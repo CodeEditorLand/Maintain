@@ -24,10 +24,6 @@
 //! Because: one enum keeps the list closed, so a new verb adds no error type
 //! and a caller matches instead of parsing a message.
 
-use std::io;
-
-use thiserror::Error;
-
 /// Every way a maintenance verb can fail.
 #[derive(Debug, Error)]
 pub enum Enum {
@@ -76,3 +72,7 @@ pub mod Result {
 	/// The result every maintenance verb returns.
 	pub type Type<T> = std::result::Result<T, super::Enum>;
 }
+
+use std::io;
+
+use thiserror::Error;

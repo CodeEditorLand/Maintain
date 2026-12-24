@@ -9,8 +9,6 @@
 //!
 //! - One leaf of `Code::Lookup`; the parent module owns the shared contract.
 
-use std::path::Path;
-
 /// Print one declaration with its members and holes, or search for a hole
 /// when it is absent.
 pub(crate) fn Fn(Store:&Path, Rest:&str) -> Result<(), String> {
@@ -64,3 +62,5 @@ pub(crate) fn Fn(Store:&Path, Rest:&str) -> Result<(), String> {
 
 	Ok(())
 }
+
+use std::path::Path;

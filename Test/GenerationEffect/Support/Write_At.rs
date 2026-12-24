@@ -1,7 +1,5 @@
 //! # Test::GenerationEffect::Support::Write_At: A `Write` effect for `Bytes` at `At` under the `Test` producer.
 
-use Store::Build::Generation::Effect;
-
 /// A `Write` effect for `Bytes` at `At` under the `Test` producer.
 pub(crate) fn Fn(At:&std::path::Path, Bytes:&[u8]) -> Effect::Enum {
 	Effect::Enum::Write {
@@ -12,3 +10,5 @@ pub(crate) fn Fn(At:&std::path::Path, Bytes:&[u8]) -> Effect::Enum {
 		Producer:String::from("Test"),
 	}
 }
+
+use Store::Build::Generation::Effect;

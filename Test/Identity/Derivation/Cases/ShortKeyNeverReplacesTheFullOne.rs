@@ -1,9 +1,5 @@
 //! # Test::Identity::Derivation::Cases::ShortKeyNeverReplacesTheFullOne: Assert the JSON projection contains the full key and no `+Build.` short form.
 
-use Identity::{Fingerprint, Render};
-
-use crate::Support::Record::Fn as Record;
-
 /// Assert the JSON projection contains the full key and no `+Build.` short
 /// form.
 #[test]
@@ -19,3 +15,7 @@ fn Fn() {
 
 	assert!(!Envelope.contains("+Build."));
 }
+
+use Identity::{Fingerprint, Render};
+
+use crate::Support::Record::Fn as Record;

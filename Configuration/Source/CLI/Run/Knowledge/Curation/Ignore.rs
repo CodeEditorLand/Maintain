@@ -9,8 +9,6 @@
 //!
 //! - Owns one `CLI::Verb::Enum` arm; the dispatcher is `CLI::Run::Contract::Dispatch::Fn`.
 
-use crate::Runtime::{Error::Result::Type, Root};
-
 /// Record an `Ignore` decision for a mined motif and claim it.
 pub fn Fn(Motif:String, Why:String, Store:Option<String>) -> Type<()> {
 	let LandRoot = Root::Fn::Fn()?;
@@ -29,3 +27,5 @@ pub fn Fn(Motif:String, Why:String, Store:Option<String>) -> Type<()> {
 		Err(Why) => Err(crate::Runtime::Error::Enum::Knowledge(Why)),
 	}
 }
+
+use crate::Runtime::{Error::Result::Type, Root};

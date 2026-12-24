@@ -8,6 +8,11 @@
 //!
 //! - One leaf of `Derive::Editor::Extract::Type`; the parent module owns the shared contract.
 
+/// One byte range, in the projection's own spelling.
+pub(crate) fn Fn(Each:oxc_span::Span) -> Span {
+	Span { End:Each.end, Start:Each.start }
+}
+
 use crate::Derive::Editor::Lower;
 use crate::Derive::Editor::Parse;
 use crate::Derive::Editor::Project::Contract::Diagnostic::Struct as Diagnostic;
@@ -26,8 +31,3 @@ use crate::Derive::Editor::Project::Contract::SourceIdentity::Struct as SourceId
 use crate::Derive::Editor::Project::Contract::Span::Struct as Span;
 use crate::Derive::Editor::Project::Model::Type::Struct as Type;
 use crate::Derive::Editor::Project::Model::Variant::Struct as Variant;
-
-/// One byte range, in the projection's own spelling.
-pub(crate) fn Fn(Each:oxc_span::Span) -> Span {
-	Span { End:Each.end, Start:Each.start }
-}

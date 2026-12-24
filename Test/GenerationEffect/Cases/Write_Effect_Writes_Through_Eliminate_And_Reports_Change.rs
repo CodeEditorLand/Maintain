@@ -1,9 +1,5 @@
 //! # Test::GenerationEffect::Cases::Write_Effect_Writes_Through_Eliminate_And_Reports_Change: Applying a `Write` effect forms the text through `Eliminate::Stage::Emit::Form::Checked::Fn`, stamps the producer once, writes only when the bytes differ, and a second apply reports `Changed:false`.
 
-use LibraryMaintain::Codegen::Engine::Emit;
-
-use crate::Support::Scratch::Struct as Scratch;
-
 #[test]
 fn Fn() {
 	let Scratch = Scratch::New("write");
@@ -49,3 +45,7 @@ fn Fn() {
 
 	assert!(!Again.Changed, "the same bytes report unchanged");
 }
+
+use LibraryMaintain::Codegen::Engine::Emit;
+
+use crate::Support::Scratch::Struct as Scratch;

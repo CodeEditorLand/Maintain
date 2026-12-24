@@ -15,8 +15,6 @@
 //! - Does not describe the package itself; `Package::Struct` owns its name,
 //!   version and probe.
 
-use serde::{Deserialize, Serialize};
-
 /// How one package is installed.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Deserialize, Serialize)]
 pub enum Enum {
@@ -32,3 +30,5 @@ pub enum Enum {
 	#[serde(rename = "system", alias = "System")]
 	System,
 }
+
+use serde::{Deserialize, Serialize};

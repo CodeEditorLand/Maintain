@@ -1,5 +1,23 @@
 //! # Build::Driver::Substitute::Render::Visible: Whether a schema member belongs on the public service contract: private,
 
+/// Whether a schema member belongs on the public service contract: private,
+/// protected and `declare` members and constructors are left out.
+pub(crate) fn Fn(Member:&Store::Contract::Schema::Member) -> bool {
+	let Signature = Member.Signature.trim_start();
+
+	if Signature.starts_with("private ")
+		|| Signature.starts_with("protected ")
+		|| Signature.starts_with("declare ")
+	{
+		return false;
+	}
+
+	!matches!(
+		Member.Name.as_str(),
+		"private" | "protected" | "declare" | "constructor"
+	)
+}
+
 use std::path::PathBuf;
 use bbtree::unsync::BBTreeMap;
 use crate::Build::Driver::Procedure::{Handler::Type as Handler, Outcome::Struct as Outcome};
@@ -21,21 +39,3 @@ use crate::Build::Driver::Substitute::Hook::Settle::Fn as Settle;
 use crate::Build::Driver::Substitute::Pipeline::Handler_For::Fn as Handler_For;
 use crate::Build::Driver::Substitute::Pipeline::Run::Fn as Run;
 use crate::Build::Driver::Substitute::Pipeline::CLI::Fn as CLI;
-
-/// Whether a schema member belongs on the public service contract: private,
-/// protected and `declare` members and constructors are left out.
-pub(crate) fn Fn(Member:&Store::Contract::Schema::Member) -> bool {
-	let Signature = Member.Signature.trim_start();
-
-	if Signature.starts_with("private ")
-		|| Signature.starts_with("protected ")
-		|| Signature.starts_with("declare ")
-	{
-		return false;
-	}
-
-	!matches!(
-		Member.Name.as_str(),
-		"private" | "protected" | "declare" | "constructor"
-	)
-}

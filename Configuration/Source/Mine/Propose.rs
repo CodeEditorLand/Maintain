@@ -13,8 +13,6 @@
 //! - Caps at three proposals per round.
 //! - Deduplicates against existing candidate IDs only (`motif-<Motif>`).
 
-use std::path::Path;
-
 /// Propose up to three unclaimed motifs that are not already candidates.
 /// With `DryRun`, the ids are returned and nothing is written.
 ///
@@ -65,3 +63,5 @@ pub fn Fn(
 
 	Ok(Proposed)
 }
+
+use std::path::Path;

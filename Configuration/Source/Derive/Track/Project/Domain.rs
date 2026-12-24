@@ -16,10 +16,6 @@
 //! Because: the first domain whose predicate accepts a method wins, and a
 //! later domain with the right handler is unreachable.
 
-use serde::{Deserialize, Serialize};
-
-use super::Predicate;
-
 /// One domain in the dispatcher.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct Struct {
@@ -35,3 +31,7 @@ pub struct Struct {
 	/// The operations its `CreateEffect` implements.
 	pub Operation:Vec<String>,
 }
+
+use serde::{Deserialize, Serialize};
+
+use super::Predicate;

@@ -8,8 +8,6 @@
 //!
 //! - One leaf of `Fixture::Environment::Verify`; the parent module owns the shared contract.
 
-use std::path::Path;
-
 /// The fixture render is deterministic and its provenance resolves.
 pub fn Fn(StorePath:&Path, SourceRoot:&Path) -> Result<(), String> {
 	if !StorePath.exists() {
@@ -60,3 +58,5 @@ pub fn Fn(StorePath:&Path, SourceRoot:&Path) -> Result<(), String> {
 
 	Ok(())
 }
+
+use std::path::Path;

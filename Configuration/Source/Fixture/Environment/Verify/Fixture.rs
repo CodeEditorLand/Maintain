@@ -8,8 +8,6 @@
 //!
 //! - One leaf of `Fixture::Environment::Verify`; the parent module owns the shared contract.
 
-use std::path::Path;
-
 /// Render the fixture text from the store ingestion rows.
 pub fn Fn(StorePath:&Path) -> String {
 	let mut Lines:Vec<String> = Vec::new();
@@ -37,3 +35,5 @@ pub fn Fn(StorePath:&Path) -> String {
 
 	Lines.join("\n")
 }
+
+use std::path::Path;

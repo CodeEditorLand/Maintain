@@ -10,8 +10,6 @@
 //! - Delegates the readiness rule to `Store::Runtime::Poll::Fn`; a second copy here would
 //!   drift.
 
-use std::path::Path;
-
 /// Which claims are satisfied by a published artefact, and which are waiting.
 ///
 /// Delegates to `Store::Runtime::Poll::Fn`, the one function that decides readiness: it
@@ -54,3 +52,5 @@ pub fn Ready(Store:&Path) -> Result<(Vec<String>, Vec<String>), String> {
 
 	Ok((Ready, Waiting))
 }
+
+use std::path::Path;

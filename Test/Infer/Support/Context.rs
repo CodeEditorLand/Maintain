@@ -1,9 +1,5 @@
 //! # Test::Infer::Support::Context: The fixture context the handlers digest.
 
-use std::path::PathBuf;
-
-use LibraryMaintain::Build::Driver::Infer;
-
 /// The fixture context the handlers digest.
 pub(crate) fn Fn() -> Infer::Contract::Context::Struct {
 	Infer::Contract::Context::Struct {
@@ -20,3 +16,7 @@ pub(crate) fn Fn() -> Infer::Contract::Context::Struct {
 		Root:PathBuf::from("../.."),
 	}
 }
+
+use std::path::PathBuf;
+
+use LibraryMaintain::Build::Driver::Infer;

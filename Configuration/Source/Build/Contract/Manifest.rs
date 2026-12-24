@@ -15,8 +15,6 @@
 //! Implementation detail: `Meta` is the nested `[package]` table this
 //! struct deserialises and is read by `Struct` alone.
 
-use serde::Deserialize;
-
 /// The `[package]` section of a `Cargo.toml`.
 #[derive(Deserialize, Debug)]
 pub struct Struct {
@@ -28,3 +26,5 @@ pub struct Struct {
 pub mod Version;
 
 mod Meta;
+
+use serde::Deserialize;

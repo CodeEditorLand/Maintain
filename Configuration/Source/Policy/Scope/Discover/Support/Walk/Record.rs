@@ -8,19 +8,6 @@
 //!
 //! - One leaf of `Policy::Scope::Discover`; the parent module owns the shared contract.
 
-use std::path::{Component, Path};
-
-use prun::Crawl::{
-	self,
-	Entry::Struct as Entry,
-	Request::{Respect, Struct as Request},
-};
-
-use crate::{
-	Manifest::{Kind, Struct},
-	Runtime::Error::Result::Type,
-};
-
 /// The manifest `At` declares, when its name and its directory make it one.
 pub fn Fn(LandRoot:&Path, At:&Path) -> Option<Struct> {
 	let Rel = crate::Policy::Scope::Discover::Support::Path::Below::Fn(At.strip_prefix(LandRoot).ok()?);
@@ -57,3 +44,16 @@ pub fn Fn(LandRoot:&Path, At:&Path) -> Option<Struct> {
 		Scope,
 	})
 }
+
+use std::path::{Component, Path};
+
+use prun::Crawl::{
+	self,
+	Entry::Struct as Entry,
+	Request::{Respect, Struct as Request},
+};
+
+use crate::{
+	Manifest::{Kind, Struct},
+	Runtime::Error::Result::Type,
+};

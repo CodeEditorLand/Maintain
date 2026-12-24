@@ -1,24 +1,5 @@
 //! # Test::Identity::Capture::Values::AMissingLockfileDegradesAndItsCreationMovesTheIdentity: Assert a missing lockfile degrades dependency coverage and creating it
 
-use std::cell::RefCell;
-
-use Identity::{
-	Capture,
-	Configuration,
-	Coverage,
-	Dependency,
-	Digest,
-	Error,
-	Fingerprint,
-	Inventory,
-	Profile,
-	Schema,
-	Snapshot,
-	Struct,
-};
-
-use crate::Support::Environment::Fn as Environment;
-
 /// Assert a missing lockfile degrades dependency coverage and creating it
 /// moves the identity.
 #[test]
@@ -69,3 +50,22 @@ fn Fn() {
 	std::fs::remove_dir_all(&Package)
 		.expect("the temporary package is removable");
 }
+
+use std::cell::RefCell;
+
+use Identity::{
+	Capture,
+	Configuration,
+	Coverage,
+	Dependency,
+	Digest,
+	Error,
+	Fingerprint,
+	Inventory,
+	Profile,
+	Schema,
+	Snapshot,
+	Struct,
+};
+
+use crate::Support::Environment::Fn as Environment;

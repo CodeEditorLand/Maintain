@@ -11,8 +11,6 @@
 //! - Borrows the names from `Config`; it does not copy them.
 //! - Does not resolve aliases: `Configuration::CLI` owns them.
 
-use crate::Configuration::Struct;
-
 /// List every profile name, sorted.
 pub fn Fn(Config:&Struct) -> Vec<&str> {
 	let mut Profiles:Vec<&str> =
@@ -22,3 +20,5 @@ pub fn Fn(Config:&Struct) -> Vec<&str> {
 
 	Profiles
 }
+
+use crate::Configuration::Struct;

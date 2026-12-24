@@ -9,13 +9,6 @@
 //! - One leaf of `Derive::Track::Extract`; the parent module owns the shared
 //!   contract.
 
-use std::path::Path;
-
-use crate::Derive::Track::Extract::Dispatcher::Order::Fn as Order;
-use crate::Derive::Track::Extract::Dispatcher::Read::Fn as Read;
-use crate::Derive::Track::Extract::Module::Fn as Module;
-use crate::Derive::Track::Project::Domain;
-
 /// Read one Track dispatcher and its domain modules.
 ///
 /// # Errors
@@ -61,3 +54,10 @@ pub fn Fn(Root:&Path) -> Result<Vec<Domain::Struct>, Vec<String>> {
 
 	Ok(Domains)
 }
+
+use std::path::Path;
+
+use crate::Derive::Track::Extract::Dispatcher::Order::Fn as Order;
+use crate::Derive::Track::Extract::Dispatcher::Read::Fn as Read;
+use crate::Derive::Track::Extract::Module::Fn as Module;
+use crate::Derive::Track::Project::Domain;

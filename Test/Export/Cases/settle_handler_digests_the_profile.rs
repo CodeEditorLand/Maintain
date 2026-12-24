@@ -1,7 +1,5 @@
 //! # Test::Export::Cases::settle_handler_digests_the_profile: Assert `settle` reports the profile digest, command and gate.
 
-use LibraryMaintain::Build::Driver::Export::Pipeline::Handler_For::Fn as Handler_For;
-
 /// Assert `settle` reports the profile digest, command and gate.
 #[test]
 fn Fn() {
@@ -22,3 +20,5 @@ fn Fn() {
 
 	assert_eq!(Outcome.Gate, "Every_Settled_Step_Has_A_Receipt");
 }
+
+use LibraryMaintain::Build::Driver::Export::Pipeline::Handler_For::Fn as Handler_For;

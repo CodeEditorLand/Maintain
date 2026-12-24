@@ -9,8 +9,6 @@
 //!
 //! - Owns one `CLI::Verb::Enum` arm; the dispatcher is `CLI::Run::Contract::Dispatch::Fn`.
 
-use crate::Runtime::{Error::Result::Type, Root};
-
 /// Export recorded Console sessions as redacted JSONL (one file per session).
 pub fn Fn(
 	Session:Option<String>,
@@ -89,3 +87,5 @@ pub fn Fn(
 
 	Ok(())
 }
+
+use crate::Runtime::{Error::Result::Type, Root};

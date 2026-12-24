@@ -18,17 +18,6 @@
 //!
 //! Because: `toml_edit` preserves the untouched document byte-for-byte.
 
-use std::{fs, path::Path};
-
-use toml_edit::{
-	DocumentMut as TOMLDocument,
-	Item as TOMLItem,
-	Value as TOMLValue,
-};
-use Evidential::Record::Word::Enum::Enum as Word;
-
-use crate::{Build::Contract::Error::Enum, Runtime::Report};
-
 /// Rename the product inside `Cargo.toml` and report whether it changed.
 ///
 /// # Errors
@@ -232,3 +221,14 @@ pub fn Fn(File:&Path, Old:&str, Current:&str) -> Result<bool, Enum> {
 		},
 	}
 }
+
+use std::{fs, path::Path};
+
+use toml_edit::{
+	DocumentMut as TOMLDocument,
+	Item as TOMLItem,
+	Value as TOMLValue,
+};
+use Evidential::Record::Word::Enum::Enum as Word;
+
+use crate::{Build::Contract::Error::Enum, Runtime::Report};

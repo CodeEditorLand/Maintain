@@ -1,10 +1,5 @@
 //! # Test::GenerationEffect::Cases::Watch_Effect_Records_Intent_Without_Writing: `Watch` returns the watched path and never creates a file.
 
-use LibraryMaintain::Codegen::Engine::Emit;
-use Store::Build::Generation::Effect;
-
-use crate::Support::Scratch::Struct as Scratch;
-
 #[test]
 fn Fn() {
 	let Scratch = Scratch::New("watch");
@@ -33,3 +28,8 @@ fn Fn() {
 
 	assert!(!At.exists(), "a watch intent must not create the file");
 }
+
+use LibraryMaintain::Codegen::Engine::Emit;
+use Store::Build::Generation::Effect;
+
+use crate::Support::Scratch::Struct as Scratch;

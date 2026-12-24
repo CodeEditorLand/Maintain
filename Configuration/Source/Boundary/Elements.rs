@@ -29,13 +29,6 @@ pub mod ElementSummary;
 
 pub mod Generated_Root;
 
-use std::path::Path;
-
-use super::Contract::{ElementForbiddenFiles, ElementForbiddenTokens};
-use super::Manifest::{Deps_Of, Package_Deps_Of};
-use super::Report::{Allowed_File, Relative_Text};
-use super::Scan::Scan_Tokens;
-
 /// Audit every Element for its plane/owner declaration and forbidden artifacts.
 ///
 /// # Errors
@@ -208,3 +201,10 @@ pub fn Fn(LandRoot:&Path) -> Result<Vec<ElementSummary::Struct>, String> {
 
 	Ok(Out)
 }
+
+use std::path::Path;
+
+use super::Contract::{ElementForbiddenFiles, ElementForbiddenTokens};
+use super::Manifest::{Deps_Of, Package_Deps_Of};
+use super::Report::{Allowed_File, Relative_Text};
+use super::Scan::Scan_Tokens;

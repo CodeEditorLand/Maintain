@@ -1,5 +1,10 @@
 //! # Build::Driver::Export::Bundle::NonEmpty: Whether an optional string carries a value after trimming whitespace.
 
+/// Whether an optional string carries a value after trimming whitespace.
+pub(crate) fn Fn(Value:&Option<String>) -> bool {
+	Value.as_deref().is_some_and(|Each| !Each.trim().is_empty())
+}
+
 use std::{collections::HashMap, path::PathBuf};
 use crate::Build::Driver::Procedure::{Handler::Type as Handler, Outcome::Struct as Outcome};
 
@@ -28,8 +33,3 @@ use crate::Build::Driver::Export::Hook::Verify::Fn as Verify;
 use crate::Build::Driver::Export::Hook::Settle::Fn as Settle;
 use crate::Build::Driver::Export::Pipeline::Handler_For::Fn as Handler_For;
 use crate::Build::Driver::Export::Pipeline::Run::Fn as Run;
-
-/// Whether an optional string carries a value after trimming whitespace.
-pub(crate) fn Fn(Value:&Option<String>) -> bool {
-	Value.as_deref().is_some_and(|Each| !Each.trim().is_empty())
-}

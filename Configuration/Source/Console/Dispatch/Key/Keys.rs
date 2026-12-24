@@ -9,10 +9,6 @@
 //!
 //! - Owns one Console command arm; the dispatcher is `Console::Dispatch::Fn`.
 
-use std::path::Path;
-
-use bbtree::unsync::BBTreeMap;
-
 /// Keys rows (derived key space: families + counts).
 pub(crate) fn Fn(
 	Path:&Path,
@@ -52,3 +48,7 @@ pub(crate) fn Fn(
 
 	Ok(())
 }
+
+use std::path::Path;
+
+use bbtree::unsync::BBTreeMap;

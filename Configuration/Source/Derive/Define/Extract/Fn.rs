@@ -8,10 +8,6 @@
 //!
 //! - One leaf of `Derive::Define::Extract`; the parent module owns the shared contract.
 
-use crate::Derive::Define::Project::Row;
-
-use crate::Derive::Define::Extract::Rows::Fn as Rows;
-
 /// Read the define table from one Rust module.
 ///
 /// # Errors
@@ -39,3 +35,7 @@ pub fn Fn(Text:&str, Path:&str) -> Result<Vec<crate::Derive::Define::Project::Ro
 
 	Err(vec![format!("{Path}: no `Const` constant")])
 }
+
+use crate::Derive::Define::Project::Row;
+
+use crate::Derive::Define::Extract::Rows::Fn as Rows;

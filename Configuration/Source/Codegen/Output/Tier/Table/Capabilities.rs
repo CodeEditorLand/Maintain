@@ -4,8 +4,6 @@
 //!
 //! - `Const`: the declared capabilities, in the order both mirrors list them.
 
-use super::Capability::Struct;
-
 /// The declared capabilities, in the order both mirrors list them.
 pub const Const:&[Struct] = &[
 	Struct {
@@ -234,3 +232,5 @@ pub const Const:&[Struct] = &[
 		Values:&["Disabled", "Mountain", "Mist"],
 	},
 ];
+
+use super::Capability::Struct;

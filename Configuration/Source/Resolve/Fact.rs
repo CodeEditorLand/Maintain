@@ -9,10 +9,6 @@
 //!
 //! - A plain data shape; `Load::Fn` parses it.
 
-use serde::Deserialize;
-
-use super::Service;
-
 /// The document a producer writes beside its output.
 #[derive(Debug, Deserialize)]
 pub struct Struct {
@@ -23,3 +19,7 @@ pub struct Struct {
 	#[serde(default)]
 	pub Services:Vec<Service::Struct>,
 }
+
+use serde::Deserialize;
+
+use super::Service;

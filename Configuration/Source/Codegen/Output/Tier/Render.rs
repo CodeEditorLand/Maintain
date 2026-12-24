@@ -15,14 +15,6 @@
 //! - Does not check `Element`; the parameter is currently unused.
 //! - Does not write or compare the mirror; `Fn::Fn` owns that decision.
 
-use Syntactic::TypeScript::Model::{
-	Declare::{Kind::Enum as Kind, Patch::Struct as Patch},
-	Module::{Section::Enum as Section, Struct as Module},
-	Value::Enum as Value,
-};
-
-use crate::Runtime::Error::{Enum, Result::Type};
-
 /// Render the tier mirror text; `Element` is accepted for the mirror list but
 /// currently unused.
 ///
@@ -125,3 +117,11 @@ pub fn Fn(Element:&str) -> Type<String> {
 
 	crate::Codegen::Engine::Table::Validate::Fn("Tier", &Rendered)
 }
+
+use Syntactic::TypeScript::Model::{
+	Declare::{Kind::Enum as Kind, Patch::Struct as Patch},
+	Module::{Section::Enum as Section, Struct as Module},
+	Value::Enum as Value,
+};
+
+use crate::Runtime::Error::{Enum, Result::Type};

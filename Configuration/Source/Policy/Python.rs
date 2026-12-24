@@ -19,8 +19,6 @@
 //! Because: Python is the one ecosystem in Land with no lockfile, so naming
 //! the manager lets a verb report instead of guess.
 
-use serde::{Deserialize, Serialize};
-
 /// How Python requirements are treated.
 #[derive(Debug, Clone, Deserialize, Serialize, schemars::JsonSchema)]
 #[schemars(rename = "Python")]
@@ -43,3 +41,5 @@ pub struct Struct {
 	#[serde(default)]
 	pub Comment:Option<String>,
 }
+
+use serde::{Deserialize, Serialize};

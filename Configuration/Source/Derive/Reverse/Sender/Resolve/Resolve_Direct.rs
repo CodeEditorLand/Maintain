@@ -9,10 +9,6 @@
 //! - One leaf of `Derive::Reverse::Sender::Resolve`; the parent module owns the
 //!   shared contract.
 
-use crate::Derive::Reverse::Sender::Patterns::Struct as Patterns;
-use crate::Derive::Reverse::Sender::Resolve::Normalize::Fn as Normalize;
-use crate::Derive::Reverse::Sender::Resolve::Resolve_Format::Fn as Resolve_Format;
-
 /// Resolves a direct string literal, `format!` or vocabulary constant.
 pub(crate) fn Fn(
 	Expr:&str,
@@ -48,3 +44,7 @@ pub(crate) fn Fn(
 
 	(false, Value)
 }
+
+use crate::Derive::Reverse::Sender::Patterns::Struct as Patterns;
+use crate::Derive::Reverse::Sender::Resolve::Normalize::Fn as Normalize;
+use crate::Derive::Reverse::Sender::Resolve::Resolve_Format::Fn as Resolve_Format;

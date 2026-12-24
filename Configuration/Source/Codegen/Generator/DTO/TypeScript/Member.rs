@@ -5,12 +5,6 @@
 //! - `Fn(Field:&Field_Model) -> Type_Member`: map one serialized field to a
 //!   typed interface member.
 
-use crate::Derive::DTO::Model::Field_Model::Struct as Field_Model;
-use Syntactic::TypeScript::Model::{
-	Declare::Type_Member::Struct as Type_Member,
-	Type::Enum as Type_Model,
-};
-
 /// Map one serialized field to a typed interface member.
 pub fn Fn(Field:&Field_Model) -> Type_Member {
 	let Shape = match Field.Nullable {
@@ -32,3 +26,9 @@ pub fn Fn(Field:&Field_Model) -> Type_Member {
 		Optional:Field.Optional,
 	}
 }
+
+use crate::Derive::DTO::Model::Field_Model::Struct as Field_Model;
+use Syntactic::TypeScript::Model::{
+	Declare::Type_Member::Struct as Type_Member,
+	Type::Enum as Type_Model,
+};

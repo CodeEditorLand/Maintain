@@ -1,5 +1,37 @@
 //! # Build::Driver::CLI::Resolve::Route_Profiles: List the route profiles the single Route record declares and the
 
+/// List the route profiles the single Route record declares and the
+/// configuration does not name (`debug-server`, `production-server`, ...).
+pub(crate) fn Fn(Config:&Configuration::Struct) -> Type<()> {
+	let LandRoot = crate::Runtime::Root::Fn::Fn()?;
+
+	let Rows = crate::Build::Resolution::Route::Profile::All_Profiles::Fn(&LandRoot)?;
+
+	let Extra:Vec<_> = Rows
+		.iter()
+		.filter(|Each| !Config.Profiles.contains_key(&Each.Profile))
+		.collect();
+
+	if Extra.is_empty() {
+		return Ok(());
+	}
+
+	println!(
+		"\nRoute Profiles (single Route record, not in .vscode/land-config.json):"
+	);
+
+	println!();
+
+	for Row in Extra {
+		println!(
+			"  {:<24} - preset {} (route {}, variant {})",
+			Row.Profile, Row.Preset, Row.LandRoute, Row.Variant
+		);
+	}
+
+	Ok(())
+}
+
 use std::{collections::HashMap, path::PathBuf};
 use colored::Colorize;
 use crate::{
@@ -35,35 +67,3 @@ use crate::Build::Driver::CLI::Stage::Execute::Fn as Execute;
 use crate::Build::Driver::CLI::Stage::Stage_Sidecar::Fn as Stage_Sidecar;
 use crate::Build::Driver::CLI::Stage::TauriConfigOverride::Fn as TauriConfigOverride;
 use crate::Build::Driver::CLI::Resolve::Route_Show::Fn as Route_Show;
-
-/// List the route profiles the single Route record declares and the
-/// configuration does not name (`debug-server`, `production-server`, ...).
-pub(crate) fn Fn(Config:&Configuration::Struct) -> Type<()> {
-	let LandRoot = crate::Runtime::Root::Fn::Fn()?;
-
-	let Rows = crate::Build::Resolution::Route::Profile::All_Profiles::Fn(&LandRoot)?;
-
-	let Extra:Vec<_> = Rows
-		.iter()
-		.filter(|Each| !Config.Profiles.contains_key(&Each.Profile))
-		.collect();
-
-	if Extra.is_empty() {
-		return Ok(());
-	}
-
-	println!(
-		"\nRoute Profiles (single Route record, not in .vscode/land-config.json):"
-	);
-
-	println!();
-
-	for Row in Extra {
-		println!(
-			"  {:<24} - preset {} (route {}, variant {})",
-			Row.Profile, Row.Preset, Row.LandRoute, Row.Variant
-		);
-	}
-
-	Ok(())
-}

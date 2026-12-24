@@ -8,24 +8,6 @@
 //!
 //! - One leaf of `Derive::Command::Extract::Extractor`; the parent module owns the shared contract.
 
-use oxc_ast::ast;
-
-use crate::Derive::Editor::Parse;
-
-use crate::Derive::Command::Project::Contribution;
-use crate::Derive::Command::Project::Extraction;
-use crate::Derive::Command::Project::Registration;
-
-use crate::Derive::Command::Extract::Extractor::Struct;
-
-use crate::Derive::Command::Extract::Ident::Fn as Ident;
-
-use crate::Derive::Command::Extract::Text::Fn as Text;
-
-use crate::Derive::Command::Extract::Value::Fn as Value;
-
-use crate::Derive::Command::Extract::Property::Fn as Property;
-
 impl crate::Derive::Editor::Parse::Visit::Trait<crate::Derive::Command::Project::Extraction::Struct> for Struct {
 	fn Fn(
 		&self,
@@ -184,3 +166,21 @@ impl crate::Derive::Editor::Parse::Visit::Trait<crate::Derive::Command::Project:
 		Ok(crate::Derive::Command::Project::Extraction::Struct { Contribution, Registration, Unresolved })
 	}
 }
+
+use oxc_ast::ast;
+
+use crate::Derive::Editor::Parse;
+
+use crate::Derive::Command::Project::Contribution;
+use crate::Derive::Command::Project::Extraction;
+use crate::Derive::Command::Project::Registration;
+
+use crate::Derive::Command::Extract::Extractor::Struct;
+
+use crate::Derive::Command::Extract::Ident::Fn as Ident;
+
+use crate::Derive::Command::Extract::Text::Fn as Text;
+
+use crate::Derive::Command::Extract::Value::Fn as Value;
+
+use crate::Derive::Command::Extract::Property::Fn as Property;

@@ -8,8 +8,6 @@
 //!
 //! - One leaf of `Derive::Editor::Project::Contract`; the parent module owns the shared contract.
 
-use serde::{Deserialize, Serialize};
-
 /// The identity of the program that wrote a projection.
 #[derive(Serialize, Deserialize, Clone, Debug, PartialEq)]
 pub struct Struct {
@@ -31,3 +29,5 @@ pub mod Current;
 
 #[path = "GeneratorIdentity/ImplDefault.rs"]
 pub mod ImplDefault;
+
+use serde::{Deserialize, Serialize};

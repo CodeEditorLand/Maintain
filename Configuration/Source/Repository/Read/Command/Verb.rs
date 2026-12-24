@@ -22,8 +22,6 @@
 //! branch that does not exist, and adding an operation is one variant plus one
 //! match arm the compiler insists on.
 
-use clap::ValueEnum;
-
 /// One repository operation the `Repository` command dispatches.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, ValueEnum)]
 pub enum Enum {
@@ -123,3 +121,5 @@ pub enum Enum {
 	#[value(name = "Save")]
 	Save,
 }
+
+use clap::ValueEnum;

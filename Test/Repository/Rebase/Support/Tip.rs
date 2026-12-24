@@ -1,10 +1,5 @@
 //! # Test::Repository::Rebase::Support::Tip: The commit one local branch names.
 
-use std::{
-	fs,
-	path::{Path, PathBuf},
-};
-
 /// The commit one local branch names.
 pub(crate) fn Fn(Handle:&git2::Repository, Name:&str) -> git2::Oid {
 	Handle
@@ -15,3 +10,8 @@ pub(crate) fn Fn(Handle:&git2::Repository, Name:&str) -> git2::Oid {
 		.expect("commit")
 		.id()
 }
+
+use std::{
+	fs,
+	path::{Path, PathBuf},
+};

@@ -15,8 +15,6 @@
 //! - Does not merge duplicate registrations.
 //! - Does not verify that `Command` exists.
 
-use serde::{Deserialize, Serialize};
-
 /// One command registration.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct Struct {
@@ -29,3 +27,5 @@ pub struct Struct {
 	/// The forwarding target, for an alias.
 	pub Detail:Option<String>,
 }
+
+use serde::{Deserialize, Serialize};

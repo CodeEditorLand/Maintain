@@ -22,10 +22,6 @@
 //! Because: every build and development run reads the same file, and one
 //! root type plus one relation per section gives the file one spelling.
 
-use std::collections::HashMap;
-
-use serde::Deserialize;
-
 pub mod Binary;
 
 pub mod Build;
@@ -96,3 +92,7 @@ pub struct Struct {
 	#[serde(rename = "cli")]
 	pub CLI:Option<CLI::Struct>,
 }
+
+use std::collections::HashMap;
+
+use serde::Deserialize;

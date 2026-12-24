@@ -17,8 +17,6 @@
 //! Because: the policy file was removed from the tree, and a verb that still
 //! opened it failed with an I/O error instead of answering from the defaults.
 
-use bbtree::unsync::BBTreeMap;
-
 mod Gather;
 
 /// The resolved policy: every key at its compiled default.
@@ -111,3 +109,5 @@ pub fn Fn() -> crate::Policy::Struct {
 		Version:crate::Policy::Fallback::General::Version::Const,
 	}
 }
+
+use bbtree::unsync::BBTreeMap;

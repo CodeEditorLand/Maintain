@@ -10,8 +10,6 @@
 //!
 //! - Owns one Console command arm; the dispatcher is `Console::Dispatch::Fn`.
 
-use std::path::Path;
-
 /// Keybindings (command, key, when, platform, module:line), optional command
 /// filter.
 pub(crate) fn Fn(
@@ -47,3 +45,5 @@ pub(crate) fn Fn(
 
 	Ok(())
 }
+
+use std::path::Path;

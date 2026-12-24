@@ -10,8 +10,6 @@
 //!
 //! - Owns one `CLI::Verb::Enum` arm; the dispatcher is `CLI::Run::Contract::Dispatch::Fn`.
 
-use crate::Runtime::{Error::Result::Type, Root};
-
 /// Copy a tree, or move a repository between organisations.
 pub fn Fn(
 	Source:Option<String>,
@@ -57,3 +55,5 @@ pub fn Fn(
 		},
 	}
 }
+
+use crate::Runtime::{Error::Result::Type, Root};

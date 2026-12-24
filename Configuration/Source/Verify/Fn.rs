@@ -11,10 +11,6 @@
 //!
 //! - Does not write anything.
 
-use std::path::Path;
-
-use super::{Fault, Replay};
-
 /// Compare two trees and report the first divergences.
 ///
 /// # Errors
@@ -28,3 +24,7 @@ pub fn Fn(
 ) -> Result<Replay::Report::Struct, Fault::Enum> {
 	Replay::Fn::Fn(A, B)
 }
+
+use std::path::Path;
+
+use super::{Fault, Replay};

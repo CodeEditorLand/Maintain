@@ -13,10 +13,6 @@
 //! - Does not deduplicate candidates by `ID`.
 //! - Does not include `browser` or unknown-side services.
 
-use std::path::Path;
-
-use super::{Candidate, Fault};
-
 /// Rank the node-side services by how little depends on them.
 ///
 /// # Errors
@@ -50,3 +46,7 @@ pub fn Fn(Path:&Path) -> Result<Vec<Candidate::Struct>, Fault::Enum> {
 
 	Ok(Out)
 }
+
+use std::path::Path;
+
+use super::{Candidate, Fault};

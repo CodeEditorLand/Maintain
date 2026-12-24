@@ -9,8 +9,6 @@
 //!
 //! - Owns one `CLI::Verb::Enum` arm; the dispatcher is `CLI::Run::Contract::Dispatch::Fn`.
 
-use crate::Runtime::{Error::Result::Type, Root};
-
 /// Render every Element's exported template into its Markdown index.
 pub fn Fn(DryRun:bool, Check:bool, Out:Option<std::path::PathBuf>) -> Type<()> {
 	if Check
@@ -29,3 +27,5 @@ pub fn Fn(DryRun:bool, Check:bool, Out:Option<std::path::PathBuf>) -> Type<()> {
 
 	Ok(())
 }
+
+use crate::Runtime::{Error::Result::Type, Root};

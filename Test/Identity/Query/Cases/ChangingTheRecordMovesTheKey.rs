@@ -1,12 +1,5 @@
 //! # Test::Identity::Query::Cases::ChangingTheRecordMovesTheKey: Assert changing the record moves the key and still equals the pure
 
-use salsa::Setter;
-use LibraryMaintain::{
-	Identity::{Capture, Fingerprint},
-	Query::{Build, Input},
-};
-use Store::Inventory::Query::Database;
-
 /// Assert changing the record moves the key and still equals the pure
 /// fingerprint.
 #[test]
@@ -30,3 +23,10 @@ fn Fn() {
 
 	assert_eq!(After.clone(), Fingerprint::Fn(&Moved));
 }
+
+use salsa::Setter;
+use LibraryMaintain::{
+	Identity::{Capture, Fingerprint},
+	Query::{Build, Input},
+};
+use Store::Inventory::Query::Database;

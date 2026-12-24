@@ -1,20 +1,5 @@
 //! # Test::Knowledge::Channel::Handler::Handler_Registry_Resolves: The handler registry keeps its 287-row pin and every ARRT row resolves to
 
-use std::{collections::BTreeSet, path::PathBuf};
-
-use LibraryMaintain::{
-	Codegen::Sync::{
-		Registry::{Channel as ChannelMirror, SkyEvent as SkyEventMirror},
-		Relative,
-		Walk,
-	},
-	Derive::{
-		Channel::Extract,
-		Handler::Extract as HandlerExtract,
-		SkyChannel::Extract as SkyChannelExtract,
-	},
-};
-
 /// The handler registry keeps its 287-row pin and every ARRT row resolves to
 /// the wire the registry records.
 #[test]
@@ -89,3 +74,18 @@ fn Fn() {
 		Unresolved.len()
 	);
 }
+
+use std::{collections::BTreeSet, path::PathBuf};
+
+use LibraryMaintain::{
+	Codegen::Sync::{
+		Registry::{Channel as ChannelMirror, SkyEvent as SkyEventMirror},
+		Relative,
+		Walk,
+	},
+	Derive::{
+		Channel::Extract,
+		Handler::Extract as HandlerExtract,
+		SkyChannel::Extract as SkyChannelExtract,
+	},
+};

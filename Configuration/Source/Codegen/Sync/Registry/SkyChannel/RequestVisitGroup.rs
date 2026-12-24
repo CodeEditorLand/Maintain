@@ -5,11 +5,6 @@
 //! - `Fn(Stream, File, Events, Found) -> bool`: visit one macro group's tokens
 //!   as a block or a match-arm list; whether it parsed.
 
-use crate::Derive::Channel::Project::Event;
-use crate::Derive::SkyChannel::Project::Emit;
-
-use super::RequestCollector::Struct::Struct as RequestCollector;
-
 /// Visit one macro group's tokens as a block or a match-arm list; whether it
 /// parsed.
 pub fn Fn(
@@ -62,3 +57,8 @@ pub fn Fn(
 
 	false
 }
+
+use crate::Derive::Channel::Project::Event;
+use crate::Derive::SkyChannel::Project::Emit;
+
+use super::RequestCollector::Struct::Struct as RequestCollector;

@@ -8,26 +8,6 @@
 //!
 //! - One leaf of `Derive::DTO::Derive::Read`; the parent module owns the shared contract.
 
-use syn::{
-	Attribute,
-	Fields,
-	GenericArgument,
-	Item,
-	Lit,
-	LitStr,
-	PathArguments,
-	Type,
-	parse::Parser as _,
-};
-
-use crate::Derive::DTO::Manifest::Family::Struct as Family;
-
-use crate::Derive::DTO::Model::Ts_Shape::Enum as Ts_Shape;
-
-use crate::Derive::DTO::Model::Field_Model::Struct as Field_Model;
-
-use crate::Derive::DTO::Model::Family_Model::Struct as Family_Model;
-
 /// Expand `#[serde(flatten)]` fields in every family struct.
 pub(crate) fn Fn(Families:&mut [Family_Model]) {
 	let Snapshot:Vec<Family_Model> = Families.to_vec();
@@ -81,3 +61,23 @@ pub(crate) fn Fn(Families:&mut [Family_Model]) {
 		}
 	}
 }
+
+use syn::{
+	Attribute,
+	Fields,
+	GenericArgument,
+	Item,
+	Lit,
+	LitStr,
+	PathArguments,
+	Type,
+	parse::Parser as _,
+};
+
+use crate::Derive::DTO::Manifest::Family::Struct as Family;
+
+use crate::Derive::DTO::Model::Ts_Shape::Enum as Ts_Shape;
+
+use crate::Derive::DTO::Model::Field_Model::Struct as Field_Model;
+
+use crate::Derive::DTO::Model::Family_Model::Struct as Family_Model;

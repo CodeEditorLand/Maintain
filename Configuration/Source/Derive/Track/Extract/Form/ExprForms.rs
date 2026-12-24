@@ -10,13 +10,6 @@
 //! - One leaf of `Derive::Track::Extract::Form`; the parent module owns the
 //!   shared contract.
 
-use syn::Expr;
-
-use crate::Derive::Track::Extract::Form::IsMethod::Fn as IsMethod;
-use crate::Derive::Track::Extract::Form::Literal::Fn as Literal;
-use crate::Derive::Track::Extract::Form::Text::Fn as Text;
-use crate::Derive::Track::Project::Predicate;
-
 /// The predicate forms one expression states, when the predicate is not a
 /// match.
 pub(crate) fn Fn(Expression:&Expr) -> Vec<Predicate::Enum> {
@@ -95,3 +88,10 @@ pub(crate) fn Fn(Expression:&Expr) -> Vec<Predicate::Enum> {
 		_ => vec![Predicate::Enum::Other(Text(Expression))],
 	}
 }
+
+use syn::Expr;
+
+use crate::Derive::Track::Extract::Form::IsMethod::Fn as IsMethod;
+use crate::Derive::Track::Extract::Form::Literal::Fn as Literal;
+use crate::Derive::Track::Extract::Form::Text::Fn as Text;
+use crate::Derive::Track::Project::Predicate;

@@ -22,8 +22,6 @@
 //! Because: a run that silently skipped a file it could not read would
 //! report nothing changed.
 
-use std::path::PathBuf;
-
 pub mod Changed;
 
 pub mod Unchanged;
@@ -45,3 +43,5 @@ pub struct Struct {
 	/// Whether the pass left the file alone because it is not its text.
 	pub Skipped:bool,
 }
+
+use std::path::PathBuf;

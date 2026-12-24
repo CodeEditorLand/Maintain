@@ -9,8 +9,6 @@
 //! - One leaf of `Derive::Track::Extract::Form`; the parent module owns the
 //!   shared contract.
 
-use syn::{Lit, Pat};
-
 /// The string literals one pattern names.
 pub(crate) fn Fn(Pattern:&Pat) -> Vec<String> {
 	match Pattern {
@@ -29,3 +27,5 @@ pub(crate) fn Fn(Pattern:&Pat) -> Vec<String> {
 		_ => Vec::new(),
 	}
 }
+
+use syn::{Lit, Pat};

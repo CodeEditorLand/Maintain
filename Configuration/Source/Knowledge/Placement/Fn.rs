@@ -1,7 +1,5 @@
 //! # Knowledge::Placement::Fn: apply every active placement in the store
 
-use std::path::Path;
-
 /// Apply every active placement in the store, seeding the defaults when the
 /// table is empty. Returns how many were placed.
 ///
@@ -55,3 +53,5 @@ pub fn Fn(Store:&Path) -> Result<usize, String> {
 		Err(Cause) => Err(Cause),
 	}
 }
+
+use std::path::Path;

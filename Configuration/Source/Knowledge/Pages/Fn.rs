@@ -1,7 +1,5 @@
 //! # Knowledge::Pages::Fn: build Sky for one variant and publish its Pages artefact
 
-use std::path::Path;
-
 /// Build Sky for one variant and publish its Pages artefact.
 ///
 /// # Errors
@@ -332,3 +330,5 @@ pub fn Fn(
 		Published.Element, Published.Kind, Published.At, Published.Digest
 	))
 }
+
+use std::path::Path;

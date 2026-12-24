@@ -8,11 +8,6 @@
 //!
 //! - One leaf of `Gate::Check::Surface`; the parent module owns the shared contract.
 
-use std::{
-	collections::{BTreeMap, BTreeSet},
-	path::{Path, PathBuf},
-};
-
 /// Walk `Dir` recursively and call `Each` with the path relative to `Root` and
 /// the file bytes.
 pub fn Fn(
@@ -51,3 +46,8 @@ pub fn Fn(
 
 	Ok(())
 }
+
+use std::{
+	collections::{BTreeMap, BTreeSet},
+	path::{Path, PathBuf},
+};

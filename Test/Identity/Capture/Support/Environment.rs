@@ -1,22 +1,5 @@
 //! # Test::Identity::Capture::Support::Environment: The configuration a Cargo build script would state, as the test states it.
 
-use std::cell::RefCell;
-
-use Identity::{
-	Capture,
-	Configuration,
-	Coverage,
-	Dependency,
-	Digest,
-	Error,
-	Fingerprint,
-	Inventory,
-	Profile,
-	Schema,
-	Snapshot,
-	Struct,
-};
-
 /// The configuration a Cargo build script would state, as the test states it.
 pub(crate) fn Fn(Name:&str) -> Option<String> {
 	let Value = match Name {
@@ -39,3 +22,20 @@ pub(crate) fn Fn(Name:&str) -> Option<String> {
 
 	Some(Value.to_string())
 }
+
+use std::cell::RefCell;
+
+use Identity::{
+	Capture,
+	Configuration,
+	Coverage,
+	Dependency,
+	Digest,
+	Error,
+	Fingerprint,
+	Inventory,
+	Profile,
+	Schema,
+	Snapshot,
+	Struct,
+};

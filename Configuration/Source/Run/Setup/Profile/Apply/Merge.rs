@@ -20,8 +20,6 @@
 //!   replaces the base one whole.
 //! - Does not merge `Description` or `Workbench` beyond `Option` precedence.
 
-use crate::Run::Setup::Profile::Model::Entry::Struct as Profile;
-
 /// Merge two profiles, the second overriding the first field by field and
 /// environment key by key.
 pub fn Fn(Base:&Profile, Override:&Profile) -> Profile {
@@ -58,3 +56,5 @@ pub fn Fn(Base:&Profile, Override:&Profile) -> Profile {
 		Workbench:Override.Workbench.clone().or_else(|| Base.Workbench.clone()),
 	}
 }
+
+use crate::Run::Setup::Profile::Model::Entry::Struct as Profile;

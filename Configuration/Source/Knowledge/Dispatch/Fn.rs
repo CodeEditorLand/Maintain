@@ -1,7 +1,5 @@
 //! # Knowledge::Dispatch::Fn: run the waiting producers until the claims settle
 
-use std::path::Path;
-
 /// Run the waiting producers until the claims settle or `Cap` rounds pass.
 ///
 /// # Errors
@@ -110,3 +108,5 @@ pub fn Fn(Store:&Path, Cap:u32) -> Result<super::Outcome::Struct, String> {
 		Waiting,
 	})
 }
+
+use std::path::Path;

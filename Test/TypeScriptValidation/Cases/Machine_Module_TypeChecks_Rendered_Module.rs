@@ -1,14 +1,5 @@
 //! # Test::TypeScriptValidation::Cases::Machine_Module_TypeChecks_Rendered_Module: `Machine::Entry::Module::Fn` refuses a typed declaration whose value does not satisfy its annotation.
 
-use Syntactic::TypeScript::{
-	Machine::Entry::Module::Fn as Run_Module,
-	Model::{
-		Declare::{Kind::Enum as Kind, Patch::Struct as Patch},
-		Module::{Section::Enum as Section, Struct as Module},
-		Value::Enum as Value,
-	},
-};
-
 #[test]
 fn Fn() {
 	let Bad = Module {
@@ -57,3 +48,12 @@ fn Fn() {
 
 	Run_Module(&Good).expect("a well-typed module renders");
 }
+
+use Syntactic::TypeScript::{
+	Machine::Entry::Module::Fn as Run_Module,
+	Model::{
+		Declare::{Kind::Enum as Kind, Patch::Struct as Patch},
+		Module::{Section::Enum as Section, Struct as Module},
+		Value::Enum as Value,
+	},
+};

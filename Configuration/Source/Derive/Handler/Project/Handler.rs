@@ -18,8 +18,6 @@
 //!   `Extract::Join` attach wires only when a dispatch arm names the module and
 //!   export.
 
-use serde::{Deserialize, Serialize};
-
 /// One Mountain IPC handler symbol.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct Struct {
@@ -37,3 +35,5 @@ pub struct Struct {
 	#[serde(default, skip_serializing_if = "String::is_empty")]
 	pub Module:String,
 }
+
+use serde::{Deserialize, Serialize};

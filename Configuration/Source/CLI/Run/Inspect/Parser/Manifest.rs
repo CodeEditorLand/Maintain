@@ -9,8 +9,6 @@
 //!
 //! - Owns one `CLI::Verb::Enum` arm; the dispatcher is `CLI::Run::Contract::Dispatch::Fn`.
 
-use crate::Runtime::Error::Result::Type;
-
 /// Read a Factory expansion manifest, check it and print its digest.
 pub fn Fn(Path:std::path::PathBuf) -> Type<()> {
 	let Parsed = Factory::Report::Manifest::Struct::Read(&Path)
@@ -25,3 +23,5 @@ pub fn Fn(Path:std::path::PathBuf) -> Type<()> {
 
 	Ok(())
 }
+
+use crate::Runtime::Error::Result::Type;

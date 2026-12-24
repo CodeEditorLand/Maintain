@@ -1,11 +1,5 @@
 //! # Repository::Upkeep::Mirror::Rebase::Rewrite::Walk: The commits `Patch` carries that `Mirror` does not, oldest first.
 
-use std::path::Path;
-
-use Evidential::Record::Word::Enum::Enum as Word;
-
-use crate::Runtime::{Error::Result::Type, Report};
-
 /// The commits `Patch` carries that `Mirror` does not, oldest first.
 pub(crate) fn Fn(
 	Handle:&git2::Repository,
@@ -26,3 +20,9 @@ pub(crate) fn Fn(
 
 	Ok(Found)
 }
+
+use std::path::Path;
+
+use Evidential::Record::Word::Enum::Enum as Word;
+
+use crate::Runtime::{Error::Result::Type, Report};

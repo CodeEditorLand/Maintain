@@ -8,16 +8,6 @@
 //!
 //! - One leaf of `Documentation::Verify`; the parent module owns the shared contract.
 
-use std::path::Path;
-
-use crate::{
-	Documentation::{Policy, Scope, Tree},
-	Runtime::{
-		Error::{Enum, Result::Type},
-		Report,
-	},
-};
-
 /// One tree: current renderer, and the policy in force.
 pub fn Fn(
 	Target:&Scope::Struct,
@@ -48,3 +38,13 @@ pub fn Fn(
 		Err(Cause) => Err(format!("_headers: {}", Cause)),
 	}
 }
+
+use std::path::Path;
+
+use crate::{
+	Documentation::{Policy, Scope, Tree},
+	Runtime::{
+		Error::{Enum, Result::Type},
+		Report,
+	},
+};

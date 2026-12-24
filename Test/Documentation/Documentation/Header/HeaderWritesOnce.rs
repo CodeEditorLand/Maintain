@@ -1,12 +1,5 @@
 //! # Test::Documentation::Documentation::Header::HeaderWritesOnce: HeaderWritesOnce
 
-use std::{
-	fs,
-	path::{Path, PathBuf},
-};
-
-use LibraryMaintain::Documentation::{Header, Scope, Tree, Verify};
-
 #[test]
 fn Fn() {
 	let At = crate::Support::Scratch::Fn("documentation-header");
@@ -29,3 +22,10 @@ fn Fn() {
 
 	let _ = fs::remove_dir_all(&At);
 }
+
+use std::{
+	fs,
+	path::{Path, PathBuf},
+};
+
+use LibraryMaintain::Documentation::{Header, Scope, Tree, Verify};

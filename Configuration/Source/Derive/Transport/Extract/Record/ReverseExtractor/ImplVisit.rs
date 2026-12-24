@@ -10,14 +10,6 @@
 //! - One leaf of `Derive::Transport::Extract::Record::ReverseExtractor`; the
 //!   parent module owns the shared contract.
 
-use std::collections::BTreeMap;
-
-use oxc_ast::ast;
-
-use crate::Derive::Transport::Extract::Path::Reverse::Const as ReversePath;
-use crate::Derive::Transport::Extract::Record::Reverse::Struct as Reverse;
-use crate::Derive::Transport::Extract::Record::ReverseExtractor::Struct;
-
 impl crate::Derive::Editor::Parse::Visit::Trait<Vec<Reverse>> for Struct {
 	fn Fn(
 		&self,
@@ -58,9 +50,27 @@ impl crate::Derive::Editor::Parse::Visit::Trait<Vec<Reverse>> for Struct {
 					continue;
 				}
 
-				let Some(Init) = &Declarator.init else {
+				let Some(mut Init) = Declarator.init.as_ref() else {
 					continue;
 				};
+
+				loop {
+					Init = match Init {
+						ast::Expression::TSAsExpression(One) => {
+							&One.expression
+						},
+
+						ast::Expression::TSSatisfiesExpression(One) => {
+							&One.expression
+						},
+
+						ast::Expression::ParenthesizedExpression(One) => {
+							&One.expression
+						},
+
+						_ => break,
+					};
+				}
 
 				let ast::Expression::ArrayExpression(Array) = Init else {
 					continue;
@@ -87,6 +97,10 @@ impl crate::Derive::Editor::Parse::Visit::Trait<Vec<Reverse>> for Struct {
 						let Key = match &Property.key {
 							ast::PropertyKey::StaticIdentifier(Identifier) => {
 								Identifier.name.as_str()
+							},
+
+							ast::PropertyKey::StaticStringLiteral(Text) => {
+								Text.value.as_str().unwrap_or("")
 							},
 
 							ast::PropertyKey::StringLiteral(Text) => {
@@ -139,3 +153,11 @@ impl crate::Derive::Editor::Parse::Visit::Trait<Vec<Reverse>> for Struct {
 		Err(vec![format!("{ReversePath}: no `ReverseRoutes` array")])
 	}
 }
+
+use std::collections::BTreeMap;
+
+use oxc_ast::ast;
+
+use crate::Derive::Transport::Extract::Path::Reverse::Const as ReversePath;
+use crate::Derive::Transport::Extract::Record::Reverse::Struct as Reverse;
+use crate::Derive::Transport::Extract::Record::ReverseExtractor::Struct;

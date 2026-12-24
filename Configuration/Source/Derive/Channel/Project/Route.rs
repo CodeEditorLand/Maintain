@@ -14,8 +14,6 @@
 //! - Does not perform the join itself; `Channel::Extract::Closure::Fn` owns it.
 //! - Does not verify the wire string beyond the table lookup.
 
-use serde::{Deserialize, Serialize};
-
 /// One emitted route.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct Struct {
@@ -28,3 +26,5 @@ pub struct Struct {
 	/// The function that emits it.
 	pub Function:String,
 }
+
+use serde::{Deserialize, Serialize};

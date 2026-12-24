@@ -27,23 +27,6 @@
 //! `DependencyEnvironmentVariable` are the variable names this struct's own
 //! attributes read, and no other definition reads them.
 
-use std::path::PathBuf;
-
-use clap::Parser;
-
-use crate::{
-	Configuration::Parse::KeyValue,
-	Run::Values::Fallback::{
-		Const as DirectoryDefault,
-		Switch::{
-			DebugEnvironmentVariable::Const as DebugEnvironmentVariable,
-			HotReloadEnvironmentVariable::Const as HotReloadEnvironmentVariable,
-			ProfileDefault::Const as ProfileDefault,
-			WatchEnvironmentVariable::Const as WatchEnvironmentVariable,
-		},
-	},
-};
-
 pub mod Variable;
 
 #[derive(Parser, Debug, Clone)]
@@ -119,3 +102,20 @@ pub struct Struct {
 	#[arg(last = true)]
 	pub Command:Vec<String>,
 }
+
+use std::path::PathBuf;
+
+use clap::Parser;
+
+use crate::{
+	Configuration::Parse::KeyValue,
+	Run::Values::Fallback::{
+		Const as DirectoryDefault,
+		Switch::{
+			DebugEnvironmentVariable::Const as DebugEnvironmentVariable,
+			HotReloadEnvironmentVariable::Const as HotReloadEnvironmentVariable,
+			ProfileDefault::Const as ProfileDefault,
+			WatchEnvironmentVariable::Const as WatchEnvironmentVariable,
+		},
+	},
+};

@@ -14,10 +14,6 @@
 
 pub mod Check_Elements;
 
-use std::path::Path;
-
-use super::Report;
-
 /// Run the hard Maintain boundary gate.
 ///
 /// # Errors
@@ -62,3 +58,7 @@ pub fn Fn(LandRoot:&Path) -> Result<String, String> {
 		},
 	}
 }
+
+use std::path::Path;
+
+use super::Report;

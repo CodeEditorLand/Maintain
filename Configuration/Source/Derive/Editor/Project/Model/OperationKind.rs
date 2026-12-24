@@ -8,8 +8,6 @@
 //!
 //! - One leaf of `Derive::Editor::Project::Model`; the parent module owns the shared contract.
 
-use serde::{Deserialize, Serialize};
-
 /// Whether an operation is reached through the type or through an instance.
 #[derive(Serialize, Deserialize, Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Enum {
@@ -19,3 +17,5 @@ pub enum Enum {
 	/// An instance member: reached as `value.name()`.
 	Instance,
 }
+
+use serde::{Deserialize, Serialize};

@@ -39,8 +39,6 @@
 //! - The cosmetic rows extract command fact rows with OXC from the pinned
 //!   `windowActions.ts` module; they do not re-run ingestion.
 
-use std::path::Path;
-
 pub mod Cosmetic;
 
 pub mod Poison;
@@ -77,3 +75,5 @@ pub fn Check(StorePath:&Path, SourceRoot:&Path) -> Result<(), String> {
 
 	Ok(())
 }
+
+use std::path::Path;

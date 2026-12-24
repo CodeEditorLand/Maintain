@@ -23,15 +23,6 @@
 //! Because: a fork that still advertises its parent's `main` puts a reader on
 //! the wrong branch, so the remote default branch must match the local one.
 
-use std::path::Path;
-
-use Evidential::Record::Word::Enum::Enum as Word;
-
-use crate::Runtime::{
-	Error::{Enum, Result::Type},
-	Report,
-};
-
 /// Point every repository's default branch at `Name`.
 ///
 /// # Errors
@@ -119,3 +110,12 @@ pub fn Fn(Root:&Path, Whole:bool, Name:&str, DryRun:bool) -> Type<()> {
 
 	Ok(())
 }
+
+use std::path::Path;
+
+use Evidential::Record::Word::Enum::Enum as Word;
+
+use crate::Runtime::{
+	Error::{Enum, Result::Type},
+	Report,
+};

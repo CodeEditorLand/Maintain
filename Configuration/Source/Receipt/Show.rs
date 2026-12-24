@@ -11,10 +11,6 @@
 //!
 //! - Does not validate `Subject`, `Variant` or `Verdict` content.
 
-use std::path::Path;
-
-use super::{Fault, Schema, Type};
-
 /// Read a receipt and check its schema.
 ///
 /// # Errors
@@ -37,3 +33,7 @@ pub fn Fn(Path:&Path) -> Result<Type::Struct, Fault::Enum> {
 
 	Ok(Receipt)
 }
+
+use std::path::Path;
+
+use super::{Fault, Schema, Type};

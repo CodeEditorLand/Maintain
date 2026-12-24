@@ -12,11 +12,11 @@
 //! - Does not quote, escape or split `Command`; it prints the string as given.
 //! - Does not start the command; the caller owns the process.
 
-use Evidential::Record::Word::Enum::Enum as Word;
-
-use crate::Runtime::Report;
-
 /// Print the start line of one run command.
 pub fn Fn(Command:&str) {
 	Report::Line(Word::Note, &[&format!("Starting run: {}", Command)]);
 }
+
+use Evidential::Record::Word::Enum::Enum as Word;
+
+use crate::Runtime::Report;

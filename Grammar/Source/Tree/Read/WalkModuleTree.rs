@@ -15,8 +15,6 @@
 //! - One leaf of `Grammar::Tree::Read`; the parent module owns the shared
 //!   contract.
 
-use crate::Tree::Contract::TreeDirectory::Struct as TreeDirectory;
-
 /// Recursively derive `Node` from the `.rs` files under `Directory`, recording
 /// each implemented surface id and each absolute file watch.
 pub(crate) fn Fn(
@@ -147,3 +145,5 @@ pub(crate) fn Fn(
 
 	Ok(())
 }
+
+use crate::Tree::Contract::TreeDirectory::Struct as TreeDirectory;

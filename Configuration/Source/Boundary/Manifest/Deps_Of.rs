@@ -9,10 +9,6 @@
 //!
 //! - An unparsable manifest yields an empty list.
 
-use toml::Value;
-
-use super::super::Contract::ForbiddenDeps;
-
 /// Forbidden dependency names declared in a Cargo manifest.
 pub fn Fn(Manifest:&str) -> Vec<String> {
 	let Ok(Parsed) = toml::from_str::<Value>(Manifest) else {
@@ -35,3 +31,7 @@ pub fn Fn(Manifest:&str) -> Vec<String> {
 
 	Out
 }
+
+use toml::Value;
+
+use super::super::Contract::ForbiddenDeps;

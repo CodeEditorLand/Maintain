@@ -9,10 +9,6 @@
 //!
 //! - Formats only; carries no context beyond the stored reason.
 
-use std::fmt;
-
-use super::Enum;
-
 impl fmt::Display for Enum {
 	fn fmt(&self, Form:&mut fmt::Formatter<'_>) -> fmt::Result {
 		match self {
@@ -24,3 +20,7 @@ impl fmt::Display for Enum {
 		}
 	}
 }
+
+use std::fmt;
+
+use super::Enum;

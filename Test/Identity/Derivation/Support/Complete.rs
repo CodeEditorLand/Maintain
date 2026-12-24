@@ -1,7 +1,5 @@
 //! # Test::Identity::Derivation::Support::Complete: One domain, complete, with a digest that is unique to its label.
 
-use Identity::{Coverage, Digest};
-
 /// One domain, complete, with a digest that is unique to its label.
 pub(crate) fn Fn(Label:&str) -> Coverage::Enum {
 	let mut Text =
@@ -14,3 +12,5 @@ pub(crate) fn Fn(Label:&str) -> Coverage::Enum {
 			.expect("the label's digest is 64 characters"),
 	)
 }
+
+use Identity::{Coverage, Digest};

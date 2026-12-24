@@ -10,8 +10,6 @@
 //!
 //! - Owns one `CLI::Verb::Enum` arm; the dispatcher is `CLI::Run::Contract::Dispatch::Fn`.
 
-use crate::Runtime::{Error::Result::Type, Root};
-
 /// Project one upstream module into the behavioural IR a consumer reads.
 pub fn Fn(
 	Source:String,
@@ -38,3 +36,5 @@ pub fn Fn(
 		DryRun,
 	)
 }
+
+use crate::Runtime::{Error::Result::Type, Root};

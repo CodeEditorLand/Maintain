@@ -10,10 +10,6 @@
 //! - Does not validate that `Variant` is non-empty or that `Inputs` contains
 //!   distinct IDs.
 
-use std::path::Path;
-
-use super::{Fault, Schema, Type};
-
 /// Read a plan and check its schema.
 ///
 /// # Errors
@@ -37,3 +33,7 @@ pub fn Fn(Path:&Path) -> Result<Type::Struct, Fault::Enum> {
 
 	Ok(Plan)
 }
+
+use std::path::Path;
+
+use super::{Fault, Schema, Type};

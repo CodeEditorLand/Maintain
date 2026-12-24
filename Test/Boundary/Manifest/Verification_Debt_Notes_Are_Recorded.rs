@@ -1,9 +1,5 @@
 //! # Test::Boundary::Manifest::Verification_Debt_Notes_Are_Recorded: The Water, Wind and Maintain READMEs record their verification debt.
 
-use std::path::{Path, PathBuf};
-
-use LibraryMaintain::Boundary;
-
 /// The Water, Wind and Maintain READMEs record their verification debt.
 #[test]
 fn Fn() {
@@ -23,3 +19,7 @@ fn Fn() {
 		);
 	}
 }
+
+use std::path::{Path, PathBuf};
+
+use LibraryMaintain::Boundary;

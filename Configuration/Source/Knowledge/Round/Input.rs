@@ -1,9 +1,5 @@
 //! # Knowledge::Round::Input: the digest of the input a round would consume
 
-use std::path::Path;
-
-use Identity::Digest;
-
 /// The digest of the input a round would consume.
 pub(in crate::Knowledge::Cycle::Round) fn Fn(
 	Facts:Option<&Path>,
@@ -19,3 +15,7 @@ pub(in crate::Knowledge::Cycle::Round) fn Fn(
 		},
 	}
 }
+
+use std::path::Path;
+
+use Identity::Digest;

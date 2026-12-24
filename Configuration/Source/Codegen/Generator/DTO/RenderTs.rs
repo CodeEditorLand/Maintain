@@ -18,25 +18,6 @@
 //!
 //! - Does not write the file; `Fn::Fn` owns the write decision.
 
-use std::{
-	collections::{BTreeMap, BTreeSet},
-	path::Path,
-};
-
-use Syntactic::TypeScript::{
-	Machine,
-	Model::{
-		Declare::Import_Decl::Struct as Import_Decl,
-		Module::{
-			Section::Enum as Section,
-			Struct as Module,
-		},
-	},
-};
-
-use crate::Derive::DTO::Model::Family_Model::Struct as Family_Model;
-use crate::Runtime::Error::{Enum, Result::Type};
-
 /// Render one family as a TypeScript declaration module.
 ///
 /// # Errors
@@ -72,3 +53,22 @@ pub fn Fn(LandRoot:&Path, Family:&Family_Model) -> Type<String> {
 
 	Machine::Entry::Module_At::Fn(&Module { Sections }, &At).map_err(Enum::Manifest)
 }
+
+use std::{
+	collections::{BTreeMap, BTreeSet},
+	path::Path,
+};
+
+use Syntactic::TypeScript::{
+	Machine,
+	Model::{
+		Declare::Import_Decl::Struct as Import_Decl,
+		Module::{
+			Section::Enum as Section,
+			Struct as Module,
+		},
+	},
+};
+
+use crate::Derive::DTO::Model::Family_Model::Struct as Family_Model;
+use crate::Runtime::Error::{Enum, Result::Type};

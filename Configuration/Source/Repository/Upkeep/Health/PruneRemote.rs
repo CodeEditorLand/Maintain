@@ -20,8 +20,6 @@
 //! - Does not return an error for an unreachable remote; the failure is text in
 //!   the status line.
 
-use crate::Runtime::Error::{Enum, Result::Type};
-
 /// Prune the stale tracking references of every remote of `Target`.
 ///
 /// # Errors
@@ -69,3 +67,5 @@ pub fn Fn(Target:&crate::Repository::Struct, DryRun:bool) -> Type<String> {
 
 	Ok(Done.join("; "))
 }
+
+use crate::Runtime::Error::{Enum, Result::Type};

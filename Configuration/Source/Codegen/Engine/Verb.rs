@@ -20,8 +20,6 @@
 //! Because: one enum lets `Codegen::Engine::Run::Fn` match exhaustively, so a new
 //! generator cannot be parsed and silently ignored.
 
-use clap::ValueEnum;
-
 /// One code-generation operation the `Codegen` verb dispatches.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, ValueEnum)]
 pub enum Enum {
@@ -74,3 +72,5 @@ pub enum Enum {
 	#[value(name = "DTO")]
 	DTO,
 }
+
+use clap::ValueEnum;

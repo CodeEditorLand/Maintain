@@ -15,8 +15,6 @@
 //! - Does not validate that a report line and a command line agree beyond the
 //!   one `#[value(name)]` spelling shared by both.
 
-use clap::ValueEnum;
-
 /// The closed set of formatting passes.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, ValueEnum)]
 pub enum Enum {
@@ -45,3 +43,5 @@ pub enum Enum {
 	#[value(name = "Dos2Unix")]
 	Dos2Unix,
 }
+
+use clap::ValueEnum;

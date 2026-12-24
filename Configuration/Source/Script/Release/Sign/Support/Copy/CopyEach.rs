@@ -1,15 +1,5 @@
 //! # Script::Release::Sign::Support::Copy::CopyEach: Copy one path, recursing when it is a directory.
 
-use std::{
-	fs,
-	path::{Path, PathBuf},
-};
-
-use crate::Runtime::{
-	Command,
-	Error::{Enum, Result::Type},
-};
-
 /// Copy one path, recursing when it is a directory.
 pub(crate) fn Fn(From:&Path, To:&Path) -> Type<()> {
 	if fs::metadata(From).map_err(Enum::IO)?.is_dir() {
@@ -26,3 +16,13 @@ pub(crate) fn Fn(From:&Path, To:&Path) -> Type<()> {
 
 	fs::copy(From, To).map(|_| ()).map_err(Enum::IO)
 }
+
+use std::{
+	fs,
+	path::{Path, PathBuf},
+};
+
+use crate::Runtime::{
+	Command,
+	Error::{Enum, Result::Type},
+};

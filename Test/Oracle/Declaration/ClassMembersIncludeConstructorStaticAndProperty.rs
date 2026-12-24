@@ -1,9 +1,5 @@
 //! # Test::Oracle::Declaration::ClassMembersIncludeConstructorStaticAndProperty: Assert a class reports its constructor, static method, property and
 
-use std::path::Path;
-
-use LibraryMaintain::Oracle;
-
 /// Assert a class reports its constructor, static method, property and
 /// instance method.
 #[test]
@@ -37,3 +33,7 @@ fn Fn() {
 
 	assert_eq!(Stat.Type.as_deref(), Some("Promise<number>"));
 }
+
+use std::path::Path;
+
+use LibraryMaintain::Oracle;

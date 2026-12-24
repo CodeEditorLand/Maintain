@@ -8,6 +8,21 @@
 //!
 //! - One leaf of `Derive::Editor::Extract::Type`; the parent module owns the shared contract.
 
+/// The projected type one TypeScript annotation names.
+pub(crate) fn Fn(
+	Annotated:Option<&ast::TSTypeAnnotation<'_>>,
+
+	Selected:&str,
+
+	Site:Site,
+
+	Known:&[Type],
+) -> String {
+	let Annotated = M!(Take_Some_Or(Annotated, Each, return "Any".to_string()));
+
+	TypeOf(&Annotated.type_annotation, Selected, Site, Known)
+}
+
 use oxc_ast::ast;
 
 use crate::Derive::Editor::Lower;
@@ -32,18 +47,3 @@ use crate::Derive::Editor::Project::Model::Variant::Struct as Variant;
 use crate::Derive::Editor::Extract::Contract::Site::Enum as Site;
 
 use crate::Derive::Editor::Extract::Type::TypeOf::Fn as TypeOf;
-
-/// The projected type one TypeScript annotation names.
-pub(crate) fn Fn(
-	Annotated:Option<&ast::TSTypeAnnotation<'_>>,
-
-	Selected:&str,
-
-	Site:Site,
-
-	Known:&[Type],
-) -> String {
-	let Annotated = M!(Take_Some_Or(Annotated, Each, return "Any".to_string()));
-
-	TypeOf(&Annotated.type_annotation, Selected, Site, Known)
-}

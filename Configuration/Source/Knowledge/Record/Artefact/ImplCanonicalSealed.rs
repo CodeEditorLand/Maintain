@@ -9,8 +9,8 @@
 //!
 //! - A marker implementation only.
 
+impl Canonical::sealed::Sealed for Type {}
+
 use Identity::Canonical;
 
 use super::Type;
-
-impl Canonical::sealed::Sealed for Type {}

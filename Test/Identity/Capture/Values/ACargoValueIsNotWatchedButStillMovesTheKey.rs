@@ -1,24 +1,5 @@
 //! # Test::Identity::Capture::Values::ACargoValueIsNotWatchedButStillMovesTheKey: Assert a Cargo-set value is not watched as an environment directive, the
 
-use std::cell::RefCell;
-
-use Identity::{
-	Capture,
-	Configuration,
-	Coverage,
-	Dependency,
-	Digest,
-	Error,
-	Fingerprint,
-	Inventory,
-	Profile,
-	Schema,
-	Snapshot,
-	Struct,
-};
-
-use crate::Support::Environment::Fn as Environment;
-
 /// Assert a Cargo-set value is not watched as an environment directive, the
 /// external variables are watched, and changing it moves the key.
 #[test]
@@ -69,3 +50,22 @@ fn Fn() {
 		.Digest()
 	);
 }
+
+use std::cell::RefCell;
+
+use Identity::{
+	Capture,
+	Configuration,
+	Coverage,
+	Dependency,
+	Digest,
+	Error,
+	Fingerprint,
+	Inventory,
+	Profile,
+	Schema,
+	Snapshot,
+	Struct,
+};
+
+use crate::Support::Environment::Fn as Environment;

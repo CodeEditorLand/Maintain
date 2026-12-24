@@ -8,15 +8,6 @@
 //!
 //! - One leaf of `Format::Rule::Blank::Rust`; the parent module owns the shared contract.
 
-use crate::{
-	Format::{
-		Rule::Blank::{Insert, Scan, State, Step},
-		Outcome,
-		Target,
-	},
-	Runtime::Error::Result::Type,
-};
-
 /// The source with a blank line after every boundary that earns one.
 pub fn Fn(Source:&str) -> String {
 	let Lines:Vec<&str> = Source.split('\n').collect();
@@ -112,3 +103,12 @@ pub fn Fn(Source:&str) -> String {
 
 	Out.join("\n")
 }
+
+use crate::{
+	Format::{
+		Rule::Blank::{Insert, Scan, State, Step},
+		Outcome,
+		Target,
+	},
+	Runtime::Error::Result::Type,
+};

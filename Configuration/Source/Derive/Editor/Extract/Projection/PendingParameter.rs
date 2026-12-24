@@ -8,6 +8,18 @@
 //!
 //! - One leaf of `Derive::Editor::Extract::Projection`; the parent module owns the shared contract.
 
+/// One parameter, collected before its default is lowered.
+pub(crate) struct Struct<'a> {
+	/// The parameter name, in upstream spelling.
+	pub(crate) Name:String,
+
+	/// Its projected type.
+	pub(crate) Type:String,
+
+	/// Its default, still borrowed from the arena.
+	pub(crate) Default:Option<&'a ast::Expression<'a>>,
+}
+
 use oxc_ast::ast;
 
 use crate::Derive::Editor::Lower;
@@ -28,15 +40,3 @@ use crate::Derive::Editor::Project::Contract::SourceIdentity::Struct as SourceId
 use crate::Derive::Editor::Project::Contract::Span::Struct as Span;
 use crate::Derive::Editor::Project::Model::Type::Struct as Type;
 use crate::Derive::Editor::Project::Model::Variant::Struct as Variant;
-
-/// One parameter, collected before its default is lowered.
-pub(crate) struct Struct<'a> {
-	/// The parameter name, in upstream spelling.
-	pub(crate) Name:String,
-
-	/// Its projected type.
-	pub(crate) Type:String,
-
-	/// Its default, still borrowed from the arena.
-	pub(crate) Default:Option<&'a ast::Expression<'a>>,
-}

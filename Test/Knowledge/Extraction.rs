@@ -36,10 +36,6 @@
 	clippy::unnecessary_lazy_evaluations
 )]
 
-use std::path::PathBuf;
-
-use LibraryMaintain::{Codegen::Engine::Contract::TypeScript, Derive::IPC::Extract};
-
 /// Read the pinned client and assert the operation it declares.
 #[test]
 fn Stat() {
@@ -88,3 +84,7 @@ fn Stat() {
 
 	assert!(Projection.contains("\"stat\""));
 }
+
+use std::path::PathBuf;
+
+use LibraryMaintain::{Codegen::Engine::Contract::TypeScript, Derive::IPC::Extract};

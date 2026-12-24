@@ -8,8 +8,6 @@
 //!
 //! - One leaf of `Gate::Shell`; the parent module owns the shared contract.
 
-use std::path::Path;
-
 /// Every `.sh` filename must be in the allowlist.
 pub fn Fn(LandRoot:&Path) -> Result<(), String> {
 	let mut Offending = Vec::new();
@@ -33,3 +31,5 @@ pub fn Fn(LandRoot:&Path) -> Result<(), String> {
 		},
 	}
 }
+
+use std::path::Path;

@@ -1,23 +1,5 @@
 //! # Update::Planning::Plan::Run::Build::Plan::Ncu: The one command that asks npm to move every package.
 
-use std::path::Path;
-
-use bbtree::unsync::BBTreeMap;
-
-use crate::{
-	Manifest::{Bare, Cargo, Kind, Lock, NPM},
-	Policy::Mode,
-	Runtime::Error::{Enum, Result::Type},
-	Update::{
-		Contract::Ecosystem,
-		Planning::{
-			Plan::{Model::{Action, Intent, Note}, Struct},
-			Refuse,
-			Workspace,
-		},
-	},
-};
-
 /// The one command that asks npm to move every package.
 pub(crate) fn Fn(
 	Resolved:&crate::Policy::Struct,
@@ -54,3 +36,21 @@ pub(crate) fn Fn(
 		Program:"ncu".to_string(),
 	}
 }
+
+use std::path::Path;
+
+use bbtree::unsync::BBTreeMap;
+
+use crate::{
+	Manifest::{Bare, Cargo, Kind, Lock, NPM},
+	Policy::Mode,
+	Runtime::Error::{Enum, Result::Type},
+	Update::{
+		Contract::Ecosystem,
+		Planning::{
+			Plan::{Model::{Action, Intent, Note}, Struct},
+			Refuse,
+			Workspace,
+		},
+	},
+};

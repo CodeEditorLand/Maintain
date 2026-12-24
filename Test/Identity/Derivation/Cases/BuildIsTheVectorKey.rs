@@ -1,9 +1,5 @@
 //! # Test::Identity::Derivation::Cases::BuildIsTheVectorKey: Assert every case's build key equals the recorded key and is 64 lower-case hexadecimal characters.
 
-use Identity::Fingerprint;
-
-use crate::Support::Cases::Fn as Cases;
-
 /// Assert every case's build key equals the recorded key and is 64
 /// lower-case hexadecimal characters.
 #[test]
@@ -24,3 +20,7 @@ fn Fn() {
 		);
 	}
 }
+
+use Identity::Fingerprint;
+
+use crate::Support::Cases::Fn as Cases;

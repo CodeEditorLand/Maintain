@@ -1,7 +1,5 @@
 //! # Test::Static::Support::Seed: Write the default capability, composition, selection and route rows and one unclaimed mined motif.
 
-use std::path::Path;
-
 /// Write the default capability, composition, selection and route rows and one
 /// unclaimed mined motif.
 pub(crate) fn Fn(Store:&Path) {
@@ -45,3 +43,5 @@ pub(crate) fn Fn(Store:&Path) {
 	)
 	.expect("mined");
 }
+
+use std::path::Path;

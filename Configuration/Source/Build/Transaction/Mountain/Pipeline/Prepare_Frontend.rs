@@ -1,5 +1,14 @@
 //! # Build::Transaction::Mountain::Pipeline::Prepare_Frontend: Materialize `Element/Mountain/Target/frontend` before the Tauri CLI checks
 
+/// Materialize `Element/Mountain/Target/frontend` before the Tauri CLI checks
+/// its `frontendDist`. The Tauri CLI validates the asset directory before
+/// Cargo runs Mountain's build script, so the build driver prepares the
+/// private frontend after Sky has built `Sky/Target`.
+pub(crate) fn Fn(Root:&Path) -> Result<(), String> {
+	crate::Build::Transaction::Mountain::Tauri::Prepare_Frontend::Fn(Root)
+		.map_err(|Cause| Cause.to_string())
+}
+
 use std::path::{Path, PathBuf};
 
 use Compositional::Build::Build::Struct as Build;
@@ -28,12 +37,3 @@ use crate::Build::Transaction::Mountain::Registry::SettleRegistries::Fn as Settl
 use crate::Build::Transaction::Mountain::Tauri::Configure_Tauri::Fn as Configure_Tauri;
 use crate::Build::Transaction::Mountain::Tauri::Ensure_Extensions_Manifest::Fn as Ensure_Extensions_Manifest;
 use crate::Build::Transaction::Mountain::Tauri;
-
-/// Materialize `Element/Mountain/Target/frontend` before the Tauri CLI checks
-/// its `frontendDist`. The Tauri CLI validates the asset directory before
-/// Cargo runs Mountain's build script, so the build driver prepares the
-/// private frontend after Sky has built `Sky/Target`.
-pub(crate) fn Fn(Root:&Path) -> Result<(), String> {
-	crate::Build::Transaction::Mountain::Tauri::Prepare_Frontend::Fn(Root)
-		.map_err(|Cause| Cause.to_string())
-}

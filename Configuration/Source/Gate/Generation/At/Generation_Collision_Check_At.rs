@@ -8,11 +8,6 @@
 //!
 //! - One leaf of `Gate::Generation::At`; the parent module owns the shared contract.
 
-use std::{
-	collections::{BTreeMap, BTreeSet},
-	path::{Path, PathBuf},
-};
-
 /// The generation collision check at an explicit root: one producer per output
 /// path or section; report-mode findings are validated but do not fail.
 pub fn Fn(LandRoot:&Path) -> Result<(), String> {
@@ -67,3 +62,8 @@ pub fn Fn(LandRoot:&Path) -> Result<(), String> {
 
 	Ok(())
 }
+
+use std::{
+	collections::{BTreeMap, BTreeSet},
+	path::{Path, PathBuf},
+};

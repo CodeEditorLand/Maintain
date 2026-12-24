@@ -1,9 +1,5 @@
 //! # Test::Oracle::Member::FiveParameterOperationKeepsEveryParameterAndItsText: Assert a five-parameter method keeps every parameter name, optionality and
 
-use std::path::Path;
-
-use LibraryMaintain::Oracle;
-
 /// Assert a five-parameter method keeps every parameter name, optionality and
 /// type text.
 #[test]
@@ -36,3 +32,7 @@ fn Fn() {
 
 	assert_eq!(Hover.Type.as_deref(), Some("Promise<HoverWithId | undefined>"));
 }
+
+use std::path::Path;
+
+use LibraryMaintain::Oracle;

@@ -1,23 +1,5 @@
 //! # Update::Planning::Plan::Run::Build::Manifest::Cargo::Pinned: Plan only the writes Land performs itself, and refuse under `outdated`.
 
-use std::path::Path;
-
-use bbtree::unsync::BBTreeMap;
-
-use crate::{
-	Manifest::{Bare, Cargo, Kind, Lock, NPM},
-	Policy::Mode,
-	Runtime::Error::{Enum, Result::Type},
-	Update::{
-		Contract::Ecosystem,
-		Planning::{
-			Plan::{Model::{Action, Intent, Note}, Struct},
-			Refuse,
-			Workspace,
-		},
-	},
-};
-
 /// Plan only the writes Land performs itself, and refuse under `outdated`.
 pub(crate) fn Fn(
 	Resolved:&crate::Policy::Struct,
@@ -52,3 +34,21 @@ pub(crate) fn Fn(
 
 	Ok(Out)
 }
+
+use std::path::Path;
+
+use bbtree::unsync::BBTreeMap;
+
+use crate::{
+	Manifest::{Bare, Cargo, Kind, Lock, NPM},
+	Policy::Mode,
+	Runtime::Error::{Enum, Result::Type},
+	Update::{
+		Contract::Ecosystem,
+		Planning::{
+			Plan::{Model::{Action, Intent, Note}, Struct},
+			Refuse,
+			Workspace,
+		},
+	},
+};

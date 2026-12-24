@@ -1,9 +1,5 @@
 //! # Test::Codegen::DTOGenerator::Manifest::GeneratorIsWiredIntoCodegen: The generator is registered in `Verb::Enum`, `All::Operations` and
 
-use std::path::PathBuf;
-
-use LibraryMaintain::{Codegen, Derive};
-
 /// The generator is registered in `Verb::Enum`, `All::Operations` and
 /// `Run::Fn`.
 #[test]
@@ -22,3 +18,7 @@ fn Fn() {
 		assert!(Text.contains(Needle), "{File} does not wire DTO");
 	}
 }
+
+use std::path::PathBuf;
+
+use LibraryMaintain::{Codegen, Derive};

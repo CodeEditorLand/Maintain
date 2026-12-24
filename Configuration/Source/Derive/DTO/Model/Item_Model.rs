@@ -8,28 +8,6 @@
 //!
 //! - One leaf of `Derive::DTO::Model`; the parent module owns the shared contract.
 
-use syn::{
-	Attribute,
-	Fields,
-	GenericArgument,
-	Item,
-	Lit,
-	LitStr,
-	PathArguments,
-	Type,
-	parse::Parser as _,
-};
-
-use crate::Derive::DTO::Manifest::Family::Struct as Family;
-
-use crate::Derive::DTO::Model::Ts_Shape::Enum as Ts_Shape;
-
-use crate::Derive::DTO::Model::Field_Model::Struct as Field_Model;
-
-use crate::Derive::DTO::Model::Variant_Model::Struct as Variant_Model;
-
-use crate::Derive::DTO::Model::Item_Kind::Enum as Item_Kind;
-
 /// One derived Common DTO item.
 #[derive(Debug, Clone)]
 pub struct Struct {
@@ -57,3 +35,25 @@ pub struct Struct {
 	/// Whether the enum carries an internal serde tag.
 	pub Tagged:bool,
 }
+
+use syn::{
+	Attribute,
+	Fields,
+	GenericArgument,
+	Item,
+	Lit,
+	LitStr,
+	PathArguments,
+	Type,
+	parse::Parser as _,
+};
+
+use crate::Derive::DTO::Manifest::Family::Struct as Family;
+
+use crate::Derive::DTO::Model::Ts_Shape::Enum as Ts_Shape;
+
+use crate::Derive::DTO::Model::Field_Model::Struct as Field_Model;
+
+use crate::Derive::DTO::Model::Variant_Model::Struct as Variant_Model;
+
+use crate::Derive::DTO::Model::Item_Kind::Enum as Item_Kind;

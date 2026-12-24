@@ -10,9 +10,6 @@
 //! - One leaf of `Derive::SkyChannel::Extract::Emit::Rust::RustCollector`; the
 //!   parent module owns the shared contract.
 
-use crate::Derive::SkyChannel::Extract::Emit::Rust::RustCollector::Struct;
-use crate::Derive::SkyChannel::Extract::Emit::Target::Enum as Target;
-
 impl Struct<'_> {
 	/// The concrete `sky://` wires a target names; a `format!` prefix expands
 	/// to every `Events` wire that starts with it.
@@ -69,3 +66,6 @@ impl Struct<'_> {
 		}
 	}
 }
+
+use crate::Derive::SkyChannel::Extract::Emit::Rust::RustCollector::Struct;
+use crate::Derive::SkyChannel::Extract::Emit::Target::Enum as Target;

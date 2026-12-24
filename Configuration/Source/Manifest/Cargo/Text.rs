@@ -13,7 +13,7 @@
 //!
 //! Because: a write may touch the disk only when the text actually changed.
 
-use crate::Manifest::Cargo::File;
-
 /// The text the file holds as its lines stand now.
 pub fn Fn(File:&File::Struct) -> String { File.Lines.join("\n") }
+
+use crate::Manifest::Cargo::File;

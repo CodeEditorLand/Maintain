@@ -20,12 +20,6 @@
 //! - Does not carry the source path or revision.
 //! - Does not classify effects.
 
-use serde::{Deserialize, Serialize};
-
-use crate::Derive::IPC::Project::Cancellation::Struct as Cancellation;
-use crate::Derive::IPC::Project::Outcome::Struct as Outcome;
-use crate::Derive::IPC::Project::Parameter::Struct as Parameter;
-
 /// One protocol operation.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct Struct {
@@ -58,3 +52,9 @@ pub mod ImplCanonicalSealed;
 
 #[path = "Operation/ImplCanonicalValue.rs"]
 pub mod ImplCanonicalValue;
+
+use serde::{Deserialize, Serialize};
+
+use crate::Derive::IPC::Project::Cancellation::Struct as Cancellation;
+use crate::Derive::IPC::Project::Outcome::Struct as Outcome;
+use crate::Derive::IPC::Project::Parameter::Struct as Parameter;

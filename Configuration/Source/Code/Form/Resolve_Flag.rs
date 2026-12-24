@@ -9,8 +9,6 @@
 //!
 //! - One leaf of `Code::Form`; the parent module owns the shared contract.
 
-use std::path::Path;
-
 /// Resolve one rail flag to its capability, rail state and subscription.
 pub(crate) fn Fn(Store:&Path, Flag:&str) -> Result<(), String> {
 	let Capabilities = M!(Store::Contract::Capability::Read(Store) |> Default);
@@ -62,3 +60,5 @@ pub(crate) fn Fn(Store:&Path, Flag:&str) -> Result<(), String> {
 
 	Ok(())
 }
+
+use std::path::Path;

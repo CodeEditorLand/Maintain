@@ -9,12 +9,6 @@
 //!
 //! - Reads through `Repository::Read::State::Status::Fn`; does not merge or write.
 
-use std::fmt::Write as _;
-
-use crate::{
-	Runtime::Error::{Enum, Result::Type},
-};
-
 /// Render one repository's branch, its upstream and the distance to it.
 pub(in crate::Integration) fn Fn(
 	Target:&crate::Repository::Struct,
@@ -46,3 +40,9 @@ pub(in crate::Integration) fn Fn(
 
 	Ok(Out)
 }
+
+use std::fmt::Write as _;
+
+use crate::{
+	Runtime::Error::{Enum, Result::Type},
+};

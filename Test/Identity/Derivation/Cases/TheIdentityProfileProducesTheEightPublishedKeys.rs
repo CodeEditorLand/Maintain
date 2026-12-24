@@ -1,9 +1,5 @@
 //! # Test::Identity::Derivation::Cases::TheIdentityProfileProducesTheEightPublishedKeys: Assert the 8 published keys replay, including the exact minimal key.
 
-use Identity::Fingerprint;
-
-use crate::Support::Cases::Fn as Cases;
-
 /// Assert the 8 published keys replay, including the exact minimal key.
 #[test]
 fn Fn() {
@@ -25,3 +21,7 @@ fn Fn() {
 		assert_eq!(Fingerprint::Fn(&Each.Identity), Each.Build);
 	}
 }
+
+use Identity::Fingerprint;
+
+use crate::Support::Cases::Fn as Cases;

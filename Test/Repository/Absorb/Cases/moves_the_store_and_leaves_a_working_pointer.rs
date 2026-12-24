@@ -1,10 +1,5 @@
 //! # Test::Repository::Absorb::Cases::moves_the_store_and_leaves_a_working_pointer: Assert one absorb moves the store, writes a working pointer and is a
 
-use std::{
-	fs,
-	path::{Path, PathBuf},
-};
-
 /// Assert one absorb moves the store, writes a working pointer and is a
 /// no-op the second time.
 #[test]
@@ -125,3 +120,8 @@ fn Fn() {
 
 	let _ = fs::remove_dir_all(&At);
 }
+
+use std::{
+	fs,
+	path::{Path, PathBuf},
+};

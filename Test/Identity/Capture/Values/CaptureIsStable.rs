@@ -1,22 +1,5 @@
 //! # Test::Identity::Capture::Values::CaptureIsStable: Assert two captures of this checkout produce equal domain digests and
 
-use std::cell::RefCell;
-
-use Identity::{
-	Capture,
-	Configuration,
-	Coverage,
-	Dependency,
-	Digest,
-	Error,
-	Fingerprint,
-	Inventory,
-	Profile,
-	Schema,
-	Snapshot,
-	Struct,
-};
-
 /// Assert two captures of this checkout produce equal domain digests and
 /// fingerprint.
 #[test]
@@ -33,3 +16,20 @@ fn Fn() {
 
 	assert_eq!(Fingerprint::Fn(&First), Fingerprint::Fn(&Second));
 }
+
+use std::cell::RefCell;
+
+use Identity::{
+	Capture,
+	Configuration,
+	Coverage,
+	Dependency,
+	Digest,
+	Error,
+	Fingerprint,
+	Inventory,
+	Profile,
+	Schema,
+	Snapshot,
+	Struct,
+};

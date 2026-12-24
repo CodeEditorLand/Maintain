@@ -15,10 +15,6 @@
 //! - Does not supply a default workbench: an absent `Default` is `None`.
 //! - Does not resolve a feature set; `Feature::Lookup::Fn` does.
 
-use std::collections::HashMap;
-
-use serde::Deserialize;
-
 pub mod Default;
 
 pub mod Feature;
@@ -38,3 +34,7 @@ pub struct Struct {
 	#[serde(rename = "features")]
 	pub Features:Option<HashMap<String, Feature::Struct>>,
 }
+
+use std::collections::HashMap;
+
+use serde::Deserialize;

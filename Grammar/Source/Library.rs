@@ -63,8 +63,6 @@
 	clippy::unnecessary_lazy_evaluations
 )]
 
-use proc_macro::TokenStream;
-
 pub(crate) mod Closed;
 
 pub(crate) mod Template;
@@ -131,3 +129,5 @@ pub fn Template(Input:TokenStream) -> TokenStream {
 pub fn ModuleTree(Input:TokenStream) -> TokenStream {
 	crate::Tree::Emit::Entry::Fn(Input)
 }
+
+use proc_macro::TokenStream;

@@ -9,10 +9,6 @@
 //! - One leaf of `Derive::Registration::Extract`; the parent module owns the
 //!   shared contract.
 
-use crate::Derive::Editor::Parse;
-use crate::Derive::Registration::Extract::Extractor::Struct as Extractor;
-use crate::Derive::Registration::Project::Receipt;
-
 /// Count what one pass saw, read, and could not read.
 ///
 /// # Errors
@@ -32,3 +28,7 @@ pub fn Fn(Text:&str, Path:&str) -> Result<Receipt::Struct, Vec<String>> {
 		Unsupported:Each.Candidate.saturating_sub(Recognized),
 	})
 }
+
+use crate::Derive::Editor::Parse;
+use crate::Derive::Registration::Extract::Extractor::Struct as Extractor;
+use crate::Derive::Registration::Project::Receipt;

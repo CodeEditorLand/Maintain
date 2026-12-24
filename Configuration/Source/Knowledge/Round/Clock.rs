@@ -1,14 +1,5 @@
 //! # Knowledge::Round::Clock: write the clock record for this round
 
-use std::path::Path;
-
-use Tabular::Storage::Table::Foundation::Identity::{
-	Clock::Const as ClockTable,
-	ClockKey::Const as ClockKey,
-};
-
-use crate::Knowledge::{Database, Record};
-
 /// Write the clock record for this round.
 pub(in crate::Knowledge::Cycle::Round) fn Fn(
 	Store:&Path,
@@ -26,3 +17,12 @@ pub(in crate::Knowledge::Cycle::Round) fn Fn(
 
 	M!(Database.Write(ClockTable, ClockKey, Bytes.as_slice()) |> Text)
 }
+
+use std::path::Path;
+
+use Tabular::Storage::Table::Foundation::Identity::{
+	Clock::Const as ClockTable,
+	ClockKey::Const as ClockKey,
+};
+
+use crate::Knowledge::{Database, Record};

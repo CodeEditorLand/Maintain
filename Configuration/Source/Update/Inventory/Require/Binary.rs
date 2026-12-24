@@ -16,9 +16,6 @@
 //! - Nothing at this level: declaration file; `Update::Inventory::Require::Status` and the
 //!   caller own probing and install reporting.
 
-use bbtree::unsync::BBTreeMap;
-use serde::{Deserialize, Serialize};
-
 /// One program the update pass needs, and how it is proven present.
 #[derive(Debug, Clone, Deserialize, Serialize)]
 #[serde(rename_all = "camelCase")]
@@ -36,3 +33,6 @@ pub struct Struct {
 	#[serde(default)]
 	pub Installers:BBTreeMap<String, String>,
 }
+
+use bbtree::unsync::BBTreeMap;
+use serde::{Deserialize, Serialize};

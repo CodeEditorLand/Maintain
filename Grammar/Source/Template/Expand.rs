@@ -11,12 +11,6 @@
 //! - One leaf of `Grammar::Template`; the parent module owns the shared
 //!   contract.
 
-use proc_macro::TokenStream;
-
-use quote::quote;
-
-use super::TemplateDecl::Struct as TemplateDecl;
-
 /// Expand one `Template!` declaration.
 pub(crate) fn Fn(Input:TokenStream) -> TokenStream {
 	let Declaration = match syn::parse::<TemplateDecl>(Input) {
@@ -184,3 +178,9 @@ pub(crate) fn Fn(Input:TokenStream) -> TokenStream {
 	}
 	.into()
 }
+
+use proc_macro::TokenStream;
+
+use quote::quote;
+
+use super::TemplateDecl::Struct as TemplateDecl;

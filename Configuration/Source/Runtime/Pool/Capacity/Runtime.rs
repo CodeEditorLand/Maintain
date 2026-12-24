@@ -1,9 +1,5 @@
 //! # Runtime::Pool::Capacity::Runtime: the tokio runtime, sized once
 
-use std::sync::OnceLock;
-
-use super::Limit;
-
 /// The tokio runtime, sized once from `Limit`.
 pub(in crate::Runtime::Pool) fn Fn() -> Option<&'static tokio::runtime::Runtime> {
 	static Tokio:OnceLock<Option<tokio::runtime::Runtime>> = OnceLock::new();
@@ -19,3 +15,7 @@ pub(in crate::Runtime::Pool) fn Fn() -> Option<&'static tokio::runtime::Runtime>
 		})
 		.as_ref()
 }
+
+use std::sync::OnceLock;
+
+use super::Limit;

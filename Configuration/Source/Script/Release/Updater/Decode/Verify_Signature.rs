@@ -1,15 +1,5 @@
 //! # Script::Release::Updater::Decode::Verify_Signature: Verify that one updater `.sig` is a minisign signature box made by the
 
-use std::{
-	fs,
-	path::{Path, PathBuf},
-};
-
-use crate::Runtime::{
-	Command,
-	Error::{Enum, Result::Type},
-};
-
 /// Verify that one updater `.sig` is a minisign signature box made by the
 /// configured `pubkey` (key id and algorithm agree). This is a structural
 /// pre-publish check, not the Ed25519 verification Tauri performs at install
@@ -54,3 +44,13 @@ pub(crate) fn Fn(Artefact:&Path, Signature:&str, Pubkey:&str) -> Type<()> {
 
 	Ok(())
 }
+
+use std::{
+	fs,
+	path::{Path, PathBuf},
+};
+
+use crate::Runtime::{
+	Command,
+	Error::{Enum, Result::Type},
+};

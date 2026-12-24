@@ -9,8 +9,6 @@
 //!
 //! - Owns one `CLI::Verb::Enum` arm; the dispatcher is `CLI::Run::Contract::Dispatch::Fn`.
 
-use crate::Runtime::Error::Result::Type;
-
 /// Inline single-use Rust `let` bindings across a tree.
 pub fn Fn(Argument:crate::CLI::Eliminate::Struct) -> Type<()> {
 	crate::CLI::Eliminate::Run::Fn(&crate::CLI::Eliminate::Struct {
@@ -29,3 +27,5 @@ pub fn Fn(Argument:crate::CLI::Eliminate::Struct) -> Type<()> {
 		Verbose:Argument.Verbose,
 	})
 }
+
+use crate::Runtime::Error::Result::Type;

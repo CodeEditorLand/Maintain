@@ -19,8 +19,6 @@
 //! Because: libgit2 cannot repack an existing store or expire unreachable
 //! objects.
 
-use crate::Runtime::Error::Result::Type;
-
 /// Run `git gc --prune=now` for `Target` and return the outcome line.
 ///
 /// # Errors
@@ -39,3 +37,5 @@ pub fn Fn(Target:&crate::Repository::Struct, DryRun:bool) -> Type<String> {
 
 	Ok(crate::Repository::Read::Command::Outcome::Fn("gc --prune=now", &Done))
 }
+
+use crate::Runtime::Error::Result::Type;

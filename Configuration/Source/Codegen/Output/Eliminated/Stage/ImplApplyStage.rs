@@ -12,8 +12,6 @@
 //!   TypeScript extensions pass through the tsrs gate and JavaScript keeps the
 //!   `Eliminate` error-count guard.
 
-use std::path::Path;
-
 impl Store::Build::Generation::Effect::Apply::Stage::Trait for super::Contract::Struct {
 	fn Write(
 		&self,
@@ -70,3 +68,5 @@ impl Store::Build::Generation::Effect::Apply::Stage::Trait for super::Contract::
 		}
 	}
 }
+
+use std::path::Path;

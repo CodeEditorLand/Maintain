@@ -8,8 +8,6 @@
 //!
 //! - One leaf of `Gate::Generation::Model`; the parent module owns the shared contract.
 
-use serde::Deserialize;
-
 /// One owner row in `Element/Maintain/Model/Generation.json`.
 #[derive(Debug, Clone, Deserialize)]
 pub struct Struct {
@@ -22,3 +20,5 @@ pub struct Struct {
 	/// Capabilities the owner provides.
 	pub Provides:Vec<String>,
 }
+
+use serde::Deserialize;

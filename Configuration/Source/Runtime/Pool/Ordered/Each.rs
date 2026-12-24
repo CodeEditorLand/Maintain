@@ -1,9 +1,5 @@
 //! # Runtime::Pool::Ordered::Each: the ordered executor with a caller-owned error type
 
-use rayon::prelude::*;
-
-use super::super::Capacity::Rayon;
-
 /// Run CPU or file work over every item, preserving the input order, where the
 /// work reports its own failure type.
 ///
@@ -47,3 +43,7 @@ where
 
 	Ok(Out)
 }
+
+use rayon::prelude::*;
+
+use super::super::Capacity::Rayon;

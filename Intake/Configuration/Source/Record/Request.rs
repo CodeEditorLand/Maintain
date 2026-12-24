@@ -8,10 +8,6 @@
 //!
 //! - One leaf of `Intake::Record`; the parent module owns the shared contract.
 
-use serde::{Deserialize, Serialize};
-
-use crate::Record::Context::Struct as Context;
-
 /// One construction request.
 #[derive(Debug, Serialize, Deserialize)]
 #[serde(tag = "Kind", deny_unknown_fields)]
@@ -55,3 +51,7 @@ pub enum Enum {
 		Receipt:String,
 	},
 }
+
+use serde::{Deserialize, Serialize};
+
+use crate::Record::Context::Struct as Context;

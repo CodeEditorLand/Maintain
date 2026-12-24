@@ -26,8 +26,6 @@
 //!   answered with the compiled copy, so the two can never disagree in silence.
 //! - A second spelling: `Source::Const` is the only path.
 
-use std::path::Path;
-
 mod Source;
 
 mod Embedded;
@@ -48,3 +46,5 @@ pub fn Fn(LandRoot:&Path) -> Result<String, String> {
 		Err(Cause) => Err(format!("{}: {}", crate::Documentation::Policy::Source::Const, Cause)),
 	}
 }
+
+use std::path::Path;

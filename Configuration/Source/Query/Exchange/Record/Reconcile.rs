@@ -1,12 +1,5 @@
 //! # Query::Exchange::Record::Reconcile: reconcile one observation against the offer that asked for it
 
-use Intake::{
-	Contract::Schema::Const as Schema,
-	Record::{Observation::Struct as Observation, Offer::Struct as Offer},
-};
-
-use super::Reconciled::Struct as Reconciled;
-
 /// Reconcile one observation against the offer that asked for it.
 pub(in crate::Query::Exchange) fn Fn(
 	Receipt:&str,
@@ -33,3 +26,10 @@ pub(in crate::Query::Exchange) fn Fn(
 		Surface:Observation.Surface.clone(),
 	}
 }
+
+use Intake::{
+	Contract::Schema::Const as Schema,
+	Record::{Observation::Struct as Observation, Offer::Struct as Offer},
+};
+
+use super::Reconciled::Struct as Reconciled;

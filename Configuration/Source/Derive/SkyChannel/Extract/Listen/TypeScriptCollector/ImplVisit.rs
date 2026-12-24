@@ -10,11 +10,6 @@
 //! - One leaf of `Derive::SkyChannel::Extract::Listen::TypeScriptCollector`;
 //!   the parent module owns the shared contract.
 
-use crate::Derive::SkyChannel::Extract::Listen::CallName::Fn as CallName;
-use crate::Derive::SkyChannel::Extract::Listen::FirstArgument::Fn as FirstArgument;
-use crate::Derive::SkyChannel::Extract::Listen::TypeScriptCollector::Struct;
-use crate::Derive::SkyChannel::Project::Listen;
-
 impl<'a> oxc_ast_visit::Visit<'a> for Struct<'a> {
 	/// Record a `listen`/`Register` call with a `sky://` string literal.
 	fn visit_call_expression(
@@ -64,3 +59,8 @@ impl<'a> oxc_ast_visit::Visit<'a> for Struct<'a> {
 		oxc_ast_visit::walk::walk_static_member_expression(self, Node);
 	}
 }
+
+use crate::Derive::SkyChannel::Extract::Listen::CallName::Fn as CallName;
+use crate::Derive::SkyChannel::Extract::Listen::FirstArgument::Fn as FirstArgument;
+use crate::Derive::SkyChannel::Extract::Listen::TypeScriptCollector::Struct;
+use crate::Derive::SkyChannel::Project::Listen;

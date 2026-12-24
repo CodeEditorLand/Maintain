@@ -9,12 +9,6 @@
 //!
 //! - Recurses into directories; a read failure is `Fault::Enum::Read`.
 
-use std::path::{Path, PathBuf};
-
-use bbtree::unsync::BBTreeMap;
-
-use super::super::Fault;
-
 /// Add every file below `One` to `Into`, keyed by its path relative to
 /// `Base` with `\\` normalised to `/`.
 pub(in crate::Verify) fn Fn(
@@ -50,3 +44,9 @@ pub(in crate::Verify) fn Fn(
 
 	Ok(())
 }
+
+use std::path::{Path, PathBuf};
+
+use bbtree::unsync::BBTreeMap;
+
+use super::super::Fault;

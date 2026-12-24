@@ -1,22 +1,5 @@
 //! # Viewer::Publish::Fn: project the container's files into its crate directory
 
-use std::path::Path;
-
-use Evidential::Record::Word::Enum::Enum as Word;
-
-use crate::{
-	Runtime::{Project, Report},
-	Viewer::Document,
-};
-
-use super::Assets::{
-	Collector::Const as Collector,
-	Compose::Const as Compose,
-	Directory::Const as Directory,
-	Dockerfile::Const as Dockerfile,
-	Dockerignore::Const as Dockerignore,
-};
-
 /// Project the container's files into its crate directory.
 pub fn Fn(LandRoot:&Path) -> Result<(), String> {
 	let At = LandRoot.join(Directory);
@@ -93,3 +76,20 @@ pub fn Fn(LandRoot:&Path) -> Result<(), String> {
 
 	Ok(())
 }
+
+use std::path::Path;
+
+use Evidential::Record::Word::Enum::Enum as Word;
+
+use crate::{
+	Runtime::{Project, Report},
+	Viewer::Document,
+};
+
+use super::Assets::{
+	Collector::Const as Collector,
+	Compose::Const as Compose,
+	Directory::Const as Directory,
+	Dockerfile::Const as Dockerfile,
+	Dockerignore::Const as Dockerignore,
+};

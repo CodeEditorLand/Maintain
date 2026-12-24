@@ -1,5 +1,8 @@
 //! # Test::Knowledge::ExtractorEnvironment::Support::Root: The crate root (`Element/Maintain`).
 
+/// The crate root (`Element/Maintain`).
+pub(crate) fn Fn() -> PathBuf { PathBuf::from(env!("CARGO_MANIFEST_DIR")) }
+
 use std::path::PathBuf;
 
 use LibraryMaintain::Derive::{
@@ -15,6 +18,3 @@ use LibraryMaintain::Derive::{
 	Stub::Extract as StubExtract,
 	Track::{Extract as TrackExtract, Project::Predicate},
 };
-
-/// The crate root (`Element/Maintain`).
-pub(crate) fn Fn() -> PathBuf { PathBuf::from(env!("CARGO_MANIFEST_DIR")) }

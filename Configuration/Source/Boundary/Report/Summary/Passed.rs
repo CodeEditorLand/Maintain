@@ -8,8 +8,6 @@
 //!
 //! - Reads the report only; does not rescan.
 
-use super::Struct;
-
 impl Struct {
 	/// Whether every Maintain boundary condition holds.
 	pub fn Passed(&self) -> bool {
@@ -19,3 +17,5 @@ impl Struct {
 			&& self.Facades.is_empty()
 	}
 }
+
+use super::Struct;

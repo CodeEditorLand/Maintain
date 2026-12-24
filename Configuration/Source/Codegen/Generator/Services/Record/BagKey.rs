@@ -6,8 +6,6 @@
 //!   TypeScript key text, the Rest fact row behind it and its upstream schema
 //!   member name.
 
-use super::FactRef::Struct as FactRef;
-
 /// One key of the `CelServicesProbe` bag.
 #[derive(Debug, Clone, serde::Deserialize, serde::Serialize)]
 pub struct Struct {
@@ -23,3 +21,5 @@ pub struct Struct {
 	/// The upstream schema member name, or null.
 	pub FactMember:Option<String>,
 }
+
+use super::FactRef::Struct as FactRef;

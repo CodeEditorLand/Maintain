@@ -9,10 +9,6 @@
 //! - One leaf of `Derive::Transport::Extract::Source`; the parent module owns
 //!   the shared contract.
 
-use std::path::Path;
-
-use crate::Runtime::Error::{Enum, Result::Type};
-
 /// Read one file relative to the Land root.
 pub(crate) fn Fn(LandRoot:&Path, Relative:&str) -> Type<String> {
 	let Path = LandRoot.join(Relative);
@@ -21,3 +17,7 @@ pub(crate) fn Fn(LandRoot:&Path, Relative:&str) -> Type<String> {
 		Enum::Manifest(format!("transport: cannot read `{Relative}`: {Why}"))
 	})
 }
+
+use std::path::Path;
+
+use crate::Runtime::Error::{Enum, Result::Type};

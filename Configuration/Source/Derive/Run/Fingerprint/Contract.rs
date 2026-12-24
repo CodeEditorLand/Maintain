@@ -8,16 +8,6 @@
 //!
 //! - One leaf of `Derive::Run::Fingerprint`; the parent module owns the shared contract.
 
-use crate::Derive::Editor::Extract;
-use crate::Derive::Editor::Project::Expression::Expression::Enum as Expression;
-use crate::Derive::Editor::Project::Contract::Fingerprint::Struct as Fingerprint;
-use crate::Derive::Editor::Project::Expression::Instruction::Enum as Instruction;
-use crate::Derive::Editor::Project::Contract::SourceIdentity::Struct as SourceIdentity;
-use crate::Derive::Editor::Project::Contract::Span::Struct as Span;
-use crate::Derive::Editor::Project::Model::Type::Struct as Type;
-
-use crate::Derive::Run::Fingerprint::Digest::Fn as Digest;
-
 /// The digest of what the projection declares, with bodies excluded.
 pub(crate) fn Fn(Type:&[Type]) -> u64 {
 	let mut Written = Hosted::Text::Builder::Struct::New();
@@ -70,3 +60,13 @@ pub(crate) fn Fn(Type:&[Type]) -> u64 {
 
 	Digest(Written.Finish().as_bytes())
 }
+
+use crate::Derive::Editor::Extract;
+use crate::Derive::Editor::Project::Expression::Expression::Enum as Expression;
+use crate::Derive::Editor::Project::Contract::Fingerprint::Struct as Fingerprint;
+use crate::Derive::Editor::Project::Expression::Instruction::Enum as Instruction;
+use crate::Derive::Editor::Project::Contract::SourceIdentity::Struct as SourceIdentity;
+use crate::Derive::Editor::Project::Contract::Span::Struct as Span;
+use crate::Derive::Editor::Project::Model::Type::Struct as Type;
+
+use crate::Derive::Run::Fingerprint::Digest::Fn as Digest;

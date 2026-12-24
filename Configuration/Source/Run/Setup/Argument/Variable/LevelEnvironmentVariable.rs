@@ -1,5 +1,8 @@
 //! # Run::Setup::Argument::Variable::LevelEnvironmentVariable: The variable setting the log level.
 
+/// The variable setting the log level.
+pub(crate) const Const:&str = "Level";
+
 use std::path::PathBuf;
 
 use clap::Parser;
@@ -16,6 +19,3 @@ use crate::{
 		},
 	},
 };
-
-/// The variable setting the log level.
-pub(crate) const Const:&str = "Level";

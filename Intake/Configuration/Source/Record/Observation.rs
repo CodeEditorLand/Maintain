@@ -9,10 +9,6 @@
 //!
 //! - One leaf of `Intake::Record`; the parent module owns the shared contract.
 
-use serde::{Deserialize, Serialize};
-
-use crate::Record::Context::Struct as Context;
-
 /// What an Element actually emitted, as observed by an independent parser.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
@@ -41,3 +37,7 @@ pub struct Struct {
 	/// The public surface, sorted. Syntactic only: never a qualification.
 	pub Surface:Vec<String>,
 }
+
+use serde::{Deserialize, Serialize};
+
+use crate::Record::Context::Struct as Context;

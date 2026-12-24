@@ -9,9 +9,6 @@
 //! - One leaf of `Derive::SkyChannel::Extract::Listen`; the parent module owns
 //!   the shared contract.
 
-use crate::Derive::Channel::Project::Event;
-use crate::Derive::SkyChannel::Project::Listen;
-
 /// The OXC visitor that collects listener uses.
 pub(crate) struct Struct<'a> {
 	/// The event table that resolves a `SkyEvent.<Variant>` reference.
@@ -26,3 +23,6 @@ pub(crate) struct Struct<'a> {
 
 #[path = "TypeScriptCollector/ImplVisit.rs"]
 pub mod ImplVisit;
+
+use crate::Derive::Channel::Project::Event;
+use crate::Derive::SkyChannel::Project::Listen;

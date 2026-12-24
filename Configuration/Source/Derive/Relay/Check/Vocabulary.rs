@@ -8,11 +8,6 @@
 //!
 //! - One leaf of `Derive::Relay::Check`; the parent module owns the shared contract.
 
-use std::collections::BTreeSet;
-
-
-use crate::Derive::Relay::Record::Claim;
-
 /// Channel wires, effect claims and explicit route keys.
 pub struct Struct {
 	/// Wires declared by Common's `DefineChannels!`.
@@ -30,3 +25,8 @@ pub mod Fn;
 
 #[path = "Vocabulary/Resolve.rs"]
 pub mod Resolve;
+
+use std::collections::BTreeSet;
+
+
+use crate::Derive::Relay::Record::Claim;

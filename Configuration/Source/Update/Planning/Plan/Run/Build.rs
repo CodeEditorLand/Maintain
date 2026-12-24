@@ -43,24 +43,6 @@
 //! itself - and each is named for the question it answers instead of being
 //! exported, because no other module may plan a write of its own.
 
-use std::path::Path;
-
-use bbtree::unsync::BBTreeMap;
-
-use crate::{
-	Manifest::{Bare, Cargo, Kind, Lock, NPM},
-	Policy::Mode,
-	Runtime::Error::{Enum, Result::Type},
-	Update::{
-		Contract::Ecosystem,
-		Planning::{
-			Plan::{Model::{Action, Intent, Note}, Struct},
-			Refuse,
-			Workspace,
-		},
-	},
-};
-
 pub mod Manifest;
 
 pub mod Plan;
@@ -146,3 +128,21 @@ pub fn Fn(
 
 	Ok(Out)
 }
+
+use std::path::Path;
+
+use bbtree::unsync::BBTreeMap;
+
+use crate::{
+	Manifest::{Bare, Cargo, Kind, Lock, NPM},
+	Policy::Mode,
+	Runtime::Error::{Enum, Result::Type},
+	Update::{
+		Contract::Ecosystem,
+		Planning::{
+			Plan::{Model::{Action, Intent, Note}, Struct},
+			Refuse,
+			Workspace,
+		},
+	},
+};

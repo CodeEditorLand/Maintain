@@ -16,15 +16,6 @@
 //! - Does not start the ConsoleViewer image; `Maintain Console --Run` owns
 //!   that.
 
-use std::path::Path;
-
-use crate::Runtime::{
-	Command::{Has, Run},
-	Error::Result::Type,
-};
-
-use super::Verb;
-
 /// Run one container stack operation.
 ///
 /// # Errors
@@ -122,3 +113,12 @@ pub fn Fn(LandRoot:&Path, Operation:Verb::Enum) -> Type<()> {
 
 	Ok(())
 }
+
+use std::path::Path;
+
+use crate::Runtime::{
+	Command::{Has, Run},
+	Error::Result::Type,
+};
+
+use super::Verb;

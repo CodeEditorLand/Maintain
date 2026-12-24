@@ -8,15 +8,9 @@
 //!
 //! - One leaf of `Format::Rule::Keys::Collector`; the parent module owns the shared contract.
 
-use Style::Keys::{Collect::Literal_Key, Container, Entry};
-
-use super::Struct;
-
 impl<'a> Struct<'a> {
 	/// Split one brace group's tokens into `key: value` entries.
 	pub(super) fn Scan_Object(&mut self, Tokens:&proc_macro2::TokenStream) {
-		use proc_macro2::{TokenStream, TokenTree};
-
 		let mut Groups:Vec<Vec<TokenTree>> = vec![Vec::new()];
 
 		for Tree in Tokens.clone() {
@@ -92,6 +86,8 @@ impl<'a> Struct<'a> {
 			}
 		}
 
+		use proc_macro2::{TokenStream, TokenTree};
+
 		match Entries.len() >= 2 {
 			true => self.Containers.push(Container::Struct { Entries }),
 
@@ -99,3 +95,7 @@ impl<'a> Struct<'a> {
 		}
 	}
 }
+
+use Style::Keys::{Collect::Literal_Key, Container, Entry};
+
+use super::Struct;

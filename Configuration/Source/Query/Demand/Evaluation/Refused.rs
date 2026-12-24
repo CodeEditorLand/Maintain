@@ -1,7 +1,5 @@
 //! # Query::Demand::Evaluation::Refused: serialise a refusal so the tracked function can carry it
 
-use super::Lowered::Enum as Lowered;
-
 /// Serialise a refusal so the tracked function can carry it.
 pub(in crate::Query::Demand) fn Fn(Reason:String) -> String {
 	M!(Take_Ok_Or(
@@ -11,3 +9,5 @@ pub(in crate::Query::Demand) fn Fn(Reason:String) -> String {
 		format!("{{\"Refused\":\"{}\"}}", Cause)
 	))
 }
+
+use super::Lowered::Enum as Lowered;

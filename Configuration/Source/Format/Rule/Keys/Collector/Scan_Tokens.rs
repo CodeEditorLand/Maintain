@@ -8,8 +8,6 @@
 //!
 //! - One leaf of `Format::Rule::Keys::Collector`; the parent module owns the shared contract.
 
-use super::Struct;
-
 impl<'a> Struct<'a> {
 	/// Walk a token stream for brace groups that hold `key: value` entries.
 	pub(super) fn Scan_Tokens(&mut self, Tokens:&proc_macro2::TokenStream) {
@@ -32,3 +30,5 @@ impl<'a> Struct<'a> {
 		}
 	}
 }
+
+use super::Struct;

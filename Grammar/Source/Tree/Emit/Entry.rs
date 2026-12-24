@@ -10,10 +10,6 @@
 //! - One leaf of `Grammar::Tree::Emit`; the parent module owns the shared
 //!   contract.
 
-use proc_macro::TokenStream;
-
-use crate::Tree::Contract::ModuleTreeDecl::Struct as ModuleTreeDecl;
-
 /// Parse and expand one `ModuleTree!` declaration.
 pub(crate) fn Fn(Input:TokenStream) -> TokenStream {
 	let Decl = match syn::parse::<ModuleTreeDecl>(Input) {
@@ -28,3 +24,7 @@ pub(crate) fn Fn(Input:TokenStream) -> TokenStream {
 		Err(Why) => Why.to_compile_error().into(),
 	}
 }
+
+use proc_macro::TokenStream;
+
+use crate::Tree::Contract::ModuleTreeDecl::Struct as ModuleTreeDecl;

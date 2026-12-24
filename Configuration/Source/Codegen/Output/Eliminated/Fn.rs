@@ -17,10 +17,6 @@
 //! - `Fn` validates only through the script error-count guard
 //!   (`TypeCheck::Counts`) plus the `.ts` gate inside `Eliminate::Stage::Emit::Form::Fn`.
 
-use std::path::Path;
-
-use crate::Runtime::Error::{Enum, Result::Type};
-
 /// Inline the generated text for the path it will be written to.
 ///
 /// # Errors
@@ -40,3 +36,7 @@ pub fn Fn(At:&Path, Text:&str, Producer:&str) -> Type<String> {
 		},
 	}
 }
+
+use std::path::Path;
+
+use crate::Runtime::Error::{Enum, Result::Type};

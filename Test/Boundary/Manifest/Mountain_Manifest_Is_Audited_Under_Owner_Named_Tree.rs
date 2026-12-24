@@ -1,9 +1,5 @@
 //! # Test::Boundary::Manifest::Mountain_Manifest_Is_Audited_Under_Owner_Named_Tree: Mountain's manifest is audited under its owner-named Water tree, not the
 
-use std::path::{Path, PathBuf};
-
-use LibraryMaintain::Boundary;
-
 /// Mountain's manifest is audited under its owner-named Water tree, not the
 /// bare `Configuration/Generated` root.
 #[test]
@@ -45,3 +41,7 @@ fn Fn() {
 
 	let _ = std::fs::remove_dir_all(&Root);
 }
+
+use std::path::{Path, PathBuf};
+
+use LibraryMaintain::Boundary;

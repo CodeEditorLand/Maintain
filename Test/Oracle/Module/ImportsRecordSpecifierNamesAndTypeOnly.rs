@@ -1,9 +1,5 @@
 //! # Test::Oracle::Module::ImportsRecordSpecifierNamesAndTypeOnly: Assert imports record specifier names and whether they are type-only.
 
-use std::path::Path;
-
-use LibraryMaintain::Oracle;
-
 /// Assert imports record specifier names and whether they are type-only.
 #[test]
 fn Fn() {
@@ -23,3 +19,7 @@ fn Fn() {
 
 	assert_eq!(Report.Imports[1].TypeOnly, true);
 }
+
+use std::path::Path;
+
+use LibraryMaintain::Oracle;

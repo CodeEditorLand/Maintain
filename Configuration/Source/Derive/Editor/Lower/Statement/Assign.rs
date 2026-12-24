@@ -8,22 +8,6 @@
 //!
 //! - One leaf of `Derive::Editor::Lower::Statement`; the parent module owns the shared contract.
 
-use oxc_ast::ast;
-
-use crate::Derive::Editor::Project::Expression::Arithmetic::Enum as Arithmetic;
-use crate::Derive::Editor::Project::Expression::Comparison::Enum as Comparison;
-use crate::Derive::Editor::Project::Expression::Expression::Enum as Expression;
-use crate::Derive::Editor::Project::Expression::Instruction::Enum as Instruction;
-use crate::Derive::Editor::Project::Expression::Intrinsic::Enum as Intrinsic;
-use crate::Derive::Editor::Project::Expression::Logic::Enum as Logic;
-use crate::Derive::Editor::Project::Model::RecordField::Struct as RecordField;
-
-use crate::Derive::Editor::Lower::Contract::Refusal::Struct as Refusal;
-
-use crate::Derive::Editor::Lower::Contract::Scope::Struct as Scope;
-
-use crate::Derive::Editor::Lower::Statement::Value_::Fn as Value_;
-
 /// Lower one assignment statement.
 ///
 /// Only `=` to a local declared in the same block is accepted. A compound
@@ -84,3 +68,19 @@ pub(crate) fn Fn(
 		Value:Value_(&Assignment.right, Scope)?,
 	}])
 }
+
+use oxc_ast::ast;
+
+use crate::Derive::Editor::Project::Expression::Arithmetic::Enum as Arithmetic;
+use crate::Derive::Editor::Project::Expression::Comparison::Enum as Comparison;
+use crate::Derive::Editor::Project::Expression::Expression::Enum as Expression;
+use crate::Derive::Editor::Project::Expression::Instruction::Enum as Instruction;
+use crate::Derive::Editor::Project::Expression::Intrinsic::Enum as Intrinsic;
+use crate::Derive::Editor::Project::Expression::Logic::Enum as Logic;
+use crate::Derive::Editor::Project::Model::RecordField::Struct as RecordField;
+
+use crate::Derive::Editor::Lower::Contract::Refusal::Struct as Refusal;
+
+use crate::Derive::Editor::Lower::Contract::Scope::Struct as Scope;
+
+use crate::Derive::Editor::Lower::Statement::Value_::Fn as Value_;

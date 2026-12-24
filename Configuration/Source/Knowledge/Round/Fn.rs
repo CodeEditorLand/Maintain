@@ -1,9 +1,5 @@
 //! # Knowledge::Round::Fn: run the automaton until the state stops moving
 
-use std::path::Path;
-
-use crate::Knowledge::{Ingest, Record};
-
 /// Run the automaton until the state stops moving.
 ///
 /// `Facts` is the transition: when the fact's digest differs from the one the
@@ -101,3 +97,7 @@ pub fn Fn(Store:&Path, Facts:Option<&Path>) -> Result<super::Outcome::Struct, St
 		},
 	}
 }
+
+use std::path::Path;
+
+use crate::Knowledge::{Ingest, Record};

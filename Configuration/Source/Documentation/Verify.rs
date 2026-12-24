@@ -31,18 +31,6 @@
 //!
 //! Implementation detail: `Check::Fn` is used by `Fn` alone.
 
-use std::path::Path;
-
-use ::Evidential::Record::Word::Enum::Enum as Word;
-
-use crate::{
-	Documentation::{Policy, Scope, Tree},
-	Runtime::{
-		Error::{Enum, Result::Type},
-		Report,
-	},
-};
-
 mod Check;
 
 /// Report, per tree, whether it was built by the active rustdoc.
@@ -119,3 +107,15 @@ pub fn Fn(LandRoot:&Path, Targets:&[Scope::Struct]) -> Type<()> {
 		},
 	}
 }
+
+use std::path::Path;
+
+use ::Evidential::Record::Word::Enum::Enum as Word;
+
+use crate::{
+	Documentation::{Policy, Scope, Tree},
+	Runtime::{
+		Error::{Enum, Result::Type},
+		Report,
+	},
+};

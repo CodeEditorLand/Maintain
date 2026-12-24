@@ -9,8 +9,6 @@
 //! - One leaf of `Grammar::Tree::Contract::TreeDirectory`; the parent module
 //!   owns the shared contract.
 
-use super::Struct;
-
 impl Struct {
 	/// An empty directory node.
 	pub(crate) fn New() -> Self {
@@ -21,3 +19,5 @@ impl Struct {
 		}
 	}
 }
+
+use super::Struct;

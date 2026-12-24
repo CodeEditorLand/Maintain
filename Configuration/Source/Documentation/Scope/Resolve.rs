@@ -8,13 +8,6 @@
 //!
 //! - One leaf of `Documentation::Scope`; the parent module owns the shared contract.
 
-use std::path::{Path, PathBuf};
-
-use crate::{
-	Documentation::Tree,
-	Runtime::Error::{Enum, Result::Type},
-};
-
 /// Every tree a pass covers: the Elements in name order, then the aggregate.
 ///
 /// `Only` restricts the set by name; an empty list means every tree, and a name
@@ -91,3 +84,10 @@ pub fn Fn(LandRoot:&Path, Only:&[String]) -> Type<Vec<crate::Documentation::Scop
 		},
 	}
 }
+
+use std::path::{Path, PathBuf};
+
+use crate::{
+	Documentation::Tree,
+	Runtime::Error::{Enum, Result::Type},
+};

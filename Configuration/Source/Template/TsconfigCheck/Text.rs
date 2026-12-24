@@ -1,8 +1,5 @@
 //! # Template::TsconfigCheck::Text: substitute the variables into the shared source
 
-use super::Model::Struct as Model;
-use super::Source::Const as Source;
-
 /// Substitute the variables into the shared source.
 ///
 /// # Errors
@@ -58,3 +55,6 @@ pub fn Fn(Name:&str, Model:&Model) -> Result<String, String> {
 
 	super::super::Render::Fn(super::Template::Fn(Rendered))
 }
+
+use super::Model::Struct as Model;
+use super::Source::Const as Source;

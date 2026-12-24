@@ -18,8 +18,6 @@
 //! - Nothing at this level: declaration file; the `Script` command owns
 //!   dispatch and `--DryRun`.
 
-use clap::ValueEnum;
-
 /// One script operation the `Script` command dispatches.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, ValueEnum)]
 pub enum Enum {
@@ -55,3 +53,5 @@ pub enum Enum {
 	#[value(name = "Updater")]
 	Updater,
 }
+
+use clap::ValueEnum;

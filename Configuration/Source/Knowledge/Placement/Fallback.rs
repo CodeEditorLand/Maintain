@@ -1,7 +1,5 @@
 //! # Knowledge::Placement::Fallback: apply the placements through a read-only snapshot when the live store is locked
 
-use std::path::Path;
-
 /// Apply the placements through a read-only snapshot when the live store is
 /// locked by another process (e.g. `Rest Server`). Journal append is
 /// best-effort; the snapshot is always removed.
@@ -33,3 +31,5 @@ pub(in crate::Knowledge::Cycle::Placement) fn Fn(Store:&Path) -> Result<usize, S
 
 	Result
 }
+
+use std::path::Path;

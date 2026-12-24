@@ -9,8 +9,6 @@
 //! - One leaf of `Derive::Reverse::Sender::Scan`; the parent module owns the
 //!   shared contract.
 
-use std::path::Path;
-
 /// The slash-normalised path relative to `Root`.
 pub(crate) fn Fn(Root:&Path, File:&Path) -> String {
 	match File.strip_prefix(Root) {
@@ -24,3 +22,5 @@ pub(crate) fn Fn(Root:&Path, File:&Path) -> String {
 		Err(_) => File.to_string_lossy().replace('\\', "/"),
 	}
 }
+
+use std::path::Path;

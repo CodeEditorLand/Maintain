@@ -1,5 +1,8 @@
 //! # Build::Transaction::Mountain::Fact::Agent::Facts: The upstream fact Rest writes for the prompt and agent paths.
 
+/// The upstream fact Rest writes for the prompt and agent paths.
+pub(crate) const Const:&str = "../Rest/Generated/Fact/promptLocations.json";
+
 use std::path::{Path, PathBuf};
 
 use Compositional::Build::Build::Struct as Build;
@@ -15,6 +18,3 @@ use crate::Build::Transaction::Mountain::Pipeline::Generated::Fn as Generated;
 use crate::Build::Transaction::Mountain::Pipeline::Out::Fn as Out;
 use crate::Build::Transaction::Mountain::Pipeline::Require_Fact::Fn as Require_Fact;
 use crate::Build::Transaction::Mountain::Pipeline::Run::Fn as Run;
-
-/// The upstream fact Rest writes for the prompt and agent paths.
-pub(crate) const Const:&str = "../Rest/Generated/Fact/promptLocations.json";

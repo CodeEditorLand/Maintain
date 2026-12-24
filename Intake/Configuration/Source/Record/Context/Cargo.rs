@@ -10,12 +10,6 @@
 //! - One leaf of `Intake::Record::Context`; the parent module owns the shared
 //!   contract.
 
-use std::env;
-
-use crate::Contract::Result::Type as Result;
-
-use super::Struct;
-
 impl Struct {
 	/// The context Cargo is currently building in.
 	///
@@ -43,3 +37,9 @@ impl Struct {
 		})
 	}
 }
+
+use std::env;
+
+use crate::Contract::Result::Type as Result;
+
+use super::Struct;

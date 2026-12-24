@@ -8,6 +8,14 @@
 //!
 //! - One leaf of `Derive::DTO::Parse`; the parent module owns the shared contract.
 
+/// Whether an item carries `#[cfg(test)]`.
+pub(crate) fn Fn(Attrs:&[Attribute]) -> bool {
+	Attrs.iter().any(|Attr| {
+		Attr.path().is_ident("cfg")
+			&& Attr.to_token_stream().to_string().contains("test")
+	})
+}
+
 use std::{
 	collections::{BTreeMap, BTreeSet},
 	path::{Path, PathBuf},
@@ -26,11 +34,3 @@ use syn::{
 };
 
 use quote::ToTokens;
-
-/// Whether an item carries `#[cfg(test)]`.
-pub(crate) fn Fn(Attrs:&[Attribute]) -> bool {
-	Attrs.iter().any(|Attr| {
-		Attr.path().is_ident("cfg")
-			&& Attr.to_token_stream().to_string().contains("test")
-	})
-}

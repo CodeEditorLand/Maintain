@@ -8,11 +8,6 @@
 //!
 //! - One leaf of `Policy::Scope::Discover`; the parent module owns the shared contract.
 
-use crate::{
-	Manifest::{Kind, Struct},
-	Runtime::Error::Result::Type,
-};
-
 /// Which ecosystem owns the manifest named by `Rel`.
 pub fn Fn(Rel:&str) -> Option<Kind::Enum> {
 	let Name = Rel.rsplit('/').next()?;
@@ -25,3 +20,8 @@ pub fn Fn(Rel:&str) -> Option<Kind::Enum> {
 
 	None
 }
+
+use crate::{
+	Manifest::{Kind, Struct},
+	Runtime::Error::Result::Type,
+};

@@ -9,11 +9,6 @@
 //! - One leaf of `Derive::Track::Extract::Form`; the parent module owns the
 //!   shared contract.
 
-use syn::Stmt;
-
-use crate::Derive::Track::Extract::Dispatcher::Find::Fn as Find;
-use crate::Derive::Track::Extract::Form::Patterns::Fn as Patterns;
-
 /// The operation literals one `CreateEffect` body implements.
 pub(crate) fn Fn(Statements:&[Stmt]) -> Vec<String> {
 	match Find(Statements) {
@@ -30,3 +25,8 @@ pub(crate) fn Fn(Statements:&[Stmt]) -> Vec<String> {
 		None => Vec::new(),
 	}
 }
+
+use syn::Stmt;
+
+use crate::Derive::Track::Extract::Dispatcher::Find::Fn as Find;
+use crate::Derive::Track::Extract::Form::Patterns::Fn as Patterns;

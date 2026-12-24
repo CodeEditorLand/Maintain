@@ -1,11 +1,5 @@
 //! # Test::Knowledge::Reconcile::Projection::ReplaceRemovesStaleRecords: A complete publication removes the records the previous one selected.
 
-use std::path::{Path, PathBuf};
-
-use Identity::{Digest, Profile};
-use LibraryMaintain::Knowledge::{Database, Export, Reader, Reconcile, Record, Scope};
-use Tabular::Storage::Table;
-
 /// A complete publication removes the records the previous one selected.
 #[test]
 fn Fn() {
@@ -68,3 +62,9 @@ fn Fn() {
 
 	let _ = std::fs::remove_dir_all(&Root);
 }
+
+use std::path::{Path, PathBuf};
+
+use Identity::{Digest, Profile};
+use LibraryMaintain::Knowledge::{Database, Export, Reader, Reconcile, Record, Scope};
+use Tabular::Storage::Table;

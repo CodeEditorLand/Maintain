@@ -1,5 +1,14 @@
 //! # Build::Driver::Export::Hook::Settle: The `settle` hook: digest the settle over the profile and name its command
 
+/// The `settle` hook: digest the settle over the profile and name its command
+/// and gate.
+pub(crate) fn Fn(Context:&Context) -> Result<Outcome, String> {
+	Ok(crate::Build::Driver::Procedure::Settle_Outcome::Fn(
+		"Export::Settle",
+		&Context.Profile,
+	))
+}
+
 use std::{collections::HashMap, path::PathBuf};
 use crate::Build::Driver::Procedure::{Handler::Type as Handler, Outcome::Struct as Outcome};
 
@@ -28,12 +37,3 @@ use crate::Build::Driver::Export::Store::Refresh_Store::Fn as Refresh_Store;
 use crate::Build::Driver::Export::Hook::Verify::Fn as Verify;
 use crate::Build::Driver::Export::Pipeline::Handler_For::Fn as Handler_For;
 use crate::Build::Driver::Export::Pipeline::Run::Fn as Run;
-
-/// The `settle` hook: digest the settle over the profile and name its command
-/// and gate.
-pub(crate) fn Fn(Context:&Context) -> Result<Outcome, String> {
-	Ok(crate::Build::Driver::Procedure::Settle_Outcome::Fn(
-		"Export::Settle",
-		&Context.Profile,
-	))
-}

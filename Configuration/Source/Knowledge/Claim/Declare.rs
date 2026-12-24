@@ -13,12 +13,6 @@
 //! - Does not verify that a producer exists beyond `Store::Runtime::Poll::Fn`'s readiness
 //!   check.
 
-use std::path::Path;
-
-use Tabular::Storage::Table;
-
-use crate::Knowledge::Database;
-
 /// Declare one subscription.
 ///
 /// # Errors
@@ -68,3 +62,9 @@ pub fn Declare(
 
 	Ok(Claim)
 }
+
+use std::path::Path;
+
+use Tabular::Storage::Table;
+
+use crate::Knowledge::Database;

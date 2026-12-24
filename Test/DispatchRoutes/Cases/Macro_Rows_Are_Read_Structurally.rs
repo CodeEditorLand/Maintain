@@ -1,12 +1,5 @@
 //! # Test::DispatchRoutes::Cases::Macro_Rows_Are_Read_Structurally: Asserts a `Compositional::Trigger!` `Rows` group is read from its token stream even though the file has no `syn::ExprMatch` for its arms.
 
-use std::collections::BTreeSet;
-
-use syn::visit::Visit;
-
-use crate::Support::Collector::Struct as Collector;
-use crate::Support::Extracted::Struct as Extracted;
-
 /// Asserts a `Compositional::Trigger!` `Rows` group is read from its token
 /// stream even though the file has no `syn::ExprMatch` for its arms.
 #[test]
@@ -44,3 +37,10 @@ fn Fn() {
 	// Only the arm pattern is a wire; the guard's string is not an arm.
 	assert!(!Literals.contains("ignored:"));
 }
+
+use std::collections::BTreeSet;
+
+use syn::visit::Visit;
+
+use crate::Support::Collector::Struct as Collector;
+use crate::Support::Extracted::Struct as Extracted;

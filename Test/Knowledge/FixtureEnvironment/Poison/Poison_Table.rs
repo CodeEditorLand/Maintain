@@ -1,9 +1,5 @@
 //! # Test::Knowledge::FixtureEnvironment::Poison::Poison_Table: Every poison row meets its expected outcome in its direction.
 
-use std::path::PathBuf;
-
-use LibraryMaintain::Fixture::Environment;
-
 /// Every poison row meets its expected outcome in its direction.
 #[test]
 fn Fn() {
@@ -34,3 +30,7 @@ fn Fn() {
 		);
 	}
 }
+
+use std::path::PathBuf;
+
+use LibraryMaintain::Fixture::Environment;

@@ -1,5 +1,9 @@
 //! # Build::Transaction::Lock::Guard::Drop: remove the lock file when the guard leaves scope
 
+impl Drop for Struct {
+	fn drop(&mut self) { let _ = std::fs::remove_file(&self.Path); }
+}
+
 use std::{
 	fs::{File, OpenOptions, TryLockError},
 	io::{Read, Seek, SeekFrom, Write},
@@ -8,7 +12,3 @@ use std::{
 use crate::Runtime::Error::Enum;
 
 use super::Struct;
-
-impl Drop for Struct {
-	fn drop(&mut self) { let _ = std::fs::remove_file(&self.Path); }
-}

@@ -18,14 +18,6 @@
 //! - Does not verify the artifact bytes the receipt names; it stores the
 //!   receipt as given.
 
-use std::path::Path;
-
-use Tabular::Storage::Table;
-use Identity::Profile;
-
-use super::super::{Database, ReadOnly, Record, Scope};
-use crate::Runtime::Error::{Enum, Result::Type};
-
 /// Write one receipt into the Export database.
 ///
 /// Returns whether the database changed.
@@ -93,3 +85,11 @@ pub fn Fn(LandRoot:&Path, Value:&Record::Receipt::Type) -> Type<bool> {
 		false => Ok(false),
 	}
 }
+
+use std::path::Path;
+
+use Tabular::Storage::Table;
+use Identity::Profile;
+
+use super::super::{Database, ReadOnly, Record, Scope};
+use crate::Runtime::Error::{Enum, Result::Type};

@@ -1,12 +1,5 @@
 //! # Test::TypeScript::Cases::Refuses_A_Schema_Collision: An array whose object elements disagree on their key set is refused before rendering.
 
-use Syntactic::TypeScript::{
-	Machine::Entry::Run::Fn as Run,
-	Model::Value::Enum as Value,
-};
-
-use crate::Support::Row::Fn as Row;
-
 #[test]
 fn Fn() {
 	let Source = "export const Rows: readonly unknown[] = [];\n";
@@ -23,3 +16,10 @@ fn Fn() {
 		"the refusal names the schema collision: {Error}"
 	);
 }
+
+use Syntactic::TypeScript::{
+	Machine::Entry::Run::Fn as Run,
+	Model::Value::Enum as Value,
+};
+
+use crate::Support::Row::Fn as Row;

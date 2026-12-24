@@ -12,13 +12,6 @@
 //!
 //! - A service whose module is absent is recorded as `absent`, not skipped.
 
-use std::path::Path;
-
-use rayon::prelude::*;
-use Identity::Digest;
-
-use super::{Fault, Observed, Schema, Type};
-
 /// Observe a services fact: which services the tree actually implements, and
 /// the digest of each one's module.
 ///
@@ -87,3 +80,10 @@ pub fn Fn(
 
 	super::Persist::Fn(Path, &Receipt)
 }
+
+use std::path::Path;
+
+use rayon::prelude::*;
+use Identity::Digest;
+
+use super::{Fault, Observed, Schema, Type};

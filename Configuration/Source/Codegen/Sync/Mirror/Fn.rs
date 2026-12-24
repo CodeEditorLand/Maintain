@@ -18,10 +18,6 @@
 //! - Does not verify the Common `*TablesAgree` test's alias list; the test
 //!   remains the cross-check.
 
-use std::path::Path;
-
-use crate::Runtime::Error::{Enum, Result::Type};
-
 /// Render one macro table as a TypeScript mirror.
 ///
 /// # Errors
@@ -69,3 +65,7 @@ pub fn Fn(
 		Text:Rendered,
 	})
 }
+
+use std::path::Path;
+
+use crate::Runtime::Error::{Enum, Result::Type};

@@ -1,32 +1,5 @@
 //! # Test::Codegen::TransportManifest::Contract::ChannelServer_Covered: Every ChannelServer pair aliases an IPC channel or is classified.
 
-use std::{
-	collections::{BTreeMap, BTreeSet},
-	path::{Path, PathBuf},
-	sync::OnceLock,
-};
-
-use Common::{
-	IPC::{Channel as IpcChannel, SkyEvent as IpcSkyEvent},
-	Transport::Manifest::{
-		Entry::{ChannelKind, Kind, ShapeSource},
-		Lookup,
-		Validate,
-	},
-};
-use LibraryMaintain::{
-	Build::Contract::Fact,
-	Codegen::{
-		Engine::{All, Run, Verb},
-		Output::Transport as TransportCodegen,
-	},
-	Derive::{
-		Relay,
-		Transport,
-		Transport::{Extract, Policy, Project},
-	},
-};
-
 /// Every ChannelServer pair aliases an IPC channel or is classified.
 #[test]
 fn Fn() {
@@ -77,3 +50,30 @@ fn Fn() {
 
 	assert_eq!(Missing, 5, "5 classified ChannelServer pairs");
 }
+
+use std::{
+	collections::{BTreeMap, BTreeSet},
+	path::{Path, PathBuf},
+	sync::OnceLock,
+};
+
+use Common::{
+	IPC::{Channel as IpcChannel, SkyEvent as IpcSkyEvent},
+	Transport::Manifest::{
+		Entry::{ChannelKind, Kind, ShapeSource},
+		Lookup,
+		Validate,
+	},
+};
+use LibraryMaintain::{
+	Build::Contract::Fact,
+	Codegen::{
+		Engine::{All, Run, Verb},
+		Output::Transport as TransportCodegen,
+	},
+	Derive::{
+		Relay,
+		Transport,
+		Transport::{Extract, Policy, Project},
+	},
+};

@@ -1,5 +1,13 @@
 //! # Build::Driver::Infer::Hook::Settle: The `settle` hook: digest the settle over the profile and name its gate.
 
+/// The `settle` hook: digest the settle over the profile and name its gate.
+pub(crate) fn Fn(Context:&Context) -> Result<Outcome, String> {
+	Ok(crate::Build::Driver::Procedure::Settle_Outcome::Fn(
+		"Infer::Settle",
+		&Context.Profile,
+	))
+}
+
 use std::path::PathBuf;
 use crate::Build::Driver::Procedure::{Handler::Type as Handler, Outcome::Struct as Outcome};
 
@@ -16,11 +24,3 @@ use crate::Build::Driver::Infer::Hook::Verify::Fn as Verify;
 use crate::Build::Driver::Infer::Pipeline::Handler_For::Fn as Handler_For;
 use crate::Build::Driver::Infer::Pipeline::Run::Fn as Run;
 use crate::Build::Driver::Infer::Fn as CLI;
-
-/// The `settle` hook: digest the settle over the profile and name its gate.
-pub(crate) fn Fn(Context:&Context) -> Result<Outcome, String> {
-	Ok(crate::Build::Driver::Procedure::Settle_Outcome::Fn(
-		"Infer::Settle",
-		&Context.Profile,
-	))
-}

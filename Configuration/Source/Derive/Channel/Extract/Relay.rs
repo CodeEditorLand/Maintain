@@ -9,9 +9,6 @@
 //! - One leaf of `Derive::Channel::Extract`; the parent module owns the shared
 //!   contract.
 
-use crate::Derive::Channel::Extract::Relay::RelayExtractor::Struct as RelayExtractor_Row;
-use crate::Derive::Channel::Project::{Event, Relay};
-
 /// Read every relay pair in a TypeScript module.
 ///
 /// A relay is a top-level two-element array: a channel (either a string
@@ -41,3 +38,6 @@ pub mod Collect;
 
 #[path = "Relay/RelayExtractor.rs"]
 pub mod RelayExtractor;
+
+use crate::Derive::Channel::Extract::Relay::RelayExtractor::Struct as RelayExtractor_Row;
+use crate::Derive::Channel::Project::{Event, Relay};

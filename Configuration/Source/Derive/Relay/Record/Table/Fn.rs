@@ -8,12 +8,6 @@
 //!
 //! - One leaf of `Derive::Relay::Record::Table`; the parent module owns the shared contract.
 
-use crate::Derive::Editor::Parse;
-
-use crate::Derive::Relay::Record::Table::Struct;
-
-use crate::Derive::Relay::Record::Table::Extractor::Struct as Extractor;
-
 
 
 /// Read `Protocol/Relay/Value/MethodTable.ts`'s `MethodTable`, `ScmSurfaces` and
@@ -27,3 +21,9 @@ use crate::Derive::Relay::Record::Table::Extractor::Struct as Extractor;
 pub fn Fn(Text:&str, Path:&str) -> Result<Struct, Vec<String>> {
 	crate::Derive::Editor::Parse::Fn::Fn(Text, Path, Extractor { Path })
 }
+
+use crate::Derive::Editor::Parse;
+
+use crate::Derive::Relay::Record::Table::Struct;
+
+use crate::Derive::Relay::Record::Table::Extractor::Struct as Extractor;

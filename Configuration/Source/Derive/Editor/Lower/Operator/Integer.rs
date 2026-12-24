@@ -8,8 +8,6 @@
 //!
 //! - One leaf of `Derive::Editor::Lower::Operator`; the parent module owns the shared contract.
 
-use crate::Derive::Editor::Lower::Contract::Refusal::Struct as Refusal;
-
 /// One integer literal, exactly as written.
 pub(crate) fn Fn(Value:f64) -> Result<i64, Refusal> {
 	let Exact = Value.is_finite()
@@ -28,3 +26,5 @@ pub(crate) fn Fn(Value:f64) -> Result<i64, Refusal> {
 		},
 	}
 }
+
+use crate::Derive::Editor::Lower::Contract::Refusal::Struct as Refusal;

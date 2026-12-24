@@ -23,8 +23,6 @@
 //! Schema index: `Run` declares the run surface and its categories, and
 //! re-exports the dispatcher as `Fn` for the shared entry-point macro.
 
-pub use Contract::Dispatch::Fn;
-
 pub mod Contract;
 
 pub mod Generate;
@@ -38,3 +36,5 @@ pub mod Operations;
 pub mod Planning;
 
 pub mod Workspace;
+
+pub use Contract::Dispatch::Fn;

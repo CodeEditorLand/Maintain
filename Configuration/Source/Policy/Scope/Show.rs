@@ -19,10 +19,6 @@
 //! Implementation detail: `Label::Fn` names the ecosystem word the table prints
 //! and is used by `Fn` alone.
 
-use std::path::Path;
-
-use crate::{Manifest::Kind, Runtime::Error::Result::Type};
-
 mod Label;
 
 /// Print the manifest table one ecosystem covers, and its total.
@@ -58,3 +54,7 @@ pub fn Fn(
 
 	Ok(())
 }
+
+use std::path::Path;
+
+use crate::{Manifest::Kind, Runtime::Error::Result::Type};

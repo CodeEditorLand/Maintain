@@ -1,20 +1,5 @@
 //! # Repository::Gitlink::Declare::Module::Format::Render: Render a document in the canonical shape, comments included.
 
-use std::{
-	collections::VecDeque,
-	fs,
-	path::{Path, PathBuf},
-};
-
-use bbtree::unsync::BBTreeSet;
-use Evidential::Record::Word::Enum::Enum as Word;
-
-use crate::Runtime::{
-	Error::{Enum, Result::Type},
-	Pool,
-	Report,
-};
-
 /// Render a document in the canonical shape, comments included.
 pub(crate) fn Fn(Document:&super::super::Model::Document::Struct) -> String {
 	let mut Out = Hosted::Text::Builder::Struct::New();
@@ -56,3 +41,18 @@ pub(crate) fn Fn(Document:&super::super::Model::Document::Struct) -> String {
 
 	Out.Finish()
 }
+
+use std::{
+	collections::VecDeque,
+	fs,
+	path::{Path, PathBuf},
+};
+
+use bbtree::unsync::BBTreeSet;
+use Evidential::Record::Word::Enum::Enum as Word;
+
+use crate::Runtime::{
+	Error::{Enum, Result::Type},
+	Pool,
+	Report,
+};

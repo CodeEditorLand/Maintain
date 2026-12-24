@@ -15,8 +15,6 @@
 //!   owns that join.
 //! - Does not record the call's span or arguments.
 
-use serde::{Deserialize, Serialize};
-
 /// One use of an event variant.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct Struct {
@@ -26,3 +24,5 @@ pub struct Struct {
 	/// The function that contains the call.
 	pub Function:String,
 }
+
+use serde::{Deserialize, Serialize};

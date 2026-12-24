@@ -1,9 +1,5 @@
 //! # Test::Infer::Extract::scan_refuses_an_absent_upstream_root: Assert the `scan` handler refuses a root with no upstream checkout.
 
-use std::path::PathBuf;
-
-use LibraryMaintain::Build::Driver::Infer;
-
 /// Assert the `scan` handler refuses a root with no upstream checkout.
 #[test]
 fn Fn() {
@@ -40,3 +36,7 @@ fn Fn() {
 
 	let _ = std::fs::remove_dir_all(&Root);
 }
+
+use std::path::PathBuf;
+
+use LibraryMaintain::Build::Driver::Infer;

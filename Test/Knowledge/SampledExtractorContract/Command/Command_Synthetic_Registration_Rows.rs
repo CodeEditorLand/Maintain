@@ -1,12 +1,5 @@
 //! # Test::Knowledge::SampledExtractorContract::Command::Command_Synthetic_Registration_Rows: A synthetic command module shows the extractor rows: string-literal
 
-use std::path::PathBuf;
-
-use LibraryMaintain::Derive::{
-	Command::Extract as CommandExtract,
-	Registration::Extract as RegistrationExtract,
-};
-
 /// A synthetic command module shows the extractor rows: string-literal
 /// registrations and aliases are read in source order, an identifier identity
 /// is reported unresolved, and a call inside a function body is not read.
@@ -65,3 +58,10 @@ fn Fn() {
 		"a call inside a function body is not read"
 	);
 }
+
+use std::path::PathBuf;
+
+use LibraryMaintain::Derive::{
+	Command::Extract as CommandExtract,
+	Registration::Extract as RegistrationExtract,
+};

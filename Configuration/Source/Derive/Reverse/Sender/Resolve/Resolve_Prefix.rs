@@ -9,10 +9,6 @@
 //! - One leaf of `Derive::Reverse::Sender::Resolve`; the parent module owns the
 //!   shared contract.
 
-use crate::Derive::Reverse::Sender::Patterns::Struct as Patterns;
-use crate::Derive::Reverse::Sender::Resolve::Is_Identifier::Fn as Is_Identifier;
-use crate::Derive::Reverse::Sender::Scan::Preceding_Assignment::Fn as Preceding_Assignment;
-
 /// Resolves a `Target::Enum::<Variant>` prefix expression.
 pub(crate) fn Fn(
 	Expr:&str,
@@ -39,3 +35,7 @@ pub(crate) fn Fn(
 
 	Each.get(1).map(|Match| Match.as_str().to_string())
 }
+
+use crate::Derive::Reverse::Sender::Patterns::Struct as Patterns;
+use crate::Derive::Reverse::Sender::Resolve::Is_Identifier::Fn as Is_Identifier;
+use crate::Derive::Reverse::Sender::Scan::Preceding_Assignment::Fn as Preceding_Assignment;

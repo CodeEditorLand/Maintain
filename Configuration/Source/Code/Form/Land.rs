@@ -9,8 +9,6 @@
 //!
 //! - One leaf of `Code::Form`; the parent module owns the shared contract.
 
-use std::path::Path;
-
 /// Our own syntax: a Rust snippet read by `Syntactic::Rust::Fn::Fn`; every
 /// `when("...")` resolved.
 pub(crate) fn Fn(Store:&Path, Rest:&str) -> Result<(), String> {
@@ -67,3 +65,5 @@ pub(crate) fn Fn(Store:&Path, Rest:&str) -> Result<(), String> {
 
 	Ok(())
 }
+
+use std::path::Path;

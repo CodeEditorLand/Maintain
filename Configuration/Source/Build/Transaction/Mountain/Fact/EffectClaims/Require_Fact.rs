@@ -1,5 +1,19 @@
 //! # Build::Transaction::Mountain::Fact::EffectClaims::Require_Fact: Refuse a missing effectClaims fact instead of reusing a stale generated
 
+/// Refuse a missing effectClaims fact instead of reusing a stale generated
+/// module.
+///
+/// # Errors
+///
+/// Returns a message naming the absent fact when `At` is not a file.
+pub fn Fn(At:&Path) -> Result<(), String> {
+	crate::Build::Transaction::Mountain::Pipeline::Require_Fact::Fn(
+		At,
+		"effect claim",
+		File,
+	)
+}
+
 use std::collections::BTreeMap;
 
 use std::path::{Path, PathBuf};
@@ -16,17 +30,3 @@ use crate::Build::Transaction::Mountain::Pipeline::Emit_Route_Features::Fn as Em
 use crate::Build::Transaction::Mountain::Pipeline::Generated::Fn as Generated;
 use crate::Build::Transaction::Mountain::Pipeline::Out::Fn as Out;
 use crate::Build::Transaction::Mountain::Pipeline::Run::Fn as Run;
-
-/// Refuse a missing effectClaims fact instead of reusing a stale generated
-/// module.
-///
-/// # Errors
-///
-/// Returns a message naming the absent fact when `At` is not a file.
-pub fn Fn(At:&Path) -> Result<(), String> {
-	crate::Build::Transaction::Mountain::Pipeline::Require_Fact::Fn(
-		At,
-		"effect claim",
-		File,
-	)
-}

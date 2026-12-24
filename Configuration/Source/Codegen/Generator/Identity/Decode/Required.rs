@@ -6,8 +6,6 @@
 //!   Type<String>`: one required string field.
 //! - Refuses a missing or non-string field as `Enum::Manifest`.
 
-use crate::Runtime::Error::{Enum, Result::Type};
-
 /// One required string field.
 pub fn Fn(
 	Object:&serde_json::Map<String, serde_json::Value>,
@@ -25,3 +23,5 @@ pub fn Fn(
 		},
 	}
 }
+
+use crate::Runtime::Error::{Enum, Result::Type};

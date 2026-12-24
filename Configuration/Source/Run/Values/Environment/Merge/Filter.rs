@@ -14,8 +14,6 @@
 //! - Prefix matching is case-sensitive and does not normalise values.
 //! - Does not merge or validate the environment.
 
-use std::collections::HashMap;
-
 /// Keep only the variables a run owns.
 pub fn Fn(Environment:&HashMap<String, String>) -> HashMap<String, String> {
 	Environment
@@ -42,3 +40,5 @@ pub fn Fn(Environment:&HashMap<String, String>) -> HashMap<String, String> {
 		.map(|(Key, Value)| (Key.clone(), Value.clone()))
 		.collect()
 }
+
+use std::collections::HashMap;

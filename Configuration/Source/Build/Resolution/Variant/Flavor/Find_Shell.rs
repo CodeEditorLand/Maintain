@@ -1,5 +1,13 @@
 //! # Build::Resolution::Variant::Flavor::Find_Shell: Find a shell name case-insensitively.
 
+/// Find a shell name case-insensitively.
+pub(crate) fn Fn(Name:&str) -> Option<&'static str> {
+	Shells()
+		.iter()
+		.map(String::as_str)
+		.find(|Each| Each.eq_ignore_ascii_case(Name))
+}
+
 use std::path::{Path, PathBuf};
 use bbtree::unsync::BBTreeMap;
 use crate::Runtime::Error::{Enum, Result::Type};
@@ -26,11 +34,3 @@ use crate::Build::Resolution::Variant::Shell::Apply_Shell::Fn as Apply_Shell;
 use crate::Build::Resolution::Variant::Shell::Workbench_Entry::Fn as Workbench_Entry;
 use crate::Build::Resolution::Variant::Shell::Shell_Page::Fn as Shell_Page;
 use crate::Build::Resolution::Variant::Shell::Digest_Of::Fn as Digest_Of;
-
-/// Find a shell name case-insensitively.
-pub(crate) fn Fn(Name:&str) -> Option<&'static str> {
-	Shells()
-		.iter()
-		.map(String::as_str)
-		.find(|Each| Each.eq_ignore_ascii_case(Name))
-}

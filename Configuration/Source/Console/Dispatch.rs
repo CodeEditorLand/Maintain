@@ -17,8 +17,6 @@
 //! - `Help`, `State` and `Machine` stay here: they are one call to a Console
 //!   helper each.
 
-use std::path::Path;
-
 pub mod Surface;
 
 pub mod VSCode;
@@ -450,3 +448,5 @@ pub(crate) fn Fn(
 
 	Ok(())
 }
+
+use std::path::Path;

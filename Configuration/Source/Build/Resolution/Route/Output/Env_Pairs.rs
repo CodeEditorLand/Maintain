@@ -1,5 +1,29 @@
 //! # Build::Resolution::Route::Output::Env_Pairs: The env pairs a Route/Variant row contributes to the build.
 
+/// The env pairs a Route/Variant row contributes to the build.
+///
+/// `LandPreset` names the preset in Mountain's own vocabulary (`Server`,
+/// `Sidecar`, ...) while `LandRoute` carries the Wind route id (`R2`, `R3`);
+/// Mountain's build bakes the preset into its default route so the packaged
+/// app opens the route it was built for.
+pub fn Fn(Row:&Route_Row) -> Vec<(&'static str, String)> {
+	vec![
+		("LandRoute", Row.LandRoute.clone()),
+		("LandPreset", Row.Preset.clone()),
+		("Variant", Row.Variant.clone()),
+		("Pack", Row.Pack.clone()),
+		(
+			"Boot",
+			match Row.Boot {
+				true => "true".to_string(),
+
+				false => "false".to_string(),
+			},
+		),
+		("Product", Row.Rest.clone()),
+	]
+}
+
 use std::{path::Path, sync::OnceLock};
 use crate::Runtime::Error::{Enum, Result::Type};
 
@@ -39,27 +63,3 @@ use crate::Build::Resolution::Route::Overlay::For_Overlay::Fn as For_Overlay;
 use crate::Build::Resolution::Route::Overlay::All_Overlays::Fn as All_Overlays;
 use crate::Build::Resolution::Route::Output::Summary::Fn as Summary;
 use crate::Build::Resolution::Route::Parse::Tables::Fn as Tables;
-
-/// The env pairs a Route/Variant row contributes to the build.
-///
-/// `LandPreset` names the preset in Mountain's own vocabulary (`Server`,
-/// `Sidecar`, ...) while `LandRoute` carries the Wind route id (`R2`, `R3`);
-/// Mountain's build bakes the preset into its default route so the packaged
-/// app opens the route it was built for.
-pub fn Fn(Row:&Route_Row) -> Vec<(&'static str, String)> {
-	vec![
-		("LandRoute", Row.LandRoute.clone()),
-		("LandPreset", Row.Preset.clone()),
-		("Variant", Row.Variant.clone()),
-		("Pack", Row.Pack.clone()),
-		(
-			"Boot",
-			match Row.Boot {
-				true => "true".to_string(),
-
-				false => "false".to_string(),
-			},
-		),
-		("Product", Row.Rest.clone()),
-	]
-}

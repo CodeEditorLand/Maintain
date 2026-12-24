@@ -10,13 +10,6 @@
 //! - One leaf of `Intake::Record::Client`; the parent module owns the shared
 //!   contract.
 
-use std::fs;
-use std::path::Path;
-
-use crate::Contract::Result::Type as Result;
-
-use super::Struct;
-
 impl Struct {
 	/// Read a `Require` document and declare it as a build input.
 	///
@@ -53,3 +46,10 @@ impl Struct {
 		}
 	}
 }
+
+use std::fs;
+use std::path::Path;
+
+use crate::Contract::Result::Type as Result;
+
+use super::Struct;

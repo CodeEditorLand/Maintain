@@ -1,15 +1,5 @@
 //! # Script::Release::Updater::Decode::Minisign_Key_Id: Extract the minisign algorithm and key id from a decoded key or signature.
 
-use std::{
-	fs,
-	path::{Path, PathBuf},
-};
-
-use crate::Runtime::{
-	Command,
-	Error::{Enum, Result::Type},
-};
-
 /// Extract the minisign algorithm and key id from a decoded key or signature.
 ///
 /// Tauri stores a base64 encoding of the minisign text box (the box itself
@@ -42,3 +32,13 @@ pub(crate) fn Fn(Decoded:&[u8]) -> Option<([u8; 2], [u8; 8])> {
 
 	Some((Algorithm, KeyId))
 }
+
+use std::{
+	fs,
+	path::{Path, PathBuf},
+};
+
+use crate::Runtime::{
+	Command,
+	Error::{Enum, Result::Type},
+};

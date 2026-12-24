@@ -17,11 +17,6 @@
 //! - Does not read the default from `Run::Values::Fallback::Port::DefaultLiveReloadPort`; the
 //!   literal `3001` is repeated here.
 
-use crate::Run::Setup::Profile::Model::{
-	Config::Struct as RunProfileConfig,
-	Entry::Struct as Profile,
-};
-
 /// The run settings of one profile, or the defaults.
 pub fn Fn(Profile:&Profile) -> RunProfileConfig {
 	Profile.RunConfig.clone().unwrap_or({
@@ -36,3 +31,8 @@ pub fn Fn(Profile:&Profile) -> RunProfileConfig {
 		}
 	})
 }
+
+use crate::Run::Setup::Profile::Model::{
+	Config::Struct as RunProfileConfig,
+	Entry::Struct as Profile,
+};

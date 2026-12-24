@@ -22,10 +22,6 @@
 //! Because: the build system is the only producer of the mirrors, so a clean
 //! checkout builds without a human or an agent running a generator first.
 
-use std::path::Path;
-
-use crate::Runtime::Error::Result::Type;
-
 /// Derive and store every generated mirror the build consumes.
 ///
 /// # Errors
@@ -40,3 +36,7 @@ pub fn Fn(LandRoot:&Path) -> Type<()> {
 
 	Ok(())
 }
+
+use std::path::Path;
+
+use crate::Runtime::Error::Result::Type;

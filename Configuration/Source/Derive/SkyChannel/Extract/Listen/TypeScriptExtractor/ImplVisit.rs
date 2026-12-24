@@ -10,10 +10,6 @@
 //! - One leaf of `Derive::SkyChannel::Extract::Listen::TypeScriptExtractor`;
 //!   the parent module owns the shared contract.
 
-use crate::Derive::SkyChannel::Extract::Listen::TypeScriptCollector::Struct as TypeScriptCollector;
-use crate::Derive::SkyChannel::Extract::Listen::TypeScriptExtractor::Struct;
-use crate::Derive::SkyChannel::Project::Listen;
-
 impl crate::Derive::Editor::Parse::Visit::Trait<Vec<Listen::Struct>>
 	for Struct<'_>
 {
@@ -35,3 +31,7 @@ impl crate::Derive::Editor::Parse::Visit::Trait<Vec<Listen::Struct>>
 		Ok(Collector.Found)
 	}
 }
+
+use crate::Derive::SkyChannel::Extract::Listen::TypeScriptCollector::Struct as TypeScriptCollector;
+use crate::Derive::SkyChannel::Extract::Listen::TypeScriptExtractor::Struct;
+use crate::Derive::SkyChannel::Project::Listen;

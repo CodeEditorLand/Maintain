@@ -8,10 +8,6 @@
 //!
 //! - One leaf of `Fixture::Environment::Verify`; the parent module owns the shared contract.
 
-use std::path::Path;
-
-use sha2::{Digest, Sha256};
-
 /// Every recorded source digest equals the module file's SHA-256.
 pub fn Fn(StorePath:&Path, SourceRoot:&Path) -> Result<(), String> {
 	if !StorePath.exists() {
@@ -38,3 +34,7 @@ pub fn Fn(StorePath:&Path, SourceRoot:&Path) -> Result<(), String> {
 
 	Ok(())
 }
+
+use std::path::Path;
+
+use sha2::{Digest, Sha256};

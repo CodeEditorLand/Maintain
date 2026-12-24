@@ -19,8 +19,6 @@
 //! - Does not resolve a call whose callee is a local function, a closure or a
 //!   macro argument that is not an identifier bound to a module.
 
-use serde::{Deserialize, Serialize};
-
 /// One dispatch arm call to a handler export.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct Struct {
@@ -36,3 +34,5 @@ pub struct Struct {
 	/// The source file path relative to the Land root.
 	pub File:String,
 }
+
+use serde::{Deserialize, Serialize};

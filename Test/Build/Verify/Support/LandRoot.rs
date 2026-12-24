@@ -1,5 +1,9 @@
 //! # Test::Build::Verify::Support::LandRoot: LandRoot
 
+pub(crate) fn Fn() -> PathBuf {
+	PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../..")
+}
+
 use std::{collections::HashMap, path::PathBuf};
 
 use LibraryMaintain::Build::{
@@ -9,7 +13,3 @@ use LibraryMaintain::Build::{
 		Profile::For_Profile::Fn as For_Profile,
 	},
 };
-
-pub(crate) fn Fn() -> PathBuf {
-	PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../..")
-}

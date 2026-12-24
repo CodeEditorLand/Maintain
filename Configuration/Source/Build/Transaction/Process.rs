@@ -32,39 +32,6 @@
 //! `PlistFile`, `IDDelimiter` and `NameDelimiter` are the file names and
 //! separators this orchestration alone reads.
 
-use std::{
-	env,
-	fs,
-	path::PathBuf,
-	process::{Command as ProcessCommand, Stdio},
-};
-
-use Evidential::Record::Word::Enum::Enum as Word;
-
-use crate::{
-	Build::{
-		Contract::{
-			Argument::Struct,
-			Environment,
-			Environment::Cocoon::Const as CocoonTierDefineEnvironmentVariable,
-			Error::Enum,
-			Manifest,
-			Target::Detect,
-		},
-		Resolution::Text::{Pascal, Word as TextWord},
-		Transaction::{Edit, Guard::Struct as Guard},
-	},
-	Runtime::Report,
-};
-
-use crate::Build::Transaction::Process::CargoFile::Const as CargoFile;
-use crate::Build::Transaction::Process::JSONFile::Const as JSONFile;
-use crate::Build::Transaction::Process::JSONFiveFile::Const as JSONFiveFile;
-use crate::Build::Transaction::Process::PlistFile::Const as PlistFile;
-use crate::Build::Transaction::Process::IDDelimiter::Const as IDDelimiter;
-use crate::Build::Transaction::Process::NameDelimiter::Const as NameDelimiter;
-use crate::Build::Transaction::Process::ExternalBinNode::Fn as ExternalBinNode;
-
 /// Prepare the project, run the command, and restore the project.
 ///
 /// # Errors
@@ -433,8 +400,6 @@ pub fn Fn(Argument:&Struct) -> Result<(), Enum> {
 			// On a Unix host, make the copied binary executable.
 			#[cfg(not(target_os = "windows"))]
 			{
-				use std::os::unix::fs::PermissionsExt;
-
 				let mut Permission =
 					fs::metadata(&PathExecutableDestination)?.permissions();
 
@@ -442,6 +407,8 @@ pub fn Fn(Argument:&Struct) -> Result<(), Enum> {
 				Permission.set_mode(0o755);
 
 				fs::set_permissions(&PathExecutableDestination, Permission)?;
+
+				use std::os::unix::fs::PermissionsExt;
 			}
 
 			Some(ExternalBinNode())
@@ -673,3 +640,36 @@ pub mod PlistFile;
 pub mod IDDelimiter;
 pub mod NameDelimiter;
 pub mod ExternalBinNode;
+
+use std::{
+	env,
+	fs,
+	path::PathBuf,
+	process::{Command as ProcessCommand, Stdio},
+};
+
+use Evidential::Record::Word::Enum::Enum as Word;
+
+use crate::{
+	Build::{
+		Contract::{
+			Argument::Struct,
+			Environment,
+			Environment::Cocoon::Const as CocoonTierDefineEnvironmentVariable,
+			Error::Enum,
+			Manifest,
+			Target::Detect,
+		},
+		Resolution::Text::{Pascal, Word as TextWord},
+		Transaction::{Edit, Guard::Struct as Guard},
+	},
+	Runtime::Report,
+};
+
+use crate::Build::Transaction::Process::CargoFile::Const as CargoFile;
+use crate::Build::Transaction::Process::JSONFile::Const as JSONFile;
+use crate::Build::Transaction::Process::JSONFiveFile::Const as JSONFiveFile;
+use crate::Build::Transaction::Process::PlistFile::Const as PlistFile;
+use crate::Build::Transaction::Process::IDDelimiter::Const as IDDelimiter;
+use crate::Build::Transaction::Process::NameDelimiter::Const as NameDelimiter;
+use crate::Build::Transaction::Process::ExternalBinNode::Fn as ExternalBinNode;

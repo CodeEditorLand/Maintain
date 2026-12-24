@@ -1,15 +1,5 @@
 //! # Runtime::Walk::Fn::Fn: crawl a root with a fence and a visitor
 
-use std::{
-	path::PathBuf,
-	sync::atomic::{AtomicUsize, Ordering},
-	time::Instant,
-};
-
-use crossbeam_deque::{Injector, Steal, Stealer, Worker};
-
-use super::{Entry, Found, Shared};
-
 /// Crawl `Root`, asking `Fence` which directory may be entered and `Visit`
 /// which entry belongs in the answer.
 ///
@@ -102,3 +92,13 @@ where
 		Scanned:Scanned.load(Ordering::Relaxed),
 	}
 }
+
+use std::{
+	path::PathBuf,
+	sync::atomic::{AtomicUsize, Ordering},
+	time::Instant,
+};
+
+use crossbeam_deque::{Injector, Steal, Stealer, Worker};
+
+use super::{Entry, Found, Shared};

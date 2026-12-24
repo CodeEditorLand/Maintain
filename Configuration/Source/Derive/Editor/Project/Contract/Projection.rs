@@ -8,18 +8,6 @@
 //!
 //! - One leaf of `Derive::Editor::Project::Contract`; the parent module owns the shared contract.
 
-use serde::{Deserialize, Serialize};
-
-use crate::Derive::Editor::Project::Contract::Schema::Const as Schema;
-
-use crate::Derive::Editor::Project::Contract::GeneratorIdentity::Struct as GeneratorIdentity;
-
-use crate::Derive::Editor::Project::Contract::SourceIdentity::Struct as SourceIdentity;
-
-use crate::Derive::Editor::Project::Contract::Module::Struct as Module;
-
-use crate::Derive::Editor::Project::Contract::Diagnostic::Struct as Diagnostic;
-
 /// One selected source module, projected.
 #[derive(Serialize, Deserialize, Clone, Debug, PartialEq)]
 pub struct Struct {
@@ -45,3 +33,15 @@ pub struct Struct {
 	#[serde(default)]
 	pub Generator:GeneratorIdentity,
 }
+
+use serde::{Deserialize, Serialize};
+
+use crate::Derive::Editor::Project::Contract::Schema::Const as Schema;
+
+use crate::Derive::Editor::Project::Contract::GeneratorIdentity::Struct as GeneratorIdentity;
+
+use crate::Derive::Editor::Project::Contract::SourceIdentity::Struct as SourceIdentity;
+
+use crate::Derive::Editor::Project::Contract::Module::Struct as Module;
+
+use crate::Derive::Editor::Project::Contract::Diagnostic::Struct as Diagnostic;

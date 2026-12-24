@@ -5,12 +5,6 @@
 //! - `Fn(Comment:&str, Name:&str, Type:Option<&str>, Value:Value) -> Section`:
 //!   one documented `export const` declaration section.
 
-use Syntactic::TypeScript::Model::{
-	Declare::{Kind::Enum as Kind, Patch::Struct as Patch},
-	Module::{Section::Enum as Section, Struct as Module},
-	Value::Enum as Value,
-};
-
 /// One documented `export const` declaration section.
 pub fn Fn(
 	Comment:&str,
@@ -31,3 +25,9 @@ pub fn Fn(
 		Members:Vec::new(),
 	})
 }
+
+use Syntactic::TypeScript::Model::{
+	Declare::{Kind::Enum as Kind, Patch::Struct as Patch},
+	Module::{Section::Enum as Section, Struct as Module},
+	Value::Enum as Value,
+};

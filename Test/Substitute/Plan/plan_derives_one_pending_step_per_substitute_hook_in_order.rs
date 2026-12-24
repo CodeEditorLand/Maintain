@@ -1,10 +1,5 @@
 //! # Test::Substitute::Plan::plan_derives_one_pending_step_per_substitute_hook_in_order: Assert the plan derives one `Pending` step per non-retire substitute hook
 
-use std::path::PathBuf;
-
-use bbtree::unsync::BBTreeMap;
-use LibraryMaintain::Build::Driver::Substitute;
-
 /// Assert the plan derives one `Pending` step per non-retire substitute hook
 /// in port order.
 #[test]
@@ -30,3 +25,8 @@ fn Fn() {
 		assert_eq!(Step.Outcome, "Pending");
 	}
 }
+
+use std::path::PathBuf;
+
+use bbtree::unsync::BBTreeMap;
+use LibraryMaintain::Build::Driver::Substitute;

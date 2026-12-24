@@ -1,9 +1,5 @@
 //! # Script::Build::Marker::Directory::Remove: Remove one directory, when it is present.
 
-use std::{fs, path::Path};
-
-use crate::Runtime::Error::{Enum, Result::Type};
-
 /// Remove one directory, when it is present.
 pub(crate) fn Fn(At:&Path, DryRun:bool) -> Type<()> {
 	if !At.exists() {
@@ -18,3 +14,7 @@ pub(crate) fn Fn(At:&Path, DryRun:bool) -> Type<()> {
 		false => fs::remove_dir_all(At).map_err(Enum::IO),
 	}
 }
+
+use std::{fs, path::Path};
+
+use crate::Runtime::Error::{Enum, Result::Type};

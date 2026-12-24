@@ -24,16 +24,6 @@
 //! Implementation detail: `Patterns`, `Binaries`, `Probe`, `Bundle`, `Hits`
 //! and `Lines` are the scan's own, used only by `Fn`.
 
-use std::{
-	fs,
-	path::{Path, PathBuf},
-};
-
-use crate::Runtime::{
-	Error::{Enum, Result::Type},
-	Walk::Entry::Struct as Entry,
-};
-
 pub mod Config;
 
 pub mod Match;
@@ -153,3 +143,13 @@ pub fn Fn(LandRoot:&Path, Targets:&[String], DryRun:bool) -> Type<()> {
 		},
 	}
 }
+
+use std::{
+	fs,
+	path::{Path, PathBuf},
+};
+
+use crate::Runtime::{
+	Error::{Enum, Result::Type},
+	Walk::Entry::Struct as Entry,
+};

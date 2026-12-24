@@ -10,10 +10,6 @@
 //! - One leaf of `Derive::Transport::Project::Claim`; the parent module owns
 //!   the shared contract.
 
-use Common::Transport::Manifest::Entry::{EffectClaimRef, Entry};
-
-use crate::Derive::Transport::Project::Claim::Matches::Fn as Matches;
-
 /// The first sorted claim that matches the entry's handler wire or shape name.
 pub fn Fn(
 	Entry:&Entry,
@@ -30,3 +26,7 @@ pub fn Fn(
 
 	None
 }
+
+use Common::Transport::Manifest::Entry::{EffectClaimRef, Entry};
+
+use crate::Derive::Transport::Project::Claim::Matches::Fn as Matches;

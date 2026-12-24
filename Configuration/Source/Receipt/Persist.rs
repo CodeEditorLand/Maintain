@@ -9,10 +9,6 @@
 //!
 //! - Does not validate the receipt; the caller owns its fields.
 
-use std::path::Path;
-
-use super::{Fault, Type};
-
 /// Write a receipt document, canonically.
 pub(in crate::Receipt) fn Fn(
 	Path:&Path,
@@ -31,3 +27,7 @@ pub(in crate::Receipt) fn Fn(
 
 	Ok(Receipt.clone())
 }
+
+use std::path::Path;
+
+use super::{Fault, Type};

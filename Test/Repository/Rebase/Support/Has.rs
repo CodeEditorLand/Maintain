@@ -1,10 +1,5 @@
 //! # Test::Repository::Rebase::Support::Has: Whether the tree at `Commit` carries `File`.
 
-use std::{
-	fs,
-	path::{Path, PathBuf},
-};
-
 /// Whether the tree at `Commit` carries `File`.
 pub(crate) fn Fn(Handle:&git2::Repository, Commit:git2::Oid, File:&str) -> bool {
 	Handle
@@ -15,3 +10,8 @@ pub(crate) fn Fn(Handle:&git2::Repository, Commit:git2::Oid, File:&str) -> bool 
 		.get_path(Path::new(File))
 		.is_ok()
 }
+
+use std::{
+	fs,
+	path::{Path, PathBuf},
+};

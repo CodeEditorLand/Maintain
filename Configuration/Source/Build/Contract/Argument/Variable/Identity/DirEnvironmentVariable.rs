@@ -1,5 +1,8 @@
 //! # Build::Contract::Argument::Variable::Identity::DirEnvironmentVariable: The variable naming the project directory.
 
+/// The variable naming the project directory.
+pub(crate) const Const:&str = "MOUNTAIN_DIR";
+
 use clap::Parser;
 
 use crate::Build::{
@@ -29,6 +32,3 @@ use crate::Build::Contract::Argument::Variable::Build::CargoFeaturesEnvironmentV
 use crate::Build::Contract::Argument::Variable::Build::DependencyEnvironmentVariable::Const as DependencyEnvironmentVariable;
 use crate::Build::Contract::Argument::Variable::Node::NodeEnvironmentVariable::Const as NodeEnvironmentVariable;
 use crate::Build::Contract::Argument::Variable::Node::NodeVersionEnvironmentVariable::Const as NodeVersionEnvironmentVariable;
-
-/// The variable naming the project directory.
-pub(crate) const Const:&str = "MOUNTAIN_DIR";

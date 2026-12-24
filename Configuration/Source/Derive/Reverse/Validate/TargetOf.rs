@@ -12,10 +12,6 @@
 //! - One leaf of `Derive::Reverse::Validate`; the parent module owns the shared
 //!   contract.
 
-use crate::Derive::Reverse::Project::Policy;
-use crate::Derive::Reverse::Protocol::Struct::Struct as Protocol;
-use crate::Runtime::Error::{Enum, Result::Type};
-
 /// Resolve the target `(Shape, Proxy, Authored)` for one route key.
 ///
 /// `Authored` is true when the target came from `DynamicShapeTargets`/
@@ -91,3 +87,7 @@ pub(crate) fn Fn(
 		"reverse: cannot derive a target for `{Key}`; add it to RouteBindings"
 	)))
 }
+
+use crate::Derive::Reverse::Project::Policy;
+use crate::Derive::Reverse::Protocol::Struct::Struct as Protocol;
+use crate::Runtime::Error::{Enum, Result::Type};

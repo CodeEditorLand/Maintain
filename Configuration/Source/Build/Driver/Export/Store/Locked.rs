@@ -1,5 +1,8 @@
 //! # Build::Driver::Export::Store::Locked: Whether a store error is the redb file-lock refusal.
 
+/// Whether a store error is the redb file-lock refusal.
+pub(crate) fn Fn(Cause:&str) -> bool { Tabular::Storage::Open::Lock::Locked::Fn(Cause) }
+
 use std::{collections::HashMap, path::PathBuf};
 use crate::Build::Driver::Procedure::{Handler::Type as Handler, Outcome::Struct as Outcome};
 
@@ -28,6 +31,3 @@ use crate::Build::Driver::Export::Hook::Verify::Fn as Verify;
 use crate::Build::Driver::Export::Hook::Settle::Fn as Settle;
 use crate::Build::Driver::Export::Pipeline::Handler_For::Fn as Handler_For;
 use crate::Build::Driver::Export::Pipeline::Run::Fn as Run;
-
-/// Whether a store error is the redb file-lock refusal.
-pub(crate) fn Fn(Cause:&str) -> bool { Tabular::Storage::Open::Lock::Locked::Fn(Cause) }

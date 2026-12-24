@@ -1,7 +1,5 @@
 //! # Test::Identity::Contract::Cases::CoverageSerialisesAsThePublishedDomainObject: Assert `Complete` and `Unresolved` coverage serialise as the published `{ Digest, Coverage }` object.
 
-use Identity::{Coverage, Digest};
-
 /// Assert `Complete` and `Unresolved` coverage serialise as the published
 /// `{ Digest, Coverage }` object.
 #[test]
@@ -23,3 +21,5 @@ fn Fn() {
 		r#"{"Digest":"","Coverage":"Unresolved"}"#
 	);
 }
+
+use Identity::{Coverage, Digest};

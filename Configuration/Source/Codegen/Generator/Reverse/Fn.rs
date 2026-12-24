@@ -28,10 +28,6 @@
 //!   write stage would stamp a second provenance banner and reformat the
 //!   authored sections.
 
-use std::path::Path;
-
-use crate::Runtime::Error::{Enum, Result::Type};
-
 /// Emit the generated reverse route manifest and fact section.
 ///
 /// # Errors
@@ -84,3 +80,7 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> Type<bool> {
 
 	Ok(RouteChanged || PolicyChanged)
 }
+
+use std::path::Path;
+
+use crate::Runtime::Error::{Enum, Result::Type};

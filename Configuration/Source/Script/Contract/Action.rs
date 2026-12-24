@@ -15,8 +15,6 @@
 //! - Does not require a profile name: `Profile::Show` and `Profile::Validate`
 //!   refuse a missing one.
 
-use clap::ValueEnum;
-
 /// One operation the `Profile` script runs.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, ValueEnum)]
 pub enum Enum {
@@ -40,3 +38,5 @@ pub enum Enum {
 	#[value(name = "Features")]
 	Features,
 }
+
+use clap::ValueEnum;

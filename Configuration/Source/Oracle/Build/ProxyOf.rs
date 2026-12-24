@@ -9,18 +9,6 @@
 //!
 //! - One leaf of `Oracle::Build`; the parent module owns the shared contract.
 
-use oxc_ast::ast::{
-	Argument,
-	Expression,
-	ObjectPropertyKind,
-	PropertyKey,
-	TSType,
-	TSTypeName,
-};
-
-use crate::Oracle::Module::Sheet::Struct as Sheet;
-use crate::Oracle::Scan::Proxy::Struct as Proxy;
-
 /// Read one object property as a proxy binding, when it is one.
 pub(crate) fn Fn(
 	Sheet:&Sheet,
@@ -119,3 +107,15 @@ pub(crate) fn Fn(
 		Shape,
 	})
 }
+
+use oxc_ast::ast::{
+	Argument,
+	Expression,
+	ObjectPropertyKind,
+	PropertyKey,
+	TSType,
+	TSTypeName,
+};
+
+use crate::Oracle::Module::Sheet::Struct as Sheet;
+use crate::Oracle::Scan::Proxy::Struct as Proxy;

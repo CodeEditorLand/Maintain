@@ -17,8 +17,6 @@
 //!
 //! Because: a write that produces identical text must not touch the disk.
 
-use std::path::PathBuf;
-
 /// A `package.json` as text and as parsed data.
 #[derive(Debug, Clone)]
 pub struct Struct {
@@ -31,3 +29,5 @@ pub struct Struct {
 	/// The parsed document, which a write replaces wholesale.
 	pub Data:serde_json::Value,
 }
+
+use std::path::PathBuf;

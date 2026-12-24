@@ -10,8 +10,6 @@
 //! - One leaf of `Derive::SkyChannel::Extract::Emit::Resolve`; the parent
 //!   module owns the shared contract.
 
-use crate::Derive::SkyChannel::Extract::Emit::Target::Enum;
-
 /// The channel target a `format!` macro names: its literal text before the
 /// first placeholder, or the whole literal when there is none.
 pub(crate) fn Fn(Expression:&syn::ExprMacro) -> Option<Enum> {
@@ -46,3 +44,5 @@ pub(crate) fn Fn(Expression:&syn::ExprMacro) -> Option<Enum> {
 		None => Some(Enum::Wire(Template)),
 	}
 }
+
+use crate::Derive::SkyChannel::Extract::Emit::Target::Enum;

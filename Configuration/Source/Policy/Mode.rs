@@ -19,9 +19,6 @@
 //! Because: every update answers this question first, and a closed enum
 //! stops a verb from inventing a fourth mode or comparing strings.
 
-use clap::ValueEnum;
-use serde::{Deserialize, Serialize};
-
 pub mod Display;
 
 #[derive(
@@ -51,3 +48,6 @@ pub enum Enum {
 	#[value(name = "Latest")]
 	Latest,
 }
+
+use clap::ValueEnum;
+use serde::{Deserialize, Serialize};

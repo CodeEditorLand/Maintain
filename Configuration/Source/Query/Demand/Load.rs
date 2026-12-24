@@ -1,9 +1,5 @@
 //! # Query::Demand::Load: read a Require document from disk
 
-use std::path::Path;
-
-use super::Contract::{Request::Struct as Request, Result::Type as Result};
-
 /// Read a `Require` document from disk.
 ///
 /// # Errors
@@ -36,3 +32,7 @@ pub fn Fn(Path:&Path) -> Result<Request> {
 		Err(Cause) => Err(format!("{}: {}", Path.display(), Cause)),
 	}
 }
+
+use std::path::Path;
+
+use super::Contract::{Request::Struct as Request, Result::Type as Result};

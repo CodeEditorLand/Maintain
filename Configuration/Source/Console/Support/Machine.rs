@@ -8,11 +8,6 @@
 //!
 //! - One leaf of `Console`; the parent module owns the shared contract.
 
-use std::{
-	io::{BufRead, Write},
-	path::PathBuf,
-};
-
 /// Handle `machine add <machine> <from> <event> <to> <guard>`, replacing a
 /// transition with the same key.
 pub fn Fn(Path:&std::path::Path, Words:&[&str]) -> Result<(), String> {
@@ -57,3 +52,8 @@ pub fn Fn(Path:&std::path::Path, Words:&[&str]) -> Result<(), String> {
 
 	Ok(())
 }
+
+use std::{
+	io::{BufRead, Write},
+	path::PathBuf,
+};

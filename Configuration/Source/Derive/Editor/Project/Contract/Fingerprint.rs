@@ -8,8 +8,6 @@
 //!
 //! - One leaf of `Derive::Editor::Project::Contract`; the parent module owns the shared contract.
 
-use serde::{Deserialize, Serialize};
-
 /// Four digests over one projection, so invalidation can be scoped.
 ///
 /// A comment change must not invalidate a generated executable; a comparison
@@ -35,3 +33,5 @@ pub struct Struct {
 	/// a whitespace change: both move `Source`, only one moves this.
 	pub Documentation:u64,
 }
+
+use serde::{Deserialize, Serialize};

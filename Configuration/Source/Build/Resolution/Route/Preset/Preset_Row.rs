@@ -1,5 +1,13 @@
 //! # Build::Resolution::Route::Preset::Preset_Row: The preset dimensions for a preset name (`Shell`, `Workbench`,
 
+/// The preset dimensions for a preset name (`Shell`, `Workbench`,
+/// `ExtensionHost`, `Transport`, `Compile`) from the single Route record.
+pub fn Fn(LandRoot:&Path, Preset:&str) -> Type<Option<Preset>> {
+	let Tables = Tables(LandRoot)?;
+
+	Ok(Tables.Presets.into_iter().find(|Each| Each.Name == Preset))
+}
+
 use std::{path::Path, sync::OnceLock};
 use crate::Runtime::Error::{Enum, Result::Type};
 
@@ -39,11 +47,3 @@ use crate::Build::Resolution::Route::Overlay::All_Overlays::Fn as All_Overlays;
 use crate::Build::Resolution::Route::Output::Env_Pairs::Fn as Env_Pairs;
 use crate::Build::Resolution::Route::Output::Summary::Fn as Summary;
 use crate::Build::Resolution::Route::Parse::Tables::Fn as Tables;
-
-/// The preset dimensions for a preset name (`Shell`, `Workbench`,
-/// `ExtensionHost`, `Transport`, `Compile`) from the single Route record.
-pub fn Fn(LandRoot:&Path, Preset:&str) -> Type<Option<Preset>> {
-	let Tables = Tables(LandRoot)?;
-
-	Ok(Tables.Presets.into_iter().find(|Each| Each.Name == Preset))
-}

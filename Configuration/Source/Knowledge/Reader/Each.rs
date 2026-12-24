@@ -9,8 +9,6 @@
 //!
 //! - Propagates the read error from `ReadOnly::Type::Each`.
 
-use super::Type;
-
 impl Type {
 	/// Read every record in one table through the read-only handle.
 	///
@@ -25,3 +23,5 @@ impl Type {
 		self.Store.Each(Table)
 	}
 }
+
+use super::Type;

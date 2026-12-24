@@ -5,8 +5,6 @@
 //! - `Const`: the authored semantic bindings (channel → event method → Sky
 //!   event variant).
 
-use super::Binding::Struct as Binding;
-
 /// The authored semantic bindings (channel → event method → Sky event variant).
 pub const Const:&[Binding] = &[
 	Binding {
@@ -101,3 +99,5 @@ pub const Const:&[Binding] = &[
 		Variant:"WorkSpacesChanged",
 	},
 ];
+
+use super::Binding::Struct as Binding;

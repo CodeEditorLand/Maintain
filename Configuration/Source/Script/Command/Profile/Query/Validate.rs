@@ -1,13 +1,5 @@
 //! # Script::Command::Profile::Query::Validate: Validate one build profile.
 
-use std::path::Path;
-
-use crate::{
-	Configuration,
-	Runtime::Error::{Enum, Result::Type},
-	Script::Contract::Action,
-};
-
 /// Validate one build profile.
 pub(crate) fn Fn(LandRoot:&Path, Name:Option<&str>) -> Type<()> {
 	let Name = M!(Take_Some_Or(Name, Name, {
@@ -47,3 +39,11 @@ pub(crate) fn Fn(LandRoot:&Path, Name:Option<&str>) -> Type<()> {
 
 	crate::Script::Command::Profile::Query::Show::Fn(LandRoot, Some(Name))
 }
+
+use std::path::Path;
+
+use crate::{
+	Configuration,
+	Runtime::Error::{Enum, Result::Type},
+	Script::Contract::Action,
+};

@@ -12,15 +12,6 @@
 //!   functions as authored policy and merges them over these rows.
 //! - `MUST NOT` write; the caller owns the dry-run and write decision.
 
-use Syntactic::TypeScript::{
-	Machine::Entry::Run,
-	Model::Value::Enum as Value,
-};
-
-use crate::Runtime::Error::{Enum, Result::Type};
-
-use super::Row::Struct as Row;
-
 /// Render the derived rows as TypeScript.
 pub fn Fn(Rows:&[Row]) -> Type<String> {
 	let mut Order:Vec<&str> = Vec::new();
@@ -60,3 +51,12 @@ pub fn Fn(Rows:&[Row]) -> Type<String> {
 
 	crate::Codegen::Engine::Table::Validate::Fn("ChannelEvent", &Rendered)
 }
+
+use Syntactic::TypeScript::{
+	Machine::Entry::Run,
+	Model::Value::Enum as Value,
+};
+
+use crate::Runtime::Error::{Enum, Result::Type};
+
+use super::Row::Struct as Row;

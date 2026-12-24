@@ -16,10 +16,6 @@
 //! - Does not report artefact paths; each generator prints its own `Show`
 //!   lines.
 
-use std::path::Path;
-
-use crate::Runtime::Error::{Enum, Result::Type};
-
 /// Run every generator and return the names that changed.
 ///
 /// # Errors
@@ -38,3 +34,7 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> Type<Vec<&'static str>> {
 
 	Ok(Changed)
 }
+
+use std::path::Path;
+
+use crate::Runtime::Error::{Enum, Result::Type};

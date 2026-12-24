@@ -9,16 +9,6 @@
 //! - One leaf of `Derive::Transport::Extract::Entry`; the parent module owns
 //!   the shared contract.
 
-use std::path::Path;
-
-use crate::Derive::Transport::Extract::Path::WaterRpc::Const as WaterRpcPath;
-use crate::Derive::Transport::Extract::Record::RpcRow::Struct as RpcRow;
-use crate::Derive::Transport::Extract::Record::WaterRpc::Struct as WaterRpc;
-use crate::Derive::Transport::Extract::Source::Cell::Fn as Cell;
-use crate::Derive::Transport::Extract::Source::Read::Fn as Read;
-use crate::Derive::Transport::Extract::Source::Table::Fn as Table;
-use crate::Runtime::Error::{Enum, Result::Type};
-
 /// Read the generated Water RPC tables.
 ///
 /// # Errors
@@ -57,3 +47,13 @@ pub fn Fn(LandRoot:&Path) -> Type<WaterRpc> {
 		Gaps:Read_Rows("GAPS")?,
 	})
 }
+
+use std::path::Path;
+
+use crate::Derive::Transport::Extract::Path::WaterRpc::Const as WaterRpcPath;
+use crate::Derive::Transport::Extract::Record::RpcRow::Struct as RpcRow;
+use crate::Derive::Transport::Extract::Record::WaterRpc::Struct as WaterRpc;
+use crate::Derive::Transport::Extract::Source::Cell::Fn as Cell;
+use crate::Derive::Transport::Extract::Source::Read::Fn as Read;
+use crate::Derive::Transport::Extract::Source::Table::Fn as Table;
+use crate::Runtime::Error::{Enum, Result::Type};

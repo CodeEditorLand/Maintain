@@ -1,5 +1,9 @@
 //! # Test::Build::Route::Support::LandRoot: LandRoot
 
+pub(crate) fn Fn() -> PathBuf {
+	PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../..")
+}
+
 use std::path::{Path, PathBuf};
 
 use LibraryMaintain::Build::Resolution::Route::{
@@ -13,7 +17,3 @@ use LibraryMaintain::Build::Resolution::Route::{
 	},
 	Profile::{All_Profiles::Fn as All_Profiles, For_Profile::Fn as For_Profile},
 };
-
-pub(crate) fn Fn() -> PathBuf {
-	PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../..")
-}

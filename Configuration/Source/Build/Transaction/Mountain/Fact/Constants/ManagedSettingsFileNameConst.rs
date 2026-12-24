@@ -1,5 +1,8 @@
 //! # Build::Transaction::Mountain::Fact::Constants::ManagedSettingsFileNameConst: The Rust const emitted from that basename.
 
+/// The Rust const emitted from that basename.
+pub(crate) const Const:&str = "ManagedSettingsFileName";
+
 use std::path::{Path, PathBuf};
 
 use Compositional::Build::Build::Struct as Build;
@@ -19,6 +22,3 @@ use crate::Build::Transaction::Mountain::Pipeline::Generated::Fn as Generated;
 use crate::Build::Transaction::Mountain::Pipeline::Out::Fn as Out;
 use crate::Build::Transaction::Mountain::Pipeline::Require_Fact::Fn as Require_Fact;
 use crate::Build::Transaction::Mountain::Pipeline::Run::Fn as Run;
-
-/// The Rust const emitted from that basename.
-pub(crate) const Const:&str = "ManagedSettingsFileName";

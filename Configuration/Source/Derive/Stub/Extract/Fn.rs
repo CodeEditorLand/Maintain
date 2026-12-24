@@ -9,8 +9,6 @@
 //! - One leaf of `Derive::Stub::Extract`; the parent module owns the shared
 //!   contract.
 
-use crate::Derive::Stub::Project::Row;
-
 /// Read the stub table from one Rust module.
 ///
 /// # Errors
@@ -38,3 +36,5 @@ pub fn Fn(Text:&str, Path:&str) -> Result<Vec<Row::Struct>, Vec<String>> {
 
 	Err(vec![format!("{Path}: no `Const` constant")])
 }
+
+use crate::Derive::Stub::Project::Row;

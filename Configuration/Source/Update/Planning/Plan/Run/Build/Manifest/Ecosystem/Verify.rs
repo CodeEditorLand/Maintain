@@ -1,23 +1,5 @@
 //! # Update::Planning::Plan::Run::Build::Manifest::Ecosystem::Verify: Plan the resolution check that follows a rewrite.
 
-use std::path::Path;
-
-use bbtree::unsync::BBTreeMap;
-
-use crate::{
-	Manifest::{Bare, Cargo, Kind, Lock, NPM},
-	Policy::Mode,
-	Runtime::Error::{Enum, Result::Type},
-	Update::{
-		Contract::Ecosystem,
-		Planning::{
-			Plan::{Model::{Action, Intent, Note}, Struct},
-			Refuse,
-			Workspace,
-		},
-	},
-};
-
 /// Plan the resolution check that follows a rewrite.
 pub(crate) fn Fn(
 	Resolved:&crate::Policy::Struct,
@@ -46,3 +28,21 @@ pub(crate) fn Fn(
 		Program:crate::Runtime::Shell::Resolve::Program::Fn(),
 	});
 }
+
+use std::path::Path;
+
+use bbtree::unsync::BBTreeMap;
+
+use crate::{
+	Manifest::{Bare, Cargo, Kind, Lock, NPM},
+	Policy::Mode,
+	Runtime::Error::{Enum, Result::Type},
+	Update::{
+		Contract::Ecosystem,
+		Planning::{
+			Plan::{Model::{Action, Intent, Note}, Struct},
+			Refuse,
+			Workspace,
+		},
+	},
+};

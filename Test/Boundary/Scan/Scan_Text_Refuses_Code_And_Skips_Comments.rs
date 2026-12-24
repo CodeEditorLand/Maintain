@@ -1,9 +1,5 @@
 //! # Test::Boundary::Scan::Scan_Text_Refuses_Code_And_Skips_Comments: A forbidden token is a hit in code and ignored in a comment.
 
-use std::path::{Path, PathBuf};
-
-use LibraryMaintain::Boundary;
-
 /// A forbidden token is a hit in code and ignored in a comment.
 #[test]
 fn Fn() {
@@ -13,3 +9,7 @@ fn Fn() {
 
 	assert_eq!(Hits[0].0, 2);
 }
+
+use std::path::{Path, PathBuf};
+
+use LibraryMaintain::Boundary;

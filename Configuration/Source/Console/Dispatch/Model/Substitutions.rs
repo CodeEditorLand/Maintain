@@ -10,8 +10,6 @@
 //!
 //! - Owns one Console command arm; the dispatcher is `Console::Dispatch::Fn`.
 
-use std::path::Path;
-
 /// Substitution records (boundary, contract, impl, verification, retired),
 /// optional filter.
 pub(crate) fn Fn(
@@ -50,3 +48,5 @@ pub(crate) fn Fn(
 
 	Ok(())
 }
+
+use std::path::Path;

@@ -1,7 +1,5 @@
 //! # Test::Export::Support::PackageRefusal: Runs the `package` handler with one distribution configuration and returns the refusal the verification produces.
 
-use LibraryMaintain::Build::Driver::Export::Pipeline::Handler_For::Fn as Handler_For;
-
 /// Runs the `package` handler with one distribution configuration and returns
 /// the refusal the verification produces.
 pub(crate) fn Fn(
@@ -22,3 +20,5 @@ pub(crate) fn Fn(
 		Err(Cause) => Cause,
 	}
 }
+
+use LibraryMaintain::Build::Driver::Export::Pipeline::Handler_For::Fn as Handler_For;

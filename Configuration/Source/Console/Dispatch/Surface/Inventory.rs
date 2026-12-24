@@ -10,8 +10,6 @@
 //!
 //! - Owns one Console command arm; the dispatcher is `Console::Dispatch::Fn`.
 
-use std::path::Path;
-
 /// What VSCode exposes (derived facts) vs what Land implements
 /// (routes/capabilities/features).
 pub(crate) fn Fn(
@@ -81,3 +79,5 @@ pub(crate) fn Fn(
 
 	Ok(())
 }
+
+use std::path::Path;

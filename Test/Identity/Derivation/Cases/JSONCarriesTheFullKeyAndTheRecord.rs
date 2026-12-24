@@ -1,9 +1,5 @@
 //! # Test::Identity::Derivation::Cases::JSONCarriesTheFullKeyAndTheRecord: Assert the JSON projection carries the full key and the record.
 
-use Identity::Render;
-
-use crate::Support::Cases::Fn as Cases;
-
 /// Assert the JSON projection carries the full key and the record.
 #[test]
 fn Fn() {
@@ -29,3 +25,7 @@ fn Fn() {
 			.expect("the canonical parses")
 	);
 }
+
+use Identity::Render;
+
+use crate::Support::Cases::Fn as Cases;

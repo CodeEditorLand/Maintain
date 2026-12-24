@@ -8,12 +8,6 @@
 //!
 //! - One leaf of `Derive::Editor::Project::Expression`; the parent module owns the shared contract.
 
-use serde::{Deserialize, Serialize};
-
-use crate::Derive::Editor::Project::Model::Type::Struct as Type;
-
-use crate::Derive::Editor::Project::Expression::Expression::Enum as Expression;
-
 /// One lowered step of an operation body.
 #[derive(Serialize, Deserialize, Clone, Debug, PartialEq)]
 #[serde(tag = "Kind")]
@@ -106,3 +100,9 @@ pub enum Enum {
 		Body:Vec<Enum>,
 	},
 }
+
+use serde::{Deserialize, Serialize};
+
+use crate::Derive::Editor::Project::Model::Type::Struct as Type;
+
+use crate::Derive::Editor::Project::Expression::Expression::Enum as Expression;

@@ -11,8 +11,6 @@
 //!
 //! - Does not type-check Rust, JSON, Markdown, JavaScript or JSX.
 
-use std::path::Path;
-
 /// Type-check one generated TypeScript text through the shared tsrs gate.
 pub fn Fn(At:&Path, Text:&str) -> Result<(), String> {
 	match Eliminate::Contract::Language::Of::Fn(At) {
@@ -41,3 +39,5 @@ pub fn Fn(At:&Path, Text:&str) -> Result<(), String> {
 		_ => Ok(()),
 	}
 }
+
+use std::path::Path;

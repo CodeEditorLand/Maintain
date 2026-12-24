@@ -21,10 +21,6 @@
 //! - Does not capture or filter the child output; both streams are reprinted
 //!   verbatim.
 
-use std::path::Path;
-
-use crate::Runtime::Error::{Enum, Result::Type};
-
 /// Run the crate's tests, or check it, from the Land root.
 ///
 /// # Errors
@@ -55,3 +51,7 @@ pub fn Fn(LandRoot:&Path, Check:bool, DryRun:bool) -> Type<()> {
 		},
 	}
 }
+
+use std::path::Path;
+
+use crate::Runtime::Error::{Enum, Result::Type};

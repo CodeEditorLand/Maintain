@@ -11,13 +11,6 @@
 //! - Refuses an unreadable or unparsable source, or an empty table, as
 //!   `Enum::Manifest`.
 
-use std::path::Path;
-
-use crate::{
-	Derive::Channel::Project::Event,
-	Runtime::Error::Result::Type,
-};
-
 /// The event table with the Rust variant spelling.
 ///
 /// # Errors
@@ -32,3 +25,10 @@ pub fn Fn(LandRoot:&Path) -> Type<Vec<Event::Struct>> {
 		"Sky event",
 	)
 }
+
+use std::path::Path;
+
+use crate::{
+	Derive::Channel::Project::Event,
+	Runtime::Error::Result::Type,
+};

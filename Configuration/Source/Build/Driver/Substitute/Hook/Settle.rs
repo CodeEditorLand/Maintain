@@ -1,5 +1,13 @@
 //! # Build::Driver::Substitute::Hook::Settle: The `settle` hook: digest the settle over the service key.
 
+/// The `settle` hook: digest the settle over the service key.
+pub(crate) fn Fn(Context:&Context) -> Result<Outcome, String> {
+	Ok(crate::Build::Driver::Procedure::Settle_Outcome::Fn(
+		"Substitute::Settle",
+		&Context.Service,
+	))
+}
+
 use std::path::PathBuf;
 use bbtree::unsync::BBTreeMap;
 use crate::Build::Driver::Procedure::{Handler::Type as Handler, Outcome::Struct as Outcome};
@@ -21,11 +29,3 @@ use crate::Build::Driver::Substitute::Hook::Verify::Fn as Verify;
 use crate::Build::Driver::Substitute::Pipeline::Handler_For::Fn as Handler_For;
 use crate::Build::Driver::Substitute::Pipeline::Run::Fn as Run;
 use crate::Build::Driver::Substitute::Pipeline::CLI::Fn as CLI;
-
-/// The `settle` hook: digest the settle over the service key.
-pub(crate) fn Fn(Context:&Context) -> Result<Outcome, String> {
-	Ok(crate::Build::Driver::Procedure::Settle_Outcome::Fn(
-		"Substitute::Settle",
-		&Context.Service,
-	))
-}

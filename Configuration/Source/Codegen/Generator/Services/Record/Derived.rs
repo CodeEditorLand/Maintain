@@ -5,8 +5,6 @@
 //! - `Struct`: the fact rows a derived row comes from and why the shape is
 //!   authored rather than a direct subset.
 
-use super::FactRef::Struct as FactRef;
-
 /// The derivation of a row with no single upstream interface.
 #[derive(Debug, Clone, serde::Deserialize, serde::Serialize)]
 pub struct Struct {
@@ -16,3 +14,5 @@ pub struct Struct {
 	/// Why the shape is authored rather than a direct subset.
 	pub Why:String,
 }
+
+use super::FactRef::Struct as FactRef;

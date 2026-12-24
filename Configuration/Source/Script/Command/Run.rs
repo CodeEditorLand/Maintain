@@ -21,15 +21,6 @@
 //! - Does not inspect `<Name>`, `<Event>` or `<Property>`; each script module
 //!   decides what it needs.
 
-use std::path::Path;
-
-use crate::Runtime::Error::Result::Type;
-use crate::Script::Build::{Capture, Clean, Environment, Marker};
-use crate::Script::Contract::{Action, Verb};
-use crate::Script::Release::{Notarize, Sign, Updater};
-
-use super::Profile;
-
 /// Run one script operation over the tree.
 ///
 /// # Errors
@@ -75,3 +66,12 @@ pub fn Fn(
 		Verb::Enum::Updater => Updater::Fn(LandRoot, DryRun),
 	}
 }
+
+use std::path::Path;
+
+use crate::Runtime::Error::Result::Type;
+use crate::Script::Build::{Capture, Clean, Environment, Marker};
+use crate::Script::Contract::{Action, Verb};
+use crate::Script::Release::{Notarize, Sign, Updater};
+
+use super::Profile;

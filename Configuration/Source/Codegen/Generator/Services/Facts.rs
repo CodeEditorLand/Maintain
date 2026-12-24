@@ -11,10 +11,6 @@
 //!
 //! - Does not validate the rows; `Check::Validate::Fn` owns validation.
 
-use std::path::Path;
-
-use crate::Runtime::Error::{Enum, Result::Type};
-
 /// Read the `services` and `schemas` fact rows.
 ///
 /// # Errors
@@ -43,3 +39,7 @@ pub fn Fn(
 
 	Ok((Services, Schemas))
 }
+
+use std::path::Path;
+
+use crate::Runtime::Error::{Enum, Result::Type};

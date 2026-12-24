@@ -1,9 +1,5 @@
 //! # Test::GenerationEffect::Cases::Emit_Write_Builds_And_Applies_Write_Effect: `Codegen::Engine::Emit::Write` builds the `Write` effect, reports the changed answer and honors a dry run.
 
-use LibraryMaintain::Codegen::Engine::Emit;
-
-use crate::Support::Scratch::Struct as Scratch;
-
 #[test]
 fn Fn() {
 	let Scratch = Scratch::New("emit-write");
@@ -33,3 +29,7 @@ fn Fn() {
 		"a dry run leaves the file unchanged"
 	);
 }
+
+use LibraryMaintain::Codegen::Engine::Emit;
+
+use crate::Support::Scratch::Struct as Scratch;

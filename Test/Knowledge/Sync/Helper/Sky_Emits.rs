@@ -1,15 +1,5 @@
 //! # Test::Knowledge::Sync::Helper::Sky_Emits: The Rust emit reader finds a `sky://` call site in the pinned dispatch file.
 
-use std::path::PathBuf;
-
-use LibraryMaintain::Derive::{
-	Channel::{Extract, Extract::RouteTable},
-	Define,
-	Handler,
-	SkyChannel,
-	Stub,
-};
-
 /// The Rust emit reader finds a `sky://` call site in the pinned dispatch file.
 #[test]
 fn Fn() {
@@ -29,3 +19,13 @@ fn Fn() {
 		Emits.len()
 	);
 }
+
+use std::path::PathBuf;
+
+use LibraryMaintain::Derive::{
+	Channel::{Extract, Extract::RouteTable},
+	Define,
+	Handler,
+	SkyChannel,
+	Stub,
+};

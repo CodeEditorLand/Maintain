@@ -1,12 +1,5 @@
 //! # Test::RelayTable::Cases::Fallback_Matches_RelayMethod: Fallback_Matches_RelayMethod
 
-use std::{
-	collections::{BTreeMap, BTreeSet},
-	path::{Path, PathBuf},
-};
-
-use LibraryMaintain::Derive::Relay;
-
 #[test]
 fn Fn() {
 	let RelayText = crate::Support::Read::Fn(
@@ -193,3 +186,10 @@ fn Fn() {
 		);
 	}
 }
+
+use std::{
+	collections::{BTreeMap, BTreeSet},
+	path::{Path, PathBuf},
+};
+
+use LibraryMaintain::Derive::Relay;

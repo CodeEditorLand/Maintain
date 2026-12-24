@@ -9,8 +9,6 @@
 //! - One leaf of `Derive::Reverse::Sender::Resolve`; the parent module owns the
 //!   shared contract.
 
-use crate::Derive::Reverse::Sender::Found::Struct as Found;
-
 /// Record one resolved key with its file and optional sender kind.
 pub(crate) fn Fn(Out:&mut Found, Method:&str, File:&str, Kind:Option<&str>) {
 	if Method.is_empty() {
@@ -30,3 +28,5 @@ pub(crate) fn Fn(Out:&mut Found, Method:&str, File:&str, Kind:Option<&str>) {
 			.insert(Kind.to_string());
 	}
 }
+
+use crate::Derive::Reverse::Sender::Found::Struct as Found;

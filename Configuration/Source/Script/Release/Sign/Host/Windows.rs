@@ -1,15 +1,5 @@
 //! # Script::Release::Sign::Host::Windows: The Windows signing flow: `signtool sign` and `signtool verify` over the
 
-use std::{
-	fs,
-	path::{Path, PathBuf},
-};
-
-use crate::Runtime::{
-	Command,
-	Error::{Enum, Result::Type},
-};
-
 /// The Windows signing flow: `signtool sign` and `signtool verify` over the
 /// installers in `bundle/nsis` and `bundle/msi`.
 pub(crate) fn Fn(
@@ -151,3 +141,13 @@ pub(crate) fn Fn(
 
 	Ok(())
 }
+
+use std::{
+	fs,
+	path::{Path, PathBuf},
+};
+
+use crate::Runtime::{
+	Command,
+	Error::{Enum, Result::Type},
+};

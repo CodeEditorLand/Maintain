@@ -1,15 +1,5 @@
 //! # Test::Telemetry::Scan::Probe: Scan one binary, or report that it was not built.
 
-use std::{
-	fs,
-	path::{Path, PathBuf},
-};
-
-use crate::Runtime::{
-	Error::{Enum, Result::Type},
-	Walk::Entry::Struct as Entry,
-};
-
 /// Scan one binary, or report that it was not built.
 pub(crate) fn Fn(At:&Path, DryRun:bool) -> Type<Option<Vec<String>>> {
 	if !At.is_file() {
@@ -26,3 +16,13 @@ pub(crate) fn Fn(At:&Path, DryRun:bool) -> Type<Option<Vec<String>>> {
 
 	Ok(Some(crate::Test::Telemetry::Match::Hits::Fn(&Bytes)))
 }
+
+use std::{
+	fs,
+	path::{Path, PathBuf},
+};
+
+use crate::Runtime::{
+	Error::{Enum, Result::Type},
+	Walk::Entry::Struct as Entry,
+};

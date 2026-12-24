@@ -22,8 +22,6 @@
 //! Because: a receipt proves an attempt happened, not that it still describes
 //! the current Plan.
 
-use serde::{Deserialize, Serialize};
-
 /// One Plan-versus-Export comparison.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct Type {
@@ -72,3 +70,5 @@ pub struct Type {
 	/// drift was established.
 	pub Unverified:Vec<String>,
 }
+
+use serde::{Deserialize, Serialize};

@@ -1,22 +1,5 @@
 //! # Test::Identity::Capture::Product::ConfigurationAdmitsItsGaps: Assert configuration coverage is `Partial` with a 64-character digest.
 
-use std::cell::RefCell;
-
-use Identity::{
-	Capture,
-	Configuration,
-	Coverage,
-	Dependency,
-	Digest,
-	Error,
-	Fingerprint,
-	Inventory,
-	Profile,
-	Schema,
-	Snapshot,
-	Struct,
-};
-
 /// Assert configuration coverage is `Partial` with a 64-character digest.
 #[test]
 fn Fn() {
@@ -33,3 +16,20 @@ fn Fn() {
 		64
 	);
 }
+
+use std::cell::RefCell;
+
+use Identity::{
+	Capture,
+	Configuration,
+	Coverage,
+	Dependency,
+	Digest,
+	Error,
+	Fingerprint,
+	Inventory,
+	Profile,
+	Schema,
+	Snapshot,
+	Struct,
+};

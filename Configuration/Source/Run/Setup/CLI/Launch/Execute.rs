@@ -1,19 +1,5 @@
 //! # Run::Setup::CLI::Launch::Execute: Start the development command with the resolved environment.
 
-use std::{collections::HashMap, path::PathBuf};
-
-use colored::Colorize;
-
-use crate::{
-	CLI::Run::Contract::{Argument::Struct, Verb::Enum as Verb},
-	Configuration,
-	Configuration::Profile::Struct as Profile,
-	Runtime::{
-		Command::Stream,
-		Error::{Enum, Result::Type},
-	},
-};
-
 /// Start the development command with the resolved environment.
 pub(crate) fn Fn(
 	Name:&str,
@@ -135,3 +121,17 @@ pub(crate) fn Fn(
 		},
 	}
 }
+
+use std::{collections::HashMap, path::PathBuf};
+
+use colored::Colorize;
+
+use crate::{
+	CLI::Run::Contract::{Argument::Struct, Verb::Enum as Verb},
+	Configuration,
+	Configuration::Profile::Struct as Profile,
+	Runtime::{
+		Command::Stream,
+		Error::{Enum, Result::Type},
+	},
+};

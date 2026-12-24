@@ -9,11 +9,11 @@
 //! - One leaf of `Derive::Track::Extract::Form`; the parent module owns the
 //!   shared contract.
 
-use syn::Expr;
-
 /// The source text of one expression, for an unclassified form.
 pub(crate) fn Fn(Expression:&Expr) -> String {
 	use quote::ToTokens;
 
 	Expression.to_token_stream().to_string()
 }
+
+use syn::Expr;

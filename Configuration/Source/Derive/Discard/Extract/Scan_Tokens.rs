@@ -8,10 +8,6 @@
 //!
 //! - One leaf of `Derive::Discard::Extract`; the parent module owns the shared contract.
 
-use crate::Derive::Discard::Project::Record;
-
-use crate::Derive::Discard::Extract::Scan_Ack::Fn as Scan_Ack;
-
 /// Walk one macro token stream for acknowledgement calls.
 pub(crate) fn Fn(
 	Tokens:&proc_macro2::TokenStream,
@@ -46,3 +42,7 @@ pub(crate) fn Fn(
 		Index += 1;
 	}
 }
+
+use crate::Derive::Discard::Project::Record;
+
+use crate::Derive::Discard::Extract::Scan_Ack::Fn as Scan_Ack;

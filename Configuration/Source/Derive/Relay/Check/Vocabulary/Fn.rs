@@ -8,13 +8,6 @@
 //!
 //! - One leaf of `Derive::Relay::Check::Vocabulary`; the parent module owns the shared contract.
 
-use std::collections::BTreeSet;
-
-use crate::Derive::Relay::Check::Vocabulary::Struct;
-
-
-use crate::Derive::Relay::Record::Claim;
-
 /// Assemble one vocabulary from its three sources.
 pub fn Fn(
 	Channel:BTreeSet<String>,
@@ -25,3 +18,10 @@ pub fn Fn(
 ) -> Struct {
 	Struct { Channel, Claims, Routes }
 }
+
+use std::collections::BTreeSet;
+
+use crate::Derive::Relay::Check::Vocabulary::Struct;
+
+
+use crate::Derive::Relay::Record::Claim;

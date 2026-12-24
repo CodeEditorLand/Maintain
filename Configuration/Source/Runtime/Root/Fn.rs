@@ -1,9 +1,5 @@
 //! # Runtime::Root::Fn::Fn: walk up until the Land root is found
 
-use std::path::PathBuf;
-
-use crate::Runtime::Error::{Enum, Result::Type};
-
 /// Walk up from `MAINTAIN_ROOT`, or the working directory, until the Land
 /// root is found.
 ///
@@ -48,3 +44,7 @@ pub fn Fn() -> Type<PathBuf> {
 		}
 	}
 }
+
+use std::path::PathBuf;
+
+use crate::Runtime::Error::{Enum, Result::Type};

@@ -8,8 +8,6 @@
 //!
 //! - One leaf of `Gate::Check::Contract`; the parent module owns the shared contract.
 
-use crate::Assembly;
-
 /// Round-trip the assembly declaration through text and require equal
 /// normalised form and digest.
 pub fn Fn() -> Result<(), String> {
@@ -28,3 +26,5 @@ pub fn Fn() -> Result<(), String> {
 		false => Err(String::from("assembly declaration did not round-trip")),
 	}
 }
+
+use crate::Assembly;

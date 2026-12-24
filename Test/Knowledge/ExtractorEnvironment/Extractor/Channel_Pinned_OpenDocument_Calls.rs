@@ -1,21 +1,5 @@
 //! # Test::Knowledge::ExtractorEnvironment::Extractor::Channel_Pinned_OpenDocument_Calls: The pinned document provider yields its call sites and their joined wires;
 
-use std::path::PathBuf;
-
-use LibraryMaintain::Derive::{
-	Channel::Extract as ChannelExtract,
-	Command::Extract as CommandExtract,
-	Define::Extract as DefineExtract,
-	Diff::Extract as DiffExtract,
-	Discard::Extract as DiscardExtract,
-	Handler::Extract as HandlerExtract,
-	Registration::Extract as RegistrationExtract,
-	Runtime::{Extract as RuntimeExtract, Resolve},
-	SkyChannel::Extract as SkyChannelExtract,
-	Stub::Extract as StubExtract,
-	Track::{Extract as TrackExtract, Project::Predicate},
-};
-
 /// The pinned document provider yields its call sites and their joined wires;
 /// the tuple-returning helper and the test module are recorded as blind spots.
 #[test]
@@ -64,3 +48,19 @@ fn Fn() {
 		"the variant joins to the wire the event table states"
 	);
 }
+
+use std::path::PathBuf;
+
+use LibraryMaintain::Derive::{
+	Channel::Extract as ChannelExtract,
+	Command::Extract as CommandExtract,
+	Define::Extract as DefineExtract,
+	Diff::Extract as DiffExtract,
+	Discard::Extract as DiscardExtract,
+	Handler::Extract as HandlerExtract,
+	Registration::Extract as RegistrationExtract,
+	Runtime::{Extract as RuntimeExtract, Resolve},
+	SkyChannel::Extract as SkyChannelExtract,
+	Stub::Extract as StubExtract,
+	Track::{Extract as TrackExtract, Project::Predicate},
+};

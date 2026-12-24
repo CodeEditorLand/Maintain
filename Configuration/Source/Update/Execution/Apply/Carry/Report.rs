@@ -1,13 +1,5 @@
 //! # Update::Execution::Apply::Carry::Report: Print what the run did, and what it could not.
 
-use std::path::Path;
-
-use crate::{
-	Manifest::{Cargo, Kind, NPM},
-	Runtime::{Command::Output, Error::Result::Type},
-	Update::Planning::Plan::{Model::Action, Run::Outcome, Struct},
-};
-
 /// Print what the run did, and what it could not.
 pub(crate) fn Fn(Out:&Outcome::Struct) {
 	let Failed = match &Out.Failed {
@@ -28,3 +20,11 @@ pub(crate) fn Fn(Out:&Outcome::Struct) {
 		println!("  skipped\t{}", Each);
 	}
 }
+
+use std::path::Path;
+
+use crate::{
+	Manifest::{Cargo, Kind, NPM},
+	Runtime::{Command::Output, Error::Result::Type},
+	Update::Planning::Plan::{Model::Action, Run::Outcome, Struct},
+};

@@ -1,15 +1,5 @@
 //! # Script::Release::Sign::Locate::Find_Files: Every regular file with one of `Extensions` directly inside one of
 
-use std::{
-	fs,
-	path::{Path, PathBuf},
-};
-
-use crate::Runtime::{
-	Command,
-	Error::{Enum, Result::Type},
-};
-
 /// Every regular file with one of `Extensions` directly inside one of
 /// `Directories`, sorted; a missing directory contributes nothing.
 pub(crate) fn Fn(
@@ -58,3 +48,13 @@ pub(crate) fn Fn(
 
 	Ok(Files)
 }
+
+use std::{
+	fs,
+	path::{Path, PathBuf},
+};
+
+use crate::Runtime::{
+	Command,
+	Error::{Enum, Result::Type},
+};

@@ -1,7 +1,5 @@
 //! # Knowledge::Reconcile::Generation: the generation of a Plan, a digest over its own selected records
 
-use Identity::Digest;
-
 /// The generation of a Plan: a digest over its own selected records.
 ///
 /// The name says which family this is; the generation says which selection.
@@ -29,3 +27,5 @@ pub fn Fn(Name:&str, Operation:&[(String, Vec<u8>)]) -> String {
 
 	Digest::Type::Fn(Canonical.as_bytes()).Text().to_string()
 }
+
+use Identity::Digest;

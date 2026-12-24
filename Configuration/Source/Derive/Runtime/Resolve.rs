@@ -21,9 +21,6 @@
 //! name only; the resolution makes the pin and the artifact a value that can
 //! be asserted, printed and stored.
 
-use super::Project::{Entry, Resolution};
-use crate::Runtime::Error::{Enum, Result::Type};
-
 /// Check one exact requirement against one architecture.
 ///
 /// # Errors
@@ -68,3 +65,6 @@ pub fn Fn(
 		Requirement,
 	})
 }
+
+use super::Project::{Entry, Resolution};
+use crate::Runtime::Error::{Enum, Result::Type};

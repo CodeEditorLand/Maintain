@@ -1,12 +1,5 @@
 //! # Test::Identity::Query::Cases::ARepeatedQueryIsMemoised: Assert a repeated query on one database returns the same key.
 
-use salsa::Setter;
-use LibraryMaintain::{
-	Identity::{Capture, Fingerprint},
-	Query::{Build, Input},
-};
-use Store::Inventory::Query::Database;
-
 /// Assert a repeated query on one database returns the same key.
 #[test]
 fn Fn() {
@@ -21,3 +14,10 @@ fn Fn() {
 		Build::Fn(&Database, Input).clone()
 	);
 }
+
+use salsa::Setter;
+use LibraryMaintain::{
+	Identity::{Capture, Fingerprint},
+	Query::{Build, Input},
+};
+use Store::Inventory::Query::Database;

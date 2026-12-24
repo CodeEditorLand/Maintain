@@ -1,15 +1,5 @@
 //! # Repository::Upkeep::Commit::Save::Write::TreeOf: The body of the tree build; `Sparse` removes the copy after it returns.
 
-use std::{env, fs, path::Path};
-
-use bbtree::unsync::BBTreeMap;
-use Evidential::Record::Word::Enum::Enum as Word;
-
-use crate::Runtime::{
-	Error::{Enum, Result::Type},
-	Report,
-};
-
 /// The body of the tree build; `Sparse` removes the copy after it returns.
 ///
 /// `Head` is `None` for a repository with no commits yet: the copy is cleared
@@ -61,3 +51,13 @@ pub(crate) fn Fn(
 	Temp.write_tree_to(Handle)
 		.map_err(|Cause| Enum::Git(format!("write-tree: {}", Cause)))
 }
+
+use std::{env, fs, path::Path};
+
+use bbtree::unsync::BBTreeMap;
+use Evidential::Record::Word::Enum::Enum as Word;
+
+use crate::Runtime::{
+	Error::{Enum, Result::Type},
+	Report,
+};

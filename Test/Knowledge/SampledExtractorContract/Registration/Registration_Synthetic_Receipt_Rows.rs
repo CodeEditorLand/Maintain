@@ -1,12 +1,5 @@
 //! # Test::Knowledge::SampledExtractorContract::Registration::Registration_Synthetic_Receipt_Rows: A synthetic registration module shows exact rows and receipt counts:
 
-use std::path::PathBuf;
-
-use LibraryMaintain::Derive::{
-	Command::Extract as CommandExtract,
-	Registration::Extract as RegistrationExtract,
-};
-
 /// A synthetic registration module shows exact rows and receipt counts:
 /// top-level and function-body bindings are recognized, an `if`-block binding
 /// is omitted from both, and an unreadable implementation is a candidate with
@@ -74,3 +67,10 @@ fn Fn() {
 		"candidate == recognized + unsupported"
 	);
 }
+
+use std::path::PathBuf;
+
+use LibraryMaintain::Derive::{
+	Command::Extract as CommandExtract,
+	Registration::Extract as RegistrationExtract,
+};

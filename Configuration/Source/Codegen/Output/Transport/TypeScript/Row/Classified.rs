@@ -5,8 +5,6 @@
 //! - `Fn(Row:&Project::Classified) -> Value`: the typed object of one
 //!   classified row.
 
-use crate::Derive::Transport::Project;
-
 /// The typed object of one classified row.
 pub fn Fn(
 	Row:&Project::Classified::Struct,
@@ -19,3 +17,5 @@ pub fn Fn(
 		(String::from("Reason"), Value::String(Row.Reason.clone())),
 	])
 }
+
+use crate::Derive::Transport::Project;

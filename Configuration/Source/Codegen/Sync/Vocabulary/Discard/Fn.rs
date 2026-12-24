@@ -22,13 +22,6 @@
 //! - Does not verify the router dispatches the command that reaches an
 //!   acknowledgement.
 
-use std::path::{Path, PathBuf};
-
-use crate::{
-	Derive::Discard::Project::Record,
-	Runtime::Error::{Enum, Result::Type},
-};
-
 /// Render the discard vocabulary from the derived acknowledgement facts.
 ///
 /// # Errors
@@ -71,3 +64,10 @@ pub fn Fn(LandRoot:&Path) -> Type<super::super::super::Artefact::Struct> {
 		Text:super::Render::Fn(&Found)?,
 	})
 }
+
+use std::path::{Path, PathBuf};
+
+use crate::{
+	Derive::Discard::Project::Record,
+	Runtime::Error::{Enum, Result::Type},
+};

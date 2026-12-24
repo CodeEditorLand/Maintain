@@ -24,8 +24,6 @@
 //! the repository configuration at clone time, so a corrected declaration
 //! leaves the local copy pointing at the old remote.
 
-use crate::Runtime::Error::{Enum, Result::Type};
-
 /// Write every declared submodule URL into `Target`'s configuration.
 ///
 /// # Errors
@@ -68,3 +66,5 @@ pub fn Fn(Target:&crate::Repository::Struct, DryRun:bool) -> Type<String> {
 
 	Ok(format!("wrote {} submodule URLs", Count))
 }
+
+use crate::Runtime::Error::{Enum, Result::Type};

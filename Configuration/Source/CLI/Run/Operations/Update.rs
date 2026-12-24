@@ -10,8 +10,6 @@
 //!
 //! - Owns one `CLI::Verb::Enum` arm; the dispatcher is `CLI::Run::Contract::Dispatch::Fn`.
 
-use crate::Runtime::{Error::Result::Type, Root};
-
 /// Plan, apply or inspect the dependency update of the tree.
 pub fn Fn(
 	Operation:Option<crate::Update::Contract::Verb::Enum>,
@@ -49,3 +47,5 @@ pub fn Fn(
 		&LandRoot, &Resolved, Operation, Ecosystem, DryRun, Install,
 	)
 }
+
+use crate::Runtime::{Error::Result::Type, Root};

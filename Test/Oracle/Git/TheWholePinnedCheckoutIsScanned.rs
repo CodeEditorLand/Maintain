@@ -1,9 +1,5 @@
 //! # Test::Oracle::Git::TheWholePinnedCheckoutIsScanned: Runs the whole pinned checkout. Ignored by default: it reads thousands of
 
-use std::path::Path;
-
-use LibraryMaintain::Oracle;
-
 /// Runs the whole pinned checkout. Ignored by default: it reads thousands of
 /// files, so it is a deliberate act rather than part of the unit gate. Run it
 /// with `cargo test -p Maintain --test Oracle -- --ignored --nocapture`.
@@ -65,3 +61,7 @@ fn Fn() {
 
 	assert_eq!(Protocol.Proxies.len(), 172);
 }
+
+use std::path::Path;
+
+use LibraryMaintain::Oracle;

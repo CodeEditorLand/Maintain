@@ -16,8 +16,6 @@
 //! Cohesive mechanism: `Struct` and the inline `Kind` module form one change
 //! value; the path and its closed difference kind stay together.
 
-use std::path::PathBuf;
-
 pub mod Kind {
 	//! # Repository::Read::State::Change::Kind: the closed set of differences a path carries
 	//!
@@ -67,3 +65,5 @@ pub struct Struct {
 	/// Which kind of difference the path carries.
 	pub Kind:Kind::Enum,
 }
+
+use std::path::PathBuf;

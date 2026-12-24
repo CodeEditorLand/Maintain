@@ -1,21 +1,5 @@
 //! # Test::Knowledge::ExtractorEnvironment::Command::Command_Pinned_WindowActions: The pinned action module yields its command, menu contribution and the
 
-use std::path::PathBuf;
-
-use LibraryMaintain::Derive::{
-	Channel::Extract as ChannelExtract,
-	Command::Extract as CommandExtract,
-	Define::Extract as DefineExtract,
-	Diff::Extract as DiffExtract,
-	Discard::Extract as DiscardExtract,
-	Handler::Extract as HandlerExtract,
-	Registration::Extract as RegistrationExtract,
-	Runtime::{Extract as RuntimeExtract, Resolve},
-	SkyChannel::Extract as SkyChannelExtract,
-	Stub::Extract as StubExtract,
-	Track::{Extract as TrackExtract, Project::Predicate},
-};
-
 /// The pinned action module yields its command, menu contribution and the
 /// registrar calls its contract does not classify.
 #[test]
@@ -82,3 +66,19 @@ fn Fn() {
 		"the submenu entry without a command is reported as unresolved"
 	);
 }
+
+use std::path::PathBuf;
+
+use LibraryMaintain::Derive::{
+	Channel::Extract as ChannelExtract,
+	Command::Extract as CommandExtract,
+	Define::Extract as DefineExtract,
+	Diff::Extract as DiffExtract,
+	Discard::Extract as DiscardExtract,
+	Handler::Extract as HandlerExtract,
+	Registration::Extract as RegistrationExtract,
+	Runtime::{Extract as RuntimeExtract, Resolve},
+	SkyChannel::Extract as SkyChannelExtract,
+	Stub::Extract as StubExtract,
+	Track::{Extract as TrackExtract, Project::Predicate},
+};

@@ -9,12 +9,6 @@
 //!
 //! - One leaf of `Intake::File`; the parent module owns the shared contract.
 
-use std::fs;
-use std::io::Write;
-use std::path::Path;
-
-use crate::Contract::Result::Type as Result;
-
 /// Write these bytes to `Path`, unless it already holds them.
 ///
 /// The write is staged beside the destination and renamed into place, so a
@@ -96,3 +90,9 @@ pub fn Fn(Path:&Path, Bytes:&[u8]) -> Result<()> {
 
 	Result.map_err(|Cause| Cause.to_string())
 }
+
+use std::fs;
+use std::io::Write;
+use std::path::Path;
+
+use crate::Contract::Result::Type as Result;

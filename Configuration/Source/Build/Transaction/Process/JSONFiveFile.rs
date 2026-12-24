@@ -1,5 +1,8 @@
 //! # Build::Transaction::Process::JSONFiveFile: The comment-carrying Tauri configuration file.
 
+/// The comment-carrying Tauri configuration file.
+pub(crate) const Const:&str = "tauri.conf.json5";
+
 use std::{
 	env,
 	fs,
@@ -33,6 +36,3 @@ use crate::Build::Transaction::Process::IDDelimiter::Const as IDDelimiter;
 use crate::Build::Transaction::Process::NameDelimiter::Const as NameDelimiter;
 use crate::Build::Transaction::Process::ExternalBinNode::Fn as ExternalBinNode;
 use crate::Build::Transaction::Process::Fn as Fn;
-
-/// The comment-carrying Tauri configuration file.
-pub(crate) const Const:&str = "tauri.conf.json5";

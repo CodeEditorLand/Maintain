@@ -8,8 +8,6 @@
 //!
 //! - One leaf of `Derive::Implementation::Record::Table`; the parent module owns the shared contract.
 
-use serde::{Deserialize, Serialize};
-
 /// One generated Sky channel row.
 #[derive(Deserialize)]
 pub(crate) struct Struct {
@@ -19,3 +17,5 @@ pub(crate) struct Struct {
 	/// Whether Sky installs a listener.
 	pub(crate) ListenedFromSky:bool,
 }
+
+use serde::{Deserialize, Serialize};

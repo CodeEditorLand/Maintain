@@ -36,10 +36,6 @@
 	clippy::unnecessary_lazy_evaluations
 )]
 
-use std::path::PathBuf;
-
-use LibraryMaintain::Derive::Command::Extract;
-
 /// Read the pinned actions module and assert the two relationships.
 #[test]
 fn Registration() {
@@ -78,3 +74,7 @@ fn Registration() {
 		"a group name is never read as a command"
 	);
 }
+
+use std::path::PathBuf;
+
+use LibraryMaintain::Derive::Command::Extract;

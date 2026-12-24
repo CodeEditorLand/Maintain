@@ -30,13 +30,6 @@
 //! Because: every operation has the same shape, so a new one is a match arm
 //! rather than a second traversal, and `DryRun` is honoured once.
 
-use std::path::Path;
-
-use crate::{
-	Repository::{Read::Command::Verb, Read::Walk::Depth},
-	Runtime::{Error::Result::Type, Pool},
-};
-
 pub mod Report;
 
 pub mod Word;
@@ -192,3 +185,10 @@ pub fn Fn(
 
 	Ok(())
 }
+
+use std::path::Path;
+
+use crate::{
+	Repository::{Read::Command::Verb, Read::Walk::Depth},
+	Runtime::{Error::Result::Type, Pool},
+};

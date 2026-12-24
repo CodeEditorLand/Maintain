@@ -12,10 +12,6 @@
 //!
 //! - Does not validate record contents beyond what `Seal::Fn` canonicalises.
 
-use Identity::{Digest, Domain, Profile, Schema, Seal};
-
-use crate::Knowledge::Record::Metadata;
-
 /// The logical identity of one metadata record.
 pub fn Fn(Profile:Profile::Enum, Value:&Metadata::Type) -> Digest::Type {
 	let Name = Domain::Name::Fn(
@@ -26,3 +22,7 @@ pub fn Fn(Profile:Profile::Enum, Value:&Metadata::Type) -> Digest::Type {
 
 	Seal::Fn(Profile, &Name, Value)
 }
+
+use Identity::{Digest, Domain, Profile, Schema, Seal};
+
+use crate::Knowledge::Record::Metadata;

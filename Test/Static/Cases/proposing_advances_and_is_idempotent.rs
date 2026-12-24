@@ -1,8 +1,5 @@
 //! # Test::Static::Cases::proposing_advances_and_is_idempotent: Assert `Propose` writes one `Proposed` candidate once, writes nothing on a dry run and returns empty on a repeat.
 
-use crate::Support::Fixture::Struct as Fixture;
-use crate::Support::Seed::Fn as Seed;
-
 /// Assert `Propose` writes one `Proposed` candidate once, writes nothing on a
 /// dry run and returns empty on a repeat.
 #[test]
@@ -51,3 +48,6 @@ fn Fn() {
 		"an already proposed motif is not proposed again"
 	);
 }
+
+use crate::Support::Fixture::Struct as Fixture;
+use crate::Support::Seed::Fn as Seed;

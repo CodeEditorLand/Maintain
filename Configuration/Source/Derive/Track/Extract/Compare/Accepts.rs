@@ -9,8 +9,6 @@
 //! - One leaf of `Derive::Track::Extract::Compare`; the parent module owns the
 //!   shared contract.
 
-use crate::Derive::Track::Project::Predicate;
-
 /// Whether one predicate form accepts a method name.
 pub(crate) fn Fn(Form:&Predicate::Enum, Method:&str) -> bool {
 	match Form {
@@ -23,3 +21,5 @@ pub(crate) fn Fn(Form:&Predicate::Enum, Method:&str) -> bool {
 		Predicate::Enum::Other(_) => false,
 	}
 }
+
+use crate::Derive::Track::Project::Predicate;

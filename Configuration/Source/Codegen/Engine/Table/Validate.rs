@@ -14,10 +14,6 @@
 //! - Uses a virtual path under `Element/Maintain/Configuration/Generated`;
 //!   `ValidateAt::Fn` owns the path-aware form.
 
-use std::path::PathBuf;
-
-use crate::Runtime::Error::Result::Type;
-
 /// Parse and type-check emitted TypeScript through the TypeScript machine and
 /// return the original text unchanged when both pass.
 ///
@@ -42,3 +38,7 @@ pub fn Fn(Label:&str, Text:&str) -> Type<String> {
 
 	super::ValidateAt::Fn(Label, &Virtual, Text)
 }
+
+use std::path::PathBuf;
+
+use crate::Runtime::Error::Result::Type;

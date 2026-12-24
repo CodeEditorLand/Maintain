@@ -30,10 +30,6 @@ pub mod API {
 	//!
 	//! - Does not return `gh` output; only the exit status is checked.
 
-	use std::path::Path;
-
-	use crate::Runtime::Command;
-
 	/// Run one `gh` command through the crate's command seam.
 	///
 	/// # Errors
@@ -52,4 +48,8 @@ pub mod API {
 			Code => Err(format!("exited {}", Code)),
 		}
 	}
+
+	use std::path::Path;
+
+	use crate::Runtime::Command;
 }

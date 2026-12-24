@@ -8,24 +8,6 @@
 //!
 //! - One leaf of `Derive::Editor::Project::Expression`; the parent module owns the shared contract.
 
-use serde::{Deserialize, Serialize};
-
-use crate::Derive::Editor::Project::Model::Type::Struct as Type;
-
-use crate::Derive::Editor::Project::Model::Field::Struct as Field;
-
-use crate::Derive::Editor::Project::Model::Parameter::Struct as Parameter;
-
-use crate::Derive::Editor::Project::Model::RecordField::Struct as RecordField;
-
-use crate::Derive::Editor::Project::Expression::Arithmetic::Enum as Arithmetic;
-
-use crate::Derive::Editor::Project::Expression::Intrinsic::Enum as Intrinsic;
-
-use crate::Derive::Editor::Project::Expression::Comparison::Enum as Comparison;
-
-use crate::Derive::Editor::Project::Expression::Logic::Enum as Logic;
-
 /// One lowered expression.
 ///
 /// Every variant is a node the consumer has a lowering for. A construct
@@ -263,3 +245,21 @@ pub enum Enum {
 		Argument:Vec<Enum>,
 	},
 }
+
+use serde::{Deserialize, Serialize};
+
+use crate::Derive::Editor::Project::Model::Type::Struct as Type;
+
+use crate::Derive::Editor::Project::Model::Field::Struct as Field;
+
+use crate::Derive::Editor::Project::Model::Parameter::Struct as Parameter;
+
+use crate::Derive::Editor::Project::Model::RecordField::Struct as RecordField;
+
+use crate::Derive::Editor::Project::Expression::Arithmetic::Enum as Arithmetic;
+
+use crate::Derive::Editor::Project::Expression::Intrinsic::Enum as Intrinsic;
+
+use crate::Derive::Editor::Project::Expression::Comparison::Enum as Comparison;
+
+use crate::Derive::Editor::Project::Expression::Logic::Enum as Logic;

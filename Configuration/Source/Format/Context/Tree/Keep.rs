@@ -8,8 +8,6 @@
 //!
 //! - One leaf of `Format::Context::Tree`; the parent module owns the shared contract.
 
-use std::path::{Component, Path};
-
 /// Whether the walk may enter and record `At`.
 pub fn Fn(Base:&Path, At:&Path) -> bool {
 	let Rest = M!(Take_Ok_Or(At.strip_prefix(Base), Rest, _, return true));
@@ -43,3 +41,5 @@ pub fn Fn(Base:&Path, At:&Path) -> bool {
 
 	!crate::Format::Context::Tree::Vendored::Fn(&Parts)
 }
+
+use std::path::{Component, Path};

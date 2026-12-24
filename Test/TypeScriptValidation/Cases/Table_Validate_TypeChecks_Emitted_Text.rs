@@ -1,7 +1,5 @@
 //! # Test::TypeScriptValidation::Cases::Table_Validate_TypeChecks_Emitted_Text: `Codegen::Engine::Table::Validate` refuses a type error in emitted text and accepts valid emitted text.
 
-use LibraryMaintain::Codegen::Engine::Table;
-
 #[test]
 fn Fn() {
 	let Error = Table::Validate::Fn(
@@ -24,3 +22,5 @@ fn Fn() {
 		"valid text is returned unchanged"
 	);
 }
+
+use LibraryMaintain::Codegen::Engine::Table;

@@ -21,10 +21,6 @@
 //! deleting an absent ref is an error the caller would have to read as
 //! success.
 
-use Evidential::Record::Word::Enum::Enum as Word;
-
-use crate::Runtime::Report;
-
 /// Retire the superseded `Previous`, locally and on `Source`.
 pub fn Fn(Handle:&git2::Repository, Name:&str) {
 	for Each in ["Previous"] {
@@ -72,3 +68,7 @@ pub fn Fn(Handle:&git2::Repository, Name:&str) {
 		}
 	}
 }
+
+use Evidential::Record::Word::Enum::Enum as Word;
+
+use crate::Runtime::Report;

@@ -38,18 +38,6 @@
 //!
 //! Implementation detail: `Link::Const` is a private constant used only by `Fn`.
 
-use std::path::Path;
-
-use Evidential::Record::Word::Enum::Enum as Word;
-
-use crate::{
-	Repository::Read::Walk::Depth,
-	Runtime::{
-		Error::{Enum, Result::Type},
-		Report,
-	},
-};
-
 pub mod Served {
 	//! # Repository::Gitlink::Sync::Pin::Served: whether a remote can serve one commit
 	//!
@@ -350,3 +338,15 @@ pub fn Fn(Root:&Path, Whole:bool, DryRun:bool) -> Type<()> {
 
 	Ok(())
 }
+
+use std::path::Path;
+
+use Evidential::Record::Word::Enum::Enum as Word;
+
+use crate::{
+	Repository::Read::Walk::Depth,
+	Runtime::{
+		Error::{Enum, Result::Type},
+		Report,
+	},
+};

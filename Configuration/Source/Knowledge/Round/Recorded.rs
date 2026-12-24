@@ -1,14 +1,5 @@
 //! # Knowledge::Round::Recorded: the input digest the clock recorded, if any
 
-use std::path::Path;
-
-use Tabular::Storage::Table::Foundation::Identity::{
-	Clock::Const as ClockTable,
-	ClockKey::Const as ClockKey,
-};
-
-use crate::Knowledge::{ReadOnly, Record};
-
 /// The input digest the clock recorded, if any.
 pub(in crate::Knowledge::Cycle::Round) fn Fn(
 	Store:&Path,
@@ -31,3 +22,12 @@ pub(in crate::Knowledge::Cycle::Round) fn Fn(
 		},
 	}
 }
+
+use std::path::Path;
+
+use Tabular::Storage::Table::Foundation::Identity::{
+	Clock::Const as ClockTable,
+	ClockKey::Const as ClockKey,
+};
+
+use crate::Knowledge::{ReadOnly, Record};

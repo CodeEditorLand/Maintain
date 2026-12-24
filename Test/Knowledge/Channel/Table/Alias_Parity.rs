@@ -1,20 +1,5 @@
 //! # Test::Knowledge::Channel::Table::Alias_Parity: The generators read the Common alias consts and apply the declared
 
-use std::{collections::BTreeSet, path::PathBuf};
-
-use LibraryMaintain::{
-	Codegen::Sync::{
-		Registry::{Channel as ChannelMirror, SkyEvent as SkyEventMirror},
-		Relative,
-		Walk,
-	},
-	Derive::{
-		Channel::Extract,
-		Handler::Extract as HandlerExtract,
-		SkyChannel::Extract as SkyChannelExtract,
-	},
-};
-
 /// The generators read the Common alias consts and apply the declared
 /// TypeScript spelling to both mirrors.
 #[test]
@@ -112,3 +97,18 @@ fn Fn() {
 		);
 	}
 }
+
+use std::{collections::BTreeSet, path::PathBuf};
+
+use LibraryMaintain::{
+	Codegen::Sync::{
+		Registry::{Channel as ChannelMirror, SkyEvent as SkyEventMirror},
+		Relative,
+		Walk,
+	},
+	Derive::{
+		Channel::Extract,
+		Handler::Extract as HandlerExtract,
+		SkyChannel::Extract as SkyChannelExtract,
+	},
+};

@@ -9,9 +9,6 @@
 //! - One leaf of `Derive::Channel::Extract::Call`; the parent module owns the
 //!   shared contract.
 
-use crate::Derive::Channel::Extract::Call::Visit::Fn as Visit;
-use crate::Derive::Channel::Project::Call;
-
 /// Walk one block for variant uses.
 pub(crate) fn Fn(
 	Block:&syn::Block,
@@ -34,3 +31,6 @@ pub(crate) fn Fn(
 		}
 	}
 }
+
+use crate::Derive::Channel::Extract::Call::Visit::Fn as Visit;
+use crate::Derive::Channel::Project::Call;

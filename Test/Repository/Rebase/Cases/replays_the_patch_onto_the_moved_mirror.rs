@@ -1,10 +1,5 @@
 //! # Test::Repository::Rebase::Cases::replays_the_patch_onto_the_moved_mirror: Assert the patch is replayed as a new commit onto the moved mirror without
 
-use std::{
-	fs,
-	path::{Path, PathBuf},
-};
-
 /// Assert the patch is replayed as a new commit onto the moved mirror without
 /// switching the repository.
 #[test]
@@ -60,3 +55,8 @@ fn Fn() {
 		"the work tree was not checked out onto the patch"
 	);
 }
+
+use std::{
+	fs,
+	path::{Path, PathBuf},
+};

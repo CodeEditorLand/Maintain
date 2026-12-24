@@ -1,15 +1,5 @@
 //! # Script::Release::Notarize::Execute::Run: Run one program through the command seam and return its captured output,
 
-use std::{
-	fs,
-	path::{Path, PathBuf},
-};
-
-use crate::Runtime::{
-	Command::{self, Output::Struct as Output},
-	Error::{Enum, Result::Type},
-};
-
 /// Run one program through the command seam and return its captured output,
 /// masking every secret argument in the printed command line and in dry runs.
 pub(crate) fn Fn(
@@ -63,3 +53,13 @@ pub(crate) fn Fn(
 		},
 	}
 }
+
+use std::{
+	fs,
+	path::{Path, PathBuf},
+};
+
+use crate::Runtime::{
+	Command::{self, Output::Struct as Output},
+	Error::{Enum, Result::Type},
+};

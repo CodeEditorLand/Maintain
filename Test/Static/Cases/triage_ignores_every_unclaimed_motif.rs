@@ -1,8 +1,5 @@
 //! # Test::Static::Cases::triage_ignores_every_unclaimed_motif: Assert `Triage` ignores every unclaimed motif once and reports `ignored=0` on a second run.
 
-use crate::Support::Fixture::Struct as Fixture;
-use crate::Support::Seed::Fn as Seed;
-
 /// Assert `Triage` ignores every unclaimed motif once and reports `ignored=0`
 /// on a second run.
 #[test]
@@ -42,3 +39,6 @@ fn Fn() {
 
 	assert!(Again.contains("triage\tignored=0"), "{Again}");
 }
+
+use crate::Support::Fixture::Struct as Fixture;
+use crate::Support::Seed::Fn as Seed;

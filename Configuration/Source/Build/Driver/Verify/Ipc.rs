@@ -1,5 +1,12 @@
 //! # Build::Driver::Verify::Ipc: IPC expectations for the harness activity check.
 
+/// IPC expectations for the harness activity check.
+#[derive(Debug, Serialize)]
+pub(crate) struct Struct<'a> {
+	/// DEV:IPC done names allowed to log `ok=false`.
+	pub(super) AllowNoop:&'a [String],
+}
+
 use std::{collections::HashMap, fs, path::Path};
 use serde::Serialize;
 use crate::{
@@ -15,10 +22,3 @@ use crate::Build::Driver::Verify::Body::Struct as Body;
 use crate::Build::Driver::Verify::Manifest::Struct as Manifest;
 use crate::Build::Driver::Verify::Fn as Fn;
 use crate::Build::Driver::Verify::Allow_Noop::Fn as Allow_Noop;
-
-/// IPC expectations for the harness activity check.
-#[derive(Debug, Serialize)]
-pub(crate) struct Struct<'a> {
-	/// DEV:IPC done names allowed to log `ok=false`.
-	pub(super) AllowNoop:&'a [String],
-}

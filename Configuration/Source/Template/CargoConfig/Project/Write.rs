@@ -1,7 +1,5 @@
 //! # Template::CargoConfig::Project::Write: project the shared Cargo config onto the root and existing Element configs
 
-use std::path::Path;
-
 /// Project the shared Cargo config onto the root and existing Element configs.
 ///
 /// # Errors
@@ -71,3 +69,5 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> Result<bool, String> {
 
 	Ok(Changed)
 }
+
+use std::path::Path;

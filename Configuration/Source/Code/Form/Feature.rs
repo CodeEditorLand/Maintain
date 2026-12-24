@@ -10,8 +10,6 @@
 //!
 //! - One leaf of `Code::Form`; the parent module owns the shared contract.
 
-use std::path::Path;
-
 /// Propose a feature, element and rail for one declaration from the
 /// capabilities and routes the store holds.
 pub(crate) fn Fn(Store:&Path, Rest:&str) -> Result<(), String> {
@@ -109,3 +107,5 @@ pub(crate) fn Fn(Store:&Path, Rest:&str) -> Result<(), String> {
 
 	Ok(())
 }
+
+use std::path::Path;

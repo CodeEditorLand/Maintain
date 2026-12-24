@@ -8,11 +8,6 @@
 //!
 //! - One leaf of `Intake::Record`; the parent module owns the shared contract.
 
-use serde::{Deserialize, Serialize};
-use serde_json::Value;
-
-use crate::Record::Context::Struct as Context;
-
 /// What Maintain derived for a demand. Immutable once published.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
@@ -35,3 +30,8 @@ pub struct Struct {
 	/// The derived projection as JSON.
 	pub Projection:Value,
 }
+
+use serde::{Deserialize, Serialize};
+use serde_json::Value;
+
+use crate::Record::Context::Struct as Context;

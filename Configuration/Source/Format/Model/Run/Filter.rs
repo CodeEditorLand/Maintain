@@ -8,6 +8,15 @@
 //!
 //! - One leaf of `Format::Model::Run`; the parent module owns the shared contract.
 
+/// Keep only the passes `--Only` names, or every pass when it names none.
+pub fn Fn(Targets:&mut Vec<Target::Struct>, Only:Option<&[Kind::Enum]>) {
+	let Only = M!(Let_Some(Only, Only, {
+		return;
+	}));
+
+	Targets.retain(|Each| Only.contains(&Each.Kind));
+}
+
 use crate::{
 	Format::{
 		Context::Tree,
@@ -20,12 +29,3 @@ use crate::{
 	},
 	Runtime::{Error::Result::Type, Pool},
 };
-
-/// Keep only the passes `--Only` names, or every pass when it names none.
-pub fn Fn(Targets:&mut Vec<Target::Struct>, Only:Option<&[Kind::Enum]>) {
-	let Only = M!(Let_Some(Only, Only, {
-		return;
-	}));
-
-	Targets.retain(|Each| Only.contains(&Each.Kind));
-}

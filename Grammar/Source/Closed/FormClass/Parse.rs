@@ -9,15 +9,6 @@
 //! - One leaf of `Grammar::Closed::FormClass`; the parent module owns the shared
 //!   contract.
 
-use syn::{
-	Ident,
-	LitStr,
-	Token,
-	parse::{Parse, ParseStream},
-};
-
-use super::Struct;
-
 impl Parse for Struct {
 	fn parse(Input:ParseStream) -> syn::Result<Self> {
 		let Class:Ident = Input.parse()?;
@@ -45,3 +36,12 @@ impl Parse for Struct {
 		Ok(Self { Class, Rows })
 	}
 }
+
+use syn::{
+	Ident,
+	LitStr,
+	Token,
+	parse::{Parse, ParseStream},
+};
+
+use super::Struct;

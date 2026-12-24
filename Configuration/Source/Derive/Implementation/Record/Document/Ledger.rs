@@ -8,28 +8,6 @@
 //!
 //! - One leaf of `Derive::Implementation::Record::Document`; the parent module owns the shared contract.
 
-use serde::{Deserialize, Serialize};
-
-use crate::Derive::Implementation::Record::State::StateRow::Struct as StateRow;
-
-use crate::Derive::Implementation::Record::State::Transition::Struct as Transition;
-
-use crate::Derive::Implementation::Record::Document::Source::Struct as Source;
-
-use crate::Derive::Implementation::Record::Document::ModuleTree::Struct as ModuleTree;
-
-use crate::Derive::Implementation::Record::State::Row::Struct as Row;
-
-use crate::Derive::Implementation::Record::State::Flight::Struct as Flight;
-
-use crate::Derive::Implementation::Record::State::Completed::Struct as Completed;
-
-use crate::Derive::Implementation::Record::State::Candidate::Struct as Candidate;
-
-use crate::Derive::Implementation::Record::State::Verification::Struct as Verification;
-
-use crate::Derive::Implementation::Record::State::Counts::Struct as Counts;
-
 /// The whole implementation-state ledger.
 #[derive(Clone, Serialize)]
 pub struct Struct {
@@ -78,3 +56,25 @@ pub struct Struct {
 	/// The completed changes reflected by this refresh.
 	pub Completed:Vec<Completed>,
 }
+
+use serde::{Deserialize, Serialize};
+
+use crate::Derive::Implementation::Record::State::StateRow::Struct as StateRow;
+
+use crate::Derive::Implementation::Record::State::Transition::Struct as Transition;
+
+use crate::Derive::Implementation::Record::Document::Source::Struct as Source;
+
+use crate::Derive::Implementation::Record::Document::ModuleTree::Struct as ModuleTree;
+
+use crate::Derive::Implementation::Record::State::Row::Struct as Row;
+
+use crate::Derive::Implementation::Record::State::Flight::Struct as Flight;
+
+use crate::Derive::Implementation::Record::State::Completed::Struct as Completed;
+
+use crate::Derive::Implementation::Record::State::Candidate::Struct as Candidate;
+
+use crate::Derive::Implementation::Record::State::Verification::Struct as Verification;
+
+use crate::Derive::Implementation::Record::State::Counts::Struct as Counts;

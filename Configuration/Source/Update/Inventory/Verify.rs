@@ -24,13 +24,6 @@
 //!   the exit code.
 //! - Does not bound a run beyond the policy's timeout.
 
-use std::path::Path;
-
-use crate::Runtime::{
-	Command,
-	Error::{Enum, Result::Type},
-};
-
 /// Run the policy's resolution check, or report that there is none.
 pub fn Fn(
 	Resolved:&crate::Policy::Struct,
@@ -68,3 +61,10 @@ pub fn Fn(
 		Code => Err(Enum::Refused(format!("verify exited {}", Code))),
 	}
 }
+
+use std::path::Path;
+
+use crate::Runtime::{
+	Command,
+	Error::{Enum, Result::Type},
+};

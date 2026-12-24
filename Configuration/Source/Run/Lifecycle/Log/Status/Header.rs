@@ -12,10 +12,6 @@
 //! - Does not print the profile description, environment or switches, and does
 //!   not consult configuration.
 
-use Evidential::Record::Word::Enum::Enum as Word;
-
-use crate::Runtime::Report;
-
 /// Print the banner of one run.
 pub fn Fn(Profile:&str, Workbench:Option<&str>) {
 	Report::Line(Word::Section, &["========================================"]);
@@ -32,3 +28,7 @@ pub fn Fn(Profile:&str, Workbench:Option<&str>) {
 		None => {},
 	}
 }
+
+use Evidential::Record::Word::Enum::Enum as Word;
+
+use crate::Runtime::Report;

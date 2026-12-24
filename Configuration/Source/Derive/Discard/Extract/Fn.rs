@@ -8,10 +8,6 @@
 //!
 //! - One leaf of `Derive::Discard::Extract`; the parent module owns the shared contract.
 
-use crate::Derive::Discard::Project::Record;
-
-use crate::Derive::Discard::Extract::Collector::Struct as Collector;
-
 /// Read every intentional null acknowledgement in one Rust module.
 ///
 /// # Errors
@@ -34,3 +30,7 @@ pub fn Fn(Text:&str, Path:&str) -> Result<Vec<crate::Derive::Discard::Project::R
 
 	Ok(Collector.Found)
 }
+
+use crate::Derive::Discard::Project::Record;
+
+use crate::Derive::Discard::Extract::Collector::Struct as Collector;

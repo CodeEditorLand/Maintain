@@ -21,10 +21,6 @@
 //! Because: a build that cites a stale receipt is the failure this verb makes
 //! visible as one command.
 
-use std::path::Path;
-
-use crate::Runtime::Error::Result::Type;
-
 /// Compare the Plan and the Export, printing each difference.
 ///
 /// # Errors
@@ -59,3 +55,7 @@ pub fn Fn(LandRoot:&Path) -> Type<bool> {
 		|| !Report.Stale.is_empty()
 		|| !Report.Failed.is_empty())
 }
+
+use std::path::Path;
+
+use crate::Runtime::Error::Result::Type;

@@ -1,5 +1,8 @@
 //! # Build::Transaction::Mountain::Fact::Lifecycle::Selected: The selected upstream phase symbols, in declaration order.
 
+/// The selected upstream phase symbols, in declaration order.
+pub(crate) const Const:&[&str] = &["Starting", "Ready", "Restored", "Eventually"];
+
 use std::path::{Path, PathBuf};
 
 use Compositional::Build::Build::Struct as Build;
@@ -17,6 +20,3 @@ use crate::Build::Transaction::Mountain::Pipeline::Generated::Fn as Generated;
 use crate::Build::Transaction::Mountain::Pipeline::Out::Fn as Out;
 use crate::Build::Transaction::Mountain::Pipeline::Require_Fact::Fn as Require_Fact;
 use crate::Build::Transaction::Mountain::Pipeline::Run::Fn as Run;
-
-/// The selected upstream phase symbols, in declaration order.
-pub(crate) const Const:&[&str] = &["Starting", "Ready", "Restored", "Eventually"];

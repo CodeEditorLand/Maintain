@@ -9,8 +9,6 @@
 //!
 //! - Owns one `CLI::Verb::Enum` arm; the dispatcher is `CLI::Run::Contract::Dispatch::Fn`.
 
-use crate::Runtime::Error::Result::Type;
-
 /// Print every Division/Operation address in the Composite catalogue.
 pub fn Fn() -> Type<()> {
 	Composite::Vocabulary::Catalogue::Validate::Fn()
@@ -36,3 +34,5 @@ pub fn Fn() -> Type<()> {
 
 	Ok(())
 }
+
+use crate::Runtime::Error::Result::Type;

@@ -8,8 +8,6 @@
 //!
 //! - One leaf of `Gate::Generation::Model`; the parent module owns the shared contract.
 
-use serde::Deserialize;
-
 /// The generation ledger document.
 #[derive(Debug, Clone, Deserialize)]
 pub struct Struct {
@@ -36,3 +34,5 @@ pub struct Struct {
 	#[serde(default)]
 	pub SpliceAllow:Vec<String>,
 }
+
+use serde::Deserialize;

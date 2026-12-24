@@ -17,10 +17,6 @@
 //! - Does not filter by language; the caller applies `Eliminate::Contract::Language::Of::Fn`
 //!   or an extension check.
 
-use std::path::{Path, PathBuf};
-
-use crate::Runtime::Walk::Entry::Struct as Entry;
-
 /// Every file under `Root`, never entering a build or vendor directory.
 pub fn Fn(Root:&Path) -> Vec<PathBuf> {
 	let mut Paths = crate::Runtime::Walk::Fn::Fn(
@@ -40,3 +36,7 @@ pub fn Fn(Root:&Path) -> Vec<PathBuf> {
 
 	Paths
 }
+
+use std::path::{Path, PathBuf};
+
+use crate::Runtime::Walk::Entry::Struct as Entry;

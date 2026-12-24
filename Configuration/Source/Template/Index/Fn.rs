@@ -1,10 +1,5 @@
 //! # Template::Index::Fn: render the index layout from the Element cards
 
-use topcoat::{
-	context::Cx,
-	view::{Unescaped, View, view},
-};
-
 /// Render the index layout from the Element cards, in arrival order.
 ///
 /// # Errors
@@ -50,3 +45,8 @@ pub fn Fn(Cards:&[(String, String)]) -> Result<String, String> {
 		}
 	})
 }
+
+use topcoat::{
+	context::Cx,
+	view::{Unescaped, View, view},
+};

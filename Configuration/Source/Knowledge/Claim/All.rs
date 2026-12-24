@@ -12,8 +12,6 @@
 //! - Does not verify that a producer exists beyond `Store::Runtime::Poll::Fn`'s readiness
 //!   check.
 
-use std::path::Path;
-
 /// Every declared subscription, read in the one snapshot open.
 ///
 /// # Errors
@@ -27,3 +25,5 @@ pub fn Fn(Store:&Path) -> Result<Vec<Store::Workflow::Claim::Type>, String> {
 
 	Ok(Snapshot.Claims)
 }
+
+use std::path::Path;

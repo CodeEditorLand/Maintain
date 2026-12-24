@@ -10,8 +10,6 @@
 //!
 //! - Owns one `CLI::Verb::Enum` arm; the dispatcher is `CLI::Run::Contract::Dispatch::Fn`.
 
-use crate::Runtime::{Error::Result::Type, Root};
-
 /// Declare one artefact: digest the address and write the record.
 pub fn Fn(
 	Element:Option<String>,
@@ -59,3 +57,5 @@ pub fn Fn(
 
 	Ok(())
 }
+
+use crate::Runtime::{Error::Result::Type, Root};

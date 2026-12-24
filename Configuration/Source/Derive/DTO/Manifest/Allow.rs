@@ -8,13 +8,6 @@
 //!
 //! - One leaf of `Derive::DTO::Manifest`; the parent module owns the shared contract.
 
-use std::{
-	collections::{BTreeMap, BTreeSet},
-	path::{Path, PathBuf},
-};
-
-use serde::Deserialize;
-
 /// One Mountain-internal serde type that stays authored.
 #[derive(Debug, Clone, Deserialize)]
 pub struct Struct {
@@ -27,3 +20,10 @@ pub struct Struct {
 	/// Why the type is not a wire DTO.
 	pub Reason:String,
 }
+
+use std::{
+	collections::{BTreeMap, BTreeSet},
+	path::{Path, PathBuf},
+};
+
+use serde::Deserialize;

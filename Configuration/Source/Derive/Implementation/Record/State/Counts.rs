@@ -8,13 +8,6 @@
 //!
 //! - One leaf of `Derive::Implementation::Record::State`; the parent module owns the shared contract.
 
-use std::{
-	collections::{BTreeMap, BTreeSet},
-	path::{Path, PathBuf},
-};
-
-use serde::{Deserialize, Serialize};
-
 /// The derived counts.
 #[derive(Clone, Serialize)]
 pub struct Struct {
@@ -39,3 +32,10 @@ pub struct Struct {
 	/// The table pins the ledger agrees with.
 	pub Pins:BTreeMap<String, usize>,
 }
+
+use std::{
+	collections::{BTreeMap, BTreeSet},
+	path::{Path, PathBuf},
+};
+
+use serde::{Deserialize, Serialize};

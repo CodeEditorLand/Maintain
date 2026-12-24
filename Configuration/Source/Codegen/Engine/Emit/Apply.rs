@@ -13,12 +13,6 @@
 //! - Does not render text, choose a path or implement the write stage; the
 //!   generator, `Eliminated::Stage` and `Eliminate::Stage::Emit::Form::Fn` own those.
 
-use std::path::Path;
-
-use Store::Build::Generation::Effect;
-
-use crate::Runtime::Error::{Enum, Result::Type};
-
 /// Apply one generation effect through the codegen write stage.
 ///
 /// # Errors
@@ -39,3 +33,9 @@ pub fn Fn(
 	)
 	.map_err(|Why| Enum::Manifest(format!("generation effect: {Why}")))
 }
+
+use std::path::Path;
+
+use Store::Build::Generation::Effect;
+
+use crate::Runtime::Error::{Enum, Result::Type};

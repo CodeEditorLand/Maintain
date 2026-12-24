@@ -9,8 +9,6 @@
 //!
 //! - Owns one Console command arm; the dispatcher is `Console::Dispatch::Fn`.
 
-use std::path::Path;
-
 /// Derived families and the derivation that owns each.
 pub(crate) fn Fn(
 	Path:&Path,
@@ -36,3 +34,5 @@ pub(crate) fn Fn(
 
 	Ok(())
 }
+
+use std::path::Path;

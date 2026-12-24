@@ -12,8 +12,6 @@
 //! - Does not prove an emitter actually runs in the selected entry; a call site
 //!   is syntactic evidence only.
 
-use serde::{Deserialize, Serialize};
-
 /// One `sky://` channel and the sides that use it.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct Struct {
@@ -26,3 +24,5 @@ pub struct Struct {
 	/// Whether Sky has a listener for the channel.
 	pub ListenedFromSky:bool,
 }
+
+use serde::{Deserialize, Serialize};

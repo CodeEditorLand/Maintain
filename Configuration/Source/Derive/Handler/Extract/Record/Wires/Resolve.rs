@@ -8,14 +8,6 @@
 //!
 //! - One leaf of `Derive::Handler::Extract::Record::Wires`; the parent module owns the shared contract.
 
-use crate::Derive::Handler::Override;
-use crate::Derive::Handler::Project::Handler;
-use crate::Derive::Handler::Project::Wire;
-
-use crate::Derive::Handler::Extract::Record::Wires::Struct;
-
-use crate::Derive::Handler::Extract::Read::Normalise::Fn as Normalise;
-
 impl Struct {
 	/// Resolve one `::`-joined ARRT module path to its vocabulary or channel
 	/// wire, trying the whole path then each shorter suffix, so a category
@@ -39,3 +31,11 @@ impl Struct {
 		None
 	}
 }
+
+use crate::Derive::Handler::Override;
+use crate::Derive::Handler::Project::Handler;
+use crate::Derive::Handler::Project::Wire;
+
+use crate::Derive::Handler::Extract::Record::Wires::Struct;
+
+use crate::Derive::Handler::Extract::Read::Normalise::Fn as Normalise;

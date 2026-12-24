@@ -9,8 +9,6 @@
 //!
 //! - Reads the delta only; does not compare files.
 
-use super::Struct;
-
 impl Struct {
 	/// True when the receipt satisfies the plan.
 	pub fn Empty(&self) -> bool {
@@ -19,3 +17,5 @@ impl Struct {
 			&& self.Changed.is_empty()
 	}
 }
+
+use super::Struct;

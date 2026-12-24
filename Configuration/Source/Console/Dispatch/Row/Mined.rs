@@ -9,8 +9,6 @@
 //!
 //! - Owns one Console command arm; the dispatcher is `Console::Dispatch::Fn`.
 
-use std::path::Path;
-
 /// Mined motif rows: motif, count, modules, sample, claimed.
 pub(crate) fn Fn(
 	Path:&Path,
@@ -40,3 +38,5 @@ pub(crate) fn Fn(
 
 	Ok(())
 }
+
+use std::path::Path;

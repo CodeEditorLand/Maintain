@@ -8,10 +8,6 @@
 //!
 //! - One leaf of `Derive::Implementation::Record::Table`; the parent module owns the shared contract.
 
-use serde::{Deserialize, Serialize};
-
-use crate::Derive::Implementation::Record::Document::Source::Struct as Source;
-
 /// One generated reverse route row.
 #[derive(Deserialize)]
 pub(crate) struct Struct {
@@ -33,3 +29,7 @@ pub(crate) struct Struct {
 	/// The evidence source.
 	pub(crate) Source:String,
 }
+
+use serde::{Deserialize, Serialize};
+
+use crate::Derive::Implementation::Record::Document::Source::Struct as Source;

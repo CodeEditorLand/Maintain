@@ -1,5 +1,8 @@
 //! # Run::Setup::Argument::Variable::DirEnvironmentVariable: The variable naming the working directory.
 
+/// The variable naming the working directory.
+pub(crate) const Const:&str = "RUN_DIR";
+
 use std::path::PathBuf;
 
 use clap::Parser;
@@ -16,6 +19,3 @@ use crate::{
 		},
 	},
 };
-
-/// The variable naming the working directory.
-pub(crate) const Const:&str = "RUN_DIR";

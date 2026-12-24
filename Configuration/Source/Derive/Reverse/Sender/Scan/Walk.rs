@@ -9,8 +9,6 @@
 //! - One leaf of `Derive::Reverse::Sender::Scan`; the parent module owns the
 //!   shared contract.
 
-use std::path::{Path, PathBuf};
-
 /// Collect every `.rs` file under `Dir`, sorted per directory.
 pub(crate) fn Fn(Dir:&Path, Out:&mut Vec<PathBuf>) {
 	let Entries = match std::fs::read_dir(Dir) {
@@ -33,3 +31,5 @@ pub(crate) fn Fn(Dir:&Path, Out:&mut Vec<PathBuf>) {
 		}
 	}
 }
+
+use std::path::{Path, PathBuf};

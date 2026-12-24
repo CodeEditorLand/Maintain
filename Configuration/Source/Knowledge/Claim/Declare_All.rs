@@ -9,10 +9,6 @@
 //!
 //! - Returns the first error from `Declare::Fn`.
 
-use std::path::Path;
-
-use super::Declared;
-
 /// Declare every declared claim into the store.
 ///
 /// # Errors
@@ -29,3 +25,7 @@ pub fn Declare_All(Store:&Path) -> Result<usize, String> {
 
 	Ok(Count)
 }
+
+use std::path::Path;
+
+use super::Declared;

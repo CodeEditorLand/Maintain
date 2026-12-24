@@ -1,9 +1,5 @@
 //! # Test::Codegen::DTOParity::Parity::ClassificationCounts: the classification counts are exact
 
-use std::{collections::BTreeSet, path::PathBuf};
-
-use LibraryMaintain::{Derive, Gate};
-
 /// The classification counts and serde-site coverage are exact.
 #[test]
 fn Fn() {
@@ -70,3 +66,7 @@ fn Fn() {
 
 	assert_eq!(Seen, Site_Set, "classification equals the serde sites");
 }
+
+use std::{collections::BTreeSet, path::PathBuf};
+
+use LibraryMaintain::{Derive, Gate};

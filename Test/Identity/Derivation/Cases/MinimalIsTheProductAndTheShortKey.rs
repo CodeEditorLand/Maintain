@@ -1,9 +1,5 @@
 //! # Test::Identity::Derivation::Cases::MinimalIsTheProductAndTheShortKey: Assert the minimal projection is `product/short-key`.
 
-use Identity::Render;
-
-use crate::Support::Cases::Fn as Cases;
-
 /// Assert the minimal projection is `product/short-key`.
 #[test]
 fn Fn() {
@@ -21,3 +17,7 @@ fn Fn() {
 		"Maintain/957d875d139f"
 	);
 }
+
+use Identity::Render;
+
+use crate::Support::Cases::Fn as Cases;

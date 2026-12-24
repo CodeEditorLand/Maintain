@@ -18,9 +18,6 @@
 //! - Replaces only the `RouteFacts` initialiser; the authored sections are
 //!   left untouched.
 
-use crate::Derive::Reverse::Project::Route::Struct::Struct as Route;
-use crate::Runtime::Error::{Enum, Result::Type};
-
 /// Render the `RouteFacts` section through the TypeScript source machine.
 ///
 /// # Errors
@@ -29,8 +26,6 @@ use crate::Runtime::Error::{Enum, Result::Type};
 /// carry a `RouteFacts` declaration with an initialiser, or the rendered
 /// section does not round-trip.
 pub fn Fn(Rows:&[Route], Current:&str) -> Type<String> {
-	use Syntactic::TypeScript::Model::Value::Enum as Value;
-
 	let Facts:Vec<Value> = Rows
 		.iter()
 		.map(|Each| {
@@ -46,6 +41,11 @@ pub fn Fn(Rows:&[Route], Current:&str) -> Type<String> {
 	let Patches:[(String, Value); 1] =
 		[("RouteFacts".to_string(), Value::Array(Facts))];
 
+	use Syntactic::TypeScript::Model::Value::Enum as Value;
+
 	Syntactic::TypeScript::Machine::Entry::Run::Fn(Current, &Patches)
 		.map_err(Enum::Manifest)
 }
+
+use crate::Derive::Reverse::Project::Route::Struct::Struct as Route;
+use crate::Runtime::Error::{Enum, Result::Type};

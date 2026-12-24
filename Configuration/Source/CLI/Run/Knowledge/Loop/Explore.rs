@@ -9,8 +9,6 @@
 //!
 //! - Owns one `CLI::Verb::Enum` arm; the dispatcher is `CLI::Run::Contract::Dispatch::Fn`.
 
-use crate::Runtime::{Error::Result::Type, Root};
-
 /// Run one loop round: compute the input digest and state hash, append a Round
 /// row.
 pub fn Fn(Store:Option<String>) -> Type<()> {
@@ -30,3 +28,5 @@ pub fn Fn(Store:Option<String>) -> Type<()> {
 
 	Ok(())
 }
+
+use crate::Runtime::{Error::Result::Type, Root};

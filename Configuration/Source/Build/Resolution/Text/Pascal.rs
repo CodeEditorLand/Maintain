@@ -36,7 +36,6 @@ pub fn Fn(Text:&str) -> String {
 /// inner-word casing changes.
 #[cfg(test)]
 mod Tests {
-	use super::*;
 
 	/// Asserts kebab-case segments become PascalCase words.
 	#[test]
@@ -87,4 +86,6 @@ mod Tests {
 
 		assert_eq!(Fn("WORLD"), "WORLD");
 	}
+
+	use super::*;
 }

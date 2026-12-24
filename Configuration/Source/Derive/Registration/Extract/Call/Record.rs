@@ -9,12 +9,6 @@
 //! - One leaf of `Derive::Registration::Extract::Call`; the parent module owns
 //!   the shared contract.
 
-use oxc_ast::ast;
-
-use crate::Derive::Registration::Extract::Call::Name::Fn as Name;
-use crate::Derive::Registration::Extract::Found::Struct as Found;
-use crate::Derive::Registration::Project::Service;
-
 /// Record one registration call.
 pub(crate) fn Fn(Each:&ast::CallExpression<'_>, Out:&mut Found, Kind:&str) {
 	let Service =
@@ -54,3 +48,9 @@ pub(crate) fn Fn(Each:&ast::CallExpression<'_>, Out:&mut Found, Kind:&str) {
 		Service,
 	});
 }
+
+use oxc_ast::ast;
+
+use crate::Derive::Registration::Extract::Call::Name::Fn as Name;
+use crate::Derive::Registration::Extract::Found::Struct as Found;
+use crate::Derive::Registration::Project::Service;

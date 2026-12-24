@@ -1,15 +1,5 @@
 //! # Test::DispatchRoutes::Cases::Dispatch_Routes_Resolve: Extract the dispatch arms and cross-check against the channel and handler registries.
 
-use std::{collections::BTreeSet, path::PathBuf};
-
-use syn::visit::Visit;
-
-use crate::Support::ChannelWires::Fn as ChannelWires;
-use crate::Support::Collector::Struct as Collector;
-use crate::Support::Extracted::Struct as Extracted;
-use crate::Support::RegistryWires::Fn as RegistryWires;
-use crate::Support::Vocabulary::Fn as Vocabulary;
-
 /// Extract the dispatch arms and cross-check against the channel and handler
 /// registries.
 #[test]
@@ -184,3 +174,13 @@ fn Fn() {
 		Dangling.len()
 	);
 }
+
+use std::{collections::BTreeSet, path::PathBuf};
+
+use syn::visit::Visit;
+
+use crate::Support::ChannelWires::Fn as ChannelWires;
+use crate::Support::Collector::Struct as Collector;
+use crate::Support::Extracted::Struct as Extracted;
+use crate::Support::RegistryWires::Fn as RegistryWires;
+use crate::Support::Vocabulary::Fn as Vocabulary;

@@ -1,12 +1,5 @@
 //! # Test::RelayTable::Cases::Method_Table_Resolves: Method_Table_Resolves
 
-use std::{
-	collections::{BTreeMap, BTreeSet},
-	path::{Path, PathBuf},
-};
-
-use LibraryMaintain::Derive::Relay;
-
 #[test]
 fn Fn() {
 	let Base = crate::Support::Root::Fn();
@@ -220,3 +213,10 @@ fn Fn() {
 		);
 	}
 }
+
+use std::{
+	collections::{BTreeMap, BTreeSet},
+	path::{Path, PathBuf},
+};
+
+use LibraryMaintain::Derive::Relay;

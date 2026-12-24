@@ -11,12 +11,6 @@
 //!
 //! - Does not serialize or validate records; callers supply canonical bytes.
 
-use redb::{ReadableDatabase, ReadableTable, TableDefinition};
-
-use crate::Runtime::Error::{Enum, Result};
-
-use super::Type;
-
 impl Type {
 	/// Write one canonical record and commit before returning.
 	///
@@ -50,3 +44,9 @@ impl Type {
 		Transaction.commit().map_err(|Each| Enum::Knowledge(format!("{Each}")))
 	}
 }
+
+use redb::{ReadableDatabase, ReadableTable, TableDefinition};
+
+use crate::Runtime::Error::{Enum, Result};
+
+use super::Type;

@@ -9,8 +9,6 @@
 //! - One leaf of `Derive::Reverse::Protocol`; the parent module owns the shared
 //!   contract.
 
-use std::collections::{BTreeMap, BTreeSet};
-
 /// One `ExtHost*` proxy shape and the methods its interface declares.
 pub struct Struct {
 	/// Every known ext-host shape name: proxy IDs plus interface names with
@@ -27,3 +25,5 @@ pub struct Struct {
 	/// direction of the protocol.
 	pub MainThread:BTreeSet<String>,
 }
+
+use std::collections::{BTreeMap, BTreeSet};

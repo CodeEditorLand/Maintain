@@ -1,11 +1,5 @@
 //! # Test::Knowledge::Reconcile::Support::Plan: Write a Plan holding these operation identities.
 
-use std::path::{Path, PathBuf};
-
-use Identity::{Digest, Profile};
-use LibraryMaintain::Knowledge::{Database, Export, Reader, Reconcile, Record, Scope};
-use Tabular::Storage::Table;
-
 /// Write a Plan holding these operation identities.
 pub(crate) fn Fn(Root:&Path, Identities:&[&str]) {
 	let Directory = Root.join("Target/Knowledge/Plan");
@@ -45,3 +39,9 @@ pub(crate) fn Fn(Root:&Path, Identities:&[&str]) {
 
 	Store.Publish(&Entries).expect("the plan is published");
 }
+
+use std::path::{Path, PathBuf};
+
+use Identity::{Digest, Profile};
+use LibraryMaintain::Knowledge::{Database, Export, Reader, Reconcile, Record, Scope};
+use Tabular::Storage::Table;

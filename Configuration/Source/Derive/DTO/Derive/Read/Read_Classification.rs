@@ -8,15 +8,6 @@
 //!
 //! - One leaf of `Derive::DTO::Derive::Read`; the parent module owns the shared contract.
 
-use std::{
-	collections::{BTreeMap, BTreeSet},
-	path::{Path, PathBuf},
-};
-
-use crate::Derive::DTO::Contract::Classification_Path::Const as Classification_Path;
-
-use crate::Derive::DTO::Manifest::Classification::Struct as Classification;
-
 /// Read the Mountain classification manifest.
 ///
 /// # Errors
@@ -41,3 +32,12 @@ pub fn Fn(LandRoot:&Path) -> Result<Classification, String> {
 
 	Ok(Manifest)
 }
+
+use std::{
+	collections::{BTreeMap, BTreeSet},
+	path::{Path, PathBuf},
+};
+
+use crate::Derive::DTO::Contract::Classification_Path::Const as Classification_Path;
+
+use crate::Derive::DTO::Manifest::Classification::Struct as Classification;

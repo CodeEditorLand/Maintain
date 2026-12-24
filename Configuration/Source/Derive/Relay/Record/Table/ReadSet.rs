@@ -8,13 +8,6 @@
 //!
 //! - One leaf of `Derive::Relay::Record::Table`; the parent module owns the shared contract.
 
-use oxc_ast::ast;
-
-use std::collections::BTreeSet;
-
-
-use crate::Derive::Relay::Record::Table::Struct;
-
 /// Read one `new Set(["..."])` declaration.
 pub(crate) fn Fn(
 	Declarator:&ast::VariableDeclarator<'_>,
@@ -63,3 +56,10 @@ pub(crate) fn Fn(
 
 	Ok(Out)
 }
+
+use oxc_ast::ast;
+
+use std::collections::BTreeSet;
+
+
+use crate::Derive::Relay::Record::Table::Struct;

@@ -10,8 +10,6 @@
 //!
 //! - Refuses a non-schema fact and an absent schema row.
 
-use crate::Codegen::Generator::Services::Record::FactRef::Struct as FactRef;
-
 /// Resolve a `schemas` fact reference to its schema row.
 pub fn Fn<'Each>(
 	Fact:&FactRef,
@@ -26,3 +24,5 @@ pub fn Fn<'Each>(
 		format!("schema {} is absent from the fact tree", Fact.ID)
 	})
 }
+
+use crate::Codegen::Generator::Services::Record::FactRef::Struct as FactRef;

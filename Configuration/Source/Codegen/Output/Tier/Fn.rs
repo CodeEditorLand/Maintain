@@ -16,10 +16,6 @@
 //! - Does not generate a Cocoon mirror; `Mirrors` lists only Wind.
 //! - Does not verify the generated TypeScript compiles.
 
-use std::path::Path;
-
-use crate::Runtime::Error::Result::Type;
-
 /// Emit the tier mirror from the one capability table.
 ///
 /// # Errors
@@ -47,3 +43,7 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> Type<bool> {
 
 	Ok(crate::Codegen::Engine::Show::Fn("tier", &Emits))
 }
+
+use std::path::Path;
+
+use crate::Runtime::Error::Result::Type;

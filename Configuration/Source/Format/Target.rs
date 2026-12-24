@@ -18,8 +18,6 @@
 //! Because: a pass is handed exactly the files it owns, so no formatter
 //! filters a shared list and no file is claimed by two passes of one kind.
 
-use std::path::PathBuf;
-
 /// One file and the one pass that owns it.
 #[derive(Debug, Clone)]
 pub struct Struct {
@@ -29,3 +27,5 @@ pub struct Struct {
 	/// The pass that owns it.
 	pub Kind:crate::Format::Kind::Enum,
 }
+
+use std::path::PathBuf;

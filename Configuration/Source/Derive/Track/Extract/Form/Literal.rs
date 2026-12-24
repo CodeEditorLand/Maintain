@@ -9,8 +9,6 @@
 //! - One leaf of `Derive::Track::Extract::Form`; the parent module owns the
 //!   shared contract.
 
-use syn::{Expr, Lit};
-
 /// The string literal an expression is, when it is one.
 pub(crate) fn Fn(Expression:&Expr) -> Option<String> {
 	match Expression {
@@ -25,3 +23,5 @@ pub(crate) fn Fn(Expression:&Expr) -> Option<String> {
 		_ => None,
 	}
 }
+
+use syn::{Expr, Lit};

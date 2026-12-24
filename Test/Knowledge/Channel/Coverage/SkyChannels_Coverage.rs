@@ -1,20 +1,5 @@
 //! # Test::Knowledge::Channel::Coverage::SkyChannels_Coverage: The generated SkyChannels rows cover every SkyEvent wire, name existing
 
-use std::{collections::BTreeSet, path::PathBuf};
-
-use LibraryMaintain::{
-	Codegen::Sync::{
-		Registry::{Channel as ChannelMirror, SkyEvent as SkyEventMirror},
-		Relative,
-		Walk,
-	},
-	Derive::{
-		Channel::Extract,
-		Handler::Extract as HandlerExtract,
-		SkyChannel::Extract as SkyChannelExtract,
-	},
-};
-
 /// The generated SkyChannels rows cover every SkyEvent wire, name existing
 /// emitter files, and agree with a fresh Sky listener scan.
 #[test]
@@ -144,3 +129,18 @@ fn Fn() {
 		ListenerOnly.len()
 	);
 }
+
+use std::{collections::BTreeSet, path::PathBuf};
+
+use LibraryMaintain::{
+	Codegen::Sync::{
+		Registry::{Channel as ChannelMirror, SkyEvent as SkyEventMirror},
+		Relative,
+		Walk,
+	},
+	Derive::{
+		Channel::Extract,
+		Handler::Extract as HandlerExtract,
+		SkyChannel::Extract as SkyChannelExtract,
+	},
+};

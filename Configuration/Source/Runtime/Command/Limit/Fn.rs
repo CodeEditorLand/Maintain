@@ -1,12 +1,5 @@
 //! # Runtime::Command::Limit::Fn: run a program under a deadline and capture its result
 
-use std::{path::Path, process::Stdio};
-
-use crate::Runtime::{
-	Command::Output::Struct,
-	Error::{Enum, Result::Type},
-};
-
 /// Run a program under a deadline and capture its exit code and streams.
 ///
 /// # Errors
@@ -48,3 +41,10 @@ pub fn Fn(Program:&str, Args:&[&str], Cwd:&Path, Seconds:u64) -> Type<Struct> {
 
 	Ok(Struct { Code:Done?, Stderr, Stdout })
 }
+
+use std::{path::Path, process::Stdio};
+
+use crate::Runtime::{
+	Command::Output::Struct,
+	Error::{Enum, Result::Type},
+};

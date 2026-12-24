@@ -1,10 +1,5 @@
 //! # Update::Execution::Show::Plan::Word: The word a plan prints for one ecosystem.
 
-use crate::{
-	Manifest::Kind,
-	Update::Planning::Plan::{Model::Action, Struct},
-};
-
 /// The word a plan prints for one ecosystem.
 pub(crate) fn Fn(Kind:&Kind::Enum) -> &'static str {
 	match Kind {
@@ -15,3 +10,8 @@ pub(crate) fn Fn(Kind:&Kind::Enum) -> &'static str {
 		Kind::Enum::Python => "python",
 	}
 }
+
+use crate::{
+	Manifest::Kind,
+	Update::Planning::Plan::{Model::Action, Struct},
+};

@@ -1,7 +1,5 @@
 //! # Test::Static::Support::Fixture: A scratch directory that holds one test's `Knowledge.redb` store.
 
-use std::path::PathBuf;
-
 /// A scratch directory that holds one test's `Knowledge.redb` store.
 pub(crate) struct Struct {
 	/// The scratch directory path.
@@ -16,3 +14,5 @@ pub mod New;
 
 #[path = "Fixture/Store.rs"]
 pub mod Store;
+
+use std::path::PathBuf;

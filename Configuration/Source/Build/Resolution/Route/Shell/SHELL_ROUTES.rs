@@ -1,5 +1,9 @@
 //! # Build::Resolution::Route::Shell::SHELL_ROUTES: The shell -> representative route id pairs, derived once from the fact
 
+/// The shell -> representative route id pairs, derived once from the fact
+/// (authored fallback when absent).
+pub(crate) static Static:OnceLock<Vec<(String, &'static str)>> = OnceLock::new();
+
 use std::{path::Path, sync::OnceLock};
 use crate::Runtime::Error::{Enum, Result::Type};
 
@@ -39,7 +43,3 @@ use crate::Build::Resolution::Route::Overlay::All_Overlays::Fn as All_Overlays;
 use crate::Build::Resolution::Route::Output::Env_Pairs::Fn as Env_Pairs;
 use crate::Build::Resolution::Route::Output::Summary::Fn as Summary;
 use crate::Build::Resolution::Route::Parse::Tables::Fn as Tables;
-
-/// The shell -> representative route id pairs, derived once from the fact
-/// (authored fallback when absent).
-pub(crate) static Static:OnceLock<Vec<(String, &'static str)>> = OnceLock::new();

@@ -10,11 +10,6 @@
 //! - One leaf of `Derive::Track::Extract::Dispatcher`; the parent module owns
 //!   the shared contract.
 
-use syn::File;
-
-use crate::Derive::Track::Extract::Dispatcher::Collect::Fn as Collect;
-use crate::Derive::Track::Extract::Dispatcher::Function::Fn as Function;
-
 /// The `Try!`/`TryDeclining!` sequence, in source order, including a domain
 /// reached inside the generated `if` branch.
 pub(crate) fn Fn(Source:&File) -> Result<Vec<String>, Vec<String>> {
@@ -32,3 +27,8 @@ pub(crate) fn Fn(Source:&File) -> Result<Vec<String>, Vec<String>> {
 		false => Ok(Names),
 	}
 }
+
+use syn::File;
+
+use crate::Derive::Track::Extract::Dispatcher::Collect::Fn as Collect;
+use crate::Derive::Track::Extract::Dispatcher::Function::Fn as Function;

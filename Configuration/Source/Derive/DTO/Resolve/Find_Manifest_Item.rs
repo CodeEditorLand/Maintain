@@ -8,20 +8,6 @@
 //!
 //! - One leaf of `Derive::DTO::Resolve`; the parent module owns the shared contract.
 
-use syn::{
-	Attribute,
-	Fields,
-	GenericArgument,
-	Item,
-	Lit,
-	LitStr,
-	PathArguments,
-	Type,
-	parse::Parser as _,
-};
-
-use crate::Derive::DTO::Raw::Raw_Item::Struct as Raw_Item;
-
 /// Find the item index one manifest name names in one family.
 pub(crate) fn Fn(Items:&[Raw_Item], Name:&str) -> Result<usize, String> {
 	if let Some(Index) = Items.iter().position(|Each| Each.Key == Name) {
@@ -74,3 +60,17 @@ pub(crate) fn Fn(Items:&[Raw_Item], Name:&str) -> Result<usize, String> {
 
 	Err(format!("manifest DTO `{Name}` resolves to no declared item"))
 }
+
+use syn::{
+	Attribute,
+	Fields,
+	GenericArgument,
+	Item,
+	Lit,
+	LitStr,
+	PathArguments,
+	Type,
+	parse::Parser as _,
+};
+
+use crate::Derive::DTO::Raw::Raw_Item::Struct as Raw_Item;

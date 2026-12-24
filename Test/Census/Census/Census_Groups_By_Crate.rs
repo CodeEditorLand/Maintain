@@ -1,9 +1,5 @@
 //! # Test::Census::Census::Census_Groups_By_Crate: Assert `By_Crate` reports one row with the fixture crate's counts.
 
-use std::{fs, path::PathBuf};
-
-use LibraryMaintain::Census;
-
 /// Assert `By_Crate` reports one row with the fixture crate's counts.
 #[test]
 fn Fn() {
@@ -31,3 +27,7 @@ fn Fn() {
 
 	let _ = fs::remove_dir_all(&Path);
 }
+
+use std::{fs, path::PathBuf};
+
+use LibraryMaintain::Census;

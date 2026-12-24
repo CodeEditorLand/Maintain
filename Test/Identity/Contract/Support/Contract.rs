@@ -1,7 +1,5 @@
 //! # Test::Identity::Contract::Support::Contract: One recorded foreign contract.
 
-use serde::Deserialize;
-
 /// One recorded foreign contract.
 #[derive(Deserialize)]
 pub(crate) struct Struct {
@@ -17,3 +15,5 @@ pub(crate) struct Struct {
 	/// The recorded digest.
 	pub(crate) Digest:Identity::Digest::Type,
 }
+
+use serde::Deserialize;

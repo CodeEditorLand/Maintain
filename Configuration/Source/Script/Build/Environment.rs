@@ -27,15 +27,6 @@
 //! Implementation detail: `Render::Show::Fn`, `Features`, `Render::Define::Fn` and `Render::Token::Fn` are the
 //! four renderers, used by `Fn` alone.
 
-use std::path::Path;
-
-use bbtree::unsync::BBTreeMap;
-
-use crate::{
-	Codegen::Product,
-	Runtime::Error::{Enum, Result::Type},
-};
-
 pub mod Render;
 
 /// Resolve the tier environment and merge the product identity.
@@ -67,3 +58,12 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> Type<()> {
 
 	Ok(())
 }
+
+use std::path::Path;
+
+use bbtree::unsync::BBTreeMap;
+
+use crate::{
+	Codegen::Product,
+	Runtime::Error::{Enum, Result::Type},
+};

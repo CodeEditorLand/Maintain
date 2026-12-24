@@ -8,8 +8,6 @@
 //!
 //! - One leaf of `Oracle::Record`; the parent module owns the shared contract.
 
-use serde::Serialize;
-
 /// One parameter of a declared callable.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize)]
 pub struct Struct {
@@ -28,3 +26,5 @@ pub struct Struct {
 	/// The default-value text, or `None` when absent.
 	pub Default:Option<String>,
 }
+
+use serde::Serialize;

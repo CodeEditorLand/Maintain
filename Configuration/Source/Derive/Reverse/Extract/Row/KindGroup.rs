@@ -10,8 +10,6 @@
 //! - One leaf of `Derive::Reverse::Extract::Row`; the parent module owns the
 //!   shared contract.
 
-use crate::Derive::Reverse::Extract::Row::KindRow::Struct as KindRow;
-
 /// One `RouteKindOverrides` group: a reason and the authored kinds it covers.
 #[derive(serde::Deserialize)]
 pub(crate) struct Struct {
@@ -19,3 +17,5 @@ pub(crate) struct Struct {
 
 	pub(crate) Routes:Vec<KindRow>,
 }
+
+use crate::Derive::Reverse::Extract::Row::KindRow::Struct as KindRow;

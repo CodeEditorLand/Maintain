@@ -8,12 +8,6 @@
 //!
 //! - One leaf of `Derive::Relay::Source::Routes::Literals`; the parent module owns the shared contract.
 
-use oxc_ast::ast;
-
-use syn::visit::{self, Visit};
-
-use crate::Derive::Relay::Source::Routes::Literals::Struct;
-
 impl<'ast> Visit<'ast> for Struct {
 	fn visit_lit_str(&mut self, Node:&'ast syn::LitStr) {
 		self.0.insert(Node.value());
@@ -21,3 +15,9 @@ impl<'ast> Visit<'ast> for Struct {
 		visit::visit_lit_str(self, Node);
 	}
 }
+
+use oxc_ast::ast;
+
+use syn::visit::{self, Visit};
+
+use crate::Derive::Relay::Source::Routes::Literals::Struct;

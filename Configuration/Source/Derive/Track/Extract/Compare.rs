@@ -10,9 +10,6 @@
 //! - One leaf of `Derive::Track::Extract`; the parent module owns the shared
 //!   contract.
 
-use crate::Derive::Track::Extract::Compare::Accepts::Fn as Accepts;
-use crate::Derive::Track::Project::{Domain, Predicate, Selection};
-
 /// The disagreement between what each domain claims and what it implements.
 pub fn Fn(Domains:&[Domain::Struct]) -> Vec<Selection::Struct> {
 	let mut Selections:Vec<Selection::Struct> = Vec::new();
@@ -64,3 +61,6 @@ pub fn Fn(Domains:&[Domain::Struct]) -> Vec<Selection::Struct> {
 
 #[path = "Compare/Accepts.rs"]
 pub mod Accepts;
+
+use crate::Derive::Track::Extract::Compare::Accepts::Fn as Accepts;
+use crate::Derive::Track::Project::{Domain, Predicate, Selection};

@@ -8,22 +8,6 @@
 //!
 //! - One leaf of `Derive::DTO::Parse`; the parent module owns the shared contract.
 
-use syn::{
-	Attribute,
-	Fields,
-	GenericArgument,
-	Item,
-	Lit,
-	LitStr,
-	PathArguments,
-	Type,
-	parse::Parser as _,
-};
-
-use crate::Derive::DTO::Raw::Raw_Variant::Struct as Raw_Variant;
-
-use crate::Derive::DTO::Raw::Wire_Pair::Struct as Wire_Pair;
-
 /// Parse one `DefineTargets!` macro body into a unit enum's wire variants.
 pub(crate) fn Fn(Tokens:proc_macro2::TokenStream) -> Vec<Raw_Variant> {
 	type List = syn::punctuated::Punctuated<Wire_Pair, syn::Token![,]>;
@@ -45,3 +29,19 @@ pub(crate) fn Fn(Tokens:proc_macro2::TokenStream) -> Vec<Raw_Variant> {
 		Err(_) => Vec::new(),
 	}
 }
+
+use syn::{
+	Attribute,
+	Fields,
+	GenericArgument,
+	Item,
+	Lit,
+	LitStr,
+	PathArguments,
+	Type,
+	parse::Parser as _,
+};
+
+use crate::Derive::DTO::Raw::Raw_Variant::Struct as Raw_Variant;
+
+use crate::Derive::DTO::Raw::Wire_Pair::Struct as Wire_Pair;

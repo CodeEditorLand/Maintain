@@ -9,8 +9,6 @@
 //!
 //! - One leaf of `Oracle::Record`; the parent module owns the shared contract.
 
-use serde::Serialize;
-
 /// A declaration's position in a pinned source, and the digest of its bytes.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize)]
 pub struct Struct {
@@ -38,3 +36,5 @@ pub struct Struct {
 	/// SHA-256 of the exact bytes in the span.
 	pub SpanSha256:String,
 }
+
+use serde::Serialize;

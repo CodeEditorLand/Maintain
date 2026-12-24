@@ -9,8 +9,6 @@
 //!
 //! - Owns one `CLI::Verb::Enum` arm; the dispatcher is `CLI::Run::Contract::Dispatch::Fn`.
 
-use crate::Runtime::{Error::Result::Type, Root};
-
 /// Triage every unclaimed mined motif: record an `Ignore` decision for each and
 /// claim it.
 pub fn Fn(Why:String, Store:Option<String>) -> Type<()> {
@@ -30,3 +28,5 @@ pub fn Fn(Why:String, Store:Option<String>) -> Type<()> {
 		Err(Why) => Err(crate::Runtime::Error::Enum::Knowledge(Why)),
 	}
 }
+
+use crate::Runtime::{Error::Result::Type, Root};

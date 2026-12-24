@@ -13,11 +13,6 @@
 //! - Does not claim the module's registrations are complete.
 //! - Does not carry the source path or a span.
 
-use serde::{Deserialize, Serialize};
-
-use crate::Derive::Command::Project::Contribution;
-use crate::Derive::Command::Project::Registration;
-
 /// One module's registration facts.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct Struct {
@@ -30,3 +25,8 @@ pub struct Struct {
 	/// Registrar calls this vocabulary does not classify.
 	pub Unresolved:Vec<String>,
 }
+
+use serde::{Deserialize, Serialize};
+
+use crate::Derive::Command::Project::Contribution;
+use crate::Derive::Command::Project::Registration;

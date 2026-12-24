@@ -1,18 +1,5 @@
 //! # Knowledge::Ingest::Fn: ingest a fact, replacing the service table
 
-use std::path::Path;
-
-use redb::TableDefinition;
-use Tabular::Storage::Table::{
-	Contract::Service::Service::Const as Service,
-	Foundation::Identity::Metadata::Const as MetadataTable,
-};
-
-use crate::{
-	Knowledge::{Database, Record},
-	Resolve,
-};
-
 /// Ingest a fact, replacing the service table. Returns how many records were
 /// written.
 ///
@@ -118,3 +105,16 @@ pub fn Fn(Store:&Path, Facts:&Path) -> Result<usize, String> {
 
 	Ok(Records.len())
 }
+
+use std::path::Path;
+
+use redb::TableDefinition;
+use Tabular::Storage::Table::{
+	Contract::Service::Service::Const as Service,
+	Foundation::Identity::Metadata::Const as MetadataTable,
+};
+
+use crate::{
+	Knowledge::{Database, Record},
+	Resolve,
+};

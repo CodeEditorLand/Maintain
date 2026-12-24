@@ -18,10 +18,6 @@
 //! - Does not define the canonical bytes; `Identity::Canonical::Value` on
 //!   `Operation` owns that.
 
-use Identity::{Digest, Domain, Profile, Schema, Seal};
-
-use crate::Derive::IPC::Project::Operation::Struct as Operation;
-
 /// The logical identity of one operation record.
 pub fn Fn(Profile:Profile::Enum, Value:&Operation) -> Digest::Type {
 	let Name = Domain::Name::Fn(
@@ -32,3 +28,7 @@ pub fn Fn(Profile:Profile::Enum, Value:&Operation) -> Digest::Type {
 
 	Seal::Fn(Profile, &Name, Value)
 }
+
+use Identity::{Digest, Domain, Profile, Schema, Seal};
+
+use crate::Derive::IPC::Project::Operation::Struct as Operation;

@@ -1,15 +1,5 @@
 //! # Test::Knowledge::Sync::Handler::Handler_Rows: A synthetic handler fixture yields one record with its wire name.
 
-use std::path::PathBuf;
-
-use LibraryMaintain::Derive::{
-	Channel::{Extract, Extract::RouteTable},
-	Define,
-	Handler,
-	SkyChannel,
-	Stub,
-};
-
 /// A synthetic handler fixture yields one record with its wire name.
 #[test]
 fn Fn() {
@@ -34,3 +24,13 @@ fn Fn() {
 
 	assert_eq!(Found[1].WireName, "storage:getItems");
 }
+
+use std::path::PathBuf;
+
+use LibraryMaintain::Derive::{
+	Channel::{Extract, Extract::RouteTable},
+	Define,
+	Handler,
+	SkyChannel,
+	Stub,
+};

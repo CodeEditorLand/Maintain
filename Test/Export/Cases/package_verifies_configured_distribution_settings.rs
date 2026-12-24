@@ -1,7 +1,5 @@
 //! # Test::Export::Cases::package_verifies_configured_distribution_settings: Assert `package` verifies each configured distribution setting and refuses the fixture bundle when the artefact cannot be verified, naming the setting.
 
-use crate::Support::PackageRefusal::Fn as PackageRefusal;
-
 /// Assert `package` verifies each configured distribution setting and refuses
 /// the fixture bundle when the artefact cannot be verified, naming the setting.
 #[test]
@@ -140,3 +138,5 @@ fn Fn() {
 			.contains("binary.updater is enabled with a pubkey")
 	);
 }
+
+use crate::Support::PackageRefusal::Fn as PackageRefusal;

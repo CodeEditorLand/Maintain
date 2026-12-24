@@ -9,8 +9,6 @@
 //! - One leaf of `Derive::Channel::Extract`; the parent module owns the shared
 //!   contract.
 
-use crate::Derive::Channel::Project::Call;
-
 /// Read every `SkyEvent::Enum::<Variant>.AsStr()` call site.
 ///
 /// # Errors
@@ -66,3 +64,5 @@ pub mod Visit;
 
 #[path = "Call/Walk.rs"]
 pub mod Walk;
+
+use crate::Derive::Channel::Project::Call;

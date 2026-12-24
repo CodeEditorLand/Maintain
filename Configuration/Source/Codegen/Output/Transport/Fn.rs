@@ -22,10 +22,6 @@
 //! - Does not verify that a row's handler executes or that a wire is mounted;
 //!   the coverage tests check the source-to-manifest relation.
 
-use std::path::Path;
-
-use crate::Runtime::Error::{Enum, Result::Type};
-
 /// Emit the generated Rust and TypeScript transport manifests.
 ///
 /// # Errors
@@ -73,3 +69,7 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> Type<bool> {
 
 	Ok(RustEmit.Changed || TsEmit.Changed)
 }
+
+use std::path::Path;
+
+use crate::Runtime::Error::{Enum, Result::Type};

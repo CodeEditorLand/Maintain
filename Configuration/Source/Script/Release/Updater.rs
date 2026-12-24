@@ -73,13 +73,6 @@
 //! `Bundle::Platform::Fn`, `Decode::Decode_Base64::Fn`, `Decode::Minisign_Key_Id::Fn`, `Decode::Verify_Signature::Fn`,
 //! `Command::NonEmpty::Fn` and `Command::Setting::Fn` are the steps, used by `Fn` alone.
 
-use std::{
-	fs,
-	path::{Path, PathBuf},
-};
-
-use crate::Runtime::Error::{Enum, Result::Type};
-
 pub mod Bundle;
 
 pub mod Command;
@@ -352,3 +345,10 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> Type<()> {
 
 	Ok(())
 }
+
+use std::{
+	fs,
+	path::{Path, PathBuf},
+};
+
+use crate::Runtime::Error::{Enum, Result::Type};

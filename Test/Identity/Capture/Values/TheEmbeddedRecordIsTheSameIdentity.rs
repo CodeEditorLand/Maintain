@@ -1,22 +1,5 @@
 //! # Test::Identity::Capture::Values::TheEmbeddedRecordIsTheSameIdentity: Assert the embedded version record round-trips and matches its build key
 
-use std::cell::RefCell;
-
-use Identity::{
-	Capture,
-	Configuration,
-	Coverage,
-	Dependency,
-	Digest,
-	Error,
-	Fingerprint,
-	Inventory,
-	Profile,
-	Schema,
-	Snapshot,
-	Struct,
-};
-
 /// Assert the embedded version record round-trips and matches its build key
 /// and version projection.
 #[test]
@@ -42,3 +25,20 @@ fn Fn() {
 		format!("{}+Build.{}", Record.Version, &Build[..12])
 	);
 }
+
+use std::cell::RefCell;
+
+use Identity::{
+	Capture,
+	Configuration,
+	Coverage,
+	Dependency,
+	Digest,
+	Error,
+	Fingerprint,
+	Inventory,
+	Profile,
+	Schema,
+	Snapshot,
+	Struct,
+};

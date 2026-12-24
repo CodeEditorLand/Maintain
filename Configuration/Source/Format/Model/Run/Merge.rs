@@ -8,6 +8,19 @@
 //!
 //! - One leaf of `Format::Model::Run`; the parent module owns the shared contract.
 
+/// Combine two outcomes of the same file: changed if either changed.
+pub fn Fn(A:Outcome::Struct, B:Outcome::Struct) -> Outcome::Struct {
+	Outcome::Struct {
+		Changed:A.Changed || B.Changed,
+
+		Kind:B.Kind,
+
+		Path:B.Path.clone(),
+
+		Skipped:A.Skipped && B.Skipped,
+	}
+}
+
 use std::path::{Path, PathBuf};
 
 use crate::{
@@ -22,16 +35,3 @@ use crate::{
 	},
 	Runtime::{Error::Result::Type, Pool},
 };
-
-/// Combine two outcomes of the same file: changed if either changed.
-pub fn Fn(A:Outcome::Struct, B:Outcome::Struct) -> Outcome::Struct {
-	Outcome::Struct {
-		Changed:A.Changed || B.Changed,
-
-		Kind:B.Kind,
-
-		Path:B.Path.clone(),
-
-		Skipped:A.Skipped && B.Skipped,
-	}
-}

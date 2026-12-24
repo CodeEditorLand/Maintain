@@ -1,10 +1,5 @@
 //! # Test::TypeScript::Cases::Default_Export_Is_Patchable: The `export default` declaration named `default` is patched at its OXC span.
 
-use Syntactic::TypeScript::{
-	Machine::Entry::Run::Fn as Run,
-	Model::Value::Enum as Value,
-};
-
 #[test]
 fn Fn() {
 	let Source = "// header\nexport default 0;\n";
@@ -28,3 +23,8 @@ fn Fn() {
 		"the object is rendered: {Output}"
 	);
 }
+
+use Syntactic::TypeScript::{
+	Machine::Entry::Run::Fn as Run,
+	Model::Value::Enum as Value,
+};

@@ -1,12 +1,5 @@
 //! # Test::Documentation::Documentation::Support::Scratch: A fresh scratch directory with a tree's `doc/` in place.
 
-use std::{
-	fs,
-	path::{Path, PathBuf},
-};
-
-use LibraryMaintain::Documentation::{Header, Scope, Tree, Verify};
-
 /// A fresh scratch directory with a tree's `doc/` in place.
 pub(crate) fn Fn(Name:&str) -> PathBuf {
 	let At = std::env::temp_dir().join(format!(
@@ -21,3 +14,10 @@ pub(crate) fn Fn(Name:&str) -> PathBuf {
 
 	At
 }
+
+use std::{
+	fs,
+	path::{Path, PathBuf},
+};
+
+use LibraryMaintain::Documentation::{Header, Scope, Tree, Verify};

@@ -8,11 +8,6 @@
 //!
 //! - One leaf of `Gate::Generation::At`; the parent module owns the shared contract.
 
-use std::{
-	collections::{BTreeMap, BTreeSet},
-	path::{Path, PathBuf},
-};
-
 /// The generation splice check at an explicit root: manual code-text splicing
 /// (`format!`, `.push_str(`, `.replace(`, `.find(`) is allowlisted only for
 /// sources named in the ledger's `SpliceAllow`, every allowlist entry must
@@ -69,3 +64,8 @@ pub fn Fn(LandRoot:&Path) -> Result<(), String> {
 
 	Ok(())
 }
+
+use std::{
+	collections::{BTreeMap, BTreeSet},
+	path::{Path, PathBuf},
+};

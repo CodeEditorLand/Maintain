@@ -8,10 +8,6 @@
 //!
 //! - One leaf of `Derive::Editor::Project::Model`; the parent module owns the shared contract.
 
-use serde::{Deserialize, Serialize};
-
-use crate::Derive::Editor::Project::Expression::Expression::Enum as Expression;
-
 /// One named value in a record literal.
 #[derive(Serialize, Deserialize, Clone, Debug, PartialEq)]
 pub struct Struct {
@@ -21,3 +17,7 @@ pub struct Struct {
 	/// The value.
 	pub Value:Expression,
 }
+
+use serde::{Deserialize, Serialize};
+
+use crate::Derive::Editor::Project::Expression::Expression::Enum as Expression;

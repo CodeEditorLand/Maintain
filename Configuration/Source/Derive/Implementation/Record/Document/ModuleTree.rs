@@ -8,8 +8,6 @@
 //!
 //! - One leaf of `Derive::Implementation::Record::Document`; the parent module owns the shared contract.
 
-use serde::{Deserialize, Serialize};
-
 /// One derived module tree and its Water coverage.
 #[derive(Clone, Serialize)]
 pub struct Struct {
@@ -34,3 +32,5 @@ pub struct Struct {
 	/// The static note for the tree.
 	pub Note:String,
 }
+
+use serde::{Deserialize, Serialize};

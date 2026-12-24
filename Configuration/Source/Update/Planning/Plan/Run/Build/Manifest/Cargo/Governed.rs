@@ -1,23 +1,5 @@
 //! # Update::Planning::Plan::Run::Build::Manifest::Cargo::Governed: Plan the pin a chained dependency takes from the policy.
 
-use std::path::Path;
-
-use bbtree::unsync::BBTreeMap;
-
-use crate::{
-	Manifest::{Bare, Cargo, Kind, Lock, NPM},
-	Policy::Mode,
-	Runtime::Error::{Enum, Result::Type},
-	Update::{
-		Contract::Ecosystem,
-		Planning::{
-			Plan::{Model::{Action, Intent, Note}, Struct},
-			Refuse,
-			Workspace,
-		},
-	},
-};
-
 /// Plan the pin a chained dependency takes from the policy.
 pub(crate) fn Fn(
 	Resolved:&crate::Policy::Struct,
@@ -86,3 +68,21 @@ pub(crate) fn Fn(
 		),
 	});
 }
+
+use std::path::Path;
+
+use bbtree::unsync::BBTreeMap;
+
+use crate::{
+	Manifest::{Bare, Cargo, Kind, Lock, NPM},
+	Policy::Mode,
+	Runtime::Error::{Enum, Result::Type},
+	Update::{
+		Contract::Ecosystem,
+		Planning::{
+			Plan::{Model::{Action, Intent, Note}, Struct},
+			Refuse,
+			Workspace,
+		},
+	},
+};

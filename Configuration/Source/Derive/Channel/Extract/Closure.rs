@@ -9,8 +9,6 @@
 //! - One leaf of `Derive::Channel::Extract`; the parent module owns the shared
 //!   contract.
 
-use crate::Derive::Channel::Project::{Call, Event, Route};
-
 /// Join emitted variants to the wire names the table states.
 ///
 /// A call whose variant the table does not state yields no route: the join is
@@ -41,3 +39,5 @@ pub fn Fn(
 
 	Routes
 }
+
+use crate::Derive::Channel::Project::{Call, Event, Route};

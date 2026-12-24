@@ -1,7 +1,5 @@
 //! # Test::Identity::Derivation::Cases::EveryCaseIsADistinctBuild: Assert every pair of vector cases has a distinct build key.
 
-use crate::Support::Cases::Fn as Cases;
-
 /// Assert every pair of vector cases has a distinct build key.
 #[test]
 fn Fn() {
@@ -17,3 +15,5 @@ fn Fn() {
 		}
 	}
 }
+
+use crate::Support::Cases::Fn as Cases;

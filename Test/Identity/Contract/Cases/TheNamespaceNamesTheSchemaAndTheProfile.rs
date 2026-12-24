@@ -1,7 +1,5 @@
 //! # Test::Identity::Contract::Cases::TheNamespaceNamesTheSchemaAndTheProfile: Assert v1 names omit the profile and v2 names carry `Declared` or `Sorted`.
 
-use Identity::{Domain, Profile, Schema};
-
 /// Assert v1 names omit the profile and v2 names carry `Declared` or
 /// `Sorted`.
 #[test]
@@ -38,3 +36,5 @@ fn Fn() {
 		"Land.Identity.Build.v2.Sorted"
 	);
 }
+
+use Identity::{Domain, Profile, Schema};

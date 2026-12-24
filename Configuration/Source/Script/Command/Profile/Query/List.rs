@@ -1,13 +1,5 @@
 //! # Script::Command::Profile::Query::List: List every build profile the configuration declares.
 
-use std::path::Path;
-
-use crate::{
-	Configuration,
-	Runtime::Error::{Enum, Result::Type},
-	Script::Contract::Action,
-};
-
 /// List every build profile the configuration declares.
 pub(crate) fn Fn(LandRoot:&Path) -> Type<()> {
 	let Config = crate::Script::Command::Profile::Source::Load::Fn(LandRoot)?;
@@ -33,3 +25,11 @@ pub(crate) fn Fn(LandRoot:&Path) -> Type<()> {
 
 	Ok(())
 }
+
+use std::path::Path;
+
+use crate::{
+	Configuration,
+	Runtime::Error::{Enum, Result::Type},
+	Script::Contract::Action,
+};

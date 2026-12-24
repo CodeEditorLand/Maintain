@@ -18,12 +18,6 @@
 //! - Does not order the result; `Runtime::Walk` returns a sorted, de-duplicated
 //!   list.
 
-use std::path::{Path, PathBuf};
-
-use globset::GlobSet;
-
-use crate::Runtime::Walk::Entry::Struct as Entry;
-
 /// Every file under `Root` that the matcher selects; a `Root` that is already
 /// a file is returned as-is.
 pub(in crate::CLI::Eliminate::Process) fn Fn(
@@ -50,3 +44,9 @@ pub(in crate::CLI::Eliminate::Process) fn Fn(
 	)
 	.Paths
 }
+
+use std::path::{Path, PathBuf};
+
+use globset::GlobSet;
+
+use crate::Runtime::Walk::Entry::Struct as Entry;

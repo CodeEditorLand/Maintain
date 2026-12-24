@@ -1,15 +1,5 @@
 //! # Repository::Upkeep::Commit::Save::Record::Pinned: Commit the gitlinks this repository's index moved, and push the branch.
 
-use std::{env, fs, path::Path};
-
-use bbtree::unsync::BBTreeMap;
-use Evidential::Record::Word::Enum::Enum as Word;
-
-use crate::Runtime::{
-	Error::{Enum, Result::Type},
-	Report,
-};
-
 /// Commit the gitlinks this repository's index moved, and push the branch.
 ///
 /// # Errors
@@ -120,3 +110,13 @@ pub(crate) fn Fn(Target:&crate::Repository::Struct) -> Type<String> {
 		})
 	))
 }
+
+use std::{env, fs, path::Path};
+
+use bbtree::unsync::BBTreeMap;
+use Evidential::Record::Word::Enum::Enum as Word;
+
+use crate::Runtime::{
+	Error::{Enum, Result::Type},
+	Report,
+};

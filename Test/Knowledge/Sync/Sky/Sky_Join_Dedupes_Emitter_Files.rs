@@ -1,15 +1,5 @@
 //! # Test::Knowledge::Sync::Sky::Sky_Join_Dedupes_Emitter_Files: `Join` folds duplicate call sites from one file into a single emitter entry.
 
-use std::path::PathBuf;
-
-use LibraryMaintain::Derive::{
-	Channel::{Extract, Extract::RouteTable},
-	Define,
-	Handler,
-	SkyChannel,
-	Stub,
-};
-
 /// `Join` folds duplicate call sites from one file into a single emitter entry.
 #[test]
 fn Fn() {
@@ -44,3 +34,13 @@ fn Fn() {
 
 	assert!(!Rows[0].ListenedFromSky);
 }
+
+use std::path::PathBuf;
+
+use LibraryMaintain::Derive::{
+	Channel::{Extract, Extract::RouteTable},
+	Define,
+	Handler,
+	SkyChannel,
+	Stub,
+};

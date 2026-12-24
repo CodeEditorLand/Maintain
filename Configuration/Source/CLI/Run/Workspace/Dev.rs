@@ -9,8 +9,6 @@
 //!
 //! - Owns one `CLI::Verb::Enum` arm; the dispatcher is `CLI::Run::Contract::Dispatch::Fn`.
 
-use crate::Runtime::Error::Result::Type;
-
 /// Print the records captured by the development telemetry ring.
 pub fn Fn() -> Type<()> {
 	for Each in Pulse::Capture::Drain::Fn() {
@@ -21,3 +19,5 @@ pub fn Fn() -> Type<()> {
 
 	Ok(())
 }
+
+use crate::Runtime::Error::Result::Type;

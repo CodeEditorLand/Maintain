@@ -5,8 +5,6 @@
 //! - `Fn(Row:&Channel) -> String`: render one channel as a Rust struct literal
 //!   line.
 
-use Common::Transport::Manifest::Entry::Channel;
-
 /// Render one channel as a Rust struct literal line.
 pub fn Fn(Row:&Channel) -> String {
 	let Proxy = match &Row.Proxy {
@@ -53,3 +51,5 @@ pub fn Fn(Row:&Channel) -> String {
 		super::Names::Fn(&Row.Events),
 	)
 }
+
+use Common::Transport::Manifest::Entry::Channel;

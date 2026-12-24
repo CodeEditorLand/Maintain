@@ -8,11 +8,6 @@
 //!
 //! - One leaf of `Gate::Generation::Discover`; the parent module owns the shared contract.
 
-use std::{
-	collections::{BTreeMap, BTreeSet},
-	path::{Path, PathBuf},
-};
-
 /// Read and parse the generation ledger below `LandRoot`.
 pub fn Fn(LandRoot:&Path) -> Result<crate::Gate::Generation::Model::Generation_Ledger::Struct, String> {
 	let At = LandRoot.join("Element/Maintain/Model/Generation.json");
@@ -24,3 +19,8 @@ pub fn Fn(LandRoot:&Path) -> Result<crate::Gate::Generation::Model::Generation_L
 	serde_json::from_str(&Text)
 		.map_err(|Each| format!("generation ledger {}: {Each}", At.display()))
 }
+
+use std::{
+	collections::{BTreeMap, BTreeSet},
+	path::{Path, PathBuf},
+};

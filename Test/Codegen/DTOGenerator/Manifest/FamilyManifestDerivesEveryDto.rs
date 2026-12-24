@@ -1,9 +1,5 @@
 //! # Test::Codegen::DTOGenerator::Manifest::FamilyManifestDerivesEveryDto: Every declared Common DTO resolves to one item and both outputs carry the
 
-use std::path::PathBuf;
-
-use LibraryMaintain::{Codegen, Derive};
-
 /// Every declared Common DTO resolves to one item and both outputs carry the
 /// producer banner.
 #[test]
@@ -59,3 +55,7 @@ fn Fn() {
 		);
 	}
 }
+
+use std::path::PathBuf;
+
+use LibraryMaintain::{Codegen, Derive};

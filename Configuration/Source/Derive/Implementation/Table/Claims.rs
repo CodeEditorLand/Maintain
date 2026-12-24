@@ -8,11 +8,6 @@
 //!
 //! - One leaf of `Derive::Implementation::Table`; the parent module owns the shared contract.
 
-use std::{
-	collections::{BTreeMap, BTreeSet},
-	path::{Path, PathBuf},
-};
-
 
 /// Read the `Rows` const of `EffectClaims.rs` into `(Domain, Pattern, Kind)`.
 pub(crate) fn Fn(
@@ -97,3 +92,8 @@ pub(crate) fn Fn(
 
 	Err(format!("{Path}: no `Rows` const"))
 }
+
+use std::{
+	collections::{BTreeMap, BTreeSet},
+	path::{Path, PathBuf},
+};

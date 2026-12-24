@@ -21,8 +21,6 @@
 //! Because: libgit2 has no producer for the commit-graph file, so the write
 //! shells out through the command seam.
 
-use crate::Runtime::Error::Result::Type;
-
 /// Write the commit graph of `Target`.
 ///
 /// # Errors
@@ -42,3 +40,5 @@ pub fn Fn(Target:&crate::Repository::Struct, DryRun:bool) -> Type<String> {
 
 	Ok(crate::Repository::Read::Command::Outcome::Fn("commit-graph write", &Done))
 }
+
+use crate::Runtime::Error::Result::Type;

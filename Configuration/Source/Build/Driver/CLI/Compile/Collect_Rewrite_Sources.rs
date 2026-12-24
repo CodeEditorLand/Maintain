@@ -1,5 +1,28 @@
 //! # Build::Driver::CLI::Compile::Collect_Rewrite_Sources: Collects every `.ts` source under `Dir` into `Out`.
 
+/// Collects every `.ts` source under `Dir` into `Out`.
+pub(crate) fn Fn(
+	Dir:&std::path::Path,
+
+	Out:&mut Vec<std::path::PathBuf>,
+) {
+	let Ok(Entries) = std::fs::read_dir(Dir) else {
+		return;
+	};
+
+	for Entry in Entries.flatten() {
+		let Path = Entry.path();
+
+		if Path.is_dir() {
+			Collect_Rewrite_Sources(&Path, Out);
+		} else if Path.extension().and_then(|Extension| Extension.to_str())
+			== Some("ts")
+		{
+			Out.push(Path);
+		}
+	}
+}
+
 use std::{collections::HashMap, path::PathBuf};
 use colored::Colorize;
 use crate::{
@@ -35,26 +58,3 @@ use crate::Build::Driver::CLI::Stage::Stage_Sidecar::Fn as Stage_Sidecar;
 use crate::Build::Driver::CLI::Stage::TauriConfigOverride::Fn as TauriConfigOverride;
 use crate::Build::Driver::CLI::Resolve::Route_Profiles::Fn as Route_Profiles;
 use crate::Build::Driver::CLI::Resolve::Route_Show::Fn as Route_Show;
-
-/// Collects every `.ts` source under `Dir` into `Out`.
-pub(crate) fn Fn(
-	Dir:&std::path::Path,
-
-	Out:&mut Vec<std::path::PathBuf>,
-) {
-	let Ok(Entries) = std::fs::read_dir(Dir) else {
-		return;
-	};
-
-	for Entry in Entries.flatten() {
-		let Path = Entry.path();
-
-		if Path.is_dir() {
-			Collect_Rewrite_Sources(&Path, Out);
-		} else if Path.extension().and_then(|Extension| Extension.to_str())
-			== Some("ts")
-		{
-			Out.push(Path);
-		}
-	}
-}

@@ -15,8 +15,6 @@
 //! - Does not parse the document itself; `Read` owns the strict-JSON rule and
 //!   `Merge` owns the write.
 
-use std::path::PathBuf;
-
 /// The product document as text and as parsed data.
 #[derive(Debug, Clone)]
 pub struct Struct {
@@ -29,3 +27,5 @@ pub struct Struct {
 	/// The parsed document, which a write replaces wholesale.
 	pub Data:serde_json::Value,
 }
+
+use std::path::PathBuf;

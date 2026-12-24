@@ -1,15 +1,5 @@
 //! # Test::Knowledge::Sync::Sky::Sky_Const_And_Match_Emits: The Rust emit reader resolves module `const` chains and `match` arms.
 
-use std::path::PathBuf;
-
-use LibraryMaintain::Derive::{
-	Channel::{Extract, Extract::RouteTable},
-	Define,
-	Handler,
-	SkyChannel,
-	Stub,
-};
-
 /// The Rust emit reader resolves module `const` chains and `match` arms.
 #[test]
 fn Fn() {
@@ -38,3 +28,13 @@ fn Fn() {
 		vec!["sky://fixture/const", "sky://fixture/a", "sky://fixture/b"]
 	);
 }
+
+use std::path::PathBuf;
+
+use LibraryMaintain::Derive::{
+	Channel::{Extract, Extract::RouteTable},
+	Define,
+	Handler,
+	SkyChannel,
+	Stub,
+};

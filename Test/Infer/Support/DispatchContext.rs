@@ -1,9 +1,5 @@
 //! # Test::Infer::Support::DispatchContext: A context whose handlers fail safely without touching the tree: the root
 
-use std::path::PathBuf;
-
-use LibraryMaintain::Build::Driver::Infer;
-
 /// A context whose handlers fail safely without touching the tree: the root
 /// has no upstream checkout, the store is absent and the Rest binary is absent.
 pub(crate) fn Fn() -> (Infer::Contract::Context::Struct, PathBuf) {
@@ -28,3 +24,7 @@ pub(crate) fn Fn() -> (Infer::Contract::Context::Struct, PathBuf) {
 
 	(Fixture, Root)
 }
+
+use std::path::PathBuf;
+
+use LibraryMaintain::Build::Driver::Infer;

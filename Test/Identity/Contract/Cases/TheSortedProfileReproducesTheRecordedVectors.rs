@@ -1,9 +1,5 @@
 //! # Test::Identity::Contract::Cases::TheSortedProfileReproducesTheRecordedVectors: Assert the 3 recorded sorted vectors match the `Sorted` profile contract.
 
-use Identity::Profile;
-
-use crate::Support::Vectors::Fn as Vectors;
-
 /// Assert the 3 recorded sorted vectors match the `Sorted` profile contract.
 #[test]
 fn Fn() {
@@ -22,3 +18,7 @@ fn Fn() {
 		);
 	}
 }
+
+use Identity::Profile;
+
+use crate::Support::Vectors::Fn as Vectors;

@@ -8,13 +8,6 @@
 //!
 //! - One leaf of `Oracle::Module`; the parent module owns the shared contract.
 
-use oxc_ast::ast::{
-	Class,
-	TSEnumDeclaration,
-	TSInterfaceDeclaration,
-	TSTypeAliasDeclaration,
-};
-
 /// A declaration node, however the statement wraps it.
 pub(crate) enum Enum<'a, 'b> {
 	Interface(&'b TSInterfaceDeclaration<'a>),
@@ -25,3 +18,10 @@ pub(crate) enum Enum<'a, 'b> {
 
 	Alias(&'b TSTypeAliasDeclaration<'a>),
 }
+
+use oxc_ast::ast::{
+	Class,
+	TSEnumDeclaration,
+	TSInterfaceDeclaration,
+	TSTypeAliasDeclaration,
+};

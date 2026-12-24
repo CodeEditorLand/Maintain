@@ -1,11 +1,5 @@
 //! # Test::Knowledge::Reconcile::Refuse::BareNameReceiptIsLegacy: A v1 receipt names the family without a generation; it is reported.
 
-use std::path::{Path, PathBuf};
-
-use Identity::{Digest, Profile};
-use LibraryMaintain::Knowledge::{Database, Export, Reader, Reconcile, Record, Scope};
-use Tabular::Storage::Table;
-
 /// A v1 receipt names the family without a generation; it is reported.
 #[test]
 fn Fn() {
@@ -28,3 +22,9 @@ fn Fn() {
 
 	let _ = std::fs::remove_dir_all(&Each);
 }
+
+use std::path::{Path, PathBuf};
+
+use Identity::{Digest, Profile};
+use LibraryMaintain::Knowledge::{Database, Export, Reader, Reconcile, Record, Scope};
+use Tabular::Storage::Table;

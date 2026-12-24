@@ -1,15 +1,5 @@
 //! # Test::Knowledge::Sync::Sky::Sky_Enum_Emits: The Rust emit reader resolves `SkyEvent::Enum::<Variant>.AsStr()` through
 
-use std::path::PathBuf;
-
-use LibraryMaintain::Derive::{
-	Channel::{Extract, Extract::RouteTable},
-	Define,
-	Handler,
-	SkyChannel,
-	Stub,
-};
-
 /// The Rust emit reader resolves `SkyEvent::Enum::<Variant>.AsStr()` through
 /// the event table, the `LogSkyEmit` channel argument and a local `let`.
 #[test]
@@ -79,3 +69,13 @@ fn Fn() {
 		Found.len()
 	);
 }
+
+use std::path::PathBuf;
+
+use LibraryMaintain::Derive::{
+	Channel::{Extract, Extract::RouteTable},
+	Define,
+	Handler,
+	SkyChannel,
+	Stub,
+};

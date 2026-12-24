@@ -1,15 +1,5 @@
 //! # Test::Knowledge::Sync::Handler::Handler_ArrT_Exports: An ARRT handler export yields one row with its module path and derived wire.
 
-use std::path::PathBuf;
-
-use LibraryMaintain::Derive::{
-	Channel::{Extract, Extract::RouteTable},
-	Define,
-	Handler,
-	SkyChannel,
-	Stub,
-};
-
 /// An ARRT handler export yields one row with its module path and derived wire.
 #[test]
 fn Fn() {
@@ -67,3 +57,13 @@ fn Fn() {
 		"the pinned Commands::Execute export is extracted"
 	);
 }
+
+use std::path::PathBuf;
+
+use LibraryMaintain::Derive::{
+	Channel::{Extract, Extract::RouteTable},
+	Define,
+	Handler,
+	SkyChannel,
+	Stub,
+};

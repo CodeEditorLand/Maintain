@@ -9,8 +9,6 @@
 //!
 //! - Owns one `CLI::Verb::Enum` arm; the dispatcher is `CLI::Run::Contract::Dispatch::Fn`.
 
-use crate::Runtime::{Error::Result::Type, Root};
-
 /// Apply the declared build placements whose regime is active.
 pub fn Fn(Store:Option<String>) -> Type<()> {
 	let LandRoot = Root::Fn::Fn()?;
@@ -26,3 +24,5 @@ pub fn Fn(Store:Option<String>) -> Type<()> {
 
 	Ok(())
 }
+
+use crate::Runtime::{Error::Result::Type, Root};

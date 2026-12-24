@@ -2,8 +2,6 @@
 
 #[test]
 fn Fn() {
-	use Store::Build::Generation::{Advance, Effect};
-
 	assert_eq!(Advance::Fn("Discovered", "Plan").expect("plan"), "Planned");
 
 	assert_eq!(Advance::Fn("Compared", "Skip").expect("skip"), "Unchanged");
@@ -21,4 +19,6 @@ fn Fn() {
 	assert_eq!(Write.Text(), "Write");
 
 	assert_eq!(Write.Path(), Some("Element/Out.ts"));
+
+	use Store::Build::Generation::{Advance, Effect};
 }

@@ -1,9 +1,5 @@
 //! # Test::Boundary::Scan::Deps_Of_Reports_Only_Forbidden_Dependencies: Cargo dependency scan reports only forbidden crates.
 
-use std::path::{Path, PathBuf};
-
-use LibraryMaintain::Boundary;
-
 /// Cargo dependency scan reports only forbidden crates.
 #[test]
 fn Fn() {
@@ -18,3 +14,7 @@ fn Fn() {
 		]
 	);
 }
+
+use std::path::{Path, PathBuf};
+
+use LibraryMaintain::Boundary;

@@ -9,8 +9,6 @@
 //!
 //! - Falls back to `LandRoot` when `Element/Maintain` is not a directory.
 
-use std::path::{Path, PathBuf};
-
 /// Resolve the Maintain crate root from either LandRoot or MaintainRoot.
 pub(in crate::Boundary) fn Fn(LandRoot:&Path) -> PathBuf {
 	let Candidate = LandRoot.join("Element/Maintain");
@@ -21,3 +19,5 @@ pub(in crate::Boundary) fn Fn(LandRoot:&Path) -> PathBuf {
 		false => LandRoot.to_path_buf(),
 	}
 }
+
+use std::path::{Path, PathBuf};

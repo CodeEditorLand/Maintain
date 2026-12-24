@@ -29,15 +29,6 @@
 //!
 //! Implementation detail: `Cap::Const` is used by `Fn` alone.
 
-use std::{
-	collections::VecDeque,
-	path::{Path, PathBuf},
-};
-
-use bbtree::unsync::BBTreeSet;
-
-use crate::Runtime::Error::Result::Type;
-
 pub mod Cap;
 
 /// Every repository of the tree rooted at `Root`, the root first.
@@ -94,3 +85,12 @@ pub fn Fn(Root:&Path) -> Type<Vec<crate::Repository::Struct>> {
 
 	Ok(Found)
 }
+
+use std::{
+	collections::VecDeque,
+	path::{Path, PathBuf},
+};
+
+use bbtree::unsync::BBTreeSet;
+
+use crate::Runtime::Error::Result::Type;

@@ -13,8 +13,6 @@
 //! - Does not resolve the capability to a tier value; `TierOf` in Wind owns
 //!   that resolution.
 
-use serde::{Deserialize, Serialize};
-
 /// One route prefix and its tier capability.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct Struct {
@@ -24,3 +22,5 @@ pub struct Struct {
 	/// The tier capability name (`Auth`, `Debug`, ...).
 	pub Capability:String,
 }
+
+use serde::{Deserialize, Serialize};

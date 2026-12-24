@@ -1,9 +1,5 @@
 //! # Test::Oracle::Module::ExportsRecordNamedAndDefaultForms: Assert exports record both named and default forms.
 
-use std::path::Path;
-
-use LibraryMaintain::Oracle;
-
 /// Assert exports record both named and default forms.
 #[test]
 fn Fn() {
@@ -13,3 +9,7 @@ fn Fn() {
 
 	assert!(Report.Exports.contains(&"default".to_string()));
 }
+
+use std::path::Path;
+
+use LibraryMaintain::Oracle;

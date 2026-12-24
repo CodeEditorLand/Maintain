@@ -8,25 +8,6 @@
 //!
 //! - One leaf of `Derive::DTO::Parse`; the parent module owns the shared contract.
 
-use std::{
-	collections::{BTreeMap, BTreeSet},
-	path::{Path, PathBuf},
-};
-
-use syn::{
-	Attribute,
-	Fields,
-	GenericArgument,
-	Item,
-	Lit,
-	LitStr,
-	PathArguments,
-	Type,
-	parse::Parser as _,
-};
-
-use crate::Derive::DTO::Parse::Normalize_Use::Fn as Normalize_Use;
-
 /// Flatten one `use` tree into alias -> normalized path.
 pub(crate) fn Fn(
 	Tree:&syn::UseTree,
@@ -75,3 +56,22 @@ pub(crate) fn Fn(
 		syn::UseTree::Glob(_) => {},
 	}
 }
+
+use std::{
+	collections::{BTreeMap, BTreeSet},
+	path::{Path, PathBuf},
+};
+
+use syn::{
+	Attribute,
+	Fields,
+	GenericArgument,
+	Item,
+	Lit,
+	LitStr,
+	PathArguments,
+	Type,
+	parse::Parser as _,
+};
+
+use crate::Derive::DTO::Parse::Normalize_Use::Fn as Normalize_Use;

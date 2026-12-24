@@ -1,10 +1,5 @@
 //! # Test::Substitute::Support::Planned: The planned steps for `Procedure/Substitute`, read from
 
-use std::path::PathBuf;
-
-use bbtree::unsync::BBTreeMap;
-use LibraryMaintain::Build::Driver::Substitute;
-
 /// The planned steps for `Procedure/Substitute`, read from
 /// `Store::Workflow::Port::Defaults`.
 pub(crate) fn Fn() -> Vec<Store::Workflow::Step::Type> {
@@ -20,3 +15,8 @@ pub(crate) fn Fn() -> Vec<Store::Workflow::Step::Type> {
 	)
 	.expect("plans the substitute steps")
 }
+
+use std::path::PathBuf;
+
+use bbtree::unsync::BBTreeMap;
+use LibraryMaintain::Build::Driver::Substitute;

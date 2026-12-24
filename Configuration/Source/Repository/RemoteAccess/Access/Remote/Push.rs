@@ -17,8 +17,6 @@
 //! - Does not fall back to a password prompt; credentials come from
 //!   `Credentials`, and the git fallback uses the host's SSH setup.
 
-use crate::Repository::RemoteAccess::Auth::Credentials;
-
 /// Push one refspec to one remote.
 ///
 /// # Errors
@@ -65,3 +63,5 @@ pub fn Fn(
 		Err(Cause) => Err(format!("push {}: {}", Remote, Cause)),
 	}
 }
+
+use crate::Repository::RemoteAccess::Auth::Credentials;

@@ -9,8 +9,6 @@
 //!
 //! - Propagates the read error from `ReadOnly::Type::Read`.
 
-use super::Type;
-
 impl Type {
 	/// Read one canonical record through the read-only handle.
 	///
@@ -27,3 +25,5 @@ impl Type {
 		self.Store.Read(Table, Key)
 	}
 }
+
+use super::Type;

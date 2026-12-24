@@ -1,9 +1,5 @@
 //! # Test::Boundary::Boundary::Listed_Elements_Share_Boundary_Coverage: The thirteen listed Elements are covered by the shared Element audit.
 
-use std::path::{Path, PathBuf};
-
-use LibraryMaintain::Boundary;
-
 /// The thirteen listed Elements are covered by the shared Element audit.
 #[test]
 fn Fn() {
@@ -25,3 +21,7 @@ fn Fn() {
 		assert!(Each.Passed(), "{}", Each.Detail());
 	}
 }
+
+use std::path::{Path, PathBuf};
+
+use LibraryMaintain::Boundary;

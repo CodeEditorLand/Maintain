@@ -26,14 +26,6 @@
 //! `MergeShellEnvironment::Fn` are the two private layers `Fn` applies, and no
 //! other definition calls them.
 
-use std::collections::HashMap;
-
-use crate::Run::{
-	Entry::Error::Result::Type,
-	Setup::Profile::Model::Entry::Struct as Profile,
-	Values::Fallback::Port::DefaultLiveReloadPort::Const as DefaultLiveReloadPort,
-};
-
 /// Merge the environment from the template, the shell, the profile and the
 /// command line, in that order.
 pub fn Fn(
@@ -77,3 +69,11 @@ pub mod ApplyTemplateDefaults;
 pub mod MergeShellEnvironment;
 
 pub mod ShellVariables;
+
+use std::collections::HashMap;
+
+use crate::Run::{
+	Entry::Error::Result::Type,
+	Setup::Profile::Model::Entry::Struct as Profile,
+	Values::Fallback::Port::DefaultLiveReloadPort::Const as DefaultLiveReloadPort,
+};

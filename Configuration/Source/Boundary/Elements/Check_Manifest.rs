@@ -9,11 +9,6 @@
 //!
 //! - Reports violations into `Out`; a missing directory yields no violation.
 
-use std::path::Path;
-
-use super::super::Contract::ManifestName;
-use super::super::Report::Relative_Text;
-
 /// Audit one Element's generated tree against its `.Water_Emit.json`.
 pub(in crate::Boundary) fn Fn(Generated:&Path, Out:&mut Vec<String>) {
 	if !Generated.is_dir() {
@@ -111,3 +106,8 @@ pub(in crate::Boundary) fn Fn(Generated:&Path, Out:&mut Vec<String>) {
 		}
 	}
 }
+
+use std::path::Path;
+
+use super::super::Contract::ManifestName;
+use super::super::Report::Relative_Text;

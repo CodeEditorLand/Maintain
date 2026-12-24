@@ -24,8 +24,6 @@
 //!
 //! Implementation detail: `Covers::Fn` is used by `Resolve::Fn` alone.
 
-use std::path::{Path, PathBuf};
-
 pub mod Resolve;
 
 mod Covers;
@@ -39,3 +37,5 @@ pub struct Struct {
 	/// The directory cargo runs in.
 	pub Directory:PathBuf,
 }
+
+use std::path::{Path, PathBuf};

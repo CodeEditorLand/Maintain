@@ -1,9 +1,5 @@
 //! # Test::TypeScriptValidation::Cases::Validate_Gate_Accepts_Valid_And_Refuses_Type_Error: `Validate::Gate::Fn` accepts a well-typed script and refuses a type error with the structured `TS` diagnostic code, label and position.
 
-use std::path::Path;
-
-use Syntactic::TypeScript::Validate::Gate::Fn as Gate;
-
 #[test]
 fn Fn() {
 	let At = Path::new("Element/Generated/TypeScriptValidation.ts");
@@ -42,3 +38,7 @@ fn Fn() {
 		"the refusal carries the unknown-name diagnostic: {Missing}"
 	);
 }
+
+use std::path::Path;
+
+use Syntactic::TypeScript::Validate::Gate::Fn as Gate;

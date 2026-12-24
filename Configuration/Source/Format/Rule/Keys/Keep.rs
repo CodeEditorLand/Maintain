@@ -8,8 +8,6 @@
 //!
 //! - One leaf of `Format::Rule::Keys`; the parent module owns the shared contract.
 
-use std::{fs, path::Path};
-
 /// Whether a path is outside every excluded directory.
 pub fn Fn(At:&Path) -> bool {
 	At.components().all(|Each| {
@@ -26,3 +24,5 @@ pub fn Fn(At:&Path) -> bool {
 		}
 	})
 }
+
+use std::{fs, path::Path};

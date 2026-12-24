@@ -17,8 +17,6 @@
 //! - Does not write or compare files; `Codegen::Engine::Emit::Write` owns the
 //!   write and byte comparison.
 
-use crate::Runtime::Error::{Enum, Result::Type};
-
 /// Render a TypeScript object table mirroring a Rust registry.
 ///
 /// # Errors
@@ -32,14 +30,6 @@ pub fn Fn(
 
 	Tail:&str,
 ) -> Type<String> {
-	use Syntactic::TypeScript::{
-		Machine,
-		Model::{
-			Type::Enum as Type_Tail,
-			Value::Enum as Value,
-		},
-	};
-
 	let Members:Vec<(String, Value)> = Rows
 		.iter()
 		.map(|(Name, Value)| (Name.clone(), Value::String(Value.clone())))
@@ -55,6 +45,16 @@ pub fn Fn(
 
 	let Patches:[(String, Value); 1] = [("default".to_string(), Table)];
 
+	use Syntactic::TypeScript::{
+		Machine,
+		Model::{
+			Type::Enum as Type_Tail,
+			Value::Enum as Value,
+		},
+	};
+
 	Machine::Entry::Run::Fn(&Skeleton, &Patches)
 		.map_err(|Each| Enum::Manifest(format!("Table: {Each}")))
 }
+
+use crate::Runtime::Error::{Enum, Result::Type};

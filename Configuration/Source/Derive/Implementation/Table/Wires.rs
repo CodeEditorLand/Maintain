@@ -8,11 +8,6 @@
 //!
 //! - One leaf of `Derive::Implementation::Table`; the parent module owns the shared contract.
 
-use std::{
-	collections::{BTreeMap, BTreeSet},
-	path::{Path, PathBuf},
-};
-
 
 /// Read the string literals of one macro invocation, optionally filtered by
 /// prefix.
@@ -77,3 +72,8 @@ pub(crate) fn Fn(
 
 	Err(format!("{Path}: no `{Macro}!` invocation"))
 }
+
+use std::{
+	collections::{BTreeMap, BTreeSet},
+	path::{Path, PathBuf},
+};

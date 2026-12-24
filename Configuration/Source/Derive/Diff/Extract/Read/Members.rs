@@ -8,15 +8,6 @@
 //!
 //! - One leaf of `Derive::Diff::Extract::Read`; the parent module owns the shared contract.
 
-use oxc_ast::ast;
-
-use crate::Derive::Diff::Project::Realization;
-use crate::Derive::Diff::Project::Receipt;
-
-use crate::Derive::Diff::Extract::Contract::Found::Struct as Found;
-
-use crate::Derive::Diff::Extract::Read::Form::Fn as Form;
-
 /// Record each member of the factory object.
 pub(crate) fn Fn(Properties:&[ast::ObjectPropertyKind<'_>], Out:&mut Found) {
 	for Each in Properties {
@@ -51,3 +42,12 @@ pub(crate) fn Fn(Properties:&[ast::ObjectPropertyKind<'_>], Out:&mut Found) {
 		Out.Records.push(Realization::Struct { Expression, Name });
 	}
 }
+
+use oxc_ast::ast;
+
+use crate::Derive::Diff::Project::Realization;
+use crate::Derive::Diff::Project::Receipt;
+
+use crate::Derive::Diff::Extract::Contract::Found::Struct as Found;
+
+use crate::Derive::Diff::Extract::Read::Form::Fn as Form;

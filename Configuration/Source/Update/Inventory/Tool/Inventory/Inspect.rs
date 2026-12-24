@@ -1,18 +1,5 @@
 //! # Update::Inventory::Tool::Inventory::Inspect: Probe every entry of one requirement, in inventory order.
 
-use std::path::Path;
-
-use bbtree::unsync::BBTreeMap;
-
-use crate::{
-	Runtime::{
-		Command,
-		Error::{Enum, Result::Type},
-		Pool,
-	},
-	Update::Inventory::Require::{Kind, Package, Status, Struct},
-};
-
 /// Probe every entry of one requirement, in inventory order.
 pub(crate) fn Fn(Require:&Struct) -> Type<Vec<Status::Struct>> {
 	let mut Probes:Vec<(
@@ -44,3 +31,16 @@ pub(crate) fn Fn(Require:&Struct) -> Type<Vec<Status::Struct>> {
 		Ok(crate::Update::Inventory::Tool::Check::Probe::Fn(Name, Args, Why, Installers))
 	})
 }
+
+use std::path::Path;
+
+use bbtree::unsync::BBTreeMap;
+
+use crate::{
+	Runtime::{
+		Command,
+		Error::{Enum, Result::Type},
+		Pool,
+	},
+	Update::Inventory::Require::{Kind, Package, Status, Struct},
+};

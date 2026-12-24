@@ -33,21 +33,6 @@
 //! constants the scanner reads, and `Read`, `Parse`, `Members`, `Rooted`,
 //! `Stamped`, `Named` and `Commit` are the seven steps of that one operation.
 
-use std::{
-	fs,
-	path::{Path, PathBuf},
-};
-
-use toml_edit::{DocumentMut, Item, Table, Value, value};
-
-use crate::{
-	Release::Member::Struct,
-	Runtime::{
-		Error::{Enum, Result::Type},
-		Pool,
-	},
-};
-
 pub mod Config;
 
 pub mod Edit;
@@ -118,3 +103,18 @@ pub fn Fn(LandRoot:&Path, Target:&str, Apply:bool) -> Type<Vec<Struct>> {
 
 	Ok(Found)
 }
+
+use std::{
+	fs,
+	path::{Path, PathBuf},
+};
+
+use toml_edit::{DocumentMut, Item, Table, Value, value};
+
+use crate::{
+	Release::Member::Struct,
+	Runtime::{
+		Error::{Enum, Result::Type},
+		Pool,
+	},
+};

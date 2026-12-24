@@ -1,9 +1,5 @@
 //! # Test::Oracle::Refuse::ANameDeclaredTwiceIsRefused: Assert a name declared twice is refused with a diagnostic naming the
 
-use std::path::Path;
-
-use LibraryMaintain::Oracle;
-
 /// Assert a name declared twice is refused with a diagnostic naming the
 /// duplicate.
 #[test]
@@ -21,3 +17,7 @@ fn Fn() {
 		Err(Cause) => assert!(Cause.contains("declared twice"), "{}", Cause),
 	}
 }
+
+use std::path::Path;
+
+use LibraryMaintain::Oracle;

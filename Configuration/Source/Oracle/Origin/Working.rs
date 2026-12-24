@@ -8,8 +8,6 @@
 //!
 //! - One leaf of `Oracle::Origin`; the parent module owns the shared contract.
 
-use std::path::PathBuf;
-
 pub mod ImplSource;
 
 /// A working tree, labelled with a revision the caller asserts.
@@ -25,3 +23,5 @@ pub struct Struct {
 	/// The revision label the caller asserts.
 	pub Label:String,
 }
+
+use std::path::PathBuf;

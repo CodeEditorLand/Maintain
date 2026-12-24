@@ -1,5 +1,30 @@
 //! # Build::Transaction::Mountain::Pipeline::Require_Fact: Refuse a missing required fact instead of reusing a stale generated file.
 
+/// Refuse a missing required fact instead of reusing a stale generated file.
+///
+/// # Errors
+///
+/// Returns a message naming the absent fact and the generated file it would
+/// derive when `At` is not a file.
+pub(crate) fn Fn(
+	At:&Path,
+
+	What:&str,
+
+	File:&str,
+) -> Result<(), String> {
+	match At.is_file() {
+		true => Ok(()),
+
+		false => {
+			Err(format!(
+				"{What} facts absent ({}); cannot derive {File}",
+				At.display()
+			))
+		},
+	}
+}
+
 use std::path::{Path, PathBuf};
 
 use Compositional::Build::Build::Struct as Build;
@@ -28,28 +53,3 @@ use crate::Build::Transaction::Mountain::Registry::SettleRegistries::Fn as Settl
 use crate::Build::Transaction::Mountain::Tauri::Configure_Tauri::Fn as Configure_Tauri;
 use crate::Build::Transaction::Mountain::Tauri::Ensure_Extensions_Manifest::Fn as Ensure_Extensions_Manifest;
 use crate::Build::Transaction::Mountain::Tauri;
-
-/// Refuse a missing required fact instead of reusing a stale generated file.
-///
-/// # Errors
-///
-/// Returns a message naming the absent fact and the generated file it would
-/// derive when `At` is not a file.
-pub(crate) fn Fn(
-	At:&Path,
-
-	What:&str,
-
-	File:&str,
-) -> Result<(), String> {
-	match At.is_file() {
-		true => Ok(()),
-
-		false => {
-			Err(format!(
-				"{What} facts absent ({}); cannot derive {File}",
-				At.display()
-			))
-		},
-	}
-}

@@ -24,13 +24,6 @@
 //! Implementation detail: `PerPage::Const`, `Query::Const` and `Array::Fn` are used by `Fn`
 //! alone.
 
-use std::path::Path;
-
-use crate::Runtime::{
-	Command,
-	Error::{Enum, Result::Type},
-};
-
 mod PerPage;
 
 mod Query;
@@ -104,3 +97,10 @@ pub fn Fn(LandRoot:&Path, Org:&str, DryRun:bool) -> Type<()> {
 
 	Ok(())
 }
+
+use std::path::Path;
+
+use crate::Runtime::{
+	Command,
+	Error::{Enum, Result::Type},
+};

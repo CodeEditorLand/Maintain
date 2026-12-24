@@ -9,11 +9,6 @@
 //! - One leaf of `Derive::Registration::Extract::Walk`; the parent module owns
 //!   the shared contract.
 
-use oxc_ast::ast;
-
-use crate::Derive::Registration::Extract::Found::Struct as Found;
-use crate::Derive::Registration::Extract::Walk::Statement::Fn as Statement;
-
 /// Walk one function body.
 pub(crate) fn Fn(Value:&ast::Function<'_>, Out:&mut Found) {
 	let Block = M!(Take_Some_Or(&Value.body, Each, return));
@@ -22,3 +17,8 @@ pub(crate) fn Fn(Value:&ast::Function<'_>, Out:&mut Found) {
 		Statement(Each, Out);
 	}
 }
+
+use oxc_ast::ast;
+
+use crate::Derive::Registration::Extract::Found::Struct as Found;
+use crate::Derive::Registration::Extract::Walk::Statement::Fn as Statement;

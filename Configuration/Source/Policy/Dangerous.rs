@@ -20,8 +20,6 @@
 //! Because: an upstream bump can break a patch, so the boundary is stated
 //! once and asked before a write.
 
-use serde::{Deserialize, Serialize};
-
 /// Which writes Land refuses unless the policy allows them.
 #[derive(Debug, Clone, Deserialize, Serialize, schemars::JsonSchema)]
 #[schemars(rename = "Dangerous")]
@@ -43,3 +41,5 @@ pub struct Struct {
 	#[serde(default)]
 	pub Comment:Option<String>,
 }
+
+use serde::{Deserialize, Serialize};

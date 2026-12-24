@@ -11,16 +11,6 @@
 //! - One leaf of `Grammar::Tree::Emit`; the parent module owns the shared
 //!   contract.
 
-use quote::quote;
-use syn::LitStr;
-
-use crate::Tree::Contract::ModuleTreeDecl::Struct as ModuleTreeDecl;
-use crate::Tree::Contract::TreeDirectory::Struct as TreeDirectory;
-use crate::Tree::Emit::EmitModuleTree::Fn as EmitModuleTree;
-use crate::Tree::Read::SameSurface::Fn as SameSurface;
-use crate::Tree::Read::SurfaceRows::Fn as SurfaceRows;
-use crate::Tree::Read::WalkModuleTree::Fn as WalkModuleTree;
-
 /// Expand one `ModuleTree!` declaration.
 pub(crate) fn Fn(
 	Decl:ModuleTreeDecl,
@@ -174,3 +164,13 @@ pub(crate) fn Fn(
 		#Emitted
 	})
 }
+
+use quote::quote;
+use syn::LitStr;
+
+use crate::Tree::Contract::ModuleTreeDecl::Struct as ModuleTreeDecl;
+use crate::Tree::Contract::TreeDirectory::Struct as TreeDirectory;
+use crate::Tree::Emit::EmitModuleTree::Fn as EmitModuleTree;
+use crate::Tree::Read::SameSurface::Fn as SameSurface;
+use crate::Tree::Read::SurfaceRows::Fn as SurfaceRows;
+use crate::Tree::Read::WalkModuleTree::Fn as WalkModuleTree;

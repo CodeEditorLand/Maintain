@@ -1,5 +1,29 @@
 //! # Build::Driver::CLI::Compile::Wind_IPC_Digest: Digest of Wind's compiled IPC tables: the Rest tree marker keys on it so a
 
+/// Digest of Wind's compiled IPC tables: the Rest tree marker keys on it so a
+/// channel-registry change rebuilds the tree.
+pub(crate) fn Fn(Root:&std::path::Path) -> String {
+	let mut Hasher = std::collections::hash_map::DefaultHasher::new();
+
+	let IPC = Root.join("Element/Wind/Target/IPC");
+
+	let mut Names:Vec<std::ffi::OsString> = std::fs::read_dir(&IPC)
+		.map(|Each| {
+			Each.filter_map(|Entry| Entry.ok().map(|E| E.file_name())).collect()
+		})
+		.unwrap_or_default();
+
+	Names.sort();
+
+	for Name in Names {
+		if let Ok(Bytes) = std::fs::read(IPC.join(&Name)) {
+			std::hash::Hash::hash(&Bytes, &mut Hasher);
+		}
+	}
+
+	format!("{:016x}", std::hash::Hasher::finish(&Hasher))
+}
+
 use std::{collections::HashMap, path::PathBuf};
 use colored::Colorize;
 use crate::{
@@ -35,27 +59,3 @@ use crate::Build::Driver::CLI::Stage::Stage_Sidecar::Fn as Stage_Sidecar;
 use crate::Build::Driver::CLI::Stage::TauriConfigOverride::Fn as TauriConfigOverride;
 use crate::Build::Driver::CLI::Resolve::Route_Profiles::Fn as Route_Profiles;
 use crate::Build::Driver::CLI::Resolve::Route_Show::Fn as Route_Show;
-
-/// Digest of Wind's compiled IPC tables: the Rest tree marker keys on it so a
-/// channel-registry change rebuilds the tree.
-pub(crate) fn Fn(Root:&std::path::Path) -> String {
-	let mut Hasher = std::collections::hash_map::DefaultHasher::new();
-
-	let IPC = Root.join("Element/Wind/Target/IPC");
-
-	let mut Names:Vec<std::ffi::OsString> = std::fs::read_dir(&IPC)
-		.map(|Each| {
-			Each.filter_map(|Entry| Entry.ok().map(|E| E.file_name())).collect()
-		})
-		.unwrap_or_default();
-
-	Names.sort();
-
-	for Name in Names {
-		if let Ok(Bytes) = std::fs::read(IPC.join(&Name)) {
-			std::hash::Hash::hash(&Bytes, &mut Hasher);
-		}
-	}
-
-	format!("{:016x}", std::hash::Hasher::finish(&Hasher))
-}

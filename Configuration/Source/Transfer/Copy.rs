@@ -25,22 +25,6 @@
 //! Implementation detail: `Plan::Build::Fn`, `Plan::Same::Fn`, `Plan::Carry::Fn`, `Plan::Differing::Fn` and `Plan::Show::Fn`
 //! are the five steps of that one operation.
 
-use std::{fs, io, path::Path};
-
-use prun::Crawl::{
-	self,
-	Entry::Struct as Entry,
-	Request::{Respect, Struct as Request},
-};
-
-use crate::{
-	Runtime::{
-		Error::{Enum, Result::Type},
-		Pool,
-	},
-	Transfer::{File, Struct},
-};
-
 pub mod Plan;
 
 /// Print the plan, then copy the files that differ only on request.
@@ -93,3 +77,19 @@ pub fn Fn(
 		},
 	}
 }
+
+use std::{fs, io, path::Path};
+
+use prun::Crawl::{
+	self,
+	Entry::Struct as Entry,
+	Request::{Respect, Struct as Request},
+};
+
+use crate::{
+	Runtime::{
+		Error::{Enum, Result::Type},
+		Pool,
+	},
+	Transfer::{File, Struct},
+};

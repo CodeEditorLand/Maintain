@@ -17,8 +17,6 @@
 //! - Does not fail when libgit2 reports leftover refspec problems; those are
 //!   returned in the status string.
 
-use crate::Runtime::Error::{Enum, Result::Type};
-
 /// Rename every repository's `origin` remote to `Source`.
 ///
 /// # Errors
@@ -75,3 +73,5 @@ pub fn Fn(Target:&crate::Repository::Struct, DryRun:bool) -> Type<String> {
 		},
 	}
 }
+
+use crate::Runtime::Error::{Enum, Result::Type};

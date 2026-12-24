@@ -1,9 +1,5 @@
 //! # Test::Census::Census::Census_Counts_Rust_Files_And_Tokens: Assert the census counts two files, three lines and one of each token.
 
-use std::{fs, path::PathBuf};
-
-use LibraryMaintain::Census;
-
 /// Assert the census counts two files, three lines and one of each token.
 #[test]
 fn Fn() {
@@ -31,3 +27,7 @@ fn Fn() {
 
 	let _ = fs::remove_dir_all(&Path);
 }
+
+use std::{fs, path::PathBuf};
+
+use LibraryMaintain::Census;

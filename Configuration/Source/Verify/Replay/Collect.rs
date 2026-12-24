@@ -12,12 +12,6 @@
 //! - Shared with `Receipt`: a receipt that walked the tree differently from the
 //!   verifier would compare two different populations and call it a match.
 
-use std::path::{Path, PathBuf};
-
-use bbtree::unsync::BBTreeMap;
-
-use super::super::Fault;
-
 /// Every file under one root, keyed by its normalised relative path.
 ///
 /// Shared with `Receipt`: a receipt that walked the tree differently from
@@ -40,3 +34,9 @@ pub fn Fn(Root:&Path) -> Result<BBTreeMap<String, PathBuf>, Fault::Enum> {
 
 	Ok(Out)
 }
+
+use std::path::{Path, PathBuf};
+
+use bbtree::unsync::BBTreeMap;
+
+use super::super::Fault;

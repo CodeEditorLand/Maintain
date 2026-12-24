@@ -9,12 +9,6 @@
 //!
 //! - Does not validate the manifest; `Check::Validate::Fn` owns validation.
 
-use std::path::Path;
-
-use crate::Runtime::Error::{Enum, Result::Type};
-
-use super::Record::Manifest::Struct as Manifest;
-
 /// Read the authored Services manifest.
 ///
 /// # Errors
@@ -31,3 +25,9 @@ pub fn Fn(LandRoot:&Path) -> Type<Manifest> {
 		Enum::Manifest(format!("services manifest {}: {Cause}", Path.display()))
 	})
 }
+
+use std::path::Path;
+
+use crate::Runtime::Error::{Enum, Result::Type};
+
+use super::Record::Manifest::Struct as Manifest;

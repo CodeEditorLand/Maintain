@@ -9,8 +9,6 @@
 //!
 //! - Owns one `CLI::Verb::Enum` arm; the dispatcher is `CLI::Run::Contract::Dispatch::Fn`.
 
-use crate::Runtime::Error::Result::Type;
-
 /// Type-check a TypeScript file or project with the tsrs compiler.
 pub fn Fn(Path:std::path::PathBuf, Fast:bool, SkipLibCheck:bool) -> Type<()> {
 	let Checked = crate::TypeCheck::Fn(&Path, Fast, SkipLibCheck)
@@ -44,3 +42,5 @@ pub fn Fn(Path:std::path::PathBuf, Fast:bool, SkipLibCheck:bool) -> Type<()> {
 		},
 	}
 }
+
+use crate::Runtime::Error::Result::Type;

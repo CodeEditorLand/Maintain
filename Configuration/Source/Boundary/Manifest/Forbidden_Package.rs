@@ -10,8 +10,6 @@
 //! - Reads `Contract::ForbiddenPackageTokens::Const`; `researchkeys` is refused
 //!   regardless of separators.
 
-use super::super::Contract::ForbiddenPackageTokens;
-
 /// Whether a package name crosses the research/keys/Water boundary.
 pub(in crate::Boundary) fn Fn(Name:&str) -> bool {
 	let Lower = Name.to_ascii_lowercase();
@@ -31,3 +29,5 @@ pub(in crate::Boundary) fn Fn(Name:&str) -> bool {
 		.split(|Each:char| !Each.is_ascii_alphanumeric())
 		.any(|Each| ForbiddenPackageTokens::Const.contains(&Each))
 }
+
+use super::super::Contract::ForbiddenPackageTokens;

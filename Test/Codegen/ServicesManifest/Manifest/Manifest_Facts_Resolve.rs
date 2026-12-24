@@ -1,9 +1,5 @@
 //! # Test::Codegen::ServicesManifest::Manifest::Manifest_Facts_Resolve: Every fact reference resolves and every fact member exists upstream.
 
-use std::collections::BTreeSet;
-
-use LibraryMaintain::{Codegen::Generator::Services, Gate, Runtime::Root};
-
 /// Every fact reference resolves and every fact member exists upstream.
 #[test]
 fn Fn() {
@@ -18,3 +14,7 @@ fn Fn() {
 	Services::Check::Validate::Fn(&Manifest, &Services_Rows, &Schemas)
 		.expect("manifest facts resolve");
 }
+
+use std::collections::BTreeSet;
+
+use LibraryMaintain::{Codegen::Generator::Services, Gate, Runtime::Root};

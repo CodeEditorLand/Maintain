@@ -1,9 +1,5 @@
 //! # Test::Oracle::Corpus::WorkingPathsAreSortedSoACorpusIsDeterministic: Assert source paths are returned in sorted order regardless of filesystem
 
-use std::path::Path;
-
-use LibraryMaintain::Oracle;
-
 /// Assert source paths are returned in sorted order regardless of filesystem
 /// traversal order.
 #[test]
@@ -38,3 +34,7 @@ fn Fn() {
 		vec!["a.ts".to_string(), "b.ts".to_string(), "c.ts".to_string()]
 	);
 }
+
+use std::path::Path;
+
+use LibraryMaintain::Oracle;

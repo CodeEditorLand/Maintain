@@ -1,5 +1,22 @@
 //! # Build::Transaction::Mountain::Pipeline::Out: Write one generated file into `Generated()` through the shared Emit stage.
 
+/// Write one generated file into `Generated()` through the shared Emit stage.
+///
+/// # Errors
+///
+/// Returns an error when the file cannot be written.
+pub(crate) fn Fn(
+	File:&str,
+
+	Text:&str,
+) -> Result<(), Box<dyn std::error::Error>> {
+	Eliminate::Stage::Emit::Write(&Generated().join(File), Text, "Mountain Build")
+		.map(|_| ())
+		.map_err(|Each| -> Box<dyn std::error::Error> {
+			Each.to_string().into()
+		})
+}
+
 use std::path::{Path, PathBuf};
 
 use Compositional::Build::Build::Struct as Build;
@@ -28,20 +45,3 @@ use crate::Build::Transaction::Mountain::Registry::SettleRegistries::Fn as Settl
 use crate::Build::Transaction::Mountain::Tauri::Configure_Tauri::Fn as Configure_Tauri;
 use crate::Build::Transaction::Mountain::Tauri::Ensure_Extensions_Manifest::Fn as Ensure_Extensions_Manifest;
 use crate::Build::Transaction::Mountain::Tauri;
-
-/// Write one generated file into `Generated()` through the shared Emit stage.
-///
-/// # Errors
-///
-/// Returns an error when the file cannot be written.
-pub(crate) fn Fn(
-	File:&str,
-
-	Text:&str,
-) -> Result<(), Box<dyn std::error::Error>> {
-	Eliminate::Stage::Emit::Write(&Generated().join(File), Text, "Mountain Build")
-		.map(|_| ())
-		.map_err(|Each| -> Box<dyn std::error::Error> {
-			Each.to_string().into()
-		})
-}

@@ -9,13 +9,6 @@
 //!
 //! - Creates the parent directory when absent; propagates database errors.
 
-use std::path::Path;
-
-use Tabular::Storage::Table;
-
-use crate::Knowledge::Database;
-use crate::Runtime::Error::{Enum, Result::Type};
-
 /// Write the metadata and the receipt into one database.
 pub(in crate::Knowledge) fn Fn(
 	Export:&Path,
@@ -38,3 +31,10 @@ pub(in crate::Knowledge) fn Fn(
 
 	Ok(())
 }
+
+use std::path::Path;
+
+use Tabular::Storage::Table;
+
+use crate::Knowledge::Database;
+use crate::Runtime::Error::{Enum, Result::Type};

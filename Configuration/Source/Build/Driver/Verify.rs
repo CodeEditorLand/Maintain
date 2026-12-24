@@ -30,22 +30,6 @@
 //! knows the route, product, host resolution and discard vocabulary, so the
 //! manifest is derived once and stored instead of re-declared in the script.
 
-use std::{collections::HashMap, fs, path::Path};
-use serde::Serialize;
-use crate::{
-	Build::Resolution::Route::Table::Route_Row::Struct as Route_Row,
-	Runtime::Error::{Enum, Result::Type},
-};
-
-use crate::Build::Driver::Verify::Destination::Const as Destination;
-use crate::Build::Driver::Verify::Producer::Const as Producer;
-use crate::Build::Driver::Verify::Discard::Const as Discard;
-use crate::Build::Driver::Verify::Resources::Struct as Resources_Row;
-use crate::Build::Driver::Verify::Ipc::Struct as Ipc_Row;
-use crate::Build::Driver::Verify::Body::Struct as Body_Row;
-use crate::Build::Driver::Verify::Manifest::Struct as Manifest_Row;
-use crate::Build::Driver::Verify::Allow_Noop::Fn as Allow_Noop;
-
 /// Write the verification manifest for one build.
 ///
 /// # Errors
@@ -189,3 +173,19 @@ pub mod Ipc;
 pub mod Body;
 pub mod Manifest;
 pub mod Allow_Noop;
+
+use std::{collections::HashMap, fs, path::Path};
+use serde::Serialize;
+use crate::{
+	Build::Resolution::Route::Table::Route_Row::Struct as Route_Row,
+	Runtime::Error::{Enum, Result::Type},
+};
+
+use crate::Build::Driver::Verify::Destination::Const as Destination;
+use crate::Build::Driver::Verify::Producer::Const as Producer;
+use crate::Build::Driver::Verify::Discard::Const as Discard;
+use crate::Build::Driver::Verify::Resources::Struct as Resources_Row;
+use crate::Build::Driver::Verify::Ipc::Struct as Ipc_Row;
+use crate::Build::Driver::Verify::Body::Struct as Body_Row;
+use crate::Build::Driver::Verify::Manifest::Struct as Manifest_Row;
+use crate::Build::Driver::Verify::Allow_Noop::Fn as Allow_Noop;

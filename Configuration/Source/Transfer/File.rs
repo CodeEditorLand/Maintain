@@ -14,8 +14,6 @@
 //! - Nothing at this level: declaration file; `Copy` owns walking, comparing
 //!   and copying.
 
-use std::path::PathBuf;
-
 /// One file a transfer would carry.
 #[derive(Debug, Clone)]
 pub struct Struct {
@@ -28,3 +26,5 @@ pub struct Struct {
 	/// Whether the destination already holds these exact bytes.
 	pub Same:bool,
 }
+
+use std::path::PathBuf;

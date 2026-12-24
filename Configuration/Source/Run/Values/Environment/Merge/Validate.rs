@@ -13,8 +13,6 @@
 //! - Accepts an absent `LIVE_RELOAD_PORT`; only a present value is parsed.
 //! - Does not validate values beyond presence, workbench flags and the port.
 
-use std::collections::HashMap;
-
 /// Validate a resolved environment, returning every problem it found.
 pub fn Fn(Environment:&HashMap<String, String>) -> Vec<String> {
 	let mut Errors = Vec::new();
@@ -82,3 +80,5 @@ pub fn Fn(Environment:&HashMap<String, String>) -> Vec<String> {
 
 	Errors
 }
+
+use std::collections::HashMap;

@@ -1,5 +1,23 @@
 //! # Build::Resolution::Route::Output::Summary: One-line summary of a Route/Variant row for build output.
 
+/// One-line summary of a Route/Variant row for build output.
+pub fn Fn(Row:&Route_Row) -> String {
+	format!(
+		"route {} preset={} LandRoute={} Variant={} Pack={} Boot={} Rest={}",
+		Row.Profile,
+		Row.Preset,
+		Row.LandRoute,
+		Row.Variant,
+		match Row.Pack.is_empty() {
+			true => "(empty)",
+
+			false => Row.Pack.as_str(),
+		},
+		Row.Boot,
+		Row.Rest
+	)
+}
+
 use std::{path::Path, sync::OnceLock};
 use crate::Runtime::Error::{Enum, Result::Type};
 
@@ -39,21 +57,3 @@ use crate::Build::Resolution::Route::Overlay::For_Overlay::Fn as For_Overlay;
 use crate::Build::Resolution::Route::Overlay::All_Overlays::Fn as All_Overlays;
 use crate::Build::Resolution::Route::Output::Env_Pairs::Fn as Env_Pairs;
 use crate::Build::Resolution::Route::Parse::Tables::Fn as Tables;
-
-/// One-line summary of a Route/Variant row for build output.
-pub fn Fn(Row:&Route_Row) -> String {
-	format!(
-		"route {} preset={} LandRoute={} Variant={} Pack={} Boot={} Rest={}",
-		Row.Profile,
-		Row.Preset,
-		Row.LandRoute,
-		Row.Variant,
-		match Row.Pack.is_empty() {
-			true => "(empty)",
-
-			false => Row.Pack.as_str(),
-		},
-		Row.Boot,
-		Row.Rest
-	)
-}

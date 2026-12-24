@@ -1,7 +1,5 @@
 //! # Test::Identity::Contract::Support::Key: One pair of build keys.
 
-use serde::Deserialize;
-
 /// One pair of build keys.
 #[derive(Deserialize)]
 pub(crate) struct Struct {
@@ -11,3 +9,5 @@ pub(crate) struct Struct {
 	/// The `Sorted` profile's key.
 	pub(crate) Sorted:Identity::Digest::Type,
 }
+
+use serde::Deserialize;

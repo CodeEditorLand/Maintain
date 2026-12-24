@@ -1,9 +1,5 @@
 //! # Test::Export::Support::DispatchContext: A context whose handlers either finish without side effects or fail before touching the tree: the web dispersion skips the Tauri build and the absent store short-circuits the junction checks.
 
-use std::path::PathBuf;
-
-use LibraryMaintain::Build::Driver::Export::Contract::Context::Struct as Context;
-
 /// A context whose handlers either finish without side effects or fail before
 /// touching the tree: the web dispersion skips the Tauri build and the absent
 /// store short-circuits the junction checks.
@@ -27,3 +23,7 @@ pub(crate) fn Fn() -> (Context, PathBuf) {
 
 	(Fixture, Root)
 }
+
+use std::path::PathBuf;
+
+use LibraryMaintain::Build::Driver::Export::Contract::Context::Struct as Context;

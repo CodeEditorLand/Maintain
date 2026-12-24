@@ -8,8 +8,6 @@
 //!
 //! - One leaf of `Derive::Define::Extract`; the parent module owns the shared contract.
 
-use crate::Derive::Define::Project::Row;
-
 /// Read the rows of the array the constant initialises.
 pub(crate) fn Fn(
 	Expression:&syn::Expr,
@@ -66,3 +64,5 @@ pub(crate) fn Fn(
 
 	Ok(Out)
 }
+
+use crate::Derive::Define::Project::Row;

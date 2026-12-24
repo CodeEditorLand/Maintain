@@ -1,15 +1,5 @@
 //! # Script::Build::Clean::Directory::Touch: Bump one file's modification time.
 
-use std::{
-	fs,
-	path::{Component, Path, PathBuf},
-};
-
-use crate::Runtime::{
-	Error::{Enum, Result::Type},
-	Walk::Entry::Struct as Entry,
-};
-
 /// Bump one file's modification time.
 pub(crate) fn Fn(At:&Path, DryRun:bool) -> Type<()> {
 	println!("clean\ttouch\t{}", At.display());
@@ -27,3 +17,13 @@ pub(crate) fn Fn(At:&Path, DryRun:bool) -> Type<()> {
 		},
 	}
 }
+
+use std::{
+	fs,
+	path::{Component, Path, PathBuf},
+};
+
+use crate::Runtime::{
+	Error::{Enum, Result::Type},
+	Walk::Entry::Struct as Entry,
+};

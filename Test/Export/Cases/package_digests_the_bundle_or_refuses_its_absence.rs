@@ -1,7 +1,5 @@
 //! # Test::Export::Cases::package_digests_the_bundle_or_refuses_its_absence: Assert `package` refuses an absent bundle by path and digests a present one.
 
-use LibraryMaintain::Build::Driver::Export::Pipeline::Handler_For::Fn as Handler_For;
-
 /// Assert `package` refuses an absent bundle by path and digests a present
 /// one.
 #[test]
@@ -66,3 +64,5 @@ fn Fn() {
 
 	let _ = std::fs::remove_dir_all(&Root);
 }
+
+use LibraryMaintain::Build::Driver::Export::Pipeline::Handler_For::Fn as Handler_For;

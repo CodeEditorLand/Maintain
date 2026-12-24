@@ -10,11 +10,6 @@
 //!
 //! - Ignores the source root; only the store copy is written.
 
-use std::path::Path;
-
-use crate::Fixture::Environment::Scratch::Channel_Rows;
-use crate::Fixture::Environment::Scratch::With_Scratch;
-
 /// A duplicate row key is refused by `Store::Contract::Channel::Write`.
 pub fn Fn(StorePath:&Path, _SourceRoot:&Path) -> Result<(), String> {
 	With_Scratch::Fn(StorePath, "duplicate-row", |Scratch| {
@@ -35,3 +30,8 @@ pub fn Fn(StorePath:&Path, _SourceRoot:&Path) -> Result<(), String> {
 		Ok(())
 	})
 }
+
+use std::path::Path;
+
+use crate::Fixture::Environment::Scratch::Channel_Rows;
+use crate::Fixture::Environment::Scratch::With_Scratch;

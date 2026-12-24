@@ -1,15 +1,5 @@
 //! # Test::Knowledge::Sync::Helper::Sky_Option_Helper_And_Suffix_Narrowing: A helper returning `Option<(&str, Value)>` with `Some((Const, ...))` match
 
-use std::path::PathBuf;
-
-use LibraryMaintain::Derive::{
-	Channel::{Extract, Extract::RouteTable},
-	Define,
-	Handler,
-	SkyChannel,
-	Stub,
-};
-
 /// A helper returning `Option<(&str, Value)>` with `Some((Const, ...))` match
 /// arms resolves through `?`, and a dynamic `format!` prefix narrows to the
 /// suffix literals named in the module instead of every wire sharing it.
@@ -78,3 +68,13 @@ fn Fn() {
 
 	assert_eq!(Names, vec!["sky://webview/setTitle", "sky://webview/set-html"]);
 }
+
+use std::path::PathBuf;
+
+use LibraryMaintain::Derive::{
+	Channel::{Extract, Extract::RouteTable},
+	Define,
+	Handler,
+	SkyChannel,
+	Stub,
+};

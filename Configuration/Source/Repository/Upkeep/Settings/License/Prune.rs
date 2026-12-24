@@ -1,7 +1,5 @@
 //! # Repository::Upkeep::Settings::License::Prune: whether a directory is one the walk never enters
 
-use std::path::Path;
-
 /// Whether a directory is one the walk never enters.
 ///
 /// A nested repository is pruned too: `Repository::Read::Walk::Tree` visits it as its own
@@ -23,3 +21,5 @@ pub(crate) fn Fn(At:&Path, Root:&Path) -> bool {
 
 	At != Root && At.join(".git").exists()
 }
+
+use std::path::Path;

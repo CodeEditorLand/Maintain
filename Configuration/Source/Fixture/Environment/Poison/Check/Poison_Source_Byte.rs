@@ -8,8 +8,6 @@
 //!
 //! - One leaf of `Fixture::Environment::Poison::Check`; the parent module owns the shared contract.
 
-use std::path::Path;
-
 /// One appended source byte changes the digest the environment compares.
 pub fn Fn(
 	StorePath:&Path,
@@ -53,3 +51,5 @@ pub fn Fn(
 
 	Ok(())
 }
+
+use std::path::Path;

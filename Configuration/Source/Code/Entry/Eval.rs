@@ -9,8 +9,6 @@
 //!
 //! - One leaf of `Code::Entry`; the parent module owns the shared contract.
 
-use std::path::Path;
-
 /// Evaluate one code-mode line against the store; top-level `;` chains
 /// commands.
 ///
@@ -25,3 +23,5 @@ pub fn Fn(Store:&Path, Line:&str, Watched:&mut usize) -> Result<(), String> {
 
 	Ok(())
 }
+
+use std::path::Path;

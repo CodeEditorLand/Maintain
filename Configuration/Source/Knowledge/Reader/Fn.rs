@@ -13,18 +13,6 @@
 //!
 //! - Does not validate records in tables beyond the metadata check.
 
-use std::path::Path;
-
-use Tabular::Storage::Table;
-
-use super::super::{
-	ReadOnly,
-	Record::{Metadata, Schema},
-	Scope,
-};
-
-use super::Type;
-
 /// Open a database read-only and validate its metadata.
 ///
 /// # Errors
@@ -37,8 +25,6 @@ pub fn Fn(
 
 	Scope:Scope::Enum,
 ) -> crate::Runtime::Error::Result::Type<Type> {
-	use crate::Runtime::Error::Enum;
-
 	let Store = ReadOnly::Type::Open(Path)?;
 
 	let Bytes = M!(Take_Some_Or(
@@ -87,5 +73,19 @@ pub fn Fn(
 		},
 	}
 
+	use crate::Runtime::Error::Enum;
+
 	Ok(Type { Metadata, Store })
 }
+
+use std::path::Path;
+
+use Tabular::Storage::Table;
+
+use super::super::{
+	ReadOnly,
+	Record::{Metadata, Schema},
+	Scope,
+};
+
+use super::Type;

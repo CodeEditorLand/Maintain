@@ -1,5 +1,17 @@
 //! # Build::Transaction::Mountain::Model::Emit::Track_Model_Text: Render the generated `TrackModel.rs` text from one Mountain root.
 
+/// Render the generated `TrackModel.rs` text from one Mountain root.
+///
+/// # Errors
+///
+/// Returns the derivation message when `Lower::Track::Pipeline::Emit::Fn::Fn` refuses the
+/// source tree.
+pub(crate) fn Fn(Root:&Path) -> Result<String, String> {
+	let Model = Lower::Track::Pipeline::Emit::Fn::Fn(Root)?;
+
+	Ok(Track_Model_Render(&Model))
+}
+
 use std::path::{Path, PathBuf};
 
 use Compositional::Build::Build::Struct as Build;
@@ -20,15 +32,3 @@ use crate::Build::Transaction::Mountain::Pipeline::Generated::Fn as Generated;
 use crate::Build::Transaction::Mountain::Pipeline::Out::Fn as Out;
 use crate::Build::Transaction::Mountain::Pipeline::Require_Fact::Fn as Require_Fact;
 use crate::Build::Transaction::Mountain::Pipeline::Run::Fn as Run;
-
-/// Render the generated `TrackModel.rs` text from one Mountain root.
-///
-/// # Errors
-///
-/// Returns the derivation message when `Lower::Track::Pipeline::Emit::Fn::Fn` refuses the
-/// source tree.
-pub(crate) fn Fn(Root:&Path) -> Result<String, String> {
-	let Model = Lower::Track::Pipeline::Emit::Fn::Fn(Root)?;
-
-	Ok(Track_Model_Render(&Model))
-}

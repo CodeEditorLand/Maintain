@@ -1,19 +1,5 @@
 //! # Test::Build::Variant::Environment::RouteEnvAcceptsRouteIDsAndPresets: RouteEnvAcceptsRouteIDsAndPresets
 
-use bbtree::unsync::BBTreeMap;
-use LibraryMaintain::{
-	Build::Resolution::Variant::{
-		Route::{
-			Canonical_Route::Fn as Canonical_Route,
-			Route_Env::Fn as Route_Env,
-			Route_Of::Fn as Route_Of,
-			Shells::Fn as Shells,
-		},
-		Shell::Apply_Shell::Fn as Apply_Shell,
-	},
-	Runtime::Error::Enum,
-};
-
 #[test]
 fn Fn() {
 	assert_eq!(
@@ -35,3 +21,17 @@ fn Fn() {
 
 	assert!(Route_Env("   ").expect("blank resolves").is_empty());
 }
+
+use bbtree::unsync::BBTreeMap;
+use LibraryMaintain::{
+	Build::Resolution::Variant::{
+		Route::{
+			Canonical_Route::Fn as Canonical_Route,
+			Route_Env::Fn as Route_Env,
+			Route_Of::Fn as Route_Of,
+			Shells::Fn as Shells,
+		},
+		Shell::Apply_Shell::Fn as Apply_Shell,
+	},
+	Runtime::Error::Enum,
+};

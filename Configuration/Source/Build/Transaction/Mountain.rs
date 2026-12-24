@@ -23,15 +23,6 @@
 //! - Does not resolve the environment or write Tauri config; the child modules
 //!   own those.
 
-use std::path::Path;
-
-use crate::Build::Transaction::Mountain::Pipeline::Run::Fn as Run;
-use crate::Build::Transaction::Mountain::Pipeline::Prepare_Frontend::Fn as Prepare_Frontend;
-use crate::Build::Transaction::Mountain::Pipeline::Generated::Fn as Generated;
-use crate::Build::Transaction::Mountain::Pipeline::Out::Fn as Out;
-use crate::Build::Transaction::Mountain::Pipeline::Require_Fact::Fn as Require_Fact;
-use crate::Build::Transaction::Mountain::Pipeline::SourceGeneratedRoot::Const as SourceGeneratedRoot;
-
 /// Run Mountain's ordered build pipeline from `Root`.
 ///
 /// # Errors
@@ -64,3 +55,12 @@ pub mod Registry;
 pub mod Tauri;
 pub mod Config;
 pub mod Pipeline;
+
+use std::path::Path;
+
+use crate::Build::Transaction::Mountain::Pipeline::Run::Fn as Run;
+use crate::Build::Transaction::Mountain::Pipeline::Prepare_Frontend::Fn as Prepare_Frontend;
+use crate::Build::Transaction::Mountain::Pipeline::Generated::Fn as Generated;
+use crate::Build::Transaction::Mountain::Pipeline::Out::Fn as Out;
+use crate::Build::Transaction::Mountain::Pipeline::Require_Fact::Fn as Require_Fact;
+use crate::Build::Transaction::Mountain::Pipeline::SourceGeneratedRoot::Const as SourceGeneratedRoot;

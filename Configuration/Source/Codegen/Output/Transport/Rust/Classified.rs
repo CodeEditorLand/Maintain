@@ -5,8 +5,6 @@
 //! - `Fn(Row:&Project::Classified) -> String`: render one classified row as a
 //!   Rust const element line.
 
-use crate::Derive::Transport::Project;
-
 /// Render one classified row as a Rust const element line.
 pub fn Fn(Row:&Project::Classified::Struct) -> String {
 	format!(
@@ -16,3 +14,5 @@ pub fn Fn(Row:&Project::Classified::Struct) -> String {
 		super::Quote::Fn(&Row.Reason)
 	)
 }
+
+use crate::Derive::Transport::Project;

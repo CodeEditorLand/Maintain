@@ -1,5 +1,23 @@
 //! # Build::Resolution::Variant::Flavor::Validate_Flavor: Reject mutually exclusive flavor overlays.
 
+/// Reject mutually exclusive flavor overlays.
+pub(crate) fn Fn(Selected:&[String]) -> Type<()> {
+	let Chosen:Vec<&str> = Exclusive
+		.iter()
+		.copied()
+		.filter(|Each| Selected.iter().any(|Name| Name == Each))
+		.collect();
+
+	if Chosen.len() > 1 {
+		return Err(Enum::Refused(format!(
+			"Conflicting flavor overlays: {} are mutually exclusive",
+			Chosen.join(" + ")
+		)));
+	}
+
+	Ok(())
+}
+
 use std::path::{Path, PathBuf};
 use bbtree::unsync::BBTreeMap;
 use crate::Runtime::Error::{Enum, Result::Type};
@@ -26,21 +44,3 @@ use crate::Build::Resolution::Variant::Shell::Apply_Shell::Fn as Apply_Shell;
 use crate::Build::Resolution::Variant::Shell::Workbench_Entry::Fn as Workbench_Entry;
 use crate::Build::Resolution::Variant::Shell::Shell_Page::Fn as Shell_Page;
 use crate::Build::Resolution::Variant::Shell::Digest_Of::Fn as Digest_Of;
-
-/// Reject mutually exclusive flavor overlays.
-pub(crate) fn Fn(Selected:&[String]) -> Type<()> {
-	let Chosen:Vec<&str> = Exclusive
-		.iter()
-		.copied()
-		.filter(|Each| Selected.iter().any(|Name| Name == Each))
-		.collect();
-
-	if Chosen.len() > 1 {
-		return Err(Enum::Refused(format!(
-			"Conflicting flavor overlays: {} are mutually exclusive",
-			Chosen.join(" + ")
-		)));
-	}
-
-	Ok(())
-}

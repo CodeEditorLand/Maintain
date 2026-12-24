@@ -9,10 +9,6 @@
 //!
 //! - Does not write; reads `Policy::Scope::Discover`.
 
-use std::path::Path;
-
-use crate::{Manifest::Kind, Runtime::Error::Result::Type};
-
 /// Print how many manifests of each ecosystem the policy lets see.
 pub(in crate::Debug) fn Fn(
 	LandRoot:&Path,
@@ -31,3 +27,7 @@ pub(in crate::Debug) fn Fn(
 
 	Ok(())
 }
+
+use std::path::Path;
+
+use crate::{Manifest::Kind, Runtime::Error::Result::Type};

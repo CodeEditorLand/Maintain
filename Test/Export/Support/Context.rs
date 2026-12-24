@@ -1,9 +1,5 @@
 //! # Test::Export::Support::Context: The fixture context the handlers digest.
 
-use std::{collections::HashMap, path::PathBuf};
-
-use LibraryMaintain::Build::Driver::Export::Contract::Context::Struct as Context;
-
 /// The fixture context the handlers digest.
 pub(crate) fn Fn() -> Context {
 	Context {
@@ -64,3 +60,7 @@ pub(crate) fn Fn() -> Context {
 		},
 	}
 }
+
+use std::{collections::HashMap, path::PathBuf};
+
+use LibraryMaintain::Build::Driver::Export::Contract::Context::Struct as Context;

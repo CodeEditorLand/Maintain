@@ -9,8 +9,6 @@
 //! - One leaf of `Derive::Reverse::Project::Route`; the parent module owns the
 //!   shared contract.
 
-use serde::{Deserialize, Serialize};
-
 /// One derived reverse route fact.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct Struct {
@@ -26,3 +24,5 @@ pub struct Struct {
 	/// The ext-host proxy method (a `|` union for a dynamic selector).
 	pub Proxy:String,
 }
+
+use serde::{Deserialize, Serialize};

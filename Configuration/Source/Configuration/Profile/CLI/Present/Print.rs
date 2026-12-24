@@ -8,8 +8,6 @@
 //!
 //! - One leaf of `Configuration::Profile::CLI::Present`; the parent module owns the shared contract.
 
-use std::collections::HashMap;
-
 /// Print a resolved environment map.
 pub fn Fn(EnvironmentVariables:&HashMap<String, String>, Indent:&str) {
 	println!("\nResolved Environment:");
@@ -30,3 +28,5 @@ pub fn Fn(EnvironmentVariables:&HashMap<String, String>, Indent:&str) {
 		);
 	}
 }
+
+use std::collections::HashMap;

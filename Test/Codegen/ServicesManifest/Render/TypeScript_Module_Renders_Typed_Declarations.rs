@@ -1,22 +1,9 @@
 //! # Test::Codegen::ServicesManifest::Render::TypeScript_Module_Renders_Typed_Declarations: The TypeScript module renderer emits every generated declaration class and
 
-use std::collections::BTreeSet;
-
-use LibraryMaintain::{Codegen::Generator::Services, Gate, Runtime::Root};
-
 /// The TypeScript module renderer emits every generated declaration class and
 /// the inline row layouts round-trip through the machine.
 #[test]
 fn Fn() {
-	use Syntactic::TypeScript::{
-		Machine,
-		Model::{
-			Declare::{Kind::Enum as Kind, Patch::Struct as Patch},
-			Module::{Section::Enum as Section, Struct as Module},
-			Value::Enum as Value,
-		},
-	};
-
 	let Declare = Machine::Entry::Declare::Fn("declare var __X__: string | undefined;")
 		.expect("declare var parses");
 
@@ -86,4 +73,17 @@ fn Fn() {
 		Inline.contains("\"x\"") && Inline.contains("\"y\""),
 		"the inline rows are rendered: {Inline}"
 	);
+
+	use Syntactic::TypeScript::{
+		Machine,
+		Model::{
+			Declare::{Kind::Enum as Kind, Patch::Struct as Patch},
+			Module::{Section::Enum as Section, Struct as Module},
+			Value::Enum as Value,
+		},
+	};
 }
+
+use std::collections::BTreeSet;
+
+use LibraryMaintain::{Codegen::Generator::Services, Gate, Runtime::Root};

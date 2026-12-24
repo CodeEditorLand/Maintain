@@ -1,22 +1,5 @@
 //! # Knowledge::Reconcile::Fn: compare the Plan and the Export under the Land root
 
-use std::{
-	collections::HashSet,
-	path::Path,
-};
-
-use Tabular::Storage::Table::Structure::Record::{
-	Operation::Const as OperationTable,
-	Receipt::Const as ReceiptTable,
-};
-
-use crate::{
-	Knowledge::{Reader, Record, Scope},
-	Runtime::Error::{Enum, Result::Type},
-};
-
-use super::Verdict::Enum as Verdict;
-
 /// Compare the Plan and the Export under the Land root.
 ///
 /// # Errors
@@ -185,3 +168,20 @@ pub fn Fn(LandRoot:&Path) -> Type<Record::Reconciliation::Type> {
 		Unverified,
 	})
 }
+
+use std::{
+	collections::HashSet,
+	path::Path,
+};
+
+use Tabular::Storage::Table::Structure::Record::{
+	Operation::Const as OperationTable,
+	Receipt::Const as ReceiptTable,
+};
+
+use crate::{
+	Knowledge::{Reader, Record, Scope},
+	Runtime::Error::{Enum, Result::Type},
+};
+
+use super::Verdict::Enum as Verdict;

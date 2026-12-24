@@ -9,8 +9,6 @@
 //! - One leaf of `Derive::Stub::Extract`; the parent module owns the shared
 //!   contract.
 
-use crate::Derive::Stub::Project::Row;
-
 /// Read the rows of the array the constant initialises.
 pub(crate) fn Fn(
 	Expression:&syn::Expr,
@@ -37,3 +35,5 @@ pub(crate) fn Fn(
 
 	Ok(Out)
 }
+
+use crate::Derive::Stub::Project::Row;

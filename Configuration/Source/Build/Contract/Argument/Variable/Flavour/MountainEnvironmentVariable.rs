@@ -1,5 +1,8 @@
 //! # Build::Contract::Argument::Variable::Flavour::MountainEnvironmentVariable: The variable selecting the Mountain workbench.
 
+/// The variable selecting the Mountain workbench.
+pub(crate) const Const:&str = "Mountain";
+
 use clap::Parser;
 
 use crate::Build::{
@@ -29,6 +32,3 @@ use crate::Build::Contract::Argument::Variable::Build::CargoFeaturesEnvironmentV
 use crate::Build::Contract::Argument::Variable::Build::DependencyEnvironmentVariable::Const as DependencyEnvironmentVariable;
 use crate::Build::Contract::Argument::Variable::Node::NodeEnvironmentVariable::Const as NodeEnvironmentVariable;
 use crate::Build::Contract::Argument::Variable::Node::NodeVersionEnvironmentVariable::Const as NodeVersionEnvironmentVariable;
-
-/// The variable selecting the Mountain workbench.
-pub(crate) const Const:&str = "Mountain";

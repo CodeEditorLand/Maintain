@@ -1,20 +1,5 @@
 //! # Repository::Gitlink::Declare::Module::Traverse::Walk: Every directory under `Root` that holds a `.gitmodules`, bounded to depth
 
-use std::{
-	collections::VecDeque,
-	fs,
-	path::{Path, PathBuf},
-};
-
-use bbtree::unsync::BBTreeSet;
-use Evidential::Record::Word::Enum::Enum as Word;
-
-use crate::Runtime::{
-	Error::{Enum, Result::Type},
-	Pool,
-	Report,
-};
-
 /// Every directory under `Root` that holds a `.gitmodules`, bounded to depth
 /// 6 and skipping `Target`, `node_modules`, `.git` and `vendor`.
 ///
@@ -61,3 +46,18 @@ pub(crate) fn Fn(Root:&Path) -> Vec<PathBuf> {
 
 	Found
 }
+
+use std::{
+	collections::VecDeque,
+	fs,
+	path::{Path, PathBuf},
+};
+
+use bbtree::unsync::BBTreeSet;
+use Evidential::Record::Word::Enum::Enum as Word;
+
+use crate::Runtime::{
+	Error::{Enum, Result::Type},
+	Pool,
+	Report,
+};

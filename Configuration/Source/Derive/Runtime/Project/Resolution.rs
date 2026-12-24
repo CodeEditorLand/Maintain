@@ -17,8 +17,6 @@
 //! facts, and the difference is invisible while the cache is read by directory
 //! name.
 
-use serde::{Deserialize, Serialize};
-
 /// One requirement checked against one architecture.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct Struct {
@@ -34,3 +32,5 @@ pub struct Struct {
 	/// What the cache holds under the requirement's major, if anything.
 	pub Actual:Option<String>,
 }
+
+use serde::{Deserialize, Serialize};

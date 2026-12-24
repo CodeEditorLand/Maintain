@@ -9,10 +9,6 @@
 //! - One leaf of `Derive::Reverse::Sender::Resolve`; the parent module owns the
 //!   shared contract.
 
-use crate::Derive::Reverse::Sender::Patterns::Struct as Patterns;
-use crate::Derive::Reverse::Sender::Resolve::Resolve_Prefix::Fn as Resolve_Prefix;
-use crate::Derive::Reverse::Sender::Scan::Find_Calls::Fn as Find_Calls;
-
 /// Resolves one `format!("...", ...)` method expression.
 pub(crate) fn Fn(
 	Expr:&str,
@@ -53,3 +49,7 @@ pub(crate) fn Fn(
 
 	Some(Out)
 }
+
+use crate::Derive::Reverse::Sender::Patterns::Struct as Patterns;
+use crate::Derive::Reverse::Sender::Resolve::Resolve_Prefix::Fn as Resolve_Prefix;
+use crate::Derive::Reverse::Sender::Scan::Find_Calls::Fn as Find_Calls;

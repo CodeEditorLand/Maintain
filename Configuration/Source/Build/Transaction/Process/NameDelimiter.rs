@@ -1,5 +1,8 @@
 //! # Build::Transaction::Process::NameDelimiter: The separator of the product name.
 
+/// The separator of the product name.
+pub(crate) const Const:&str = "_";
+
 use std::{
 	env,
 	fs,
@@ -33,6 +36,3 @@ use crate::Build::Transaction::Process::PlistFile::Const as PlistFile;
 use crate::Build::Transaction::Process::IDDelimiter::Const as IDDelimiter;
 use crate::Build::Transaction::Process::ExternalBinNode::Fn as ExternalBinNode;
 use crate::Build::Transaction::Process::Fn as Fn;
-
-/// The separator of the product name.
-pub(crate) const Const:&str = "_";

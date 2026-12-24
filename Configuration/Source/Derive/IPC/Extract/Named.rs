@@ -8,8 +8,6 @@
 //!
 //! - One leaf of `Derive::IPC::Extract`; the parent module owns the shared contract.
 
-use oxc_ast::ast;
-
 /// Whether a class binding is the selected class.
 pub(crate) fn Fn(Identifier:&Option<ast::BindingIdentifier<'_>>, Name:&str) -> bool {
 	match Identifier {
@@ -18,3 +16,5 @@ pub(crate) fn Fn(Identifier:&Option<ast::BindingIdentifier<'_>>, Name:&str) -> b
 		None => false,
 	}
 }
+
+use oxc_ast::ast;

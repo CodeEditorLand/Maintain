@@ -23,8 +23,6 @@
 //! Cohesive mechanism: `Lookup::Fn` borrows the `Struct` it looks up; the
 //! record and its lookup stay in the one file.
 
-use serde::Deserialize;
-
 pub mod Lookup {
 	//! # Configuration::Workbench::Feature::Lookup: one workbench's features
 	//!
@@ -101,3 +99,5 @@ pub struct Struct {
 	#[serde(rename = "recommended_for")]
 	pub RecommendedFor:Option<Vec<String>>,
 }
+
+use serde::Deserialize;

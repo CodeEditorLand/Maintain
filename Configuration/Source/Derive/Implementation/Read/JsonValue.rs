@@ -8,13 +8,6 @@
 //!
 //! - One leaf of `Derive::Implementation::Read`; the parent module owns the shared contract.
 
-use std::{
-	collections::{BTreeMap, BTreeSet},
-	path::{Path, PathBuf},
-};
-
-use crate::Derive::Implementation::Read::Read::Fn as Read;
-
 
 /// Read one repository-relative JSON value.
 pub(crate) fn Fn(
@@ -27,3 +20,10 @@ pub(crate) fn Fn(
 	serde_json::from_str(&Text)
 		.map_err(|Why| format!("implementation: {Relative}: {Why}"))
 }
+
+use std::{
+	collections::{BTreeMap, BTreeSet},
+	path::{Path, PathBuf},
+};
+
+use crate::Derive::Implementation::Read::Read::Fn as Read;

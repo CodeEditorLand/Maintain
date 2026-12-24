@@ -15,8 +15,6 @@
 //! - Does not verify that the referenced command exists or is registered.
 //! - Does not record a source span.
 
-use serde::{Deserialize, Serialize};
-
 /// One menu contribution.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct Struct {
@@ -29,3 +27,5 @@ pub struct Struct {
 	/// The group the entry is placed in, when stated.
 	pub Group:Option<String>,
 }
+
+use serde::{Deserialize, Serialize};

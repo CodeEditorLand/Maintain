@@ -9,8 +9,6 @@
 //!
 //! - Owns one `CLI::Verb::Enum` arm; the dispatcher is `CLI::Run::Contract::Dispatch::Fn`.
 
-use crate::Runtime::{Error::Result::Type, Root};
-
 /// Run the crate's tests, or scan built output for telemetry.
 pub fn Fn(
 	Check:bool,
@@ -29,3 +27,5 @@ pub fn Fn(
 		false => crate::Test::Run::Fn(&LandRoot, Check, DryRun),
 	}
 }
+
+use crate::Runtime::{Error::Result::Type, Root};

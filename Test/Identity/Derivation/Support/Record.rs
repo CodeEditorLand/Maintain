@@ -1,7 +1,5 @@
 //! # Test::Identity::Derivation::Support::Record: A record built from scratch, so a test can move one field at a time.
 
-use Identity::Schema;
-
 /// A record built from scratch, so a test can move one field at a time.
 pub(crate) fn Fn() -> Identity::Struct {
 	Identity::Struct {
@@ -20,3 +18,5 @@ pub(crate) fn Fn() -> Identity::Struct {
 		Version:"0.0.1".to_string(),
 	}
 }
+
+use Identity::Schema;

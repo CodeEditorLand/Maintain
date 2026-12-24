@@ -26,16 +26,6 @@
 //! and `LandDisableEnvironmentVariable` are the four switch names this
 //! collector alone reads.
 
-use std::{env, fs, path::PathBuf};
-use bbtree::unsync::BBTreeMap;
-use Evidential::Record::Word::Enum::Enum as Word;
-use crate::Runtime::Report;
-
-use crate::Build::Contract::Environment::Plist::LandTraceEnvironmentVariable::Const as LandTraceEnvironmentVariable;
-use crate::Build::Contract::Environment::Plist::LandRecordEnvironmentVariable::Const as LandRecordEnvironmentVariable;
-use crate::Build::Contract::Environment::Plist::LandInspectEnvironmentVariable::Const as LandInspectEnvironmentVariable;
-use crate::Build::Contract::Environment::Plist::LandDisableEnvironmentVariable::Const as LandDisableEnvironmentVariable;
-
 /// Collect the environment entries suitable for `LSEnvironment`.
 pub fn Fn() -> BBTreeMap<String, String> {
 	let mut EnvironmentVariables = BBTreeMap::new();
@@ -139,3 +129,13 @@ pub mod LandTraceEnvironmentVariable;
 pub mod LandRecordEnvironmentVariable;
 pub mod LandInspectEnvironmentVariable;
 pub mod LandDisableEnvironmentVariable;
+
+use std::{env, fs, path::PathBuf};
+use bbtree::unsync::BBTreeMap;
+use Evidential::Record::Word::Enum::Enum as Word;
+use crate::Runtime::Report;
+
+use crate::Build::Contract::Environment::Plist::LandTraceEnvironmentVariable::Const as LandTraceEnvironmentVariable;
+use crate::Build::Contract::Environment::Plist::LandRecordEnvironmentVariable::Const as LandRecordEnvironmentVariable;
+use crate::Build::Contract::Environment::Plist::LandInspectEnvironmentVariable::Const as LandInspectEnvironmentVariable;
+use crate::Build::Contract::Environment::Plist::LandDisableEnvironmentVariable::Const as LandDisableEnvironmentVariable;

@@ -8,26 +8,6 @@
 //!
 //! - One leaf of `Derive::Editor::Lower::Contract::Scope`; the parent module owns the shared contract.
 
-use crate::Derive::Editor::Project::Expression::Arithmetic::Enum as Arithmetic;
-use crate::Derive::Editor::Project::Expression::Comparison::Enum as Comparison;
-use crate::Derive::Editor::Project::Expression::Expression::Enum as Expression;
-use crate::Derive::Editor::Project::Expression::Instruction::Enum as Instruction;
-use crate::Derive::Editor::Project::Expression::Intrinsic::Enum as Intrinsic;
-use crate::Derive::Editor::Project::Expression::Logic::Enum as Logic;
-use crate::Derive::Editor::Project::Model::RecordField::Struct as RecordField;
-
-use crate::Derive::Editor::Lower::Contract::Scope::Struct;
-
-use crate::Derive::Editor::Lower::Contract::Number::Const as Number;
-
-use crate::Derive::Editor::Lower::Expression::Combine::Fn as Combine;
-
-use crate::Derive::Editor::Lower::Expression::Construct::Fn as Construct;
-
-use crate::Derive::Editor::Lower::Expression::Record::Fn as Record;
-
-use crate::Derive::Editor::Lower::Operator::Compare::Fn as Compare;
-
 impl Struct {
 	/// The projected type one lowered expression has, if it can be known.
 	pub(crate) fn TypeOf(&self, Expression:&Expression) -> Option<String> {
@@ -157,3 +137,23 @@ impl Struct {
 		}
 	}
 }
+
+use crate::Derive::Editor::Project::Expression::Arithmetic::Enum as Arithmetic;
+use crate::Derive::Editor::Project::Expression::Comparison::Enum as Comparison;
+use crate::Derive::Editor::Project::Expression::Expression::Enum as Expression;
+use crate::Derive::Editor::Project::Expression::Instruction::Enum as Instruction;
+use crate::Derive::Editor::Project::Expression::Intrinsic::Enum as Intrinsic;
+use crate::Derive::Editor::Project::Expression::Logic::Enum as Logic;
+use crate::Derive::Editor::Project::Model::RecordField::Struct as RecordField;
+
+use crate::Derive::Editor::Lower::Contract::Scope::Struct;
+
+use crate::Derive::Editor::Lower::Contract::Number::Const as Number;
+
+use crate::Derive::Editor::Lower::Expression::Combine::Fn as Combine;
+
+use crate::Derive::Editor::Lower::Expression::Construct::Fn as Construct;
+
+use crate::Derive::Editor::Lower::Expression::Record::Fn as Record;
+
+use crate::Derive::Editor::Lower::Operator::Compare::Fn as Compare;

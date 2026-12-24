@@ -22,13 +22,6 @@
 //! Implementation detail: `Head::Const` is the revision read when no end is
 //! named, and `Show::Fn` is used by `Fn` alone.
 
-use std::path::Path;
-
-use crate::{
-	Release::{Bump, Note, Struct},
-	Runtime::Error::{Enum, Result::Type},
-};
-
 pub mod Head;
 
 pub mod Show;
@@ -91,3 +84,10 @@ pub fn Fn(
 		},
 	}
 }
+
+use std::path::Path;
+
+use crate::{
+	Release::{Bump, Note, Struct},
+	Runtime::Error::{Enum, Result::Type},
+};

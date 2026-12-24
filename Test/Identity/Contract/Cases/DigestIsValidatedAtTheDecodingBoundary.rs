@@ -1,7 +1,5 @@
 //! # Test::Identity::Contract::Cases::DigestIsValidatedAtTheDecodingBoundary: Assert serde rejects invalid digest strings and accepts a valid one.
 
-use Identity::Digest;
-
 /// Assert serde rejects invalid digest strings and accepts a valid one.
 #[test]
 fn Fn() {
@@ -24,3 +22,5 @@ fn Fn() {
 		.is_ok()
 	);
 }
+
+use Identity::Digest;

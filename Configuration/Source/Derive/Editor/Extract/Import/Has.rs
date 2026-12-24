@@ -8,8 +8,6 @@
 //!
 //! - One leaf of `Derive::Editor::Extract::Import`; the parent module owns the shared contract.
 
-use crate::Derive::Editor::Extract::Import::Probe::Struct as Probe;
-
 /// Whether one module declares a class with this name.
 ///
 /// An import may name an interface, a constant or a function. Only a class can
@@ -23,3 +21,5 @@ use crate::Derive::Editor::Extract::Import::Probe::Struct as Probe;
 pub fn Fn(Text:&str, Path:&str, Type:&str) -> Result<bool, Vec<String>> {
 	crate::Derive::Editor::Parse::Fn::Fn(Text, Path, Probe { Type })
 }
+
+use crate::Derive::Editor::Extract::Import::Probe::Struct as Probe;

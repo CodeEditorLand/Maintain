@@ -8,8 +8,6 @@
 //!
 //! - One leaf of `Derive::Discard::Extract`; the parent module owns the shared contract.
 
-use crate::Derive::Discard::Project::Record;
-
 /// The one selection pass over the parsed file.
 pub(crate) struct Struct {
 	/// The repository-relative file the call sites were read from.
@@ -21,3 +19,5 @@ pub(crate) struct Struct {
 
 #[path = "Collector/ImplVisit.rs"]
 pub mod ImplVisit;
+
+use crate::Derive::Discard::Project::Record;

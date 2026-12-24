@@ -1,24 +1,5 @@
 //! # Test::Identity::Capture::Snapshot::ANameTheInventoryOmitsIsRefused: Assert a required name the inventory omits is refused with a reason
 
-use std::cell::RefCell;
-
-use Identity::{
-	Capture,
-	Configuration,
-	Coverage,
-	Dependency,
-	Digest,
-	Error,
-	Fingerprint,
-	Inventory,
-	Profile,
-	Schema,
-	Snapshot,
-	Struct,
-};
-
-use crate::Support::Environment::Fn as Environment;
-
 /// Assert a required name the inventory omits is refused with a reason
 /// naming it.
 #[test]
@@ -42,3 +23,22 @@ fn Fn() {
 		Ok(_) => panic!("the reader stated a target the inventory omits"),
 	}
 }
+
+use std::cell::RefCell;
+
+use Identity::{
+	Capture,
+	Configuration,
+	Coverage,
+	Dependency,
+	Digest,
+	Error,
+	Fingerprint,
+	Inventory,
+	Profile,
+	Schema,
+	Snapshot,
+	Struct,
+};
+
+use crate::Support::Environment::Fn as Environment;

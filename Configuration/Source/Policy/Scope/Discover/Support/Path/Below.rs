@@ -8,8 +8,6 @@
 //!
 //! - One leaf of `Policy::Scope::Discover`; the parent module owns the shared contract.
 
-use std::path::{Component, Path};
-
 /// A relative path with forward slashes, as the policy spells one.
 pub fn Fn(Relative:&Path) -> String {
 	let mut Parts:Vec<String> = Vec::new();
@@ -26,3 +24,5 @@ pub fn Fn(Relative:&Path) -> String {
 
 	Parts.join("/")
 }
+
+use std::path::{Component, Path};

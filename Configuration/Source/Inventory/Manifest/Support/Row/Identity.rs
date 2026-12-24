@@ -8,13 +8,6 @@
 //!
 //! - One leaf of `Inventory::Manifest`; the parent module owns the shared contract.
 
-use std::{fs, path::Path};
-
-use crate::{
-	Manifest::Kind,
-	Runtime::Error::{Enum, Result::Type},
-};
-
 /// The row one manifest contributes to the inventory.
 pub fn Fn(
 	Target:&crate::Manifest::Struct,
@@ -47,3 +40,10 @@ pub fn Fn(
 		Version,
 	})
 }
+
+use std::{fs, path::Path};
+
+use crate::{
+	Manifest::Kind,
+	Runtime::Error::{Enum, Result::Type},
+};

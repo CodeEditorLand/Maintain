@@ -38,10 +38,6 @@
 	clippy::unnecessary_lazy_evaluations
 )]
 
-use std::path::PathBuf;
-
-use LibraryMaintain::Derive::Registration::Extract;
-
 /// One exact registration is read, and the module yields many.
 #[test]
 fn ReadsUpstreamRegistrations() {
@@ -122,3 +118,7 @@ fn ReadsUpstreamRegistrations() {
 		"serverServices.ts binds instances; it does not call registerSingleton"
 	);
 }
+
+use std::path::PathBuf;
+
+use LibraryMaintain::Derive::Registration::Extract;

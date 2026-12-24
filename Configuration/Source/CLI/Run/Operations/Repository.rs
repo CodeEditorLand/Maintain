@@ -9,8 +9,6 @@
 //!
 //! - Owns one `CLI::Verb::Enum` arm; the dispatcher is `CLI::Run::Contract::Dispatch::Fn`.
 
-use crate::Runtime::{Error::Result::Type, Root};
-
 /// Inspect or repair the git repositories of the tree.
 pub fn Fn(
 	Operation:crate::Repository::Read::Command::Verb::Enum,
@@ -40,3 +38,5 @@ pub fn Fn(
 
 	crate::Repository::Read::Command::Run::Fn(&Scope, Tree, Operation, DryRun, Name.as_deref())
 }
+
+use crate::Runtime::{Error::Result::Type, Root};

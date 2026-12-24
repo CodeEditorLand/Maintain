@@ -10,8 +10,6 @@
 //!
 //! - A plain data shape; `Write::Fn` and `Observe::Fn` sort by `ID`.
 
-use serde::{Deserialize, Serialize};
-
 /// One observed file.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct Struct {
@@ -23,3 +21,5 @@ pub struct Struct {
 	/// The SHA-256 digest of the file's bytes.
 	pub Digest:String,
 }
+
+use serde::{Deserialize, Serialize};

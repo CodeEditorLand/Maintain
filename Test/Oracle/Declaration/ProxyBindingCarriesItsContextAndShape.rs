@@ -1,9 +1,5 @@
 //! # Test::Oracle::Declaration::ProxyBindingCarriesItsContextAndShape: Assert a proxy binding reports its context, property, proxy and shape.
 
-use std::path::Path;
-
-use LibraryMaintain::Oracle;
-
 /// Assert a proxy binding reports its context, property, proxy and shape.
 #[test]
 fn Fn() {
@@ -19,3 +15,7 @@ fn Fn() {
 
 	assert_eq!(Report.Proxies[0].Shape, "HoverShape");
 }
+
+use std::path::Path;
+
+use LibraryMaintain::Oracle;

@@ -8,12 +8,12 @@
 //!
 //! - One leaf of `Gate::Generation::Discover`; the parent module owns the shared contract.
 
-use std::{
-	collections::{BTreeMap, BTreeSet},
-	path::{Path, PathBuf},
-};
-
 /// Resolve the Land root for one generation check.
 pub fn Fn() -> Result<PathBuf, String> {
 	crate::Runtime::Root::Fn::Fn().map_err(|Each| Each.to_string())
 }
+
+use std::{
+	collections::{BTreeMap, BTreeSet},
+	path::{Path, PathBuf},
+};

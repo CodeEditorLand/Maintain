@@ -1,18 +1,10 @@
 //! # Test::Export::Cases::distribution_script_verbs_are_declared: Assert the distribution verbs are declared `ValueEnum` names and the updater writes the manifest from the configured base URL, refusing an unsigned artefact when no signing key is set.
 
-use crate::Support::Environment::Struct as Environment;
-
 /// Assert the distribution verbs are declared `ValueEnum` names and the
 /// updater writes the manifest from the configured base URL, refusing an
 /// unsigned artefact when no signing key is set.
 #[test]
 fn Fn() {
-	use clap::ValueEnum;
-	use LibraryMaintain::Script::{
-		Contract::Verb::Enum as Verb,
-		Release::Updater,
-	};
-
 	for (Name, Variant) in [
 		("Sign", Verb::Sign),
 		("Notarize", Verb::Notarize),
@@ -139,4 +131,12 @@ fn Fn() {
 	);
 
 	let _ = std::fs::remove_dir_all(&Root);
+
+	use clap::ValueEnum;
+	use LibraryMaintain::Script::{
+		Contract::Verb::Enum as Verb,
+		Release::Updater,
+	};
 }
+
+use crate::Support::Environment::Struct as Environment;

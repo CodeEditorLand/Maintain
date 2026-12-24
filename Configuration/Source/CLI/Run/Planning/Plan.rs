@@ -9,8 +9,6 @@
 //!
 //! - Owns one `CLI::Verb::Enum` arm; the dispatcher is `CLI::Run::Contract::Dispatch::Fn`.
 
-use crate::Runtime::Error::Result::Type;
-
 /// Freeze a resolution into an immutable plan for one variant.
 pub fn Fn(
 	Variant:String,
@@ -96,3 +94,5 @@ pub fn Fn(
 
 	Ok(())
 }
+
+use crate::Runtime::Error::Result::Type;

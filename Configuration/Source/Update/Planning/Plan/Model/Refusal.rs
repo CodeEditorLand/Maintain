@@ -15,8 +15,6 @@
 //! - Does not judge the policy; `Reason` states the rule and what would allow
 //!   it.
 
-use std::path::PathBuf;
-
 /// One entry the pass saw and did not touch, with the reason.
 #[derive(Debug, Clone)]
 pub struct Struct {
@@ -29,3 +27,5 @@ pub struct Struct {
 	/// Which rule refused the entry, and what it would need to allow it.
 	pub Reason:String,
 }
+
+use std::path::PathBuf;

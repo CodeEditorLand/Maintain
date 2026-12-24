@@ -1,5 +1,43 @@
 //! # Build::Resolution::Route::Overlay::All_Overlays: Map every overlay onto its Route/Variant row (none discarded, including the
 
+/// Map every overlay onto its Route/Variant row (none discarded, including the
+/// `Production.<Base>` sibling files).
+///
+/// # Errors
+///
+/// Returns `Enum::Refused` when the Route record cannot be parsed.
+pub fn Fn(LandRoot:&Path) -> Type<Vec<Overlay_Row>> {
+	let Tables = Tables(LandRoot)?;
+
+	let mut Names:Vec<String> =
+		Tables.Overlays.iter().map(|Each| Each.Name.clone()).collect();
+
+	for Entry in &Tables.Overlays {
+		let Sibling = format!("Production.{}", Entry.Name);
+
+		if !Names.contains(&Sibling) && Entry.Name != "Production" {
+			Names.push(Sibling);
+		}
+	}
+
+	Names.sort();
+
+	let mut Out:Vec<Overlay_Row> = Vec::new();
+
+	for Name in Names {
+		let (Preset, Row) =
+			Resolve_Overlay(&Tables, &Name).ok_or_else(|| {
+				Enum::Refused(format!(
+					"{RECORD}: overlay {Name} does not resolve"
+				))
+			})?;
+
+		Out.push(Overlay_Row { Overlay:Name, Preset, Row });
+	}
+
+	Ok(Out)
+}
+
 use std::{path::Path, sync::OnceLock};
 use crate::Runtime::Error::{Enum, Result::Type};
 
@@ -39,41 +77,3 @@ use crate::Build::Resolution::Route::Overlay::For_Overlay::Fn as For_Overlay;
 use crate::Build::Resolution::Route::Output::Env_Pairs::Fn as Env_Pairs;
 use crate::Build::Resolution::Route::Output::Summary::Fn as Summary;
 use crate::Build::Resolution::Route::Parse::Tables::Fn as Tables;
-
-/// Map every overlay onto its Route/Variant row (none discarded, including the
-/// `Production.<Base>` sibling files).
-///
-/// # Errors
-///
-/// Returns `Enum::Refused` when the Route record cannot be parsed.
-pub fn Fn(LandRoot:&Path) -> Type<Vec<Overlay_Row>> {
-	let Tables = Tables(LandRoot)?;
-
-	let mut Names:Vec<String> =
-		Tables.Overlays.iter().map(|Each| Each.Name.clone()).collect();
-
-	for Entry in &Tables.Overlays {
-		let Sibling = format!("Production.{}", Entry.Name);
-
-		if !Names.contains(&Sibling) && Entry.Name != "Production" {
-			Names.push(Sibling);
-		}
-	}
-
-	Names.sort();
-
-	let mut Out:Vec<Overlay_Row> = Vec::new();
-
-	for Name in Names {
-		let (Preset, Row) =
-			Resolve_Overlay(&Tables, &Name).ok_or_else(|| {
-				Enum::Refused(format!(
-					"{RECORD}: overlay {Name} does not resolve"
-				))
-			})?;
-
-		Out.push(Overlay_Row { Overlay:Name, Preset, Row });
-	}
-
-	Ok(Out)
-}

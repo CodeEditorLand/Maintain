@@ -8,8 +8,6 @@
 //!
 //! - One leaf of `Derive::Implementation::Record::State`; the parent module owns the shared contract.
 
-use serde::{Deserialize, Serialize};
-
 /// One active change and the paths it owns.
 #[derive(Clone, Serialize, Deserialize)]
 pub struct Struct {
@@ -28,3 +26,5 @@ pub struct Struct {
 	/// The ledger areas the task affects.
 	pub Affects:Vec<String>,
 }
+
+use serde::{Deserialize, Serialize};

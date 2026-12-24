@@ -1,7 +1,5 @@
 //! # Query::Demand::Evaluation::NoImports::ImplVisit: refuse a module that carries an import
 
-use crate::Derive::Editor::Parse::Visit::Trait as Visit;
-
 impl Visit<()> for super::Struct {
 	fn Fn(
 		&self,
@@ -21,3 +19,5 @@ impl Visit<()> for super::Struct {
 		}
 	}
 }
+
+use crate::Derive::Editor::Parse::Visit::Trait as Visit;

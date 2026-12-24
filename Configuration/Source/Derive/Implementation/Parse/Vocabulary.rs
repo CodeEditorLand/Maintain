@@ -8,11 +8,6 @@
 //!
 //! - One leaf of `Derive::Implementation::Parse`; the parent module owns the shared contract.
 
-use std::{
-	collections::{BTreeMap, BTreeSet},
-	path::{Path, PathBuf},
-};
-
 
 /// Read `pub const <Name>: &str = "<value>"` rows into a name -> value map.
 pub(crate) fn Fn(Text:&str) -> BTreeMap<String, String> {
@@ -56,3 +51,8 @@ pub(crate) fn Fn(Text:&str) -> BTreeMap<String, String> {
 
 	Out
 }
+
+use std::{
+	collections::{BTreeMap, BTreeSet},
+	path::{Path, PathBuf},
+};

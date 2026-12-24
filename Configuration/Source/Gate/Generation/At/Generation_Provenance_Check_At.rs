@@ -8,11 +8,6 @@
 //!
 //! - One leaf of `Gate::Generation::At`; the parent module owns the shared contract.
 
-use std::{
-	collections::{BTreeMap, BTreeSet},
-	path::{Path, PathBuf},
-};
-
 /// The generation provenance check at an explicit root: every generated
 /// `.rs`/`.ts`/`.md` output outside `Target/` carries the producer banner;
 /// section-spliced authored files are skipped.
@@ -70,3 +65,8 @@ pub fn Fn(LandRoot:&Path) -> Result<(), String> {
 
 	Ok(())
 }
+
+use std::{
+	collections::{BTreeMap, BTreeSet},
+	path::{Path, PathBuf},
+};

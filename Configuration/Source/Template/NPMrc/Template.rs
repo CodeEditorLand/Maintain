@@ -1,10 +1,5 @@
 //! # Template::NPMrc::Template: render the canonical `.npmrc` as one Topcoat view
 
-use topcoat::{
-	context::Cx,
-	view::{Unescaped, View, view},
-};
-
 /// Render the canonical `.npmrc` as one Topcoat view.
 pub fn Fn() -> impl View + use<> {
 	let cx = Cx::new();
@@ -18,3 +13,8 @@ pub fn Fn() -> impl View + use<> {
 		}
 	}
 }
+
+use topcoat::{
+	context::Cx,
+	view::{Unescaped, View, view},
+};

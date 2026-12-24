@@ -1,8 +1,5 @@
 //! # Test::Export::Cases::every_export_hook_has_a_handler_arm: Assert every declared export hook resolves to a handler and a one-step plan reaches that handler through the runner, while `retire` and an unknown hook have none.
 
-use LibraryMaintain::Build::Driver::Export::Pipeline::Handler_For::Fn as Handler_For;
-use LibraryMaintain::Build::Driver::Export::Pipeline::Run::Fn as Run;
-
 /// Assert every declared export hook resolves to a handler and a one-step
 /// plan reaches that handler through the runner, while `retire` and an
 /// unknown hook have none.
@@ -57,3 +54,6 @@ fn Fn() {
 
 	let _ = std::fs::remove_dir_all(&Root);
 }
+
+use LibraryMaintain::Build::Driver::Export::Pipeline::Handler_For::Fn as Handler_For;
+use LibraryMaintain::Build::Driver::Export::Pipeline::Run::Fn as Run;

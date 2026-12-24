@@ -1,10 +1,5 @@
 //! # Test::Substitute::Support::Context: The fixture context handed to the handlers: node and browser/common
 
-use std::path::PathBuf;
-
-use bbtree::unsync::BBTreeMap;
-use LibraryMaintain::Build::Driver::Substitute;
-
 /// The fixture context handed to the handlers: node and browser/common
 /// consumers for `terminalService@vs/terminal.ts`.
 pub(crate) fn Fn() -> Substitute::Contract::Context::Struct {
@@ -38,3 +33,8 @@ pub(crate) fn Fn() -> Substitute::Contract::Context::Struct {
 		Symbol:String::from("ITerminalService"),
 	}
 }
+
+use std::path::PathBuf;
+
+use bbtree::unsync::BBTreeMap;
+use LibraryMaintain::Build::Driver::Substitute;

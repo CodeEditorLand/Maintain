@@ -1,7 +1,5 @@
 //! # Run::Values::Environment::Merge::Resolve::MergeShellEnvironment: the second layer
 
-use std::collections::HashMap;
-
 /// Merge the shell variables the build system owns, the second layer.
 pub(crate) fn Fn(Environment:&mut HashMap<String, String>) {
 	for Variable in super::ShellVariables::Const
@@ -19,3 +17,5 @@ pub(crate) fn Fn(Environment:&mut HashMap<String, String>) {
 		}
 	}
 }
+
+use std::collections::HashMap;

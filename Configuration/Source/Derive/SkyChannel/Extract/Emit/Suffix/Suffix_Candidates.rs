@@ -11,8 +11,6 @@
 //! - One leaf of `Derive::SkyChannel::Extract::Emit::Suffix`; the parent
 //!   module owns the shared contract.
 
-use crate::Derive::SkyChannel::Extract::Emit::Suffix::Add_Suffix_Token::Fn as Add_Suffix_Token;
-
 /// The suffix candidates one string literal can name: every word-like token
 /// (prose and doc comments included) after a `sky://<group>/` prefix or after
 /// its last `.`, `:` or `/` separator, plus its kebab-case spelling.
@@ -39,3 +37,5 @@ pub(crate) fn Fn(Text:&str) -> Vec<String> {
 
 	Out
 }
+
+use crate::Derive::SkyChannel::Extract::Emit::Suffix::Add_Suffix_Token::Fn as Add_Suffix_Token;

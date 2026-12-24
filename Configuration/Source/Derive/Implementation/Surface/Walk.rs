@@ -8,11 +8,6 @@
 //!
 //! - One leaf of `Derive::Implementation::Surface`; the parent module owns the shared contract.
 
-use std::{
-	collections::{BTreeMap, BTreeSet},
-	path::{Path, PathBuf},
-};
-
 
 /// Walk one directory tree collecting `.rs` surface files.
 pub(crate) fn Fn(
@@ -57,3 +52,8 @@ pub(crate) fn Fn(
 
 	Ok(())
 }
+
+use std::{
+	collections::{BTreeMap, BTreeSet},
+	path::{Path, PathBuf},
+};

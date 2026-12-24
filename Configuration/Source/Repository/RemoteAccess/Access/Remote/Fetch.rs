@@ -18,8 +18,6 @@
 //! - Does not update `refs/remotes/<Remote>/HEAD` when the advertisement names
 //!   no `refs/heads/` branch or the link already resolves.
 
-use crate::Repository::RemoteAccess::Auth::Credentials;
-
 /// Fetch the given refspecs from one remote.
 ///
 /// # Errors
@@ -76,3 +74,5 @@ pub fn Fn(
 
 	Ok(())
 }
+
+use crate::Repository::RemoteAccess::Auth::Credentials;

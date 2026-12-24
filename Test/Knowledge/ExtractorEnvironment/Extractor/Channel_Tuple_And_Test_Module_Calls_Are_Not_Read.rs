@@ -1,21 +1,5 @@
 //! # Test::Knowledge::ExtractorEnvironment::Extractor::Channel_Tuple_And_Test_Module_Calls_Are_Not_Read: Derive::Channel::Extract::Call Limits: it descends only into `Item::Fn` and
 
-use std::path::PathBuf;
-
-use LibraryMaintain::Derive::{
-	Channel::Extract as ChannelExtract,
-	Command::Extract as CommandExtract,
-	Define::Extract as DefineExtract,
-	Diff::Extract as DiffExtract,
-	Discard::Extract as DiscardExtract,
-	Handler::Extract as HandlerExtract,
-	Registration::Extract as RegistrationExtract,
-	Runtime::{Extract as RuntimeExtract, Resolve},
-	SkyChannel::Extract as SkyChannelExtract,
-	Stub::Extract as StubExtract,
-	Track::{Extract as TrackExtract, Project::Predicate},
-};
-
 /// Derive::Channel::Extract::Call Limits: it descends only into `Item::Fn` and
 /// `Item::Impl` methods and does not walk tuple expressions or nested modules.
 /// A synthetic module shows the direct call is read while the tuple-returning
@@ -64,3 +48,19 @@ fn Fn() {
 		"the nested test module's call would be read once modules are walked"
 	);
 }
+
+use std::path::PathBuf;
+
+use LibraryMaintain::Derive::{
+	Channel::Extract as ChannelExtract,
+	Command::Extract as CommandExtract,
+	Define::Extract as DefineExtract,
+	Diff::Extract as DiffExtract,
+	Discard::Extract as DiscardExtract,
+	Handler::Extract as HandlerExtract,
+	Registration::Extract as RegistrationExtract,
+	Runtime::{Extract as RuntimeExtract, Resolve},
+	SkyChannel::Extract as SkyChannelExtract,
+	Stub::Extract as StubExtract,
+	Track::{Extract as TrackExtract, Project::Predicate},
+};

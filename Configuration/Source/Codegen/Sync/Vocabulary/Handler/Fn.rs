@@ -26,13 +26,6 @@
 //!   with neither fails generation instead of keeping a path-derived wire.
 //! - Does not verify the router dispatches a derived wire name.
 
-use std::path::{Path, PathBuf};
-
-use crate::{
-	Derive::Handler::Project::Handler as Record,
-	Runtime::Error::{Enum, Result::Type},
-};
-
 /// Render the handler registry from the derived handler facts.
 ///
 /// # Errors
@@ -83,3 +76,10 @@ pub fn Fn(LandRoot:&Path) -> Type<super::super::super::Artefact::Struct> {
 		Text:super::Render::Fn(&Found)?,
 	})
 }
+
+use std::path::{Path, PathBuf};
+
+use crate::{
+	Derive::Handler::Project::Handler as Record,
+	Runtime::Error::{Enum, Result::Type},
+};

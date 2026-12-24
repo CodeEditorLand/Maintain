@@ -1,9 +1,5 @@
 //! # Test::Oracle::Declaration::SameFileBaseMembersArriveMarkedInherited: Assert a same-file base resolves and its members arrive as `Inherited`
 
-use std::path::Path;
-
-use LibraryMaintain::Oracle;
-
 /// Assert a same-file base resolves and its members arrive as `Inherited`
 /// without an unresolved obligation.
 #[test]
@@ -26,3 +22,7 @@ fn Fn() {
 	// The base resolved, so it must not also be reported as an obligation.
 	assert!(!Report.Unresolved.iter().any(|Each| Each.contains("BaseShape")));
 }
+
+use std::path::Path;
+
+use LibraryMaintain::Oracle;

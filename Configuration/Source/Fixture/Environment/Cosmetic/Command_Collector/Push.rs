@@ -8,8 +8,6 @@
 //!
 //! - One leaf of `Fixture::Environment::Cosmetic::Command_Collector`; the parent module owns the shared contract.
 
-use super::Struct;
-
 impl<'a> Struct<'a> {
 	/// Record one command row at the 1-based line of `Start`.
 	pub(super) fn Push(&mut self, ID:&str, Start:u32) {
@@ -22,3 +20,5 @@ impl<'a> Struct<'a> {
 		self.Rows.push((ID.to_string(), Some(Line)));
 	}
 }
+
+use super::Struct;

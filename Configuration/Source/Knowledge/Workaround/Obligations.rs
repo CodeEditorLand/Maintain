@@ -1,7 +1,5 @@
 //! # Knowledge::Workaround::Obligations: the obligations the declared workaround causes name
 
-use Store::Workflow::Obligation::Type as Obligation;
-
 /// The obligations the declared workaround causes name.
 pub fn Fn() -> Vec<Obligation> {
 	vec![
@@ -249,3 +247,5 @@ pub fn Fn() -> Vec<Obligation> {
 		},
 	]
 }
+
+use Store::Workflow::Obligation::Type as Obligation;

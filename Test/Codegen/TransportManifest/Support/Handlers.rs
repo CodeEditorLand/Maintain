@@ -1,5 +1,10 @@
 //! # Test::Codegen::TransportManifest::Support::Handlers: The 287 HandlerRegistry rows.
 
+/// The 287 HandlerRegistry rows.
+pub(crate) fn Fn() -> Vec<Extract::Record::Handler::Struct> {
+	Extract::Entry::Handlers::Fn(&crate::Support::Root::Fn()).expect("handler rows")
+}
+
 use std::{
 	collections::{BTreeMap, BTreeSet},
 	path::{Path, PathBuf},
@@ -26,8 +31,3 @@ use LibraryMaintain::{
 		Transport::{Extract, Policy, Project},
 	},
 };
-
-/// The 287 HandlerRegistry rows.
-pub(crate) fn Fn() -> Vec<Extract::Record::Handler::Struct> {
-	Extract::Entry::Handlers::Fn(&crate::Support::Root::Fn()).expect("handler rows")
-}

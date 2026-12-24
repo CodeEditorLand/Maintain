@@ -1,7 +1,5 @@
 //! # Test::GenerationEffect::Cases::Codegen_Generators_Share_One_Write_Stage: Every Codegen generator routes writes and comparisons through one stage.
 
-use std::path::PathBuf;
-
 /// Every Codegen generator routes writes and comparisons through one stage.
 #[test]
 fn Fn() {
@@ -87,3 +85,5 @@ fn Fn() {
 		}
 	}
 }
+
+use std::path::PathBuf;

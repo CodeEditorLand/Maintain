@@ -1,9 +1,5 @@
 //! # Test::Boundary::Boundary::All_Elements_Declare_Boundary: The cross-Element boundary audit passes on the current tree.
 
-use std::path::{Path, PathBuf};
-
-use LibraryMaintain::Boundary;
-
 /// The cross-Element boundary audit passes on the current tree.
 #[test]
 fn Fn() {
@@ -13,3 +9,7 @@ fn Fn() {
 
 	assert!(Detail.contains("17 Elements audited"), "{Detail}");
 }
+
+use std::path::{Path, PathBuf};
+
+use LibraryMaintain::Boundary;

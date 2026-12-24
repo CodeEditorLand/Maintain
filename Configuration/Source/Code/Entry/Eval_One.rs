@@ -11,8 +11,6 @@
 //!
 //! - One leaf of `Code::Entry`; the parent module owns the shared contract.
 
-use std::path::Path;
-
 /// Evaluate one command/form segment.
 pub(crate) fn Fn(
 	Store:&Path,
@@ -96,3 +94,5 @@ pub(crate) fn Fn(
 
 	Ok(())
 }
+
+use std::path::Path;

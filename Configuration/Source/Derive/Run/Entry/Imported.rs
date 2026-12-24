@@ -8,18 +8,6 @@
 //!
 //! - One leaf of `Derive::Run::Entry`; the parent module owns the shared contract.
 
-use std::path::{Path, PathBuf};
-
-use crate::Derive::Editor::Extract;
-use crate::Derive::Editor::Project::Expression::Expression::Enum as Expression;
-use crate::Derive::Editor::Project::Contract::Fingerprint::Struct as Fingerprint;
-use crate::Derive::Editor::Project::Expression::Instruction::Enum as Instruction;
-use crate::Derive::Editor::Project::Contract::SourceIdentity::Struct as SourceIdentity;
-use crate::Derive::Editor::Project::Contract::Span::Struct as Span;
-use crate::Derive::Editor::Project::Model::Type::Struct as Type;
-
-use crate::Derive::Run::Entry::Record::Fn as Record;
-
 /// The class imports of one module, resolved against its own directory.
 ///
 /// A relative specifier is the only one this resolves: a package import names
@@ -84,3 +72,15 @@ pub(crate) fn Fn(
 
 	Ok(Out)
 }
+
+use std::path::{Path, PathBuf};
+
+use crate::Derive::Editor::Extract;
+use crate::Derive::Editor::Project::Expression::Expression::Enum as Expression;
+use crate::Derive::Editor::Project::Contract::Fingerprint::Struct as Fingerprint;
+use crate::Derive::Editor::Project::Expression::Instruction::Enum as Instruction;
+use crate::Derive::Editor::Project::Contract::SourceIdentity::Struct as SourceIdentity;
+use crate::Derive::Editor::Project::Contract::Span::Struct as Span;
+use crate::Derive::Editor::Project::Model::Type::Struct as Type;
+
+use crate::Derive::Run::Entry::Record::Fn as Record;

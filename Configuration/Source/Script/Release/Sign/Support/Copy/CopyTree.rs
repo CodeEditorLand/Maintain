@@ -1,15 +1,5 @@
 //! # Script::Release::Sign::Support::Copy::CopyTree: Copy one tree, creating every parent directory.
 
-use std::{
-	fs,
-	path::{Path, PathBuf},
-};
-
-use crate::Runtime::{
-	Command,
-	Error::{Enum, Result::Type},
-};
-
 /// Copy one tree, creating every parent directory.
 pub(crate) fn Fn(From:&Path, To:&Path, DryRun:bool) -> Type<()> {
 	println!("sign\tcopy\t{} -> {}", From.display(), To.display());
@@ -20,3 +10,13 @@ pub(crate) fn Fn(From:&Path, To:&Path, DryRun:bool) -> Type<()> {
 		false => crate::Script::Release::Sign::Support::Copy::CopyEach::Fn(From, To),
 	}
 }
+
+use std::{
+	fs,
+	path::{Path, PathBuf},
+};
+
+use crate::Runtime::{
+	Command,
+	Error::{Enum, Result::Type},
+};

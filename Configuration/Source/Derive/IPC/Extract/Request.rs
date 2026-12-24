@@ -8,8 +8,6 @@
 //!
 //! - One leaf of `Derive::IPC::Extract`; the parent module owns the shared contract.
 
-use crate::Derive::IPC::Extract::Constant::Fn as Constant;
-
 /// What one extraction is asked for.
 pub struct Struct<'a> {
 	/// The exact source text that was read.
@@ -27,3 +25,5 @@ pub struct Struct<'a> {
 	/// The method to extract.
 	pub Method:&'a str,
 }
+
+use crate::Derive::IPC::Extract::Constant::Fn as Constant;

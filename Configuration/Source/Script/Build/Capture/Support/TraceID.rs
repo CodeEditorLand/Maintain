@@ -1,17 +1,5 @@
 //! # Script::Build::Capture::Support::TraceID: A per-run trace id: sixteen random bytes as thirty-two hex digits.
 
-use std::{fs, io::Read, path::Path};
-
-use bbtree::unsync::BBTreeMap;
-
-use crate::{
-	Codegen::Product,
-	Runtime::{
-		Command,
-		Error::{Enum, Result::Type},
-	},
-};
-
 /// A per-run trace id: sixteen random bytes as thirty-two hex digits.
 pub(crate) fn Fn() -> String {
 	let mut Bytes = [0u8; 16];
@@ -37,3 +25,15 @@ pub(crate) fn Fn() -> String {
 
 	crate::Script::Build::Capture::Support::Hex::Fn(Seed.as_bytes())
 }
+
+use std::{fs, io::Read, path::Path};
+
+use bbtree::unsync::BBTreeMap;
+
+use crate::{
+	Codegen::Product,
+	Runtime::{
+		Command,
+		Error::{Enum, Result::Type},
+	},
+};

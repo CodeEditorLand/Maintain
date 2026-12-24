@@ -28,13 +28,6 @@ pub mod Open;
 
 pub mod Read;
 
-use std::cell::RefCell;
-
-use bbtree::unsync::BBTreeMap;
-use git2::{Oid, Repository};
-
-use super::Evaluation::SourceInput;
-
 /// One pinned upstream repository and its memoized lowerings.
 pub struct Struct {
 	/// The opened upstream repository.
@@ -49,3 +42,10 @@ pub struct Struct {
 	/// The interned source inputs, keyed by `(scope, type)`.
 	Inputs:RefCell<BBTreeMap<(String, String), SourceInput::Struct>>,
 }
+
+use std::cell::RefCell;
+
+use bbtree::unsync::BBTreeMap;
+use git2::{Oid, Repository};
+
+use super::Evaluation::SourceInput;

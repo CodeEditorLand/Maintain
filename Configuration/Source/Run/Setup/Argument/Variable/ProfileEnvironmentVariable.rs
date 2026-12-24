@@ -1,5 +1,8 @@
 //! # Run::Setup::Argument::Variable::ProfileEnvironmentVariable: The variable naming the profile.
 
+/// The variable naming the profile.
+pub(crate) const Const:&str = "RUN_PROFILE";
+
 use std::path::PathBuf;
 
 use clap::Parser;
@@ -16,6 +19,3 @@ use crate::{
 		},
 	},
 };
-
-/// The variable naming the profile.
-pub(crate) const Const:&str = "RUN_PROFILE";

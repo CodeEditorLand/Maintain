@@ -1,5 +1,15 @@
 //! # Build::Resolution::Route::Table::Overlay_Row: One overlay mapped onto a Route/Variant row (or tier-only).
 
+/// One overlay mapped onto a Route/Variant row (or tier-only).
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct Struct {
+	pub Overlay:String,
+
+	pub Preset:Option<String>,
+
+	pub Row:Option<Route_Row>,
+}
+
 use std::{path::Path, sync::OnceLock};
 use crate::Runtime::Error::{Enum, Result::Type};
 
@@ -39,13 +49,3 @@ use crate::Build::Resolution::Route::Overlay::All_Overlays::Fn as All_Overlays;
 use crate::Build::Resolution::Route::Output::Env_Pairs::Fn as Env_Pairs;
 use crate::Build::Resolution::Route::Output::Summary::Fn as Summary;
 use crate::Build::Resolution::Route::Parse::Tables::Fn as Tables;
-
-/// One overlay mapped onto a Route/Variant row (or tier-only).
-#[derive(Debug, Clone, PartialEq, Eq)]
-pub struct Struct {
-	pub Overlay:String,
-
-	pub Preset:Option<String>,
-
-	pub Row:Option<Route_Row>,
-}

@@ -10,12 +10,6 @@
 //! - One leaf of `Intake::Record::Client`; the parent module owns the shared
 //!   contract.
 
-use std::path::PathBuf;
-
-use crate::Contract::Result::Type as Result;
-
-use super::Struct;
-
 impl Struct {
 	/// The path a content-addressed record lives at.
 	///
@@ -53,3 +47,9 @@ impl Struct {
 			.join(format!("{}.redb", Identity)))
 	}
 }
+
+use std::path::PathBuf;
+
+use crate::Contract::Result::Type as Result;
+
+use super::Struct;

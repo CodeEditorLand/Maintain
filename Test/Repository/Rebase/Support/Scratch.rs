@@ -1,10 +1,5 @@
 //! # Test::Repository::Rebase::Support::Scratch: A fresh scratch directory for one test.
 
-use std::{
-	fs,
-	path::{Path, PathBuf},
-};
-
 /// A fresh scratch directory for one test.
 pub(crate) fn Fn(Name:&str) -> PathBuf {
 	let At = std::env::temp_dir().join(format!(
@@ -19,3 +14,8 @@ pub(crate) fn Fn(Name:&str) -> PathBuf {
 
 	At
 }
+
+use std::{
+	fs,
+	path::{Path, PathBuf},
+};

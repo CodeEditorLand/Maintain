@@ -5,9 +5,6 @@
 //! - `Struct`: the rendered mirror and the channel rows the warning pass
 //!   prints.
 
-use crate::Codegen::Sync::Artefact;
-use crate::Derive::SkyChannel::Project::Channel;
-
 /// The rendered mirror and the channel rows the warning pass prints.
 pub struct Struct {
 	/// The rendered `SkyChannels.ts` artefact.
@@ -16,3 +13,6 @@ pub struct Struct {
 	/// The joined channel rows, in wire-name order.
 	pub Channels:Vec<Channel::Struct>,
 }
+
+use crate::Codegen::Sync::Artefact;
+use crate::Derive::SkyChannel::Project::Channel;

@@ -22,16 +22,6 @@
 //! Because: the blank-line rule belongs to the canonical style, so this
 //! module owns only the file boundary.
 
-use std::{
-	fs,
-	path::{Component, Path},
-};
-
-use crate::{
-	Format::{Outcome, Target},
-	Runtime::Error::Result::Type,
-};
-
 mod Owned;
 
 mod Keep;
@@ -69,3 +59,13 @@ pub fn Fn(Target:&Target::Struct) -> Type<Option<Outcome::Struct>> {
 
 	Ok(Some(Outcome::Struct::Changed(Target)))
 }
+
+use std::{
+	fs,
+	path::{Component, Path},
+};
+
+use crate::{
+	Format::{Outcome, Target},
+	Runtime::Error::Result::Type,
+};

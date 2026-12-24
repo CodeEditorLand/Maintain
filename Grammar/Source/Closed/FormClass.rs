@@ -8,8 +8,6 @@
 //!
 //! - One leaf of `Grammar::Closed`; the parent module owns the shared contract.
 
-use syn::Ident;
-
 pub(crate) mod Parse;
 
 /// One class of closed forms: `Class("name" => "help", ...)`.
@@ -20,3 +18,5 @@ pub(crate) struct Struct {
 	/// Each form name paired with its help text, in source order.
 	pub(crate) Rows:Vec<(String, String)>,
 }
+
+use syn::Ident;

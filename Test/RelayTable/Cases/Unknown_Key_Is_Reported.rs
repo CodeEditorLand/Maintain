@@ -1,12 +1,5 @@
 //! # Test::RelayTable::Cases::Unknown_Key_Is_Reported: Unknown_Key_Is_Reported
 
-use std::{
-	collections::{BTreeMap, BTreeSet},
-	path::{Path, PathBuf},
-};
-
-use LibraryMaintain::Derive::Relay;
-
 #[test]
 fn Fn() {
 	let Table = Relay::Record::Table::Struct {
@@ -55,3 +48,10 @@ fn Fn() {
 
 	assert_eq!(Report.Evidence[0].1, "Route:fs.readFile".to_string());
 }
+
+use std::{
+	collections::{BTreeMap, BTreeSet},
+	path::{Path, PathBuf},
+};
+
+use LibraryMaintain::Derive::Relay;

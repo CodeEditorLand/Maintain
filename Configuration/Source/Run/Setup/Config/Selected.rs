@@ -1,7 +1,5 @@
 //! # Run::Setup::Config::Selected: the workbench the explicit flag names
 
-use super::Struct;
-
 impl Struct {
 	/// The workbench the explicit flag names, or the first one enabled.
 	pub fn Selected(&self) -> Option<String> {
@@ -31,3 +29,5 @@ impl Struct {
 		None
 	}
 }
+
+use super::Struct;

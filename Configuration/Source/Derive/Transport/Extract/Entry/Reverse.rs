@@ -9,15 +9,6 @@
 //! - One leaf of `Derive::Transport::Extract::Entry`; the parent module owns
 //!   the shared contract.
 
-use std::path::Path;
-
-use crate::Derive::Editor::Parse;
-use crate::Derive::Transport::Extract::Path::Reverse::Const as ReversePath;
-use crate::Derive::Transport::Extract::Record::Reverse::Struct as Reverse;
-use crate::Derive::Transport::Extract::Record::ReverseExtractor::Struct as ReverseExtractor;
-use crate::Derive::Transport::Extract::Source::Read::Fn as Read;
-use crate::Runtime::Error::{Enum, Result::Type};
-
 /// Read the generated reverse route rows through OXC.
 ///
 /// # Errors
@@ -31,3 +22,12 @@ pub fn Fn(LandRoot:&Path) -> Type<Vec<Reverse>> {
 		Enum::Manifest(format!("transport: {}", Errors.join("; ")))
 	})
 }
+
+use std::path::Path;
+
+use crate::Derive::Editor::Parse;
+use crate::Derive::Transport::Extract::Path::Reverse::Const as ReversePath;
+use crate::Derive::Transport::Extract::Record::Reverse::Struct as Reverse;
+use crate::Derive::Transport::Extract::Record::ReverseExtractor::Struct as ReverseExtractor;
+use crate::Derive::Transport::Extract::Source::Read::Fn as Read;
+use crate::Runtime::Error::{Enum, Result::Type};

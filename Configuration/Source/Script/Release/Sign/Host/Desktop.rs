@@ -1,15 +1,5 @@
 //! # Script::Release::Sign::Host::Desktop: The desktop copy the shell made when `CopyToDesktop` was set.
 
-use std::{
-	fs,
-	path::{Path, PathBuf},
-};
-
-use crate::Runtime::{
-	Command,
-	Error::{Enum, Result::Type},
-};
-
 /// The desktop copy the shell made when `CopyToDesktop` was set.
 pub(crate) fn Fn(
 	LandRoot:&Path,
@@ -58,3 +48,13 @@ pub(crate) fn Fn(
 
 	Ok(())
 }
+
+use std::{
+	fs,
+	path::{Path, PathBuf},
+};
+
+use crate::Runtime::{
+	Command,
+	Error::{Enum, Result::Type},
+};

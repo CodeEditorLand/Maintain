@@ -8,15 +8,6 @@
 //!
 //! - One leaf of `Derive::Implementation::Surface`; the parent module owns the shared contract.
 
-use std::{
-	collections::{BTreeMap, BTreeSet},
-	path::{Path, PathBuf},
-};
-
-use crate::Derive::Implementation::Record::State::Row::Struct as Row;
-
-use crate::Derive::Implementation::Record::State::Flight::Struct as Flight;
-
 
 /// Mark every row whose path or manual-tile evidence is inside an active
 /// change scope.
@@ -58,3 +49,12 @@ pub(crate) fn Fn(Rows:&mut [Row], InFlight:&[Flight]) {
 		}
 	}
 }
+
+use std::{
+	collections::{BTreeMap, BTreeSet},
+	path::{Path, PathBuf},
+};
+
+use crate::Derive::Implementation::Record::State::Row::Struct as Row;
+
+use crate::Derive::Implementation::Record::State::Flight::Struct as Flight;

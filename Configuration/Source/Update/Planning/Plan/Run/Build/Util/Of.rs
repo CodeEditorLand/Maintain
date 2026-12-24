@@ -1,5 +1,14 @@
 //! # Update::Planning::Plan::Run::Build::Util::Of: Every manifest of one ecosystem, in discovery order.
 
+/// Every manifest of one ecosystem, in discovery order.
+pub(crate) fn Fn(
+	Targets:&[crate::Manifest::Struct],
+
+	Ecosystem:Kind::Enum,
+) -> Vec<&crate::Manifest::Struct> {
+	Targets.iter().filter(|Target| Target.Kind == Ecosystem).collect()
+}
+
 use std::path::Path;
 
 use bbtree::unsync::BBTreeMap;
@@ -17,12 +26,3 @@ use crate::{
 		},
 	},
 };
-
-/// Every manifest of one ecosystem, in discovery order.
-pub(crate) fn Fn(
-	Targets:&[crate::Manifest::Struct],
-
-	Ecosystem:Kind::Enum,
-) -> Vec<&crate::Manifest::Struct> {
-	Targets.iter().filter(|Target| Target.Kind == Ecosystem).collect()
-}

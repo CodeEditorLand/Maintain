@@ -19,13 +19,6 @@
 //!
 //! Implementation detail: `Render::Fn` is used by `Fn` alone.
 
-use std::fs;
-
-use crate::{
-	Manifest::NPM::File,
-	Runtime::Error::{Enum, Result::Type},
-};
-
 mod Render;
 
 /// Write the file back, and report whether the text changed.
@@ -47,3 +40,10 @@ pub fn Fn(File:&File::Struct) -> Type<bool> {
 
 	Ok(true)
 }
+
+use std::fs;
+
+use crate::{
+	Manifest::NPM::File,
+	Runtime::Error::{Enum, Result::Type},
+};

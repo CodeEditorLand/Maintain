@@ -1,9 +1,5 @@
 //! # Test::Codegen::DTOGenerator::Manifest::MappedAliasesAreEmitted: Every Mapped row appears as a Rust alias in its family's Mountain output.
 
-use std::path::PathBuf;
-
-use LibraryMaintain::{Codegen, Derive};
-
 /// Every Mapped row appears as a Rust alias in its family's Mountain output.
 #[test]
 fn Fn() {
@@ -53,3 +49,7 @@ fn Fn() {
 		);
 	}
 }
+
+use std::path::PathBuf;
+
+use LibraryMaintain::{Codegen, Derive};

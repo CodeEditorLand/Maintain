@@ -10,8 +10,6 @@
 //!
 //! - Owns one Console command arm; the dispatcher is `Console::Dispatch::Fn`.
 
-use std::path::Path;
-
 /// Derive Feature rows from capabilities, routes and schemas and write them
 /// (Feature::Derive).
 pub(crate) fn Fn(
@@ -31,3 +29,5 @@ pub(crate) fn Fn(
 
 	Ok(())
 }
+
+use std::path::Path;

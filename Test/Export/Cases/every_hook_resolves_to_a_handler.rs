@@ -1,7 +1,5 @@
 //! # Test::Export::Cases::every_hook_resolves_to_a_handler: Assert every export hook name resolves to a handler.
 
-use LibraryMaintain::Build::Driver::Export::Pipeline::Handler_For::Fn as Handler_For;
-
 /// Assert every export hook name resolves to a handler.
 #[test]
 fn Fn() {
@@ -15,3 +13,5 @@ fn Fn() {
 		);
 	}
 }
+
+use LibraryMaintain::Build::Driver::Export::Pipeline::Handler_For::Fn as Handler_For;

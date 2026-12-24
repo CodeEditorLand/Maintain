@@ -25,9 +25,6 @@
 //! is the wrong answer, and Land's own decision is the only one a pass may
 //! write.
 
-use bbtree::unsync::BBTreeMap;
-use serde::{Deserialize, Serialize};
-
 /// Where each chained dependency's version comes from.
 #[derive(Debug, Clone, Deserialize, Serialize, schemars::JsonSchema)]
 #[schemars(rename = "Registry")]
@@ -58,3 +55,6 @@ pub struct Struct {
 	#[serde(default)]
 	pub Comment:Option<String>,
 }
+
+use bbtree::unsync::BBTreeMap;
+use serde::{Deserialize, Serialize};

@@ -15,7 +15,7 @@
 
 pub mod Drop;
 
-use std::sync::atomic::AtomicUsize;
-
 /// Releases one directory's slot in `Pending`, even on an unwind.
 pub(super) struct Struct<'A>(pub(super) &'A AtomicUsize);
+
+use std::sync::atomic::AtomicUsize;

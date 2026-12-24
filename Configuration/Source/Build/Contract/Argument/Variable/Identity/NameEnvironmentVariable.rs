@@ -1,5 +1,8 @@
 //! # Build::Contract::Argument::Variable::Identity::NameEnvironmentVariable: The variable naming the base product name.
 
+/// The variable naming the base product name.
+pub(crate) const Const:&str = "MOUNTAIN_ORIGINAL_BASE_NAME";
+
 use clap::Parser;
 
 use crate::Build::{
@@ -29,6 +32,3 @@ use crate::Build::Contract::Argument::Variable::Build::CargoFeaturesEnvironmentV
 use crate::Build::Contract::Argument::Variable::Build::DependencyEnvironmentVariable::Const as DependencyEnvironmentVariable;
 use crate::Build::Contract::Argument::Variable::Node::NodeEnvironmentVariable::Const as NodeEnvironmentVariable;
 use crate::Build::Contract::Argument::Variable::Node::NodeVersionEnvironmentVariable::Const as NodeVersionEnvironmentVariable;
-
-/// The variable naming the base product name.
-pub(crate) const Const:&str = "MOUNTAIN_ORIGINAL_BASE_NAME";

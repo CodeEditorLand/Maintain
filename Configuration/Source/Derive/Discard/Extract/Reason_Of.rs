@@ -8,8 +8,6 @@
 //!
 //! - One leaf of `Derive::Discard::Extract`; the parent module owns the shared contract.
 
-use crate::Derive::Discard::Extract::Path_Ends::Fn as Path_Ends;
-
 /// The reason literal when one call is a `Discard::Ack(Reason::New("..."))`.
 pub(crate) fn Fn(Node:&syn::ExprCall) -> Option<String> {
 	let Func = match &*Node.func {
@@ -52,3 +50,5 @@ pub(crate) fn Fn(Node:&syn::ExprCall) -> Option<String> {
 		_ => None,
 	}
 }
+
+use crate::Derive::Discard::Extract::Path_Ends::Fn as Path_Ends;

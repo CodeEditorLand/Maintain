@@ -1,7 +1,5 @@
 //! # Knowledge::Workaround::Rows: the declared workaround rows Maintain authors
 
-use Store::Workflow::Workaround::Type;
-
 /// The declared workaround rows.
 pub fn Fn() -> Vec<Type> {
 	vec![
@@ -432,3 +430,5 @@ pub fn Fn() -> Vec<Type> {
 		},
 	]
 }
+
+use Store::Workflow::Workaround::Type;

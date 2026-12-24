@@ -1,17 +1,5 @@
 //! # Template::Run::Fn: feed every Element's template, project the index, save it
 
-use std::path::Path;
-
-use Evidential::Record::Word::Enum::Enum as Word;
-
-use crate::{
-	Runtime::{
-		Error::{Enum, Result::Type},
-		Report,
-	},
-	Template::{Index, Model, Registry},
-};
-
 /// Feed, project and save the Element index; answer whether it changed.
 ///
 /// # Errors
@@ -149,3 +137,15 @@ pub fn Fn(LandRoot:&Path, DryRun:bool, Out:Option<&Path>) -> Type<bool> {
 			},
 		}))
 }
+
+use std::path::Path;
+
+use Evidential::Record::Word::Enum::Enum as Word;
+
+use crate::{
+	Runtime::{
+		Error::{Enum, Result::Type},
+		Report,
+	},
+	Template::{Index, Model, Registry},
+};

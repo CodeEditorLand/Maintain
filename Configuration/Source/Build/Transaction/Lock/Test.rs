@@ -1,7 +1,5 @@
 //! # Build::Transaction::Lock::Test: the lock tests
 
-	use super::*;
-
 	#[test]
 	fn SecondAcquireIsRefusedUntilTheFirstGuardDrops() {
 		let Root = std::env::temp_dir()
@@ -68,3 +66,5 @@
 
 		let _ = std::fs::remove_dir_all(&Root);
 	}
+
+	use super::*;

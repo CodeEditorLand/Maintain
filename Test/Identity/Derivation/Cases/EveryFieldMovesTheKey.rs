@@ -1,9 +1,5 @@
 //! # Test::Identity::Derivation::Cases::EveryFieldMovesTheKey: Assert moving each of the seven fields changes the fingerprint.
 
-use Identity::{Fingerprint, Schema};
-
-use crate::Support::{Complete::Fn as Complete, Record::Fn as Record};
-
 /// Assert moving each of the seven fields changes the fingerprint.
 #[test]
 fn Fn() {
@@ -61,3 +57,7 @@ fn Fn() {
 		assert_ne!(Fingerprint::Fn(&Each), Key, "{} is in the key", Field);
 	}
 }
+
+use Identity::{Fingerprint, Schema};
+
+use crate::Support::{Complete::Fn as Complete, Record::Fn as Record};

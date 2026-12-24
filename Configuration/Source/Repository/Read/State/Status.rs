@@ -25,13 +25,6 @@
 //! Cohesive mechanism: `Fn` and `Classify::Fn` share the one status
 //! classification; `Classify::Fn` is called only by `Fn`.
 
-use std::path::PathBuf;
-
-use crate::{
-	Repository::Read::State::Change::Kind,
-	Runtime::Error::{Enum, Result::Type},
-};
-
 pub mod Classify {
 	//! # Repository::Read::State::Status::Classify: one class per status bitmask
 	//!
@@ -48,8 +41,6 @@ pub mod Classify {
 	//! - Does not distinguish staged from unstaged within a class; both map to
 	//!   one kind.
 	//! - Does not report a type change as its own kind; it falls to `Modified`.
-
-	use crate::Repository::Read::State::Change::Kind;
 
 	/// Decide which single class a status bitmask reports.
 	pub fn Fn(Bits:git2::Status) -> Kind::Enum {
@@ -79,6 +70,8 @@ pub mod Classify {
 			_ => Kind::Enum::Modified,
 		}
 	}
+
+	use crate::Repository::Read::State::Change::Kind;
 }
 
 /// Collect every change one repository reports, sorted by path.
@@ -120,3 +113,10 @@ pub fn Fn(
 
 	Ok(Changes)
 }
+
+use std::path::PathBuf;
+
+use crate::{
+	Repository::Read::State::Change::Kind,
+	Runtime::Error::{Enum, Result::Type},
+};

@@ -1,19 +1,5 @@
 //! # Test::Build::Variant::Route::RouteTableMatchesSkyShellTable: RouteTableMatchesSkyShellTable
 
-use bbtree::unsync::BBTreeMap;
-use LibraryMaintain::{
-	Build::Resolution::Variant::{
-		Route::{
-			Canonical_Route::Fn as Canonical_Route,
-			Route_Env::Fn as Route_Env,
-			Route_Of::Fn as Route_Of,
-			Shells::Fn as Shells,
-		},
-		Shell::Apply_Shell::Fn as Apply_Shell,
-	},
-	Runtime::Error::Enum,
-};
-
 #[test]
 fn Fn() {
 	let Expected = [
@@ -40,3 +26,17 @@ fn Fn() {
 		assert_eq!(Route_Of(Shell), Route, "shell {Shell} maps to {Route}");
 	}
 }
+
+use bbtree::unsync::BBTreeMap;
+use LibraryMaintain::{
+	Build::Resolution::Variant::{
+		Route::{
+			Canonical_Route::Fn as Canonical_Route,
+			Route_Env::Fn as Route_Env,
+			Route_Of::Fn as Route_Of,
+			Shells::Fn as Shells,
+		},
+		Shell::Apply_Shell::Fn as Apply_Shell,
+	},
+	Runtime::Error::Enum,
+};

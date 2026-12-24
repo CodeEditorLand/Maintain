@@ -19,8 +19,6 @@
 //! keeping it separate from signing makes a platform that signs without
 //! notarizing visible in the file.
 
-use serde::Deserialize;
-
 pub mod MacOS {
 	//! # Configuration::Binary::Notarize::MacOS: the macOS notarization
 	//! settings
@@ -54,8 +52,6 @@ pub mod MacOS {
 	//! variable and the API key is a file path, so no credential value is
 	//! stored in the configuration file.
 
-	use serde::Deserialize;
-
 	/// The macOS notarization settings.
 	#[derive(Debug, Deserialize, Clone)]
 	pub struct Struct {
@@ -83,6 +79,8 @@ pub mod MacOS {
 		#[serde(rename = "issuer")]
 		pub Issuer:Option<String>,
 	}
+
+	use serde::Deserialize;
 }
 
 /// The notarization settings of each platform.
@@ -92,3 +90,5 @@ pub struct Struct {
 	#[serde(rename = "macos")]
 	pub MacOS:Option<MacOS::Struct>,
 }
+
+use serde::Deserialize;

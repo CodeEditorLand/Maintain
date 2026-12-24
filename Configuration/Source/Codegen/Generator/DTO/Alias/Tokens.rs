@@ -5,11 +5,6 @@
 //! - `Fn(Node:&Struct) -> TokenStream`: render one alias node and its children
 //!   as Rust tokens.
 
-use proc_macro2::{Ident, Span, TokenStream};
-use quote::quote;
-
-use super::Node::Struct;
-
 /// Render one alias node and its children as Rust tokens.
 pub fn Fn(Node:&Struct) -> TokenStream {
 	let mut Out = TokenStream::new();
@@ -36,3 +31,8 @@ pub fn Fn(Node:&Struct) -> TokenStream {
 
 	Out
 }
+
+use proc_macro2::{Ident, Span, TokenStream};
+use quote::quote;
+
+use super::Node::Struct;

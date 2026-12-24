@@ -1,9 +1,5 @@
 //! # Test::Infer::Extract::lower_refuses_an_absent_store_and_an_absent_source: Assert the `lower` handler refuses an absent store, then an absent source
 
-use std::path::PathBuf;
-
-use LibraryMaintain::Build::Driver::Infer;
-
 /// Assert the `lower` handler refuses an absent store, then an absent source
 /// module after the store exists.
 #[test]
@@ -58,3 +54,7 @@ fn Fn() {
 
 	let _ = std::fs::remove_dir_all(&Root);
 }
+
+use std::path::PathBuf;
+
+use LibraryMaintain::Build::Driver::Infer;

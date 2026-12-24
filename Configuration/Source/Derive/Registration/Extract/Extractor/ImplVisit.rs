@@ -10,12 +10,6 @@
 //! - One leaf of `Derive::Registration::Extract::Extractor`; the parent module
 //!   owns the shared contract.
 
-use oxc_ast::ast;
-
-use crate::Derive::Registration::Extract::Extractor::Struct;
-use crate::Derive::Registration::Extract::Found::Struct as Found;
-use crate::Derive::Registration::Extract::Walk::Statement::Fn as Statement;
-
 impl crate::Derive::Editor::Parse::Visit::Trait<Found> for Struct {
 	fn Fn(&self, Program:&ast::Program<'_>) -> Result<Found, Vec<String>> {
 		let mut Out = Found { Candidate:0, Records:Vec::new() };
@@ -27,3 +21,9 @@ impl crate::Derive::Editor::Parse::Visit::Trait<Found> for Struct {
 		Ok(Out)
 	}
 }
+
+use oxc_ast::ast;
+
+use crate::Derive::Registration::Extract::Extractor::Struct;
+use crate::Derive::Registration::Extract::Found::Struct as Found;
+use crate::Derive::Registration::Extract::Walk::Statement::Fn as Statement;

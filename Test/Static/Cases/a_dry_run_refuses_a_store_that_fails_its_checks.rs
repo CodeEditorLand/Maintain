@@ -1,8 +1,5 @@
 //! # Test::Static::Cases::a_dry_run_refuses_a_store_that_fails_its_checks: Assert a dry round over a store failing its checks is refused, names the first diagnostic and writes no candidate.
 
-use crate::Support::Fixture::Struct as Fixture;
-use crate::Support::Seed::Fn as Seed;
-
 /// Assert a dry round over a store failing its checks is refused, names the
 /// first diagnostic and writes no candidate.
 #[test]
@@ -29,3 +26,6 @@ fn Fn() {
 		"a dry run writes no candidate"
 	);
 }
+
+use crate::Support::Fixture::Struct as Fixture;
+use crate::Support::Seed::Fn as Seed;

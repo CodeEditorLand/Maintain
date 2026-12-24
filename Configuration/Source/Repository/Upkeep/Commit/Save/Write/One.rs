@@ -1,15 +1,5 @@
 //! # Repository::Upkeep::Commit::Save::Write::One: Save one repository: one commit per directory, then push, then pull.
 
-use std::{env, fs, path::Path};
-
-use bbtree::unsync::BBTreeMap;
-use Evidential::Record::Word::Enum::Enum as Word;
-
-use crate::Runtime::{
-	Error::{Enum, Result::Type},
-	Report,
-};
-
 /// Save one repository: one commit per directory, then push, then pull.
 pub(crate) fn Fn(Target:&crate::Repository::Struct, DryRun:bool) -> Type<()> {
 	let Handle = crate::Repository::Read::Locate::Handle::Fn(Target)?;
@@ -74,3 +64,13 @@ pub(crate) fn Fn(Target:&crate::Repository::Struct, DryRun:bool) -> Type<()> {
 
 	Ok(())
 }
+
+use std::{env, fs, path::Path};
+
+use bbtree::unsync::BBTreeMap;
+use Evidential::Record::Word::Enum::Enum as Word;
+
+use crate::Runtime::{
+	Error::{Enum, Result::Type},
+	Report,
+};

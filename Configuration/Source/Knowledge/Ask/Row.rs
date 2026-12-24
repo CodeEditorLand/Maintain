@@ -9,8 +9,6 @@
 //!
 //! - Does not preserve a stored round; `Round` is always `0`.
 
-use crate::Knowledge::Record;
-
 /// Re-shape one store row into the record the CLI prints, setting `Round` to 0.
 pub(in crate::Knowledge) fn Fn(
 	Each:&Store::Runtime::Publish::Published::Struct,
@@ -31,3 +29,5 @@ pub(in crate::Knowledge) fn Fn(
 		Variant:Each.Variant.clone(),
 	}
 }
+
+use crate::Knowledge::Record;

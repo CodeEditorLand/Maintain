@@ -8,11 +8,6 @@
 //!
 //! - One leaf of `Gate::Generation::Discover`; the parent module owns the shared contract.
 
-use std::{
-	collections::{BTreeMap, BTreeSet},
-	path::{Path, PathBuf},
-};
-
 /// Discover every generator the tree declares:
 /// `Codegen::Engine::All::Operations::Const`, the `Build::Transaction::Mountain` pipeline, the Water Emit
 /// module list and the Exchange custom dialect scan.
@@ -386,3 +381,8 @@ pub fn Fn(
 
 	Ok(Out)
 }
+
+use std::{
+	collections::{BTreeMap, BTreeSet},
+	path::{Path, PathBuf},
+};

@@ -15,10 +15,6 @@
 //! Because: a scan that treats a read failure as an empty catalog reports a
 //! shorter set and the drift check passes on a lie.
 
-use std::{fs, path::Path};
-
-use crate::Runtime::Error::{Enum, Result::Type};
-
 /// Read one required source file.
 ///
 /// # Errors
@@ -28,3 +24,7 @@ pub fn Fn(At:&Path) -> Type<String> {
 	fs::read_to_string(At)
 		.map_err(|Cause| Enum::Manifest(format!("{}: {}", At.display(), Cause)))
 }
+
+use std::{fs, path::Path};
+
+use crate::Runtime::Error::{Enum, Result::Type};

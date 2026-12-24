@@ -9,10 +9,6 @@
 //! - One leaf of `Derive::SkyChannel::Extract`; the parent module owns the
 //!   shared contract.
 
-use bbtree::unsync::BBTreeMap;
-
-use crate::Derive::SkyChannel::Project::{Channel, Emit, Listen};
-
 /// Fold the emitter and listener rows into one row per channel.
 pub fn Fn(
 	Emits:&[Emit::Struct],
@@ -54,3 +50,7 @@ pub fn Fn(
 
 	Found.into_values().collect()
 }
+
+use bbtree::unsync::BBTreeMap;
+
+use crate::Derive::SkyChannel::Project::{Channel, Emit, Listen};

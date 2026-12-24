@@ -10,14 +10,6 @@
 //! - One leaf of `Derive::Track::Extract`; the parent module owns the shared
 //!   contract.
 
-use std::path::Path;
-
-use crate::Derive::Track::Extract::Dispatcher::Function::Fn as Function;
-use crate::Derive::Track::Extract::Dispatcher::Read::Fn as Read;
-use crate::Derive::Track::Extract::Form::Arms::Fn as Arms;
-use crate::Derive::Track::Extract::Form::Forms::Fn as Forms;
-use crate::Derive::Track::Project::Domain;
-
 /// Read one domain's `Matches.rs` and `CreateEffect.rs` leaves and the two
 /// `Fn` functions a domain must carry.
 pub(crate) fn Fn(Base:&Path, Name:&str) -> Result<Domain::Struct, Vec<String>> {
@@ -54,3 +46,11 @@ pub(crate) fn Fn(Base:&Path, Name:&str) -> Result<Domain::Struct, Vec<String>> {
 		Predicate,
 	})
 }
+
+use std::path::Path;
+
+use crate::Derive::Track::Extract::Dispatcher::Function::Fn as Function;
+use crate::Derive::Track::Extract::Dispatcher::Read::Fn as Read;
+use crate::Derive::Track::Extract::Form::Arms::Fn as Arms;
+use crate::Derive::Track::Extract::Form::Forms::Fn as Forms;
+use crate::Derive::Track::Project::Domain;

@@ -1,9 +1,5 @@
 //! # Test::Oracle::Git::GitSourceReadsThePinnedBlobNotTheWorkingTree: Assert the git source reads the pinned commit's sorted blobs and refuses a
 
-use std::path::Path;
-
-use LibraryMaintain::Oracle;
-
 /// Assert the git source reads the pinned commit's sorted blobs and refuses a
 /// path outside the commit; skipped without an upstream checkout.
 #[test]
@@ -51,3 +47,7 @@ fn Fn() {
 	// A path outside the commit is a refusal, never an empty read.
 	assert!(Oracle::Origin::Source::Trait::Read(&Holder, "src/does/not/exist.ts").is_err());
 }
+
+use std::path::Path;
+
+use LibraryMaintain::Oracle;

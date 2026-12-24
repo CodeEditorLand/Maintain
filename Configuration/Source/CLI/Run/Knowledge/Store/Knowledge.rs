@@ -9,8 +9,6 @@
 //!
 //! - Owns one `CLI::Verb::Enum` arm; the dispatcher is `CLI::Run::Contract::Dispatch::Fn`.
 
-use crate::Runtime::{Error::Result::Type, Root};
-
 /// Fill the knowledge store from a fact, or show what it holds.
 pub fn Fn(Ingest:Option<String>, Store:Option<String>, Show:bool) -> Type<()> {
 	let LandRoot = Root::Fn::Fn()?;
@@ -53,3 +51,5 @@ pub fn Fn(Ingest:Option<String>, Store:Option<String>, Show:bool) -> Type<()> {
 
 	Ok(())
 }
+
+use crate::Runtime::{Error::Result::Type, Root};

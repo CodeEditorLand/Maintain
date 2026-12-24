@@ -8,11 +8,6 @@
 //!
 //! - One leaf of `Derive::Implementation::Surface`; the parent module owns the shared contract.
 
-use std::{
-	collections::{BTreeMap, BTreeSet},
-	path::{Path, PathBuf},
-};
-
 
 /// The manual tile file for one surface, when it exists.
 pub(crate) fn Fn(LandRoot:&Path, Surface:&str) -> Option<String> {
@@ -40,3 +35,8 @@ pub(crate) fn Fn(LandRoot:&Path, Surface:&str) -> Option<String> {
 		false => None,
 	}
 }
+
+use std::{
+	collections::{BTreeMap, BTreeSet},
+	path::{Path, PathBuf},
+};

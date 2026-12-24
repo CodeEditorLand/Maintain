@@ -12,8 +12,6 @@
 //! - Does not represent a directory; `Path` is the manifest file.
 //! - Does not count members; the caller counts the rows.
 
-use std::path::PathBuf;
-
 /// One workspace member a release would rewrite.
 #[derive(Debug, Clone)]
 pub struct Struct {
@@ -26,3 +24,5 @@ pub struct Struct {
 	/// The version the manifest holds before the release.
 	pub Version:String,
 }
+
+use std::path::PathBuf;

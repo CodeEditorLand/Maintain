@@ -9,13 +9,13 @@
 //!
 //! - Ignores the store path; reads only the pinned source module.
 
-use std::path::Path;
-
-use crate::Fixture::Environment::Cosmetic::Cosmetic;
-
 /// Appended comment line (cosmetic: facts must stay equal).
 pub fn Fn(_StorePath:&Path, SourceRoot:&Path) -> Result<(), String> {
 	Cosmetic::Fn(SourceRoot, "append-comment", |Text| {
 		format!("{Text}\n// cosmetic poison: comment only\n")
 	})
 }
+
+use std::path::Path;
+
+use crate::Fixture::Environment::Cosmetic::Cosmetic;

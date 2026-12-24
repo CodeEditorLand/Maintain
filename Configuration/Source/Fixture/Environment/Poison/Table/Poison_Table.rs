@@ -8,10 +8,6 @@
 //!
 //! - One leaf of `Fixture::Environment::Poison::Table`; the parent module owns the shared contract.
 
-use std::path::Path;
-
-use crate::Fixture::Environment::Scratch::With_Scratch;
-
 /// Run every poison row over a scratch copy and report `(Name, Kind, Passed)`.
 pub fn Fn(
 	StorePath:&Path,
@@ -34,3 +30,7 @@ pub fn Fn(
 		})
 		.collect()
 }
+
+use std::path::Path;
+
+use crate::Fixture::Environment::Scratch::With_Scratch;

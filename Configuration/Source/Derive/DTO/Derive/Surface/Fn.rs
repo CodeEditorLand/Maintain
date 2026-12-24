@@ -8,55 +8,6 @@
 //!
 //! - One leaf of `Derive::DTO::Derive::Surface`; the parent module owns the shared contract.
 
-use std::{
-	collections::{BTreeMap, BTreeSet},
-	path::{Path, PathBuf},
-};
-
-use syn::{
-	Attribute,
-	Fields,
-	GenericArgument,
-	Item,
-	Lit,
-	LitStr,
-	PathArguments,
-	Type,
-	parse::Parser as _,
-};
-
-use crate::Derive::DTO::Manifest::Family::Struct as Family;
-
-use crate::Derive::DTO::Manifest::Outputs::Struct as Outputs;
-
-use crate::Derive::DTO::Manifest::Classification::Struct as Classification;
-
-use crate::Derive::DTO::Model::Field_Model::Struct as Field_Model;
-
-use crate::Derive::DTO::Model::Variant_Model::Struct as Variant_Model;
-
-use crate::Derive::DTO::Model::Item_Model::Struct as Item_Model;
-
-use crate::Derive::DTO::Model::Family_Model::Struct as Family_Model;
-
-use crate::Derive::DTO::Model::Project::Struct as Project;
-
-use crate::Derive::DTO::Derive::Read::Read_Families::Fn as Read_Families;
-
-use crate::Derive::DTO::Derive::Read::Read_Classification::Fn as Read_Classification;
-
-use crate::Derive::DTO::Raw::Raw_Family::Struct as Raw_Family;
-
-use crate::Derive::DTO::Resolve::Resolve_Type::Fn as Resolve_Type;
-
-use crate::Derive::DTO::Resolve::Find_Manifest_Item::Fn as Find_Manifest_Item;
-
-use crate::Derive::DTO::Parse::Parse_Families::Fn as Parse_Families;
-
-use crate::Derive::DTO::Derive::Read::Collect_Imports::Fn as Collect_Imports;
-
-use crate::Derive::DTO::Derive::Read::Expand_Flatten::Fn as Expand_Flatten;
-
 /// Derive the Common DTO project and the Mountain classification.
 ///
 /// # Errors
@@ -222,3 +173,52 @@ pub fn Fn(LandRoot:&Path) -> Result<Project, String> {
 
 	Ok(Project { Families, Classification })
 }
+
+use std::{
+	collections::{BTreeMap, BTreeSet},
+	path::{Path, PathBuf},
+};
+
+use syn::{
+	Attribute,
+	Fields,
+	GenericArgument,
+	Item,
+	Lit,
+	LitStr,
+	PathArguments,
+	Type,
+	parse::Parser as _,
+};
+
+use crate::Derive::DTO::Manifest::Family::Struct as Family;
+
+use crate::Derive::DTO::Manifest::Outputs::Struct as Outputs;
+
+use crate::Derive::DTO::Manifest::Classification::Struct as Classification;
+
+use crate::Derive::DTO::Model::Field_Model::Struct as Field_Model;
+
+use crate::Derive::DTO::Model::Variant_Model::Struct as Variant_Model;
+
+use crate::Derive::DTO::Model::Item_Model::Struct as Item_Model;
+
+use crate::Derive::DTO::Model::Family_Model::Struct as Family_Model;
+
+use crate::Derive::DTO::Model::Project::Struct as Project;
+
+use crate::Derive::DTO::Derive::Read::Read_Families::Fn as Read_Families;
+
+use crate::Derive::DTO::Derive::Read::Read_Classification::Fn as Read_Classification;
+
+use crate::Derive::DTO::Raw::Raw_Family::Struct as Raw_Family;
+
+use crate::Derive::DTO::Resolve::Resolve_Type::Fn as Resolve_Type;
+
+use crate::Derive::DTO::Resolve::Find_Manifest_Item::Fn as Find_Manifest_Item;
+
+use crate::Derive::DTO::Parse::Parse_Families::Fn as Parse_Families;
+
+use crate::Derive::DTO::Derive::Read::Collect_Imports::Fn as Collect_Imports;
+
+use crate::Derive::DTO::Derive::Read::Expand_Flatten::Fn as Expand_Flatten;

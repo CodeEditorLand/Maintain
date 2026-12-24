@@ -1,18 +1,5 @@
 //! # Update::Execution::Run::Plan::Print: Print the plan one intent decides.
 
-use std::path::Path;
-
-use crate::{
-	Manifest::Kind,
-	Runtime::Error::Result::Type,
-	Update::{
-		Contract::Verb,
-		Execution::{Apply, Show},
-		Inventory::{Tool, Verify},
-		Planning::{Plan, Plan::Model::Intent},
-	},
-};
-
 /// Print the plan one intent decides.
 pub(crate) fn Fn(
 	LandRoot:&Path,
@@ -27,3 +14,16 @@ pub(crate) fn Fn(
 
 	Ok(())
 }
+
+use std::path::Path;
+
+use crate::{
+	Manifest::Kind,
+	Runtime::Error::Result::Type,
+	Update::{
+		Contract::Verb,
+		Execution::{Apply, Show},
+		Inventory::{Tool, Verify},
+		Planning::{Plan, Plan::Model::Intent},
+	},
+};

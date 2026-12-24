@@ -1,19 +1,5 @@
 //! # Knowledge::Round::State: the hash of everything the store holds
 
-use std::path::Path;
-
-use bbtree::unsync::BBTreeMap;
-use Tabular::Storage::Table::{
-	Contract::Service::Service::Const as Service,
-	Structure::Record::{
-		Artefact::Const as Artefact,
-		Claim::Const as Claim,
-	},
-};
-use Identity::Digest;
-
-use crate::Knowledge::ReadOnly;
-
 /// The hash of everything the store holds, sorted so it is order-independent.
 ///
 /// # Errors
@@ -61,3 +47,17 @@ pub fn Fn(Store:&Path) -> Result<String, String> {
 
 	Ok(Digest::Type::Fn(&Bytes).Text().to_string())
 }
+
+use std::path::Path;
+
+use bbtree::unsync::BBTreeMap;
+use Tabular::Storage::Table::{
+	Contract::Service::Service::Const as Service,
+	Structure::Record::{
+		Artefact::Const as Artefact,
+		Claim::Const as Claim,
+	},
+};
+use Identity::Digest;
+
+use crate::Knowledge::ReadOnly;

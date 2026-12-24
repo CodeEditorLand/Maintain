@@ -8,6 +8,18 @@
 //!
 //! - One leaf of `Derive::Editor::Extract::Projection`; the parent module owns the shared contract.
 
+/// The selection pass.
+pub(crate) struct Struct<'a> {
+	/// The class to project.
+	pub(crate) Type:&'a str,
+
+	/// The types another module already contributed.
+	pub(crate) Known:&'a [Type],
+}
+
+#[path = "Extractor/ImplVisit.rs"]
+pub mod ImplVisit;
+
 use crate::Derive::Editor::Lower;
 use crate::Derive::Editor::Parse;
 use crate::Derive::Editor::Project::Contract::Diagnostic::Struct as Diagnostic;
@@ -26,15 +38,3 @@ use crate::Derive::Editor::Project::Contract::SourceIdentity::Struct as SourceId
 use crate::Derive::Editor::Project::Contract::Span::Struct as Span;
 use crate::Derive::Editor::Project::Model::Type::Struct as Type;
 use crate::Derive::Editor::Project::Model::Variant::Struct as Variant;
-
-/// The selection pass.
-pub(crate) struct Struct<'a> {
-	/// The class to project.
-	pub(crate) Type:&'a str,
-
-	/// The types another module already contributed.
-	pub(crate) Known:&'a [Type],
-}
-
-#[path = "Extractor/ImplVisit.rs"]
-pub mod ImplVisit;

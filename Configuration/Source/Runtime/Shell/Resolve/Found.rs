@@ -1,7 +1,5 @@
 //! # Runtime::Shell::Resolve::Found: the resolved shell path, when one is found beyond the bare name
 
-use std::path::PathBuf;
-
 /// The resolved shell path, when one is found beyond the bare name.
 pub(super) fn Fn() -> Option<PathBuf> {
 	#[cfg(windows)]
@@ -24,3 +22,5 @@ pub(super) fn Fn() -> Option<PathBuf> {
 		None
 	}
 }
+
+use std::path::PathBuf;

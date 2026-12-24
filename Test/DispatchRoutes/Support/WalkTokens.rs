@@ -1,11 +1,5 @@
 //! # Test::DispatchRoutes::Support::WalkTokens: Descend macro token groups: parse a group as a block or as match arms and visit the AST; otherwise recurse into its nested groups.
 
-use syn::{Expr, visit::Visit};
-
-use crate::Support::Collector::Struct as Collector;
-use crate::Support::Extracted::Struct as Extracted;
-use crate::Support::LiteralTokens::Fn as LiteralTokens;
-
 /// Descend macro token groups: parse a group as a block or as match arms and
 /// visit the AST; otherwise recurse into its nested groups.
 pub(crate) fn Fn(Tokens:&proc_macro2::TokenStream, Out:&mut Extracted) {
@@ -57,3 +51,9 @@ pub(crate) fn Fn(Tokens:&proc_macro2::TokenStream, Out:&mut Extracted) {
 		Fn(&Stream, Out);
 	}
 }
+
+use syn::{Expr, visit::Visit};
+
+use crate::Support::Collector::Struct as Collector;
+use crate::Support::Extracted::Struct as Extracted;
+use crate::Support::LiteralTokens::Fn as LiteralTokens;

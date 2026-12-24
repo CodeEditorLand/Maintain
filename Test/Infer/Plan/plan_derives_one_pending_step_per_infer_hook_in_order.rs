@@ -1,9 +1,5 @@
 //! # Test::Infer::Plan::plan_derives_one_pending_step_per_infer_hook_in_order: Assert the plan holds one pending digest step per non-retire infer hook
 
-use std::path::PathBuf;
-
-use LibraryMaintain::Build::Driver::Infer;
-
 /// Assert the plan holds one pending digest step per non-retire infer hook
 /// in port order.
 #[test]
@@ -32,3 +28,7 @@ fn Fn() {
 		assert_eq!(Step.Digest.len(), 64);
 	}
 }
+
+use std::path::PathBuf;
+
+use LibraryMaintain::Build::Driver::Infer;

@@ -11,11 +11,6 @@
 //!
 //! - One leaf of `Code::Form`; the parent module owns the shared contract.
 
-use std::collections::VecDeque;
-use std::path::Path;
-
-use bbtree::unsync::{BBTreeMap, BBTreeSet};
-
 /// Walk the meaning graph: from a declaration, follow its extends and the type
 /// names its member signatures mention, up to depth 2, naming every unresolved
 /// reference as a hole.
@@ -135,3 +130,8 @@ pub(crate) fn Fn(Store:&Path, Rest:&str) -> Result<(), String> {
 
 	Ok(())
 }
+
+use std::collections::VecDeque;
+use std::path::Path;
+
+use bbtree::unsync::{BBTreeMap, BBTreeSet};

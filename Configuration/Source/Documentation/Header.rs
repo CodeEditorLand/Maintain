@@ -22,13 +22,6 @@
 //! - A second location: the path is the tree's own `doc/`, never the crate
 //!   root.
 
-use std::path::Path;
-
-use crate::{
-	Documentation::{Policy, Tree},
-	Runtime::Error::{Enum, Result::Type},
-};
-
 /// Write `doc/_headers` into one tree when its bytes differ.
 pub fn Fn(LandRoot:&Path, Directory:&Path) -> Type<()> {
 	let Wanted = match Policy::Fn(LandRoot) {
@@ -54,3 +47,10 @@ pub fn Fn(LandRoot:&Path, Directory:&Path) -> Type<()> {
 		.map(|_| ())
 		.map_err(|Why| Enum::IO(std::io::Error::other(Why)))
 }
+
+use std::path::Path;
+
+use crate::{
+	Documentation::{Policy, Tree},
+	Runtime::Error::{Enum, Result::Type},
+};

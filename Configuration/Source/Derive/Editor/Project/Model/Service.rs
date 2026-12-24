@@ -8,8 +8,6 @@
 //!
 //! - One leaf of `Derive::Editor::Project::Model`; the parent module owns the shared contract.
 
-use serde::{Deserialize, Serialize};
-
 /// One service identity.
 #[derive(Serialize, Deserialize, Clone, Debug, PartialEq)]
 pub struct Struct {
@@ -26,3 +24,5 @@ pub struct Struct {
 	/// `ICommandService`.
 	pub Contract:String,
 }
+
+use serde::{Deserialize, Serialize};

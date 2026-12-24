@@ -43,16 +43,6 @@
 //! would move that state across module boundaries. `Record::Pinned::Fn` is the separate
 //! gitlink commit path `Advance` calls.
 
-use std::{env, fs, path::Path};
-
-use bbtree::unsync::BBTreeMap;
-use Evidential::Record::Word::Enum::Enum as Word;
-
-use crate::Runtime::{
-	Error::{Enum, Result::Type},
-	Report,
-};
-
 pub mod Group;
 
 pub mod Record;
@@ -89,3 +79,13 @@ pub fn Fn(LandRoot:&Path, Whole:bool, DryRun:bool) -> Type<()> {
 
 	Ok(())
 }
+
+use std::{env, fs, path::Path};
+
+use bbtree::unsync::BBTreeMap;
+use Evidential::Record::Word::Enum::Enum as Word;
+
+use crate::Runtime::{
+	Error::{Enum, Result::Type},
+	Report,
+};

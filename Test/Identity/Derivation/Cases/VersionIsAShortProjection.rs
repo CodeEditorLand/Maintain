@@ -1,9 +1,5 @@
 //! # Test::Identity::Derivation::Cases::VersionIsAShortProjection: Assert the version projection uses the short build key prefix.
 
-use Identity::Render;
-
-use crate::Support::Cases::Fn as Cases;
-
 /// Assert the version projection uses the short build key prefix.
 #[test]
 fn Fn() {
@@ -23,3 +19,7 @@ fn Fn() {
 
 	assert!(Each.Build.Text().starts_with("957d875d139f"));
 }
+
+use Identity::Render;
+
+use crate::Support::Cases::Fn as Cases;

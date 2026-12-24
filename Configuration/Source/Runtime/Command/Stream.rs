@@ -26,10 +26,6 @@
 //!   input is inherited.
 //! - Does not enforce a deadline.
 
-use std::{path::Path, process::Stdio};
-
-use crate::Runtime::Error::{Enum, Result::Type};
-
 /// Run a program that owns the console, and return its exit code.
 ///
 /// # Errors
@@ -86,3 +82,7 @@ pub fn Fn(
 
 	Ok(Status.code().unwrap_or(-1))
 }
+
+use std::{path::Path, process::Stdio};
+
+use crate::Runtime::Error::{Enum, Result::Type};

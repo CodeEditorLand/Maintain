@@ -26,15 +26,6 @@
 //! Because: a sweep that leaves repositories on different branches makes the
 //! next verb read a tree that is half one thing and half another.
 
-use std::path::Path;
-
-use Evidential::Record::Word::Enum::Enum as Word;
-
-use crate::Runtime::{
-	Error::{Enum, Result::Type},
-	Report,
-};
-
 /// Put every repository of the tree on `Name`, creating it when absent.
 ///
 /// # Errors
@@ -164,3 +155,12 @@ pub fn Fn(Root:&Path, Whole:bool, Name:&str, DryRun:bool) -> Type<()> {
 
 	Ok(())
 }
+
+use std::path::Path;
+
+use Evidential::Record::Word::Enum::Enum as Word;
+
+use crate::Runtime::{
+	Error::{Enum, Result::Type},
+	Report,
+};

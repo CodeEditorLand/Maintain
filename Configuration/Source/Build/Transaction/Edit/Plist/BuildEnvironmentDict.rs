@@ -1,14 +1,5 @@
 //! # Build::Transaction::Edit::Plist::BuildEnvironmentDict: Build a plist dictionary from environment variable pairs.
 
-use std::{fs, path::Path};
-use bbtree::unsync::BBTreeMap;
-use plist::{Dictionary, Value, XmlWriteOptions};
-use Evidential::Record::Word::Enum::Enum as Word;
-use crate::{Build::Contract::Error::Enum, Runtime::Report};
-
-use self::Fn as BuildEnvironmentDict;
-use crate::Build::Transaction::Edit::Plist::WritePlist::Fn as WritePlist;
-
 /// Build a plist dictionary from environment variable pairs.
 pub(crate) fn Fn(
 	EnvironmentVariables:&BBTreeMap<String, String>,
@@ -21,3 +12,12 @@ pub(crate) fn Fn(
 
 	Dict
 }
+
+use std::{fs, path::Path};
+use bbtree::unsync::BBTreeMap;
+use plist::{Dictionary, Value, XmlWriteOptions};
+use Evidential::Record::Word::Enum::Enum as Word;
+use crate::{Build::Contract::Error::Enum, Runtime::Report};
+
+use self::Fn as BuildEnvironmentDict;
+use crate::Build::Transaction::Edit::Plist::WritePlist::Fn as WritePlist;

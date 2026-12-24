@@ -1,5 +1,10 @@
 //! # Test::Codegen::TransportManifest::Support::Reverse: The 688 reverse rows.
 
+/// The 688 reverse rows.
+pub(crate) fn Fn() -> Vec<Extract::Record::Reverse::Struct> {
+	Extract::Entry::Reverse::Fn(&crate::Support::Root::Fn()).expect("reverse rows")
+}
+
 use std::{
 	collections::{BTreeMap, BTreeSet},
 	path::{Path, PathBuf},
@@ -26,8 +31,3 @@ use LibraryMaintain::{
 		Transport::{Extract, Policy, Project},
 	},
 };
-
-/// The 688 reverse rows.
-pub(crate) fn Fn() -> Vec<Extract::Record::Reverse::Struct> {
-	Extract::Entry::Reverse::Fn(&crate::Support::Root::Fn()).expect("reverse rows")
-}

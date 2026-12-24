@@ -35,10 +35,6 @@
 	clippy::unnecessary_lazy_evaluations
 )]
 
-use std::path::PathBuf;
-
-use LibraryMaintain::Derive::Diff::Extract;
-
 /// The factory exposes exactly these four selectors.
 #[test]
 fn ReadsSelectableBackends() {
@@ -86,3 +82,7 @@ fn ReadsSelectableBackends() {
 		"a member-level count with every member read leaves no gap"
 	);
 }
+
+use std::path::PathBuf;
+
+use LibraryMaintain::Derive::Diff::Extract;

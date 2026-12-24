@@ -10,10 +10,6 @@
 //!
 //! - One leaf of `Intake::Record`; the parent module owns the shared contract.
 
-use std::path::PathBuf;
-
-use crate::Record::Context::Struct as Context;
-
 pub mod Call;
 
 pub mod Cargo;
@@ -43,3 +39,7 @@ pub struct Struct {
 	/// The build identity the client is scoped to.
 	pub Context:Context,
 }
+
+use std::path::PathBuf;
+
+use crate::Record::Context::Struct as Context;

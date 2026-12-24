@@ -8,34 +8,6 @@
 //!
 //! - One leaf of `Derive::Run::Entry`; the parent module owns the shared contract.
 
-use std::path::{Path, PathBuf};
-
-use crate::Derive::Editor::Extract;
-use crate::Derive::Editor::Project::Expression::Expression::Enum as Expression;
-use crate::Derive::Editor::Project::Contract::Fingerprint::Struct as Fingerprint;
-use crate::Derive::Editor::Project::Expression::Instruction::Enum as Instruction;
-use crate::Derive::Editor::Project::Contract::SourceIdentity::Struct as SourceIdentity;
-use crate::Derive::Editor::Project::Contract::Span::Struct as Span;
-use crate::Derive::Editor::Project::Model::Type::Struct as Type;
-
-use crate::Derive::Run::Entry::Resolve::Fn as Resolve;
-
-use crate::Derive::Run::Entry::Imported::Fn as Imported;
-
-use crate::Derive::Run::Entry::Split::Fn as Split;
-
-use crate::Derive::Run::Entry::Record::Fn as Record;
-
-use crate::Derive::Run::Analyse::Closure::Fn as Closure;
-
-use crate::Derive::Run::Fingerprint::Digest::Fn as Digest;
-
-use crate::Derive::Run::Fingerprint::Comments::Fn as Comments;
-
-use crate::Derive::Run::Fingerprint::Behaviour::Fn as Behaviour;
-
-use crate::Derive::Run::Fingerprint::Contract::Fn as Contract;
-
 /// Project one module and write its plan file.
 ///
 /// # Errors
@@ -291,3 +263,31 @@ pub fn Fn(
 		},
 	}
 }
+
+use std::path::{Path, PathBuf};
+
+use crate::Derive::Editor::Extract;
+use crate::Derive::Editor::Project::Expression::Expression::Enum as Expression;
+use crate::Derive::Editor::Project::Contract::Fingerprint::Struct as Fingerprint;
+use crate::Derive::Editor::Project::Expression::Instruction::Enum as Instruction;
+use crate::Derive::Editor::Project::Contract::SourceIdentity::Struct as SourceIdentity;
+use crate::Derive::Editor::Project::Contract::Span::Struct as Span;
+use crate::Derive::Editor::Project::Model::Type::Struct as Type;
+
+use crate::Derive::Run::Entry::Resolve::Fn as Resolve;
+
+use crate::Derive::Run::Entry::Imported::Fn as Imported;
+
+use crate::Derive::Run::Entry::Split::Fn as Split;
+
+use crate::Derive::Run::Entry::Record::Fn as Record;
+
+use crate::Derive::Run::Analyse::Closure::Fn as Closure;
+
+use crate::Derive::Run::Fingerprint::Digest::Fn as Digest;
+
+use crate::Derive::Run::Fingerprint::Comments::Fn as Comments;
+
+use crate::Derive::Run::Fingerprint::Behaviour::Fn as Behaviour;
+
+use crate::Derive::Run::Fingerprint::Contract::Fn as Contract;

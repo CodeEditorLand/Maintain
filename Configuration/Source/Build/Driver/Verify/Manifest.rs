@@ -1,5 +1,16 @@
 //! # Build::Driver::Verify::Manifest: The verification manifest document.
 
+/// The verification manifest document.
+#[derive(Debug, Serialize)]
+pub(crate) struct Struct<'a> {
+	/// The manifest body.
+	#[serde(flatten)]
+	pub(super) Body:Body<'a>,
+
+	/// The digest of the serialised body.
+	pub(super) Digest:String,
+}
+
 use std::{collections::HashMap, fs, path::Path};
 use serde::Serialize;
 use crate::{
@@ -15,14 +26,3 @@ use crate::Build::Driver::Verify::Ipc::Struct as Ipc;
 use crate::Build::Driver::Verify::Body::Struct as Body;
 use crate::Build::Driver::Verify::Fn as Fn;
 use crate::Build::Driver::Verify::Allow_Noop::Fn as Allow_Noop;
-
-/// The verification manifest document.
-#[derive(Debug, Serialize)]
-pub(crate) struct Struct<'a> {
-	/// The manifest body.
-	#[serde(flatten)]
-	pub(super) Body:Body<'a>,
-
-	/// The digest of the serialised body.
-	pub(super) Digest:String,
-}

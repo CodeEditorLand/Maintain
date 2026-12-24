@@ -25,10 +25,6 @@
 //! Implementation detail: `Cap::Const` is the length the list stops at, and
 //! `Resolve::Fn` and `Short::Fn` are used by `Fn` alone.
 
-use std::path::Path;
-
-use crate::Runtime::Error::{Enum, Result::Type};
-
 pub mod Cap;
 
 pub mod Resolve;
@@ -100,3 +96,7 @@ pub fn Fn(LandRoot:&Path, From:Option<&str>, To:&str) -> Type<Vec<String>> {
 
 	Ok(Found)
 }
+
+use std::path::Path;
+
+use crate::Runtime::Error::{Enum, Result::Type};

@@ -8,8 +8,6 @@
 //!
 //! - A plain data shape; `Write::Fn` orders and deduplicates by `ID`.
 
-use serde::{Deserialize, Serialize};
-
 /// One subject the plan selects.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct Struct {
@@ -20,3 +18,5 @@ pub struct Struct {
 	/// What is expected to be observed, or empty when nothing is expected yet.
 	pub Digest:String,
 }
+
+use serde::{Deserialize, Serialize};

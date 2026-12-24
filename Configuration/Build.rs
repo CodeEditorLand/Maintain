@@ -41,8 +41,6 @@
 #[path = "Source/Lexeme.rs"]
 mod Template;
 
-use Compositional::Build::Build::Struct as Build;
-
 fn main() -> Result<(), Box<dyn std::error::Error>> {
 	let mut Directives = Build::New();
 
@@ -73,3 +71,5 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
 
 	Ok(())
 }
+
+use Compositional::Build::Build::Struct as Build;

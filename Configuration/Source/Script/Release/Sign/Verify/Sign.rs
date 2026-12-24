@@ -1,15 +1,5 @@
 //! # Script::Release::Sign::Verify::Sign: The `codesign` step the shell ran.
 
-use std::{
-	fs,
-	path::{Path, PathBuf},
-};
-
-use crate::Runtime::{
-	Command,
-	Error::{Enum, Result::Type},
-};
-
 /// The `codesign` step the shell ran.
 pub(crate) fn Fn(
 	LandRoot:&Path,
@@ -43,3 +33,13 @@ pub(crate) fn Fn(
 
 	crate::Script::Release::Sign::Support::Command::Run::Fn(LandRoot, "codesign", &Arguments, DryRun)
 }
+
+use std::{
+	fs,
+	path::{Path, PathBuf},
+};
+
+use crate::Runtime::{
+	Command,
+	Error::{Enum, Result::Type},
+};

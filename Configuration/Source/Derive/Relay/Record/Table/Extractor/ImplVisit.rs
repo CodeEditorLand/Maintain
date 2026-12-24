@@ -8,22 +8,6 @@
 //!
 //! - One leaf of `Derive::Relay::Record::Table::Extractor`; the parent module owns the shared contract.
 
-use oxc_ast::ast;
-
-use std::collections::BTreeSet;
-
-
-use crate::Derive::Editor::Parse;
-
-use crate::Derive::Relay::Record::Table::Struct;
-
-use crate::Derive::Relay::Record::Table::Extractor::Struct as Extractor;
-
-use crate::Derive::Relay::Record::Table::ReadDeclaration::Fn as ReadDeclaration;
-
-
-use crate::Derive::Relay::Record::Entry;
-
 impl crate::Derive::Editor::Parse::Visit::Trait<Struct> for Extractor<'_> {
 	fn Fn(&self, Program:&ast::Program<'_>) -> Result<Struct, Vec<String>> {
 		let mut Entry:Vec<Entry::Struct> = Vec::new();
@@ -75,3 +59,19 @@ impl crate::Derive::Editor::Parse::Visit::Trait<Struct> for Extractor<'_> {
 		Ok(Struct { Ambiguous, Entry, ScmSurfaces })
 	}
 }
+
+use oxc_ast::ast;
+
+use std::collections::BTreeSet;
+
+
+use crate::Derive::Editor::Parse;
+
+use crate::Derive::Relay::Record::Table::Struct;
+
+use crate::Derive::Relay::Record::Table::Extractor::Struct as Extractor;
+
+use crate::Derive::Relay::Record::Table::ReadDeclaration::Fn as ReadDeclaration;
+
+
+use crate::Derive::Relay::Record::Entry;

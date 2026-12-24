@@ -22,8 +22,6 @@
 //! `rustfmt` - and piping the inlined text through the same two steps keeps a
 //! rewritten file indistinguishable from a formatted one.
 
-use crate::Runtime::Command::Pipe;
-
 /// Format `Source` with the Land blank rule and `rustfmt.toml`, or return
 /// `None`.
 ///
@@ -59,3 +57,5 @@ pub fn Fn(Source:&str) -> Option<String> {
 		_ => None,
 	}
 }
+
+use crate::Runtime::Command::Pipe;

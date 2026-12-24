@@ -1,11 +1,5 @@
 //! # Knowledge::Ingest::Show: what the store holds
 
-use std::path::Path;
-
-use Tabular::Storage::Table::Contract::Service::Service::Const as Service;
-
-use crate::Knowledge::ReadOnly;
-
 /// What the store holds: the record count and the keys, sorted.
 ///
 /// # Errors
@@ -26,3 +20,9 @@ pub fn Fn(Store:&Path) -> Result<(usize, Vec<String>), String> {
 
 	Ok((Count, Keys))
 }
+
+use std::path::Path;
+
+use Tabular::Storage::Table::Contract::Service::Service::Const as Service;
+
+use crate::Knowledge::ReadOnly;

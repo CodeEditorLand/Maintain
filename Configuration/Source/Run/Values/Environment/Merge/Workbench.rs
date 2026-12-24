@@ -13,8 +13,6 @@
 //! - Treats any value other than `"true"` as disabled.
 //! - Does not derive workbench names from profiles or configuration.
 
-use std::collections::HashMap;
-
 pub mod Names;
 
 /// The name of the first workbench the environment enables.
@@ -35,3 +33,5 @@ pub fn Fn(Environment:&HashMap<String, String>) -> Option<String> {
 
 	None
 }
+
+use std::collections::HashMap;

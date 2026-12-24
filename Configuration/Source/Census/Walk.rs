@@ -14,10 +14,6 @@
 //! - Does not parse Rust: every count is a textual match, so tokens inside
 //!   comments and strings are counted too.
 
-use std::{fs, path::Path};
-
-use super::Report::Struct;
-
 /// Accumulate the counts for one directory tree into `Out`.
 pub(in crate::Census) fn Fn(
 	Directory:&Path,
@@ -104,3 +100,7 @@ pub(in crate::Census) fn Fn(
 
 	Ok(())
 }
+
+use std::{fs, path::Path};
+
+use super::Report::Struct;

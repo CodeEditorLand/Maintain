@@ -1,13 +1,5 @@
 //! # Query::Exchange::Record::File: the path one content-addressed record lives at
 
-use std::path::{Path, PathBuf};
-
-use Identity::Digest;
-
-use crate::Runtime::Error::Result::Type;
-
-use super::super::Contract::Error::Fn as Error;
-
 /// The path one content-addressed record lives at.
 pub(in crate::Query::Exchange) fn Fn(
 	Store:&Path,
@@ -29,3 +21,11 @@ pub(in crate::Query::Exchange) fn Fn(
 		.join("Construction")
 		.join(format!("{}.redb", Identity)))
 }
+
+use std::path::{Path, PathBuf};
+
+use Identity::Digest;
+
+use crate::Runtime::Error::Result::Type;
+
+use super::super::Contract::Error::Fn as Error;

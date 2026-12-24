@@ -1,7 +1,5 @@
 //! # Test::DispatchRoutes::Support::RegistryWires: Read every `WireName` row from `HandlerRegistry.json`.
 
-use std::collections::BTreeSet;
-
 /// Read every `WireName` row from `HandlerRegistry.json`.
 pub(crate) fn Fn(Text:&str) -> Result<BTreeSet<String>, String> {
 	let Value:serde_json::Value =
@@ -22,3 +20,5 @@ pub(crate) fn Fn(Text:&str) -> Result<BTreeSet<String>, String> {
 
 	Ok(Wires)
 }
+
+use std::collections::BTreeSet;

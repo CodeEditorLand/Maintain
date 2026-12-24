@@ -1,15 +1,5 @@
 //! # Repository::Upkeep::Commit::Save::Remote::Pull: Fetch the upstream and fast-forward to it, or report why not.
 
-use std::{env, fs, path::Path};
-
-use bbtree::unsync::BBTreeMap;
-use Evidential::Record::Word::Enum::Enum as Word;
-
-use crate::Runtime::{
-	Error::{Enum, Result::Type},
-	Report,
-};
-
 /// Fetch the upstream and fast-forward to it, or report why not.
 pub(crate) fn Fn(Handle:&git2::Repository, Remote:&str, Branch:&str) {
 	match crate::Repository::RemoteAccess::Access::Remote::Fetch::Fn(
@@ -94,3 +84,13 @@ pub(crate) fn Fn(Handle:&git2::Repository, Remote:&str, Branch:&str) {
 		},
 	}
 }
+
+use std::{env, fs, path::Path};
+
+use bbtree::unsync::BBTreeMap;
+use Evidential::Record::Word::Enum::Enum as Word;
+
+use crate::Runtime::{
+	Error::{Enum, Result::Type},
+	Report,
+};

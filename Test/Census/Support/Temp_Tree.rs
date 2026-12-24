@@ -1,9 +1,5 @@
 //! # Test::Census::Support::Temp_Tree: Create a scratch tree with two Rust files, an ignored `Target` file and a
 
-use std::{fs, path::PathBuf};
-
-use LibraryMaintain::Census;
-
 /// Create a scratch tree with two Rust files, an ignored `Target` file and a
 /// non-Rust file.
 pub(crate) fn Fn(Name:&str) -> PathBuf {
@@ -34,3 +30,7 @@ pub(crate) fn Fn(Name:&str) -> PathBuf {
 
 	Path
 }
+
+use std::{fs, path::PathBuf};
+
+use LibraryMaintain::Census;

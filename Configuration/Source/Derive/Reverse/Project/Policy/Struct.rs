@@ -9,10 +9,6 @@
 //! - One leaf of `Derive::Reverse::Project::Policy`; the parent module owns the
 //!   shared contract.
 
-use std::collections::BTreeMap;
-
-use crate::Derive::Reverse::Project::Policy::{Binding, Kind};
-
 /// The generator-facing view of the authored policy table.
 #[derive(Debug, Clone, Default)]
 pub struct Struct {
@@ -44,3 +40,7 @@ pub struct Struct {
 	/// Dynamic sender file keys from `DynamicSenderReasons`.
 	pub DynamicSenders:Vec<String>,
 }
+
+use std::collections::BTreeMap;
+
+use crate::Derive::Reverse::Project::Policy::{Binding, Kind};

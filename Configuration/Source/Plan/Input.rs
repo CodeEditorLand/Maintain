@@ -8,8 +8,6 @@
 //!
 //! - A plain data shape; `Write::Fn` orders by `ID`.
 
-use serde::{Deserialize, Serialize};
-
 /// One input the resolution read.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct Struct {
@@ -20,3 +18,5 @@ pub struct Struct {
 	/// The digest of the input bytes.
 	pub Digest:String,
 }
+
+use serde::{Deserialize, Serialize};

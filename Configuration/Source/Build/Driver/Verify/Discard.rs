@@ -1,5 +1,8 @@
 //! # Build::Driver::Verify::Discard: The generated discard vocabulary, relative to the Land root.
 
+/// The generated discard vocabulary, relative to the Land root.
+pub(crate) const Const:&str = "Element/Mountain/Configuration/Source/IPC/Generated/DiscardVocabulary.json";
+
 use std::{collections::HashMap, fs, path::Path};
 use serde::Serialize;
 use crate::{
@@ -16,6 +19,3 @@ use crate::Build::Driver::Verify::Body::Struct as Body;
 use crate::Build::Driver::Verify::Manifest::Struct as Manifest;
 use crate::Build::Driver::Verify::Fn as Fn;
 use crate::Build::Driver::Verify::Allow_Noop::Fn as Allow_Noop;
-
-/// The generated discard vocabulary, relative to the Land root.
-pub(crate) const Const:&str = "Element/Mountain/Configuration/Source/IPC/Generated/DiscardVocabulary.json";

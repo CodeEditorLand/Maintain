@@ -27,13 +27,6 @@
 //! repository renders its own block so a parallel pass prints in tree order
 //! without interleaving.
 
-use crate::{
-	Repository::{
-		Read::Command::{Run::Report::{Line, Show}, Verb},
-	},
-	Runtime::Error::Result::Type,
-};
-
 /// The report one repository produces for one operation.
 ///
 /// # Errors
@@ -149,3 +142,10 @@ pub fn Fn(
 
 	Ok(Out)
 }
+
+use crate::{
+	Repository::{
+		Read::Command::{Run::Report::{Line, Show}, Verb},
+	},
+	Runtime::Error::Result::Type,
+};

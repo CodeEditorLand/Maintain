@@ -9,12 +9,6 @@
 //! - One leaf of `Derive::Transport::Project::Claim`; the parent module owns
 //!   the shared contract.
 
-use std::collections::BTreeSet;
-
-use Common::Transport::Manifest::Entry::{Channel, Entry};
-
-use crate::Derive::Transport::Project::Name::Add::Fn as Add;
-
 /// The transport-name index effect claims resolve against.
 pub fn Fn(Entries:&[Entry], Channels:&[Channel]) -> BTreeSet<String> {
 	let mut Names:BTreeSet<String> = BTreeSet::new();
@@ -51,3 +45,9 @@ pub fn Fn(Entries:&[Entry], Channels:&[Channel]) -> BTreeSet<String> {
 
 	Names
 }
+
+use std::collections::BTreeSet;
+
+use Common::Transport::Manifest::Entry::{Channel, Entry};
+
+use crate::Derive::Transport::Project::Name::Add::Fn as Add;

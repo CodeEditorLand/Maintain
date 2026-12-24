@@ -1,9 +1,5 @@
 //! # Test::DispatchRoutes::Support::ChannelWires: Read every wire string in `Channel.rs`'s `DefineChannels!` table.
 
-use std::collections::BTreeSet;
-
-use syn::{Item, Lit};
-
 /// Read every wire string in `Channel.rs`'s `DefineChannels!` table.
 pub(crate) fn Fn(Text:&str) -> Result<BTreeSet<String>, String> {
 	let File = syn::parse_file(Text).map_err(|Cause| Cause.to_string())?;
@@ -38,3 +34,7 @@ pub(crate) fn Fn(Text:&str) -> Result<BTreeSet<String>, String> {
 
 	Ok(Wires)
 }
+
+use std::collections::BTreeSet;
+
+use syn::{Item, Lit};

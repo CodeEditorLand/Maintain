@@ -8,22 +8,6 @@
 //!
 //! - One leaf of `Derive::Relay::Source::MainContext::Extractor`; the parent module owns the shared contract.
 
-use oxc_ast::ast;
-
-use std::collections::{BTreeMap, BTreeSet};
-
-
-use crate::Derive::Editor::Parse;
-
-use crate::Derive::Relay::Record::Unwrap::Fn as Unwrap;
-
-use crate::Derive::Relay::Source::MainContext::Struct;
-
-use crate::Derive::Relay::Source::MainContext::Extractor::Struct as Extractor;
-
-
-use crate::Derive::Relay::Source::MainContext::ObjectString::Fn as ObjectString;
-
 impl crate::Derive::Editor::Parse::Visit::Trait<Struct> for Extractor<'_> {
 	fn Fn(&self, Program:&ast::Program<'_>) -> Result<Struct, Vec<String>> {
 		let mut MethodRows:Option<&ast::ArrayExpression<'_>> = None;
@@ -145,3 +129,19 @@ impl crate::Derive::Editor::Parse::Visit::Trait<Struct> for Extractor<'_> {
 		Ok(Struct { Methods, Shapes })
 	}
 }
+
+use oxc_ast::ast;
+
+use std::collections::{BTreeMap, BTreeSet};
+
+
+use crate::Derive::Editor::Parse;
+
+use crate::Derive::Relay::Record::Unwrap::Fn as Unwrap;
+
+use crate::Derive::Relay::Source::MainContext::Struct;
+
+use crate::Derive::Relay::Source::MainContext::Extractor::Struct as Extractor;
+
+
+use crate::Derive::Relay::Source::MainContext::ObjectString::Fn as ObjectString;

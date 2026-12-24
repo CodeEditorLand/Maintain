@@ -6,16 +6,6 @@
 //!   `Branch` on `Remote`, reporting the outcome; returns whether the push
 //!   succeeded.
 
-use std::{env, fs, path::Path};
-
-use bbtree::unsync::BBTreeMap;
-use Evidential::Record::Word::Enum::Enum as Word;
-
-use crate::Runtime::{
-	Error::{Enum, Result::Type},
-	Report,
-};
-
 /// Push the current branch to its upstream branch, reporting a refusal.
 ///
 /// Returns whether the push succeeded.
@@ -45,3 +35,13 @@ pub(crate) fn Fn(Handle:&git2::Repository, Remote:&str, Branch:&str) -> bool {
 		},
 	}
 }
+
+use std::{env, fs, path::Path};
+
+use bbtree::unsync::BBTreeMap;
+use Evidential::Record::Word::Enum::Enum as Word;
+
+use crate::Runtime::{
+	Error::{Enum, Result::Type},
+	Report,
+};

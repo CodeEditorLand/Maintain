@@ -1,7 +1,5 @@
 //! # Test::DispatchRoutes::Support::VocabularyConstant: The constant name when `Node` is `Store::Foundation::Vocabulary::IPC::<Name>`.
 
-use syn::Path;
-
 /// The constant name when `Node` is
 /// `Store::Foundation::Vocabulary::IPC::<Name>`.
 pub(crate) fn Fn(Node:&Path) -> Option<String> {
@@ -22,3 +20,5 @@ pub(crate) fn Fn(Node:&Path) -> Option<String> {
 
 	Some(Segments[4..].join("::"))
 }
+
+use syn::Path;

@@ -72,16 +72,6 @@
 //! `Support::Copy::CopyTree::Fn`, `Support::Copy::CopyEach::Fn`, `Support::Copy::Executable::Fn`, `Locate::Resolve::Fn`, `Support::Command::Run::Fn`, `Support::Command::Run_Redacted::Fn` and
 //! `Support::Command::Setting::Fn` are the steps, used by `Fn` alone.
 
-use std::{
-	fs,
-	path::{Path, PathBuf},
-};
-
-use crate::Runtime::{
-	Command,
-	Error::{Enum, Result::Type},
-};
-
 pub mod Host;
 
 pub mod Locate;
@@ -133,3 +123,13 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> Type<()> {
 		},
 	}
 }
+
+use std::{
+	fs,
+	path::{Path, PathBuf},
+};
+
+use crate::Runtime::{
+	Command,
+	Error::{Enum, Result::Type},
+};

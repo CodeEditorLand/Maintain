@@ -1,10 +1,5 @@
 //! # Test::Repository::Rebase::Support::Branch: Put the repository on `Name`, creating it at `HEAD` when it is absent.
 
-use std::{
-	fs,
-	path::{Path, PathBuf},
-};
-
 /// Put the repository on `Name`, creating it at `HEAD` when it is absent.
 pub(crate) fn Fn(Handle:&git2::Repository, Name:&str) {
 	// The branch a fresh repository starts on is whatever `init.defaultBranch`
@@ -25,3 +20,8 @@ pub(crate) fn Fn(Handle:&git2::Repository, Name:&str) {
 
 	Handle.checkout_head(Some(&mut Options)).expect("checkout");
 }
+
+use std::{
+	fs,
+	path::{Path, PathBuf},
+};

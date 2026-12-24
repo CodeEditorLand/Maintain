@@ -10,8 +10,6 @@
 //!
 //! - One leaf of `Code::Form`; the parent module owns the shared contract.
 
-use std::path::Path;
-
 /// Our own syntax: `when("flag")` - resolve a rail flag to its capability, rail
 /// and subscription.
 pub(crate) fn Fn(Store:&Path, Rest:&str) -> Result<(), String> {
@@ -35,3 +33,5 @@ pub(crate) fn Fn(Store:&Path, Rest:&str) -> Result<(), String> {
 
 	super::Resolve_Flag::Fn(Store, &Flag)
 }
+
+use std::path::Path;

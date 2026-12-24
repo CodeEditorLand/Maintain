@@ -1,21 +1,5 @@
 //! # Test::Knowledge::ExtractorEnvironment::Registration::Registration_Pinned_Services: The pinned service modules yield their registrations and their bindings;
 
-use std::path::PathBuf;
-
-use LibraryMaintain::Derive::{
-	Channel::Extract as ChannelExtract,
-	Command::Extract as CommandExtract,
-	Define::Extract as DefineExtract,
-	Diff::Extract as DiffExtract,
-	Discard::Extract as DiscardExtract,
-	Handler::Extract as HandlerExtract,
-	Registration::Extract as RegistrationExtract,
-	Runtime::{Extract as RuntimeExtract, Resolve},
-	SkyChannel::Extract as SkyChannelExtract,
-	Stub::Extract as StubExtract,
-	Track::{Extract as TrackExtract, Project::Predicate},
-};
-
 /// The pinned service modules yield their registrations and their bindings;
 /// the `services.set` calls inside the telemetry `if` block are counted as
 /// missing candidates rather than silently presented as full coverage.
@@ -118,3 +102,19 @@ fn Fn() {
 		"the telemetry bindings inside the if/else block are omitted"
 	);
 }
+
+use std::path::PathBuf;
+
+use LibraryMaintain::Derive::{
+	Channel::Extract as ChannelExtract,
+	Command::Extract as CommandExtract,
+	Define::Extract as DefineExtract,
+	Diff::Extract as DiffExtract,
+	Discard::Extract as DiscardExtract,
+	Handler::Extract as HandlerExtract,
+	Registration::Extract as RegistrationExtract,
+	Runtime::{Extract as RuntimeExtract, Resolve},
+	SkyChannel::Extract as SkyChannelExtract,
+	Stub::Extract as StubExtract,
+	Track::{Extract as TrackExtract, Project::Predicate},
+};

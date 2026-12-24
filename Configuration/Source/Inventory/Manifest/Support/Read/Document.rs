@@ -8,15 +8,6 @@
 //!
 //! - One leaf of `Inventory::Manifest`; the parent module owns the shared contract.
 
-use std::{fs, path::Path};
-
-use toml_edit::{DocumentMut, Item, TableLike, Value};
-
-use crate::{
-	Manifest::Kind,
-	Runtime::Error::{Enum, Result::Type},
-};
-
 /// Read one TOML manifest as a document.
 pub fn Fn(At:&Path) -> Type<DocumentMut> {
 	fs::read_to_string(At)
@@ -26,3 +17,12 @@ pub fn Fn(At:&Path) -> Type<DocumentMut> {
 		.parse::<DocumentMut>()
 		.map_err(|Cause| Enum::Manifest(format!("{}: {}", At.display(), Cause)))
 }
+
+use std::{fs, path::Path};
+
+use toml_edit::{DocumentMut, Item, TableLike, Value};
+
+use crate::{
+	Manifest::Kind,
+	Runtime::Error::{Enum, Result::Type},
+};

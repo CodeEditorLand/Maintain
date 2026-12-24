@@ -1,7 +1,5 @@
 //! # Test::Static::Cases::splitting_sessions_is_deterministic: Assert `Split` is deterministic across runs, puts each session on one side, refuses zero units and `Eval` reports `chain=ok`.
 
-use crate::Support::Fixture::Struct as Fixture;
-
 /// Assert `Split` is deterministic across runs, puts each session on one side,
 /// refuses zero units and `Eval` reports `chain=ok`.
 #[test]
@@ -97,3 +95,5 @@ fn Fn() {
 
 	assert!(Evaluated.contains("chain=ok"), "{Evaluated}");
 }
+
+use crate::Support::Fixture::Struct as Fixture;

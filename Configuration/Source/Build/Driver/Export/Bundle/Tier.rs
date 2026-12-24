@@ -1,5 +1,18 @@
 //! # Build::Driver::Export::Bundle::Tier: The bundle tier the `package` and `verify` hooks read.
 
+/// The bundle tier the `package` and `verify` hooks read.
+pub(crate) fn Fn(Context:&Context) -> &'static str {
+	match Context
+		.Environment
+		.get("NODE_ENV")
+		.is_some_and(|Value| Value.as_str() == "production")
+	{
+		true => "release",
+
+		false => "debug",
+	}
+}
+
 use std::{collections::HashMap, path::PathBuf};
 use crate::Build::Driver::Procedure::{Handler::Type as Handler, Outcome::Struct as Outcome};
 
@@ -28,16 +41,3 @@ use crate::Build::Driver::Export::Hook::Verify::Fn as Verify;
 use crate::Build::Driver::Export::Hook::Settle::Fn as Settle;
 use crate::Build::Driver::Export::Pipeline::Handler_For::Fn as Handler_For;
 use crate::Build::Driver::Export::Pipeline::Run::Fn as Run;
-
-/// The bundle tier the `package` and `verify` hooks read.
-pub(crate) fn Fn(Context:&Context) -> &'static str {
-	match Context
-		.Environment
-		.get("NODE_ENV")
-		.is_some_and(|Value| Value.as_str() == "production")
-	{
-		true => "release",
-
-		false => "debug",
-	}
-}

@@ -1,21 +1,5 @@
 //! # Test::Knowledge::ExtractorEnvironment::Registration::Registration_Telemetry_Bindings_Inside_If: Derive::Registration::Extract Limits: it walks top-level expression
 
-use std::path::PathBuf;
-
-use LibraryMaintain::Derive::{
-	Channel::Extract as ChannelExtract,
-	Command::Extract as CommandExtract,
-	Define::Extract as DefineExtract,
-	Diff::Extract as DiffExtract,
-	Discard::Extract as DiscardExtract,
-	Handler::Extract as HandlerExtract,
-	Registration::Extract as RegistrationExtract,
-	Runtime::{Extract as RuntimeExtract, Resolve},
-	SkyChannel::Extract as SkyChannelExtract,
-	Stub::Extract as StubExtract,
-	Track::{Extract as TrackExtract, Project::Predicate},
-};
-
 /// Derive::Registration::Extract Limits: it walks top-level expression
 /// statements and function bodies but not `if`/`else` blocks. A synthetic
 /// module with a `services.set` inside an `if` block shows the binding would be
@@ -49,3 +33,19 @@ fn Fn() {
 
 	assert_eq!(Receipt.Unsupported, 0);
 }
+
+use std::path::PathBuf;
+
+use LibraryMaintain::Derive::{
+	Channel::Extract as ChannelExtract,
+	Command::Extract as CommandExtract,
+	Define::Extract as DefineExtract,
+	Diff::Extract as DiffExtract,
+	Discard::Extract as DiscardExtract,
+	Handler::Extract as HandlerExtract,
+	Registration::Extract as RegistrationExtract,
+	Runtime::{Extract as RuntimeExtract, Resolve},
+	SkyChannel::Extract as SkyChannelExtract,
+	Stub::Extract as StubExtract,
+	Track::{Extract as TrackExtract, Project::Predicate},
+};

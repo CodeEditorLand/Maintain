@@ -8,8 +8,6 @@
 //!
 //! - One leaf of `Derive::Editor::Parse`; the parent module owns the shared contract.
 
-use oxc_ast::ast::Program;
-
 /// The one operation a caller may perform while the arena is alive.
 ///
 /// The trait exists instead of a `for<'a> FnOnce(&Program<'a>)` bound so
@@ -24,3 +22,5 @@ pub trait Trait<Out> {
 	/// be projected.
 	fn Fn(&self, Program:&Program<'_>) -> Result<Out, Vec<String>>;
 }
+
+use oxc_ast::ast::Program;

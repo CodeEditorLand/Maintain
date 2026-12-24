@@ -9,16 +9,6 @@
 //!
 //! - One leaf of `Oracle::Scan`; the parent module owns the shared contract.
 
-use std::path::Path;
-
-use bbtree::unsync::BBTreeMap;
-
-use crate::Oracle::Origin::Source::Trait as Source;
-use crate::Oracle::Record::Report::Struct as Report;
-use crate::Oracle::Scan::Corpus::Struct as Corpus;
-use crate::Oracle::Scan::Skip::Struct as Skip;
-use crate::Oracle::Support::LanguageOf::Fn as LanguageOf;
-
 /// Read every module a source exposes.
 pub fn Fn(Source:&dyn Source) -> Corpus {
 	let mut Out = Corpus {
@@ -166,3 +156,13 @@ pub fn Fn(Source:&dyn Source) -> Corpus {
 
 	Out
 }
+
+use std::path::Path;
+
+use bbtree::unsync::BBTreeMap;
+
+use crate::Oracle::Origin::Source::Trait as Source;
+use crate::Oracle::Record::Report::Struct as Report;
+use crate::Oracle::Scan::Corpus::Struct as Corpus;
+use crate::Oracle::Scan::Skip::Struct as Skip;
+use crate::Oracle::Support::LanguageOf::Fn as LanguageOf;

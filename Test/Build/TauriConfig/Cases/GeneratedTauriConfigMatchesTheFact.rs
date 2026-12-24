@@ -1,7 +1,5 @@
 //! # Test::Build::TauriConfig::Cases::GeneratedTauriConfigMatchesTheFact: The generated module carries every selected fact row with its origin.
 
-use std::path::PathBuf;
-
 /// The generated module carries every selected fact row with its origin.
 #[test]
 fn Fn() {
@@ -54,3 +52,5 @@ fn Fn() {
 		);
 	}
 }
+
+use std::path::PathBuf;

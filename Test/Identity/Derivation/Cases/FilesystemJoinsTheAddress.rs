@@ -1,9 +1,5 @@
 //! # Test::Identity::Derivation::Cases::FilesystemJoinsTheAddress: Assert the filesystem projection joins the address with hyphens.
 
-use Identity::Render;
-
-use crate::Support::{Address::Fn as Address, Cases::Fn as Cases};
-
 /// Assert the filesystem projection joins the address with hyphens.
 #[test]
 fn Fn() {
@@ -22,3 +18,7 @@ fn Fn() {
 		 1-aarch64-apple-darwin-Executable-957d875d139f"
 	);
 }
+
+use Identity::Render;
+
+use crate::Support::{Address::Fn as Address, Cases::Fn as Cases};

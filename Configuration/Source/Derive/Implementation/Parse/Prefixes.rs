@@ -8,11 +8,6 @@
 //!
 //! - One leaf of `Derive::Implementation::Parse`; the parent module owns the shared contract.
 
-use std::{
-	collections::{BTreeMap, BTreeSet},
-	path::{Path, PathBuf},
-};
-
 
 /// Every `starts_with("...")` prefix literal in a source text.
 pub(crate) fn Fn(Text:&str) -> BTreeSet<String> {
@@ -28,3 +23,8 @@ pub(crate) fn Fn(Text:&str) -> BTreeSet<String> {
 
 	Out
 }
+
+use std::{
+	collections::{BTreeMap, BTreeSet},
+	path::{Path, PathBuf},
+};

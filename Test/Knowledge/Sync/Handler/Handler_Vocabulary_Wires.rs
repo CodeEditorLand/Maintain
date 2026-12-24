@@ -1,15 +1,5 @@
 //! # Test::Knowledge::Sync::Handler::Handler_Vocabulary_Wires: An ARRT handler row resolves to the real IPC vocabulary wire when its
 
-use std::path::PathBuf;
-
-use LibraryMaintain::Derive::{
-	Channel::{Extract, Extract::RouteTable},
-	Define,
-	Handler,
-	SkyChannel,
-	Stub,
-};
-
 /// An ARRT handler row resolves to the real IPC vocabulary wire when its
 /// normalised module name matches, including acronym spellings, and falls
 /// back to the path-derived wire when no vocabulary wire matches.
@@ -68,3 +58,13 @@ fn Fn() {
 		"an unmatched module keeps its path-derived wire"
 	);
 }
+
+use std::path::PathBuf;
+
+use LibraryMaintain::Derive::{
+	Channel::{Extract, Extract::RouteTable},
+	Define,
+	Handler,
+	SkyChannel,
+	Stub,
+};

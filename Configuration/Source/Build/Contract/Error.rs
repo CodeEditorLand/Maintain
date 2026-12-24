@@ -17,10 +17,6 @@
 //!   decide handling.
 //! - Does not carry the step that failed beyond the variant's payload.
 
-use std::{io, path::PathBuf};
-
-use thiserror::Error;
-
 /// Every way a build transaction can fail.
 #[derive(Error, Debug)]
 pub enum Enum {
@@ -80,3 +76,7 @@ pub enum Enum {
 	#[error("Unsupported Target: {0}")]
 	Target(String),
 }
+
+use std::{io, path::PathBuf};
+
+use thiserror::Error;

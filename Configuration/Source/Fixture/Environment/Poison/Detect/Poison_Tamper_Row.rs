@@ -10,13 +10,6 @@
 //!
 //! - Ignores the source root; only the store copy is read.
 
-use std::path::Path;
-
-use crate::Fixture::Environment::Scratch::Channel_Rows;
-use crate::Fixture::Environment::Verify::Fixture;
-use crate::Fixture::Environment::Scratch::With_Scratch;
-use crate::Fixture::Environment::Scratch::Write_Channel_Rows;
-
 /// A tampered channel id changes the fixture text.
 pub fn Fn(StorePath:&Path, _SourceRoot:&Path) -> Result<(), String> {
 	With_Scratch::Fn(StorePath, "tamper-store-row", |Scratch| {
@@ -41,3 +34,10 @@ pub fn Fn(StorePath:&Path, _SourceRoot:&Path) -> Result<(), String> {
 		Ok(())
 	})
 }
+
+use std::path::Path;
+
+use crate::Fixture::Environment::Scratch::Channel_Rows;
+use crate::Fixture::Environment::Verify::Fixture;
+use crate::Fixture::Environment::Scratch::With_Scratch;
+use crate::Fixture::Environment::Scratch::Write_Channel_Rows;

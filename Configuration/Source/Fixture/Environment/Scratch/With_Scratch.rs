@@ -11,10 +11,6 @@
 //! - Cleans up even when `Work` fails; the error from removing the directory is
 //!   discarded.
 
-use std::path::Path;
-
-use super::Scratch_Store;
-
 /// Run one poison over a fresh scratch copy of the store and clean it up.
 pub fn Fn<T>(
 	StorePath:&Path,
@@ -33,3 +29,7 @@ pub fn Fn<T>(
 
 	Outcome
 }
+
+use std::path::Path;
+
+use super::Scratch_Store;

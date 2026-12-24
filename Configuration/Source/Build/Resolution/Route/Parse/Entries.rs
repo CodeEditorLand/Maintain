@@ -1,5 +1,40 @@
 //! # Build::Resolution::Route::Parse::Entries: Split a table body into top-level `(...)` entries.
 
+/// Split a table body into top-level `(...)` entries.
+pub(crate) fn Fn(Body:&str) -> Vec<String> {
+	let mut Out:Vec<String> = Vec::new();
+
+	let mut Depth:usize = 0;
+
+	let mut Start:Option<usize> = None;
+
+	for (Index, Char) in Body.char_indices() {
+		match Char {
+			'(' => {
+				if Depth == 0 {
+					Start = Some(Index);
+				}
+
+				Depth += 1;
+			},
+
+			')' => {
+				Depth = Depth.saturating_sub(1);
+
+				if Depth == 0 {
+					if let Some(Begin) = Start.take() {
+						Out.push(Body[Begin..=Index].to_string());
+					}
+				}
+			},
+
+			_ => {},
+		}
+	}
+
+	Out
+}
+
 use std::{path::Path, sync::OnceLock};
 use crate::Runtime::Error::{Enum, Result::Type};
 
@@ -39,38 +74,3 @@ use crate::Build::Resolution::Route::Overlay::All_Overlays::Fn as All_Overlays;
 use crate::Build::Resolution::Route::Output::Env_Pairs::Fn as Env_Pairs;
 use crate::Build::Resolution::Route::Output::Summary::Fn as Summary;
 use crate::Build::Resolution::Route::Parse::Tables::Fn as Tables;
-
-/// Split a table body into top-level `(...)` entries.
-pub(crate) fn Fn(Body:&str) -> Vec<String> {
-	let mut Out:Vec<String> = Vec::new();
-
-	let mut Depth:usize = 0;
-
-	let mut Start:Option<usize> = None;
-
-	for (Index, Char) in Body.char_indices() {
-		match Char {
-			'(' => {
-				if Depth == 0 {
-					Start = Some(Index);
-				}
-
-				Depth += 1;
-			},
-
-			')' => {
-				Depth = Depth.saturating_sub(1);
-
-				if Depth == 0 {
-					if let Some(Begin) = Start.take() {
-						Out.push(Body[Begin..=Index].to_string());
-					}
-				}
-			},
-
-			_ => {},
-		}
-	}
-
-	Out
-}

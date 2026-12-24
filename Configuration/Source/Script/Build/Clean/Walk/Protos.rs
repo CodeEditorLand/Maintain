@@ -1,15 +1,5 @@
 //! # Script::Build::Clean::Walk::Protos: Every `.proto` file the shell bumped, outside a vendor or build tree.
 
-use std::{
-	fs,
-	path::{Component, Path, PathBuf},
-};
-
-use crate::Runtime::{
-	Error::{Enum, Result::Type},
-	Walk::Entry::Struct as Entry,
-};
-
 /// Every `.proto` file the shell bumped, outside a vendor or build tree.
 pub(crate) fn Fn(LandRoot:&Path) -> Vec<PathBuf> {
 	crate::Runtime::Walk::Fn::Fn(
@@ -23,3 +13,13 @@ pub(crate) fn Fn(LandRoot:&Path) -> Vec<PathBuf> {
 	)
 	.Paths
 }
+
+use std::{
+	fs,
+	path::{Component, Path, PathBuf},
+};
+
+use crate::Runtime::{
+	Error::{Enum, Result::Type},
+	Walk::Entry::Struct as Entry,
+};

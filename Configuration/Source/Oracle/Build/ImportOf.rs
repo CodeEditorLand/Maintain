@@ -9,15 +9,6 @@
 //!
 //! - One leaf of `Oracle::Build`; the parent module owns the shared contract.
 
-use oxc_ast::ast::{
-	ImportDeclaration,
-	ImportDeclarationSpecifier,
-	ImportOrExportKind,
-};
-
-use crate::Oracle::Build::NameOfExport::Fn as NameOfExport;
-use crate::Oracle::Scan::Import::Struct as Import;
-
 /// One import declaration as a module edge.
 pub(crate) fn Fn(Statement:&ImportDeclaration) -> Import {
 	let mut Names:Vec<String> = Vec::new();
@@ -62,3 +53,12 @@ pub(crate) fn Fn(Statement:&ImportDeclaration) -> Import {
 		TypeOnly,
 	}
 }
+
+use oxc_ast::ast::{
+	ImportDeclaration,
+	ImportDeclarationSpecifier,
+	ImportOrExportKind,
+};
+
+use crate::Oracle::Build::NameOfExport::Fn as NameOfExport;
+use crate::Oracle::Scan::Import::Struct as Import;

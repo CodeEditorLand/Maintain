@@ -21,10 +21,6 @@
 //! scope is the one repository owning `Root` and the whole tree is an explicit
 //! choice.
 
-use std::path::Path;
-
-use crate::Runtime::Error::Result::Type;
-
 /// The repositories `Tree` asks for: the tree, or the one that owns `Root`.
 ///
 /// # Errors
@@ -37,3 +33,7 @@ pub fn Fn(Root:&Path, Tree:bool) -> Type<Vec<crate::Repository::Struct>> {
 		false => Ok(vec![crate::Repository::Read::Locate::Open::Fn(Root)?]),
 	}
 }
+
+use std::path::Path;
+
+use crate::Runtime::Error::Result::Type;

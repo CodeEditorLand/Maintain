@@ -1,14 +1,5 @@
 //! # Build::Transaction::Edit::Plist::WritePlist: Serialise the plist as XML and write it when the bytes differ.
 
-use std::{fs, path::Path};
-use bbtree::unsync::BBTreeMap;
-use plist::{Dictionary, Value, XmlWriteOptions};
-use Evidential::Record::Word::Enum::Enum as Word;
-use crate::{Build::Contract::Error::Enum, Runtime::Report};
-
-use self::Fn as WritePlist;
-use crate::Build::Transaction::Edit::Plist::BuildEnvironmentDict::Fn as BuildEnvironmentDict;
-
 /// Serialise the plist as XML and write it when the bytes differ.
 pub(crate) fn Fn(File:&Path, Root:&Value) -> Result<bool, Enum> {
 	// Tab indentation matches the hand-written template's style.
@@ -42,3 +33,12 @@ pub(crate) fn Fn(File:&Path, Root:&Value) -> Result<bool, Enum> {
 
 	Ok(true)
 }
+
+use std::{fs, path::Path};
+use bbtree::unsync::BBTreeMap;
+use plist::{Dictionary, Value, XmlWriteOptions};
+use Evidential::Record::Word::Enum::Enum as Word;
+use crate::{Build::Contract::Error::Enum, Runtime::Report};
+
+use self::Fn as WritePlist;
+use crate::Build::Transaction::Edit::Plist::BuildEnvironmentDict::Fn as BuildEnvironmentDict;

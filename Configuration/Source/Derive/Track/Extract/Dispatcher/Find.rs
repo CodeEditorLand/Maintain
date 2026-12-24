@@ -9,10 +9,6 @@
 //! - One leaf of `Derive::Track::Extract::Dispatcher`; the parent module owns
 //!   the shared contract.
 
-use syn::{Expr, Stmt};
-
-use crate::Derive::Track::Extract::Form::IsMethod::Fn as IsMethod;
-
 /// The outer `match MethodName` of one block.
 pub(crate) fn Fn<'a>(Statements:&'a [Stmt]) -> Option<&'a syn::ExprMatch> {
 	for Each in Statements {
@@ -31,3 +27,7 @@ pub(crate) fn Fn<'a>(Statements:&'a [Stmt]) -> Option<&'a syn::ExprMatch> {
 
 	None
 }
+
+use syn::{Expr, Stmt};
+
+use crate::Derive::Track::Extract::Form::IsMethod::Fn as IsMethod;

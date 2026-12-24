@@ -1,12 +1,5 @@
 //! # Test::Knowledge::SampledExtractorContract::Registration::Registration_Sampled_Invariants: Sampled `services.set` / `registerSingleton` contract: the receipt invariant
 
-use std::path::PathBuf;
-
-use LibraryMaintain::Derive::{
-	Command::Extract as CommandExtract,
-	Registration::Extract as RegistrationExtract,
-};
-
 /// Sampled `services.set` / `registerSingleton` contract: the receipt invariant
 /// holds and every recognized binding is counted as a candidate.
 #[test]
@@ -85,3 +78,10 @@ fn Fn() {
 		"Unsupported":Unsupported,
 	}));
 }
+
+use std::path::PathBuf;
+
+use LibraryMaintain::Derive::{
+	Command::Extract as CommandExtract,
+	Registration::Extract as RegistrationExtract,
+};

@@ -9,10 +9,6 @@
 //! - One leaf of `Derive::Track::Extract::Dispatcher`; the parent module owns
 //!   the shared contract.
 
-use syn::Expr;
-
-use crate::Derive::Track::Extract::Dispatcher::Collect::Fn as Collect;
-
 /// Collect from the `else` arm of a generated branch.
 pub(crate) fn Fn(
 	Expression:&Expr,
@@ -37,3 +33,7 @@ pub(crate) fn Fn(
 		_ => Ok(()),
 	}
 }
+
+use syn::Expr;
+
+use crate::Derive::Track::Extract::Dispatcher::Collect::Fn as Collect;

@@ -10,10 +10,6 @@
 //! - Refuses an unreadable or unparsable source, or a missing `Aliases` table,
 //!   as `Enum::Manifest`.
 
-use std::path::Path;
-
-use crate::Runtime::Error::{Enum, Result::Type};
-
 /// Read the Common `const Aliases` pairs for the Sky event mirror.
 ///
 /// # Errors
@@ -32,3 +28,7 @@ pub fn Fn(LandRoot:&Path) -> Type<Vec<(String, String)>> {
 	)
 		.map_err(|Each| Enum::Manifest(Each.join("; ")))
 }
+
+use std::path::Path;
+
+use crate::Runtime::Error::{Enum, Result::Type};

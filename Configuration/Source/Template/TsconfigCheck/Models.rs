@@ -1,7 +1,5 @@
 //! # Template::TsconfigCheck::Models: the decision table keyed by Element directory name
 
-use super::Model::Struct as Model;
-
 /// The decision table keyed by Element directory name.
 pub(in crate::Template::TsconfigCheck) fn Fn() -> Vec<(&'static str, Model)> {
 	vec![
@@ -96,3 +94,5 @@ pub(in crate::Template::TsconfigCheck) fn Fn() -> Vec<(&'static str, Model)> {
 		),
 	]
 }
+
+use super::Model::Struct as Model;

@@ -8,8 +8,6 @@
 //!
 //! - One leaf of `Inventory::Manifest`; the parent module owns the shared contract.
 
-use toml_edit::{DocumentMut, Item, TableLike, Value};
-
 /// One string field of a parsed JSON document.
 pub fn Fn(Data:&serde_json::Value, Name:&str) -> Option<String> {
 	match Data.get(Name) {
@@ -18,3 +16,5 @@ pub fn Fn(Data:&serde_json::Value, Name:&str) -> Option<String> {
 		_ => None,
 	}
 }
+
+use toml_edit::{DocumentMut, Item, TableLike, Value};

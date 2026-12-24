@@ -8,10 +8,6 @@
 //!
 //! - One leaf of `Derive::Editor::Lower::Expression`; the parent module owns the shared contract.
 
-use crate::Derive::Editor::Lower::Contract::Refusal::Struct as Refusal;
-
-use crate::Derive::Editor::Lower::Contract::Number::Const as Number;
-
 /// Whether two projected types are numeric, and in which domain.
 ///
 /// A literal is `Number` until a context fixes it, so it adopts the other
@@ -51,3 +47,7 @@ pub(crate) fn Fn(Left:&str, Right:&str) -> Result<&'static str, Refusal> {
 		},
 	}
 }
+
+use crate::Derive::Editor::Lower::Contract::Refusal::Struct as Refusal;
+
+use crate::Derive::Editor::Lower::Contract::Number::Const as Number;

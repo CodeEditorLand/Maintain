@@ -1,7 +1,5 @@
 //! # Template::CargoConfig::Compose::Compose: compose the workspace-root Cargo config document
 
-use super::super::Source::{Head, Tail};
-
 /// Compose the workspace-root document: parsed head, `Hot` tables, parsed tail.
 pub(in crate::Template::CargoConfig) fn Fn(Hot:&str) -> Result<String, String> {
 	let HeadDocument = super::Parse::Fn(Head::Const, "CargoConfig/Head.toml")?;
@@ -24,3 +22,5 @@ pub(in crate::Template::CargoConfig) fn Fn(Hot:&str) -> Result<String, String> {
 
 	Ok(Rendered)
 }
+
+use super::super::Source::{Head, Tail};

@@ -6,10 +6,6 @@
 //!   `SendUserInterfaceRequest` calls, local bindings and macro token groups
 //!   of one parsed module.
 
-use bbtree::unsync::BBTreeMap;
-
-use super::Struct::Struct;
-
 impl<'ast, 'a> syn::visit::Visit<'ast> for Struct<'a> {
 	/// Record a `SendUserInterfaceRequest` call (channel is argument 1).
 	fn visit_expr_call(&mut self, Node:&'ast syn::ExprCall) {
@@ -91,3 +87,7 @@ impl<'ast, 'a> syn::visit::Visit<'ast> for Struct<'a> {
 		syn::visit::visit_item_macro(self, Node);
 	}
 }
+
+use bbtree::unsync::BBTreeMap;
+
+use super::Struct::Struct;

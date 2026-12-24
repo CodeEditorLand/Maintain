@@ -17,8 +17,6 @@
 //! Because: compiling once per run keeps the walk from parsing the pattern
 //! per file, and a bad pattern is reported before any file is read.
 
-use globset::{GlobSet, GlobSetBuilder};
-
 /// Compile one pattern into a matcher.
 ///
 /// # Errors
@@ -40,3 +38,5 @@ pub(super) fn Fn(Pattern:&str) -> crate::Runtime::Error::Result::Type<GlobSet> {
 		))
 	})
 }
+
+use globset::{GlobSet, GlobSetBuilder};

@@ -1,22 +1,5 @@
 //! # Test::Identity::Capture::Snapshot::TheCompilerIsReadThroughTheSameLookup: Assert a compiler lookup that fails is refused as a command error naming
 
-use std::cell::RefCell;
-
-use Identity::{
-	Capture,
-	Configuration,
-	Coverage,
-	Dependency,
-	Digest,
-	Error,
-	Fingerprint,
-	Inventory,
-	Profile,
-	Schema,
-	Snapshot,
-	Struct,
-};
-
 /// Assert a compiler lookup that fails is refused as a command error naming
 /// the compiler path.
 #[test]
@@ -42,3 +25,20 @@ fn Fn() {
 		Ok(_) => panic!("the compiler was not the one the lookup stated"),
 	}
 }
+
+use std::cell::RefCell;
+
+use Identity::{
+	Capture,
+	Configuration,
+	Coverage,
+	Dependency,
+	Digest,
+	Error,
+	Fingerprint,
+	Inventory,
+	Profile,
+	Schema,
+	Snapshot,
+	Struct,
+};

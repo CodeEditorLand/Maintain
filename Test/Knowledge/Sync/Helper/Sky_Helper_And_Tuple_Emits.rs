@@ -1,15 +1,5 @@
 //! # Test::Knowledge::Sync::Helper::Sky_Helper_And_Tuple_Emits: The Rust emit reader resolves an `Emit*` helper whose channel is argument 1
 
-use std::path::PathBuf;
-
-use LibraryMaintain::Derive::{
-	Channel::{Extract, Extract::RouteTable},
-	Define,
-	Handler,
-	SkyChannel,
-	Stub,
-};
-
 /// The Rust emit reader resolves an `Emit*` helper whose channel is argument 1
 /// and a `LogSkyEmit` channel bound by destructuring a tuple-returning helper.
 #[test]
@@ -37,3 +27,13 @@ fn Fn() {
 
 	assert_eq!(Names, vec!["sky://fixture/helper", "sky://fixture/focus"]);
 }
+
+use std::path::PathBuf;
+
+use LibraryMaintain::Derive::{
+	Channel::{Extract, Extract::RouteTable},
+	Define,
+	Handler,
+	SkyChannel,
+	Stub,
+};

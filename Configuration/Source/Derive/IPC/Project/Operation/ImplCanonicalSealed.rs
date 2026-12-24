@@ -9,6 +9,6 @@
 //!
 //! - A marker implementation only.
 
-use super::Struct;
-
 impl Identity::Canonical::sealed::Sealed for Struct {}
+
+use super::Struct;

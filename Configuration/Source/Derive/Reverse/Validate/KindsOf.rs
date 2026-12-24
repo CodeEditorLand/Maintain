@@ -9,11 +9,6 @@
 //! - One leaf of `Derive::Reverse::Validate`; the parent module owns the shared
 //!   contract.
 
-use crate::Derive::Reverse::Project::Policy;
-use crate::Derive::Reverse::Protocol::Struct::Struct as Protocol;
-use crate::Derive::Reverse::Sender::Found::Struct as Sender;
-use crate::Runtime::Error::{Enum, Result::Type};
-
 /// Resolve the route kinds for one key.
 ///
 /// # Errors
@@ -71,3 +66,8 @@ pub(crate) fn Fn(
 
 	Ok(Sorted)
 }
+
+use crate::Derive::Reverse::Project::Policy;
+use crate::Derive::Reverse::Protocol::Struct::Struct as Protocol;
+use crate::Derive::Reverse::Sender::Found::Struct as Sender;
+use crate::Runtime::Error::{Enum, Result::Type};

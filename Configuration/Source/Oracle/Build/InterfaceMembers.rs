@@ -9,22 +9,6 @@
 //!
 //! - One leaf of `Oracle::Build`; the parent module owns the shared contract.
 
-use oxc_ast::ast::{
-	PropertyKey,
-	TSInterfaceDeclaration,
-	TSSignature,
-	TSTypeName,
-};
-use oxc_span::GetSpan;
-
-use crate::Oracle::Build::Parameters::Fn as Parameters;
-use crate::Oracle::Build::Property::Fn as Property;
-use crate::Oracle::Module::Sheet::Struct as Sheet;
-use crate::Oracle::Record::Coverage::Enum as Coverage;
-use crate::Oracle::Record::Member::Struct as Member;
-use crate::Oracle::Record::MemberKind::Enum as MemberKind;
-use crate::Oracle::Support::Slice::Fn as Slice;
-
 /// Collect an interface's members, then its same-file bases' members.
 pub(crate) fn Fn(
 	Sheet:&Sheet,
@@ -141,3 +125,19 @@ pub(crate) fn Fn(
 		}
 	}
 }
+
+use oxc_ast::ast::{
+	PropertyKey,
+	TSInterfaceDeclaration,
+	TSSignature,
+	TSTypeName,
+};
+use oxc_span::GetSpan;
+
+use crate::Oracle::Build::Parameters::Fn as Parameters;
+use crate::Oracle::Build::Property::Fn as Property;
+use crate::Oracle::Module::Sheet::Struct as Sheet;
+use crate::Oracle::Record::Coverage::Enum as Coverage;
+use crate::Oracle::Record::Member::Struct as Member;
+use crate::Oracle::Record::MemberKind::Enum as MemberKind;
+use crate::Oracle::Support::Slice::Fn as Slice;

@@ -26,8 +26,6 @@ pub mod ImplCanonicalSealed;
 #[path = "Receipt/ImplCanonicalValue.rs"]
 pub mod ImplCanonicalValue;
 
-use serde::{Deserialize, Serialize};
-
 /// One generation attempt.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct Type {
@@ -58,3 +56,5 @@ pub struct Type {
 	/// The derivation that produced it.
 	pub Evidence:String,
 }
+
+use serde::{Deserialize, Serialize};

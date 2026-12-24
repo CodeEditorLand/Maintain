@@ -1,12 +1,5 @@
 //! # Test::GenerationRegistry::Ledger::LedgerDeclaresOwnersAndGenerators: The ledger declares unique owners and unique generator rows with real
 
-use std::{
-	collections::BTreeSet,
-	path::{Path, PathBuf},
-};
-
-use LibraryMaintain::Gate;
-
 /// The ledger declares unique owners and unique generator rows with real
 /// sources and known statuses and renderers.
 #[test]
@@ -160,3 +153,10 @@ fn Fn() {
 
 	assert!(!Ledger.Findings.is_empty(), "tree overlaps are recorded");
 }
+
+use std::{
+	collections::BTreeSet,
+	path::{Path, PathBuf},
+};
+
+use LibraryMaintain::Gate;

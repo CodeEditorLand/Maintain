@@ -8,8 +8,6 @@
 //!
 //! - One leaf of `Format::Model::Show`; the parent module owns the shared contract.
 
-use crate::Format::{Kind, Model::Report, Target};
-
 /// The order the per-pass counts print in.
 pub const Const:[Kind::Enum; 6] = [
 	Kind::Enum::Dos2Unix,
@@ -19,3 +17,5 @@ pub const Const:[Kind::Enum; 6] = [
 	Kind::Enum::Python,
 	Kind::Enum::Rust,
 ];
+
+use crate::Format::{Kind, Model::Report, Target};

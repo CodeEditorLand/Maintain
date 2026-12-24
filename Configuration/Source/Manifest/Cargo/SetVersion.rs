@@ -19,8 +19,6 @@
 //! Because: the scanner records a line, so the edit finds the token on that
 //! line instead of re-serialising.
 
-use crate::Manifest::Cargo::{Entry, File};
-
 /// Write one version into one entry, or refuse when the line disagrees.
 pub fn Fn(
 	File:&mut File::Struct,
@@ -55,3 +53,5 @@ pub fn Fn(
 
 	true
 }
+
+use crate::Manifest::Cargo::{Entry, File};

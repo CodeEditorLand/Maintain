@@ -1,9 +1,5 @@
 //! # Test::Infer::Extract::parse_runs_rest_facts_and_extract_refuses_without_a_store: Assert `parse` runs `Rest facts` and `extract` refuses without a store.
 
-use std::path::PathBuf;
-
-use LibraryMaintain::Build::Driver::Infer;
-
 /// Assert `parse` runs `Rest facts` and `extract` refuses without a store.
 #[test]
 fn Fn() {
@@ -43,3 +39,7 @@ fn Fn() {
 		"Refused"
 	);
 }
+
+use std::path::PathBuf;
+
+use LibraryMaintain::Build::Driver::Infer;

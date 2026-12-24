@@ -20,13 +20,6 @@
 //! Implementation detail: `Span::Const`, `Skipped` and `Binary::Fn` are the rule's own;
 //! the text normaliser is `Style::LineEnding::Normalise`.
 
-use std::fs;
-
-use crate::{
-	Format::{Outcome, Target},
-	Runtime::Error::Result::Type,
-};
-
 mod Span;
 
 mod Binary;
@@ -60,3 +53,10 @@ pub fn Fn(Target:&Target::Struct) -> Type<Outcome::Struct> {
 
 	Ok(Outcome::Struct::Changed(Target))
 }
+
+use std::fs;
+
+use crate::{
+	Format::{Outcome, Target},
+	Runtime::Error::Result::Type,
+};

@@ -8,8 +8,6 @@
 //!
 //! - One leaf of `Oracle::Scan`; the parent module owns the shared contract.
 
-use serde::Serialize;
-
 /// One imported module and the names taken from it.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize)]
 pub struct Struct {
@@ -23,3 +21,5 @@ pub struct Struct {
 	/// Whether the import is type-only.
 	pub TypeOnly:bool,
 }
+
+use serde::Serialize;

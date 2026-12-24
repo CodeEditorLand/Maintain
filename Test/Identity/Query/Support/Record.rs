@@ -1,12 +1,5 @@
 //! # Test::Identity::Query::Support::Record: The record this checkout produces.
 
-use salsa::Setter;
-use LibraryMaintain::{
-	Identity::{Capture, Fingerprint},
-	Query::{Build, Input},
-};
-use Store::Inventory::Query::Database;
-
 /// The record this checkout produces.
 pub(crate) fn Fn() -> Identity::Struct {
 	let Package =
@@ -19,3 +12,10 @@ pub(crate) fn Fn() -> Identity::Struct {
 		.expect("the capture reads this package")
 		.0
 }
+
+use salsa::Setter;
+use LibraryMaintain::{
+	Identity::{Capture, Fingerprint},
+	Query::{Build, Input},
+};
+use Store::Inventory::Query::Database;

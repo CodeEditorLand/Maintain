@@ -8,12 +8,6 @@
 //!
 //! - One leaf of `Oracle::Record`; the parent module owns the shared contract.
 
-use serde::Serialize;
-
-use crate::Oracle::Record::Declaration::Struct as Declaration;
-use crate::Oracle::Scan::Import::Struct as Import;
-use crate::Oracle::Scan::Proxy::Struct as Proxy;
-
 /// Everything one module declares.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize)]
 pub struct Struct {
@@ -53,3 +47,9 @@ pub struct Struct {
 	/// Open obligations the report does not resolve.
 	pub Demands:Vec<String>,
 }
+
+use serde::Serialize;
+
+use crate::Oracle::Record::Declaration::Struct as Declaration;
+use crate::Oracle::Scan::Import::Struct as Import;
+use crate::Oracle::Scan::Proxy::Struct as Proxy;

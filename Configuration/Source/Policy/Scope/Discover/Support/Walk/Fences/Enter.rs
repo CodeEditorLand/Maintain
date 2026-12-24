@@ -8,14 +8,6 @@
 //!
 //! - One leaf of `Policy::Scope::Discover::Fences`; the parent module owns the shared contract.
 
-use prun::Crawl::{
-	self,
-	Entry::Struct as Entry,
-	Request::{Respect, Struct as Request},
-};
-
-use super::Struct;
-
 impl Struct {
 	/// Whether the walk may enter one directory.
 	///
@@ -70,3 +62,11 @@ impl Struct {
 		})
 	}
 }
+
+use prun::Crawl::{
+	self,
+	Entry::Struct as Entry,
+	Request::{Respect, Struct as Request},
+};
+
+use super::Struct;

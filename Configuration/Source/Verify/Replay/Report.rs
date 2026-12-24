@@ -9,8 +9,6 @@
 //!
 //! - A plain data shape; `Fn::Fn` fills it.
 
-use super::Divergence;
-
 /// The result of one comparison.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Struct {
@@ -27,3 +25,5 @@ pub struct Struct {
 	/// True when more divergences exist than were recorded.
 	pub Truncated:bool,
 }
+
+use super::Divergence;

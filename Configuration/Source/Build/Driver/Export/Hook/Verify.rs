@@ -1,5 +1,19 @@
 //! # Build::Driver::Export::Hook::Verify: The `verify` hook: verify the pre-existing distribution artefacts a
 
+/// The `verify` hook: verify the pre-existing distribution artefacts a
+/// configured `binary` block asks for through `Verify_Distribution`, then
+/// refresh the derived tables and run the store checks through
+/// `Refresh_Store`, reporting the zero-diagnostic outcome.
+pub(crate) fn Fn(Context:&Context) -> Result<Outcome, String> {
+	if Distribution_Configured(Context) {
+		let Path = Bundle_Path(Context);
+
+		Verify_Distribution(Context, &Path)?;
+	}
+
+	crate::Build::Driver::Procedure::Verify::Fn(&Context.Knowledge)
+}
+
 use std::{collections::HashMap, path::PathBuf};
 use crate::Build::Driver::Procedure::{Handler::Type as Handler, Outcome::Struct as Outcome};
 
@@ -28,17 +42,3 @@ use crate::Build::Driver::Export::Store::Refresh_Store::Fn as Refresh_Store;
 use crate::Build::Driver::Export::Hook::Settle::Fn as Settle;
 use crate::Build::Driver::Export::Pipeline::Handler_For::Fn as Handler_For;
 use crate::Build::Driver::Export::Pipeline::Run::Fn as Run;
-
-/// The `verify` hook: verify the pre-existing distribution artefacts a
-/// configured `binary` block asks for through `Verify_Distribution`, then
-/// refresh the derived tables and run the store checks through
-/// `Refresh_Store`, reporting the zero-diagnostic outcome.
-pub(crate) fn Fn(Context:&Context) -> Result<Outcome, String> {
-	if Distribution_Configured(Context) {
-		let Path = Bundle_Path(Context);
-
-		Verify_Distribution(Context, &Path)?;
-	}
-
-	crate::Build::Driver::Procedure::Verify::Fn(&Context.Knowledge)
-}

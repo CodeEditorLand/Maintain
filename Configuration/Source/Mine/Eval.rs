@@ -14,10 +14,6 @@
 //! - Reads the whole `Train.jsonl` and `Eval.jsonl` into memory.
 //! - Does not verify the split digest against a recorded one.
 
-use std::path::Path;
-
-use bbtree::unsync::BBTreeMap;
-
 /// Evaluate a held-out split: read `Train.jsonl` and `Eval.jsonl` under `Dir`,
 /// verify the two sides share no session, and verify each eval session's turns
 /// are a contiguous chain from 1 with recorded input/output digests.
@@ -118,3 +114,7 @@ pub fn Fn(Dir:&Path) -> Result<String, String> {
 		Eval_Sessions.len()
 	))
 }
+
+use std::path::Path;
+
+use bbtree::unsync::BBTreeMap;

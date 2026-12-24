@@ -1,12 +1,5 @@
 //! # Test::TypeScript::Cases::AsConst_Satisfies_Model_Round_Trips: An `as const satisfies` array round-trips through OXC, including a `readonly T[]` type tail.
 
-use Syntactic::TypeScript::{
-	Machine::Entry::Run::Fn as Run,
-	Model::{Type::Enum as Type, Value::Enum as Value},
-};
-
-use crate::Support::Row::Fn as Row;
-
 #[test]
 fn Fn() {
 	let Source = "interface Row { Name: string }\n\nexport const Rows = [] as const satisfies readonly Row[];\n";
@@ -39,3 +32,10 @@ fn Fn() {
 
 	assert_eq!(Output, Again, "model round-trip is byte-equal");
 }
+
+use Syntactic::TypeScript::{
+	Machine::Entry::Run::Fn as Run,
+	Model::{Type::Enum as Type, Value::Enum as Value},
+};
+
+use crate::Support::Row::Fn as Row;

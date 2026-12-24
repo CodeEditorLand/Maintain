@@ -1,15 +1,5 @@
 //! # Script::Release::Updater::Decode::Decode_Base64: Decode standard base64 (whitespace ignored); `None` for malformed input.
 
-use std::{
-	fs,
-	path::{Path, PathBuf},
-};
-
-use crate::Runtime::{
-	Command,
-	Error::{Enum, Result::Type},
-};
-
 /// Decode standard base64 (whitespace ignored); `None` for malformed input.
 pub(crate) fn Fn(Text:&str) -> Option<Vec<u8>> {
 	let Cleaned:Vec<u8> =
@@ -69,3 +59,13 @@ pub(crate) fn Fn(Text:&str) -> Option<Vec<u8>> {
 
 	Some(Out)
 }
+
+use std::{
+	fs,
+	path::{Path, PathBuf},
+};
+
+use crate::Runtime::{
+	Command,
+	Error::{Enum, Result::Type},
+};

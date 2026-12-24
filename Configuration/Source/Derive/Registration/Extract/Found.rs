@@ -9,8 +9,6 @@
 //! - One leaf of `Derive::Registration::Extract`; the parent module owns the
 //!   shared contract.
 
-use crate::Derive::Registration::Project::Service;
-
 /// What one pass produced.
 pub struct Struct {
 	/// The registrations it understood.
@@ -20,3 +18,5 @@ pub struct Struct {
 	/// on `services`.
 	pub Candidate:u32,
 }
+
+use crate::Derive::Registration::Project::Service;

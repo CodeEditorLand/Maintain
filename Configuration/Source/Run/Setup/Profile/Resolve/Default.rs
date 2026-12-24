@@ -13,7 +13,7 @@
 //!
 //! - Does not check that the profile exists in the configuration.
 
-use crate::Run::Values::Fallback::Switch::ProfileDefault::Const as ProfileDefault;
-
 /// The default profile name.
 pub fn Fn() -> String { ProfileDefault.to_string() }
+
+use crate::Run::Values::Fallback::Switch::ProfileDefault::Const as ProfileDefault;

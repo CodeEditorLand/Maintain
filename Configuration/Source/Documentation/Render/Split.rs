@@ -8,16 +8,6 @@
 //!
 //! - One leaf of `Documentation::Render`; the parent module owns the shared contract.
 
-use crate::{
-	Documentation::{Header, Scope, Tree},
-	Runtime::{
-		Command::Run,
-		Error::Result::Type,
-		Pool,
-		Report::{self, Phase},
-	},
-};
-
 /// The Element trees, and the workspace tree when the pass covers it.
 pub fn Fn(
 	Targets:&[Scope::Struct],
@@ -36,3 +26,13 @@ pub fn Fn(
 
 	(Elements, Alone)
 }
+
+use crate::{
+	Documentation::{Header, Scope, Tree},
+	Runtime::{
+		Command::Run,
+		Error::Result::Type,
+		Pool,
+		Report::{self, Phase},
+	},
+};

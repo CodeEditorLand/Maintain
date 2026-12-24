@@ -1,7 +1,5 @@
 //! # Query::Exchange::Artifact::Compatible: whether one recorded observation may be consumed by this build
 
-use Intake::Record::Context::Struct as Context;
-
 /// Whether one recorded observation may be consumed by this build.
 ///
 /// A `Materialized` record is generated text, so the machine that produced it
@@ -17,3 +15,5 @@ pub(in crate::Query::Exchange) fn Fn(Producer:&Context, Consumer:&Context) -> bo
 	Producer.Profile == Consumer.Profile
 		&& Producer.Features == Consumer.Features
 }
+
+use Intake::Record::Context::Struct as Context;

@@ -1,11 +1,5 @@
 //! # Test::Knowledge::RoundTrip::Cases::reader_refuses_a_database_without_metadata: A database that cannot state its schema or scope is not a Plan.
 
-use std::path::PathBuf;
-
-use ::Identity::Profile;
-use LibraryMaintain::Knowledge::{Database, Identity, Reader, Record, Scope};
-use Tabular::Storage::Table;
-
 /// A database that cannot state its schema or scope is not a Plan.
 #[test]
 fn Fn() {
@@ -24,3 +18,9 @@ fn Fn() {
 
 	let _ = std::fs::remove_file(&Root);
 }
+
+use std::path::PathBuf;
+
+use ::Identity::Profile;
+use LibraryMaintain::Knowledge::{Database, Identity, Reader, Record, Scope};
+use Tabular::Storage::Table;

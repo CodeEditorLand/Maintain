@@ -1,10 +1,5 @@
 //! # Test::Substitute::Render::lower_renders_the_provider_from_the_contract: Assert `lower` refuses an absent contract and renders an impl with
 
-use std::path::PathBuf;
-
-use bbtree::unsync::BBTreeMap;
-use LibraryMaintain::Build::Driver::Substitute;
-
 /// Assert `lower` refuses an absent contract and renders an impl with
 /// `todo!()` methods from a contract file.
 #[test]
@@ -64,3 +59,8 @@ fn Fn() {
 
 	let _ = std::fs::remove_dir_all(&Root);
 }
+
+use std::path::PathBuf;
+
+use bbtree::unsync::BBTreeMap;
+use LibraryMaintain::Build::Driver::Substitute;

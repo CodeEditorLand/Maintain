@@ -12,10 +12,6 @@
 //!
 //! - Does not validate record contents beyond what `Seal::Fn` canonicalises.
 
-use Identity::{Digest, Domain, Profile, Schema, Seal};
-
-use crate::Knowledge::Record::Receipt;
-
 /// The logical identity of one receipt record.
 pub fn Fn(Profile:Profile::Enum, Value:&Receipt::Type) -> Digest::Type {
 	let Name = Domain::Name::Fn(
@@ -26,3 +22,7 @@ pub fn Fn(Profile:Profile::Enum, Value:&Receipt::Type) -> Digest::Type {
 
 	Seal::Fn(Profile, &Name, Value)
 }
+
+use Identity::{Digest, Domain, Profile, Schema, Seal};
+
+use crate::Knowledge::Record::Receipt;

@@ -17,10 +17,6 @@
 //!   that.
 //! - Does not validate the TypeScript beyond `Codegen::Engine::Table::Validate`.
 
-use std::path::Path;
-
-use crate::Runtime::Error::{Enum, Result::Type};
-
 /// Render the channel route metadata mirror as TypeScript.
 ///
 /// # Errors
@@ -56,3 +52,7 @@ pub fn Fn(LandRoot:&Path) -> Type<super::super::super::Artefact::Struct> {
 		Text:super::Render::Fn(&Aliases, &Predicates, &Tiers, &Swallows)?,
 	})
 }
+
+use std::path::Path;
+
+use crate::Runtime::Error::{Enum, Result::Type};

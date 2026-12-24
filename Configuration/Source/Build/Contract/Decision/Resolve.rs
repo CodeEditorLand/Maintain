@@ -1,16 +1,5 @@
 //! # Build::Contract::Decision::Resolve: Resolve the central plan row for one profile and its Route row.
 
-use std::collections::{BTreeMap, HashMap};
-use crate::Runtime::Error::{Enum, Result::Type};
-
-use self::Fn as Resolve;
-use crate::Build::Contract::Decision::Struct as Struct;
-use crate::Build::Contract::Decision::Env_Pairs::Fn as Env_Pairs;
-use crate::Build::Contract::Decision::Summary::Fn as Summary;
-use crate::Build::Contract::Decision::Normalize_Mode::Fn as Normalize_Mode;
-use crate::Build::Contract::Decision::Normalize_Variant::Fn as Normalize_Variant;
-use crate::Build::Contract::Decision::Variant_Plan::Fn as Variant_Plan;
-
 /// Resolve the central plan row for one profile and its Route row.
 ///
 /// # Errors
@@ -176,3 +165,14 @@ pub fn Fn(
 		Variant,
 	})
 }
+
+use std::collections::{BTreeMap, HashMap};
+use crate::Runtime::Error::{Enum, Result::Type};
+
+use self::Fn as Resolve;
+use crate::Build::Contract::Decision::Struct as Struct;
+use crate::Build::Contract::Decision::Env_Pairs::Fn as Env_Pairs;
+use crate::Build::Contract::Decision::Summary::Fn as Summary;
+use crate::Build::Contract::Decision::Normalize_Mode::Fn as Normalize_Mode;
+use crate::Build::Contract::Decision::Normalize_Variant::Fn as Normalize_Variant;
+use crate::Build::Contract::Decision::Variant_Plan::Fn as Variant_Plan;

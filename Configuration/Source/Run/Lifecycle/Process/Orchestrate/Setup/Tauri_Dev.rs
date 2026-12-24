@@ -1,5 +1,12 @@
 //! # Run::Lifecycle::Process::Orchestrate::Setup::Tauri_Dev: Whether the resolved command starts Tauri's development runner.
 
+/// Whether the resolved command starts Tauri's development runner.
+pub(crate) fn Fn(Command:&[String]) -> bool {
+	Command.first().map(String::as_str) == Some("pnpm")
+		&& Command.get(1).map(String::as_str) == Some("tauri")
+		&& Command.get(2).map(String::as_str) == Some("dev")
+}
+
 use std::{collections::HashMap, process::Stdio};
 
 use Evidential::Record::Word::Enum::Enum as Word;
@@ -20,10 +27,3 @@ use crate::{
 	},
 	Runtime::Report,
 };
-
-/// Whether the resolved command starts Tauri's development runner.
-pub(crate) fn Fn(Command:&[String]) -> bool {
-	Command.first().map(String::as_str) == Some("pnpm")
-		&& Command.get(1).map(String::as_str) == Some("tauri")
-		&& Command.get(2).map(String::as_str) == Some("dev")
-}

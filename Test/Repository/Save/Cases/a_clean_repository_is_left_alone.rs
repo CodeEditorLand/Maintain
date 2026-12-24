@@ -1,10 +1,5 @@
 //! # Test::Repository::Save::Cases::a_clean_repository_is_left_alone: Assert a repository with nothing staged gets no new commit.
 
-use std::{
-	fs,
-	path::{Path, PathBuf},
-};
-
 /// Assert a repository with nothing staged gets no new commit.
 #[test]
 fn Fn() {
@@ -46,3 +41,8 @@ fn Fn() {
 
 	let _ = fs::remove_dir_all(&At);
 }
+
+use std::{
+	fs,
+	path::{Path, PathBuf},
+};

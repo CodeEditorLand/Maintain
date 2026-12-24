@@ -1,9 +1,5 @@
 //! # Test::Identity::Derivation::Cases::QualifiedIsTheStandardAddress: Assert the qualified projection is the standard address path.
 
-use Identity::Render;
-
-use crate::Support::{Address::Fn as Address, Cases::Fn as Cases};
-
 /// Assert the qualified projection is the standard address path.
 #[test]
 fn Fn() {
@@ -22,3 +18,7 @@ fn Fn() {
 		 957d875d139f"
 	);
 }
+
+use Identity::Render;
+
+use crate::Support::{Address::Fn as Address, Cases::Fn as Cases};

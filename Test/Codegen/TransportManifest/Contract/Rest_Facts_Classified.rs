@@ -1,32 +1,5 @@
 //! # Test::Codegen::TransportManifest::Contract::Rest_Facts_Classified: Rest fact rows are each covered or classified exactly once.
 
-use std::{
-	collections::{BTreeMap, BTreeSet},
-	path::{Path, PathBuf},
-	sync::OnceLock,
-};
-
-use Common::{
-	IPC::{Channel as IpcChannel, SkyEvent as IpcSkyEvent},
-	Transport::Manifest::{
-		Entry::{ChannelKind, Kind, ShapeSource},
-		Lookup,
-		Validate,
-	},
-};
-use LibraryMaintain::{
-	Build::Contract::Fact,
-	Codegen::{
-		Engine::{All, Run, Verb},
-		Output::Transport as TransportCodegen,
-	},
-	Derive::{
-		Relay,
-		Transport,
-		Transport::{Extract, Policy, Project},
-	},
-};
-
 /// Rest fact rows are each covered or classified exactly once.
 #[test]
 fn Fn() {
@@ -157,3 +130,30 @@ fn Fn() {
 		);
 	}
 }
+
+use std::{
+	collections::{BTreeMap, BTreeSet},
+	path::{Path, PathBuf},
+	sync::OnceLock,
+};
+
+use Common::{
+	IPC::{Channel as IpcChannel, SkyEvent as IpcSkyEvent},
+	Transport::Manifest::{
+		Entry::{ChannelKind, Kind, ShapeSource},
+		Lookup,
+		Validate,
+	},
+};
+use LibraryMaintain::{
+	Build::Contract::Fact,
+	Codegen::{
+		Engine::{All, Run, Verb},
+		Output::Transport as TransportCodegen,
+	},
+	Derive::{
+		Relay,
+		Transport,
+		Transport::{Extract, Policy, Project},
+	},
+};

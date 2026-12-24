@@ -8,8 +8,6 @@
 //!
 //! - One leaf of `Derive::Diff::Extract::Read`; the parent module owns the shared contract.
 
-use oxc_ast::ast;
-
 /// Strip the wrappers a TypeScript initializer carries.
 ///
 /// `satisfies`, `as` and parentheses are transparent for finding the object
@@ -29,3 +27,5 @@ pub(crate) fn Fn<'a>(Value:&'a ast::Expression<'a>) -> &'a ast::Expression<'a> {
 		_ => Value,
 	}
 }
+
+use oxc_ast::ast;

@@ -8,13 +8,6 @@
 //!
 //! - One leaf of `Format::Rule::Keys`; the parent module owns the shared contract.
 
-use std::{fs, path::Path};
-
-use crate::{
-	Format::{Outcome, Target},
-	Runtime::Error::Result::Type,
-};
-
 /// Read, transform, and write back when the text changed.
 pub fn Fn(
 	Target:&Target::Struct,
@@ -47,3 +40,10 @@ pub fn Fn(
 		},
 	}
 }
+
+use std::{fs, path::Path};
+
+use crate::{
+	Format::{Outcome, Target},
+	Runtime::Error::Result::Type,
+};

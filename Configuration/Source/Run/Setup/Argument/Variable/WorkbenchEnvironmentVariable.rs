@@ -1,5 +1,8 @@
 //! # Run::Setup::Argument::Variable::WorkbenchEnvironmentVariable: The variable overriding the workbench.
 
+/// The variable overriding the workbench.
+pub(crate) const Const:&str = "Workbench";
+
 use std::path::PathBuf;
 
 use clap::Parser;
@@ -16,6 +19,3 @@ use crate::{
 		},
 	},
 };
-
-/// The variable overriding the workbench.
-pub(crate) const Const:&str = "Workbench";

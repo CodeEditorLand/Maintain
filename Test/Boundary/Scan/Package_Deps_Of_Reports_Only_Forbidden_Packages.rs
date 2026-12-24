@@ -1,9 +1,5 @@
 //! # Test::Boundary::Scan::Package_Deps_Of_Reports_Only_Forbidden_Packages: npm dependency scan reports only forbidden packages.
 
-use std::path::{Path, PathBuf};
-
-use LibraryMaintain::Boundary;
-
 /// npm dependency scan reports only forbidden packages.
 #[test]
 fn Fn() {
@@ -34,3 +30,7 @@ fn Fn() {
 		]
 	);
 }
+
+use std::path::{Path, PathBuf};
+
+use LibraryMaintain::Boundary;

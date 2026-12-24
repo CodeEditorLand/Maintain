@@ -1,22 +1,5 @@
 //! # Test::Identity::Capture::Snapshot::AnAbsentPathIsDeclaredAndNotWatched: Assert an absent lockfile is declared and never emitted as a
 
-use std::cell::RefCell;
-
-use Identity::{
-	Capture,
-	Configuration,
-	Coverage,
-	Dependency,
-	Digest,
-	Error,
-	Fingerprint,
-	Inventory,
-	Profile,
-	Schema,
-	Snapshot,
-	Struct,
-};
-
 /// Assert an absent lockfile is declared and never emitted as a
 /// `rerun-if-changed` directive.
 #[test]
@@ -42,3 +25,20 @@ fn Fn() {
 		);
 	}
 }
+
+use std::cell::RefCell;
+
+use Identity::{
+	Capture,
+	Configuration,
+	Coverage,
+	Dependency,
+	Digest,
+	Error,
+	Fingerprint,
+	Inventory,
+	Profile,
+	Schema,
+	Snapshot,
+	Struct,
+};

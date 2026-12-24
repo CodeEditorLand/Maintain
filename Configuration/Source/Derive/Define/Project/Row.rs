@@ -12,8 +12,6 @@
 //!   consumer mirror's type is the gate.
 //! - Does not resolve the environment variable `Env` or the default value.
 
-use serde::{Deserialize, Serialize};
-
 /// One build-time define row.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct Struct {
@@ -30,3 +28,5 @@ pub struct Struct {
 	/// The derivation kind: `Dev`, `Build` or `Env`.
 	pub Kind:String,
 }
+
+use serde::{Deserialize, Serialize};

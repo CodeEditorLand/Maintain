@@ -1,20 +1,5 @@
 //! # Test::Knowledge::Channel::Support::SkyChannelRows: Parse the generated `SkyChannels` JSON array literal.
 
-use std::{collections::BTreeSet, path::PathBuf};
-
-use LibraryMaintain::{
-	Codegen::Sync::{
-		Registry::{Channel as ChannelMirror, SkyEvent as SkyEventMirror},
-		Relative,
-		Walk,
-	},
-	Derive::{
-		Channel::Extract,
-		Handler::Extract as HandlerExtract,
-		SkyChannel::Extract as SkyChannelExtract,
-	},
-};
-
 /// Parse the generated `SkyChannels` JSON array literal.
 pub(crate) fn Fn(Text:&str) -> Vec<crate::Model::SkyChannelRow::Struct> {
 	let Start =
@@ -52,3 +37,18 @@ pub(crate) fn Fn(Text:&str) -> Vec<crate::Model::SkyChannelRow::Struct> {
 		})
 		.collect()
 }
+
+use std::{collections::BTreeSet, path::PathBuf};
+
+use LibraryMaintain::{
+	Codegen::Sync::{
+		Registry::{Channel as ChannelMirror, SkyEvent as SkyEventMirror},
+		Relative,
+		Walk,
+	},
+	Derive::{
+		Channel::Extract,
+		Handler::Extract as HandlerExtract,
+		SkyChannel::Extract as SkyChannelExtract,
+	},
+};

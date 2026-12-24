@@ -9,8 +9,6 @@
 //!
 //! - Owns one `CLI::Verb::Enum` arm; the dispatcher is `CLI::Run::Contract::Dispatch::Fn`.
 
-use crate::Runtime::Error::Result::Type;
-
 /// Count Rust files, lines, tests and panic-prone tokens in the tree.
 pub fn Fn(
 	Tree:Option<std::path::PathBuf>,
@@ -104,3 +102,5 @@ pub fn Fn(
 
 	Ok(())
 }
+
+use crate::Runtime::Error::Result::Type;

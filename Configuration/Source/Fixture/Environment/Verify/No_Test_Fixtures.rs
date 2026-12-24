@@ -8,8 +8,6 @@
 //!
 //! - One leaf of `Fixture::Environment::Verify`; the parent module owns the shared contract.
 
-use std::path::Path;
-
 /// No ingested row comes from a test fixture path.
 pub fn Fn(StorePath:&Path) -> Result<(), String> {
 	if !StorePath.exists() {
@@ -40,3 +38,5 @@ pub fn Fn(StorePath:&Path) -> Result<(), String> {
 
 	Ok(())
 }
+
+use std::path::Path;

@@ -9,8 +9,6 @@
 //! - One leaf of `Derive::Track::Extract::Form`; the parent module owns the
 //!   shared contract.
 
-use syn::Expr;
-
 /// Whether an expression is the named binding.
 pub(crate) fn Fn(Expression:&Expr, Name:&str) -> bool {
 	match Expression {
@@ -25,3 +23,5 @@ pub(crate) fn Fn(Expression:&Expr, Name:&str) -> bool {
 		_ => false,
 	}
 }
+
+use syn::Expr;

@@ -1,7 +1,5 @@
 //! # Test::Export::Cases::run_folds_the_first_two_steps_to_ran: Assert the first two export steps run in plan order with digests, commands and gates.
 
-use LibraryMaintain::Build::Driver::Export::Pipeline::Run::Fn as Run;
-
 /// Assert the first two export steps run in plan order with digests,
 /// commands and gates.
 #[test]
@@ -79,3 +77,5 @@ fn Fn() {
 
 	assert_eq!(Derive.Gate, "cargo test -p Store --test Selection");
 }
+
+use LibraryMaintain::Build::Driver::Export::Pipeline::Run::Fn as Run;

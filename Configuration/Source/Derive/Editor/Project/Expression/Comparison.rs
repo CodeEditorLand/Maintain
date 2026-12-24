@@ -8,8 +8,6 @@
 //!
 //! - One leaf of `Derive::Editor::Project::Expression`; the parent module owns the shared contract.
 
-use serde::{Deserialize, Serialize};
-
 /// A comparison the consumer has a lowering for.
 #[derive(Serialize, Deserialize, Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Enum {
@@ -37,3 +35,5 @@ pub enum Enum {
 	/// `a != b`
 	NotEqual,
 }
+
+use serde::{Deserialize, Serialize};

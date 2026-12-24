@@ -8,11 +8,6 @@
 //!
 //! - One leaf of `Manifest::NPM::Write`; the parent module owns the shared contract.
 
-use crate::{
-	Manifest::NPM::File,
-	Runtime::Error::{Enum, Result::Type},
-};
-
 /// Serialise a document with tab indentation and one trailing newline.
 pub fn Fn(Data:&serde_json::Value) -> Type<String> {
 	let mut Text = Tabular::Record::JSON::Encode::Tabbed::Fn(Data).map_err(Enum::Manifest)?;
@@ -21,3 +16,8 @@ pub fn Fn(Data:&serde_json::Value) -> Type<String> {
 
 	Ok(Text)
 }
+
+use crate::{
+	Manifest::NPM::File,
+	Runtime::Error::{Enum, Result::Type},
+};

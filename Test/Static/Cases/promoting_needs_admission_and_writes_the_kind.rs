@@ -1,8 +1,5 @@
 //! # Test::Static::Cases::promoting_needs_admission_and_writes_the_kind: Assert `Promote` refuses an unadmitted candidate, then writes the claimed `FactKind` row and claims the motif after admission.
 
-use crate::Support::Fixture::Struct as Fixture;
-use crate::Support::Seed::Fn as Seed;
-
 /// Assert `Promote` refuses an unadmitted candidate, then writes the claimed
 /// `FactKind` row and claims the motif after admission.
 #[test]
@@ -56,3 +53,6 @@ fn Fn() {
 		"the mined motif is claimed"
 	);
 }
+
+use crate::Support::Fixture::Struct as Fixture;
+use crate::Support::Seed::Fn as Seed;

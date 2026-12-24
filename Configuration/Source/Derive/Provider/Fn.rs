@@ -8,12 +8,6 @@
 //!
 //! - One leaf of `Derive::Provider`; the parent module owns the shared contract.
 
-use std::path::Path;
-
-use crate::Derive::Channel::Extract::RouteTable;
-
-use crate::Derive::Provider::Source::Const as Source;
-
 /// Derive the provider rows from the channel swallow policy.
 ///
 /// # Errors
@@ -65,3 +59,9 @@ pub fn Fn(LandRoot:&Path) -> Result<Vec<Store::Inventory::Provider::Type>, Strin
 
 	Ok(Out)
 }
+
+use std::path::Path;
+
+use crate::Derive::Channel::Extract::RouteTable;
+
+use crate::Derive::Provider::Source::Const as Source;

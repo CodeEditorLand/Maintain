@@ -9,8 +9,6 @@
 //!
 //! - Owns one `CLI::Verb::Enum` arm; the dispatcher is `CLI::Run::Contract::Dispatch::Fn`.
 
-use crate::Runtime::Error::Result::Type;
-
 /// Rank the node-side services a fact declares: the substitution queue.
 pub fn Fn(Facts:Option<String>) -> Type<()> {
 	let Facts = Facts.ok_or_else(|| {
@@ -38,3 +36,5 @@ pub fn Fn(Facts:Option<String>) -> Type<()> {
 
 	Ok(())
 }
+
+use crate::Runtime::Error::Result::Type;

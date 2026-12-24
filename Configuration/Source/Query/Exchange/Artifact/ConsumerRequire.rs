@@ -1,7 +1,5 @@
 //! # Query::Exchange::Artifact::ConsumerRequire: a downstream Element's stored selection
 
-use serde::Deserialize;
-
 /// A downstream Element's stored selection.
 #[derive(Deserialize)]
 #[serde(deny_unknown_fields)]
@@ -21,3 +19,5 @@ pub(in crate::Query::Exchange) struct Struct {
 	/// The required observation stage (`Materialized`).
 	pub Stage:String,
 }
+
+use serde::Deserialize;

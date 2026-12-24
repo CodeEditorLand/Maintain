@@ -19,8 +19,6 @@
 //! produces a graph that looks complete and is not; the counts make "no
 //! registrations here" distinguishable from "I could not read these".
 
-use serde::{Deserialize, Serialize};
-
 /// One extraction pass over one module.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct Struct {
@@ -34,3 +32,5 @@ pub struct Struct {
 	/// Sites that named a registration but whose arguments could not be read.
 	pub Unsupported:u32,
 }
+
+use serde::{Deserialize, Serialize};

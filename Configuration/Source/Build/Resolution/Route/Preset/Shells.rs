@@ -1,5 +1,23 @@
 //! # Build::Resolution::Route::Preset::Shells: The ten shell variants reflected from Sky's `Source/Shell/RouteShell.ts`
 
+/// The ten shell variants reflected from Sky's `Source/Shell/RouteShell.ts`
+/// `ShellTable` into `routeShell.json` (the mapping onto Wind's single Route
+/// manifest); authored fallback when the fact is absent/unreadable.
+pub fn Fn() -> &'static [String] {
+	SHELLS.get_or_init(|| {
+		let Fact = Route_Shell_Fact();
+
+		if Fact.is_empty() {
+			return AUTHORED_SHELLS
+				.iter()
+				.map(|Each| (*Each).to_string())
+				.collect();
+		}
+
+		Fact.iter().map(|Row| Row.Variant.clone()).collect()
+	})
+}
+
 use std::{path::Path, sync::OnceLock};
 use crate::Runtime::Error::{Enum, Result::Type};
 
@@ -39,21 +57,3 @@ use crate::Build::Resolution::Route::Overlay::All_Overlays::Fn as All_Overlays;
 use crate::Build::Resolution::Route::Output::Env_Pairs::Fn as Env_Pairs;
 use crate::Build::Resolution::Route::Output::Summary::Fn as Summary;
 use crate::Build::Resolution::Route::Parse::Tables::Fn as Tables;
-
-/// The ten shell variants reflected from Sky's `Source/Shell/RouteShell.ts`
-/// `ShellTable` into `routeShell.json` (the mapping onto Wind's single Route
-/// manifest); authored fallback when the fact is absent/unreadable.
-pub fn Fn() -> &'static [String] {
-	SHELLS.get_or_init(|| {
-		let Fact = Route_Shell_Fact();
-
-		if Fact.is_empty() {
-			return AUTHORED_SHELLS
-				.iter()
-				.map(|Each| (*Each).to_string())
-				.collect();
-		}
-
-		Fact.iter().map(|Row| Row.Variant.clone()).collect()
-	})
-}

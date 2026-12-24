@@ -37,8 +37,6 @@
 	clippy::unnecessary_lazy_evaluations
 )]
 
-use std::path::PathBuf;
-
 /// The generated module carries every fact row and the created agents.
 #[test]
 fn GeneratedAgentDirectoriesMatchTheFact() {
@@ -92,3 +90,5 @@ fn GeneratedAgentDirectoriesMatchTheFact() {
 		"the personal copilot agents row is created"
 	);
 }
+
+use std::path::PathBuf;

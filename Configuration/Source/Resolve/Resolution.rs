@@ -9,8 +9,6 @@
 //!
 //! - A plain data shape; parsed only, never used in ranking.
 
-use serde::Deserialize;
-
 /// The mechanism a service is resolved by, as the fact declares it.
 #[derive(Debug, Deserialize)]
 pub struct Struct {
@@ -30,3 +28,5 @@ pub struct Struct {
 	#[serde(default)]
 	pub Evidence:String,
 }
+
+use serde::Deserialize;

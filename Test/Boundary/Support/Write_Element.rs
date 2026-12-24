@@ -1,9 +1,5 @@
 //! # Test::Boundary::Support::Write_Element: Write a minimal declared Element tree and return its directory.
 
-use std::path::{Path, PathBuf};
-
-use LibraryMaintain::Boundary;
-
 /// Write a minimal declared Element tree and return its directory.
 pub(crate) fn Fn(Root:&Path, Name:&str) -> PathBuf {
 	let Element = Root.join("Element").join(Name);
@@ -27,3 +23,7 @@ pub(crate) fn Fn(Root:&Path, Name:&str) -> PathBuf {
 
 	Element
 }
+
+use std::path::{Path, PathBuf};
+
+use LibraryMaintain::Boundary;

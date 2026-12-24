@@ -10,8 +10,6 @@
 //!
 //! - Owns one Console command arm; the dispatcher is `Console::Dispatch::Fn`.
 
-use std::path::Path;
-
 /// Port rows: lifecycle port hooks, contract and attached machine.
 pub(crate) fn Fn(
 	Path:&Path,
@@ -36,3 +34,5 @@ pub(crate) fn Fn(
 
 	Ok(())
 }
+
+use std::path::Path;

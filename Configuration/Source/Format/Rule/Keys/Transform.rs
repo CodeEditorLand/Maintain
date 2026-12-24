@@ -8,8 +8,6 @@
 //!
 //! - One leaf of `Format::Rule::Keys`; the parent module owns the shared contract.
 
-use std::{fs, path::Path};
-
 /// Sort the keys of one Rust source.
 pub fn Fn(Source:&str, _Path:&Path) -> String {
 	let Parsed = match syn::parse_file(Source) {
@@ -29,7 +27,6 @@ pub fn Fn(Source:&str, _Path:&Path) -> String {
 
 #[cfg(test)]
 mod Tests {
-	use super::*;
 
 	/// Sort the keys of a Rust source with a `.rs` test path.
 	fn Rust(Source:&str) -> String {
@@ -94,4 +91,8 @@ mod Tests {
 typeRoots\": [\"./node_modules/@types\", \"./node_modules\"],\n\t\t\t\"types\": Types\n\t\t},\n\t\t\"exclude\": [\"**/test/**\", \"**/*.test.ts\"],\n\t\t\"extends\": EditorAbs.join(\"src\").join(\"tsconfig.json\").to_string_lossy()\n\t});\n}\n"
 		);
 	}
+
+	use super::*;
 }
+
+use std::{fs, path::Path};

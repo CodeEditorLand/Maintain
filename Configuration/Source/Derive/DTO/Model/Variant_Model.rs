@@ -8,8 +8,6 @@
 //!
 //! - One leaf of `Derive::DTO::Model`; the parent module owns the shared contract.
 
-use crate::Derive::DTO::Model::Ts_Shape::Enum as Ts_Shape;
-
 /// One enum variant.
 #[derive(Debug, Clone)]
 pub struct Struct {
@@ -22,3 +20,5 @@ pub struct Struct {
 	/// The payload shape of a data-carrying variant.
 	pub Payload:Option<Ts_Shape>,
 }
+
+use crate::Derive::DTO::Model::Ts_Shape::Enum as Ts_Shape;

@@ -10,9 +10,6 @@
 //! - One leaf of `Derive::SkyChannel::Extract::Emit::Rust::RustCollector`; the
 //!   parent module owns the shared contract.
 
-use crate::Derive::SkyChannel::Extract::Emit::Rust::RustCollector::Struct;
-use crate::Derive::SkyChannel::Project::Emit;
-
 impl Struct<'_> {
 	/// Record one call for every concrete `sky://` wire its argument at
 	/// `Index` resolves to.
@@ -38,3 +35,6 @@ impl Struct<'_> {
 		}
 	}
 }
+
+use crate::Derive::SkyChannel::Extract::Emit::Rust::RustCollector::Struct;
+use crate::Derive::SkyChannel::Project::Emit;

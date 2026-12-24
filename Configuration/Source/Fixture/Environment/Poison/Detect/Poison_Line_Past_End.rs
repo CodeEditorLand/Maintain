@@ -6,14 +6,6 @@
 //!   channel row's line to `1_000_000` in a scratch copy and requires
 //!   `Baseline` to fail.
 
-use std::path::Path;
-
-use crate::Fixture::Environment::Verify::Baseline;
-use crate::Fixture::Environment::Scratch::Channel_Rows;
-use crate::Fixture::Environment::Verify::Resolves;
-use crate::Fixture::Environment::Scratch::With_Scratch;
-use crate::Fixture::Environment::Scratch::Write_Channel_Rows;
-
 /// A line past the end of the module fails provenance.
 pub fn Fn(StorePath:&Path, SourceRoot:&Path) -> Result<(), String> {
 	With_Scratch::Fn(StorePath, "line-past-end", |Scratch| {
@@ -41,3 +33,11 @@ pub fn Fn(StorePath:&Path, SourceRoot:&Path) -> Result<(), String> {
 		}
 	})
 }
+
+use std::path::Path;
+
+use crate::Fixture::Environment::Verify::Baseline;
+use crate::Fixture::Environment::Scratch::Channel_Rows;
+use crate::Fixture::Environment::Verify::Resolves;
+use crate::Fixture::Environment::Scratch::With_Scratch;
+use crate::Fixture::Environment::Scratch::Write_Channel_Rows;

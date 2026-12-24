@@ -15,8 +15,6 @@
 //! - Does not compile or build the graph; the command is a resolution only.
 //! - Does not require the command to resolve the graph; the caller chooses it.
 
-use serde::{Deserialize, Serialize};
-
 /// What runs after a write and how long it may take.
 #[derive(Debug, Clone, Deserialize, Serialize, schemars::JsonSchema)]
 #[schemars(rename = "Verify")]
@@ -34,3 +32,5 @@ pub struct Struct {
 	#[serde(default)]
 	pub Comment:Option<String>,
 }
+
+use serde::{Deserialize, Serialize};

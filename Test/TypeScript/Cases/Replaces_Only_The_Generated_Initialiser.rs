@@ -1,12 +1,5 @@
 //! # Test::TypeScript::Cases::Replaces_Only_The_Generated_Initialiser: The TypeScript machine replaces one declaration initialiser through OXC and leaves the header and every other declaration byte-identical.
 
-use Syntactic::TypeScript::{
-	Machine::Entry::Run::Fn as Run,
-	Model::Value::Enum as Value,
-};
-
-use crate::Support::Row::Fn as Row;
-
 #[test]
 fn Fn() {
 	let Source = "// header\nexport const RouteFacts: ReadonlyArray<{ readonly Key: string }> = [];\n\nexport const Authored = 1;\n";
@@ -36,3 +29,10 @@ fn Fn() {
 		"the old initialiser is gone"
 	);
 }
+
+use Syntactic::TypeScript::{
+	Machine::Entry::Run::Fn as Run,
+	Model::Value::Enum as Value,
+};
+
+use crate::Support::Row::Fn as Row;

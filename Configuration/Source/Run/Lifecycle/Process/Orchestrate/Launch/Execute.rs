@@ -1,26 +1,5 @@
 //! # Run::Lifecycle::Process::Orchestrate::Launch::Execute: Start the command with the resolved environment and report its exit.
 
-use std::{collections::HashMap, process::Stdio};
-
-use Evidential::Record::Word::Enum::Enum as Word;
-
-use crate::{
-	Run::{
-		Entry::Error::{Enum, Result::Type},
-		Lifecycle::Log::{
-			Line::{Complete, Start},
-			Status::{HotReload, Watch},
-		},
-		Setup::{
-			Argument::Struct as Argument,
-			Config::Struct as RunConfig,
-			Profile::Model::Entry::Struct as Profile,
-		},
-		Values::Environment::Merge::{Resolve, Validate},
-	},
-	Runtime::Report,
-};
-
 /// Start the command with the resolved environment and report its exit.
 ///
 /// # Errors
@@ -77,3 +56,24 @@ pub(crate) fn Fn(
 		},
 	}
 }
+
+use std::{collections::HashMap, process::Stdio};
+
+use Evidential::Record::Word::Enum::Enum as Word;
+
+use crate::{
+	Run::{
+		Entry::Error::{Enum, Result::Type},
+		Lifecycle::Log::{
+			Line::{Complete, Start},
+			Status::{HotReload, Watch},
+		},
+		Setup::{
+			Argument::Struct as Argument,
+			Config::Struct as RunConfig,
+			Profile::Model::Entry::Struct as Profile,
+		},
+		Values::Environment::Merge::{Resolve, Validate},
+	},
+	Runtime::Report,
+};

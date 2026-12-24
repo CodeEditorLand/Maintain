@@ -1,10 +1,5 @@
 //! # Test::Substitute::Render::wire_renders_an_in_process_note_for_a_node_service_with_node_consumers: Assert `wire` renders an in-process note with the node consumer count for a
 
-use std::path::PathBuf;
-
-use bbtree::unsync::BBTreeMap;
-use LibraryMaintain::Build::Driver::Substitute;
-
 /// Assert `wire` renders an in-process note with the node consumer count for a
 /// node service with node consumers.
 #[test]
@@ -109,3 +104,8 @@ fn Fn() {
 
 	let _ = std::fs::remove_dir_all(&Root);
 }
+
+use std::path::PathBuf;
+
+use bbtree::unsync::BBTreeMap;
+use LibraryMaintain::Build::Driver::Substitute;

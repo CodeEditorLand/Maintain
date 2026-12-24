@@ -8,13 +8,6 @@
 //!
 //! - One leaf of `Derive::Implementation::Table`; the parent module owns the shared contract.
 
-use std::{
-	collections::{BTreeMap, BTreeSet},
-	path::{Path, PathBuf},
-};
-
-use crate::Derive::Implementation::Record::State::Row::Struct as Row;
-
 
 /// Read a `const <Name>: &[Struct]` table into named string cells.
 pub(crate) fn Fn(
@@ -76,3 +69,10 @@ pub(crate) fn Fn(
 
 	Err(format!("{Path}: no `{Name}` const"))
 }
+
+use std::{
+	collections::{BTreeMap, BTreeSet},
+	path::{Path, PathBuf},
+};
+
+use crate::Derive::Implementation::Record::State::Row::Struct as Row;

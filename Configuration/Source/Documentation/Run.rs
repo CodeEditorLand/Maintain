@@ -19,13 +19,6 @@
 //! - A private dry run: the flag reaches the operation that writes.
 //! - A second dispatcher: `CLI::Run` calls this and invents nothing.
 
-use std::path::Path;
-
-use crate::{
-	Documentation::{Render, Scope, Verb, Verify},
-	Runtime::Error::Result::Type,
-};
-
 /// Run one documentation operation over the tree.
 pub fn Fn(
 	LandRoot:&Path,
@@ -41,3 +34,10 @@ pub fn Fn(
 		Verb::Enum::Verify => Verify::Fn(LandRoot, &Targets),
 	}
 }
+
+use std::path::Path;
+
+use crate::{
+	Documentation::{Render, Scope, Verb, Verify},
+	Runtime::Error::Result::Type,
+};

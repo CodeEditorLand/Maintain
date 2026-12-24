@@ -1,5 +1,8 @@
 //! # Build::Driver::Procedure::Handler: One hook handler: a pure function of the run context.
 
+/// One hook handler: a pure function of the run context.
+pub type Type<Context> = fn(&Context) -> Result<Outcome, String>;
+
 use std::path::Path;
 use crate::Runtime::Error::Enum;
 
@@ -10,6 +13,3 @@ use crate::Build::Driver::Procedure::Settle_Outcome::Fn as Settle_Outcome;
 use crate::Build::Driver::Procedure::Settle::Struct as Settle;
 use crate::Build::Driver::Procedure::Run::Fn as Run;
 use crate::Build::Driver::Procedure::Finish::Fn as Finish;
-
-/// One hook handler: a pure function of the run context.
-pub type Type<Context> = fn(&Context) -> Result<Outcome, String>;

@@ -1,5 +1,8 @@
 //! # Build::Resolution::Route::Profile::Is_Bundled_Profile: Whether a profile name carries the bundled pack (`*-bundled`).
 
+/// Whether a profile name carries the bundled pack (`*-bundled`).
+pub(crate) fn Fn(Name:&str) -> bool { Name.contains("bundled") }
+
 use std::{path::Path, sync::OnceLock};
 use crate::Runtime::Error::{Enum, Result::Type};
 
@@ -39,6 +42,3 @@ use crate::Build::Resolution::Route::Overlay::All_Overlays::Fn as All_Overlays;
 use crate::Build::Resolution::Route::Output::Env_Pairs::Fn as Env_Pairs;
 use crate::Build::Resolution::Route::Output::Summary::Fn as Summary;
 use crate::Build::Resolution::Route::Parse::Tables::Fn as Tables;
-
-/// Whether a profile name carries the bundled pack (`*-bundled`).
-pub(crate) fn Fn(Name:&str) -> bool { Name.contains("bundled") }

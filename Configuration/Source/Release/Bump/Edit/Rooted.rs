@@ -1,20 +1,5 @@
 //! # Release::Bump::Edit::Rooted: Stamp the workspace version, creating the table when the root has none.
 
-use std::{
-	fs,
-	path::{Path, PathBuf},
-};
-
-use toml_edit::{DocumentMut, Item, Table, Value, value};
-
-use crate::{
-	Release::Member::Struct,
-	Runtime::{
-		Error::{Enum, Result::Type},
-		Pool,
-	},
-};
-
 /// Stamp the workspace version, creating the table when the root has none.
 pub(crate) fn Fn(Document:&mut DocumentMut, Target:&str) -> Type<()> {
 	let Root = Document.as_table_mut();
@@ -50,3 +35,18 @@ pub(crate) fn Fn(Document:&mut DocumentMut, Target:&str) -> Type<()> {
 
 	Ok(())
 }
+
+use std::{
+	fs,
+	path::{Path, PathBuf},
+};
+
+use toml_edit::{DocumentMut, Item, Table, Value, value};
+
+use crate::{
+	Release::Member::Struct,
+	Runtime::{
+		Error::{Enum, Result::Type},
+		Pool,
+	},
+};

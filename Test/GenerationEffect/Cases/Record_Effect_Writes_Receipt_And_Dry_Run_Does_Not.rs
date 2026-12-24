@@ -1,13 +1,5 @@
 //! # Test::GenerationEffect::Cases::Record_Effect_Writes_Receipt_And_Dry_Run_Does_Not: A dry-run `Record` returns the receipt without opening the store; a real `Record` writes one `Receipt` row; a record without a store is refused.
 
-use LibraryMaintain::Codegen::Engine::Emit;
-use Store::{
-	Build::Generation::Effect,
-	Workflow::Receipt,
-};
-
-use crate::Support::Scratch::Struct as Scratch;
-
 #[test]
 fn Fn() {
 	let Scratch = Scratch::New("record");
@@ -51,3 +43,11 @@ fn Fn() {
 
 	assert_eq!(Rows[0].Verdict, "recorded");
 }
+
+use LibraryMaintain::Codegen::Engine::Emit;
+use Store::{
+	Build::Generation::Effect,
+	Workflow::Receipt,
+};
+
+use crate::Support::Scratch::Struct as Scratch;

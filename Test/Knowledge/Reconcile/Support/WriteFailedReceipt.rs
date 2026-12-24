@@ -1,13 +1,5 @@
 //! # Test::Knowledge::Reconcile::Support::WriteFailedReceipt: Write a receipt whose status is not a success status.
 
-use std::path::{Path, PathBuf};
-
-use Identity::{Digest, Profile};
-use LibraryMaintain::Knowledge::{Database, Export, Reader, Reconcile, Record, Scope};
-use Tabular::Storage::Table;
-
-use crate::Support::Projection::Fn as Projection;
-
 /// Write a receipt whose status is not a success status.
 pub(crate) fn Fn(Root:&Path, Identity:&str) {
 	let Value = Record::Receipt::Type {
@@ -32,3 +24,11 @@ pub(crate) fn Fn(Root:&Path, Identity:&str) {
 
 	Export::Fn::Fn(Root, &Value).expect("the receipt is written");
 }
+
+use std::path::{Path, PathBuf};
+
+use Identity::{Digest, Profile};
+use LibraryMaintain::Knowledge::{Database, Export, Reader, Reconcile, Record, Scope};
+use Tabular::Storage::Table;
+
+use crate::Support::Projection::Fn as Projection;

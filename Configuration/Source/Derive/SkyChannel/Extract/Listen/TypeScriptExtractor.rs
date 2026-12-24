@@ -9,8 +9,6 @@
 //! - One leaf of `Derive::SkyChannel::Extract::Listen`; the parent module owns
 //!   the shared contract.
 
-use crate::Derive::Channel::Project::Event;
-
 /// The one selection pass over a parsed TypeScript module.
 pub(crate) struct Struct<'a> {
 	/// The event table that resolves a `SkyEvent.<Variant>` reference.
@@ -22,3 +20,5 @@ pub(crate) struct Struct<'a> {
 
 #[path = "TypeScriptExtractor/ImplVisit.rs"]
 pub mod ImplVisit;
+
+use crate::Derive::Channel::Project::Event;

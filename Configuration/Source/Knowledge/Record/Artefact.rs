@@ -33,8 +33,6 @@ pub mod Key;
 #[path = "Artefact/Schema.rs"]
 pub mod Schema;
 
-use serde::{Deserialize, Serialize};
-
 /// One artefact, as its producer declared it.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct Type {
@@ -60,3 +58,5 @@ pub struct Type {
 	/// The round that published it.
 	pub Round:u64,
 }
+
+use serde::{Deserialize, Serialize};

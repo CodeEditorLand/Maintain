@@ -9,15 +9,6 @@
 //! - One leaf of `Derive::Reverse::Extract`; the parent module owns the shared
 //!   contract.
 
-use std::collections::BTreeMap;
-
-use crate::Derive::Reverse::Project::Policy;
-use crate::Derive::Reverse::Extract::Row::BindingGroup::Struct as BindingGroup;
-use crate::Derive::Reverse::Extract::Row::KeyGroup::Struct as KeyGroup;
-use crate::Derive::Reverse::Extract::Row::KindGroup::Struct as KindGroup;
-use crate::Derive::Reverse::Extract::Row::LegacyGroup::Struct as LegacyGroup;
-use crate::Derive::Reverse::Extract::Parse::Fn as Parse;
-
 /// Read the authored policy table.
 ///
 /// # Errors
@@ -198,3 +189,12 @@ pub fn Fn(Text:&str, Path:&str) -> Result<Policy::Struct::Struct, Vec<String>> {
 		DynamicSenders,
 	})
 }
+
+use std::collections::BTreeMap;
+
+use crate::Derive::Reverse::Project::Policy;
+use crate::Derive::Reverse::Extract::Row::BindingGroup::Struct as BindingGroup;
+use crate::Derive::Reverse::Extract::Row::KeyGroup::Struct as KeyGroup;
+use crate::Derive::Reverse::Extract::Row::KindGroup::Struct as KindGroup;
+use crate::Derive::Reverse::Extract::Row::LegacyGroup::Struct as LegacyGroup;
+use crate::Derive::Reverse::Extract::Parse::Fn as Parse;

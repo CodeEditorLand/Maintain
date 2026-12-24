@@ -1,15 +1,5 @@
 //! # Script::Release::Updater::Bundle::Platform: The Tauri updater target string of one host triple, e.g.
 
-use std::{
-	fs,
-	path::{Path, PathBuf},
-};
-
-use crate::Runtime::{
-	Command,
-	Error::{Enum, Result::Type},
-};
-
 /// The Tauri updater target string of one host triple, e.g.
 /// `x86_64-apple-darwin` to `darwin-x86_64`.
 pub(crate) fn Fn(Triple:&str) -> Type<String> {
@@ -47,3 +37,13 @@ pub(crate) fn Fn(Triple:&str) -> Type<String> {
 
 	Ok(format!("{System}-{Architecture}"))
 }
+
+use std::{
+	fs,
+	path::{Path, PathBuf},
+};
+
+use crate::Runtime::{
+	Command,
+	Error::{Enum, Result::Type},
+};

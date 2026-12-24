@@ -1,15 +1,5 @@
 //! # Script::Release::Sign::Host::Linux: The Linux signing flow: `gpg --detach-sign` and `gpg --verify` over the
 
-use std::{
-	fs,
-	path::{Path, PathBuf},
-};
-
-use crate::Runtime::{
-	Command,
-	Error::{Enum, Result::Type},
-};
-
 /// The Linux signing flow: `gpg --detach-sign` and `gpg --verify` over the
 /// packages in `bundle/deb`, `bundle/rpm` and `bundle/appimage`.
 pub(crate) fn Fn(
@@ -119,3 +109,13 @@ pub(crate) fn Fn(
 
 	Ok(())
 }
+
+use std::{
+	fs,
+	path::{Path, PathBuf},
+};
+
+use crate::Runtime::{
+	Command,
+	Error::{Enum, Result::Type},
+};

@@ -18,13 +18,6 @@
 //!   beyond the TypeScript alias it emits.
 //! - Does not validate the TypeScript beyond `Codegen::Engine::Table::Validate`.
 
-use std::path::Path;
-
-use crate::{
-	Derive::Define::Project::Row,
-	Runtime::Error::{Enum, Result::Type},
-};
-
 /// Render the build-time define mirror (table + resolver) as TypeScript.
 ///
 /// # Errors
@@ -54,3 +47,10 @@ pub fn Fn(LandRoot:&Path) -> Type<super::super::super::Artefact::Struct> {
 		Text:super::Render::Fn(&Rows)?,
 	})
 }
+
+use std::path::Path;
+
+use crate::{
+	Derive::Define::Project::Row,
+	Runtime::Error::{Enum, Result::Type},
+};

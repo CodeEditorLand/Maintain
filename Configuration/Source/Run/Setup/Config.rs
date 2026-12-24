@@ -17,10 +17,6 @@
 //!   `Run::Values::Fallback` and `Run::Values::Environment::Merge::Resolve`.
 //! - Does not validate the resolved configuration.
 
-use std::{collections::HashMap, path::PathBuf};
-
-use serde::{Deserialize, Serialize};
-
 /// The resolved configuration of one development run.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct Struct {
@@ -62,3 +58,7 @@ pub mod IsDebug;
 pub mod New;
 
 pub mod Selected;
+
+use std::{collections::HashMap, path::PathBuf};
+
+use serde::{Deserialize, Serialize};

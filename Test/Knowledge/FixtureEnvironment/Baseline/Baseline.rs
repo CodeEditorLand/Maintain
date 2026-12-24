@@ -1,9 +1,5 @@
 //! # Test::Knowledge::FixtureEnvironment::Baseline::Baseline: The fixture render is deterministic and its provenance resolves.
 
-use std::path::PathBuf;
-
-use LibraryMaintain::Fixture::Environment;
-
 /// The fixture render is deterministic and its provenance resolves.
 #[test]
 fn Fn() {
@@ -15,3 +11,7 @@ fn Fn() {
 
 	Environment::Verify::Baseline::Fn(&crate::Support::Store::Fn(), &crate::Support::Source::Fn()).expect("baseline");
 }
+
+use std::path::PathBuf;
+
+use LibraryMaintain::Fixture::Environment;

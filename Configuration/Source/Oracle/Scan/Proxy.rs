@@ -8,10 +8,6 @@
 //!
 //! - One leaf of `Oracle::Scan`; the parent module owns the shared contract.
 
-use serde::Serialize;
-
-use crate::Oracle::Record::Evidence::Struct as Evidence;
-
 /// One `createProxyIdentifier<Shape>('Name')` binding.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize)]
 pub struct Struct {
@@ -30,3 +26,7 @@ pub struct Struct {
 	/// The proxy call's source span and digest.
 	pub Evidence:Evidence,
 }
+
+use serde::Serialize;
+
+use crate::Oracle::Record::Evidence::Struct as Evidence;

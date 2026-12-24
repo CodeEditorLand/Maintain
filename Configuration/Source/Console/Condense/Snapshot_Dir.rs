@@ -8,10 +8,6 @@
 //!
 //! - One leaf of `Console::Condense`; the parent module owns the shared contract.
 
-use std::path::{Path, PathBuf};
-
-use bbtree::unsync::BBTreeMap;
-
 /// Digest every Markdown file in one Model directory.
 pub(in crate::Console) fn Fn(Model:&Path, Out:&mut BBTreeMap<PathBuf, String>) {
 	let Ok(Entries) = std::fs::read_dir(Model) else {
@@ -37,3 +33,7 @@ pub(in crate::Console) fn Fn(Model:&Path, Out:&mut BBTreeMap<PathBuf, String>) {
 		}
 	}
 }
+
+use std::path::{Path, PathBuf};
+
+use bbtree::unsync::BBTreeMap;

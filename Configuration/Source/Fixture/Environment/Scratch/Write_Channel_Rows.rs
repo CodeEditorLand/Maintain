@@ -5,8 +5,6 @@
 //! - `Fn(<Scratch>, <Rows>) -> Result<(), String>`: writes the channel rows,
 //!   mapping a write error to `Err(String)`.
 
-use std::path::Path;
-
 /// Write the channel rows of a scratch store.
 pub fn Fn(Scratch:&Path, Rows:&[Store::Contract::Channel::Type]) -> Result<(), String> {
 	Store::Contract::Channel::Write(Scratch, Rows)
@@ -14,3 +12,5 @@ pub fn Fn(Scratch:&Path, Rows:&[Store::Contract::Channel::Type]) -> Result<(), S
 
 	Ok(())
 }
+
+use std::path::Path;

@@ -1,7 +1,5 @@
 //! # Template::TsconfigCheck::Write: project the config onto every existing Element `tsconfig.check.json` with a model
 
-use std::path::Path;
-
 /// Project the config onto every existing Element `tsconfig.check.json` with a
 /// model.
 ///
@@ -51,3 +49,5 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> Result<bool, String> {
 
 	Ok(Changed)
 }
+
+use std::path::Path;

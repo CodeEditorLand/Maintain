@@ -1,10 +1,5 @@
 //! # Test::Substitute::Plan::every_substitute_hook_has_a_handler_arm: Assert every substitute hook resolves to a handler and a one-step plan
 
-use std::path::PathBuf;
-
-use bbtree::unsync::BBTreeMap;
-use LibraryMaintain::Build::Driver::Substitute;
-
 /// Assert every substitute hook resolves to a handler and a one-step plan
 /// reaches that handler through the runner, while `retire` and unknown hooks
 /// return `None`.
@@ -59,3 +54,8 @@ fn Fn() {
 
 	let _ = std::fs::remove_dir_all(&Root);
 }
+
+use std::path::PathBuf;
+
+use bbtree::unsync::BBTreeMap;
+use LibraryMaintain::Build::Driver::Substitute;

@@ -1,9 +1,5 @@
 //! # Test::Codegen::DTOGenerator::TypeScript::NoHandBuiltTypeScriptText: The DTO generator builds typed TypeScript declarations, not text.
 
-use std::path::PathBuf;
-
-use LibraryMaintain::{Codegen, Derive};
-
 /// The DTO generator builds typed TypeScript declarations, not text.
 #[test]
 fn Fn() {
@@ -53,3 +49,7 @@ fn Fn() {
 		"Codegen/Generator/DTO/RenderTs.rs must not remain in SpliceAllow"
 	);
 }
+
+use std::path::PathBuf;
+
+use LibraryMaintain::{Codegen, Derive};

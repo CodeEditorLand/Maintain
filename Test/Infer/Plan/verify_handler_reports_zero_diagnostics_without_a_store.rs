@@ -1,9 +1,5 @@
 //! # Test::Infer::Plan::verify_handler_reports_zero_diagnostics_without_a_store: Assert the `verify` handler reports zero diagnostics without a store.
 
-use std::path::PathBuf;
-
-use LibraryMaintain::Build::Driver::Infer;
-
 /// Assert the `verify` handler reports zero diagnostics without a store.
 #[test]
 fn Fn() {
@@ -15,3 +11,7 @@ fn Fn() {
 
 	assert_eq!(Outcome.Gate, "0 diagnostics");
 }
+
+use std::path::PathBuf;
+
+use LibraryMaintain::Build::Driver::Infer;

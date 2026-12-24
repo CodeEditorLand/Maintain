@@ -30,8 +30,6 @@ pub mod ImplCanonicalValue;
 #[path = "Clock/Schema.rs"]
 pub mod Schema;
 
-use serde::{Deserialize, Serialize};
-
 /// One round of the automaton.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct Type {
@@ -51,3 +49,5 @@ pub struct Type {
 	/// How many rounds ran before the state stopped moving.
 	pub Settled:u64,
 }
+
+use serde::{Deserialize, Serialize};

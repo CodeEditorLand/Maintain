@@ -13,8 +13,6 @@
 //! - Does not map the row to a store provider; `Derive::Provider` owns that
 //!   projection.
 
-use serde::{Deserialize, Serialize};
-
 /// One channel swallow policy row.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct Struct {
@@ -27,3 +25,5 @@ pub struct Struct {
 	/// The Element or service that serves the channel.
 	pub Owner:String,
 }
+
+use serde::{Deserialize, Serialize};

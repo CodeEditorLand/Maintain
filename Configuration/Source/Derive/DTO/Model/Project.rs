@@ -8,10 +8,6 @@
 //!
 //! - One leaf of `Derive::DTO::Model`; the parent module owns the shared contract.
 
-use crate::Derive::DTO::Manifest::Classification::Struct as Classification;
-
-use crate::Derive::DTO::Model::Family_Model::Struct as Family_Model;
-
 /// The derived Common DTO project.
 #[derive(Debug, Clone)]
 pub struct Struct {
@@ -21,3 +17,7 @@ pub struct Struct {
 	/// The Mountain classification.
 	pub Classification:Classification,
 }
+
+use crate::Derive::DTO::Manifest::Classification::Struct as Classification;
+
+use crate::Derive::DTO::Model::Family_Model::Struct as Family_Model;

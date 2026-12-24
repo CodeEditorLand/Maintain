@@ -9,8 +9,8 @@
 //!
 //! - Declaration order is the identity; do not reorder fields.
 
+impl Canonical::Value for Type {}
+
 use Identity::Canonical;
 
 use super::Type;
-
-impl Canonical::Value for Type {}

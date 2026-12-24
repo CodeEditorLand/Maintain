@@ -7,13 +7,6 @@
 //! - `MUST NOT` write; the caller owns the dry-run and write decision
 //!   (mechanism: returns an `Artefact`).
 
-use std::path::Path;
-
-use crate::{
-	Derive::SkyChannel::Project::Channel as ChannelRow,
-	Runtime::Error::Result::Type,
-};
-
 /// Render the channel-event bridge rows as TypeScript.
 ///
 /// # Errors
@@ -32,3 +25,10 @@ pub fn Fn(
 		Text:super::Render::Fn(&Rows)?,
 	})
 }
+
+use std::path::Path;
+
+use crate::{
+	Derive::SkyChannel::Project::Channel as ChannelRow,
+	Runtime::Error::Result::Type,
+};

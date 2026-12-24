@@ -1,12 +1,5 @@
 //! # Test::Identity::Query::Support::Environment: The configuration a Cargo build script would state, as the test states it.
 
-use salsa::Setter;
-use LibraryMaintain::{
-	Identity::{Capture, Fingerprint},
-	Query::{Build, Input},
-};
-use Store::Inventory::Query::Database;
-
 /// The configuration a Cargo build script would state, as the test states it.
 pub(crate) fn Fn(Name:&str) -> Option<String> {
 	let Value = match Name {
@@ -29,3 +22,10 @@ pub(crate) fn Fn(Name:&str) -> Option<String> {
 
 	Some(Value.to_string())
 }
+
+use salsa::Setter;
+use LibraryMaintain::{
+	Identity::{Capture, Fingerprint},
+	Query::{Build, Input},
+};
+use Store::Inventory::Query::Database;

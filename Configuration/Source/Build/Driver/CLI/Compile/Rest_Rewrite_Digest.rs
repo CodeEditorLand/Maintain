@@ -1,5 +1,39 @@
 //! # Build::Driver::CLI::Compile::Rest_Rewrite_Digest: Digest of the Rest Rewrite program and polyfill sources: the Rest tree
 
+/// Digest of the Rest Rewrite program and polyfill sources: the Rest tree
+/// applies them to the VS Code tree (and the Rest binary embeds them), so the
+/// tree marker keys on it and a Rewrite change rebuilds the tree instead of
+/// reusing a stale `workbench.js`.
+pub(crate) fn Fn(Root:&std::path::Path) -> String {
+	let mut Hasher = std::collections::hash_map::DefaultHasher::new();
+
+	let mut Paths:Vec<std::path::PathBuf> = Vec::new();
+
+	Collect_Rewrite_Sources(
+		&Root.join("Element/Rest/Configuration/Source/Rewrite"),
+		&mut Paths,
+	);
+
+	// Hash the repository-relative, slash-normalised path: an absolute path
+	// would make the marker differ per checkout root and per host separator.
+	let mut Entries:Vec<(String, std::path::PathBuf)> = Paths
+		.into_iter()
+		.map(|Path| (Spatial::Path::Relative_Or::Fn(Root, &Path), Path))
+		.collect();
+
+	Entries.sort_by(|Left, Right| Left.0.cmp(&Right.0));
+
+	for (Relative, Path) in Entries {
+		std::hash::Hash::hash(&Relative, &mut Hasher);
+
+		if let Ok(Bytes) = std::fs::read(&Path) {
+			std::hash::Hash::hash(&Bytes, &mut Hasher);
+		}
+	}
+
+	format!("{:016x}", std::hash::Hasher::finish(&Hasher))
+}
+
 use std::{collections::HashMap, path::PathBuf};
 use colored::Colorize;
 use crate::{
@@ -35,37 +69,3 @@ use crate::Build::Driver::CLI::Stage::Stage_Sidecar::Fn as Stage_Sidecar;
 use crate::Build::Driver::CLI::Stage::TauriConfigOverride::Fn as TauriConfigOverride;
 use crate::Build::Driver::CLI::Resolve::Route_Profiles::Fn as Route_Profiles;
 use crate::Build::Driver::CLI::Resolve::Route_Show::Fn as Route_Show;
-
-/// Digest of the Rest Rewrite program and polyfill sources: the Rest tree
-/// applies them to the VS Code tree (and the Rest binary embeds them), so the
-/// tree marker keys on it and a Rewrite change rebuilds the tree instead of
-/// reusing a stale `workbench.js`.
-pub(crate) fn Fn(Root:&std::path::Path) -> String {
-	let mut Hasher = std::collections::hash_map::DefaultHasher::new();
-
-	let mut Paths:Vec<std::path::PathBuf> = Vec::new();
-
-	Collect_Rewrite_Sources(
-		&Root.join("Element/Rest/Configuration/Source/Rewrite"),
-		&mut Paths,
-	);
-
-	// Hash the repository-relative, slash-normalised path: an absolute path
-	// would make the marker differ per checkout root and per host separator.
-	let mut Entries:Vec<(String, std::path::PathBuf)> = Paths
-		.into_iter()
-		.map(|Path| (Spatial::Path::Relative_Or::Fn(Root, &Path), Path))
-		.collect();
-
-	Entries.sort_by(|Left, Right| Left.0.cmp(&Right.0));
-
-	for (Relative, Path) in Entries {
-		std::hash::Hash::hash(&Relative, &mut Hasher);
-
-		if let Ok(Bytes) = std::fs::read(&Path) {
-			std::hash::Hash::hash(&Bytes, &mut Hasher);
-		}
-	}
-
-	format!("{:016x}", std::hash::Hasher::finish(&Hasher))
-}

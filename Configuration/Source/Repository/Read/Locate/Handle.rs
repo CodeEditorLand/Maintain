@@ -14,8 +14,6 @@
 //! - Does not verify that `Target.Path` is the work-tree root rather than a
 //!   subdirectory.
 
-use crate::Runtime::Error::{Enum, Result::Type};
-
 /// Open the work tree one repository value names.
 ///
 /// # Errors
@@ -26,3 +24,5 @@ pub fn Fn(Target:&crate::Repository::Struct) -> Type<git2::Repository> {
 		Enum::Git(format!("open {}: {}", Target.Path.display(), Cause))
 	})
 }
+
+use crate::Runtime::Error::{Enum, Result::Type};

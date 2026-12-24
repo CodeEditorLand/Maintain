@@ -9,14 +9,6 @@
 //! - One leaf of `Derive::Transport::Extract::Entry`; the parent module owns
 //!   the shared contract.
 
-use std::path::Path;
-
-use crate::Derive::Transport::Extract::Path::HandlerRegistry::Const as HandlerRegistryPath;
-use crate::Derive::Transport::Extract::Record::Handler::Struct as Handler;
-use crate::Derive::Transport::Extract::Record::Registry::Struct as Registry;
-use crate::Derive::Transport::Extract::Source::Read::Fn as Read;
-use crate::Runtime::Error::{Enum, Result::Type};
-
 /// Read the HandlerRegistry rows.
 ///
 /// # Errors
@@ -31,3 +23,11 @@ pub fn Fn(LandRoot:&Path) -> Type<Vec<Handler>> {
 
 	Ok(Document.Handlers)
 }
+
+use std::path::Path;
+
+use crate::Derive::Transport::Extract::Path::HandlerRegistry::Const as HandlerRegistryPath;
+use crate::Derive::Transport::Extract::Record::Handler::Struct as Handler;
+use crate::Derive::Transport::Extract::Record::Registry::Struct as Registry;
+use crate::Derive::Transport::Extract::Source::Read::Fn as Read;
+use crate::Runtime::Error::{Enum, Result::Type};

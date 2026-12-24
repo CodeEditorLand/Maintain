@@ -8,8 +8,6 @@
 //!
 //! - One leaf of `Derive::Implementation::Record::Table`; the parent module owns the shared contract.
 
-use serde::{Deserialize, Serialize};
-
 /// One generated handler registry row.
 #[derive(Deserialize)]
 pub(crate) struct Struct {
@@ -25,3 +23,5 @@ pub(crate) struct Struct {
 	/// The handler module.
 	pub(crate) Module:String,
 }
+
+use serde::{Deserialize, Serialize};

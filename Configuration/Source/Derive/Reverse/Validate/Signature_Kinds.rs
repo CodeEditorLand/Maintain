@@ -9,11 +9,6 @@
 //! - One leaf of `Derive::Reverse::Validate`; the parent module owns the shared
 //!   contract.
 
-use std::collections::BTreeSet;
-
-use crate::Derive::Reverse::Protocol::Struct::Struct as Protocol;
-use crate::Runtime::Error::{Enum, Result::Type};
-
 /// Derive the kind from the ext-host method signature.
 ///
 /// # Errors
@@ -62,3 +57,8 @@ pub(crate) fn Fn(
 
 	Ok(Kinds.into_iter().collect())
 }
+
+use std::collections::BTreeSet;
+
+use crate::Derive::Reverse::Protocol::Struct::Struct as Protocol;
+use crate::Runtime::Error::{Enum, Result::Type};

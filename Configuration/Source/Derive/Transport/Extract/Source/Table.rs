@@ -9,8 +9,6 @@
 //! - One leaf of `Derive::Transport::Extract::Source`; the parent module owns
 //!   the shared contract.
 
-use std::collections::BTreeMap;
-
 /// Read a `const <Name>: &[Struct]` table into named string cells.
 pub(crate) fn Fn(
 	Text:&str,
@@ -71,3 +69,5 @@ pub(crate) fn Fn(
 
 	Err(format!("{Path}: no `{Name}` const"))
 }
+
+use std::collections::BTreeMap;

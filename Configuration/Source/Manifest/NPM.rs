@@ -18,10 +18,6 @@
 //! Because: a `package.json` is JSON, so an honest rewrite parses, edits one
 //! value and serialises with tab indentation.
 
-use std::{fs, path::Path};
-
-use crate::Runtime::Error::{Enum, Result::Type};
-
 pub mod Entry;
 
 pub mod File;
@@ -48,3 +44,7 @@ pub fn Fn(At:&Path) -> Type<Option<File::Struct>> {
 		Err(_) => Ok(None),
 	}
 }
+
+use std::{fs, path::Path};
+
+use crate::Runtime::Error::{Enum, Result::Type};

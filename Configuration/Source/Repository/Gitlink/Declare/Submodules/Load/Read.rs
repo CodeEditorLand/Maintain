@@ -1,9 +1,5 @@
 //! # Repository::Gitlink::Declare::Submodules::Load::Read: Open the declaration file a repository commits, when it has one.
 
-use std::path::{Path, PathBuf};
-
-use crate::Runtime::Error::{Enum, Result::Type};
-
 /// Open the declaration file a repository commits, when it has one.
 pub(crate) fn Fn(At:&Path) -> Option<git2::Config> {
 	let File = At.join(".gitmodules");
@@ -14,3 +10,7 @@ pub(crate) fn Fn(At:&Path) -> Option<git2::Config> {
 
 	git2::Config::open(&File).ok()
 }
+
+use std::path::{Path, PathBuf};
+
+use crate::Runtime::Error::{Enum, Result::Type};

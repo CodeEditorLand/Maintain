@@ -1,7 +1,5 @@
 //! # Test::Gate::Gate::Gate_Checks_All_Pass: Assert the gate reports a non-empty outcome list and every outcome passed.
 
-use LibraryMaintain::Gate;
-
 /// Assert the gate reports a non-empty outcome list and every outcome passed.
 #[test]
 fn Fn() {
@@ -22,3 +20,5 @@ fn Fn() {
 		);
 	}
 }
+
+use LibraryMaintain::Gate;

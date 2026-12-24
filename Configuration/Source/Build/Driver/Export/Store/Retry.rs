@@ -1,5 +1,11 @@
 //! # Build::Driver::Export::Store::Retry: Retry a store operation that fails only because another process holds the
 
+/// Retry a store operation that fails only because another process holds the
+/// store lock, with bounded backoff.
+pub(crate) fn Fn<T>(Op:impl Fn() -> Result<T, String>) -> Result<T, String> {
+	Tabular::Storage::Open::Lock::Retry::Fn(Op)
+}
+
 use std::{collections::HashMap, path::PathBuf};
 use crate::Build::Driver::Procedure::{Handler::Type as Handler, Outcome::Struct as Outcome};
 
@@ -28,9 +34,3 @@ use crate::Build::Driver::Export::Hook::Verify::Fn as Verify;
 use crate::Build::Driver::Export::Hook::Settle::Fn as Settle;
 use crate::Build::Driver::Export::Pipeline::Handler_For::Fn as Handler_For;
 use crate::Build::Driver::Export::Pipeline::Run::Fn as Run;
-
-/// Retry a store operation that fails only because another process holds the
-/// store lock, with bounded backoff.
-pub(crate) fn Fn<T>(Op:impl Fn() -> Result<T, String>) -> Result<T, String> {
-	Tabular::Storage::Open::Lock::Retry::Fn(Op)
-}

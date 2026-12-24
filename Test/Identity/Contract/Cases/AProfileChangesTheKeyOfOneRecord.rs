@@ -1,9 +1,5 @@
 //! # Test::Identity::Contract::Cases::AProfileChangesTheKeyOfOneRecord: Assert the default fingerprint equals the `Declared` profile, differs from `Sorted`, and both are 64 characters.
 
-use Identity::{Fingerprint, Profile};
-
-use crate::Support::Record::Fn as Record;
-
 /// Assert the default fingerprint equals the `Declared` profile, differs from
 /// `Sorted`, and both are 64 characters.
 #[test]
@@ -24,3 +20,7 @@ fn Fn() {
 
 	assert_eq!(Other.Text().len(), 64);
 }
+
+use Identity::{Fingerprint, Profile};
+
+use crate::Support::Record::Fn as Record;

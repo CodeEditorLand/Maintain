@@ -36,23 +36,6 @@
 //! Implementation detail: `Prune::Const`, `Suffix::Const`, `Keep::Fn`, `Suffixed::Fn` and
 //! `Vendored::Fn` are the walk's fences, private helpers of `Fn`.
 
-use std::path::{Component, Path};
-
-use prun::Crawl::{
-	self,
-	Entry::Struct as Entry,
-	Request::{Respect, Struct as Request},
-};
-
-use crate::{
-	Format::{
-		Context::{Dispatch, Generated},
-		Kind,
-		Target,
-	},
-	Runtime::Error::Result::Type,
-};
-
 mod Prune;
 
 mod Suffix;
@@ -148,3 +131,20 @@ pub fn Fn(LandRoot:&Path) -> Type<Vec<Target::Struct>> {
 
 	Ok(Found)
 }
+
+use std::path::{Component, Path};
+
+use prun::Crawl::{
+	self,
+	Entry::Struct as Entry,
+	Request::{Respect, Struct as Request},
+};
+
+use crate::{
+	Format::{
+		Context::{Dispatch, Generated},
+		Kind,
+		Target,
+	},
+	Runtime::Error::Result::Type,
+};

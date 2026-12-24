@@ -8,8 +8,6 @@
 //!
 //! - One leaf of `Derive::Handler::Extract::Record`; the parent module owns the shared contract.
 
-use std::collections::{HashMap, HashSet};
-
 /// The vocabulary and channel wire strings an ARRT handler can resolve to.
 ///
 /// Keys are the alphanumeric lower-case spelling of a `Store::Foundation::Vocabulary::IPC`
@@ -25,3 +23,5 @@ pub struct Struct {
 
 #[path = "Wires/Resolve.rs"]
 pub mod Resolve;
+
+use std::collections::{HashMap, HashSet};

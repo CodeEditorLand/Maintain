@@ -8,12 +8,6 @@
 //!
 //! - One leaf of `Derive::DTO::Derive::Surface`; the parent module owns the shared contract.
 
-use crate::Derive::DTO::Manifest::Family::Struct as Family;
-
-use crate::Derive::DTO::Model::Item_Model::Struct as Item_Model;
-
-use crate::Derive::DTO::Model::Project::Struct as Project;
-
 /// Resolve one Mapped `Common` target (`Family::DTO::Path`).
 ///
 /// # Errors
@@ -45,3 +39,9 @@ pub fn Fn<'Each>(
 		format!("Common target `{Common}` names no declared item")
 	})
 }
+
+use crate::Derive::DTO::Manifest::Family::Struct as Family;
+
+use crate::Derive::DTO::Model::Item_Model::Struct as Item_Model;
+
+use crate::Derive::DTO::Model::Project::Struct as Project;

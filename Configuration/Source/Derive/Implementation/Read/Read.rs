@@ -8,11 +8,6 @@
 //!
 //! - One leaf of `Derive::Implementation::Read`; the parent module owns the shared contract.
 
-use std::{
-	collections::{BTreeMap, BTreeSet},
-	path::{Path, PathBuf},
-};
-
 
 /// Read one repository-relative text file.
 pub(crate) fn Fn(LandRoot:&Path, Relative:&str) -> Result<String, String> {
@@ -22,3 +17,8 @@ pub(crate) fn Fn(LandRoot:&Path, Relative:&str) -> Result<String, String> {
 		format!("implementation: cannot read `{}`: {Why}", At.display())
 	})
 }
+
+use std::{
+	collections::{BTreeMap, BTreeSet},
+	path::{Path, PathBuf},
+};

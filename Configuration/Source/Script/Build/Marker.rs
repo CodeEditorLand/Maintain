@@ -25,10 +25,6 @@
 //! Implementation detail: `Directory::Remove::Fn`, `Directory::Create::Fn` and `Directory::Write::Fn` are the three file
 //! steps, used by `Fn` alone.
 
-use std::{fs, path::Path};
-
-use crate::Runtime::Error::{Enum, Result::Type};
-
 pub mod Directory;
 
 /// Clean the output cache when the profile changed.
@@ -73,3 +69,7 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> Type<()> {
 
 	Ok(())
 }
+
+use std::{fs, path::Path};
+
+use crate::Runtime::Error::{Enum, Result::Type};

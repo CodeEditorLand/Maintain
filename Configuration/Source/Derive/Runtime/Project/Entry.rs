@@ -15,8 +15,6 @@
 //! Because: the directory name states a major and the version states a patch,
 //! and only the second can answer whether a pinned requirement is satisfied.
 
-use serde::{Deserialize, Serialize};
-
 /// One acquired runtime.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct Struct {
@@ -29,3 +27,5 @@ pub struct Struct {
 	/// The exact version installed there, without the leading `v`.
 	pub Version:String,
 }
+
+use serde::{Deserialize, Serialize};

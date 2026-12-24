@@ -8,10 +8,6 @@
 //!
 //! - One leaf of `Derive::Editor::Project::Model`; the parent module owns the shared contract.
 
-use serde::{Deserialize, Serialize};
-
-use crate::Derive::Editor::Project::Model::Type::Struct as Type;
-
 /// One owned field.
 #[derive(Serialize, Deserialize, Clone, Debug, PartialEq)]
 pub struct Struct {
@@ -31,3 +27,7 @@ pub struct Struct {
 	#[serde(default)]
 	pub Inherited:bool,
 }
+
+use serde::{Deserialize, Serialize};
+
+use crate::Derive::Editor::Project::Model::Type::Struct as Type;

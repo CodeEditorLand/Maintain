@@ -15,8 +15,8 @@
 //! Because: `dum Format` and the emitters must insert the same blank lines, so
 //! the rule lives in `Style` and this module only applies it to a path.
 
-pub use Style::Blank::{Chain, Closing, Insert, Scan, State, Step};
-
 pub mod Rust;
 
 pub mod TypeScript;
+
+pub use Style::Blank::{Chain, Closing, Insert, Scan, State, Step};

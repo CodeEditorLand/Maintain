@@ -8,8 +8,6 @@
 //!
 //! - One leaf of `Derive::IPC::Extract`; the parent module owns the shared contract.
 
-use crate::Derive::IPC::Extract::Constant::Fn as Constant;
-
 /// The selection pass.
 pub(crate) struct Struct<'a> {
 	/// The exact source text, for annotation slices.
@@ -27,3 +25,5 @@ pub(crate) struct Struct<'a> {
 
 #[path = "Extractor/ImplVisit.rs"]
 pub mod ImplVisit;
+
+use crate::Derive::IPC::Extract::Constant::Fn as Constant;

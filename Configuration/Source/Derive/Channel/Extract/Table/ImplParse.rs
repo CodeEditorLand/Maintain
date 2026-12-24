@@ -10,10 +10,6 @@
 //! - One leaf of `Derive::Channel::Extract::Table`; the parent module owns the
 //!   shared contract.
 
-use syn::parse::{Parse, ParseStream};
-
-use crate::Derive::Channel::Extract::Table::Struct;
-
 impl Parse for Struct {
 	fn parse(Input:ParseStream<'_>) -> syn::Result<Self> {
 		let mut Pair:Vec<(String, String)> = Vec::new();
@@ -45,3 +41,7 @@ impl Parse for Struct {
 		Ok(Struct { Pair })
 	}
 }
+
+use syn::parse::{Parse, ParseStream};
+
+use crate::Derive::Channel::Extract::Table::Struct;

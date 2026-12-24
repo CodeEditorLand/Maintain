@@ -17,14 +17,6 @@
 //! - Does not sort `Missing`, `Extra` or `Changed` beyond map iteration order.
 //! - Does not read files other than the plan and the receipt.
 
-use std::path::Path;
-
-use bbtree::unsync::BBTreeMap;
-
-use crate::{Plan, Receipt};
-
-use super::{Delta, Fault};
-
 /// Compare a plan with a receipt.
 ///
 /// # Errors
@@ -85,3 +77,11 @@ pub fn Fn(
 
 	Ok(Delta)
 }
+
+use std::path::Path;
+
+use bbtree::unsync::BBTreeMap;
+
+use crate::{Plan, Receipt};
+
+use super::{Delta, Fault};

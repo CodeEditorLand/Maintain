@@ -39,20 +39,6 @@
 //! Implementation detail: `Build::Fn`, `Outcome::Struct`, `Split::Fn`, `Shown::Fn` and `Clean::Fn` are
 //! the five steps of that one pass.
 
-use std::{path::Path, sync::Arc};
-
-use ::Evidential::Record::Word::Enum::Enum as Word;
-
-use crate::{
-	Documentation::{Header, Scope, Tree},
-	Runtime::{
-		Command::Run,
-		Error::Result::Type,
-		Pool,
-		Report::{self, Phase},
-	},
-};
-
 mod Within;
 
 mod Aggregate;
@@ -130,3 +116,17 @@ pub fn Fn(LandRoot:&Path, Targets:&[Scope::Struct], DryRun:bool) -> Type<()> {
 
 	Ok(())
 }
+
+use std::{path::Path, sync::Arc};
+
+use ::Evidential::Record::Word::Enum::Enum as Word;
+
+use crate::{
+	Documentation::{Header, Scope, Tree},
+	Runtime::{
+		Command::Run,
+		Error::Result::Type,
+		Pool,
+		Report::{self, Phase},
+	},
+};

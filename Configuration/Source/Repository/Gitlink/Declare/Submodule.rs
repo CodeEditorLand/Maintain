@@ -22,8 +22,6 @@
 //! declaration, while the repository underneath it exists only once the
 //! submodule has been initialised.
 
-use std::path::PathBuf;
-
 /// One submodule a repository declares.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Struct {
@@ -42,3 +40,5 @@ pub struct Struct {
 	/// Whether the submodule has a repository of its own on disk.
 	pub Initialised:bool,
 }
+
+use std::path::PathBuf;

@@ -6,8 +6,6 @@
 //!   header, the `__CEL_SERVICES__` declaration, and one `Row` per
 //!   `Services.d.ts` interface, bag key or derived shape.
 
-use super::Row::Struct as Row;
-
 /// The authored Services manifest.
 #[derive(Debug, Clone, serde::Deserialize, serde::Serialize)]
 pub struct Struct {
@@ -29,3 +27,5 @@ pub struct Struct {
 	/// The interface rows, in source order.
 	pub Interfaces:Vec<Row>,
 }
+
+use super::Row::Struct as Row;

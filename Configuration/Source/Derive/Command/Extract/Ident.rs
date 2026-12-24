@@ -8,10 +8,6 @@
 //!
 //! - One leaf of `Derive::Command::Extract`; the parent module owns the shared contract.
 
-use oxc_ast::ast;
-
-use crate::Derive::Command::Extract::Value::Fn as Value;
-
 /// The identifier an expression is, when it is a bare one.
 pub(crate) fn Fn(Expression:&ast::Expression<'_>) -> Option<String> {
 	match Expression {
@@ -22,3 +18,7 @@ pub(crate) fn Fn(Expression:&ast::Expression<'_>) -> Option<String> {
 		_ => None,
 	}
 }
+
+use oxc_ast::ast;
+
+use crate::Derive::Command::Extract::Value::Fn as Value;

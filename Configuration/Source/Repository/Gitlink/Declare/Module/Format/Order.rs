@@ -1,20 +1,5 @@
 //! # Repository::Gitlink::Declare::Module::Format::Order: Where a key sorts: `path`, `url`, `ignore`, `branch`, then everything else
 
-use std::{
-	collections::VecDeque,
-	fs,
-	path::{Path, PathBuf},
-};
-
-use bbtree::unsync::BBTreeSet;
-use Evidential::Record::Word::Enum::Enum as Word;
-
-use crate::Runtime::{
-	Error::{Enum, Result::Type},
-	Pool,
-	Report,
-};
-
 /// Where a key sorts: `path`, `url`, `ignore`, `branch`, then everything else
 /// by name.
 pub(crate) fn Fn(Key:&str) -> (u8, String) {
@@ -33,3 +18,18 @@ pub(crate) fn Fn(Key:&str) -> (u8, String) {
 		Key.to_string(),
 	)
 }
+
+use std::{
+	collections::VecDeque,
+	fs,
+	path::{Path, PathBuf},
+};
+
+use bbtree::unsync::BBTreeSet;
+use Evidential::Record::Word::Enum::Enum as Word;
+
+use crate::Runtime::{
+	Error::{Enum, Result::Type},
+	Pool,
+	Report,
+};

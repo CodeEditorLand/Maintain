@@ -16,13 +16,6 @@
 //! Because: a version pass opens every manifest and changes very few, so an
 //! unchanged file must not be rewritten.
 
-use std::fs;
-
-use crate::{
-	Manifest::Cargo::File,
-	Runtime::Error::{Enum, Result::Type},
-};
-
 /// Write the file back, and report whether the text changed.
 ///
 /// # Errors
@@ -41,3 +34,10 @@ pub fn Fn(File:&File::Struct, Original:&str) -> Type<bool> {
 
 	Ok(true)
 }
+
+use std::fs;
+
+use crate::{
+	Manifest::Cargo::File,
+	Runtime::Error::{Enum, Result::Type},
+};

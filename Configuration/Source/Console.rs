@@ -40,8 +40,6 @@
 //! Cohesive mechanism: `Fn`, `Route::Fn`, `Commands`, `Condense` and the
 //! private section helpers all serve the one Console session over the store.
 
-use std::io::{BufRead, Write};
-
 pub(crate) mod Dispatch;
 
 pub mod Condense;
@@ -211,3 +209,5 @@ pub fn Fn(Store:Option<String>) -> Result<(), String> {
 
 	Ok(())
 }
+
+use std::io::{BufRead, Write};

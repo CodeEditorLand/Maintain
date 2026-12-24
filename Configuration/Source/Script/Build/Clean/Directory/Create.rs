@@ -1,15 +1,5 @@
 //! # Script::Build::Clean::Directory::Create: Recreate one directory `tonic-prost` needs to exist.
 
-use std::{
-	fs,
-	path::{Component, Path, PathBuf},
-};
-
-use crate::Runtime::{
-	Error::{Enum, Result::Type},
-	Walk::Entry::Struct as Entry,
-};
-
 /// Recreate one directory `tonic-prost` needs to exist.
 pub(crate) fn Fn(At:&Path, DryRun:bool) -> Type<()> {
 	println!("clean\tcreate\t{}", At.display());
@@ -20,3 +10,13 @@ pub(crate) fn Fn(At:&Path, DryRun:bool) -> Type<()> {
 		false => fs::create_dir_all(At).map_err(Enum::IO),
 	}
 }
+
+use std::{
+	fs,
+	path::{Component, Path, PathBuf},
+};
+
+use crate::Runtime::{
+	Error::{Enum, Result::Type},
+	Walk::Entry::Struct as Entry,
+};

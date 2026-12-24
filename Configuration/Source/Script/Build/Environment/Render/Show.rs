@@ -1,14 +1,5 @@
 //! # Script::Build::Environment::Render::Show: Print one prefix of the resolved environment, sorted by key.
 
-use std::path::Path;
-
-use bbtree::unsync::BBTreeMap;
-
-use crate::{
-	Codegen::Product,
-	Runtime::Error::{Enum, Result::Type},
-};
-
 /// Print one prefix of the resolved environment, sorted by key.
 pub(crate) fn Fn(Environment:&BBTreeMap<String, String>, Prefix:&str) {
 	for (Key, Value) in Environment {
@@ -17,3 +8,12 @@ pub(crate) fn Fn(Environment:&BBTreeMap<String, String>, Prefix:&str) {
 		}
 	}
 }
+
+use std::path::Path;
+
+use bbtree::unsync::BBTreeMap;
+
+use crate::{
+	Codegen::Product,
+	Runtime::Error::{Enum, Result::Type},
+};

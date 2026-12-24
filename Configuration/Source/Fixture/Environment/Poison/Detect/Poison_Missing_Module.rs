@@ -6,13 +6,6 @@
 //!   channel row's module at a missing path in a scratch copy and requires
 //!   `Baseline` to fail.
 
-use std::path::Path;
-
-use crate::Fixture::Environment::Verify::Baseline;
-use crate::Fixture::Environment::Scratch::Channel_Rows;
-use crate::Fixture::Environment::Scratch::With_Scratch;
-use crate::Fixture::Environment::Scratch::Write_Channel_Rows;
-
 /// A module missing under the pinned source fails provenance.
 pub fn Fn(StorePath:&Path, SourceRoot:&Path) -> Result<(), String> {
 	With_Scratch::Fn(StorePath, "missing-module", |Scratch| {
@@ -37,3 +30,10 @@ pub fn Fn(StorePath:&Path, SourceRoot:&Path) -> Result<(), String> {
 		}
 	})
 }
+
+use std::path::Path;
+
+use crate::Fixture::Environment::Verify::Baseline;
+use crate::Fixture::Environment::Scratch::Channel_Rows;
+use crate::Fixture::Environment::Scratch::With_Scratch;
+use crate::Fixture::Environment::Scratch::Write_Channel_Rows;

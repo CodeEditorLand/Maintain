@@ -10,8 +10,6 @@
 //!
 //! - Owns one `CLI::Verb::Enum` arm; the dispatcher is `CLI::Run::Contract::Dispatch::Fn`.
 
-use crate::Runtime::{Error::Result::Type, Root};
-
 /// Plan or write a release: the version, its crates and its notes.
 pub fn Fn(
 	Version:String,
@@ -35,3 +33,5 @@ pub fn Fn(
 		Apply,
 	)
 }
+
+use crate::Runtime::{Error::Result::Type, Root};

@@ -1,15 +1,5 @@
 //! # Script::Release::Sign::Locate::Find: Find the first entry with an `app` extension directly inside one bundle
 
-use std::{
-	fs,
-	path::{Path, PathBuf},
-};
-
-use crate::Runtime::{
-	Command,
-	Error::{Enum, Result::Type},
-};
-
 /// Find the first entry with an `app` extension directly inside one bundle
 /// directory.
 pub(crate) fn Fn(Bundle:&Path) -> Type<Option<PathBuf>> {
@@ -35,3 +25,13 @@ pub(crate) fn Fn(Bundle:&Path) -> Type<Option<PathBuf>> {
 
 	Ok(Apps.into_iter().next())
 }
+
+use std::{
+	fs,
+	path::{Path, PathBuf},
+};
+
+use crate::Runtime::{
+	Command,
+	Error::{Enum, Result::Type},
+};

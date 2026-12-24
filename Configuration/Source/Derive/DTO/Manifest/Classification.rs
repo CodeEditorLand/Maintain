@@ -8,14 +8,6 @@
 //!
 //! - One leaf of `Derive::DTO::Manifest`; the parent module owns the shared contract.
 
-use serde::Deserialize;
-
-use crate::Derive::DTO::Manifest::Mapped::Struct as Mapped;
-
-use crate::Derive::DTO::Manifest::Pending::Struct as Pending;
-
-use crate::Derive::DTO::Manifest::Allow::Struct as Allow;
-
 /// The Mountain classification manifest.
 #[derive(Debug, Clone, Deserialize)]
 pub struct Struct {
@@ -31,3 +23,11 @@ pub struct Struct {
 	/// Internal state/config serde types that stay authored.
 	pub Allow:Vec<Allow>,
 }
+
+use serde::Deserialize;
+
+use crate::Derive::DTO::Manifest::Mapped::Struct as Mapped;
+
+use crate::Derive::DTO::Manifest::Pending::Struct as Pending;
+
+use crate::Derive::DTO::Manifest::Allow::Struct as Allow;

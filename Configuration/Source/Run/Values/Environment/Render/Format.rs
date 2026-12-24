@@ -13,8 +13,6 @@
 //! - Does not print; the caller owns the output.
 //! - Does not escape keys or values.
 
-use std::collections::HashMap;
-
 /// Render a resolved environment for display.
 pub fn Fn(Environment:&HashMap<String, String>) -> String {
 	let mut Lines:Vec<String> = Environment
@@ -36,3 +34,5 @@ pub fn Fn(Environment:&HashMap<String, String>) -> String {
 
 	Lines.join("\n")
 }
+
+use std::collections::HashMap;

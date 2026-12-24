@@ -8,13 +8,6 @@
 //!
 //! - One leaf of `Derive::Implementation::Record::State`; the parent module owns the shared contract.
 
-use std::{
-	collections::{BTreeMap, BTreeSet},
-	path::{Path, PathBuf},
-};
-
-use serde::{Deserialize, Serialize};
-
 /// One hand-authored declaration that could be derived procedurally.
 #[derive(Clone, Serialize)]
 pub struct Struct {
@@ -42,3 +35,10 @@ pub struct Struct {
 	/// The current status.
 	pub Status:String,
 }
+
+use std::{
+	collections::{BTreeMap, BTreeSet},
+	path::{Path, PathBuf},
+};
+
+use serde::{Deserialize, Serialize};

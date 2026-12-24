@@ -1,9 +1,5 @@
 //! # Test::Codegen::ServicesManifest::Render::Render_Produces_Module: The OXC TypeScript renderer produces the service-bag declarations.
 
-use std::collections::BTreeSet;
-
-use LibraryMaintain::{Codegen::Generator::Services, Gate, Runtime::Root};
-
 /// The OXC TypeScript renderer produces the service-bag declarations.
 #[test]
 fn Fn() {
@@ -23,3 +19,7 @@ fn Fn() {
 		"the global declare var is rendered"
 	);
 }
+
+use std::collections::BTreeSet;
+
+use LibraryMaintain::{Codegen::Generator::Services, Gate, Runtime::Root};

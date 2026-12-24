@@ -1,10 +1,5 @@
 //! # Test::Substitute::Render::contract_renders_the_pilot_contract_from_the_editor_plan: Assert `contract` renders the `Editor` plan pilot as structs and operation
 
-use std::path::PathBuf;
-
-use bbtree::unsync::BBTreeMap;
-use LibraryMaintain::Build::Driver::Substitute;
-
 /// Assert `contract` renders the `Editor` plan pilot as structs and operation
 /// comments with a matching digest.
 #[test]
@@ -77,3 +72,8 @@ fn Fn() {
 
 	let _ = std::fs::remove_dir_all(&Root);
 }
+
+use std::path::PathBuf;
+
+use bbtree::unsync::BBTreeMap;
+use LibraryMaintain::Build::Driver::Substitute;

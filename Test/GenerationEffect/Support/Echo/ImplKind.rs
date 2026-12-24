@@ -1,7 +1,5 @@
 //! # Test::GenerationEffect::Support::Echo::ImplKind: A minimal artifact kind that echoes its model into a comment.
 
-use Store::Build::Generation::Artifact;
-
 impl Artifact::Kind::Trait for super::Struct {
 	type Input = String;
 
@@ -30,3 +28,5 @@ impl Artifact::Kind::Trait for super::Struct {
 
 	fn Producer(&self) -> &'static str { "Echo" }
 }
+
+use Store::Build::Generation::Artifact;

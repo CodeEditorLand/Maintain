@@ -1,21 +1,5 @@
 //! # Build::Driver::Verify::Body: The verification manifest body (everything the digest covers).
 
-use std::{collections::HashMap, fs, path::Path};
-use serde::Serialize;
-use crate::{
-	Runtime::Error::{Enum, Result::Type},
-};
-
-use self::Struct as Body;
-use crate::Build::Driver::Verify::Destination::Const as Destination;
-use crate::Build::Driver::Verify::Producer::Const as Producer;
-use crate::Build::Driver::Verify::Discard::Const as Discard;
-use crate::Build::Driver::Verify::Resources::Struct as Resources;
-use crate::Build::Driver::Verify::Ipc::Struct as Ipc;
-use crate::Build::Driver::Verify::Manifest::Struct as Manifest;
-use crate::Build::Driver::Verify::Fn as Fn;
-use crate::Build::Driver::Verify::Allow_Noop::Fn as Allow_Noop;
-
 /// The verification manifest body (everything the digest covers).
 #[derive(Debug, Serialize)]
 pub(crate) struct Struct<'a> {
@@ -49,3 +33,19 @@ pub(crate) struct Struct<'a> {
 	/// IPC expectations.
 	pub(super) Ipc:Ipc<'a>,
 }
+
+use std::{collections::HashMap, fs, path::Path};
+use serde::Serialize;
+use crate::{
+	Runtime::Error::{Enum, Result::Type},
+};
+
+use self::Struct as Body;
+use crate::Build::Driver::Verify::Destination::Const as Destination;
+use crate::Build::Driver::Verify::Producer::Const as Producer;
+use crate::Build::Driver::Verify::Discard::Const as Discard;
+use crate::Build::Driver::Verify::Resources::Struct as Resources;
+use crate::Build::Driver::Verify::Ipc::Struct as Ipc;
+use crate::Build::Driver::Verify::Manifest::Struct as Manifest;
+use crate::Build::Driver::Verify::Fn as Fn;
+use crate::Build::Driver::Verify::Allow_Noop::Fn as Allow_Noop;

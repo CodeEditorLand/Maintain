@@ -8,10 +8,6 @@
 //!
 //! - One leaf of `Gate::Check::State`; the parent module owns the shared contract.
 
-use Compositional::Graph::Structure::Connective::Struct as Graph_Type;
-
-use crate::Assembly;
-
 /// Fold two nodes with one edge, validate, and require a matching digest.
 pub fn Fn() -> Result<(), String> {
 	let Graph = Graph_Type::Fold(
@@ -37,3 +33,7 @@ pub fn Fn() -> Result<(), String> {
 		},
 	}
 }
+
+use Compositional::Graph::Structure::Connective::Struct as Graph_Type;
+
+use crate::Assembly;

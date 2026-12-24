@@ -1,15 +1,5 @@
 //! # Repository::Upkeep::Commit::Save::Write::Sparse: Build the tree one commit carries: HEAD, with only this group's entries.
 
-use std::{env, fs, path::Path};
-
-use bbtree::unsync::BBTreeMap;
-use Evidential::Record::Word::Enum::Enum as Word;
-
-use crate::Runtime::{
-	Error::{Enum, Result::Type},
-	Report,
-};
-
 /// Build the tree one commit carries: HEAD, with only this group's entries.
 ///
 /// The index is copied, not borrowed: `read_tree` replaces the copy's contents
@@ -47,3 +37,13 @@ pub(crate) fn Fn(
 
 	Written
 }
+
+use std::{env, fs, path::Path};
+
+use bbtree::unsync::BBTreeMap;
+use Evidential::Record::Word::Enum::Enum as Word;
+
+use crate::Runtime::{
+	Error::{Enum, Result::Type},
+	Report,
+};

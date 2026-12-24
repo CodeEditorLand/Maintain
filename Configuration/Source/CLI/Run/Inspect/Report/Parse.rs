@@ -9,8 +9,6 @@
 //!
 //! - Owns one `CLI::Verb::Enum` arm; the dispatcher is `CLI::Run::Contract::Dispatch::Fn`.
 
-use crate::Runtime::Error::Result::Type;
-
 /// Summarise one source file: its declarations and imports.
 pub fn Fn(At:Option<String>) -> Type<()> {
 	let At = At.ok_or_else(|| {
@@ -73,3 +71,5 @@ pub fn Fn(At:Option<String>) -> Type<()> {
 
 	Ok(())
 }
+
+use crate::Runtime::Error::Result::Type;

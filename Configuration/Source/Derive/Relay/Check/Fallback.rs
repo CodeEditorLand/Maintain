@@ -8,8 +8,6 @@
 //!
 //! - One leaf of `Derive::Relay::Check`; the parent module owns the shared contract.
 
-use crate::Derive::Relay::Record::Table;
-
 /// Mirror `RelayMethod`'s fallback for one surface and method.
 pub fn Fn(Table:&Table::Struct, Surface:&str, Method:&str) -> String {
 	let Shape = match Surface.strip_prefix("ExtHostRPC/") {
@@ -36,3 +34,5 @@ pub fn Fn(Table:&Table::Struct, Surface:&str, Method:&str) -> String {
 
 	Stripped.to_string()
 }
+
+use crate::Derive::Relay::Record::Table;

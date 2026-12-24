@@ -13,8 +13,6 @@
 //! - Does not verify the configured identity against the remote or the commit's
 //!   author.
 
-use crate::Runtime::Error::{Enum, Result::Type};
-
 /// The signature a merge commit is written with.
 ///
 /// # Errors
@@ -33,3 +31,5 @@ pub fn Fn(
 			Enum::Git(format!("signature {}: {}", Target.Name, Cause))
 		})
 }
+
+use crate::Runtime::Error::{Enum, Result::Type};

@@ -1,7 +1,5 @@
 //! # Query::Demand::Contract::Demand: one named question
 
-use serde::Deserialize;
-
 /// One named question.
 #[derive(Debug, Clone, Deserialize)]
 #[serde(deny_unknown_fields)]
@@ -25,3 +23,5 @@ pub struct Struct {
 	/// Member names that must be lowered in the type.
 	pub Required:Vec<String>,
 }
+
+use serde::Deserialize;

@@ -8,8 +8,6 @@
 //!
 //! - One leaf of `Gate::Shell`; the parent module owns the shared contract.
 
-use std::path::Path;
-
 /// Collect every `.sh` under the owned trees.
 pub fn Fn(LandRoot:&Path) -> Vec<std::path::PathBuf> {
 	let mut Out = Vec::new();
@@ -26,3 +24,5 @@ pub fn Fn(LandRoot:&Path) -> Vec<std::path::PathBuf> {
 
 	Out
 }
+
+use std::path::Path;

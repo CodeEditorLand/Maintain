@@ -1,10 +1,5 @@
 //! # Test::TypeScriptValidation::Support::Checked::ImplKind: A minimal artifact kind whose Verify state runs the shared tsrs gate.
 
-use std::path::Path;
-
-use Store::Build::Generation::Artifact;
-use Syntactic::TypeScript::Validate;
-
 impl Artifact::Kind::Trait for super::Struct {
 	type Input = (String, String);
 
@@ -35,3 +30,8 @@ impl Artifact::Kind::Trait for super::Struct {
 
 	fn Producer(&self) -> &'static str { "Checked" }
 }
+
+use std::path::Path;
+
+use Store::Build::Generation::Artifact;
+use Syntactic::TypeScript::Validate;

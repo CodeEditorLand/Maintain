@@ -1,9 +1,5 @@
 //! # Query::Demand::Evaluation::Lowered: the tracked projection-or-refusal envelope
 
-use serde::{Deserialize, Serialize};
-
-use crate::Derive::Editor::Project::Contract::Projection::Struct as Projection;
-
 /// The tracked result: a projection, or the reason it was refused.
 ///
 /// Salsa memoises a value, so the fallible outcome is carried inside one
@@ -18,3 +14,7 @@ pub(in crate::Query::Demand) enum Enum {
 	/// A refusal reason serialised as JSON.
 	Refused(String),
 }
+
+use serde::{Deserialize, Serialize};
+
+use crate::Derive::Editor::Project::Contract::Projection::Struct as Projection;

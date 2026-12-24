@@ -1,10 +1,5 @@
 //! # Update::Planning::Refuse::Rule::Rejected: The policy list that refuses a name in this ecosystem.
 
-use crate::{
-	Manifest::{Kind, Struct},
-	Update::Planning::Plan::Model::Refusal,
-};
-
 /// The policy list that refuses a name in this ecosystem.
 pub(crate) fn Fn(Kind:&Kind::Enum) -> &'static str {
 	match Kind {
@@ -15,3 +10,8 @@ pub(crate) fn Fn(Kind:&Kind::Enum) -> &'static str {
 		Kind::Enum::Python => "Policy.python.reject",
 	}
 }
+
+use crate::{
+	Manifest::{Kind, Struct},
+	Update::Planning::Plan::Model::Refusal,
+};

@@ -17,8 +17,6 @@
 //! Because: every later step must know which vocabulary the file's name
 //! belongs to.
 
-use clap::ValueEnum;
-
 /// Which ecosystem owns one manifest.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, ValueEnum)]
 pub enum Enum {
@@ -34,3 +32,5 @@ pub enum Enum {
 	#[value(name = "Python")]
 	Python,
 }
+
+use clap::ValueEnum;

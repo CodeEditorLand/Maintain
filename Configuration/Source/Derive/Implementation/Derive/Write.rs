@@ -8,17 +8,6 @@
 //!
 //! - One leaf of `Derive::Implementation::Derive`; the parent module owns the shared contract.
 
-use std::{
-	collections::{BTreeMap, BTreeSet},
-	path::{Path, PathBuf},
-};
-
-use crate::Derive::Implementation::Path::Maintain::LedgerPath::Const as LedgerPath;
-
-use crate::Derive::Implementation::Record::State::Flight::Struct as Flight;
-
-use crate::Derive::Implementation::Record::Document::Ledger::Struct as Ledger;
-
 
 /// Derive and write the implementation-state ledger.
 ///
@@ -49,3 +38,14 @@ pub fn Fn(LandRoot:&Path, InFlight:&[Flight]) -> Result<(), String> {
 		|Why| format!("implementation: cannot write `{}`: {Why}", At.display()),
 	)
 }
+
+use std::{
+	collections::{BTreeMap, BTreeSet},
+	path::{Path, PathBuf},
+};
+
+use crate::Derive::Implementation::Path::Maintain::LedgerPath::Const as LedgerPath;
+
+use crate::Derive::Implementation::Record::State::Flight::Struct as Flight;
+
+use crate::Derive::Implementation::Record::Document::Ledger::Struct as Ledger;

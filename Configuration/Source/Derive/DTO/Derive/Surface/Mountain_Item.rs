@@ -8,41 +8,6 @@
 //!
 //! - One leaf of `Derive::DTO::Derive::Surface`; the parent module owns the shared contract.
 
-use std::{
-	collections::{BTreeMap, BTreeSet},
-	path::{Path, PathBuf},
-};
-
-use syn::{
-	Attribute,
-	Fields,
-	GenericArgument,
-	Item,
-	Lit,
-	LitStr,
-	PathArguments,
-	Type,
-	parse::Parser as _,
-};
-
-use crate::Derive::DTO::Model::Item_Kind::Enum as Item_Kind;
-
-use crate::Derive::DTO::Model::Mountain_Item::Struct as Mountain_Item;
-
-use crate::Derive::DTO::Parse::Parse_Serde::Fn as Parse_Serde;
-
-use crate::Derive::DTO::Wire::Name::Wire_Field::Fn as Wire_Field;
-
-use crate::Derive::DTO::Wire::Name::Wire_Variant::Fn as Wire_Variant;
-
-use crate::Derive::DTO::Wire::Fields::Wire_Fields::Fn as Wire_Fields;
-
-use crate::Derive::DTO::Wire::Fields::Rust_Fields::Fn as Rust_Fields;
-
-use crate::Derive::DTO::Wire::Fields::Wire_Variants::Fn as Wire_Variants;
-
-use crate::Derive::DTO::Wire::Fields::Rust_Variants::Fn as Rust_Variants;
-
 /// Parse one mapped Mountain serde item.
 ///
 /// # Errors
@@ -158,3 +123,38 @@ pub fn Fn(
 
 	Err(format!("{}: item `{Struct}` is not declared", At.display()))
 }
+
+use std::{
+	collections::{BTreeMap, BTreeSet},
+	path::{Path, PathBuf},
+};
+
+use syn::{
+	Attribute,
+	Fields,
+	GenericArgument,
+	Item,
+	Lit,
+	LitStr,
+	PathArguments,
+	Type,
+	parse::Parser as _,
+};
+
+use crate::Derive::DTO::Model::Item_Kind::Enum as Item_Kind;
+
+use crate::Derive::DTO::Model::Mountain_Item::Struct as Mountain_Item;
+
+use crate::Derive::DTO::Parse::Parse_Serde::Fn as Parse_Serde;
+
+use crate::Derive::DTO::Wire::Name::Wire_Field::Fn as Wire_Field;
+
+use crate::Derive::DTO::Wire::Name::Wire_Variant::Fn as Wire_Variant;
+
+use crate::Derive::DTO::Wire::Fields::Wire_Fields::Fn as Wire_Fields;
+
+use crate::Derive::DTO::Wire::Fields::Rust_Fields::Fn as Rust_Fields;
+
+use crate::Derive::DTO::Wire::Fields::Wire_Variants::Fn as Wire_Variants;
+
+use crate::Derive::DTO::Wire::Fields::Rust_Variants::Fn as Rust_Variants;

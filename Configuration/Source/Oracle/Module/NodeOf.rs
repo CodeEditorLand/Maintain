@@ -9,10 +9,6 @@
 //!
 //! - One leaf of `Oracle::Module`; the parent module owns the shared contract.
 
-use oxc_ast::ast::{Declaration as AstDeclaration, Statement};
-
-use crate::Oracle::Module::Node::Enum as Node;
-
 /// The declaration a statement carries, whether exported or not.
 pub(crate) fn Fn<'a, 'b>(Each:&'b Statement<'a>) -> Option<Node<'a, 'b>> {
 	match Each {
@@ -50,3 +46,7 @@ pub(crate) fn Fn<'a, 'b>(Each:&'b Statement<'a>) -> Option<Node<'a, 'b>> {
 		_ => None,
 	}
 }
+
+use oxc_ast::ast::{Declaration as AstDeclaration, Statement};
+
+use crate::Oracle::Module::Node::Enum as Node;

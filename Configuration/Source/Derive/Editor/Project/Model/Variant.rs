@@ -8,8 +8,6 @@
 //!
 //! - One leaf of `Derive::Editor::Project::Model`; the parent module owns the shared contract.
 
-use serde::{Deserialize, Serialize};
-
 /// One enum variant.
 #[derive(Serialize, Deserialize, Clone, Debug, PartialEq)]
 pub struct Struct {
@@ -31,3 +29,5 @@ pub struct Struct {
 	#[serde(default)]
 	pub Text:Option<String>,
 }
+
+use serde::{Deserialize, Serialize};

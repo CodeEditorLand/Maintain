@@ -9,10 +9,6 @@
 //!
 //! - One leaf of `Intake::Codec`; the parent module owns the shared contract.
 
-use serde::Serialize;
-
-use crate::Contract::Result::Type as Result;
-
 /// The content address of a record: the SHA-256 of its own JSON.
 ///
 /// # Errors
@@ -25,3 +21,7 @@ pub fn Fn<T:Serialize>(Record:&T) -> Result<String> {
 		Err(Cause) => Err(Cause.to_string()),
 	}
 }
+
+use serde::Serialize;
+
+use crate::Contract::Result::Type as Result;

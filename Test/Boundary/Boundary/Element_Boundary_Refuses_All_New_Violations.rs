@@ -1,9 +1,5 @@
 //! # Test::Boundary::Boundary::Element_Boundary_Refuses_All_New_Violations: The Element scan refuses forbidden files, Cargo/npm dependencies, facades
 
-use std::path::{Path, PathBuf};
-
-use LibraryMaintain::Boundary;
-
 /// The Element scan refuses forbidden files, Cargo/npm dependencies, facades
 /// and missing generated manifests.
 #[test]
@@ -105,3 +101,7 @@ fn Fn() {
 
 	let _ = std::fs::remove_dir_all(&Root);
 }
+
+use std::path::{Path, PathBuf};
+
+use LibraryMaintain::Boundary;

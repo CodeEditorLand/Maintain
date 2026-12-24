@@ -20,8 +20,6 @@
 //! Implementation detail: `Header::Const` is used by `Fn` alone, and no other
 //! module may restate it.
 
-use std::{fs, path::Path};
-
 pub mod Header;
 
 /// Report whether the manifest at `At` owns a Cargo workspace.
@@ -30,3 +28,5 @@ pub fn Fn(At:&Path) -> bool {
 
 	Text.lines().any(|Line| Line.trim() == Header::Const)
 }
+
+use std::{fs, path::Path};

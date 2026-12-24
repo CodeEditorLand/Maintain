@@ -1,9 +1,5 @@
 //! # Test::Infer::Plan::run_folds_scan_to_ran_and_refuses_parse_when_rest_fails: Assert `scan` runs, a failing `Rest facts` refuses `parse` by name, and
 
-use std::path::PathBuf;
-
-use LibraryMaintain::Build::Driver::Infer;
-
 /// Assert `scan` runs, a failing `Rest facts` refuses `parse` by name, and
 /// later steps stay pending.
 #[test]
@@ -50,3 +46,7 @@ fn Fn() {
 		assert_eq!(Step.Outcome, "Pending", "later steps stay pending");
 	}
 }
+
+use std::path::PathBuf;
+
+use LibraryMaintain::Build::Driver::Infer;

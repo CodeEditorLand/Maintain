@@ -10,13 +10,6 @@
 //! - One leaf of `Derive::SkyChannel::Extract::Helper`; the parent module owns
 //!   the shared contract.
 
-use bbtree::unsync::BBTreeMap;
-
-use crate::Derive::SkyChannel::Extract::Helper::Common_Suffix::Fn as Common_Suffix;
-use crate::Derive::SkyChannel::Extract::Helper::Helper::Struct as Helper;
-use crate::Derive::SkyChannel::Extract::Helper::Module_Key::Fn as Module_Key;
-use crate::Derive::SkyChannel::Project::Emit;
-
 /// Add one emit row per helper reference whose module path suffix matches an
 /// emitting file's module path.
 pub fn Fn(Emits:&[Emit::Struct], Helpers:&[Helper]) -> Vec<Emit::Struct> {
@@ -72,3 +65,10 @@ pub fn Fn(Emits:&[Emit::Struct], Helpers:&[Helper]) -> Vec<Emit::Struct> {
 
 	Resolved
 }
+
+use bbtree::unsync::BBTreeMap;
+
+use crate::Derive::SkyChannel::Extract::Helper::Common_Suffix::Fn as Common_Suffix;
+use crate::Derive::SkyChannel::Extract::Helper::Helper::Struct as Helper;
+use crate::Derive::SkyChannel::Extract::Helper::Module_Key::Fn as Module_Key;
+use crate::Derive::SkyChannel::Project::Emit;

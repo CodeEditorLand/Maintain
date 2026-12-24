@@ -1,18 +1,5 @@
 //! # Update::Inventory::Tool::Install::Launch: Run one installer through the seam, or print it under `--DryRun`.
 
-use std::path::Path;
-
-use bbtree::unsync::BBTreeMap;
-
-use crate::{
-	Runtime::{
-		Command,
-		Error::{Enum, Result::Type},
-		Pool,
-	},
-	Update::Inventory::Require::{Kind, Package, Status, Struct},
-};
-
 /// Run one installer through the seam, or print it under `--DryRun`.
 pub(crate) fn Fn(
 	Program:&str,
@@ -39,3 +26,16 @@ pub(crate) fn Fn(
 
 	Ok(Command::Has::Fn(Probe))
 }
+
+use std::path::Path;
+
+use bbtree::unsync::BBTreeMap;
+
+use crate::{
+	Runtime::{
+		Command,
+		Error::{Enum, Result::Type},
+		Pool,
+	},
+	Update::Inventory::Require::{Kind, Package, Status, Struct},
+};

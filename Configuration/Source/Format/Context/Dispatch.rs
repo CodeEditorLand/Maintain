@@ -19,10 +19,6 @@
 //!
 //! Implementation detail: `Owned::Const` is the table, used only by `Fn`.
 
-use std::path::Path;
-
-use crate::Format::Kind;
-
 mod Owned;
 
 /// The pass that owns `At`, or none when no formatter claims it.
@@ -41,3 +37,7 @@ pub fn Fn(At:&Path) -> Option<Kind::Enum> {
 
 	None
 }
+
+use std::path::Path;
+
+use crate::Format::Kind;

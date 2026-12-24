@@ -16,8 +16,6 @@
 //!   clap value is `Env` and the printed word is `env`, not `Environment`.
 //! - Does not render a resolution; the caller owns the rows and the JSON.
 
-use clap::ValueEnum;
-
 pub mod Display;
 
 /// The output format of a resolution.
@@ -35,3 +33,5 @@ pub enum Enum {
 	#[value(name = "Env")]
 	Environment,
 }
+
+use clap::ValueEnum;

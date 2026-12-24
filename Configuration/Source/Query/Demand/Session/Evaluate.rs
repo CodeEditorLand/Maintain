@@ -1,18 +1,5 @@
 //! # Query::Demand::Session::Evaluate: answer one named demand
 
-use crate::Derive::Editor::Project::Contract::Projection::Struct as Projection;
-
-use super::super::Contract::{
-	Reply::Struct as Reply,
-	Request::Struct as Request,
-	Result::Type as Result,
-};
-use super::super::Evaluation::{
-	Lower::Fn as Lower,
-	Lowered::Enum as Lowered,
-	SourceInput::Struct as SourceInput,
-};
-
 impl super::Struct {
 	/// Answer one named demand.
 	///
@@ -152,3 +139,16 @@ impl super::Struct {
 		})
 	}
 }
+
+use crate::Derive::Editor::Project::Contract::Projection::Struct as Projection;
+
+use super::super::Contract::{
+	Reply::Struct as Reply,
+	Request::Struct as Request,
+	Result::Type as Result,
+};
+use super::super::Evaluation::{
+	Lower::Fn as Lower,
+	Lowered::Enum as Lowered,
+	SourceInput::Struct as SourceInput,
+};

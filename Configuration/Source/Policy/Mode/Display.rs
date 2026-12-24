@@ -8,8 +8,6 @@
 //!
 //! - One leaf of `Policy::Mode`; the parent module owns the shared contract.
 
-use super::Enum;
-
 impl std::fmt::Display for crate::Policy::Mode::Enum {
 	fn fmt(&self, Formatter:&mut std::fmt::Formatter<'_>) -> std::fmt::Result {
 		Formatter.write_str(match self {
@@ -21,3 +19,5 @@ impl std::fmt::Display for crate::Policy::Mode::Enum {
 		})
 	}
 }
+
+use super::Enum;

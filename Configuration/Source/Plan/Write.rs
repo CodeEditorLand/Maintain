@@ -10,10 +10,6 @@
 //!
 //! - Does not merge two plans or diff revisions.
 
-use std::path::Path;
-
-use super::{Fault, Input, Schema, Selection, Type};
-
 /// Write a plan, canonically ordered so two identical resolutions are one file.
 ///
 /// # Errors
@@ -56,3 +52,7 @@ pub fn Fn(
 
 	Ok(Plan)
 }
+
+use std::path::Path;
+
+use super::{Fault, Input, Schema, Selection, Type};

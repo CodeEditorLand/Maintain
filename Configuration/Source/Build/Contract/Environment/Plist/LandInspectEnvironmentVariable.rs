@@ -1,5 +1,8 @@
 //! # Build::Contract::Environment::Plist::LandInspectEnvironmentVariable: The variable carrying the inspect switch.
 
+/// The variable carrying the inspect switch.
+pub(crate) const Const:&str = "Inspect";
+
 use std::{env, fs, path::PathBuf};
 use bbtree::unsync::BBTreeMap;
 use Evidential::Record::Word::Enum::Enum as Word;
@@ -10,6 +13,3 @@ use crate::Build::Contract::Environment::Plist::LandTraceEnvironmentVariable::Co
 use crate::Build::Contract::Environment::Plist::LandRecordEnvironmentVariable::Const as LandRecordEnvironmentVariable;
 use crate::Build::Contract::Environment::Plist::LandDisableEnvironmentVariable::Const as LandDisableEnvironmentVariable;
 use crate::Build::Contract::Environment::Plist::Fn as Fn;
-
-/// The variable carrying the inspect switch.
-pub(crate) const Const:&str = "Inspect";

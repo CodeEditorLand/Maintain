@@ -9,15 +9,6 @@
 //! - One leaf of `Derive::Transport::Extract::Entry`; the parent module owns
 //!   the shared contract.
 
-use std::path::Path;
-
-use crate::Derive::Transport::Extract::Path::WaterRoute::Const as WaterRoutePath;
-use crate::Derive::Transport::Extract::Record::RouteRow::Struct as RouteRow;
-use crate::Derive::Transport::Extract::Source::Cell::Fn as Cell;
-use crate::Derive::Transport::Extract::Source::Read::Fn as Read;
-use crate::Derive::Transport::Extract::Source::Table::Fn as Table;
-use crate::Runtime::Error::{Enum, Result::Type};
-
 /// Read the generated Water route rows.
 ///
 /// # Errors
@@ -45,3 +36,12 @@ pub fn Fn(LandRoot:&Path) -> Type<Vec<RouteRow>> {
 		})
 		.collect())
 }
+
+use std::path::Path;
+
+use crate::Derive::Transport::Extract::Path::WaterRoute::Const as WaterRoutePath;
+use crate::Derive::Transport::Extract::Record::RouteRow::Struct as RouteRow;
+use crate::Derive::Transport::Extract::Source::Cell::Fn as Cell;
+use crate::Derive::Transport::Extract::Source::Read::Fn as Read;
+use crate::Derive::Transport::Extract::Source::Table::Fn as Table;
+use crate::Runtime::Error::{Enum, Result::Type};

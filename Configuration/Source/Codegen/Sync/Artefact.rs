@@ -5,8 +5,6 @@
 //! - `Struct`: one rendered artefact before the write decision, its `Path` and
 //!   `Text`.
 
-use std::path::PathBuf;
-
 /// One rendered artefact before the write decision.
 #[derive(Debug, Clone)]
 pub struct Struct {
@@ -16,3 +14,5 @@ pub struct Struct {
 	/// The rendered text, before inlining and provenance stamping.
 	pub Text:String,
 }
+
+use std::path::PathBuf;

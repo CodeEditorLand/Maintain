@@ -8,10 +8,6 @@
 //!
 //! - One leaf of `Intake::Record`; the parent module owns the shared contract.
 
-use serde::{Deserialize, Serialize};
-
-use crate::Record::Context::Struct as Context;
-
 /// A realization selected for one downstream consumer.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
@@ -49,3 +45,7 @@ pub struct Struct {
 	/// The realization stage.
 	pub Stage:String,
 }
+
+use serde::{Deserialize, Serialize};
+
+use crate::Record::Context::Struct as Context;

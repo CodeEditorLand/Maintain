@@ -22,10 +22,6 @@
 //! - Does not check the result of `create_dir_all` on the parent directory.
 //! - Does not verify the generated TypeScript compiles.
 
-use std::path::Path;
-
-use crate::Runtime::Error::{Enum, Result::Type};
-
 /// Emit the Wind SwallowMap rule table from the store's provider rows.
 ///
 /// # Errors
@@ -77,3 +73,7 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> Type<bool> {
 
 	Ok(Emitted.Changed)
 }
+
+use std::path::Path;
+
+use crate::Runtime::Error::{Enum, Result::Type};

@@ -9,10 +9,6 @@
 //! - One leaf of `Derive::Channel::Extract::Call`; the parent module owns the
 //!   shared contract.
 
-use crate::Derive::Channel::Extract::Call::Variant::Fn as Variant;
-use crate::Derive::Channel::Extract::Call::Walk::Fn as Walk;
-use crate::Derive::Channel::Project::Call;
-
 /// Walk one expression for variant uses.
 pub(crate) fn Fn(
 	Expression:&syn::Expr,
@@ -99,3 +95,7 @@ pub(crate) fn Fn(
 		_ => {},
 	}
 }
+
+use crate::Derive::Channel::Extract::Call::Variant::Fn as Variant;
+use crate::Derive::Channel::Extract::Call::Walk::Fn as Walk;
+use crate::Derive::Channel::Project::Call;

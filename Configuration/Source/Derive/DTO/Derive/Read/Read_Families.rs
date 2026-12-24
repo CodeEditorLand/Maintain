@@ -8,19 +8,6 @@
 //!
 //! - One leaf of `Derive::DTO::Derive::Read`; the parent module owns the shared contract.
 
-use std::{
-	collections::{BTreeMap, BTreeSet},
-	path::{Path, PathBuf},
-};
-
-use crate::Derive::DTO::Contract::Family_Manifest_Path::Const as Family_Manifest_Path;
-
-use crate::Derive::DTO::Manifest::Family::Struct as Family;
-
-use crate::Derive::DTO::Manifest::Outputs::Struct as Outputs;
-
-use crate::Derive::DTO::Manifest::Family_Manifest::Struct as Family_Manifest;
-
 /// Read and validate the Common family manifest.
 ///
 /// # Errors
@@ -89,3 +76,16 @@ pub fn Fn(LandRoot:&Path) -> Result<Family_Manifest, String> {
 
 	Ok(Manifest)
 }
+
+use std::{
+	collections::{BTreeMap, BTreeSet},
+	path::{Path, PathBuf},
+};
+
+use crate::Derive::DTO::Contract::Family_Manifest_Path::Const as Family_Manifest_Path;
+
+use crate::Derive::DTO::Manifest::Family::Struct as Family;
+
+use crate::Derive::DTO::Manifest::Outputs::Struct as Outputs;
+
+use crate::Derive::DTO::Manifest::Family_Manifest::Struct as Family_Manifest;

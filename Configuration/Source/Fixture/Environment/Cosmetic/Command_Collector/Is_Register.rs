@@ -8,20 +8,6 @@
 //!
 //! - One leaf of `Fixture::Environment::Cosmetic::Command_Collector`; the parent module owns the shared contract.
 
-use oxc_ast::ast::{
-	Argument,
-	BindingPattern,
-	CallExpression,
-	Expression,
-	NewExpression,
-	ObjectProperty,
-	PropertyDefinition,
-	PropertyKey,
-	VariableDeclarator,
-};
-
-use super::Struct;
-
 impl<'a> Struct<'a> {
 	/// Whether a callee is `registerCommand` (bare or member).
 	pub(super) fn Is_Register(&self, Callee:&Expression<'a>) -> bool {
@@ -36,3 +22,17 @@ impl<'a> Struct<'a> {
 		}
 	}
 }
+
+use oxc_ast::ast::{
+	Argument,
+	BindingPattern,
+	CallExpression,
+	Expression,
+	NewExpression,
+	ObjectProperty,
+	PropertyDefinition,
+	PropertyKey,
+	VariableDeclarator,
+};
+
+use super::Struct;

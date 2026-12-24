@@ -21,13 +21,6 @@
 //! Because: the status block is the only rendering that is not one line, so
 //! keeping it separate leaves the other operations a `Line` call.
 
-use std::fmt::Write as _;
-
-use crate::{
-	Repository::Read::Command::Run::Word::{Label, State},
-	Runtime::Error::Result::Type,
-};
-
 /// Render one repository's report: a summary, its changes, its submodules.
 ///
 /// # Errors
@@ -72,3 +65,10 @@ pub fn Fn(Out:&mut String, Target:&crate::Repository::Struct) -> Type<()> {
 
 	Ok(())
 }
+
+use std::fmt::Write as _;
+
+use crate::{
+	Repository::Read::Command::Run::Word::{Label, State},
+	Runtime::Error::Result::Type,
+};

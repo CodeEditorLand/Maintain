@@ -12,12 +12,12 @@
 //! - Does not add a prefix or choose another record word; both are fixed here.
 //! - Does not format `Message`; it is printed as given inside the colour.
 
-use colored::Colorize;
-use Evidential::Record::Word::Enum::Enum as Word;
-
-use crate::Runtime::Report;
-
 /// Print one success message in green.
 pub fn Fn(Message:&str) {
 	Report::Line(Word::Pass, &[&format!("{}", Message.green())]);
 }
+
+use colored::Colorize;
+use Evidential::Record::Word::Enum::Enum as Word;
+
+use crate::Runtime::Report;

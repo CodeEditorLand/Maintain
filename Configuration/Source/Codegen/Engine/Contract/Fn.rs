@@ -26,21 +26,6 @@
 //! - Does not verify the generated TypeScript beyond the shared write stage's
 //!   tsrs gate.
 
-use std::path::Path;
-
-use Tabular::Storage::Table;
-use ::Identity::{Digest, Profile};
-
-use crate::{
-	Derive::IPC::{
-		Extract,
-		Identity,
-		Project::Operation::Struct as Operation,
-	},
-	Knowledge::{Database, Export, ReadOnly, Record, Scope},
-	Runtime::Error::{Enum, Result::Type},
-};
-
 /// Extract the operation and write its Plan.
 ///
 /// Returns whether anything changed, as a **value**: `--Check` is the caller
@@ -194,3 +179,18 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> Type<bool> {
 		},
 	}
 }
+
+use std::path::Path;
+
+use Tabular::Storage::Table;
+use ::Identity::{Digest, Profile};
+
+use crate::{
+	Derive::IPC::{
+		Extract,
+		Identity,
+		Project::Operation::Struct as Operation,
+	},
+	Knowledge::{Database, Export, ReadOnly, Record, Scope},
+	Runtime::Error::{Enum, Result::Type},
+};

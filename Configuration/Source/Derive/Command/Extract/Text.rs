@@ -8,10 +8,6 @@
 //!
 //! - One leaf of `Derive::Command::Extract`; the parent module owns the shared contract.
 
-use oxc_ast::ast;
-
-use crate::Derive::Command::Extract::Value::Fn as Value;
-
 /// The string literal an argument is, when it is one.
 pub(crate) fn Fn<'a>(Argument:&'a ast::Argument<'a>) -> Option<&'a str> {
 	match Argument {
@@ -20,3 +16,7 @@ pub(crate) fn Fn<'a>(Argument:&'a ast::Argument<'a>) -> Option<&'a str> {
 		_ => None,
 	}
 }
+
+use oxc_ast::ast;
+
+use crate::Derive::Command::Extract::Value::Fn as Value;

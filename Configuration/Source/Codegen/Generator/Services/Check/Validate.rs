@@ -18,12 +18,6 @@
 //!   interfaces; `FactMember` records the member name and
 //!   `Gate::Check::Surface::Services_Parity::Fn` checks it exists in the schema row.
 
-use std::collections::BTreeMap;
-
-use crate::Codegen::Generator::Services::Record::Manifest::Struct as Manifest;
-
-use super::super::Constants::Target::Const as Target;
-
 /// Validate the manifest against the fact rows.
 ///
 /// # Errors
@@ -205,3 +199,9 @@ pub fn Fn(
 
 	Ok(())
 }
+
+use std::collections::BTreeMap;
+
+use crate::Codegen::Generator::Services::Record::Manifest::Struct as Manifest;
+
+use super::super::Constants::Target::Const as Target;

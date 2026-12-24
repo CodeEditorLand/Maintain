@@ -18,14 +18,6 @@
 //! Implementation detail: `test_fn_exists` is the discovery identity of the
 //! case and is not renamed.
 
-use clap::Parser;
-use Evidential::Record::Word::Enum::Enum as Word;
-
-use crate::{
-	Build::{Contract::Argument::Struct, Transaction::Process::Fn as Process},
-	Runtime::Report,
-};
-
 /// Parse the environment-driven arguments and run one build.
 pub fn Fn() {
 	// Parse command-line arguments and environment variables.
@@ -51,7 +43,6 @@ pub fn Fn() {
 /// Proves `Fn` exists with the expected signature; refuses to execute a build.
 #[cfg(test)]
 mod Tests {
-	use super::*;
 
 	/// Asserts `Fn` can be coerced to `fn()`.
 	#[test]
@@ -60,4 +51,14 @@ mod Tests {
 		// (actual execution would be integration tests)
 		let _ = Fn as fn();
 	}
+
+	use super::*;
 }
+
+use clap::Parser;
+use Evidential::Record::Word::Enum::Enum as Word;
+
+use crate::{
+	Build::{Contract::Argument::Struct, Transaction::Process::Fn as Process},
+	Runtime::Report,
+};

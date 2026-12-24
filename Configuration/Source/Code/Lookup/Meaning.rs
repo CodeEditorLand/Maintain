@@ -9,8 +9,6 @@
 //!
 //! - One leaf of `Code::Lookup`; the parent module owns the shared contract.
 
-use std::path::Path;
-
 /// Parse a TypeScript snippet and mark each item as known or a hole.
 pub(crate) fn Fn(Store:&Path, Rest:&str) -> Result<(), String> {
 	let Snippet = Rest.trim();
@@ -66,3 +64,5 @@ pub(crate) fn Fn(Store:&Path, Rest:&str) -> Result<(), String> {
 
 	Ok(())
 }
+
+use std::path::Path;

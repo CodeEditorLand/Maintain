@@ -1,7 +1,5 @@
 //! # Test::Identity::Derivation::Support::Address: The axes a name needs, as the standard spells them.
 
-use Identity::Render;
-
 /// The axes a name needs, as the standard spells them.
 pub(crate) fn Fn() -> Render::Address::Struct {
 	Render::Address::Struct {
@@ -16,3 +14,5 @@ pub(crate) fn Fn() -> Render::Address::Struct {
 		Target:"aarch64-apple-darwin".to_string(),
 	}
 }
+
+use Identity::Render;

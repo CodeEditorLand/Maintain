@@ -8,11 +8,6 @@
 //!
 //! - One leaf of `Gate::Generation::Check`; the parent module owns the shared contract.
 
-use std::{
-	collections::{BTreeMap, BTreeSet},
-	path::{Path, PathBuf},
-};
-
 /// Whether `Path` spells its `Configuration/` subtree through the
 /// `Common::Surface::Path` roots.
 pub fn Fn(Path:&str) -> bool {
@@ -38,3 +33,8 @@ pub fn Fn(Path:&str) -> bool {
 				.unwrap_or(false)
 	})
 }
+
+use std::{
+	collections::{BTreeMap, BTreeSet},
+	path::{Path, PathBuf},
+};

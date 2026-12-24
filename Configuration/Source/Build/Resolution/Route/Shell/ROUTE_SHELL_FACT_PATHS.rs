@@ -1,5 +1,14 @@
 //! # Build::Resolution::Route::Shell::ROUTE_SHELL_FACT_PATHS: Candidate locations of the reflected `routeShell.json` fact relative to the
 
+/// Candidate locations of the reflected `routeShell.json` fact relative to the
+/// process cwd (the Maintain binary runs at the Land root or
+/// `Element/Maintain`).
+pub(crate) const Const:[&str; 3] = [
+	"Rest/Generated/Fact/routeShell.json",
+	"Element/Rest/Generated/Fact/routeShell.json",
+	"../Rest/Generated/Fact/routeShell.json",
+];
+
 use std::{path::Path, sync::OnceLock};
 use crate::Runtime::Error::{Enum, Result::Type};
 
@@ -39,12 +48,3 @@ use crate::Build::Resolution::Route::Overlay::All_Overlays::Fn as All_Overlays;
 use crate::Build::Resolution::Route::Output::Env_Pairs::Fn as Env_Pairs;
 use crate::Build::Resolution::Route::Output::Summary::Fn as Summary;
 use crate::Build::Resolution::Route::Parse::Tables::Fn as Tables;
-
-/// Candidate locations of the reflected `routeShell.json` fact relative to the
-/// process cwd (the Maintain binary runs at the Land root or
-/// `Element/Maintain`).
-pub(crate) const Const:[&str; 3] = [
-	"Rest/Generated/Fact/routeShell.json",
-	"Element/Rest/Generated/Fact/routeShell.json",
-	"../Rest/Generated/Fact/routeShell.json",
-];

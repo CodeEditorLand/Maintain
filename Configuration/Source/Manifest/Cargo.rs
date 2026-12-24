@@ -28,10 +28,6 @@
 //! `Scan::Braces::Fn`, `Scan::Split::Fn`, `Scan::Key::Fn`, `Scan::Value::Fn`, `Scan::Quoted::Fn` and `Scan::Inline::Fn` are used by `Fn`
 //! alone.
 
-use std::{fs, path::Path};
-
-use crate::Runtime::Error::{Enum, Result::Type};
-
 pub mod Entry;
 
 pub mod File;
@@ -109,3 +105,7 @@ pub fn Fn(At:&Path) -> Type<File::Struct> {
 
 	Ok(File::Struct { Entries, Lines, Path:At.to_path_buf() })
 }
+
+use std::{fs, path::Path};
+
+use crate::Runtime::Error::{Enum, Result::Type};

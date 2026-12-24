@@ -21,10 +21,6 @@
 //! Because: a reset checks out the parent tree, whose gitlinks name the
 //! commits the superproject pins, and the work tree must match those links.
 
-use Evidential::Record::Word::Enum::Enum as Word;
-
-use crate::Runtime::Report;
-
 /// Move every initialised submodule back to the pin the parent index records.
 pub fn Fn(Handle:&git2::Repository) {
 	let Each = M!(Take_Ok_Or(Handle.submodules(), Found, _, return));
@@ -57,3 +53,7 @@ pub fn Fn(Handle:&git2::Repository) {
 		}
 	}
 }
+
+use Evidential::Record::Word::Enum::Enum as Word;
+
+use crate::Runtime::Report;

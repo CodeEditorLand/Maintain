@@ -8,8 +8,6 @@
 //!
 //! - One leaf of `Derive::Diff::Extract::Read`; the parent module owns the shared contract.
 
-use oxc_ast::ast;
-
 /// The form of the producing expression.
 pub(crate) fn Fn(Value:&ast::Expression<'_>) -> String {
 	match Value {
@@ -22,3 +20,5 @@ pub(crate) fn Fn(Value:&ast::Expression<'_>) -> String {
 		_ => "Other".to_string(),
 	}
 }
+
+use oxc_ast::ast;

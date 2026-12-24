@@ -1,10 +1,5 @@
 //! # Test::TypeScript::Cases::Commit_Is_A_Dry_Run_Effect_Without_Writing: A dry-run commit reports the changed bytes without writing.
 
-use Syntactic::TypeScript::{
-	Machine::{Contract::State::Enum as State, Struct},
-	Model::Value::Enum as Value,
-};
-
 #[test]
 fn Fn() {
 	let mut Each =
@@ -28,3 +23,8 @@ fn Fn() {
 
 	assert_eq!(Each.State, State::Check);
 }
+
+use Syntactic::TypeScript::{
+	Machine::{Contract::State::Enum as State, Struct},
+	Model::Value::Enum as Value,
+};

@@ -8,25 +8,6 @@
 //!
 //! - One leaf of `Derive::DTO::Parse`; the parent module owns the shared contract.
 
-use std::{
-	collections::{BTreeMap, BTreeSet},
-	path::{Path, PathBuf},
-};
-
-use syn::{
-	Attribute,
-	Fields,
-	GenericArgument,
-	Item,
-	Lit,
-	LitStr,
-	PathArguments,
-	Type,
-	parse::Parser as _,
-};
-
-use crate::Derive::DTO::Raw::Serde_Info::Struct as Serde_Info;
-
 /// Parse the serde attributes of one attribute list.
 pub(crate) fn Fn(Attrs:&[Attribute]) -> Serde_Info {
 	let mut Info = Serde_Info::default();
@@ -107,3 +88,22 @@ pub(crate) fn Fn(Attrs:&[Attribute]) -> Serde_Info {
 
 	Info
 }
+
+use std::{
+	collections::{BTreeMap, BTreeSet},
+	path::{Path, PathBuf},
+};
+
+use syn::{
+	Attribute,
+	Fields,
+	GenericArgument,
+	Item,
+	Lit,
+	LitStr,
+	PathArguments,
+	Type,
+	parse::Parser as _,
+};
+
+use crate::Derive::DTO::Raw::Serde_Info::Struct as Serde_Info;

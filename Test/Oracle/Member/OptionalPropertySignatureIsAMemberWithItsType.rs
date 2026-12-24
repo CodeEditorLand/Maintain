@@ -1,9 +1,5 @@
 //! # Test::Oracle::Member::OptionalPropertySignatureIsAMemberWithItsType: Assert an optional property signature is reported with its kind and type.
 
-use std::path::Path;
-
-use LibraryMaintain::Oracle;
-
 /// Assert an optional property signature is reported with its kind and type.
 #[test]
 fn Fn() {
@@ -17,3 +13,7 @@ fn Fn() {
 
 	assert_eq!(Optional.Type.as_deref(), Some("string"));
 }
+
+use std::path::Path;
+
+use LibraryMaintain::Oracle;

@@ -26,16 +26,6 @@
 //! Implementation detail: `Check::View::Fn` and `Check::Plan::Fn` are the operation's own, used
 //! only by `Fn`.
 
-use std::path::Path;
-
-use Evidential::Record::Word::Enum::Enum as Word;
-
-use crate::Runtime::{
-	Command,
-	Error::{Enum, Result::Type},
-	Report,
-};
-
 pub mod Check;
 
 /// Move every named repository from `SourceOrg` to `DestinationOrg`.
@@ -154,3 +144,13 @@ pub fn Fn(
 
 	Ok(())
 }
+
+use std::path::Path;
+
+use Evidential::Record::Word::Enum::Enum as Word;
+
+use crate::Runtime::{
+	Command,
+	Error::{Enum, Result::Type},
+	Report,
+};

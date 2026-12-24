@@ -10,13 +10,6 @@
 //! - One leaf of `Derive::SkyChannel::Extract::Emit::Rust`; the parent module
 //!   owns the shared contract.
 
-use bbtree::unsync::BBTreeMap;
-
-use crate::Derive::Channel::Project::Event;
-use crate::Derive::SkyChannel::Extract::Emit::Rust::RustCollector::Struct as RustCollector;
-use crate::Derive::SkyChannel::Extract::Emit::Target::Enum as Target;
-use crate::Derive::SkyChannel::Project::Emit;
-
 /// Visit one group's tokens as a block or a match-arm list; whether it parsed.
 pub(crate) fn Fn(
 	Stream:&proc_macro2::TokenStream,
@@ -86,3 +79,10 @@ pub(crate) fn Fn(
 
 	false
 }
+
+use bbtree::unsync::BBTreeMap;
+
+use crate::Derive::Channel::Project::Event;
+use crate::Derive::SkyChannel::Extract::Emit::Rust::RustCollector::Struct as RustCollector;
+use crate::Derive::SkyChannel::Extract::Emit::Target::Enum as Target;
+use crate::Derive::SkyChannel::Project::Emit;

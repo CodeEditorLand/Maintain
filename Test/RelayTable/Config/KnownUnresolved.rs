@@ -1,12 +1,5 @@
 //! # Test::RelayTable::Config::KnownUnresolved: The hand-authored keys the generated MainContext does not declare.
 
-use std::{
-	collections::{BTreeMap, BTreeSet},
-	path::{Path, PathBuf},
-};
-
-use LibraryMaintain::Derive::Relay;
-
 /// The hand-authored keys the generated MainContext does not declare.
 ///
 /// All five are absent from Rest's `proxies.json`/`schemas.json` and from the
@@ -20,3 +13,10 @@ pub(crate) const Const:&[&str] = &[
 	"MainThreadTextEditorsShape/$showTextDocument",
 	"MainThreadWorkspaceShape/$saveAs",
 ];
+
+use std::{
+	collections::{BTreeMap, BTreeSet},
+	path::{Path, PathBuf},
+};
+
+use LibraryMaintain::Derive::Relay;

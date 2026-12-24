@@ -8,23 +8,6 @@
 //!
 //! - One leaf of `Derive::DTO::Parse`; the parent module owns the shared contract.
 
-use std::{
-	collections::{BTreeMap, BTreeSet},
-	path::{Path, PathBuf},
-};
-
-use crate::Derive::DTO::Manifest::Family::Struct as Family;
-
-use crate::Derive::DTO::Manifest::Outputs::Struct as Outputs;
-
-use crate::Derive::DTO::Manifest::Family_Manifest::Struct as Family_Manifest;
-
-use crate::Derive::DTO::Raw::Raw_Item::Struct as Raw_Item;
-
-use crate::Derive::DTO::Raw::Raw_Family::Struct as Raw_Family;
-
-use crate::Derive::DTO::Parse::Parse_File::Fn as Parse_File;
-
 /// Parse every family tree into raw items.
 pub(crate) fn Fn(
 	LandRoot:&Path,
@@ -70,3 +53,20 @@ pub(crate) fn Fn(
 
 	Ok(Out)
 }
+
+use std::{
+	collections::{BTreeMap, BTreeSet},
+	path::{Path, PathBuf},
+};
+
+use crate::Derive::DTO::Manifest::Family::Struct as Family;
+
+use crate::Derive::DTO::Manifest::Outputs::Struct as Outputs;
+
+use crate::Derive::DTO::Manifest::Family_Manifest::Struct as Family_Manifest;
+
+use crate::Derive::DTO::Raw::Raw_Item::Struct as Raw_Item;
+
+use crate::Derive::DTO::Raw::Raw_Family::Struct as Raw_Family;
+
+use crate::Derive::DTO::Parse::Parse_File::Fn as Parse_File;

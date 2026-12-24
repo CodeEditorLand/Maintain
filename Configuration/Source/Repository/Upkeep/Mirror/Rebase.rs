@@ -30,12 +30,6 @@
 //! `Here`, `Move`, `Replay`, `Walk`, `Empty`, `Dirty` and `Conflicts` are used
 //! by `Fn` alone.
 
-use std::path::Path;
-
-use Evidential::Record::Word::Enum::Enum as Word;
-
-use crate::Runtime::{Error::Result::Type, Report};
-
 pub mod Branch;
 
 pub mod Check;
@@ -193,3 +187,9 @@ pub fn Fn(Root:&Path, Whole:bool, DryRun:bool) -> Type<()> {
 
 	Ok(())
 }
+
+use std::path::Path;
+
+use Evidential::Record::Word::Enum::Enum as Word;
+
+use crate::Runtime::{Error::Result::Type, Report};

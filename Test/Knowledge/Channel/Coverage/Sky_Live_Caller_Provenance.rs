@@ -1,20 +1,5 @@
 //! # Test::Knowledge::Channel::Coverage::Sky_Live_Caller_Provenance: The previously legacy-only rows name live callers; the dead task channels
 
-use std::{collections::BTreeSet, path::PathBuf};
-
-use LibraryMaintain::{
-	Codegen::Sync::{
-		Registry::{Channel as ChannelMirror, SkyEvent as SkyEventMirror},
-		Relative,
-		Walk,
-	},
-	Derive::{
-		Channel::Extract,
-		Handler::Extract as HandlerExtract,
-		SkyChannel::Extract as SkyChannelExtract,
-	},
-};
-
 /// The previously legacy-only rows name live callers; the dead task channels
 /// are absent from the catalog.
 #[test]
@@ -120,3 +105,18 @@ fn Fn() {
 		);
 	}
 }
+
+use std::{collections::BTreeSet, path::PathBuf};
+
+use LibraryMaintain::{
+	Codegen::Sync::{
+		Registry::{Channel as ChannelMirror, SkyEvent as SkyEventMirror},
+		Relative,
+		Walk,
+	},
+	Derive::{
+		Channel::Extract,
+		Handler::Extract as HandlerExtract,
+		SkyChannel::Extract as SkyChannelExtract,
+	},
+};

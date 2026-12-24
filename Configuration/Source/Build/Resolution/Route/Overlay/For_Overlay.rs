@@ -1,5 +1,24 @@
 //! # Build::Resolution::Route::Overlay::For_Overlay: Map one overlay name onto its Route/Variant row (tier-only overlays keep
 
+/// Map one overlay name onto its Route/Variant row (tier-only overlays keep
+/// `Preset: None`). A `Production.<Base>` sibling resolves through its base
+/// overlay, so every existing `.env.Land.*` file is mapped.
+///
+/// # Errors
+///
+/// Returns `Enum::Refused` when the Route record cannot be parsed.
+pub fn Fn(LandRoot:&Path, Overlay:&str) -> Type<Option<Overlay_Row>> {
+	let Tables = Tables(LandRoot)?;
+
+	match Resolve_Overlay(&Tables, Overlay) {
+		Some((Preset, Row)) => {
+			Ok(Some(Overlay_Row { Overlay:Overlay.to_string(), Preset, Row }))
+		},
+
+		None => Ok(None),
+	}
+}
+
 use std::{path::Path, sync::OnceLock};
 use crate::Runtime::Error::{Enum, Result::Type};
 
@@ -39,22 +58,3 @@ use crate::Build::Resolution::Route::Overlay::All_Overlays::Fn as All_Overlays;
 use crate::Build::Resolution::Route::Output::Env_Pairs::Fn as Env_Pairs;
 use crate::Build::Resolution::Route::Output::Summary::Fn as Summary;
 use crate::Build::Resolution::Route::Parse::Tables::Fn as Tables;
-
-/// Map one overlay name onto its Route/Variant row (tier-only overlays keep
-/// `Preset: None`). A `Production.<Base>` sibling resolves through its base
-/// overlay, so every existing `.env.Land.*` file is mapped.
-///
-/// # Errors
-///
-/// Returns `Enum::Refused` when the Route record cannot be parsed.
-pub fn Fn(LandRoot:&Path, Overlay:&str) -> Type<Option<Overlay_Row>> {
-	let Tables = Tables(LandRoot)?;
-
-	match Resolve_Overlay(&Tables, Overlay) {
-		Some((Preset, Row)) => {
-			Ok(Some(Overlay_Row { Overlay:Overlay.to_string(), Preset, Row }))
-		},
-
-		None => Ok(None),
-	}
-}

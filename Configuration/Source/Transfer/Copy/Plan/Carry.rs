@@ -1,21 +1,5 @@
 //! # Transfer::Copy::Plan::Carry: Copy every file whose bytes differ, and report how many moved.
 
-use std::{fs, io, path::Path};
-
-use prun::Crawl::{
-	self,
-	Entry::Struct as Entry,
-	Request::{Respect, Struct as Request},
-};
-
-use crate::{
-	Runtime::{
-		Error::{Enum, Result::Type},
-		Pool,
-	},
-	Transfer::{File, Struct},
-};
-
 /// Copy every file whose bytes differ, and report how many moved.
 pub(crate) fn Fn(Plan:&Struct) -> Type<usize> {
 	let Differing:Vec<usize> = (0..Plan.Files.len())
@@ -42,3 +26,19 @@ pub(crate) fn Fn(Plan:&Struct) -> Type<usize> {
 
 	Ok(Done.iter().sum())
 }
+
+use std::{fs, io, path::Path};
+
+use prun::Crawl::{
+	self,
+	Entry::Struct as Entry,
+	Request::{Respect, Struct as Request},
+};
+
+use crate::{
+	Runtime::{
+		Error::{Enum, Result::Type},
+		Pool,
+	},
+	Transfer::{File, Struct},
+};

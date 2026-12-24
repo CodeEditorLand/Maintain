@@ -8,10 +8,6 @@
 //!
 //! - One leaf of `Derive::Editor::Extract::Import`; the parent module owns the shared contract.
 
-use crate::Derive::Editor::Extract::Import::Import::Struct as Import;
-
-use crate::Derive::Editor::Extract::Import::Imports::Struct as Imports;
-
 /// The named imports of one module.
 ///
 /// Only named imports are reported: a default or namespace import names no
@@ -26,3 +22,7 @@ use crate::Derive::Editor::Extract::Import::Imports::Struct as Imports;
 pub fn Fn(Text:&str, Path:&str) -> Result<Vec<Import>, Vec<String>> {
 	crate::Derive::Editor::Parse::Fn::Fn(Text, Path, Imports)
 }
+
+use crate::Derive::Editor::Extract::Import::Import::Struct as Import;
+
+use crate::Derive::Editor::Extract::Import::Imports::Struct as Imports;

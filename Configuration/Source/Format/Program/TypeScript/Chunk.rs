@@ -8,11 +8,6 @@
 //!
 //! - One leaf of `Format::Program::TypeScript`; the parent module owns the shared contract.
 
-use std::{
-	path::{Path, PathBuf},
-	sync::Arc,
-};
-
 /// Split `Paths` into calls whose quoted path arguments fit `Budget::Const`.
 pub fn Fn(Paths:&[PathBuf]) -> Vec<Vec<PathBuf>> {
 	let mut Calls:Vec<Vec<PathBuf>> = Vec::new();
@@ -42,3 +37,8 @@ pub fn Fn(Paths:&[PathBuf]) -> Vec<Vec<PathBuf>> {
 
 	Calls
 }
+
+use std::{
+	path::{Path, PathBuf},
+	sync::Arc,
+};

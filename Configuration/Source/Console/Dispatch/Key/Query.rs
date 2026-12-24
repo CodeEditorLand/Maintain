@@ -9,8 +9,6 @@
 //!
 //! - Owns one Console command arm; the dispatcher is `Console::Dispatch::Fn`.
 
-use std::path::Path;
-
 /// Query graph views: digests, memo.
 pub(crate) fn Fn(
 	Path:&Path,
@@ -39,3 +37,5 @@ pub(crate) fn Fn(
 
 	Ok(())
 }
+
+use std::path::Path;

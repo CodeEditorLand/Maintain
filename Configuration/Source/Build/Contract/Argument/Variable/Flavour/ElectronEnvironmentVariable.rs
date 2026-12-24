@@ -1,5 +1,8 @@
 //! # Build::Contract::Argument::Variable::Flavour::ElectronEnvironmentVariable: The variable selecting the Electron workbench.
 
+/// The variable selecting the Electron workbench.
+pub(crate) const Const:&str = "Electron";
+
 use clap::Parser;
 
 use crate::Build::{
@@ -29,6 +32,3 @@ use crate::Build::Contract::Argument::Variable::Build::CargoFeaturesEnvironmentV
 use crate::Build::Contract::Argument::Variable::Build::DependencyEnvironmentVariable::Const as DependencyEnvironmentVariable;
 use crate::Build::Contract::Argument::Variable::Node::NodeEnvironmentVariable::Const as NodeEnvironmentVariable;
 use crate::Build::Contract::Argument::Variable::Node::NodeVersionEnvironmentVariable::Const as NodeVersionEnvironmentVariable;
-
-/// The variable selecting the Electron workbench.
-pub(crate) const Const:&str = "Electron";

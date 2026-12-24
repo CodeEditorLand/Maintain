@@ -9,8 +9,6 @@
 //!
 //! - Owns one `CLI::Verb::Enum` arm; the dispatcher is `CLI::Run::Contract::Dispatch::Fn`.
 
-use crate::Runtime::Error::Result::Type;
-
 /// Compare two trees byte for byte: the replay gate.
 pub fn Fn(A:Option<String>, B:Option<String>) -> Type<()> {
 	let A = A.ok_or_else(|| {
@@ -60,3 +58,5 @@ pub fn Fn(A:Option<String>, B:Option<String>) -> Type<()> {
 		Report.Divergences.len()
 	)))
 }
+
+use crate::Runtime::Error::Result::Type;

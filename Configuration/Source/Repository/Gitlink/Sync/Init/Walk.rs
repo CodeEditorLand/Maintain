@@ -1,14 +1,5 @@
 //! # Repository::Gitlink::Sync::Init::Walk: initialise one repository's submodules
 
-use std::path::Path;
-
-use Evidential::Record::Word::Enum::Enum as Word;
-
-use crate::Runtime::{
-	Error::{Enum, Result::Type},
-	Report,
-};
-
 /// Initialise one repository's submodules, then descend into each of them.
 pub(crate) fn Fn(At:&Path, Depth:usize, DryRun:bool, Tally:&mut super::Counts::Struct) -> Type<()> {
 	if Depth > super::Cap::Const || !At.is_dir() {
@@ -99,3 +90,12 @@ pub(crate) fn Fn(At:&Path, Depth:usize, DryRun:bool, Tally:&mut super::Counts::S
 
 	Ok(())
 }
+
+use std::path::Path;
+
+use Evidential::Record::Word::Enum::Enum as Word;
+
+use crate::Runtime::{
+	Error::{Enum, Result::Type},
+	Report,
+};

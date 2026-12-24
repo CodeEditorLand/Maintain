@@ -1,8 +1,5 @@
 //! # Query::Exchange::Record::Reconciled: the reconciled observation
 
-use serde::{Deserialize, Serialize};
-use Intake::Record::Context::Struct as Context;
-
 /// The reconciled observation: what an Element actually produced.
 #[derive(Debug, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
@@ -31,3 +28,6 @@ pub(in crate::Query::Exchange) struct Struct {
 	/// The stage the observation records (`Materialized`).
 	pub Stage:String,
 }
+
+use serde::{Deserialize, Serialize};
+use Intake::Record::Context::Struct as Context;

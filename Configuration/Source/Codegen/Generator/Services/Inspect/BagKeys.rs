@@ -12,13 +12,6 @@
 //!
 //! - Returns an empty list when the text does not parse or the bag is absent.
 
-use oxc_ast::ast::{
-	Declaration as OxcDeclaration,
-	PropertyKey,
-	Statement,
-	TSSignature,
-};
-
 /// The top-level key names of the `CelServicesProbe` bag in a `Services.d.ts`
 /// text.
 pub fn Fn(Text:&str) -> Vec<String> {
@@ -87,3 +80,10 @@ pub fn Fn(Text:&str) -> Vec<String> {
 
 	Out
 }
+
+use oxc_ast::ast::{
+	Declaration as OxcDeclaration,
+	PropertyKey,
+	Statement,
+	TSSignature,
+};

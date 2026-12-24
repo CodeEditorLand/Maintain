@@ -1,7 +1,5 @@
 //! # Runtime::Shell::Resolve::Git_Locations: the standard Git for Windows shell locations
 
-use std::path::PathBuf;
-
 /// The standard Git for Windows shell locations, then the install roots
 /// implied by any `git.exe` on `PATH`, in probe order.
 #[cfg(windows)]
@@ -61,3 +59,5 @@ pub(super) fn Fn() -> Vec<PathBuf> {
 
 	Out
 }
+
+use std::path::PathBuf;

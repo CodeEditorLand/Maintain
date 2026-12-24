@@ -1,12 +1,5 @@
 //! # Test::Reverse::Support::Check: Assert the pinned counts and row invariants.
 
-use std::{
-	collections::BTreeSet,
-	path::{Path, PathBuf},
-};
-
-use LibraryMaintain::{Codegen::Generator::Reverse as ReverseCodegen, Derive::Reverse};
-
 /// Assert the pinned counts and row invariants.
 pub(crate) fn Fn(Rows:&[Reverse::Project::Route::Struct::Struct]) {
 	let Notifications =
@@ -50,3 +43,10 @@ pub(crate) fn Fn(Rows:&[Reverse::Project::Route::Struct::Struct]) {
 		);
 	}
 }
+
+use std::{
+	collections::BTreeSet,
+	path::{Path, PathBuf},
+};
+
+use LibraryMaintain::{Codegen::Generator::Reverse as ReverseCodegen, Derive::Reverse};

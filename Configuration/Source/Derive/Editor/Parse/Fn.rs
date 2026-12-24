@@ -8,12 +8,6 @@
 //!
 //! - One leaf of `Derive::Editor::Parse`; the parent module owns the shared contract.
 
-use oxc_allocator::Allocator;
-
-use oxc_parser::ParserReturn;
-
-use crate::Derive::Editor::Parse::Visit::Trait as Visit;
-
 /// Parse one source text and hand the program to `Visitor`.
 ///
 /// # Errors
@@ -43,3 +37,9 @@ pub fn Fn<Out, Visitor:Visit<Out>>(
 
 	Visitor.Fn(&Return.program)
 }
+
+use oxc_allocator::Allocator;
+
+use oxc_parser::ParserReturn;
+
+use crate::Derive::Editor::Parse::Visit::Trait as Visit;

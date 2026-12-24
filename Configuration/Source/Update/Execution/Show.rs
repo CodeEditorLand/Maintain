@@ -20,11 +20,6 @@
 //! Implementation detail: `Plan::Word::Fn` is used by `Fn` alone, and it is the one
 //! place an ecosystem's printed spelling lives.
 
-use crate::{
-	Manifest::Kind,
-	Update::Planning::Plan::{Model::Action, Struct},
-};
-
 pub mod Plan;
 
 /// Render one plan as the lines the verb prints.
@@ -66,3 +61,8 @@ pub fn Fn(Plan:&Struct) {
 		println!("  note\t{}", Each.Text);
 	}
 }
+
+use crate::{
+	Manifest::Kind,
+	Update::Planning::Plan::{Model::Action, Struct},
+};

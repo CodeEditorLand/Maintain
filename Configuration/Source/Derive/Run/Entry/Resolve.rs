@@ -8,8 +8,6 @@
 //!
 //! - One leaf of `Derive::Run::Entry`; the parent module owns the shared contract.
 
-use std::path::{Path, PathBuf};
-
 /// The path a caller wrote, resolved against the Land root.
 pub(crate) fn Fn(LandRoot:&Path, Written:&str) -> PathBuf {
 	let Candidate = Path::new(Written);
@@ -20,3 +18,5 @@ pub(crate) fn Fn(LandRoot:&Path, Written:&str) -> PathBuf {
 		false => LandRoot.join(Candidate),
 	}
 }
+
+use std::path::{Path, PathBuf};

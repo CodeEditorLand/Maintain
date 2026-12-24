@@ -8,8 +8,6 @@
 //!
 //! - One leaf of `Oracle::Support`; the parent module owns the shared contract.
 
-use std::path::Path;
-
 /// The language name a report carries.
 pub(crate) fn Fn(FilePath:&str) -> String {
 	match Syntactic::TypeScript::SourceType::Fn::Fn(Path::new(FilePath)) {
@@ -18,3 +16,5 @@ pub(crate) fn Fn(FilePath:&str) -> String {
 		_ => "javascript".to_string(),
 	}
 }
+
+use std::path::Path;

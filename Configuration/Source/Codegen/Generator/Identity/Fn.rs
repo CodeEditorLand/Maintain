@@ -28,13 +28,6 @@
 //! - Does not create a missing destination directory beyond what the
 //!   `Eliminate` write stage does.
 
-use std::{fs, path::Path};
-
-use Store::Build::Generation::Effect;
-
-use crate::Codegen::Engine::{Emit, Show};
-use crate::Runtime::Error::Result::Type;
-
 /// Emit the typed identity and fan the product document out.
 ///
 /// # Errors
@@ -85,3 +78,10 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> Type<bool> {
 	Ok(Show::Fn("identity-types", &[TypesEmit])
 		|| Show::Fn("identity-copy", &Copies))
 }
+
+use std::{fs, path::Path};
+
+use Store::Build::Generation::Effect;
+
+use crate::Codegen::Engine::{Emit, Show};
+use crate::Runtime::Error::Result::Type;

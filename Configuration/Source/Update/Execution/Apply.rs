@@ -30,14 +30,6 @@
 //! Implementation detail: `Carry::Run::Fn`, `Carry::Write::Fn`, `Carry::Tail::Fn` and `Carry::Report::Fn` are used by
 //! `Fn` alone, and each names one step of the sequence.
 
-use std::path::Path;
-
-use crate::{
-	Manifest::{Cargo, Kind, NPM},
-	Runtime::{Command::Output, Error::Result::Type},
-	Update::Planning::Plan::{Model::Action, Run::Outcome, Struct},
-};
-
 pub mod Carry;
 
 /// Run every command of a plan, then every write.
@@ -96,3 +88,11 @@ pub fn Fn(Plan:&Struct) -> Type<Outcome::Struct> {
 
 	Ok(Out)
 }
+
+use std::path::Path;
+
+use crate::{
+	Manifest::{Cargo, Kind, NPM},
+	Runtime::{Command::Output, Error::Result::Type},
+	Update::Planning::Plan::{Model::Action, Run::Outcome, Struct},
+};

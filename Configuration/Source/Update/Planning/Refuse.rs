@@ -26,11 +26,6 @@
 //! Implementation detail: `Rule::Unreadable::Fn`, `Rule::Rejected::Fn` and `Rule::Permits::Fn` are used by
 //! `Fn` alone, and each names one of the three rules.
 
-use crate::{
-	Manifest::{Kind, Struct},
-	Update::Planning::Plan::Model::Refusal,
-};
-
 pub mod Rule;
 
 /// Decide whether one write to one entry is refused, and why.
@@ -75,3 +70,8 @@ pub fn Fn(
 
 	None
 }
+
+use crate::{
+	Manifest::{Kind, Struct},
+	Update::Planning::Plan::Model::Refusal,
+};

@@ -1,5 +1,13 @@
 //! # Build::Resolution::Route::Table::Overlay: One overlay -> implied preset row (`None` for tier-only overlays).
 
+/// One overlay -> implied preset row (`None` for tier-only overlays).
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct Struct {
+	pub Name:String,
+
+	pub Preset:Option<String>,
+}
+
 use std::{path::Path, sync::OnceLock};
 use crate::Runtime::Error::{Enum, Result::Type};
 
@@ -39,11 +47,3 @@ use crate::Build::Resolution::Route::Overlay::All_Overlays::Fn as All_Overlays;
 use crate::Build::Resolution::Route::Output::Env_Pairs::Fn as Env_Pairs;
 use crate::Build::Resolution::Route::Output::Summary::Fn as Summary;
 use crate::Build::Resolution::Route::Parse::Tables::Fn as Tables;
-
-/// One overlay -> implied preset row (`None` for tier-only overlays).
-#[derive(Debug, Clone, PartialEq, Eq)]
-pub struct Struct {
-	pub Name:String,
-
-	pub Preset:Option<String>,
-}

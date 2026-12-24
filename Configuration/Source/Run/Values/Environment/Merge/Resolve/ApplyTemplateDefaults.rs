@@ -1,9 +1,5 @@
 //! # Run::Values::Environment::Merge::Resolve::ApplyTemplateDefaults: the lowest-priority layer
 
-use std::collections::HashMap;
-
-use crate::Run::Values::Fallback::Port::DefaultLiveReloadPort::Const as DefaultLiveReloadPort;
-
 /// Populate the template defaults, the lowest-priority layer.
 pub(crate) fn Fn(Environment:&mut HashMap<String, String>) {
 	Environment.entry("NODE_VERSION".to_string()).or_insert("22".to_string());
@@ -24,3 +20,7 @@ pub(crate) fn Fn(Environment:&mut HashMap<String, String>) {
 
 	Environment.entry("RUST_LOG".to_string()).or_insert("info".to_string());
 }
+
+use std::collections::HashMap;
+
+use crate::Run::Values::Fallback::Port::DefaultLiveReloadPort::Const as DefaultLiveReloadPort;

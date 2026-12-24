@@ -9,8 +9,6 @@
 //!
 //! - Owns one `CLI::Verb::Enum` arm; the dispatcher is `CLI::Run::Contract::Dispatch::Fn`.
 
-use crate::Runtime::{Error::Result::Type, Root};
-
 /// Run the shared-model validation gates.
 pub fn Fn(Out:Option<std::path::PathBuf>) -> Type<()> {
 	let LandRoot = Root::Fn::Fn()?;
@@ -97,3 +95,5 @@ pub fn Fn(Out:Option<std::path::PathBuf>) -> Type<()> {
 		},
 	}
 }
+
+use crate::Runtime::{Error::Result::Type, Root};

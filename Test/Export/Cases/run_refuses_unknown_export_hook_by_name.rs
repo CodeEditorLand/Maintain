@@ -1,7 +1,5 @@
 //! # Test::Export::Cases::run_refuses_unknown_export_hook_by_name: Assert an unknown export hook is refused by name and kept as a `Refused` step.
 
-use LibraryMaintain::Build::Driver::Export::Pipeline::Run::Fn as Run;
-
 /// Assert an unknown export hook is refused by name and kept as a
 /// `Refused` step.
 #[test]
@@ -34,3 +32,5 @@ fn Fn() {
 		"the refusal names the unknown hook, got: {Cause}"
 	);
 }
+
+use LibraryMaintain::Build::Driver::Export::Pipeline::Run::Fn as Run;

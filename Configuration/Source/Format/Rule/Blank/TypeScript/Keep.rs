@@ -8,11 +8,6 @@
 //!
 //! - One leaf of `Format::Rule::Blank::TypeScript`; the parent module owns the shared contract.
 
-use std::{
-	fs,
-	path::{Component, Path},
-};
-
 /// Whether the pass may rewrite `At`.
 pub fn Fn(At:&Path) -> bool {
 	for Each in At.components() {
@@ -41,3 +36,8 @@ pub fn Fn(At:&Path) -> bool {
 
 	true
 }
+
+use std::{
+	fs,
+	path::{Component, Path},
+};

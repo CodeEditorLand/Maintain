@@ -8,8 +8,6 @@
 //!
 //! - One leaf of `Gate::Shell`; the parent module owns the shared contract.
 
-use std::path::Path;
-
 /// Every `.sh` must start with the sh shebang.
 pub fn Fn(LandRoot:&Path) -> Result<(), String> {
 	let Shebang = crate::Gate::Shell::Shebang::Const;
@@ -38,3 +36,5 @@ pub fn Fn(LandRoot:&Path) -> Result<(), String> {
 		},
 	}
 }
+
+use std::path::Path;

@@ -8,8 +8,6 @@
 //!
 //! - One leaf of `Derive::Editor::Project::Expression`; the parent module owns the shared contract.
 
-use serde::{Deserialize, Serialize};
-
 /// An arithmetic operation the consumer has a lowering for.
 #[derive(Serialize, Deserialize, Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Enum {
@@ -28,3 +26,5 @@ pub enum Enum {
 	/// `a - b` over unsigned operands, saturating at zero.
 	SaturatingSubtract,
 }
+
+use serde::{Deserialize, Serialize};

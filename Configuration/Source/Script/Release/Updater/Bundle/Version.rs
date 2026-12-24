@@ -1,15 +1,5 @@
 //! # Script::Release::Updater::Bundle::Version: The product version declared by the Tauri configuration.
 
-use std::{
-	fs,
-	path::{Path, PathBuf},
-};
-
-use crate::Runtime::{
-	Command,
-	Error::{Enum, Result::Type},
-};
-
 /// The product version declared by the Tauri configuration.
 pub(crate) fn Fn(Path:&Path) -> Type<String> {
 	let Text = fs::read_to_string(Path).map_err(|Cause| {
@@ -40,3 +30,13 @@ pub(crate) fn Fn(Path:&Path) -> Type<String> {
 			))
 		})
 }
+
+use std::{
+	fs,
+	path::{Path, PathBuf},
+};
+
+use crate::Runtime::{
+	Command,
+	Error::{Enum, Result::Type},
+};

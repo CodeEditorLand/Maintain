@@ -10,6 +10,6 @@
 //! - A marker implementation only; the canonical bytes come from the field
 //!   order of the record.
 
-use super::Struct;
-
 impl Identity::Canonical::Value for Struct {}
+
+use super::Struct;

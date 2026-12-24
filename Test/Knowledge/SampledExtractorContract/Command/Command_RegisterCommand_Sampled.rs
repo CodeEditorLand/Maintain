@@ -1,12 +1,5 @@
 //! # Test::Knowledge::SampledExtractorContract::Command::Command_RegisterCommand_Sampled: Sampled `registerCommand` contract: extractor ids agree with the simple
 
-use std::path::PathBuf;
-
-use LibraryMaintain::Derive::{
-	Command::Extract as CommandExtract,
-	Registration::Extract as RegistrationExtract,
-};
-
 /// Sampled `registerCommand` contract: extractor ids agree with the simple
 /// reader and every recognized id appears in the sampled file text.
 #[test]
@@ -84,3 +77,10 @@ fn Fn() {
 		"Unsupported":Unsupported,
 	}));
 }
+
+use std::path::PathBuf;
+
+use LibraryMaintain::Derive::{
+	Command::Extract as CommandExtract,
+	Registration::Extract as RegistrationExtract,
+};

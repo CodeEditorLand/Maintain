@@ -8,14 +8,14 @@
 //!
 //! - One leaf of `Policy::Scope::Discover`; the parent module owns the shared contract.
 
-use crate::{
-	Manifest::{Kind, Struct},
-	Runtime::Error::Result::Type,
-};
-
 /// The names a manifest can have, and the ecosystem each one belongs to.
 pub const Const:[(&str, Kind::Enum); 3] = [
 	("Cargo.toml", Kind::Enum::Cargo),
 	("package.json", Kind::Enum::NPM),
 	("pyproject.toml", Kind::Enum::Python),
 ];
+
+use crate::{
+	Manifest::{Kind, Struct},
+	Runtime::Error::Result::Type,
+};

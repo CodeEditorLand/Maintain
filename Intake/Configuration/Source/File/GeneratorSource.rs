@@ -9,10 +9,6 @@
 //!
 //! - One leaf of `Intake::File`; the parent module owns the shared contract.
 
-use std::path::Path;
-
-use crate::Contract::Result::Type as Result;
-
 /// The identity of the code that generated an artifact.
 ///
 /// This is the generator's *source* identity: the digest of every file under
@@ -38,3 +34,7 @@ pub fn Fn(Root:&Path) -> Result<String> {
 
 	crate::Codec::Seal::Fn(&Parts)
 }
+
+use std::path::Path;
+
+use crate::Contract::Result::Type as Result;

@@ -9,8 +9,6 @@
 //!
 //! - Owns one Console command arm; the dispatcher is `Console::Dispatch::Fn`.
 
-use std::path::Path;
-
 /// Run the store checks as a landing gate: gate [check-id].
 pub(crate) fn Fn(
 	Path:&Path,
@@ -50,3 +48,5 @@ pub(crate) fn Fn(
 
 	Ok(())
 }
+
+use std::path::Path;

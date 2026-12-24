@@ -9,8 +9,6 @@
 //!
 //! - Owns one `CLI::Verb::Enum` arm; the dispatcher is `CLI::Run::Contract::Dispatch::Fn`.
 
-use crate::Runtime::Error::Result::Type;
-
 /// Compare a plan with a receipt; the difference is the next requirement.
 pub fn Fn(Plan:Option<String>, Receipt:Option<String>) -> Type<()> {
 	let Plan = Plan.ok_or_else(|| {
@@ -60,3 +58,5 @@ pub fn Fn(Plan:Option<String>, Receipt:Option<String>) -> Type<()> {
 
 	Ok(())
 }
+
+use crate::Runtime::Error::Result::Type;

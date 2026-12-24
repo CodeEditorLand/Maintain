@@ -21,13 +21,6 @@
 //! - Does not read through `Product::Read`, and does not validate the merged
 //!   document against a schema.
 
-use std::{fs, path::Path};
-
-use crate::{
-	Codegen::Engine::Emit,
-	Runtime::Error::{Enum, Result::Type},
-};
-
 /// Merge the `Product*` variables into `product.json`.
 ///
 /// # Errors
@@ -172,3 +165,10 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> Type<Emit::Struct::Struct> {
 
 	Ok(Emitted)
 }
+
+use std::{fs, path::Path};
+
+use crate::{
+	Codegen::Engine::Emit,
+	Runtime::Error::{Enum, Result::Type},
+};

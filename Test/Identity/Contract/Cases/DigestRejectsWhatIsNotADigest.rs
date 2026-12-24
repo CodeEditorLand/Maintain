@@ -1,7 +1,5 @@
 //! # Test::Identity::Contract::Cases::DigestRejectsWhatIsNotADigest: Assert `Digest::Type::Parse` refuses every non-digest shape and accepts a published digest.
 
-use Identity::Digest;
-
 /// Assert `Digest::Type::Parse` refuses every non-digest shape and accepts a
 /// published digest.
 #[test]
@@ -26,3 +24,5 @@ fn Fn() {
 		Text
 	);
 }
+
+use Identity::Digest;

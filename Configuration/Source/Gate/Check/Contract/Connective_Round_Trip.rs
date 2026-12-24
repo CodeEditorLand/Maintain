@@ -8,10 +8,6 @@
 //!
 //! - One leaf of `Gate::Check::Contract`; the parent module owns the shared contract.
 
-use Compositional::Graph::Structure::Connective::Struct as Graph_Type;
-
-use crate::Assembly;
-
 /// Round-trip a folded graph through text, validate it, and check closure,
 /// subgraph and merge.
 pub fn Fn() -> Result<(), String> {
@@ -60,3 +56,7 @@ pub fn Fn() -> Result<(), String> {
 		false => Err(String::from("merge changed the node count")),
 	}
 }
+
+use Compositional::Graph::Structure::Connective::Struct as Graph_Type;
+
+use crate::Assembly;

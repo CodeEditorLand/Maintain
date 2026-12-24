@@ -25,19 +25,6 @@
 //! Implementation detail: `Plan::Print::Fn`, `Plan::Carry::Fn` and `Plan::Build::Fn` are used by `Fn`
 //! alone, and each names one way an operation reaches a plan.
 
-use std::path::Path;
-
-use crate::{
-	Manifest::Kind,
-	Runtime::Error::Result::Type,
-	Update::{
-		Contract::Verb,
-		Execution::{Apply, Show},
-		Inventory::{Tool, Verify},
-		Planning::Plan::Model::Intent,
-	},
-};
-
 pub mod Plan;
 
 /// Run one update operation over the tree.
@@ -80,3 +67,16 @@ pub fn Fn(
 		},
 	}
 }
+
+use std::path::Path;
+
+use crate::{
+	Manifest::Kind,
+	Runtime::Error::Result::Type,
+	Update::{
+		Contract::Verb,
+		Execution::{Apply, Show},
+		Inventory::{Tool, Verify},
+		Planning::Plan::Model::Intent,
+	},
+};

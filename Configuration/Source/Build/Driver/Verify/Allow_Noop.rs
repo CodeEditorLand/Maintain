@@ -1,21 +1,5 @@
 //! # Build::Driver::Verify::Allow_Noop: The discard reasons the derived vocabulary names, sorted.
 
-use std::{collections::HashMap, fs, path::Path};
-use serde::Serialize;
-use crate::{
-	Build::Resolution::Route::Table::Route_Row::Struct,
-	Runtime::Error::{Enum, Result::Type},
-};
-
-use self::Fn as Allow_Noop;
-use crate::Build::Driver::Verify::Destination::Const as Destination;
-use crate::Build::Driver::Verify::Producer::Const as Producer;
-use crate::Build::Driver::Verify::Discard::Const as Discard;
-use crate::Build::Driver::Verify::Resources::Struct as Resources;
-use crate::Build::Driver::Verify::Ipc::Struct as Ipc;
-use crate::Build::Driver::Verify::Body::Struct as Body;
-use crate::Build::Driver::Verify::Manifest::Struct as Manifest;
-
 /// The discard reasons the derived vocabulary names, sorted.
 pub(crate) fn Fn(LandRoot:&Path) -> Type<Vec<String>> {
 	let At = LandRoot.join(Discard);
@@ -55,3 +39,19 @@ pub(crate) fn Fn(LandRoot:&Path) -> Type<Vec<String>> {
 
 	Ok(Reasons)
 }
+
+use std::{collections::HashMap, fs, path::Path};
+use serde::Serialize;
+use crate::{
+	Build::Resolution::Route::Table::Route_Row::Struct,
+	Runtime::Error::{Enum, Result::Type},
+};
+
+use self::Fn as Allow_Noop;
+use crate::Build::Driver::Verify::Destination::Const as Destination;
+use crate::Build::Driver::Verify::Producer::Const as Producer;
+use crate::Build::Driver::Verify::Discard::Const as Discard;
+use crate::Build::Driver::Verify::Resources::Struct as Resources;
+use crate::Build::Driver::Verify::Ipc::Struct as Ipc;
+use crate::Build::Driver::Verify::Body::Struct as Body;
+use crate::Build::Driver::Verify::Manifest::Struct as Manifest;

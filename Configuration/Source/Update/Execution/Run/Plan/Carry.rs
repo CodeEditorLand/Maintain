@@ -1,18 +1,5 @@
 //! # Update::Execution::Run::Plan::Carry: Print the plan one intent decides, then carry it out unless dry.
 
-use std::path::Path;
-
-use crate::{
-	Manifest::Kind,
-	Runtime::Error::Result::Type,
-	Update::{
-		Contract::Verb,
-		Execution::{Apply, Show},
-		Inventory::{Tool, Verify},
-		Planning::{Plan, Plan::Model::Intent},
-	},
-};
-
 /// Print the plan one intent decides, then carry it out unless dry.
 pub(crate) fn Fn(
 	LandRoot:&Path,
@@ -39,3 +26,16 @@ pub(crate) fn Fn(
 		},
 	}
 }
+
+use std::path::Path;
+
+use crate::{
+	Manifest::Kind,
+	Runtime::Error::Result::Type,
+	Update::{
+		Contract::Verb,
+		Execution::{Apply, Show},
+		Inventory::{Tool, Verify},
+		Planning::{Plan, Plan::Model::Intent},
+	},
+};

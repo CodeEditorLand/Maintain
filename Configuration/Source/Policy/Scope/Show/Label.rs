@@ -8,8 +8,6 @@
 //!
 //! - One leaf of `Policy::Scope::Show`; the parent module owns the shared contract.
 
-use crate::{Manifest::Kind, Runtime::Error::Result::Type};
-
 /// The word the table prints for one ecosystem.
 pub fn Fn(Kind:&Kind::Enum) -> &'static str {
 	match Kind {
@@ -20,3 +18,5 @@ pub fn Fn(Kind:&Kind::Enum) -> &'static str {
 		Kind::Enum::Python => "python",
 	}
 }
+
+use crate::{Manifest::Kind, Runtime::Error::Result::Type};

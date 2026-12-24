@@ -10,8 +10,6 @@
 //! - `MUST NOT` include `Reconcile`: it compares a Plan with an Export and
 //!   generates nothing (mechanism: the const omits it).
 
-use super::super::Verb;
-
 /// Every generator pass, in the order the build runs them.
 pub const Const:&[(&str, Verb::Enum)] = &[
 	("Product", Verb::Enum::Product),
@@ -25,3 +23,5 @@ pub const Const:&[(&str, Verb::Enum)] = &[
 	("Transport", Verb::Enum::Transport),
 	("DTO", Verb::Enum::DTO),
 ];
+
+use super::super::Verb;

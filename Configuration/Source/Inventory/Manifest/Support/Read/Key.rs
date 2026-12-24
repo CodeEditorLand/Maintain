@@ -8,8 +8,6 @@
 //!
 //! - One leaf of `Inventory::Manifest`; the parent module owns the shared contract.
 
-use toml_edit::{DocumentMut, Item, TableLike, Value};
-
 /// One string value under one table of a document.
 pub fn Fn(Document:&DocumentMut, Section:&str, Name:&str) -> Option<String> {
 	let Table = crate::Inventory::Manifest::Support::Read::Found::Fn(Document, Section)?;
@@ -22,3 +20,5 @@ pub fn Fn(Document:&DocumentMut, Section:&str, Name:&str) -> Option<String> {
 		_ => None,
 	}
 }
+
+use toml_edit::{DocumentMut, Item, TableLike, Value};

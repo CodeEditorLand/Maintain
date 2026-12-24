@@ -9,8 +9,6 @@
 //! - One leaf of `Derive::Registration::Extract::Call`; the parent module owns
 //!   the shared contract.
 
-use oxc_ast::ast;
-
 /// The name a callee expression denotes.
 pub(crate) fn Fn<'a>(Value:&'a ast::Expression<'a>) -> Option<&'a str> {
 	match Value {
@@ -23,3 +21,5 @@ pub(crate) fn Fn<'a>(Value:&'a ast::Expression<'a>) -> Option<&'a str> {
 		_ => None,
 	}
 }
+
+use oxc_ast::ast;

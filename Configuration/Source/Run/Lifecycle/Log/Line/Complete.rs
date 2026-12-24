@@ -11,11 +11,6 @@
 //! - Does not inspect an exit code or exit the process; the caller supplies
 //!   `Success`.
 
-use colored::Colorize;
-use Evidential::Record::Word::Enum::Enum as Word;
-
-use crate::Runtime::Report;
-
 /// Print the completion of one run.
 pub fn Fn(Success:bool) {
 	match Success {
@@ -34,3 +29,8 @@ pub fn Fn(Success:bool) {
 		},
 	}
 }
+
+use colored::Colorize;
+use Evidential::Record::Word::Enum::Enum as Word;
+
+use crate::Runtime::Report;

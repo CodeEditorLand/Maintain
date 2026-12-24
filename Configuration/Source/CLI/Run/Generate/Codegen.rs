@@ -9,8 +9,6 @@
 //!
 //! - Owns one `CLI::Verb::Enum` arm; the dispatcher is `CLI::Run::Contract::Dispatch::Fn`.
 
-use crate::Runtime::{Error::Result::Type, Root};
-
 /// Run one code generator over the tree.
 pub fn Fn(
 	Operation:crate::Codegen::Engine::Verb::Enum,
@@ -32,3 +30,5 @@ pub fn Fn(
 
 	Ok(())
 }
+
+use crate::Runtime::{Error::Result::Type, Root};

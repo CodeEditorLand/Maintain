@@ -8,16 +8,6 @@
 //!
 //! - One leaf of `Derive::Editor::Project::Model`; the parent module owns the shared contract.
 
-use serde::{Deserialize, Serialize};
-
-use crate::Derive::Editor::Project::Contract::Span::Struct as Span;
-
-use crate::Derive::Editor::Project::Model::Parameter::Struct as Parameter;
-
-use crate::Derive::Editor::Project::Model::OperationKind::Enum as OperationKind;
-
-use crate::Derive::Editor::Project::Expression::Instruction::Enum as Instruction;
-
 /// One member of the selected type.
 #[derive(Serialize, Deserialize, Clone, Debug, PartialEq)]
 pub struct Struct {
@@ -60,3 +50,13 @@ pub struct Struct {
 	/// Why this member was not lowered. Never set beside a body.
 	pub Unsupported:Option<String>,
 }
+
+use serde::{Deserialize, Serialize};
+
+use crate::Derive::Editor::Project::Contract::Span::Struct as Span;
+
+use crate::Derive::Editor::Project::Model::Parameter::Struct as Parameter;
+
+use crate::Derive::Editor::Project::Model::OperationKind::Enum as OperationKind;
+
+use crate::Derive::Editor::Project::Expression::Instruction::Enum as Instruction;

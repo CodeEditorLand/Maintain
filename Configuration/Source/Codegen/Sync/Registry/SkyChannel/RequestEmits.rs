@@ -8,11 +8,6 @@
 //! - `MUST` ignore a module whose leading doc header carries `//! ## Legacy`.
 //! - Refuses a source that does not parse with a `Path`-prefixed message.
 
-use crate::Derive::Channel::Project::Event;
-use crate::Derive::SkyChannel::Project::Emit;
-
-use super::RequestCollector::Struct::Struct as RequestCollector;
-
 /// Read `SendUserInterfaceRequest` call sites in one Rust module whose second
 /// argument resolves to a `sky://` wire.
 ///
@@ -47,3 +42,8 @@ pub fn Fn(
 
 	Ok(Collector.Found)
 }
+
+use crate::Derive::Channel::Project::Event;
+use crate::Derive::SkyChannel::Project::Emit;
+
+use super::RequestCollector::Struct::Struct as RequestCollector;

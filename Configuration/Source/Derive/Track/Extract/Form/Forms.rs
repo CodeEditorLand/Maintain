@@ -9,13 +9,6 @@
 //! - One leaf of `Derive::Track::Extract::Form`; the parent module owns the
 //!   shared contract.
 
-use syn::{Expr, Lit, Stmt};
-
-use crate::Derive::Track::Extract::Dispatcher::Find::Fn as Find;
-use crate::Derive::Track::Extract::Form::ExprForms::Fn as ExprForms;
-use crate::Derive::Track::Extract::Form::Patterns::Fn as Patterns;
-use crate::Derive::Track::Project::Predicate;
-
 /// The predicate forms one `Matches` body states.
 pub(crate) fn Fn(Statements:&[Stmt]) -> Vec<Predicate::Enum> {
 	match Find(Statements) {
@@ -60,3 +53,10 @@ pub(crate) fn Fn(Statements:&[Stmt]) -> Vec<Predicate::Enum> {
 		},
 	}
 }
+
+use syn::{Expr, Lit, Stmt};
+
+use crate::Derive::Track::Extract::Dispatcher::Find::Fn as Find;
+use crate::Derive::Track::Extract::Form::ExprForms::Fn as ExprForms;
+use crate::Derive::Track::Extract::Form::Patterns::Fn as Patterns;
+use crate::Derive::Track::Project::Predicate;

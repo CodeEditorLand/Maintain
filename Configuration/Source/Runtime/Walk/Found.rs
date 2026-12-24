@@ -15,8 +15,6 @@
 //! - Does not record the refused paths or why the visitor refused them.
 //! - Does not guarantee that `Scanned` equals the number of paths kept.
 
-use std::{path::PathBuf, time::Duration};
-
 /// One finished walk.
 pub struct Struct {
 	/// The paths the visitor kept, sorted and de-duplicated.
@@ -28,3 +26,5 @@ pub struct Struct {
 	/// How long the walk took.
 	pub Elapsed:Duration,
 }
+
+use std::{path::PathBuf, time::Duration};

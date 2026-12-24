@@ -12,8 +12,6 @@
 //! - Does not resolve the prefix to a concrete wire; `ChannelRoute` in Wind
 //!   owns that resolution.
 
-use serde::{Deserialize, Serialize};
-
 /// One channel-to-wire-prefix alias.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct Struct {
@@ -23,3 +21,5 @@ pub struct Struct {
 	/// The Mountain wire prefix that serves the channel.
 	pub Prefix:String,
 }
+
+use serde::{Deserialize, Serialize};

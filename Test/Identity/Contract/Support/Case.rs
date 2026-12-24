@@ -1,7 +1,5 @@
 //! # Test::Identity::Contract::Support::Case: One schema-2 case as the file states it.
 
-use serde::Deserialize;
-
 /// One schema-2 case as the file states it.
 #[derive(Deserialize)]
 pub(crate) struct Struct {
@@ -17,3 +15,5 @@ pub(crate) struct Struct {
 	/// The full build key under each profile.
 	pub(crate) Build:crate::Support::Key::Struct,
 }
+
+use serde::Deserialize;

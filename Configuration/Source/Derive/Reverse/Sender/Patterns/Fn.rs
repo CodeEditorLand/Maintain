@@ -9,11 +9,6 @@
 //! - One leaf of `Derive::Reverse::Sender::Patterns`; the parent module owns
 //!   the shared contract.
 
-use regex::Regex;
-
-use crate::Derive::Reverse::Sender::Patterns::Struct;
-use crate::Runtime::Error::{Enum, Result::Type};
-
 impl Struct {
 	/// Compile the scan patterns.
 	pub(crate) fn Fn() -> Type<Self> {
@@ -40,7 +35,7 @@ impl Struct {
 			)?,
 
 			Resolve:Build(
-				r"Resolve::Fn\s*\(",
+				r"Resolve::Fn(?:::Fn)?\s*\(",
 			)?,
 
 			Format:Build(r"format!")?,
@@ -61,3 +56,8 @@ impl Struct {
 		})
 	}
 }
+
+use regex::Regex;
+
+use crate::Derive::Reverse::Sender::Patterns::Struct;
+use crate::Runtime::Error::{Enum, Result::Type};

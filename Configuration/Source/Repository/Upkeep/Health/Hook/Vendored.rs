@@ -11,8 +11,6 @@
 //! - Does not check that `At` exists or that the middle component is a vendor
 //!   name; any second `Dependency` component matches.
 
-use std::path::{Component, Path};
-
 /// Whether `At` contains two `Dependency` components, the vendored fork shape.
 pub fn Fn(At:&Path) -> bool {
 	let mut Seen = 0usize;
@@ -39,3 +37,5 @@ pub fn Fn(At:&Path) -> bool {
 
 	false
 }
+
+use std::path::{Component, Path};

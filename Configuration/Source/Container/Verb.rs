@@ -10,8 +10,6 @@
 //! - A value enum only; `Run::Fn` maps each operation to its compose file and
 //!   action.
 
-use clap::ValueEnum;
-
 /// The container stack operations.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, ValueEnum)]
 pub enum Enum {
@@ -31,3 +29,5 @@ pub enum Enum {
 	#[value(name = "ConsoleDown")]
 	ConsoleDown,
 }
+
+use clap::ValueEnum;

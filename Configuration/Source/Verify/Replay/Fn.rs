@@ -15,14 +15,6 @@
 //!   `Truncated`.
 //! - Does not compare anything except relative paths and file bytes.
 
-use std::path::Path;
-
-use bbtree::unsync::BBTreeSet;
-
-use super::{Cap, Collect, Divergence, Report, Show};
-
-use super::super::Fault;
-
 /// Compare two trees.
 ///
 /// # Errors
@@ -106,3 +98,11 @@ pub fn Fn(A:&Path, B:&Path) -> Result<Report::Struct, Fault::Enum> {
 		Truncated,
 	})
 }
+
+use std::path::Path;
+
+use bbtree::unsync::BBTreeSet;
+
+use super::{Cap, Collect, Divergence, Report, Show};
+
+use super::super::Fault;

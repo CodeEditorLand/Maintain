@@ -8,8 +8,6 @@
 //!
 //! - One leaf of `Format::Outcome`; the parent module owns the shared contract.
 
-use super::Struct;
-
 impl Struct {
 	/// The record of a pass that rewrote the file.
 	pub fn Changed(Target:&crate::Format::Target::Struct) -> Self {
@@ -24,3 +22,5 @@ impl Struct {
 		}
 	}
 }
+
+use super::Struct;

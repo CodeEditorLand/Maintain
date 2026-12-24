@@ -8,12 +8,6 @@
 //!
 //! - One leaf of `Configuration::Profile::CLI::Present`; the parent module owns the shared contract.
 
-use crate::{
-	Configuration,
-	Configuration::Profile::Struct as Profile,
-	Runtime::Error::{Enum, Result::Type},
-};
-
 /// Print the header of one build or run.
 pub fn Fn(Verb:&str, Name:&str, Entry:&Profile) {
 	println!("\n========================================");
@@ -38,3 +32,9 @@ pub fn Fn(Verb:&str, Name:&str, Entry:&Profile) {
 		None => {},
 	}
 }
+
+use crate::{
+	Configuration,
+	Configuration::Profile::Struct as Profile,
+	Runtime::Error::{Enum, Result::Type},
+};

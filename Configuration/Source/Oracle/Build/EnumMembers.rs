@@ -9,15 +9,6 @@
 //!
 //! - One leaf of `Oracle::Build`; the parent module owns the shared contract.
 
-use oxc_ast::ast::{TSEnumDeclaration, TSEnumMemberName};
-use oxc_span::GetSpan;
-
-use crate::Oracle::Module::Sheet::Struct as Sheet;
-use crate::Oracle::Record::Coverage::Enum as Coverage;
-use crate::Oracle::Record::Member::Struct as Member;
-use crate::Oracle::Record::MemberKind::Enum as MemberKind;
-use crate::Oracle::Support::Slice::Fn as Slice;
-
 /// Collect an enum's members.
 pub(crate) fn Fn(Sheet:&Sheet, Enum:&TSEnumDeclaration) -> Vec<Member> {
 	let mut Members:Vec<Member> = Vec::new();
@@ -59,3 +50,12 @@ pub(crate) fn Fn(Sheet:&Sheet, Enum:&TSEnumDeclaration) -> Vec<Member> {
 
 	Members
 }
+
+use oxc_ast::ast::{TSEnumDeclaration, TSEnumMemberName};
+use oxc_span::GetSpan;
+
+use crate::Oracle::Module::Sheet::Struct as Sheet;
+use crate::Oracle::Record::Coverage::Enum as Coverage;
+use crate::Oracle::Record::Member::Struct as Member;
+use crate::Oracle::Record::MemberKind::Enum as MemberKind;
+use crate::Oracle::Support::Slice::Fn as Slice;

@@ -8,10 +8,6 @@
 //!
 //! - Formats the report only; does not rescan.
 
-use super::Struct;
-
-use crate::Boundary::Contract::{Owner, Plane};
-
 impl Struct {
 	/// Deterministic one-line detail with every count.
 	pub fn Detail(&self) -> String {
@@ -27,3 +23,7 @@ impl Struct {
 		)
 	}
 }
+
+use super::Struct;
+
+use crate::Boundary::Contract::{Owner, Plane};

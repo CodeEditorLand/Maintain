@@ -26,16 +26,6 @@
 //! four path lists, and `Protos`, `Keep`, `Remove`, `Create` and `Touch` are
 //! the steps, all used by `Fn` alone.
 
-use std::{
-	fs,
-	path::{Component, Path, PathBuf},
-};
-
-use crate::Runtime::{
-	Error::{Enum, Result::Type},
-	Walk::Entry::Struct as Entry,
-};
-
 pub mod Directory;
 
 pub mod Paths;
@@ -76,3 +66,13 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> Type<()> {
 
 	Ok(())
 }
+
+use std::{
+	fs,
+	path::{Component, Path, PathBuf},
+};
+
+use crate::Runtime::{
+	Error::{Enum, Result::Type},
+	Walk::Entry::Struct as Entry,
+};

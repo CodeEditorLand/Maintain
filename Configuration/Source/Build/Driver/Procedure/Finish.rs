@@ -1,16 +1,5 @@
 //! # Build::Driver::Procedure::Finish: Persist the folded steps, refresh derived tables, settle a fully ran plan
 
-use std::path::Path;
-use crate::Runtime::Error::Enum;
-
-use self::Fn as Finish;
-use crate::Build::Driver::Procedure::Outcome::Struct as Outcome;
-use crate::Build::Driver::Procedure::Handler::Type as Handler;
-use crate::Build::Driver::Procedure::Verify::Fn as Verify;
-use crate::Build::Driver::Procedure::Settle_Outcome::Fn as Settle_Outcome;
-use crate::Build::Driver::Procedure::Settle::Struct as Settle;
-use crate::Build::Driver::Procedure::Run::Fn as Run;
-
 /// Persist the folded steps, refresh derived tables, settle a fully ran plan
 /// under one receipt, append the reduction and refresh keys; returns the
 /// receipt id.
@@ -115,3 +104,14 @@ pub fn Fn(
 		},
 	}
 }
+
+use std::path::Path;
+use crate::Runtime::Error::Enum;
+
+use self::Fn as Finish;
+use crate::Build::Driver::Procedure::Outcome::Struct as Outcome;
+use crate::Build::Driver::Procedure::Handler::Type as Handler;
+use crate::Build::Driver::Procedure::Verify::Fn as Verify;
+use crate::Build::Driver::Procedure::Settle_Outcome::Fn as Settle_Outcome;
+use crate::Build::Driver::Procedure::Settle::Struct as Settle;
+use crate::Build::Driver::Procedure::Run::Fn as Run;

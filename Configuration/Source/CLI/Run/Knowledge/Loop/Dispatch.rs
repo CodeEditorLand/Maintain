@@ -9,8 +9,6 @@
 //!
 //! - Owns one `CLI::Verb::Enum` arm; the dispatcher is `CLI::Run::Contract::Dispatch::Fn`.
 
-use crate::Runtime::{Error::Result::Type, Root};
-
 /// Run the producer builds the claims say are needed, until they settle.
 pub fn Fn(Cap:u32, Store:Option<String>) -> Type<()> {
 	let LandRoot = Root::Fn::Fn()?;
@@ -42,3 +40,5 @@ pub fn Fn(Cap:u32, Store:Option<String>) -> Type<()> {
 
 	Ok(())
 }
+
+use crate::Runtime::{Error::Result::Type, Root};

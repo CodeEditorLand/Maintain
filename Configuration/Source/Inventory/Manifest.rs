@@ -22,13 +22,6 @@
 //! Implementation detail: `Identity::Fn`, `NPM::Fn`, `Field::Fn`, `Document::Fn`, `Found::Fn`,
 //! `Key::Fn`, `Carried::Fn`, `Workspace::Fn`, `Word::Fn` and `Shown::Fn` are used by `Fn` alone.
 
-use std::{fs, path::Path};
-
-use crate::{
-	Manifest::Kind,
-	Runtime::Error::{Enum, Result::Type},
-};
-
 mod Support;
 
 /// Print every manifest the policy lets the pass see, with its identity.
@@ -65,3 +58,10 @@ pub fn Fn(LandRoot:&Path, Resolved:&crate::Policy::Struct) -> Type<()> {
 
 	Ok(())
 }
+
+use std::{fs, path::Path};
+
+use crate::{
+	Manifest::Kind,
+	Runtime::Error::{Enum, Result::Type},
+};

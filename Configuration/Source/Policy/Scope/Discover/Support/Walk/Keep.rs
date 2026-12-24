@@ -8,12 +8,6 @@
 //!
 //! - One leaf of `Policy::Scope::Discover`; the parent module owns the shared contract.
 
-use prun::Crawl::{
-	self,
-	Entry::Struct as Entry,
-	Request::{Respect, Struct as Request},
-};
-
 /// Whether one reached entry is a manifest the policy's roots admit.
 pub fn Fn(Each:&Entry, Roots:&[String]) -> bool {
 	match Each.File {
@@ -32,3 +26,9 @@ pub fn Fn(Each:&Entry, Roots:&[String]) -> bool {
 
 	crate::Policy::Scope::Discover::Support::Path::UnderRoots::Fn(&crate::Policy::Scope::Discover::Support::Path::Below::Fn(Each.Relative), Roots)
 }
+
+use prun::Crawl::{
+	self,
+	Entry::Struct as Entry,
+	Request::{Respect, Struct as Request},
+};

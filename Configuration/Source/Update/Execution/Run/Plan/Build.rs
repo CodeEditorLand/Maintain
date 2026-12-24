@@ -1,18 +1,5 @@
 //! # Update::Execution::Run::Plan::Build: Build the plan one intent decides over the manifests the policy allows.
 
-use std::path::Path;
-
-use crate::{
-	Manifest::Kind,
-	Runtime::Error::Result::Type,
-	Update::{
-		Contract::Verb,
-		Execution::{Apply, Show},
-		Inventory::{Tool, Verify},
-		Planning::{Plan, Plan::Model::Intent},
-	},
-};
-
 /// Build the plan one intent decides over the manifests the policy allows.
 pub(crate) fn Fn(
 	LandRoot:&Path,
@@ -27,3 +14,16 @@ pub(crate) fn Fn(
 
 	Plan::Run::Build::Fn(LandRoot, Resolved, &Targets, Ecosystem, Intent)
 }
+
+use std::path::Path;
+
+use crate::{
+	Manifest::Kind,
+	Runtime::Error::Result::Type,
+	Update::{
+		Contract::Verb,
+		Execution::{Apply, Show},
+		Inventory::{Tool, Verify},
+		Planning::{Plan, Plan::Model::Intent},
+	},
+};

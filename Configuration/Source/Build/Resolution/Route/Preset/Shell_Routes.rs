@@ -1,5 +1,30 @@
 //! # Build::Resolution::Route::Preset::Shell_Routes: The shell -> representative Wind route id pairs from the reflected fact
 
+/// The shell -> representative Wind route id pairs from the reflected fact
+/// (authored fallback when absent/unreadable).
+pub(crate) fn Fn() -> &'static [(String, &'static str)] {
+	SHELL_ROUTES.get_or_init(|| {
+		let Fact = Route_Shell_Fact();
+
+		if Fact.is_empty() {
+			return AUTHORED_ROUTES
+				.iter()
+				.map(|(Shell, Route)| ((*Shell).to_string(), *Route))
+				.collect();
+		}
+
+		Fact.iter()
+			.map(|Row| {
+				(
+					Row.Variant.clone(),
+					Box::leak(Row.RouteID.clone().into_boxed_str())
+						as &'static str,
+				)
+			})
+			.collect()
+	})
+}
+
 use std::{path::Path, sync::OnceLock};
 use crate::Runtime::Error::{Enum, Result::Type};
 
@@ -39,28 +64,3 @@ use crate::Build::Resolution::Route::Overlay::All_Overlays::Fn as All_Overlays;
 use crate::Build::Resolution::Route::Output::Env_Pairs::Fn as Env_Pairs;
 use crate::Build::Resolution::Route::Output::Summary::Fn as Summary;
 use crate::Build::Resolution::Route::Parse::Tables::Fn as Tables;
-
-/// The shell -> representative Wind route id pairs from the reflected fact
-/// (authored fallback when absent/unreadable).
-pub(crate) fn Fn() -> &'static [(String, &'static str)] {
-	SHELL_ROUTES.get_or_init(|| {
-		let Fact = Route_Shell_Fact();
-
-		if Fact.is_empty() {
-			return AUTHORED_ROUTES
-				.iter()
-				.map(|(Shell, Route)| ((*Shell).to_string(), *Route))
-				.collect();
-		}
-
-		Fact.iter()
-			.map(|Row| {
-				(
-					Row.Variant.clone(),
-					Box::leak(Row.RouteID.clone().into_boxed_str())
-						as &'static str,
-				)
-			})
-			.collect()
-	})
-}

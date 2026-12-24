@@ -23,8 +23,6 @@
 //!   and destination first because the API call is not idempotent.
 //! - Does not hash files; sameness is byte equality of the two sides.
 
-use std::path::PathBuf;
-
 pub mod Copy;
 
 pub mod File;
@@ -43,3 +41,5 @@ pub struct Struct {
 	/// Every file the source holds, sorted by its relative path.
 	pub Files:Vec<File::Struct>,
 }
+
+use std::path::PathBuf;

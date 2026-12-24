@@ -9,8 +9,6 @@
 //!
 //! - One leaf of `Code::Lookup`; the parent module owns the shared contract.
 
-use std::path::Path;
-
 /// Print declarations whose name contains the given prefix as hole candidates.
 pub(crate) fn Fn(Store:&Path, Rest:&str) -> Result<(), String> {
 	let Prefix = Rest.trim();
@@ -50,3 +48,5 @@ pub(crate) fn Fn(Store:&Path, Rest:&str) -> Result<(), String> {
 
 	Ok(())
 }
+
+use std::path::Path;

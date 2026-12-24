@@ -8,12 +8,6 @@
 //!
 //! - One leaf of `Configuration::Profile::CLI::Present`; the parent module owns the shared contract.
 
-use crate::{
-	Configuration,
-	Configuration::Profile::Struct as Profile,
-	Runtime::Error::{Enum, Result::Type},
-};
-
 /// Print the feature set of one workbench.
 pub fn Fn(
 	Found:&crate::Configuration::Workbench::Feature::Struct,
@@ -58,3 +52,9 @@ pub fn Fn(
 		false => {},
 	}
 }
+
+use crate::{
+	Configuration,
+	Configuration::Profile::Struct as Profile,
+	Runtime::Error::{Enum, Result::Type},
+};

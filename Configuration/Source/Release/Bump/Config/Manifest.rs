@@ -1,5 +1,8 @@
 //! # Release::Bump::Config::Manifest: The manifest file name (`Cargo.toml`).
 
+/// The manifest file name (`Cargo.toml`).
+pub(crate) const Const:&str = "Cargo.toml";
+
 use std::{
 	fs,
 	path::{Path, PathBuf},
@@ -14,6 +17,3 @@ use crate::{
 		Pool,
 	},
 };
-
-/// The manifest file name (`Cargo.toml`).
-pub(crate) const Const:&str = "Cargo.toml";

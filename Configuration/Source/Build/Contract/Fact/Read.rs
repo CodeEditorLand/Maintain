@@ -1,10 +1,5 @@
 //! # Build::Contract::Fact::Read: Read a fact table from the store when the legacy store path is enabled and
 
-use std::path::Path;
-
-use self::Fn as Read;
-use crate::Build::Contract::Fact::Legacy::Fn as Legacy;
-
 /// Read a fact table from the store when the legacy store path is enabled and
 /// the store exists, else from Rest's generated
 /// `Element/Rest/Generated/Fact/<Name>.json` tree.
@@ -49,3 +44,8 @@ where
 		Err(_) => Ok(Vec::new()),
 	}
 }
+
+use std::path::Path;
+
+use self::Fn as Read;
+use crate::Build::Contract::Fact::Legacy::Fn as Legacy;

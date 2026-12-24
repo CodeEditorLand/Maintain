@@ -8,10 +8,6 @@
 //!
 //! - One leaf of `Derive::DTO::Manifest`; the parent module owns the shared contract.
 
-use serde::Deserialize;
-
-use crate::Derive::DTO::Manifest::Outputs::Struct as Outputs;
-
 /// One Common DTO family in `DTO.json`.
 #[derive(Debug, Clone, Deserialize)]
 pub struct Struct {
@@ -27,3 +23,7 @@ pub struct Struct {
 	/// Planned generated outputs for Sky and Mountain.
 	pub Outputs:Outputs,
 }
+
+use serde::Deserialize;
+
+use crate::Derive::DTO::Manifest::Outputs::Struct as Outputs;

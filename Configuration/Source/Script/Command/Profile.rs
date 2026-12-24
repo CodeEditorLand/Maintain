@@ -23,14 +23,6 @@
 //! Implementation detail: `Source::Load::Fn`, `Query::List::Fn`, `Query::Show::Fn`, `Query::Validate::Fn`, `Tables::Workbenches::Fn`,
 //! `Tables::Features::Fn` and `Tables::Header::Fn` are the renderers `Fn` calls.
 
-use std::path::Path;
-
-use crate::{
-	Configuration,
-	Runtime::Error::{Enum, Result::Type},
-	Script::Contract::Action,
-};
-
 pub mod Query;
 
 pub mod Source;
@@ -72,3 +64,11 @@ pub fn Fn(
 		},
 	}
 }
+
+use std::path::Path;
+
+use crate::{
+	Configuration,
+	Runtime::Error::{Enum, Result::Type},
+	Script::Contract::Action,
+};

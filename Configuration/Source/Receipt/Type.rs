@@ -10,10 +10,6 @@
 //! - A plain data shape; `Write::Fn`, `Observe::Fn` and `Show::Fn` own its
 //!   persistence.
 
-use serde::{Deserialize, Serialize};
-
-use super::Observed;
-
 /// One observation of one tree.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct Struct {
@@ -33,3 +29,7 @@ pub struct Struct {
 	/// receipt.
 	pub Verdict:String,
 }
+
+use serde::{Deserialize, Serialize};
+
+use super::Observed;

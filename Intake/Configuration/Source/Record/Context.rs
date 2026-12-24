@@ -10,8 +10,6 @@
 //!
 //! - One leaf of `Intake::Record`; the parent module owns the shared contract.
 
-use serde::{Deserialize, Serialize};
-
 pub mod Cargo;
 
 /// The build identity a record is scoped to.
@@ -33,3 +31,5 @@ pub struct Struct {
 	/// Enabled Cargo features, sorted, so the identity is order-independent.
 	pub Features:Vec<String>,
 }
+
+use serde::{Deserialize, Serialize};

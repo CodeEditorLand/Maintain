@@ -18,8 +18,6 @@
 //! Because: `--DryRun` is only useful if the printed list is the list the
 //! run would write, so every line comes from the `Emit` values.
 
-use crate::Codegen::Engine::Emit;
-
 /// Render one class of artefact as the lines the verb prints.
 ///
 /// Returns whether any artefact in this class would have changed. The answer is
@@ -47,3 +45,5 @@ pub fn Fn(Class:&str, Emits:&[Emit::Struct::Struct]) -> bool {
 
 	Changed
 }
+
+use crate::Codegen::Engine::Emit;

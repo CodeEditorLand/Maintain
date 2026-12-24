@@ -8,8 +8,6 @@
 //!
 //! - One leaf of `Configuration::Output::Format`; the parent module owns the shared contract.
 
-use super::Enum;
-
 impl std::fmt::Display for crate::Configuration::Output::Format::Enum {
 	fn fmt(&self, Formatter:&mut std::fmt::Formatter<'_>) -> std::fmt::Result {
 		match self {
@@ -21,3 +19,5 @@ impl std::fmt::Display for crate::Configuration::Output::Format::Enum {
 		}
 	}
 }
+
+use super::Enum;

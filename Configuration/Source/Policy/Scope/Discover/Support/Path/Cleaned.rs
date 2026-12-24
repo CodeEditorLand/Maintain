@@ -8,17 +8,6 @@
 //!
 //! - One leaf of `Policy::Scope::Discover`; the parent module owns the shared contract.
 
-use prun::Crawl::{
-	self,
-	Entry::Struct as Entry,
-	Request::{Respect, Struct as Request},
-};
-
-use crate::{
-	Manifest::{Kind, Struct},
-	Runtime::Error::Result::Type,
-};
-
 /// The roots the policy names, cleaned for comparison.
 pub fn Fn(Resolved:&crate::Policy::Struct) -> Vec<String> {
 	let mut Out:Vec<String> = Vec::new();
@@ -29,3 +18,14 @@ pub fn Fn(Resolved:&crate::Policy::Struct) -> Vec<String> {
 
 	Out
 }
+
+use prun::Crawl::{
+	self,
+	Entry::Struct as Entry,
+	Request::{Respect, Struct as Request},
+};
+
+use crate::{
+	Manifest::{Kind, Struct},
+	Runtime::Error::Result::Type,
+};

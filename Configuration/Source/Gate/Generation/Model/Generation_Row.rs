@@ -8,8 +8,6 @@
 //!
 //! - One leaf of `Gate::Generation::Model`; the parent module owns the shared contract.
 
-use serde::Deserialize;
-
 /// One generator row in `Element/Maintain/Model/Generation.json`.
 #[derive(Debug, Clone, Deserialize)]
 pub struct Struct {
@@ -46,3 +44,5 @@ pub struct Struct {
 	/// The gate that checks this generator's output.
 	pub Gate:String,
 }
+
+use serde::Deserialize;

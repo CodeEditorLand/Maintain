@@ -9,26 +9,6 @@
 //!
 //! - One leaf of `Oracle::Module`; the parent module owns the shared contract.
 
-use oxc_ast::ast::{
-	Class,
-	Expression,
-	TSInterfaceDeclaration,
-	TSTypeName,
-};
-use oxc_span::GetSpan;
-
-use crate::Oracle::Build::ClassMembers::Fn as ClassMembers;
-use crate::Oracle::Build::EnumMembers::Fn as EnumMembers;
-use crate::Oracle::Build::InterfaceMembers::Fn as InterfaceMembers;
-use crate::Oracle::Module::Node::Enum as Node;
-use crate::Oracle::Module::Sheet::Struct as Sheet;
-use crate::Oracle::Record::Coverage::Enum as Coverage;
-use crate::Oracle::Record::Declaration::Struct as Declaration;
-use crate::Oracle::Record::Kind::Enum as Kind;
-use crate::Oracle::Record::Member::Struct as Member;
-use crate::Oracle::Record::Report::Struct as Report;
-use crate::Oracle::Support::Slice::Fn as Slice;
-
 /// Record one declaration into the report.
 pub(crate) fn Fn(
 	Sheet:&Sheet,
@@ -244,3 +224,23 @@ pub(crate) fn Fn(
 		},
 	}
 }
+
+use oxc_ast::ast::{
+	Class,
+	Expression,
+	TSInterfaceDeclaration,
+	TSTypeName,
+};
+use oxc_span::GetSpan;
+
+use crate::Oracle::Build::ClassMembers::Fn as ClassMembers;
+use crate::Oracle::Build::EnumMembers::Fn as EnumMembers;
+use crate::Oracle::Build::InterfaceMembers::Fn as InterfaceMembers;
+use crate::Oracle::Module::Node::Enum as Node;
+use crate::Oracle::Module::Sheet::Struct as Sheet;
+use crate::Oracle::Record::Coverage::Enum as Coverage;
+use crate::Oracle::Record::Declaration::Struct as Declaration;
+use crate::Oracle::Record::Kind::Enum as Kind;
+use crate::Oracle::Record::Member::Struct as Member;
+use crate::Oracle::Record::Report::Struct as Report;
+use crate::Oracle::Support::Slice::Fn as Slice;

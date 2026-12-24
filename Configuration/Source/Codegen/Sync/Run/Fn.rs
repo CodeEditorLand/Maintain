@@ -26,15 +26,6 @@
 //!   calls `Table::Validate` on its own text and `Emit::Write` runs the shared
 //!   Eliminate write stage.
 
-use std::path::Path;
-
-use crate::{
-	Codegen::Engine::{Emit, Show},
-	Runtime::Error::Result::Type,
-};
-use super::super::Registry::{Channel, ChannelEvent, Route, SkyChannel, SkyEvent, Stub};
-use super::super::Vocabulary::{Define, Discard, Handler};
-
 /// Render every artefact, compare, write unless `DryRun`, and report.
 ///
 /// # Errors
@@ -165,3 +156,12 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> Type<bool> {
 		|| StubChanged
 		|| DiscardChanged)
 }
+
+use std::path::Path;
+
+use crate::{
+	Codegen::Engine::{Emit, Show},
+	Runtime::Error::Result::Type,
+};
+use super::super::Registry::{Channel, ChannelEvent, Route, SkyChannel, SkyEvent, Stub};
+use super::super::Vocabulary::{Define, Discard, Handler};

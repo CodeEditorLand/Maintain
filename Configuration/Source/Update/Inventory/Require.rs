@@ -15,8 +15,6 @@
 //! - Does not probe, install or read a file; those live under `Runtime` and the
 //!   caller.
 
-use serde::{Deserialize, Serialize};
-
 pub mod Binary;
 
 pub mod Kind;
@@ -37,3 +35,5 @@ pub struct Struct {
 	#[serde(default)]
 	pub Packages:Vec<Package::Struct>,
 }
+
+use serde::{Deserialize, Serialize};

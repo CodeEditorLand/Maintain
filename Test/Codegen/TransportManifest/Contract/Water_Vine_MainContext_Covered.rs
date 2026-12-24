@@ -1,32 +1,5 @@
 //! # Test::Codegen::TransportManifest::Contract::Water_Vine_MainContext_Covered: Water RPC, route, Vine parity and MainContext rows are covered.
 
-use std::{
-	collections::{BTreeMap, BTreeSet},
-	path::{Path, PathBuf},
-	sync::OnceLock,
-};
-
-use Common::{
-	IPC::{Channel as IpcChannel, SkyEvent as IpcSkyEvent},
-	Transport::Manifest::{
-		Entry::{ChannelKind, Kind, ShapeSource},
-		Lookup,
-		Validate,
-	},
-};
-use LibraryMaintain::{
-	Build::Contract::Fact,
-	Codegen::{
-		Engine::{All, Run, Verb},
-		Output::Transport as TransportCodegen,
-	},
-	Derive::{
-		Relay,
-		Transport,
-		Transport::{Extract, Policy, Project},
-	},
-};
-
 /// Water RPC, route, Vine parity and MainContext rows are covered.
 #[test]
 fn Fn() {
@@ -168,3 +141,30 @@ fn Fn() {
 		);
 	}
 }
+
+use std::{
+	collections::{BTreeMap, BTreeSet},
+	path::{Path, PathBuf},
+	sync::OnceLock,
+};
+
+use Common::{
+	IPC::{Channel as IpcChannel, SkyEvent as IpcSkyEvent},
+	Transport::Manifest::{
+		Entry::{ChannelKind, Kind, ShapeSource},
+		Lookup,
+		Validate,
+	},
+};
+use LibraryMaintain::{
+	Build::Contract::Fact,
+	Codegen::{
+		Engine::{All, Run, Verb},
+		Output::Transport as TransportCodegen,
+	},
+	Derive::{
+		Relay,
+		Transport,
+		Transport::{Extract, Policy, Project},
+	},
+};

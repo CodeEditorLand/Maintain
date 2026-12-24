@@ -12,12 +12,6 @@
 //!
 //! - Does not verify an artefact's bytes against its recorded digest.
 
-use std::path::Path;
-
-use crate::Knowledge::Record;
-
-use super::Row;
-
 /// Find one artefact by element and kind, which is what a consumer usually
 /// wants.
 ///
@@ -53,3 +47,9 @@ pub fn One(
 	.map(Row::Fn)
 	.ok_or_else(|| format!("no artefact published for `{Element}/{Kind}`"))
 }
+
+use std::path::Path;
+
+use crate::Knowledge::Record;
+
+use super::Row;

@@ -21,10 +21,6 @@
 //! - Does not enforce the order of actions beyond their position in `Actions`;
 //!   `Apply` runs them in that order.
 
-use crate::Policy::Mode;
-
-use crate::Update::Planning::Plan::Model::{Action, Note, Refusal};
-
 pub mod Model;
 
 pub mod Run;
@@ -47,3 +43,7 @@ pub struct Struct {
 	/// Everything a reader is owed that is not an action.
 	pub Notes:Vec<Note::Struct>,
 }
+
+use crate::Policy::Mode;
+
+use crate::Update::Planning::Plan::Model::{Action, Note, Refusal};

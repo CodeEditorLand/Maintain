@@ -8,8 +8,6 @@
 //!
 //! - One leaf of `Derive::DTO::Raw`; the parent module owns the shared contract.
 
-use crate::Derive::DTO::Raw::Raw_Type::Enum as Raw_Type;
-
 /// One parsed variant before type resolution.
 #[derive(Debug, Clone)]
 pub(crate) struct Struct {
@@ -19,3 +17,5 @@ pub(crate) struct Struct {
 
 	pub(crate) Payload:Option<Raw_Type>,
 }
+
+use crate::Derive::DTO::Raw::Raw_Type::Enum as Raw_Type;

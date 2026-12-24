@@ -15,10 +15,6 @@
 //! - Does not execute or write anything; `Apply` performs the action.
 //! - Closed to two kinds: an update either runs a tool or writes a version.
 
-use std::path::PathBuf;
-
-use crate::Manifest::Kind;
-
 /// One command or write an update run performs, in plan order.
 #[derive(Debug, Clone)]
 pub enum Enum {
@@ -67,3 +63,7 @@ pub enum Enum {
 		Exact:bool,
 	},
 }
+
+use std::path::PathBuf;
+
+use crate::Manifest::Kind;

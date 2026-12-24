@@ -1,5 +1,22 @@
 //! # Build::Resolution::Route::Parse::EXTRA_PROFILES: Configured profiles (`Land/.vscode/land-config.json`) that Mountain's
 
+/// Configured profiles (`Land/.vscode/land-config.json`) that Mountain's
+/// `PROFILES` table does not list: mapped here so none is discarded, to be
+/// lifted into `Route.rs` by Mountain.
+pub const Const:[(&str, &str); 9] = [
+	("release-server", "Server"),
+	("release-sidecar", "Sidecar"),
+	("release-minimal", "Minimal"),
+	// Presets Mountain's `PROFILES` does not name a profile for yet: each
+	// preset stays reachable through `--Profile <name>`.
+	("debug-server-node", "ServerNode"),
+	("production-server-node", "ServerNode"),
+	("debug-grove", "Grove"),
+	("production-grove", "Grove"),
+	("debug-grove-web", "GroveWeb"),
+	("production-grove-web", "GroveWeb"),
+];
+
 use std::{path::Path, sync::OnceLock};
 use crate::Runtime::Error::{Enum, Result::Type};
 
@@ -39,20 +56,3 @@ use crate::Build::Resolution::Route::Overlay::All_Overlays::Fn as All_Overlays;
 use crate::Build::Resolution::Route::Output::Env_Pairs::Fn as Env_Pairs;
 use crate::Build::Resolution::Route::Output::Summary::Fn as Summary;
 use crate::Build::Resolution::Route::Parse::Tables::Fn as Tables;
-
-/// Configured profiles (`Land/.vscode/land-config.json`) that Mountain's
-/// `PROFILES` table does not list: mapped here so none is discarded, to be
-/// lifted into `Route.rs` by Mountain.
-pub const Const:[(&str, &str); 9] = [
-	("release-server", "Server"),
-	("release-sidecar", "Sidecar"),
-	("release-minimal", "Minimal"),
-	// Presets Mountain's `PROFILES` does not name a profile for yet: each
-	// preset stays reachable through `--Profile <name>`.
-	("debug-server-node", "ServerNode"),
-	("production-server-node", "ServerNode"),
-	("debug-grove", "Grove"),
-	("production-grove", "Grove"),
-	("debug-grove-web", "GroveWeb"),
-	("production-grove-web", "GroveWeb"),
-];

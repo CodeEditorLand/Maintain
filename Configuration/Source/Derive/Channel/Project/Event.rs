@@ -12,8 +12,6 @@
 //! - Does not validate that `Wire` is a pattern-free literal or that `Variant`
 //!   keeps the source spelling; both are plain `String` fields.
 
-use serde::{Deserialize, Serialize};
-
 /// One event variant and its wire string.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct Struct {
@@ -23,3 +21,5 @@ pub struct Struct {
 	/// The wire string the variant is transported as.
 	pub Wire:String,
 }
+
+use serde::{Deserialize, Serialize};

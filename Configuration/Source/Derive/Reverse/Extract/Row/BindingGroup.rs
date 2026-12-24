@@ -10,8 +10,6 @@
 //! - One leaf of `Derive::Reverse::Extract::Row`; the parent module owns the
 //!   shared contract.
 
-use crate::Derive::Reverse::Extract::Row::BindingRow::Struct as BindingRow;
-
 /// One `RouteBindings` group: a reason and the authored targets it covers.
 #[derive(serde::Deserialize)]
 pub(crate) struct Struct {
@@ -19,3 +17,5 @@ pub(crate) struct Struct {
 
 	pub(crate) Routes:Vec<BindingRow>,
 }
+
+use crate::Derive::Reverse::Extract::Row::BindingRow::Struct as BindingRow;

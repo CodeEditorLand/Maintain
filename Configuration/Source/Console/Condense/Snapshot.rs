@@ -8,10 +8,6 @@
 //!
 //! - One leaf of `Console::Condense`; the parent module owns the shared contract.
 
-use std::path::{Path, PathBuf};
-
-use bbtree::unsync::BBTreeMap;
-
 /// Digest every `Model/*.md` file that can exist before the run.
 pub(in crate::Console) fn Fn(
 	Dir:&Path,
@@ -47,3 +43,7 @@ pub(in crate::Console) fn Fn(
 
 	Out
 }
+
+use std::path::{Path, PathBuf};
+
+use bbtree::unsync::BBTreeMap;

@@ -8,16 +8,6 @@
 //!
 //! - One leaf of `Derive::Editor::Lower::Expression`; the parent module owns the shared contract.
 
-use crate::Derive::Editor::Project::Expression::Arithmetic::Enum as Arithmetic;
-use crate::Derive::Editor::Project::Expression::Comparison::Enum as Comparison;
-use crate::Derive::Editor::Project::Expression::Expression::Enum as Expression;
-use crate::Derive::Editor::Project::Expression::Instruction::Enum as Instruction;
-use crate::Derive::Editor::Project::Expression::Intrinsic::Enum as Intrinsic;
-use crate::Derive::Editor::Project::Expression::Logic::Enum as Logic;
-use crate::Derive::Editor::Project::Model::RecordField::Struct as RecordField;
-
-use crate::Derive::Editor::Lower::Contract::Scope::Struct as Scope;
-
 /// Coerce a value to the operation's declared result domain.
 ///
 /// Promotes a non-optional value to `Some` when the declared result is
@@ -49,3 +39,13 @@ pub(crate) fn Fn(Value:Expression, Scope:&Scope) -> Expression {
 		_ => Value,
 	}
 }
+
+use crate::Derive::Editor::Project::Expression::Arithmetic::Enum as Arithmetic;
+use crate::Derive::Editor::Project::Expression::Comparison::Enum as Comparison;
+use crate::Derive::Editor::Project::Expression::Expression::Enum as Expression;
+use crate::Derive::Editor::Project::Expression::Instruction::Enum as Instruction;
+use crate::Derive::Editor::Project::Expression::Intrinsic::Enum as Intrinsic;
+use crate::Derive::Editor::Project::Expression::Logic::Enum as Logic;
+use crate::Derive::Editor::Project::Model::RecordField::Struct as RecordField;
+
+use crate::Derive::Editor::Lower::Contract::Scope::Struct as Scope;

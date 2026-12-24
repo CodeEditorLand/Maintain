@@ -15,10 +15,6 @@
 //! - Does not validate that `Path` is absolute or that `Kind` matches the file
 //!   at `Path`; the producer supplies both.
 
-use std::path::PathBuf;
-
-use crate::Manifest::Kind;
-
 /// One manifest as the inventory reports it.
 #[derive(Debug, Clone)]
 pub struct Struct {
@@ -34,3 +30,7 @@ pub struct Struct {
 	/// The version the manifest declares, or none when it declares none.
 	pub Version:Option<String>,
 }
+
+use std::path::PathBuf;
+
+use crate::Manifest::Kind;

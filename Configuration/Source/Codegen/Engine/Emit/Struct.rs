@@ -13,8 +13,6 @@
 //! - `Struct` does not tally emits, explain why a file did not change, or write
 //!   anything; the renderer and the generator own those.
 
-use std::path::PathBuf;
-
 /// One artefact a generator wrote, or would write.
 #[derive(Debug, Clone)]
 pub struct Struct {
@@ -24,3 +22,5 @@ pub struct Struct {
 	/// Whether the bytes on disk differ from the bytes the run produced.
 	pub Changed:bool,
 }
+
+use std::path::PathBuf;

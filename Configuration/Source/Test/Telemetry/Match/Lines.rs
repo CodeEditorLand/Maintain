@@ -1,15 +1,5 @@
 //! # Test::Telemetry::Match::Lines: The first three lines of `At` that carry a forbidden name.
 
-use std::{
-	fs,
-	path::{Path, PathBuf},
-};
-
-use crate::Runtime::{
-	Error::{Enum, Result::Type},
-	Walk::Entry::Struct as Entry,
-};
-
 /// The first three lines of `At` that carry a forbidden name.
 pub(crate) fn Fn(At:&Path) -> Vec<String> {
 	let Text = match fs::read_to_string(At) {
@@ -42,3 +32,13 @@ pub(crate) fn Fn(At:&Path) -> Vec<String> {
 
 	Out
 }
+
+use std::{
+	fs,
+	path::{Path, PathBuf},
+};
+
+use crate::Runtime::{
+	Error::{Enum, Result::Type},
+	Walk::Entry::Struct as Entry,
+};

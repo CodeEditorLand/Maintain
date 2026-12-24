@@ -19,16 +19,6 @@
 //! Because: one dispatch keeps the root and the write decision in one place
 //! and makes a new generator an arm the compiler insists on.
 
-use std::path::Path;
-
-use crate::Runtime::Error::Result::Type;
-use crate::Codegen::{
-	Generator::{DTO, Identity, Reverse, Services, SwallowRules},
-	Output::{Tier, Transport},
-	Product, Sync,
-};
-use super::{Contract, Reconcile, Verb};
-
 /// Run one code-generation operation over the tree.
 ///
 /// Returns whether any artefact would have changed, as a **value**. `--Check`
@@ -67,3 +57,13 @@ pub fn Fn(LandRoot:&Path, Operation:Verb::Enum, DryRun:bool) -> Type<bool> {
 		Verb::Enum::DTO => DTO::Fn::Fn(LandRoot, DryRun),
 	}
 }
+
+use std::path::Path;
+
+use crate::Runtime::Error::Result::Type;
+use crate::Codegen::{
+	Generator::{DTO, Identity, Reverse, Services, SwallowRules},
+	Output::{Tier, Transport},
+	Product, Sync,
+};
+use super::{Contract, Reconcile, Verb};

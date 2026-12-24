@@ -9,8 +9,6 @@
 //!
 //! - Owns one `CLI::Verb::Enum` arm; the dispatcher is `CLI::Run::Contract::Dispatch::Fn`.
 
-use crate::Runtime::{Error::Result::Type, Root};
-
 /// List every manifest the policy lets the update pass see.
 pub fn Fn() -> Type<()> {
 	let LandRoot = Root::Fn::Fn()?;
@@ -19,3 +17,5 @@ pub fn Fn() -> Type<()> {
 
 	crate::Policy::Scope::Show::Fn(&LandRoot, &Resolved, None)
 }
+
+use crate::Runtime::{Error::Result::Type, Root};

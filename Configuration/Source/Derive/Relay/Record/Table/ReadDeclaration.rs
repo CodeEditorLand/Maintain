@@ -8,19 +8,6 @@
 //!
 //! - One leaf of `Derive::Relay::Record::Table`; the parent module owns the shared contract.
 
-use oxc_ast::ast;
-
-use std::collections::BTreeSet;
-
-
-use crate::Derive::Relay::Record::Table::Struct;
-
-use crate::Derive::Relay::Record::Table::ReadTable::Fn as ReadTable;
-
-use crate::Derive::Relay::Record::Table::ReadSet::Fn as ReadSet;
-
-use crate::Derive::Relay::Record::Entry;
-
 /// Read the `MethodTable`, `ScmSurfaces` and `AmbiguousNames` declarators.
 pub(crate) fn Fn(
 	Declaration:&ast::VariableDeclaration<'_>,
@@ -65,3 +52,16 @@ pub(crate) fn Fn(
 
 	Ok(())
 }
+
+use oxc_ast::ast;
+
+use std::collections::BTreeSet;
+
+
+use crate::Derive::Relay::Record::Table::Struct;
+
+use crate::Derive::Relay::Record::Table::ReadTable::Fn as ReadTable;
+
+use crate::Derive::Relay::Record::Table::ReadSet::Fn as ReadSet;
+
+use crate::Derive::Relay::Record::Entry;

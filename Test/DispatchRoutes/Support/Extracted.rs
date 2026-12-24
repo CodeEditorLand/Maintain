@@ -1,7 +1,5 @@
 //! # Test::DispatchRoutes::Support::Extracted: What one dispatch parse found.
 
-use std::collections::BTreeMap;
-
 /// What one dispatch parse found.
 #[derive(Default)]
 pub(crate) struct Struct {
@@ -15,3 +13,5 @@ pub(crate) struct Struct {
 	/// Number of `Trigger!`/`Lookup!` macro invocations read.
 	pub(crate) Macros:usize,
 }
+
+use std::collections::BTreeMap;

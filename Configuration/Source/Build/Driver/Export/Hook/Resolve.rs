@@ -1,5 +1,26 @@
 //! # Build::Driver::Export::Hook::Resolve: The `resolve` hook: digest the constraint row and name its command and
 
+/// The `resolve` hook: digest the constraint row and name its command and
+/// gate.
+pub(crate) fn Fn(Context:&Context) -> Result<Outcome, String> {
+	let Digest = Projective::File::Digest_Of::Fn(&format!(
+		"{}|{}|{}",
+		Context.Constraint.Host,
+		Context.Constraint.Required.join(","),
+		Context.Constraint.Forbidden.join(","),
+	));
+
+	Ok(Outcome {
+		Command:String::from("Constraint::From"),
+
+		Digest,
+
+		Gate:String::from("cargo test -p Store --test Constraint"),
+
+		Receipt:String::new(),
+	})
+}
+
 use std::{collections::HashMap, path::PathBuf};
 use crate::Build::Driver::Procedure::{Handler::Type as Handler, Outcome::Struct as Outcome};
 
@@ -28,24 +49,3 @@ use crate::Build::Driver::Export::Hook::Verify::Fn as Verify;
 use crate::Build::Driver::Export::Hook::Settle::Fn as Settle;
 use crate::Build::Driver::Export::Pipeline::Handler_For::Fn as Handler_For;
 use crate::Build::Driver::Export::Pipeline::Run::Fn as Run;
-
-/// The `resolve` hook: digest the constraint row and name its command and
-/// gate.
-pub(crate) fn Fn(Context:&Context) -> Result<Outcome, String> {
-	let Digest = Projective::File::Digest_Of::Fn(&format!(
-		"{}|{}|{}",
-		Context.Constraint.Host,
-		Context.Constraint.Required.join(","),
-		Context.Constraint.Forbidden.join(","),
-	));
-
-	Ok(Outcome {
-		Command:String::from("Constraint::From"),
-
-		Digest,
-
-		Gate:String::from("cargo test -p Store --test Constraint"),
-
-		Receipt:String::new(),
-	})
-}

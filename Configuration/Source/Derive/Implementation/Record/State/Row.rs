@@ -8,13 +8,6 @@
 //!
 //! - One leaf of `Derive::Implementation::Record::State`; the parent module owns the shared contract.
 
-use std::{
-	collections::{BTreeMap, BTreeSet},
-	path::{Path, PathBuf},
-};
-
-use serde::{Deserialize, Serialize};
-
 /// One implementation-state row.
 #[derive(Clone, Serialize)]
 pub struct Struct {
@@ -51,3 +44,10 @@ pub struct Struct {
 	/// The active change id, empty when none.
 	pub Task:String,
 }
+
+use std::{
+	collections::{BTreeMap, BTreeSet},
+	path::{Path, PathBuf},
+};
+
+use serde::{Deserialize, Serialize};

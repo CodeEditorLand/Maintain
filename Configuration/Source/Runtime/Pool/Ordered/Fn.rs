@@ -1,11 +1,5 @@
 //! # Runtime::Pool::Ordered::Fn: run CPU or file work over every item, preserving the input order
 
-use rayon::prelude::*;
-
-use crate::Runtime::Error::Result::Type;
-
-use super::super::Capacity::Rayon;
-
 /// Run CPU or file work over every item, preserving the input order.
 ///
 /// # Errors
@@ -33,3 +27,9 @@ where
 
 	Ok(Out)
 }
+
+use rayon::prelude::*;
+
+use crate::Runtime::Error::Result::Type;
+
+use super::super::Capacity::Rayon;

@@ -1,9 +1,5 @@
 //! # Test::Oracle::Evidence::ByteOffsetsAreUtf8NotUtf16: Assert evidence offsets count UTF-8 bytes, not UTF-16 code units.
 
-use std::path::Path;
-
-use LibraryMaintain::Oracle;
-
 /// Assert evidence offsets count UTF-8 bytes, not UTF-16 code units.
 #[test]
 fn Fn() {
@@ -22,3 +18,7 @@ fn Fn() {
 
 	assert_eq!(Ping.Evidence.StartLine, 3);
 }
+
+use std::path::Path;
+
+use LibraryMaintain::Oracle;

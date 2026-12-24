@@ -35,8 +35,6 @@
 	clippy::unnecessary_lazy_evaluations
 )]
 
-use LibraryMaintain::CLI;
-
 /// The allocator every pass runs under.
 ///
 /// The tree passes allocate one string per file and one argument vector per
@@ -47,3 +45,5 @@ use LibraryMaintain::CLI;
 static Allocator:mimalloc::MiMalloc = mimalloc::MiMalloc;
 
 Hosted::CLI_Main!(CLI);
+
+use LibraryMaintain::CLI;

@@ -35,21 +35,6 @@
 //! Implementation detail: `Document`, `Section`, `Outcome`, `Walk`, `Parse`,
 //! `Render`, `Order`, `Reconcile`, `URL` and `Branch` are used by `Fn` alone.
 
-use std::{
-	collections::VecDeque,
-	fs,
-	path::{Path, PathBuf},
-};
-
-use bbtree::unsync::BBTreeSet;
-use Evidential::Record::Word::Enum::Enum as Word;
-
-use crate::Runtime::{
-	Error::{Enum, Result::Type},
-	Pool,
-	Report,
-};
-
 pub mod Format;
 
 pub mod Link;
@@ -162,3 +147,18 @@ pub fn Fn(Root:&Path, DryRun:bool) -> Type<()> {
 
 	Ok(())
 }
+
+use std::{
+	collections::VecDeque,
+	fs,
+	path::{Path, PathBuf},
+};
+
+use bbtree::unsync::BBTreeSet;
+use Evidential::Record::Word::Enum::Enum as Word;
+
+use crate::Runtime::{
+	Error::{Enum, Result::Type},
+	Pool,
+	Report,
+};

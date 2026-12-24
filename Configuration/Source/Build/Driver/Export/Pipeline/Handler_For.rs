@@ -1,5 +1,29 @@
 //! # Build::Driver::Export::Pipeline::Handler_For: Resolve one export hook to its handler, or `None` when the hook is not one
 
+/// Resolve one export hook to its handler, or `None` when the hook is not one
+/// of the eight non-retire hooks the runner wires.
+pub fn Fn(Hook:&str) -> Option<Handler<Context>> {
+	match Hook {
+		"resolve" => Some(Resolve as Handler<Context>),
+
+		"derive" => Some(Derive as Handler<Context>),
+
+		"compile" => Some(Compile as Handler<Context>),
+
+		"stage" => Some(Stage as Handler<Context>),
+
+		"build" => Some(Build as Handler<Context>),
+
+		"package" => Some(Package as Handler<Context>),
+
+		"verify" => Some(Verify as Handler<Context>),
+
+		"settle" => Some(Settle as Handler<Context>),
+
+		_ => None,
+	}
+}
+
 use std::{collections::HashMap, path::PathBuf};
 use crate::Build::Driver::Procedure::{Handler::Type as Handler, Outcome::Struct as Outcome};
 
@@ -28,27 +52,3 @@ use crate::Build::Driver::Export::Store::Refresh_Store::Fn as Refresh_Store;
 use crate::Build::Driver::Export::Hook::Verify::Fn as Verify;
 use crate::Build::Driver::Export::Hook::Settle::Fn as Settle;
 use crate::Build::Driver::Export::Pipeline::Run::Fn as Run;
-
-/// Resolve one export hook to its handler, or `None` when the hook is not one
-/// of the eight non-retire hooks the runner wires.
-pub fn Fn(Hook:&str) -> Option<Handler<Context>> {
-	match Hook {
-		"resolve" => Some(Resolve as Handler<Context>),
-
-		"derive" => Some(Derive as Handler<Context>),
-
-		"compile" => Some(Compile as Handler<Context>),
-
-		"stage" => Some(Stage as Handler<Context>),
-
-		"build" => Some(Build as Handler<Context>),
-
-		"package" => Some(Package as Handler<Context>),
-
-		"verify" => Some(Verify as Handler<Context>),
-
-		"settle" => Some(Settle as Handler<Context>),
-
-		_ => None,
-	}
-}

@@ -12,8 +12,6 @@
 //! - Removes any pre-existing directory with the same process id, name and
 //!   serial.
 
-use std::path::{Path, PathBuf};
-
 mod Scratch_Counter;
 
 /// Copy the store into a scratch directory for one poison row.
@@ -38,3 +36,5 @@ pub fn Fn(StorePath:&Path, Name:&str) -> Result<PathBuf, String> {
 
 	Ok(At)
 }
+
+use std::path::{Path, PathBuf};

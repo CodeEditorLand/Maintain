@@ -22,8 +22,6 @@
 //! Because: `Policy.json` is retired; the policy is the compiled defaults, so
 //! a verb never depends on a file in the tree.
 
-use serde::{Deserialize, Serialize};
-
 pub mod Cargo;
 
 pub mod Dangerous;
@@ -88,3 +86,5 @@ pub struct Struct {
 	/// Where each chained dependency's version comes from.
 	pub Registry:Registry::Struct,
 }
+
+use serde::{Deserialize, Serialize};

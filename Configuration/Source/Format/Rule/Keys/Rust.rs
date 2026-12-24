@@ -8,11 +8,6 @@
 //!
 //! - One leaf of `Format::Rule::Keys`; the parent module owns the shared contract.
 
-use crate::{
-	Format::{Outcome, Target},
-	Runtime::Error::Result::Type,
-};
-
 /// Sort the keys of `json!({ ... })` maps in one Rust file.
 ///
 /// # Errors
@@ -21,3 +16,8 @@ use crate::{
 pub fn Fn(Target:&Target::Struct) -> Type<Outcome::Struct> {
 	crate::Format::Rule::Keys::Apply::Fn(Target, crate::Format::Rule::Keys::Transform::Fn)
 }
+
+use crate::{
+	Format::{Outcome, Target},
+	Runtime::Error::Result::Type,
+};

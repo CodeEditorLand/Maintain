@@ -1,32 +1,5 @@
 //! # Test::Codegen::TransportManifest::Coverage::Manifest_Rows_Validate: Every generated manifest row validates and every id is unique.
 
-use std::{
-	collections::{BTreeMap, BTreeSet},
-	path::{Path, PathBuf},
-	sync::OnceLock,
-};
-
-use Common::{
-	IPC::{Channel as IpcChannel, SkyEvent as IpcSkyEvent},
-	Transport::Manifest::{
-		Entry::{ChannelKind, Kind, ShapeSource},
-		Lookup,
-		Validate,
-	},
-};
-use LibraryMaintain::{
-	Build::Contract::Fact,
-	Codegen::{
-		Engine::{All, Run, Verb},
-		Output::Transport as TransportCodegen,
-	},
-	Derive::{
-		Relay,
-		Transport,
-		Transport::{Extract, Policy, Project},
-	},
-};
-
 /// Every generated manifest row validates and every id is unique.
 #[test]
 fn Fn() {
@@ -123,3 +96,30 @@ fn Fn() {
 		);
 	}
 }
+
+use std::{
+	collections::{BTreeMap, BTreeSet},
+	path::{Path, PathBuf},
+	sync::OnceLock,
+};
+
+use Common::{
+	IPC::{Channel as IpcChannel, SkyEvent as IpcSkyEvent},
+	Transport::Manifest::{
+		Entry::{ChannelKind, Kind, ShapeSource},
+		Lookup,
+		Validate,
+	},
+};
+use LibraryMaintain::{
+	Build::Contract::Fact,
+	Codegen::{
+		Engine::{All, Run, Verb},
+		Output::Transport as TransportCodegen,
+	},
+	Derive::{
+		Relay,
+		Transport,
+		Transport::{Extract, Policy, Project},
+	},
+};

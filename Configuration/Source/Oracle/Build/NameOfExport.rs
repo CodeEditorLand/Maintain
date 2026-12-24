@@ -9,8 +9,6 @@
 //!
 //! - One leaf of `Oracle::Build`; the parent module owns the shared contract.
 
-use oxc_ast::ast::ModuleExportName;
-
 /// The text of an export or import name.
 pub(crate) fn Fn(Name:&ModuleExportName) -> String {
 	match Name {
@@ -23,3 +21,5 @@ pub(crate) fn Fn(Name:&ModuleExportName) -> String {
 		},
 	}
 }
+
+use oxc_ast::ast::ModuleExportName;

@@ -8,8 +8,6 @@
 //!
 //! - One leaf of `Derive::DTO::Manifest`; the parent module owns the shared contract.
 
-use serde::Deserialize;
-
 /// The generated output paths of one family.
 #[derive(Debug, Clone, Deserialize)]
 pub struct Struct {
@@ -19,3 +17,5 @@ pub struct Struct {
 	/// Mountain Rust module path.
 	pub Mountain:String,
 }
+
+use serde::Deserialize;

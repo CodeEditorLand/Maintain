@@ -1,15 +1,5 @@
 //! # Script::Build::Clean::Walk::Keep: Whether the walk may enter one path.
 
-use std::{
-	fs,
-	path::{Component, Path, PathBuf},
-};
-
-use crate::Runtime::{
-	Error::{Enum, Result::Type},
-	Walk::Entry::Struct as Entry,
-};
-
 /// Whether the walk may enter one path.
 pub(crate) fn Fn(At:&Path, LandRoot:&Path) -> bool {
 	let Rest = Compositional::Recover! {
@@ -42,3 +32,13 @@ pub(crate) fn Fn(At:&Path, LandRoot:&Path) -> bool {
 		)
 	})
 }
+
+use std::{
+	fs,
+	path::{Component, Path, PathBuf},
+};
+
+use crate::Runtime::{
+	Error::{Enum, Result::Type},
+	Walk::Entry::Struct as Entry,
+};

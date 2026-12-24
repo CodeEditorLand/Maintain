@@ -1,7 +1,5 @@
 //! # Test::Identity::Derivation::Support::Case: One vector case as the file states it.
 
-use serde::Deserialize;
-
 /// One vector case as the file states it.
 #[derive(Deserialize)]
 pub(crate) struct Struct {
@@ -17,3 +15,5 @@ pub(crate) struct Struct {
 	/// The full build key the canonical bytes must produce.
 	pub(crate) Build:Identity::Digest::Type,
 }
+
+use serde::Deserialize;

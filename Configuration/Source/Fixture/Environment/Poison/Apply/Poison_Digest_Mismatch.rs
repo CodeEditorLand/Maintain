@@ -6,13 +6,6 @@
 //!   channel row's recorded source digest with a different 64-hex value in a
 //!   scratch copy and requires `Digests_Match` to fail.
 
-use std::path::Path;
-
-use crate::Fixture::Environment::Scratch::Channel_Rows;
-use crate::Fixture::Environment::Verify::Digests_Match;
-use crate::Fixture::Environment::Scratch::With_Scratch;
-use crate::Fixture::Environment::Scratch::Write_Channel_Rows;
-
 /// A recorded source digest that differs from the module file is detected.
 pub fn Fn(StorePath:&Path, SourceRoot:&Path) -> Result<(), String> {
 	With_Scratch::Fn(StorePath, "digest-mismatch", |Scratch| {
@@ -45,3 +38,10 @@ pub fn Fn(StorePath:&Path, SourceRoot:&Path) -> Result<(), String> {
 		}
 	})
 }
+
+use std::path::Path;
+
+use crate::Fixture::Environment::Scratch::Channel_Rows;
+use crate::Fixture::Environment::Verify::Digests_Match;
+use crate::Fixture::Environment::Scratch::With_Scratch;
+use crate::Fixture::Environment::Scratch::Write_Channel_Rows;

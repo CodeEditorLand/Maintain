@@ -1,12 +1,5 @@
 //! # Test::Identity::Query::Cases::AFreshDatabaseAgrees: Assert two fresh databases return the same key for the same record.
 
-use salsa::Setter;
-use LibraryMaintain::{
-	Identity::{Capture, Fingerprint},
-	Query::{Build, Input},
-};
-use Store::Inventory::Query::Database;
-
 /// Assert two fresh databases return the same key for the same record.
 #[test]
 fn Fn() {
@@ -22,3 +15,10 @@ fn Fn() {
 
 	assert_eq!(Build::Fn(&First, One), Build::Fn(&Second, Other));
 }
+
+use salsa::Setter;
+use LibraryMaintain::{
+	Identity::{Capture, Fingerprint},
+	Query::{Build, Input},
+};
+use Store::Inventory::Query::Database;

@@ -1,9 +1,5 @@
 //! # Test::Oracle::Config::Fixture: A module carrying every declaration kind, one same-file base, two external
 
-use std::path::Path;
-
-use LibraryMaintain::Oracle;
-
 /// A module carrying every declaration kind, one same-file base, two external
 /// heritage names, a proxy binding, two imports and two export forms.
 /// Deliberately unindented, so an assertion can name a byte offset.
@@ -57,3 +53,7 @@ export { Uri };
 export default Client;
 
 ";
+
+use std::path::Path;
+
+use LibraryMaintain::Oracle;

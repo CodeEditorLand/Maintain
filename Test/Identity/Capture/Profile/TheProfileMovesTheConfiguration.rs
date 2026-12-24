@@ -1,22 +1,5 @@
 //! # Test::Identity::Capture::Profile::TheProfileMovesTheConfiguration: Assert changing the profile and optimisation level moves the configuration
 
-use std::cell::RefCell;
-
-use Identity::{
-	Capture,
-	Configuration,
-	Coverage,
-	Dependency,
-	Digest,
-	Error,
-	Fingerprint,
-	Inventory,
-	Profile,
-	Schema,
-	Snapshot,
-	Struct,
-};
-
 /// Assert changing the profile and optimisation level moves the configuration
 /// digest and fingerprint but not the revision.
 #[test]
@@ -41,3 +24,20 @@ fn Fn() {
 
 	assert_eq!(Release.Revision.Digest(), Debug.Revision.Digest());
 }
+
+use std::cell::RefCell;
+
+use Identity::{
+	Capture,
+	Configuration,
+	Coverage,
+	Dependency,
+	Digest,
+	Error,
+	Fingerprint,
+	Inventory,
+	Profile,
+	Schema,
+	Snapshot,
+	Struct,
+};

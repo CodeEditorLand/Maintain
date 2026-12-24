@@ -13,12 +13,6 @@
 //!   `Compositional::Environment::Resolve::Resolve_Map::Fn` owns the file order and strict
 //!   parser.
 
-use std::path::Path;
-
-use bbtree::unsync::BBTreeMap;
-
-use crate::Runtime::Error::Result::Type;
-
 /// Read every `.env.Land*` file and resolve one environment.
 ///
 /// # Errors
@@ -31,3 +25,9 @@ pub fn Fn(LandRoot:&Path) -> Type<BBTreeMap<String, String>> {
 		crate::Codegen::Product::Production::Fn(),
 	)
 }
+
+use std::path::Path;
+
+use bbtree::unsync::BBTreeMap;
+
+use crate::Runtime::Error::Result::Type;

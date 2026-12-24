@@ -1,5 +1,8 @@
 //! # Build::Transaction::Mountain::Pipeline::Generated: The Rest-derived directory the generated tables are written to.
 
+/// The Rest-derived directory the generated tables are written to.
+pub(crate) fn Fn() -> PathBuf { PathBuf::from(SourceGeneratedRoot) }
+
 use std::path::{Path, PathBuf};
 
 use Compositional::Build::Build::Struct as Build;
@@ -28,6 +31,3 @@ use crate::Build::Transaction::Mountain::Registry::SettleRegistries::Fn as Settl
 use crate::Build::Transaction::Mountain::Tauri::Configure_Tauri::Fn as Configure_Tauri;
 use crate::Build::Transaction::Mountain::Tauri::Ensure_Extensions_Manifest::Fn as Ensure_Extensions_Manifest;
 use crate::Build::Transaction::Mountain::Tauri;
-
-/// The Rest-derived directory the generated tables are written to.
-pub(crate) fn Fn() -> PathBuf { PathBuf::from(SourceGeneratedRoot) }

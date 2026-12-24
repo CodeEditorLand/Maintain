@@ -20,8 +20,6 @@
 //! Implementation detail: `Key::Const` and `Tracked::Const` are private
 //! constants used only by `Fn`.
 
-use crate::Runtime::Error::{Enum, Result::Type};
-
 pub mod Mark;
 
 pub mod Key;
@@ -68,3 +66,5 @@ pub fn Fn(Target:&crate::Repository::Struct, DryRun:bool) -> Type<String> {
 		Mark::Fn(&Folder)
 	))
 }
+
+use crate::Runtime::Error::{Enum, Result::Type};

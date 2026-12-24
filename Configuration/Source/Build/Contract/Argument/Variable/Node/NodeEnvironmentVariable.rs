@@ -1,5 +1,8 @@
 //! # Build::Contract::Argument::Variable::Node::NodeEnvironmentVariable: The variable naming the Node.js environment.
 
+/// The variable naming the Node.js environment.
+pub(crate) const Const:&str = "NODE_ENV";
+
 use clap::Parser;
 
 use crate::Build::{
@@ -29,6 +32,3 @@ use crate::Build::Contract::Argument::Variable::Build::CompilerEnvironmentVariab
 use crate::Build::Contract::Argument::Variable::Build::CargoFeaturesEnvironmentVariable::Const as CargoFeaturesEnvironmentVariable;
 use crate::Build::Contract::Argument::Variable::Build::DependencyEnvironmentVariable::Const as DependencyEnvironmentVariable;
 use crate::Build::Contract::Argument::Variable::Node::NodeVersionEnvironmentVariable::Const as NodeVersionEnvironmentVariable;
-
-/// The variable naming the Node.js environment.
-pub(crate) const Const:&str = "NODE_ENV";

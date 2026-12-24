@@ -23,13 +23,6 @@
 //!
 //! Implementation detail: `Batch::Const` is the chunk size, used only by `Fn`.
 
-use std::{
-	path::{Path, PathBuf},
-	sync::Arc,
-};
-
-use crate::Runtime::{Command, Error::Result::Type, Pool};
-
 mod Batch;
 
 /// Format every Python file in one tree.
@@ -88,3 +81,10 @@ pub fn Fn(LandRoot:&Path, Paths:&[PathBuf]) -> Type<()> {
 
 	Ok(())
 }
+
+use std::{
+	path::{Path, PathBuf},
+	sync::Arc,
+};
+
+use crate::Runtime::{Command, Error::Result::Type, Pool};

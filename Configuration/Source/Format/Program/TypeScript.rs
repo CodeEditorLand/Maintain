@@ -31,13 +31,6 @@
 //! Implementation detail: `Budget::Const` is the per-call path-character budget, used
 //! only by `Chunk::Fn`.
 
-use std::{
-	path::{Path, PathBuf},
-	sync::Arc,
-};
-
-use crate::Runtime::{Command, Error::Result::Type, Pool};
-
 mod Budget;
 
 mod Chunk;
@@ -89,3 +82,10 @@ pub fn Fn(LandRoot:&Path, Paths:&[PathBuf]) -> Type<()> {
 
 	Ok(())
 }
+
+use std::{
+	path::{Path, PathBuf},
+	sync::Arc,
+};
+
+use crate::Runtime::{Command, Error::Result::Type, Pool};

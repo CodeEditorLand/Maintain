@@ -8,8 +8,6 @@
 //!
 //! - One leaf of `Oracle::Scan`; the parent module owns the shared contract.
 
-use serde::Serialize;
-
 /// A file a corpus scan did not report.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize)]
 pub struct Struct {
@@ -19,3 +17,5 @@ pub struct Struct {
 	/// Why the file was not reported.
 	pub Reason:String,
 }
+
+use serde::Serialize;

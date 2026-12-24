@@ -1,5 +1,16 @@
 //! # Build::Resolution::Variant::Resolution::Default_Profile: The default build profile for a shell variant.
 
+/// The default build profile for a shell variant.
+pub fn Fn(Shell:&str) -> String {
+	match Shell {
+		"Browser" | "BrowserProxy" | "Node" => "debug".to_string(),
+
+		"Electron" => "debug-electron".to_string(),
+
+		_ => "debug-mountain".to_string(),
+	}
+}
+
 use std::path::{Path, PathBuf};
 use bbtree::unsync::BBTreeMap;
 use crate::Runtime::Error::{Enum, Result::Type};
@@ -26,14 +37,3 @@ use crate::Build::Resolution::Variant::Shell::Apply_Shell::Fn as Apply_Shell;
 use crate::Build::Resolution::Variant::Shell::Workbench_Entry::Fn as Workbench_Entry;
 use crate::Build::Resolution::Variant::Shell::Shell_Page::Fn as Shell_Page;
 use crate::Build::Resolution::Variant::Shell::Digest_Of::Fn as Digest_Of;
-
-/// The default build profile for a shell variant.
-pub fn Fn(Shell:&str) -> String {
-	match Shell {
-		"Browser" | "BrowserProxy" | "Node" => "debug".to_string(),
-
-		"Electron" => "debug-electron".to_string(),
-
-		_ => "debug-mountain".to_string(),
-	}
-}

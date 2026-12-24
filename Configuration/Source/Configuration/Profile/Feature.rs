@@ -16,10 +16,6 @@
 //! - Does not check that `Name` exists; an unknown name yields the declared
 //!   defaults.
 
-use std::collections::HashMap;
-
-use crate::Configuration::Struct;
-
 /// Resolve the feature flags one profile contributes.
 pub fn Fn(Config:&Struct, Name:&str) -> HashMap<String, bool> {
 	let mut Flags:HashMap<String, bool> = HashMap::new();
@@ -52,3 +48,7 @@ pub fn Fn(Config:&Struct, Name:&str) -> HashMap<String, bool> {
 
 	Flags
 }
+
+use std::collections::HashMap;
+
+use crate::Configuration::Struct;

@@ -14,12 +14,6 @@
 //! - Does not verify an artefact's bytes against its recorded digest; it
 //!   returns the store row.
 
-use std::path::Path;
-
-use crate::Knowledge::Record;
-
-use super::Row;
-
 /// Read every artefact record, or only one Element's.
 ///
 /// # Errors
@@ -58,3 +52,9 @@ pub fn Fn(
 
 	Ok(Out)
 }
+
+use std::path::Path;
+
+use crate::Knowledge::Record;
+
+use super::Row;

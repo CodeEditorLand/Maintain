@@ -29,15 +29,6 @@
 //! Because: a vendored upstream (`rollup/rollup`, `tc39/test262`) is not ours,
 //! so the owner decides whether the remote is named `Source` or `Parent`.
 
-use std::path::Path;
-
-use Evidential::Record::Word::Enum::Enum as Word;
-
-use crate::Runtime::{
-	Error::{Enum, Result::Type},
-	Report,
-};
-
 pub mod Adopt;
 
 pub mod Held;
@@ -239,3 +230,12 @@ pub fn Fn(Root:&Path, Whole:bool, DryRun:bool) -> Type<()> {
 
 	Ok(())
 }
+
+use std::path::Path;
+
+use Evidential::Record::Word::Enum::Enum as Word;
+
+use crate::Runtime::{
+	Error::{Enum, Result::Type},
+	Report,
+};

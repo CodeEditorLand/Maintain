@@ -23,15 +23,6 @@
 //! Implementation detail: `Walk::Fn::Fn`, `Cap::Const` and `Counts::Struct` are
 //! used by `Fn` alone.
 
-use std::path::Path;
-
-use Evidential::Record::Word::Enum::Enum as Word;
-
-use crate::Runtime::{
-	Error::{Enum, Result::Type},
-	Report,
-};
-
 pub mod Cap;
 
 pub mod Counts;
@@ -74,3 +65,12 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> Type<()> {
 
 	Ok(())
 }
+
+use std::path::Path;
+
+use Evidential::Record::Word::Enum::Enum as Word;
+
+use crate::Runtime::{
+	Error::{Enum, Result::Type},
+	Report,
+};

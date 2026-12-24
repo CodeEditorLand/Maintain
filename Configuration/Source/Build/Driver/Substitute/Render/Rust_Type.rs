@@ -1,5 +1,22 @@
 //! # Build::Driver::Substitute::Render::Rust_Type: Map a lowered field type name to its Rust type.
 
+/// Map a lowered field type name to its Rust type.
+pub(crate) fn Fn(Name:&str) -> String {
+	match Name {
+		"U32" => String::from("u32"),
+
+		"U64" => String::from("u64"),
+
+		"I32" => String::from("i32"),
+
+		"Bool" => String::from("bool"),
+
+		"String" => String::from("String"),
+
+		Other => Other.to_string(),
+	}
+}
+
 use std::path::PathBuf;
 use bbtree::unsync::BBTreeMap;
 use crate::Build::Driver::Procedure::{Handler::Type as Handler, Outcome::Struct as Outcome};
@@ -21,20 +38,3 @@ use crate::Build::Driver::Substitute::Hook::Settle::Fn as Settle;
 use crate::Build::Driver::Substitute::Pipeline::Handler_For::Fn as Handler_For;
 use crate::Build::Driver::Substitute::Pipeline::Run::Fn as Run;
 use crate::Build::Driver::Substitute::Pipeline::CLI::Fn as CLI;
-
-/// Map a lowered field type name to its Rust type.
-pub(crate) fn Fn(Name:&str) -> String {
-	match Name {
-		"U32" => String::from("u32"),
-
-		"U64" => String::from("u64"),
-
-		"I32" => String::from("i32"),
-
-		"Bool" => String::from("bool"),
-
-		"String" => String::from("String"),
-
-		Other => Other.to_string(),
-	}
-}

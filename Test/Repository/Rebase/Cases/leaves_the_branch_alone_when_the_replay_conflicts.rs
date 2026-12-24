@@ -1,10 +1,5 @@
 //! # Test::Repository::Rebase::Cases::leaves_the_branch_alone_when_the_replay_conflicts: Assert a conflicting replay leaves `Integration` at its old tip and the
 
-use std::{
-	fs,
-	path::{Path, PathBuf},
-};
-
 /// Assert a conflicting replay leaves `Integration` at its old tip and the
 /// repository clean.
 #[test]
@@ -40,3 +35,8 @@ fn Fn() {
 
 	let _ = fs::remove_dir_all(&At);
 }
+
+use std::{
+	fs,
+	path::{Path, PathBuf},
+};

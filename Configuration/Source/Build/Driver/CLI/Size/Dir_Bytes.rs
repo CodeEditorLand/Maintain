@@ -1,5 +1,22 @@
 //! # Build::Driver::CLI::Size::Dir_Bytes: Total bytes of a file or a tree.
 
+/// Total bytes of a file or a tree.
+pub(crate) fn Fn(At:&std::path::Path) -> std::io::Result<u64> {
+	let Meta = std::fs::metadata(At)?;
+
+	if Meta.is_file() {
+		return Ok(Meta.len());
+	}
+
+	let mut Total = 0u64;
+
+	for Entry in std::fs::read_dir(At)? {
+		Total += Dir_Bytes(&Entry?.path()).unwrap_or(0);
+	}
+
+	Ok(Total)
+}
+
 use std::{collections::HashMap, path::PathBuf};
 use colored::Colorize;
 use crate::{
@@ -35,20 +52,3 @@ use crate::Build::Driver::CLI::Stage::Stage_Sidecar::Fn as Stage_Sidecar;
 use crate::Build::Driver::CLI::Stage::TauriConfigOverride::Fn as TauriConfigOverride;
 use crate::Build::Driver::CLI::Resolve::Route_Profiles::Fn as Route_Profiles;
 use crate::Build::Driver::CLI::Resolve::Route_Show::Fn as Route_Show;
-
-/// Total bytes of a file or a tree.
-pub(crate) fn Fn(At:&std::path::Path) -> std::io::Result<u64> {
-	let Meta = std::fs::metadata(At)?;
-
-	if Meta.is_file() {
-		return Ok(Meta.len());
-	}
-
-	let mut Total = 0u64;
-
-	for Entry in std::fs::read_dir(At)? {
-		Total += Dir_Bytes(&Entry?.path()).unwrap_or(0);
-	}
-
-	Ok(Total)
-}

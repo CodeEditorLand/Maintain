@@ -12,8 +12,6 @@
 //! - Does not prove the handler returns `null` at runtime; the row records the
 //!   syntactic acknowledgement call site only.
 
-use serde::{Deserialize, Serialize};
-
 /// One intentional null acknowledgement call site.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct Struct {
@@ -23,3 +21,5 @@ pub struct Struct {
 	/// The source file path relative to the Land root.
 	pub File:String,
 }
+
+use serde::{Deserialize, Serialize};

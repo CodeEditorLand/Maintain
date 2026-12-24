@@ -12,10 +12,6 @@
 //! - Does not classify, retry or render a failure; callers own handling.
 //! - A failure is a value; this type never panics or exits the process.
 
-use std::{io, path::PathBuf};
-
-use thiserror::Error;
-
 /// Every way a development run can fail.
 #[derive(Debug, Error)]
 pub enum Enum {
@@ -103,3 +99,7 @@ pub mod Result {
 	/// The result every fallible run step returns.
 	pub type Type<T> = std::result::Result<T, super::Enum>;
 }
+
+use std::{io, path::PathBuf};
+
+use thiserror::Error;

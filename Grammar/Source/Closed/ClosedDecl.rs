@@ -8,8 +8,6 @@
 //!
 //! - One leaf of `Grammar::Closed`; the parent module owns the shared contract.
 
-use super::FormClass::Struct as FormClass;
-
 pub(crate) mod Parse;
 
 /// One `Closed_Forms!` declaration: every class, in source order.
@@ -17,3 +15,5 @@ pub(crate) struct Struct {
 	/// The declared classes, in source order.
 	pub(crate) Forms:Vec<FormClass>,
 }
+
+use super::FormClass::Struct as FormClass;

@@ -9,14 +9,6 @@
 //! - One leaf of `Derive::SkyChannel::Extract::Emit::Resolve`; the parent
 //!   module owns the shared contract.
 
-use bbtree::unsync::BBTreeMap;
-
-use crate::Derive::Channel::Project::Event;
-use crate::Derive::SkyChannel::Extract::Emit::Resolve::Format_Expression::Fn as Format_Expression;
-use crate::Derive::SkyChannel::Extract::Emit::Resolve::Resolve_Expression::Fn as Resolve_Expression;
-use crate::Derive::SkyChannel::Extract::Emit::Resolve::Same::Fn as Same;
-use crate::Derive::SkyChannel::Extract::Emit::Target::Enum;
-
 /// The channel target an expression resolves to, when it resolves.
 pub(crate) fn Fn(
 	Expression:&syn::Expr,
@@ -167,3 +159,11 @@ pub(crate) fn Fn(
 		_ => None,
 	}
 }
+
+use bbtree::unsync::BBTreeMap;
+
+use crate::Derive::Channel::Project::Event;
+use crate::Derive::SkyChannel::Extract::Emit::Resolve::Format_Expression::Fn as Format_Expression;
+use crate::Derive::SkyChannel::Extract::Emit::Resolve::Resolve_Expression::Fn as Resolve_Expression;
+use crate::Derive::SkyChannel::Extract::Emit::Resolve::Same::Fn as Same;
+use crate::Derive::SkyChannel::Extract::Emit::Target::Enum;

@@ -1,22 +1,5 @@
 //! # Test::Identity::Capture::Snapshot::TheReaderAsksOnlyForTheDeclaredNames: Assert the reader asks for exactly the environment names the inventory
 
-use std::cell::RefCell;
-
-use Identity::{
-	Capture,
-	Configuration,
-	Coverage,
-	Dependency,
-	Digest,
-	Error,
-	Fingerprint,
-	Inventory,
-	Profile,
-	Schema,
-	Snapshot,
-	Struct,
-};
-
 /// Assert the reader asks for exactly the environment names the inventory
 /// declares.
 #[test]
@@ -50,3 +33,20 @@ fn Fn() {
 		"the reader asks for exactly the declared names"
 	);
 }
+
+use std::cell::RefCell;
+
+use Identity::{
+	Capture,
+	Configuration,
+	Coverage,
+	Dependency,
+	Digest,
+	Error,
+	Fingerprint,
+	Inventory,
+	Profile,
+	Schema,
+	Snapshot,
+	Struct,
+};

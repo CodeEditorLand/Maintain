@@ -1,5 +1,17 @@
 //! # Build::Driver::Export::Pipeline::Run: Fold the export plan through `Store::Workflow::Procedure::Advance::Fn`: one handler call
 
+/// Fold the export plan through `Store::Workflow::Procedure::Advance::Fn`: one handler call
+/// per step in order, `Ran` on `Ok`, `Refused` plus a stop on `Err`. Returns
+/// the steps folded so far and the first refusal, or `Ok(())` when every step
+/// ran.
+pub fn Fn(
+	Plan:&[Store::Workflow::Step::Type],
+
+	Context:&Context,
+) -> (Vec<Store::Workflow::Step::Type>, Result<(), String>) {
+	crate::Build::Driver::Procedure::Run::Fn(Plan, Context, Handler_For, "export")
+}
+
 use std::{collections::HashMap, path::PathBuf};
 use crate::Build::Driver::Procedure::{Handler::Type as Handler, Outcome::Struct as Outcome};
 
@@ -28,15 +40,3 @@ use crate::Build::Driver::Export::Store::Refresh_Store::Fn as Refresh_Store;
 use crate::Build::Driver::Export::Hook::Verify::Fn as Verify;
 use crate::Build::Driver::Export::Hook::Settle::Fn as Settle;
 use crate::Build::Driver::Export::Pipeline::Handler_For::Fn as Handler_For;
-
-/// Fold the export plan through `Store::Workflow::Procedure::Advance::Fn`: one handler call
-/// per step in order, `Ran` on `Ok`, `Refused` plus a stop on `Err`. Returns
-/// the steps folded so far and the first refusal, or `Ok(())` when every step
-/// ran.
-pub fn Fn(
-	Plan:&[Store::Workflow::Step::Type],
-
-	Context:&Context,
-) -> (Vec<Store::Workflow::Step::Type>, Result<(), String>) {
-	crate::Build::Driver::Procedure::Run::Fn(Plan, Context, Handler_For, "export")
-}

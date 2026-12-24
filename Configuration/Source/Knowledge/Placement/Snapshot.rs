@@ -1,7 +1,5 @@
 //! # Knowledge::Placement::Snapshot: copy the store to a sibling snapshot path
 
-use std::path::{Path, PathBuf};
-
 /// Copy the store to a sibling snapshot path so it can be read while another
 /// process holds the write lock; returns the snapshot path.
 pub(in crate::Knowledge::Cycle::Placement) fn Fn(
@@ -28,3 +26,5 @@ pub(in crate::Knowledge::Cycle::Placement) fn Fn(
 
 	Ok(At)
 }
+
+use std::path::{Path, PathBuf};

@@ -10,12 +10,6 @@
 //! - One leaf of `Intake::Record::Client`; the parent module owns the shared
 //!   contract.
 
-use std::env;
-
-use crate::Contract::Result::Type as Result;
-
-use super::Struct;
-
 impl Struct {
 	/// Read the construction configuration from the environment.
 	///
@@ -99,3 +93,9 @@ impl Struct {
 		}))
 	}
 }
+
+use std::env;
+
+use crate::Contract::Result::Type as Result;
+
+use super::Struct;

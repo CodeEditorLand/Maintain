@@ -9,23 +9,6 @@
 //! - One leaf of `Derive::Reverse::Sender`; the parent module owns the shared
 //!   contract.
 
-use std::{
-	collections::BTreeMap,
-	path::{Path, PathBuf},
-};
-
-use crate::Derive::Reverse::Sender::Found::Struct as Found;
-use crate::Derive::Reverse::Sender::Patterns::Struct as Patterns;
-use crate::Derive::Reverse::Sender::Resolve::Add::Fn as Add;
-use crate::Derive::Reverse::Sender::Resolve::Resolve_Method_Expr::Fn as Resolve_Method_Expr;
-use crate::Derive::Reverse::Sender::Resolve::Resolve_Prefix::Fn as Resolve_Prefix;
-use crate::Derive::Reverse::Sender::Scan::Find_Calls::Fn as Find_Calls;
-use crate::Derive::Reverse::Sender::Scan::Mountain::Const as Mountain;
-use crate::Derive::Reverse::Sender::Scan::Relative::Fn as Relative;
-use crate::Derive::Reverse::Sender::Scan::Strip_Comments::Fn as Strip_Comments;
-use crate::Derive::Reverse::Sender::Scan::Walk::Fn as Walk;
-use crate::Runtime::Error::{Enum, Result::Type};
-
 /// Collect every reverse sender key in the Mountain source tree.
 ///
 /// # Errors
@@ -179,7 +162,7 @@ pub fn Fn(LandRoot:&Path) -> Type<Found> {
 			}
 		}
 
-		if Relative == "Environment/FileSystemProvider/Bridge.rs" {
+		if Relative.contains("FileSystemProvider/Bridge") {
 			for Each in Patterns.Fs.find_iter(&Text) {
 				let Method = Each.as_str().trim_matches('"');
 
@@ -202,3 +185,20 @@ pub fn Fn(LandRoot:&Path) -> Type<Found> {
 
 	Ok(Out)
 }
+
+use std::{
+	collections::BTreeMap,
+	path::{Path, PathBuf},
+};
+
+use crate::Derive::Reverse::Sender::Found::Struct as Found;
+use crate::Derive::Reverse::Sender::Patterns::Struct as Patterns;
+use crate::Derive::Reverse::Sender::Resolve::Add::Fn as Add;
+use crate::Derive::Reverse::Sender::Resolve::Resolve_Method_Expr::Fn as Resolve_Method_Expr;
+use crate::Derive::Reverse::Sender::Resolve::Resolve_Prefix::Fn as Resolve_Prefix;
+use crate::Derive::Reverse::Sender::Scan::Find_Calls::Fn as Find_Calls;
+use crate::Derive::Reverse::Sender::Scan::Mountain::Const as Mountain;
+use crate::Derive::Reverse::Sender::Scan::Relative::Fn as Relative;
+use crate::Derive::Reverse::Sender::Scan::Strip_Comments::Fn as Strip_Comments;
+use crate::Derive::Reverse::Sender::Scan::Walk::Fn as Walk;
+use crate::Runtime::Error::{Enum, Result::Type};

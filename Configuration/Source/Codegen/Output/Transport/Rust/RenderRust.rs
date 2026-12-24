@@ -19,8 +19,6 @@
 //!   vectors; only the classified rows are a const table.
 //! - Does not validate the rendered Rust; `Run::Fn` parses it with `syn`.
 
-use crate::Derive::Transport::Project;
-
 /// Render the generated Rust manifest module.
 pub fn Fn(Model:&Project::Model::Struct) -> String {
 	let mut Out =
@@ -111,3 +109,5 @@ pub fn Fn(Model:&Project::Model::Struct) -> String {
 
 	Out
 }
+
+use crate::Derive::Transport::Project;

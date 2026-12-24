@@ -8,10 +8,10 @@
 //!
 //! - One leaf of `Derive::Relay::Source::Routes`; the parent module owns the shared contract.
 
-use std::collections::BTreeSet;
-
 /// Collect every string literal of one expression.
 pub(crate) struct Struct(pub(crate) BTreeSet<String>);
 
 #[path = "Literals/ImplVisit.rs"]
 pub mod ImplVisit;
+
+use std::collections::BTreeSet;

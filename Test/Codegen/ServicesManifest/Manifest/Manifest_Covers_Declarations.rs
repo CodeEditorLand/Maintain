@@ -1,9 +1,5 @@
 //! # Test::Codegen::ServicesManifest::Manifest::Manifest_Covers_Declarations: The manifest rows and the committed declarations name the same interfaces
 
-use std::collections::BTreeSet;
-
-use LibraryMaintain::{Codegen::Generator::Services, Gate, Runtime::Root};
-
 /// The manifest rows and the committed declarations name the same interfaces
 /// and bag keys exactly once.
 #[test]
@@ -74,3 +70,7 @@ fn Fn() {
 		"derived rows"
 	);
 }
+
+use std::collections::BTreeSet;
+
+use LibraryMaintain::{Codegen::Generator::Services, Gate, Runtime::Root};

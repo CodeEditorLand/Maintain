@@ -1,10 +1,5 @@
 //! # Test::Repository::Save::Support::Opened: A repository with a committer identity and no upstream.
 
-use std::{
-	fs,
-	path::{Path, PathBuf},
-};
-
 /// A repository with a committer identity and no upstream.
 pub(crate) fn Fn(At:&Path) -> git2::Repository {
 	let Handle = git2::Repository::init(At).expect("init");
@@ -19,3 +14,8 @@ pub(crate) fn Fn(At:&Path) -> git2::Repository {
 
 	Handle
 }
+
+use std::{
+	fs,
+	path::{Path, PathBuf},
+};

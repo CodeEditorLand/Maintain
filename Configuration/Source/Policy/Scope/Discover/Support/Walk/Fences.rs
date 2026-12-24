@@ -8,12 +8,6 @@
 //!
 //! - One leaf of `Policy::Scope::Discover`; the parent module owns the shared contract.
 
-use prun::Crawl::{
-	self,
-	Entry::Struct as Entry,
-	Request::{Respect, Struct as Request},
-};
-
 pub mod Fn;
 
 pub mod Enter;
@@ -29,3 +23,9 @@ pub struct Struct {
 	/// The vendored roots a write may reach, when it may.
 	Repos:Vec<String>,
 }
+
+use prun::Crawl::{
+	self,
+	Entry::Struct as Entry,
+	Request::{Respect, Struct as Request},
+};

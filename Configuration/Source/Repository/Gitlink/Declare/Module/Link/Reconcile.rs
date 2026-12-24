@@ -1,20 +1,5 @@
 //! # Repository::Gitlink::Declare::Module::Link::Reconcile: Add a section for every index gitlink the file does not declare, returning
 
-use std::{
-	collections::VecDeque,
-	fs,
-	path::{Path, PathBuf},
-};
-
-use bbtree::unsync::BBTreeSet;
-use Evidential::Record::Word::Enum::Enum as Word;
-
-use crate::Runtime::{
-	Error::{Enum, Result::Type},
-	Pool,
-	Report,
-};
-
 /// Add a section for every index gitlink the file does not declare, returning
 /// the added paths and warnings.
 pub(crate) fn Fn(
@@ -98,3 +83,18 @@ pub(crate) fn Fn(
 
 	Ok((Added, Warnings))
 }
+
+use std::{
+	collections::VecDeque,
+	fs,
+	path::{Path, PathBuf},
+};
+
+use bbtree::unsync::BBTreeSet;
+use Evidential::Record::Word::Enum::Enum as Word;
+
+use crate::Runtime::{
+	Error::{Enum, Result::Type},
+	Pool,
+	Report,
+};

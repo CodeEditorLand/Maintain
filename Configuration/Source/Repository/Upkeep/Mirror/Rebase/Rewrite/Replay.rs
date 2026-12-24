@@ -1,11 +1,5 @@
 //! # Repository::Upkeep::Mirror::Rebase::Rewrite::Replay: Rebuild `Patch` on top of `Onto` commit by commit, then move it there.
 
-use std::path::Path;
-
-use Evidential::Record::Word::Enum::Enum as Word;
-
-use crate::Runtime::{Error::Result::Type, Report};
-
 /// Rebuild `Patch` on top of `Onto` commit by commit, then move it there.
 pub(crate) fn Fn(
 	Handle:&git2::Repository,
@@ -91,3 +85,9 @@ pub(crate) fn Fn(
 
 	crate::Repository::Upkeep::Mirror::Rebase::Rewrite::Move::Fn(Handle, Target, Base)
 }
+
+use std::path::Path;
+
+use Evidential::Record::Word::Enum::Enum as Word;
+
+use crate::Runtime::{Error::Result::Type, Report};

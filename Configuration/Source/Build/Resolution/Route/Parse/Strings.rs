@@ -1,5 +1,38 @@
 //! # Build::Resolution::Route::Parse::Strings: Extract every quoted string in order.
 
+/// Extract every quoted string in order.
+pub(crate) fn Fn(Text:&str) -> Vec<String> {
+	let mut Out:Vec<String> = Vec::new();
+
+	let mut Chars = Text.chars().peekable();
+
+	while let Some(Char) = Chars.next() {
+		if Char != '"' {
+			continue;
+		}
+
+		let mut Value = String::new();
+
+		while let Some(Next) = Chars.next() {
+			match Next {
+				'\\' => {
+					if let Some(Escaped) = Chars.next() {
+						Value.push(Escaped);
+					}
+				},
+
+				'"' => break,
+
+				_ => Value.push(Next),
+			}
+		}
+
+		Out.push(Value);
+	}
+
+	Out
+}
+
 use std::{path::Path, sync::OnceLock};
 use crate::Runtime::Error::{Enum, Result::Type};
 
@@ -39,36 +72,3 @@ use crate::Build::Resolution::Route::Overlay::All_Overlays::Fn as All_Overlays;
 use crate::Build::Resolution::Route::Output::Env_Pairs::Fn as Env_Pairs;
 use crate::Build::Resolution::Route::Output::Summary::Fn as Summary;
 use crate::Build::Resolution::Route::Parse::Tables::Fn as Tables;
-
-/// Extract every quoted string in order.
-pub(crate) fn Fn(Text:&str) -> Vec<String> {
-	let mut Out:Vec<String> = Vec::new();
-
-	let mut Chars = Text.chars().peekable();
-
-	while let Some(Char) = Chars.next() {
-		if Char != '"' {
-			continue;
-		}
-
-		let mut Value = String::new();
-
-		while let Some(Next) = Chars.next() {
-			match Next {
-				'\\' => {
-					if let Some(Escaped) = Chars.next() {
-						Value.push(Escaped);
-					}
-				},
-
-				'"' => break,
-
-				_ => Value.push(Next),
-			}
-		}
-
-		Out.push(Value);
-	}
-
-	Out
-}

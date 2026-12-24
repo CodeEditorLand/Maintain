@@ -1,11 +1,5 @@
 //! # Test::Knowledge::Reconcile::Projection::UnverifiedArtifact: A receipt whose artifact is absent is unverified, not accepted.
 
-use std::path::{Path, PathBuf};
-
-use Identity::{Digest, Profile};
-use LibraryMaintain::Knowledge::{Database, Export, Reader, Reconcile, Record, Scope};
-use Tabular::Storage::Table;
-
 /// A receipt whose artifact is absent is unverified, not accepted.
 #[test]
 fn Fn() {
@@ -27,3 +21,9 @@ fn Fn() {
 
 	let _ = std::fs::remove_dir_all(&Each);
 }
+
+use std::path::{Path, PathBuf};
+
+use Identity::{Digest, Profile};
+use LibraryMaintain::Knowledge::{Database, Export, Reader, Reconcile, Record, Scope};
+use Tabular::Storage::Table;

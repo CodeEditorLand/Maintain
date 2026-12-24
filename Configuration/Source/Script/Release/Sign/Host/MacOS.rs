@@ -1,15 +1,5 @@
 //! # Script::Release::Sign::Host::MacOS: The macOS signing flow: entitlements, Air copy, `xattr`, `codesign` and
 
-use std::{
-	fs,
-	path::{Path, PathBuf},
-};
-
-use crate::Runtime::{
-	Command,
-	Error::{Enum, Result::Type},
-};
-
 /// The macOS signing flow: entitlements, Air copy, `xattr`, `codesign` and
 /// verification.
 pub(crate) fn Fn(
@@ -135,3 +125,13 @@ pub(crate) fn Fn(
 
 	Ok(())
 }
+
+use std::{
+	fs,
+	path::{Path, PathBuf},
+};
+
+use crate::Runtime::{
+	Command,
+	Error::{Enum, Result::Type},
+};

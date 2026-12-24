@@ -1,5 +1,8 @@
 //! # Build::Transaction::Process::IDDelimiter: The separator of the bundle identifier.
 
+/// The separator of the bundle identifier.
+pub(crate) const Const:&str = ".";
+
 use std::{
 	env,
 	fs,
@@ -33,6 +36,3 @@ use crate::Build::Transaction::Process::PlistFile::Const as PlistFile;
 use crate::Build::Transaction::Process::NameDelimiter::Const as NameDelimiter;
 use crate::Build::Transaction::Process::ExternalBinNode::Fn as ExternalBinNode;
 use crate::Build::Transaction::Process::Fn as Fn;
-
-/// The separator of the bundle identifier.
-pub(crate) const Const:&str = ".";

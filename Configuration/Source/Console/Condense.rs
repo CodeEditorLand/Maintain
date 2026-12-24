@@ -22,8 +22,6 @@ mod Snapshot;
 
 mod Snapshot_Dir;
 
-use std::path::{Path, PathBuf};
-
 /// Regenerate `Element`'s projections, record the changed ones.
 ///
 /// # Errors
@@ -112,3 +110,5 @@ pub fn Fn(Store:&Path, Element:&str, Predicate:&str) -> Result<(), String> {
 
 	Ok(())
 }
+
+use std::path::{Path, PathBuf};

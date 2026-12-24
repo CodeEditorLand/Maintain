@@ -8,12 +8,6 @@
 //!
 //! - One leaf of `Configuration::Profile::CLI::Merge`; the parent module owns the shared contract.
 
-use crate::{
-	Configuration,
-	Configuration::Profile::Struct as Profile,
-	Runtime::Error::{Enum, Result::Type},
-};
-
 /// Resolve a profile name, following an alias when the file has one.
 pub fn Fn(Name:&str, Config:&Configuration::Struct) -> String {
 	match &Config.CLI {
@@ -32,3 +26,9 @@ pub fn Fn(Name:&str, Config:&Configuration::Struct) -> String {
 
 	Name.to_string()
 }
+
+use crate::{
+	Configuration,
+	Configuration::Profile::Struct as Profile,
+	Runtime::Error::{Enum, Result::Type},
+};

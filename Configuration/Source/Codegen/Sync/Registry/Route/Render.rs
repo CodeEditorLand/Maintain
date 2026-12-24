@@ -14,13 +14,6 @@
 //!   call).
 //! - `MUST NOT` write; the caller owns the dry-run and write decision.
 
-use Syntactic::TypeScript::{
-	Machine::Entry::Run,
-	Model::Value::Enum as Value,
-};
-
-use crate::Runtime::Error::{Enum, Result::Type};
-
 /// Render the channel route metadata mirror as TypeScript.
 pub fn Fn(
 	Aliases:&[crate::Derive::Channel::Project::Alias::Struct],
@@ -102,3 +95,10 @@ pub fn Fn(
 		&Rendered,
 	)
 }
+
+use Syntactic::TypeScript::{
+	Machine::Entry::Run,
+	Model::Value::Enum as Value,
+};
+
+use crate::Runtime::Error::{Enum, Result::Type};

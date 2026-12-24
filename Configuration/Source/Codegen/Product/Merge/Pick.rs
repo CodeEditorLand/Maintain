@@ -9,8 +9,6 @@
 //!
 //! - Returns the fallback for an empty value.
 
-use bbtree::unsync::BBTreeMap;
-
 /// One value from the resolved environment, or the fallback.
 pub fn Fn<'a>(
 	Environment:&'a BBTreeMap<String, String>,
@@ -25,3 +23,5 @@ pub fn Fn<'a>(
 		_ => Fallback,
 	}
 }
+
+use bbtree::unsync::BBTreeMap;

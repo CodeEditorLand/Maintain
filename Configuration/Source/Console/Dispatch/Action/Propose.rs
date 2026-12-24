@@ -10,8 +10,6 @@
 //!
 //! - Owns one Console command arm; the dispatcher is `Console::Dispatch::Fn`.
 
-use std::path::Path;
-
 /// Append a Proposed candidate: propose <id> <subject> <kind> <gate>.
 pub(crate) fn Fn(
 	Path:&Path,
@@ -49,3 +47,5 @@ pub(crate) fn Fn(
 
 	Ok(())
 }
+
+use std::path::Path;

@@ -1,9 +1,5 @@
 //! # Test::Identity::Derivation::Cases::CoverageIsInTheKey: Assert changing a domain from `Complete` to `Partial` changes the fingerprint.
 
-use Identity::{Coverage, Fingerprint};
-
-use crate::Support::Record::Fn as Record;
-
 /// Assert changing a domain from `Complete` to `Partial` changes the
 /// fingerprint.
 #[test]
@@ -23,3 +19,7 @@ fn Fn() {
 		Fingerprint::Fn(&Base)
 	);
 }
+
+use Identity::{Coverage, Fingerprint};
+
+use crate::Support::Record::Fn as Record;

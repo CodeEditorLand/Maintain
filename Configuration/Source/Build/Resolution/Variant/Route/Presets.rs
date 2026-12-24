@@ -1,5 +1,9 @@
 //! # Build::Resolution::Variant::Route::Presets: Wind route presets (the `LandRoute` names other than `R1`..`R43`); owned by
 
+/// Wind route presets (the `LandRoute` names other than `R1`..`R43`); owned by
+/// `Build::Resolution::Route` and authored there until Wind's `RoutePresets` is a fact.
+pub const Const:&[&str] = crate::Build::Resolution::Route::Preset::Presets::Const;
+
 use std::path::{Path, PathBuf};
 use bbtree::unsync::BBTreeMap;
 use crate::Runtime::Error::{Enum, Result::Type};
@@ -26,7 +30,3 @@ use crate::Build::Resolution::Variant::Shell::Apply_Shell::Fn as Apply_Shell;
 use crate::Build::Resolution::Variant::Shell::Workbench_Entry::Fn as Workbench_Entry;
 use crate::Build::Resolution::Variant::Shell::Shell_Page::Fn as Shell_Page;
 use crate::Build::Resolution::Variant::Shell::Digest_Of::Fn as Digest_Of;
-
-/// Wind route presets (the `LandRoute` names other than `R1`..`R43`); owned by
-/// `Build::Resolution::Route` and authored there until Wind's `RoutePresets` is a fact.
-pub const Const:&[&str] = crate::Build::Resolution::Route::Preset::Presets::Const;

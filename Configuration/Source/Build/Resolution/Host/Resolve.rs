@@ -1,15 +1,5 @@
 //! # Build::Resolution::Host::Resolve: Resolve the host adapter, `frontendDist` and resource map for `Environment`.
 
-use bbtree::unsync::BBTreeMap;
-use crate::Runtime::Error::{Enum, Result::Type};
-
-use self::Fn as Resolve;
-use crate::Build::Resolution::Host::Resolution::Struct as Resolution;
-use crate::Build::Resolution::Host::Resource_Key::Fn as Resource_Key;
-use crate::Build::Resolution::Host::Workbench_Route::Fn as Workbench_Route;
-use crate::Build::Resolution::Host::Server_Entry::Fn as Server_Entry;
-use crate::Build::Resolution::Host::Needed::Fn as Needed;
-
 /// Resolve the host adapter, `frontendDist` and resource map for `Environment`.
 ///
 /// # Errors
@@ -118,3 +108,13 @@ pub fn Fn(
 
 	Ok(Resolution { Host:String::from(Host), FrontendDist, Resources })
 }
+
+use bbtree::unsync::BBTreeMap;
+use crate::Runtime::Error::{Enum, Result::Type};
+
+use self::Fn as Resolve;
+use crate::Build::Resolution::Host::Resolution::Struct as Resolution;
+use crate::Build::Resolution::Host::Resource_Key::Fn as Resource_Key;
+use crate::Build::Resolution::Host::Workbench_Route::Fn as Workbench_Route;
+use crate::Build::Resolution::Host::Server_Entry::Fn as Server_Entry;
+use crate::Build::Resolution::Host::Needed::Fn as Needed;

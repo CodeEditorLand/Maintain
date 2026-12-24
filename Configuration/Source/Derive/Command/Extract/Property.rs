@@ -8,14 +8,6 @@
 //!
 //! - One leaf of `Derive::Command::Extract`; the parent module owns the shared contract.
 
-use oxc_ast::ast;
-
-use crate::Derive::Command::Extract::Ident::Fn as Ident;
-
-use crate::Derive::Command::Extract::Text::Fn as Text;
-
-use crate::Derive::Command::Extract::Value::Fn as Value;
-
 /// One named property of an object literal.
 pub(crate) fn Fn<'a>(
 	Object:&'a ast::ObjectExpression<'a>,
@@ -52,3 +44,11 @@ pub(crate) fn Fn<'a>(
 
 	None
 }
+
+use oxc_ast::ast;
+
+use crate::Derive::Command::Extract::Ident::Fn as Ident;
+
+use crate::Derive::Command::Extract::Text::Fn as Text;
+
+use crate::Derive::Command::Extract::Value::Fn as Value;

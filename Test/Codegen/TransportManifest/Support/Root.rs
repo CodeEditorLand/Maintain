@@ -1,5 +1,10 @@
 //! # Test::Codegen::TransportManifest::Support::Root: The repository root (the Maintain package is `Element/Maintain`).
 
+/// The repository root (the Maintain package is `Element/Maintain`).
+pub(crate) fn Fn() -> PathBuf {
+	PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("..").join("..")
+}
+
 use std::{
 	collections::{BTreeMap, BTreeSet},
 	path::{Path, PathBuf},
@@ -26,8 +31,3 @@ use LibraryMaintain::{
 		Transport::{Extract, Policy, Project},
 	},
 };
-
-/// The repository root (the Maintain package is `Element/Maintain`).
-pub(crate) fn Fn() -> PathBuf {
-	PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("..").join("..")
-}

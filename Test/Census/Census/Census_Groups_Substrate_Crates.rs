@@ -1,9 +1,5 @@
 //! # Test::Census::Census::Census_Groups_Substrate_Crates: Assert `By_Crate` includes the crates below `Substrate/*`.
 
-use std::{fs, path::PathBuf};
-
-use LibraryMaintain::Census;
-
 /// Assert `By_Crate` includes the crates below `Substrate/*`.
 #[test]
 fn Fn() {
@@ -31,3 +27,7 @@ fn Fn() {
 
 	let _ = fs::remove_dir_all(&Path);
 }
+
+use std::{fs, path::PathBuf};
+
+use LibraryMaintain::Census;

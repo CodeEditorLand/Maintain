@@ -9,8 +9,6 @@
 //!
 //! - Reads the consumer directories from `Constants::Consumers::Const`.
 
-use std::path::{Path, PathBuf};
-
 /// Every path the projection is written to: the evidence copy and the
 /// consumer copy.
 pub fn Fn(LandRoot:&Path, Directory:&Path) -> Vec<PathBuf> {
@@ -22,3 +20,5 @@ pub fn Fn(LandRoot:&Path, Directory:&Path) -> Vec<PathBuf> {
 
 	Places
 }
+
+use std::path::{Path, PathBuf};

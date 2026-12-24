@@ -8,10 +8,10 @@
 //!
 //! - One leaf of `Derive::Editor::Lower::Contract::Refusal`; the parent module owns the shared contract.
 
-use crate::Derive::Editor::Lower::Contract::Refusal::Struct;
-
 impl std::fmt::Display for Struct {
 	fn fmt(&self, Formatter:&mut std::fmt::Formatter<'_>) -> std::fmt::Result {
 		write!(Formatter, "{}", self.Reason)
 	}
 }
+
+use crate::Derive::Editor::Lower::Contract::Refusal::Struct;

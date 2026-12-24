@@ -12,8 +12,6 @@
 //! - Does not parse `Methods`; the row may carry the `__Stub` sentinels
 //!   verbatim and the consumer's hydrator owns them.
 
-use serde::{Deserialize, Serialize};
-
 /// One declared channel stub row.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct Struct {
@@ -23,3 +21,5 @@ pub struct Struct {
 	/// The declared methods JSON, as the table's raw string spells it.
 	pub Methods:String,
 }
+
+use serde::{Deserialize, Serialize};

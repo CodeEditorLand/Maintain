@@ -8,20 +8,6 @@
 //!
 //! - One leaf of `Derive::IPC::Extract`; the parent module owns the shared contract.
 
-use crate::Derive::Editor::Parse;
-
-use crate::Derive::IPC::Project::Cancellation::Struct as Cancellation;
-use crate::Derive::IPC::Project::Operation::Struct as Operation;
-use crate::Derive::IPC::Project::Outcome::Struct as Outcome;
-use crate::Derive::IPC::Project::Parameter::Struct as Parameter;
-use crate::Derive::IPC::Project::Schema::Const as Schema;
-
-use crate::Derive::IPC::Extract::Request::Struct as Request;
-
-use crate::Derive::IPC::Extract::Extractor::Struct as Extractor;
-
-use crate::Derive::IPC::Extract::Constant::Fn as Constant;
-
 /// Extract one operation from one module.
 ///
 /// # Errors
@@ -40,3 +26,17 @@ pub fn Fn(Request:&Request<'_>) -> Result<Operation, Vec<String>> {
 		},
 	)
 }
+
+use crate::Derive::Editor::Parse;
+
+use crate::Derive::IPC::Project::Cancellation::Struct as Cancellation;
+use crate::Derive::IPC::Project::Operation::Struct as Operation;
+use crate::Derive::IPC::Project::Outcome::Struct as Outcome;
+use crate::Derive::IPC::Project::Parameter::Struct as Parameter;
+use crate::Derive::IPC::Project::Schema::Const as Schema;
+
+use crate::Derive::IPC::Extract::Request::Struct as Request;
+
+use crate::Derive::IPC::Extract::Extractor::Struct as Extractor;
+
+use crate::Derive::IPC::Extract::Constant::Fn as Constant;

@@ -8,18 +8,6 @@
 //!
 //! - One leaf of `Derive::DTO::Raw`; the parent module owns the shared contract.
 
-use syn::{
-	Attribute,
-	Fields,
-	GenericArgument,
-	Item,
-	Lit,
-	LitStr,
-	PathArguments,
-	Type,
-	parse::Parser as _,
-};
-
 /// One parsed wire pair of the `DefineTargets!` macro.
 pub(crate) struct Struct {
 	pub(crate) Variant:syn::Ident,
@@ -31,3 +19,15 @@ pub(crate) struct Struct {
 
 #[path = "Wire_Pair/ImplParse.rs"]
 pub mod ImplParse;
+
+use syn::{
+	Attribute,
+	Fields,
+	GenericArgument,
+	Item,
+	Lit,
+	LitStr,
+	PathArguments,
+	Type,
+	parse::Parser as _,
+};

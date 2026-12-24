@@ -8,8 +8,6 @@
 //!
 //! - One leaf of `Derive::Implementation::Record::State`; the parent module owns the shared contract.
 
-use serde::{Deserialize, Serialize};
-
 /// One completed change reflected by this ledger refresh.
 #[derive(Clone, Serialize)]
 pub struct Struct {
@@ -19,3 +17,5 @@ pub struct Struct {
 	/// What the completion changed in the ledger inputs.
 	pub Note:String,
 }
+
+use serde::{Deserialize, Serialize};

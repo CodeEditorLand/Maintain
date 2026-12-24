@@ -1,18 +1,5 @@
 //! # Update::Inventory::Tool::Install::Install: Install
 
-use std::path::Path;
-
-use bbtree::unsync::BBTreeMap;
-
-use crate::{
-	Runtime::{
-		Command,
-		Error::{Enum, Result::Type},
-		Pool,
-	},
-	Update::Inventory::Require::{Kind, Package, Status, Struct},
-};
-
 pub(crate) fn Fn(
 	Package:&Package::Struct,
 
@@ -66,3 +53,16 @@ pub(crate) fn Fn(
 		Kind::Enum::System => Ok(false),
 	}
 }
+
+use std::path::Path;
+
+use bbtree::unsync::BBTreeMap;
+
+use crate::{
+	Runtime::{
+		Command,
+		Error::{Enum, Result::Type},
+		Pool,
+	},
+	Update::Inventory::Require::{Kind, Package, Status, Struct},
+};

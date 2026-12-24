@@ -1,11 +1,7 @@
 //! # Test::TypeScriptValidation::Cases::Artifact_Verify_Uses_Tsrs_Gate: The Store `Artifact::Machine` Verify state fails a TypeScript artifact through the same tsrs gate.
 
-use crate::Support::Checked::Struct as Checked;
-
 #[test]
 fn Fn() {
-	use Store::Build::Generation::Artifact;
-
 	let At = "Element/Generated/ArtifactCheck.ts".to_string();
 
 	let mut Valid = Artifact::Machine::Struct::New(Checked, "");
@@ -41,4 +37,8 @@ fn Fn() {
 		Error.contains("TS2322"),
 		"the artifact gate reports the tsrs diagnostic: {Error}"
 	);
+
+	use Store::Build::Generation::Artifact;
 }
+
+use crate::Support::Checked::Struct as Checked;

@@ -1,11 +1,5 @@
 //! # Repository::Upkeep::Mirror::Rebase::Check::Dirty: Whether the work tree has any change other than an untracked path.
 
-use std::path::Path;
-
-use Evidential::Record::Word::Enum::Enum as Word;
-
-use crate::Runtime::{Error::Result::Type, Report};
-
 /// Whether the work tree has any change other than an untracked path.
 pub(crate) fn Fn(Target:&crate::Repository::Struct) -> Type<bool> {
 	let Changes = crate::Repository::Read::State::Status::Fn(Target)?;
@@ -14,3 +8,9 @@ pub(crate) fn Fn(Target:&crate::Repository::Struct) -> Type<bool> {
 		!matches!(Each.Kind, crate::Repository::Read::State::Change::Kind::Enum::Untracked)
 	}))
 }
+
+use std::path::Path;
+
+use Evidential::Record::Word::Enum::Enum as Word;
+
+use crate::Runtime::{Error::Result::Type, Report};

@@ -13,19 +13,6 @@
 //! - `MUST` refuse a binding whose SkyEvent variant, channel name or emitted
 //!   wire is unknown, naming the binding (mechanism: the three checks).
 
-use std::path::Path;
-
-use crate::{
-	Derive::SkyChannel::Project::Channel as ChannelRow,
-	Runtime::Error::{Enum, Result::Type},
-};
-
-use super::{
-	Bindings,
-	Constants::{ChannelMacro, ChannelSource, SkyEventSource},
-	Row::Struct as Row,
-};
-
 /// Resolve the authored bindings against the derived tables.
 ///
 /// # Errors
@@ -105,3 +92,16 @@ pub fn Fn(LandRoot:&Path, Emitted:&[ChannelRow::Struct]) -> Type<Vec<Row>> {
 
 	Ok(Out)
 }
+
+use std::path::Path;
+
+use crate::{
+	Derive::SkyChannel::Project::Channel as ChannelRow,
+	Runtime::Error::{Enum, Result::Type},
+};
+
+use super::{
+	Bindings,
+	Constants::{ChannelMacro, ChannelSource, SkyEventSource},
+	Row::Struct as Row,
+};

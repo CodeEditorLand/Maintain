@@ -5,9 +5,6 @@
 //! - `Fn(Shape:&Ts_Shape) -> Type_Model`: map one resolved DTO shape to the
 //!   typed TypeScript model.
 
-use crate::Derive::DTO::Model::Ts_Shape::Enum as Ts_Shape;
-use Syntactic::TypeScript::Model::Type::Enum as Type_Model;
-
 /// Map one resolved DTO shape to the typed TypeScript model.
 pub fn Fn(Shape:&Ts_Shape) -> Type_Model {
 	match Shape {
@@ -48,3 +45,6 @@ pub fn Fn(Shape:&Ts_Shape) -> Type_Model {
 		},
 	}
 }
+
+use crate::Derive::DTO::Model::Ts_Shape::Enum as Ts_Shape;
+use Syntactic::TypeScript::Model::Type::Enum as Type_Model;

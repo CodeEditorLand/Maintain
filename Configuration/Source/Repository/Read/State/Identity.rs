@@ -26,15 +26,6 @@
 //! Cohesive mechanism: `Fn` and `Split::Fn` share the GitHub identity
 //! derivation; `Split::Fn` is called only by `Fn`.
 
-use std::path::Path;
-
-use Evidential::Record::Word::Enum::Enum as Word;
-
-use crate::Runtime::{
-	Error::{Enum, Result::Type},
-	Report,
-};
-
 pub mod Split {
 	//! # Repository::Read::State::Identity::Split: a GitHub URL into owner and name
 	//!
@@ -192,3 +183,12 @@ pub fn Fn(Root:&Path, Whole:bool, DryRun:bool) -> Type<()> {
 
 	Ok(())
 }
+
+use std::path::Path;
+
+use Evidential::Record::Word::Enum::Enum as Word;
+
+use crate::Runtime::{
+	Error::{Enum, Result::Type},
+	Report,
+};

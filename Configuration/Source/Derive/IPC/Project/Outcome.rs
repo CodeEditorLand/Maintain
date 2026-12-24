@@ -12,8 +12,6 @@
 //! - Does not decide whether a particular consumer awaits the result;
 //!   `Asynchronous` states the declaration only.
 
-use serde::{Deserialize, Serialize};
-
 /// What one protocol operation returns.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct Struct {
@@ -23,3 +21,5 @@ pub struct Struct {
 	/// Whether the declaration returns a promise.
 	pub Asynchronous:bool,
 }
+
+use serde::{Deserialize, Serialize};

@@ -8,12 +8,6 @@
 //!
 //! - One leaf of `Oracle::Scan`; the parent module owns the shared contract.
 
-use bbtree::unsync::BBTreeMap;
-use serde::Serialize;
-
-use crate::Oracle::Record::Report::Struct as Report;
-use crate::Oracle::Scan::Skip::Struct as Skip;
-
 pub mod Declarations;
 
 pub mod Proxies;
@@ -41,3 +35,9 @@ pub struct Struct {
 	/// Open obligations the corpus does not resolve.
 	pub Demands:Vec<String>,
 }
+
+use bbtree::unsync::BBTreeMap;
+use serde::Serialize;
+
+use crate::Oracle::Record::Report::Struct as Report;
+use crate::Oracle::Scan::Skip::Struct as Skip;

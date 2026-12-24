@@ -8,11 +8,6 @@
 //!
 //! - One leaf of `Gate::Generation::At`; the parent module owns the shared contract.
 
-use std::{
-	collections::{BTreeMap, BTreeSet},
-	path::{Path, PathBuf},
-};
-
 /// Validate every generated `.ts` output in the generation ledger through the
 /// shared tsrs gate at its real path, including `.ts`/`.d.ts` files below a
 /// directory output.
@@ -94,3 +89,8 @@ pub fn Fn(LandRoot:&Path) -> Result<(), String> {
 
 	Ok(())
 }
+
+use std::{
+	collections::{BTreeMap, BTreeSet},
+	path::{Path, PathBuf},
+};

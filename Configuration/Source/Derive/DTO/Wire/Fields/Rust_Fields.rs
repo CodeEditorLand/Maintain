@@ -8,6 +8,11 @@
 //!
 //! - One leaf of `Derive::DTO::Wire::Fields`; the parent module owns the shared contract.
 
+/// The declared Rust field names of one item.
+pub fn Fn(Item:&Item_Model) -> Vec<String> {
+	Item.Fields.iter().map(|Each| Each.Rust_Name.clone()).collect()
+}
+
 use syn::{
 	Attribute,
 	Fields,
@@ -21,8 +26,3 @@ use syn::{
 };
 
 use crate::Derive::DTO::Model::Item_Model::Struct as Item_Model;
-
-/// The declared Rust field names of one item.
-pub fn Fn(Item:&Item_Model) -> Vec<String> {
-	Item.Fields.iter().map(|Each| Each.Rust_Name.clone()).collect()
-}

@@ -1,12 +1,5 @@
 //! # Test::Knowledge::SampledExtractorContract::Support::Files: Every product `.ts`/`.tsx` file mentioning `Needle`, sorted by relative
 
-use std::path::PathBuf;
-
-use LibraryMaintain::Derive::{
-	Command::Extract as CommandExtract,
-	Registration::Extract as RegistrationExtract,
-};
-
 /// Every product `.ts`/`.tsx` file mentioning `Needle`, sorted by relative
 /// path.
 pub(crate) fn Fn(Needle:&str) -> Vec<(PathBuf, String)> {
@@ -54,3 +47,10 @@ pub(crate) fn Fn(Needle:&str) -> Vec<(PathBuf, String)> {
 
 	Out
 }
+
+use std::path::PathBuf;
+
+use LibraryMaintain::Derive::{
+	Command::Extract as CommandExtract,
+	Registration::Extract as RegistrationExtract,
+};

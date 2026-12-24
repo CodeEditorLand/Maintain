@@ -16,11 +16,6 @@
 //! Because: wrapper scripts invoke a run as a program, so the entry owns the
 //! exit status.
 
-use clap::Parser;
-use Evidential::Record::Word::Enum::Enum as Word;
-
-use crate::{Run::Setup::Argument::Struct as Argument, Runtime::Report};
-
 /// Parse the switches and run one development run.
 pub fn Fn() {
 	match crate::Run::Lifecycle::Process::Orchestrate::Fn(&Argument::parse()) {
@@ -35,3 +30,8 @@ pub fn Fn() {
 		},
 	}
 }
+
+use clap::Parser;
+use Evidential::Record::Word::Enum::Enum as Word;
+
+use crate::{Run::Setup::Argument::Struct as Argument, Runtime::Report};

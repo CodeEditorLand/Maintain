@@ -37,15 +37,6 @@
 //! `Config::Version::Const` and `API::Fn` share the one settings table;
 //! `API::Fn` builds the argument list of one row.
 
-use std::path::Path;
-
-use Evidential::Record::Word::Enum::Enum as Word;
-
-use crate::Runtime::{
-	Error::{Enum, Result::Type},
-	Report,
-};
-
 pub mod API {
 	//! # Repository::Upkeep::Settings::Setting::API: build and run one `gh api` call
 	//!
@@ -183,3 +174,12 @@ pub fn Fn(Root:&Path, Whole:bool, DryRun:bool) -> Type<()> {
 
 	Ok(())
 }
+
+use std::path::Path;
+
+use Evidential::Record::Word::Enum::Enum as Word;
+
+use crate::Runtime::{
+	Error::{Enum, Result::Type},
+	Report,
+};

@@ -9,39 +9,6 @@
 //! - One leaf of `Derive::Transport`; the parent module owns the shared
 //!   contract.
 
-use std::{
-	collections::{BTreeMap, BTreeSet},
-	path::Path,
-};
-
-use Common::{
-	IPC::Channel::Priority,
-	Transport::Manifest::Entry::{
-		Backpressure,
-		Cancellation,
-		Channel,
-		ChannelId,
-		ChannelKind,
-		Direction,
-		Entry,
-		HandlerRef,
-		Kind,
-		Plane,
-		ProxyRef,
-		Reconnect,
-		ShapeRef,
-		ShapeSource,
-		Wire,
-	},
-};
-
-use crate::Derive::Transport::Extract;
-use crate::Derive::Transport::Path as Transport_Path;
-use crate::Derive::Transport::Policy;
-use crate::Derive::Transport::Project;
-use crate::Derive::Transport::Project::Classified::Struct as ClassifiedRow;
-use crate::Runtime::Error::{Enum, Result::Type};
-
 /// Derive the transport manifest rows from the source tables.
 ///
 /// # Errors
@@ -783,3 +750,36 @@ pub fn Fn(LandRoot:&Path) -> Type<Project::Model::Struct> {
 
 	Ok(Project::Model::Struct { Entries, Channels, Classified })
 }
+
+use std::{
+	collections::{BTreeMap, BTreeSet},
+	path::Path,
+};
+
+use Common::{
+	IPC::Channel::Priority,
+	Transport::Manifest::Entry::{
+		Backpressure,
+		Cancellation,
+		Channel,
+		ChannelId,
+		ChannelKind,
+		Direction,
+		Entry,
+		HandlerRef,
+		Kind,
+		Plane,
+		ProxyRef,
+		Reconnect,
+		ShapeRef,
+		ShapeSource,
+		Wire,
+	},
+};
+
+use crate::Derive::Transport::Extract;
+use crate::Derive::Transport::Path as Transport_Path;
+use crate::Derive::Transport::Policy;
+use crate::Derive::Transport::Project;
+use crate::Derive::Transport::Project::Classified::Struct as ClassifiedRow;
+use crate::Runtime::Error::{Enum, Result::Type};

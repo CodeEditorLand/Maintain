@@ -1,18 +1,5 @@
 //! # Update::Inventory::Tool::Check::Probe: One entry's presence, version and installer, asked of the seam.
 
-use std::path::Path;
-
-use bbtree::unsync::BBTreeMap;
-
-use crate::{
-	Runtime::{
-		Command,
-		Error::{Enum, Result::Type},
-		Pool,
-	},
-	Update::Inventory::Require::{Kind, Package, Status, Struct},
-};
-
 /// One entry's presence, version and installer, asked of the seam.
 pub(crate) fn Fn(
 	Name:&str,
@@ -49,3 +36,16 @@ pub(crate) fn Fn(
 		Why:Why.to_string(),
 	}
 }
+
+use std::path::Path;
+
+use bbtree::unsync::BBTreeMap;
+
+use crate::{
+	Runtime::{
+		Command,
+		Error::{Enum, Result::Type},
+		Pool,
+	},
+	Update::Inventory::Require::{Kind, Package, Status, Struct},
+};

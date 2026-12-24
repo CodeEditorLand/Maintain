@@ -30,10 +30,6 @@
 //! Cohesive mechanism: `Fn` and the inline `Relative` module form one absorb
 //! operation; the relative-path calculation exists only for its two pointers.
 
-use std::fs;
-
-use crate::Runtime::Error::{Enum, Result::Type};
-
 pub mod Relative {
 	//! # Repository::Gitlink::Sync::Absorb::Relative: the path from one directory to another
 	//!
@@ -48,8 +44,6 @@ pub mod Relative {
 	//!
 	//! - Does not canonicalise either path.
 	//! - Does not check that the result resolves to `To`.
-
-	use std::path::{Path, PathBuf};
 
 	/// The path from one directory to another, both absolute.
 	pub fn Fn(From:&Path, To:&Path) -> PathBuf {
@@ -75,6 +69,8 @@ pub mod Relative {
 
 		Out
 	}
+
+	use std::path::{Path, PathBuf};
 }
 
 /// Absorb the submodule git directories of `Target`.
@@ -170,3 +166,7 @@ pub fn Fn(Target:&crate::Repository::Struct, DryRun:bool) -> Type<String> {
 		},
 	})
 }
+
+use std::fs;
+
+use crate::Runtime::Error::{Enum, Result::Type};

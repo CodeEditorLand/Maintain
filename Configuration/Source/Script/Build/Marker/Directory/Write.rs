@@ -1,9 +1,5 @@
 //! # Script::Build::Marker::Directory::Write: Write the profile marker.
 
-use std::{fs, path::Path};
-
-use crate::Runtime::Error::{Enum, Result::Type};
-
 /// Write the profile marker.
 pub(crate) fn Fn(At:&Path, Text:&str, DryRun:bool) -> Type<()> {
 	println!("marker\twrite\t{}", At.display());
@@ -18,3 +14,7 @@ pub(crate) fn Fn(At:&Path, Text:&str, DryRun:bool) -> Type<()> {
 		},
 	}
 }
+
+use std::{fs, path::Path};
+
+use crate::Runtime::Error::{Enum, Result::Type};

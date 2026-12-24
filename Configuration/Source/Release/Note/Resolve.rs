@@ -1,7 +1,5 @@
 //! # Release::Note::Resolve: the commit one revision names
 
-use crate::Runtime::Error::{Enum, Result::Type};
-
 /// The commit one revision names.
 pub(crate) fn Fn(Handle:&git2::Repository, Rev:&str) -> Type<git2::Oid> {
 	let Object = Handle
@@ -14,3 +12,5 @@ pub(crate) fn Fn(Handle:&git2::Repository, Rev:&str) -> Type<git2::Oid> {
 
 	Ok(Commit.id())
 }
+
+use crate::Runtime::Error::{Enum, Result::Type};

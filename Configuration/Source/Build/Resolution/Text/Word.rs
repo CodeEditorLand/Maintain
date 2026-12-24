@@ -73,7 +73,6 @@ pub fn Fn(Text:&str) -> Vec<String> {
 /// boundary splitting.
 #[cfg(test)]
 mod Tests {
-	use super::*;
 
 	/// Asserts a single capitalised word yields one lowercase word.
 	#[test]
@@ -127,4 +126,6 @@ mod Tests {
 
 		assert_eq!(Fn("a"), vec!["a"]);
 	}
+
+	use super::*;
 }

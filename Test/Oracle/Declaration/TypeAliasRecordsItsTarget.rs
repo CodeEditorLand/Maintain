@@ -1,9 +1,5 @@
 //! # Test::Oracle::Declaration::TypeAliasRecordsItsTarget: Assert a type alias records its target type text.
 
-use std::path::Path;
-
-use LibraryMaintain::Oracle;
-
 /// Assert a type alias records its target type text.
 #[test]
 fn Fn() {
@@ -12,3 +8,7 @@ fn Fn() {
 		Some("{ line: number; character: number }")
 	);
 }
+
+use std::path::Path;
+
+use LibraryMaintain::Oracle;

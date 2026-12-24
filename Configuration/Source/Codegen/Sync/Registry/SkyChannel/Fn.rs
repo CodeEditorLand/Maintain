@@ -69,13 +69,6 @@
 //! Because: both sides of a channel are derived from their own syntax, so the
 //! build can render the mirror without a human running a generator.
 
-use std::path::{Path, PathBuf};
-
-use crate::{
-	Derive::SkyChannel::Project::{Emit, Listen},
-	Runtime::Error::{Enum, Result::Type},
-};
-
 /// Render the Sky channel mirror and return the channel rows.
 ///
 /// # Errors
@@ -191,3 +184,10 @@ pub fn Fn(LandRoot:&Path) -> Type<super::Output::Struct> {
 		Channels,
 	})
 }
+
+use std::path::{Path, PathBuf};
+
+use crate::{
+	Derive::SkyChannel::Project::{Emit, Listen},
+	Runtime::Error::{Enum, Result::Type},
+};

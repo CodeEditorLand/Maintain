@@ -1,15 +1,5 @@
 //! # Test::Knowledge::Sync::Sky::Sky_Macro_Emits: The Rust emit reader descends into macro DSL token groups.
 
-use std::path::{Path, PathBuf};
-
-use LibraryMaintain::Derive::{
-	Channel::{Extract, Extract::RouteTable},
-	Define,
-	Handler,
-	SkyChannel,
-	Stub,
-};
-
 /// Reads `Relative.rs` plus every `.rs` file under `Relative/` in sorted order.
 ///
 /// Leading inner doc comments are dropped from each part so the concatenation
@@ -111,3 +101,13 @@ fn Fn() {
 		TrackEmits.len()
 	);
 }
+
+use std::path::{Path, PathBuf};
+
+use LibraryMaintain::Derive::{
+	Channel::{Extract, Extract::RouteTable},
+	Define,
+	Handler,
+	SkyChannel,
+	Stub,
+};

@@ -16,8 +16,6 @@
 //!   the reader interprets.
 //! - Does not supply a default: an absent field deserialises to `None`.
 
-use serde::Deserialize;
-
 /// One declared environment variable.
 #[derive(Debug, Deserialize, Clone)]
 pub struct Struct {
@@ -45,3 +43,5 @@ pub struct Struct {
 	#[serde(rename = "sensitive")]
 	pub Sensitive:Option<bool>,
 }
+
+use serde::Deserialize;

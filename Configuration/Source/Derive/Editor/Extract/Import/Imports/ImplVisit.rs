@@ -8,12 +8,6 @@
 //!
 //! - One leaf of `Derive::Editor::Extract::Import::Imports`; the parent module owns the shared contract.
 
-use oxc_ast::ast;
-
-use crate::Derive::Editor::Extract::Import::Imports::Struct;
-
-use crate::Derive::Editor::Extract::Import::Import::Struct as Import;
-
 impl crate::Derive::Editor::Parse::Visit::Trait<Vec<Import>> for Struct {
 	fn Fn(
 		&self,
@@ -71,3 +65,9 @@ impl crate::Derive::Editor::Parse::Visit::Trait<Vec<Import>> for Struct {
 		Ok(Out)
 	}
 }
+
+use oxc_ast::ast;
+
+use crate::Derive::Editor::Extract::Import::Imports::Struct;
+
+use crate::Derive::Editor::Extract::Import::Import::Struct as Import;

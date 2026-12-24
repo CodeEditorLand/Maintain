@@ -19,16 +19,6 @@
 //!   returned record.
 //! - Does not serialize JSON here; the returned record is a typed value.
 
-use std::path::Path;
-
-use Tabular::Storage::Table;
-use Identity::Digest;
-
-use crate::{
-	Knowledge::{Database, Record},
-	Verify::Replay,
-};
-
 /// Publish one artefact and return the record that was written.
 ///
 /// The digest and the write are `Store::Runtime::Publish::Fn`'s: a second implementation of
@@ -70,3 +60,13 @@ pub fn Fn(
 		Variant:Published.Variant,
 	})
 }
+
+use std::path::Path;
+
+use Tabular::Storage::Table;
+use Identity::Digest;
+
+use crate::{
+	Knowledge::{Database, Record},
+	Verify::Replay,
+};

@@ -15,16 +15,6 @@
 //!
 //! - Does not write; `Run::Fn` owns the write and dry-run decision.
 
-use Syntactic::TypeScript::Model::{
-	Declare::{Kind::Enum as Kind, Patch::Struct as Patch},
-	Module::{Section::Enum as Section, Struct as Module},
-	Value::Enum as Value,
-};
-
-use crate::Runtime::Error::{Enum, Result::Type};
-
-use super::Record::Manifest::Struct as Manifest;
-
 /// Render the exact `Services.d.ts` text from the manifest.
 ///
 /// # Errors
@@ -75,3 +65,13 @@ pub fn Fn(Manifest:&Manifest) -> Type<String> {
 	Syntactic::TypeScript::Machine::Entry::Module::Fn(&Module { Sections })
 		.map_err(Enum::Manifest)
 }
+
+use Syntactic::TypeScript::Model::{
+	Declare::{Kind::Enum as Kind, Patch::Struct as Patch},
+	Module::{Section::Enum as Section, Struct as Module},
+	Value::Enum as Value,
+};
+
+use crate::Runtime::Error::{Enum, Result::Type};
+
+use super::Record::Manifest::Struct as Manifest;

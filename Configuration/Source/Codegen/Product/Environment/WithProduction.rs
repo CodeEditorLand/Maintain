@@ -18,12 +18,6 @@
 //! - Does not evaluate shell expansion; a `$` or backtick outside single quotes
 //!   is refused by `Resolve_Map`.
 
-use std::path::Path;
-
-use bbtree::unsync::BBTreeMap;
-
-use crate::Runtime::Error::{Enum, Result::Type};
-
 /// Resolve the same set with an explicit production answer.
 ///
 /// # Errors
@@ -50,3 +44,9 @@ pub fn Fn(
 
 	Ok(Out)
 }
+
+use std::path::Path;
+
+use bbtree::unsync::BBTreeMap;
+
+use crate::Runtime::Error::{Enum, Result::Type};

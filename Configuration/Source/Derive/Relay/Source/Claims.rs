@@ -9,8 +9,6 @@
 //! - One leaf of `Derive::Relay::Source`; the parent module owns the shared contract.
 
 
-use crate::Derive::Relay::Record::Claim;
-
 /// Read every `(Domain, Pattern, Kind)` row of the `Rows` const.
 ///
 /// # Errors
@@ -106,3 +104,5 @@ pub fn Fn(Text:&str, Path:&str) -> Result<Vec<Claim::Struct>, Vec<String>> {
 
 	Err(vec![format!("{Path}: no `Rows` const")])
 }
+
+use crate::Derive::Relay::Record::Claim;

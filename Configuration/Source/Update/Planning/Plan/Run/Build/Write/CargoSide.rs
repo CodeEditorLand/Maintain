@@ -1,23 +1,5 @@
 //! # Update::Planning::Plan::Run::Build::Write::CargoSide: Plan the Cargo half of the writes one intent performs.
 
-use std::path::Path;
-
-use bbtree::unsync::BBTreeMap;
-
-use crate::{
-	Manifest::{Bare, Cargo, Kind, Lock, NPM},
-	Policy::Mode,
-	Runtime::Error::{Enum, Result::Type},
-	Update::{
-		Contract::Ecosystem,
-		Planning::{
-			Plan::{Model::{Action, Intent, Note}, Struct},
-			Refuse,
-			Workspace,
-		},
-	},
-};
-
 /// Plan the Cargo half of the writes one intent performs.
 pub(crate) fn Fn(
 	Resolved:&crate::Policy::Struct,
@@ -40,3 +22,21 @@ pub(crate) fn Fn(
 		crate::Update::Planning::Plan::Run::Build::Write::CargoWrites::Fn(Resolved, Target, Locked, Write, Out);
 	}
 }
+
+use std::path::Path;
+
+use bbtree::unsync::BBTreeMap;
+
+use crate::{
+	Manifest::{Bare, Cargo, Kind, Lock, NPM},
+	Policy::Mode,
+	Runtime::Error::{Enum, Result::Type},
+	Update::{
+		Contract::Ecosystem,
+		Planning::{
+			Plan::{Model::{Action, Intent, Note}, Struct},
+			Refuse,
+			Workspace,
+		},
+	},
+};

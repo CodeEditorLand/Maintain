@@ -1,5 +1,8 @@
 //! # Build::Contract::Argument::Variable::Build::CargoFeaturesEnvironmentVariable: The variable carrying the Cargo feature list.
 
+/// The variable carrying the Cargo feature list.
+pub(crate) const Const:&str = "CargoFeatures";
+
 use clap::Parser;
 
 use crate::Build::{
@@ -29,6 +32,3 @@ use crate::Build::Contract::Argument::Variable::Build::CompilerEnvironmentVariab
 use crate::Build::Contract::Argument::Variable::Build::DependencyEnvironmentVariable::Const as DependencyEnvironmentVariable;
 use crate::Build::Contract::Argument::Variable::Node::NodeEnvironmentVariable::Const as NodeEnvironmentVariable;
 use crate::Build::Contract::Argument::Variable::Node::NodeVersionEnvironmentVariable::Const as NodeVersionEnvironmentVariable;
-
-/// The variable carrying the Cargo feature list.
-pub(crate) const Const:&str = "CargoFeatures";

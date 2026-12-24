@@ -16,8 +16,6 @@
 //! Because: the document is already parsed, so the edit is a slot assignment
 //! rather than a text search.
 
-use crate::Manifest::NPM::File;
-
 /// Write one version into one declaration, or refuse when it is absent.
 pub fn Fn(File:&mut File::Struct, Group:&str, Name:&str, Version:&str) -> bool {
 	let Block = match File.Data.get_mut(Group) {
@@ -36,3 +34,5 @@ pub fn Fn(File:&mut File::Struct, Group:&str, Name:&str, Version:&str) -> bool {
 		None => false,
 	}
 }
+
+use crate::Manifest::NPM::File;

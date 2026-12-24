@@ -15,9 +15,9 @@
 //! Because: every repository operation except `Status` reports one line, and
 //! one separator keeps the tab the report standard fixes in one place.
 
-use std::fmt::Write as _;
-
 /// Render one line for one repository and the message its verb returned.
 pub fn Fn(Out:&mut String, Target:&crate::Repository::Struct, Message:&str) {
 	let _ = writeln!(Out, "{}\t{}", Target.Path.display(), Message);
 }
+
+use std::fmt::Write as _;

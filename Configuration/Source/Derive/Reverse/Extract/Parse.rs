@@ -10,8 +10,6 @@
 //! - One leaf of `Derive::Reverse::Extract`; the parent module owns the shared
 //!   contract.
 
-use serde::de::DeserializeOwned;
-
 /// Parse one named top-level JSON value out of the TypeScript policy table.
 pub(crate) fn Fn<T:DeserializeOwned>(
 	Text:&str,
@@ -23,3 +21,5 @@ pub(crate) fn Fn<T:DeserializeOwned>(
 	serde_json::from_str(Body)
 		.map_err(|Each| format!("`{Name}` is not JSON: {Each}"))
 }
+
+use serde::de::DeserializeOwned;

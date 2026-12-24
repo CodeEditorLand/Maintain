@@ -8,31 +8,6 @@
 //!
 //! - One leaf of `Derive::DTO::Resolve`; the parent module owns the shared contract.
 
-use std::{
-	collections::{BTreeMap, BTreeSet},
-	path::{Path, PathBuf},
-};
-
-use syn::{
-	Attribute,
-	Fields,
-	GenericArgument,
-	Item,
-	Lit,
-	LitStr,
-	PathArguments,
-	Type,
-	parse::Parser as _,
-};
-
-use crate::Derive::DTO::Manifest::Family::Struct as Family;
-
-use crate::Derive::DTO::Model::Ts_Shape::Enum as Ts_Shape;
-
-use crate::Derive::DTO::Raw::Raw_Type::Enum as Raw_Type;
-
-use crate::Derive::DTO::Resolve::Resolve_Item::Fn as Resolve_Item;
-
 /// Resolve one raw type to its TypeScript shape.
 pub(crate) fn Fn(
 	Raw:&Raw_Type,
@@ -131,3 +106,28 @@ pub(crate) fn Fn(
 		},
 	}
 }
+
+use std::{
+	collections::{BTreeMap, BTreeSet},
+	path::{Path, PathBuf},
+};
+
+use syn::{
+	Attribute,
+	Fields,
+	GenericArgument,
+	Item,
+	Lit,
+	LitStr,
+	PathArguments,
+	Type,
+	parse::Parser as _,
+};
+
+use crate::Derive::DTO::Manifest::Family::Struct as Family;
+
+use crate::Derive::DTO::Model::Ts_Shape::Enum as Ts_Shape;
+
+use crate::Derive::DTO::Raw::Raw_Type::Enum as Raw_Type;
+
+use crate::Derive::DTO::Resolve::Resolve_Item::Fn as Resolve_Item;

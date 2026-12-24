@@ -1,20 +1,5 @@
 //! # Repository::Gitlink::Declare::Module::Model::Outcome: What one `.gitmodules` file's pass produced before anything is printed or
 
-use std::{
-	collections::VecDeque,
-	fs,
-	path::{Path, PathBuf},
-};
-
-use bbtree::unsync::BBTreeSet;
-use Evidential::Record::Word::Enum::Enum as Word;
-
-use crate::Runtime::{
-	Error::{Enum, Result::Type},
-	Pool,
-	Report,
-};
-
 /// What one `.gitmodules` file's pass produced before anything is printed or
 /// written.
 pub(crate) struct Struct {
@@ -33,3 +18,18 @@ pub(crate) struct Struct {
 	/// The file's original content.
 	pub(crate) Held:String,
 }
+
+use std::{
+	collections::VecDeque,
+	fs,
+	path::{Path, PathBuf},
+};
+
+use bbtree::unsync::BBTreeSet;
+use Evidential::Record::Word::Enum::Enum as Word;
+
+use crate::Runtime::{
+	Error::{Enum, Result::Type},
+	Pool,
+	Report,
+};

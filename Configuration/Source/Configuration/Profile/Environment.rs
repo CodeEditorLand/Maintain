@@ -17,10 +17,6 @@
 //! - Does not check that `Name` exists; an unknown name yields the template
 //!   values plus the default workbench variable.
 
-use std::collections::HashMap;
-
-use crate::Configuration::Struct;
-
 /// Resolve the environment variables one profile contributes.
 pub fn Fn(Config:&Struct, Name:&str) -> HashMap<String, String> {
 	let mut Vars:HashMap<String, String> = HashMap::new();
@@ -58,3 +54,7 @@ pub fn Fn(Config:&Struct, Name:&str) -> HashMap<String, String> {
 
 	Vars
 }
+
+use std::collections::HashMap;
+
+use crate::Configuration::Struct;

@@ -8,11 +8,11 @@
 //!
 //! - One leaf of `Derive::Editor::Lower::Contract::Scope`; the parent module owns the shared contract.
 
-use crate::Derive::Editor::Lower::Contract::Scope::Struct;
-
 impl Struct {
 	/// Whether one name may be read here.
 	pub(crate) fn Known(&self, Name:&str) -> bool {
 		self.Parameter.contains_key(Name) || self.Local.contains_key(Name)
 	}
 }
+
+use crate::Derive::Editor::Lower::Contract::Scope::Struct;

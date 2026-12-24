@@ -1,7 +1,5 @@
 //! # Runtime::Command::Resolve::Suffixes: the suffixes tried after a bare name
 
-use std::path::Path as Std_Path;
-
 /// The suffixes tried after a bare name, in lookup order.
 pub(super) fn Fn(Program:&str) -> Vec<String> {
 	if Std_Path::new(Program).extension().is_some() {
@@ -41,3 +39,5 @@ pub(super) fn Fn(Program:&str) -> Vec<String> {
 		vec![String::new()]
 	}
 }
+
+use std::path::Path as Std_Path;

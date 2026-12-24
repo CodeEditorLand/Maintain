@@ -1,15 +1,5 @@
 //! # Test::Telemetry::Config::Binaries: The binaries a release build emits, by name and path.
 
-use std::{
-	fs,
-	path::{Path, PathBuf},
-};
-
-use crate::Runtime::{
-	Error::{Enum, Result::Type},
-	Walk::Entry::Struct as Entry,
-};
-
 /// The binaries a release build emits, by name and path.
 pub(crate) const Const:[(&str, &str); 6] = [
 	("Mountain", "Element/Mountain/Target/release/Mountain"),
@@ -19,3 +9,13 @@ pub(crate) const Const:[(&str, &str); 6] = [
 	("SideCar", "Element/SideCar/Target/release/SideCar"),
 	("Download", "Element/SideCar/Target/release/Download"),
 ];
+
+use std::{
+	fs,
+	path::{Path, PathBuf},
+};
+
+use crate::Runtime::{
+	Error::{Enum, Result::Type},
+	Walk::Entry::Struct as Entry,
+};

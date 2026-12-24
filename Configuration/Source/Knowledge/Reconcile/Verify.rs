@@ -1,13 +1,5 @@
 //! # Knowledge::Reconcile::Verify: whether a receipt's artifact still holds the bytes its attempt recorded
 
-use std::path::Path;
-
-use Identity::Digest;
-
-use crate::Runtime::Error::Result::Type;
-
-use super::Verdict::Enum as Verdict;
-
 /// Whether a receipt's artifact still holds the bytes its attempt recorded.
 pub(in crate::Knowledge::Store::Reconcile) fn Fn(
 	LandRoot:&Path,
@@ -32,3 +24,11 @@ pub(in crate::Knowledge::Store::Reconcile) fn Fn(
 		Err(_) => Ok(Verdict::Unreadable),
 	}
 }
+
+use std::path::Path;
+
+use Identity::Digest;
+
+use crate::Runtime::Error::Result::Type;
+
+use super::Verdict::Enum as Verdict;

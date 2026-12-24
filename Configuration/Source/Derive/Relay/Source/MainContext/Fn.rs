@@ -8,13 +8,6 @@
 //!
 //! - One leaf of `Derive::Relay::Source::MainContext`; the parent module owns the shared contract.
 
-use crate::Derive::Editor::Parse;
-
-use crate::Derive::Relay::Source::MainContext::Struct;
-
-
-use crate::Derive::Relay::Source::MainContext::Extractor::Struct as Extractor;
-
 
 /// Read the `MAIN_CONTEXT_ROWS` shape names and the `MAIN_CONTEXT_METHODS`
 /// rows of `Generated/MainContext.ts`.
@@ -26,3 +19,10 @@ use crate::Derive::Relay::Source::MainContext::Extractor::Struct as Extractor;
 pub fn Fn(Text:&str, Path:&str) -> Result<Struct, Vec<String>> {
 	crate::Derive::Editor::Parse::Fn::Fn(Text, Path, Extractor { Path })
 }
+
+use crate::Derive::Editor::Parse;
+
+use crate::Derive::Relay::Source::MainContext::Struct;
+
+
+use crate::Derive::Relay::Source::MainContext::Extractor::Struct as Extractor;

@@ -1,5 +1,33 @@
 //! # Build::Driver::Export::Distribution::Verify_Command: Run one verification program and refuse a non-zero exit, naming the
 
+/// Run one verification program and refuse a non-zero exit, naming the
+/// setting that asked for the check.
+pub(crate) fn Fn(
+	Context:&Context,
+
+	Setting:&str,
+
+	Program:&str,
+
+	Args:&[&str],
+) -> Result<(), String> {
+	let Done = crate::Runtime::Command::Run::Fn(Program, Args, &Context.Root)
+		.map_err(|Cause| {
+		format!("{Setting} but {Program} could not run: {Cause}")
+	})?;
+
+	if Done.Code != 0 {
+		return Err(format!(
+			"{Setting} but `{Program} {}` exited {}: {}",
+			Args.join(" "),
+			Done.Code,
+			Done.Stderr.trim()
+		));
+	}
+
+	Ok(())
+}
+
 use std::{collections::HashMap, path::PathBuf};
 use crate::Build::Driver::Procedure::{Handler::Type as Handler, Outcome::Struct as Outcome};
 
@@ -28,31 +56,3 @@ use crate::Build::Driver::Export::Hook::Verify::Fn as Verify;
 use crate::Build::Driver::Export::Hook::Settle::Fn as Settle;
 use crate::Build::Driver::Export::Pipeline::Handler_For::Fn as Handler_For;
 use crate::Build::Driver::Export::Pipeline::Run::Fn as Run;
-
-/// Run one verification program and refuse a non-zero exit, naming the
-/// setting that asked for the check.
-pub(crate) fn Fn(
-	Context:&Context,
-
-	Setting:&str,
-
-	Program:&str,
-
-	Args:&[&str],
-) -> Result<(), String> {
-	let Done = crate::Runtime::Command::Run::Fn(Program, Args, &Context.Root)
-		.map_err(|Cause| {
-		format!("{Setting} but {Program} could not run: {Cause}")
-	})?;
-
-	if Done.Code != 0 {
-		return Err(format!(
-			"{Setting} but `{Program} {}` exited {}: {}",
-			Args.join(" "),
-			Done.Code,
-			Done.Stderr.trim()
-		));
-	}
-
-	Ok(())
-}

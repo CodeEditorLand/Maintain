@@ -13,8 +13,6 @@
 //! - Does not record a declaration count: `Candidate` is factory members, so a
 //!   missing or wrapped declaration reports `0 / 0 / 0`.
 
-use serde::{Deserialize, Serialize};
-
 /// One pass over one module.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct Struct {
@@ -27,3 +25,5 @@ pub struct Struct {
 	/// The gap between members seen and realizations read.
 	pub Unsupported:u32,
 }
+
+use serde::{Deserialize, Serialize};

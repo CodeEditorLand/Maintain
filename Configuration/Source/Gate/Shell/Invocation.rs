@@ -8,8 +8,6 @@
 //!
 //! - One leaf of `Gate::Shell`; the parent module owns the shared contract.
 
-use std::path::Path;
-
 /// Every package.json script naming a `.sh` must invoke it with `sh`.
 pub fn Fn(LandRoot:&Path) -> Result<(), String> {
 	let mut Offending = Vec::new();
@@ -66,3 +64,5 @@ pub fn Fn(LandRoot:&Path) -> Result<(), String> {
 		},
 	}
 }
+
+use std::path::Path;

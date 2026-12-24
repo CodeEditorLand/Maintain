@@ -9,8 +9,6 @@
 //!
 //! - One leaf of `Code::Lookup`; the parent module owns the shared contract.
 
-use std::path::Path;
-
 /// Print one member of a named type, or candidate members as a hole.
 pub(crate) fn Fn(Store:&Path, Rest:&str) -> Result<(), String> {
 	let Some((Name, Wanted)) = Rest.split_once('.') else {
@@ -71,3 +69,5 @@ pub(crate) fn Fn(Store:&Path, Rest:&str) -> Result<(), String> {
 
 	Ok(())
 }
+
+use std::path::Path;

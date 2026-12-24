@@ -1,8 +1,5 @@
 //! # Test::Static::Cases::ignoring_a_motif_records_a_decision_and_claims_it: Assert `Ignore` records the `Ignore` decision, claims the motif and refuses an absent motif.
 
-use crate::Support::Fixture::Struct as Fixture;
-use crate::Support::Seed::Fn as Seed;
-
 /// Assert `Ignore` records the `Ignore` decision, claims the motif and
 /// refuses an absent motif.
 #[test]
@@ -50,3 +47,6 @@ fn Fn() {
 		"an absent motif is refused"
 	);
 }
+
+use crate::Support::Fixture::Struct as Fixture;
+use crate::Support::Seed::Fn as Seed;

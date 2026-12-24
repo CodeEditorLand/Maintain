@@ -10,10 +10,6 @@
 //!
 //! - Reads only the supplied map; does not read process environment or flags.
 
-use std::collections::HashMap;
-
-use crate::Run::Values::Fallback::Switch::HotReloadEnvironmentVariable::Const as HotReloadEnvironmentVariable;
-
 /// Whether the environment enables hot reload.
 pub fn Fn(Environment:&HashMap<String, String>) -> bool {
 	Environment
@@ -21,3 +17,7 @@ pub fn Fn(Environment:&HashMap<String, String>) -> bool {
 		.map(|Value| Value == "true")
 		.unwrap_or(true)
 }
+
+use std::collections::HashMap;
+
+use crate::Run::Values::Fallback::Switch::HotReloadEnvironmentVariable::Const as HotReloadEnvironmentVariable;

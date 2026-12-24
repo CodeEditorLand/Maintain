@@ -9,10 +9,6 @@
 //! - One leaf of `Derive::Registration::Extract`; the parent module owns the
 //!   shared contract.
 
-use crate::Derive::Editor::Parse;
-use crate::Derive::Registration::Extract::Extractor::Struct as Extractor;
-use crate::Derive::Registration::Project::Service;
-
 /// Read every service registration in one module.
 ///
 /// # Errors
@@ -22,3 +18,7 @@ use crate::Derive::Registration::Project::Service;
 pub fn Fn(Text:&str, Path:&str) -> Result<Vec<Service::Struct>, Vec<String>> {
 	Parse::Fn::Fn(Text, Path, Extractor).map(|Each| Each.Records)
 }
+
+use crate::Derive::Editor::Parse;
+use crate::Derive::Registration::Extract::Extractor::Struct as Extractor;
+use crate::Derive::Registration::Project::Service;

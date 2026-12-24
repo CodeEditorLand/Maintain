@@ -22,19 +22,6 @@
 //! - Reads only item functions; a trait default body or a closure yields no
 //!   row.
 
-use crate::Derive::Handler::Extract::Contract::Exports::Const as Exports;
-
-use crate::Derive::Handler::Extract::Contract::Skip::Const as Skip;
-
-use crate::Derive::Handler::Extract::Read::WireOf::Fn as WireOf;
-
-use crate::Derive::Handler::Override;
-
-use crate::Derive::Handler::Project::Handler;
-use crate::Derive::Handler::Project::Wire;
-
-use crate::Derive::Handler::Extract::Record::Collector::Struct;
-
 impl<'ast> syn::visit::Visit<'ast> for Struct<'_> {
 	/// Record one handler export item.
 	fn visit_item_fn(&mut self, Node:&'ast syn::ItemFn) {
@@ -95,3 +82,16 @@ impl<'ast> syn::visit::Visit<'ast> for Struct<'_> {
 		syn::visit::visit_item_fn(self, Node);
 	}
 }
+
+use crate::Derive::Handler::Extract::Contract::Exports::Const as Exports;
+
+use crate::Derive::Handler::Extract::Contract::Skip::Const as Skip;
+
+use crate::Derive::Handler::Extract::Read::WireOf::Fn as WireOf;
+
+use crate::Derive::Handler::Override;
+
+use crate::Derive::Handler::Project::Handler;
+use crate::Derive::Handler::Project::Wire;
+
+use crate::Derive::Handler::Extract::Record::Collector::Struct;

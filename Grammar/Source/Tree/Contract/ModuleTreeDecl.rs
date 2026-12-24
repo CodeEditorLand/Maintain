@@ -10,8 +10,6 @@
 //! - One leaf of `Grammar::Tree::Contract`; the parent module owns the shared
 //!   contract.
 
-use syn::{Ident, LitStr};
-
 pub(crate) mod Parse;
 
 /// One `ModuleTree!` declaration: the Source directory to scan and the Water
@@ -31,3 +29,5 @@ pub(crate) struct Struct {
 	/// authored data the implemented files must appear in.
 	pub(crate) Surfaces:Option<LitStr>,
 }
+
+use syn::{Ident, LitStr};

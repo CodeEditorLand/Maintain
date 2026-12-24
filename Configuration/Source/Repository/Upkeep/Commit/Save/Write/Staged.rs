@@ -1,15 +1,5 @@
 //! # Repository::Upkeep::Commit::Save::Write::Staged: Every path the index reports as staged, sorted and deduplicated.
 
-use std::{env, fs, path::Path};
-
-use bbtree::unsync::BBTreeMap;
-use Evidential::Record::Word::Enum::Enum as Word;
-
-use crate::Runtime::{
-	Error::{Enum, Result::Type},
-	Report,
-};
-
 /// Every path the index reports as staged, sorted and deduplicated.
 pub(crate) fn Fn(
 	Handle:&git2::Repository,
@@ -45,3 +35,13 @@ pub(crate) fn Fn(
 
 	Ok(Paths)
 }
+
+use std::{env, fs, path::Path};
+
+use bbtree::unsync::BBTreeMap;
+use Evidential::Record::Word::Enum::Enum as Word;
+
+use crate::Runtime::{
+	Error::{Enum, Result::Type},
+	Report,
+};

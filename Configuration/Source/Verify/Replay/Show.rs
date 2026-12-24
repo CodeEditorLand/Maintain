@@ -8,8 +8,6 @@
 //!
 //! - Reads only the bytes already read by `Fn::Fn`.
 
-use Identity::Digest;
-
 /// The digest of one side, or `absent` when the path is missing.
 pub(in crate::Verify) fn Fn(
 	Side:&Option<std::io::Result<Vec<u8>>>,
@@ -22,3 +20,5 @@ pub(in crate::Verify) fn Fn(
 		None => String::from("absent"),
 	}
 }
+
+use Identity::Digest;

@@ -1,9 +1,5 @@
 //! # Test::Identity::Derivation::Cases::CanonicalIsTheVectorBytes: Assert every case's `Declared` canonical bytes equal the recorded vector.
 
-use Identity::{Canonical, Profile};
-
-use crate::Support::Cases::Fn as Cases;
-
 /// Assert every case's `Declared` canonical bytes equal the recorded vector.
 #[test]
 fn Fn() {
@@ -16,3 +12,7 @@ fn Fn() {
 		);
 	}
 }
+
+use Identity::{Canonical, Profile};
+
+use crate::Support::Cases::Fn as Cases;

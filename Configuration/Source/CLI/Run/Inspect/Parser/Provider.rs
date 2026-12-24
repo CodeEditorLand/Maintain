@@ -9,8 +9,6 @@
 //!
 //! - Owns one `CLI::Verb::Enum` arm; the dispatcher is `CLI::Run::Contract::Dispatch::Fn`.
 
-use crate::Runtime::Error::Result::Type;
-
 /// Parse a provider file, check its qualification and print its operation.
 pub fn Fn(Path:std::path::PathBuf) -> Type<()> {
 	let Text = crate::CLI::Run::Contract::ReadFile::Fn(&Path)?;
@@ -30,3 +28,5 @@ pub fn Fn(Path:std::path::PathBuf) -> Type<()> {
 
 	Ok(())
 }
+
+use crate::Runtime::Error::Result::Type;

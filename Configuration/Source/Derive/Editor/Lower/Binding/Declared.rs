@@ -8,8 +8,6 @@
 //!
 //! - One leaf of `Derive::Editor::Lower::Binding`; the parent module owns the shared contract.
 
-use oxc_ast::ast;
-
 /// The projected type one declaration annotation names.
 ///
 /// This mirrors the primitive rows of `Extract::TypeName`. It exists because a
@@ -26,3 +24,5 @@ pub(crate) fn Fn(Annotated:Option<&ast::TSTypeAnnotation<'_>>) -> Option<String>
 		_ => None,
 	}
 }
+
+use oxc_ast::ast;

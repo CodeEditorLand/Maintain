@@ -10,12 +10,6 @@
 //! - Publication is the unit; two records written separately can be observed
 //!   between the two commits.
 
-use redb::{ReadableDatabase, ReadableTable, TableDefinition};
-
-use crate::Runtime::Error::{Enum, Result};
-
-use super::Type;
-
 impl Type {
 	/// Write a record set and commit once, so a reader sees all of it or none.
 	///
@@ -54,3 +48,9 @@ impl Type {
 		Transaction.commit().map_err(|Each| Enum::Knowledge(format!("{Each}")))
 	}
 }
+
+use redb::{ReadableDatabase, ReadableTable, TableDefinition};
+
+use crate::Runtime::Error::{Enum, Result};
+
+use super::Type;

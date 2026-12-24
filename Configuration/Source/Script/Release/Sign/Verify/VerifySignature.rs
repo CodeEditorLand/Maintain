@@ -1,15 +1,5 @@
 //! # Script::Release::Sign::Verify::VerifySignature: Verify the signature `Sign` just produced with `codesign --verify`.
 
-use std::{
-	fs,
-	path::{Path, PathBuf},
-};
-
-use crate::Runtime::{
-	Command,
-	Error::{Enum, Result::Type},
-};
-
 /// Verify the signature `Sign` just produced with `codesign --verify`.
 ///
 /// `--deep` covers nested code and the copied Air binary; `--strict` rejects
@@ -30,3 +20,13 @@ pub(crate) fn Fn(LandRoot:&Path, App:&Path, DryRun:bool) -> Type<()> {
 		DryRun,
 	)
 }
+
+use std::{
+	fs,
+	path::{Path, PathBuf},
+};
+
+use crate::Runtime::{
+	Command,
+	Error::{Enum, Result::Type},
+};

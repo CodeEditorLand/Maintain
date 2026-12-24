@@ -16,8 +16,6 @@
 //! - Does not render or derive the text; the caller supplies it.
 //! - Does not report anything beyond the changed flag.
 
-use std::path::Path;
-
 /// Write one generated file, and answer whether its bytes changed.
 ///
 /// # Errors
@@ -27,3 +25,5 @@ use std::path::Path;
 pub fn Fn(At:&Path, Text:&str) -> Result<bool, String> {
 	Hosted::File::WriteChanged::Fn(At, Text)
 }
+
+use std::path::Path;

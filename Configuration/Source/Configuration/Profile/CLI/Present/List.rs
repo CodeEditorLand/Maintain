@@ -8,14 +8,6 @@
 //!
 //! - One leaf of `Configuration::Profile::CLI::Present`; the parent module owns the shared contract.
 
-use colored::Colorize;
-
-use crate::{
-	Configuration,
-	Configuration::Profile::Struct as Profile,
-	Runtime::Error::{Enum, Result::Type},
-};
-
 /// List every profile the configuration declares.
 pub fn Fn(
 	Title:&str,
@@ -194,3 +186,11 @@ pub fn Fn(
 
 	Ok(())
 }
+
+use colored::Colorize;
+
+use crate::{
+	Configuration,
+	Configuration::Profile::Struct as Profile,
+	Runtime::Error::{Enum, Result::Type},
+};

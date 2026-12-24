@@ -1,10 +1,5 @@
 //! # Test::Substitute::Support::DispatchContext: A context whose handlers fail safely without touching the tree: the store
 
-use std::path::PathBuf;
-
-use bbtree::unsync::BBTreeMap;
-use LibraryMaintain::Build::Driver::Substitute;
-
 /// A context whose handlers fail safely without touching the tree: the store
 /// is absent, the contract file is absent and the Rest binary is absent.
 pub(crate) fn Fn() -> (Substitute::Contract::Context::Struct, PathBuf) {
@@ -25,3 +20,8 @@ pub(crate) fn Fn() -> (Substitute::Contract::Context::Struct, PathBuf) {
 
 	(Fixture, Root)
 }
+
+use std::path::PathBuf;
+
+use bbtree::unsync::BBTreeMap;
+use LibraryMaintain::Build::Driver::Substitute;

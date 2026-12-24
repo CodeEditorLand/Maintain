@@ -1,14 +1,5 @@
 //! # Knowledge::Reconcile::Projection: the projection a receipt must name for this Plan
 
-use std::path::Path;
-
-use Tabular::Storage::Table::Structure::Record::Operation::Const as OperationTable;
-
-use crate::{
-	Knowledge::{Reader, Scope},
-	Runtime::Error::Result::Type,
-};
-
 /// The projection a receipt must name for this Plan, generation included.
 ///
 /// # Errors
@@ -34,3 +25,12 @@ pub fn Fn(LandRoot:&Path) -> Type<String> {
 		)
 	))
 }
+
+use std::path::Path;
+
+use Tabular::Storage::Table::Structure::Record::Operation::Const as OperationTable;
+
+use crate::{
+	Knowledge::{Reader, Scope},
+	Runtime::Error::Result::Type,
+};

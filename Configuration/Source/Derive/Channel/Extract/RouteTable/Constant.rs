@@ -10,8 +10,6 @@
 //! - One leaf of `Derive::Channel::Extract::RouteTable`; the parent module owns
 //!   the shared contract.
 
-use std::path::Path as StdPath;
-
 /// The initialiser of `Name` inside `Items`, following an out-of-line
 /// `#[path]` module's `Const` leaf when the constant lives in its own file.
 pub(super) fn Fn(
@@ -51,3 +49,5 @@ pub(super) fn Fn(
 
 	Ok(super::Const::Fn(&Parsed.items, "Const").cloned())
 }
+
+use std::path::Path as StdPath;

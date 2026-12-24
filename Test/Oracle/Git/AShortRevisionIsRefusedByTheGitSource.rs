@@ -1,9 +1,5 @@
 //! # Test::Oracle::Git::AShortRevisionIsRefusedByTheGitSource: Assert a short revision is refused with a message naming the full
 
-use std::path::Path;
-
-use LibraryMaintain::Oracle;
-
 /// Assert a short revision is refused with a message naming the full
 /// 40-character commit ID requirement.
 #[test]
@@ -16,3 +12,7 @@ fn Fn() {
 		},
 	}
 }
+
+use std::path::Path;
+
+use LibraryMaintain::Oracle;

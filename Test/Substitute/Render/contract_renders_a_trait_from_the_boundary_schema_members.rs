@@ -1,10 +1,5 @@
 //! # Test::Substitute::Render::contract_renders_a_trait_from_the_boundary_schema_members: Assert `contract` renders a trait from boundary schema members, omitting
 
-use std::path::PathBuf;
-
-use bbtree::unsync::BBTreeMap;
-use LibraryMaintain::Build::Driver::Substitute;
-
 /// Assert `contract` renders a trait from boundary schema members, omitting
 /// private members, deduplicating overloads and resolving modifier names.
 #[test]
@@ -162,3 +157,8 @@ fn Fn() {
 
 	let _ = std::fs::remove_dir_all(&Root);
 }
+
+use std::path::PathBuf;
+
+use bbtree::unsync::BBTreeMap;
+use LibraryMaintain::Build::Driver::Substitute;

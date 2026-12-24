@@ -9,14 +9,6 @@
 //! - One leaf of `Derive::Transport::Extract::Entry`; the parent module owns
 //!   the shared contract.
 
-use std::path::Path;
-
-use crate::Derive::Transport::Extract::Path::VineRpc::Const as VineRpcPath;
-use crate::Derive::Transport::Extract::Source::Cell::Fn as Cell;
-use crate::Derive::Transport::Extract::Source::Read::Fn as Read;
-use crate::Derive::Transport::Extract::Source::Table::Fn as Table;
-use crate::Runtime::Error::{Enum, Result::Type};
-
 /// Read the Vine RPC handler shapes.
 ///
 /// # Errors
@@ -30,3 +22,11 @@ pub fn Fn(LandRoot:&Path) -> Type<Vec<String>> {
 
 	Ok(Rows.iter().map(|Row| Cell(Row, "Shape")).collect())
 }
+
+use std::path::Path;
+
+use crate::Derive::Transport::Extract::Path::VineRpc::Const as VineRpcPath;
+use crate::Derive::Transport::Extract::Source::Cell::Fn as Cell;
+use crate::Derive::Transport::Extract::Source::Read::Fn as Read;
+use crate::Derive::Transport::Extract::Source::Table::Fn as Table;
+use crate::Runtime::Error::{Enum, Result::Type};

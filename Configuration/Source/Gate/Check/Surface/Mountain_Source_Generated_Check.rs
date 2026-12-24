@@ -8,43 +8,6 @@
 //!
 //! - One leaf of `Gate::Check::Surface`; the parent module owns the shared contract.
 
-use std::{
-	collections::{BTreeMap, BTreeSet},
-	path::{Path, PathBuf},
-};
-
-use Store::{
-	Build::{Check, Freeze, Lock},
-	Contract::{
-		Capability,
-		Channel,
-		Command,
-		Composition,
-		Condition,
-		Constraint,
-		Proxy,
-		Route,
-		Schema,
-		Selection,
-		Service,
-	},
-	Flow::{Connection, Hook, Rail, Reducer},
-	Interface::{Boundary, Extension, ExtensionPoint, Host},
-	Inventory::{Keybinding, Menu},
-	Knowledge::{Concept, Mined},
-	Lifecycle::{Event, StateFamily, Terminal},
-	Projection::{
-		Column,
-		Consumer,
-		Filter,
-		Index,
-		Listener,
-		Requirement,
-		Subscription,
-		View,
-	},
-};
-
 /// Mountain's store-derived `Configuration/Generated/Rest` mirrors (R22/R17):
 /// seed a temp store from `Element/Rest/Generated/Fact` (facts families) plus
 /// the compiled-in defaults (authored families, including `Route`), run the
@@ -311,3 +274,40 @@ pub fn Fn() -> Result<(), String> {
 		},
 	}
 }
+
+use std::{
+	collections::{BTreeMap, BTreeSet},
+	path::{Path, PathBuf},
+};
+
+use Store::{
+	Build::{Check, Freeze, Lock},
+	Contract::{
+		Capability,
+		Channel,
+		Command,
+		Composition,
+		Condition,
+		Constraint,
+		Proxy,
+		Route,
+		Schema,
+		Selection,
+		Service,
+	},
+	Flow::{Connection, Hook, Rail, Reducer},
+	Interface::{Boundary, Extension, ExtensionPoint, Host},
+	Inventory::{Keybinding, Menu},
+	Knowledge::{Concept, Mined},
+	Lifecycle::{Event, StateFamily, Terminal},
+	Projection::{
+		Column,
+		Consumer,
+		Filter,
+		Index,
+		Listener,
+		Requirement,
+		Subscription,
+		View,
+	},
+};

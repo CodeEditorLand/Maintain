@@ -9,13 +9,6 @@
 //! - One leaf of `Derive::Registration::Extract::Walk`; the parent module owns
 //!   the shared contract.
 
-use oxc_ast::ast;
-
-use crate::Derive::Registration::Extract::Call::Callee::Fn as Callee;
-use crate::Derive::Registration::Extract::Call::Member::Fn as Member;
-use crate::Derive::Registration::Extract::Call::Record::Fn as Record;
-use crate::Derive::Registration::Extract::Found::Struct as Found;
-
 /// Walk one expression, recording registrations.
 pub(crate) fn Fn(Value:&ast::Expression<'_>, Out:&mut Found) {
 	match Value {
@@ -51,3 +44,10 @@ pub(crate) fn Fn(Value:&ast::Expression<'_>, Out:&mut Found) {
 		_ => {},
 	}
 }
+
+use oxc_ast::ast;
+
+use crate::Derive::Registration::Extract::Call::Callee::Fn as Callee;
+use crate::Derive::Registration::Extract::Call::Member::Fn as Member;
+use crate::Derive::Registration::Extract::Call::Record::Fn as Record;
+use crate::Derive::Registration::Extract::Found::Struct as Found;

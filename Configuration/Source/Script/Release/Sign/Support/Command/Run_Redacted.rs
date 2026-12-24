@@ -1,15 +1,5 @@
 //! # Script::Release::Sign::Support::Command::Run_Redacted: Run one program through the command seam, masking each secret argument in
 
-use std::{
-	fs,
-	path::{Path, PathBuf},
-};
-
-use crate::Runtime::{
-	Command,
-	Error::{Enum, Result::Type},
-};
-
 /// Run one program through the command seam, masking each secret argument in
 /// the printed command line and in dry runs.
 pub(crate) fn Fn(
@@ -61,3 +51,13 @@ pub(crate) fn Fn(
 		},
 	}
 }
+
+use std::{
+	fs,
+	path::{Path, PathBuf},
+};
+
+use crate::Runtime::{
+	Command,
+	Error::{Enum, Result::Type},
+};

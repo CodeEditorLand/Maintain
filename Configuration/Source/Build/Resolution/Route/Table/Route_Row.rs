@@ -1,5 +1,23 @@
 //! # Build::Resolution::Route::Table::Route_Row: One profile mapped onto a Route/Variant row.
 
+/// One profile mapped onto a Route/Variant row.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct Struct {
+	pub Profile:String,
+
+	pub Preset:String,
+
+	pub LandRoute:String,
+
+	pub Variant:String,
+
+	pub Pack:String,
+
+	pub Boot:bool,
+
+	pub Rest:String,
+}
+
 use std::{path::Path, sync::OnceLock};
 use crate::Runtime::Error::{Enum, Result::Type};
 
@@ -39,21 +57,3 @@ use crate::Build::Resolution::Route::Overlay::All_Overlays::Fn as All_Overlays;
 use crate::Build::Resolution::Route::Output::Env_Pairs::Fn as Env_Pairs;
 use crate::Build::Resolution::Route::Output::Summary::Fn as Summary;
 use crate::Build::Resolution::Route::Parse::Tables::Fn as Tables;
-
-/// One profile mapped onto a Route/Variant row.
-#[derive(Debug, Clone, PartialEq, Eq)]
-pub struct Struct {
-	pub Profile:String,
-
-	pub Preset:String,
-
-	pub LandRoute:String,
-
-	pub Variant:String,
-
-	pub Pack:String,
-
-	pub Boot:bool,
-
-	pub Rest:String,
-}

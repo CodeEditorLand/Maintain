@@ -5,10 +5,6 @@
 //! - `Record`: record one call when its argument at `Index` resolves to a
 //!   `sky://` wire.
 
-use crate::Derive::SkyChannel::Project::Emit;
-
-use super::Struct::Struct;
-
 impl Struct<'_> {
 	/// Record one call when its argument at `Index` resolves to a `sky://`
 	/// wire.
@@ -36,3 +32,7 @@ impl Struct<'_> {
 		self.Found.push(Emit::Struct { File:self.File.clone(), Name:Wire });
 	}
 }
+
+use crate::Derive::SkyChannel::Project::Emit;
+
+use super::Struct::Struct;

@@ -1,9 +1,5 @@
 //! # Test::Boundary::Manifest::Manifest_Check_Requires_Listed_Generated_Files: The manifest check refuses missing listed files and unlisted generated
 
-use std::path::{Path, PathBuf};
-
-use LibraryMaintain::Boundary;
-
 /// The manifest check refuses missing listed files and unlisted generated
 /// files, and accepts an exact manifest.
 #[test]
@@ -60,3 +56,7 @@ fn Fn() {
 
 	let _ = std::fs::remove_dir_all(&Root);
 }
+
+use std::path::{Path, PathBuf};
+
+use LibraryMaintain::Boundary;

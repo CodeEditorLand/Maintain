@@ -1,11 +1,5 @@
 //! # Test::Knowledge::Reconcile::Support::WriteArtifact: Write the artifact and return the digest of its bytes.
 
-use std::path::{Path, PathBuf};
-
-use Identity::{Digest, Profile};
-use LibraryMaintain::Knowledge::{Database, Export, Reader, Reconcile, Record, Scope};
-use Tabular::Storage::Table;
-
 /// Write the artifact and return the digest of its bytes.
 pub(crate) fn Fn(Root:&Path) -> String {
 	let Path = Root.join(crate::Config::Artifact::Const);
@@ -19,3 +13,9 @@ pub(crate) fn Fn(Root:&Path) -> String {
 
 	Digest::Type::Fn(crate::Config::Body::Const).Text().to_string()
 }
+
+use std::path::{Path, PathBuf};
+
+use Identity::{Digest, Profile};
+use LibraryMaintain::Knowledge::{Database, Export, Reader, Reconcile, Record, Scope};
+use Tabular::Storage::Table;

@@ -1,5 +1,20 @@
 //! # Build::Resolution::Route::Shell::AUTHORED_ROUTES: The authored fallback shell -> representative Wind route id mapping used
 
+/// The authored fallback shell -> representative Wind route id mapping used
+/// only when the reflected fact is absent/unreadable.
+pub(crate) const Const:&[(&str, &str)] = &[
+	("Browser", "R1"),
+	("BrowserProxy", "R8"),
+	("Electron", "R7"),
+	("Mountain", "R3"),
+	("Node", "R33"),
+	("Bundled/Browser", "R40"),
+	("Bundled/Electron", "R7"),
+	("Bundled/Sessions", "R40"),
+	("Bundled/Workbench", "R30"),
+	("Mountain/WebviewHost", "R35"),
+];
+
 use std::{path::Path, sync::OnceLock};
 use crate::Runtime::Error::{Enum, Result::Type};
 
@@ -39,18 +54,3 @@ use crate::Build::Resolution::Route::Overlay::All_Overlays::Fn as All_Overlays;
 use crate::Build::Resolution::Route::Output::Env_Pairs::Fn as Env_Pairs;
 use crate::Build::Resolution::Route::Output::Summary::Fn as Summary;
 use crate::Build::Resolution::Route::Parse::Tables::Fn as Tables;
-
-/// The authored fallback shell -> representative Wind route id mapping used
-/// only when the reflected fact is absent/unreadable.
-pub(crate) const Const:&[(&str, &str)] = &[
-	("Browser", "R1"),
-	("BrowserProxy", "R8"),
-	("Electron", "R7"),
-	("Mountain", "R3"),
-	("Node", "R33"),
-	("Bundled/Browser", "R40"),
-	("Bundled/Electron", "R7"),
-	("Bundled/Sessions", "R40"),
-	("Bundled/Workbench", "R30"),
-	("Mountain/WebviewHost", "R35"),
-];

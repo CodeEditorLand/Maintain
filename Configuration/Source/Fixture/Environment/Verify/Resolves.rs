@@ -8,8 +8,6 @@
 //!
 //! - One leaf of `Fixture::Environment::Verify`; the parent module owns the shared contract.
 
-use std::path::Path;
-
 /// Whether a row's module exists under `Root` and a recorded line is in range.
 pub fn Fn(Root:&Path, Module:&str, Line:Option<u32>) -> bool {
 	if Module.is_empty() {
@@ -26,3 +24,5 @@ pub fn Fn(Root:&Path, Module:&str, Line:Option<u32>) -> bool {
 		None => true,
 	}
 }
+
+use std::path::Path;

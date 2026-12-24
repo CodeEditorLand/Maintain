@@ -19,8 +19,6 @@
 //! Because: the scanner, writer and report speak one type instead of raw
 //! lines and parsed JSON.
 
-use std::path::PathBuf;
-
 pub mod Bare;
 
 pub mod Cargo;
@@ -49,3 +47,5 @@ pub struct Struct {
 	/// Whether the file sits inside the vendored fork tree.
 	pub Dependent:bool,
 }
+
+use std::path::PathBuf;

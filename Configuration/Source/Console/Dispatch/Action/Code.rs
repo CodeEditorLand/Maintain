@@ -10,8 +10,6 @@
 //!
 //! - Owns one Console command arm; the dispatcher is `Console::Dispatch::Fn`.
 
-use std::path::Path;
-
 /// Code mode: chain Console commands with `;`; `abilities` reads the registry
 /// dynamically.
 pub(crate) fn Fn(
@@ -25,3 +23,5 @@ pub(crate) fn Fn(
 
 	Ok(())
 }
+
+use std::path::Path;

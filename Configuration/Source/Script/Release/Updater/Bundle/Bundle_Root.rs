@@ -1,15 +1,5 @@
 //! # Script::Release::Updater::Bundle::Bundle_Root: The first existing bundle root for the configured tier.
 
-use std::{
-	fs,
-	path::{Path, PathBuf},
-};
-
-use crate::Runtime::{
-	Command,
-	Error::{Enum, Result::Type},
-};
-
 /// The first existing bundle root for the configured tier.
 pub(crate) fn Fn(LandRoot:&Path, Level:&str) -> Type<PathBuf> {
 	let Candidates = [
@@ -29,3 +19,13 @@ pub(crate) fn Fn(LandRoot:&Path, Level:&str) -> Type<PathBuf> {
 		Candidates[0].display()
 	)))
 }
+
+use std::{
+	fs,
+	path::{Path, PathBuf},
+};
+
+use crate::Runtime::{
+	Command,
+	Error::{Enum, Result::Type},
+};

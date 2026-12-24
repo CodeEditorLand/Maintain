@@ -8,11 +8,6 @@
 //!
 //! - One leaf of `Gate::Check::Surface`; the parent module owns the shared contract.
 
-use std::{
-	collections::{BTreeMap, BTreeSet},
-	path::{Path, PathBuf},
-};
-
 /// Water's `Emit --Check` (R22): the committed
 /// `Mountain/Configuration/Generated/Water` tree must be what Water's generator
 /// would write (emits to a temp tree and compares; ~410 files).
@@ -57,3 +52,8 @@ pub fn Fn() -> Result<(), String> {
 		String::from_utf8_lossy(&Output.stderr).trim()
 	))
 }
+
+use std::{
+	collections::{BTreeMap, BTreeSet},
+	path::{Path, PathBuf},
+};

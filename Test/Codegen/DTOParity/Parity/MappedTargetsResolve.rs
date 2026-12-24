@@ -1,9 +1,5 @@
 //! # Test::Codegen::DTOParity::Parity::MappedTargetsResolve: Every Mapped target resolves to a declared Common item of the same kind.
 
-use std::{collections::BTreeSet, path::PathBuf};
-
-use LibraryMaintain::{Derive, Gate};
-
 /// Every Mapped target resolves to a declared Common item of the same kind.
 #[test]
 fn Fn() {
@@ -33,3 +29,7 @@ fn Fn() {
 		);
 	}
 }
+
+use std::{collections::BTreeSet, path::PathBuf};
+
+use LibraryMaintain::{Derive, Gate};

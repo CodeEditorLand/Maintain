@@ -8,8 +8,6 @@
 //!
 //! - One leaf of `Format::Rule::Keys::Collector`; the parent module owns the shared contract.
 
-use super::Struct;
-
 impl<'a, 'ast> syn::visit::Visit<'ast> for Struct<'a> {
 	fn visit_expr_macro(&mut self, Node:&'ast syn::ExprMacro) {
 		let Name = Node
@@ -29,3 +27,5 @@ impl<'a, 'ast> syn::visit::Visit<'ast> for Struct<'a> {
 		syn::visit::visit_expr_macro(self, Node);
 	}
 }
+
+use super::Struct;

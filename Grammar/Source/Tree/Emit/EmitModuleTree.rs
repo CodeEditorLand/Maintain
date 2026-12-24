@@ -11,11 +11,6 @@
 //! - One leaf of `Grammar::Tree::Emit`; the parent module owns the shared
 //!   contract.
 
-use quote::quote;
-use syn::{Ident, LitStr};
-
-use crate::Tree::Contract::TreeDirectory::Struct as TreeDirectory;
-
 /// Render `Node` as nested inline `pub mod` blocks with `#[path]` leaves.
 pub(crate) fn Fn(Node:&TreeDirectory) -> proc_macro2::TokenStream {
 	let mut Out = proc_macro2::TokenStream::new();
@@ -57,3 +52,8 @@ pub(crate) fn Fn(Node:&TreeDirectory) -> proc_macro2::TokenStream {
 
 	Out
 }
+
+use quote::quote;
+use syn::{Ident, LitStr};
+
+use crate::Tree::Contract::TreeDirectory::Struct as TreeDirectory;

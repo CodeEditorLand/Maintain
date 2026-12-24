@@ -8,15 +8,6 @@
 //!
 //! - One leaf of `Derive::DTO::Manifest`; the parent module owns the shared contract.
 
-use std::{
-	collections::{BTreeMap, BTreeSet},
-	path::{Path, PathBuf},
-};
-
-use serde::Deserialize;
-
-use crate::Derive::DTO::Manifest::Family::Struct as Family;
-
 /// One Mountain wire type still waiting for a Common DTO.
 #[derive(Debug, Clone, Deserialize)]
 pub struct Struct {
@@ -35,3 +26,12 @@ pub struct Struct {
 	/// The Common owner that will add the shape.
 	pub Owner:String,
 }
+
+use std::{
+	collections::{BTreeMap, BTreeSet},
+	path::{Path, PathBuf},
+};
+
+use serde::Deserialize;
+
+use crate::Derive::DTO::Manifest::Family::Struct as Family;

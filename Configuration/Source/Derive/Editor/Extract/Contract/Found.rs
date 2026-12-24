@@ -8,6 +8,15 @@
 //!
 //! - One leaf of `Derive::Editor::Extract::Contract`; the parent module owns the shared contract.
 
+/// What one walk of the program produced.
+pub(crate) struct Struct {
+	/// The selected types.
+	pub(crate) Module:Module,
+
+	/// What the walk could and could not do.
+	pub(crate) Diagnostic:Diagnostic,
+}
+
 use crate::Derive::Editor::Lower;
 use crate::Derive::Editor::Parse;
 use crate::Derive::Editor::Project::Contract::Diagnostic::Struct as Diagnostic;
@@ -26,12 +35,3 @@ use crate::Derive::Editor::Project::Contract::SourceIdentity::Struct as SourceId
 use crate::Derive::Editor::Project::Contract::Span::Struct as Span;
 use crate::Derive::Editor::Project::Model::Type::Struct as Type;
 use crate::Derive::Editor::Project::Model::Variant::Struct as Variant;
-
-/// What one walk of the program produced.
-pub(crate) struct Struct {
-	/// The selected types.
-	pub(crate) Module:Module,
-
-	/// What the walk could and could not do.
-	pub(crate) Diagnostic:Diagnostic,
-}

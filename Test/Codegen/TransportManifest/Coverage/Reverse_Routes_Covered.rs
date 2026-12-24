@@ -1,32 +1,5 @@
 //! # Test::Codegen::TransportManifest::Coverage::Reverse_Routes_Covered: Every reverse route row is an entry and a method/event of the reverse
 
-use std::{
-	collections::{BTreeMap, BTreeSet},
-	path::{Path, PathBuf},
-	sync::OnceLock,
-};
-
-use Common::{
-	IPC::{Channel as IpcChannel, SkyEvent as IpcSkyEvent},
-	Transport::Manifest::{
-		Entry::{ChannelKind, Kind, ShapeSource},
-		Lookup,
-		Validate,
-	},
-};
-use LibraryMaintain::{
-	Build::Contract::Fact,
-	Codegen::{
-		Engine::{All, Run, Verb},
-		Output::Transport as TransportCodegen,
-	},
-	Derive::{
-		Relay,
-		Transport,
-		Transport::{Extract, Policy, Project},
-	},
-};
-
 /// Every reverse route row is an entry and a method/event of the reverse
 /// channel.
 #[test]
@@ -111,3 +84,30 @@ fn Fn() {
 		);
 	}
 }
+
+use std::{
+	collections::{BTreeMap, BTreeSet},
+	path::{Path, PathBuf},
+	sync::OnceLock,
+};
+
+use Common::{
+	IPC::{Channel as IpcChannel, SkyEvent as IpcSkyEvent},
+	Transport::Manifest::{
+		Entry::{ChannelKind, Kind, ShapeSource},
+		Lookup,
+		Validate,
+	},
+};
+use LibraryMaintain::{
+	Build::Contract::Fact,
+	Codegen::{
+		Engine::{All, Run, Verb},
+		Output::Transport as TransportCodegen,
+	},
+	Derive::{
+		Relay,
+		Transport,
+		Transport::{Extract, Policy, Project},
+	},
+};

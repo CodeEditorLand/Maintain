@@ -1,10 +1,5 @@
 //! # Test::GenerationEffect::Cases::Delete_Effect_Removes_File_And_Dry_Run_Keeps_It: A dry-run `Delete` reports whether the file exists and keeps it; a real `Delete` removes it and a second delete reports `Changed:false`.
 
-use LibraryMaintain::Codegen::Engine::Emit;
-use Store::Build::Generation::Effect;
-
-use crate::Support::Scratch::Struct as Scratch;
-
 #[test]
 fn Fn() {
 	let Scratch = Scratch::New("delete");
@@ -33,3 +28,8 @@ fn Fn() {
 
 	assert!(!Again.Changed, "a missing file reports unchanged");
 }
+
+use LibraryMaintain::Codegen::Engine::Emit;
+use Store::Build::Generation::Effect;
+
+use crate::Support::Scratch::Struct as Scratch;

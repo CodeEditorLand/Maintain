@@ -9,10 +9,6 @@
 //! - Refuses an invalid `--Profile` when `Configuration::Parse::Profile::Fn`
 //!   returns `Err` (mechanism: clap `value_parser`).
 
-use clap::Subcommand;
-
-use crate::Configuration::{Output::Format, Parse::Profile};
-
 /// The build subcommands.
 #[derive(Subcommand, Debug, Clone)]
 pub enum Enum {
@@ -62,3 +58,7 @@ pub enum Enum {
 		Format:Format::Enum,
 	},
 }
+
+use clap::Subcommand;
+
+use crate::Configuration::{Output::Format, Parse::Profile};

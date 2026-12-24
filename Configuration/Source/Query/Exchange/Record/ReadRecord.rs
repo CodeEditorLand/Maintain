@@ -1,19 +1,5 @@
 //! # Query::Exchange::Record::ReadRecord: read one record back, validating it
 
-use std::path::Path;
-
-use serde::Serialize;
-use Tabular::Storage::Table::Structure::Record::Receipt::Const as Receipt;
-use Intake::Contract::Schema::Const as Schema;
-
-use crate::{
-	Knowledge::{Reader, Scope},
-	Runtime::Error::Result::Type,
-};
-
-use super::super::Contract::{Derivation::Const as Derivation, Error::Fn as Error};
-use super::{File::Fn as File, Seal::Fn as Seal};
-
 /// Read one record back, validating that it is ours and still hashes to its
 /// name.
 pub(in crate::Query::Exchange) fn Fn<
@@ -75,3 +61,17 @@ pub(in crate::Query::Exchange) fn Fn<
 		},
 	}
 }
+
+use std::path::Path;
+
+use serde::Serialize;
+use Tabular::Storage::Table::Structure::Record::Receipt::Const as Receipt;
+use Intake::Contract::Schema::Const as Schema;
+
+use crate::{
+	Knowledge::{Reader, Scope},
+	Runtime::Error::Result::Type,
+};
+
+use super::super::Contract::{Derivation::Const as Derivation, Error::Fn as Error};
+use super::{File::Fn as File, Seal::Fn as Seal};

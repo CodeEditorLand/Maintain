@@ -22,13 +22,6 @@
 //!   omitted.
 //! - Does not validate a loaded profile; `Run::Setup::Profile::Apply::Validate` owns that.
 
-use std::{collections::HashMap, path::Path};
-
-use crate::Run::{
-	Entry::Error::{Enum, Result::Type},
-	Setup::Profile::Model::Entry::Struct as Profile,
-};
-
 /// Load every profile a configuration file declares.
 ///
 /// # Errors
@@ -62,3 +55,10 @@ pub fn Fn(ConfigPath:&Path) -> Type<HashMap<String, Profile>> {
 
 	Ok(Profiles)
 }
+
+use std::{collections::HashMap, path::Path};
+
+use crate::Run::{
+	Entry::Error::{Enum, Result::Type},
+	Setup::Profile::Model::Entry::Struct as Profile,
+};

@@ -10,10 +10,6 @@
 //!
 //! - Reads only the supplied map; does not read process environment or flags.
 
-use std::collections::HashMap;
-
-use crate::Run::Values::Fallback::Switch::DebugEnvironmentVariable::Const as DebugEnvironmentVariable;
-
 /// Whether the environment marks the run as a debug run.
 pub fn Fn(Environment:&HashMap<String, String>) -> bool {
 	Environment
@@ -21,3 +17,7 @@ pub fn Fn(Environment:&HashMap<String, String>) -> bool {
 		.map(|Value| Value == "true")
 		.unwrap_or(false)
 }
+
+use std::collections::HashMap;
+
+use crate::Run::Values::Fallback::Switch::DebugEnvironmentVariable::Const as DebugEnvironmentVariable;

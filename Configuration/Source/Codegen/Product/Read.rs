@@ -17,11 +17,6 @@
 //! Because: the identity generator and the merge must see the same file and
 //! the same strict-JSON rule.
 
-use std::{fs, path::Path};
-
-use crate::Runtime::Error::{Enum, Result::Type};
-use super::Struct::Struct;
-
 /// Read `product.json`, or refuse when it is not strict JSON.
 ///
 /// # Errors
@@ -41,3 +36,8 @@ pub fn Fn(LandRoot:&Path) -> Type<Struct> {
 
 	Ok(Struct { Data, Path:At, Text })
 }
+
+use std::{fs, path::Path};
+
+use crate::Runtime::Error::{Enum, Result::Type};
+use super::Struct::Struct;

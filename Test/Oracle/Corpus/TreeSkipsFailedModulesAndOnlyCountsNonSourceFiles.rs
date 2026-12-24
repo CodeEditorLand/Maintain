@@ -1,9 +1,5 @@
 //! # Test::Oracle::Corpus::TreeSkipsFailedModulesAndOnlyCountsNonSourceFiles: Assert `Tree` skips a module that fails to parse and counts non-source
 
-use std::path::Path;
-
-use LibraryMaintain::Oracle;
-
 /// Assert `Tree` skips a module that fails to parse and counts non-source
 /// files without listing them as skipped.
 #[test]
@@ -55,3 +51,7 @@ fn Fn() {
 
 	assert_eq!(Corpus.Ignored.get("vue"), Some(&1));
 }
+
+use std::path::Path;
+
+use LibraryMaintain::Oracle;

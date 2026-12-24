@@ -17,10 +17,6 @@
 //! - Does not supply a default profile or default path: an absent field is
 //!   `None`.
 
-use std::collections::HashMap;
-
-use serde::Deserialize;
-
 /// The CLI settings of the configuration file.
 #[derive(Debug, Deserialize, Clone)]
 pub struct Struct {
@@ -52,3 +48,7 @@ pub struct Struct {
 	#[serde(rename = "profile_aliases")]
 	pub ProfileAliases:HashMap<String, String>,
 }
+
+use std::collections::HashMap;
+
+use serde::Deserialize;

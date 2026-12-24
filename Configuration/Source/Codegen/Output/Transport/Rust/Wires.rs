@@ -5,8 +5,6 @@
 //! - `Fn(Wires:&[Wire]) -> String`: the `vec![...]` literal of one wire list;
 //!   an empty list is `Vec::new()`.
 
-use Common::Transport::Manifest::Entry::Wire;
-
 /// The `vec![...]` literal of one wire list.
 pub fn Fn(Wires:&[Wire]) -> String {
 	if Wires.is_empty() {
@@ -25,3 +23,5 @@ pub fn Fn(Wires:&[Wire]) -> String {
 
 	format!("vec![{}]", Parts.join(", "))
 }
+
+use Common::Transport::Manifest::Entry::Wire;

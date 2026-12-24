@@ -1,33 +1,5 @@
 //! # Query::Exchange::Record::Commit: commit one immutable record under its content address
 
-use std::{
-	path::Path,
-	sync::atomic::Ordering,
-};
-
-use serde::Serialize;
-use Tabular::Storage::Table::{
-	Foundation::Identity::{
-		Metadata::Const as Metadata,
-		MetadataKey::Const as MetadataKey,
-	},
-	Structure::Record::Receipt::Const as Receipt,
-};
-use Intake::Contract::Schema::Const as Schema;
-
-use crate::{
-	Knowledge::{Database, Record, Scope},
-	Runtime::Error::Result::Type,
-};
-
-use super::super::Contract::{Derivation::Const as Derivation, Error::Fn as Error};
-use super::{
-	File::Fn as File,
-	ReadRecord::Fn as ReadRecord,
-	Seal::Fn as Seal,
-	Serial::Static as Serial,
-};
-
 /// Commit one immutable record to its content-addressed file, revalidating it
 /// if the file already exists.
 pub(in crate::Query::Exchange) fn Fn<
@@ -141,3 +113,31 @@ pub(in crate::Query::Exchange) fn Fn<
 
 	Ok(Identity)
 }
+
+use std::{
+	path::Path,
+	sync::atomic::Ordering,
+};
+
+use serde::Serialize;
+use Tabular::Storage::Table::{
+	Foundation::Identity::{
+		Metadata::Const as Metadata,
+		MetadataKey::Const as MetadataKey,
+	},
+	Structure::Record::Receipt::Const as Receipt,
+};
+use Intake::Contract::Schema::Const as Schema;
+
+use crate::{
+	Knowledge::{Database, Record, Scope},
+	Runtime::Error::Result::Type,
+};
+
+use super::super::Contract::{Derivation::Const as Derivation, Error::Fn as Error};
+use super::{
+	File::Fn as File,
+	ReadRecord::Fn as ReadRecord,
+	Seal::Fn as Seal,
+	Serial::Static as Serial,
+};

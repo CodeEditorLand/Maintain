@@ -1,7 +1,5 @@
 //! # Test::Identity::Contract::Cases::CoverageCannotBeCompletedWithoutADigest: Assert deserialisation refuses coverage with a missing or invalid digest and coverage that carries a digest when it should not.
 
-use Identity::Coverage;
-
 /// Assert deserialisation refuses coverage with a missing or invalid digest
 /// and coverage that carries a digest when it should not.
 #[test]
@@ -44,3 +42,5 @@ fn Fn() {
 		);
 	}
 }
+
+use Identity::Coverage;

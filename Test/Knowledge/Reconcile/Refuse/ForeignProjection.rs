@@ -1,11 +1,5 @@
 //! # Test::Knowledge::Reconcile::Refuse::ForeignProjection: A receipt from another projection never satisfies this Plan.
 
-use std::path::{Path, PathBuf};
-
-use Identity::{Digest, Profile};
-use LibraryMaintain::Knowledge::{Database, Export, Reader, Reconcile, Record, Scope};
-use Tabular::Storage::Table;
-
 /// A receipt from another projection never satisfies this Plan.
 #[test]
 fn Fn() {
@@ -29,3 +23,9 @@ fn Fn() {
 
 	let _ = std::fs::remove_dir_all(&Each);
 }
+
+use std::path::{Path, PathBuf};
+
+use Identity::{Digest, Profile};
+use LibraryMaintain::Knowledge::{Database, Export, Reader, Reconcile, Record, Scope};
+use Tabular::Storage::Table;

@@ -13,11 +13,6 @@
 //!
 //! - Does not decide whether watch mode is enabled; the caller passes it.
 
-use colored::Colorize;
-use Evidential::Record::Word::Enum::Enum as Word;
-
-use crate::Runtime::Report;
-
 /// Print the watch-mode status line of one run.
 pub fn Fn(Enabled:bool) {
 	match Enabled {
@@ -33,3 +28,8 @@ pub fn Fn(Enabled:bool) {
 		},
 	}
 }
+
+use colored::Colorize;
+use Evidential::Record::Word::Enum::Enum as Word;
+
+use crate::Runtime::Report;

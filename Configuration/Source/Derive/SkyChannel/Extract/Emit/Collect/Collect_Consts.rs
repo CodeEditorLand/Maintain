@@ -11,12 +11,6 @@
 //! - One leaf of `Derive::SkyChannel::Extract::Emit::Collect`; the parent
 //!   module owns the shared contract.
 
-use bbtree::unsync::BBTreeMap;
-
-use crate::Derive::Channel::Project::Event;
-use crate::Derive::SkyChannel::Extract::Emit::Resolve::Resolve_Expression::Fn as Resolve_Expression;
-use crate::Derive::SkyChannel::Extract::Emit::Target::Enum as Target;
-
 /// The module-level `const` bindings in one parsed file that resolve to a
 /// `sky://` target, resolved to a fixed point so one `const` may name another.
 pub(crate) fn Fn(
@@ -74,3 +68,9 @@ pub(crate) fn Fn(
 
 	Consts
 }
+
+use bbtree::unsync::BBTreeMap;
+
+use crate::Derive::Channel::Project::Event;
+use crate::Derive::SkyChannel::Extract::Emit::Resolve::Resolve_Expression::Fn as Resolve_Expression;
+use crate::Derive::SkyChannel::Extract::Emit::Target::Enum as Target;

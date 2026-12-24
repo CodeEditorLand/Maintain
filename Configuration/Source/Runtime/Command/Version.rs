@@ -19,8 +19,6 @@
 //! - Does not pass a custom working directory.
 //! - Does not enforce a deadline (delegates to `Run::Fn`, which has none).
 
-use std::path::PathBuf;
-
 /// Report the first line of a program's version output, or an empty string.
 pub fn Fn(Program:&str, Args:&[&str]) -> String {
 	let Cwd =
@@ -34,3 +32,5 @@ pub fn Fn(Program:&str, Args:&[&str]) -> String {
 		_ => String::new(),
 	}
 }
+
+use std::path::PathBuf;

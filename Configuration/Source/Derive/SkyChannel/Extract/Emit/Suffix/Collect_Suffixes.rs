@@ -10,9 +10,6 @@
 //! - One leaf of `Derive::SkyChannel::Extract::Emit::Suffix`; the parent
 //!   module owns the shared contract.
 
-use crate::Derive::Channel::Project::Event;
-use crate::Derive::SkyChannel::Extract::Emit::Suffix::Suffix_Candidates::Fn as Suffix_Candidates;
-
 /// The suffix literals named in one module, narrowed to strings that complete
 /// at least one `Events` wire.
 ///
@@ -63,3 +60,6 @@ pub(crate) fn Fn(Source:&syn::File, Events:&[Event::Struct]) -> Vec<String> {
 
 	Suffixes
 }
+
+use crate::Derive::Channel::Project::Event;
+use crate::Derive::SkyChannel::Extract::Emit::Suffix::Suffix_Candidates::Fn as Suffix_Candidates;

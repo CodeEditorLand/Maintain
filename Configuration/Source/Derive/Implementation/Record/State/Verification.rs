@@ -8,8 +8,6 @@
 //!
 //! - One leaf of `Derive::Implementation::Record::State`; the parent module owns the shared contract.
 
-use serde::{Deserialize, Serialize};
-
 /// The static verification record.
 #[derive(Clone, Serialize)]
 pub struct Struct {
@@ -22,3 +20,5 @@ pub struct Struct {
 	/// The static findings.
 	pub Findings:Vec<String>,
 }
+
+use serde::{Deserialize, Serialize};

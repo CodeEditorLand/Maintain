@@ -1,7 +1,5 @@
 //! # Runtime::Pool::Capacity::Limit: the worker limit from the environment or the machine
 
-use super::Machine;
-
 /// The worker limit read from `MAINTAIN_WORKERS`, else the machine.
 pub(in crate::Runtime::Pool) fn Fn() -> usize {
 	match std::env::var("MAINTAIN_WORKERS") {
@@ -22,3 +20,5 @@ pub(in crate::Runtime::Pool) fn Fn() -> usize {
 		Err(_) => Machine::Fn(),
 	}
 }
+
+use super::Machine;

@@ -1,9 +1,5 @@
 //! # Test::Infer::Plan::settle_handler_digests_the_profile: Assert the `settle` handler reports the profile digest, command and gate.
 
-use std::path::PathBuf;
-
-use LibraryMaintain::Build::Driver::Infer;
-
 /// Assert the `settle` handler reports the profile digest, command and gate.
 #[test]
 fn Fn() {
@@ -19,3 +15,7 @@ fn Fn() {
 
 	assert_eq!(Outcome.Gate, "Every_Settled_Step_Has_A_Receipt");
 }
+
+use std::path::PathBuf;
+
+use LibraryMaintain::Build::Driver::Infer;

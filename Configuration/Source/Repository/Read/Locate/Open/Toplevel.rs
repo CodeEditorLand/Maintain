@@ -15,8 +15,6 @@
 //!   beyond what `canonicalize` checks.
 //! - Does not address the `.git` directory; the work tree is returned instead.
 
-use crate::Runtime::Error::{Enum, Result::Type};
-
 /// The work tree of an open repository, never the `.git` directory.
 ///
 /// # Errors
@@ -32,3 +30,5 @@ pub fn Fn(Handle:&git2::Repository) -> Type<crate::Repository::Struct> {
 
 	Ok(crate::Repository::Struct { Name:super::Name::Fn(&Root), Path:Root })
 }
+
+use crate::Runtime::Error::{Enum, Result::Type};

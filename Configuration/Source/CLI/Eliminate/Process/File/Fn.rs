@@ -29,8 +29,6 @@
 //! Because: the byte-preserving inliner keeps the author's comments, which an
 //! AST renderer drops, and the caller owns the printed order.
 
-use std::{fs, path::Path};
-
 /// Transform one file and write it back unless the pass is a dry run.
 ///
 /// The answer is what this file contributed, and - on a dry run - the text it
@@ -135,3 +133,5 @@ pub(in crate::CLI::Eliminate::Process) fn Fn(
 
 	Ok((Contribution, None))
 }
+
+use std::{fs, path::Path};

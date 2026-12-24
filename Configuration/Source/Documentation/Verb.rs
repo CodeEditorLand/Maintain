@@ -18,8 +18,6 @@
 //! - A second list: `Run` matches this enum exhaustively.
 //! - Behaviour: an operation names what to do, never how.
 
-use clap::ValueEnum;
-
 /// One documentation operation the `Documentation` verb dispatches.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, ValueEnum)]
 pub enum Enum {
@@ -31,3 +29,5 @@ pub enum Enum {
 	#[value(name = "Verify")]
 	Verify,
 }
+
+use clap::ValueEnum;

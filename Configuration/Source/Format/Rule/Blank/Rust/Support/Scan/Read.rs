@@ -8,15 +8,6 @@
 //!
 //! - One leaf of `Format::Rule::Blank::Rust`; the parent module owns the shared contract.
 
-use crate::{
-	Format::{
-		Rule::Blank::{Insert, Scan, State, Step},
-		Outcome,
-		Target,
-	},
-	Runtime::Error::Result::Type,
-};
-
 /// Read one Rust line, reporting only the delimiters that are code.
 pub fn Fn(Line:&str, Mid:crate::Format::Rule::Blank::Rust::Support::Scan::Mid::Struct) -> (Scan::Struct, crate::Format::Rule::Blank::Rust::Support::Scan::Mid::Struct) {
 	let Chars:Vec<char> = Line.chars().collect();
@@ -258,3 +249,12 @@ pub fn Fn(Line:&str, Mid:crate::Format::Rule::Blank::Rust::Support::Scan::Mid::S
 		},
 	)
 }
+
+use crate::{
+	Format::{
+		Rule::Blank::{Insert, Scan, State, Step},
+		Outcome,
+		Target,
+	},
+	Runtime::Error::Result::Type,
+};

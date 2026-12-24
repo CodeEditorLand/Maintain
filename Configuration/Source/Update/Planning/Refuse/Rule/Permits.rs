@@ -1,10 +1,5 @@
 //! # Update::Planning::Refuse::Rule::Permits: Whether the policy lets a pass move `Name` in this ecosystem.
 
-use crate::{
-	Manifest::{Kind, Struct},
-	Update::Planning::Plan::Model::Refusal,
-};
-
 /// Whether the policy lets a pass move `Name` in this ecosystem.
 pub(crate) fn Fn(
 	Resolved:&crate::Policy::Struct,
@@ -24,3 +19,8 @@ pub(crate) fn Fn(
 	Allow.iter().any(|Each| Each.as_str() == Name)
 		|| !Reject.iter().any(|Each| Each.as_str() == Name)
 }
+
+use crate::{
+	Manifest::{Kind, Struct},
+	Update::Planning::Plan::Model::Refusal,
+};

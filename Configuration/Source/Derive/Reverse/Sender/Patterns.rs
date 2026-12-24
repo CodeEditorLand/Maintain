@@ -9,8 +9,6 @@
 //! - One leaf of `Derive::Reverse::Sender`; the parent module owns the shared
 //!   contract.
 
-use regex::Regex;
-
 /// The compiled patterns one sender scan reuses.
 pub(crate) struct Struct {
 	pub(crate) Prefilter:Regex,
@@ -40,3 +38,5 @@ pub(crate) struct Struct {
 
 #[path = "Patterns/Fn.rs"]
 pub mod Fn;
+
+use regex::Regex;

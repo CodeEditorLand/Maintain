@@ -8,10 +8,6 @@
 //!
 //! - One leaf of `Derive::Editor::Project::Contract`; the parent module owns the shared contract.
 
-use serde::{Deserialize, Serialize};
-
-use crate::Derive::Editor::Project::Contract::Fingerprint::Struct as Fingerprint;
-
 /// The identity of the source text one projection was derived from.
 #[derive(Serialize, Deserialize, Clone, Debug, PartialEq)]
 pub struct Struct {
@@ -40,3 +36,7 @@ pub struct Struct {
 	#[serde(default)]
 	pub Dependency:Vec<Struct>,
 }
+
+use serde::{Deserialize, Serialize};
+
+use crate::Derive::Editor::Project::Contract::Fingerprint::Struct as Fingerprint;

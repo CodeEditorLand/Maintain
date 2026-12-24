@@ -1,12 +1,5 @@
 //! # Test::DTOManifest::Manifest::ClassificationManifestCoversEverySerdeSite: Every Mountain serde derive appears exactly once in the classification.
 
-use std::{
-	collections::{BTreeMap, BTreeSet},
-	path::{Path, PathBuf},
-};
-
-use LibraryMaintain::Derive::DTO;
-
 /// Every Mountain serde derive appears exactly once in the classification.
 #[test]
 fn Fn() {
@@ -117,3 +110,10 @@ fn Fn() {
 		Manifest.Allow.len()
 	);
 }
+
+use std::{
+	collections::{BTreeMap, BTreeSet},
+	path::{Path, PathBuf},
+};
+
+use LibraryMaintain::Derive::DTO;

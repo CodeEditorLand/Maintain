@@ -5,8 +5,6 @@
 //! - `Fn(Row:&Entry) -> String`: render one entry as a Rust struct literal
 //!   line.
 
-use Common::Transport::Manifest::Entry::{Entry, PriorityName};
-
 /// Render one entry as a Rust struct literal line.
 pub fn Fn(Row:&Entry) -> String {
 	let Shape = match Row.Shape.Source {
@@ -88,3 +86,5 @@ pub fn Fn(Row:&Entry) -> String {
 		Transports = super::Wires::Fn(&Row.Transports)
 	)
 }
+
+use Common::Transport::Manifest::Entry::{Entry, PriorityName};

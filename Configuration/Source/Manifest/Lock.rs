@@ -23,12 +23,6 @@
 //! Implementation detail: `LockFile::Const`, `Field::Fn`, `Newer::Fn` and `Numbers::Fn` are used
 //! by `Fn` alone.
 
-use std::{fs, path::Path};
-
-use bbtree::unsync::BBTreeMap;
-
-use crate::Runtime::Error::{Enum, Result::Type};
-
 mod LockFile;
 
 mod Field;
@@ -96,3 +90,9 @@ pub fn Fn(LandRoot:&Path) -> Type<BBTreeMap<String, String>> {
 
 	Ok(Out)
 }
+
+use std::{fs, path::Path};
+
+use bbtree::unsync::BBTreeMap;
+
+use crate::Runtime::Error::{Enum, Result::Type};

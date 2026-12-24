@@ -1,12 +1,5 @@
 //! # Test::DTOManifest::Manifest::MappedCommonTargetsExist: Every mapped Common target names a declared family and struct.
 
-use std::{
-	collections::{BTreeMap, BTreeSet},
-	path::{Path, PathBuf},
-};
-
-use LibraryMaintain::Derive::DTO;
-
 /// Every mapped Common target names a declared family and struct.
 #[test]
 fn Fn() {
@@ -56,3 +49,10 @@ fn Fn() {
 		);
 	}
 }
+
+use std::{
+	collections::{BTreeMap, BTreeSet},
+	path::{Path, PathBuf},
+};
+
+use LibraryMaintain::Derive::DTO;

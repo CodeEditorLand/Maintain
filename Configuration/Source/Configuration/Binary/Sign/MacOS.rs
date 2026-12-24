@@ -15,8 +15,6 @@
 //!   stays in the keychain; `Script::Release::Sign` consumes the block on macOS.
 //! - Does not supply a default: an absent switch deserialises to `None`.
 
-use serde::Deserialize;
-
 /// The macOS signing settings.
 #[derive(Debug, Deserialize, Clone)]
 pub struct Struct {
@@ -36,3 +34,5 @@ pub struct Struct {
 	#[serde(rename = "gatekeeper_assess")]
 	pub GatekeeperAssess:Option<bool>,
 }
+
+use serde::Deserialize;

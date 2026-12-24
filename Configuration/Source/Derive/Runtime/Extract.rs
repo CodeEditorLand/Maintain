@@ -23,9 +23,6 @@
 //! execute, and reading it as data distinguishes "Node 24" from "Node
 //! 24.22.3".
 
-use super::Project::Entry;
-use crate::Runtime::Error::{Enum, Result::Type};
-
 /// Read every cache entry.
 ///
 /// # Errors
@@ -75,3 +72,6 @@ pub fn Fn(Text:&str, Path:&str) -> Type<Vec<Entry::Struct>> {
 
 	Ok(Out)
 }
+
+use super::Project::Entry;
+use crate::Runtime::Error::{Enum, Result::Type};

@@ -1,14 +1,5 @@
 //! # Test::DispatchRoutes::Support::Collector::ImplVisit: Visit one AST and collect paths and match-arm literal patterns.
 
-use syn::{
-	Macro,
-	Path,
-	visit::{self, Visit},
-};
-
-use crate::Support::VocabularyConstant::Fn as VocabularyConstant;
-use crate::Support::WalkTokens::Fn as WalkTokens;
-
 impl<'ast> Visit<'ast> for super::Struct {
 	fn visit_macro(&mut self, Node:&'ast Macro) {
 		let Segments = &Node.path.segments;
@@ -38,3 +29,12 @@ impl<'ast> Visit<'ast> for super::Struct {
 		visit::visit_path(self, Node);
 	}
 }
+
+use syn::{
+	Macro,
+	Path,
+	visit::{self, Visit},
+};
+
+use crate::Support::VocabularyConstant::Fn as VocabularyConstant;
+use crate::Support::WalkTokens::Fn as WalkTokens;

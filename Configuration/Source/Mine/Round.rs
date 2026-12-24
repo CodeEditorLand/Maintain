@@ -19,8 +19,6 @@
 //!   `apply` and `settle` writes and the round returns `Err`.
 //! - Requires the machine to end in `Retired`.
 
-use std::{io::Write as _, path::Path};
-
 /// One miner round. Returns the printed summary; `--DryRun` writes nothing.
 ///
 /// # Errors
@@ -289,3 +287,5 @@ pub fn Fn(
 
 	Ok(Out.Finish())
 }
+
+use std::{io::Write as _, path::Path};

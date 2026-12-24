@@ -1,9 +1,5 @@
 //! # Test::Oracle::Declaration::EnumMembersCarryTheirInitialisers: Assert enum members carry their initialiser text.
 
-use std::path::Path;
-
-use LibraryMaintain::Oracle;
-
 /// Assert enum members carry their initialiser text.
 #[test]
 fn Fn() {
@@ -22,3 +18,7 @@ fn Fn() {
 
 	assert_eq!(crate::Support::Member::Fn(Enumeration, "File").Type.as_deref(), Some("1"));
 }
+
+use std::path::Path;
+
+use LibraryMaintain::Oracle;

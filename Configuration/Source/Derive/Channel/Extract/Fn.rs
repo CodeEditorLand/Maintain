@@ -9,9 +9,6 @@
 //! - One leaf of `Derive::Channel::Extract`; the parent module owns the shared
 //!   contract.
 
-use crate::Derive::Channel::Extract::Table::Struct as Table;
-use crate::Derive::Channel::Project::Event;
-
 /// Read the first event table the `Macro` invocation states.
 ///
 /// # Errors
@@ -58,3 +55,6 @@ pub fn Fn(
 
 	Err(vec![format!("{Path}: no `{Macro}` invocation")])
 }
+
+use crate::Derive::Channel::Extract::Table::Struct as Table;
+use crate::Derive::Channel::Project::Event;

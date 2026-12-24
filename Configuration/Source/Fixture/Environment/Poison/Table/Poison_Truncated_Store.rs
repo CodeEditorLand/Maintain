@@ -11,12 +11,6 @@
 //! - Detection is either a failed baseline check or a changed fixture text; a
 //!   truncated store that still opens with surviving rows counts as changed.
 
-use std::path::Path;
-
-use crate::Fixture::Environment::Verify::Baseline;
-use crate::Fixture::Environment::Verify::Fixture;
-use crate::Fixture::Environment::Scratch::With_Scratch;
-
 /// A truncated store is detected when the environment cannot read it.
 pub fn Fn(StorePath:&Path, SourceRoot:&Path) -> Result<(), String> {
 	With_Scratch::Fn(StorePath, "truncated-store", |Scratch| {
@@ -47,3 +41,9 @@ pub fn Fn(StorePath:&Path, SourceRoot:&Path) -> Result<(), String> {
 		Ok(())
 	})
 }
+
+use std::path::Path;
+
+use crate::Fixture::Environment::Verify::Baseline;
+use crate::Fixture::Environment::Verify::Fixture;
+use crate::Fixture::Environment::Scratch::With_Scratch;

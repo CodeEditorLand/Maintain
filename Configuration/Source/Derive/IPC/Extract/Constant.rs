@@ -8,8 +8,6 @@
 //!
 //! - One leaf of `Derive::IPC::Extract`; the parent module owns the shared contract.
 
-use oxc_ast::ast;
-
 /// The string literal one declarator binds, when it is the selected name.
 pub(crate) fn Fn(
 	Declaration:&ast::VariableDeclaration<'_>,
@@ -46,3 +44,5 @@ pub(crate) fn Fn(
 
 	Ok(None)
 }
+
+use oxc_ast::ast;

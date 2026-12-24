@@ -1,5 +1,17 @@
 //! # Build::Transaction::Bundle::Handoff::Safe_Url_Path: Whether `Value` is a safe absolute URL path with no `.`/`..` segments.
 
+/// Whether `Value` is a safe absolute URL path with no `.`/`..` segments.
+pub(crate) fn Fn(Value:&str) -> bool {
+	if !Value.starts_with('/') {
+		return false;
+	}
+
+	Value.bytes().all(|Each| {
+		Each.is_ascii_alphanumeric()
+			|| matches!(Each, b'.' | b'_' | b'~' | b'-' | b'/')
+	}) && Value.split('/').all(|Segment| Segment != "." && Segment != "..")
+}
+
 use std::{
 	collections::{BTreeMap, BTreeSet, HashMap},
 	path::{Component, Path, PathBuf},
@@ -20,15 +32,3 @@ use crate::Build::Transaction::Bundle::Handoff::Source_Digest::Fn as Source_Dige
 use crate::Build::Transaction::Bundle::Handoff::Cache_Key::Fn as Cache_Key;
 use crate::Build::Transaction::Bundle::Handoff::Validate_Manifest::Fn as Validate_Manifest;
 use crate::Build::Transaction::Bundle::Handoff::Safe_Relative::Fn as Safe_Relative;
-
-/// Whether `Value` is a safe absolute URL path with no `.`/`..` segments.
-pub(crate) fn Fn(Value:&str) -> bool {
-	if !Value.starts_with('/') {
-		return false;
-	}
-
-	Value.bytes().all(|Each| {
-		Each.is_ascii_alphanumeric()
-			|| matches!(Each, b'.' | b'_' | b'~' | b'-' | b'/')
-	}) && Value.split('/').all(|Segment| Segment != "." && Segment != "..")
-}

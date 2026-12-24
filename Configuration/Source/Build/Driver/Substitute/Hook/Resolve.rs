@@ -1,5 +1,24 @@
 //! # Build::Driver::Substitute::Hook::Resolve: The `resolve` hook: digest the service row with its boundary holes and
 
+/// The `resolve` hook: digest the service row with its boundary holes and
+/// consumer mix.
+pub(crate) fn Fn(Context:&Context) -> Result<Outcome, String> {
+	let Total:usize = Context.Consumers.values().sum();
+
+	Ok(Outcome {
+		Command:String::from("Store::Contract::Service::Read"),
+
+		Digest:Projective::File::Digest_Of::Fn(&format!(
+			"resolve|{}|{}|{}|{}",
+			Context.Service, Context.Side, Context.Holes, Total
+		)),
+
+		Gate:String::from("service declared"),
+
+		Receipt:String::new(),
+	})
+}
+
 use std::path::PathBuf;
 use bbtree::unsync::BBTreeMap;
 use crate::Build::Driver::Procedure::{Handler::Type as Handler, Outcome::Struct as Outcome};
@@ -21,22 +40,3 @@ use crate::Build::Driver::Substitute::Hook::Settle::Fn as Settle;
 use crate::Build::Driver::Substitute::Pipeline::Handler_For::Fn as Handler_For;
 use crate::Build::Driver::Substitute::Pipeline::Run::Fn as Run;
 use crate::Build::Driver::Substitute::Pipeline::CLI::Fn as CLI;
-
-/// The `resolve` hook: digest the service row with its boundary holes and
-/// consumer mix.
-pub(crate) fn Fn(Context:&Context) -> Result<Outcome, String> {
-	let Total:usize = Context.Consumers.values().sum();
-
-	Ok(Outcome {
-		Command:String::from("Store::Contract::Service::Read"),
-
-		Digest:Projective::File::Digest_Of::Fn(&format!(
-			"resolve|{}|{}|{}|{}",
-			Context.Service, Context.Side, Context.Holes, Total
-		)),
-
-		Gate:String::from("service declared"),
-
-		Receipt:String::new(),
-	})
-}

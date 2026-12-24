@@ -42,27 +42,6 @@
 //! the private steps `Fn` performs, and `Launch::Watcher::Fn` is a private placeholder no
 //! entry calls.
 
-use std::{collections::HashMap, process::Stdio};
-
-use Evidential::Record::Word::Enum::Enum as Word;
-
-use crate::{
-	Run::{
-		Entry::Error::{Enum, Result::Type},
-		Lifecycle::Log::{
-			Line::{Complete, Start},
-			Status::{HotReload, Watch},
-		},
-		Setup::{
-			Argument::Struct as Argument,
-			Config::Struct as RunConfig,
-			Profile::Model::Entry::Struct as Profile,
-		},
-		Values::Environment::Merge::{Resolve, Validate},
-	},
-	Runtime::Report,
-};
-
 pub mod Launch;
 
 pub mod Setup;
@@ -210,3 +189,24 @@ pub fn Fn(Argument:&Argument) -> Type<()> {
 
 	crate::Run::Lifecycle::Process::Orchestrate::Launch::Execute::Fn(&Command, &EnvironmentVariables)
 }
+
+use std::{collections::HashMap, process::Stdio};
+
+use Evidential::Record::Word::Enum::Enum as Word;
+
+use crate::{
+	Run::{
+		Entry::Error::{Enum, Result::Type},
+		Lifecycle::Log::{
+			Line::{Complete, Start},
+			Status::{HotReload, Watch},
+		},
+		Setup::{
+			Argument::Struct as Argument,
+			Config::Struct as RunConfig,
+			Profile::Model::Entry::Struct as Profile,
+		},
+		Values::Environment::Merge::{Resolve, Validate},
+	},
+	Runtime::Report,
+};

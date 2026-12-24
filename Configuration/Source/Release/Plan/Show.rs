@@ -1,7 +1,5 @@
 //! # Release::Plan::Show: render one release plan as the lines the verb prints
 
-use crate::Release::Struct;
-
 /// Render one release plan as the lines the verb prints.
 pub(crate) fn Fn(Plan:&Struct) {
 	println!("release\t{}", Plan.Version);
@@ -26,3 +24,5 @@ pub(crate) fn Fn(Plan:&Struct) {
 		Plan.Notes.len()
 	);
 }
+
+use crate::Release::Struct;

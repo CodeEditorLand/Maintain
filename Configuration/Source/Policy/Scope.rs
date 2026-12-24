@@ -18,8 +18,6 @@
 //! Because: discovery is automatic once the roots are known, so a verb never
 //! hardcodes a directory name of its own.
 
-use serde::{Deserialize, Serialize};
-
 pub mod Discover;
 
 pub mod Show;
@@ -45,3 +43,5 @@ pub struct Struct {
 	#[serde(default)]
 	pub Comment:Option<String>,
 }
+
+use serde::{Deserialize, Serialize};

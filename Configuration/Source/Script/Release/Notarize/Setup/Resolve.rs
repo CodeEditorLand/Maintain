@@ -1,15 +1,5 @@
 //! # Script::Release::Notarize::Setup::Resolve: Resolve a configured path against the Mountain directory when relative.
 
-use std::{
-	fs,
-	path::{Path, PathBuf},
-};
-
-use crate::Runtime::{
-	Command::{self, Output::Struct as Output},
-	Error::{Enum, Result::Type},
-};
-
 /// Resolve a configured path against the Mountain directory when relative.
 pub(crate) fn Fn(Mountain:&Path, Configured:&str) -> PathBuf {
 	let Path = Path::new(Configured);
@@ -20,3 +10,13 @@ pub(crate) fn Fn(Mountain:&Path, Configured:&str) -> PathBuf {
 		false => Mountain.join(Path),
 	}
 }
+
+use std::{
+	fs,
+	path::{Path, PathBuf},
+};
+
+use crate::Runtime::{
+	Command::{self, Output::Struct as Output},
+	Error::{Enum, Result::Type},
+};

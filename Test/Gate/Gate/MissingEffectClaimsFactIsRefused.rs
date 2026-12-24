@@ -1,7 +1,5 @@
 //! # Test::Gate::Gate::MissingEffectClaimsFactIsRefused: An absent effectClaims fact is refused, never silently reused.
 
-use LibraryMaintain::Gate;
-
 /// An absent effectClaims fact is refused, never silently reused.
 #[test]
 fn Fn() {
@@ -21,3 +19,5 @@ fn Fn() {
 		"unexpected refusal: {Error}"
 	);
 }
+
+use LibraryMaintain::Gate;

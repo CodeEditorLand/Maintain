@@ -1,7 +1,5 @@
 //! # Test::GenerationEffect::Support::Scratch: A unique scratch directory for one test, removed when the value drops.
 
-use std::path::PathBuf;
-
 /// A unique scratch directory for one test, removed when the value drops.
 pub(crate) struct Struct {
 	/// The scratch root.
@@ -19,3 +17,5 @@ pub mod New;
 
 #[path = "Scratch/Store.rs"]
 pub mod Store;
+
+use std::path::PathBuf;

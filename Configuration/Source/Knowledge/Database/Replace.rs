@@ -9,12 +9,6 @@
 //!
 //! - Does not validate the entries; callers supply canonical bytes.
 
-use redb::{ReadableDatabase, ReadableTable, TableDefinition};
-
-use crate::Runtime::Error::{Enum, Result};
-
-use super::Type;
-
 impl Type {
 	/// Publish a **complete** record set: every table named here is emptied
 	/// before the new records are written, in the same transaction.
@@ -67,3 +61,9 @@ impl Type {
 		Transaction.commit().map_err(|Each| Enum::Knowledge(format!("{Each}")))
 	}
 }
+
+use redb::{ReadableDatabase, ReadableTable, TableDefinition};
+
+use crate::Runtime::Error::{Enum, Result};
+
+use super::Type;

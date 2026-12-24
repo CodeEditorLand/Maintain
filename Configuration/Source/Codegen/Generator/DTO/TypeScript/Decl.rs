@@ -5,15 +5,6 @@
 //! - `Fn(Item:&Item_Model) -> Type_Decl`: map one derived DTO item to a typed
 //!   declaration row.
 
-use crate::Derive::DTO::Model::{
-	Item_Kind::Enum as Item_Kind,
-	Item_Model::Struct as Item_Model,
-};
-use Syntactic::TypeScript::Model::{
-	Declare::Type_Decl::Struct as Type_Decl,
-	Type::Enum as Type_Model,
-};
-
 /// Map one derived DTO item to a typed declaration row.
 pub fn Fn(Item:&Item_Model) -> Type_Decl {
 	match Item.Kind {
@@ -90,3 +81,12 @@ pub fn Fn(Item:&Item_Model) -> Type_Decl {
 		},
 	}
 }
+
+use crate::Derive::DTO::Model::{
+	Item_Kind::Enum as Item_Kind,
+	Item_Model::Struct as Item_Model,
+};
+use Syntactic::TypeScript::Model::{
+	Declare::Type_Decl::Struct as Type_Decl,
+	Type::Enum as Type_Model,
+};

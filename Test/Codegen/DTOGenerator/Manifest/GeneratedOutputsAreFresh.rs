@@ -1,9 +1,5 @@
 //! # Test::Codegen::DTOGenerator::Manifest::GeneratedOutputsAreFresh: The committed outputs equal a fresh generator render.
 
-use std::path::PathBuf;
-
-use LibraryMaintain::{Codegen, Derive};
-
 /// The committed outputs equal a fresh generator render.
 #[test]
 fn Fn() {
@@ -13,3 +9,7 @@ fn Fn() {
 
 	assert!(!Changed, "generated DTO outputs differ from a fresh render");
 }
+
+use std::path::PathBuf;
+
+use LibraryMaintain::{Codegen, Derive};

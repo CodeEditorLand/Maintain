@@ -8,8 +8,6 @@
 //!
 //! - One leaf of `Derive::Implementation::Record::State`; the parent module owns the shared contract.
 
-use serde::{Deserialize, Serialize};
-
 /// One state of the implementation-state machine.
 #[derive(Clone, Serialize)]
 pub struct Struct {
@@ -19,3 +17,5 @@ pub struct Struct {
 	/// What the state means for one row.
 	pub Meaning:String,
 }
+
+use serde::{Deserialize, Serialize};

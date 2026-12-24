@@ -10,16 +10,6 @@
 //!   (mechanism: one `Machine::Entry::Run::Fn` call).
 //! - `MUST NOT` write; the caller owns the dry-run and write decision.
 
-use Syntactic::TypeScript::{
-	Machine::Entry::Run,
-	Model::Value::Enum as Value,
-};
-
-use crate::{
-	Derive::Stub::Project::Row,
-	Runtime::Error::{Enum, Result::Type},
-};
-
 /// Render the channel stub mirror (rows + sentinel-hydrating loader).
 pub fn Fn(Rows:&[Row::Struct]) -> Type<String> {
 	let mut Sorted:Vec<&Row::Struct> = Rows.iter().collect();
@@ -47,3 +37,13 @@ pub fn Fn(Rows:&[Row::Struct]) -> Type<String> {
 
 	crate::Codegen::Engine::Table::Validate::Fn("ChannelStubMap", &Rendered)
 }
+
+use Syntactic::TypeScript::{
+	Machine::Entry::Run,
+	Model::Value::Enum as Value,
+};
+
+use crate::{
+	Derive::Stub::Project::Row,
+	Runtime::Error::{Enum, Result::Type},
+};

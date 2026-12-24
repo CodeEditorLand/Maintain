@@ -17,12 +17,6 @@
 //! - Does not implement the write stage; `Eliminated::Stage` and
 //!   `Eliminate::Stage::Emit::Form::Fn` own those.
 
-use std::path::Path;
-
-use Store::Build::Generation::Effect;
-
-use crate::Runtime::Error::{Enum, Result::Type};
-
 /// Build the `Write` effect for `Text` at `At` and apply it.
 ///
 /// # Errors
@@ -54,3 +48,9 @@ pub fn Fn(
 		Changed:Outcome.Changed,
 	})
 }
+
+use std::path::Path;
+
+use Store::Build::Generation::Effect;
+
+use crate::Runtime::Error::{Enum, Result::Type};

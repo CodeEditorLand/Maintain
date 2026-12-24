@@ -10,13 +10,6 @@
 //! - One leaf of `Derive::SkyChannel::Extract::Emit::Rust::RustCollector`; the
 //!   parent module owns the shared contract.
 
-use bbtree::unsync::BBTreeMap;
-
-use crate::Derive::SkyChannel::Extract::Emit::Call::Emitter::Fn as Emitter;
-use crate::Derive::SkyChannel::Extract::Emit::Call::Notify::Fn as Notify;
-use crate::Derive::SkyChannel::Extract::Emit::Rust::MacroTokens::Fn as MacroTokens;
-use crate::Derive::SkyChannel::Extract::Emit::Rust::RustCollector::Struct;
-
 impl<'ast, 'a> syn::visit::Visit<'ast> for Struct<'a> {
 	/// Record a free or path call whose callee is an emitter.
 	fn visit_expr_call(&mut self, Node:&'ast syn::ExprCall) {
@@ -156,3 +149,10 @@ impl<'ast, 'a> syn::visit::Visit<'ast> for Struct<'a> {
 		syn::visit::visit_item_macro(self, Node);
 	}
 }
+
+use bbtree::unsync::BBTreeMap;
+
+use crate::Derive::SkyChannel::Extract::Emit::Call::Emitter::Fn as Emitter;
+use crate::Derive::SkyChannel::Extract::Emit::Call::Notify::Fn as Notify;
+use crate::Derive::SkyChannel::Extract::Emit::Rust::MacroTokens::Fn as MacroTokens;
+use crate::Derive::SkyChannel::Extract::Emit::Rust::RustCollector::Struct;

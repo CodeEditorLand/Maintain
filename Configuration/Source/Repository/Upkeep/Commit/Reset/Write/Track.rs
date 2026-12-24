@@ -17,10 +17,6 @@
 //! branch is published on the fork, so `Source/<Name>` is the copy the tree
 //! pulls from.
 
-use Evidential::Record::Word::Enum::Enum as Word;
-
-use crate::Runtime::Report;
-
 /// Point `Name` at the fork branch it is now published as.
 pub fn Fn(Handle:&git2::Repository, Name:&str) {
 	let mut Found = M!(Take_Ok_Or(
@@ -44,3 +40,7 @@ pub fn Fn(Handle:&git2::Repository, Name:&str) {
 		},
 	}
 }
+
+use Evidential::Record::Word::Enum::Enum as Word;
+
+use crate::Runtime::Report;

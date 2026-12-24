@@ -24,13 +24,6 @@
 //! - A build killed between opening the file and writing its pid leaves an
 //!   empty file; the next build takes it over and writes its own pid.
 
-use std::{
-	fs::{File, OpenOptions, TryLockError},
-	io::{Read, Seek, SeekFrom, Write},
-	path::{Path, PathBuf},
-};
-use crate::Runtime::Error::Enum;
-
 /// Acquire the per-store build lock under `<LandRoot>/Target`.
 ///
 /// # Errors
@@ -103,3 +96,10 @@ pub mod Guard;
 
 #[cfg(test)]
 mod Test;
+
+use std::{
+	fs::{File, OpenOptions, TryLockError},
+	io::{Read, Seek, SeekFrom, Write},
+	path::{Path, PathBuf},
+};
+use crate::Runtime::Error::Enum;

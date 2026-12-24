@@ -17,16 +17,6 @@
 //! - Does not verify that the printed branch is safe to merge; the decision
 //!   stays the owner's.
 
-use std::path::Path;
-
-use crate::{
-	Repository::Read::Walk::Tree,
-	Runtime::{
-		Error::{Enum, Result::Type},
-		Pool,
-	},
-};
-
 /// Print the branch state of every repository, and never merge.
 ///
 /// # Errors
@@ -52,3 +42,13 @@ pub fn Fn(LandRoot:&Path, Apply:bool) -> Type<()> {
 
 	Ok(())
 }
+
+use std::path::Path;
+
+use crate::{
+	Repository::Read::Walk::Tree,
+	Runtime::{
+		Error::{Enum, Result::Type},
+		Pool,
+	},
+};

@@ -8,14 +8,6 @@
 //!
 //! - One leaf of `Configuration::Profile::CLI::Inspect`; the parent module owns the shared contract.
 
-use colored::Colorize;
-
-use crate::{
-	Configuration,
-	Configuration::Profile::Struct as Profile,
-	Runtime::Error::{Enum, Result::Type},
-};
-
 /// Show the environment resolution of one profile.
 pub fn Fn(
 	Name:&str,
@@ -110,3 +102,11 @@ pub fn Fn(
 
 	Ok(())
 }
+
+use colored::Colorize;
+
+use crate::{
+	Configuration,
+	Configuration::Profile::Struct as Profile,
+	Runtime::Error::{Enum, Result::Type},
+};

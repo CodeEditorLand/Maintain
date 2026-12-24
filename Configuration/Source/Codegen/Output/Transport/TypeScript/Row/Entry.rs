@@ -4,12 +4,8 @@
 //!
 //! - `Fn(Row:&Entry) -> Value`: the typed object of one entry row.
 
-use Common::Transport::Manifest::Entry::{Entry, PriorityName};
-
 /// The typed object of one entry row.
 pub fn Fn(Row:&Entry) -> Syntactic::TypeScript::Model::Value::Enum {
-	use Syntactic::TypeScript::Model::Value::Enum as Value;
-
 	let mut Members:Vec<(String, Value)> = vec![
 		(String::from("ID"), Value::String(Row.ID.clone())),
 		(String::from("Kind"), Value::String(format!("{:?}", Row.Kind))),
@@ -77,5 +73,9 @@ pub fn Fn(Row:&Entry) -> Syntactic::TypeScript::Model::Value::Enum {
 		));
 	}
 
+	use Syntactic::TypeScript::Model::Value::Enum as Value;
+
 	Value::Object(Members)
 }
+
+use Common::Transport::Manifest::Entry::{Entry, PriorityName};

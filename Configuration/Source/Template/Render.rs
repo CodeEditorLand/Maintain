@@ -17,11 +17,6 @@
 //! - Does not reuse a runtime across calls; each call builds its own.
 //! - Does not add a runtime error context beyond the `template view:` prefix.
 
-use topcoat::{
-	context::Cx,
-	view::{View, ViewExt},
-};
-
 /// Resolve one non-live view to the text Topcoat renders for it.
 ///
 /// # Errors
@@ -42,3 +37,8 @@ pub fn Fn<Content:View>(Content:Content) -> Result<String, String> {
 		Err(Cause) => Err(format!("template view: {Cause}")),
 	}
 }
+
+use topcoat::{
+	context::Cx,
+	view::{View, ViewExt},
+};

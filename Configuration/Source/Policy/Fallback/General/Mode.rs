@@ -14,7 +14,7 @@
 //! Because: the policy is the compiled defaults, so every key resolves to the
 //! value Land has always used.
 
-use crate::Policy::Mode::Enum;
-
 /// The pass that runs when the file names no mode.
 pub const Const:Enum = Enum::Defined;
+
+use crate::Policy::Mode::Enum;

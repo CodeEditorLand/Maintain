@@ -18,10 +18,6 @@
 //! Because: the subcommands are one closed enum, so the run parser and the
 //! dispatcher cannot disagree about which operations exist.
 
-use clap::Subcommand;
-
-use crate::Configuration::{Output::Format, Parse::Profile};
-
 /// The development-run subcommands.
 #[derive(Subcommand, Debug, Clone)]
 pub enum Enum {
@@ -75,3 +71,7 @@ pub enum Enum {
 		Format:Format::Enum,
 	},
 }
+
+use clap::Subcommand;
+
+use crate::Configuration::{Output::Format, Parse::Profile};

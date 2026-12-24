@@ -1,24 +1,5 @@
 //! # Test::Identity::Capture::Snapshot::TheInventoryDeclaresWhatTheCaptureReads: Assert the inventory declares the lockfile, `Source` directory,
 
-use std::cell::RefCell;
-
-use Identity::{
-	Capture,
-	Configuration,
-	Coverage,
-	Dependency,
-	Digest,
-	Error,
-	Fingerprint,
-	Inventory,
-	Profile,
-	Schema,
-	Snapshot,
-	Struct,
-};
-
-use crate::Support::Environment::Fn as Environment;
-
 /// Assert the inventory declares the lockfile, `Source` directory,
 /// references, directives and a revision digest the capture reads.
 #[test]
@@ -47,3 +28,22 @@ fn Fn() {
 
 	assert!(Record.Revision.Digest().is_some());
 }
+
+use std::cell::RefCell;
+
+use Identity::{
+	Capture,
+	Configuration,
+	Coverage,
+	Dependency,
+	Digest,
+	Error,
+	Fingerprint,
+	Inventory,
+	Profile,
+	Schema,
+	Snapshot,
+	Struct,
+};
+
+use crate::Support::Environment::Fn as Environment;

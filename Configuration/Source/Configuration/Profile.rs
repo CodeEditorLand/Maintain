@@ -17,10 +17,6 @@
 //!   them.
 //! - Does not supply defaults: an absent field deserialises to `None`.
 
-use std::collections::HashMap;
-
-use serde::Deserialize;
-
 pub mod All;
 
 pub mod CLI;
@@ -50,3 +46,7 @@ pub struct Struct {
 	#[serde(rename = "features")]
 	pub Features:Option<HashMap<String, bool>>,
 }
+
+use std::collections::HashMap;
+
+use serde::Deserialize;

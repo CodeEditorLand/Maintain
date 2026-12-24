@@ -1,5 +1,8 @@
 //! # Build::Transaction::Process::CargoFile: The manifest a build renames.
 
+/// The manifest a build renames.
+pub(crate) const Const:&str = "Cargo.toml";
+
 use std::{
 	env,
 	fs,
@@ -33,6 +36,3 @@ use crate::Build::Transaction::Process::IDDelimiter::Const as IDDelimiter;
 use crate::Build::Transaction::Process::NameDelimiter::Const as NameDelimiter;
 use crate::Build::Transaction::Process::ExternalBinNode::Fn as ExternalBinNode;
 use crate::Build::Transaction::Process::Fn as Fn;
-
-/// The manifest a build renames.
-pub(crate) const Const:&str = "Cargo.toml";

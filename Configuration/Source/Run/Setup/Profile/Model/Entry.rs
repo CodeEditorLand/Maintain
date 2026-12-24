@@ -17,12 +17,6 @@
 //! - Does not validate the profile; `Run::Setup::Profile::Apply::Validate` owns the warnings
 //!   and issues.
 
-use std::collections::HashMap;
-
-use serde::{Deserialize, Serialize};
-
-use crate::Run::Setup::Profile::Model::Config::Struct as RunProfileConfig;
-
 /// One run profile.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct Struct {
@@ -46,3 +40,9 @@ pub struct Struct {
 	#[serde(rename = "run_config", default)]
 	pub RunConfig:Option<RunProfileConfig>,
 }
+
+use std::collections::HashMap;
+
+use serde::{Deserialize, Serialize};
+
+use crate::Run::Setup::Profile::Model::Config::Struct as RunProfileConfig;

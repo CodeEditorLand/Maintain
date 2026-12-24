@@ -9,12 +9,6 @@
 //! - One leaf of `Derive::Transport::Extract::Entry`; the parent module owns
 //!   the shared contract.
 
-use std::path::Path;
-
-use crate::Derive::Transport::Extract::Path::VineProto::Const as VineProtoPath;
-use crate::Derive::Transport::Extract::Source::Read::Fn as Read;
-use crate::Runtime::Error::Result::Type;
-
 /// Read the `rpc <Shape>(` names of the generated proto.
 ///
 /// # Errors
@@ -45,3 +39,9 @@ pub fn Fn(LandRoot:&Path) -> Type<Vec<String>> {
 
 	Ok(Out)
 }
+
+use std::path::Path;
+
+use crate::Derive::Transport::Extract::Path::VineProto::Const as VineProtoPath;
+use crate::Derive::Transport::Extract::Source::Read::Fn as Read;
+use crate::Runtime::Error::Result::Type;

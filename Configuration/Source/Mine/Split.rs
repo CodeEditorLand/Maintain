@@ -15,8 +15,6 @@
 //! - Ignores a failure to create `Dir`; refuses only `Units == 0`.
 //! - An empty exported session is skipped.
 
-use std::path::Path;
-
 /// Deterministic held-out split: a session whose digest's first byte modulo
 /// `Units` is zero goes to `Eval.jsonl`, the rest to `Train.jsonl` under
 /// `Dir`. The split is by digest, never by hand; the summary carries the
@@ -96,3 +94,5 @@ pub fn Fn(Store:&Path, Units:u32, Dir:&Path) -> Result<String, String> {
 		Dir.display()
 	))
 }
+
+use std::path::Path;

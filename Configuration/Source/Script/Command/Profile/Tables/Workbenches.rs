@@ -1,13 +1,5 @@
 //! # Script::Command::Profile::Tables::Workbenches: List every workbench.
 
-use std::path::Path;
-
-use crate::{
-	Configuration,
-	Runtime::Error::{Enum, Result::Type},
-	Script::Contract::Action,
-};
-
 /// List every workbench.
 pub(crate) fn Fn() {
 	crate::Script::Command::Profile::Tables::Header::Fn("Available Workbenches");
@@ -100,3 +92,11 @@ pub(crate) fn Fn() {
 
 	println!("  Use for: Proxy-based deployment");
 }
+
+use std::path::Path;
+
+use crate::{
+	Configuration,
+	Runtime::Error::{Enum, Result::Type},
+	Script::Contract::Action,
+};

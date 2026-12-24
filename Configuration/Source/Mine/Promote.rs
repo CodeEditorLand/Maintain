@@ -14,8 +14,6 @@
 //! - Writes one fixed `FactKind` shape (`CallExpression`, `Id`, `both`).
 //! - Replaces an existing `FactKind` row with the same ID.
 
-use std::path::Path;
-
 /// Promote an admitted `FactKind` candidate: write the `FactKind` row, claim
 /// the mined motif, and refresh the derived keys. A candidate that is not an
 /// admitted `FactKind` is refused.
@@ -89,3 +87,5 @@ pub fn Fn(Store:&Path, ID:&str) -> Result<String, String> {
 
 	Ok(format!("promoted\tcandidate={ID} factkind={Motif} claimed=true {Keys}"))
 }
+
+use std::path::Path;

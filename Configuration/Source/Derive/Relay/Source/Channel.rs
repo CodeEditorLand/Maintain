@@ -8,8 +8,6 @@
 //!
 //! - One leaf of `Derive::Relay::Source`; the parent module owns the shared contract.
 
-use std::collections::BTreeSet;
-
 
 /// Read every string literal of the first `DefineChannels!` invocation.
 ///
@@ -63,3 +61,5 @@ pub fn Fn(Text:&str, Path:&str) -> Result<BTreeSet<String>, Vec<String>> {
 
 	Err(vec![format!("{Path}: no `DefineChannels!` invocation")])
 }
+
+use std::collections::BTreeSet;

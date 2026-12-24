@@ -1,11 +1,5 @@
 //! # Query::Exchange::Artifact::Surface: the public surface of generated Rust
 
-use quote::ToTokens;
-
-use crate::Runtime::Error::Result::Type;
-
-use super::super::Contract::Error::Fn as Error;
-
 /// The public surface of generated Rust. Syntactic only, never a qualification.
 pub(in crate::Query::Exchange) fn Fn(Text:&str) -> Type<Vec<String>> {
 	let File = syn::parse_file(Text).map_err(Error)?;
@@ -136,3 +130,9 @@ pub(in crate::Query::Exchange) fn Fn(Text:&str) -> Type<Vec<String>> {
 		false => Ok(Out),
 	}
 }
+
+use quote::ToTokens;
+
+use crate::Runtime::Error::Result::Type;
+
+use super::super::Contract::Error::Fn as Error;

@@ -17,8 +17,6 @@
 //! without a claim is dead code, and neither is visible from either file
 //! alone.
 
-use serde::{Deserialize, Serialize};
-
 /// One domain's claimed and implemented sets.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct Struct {
@@ -37,3 +35,5 @@ pub struct Struct {
 	/// Implemented, but no predicate form accepts it.
 	pub Unclaimed:Vec<String>,
 }
+
+use serde::{Deserialize, Serialize};

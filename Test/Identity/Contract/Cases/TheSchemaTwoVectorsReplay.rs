@@ -1,9 +1,5 @@
 //! # Test::Identity::Contract::Cases::TheSchemaTwoVectorsReplay: Assert all 8 schema-2 cases match their recorded canonical bytes and build keys under both profiles.
 
-use Identity::{Canonical, Fingerprint, Profile};
-
-use crate::Support::Vectors::Fn as Vectors;
-
 /// Assert all 8 schema-2 cases match their recorded canonical bytes and build
 /// keys under both profiles.
 #[test]
@@ -42,3 +38,7 @@ fn Fn() {
 		);
 	}
 }
+
+use Identity::{Canonical, Fingerprint, Profile};
+
+use crate::Support::Vectors::Fn as Vectors;

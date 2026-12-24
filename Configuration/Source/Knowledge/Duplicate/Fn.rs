@@ -15,15 +15,6 @@
 //! - An existing store with no artefacts returns an empty list, not an error.
 //! - Group order is by each group's first key, not by digest.
 
-use std::path::Path;
-
-use bbtree::unsync::BBTreeMap;
-use Tabular::Storage::Table;
-
-use crate::Knowledge::Ask;
-
-use super::Group;
-
 /// Find digests shared by more than one key.
 ///
 /// # Errors
@@ -57,3 +48,12 @@ pub fn Fn(Store:&Path) -> Result<Vec<Group::Struct>, String> {
 
 	Ok(Out)
 }
+
+use std::path::Path;
+
+use bbtree::unsync::BBTreeMap;
+use Tabular::Storage::Table;
+
+use crate::Knowledge::Ask;
+
+use super::Group;

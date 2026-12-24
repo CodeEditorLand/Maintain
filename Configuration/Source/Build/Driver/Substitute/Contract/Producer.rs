@@ -1,5 +1,8 @@
 //! # Build::Driver::Substitute::Contract::Producer: The provenance producer stamped on every substitute artefact.
 
+/// The provenance producer stamped on every substitute artefact.
+pub(crate) const Const:&str = "Maintain Substitute";
+
 use std::path::PathBuf;
 use bbtree::unsync::BBTreeMap;
 use crate::Build::Driver::Procedure::{Handler::Type as Handler, Outcome::Struct as Outcome};
@@ -21,6 +24,3 @@ use crate::Build::Driver::Substitute::Hook::Settle::Fn as Settle;
 use crate::Build::Driver::Substitute::Pipeline::Handler_For::Fn as Handler_For;
 use crate::Build::Driver::Substitute::Pipeline::Run::Fn as Run;
 use crate::Build::Driver::Substitute::Pipeline::CLI::Fn as CLI;
-
-/// The provenance producer stamped on every substitute artefact.
-pub(crate) const Const:&str = "Maintain Substitute";

@@ -8,8 +8,6 @@
 //!
 //! - One leaf of `Format::Rule::Keys`; the parent module owns the shared contract.
 
-use Style::Keys::{Collect::Literal_Key, Container, Entry};
-
 pub mod Visit;
 
 pub mod Scan_Tokens;
@@ -22,3 +20,5 @@ pub struct Struct<'a> {
 
 	pub(super) Containers:Vec<Container::Struct>,
 }
+
+use Style::Keys::{Collect::Literal_Key, Container, Entry};

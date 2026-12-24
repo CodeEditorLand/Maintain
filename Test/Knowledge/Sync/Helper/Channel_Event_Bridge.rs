@@ -1,15 +1,5 @@
 //! # Test::Knowledge::Sync::Helper::Channel_Event_Bridge: The channel-event bridge rows resolve SkyEvent variants to wires and
 
-use std::path::PathBuf;
-
-use LibraryMaintain::Derive::{
-	Channel::{Extract, Extract::RouteTable},
-	Define,
-	Handler,
-	SkyChannel,
-	Stub,
-};
-
 /// The channel-event bridge rows resolve SkyEvent variants to wires and
 /// validate against the channel registry and the Mountain emit set.
 #[test]
@@ -58,3 +48,13 @@ fn Fn() {
 		"the authored variant binding is carried on the derived row"
 	);
 }
+
+use std::path::PathBuf;
+
+use LibraryMaintain::Derive::{
+	Channel::{Extract, Extract::RouteTable},
+	Define,
+	Handler,
+	SkyChannel,
+	Stub,
+};

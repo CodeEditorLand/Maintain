@@ -1,15 +1,5 @@
 //! # Test::Build::Verify::Manifest::WritesManifestFromRouteProductHostAndDiscard: WritesManifestFromRouteProductHostAndDiscard
 
-use std::{collections::HashMap, path::PathBuf};
-
-use LibraryMaintain::Build::{
-	Driver::Verify,
-	Resolution::Route::{
-		Output::Env_Pairs::Fn as Env_Pairs,
-		Profile::For_Profile::Fn as For_Profile,
-	},
-};
-
 #[test]
 fn Fn() {
 	let Root = crate::Support::LandRoot::Fn();
@@ -80,3 +70,13 @@ fn Fn() {
 		"the manifest carries the 64-hex digest of its body"
 	);
 }
+
+use std::{collections::HashMap, path::PathBuf};
+
+use LibraryMaintain::Build::{
+	Driver::Verify,
+	Resolution::Route::{
+		Output::Env_Pairs::Fn as Env_Pairs,
+		Profile::For_Profile::Fn as For_Profile,
+	},
+};

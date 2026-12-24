@@ -1,11 +1,5 @@
 //! # Test::TypeScript::Cases::Table_Render_Parse_Render_Is_Byte_Equal: `Codegen::Engine::Table::Render` renders through the TypeScript machine and re-rendering the produced text is byte-equal.
 
-use LibraryMaintain::Codegen::Engine::Table;
-use Syntactic::TypeScript::{
-	Machine::Entry::Run::Fn as Run,
-	Model::{Type::Enum as Type, Value::Enum as Value},
-};
-
 #[test]
 fn Fn() {
 	let Rows = vec![
@@ -63,3 +57,9 @@ fn Fn() {
 
 	Table::Validate::Fn("Test", &First).expect("the rendered table validates");
 }
+
+use LibraryMaintain::Codegen::Engine::Table;
+use Syntactic::TypeScript::{
+	Machine::Entry::Run::Fn as Run,
+	Model::{Type::Enum as Type, Value::Enum as Value},
+};

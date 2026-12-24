@@ -23,8 +23,6 @@
 //! Because: a requirement can be written many ways, and one fixed spelling
 //! keeps two passes from producing a diff on every run.
 
-use serde::{Deserialize, Serialize};
-
 /// How Cargo versions are written and which are refused.
 #[derive(Debug, Clone, Deserialize, Serialize, schemars::JsonSchema)]
 #[schemars(rename = "Cargo")]
@@ -55,3 +53,5 @@ pub struct Struct {
 	#[serde(default)]
 	pub Allow:Vec<String>,
 }
+
+use serde::{Deserialize, Serialize};

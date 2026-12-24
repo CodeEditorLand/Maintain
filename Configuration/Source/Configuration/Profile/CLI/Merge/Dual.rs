@@ -8,14 +8,6 @@
 //!
 //! - One leaf of `Configuration::Profile::CLI::Merge`; the parent module owns the shared contract.
 
-use std::collections::HashMap;
-
-use crate::{
-	Configuration,
-	Configuration::Profile::Struct as Profile,
-	Runtime::Error::{Enum, Result::Type},
-};
-
 /// Merge the environment with the dual-path rule.
 pub fn Fn(
 	Entry:&Profile,
@@ -76,3 +68,11 @@ pub fn Fn(
 
 	Environment
 }
+
+use std::collections::HashMap;
+
+use crate::{
+	Configuration,
+	Configuration::Profile::Struct as Profile,
+	Runtime::Error::{Enum, Result::Type},
+};

@@ -5,8 +5,6 @@
 //! - `Fn(Found:&[Channel::Struct])`: print every channel with an emitter and
 //!   no listener, or a listener and no emitter, without dropping it.
 
-use crate::Derive::SkyChannel::Project::Channel;
-
 /// Print the channels one side uses without the other.
 pub fn Fn(Found:&[Channel::Struct]) {
 	let EmitterOnly:Vec<&Channel::Struct> = Found
@@ -49,3 +47,5 @@ pub fn Fn(Found:&[Channel::Struct]) {
 		}
 	}
 }
+
+use crate::Derive::SkyChannel::Project::Channel;

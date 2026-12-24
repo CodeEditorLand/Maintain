@@ -19,8 +19,6 @@
 //! predicate; splitting would let the plan filter and the scope table
 //! disagree.
 
-use crate::Manifest::Kind;
-
 pub mod Keep {
 	//! # Update::Contract::Ecosystem::Keep: whether one ecosystem is in scope
 	//!
@@ -39,8 +37,6 @@ pub mod Keep {
 	//! - Does not keep its own ecosystem list: `Manifest::Kind` is the one
 	//!   closed set.
 
-	use crate::Manifest::Kind;
-
 	/// Whether a run scoped to `Scope` includes `Each`.
 	pub fn Fn(Each:Kind::Enum, Scope:Option<Kind::Enum>) -> bool {
 		match Scope {
@@ -49,6 +45,8 @@ pub mod Keep {
 			None => true,
 		}
 	}
+
+	use crate::Manifest::Kind;
 }
 
 /// The manifests one scope covers, in discovery order.
@@ -67,3 +65,5 @@ pub fn Fn(
 
 	Out
 }
+
+use crate::Manifest::Kind;

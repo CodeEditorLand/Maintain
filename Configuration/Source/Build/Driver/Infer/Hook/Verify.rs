@@ -1,5 +1,10 @@
 //! # Build::Driver::Infer::Hook::Verify: The `verify` hook: refresh the derived tables and run the store checks.
 
+/// The `verify` hook: refresh the derived tables and run the store checks.
+pub(crate) fn Fn(Context:&Context) -> Result<Outcome, String> {
+	crate::Build::Driver::Procedure::Verify::Fn(&Context.Knowledge)
+}
+
 use std::path::PathBuf;
 use crate::Build::Driver::Procedure::{Handler::Type as Handler, Outcome::Struct as Outcome};
 
@@ -16,8 +21,3 @@ use crate::Build::Driver::Infer::Hook::Settle::Fn as Settle;
 use crate::Build::Driver::Infer::Pipeline::Handler_For::Fn as Handler_For;
 use crate::Build::Driver::Infer::Pipeline::Run::Fn as Run;
 use crate::Build::Driver::Infer::Fn as CLI;
-
-/// The `verify` hook: refresh the derived tables and run the store checks.
-pub(crate) fn Fn(Context:&Context) -> Result<Outcome, String> {
-	crate::Build::Driver::Procedure::Verify::Fn(&Context.Knowledge)
-}

@@ -1,15 +1,5 @@
 //! # Test::Knowledge::Sync::Helper::Sky_Legacy_Event_And_Helper_Provenance: Legacy modules and helper callers: a `//! ## Legacy` module contributes no
 
-use std::path::PathBuf;
-
-use LibraryMaintain::Derive::{
-	Channel::{Extract, Extract::RouteTable},
-	Define,
-	Handler,
-	SkyChannel,
-	Stub,
-};
-
 /// Legacy modules and helper callers: a `//! ## Legacy` module contributes no
 /// rows, a module-level `EVENT` wire contributes one, and a
 /// `...::<Module>::Fn` reference attributes the helper's wire to the caller.
@@ -66,3 +56,13 @@ fn Fn() {
 		"the helper caller is attributed the helper's wire"
 	);
 }
+
+use std::path::PathBuf;
+
+use LibraryMaintain::Derive::{
+	Channel::{Extract, Extract::RouteTable},
+	Define,
+	Handler,
+	SkyChannel,
+	Stub,
+};

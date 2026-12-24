@@ -11,9 +11,9 @@
 //! - Does not signal, kill or wait for a child process; it prints the line
 //!   only.
 
+/// Print the shutdown line for a development run.
+pub fn Fn() { Report::Line(Word::Note, &["Shutting down run process..."]); }
+
 use Evidential::Record::Word::Enum::Enum as Word;
 
 use crate::Runtime::Report;
-
-/// Print the shutdown line for a development run.
-pub fn Fn() { Report::Line(Word::Note, &["Shutting down run process..."]); }

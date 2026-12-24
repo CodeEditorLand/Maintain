@@ -1,11 +1,5 @@
 //! # Repository::Upkeep::Mirror::Rebase::Rewrite::Move: Point `Patch` at `Tip`, carrying the work tree along when it stands there.
 
-use std::path::Path;
-
-use Evidential::Record::Word::Enum::Enum as Word;
-
-use crate::Runtime::{Error::Result::Type, Report};
-
 /// Point `Patch` at `Tip`, carrying the work tree along when it stands there.
 pub(crate) fn Fn(
 	Handle:&git2::Repository,
@@ -44,3 +38,9 @@ pub(crate) fn Fn(
 
 	Ok(())
 }
+
+use std::path::Path;
+
+use Evidential::Record::Word::Enum::Enum as Word;
+
+use crate::Runtime::{Error::Result::Type, Report};

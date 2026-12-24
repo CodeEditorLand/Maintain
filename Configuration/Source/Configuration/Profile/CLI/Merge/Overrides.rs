@@ -8,8 +8,6 @@
 //!
 //! - One leaf of `Configuration::Profile::CLI::Merge`; the parent module owns the shared contract.
 
-use std::collections::HashMap;
-
 /// Apply the explicit flag overrides to a resolved environment.
 pub fn Fn(
 	mut Environment:HashMap<String, String>,
@@ -63,3 +61,5 @@ pub fn Fn(
 
 	Environment
 }
+
+use std::collections::HashMap;

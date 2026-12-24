@@ -1,5 +1,13 @@
 //! # Build::Resolution::Route::Table::Profile: One profile -> preset row.
 
+/// One profile -> preset row.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct Struct {
+	pub Name:String,
+
+	pub Preset:String,
+}
+
 use std::{path::Path, sync::OnceLock};
 use crate::Runtime::Error::{Enum, Result::Type};
 
@@ -39,11 +47,3 @@ use crate::Build::Resolution::Route::Overlay::All_Overlays::Fn as All_Overlays;
 use crate::Build::Resolution::Route::Output::Env_Pairs::Fn as Env_Pairs;
 use crate::Build::Resolution::Route::Output::Summary::Fn as Summary;
 use crate::Build::Resolution::Route::Parse::Tables::Fn as Tables;
-
-/// One profile -> preset row.
-#[derive(Debug, Clone, PartialEq, Eq)]
-pub struct Struct {
-	pub Name:String,
-
-	pub Preset:String,
-}

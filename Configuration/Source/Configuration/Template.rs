@@ -14,10 +14,6 @@
 //! - Does not apply the template; `Configuration::Profile::Environment::Fn`
 //!   layers a profile over it.
 
-use std::collections::HashMap;
-
-use serde::Deserialize;
-
 /// The template values every profile starts from.
 #[derive(Debug, Deserialize, Clone)]
 pub struct Struct {
@@ -25,3 +21,7 @@ pub struct Struct {
 	#[serde(rename = "env")]
 	pub Environment:HashMap<String, String>,
 }
+
+use std::collections::HashMap;
+
+use serde::Deserialize;

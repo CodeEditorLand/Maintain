@@ -23,9 +23,6 @@
 //! Because: clap derives a parser from one struct, so the pipeline receives
 //! resolved values instead of the command line.
 
-use clap::Parser;
-use Eliminate::Fallback::{Glob, Size};
-
 pub mod Format;
 
 pub mod Process;
@@ -72,3 +69,6 @@ pub struct Struct {
 	#[arg(long = "Reformat", short = 'r', alias = "reformat")]
 	pub Reformat:bool,
 }
+
+use clap::Parser;
+use Eliminate::Fallback::{Glob, Size};

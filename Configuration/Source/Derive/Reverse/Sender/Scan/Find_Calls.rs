@@ -9,11 +9,6 @@
 //! - One leaf of `Derive::Reverse::Sender::Scan`; the parent module owns the
 //!   shared contract.
 
-use regex::Regex;
-
-use crate::Derive::Reverse::Sender::Call::Struct as Call;
-use crate::Derive::Reverse::Sender::Scan::Preceding_Chars::Fn as Preceding_Chars;
-
 /// Find calls matching `Pattern` and split their top-level arguments.
 pub(crate) fn Fn(Text:&str, Pattern:&Regex) -> Vec<Call> {
 	let mut Out:Vec<Call> = Vec::new();
@@ -125,3 +120,8 @@ pub(crate) fn Fn(Text:&str, Pattern:&Regex) -> Vec<Call> {
 
 	Out
 }
+
+use regex::Regex;
+
+use crate::Derive::Reverse::Sender::Call::Struct as Call;
+use crate::Derive::Reverse::Sender::Scan::Preceding_Chars::Fn as Preceding_Chars;

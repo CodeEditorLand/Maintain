@@ -20,13 +20,6 @@
 //! generated Markdown file is already normalised and this pass reports it
 //! unchanged.
 
-use std::fs;
-
-use crate::{
-	Format::{Outcome, Target},
-	Runtime::Error::Result::Type,
-};
-
 /// Normalise every table of one Markdown file.
 ///
 /// # Errors
@@ -53,3 +46,10 @@ pub fn Fn(Target:&Target::Struct) -> Type<Outcome::Struct> {
 
 	Ok(Outcome::Struct::Changed(Target))
 }
+
+use std::fs;
+
+use crate::{
+	Format::{Outcome, Target},
+	Runtime::Error::Result::Type,
+};

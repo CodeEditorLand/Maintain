@@ -18,8 +18,6 @@
 //!   a pubkey.
 //! - Does not supply a default: an absent field deserialises to `None`.
 
-use serde::Deserialize;
-
 /// The in-app updater settings.
 #[derive(Debug, Deserialize, Clone)]
 pub struct Struct {
@@ -35,3 +33,5 @@ pub struct Struct {
 	#[serde(rename = "pubkey")]
 	pub Pubkey:Option<String>,
 }
+
+use serde::Deserialize;

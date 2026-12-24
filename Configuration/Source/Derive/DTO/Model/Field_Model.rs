@@ -8,20 +8,6 @@
 //!
 //! - One leaf of `Derive::DTO::Model`; the parent module owns the shared contract.
 
-use syn::{
-	Attribute,
-	Fields,
-	GenericArgument,
-	Item,
-	Lit,
-	LitStr,
-	PathArguments,
-	Type,
-	parse::Parser as _,
-};
-
-use crate::Derive::DTO::Model::Ts_Shape::Enum as Ts_Shape;
-
 /// One serialized struct field.
 #[derive(Debug, Clone)]
 pub struct Struct {
@@ -43,3 +29,17 @@ pub struct Struct {
 	/// The resolved TypeScript shape of the field value.
 	pub Type:Ts_Shape,
 }
+
+use syn::{
+	Attribute,
+	Fields,
+	GenericArgument,
+	Item,
+	Lit,
+	LitStr,
+	PathArguments,
+	Type,
+	parse::Parser as _,
+};
+
+use crate::Derive::DTO::Model::Ts_Shape::Enum as Ts_Shape;

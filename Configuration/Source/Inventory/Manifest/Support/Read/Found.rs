@@ -8,8 +8,6 @@
 //!
 //! - One leaf of `Inventory::Manifest`; the parent module owns the shared contract.
 
-use toml_edit::{DocumentMut, Item, TableLike, Value};
-
 /// One table of a document, when it is a table.
 pub fn Fn<'A>(
 	Document:&'A DocumentMut,
@@ -22,3 +20,5 @@ pub fn Fn<'A>(
 		_ => None,
 	}
 }
+
+use toml_edit::{DocumentMut, Item, TableLike, Value};

@@ -1,9 +1,5 @@
 //! # Test::Knowledge::FixtureEnvironment::Poison::Poison_Source_Byte: One appended source byte changes the digest the environment compares.
 
-use std::path::PathBuf;
-
-use LibraryMaintain::Fixture::Environment;
-
 /// One appended source byte changes the digest the environment compares.
 #[test]
 fn Fn() {
@@ -16,3 +12,7 @@ fn Fn() {
 	Environment::Poison::Check::Poison_Source_Byte::Fn(&crate::Support::Store::Fn(), &crate::Support::Source::Fn())
 		.expect("source poison");
 }
+
+use std::path::PathBuf;
+
+use LibraryMaintain::Fixture::Environment;

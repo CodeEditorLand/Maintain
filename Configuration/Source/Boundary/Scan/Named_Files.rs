@@ -9,8 +9,6 @@
 //!
 //! - Walks the filesystem; an unreadable directory is skipped.
 
-use std::path::Path;
-
 /// Collects files under `Dir` whose path contains one of `Names`.
 pub(in crate::Boundary) fn Fn(
 	Dir:&Path,
@@ -52,3 +50,5 @@ pub(in crate::Boundary) fn Fn(
 		}
 	}
 }
+
+use std::path::Path;

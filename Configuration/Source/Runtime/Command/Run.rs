@@ -25,13 +25,6 @@
 //! - Does not enforce a deadline; a child that never exits blocks the call.
 //! - Does not distinguish a signalled process from exit code `-1`.
 
-use std::{path::Path, process::Stdio};
-
-use crate::Runtime::{
-	Command::Output::Struct,
-	Error::{Enum, Result::Type},
-};
-
 /// Run a program to completion and capture its exit code and streams.
 ///
 /// # Errors
@@ -61,3 +54,10 @@ pub fn Fn(Program:&str, Args:&[&str], Cwd:&Path) -> Type<Struct> {
 		Stdout:String::from_utf8_lossy(&Done.stdout).into_owned(),
 	})
 }
+
+use std::{path::Path, process::Stdio};
+
+use crate::Runtime::{
+	Command::Output::Struct,
+	Error::{Enum, Result::Type},
+};

@@ -8,14 +8,6 @@
 //!
 //! - One leaf of `Derive::Discard::Extract::Collector`; the parent module owns the shared contract.
 
-use crate::Derive::Discard::Project::Record;
-
-use crate::Derive::Discard::Extract::Collector::Struct;
-
-use crate::Derive::Discard::Extract::Reason_Of::Fn as Reason_Of;
-
-use crate::Derive::Discard::Extract::Scan_Tokens::Fn as Scan_Tokens;
-
 impl<'ast> syn::visit::Visit<'ast> for Struct {
 	/// Record one `Discard::Ack(Reason::New("..."))` call expression.
 	fn visit_expr_call(&mut self, Node:&'ast syn::ExprCall) {
@@ -47,3 +39,11 @@ impl<'ast> syn::visit::Visit<'ast> for Struct {
 		syn::visit::visit_item_macro(self, Node);
 	}
 }
+
+use crate::Derive::Discard::Project::Record;
+
+use crate::Derive::Discard::Extract::Collector::Struct;
+
+use crate::Derive::Discard::Extract::Reason_Of::Fn as Reason_Of;
+
+use crate::Derive::Discard::Extract::Scan_Tokens::Fn as Scan_Tokens;

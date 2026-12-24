@@ -1,10 +1,5 @@
 //! # Test::Substitute::Render::lower_renders_a_provider_impl_for_a_trait_contract: Assert `lower` renders a provider struct and trait impl with `todo!()`
 
-use std::path::PathBuf;
-
-use bbtree::unsync::BBTreeMap;
-use LibraryMaintain::Build::Driver::Substitute;
-
 /// Assert `lower` renders a provider struct and trait impl with `todo!()`
 /// methods for a trait contract.
 #[test]
@@ -57,3 +52,8 @@ fn Fn() {
 
 	let _ = std::fs::remove_dir_all(&Root);
 }
+
+use std::path::PathBuf;
+
+use bbtree::unsync::BBTreeMap;
+use LibraryMaintain::Build::Driver::Substitute;

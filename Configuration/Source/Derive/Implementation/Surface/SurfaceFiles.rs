@@ -8,13 +8,6 @@
 //!
 //! - One leaf of `Derive::Implementation::Surface`; the parent module owns the shared contract.
 
-use std::{
-	collections::{BTreeMap, BTreeSet},
-	path::{Path, PathBuf},
-};
-
-use crate::Derive::Implementation::Surface::Walk::Fn as Walk;
-
 
 /// Every surface file under one directory, as `<Family>/<relative-stem>`.
 pub(crate) fn Fn(
@@ -36,3 +29,10 @@ pub(crate) fn Fn(
 
 	Ok(Out)
 }
+
+use std::{
+	collections::{BTreeMap, BTreeSet},
+	path::{Path, PathBuf},
+};
+
+use crate::Derive::Implementation::Surface::Walk::Fn as Walk;

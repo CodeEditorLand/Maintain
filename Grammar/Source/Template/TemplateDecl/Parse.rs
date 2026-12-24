@@ -9,12 +9,6 @@
 //! - One leaf of `Grammar::Template::TemplateDecl`; the parent module owns the
 //!   shared contract.
 
-use syn::parse::{Parse, ParseStream};
-
-use crate::Template::TemplatePath::Fn as TemplatePath;
-
-use super::Struct;
-
 impl Parse for Struct {
 	fn parse(Input:ParseStream) -> syn::Result<Self> {
 		let Model = TemplatePath(Input, "Model")?;
@@ -34,3 +28,9 @@ impl Parse for Struct {
 		Ok(Self { Model, Render })
 	}
 }
+
+use syn::parse::{Parse, ParseStream};
+
+use crate::Template::TemplatePath::Fn as TemplatePath;
+
+use super::Struct;

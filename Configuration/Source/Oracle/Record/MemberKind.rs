@@ -8,8 +8,6 @@
 //!
 //! - One leaf of `Oracle::Record`; the parent module owns the shared contract.
 
-use serde::Serialize;
-
 /// What kind of member a declaration carries.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize)]
 pub enum Enum {
@@ -25,3 +23,5 @@ pub enum Enum {
 	/// An enum member.
 	EnumMember,
 }
+
+use serde::Serialize;

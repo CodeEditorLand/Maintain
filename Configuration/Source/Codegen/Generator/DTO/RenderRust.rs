@@ -19,16 +19,6 @@
 //!   `Generated_DTO` module tree; the aliases are still a declaration ledger
 //!   consumed by the migration, not a runtime adapter.
 
-use std::fmt::Write as _;
-
-use quote::quote;
-
-use crate::Derive::DTO::Model::{
-	Family_Model::Struct as Family_Model,
-	Project::Struct as Project,
-};
-use crate::Runtime::Error::{Enum, Result::Type};
-
 /// Render the Mountain alias module of one family.
 ///
 /// # Errors
@@ -117,3 +107,13 @@ pub fn Fn(Project:&Project, Family:&Family_Model) -> Type<String> {
 
 	Ok(Header)
 }
+
+use std::fmt::Write as _;
+
+use quote::quote;
+
+use crate::Derive::DTO::Model::{
+	Family_Model::Struct as Family_Model,
+	Project::Struct as Project,
+};
+use crate::Runtime::Error::{Enum, Result::Type};

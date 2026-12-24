@@ -1,5 +1,28 @@
 //! # Build::Driver::Export::Bundle::Find_App: The first `.app` bundle at or directly inside `Path`.
 
+/// The first `.app` bundle at or directly inside `Path`.
+pub(crate) fn Fn(Path:&std::path::Path) -> Option<PathBuf> {
+	if Path.extension().and_then(|Each| Each.to_str()) == Some("app")
+		&& Path.is_dir()
+	{
+		return Some(Path.to_path_buf());
+	}
+
+	let Entries = std::fs::read_dir(Path).ok()?;
+
+	let mut Apps:Vec<PathBuf> = Entries
+		.filter_map(|Each| Each.ok())
+		.map(|Each| Each.path())
+		.filter(|Each| {
+			Each.extension().and_then(|Each| Each.to_str()) == Some("app")
+		})
+		.collect();
+
+	Apps.sort();
+
+	Apps.into_iter().next()
+}
+
 use std::{collections::HashMap, path::PathBuf};
 use crate::Build::Driver::Procedure::{Handler::Type as Handler, Outcome::Struct as Outcome};
 
@@ -28,26 +51,3 @@ use crate::Build::Driver::Export::Hook::Verify::Fn as Verify;
 use crate::Build::Driver::Export::Hook::Settle::Fn as Settle;
 use crate::Build::Driver::Export::Pipeline::Handler_For::Fn as Handler_For;
 use crate::Build::Driver::Export::Pipeline::Run::Fn as Run;
-
-/// The first `.app` bundle at or directly inside `Path`.
-pub(crate) fn Fn(Path:&std::path::Path) -> Option<PathBuf> {
-	if Path.extension().and_then(|Each| Each.to_str()) == Some("app")
-		&& Path.is_dir()
-	{
-		return Some(Path.to_path_buf());
-	}
-
-	let Entries = std::fs::read_dir(Path).ok()?;
-
-	let mut Apps:Vec<PathBuf> = Entries
-		.filter_map(|Each| Each.ok())
-		.map(|Each| Each.path())
-		.filter(|Each| {
-			Each.extension().and_then(|Each| Each.to_str()) == Some("app")
-		})
-		.collect();
-
-	Apps.sort();
-
-	Apps.into_iter().next()
-}

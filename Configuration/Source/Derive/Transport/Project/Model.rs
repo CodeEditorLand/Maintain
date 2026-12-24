@@ -9,10 +9,6 @@
 //! - One leaf of `Derive::Transport::Project`; the parent module owns the
 //!   shared contract.
 
-use Common::Transport::Manifest::Entry::{Channel, Entry};
-
-use crate::Derive::Transport::Project::Classified::Struct as Classified;
-
 /// The derived transport manifest.
 #[derive(Debug, Clone)]
 pub struct Struct {
@@ -25,3 +21,7 @@ pub struct Struct {
 	/// Every source row that is not a manifest row, sorted by source then id.
 	pub Classified:Vec<Classified>,
 }
+
+use Common::Transport::Manifest::Entry::{Channel, Entry};
+
+use crate::Derive::Transport::Project::Classified::Struct as Classified;

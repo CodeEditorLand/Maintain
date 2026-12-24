@@ -9,8 +9,6 @@
 //! - One leaf of `Derive::Reverse::Sender::Scan`; the parent module owns the
 //!   shared contract.
 
-use regex::Regex;
-
 /// Finds the last `let <Variable> = <rhs>;` before `Before`.
 pub(crate) fn Fn(
 	Text:&str,
@@ -42,3 +40,5 @@ pub(crate) fn Fn(
 
 	Found
 }
+
+use regex::Regex;

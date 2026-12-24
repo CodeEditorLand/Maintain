@@ -13,8 +13,6 @@
 //! - Does not distinguish a `listen` registration from a `SkyEvent` reference;
 //!   both are listener evidence and the consumer only needs the side.
 
-use serde::{Deserialize, Serialize};
-
 /// One Sky listener use of a `sky://` channel.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct Struct {
@@ -24,3 +22,5 @@ pub struct Struct {
 	/// The source file the use was read from.
 	pub File:String,
 }
+
+use serde::{Deserialize, Serialize};

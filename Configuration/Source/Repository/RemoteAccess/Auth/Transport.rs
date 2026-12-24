@@ -38,8 +38,6 @@
 //! Cohesive mechanism: `Fn` and `Promisor::Fn` share the remote rewrite;
 //! `Promisor::Fn` is called only by `Fn`.
 
-use crate::Runtime::Error::{Enum, Result::Type};
-
 pub mod Promisor {
 	//! # Repository::RemoteAccess::Auth::Transport::Promisor: the anonymous promisor remotes
 	//!
@@ -62,10 +60,6 @@ pub mod Promisor {
 	//!
 	//! Because: `git remote -v` and libgit2's remote list never show such a
 	//! remote, so reading the local configuration is the only way to see it.
-
-	use bbtree::unsync::BBTreeSet;
-
-	use crate::Runtime::Error::{Enum, Result::Type};
 
 	/// The anonymous promisor remotes a partial clone records by URL.
 	///
@@ -108,6 +102,10 @@ pub mod Promisor {
 
 		Ok(Found.into_iter().collect())
 	}
+
+	use bbtree::unsync::BBTreeSet;
+
+	use crate::Runtime::Error::{Enum, Result::Type};
 }
 
 /// Rewrite every GitHub HTTPS URL of `Target`'s remotes onto `ssh://`.
@@ -287,3 +285,5 @@ pub fn Fn(Target:&crate::Repository::Struct, DryRun:bool) -> Type<String> {
 		false => Ok(format!("{}; {}", Changes.join("; "), Summary)),
 	}
 }
+
+use crate::Runtime::Error::{Enum, Result::Type};

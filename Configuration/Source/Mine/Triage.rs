@@ -14,8 +14,6 @@
 //! - Replaces an existing decision with the same ID; does not keep history.
 //! - Runs the `Key::Collect` reducer after writing.
 
-use std::path::Path;
-
 /// Triage every unclaimed mined motif: record an `Ignore` decision for each
 /// and claim it, then write the decision list and the mined rows. A motif is
 /// never silently skipped.
@@ -57,3 +55,5 @@ pub fn Fn(Store:&Path, Why:&str) -> Result<String, String> {
 
 	Ok(format!("triage\tignored={Count} {Keys}"))
 }
+
+use std::path::Path;

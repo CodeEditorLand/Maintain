@@ -9,11 +9,6 @@
 //!
 //! - One leaf of `Intake::File`; the parent module owns the shared contract.
 
-use std::fs;
-use std::path::Path;
-
-use crate::Contract::Result::Type as Result;
-
 /// Collect every regular file under `Path` as (relative name, digest).
 pub(crate) fn Fn(
 	Root:&Path,
@@ -106,3 +101,8 @@ pub(crate) fn Fn(
 		},
 	}
 }
+
+use std::fs;
+use std::path::Path;
+
+use crate::Contract::Result::Type as Result;

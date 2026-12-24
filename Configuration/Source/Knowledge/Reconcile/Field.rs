@@ -1,7 +1,5 @@
 //! # Knowledge::Reconcile::Field: one named field of a canonical record
 
-use crate::Runtime::Error::{Enum, Result::Type};
-
 /// One named field of a canonical record.
 pub(in crate::Knowledge::Store::Reconcile) fn Fn(
 	Bytes:&[u8],
@@ -23,3 +21,5 @@ pub(in crate::Knowledge::Store::Reconcile) fn Fn(
 		},
 	}
 }
+
+use crate::Runtime::Error::{Enum, Result::Type};

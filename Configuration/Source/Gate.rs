@@ -56,8 +56,6 @@
 //! Because: a spike is closed by a re-runnable gate that prints a receipt
 //! instead of prose.
 
-use crate::Assembly;
-
 pub mod Shell;
 
 pub mod Outcome;
@@ -180,3 +178,5 @@ pub fn Fn() -> Vec<crate::Gate::Outcome::Struct> {
 
 	Out
 }
+
+use crate::Assembly;

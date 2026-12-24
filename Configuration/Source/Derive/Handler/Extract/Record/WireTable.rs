@@ -8,16 +8,6 @@
 //!
 //! - One leaf of `Derive::Handler::Extract::Record`; the parent module owns the shared contract.
 
-use std::collections::{HashMap, HashSet};
-
-use crate::Derive::Handler::Override;
-use crate::Derive::Handler::Project::Handler;
-use crate::Derive::Handler::Project::Wire;
-
-use crate::Derive::Handler::Extract::Record::Wires::Struct as Wires;
-
-use crate::Derive::Handler::Extract::Read::Normalise::Fn as Normalise;
-
 /// Read the vocabulary constant names and the channel variant names into a
 /// wire table.
 ///
@@ -90,3 +80,13 @@ pub fn Fn(Vocabulary:&str, Channel:&str) -> Wires {
 
 	Wires { Map }
 }
+
+use std::collections::{HashMap, HashSet};
+
+use crate::Derive::Handler::Override;
+use crate::Derive::Handler::Project::Handler;
+use crate::Derive::Handler::Project::Wire;
+
+use crate::Derive::Handler::Extract::Record::Wires::Struct as Wires;
+
+use crate::Derive::Handler::Extract::Read::Normalise::Fn as Normalise;

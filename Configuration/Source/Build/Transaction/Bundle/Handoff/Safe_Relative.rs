@@ -1,5 +1,23 @@
 //! # Build::Transaction::Bundle::Handoff::Safe_Relative: Whether `Relative` is a safe path below the bundle directory.
 
+/// Whether `Relative` is a safe path below the bundle directory.
+pub(crate) fn Fn(Relative:&str) -> bool {
+	if Relative.is_empty()
+		|| Relative.starts_with('/')
+		|| Relative.starts_with('\\')
+	{
+		return false;
+	}
+
+	let Path = Path::new(Relative);
+
+	if Path.is_absolute() {
+		return false;
+	}
+
+	Path.components().all(|Each| matches!(Each, Component::Normal(_)))
+}
+
 use std::{
 	collections::{BTreeMap, BTreeSet, HashMap},
 	path::{Component, Path, PathBuf},
@@ -20,21 +38,3 @@ use crate::Build::Transaction::Bundle::Handoff::Source_Digest::Fn as Source_Dige
 use crate::Build::Transaction::Bundle::Handoff::Cache_Key::Fn as Cache_Key;
 use crate::Build::Transaction::Bundle::Handoff::Validate_Manifest::Fn as Validate_Manifest;
 use crate::Build::Transaction::Bundle::Handoff::Safe_Url_Path::Fn as Safe_Url_Path;
-
-/// Whether `Relative` is a safe path below the bundle directory.
-pub(crate) fn Fn(Relative:&str) -> bool {
-	if Relative.is_empty()
-		|| Relative.starts_with('/')
-		|| Relative.starts_with('\\')
-	{
-		return false;
-	}
-
-	let Path = Path::new(Relative);
-
-	if Path.is_absolute() {
-		return false;
-	}
-
-	Path.components().all(|Each| matches!(Each, Component::Normal(_)))
-}

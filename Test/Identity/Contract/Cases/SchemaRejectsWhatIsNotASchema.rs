@@ -1,7 +1,5 @@
 //! # Test::Identity::Contract::Cases::SchemaRejectsWhatIsNotASchema: Assert schema 1 and 2 are accepted, 0 and 3 are refused by `Fn` and serde, and 2 is `Current`.
 
-use Identity::Schema;
-
 /// Assert schema 1 and 2 are accepted, 0 and 3 are refused by `Fn` and serde,
 /// and 2 is `Current`.
 #[test]
@@ -23,3 +21,5 @@ fn Fn() {
 		Schema::Type::Current
 	);
 }
+
+use Identity::Schema;

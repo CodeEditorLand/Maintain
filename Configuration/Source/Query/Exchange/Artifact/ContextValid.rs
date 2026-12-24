@@ -1,11 +1,5 @@
 //! # Query::Exchange::Artifact::ContextValid: reject a build context that cannot scope a record
 
-use Intake::Record::Context::Struct as Context;
-
-use crate::Runtime::Error::Result::Type;
-
-use super::super::Contract::Error::Fn as Error;
-
 /// Reject a build context that cannot scope a record.
 pub(in crate::Query::Exchange) fn Fn(Context:&Context) -> Type<()> {
 	match Context.Element.is_empty()
@@ -19,3 +13,9 @@ pub(in crate::Query::Exchange) fn Fn(Context:&Context) -> Type<()> {
 		false => Ok(()),
 	}
 }
+
+use Intake::Record::Context::Struct as Context;
+
+use crate::Runtime::Error::Result::Type;
+
+use super::super::Contract::Error::Fn as Error;

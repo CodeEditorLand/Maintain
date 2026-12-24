@@ -9,14 +9,6 @@
 //!
 //! - One leaf of `Grammar::Closed`; the parent module owns the shared contract.
 
-use proc_macro::TokenStream;
-
-use quote::quote;
-use syn::Ident;
-
-use super::ClosedDecl::Struct as ClosedDecl;
-use super::Pascal::Fn as Pascal;
-
 /// Expand one `Closed_Forms!` declaration.
 pub(crate) fn Fn(Input:TokenStream) -> TokenStream {
 	let Decl = match syn::parse::<ClosedDecl>(Input) {
@@ -213,3 +205,11 @@ pub(crate) fn Fn(Input:TokenStream) -> TokenStream {
 	}
 	.into()
 }
+
+use proc_macro::TokenStream;
+
+use quote::quote;
+use syn::Ident;
+
+use super::ClosedDecl::Struct as ClosedDecl;
+use super::Pascal::Fn as Pascal;

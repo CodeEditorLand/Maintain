@@ -1,9 +1,5 @@
 //! # Test::Oracle::Refuse::ASourceThatDoesNotParseIsRefused: Assert an unparseable source is refused with a parse diagnostic message.
 
-use std::path::Path;
-
-use LibraryMaintain::Oracle;
-
 /// Assert an unparseable source is refused with a parse diagnostic message.
 #[test]
 fn Fn() {
@@ -17,3 +13,7 @@ fn Fn() {
 		Err(Cause) => assert!(Cause.contains("parse diagnostics"), "{}", Cause),
 	}
 }
+
+use std::path::Path;
+
+use LibraryMaintain::Oracle;

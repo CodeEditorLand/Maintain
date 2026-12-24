@@ -8,6 +8,19 @@
 //!
 //! - One leaf of `Derive::Editor::Extract::Contract`; the parent module owns the shared contract.
 
+/// Where a projected type sits, which is what decides its numeric domain.
+#[derive(Clone, Copy)]
+pub(crate) enum Enum {
+	/// A stored field.
+	Field,
+
+	/// An operation parameter.
+	Parameter,
+
+	/// An operation's result.
+	Return,
+}
+
 use crate::Derive::Editor::Lower;
 use crate::Derive::Editor::Parse;
 use crate::Derive::Editor::Project::Contract::Diagnostic::Struct as Diagnostic;
@@ -26,16 +39,3 @@ use crate::Derive::Editor::Project::Contract::SourceIdentity::Struct as SourceId
 use crate::Derive::Editor::Project::Contract::Span::Struct as Span;
 use crate::Derive::Editor::Project::Model::Type::Struct as Type;
 use crate::Derive::Editor::Project::Model::Variant::Struct as Variant;
-
-/// Where a projected type sits, which is what decides its numeric domain.
-#[derive(Clone, Copy)]
-pub(crate) enum Enum {
-	/// A stored field.
-	Field,
-
-	/// An operation parameter.
-	Parameter,
-
-	/// An operation's result.
-	Return,
-}

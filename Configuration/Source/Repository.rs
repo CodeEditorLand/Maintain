@@ -15,8 +15,6 @@
 //! - Does not render a repository; verbs own printing.
 //! - Child modules own every repository operation and relation.
 
-use std::path::PathBuf;
-
 pub mod Gitlink;
 
 pub mod Read;
@@ -34,3 +32,5 @@ pub struct Struct {
 	/// The directory name of the work tree.
 	pub Name:String,
 }
+
+use std::path::PathBuf;

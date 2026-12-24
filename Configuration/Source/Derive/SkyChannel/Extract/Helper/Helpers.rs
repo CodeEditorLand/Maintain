@@ -9,9 +9,6 @@
 //! - One leaf of `Derive::SkyChannel::Extract::Helper`; the parent module owns
 //!   the shared contract.
 
-use crate::Derive::SkyChannel::Extract::Emit::Legacy::Fn as Legacy;
-use crate::Derive::SkyChannel::Extract::Helper::Helper::Struct as Helper;
-
 /// Read every `...::<Module>::Fn` path reference in one Rust module.
 ///
 /// # Errors
@@ -157,3 +154,6 @@ pub fn Fn(Text:&str, Path:&str) -> Result<Vec<Helper>, Vec<String>> {
 
 	Ok(Collector.Found)
 }
+
+use crate::Derive::SkyChannel::Extract::Emit::Legacy::Fn as Legacy;
+use crate::Derive::SkyChannel::Extract::Helper::Helper::Struct as Helper;

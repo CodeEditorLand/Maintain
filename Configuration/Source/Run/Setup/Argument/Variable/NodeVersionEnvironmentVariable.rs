@@ -1,5 +1,8 @@
 //! # Run::Setup::Argument::Variable::NodeVersionEnvironmentVariable: The variable naming the Node.js version.
 
+/// The variable naming the Node.js version.
+pub(crate) const Const:&str = "NODE_VERSION";
+
 use std::path::PathBuf;
 
 use clap::Parser;
@@ -16,6 +19,3 @@ use crate::{
 		},
 	},
 };
-
-/// The variable naming the Node.js version.
-pub(crate) const Const:&str = "NODE_VERSION";

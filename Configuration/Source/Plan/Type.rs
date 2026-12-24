@@ -9,10 +9,6 @@
 //!
 //! - A plain data shape; `Write::Fn` builds it and `Check::Fn` reads it.
 
-use serde::{Deserialize, Serialize};
-
-use super::{Input, Selection};
-
 /// A frozen resolution.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct Struct {
@@ -28,3 +24,7 @@ pub struct Struct {
 	/// The subjects selected.
 	pub Selection:Vec<Selection::Struct>,
 }
+
+use serde::{Deserialize, Serialize};
+
+use super::{Input, Selection};

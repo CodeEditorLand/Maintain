@@ -9,8 +9,6 @@
 //! - Mountain's Water tree is `Configuration/Generated/Water`; every other
 //!   Element uses `Configuration/Generated`.
 
-use std::path::{Path, PathBuf};
-
 /// The generated tree audited for one Element.
 ///
 /// Mountain's Water-owned generated tree lives at
@@ -23,3 +21,5 @@ pub(in crate::Boundary) fn Fn(Entry:&Path, Name:&str) -> PathBuf {
 		_ => Entry.join("Configuration/Generated"),
 	}
 }
+
+use std::path::{Path, PathBuf};

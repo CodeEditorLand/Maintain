@@ -1,7 +1,5 @@
 //! # Repository::Upkeep::Settings::License::Wanted: whether a path carries a licence spelling
 
-use std::path::Path;
-
 /// Whether a path carries one of the spellings this pass renames.
 pub(crate) fn Fn(At:&Path) -> bool {
 	matches!(
@@ -13,3 +11,5 @@ pub(crate) fn Fn(At:&Path) -> bool {
 		"license.txt" | "license.md"
 	)
 }
+
+use std::path::Path;

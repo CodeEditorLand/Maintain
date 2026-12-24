@@ -1,15 +1,5 @@
 //! # Runtime::Pool::Blocking::Within: blocking work on at most N workers
 
-use std::sync::{
-	Arc,
-	Mutex,
-	atomic::{AtomicUsize, Ordering},
-};
-
-use crossbeam_queue::ArrayQueue;
-
-use crate::Runtime::Error::{Enum, Result::Type};
-
 /// Run blocking work over owned items on at most `Workers` workers.
 ///
 /// A pass whose items are themselves parallel - a child that starts several
@@ -168,3 +158,13 @@ where
 
 	Ok(Done)
 }
+
+use std::sync::{
+	Arc,
+	Mutex,
+	atomic::{AtomicUsize, Ordering},
+};
+
+use crossbeam_queue::ArrayQueue;
+
+use crate::Runtime::Error::{Enum, Result::Type};

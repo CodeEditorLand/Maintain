@@ -17,8 +17,6 @@
 //! Because: the passphrase must come from the environment, so naming the
 //! variable keeps it out of the configuration file.
 
-use serde::Deserialize;
-
 /// The Linux signing settings.
 #[derive(Debug, Deserialize, Clone)]
 pub struct Struct {
@@ -30,3 +28,5 @@ pub struct Struct {
 	#[serde(rename = "gpg_passphrase_env")]
 	pub GPGPassphraseEnvironmentVariable:Option<String>,
 }
+
+use serde::Deserialize;

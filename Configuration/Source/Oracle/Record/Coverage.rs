@@ -9,8 +9,6 @@
 //!
 //! - One leaf of `Oracle::Record`; the parent module owns the shared contract.
 
-use serde::Serialize;
-
 /// Where a member came from.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize)]
 pub enum Enum {
@@ -20,3 +18,5 @@ pub enum Enum {
 	/// Inherited from a base declared in the same file.
 	Inherited,
 }
+
+use serde::Serialize;

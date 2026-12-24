@@ -8,11 +8,6 @@
 //!
 //! - One leaf of `Gate::Check::Surface`; the parent module owns the shared contract.
 
-use std::{
-	collections::{BTreeMap, BTreeSet},
-	path::{Path, PathBuf},
-};
-
 /// The authored Services manifest and the committed `Services.d.ts` agree:
 /// every interface and `CelServicesProbe` bag key has exactly one manifest row
 /// and vice versa, every fact reference resolves by ID, module, line and
@@ -133,3 +128,8 @@ pub fn Fn() -> Result<(), String> {
 
 	Ok(())
 }
+
+use std::{
+	collections::{BTreeMap, BTreeSet},
+	path::{Path, PathBuf},
+};

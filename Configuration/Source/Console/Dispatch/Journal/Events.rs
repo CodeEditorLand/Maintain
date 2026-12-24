@@ -10,8 +10,6 @@
 //!
 //! - Owns one Console command arm; the dispatcher is `Console::Dispatch::Fn`.
 
-use std::path::Path;
-
 /// Event rows: service, name, module:line (optional service filter).
 pub(crate) fn Fn(
 	Path:&Path,
@@ -39,3 +37,5 @@ pub(crate) fn Fn(
 
 	Ok(())
 }
+
+use std::path::Path;

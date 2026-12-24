@@ -1,5 +1,40 @@
 //! # Build::Resolution::Route::Preset::Route_Of: The representative Wind route id of a shell variant, read from the
 
+/// The representative Wind route id of a shell variant, read from the
+/// reflected `routeShell.json` fact (`Row.RouteID` looked up by `Variant`);
+/// authored fallback when the fact is absent/unreadable.
+pub fn Fn(Shell:&str) -> &'static str {
+	if let Some((_, Route)) =
+		Shell_Routes().iter().find(|(Variant, _)| Variant == Shell)
+	{
+		return *Route;
+	}
+
+	match Shell {
+		"Browser" => "R1",
+
+		"BrowserProxy" => "R8",
+
+		"Electron" => "R7",
+
+		"Mountain" => "R3",
+
+		"Node" => "R33",
+
+		"Bundled/Browser" => "R40",
+
+		"Bundled/Electron" => "R7",
+
+		"Bundled/Sessions" => "R40",
+
+		"Bundled/Workbench" => "R30",
+
+		"Mountain/WebviewHost" => "R35",
+
+		_ => "R3",
+	}
+}
+
 use std::{path::Path, sync::OnceLock};
 use crate::Runtime::Error::{Enum, Result::Type};
 
@@ -39,38 +74,3 @@ use crate::Build::Resolution::Route::Overlay::All_Overlays::Fn as All_Overlays;
 use crate::Build::Resolution::Route::Output::Env_Pairs::Fn as Env_Pairs;
 use crate::Build::Resolution::Route::Output::Summary::Fn as Summary;
 use crate::Build::Resolution::Route::Parse::Tables::Fn as Tables;
-
-/// The representative Wind route id of a shell variant, read from the
-/// reflected `routeShell.json` fact (`Row.RouteID` looked up by `Variant`);
-/// authored fallback when the fact is absent/unreadable.
-pub fn Fn(Shell:&str) -> &'static str {
-	if let Some((_, Route)) =
-		Shell_Routes().iter().find(|(Variant, _)| Variant == Shell)
-	{
-		return *Route;
-	}
-
-	match Shell {
-		"Browser" => "R1",
-
-		"BrowserProxy" => "R8",
-
-		"Electron" => "R7",
-
-		"Mountain" => "R3",
-
-		"Node" => "R33",
-
-		"Bundled/Browser" => "R40",
-
-		"Bundled/Electron" => "R7",
-
-		"Bundled/Sessions" => "R40",
-
-		"Bundled/Workbench" => "R30",
-
-		"Mountain/WebviewHost" => "R35",
-
-		_ => "R3",
-	}
-}

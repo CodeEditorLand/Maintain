@@ -8,14 +8,6 @@
 //!
 //! - One leaf of `Derive::Relay::Check`; the parent module owns the shared contract.
 
-use crate::Derive::Relay::Record::Table;
-
-use crate::Derive::Relay::Source::MainContext;
-
-use crate::Derive::Relay::Check::Vocabulary;
-
-use crate::Derive::Relay::Check::Report;
-
 /// Validate every table key against `MainContext` and every value against the
 /// wire vocabulary.
 pub fn Fn(
@@ -59,3 +51,11 @@ pub fn Fn(
 
 	Report::Struct { Dangling, Evidence, Resolved, Unresolved }
 }
+
+use crate::Derive::Relay::Record::Table;
+
+use crate::Derive::Relay::Source::MainContext;
+
+use crate::Derive::Relay::Check::Vocabulary;
+
+use crate::Derive::Relay::Check::Report;

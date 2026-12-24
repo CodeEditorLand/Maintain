@@ -53,16 +53,6 @@
 //! Implementation detail: `Execute::Run::Fn`, `Setup::Find::Fn`, `Setup::Resolve::Fn`, `Setup::NonEmpty::Fn` and `Setup::Setting::Fn`
 //! are the steps, used by `Fn` alone.
 
-use std::{
-	fs,
-	path::{Path, PathBuf},
-};
-
-use crate::Runtime::{
-	Command::{self, Output::Struct as Output},
-	Error::{Enum, Result::Type},
-};
-
 pub mod Execute;
 
 pub mod Setup;
@@ -325,3 +315,13 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> Type<()> {
 
 	Ok(())
 }
+
+use std::{
+	fs,
+	path::{Path, PathBuf},
+};
+
+use crate::Runtime::{
+	Command::{self, Output::Struct as Output},
+	Error::{Enum, Result::Type},
+};

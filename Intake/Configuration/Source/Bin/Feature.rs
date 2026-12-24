@@ -35,6 +35,6 @@
 	clippy::unnecessary_lazy_evaluations
 )]
 
-use Intake::CLI;
-
 Hosted::CLI_Main!(CLI);
+
+use Intake::CLI;

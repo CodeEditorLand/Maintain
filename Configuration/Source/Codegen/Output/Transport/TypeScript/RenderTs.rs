@@ -19,9 +19,6 @@
 //!
 //! - Does not write or compare the file; `Run::Fn` owns the write decision.
 
-use crate::Derive::Transport::Project;
-use crate::Runtime::Error::{Enum, Result::Type};
-
 /// Render the generated TypeScript manifest module through the TypeScript
 /// machine.
 ///
@@ -31,8 +28,6 @@ use crate::Runtime::Error::{Enum, Result::Type};
 /// collides, a declaration has no initialiser, the rendered TypeScript does
 /// not round-trip or the type-check gate refuses it.
 pub fn Fn(Model:&Project::Model::Struct) -> Type<String> {
-	use Syntactic::TypeScript::Model::Value::Enum as Value;
-
 	let Entries:Vec<Value> =
 		Model.Entries.iter().map(super::Row::Entry::Fn).collect();
 
@@ -66,8 +61,13 @@ pub fn Fn(Model:&Project::Model::Struct) -> Type<String> {
 	)
 	.map_err(Enum::Manifest)?;
 
+	use Syntactic::TypeScript::Model::Value::Enum as Value;
+
 	crate::Codegen::Engine::Table::Validate::Fn(
 		"TransportManifest",
 		&Rendered,
 	)
 }
+
+use crate::Derive::Transport::Project;
+use crate::Runtime::Error::{Enum, Result::Type};

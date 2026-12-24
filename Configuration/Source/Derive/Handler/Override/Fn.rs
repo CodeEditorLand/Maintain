@@ -8,8 +8,6 @@
 //!
 //! - One leaf of `Derive::Handler::Override`; the parent module owns the shared contract.
 
-use crate::Derive::Handler::Override::Table::Const as Table;
-
 /// The explicit wire for one ARRT module path, when the table names it.
 pub fn Fn(Module:&str) -> Option<&'static str> {
 	for (Each, Wire) in Table {
@@ -20,3 +18,5 @@ pub fn Fn(Module:&str) -> Option<&'static str> {
 
 	None
 }
+
+use crate::Derive::Handler::Override::Table::Const as Table;

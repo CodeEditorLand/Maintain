@@ -1,15 +1,5 @@
 //! # Test::Telemetry::Scan::Bundle: Scan every JavaScript file of one bundle, and report one result.
 
-use std::{
-	fs,
-	path::{Path, PathBuf},
-};
-
-use crate::Runtime::{
-	Error::{Enum, Result::Type},
-	Walk::Entry::Struct as Entry,
-};
-
 /// Scan every JavaScript file of one bundle, and report one result.
 pub(crate) fn Fn(Name:&str, Directory:&Path, DryRun:bool) -> Type<(usize, usize)> {
 	if !Directory.is_dir() {
@@ -84,3 +74,13 @@ pub(crate) fn Fn(Name:&str, Directory:&Path, DryRun:bool) -> Type<(usize, usize)
 		},
 	}
 }
+
+use std::{
+	fs,
+	path::{Path, PathBuf},
+};
+
+use crate::Runtime::{
+	Error::{Enum, Result::Type},
+	Walk::Entry::Struct as Entry,
+};

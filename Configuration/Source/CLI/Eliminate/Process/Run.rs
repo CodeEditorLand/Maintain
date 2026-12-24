@@ -25,12 +25,6 @@
 //! Because: every selected file is its own document, so the pass runs on the
 //! pool and this module prints in discovery order.
 
-use std::path::Path;
-
-use Evidential::Record::Word::Enum::Enum as Word;
-
-use crate::Runtime::Report;
-
 /// Discover the files the pattern selects and rewrite each one.
 ///
 /// # Errors
@@ -97,3 +91,9 @@ pub fn Fn(
 
 	Ok(Totals)
 }
+
+use std::path::Path;
+
+use Evidential::Record::Word::Enum::Enum as Word;
+
+use crate::Runtime::Report;

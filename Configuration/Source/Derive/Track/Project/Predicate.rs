@@ -19,8 +19,6 @@
 //! Because: `Window.` claims every method that starts with it, so the form
 //! must survive extraction.
 
-use serde::{Deserialize, Serialize};
-
 /// One form a domain's `Matches` accepts.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub enum Enum {
@@ -36,3 +34,5 @@ pub enum Enum {
 	/// A condition this vocabulary does not classify.
 	Other(String),
 }
+
+use serde::{Deserialize, Serialize};

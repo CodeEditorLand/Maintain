@@ -10,8 +10,6 @@
 //!
 //! - Owns one `CLI::Verb::Enum` arm; the dispatcher is `CLI::Run::Contract::Dispatch::Fn`.
 
-use crate::Runtime::{Error::Result::Type, Root};
-
 /// Evaluate a held-out split: no session on both sides, every eval session a
 /// contiguous turn chain with recorded digests.
 pub fn Fn(Out:Option<String>, Store:Option<String>) -> Type<()> {
@@ -33,3 +31,5 @@ pub fn Fn(Out:Option<String>, Store:Option<String>) -> Type<()> {
 		Err(Why) => Err(crate::Runtime::Error::Enum::Knowledge(Why)),
 	}
 }
+
+use crate::Runtime::{Error::Result::Type, Root};

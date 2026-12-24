@@ -15,8 +15,6 @@
 //! - Does not fall back to a password prompt; credentials come from
 //!   `Credentials`.
 
-use crate::Repository::RemoteAccess::Auth::Credentials;
-
 /// The ref name the remote's HEAD points at, or `None` when it advertises none.
 pub fn Fn(Handle:&git2::Repository, Remote:&str) -> Option<String> {
 	let mut Found = Handle.find_remote(Remote).ok()?;
@@ -30,3 +28,5 @@ pub fn Fn(Handle:&git2::Repository, Remote:&str) -> Option<String> {
 		.ok()
 		.map(str::to_string)
 }
+
+use crate::Repository::RemoteAccess::Auth::Credentials;

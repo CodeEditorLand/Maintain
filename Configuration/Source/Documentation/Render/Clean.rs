@@ -8,18 +8,6 @@
 //!
 //! - One leaf of `Documentation::Render`; the parent module owns the shared contract.
 
-use std::{path::Path, sync::Arc};
-
-use crate::{
-	Documentation::{Header, Scope, Tree},
-	Runtime::{
-		Command::Run,
-		Error::Result::Type,
-		Pool,
-		Report::{self, Phase},
-	},
-};
-
 /// Remove one tree's output directory, so the build starts from nothing.
 pub fn Fn(Directory:&Path) -> Type<()> {
 	let Doc = Directory.join(Tree::Path).join("doc");
@@ -32,3 +20,15 @@ pub fn Fn(Directory:&Path) -> Type<()> {
 
 	Ok(())
 }
+
+use std::{path::Path, sync::Arc};
+
+use crate::{
+	Documentation::{Header, Scope, Tree},
+	Runtime::{
+		Command::Run,
+		Error::Result::Type,
+		Pool,
+		Report::{self, Phase},
+	},
+};

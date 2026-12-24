@@ -47,20 +47,6 @@
 //! `Print`, `Alias`, `Dual` and `Overrides` live in
 //! `Configuration::Profile::CLI`.
 
-use std::{collections::HashMap, path::PathBuf};
-
-use colored::Colorize;
-
-use crate::{
-	CLI::Run::Contract::{Argument::Struct, Verb::Enum as Verb},
-	Configuration,
-	Configuration::Profile::Struct as Profile,
-	Runtime::{
-		Command::Stream,
-		Error::{Enum, Result::Type},
-	},
-};
-
 pub mod Launch;
 
 pub mod Resolve;
@@ -100,3 +86,17 @@ pub fn Fn(Argument:&Struct, Subcommand:Option<Verb>) -> Type<()> {
 		.to_string(),
 	))
 }
+
+use std::{collections::HashMap, path::PathBuf};
+
+use colored::Colorize;
+
+use crate::{
+	CLI::Run::Contract::{Argument::Struct, Verb::Enum as Verb},
+	Configuration,
+	Configuration::Profile::Struct as Profile,
+	Runtime::{
+		Command::Stream,
+		Error::{Enum, Result::Type},
+	},
+};

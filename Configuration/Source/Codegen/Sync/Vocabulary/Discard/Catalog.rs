@@ -4,10 +4,6 @@
 //!
 //! - `Struct`: the vocabulary document, in the order the Node script wrote it.
 
-use serde::Serialize;
-
-use crate::Derive::Discard::Project::Record;
-
 /// The vocabulary document, in the order the Node script wrote it.
 #[derive(Debug, Serialize)]
 pub(super) struct Struct<'a> {
@@ -21,3 +17,7 @@ pub(super) struct Struct<'a> {
 	/// The acknowledgement rows in (Reason, File) order.
 	pub(super) Reasons:&'a [Record::Struct],
 }
+
+use serde::Serialize;
+
+use crate::Derive::Discard::Project::Record;

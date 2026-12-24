@@ -1,5 +1,8 @@
 //! # Run::Setup::Argument::Variable::NodeEnvironmentVariable: The variable naming the Node.js environment.
 
+/// The variable naming the Node.js environment.
+pub(crate) const Const:&str = "NODE_ENV";
+
 use std::path::PathBuf;
 
 use clap::Parser;
@@ -16,6 +19,3 @@ use crate::{
 		},
 	},
 };
-
-/// The variable naming the Node.js environment.
-pub(crate) const Const:&str = "NODE_ENV";

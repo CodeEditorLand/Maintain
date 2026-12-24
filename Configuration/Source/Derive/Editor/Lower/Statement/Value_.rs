@@ -8,38 +8,6 @@
 //!
 //! - One leaf of `Derive::Editor::Lower::Statement`; the parent module owns the shared contract.
 
-use oxc_ast::ast;
-
-use crate::Derive::Editor::Project::Expression::Arithmetic::Enum as Arithmetic;
-use crate::Derive::Editor::Project::Expression::Comparison::Enum as Comparison;
-use crate::Derive::Editor::Project::Expression::Expression::Enum as Expression;
-use crate::Derive::Editor::Project::Expression::Instruction::Enum as Instruction;
-use crate::Derive::Editor::Project::Expression::Intrinsic::Enum as Intrinsic;
-use crate::Derive::Editor::Project::Expression::Logic::Enum as Logic;
-use crate::Derive::Editor::Project::Model::RecordField::Struct as RecordField;
-
-use crate::Derive::Editor::Lower::Contract::Refusal::Struct as Refusal;
-
-use crate::Derive::Editor::Lower::Contract::Scope::Struct as Scope;
-
-use crate::Derive::Editor::Lower::Contract::Number::Const as Number;
-
-use crate::Derive::Editor::Lower::Expression::Construct::Fn as Construct;
-
-use crate::Derive::Editor::Lower::Expression::Record::Fn as Record;
-
-use crate::Derive::Editor::Lower::Expression::Template_::Fn as Template_;
-
-use crate::Derive::Editor::Lower::Expression::Unary_::Fn as Unary_;
-
-use crate::Derive::Editor::Lower::Expression::Binary_::Fn as Binary_;
-
-use crate::Derive::Editor::Lower::Operator::Integer::Fn as Integer;
-
-use crate::Derive::Editor::Lower::Operator::Call_::Fn as Call_;
-
-use crate::Derive::Editor::Lower::Operator::Logic_::Fn as Logic_;
-
 /// Lower one expression.
 ///
 /// # Errors
@@ -255,3 +223,35 @@ pub fn Fn(
 		},
 	}
 }
+
+use oxc_ast::ast;
+
+use crate::Derive::Editor::Project::Expression::Arithmetic::Enum as Arithmetic;
+use crate::Derive::Editor::Project::Expression::Comparison::Enum as Comparison;
+use crate::Derive::Editor::Project::Expression::Expression::Enum as Expression;
+use crate::Derive::Editor::Project::Expression::Instruction::Enum as Instruction;
+use crate::Derive::Editor::Project::Expression::Intrinsic::Enum as Intrinsic;
+use crate::Derive::Editor::Project::Expression::Logic::Enum as Logic;
+use crate::Derive::Editor::Project::Model::RecordField::Struct as RecordField;
+
+use crate::Derive::Editor::Lower::Contract::Refusal::Struct as Refusal;
+
+use crate::Derive::Editor::Lower::Contract::Scope::Struct as Scope;
+
+use crate::Derive::Editor::Lower::Contract::Number::Const as Number;
+
+use crate::Derive::Editor::Lower::Expression::Construct::Fn as Construct;
+
+use crate::Derive::Editor::Lower::Expression::Record::Fn as Record;
+
+use crate::Derive::Editor::Lower::Expression::Template_::Fn as Template_;
+
+use crate::Derive::Editor::Lower::Expression::Unary_::Fn as Unary_;
+
+use crate::Derive::Editor::Lower::Expression::Binary_::Fn as Binary_;
+
+use crate::Derive::Editor::Lower::Operator::Integer::Fn as Integer;
+
+use crate::Derive::Editor::Lower::Operator::Call_::Fn as Call_;
+
+use crate::Derive::Editor::Lower::Operator::Logic_::Fn as Logic_;

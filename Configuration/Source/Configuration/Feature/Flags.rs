@@ -8,8 +8,6 @@
 //!
 //! - One leaf of `Configuration::Feature`; the parent module owns the shared contract.
 
-use std::collections::HashMap;
-
 /// Maps a feature map to `FEATURE_*` variables with boolean strings.
 pub fn Fn(Flags:&HashMap<String, bool>) -> HashMap<String, String> {
 	let mut Vars:HashMap<String, String> = HashMap::new();
@@ -27,7 +25,6 @@ pub fn Fn(Flags:&HashMap<String, bool>) -> HashMap<String, String> {
 /// Proves `Fn` maps each flag to `FEATURE_<NAME>` with its boolean rendering.
 #[cfg(test)]
 mod Tests {
-	use super::*;
 
 	/// Asserts `tauri_ipc` and `wind_services` become `FEATURE_TAURI_IPC=true`
 	/// and `FEATURE_WIND_SERVICES=false`.
@@ -51,4 +48,8 @@ mod Tests {
 			Some(&"false".to_string())
 		);
 	}
+
+	use super::*;
 }
+
+use std::collections::HashMap;

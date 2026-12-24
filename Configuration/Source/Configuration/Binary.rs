@@ -20,8 +20,6 @@
 //! Because: the product name is derived from the profile, and the derivation
 //! must be the same for the build, the bundle and the updater.
 
-use serde::Deserialize;
-
 pub mod Notarize;
 
 pub mod Sign;
@@ -55,3 +53,5 @@ pub struct Struct {
 	#[serde(rename = "updater")]
 	pub Updater:Option<Updater::Struct>,
 }
+
+use serde::Deserialize;

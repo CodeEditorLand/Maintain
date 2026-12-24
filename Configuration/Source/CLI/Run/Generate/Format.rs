@@ -9,8 +9,6 @@
 //!
 //! - Owns one `CLI::Verb::Enum` arm; the dispatcher is `CLI::Run::Contract::Dispatch::Fn`.
 
-use crate::Runtime::{Error::Result::Type, Root};
-
 /// Format the tree: line endings, Markdown tables and four programs.
 pub fn Fn(
 	Only:Option<Vec<crate::Format::Kind::Enum>>,
@@ -21,3 +19,5 @@ pub fn Fn(
 
 	crate::Format::Model::Run::Fn(&LandRoot, Only, DryRun)
 }
+
+use crate::Runtime::{Error::Result::Type, Root};

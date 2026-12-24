@@ -17,8 +17,6 @@
 //! Because: one `Repository::Read::Walk::Tree` walk needs an `Err` arm guarded by a
 //! condition that the shared `Take_Ok` cannot express.
 
-use Lexeme::L;
-
 L! {
 	local M
 
@@ -33,3 +31,5 @@ L! {
 		}
 	};
 }
+
+use Lexeme::L;

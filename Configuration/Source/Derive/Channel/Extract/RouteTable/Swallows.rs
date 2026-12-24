@@ -9,8 +9,6 @@
 //! - One leaf of `Derive::Channel::Extract::RouteTable`; the parent module owns
 //!   the shared contract.
 
-use crate::Derive::Channel::Project::Swallow;
-
 /// Read the `(Channel, Kind, Owner)` rows of the `Swallow` constant.
 pub(crate) fn Fn(
 	Expression:&syn::Expr,
@@ -39,3 +37,5 @@ pub(crate) fn Fn(
 
 	Ok(Out)
 }
+
+use crate::Derive::Channel::Project::Swallow;

@@ -2,12 +2,24 @@
 //!
 //! ## Contract
 //!
-//! - `Fn`: read the Mountain ChannelServer `CHANNELS` pairs.
+//! - `Fn`: read the Mountain ChannelServer `Const` pairs.
 //!
 //! ## Limits
 //!
 //! - One leaf of `Derive::Transport::Extract::Entry`; the parent module owns
 //!   the shared contract.
+
+/// Read the Mountain ChannelServer `Const` pairs.
+///
+/// # Errors
+///
+/// Returns `Enum::Manifest` when the file is unreadable, does not parse or the
+/// `Const` table is missing.
+pub fn Fn(LandRoot:&Path) -> Type<Vec<(String, String)>> {
+	let Text = Read(LandRoot, ChannelServerPath)?;
+
+	Pairs(&Text, ChannelServerPath, "Const").map_err(Enum::Manifest)
+}
 
 use std::path::Path;
 
@@ -15,15 +27,3 @@ use crate::Derive::Transport::Extract::Path::ChannelServer::Const as ChannelServ
 use crate::Derive::Transport::Extract::Source::Pairs::Fn as Pairs;
 use crate::Derive::Transport::Extract::Source::Read::Fn as Read;
 use crate::Runtime::Error::{Enum, Result::Type};
-
-/// Read the Mountain ChannelServer `CHANNELS` pairs.
-///
-/// # Errors
-///
-/// Returns `Enum::Manifest` when the file is unreadable, does not parse or the
-/// `CHANNELS` table is missing.
-pub fn Fn(LandRoot:&Path) -> Type<Vec<(String, String)>> {
-	let Text = Read(LandRoot, ChannelServerPath)?;
-
-	Pairs(&Text, ChannelServerPath, "CHANNELS").map_err(Enum::Manifest)
-}

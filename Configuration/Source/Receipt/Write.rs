@@ -15,15 +15,6 @@
 //! - Does not walk with a different population than
 //!   `Verify::Replay::Collect::Fn`.
 
-use std::path::Path;
-
-use rayon::prelude::*;
-use Identity::Digest;
-
-use crate::Verify::Replay;
-
-use super::{Fault, Observed, Schema, Type};
-
 /// Observe a tree and write the receipt.
 ///
 /// The walk is `Verify::Replay::Collect::Fn`, so a receipt and a verification
@@ -90,3 +81,12 @@ pub fn Fn(
 
 	super::Persist::Fn(Path, &Receipt)
 }
+
+use std::path::Path;
+
+use rayon::prelude::*;
+use Identity::Digest;
+
+use crate::Verify::Replay;
+
+use super::{Fault, Observed, Schema, Type};

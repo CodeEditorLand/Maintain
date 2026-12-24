@@ -1,9 +1,5 @@
 //! # Query::Demand::Contract::Reply: one answered question
 
-use serde::Serialize;
-
-use crate::Derive::Editor::Project::Contract::Projection::Struct as Projection;
-
 /// One answered question.
 #[derive(Debug, Serialize)]
 pub struct Struct {
@@ -25,3 +21,7 @@ pub struct Struct {
 	/// The lowered behavioral projection.
 	pub Projection:Projection,
 }
+
+use serde::Serialize;
+
+use crate::Derive::Editor::Project::Contract::Projection::Struct as Projection;

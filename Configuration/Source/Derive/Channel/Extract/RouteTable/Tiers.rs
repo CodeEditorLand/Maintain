@@ -9,8 +9,6 @@
 //! - One leaf of `Derive::Channel::Extract::RouteTable`; the parent module owns
 //!   the shared contract.
 
-use crate::Derive::Channel::Project::Tier;
-
 /// Read the `(Prefix, Capability)` rows of the `Tier` constant.
 pub(crate) fn Fn(
 	Expression:&syn::Expr,
@@ -37,3 +35,5 @@ pub(crate) fn Fn(
 
 	Ok(Out)
 }
+
+use crate::Derive::Channel::Project::Tier;

@@ -8,8 +8,6 @@
 //!
 //! - One leaf of `Derive::Editor::Project::Contract`; the parent module owns the shared contract.
 
-use serde::{Deserialize, Serialize};
-
 /// What the producer managed to do with one module.
 #[derive(Serialize, Deserialize, Clone, Debug, PartialEq)]
 pub struct Struct {
@@ -27,3 +25,5 @@ pub struct Struct {
 	/// Everything a reader needs to judge the projection, in order.
 	pub Note:Vec<String>,
 }
+
+use serde::{Deserialize, Serialize};

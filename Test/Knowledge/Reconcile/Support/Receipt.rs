@@ -1,14 +1,5 @@
 //! # Test::Knowledge::Reconcile::Support::Receipt: Write an Export holding receipts for these operation identities.
 
-use std::path::{Path, PathBuf};
-
-use Identity::{Digest, Profile};
-use LibraryMaintain::Knowledge::{Database, Export, Reader, Reconcile, Record, Scope};
-use Tabular::Storage::Table;
-
-use crate::Config::{Artifact::Const as Artifact, Body::Const as Body};
-use crate::Support::Projection::Fn as Projection;
-
 /// Write an Export holding receipts for these operation identities.
 pub(crate) fn Fn(Root:&Path, Identities:&[&str]) {
 	let Attempt = crate::Support::WriteArtifact::Fn(Root);
@@ -37,3 +28,12 @@ pub(crate) fn Fn(Root:&Path, Identities:&[&str]) {
 		Export::Fn::Fn(Root, &Value).expect("the receipt is written");
 	}
 }
+
+use std::path::{Path, PathBuf};
+
+use Identity::{Digest, Profile};
+use LibraryMaintain::Knowledge::{Database, Export, Reader, Reconcile, Record, Scope};
+use Tabular::Storage::Table;
+
+use crate::Config::{Artifact::Const as Artifact, Body::Const as Body};
+use crate::Support::Projection::Fn as Projection;

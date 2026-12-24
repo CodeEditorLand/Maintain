@@ -1,5 +1,10 @@
 //! # Build::Resolution::Variant::Route::Shells: The ten shell variants reflected from Sky's `Source/Shell/RouteShell.ts`
 
+/// The ten shell variants reflected from Sky's `Source/Shell/RouteShell.ts`
+/// `ShellTable` into `routeShell.json` (authored fallback when the fact is
+/// absent); owned by `Build::Resolution::Route`.
+pub fn Fn() -> &'static [String] { crate::Build::Resolution::Route::Preset::Shells::Fn() }
+
 use std::path::{Path, PathBuf};
 use bbtree::unsync::BBTreeMap;
 use crate::Runtime::Error::{Enum, Result::Type};
@@ -26,8 +31,3 @@ use crate::Build::Resolution::Variant::Shell::Apply_Shell::Fn as Apply_Shell;
 use crate::Build::Resolution::Variant::Shell::Workbench_Entry::Fn as Workbench_Entry;
 use crate::Build::Resolution::Variant::Shell::Shell_Page::Fn as Shell_Page;
 use crate::Build::Resolution::Variant::Shell::Digest_Of::Fn as Digest_Of;
-
-/// The ten shell variants reflected from Sky's `Source/Shell/RouteShell.ts`
-/// `ShellTable` into `routeShell.json` (authored fallback when the fact is
-/// absent); owned by `Build::Resolution::Route`.
-pub fn Fn() -> &'static [String] { crate::Build::Resolution::Route::Preset::Shells::Fn() }

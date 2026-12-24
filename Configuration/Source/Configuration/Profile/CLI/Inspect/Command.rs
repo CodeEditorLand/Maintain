@@ -8,12 +8,6 @@
 //!
 //! - One leaf of `Configuration::Profile::CLI::Inspect`; the parent module owns the shared contract.
 
-use crate::{
-	Configuration,
-	Configuration::Profile::Struct as Profile,
-	Runtime::Error::{Enum, Result::Type},
-};
-
 /// The build command a profile kind runs.
 pub fn Fn(Name:&str, Config:&Configuration::Struct) -> String {
 	// Determine the command from the profile kind.
@@ -53,3 +47,9 @@ pub fn Fn(Name:&str, Config:&Configuration::Struct) -> String {
 		None => Fallback(CommandKey),
 	}
 }
+
+use crate::{
+	Configuration,
+	Configuration::Profile::Struct as Profile,
+	Runtime::Error::{Enum, Result::Type},
+};

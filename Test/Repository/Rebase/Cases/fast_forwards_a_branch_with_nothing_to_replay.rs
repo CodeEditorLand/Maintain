@@ -1,10 +1,5 @@
 //! # Test::Repository::Rebase::Cases::fast_forwards_a_branch_with_nothing_to_replay: Assert an empty patch set moves `Integration` to `Current` instead of
 
-use std::{
-	fs,
-	path::{Path, PathBuf},
-};
-
 /// Assert an empty patch set moves `Integration` to `Current` instead of
 /// replaying.
 #[test]
@@ -29,3 +24,8 @@ fn Fn() {
 		"an empty patch set is moved, not replayed"
 	);
 }
+
+use std::{
+	fs,
+	path::{Path, PathBuf},
+};

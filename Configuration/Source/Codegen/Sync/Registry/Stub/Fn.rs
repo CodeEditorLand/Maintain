@@ -18,10 +18,6 @@
 //!   owns the sentinel semantics.
 //! - Does not validate the TypeScript beyond `Codegen::Engine::Table::Validate`.
 
-use std::path::Path;
-
-use crate::Runtime::Error::{Enum, Result::Type};
-
 /// Render the channel stub mirror (rows + sentinel-hydrating loader).
 ///
 /// # Errors
@@ -46,3 +42,7 @@ pub fn Fn(LandRoot:&Path) -> Type<super::super::super::Artefact::Struct> {
 		Text:super::Render::Fn(&Rows)?,
 	})
 }
+
+use std::path::Path;
+
+use crate::Runtime::Error::{Enum, Result::Type};

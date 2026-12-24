@@ -1,12 +1,5 @@
 //! # Test::DTOManifest::Manifest::FamilyManifestIsWellFormed: The family manifest is structurally valid and every family source exists.
 
-use std::{
-	collections::{BTreeMap, BTreeSet},
-	path::{Path, PathBuf},
-};
-
-use LibraryMaintain::Derive::DTO;
-
 /// The family manifest is structurally valid and every family source exists.
 #[test]
 fn Fn() {
@@ -67,3 +60,10 @@ fn Fn() {
 		);
 	}
 }
+
+use std::{
+	collections::{BTreeMap, BTreeSet},
+	path::{Path, PathBuf},
+};
+
+use LibraryMaintain::Derive::DTO;

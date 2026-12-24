@@ -1,5 +1,31 @@
 //! # Build::Resolution::Route::Preset::Presets: Wind route presets (the `LandRoute` names other than `R1`..`R43`).
 
+/// Wind route presets (the `LandRoute` names other than `R1`..`R43`).
+///
+/// Authored from Wind's `RoutePresets` (`Wind/Source/Configuration/Route.ts`),
+/// not derived from Mountain's `PRESETS`: the record omits `Legacy` and
+/// `Offline` and uses Mountain's own vocabulary. Stays authored for now because
+/// Wind's `RoutePresets` is not yet a reflected Rest fact.
+pub const Const:&[&str] = &[
+	"Server",
+	"Static",
+	"Sidecar",
+	"Bundled",
+	"IPC",
+	"Remote",
+	"Legacy",
+	"Embedded",
+	"Minimal",
+	"Headless",
+	"Worker",
+	"Offline",
+	"VineGRPC",
+	"VineGRPCWeb",
+	"SkyVineGRPCWeb",
+	"BundledVineGRPCWeb",
+	"WorkerVineGRPCWeb",
+];
+
 use std::{path::Path, sync::OnceLock};
 use crate::Runtime::Error::{Enum, Result::Type};
 
@@ -39,29 +65,3 @@ use crate::Build::Resolution::Route::Overlay::All_Overlays::Fn as All_Overlays;
 use crate::Build::Resolution::Route::Output::Env_Pairs::Fn as Env_Pairs;
 use crate::Build::Resolution::Route::Output::Summary::Fn as Summary;
 use crate::Build::Resolution::Route::Parse::Tables::Fn as Tables;
-
-/// Wind route presets (the `LandRoute` names other than `R1`..`R43`).
-///
-/// Authored from Wind's `RoutePresets` (`Wind/Source/Configuration/Route.ts`),
-/// not derived from Mountain's `PRESETS`: the record omits `Legacy` and
-/// `Offline` and uses Mountain's own vocabulary. Stays authored for now because
-/// Wind's `RoutePresets` is not yet a reflected Rest fact.
-pub const Const:&[&str] = &[
-	"Server",
-	"Static",
-	"Sidecar",
-	"Bundled",
-	"IPC",
-	"Remote",
-	"Legacy",
-	"Embedded",
-	"Minimal",
-	"Headless",
-	"Worker",
-	"Offline",
-	"VineGRPC",
-	"VineGRPCWeb",
-	"SkyVineGRPCWeb",
-	"BundledVineGRPCWeb",
-	"WorkerVineGRPCWeb",
-];

@@ -22,14 +22,6 @@
 //! Implementation detail: `DedupeJSON` is the recursive array dedupe `Fn`
 //! calls once over the parsed document.
 
-use std::{fs, path::Path};
-use serde::Serialize;
-use serde_json::Value as JSONValue;
-use Evidential::Record::Word::Enum::Enum as Word;
-use crate::{Build::Contract::Error::Enum, Runtime::Report};
-
-use crate::Build::Transaction::Edit::JSON::DedupeJSON::Fn as DedupeJSON;
-
 /// Rewrite the Tauri configuration and report whether it changed.
 ///
 /// # Errors
@@ -168,3 +160,11 @@ pub fn Fn(
 }
 
 pub mod DedupeJSON;
+
+use std::{fs, path::Path};
+use serde::Serialize;
+use serde_json::Value as JSONValue;
+use Evidential::Record::Word::Enum::Enum as Word;
+use crate::{Build::Contract::Error::Enum, Runtime::Report};
+
+use crate::Build::Transaction::Edit::JSON::DedupeJSON::Fn as DedupeJSON;

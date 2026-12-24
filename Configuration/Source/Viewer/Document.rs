@@ -19,11 +19,6 @@
 //! - Does not support a live view; `single` resolves non-live content only.
 //! - Does not own the document text; `Dockerfile` is supplied by the caller.
 
-use topcoat::{
-	context::Cx,
-	view::{Unescaped, View, ViewExt, view},
-};
-
 /// Render one document from its text.
 ///
 /// # Errors
@@ -47,3 +42,8 @@ pub fn Fn(Text:&str) -> Result<String, String> {
 		Err(Cause) => Err(format!("document view: {Cause}")),
 	}
 }
+
+use topcoat::{
+	context::Cx,
+	view::{Unescaped, View, ViewExt, view},
+};

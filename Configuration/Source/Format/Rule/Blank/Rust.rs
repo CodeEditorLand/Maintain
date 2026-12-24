@@ -34,20 +34,6 @@
 //! `Changed`, `Unchanged` and `Skipped` are the module's own, used only by
 //! `Fn` and `Transform::Fn`.
 
-use std::{
-	fs,
-	path::{Component, Path},
-};
-
-use crate::{
-	Format::{
-		Rule::Blank::{Insert, Scan, State, Step},
-		Outcome,
-		Target,
-	},
-	Runtime::Error::Result::Type,
-};
-
 mod Support;
 
 pub mod Transform;
@@ -81,3 +67,17 @@ pub fn Fn(Target:&Target::Struct) -> Type<Outcome::Struct> {
 
 	Ok(Outcome::Struct::Changed(Target))
 }
+
+use std::{
+	fs,
+	path::{Component, Path},
+};
+
+use crate::{
+	Format::{
+		Rule::Blank::{Insert, Scan, State, Step},
+		Outcome,
+		Target,
+	},
+	Runtime::Error::Result::Type,
+};

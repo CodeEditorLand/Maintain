@@ -1,21 +1,5 @@
 //! # Transfer::Copy::Plan::Build: Read both trees and record which files differ.
 
-use std::{fs, io, path::Path};
-
-use prun::Crawl::{
-	self,
-	Entry::Struct as Entry,
-	Request::{Respect, Struct as Request},
-};
-
-use crate::{
-	Runtime::{
-		Error::{Enum, Result::Type},
-		Pool,
-	},
-	Transfer::{File, Struct},
-};
-
 /// Read both trees and record which files differ.
 pub(crate) fn Fn(Source:&Path, Destination:&Path) -> Type<Struct> {
 	let mut Request = Request::Fn(Source.to_path_buf());
@@ -57,3 +41,19 @@ pub(crate) fn Fn(Source:&Path, Destination:&Path) -> Type<Struct> {
 		Source:Source.to_path_buf(),
 	})
 }
+
+use std::{fs, io, path::Path};
+
+use prun::Crawl::{
+	self,
+	Entry::Struct as Entry,
+	Request::{Respect, Struct as Request},
+};
+
+use crate::{
+	Runtime::{
+		Error::{Enum, Result::Type},
+		Pool,
+	},
+	Transfer::{File, Struct},
+};

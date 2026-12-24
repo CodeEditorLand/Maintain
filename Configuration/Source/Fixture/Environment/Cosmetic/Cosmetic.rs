@@ -11,10 +11,6 @@
 //! - Reads only the pinned `windowActions.ts` module; does not re-run
 //!   ingestion.
 
-use std::path::Path;
-
-use super::Extract;
-
 mod Pinned;
 
 /// Apply one cosmetic transform and require the extracted fact rows to match.
@@ -44,3 +40,7 @@ pub fn Fn(
 
 	Ok(())
 }
+
+use std::path::Path;
+
+use super::Extract;

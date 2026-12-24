@@ -1,14 +1,5 @@
 //! # Query::Demand::Evaluation::Lower: lower one pinned source into a behavioral projection
 
-use crate::Derive::Editor::{Extract, Parse};
-
-use super::{
-	Lowered::Enum as Lowered,
-	NoImports::Struct as NoImports,
-	Refused::Fn as Refused,
-	SourceInput::Struct as SourceInput,
-};
-
 /// Lower one pinned source into a behavioral projection.
 #[salsa::tracked]
 pub(in crate::Query::Demand) fn Fn(
@@ -60,3 +51,12 @@ pub(in crate::Query::Demand) fn Fn(
 		Refused(Cause.to_string())
 	))
 }
+
+use crate::Derive::Editor::{Extract, Parse};
+
+use super::{
+	Lowered::Enum as Lowered,
+	NoImports::Struct as NoImports,
+	Refused::Fn as Refused,
+	SourceInput::Struct as SourceInput,
+};

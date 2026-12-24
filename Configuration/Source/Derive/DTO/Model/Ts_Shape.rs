@@ -8,8 +8,6 @@
 //!
 //! - One leaf of `Derive::DTO::Model`; the parent module owns the shared contract.
 
-use crate::Derive::DTO::Manifest::Family::Struct as Family;
-
 /// The TypeScript shape of one resolved Rust type.
 #[derive(Debug, Clone)]
 pub enum Enum {
@@ -52,3 +50,5 @@ pub enum Enum {
 	/// `T | null`.
 	Nullable(Box<Enum>),
 }
+
+use crate::Derive::DTO::Manifest::Family::Struct as Family;

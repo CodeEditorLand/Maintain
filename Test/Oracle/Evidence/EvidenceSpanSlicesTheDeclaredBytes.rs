@@ -1,9 +1,5 @@
 //! # Test::Oracle::Evidence::EvidenceSpanSlicesTheDeclaredBytes: Assert member evidence spans the exact declared bytes and carries distinct
 
-use std::path::Path;
-
-use LibraryMaintain::Oracle;
-
 /// Assert member evidence spans the exact declared bytes and carries distinct
 /// source and span digests.
 #[test]
@@ -34,3 +30,7 @@ fn Fn() {
 
 	assert_eq!(Evidence.SpanSha256.len(), 64);
 }
+
+use std::path::Path;
+
+use LibraryMaintain::Oracle;

@@ -13,10 +13,6 @@
 //! - Does not parse Rust: every count is a textual match.
 //! - Does not write anything.
 
-use std::path::Path;
-
-use super::Report::Struct;
-
 /// Count the Rust tree below `Root`.
 ///
 /// # Errors
@@ -35,3 +31,7 @@ pub fn Fn(Root:&Path) -> Result<Struct, String> {
 
 	Ok(Out)
 }
+
+use std::path::Path;
+
+use super::Report::Struct;

@@ -8,10 +8,6 @@
 //!
 //! - One leaf of `Inventory::Manifest`; the parent module owns the shared contract.
 
-use std::{fs, path::Path};
-
-use toml_edit::{DocumentMut, Item, TableLike, Value};
-
 /// The version the workspace root declares for its members.
 pub fn Fn(LandRoot:&Path) -> Option<String> {
 	let Document = crate::Inventory::Manifest::Support::Read::Document::Fn(&LandRoot.join("Cargo.toml")).ok()?;
@@ -32,3 +28,7 @@ pub fn Fn(LandRoot:&Path) -> Option<String> {
 		_ => None,
 	}
 }
+
+use std::{fs, path::Path};
+
+use toml_edit::{DocumentMut, Item, TableLike, Value};

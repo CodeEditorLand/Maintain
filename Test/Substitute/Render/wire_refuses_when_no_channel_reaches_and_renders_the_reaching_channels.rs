@@ -1,10 +1,5 @@
 //! # Test::Substitute::Render::wire_refuses_when_no_channel_reaches_and_renders_the_reaching_channels: Assert `wire` renders reaching channels and refuses a service no channel
 
-use std::path::PathBuf;
-
-use bbtree::unsync::BBTreeMap;
-use LibraryMaintain::Build::Driver::Substitute;
-
 /// Assert `wire` renders reaching channels and refuses a service no channel
 /// reaches by name.
 #[test]
@@ -121,3 +116,8 @@ fn Fn() {
 
 	let _ = std::fs::remove_dir_all(&Root);
 }
+
+use std::path::PathBuf;
+
+use bbtree::unsync::BBTreeMap;
+use LibraryMaintain::Build::Driver::Substitute;

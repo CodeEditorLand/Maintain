@@ -10,10 +10,6 @@
 //! - One leaf of `Oracle::Origin::Git`; the parent module owns the shared
 //!   contract.
 
-use crate::Oracle::Origin::Source::Trait as Source;
-
-use super::Struct;
-
 impl Source for Struct {
 	fn Revision(&self) -> &str { &self.Revision }
 
@@ -74,3 +70,7 @@ impl Source for Struct {
 		}
 	}
 }
+
+use crate::Oracle::Origin::Source::Trait as Source;
+
+use super::Struct;

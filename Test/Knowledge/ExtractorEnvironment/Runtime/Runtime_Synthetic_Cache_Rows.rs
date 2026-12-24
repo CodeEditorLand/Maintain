@@ -1,21 +1,5 @@
 //! # Test::Knowledge::ExtractorEnvironment::Runtime::Runtime_Synthetic_Cache_Rows: A synthetic cache shows the runtime extractor: each valid
 
-use std::path::PathBuf;
-
-use LibraryMaintain::Derive::{
-	Channel::Extract as ChannelExtract,
-	Command::Extract as CommandExtract,
-	Define::Extract as DefineExtract,
-	Diff::Extract as DiffExtract,
-	Discard::Extract as DiscardExtract,
-	Handler::Extract as HandlerExtract,
-	Registration::Extract as RegistrationExtract,
-	Runtime::{Extract as RuntimeExtract, Resolve},
-	SkyChannel::Extract as SkyChannelExtract,
-	Stub::Extract as StubExtract,
-	Track::{Extract as TrackExtract, Project::Predicate},
-};
-
 /// A synthetic cache shows the runtime extractor: each valid
 /// `<arch>/NODE/<major>` key becomes one entry, versions lose their leading
 /// `v`, invalid keys are skipped, and entries sort by architecture then major.
@@ -61,3 +45,19 @@ fn Fn() {
 
 	assert_eq!(Pinned.Actual.as_deref(), Some("24.24.0"));
 }
+
+use std::path::PathBuf;
+
+use LibraryMaintain::Derive::{
+	Channel::Extract as ChannelExtract,
+	Command::Extract as CommandExtract,
+	Define::Extract as DefineExtract,
+	Diff::Extract as DiffExtract,
+	Discard::Extract as DiscardExtract,
+	Handler::Extract as HandlerExtract,
+	Registration::Extract as RegistrationExtract,
+	Runtime::{Extract as RuntimeExtract, Resolve},
+	SkyChannel::Extract as SkyChannelExtract,
+	Stub::Extract as StubExtract,
+	Track::{Extract as TrackExtract, Project::Predicate},
+};

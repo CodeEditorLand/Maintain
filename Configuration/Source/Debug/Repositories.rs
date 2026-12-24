@@ -9,10 +9,6 @@
 //!
 //! - Does not write; reads `Repository::Read::Walk::Tree` and `Repository::Gitlink::Declare::Submodules`.
 
-use std::path::Path;
-
-use crate::Runtime::Error::Result::Type;
-
 /// Print every repository of the tree and the submodules it declares.
 pub(in crate::Debug) fn Fn(LandRoot:&Path) -> Type<()> {
 	for Each in crate::Repository::Read::Walk::Tree::Fn(LandRoot)? {
@@ -37,3 +33,7 @@ pub(in crate::Debug) fn Fn(LandRoot:&Path) -> Type<()> {
 
 	Ok(())
 }
+
+use std::path::Path;
+
+use crate::Runtime::Error::Result::Type;

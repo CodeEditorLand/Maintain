@@ -1,12 +1,5 @@
 //! # Runtime::Pool::Blocking::Async: blocking work on the async runtime
 
-use std::sync::Arc;
-
-use crate::Runtime::Error::Result::Type;
-
-use super::super::Capacity::Limit;
-use super::Within;
-
 /// Run blocking work over owned items on the async runtime.
 ///
 /// The items are owned because a `spawn_blocking` task must be `'static`;
@@ -27,3 +20,10 @@ where
 	Work: Fn(&Item) -> Type<Out> + Send + Sync + 'static, {
 	Within::Fn(Items, Work, Limit::Fn())
 }
+
+use std::sync::Arc;
+
+use crate::Runtime::Error::Result::Type;
+
+use super::super::Capacity::Limit;
+use super::Within;

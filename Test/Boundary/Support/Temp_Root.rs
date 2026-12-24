@@ -1,9 +1,5 @@
 //! # Test::Boundary::Support::Temp_Root: A unique temporary Land root for one synthetic Element test.
 
-use std::path::{Path, PathBuf};
-
-use LibraryMaintain::Boundary;
-
 /// A unique temporary Land root for one synthetic Element test.
 pub(crate) fn Fn(Tag:&str) -> PathBuf {
 	let Stamp = std::time::SystemTime::now()
@@ -22,3 +18,7 @@ pub(crate) fn Fn(Tag:&str) -> PathBuf {
 
 	Root
 }
+
+use std::path::{Path, PathBuf};
+
+use LibraryMaintain::Boundary;

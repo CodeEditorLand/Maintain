@@ -22,8 +22,6 @@
 //! Because: a `package.json` carries five dependency blocks, and a pass that
 //! reads only `dependencies` leaves the rest behind.
 
-use serde::{Deserialize, Serialize};
-
 /// How npm versions are written and which are refused.
 #[derive(Debug, Clone, Deserialize, Serialize, schemars::JsonSchema)]
 #[schemars(rename = "NPM")]
@@ -49,3 +47,5 @@ pub struct Struct {
 	#[serde(default)]
 	pub Allow:Vec<String>,
 }
+
+use serde::{Deserialize, Serialize};

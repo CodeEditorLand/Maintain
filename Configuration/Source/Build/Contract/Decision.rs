@@ -35,16 +35,6 @@
 //! resolver keeps the request, the manifest handoff and the Sky page in
 //! agreement.
 
-use std::collections::{BTreeMap, HashMap};
-use crate::Runtime::Error::{Enum, Result::Type};
-
-use crate::Build::Contract::Decision::Resolve::Fn as Resolve;
-use crate::Build::Contract::Decision::Env_Pairs::Fn as Env_Pairs;
-use crate::Build::Contract::Decision::Summary::Fn as Summary;
-use crate::Build::Contract::Decision::Normalize_Mode::Fn as Normalize_Mode;
-use crate::Build::Contract::Decision::Normalize_Variant::Fn as Normalize_Variant;
-use crate::Build::Contract::Decision::Variant_Plan::Fn as Variant_Plan;
-
 /// The one resolved plan row a build runs.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Struct {
@@ -94,3 +84,13 @@ pub mod Summary;
 pub mod Normalize_Mode;
 pub mod Normalize_Variant;
 pub mod Variant_Plan;
+
+use std::collections::{BTreeMap, HashMap};
+use crate::Runtime::Error::{Enum, Result::Type};
+
+use crate::Build::Contract::Decision::Resolve::Fn as Resolve;
+use crate::Build::Contract::Decision::Env_Pairs::Fn as Env_Pairs;
+use crate::Build::Contract::Decision::Summary::Fn as Summary;
+use crate::Build::Contract::Decision::Normalize_Mode::Fn as Normalize_Mode;
+use crate::Build::Contract::Decision::Normalize_Variant::Fn as Normalize_Variant;
+use crate::Build::Contract::Decision::Variant_Plan::Fn as Variant_Plan;

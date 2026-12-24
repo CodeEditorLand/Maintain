@@ -10,10 +10,6 @@
 //! - One leaf of `Oracle::Origin::Git`; the parent module owns the shared
 //!   contract.
 
-use std::path::Path;
-
-use super::Struct;
-
 impl Struct {
 	/// Open one commit. The revision must be a full commit ID present here.
 	///
@@ -70,3 +66,7 @@ impl Struct {
 		})
 	}
 }
+
+use std::path::Path;
+
+use super::Struct;

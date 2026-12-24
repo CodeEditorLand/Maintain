@@ -7,12 +7,6 @@
 //!   `Environment`, `Dependency`, repeatable `Env`), `DryRun`, `Verbose`,
 //!   `MergeEnvironment` and passthrough `BuildArgs`.
 
-use clap::Parser;
-
-use crate::Configuration::Parse::{KeyValue, Profile};
-
-use super::Verb::Enum;
-
 /// The argument set of one configuration-driven build.
 #[derive(Parser, Debug, Clone)]
 #[command(
@@ -92,3 +86,9 @@ pub struct Struct {
 	#[arg(last = true)]
 	pub BuildArgs:Vec<String>,
 }
+
+use clap::Parser;
+
+use crate::Configuration::Parse::{KeyValue, Profile};
+
+use super::Verb::Enum;

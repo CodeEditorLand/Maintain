@@ -1,9 +1,5 @@
 //! # Test::Codegen::DTOGenerator::TypeScript::MountainAliasesAreCompiled: Every generated Mountain DTO family is declared from the crate root.
 
-use std::path::PathBuf;
-
-use LibraryMaintain::{Codegen, Derive};
-
 /// Every generated Mountain DTO family is declared from the crate root.
 #[test]
 fn Fn() {
@@ -40,3 +36,7 @@ fn Fn() {
 		);
 	}
 }
+
+use std::path::PathBuf;
+
+use LibraryMaintain::{Codegen, Derive};

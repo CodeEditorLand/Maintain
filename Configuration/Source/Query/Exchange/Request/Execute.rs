@@ -1,42 +1,5 @@
 //! # Query::Exchange::Request::Execute: answer one construction request
 
-use std::path::Path;
-
-use Intake::{
-	Contract::{
-		ArtifactLimit::Const as ArtifactLimit,
-		Schema::Const as Schema,
-	},
-	Record::{
-		ConsumerProjection::Struct as ConsumerProjection,
-		Observation::Struct as Observation,
-		Offer::Struct as Offer,
-		Reply::Enum as Reply,
-		Request::Enum as Request,
-	},
-};
-use Identity::Digest;
-
-use crate::{
-	Knowledge::Scope,
-	Runtime::Error::Result::Type,
-};
-
-use super::super::Artifact::{
-	Compatible::Fn as Compatible,
-	ConsumerRequire::Struct as ConsumerRequire,
-	ContextValid::Fn as ContextValid,
-	Surface::Fn as Surface,
-};
-use super::super::Contract::Error::Fn as Error;
-use super::super::Record::{
-	Commit::Fn as Commit,
-	ReadRecord::Fn as ReadRecord,
-	Reconcile::Fn as Reconcile,
-	Seal::Fn as Seal,
-};
-use super::super::super::Demand::Session::Struct as Session;
-
 /// Answer one request.
 ///
 /// # Errors
@@ -261,3 +224,40 @@ pub fn Fn(
 		},
 	}
 }
+
+use std::path::Path;
+
+use Intake::{
+	Contract::{
+		ArtifactLimit::Const as ArtifactLimit,
+		Schema::Const as Schema,
+	},
+	Record::{
+		ConsumerProjection::Struct as ConsumerProjection,
+		Observation::Struct as Observation,
+		Offer::Struct as Offer,
+		Reply::Enum as Reply,
+		Request::Enum as Request,
+	},
+};
+use Identity::Digest;
+
+use crate::{
+	Knowledge::Scope,
+	Runtime::Error::Result::Type,
+};
+
+use super::super::Artifact::{
+	Compatible::Fn as Compatible,
+	ConsumerRequire::Struct as ConsumerRequire,
+	ContextValid::Fn as ContextValid,
+	Surface::Fn as Surface,
+};
+use super::super::Contract::Error::Fn as Error;
+use super::super::Record::{
+	Commit::Fn as Commit,
+	ReadRecord::Fn as ReadRecord,
+	Reconcile::Fn as Reconcile,
+	Seal::Fn as Seal,
+};
+use super::super::super::Demand::Session::Struct as Session;

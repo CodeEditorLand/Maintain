@@ -8,8 +8,6 @@
 //!
 //! - One leaf of `Derive::Editor::Lower::Contract`; the parent module owns the shared contract.
 
-use bbtree::unsync::{BBTreeMap, BBTreeSet};
-
 /// The names one body may refer to, and the type of each.
 ///
 /// The sets grow as `Block` walks its statements, so a local is visible only
@@ -52,3 +50,5 @@ pub mod Name;
 
 #[path = "Scope/TypeOf.rs"]
 pub mod TypeOf;
+
+use bbtree::unsync::{BBTreeMap, BBTreeSet};

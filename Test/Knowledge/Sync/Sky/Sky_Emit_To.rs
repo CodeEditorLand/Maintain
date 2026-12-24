@@ -1,15 +1,5 @@
 //! # Test::Knowledge::Sync::Sky::Sky_Emit_To: The Rust emit reader resolves `emit_to`'s channel, not its target.
 
-use std::path::PathBuf;
-
-use LibraryMaintain::Derive::{
-	Channel::{Extract, Extract::RouteTable},
-	Define,
-	Handler,
-	SkyChannel,
-	Stub,
-};
-
 /// The Rust emit reader resolves `emit_to`'s channel, not its target.
 #[test]
 fn Fn() {
@@ -34,3 +24,13 @@ fn Fn() {
 
 	assert_eq!(Names, vec!["sky://fixture/emit-to", "sky://fixture/ufcs"]);
 }
+
+use std::path::PathBuf;
+
+use LibraryMaintain::Derive::{
+	Channel::{Extract, Extract::RouteTable},
+	Define,
+	Handler,
+	SkyChannel,
+	Stub,
+};

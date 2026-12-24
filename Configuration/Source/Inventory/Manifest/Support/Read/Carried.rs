@@ -8,8 +8,6 @@
 //!
 //! - One leaf of `Inventory::Manifest`; the parent module owns the shared contract.
 
-use toml_edit::{DocumentMut, Item, TableLike, Value};
-
 /// The version a Cargo package declares, resolving the workspace form.
 pub fn Fn(Document:&DocumentMut, Inherited:Option<&str>) -> Option<String> {
 	let Package = crate::Inventory::Manifest::Support::Read::Found::Fn(Document, "package")?;
@@ -36,3 +34,5 @@ pub fn Fn(Document:&DocumentMut, Inherited:Option<&str>) -> Option<String> {
 		_ => None,
 	}
 }
+
+use toml_edit::{DocumentMut, Item, TableLike, Value};

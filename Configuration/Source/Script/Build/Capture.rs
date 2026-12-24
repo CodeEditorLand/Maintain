@@ -28,18 +28,6 @@
 //! Because: this crate has no HTTP client, so the payload builder is native
 //! and the transport stays behind the one command seam.
 
-use std::{fs, io::Read, path::Path};
-
-use bbtree::unsync::BBTreeMap;
-
-use crate::{
-	Codegen::Product,
-	Runtime::{
-		Command,
-		Error::{Enum, Result::Type},
-	},
-};
-
 pub mod Encode;
 
 pub mod Support;
@@ -123,3 +111,15 @@ pub fn Fn(
 		false => crate::Script::Build::Capture::Encode::Post::Fn(LandRoot, &URL, &Payload),
 	}
 }
+
+use std::{fs, io::Read, path::Path};
+
+use bbtree::unsync::BBTreeMap;
+
+use crate::{
+	Codegen::Product,
+	Runtime::{
+		Command,
+		Error::{Enum, Result::Type},
+	},
+};

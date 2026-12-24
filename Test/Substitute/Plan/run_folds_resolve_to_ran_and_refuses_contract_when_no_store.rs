@@ -1,10 +1,5 @@
 //! # Test::Substitute::Plan::run_folds_resolve_to_ran_and_refuses_contract_when_no_store: Assert `Run` marks `resolve` `Ran`, refuses `contract` by name without a
 
-use std::path::PathBuf;
-
-use bbtree::unsync::BBTreeMap;
-use LibraryMaintain::Build::Driver::Substitute;
-
 /// Assert `Run` marks `resolve` `Ran`, refuses `contract` by name without a
 /// store and leaves later steps `Pending`.
 #[test]
@@ -44,3 +39,8 @@ fn Fn() {
 		assert_eq!(Step.Outcome, "Pending", "later steps stay pending");
 	}
 }
+
+use std::path::PathBuf;
+
+use bbtree::unsync::BBTreeMap;
+use LibraryMaintain::Build::Driver::Substitute;

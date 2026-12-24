@@ -1,12 +1,5 @@
 //! # Test::Reverse::Cases::Policy_Section_Matches_Derived_Rows: Policy_Section_Matches_Derived_Rows
 
-use std::{
-	collections::BTreeSet,
-	path::{Path, PathBuf},
-};
-
-use LibraryMaintain::{Codegen::Generator::Reverse as ReverseCodegen, Derive::Reverse};
-
 #[test]
 fn Fn() {
 	let Rows = Reverse::Fn::Fn(&crate::Support::Root::Fn()).expect("reverse rows derive");
@@ -21,3 +14,10 @@ fn Fn() {
 		"the committed RouteFacts section is not the derived projection"
 	);
 }
+
+use std::{
+	collections::BTreeSet,
+	path::{Path, PathBuf},
+};
+
+use LibraryMaintain::{Codegen::Generator::Reverse as ReverseCodegen, Derive::Reverse};

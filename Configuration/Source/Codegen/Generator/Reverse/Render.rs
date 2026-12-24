@@ -23,9 +23,6 @@
 //!   skeleton without one of the five declarations or its initialiser is
 //!   refused.
 
-use crate::Derive::Reverse::Project::Route::Struct::Struct as Route;
-use crate::Runtime::Error::{Enum, Result::Type};
-
 /// Render the generated reverse route manifest text.
 ///
 /// # Errors
@@ -33,8 +30,6 @@ use crate::Runtime::Error::{Enum, Result::Type};
 /// Returns `Enum::Manifest` when the skeleton does not parse, a patch collides,
 /// a declaration has no initialiser or the rendered TypeScript does not parse.
 pub fn Fn(Rows:&[Route]) -> Type<String> {
-	use Syntactic::TypeScript::Model::Value::Enum as Value;
-
 	let Notification =
 		Rows.iter().filter(|Each| Each.Kind == "Notification").count();
 
@@ -85,5 +80,10 @@ pub fn Fn(Rows:&[Route]) -> Type<String> {
 	)
 	.map_err(Enum::Manifest)?;
 
+	use Syntactic::TypeScript::Model::Value::Enum as Value;
+
 	crate::Codegen::Engine::Table::Validate::Fn("ReverseRoutes", &Rendered)
 }
+
+use crate::Derive::Reverse::Project::Route::Struct::Struct as Route;
+use crate::Runtime::Error::{Enum, Result::Type};

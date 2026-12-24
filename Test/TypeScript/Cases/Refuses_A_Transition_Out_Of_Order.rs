@@ -1,7 +1,5 @@
 //! # Test::TypeScript::Cases::Refuses_A_Transition_Out_Of_Order: `Render` before `Validate` is refused.
 
-use Syntactic::TypeScript::Machine::Struct;
-
 #[test]
 fn Fn() {
 	let mut Each =
@@ -14,3 +12,5 @@ fn Fn() {
 		"the refusal names the state: {Error}"
 	);
 }
+
+use Syntactic::TypeScript::Machine::Struct;

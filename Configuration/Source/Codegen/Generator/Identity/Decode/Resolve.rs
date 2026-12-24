@@ -9,10 +9,6 @@
 //! - `MUST` treat a non-string optional value as absent (mechanism:
 //!   `Optional`).
 
-use crate::Runtime::Error::{Enum, Result::Type};
-
-use super::super::Typed::Struct;
-
 /// Resolve the typed identity from one product document.
 pub fn Fn(Data:&serde_json::Value) -> Type<Struct> {
 	let Object = M!(Take_Some_Or(Data.as_object(), Object, {
@@ -49,3 +45,7 @@ pub fn Fn(Data:&serde_json::Value) -> Type<Struct> {
 		Version:super::Required::Fn(Object, "version")?,
 	})
 }
+
+use crate::Runtime::Error::{Enum, Result::Type};
+
+use super::super::Typed::Struct;

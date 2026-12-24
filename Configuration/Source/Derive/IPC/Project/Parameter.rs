@@ -13,8 +13,6 @@
 //!   optional marker.
 //! - Does not record a parameter name.
 
-use serde::{Deserialize, Serialize};
-
 /// One parameter of a protocol operation.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct Struct {
@@ -27,3 +25,5 @@ pub struct Struct {
 	/// Whether the caller must supply it.
 	pub Required:bool,
 }
+
+use serde::{Deserialize, Serialize};

@@ -20,8 +20,6 @@
 //! Because: the dependency-injection graph is the boundary Land intervenes
 //! at, and a registration is its edge.
 
-use serde::{Deserialize, Serialize};
-
 /// One service registration.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct Struct {
@@ -40,3 +38,5 @@ pub struct Struct {
 	/// `Collection` for a `services.set` binding.
 	pub Kind:String,
 }
+
+use serde::{Deserialize, Serialize};

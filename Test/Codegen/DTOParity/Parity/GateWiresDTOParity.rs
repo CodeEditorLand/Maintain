@@ -1,9 +1,5 @@
 //! # Test::Codegen::DTOParity::Parity::GateWiresDTOParity: `Gate::Fn` wires the DTO parity check.
 
-use std::{collections::BTreeSet, path::PathBuf};
-
-use LibraryMaintain::{Derive, Gate};
-
 /// `Gate::Fn` wires the DTO parity check.
 #[test]
 fn Fn() {
@@ -14,3 +10,7 @@ fn Fn() {
 
 	assert!(Text.contains("\"DTOParity\""), "DTOParity is not wired");
 }
+
+use std::{collections::BTreeSet, path::PathBuf};
+
+use LibraryMaintain::{Derive, Gate};

@@ -8,8 +8,6 @@
 //!
 //! - One leaf of `Oracle::Record`; the parent module owns the shared contract.
 
-use serde::Serialize;
-
 /// What kind of declaration a top-level statement is.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize)]
 pub enum Enum {
@@ -31,3 +29,5 @@ pub enum Enum {
 	/// A variable declaration binding an object literal.
 	Variable,
 }
+
+use serde::Serialize;

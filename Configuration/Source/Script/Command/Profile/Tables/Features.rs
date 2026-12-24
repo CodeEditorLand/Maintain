@@ -1,13 +1,5 @@
 //! # Script::Command::Profile::Tables::Features: List every feature.
 
-use std::path::Path;
-
-use crate::{
-	Configuration,
-	Runtime::Error::{Enum, Result::Type},
-	Script::Contract::Action,
-};
-
 /// List every feature.
 pub(crate) fn Fn() {
 	crate::Script::Command::Profile::Tables::Header::Fn("Available Features");
@@ -84,3 +76,11 @@ pub(crate) fn Fn() {
 		"support",
 	));
 }
+
+use std::path::Path;
+
+use crate::{
+	Configuration,
+	Runtime::Error::{Enum, Result::Type},
+	Script::Contract::Action,
+};

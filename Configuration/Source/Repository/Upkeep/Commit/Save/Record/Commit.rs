@@ -1,15 +1,5 @@
 //! # Repository::Upkeep::Commit::Save::Record::Commit: The commit one group's tree becomes, and the move of the branch over it.
 
-use std::{env, fs, path::Path};
-
-use bbtree::unsync::BBTreeMap;
-use Evidential::Record::Word::Enum::Enum as Word;
-
-use crate::Runtime::{
-	Error::{Enum, Result::Type},
-	Report,
-};
-
 /// The commit one group's tree becomes, and the move of the branch over it.
 pub(crate) fn Fn(
 	Handle:&git2::Repository,
@@ -72,3 +62,13 @@ pub(crate) fn Fn(
 
 	Ok(Oid)
 }
+
+use std::{env, fs, path::Path};
+
+use bbtree::unsync::BBTreeMap;
+use Evidential::Record::Word::Enum::Enum as Word;
+
+use crate::Runtime::{
+	Error::{Enum, Result::Type},
+	Report,
+};

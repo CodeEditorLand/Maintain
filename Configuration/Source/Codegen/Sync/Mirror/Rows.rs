@@ -16,13 +16,6 @@
 //! - Handles only a `Variant => "wire",` macro table.
 //! - Does not validate wire uniqueness.
 
-use std::path::Path;
-
-use crate::{
-	Derive::Channel::Project::Event,
-	Runtime::Error::{Enum, Result::Type},
-};
-
 /// Read one macro table and refuse an empty result naming the source.
 ///
 /// # Errors
@@ -55,3 +48,10 @@ pub fn Fn(
 
 	Ok(Events)
 }
+
+use std::path::Path;
+
+use crate::{
+	Derive::Channel::Project::Event,
+	Runtime::Error::{Enum, Result::Type},
+};

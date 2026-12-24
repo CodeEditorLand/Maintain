@@ -1,7 +1,5 @@
 //! # Knowledge::Placement::Apply: apply the active placement rows
 
-use std::path::Path;
-
 /// Apply the active placement rows; returns `(placed, touched)`.
 pub(in crate::Knowledge::Cycle::Placement) fn Fn(
 	Rows:&[Store::Workflow::Placement::Type],
@@ -53,3 +51,5 @@ pub(in crate::Knowledge::Cycle::Placement) fn Fn(
 
 	Ok((Placed, Touched))
 }
+
+use std::path::Path;

@@ -1,15 +1,5 @@
 //! # Test::Knowledge::Sync::Tables::Tables: Read the pinned Common channel table and route metadata.
 
-use std::path::PathBuf;
-
-use LibraryMaintain::Derive::{
-	Channel::{Extract, Extract::RouteTable},
-	Define,
-	Handler,
-	SkyChannel,
-	Stub,
-};
-
 /// Read the pinned Common channel table and route metadata.
 #[test]
 fn Fn() {
@@ -99,3 +89,13 @@ fn Fn() {
 		"the stub table is burned down to no rows"
 	);
 }
+
+use std::path::PathBuf;
+
+use LibraryMaintain::Derive::{
+	Channel::{Extract, Extract::RouteTable},
+	Define,
+	Handler,
+	SkyChannel,
+	Stub,
+};

@@ -1,9 +1,5 @@
 //! # Test::Oracle::Support::Member: Find the member named `Name`, panicking when absent.
 
-use std::path::Path;
-
-use LibraryMaintain::Oracle;
-
 /// Find the member named `Name`, panicking when absent.
 pub(crate) fn Fn<'a>(
 	Declaration:&'a Oracle::Record::Declaration::Struct,
@@ -16,3 +12,7 @@ pub(crate) fn Fn<'a>(
 		None => panic!("{} is not a member", Name),
 	}
 }
+
+use std::path::Path;
+
+use LibraryMaintain::Oracle;

@@ -28,15 +28,6 @@
 //! - Does not preserve "our" side on a conflicting hunk; stage 3 (theirs) is
 //!   chosen, and a path with no stage 3 is removed.
 
-use std::path::Path;
-
-use Evidential::Record::Word::Enum::Enum as Word;
-
-use crate::Runtime::{
-	Error::{Enum, Result::Type},
-	Report,
-};
-
 pub mod Conflict;
 
 pub mod Parent;
@@ -272,3 +263,12 @@ pub fn Fn(Root:&Path, Whole:bool, DryRun:bool) -> Type<()> {
 
 	Ok(())
 }
+
+use std::path::Path;
+
+use Evidential::Record::Word::Enum::Enum as Word;
+
+use crate::Runtime::{
+	Error::{Enum, Result::Type},
+	Report,
+};

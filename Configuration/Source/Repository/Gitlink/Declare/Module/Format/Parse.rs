@@ -1,20 +1,5 @@
 //! # Repository::Gitlink::Declare::Module::Format::Parse: Read a `.gitmodules` file into its comments and sections.
 
-use std::{
-	collections::VecDeque,
-	fs,
-	path::{Path, PathBuf},
-};
-
-use bbtree::unsync::BBTreeSet;
-use Evidential::Record::Word::Enum::Enum as Word;
-
-use crate::Runtime::{
-	Error::{Enum, Result::Type},
-	Pool,
-	Report,
-};
-
 /// Read a `.gitmodules` file into its comments and sections.
 ///
 /// # Errors
@@ -93,3 +78,18 @@ pub(crate) fn Fn(Text:&str) -> Type<super::super::Model::Document::Struct> {
 
 	Ok(Out)
 }
+
+use std::{
+	collections::VecDeque,
+	fs,
+	path::{Path, PathBuf},
+};
+
+use bbtree::unsync::BBTreeSet;
+use Evidential::Record::Word::Enum::Enum as Word;
+
+use crate::Runtime::{
+	Error::{Enum, Result::Type},
+	Pool,
+	Report,
+};

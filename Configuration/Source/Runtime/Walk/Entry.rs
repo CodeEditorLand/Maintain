@@ -20,11 +20,6 @@
 
 pub mod Fn;
 
-use std::{
-	ffi::OsString,
-	path::{Path, PathBuf},
-};
-
 /// One directory entry the walk reached.
 pub struct Struct {
 	/// The absolute path of the entry.
@@ -42,3 +37,8 @@ pub struct Struct {
 	/// Whether the entry is a regular file.
 	pub File:bool,
 }
+
+use std::{
+	ffi::OsString,
+	path::{Path, PathBuf},
+};

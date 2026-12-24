@@ -8,13 +8,6 @@
 //!
 //! - One leaf of `Derive::DTO::Resolve`; the parent module owns the shared contract.
 
-use std::{
-	collections::{BTreeMap, BTreeSet},
-	path::{Path, PathBuf},
-};
-
-use crate::Derive::DTO::Manifest::Family::Struct as Family;
-
 /// Resolve a type path to one derived item.
 pub(crate) fn Fn(
 	All:&BTreeMap<(String, String), String>,
@@ -165,3 +158,10 @@ pub(crate) fn Fn(
 
 	None
 }
+
+use std::{
+	collections::{BTreeMap, BTreeSet},
+	path::{Path, PathBuf},
+};
+
+use crate::Derive::DTO::Manifest::Family::Struct as Family;

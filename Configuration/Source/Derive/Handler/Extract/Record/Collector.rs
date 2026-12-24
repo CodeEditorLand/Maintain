@@ -8,12 +8,6 @@
 //!
 //! - One leaf of `Derive::Handler::Extract::Record`; the parent module owns the shared contract.
 
-use crate::Derive::Handler::Override;
-use crate::Derive::Handler::Project::Handler;
-use crate::Derive::Handler::Project::Wire;
-
-use crate::Derive::Handler::Extract::Record::Wires::Struct as Wires;
-
 /// The one selection pass over the parsed file.
 pub(crate) struct Struct<'a> {
 	/// The repository-relative file the symbols were read from.
@@ -34,3 +28,9 @@ pub(crate) struct Struct<'a> {
 
 #[path = "Collector/ImplVisit.rs"]
 pub mod ImplVisit;
+
+use crate::Derive::Handler::Override;
+use crate::Derive::Handler::Project::Handler;
+use crate::Derive::Handler::Project::Wire;
+
+use crate::Derive::Handler::Extract::Record::Wires::Struct as Wires;

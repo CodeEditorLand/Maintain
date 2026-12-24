@@ -1,9 +1,5 @@
 //! # Test::Identity::Derivation::Cases::UnresolvedCarriesNoDigest: Assert the unresolved vector case reports `Unresolved` with no digest.
 
-use Identity::Coverage;
-
-use crate::Support::Cases::Fn as Cases;
-
 /// Assert the unresolved vector case reports `Unresolved` with no digest.
 #[test]
 fn Fn() {
@@ -16,3 +12,7 @@ fn Fn() {
 
 	assert!(Each.Identity.Composition.Digest().is_none());
 }
+
+use Identity::Coverage;
+
+use crate::Support::Cases::Fn as Cases;

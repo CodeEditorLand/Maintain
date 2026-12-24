@@ -13,14 +13,10 @@
 //! - Does not recurse into subdirectories and ignores non-regular files.
 //! - Does not verify that a changed file is a hook script.
 
-use std::path::Path;
-
 /// Mark every regular file in `Folder` executable and return how many changed.
 pub fn Fn(Folder:&Path) -> usize {
 	#[cfg(unix)]
 	{
-		use std::os::unix::fs::PermissionsExt;
-
 		let Ok(Entries) = std::fs::read_dir(Folder) else {
 			return 0;
 		};
@@ -51,6 +47,8 @@ pub fn Fn(Folder:&Path) -> usize {
 			}
 		}
 
+		use std::os::unix::fs::PermissionsExt;
+
 		Count
 	}
 
@@ -61,3 +59,5 @@ pub fn Fn(Folder:&Path) -> usize {
 		0
 	}
 }
+
+use std::path::Path;

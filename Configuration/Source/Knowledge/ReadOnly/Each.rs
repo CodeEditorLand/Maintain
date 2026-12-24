@@ -9,12 +9,6 @@
 //!
 //! - Maps every redb failure to `Enum::Knowledge` text, losing the typed cause.
 
-use redb::{ReadableDatabase, ReadableTable, TableDefinition};
-
-use crate::Runtime::Error::{Enum, Result};
-
-use super::Type;
-
 impl Type {
 	/// Read every record in one table, as key and bytes.
 	///
@@ -54,3 +48,9 @@ impl Type {
 		Ok(Pairs)
 	}
 }
+
+use redb::{ReadableDatabase, ReadableTable, TableDefinition};
+
+use crate::Runtime::Error::{Enum, Result};
+
+use super::Type;

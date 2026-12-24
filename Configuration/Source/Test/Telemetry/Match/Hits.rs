@@ -1,15 +1,5 @@
 //! # Test::Telemetry::Match::Hits: The forbidden names one byte sequence contains.
 
-use std::{
-	fs,
-	path::{Path, PathBuf},
-};
-
-use crate::Runtime::{
-	Error::{Enum, Result::Type},
-	Walk::Entry::Struct as Entry,
-};
-
 /// The forbidden names one byte sequence contains.
 pub(crate) fn Fn(Bytes:&[u8]) -> Vec<String> {
 	let Text = String::from_utf8_lossy(Bytes);
@@ -34,3 +24,13 @@ pub(crate) fn Fn(Bytes:&[u8]) -> Vec<String> {
 
 	Out
 }
+
+use std::{
+	fs,
+	path::{Path, PathBuf},
+};
+
+use crate::Runtime::{
+	Error::{Enum, Result::Type},
+	Walk::Entry::Struct as Entry,
+};

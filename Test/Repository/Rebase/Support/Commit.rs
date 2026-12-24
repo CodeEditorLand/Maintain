@@ -1,10 +1,5 @@
 //! # Test::Repository::Rebase::Support::Commit: Write one file, stage it, and commit it on `HEAD`.
 
-use std::{
-	fs,
-	path::{Path, PathBuf},
-};
-
 /// Write one file, stage it, and commit it on `HEAD`.
 pub(crate) fn Fn(
 	At:&Path,
@@ -48,3 +43,8 @@ pub(crate) fn Fn(
 		)
 		.expect("commit")
 }
+
+use std::{
+	fs,
+	path::{Path, PathBuf},
+};

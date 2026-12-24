@@ -26,8 +26,6 @@
 //!   `Script::Release::Sign` refuses a `timestamp_server` outside a non-empty list.
 //! - Does not supply a default: an absent field deserialises to `None`.
 
-use serde::Deserialize;
-
 /// The Windows signing settings.
 #[derive(Debug, Deserialize, Clone)]
 pub struct Struct {
@@ -47,3 +45,5 @@ pub struct Struct {
 	#[serde(rename = "tsa_can_only_access_urls")]
 	pub TsaCanOnlyAccessURLs:Option<Vec<String>>,
 }
+
+use serde::Deserialize;

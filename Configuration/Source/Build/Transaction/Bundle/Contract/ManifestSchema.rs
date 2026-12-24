@@ -1,5 +1,8 @@
 //! # Build::Transaction::Bundle::Contract::ManifestSchema: The manifest schema Rest publishes.
 
+/// The manifest schema Rest publishes.
+pub const Const:&str = "land.rest.bundle.v1";
+
 use std::{
 	collections::{BTreeMap, BTreeSet, HashMap},
 	path::{Component, Path, PathBuf},
@@ -20,6 +23,3 @@ use crate::Build::Transaction::Bundle::Handoff::Cache_Key::Fn as Cache_Key;
 use crate::Build::Transaction::Bundle::Handoff::Validate_Manifest::Fn as Validate_Manifest;
 use crate::Build::Transaction::Bundle::Handoff::Safe_Relative::Fn as Safe_Relative;
 use crate::Build::Transaction::Bundle::Handoff::Safe_Url_Path::Fn as Safe_Url_Path;
-
-/// The manifest schema Rest publishes.
-pub const Const:&str = "land.rest.bundle.v1";

@@ -12,8 +12,6 @@
 //!
 //! - Returns an empty list when the text does not parse.
 
-use Syntactic::TypeScript::Model::Declare::Kind::Enum as Kind;
-
 /// The interface names declared in a `Services.d.ts` text.
 pub fn Fn(Text:&str) -> Vec<String> {
 	match Syntactic::TypeScript::Machine::Entry::Read::Fn(Text) {
@@ -30,3 +28,5 @@ pub fn Fn(Text:&str) -> Vec<String> {
 		Err(_) => Vec::new(),
 	}
 }
+
+use Syntactic::TypeScript::Model::Declare::Kind::Enum as Kind;

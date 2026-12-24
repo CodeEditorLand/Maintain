@@ -27,17 +27,6 @@
 //! Test harness: `Tests` holds the `Rename::Fn` cases and their temporary
 //! repository fixture.
 
-use std::path::Path;
-
-use Evidential::Record::Word::Enum::Enum as Word;
-
-use crate::Runtime::{
-	Error::{Enum, Result::Type},
-	Pool,
-	Report,
-	Walk::Entry::Struct as Entry,
-};
-
 pub mod Canonical;
 
 pub mod Prune;
@@ -92,9 +81,6 @@ pub fn Fn(Root:&Path, Whole:bool, DryRun:bool) -> Type<()> {
 /// and refuses to overwrite an existing `LICENSE`.
 #[cfg(test)]
 mod Tests {
-	use std::{fs, path::PathBuf};
-
-	use super::Rename::Fn as Rename;
 
 	/// A repository with a nested `license.txt`, and the target `Rename` takes.
 	fn Repository(Label:&str) -> (PathBuf, crate::Repository::Struct) {
@@ -181,4 +167,19 @@ mod Tests {
 
 		let _ = fs::remove_dir_all(&Root);
 	}
+
+	use std::{fs, path::PathBuf};
+
+	use super::Rename::Fn as Rename;
 }
+
+use std::path::Path;
+
+use Evidential::Record::Word::Enum::Enum as Word;
+
+use crate::Runtime::{
+	Error::{Enum, Result::Type},
+	Pool,
+	Report,
+	Walk::Entry::Struct as Entry,
+};

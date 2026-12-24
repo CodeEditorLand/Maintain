@@ -28,8 +28,6 @@
 //! Implementation detail: `Order::Const`, `Tally::Fn` and `Name::Fn` are the renderer's own,
 //! used only by `Fn`.
 
-use crate::Format::{Kind, Model::Report, Target};
-
 mod Order;
 
 mod Tally;
@@ -78,3 +76,5 @@ pub fn Fn(Report:&Report::Struct, Detailed:bool) {
 		},
 	}
 }
+
+use crate::Format::{Kind, Model::Report, Target};

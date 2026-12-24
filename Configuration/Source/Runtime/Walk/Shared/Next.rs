@@ -1,11 +1,5 @@
 //! # Runtime::Walk::Shared::Next: take one unit of work from the deques
 
-use std::path::PathBuf;
-
-use crossbeam_deque::{Injector, Steal, Stealer, Worker};
-
-use super::super::Entry;
-
 impl<F, V> super::Struct<'_, F, V>
 where
 	F: Fn(&Entry::Struct) -> bool + Sync,
@@ -61,3 +55,9 @@ where
 		None
 	}
 }
+
+use std::path::PathBuf;
+
+use crossbeam_deque::{Injector, Steal, Stealer, Worker};
+
+use super::super::Entry;

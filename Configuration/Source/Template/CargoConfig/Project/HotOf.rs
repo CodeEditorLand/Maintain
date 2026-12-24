@@ -1,7 +1,5 @@
 //! # Template::CargoConfig::Project::HotOf: extract the hot-crate tables from an existing config
 
-use toml_edit::{DocumentMut, Item, Table};
-
 /// Extract `[profile.dev.package.<hot>]` tables from an existing config.
 pub(in crate::Template::CargoConfig) fn Fn(
 	Existing:&str,
@@ -54,3 +52,5 @@ pub(in crate::Template::CargoConfig) fn Fn(
 
 	Ok(Some(Hot.to_string()))
 }
+
+use toml_edit::{DocumentMut, Item, Table};

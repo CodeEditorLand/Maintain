@@ -1,10 +1,5 @@
 //! # Test::TypeScriptValidation::Cases::Machine_Run_TypeChecks_Rendered_Output: `Machine::Entry::Run::Fn` refuses a patch whose rendered initialiser violates its type annotation, not only one that fails to parse.
 
-use Syntactic::TypeScript::{
-	Machine::Entry::Run::Fn as Run,
-	Model::Value::Enum as Value,
-};
-
 #[test]
 fn Fn() {
 	let Error = Run(
@@ -18,3 +13,8 @@ fn Fn() {
 		"Machine::Entry::Run::Fn reports the tsrs diagnostic: {Error}"
 	);
 }
+
+use Syntactic::TypeScript::{
+	Machine::Entry::Run::Fn as Run,
+	Model::Value::Enum as Value,
+};

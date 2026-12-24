@@ -10,8 +10,6 @@
 //! - One leaf of `Derive::Registration::Extract::Call`; the parent module owns
 //!   the shared contract.
 
-use oxc_ast::ast;
-
 /// The name an argument denotes, qualified when it is a member expression.
 pub(crate) fn Fn(Value:&ast::Argument<'_>) -> Option<String> {
 	match Value {
@@ -30,3 +28,5 @@ pub(crate) fn Fn(Value:&ast::Argument<'_>) -> Option<String> {
 		_ => None,
 	}
 }
+
+use oxc_ast::ast;

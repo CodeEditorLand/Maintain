@@ -8,15 +8,6 @@
 //!
 //! - One leaf of `Derive::Relay::Record::Table`; the parent module owns the shared contract.
 
-use oxc_ast::ast;
-
-
-use crate::Derive::Relay::Record::Table::Struct;
-
-use crate::Derive::Relay::Record::Unwrap::Fn as Unwrap;
-
-use crate::Derive::Relay::Record::Entry;
-
 /// Read the `MethodTable` object literal one declarator binds.
 pub(crate) fn Fn(
 	Declarator:&ast::VariableDeclarator<'_>,
@@ -90,3 +81,12 @@ pub(crate) fn Fn(
 
 	Ok(())
 }
+
+use oxc_ast::ast;
+
+
+use crate::Derive::Relay::Record::Table::Struct;
+
+use crate::Derive::Relay::Record::Unwrap::Fn as Unwrap;
+
+use crate::Derive::Relay::Record::Entry;

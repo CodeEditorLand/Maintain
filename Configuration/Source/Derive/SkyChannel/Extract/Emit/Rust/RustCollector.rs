@@ -9,12 +9,6 @@
 //! - One leaf of `Derive::SkyChannel::Extract::Emit::Rust`; the parent module
 //!   owns the shared contract.
 
-use bbtree::unsync::BBTreeMap;
-
-use crate::Derive::Channel::Project::Event;
-use crate::Derive::SkyChannel::Extract::Emit::Target::Enum as Target;
-use crate::Derive::SkyChannel::Project::Emit;
-
 /// The one selection pass over a parsed Rust module.
 pub(crate) struct Struct<'a> {
 	/// The repository-relative file the call sites were read from.
@@ -54,3 +48,9 @@ pub mod Record;
 
 #[path = "RustCollector/Resolve.rs"]
 pub mod Resolve;
+
+use bbtree::unsync::BBTreeMap;
+
+use crate::Derive::Channel::Project::Event;
+use crate::Derive::SkyChannel::Extract::Emit::Target::Enum as Target;
+use crate::Derive::SkyChannel::Project::Emit;

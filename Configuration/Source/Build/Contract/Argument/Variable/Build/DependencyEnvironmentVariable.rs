@@ -1,5 +1,8 @@
 //! # Build::Contract::Argument::Variable::Build::DependencyEnvironmentVariable: The variable carrying the dependency source.
 
+/// The variable carrying the dependency source.
+pub(crate) const Const:&str = "Dependency";
+
 use clap::Parser;
 
 use crate::Build::{
@@ -29,6 +32,3 @@ use crate::Build::Contract::Argument::Variable::Build::CompilerEnvironmentVariab
 use crate::Build::Contract::Argument::Variable::Build::CargoFeaturesEnvironmentVariable::Const as CargoFeaturesEnvironmentVariable;
 use crate::Build::Contract::Argument::Variable::Node::NodeEnvironmentVariable::Const as NodeEnvironmentVariable;
 use crate::Build::Contract::Argument::Variable::Node::NodeVersionEnvironmentVariable::Const as NodeVersionEnvironmentVariable;
-
-/// The variable carrying the dependency source.
-pub(crate) const Const:&str = "Dependency";

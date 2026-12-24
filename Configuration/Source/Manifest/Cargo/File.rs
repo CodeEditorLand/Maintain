@@ -14,10 +14,6 @@
 //!
 //! Because: a write must leave every byte it did not decide alone.
 
-use std::path::PathBuf;
-
-use crate::Manifest::Cargo::Entry;
-
 /// A `Cargo.toml` split into lines and the entries found in them.
 #[derive(Debug, Clone)]
 pub struct Struct {
@@ -30,3 +26,7 @@ pub struct Struct {
 	/// Every dependency declaration the scanner recognised.
 	pub Entries:Vec<Entry::Struct>,
 }
+
+use std::path::PathBuf;
+
+use crate::Manifest::Cargo::Entry;

@@ -9,8 +9,6 @@
 //!
 //! - Owns one `CLI::Verb::Enum` arm; the dispatcher is `CLI::Run::Contract::Dispatch::Fn`.
 
-use crate::Runtime::{Error::Result::Type, Root};
-
 /// Build or verify the rustdoc tree of every Element.
 pub fn Fn(
 	Operation:Option<crate::Documentation::Verb::Enum>,
@@ -29,3 +27,5 @@ pub fn Fn(
 
 	crate::Documentation::Run::Fn(&LandRoot, Operation, &Only, DryRun)
 }
+
+use crate::Runtime::{Error::Result::Type, Root};

@@ -23,8 +23,6 @@ pub mod ImplCanonicalSealed;
 #[path = "Metadata/ImplCanonicalValue.rs"]
 pub mod ImplCanonicalValue;
 
-use serde::{Deserialize, Serialize};
-
 /// The identity of one knowledge database.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct Type {
@@ -40,3 +38,5 @@ pub struct Type {
 	/// Which projection the records were selected for.
 	pub Projection:String,
 }
+
+use serde::{Deserialize, Serialize};

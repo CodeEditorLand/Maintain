@@ -22,8 +22,6 @@
 //! Test harness: the inline `Tests` module holds the discovery identity
 //! `test_features_to_env` and is not renamed.
 
-use serde::Deserialize;
-
 pub mod Flags;
 
 /// One declared feature flag.
@@ -41,3 +39,5 @@ pub struct Struct {
 	#[serde(rename = "depends_on")]
 	pub DependsOn:Option<Vec<String>>,
 }
+
+use serde::Deserialize;

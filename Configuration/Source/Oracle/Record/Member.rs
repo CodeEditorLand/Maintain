@@ -8,13 +8,6 @@
 //!
 //! - One leaf of `Oracle::Record`; the parent module owns the shared contract.
 
-use serde::Serialize;
-
-use crate::Oracle::Record::Coverage::Enum as Coverage;
-use crate::Oracle::Record::Evidence::Struct as Evidence;
-use crate::Oracle::Record::MemberKind::Enum as MemberKind;
-use crate::Oracle::Record::Parameter::Struct as Parameter;
-
 /// One member of a declaration.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize)]
 pub struct Struct {
@@ -42,3 +35,10 @@ pub struct Struct {
 	/// The member's source span and digest.
 	pub Evidence:Evidence,
 }
+
+use serde::Serialize;
+
+use crate::Oracle::Record::Coverage::Enum as Coverage;
+use crate::Oracle::Record::Evidence::Struct as Evidence;
+use crate::Oracle::Record::MemberKind::Enum as MemberKind;
+use crate::Oracle::Record::Parameter::Struct as Parameter;

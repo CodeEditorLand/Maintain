@@ -1,12 +1,5 @@
 //! # Test::TypeScript::Cases::AsConst_Satisfies_Declaration_Is_A_Value: A declaration whose initialiser is `[] as const satisfies ...` is classified as a value and can be patched.
 
-use Syntactic::TypeScript::{
-	Machine::Struct,
-	Model::{Type::Enum as Type, Value::Enum as Value},
-};
-
-use crate::Support::Row::Fn as Row;
-
 #[test]
 fn Fn() {
 	let mut Each =
@@ -30,3 +23,10 @@ fn Fn() {
 
 	Each.Render().expect("renders");
 }
+
+use Syntactic::TypeScript::{
+	Machine::Struct,
+	Model::{Type::Enum as Type, Value::Enum as Value},
+};
+
+use crate::Support::Row::Fn as Row;

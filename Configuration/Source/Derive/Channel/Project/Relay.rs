@@ -13,8 +13,6 @@
 //!   inferred; `Extract::Relay::Fn` reads top-level array pairs.
 //! - Does not represent a registration or a handler.
 
-use serde::{Deserialize, Serialize};
-
 /// One channel relay.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct Struct {
@@ -24,3 +22,5 @@ pub struct Struct {
 	/// The DOM event it is forwarded to.
 	pub Target:String,
 }
+
+use serde::{Deserialize, Serialize};

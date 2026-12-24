@@ -9,8 +9,6 @@
 //! - One leaf of `Derive::SkyChannel::Extract::Emit::Resolve`; the parent
 //!   module owns the shared contract.
 
-use crate::Derive::SkyChannel::Extract::Emit::Target::Enum;
-
 /// Whether two targets name the same wire, prefix or arm set.
 pub(crate) fn Fn(Left:&Enum, Right:&Enum) -> bool {
 	match (Left, Right) {
@@ -26,3 +24,5 @@ pub(crate) fn Fn(Left:&Enum, Right:&Enum) -> bool {
 		_ => false,
 	}
 }
+
+use crate::Derive::SkyChannel::Extract::Emit::Target::Enum;

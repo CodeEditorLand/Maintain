@@ -9,13 +9,6 @@
 //! - One leaf of `Grammar::Closed::ClosedDecl`; the parent module owns the
 //!   shared contract.
 
-use syn::Token;
-use syn::parse::{Parse, ParseStream};
-
-use crate::Closed::FormClass::Struct as FormClass;
-
-use super::Struct;
-
 impl Parse for Struct {
 	fn parse(Input:ParseStream) -> syn::Result<Self> {
 		let mut Forms:Vec<FormClass> = Vec::new();
@@ -31,3 +24,10 @@ impl Parse for Struct {
 		Ok(Self { Forms })
 	}
 }
+
+use syn::Token;
+use syn::parse::{Parse, ParseStream};
+
+use crate::Closed::FormClass::Struct as FormClass;
+
+use super::Struct;

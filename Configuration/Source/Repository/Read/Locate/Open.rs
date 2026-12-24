@@ -15,10 +15,6 @@
 //! - Does not choose a repository from a working-directory guess; the caller
 //!   supplies `From`.
 
-use std::path::Path;
-
-use crate::Runtime::Error::{Enum, Result::Type};
-
 pub mod Name;
 
 pub mod Toplevel;
@@ -36,3 +32,7 @@ pub fn Fn(From:&Path) -> Type<crate::Repository::Struct> {
 
 	Toplevel::Fn(&Handle)
 }
+
+use std::path::Path;
+
+use crate::Runtime::Error::{Enum, Result::Type};

@@ -1,12 +1,5 @@
 //! # Repository::Upkeep::Settings::License::Rename: one repository's renames
 
-use Evidential::Record::Word::Enum::Enum as Word;
-
-use crate::Runtime::{
-	Error::{Enum, Result::Type},
-	Walk::Entry::Struct as Entry,
-};
-
 /// One repository's renames, as the block it contributes to the report.
 pub(crate) fn Fn(
 	Target:&crate::Repository::Struct,
@@ -84,3 +77,10 @@ pub(crate) fn Fn(
 
 	Ok((Block, Warnings, Moved, Refused))
 }
+
+use Evidential::Record::Word::Enum::Enum as Word;
+
+use crate::Runtime::{
+	Error::{Enum, Result::Type},
+	Walk::Entry::Struct as Entry,
+};

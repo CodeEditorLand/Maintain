@@ -1,5 +1,20 @@
 //! # Build::Resolution::Route::Shell::AUTHORED_SHELLS: The authored fallback shell list (Sky's `Source/Shell/RouteShell.ts`
 
+/// The authored fallback shell list (Sky's `Source/Shell/RouteShell.ts`
+/// `ShellTable`) used only when the reflected fact is absent/unreadable.
+pub(crate) const Const:&[&str] = &[
+	"Browser",
+	"BrowserProxy",
+	"Electron",
+	"Mountain",
+	"Node",
+	"Bundled/Browser",
+	"Bundled/Electron",
+	"Bundled/Sessions",
+	"Bundled/Workbench",
+	"Mountain/WebviewHost",
+];
+
 use std::{path::Path, sync::OnceLock};
 use crate::Runtime::Error::{Enum, Result::Type};
 
@@ -39,18 +54,3 @@ use crate::Build::Resolution::Route::Overlay::All_Overlays::Fn as All_Overlays;
 use crate::Build::Resolution::Route::Output::Env_Pairs::Fn as Env_Pairs;
 use crate::Build::Resolution::Route::Output::Summary::Fn as Summary;
 use crate::Build::Resolution::Route::Parse::Tables::Fn as Tables;
-
-/// The authored fallback shell list (Sky's `Source/Shell/RouteShell.ts`
-/// `ShellTable`) used only when the reflected fact is absent/unreadable.
-pub(crate) const Const:&[&str] = &[
-	"Browser",
-	"BrowserProxy",
-	"Electron",
-	"Mountain",
-	"Node",
-	"Bundled/Browser",
-	"Bundled/Electron",
-	"Bundled/Sessions",
-	"Bundled/Workbench",
-	"Mountain/WebviewHost",
-];

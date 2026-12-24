@@ -9,8 +9,6 @@
 //!
 //! - Owns one `CLI::Verb::Enum` arm; the dispatcher is `CLI::Run::Contract::Dispatch::Fn`.
 
-use crate::Runtime::{Error::Result::Type, Root};
-
 /// Build Sky and publish its Pages artefact: ask, poll, build, publish.
 pub fn Fn(Variant:String, Store:Option<String>) -> Type<()> {
 	let LandRoot = Root::Fn::Fn()?;
@@ -30,3 +28,5 @@ pub fn Fn(Variant:String, Store:Option<String>) -> Type<()> {
 
 	Ok(())
 }
+
+use crate::Runtime::{Error::Result::Type, Root};

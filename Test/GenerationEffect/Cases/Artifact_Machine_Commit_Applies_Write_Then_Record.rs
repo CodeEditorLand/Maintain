@@ -1,14 +1,5 @@
 //! # Test::GenerationEffect::Cases::Artifact_Machine_Commit_Applies_Write_Then_Record: The generic `Artifact::Machine` commit effect applies through the same interpreter, writing once and recording an unchanged receipt on the next run.
 
-use LibraryMaintain::Codegen::Engine::Emit;
-use Store::{
-	Build::Generation::Artifact,
-	Workflow::Receipt,
-};
-
-use crate::Support::Echo::Struct as Echo;
-use crate::Support::Scratch::Struct as Scratch;
-
 #[test]
 fn Fn() {
 	let Scratch = Scratch::New("machine");
@@ -63,3 +54,12 @@ fn Fn() {
 
 	assert_eq!(Rows.len(), 1);
 }
+
+use LibraryMaintain::Codegen::Engine::Emit;
+use Store::{
+	Build::Generation::Artifact,
+	Workflow::Receipt,
+};
+
+use crate::Support::Echo::Struct as Echo;
+use crate::Support::Scratch::Struct as Scratch;

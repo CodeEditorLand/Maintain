@@ -7,13 +7,6 @@
 //!   and one trailing line through `Hosted::Text::Builder::Struct`.
 //! - `MUST NOT` write; the caller owns the dry-run and write decision.
 
-use crate::{
-	Derive::Handler::Project::Handler as Record,
-	Runtime::Error::{Enum, Result::Type},
-};
-
-use super::Catalog::Struct as Catalog;
-
 /// Render the handler registry as tab-indented JSON.
 pub fn Fn(Found:&[Record::Struct]) -> Type<String> {
 	let Document = Catalog {
@@ -31,3 +24,10 @@ pub fn Fn(Found:&[Record::Struct]) -> Type<String> {
 
 	Ok(Builder.Finish())
 }
+
+use crate::{
+	Derive::Handler::Project::Handler as Record,
+	Runtime::Error::{Enum, Result::Type},
+};
+
+use super::Catalog::Struct as Catalog;

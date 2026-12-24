@@ -9,12 +9,6 @@
 //! - One leaf of `Derive::Reverse::Sender::Resolve`; the parent module owns the
 //!   shared contract.
 
-use crate::Derive::Reverse::Sender::Patterns::Struct as Patterns;
-use crate::Derive::Reverse::Sender::Resolve::Is_Identifier::Fn as Is_Identifier;
-use crate::Derive::Reverse::Sender::Resolve::Normalize::Fn as Normalize;
-use crate::Derive::Reverse::Sender::Resolve::Resolve_Direct::Fn as Resolve_Direct;
-use crate::Derive::Reverse::Sender::Scan::Preceding_Assignment::Fn as Preceding_Assignment;
-
 /// Resolves a method argument expression at a call position.
 pub(crate) fn Fn(
 	Expr:&str,
@@ -49,3 +43,9 @@ pub(crate) fn Fn(
 
 	(false, Value)
 }
+
+use crate::Derive::Reverse::Sender::Patterns::Struct as Patterns;
+use crate::Derive::Reverse::Sender::Resolve::Is_Identifier::Fn as Is_Identifier;
+use crate::Derive::Reverse::Sender::Resolve::Normalize::Fn as Normalize;
+use crate::Derive::Reverse::Sender::Resolve::Resolve_Direct::Fn as Resolve_Direct;
+use crate::Derive::Reverse::Sender::Scan::Preceding_Assignment::Fn as Preceding_Assignment;

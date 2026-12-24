@@ -9,11 +9,6 @@
 //!
 //! - One leaf of `Intake::File`; the parent module owns the shared contract.
 
-use std::env;
-use std::path::PathBuf;
-
-use crate::Contract::Result::Type as Result;
-
 /// An environment variable that must name an absolute path.
 pub(crate) fn Fn(Key:&str) -> Result<PathBuf> {
 	let Path = PathBuf::from(match env::var(Key) {
@@ -34,3 +29,8 @@ pub(crate) fn Fn(Key:&str) -> Result<PathBuf> {
 		false => Err(format!("{} must be an absolute path", Key)),
 	}
 }
+
+use std::env;
+use std::path::PathBuf;
+
+use crate::Contract::Result::Type as Result;

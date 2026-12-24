@@ -1,9 +1,5 @@
 //! # Test::Infer::Plan::every_infer_hook_has_a_handler_arm: Assert every declared infer hook resolves to a handler and a one-step plan
 
-use std::path::PathBuf;
-
-use LibraryMaintain::Build::Driver::Infer;
-
 /// Assert every declared infer hook resolves to a handler and a one-step plan
 /// reaches that handler through the runner, while `retire` and an unknown
 /// hook have none.
@@ -58,3 +54,7 @@ fn Fn() {
 
 	let _ = std::fs::remove_dir_all(&Root);
 }
+
+use std::path::PathBuf;
+
+use LibraryMaintain::Build::Driver::Infer;

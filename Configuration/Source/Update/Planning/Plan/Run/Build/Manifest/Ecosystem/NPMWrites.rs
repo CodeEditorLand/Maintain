@@ -1,23 +1,5 @@
 //! # Update::Planning::Plan::Run::Build::Manifest::Ecosystem::NPMWrites: Plan every write one `package.json` needs.
 
-use std::path::Path;
-
-use bbtree::unsync::BBTreeMap;
-
-use crate::{
-	Manifest::{Bare, Cargo, Kind, Lock, NPM},
-	Policy::Mode,
-	Runtime::Error::{Enum, Result::Type},
-	Update::{
-		Contract::Ecosystem,
-		Planning::{
-			Plan::{Model::{Action, Intent, Note}, Struct},
-			Refuse,
-			Workspace,
-		},
-	},
-};
-
 /// Plan every write one `package.json` needs.
 pub(crate) fn Fn(
 	Resolved:&crate::Policy::Struct,
@@ -46,3 +28,21 @@ pub(crate) fn Fn(
 		crate::Update::Planning::Plan::Run::Build::Util::Record::Fn(Resolved, Target, &Entry.Name, true, Out);
 	}
 }
+
+use std::path::Path;
+
+use bbtree::unsync::BBTreeMap;
+
+use crate::{
+	Manifest::{Bare, Cargo, Kind, Lock, NPM},
+	Policy::Mode,
+	Runtime::Error::{Enum, Result::Type},
+	Update::{
+		Contract::Ecosystem,
+		Planning::{
+			Plan::{Model::{Action, Intent, Note}, Struct},
+			Refuse,
+			Workspace,
+		},
+	},
+};

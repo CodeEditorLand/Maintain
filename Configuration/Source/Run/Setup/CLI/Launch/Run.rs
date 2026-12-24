@@ -1,19 +1,5 @@
 //! # Run::Setup::CLI::Launch::Run: Run one profile.
 
-use std::{collections::HashMap, path::PathBuf};
-
-use colored::Colorize;
-
-use crate::{
-	CLI::Run::Contract::{Argument::Struct, Verb::Enum as Verb},
-	Configuration,
-	Configuration::Profile::Struct as Profile,
-	Runtime::{
-		Command::Stream,
-		Error::{Enum, Result::Type},
-	},
-};
-
 /// Run one profile.
 pub(crate) fn Fn(
 	Argument:&Struct,
@@ -118,3 +104,17 @@ pub(crate) fn Fn(
 	// Execute the run.
 	crate::Run::Setup::CLI::Launch::Execute::Fn(&Resolved, Config, &EnvironmentVariables, &Argument.RunArgs)
 }
+
+use std::{collections::HashMap, path::PathBuf};
+
+use colored::Colorize;
+
+use crate::{
+	CLI::Run::Contract::{Argument::Struct, Verb::Enum as Verb},
+	Configuration,
+	Configuration::Profile::Struct as Profile,
+	Runtime::{
+		Command::Stream,
+		Error::{Enum, Result::Type},
+	},
+};

@@ -1,9 +1,5 @@
 //! # Test::Oracle::Declaration::EveryTopLevelDeclarationKindIsReported: Assert every top-level declaration kind is reported with schema, status,
 
-use std::path::Path;
-
-use LibraryMaintain::Oracle;
-
 /// Assert every top-level declaration kind is reported with schema, status,
 /// language and source digest.
 #[test]
@@ -30,3 +26,7 @@ fn Fn() {
 
 	assert_eq!(Report.SourceSha256.len(), 64);
 }
+
+use std::path::Path;
+
+use LibraryMaintain::Oracle;

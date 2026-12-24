@@ -9,10 +9,6 @@
 //!
 //! - A plain data shape; `Load::Fn` parses it and `Fn::Fn` ranks it.
 
-use serde::Deserialize;
-
-use super::Resolution;
-
 /// One service, as the producer derived it.
 #[derive(Debug, Deserialize)]
 pub struct Struct {
@@ -41,3 +37,7 @@ pub struct Struct {
 	#[serde(default)]
 	pub Resolution:Option<Resolution::Struct>,
 }
+
+use serde::Deserialize;
+
+use super::Resolution;

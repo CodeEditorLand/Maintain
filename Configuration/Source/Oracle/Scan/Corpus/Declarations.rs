@@ -10,11 +10,11 @@
 //! - One leaf of `Oracle::Scan::Corpus`; the parent module owns the shared
 //!   contract.
 
-use super::Struct;
-
 impl Struct {
 	/// The number of declarations the scan observed.
 	pub fn Declarations(&self) -> usize {
 		self.Modules.iter().map(|Each| Each.Declarations.len()).sum()
 	}
 }
+
+use super::Struct;

@@ -13,10 +13,6 @@
 //!   from the resolution would compare two different populations and call it a
 //!   match.
 
-use std::path::Path;
-
-use super::{Fact, Fault, Schema};
-
 /// Read a services fact, without filtering or ranking.
 ///
 /// Shared with `Receipt`: an observation that parsed the fact differently from
@@ -47,3 +43,7 @@ pub fn Fn(Path:&Path) -> Result<Fact::Struct, Fault::Enum> {
 
 	Ok(Fact)
 }
+
+use std::path::Path;
+
+use super::{Fact, Fault, Schema};

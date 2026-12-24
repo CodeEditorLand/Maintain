@@ -1,10 +1,5 @@
 //! # Test::GenerationEffect::Cases::Write_Effect_Compares_Bytes_Exactly: A passthrough extension writes and compares the exact bytes; a changed byte reports `Changed:true`.
 
-use LibraryMaintain::Codegen::Engine::Emit;
-
-use crate::Support::Scratch::Struct as Scratch;
-use crate::Support::Write_At::Fn as Write_At;
-
 #[test]
 fn Fn() {
 	let Scratch = Scratch::New("bytes");
@@ -34,3 +29,8 @@ fn Fn() {
 
 	assert_eq!(std::fs::read(&At).expect("read"), b"{\"A\":2}".to_vec());
 }
+
+use LibraryMaintain::Codegen::Engine::Emit;
+
+use crate::Support::Scratch::Struct as Scratch;
+use crate::Support::Write_At::Fn as Write_At;

@@ -28,13 +28,6 @@
 //! - Does not bound `Input` or output size.
 //! - Does not enforce a deadline; a child that never exits blocks the call.
 
-use std::{io::Write, path::Path, process::Stdio};
-
-use crate::Runtime::{
-	Command::Output::Struct,
-	Error::{Enum, Result::Type},
-};
-
 /// Run a program with `Input` on standard input and capture the result.
 ///
 /// # Errors
@@ -79,3 +72,10 @@ pub fn Fn(Program:&str, Args:&[&str], Cwd:&Path, Input:&str) -> Type<Struct> {
 		Stdout:String::from_utf8_lossy(&Done.stdout).into_owned(),
 	})
 }
+
+use std::{io::Write, path::Path, process::Stdio};
+
+use crate::Runtime::{
+	Command::Output::Struct,
+	Error::{Enum, Result::Type},
+};

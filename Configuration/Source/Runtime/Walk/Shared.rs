@@ -20,13 +20,6 @@ pub mod Next;
 
 pub mod Scan;
 
-use std::{
-	path::PathBuf,
-	sync::atomic::AtomicUsize,
-};
-
-use crossbeam_deque::{Injector, Stealer};
-
 /// The shared state of one walk, borrowed by every worker thread.
 #[derive(Clone, Copy)]
 pub(super) struct Struct<'A, F, V> {
@@ -42,3 +35,10 @@ pub(super) struct Struct<'A, F, V> {
 
 	pub(super) Visit:&'A V,
 }
+
+use std::{
+	path::PathBuf,
+	sync::atomic::AtomicUsize,
+};
+
+use crossbeam_deque::{Injector, Stealer};

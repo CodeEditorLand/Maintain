@@ -8,8 +8,6 @@
 //!
 //! - One leaf of `Derive::Relay::Source`; the parent module owns the shared contract.
 
-use std::collections::{BTreeMap, BTreeSet};
-
 
 /// The generated MainContext method index.
 pub struct Struct {
@@ -29,3 +27,5 @@ pub mod Fn;
 
 #[path = "MainContext/ObjectString.rs"]
 pub mod ObjectString;
+
+use std::collections::{BTreeMap, BTreeSet};

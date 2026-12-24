@@ -16,14 +16,6 @@
 //! - Does not verify the generated module type-checks.
 //! - Does not write the file; `Fn::Fn` owns placement.
 
-use Syntactic::TypeScript::Model::{
-	Declare::{Kind::Enum as Kind, Patch::Struct as Patch},
-	Module::{Section::Enum as Section, Struct as Module},
-	Value::Enum as Value,
-};
-
-use crate::Derive::IPC::Project::Operation::Struct as Operation;
-
 /// Render the generated module for one operation.
 ///
 /// # Errors
@@ -94,3 +86,11 @@ pub fn Fn(Record:&Operation) -> Result<String, Vec<String>> {
 	Syntactic::TypeScript::Machine::Entry::Module::Fn(&Module { Sections })
 		.map_err(|Each| vec![Each])
 }
+
+use Syntactic::TypeScript::Model::{
+	Declare::{Kind::Enum as Kind, Patch::Struct as Patch},
+	Module::{Section::Enum as Section, Struct as Module},
+	Value::Enum as Value,
+};
+
+use crate::Derive::IPC::Project::Operation::Struct as Operation;

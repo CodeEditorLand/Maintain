@@ -8,13 +8,6 @@
 //!
 //! - One leaf of `Derive::Implementation::Record::Document`; the parent module owns the shared contract.
 
-use std::{
-	collections::{BTreeMap, BTreeSet},
-	path::{Path, PathBuf},
-};
-
-use serde::{Deserialize, Serialize};
-
 /// One source table or fact the ledger reads.
 #[derive(Clone, Serialize)]
 pub struct Struct {
@@ -33,3 +26,10 @@ pub struct Struct {
 	/// What the ledger does with the source.
 	pub Role:String,
 }
+
+use std::{
+	collections::{BTreeMap, BTreeSet},
+	path::{Path, PathBuf},
+};
+
+use serde::{Deserialize, Serialize};

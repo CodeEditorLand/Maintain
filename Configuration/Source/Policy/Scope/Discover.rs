@@ -32,19 +32,6 @@
 //! `Below::Fn`, `IsVendor::Fn`, `Cleaned::Fn`, `Clean::Fn`, `UnderRoots::Fn` and `Classify::Fn` are
 //! used by `Fn` alone.
 
-use std::path::{Component, Path};
-
-use prun::Crawl::{
-	self,
-	Entry::Struct as Entry,
-	Request::{Respect, Struct as Request},
-};
-
-use crate::{
-	Manifest::{Kind, Struct},
-	Runtime::Error::Result::Type,
-};
-
 mod Support;
 
 /// Every manifest the policy lets the pass see, sorted by path.
@@ -91,3 +78,16 @@ pub fn Fn(
 
 	Ok(Found)
 }
+
+use std::path::{Component, Path};
+
+use prun::Crawl::{
+	self,
+	Entry::Struct as Entry,
+	Request::{Respect, Struct as Request},
+};
+
+use crate::{
+	Manifest::{Kind, Struct},
+	Runtime::Error::Result::Type,
+};

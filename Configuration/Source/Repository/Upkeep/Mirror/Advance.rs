@@ -22,15 +22,6 @@
 //! `ignore = all` hides gitlink changes, so `Save::Pinned` reads the index
 //! directly and commits the moved gitlinks by path.
 
-use std::path::Path;
-
-use Evidential::Record::Word::Enum::Enum as Word;
-
-use crate::{
-	Repository::Read::Walk::Depth,
-	Runtime::{Error::Result::Type, Report},
-};
-
 /// Advance every repository's submodule chain, deepest first.
 ///
 /// # Errors
@@ -69,3 +60,12 @@ pub fn Fn(Root:&Path, Whole:bool, DryRun:bool) -> Type<()> {
 
 	Ok(())
 }
+
+use std::path::Path;
+
+use Evidential::Record::Word::Enum::Enum as Word;
+
+use crate::{
+	Repository::Read::Walk::Depth,
+	Runtime::{Error::Result::Type, Report},
+};

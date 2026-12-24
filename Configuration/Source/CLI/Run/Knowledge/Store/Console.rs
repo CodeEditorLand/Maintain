@@ -10,8 +10,6 @@
 //!
 //! - Owns one `CLI::Verb::Enum` arm; the dispatcher is `CLI::Run::Contract::Dispatch::Fn`.
 
-use crate::Runtime::{Error::Result::Type, Root};
-
 /// Live Console over the Knowledge store: query facts, rails, machines; insert
 /// machines; advance reducers as you develop.
 pub fn Fn(Store:Option<String>, Publish:bool, Run:bool) -> Type<()> {
@@ -35,3 +33,5 @@ pub fn Fn(Store:Option<String>, Publish:bool, Run:bool) -> Type<()> {
 		},
 	}
 }
+
+use crate::Runtime::{Error::Result::Type, Root};

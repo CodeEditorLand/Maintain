@@ -8,11 +8,6 @@
 //!
 //! - One leaf of `Gate::Generation::At`; the parent module owns the shared contract.
 
-use std::{
-	collections::{BTreeMap, BTreeSet},
-	path::{Path, PathBuf},
-};
-
 /// The generation registry check at an explicit root.
 pub fn Fn(LandRoot:&Path) -> Result<(), String> {
 	let Ledger = crate::Gate::Generation::Discover::Generation_Read::Fn(LandRoot)?;
@@ -225,3 +220,8 @@ pub fn Fn(LandRoot:&Path) -> Result<(), String> {
 
 	Ok(())
 }
+
+use std::{
+	collections::{BTreeMap, BTreeSet},
+	path::{Path, PathBuf},
+};

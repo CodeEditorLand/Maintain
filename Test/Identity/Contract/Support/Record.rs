@@ -1,7 +1,5 @@
 //! # Test::Identity::Contract::Support::Record: A schema-2 record, so a test can seal one record under two profiles.
 
-use Identity::Schema;
-
 /// A schema-2 record, so a test can seal one record under two profiles.
 pub(crate) fn Fn() -> Identity::Struct {
 	Identity::Struct {
@@ -20,3 +18,5 @@ pub(crate) fn Fn() -> Identity::Struct {
 		Version:"0.0.1".to_string(),
 	}
 }
+
+use Identity::Schema;

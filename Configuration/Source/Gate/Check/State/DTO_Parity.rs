@@ -8,11 +8,6 @@
 //!
 //! - One leaf of `Gate::Check::State`; the parent module owns the shared contract.
 
-use std::{
-	collections::{BTreeMap, BTreeSet},
-	path::{Path, PathBuf},
-};
-
 /// The DTO parity gate: the Mountain DTO classification covers every serde
 /// derive site under `Element/Mountain/Configuration/Source`, every `Mapped`
 /// row resolves to a Common DTO with field parity (wire names for `Alias`,
@@ -266,3 +261,8 @@ pub fn Fn() -> Result<(), String> {
 
 	Ok(())
 }
+
+use std::{
+	collections::{BTreeMap, BTreeSet},
+	path::{Path, PathBuf},
+};

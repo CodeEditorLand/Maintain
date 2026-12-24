@@ -1,10 +1,5 @@
 //! # Test::TypeScript::Cases::Round_Trips_Every_Value_Kind: Every value kind round-trips through OXC.
 
-use Syntactic::TypeScript::{
-	Machine::Entry::Run::Fn as Run,
-	Model::Value::Enum as Value,
-};
-
 #[test]
 fn Fn() {
 	let Source = "export const All = null;\n";
@@ -33,3 +28,8 @@ fn Fn() {
 		"the numeric value is rendered: {Output}"
 	);
 }
+
+use Syntactic::TypeScript::{
+	Machine::Entry::Run::Fn as Run,
+	Model::Value::Enum as Value,
+};

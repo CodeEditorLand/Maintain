@@ -16,10 +16,6 @@
 //! - Does not write, repair or judge anything: it only reads and prints.
 //! - Does not print secrets: only paths, counts and policy words.
 
-use std::path::Path;
-
-use crate::Runtime::Error::Result::Type;
-
 /// Print the policy, the root, the repositories and the manifest counts.
 pub fn Fn(LandRoot:&Path) -> Type<()> {
 	let Resolved = crate::Policy::Defaults::Fn();
@@ -36,3 +32,7 @@ pub fn Fn(LandRoot:&Path) -> Type<()> {
 
 	Ok(())
 }
+
+use std::path::Path;
+
+use crate::Runtime::Error::Result::Type;

@@ -9,8 +9,6 @@
 //!
 //! - Owns one `CLI::Verb::Enum` arm; the dispatcher is `CLI::Run::Contract::Dispatch::Fn`.
 
-use crate::Runtime::{Error::Result::Type, Root};
-
 /// Run the environment-driven legacy build path.
 pub fn Fn(Command:Vec<String>) -> Type<()> {
 	let LandRoot = Root::Fn::Fn()?;
@@ -42,3 +40,5 @@ pub fn Fn(Command:Vec<String>) -> Type<()> {
 		},
 	}
 }
+
+use crate::Runtime::{Error::Result::Type, Root};

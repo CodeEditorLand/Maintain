@@ -13,8 +13,6 @@
 //! - Does not carry the enclosing function or the call's position; a consumer
 //!   that needs either reads the source again with a span-aware pass.
 
-use serde::{Deserialize, Serialize};
-
 /// One emitter call site for a `sky://` channel.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct Struct {
@@ -24,3 +22,5 @@ pub struct Struct {
 	/// The source file the call site was read from.
 	pub File:String,
 }
+
+use serde::{Deserialize, Serialize};

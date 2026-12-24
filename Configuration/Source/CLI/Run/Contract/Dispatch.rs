@@ -33,30 +33,6 @@
 //! `CLI::Run::Contract`; the handler leaves live under the `CLI::Run`
 //! categories.
 
-use crate::{CLI::Verb::Enum, Runtime::Error::Result::Type};
-
-use crate::CLI::Run::{
-	Generate::{
-		Codegen, Derive, Documentation, Eliminate, Format, Substitute, Template,
-		TypeCheck,
-	},
-	Inspect::{
-		Parser::{
-			Activation, Assembly, Cell, Graph, Invocation, Manifest, Material,
-			Provider,
-		},
-		Report::{Catalogue, Census, Declare, Gate, Parse},
-	},
-	Knowledge::{
-		Curation::{Ignore, Pages, Place, Promote, Review, Triage},
-		Loop::{Corpus, Dispatch, Eval, Explore, Mine, Tick},
-		Store::{Ask, Claim, Console, Duplicates, Knowledge, Publish, Workaround},
-	},
-	Operations::{Integration, Repository, Release, Run, Script, Test, Transfer, Update},
-	Planning::{Plan, Receipt, ReceiptFile, Reconcile, Resolve, Verify},
-	Workspace::{Build, Container, Debug, Dev, Legacy, List, Policy, Scopes},
-};
-
 /// Dispatch one parsed verb to the context that owns it.
 ///
 /// `None` returns `Ok(())` without doing anything. Exits the process with
@@ -274,3 +250,27 @@ pub fn Fn(Verb:Option<Enum>) -> Type<()> {
 		None => Ok(()),
 	}
 }
+
+use crate::{CLI::Verb::Enum, Runtime::Error::Result::Type};
+
+use crate::CLI::Run::{
+	Generate::{
+		Codegen, Derive, Documentation, Eliminate, Format, Substitute, Template,
+		TypeCheck,
+	},
+	Inspect::{
+		Parser::{
+			Activation, Assembly, Cell, Graph, Invocation, Manifest, Material,
+			Provider,
+		},
+		Report::{Catalogue, Census, Declare, Gate, Parse},
+	},
+	Knowledge::{
+		Curation::{Ignore, Pages, Place, Promote, Review, Triage},
+		Loop::{Corpus, Dispatch, Eval, Explore, Mine, Tick},
+		Store::{Ask, Claim, Console, Duplicates, Knowledge, Publish, Workaround},
+	},
+	Operations::{Integration, Repository, Release, Run, Script, Test, Transfer, Update},
+	Planning::{Plan, Receipt, ReceiptFile, Reconcile, Resolve, Verify},
+	Workspace::{Build, Container, Debug, Dev, Legacy, List, Policy, Scopes},
+};

@@ -14,8 +14,6 @@
 //! - Names what to do only; it holds no behaviour and defines no dispatch.
 //! - Does not carry the help text; clap derives that from the variant docs.
 
-use clap::ValueEnum;
-
 /// One update operation the `Update` command dispatches.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, ValueEnum)]
 pub enum Enum {
@@ -47,3 +45,5 @@ pub enum Enum {
 	#[value(name = "Scopes")]
 	Scopes,
 }
+
+use clap::ValueEnum;

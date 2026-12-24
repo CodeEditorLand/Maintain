@@ -8,25 +8,6 @@
 //!
 //! - One leaf of `Derive::DTO::Resolve`; the parent module owns the shared contract.
 
-use std::{
-	collections::{BTreeMap, BTreeSet},
-	path::{Path, PathBuf},
-};
-
-use syn::{
-	Attribute,
-	Fields,
-	GenericArgument,
-	Item,
-	Lit,
-	LitStr,
-	PathArguments,
-	Type,
-	parse::Parser as _,
-};
-
-use crate::Derive::DTO::Raw::Raw_Type::Enum as Raw_Type;
-
 /// Reduce one `syn::Type` to a `Raw_Type`.
 pub(crate) fn Fn(Type:&Type) -> Raw_Type {
 	match Type {
@@ -78,3 +59,22 @@ pub(crate) fn Fn(Type:&Type) -> Raw_Type {
 		_ => Raw_Type::Other,
 	}
 }
+
+use std::{
+	collections::{BTreeMap, BTreeSet},
+	path::{Path, PathBuf},
+};
+
+use syn::{
+	Attribute,
+	Fields,
+	GenericArgument,
+	Item,
+	Lit,
+	LitStr,
+	PathArguments,
+	Type,
+	parse::Parser as _,
+};
+
+use crate::Derive::DTO::Raw::Raw_Type::Enum as Raw_Type;

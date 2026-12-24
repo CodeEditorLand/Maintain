@@ -17,8 +17,6 @@
 //! Because: a resolved policy is large and the first question is small, so
 //! the verb prints one line instead of formatting its own summary.
 
-use crate::Policy::Struct;
-
 /// Render the resolved mode, the scope roots and the chain length as
 /// `mode <mode> | roots <roots> | chain <count>`.
 pub fn Fn(Resolved:&Struct) -> String {
@@ -29,3 +27,5 @@ pub fn Fn(Resolved:&Struct) -> String {
 		Resolved.Registry.Chain.len()
 	)
 }
+
+use crate::Policy::Struct;

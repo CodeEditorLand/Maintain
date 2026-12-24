@@ -8,11 +8,6 @@
 //!
 //! - One leaf of `Console`; the parent module owns the shared contract.
 
-use std::{
-	io::{BufRead, Write},
-	path::PathBuf,
-};
-
 /// Resolve the store path: the explicit argument, or `Target/Knowledge.redb`
 /// under the Land root.
 pub fn Fn(Store:Option<String>) -> Result<PathBuf, String> {
@@ -27,3 +22,8 @@ pub fn Fn(Store:Option<String>) -> Result<PathBuf, String> {
 		},
 	}
 }
+
+use std::{
+	io::{BufRead, Write},
+	path::PathBuf,
+};

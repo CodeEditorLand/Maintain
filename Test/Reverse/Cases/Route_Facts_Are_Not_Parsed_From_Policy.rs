@@ -1,12 +1,5 @@
 //! # Test::Reverse::Cases::Route_Facts_Are_Not_Parsed_From_Policy: Route_Facts_Are_Not_Parsed_From_Policy
 
-use std::{
-	collections::BTreeSet,
-	path::{Path, PathBuf},
-};
-
-use LibraryMaintain::{Codegen::Generator::Reverse as ReverseCodegen, Derive::Reverse};
-
 #[test]
 fn Fn() {
 	// The policy parser must ignore the generated RouteFacts section: replace
@@ -53,3 +46,10 @@ fn Fn() {
 
 	assert_eq!(Rows, Again, "derivation is not deterministic");
 }
+
+use std::{
+	collections::BTreeSet,
+	path::{Path, PathBuf},
+};
+
+use LibraryMaintain::{Codegen::Generator::Reverse as ReverseCodegen, Derive::Reverse};

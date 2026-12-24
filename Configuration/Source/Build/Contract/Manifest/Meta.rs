@@ -1,7 +1,5 @@
 //! # Build::Contract::Manifest::Meta: the nested package table
 
-use serde::Deserialize;
-
 /// The metadata within the `package` section.
 #[derive(Deserialize, Debug)]
 pub(super) struct Struct {
@@ -9,3 +7,5 @@ pub(super) struct Struct {
 	#[serde(rename = "version")]
 	pub(super) Version:String,
 }
+
+use serde::Deserialize;

@@ -8,14 +8,6 @@
 //!
 //! - One leaf of `Derive::Handler::Extract::Read`; the parent module owns the shared contract.
 
-use crate::Derive::Handler::Override;
-use crate::Derive::Handler::Project::Handler;
-use crate::Derive::Handler::Project::Wire;
-
-use crate::Derive::Handler::Extract::Record::Wires::Struct as Wires;
-
-use crate::Derive::Handler::Extract::Read::Read::Fn as Read;
-
 /// Read every handler symbol in one Rust module, resolving ARRT wires
 /// through a vocabulary/channel table or the explicit override table, and
 /// refusing a module with neither.
@@ -33,3 +25,11 @@ pub fn Fn(
 ) -> Result<Vec<crate::Derive::Handler::Project::Handler::Struct>, Vec<String>> {
 	Read(Text, Path, Some(Wires))
 }
+
+use crate::Derive::Handler::Override;
+use crate::Derive::Handler::Project::Handler;
+use crate::Derive::Handler::Project::Wire;
+
+use crate::Derive::Handler::Extract::Record::Wires::Struct as Wires;
+
+use crate::Derive::Handler::Extract::Read::Read::Fn as Read;

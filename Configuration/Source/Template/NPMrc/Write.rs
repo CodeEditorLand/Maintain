@@ -1,7 +1,5 @@
 //! # Template::NPMrc::Write: project the canonical `.npmrc` onto the root and every Element repo
 
-use std::path::Path;
-
 /// Project the canonical `.npmrc` onto the Land root and every Element repo.
 ///
 /// # Errors
@@ -53,3 +51,5 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> Result<bool, String> {
 
 	Ok(Changed)
 }
+
+use std::path::Path;

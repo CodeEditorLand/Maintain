@@ -4,8 +4,6 @@
 //!
 //! - `Fn(Row:&Entry) -> Value`: the typed object of one shape reference.
 
-use Common::Transport::Manifest::Entry::Entry;
-
 /// The typed object of one shape reference.
 pub fn Fn(Row:&Entry) -> Syntactic::TypeScript::Model::Value::Enum {
 	use Syntactic::TypeScript::Model::Value::Enum as Value;
@@ -19,3 +17,5 @@ pub fn Fn(Row:&Entry) -> Syntactic::TypeScript::Model::Value::Enum {
 		),
 	])
 }
+
+use Common::Transport::Manifest::Entry::Entry;

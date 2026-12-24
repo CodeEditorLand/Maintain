@@ -32,21 +32,6 @@
 //! `Collect::Fn` are private helpers of `Fn`; `Merge::Fn` is called by `Native::Fn`
 //! alone.
 
-use std::path::{Path, PathBuf};
-
-use crate::{
-	Format::{
-		Context::Tree,
-		Kind,
-		Model::{Report, Show},
-		Outcome,
-		Program::{Python, Rust, Shell, TypeScript},
-		Rule::{Blank, Keys, LineEnding, Markdown},
-		Target,
-	},
-	Runtime::{Error::Result::Type, Pool},
-};
-
 mod Filter;
 
 mod Native;
@@ -108,3 +93,18 @@ pub fn Fn(
 		},
 	}
 }
+
+use std::path::{Path, PathBuf};
+
+use crate::{
+	Format::{
+		Context::Tree,
+		Kind,
+		Model::{Report, Show},
+		Outcome,
+		Program::{Python, Rust, Shell, TypeScript},
+		Rule::{Blank, Keys, LineEnding, Markdown},
+		Target,
+	},
+	Runtime::{Error::Result::Type, Pool},
+};

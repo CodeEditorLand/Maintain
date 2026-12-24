@@ -1,5 +1,9 @@
 //! # Build::Transaction::Mountain::Model::Header::EditorModel_Header_Text: The documented header of the generated `EditorModel.rs`; prose lives in the
 
+/// The documented header of the generated `EditorModel.rs`; prose lives in the
+/// sibling `EditorModel.md` asset.
+pub(crate) const Const:&str = include_str!("EditorModel.md");
+
 use std::path::{Path, PathBuf};
 
 use Compositional::Build::Build::Struct as Build;
@@ -21,7 +25,3 @@ use crate::Build::Transaction::Mountain::Pipeline::Out::Fn as Out;
 use crate::Build::Transaction::Mountain::Pipeline::Require_Fact::Fn as Require_Fact;
 use crate::Build::Transaction::Mountain::Pipeline::Run::Fn as Run;
 use crate::Build::Transaction::Mountain::Fn as Fn;
-
-/// The documented header of the generated `EditorModel.rs`; prose lives in the
-/// sibling `EditorModel.md` asset.
-pub(crate) const Const:&str = include_str!("EditorModel.md");

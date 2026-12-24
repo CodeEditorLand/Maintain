@@ -20,8 +20,6 @@
 //! Because: the three platforms sign with different material, so each gets
 //! its own typed block instead of a shared bag of keys.
 
-use serde::Deserialize;
-
 pub mod Linux;
 
 pub mod MacOS;
@@ -43,3 +41,5 @@ pub struct Struct {
 	#[serde(rename = "linux")]
 	pub Linux:Option<Linux::Struct>,
 }
+
+use serde::Deserialize;

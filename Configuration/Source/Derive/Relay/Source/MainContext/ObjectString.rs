@@ -8,11 +8,6 @@
 //!
 //! - One leaf of `Derive::Relay::Source::MainContext`; the parent module owns the shared contract.
 
-use oxc_ast::ast;
-
-
-use crate::Derive::Relay::Source::MainContext::Struct;
-
 /// One named string property of an object literal.
 pub(crate) fn Fn(
 	Object:&ast::ObjectExpression<'_>,
@@ -50,3 +45,8 @@ pub(crate) fn Fn(
 
 	None
 }
+
+use oxc_ast::ast;
+
+
+use crate::Derive::Relay::Source::MainContext::Struct;

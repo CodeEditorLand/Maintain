@@ -1,5 +1,15 @@
 //! # Test::Knowledge::ExtractorEnvironment::Support::Pinned: Read one pinned Editor module relative to `src/`.
 
+/// Read one pinned Editor module relative to `src/`.
+pub(crate) fn Fn(Relative:&str) -> String {
+	std::fs::read_to_string(
+		crate::Support::Root::Fn()
+			.join("../../Dependency/Microsoft/Dependency/Editor/src")
+			.join(Relative),
+	)
+	.expect("the pinned Editor source is readable")
+}
+
 use std::path::PathBuf;
 
 use LibraryMaintain::Derive::{
@@ -15,13 +25,3 @@ use LibraryMaintain::Derive::{
 	Stub::Extract as StubExtract,
 	Track::{Extract as TrackExtract, Project::Predicate},
 };
-
-/// Read one pinned Editor module relative to `src/`.
-pub(crate) fn Fn(Relative:&str) -> String {
-	std::fs::read_to_string(
-		crate::Support::Root::Fn()
-			.join("../../Dependency/Microsoft/Dependency/Editor/src")
-			.join(Relative),
-	)
-	.expect("the pinned Editor source is readable")
-}

@@ -14,8 +14,6 @@
 //! - Replaces an existing decision with the same ID; does not keep history.
 //! - Runs the `Key::Collect` reducer after writing.
 
-use std::path::Path;
-
 /// Record an `Ignore` decision for a mined motif that is not a fact kind and
 /// claim it so the review frontier moves past it. A rejected motif is a
 /// recorded decision, never a silent skip.
@@ -45,3 +43,5 @@ pub fn Fn(Store:&Path, Motif:&str, Why:&str) -> Result<String, String> {
 
 	Ok(format!("ignored\tdecision={ID} motif={Motif} {Keys}"))
 }
+
+use std::path::Path;

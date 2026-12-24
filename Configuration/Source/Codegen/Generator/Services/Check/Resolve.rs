@@ -12,8 +12,6 @@
 //! - Refuses an unknown fact table and a service symbol or schema name that
 //!   differs from the manifest.
 
-use crate::Codegen::Generator::Services::Record::FactRef::Struct as FactRef;
-
 /// Check that a fact reference resolves to the committed fact row by ID,
 /// module, line and `SourceSha256`.
 pub fn Fn(
@@ -86,3 +84,5 @@ pub fn Fn(
 		Other => Err(format!("unknown fact table `{Other}` for {}", Fact.ID)),
 	}
 }
+
+use crate::Codegen::Generator::Services::Record::FactRef::Struct as FactRef;

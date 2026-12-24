@@ -8,18 +8,6 @@
 //!
 //! - One leaf of `Documentation::Render`; the parent module owns the shared contract.
 
-use std::{path::Path, sync::Arc};
-
-use crate::{
-	Documentation::{Header, Scope, Tree},
-	Runtime::{
-		Command::Run,
-		Error::Result::Type,
-		Pool,
-		Report::{self, Phase},
-	},
-};
-
 /// One tree: its output directory removed, then one build.
 pub fn Fn(LandRoot:&Path, Target:&Scope::Struct) -> Type<crate::Documentation::Render::Outcome::Struct> {
 	crate::Documentation::Render::Clean::Fn(&Target.Directory)?;
@@ -44,3 +32,15 @@ pub fn Fn(LandRoot:&Path, Target:&Scope::Struct) -> Type<crate::Documentation::R
 		Stderr:Done.Stderr,
 	})
 }
+
+use std::{path::Path, sync::Arc};
+
+use crate::{
+	Documentation::{Header, Scope, Tree},
+	Runtime::{
+		Command::Run,
+		Error::Result::Type,
+		Pool,
+		Report::{self, Phase},
+	},
+};

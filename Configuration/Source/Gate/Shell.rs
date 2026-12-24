@@ -24,10 +24,6 @@
 //!   decision.
 //! - Skips `Target`, `node_modules`, `.git` and `Dependency` while walking.
 
-use std::path::Path;
-
-use crate::Gate::Outcome::Struct as Outcome;
-
 mod Allowed;
 
 mod Shebang;
@@ -50,3 +46,7 @@ pub fn Fn(LandRoot:&Path) -> Vec<Outcome> {
 		Outcome::New("ShellInvocation", crate::Gate::Shell::Invocation::Fn(LandRoot)),
 	]
 }
+
+use std::path::Path;
+
+use crate::Gate::Outcome::Struct as Outcome;

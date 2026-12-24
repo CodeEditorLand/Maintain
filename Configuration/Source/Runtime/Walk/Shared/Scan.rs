@@ -1,14 +1,5 @@
 //! # Runtime::Walk::Shared::Scan: scan directories from the local deque until no work is left
 
-use std::{
-	path::PathBuf,
-	sync::atomic::Ordering,
-};
-
-use crossbeam_deque::Worker;
-
-use super::super::{Entry, Working};
-
 impl<F, V> super::Struct<'_, F, V>
 where
 	F: Fn(&Entry::Struct) -> bool + Sync,
@@ -100,3 +91,12 @@ where
 		Paths
 	}
 }
+
+use std::{
+	path::PathBuf,
+	sync::atomic::Ordering,
+};
+
+use crossbeam_deque::Worker;
+
+use super::super::{Entry, Working};

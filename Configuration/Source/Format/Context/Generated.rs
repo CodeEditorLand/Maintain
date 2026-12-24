@@ -26,8 +26,6 @@
 //! itself is asked rather than a path list that goes stale when a generator
 //! writes somewhere new.
 
-use std::{fs::File, io::Read, path::Path};
-
 mod Head;
 
 mod Refusals;
@@ -57,3 +55,5 @@ pub fn Fn(At:&Path) -> bool {
 
 	crate::Format::Context::Generated::Says::Fn(Text)
 }
+
+use std::{fs::File, io::Read, path::Path};

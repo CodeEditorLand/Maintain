@@ -8,8 +8,6 @@
 //!
 //! - One leaf of `Format::Context::Dispatch`; the parent module owns the shared contract.
 
-use crate::Format::Kind;
-
 /// Every extension a formatter owns, and the pass that owns it.
 ///
 /// The Prettier rows are the set its configuration and ignore file already
@@ -46,3 +44,5 @@ pub const Const:[(&str, Kind::Enum); 27] = [
 	("md", Kind::Enum::Prettier),
 	("markdown", Kind::Enum::Prettier),
 ];
+
+use crate::Format::Kind;

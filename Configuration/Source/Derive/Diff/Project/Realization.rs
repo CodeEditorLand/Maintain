@@ -13,8 +13,6 @@
 //!   recorded.
 //! - Does not evaluate or compare the backend.
 
-use serde::{Deserialize, Serialize};
-
 /// One selectable realization.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct Struct {
@@ -24,3 +22,5 @@ pub struct Struct {
 	/// The form of the producing expression: `Arrow`, `Call`, `New`, `Other`.
 	pub Expression:String,
 }
+
+use serde::{Deserialize, Serialize};

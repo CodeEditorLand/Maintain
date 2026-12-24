@@ -9,8 +9,6 @@
 //!
 //! - Owns one `CLI::Verb::Enum` arm; the dispatcher is `CLI::Run::Contract::Dispatch::Fn`.
 
-use crate::Runtime::Error::Result::Type;
-
 /// Parse a cell file, check it and print its digest.
 pub fn Fn(Path:std::path::PathBuf) -> Type<()> {
 	crate::CLI::Run::Contract::ShowRecord::Fn(
@@ -21,3 +19,5 @@ pub fn Fn(Path:std::path::PathBuf) -> Type<()> {
 		|Each| Each.Digest(),
 	)
 }
+
+use crate::Runtime::Error::Result::Type;

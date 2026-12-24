@@ -9,9 +9,6 @@
 //! - One leaf of `Derive::Channel::Extract::Relay`; the parent module owns the
 //!   shared contract.
 
-use crate::Derive::Channel::Extract::Relay::Channel::Fn as Channel;
-use crate::Derive::Channel::Project::{Event, Relay};
-
 /// Collect the relay pairs from one array of arrays.
 pub(crate) fn Fn<'a>(
 	Elements:&'a [oxc_ast::ast::ArrayExpressionElement<'a>],
@@ -79,3 +76,6 @@ pub(crate) fn Fn<'a>(
 		} });
 	}
 }
+
+use crate::Derive::Channel::Extract::Relay::Channel::Fn as Channel;
+use crate::Derive::Channel::Project::{Event, Relay};

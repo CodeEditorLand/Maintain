@@ -1,16 +1,5 @@
 //! # Build::Transaction::Guard::New: Back up `OriginalPath` and prepare to restore it.
 
-use std::{
-	fs,
-	path::{Path, PathBuf},
-};
-use Evidential::Record::Word::Enum::Enum as Word;
-use crate::{Build::Contract::Error::Enum, Runtime::Report};
-
-use super::Struct;
-
-use crate::Build::Transaction::Guard::BackupSuffix::Const as BackupSuffix;
-
 impl Struct {
 	/// Back up `OriginalPath` and prepare to restore it.
 	///
@@ -69,3 +58,14 @@ impl Struct {
 		})
 	}
 }
+
+use std::{
+	fs,
+	path::{Path, PathBuf},
+};
+use Evidential::Record::Word::Enum::Enum as Word;
+use crate::{Build::Contract::Error::Enum, Runtime::Report};
+
+use super::Struct;
+
+use crate::Build::Transaction::Guard::BackupSuffix::Const as BackupSuffix;

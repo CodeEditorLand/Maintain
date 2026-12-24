@@ -22,8 +22,6 @@
 //! - Does not validate a defaulted `RunConfig`; an absent block produces no
 //!   port issue.
 
-use crate::Run::Setup::Profile::Model::Entry::Struct as Profile;
-
 /// Return the warnings and issues for one profile.
 pub fn Fn(Profile:&Profile) -> (Vec<String>, Vec<String>) {
 	let mut Warnings = Vec::new();
@@ -76,3 +74,5 @@ pub fn Fn(Profile:&Profile) -> (Vec<String>, Vec<String>) {
 
 	(Warnings, Issues)
 }
+
+use crate::Run::Setup::Profile::Model::Entry::Struct as Profile;

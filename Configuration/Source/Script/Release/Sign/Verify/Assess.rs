@@ -1,15 +1,5 @@
 //! # Script::Release::Sign::Verify::Assess: The `spctl --assess` step a configured `gatekeeper_assess: true` asks for.
 
-use std::{
-	fs,
-	path::{Path, PathBuf},
-};
-
-use crate::Runtime::{
-	Command,
-	Error::{Enum, Result::Type},
-};
-
 /// The `spctl --assess` step a configured `gatekeeper_assess: true` asks for.
 pub(crate) fn Fn(LandRoot:&Path, App:&Path, DryRun:bool) -> Type<()> {
 	crate::Script::Release::Sign::Support::Command::Run::Fn(
@@ -25,3 +15,13 @@ pub(crate) fn Fn(LandRoot:&Path, App:&Path, DryRun:bool) -> Type<()> {
 		DryRun,
 	)
 }
+
+use std::{
+	fs,
+	path::{Path, PathBuf},
+};
+
+use crate::Runtime::{
+	Command,
+	Error::{Enum, Result::Type},
+};

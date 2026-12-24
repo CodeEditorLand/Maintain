@@ -22,8 +22,6 @@
 //! Test harness: the inline `Tests` module holds the discovery identity
 //! `test_load_config` and is not renamed.
 
-use std::path::Path;
-
 pub mod Workspace {
 	//! # Configuration::Load::Workspace: load from a workspace root
 	//!
@@ -86,7 +84,6 @@ pub fn Fn(ConfigPath:&Path) -> Result<crate::Configuration::Struct, String> {
 /// file; `Workspace::Fn` resolves the `.vscode` path from a workspace root.
 #[cfg(test)]
 mod Tests {
-	use super::*;
 
 	/// Write one fixture file below a process-scoped temporary directory.
 	fn Fixture(Name:&str, Text:&str) -> std::path::PathBuf {
@@ -171,4 +168,8 @@ mod Tests {
 
 		let _ = std::fs::remove_dir_all(&Dir);
 	}
+
+	use super::*;
 }
+
+use std::path::Path;

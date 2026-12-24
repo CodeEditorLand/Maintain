@@ -1,26 +1,5 @@
 //! # Run::Lifecycle::Process::Orchestrate::Setup::Determine: The command a run executes: the caller's when non-empty, else `pnpm tauri
 
-use std::{collections::HashMap, process::Stdio};
-
-use Evidential::Record::Word::Enum::Enum as Word;
-
-use crate::{
-	Run::{
-		Entry::Error::{Enum, Result::Type},
-		Lifecycle::Log::{
-			Line::{Complete, Start},
-			Status::{HotReload, Watch},
-		},
-		Setup::{
-			Argument::Struct as Argument,
-			Config::Struct as RunConfig,
-			Profile::Model::Entry::Struct as Profile,
-		},
-		Values::Environment::Merge::{Resolve, Validate},
-	},
-	Runtime::Report,
-};
-
 /// The command a run executes: the caller's when non-empty, else `pnpm tauri
 /// dev` for a debug environment and `pnpm dev` otherwise.
 pub(crate) fn Fn(Config:&RunConfig) -> Vec<String> {
@@ -42,3 +21,24 @@ pub(crate) fn Fn(Config:&RunConfig) -> Vec<String> {
 		},
 	}
 }
+
+use std::{collections::HashMap, process::Stdio};
+
+use Evidential::Record::Word::Enum::Enum as Word;
+
+use crate::{
+	Run::{
+		Entry::Error::{Enum, Result::Type},
+		Lifecycle::Log::{
+			Line::{Complete, Start},
+			Status::{HotReload, Watch},
+		},
+		Setup::{
+			Argument::Struct as Argument,
+			Config::Struct as RunConfig,
+			Profile::Model::Entry::Struct as Profile,
+		},
+		Values::Environment::Merge::{Resolve, Validate},
+	},
+	Runtime::Report,
+};

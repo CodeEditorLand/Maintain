@@ -8,8 +8,6 @@
 //!
 //! - One leaf of `Manifest::NPM::Entry`; the parent module owns the shared contract.
 
-use crate::Manifest::NPM::File;
-
 /// Every declared dependency of one package, flattened.
 pub fn Fn(File:&File::Struct) -> Vec<crate::Manifest::NPM::Entry::Struct> {
 	let mut Out:Vec<crate::Manifest::NPM::Entry::Struct> = Vec::new();
@@ -40,3 +38,5 @@ pub fn Fn(File:&File::Struct) -> Vec<crate::Manifest::NPM::Entry::Struct> {
 
 	Out
 }
+
+use crate::Manifest::NPM::File;

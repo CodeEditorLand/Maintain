@@ -9,10 +9,6 @@
 //!
 //! - Reports only; each Element's audit lives in `Elements::Fn`.
 
-use std::path::Path;
-
-use super::super::Elements;
-
 /// Run the hard cross-Element boundary gate.
 ///
 /// # Errors
@@ -79,3 +75,7 @@ pub fn Fn(LandRoot:&Path) -> Result<String, String> {
 		},
 	}
 }
+
+use std::path::Path;
+
+use super::super::Elements;

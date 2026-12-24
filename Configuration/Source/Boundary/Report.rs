@@ -29,12 +29,6 @@ pub mod Relative_Text;
 
 pub mod Summary;
 
-use std::path::Path;
-
-use super::Contract::ForbiddenDeps;
-use super::Manifest::Deps_Of;
-use super::Scan::{Named_Files, Scan_Text};
-
 /// Scan Maintain and return its boundary summary.
 ///
 /// # Errors
@@ -121,3 +115,9 @@ pub fn Fn(LandRoot:&Path) -> Result<Summary::Struct, String> {
 
 	Ok(Summary)
 }
+
+use std::path::Path;
+
+use super::Contract::ForbiddenDeps;
+use super::Manifest::Deps_Of;
+use super::Scan::{Named_Files, Scan_Text};

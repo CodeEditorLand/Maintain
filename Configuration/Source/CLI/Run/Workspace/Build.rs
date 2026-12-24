@@ -9,9 +9,9 @@
 //!
 //! - Owns one `CLI::Verb::Enum` arm; the dispatcher is `CLI::Run::Contract::Dispatch::Fn`.
 
-use crate::Runtime::Error::Result::Type;
-
 /// Build Land from a named profile, or from the configuration CLI.
 pub fn Fn(Argument:crate::CLI::Build::Argument::Struct) -> Type<()> {
 	crate::Build::Driver::CLI::Fn(&Argument, Argument.Command.clone())
 }
+
+use crate::Runtime::Error::Result::Type;

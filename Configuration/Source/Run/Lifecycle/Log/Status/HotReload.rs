@@ -14,11 +14,6 @@
 //! - Does not decide whether hot reload is enabled or choose the port; the
 //!   caller passes both.
 
-use colored::Colorize;
-use Evidential::Record::Word::Enum::Enum as Word;
-
-use crate::Runtime::Report;
-
 /// Print the hot-reload status line of one run.
 pub fn Fn(Enabled:bool, Port:u16) {
 	match Enabled {
@@ -37,3 +32,8 @@ pub fn Fn(Enabled:bool, Port:u16) {
 		},
 	}
 }
+
+use colored::Colorize;
+use Evidential::Record::Word::Enum::Enum as Word;
+
+use crate::Runtime::Report;

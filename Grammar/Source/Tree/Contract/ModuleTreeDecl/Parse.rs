@@ -9,15 +9,6 @@
 //! - One leaf of `Grammar::Tree::Contract::ModuleTreeDecl`; the parent module
 //!   owns the shared contract.
 
-use syn::{
-	Ident,
-	LitStr,
-	Token,
-	parse::{Parse, ParseStream},
-};
-
-use super::Struct;
-
 impl Parse for Struct {
 	fn parse(Input:ParseStream) -> syn::Result<Self> {
 		let mut Module:Option<Ident> = None;
@@ -69,3 +60,12 @@ impl Parse for Struct {
 		Ok(Self { Module, Directory, Family, Surfaces })
 	}
 }
+
+use syn::{
+	Ident,
+	LitStr,
+	Token,
+	parse::{Parse, ParseStream},
+};
+
+use super::Struct;

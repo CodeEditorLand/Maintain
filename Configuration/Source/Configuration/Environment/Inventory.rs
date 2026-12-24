@@ -17,10 +17,6 @@
 //! - Does not read a variable or supply its runtime value;
 //!   `super::Info::Struct` describes each declared variable.
 
-use std::collections::HashMap;
-
-use serde::Deserialize;
-
 /// The environment variables the build knows, by layer.
 #[derive(Debug, Deserialize, Clone)]
 pub struct Struct {
@@ -68,3 +64,7 @@ pub struct Struct {
 	#[serde(rename = "other")]
 	pub Other:Option<HashMap<String, super::Info::Struct>>,
 }
+
+use std::collections::HashMap;
+
+use serde::Deserialize;

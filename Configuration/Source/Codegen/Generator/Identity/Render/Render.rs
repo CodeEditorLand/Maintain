@@ -12,15 +12,6 @@
 //!
 //! - Does not write or compare the module; `Fn::Fn` owns the write decision.
 
-use Syntactic::TypeScript::Model::{
-	Module::{Section::Enum as Section, Struct as Module},
-	Value::Enum as Value,
-};
-
-use crate::Runtime::Error::{Enum, Result::Type};
-
-use super::super::Typed::Struct;
-
 /// Render the typed constants from one resolved identity.
 pub fn Fn(Identity:&Struct) -> Type<String> {
 	let mut Sections:Vec<Section> =
@@ -161,3 +152,12 @@ pub fn Fn(Identity:&Struct) -> Type<String> {
 
 	crate::Codegen::Engine::Table::Validate::Fn("Identity", &Rendered)
 }
+
+use Syntactic::TypeScript::Model::{
+	Module::{Section::Enum as Section, Struct as Module},
+	Value::Enum as Value,
+};
+
+use crate::Runtime::Error::{Enum, Result::Type};
+
+use super::super::Typed::Struct;

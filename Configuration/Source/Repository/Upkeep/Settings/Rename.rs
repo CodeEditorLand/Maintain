@@ -29,15 +29,6 @@
 //! Cohesive mechanism: `Fn` and `Wanted::Fn` share the rename contract;
 //! `Wanted::Fn` is called only by `Fn`.
 
-use std::path::Path;
-
-use Evidential::Record::Word::Enum::Enum as Word;
-
-use crate::Runtime::{
-	Error::{Enum, Result::Type},
-	Report,
-};
-
 pub mod Wanted {
 	//! # Repository::Upkeep::Settings::Rename::Wanted: the house spelling of a repository name
 	//!
@@ -181,3 +172,12 @@ pub fn Fn(Root:&Path, Whole:bool, DryRun:bool) -> Type<()> {
 
 	Ok(())
 }
+
+use std::path::Path;
+
+use Evidential::Record::Word::Enum::Enum as Word;
+
+use crate::Runtime::{
+	Error::{Enum, Result::Type},
+	Report,
+};

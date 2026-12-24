@@ -10,8 +10,6 @@
 //! - One leaf of `Derive::Channel::Extract::RouteTable`; the parent module owns
 //!   the shared contract.
 
-use std::path::Path as StdPath;
-
 /// Parse one module file under the Land root, naming the relative path in
 /// errors.
 pub(super) fn Fn(
@@ -26,3 +24,5 @@ pub(super) fn Fn(
 
 	syn::parse_file(&Text).map_err(|Why| vec![format!("{Relative}: {Why}")])
 }
+
+use std::path::Path as StdPath;

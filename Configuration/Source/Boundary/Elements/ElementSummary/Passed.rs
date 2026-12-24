@@ -9,8 +9,6 @@
 //!
 //! - Reads the summary only; does not rescan.
 
-use super::Struct;
-
 impl Struct {
 	/// Whether the Element declares its plane and carries no forbidden
 	/// artifacts.
@@ -24,3 +22,5 @@ impl Struct {
 			&& self.Manifests.is_empty()
 	}
 }
+
+use super::Struct;

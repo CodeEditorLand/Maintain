@@ -9,8 +9,6 @@
 //! - One leaf of `Derive::Reverse::Project::Route`; the parent module owns the
 //!   shared contract.
 
-use serde::{Deserialize, Serialize};
-
 /// One emitted reverse route row.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct Struct {
@@ -36,3 +34,5 @@ pub struct Struct {
 	/// `HandTable`.
 	pub Source:String,
 }
+
+use serde::{Deserialize, Serialize};

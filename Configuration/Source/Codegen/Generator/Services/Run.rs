@@ -24,10 +24,6 @@
 //!   (interface members collapse to one line, object type literals expand to
 //!   one member per line, blank lines and trailing commas drop).
 
-use std::path::Path;
-
-use crate::Runtime::Error::{Enum, Result::Type};
-
 /// Emit the Sky bridge Services declarations from the authored manifest and
 /// the Rest fact rows.
 ///
@@ -61,3 +57,7 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> Type<bool> {
 
 	Ok(Emitted.Changed)
 }
+
+use std::path::Path;
+
+use crate::Runtime::Error::{Enum, Result::Type};

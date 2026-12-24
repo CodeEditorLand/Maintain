@@ -14,9 +14,9 @@
 //! - Does not follow chained aliases; one lookup only.
 //! - Does not detect cycles or validate the alias target.
 
-use std::collections::HashMap;
-
 /// Resolve a profile name through the alias table.
 pub fn Fn(Name:&str, Aliases:&HashMap<String, String>) -> String {
 	Aliases.get(Name).cloned().unwrap_or_else(|| Name.to_string())
 }
+
+use std::collections::HashMap;

@@ -10,12 +10,6 @@
 //! - One leaf of `Derive::SkyChannel::Extract::Emit::Collect`; the parent
 //!   module owns the shared contract.
 
-use bbtree::unsync::BBTreeMap;
-
-use crate::Derive::Channel::Project::Event;
-use crate::Derive::SkyChannel::Extract::Emit::Resolve::Resolve_Expression::Fn as Resolve_Expression;
-use crate::Derive::SkyChannel::Extract::Emit::Target::Enum as Target;
-
 /// The module-level functions in one parsed file whose last expression resolves
 /// to a `sky://` target, mapped to that target.
 ///
@@ -72,3 +66,9 @@ pub(crate) fn Fn(
 
 	Tuples
 }
+
+use bbtree::unsync::BBTreeMap;
+
+use crate::Derive::Channel::Project::Event;
+use crate::Derive::SkyChannel::Extract::Emit::Resolve::Resolve_Expression::Fn as Resolve_Expression;
+use crate::Derive::SkyChannel::Extract::Emit::Target::Enum as Target;

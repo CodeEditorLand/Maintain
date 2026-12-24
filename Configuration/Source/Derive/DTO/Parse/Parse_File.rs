@@ -8,49 +8,6 @@
 //!
 //! - One leaf of `Derive::DTO::Parse`; the parent module owns the shared contract.
 
-use std::{
-	collections::{BTreeMap, BTreeSet},
-	path::{Path, PathBuf},
-};
-
-use syn::{
-	Attribute,
-	Fields,
-	GenericArgument,
-	Item,
-	Lit,
-	LitStr,
-	PathArguments,
-	Type,
-	parse::Parser as _,
-};
-
-use crate::Derive::DTO::Manifest::Family::Struct as Family;
-
-use crate::Derive::DTO::Model::Item_Kind::Enum as Item_Kind;
-
-use crate::Derive::DTO::Parse::Parse_Serde::Fn as Parse_Serde;
-
-use crate::Derive::DTO::Wire::Name::Wire_Field::Fn as Wire_Field;
-
-use crate::Derive::DTO::Wire::Name::Wire_Variant::Fn as Wire_Variant;
-
-use crate::Derive::DTO::Resolve::Raw_Type_Of::Fn as Raw_Type_Of;
-
-use crate::Derive::DTO::Raw::Raw_Field::Struct as Raw_Field;
-
-use crate::Derive::DTO::Raw::Raw_Variant::Struct as Raw_Variant;
-
-use crate::Derive::DTO::Raw::Raw_Item::Struct as Raw_Item;
-
-use crate::Derive::DTO::Parse::Is_Test::Fn as Is_Test;
-
-use crate::Derive::DTO::Parse::Flatten_Use_Tree::Fn as Flatten_Use_Tree;
-
-use crate::Derive::DTO::Parse::Macro_Wire_Variants::Fn as Macro_Wire_Variants;
-
-use crate::Derive::DTO::Resolve::Unwrap_Option::Fn as Unwrap_Option;
-
 /// Parse one Rust source file into the current family item list.
 pub(crate) fn Fn(
 	Family:&str,
@@ -538,3 +495,46 @@ pub(crate) fn Fn(
 		}
 	}
 }
+
+use std::{
+	collections::{BTreeMap, BTreeSet},
+	path::{Path, PathBuf},
+};
+
+use syn::{
+	Attribute,
+	Fields,
+	GenericArgument,
+	Item,
+	Lit,
+	LitStr,
+	PathArguments,
+	Type,
+	parse::Parser as _,
+};
+
+use crate::Derive::DTO::Manifest::Family::Struct as Family;
+
+use crate::Derive::DTO::Model::Item_Kind::Enum as Item_Kind;
+
+use crate::Derive::DTO::Parse::Parse_Serde::Fn as Parse_Serde;
+
+use crate::Derive::DTO::Wire::Name::Wire_Field::Fn as Wire_Field;
+
+use crate::Derive::DTO::Wire::Name::Wire_Variant::Fn as Wire_Variant;
+
+use crate::Derive::DTO::Resolve::Raw_Type_Of::Fn as Raw_Type_Of;
+
+use crate::Derive::DTO::Raw::Raw_Field::Struct as Raw_Field;
+
+use crate::Derive::DTO::Raw::Raw_Variant::Struct as Raw_Variant;
+
+use crate::Derive::DTO::Raw::Raw_Item::Struct as Raw_Item;
+
+use crate::Derive::DTO::Parse::Is_Test::Fn as Is_Test;
+
+use crate::Derive::DTO::Parse::Flatten_Use_Tree::Fn as Flatten_Use_Tree;
+
+use crate::Derive::DTO::Parse::Macro_Wire_Variants::Fn as Macro_Wire_Variants;
+
+use crate::Derive::DTO::Resolve::Unwrap_Option::Fn as Unwrap_Option;

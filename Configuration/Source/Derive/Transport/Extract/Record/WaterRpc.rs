@@ -9,8 +9,6 @@
 //! - One leaf of `Derive::Transport::Extract::Record`; the parent module owns
 //!   the shared contract.
 
-use crate::Derive::Transport::Extract::Record::RpcRow::Struct as RpcRow;
-
 /// The generated Water RPC tables.
 #[derive(Debug, Clone, Default)]
 pub struct Struct {
@@ -26,3 +24,5 @@ pub struct Struct {
 	/// The `MainThread*Shape` gap rows.
 	pub Gaps:Vec<RpcRow>,
 }
+
+use crate::Derive::Transport::Extract::Record::RpcRow::Struct as RpcRow;

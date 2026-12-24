@@ -1,5 +1,21 @@
 //! # Build::Driver::Export::Distribution::Updater_Manifest: The updater manifest path for the configured tier, when a bundle root
 
+/// The updater manifest path for the configured tier, when a bundle root
+/// exists.
+pub(crate) fn Fn(Context:&Context) -> Option<PathBuf> {
+	let Level = Tier(Context);
+
+	let Candidates = [
+		Context.Root.join(format!("Element/Mountain/Target/{Level}/bundle")),
+		Context.Root.join(format!("Target/{Level}/bundle")),
+	];
+
+	Candidates
+		.iter()
+		.find(|Each| Each.is_dir())
+		.map(|Each| Each.join("updater").join("latest.json"))
+}
+
 use std::{collections::HashMap, path::PathBuf};
 use crate::Build::Driver::Procedure::{Handler::Type as Handler, Outcome::Struct as Outcome};
 
@@ -28,19 +44,3 @@ use crate::Build::Driver::Export::Hook::Verify::Fn as Verify;
 use crate::Build::Driver::Export::Hook::Settle::Fn as Settle;
 use crate::Build::Driver::Export::Pipeline::Handler_For::Fn as Handler_For;
 use crate::Build::Driver::Export::Pipeline::Run::Fn as Run;
-
-/// The updater manifest path for the configured tier, when a bundle root
-/// exists.
-pub(crate) fn Fn(Context:&Context) -> Option<PathBuf> {
-	let Level = Tier(Context);
-
-	let Candidates = [
-		Context.Root.join(format!("Element/Mountain/Target/{Level}/bundle")),
-		Context.Root.join(format!("Target/{Level}/bundle")),
-	];
-
-	Candidates
-		.iter()
-		.find(|Each| Each.is_dir())
-		.map(|Each| Each.join("updater").join("latest.json"))
-}

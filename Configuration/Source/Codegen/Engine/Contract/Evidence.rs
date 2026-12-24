@@ -9,16 +9,6 @@
 //!
 //! - Writes one receipt only; does not repair earlier receipts.
 
-use std::path::Path;
-
-use ::Identity::Digest;
-
-use crate::{
-	Derive::IPC::Project::Operation::Struct as Operation,
-	Knowledge::{Export, Record},
-	Runtime::Error::Result::Type,
-};
-
 /// Record what this run actually produced, in the Export database.
 pub fn Fn(
 	LandRoot:&Path,
@@ -54,3 +44,13 @@ pub fn Fn(
 
 	Ok(())
 }
+
+use std::path::Path;
+
+use ::Identity::Digest;
+
+use crate::{
+	Derive::IPC::Project::Operation::Struct as Operation,
+	Knowledge::{Export, Record},
+	Runtime::Error::Result::Type,
+};

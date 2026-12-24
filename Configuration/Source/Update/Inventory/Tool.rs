@@ -33,19 +33,6 @@
 //! `Fn` alone. `Inventory::Load::Fn` reads the two files, `Inventory::Inspect::Fn` asks the seam about
 //! every entry, and the rest are the four questions one install asks.
 
-use std::path::Path;
-
-use bbtree::unsync::BBTreeMap;
-
-use crate::{
-	Runtime::{
-		Command,
-		Error::{Enum, Result::Type},
-		Pool,
-	},
-	Update::Inventory::Require::{Kind, Package, Status, Struct},
-};
-
 pub mod Check;
 
 pub mod Install;
@@ -95,3 +82,16 @@ pub fn Fn(LandRoot:&Path, Provision:bool, DryRun:bool) -> Type<()> {
 		Count => Err(Enum::Refused(format!("{} tool(s) missing", Count))),
 	}
 }
+
+use std::path::Path;
+
+use bbtree::unsync::BBTreeMap;
+
+use crate::{
+	Runtime::{
+		Command,
+		Error::{Enum, Result::Type},
+		Pool,
+	},
+	Update::Inventory::Require::{Kind, Package, Status, Struct},
+};

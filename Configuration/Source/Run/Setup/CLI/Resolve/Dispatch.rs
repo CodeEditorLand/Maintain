@@ -1,19 +1,5 @@
 //! # Run::Setup::CLI::Resolve::Dispatch: Dispatch one run subcommand.
 
-use std::{collections::HashMap, path::PathBuf};
-
-use colored::Colorize;
-
-use crate::{
-	CLI::Run::Contract::{Argument::Struct, Verb::Enum as Verb},
-	Configuration,
-	Configuration::Profile::Struct as Profile,
-	Runtime::{
-		Command::Stream,
-		Error::{Enum, Result::Type},
-	},
-};
-
 /// Dispatch one run subcommand.
 pub(crate) fn Fn(
 	Argument:&Struct,
@@ -57,3 +43,17 @@ pub(crate) fn Fn(
 		},
 	}
 }
+
+use std::{collections::HashMap, path::PathBuf};
+
+use colored::Colorize;
+
+use crate::{
+	CLI::Run::Contract::{Argument::Struct, Verb::Enum as Verb},
+	Configuration,
+	Configuration::Profile::Struct as Profile,
+	Runtime::{
+		Command::Stream,
+		Error::{Enum, Result::Type},
+	},
+};

@@ -5,9 +5,6 @@
 //! - `Fn(Tokens, File, Events, Found)`: descend into the groups of a macro
 //!   token stream for `RequestCollector`.
 
-use crate::Derive::Channel::Project::Event;
-use crate::Derive::SkyChannel::Project::Emit;
-
 /// Descend into the groups of a macro token stream for `RequestCollector`.
 pub fn Fn(
 	Tokens:&proc_macro2::TokenStream,
@@ -34,3 +31,6 @@ pub fn Fn(
 		super::RequestMacroTokens::Fn(&Stream, File, Events, Found);
 	}
 }
+
+use crate::Derive::Channel::Project::Event;
+use crate::Derive::SkyChannel::Project::Emit;

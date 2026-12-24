@@ -39,10 +39,6 @@
 	clippy::unnecessary_lazy_evaluations
 )]
 
-use std::path::PathBuf;
-
-use LibraryMaintain::Derive::Track::{Extract, Project::Predicate};
-
 /// Read the real dispatcher and assert what it states.
 #[test]
 fn Dispatcher() {
@@ -120,3 +116,7 @@ fn Dispatcher() {
 		 claims table"
 	);
 }
+
+use std::path::PathBuf;
+
+use LibraryMaintain::Derive::Track::{Extract, Project::Predicate};

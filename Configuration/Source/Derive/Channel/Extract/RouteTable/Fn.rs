@@ -9,18 +9,6 @@
 //! - One leaf of `Derive::Channel::Extract::RouteTable`; the parent module owns
 //!   the shared contract.
 
-use std::path::{Path as StdPath, PathBuf};
-
-use crate::Derive::Channel::Extract::RouteTable::Aliases::Fn as Aliases;
-use crate::Derive::Channel::Extract::RouteTable::Const::Fn as Const;
-use crate::Derive::Channel::Extract::RouteTable::Constant::Fn as Constant;
-use crate::Derive::Channel::Extract::RouteTable::ParseModule::Fn as ParseModule;
-use crate::Derive::Channel::Extract::RouteTable::PathAttr::Fn as PathAttr;
-use crate::Derive::Channel::Extract::RouteTable::Predicates::Fn as Predicates;
-use crate::Derive::Channel::Extract::RouteTable::Swallows::Fn as Swallows;
-use crate::Derive::Channel::Extract::RouteTable::Tiers::Fn as Tiers;
-use crate::Derive::Channel::Project::{Alias, Predicate, Swallow, Tier};
-
 /// Read the route metadata from one Rust module.
 ///
 /// # Errors
@@ -105,3 +93,15 @@ pub fn Fn(
 		Swallows(&SwallowExpr, Path)?,
 	))
 }
+
+use std::path::{Path as StdPath, PathBuf};
+
+use crate::Derive::Channel::Extract::RouteTable::Aliases::Fn as Aliases;
+use crate::Derive::Channel::Extract::RouteTable::Const::Fn as Const;
+use crate::Derive::Channel::Extract::RouteTable::Constant::Fn as Constant;
+use crate::Derive::Channel::Extract::RouteTable::ParseModule::Fn as ParseModule;
+use crate::Derive::Channel::Extract::RouteTable::PathAttr::Fn as PathAttr;
+use crate::Derive::Channel::Extract::RouteTable::Predicates::Fn as Predicates;
+use crate::Derive::Channel::Extract::RouteTable::Swallows::Fn as Swallows;
+use crate::Derive::Channel::Extract::RouteTable::Tiers::Fn as Tiers;
+use crate::Derive::Channel::Project::{Alias, Predicate, Swallow, Tier};

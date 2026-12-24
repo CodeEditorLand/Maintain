@@ -11,10 +11,6 @@
 //!
 //! - Does not write or compare files; it validates the given text only.
 
-use std::path::Path;
-
-use crate::Runtime::Error::{Enum, Result::Type};
-
 /// Parse and type-check emitted TypeScript as if it were written at `At`.
 ///
 /// # Errors
@@ -32,3 +28,7 @@ pub fn Fn(Label:&str, At:&Path, Text:&str) -> Type<String> {
 
 	Ok(Text.to_string())
 }
+
+use std::path::Path;
+
+use crate::Runtime::Error::{Enum, Result::Type};

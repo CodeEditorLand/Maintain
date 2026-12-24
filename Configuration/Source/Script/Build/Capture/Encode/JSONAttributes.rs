@@ -1,17 +1,5 @@
 //! # Script::Build::Capture::Encode::JSONAttributes: The positional `key=value` pairs as OTLP attribute objects.
 
-use std::{fs, io::Read, path::Path};
-
-use bbtree::unsync::BBTreeMap;
-
-use crate::{
-	Codegen::Product,
-	Runtime::{
-		Command,
-		Error::{Enum, Result::Type},
-	},
-};
-
 /// The positional `key=value` pairs as OTLP attribute objects.
 pub(crate) fn Fn(Properties:&[String]) -> Type<String> {
 	let mut Out:Vec<String> = Vec::new();
@@ -33,3 +21,15 @@ pub(crate) fn Fn(Properties:&[String]) -> Type<String> {
 
 	Ok(Out.join(","))
 }
+
+use std::{fs, io::Read, path::Path};
+
+use bbtree::unsync::BBTreeMap;
+
+use crate::{
+	Codegen::Product,
+	Runtime::{
+		Command,
+		Error::{Enum, Result::Type},
+	},
+};

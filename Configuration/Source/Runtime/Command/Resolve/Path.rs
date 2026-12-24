@@ -1,7 +1,5 @@
 //! # Runtime::Command::Resolve::Path::Fn: the full path of a bare program on PATH
 
-use std::path::{Path as Std_Path, PathBuf};
-
 /// The full path of `Program` when it is a bare name found on `PATH`.
 pub fn Fn(Program:&str) -> Option<PathBuf> {
 	let Name = Std_Path::new(Program);
@@ -39,3 +37,5 @@ pub fn Fn(Program:&str) -> Option<PathBuf> {
 
 	None
 }
+
+use std::path::{Path as Std_Path, PathBuf};

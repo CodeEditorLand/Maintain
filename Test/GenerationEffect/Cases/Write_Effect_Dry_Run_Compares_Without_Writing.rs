@@ -1,10 +1,5 @@
 //! # Test::GenerationEffect::Cases::Write_Effect_Dry_Run_Compares_Without_Writing: A dry-run `Write` reports whether the bytes differ without creating the file.
 
-use LibraryMaintain::Codegen::Engine::Emit;
-
-use crate::Support::Scratch::Struct as Scratch;
-use crate::Support::Write_At::Fn as Write_At;
-
 #[test]
 fn Fn() {
 	let Scratch = Scratch::New("dry-write");
@@ -38,3 +33,8 @@ fn Fn() {
 
 	assert!(!Empty.exists(), "the empty dry run does not create the file");
 }
+
+use LibraryMaintain::Codegen::Engine::Emit;
+
+use crate::Support::Scratch::Struct as Scratch;
+use crate::Support::Write_At::Fn as Write_At;

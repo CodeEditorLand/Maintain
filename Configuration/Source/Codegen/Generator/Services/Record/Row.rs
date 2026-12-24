@@ -5,11 +5,6 @@
 //! - `Struct`: one `Services.d.ts` interface, bag or derived row: its name,
 //!   kind, doc, fact reference, derivation, members and bag keys.
 
-use super::BagKey::Struct as BagKey;
-use super::Derived::Struct as Derived;
-use super::FactRef::Struct as FactRef;
-use super::Member::Struct as Member;
-
 /// One `Services.d.ts` interface, bag or derived row.
 #[derive(Debug, Clone, serde::Deserialize, serde::Serialize)]
 pub struct Struct {
@@ -34,3 +29,8 @@ pub struct Struct {
 	/// The `CelServicesProbe` keys, in source order.
 	pub BagKeys:Vec<BagKey>,
 }
+
+use super::BagKey::Struct as BagKey;
+use super::Derived::Struct as Derived;
+use super::FactRef::Struct as FactRef;
+use super::Member::Struct as Member;

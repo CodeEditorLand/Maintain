@@ -9,8 +9,6 @@
 //!
 //! - Owns one `CLI::Verb::Enum` arm; the dispatcher is `CLI::Run::Contract::Dispatch::Fn`.
 
-use crate::Runtime::Error::Result::Type;
-
 /// Parse a graph file, validate it and print its digest.
 pub fn Fn(Path:Option<std::path::PathBuf>) -> Type<()> {
 	let Parsed = match Path {
@@ -98,3 +96,5 @@ pub fn Fn(Path:Option<std::path::PathBuf>) -> Type<()> {
 
 	Ok(())
 }
+
+use crate::Runtime::Error::Result::Type;

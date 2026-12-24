@@ -8,10 +8,6 @@
 //!
 //! - One leaf of `Derive::Discard::Extract`; the parent module owns the shared contract.
 
-use crate::Derive::Discard::Project::Record;
-
-use crate::Derive::Discard::Extract::First_Literal::Fn as First_Literal;
-
 /// Walk the argument group of one `Ack` call for a `Reason::New` literal.
 pub(crate) fn Fn(
 	Tokens:proc_macro2::TokenStream,
@@ -48,3 +44,7 @@ pub(crate) fn Fn(
 		Index += 1;
 	}
 }
+
+use crate::Derive::Discard::Project::Record;
+
+use crate::Derive::Discard::Extract::First_Literal::Fn as First_Literal;

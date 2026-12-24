@@ -9,8 +9,6 @@
 //!
 //! - One leaf of `Code::Lookup`; the parent module owns the shared contract.
 
-use std::path::Path;
-
 /// Find one schema declaration by exact name.
 pub(crate) fn Fn(
 	Store:&Path,
@@ -26,3 +24,5 @@ pub(crate) fn Fn(
 
 	Ok(None)
 }
+
+use std::path::Path;

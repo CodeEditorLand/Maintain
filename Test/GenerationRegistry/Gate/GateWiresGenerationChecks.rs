@@ -1,12 +1,5 @@
 //! # Test::GenerationRegistry::Gate::GateWiresGenerationChecks: `Gate::Fn` wires all four generation checks.
 
-use std::{
-	collections::BTreeSet,
-	path::{Path, PathBuf},
-};
-
-use LibraryMaintain::Gate;
-
 /// `Gate::Fn` wires all four generation checks.
 #[test]
 fn Fn() {
@@ -29,3 +22,10 @@ fn Fn() {
 		);
 	}
 }
+
+use std::{
+	collections::BTreeSet,
+	path::{Path, PathBuf},
+};
+
+use LibraryMaintain::Gate;

@@ -1,5 +1,8 @@
 //! # Run::Setup::Argument::Variable::DependencyEnvironmentVariable: The variable naming the dependency source.
 
+/// The variable naming the dependency source.
+pub(crate) const Const:&str = "Dependency";
+
 use std::path::PathBuf;
 
 use clap::Parser;
@@ -16,6 +19,3 @@ use crate::{
 		},
 	},
 };
-
-/// The variable naming the dependency source.
-pub(crate) const Const:&str = "Dependency";

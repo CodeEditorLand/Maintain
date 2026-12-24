@@ -1,20 +1,5 @@
 //! # Release::Bump::Edit::Commit: Write the document back, and report whether the text changed.
 
-use std::{
-	fs,
-	path::{Path, PathBuf},
-};
-
-use toml_edit::{DocumentMut, Item, Table, Value, value};
-
-use crate::{
-	Release::Member::Struct,
-	Runtime::{
-		Error::{Enum, Result::Type},
-		Pool,
-	},
-};
-
 /// Write the document back, and report whether the text changed.
 pub(crate) fn Fn(At:&Path, Before:&str, Document:&DocumentMut) -> Type<bool> {
 	let Next = Document.to_string();
@@ -29,3 +14,18 @@ pub(crate) fn Fn(At:&Path, Before:&str, Document:&DocumentMut) -> Type<bool> {
 
 	Ok(true)
 }
+
+use std::{
+	fs,
+	path::{Path, PathBuf},
+};
+
+use toml_edit::{DocumentMut, Item, Table, Value, value};
+
+use crate::{
+	Release::Member::Struct,
+	Runtime::{
+		Error::{Enum, Result::Type},
+		Pool,
+	},
+};

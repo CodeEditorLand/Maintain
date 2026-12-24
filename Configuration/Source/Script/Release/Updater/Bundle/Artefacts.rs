@@ -1,15 +1,5 @@
 //! # Script::Release::Updater::Bundle::Artefacts: The host's updater artefacts below one bundle root, sorted.
 
-use std::{
-	fs,
-	path::{Path, PathBuf},
-};
-
-use crate::Runtime::{
-	Command,
-	Error::{Enum, Result::Type},
-};
-
 /// The host's updater artefacts below one bundle root, sorted.
 pub(crate) fn Fn(Bundle:&Path) -> Type<Vec<PathBuf>> {
 	let mut Files:Vec<PathBuf> = Vec::new();
@@ -74,3 +64,13 @@ pub(crate) fn Fn(Bundle:&Path) -> Type<Vec<PathBuf>> {
 
 	Ok(Files)
 }
+
+use std::{
+	fs,
+	path::{Path, PathBuf},
+};
+
+use crate::Runtime::{
+	Command,
+	Error::{Enum, Result::Type},
+};

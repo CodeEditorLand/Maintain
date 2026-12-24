@@ -19,10 +19,6 @@
 //! - Does not validate `Name` or the workbench, and leaves the `"Workbench"`
 //!   key inside the copied environment map.
 
-use std::collections::HashMap;
-
-use crate::Run::Setup::Profile::Model::Entry::Struct as Profile;
-
 /// Build a profile from a name and an environment map.
 pub fn Fn(Name:&str, EnvironmentVariables:HashMap<String, String>) -> Profile {
 	Profile {
@@ -37,3 +33,7 @@ pub fn Fn(Name:&str, EnvironmentVariables:HashMap<String, String>) -> Profile {
 		RunConfig:None,
 	}
 }
+
+use std::collections::HashMap;
+
+use crate::Run::Setup::Profile::Model::Entry::Struct as Profile;

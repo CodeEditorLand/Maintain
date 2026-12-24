@@ -9,8 +9,6 @@
 //!
 //! - Owns one `CLI::Verb::Enum` arm; the dispatcher is `CLI::Run::Contract::Dispatch::Fn`.
 
-use crate::Runtime::Error::Result::Type;
-
 /// Parse an assembly file and print its digest.
 pub fn Fn(Path:Option<std::path::PathBuf>) -> Type<()> {
 	match Path {
@@ -81,3 +79,5 @@ pub fn Fn(Path:Option<std::path::PathBuf>) -> Type<()> {
 
 	Ok(())
 }
+
+use crate::Runtime::Error::Result::Type;

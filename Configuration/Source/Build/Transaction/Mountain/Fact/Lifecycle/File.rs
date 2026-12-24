@@ -1,5 +1,8 @@
 //! # Build::Transaction::Mountain::Fact::Lifecycle::File: The generated file in `Generated()`.
 
+/// The generated file in `Generated()`.
+pub(crate) const Const:&str = "Lifecycle.rs";
+
 use std::path::{Path, PathBuf};
 
 use Compositional::Build::Build::Struct as Build;
@@ -17,6 +20,3 @@ use crate::Build::Transaction::Mountain::Pipeline::Generated::Fn as Generated;
 use crate::Build::Transaction::Mountain::Pipeline::Out::Fn as Out;
 use crate::Build::Transaction::Mountain::Pipeline::Require_Fact::Fn as Require_Fact;
 use crate::Build::Transaction::Mountain::Pipeline::Run::Fn as Run;
-
-/// The generated file in `Generated()`.
-pub(crate) const Const:&str = "Lifecycle.rs";

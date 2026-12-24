@@ -1,7 +1,5 @@
 //! # Runtime::Command::Limit::Wait: wait for one child, killing it once the deadline passes
 
-use crate::Runtime::Error::{Enum, Result::Type};
-
 /// Wait for one child, killing it once the deadline passes; zero waits without
 /// a deadline.
 pub(super) fn Fn(
@@ -47,3 +45,5 @@ pub(super) fn Fn(
 		std::thread::sleep(std::time::Duration::from_millis(25));
 	}
 }
+
+use crate::Runtime::Error::{Enum, Result::Type};

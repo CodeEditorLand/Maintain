@@ -34,10 +34,6 @@
 	clippy::unnecessary_lazy_evaluations
 )]
 
-use std::path::PathBuf;
-
-use LibraryMaintain::Derive::Runtime::{Extract, Resolve};
-
 /// The cache states a patch, and the pin is not it.
 #[test]
 fn ResolvesPinnedRuntime() {
@@ -80,3 +76,7 @@ fn ResolvesPinnedRuntime() {
 		"the version actually held is satisfied"
 	);
 }
+
+use std::path::PathBuf;
+
+use LibraryMaintain::Derive::Runtime::{Extract, Resolve};

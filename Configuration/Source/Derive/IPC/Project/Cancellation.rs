@@ -13,11 +13,11 @@
 //! - Describes this call site only, not the protocol family.
 //! - Does not name the token parameter or describe cancellation semantics.
 
-use serde::{Deserialize, Serialize};
-
 /// Whether one call site carries a cancellation token.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct Struct {
 	/// Whether a parameter's type names a cancellation token.
 	pub ExplicitToken:bool,
 }
+
+use serde::{Deserialize, Serialize};

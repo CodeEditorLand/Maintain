@@ -1,7 +1,5 @@
 //! # Knowledge::Workaround::Fn: write the declared workaround rows and their obligation causes
 
-use std::path::Path;
-
 /// Write the declared workaround rows and their obligation causes into the
 /// store and report how many of each were written.
 ///
@@ -28,3 +26,5 @@ pub fn Fn(Store:&Path) -> Result<(usize, usize), String> {
 		Obligation_Count,
 	))
 }
+
+use std::path::Path;

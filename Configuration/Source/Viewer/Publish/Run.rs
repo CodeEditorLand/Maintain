@@ -1,17 +1,5 @@
 //! # Viewer::Publish::Run: build the image `Publish` projected and start it
 
-use std::path::Path;
-
-use Evidential::Record::Word::Enum::Enum as Word;
-
-use crate::Runtime::{Command::Run, Report};
-
-use super::Assets::{
-	Directory::Const as Directory,
-	Name::Const as Name,
-	Tag::Const as Tag,
-};
-
 /// Build the image `Publish` projected and start it.
 pub fn Fn(LandRoot:&Path) -> Result<(), String> {
 	let At = LandRoot.join(Directory);
@@ -126,3 +114,15 @@ pub fn Fn(LandRoot:&Path) -> Result<(), String> {
 
 	Ok(())
 }
+
+use std::path::Path;
+
+use Evidential::Record::Word::Enum::Enum as Word;
+
+use crate::Runtime::{Command::Run, Report};
+
+use super::Assets::{
+	Directory::Const as Directory,
+	Name::Const as Name,
+	Tag::Const as Tag,
+};

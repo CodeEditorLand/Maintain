@@ -1,11 +1,5 @@
 //! # Test::Knowledge::RoundTrip::Cases::RoundTrip: Write, close, reopen, read.
 
-use std::path::PathBuf;
-
-use ::Identity::Profile;
-use LibraryMaintain::Knowledge::{Database, Identity, Reader, Record, Scope};
-use Tabular::Storage::Table;
-
 /// Write, close, reopen, read.
 #[test]
 fn Fn() {
@@ -64,3 +58,9 @@ fn Fn() {
 
 	let _ = std::fs::remove_file(&Root);
 }
+
+use std::path::PathBuf;
+
+use ::Identity::Profile;
+use LibraryMaintain::Knowledge::{Database, Identity, Reader, Record, Scope};
+use Tabular::Storage::Table;

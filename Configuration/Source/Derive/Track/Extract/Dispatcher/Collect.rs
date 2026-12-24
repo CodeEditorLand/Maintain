@@ -11,10 +11,6 @@
 //! - One leaf of `Derive::Track::Extract::Dispatcher`; the parent module owns
 //!   the shared contract.
 
-use syn::{Expr, Stmt};
-
-use crate::Derive::Track::Extract::Dispatcher::Collect_Else::Fn as Collect_Else;
-
 /// Collect the `Try!`/`TryDeclining!` names in one statement list, descending
 /// into the generated `if` branch that selects a domain through
 /// `EffectClaims::Domain`.
@@ -59,3 +55,7 @@ pub(crate) fn Fn(
 
 	Ok(())
 }
+
+use syn::{Expr, Stmt};
+
+use crate::Derive::Track::Extract::Dispatcher::Collect_Else::Fn as Collect_Else;

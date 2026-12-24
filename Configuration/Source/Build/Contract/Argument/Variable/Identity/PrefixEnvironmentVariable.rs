@@ -1,5 +1,8 @@
 //! # Build::Contract::Argument::Variable::Identity::PrefixEnvironmentVariable: The variable naming the bundle identifier prefix.
 
+/// The variable naming the bundle identifier prefix.
+pub(crate) const Const:&str = "MOUNTAIN_BUNDLE_ID_PREFIX";
+
 use clap::Parser;
 
 use crate::Build::{
@@ -29,6 +32,3 @@ use crate::Build::Contract::Argument::Variable::Build::CargoFeaturesEnvironmentV
 use crate::Build::Contract::Argument::Variable::Build::DependencyEnvironmentVariable::Const as DependencyEnvironmentVariable;
 use crate::Build::Contract::Argument::Variable::Node::NodeEnvironmentVariable::Const as NodeEnvironmentVariable;
 use crate::Build::Contract::Argument::Variable::Node::NodeVersionEnvironmentVariable::Const as NodeVersionEnvironmentVariable;
-
-/// The variable naming the bundle identifier prefix.
-pub(crate) const Const:&str = "MOUNTAIN_BUNDLE_ID_PREFIX";

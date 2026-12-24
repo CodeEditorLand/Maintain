@@ -19,10 +19,6 @@
 //! Implementation detail: `True::Fn` and `ReloadPort::Fn` are the two serde defaults
 //! this struct's own fields read, and no other definition calls them.
 
-use std::collections::HashMap;
-
-use serde::{Deserialize, Serialize};
-
 pub mod ReloadPort;
 
 pub mod True;
@@ -46,3 +42,7 @@ pub struct Struct {
 	#[serde(rename = "features", default)]
 	pub Features:Option<HashMap<String, bool>>,
 }
+
+use std::collections::HashMap;
+
+use serde::{Deserialize, Serialize};

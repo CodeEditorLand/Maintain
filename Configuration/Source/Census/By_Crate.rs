@@ -10,10 +10,6 @@
 //! - Only directories holding a `Cargo.toml` under `Element` or `Substrate` are
 //!   reported.
 
-use std::{fs, path::Path};
-
-use super::Report::Struct;
-
 /// Count each crate below `Element/*` and `Substrate/*` under `Root`.
 ///
 /// # Errors
@@ -54,3 +50,7 @@ pub fn Fn(Root:&Path) -> Result<Vec<(String, Struct)>, String> {
 
 	Ok(Out)
 }
+
+use std::{fs, path::Path};
+
+use super::Report::Struct;

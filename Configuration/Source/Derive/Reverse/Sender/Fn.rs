@@ -9,17 +9,6 @@
 //! - One leaf of `Derive::Reverse::Sender`; the parent module owns the shared
 //!   contract.
 
-use std::{
-	collections::BTreeMap,
-	path::{Path, PathBuf},
-};
-
-use crate::Derive::Reverse::Sender::Scan::Markers::Const as Markers;
-use crate::Derive::Reverse::Sender::Scan::Mountain::Const as Mountain;
-use crate::Derive::Reverse::Sender::Scan::Relative::Fn as Relative;
-use crate::Derive::Reverse::Sender::Scan::Walk::Fn as Walk;
-use crate::Runtime::Error::{Enum, Result::Type};
-
 /// Witness every requested reverse key in the Mountain sender files.
 ///
 /// # Errors
@@ -70,3 +59,14 @@ pub fn Fn(
 
 	Ok(Out)
 }
+
+use std::{
+	collections::BTreeMap,
+	path::{Path, PathBuf},
+};
+
+use crate::Derive::Reverse::Sender::Scan::Markers::Const as Markers;
+use crate::Derive::Reverse::Sender::Scan::Mountain::Const as Mountain;
+use crate::Derive::Reverse::Sender::Scan::Relative::Fn as Relative;
+use crate::Derive::Reverse::Sender::Scan::Walk::Fn as Walk;
+use crate::Runtime::Error::{Enum, Result::Type};

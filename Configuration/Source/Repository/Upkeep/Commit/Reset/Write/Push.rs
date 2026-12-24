@@ -17,10 +17,6 @@
 //! branch is force-pushed rather than merged, and one repository's fork must
 //! not end the reset of the tree.
 
-use Evidential::Record::Word::Enum::Enum as Word;
-
-use crate::Runtime::Report;
-
 /// Force the branch onto `Source`, reporting a refusal rather than failing.
 pub fn Fn(Handle:&git2::Repository, Name:&str) {
 	match crate::Repository::RemoteAccess::Access::Remote::Push::Fn(
@@ -39,3 +35,7 @@ pub fn Fn(Handle:&git2::Repository, Name:&str) {
 		},
 	}
 }
+
+use Evidential::Record::Word::Enum::Enum as Word;
+
+use crate::Runtime::Report;

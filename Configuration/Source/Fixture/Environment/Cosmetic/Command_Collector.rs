@@ -10,8 +10,6 @@
 //! - Recognises `registerCommand`, `ApiCommand`, `*_ID`/`*COMMAND_ID`
 //!   declarations and `id`/`ID` properties; other command shapes are ignored.
 
-use bbtree::unsync::BBTreeMap;
-
 pub mod Is_Register;
 
 pub mod Looks;
@@ -28,3 +26,5 @@ pub struct Struct<'a> {
 
 	pub Consts:BBTreeMap<String, String>,
 }
+
+use bbtree::unsync::BBTreeMap;

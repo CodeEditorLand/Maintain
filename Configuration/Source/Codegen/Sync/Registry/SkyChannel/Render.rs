@@ -14,16 +14,6 @@
 //!   `Codegen::Engine::Table::Validate`.
 //! - `MUST NOT` write; the caller owns the dry-run and write decision.
 
-use Syntactic::TypeScript::{
-	Machine::Entry::Run,
-	Model::Value::Enum as Value,
-};
-
-use crate::{
-	Derive::SkyChannel::Project::Channel,
-	Runtime::Error::{Enum, Result::Type},
-};
-
 /// Render the Sky channel mirror as TypeScript.
 pub fn Fn(Found:&[Channel::Struct]) -> Type<String> {
 	let Rows:Vec<Value> = Found
@@ -61,3 +51,13 @@ pub fn Fn(Found:&[Channel::Struct]) -> Type<String> {
 
 	crate::Codegen::Engine::Table::Validate::Fn("SkyChannels", &Rendered)
 }
+
+use Syntactic::TypeScript::{
+	Machine::Entry::Run,
+	Model::Value::Enum as Value,
+};
+
+use crate::{
+	Derive::SkyChannel::Project::Channel,
+	Runtime::Error::{Enum, Result::Type},
+};

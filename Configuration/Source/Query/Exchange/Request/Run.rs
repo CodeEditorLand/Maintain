@@ -1,20 +1,5 @@
 //! # Query::Exchange::Request::Run: read one request from stdin and answer it on stdout
 
-use std::{
-	io::{Read, Write},
-	path::Path,
-};
-
-use Intake::{
-	Contract::Limit::Const as Limit,
-	Record::Request::Enum as Request,
-};
-
-use crate::Runtime::Error::Result::Type;
-
-use super::super::Contract::Error::Fn as Error;
-use super::Execute::Fn as Execute;
-
 /// Read one request from stdin and answer it on stdout.
 ///
 /// # Errors
@@ -52,3 +37,18 @@ pub fn Fn(Editor:&Path, Pin:&str, Store:&Path) -> Type<()> {
 
 	writeln!(Out).map_err(Error)
 }
+
+use std::{
+	io::{Read, Write},
+	path::Path,
+};
+
+use Intake::{
+	Contract::Limit::Const as Limit,
+	Record::Request::Enum as Request,
+};
+
+use crate::Runtime::Error::Result::Type;
+
+use super::super::Contract::Error::Fn as Error;
+use super::Execute::Fn as Execute;

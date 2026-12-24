@@ -1,5 +1,8 @@
 //! # Build::Transaction::Mountain::Fact::EffectClaims::File: The generated file in `Generated()`.
 
+/// The generated file in `Generated()`.
+pub(crate) const Const:&str = "EffectClaims.rs";
+
 use std::collections::BTreeMap;
 
 use std::path::{Path, PathBuf};
@@ -17,6 +20,3 @@ use crate::Build::Transaction::Mountain::Pipeline::Emit_Route_Features::Fn as Em
 use crate::Build::Transaction::Mountain::Pipeline::Generated::Fn as Generated;
 use crate::Build::Transaction::Mountain::Pipeline::Out::Fn as Out;
 use crate::Build::Transaction::Mountain::Pipeline::Run::Fn as Run;
-
-/// The generated file in `Generated()`.
-pub(crate) const Const:&str = "EffectClaims.rs";

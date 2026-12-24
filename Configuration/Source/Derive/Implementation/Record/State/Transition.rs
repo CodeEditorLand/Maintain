@@ -8,8 +8,6 @@
 //!
 //! - One leaf of `Derive::Implementation::Record::State`; the parent module owns the shared contract.
 
-use serde::{Deserialize, Serialize};
-
 /// One state-machine transition.
 #[derive(Clone, Serialize)]
 pub struct Struct {
@@ -25,3 +23,5 @@ pub struct Struct {
 	/// The guard the transition requires.
 	pub Guard:String,
 }
+
+use serde::{Deserialize, Serialize};

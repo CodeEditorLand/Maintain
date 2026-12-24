@@ -11,16 +11,6 @@
 //! - One leaf of `Intake::Record::Client`; the parent module owns the shared
 //!   contract.
 
-use std::io::Write;
-use std::process::{Command, Stdio};
-
-use crate::Contract::Limit::Const as Limit;
-use crate::Contract::Result::Type as Result;
-use crate::Record::Reply::Enum as Reply;
-use crate::Record::Request::Enum as Request;
-
-use super::Struct;
-
 impl Struct {
 	/// Send one request to the host tool and return its reply.
 	///
@@ -132,3 +122,13 @@ impl Struct {
 		}
 	}
 }
+
+use std::io::Write;
+use std::process::{Command, Stdio};
+
+use crate::Contract::Limit::Const as Limit;
+use crate::Contract::Result::Type as Result;
+use crate::Record::Reply::Enum as Reply;
+use crate::Record::Request::Enum as Request;
+
+use super::Struct;

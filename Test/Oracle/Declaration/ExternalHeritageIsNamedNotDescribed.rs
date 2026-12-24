@@ -1,9 +1,5 @@
 //! # Test::Oracle::Declaration::ExternalHeritageIsNamedNotDescribed: Assert external heritage names are recorded and reported as unresolved.
 
-use std::path::Path;
-
-use LibraryMaintain::Oracle;
-
 /// Assert external heritage names are recorded and reported as unresolved.
 #[test]
 fn Fn() {
@@ -22,3 +18,7 @@ fn Fn() {
 		&"heritage IDisposable not declared in this file".to_string()
 	));
 }
+
+use std::path::Path;
+
+use LibraryMaintain::Oracle;

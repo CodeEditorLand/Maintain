@@ -9,8 +9,6 @@
 //!
 //! - Owns one `CLI::Verb::Enum` arm; the dispatcher is `CLI::Run::Contract::Dispatch::Fn`.
 
-use crate::Runtime::{Error::Result::Type, Root};
-
 /// Poll the store: what has been published, for one Element or all.
 pub fn Fn(
 	Element:Option<String>,
@@ -86,3 +84,5 @@ pub fn Fn(
 
 	Ok(())
 }
+
+use crate::Runtime::{Error::Result::Type, Root};

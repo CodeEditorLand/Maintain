@@ -8,8 +8,6 @@
 //!
 //! - One leaf of `Derive::Editor::Project::Contract`; the parent module owns the shared contract.
 
-use serde::{Deserialize, Serialize};
-
 /// One byte range in the source that was parsed.
 ///
 /// A projection that names a member without saying where it is cannot be
@@ -24,3 +22,5 @@ pub struct Struct {
 	/// One past its last byte.
 	pub End:u32,
 }
+
+use serde::{Deserialize, Serialize};

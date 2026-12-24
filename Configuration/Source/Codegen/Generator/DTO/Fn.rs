@@ -19,14 +19,6 @@
 //! - A serde-tagged data enum is declared as the union of its payload types;
 //!   the discriminant key stays with the Rust serde attribute.
 
-use std::{
-	fmt::Write as _,
-	path::Path,
-};
-
-use crate::Derive::DTO::Model::Family_Model::Struct as Family_Model;
-use crate::Runtime::Error::{Enum, Result::Type};
-
 /// Emit the generated Sky DTO declarations and Mountain DTO aliases.
 ///
 /// # Errors
@@ -81,3 +73,11 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> Type<bool> {
 
 	Ok(Changed)
 }
+
+use std::{
+	fmt::Write as _,
+	path::Path,
+};
+
+use crate::Derive::DTO::Model::Family_Model::Struct as Family_Model;
+use crate::Runtime::Error::{Enum, Result::Type};

@@ -1,5 +1,15 @@
 //! # Build::Resolution::Route::Table::Tables: The parsed Route record tables.
 
+/// The parsed Route record tables.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct Struct {
+	pub Presets:Vec<Preset>,
+
+	pub Profiles:Vec<Profile>,
+
+	pub Overlays:Vec<Overlay>,
+}
+
 use std::{path::Path, sync::OnceLock};
 use crate::Runtime::Error::{Enum, Result::Type};
 
@@ -39,13 +49,3 @@ use crate::Build::Resolution::Route::Overlay::All_Overlays::Fn as All_Overlays;
 use crate::Build::Resolution::Route::Output::Env_Pairs::Fn as Env_Pairs;
 use crate::Build::Resolution::Route::Output::Summary::Fn as Summary;
 use crate::Build::Resolution::Route::Parse::Tables::Fn as Tables;
-
-/// The parsed Route record tables.
-#[derive(Debug, Clone, PartialEq, Eq)]
-pub struct Struct {
-	pub Presets:Vec<Preset>,
-
-	pub Profiles:Vec<Profile>,
-
-	pub Overlays:Vec<Overlay>,
-}

@@ -8,13 +8,6 @@
 //!   `Hosted::Text::Builder::Struct`.
 //! - `MUST NOT` write; the caller owns the dry-run and write decision.
 
-use crate::{
-	Derive::Discard::Project::Record,
-	Runtime::Error::{Enum, Result::Type},
-};
-
-use super::Catalog::Struct as Catalog;
-
 /// Render the discard vocabulary as tab-indented JSON.
 pub fn Fn(Found:&[Record::Struct]) -> Type<String> {
 	let Document = Catalog {
@@ -32,3 +25,10 @@ pub fn Fn(Found:&[Record::Struct]) -> Type<String> {
 
 	Ok(Builder.Finish())
 }
+
+use crate::{
+	Derive::Discard::Project::Record,
+	Runtime::Error::{Enum, Result::Type},
+};
+
+use super::Catalog::Struct as Catalog;

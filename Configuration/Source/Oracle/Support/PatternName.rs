@@ -9,11 +9,6 @@
 //!
 //! - One leaf of `Oracle::Support`; the parent module owns the shared contract.
 
-use oxc_ast::ast::BindingPattern;
-use oxc_span::GetSpan;
-
-use crate::Oracle::Support::Slice::Fn as Slice;
-
 /// A binding pattern's name, or its source text when it is not an identifier.
 pub(crate) fn Fn(Text:&str, Pattern:&BindingPattern) -> String {
 	match Pattern {
@@ -22,3 +17,8 @@ pub(crate) fn Fn(Text:&str, Pattern:&BindingPattern) -> String {
 		_ => Slice(Text, Pattern.span()).to_string(),
 	}
 }
+
+use oxc_ast::ast::BindingPattern;
+use oxc_span::GetSpan;
+
+use crate::Oracle::Support::Slice::Fn as Slice;

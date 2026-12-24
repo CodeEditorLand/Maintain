@@ -9,10 +9,6 @@
 //! - One leaf of `Derive::Reverse::Protocol`; the parent module owns the shared
 //!   contract.
 
-use std::collections::{BTreeMap, BTreeSet};
-
-use crate::Derive::Reverse::Protocol::Struct::Struct;
-
 /// Build the ext-host protocol index from the Rest fact rows.
 ///
 /// # Errors
@@ -96,3 +92,7 @@ pub fn Fn(
 
 	if Errors.is_empty() { Ok(Out) } else { Err(Errors) }
 }
+
+use std::collections::{BTreeMap, BTreeSet};
+
+use crate::Derive::Reverse::Protocol::Struct::Struct;
