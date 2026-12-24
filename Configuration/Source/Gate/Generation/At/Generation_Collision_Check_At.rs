@@ -1,0 +1,68 @@
+//! # Gate::Generation::At::Generation_Collision_Check_At: The generation collision check at an explicit root: one producer per output
+//!
+//! ## Contract
+//!
+//! - `Fn`: The generation collision check at an explicit root: one producer per output
+//!
+//! ## Limits
+//!
+//! - One leaf of `Gate::Generation::At`; the parent module owns the shared contract.
+
+use std::{
+	collections::{BTreeMap, BTreeSet},
+	path::{Path, PathBuf},
+};
+
+/// The generation collision check at an explicit root: one producer per output
+/// path or section; report-mode findings are validated but do not fail.
+pub fn Fn(LandRoot:&Path) -> Result<(), String> {
+	let Ledger = crate::Gate::Generation::Discover::Generation_Read::Fn(LandRoot)?;
+
+	for Finding in &Ledger.Findings {
+		if Finding.ID.is_empty() || Finding.Detail.is_empty() {
+			return Err(format!(
+				"generation finding `{}` must have an ID and Detail",
+				Finding.ID
+			));
+		}
+
+		if Finding.Mode != "Report" {
+			return Err(format!(
+				"generation finding `{}` has mode `{}`, expected `Report`",
+				Finding.ID, Finding.Mode
+			));
+		}
+
+		for Writer in &Finding.Writers {
+			if !Ledger.Generators.iter().any(|Row| Row.ID == *Writer) {
+				return Err(format!(
+					"generation finding `{}` names unknown writer `{Writer}`",
+					Finding.ID
+				));
+			}
+		}
+	}
+
+	let mut Seen:BTreeMap<&str, &str> = BTreeMap::new();
+
+	for Row in &Ledger.Generators {
+		if Row.Status == "Retired" {
+			continue;
+		}
+
+		for Output in &Row.Outputs {
+			if let Some(Previous) =
+				Seen.insert(Output.as_str(), Row.ID.as_str())
+			{
+				if !Ledger.Overlaps.iter().any(|Each| Each == Output) {
+					return Err(format!(
+						"generation output `{Output}` has two producers: \
+						 `{Previous}` and `{}`",
+						Row.ID
+					));
+				}
+			}
+		}
+	}
+
+	Ok(())
