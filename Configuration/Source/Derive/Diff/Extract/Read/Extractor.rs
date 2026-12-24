@@ -1,0 +1,14 @@
+//! # Derive::Diff::Extract::Read::Extractor: The realization selection pass.
+//!
+//! ## Contract
+//!
+//! - `Struct`: The realization selection pass.
+//!
+//! ## Limits
+//!
+//! - One leaf of `Derive::Diff::Extract::Read`; the parent module owns the shared contract.
+
+/// The realization selection pass.
+pub(crate) struct Struct;
+
+pub mod ImplVisit;
