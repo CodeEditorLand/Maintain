@@ -1,0 +1,18 @@
+//! # Script::Build::Capture::Encode::Quote: One string as a JSON string literal.
+
+use std::{fs, io::Read, path::Path};
+
+use bbtree::unsync::BBTreeMap;
+
+use crate::{
+	Codegen::Product,
+	Runtime::{
+		Command,
+		Error::{Enum, Result::Type},
+	},
+};
+
+/// One string as a JSON string literal.
+pub(crate) fn Fn(Value:&str) -> String {
+	M!(Take_Ok_Or(serde_json::to_string(Value), Quoted, _, "\"\"".to_string()))
+}
