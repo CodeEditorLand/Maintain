@@ -2,8 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - `Tables` parses the Route record owned by
-//!   `Element/Mountain/Configuration/Source/Route.rs`: 23 `PRESETS`, 39
+//! - `Tables` parses the Route record tables under
+//!   `Element/Mountain/Configuration/Source/Route/Table/`: 23 `PRESETS`, 39
 //!   `PROFILES`, 13 `OVERLAYS`.
 //! - Every profile declared in `Land/.vscode/land-config.json` is mapped by
 //!   `PROFILES` (none discarded; `oxc-bundle`/`swc-bundle` are in Mountain's

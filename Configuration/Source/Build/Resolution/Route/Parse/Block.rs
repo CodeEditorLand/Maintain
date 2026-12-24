@@ -10,7 +10,6 @@ use crate::Build::Resolution::Route::Table::Overlay::Struct as Overlay;
 use crate::Build::Resolution::Route::Table::Tables::Struct as Tables;
 use crate::Build::Resolution::Route::Table::Route_Row::Struct as Route_Row;
 use crate::Build::Resolution::Route::Table::Overlay_Row::Struct as Overlay_Row;
-use crate::Build::Resolution::Route::Parse::RECORD::Const as RECORD;
 use crate::Build::Resolution::Route::Parse::EXTRA_PROFILES::Const as EXTRA_PROFILES;
 use crate::Build::Resolution::Route::Parse::Strip_Comments::Fn as Strip_Comments;
 use crate::Build::Resolution::Route::Parse::Entries::Fn as Entries;
@@ -40,18 +39,21 @@ use crate::Build::Resolution::Route::Output::Env_Pairs::Fn as Env_Pairs;
 use crate::Build::Resolution::Route::Output::Summary::Fn as Summary;
 use crate::Build::Resolution::Route::Parse::Tables::Fn as Tables;
 
-/// Extract the `= [ ... ];` block after a `pub const <Name>` marker.
-pub(crate) fn Fn(Source:&str, Name:&str) -> Type<String> {
+/// Extract the `= [ ... ];` block after a `pub const <Name>` marker in `File`.
+pub(crate) fn Fn(Source:&str, Name:&str, File:&Path) -> Type<String> {
 	let Marker = format!("pub const {Name}:");
 
 	let At = Source.find(&Marker).ok_or_else(|| {
-		Enum::Refused(format!("{RECORD}: missing table {Name}"))
+		Enum::Refused(format!("{}: missing table {Name}", File.display()))
 	})?;
 
 	let Rest = &Source[At..];
 
 	let Start = Rest.find("= [").ok_or_else(|| {
-		Enum::Refused(format!("{RECORD}: table {Name} has no `= [`"))
+		Enum::Refused(format!(
+			"{}: table {Name} has no `= [`",
+			File.display()
+		))
 	})?;
 
 	let Body = &Rest[Start + 3..];
@@ -79,7 +81,10 @@ pub(crate) fn Fn(Source:&str, Name:&str) -> Type<String> {
 	}
 
 	let End = End.ok_or_else(|| {
-		Enum::Refused(format!("{RECORD}: table {Name} is not closed"))
+		Enum::Refused(format!(
+			"{}: table {Name} is not closed",
+			File.display()
+		))
 	})?;
 
 	Ok(Body[..End].to_string())

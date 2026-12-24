@@ -1,4 +1,4 @@
-//! # Build::Resolution::Route::Parse::RECORD: The single Route record source file, relative to the Land root.
+//! # Build::Resolution::Route::Parse::RECORD: The Route record table directory, relative to the Land root.
 
 use std::{path::Path, sync::OnceLock};
 use crate::Runtime::Error::{Enum, Result::Type};
@@ -40,5 +40,6 @@ use crate::Build::Resolution::Route::Output::Env_Pairs::Fn as Env_Pairs;
 use crate::Build::Resolution::Route::Output::Summary::Fn as Summary;
 use crate::Build::Resolution::Route::Parse::Tables::Fn as Tables;
 
-/// The single Route record source file, relative to the Land root.
-pub const Const:&str = "Element/Mountain/Configuration/Source/Route.rs";
+/// The Route record table directory, relative to the Land root. The authored
+/// tables live in `Presets.rs`, `Profiles.rs`, and `Overlays.rs` under it.
+pub const Const:&str = "Element/Mountain/Configuration/Source/Route/Table";
