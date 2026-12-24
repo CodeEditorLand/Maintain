@@ -12,7 +12,7 @@
 //!
 //! ## Limits
 //!
-//! - Checks containment, not byte equality; `Eliminate::Emit::Write` formats
+//! - Checks containment, not byte equality; `Eliminate::Stage::Emit::Write` formats
 //!   the generated module, so the assertion is on row fields.
 //!
 //! Because: the Mountain build regenerates the module from the fact; this test

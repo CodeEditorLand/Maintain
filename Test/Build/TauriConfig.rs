@@ -12,7 +12,7 @@
 //! ## Limits
 //!
 //! - Checks containment of the selected consts, not byte equality;
-//!   `Eliminate::Emit::Write` formats the generated module.
+//!   `Eliminate::Stage::Emit::Write` formats the generated module.
 //!
 //! Because: the Mountain build regenerates the module from the fact; this test
 //! pins that the stored projection still reflects the current fact.
@@ -36,65 +36,8 @@
 	clippy::unnecessary_lazy_evaluations
 )]
 
-use std::path::PathBuf;
+#[path = "TauriConfig/Cases.rs"]
+pub mod Cases;
 
-/// The selected dotted key and the Rust const name emitted for it.
-const Selected:&[(&str, &str)] = &[
-	("identifier", "Identifier"),
-	("productName", "ProductName"),
-	("version", "Version"),
-	("bundle.externalBin[0]", "ExternalBinNode"),
-];
-
-/// The generated module carries every selected fact row with its origin.
-#[test]
-fn GeneratedTauriConfigMatchesTheFact() {
-	let Root = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../..");
-
-	let FactAt = Root.join("Element/Rest/Generated/Fact/tauriConfig.json");
-
-	let GenAt = Root
-		.join("Element/Mountain/Configuration/Generated/Rest/TauriConfig.rs");
-
-	let Text = match std::fs::read_to_string(&FactAt) {
-		Ok(Text) => Text,
-
-		Err(_) => {
-			println!("NotEvaluated: {} missing", FactAt.display());
-
-			return;
-		},
-	};
-
-	let Rows:Vec<Common::TauriConfig::Row::Row> =
-		serde_json::from_str(&Text).expect("the fact parses");
-
-	assert!(!Rows.is_empty(), "the fact carries rows");
-
-	let Generated =
-		std::fs::read_to_string(&GenAt).expect("the generated module exists");
-
-	for (Key, Name) in Selected {
-		let Row = Rows
-			.iter()
-			.find(|Each| Each.Key == *Key)
-			.unwrap_or_else(|| panic!("{Key} missing from the fact"));
-
-		assert_eq!(Row.Kind, "string", "{Key} is a string");
-
-		let Decl = format!(
-			"pub const {Name}:&str = {};",
-			Hosted::Rust::Quote::Fn(&Row.Value)
-		);
-
-		assert!(
-			Generated.contains(&Decl),
-			"{Decl} missing from TauriConfig.rs"
-		);
-
-		assert!(
-			Generated.contains(&Row.Origin),
-			"origin for {Key} missing from TauriConfig.rs"
-		);
-	}
-}
+#[path = "TauriConfig/Config.rs"]
+pub mod Config;

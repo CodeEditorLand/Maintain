@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `WritesManifestFromRouteProductHostAndDiscard`: `Build::Verify::Fn` for
+//! - `WritesManifestFromRouteProductHostAndDiscard`: `Build::Driver::Verify::Fn` for
 //!   `debug-mountain` writes `Target/Verify/Manifest.json` whose `Profile`,
 //!   `Preset`, `Variant`, `RouteBanner`, `DocumentMarker`, `Sidecars`,
 //!   `Resources` and `Ipc.AllowNoop` match the owning registries (Route row,
@@ -34,84 +34,8 @@
 	clippy::unnecessary_lazy_evaluations
 )]
 
-use std::{collections::HashMap, path::PathBuf};
+#[path = "Verify/Manifest.rs"]
+pub mod Manifest;
 
-use LibraryMaintain::Build::{
-	Route::{Env_Pairs, For_Profile},
-	Verify,
-};
-
-fn LandRoot() -> PathBuf {
-	PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../..")
-}
-
-#[test]
-fn WritesManifestFromRouteProductHostAndDiscard() {
-	let Root = LandRoot();
-
-	let Row = For_Profile(&Root, "debug-mountain")
-		.expect("Route record parses")
-		.expect("debug-mountain maps to a row");
-
-	let mut Environment:HashMap<String, String> = HashMap::new();
-
-	for (Key, Value) in Env_Pairs(&Row) {
-		Environment.insert(Key.to_string(), Value);
-	}
-
-	let Previous = std::env::current_dir().ok();
-
-	std::env::set_current_dir(&Root).expect("Land root is a directory");
-
-	let Written = Verify::Fn(&Root, "debug-mountain", &Row, &Environment);
-
-	if let Some(Path) = Previous {
-		let _ = std::env::set_current_dir(Path);
-	}
-
-	Written.expect("the verification manifest is written");
-
-	let Text =
-		std::fs::read_to_string(Root.join("Target/Verify/Manifest.json"))
-			.expect("Target/Verify/Manifest.json exists");
-
-	let Data:serde_json::Value =
-		serde_json::from_str(&Text).expect("the manifest is JSON");
-
-	assert_eq!(Data["Profile"], "debug-mountain");
-
-	assert_eq!(Data["Preset"], Row.Preset.as_str());
-
-	assert_eq!(Data["Variant"], Row.Variant.as_str());
-
-	assert_eq!(Data["RouteBanner"], format!("Route={}", Row.Preset));
-
-	assert_eq!(Data["DocumentMarker"], "FIDDEE");
-
-	assert_eq!(Data["Sidecars"], "node");
-
-	assert!(
-		Data["Resources"]["Min"].as_u64().unwrap_or(0) > 0,
-		"the host resolution lists resources"
-	);
-
-	assert!(
-		Data["Ipc"]["AllowNoop"].as_array().map(|Rows| Rows.len()).unwrap_or(0)
-			> 0,
-		"the discard vocabulary supplies allowNoop reasons"
-	);
-
-	assert!(
-		Data["Producer"]
-			.as_str()
-			.map(|Value| Value.contains("Build/Verify.rs"))
-			.unwrap_or(false),
-		"the manifest names its producer"
-	);
-
-	assert_eq!(
-		Data["Digest"].as_str().map(|Value| Value.len()),
-		Some(64),
-		"the manifest carries the 64-hex digest of its body"
-	);
-}
+#[path = "Verify/Support.rs"]
+pub mod Support;
