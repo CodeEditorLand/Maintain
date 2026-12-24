@@ -1,0 +1,33 @@
+//! # Grammar::Tree::Contract::ModuleTreeDecl: one `ModuleTree!` declaration
+//!
+//! ## Contract
+//!
+//! - `Struct`: the Source directory to scan and the Water table its implemented
+//!   files must be declared in.
+//!
+//! ## Limits
+//!
+//! - One leaf of `Grammar::Tree::Contract`; the parent module owns the shared
+//!   contract.
+
+use syn::{Ident, LitStr};
+
+pub(crate) mod Parse;
+
+/// One `ModuleTree!` declaration: the Source directory to scan and the Water
+/// table its implemented files must be declared in.
+pub(crate) struct Struct {
+	/// Optional wrapper module emitted around the derived tree.
+	pub(crate) Module:Option<Ident>,
+
+	/// Source directory scanned for `.rs` leaves, relative to the crate
+	/// manifest.
+	pub(crate) Directory:LitStr,
+
+	/// Surface family prefix (`VSCodeAPI`, `ExtHostRPC`, `VSCode`).
+	pub(crate) Family:Option<LitStr>,
+
+	/// Optional Water-generated table whose `Surface: "..."` rows are the
+	/// authored data the implemented files must appear in.
+	pub(crate) Surfaces:Option<LitStr>,
+}
