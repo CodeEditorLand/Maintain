@@ -1,0 +1,58 @@
+//! # Plan::Write: write a plan, canonically ordered
+//!
+//! ## Contract
+//!
+//! - `Fn(Path, Variant, Inputs, Selection) -> Result<Type::Struct,
+//!   Fault::Enum>`: sorts inputs and selection by `ID`, dedups selection by
+//!   `ID`, writes pretty JSON plus a trailing newline, and returns the plan.
+//!
+//! ## Limits
+//!
+//! - Does not merge two plans or diff revisions.
+
+use std::path::Path;
+
+use super::{Fault, Input, Schema, Selection, Type};
+
+/// Write a plan, canonically ordered so two identical resolutions are one file.
+///
+/// # Errors
+///
+/// Returns `Fault::Enum::Write` when serialisation or writing the file fails.
+pub fn Fn(
+	Path:&Path,
+
+	Variant:&str,
+
+	mut Inputs:Vec<Input::Struct>,
+
+	mut Selection:Vec<Selection::Struct>,
+) -> Result<Type::Struct, Fault::Enum> {
+	Inputs.sort_by(|A, B| A.ID.cmp(&B.ID));
+
+	Selection.sort_by(|A, B| A.ID.cmp(&B.ID));
+
+	Selection.dedup_by(|A, B| A.ID == B.ID);
+
+	let Plan = Type::Struct {
+		Inputs,
+
+		Schema:Schema::Const.to_string(),
+
+		Selection,
+
+		Variant:Variant.to_string(),
+	};
+
+	std::fs::write(
+		Path,
+		serde_json::to_string_pretty(&Plan)
+			.map_err(|Each| Fault::Enum::Write(format!("{Each}")))?
+			+ "\n",
+	)
+	.map_err(|Each| {
+		Fault::Enum::Write(format!("{}: {Each}", Path.display()))
+	})?;
+
+	Ok(Plan)
+}
