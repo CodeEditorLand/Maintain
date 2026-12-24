@@ -1,0 +1,28 @@
+//! # Derive::Editor::Extract::Import::Read: The named imports of one module.
+//!
+//! ## Contract
+//!
+//! - `Fn`: The named imports of one module.
+//!
+//! ## Limits
+//!
+//! - One leaf of `Derive::Editor::Extract::Import`; the parent module owns the shared contract.
+
+use crate::Derive::Editor::Extract::Import::Import::Struct as Import;
+
+use crate::Derive::Editor::Extract::Import::Imports::Struct as Imports;
+
+/// The named imports of one module.
+///
+/// Only named imports are reported: a default or namespace import names no
+/// type this producer could project, and guessing that the module's single
+/// class is the default export would be exactly the kind of assumption the
+/// refusal table exists to avoid.
+///
+/// # Errors
+///
+/// Returns `Err` when `Text` does not parse, as reported by
+/// `Editor::Parse::Fn::Fn`.
+pub fn Fn(Text:&str, Path:&str) -> Result<Vec<Import>, Vec<String>> {
+	crate::Derive::Editor::Parse::Fn::Fn(Text, Path, Imports)
+}
