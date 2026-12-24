@@ -1,0 +1,33 @@
+//! # Gate::Check::State::Factory_Manifest: Round-trip a manifest with one record and require its check.
+//!
+//! ## Contract
+//!
+//! - `Fn`: Round-trip a manifest with one record and require its check.
+//!
+//! ## Limits
+//!
+//! - One leaf of `Gate::Check::State`; the parent module owns the shared contract.
+
+/// Round-trip a manifest with one record and require its check.
+pub fn Fn() -> Result<(), String> {
+	let mut Manifest = Factory::Report::Manifest::Struct::New();
+
+	Manifest.Push(Factory::Report::Record::Struct::New(
+		Evidential::Record::Word::Enum::Enum::Expanded,
+		"gate",
+		0,
+		"Source/Gate.rs:1:1",
+		"Out/Gate.rs:1:1",
+		"origin",
+		"in",
+		"out",
+	));
+
+	let Parsed = Factory::Report::Manifest::Struct::Parse(&Manifest.Text())?;
+
+	match Parsed == Manifest {
+		true => Parsed.Check(),
+
+		false => Err(String::from("manifest did not round-trip")),
+	}
+}
