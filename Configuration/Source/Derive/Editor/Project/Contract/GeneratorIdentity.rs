@@ -1,0 +1,31 @@
+//! # Derive::Editor::Project::Contract::GeneratorIdentity: The identity of the program that wrote a projection.
+//!
+//! ## Contract
+//!
+//! - `Struct`: The identity of the program that wrote a projection.
+//!
+//! ## Limits
+//!
+//! - One leaf of `Derive::Editor::Project::Contract`; the parent module owns the shared contract.
+
+use serde::{Deserialize, Serialize};
+
+/// The identity of the program that wrote a projection.
+#[derive(Serialize, Deserialize, Clone, Debug, PartialEq)]
+pub struct Struct {
+	/// The producer's crate name.
+	pub Name:String,
+
+	/// The producer's crate version.
+	pub Version:String,
+
+	/// The producer's build identity: a digest over its own declared inputs.
+	///
+	/// `unrecorded` is a value, not an absence: a plan that could not name its
+	/// generator must not be treated as reusable evidence.
+	pub Build:String,
+}
+
+pub mod Current;
+
+pub mod ImplDefault;
