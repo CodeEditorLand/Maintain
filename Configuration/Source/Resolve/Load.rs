@@ -1,0 +1,49 @@
+//! # Resolve::Load: read a services fact, without filtering or ranking
+//!
+//! ## Contract
+//!
+//! - `Fn(Path:&Path) -> Result<Fact::Struct, Fault::Enum>`: reads and parses a
+//!   services fact, refusing any `Schema` value other than `Schema::Const`.
+//! - Refuses a missing, unreadable or wrongly-schemed fact as
+//!   `Fault::Enum::Missing`, `Fault::Enum::Read` or `Fault::Enum::Schema`.
+//!
+//! ## Limits
+//!
+//! - Shared with `Receipt`: an observation that parsed the fact differently
+//!   from the resolution would compare two different populations and call it a
+//!   match.
+
+use std::path::Path;
+
+use super::{Fact, Fault, Schema};
+
+/// Read a services fact, without filtering or ranking.
+///
+/// Shared with `Receipt`: an observation that parsed the fact differently from
+/// the resolution would compare two different populations and call it a match.
+///
+/// # Errors
+///
+/// Returns `Fault::Enum::Missing` when `Path` is not a file,
+/// `Fault::Enum::Read` when it cannot be read or parsed, and
+/// `Fault::Enum::Schema` when the declared schema is not `Schema::Const`.
+pub fn Fn(Path:&Path) -> Result<Fact::Struct, Fault::Enum> {
+	M!(Guard(
+		Path.is_file(),
+		Fault::Enum::Missing(Path.display().to_string())
+	));
+
+	let Text = std::fs::read_to_string(Path).map_err(|Each| {
+		Fault::Enum::Read(format!("{}: {Each}", Path.display()))
+	})?;
+
+	let Fact:Fact::Struct = serde_json::from_str(&Text).map_err(|Each| {
+		Fault::Enum::Read(format!("{}: {Each}", Path.display()))
+	})?;
+
+	if Fact.Schema != Schema::Const {
+		return Err(Fault::Enum::Schema(Fact.Schema));
+	}
+
+	Ok(Fact)
+}
