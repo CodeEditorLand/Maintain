@@ -1,0 +1,25 @@
+//! # Test::Codegen::ServicesManifest::Render::Render_Produces_Module: The OXC TypeScript renderer produces the service-bag declarations.
+
+use std::collections::BTreeSet;
+
+use LibraryMaintain::{Codegen::Generator::Services, Gate, Runtime::Root};
+
+/// The OXC TypeScript renderer produces the service-bag declarations.
+#[test]
+fn Fn() {
+	let (_Root, Manifest) = crate::Support::Load::Fn();
+
+	let Rendered = Services::Render::Fn(&Manifest).expect("services render");
+
+	assert!(
+		Rendered.contains("interface CelServicesProbe"),
+		"the bag interface is rendered"
+	);
+
+	assert!(
+		Rendered.contains(
+			"declare var __CEL_SERVICES__: CelServicesProbe | undefined;"
+		),
+		"the global declare var is rendered"
+	);
+}
