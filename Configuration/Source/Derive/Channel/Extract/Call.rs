@@ -1,0 +1,65 @@
+//! # Derive::Channel::Extract::Call: Read every `SkyEvent::Enum::<Variant>.AsStr()` call site.
+//!
+//! ## Contract
+//!
+//! - `Fn`: Read every `SkyEvent::Enum::<Variant>.AsStr()` call site.
+//!
+//! ## Limits
+//!
+//! - One leaf of `Derive::Channel::Extract`; the parent module owns the shared
+//!   contract.
+
+use crate::Derive::Channel::Project::Call;
+
+/// Read every `SkyEvent::Enum::<Variant>.AsStr()` call site.
+///
+/// # Errors
+///
+/// Returns `Err` when `Text` does not parse.
+pub fn Fn(Text:&str, Path:&str) -> Result<Vec<Call::Struct>, Vec<String>> {
+	let Source = M!(Take_Ok(syn::parse_file(Text), Each, Each, {
+		return Err(vec![format!("{Path}: {Each}")]);
+	}));
+
+	let mut Calls:Vec<Call::Struct> = Vec::new();
+
+	for Each in &Source.items {
+		match Each {
+			syn::Item::Fn(Value) => {
+				crate::Derive::Channel::Extract::Call::Walk::Fn(
+					&Value.block,
+					&Value.sig.ident.to_string(),
+					&mut Calls,
+				);
+			},
+
+			// Most emitters are methods, not free functions: an `impl` block is
+			// where a provider's call sites actually live.
+			syn::Item::Impl(Value) => {
+				for Member in &Value.items {
+					match Member {
+						syn::ImplItem::Fn(Function) => {
+							crate::Derive::Channel::Extract::Call::Walk::Fn(
+								&Function.block,
+								&Function.sig.ident.to_string(),
+								&mut Calls,
+							);
+						},
+
+						_ => {},
+					}
+				}
+			},
+
+			_ => {},
+		}
+	}
+
+	Ok(Calls)
+}
+
+pub mod Variant;
+
+pub mod Visit;
+
+pub mod Walk;
