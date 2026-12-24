@@ -1,0 +1,39 @@
+//! # Debug::Repositories: print every repository and its submodules
+//!
+//! ## Contract
+//!
+//! - `Fn(LandRoot) -> Error::Result::Type<()>`: prints every repository of the
+//!   tree and the submodules it declares.
+//!
+//! ## Limits
+//!
+//! - Does not write; reads `Repository::Read::Walk::Tree` and `Repository::Gitlink::Declare::Submodules`.
+
+use std::path::Path;
+
+use crate::Runtime::Error::Result::Type;
+
+/// Print every repository of the tree and the submodules it declares.
+pub(in crate::Debug) fn Fn(LandRoot:&Path) -> Type<()> {
+	for Each in crate::Repository::Read::Walk::Tree::Fn(LandRoot)? {
+		println!("repo\t{}\t{}", Each.Name, Each.Path.display());
+
+		for Nested in crate::Repository::Gitlink::Declare::Submodules::Fn(&Each)? {
+			let State = match Nested.Initialised {
+				true => "initialised",
+
+				false => "declared",
+			};
+
+			println!(
+				"  submodule\t{}\t{}\t{}\t{}",
+				Nested.Name,
+				Nested.Path.display(),
+				State,
+				Nested.URL
+			);
+		}
+	}
+
+	Ok(())
+}
