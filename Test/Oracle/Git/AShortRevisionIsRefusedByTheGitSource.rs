@@ -1,0 +1,18 @@
+//! # Test::Oracle::Git::AShortRevisionIsRefusedByTheGitSource: Assert a short revision is refused with a message naming the full
+
+use std::path::Path;
+
+use LibraryMaintain::Oracle;
+
+/// Assert a short revision is refused with a message naming the full
+/// 40-character commit ID requirement.
+#[test]
+fn Fn() {
+	match Oracle::Git::Open(Path::new("."), "ae1b7c7c062") {
+		Ok(_) => panic!("a short revision was accepted"),
+
+		Err(Cause) => {
+			assert!(Cause.contains("full 40-character commit ID"), "{}", Cause)
+		},
+	}
+}
