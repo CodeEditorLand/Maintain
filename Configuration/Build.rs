@@ -41,7 +41,7 @@
 #[path = "Source/Lexeme.rs"]
 mod Template;
 
-use Compositional::Build::Build;
+use Compositional::Build::Build::Struct as Build;
 
 fn main() -> Result<(), Box<dyn std::error::Error>> {
 	let mut Directives = Build::New();
@@ -66,7 +66,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
 	// workspace root.
 	let Package_Manifest = std::fs::read_to_string("Cargo.toml")?;
 
-	Compositional::Environment::Manifest_Version(&Package_Manifest)
+	Compositional::Environment::Manifest::Manifest_Version::Fn(&Package_Manifest)
 		.map_err(|Each| std::io::Error::other(Each))?;
 
 	Directives.Emit()?;
