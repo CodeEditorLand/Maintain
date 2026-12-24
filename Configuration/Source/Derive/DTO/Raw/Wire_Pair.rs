@@ -1,0 +1,32 @@
+//! # Derive::DTO::Raw::Wire_Pair: One parsed wire pair of the `DefineTargets!` macro.
+//!
+//! ## Contract
+//!
+//! - `Struct`: One parsed wire pair of the `DefineTargets!` macro.
+//!
+//! ## Limits
+//!
+//! - One leaf of `Derive::DTO::Raw`; the parent module owns the shared contract.
+
+use syn::{
+	Attribute,
+	Fields,
+	GenericArgument,
+	Item,
+	Lit,
+	LitStr,
+	PathArguments,
+	Type,
+	parse::Parser as _,
+};
+
+/// One parsed wire pair of the `DefineTargets!` macro.
+pub(crate) struct Struct {
+	Variant:syn::Ident,
+
+	Arrow:syn::Token![=>],
+
+	Wire:LitStr,
+}
+
+pub mod ImplParse;

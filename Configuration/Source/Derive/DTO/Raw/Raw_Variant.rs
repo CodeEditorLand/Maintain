@@ -1,0 +1,21 @@
+//! # Derive::DTO::Raw::Raw_Variant: One parsed variant before type resolution.
+//!
+//! ## Contract
+//!
+//! - `Struct`: One parsed variant before type resolution.
+//!
+//! ## Limits
+//!
+//! - One leaf of `Derive::DTO::Raw`; the parent module owns the shared contract.
+
+use crate::Derive::DTO::Raw::Raw_Type::Enum as Raw_Type;
+
+/// One parsed variant before type resolution.
+#[derive(Debug, Clone)]
+pub(crate) struct Struct {
+	Name:String,
+
+	Wire_Name:String,
+
+	Payload:Option<Raw_Type>,
+}
