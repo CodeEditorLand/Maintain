@@ -20,5 +20,4 @@ pub mod Handler;
 
 pub mod Wire;
 
-/// The record schema these values are written against.
-pub const Schema:&str = "Land.Handler.Record/0";
+pub mod Schema;
