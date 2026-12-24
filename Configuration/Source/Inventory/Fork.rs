@@ -7,7 +7,7 @@
 //!   orgs/{Org}/repos?type=forks` and prints a `REPOS_EXTRA=( ... )` array of
 //!   live forks.
 //! - `MUST` filter to `fork == true` and `archived == false` through the jq
-//!   `Query`.
+//!   `Query::Const`.
 //! - `MUST` stop paging only on an empty or short page; a full page always
 //!   requests the next page.
 //! - Refuses a non-zero `gh` exit (mechanism: `Result` returns `Enum::Command`)
@@ -21,7 +21,7 @@
 //!   scripts.
 //! - `DryRun` does not query GitHub; it prints only the page size.
 //!
-//! Implementation detail: `PerPage`, `Query` and `Array` are used by `Fn`
+//! Implementation detail: `PerPage::Const`, `Query::Const` and `Array::Fn` are used by `Fn`
 //! alone.
 
 use std::path::Path;
@@ -31,11 +31,11 @@ use crate::Runtime::{
 	Error::{Enum, Result::Type},
 };
 
-/// How many repositories one page holds.
-const PerPage:usize = 100;
+mod PerPage;
 
-/// The query the API answers, filtered to live forks.
-const Query:&str = ".[] | select(.fork == true and .archived == false) | .name";
+mod Query;
+
+mod Array;
 
 /// Print every live fork of `Org` as a `REPOS_EXTRA` array.
 ///
@@ -45,7 +45,7 @@ const Query:&str = ".[] | select(.fork == true and .archived == false) | .name";
 /// when `gh` cannot be started.
 pub fn Fn(LandRoot:&Path, Org:&str, DryRun:bool) -> Type<()> {
 	if DryRun {
-		println!("  fork\t{}\tper_page\t{}", Org, PerPage);
+		println!("  fork\t{}\tper_page\t{}", Org, crate::Inventory::Fork::PerPage::Const);
 
 		return Ok(());
 	}
@@ -57,12 +57,12 @@ pub fn Fn(LandRoot:&Path, Org:&str, DryRun:bool) -> Type<()> {
 	loop {
 		let Path = format!(
 			"orgs/{}/repos?type=forks&per_page={}&page={}",
-			Org, PerPage, Page
+			Org, crate::Inventory::Fork::PerPage::Const, Page
 		);
 
 		let Done = Command::Run::Fn(
 			"gh",
-			&["api", "--paginate=false", &Path, "--jq", Query],
+			&["api", "--paginate=false", &Path, "--jq", crate::Inventory::Fork::Query::Const],
 			LandRoot,
 		)?;
 
@@ -93,29 +93,14 @@ pub fn Fn(LandRoot:&Path, Org:&str, DryRun:bool) -> Type<()> {
 
 		All.extend(Batch);
 
-		match Count < PerPage {
+		match Count < crate::Inventory::Fork::PerPage::Const {
 			true => break,
 
 			false => Page += 1,
 		}
 	}
 
-	Array(Org, &All);
+	crate::Inventory::Fork::Array::Fn(Org, &All);
 
 	Ok(())
-}
-
-/// Print the array the transfer scripts paste.
-fn Array(Org:&str, All:&[String]) {
-	println!("# ── {} forks ──", Org);
-
-	println!("REPOS_EXTRA=(");
-
-	for Name in All {
-		println!("    {}", Name);
-	}
-
-	println!(")");
-
-	println!("  forks\t{}", All.len());
 }
