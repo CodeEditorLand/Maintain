@@ -1,0 +1,10 @@
+//! # Test::Codegen::DTOParity::Support::RepoRoot: The repository root, two levels above `Element/Maintain`.
+
+use std::{collections::BTreeSet, path::PathBuf};
+
+use LibraryMaintain::{Derive, Gate};
+
+/// The repository root, two levels above `Element/Maintain`.
+pub(crate) fn Fn() -> PathBuf {
+	PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../..")
+}
