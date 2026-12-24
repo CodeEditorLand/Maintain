@@ -1,44 +1,22 @@
-//! # Console::Dispatch::Key: keys whose id contains the needle (any family)
+//! # Console::Dispatch::Key: Key category router
 //!
 //! ## Contract
 //!
-//! - `Fn(<Path>, <Words>, <Watched>) -> Result<(), String>`: the `key` Console
-//!   command: keys whose id contains the needle (any family).
+//! - Declares the `Key` categories `Lookup` (key rows, key lookup,
+//!   evaluation, queries and corpus export), `Analysis` (replay, replayturns,
+//!   diff, diagnostics and checks); each category router declares its
+//!   children from `Key/<Child>.rs`.
+//! - Public re-export contract: `pub use Lookup::*;`, `pub use Analysis::*;`
+//!   preserve every old path `Key::<Child>`.
 //!
 //! ## Limits
 //!
-//! - Owns one Console command arm; the dispatcher is `Console::Dispatch::Fn`.
+//! - Declaration file; the leaves own the behavior.
 
-use std::path::Path;
+pub mod Lookup;
 
-/// Keys whose id contains the needle (any family).
-pub(crate) fn Fn(
-	Path:&Path,
+pub mod Analysis;
 
-	Words:&[&str],
+pub use Lookup::*;
 
-	Watched:&mut usize,
-) -> Result<(), String> {
-	if Words.len() < 2 {
-		println!("usage: key <needle>");
-
-		return Ok(());
-	}
-
-	let Needle = Words[1].to_lowercase();
-
-	let Rows = M!(Store::Key::Read(&Path) |> Default);
-
-	let Hits:Vec<_> = Rows
-		.iter()
-		.filter(|Each| Each.ID.to_lowercase().contains(&Needle))
-		.collect();
-
-	println!("{} key(s) matching `{}`", Hits.len(), Words[1]);
-
-	for Each in Hits.iter().take(40) {
-		println!("  {:<14} {:<44} {}", Each.Family, Each.ID, Each.Source);
-	}
-
-	Ok(())
-}
+pub use Analysis::*;

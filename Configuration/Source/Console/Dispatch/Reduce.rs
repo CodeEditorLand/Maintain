@@ -1,57 +1,22 @@
-//! # Console::Dispatch::Reduce: run a registered reducer (Reducer::Run)
+//! # Console::Dispatch::Reduce: Reduce category router
 //!
 //! ## Contract
 //!
-//! - `Fn(<Path>, <Words>, <Watched>) -> Result<(), String>`: the `reduce`
-//!   Console command: run a registered reducer (Reducer::Run).
+//! - Declares the `Reduce` categories `Registry` (reduction rows, reductions,
+//!   reducers, reduce, feature and features), `Gates` (cascade, check, gate
+//!   and derive); each category router declares its children from
+//!   `Reduce/<Child>.rs`.
+//! - Public re-export contract: `pub use Registry::*;`, `pub use Gates::*;`
+//!   preserve every old path `Reduce::<Child>`.
 //!
 //! ## Limits
 //!
-//! - Owns one Console command arm; the dispatcher is `Console::Dispatch::Fn`.
+//! - Declaration file; the leaves own the behavior.
 
-use std::path::Path;
+pub mod Registry;
 
-/// Run a registered reducer (Reducer::Run).
-pub(crate) fn Fn(
-	Path:&Path,
+pub mod Gates;
 
-	Words:&[&str],
+pub use Registry::*;
 
-	Watched:&mut usize,
-) -> Result<(), String> {
-	if Words.len() < 2 {
-		println!("usage: reduce <reducer> (reducers)");
-
-		return Ok(());
-	}
-
-	match Store::Reducer::Run(&Path, Words[1]) {
-		Ok(Message) => println!("{Message}"),
-
-		Err(Why) => {
-			let Element = Store::Reducer::Read(&Path).ok().and_then(|Rows| {
-				Rows.into_iter()
-					.find(|Each| Each.ID == Words[1])
-					.map(|Each| Each.Element)
-			});
-
-			match Element.as_deref() {
-				Some("Rest") => {
-					match super::super::Rest_Reducer(Words[1]) {
-						Ok(Message) => println!("{Message}"),
-
-						Err(External) => {
-							println!("refused: {Why} (external: {External})");
-						},
-					}
-				},
-
-				_ => {
-					println!("refused: {Why}");
-				},
-			}
-		},
-	}
-
-	Ok(())
-}
+pub use Gates::*;
