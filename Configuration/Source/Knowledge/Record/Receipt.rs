@@ -17,9 +17,14 @@
 //!
 //! Because: a file on disk may be stale, partial or from another run, and a
 //! receipt binds the attempt to the artifact it names.
+//!
+//! Schema index: this file declares its children and owns `Type`.
+
+pub mod ImplCanonicalSealed;
+
+pub mod ImplCanonicalValue;
 
 use serde::{Deserialize, Serialize};
-use Identity::Canonical;
 
 /// One generation attempt.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
@@ -51,7 +56,3 @@ pub struct Type {
 	/// The derivation that produced it.
 	pub Evidence:String,
 }
-
-impl Canonical::sealed::Sealed for Type {}
-
-impl Canonical::Value for Type {}

@@ -14,9 +14,14 @@
 //!
 //! Because: a reader that opens a file without this record cannot tell a Map
 //! from a Plan, or one projection from another.
+//!
+//! Schema index: this file declares its children and owns `Type`.
+
+pub mod ImplCanonicalSealed;
+
+pub mod ImplCanonicalValue;
 
 use serde::{Deserialize, Serialize};
-use Identity::Canonical;
 
 /// The identity of one knowledge database.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
@@ -33,7 +38,3 @@ pub struct Type {
 	/// Which projection the records were selected for.
 	pub Projection:String,
 }
-
-impl Canonical::sealed::Sealed for Type {}
-
-impl Canonical::Value for Type {}

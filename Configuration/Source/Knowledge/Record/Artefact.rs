@@ -4,7 +4,8 @@
 //!
 //! - `Type`: one record per artefact an Element publishes: element, kind,
 //!   tree-relative address, digest, variant and round.
-//! - `Type::Key(&self) -> String`: the store key `Element/Kind`.
+//! - `Key::Fn(&Type) -> String`: the store key `Element/Kind`.
+//! - `Schema::Const`: the record schema this module writes.
 //! - `MUST` carry the digest of the bytes at `At`, so a consumer can detect
 //!   stale bytes.
 //! - `MUST` carry the tree-relative address in `At`.
@@ -17,12 +18,18 @@
 //!
 //! Because: an address plus a digest lets a consumer ask for what shipped
 //! instead of guessing a directory path.
+//!
+//! Schema index: this file declares its children and owns `Type`.
+
+pub mod ImplCanonicalSealed;
+
+pub mod ImplCanonicalValue;
+
+pub mod Key;
+
+pub mod Schema;
 
 use serde::{Deserialize, Serialize};
-use Identity::Canonical;
-
-/// The record schema this module writes.
-pub const Schema:&str = "Land.Knowledge.Artefact/0";
 
 /// One artefact, as its producer declared it.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
@@ -49,12 +56,3 @@ pub struct Type {
 	/// The round that published it.
 	pub Round:u64,
 }
-
-impl Type {
-	/// The store key: one artefact per element and kind.
-	pub fn Key(&self) -> String { format!("{}/{}", self.Element, self.Kind) }
-}
-
-impl Canonical::sealed::Sealed for Type {}
-
-impl Canonical::Value for Type {}

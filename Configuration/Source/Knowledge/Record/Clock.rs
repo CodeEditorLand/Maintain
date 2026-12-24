@@ -4,6 +4,7 @@
 //!
 //! - `Type`: one record per store: round number, input digest, state hash and
 //!   settled count.
+//! - `Schema::Const`: the record schema this module writes.
 //! - `MUST` record the round number counting from one.
 //! - `MUST` record the digest of the input the round consumed, empty when it
 //!   consumed none.
@@ -17,12 +18,16 @@
 //!
 //! Because: the automaton needs a round counter and a state hash to tell
 //! convergence from oscillation.
+//!
+//! Schema index: this file declares its children and owns `Type`.
+
+pub mod ImplCanonicalSealed;
+
+pub mod ImplCanonicalValue;
+
+pub mod Schema;
 
 use serde::{Deserialize, Serialize};
-use Identity::Canonical;
-
-/// The record schema this module writes.
-pub const Schema:&str = "Land.Knowledge.Clock/0";
 
 /// One round of the automaton.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
@@ -43,7 +48,3 @@ pub struct Type {
 	/// How many rounds ran before the state stopped moving.
 	pub Settled:u64,
 }
-
-impl Canonical::sealed::Sealed for Type {}
-
-impl Canonical::Value for Type {}
