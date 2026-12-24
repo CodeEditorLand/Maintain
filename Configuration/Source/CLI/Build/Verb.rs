@@ -1,0 +1,64 @@
+//! # CLI::Build::Verb: the build subcommands
+//!
+//! ## Contract
+//!
+//! - `Enum`: the five subcommands `Build`, `ListProfiles`, `ShowProfile`,
+//!   `ValidateProfile` and `Resolve`.
+//! - `MUST` every long flag and command name be written out in PascalCase; no
+//!   `rename_all`.
+//! - Refuses an invalid `--Profile` when `Configuration::Parse::Profile::Fn`
+//!   returns `Err` (mechanism: clap `value_parser`).
+
+use clap::Subcommand;
+
+use crate::Configuration::{Output::Format, Parse::Profile};
+
+/// The build subcommands.
+#[derive(Subcommand, Debug, Clone)]
+pub enum Enum {
+	/// Execute a build with the specified profile.
+	#[command(name = "Build")]
+	Build {
+		/// The build profile to use.
+		#[arg(long = "Profile", short = 'p', value_parser = Profile::Fn)]
+		Profile:String,
+
+		/// Print the resolved configuration and build nothing.
+		#[arg(long = "DryRun")]
+		DryRun:bool,
+	},
+
+	/// List every available build profile.
+	#[command(name = "ListProfiles")]
+	ListProfiles {
+		/// Show detailed information for each profile.
+		#[arg(long = "Verbose", short = 'v')]
+		Verbose:bool,
+	},
+
+	/// Show the details of one build profile.
+	#[command(name = "ShowProfile")]
+	ShowProfile {
+		/// The profile to show.
+		Profile:String,
+	},
+
+	/// Validate one build profile.
+	#[command(name = "ValidateProfile")]
+	ValidateProfile {
+		/// The profile to validate.
+		Profile:String,
+	},
+
+	/// Show the environment resolution of one profile.
+	#[command(name = "Resolve")]
+	Resolve {
+		/// The profile to resolve.
+		#[arg(long = "Profile", short = 'p')]
+		Profile:String,
+
+		/// The output format.
+		#[arg(long = "Format", short = 'f', default_value = "Table")]
+		Format:Format::Enum,
+	},
+}
