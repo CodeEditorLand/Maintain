@@ -1,0 +1,29 @@
+//! # Derive::Reverse::Protocol::Struct: one `ExtHost*` proxy shape and the methods its interface declares.
+//!
+//! ## Contract
+//!
+//! - `Struct`: one `ExtHost*` proxy shape and the methods its interface declares.
+//!
+//! ## Limits
+//!
+//! - One leaf of `Derive::Reverse::Protocol`; the parent module owns the shared
+//!   contract.
+
+use std::collections::{BTreeMap, BTreeSet};
+
+/// One `ExtHost*` proxy shape and the methods its interface declares.
+pub struct Struct {
+	/// Every known ext-host shape name: proxy IDs plus interface names with
+	/// `Shape` removed.
+	pub Shapes:BTreeSet<String>,
+
+	/// Proxy ID to its declared method names and signatures.
+	pub Members:BTreeMap<String, BTreeMap<String, String>>,
+
+	/// Method name to every `ExtHost*` proxy ID that declares it.
+	pub Owners:BTreeMap<String, Vec<String>>,
+
+	/// Every `MainThread*Shape` method name, recorded as the opposite
+	/// direction of the protocol.
+	pub MainThread:BTreeSet<String>,
+}
