@@ -33,7 +33,7 @@
 )]
 
 use LibraryMaintain::Runtime::Report;
-use Evidential::Word;
+use Evidential::Record::Word::Enum::Enum as Word;
 
 /// Assert a captured `Note` record drains back with its word and one field
 /// intact.
