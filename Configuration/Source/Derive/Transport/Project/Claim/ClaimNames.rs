@@ -1,0 +1,53 @@
+//! # Derive::Transport::Project::Claim::ClaimNames: The transport-name index effect claims resolve against.
+//!
+//! ## Contract
+//!
+//! - `Fn`: the transport-name index effect claims resolve against.
+//!
+//! ## Limits
+//!
+//! - One leaf of `Derive::Transport::Project::Claim`; the parent module owns
+//!   the shared contract.
+
+use std::collections::BTreeSet;
+
+use Common::Transport::Manifest::Entry::{Channel, Entry};
+
+use crate::Derive::Transport::Project::Name::Add::Fn as Add;
+
+/// The transport-name index effect claims resolve against.
+pub fn Fn(Entries:&[Entry], Channels:&[Channel]) -> BTreeSet<String> {
+	let mut Names:BTreeSet<String> = BTreeSet::new();
+
+	for Entry in Entries {
+		Add(&mut Names, &Entry.Handler.Wire);
+
+		Add(&mut Names, &Entry.Handler.Function);
+
+		Add(&mut Names, &Entry.Shape.Name);
+
+		if let Some(Claim) = &Entry.EffectClaim {
+			Add(&mut Names, &Claim.Method);
+		}
+	}
+
+	for Channel in Channels {
+		Add(&mut Names, Channel.ID.AsStr());
+
+		for Method in &Channel.Methods {
+			Add(&mut Names, Method);
+		}
+
+		for Event in &Channel.Events {
+			Add(&mut Names, Event);
+		}
+
+		if let Some(Handler) = &Channel.Handler {
+			Add(&mut Names, &Handler.Wire);
+
+			Add(&mut Names, &Handler.Function);
+		}
+	}
+
+	Names
+}

@@ -1,0 +1,32 @@
+//! # Derive::Transport::Project::Claim::ClaimFor: The first sorted claim that matches the entry's handler wire or shape name.
+//!
+//! ## Contract
+//!
+//! - `Fn`: the first sorted claim that matches the entry's handler wire or
+//!   shape name.
+//!
+//! ## Limits
+//!
+//! - One leaf of `Derive::Transport::Project::Claim`; the parent module owns
+//!   the shared contract.
+
+use Common::Transport::Manifest::Entry::{EffectClaimRef, Entry};
+
+use crate::Derive::Transport::Project::Claim::Matches::Fn as Matches;
+
+/// The first sorted claim that matches the entry's handler wire or shape name.
+pub fn Fn(
+	Entry:&Entry,
+
+	Claims:&[(String, String, String)],
+) -> Option<EffectClaimRef> {
+	for (Domain, Method, _) in Claims {
+		if Matches(Method, &Entry.Handler.Wire)
+			|| Matches(Method, &Entry.Shape.Name)
+		{
+			return Some(EffectClaimRef::New(Domain.clone(), Method.clone()));
+		}
+	}
+
+	None
+}
