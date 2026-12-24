@@ -36,7 +36,7 @@ impl Struct {
 			)?,
 
 			Language:Build(
-				r"(?:Forward::Request_Method_With_Handle|Forward::Request_Method|Hierarchy::Request)\s*\(",
+				r"(?:Forward::Request_Method_With_Handle|Forward::Request_Method|Hierarchy::Request)(?:::Fn)?\s*\(",
 			)?,
 
 			Resolve:Build(
