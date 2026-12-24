@@ -26,51 +26,6 @@
 //! the shared `Syntactic::TypeScript::Parse` entry for both the source type and
 //! the parse.
 
-use oxc_allocator::Allocator;
-use oxc_ast::ast::Program;
-use oxc_parser::ParserReturn;
+pub mod Fn;
 
-/// The one operation a caller may perform while the arena is alive.
-///
-/// The trait exists instead of a `for<'a> FnOnce(&Program<'a>)` bound so
-/// that a closure with an inferred signature is not asked to prove a
-/// higher-ranked lifetime it cannot name.
-pub trait Visit<Out> {
-	/// Read the program and return owned data.
-	///
-	/// # Errors
-	///
-	/// Returns `Err` with the visitor's diagnostics when the program cannot
-	/// be projected.
-	fn Fn(&self, Program:&Program<'_>) -> Result<Out, Vec<String>>;
-}
-
-/// Parse one source text and hand the program to `Visitor`.
-///
-/// # Errors
-///
-/// Returns `Err` with the parser diagnostics when `Text` does not parse.
-pub fn Fn<Out, Visitor:Visit<Out>>(
-	Text:&str,
-
-	FilePath:&str,
-
-	Visitor:Visitor,
-) -> Result<Out, Vec<String>> {
-	let Allocator = Allocator::default();
-
-	let Return:ParserReturn =
-		Syntactic::TypeScript::Parse::File(&Allocator, Text, FilePath);
-
-	let Errors:Vec<String> = Syntactic::TypeScript::Parse::Diagnostics(&Return);
-
-	match Errors.is_empty() {
-		true => {},
-
-		false => {
-			return Err(Errors);
-		},
-	}
-
-	Visitor.Fn(&Return.program)
-}
+pub mod Visit;
