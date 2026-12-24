@@ -7,12 +7,12 @@
 //!   the lookup used outside the chain.
 //! - `Chain` names the dependencies Land decides: a crate whose name is in
 //!   `Chain` takes its version from `EffectiveLatest` or does not move
-//!   (mechanism: `Update::Plan::Build::Governed`).
+//!   (mechanism: `Update::Planning::Plan::Run::Build::Manifest::Cargo::Governed::Fn`).
 //! - `EffectiveLatest` MUST hold the only version a chained dependency may be
 //!   written to; a name in `Chain` with no entry is reported and left alone
 //!   (mechanism: `match` on the map lookup).
 //! - A name outside `Chain` is public and takes the expansion rule
-//!   (`Cargo::Struct::ExpandVersions`) (mechanism: `Update::Plan::Build::Pin`).
+//!   (`Cargo::Struct::ExpandVersions`) (mechanism: `Update::Planning::Plan::Run::Build::Write::Pin::Fn`).
 //!
 //! ## Limits
 //!

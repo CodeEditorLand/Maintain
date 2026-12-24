@@ -14,27 +14,13 @@
 //! ## Limits
 //!
 //! - Does not decide a version itself: the variant only names the authority;
-//!   `Update::Plan::Build` applies the choice.
+//!   `Update::Planning::Plan::Run::Build::Fn` applies the choice.
 //!
 //! Because: every update answers this question first, and a closed enum
 //! stops a verb from inventing a fourth mode or comparing strings.
 
-use clap::ValueEnum;
-use serde::{Deserialize, Serialize};
+pub mod Display;
 
-/// Which authority decides a version: the manifests, the committed tree or
-/// the registry.
-#[derive(
-	Debug,
-	Clone,
-	Copy,
-	PartialEq,
-	Eq,
-	Deserialize,
-	Serialize,
-	schemars::JsonSchema,
-	ValueEnum,
-)]
 #[schemars(rename = "Mode")]
 #[serde(rename_all = "lowercase")]
 pub enum Enum {
@@ -50,16 +36,4 @@ pub enum Enum {
 	/// The registry wins; every dependency moves to its latest version.
 	#[value(name = "Latest")]
 	Latest,
-}
-
-impl std::fmt::Display for Enum {
-	fn fmt(&self, Formatter:&mut std::fmt::Formatter<'_>) -> std::fmt::Result {
-		Formatter.write_str(match self {
-			Enum::Defined => "defined",
-
-			Enum::Outdated => "outdated",
-
-			Enum::Latest => "latest",
-		})
-	}
 }

@@ -19,25 +19,7 @@
 
 use bbtree::unsync::BBTreeMap;
 
-use crate::Policy::Fallback::{
-	Concurrency,
-	DepGroup,
-	Exclude,
-	ExpandVersion,
-	IgnoreRustVersion,
-	Incompatible,
-	Lookup,
-	Manager,
-	Mode,
-	PinStyle,
-	ProtoOrdinate,
-	Provider,
-	Root,
-	Target,
-	VerifyCommand,
-	VerifyTimeout,
-	Version,
-};
+mod Gather;
 
 /// The resolved policy: every key at its compiled default.
 pub fn Fn() -> crate::Policy::Struct {
@@ -45,13 +27,13 @@ pub fn Fn() -> crate::Policy::Struct {
 		Cargo:crate::Policy::Cargo::Struct {
 			Allow:Vec::new(),
 
-			ExpandVersions:ExpandVersion::Const,
+			ExpandVersions:crate::Policy::Fallback::Cargo::ExpandVersion::Const,
 
-			IgnoreRustVersion:IgnoreRustVersion::Const,
+			IgnoreRustVersion:crate::Policy::Fallback::Cargo::IgnoreRustVersion::Const,
 
-			Incompatible:Incompatible::Const,
+			Incompatible:crate::Policy::Fallback::Cargo::Incompatible::Const,
 
-			PinStyle:PinStyle::Const.to_string(),
+			PinStyle:crate::Policy::Fallback::Cargo::PinStyle::Const.to_string(),
 
 			Reject:Vec::new(),
 		},
@@ -68,18 +50,18 @@ pub fn Fn() -> crate::Policy::Struct {
 			Repos:Vec::new(),
 		},
 
-		Mode:Mode::Const,
+		Mode:crate::Policy::Fallback::General::Mode::Const,
 
 		NPM:crate::Policy::NPM::Struct {
 			Allow:Vec::new(),
 
-			Concurrency:Concurrency::Const,
+			Concurrency:crate::Policy::Fallback::NPM::Concurrency::Const,
 
-			DepGroups:Gather(&DepGroup::Const),
+			DepGroups:crate::Policy::Defaults::Gather::Fn(&crate::Policy::Fallback::NPM::DepGroup::Const),
 
 			Reject:Vec::new(),
 
-			Target:Target::Const.to_string(),
+			Target:crate::Policy::Fallback::NPM::Target::Const.to_string(),
 		},
 
 		Python:crate::Policy::Python::Struct {
@@ -87,7 +69,7 @@ pub fn Fn() -> crate::Policy::Struct {
 
 			Comment:None,
 
-			Manager:Manager::Const.to_string(),
+			Manager:crate::Policy::Fallback::General::Manager::Const.to_string(),
 
 			Reject:Vec::new(),
 		},
@@ -99,11 +81,11 @@ pub fn Fn() -> crate::Policy::Struct {
 
 			EffectiveLatest:BBTreeMap::new(),
 
-			Fallback:Lookup::Const.to_string(),
+			Fallback:crate::Policy::Fallback::Registry::Lookup::Const.to_string(),
 
-			ProtoOrdinate:ProtoOrdinate::Const.to_string(),
+			ProtoOrdinate:crate::Policy::Fallback::Registry::ProtoOrdinate::Const.to_string(),
 
-			Providers:Gather(&Provider::Const),
+			Providers:crate::Policy::Defaults::Gather::Fn(&crate::Policy::Fallback::Registry::Provider::Const),
 		},
 
 		Schema:None,
@@ -111,26 +93,21 @@ pub fn Fn() -> crate::Policy::Struct {
 		Scope:crate::Policy::Scope::Struct {
 			Comment:None,
 
-			Exclude:Gather(&Exclude::Const),
+			Exclude:crate::Policy::Defaults::Gather::Fn(&crate::Policy::Fallback::Scope::Exclude::Const),
 
 			Extra:Vec::new(),
 
-			Roots:Gather(&Root::Const),
+			Roots:crate::Policy::Defaults::Gather::Fn(&crate::Policy::Fallback::Scope::Root::Const),
 		},
 
 		Verify:crate::Policy::Verify::Struct {
-			Command:VerifyCommand::Const.to_string(),
+			Command:crate::Policy::Fallback::Verify::VerifyCommand::Const.to_string(),
 
 			Comment:None,
 
-			Timeout:VerifyTimeout::Const,
+			Timeout:crate::Policy::Fallback::Verify::VerifyTimeout::Const,
 		},
 
-		Version:Version::Const,
+		Version:crate::Policy::Fallback::General::Version::Const,
 	}
-}
-
-/// Copy a constant list into the owned list the policy holds.
-fn Gather(Items:&[&str]) -> Vec<String> {
-	Items.iter().map(|Item| Item.to_string()).collect()
 }

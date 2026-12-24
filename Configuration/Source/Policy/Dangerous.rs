@@ -9,7 +9,7 @@
 //! - `Repos` names the vendored fork roots a walk may enter when `Dependents`
 //!   is true (mechanism: `Policy::Scope::Discover::Fences`).
 //! - Refuses a write to a manifest inside `Dependency/` while `Dependents` is
-//!   false (mechanism: `Update::Refuse::Fn` returns a refusal).
+//!   false (mechanism: `Update::Planning::Refuse::Fn` returns a refusal).
 //!
 //! ## Limits
 //!
