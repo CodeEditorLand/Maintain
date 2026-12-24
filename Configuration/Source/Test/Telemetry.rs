@@ -34,25 +34,11 @@ use crate::Runtime::{
 	Walk::Entry::Struct as Entry,
 };
 
-/// The forbidden names, and whether the match folds case.
-const Patterns:[(&str, bool); 6] = [
-	("posthog", true),
-	("phc_", false),
-	("i.posthog.com", false),
-	("/v1/traces", false),
-	("/capture/", false),
-	("land:", false),
-];
+pub mod Config;
 
-/// The binaries a release build emits, by name and path.
-const Binaries:[(&str, &str); 6] = [
-	("Mountain", "Element/Mountain/Target/release/Mountain"),
-	("Air", "Element/Air/Target/release/Air"),
-	("Rest", "Element/Rest/Target/release/Rest"),
-	("Grove", "Element/Grove/Target/release/Grove"),
-	("SideCar", "Element/SideCar/Target/release/SideCar"),
-	("Download", "Element/SideCar/Target/release/Download"),
-];
+pub mod Match;
+
+pub mod Scan;
 
 /// Scan every chosen consumer and fail when a forbidden name survives.
 ///
@@ -84,7 +70,7 @@ pub fn Fn(LandRoot:&Path, Targets:&[String], DryRun:bool) -> Type<()> {
 	for Target in &Chosen {
 		match Target.as_str() {
 			"mountain" | "Mountain" => {
-				for (Name, Relative) in Binaries {
+				for (Name, Relative) in crate::Test::Telemetry::Config::Binaries::Const {
 					// Windows binaries carry `.exe`; the table names the crate
 					// stem so the same row scans every host.
 					let At = LandRoot.join(format!(
@@ -92,7 +78,7 @@ pub fn Fn(LandRoot:&Path, Targets:&[String], DryRun:bool) -> Type<()> {
 						std::env::consts::EXE_SUFFIX
 					));
 
-					match Probe(&At, DryRun)? {
+					match crate::Test::Telemetry::Scan::Probe::Fn(&At, DryRun)? {
 						Some(Hits) => {
 							Checked += 1;
 
@@ -127,7 +113,7 @@ pub fn Fn(LandRoot:&Path, Targets:&[String], DryRun:bool) -> Type<()> {
 			},
 
 			"sky" | "Sky" => {
-				let (Each, Fail) = Bundle(
+				let (Each, Fail) = crate::Test::Telemetry::Scan::Bundle::Fn(
 					"Sky",
 					&LandRoot.join("Element/Sky/Target/Static"),
 					DryRun,
@@ -139,7 +125,7 @@ pub fn Fn(LandRoot:&Path, Targets:&[String], DryRun:bool) -> Type<()> {
 			},
 
 			"worker" | "Worker" => {
-				let (Each, Fail) = Bundle(
+				let (Each, Fail) = crate::Test::Telemetry::Scan::Bundle::Fn(
 					"Worker",
 					&LandRoot.join("Element/Worker/Target"),
 					DryRun,
@@ -166,154 +152,4 @@ pub fn Fn(LandRoot:&Path, Targets:&[String], DryRun:bool) -> Type<()> {
 			)))
 		},
 	}
-}
-
-/// Scan one binary, or report that it was not built.
-fn Probe(At:&Path, DryRun:bool) -> Type<Option<Vec<String>>> {
-	if !At.is_file() {
-		return Ok(None);
-	}
-
-	if DryRun {
-		println!("  plan\tinspect\t{}", At.display());
-
-		return Ok(Some(Vec::new()));
-	}
-
-	let Bytes = fs::read(At).map_err(Enum::IO)?;
-
-	Ok(Some(Hits(&Bytes)))
-}
-
-/// Scan every JavaScript file of one bundle, and report one result.
-fn Bundle(Name:&str, Directory:&Path, DryRun:bool) -> Type<(usize, usize)> {
-	if !Directory.is_dir() {
-		println!("  skip\t{}\tnot built\t{}", Name, Directory.display());
-
-		return Ok((0, 0));
-	}
-
-	if DryRun {
-		println!("  plan\tinspect\t{}", Directory.display());
-
-		return Ok((0, 0));
-	}
-
-	let Found = crate::Runtime::Walk::Fn(
-		Directory,
-		// The two trees are pruned at the directory rather than filtered by
-		// path after every entry has already been paid for.
-		|Entry:&Entry| {
-			Entry.Name != "node_modules" && Entry.Name != "Documentation"
-		},
-		|Entry:&Entry| {
-			Entry.File
-				&& (Entry.Path).extension().and_then(|Each| Each.to_str())
-					== Some("js")
-		},
-	);
-
-	// Every bundle file is one read and one pattern scan, so the checks run
-	// on the pool and the offenders are collected in walk order.
-	let Clean =
-		crate::Runtime::Pool::Fn(&Found.Paths, |At:&PathBuf| -> Type<bool> {
-			let Bytes = fs::read(At).map_err(Enum::IO)?;
-
-			Ok(Hits(&Bytes).is_empty())
-		})?;
-
-	let Files = Found.Paths.len();
-
-	let Offenders:Vec<PathBuf> = Found
-		.Paths
-		.iter()
-		.zip(Clean)
-		.filter_map(|(At, Clean)| {
-			match Clean {
-				true => None,
-
-				false => Some(At.clone()),
-			}
-		})
-		.collect();
-
-	match Offenders.is_empty() {
-		true => {
-			println!("  pass\t{}\t{}\tfiles", Name, Files);
-
-			Ok((1, 0))
-		},
-
-		false => {
-			println!("  fail\t{}\t{} files", Name, Offenders.len());
-
-			for At in Offenders.iter().take(5) {
-				println!("         {}", At.display());
-
-				for Line in Lines(At) {
-					println!("             {}", Line);
-				}
-			}
-
-			Ok((1, 1))
-		},
-	}
-}
-
-/// The forbidden names one byte sequence contains.
-fn Hits(Bytes:&[u8]) -> Vec<String> {
-	let Text = String::from_utf8_lossy(Bytes);
-
-	let Folded = Text.to_lowercase();
-
-	let mut Out:Vec<String> = Vec::new();
-
-	for (Pattern, Case) in Patterns {
-		let Haystack:&str = match Case {
-			true => Folded.as_str(),
-
-			false => Text.as_ref(),
-		};
-
-		match Haystack.contains(Pattern) {
-			true => Out.push(Pattern.to_string()),
-
-			false => {},
-		}
-	}
-
-	Out
-}
-
-/// The first three lines of `At` that carry a forbidden name.
-fn Lines(At:&Path) -> Vec<String> {
-	let Text = match fs::read_to_string(At) {
-		Ok(Text) => Text,
-
-		Err(_) => return Vec::new(),
-	};
-
-	let mut Out:Vec<String> = Vec::new();
-
-	for (Index, Line) in Text.lines().enumerate() {
-		let Lower = Line.to_lowercase();
-
-		match Patterns.iter().any(|(Pattern, Case)| {
-			match Case {
-				true => Lower.contains(Pattern),
-
-				false => Line.contains(Pattern),
-			}
-		}) {
-			true => Out.push(format!("{}: {}", Index + 1, Line.trim())),
-
-			false => {},
-		}
-
-		if Out.len() == 3 {
-			break;
-		}
-	}
-
-	Out
 }
