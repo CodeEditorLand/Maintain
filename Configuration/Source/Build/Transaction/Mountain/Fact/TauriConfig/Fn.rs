@@ -1,4 +1,20 @@
 //! # Build::Transaction::Mountain::Fact::TauriConfig::Fn: Render the generated module from the fact file.
+//!
+//! ## Contract
+//!
+//! - `Fn(At:&Path) -> Result<String, String>`: render
+//!   `Configuration/Generated/Rest/TauriConfig.rs` from the `tauriConfig` fact
+//!   as `quote!` tokens printed through `Hosted::Code::Pretty`.
+//! - `MUST` sort the parsed rows by `Key` then `Origin` before selecting, emit
+//!   the selected string rows in declaration order, and refuse a selected key
+//!   whose kind is not `string`.
+//! - `MUST NOT` splice the Rust text by hand: every item is a token tree built
+//!   with `quote!` and formatted by `prettyplease`.
+//!
+//! ## Limits
+//!
+//! - Does not write the file; `EmitTauriConfig` owns the path and write.
+//! - The leading file comments are passed as the header string, not as tokens.
 
 /// Render the generated module from the fact file.
 ///
@@ -8,53 +24,75 @@
 /// naming a selected key that the fact does not carry or that is not a
 /// string.
 pub(crate) fn Fn(At:&Path) -> Result<String, String> {
-	let Text = std::fs::read_to_string(At)
-		.map_err(|Each| format!("{}: {Each}", At.display()))?;
+	let Text = std::fs::read_to_string(At).map_err(|Each| {
+		let mut Message = String::new();
+
+		let _ = write!(Message, "{}: {Each}", At.display());
+
+		Message
+	})?;
 
 	let mut Parsed:Vec<Common::TauriConfig::Row::Row> =
-		serde_json::from_str(&Text)
-			.map_err(|Each| format!("{}: {Each}", At.display()))?;
+		serde_json::from_str(&Text).map_err(|Each| {
+			let mut Message = String::new();
+
+			let _ = write!(Message, "{}: {Each}", At.display());
+
+			Message
+		})?;
 
 	// Rest walks the config in document order; sort so a duplicated key
 	// always resolves to the same row.
 	Parsed.sort_by(|A, B| A.Key.cmp(&B.Key).then(A.Origin.cmp(&B.Origin)));
 
-	let mut Out = Hosted::Text::Builder::Struct::New();
-
-	Out.Line(
-		"// Tauri configuration values derived by Maintain Build Mountain from \
-		 Rest's",
-	);
-
-	Out.Line("// tauriConfig fact.");
+	let mut Items:Vec<TokenStream> = Vec::new();
 
 	for (Key, Name) in Selected {
 		let Row = Find(&Parsed, Key, At)?;
 
 		if Row.Kind != "string" {
-			return Err(format!(
+			let mut Message = String::new();
+
+			let _ = write!(
+				Message,
 				"{}: {Key} is {} not string",
 				At.display(),
 				Row.Kind
-			));
+			);
+
+			return Err(Message);
 		}
 
-		Out.Line(&Hosted::Rust::Blank::Fn());
+		let mut Doc = String::new();
 
-		Out.Line(&Hosted::Rust::Doc::Fn(&format!("`{Key}` ({}).", Row.Origin)));
+		let _ = write!(Doc, " `{Key}` ({}).", Row.Origin);
 
-		Out.Line(&format!(
-			"pub const {Name}:&str = {};",
-			Hosted::Rust::Quote::Fn(&Row.Value)
-		));
+		let Name = format_ident!("{}", Name);
+
+		let Value = Row.Value.as_str();
+
+		Items.push(quote! {
+			#[doc = #Doc]
+			pub const #Name: &str = #Value;
+		});
 	}
 
-	Ok(Out.Finish())
+	let Tokens = quote! { #(#Items)* };
+
+	Ok(Hosted::Code::Pretty::Fn(
+		Tokens,
+		"// Tauri configuration values derived by Maintain Build Mountain from \
+		 Rest's\n// tauriConfig fact.\n",
+	))
 }
+
+use std::fmt::Write as _;
 
 use std::path::{Path, PathBuf};
 
 use Compositional::Build::Build::Struct as Build;
+use proc_macro2::TokenStream;
+use quote::{format_ident, quote};
 
 use crate::Build::Transaction::Mountain::Fact::TauriConfig::Facts::Const as Facts;
 use crate::Build::Transaction::Mountain::Fact::TauriConfig::File::Const as File;

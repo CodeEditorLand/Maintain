@@ -671,25 +671,8 @@
 	"SpliceAllow": [
 		"Element/Exchange/Configuration/Source/Catalog.rs",
 		"Element/Exchange/Configuration/Source/Generation.rs",
-		"Element/Maintain/Configuration/Source/Build/Transaction/Mountain/Fact/Agent/Fn.rs",
-		"Element/Maintain/Configuration/Source/Build/Transaction/Mountain/Fact/Constants/Fn.rs",
-		"Element/Maintain/Configuration/Source/Build/Transaction/Mountain/Fact/EffectClaims/Fn.rs",
-		"Element/Maintain/Configuration/Source/Build/Transaction/Mountain/Fact/Lifecycle/Fn.rs",
-		"Element/Maintain/Configuration/Source/Build/Transaction/Mountain/Model.rs",
-		"Element/Maintain/Configuration/Source/Build/Transaction/Mountain/Tauri/Configure_Tauri.rs",
-		"Element/Maintain/Configuration/Source/Build/Transaction/Mountain/Fact/TauriConfig/Fn.rs",
-		"Element/Maintain/Configuration/Source/Codegen/Engine/Contract.rs",
-		"Element/Maintain/Configuration/Source/Codegen/Generator/Identity/Fn.rs",
 		"Element/Maintain/Configuration/Source/Codegen/Generator/Reverse/Fn.rs",
-		"Element/Maintain/Configuration/Source/Codegen/Generator/Services/Run.rs",
 		"Element/Maintain/Configuration/Source/Codegen/Generator/SwallowRules/Fn.rs",
-		"Element/Maintain/Configuration/Source/Codegen/Output/Tier.rs",
-		"Element/Maintain/Configuration/Source/Codegen/Output/Transport.rs",
-		"Element/Maintain/Configuration/Source/Derive/Implementation.rs",
-		"Element/Water/Emit/Source/Protocol/Cocoon.rs",
-		"Element/Water/Emit/Source/Stage/Emit.rs",
-		"Element/Water/Emit/Source/Document/Summary.rs",
-		"Element/Water/Emit/Source/Surface/SurfaceTree.rs",
-		"Element/Water/Emit/Source/Protocol/Vine.rs"
+		"Element/Water/Emit/Source/Stage/Emit.rs"
 	]
 }

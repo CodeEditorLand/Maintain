@@ -1,90 +1,136 @@
-//! # Codegen::Output::Transport::Rust::Entry: render one entry as a Rust struct literal line
+//! # Codegen::Output::Transport::Rust::Entry: render one entry as a Rust struct literal
 //!
 //! ## Contract
 //!
-//! - `Fn(Row:&Entry) -> String`: render one entry as a Rust struct literal
-//!   line.
+//! - `Fn(Row:&Entry) -> TokenStream`: render one entry as a Rust struct
+//!   literal through `quote!`, spelling the `Kind`, `Direction`, `Wire`,
+//!   `Priority` and `Plane` variants from `AsStr`/`PriorityName`.
+//!
+//! ## Limits
+//!
+//! - Does not validate the row; the model was validated before rendering.
 
-/// Render one entry as a Rust struct literal line.
-pub fn Fn(Row:&Entry) -> String {
+/// Render one entry as a Rust struct literal.
+pub fn Fn(Row:&Entry) -> TokenStream {
 	let Shape = match Row.Shape.Source {
 		Common::Transport::Manifest::Entry::ShapeSource::None => {
-			String::from("Common::Transport::Manifest::Entry::ShapeRef::None()")
+			quote! {
+				Common::Transport::Manifest::Entry::ShapeRef::None()
+			}
 		},
 
 		Source => {
-			format!(
-				"Common::Transport::Manifest::Entry::ShapeRef::New({}, {}, \
-				 Common::Transport::Manifest::Entry::ShapeSource::{Source:?})",
-				super::Quote::Fn(&Row.Shape.Name),
-				super::Quote::Fn(&Row.Shape.SchemaId)
-			)
+			let Name = &Row.Shape.Name;
+
+			let SchemaId = &Row.Shape.SchemaId;
+
+			let Source = format_ident!("{}", format!("{:?}", Source));
+
+			quote! {
+				Common::Transport::Manifest::Entry::ShapeRef::New(
+					#Name,
+					#SchemaId,
+					Common::Transport::Manifest::Entry::ShapeSource::#Source,
+				)
+			}
 		},
 	};
 
 	let Proxy = match &Row.Proxy {
 		Some(Value) => {
-			format!(
-				"Some(Common::Transport::Manifest::Entry::ProxyRef::New({}, \
-				 {}))",
-				super::Quote::Fn(&Value.ID),
-				super::Quote::Fn(&Value.Interface)
-			)
+			let ID = &Value.ID;
+
+			let Interface = &Value.Interface;
+
+			quote! {
+				Some(Common::Transport::Manifest::Entry::ProxyRef::New(
+					#ID,
+					#Interface,
+				))
+			}
 		},
 
-		None => String::from("None"),
+		None => quote! { None },
 	};
 
-	let Handler = format!(
-		"Common::Transport::Manifest::Entry::HandlerRef::New({}, {}, {})",
-		super::Quote::Fn(&Row.Handler.Wire),
-		super::Quote::Fn(&Row.Handler.Module),
-		super::Quote::Fn(&Row.Handler.Function)
-	);
+	let Handler = {
+		let Wire = &Row.Handler.Wire;
 
-	let Effect = match &Row.EffectClaim {
-		Some(Value) => {
-			format!(
-				"Some(Common::Transport::Manifest::Entry::EffectClaimRef::New({}, \
-				 {}))",
-				super::Quote::Fn(&Value.Domain),
-				super::Quote::Fn(&Value.Method)
+		let Module = &Row.Handler.Module;
+
+		let Function = &Row.Handler.Function;
+
+		quote! {
+			Common::Transport::Manifest::Entry::HandlerRef::New(
+				#Wire,
+				#Module,
+				#Function,
 			)
+		}
+	};
+
+	let EffectClaim = match &Row.EffectClaim {
+		Some(Value) => {
+			let Domain = &Value.Domain;
+
+			let Method = &Value.Method;
+
+			quote! {
+				Some(Common::Transport::Manifest::Entry::EffectClaimRef::New(
+					#Domain,
+					#Method,
+				))
+			}
 		},
 
-		None => String::from("None"),
+		None => quote! { None },
 	};
 
 	let ChannelId = match &Row.ChannelId {
 		Some(Value) => {
-			format!(
-				"Some(Common::Transport::Manifest::Entry::ChannelId::New({}))",
-				super::Quote::Fn(Value.AsStr())
-			)
+			let ID = Value.AsStr();
+
+			quote! {
+				Some(Common::Transport::Manifest::Entry::ChannelId::New(#ID))
+			}
 		},
 
-		None => String::from("None"),
+		None => quote! { None },
 	};
 
-	format!(
-		"\t\tCommon::Transport::Manifest::Entry::Entry {{ ID:String::from({}), \
-		 Kind:Common::Transport::Manifest::Entry::Kind::{:?}, \
-		 Direction:Common::Transport::Manifest::Entry::Direction::{:?}, \
-		 Wire:Common::Transport::Manifest::Entry::Wire::{}, Shape:{Shape}, \
-		 Proxy:{Proxy}, Handler:{Handler}, EffectClaim:{Effect}, \
-		 ChannelId:{ChannelId}, \
-		 Cancellation:Common::Transport::Manifest::Entry::Cancellation::None(), \
-		 Priority:Common::IPC::Channel::Priority::Enum::{}, \
-		 Owner:Common::Transport::Manifest::Entry::Plane::{}, \
-		 Transports:{Transports} }}",
-		super::Quote::Fn(&Row.ID),
-		Row.Kind,
-		Row.Direction,
-		Row.Wire.AsStr(),
-		PriorityName(&Row.Priority),
-		Row.Owner.AsStr(),
-		Transports = super::Wires::Fn(&Row.Transports)
-	)
+	let Kind = format_ident!("{}", format!("{:?}", Row.Kind));
+
+	let Direction = format_ident!("{}", format!("{:?}", Row.Direction));
+
+	let Wire = format_ident!("{}", Row.Wire.AsStr());
+
+	let Priority = format_ident!("{}", PriorityName(&Row.Priority));
+
+	let Owner = format_ident!("{}", Row.Owner.AsStr());
+
+	let ID = &Row.ID;
+
+	let Transports = super::Wires::Fn(&Row.Transports);
+
+	quote! {
+		Common::Transport::Manifest::Entry::Entry {
+			ID: String::from(#ID),
+			Kind: Common::Transport::Manifest::Entry::Kind::#Kind,
+			Direction: Common::Transport::Manifest::Entry::Direction::#Direction,
+			Wire: Common::Transport::Manifest::Entry::Wire::#Wire,
+			Shape: #Shape,
+			Proxy: #Proxy,
+			Handler: #Handler,
+			EffectClaim: #EffectClaim,
+			ChannelId: #ChannelId,
+			Cancellation: Common::Transport::Manifest::Entry::Cancellation::None(),
+			Priority: Common::IPC::Channel::Priority::Enum::#Priority,
+			Owner: Common::Transport::Manifest::Entry::Plane::#Owner,
+			Transports: #Transports,
+		}
+	}
 }
 
 use Common::Transport::Manifest::Entry::{Entry, PriorityName};
+use proc_macro2::TokenStream;
+use quote::{format_ident, quote};

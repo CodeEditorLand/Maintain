@@ -89,7 +89,7 @@ fn Fn() {
 		std::fs::read_to_string(Root.join("Target/Substitute/Wire.rs"))
 			.expect("writes Wire.rs");
 
-	assert!(Written.contains("pub const CHANNELS"));
+	assert!(Written.contains("pub const CHANNELS: &[&str]"));
 
 	assert!(Written.contains("terminal@vs/terminalIPC.ts"));
 

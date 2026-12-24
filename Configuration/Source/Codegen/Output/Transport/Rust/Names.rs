@@ -2,14 +2,13 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(Names:&[String]) -> String`: the `String::from("...")` list of one
-//!   name list.
+//! - `Fn(Names:&[String]) -> TokenStream`: the comma-separated
+//!   `String::from("...")` list of one name list through `quote!`.
 
 /// The `String::from("...")` list of one name list.
-pub fn Fn(Names:&[String]) -> String {
-	Names
-		.iter()
-		.map(|Each| format!("String::from({})", super::Quote::Fn(Each)))
-		.collect::<Vec<String>>()
-		.join(", ")
+pub fn Fn(Names:&[String]) -> TokenStream {
+	quote! { #(String::from(#Names)),* }
 }
+
+use proc_macro2::TokenStream;
+use quote::quote;

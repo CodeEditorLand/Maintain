@@ -1,7 +1,7 @@
 //! # Test::Substitute::Render::contract_renders_the_pilot_contract_from_the_editor_plan: Assert `contract` renders the `Editor` plan pilot as structs and operation
 
 /// Assert `contract` renders the `Editor` plan pilot as structs and operation
-/// comments with a matching digest.
+/// doc comments with a matching digest.
 #[test]
 fn Fn() {
 	let Root = std::env::temp_dir()
@@ -66,7 +66,7 @@ fn Fn() {
 
 	assert!(Written.contains("pub column: u32"));
 
-	assert!(Written.contains("// operation Position::with"));
+	assert!(Written.contains("/// operation Position::with"));
 
 	assert_eq!(Outcome.Digest, Projective::File::Digest_Of::Fn(&Written));
 

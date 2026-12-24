@@ -1,4 +1,21 @@
 //! # Build::Transaction::Mountain::Fact::Agent::Fn: Render the generated module from the fact file.
+//!
+//! ## Contract
+//!
+//! - `Fn(At:&Path) -> Result<String, String>`: render
+//!   `Configuration/Generated/Rest/AgentDirectories.rs` from the
+//!   `promptLocations` fact as `quote!` tokens printed through
+//!   `Hosted::Code::Pretty`.
+//! - `MUST` keep the fact rows followed by
+//!   `Common::Agent::Directory::Table::Extras`, deriving `Create`, `Toggle` and
+//!   `Benign` through the shared `Common::Agent::Directory` policy.
+//! - `MUST NOT` splice the Rust text by hand: every item is a token tree built
+//!   with `quote!` and formatted by `prettyplease`.
+//!
+//! ## Limits
+//!
+//! - Does not write the file; `EmitAgentDirectories` owns the path and write.
+//! - The leading file comments are passed as the header string, not as tokens.
 
 /// Render the generated module from the fact file.
 ///
@@ -6,13 +23,24 @@
 ///
 /// Returns a message naming the file when it cannot be read or parsed.
 pub(crate) fn Fn(At:&Path) -> Result<String, String> {
-	let Text = std::fs::read_to_string(At)
-		.map_err(|Each| format!("{}: {Each}", At.display()))?;
+	let Text = std::fs::read_to_string(At).map_err(|Each| {
+		let mut Message = String::new();
 
-	let Parsed:Vec<Common::Agent::Directory::Type::Row::Struct> = serde_json::from_str(&Text)
-		.map_err(|Each| format!("{}: {Each}", At.display()))?;
+		let _ = write!(Message, "{}: {Each}", At.display());
 
-	let mut Rows:Vec<String> = Vec::new();
+		Message
+	})?;
+
+	let Parsed:Vec<Common::Agent::Directory::Type::Row::Struct> =
+		serde_json::from_str(&Text).map_err(|Each| {
+			let mut Message = String::new();
+
+			let _ = write!(Message, "{}: {Each}", At.display());
+
+			Message
+		})?;
+
+	let mut Rows:Vec<TokenStream> = Vec::new();
 
 	for Each in &Parsed {
 		let (Create, Toggle) =
@@ -20,112 +48,78 @@ pub(crate) fn Fn(At:&Path) -> Result<String, String> {
 
 		let Path = Each.Path.strip_prefix("~/").unwrap_or(&Each.Path);
 
-		Rows.push(Hosted::Rust::Value::Fn(
-			"Row",
-			&[
-				("Path", Hosted::Rust::Quote::Fn(Path)),
-				("Create", Create.to_string()),
-				("Benign", Hosted::Rust::Quote::Fn(Path)),
-				("Toggle", Hosted::Rust::Quote::Fn(Toggle)),
-				("Origin", Hosted::Rust::Quote::Fn(&Each.Origin)),
-			],
-		));
+		let Origin = Each.Origin.as_str();
+
+		Rows.push(quote! {
+			Row {
+				Path: #Path,
+				Create: #Create,
+				Benign: #Path,
+				Toggle: #Toggle,
+				Origin: #Origin,
+			}
+		});
 	}
 
 	for Each in Common::Agent::Directory::Table::Extras::Const {
-		Rows.push(Hosted::Rust::Value::Fn(
-			"Row",
-			&[
-				("Path", Hosted::Rust::Quote::Fn(Each.Path)),
-				("Create", false.to_string()),
-				("Benign", Hosted::Rust::Quote::Fn(Each.Path)),
-				("Toggle", Hosted::Rust::Quote::Fn(Each.Toggle)),
-				(
-					"Origin",
-					Hosted::Rust::Quote::Fn(
-						Common::Agent::Directory::Table::Origin_Extras::Const,
-					),
-				),
-			],
-		));
+		let Path = Each.Path;
+
+		let Toggle = Each.Toggle;
+
+		let Origin = Common::Agent::Directory::Table::Origin_Extras::Const;
+
+		Rows.push(quote! {
+			Row {
+				Path: #Path,
+				Create: false,
+				Benign: #Path,
+				Toggle: #Toggle,
+				Origin: #Origin,
+			}
+		});
 	}
 
-	let Fields:Vec<String> = vec![
-		Hosted::Rust::Field::Fn("Path", "&'static str"),
-		Hosted::Rust::Field::Fn("Create", "bool"),
-		Hosted::Rust::Field::Fn("Benign", "&'static str"),
-		Hosted::Rust::Field::Fn("Toggle", "&'static str"),
-		Hosted::Rust::Field::Fn("Origin", "&'static str"),
-	];
+	let Tokens = quote! {
+		pub struct Row {
+			pub Path: &'static str,
+			pub Create: bool,
+			pub Benign: &'static str,
+			pub Toggle: &'static str,
+			pub Origin: &'static str,
+		}
 
-	let Enabled = Hosted::Rust::Fn::Fn(
-		"pub fn Enabled(Row:&Row) -> bool",
-		&Hosted::Rust::Block::Fn(&[String::from(
-			"Common::Agent::Directory::Policy::Enabled::Fn(Row.Toggle)",
-		)]),
-	);
+		pub const Rows: &[Row] = &[#(#Rows),*];
 
-	let Creatable = Hosted::Rust::Fn::Fn(
-		"pub fn Creatable() -> Vec<&'static Row>",
-		&Hosted::Rust::Block::Fn(&[String::from(
-			"Rows.iter().filter(|Row| Row.Create && Enabled(Row)).collect()",
-		)]),
-	);
+		/// Whether one row is switched on (the one toggle parser).
+		pub fn Enabled(Row: &Row) -> bool {
+			Common::Agent::Directory::Policy::Enabled::Fn(Row.Toggle)
+		}
 
-	let Benign = Hosted::Rust::Fn::Fn(
-		"pub fn Benign() -> impl Iterator<Item = &'static str>",
-		&Hosted::Rust::Block::Fn(&[String::from(
-			"Rows.iter().map(|Row| Row.Benign).filter(|Each| !Each.is_empty())",
-		)]),
-	);
+		/// The startup directories: enabled rows with `Create`.
+		pub fn Creatable() -> Vec<&'static Row> {
+			Rows.iter().filter(|Row| Row.Create && Enabled(Row)).collect()
+		}
 
-	let mut Out = Hosted::Text::Builder::Struct::New();
+		/// The benign-`ENOENT` substrings of the agent family.
+		pub fn Benign() -> impl Iterator<Item = &'static str> {
+			Rows.iter().map(|Row| Row.Benign).filter(|Each| !Each.is_empty())
+		}
+	};
 
-	Out.Line(
-		"// Agent and prompt directories derived by Maintain Build Mountain \
-		 from Rest's",
-	);
-
-	Out.Line("// promptLocations fact and Common::Agent::Directory policy.");
-
-	Out.Line(&Hosted::Rust::Blank::Fn());
-
-	Out.Line(&Hosted::Rust::Struct::Fn("Row", &Fields));
-
-	Out.Line(&Hosted::Rust::Blank::Fn());
-
-	Out.Line(&Hosted::Rust::ConstTable::Fn("Rows", "Row", &Rows));
-
-	Out.Line(&Hosted::Rust::Blank::Fn());
-
-	Out.Line(&Hosted::Rust::Doc::Fn(
-		"Whether one row is switched on (the one toggle parser).",
-	));
-
-	Out.Line(&Enabled);
-
-	Out.Line(&Hosted::Rust::Blank::Fn());
-
-	Out.Line(&Hosted::Rust::Doc::Fn(
-		"The startup directories: enabled rows with `Create`.",
-	));
-
-	Out.Line(&Creatable);
-
-	Out.Line(&Hosted::Rust::Blank::Fn());
-
-	Out.Line(&Hosted::Rust::Doc::Fn(
-		"The benign-`ENOENT` substrings of the agent family.",
-	));
-
-	Out.Line(&Benign);
-
-	Ok(Out.Finish())
+	Ok(Hosted::Code::Pretty::Fn(
+		Tokens,
+		"// Agent and prompt directories derived by Maintain Build Mountain from \
+		 Rest's\n// promptLocations fact and Common::Agent::Directory policy.\n",
+	))
 }
+
+use std::fmt::Write as _;
 
 use std::path::{Path, PathBuf};
 
 use Compositional::Build::Build::Struct as Build;
+use proc_macro2::TokenStream;
+use quote::quote;
 
 use crate::Build::Transaction::Mountain::Fact::Agent::Facts::Const as Facts;
 use crate::Build::Transaction::Mountain::Fact::Agent::File::Const as File;

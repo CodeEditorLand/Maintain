@@ -98,7 +98,9 @@ fn Fn() {
 
 	assert!(Written.contains("in-process"));
 
-	assert!(Written.contains("pub const CONSUMERS:usize = 2;"));
+	assert!(Written.contains("pub const MODE: &str = \"in-process\";"));
+
+	assert!(Written.contains("pub const CONSUMERS: usize = 2;"));
 
 	assert_eq!(Outcome.Digest, Projective::File::Digest_Of::Fn(&Written));
 

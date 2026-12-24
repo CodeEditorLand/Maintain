@@ -4,7 +4,8 @@
 //!
 //! - `Rust::RenderRust::Fn(Model) -> String`: render the Rust manifest module
 //!   `Element/Mountain/Configuration/Generated/Transport/Manifest.rs` from the
-//!   derived `Project::Model`: `ENTRY_COUNT`, `CHANNEL_COUNT`,
+//!   derived `Project::Model` as `quote!` tokens printed through
+//!   `Hosted::Code::Pretty`: `ENTRY_COUNT`, `CHANNEL_COUNT`,
 //!   `CLASSIFIED_COUNT`, the `Classified` row struct and `CLASSIFIED` const,
 //!   `Entries()` and `Channels()` functions over the
 //!   `Common::Transport::Manifest::Entry` types, and `Catalog()`.
@@ -27,6 +28,9 @@
 //! - `MUST` reuse the `Common::Transport::Manifest::Entry` types and spellings
 //!   (`Wire::AsStr`, `Plane::AsStr`, `PriorityName`) rather than a second enum
 //!   table (mechanism: direct type use).
+//! - `MUST NOT` splice the generated Rust by hand: every Rust item is a
+//!   `quote!` token tree formatted by `prettyplease` (mechanism:
+//!   `Hosted::Code::Pretty::Fn`).
 //! - `MUST NOT` print or splice TypeScript by hand: every generated value is a
 //!   typed `Model::Value` rendered by the TypeScript machine (mechanism:
 //!   `Machine::Run`).

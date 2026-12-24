@@ -40,13 +40,13 @@ fn Fn() {
 		Written.contains("impl ILoggerService for ILoggerServiceProvider {")
 	);
 
-	assert!(Written.contains(
-		"fn createLogger(&self) { todo!(\"ILoggerService::createLogger\") }"
-	));
+	assert!(Written.contains("fn createLogger(&self)"));
 
-	assert!(Written.contains(
-		"fn getLogger(&self) { todo!(\"ILoggerService::getLogger\") }"
-	));
+	assert!(Written.contains("todo!(\"ILoggerService::createLogger\")"));
+
+	assert!(Written.contains("fn getLogger(&self)"));
+
+	assert!(Written.contains("todo!(\"ILoggerService::getLogger\")"));
 
 	assert_eq!(Outcome.Digest, Projective::File::Digest_Of::Fn(&Written));
 

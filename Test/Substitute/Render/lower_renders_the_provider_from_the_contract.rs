@@ -32,8 +32,8 @@ fn Fn() {
 	std::fs::write(
 		Root.join("Target/Substitute/Contract.rs"),
 		"// generated\n\npub struct Position {\n	pub lineNumber: \
-	                u32,\n}\n// operation Position::with\n// operation \
-	                Position::delta\n",
+		                u32,\n}\n// operation Position::with\n// operation \
+		                Position::delta\n/// operation Position::origin\n",
 	)
 	.expect("writes the contract");
 
@@ -49,11 +49,15 @@ fn Fn() {
 
 	assert!(Written.contains("impl Position {"));
 
-	assert!(
-		Written.contains("pub fn with(&self) { todo!(\"Position::with\") }")
-	);
+	assert!(Written.contains("pub fn with(&self)"));
+
+	assert!(Written.contains("todo!(\"Position::with\")"));
 
 	assert!(Written.contains("pub fn delta(&self)"));
+
+	assert!(Written.contains("pub fn origin(&self)"));
+
+	assert!(Written.contains("todo!(\"Position::origin\")"));
 
 	assert_eq!(Outcome.Digest, Projective::File::Digest_Of::Fn(&Written));
 

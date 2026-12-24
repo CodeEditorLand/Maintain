@@ -1,0 +1,163 @@
+# Maintain - Maintenance Toolkit for Land
+
+Maintain is the Rust CLI and library that maintains the Land tree. It owns the
+dependency policy, repository operations, format passes, code generators,
+documentation and template rendering, knowledge store, shared-model gates and
+configuration-driven builds. Every maintenance act is one PascalCase verb over
+one path-addressed source tree.
+
+Refer to [Architecture.md](./Architecture.md) for the layer map and
+[DeepDive.md](./DeepDive.md) for module-level details.
+
+---
+
+## Table of Contents 📑
+
+1. [Current shape](#current-shape)
+2. [Source map](#source-map)
+3. [Boundaries](#boundaries)
+4. [Related Documentation](#related-documentation)
+
+---
+
+## Current shape 🧱
+
+- **One Rust CLI and library.** `Configuration/Source/Library.rs` declares
+  `LibraryMaintain`; `Configuration/Source/Main.rs` is the `Maintain` binary.
+  The source tree is atomic: one independent definition per file at
+  `Configuration/Source/<Context>/<Operation>/<Relation...>/Subject.rs`, with
+  `Library.rs` declaring children and re-exporting nothing.
+- **One verb enum.** `Configuration/Source/CLI/Verb.rs` declares 64 verbs with
+  explicit PascalCase command spellings and flags. `CLI::Root` parses one
+  optional verb and `CLI::Run::Contract::Dispatch::Fn` matches the enum
+  exhaustively. `--By-Crate` is the one hyphenated long flag.
+- **No shell scripts.** Maintain ships no `.sh` scripts. Each Element keeps its
+  own build/smoke scripts (`prepublishOnly.sh`, and `Run.sh` where present),
+  alongside `Element/Common/Source/RestBinary.sh`, `Element/Vine/Test/Run.sh`
+  and
+  `Element/Mountain/Configuration/Source/Environment/Runtime/Terminal/ZSHrc.sh`.
+- **Policy, repositories and format.** `Policy` and `Update` drive dependency
+  updates (`Plan`, `Apply`, `Install`, `Pin`, `Verify`, `Tools`, `Scopes`);
+  `Repository` dispatches 24 closed git operations; `Format` runs `Shell`,
+  `Rust`, `Prettier`, `Python`, `Markdown` and `Dos2Unix` passes plus
+  line-ending and Markdown-table rules.
+- **Codegen.** `Codegen` runs eleven generators (`Product`, `Identity`, `Sync`,
+  `Contract`, `Reconcile`, `Tier`, `SwallowRules`, `Reverse`, `Services`,
+  `Transport`, `DTO`) with `--DryRun` and `--Check`. `Model/Generation.json` is
+  the generator registry: 31 generators and 87 outputs owned by Maintain, Water,
+  Exchange and Common. Exchange projects it into its generated
+  `Generation.json`.
+- **Build.** `Maintain Build --Profile <name>` builds one named profile (for
+  example `debug`, `debug-electron`, `debug-mountain`, `production`, `release`,
+  `web-browser`, `bundler-preparation`, `oxc-bundle`, `swc-bundle` and route
+  aliases); `Maintain Build --Variant <name>` builds one shell variant.
+  `--Flavor` selects overlays (`RustOnly`, `NodeFirst`, `Full`, `Bundled`)
+  joined by `+`. A real build takes `Target/Build.lock`, runs `Codegen::Sync`
+  before `Prepare`, compiles Wind first, compiles Cocoon when the route spawns
+  the extension host, and starts the child build through the environment
+  passthrough verb. Build subcommands are `Build`, `ListProfiles`,
+  `ShowProfile`, `ValidateProfile` and `Resolve`.
+- **Documentation, template and derivation.** `Documentation` renders or
+  verifies rustdoc trees (`Render`, `Verify`); `Template` renders each Element's
+  template into its Markdown index; `Derive` projects an upstream module into
+  behavioural IR; `Icon` renders the app icon set from the one SVG source.
+- **Knowledge and gates.** `Knowledge`, `Place`, `Pages`, `Workaround`, `Claim`,
+  `Publish`, `Ask`, `Duplicates`, `Tick`, `Dispatch`, `Resolve`, `Plan`,
+  `Receipt`, `Verify`, `Reconcile`, `Console`, `Explore`, `Review`, `Mine`,
+  `Eval`, `Triage`, `Ignore`, `Promote` and `Corpus` manage the Knowledge store,
+  plans, receipts, mined motifs and recorded Console sessions. `Gate` runs the
+  shared-model checks; `Assembly`, `Census` and `Catalogue` inspect the tree.
+- **Containers and tools.** `Container` brings the Jaeger telemetry and Console
+  collector compose stacks up or down; `TypeCheck` type-checks TypeScript with
+  the tsrs compiler library; `Parse` summarizes one source file; `Eliminate`
+  inlines single-use bindings.
+- **Assembly and boundary.** `Configuration/Source/Assembly.rs` declares twelve
+  materials, requires `filesystem` and provides `maintenance`. `Boundary.rs` is
+  the maintenance-plane boundary gate (`MaintainBoundary`); `Test/Boundary.rs`
+  pins it.
+- **Telemetry.** OTLP only and opt-in for development. `.env.Land.Telemetry`
+  sets `Pipe=http://127.0.0.1:4318`, `Emit=false`, `Capture=false`, `Trace=`
+  (empty) and `Record=0`; code fallback defaults are `Emit=true`, `Capture=true`
+  and `Trace=all`. `Record` gates Mountain's dev-log file sink, not an OTLP
+  payload mirror. `Dev` prints the development telemetry ring, and
+  `Test --Telemetry` scans release output for forbidden telemetry symbols.
+
+## Source map 🗺️
+
+| Path                                                                | Role                                                                   |
+| ------------------------------------------------------------------- | ---------------------------------------------------------------------- |
+| `Configuration/Source/Library.rs`                                   | Crate root; declares children and re-exports nothing                   |
+| `Configuration/Source/Main.rs`                                      | Binary entry; hands arguments to the CLI dispatcher                    |
+| `Configuration/Source/CLI/Verb.rs`                                  | Closed 64-verb enum with explicit spellings                            |
+| `Configuration/Source/CLI/Root.rs`                                  | `clap` root parser named `Maintain`                                    |
+| `Configuration/Source/CLI/Run/Contract/Dispatch.rs`                 | Exhaustive verb dispatch                                               |
+| `Configuration/Source/CLI/Run.rs`                                   | Run categories and `Fn` re-export                                      |
+| `Configuration/Source/Policy.rs`                                    | Resolved policy                                                        |
+| `Configuration/Source/Update.rs`                                    | Dependency update planning and applying                                |
+| `Configuration/Source/Repository.rs`                                | Closed git operation set                                               |
+| `Configuration/Source/Format.rs`                                    | Format passes, line endings and Markdown tables                        |
+| `Configuration/Source/Transfer.rs`                                  | Tree copy and repository moves                                         |
+| `Configuration/Source/Test.rs`                                      | Cargo test/check wrapper and telemetry scan                            |
+| `Configuration/Source/Codegen.rs`                                   | Generator context (`Engine`, `Generator`, `Output`, `Product`, `Sync`) |
+| `Configuration/Source/Template.rs`                                  | Template rendering                                                     |
+| `Configuration/Source/Documentation.rs`                             | Rustdoc render and verify                                              |
+| `Configuration/Source/Derive.rs`                                    | Behavioural IR derivation                                              |
+| `Configuration/Source/Script.rs`, `Configuration/Source/Release.rs` | Environment/release scripts and version planning                       |
+| `Configuration/Source/Build.rs`, `Configuration/Source/Run.rs`      | Configuration-driven build and dev run                                 |
+| `Configuration/Source/Container.rs`, `Configuration/Source/Icon.rs` | Compose stacks and icon sets                                           |
+| `Configuration/Source/Knowledge.rs`                                 | Knowledge store verbs                                                  |
+| `Configuration/Source/Console.rs`, `Configuration/Source/Code.rs`   | Live Console and typed code mode                                       |
+| `Configuration/Source/Gate.rs`                                      | Shared-model gates                                                     |
+| `Configuration/Source/Assembly.rs`                                  | Twelve-material Element assembly                                       |
+| `Configuration/Source/Census.rs`                                    | Rust tree counts                                                       |
+| `Configuration/Source/Boundary.rs`                                  | Maintenance-plane boundary gate                                        |
+| `Configuration/Source/Build/Contract/Target/Supported.rs`           | Four supported release platforms                                       |
+| `Configuration/Source/Build/Contract/Target/Current.rs`             | Compile-time host platform                                             |
+| `Configuration/Source/Build/Transaction/Lock.rs`                    | `Target/Build.lock` advisory build lock                                |
+| `Configuration/Source/CLI/Build/Argument.rs`                        | Build argument set                                                     |
+| `Configuration/Source/Build/Resolution/Variant.rs`                  | Shell variant and flavor resolution                                    |
+| `Model/Generation.json`                                             | Generator registry                                                     |
+| `Model/ImplementationState.json`                                    | Static implementation-state snapshot                                   |
+| `Source/Template.rs`                                                | Element template source                                                |
+| `Test/Assembly.rs`, `Test/Boundary.rs`                              | Assembly and boundary tests                                            |
+
+## Boundaries 🛡️
+
+- Maintain is the maintenance/control plane, not a product Element, a
+  Research/Driver agent, a Probe, a Parity agent or a Water/Route owner. It acts
+  on product repositories, manifests and maintenance outputs.
+- `Maintain::Boundary::Check::Fn` (reported as the `MaintainBoundary` gate)
+  refuses forbidden research, driver and Water artifacts (`Keys.json`,
+  `Keys.rs`, `Research/`, `Classification.json`, `RouteState.json`,
+  `Coverage.json`, `Parity.json`, `Replay.json`, `Unobservable.json`,
+  `Water Emit`) and forbidden crates (`Water`, `Schema`, `Policy`, `Extension`,
+  `Harness`, `Oracle`, `Shock`, `Coverage`, `Parity`, `Reverse`, `Flow`,
+  `Addon`, `Script`, `Compile`, `Keys`, `Research`, `Driver`).
+  `Test/Boundary.rs` pins it.
+- Maintain never reads `Research/Keys` or Water/Route ledgers to decide a
+  maintenance act; the gate is a static boundary check over Maintain itself and
+  every Element.
+- Rest owns the compiled VS Code tree consumed by Cocoon and Sky. There is no
+  separate compiled-tree Element, and Maintain does not invoke a shell script
+  for that step.
+- The Vine gRPC contract between Mountain and Cocoon is loopback-only,
+  token-authenticated and optionally TLS-wrapped.
+- Telemetry is OTLP-only and dev-opt-in; `Record` gates Mountain's dev-log file
+  sink, not an OTLP payload mirror. Span timestamps are Unix-epoch nanoseconds.
+- Builds are single-Variant through `Maintain Build --Variant <name>` or a named
+  `--Profile <name>`; the two forms are distinct entry points.
+
+## Related Documentation 📚
+
+- [Architecture.md](./Architecture.md) - verb surface, build/codegen and gates
+- [DeepDive.md](./DeepDive.md) - module contracts, build variants and generation
+  registry
+- [BuildPipeline](https://github.com/CodeEditorLand/Land/tree/Current/Documentation/GitHub/BuildPipeline.md)
+- [Common](https://github.com/CodeEditorLand/Common/tree/Current/Documentation/GitHub/Architecture.md)
+
+---
+
+**Project Maintainers:** Source Open
+([Source/Open@Editor.Land](mailto:Source/Open@Editor.Land)) |
+[GitHub Repository](https://github.com/CodeEditorLand/Maintain) |
+[Report an Issue](https://github.com/CodeEditorLand/Maintain/issues)

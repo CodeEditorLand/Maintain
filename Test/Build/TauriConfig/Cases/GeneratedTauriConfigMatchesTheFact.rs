@@ -37,8 +37,8 @@ fn Fn() {
 		assert_eq!(Row.Kind, "string", "{Key} is a string");
 
 		let Decl = format!(
-			"pub const {Name}:&str = {};",
-			Hosted::Rust::Quote::Fn(&Row.Value)
+			"pub const {Name}: &str = {};",
+			proc_macro2::Literal::string(&Row.Value)
 		);
 
 		assert!(

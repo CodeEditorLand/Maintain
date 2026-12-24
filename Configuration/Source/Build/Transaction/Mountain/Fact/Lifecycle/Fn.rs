@@ -1,4 +1,19 @@
 //! # Build::Transaction::Mountain::Fact::Lifecycle::Fn: Render the generated module from the fact file.
+//!
+//! ## Contract
+//!
+//! - `Fn(At:&Path) -> Result<String, String>`: render
+//!   `Configuration/Generated/Rest/Lifecycle.rs` from the `lifecyclePhase` fact
+//!   as `quote!` tokens printed through `Hosted::Code::Pretty`.
+//! - `MUST` emit the selected phases in declaration order as `u8` consts and
+//!   refuse a value that does not fit `u8`.
+//! - `MUST NOT` splice the Rust text by hand: every item is a token tree built
+//!   with `quote!` and formatted by `prettyplease`.
+//!
+//! ## Limits
+//!
+//! - Does not write the file; `EmitLifecycle` owns the path and write.
+//! - The leading file comments are passed as the header string, not as tokens.
 
 /// Render the generated module from the fact file.
 ///
@@ -8,49 +23,71 @@
 /// naming a selected symbol that the fact does not carry or a value that does
 /// not fit `u8`.
 pub(crate) fn Fn(At:&Path) -> Result<String, String> {
-	let Text = std::fs::read_to_string(At)
-		.map_err(|Each| format!("{}: {Each}", At.display()))?;
+	let Text = std::fs::read_to_string(At).map_err(|Each| {
+		let mut Message = String::new();
+
+		let _ = write!(Message, "{}: {Each}", At.display());
+
+		Message
+	})?;
 
 	let Parsed:Vec<Common::LifecyclePhase::Row::Row> =
-		serde_json::from_str(&Text)
-			.map_err(|Each| format!("{}: {Each}", At.display()))?;
+		serde_json::from_str(&Text).map_err(|Each| {
+			let mut Message = String::new();
 
-	let mut Out = Hosted::Text::Builder::Struct::New();
+			let _ = write!(Message, "{}: {Each}", At.display());
 
-	Out.Line(
-		"// Upstream lifecycle phases derived by Maintain Build Mountain from \
-		 Rest's",
-	);
+			Message
+		})?;
 
-	Out.Line("// lifecyclePhase fact.");
+	let mut Items:Vec<TokenStream> = Vec::new();
 
 	for Name in Selected {
 		let Row = Find(&Parsed, Name, At)?;
 
 		let Value = u8::try_from(Row.Value).map_err(|_| {
-			format!(
+			let mut Message = String::new();
+
+			let _ = write!(
+				Message,
 				"{}: {Name} value {} does not fit u8",
 				At.display(),
 				Row.Value
-			)
+			);
+
+			Message
 		})?;
 
-		Out.Line(&Hosted::Rust::Blank::Fn());
+		let mut Doc = String::new();
 
-		Out.Line(&Hosted::Rust::Doc::Fn(&format!(
-			"`{Name}` from `{}`.",
-			Row.Origin
-		)));
+		let _ = write!(Doc, " `{Name}` from `{}`.", Row.Origin);
 
-		Out.Line(&format!("pub const {Name}:u8 = {Value};"));
+		let Name = format_ident!("{}", Name);
+
+		let Number = Literal::u8_unsuffixed(Value);
+
+		Items.push(quote! {
+			#[doc = #Doc]
+			pub const #Name: u8 = #Number;
+		});
 	}
 
-	Ok(Out.Finish())
+	let Tokens = quote! { #(#Items)* };
+
+	Ok(Hosted::Code::Pretty::Fn(
+		Tokens,
+		"// Upstream lifecycle phases derived by Maintain Build Mountain from \
+		 Rest's\n// lifecyclePhase fact.\n",
+	))
 }
+
+use std::fmt::Write as _;
 
 use std::path::{Path, PathBuf};
 
 use Compositional::Build::Build::Struct as Build;
+use proc_macro2::{Literal, TokenStream};
+use quote::{format_ident, quote};
 
 use crate::Build::Transaction::Mountain::Fact::Lifecycle::Facts::Const as Facts;
 use crate::Build::Transaction::Mountain::Fact::Lifecycle::File::Const as File;

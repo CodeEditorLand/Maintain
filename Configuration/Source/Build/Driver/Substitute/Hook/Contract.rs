@@ -1,11 +1,29 @@
-//! # Build::Driver::Substitute::Hook::Contract: The `contract` hook: render the contract into
+//! # Build::Driver::Substitute::Hook::Contract: the `contract` hook
+//!
+//! ## Contract
+//!
+//! - `Fn(Context:&Context) -> Result<Outcome, String>`: render
+//!   `Target/Substitute/Contract.rs` from the service's boundary schemas (one
+//!   `pub trait` per schema with one `fn` per unique public method, property
+//!   notes as doc comments) or, when no boundary schema rows exist, from the
+//!   `Editor` plan pilot (lowered types as Rust structs with operation doc
+//!   comments), formatting the `quote!` tokens through
+//!   `Hosted::Code::Pretty::Fn` under a provenance header.
+//! - `MUST` attach operation notes to the struct as doc comments so
+//!   `Hook::Lower` reads them back (`/// operation Type::Operation`).
+//!
+//! ## Limits
+//!
+//! - Only the `Editor` plan is supported as the no-schema pilot.
+//! - Does not validate the rendered contract beyond what `Pretty::Fn` parses;
+//!   an invalid schema or field identifier aborts through `format_ident!`.
 
 /// The `contract` hook: render the contract into
 /// `Target/Substitute/Contract.rs` - from the service's boundary schemas
-/// (each schema as a `pub trait` with one `fn` per unique method and comments
-/// for properties and other members), or, when the boundary carries no schema
-/// rows, the `Editor` plan pilot (lowered types as Rust structs plus
-/// operation comments).
+/// (each schema as a `pub trait` with one `fn` per unique method and doc
+/// comments for properties and other members), or, when the boundary carries
+/// no schema rows, the `Editor` plan pilot (lowered types as Rust structs
+/// plus operation doc comments).
 pub(crate) fn Fn(Context:&Context) -> Result<Outcome, String> {
 	let Boundaries = M!(Store::Interface::Boundary::Read(&Context.Knowledge) |> Default);
 
@@ -26,23 +44,27 @@ pub(crate) fn Fn(Context:&Context) -> Result<Outcome, String> {
 		let Members_Count:usize =
 			Own.iter().map(|Each| Each.Members.len()).sum();
 
-		let mut Out = Hosted::Text::Builder::Struct::New();
+		let mut Header = Hosted::Text::Builder::Struct::New();
 
-		Out.Line(&Hosted::Provenance::Line::Fn(Producer));
+		Header.Line(&Hosted::Provenance::Line::Fn(Producer));
 
-		Out.Line(&format!("// contract for {}", Context.Service));
+		Header.Line(&format!("// contract for {}", Context.Service));
 
-		Out.Line(&format!(
+		Header.Line(&format!(
 			"// from boundary schemas: {} schema(s), {Members_Count} member(s)",
 			Own.len()
 		));
 
-		Out.Line("");
+		let mut Traits:Vec<TokenStream> = Vec::new();
 
 		for Each in &Own {
-			Out.Line(&format!("pub trait {} {{", Each.Name));
+			let Trait_Name = format_ident!("{}", Each.Name);
 
 			let mut Seen:Vec<String> = Vec::new();
+
+			let mut Notes:Vec<TokenStream> = Vec::new();
+
+			let mut Methods:Vec<TokenStream> = Vec::new();
 
 			for Member in &Each.Members {
 				if !Visible(Member) {
@@ -59,15 +81,21 @@ pub(crate) fn Fn(Context:&Context) -> Result<Outcome, String> {
 
 						Seen.push(Name.clone());
 
-						Out.Line(&format!(
-							"	fn {}(&self); // {}",
-							Ident(&Name),
+						let Method = format_ident!("{}", Ident(&Name));
+
+						let Note = format!(
+							" {}",
 							Member
 								.Signature
 								.chars()
 								.take(80)
 								.collect::<String>()
-						));
+						);
+
+						Methods.push(quote! {
+							#[doc = #Note]
+							fn #Method(&self);
+						});
 					},
 
 					"property" => {
@@ -77,29 +105,38 @@ pub(crate) fn Fn(Context:&Context) -> Result<Outcome, String> {
 
 						Seen.push(Name.clone());
 
-						Out.Line(&format!(
-							"	// property {}: {}",
+						let Note = format!(
+							" property {}: {}",
 							Name,
 							Member
 								.Signature
 								.chars()
 								.take(80)
 								.collect::<String>()
-						));
+						);
+
+						Notes.push(quote! { #[doc = #Note] });
 					},
 
 					Other => {
-						Out.Line(&format!("	// {Other} {}", Member.Name));
+						let Note = format!(" {Other} {}", Member.Name);
+
+						Notes.push(quote! { #[doc = #Note] });
 					},
 				}
 			}
 
-			Out.Line("}");
-
-			Out.Line("");
+			Traits.push(quote! {
+				#(#Notes)*
+				pub trait #Trait_Name {
+					#(#Methods)*
+				}
+			});
 		}
 
-		let Out = Out.Finish();
+		let Tokens = quote! { #(#Traits)* };
+
+		let Out = Hosted::Code::Pretty::Fn(Tokens, &Header.Finish());
 
 		Write_Contract(Context, &Out)?;
 
@@ -141,22 +178,24 @@ pub(crate) fn Fn(Context:&Context) -> Result<Outcome, String> {
 
 	let Schemas = Schema_Ids.len();
 
-	let mut Out = Hosted::Text::Builder::Struct::New();
+	let mut Header = Hosted::Text::Builder::Struct::New();
 
-	Out.Line(&Hosted::Provenance::Line::Fn(Producer));
+	Header.Line(&Hosted::Provenance::Line::Fn(Producer));
 
-	Out.Line(&format!("// contract for {}", Context.Service));
+	Header.Line(&format!("// contract for {}", Context.Service));
 
-	Out.Line("// from plan Editor");
+	Header.Line("// from plan Editor");
 
-	Out.Line(&format!("// boundary schemas: {Schemas}"));
+	Header.Line(&format!("// boundary schemas: {Schemas}"));
 
-	Out.Line("");
+	let mut Types_Tokens:Vec<TokenStream> = Vec::new();
 
 	for One in &Types {
 		let Name = One.get("Name").and_then(|Each| Each.as_str()).unwrap_or("");
 
-		Out.Line(&format!("pub struct {Name} {{"));
+		let Struct_Name = format_ident!("{}", Name);
+
+		let mut Fields:Vec<TokenStream> = Vec::new();
 
 		for Field in M!(One
 			.get("Field")
@@ -167,18 +206,28 @@ pub(crate) fn Fn(Context:&Context) -> Result<Outcome, String> {
 			let Field_Name =
 				Field.get("Name").and_then(|Each| Each.as_str()).unwrap_or("");
 
-			Out.Line(&format!(
-				"	pub {Field_Name}: {},",
-				Rust_Type(
-					Field
-						.get("Type")
-						.and_then(|Each| Each.as_str())
-						.unwrap_or("String")
+			let Field_Ident = format_ident!("{}", Field_Name);
+
+			let Field_Type:TokenStream = Rust_Type(
+				Field
+					.get("Type")
+					.and_then(|Each| Each.as_str())
+					.unwrap_or("String"),
+			)
+			.parse()
+			.map_err(|Cause| {
+				format!(
+					"contract refused: field type for `{Name}::{Field_Name}`: \
+					 {Cause}"
 				)
-			));
+			})?;
+
+			Fields.push(quote! {
+				pub #Field_Ident: #Field_Type,
+			});
 		}
 
-		Out.Line("}");
+		let mut Operations:Vec<TokenStream> = Vec::new();
 
 		for Operation in M!(One
 			.get("Operation")
@@ -191,13 +240,22 @@ pub(crate) fn Fn(Context:&Context) -> Result<Outcome, String> {
 				.and_then(|Each| Each.as_str())
 				.unwrap_or("");
 
-			Out.Line(&format!("// operation {Name}::{Operation_Name}"));
+			let Note = format!(" operation {Name}::{Operation_Name}");
+
+			Operations.push(quote! { #[doc = #Note] });
 		}
 
-		Out.Line("");
+		Types_Tokens.push(quote! {
+			#(#Operations)*
+			pub struct #Struct_Name {
+				#(#Fields)*
+			}
+		});
 	}
 
-	let Out = Out.Finish();
+	let Tokens = quote! { #(#Types_Tokens)* };
+
+	let Out = Hosted::Code::Pretty::Fn(Tokens, &Header.Finish());
 
 	Write_Contract(Context, &Out)?;
 
@@ -214,6 +272,8 @@ pub(crate) fn Fn(Context:&Context) -> Result<Outcome, String> {
 
 use std::path::PathBuf;
 use bbtree::unsync::BBTreeMap;
+use proc_macro2::TokenStream;
+use quote::{format_ident, quote};
 use crate::Build::Driver::Procedure::{Handler::Type as Handler, Outcome::Struct as Outcome};
 
 use self::Fn as Contract;

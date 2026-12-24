@@ -1,4 +1,16 @@
-//! # Build::Driver::Substitute::Hook::Wire: The `wire` hook: find the channels that reach the service through
+//! # Build::Driver::Substitute::Hook::Wire: the `wire` hook
+//!
+//! ## Contract
+//!
+//! - `Fn(Context:&Context) -> Result<Outcome, String>`: find the channels that
+//!   reach the service through `Channel::Reach`; refuse when none does, else
+//!   render `Target/Substitute/Wire.rs` as `quote!` tokens through
+//!   `Hosted::Code::Pretty::Fn` under a provenance header (`CHANNELS`, or
+//!   `MODE` and `CONSUMERS` for an in-process node service) and digest it.
+//!
+//! ## Limits
+//!
+//! - A service with no reaching channel and no node consumers is refused.
 
 /// The `wire` hook: find the channels that reach the service through
 /// `Channel::Reach`; refuse when none does, else render the wiring note into
@@ -26,23 +38,20 @@ pub(crate) fn Fn(Context:&Context) -> Result<Outcome, String> {
 
 	let (Text, Command, Gate) = match Reached.is_empty() {
 		false => {
-			let mut Text = Hosted::Text::Builder::Struct::New();
+			let mut Header = Hosted::Text::Builder::Struct::New();
 
-			Text.Line(&Hosted::Provenance::Line::Fn(Producer));
+			Header.Line(&Hosted::Provenance::Line::Fn(Producer));
 
-			Text.Line(&format!("// wire for {}", Context.Service));
+			Header.Line(&format!("// wire for {}", Context.Service));
 
-			Text.Line("");
+			let Text = Hosted::Code::Pretty::Fn(
+				quote! {
+					pub const CHANNELS: &[&str] = &[#(#Reached),*];
+				},
+				&Header.Finish(),
+			);
 
-			Text.Line("pub const CHANNELS:&[&str] = &[");
-
-			for One in &Reached {
-				Text.Line(&format!("	\"{One}\","));
-			}
-
-			Text.Line("];");
-
-			(Text.Finish(), "Channel::Reach", "channel reach present")
+			(Text, "Channel::Reach", "channel reach present")
 		},
 
 		true => {
@@ -71,26 +80,28 @@ pub(crate) fn Fn(Context:&Context) -> Result<Outcome, String> {
 				.count();
 
 			if Node && Node_Consumers > 0 {
-				let mut Text = Hosted::Text::Builder::Struct::New();
+				let mut Header = Hosted::Text::Builder::Struct::New();
 
-				Text.Line(&Hosted::Provenance::Line::Fn(Producer));
+				Header.Line(&Hosted::Provenance::Line::Fn(Producer));
 
-				Text.Line(&format!(
+				Header.Line(&format!(
 					"// wire for {} (in-process)",
 					Context.Service
 				));
 
-				Text.Line("");
+				let Count_Literal =
+					proc_macro2::Literal::usize_unsuffixed(Node_Consumers);
 
-				Text.Line("pub const MODE:&str = \"in-process\";");
+				let Text = Hosted::Code::Pretty::Fn(
+					quote! {
+						pub const MODE: &str = "in-process";
 
-				Text.Line("");
+						pub const CONSUMERS: usize = #Count_Literal;
+					},
+					&Header.Finish(),
+				);
 
-				Text.Line(&format!(
-					"pub const CONSUMERS:usize = {Node_Consumers};"
-				));
-
-				(Text.Finish(), "Consumer::Node", "node consumers present")
+				(Text, "Consumer::Node", "node consumers present")
 			} else {
 				return Err(format!(
 					"wire refused: no channel reaches service `{}`",
@@ -134,6 +145,7 @@ pub(crate) fn Fn(Context:&Context) -> Result<Outcome, String> {
 
 use std::path::PathBuf;
 use bbtree::unsync::BBTreeMap;
+use quote::quote;
 use crate::Build::Driver::Procedure::{Handler::Type as Handler, Outcome::Struct as Outcome};
 
 use self::Fn as Wire;

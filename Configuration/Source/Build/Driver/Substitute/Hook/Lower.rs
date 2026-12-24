@@ -1,4 +1,18 @@
-//! # Build::Driver::Substitute::Hook::Lower: The `lower` hook: render the provider skeleton from the contract file
+//! # Build::Driver::Substitute::Hook::Lower: the `lower` hook
+//!
+//! ## Contract
+//!
+//! - `Fn(Context:&Context) -> Result<Outcome, String>`: read
+//!   `Target/Substitute/Contract.rs`, collect its `pub struct`, `pub trait`,
+//!   trait `fn` and operation notes (`// operation ` or `/// operation `), and
+//!   render `Target/Substitute/Provider.rs` as `quote!` tokens through
+//!   `Hosted::Code::Pretty::Fn` under a provenance header.
+//! - `MUST` recognize both `/// operation Type::Operation` (doc comments
+//!   emitted by `Hook::Contract`) and the legacy `// operation` prefix.
+//!
+//! ## Limits
+//!
+//! - Reads the contract by line scanning, not by parsing it as Rust.
 
 /// The `lower` hook: render the provider skeleton from the contract file
 /// (`Target/Substitute/Contract.rs`) into `Target/Substitute/Provider.rs` -
@@ -81,7 +95,11 @@ pub(crate) fn Fn(Context:&Context) -> Result<Outcome, String> {
 			None => {},
 		}
 
-		match Trimmed.strip_prefix("// operation ") {
+		let Operation = Trimmed
+			.strip_prefix("/// operation ")
+			.or_else(|| Trimmed.strip_prefix("// operation "));
+
+		match Operation {
 			Some(Rest) => {
 				match Rest.split_once("::") {
 					Some((Type_Name, Operation)) => {
@@ -107,52 +125,73 @@ pub(crate) fn Fn(Context:&Context) -> Result<Outcome, String> {
 		));
 	}
 
-	let mut Out = Hosted::Text::Builder::Struct::New();
+	let mut Header = Hosted::Text::Builder::Struct::New();
 
-	Out.Line(&Hosted::Provenance::Line::Fn(Producer));
+	Header.Line(&Hosted::Provenance::Line::Fn(Producer));
 
-	Out.Line("// lower from contract");
+	Header.Line("// lower from contract");
 
-	Out.Line("");
+	let mut Items:Vec<TokenStream> = Vec::new();
 
 	for Name in &Types {
-		Out.Line(&format!("impl {Name} {{"));
+		let Type_Name = format_ident!("{}", Name);
 
-		for (Type_Name, Operation) in &Operations {
-			if Type_Name != Name {
+		let mut Methods:Vec<TokenStream> = Vec::new();
+
+		for (Owner, Operation) in &Operations {
+			if Owner != Name {
 				continue;
 			}
 
-			Out.Line(&format!(
-				"	pub fn {Operation}(&self) {{ todo!(\"{Name}::{Operation}\") \
-				 }}"
-			));
+			let Method = format_ident!("{}", Operation);
+
+			let Message = format!("{Name}::{Operation}");
+
+			Methods.push(quote! {
+				pub fn #Method(&self) {
+					todo!(#Message)
+				}
+			});
 		}
 
-		Out.Line("}");
-
-		Out.Line("");
+		Items.push(quote! {
+			impl #Type_Name {
+				#(#Methods)*
+			}
+		});
 	}
 
-	for (Name, Methods) in &Traits {
-		Out.Line(&format!("pub struct {Name}Provider;"));
+	for (Name, Method_Names) in &Traits {
+		let Trait_Name = format_ident!("{}", Name);
 
-		Out.Line("");
+		let Provider = format_ident!("{}Provider", Name);
 
-		Out.Line(&format!("impl {Name} for {Name}Provider {{"));
+		let mut Methods:Vec<TokenStream> = Vec::new();
 
-		for Method in Methods {
-			Out.Line(&format!(
-				"	fn {Method}(&self) {{ todo!(\"{Name}::{Method}\") }}"
-			));
+		for Method_Name in Method_Names {
+			let Method = format_ident!("{}", Method_Name);
+
+			let Message = format!("{Name}::{Method_Name}");
+
+			Methods.push(quote! {
+				fn #Method(&self) {
+					todo!(#Message)
+				}
+			});
 		}
 
-		Out.Line("}");
+		Items.push(quote! {
+			pub struct #Provider;
 
-		Out.Line("");
+			impl #Trait_Name for #Provider {
+				#(#Methods)*
+			}
+		});
 	}
 
-	let Out = Out.Finish();
+	let Tokens = quote! { #(#Items)* };
+
+	let Out = Hosted::Code::Pretty::Fn(Tokens, &Header.Finish());
 
 	let At = Context.Root.join("Target/Substitute/Provider.rs");
 
@@ -188,6 +227,8 @@ pub(crate) fn Fn(Context:&Context) -> Result<Outcome, String> {
 
 use std::path::PathBuf;
 use bbtree::unsync::BBTreeMap;
+use proc_macro2::TokenStream;
+use quote::{format_ident, quote};
 use crate::Build::Driver::Procedure::{Handler::Type as Handler, Outcome::Struct as Outcome};
 
 use self::Fn as Lower;

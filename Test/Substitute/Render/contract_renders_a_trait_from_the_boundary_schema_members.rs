@@ -150,7 +150,7 @@ fn Fn() {
 
 	assert!(
 		Written
-			.contains("// property onDidChange: onDidChange: Event<ITerminal>")
+			.contains("/// property onDidChange: onDidChange: Event<ITerminal>")
 	);
 
 	assert_eq!(Outcome.Digest, Projective::File::Digest_Of::Fn(&Written));

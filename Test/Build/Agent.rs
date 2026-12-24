@@ -69,8 +69,10 @@ fn GeneratedAgentDirectoriesMatchTheFact() {
 	for Each in &Rows {
 		let Path = Each.Path.strip_prefix("~/").unwrap_or(&Each.Path);
 
+		let Literal = proc_macro2::Literal::string(Path);
+
 		assert!(
-			Generated.contains(&format!("Path:\"{Path}\"")),
+			Generated.contains(&format!("Path: {Literal}")),
 			"row {Path} missing from AgentDirectories.rs"
 		);
 
@@ -80,13 +82,23 @@ fn GeneratedAgentDirectoriesMatchTheFact() {
 		);
 	}
 
+	let Created = |Path:&str| {
+		let Literal = proc_macro2::Literal::string(Path);
+
+		let Pattern = format!("Path: {Literal}");
+
+		Generated
+			.split("Row {")
+			.any(|Block| Block.contains(&Pattern) && Block.contains("Create: true"))
+	};
+
 	assert!(
-		Generated.contains("Path:\".claude/agents\", Create:true"),
+		Created(".claude/agents"),
 		"the personal claude agents row is created"
 	);
 
 	assert!(
-		Generated.contains("Path:\".copilot/agents\", Create:true"),
+		Created(".copilot/agents"),
 		"the personal copilot agents row is created"
 	);
 }

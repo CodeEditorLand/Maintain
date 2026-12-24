@@ -2,26 +2,23 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(Wires:&[Wire]) -> String`: the `vec![...]` literal of one wire list;
-//!   an empty list is `Vec::new()`.
+//! - `Fn(Wires:&[Wire]) -> TokenStream`: the `vec![...]` literal of one wire
+//!   list through `quote!`; an empty list is `Vec::new()`.
 
 /// The `vec![...]` literal of one wire list.
-pub fn Fn(Wires:&[Wire]) -> String {
+pub fn Fn(Wires:&[Wire]) -> TokenStream {
 	if Wires.is_empty() {
-		return String::from("Vec::new()");
+		return quote! { Vec::new() };
 	}
 
-	let Parts:Vec<String> = Wires
+	let Variants:Vec<Ident> = Wires
 		.iter()
-		.map(|Each| {
-			format!(
-				"Common::Transport::Manifest::Entry::Wire::{}",
-				Each.AsStr()
-			)
-		})
+		.map(|Each| format_ident!("{}", Each.AsStr()))
 		.collect();
 
-	format!("vec![{}]", Parts.join(", "))
+	quote! { vec![#(Common::Transport::Manifest::Entry::Wire::#Variants),*] }
 }
 
 use Common::Transport::Manifest::Entry::Wire;
+use proc_macro2::{Ident, TokenStream};
+use quote::{format_ident, quote};

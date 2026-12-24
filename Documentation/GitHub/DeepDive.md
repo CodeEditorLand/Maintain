@@ -1,28 +1,68 @@
-# Maintain: Deep Dive
-
-Maintain is the Rust CLI and library that maintains the Land tree. It is not a
-shell-script collection: every operation is a CLI verb matched exhaustively in
-`Configuration/Source/CLI/Verb.rs`.
+<table>
+	<tr>
+		<td colspan="1">
+			<h3 align="center">
+				<picture>
+					<source media="(prefers-color-scheme: dark)" srcset="https://editor.land/Dark/Image/GitHub/Land.svg" />
+					<source media="(prefers-color-scheme: light)" srcset="https://editor.land/Image/GitHub/Land.svg" />
+					<img width="28" alt="Land Logo" src="https://editor.land/Image/GitHub/Land.svg" />
+				</picture>
+			</h3>
+		</td>
+		<td colspan="3" valign="top">
+			<h3 align="center">
+				Maintain&#x2001;💪🏻
+			</h3>
+		</td>
+	</tr>
+</table>
 
 ---
 
-## Architecture
+# **Maintain** Deep Dive 💪🏻
+
+`Maintain` is the Rust CLI and library that maintains the `Land` tree. It is not
+a shell-script collection: every operation is a CLI verb matched exhaustively in
+`Configuration/Source/CLI/Verb.rs`, and every definition lives in one atomic
+file under `Configuration/Source`.
+
+---
+
+## Table of Contents 📑
+
+1. [Architecture](#architecture)
+2. [Key Modules](#key-modules)
+3. [Verb Groups](#verb-groups)
+4. [Build Profiles and Variants](#build-profiles-and-variants)
+5. [Codegen and Generation Registry](#codegen-and-generation-registry)
+6. [Scripts and Release](#scripts-and-release)
+7. [Knowledge and Gates](#knowledge-and-gates)
+8. [Integration Points](#integration-points)
+9. [Configuration](#configuration)
+10. [Telemetry](#telemetry)
+11. [Related Documentation](#related-documentation)
+
+---
+
+## Architecture 🏗️
 
 ```mermaid
 graph TB
     subgraph "Maintain CLI"
-        Verb["Configuration/Source/CLI/Verb.rs<br/>62 verbs"]
-        Dispatch["CLI::Run::Fn<br/>exhaustive dispatch"]
+        Verb["Configuration/Source/CLI/Verb.rs<br/>64 verbs"]
+        Root["Configuration/Source/CLI/Root.rs<br/>clap parser"]
+        Dispatch["Configuration/Source/CLI/Run/Contract/Dispatch.rs<br/>exhaustive dispatch"]
         Policy["Policy / Update"]
         Repository["Repository"]
         Format["Format"]
         Transfer["Transfer / Test"]
         Codegen["Codegen / Template / Documentation / Derive"]
         Knowledge["Knowledge / Plan / Receipt / Reconcile"]
-        Build["Build / Run / Eliminate / Infer / Substitute"]
+        Build["Build / Run / Infer / Substitute / Container"]
         Gates["Gate / Assembly / Census / Catalogue"]
     end
 
+    Root --> Verb
     Verb --> Dispatch
     Dispatch --> Policy
     Dispatch --> Repository
@@ -36,63 +76,210 @@ graph TB
 
 Maintain's definitions are atomic: one file per subject under
 `Configuration/Source/<Context>/<Operation>/<Relation...>/Subject.rs`, with
-`Library.rs` holding declarations only.
+`Library.rs` holding declarations only. The path grammar and the `//!` module
+docs are the architecture.
 
 ---
 
-## Key Modules
+## Key Modules 🗺️
 
-| Path                                           | Description                                                                             |
-| :--------------------------------------------- | :-------------------------------------------------------------------------------------- |
-| `Configuration/Source/CLI/Verb.rs`             | One verb enum with explicit command spellings                                           |
-| `Configuration/Source/CLI/Run.rs`              | Exhaustive verb dispatch                                                                |
-| `Configuration/Source/Policy.rs`               | Resolved policy                                                                         |
-| `Configuration/Source/Update.rs`               | Dependency update planning/applying                                                     |
-| `Configuration/Source/Repository.rs`           | Closed git operation set                                                                |
-| `Configuration/Source/Format.rs`               | Tree format passes                                                                      |
-| `Configuration/Source/Transfer.rs`             | Tree copy and repository moves                                                          |
-| `Configuration/Source/Test.rs`                 | Cargo test/check wrapper and telemetry scan                                             |
-| `Configuration/Source/Codegen.rs`              | Generator dispatch (including `Reverse`, `Services`, `Transport` and `DTO`)             |
-| `Configuration/Source/Template.rs`             | Template rendering                                                                      |
-| `Configuration/Source/Documentation.rs`        | Rustdoc render/verify                                                                   |
-| `Configuration/Source/Derive.rs`               | Behavioural IR derivation                                                               |
-| `Configuration/Source/Script.rs`, `Release.rs` | Environment/release scripts and version planning                                        |
-| `Configuration/Source/Knowledge.rs`            | Knowledge store and reconcile verbs                                                     |
-| `Configuration/Source/Build.rs`, `Run.rs`      | Configuration-driven build and dev run                                                  |
-| `Configuration/Source/Gate.rs`                 | Shared-model gates, including the committed `EffectClaims` and `TrackModel` byte checks |
+| Path                                                                | Description                                                                             |
+| ------------------------------------------------------------------- | --------------------------------------------------------------------------------------- |
+| `Configuration/Source/CLI/Verb.rs`                                  | One verb enum with explicit command spellings                                           |
+| `Configuration/Source/CLI/Root.rs`                                  | `clap` root parser named `Maintain`                                                     |
+| `Configuration/Source/CLI/Run/Contract/Dispatch.rs`                 | Exhaustive verb dispatch                                                                |
+| `Configuration/Source/CLI/Run.rs`                                   | Run categories and the `Fn` re-export                                                   |
+| `Configuration/Source/Policy.rs`                                    | Resolved policy                                                                         |
+| `Configuration/Source/Update.rs`                                    | Dependency update planning and applying                                                 |
+| `Configuration/Source/Repository.rs`                                | Closed git operation set                                                                |
+| `Configuration/Source/Format.rs`                                    | Tree format passes, line-ending and Markdown-table rules                                |
+| `Configuration/Source/Transfer.rs`                                  | Tree copy and repository moves                                                          |
+| `Configuration/Source/Test.rs`                                      | Cargo test/check wrapper and built-output telemetry scan                                |
+| `Configuration/Source/Codegen.rs`                                   | Generator context (`Engine`, `Generator`, `Output`, `Product`, `Sync`)                  |
+| `Configuration/Source/Template.rs`                                  | Template rendering                                                                      |
+| `Configuration/Source/Documentation.rs`                             | Rustdoc render and verify                                                               |
+| `Configuration/Source/Derive.rs`                                    | Behavioural IR derivation                                                               |
+| `Configuration/Source/Script.rs`, `Configuration/Source/Release.rs` | Environment/release scripts and version planning                                        |
+| `Configuration/Source/Knowledge.rs`                                 | Knowledge store and reconcile verbs                                                     |
+| `Configuration/Source/Build.rs`, `Configuration/Source/Run.rs`      | Configuration-driven build and dev run                                                  |
+| `Configuration/Source/Gate.rs`                                      | Shared-model gates, including the committed `EffectClaims` and `TrackModel` byte checks |
+| `Configuration/Source/Container.rs`                                 | Compose stack operations (`Up`, `Down`, `ConsoleUp`, `ConsoleDown`)                     |
+| `Configuration/Source/Icon.rs`                                      | App icon set generation from the one SVG source                                         |
+| `Configuration/Source/Boundary.rs`                                  | Maintenance-plane boundary gate                                                         |
+| `Configuration/Source/CLI/Eliminate.rs`                             | Filesystem layer for the shared inliner                                                 |
+| `Configuration/Source/Build/Contract/Target/Supported.rs`           | Four supported release platforms                                                        |
+| `Configuration/Source/Build/Contract/Target/Current.rs`             | Compile-time host platform                                                              |
+| `Model/Generation.json`                                             | Generator registry                                                                      |
+| `Model/ImplementationState.json`                                    | Static implementation-state snapshot                                                    |
+| `Source/Template.rs`                                                | Element template source                                                                 |
+| `Test/Assembly.rs`, `Test/Boundary.rs`                              | Assembly and boundary tests                                                             |
 
 ---
 
-## Verb Groups
+## Verb Groups 📟
 
-1. **Plan from policy** - `Policy`, `Update`, `Scopes`.
-2. **Keep the tree** - `Repository`, `Format`, `Transfer`, `Test`.
-3. **Generate and render** - `Codegen`, `Template`, `Documentation`, `Derive`.
-4. **Guard shared models** - `Gate`, `Assembly`, `Census`, `Catalogue`.
-5. **Read and reconcile** - `Knowledge`, `Plan`, `Receipt`, `Reconcile`,
-   `Resolve`, `Console`, `Mine`.
-6. **Build and run** - `Build`, `Run`, `Eliminate`, `Infer`, `Substitute`.
+1. **Plan from policy** - `Policy`, `Scopes`, `Dev`, `Debug`, `List`,
+   `Integration`.
+2. **Keep the tree** - `Repository`, `Update`, `Format`, `Transfer`, `Test`.
+3. **Generate and render** - `Codegen`, `Documentation`, `Template`, `Derive`,
+   `Icon`, `TypeCheck`, `Parse`, `Eliminate`.
+4. **Inspect and guard shared models** - `Graph`, `Assembly`, `Manifest`,
+   `Cell`, `Provider`, `Material`, `Declare`, `Activation`, `ReceiptFile`,
+   `Invocation`, `Gate`, `Census`, `Catalogue`.
+5. **Read and reconcile** - `Knowledge`, `Place`, `Pages`, `Workaround`,
+   `Claim`, `Publish`, `Ask`, `Duplicates`, `Tick`, `Dispatch`, `Resolve`,
+   `Plan`, `Receipt`, `Verify`, `Reconcile`, `Console`, `Explore`, `Review`,
+   `Mine`, `Eval`, `Triage`, `Ignore`, `Promote`, `Corpus`.
+6. **Build and run** - `Build`, `Run`, `Infer`, `Substitute`, `Container`.
+7. **Script and release** - `Script`, `Release`.
+8. **Environment passthrough** - passes every word after `--` to the
+   environment-driven build command.
+
+`CLI::Run::Contract::Dispatch::Fn` covers every `CLI::Verb::Enum` variant with a
+named arm; a new verb cannot be parsed and then forgotten.
 
 ---
 
-## Scripts and Release
+## Build Profiles and Variants 🚀
+
+`Build` is configuration-driven and reads `.vscode/land-config.json` (or
+`--Config`) with the build argument set from
+`Configuration/Source/CLI/Build/Argument.rs`.
+
+| Form                              | Meaning                                                                                                                                                                                                                                                                                                                                                                  |
+| --------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `Maintain Build --Profile <name>` | Build one named profile. Named profiles include `debug`, `debug-electron`, `debug-mountain`, `production`, `release`, `web-browser`, `bundler-preparation`, `oxc-bundle` and `swc-bundle`, plus route and alias profiles such as `release-server`, `release-sidecar`, `release-minimal`, `debug-grove`, `production-grove`, `debug-grove-web` and `production-grove-web` |
+| `Maintain Build --Variant <name>` | Build one shell variant. The ten shells are `Browser`, `BrowserProxy`, `Electron`, `Mountain`, `Node`, `Bundled/Browser`, `Bundled/Electron`, `Bundled/Sessions`, `Bundled/Workbench` and `Mountain/WebviewHost`; `--Flavor` overlays `RustOnly`, `NodeFirst`, `Full` and `Bundled` joined by `+`                                                                        |
+
+- `Build::Resolution::Variant::Resolution::Resolve` resolves the shell page,
+  workbench entry, workbench flags, `.env.Land.*` flavor overlays, tier table
+  and flavor digest; `RustOnly`, `NodeFirst` and `Full` together are refused
+- `Default_Profile` maps `Browser`, `BrowserProxy` and `Node` to `debug`,
+  `Electron` to `debug-electron`, and everything else to `debug-mountain`
+- `Build::Driver::CLI::Fn` dispatches the subcommands `Build`, `ListProfiles`,
+  `ShowProfile`, `ValidateProfile` and `Resolve`, then handles `--Variant` or
+  `--Flavor` before `--Profile`
+- A real build takes the advisory lock at `Target/Build.lock`; a second live
+  build is refused with the owner pid, and a stale lock is recovered when the OS
+  releases it
+- `Build` runs `Codegen::Sync` before `Prepare` (skipped on `--DryRun`),
+  compiles `Wind` first, compiles `Cocoon` when the route spawns the extension
+  host, and starts the child build through the environment-passthrough verb
+- `--DryRun` stops before the child process and writes no store rows or receipts
+- Profile environment merges in layer order: compiler default, template, shell
+  when `--MergeEnv` is true, profile, then CLI overrides
+- `Build::Driver::CLI` does not implement the Tauri or Rest build; it resolves a
+  profile and invokes the child binaries
+- `Build::Contract::Target::Supported` lists the four release platforms:
+  `aarch64-apple-darwin`, `x86_64-apple-darwin`, `x86_64-unknown-linux-gnu` and
+  `x86_64-pc-windows-msvc`; `Target::Current` reports `unknown` and
+  `IsSupported = false` for unsupported pairs
+
+---
+
+## Codegen and Generation Registry 🧩
+
+`Codegen` runs one of eleven generators:
+
+| Generator      | Output                                                                                                                                                  |
+| -------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `Product`      | Merges the resolved `Product*` variables into `product.json` when the bytes differ                                                                      |
+| `Identity`     | Emits the typed product identity module and fans `product.json` copies into runtime targets                                                             |
+| `Sync`         | Emits the handler registry and the IPC channel, route, define and stub mirrors                                                                          |
+| `Contract`     | Extracts one upstream operation and writes its plan                                                                                                     |
+| `Reconcile`    | Compares the plan against the export that claims it                                                                                                     |
+| `Tier`         | Emits the Wind tier mirror from the capability table                                                                                                    |
+| `SwallowRules` | Emits the Wind `SwallowMap` rule table from the provider rows                                                                                           |
+| `Reverse`      | Renders the Cocoon reverse route manifest (688 rows: 347 notifications, 341 requests, 684 distinct keys) and splices the generated `RouteFacts` section |
+| `Services`     | Renders the Sky bridge `Services.d.ts` from the Sky services manifest and Rest facts                                                                    |
+| `Transport`    | Renders the Rust and TypeScript transport manifest tables (2121 entries, 266 channels, 717 classified rows)                                             |
+| `DTO`          | Renders the 26 Common DTO families (207 names, 52 outputs; Mapped 22 / Pending 61 / Allow 26 = 109 serde sites)                                         |
+
+- TypeScript outputs are rendered by the OXC TypeScript machine (parse, OXC
+  codegen, round-trip, tsrs gate) from typed `Syntactic::TypeScript::Model`
+  values or OXC-parsed authored text
+- `--DryRun` prints what the generator would write; `--Check` fails when the
+  tree differs from the generated output
+- `Model/Generation.json` is the generator registry: 31 generators and 87
+  outputs owned by Maintain, Water, Exchange and Common; it also records owners,
+  three report-mode findings, zero overlaps and 22 splice-allow sources
+- Exchange projects the registry into its generated `Generation.json`
+- `Gate` runs `GenerationRegistryCheck`, `GenerationCollisionCheck`,
+  `GenerationSpliceCheck`, `GenerationProvenanceCheck` and `TypeScriptValidity`
+  over the registry and generated outputs
+
+---
+
+## Scripts and Release 📦
 
 `Script` runs one environment or release script over the tree (`Profile`,
 `Environment`, `Marker`, `Clean`, `Capture`, `Sign`, `Notarize`, `Updater`) and
-can list, show, or validate them. `Sign`, `Notarize` and `Updater` are the
-distribution verbs (host signing, macOS notarization/staple and updater signing
-plus `latest.json`). `Release` plans or writes the version, its crates, and its
-notes from a `--From`/`--To` range.
+supports the `Profile` actions `List`, `Show`, `Validate`, `Workbenches` and
+`Features`. `Sign`, `Notarize` and `Updater` are the distribution operations:
+host signing, macOS notarization/staple and updater signing plus `latest.json`.
+`Release` plans or writes the version, its crates and its notes from a
+`--From`/`--To` range; `--Version`, `--DryRun` and `--Apply` control the plan
+and the write.
 
-Maintain ships no `.sh` scripts. The only shell scripts in the workspace are
-each Element's `prepublishOnly.sh`, which invokes Maintain verbs.
+Maintain ships no `.sh` scripts. Each Element keeps its own build/smoke scripts
+(`prepublishOnly.sh`, and `Run.sh` where present), alongside
+`Element/Common/Source/RestBinary.sh`, `Element/Vine/Test/Run.sh` and
+`Element/Mountain/Configuration/Source/Environment/Runtime/Terminal/ZSHrc.sh`.
 
 ---
 
-## Integration Points
+## Knowledge and Gates 🧠
+
+### Knowledge and Console 🗄️
+
+- `Knowledge` fills the store from a services fact or shows what it holds;
+  `--Store` selects the store (default `Target/Knowledge.redb`)
+- `Place`, `Pages`, `Workaround`, `Claim`, `Publish` and `Ask` declare
+  placements, publish artefacts and poll what was published
+- `Duplicates`, `Tick`, `Dispatch` and `Resolve` report duplicate digests, run
+  the automaton, dispatch producer builds and rank services
+- `Plan`, `Receipt`, `Verify` and `Reconcile` freeze a plan, record and compare
+  receipts
+- `Explore` and `Review` run one loop round and print the review worklist;
+  `Mine` runs one miner round over the assembly port; `Eval` evaluates a
+  held-out split; `Triage` and `Ignore` triage unclaimed motifs; `Promote`
+  promotes admitted candidates; `Corpus` exports recorded Console sessions as
+  redacted JSONL
+- `Console` is a live Console over the Knowledge store and `--Publish`/`--Run`
+  project or start the `ConsoleViewer` container
+
+### Shared-Model Gates 🚧
+
+`Gate` runs every check and returns one named `Outcome` per check; it never
+stops at the first failure. The checks include:
+
+- `Catalogue` and `CatalogueCount` (the `Composite` catalogue has 48 addresses)
+- `AssemblyDeclaration`, `AssemblyGraph`, `ConnectiveFold`, `FactoryManifest`,
+  `CfgRoundTrip`, `ProviderQualified`, `ReportMessage`, `PulseRing`,
+  `ErrorDeclarations`, the round-trip checks, `StoreDigest`, `StoreEmit` and
+  `FactoryLocal`
+- `CodegenCheck`, `Services_Parity`, `FixtureEnvironment`, `WaterSelfcheck`,
+  `MountainSourceGeneratedCheck`, `MountainEffectClaimsCheck`,
+  `TrackModelCheck`, the generation checks and `DTOParity`
+- Shell decisions: `ShellAllowlist`, `ShellShebang` and `ShellInvocation` over
+  the Element and Substrate tree
+
+`MountainEffectClaimsCheck` byte-compares Mountain's committed `EffectClaims.rs`
+with a fresh `Rest::Fact::Upstream::EffectClaims::Fn::Fn` reflection rendered
+through `Build::Transaction::Mountain::Fact::EffectClaims::Fn::Fn`;
+`TrackModelCheck` compares Mountain's committed `TrackModel.rs` with a fresh
+`Lower::Track::Pipeline::Emit::Fn::Fn` derivation. `Assembly` and `Graph` parse,
+validate and digest an assembly or graph file, or Maintain's own when `--Path`
+is absent. `Census` counts Rust files, lines, tests and panic-prone tokens;
+`--Out` writes a report and `--By-Crate` reports one line per crate. `Catalogue`
+prints every Division/Operation address in the `Composite` catalogue.
+
+---
+
+## Integration Points 🔌
 
 | Connecting Element               | Direction     | Mechanism      | Description                      |
-| :------------------------------- | :------------ | :------------- | :------------------------------- |
+| -------------------------------- | ------------- | -------------- | -------------------------------- |
 | **Mountain**                     | Build target  | `cargo build`  | Native host                      |
 | **Air**                          | Build target  | `cargo build`  | Background daemon                |
 | **Echo**                         | Build target  | `cargo build`  | Task scheduler                   |
@@ -103,15 +290,49 @@ each Element's `prepublishOnly.sh`, which invokes Maintain verbs.
 
 ---
 
-## Configuration
+## Configuration ⚙️
 
-| Option        | CLI Flag                 | Description                                    |
-| :------------ | :----------------------- | :--------------------------------------------- |
-| Build profile | `--Profile`              | Selects the configuration-driven build profile |
-| Variant       | `--Variant`              | Selects an Element variant (e.g. Sky pages)    |
-| Dry run       | `--DryRun`               | Preview changes without writing                |
-| Check         | `--Check`                | Verify generated output without rewriting      |
-| Scope         | `--Only` / `--Ecosystem` | Restrict a pass                                |
+| Option        | CLI Flag                   | Description                                                   |
+| ------------- | -------------------------- | ------------------------------------------------------------- |
+| Build profile | `--Profile`                | Selects a named configuration-driven build profile            |
+| Variant       | `--Variant`                | Selects one shell variant at build time                       |
+| Flavor        | `--Flavor`                 | Selects icon/build flavor overlays joined by `+`              |
+| Dry run       | `--DryRun`                 | Preview changes without writing                               |
+| Check         | `--Check`                  | Verify generated output without rewriting                     |
+| Scope         | `--Only` / `--Ecosystem`   | Restrict a pass to selected trees, kinds or manifests         |
+| Mode          | `--Mode`                   | Selects the update authority when manifests disagree          |
+| Path          | `--Path`                   | Input path for file-oriented verbs                            |
+| Tree          | `--Tree`                   | Walk a tree or act on every repository                        |
+| Config        | `--Config`                 | Build configuration file (default `.vscode/land-config.json`) |
+| Output        | `--Out`                    | Write a report or rendered index to this path                 |
+| Store         | `--Store`                  | Knowledge store path (default `Target/Knowledge.redb`)        |
+| Telemetry     | `--Telemetry`              | Scan built output for forbidden telemetry symbols             |
+| Type check    | `--Fast`, `--SkipLibCheck` | Enable tsrs fast mode or skip declaration-file checking       |
+| Environment   | `--Env`, `--MergeEnv`      | Add `KEY=VALUE` overrides or merge the shell environment      |
+| Verbose       | `--Verbose`                | Print every resolved build value                              |
+
+---
+
+## Telemetry 📡
+
+Telemetry is OTLP-only and opt-in for development.
+
+- `.env.Land.Telemetry` sets `Pipe=http://127.0.0.1:4318`, `Emit=false`,
+  `Capture=false`, `Trace=` (empty) and `Record=0`; code fallback defaults are
+  `Emit=true`, `Capture=true` and `Trace=all`
+- `Record` gates Mountain's dev-log file sink, not an OTLP payload mirror
+- `Dev` prints the records captured by the development telemetry ring
+- `Test --Telemetry` scans release output for forbidden telemetry symbols
+- Span timestamps are Unix-epoch nanoseconds
+
+---
+
+## Related Documentation 📖
+
+- [Architecture](./Architecture.md)
+- [README](./README.md)
+- [BuildPipeline](https://github.com/CodeEditorLand/Land/tree/Current/Documentation/GitHub/BuildPipeline.md)
+- [Common](https://github.com/CodeEditorLand/Common/tree/Current/Documentation/GitHub/Architecture.md)
 
 ---
 
