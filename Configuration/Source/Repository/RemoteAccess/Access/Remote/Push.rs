@@ -4,6 +4,9 @@
 //!
 //! - `Fn(Handle: &git2::Repository, Remote: &str, RefSpec: &str) -> Result<(),
 //!   String>`: push `RefSpec` to `Remote` with the crate credentials.
+//! - Falls back to `git push` through `Runtime::Command` when the libgit2 SSH
+//!   transport fails (for example when libssh2 cannot select the host key
+//!   type the remote advertises).
 //! - Refuses a missing remote or push failure as `Err(String)` (mechanism:
 //!   `Result` via `map_err` and `?`).
 //!
@@ -12,7 +15,7 @@
 //! - Does not interpret or rewrite the refspec; a force push is a `+` supplied
 //!   by the caller.
 //! - Does not fall back to a password prompt; credentials come from
-//!   `Credentials`.
+//!   `Credentials`, and the git fallback uses the host's SSH setup.
 
 use crate::Repository::RemoteAccess::Auth::Credentials;
 
@@ -37,7 +40,28 @@ pub fn Fn(
 
 	Options.remote_callbacks(Credentials::Fn());
 
-	Found
-		.push(&[RefSpec], Some(&mut Options))
-		.map_err(|Cause| format!("push {}: {}", Remote, Cause))
+	match Found.push(&[RefSpec], Some(&mut Options)) {
+		Ok(()) => Ok(()),
+
+		Err(Cause) if Cause.class() == git2::ErrorClass::Ssh => {
+			let Cwd = Handle.workdir().unwrap_or_else(|| Handle.path());
+
+			let Done =
+				crate::Runtime::Command::Run::Fn("git", &["push", Remote, RefSpec], Cwd)
+					.map_err(|Each| Each.to_string())?;
+
+			match Done.Code {
+				0 => Ok(()),
+
+				_ => Err(format!(
+					"push {}: {} (libgit2: {})",
+					Remote,
+					Done.Stderr.trim(),
+					Cause
+				)),
+			}
+		},
+
+		Err(Cause) => Err(format!("push {}: {}", Remote, Cause)),
+	}
 }

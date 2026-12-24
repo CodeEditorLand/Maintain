@@ -58,9 +58,21 @@ pub(crate) fn Fn(Target:&crate::Repository::Struct) -> Type<String> {
 		}),
 		(match crate::Repository::RemoteAccess::Access::Upstream::Fn(&Handle) {
 			Some((Remote, Branch)) => {
-				crate::Repository::Upkeep::Commit::Save::Remote::Push::Fn(&Handle, &Remote, &Branch);
+				let Pushed = crate::Repository::Upkeep::Commit::Save::Remote::Push::Fn(
+					&Handle,
+					&Remote,
+					&Branch,
+				);
 
-				format!("pushed {}/{}", Remote, Branch)
+				format!(
+					"{} {}/{}",
+					match Pushed {
+						true => "pushed",
+						false => "push failed",
+					},
+					Remote,
+					Branch
+				)
 			},
 
 			None => {
@@ -68,9 +80,20 @@ pub(crate) fn Fn(Target:&crate::Repository::Struct) -> Type<String> {
 					Some(Branch) => {
 						match Handle.find_remote("Source").is_ok() {
 							true => {
-								crate::Repository::Upkeep::Commit::Save::Remote::Push::Fn(&Handle, "Source", &Branch);
+								let Pushed = crate::Repository::Upkeep::Commit::Save::Remote::Push::Fn(
+									&Handle,
+									"Source",
+									&Branch,
+								);
 
-								format!("pushed Source/{}", Branch)
+								format!(
+									"{} Source/{}",
+									match Pushed {
+										true => "pushed",
+										false => "push failed",
+									},
+									Branch
+								)
 							},
 
 							false => {

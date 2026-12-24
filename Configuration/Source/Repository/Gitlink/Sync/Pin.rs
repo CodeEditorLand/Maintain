@@ -58,6 +58,9 @@ pub mod Served {
 	//! - `Fn(Handle: &git2::Repository, URL: &str, Wanted: git2::Oid) ->
 	//!   Result<bool, String>`: connect to `URL` anonymously with the crate
 	//!   credentials and return whether any advertised ref has `Wanted`.
+	//! - Falls back to `git ls-remote` through `Runtime::Command` when the
+	//!   libgit2 SSH transport fails (for example when libssh2 cannot select
+	//!   the host key type the remote advertises).
 	//! - Refuses an unreachable or unreadable remote as `Err(String)`
 	//!   (mechanism: `Result` via `map_err` and `?`).
 	//!
@@ -65,6 +68,7 @@ pub mod Served {
 	//!
 	//! - Does not fetch objects; it only inspects the advertised refs.
 	//! - Does not distinguish branches, tags or other refs.
+	//! - The fallback trusts the host's `git` executable and its SSH setup.
 
 	/// Whether any advertised ref of the remote has `Wanted`.
 	///
@@ -79,22 +83,44 @@ pub mod Served {
 
 		Wanted:git2::Oid,
 	) -> Result<bool, String> {
-		let mut Remote =
-			Handle.remote_anonymous(URL).map_err(|Cause| Cause.to_string())?;
+		let Direct = (|| -> Result<bool, git2::Error> {
+			let mut Remote = Handle.remote_anonymous(URL)?;
 
-		Remote
-			.connect_auth(
+			Remote.connect_auth(
 				git2::Direction::Fetch,
 				Some(crate::Repository::RemoteAccess::Auth::Credentials::Fn()),
 				None,
-			)
-			.map_err(|Cause| Cause.to_string())?;
+			)?;
 
-		Ok(Remote
-			.list()
-			.map_err(|Cause| Cause.to_string())?
-			.iter()
-			.any(|Each| Each.oid() == Wanted))
+			Ok(Remote
+				.list()?
+				.iter()
+				.any(|Each| Each.oid() == Wanted))
+		})();
+
+		match Direct {
+			Ok(Found) => Ok(Found),
+
+			Err(Cause) if Cause.class() == git2::ErrorClass::Ssh => {
+				let Cwd = Handle.workdir().unwrap_or_else(|| Handle.path());
+
+				let Done =
+					crate::Runtime::Command::Run::Fn("git", &["ls-remote", URL], Cwd)
+						.map_err(|Each| Each.to_string())?;
+
+				if Done.Code != 0 {
+					return Err(Cause.to_string());
+				}
+
+				let Hex = Wanted.to_string();
+
+				Ok(Done.Stdout.lines().any(|Line| {
+					Line.split_whitespace().next() == Some(Hex.as_str())
+				}))
+			},
+
+			Err(Cause) => Err(Cause.to_string()),
+		}
 	}
 }
 

@@ -1,4 +1,10 @@
 //! # Repository::Upkeep::Commit::Save::Remote::Push: Push the current branch to its upstream branch, reporting a refusal.
+//!
+//! ## Contract
+//!
+//! - `Fn(Handle, Remote, Branch) -> bool`: push the current branch to
+//!   `Branch` on `Remote`, reporting the outcome; returns whether the push
+//!   succeeded.
 
 use std::{env, fs, path::Path};
 
@@ -11,7 +17,9 @@ use crate::Runtime::{
 };
 
 /// Push the current branch to its upstream branch, reporting a refusal.
-pub(crate) fn Fn(Handle:&git2::Repository, Remote:&str, Branch:&str) {
+///
+/// Returns whether the push succeeded.
+pub(crate) fn Fn(Handle:&git2::Repository, Remote:&str, Branch:&str) -> bool {
 	let RefSpec = format!(
 		"refs/heads/{}:refs/heads/{}",
 		crate::Repository::Read::Locate::Current::Fn(Handle)
@@ -22,6 +30,8 @@ pub(crate) fn Fn(Handle:&git2::Repository, Remote:&str, Branch:&str) {
 	match crate::Repository::RemoteAccess::Access::Remote::Push::Fn(Handle, Remote, &RefSpec) {
 		Ok(()) => {
 			Report::Detail(Word::Upstream, &[Remote, Branch, "pushed"]);
+
+			true
 		},
 
 		Err(Cause) => {
@@ -30,6 +40,8 @@ pub(crate) fn Fn(Handle:&git2::Repository, Remote:&str, Branch:&str) {
 				Word::Upstream,
 				&Cause,
 			);
+
+			false
 		},
 	}
 }
