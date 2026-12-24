@@ -24,8 +24,9 @@
 //! - Does not evaluate a constant path; a row built from a named constant is
 //!   refused rather than guessed.
 //!
-//! Cohesive mechanism: `Fn`, `Const`, `Aliases`, `Predicates`, `Tiers` and
-//! `Swallows` are one extraction pass over the `Route` module.
+//! Cohesive mechanism: `Fn`, `Const`, `PathAttr`, `ParseModule`, `Constant`,
+//! `Aliases`, `Predicates`, `Tiers` and `Swallows` are one extraction pass over
+//! the `Route` module.
 
 #[path = "RouteTable/Aliases.rs"]
 pub mod Aliases;
@@ -33,8 +34,17 @@ pub mod Aliases;
 #[path = "RouteTable/Const.rs"]
 pub mod Const;
 
+#[path = "RouteTable/Constant.rs"]
+pub mod Constant;
+
 #[path = "RouteTable/Fn.rs"]
 pub mod Fn;
+
+#[path = "RouteTable/ParseModule.rs"]
+pub mod ParseModule;
+
+#[path = "RouteTable/PathAttr.rs"]
+pub mod PathAttr;
 
 #[path = "RouteTable/Predicates.rs"]
 pub mod Predicates;
