@@ -1,0 +1,25 @@
+//! # Repository::Gitlink::Declare::Module::Model::Document: One `.gitmodules` file: its comments and its sections.
+
+use std::{
+	collections::VecDeque,
+	fs,
+	path::{Path, PathBuf},
+};
+
+use bbtree::unsync::BBTreeSet;
+use Evidential::Record::Word::Enum::Enum as Word;
+
+use crate::Runtime::{
+	Error::{Enum, Result::Type},
+	Pool,
+	Report,
+};
+
+/// One `.gitmodules` file: its comments and its sections.
+pub(crate) struct Struct {
+	/// Comment lines before the first section.
+	Prelude:Vec<String>,
+
+	/// Sections in file order.
+	Sections:Vec<super::Section::Struct>,
+}
