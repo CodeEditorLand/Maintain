@@ -1,0 +1,29 @@
+//! # Knowledge::Reader::Read: read one canonical record
+//!
+//! ## Contract
+//!
+//! - `Fn(&Type, Table, Key) -> Result::Type<Option<Vec<u8>>>`: reads one
+//!   canonical record through the read-only handle.
+//!
+//! ## Limits
+//!
+//! - Propagates the read error from `ReadOnly::Type::Read`.
+
+use super::Type;
+
+impl Type {
+	/// Read one canonical record through the read-only handle.
+	///
+	/// # Errors
+	///
+	/// Propagates the read error from `ReadOnly::Type::Read`.
+	pub fn Read(
+		&self,
+
+		Table:redb::TableDefinition<'static, &'static str, &'static [u8]>,
+
+		Key:&str,
+	) -> crate::Runtime::Error::Result::Type<Option<Vec<u8>>> {
+		self.Store.Read(Table, Key)
+	}
+}

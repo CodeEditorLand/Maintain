@@ -1,0 +1,27 @@
+//! # Knowledge::Reader::Each: read every record in one table
+//!
+//! ## Contract
+//!
+//! - `Fn(&Type, Table) -> Result::Type<Vec<(String, Vec<u8>)>>`: reads every key
+//!   and bytes in a table through the read-only handle.
+//!
+//! ## Limits
+//!
+//! - Propagates the read error from `ReadOnly::Type::Each`.
+
+use super::Type;
+
+impl Type {
+	/// Read every record in one table through the read-only handle.
+	///
+	/// # Errors
+	///
+	/// Propagates the read error from `ReadOnly::Type::Each`.
+	pub fn Each(
+		&self,
+
+		Table:redb::TableDefinition<'static, &'static str, &'static [u8]>,
+	) -> crate::Runtime::Error::Result::Type<Vec<(String, Vec<u8>)>> {
+		self.Store.Each(Table)
+	}
+}
