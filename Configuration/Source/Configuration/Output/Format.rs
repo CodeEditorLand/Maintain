@@ -18,6 +18,8 @@
 
 use clap::ValueEnum;
 
+pub mod Display;
+
 /// The output format of a resolution.
 #[derive(Debug, Clone, ValueEnum)]
 pub enum Enum {
@@ -32,16 +34,4 @@ pub enum Enum {
 	/// One `KEY=VALUE` line per value, for a shell.
 	#[value(name = "Env")]
 	Environment,
-}
-
-impl std::fmt::Display for Enum {
-	fn fmt(&self, Formatter:&mut std::fmt::Formatter<'_>) -> std::fmt::Result {
-		match self {
-			Enum::Table => write!(Formatter, "table"),
-
-			Enum::JSON => write!(Formatter, "json"),
-
-			Enum::Environment => write!(Formatter, "env"),
-		}
-	}
 }
