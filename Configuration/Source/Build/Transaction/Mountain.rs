@@ -64,3 +64,31 @@ use crate::Build::Transaction::Mountain::Pipeline::Generated::Fn as Generated;
 use crate::Build::Transaction::Mountain::Pipeline::Out::Fn as Out;
 use crate::Build::Transaction::Mountain::Pipeline::Require_Fact::Fn as Require_Fact;
 use crate::Build::Transaction::Mountain::Pipeline::SourceGeneratedRoot::Const as SourceGeneratedRoot;
+
+#[cfg(test)]
+mod Tests {
+	#[test]
+	fn RegenerateMountainGenerated() {
+		let Root =
+			std::path::PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../..");
+
+		let Mountain = Root.join("Element/Mountain");
+
+		std::fs::create_dir_all(
+			Mountain.join("Configuration/Generated/Rest"),
+		)
+		.expect("rest dir");
+
+		let Out = Root.join("Target/MountainOut");
+
+		std::fs::create_dir_all(&Out).expect("out dir");
+
+		unsafe {
+			std::env::set_var("OUT_DIR", &Out);
+
+			std::env::set_var("LAND_STORE_LEGACY", "1");
+		}
+
+		super::Fn(&Mountain, false).expect("mountain transaction");
+	}
+}
