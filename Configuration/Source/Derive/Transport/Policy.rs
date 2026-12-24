@@ -25,38 +25,8 @@
 //!   coverage expectations; the Maintain tests compare them against the derived
 //!   tables and the source tables.
 
-/// The declaration-only handler marker for a wire with no HandlerRegistry row.
-pub const Unhandled:&str = "Unhandled";
+pub mod Claim;
 
-/// The reverse route handler module.
-pub const ReverseModule:&str = "Protocol/Reverse.ts";
+pub mod Handler;
 
-/// The Water RPC handler module.
-pub const WaterModule:&str = "Generated::Water::RPC";
-
-/// The Sky event handler module.
-pub const SkyEventModule:&str = "SkyEvent";
-
-/// The classification reason for a pattern effect claim.
-pub const ClaimPattern:&str = "ClaimPattern";
-
-/// The classification reason for an exact effect claim with no manifest row.
-pub const ClaimUnreferenced:&str = "ClaimWithoutTransportRow";
-
-/// The Common IPC channel wire count the manifest covers.
-pub const ChannelCount:usize = 572;
-
-/// The Common Sky event wire count the manifest covers.
-pub const SkyEventCount:usize = 182;
-
-/// The reverse route row count the manifest covers.
-pub const ReverseRowCount:usize = 688;
-
-/// The HandlerRegistry row count the manifest covers.
-pub const HandlerCount:usize = 287;
-
-/// The EffectClaims row count the manifest classifies or resolves.
-pub const EffectClaimCount:usize = 659;
-
-/// The ChannelServer `CHANNELS` row count the manifest resolves or classifies.
-pub const ChannelServerCount:usize = 76;
+pub mod Pin;
