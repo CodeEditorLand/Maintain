@@ -1,0 +1,73 @@
+//! # Codegen::Output::Transport::TypeScript::RenderTs: render the generated TypeScript manifest module
+//!
+//! ## Contract
+//!
+//! - `Fn(Model:&Project::Model) -> Type<String>`: compose the TypeScript
+//!   manifest `Element/Wind/Source/Transport/Generated/Manifest.ts` as typed
+//!   `Syntactic::TypeScript::Model::Value` objects/arrays and patch the
+//!   authored `Transport.ts` skeleton's `ENTRY_COUNT`, `CHANNEL_COUNT`,
+//!   `CLASSIFIED_COUNT`, `ENTRIES`, `CHANNELS` and `CLASSIFIED` declarations
+//!   through `Syntactic::TypeScript::Machine::Entry::Run::Fn` (OXC AST build,
+//!   `oxc_codegen` render, round-trip and type-check gate), then validate the
+//!   result through `Codegen::Engine::Table::Validate`.
+//! - `MUST NOT` print or splice TypeScript by hand: every generated value is a
+//!   typed `Model::Value` rendered by the TypeScript machine (mechanism:
+//!   `Machine::Run`).
+//! - Refuses a render or validation failure as `Enum::Manifest`.
+//!
+//! ## Limits
+//!
+//! - Does not write or compare the file; `Run::Fn` owns the write decision.
+
+use crate::Derive::Transport::Project;
+use crate::Runtime::Error::{Enum, Result::Type};
+
+/// Render the generated TypeScript manifest module through the TypeScript
+/// machine.
+///
+/// # Errors
+///
+/// Returns `Enum::Manifest` when the skeleton does not parse, a patch
+/// collides, a declaration has no initialiser, the rendered TypeScript does
+/// not round-trip or the type-check gate refuses it.
+pub fn Fn(Model:&Project::Model) -> Type<String> {
+	use Syntactic::TypeScript::Model::Value;
+
+	let Entries:Vec<Value> =
+		Model.Entries.iter().map(super::Row::Entry::Fn).collect();
+
+	let Channels:Vec<Value> =
+		Model.Channels.iter().map(super::Row::Channel::Fn).collect();
+
+	let Classified:Vec<Value> =
+		Model.Classified.iter().map(super::Row::Classified::Fn).collect();
+
+	let Patches:Vec<(String, Value)> = vec![
+		(
+			String::from("ENTRY_COUNT"),
+			Value::Number(Model.Entries.len() as f64),
+		),
+		(
+			String::from("CHANNEL_COUNT"),
+			Value::Number(Model.Channels.len() as f64),
+		),
+		(
+			String::from("CLASSIFIED_COUNT"),
+			Value::Number(Model.Classified.len() as f64),
+		),
+		(String::from("ENTRIES"), Value::Array(Entries)),
+		(String::from("CHANNELS"), Value::Array(Channels)),
+		(String::from("CLASSIFIED"), Value::Array(Classified)),
+	];
+
+	let Rendered = Syntactic::TypeScript::Machine::Entry::Run::Fn(
+		super::super::Constants::Template::Const,
+		&Patches,
+	)
+	.map_err(Enum::Manifest)?;
+
+	crate::Codegen::Engine::Table::Validate::Fn(
+		"TransportManifest",
+		&Rendered,
+	)
+}
