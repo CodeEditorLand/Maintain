@@ -1,0 +1,23 @@
+//! # Run::Values::Environment::Switch::Debug: the debug flag
+//!
+//! ## Contract
+//!
+//! - `Fn(Environment:&HashMap<String, String>) -> bool`: true only when the
+//!   debug variable equals `"true"`.
+//! - `MUST NOT` treat any other value or an absent variable as a debug run.
+//!
+//! ## Limits
+//!
+//! - Reads only the supplied map; does not read process environment or flags.
+
+use std::collections::HashMap;
+
+use crate::Run::Values::Fallback::Switch::DebugEnvironmentVariable::Const as DebugEnvironmentVariable;
+
+/// Whether the environment marks the run as a debug run.
+pub fn Fn(Environment:&HashMap<String, String>) -> bool {
+	Environment
+		.get(DebugEnvironmentVariable)
+		.map(|Value| Value == "true")
+		.unwrap_or(false)
+}
