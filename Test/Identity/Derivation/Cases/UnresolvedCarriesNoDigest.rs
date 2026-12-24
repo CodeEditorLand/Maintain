@@ -1,0 +1,18 @@
+//! # Test::Identity::Derivation::Cases::UnresolvedCarriesNoDigest: Assert the unresolved vector case reports `Unresolved` with no digest.
+
+use Identity::Coverage;
+
+use crate::Support::Cases::Fn as Cases;
+
+/// Assert the unresolved vector case reports `Unresolved` with no digest.
+#[test]
+fn Fn() {
+	let Each = Cases()
+		.into_iter()
+		.find(|Each| Each.Name == "Unresolved")
+		.expect("the unresolved case");
+
+	assert!(matches!(Each.Identity.Composition, Coverage::Enum::Unresolved));
+
+	assert!(Each.Identity.Composition.Digest().is_none());
+}

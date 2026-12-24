@@ -1,0 +1,25 @@
+//! # Test::Identity::Derivation::Cases::VersionIsAShortProjection: Assert the version projection uses the short build key prefix.
+
+use Identity::Render;
+
+use crate::Support::Cases::Fn as Cases;
+
+/// Assert the version projection uses the short build key prefix.
+#[test]
+fn Fn() {
+	let Each = Cases()
+		.into_iter()
+		.find(|Each| Each.Name == "Minimal")
+		.expect("the minimal case");
+
+	assert_eq!(
+		Render::Fn(
+			Render::Projection::Enum::Version,
+			&Each.Identity,
+			&Each.Build,
+		),
+		"0.0.1+Build.957d875d139f"
+	);
+
+	assert!(Each.Build.Text().starts_with("957d875d139f"));
+}

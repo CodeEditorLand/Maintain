@@ -1,0 +1,24 @@
+//! # Test::Identity::Derivation::Cases::FilesystemJoinsTheAddress: Assert the filesystem projection joins the address with hyphens.
+
+use Identity::Render;
+
+use crate::Support::{Address::Fn as Address, Cases::Fn as Cases};
+
+/// Assert the filesystem projection joins the address with hyphens.
+#[test]
+fn Fn() {
+	let Each = Cases()
+		.into_iter()
+		.find(|Each| Each.Name == "Minimal")
+		.expect("the minimal case");
+
+	assert_eq!(
+		Render::Fn(
+			Render::Projection::Enum::Filesystem(Address()),
+			&Each.Identity,
+			&Each.Build
+		),
+		"Maintain-CLI-Native-Candidate-0.0.\
+		 1-aarch64-apple-darwin-Executable-957d875d139f"
+	);
+}

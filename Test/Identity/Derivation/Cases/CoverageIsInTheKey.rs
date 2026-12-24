@@ -1,0 +1,25 @@
+//! # Test::Identity::Derivation::Cases::CoverageIsInTheKey: Assert changing a domain from `Complete` to `Partial` changes the fingerprint.
+
+use Identity::{Coverage, Fingerprint};
+
+use crate::Support::Record::Fn as Record;
+
+/// Assert changing a domain from `Complete` to `Partial` changes the
+/// fingerprint.
+#[test]
+fn Fn() {
+	let Base = Record();
+
+	assert_ne!(
+		Fingerprint::Fn(&Identity::Struct {
+			Configuration:Coverage::Enum::Partial(
+				Base.Configuration
+					.Digest()
+					.expect("a complete configuration carries a digest")
+					.clone(),
+			),
+			..Base.clone()
+		}),
+		Fingerprint::Fn(&Base)
+	);
+}
