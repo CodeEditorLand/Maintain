@@ -1,0 +1,42 @@
+//! # Test::Knowledge::ExtractorEnvironment::Command::Command_Pinned_VSCodeTestData: VS Code's own command test data feeds the extractor: the ids its
+
+use std::path::PathBuf;
+
+use LibraryMaintain::Derive::{
+	Channel::Extract as ChannelExtract,
+	Command::Extract as CommandExtract,
+	Define::Extract as DefineExtract,
+	Diff::Extract as DiffExtract,
+	Discard::Extract as DiscardExtract,
+	Handler::Extract as HandlerExtract,
+	Registration::Extract as RegistrationExtract,
+	Runtime::{Extract as RuntimeExtract, Resolve},
+	SkyChannel::Extract as SkyChannelExtract,
+	Stub::Extract as StubExtract,
+	Track::{Extract as TrackExtract, Project::Predicate},
+};
+
+/// VS Code's own command test data feeds the extractor: the ids its
+/// `commands.test.ts` registers are read from the pinned test module.
+#[test]
+#[ignore = "Derive::Command::Extract Limits: calls inside function bodies (VS Code test() callbacks) are not read"]
+fn Fn() {
+	let Text = crate::Support::Pinned::Fn("vs/platform/commands/test/common/commands.test.ts");
+
+	let Found = CommandExtract::Fn(&Text, "commands.test.ts")
+		.expect("the pinned test module is extracted");
+
+	let Ids:Vec<&str> = Found
+		.Registration
+		.iter()
+		.filter(|Each| Each.Kind == "Command")
+		.map(|Each| Each.Command.as_str())
+		.collect();
+
+	for Expected in ["foo", "test", "test2"] {
+		assert!(
+			Ids.contains(&Expected),
+			"VS Code test-data command `{Expected}` is read (got {Ids:?})"
+		);
+	}
+}
