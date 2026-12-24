@@ -8,7 +8,7 @@
 //!   compiled through `view!`, so a slot the model does not carry is a compile
 //!   error (mechanism: `view!` macro).
 //! - Refuses a write when the bytes already match: `Run` skips
-//!   `Runtime::Project::Write` and reports `skipped` (mechanism: `match` on the
+//!   `Runtime::Project::Fn` and reports `skipped` (mechanism: `match` on the
 //!   compared text).
 //! - Refuses a second layout: `Index` is the one layout the index targets share
 //!   (mechanism: single module).

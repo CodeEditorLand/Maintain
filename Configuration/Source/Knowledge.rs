@@ -12,40 +12,27 @@
 //!   `Placement`, `Pages`, `Workaround`, `ReadOnly`, `Reader`, `Reconcile`,
 //!   `Record` and `Scope` own the records and operations.
 //!
-//! Schema index: `Knowledge` declares the context's modules.
+//! ## Categories
+//!
+//! - `Store` groups `Database`, `Export`, `Identity`, `ReadOnly`, `Reader`,
+//!   `Reconcile`, `Record` and `Scope`.
+//! - `Flow` groups `Ask`, `Claim`, `Dispatch`, `Duplicate`, `Ingest` and
+//!   `Publish`.
+//! - `Cycle` groups `Round`, `Placement`, `Pages` and `Workaround`.
+//!
+//! All three categories are public and re-exported at this root, so every
+//! original path (`Knowledge::<Child>`) remains valid.
+//!
+//! Schema index: `Knowledge` declares the context's category routers.
 
-pub mod Database;
+pub mod Store;
 
-pub mod Export;
+pub mod Flow;
 
-pub mod Identity;
+pub mod Cycle;
 
-pub mod Ask;
+pub use Store::*;
 
-pub mod Claim;
+pub use Flow::*;
 
-pub mod Dispatch;
-
-pub mod Duplicate;
-
-pub mod Ingest;
-
-pub mod Publish;
-
-pub mod Round;
-
-pub mod Placement;
-
-pub mod Pages;
-
-pub mod Workaround;
-
-pub mod ReadOnly;
-
-pub mod Reader;
-
-pub mod Reconcile;
-
-pub mod Record;
-
-pub mod Scope;
+pub use Cycle::*;

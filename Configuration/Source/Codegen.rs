@@ -2,10 +2,9 @@
 //!
 //! ## Contract
 //!
-//! - `Schema index`: declares the codegen children `All`, `Contract`, `DTO`,
-//!   `Eliminated`, `Emit`, `Identity`, `SwallowRules`, `Product`, `Reconcile`,
-//!   `Run`, `Services`, `Show`, `Sync`, `Table`, `Tier`, `Transport`, `Reverse`
-//!   and `Verb`; owns no definition.
+//! - `Schema index`: declares the codegen categories `Engine`, `Generator` and
+//!   `Output`, and the top-level product and IPC mirror children `Product` and
+//!   `Sync`; owns no definition.
 //!
 //! ## Limits
 //!
@@ -16,38 +15,12 @@
 //!
 //! Schema index: `Codegen` declares the codegen context of the crate.
 
-pub mod All;
+pub mod Engine;
 
-pub mod Contract;
+pub mod Generator;
 
-pub mod DTO;
-
-pub mod Eliminated;
-
-pub mod Emit;
-
-pub mod Identity;
-
-pub mod SwallowRules;
+pub mod Output;
 
 pub mod Product;
 
-pub mod Reconcile;
-
-pub mod Reverse;
-
-pub mod Run;
-
-pub mod Services;
-
-pub mod Show;
-
 pub mod Sync;
-
-pub mod Table;
-
-pub mod Tier;
-
-pub mod Transport;
-
-pub mod Verb;

@@ -12,15 +12,15 @@
 //!   extensions (`ts`, `tsx`, `mts`, `cts`, `js`, `jsx`, `mjs`, `cjs`).
 //! - `Counts(<Source>, <Path>) -> Option<BBTreeMap<String, usize>>`: error
 //!   codes and their counts, or `None` when the checker cannot run; the
-//!   validator `Eliminate` and `Codegen::Eliminated` hand to the `Eliminate`
+//!   validator `Eliminate` and `Codegen::Output::Eliminated` hand to the `Eliminate`
 //!   library.
 //! - `Gate(<Label>, <Source>, <Path>) -> Result<(), String>`: the shared tsrs
 //!   type-check gate for generated TypeScript, re-exported from
 //!   `Syntactic::TypeScript::Validate`.
 //! - `MUST` reuse the one tsrs session in `Syntactic::TypeScript::Validate`,
 //!   never open a second compiler system or sink (mechanism: `pub use`
-//!   re-exports below and `Syntactic::TypeScript::Validate::Gate` for generated
-//!   TypeScript).
+//!   re-exports below and `Syntactic::TypeScript::Validate::Gate::Fn` for
+//!   generated TypeScript).
 //! - Refuses a directory without `tsconfig.json`: `Fn` returns `Err`
 //!   (mechanism: `Result`).
 //! - Refuses a process per run: the compiler runs in-process over the shared
@@ -43,23 +43,23 @@
 use std::path::Path;
 
 pub use Syntactic::TypeScript::Validate::{
-	Counts,
-	Diagnostic,
-	Fn,
-	Gate,
-	Report,
-	Text,
+	Counts::Fn as Counts,
+	Diagnostic::Struct as Diagnostic,
+	Fn::Fn as Fn,
+	Gate::Fn as Gate,
+	Report::Struct as Report,
+	Text::Fn as Text,
 };
 
 /// Whether a path names a script the checker reads.
 pub fn Is_Script(Path:&Path) -> bool {
 	matches!(
-		Eliminate::Language::Of(Path),
+		Eliminate::Contract::Language::Of::Fn(Path),
 		Some(
-			Eliminate::Language::Enum::TS
-				| Eliminate::Language::Enum::TSX
-				| Eliminate::Language::Enum::JS
-				| Eliminate::Language::Enum::JSX
+			Eliminate::Contract::Language::Enum::TS
+				| Eliminate::Contract::Language::Enum::TSX
+				| Eliminate::Contract::Language::Enum::JS
+				| Eliminate::Contract::Language::Enum::JSX
 		)
 	)
 }

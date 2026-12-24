@@ -14,7 +14,7 @@
 //! ## Limits
 //!
 //! - Nothing at this level: declaration file; each child owns its contract.
-//! - Does not enforce a single spawn site: `Run::Process::Orchestrate` starts
+//! - Does not enforce a single spawn site: `Run::Lifecycle::Process::Orchestrate` starts
 //!   the development child directly with `std::process::Command`.
 //!
 //! Schema index: `Runtime` declares the runtime modules and owns no

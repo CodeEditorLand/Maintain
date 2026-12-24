@@ -17,91 +17,13 @@
 
 use std::path::PathBuf;
 
-pub mod Absorb;
+pub mod Gitlink;
 
-pub mod Advance;
+pub mod Read;
 
-pub mod Branch;
+pub mod RemoteAccess;
 
-pub mod Change;
-
-pub mod CommitGraph;
-
-pub mod Configure;
-
-pub mod Credentials;
-
-pub mod Current;
-
-pub mod Default;
-
-pub mod Depth;
-
-pub mod Garbage;
-
-pub mod GitHub;
-
-pub mod Handle;
-
-pub mod Hook;
-
-pub mod Identity;
-
-pub mod Init;
-
-pub mod License;
-
-pub mod Merge;
-
-pub mod Module;
-
-pub mod Open;
-
-pub mod Origin;
-
-pub mod Outcome;
-
-pub mod Pin;
-
-pub mod PruneRemote;
-
-pub mod Rebase;
-
-pub mod Remote;
-
-pub mod Rename;
-
-pub mod Report;
-
-pub mod Reset;
-
-pub mod Run;
-
-pub mod Save;
-
-pub mod Scope;
-
-pub mod Setting;
-
-pub mod Short;
-
-pub mod Status;
-
-pub mod Submodule;
-
-pub mod Submodules;
-
-pub mod Sync;
-
-pub mod Transport;
-
-pub mod Tree;
-
-pub mod URL;
-
-pub mod Upstream;
-
-pub mod Verb;
+pub mod Upkeep;
 
 /// The work tree of one repository and the name a report prints.
 #[derive(Debug, Clone, PartialEq, Eq)]

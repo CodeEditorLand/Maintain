@@ -8,6 +8,13 @@
 //!   `Runtime`, `SkyChannel`, `Stub`, `Table`, `Track` and `Transport`.
 //! - `MUST` every projection hand over owned facts that outlive the parse;
 //!   `Editor::Parse` owns the OXC arena for one call.
+//! - Declares four category routers and re-exports each so `Derive::<Child>`
+//!   keeps naming every projection context directly:
+//!   - `Wire`: `Channel`, `SkyChannel`, `Relay`, `Reverse` and `Transport`.
+//!   - `Analysis`: `Discard`, `Editor`, `Diff`, `Table` and `Track`.
+//!   - `Projection`: `Command`, `DTO`, `Define`, `Handler`, `Implementation`,
+//!     `IPC`, `Provider` and `Registration`.
+//!   - `Lifecycle`: `Run`, `Runtime` and `Stub`.
 //!
 //! ## Limits
 //!
@@ -18,44 +25,18 @@
 //!
 //! Schema index: `Derive` declares the projection context of the crate.
 
-pub mod Channel;
+pub mod Wire;
 
-pub mod Command;
+pub mod Analysis;
 
-pub mod DTO;
+pub mod Projection;
 
-pub mod Define;
+pub mod Lifecycle;
 
-pub mod Discard;
+pub use Wire::*;
 
-pub mod Editor;
+pub use Analysis::*;
 
-pub mod Diff;
+pub use Projection::*;
 
-pub mod Handler;
-
-pub mod Implementation;
-
-pub mod IPC;
-
-pub mod Provider;
-
-pub mod Registration;
-
-pub mod Relay;
-
-pub mod Reverse;
-
-pub mod Run;
-
-pub mod Runtime;
-
-pub mod SkyChannel;
-
-pub mod Stub;
-
-pub mod Table;
-
-pub mod Track;
-
-pub mod Transport;
+pub use Lifecycle::*;

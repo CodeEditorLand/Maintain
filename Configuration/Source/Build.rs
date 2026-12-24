@@ -2,11 +2,14 @@
 //!
 //! ## Contract
 //!
-//! - Declares the modules of one build transaction: `Argument`, `Bundle`,
-//!   `CLI`, `Decision`, `Derive`, `Edit`, `Environment`, `Error`, `Export`,
-//!   `Infer`, `Procedure`, `Substitute`, `Fallback`, `Guard`, `Manifest`,
-//!   `Process`, `Run`, `Target`, `Text`, `Variant` and `Verify`.
-//! - `MUST` this module declare only those children; each child owns its
+//! - Declares the four categories of one build transaction: `Contract` (the
+//!   argument set, the decision row, the environment, the error, the fact
+//!   reader, the fallback literals, the manifest and the target), `Resolution`
+//!   (the host, the Route record, the variant and the name transforms),
+//!   `Driver` (the hook-fold procedures, their drivers and the entry points)
+//!   and `Transaction` (the bundle handoff, the configuration editors, the
+//!   guard, the lock, the Mountain composition and the build process).
+//! - `MUST` this module declare only those four children; each child owns its
 //!   definitions and invariants.
 //!
 //! ## Limits
@@ -16,57 +19,10 @@
 //!
 //! Schema index: `Build` declares the pieces of one build transaction.
 
-pub mod Argument;
+pub mod Contract;
 
-pub mod Bundle;
+pub mod Resolution;
 
-pub mod CLI;
+pub mod Driver;
 
-pub mod Decision;
-
-pub mod Derive;
-
-pub mod Edit;
-
-pub mod Environment;
-
-pub mod Error;
-
-pub mod Fact;
-
-pub mod Export;
-
-pub mod Host;
-
-pub mod Infer;
-
-/// One real build per store.
-pub mod Lock;
-
-/// The hook fold and settle pipeline every Build procedure shares.
-pub mod Procedure;
-
-pub mod Substitute;
-
-pub mod Fallback;
-
-pub mod Guard;
-
-pub mod Manifest;
-
-pub mod Process;
-
-pub mod Route;
-
-pub mod Run;
-
-pub mod Target;
-
-pub mod Text;
-
-pub mod Variant;
-
-/// The verification manifest the harness compares against.
-pub mod Verify;
-
-pub mod Mountain;
+pub mod Transaction;

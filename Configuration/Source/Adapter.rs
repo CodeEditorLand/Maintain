@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Fn() -> Store::Adapter::Type`: constructs Maintain's adapter row with its
+//! - `Fn() -> Store::Knowledge::Adapter::Type`: constructs Maintain's adapter row with its
 //!   Apply, Derive, Gate and Metric commands, the `Maintain` id and element,
 //!   the four phases and the `Element/Maintain` root.
 //! - `MUST` the commands name the `Maintain` and `Store` Cargo packages and the
@@ -13,8 +13,8 @@
 //! - Pure data constructor: does not run the commands or validate the id.
 //! - Unknown ids are rejected by the store, not here.
 
-pub fn Fn() -> Store::Adapter::Type {
-	Store::Adapter::Type {
+pub fn Fn() -> Store::Knowledge::Adapter::Type {
+	Store::Knowledge::Adapter::Type {
 		Apply:String::from("cargo test -p Maintain"),
 
 		Derive:String::from("cargo test -p Store --test Model"),

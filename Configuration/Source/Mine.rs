@@ -16,6 +16,11 @@
 //!   `Let_Some` match in `Round::Fn`).
 //! - Refuses a candidate that is absent, not `FactKind` or not `Admitted` in
 //!   `Promote::Fn` (mechanism: `Result`).
+//! - Declares three category routers and re-exports each so `Mine::<Child>`
+//!   keeps naming every leaf directly:
+//!   - `Cycle`: `Propose`, `Rank`, `Round`, `TestSample` and `Unclaimed`.
+//!   - `Filter`: `Ignore`, `IgnoreRow` and `Triage`.
+//!   - `Outcome`: `Eval`, `LedgerPath`, `Promote` and `Split`.
 //!
 //! ## Limits
 //!
@@ -29,26 +34,14 @@
 //!
 //! Schema index: `Mine` declares its child modules.
 
-pub mod Eval;
+pub mod Cycle;
 
-pub mod Ignore;
+pub mod Filter;
 
-pub mod IgnoreRow;
+pub mod Outcome;
 
-pub mod LedgerPath;
+pub use Cycle::*;
 
-pub mod Promote;
+pub use Filter::*;
 
-pub mod Propose;
-
-pub mod Rank;
-
-pub mod Round;
-
-pub mod Split;
-
-pub mod TestSample;
-
-pub mod Triage;
-
-pub mod Unclaimed;
+pub use Outcome::*;

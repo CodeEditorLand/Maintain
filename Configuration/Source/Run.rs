@@ -26,22 +26,10 @@
 //! start the development server, hand it the terminal - so the printed header,
 //! the merged environment and the command cannot disagree.
 
-pub mod Argument;
+pub mod Entry;
 
-pub mod CLI;
+pub mod Lifecycle;
 
-pub mod Config;
+pub mod Setup;
 
-pub mod Environment;
-
-pub mod Error;
-
-pub mod Execute;
-
-pub mod Fallback;
-
-pub mod Log;
-
-pub mod Process;
-
-pub mod Profile;
+pub mod Values;

@@ -17,24 +17,10 @@
 //! - Does not route external programs here: each script module reaches
 //!   `Runtime::Command` through its own path.
 
-pub mod Action;
+pub mod Build;
 
-pub mod Capture;
+pub mod Command;
 
-pub mod Clean;
+pub mod Contract;
 
-pub mod Environment;
-
-pub mod Marker;
-
-pub mod Notarize;
-
-pub mod Profile;
-
-pub mod Run;
-
-pub mod Sign;
-
-pub mod Updater;
-
-pub mod Verb;
+pub mod Release;
