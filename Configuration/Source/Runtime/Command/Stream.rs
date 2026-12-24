@@ -15,7 +15,8 @@
 //! - `MUST` resolve a bare `Program` with the host's executable suffixes and
 //!   give the child a `PATH` that includes the resolved POSIX shell's
 //!   directory, over any `PATH` pair in `Environment` (mechanism:
-//!   `Resolve::Fn`, `Shell::Path` and `Shell::Path_Value`).
+//!   `Resolve::Fn::Fn`, `Shell::Environment::Path::Fn` and
+//!   `Shell::Environment::Path_Value::Fn`).
 //!
 //! ## Limits
 //!
@@ -43,7 +44,7 @@ pub fn Fn(
 
 	Environment:&[(&str, &str)],
 ) -> Type<i32> {
-	let Resolved = crate::Runtime::Command::Resolve::Fn(Program);
+	let Resolved = crate::Runtime::Command::Resolve::Fn::Fn(Program);
 
 	let Explicit = Environment
 		.iter()
@@ -51,11 +52,15 @@ pub fn Fn(
 		.map(|Pair| Pair.1);
 
 	let Path = match Explicit {
-		Some(Base) => Some(crate::Runtime::Shell::Path_Value(Base, &[])),
+		Some(Base) => {
+			Some(crate::Runtime::Shell::Environment::Path_Value::Fn(Base, &[]))
+		},
 
 		None => {
-			match crate::Runtime::Shell::Present() {
-				true => Some(crate::Runtime::Shell::Path(&[])),
+			match crate::Runtime::Shell::Resolve::Present::Fn() {
+				true => {
+					Some(crate::Runtime::Shell::Environment::Path::Fn(&[]))
+				},
 
 				false => None,
 			}

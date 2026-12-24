@@ -16,7 +16,7 @@
 //!   `std::process::Command::args`).
 //! - `MUST` resolve a bare `Program` with the host's executable suffixes and
 //!   give the child a `PATH` that includes the resolved POSIX shell's directory
-//!   (mechanism: `Resolve::Fn` and `Shell::Path`).
+//!   (mechanism: `Resolve::Fn::Fn` and `Shell::Environment::Path::Fn`).
 //!
 //! ## Limits
 //!
@@ -39,14 +39,14 @@ use crate::Runtime::{
 /// Returns `Enum::Command` when the program cannot be started or its output
 /// cannot be collected.
 pub fn Fn(Program:&str, Args:&[&str], Cwd:&Path) -> Type<Struct> {
-	let Resolved = crate::Runtime::Command::Resolve::Fn(Program);
+	let Resolved = crate::Runtime::Command::Resolve::Fn::Fn(Program);
 
 	let mut Command = std::process::Command::new(&Resolved);
 
 	Command.args(Args).current_dir(Cwd).stdin(Stdio::null());
 
-	if crate::Runtime::Shell::Present() {
-		Command.env("PATH", crate::Runtime::Shell::Path(&[]));
+	if crate::Runtime::Shell::Resolve::Present::Fn() {
+		Command.env("PATH", crate::Runtime::Shell::Environment::Path::Fn(&[]));
 	}
 
 	let Done = Command
