@@ -2887,7 +2887,7 @@ pub fn Fn(LandRoot:&Path, InFlight:&[Flight]) -> Result<Ledger, String> {
 				 channels.json, events.json.",
 			),
 			String::from(
-				"Re-read Mountain DispatchMatch.rs, Binary/IPC/InvokeCommand.rs \
+				"Re-read Mountain DispatchMatch.rs, Binary/IPC/Message/InvokeCommand.rs \
 				 and Substrate/Store/Source/Foundation/Vocabulary.rs; parsed prefix guards, \
 				 exact arm literals and Store::Foundation::Vocabulary::IPC constants for \
 				 Channel coverage.",
@@ -2979,7 +2979,7 @@ pub fn Fn(LandRoot:&Path, InFlight:&[Flight]) -> Result<Ledger, String> {
 				 {} exact, {} Store::Foundation::Vocabulary::IPC constant, {} invoke \
 				 entry) + {} unmatched. No Channel wire is Missing; \
 				 MountainIPCInvoke is the Tauri invoke entry \
-				 (Binary/IPC/InvokeCommand.rs), not an unmatched wire.",
+		(Binary/IPC/Message/InvokeCommand.rs), not an unmatched wire.",
 				ChannelWires.len(),
 				ChannelWithHandler,
 				ChannelPrefix + ChannelExact + ChannelConstant + ChannelEntry,
