@@ -1,0 +1,31 @@
+//! # Script::Build::Environment::Render::Define: The Cocoon `define` blob the resolved environment produces.
+
+use std::path::Path;
+
+use bbtree::unsync::BBTreeMap;
+
+use crate::{
+	Codegen::Product,
+	Runtime::Error::{Enum, Result::Type},
+};
+
+/// The Cocoon `define` blob the resolved environment produces.
+pub(crate) fn Fn(Environment:&BBTreeMap<String, String>) -> Type<String> {
+	let mut Out:serde_json::Map<String, serde_json::Value> =
+		serde_json::Map::new();
+
+	for (Key, Value) in Environment {
+		let Token = M!(Take_Some_Or(crate::Script::Build::Environment::Render::Token::Fn(Key), Token, continue));
+
+		Out.insert(
+			Token,
+			serde_json::Value::String(
+				serde_json::to_string(Value)
+					.map_err(|Cause| Enum::Manifest(Cause.to_string()))?,
+			),
+		);
+	}
+
+	serde_json::to_string(&Out)
+		.map_err(|Cause| Enum::Manifest(Cause.to_string()))
+}
