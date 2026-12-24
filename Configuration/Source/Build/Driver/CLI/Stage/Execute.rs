@@ -1,0 +1,284 @@
+//! # Build::Driver::CLI::Stage::Execute: Start the Maintain binary in legacy mode with the resolved environment.
+
+use std::{collections::HashMap, path::PathBuf};
+use colored::Colorize;
+use crate::{
+	CLI::Build::{Argument::Struct, Verb::Enum as Verb},
+	Configuration,
+	Configuration::Profile::Struct as Profile,
+	Runtime::{
+		Command::Stream,
+		Error::{Enum, Result::Type},
+	},
+};
+
+use self::Fn as Execute;
+use crate::Build::Driver::CLI::Resolve::VariantBuild::Fn as VariantBuild;
+use crate::Build::Driver::CLI::Resolve::Dispatch::Fn as Dispatch;
+use crate::Build::Driver::CLI::Resolve::Build::Fn as Build;
+use crate::Build::Driver::CLI::Size::Size::Fn as Size;
+use crate::Build::Driver::CLI::Size::Dir_Bytes::Fn as Dir_Bytes;
+use crate::Build::Driver::CLI::Environment::Relevant::Fn as Relevant;
+use crate::Build::Driver::CLI::Environment::Featureless_Defaults::Fn as Featureless_Defaults;
+use crate::Build::Driver::CLI::Environment::Publish_Environment::Fn as Publish_Environment;
+use crate::Build::Driver::CLI::Environment::Prepare_Embedded_Frontend::Fn as Prepare_Embedded_Frontend;
+use crate::Build::Driver::CLI::Environment::Web::Fn as Web;
+use crate::Build::Driver::CLI::Stage::Server::Fn as Server;
+use crate::Build::Driver::CLI::Stage::Prepare::Fn as Prepare;
+use crate::Build::Driver::CLI::Compile::Compile_Cocoon::Fn as Compile_Cocoon;
+use crate::Build::Driver::CLI::Compile::Compile_Wind::Fn as Compile_Wind;
+use crate::Build::Driver::CLI::Compile::Rest_Rewrite_Digest::Fn as Rest_Rewrite_Digest;
+use crate::Build::Driver::CLI::Compile::Collect_Rewrite_Sources::Fn as Collect_Rewrite_Sources;
+use crate::Build::Driver::CLI::Compile::Wind_IPC_Digest::Fn as Wind_IPC_Digest;
+use crate::Build::Driver::CLI::Producer::Rest_Producer::Struct as Rest_Producer;
+use crate::Build::Driver::CLI::Stage::Stage_Sidecar::Fn as Stage_Sidecar;
+use crate::Build::Driver::CLI::Stage::TauriConfigOverride::Fn as TauriConfigOverride;
+use crate::Build::Driver::CLI::Resolve::Route_Profiles::Fn as Route_Profiles;
+use crate::Build::Driver::CLI::Resolve::Route_Show::Fn as Route_Show;
+
+/// Start the Maintain binary in legacy mode with the resolved environment.
+///
+/// # Errors
+///
+/// Returns `Enum::Command` when the current directory or child process cannot
+/// be resolved, when the child cannot start, or when the child exits non-zero.
+pub(crate) fn Fn(
+	Name:&str,
+
+	Config:&Configuration::Struct,
+
+	EnvironmentVariables:&HashMap<String, String>,
+
+	BuildArgs:&[String],
+) -> Type<()> {
+	let mut EnvironmentVariables = EnvironmentVariables.clone();
+
+	// The command this profile kind runs.
+	let BuildCommand =
+		crate::Configuration::Profile::CLI::Inspect::Command::Fn(Name, Config);
+
+	// Whether the command is a debug build.
+	let IsDebug = BuildCommand.to_lowercase().contains("--debug");
+
+	// The Maintain binary expects `Legacy -- <build command> [args...]`: the
+	// passthrough is a verb now, so the legacy path is named before the `--`
+	// rather than being the root parser's only reading.
+	//
+	// The command comes from the profile (`BuildCommands`) or the kind's
+	// fallback, never a literal in this orchestrator: a profile that names a
+	// non-Tauri command runs that command instead of `pnpm tauri build`.
+	let mut MaintainArgs = vec!["Legacy".to_string(), "--".to_string()];
+
+	MaintainArgs
+		.extend(BuildCommand.split_whitespace().map(|Each| Each.to_string()));
+
+	let IsTauri = BuildCommand.contains("tauri");
+
+	let SeamCwd = std::env::current_dir().map_err(|Cause| {
+		Enum::Refused(format!("No working directory: {}", Cause))
+	})?;
+
+	// Resolve the one plan row again against the merged environment so the
+	// bundle step and the Tauri/Sky children use the same mode and variant the
+	// Build command published as LandBundle*.
+	let Route = crate::Build::Resolution::Route::Profile::For_Profile::Fn(&SeamCwd, Name)?;
+
+	let Decision = crate::Build::Contract::Decision::Resolve::Fn(
+		Name,
+		Route.as_ref(),
+		&EnvironmentVariables,
+	)?;
+
+	let Release = Decision.Release || !IsDebug;
+
+	let RestBinary = Constructive::Requirement::Binary::Fn("Rest", &SeamCwd, Release);
+
+	if Decision.Mode == "bundled" {
+		let Handoff = crate::Build::Transaction::Bundle::Handoff::Ensure::Fn(
+			&SeamCwd,
+			&Decision,
+			&mut EnvironmentVariables,
+			&RestBinary,
+			Release,
+		)?;
+
+		println!(
+			"Bundle: {} mode={} variant={} manifest={}",
+			Handoff.Build_Id,
+			Handoff.Mode,
+			Handoff.Variant,
+			Handoff.Manifest.display()
+		);
+	}
+
+	match IsDebug && IsTauri {
+		true => {
+			// The profile's build command already carries `--debug` (that is
+			// what `IsDebug` reads), so only the bundle set is added here.
+			// A debug build is not shipped; the flag is what actually
+			// prevents a disk image - which then fails whenever a previous
+			// image is still mounted. `app` is the macOS bundle type; Windows
+			// bundles `nsis` and Linux `deb`, so the set follows the host.
+			let Bundle = match std::env::consts::OS {
+				"macos" => "app",
+
+				"windows" => "nsis",
+
+				_ => "deb",
+			};
+
+			MaintainArgs.push("--bundles".to_string());
+
+			MaintainArgs.push(Bundle.to_string());
+		},
+
+		false => {},
+	}
+
+	MaintainArgs.extend(BuildArgs.iter().cloned());
+
+	// Tauri reads `tauri.conf.json` before `Build.rs` rewrites it. Pass the
+	// effective tier-dependent shape on the command line so the bundler and
+	// the build script cannot disagree about the asset layout. `Run::Setup::CLI`
+	// passes the same override to `pnpm tauri dev`.
+	match IsTauri {
+		true => {
+			// R24: a failed override resolution must refuse the build, never
+			// silently omit `--config` and let the bundler read a stale
+			// `tauri.conf.json` while the build script rewrites it.
+			let Override = TauriConfigOverride(&EnvironmentVariables)
+				.map_err(|Cause| Enum::Refused(Cause))?;
+
+			MaintainArgs.push("--config".to_string());
+
+			MaintainArgs.push(Override);
+		},
+
+		false => {},
+	}
+
+	println!("Executing: {}", MaintainArgs.join(" "));
+
+	println!("With environment variables:");
+
+	for (Key, Value) in EnvironmentVariables.iter().take(10) {
+		println!("  {}={}", Key, Value);
+	}
+
+	match EnvironmentVariables.len() > 10 {
+		true => {
+			println!("  ... and {} more", EnvironmentVariables.len() - 10);
+		},
+
+		false => {},
+	}
+
+	Publish_Environment(&SeamCwd, &mut EnvironmentVariables);
+
+	// The Tauri `beforeBuildCommand` runs turbo's `prepublishOnly` for Sky
+	// only; Cocoon is not a Sky dependency, so its bootstrap bundle must be
+	// produced here before Tauri packages the `Cocoon/` resources.
+	Compile_Cocoon(&SeamCwd, &EnvironmentVariables, !IsDebug)?;
+
+	// The path to the Maintain binary: absolute, profile-ordered.
+	let MaintainBinary =
+		Constructive::Requirement::Binary::Fn("Maintain", &SeamCwd, !IsDebug);
+
+	// The store binary the Sky build polls and publishes with: the same
+	// profile-ordered rule, so the build and its store step cannot disagree.
+	let StoreBinary = Constructive::Requirement::Binary::Fn("Store", &SeamCwd, !IsDebug);
+
+	let SeamArgs:Vec<&str> =
+		MaintainArgs.iter().map(|Item| Item.as_str()).collect();
+
+	// Pass every resolved variable to the child.
+	let mut SeamEnvironment:Vec<(&str, &str)> = EnvironmentVariables
+		.iter()
+		.map(|(Key, Value)| (Key.as_str(), Value.as_str()))
+		.collect();
+
+	// Mark that the environment was merged.
+	SeamEnvironment.push(("MAINTAIN_CLI_MERGED", "true"));
+
+	// The resolved helper binaries travel with the environment: the child
+	// build (and the Sky hook it starts) runs the binary this driver resolved
+	// instead of picking one by mtime or hardcoding a debug path.
+	SeamEnvironment.push(("MaintainBinary", MaintainBinary.as_str()));
+
+	SeamEnvironment.push(("StoreBinary", StoreBinary.as_str()));
+
+	SeamEnvironment.push(("RestBinary", RestBinary.as_str()));
+
+	// The Tauri child (and the package scripts it starts) needs the resolved
+	// POSIX shell's directory on `PATH`; build it with the host separator.
+	let SeamPath = match crate::Runtime::Shell::Resolve::Present::Fn() {
+		true => Some(crate::Runtime::Shell::Environment::Path::Fn(&[])),
+
+		false => None,
+	};
+
+	if let Some(Path) = &SeamPath {
+		if !EnvironmentVariables.contains_key("PATH") {
+			SeamEnvironment.push(("PATH", Path.as_str()));
+		}
+	}
+
+	// Tauri validates `frontendDist` (`Target/frontend`) before Cargo runs
+	// Mountain's build script, so the private frontend must exist before the
+	// Tauri CLI starts. Build the Sky pages first, then materialize the
+	// frontend from `Sky/Target` and the Rest tree. Tauri's own
+	// `beforeBuildCommand` rebuilds Sky/Target atomically, while this private
+	// copy remains available for validation and embedding.
+	if IsTauri {
+		println!("\nPreparing Sky pages and embedded frontend...");
+
+		let SkyArgs = [
+			"run",
+			"prepublishOnly",
+			"--filter=@codeeditorland/sky",
+			"--force",
+		];
+
+		let SkyCode = Stream::Fn("pnpm", &SkyArgs, &SeamCwd, &SeamEnvironment)
+			.map_err(|Cause| {
+				Enum::Command(format!("Failed to build Sky pages: {Cause}"))
+			})?;
+
+		if SkyCode != 0 {
+			return Err(Enum::Command(format!(
+				"Sky pages build failed with exit code: {SkyCode}"
+			)));
+		}
+
+		crate::Build::Transaction::Mountain::Pipeline::Prepare_Frontend::Fn(&SeamCwd).map_err(
+			|Cause| Enum::Refused(format!("frontend preparation: {Cause}")),
+		)?;
+
+		Stage_Sidecar(&SeamCwd, &EnvironmentVariables)?;
+	}
+
+	let Code = Stream::Fn(
+		MaintainBinary.as_str(),
+		&SeamArgs,
+		&SeamCwd,
+		&SeamEnvironment,
+	)
+	.map_err(|Cause| {
+		Enum::Command(format!(
+			"Failed to execute Maintain binary ({}): {}",
+			MaintainBinary, Cause
+		))
+	})?;
+
+	match Code == 0 {
+		true => {
+			println!("\n{}", "Build completed successfully!".green());
+
+			Ok(())
+		},
+
+		false => {
+			Err(Enum::Command(format!("Build failed with exit code: {}", Code)))
+		},
+	}
+}
