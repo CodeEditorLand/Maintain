@@ -1,0 +1,69 @@
+//! # Test::Identity::Capture::Values::ACargoValueIsNotWatchedButStillMovesTheKey: Assert a Cargo-set value is not watched as an environment directive, the
+
+use std::cell::RefCell;
+
+use Identity::{
+	Capture,
+	Configuration,
+	Coverage,
+	Dependency,
+	Digest,
+	Error,
+	Fingerprint,
+	Inventory,
+	Profile,
+	Schema,
+	Snapshot,
+	Struct,
+};
+
+/// Assert a Cargo-set value is not watched as an environment directive, the
+/// external variables are watched, and changing it moves the key.
+#[test]
+fn Fn() {
+	let Inventory = crate::Support::InventoryOf::Fn();
+
+	let Lines = Inventory::Directive::Fn(&Inventory);
+
+	assert!(
+		!Lines.iter().any(|Each| Each == "cargo:rerun-if-env-changed=TARGET"),
+		"Cargo sets TARGET, so a directive for it claims a dependency that is \
+		 not one"
+	);
+
+	for Each in ["RUSTFLAGS", "CARGO_ENCODED_RUSTFLAGS", "RUSTC"] {
+		assert!(
+			Lines.iter().any(|Line| {
+				Line == &format!("cargo:rerun-if-env-changed={Each}")
+			}),
+			"{Each} is set from outside Cargo, so it is watched"
+		);
+	}
+
+	assert_ne!(
+		Configuration::Read::Fn(
+			Schema::Type::Current,
+			Profile::Enum::Declared,
+			&Inventory,
+			Environment,
+		)
+		.expect("the configuration is stated")
+		.1
+		.Digest(),
+		Configuration::Read::Fn(
+			Schema::Type::Current,
+			Profile::Enum::Declared,
+			&Inventory,
+			|Name| {
+				match Name {
+					"TARGET" => Some("x86_64-unknown-linux-gnu".to_string()),
+
+					_ => crate::Support::Environment::Fn(Name),
+				}
+			},
+		)
+		.expect("the configuration is stated")
+		.1
+		.Digest()
+	);
+}
