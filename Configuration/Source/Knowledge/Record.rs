@@ -2,10 +2,10 @@
 //!
 //! ## Contract
 //!
-//! - `Schema`: the schema name `"Land.Knowledge.Metadata/0"` for metadata
+//! - `Schema::Const`: the schema name `"Land.Knowledge.Metadata/0"` for metadata
 //!   records.
-//! - `ReceiptSchema`: the schema name `"Land.Knowledge.Receipt/0"` for receipt
-//!   records.
+//! - `ReceiptSchema::Const`: the schema name `"Land.Knowledge.Receipt/0"` for
+//!   receipt records.
 //! - `MUST` declare each record family as a struct with a fixed declaration
 //!   order, because its canonical bytes are its identity.
 //! - Refuses a map-shaped record: key order would become part of the identity
@@ -19,20 +19,18 @@
 //! Because: a digest over an unordered map would move when the serializer
 //! changed rather than when the record did.
 //!
-//! Schema index: `Record` declares the families.
+//! Schema index: `Record` declares the families and its two schema constants.
 
-/// The schema every metadata record is written against.
-pub const Schema:&str = "Land.Knowledge.Metadata/0";
+pub mod Artefact;
 
-/// The schema every receipt record is written against.
-pub const ReceiptSchema:&str = "Land.Knowledge.Receipt/0";
+pub mod Clock;
 
 pub mod Metadata;
 
 pub mod Receipt;
 
+pub mod ReceiptSchema;
+
 pub mod Reconciliation;
 
-pub mod Clock;
-
-pub mod Artefact;
+pub mod Schema;

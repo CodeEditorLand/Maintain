@@ -3,7 +3,7 @@
 //! ## Contract
 //!
 //! - `Enum`: the closed set of ownership scopes: `Map`, `Plan`, `Export`.
-//! - `Enum::Text(&self) -> &'static str`: the word the database names for the
+//! - `Text::Fn(&Enum) -> &'static str`: the word the database names for the
 //!   scope.
 //! - `MUST` stay a closed enum: adding a fourth scope is a variant every
 //!   `match` answers for (mechanism: `match`).
@@ -11,11 +11,15 @@
 //!
 //! ## Limits
 //!
-//! - Does not map a scope to a database path; callers use `Text` and the
+//! - Does not map a scope to a database path; callers use `Text::Fn` and the
 //!   scope's own store.
 //!
 //! Because: the three databases hold the same record shapes and answer
 //! different questions.
+//!
+//! Schema index: this file declares its children and owns `Enum`.
+
+pub mod Text;
 
 /// One ownership scope of a knowledge database.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
@@ -28,17 +32,4 @@ pub enum Enum {
 
 	/// The evidence one build returns.
 	Export,
-}
-
-impl Enum {
-	/// The word the database names for this scope.
-	pub fn Text(&self) -> &'static str {
-		match self {
-			Enum::Map => "Map",
-
-			Enum::Plan => "Plan",
-
-			Enum::Export => "Export",
-		}
-	}
 }
