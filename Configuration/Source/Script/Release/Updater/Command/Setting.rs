@@ -1,0 +1,20 @@
+//! # Script::Release::Updater::Command::Setting: One environment setting, or the shell's default.
+
+use std::{
+	fs,
+	path::{Path, PathBuf},
+};
+
+use crate::Runtime::{
+	Command,
+	Error::{Enum, Result::Type},
+};
+
+/// One environment setting, or the shell's default.
+pub(crate) fn Fn(Key:&str, Fallback:&str) -> String {
+	match std::env::var(Key) {
+		Ok(Value) if !Value.is_empty() => Value,
+
+		_ => Fallback.to_string(),
+	}
+}
