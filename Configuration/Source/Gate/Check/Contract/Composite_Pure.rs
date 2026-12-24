@@ -1,0 +1,39 @@
+//! # Gate::Check::Contract::Composite_Pure: Check coordinate join, delta reverse, seal verify and level depth.
+//!
+//! ## Contract
+//!
+//! - `Fn`: Check coordinate join, delta reverse, seal verify and level depth.
+//!
+//! ## Limits
+//!
+//! - One leaf of `Gate::Check::Contract`; the parent module owns the shared contract.
+
+/// Check coordinate join, delta reverse, seal verify and level depth.
+pub fn Fn() -> Result<(), String> {
+	let Coordinate = Composite::Foundation::Coordinate::Coordinate::Struct::Parse("Core/Seal");
+
+	Coordinate.Validate()?;
+
+	if Coordinate.Join("Gate").Text() != "Core/Seal/Gate" {
+		return Err(String::from("coordinate join is wrong"));
+	}
+
+	if Composite::Foundation::Delta::Delta::Enum::Added(1).Reverse()
+		!= Composite::Foundation::Delta::Delta::Enum::Removed(1)
+	{
+		return Err(String::from("delta reverse is wrong"));
+	}
+
+	let Digest = Composite::Foundation::Seal::Digest_Of::Fn("gate");
+
+	M!(Guard(
+		Composite::Foundation::Seal::Verify::Fn("gate", &Digest),
+		String::from("seal verify failed")
+	));
+
+	if Composite::Structure::Level::Level::Enum::Composite.Depth() != 0 {
+		return Err(String::from("level depth is wrong"));
+	}
+
+	Ok(())
+}

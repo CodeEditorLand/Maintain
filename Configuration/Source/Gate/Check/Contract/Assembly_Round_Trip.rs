@@ -1,0 +1,30 @@
+//! # Gate::Check::Contract::Assembly_Round_Trip: Round-trip the assembly declaration through text and require equal
+//!
+//! ## Contract
+//!
+//! - `Fn`: Round-trip the assembly declaration through text and require equal
+//!
+//! ## Limits
+//!
+//! - One leaf of `Gate::Check::Contract`; the parent module owns the shared contract.
+
+use crate::Assembly;
+
+/// Round-trip the assembly declaration through text and require equal
+/// normalised form and digest.
+pub fn Fn() -> Result<(), String> {
+	let Declaration = Assembly::Declaration();
+
+	let Text = Declaration.Normalise().Text();
+
+	let Parsed = Composite::Material::Assembly::Struct::Parse(&Text)
+		.ok_or_else(|| String::from("assembly text did not parse"))?;
+
+	match Parsed == Declaration.Normalise()
+		&& Parsed.Digest() == Declaration.Digest()
+	{
+		true => Ok(()),
+
+		false => Err(String::from("assembly declaration did not round-trip")),
+	}
+}
