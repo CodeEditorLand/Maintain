@@ -17,16 +17,16 @@
 //! Because: a JSON rewrite is a whole-file rewrite, so the comparison against
 //! `File.Text` is the only guard against churn.
 //!
-//! Implementation detail: `Render` is used by `Fn` alone.
+//! Implementation detail: `Render::Fn` is used by `Fn` alone.
 
 use std::fs;
-
-use serde::Serialize;
 
 use crate::{
 	Manifest::NPM::File,
 	Runtime::Error::{Enum, Result::Type},
 };
+
+mod Render;
 
 /// Write the file back, and report whether the text changed.
 ///
@@ -35,7 +35,7 @@ use crate::{
 /// Returns `Enum::Manifest` when serialisation, UTF-8 conversion or writing
 /// the file fails.
 pub fn Fn(File:&File::Struct) -> Type<bool> {
-	let Next = Render(&File.Data)?;
+	let Next = crate::Manifest::NPM::Write::Render::Fn(&File.Data)?;
 
 	if Next == File.Text {
 		return Ok(false);
@@ -46,13 +46,4 @@ pub fn Fn(File:&File::Struct) -> Type<bool> {
 	})?;
 
 	Ok(true)
-}
-
-/// Serialise a document with tab indentation and one trailing newline.
-fn Render(Data:&serde_json::Value) -> Type<String> {
-	let mut Text = Tabular::JSON::Tabbed(Data).map_err(Enum::Manifest)?;
-
-	Text.push('\n');
-
-	Ok(Text)
 }
