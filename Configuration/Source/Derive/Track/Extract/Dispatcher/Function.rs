@@ -1,0 +1,31 @@
+//! # Derive::Track::Extract::Dispatcher::Function: One named function in a file.
+//!
+//! ## Contract
+//!
+//! - `Fn`: one named function in a file.
+//!
+//! ## Limits
+//!
+//! - One leaf of `Derive::Track::Extract::Dispatcher`; the parent module owns
+//!   the shared contract.
+
+use syn::{File, Item};
+
+/// One named function in a file.
+pub(crate) fn Fn<'a>(Source:&'a File, Name:&str) -> Option<&'a syn::ItemFn> {
+	for Each in &Source.items {
+		match Each {
+			Item::Fn(Value) => {
+				match Value.sig.ident.to_string() == Name {
+					true => return Some(Value),
+
+					false => {},
+				}
+			},
+
+			_ => {},
+		}
+	}
+
+	None
+}
