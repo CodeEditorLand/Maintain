@@ -1,0 +1,20 @@
+//! # Repository::Upkeep::Commit::Save::Group::Depth: How deep a directory sits, for the deepest-first order.
+
+use std::{env, fs, path::Path};
+
+use bbtree::unsync::BBTreeMap;
+use Evidential::Record::Word::Enum::Enum as Word;
+
+use crate::Runtime::{
+	Error::{Enum, Result::Type},
+	Report,
+};
+
+/// How deep a directory sits, for the deepest-first order.
+pub(crate) fn Fn(Directory:&str) -> usize {
+	match Directory.is_empty() {
+		true => 0,
+
+		false => Directory.matches('/').count() + 1,
+	}
+}

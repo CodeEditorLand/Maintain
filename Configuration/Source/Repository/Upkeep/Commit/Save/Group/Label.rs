@@ -1,0 +1,20 @@
+//! # Repository::Upkeep::Commit::Save::Group::Label: The directory a commit names, or the repository root.
+
+use std::{env, fs, path::Path};
+
+use bbtree::unsync::BBTreeMap;
+use Evidential::Record::Word::Enum::Enum as Word;
+
+use crate::Runtime::{
+	Error::{Enum, Result::Type},
+	Report,
+};
+
+/// The directory a commit names, or the repository root.
+pub(crate) fn Fn(Directory:&str) -> &str {
+	match Directory.is_empty() {
+		true => "(repository root)",
+
+		false => Directory,
+	}
+}
