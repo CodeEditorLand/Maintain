@@ -77,7 +77,7 @@ pub fn Fn(Model:&Project::Model::Struct) -> String {
 	for Row in &Model.Entries {
 		Out.push_str(&super::Entry::Fn(Row));
 
-		Out.push('\n');
+		Out.push_str(",\n");
 	}
 
 	Out.push_str("\t]\n}\n\n");
@@ -91,7 +91,7 @@ pub fn Fn(Model:&Project::Model::Struct) -> String {
 	for Row in &Model.Channels {
 		Out.push_str(&super::Channel::Fn(Row));
 
-		Out.push('\n');
+		Out.push_str(",\n");
 	}
 
 	Out.push_str("\t]\n}\n\n");
