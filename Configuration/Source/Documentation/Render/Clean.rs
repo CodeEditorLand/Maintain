@@ -1,0 +1,34 @@
+//! # Documentation::Render::Clean: Remove one tree's output directory, so the build starts from nothing.
+//!
+//! ## Contract
+//!
+//! - `Fn`: Remove one tree's output directory, so the build starts from nothing.
+//!
+//! ## Limits
+//!
+//! - One leaf of `Documentation::Render`; the parent module owns the shared contract.
+
+use std::{path::Path, sync::Arc};
+
+use crate::{
+	Documentation::{Header, Scope, Tree},
+	Runtime::{
+		Command::Run,
+		Error::Result::Type,
+		Pool,
+		Report::{self, Phase},
+	},
+};
+
+/// Remove one tree's output directory, so the build starts from nothing.
+pub fn Fn(Directory:&Path) -> Type<()> {
+	let Doc = Directory.join(Tree::Path).join("doc");
+
+	match Doc.is_dir() {
+		true => std::fs::remove_dir_all(&Doc)?,
+
+		false => {},
+	}
+
+	Ok(())
+}
