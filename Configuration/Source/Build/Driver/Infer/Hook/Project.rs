@@ -1,19 +1,19 @@
-//! # Build::Driver::Infer::Hook::Project: The `project` hook: run `Rest model` (re-emit the Element's projections
+//! # Build::Driver::Infer::Hook::Project: The `project` hook: run `Rest Model` (re-emit the Element's projections
 
-/// The `project` hook: run `Rest model` (re-emit the Element's projections
+/// The `project` hook: run `Rest Model` (re-emit the Element's projections
 /// from the store), then digest the pass over the profile.
 pub(crate) fn Fn(Context:&Context) -> Result<Outcome, String> {
-	Run_Rest(Context, &["model"])?;
+	Run_Rest(Context, &["Model"])?;
 
 	Ok(Outcome {
-		Command:String::from("Rest model"),
+		Command:String::from("Rest Model"),
 
 		Digest:Projective::File::Digest_Of::Fn(&format!(
-			"project|{}|Rest model",
+			"project|{}|Rest Model",
 			Context.Profile
 		)),
 
-		Gate:String::from("Rest model exited 0"),
+		Gate:String::from("Rest Model exited 0"),
 
 		Receipt:String::new(),
 	})

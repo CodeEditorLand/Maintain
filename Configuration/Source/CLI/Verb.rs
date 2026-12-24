@@ -321,6 +321,18 @@ pub enum Enum {
 		DryRun:bool,
 	},
 
+	/// Refresh the implementation-state ledger from the committed tables and facts.
+	#[command(name = "Implementation")]
+	Implementation {
+		/// Print whether the ledger would change and write nothing.
+		#[arg(long = "DryRun", aliases = ["dryrun", "dry-run"])]
+		DryRun:bool,
+
+		/// Fail when the committed ledger differs from a fresh derivation.
+		#[arg(long = "Check", alias = "check")]
+		Check:bool,
+	},
+
 	/// Run one environment or release script over the tree.
 	#[command(name = "Script")]
 	Script {

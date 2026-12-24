@@ -176,6 +176,10 @@ pub fn Fn(Verb:Option<Enum>) -> Type<()> {
 			Codegen::Fn(Operation, DryRun, Check)
 		},
 
+		Some(Enum::Implementation { DryRun, Check }) => {
+			Implementation::Fn(DryRun, Check)
+		},
+
 		Some(Enum::Documentation { Operation, Only, DryRun }) => {
 			Documentation::Fn(Operation, Only, DryRun)
 		},
@@ -264,8 +268,8 @@ use crate::{CLI::Verb::Enum, Runtime::Error::Result::Type};
 
 use crate::CLI::Run::{
 	Generate::{
-		Codegen, Derive, Documentation, Eliminate, Format, Icon, Substitute,
-		Template, TypeCheck,
+		Codegen, Derive, Documentation, Eliminate, Format, Icon, Implementation,
+		Substitute, Template, TypeCheck,
 	},
 	Inspect::{
 		Parser::{

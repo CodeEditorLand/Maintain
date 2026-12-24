@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Schema index`: declares `Fn`, `Write`.
+//! - `Schema index`: declares `Fn`, `Render`, `Write`.
 //!
 //! ## Limits
 //!
@@ -10,6 +10,9 @@
 
 #[path = "Derive/Fn.rs"]
 pub mod Fn;
+
+#[path = "Derive/Render.rs"]
+pub mod Render;
 
 #[path = "Derive/Write.rs"]
 pub mod Write;

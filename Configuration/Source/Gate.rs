@@ -135,6 +135,11 @@ pub fn Fn() -> Vec<crate::Gate::Outcome::Struct> {
 
 	Out.push(crate::Gate::Outcome::Struct::New("CodegenCheck", crate::Gate::Check::Surface::Codegen_Check::Fn()));
 
+	Out.push(crate::Gate::Outcome::Struct::New(
+		"ImplementationStateCheck",
+		crate::Gate::Check::Surface::Implementation_State_Check::Fn(),
+	));
+
 	Out.push(crate::Gate::Outcome::Struct::New("Services_Parity", crate::Gate::Check::Surface::Services_Parity::Fn()));
 
 	Out.push(crate::Gate::Outcome::Struct::New("FixtureEnvironment", crate::Gate::Check::Surface::Fixture_Environment::Fn()));

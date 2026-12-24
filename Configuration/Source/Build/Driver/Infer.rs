@@ -18,7 +18,7 @@
 //!   `Run` returns `Err`).
 //! - Refuses an absent upstream root on `scan` (mechanism: `Guard` macro
 //!   returns `Err`).
-//! - Refuses a non-zero `Rest facts` or `Rest model` exit (mechanism: `match`
+//! - Refuses a non-zero `Rest Fact` or `Rest Model` exit (mechanism: `match`
 //!   returns `Err`).
 //! - Refuses an absent store on `extract` or `lower` (mechanism: `Guard` macro
 //!   returns `Err`) and a diagnostic on `verify` (mechanism: `Result` through

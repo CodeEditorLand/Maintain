@@ -1,19 +1,19 @@
-//! # Build::Driver::Infer::Hook::Parse: The `parse` hook: run `Rest facts` (one OXC walk over the pinned source
+//! # Build::Driver::Infer::Hook::Parse: The `parse` hook: run `Rest Fact` (one OXC walk over the pinned source
 
-/// The `parse` hook: run `Rest facts` (one OXC walk over the pinned source
+/// The `parse` hook: run `Rest Fact` (one OXC walk over the pinned source
 /// writing the fact tables), then digest the pass over the profile.
 pub(crate) fn Fn(Context:&Context) -> Result<Outcome, String> {
-	Run_Rest(Context, &["facts"])?;
+	Run_Rest(Context, &["Fact"])?;
 
 	Ok(Outcome {
-		Command:String::from("Rest facts"),
+		Command:String::from("Rest Fact"),
 
 		Digest:Projective::File::Digest_Of::Fn(&format!(
-			"parse|{}|Rest facts",
+			"parse|{}|Rest Fact",
 			Context.Profile
 		)),
 
-		Gate:String::from("Rest facts exited 0"),
+		Gate:String::from("Rest Fact exited 0"),
 
 		Receipt:String::new(),
 	})
