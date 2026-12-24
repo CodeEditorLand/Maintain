@@ -20,7 +20,7 @@
 
 use std::path::Path;
 
-use crate::Runtime::Error::Result::Type;
+use crate::Runtime::Error::{Enum, Result::Type};
 
 /// Render one macro table as a TypeScript mirror.
 ///
@@ -51,7 +51,8 @@ pub fn Fn(
 		Request.Source,
 		&Pairs,
 		Request.Tail,
-	)?;
+	)
+	.map_err(|Each| Enum::Manifest(format!("{}: {Each}", Request.Tag)))?;
 
 	let Rendered =
 		crate::Codegen::Engine::Table::Validate::Fn(Request.Tag, &Table)?;
