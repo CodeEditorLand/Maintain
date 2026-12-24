@@ -1,0 +1,125 @@
+//! # Test::Codegen::TransportManifest::Coverage::Manifest_Rows_Validate: Every generated manifest row validates and every id is unique.
+
+use std::{
+	collections::{BTreeMap, BTreeSet},
+	path::{Path, PathBuf},
+	sync::OnceLock,
+};
+
+use Common::{
+	IPC::{Channel as IpcChannel, SkyEvent as IpcSkyEvent},
+	Transport::Manifest::{
+		Entry::{ChannelKind, Kind, ShapeSource},
+		Lookup,
+		Validate,
+	},
+};
+use LibraryMaintain::{
+	Build::Contract::Fact,
+	Codegen::{
+		Engine::{All, Run, Verb},
+		Output::Transport as TransportCodegen,
+	},
+	Derive::{
+		Relay,
+		Transport,
+		Transport::{Extract, Policy, Project},
+	},
+};
+
+/// Every generated manifest row validates and every id is unique.
+#[test]
+fn Fn() {
+	let Model = crate::Support::Model::Fn();
+
+	Validate::Manifest(&Model.Entries, &Model.Channels)
+		.expect("derived manifest validates");
+
+	assert_eq!(Model.Entries.len(), 2121, "manifest entries");
+
+	assert_eq!(Model.Channels.len(), 266, "manifest channels");
+
+	assert_eq!(Model.Classified.len(), 717, "classified source rows");
+
+	let Catalog =
+		Lookup::Catalog::New(Model.Entries.clone(), Model.Channels.clone())
+			.expect("catalog builds");
+
+	assert_eq!(Catalog.Entries.len(), 2121, "catalog entries");
+
+	assert_eq!(Catalog.Channels.len(), 266, "catalog channels");
+
+	assert!(Catalog.Channel("Reverse").is_some(), "reverse channel");
+
+	let Kinds:BTreeMap<&str, usize> =
+		Model.Entries.iter().fold(BTreeMap::new(), |mut Map, Each| {
+			*Map.entry(match Each.Kind {
+				Kind::Request => "Request",
+
+				Kind::Notification => "Notification",
+
+				Kind::Event => "Event",
+
+				Kind::ChannelCall => "ChannelCall",
+
+				Kind::ChannelEvent => "ChannelEvent",
+			})
+			.or_default() += 1;
+
+			Map
+		});
+
+	assert_eq!(Kinds.get("ChannelCall"), Some(&1478), "ChannelCall entries");
+
+	assert_eq!(Kinds.get("ChannelEvent"), Some(&347), "ChannelEvent entries");
+
+	assert_eq!(Kinds.get("Event"), Some(&182), "Event entries");
+
+	assert_eq!(Kinds.get("Request"), Some(&114), "Request entries");
+
+	let Calls = Model
+		.Channels
+		.iter()
+		.filter(|Each| Each.Kind == ChannelKind::Call)
+		.count();
+
+	assert_eq!(Calls, 265, "call channels");
+
+	assert_eq!(
+		Model
+			.Channels
+			.iter()
+			.filter(|Each| Each.Kind == ChannelKind::Duplex)
+			.count(),
+		1,
+		"duplex channel"
+	);
+
+	let mut IDs:BTreeSet<&str> = BTreeSet::new();
+
+	for Each in &Model.Entries {
+		assert!(IDs.insert(Each.ID.as_str()), "duplicate entry id {}", Each.ID);
+	}
+
+	let mut Channel_IDs:BTreeSet<&str> = BTreeSet::new();
+
+	for Each in &Model.Channels {
+		assert!(
+			Channel_IDs.insert(Each.ID.AsStr()),
+			"duplicate channel id {}",
+			Each.ID
+		);
+	}
+
+	let mut Classified:BTreeSet<String> = BTreeSet::new();
+
+	for Each in &Model.Classified {
+		assert!(
+			Classified
+				.insert(format!("{}|{}|{}", Each.Source, Each.ID, Each.Reason)),
+			"duplicate classification {} {}",
+			Each.Source,
+			Each.ID
+		);
+	}
+}
