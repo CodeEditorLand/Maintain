@@ -3,12 +3,12 @@
 //! ## Contract
 //!
 //! - `Fn(Source:&str) -> Option<String>`: apply
-//!   `Format::Blank::Rust::Transform` to `Source`, then pipe the result through
+//!   `Format::Rule::Blank::Rust::Transform::Fn` to `Source`, then pipe the result through
 //!   `rustfmt --edition 2024 --config-path <LandRoot>/rustfmt.toml --emit
 //!   stdout` in the Land root, returning the formatted text only on exit code 0
 //!   with non-empty stdout.
 //! - `MUST` read the config from the Land root's `rustfmt.toml` (mechanism:
-//!   `Runtime::Root::Fn`).
+//!   `Runtime::Root::Fn::Fn`).
 //! - Refuses a missing root, a non-UTF-8 config path, a missing `rustfmt`, a
 //!   non-zero exit and empty stdout by returning `None` (mechanism: `Option`/
 //!   `?` and `match`).
@@ -31,13 +31,13 @@ use crate::Runtime::Command::Pipe;
 /// not UTF-8, `rustfmt` cannot run, or its exit code is non-zero or its
 /// output is empty.
 pub fn Fn(Source:&str) -> Option<String> {
-	let Root = crate::Runtime::Root::Fn().ok()?;
+	let Root = crate::Runtime::Root::Fn::Fn().ok()?;
 
 	let Config = Root.join("rustfmt.toml");
 
 	let ConfigText = Config.to_str()?;
 
-	let Prepared = crate::Format::Blank::Rust::Transform(Source);
+	let Prepared = crate::Format::Rule::Blank::Rust::Transform::Fn(Source);
 
 	let Done = Pipe::Fn(
 		"rustfmt",
