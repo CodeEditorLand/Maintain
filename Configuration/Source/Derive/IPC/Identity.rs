@@ -20,7 +20,7 @@
 
 use Identity::{Digest, Domain, Profile, Schema, Seal};
 
-use super::Project::Operation::Operation;
+use crate::Derive::IPC::Project::Operation::Struct as Operation;
 
 /// The logical identity of one operation record.
 pub fn Fn(Profile:Profile::Enum, Value:&Operation) -> Digest::Type {
