@@ -47,7 +47,7 @@ pub enum Enum {
 	Graph {
 		/// The graph text file to read; omit to inspect Maintain's own
 		/// assembly graph.
-		#[arg(long = "Path")]
+		#[arg(long = "Path", alias = "path")]
 		Path:Option<std::path::PathBuf>,
 	},
 
@@ -56,7 +56,7 @@ pub enum Enum {
 	Assembly {
 		/// The assembly text file to read; omit to inspect Maintain's own
 		/// assembly.
-		#[arg(long = "Path")]
+		#[arg(long = "Path", alias = "path")]
 		Path:Option<std::path::PathBuf>,
 	},
 
@@ -64,7 +64,7 @@ pub enum Enum {
 	#[command(name = "Manifest")]
 	Manifest {
 		/// The manifest text file to read.
-		#[arg(long = "Path")]
+		#[arg(long = "Path", alias = "path")]
 		Path:std::path::PathBuf,
 	},
 
@@ -72,7 +72,7 @@ pub enum Enum {
 	#[command(name = "Cell")]
 	Cell {
 		/// The cell text file to read.
-		#[arg(long = "Path")]
+		#[arg(long = "Path", alias = "path")]
 		Path:std::path::PathBuf,
 	},
 
@@ -80,7 +80,7 @@ pub enum Enum {
 	#[command(name = "Provider")]
 	Provider {
 		/// The provider text file to read.
-		#[arg(long = "Path")]
+		#[arg(long = "Path", alias = "path")]
 		Path:std::path::PathBuf,
 	},
 
@@ -88,7 +88,7 @@ pub enum Enum {
 	#[command(name = "Material")]
 	Material {
 		/// The material text file to read.
-		#[arg(long = "Path")]
+		#[arg(long = "Path", alias = "path")]
 		Path:std::path::PathBuf,
 	},
 
@@ -96,11 +96,11 @@ pub enum Enum {
 	#[command(name = "Declare")]
 	Declare {
 		/// The source file to read.
-		#[arg(long = "Path")]
+		#[arg(long = "Path", alias = "path")]
 		Path:std::path::PathBuf,
 
 		/// List every authored declaration, not only Error declarations.
-		#[arg(long = "All")]
+		#[arg(long = "All", alias = "all")]
 		All:bool,
 	},
 
@@ -108,7 +108,7 @@ pub enum Enum {
 	#[command(name = "Gate")]
 	Gate {
 		/// Write the gate outcome lines to this file as well.
-		#[arg(long = "Out")]
+		#[arg(long = "Out", alias = "out")]
 		Out:Option<std::path::PathBuf>,
 	},
 
@@ -116,15 +116,15 @@ pub enum Enum {
 	#[command(name = "Census")]
 	Census {
 		/// The tree to walk; defaults to the current directory.
-		#[arg(long = "Tree")]
+		#[arg(long = "Tree", visible_alias = "tree")]
 		Tree:Option<std::path::PathBuf>,
 
 		/// Write the census lines to this file as well.
-		#[arg(long = "Out")]
+		#[arg(long = "Out", alias = "out")]
 		Out:Option<std::path::PathBuf>,
 
 		/// Report one line per crate under Element/* and Substrate/*.
-		#[arg(long = "By-Crate")]
+		#[arg(long = "By-Crate", alias = "by-crate")]
 		ByCrate:bool,
 	},
 
@@ -136,7 +136,7 @@ pub enum Enum {
 	#[command(name = "Activation")]
 	Activation {
 		/// The activation text file to read.
-		#[arg(long = "Path")]
+		#[arg(long = "Path", alias = "path")]
 		Path:std::path::PathBuf,
 	},
 
@@ -144,7 +144,7 @@ pub enum Enum {
 	#[command(name = "ReceiptFile")]
 	ReceiptFile {
 		/// The receipt text file to read.
-		#[arg(long = "Path")]
+		#[arg(long = "Path", alias = "path")]
 		Path:std::path::PathBuf,
 	},
 
@@ -152,7 +152,7 @@ pub enum Enum {
 	#[command(name = "Invocation")]
 	Invocation {
 		/// The invocation text file to read.
-		#[arg(long = "Path")]
+		#[arg(long = "Path", alias = "path")]
 		Path:std::path::PathBuf,
 	},
 
@@ -164,15 +164,15 @@ pub enum Enum {
 		Operation:crate::Repository::Read::Command::Verb::Enum,
 
 		/// Print the plan and change nothing.
-		#[arg(long = "DryRun")]
+		#[arg(long = "DryRun", aliases = ["dryrun", "dry-run"])]
 		DryRun:bool,
 
 		/// The branch an operation that takes one should use.
-		#[arg(long = "Name")]
+		#[arg(long = "Name", alias = "name")]
 		Name:Option<String>,
 
 		/// Act on every repository below the Land root, not just this one.
-		#[arg(long = "Tree")]
+		#[arg(long = "Tree", visible_alias = "tree")]
 		Tree:bool,
 	},
 
@@ -184,23 +184,23 @@ pub enum Enum {
 		Operation:Option<crate::Update::Contract::Verb::Enum>,
 
 		/// Which authority wins when the manifests disagree.
-		#[arg(long = "Mode", value_enum)]
+		#[arg(long = "Mode", value_enum, alias = "mode")]
 		Mode:Option<crate::Policy::Mode::Enum>,
 
 		/// Which ecosystem the plan covers, or all of them.
-		#[arg(long = "Ecosystem", value_enum)]
+		#[arg(long = "Ecosystem", value_enum, alias = "ecosystem")]
 		Ecosystem:Option<crate::Manifest::Kind::Enum>,
 
 		/// Print the plan and change nothing.
-		#[arg(long = "DryRun")]
+		#[arg(long = "DryRun", aliases = ["dryrun", "dry-run"])]
 		DryRun:bool,
 
 		/// Let the plan write inside the vendored fork roots.
-		#[arg(long = "Dangerous")]
+		#[arg(long = "Dangerous", alias = "dangerous")]
 		Dangerous:bool,
 
 		/// Install every tool the inventory names and this tree lacks.
-		#[arg(long = "Install")]
+		#[arg(long = "Install", alias = "install")]
 		Install:bool,
 	},
 
@@ -208,11 +208,11 @@ pub enum Enum {
 	#[command(name = "Format")]
 	Format {
 		/// The passes to run, or every pass when it is omitted.
-		#[arg(long = "Only", value_enum, value_delimiter = ',')]
+		#[arg(long = "Only", value_enum, value_delimiter = ',', alias = "only")]
 		Only:Option<Vec<crate::Format::Kind::Enum>>,
 
 		/// Print the per-pass target counts and change nothing.
-		#[arg(long = "DryRun")]
+		#[arg(long = "DryRun", aliases = ["dryrun", "dry-run"])]
 		DryRun:bool,
 	},
 
@@ -224,11 +224,11 @@ pub enum Enum {
 		Operation:crate::Codegen::Engine::Verb::Enum,
 
 		/// Print what the generator would write and change nothing.
-		#[arg(long = "DryRun")]
+		#[arg(long = "DryRun", aliases = ["dryrun", "dry-run"])]
 		DryRun:bool,
 
 		/// Fail when the tree is not what the generator would write.
-		#[arg(long = "Check")]
+		#[arg(long = "Check", alias = "check")]
 		Check:bool,
 	},
 
@@ -240,11 +240,11 @@ pub enum Enum {
 		Operation:Option<crate::Documentation::Verb::Enum>,
 
 		/// Restrict the pass to these trees; every tree when omitted.
-		#[arg(long = "Only", value_delimiter = ',')]
+		#[arg(long = "Only", value_delimiter = ',', alias = "only")]
 		Only:Vec<String>,
 
 		/// Print the plan and change nothing.
-		#[arg(long = "DryRun")]
+		#[arg(long = "DryRun", aliases = ["dryrun", "dry-run"])]
 		DryRun:bool,
 	},
 
@@ -252,15 +252,15 @@ pub enum Enum {
 	#[command(name = "Template")]
 	Template {
 		/// Print the plan and change nothing.
-		#[arg(long = "DryRun")]
+		#[arg(long = "DryRun", aliases = ["dryrun", "dry-run"])]
 		DryRun:bool,
 
 		/// Fail when a rendered index differs from the file on disk.
-		#[arg(long = "Check")]
+		#[arg(long = "Check", alias = "check")]
 		Check:bool,
 
 		/// Write the rendered index to this path instead.
-		#[arg(long = "Out")]
+		#[arg(long = "Out", alias = "out")]
 		Out:Option<std::path::PathBuf>,
 	},
 
@@ -268,29 +268,29 @@ pub enum Enum {
 	#[command(name = "Derive")]
 	Derive {
 		/// The source text to project, relative to the Land root.
-		#[arg(long = "Source")]
+		#[arg(long = "Source", alias = "source")]
 		Source:String,
 
 		/// The plan file to write, relative to the Land root.
-		#[arg(long = "Out")]
+		#[arg(long = "Out", alias = "out")]
 		Out:String,
 
 		/// The upstream revision to record, or `unknown`.
-		#[arg(long = "Revision")]
+		#[arg(long = "Revision", alias = "revision")]
 		Revision:Option<String>,
 
 		/// The class to project.
-		#[arg(long = "Type", default_value = "Position")]
+		#[arg(long = "Type", default_value = "Position", alias = "type")]
 		Type:String,
 
 		/// An additional module and the type it contributes, written
 		/// `path:Type`. Repeatable, and projected before the primary type's
 		/// dependencies are resolved.
-		#[arg(long = "Dependency")]
+		#[arg(long = "Dependency", alias = "dependency")]
 		Dependency:Vec<String>,
 
 		/// Print the projection and write nothing.
-		#[arg(long = "DryRun")]
+		#[arg(long = "DryRun", aliases = ["dryrun", "dry-run"])]
 		DryRun:bool,
 	},
 
@@ -306,19 +306,19 @@ pub enum Enum {
 		Action:Option<crate::Script::Contract::Action::Enum>,
 
 		/// The profile name `Show` and `Validate` read.
-		#[arg(long = "Name")]
+		#[arg(long = "Name", alias = "name")]
 		Name:Option<String>,
 
 		/// The event `Capture` records.
-		#[arg(long = "Event")]
+		#[arg(long = "Event", alias = "event")]
 		Event:Option<String>,
 
 		/// One `KEY=VALUE` property `Capture` records; repeatable.
-		#[arg(long = "Property", value_name = "KEY=VALUE")]
+		#[arg(long = "Property", value_name = "KEY=VALUE", alias = "property")]
 		Property:Vec<String>,
 
 		/// Print what the script would do and change nothing.
-		#[arg(long = "DryRun")]
+		#[arg(long = "DryRun", aliases = ["dryrun", "dry-run"])]
 		DryRun:bool,
 	},
 
@@ -326,23 +326,23 @@ pub enum Enum {
 	#[command(name = "Release")]
 	Release {
 		/// The version to write into every manifest that states one.
-		#[arg(long = "Version")]
+		#[arg(long = "Version", alias = "version")]
 		Version:String,
 
 		/// The revision the changelog starts after.
-		#[arg(long = "From")]
+		#[arg(long = "From", alias = "from")]
 		From:Option<String>,
 
 		/// The revision the changelog ends at, or `HEAD`.
-		#[arg(long = "To")]
+		#[arg(long = "To", alias = "to")]
 		To:Option<String>,
 
 		/// Print the plan and change nothing.
-		#[arg(long = "DryRun")]
+		#[arg(long = "DryRun", aliases = ["dryrun", "dry-run"])]
 		DryRun:bool,
 
 		/// Write the version into every manifest that declares one.
-		#[arg(long = "Apply")]
+		#[arg(long = "Apply", alias = "apply")]
 		Apply:bool,
 	},
 
@@ -350,7 +350,7 @@ pub enum Enum {
 	#[command(name = "Integration")]
 	Integration {
 		/// Ask for a merge: refused, because merges stay the owner's.
-		#[arg(long = "Apply")]
+		#[arg(long = "Apply", alias = "apply")]
 		Apply:bool,
 	},
 
@@ -358,15 +358,15 @@ pub enum Enum {
 	#[command(name = "List")]
 	List {
 		/// List the organisation's live forks as a `REPOS_EXTRA` array.
-		#[arg(long = "Fork")]
+		#[arg(long = "Fork", alias = "fork")]
 		Fork:bool,
 
 		/// The organisation to list forks from.
-		#[arg(long = "Org", default_value = "CodeEditorLand")]
+		#[arg(long = "Org", default_value = "CodeEditorLand", alias = "org")]
 		Org:String,
 
 		/// Print the query and change nothing.
-		#[arg(long = "DryRun")]
+		#[arg(long = "DryRun", aliases = ["dryrun", "dry-run"])]
 		DryRun:bool,
 	},
 
@@ -374,19 +374,19 @@ pub enum Enum {
 	#[command(name = "Test")]
 	Test {
 		/// Run `cargo check` instead of `cargo test`.
-		#[arg(long = "Check")]
+		#[arg(long = "Check", alias = "check")]
 		Check:bool,
 
 		/// Scan the release output for forbidden telemetry symbols.
-		#[arg(long = "Telemetry")]
+		#[arg(long = "Telemetry", alias = "telemetry")]
 		Telemetry:bool,
 
 		/// A consumer to scan, or every consumer when omitted.
-		#[arg(long = "Target")]
+		#[arg(long = "Target", alias = "target")]
 		Target:Vec<String>,
 
 		/// Print the command and run nothing.
-		#[arg(long = "DryRun")]
+		#[arg(long = "DryRun", aliases = ["dryrun", "dry-run"])]
 		DryRun:bool,
 	},
 
@@ -394,15 +394,15 @@ pub enum Enum {
 	#[command(name = "Knowledge")]
 	Knowledge {
 		/// The services fact to ingest.
-		#[arg(long = "Ingest")]
+		#[arg(long = "Ingest", alias = "ingest")]
 		Ingest:Option<String>,
 
 		/// The store path; defaults to Land's `Target/Knowledge.redb`.
-		#[arg(long = "Store")]
+		#[arg(long = "Store", alias = "store")]
 		Store:Option<String>,
 
 		/// Show what the store holds.
-		#[arg(long = "Show")]
+		#[arg(long = "Show", alias = "show")]
 		Show:bool,
 	},
 
@@ -410,7 +410,7 @@ pub enum Enum {
 	#[command(name = "Place")]
 	Place {
 		/// The store path; defaults to Land's `Target/Knowledge.redb`.
-		#[arg(long = "Store")]
+		#[arg(long = "Store", alias = "store")]
 		Store:Option<String>,
 	},
 
@@ -418,11 +418,11 @@ pub enum Enum {
 	#[command(name = "Pages")]
 	Pages {
 		/// The variant published with the artefact.
-		#[arg(long = "Variant", default_value = "")]
+		#[arg(long = "Variant", default_value = "", alias = "variant")]
 		Variant:String,
 
 		/// The store path; defaults to Land's `Target/Knowledge.redb`.
-		#[arg(long = "Store")]
+		#[arg(long = "Store", alias = "store")]
 		Store:Option<String>,
 	},
 
@@ -430,7 +430,7 @@ pub enum Enum {
 	#[command(name = "Workaround")]
 	Workaround {
 		/// The store path; defaults to Land's `Target/Knowledge.redb`.
-		#[arg(long = "Store")]
+		#[arg(long = "Store", alias = "store")]
 		Store:Option<String>,
 	},
 
@@ -438,27 +438,27 @@ pub enum Enum {
 	#[command(name = "Claim")]
 	Claim {
 		/// The Element that needs it.
-		#[arg(long = "Element")]
+		#[arg(long = "Element", alias = "element")]
 		Element:Option<String>,
 
 		/// The Element that must produce it.
-		#[arg(long = "From")]
+		#[arg(long = "From", alias = "from")]
 		From:Option<String>,
 
 		/// What kind of artefact: Tree, Pages, File, Sidecar.
-		#[arg(long = "Kind", default_value = "Tree")]
+		#[arg(long = "Kind", default_value = "Tree", alias = "kind")]
 		Kind:String,
 
 		/// The variant it is needed for, or empty for any.
-		#[arg(long = "Variant", default_value = "")]
+		#[arg(long = "Variant", default_value = "", alias = "variant")]
 		Variant:String,
 
 		/// Declare every declared claim into the store.
-		#[arg(long = "All")]
+		#[arg(long = "All", alias = "all")]
 		All:bool,
 
 		/// The store path; defaults to Land's `Target/Knowledge.redb`.
-		#[arg(long = "Store")]
+		#[arg(long = "Store", alias = "store")]
 		Store:Option<String>,
 	},
 
@@ -466,7 +466,7 @@ pub enum Enum {
 	#[command(name = "Parse")]
 	Parse {
 		/// The file to read.
-		#[arg(long = "At")]
+		#[arg(long = "At", alias = "at")]
 		At:Option<String>,
 	},
 
@@ -474,15 +474,15 @@ pub enum Enum {
 	#[command(name = "TypeCheck")]
 	TypeCheck {
 		/// The file or project directory to check.
-		#[arg(long = "Path", short = 'p', default_value = ".")]
+		#[arg(long = "Path", short = 'p', default_value = ".", alias = "path")]
 		Path:std::path::PathBuf,
 
 		/// Enable tsrs fast mode.
-		#[arg(long = "Fast")]
+		#[arg(long = "Fast", alias = "fast")]
 		Fast:bool,
 
 		/// Skip type checking of declaration files.
-		#[arg(long = "SkipLibCheck")]
+		#[arg(long = "SkipLibCheck", aliases = ["skiplibcheck", "skip-lib-check"])]
 		SkipLibCheck:bool,
 	},
 
@@ -490,23 +490,23 @@ pub enum Enum {
 	#[command(name = "Publish")]
 	Publish {
 		/// The Element that produced it.
-		#[arg(long = "Element")]
+		#[arg(long = "Element", alias = "element")]
 		Element:Option<String>,
 
 		/// What it is: Tree, Pages, File, Sidecar.
-		#[arg(long = "Kind", default_value = "Tree")]
+		#[arg(long = "Kind", default_value = "Tree", alias = "kind")]
 		Kind:String,
 
 		/// The tree-relative address of the artefact.
-		#[arg(long = "At")]
+		#[arg(long = "At", alias = "at")]
 		At:Option<String>,
 
 		/// The product it belongs to, or empty for all of them.
-		#[arg(long = "Variant", default_value = "")]
+		#[arg(long = "Variant", default_value = "", alias = "variant")]
 		Variant:String,
 
 		/// The store path; defaults to Land's `Target/Knowledge.redb`.
-		#[arg(long = "Store")]
+		#[arg(long = "Store", alias = "store")]
 		Store:Option<String>,
 	},
 
@@ -514,20 +514,20 @@ pub enum Enum {
 	#[command(name = "Ask")]
 	Ask {
 		/// Only this Element's artefacts.
-		#[arg(long = "Element")]
+		#[arg(long = "Element", alias = "element")]
 		Element:Option<String>,
 
 		/// Only this kind of artefact (`Tree`, `Pages`, `File`, `Sidecar`).
-		#[arg(long = "Kind")]
+		#[arg(long = "Kind", alias = "kind")]
 		Kind:Option<String>,
 
 		/// Print one artefact's digest alone on the line, for a build to
 		/// capture. Needs `--Element` and `--Kind`.
-		#[arg(long = "Digest")]
+		#[arg(long = "Digest", alias = "digest")]
 		Digest:bool,
 
 		/// The store path; defaults to Land's `Target/Knowledge.redb`.
-		#[arg(long = "Store")]
+		#[arg(long = "Store", alias = "store")]
 		Store:Option<String>,
 	},
 
@@ -535,7 +535,7 @@ pub enum Enum {
 	#[command(name = "Duplicates")]
 	Duplicates {
 		/// The store path; defaults to Land's `Target/Knowledge.redb`.
-		#[arg(long = "Store")]
+		#[arg(long = "Store", alias = "store")]
 		Store:Option<String>,
 	},
 
@@ -544,11 +544,11 @@ pub enum Enum {
 	Tick {
 		/// The fact each round consumes; omitted, the loop settles
 		/// immediately.
-		#[arg(long = "Facts")]
+		#[arg(long = "Facts", alias = "facts")]
 		Facts:Option<String>,
 
 		/// The store path; defaults to Land's `Target/Knowledge.redb`.
-		#[arg(long = "Store")]
+		#[arg(long = "Store", alias = "store")]
 		Store:Option<String>,
 	},
 
@@ -556,11 +556,11 @@ pub enum Enum {
 	#[command(name = "Dispatch")]
 	Dispatch {
 		/// How many evaluation rounds to allow.
-		#[arg(long = "Cap", default_value_t = 8)]
+		#[arg(long = "Cap", default_value_t = 8, alias = "cap")]
 		Cap:u32,
 
 		/// The store path; defaults to Land's `Target/Knowledge.redb`.
-		#[arg(long = "Store")]
+		#[arg(long = "Store", alias = "store")]
 		Store:Option<String>,
 	},
 
@@ -568,7 +568,7 @@ pub enum Enum {
 	#[command(name = "Resolve")]
 	Resolve {
 		/// The services fact to resolve.
-		#[arg(long = "Facts")]
+		#[arg(long = "Facts", alias = "facts")]
 		Facts:Option<String>,
 	},
 
@@ -576,19 +576,19 @@ pub enum Enum {
 	#[command(name = "Plan")]
 	Plan {
 		/// The variant this plan is for.
-		#[arg(long = "Variant", default_value = "Server")]
+		#[arg(long = "Variant", default_value = "Server", alias = "variant")]
 		Variant:String,
 
 		/// The services fact to resolve into this plan.
-		#[arg(long = "Facts")]
+		#[arg(long = "Facts", alias = "facts")]
 		Facts:Option<String>,
 
 		/// Where the plan is written.
-		#[arg(long = "Out")]
+		#[arg(long = "Out", alias = "out")]
 		Out:Option<String>,
 
 		/// Read the plan back and check its schema.
-		#[arg(long = "Check")]
+		#[arg(long = "Check", alias = "check")]
 		Check:bool,
 	},
 
@@ -596,27 +596,27 @@ pub enum Enum {
 	#[command(name = "Receipt")]
 	Receipt {
 		/// What was observed.
-		#[arg(long = "Subject", default_value = "tree")]
+		#[arg(long = "Subject", default_value = "tree", alias = "subject")]
 		Subject:String,
 
 		/// The variant the observation belongs to.
-		#[arg(long = "Variant", default_value = "Server")]
+		#[arg(long = "Variant", default_value = "Server", alias = "variant")]
 		Variant:String,
 
 		/// The tree to observe.
-		#[arg(long = "Tree")]
+		#[arg(long = "Tree", visible_alias = "tree")]
 		Tree:Option<String>,
 
 		/// A services fact: observe the services instead of the files.
-		#[arg(long = "Facts")]
+		#[arg(long = "Facts", alias = "facts")]
 		Facts:Option<String>,
 
 		/// Where the receipt is written.
-		#[arg(long = "Out")]
+		#[arg(long = "Out", alias = "out")]
 		Out:Option<String>,
 
 		/// Read a receipt back and print what it recorded.
-		#[arg(long = "Show")]
+		#[arg(long = "Show", alias = "show")]
 		Show:bool,
 	},
 
@@ -624,11 +624,11 @@ pub enum Enum {
 	#[command(name = "Verify")]
 	Verify {
 		/// The first tree.
-		#[arg(long = "A")]
+		#[arg(long = "A", alias = "a")]
 		A:Option<String>,
 
 		/// The second tree.
-		#[arg(long = "B")]
+		#[arg(long = "B", alias = "b")]
 		B:Option<String>,
 	},
 
@@ -636,11 +636,11 @@ pub enum Enum {
 	#[command(name = "Reconcile")]
 	Reconcile {
 		/// The plan to compare.
-		#[arg(long = "Plan")]
+		#[arg(long = "Plan", alias = "plan")]
 		Plan:Option<String>,
 
 		/// The receipt to compare.
-		#[arg(long = "Receipt")]
+		#[arg(long = "Receipt", alias = "receipt")]
 		Receipt:Option<String>,
 	},
 
@@ -648,31 +648,31 @@ pub enum Enum {
 	#[command(name = "Transfer")]
 	Transfer {
 		/// The tree to copy from.
-		#[arg(long = "Source")]
+		#[arg(long = "Source", alias = "source")]
 		Source:Option<String>,
 
 		/// The tree to copy into.
-		#[arg(long = "Destination")]
+		#[arg(long = "Destination", alias = "destination")]
 		Destination:Option<String>,
 
 		/// A repository to move between organisations (repeatable).
-		#[arg(long = "Repo")]
+		#[arg(long = "Repo", alias = "repo")]
 		Repository:Vec<String>,
 
 		/// The organisation a moved repository leaves.
-		#[arg(long = "SourceOrg", default_value = "CodeEditorLand")]
+		#[arg(long = "SourceOrg", default_value = "CodeEditorLand", aliases = ["sourceorg", "source-org"])]
 		SourceOrg:String,
 
 		/// The organisation a moved repository joins.
-		#[arg(long = "DestinationOrg")]
+		#[arg(long = "DestinationOrg", aliases = ["destinationorg", "destination-org"])]
 		DestinationOrg:Option<String>,
 
 		/// Print the plan and change nothing.
-		#[arg(long = "DryRun")]
+		#[arg(long = "DryRun", aliases = ["dryrun", "dry-run"])]
 		DryRun:bool,
 
 		/// Perform the copy or the move.
-		#[arg(long = "Apply")]
+		#[arg(long = "Apply", alias = "apply")]
 		Apply:bool,
 	},
 
@@ -686,7 +686,7 @@ pub enum Enum {
 	Explore {
 		/// The store to read and write, or Target/Knowledge.redb under the
 		/// Land root.
-		#[arg(long = "Store")]
+		#[arg(long = "Store", alias = "store")]
 		Store:Option<String>,
 	},
 
@@ -695,7 +695,7 @@ pub enum Enum {
 	#[command(name = "Review")]
 	Review {
 		/// The store to read, or Target/Knowledge.redb under the Land root.
-		#[arg(long = "Store")]
+		#[arg(long = "Store", alias = "store")]
 		Store:Option<String>,
 	},
 
@@ -705,17 +705,17 @@ pub enum Enum {
 	Mine {
 		/// Append-only ledger file for the round; omitted, no ledger is
 		/// written.
-		#[arg(long = "Ledger")]
+		#[arg(long = "Ledger", alias = "ledger")]
 		Ledger:Option<String>,
 
 		/// Print the round without proposing candidates, recording a turn or
 		/// writing the ledger.
-		#[arg(long = "DryRun")]
+		#[arg(long = "DryRun", aliases = ["dryrun", "dry-run"])]
 		DryRun:bool,
 
 		/// The store to read and write, or Target/Knowledge.redb under the
 		/// Land root.
-		#[arg(long = "Store")]
+		#[arg(long = "Store", alias = "store")]
 		Store:Option<String>,
 	},
 
@@ -725,11 +725,11 @@ pub enum Enum {
 	Eval {
 		/// The directory holding Train.jsonl and Eval.jsonl; defaults to
 		/// Target/Sessions under the Land root.
-		#[arg(long = "Out")]
+		#[arg(long = "Out", alias = "out")]
 		Out:Option<String>,
 
 		/// The store to read, or Target/Knowledge.redb under the Land root.
-		#[arg(long = "Store")]
+		#[arg(long = "Store", alias = "store")]
 		Store:Option<String>,
 	},
 
@@ -738,12 +738,12 @@ pub enum Enum {
 	#[command(name = "Triage")]
 	Triage {
 		/// Why the unclaimed motifs are not fact kinds.
-		#[arg(long = "Why")]
+		#[arg(long = "Why", alias = "why")]
 		Why:String,
 
 		/// The store to read and write, or Target/Knowledge.redb under the
 		/// Land root.
-		#[arg(long = "Store")]
+		#[arg(long = "Store", alias = "store")]
 		Store:Option<String>,
 	},
 
@@ -754,12 +754,12 @@ pub enum Enum {
 		Motif:String,
 
 		/// Why the motif is not a fact kind.
-		#[arg(long = "Why")]
+		#[arg(long = "Why", alias = "why")]
 		Why:String,
 
 		/// The store to read and write, or Target/Knowledge.redb under the
 		/// Land root.
-		#[arg(long = "Store")]
+		#[arg(long = "Store", alias = "store")]
 		Store:Option<String>,
 	},
 
@@ -772,7 +772,7 @@ pub enum Enum {
 
 		/// The store to read and write, or Target/Knowledge.redb under the
 		/// Land root.
-		#[arg(long = "Store")]
+		#[arg(long = "Store", alias = "store")]
 		Store:Option<String>,
 	},
 
@@ -781,21 +781,21 @@ pub enum Enum {
 	#[command(name = "Corpus")]
 	Corpus {
 		/// One session to export; omitted, every session is exported.
-		#[arg(long = "Session")]
+		#[arg(long = "Session", alias = "session")]
 		Session:Option<String>,
 
 		/// The directory the JSONL files are written to; defaults to
 		/// Target/Sessions under the Land root.
-		#[arg(long = "Out")]
+		#[arg(long = "Out", alias = "out")]
 		Out:Option<String>,
 
 		/// Deterministic held-out split: sessions whose id digest modulo this
 		/// number is zero go to Eval.jsonl, the rest to Train.jsonl.
-		#[arg(long = "Split")]
+		#[arg(long = "Split", alias = "split")]
 		Split:Option<u32>,
 
 		/// The store to read, or Target/Knowledge.redb under the Land root.
-		#[arg(long = "Store")]
+		#[arg(long = "Store", alias = "store")]
 		Store:Option<String>,
 	},
 
@@ -804,17 +804,17 @@ pub enum Enum {
 	#[command(name = "Console")]
 	Console {
 		/// The store to read, or Target/Knowledge.redb under the Land root.
-		#[arg(long = "Store")]
+		#[arg(long = "Store", alias = "store")]
 		Store:Option<String>,
 
 		/// Project the ConsoleViewer container's files from the CLI, then
 		/// exit. Never available inside the Console itself.
-		#[arg(long = "Publish")]
+		#[arg(long = "Publish", alias = "publish")]
 		Publish:bool,
 
 		/// Build the ConsoleViewer image and start it with docker from the
 		/// CLI, then exit. Never available inside the Console itself.
-		#[arg(long = "Run")]
+		#[arg(long = "Run", alias = "run")]
 		Run:bool,
 	},
 
@@ -830,7 +830,7 @@ pub enum Enum {
 	#[command(name = "Infer")]
 	Infer {
 		/// Print the inferred plan and change nothing.
-		#[arg(long = "DryRun")]
+		#[arg(long = "DryRun", aliases = ["dryrun", "dry-run"])]
 		DryRun:bool,
 	},
 
@@ -839,11 +839,11 @@ pub enum Enum {
 	#[command(name = "Substitute")]
 	Substitute {
 		/// The service row key (`ID@Module`).
-		#[arg(long = "Service")]
+		#[arg(long = "Service", alias = "service")]
 		Service:String,
 
 		/// Print the substitution plan and change nothing.
-		#[arg(long = "DryRun")]
+		#[arg(long = "DryRun", aliases = ["dryrun", "dry-run"])]
 		DryRun:bool,
 	},
 

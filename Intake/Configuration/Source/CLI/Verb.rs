@@ -35,7 +35,7 @@ pub enum Enum {
 	#[command(name = "Line")]
 	Line {
 		/// The mechanisms to resolve; repeatable and comma-separated
-		#[arg(long = "Mechanism", value_delimiter = ',', required = true)]
+		#[arg(long = "Mechanism", value_delimiter = ',', required = true, alias = "mechanism")]
 		Mechanism:Vec<String>,
 	},
 
@@ -43,11 +43,11 @@ pub enum Enum {
 	#[command(name = "Manifest")]
 	Manifest {
 		/// The manifest file to read
-		#[arg(long = "Path")]
+		#[arg(long = "Path", alias = "path")]
 		Path:PathBuf,
 
 		/// The mechanisms to resolve; repeatable and comma-separated
-		#[arg(long = "Mechanism", value_delimiter = ',', required = true)]
+		#[arg(long = "Mechanism", value_delimiter = ',', required = true, alias = "mechanism")]
 		Mechanism:Vec<String>,
 	},
 }

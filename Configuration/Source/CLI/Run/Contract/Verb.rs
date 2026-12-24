@@ -29,15 +29,15 @@ pub enum Enum {
 	#[command(name = "Run")]
 	Run {
 		/// The run profile to use.
-		#[arg(long = "Profile", short = 'p', value_parser = Profile::Fn)]
+		#[arg(long = "Profile", short = 'p', value_parser = Profile::Fn, alias = "profile")]
 		Profile:String,
 
 		/// Rebuild and restart the development server on a change.
-		#[arg(long = "HotReload", default_value = "true")]
+		#[arg(long = "HotReload", default_value = "true", aliases = ["hotreload", "hot-reload"])]
 		HotReload:bool,
 
 		/// Print the resolved configuration and run nothing.
-		#[arg(long = "DryRun")]
+		#[arg(long = "DryRun", aliases = ["dryrun", "dry-run"])]
 		DryRun:bool,
 	},
 
@@ -45,7 +45,7 @@ pub enum Enum {
 	#[command(name = "ListProfiles")]
 	ListProfiles {
 		/// Show detailed information for each profile.
-		#[arg(long = "Verbose", short = 'v')]
+		#[arg(long = "Verbose", short = 'v', alias = "verbose")]
 		Verbose:bool,
 	},
 
@@ -67,11 +67,11 @@ pub enum Enum {
 	#[command(name = "Resolve")]
 	Resolve {
 		/// The profile to resolve.
-		#[arg(long = "Profile", short = 'p')]
+		#[arg(long = "Profile", short = 'p', alias = "profile")]
 		Profile:String,
 
 		/// The output format.
-		#[arg(long = "Format", short = 'f', default_value = "Table")]
+		#[arg(long = "Format", short = 'f', default_value = "Table", alias = "format")]
 		Format:Format::Enum,
 	},
 }

@@ -66,43 +66,43 @@ use crate::Build::Contract::Argument::Variable::Node::NodeVersionEnvironmentVari
 )]
 pub struct Struct {
 	/// The project directory that holds the manifests.
-	#[arg(long = "Directory", env = DirEnvironmentVariable, default_value = DirectoryDefault)]
+	#[arg(long = "Directory", env = DirEnvironmentVariable, default_value = DirectoryDefault, alias = "directory")]
 	pub Directory:String,
 
 	/// The original base name of the project.
-	#[arg(long = "Name", env = NameEnvironmentVariable, default_value = NameDefault)]
+	#[arg(long = "Name", env = NameEnvironmentVariable, default_value = NameDefault, alias = "name")]
 	pub Name:String,
 
 	/// The reverse-domain prefix of the bundle identifier.
-	#[arg(long = "Prefix", env = PrefixEnvironmentVariable, default_value = PrefixDefault)]
+	#[arg(long = "Prefix", env = PrefixEnvironmentVariable, default_value = PrefixDefault, alias = "prefix")]
 	pub Prefix:String,
 
 	/// A browser-specific build flavour.
-	#[arg(long = "Browser", env = BrowserEnvironmentVariable)]
+	#[arg(long = "Browser", env = BrowserEnvironmentVariable, alias = "browser")]
 	pub Browser:Option<String>,
 
 	/// A bundling-specific build flavour.
-	#[arg(long = "Bundle", env = BundleEnvironmentVariable)]
+	#[arg(long = "Bundle", env = BundleEnvironmentVariable, alias = "bundle")]
 	pub Bundle:Option<String>,
 
 	/// A compile-specific build flavour.
-	#[arg(long = "Compile", env = CompileEnvironmentVariable)]
+	#[arg(long = "Compile", env = CompileEnvironmentVariable, alias = "compile")]
 	pub Compile:Option<String>,
 
 	/// A clean-specific build flavour.
-	#[arg(long = "Clean", env = CleanEnvironmentVariable)]
+	#[arg(long = "Clean", env = CleanEnvironmentVariable, alias = "clean")]
 	pub Clean:Option<String>,
 
 	/// A debug-specific build flavour.
-	#[arg(long = "Debug", env = DebugEnvironmentVariable)]
+	#[arg(long = "Debug", env = DebugEnvironmentVariable, alias = "debug")]
 	pub Debug:Option<String>,
 
 	/// The Mountain workbench profile.
-	#[arg(long = "Mountain", env = MountainEnvironmentVariable)]
+	#[arg(long = "Mountain", env = MountainEnvironmentVariable, alias = "mountain")]
 	pub Mountain:Option<String>,
 
 	/// The Electron workbench profile.
-	#[arg(long = "Electron", env = ElectronEnvironmentVariable)]
+	#[arg(long = "Electron", env = ElectronEnvironmentVariable, alias = "electron")]
 	pub Electron:Option<String>,
 
 	/// The compiler variant. Rest is the default: it compiles a project once
@@ -110,28 +110,29 @@ pub struct Struct {
 	#[arg(
 		long = "Compiler",
 		env = CompilerEnvironmentVariable,
-		default_value = "Rest"
+		default_value = "Rest",
+		alias = "compiler"
 	)]
 	pub Compiler:Option<String>,
 
 	/// The Cargo features the tier selection produced.
-	#[arg(long = "CargoFeatures", env = CargoFeaturesEnvironmentVariable)]
+	#[arg(long = "CargoFeatures", env = CargoFeaturesEnvironmentVariable, aliases = ["cargofeatures", "cargo-features"])]
 	pub CargoFeatures:Option<String>,
 
 	/// The Cocoon tier defines the tier selection produced.
-	#[arg(long = "CocoonTierDefine", env = CocoonTierDefineEnvironmentVariable)]
+	#[arg(long = "CocoonTierDefine", env = CocoonTierDefineEnvironmentVariable, aliases = ["cocoontierdefine", "cocoon-tier-define"])]
 	pub CocoonTierDefine:Option<String>,
 
 	/// The dependency source, as `org/repo`, `true`, or free text.
-	#[arg(long = "Dependency", env = DependencyEnvironmentVariable)]
+	#[arg(long = "Dependency", env = DependencyEnvironmentVariable, alias = "dependency")]
 	pub Dependency:Option<String>,
 
 	/// The Node.js environment.
-	#[arg(long = "Environment", env = NodeEnvironmentVariable)]
+	#[arg(long = "Environment", env = NodeEnvironmentVariable, alias = "environment")]
 	pub Environment:Option<String>,
 
 	/// The Node.js sidecar version to bundle.
-	#[arg(long = "NodeVersion", env = NodeVersionEnvironmentVariable)]
+	#[arg(long = "NodeVersion", env = NodeVersionEnvironmentVariable, aliases = ["nodeversion", "node-version"])]
 	pub NodeVersion:Option<String>,
 
 	/// The build command and its arguments.

@@ -49,65 +49,70 @@ pub mod Variable;
 #[derive(Parser, Debug, Clone)]
 pub struct Struct {
 	/// The working directory the development server starts in.
-	#[arg(long = "Directory", env = crate::Run::Setup::Argument::Variable::DirEnvironmentVariable::Const, default_value = DirectoryDefault)]
+	#[arg(long = "Directory", env = crate::Run::Setup::Argument::Variable::DirEnvironmentVariable::Const, default_value = DirectoryDefault, alias = "directory")]
 	pub Directory:PathBuf,
 
 	/// The build profile the run resolves.
 	#[arg(long = "Profile", short = 'p', env = crate::Run::Setup::Argument::Variable::ProfileEnvironmentVariable::Const,
-		default_value = ProfileDefault)]
+		default_value = ProfileDefault,
+		alias = "profile"
+	)]
 	pub Profile:String,
 
 	/// Rebuild and restart the development server on a change.
-	#[arg(long = "HotReload", env = HotReloadEnvironmentVariable, default_value = "true")]
+	#[arg(long = "HotReload", env = HotReloadEnvironmentVariable, default_value = "true", aliases = ["hotreload", "hot-reload"])]
 	pub HotReload:bool,
 
 	/// Watch the tree while the development server runs.
-	#[arg(long = "Watch", env = WatchEnvironmentVariable, default_value = "true")]
+	#[arg(long = "Watch", env = WatchEnvironmentVariable, default_value = "true", alias = "watch")]
 	pub Watch:bool,
 
 	/// The port the live-reload client connects to.
 	#[arg(long = "LiveReloadPort", env = crate::Run::Setup::Argument::Variable::LiveReloadPortEnvironmentVariable::Const,
-		default_value = "3001")]
+		default_value = "3001",
+		aliases = ["livereloadport", "live-reload-port"]
+	)]
 	pub LiveReloadPort:u16,
 
 	/// Override the workbench type.
-	#[arg(long = "Workbench", short = 'w', env = crate::Run::Setup::Argument::Variable::WorkbenchEnvironmentVariable::Const)]
+	#[arg(long = "Workbench", short = 'w', env = crate::Run::Setup::Argument::Variable::WorkbenchEnvironmentVariable::Const, alias = "workbench")]
 	pub Workbench:Option<String>,
 
 	/// Run in debug mode with the additional logging it implies.
-	#[arg(long = "Debug", env = DebugEnvironmentVariable)]
+	#[arg(long = "Debug", env = DebugEnvironmentVariable, alias = "debug")]
 	pub Debug:Option<String>,
 
 	/// The log level of the run.
-	#[arg(long = "Level", short = 'l', env = crate::Run::Setup::Argument::Variable::LevelEnvironmentVariable::Const)]
+	#[arg(long = "Level", short = 'l', env = crate::Run::Setup::Argument::Variable::LevelEnvironmentVariable::Const, alias = "level")]
 	pub Level:Option<String>,
 
 	/// The Node.js environment, development or production.
-	#[arg(long = "NodeEnvironment", env = crate::Run::Setup::Argument::Variable::NodeEnvironmentVariable::Const)]
+	#[arg(long = "NodeEnvironment", env = crate::Run::Setup::Argument::Variable::NodeEnvironmentVariable::Const, aliases = ["nodeenvironment", "node-environment"])]
 	pub NodeEnvironment:Option<String>,
 
 	/// The Node.js version to use.
-	#[arg(long = "NodeVersion", env = crate::Run::Setup::Argument::Variable::NodeVersionEnvironmentVariable::Const)]
+	#[arg(long = "NodeVersion", env = crate::Run::Setup::Argument::Variable::NodeVersionEnvironmentVariable::Const, aliases = ["nodeversion", "node-version"])]
 	pub NodeVersion:Option<String>,
 
 	/// The dependency source.
-	#[arg(long = "Dependency", env = crate::Run::Setup::Argument::Variable::DependencyEnvironmentVariable::Const)]
+	#[arg(long = "Dependency", env = crate::Run::Setup::Argument::Variable::DependencyEnvironmentVariable::Const, alias = "dependency")]
 	pub Dependency:Option<String>,
 
 	/// Override environment variables as `KEY=VALUE`; repeatable.
 	#[arg(
 		long = "Env",
 		value_parser = KeyValue::Fn::<String, String>,
-		action = clap::ArgAction::Append
+		action = clap::ArgAction::Append,
+		alias = "env"
 	)]
 	pub Environment:Vec<(String, String)>,
 
 	/// Print every resolved value.
-	#[arg(long = "Verbose", short = 'v')]
+	#[arg(long = "Verbose", short = 'v', alias = "verbose")]
 	pub Verbose:bool,
 
 	/// Print the resolved configuration and run nothing.
-	#[arg(long = "DryRun")]
+	#[arg(long = "DryRun", aliases = ["dryrun", "dry-run"])]
 	pub DryRun:bool,
 
 	/// The run command and its arguments.

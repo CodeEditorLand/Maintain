@@ -33,37 +33,37 @@ pub struct Struct {
 	pub Command:Option<Enum>,
 
 	/// The build profile to use.
-	#[arg(long = "Profile", short = 'p', value_parser = Profile::Fn)]
+	#[arg(long = "Profile", short = 'p', value_parser = Profile::Fn, alias = "profile")]
 	pub Profile:Option<String>,
 
 	/// The configuration file the build reads.
-	#[arg(long = "Config", short = 'c', global = true)]
+	#[arg(long = "Config", short = 'c', global = true, alias = "config")]
 	pub Config:Option<std::path::PathBuf>,
 
 	/// Build one shell variant by name, resolving its workbench entry and
 	/// tier set at build time.
-	#[arg(long = "Variant", global = true)]
+	#[arg(long = "Variant", global = true, alias = "variant")]
 	pub Variant:Option<String>,
 
 	/// Select flavor overlays (`RustOnly`, `NodeFirst`, `Full`, `Bundled`),
 	/// joined by `+`; mutually exclusive overlays are rejected.
-	#[arg(long = "Flavor", global = true)]
+	#[arg(long = "Flavor", global = true, alias = "flavor")]
 	pub Flavor:Option<String>,
 
 	/// Override the workbench type.
-	#[arg(long = "Workbench", short = 'w', global = true)]
+	#[arg(long = "Workbench", short = 'w', global = true, alias = "workbench")]
 	pub Workbench:Option<String>,
 
 	/// Override the Node.js version.
-	#[arg(long = "NodeVersion", short = 'n', global = true)]
+	#[arg(long = "NodeVersion", short = 'n', global = true, aliases = ["nodeversion", "node-version"])]
 	pub NodeVersion:Option<String>,
 
 	/// Override the Node.js environment.
-	#[arg(long = "Environment", short = 'e', global = true)]
+	#[arg(long = "Environment", short = 'e', global = true, alias = "environment")]
 	pub Environment:Option<String>,
 
 	/// Override the dependency source.
-	#[arg(long = "Dependency", short = 'd', global = true)]
+	#[arg(long = "Dependency", short = 'd', global = true, alias = "dependency")]
 	pub Dependency:Option<String>,
 
 	/// Override environment variables as `KEY=VALUE`; repeatable.
@@ -71,20 +71,21 @@ pub struct Struct {
 		long = "Env",
 		value_parser = KeyValue::Fn::<String, String>,
 		global = true,
-		action = clap::ArgAction::Append
+		action = clap::ArgAction::Append,
+		alias = "env"
 	)]
 	pub EnvironmentOverride:Vec<(String, String)>,
 
 	/// Print the resolved configuration and build nothing.
-	#[arg(long = "DryRun", global = true)]
+	#[arg(long = "DryRun", global = true, aliases = ["dryrun", "dry-run"])]
 	pub DryRun:bool,
 
 	/// Print every resolved value.
-	#[arg(long = "Verbose", short = 'v', global = true)]
+	#[arg(long = "Verbose", short = 'v', global = true, alias = "verbose")]
 	pub Verbose:bool,
 
 	/// Merge the shell environment with the profile environment.
-	#[arg(long = "MergeEnv", default_value = "true", global = true)]
+	#[arg(long = "MergeEnv", default_value = "true", global = true, aliases = ["mergeenv", "merge-env"])]
 	pub MergeEnvironment:bool,
 
 	/// Arguments passed through to the build command.

@@ -20,11 +20,11 @@ pub enum Enum {
 	#[command(name = "Build")]
 	Build {
 		/// The build profile to use.
-		#[arg(long = "Profile", short = 'p', value_parser = Profile::Fn)]
+		#[arg(long = "Profile", short = 'p', value_parser = Profile::Fn, alias = "profile")]
 		Profile:String,
 
 		/// Print the resolved configuration and build nothing.
-		#[arg(long = "DryRun")]
+		#[arg(long = "DryRun", aliases = ["dryrun", "dry-run"])]
 		DryRun:bool,
 	},
 
@@ -32,7 +32,7 @@ pub enum Enum {
 	#[command(name = "ListProfiles")]
 	ListProfiles {
 		/// Show detailed information for each profile.
-		#[arg(long = "Verbose", short = 'v')]
+		#[arg(long = "Verbose", short = 'v', alias = "verbose")]
 		Verbose:bool,
 	},
 
@@ -54,11 +54,11 @@ pub enum Enum {
 	#[command(name = "Resolve")]
 	Resolve {
 		/// The profile to resolve.
-		#[arg(long = "Profile", short = 'p')]
+		#[arg(long = "Profile", short = 'p', alias = "profile")]
 		Profile:String,
 
 		/// The output format.
-		#[arg(long = "Format", short = 'f', default_value = "Table")]
+		#[arg(long = "Format", short = 'f', default_value = "Table", alias = "format")]
 		Format:Format::Enum,
 	},
 }

@@ -45,30 +45,30 @@ pub mod Stats;
 )]
 pub struct Struct {
 	/// The file or directory to process.
-	#[arg(long = "Path", short = 'p', default_value = ".")]
+	#[arg(long = "Path", short = 'p', default_value = ".", alias = "path")]
 	pub Path:std::path::PathBuf,
 
 	/// The glob, relative to `Path`, that selects the files to read.
-	#[arg(long = "Glob", short = 'g', default_value = Glob::Const)]
+	#[arg(long = "Glob", short = 'g', default_value = Glob::Const, alias = "glob")]
 	pub Glob:String,
 
 	/// Preview the changes and write no file.
-	#[arg(long = "DryRun", short = 'd')]
+	#[arg(long = "DryRun", short = 'd', aliases = ["dryrun", "dry-run"])]
 	pub DryRun:bool,
 
 	/// The largest AST node count an initialiser may have and still inline.
-	#[arg(long = "MaxSize", default_value_t = Size::Const)]
+	#[arg(long = "MaxSize", default_value_t = Size::Const, aliases = ["maxsize", "max-size"])]
 	pub MaxSize:usize,
 
 	/// Also inline bindings that carry leading doc comments or attributes.
-	#[arg(long = "InlineComments")]
+	#[arg(long = "InlineComments", aliases = ["inlinecomments", "inline-comments"])]
 	pub InlineComments:bool,
 
 	/// Print a line for every binding that is inlined.
-	#[arg(long = "Verbose", short = 'v')]
+	#[arg(long = "Verbose", short = 'v', alias = "verbose")]
 	pub Verbose:bool,
 
 	/// Reformat the whole file after inlining instead of only the sites.
-	#[arg(long = "Reformat", short = 'r')]
+	#[arg(long = "Reformat", short = 'r', alias = "reformat")]
 	pub Reformat:bool,
 }
