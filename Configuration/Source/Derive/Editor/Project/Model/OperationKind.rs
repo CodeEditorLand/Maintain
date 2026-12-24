@@ -1,0 +1,21 @@
+//! # Derive::Editor::Project::Model::OperationKind: Whether an operation is reached through the type or through an instance.
+//!
+//! ## Contract
+//!
+//! - `Enum`: Whether an operation is reached through the type or through an instance.
+//!
+//! ## Limits
+//!
+//! - One leaf of `Derive::Editor::Project::Model`; the parent module owns the shared contract.
+
+use serde::{Deserialize, Serialize};
+
+/// Whether an operation is reached through the type or through an instance.
+#[derive(Serialize, Deserialize, Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Enum {
+	/// A static member: reached as `Type::name`.
+	Static,
+
+	/// An instance member: reached as `value.name()`.
+	Instance,
+}
