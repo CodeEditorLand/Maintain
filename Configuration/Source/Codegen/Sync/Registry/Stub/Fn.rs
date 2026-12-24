@@ -1,0 +1,48 @@
+//! # Codegen::Sync::Registry::Stub::Fn: render the channel stub mirror
+//!
+//! ## Contract
+//!
+//! - `Fn(LandRoot:&Path) -> Type<Artefact::Struct>`: read the
+//!   `ChannelStub::Table` constant through `Derive::Stub::Extract::Fn::Fn`,
+//!   render `ChannelStubMap.ts` (rows plus the sentinel hydrator) and return
+//!   its path and text.
+//! - `MUST` accept an empty table: every channel served by a Mountain handler
+//!   is the burn-down goal (mechanism: no empty check).
+//! - `MUST NOT` write; the caller owns the dry-run and write decision
+//!   (mechanism: returns an `Artefact`).
+//!
+//! ## Limits
+//!
+//! - Does not validate that a row's `Methods` text is a JSON object; it is
+//!   carried as a TypeScript `Value::Raw` expression and the consumer hydrator
+//!   owns the sentinel semantics.
+//! - Does not validate the TypeScript beyond `Codegen::Engine::Table::Validate`.
+
+use std::path::Path;
+
+use crate::Runtime::Error::{Enum, Result::Type};
+
+/// Render the channel stub mirror (rows + sentinel-hydrating loader).
+///
+/// # Errors
+///
+/// Returns `Enum::Manifest` when the source cannot be read or parsed, or when
+/// the rendered TypeScript does not parse.
+pub fn Fn(LandRoot:&Path) -> Type<super::super::super::Artefact::Struct> {
+	let At = LandRoot.join(super::Constants::Source::Const);
+
+	let Text = super::super::super::Read::Fn(&At)?;
+
+	let Rows = crate::Derive::Stub::Extract::Fn::Fn(
+		&Text,
+		super::Constants::Source::Const,
+	)
+	.map_err(|Each| {
+		crate::Runtime::Error::Enum::Manifest(Each.join("; "))
+	})?;
+
+	Ok(super::super::super::Artefact::Struct {
+		Path:LandRoot.join(super::Constants::Destination::Const),
+		Text:super::Render::Fn(&Rows)?,
+	})
+}
