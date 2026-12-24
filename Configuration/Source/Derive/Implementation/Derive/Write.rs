@@ -27,7 +27,7 @@ use crate::Derive::Implementation::Record::Document::Ledger::Struct as Ledger;
 /// Returns `Err` when the derivation fails, when the ledger cannot be
 /// serialised, or when the output directory or file cannot be written.
 pub fn Fn(LandRoot:&Path, InFlight:&[Flight]) -> Result<(), String> {
-	let Ledger = Fn(LandRoot, InFlight)?;
+	let Ledger = super::Fn::Fn(LandRoot, InFlight)?;
 
 	let Text = Tabular::Record::JSON::Encode::Tabbed::Fn(&Ledger)
 		.map_err(|Why| format!("implementation: cannot serialise: {Why}"))?;
