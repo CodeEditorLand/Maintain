@@ -7,12 +7,12 @@
 //! - `MUST NOT` store a wire string: the record exists because the call site
 //!   does not spell one (mechanism: type has no wire field).
 //! - Refuses a guessed owner: `Function` is the enclosing item, not a caller
-//!   (mechanism: `Extract::Call` walks functions and methods only).
+//!   (mechanism: `Extract::Call::Fn` walks functions and methods only).
 //!
 //! ## Limits
 //!
-//! - Does not join the variant to a wire name; `Channel::Extract::Closure` owns
-//!   that join.
+//! - Does not join the variant to a wire name; `Channel::Extract::Closure::Fn`
+//!   owns that join.
 //! - Does not record the call's span or arguments.
 
 use serde::{Deserialize, Serialize};

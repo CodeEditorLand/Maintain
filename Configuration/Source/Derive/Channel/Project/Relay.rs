@@ -10,7 +10,7 @@
 //! ## Limits
 //!
 //! - Does not verify that `Target` was read from the table rather than
-//!   inferred; `Extract::Relay` reads top-level array pairs.
+//!   inferred; `Extract::Relay::Fn` reads top-level array pairs.
 //! - Does not represent a registration or a handler.
 
 use serde::{Deserialize, Serialize};

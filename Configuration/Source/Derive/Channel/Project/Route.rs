@@ -7,11 +7,11 @@
 //! - `MUST` state emission only: the record has no listener field (mechanism:
 //!   type).
 //! - Refuses a guessed wire: a variant the table does not state yields no route
-//!   (mechanism: `Channel::Extract::Closure`'s `Option`/`match`).
+//!   (mechanism: `Channel::Extract::Closure::Fn`'s `Option`/`match`).
 //!
 //! ## Limits
 //!
-//! - Does not perform the join itself; `Channel::Extract::Closure` owns it.
+//! - Does not perform the join itself; `Channel::Extract::Closure::Fn` owns it.
 //! - Does not verify the wire string beyond the table lookup.
 
 use serde::{Deserialize, Serialize};
