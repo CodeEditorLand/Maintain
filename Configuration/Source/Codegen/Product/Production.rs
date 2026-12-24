@@ -3,7 +3,7 @@
 //! ## Contract
 //!
 //! - `Fn() -> bool`: answer whether this run is a production build through
-//!   `Compositional::Environment::Is_Production`.
+//!   `Compositional::Environment::Root::Is_Production::Fn`.
 //! - `MUST` be the one place callers ask the production question (mechanism:
 //!   environment merge and script capture call this function).
 //!
@@ -19,4 +19,4 @@
 //! from disagreeing about which files a release reads.
 
 /// Whether the caller asked for a production build.
-pub fn Fn() -> bool { Compositional::Environment::Is_Production() }
+pub fn Fn() -> bool { Compositional::Environment::Root::Is_Production::Fn() }

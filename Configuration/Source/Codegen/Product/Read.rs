@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(LandRoot:&Path) -> Type<Struct>`: read
+//! - `Fn(LandRoot:&Path) -> Type<Struct::Struct>`: read
 //!   `Element/Sky/Public/product.json` and return its path, text and parsed
 //!   value.
 //! - `MUST` parse strict JSON (mechanism: `serde_json::from_str`).
@@ -20,7 +20,7 @@
 use std::{fs, path::Path};
 
 use crate::Runtime::Error::{Enum, Result::Type};
-use super::Struct;
+use super::Struct::Struct;
 
 /// Read `product.json`, or refuse when it is not strict JSON.
 ///
