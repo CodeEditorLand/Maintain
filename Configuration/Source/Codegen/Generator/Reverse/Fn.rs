@@ -1,0 +1,86 @@
+//! # Codegen::Generator::Reverse::Fn: emit the generated reverse route manifest and fact section
+//!
+//! ## Contract
+//!
+//! - `Fn(LandRoot:&Path, DryRun:bool) -> Type<bool>`: derive the rows through
+//!   `Derive::Reverse::Fn::Fn`, render both outputs, validate the TypeScript
+//!   through `Codegen::Engine::Table::Validate`, write
+//!   `Element/Cocoon/Source/Protocol/Generated/ReverseRoutes.ts` through
+//!   `Codegen::Engine::Emit::Write`, and write the `RouteFacts` section of
+//!   `Element/Cocoon/Source/Protocol/Generated/ReversePolicy.ts` only when
+//!   their bytes differ and `DryRun` is false.
+//! - `MUST` derive the facts, never read the committed `RouteFacts` as input
+//!   (mechanism: `Derive::Reverse::Fn::Fn` ignores the generated section).
+//! - `MUST NOT` write in a dry run (mechanism: `Emit::Write` receives `DryRun`
+//!   and the policy write follows the `if DryRun` early return).
+//! - Refuses a derivation, rendering, validation or write failure as
+//!   `Enum::Manifest` / `Enum::IO`.
+//!
+//! ## Limits
+//!
+//! - Does not switch the runtime dispatcher to the generated rows; Phase 1a
+//!   keeps `Protocol/Reverse.ts` authoritative for handler behaviour and the
+//!   parity test proves the derived metadata still equals it.
+//! - Does not check the result of `create_dir_all`; the generated directory
+//!   already exists in the tree.
+//! - `ReversePolicy.ts` is authored except for the generated `RouteFacts`
+//!   section, so that one section is compared and written directly; the shared
+//!   write stage would stamp a second provenance banner and reformat the
+//!   authored sections.
+
+use std::path::Path;
+
+use crate::Runtime::Error::{Enum, Result::Type};
+
+/// Emit the generated reverse route manifest and fact section.
+///
+/// # Errors
+///
+/// Returns `Enum::Manifest` when the rows cannot be derived, rendered or
+/// validated, or the route cannot be written, and `Enum::IO` when the authored
+/// policy cannot be written.
+pub fn Fn(LandRoot:&Path, DryRun:bool) -> Type<bool> {
+	let Rows = crate::Derive::Reverse::Fn::Fn(LandRoot)?;
+
+	let Text = super::Render::Fn(&Rows)?;
+
+	let TargetPath = LandRoot.join(super::Constants::Target::Const);
+
+	let PolicyPath = LandRoot.join(super::Constants::PolicyTarget::Const);
+
+	let Current = std::fs::read_to_string(&PolicyPath).map_err(|Why| {
+		Enum::Manifest(format!(
+			"reverse: cannot read `{}`: {Why}",
+			PolicyPath.display()
+		))
+	})?;
+
+	let PolicyText = super::RenderPolicy::Fn(&Rows, &Current)?;
+
+	let PolicyText = crate::Codegen::Engine::Table::Validate::Fn(
+		"ReversePolicy",
+		&PolicyText,
+	)?;
+
+	let PolicyChanged = PolicyText != Current;
+
+	let RouteEmit = crate::Codegen::Engine::Emit::Write::Fn(
+		&TargetPath,
+		&Text,
+		super::Constants::Producer::Const,
+		DryRun,
+		None,
+	)?;
+
+	let RouteChanged = RouteEmit.Changed;
+
+	if DryRun {
+		return Ok(RouteChanged || PolicyChanged);
+	}
+
+	if PolicyChanged {
+		std::fs::write(&PolicyPath, &PolicyText).map_err(Enum::IO)?;
+	}
+
+	Ok(RouteChanged || PolicyChanged)
+}
