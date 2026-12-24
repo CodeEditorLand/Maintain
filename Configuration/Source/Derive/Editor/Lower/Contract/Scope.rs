@@ -1,0 +1,51 @@
+//! # Derive::Editor::Lower::Contract::Scope: The names one body may refer to, and the type of each.
+//!
+//! ## Contract
+//!
+//! - `Struct`: The names one body may refer to, and the type of each.
+//!
+//! ## Limits
+//!
+//! - One leaf of `Derive::Editor::Lower::Contract`; the parent module owns the shared contract.
+
+use bbtree::unsync::{BBTreeMap, BBTreeSet};
+
+/// The names one body may refer to, and the type of each.
+///
+/// The sets grow as `Block` walks its statements, so a local is visible only
+/// after the statement that binds it and only inside its own block.
+#[derive(Clone)]
+pub struct Struct {
+	/// The operation's own parameters, by name.
+	pub Parameter:BBTreeMap<String, String>,
+
+	/// The operations this projection realised, by name, with their results.
+	pub Operation:BBTreeMap<String, String>,
+
+	/// The parameter types each realised operation declares.
+	pub Signature:BBTreeMap<String, Vec<String>>,
+
+	/// The names bound earlier in the block being lowered, with their types.
+	pub Local:BBTreeMap<String, String>,
+
+	/// Every type this projection carries, by name, with its fields.
+	///
+	/// A dependency's type is as real as the selected one: `Range` constructs
+	/// a `Position`, and the only place that field order is known is here.
+	pub Known:BBTreeMap<String, BBTreeMap<String, String>>,
+
+	/// The selected type's name.
+	pub Owner:String,
+
+	/// The result type the operation being lowered declared.
+	///
+	/// A `number` result is `I32`, and a `U32` subtraction that produces it
+	/// must be coerced with the same `ToInt32` semantics `| 0` already uses.
+	pub Return:String,
+}
+
+pub mod Known;
+
+pub mod Name;
+
+pub mod TypeOf;
