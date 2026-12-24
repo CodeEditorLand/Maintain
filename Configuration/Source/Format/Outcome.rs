@@ -24,6 +24,12 @@
 
 use std::path::PathBuf;
 
+pub mod Changed;
+
+pub mod Unchanged;
+
+pub mod Skipped;
+
 /// The record of one pass over one file.
 #[derive(Debug, Clone)]
 pub struct Struct {
@@ -38,45 +44,4 @@ pub struct Struct {
 
 	/// Whether the pass left the file alone because it is not its text.
 	pub Skipped:bool,
-}
-
-impl Struct {
-	/// The record of a pass that rewrote the file.
-	pub fn Changed(Target:&crate::Format::Target::Struct) -> Self {
-		Self {
-			Changed:true,
-
-			Kind:Target.Kind,
-
-			Path:Target.Path.clone(),
-
-			Skipped:false,
-		}
-	}
-
-	/// The record of a pass that found nothing to change.
-	pub fn Unchanged(Target:&crate::Format::Target::Struct) -> Self {
-		Self {
-			Changed:false,
-
-			Kind:Target.Kind,
-
-			Path:Target.Path.clone(),
-
-			Skipped:false,
-		}
-	}
-
-	/// The record of a pass that left a file alone.
-	pub fn Skipped(Target:&crate::Format::Target::Struct) -> Self {
-		Self {
-			Changed:false,
-
-			Kind:Target.Kind,
-
-			Path:Target.Path.clone(),
-
-			Skipped:true,
-		}
-	}
 }
