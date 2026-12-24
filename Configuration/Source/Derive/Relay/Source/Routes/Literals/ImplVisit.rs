@@ -1,0 +1,23 @@
+//! # Derive::Relay::Source::Routes::Literals::ImplVisit: `Visit<'ast> for Literals` implementation
+//!
+//! ## Contract
+//!
+//! - `impl `Visit<'ast> for Literals``: `Visit<'ast> for Literals` implementation
+//!
+//! ## Limits
+//!
+//! - One leaf of `Derive::Relay::Source::Routes::Literals`; the parent module owns the shared contract.
+
+use oxc_ast::ast;
+
+use syn::visit::{self, Visit};
+
+use crate::Derive::Relay::Source::Routes::Literals::Struct;
+
+impl<'ast> Visit<'ast> for Struct {
+	fn visit_lit_str(&mut self, Node:&'ast syn::LitStr) {
+		self.0.insert(Node.value());
+
+		visit::visit_lit_str(self, Node);
+	}
+}
