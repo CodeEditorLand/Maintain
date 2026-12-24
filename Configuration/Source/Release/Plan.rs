@@ -19,8 +19,8 @@
 //! Because: a version written into many manifests cannot be reviewed after the
 //! fact, so the whole plan is printed before anything is written.
 //!
-//! Implementation detail: `Head` is the revision read when no end is named, and
-//! `Show` is used by `Fn` alone.
+//! Implementation detail: `Head::Const` is the revision read when no end is
+//! named, and `Show::Fn` is used by `Fn` alone.
 
 use std::path::Path;
 
@@ -29,8 +29,9 @@ use crate::{
 	Runtime::Error::{Enum, Result::Type},
 };
 
-/// The revision a release reads when no end is named.
-const Head:&str = "HEAD";
+pub mod Head;
+
+pub mod Show;
 
 /// Print the plan, then write it only when the caller asked for a write.
 ///
@@ -57,7 +58,7 @@ pub fn Fn(
 		));
 	}
 
-	let To = M!(Take_Some_Or(To, Each, Head));
+	let To = M!(Take_Some_Or(To, Each, Head::Const));
 
 	let Plan = Struct {
 		Crates:Bump::Fn(LandRoot, Version, false)?,
@@ -67,7 +68,7 @@ pub fn Fn(
 		Version:Version.to_string(),
 	};
 
-	Show(&Plan);
+	Show::Fn(&Plan);
 
 	let Changed =
 		Plan.Crates.iter().filter(|Each| Each.Version != Plan.Version).count();
@@ -89,29 +90,4 @@ pub fn Fn(
 			Ok(())
 		},
 	}
-}
-
-/// Render one release plan as the lines the verb prints.
-fn Show(Plan:&Struct) {
-	println!("release\t{}", Plan.Version);
-
-	for Each in &Plan.Crates {
-		println!(
-			"  crate\t{}\t{}\t{} -> {}",
-			Each.Name,
-			Each.Path.display(),
-			Each.Version,
-			Plan.Version
-		);
-	}
-
-	for Each in &Plan.Notes {
-		println!("  entry\t{}", Each);
-	}
-
-	println!(
-		"total\t{}\tmanifests\t{}\tentries",
-		Plan.Crates.len(),
-		Plan.Notes.len()
-	);
 }

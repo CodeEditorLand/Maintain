@@ -4,9 +4,9 @@
 //!
 //! - `Fn(LandRoot, From, To) -> Type<Vec<String>>`: walks commits reachable
 //!   from `To` and not from `From`, newest first, one `"<short> <summary>"`
-//!   line per commit, capped at `Cap` commits with a final `"... <N> more
+//!   line per commit, capped at `Cap::Const` commits with a final `"... <N> more
 //!   commits"` entry.
-//! - `MUST` resolve `From` and `To` as commits (mechanism: `Resolve`).
+//! - `MUST` resolve `From` and `To` as commits (mechanism: `Resolve::Fn`).
 //! - `MUST NOT` look up a tag or include commit bodies; the range is the
 //!   caller's and each entry is one line (mechanism: `revwalk` range).
 //! - Refuses a repository that cannot be opened, a revision that cannot be
@@ -22,15 +22,18 @@
 //! Because: libgit2 keeps the entries the same on every machine, with no
 //! dependence on a `git log` format string or subprocess text.
 //!
-//! Implementation detail: `Cap` is the length the list stops at, and
-//! `Resolve` and `Short` are used by `Fn` alone.
+//! Implementation detail: `Cap::Const` is the length the list stops at, and
+//! `Resolve::Fn` and `Short::Fn` are used by `Fn` alone.
 
 use std::path::Path;
 
 use crate::Runtime::Error::{Enum, Result::Type};
 
-/// How many commits one changelog lists before it says the rest exist.
-const Cap:usize = 100;
+pub mod Cap;
+
+pub mod Resolve;
+
+pub mod Short;
 
 /// The changelog entries between two revisions, newest first.
 ///
@@ -43,7 +46,7 @@ pub fn Fn(LandRoot:&Path, From:Option<&str>, To:&str) -> Type<Vec<String>> {
 		Enum::Git(format!("open {}: {}", LandRoot.display(), Cause))
 	})?;
 
-	let Tip = Resolve(&Handle, To)?;
+	let Tip = Resolve::Fn(&Handle, To)?;
 
 	let mut Walk = Handle.revwalk().map_err(|Cause| {
 		Enum::Git(format!("revwalk {}: {}", LandRoot.display(), Cause))
@@ -54,7 +57,7 @@ pub fn Fn(LandRoot:&Path, From:Option<&str>, To:&str) -> Type<Vec<String>> {
 
 	match From {
 		Some(From) => {
-			Walk.hide(Resolve(&Handle, From)?).map_err(|Cause| {
+			Walk.hide(Resolve::Fn(&Handle, From)?).map_err(|Cause| {
 				Enum::Git(format!("hide {}: {}", From, Cause))
 			})?;
 		},
@@ -74,7 +77,7 @@ pub fn Fn(LandRoot:&Path, From:Option<&str>, To:&str) -> Type<Vec<String>> {
 			return Err(Enum::Git(format!("walk: {}", Cause)))
 		));
 
-		if Found.len() >= Cap {
+		if Found.len() >= Cap::Const {
 			Rest += 1;
 
 			continue;
@@ -86,7 +89,7 @@ pub fn Fn(LandRoot:&Path, From:Option<&str>, To:&str) -> Type<Vec<String>> {
 
 		Found.push(format!(
 			"{} {}",
-			Short(&Oid),
+			Short::Fn(&Oid),
 			Commit.summary().ok().flatten().unwrap_or("(no summary)")
 		));
 	}
@@ -96,28 +99,4 @@ pub fn Fn(LandRoot:&Path, From:Option<&str>, To:&str) -> Type<Vec<String>> {
 	}
 
 	Ok(Found)
-}
-
-/// The commit one revision names.
-fn Resolve(Handle:&git2::Repository, Rev:&str) -> Type<git2::Oid> {
-	let Object = Handle
-		.revparse_single(Rev)
-		.map_err(|Cause| Enum::Git(format!("{}: {}", Rev, Cause)))?;
-
-	let Commit = Object
-		.peel_to_commit()
-		.map_err(|Cause| Enum::Git(format!("{}: {}", Rev, Cause)))?;
-
-	Ok(Commit.id())
-}
-
-/// The first seven characters of one object id.
-fn Short(Oid:&git2::Oid) -> String {
-	let Text = Oid.to_string();
-
-	match Text.get(..7) {
-		Some(Short) => Short.to_string(),
-
-		None => Text,
-	}
 }
