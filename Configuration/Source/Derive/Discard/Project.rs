@@ -14,5 +14,4 @@
 
 pub mod Record;
 
-/// The record schema these values are written against.
-pub const Schema:&str = "Land.Discard.Record/0";
+pub mod Schema;
