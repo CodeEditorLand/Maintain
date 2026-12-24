@@ -6,7 +6,7 @@
 //!   (the selection records).
 //! - `MUST` read the outer `match` on the method name only, so a nested
 //!   handler-internal match cannot become an external operation (mechanism:
-//!   `Extract::Find`).
+//!   `Extract::Dispatcher::Find::Fn`).
 //! - `MUST` record an unclassified predicate form as `Other`, never widen it
 //!   into a prefix (mechanism: `Predicate::Enum::Other`).
 //! - `MUST NOT` change behaviour or repair a discrepancy; the extraction

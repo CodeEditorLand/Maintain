@@ -6,7 +6,7 @@
 //!   (the row record).
 //! - `MUST` the `Table` constant in `Common/.../IPC/ChannelStub.rs` be the
 //!   single authority for the declared stubs: `Extract` reads the initialiser
-//!   and consumers render from the rows (mechanism: `Extract::Fn`).
+//!   and consumers render from the rows (mechanism: `Extract::Fn::Fn`).
 //!
 //! ## Limits
 //!
