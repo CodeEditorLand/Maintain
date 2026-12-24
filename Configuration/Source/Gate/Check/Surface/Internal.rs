@@ -1,0 +1,36 @@
+//! # Gate::Check::Surface::Internal: Internal category router
+//!
+//! ## Contract
+//!
+//! - Declares the `Internal` children of `Gate::Check::Surface`:
+//!   `Mountain_Source_Generated_Check`, `Gate_Files`, `Water_Emit_Check`,
+//!   `Water_Check`, `Water_Binary`, `Codegen_Check`, `Fixture_Environment`,
+//!   `Factory_Local`; each is read from `Surface/<Child>.rs`.
+//!
+//! ## Limits
+//!
+//! - Declaration file; the leaves own the behavior.
+
+#[path = "Mountain_Source_Generated_Check.rs"]
+pub(in crate::Gate) mod Mountain_Source_Generated_Check;
+
+#[path = "Gate_Files.rs"]
+pub(in crate::Gate) mod Gate_Files;
+
+#[path = "Water_Emit_Check.rs"]
+pub(in crate::Gate) mod Water_Emit_Check;
+
+#[path = "Water_Check.rs"]
+pub(in crate::Gate) mod Water_Check;
+
+#[path = "Water_Binary.rs"]
+pub(in crate::Gate) mod Water_Binary;
+
+#[path = "Codegen_Check.rs"]
+pub(in crate::Gate) mod Codegen_Check;
+
+#[path = "Fixture_Environment.rs"]
+pub(in crate::Gate) mod Fixture_Environment;
+
+#[path = "Factory_Local.rs"]
+pub(in crate::Gate) mod Factory_Local;
