@@ -1,0 +1,33 @@
+//! # Receipt::Persist: write a receipt document, canonically
+//!
+//! ## Contract
+//!
+//! - `Fn(Path, Receipt) -> Result<Type::Struct, Fault::Enum>`: writes a receipt
+//!   document as pretty JSON plus a trailing newline and returns a clone.
+//!
+//! ## Limits
+//!
+//! - Does not validate the receipt; the caller owns its fields.
+
+use std::path::Path;
+
+use super::{Fault, Type};
+
+/// Write a receipt document, canonically.
+pub(in crate::Receipt) fn Fn(
+	Path:&Path,
+
+	Receipt:&Type::Struct,
+) -> Result<Type::Struct, Fault::Enum> {
+	std::fs::write(
+		Path,
+		serde_json::to_string_pretty(Receipt)
+			.map_err(|Each| Fault::Enum::Write(format!("{Each}")))?
+			+ "\n",
+	)
+	.map_err(|Each| {
+		Fault::Enum::Write(format!("{}: {Each}", Path.display()))
+	})?;
+
+	Ok(Receipt.clone())
+}
