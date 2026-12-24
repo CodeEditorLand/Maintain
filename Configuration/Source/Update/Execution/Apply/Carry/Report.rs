@@ -1,0 +1,30 @@
+//! # Update::Execution::Apply::Carry::Report: Print what the run did, and what it could not.
+
+use std::path::Path;
+
+use crate::{
+	Manifest::{Cargo, Kind, NPM},
+	Runtime::{Command::Output, Error::Result::Type},
+	Update::Planning::Plan::{Action, Outcome, Struct},
+};
+
+/// Print what the run did, and what it could not.
+pub(crate) fn Fn(Out:&Outcome::Struct) {
+	let Failed = match &Out.Failed {
+		Some(Label) => Label.as_str(),
+
+		None => "none",
+	};
+
+	println!(
+		"ran {}\twritten {}\tskipped {}\tfailed {}",
+		Out.Ran.len(),
+		Out.Written.len(),
+		Out.Skipped.len(),
+		Failed
+	);
+
+	for Each in &Out.Skipped {
+		println!("  skipped\t{}", Each);
+	}
+}
