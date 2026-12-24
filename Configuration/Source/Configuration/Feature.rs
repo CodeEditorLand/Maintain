@@ -22,9 +22,9 @@
 //! Test harness: the inline `Tests` module holds the discovery identity
 //! `test_features_to_env` and is not renamed.
 
-use std::collections::HashMap;
-
 use serde::Deserialize;
+
+pub mod Flags;
 
 /// One declared feature flag.
 #[derive(Debug, Deserialize, Clone)]
@@ -40,47 +40,4 @@ pub struct Struct {
 	/// The features this one requires.
 	#[serde(rename = "depends_on")]
 	pub DependsOn:Option<Vec<String>>,
-}
-
-/// Maps a feature map to `FEATURE_*` variables with boolean strings.
-pub fn Fn(Flags:&HashMap<String, bool>) -> HashMap<String, String> {
-	let mut Vars:HashMap<String, String> = HashMap::new();
-
-	for (Name, Value) in Flags {
-		Vars.insert(
-			format!("FEATURE_{}", Name.to_uppercase().replace("-", "_")),
-			Value.to_string(),
-		);
-	}
-
-	Vars
-}
-
-/// Proves `Fn` maps each flag to `FEATURE_<NAME>` with its boolean rendering.
-#[cfg(test)]
-mod Tests {
-	use super::*;
-
-	/// Asserts `tauri_ipc` and `wind_services` become `FEATURE_TAURI_IPC=true`
-	/// and `FEATURE_WIND_SERVICES=false`.
-	#[test]
-	fn test_features_to_env() {
-		let mut Features = HashMap::new();
-
-		Features.insert("tauri_ipc".to_string(), true);
-
-		Features.insert("wind_services".to_string(), false);
-
-		let Environment = Fn(&Features);
-
-		assert_eq!(
-			Environment.get("FEATURE_TAURI_IPC"),
-			Some(&"true".to_string())
-		);
-
-		assert_eq!(
-			Environment.get("FEATURE_WIND_SERVICES"),
-			Some(&"false".to_string())
-		);
-	}
 }

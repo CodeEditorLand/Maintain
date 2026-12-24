@@ -11,8 +11,8 @@
 //! ## Limits
 //!
 //! - Does not itself derive the product name or sign, notarize or update
-//!   anything; it declares the settings. `Script::{Sign,Notarize,Updater}`
-//!   consume the platform blocks to produce the artefacts, and `Build::Export`
+//!   anything; it declares the settings. `Script::Release::{Sign,Notarize,Updater}`
+//!   consume the platform blocks to produce the artefacts, and `Build::Driver::Export`
 //!   verifies a pre-existing signature, notarization ticket or updater manifest
 //!   when a `Sign`, `Notarize` or `Updater` block is non-empty.
 //! - Does not load the configuration; `Configuration::Load` owns the reader.
