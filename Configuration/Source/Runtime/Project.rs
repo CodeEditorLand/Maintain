@@ -2,8 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - `Write(At:&Path, Text:&str) -> Result<bool, String>`: write `Text` to `At`
-//!   through `Hosted::File::Write_Changed`, creating missing parents, and
+//! - `Fn(At:&Path, Text:&str) -> Result<bool, String>`: write `Text` to `At`
+//!   through `Hosted::File::WriteChanged::Fn`, creating missing parents, and
 //!   return `Ok(true)` when the bytes changed or `Ok(false)` when the file
 //!   already held them.
 //! - `MUST` leave identical bytes untouched and return `Ok(false)` (mechanism:
@@ -24,6 +24,6 @@ use std::path::Path;
 ///
 /// Returns `Err(String)` with the path and cause when a parent directory
 /// cannot be created or the file cannot be written.
-pub fn Write(At:&Path, Text:&str) -> Result<bool, String> {
+pub fn Fn(At:&Path, Text:&str) -> Result<bool, String> {
 	Hosted::File::WriteChanged::Fn(At, Text)
 }

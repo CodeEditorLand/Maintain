@@ -16,7 +16,7 @@
 //! ## Limits
 //!
 //! - Nothing at this level: declaration file; each child owns its contract.
-//! - Does not cover every spawn in the crate: `Run::Process::Orchestrate`
+//! - Does not cover every spawn in the crate: `Run::Lifecycle::Process::Orchestrate`
 //!   starts the development child directly with `std::process::Command`.
 //!
 //! Schema index: `Command` declares the one process seam.
