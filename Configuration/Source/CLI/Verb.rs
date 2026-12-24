@@ -10,15 +10,16 @@
 //! - `MUST` write out every command spelling with `#[command(name = "...")]`
 //!   and every value spelling with `#[value(name = "...")]` (mechanism:
 //!   explicit attributes; no `rename_all`).
-//! - `MUST` match this enum exhaustively in `CLI::Run::Fn` (mechanism: `match`
-//!   without a wildcard).
+//! - `MUST` match this enum exhaustively in `CLI::Run::Contract::Dispatch::Fn`
+//!   (mechanism: `match` without a wildcard).
 //! - Refuses a lowercase or derived command spelling when clap parses the
 //!   command line (mechanism: explicit `#[command(name = "...")]`).
 //!
 //! ## Limits
 //!
-//! - Does not dispatch or implement a verb; `CLI::Run::Fn` matches this enum
-//!   and the contexts own the work.
+//! - Does not dispatch or implement a verb;
+//!   `CLI::Run::Contract::Dispatch::Fn` matches this enum and the contexts own
+//!   the work.
 //! - Every long flag is PascalCase except `--By-Crate`, which carries a hyphen.
 //!
 //! Because: one enum means a verb cannot be added to the parser and
@@ -160,7 +161,7 @@ pub enum Enum {
 	Repository {
 		/// The repository operation to run.
 		#[arg(value_enum)]
-		Operation:crate::Repository::Verb::Enum,
+		Operation:crate::Repository::Read::Command::Verb::Enum,
 
 		/// Print the plan and change nothing.
 		#[arg(long = "DryRun")]
@@ -180,7 +181,7 @@ pub enum Enum {
 	Update {
 		/// The update operation to run, or `Apply` when it is omitted.
 		#[arg(value_enum)]
-		Operation:Option<crate::Update::Verb::Enum>,
+		Operation:Option<crate::Update::Contract::Verb::Enum>,
 
 		/// Which authority wins when the manifests disagree.
 		#[arg(long = "Mode", value_enum)]
@@ -220,7 +221,7 @@ pub enum Enum {
 	Codegen {
 		/// The generator to run.
 		#[arg(value_enum)]
-		Operation:crate::Codegen::Verb::Enum,
+		Operation:crate::Codegen::Engine::Verb::Enum,
 
 		/// Print what the generator would write and change nothing.
 		#[arg(long = "DryRun")]
@@ -298,11 +299,11 @@ pub enum Enum {
 	Script {
 		/// The script to run.
 		#[arg(value_enum)]
-		Operation:crate::Script::Verb::Enum,
+		Operation:crate::Script::Contract::Verb::Enum,
 
 		/// The `Profile` action to run, or `List` when it is omitted.
 		#[arg(value_enum)]
-		Action:Option<crate::Script::Action::Enum>,
+		Action:Option<crate::Script::Contract::Action::Enum>,
 
 		/// The profile name `Show` and `Validate` read.
 		#[arg(long = "Name")]
@@ -822,7 +823,7 @@ pub enum Enum {
 	Build {
 		/// The build arguments, in the order the build parser declares them.
 		#[command(flatten)]
-		Argument:crate::CLI::Build::Struct,
+		Argument:crate::CLI::Build::Argument::Struct,
 	},
 
 	/// Run the inference procedure (`Procedure/Infer`), or print its plan.
@@ -851,7 +852,7 @@ pub enum Enum {
 	Run {
 		/// The run arguments, in the order the run parser declares them.
 		#[command(flatten)]
-		Argument:crate::CLI::Run::Argument::Struct,
+		Argument:crate::CLI::Run::Contract::Argument::Struct,
 	},
 
 	/// Inline single-use Rust `let` bindings across a tree.
