@@ -1,0 +1,56 @@
+//! # Update::Planning::Plan::Run::Build::Plan::Ncu: The one command that asks npm to move every package.
+
+use std::path::Path;
+
+use bbtree::unsync::BBTreeMap;
+
+use crate::{
+	Manifest::{Bare, Cargo, Kind, Lock, NPM},
+	Policy::Mode,
+	Runtime::Error::{Enum, Result::Type},
+	Update::{
+		Contract::Ecosystem,
+		Planning::{
+			Plan::{Model::{Action, Intent, Note}, Struct},
+			Refuse,
+			Workspace,
+		},
+	},
+};
+
+/// The one command that asks npm to move every package.
+pub(crate) fn Fn(
+	Resolved:&crate::Policy::Struct,
+
+	Target:&crate::Manifest::Struct,
+) -> Action::Enum {
+	let mut Args:Vec<String> = vec![
+		"-u".to_string(),
+		"--packageFile".to_string(),
+		Target.Path.display().to_string(),
+		"--dep".to_string(),
+		Resolved.NPM.DepGroups.join(","),
+		"--concurrency".to_string(),
+		Resolved.NPM.Concurrency.to_string(),
+		"--target".to_string(),
+		Resolved.NPM.Target.clone(),
+	];
+
+	if !Resolved.NPM.Reject.is_empty() {
+		Args.push("--reject".to_string());
+
+		Args.push(Resolved.NPM.Reject.join(","));
+	}
+
+	Action::Enum::Command {
+		Args,
+
+		Cwd:Target.Directory.clone(),
+
+		Ecosystem:Kind::Enum::NPM,
+
+		Label:format!("ncu {}", Target.Scope),
+
+		Program:"ncu".to_string(),
+	}
+}
