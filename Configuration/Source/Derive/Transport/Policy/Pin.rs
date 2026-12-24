@@ -1,0 +1,32 @@
+//! # Derive::Transport::Policy::Pin: the authored coverage expectations for the derived transport manifest.
+//!
+//! ## Contract
+//!
+//! - `ChannelCount`: the Common IPC channel wire count the manifest covers.
+//! - `SkyEventCount`: the Common Sky event wire count the manifest covers.
+//! - `ReverseRowCount`: the reverse route row count the manifest covers.
+//! - `HandlerCount`: the HandlerRegistry row count the manifest covers.
+//! - `EffectClaimCount`: the EffectClaims row count the manifest classifies or
+//!   resolves.
+//! - `ChannelServerCount`: the ChannelServer `CHANNELS` row count the manifest
+//!   resolves or classifies.
+//!
+//! ## Limits
+//!
+//! - These are authored expectations, not derived values; the Maintain tests
+//!   compare them against the derived tables and the source tables.
+//!
+//! Because: the coverage pins are one authored statement shared by the
+//! derivation and its tests.
+
+pub mod ChannelCount;
+
+pub mod ChannelServerCount;
+
+pub mod EffectClaimCount;
+
+pub mod HandlerCount;
+
+pub mod ReverseRowCount;
+
+pub mod SkyEventCount;
