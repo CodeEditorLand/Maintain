@@ -19,10 +19,13 @@ use LibraryMaintain::Derive::{
 /// The pinned Common define table yields its rows.
 #[test]
 fn Fn() {
-	let Text = crate::Support::Land::Fn("Element/Common/Configuration/Source/Runtime/Build/Define.rs");
+	let Text = crate::Support::Land::Fn(
+		"Element/Common/Configuration/Source/Runtime/Build/Define/Table.rs",
+	);
 
 	let Rows =
-		DefineExtract::Fn::Fn(&Text, "Define.rs").expect("the table is extracted");
+		DefineExtract::Fn::Fn(&Text, "Define/Table.rs")
+			.expect("the table is extracted");
 
 	assert!(
 		Rows.iter().any(|Each| {

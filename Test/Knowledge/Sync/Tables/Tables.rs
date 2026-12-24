@@ -70,10 +70,10 @@ fn Fn() {
 	assert!(
 		Define::Extract::Fn::Fn(
 			&std::fs::read_to_string(
-		Root.join("../Common/Configuration/Source/Runtime/Build/Define.rs"),
+		Root.join("../Common/Configuration/Source/Runtime/Build/Define/Table.rs"),
 			)
 			.expect("the define table is readable"),
-			"Define.rs"
+			"Define/Table.rs"
 		)
 		.expect("the define table is extracted")
 		.iter()
@@ -89,10 +89,10 @@ fn Fn() {
 	assert!(
 		Stub::Extract::Fn::Fn(
 			&std::fs::read_to_string(
-		Root.join("../Common/Configuration/Source/Workbench/IPC/ChannelStub.rs"),
+		Root.join("../Common/Configuration/Source/Workbench/IPC/ChannelStub/Table.rs"),
 			)
 			.expect("the stub table is readable"),
-			"ChannelStub.rs"
+			"ChannelStub/Table.rs"
 		)
 		.expect("an empty stub table is extracted, not refused")
 		.is_empty(),

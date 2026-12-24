@@ -19,9 +19,11 @@ use LibraryMaintain::Derive::{
 /// The pinned stub table is empty and accepted.
 #[test]
 fn Fn() {
-	let Text = crate::Support::Land::Fn("Element/Common/Configuration/Source/Workbench/IPC/ChannelStub.rs");
+	let Text = crate::Support::Land::Fn(
+		"Element/Common/Configuration/Source/Workbench/IPC/ChannelStub/Table.rs",
+	);
 
-	let Rows = StubExtract::Fn::Fn(&Text, "ChannelStub.rs")
+	let Rows = StubExtract::Fn::Fn(&Text, "ChannelStub/Table.rs")
 		.expect("the stub table parses");
 
 	assert!(

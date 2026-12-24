@@ -3,7 +3,7 @@
 //! ## Contract
 //!
 //! - `Fn(LandRoot:&Path) -> Type<Artefact::Struct>`: read the
-//!   `ChannelStub::Table` constant through `Derive::Stub::Extract::Fn::Fn`,
+//!   `ChannelStub::Table::Const` constant through `Derive::Stub::Extract::Fn::Fn`,
 //!   render `ChannelStubMap.ts` (rows plus the sentinel hydrator) and return
 //!   its path and text.
 //! - `MUST` accept an empty table: every channel served by a Mountain handler

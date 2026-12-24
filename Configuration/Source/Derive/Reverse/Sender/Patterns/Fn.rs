@@ -32,7 +32,7 @@ impl Struct {
 			)?,
 
 			Helper:Build(
-				r"(?:SendCocoonNotification|SendDocumentMetadata|SendTerminalProviderRequest)\s*\(",
+				r"(?:SendCocoonNotification|SendDocumentMetadata|SendTerminalProviderRequest)(?:::Fn)?\s*\(",
 			)?,
 
 			Language:Build(

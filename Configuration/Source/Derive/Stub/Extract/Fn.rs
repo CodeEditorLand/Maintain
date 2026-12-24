@@ -15,7 +15,7 @@ use crate::Derive::Stub::Project::Row;
 ///
 /// # Errors
 ///
-/// Returns `Err` when `Text` does not parse, the `Table` constant is absent or
+/// Returns `Err` when `Text` does not parse, the `Const` constant is absent or
 /// its initialiser is not a string tuple array.
 pub fn Fn(Text:&str, Path:&str) -> Result<Vec<Row::Struct>, Vec<String>> {
 	let Source = M!(Take_Ok(syn::parse_file(Text), Each, Each, {
@@ -25,7 +25,7 @@ pub fn Fn(Text:&str, Path:&str) -> Result<Vec<Row::Struct>, Vec<String>> {
 	for Item in &Source.items {
 		match Item {
 			syn::Item::Const(Value) => {
-				match Value.ident == "Table" {
+				match Value.ident == "Const" {
 					true => return crate::Derive::Stub::Extract::Rows::Fn(&Value.expr, Path),
 
 					false => {},
@@ -36,5 +36,5 @@ pub fn Fn(Text:&str, Path:&str) -> Result<Vec<Row::Struct>, Vec<String>> {
 		}
 	}
 
-	Err(vec![format!("{Path}: no `Table` constant")])
+	Err(vec![format!("{Path}: no `Const` constant")])
 }
