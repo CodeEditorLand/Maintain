@@ -1,0 +1,32 @@
+//! # Script::Release::Sign::Support::Copy::Copy: Copy one file, creating its parent directory.
+
+use std::{
+	fs,
+	path::{Path, PathBuf},
+};
+
+use crate::Runtime::{
+	Command,
+	Error::{Enum, Result::Type},
+};
+
+/// Copy one file, creating its parent directory.
+pub(crate) fn Fn(From:&Path, To:&Path, DryRun:bool) -> Type<()> {
+	println!("sign\tcopy\t{} -> {}", From.display(), To.display());
+
+	match DryRun {
+		true => Ok(()),
+
+		false => {
+			match To.parent() {
+				Some(Parent) => {
+					fs::create_dir_all(Parent)?;
+				},
+
+				None => {},
+			}
+
+			fs::copy(From, To).map(|_| ()).map_err(Enum::IO)
+		},
+	}
+}
