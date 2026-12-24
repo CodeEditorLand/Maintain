@@ -1,0 +1,66 @@
+//! # Derive::SkyChannel::Extract::Listen::TypeScriptCollector::ImplVisit: `oxc_ast_visit::Visit<'a> for TypeScriptCollector<'a>` implementation
+//!
+//! ## Contract
+//!
+//! - `impl `oxc_ast_visit::Visit<'a> for TypeScriptCollector<'a>``: records
+//!   the `listen`/`Register` calls and `SkyEvent.<Variant>` references.
+//!
+//! ## Limits
+//!
+//! - One leaf of `Derive::SkyChannel::Extract::Listen::TypeScriptCollector`;
+//!   the parent module owns the shared contract.
+
+use crate::Derive::SkyChannel::Extract::Listen::CallName::Fn as CallName;
+use crate::Derive::SkyChannel::Extract::Listen::FirstArgument::Fn as FirstArgument;
+use crate::Derive::SkyChannel::Extract::Listen::TypeScriptCollector::Struct;
+use crate::Derive::SkyChannel::Project::Listen;
+
+impl<'a> oxc_ast_visit::Visit<'a> for Struct<'a> {
+	/// Record a `listen`/`Register` call with a `sky://` string literal.
+	fn visit_call_expression(
+		&mut self,
+
+		Node:&oxc_ast::ast::CallExpression<'a>,
+	) {
+		if let Some(Name) = CallName(&Node.callee) {
+			if Name == "listen" || Name == "Register" {
+				if let Some(Wire) = FirstArgument(&Node.arguments) {
+					if Wire.starts_with("sky://") {
+						self.Found.push(Listen::Struct {
+							File:self.File.to_string(),
+
+							Name:Wire,
+						});
+					}
+				}
+			}
+		}
+
+		oxc_ast_visit::walk::walk_call_expression(self, Node);
+	}
+
+	/// Record a `SkyEvent.<Variant>` member resolved through the table.
+	fn visit_static_member_expression(
+		&mut self,
+
+		Node:&oxc_ast::ast::StaticMemberExpression<'a>,
+	) {
+		if let oxc_ast::ast::Expression::Identifier(Object) = &Node.object {
+			if Object.name.as_str() == "SkyEvent" {
+				if let Some(Each) = self
+					.Events
+					.iter()
+					.find(|Each| Each.Variant == Node.property.name.as_str())
+				{
+					self.Found.push(Listen::Struct {
+						File:self.File.to_string(),
+
+						Name:Each.Wire.clone(),
+					});
+				}
+			}
+		}
+
+		oxc_ast_visit::walk::walk_static_member_expression(self, Node);
+	}
+}
