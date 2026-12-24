@@ -86,7 +86,23 @@ mod Tests {
 		unsafe {
 			std::env::set_var("OUT_DIR", &Out);
 
+			std::env::set_var("CARGO_MANIFEST_DIR", Mountain.display().to_string());
+
 			std::env::set_var("LAND_STORE_LEGACY", "1");
+
+			std::env::set_var("DEBUG", "true");
+
+			std::env::set_var("TARGET", "x86_64-pc-windows-msvc");
+
+			std::env::set_var("HOST", "x86_64-pc-windows-msvc");
+
+			std::env::set_var("PROFILE", "debug");
+
+			std::env::set_var("OPT_LEVEL", "0");
+
+			std::env::set_var("CARGO_CFG_PANIC", "abort");
+
+			std::env::set_var("CARGO_CFG_TARGET_FEATURE", "");
 		}
 
 		super::Fn(&Mountain, false).expect("mountain transaction");
