@@ -26,147 +26,27 @@
 
 use std::path::Path;
 
-use crate::Gate::Outcome;
+use crate::Gate::Outcome::Struct as Outcome;
 
-/// The only shell script filenames the tree allows.
-const Allowed:&[&str] = &["Run.sh", "prepublishOnly.sh"];
+mod Allowed;
 
-/// The required shebang for every shell script.
-const Shebang:&str = "#!/usr/bin/env sh";
+mod Shebang;
 
-/// Directory names the walk never descends into.
-const Skip:&[&str] = &["Target", "node_modules", ".git", "Dependency"];
+mod Skip;
 
-/// Collect every `.sh` under the owned trees.
-fn Scripts(LandRoot:&Path) -> Vec<std::path::PathBuf> {
-	let mut Out = Vec::new();
+mod Scripts;
 
-	for Root in ["Element", "Substrate"] {
-		Out.extend(Hosted::Walk::FilesAnySkipping::Fn(
-			&LandRoot.join(Root),
-			&["sh"],
-			Skip,
-		));
-	}
+mod Allowlist;
 
-	Out.sort();
+mod Shebang_Check;
 
-	Out
-}
-
-/// Every `.sh` filename must be in the allowlist.
-fn Allowlist(LandRoot:&Path) -> Result<(), String> {
-	let mut Offending = Vec::new();
-
-	for Script in Scripts(LandRoot) {
-		if !Allowed.contains(
-			&Script.file_name().and_then(|Each| Each.to_str()).unwrap_or(""),
-		) {
-			Offending.push(Script.display().to_string());
-		}
-	}
-
-	match Offending.is_empty() {
-		true => Ok(()),
-
-		false => {
-			Err(format!(
-				"only Run.sh and prepublishOnly.sh are allowed: {}",
-				Offending.join(", ")
-			))
-		},
-	}
-}
-
-/// Every `.sh` must start with the sh shebang.
-fn Shebang_Check(LandRoot:&Path) -> Result<(), String> {
-	let mut Offending = Vec::new();
-
-	for Script in Scripts(LandRoot) {
-		let Text = std::fs::read_to_string(&Script)
-			.map_err(|Cause| format!("{}: {Cause}", Script.display()))?;
-
-		let First = Text.lines().next().unwrap_or("");
-
-		if First != Shebang {
-			Offending.push(format!("{}: `{First}`", Script.display()));
-		}
-	}
-
-	match Offending.is_empty() {
-		true => Ok(()),
-
-		false => {
-			Err(format!(
-				"every .sh must start with `{Shebang}`: {}",
-				Offending.join(", ")
-			))
-		},
-	}
-}
-
-/// Every package.json script naming a `.sh` must invoke it with `sh`.
-fn Invocation(LandRoot:&Path) -> Result<(), String> {
-	let mut Offending = Vec::new();
-
-	for Entry in Hosted::Walk::Entries::Fn(&LandRoot.join("Element")) {
-		if !Entry.is_dir() {
-			continue;
-		}
-
-		let Package = Entry.join("package.json");
-
-		if !Package.is_file() {
-			continue;
-		}
-
-		let Text = std::fs::read_to_string(&Package)
-			.map_err(|Cause| format!("{}: {Cause}", Package.display()))?;
-
-		let Value:serde_json::Value = serde_json::from_str(&Text)
-			.map_err(|Cause| format!("{}: {Cause}", Package.display()))?;
-
-		let Some(Scripts) =
-			Value.get("scripts").and_then(|Each| Each.as_object())
-		else {
-			continue;
-		};
-
-		for (Key, Value) in Scripts {
-			let Some(Command) = Value.as_str() else {
-				continue;
-			};
-
-			if !Command.contains(".sh") {
-				continue;
-			}
-
-			if !Command.trim_start().starts_with("sh ") {
-				Offending.push(format!(
-					"{} scripts.{Key}: `{Command}`",
-					Entry.display()
-				));
-			}
-		}
-	}
-
-	match Offending.is_empty() {
-		true => Ok(()),
-
-		false => {
-			Err(format!(
-				"package.json .sh invocations must use sh: {}",
-				Offending.join(", ")
-			))
-		},
-	}
-}
+mod Invocation;
 
 /// Run the shell decision gates for one Land root.
 pub fn Fn(LandRoot:&Path) -> Vec<Outcome> {
 	vec![
-		Outcome::New("ShellAllowlist", Allowlist(LandRoot)),
-		Outcome::New("ShellShebang", Shebang_Check(LandRoot)),
-		Outcome::New("ShellInvocation", Invocation(LandRoot)),
+		Outcome::New("ShellAllowlist", crate::Gate::Shell::Allowlist::Fn(LandRoot)),
+		Outcome::New("ShellShebang", crate::Gate::Shell::Shebang_Check::Fn(LandRoot)),
+		Outcome::New("ShellInvocation", crate::Gate::Shell::Invocation::Fn(LandRoot)),
 	]
 }
