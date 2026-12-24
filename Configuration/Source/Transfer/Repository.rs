@@ -23,18 +23,20 @@
 //!   successful transfer sees the destination name taken.
 //! - Does not verify the transfer after the API call returns success.
 //!
-//! Implementation detail: `View` and `Plan` are the operation's own, used
+//! Implementation detail: `Check::View::Fn` and `Check::Plan::Fn` are the operation's own, used
 //! only by `Fn`.
 
 use std::path::Path;
 
-use Evidential::Word;
+use Evidential::Record::Word::Enum::Enum as Word;
 
 use crate::Runtime::{
 	Command,
 	Error::{Enum, Result::Type},
 	Report,
 };
+
+pub mod Check;
 
 /// Move every named repository from `SourceOrg` to `DestinationOrg`.
 ///
@@ -72,7 +74,7 @@ pub fn Fn(
 
 		let Destination = format!("{}/{}", DestinationOrg, Repository);
 
-		match View(LandRoot, &Source) {
+		match crate::Transfer::Repository::Check::View::Fn(LandRoot, &Source) {
 			true => {},
 
 			false => {
@@ -84,7 +86,7 @@ pub fn Fn(
 			},
 		}
 
-		match View(LandRoot, &Destination) {
+		match crate::Transfer::Repository::Check::View::Fn(LandRoot, &Destination) {
 			true => {
 				Report::Detail(
 					Word::Skip,
@@ -100,7 +102,7 @@ pub fn Fn(
 		}
 
 		if DryRun {
-			Plan(&Source, DestinationOrg);
+			crate::Transfer::Repository::Check::Plan::Fn(&Source, DestinationOrg);
 
 			continue;
 		}
@@ -151,24 +153,4 @@ pub fn Fn(
 	);
 
 	Ok(())
-}
-
-/// Whether `Full` names a repository the caller can see.
-fn View(Cwd:&Path, Full:&str) -> bool {
-	match Command::Run::Fn("gh", &["repo", "view", Full], Cwd) {
-		Ok(Done) => Done.Code == 0,
-
-		Err(_) => false,
-	}
-}
-
-/// Print the call a dry run would make.
-fn Plan(Source:&str, DestinationOrg:&str) {
-	Report::Detail(
-		Word::Plan,
-		&[&format!(
-			"gh api --method POST repos/{}/transfer -f new_owner={}",
-			Source, DestinationOrg
-		)],
-	);
 }
