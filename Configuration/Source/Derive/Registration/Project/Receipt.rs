@@ -6,7 +6,7 @@
 //!   seen, `Recognized` sites that produced a record, and `Unsupported` sites
 //!   whose arguments could not be read.
 //! - `MUST` keep `Unsupported` as the difference between `Candidate` and
-//!   `Recognized` (mechanism: `Extract::Receipt`'s `saturating_sub`).
+//!   `Recognized` (mechanism: `Extract::Receipt::Fn`'s `saturating_sub`).
 //! - Refuses a verdict on whether the gap matters and a per-site span: the
 //!   record carries counts only (mechanism: type fields).
 //!

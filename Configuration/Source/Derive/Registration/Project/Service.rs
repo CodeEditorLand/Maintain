@@ -9,7 +9,7 @@
 //! - Refuses a resolved instance and a guessed lifecycle: a first or second
 //!   argument that is not a name yields no record, and `Lifecycle` is
 //!   `Unspecified` when a singleton states none (mechanism: `Option`/`return`
-//!   in `Extract::Record`).
+//!   in `Extract::Call::Record::Fn`).
 //!
 //! ## Limits
 //!
