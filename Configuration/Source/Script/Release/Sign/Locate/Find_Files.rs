@@ -1,0 +1,60 @@
+//! # Script::Release::Sign::Locate::Find_Files: Every regular file with one of `Extensions` directly inside one of
+
+use std::{
+	fs,
+	path::{Path, PathBuf},
+};
+
+use crate::Runtime::{
+	Command,
+	Error::{Enum, Result::Type},
+};
+
+/// Every regular file with one of `Extensions` directly inside one of
+/// `Directories`, sorted; a missing directory contributes nothing.
+pub(crate) fn Fn(
+	Directories:&[PathBuf],
+
+	Extensions:&[&str],
+) -> Type<Vec<PathBuf>> {
+	let mut Files:Vec<PathBuf> = Vec::new();
+
+	for Directory in Directories {
+		let Entries = match fs::read_dir(Directory) {
+			Ok(Entries) => Entries,
+
+			Err(Cause) if Cause.kind() == std::io::ErrorKind::NotFound => {
+				continue;
+			},
+
+			Err(Cause) => return Err(Enum::IO(Cause)),
+		};
+
+		for Each in Entries {
+			let Entry = Each.map_err(Enum::IO)?;
+
+			let At = Entry.path();
+
+			if !At.is_file() {
+				continue;
+			}
+
+			let Extension = At
+				.extension()
+				.and_then(|Each| Each.to_str())
+				.unwrap_or("")
+				.to_ascii_lowercase();
+
+			if Extensions
+				.iter()
+				.any(|Each| Each.eq_ignore_ascii_case(&Extension))
+			{
+				Files.push(At);
+			}
+		}
+	}
+
+	Files.sort();
+
+	Ok(Files)
+}
