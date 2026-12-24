@@ -1,0 +1,17 @@
+//! # Test::Knowledge::FixtureEnvironment::Baseline::Digests_Match: Every recorded source digest equals the module file's SHA-256.
+
+use std::path::PathBuf;
+
+use LibraryMaintain::Fixture::Environment;
+
+/// Every recorded source digest equals the module file's SHA-256.
+#[test]
+fn Fn() {
+	if !crate::Support::Store::Fn().exists() {
+		println!("NotEvaluated: store missing");
+
+		return;
+	}
+
+	Environment::Digests_Match(&crate::Support::Store::Fn(), &crate::Support::Source::Fn()).expect("digests");
+}
