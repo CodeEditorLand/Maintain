@@ -1,0 +1,33 @@
+//! # Knowledge::Ask::Row: re-shape one store row into the CLI record
+//!
+//! ## Contract
+//!
+//! - `Fn(&Store::Runtime::Publish::Published::Struct) -> Record::Artefact::Type`: re-shapes one
+//!   store row into the record the CLI prints, setting `Round` to 0.
+//!
+//! ## Limits
+//!
+//! - Does not preserve a stored round; `Round` is always `0`.
+
+use crate::Knowledge::Record;
+
+/// Re-shape one store row into the record the CLI prints, setting `Round` to 0.
+pub(in crate::Knowledge) fn Fn(
+	Each:&Store::Runtime::Publish::Published::Struct,
+) -> Record::Artefact::Type {
+	Record::Artefact::Type {
+		At:Each.At.clone(),
+
+		Digest:Each.Digest.clone(),
+
+		Element:Each.Element.clone(),
+
+		Kind:Each.Kind.clone(),
+
+		Round:0,
+
+		Schema:Record::Artefact::Schema::Const.to_string(),
+
+		Variant:Each.Variant.clone(),
+	}
+}
