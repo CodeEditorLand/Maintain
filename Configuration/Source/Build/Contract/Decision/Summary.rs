@@ -10,7 +10,7 @@ pub fn Fn(Plan:&Struct) -> String {
 		Plan.Variant,
 		Plan.Entry,
 		Plan.Base,
-		Plan.BuildId,
+		Plan.BuildID,
 		Plan.Release
 	)
 }

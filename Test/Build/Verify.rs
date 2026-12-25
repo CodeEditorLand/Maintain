@@ -6,7 +6,7 @@
 //!   `Build::Driver::Verify::Fn` for `debug-mountain` writes
 //!   `Target/Verify/Manifest.json` whose `Profile`, `Preset`, `Variant`,
 //!   `RouteBanner`, `DocumentMarker`, `Sidecars`, `Resources` and
-//!   `Ipc.AllowNoop` match the owning registries (Route row, product identity,
+//!   `IPC.AllowNoop` match the owning registries (Route row, product identity,
 //!   Sidecar preset row, Host resolution, discard vocabulary), and carries
 //!   `Producer` and `Digest`.
 //! - `MUST` fail on any violation; no silent skip.

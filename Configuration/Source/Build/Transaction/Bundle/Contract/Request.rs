@@ -9,7 +9,7 @@ pub struct Struct {
 
 	/// The deterministic plan build id.
 	#[serde(rename = "buildId")]
-	pub Build_Id:String,
+	pub Build_ID:String,
 
 	/// The resolved profile name.
 	#[serde(rename = "profile")]
@@ -37,7 +37,7 @@ pub struct Struct {
 
 	/// The URL base the manifest and Sky page use.
 	#[serde(rename = "baseUrl")]
-	pub Base_Url:String,
+	pub Base_URL:String,
 
 	/// The Rest shims, in application order.
 	#[serde(rename = "shims")]
@@ -84,7 +84,7 @@ use crate::{
 				Cache_Key::Fn as Cache_Key,
 				Ensure::Fn as Ensure,
 				Safe_Relative::Fn as Safe_Relative,
-				Safe_Url_Path::Fn as Safe_Url_Path,
+				Safe_URL_Path::Fn as Safe_URL_Path,
 				Source_Digest::Fn as Source_Digest,
 				Validate_Manifest::Fn as Validate_Manifest,
 			},

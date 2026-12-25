@@ -29,33 +29,33 @@ fn Fn() {
 		let Found = CommandExtract::Fn::Fn(&Text, Relative)
 			.expect("the sampled module is extracted");
 
-		let Ids:Vec<&str> = Found
+		let IDs:Vec<&str> = Found
 			.Registration
 			.iter()
 			.filter(|Each| Each.Kind == "Command")
 			.map(|Each| Each.Command.as_str())
 			.collect();
 
-		for Id in &Ids {
+		for ID in &IDs {
 			assert!(
-				Text.contains(Id),
-				"recognized id {Id} appears in {Relative}"
+				Text.contains(ID),
+				"recognized id {ID} appears in {Relative}"
 			);
 
 			assert!(
-				Oracle.iter().any(|Each| Each == Id),
-				"extractor id {Id} is not in the simple reader's set {Oracle:?} for {Relative}"
+				Oracle.iter().any(|Each| Each == ID),
+				"extractor id {ID} is not in the simple reader's set {Oracle:?} for {Relative}"
 			);
 		}
 
 		Corpus_Total += Oracle.len();
 
-		Recognized_Total += Ids.len();
+		Recognized_Total += IDs.len();
 
 		Rows.push(serde_json::json!({
 			"Corpus":Oracle.len(),
 			"File":Relative,
-			"Recognized":Ids.len(),
+			"Recognized":IDs.len(),
 		}));
 	}
 

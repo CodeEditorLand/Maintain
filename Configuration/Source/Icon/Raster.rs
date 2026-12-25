@@ -14,13 +14,13 @@ use image::{
 use resvg::{tiny_skia, usvg};
 
 /// Parse and validate the rendered SVG.
-pub fn Tree(Svg:&str) -> Result<usvg::Tree, String> {
+pub fn Tree(SVG:&str) -> Result<usvg::Tree, String> {
 	let Font = usvg::FontdbResolver::system();
 
 	let Resolvers = usvg::Resolvers { font:&Font, ..Default::default() };
 
 	let Tree = usvg::Tree::from_data(
-		Svg.as_bytes(),
+		SVG.as_bytes(),
 		&usvg::Options::default(),
 		&Resolvers,
 	)
@@ -60,7 +60,7 @@ pub fn Image(Tree:&usvg::Tree, Size:u32) -> Result<RgbaImage, String> {
 		&mut Pixmap.as_mut(),
 	);
 
-	let mut Rgba = Vec::with_capacity((Size * Size * 4) as usize);
+	let mut RGBA = Vec::with_capacity((Size * Size * 4) as usize);
 
 	for Y in 0..Size {
 		for X in 0..Size {
@@ -69,7 +69,7 @@ pub fn Image(Tree:&usvg::Tree, Size:u32) -> Result<RgbaImage, String> {
 				.ok_or_else(|| format!("icon: missing pixel {X},{Y}"))?
 				.demultiply();
 
-			Rgba.extend_from_slice(&[
+			RGBA.extend_from_slice(&[
 				Pixel.red(),
 				Pixel.green(),
 				Pixel.blue(),
@@ -78,12 +78,12 @@ pub fn Image(Tree:&usvg::Tree, Size:u32) -> Result<RgbaImage, String> {
 		}
 	}
 
-	RgbaImage::from_raw(Size, Size, Rgba)
+	RgbaImage::from_raw(Size, Size, RGBA)
 		.ok_or_else(|| String::from("icon: RGBA buffer size mismatch"))
 }
 
 /// Encode one raster image as PNG.
-pub fn Png(Image:&RgbaImage) -> Result<Vec<u8>, String> {
+pub fn PNG(Image:&RgbaImage) -> Result<Vec<u8>, String> {
 	let mut Bytes = Vec::new();
 
 	PngEncoder::new_with_quality(
@@ -112,7 +112,7 @@ pub fn Ico(Tree:&usvg::Tree) -> Result<Vec<u8>, String> {
 		if Size == 256 {
 			Frames.push(
 				IcoFrame::with_encoded(
-					Png(&Raster)?,
+					PNG(&Raster)?,
 					Size,
 					Size,
 					ExtendedColorType::Rgba8,
@@ -161,7 +161,7 @@ pub fn Icns(Tree:&usvg::Tree) -> Result<Vec<u8>, String> {
 	for (Ostype, Size) in Entries {
 		Family
 			.add_icon_with_type(
-				&icns::Image::read_png(&Png(&Image(Tree, *Size)?)?[..])
+				&icns::Image::read_png(&PNG(&Image(Tree, *Size)?)?[..])
 					.map_err(|Cause| format!("icon ICNS image: {Cause}"))?,
 				icns::IconType::from_ostype(
 					Ostype

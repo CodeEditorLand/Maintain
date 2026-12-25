@@ -115,7 +115,7 @@ pub fn Fn(Text:&str, Path:&str, Revision:&str) -> Result<Report, String> {
 
 		Schema:Schema.to_string(),
 
-		SourceSha256:Sheet.Digest.clone(),
+		SourceSHA256:Sheet.Digest.clone(),
 
 		Status:Observed.to_string(),
 

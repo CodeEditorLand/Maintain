@@ -7,7 +7,7 @@ pub fn Fn(Plan:&Struct) -> Vec<(&'static str, String)> {
 		("LandBundleVariant", Plan.Variant.clone()),
 		("LandBundleEntry", Plan.Entry.clone()),
 		("LandBundleBase", Plan.Base.clone()),
-		("LandBundleBuildId", Plan.BuildId.clone()),
+		("LandBundleBuildId", Plan.BuildID.clone()),
 		("LandBundleProfile", Plan.Profile.clone()),
 		("LandBundleRoute", Plan.Route.clone()),
 		(

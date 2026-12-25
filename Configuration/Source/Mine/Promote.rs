@@ -11,7 +11,7 @@
 //!
 //! ## Limits
 //!
-//! - Writes one fixed `FactKind` shape (`CallExpression`, `Id`, `both`).
+//! - Writes one fixed `FactKind` shape (`CallExpression`, `ID`, `both`).
 //! - Replaces an existing `FactKind` row with the same ID.
 
 /// Promote an admitted `FactKind` candidate: write the `FactKind` row, claim

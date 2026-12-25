@@ -16,7 +16,7 @@ pub fn Fn(StorePath:&Path) -> String {
 	for Each in Store::Contract::Channel::Read(StorePath).unwrap_or_default() {
 		Lines.push(format!(
 			"channel|{}|{}|{:?}|{:?}|{}",
-			Each.ID, Each.Module, Each.Line, Each.SourceSha256, Each.Side
+			Each.ID, Each.Module, Each.Line, Each.SourceSHA256, Each.Side
 		));
 	}
 
@@ -27,7 +27,7 @@ pub fn Fn(StorePath:&Path) -> String {
 			Each.Symbol,
 			Each.Module,
 			Each.Line,
-			Each.SourceSha256,
+			Each.SourceSHA256,
 			Each.Side
 		));
 	}

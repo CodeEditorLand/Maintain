@@ -39,10 +39,10 @@ pub fn Fn(Row:&Entry) -> Syntactic::TypeScript::Model::Value::Enum {
 		));
 	}
 
-	if let Some(ChannelId) = &Row.ChannelId {
+	if let Some(ChannelID) = &Row.ChannelID {
 		Members.push((
 			String::from("ChannelId"),
-			Value::String(ChannelId.AsStr().to_string()),
+			Value::String(ChannelID.AsStr().to_string()),
 		));
 	}
 

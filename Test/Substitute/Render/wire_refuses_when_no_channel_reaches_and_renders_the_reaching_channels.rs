@@ -38,7 +38,7 @@ fn Fn() {
 
 			Side:String::from("node"),
 
-			SourceSha256:None,
+			SourceSHA256:None,
 
 			Symbol:String::from("ITerminalService"),
 
@@ -62,7 +62,7 @@ fn Fn() {
 
 			Side:String::from("node"),
 
-			SourceSha256:None,
+			SourceSHA256:None,
 
 			Target:String::from("new TerminalChannel(terminalService)"),
 		}],

@@ -4,7 +4,7 @@
 //!
 //! - `Variant`: maps the resolved build flavours onto the icon variant key and
 //!   its accent recipe.
-//! - `Svg`: reads the Land-local SVG with `roxmltree` and renders the selected
+//! - `SVG`: reads the Land-local SVG with `roxmltree` and renders the selected
 //!   variant as SVG text.
 //! - `Raster`: parses the rendered SVG with `usvg` and rasterises it with
 //!   `resvg` into the PNG, ICO and ICNS files Tauri consumes.
@@ -25,6 +25,6 @@ pub mod Raster;
 
 pub mod Set;
 
-pub mod Svg;
+pub mod SVG;
 
 pub mod Variant;

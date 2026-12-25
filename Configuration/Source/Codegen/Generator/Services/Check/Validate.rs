@@ -5,7 +5,7 @@
 //! - `Fn(Manifest:&Manifest, Services:&[Store::Contract::Service::Type],
 //!   Schemas:&[Store::Contract::Schema::Type]) -> Result<(), String>`: every
 //!   interface/bag row names one unique row; every fact reference resolves by
-//!   ID, module, line and `SourceSha256`; every non-empty `FactMember` exists
+//!   ID, module, line and `SourceSHA256`; every non-empty `FactMember` exists
 //!   in its upstream schema; no interface or bag key repeats.
 //! - `MUST` refuse a manifest row whose fact does not resolve to the committed
 //!   fact tree (mechanism: `Resolve` over `Build::Contract::Fact::Read::Fn`

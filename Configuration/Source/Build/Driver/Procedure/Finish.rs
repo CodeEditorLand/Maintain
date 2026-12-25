@@ -41,14 +41,14 @@ pub fn Fn(
 
 	match Outcome {
 		Ok(()) => {
-			let Receipt_Id = format!(
+			let Receipt_ID = format!(
 				"{}-{}",
 				Settle.Receipt_Prefix,
 				&Store::Workflow::Procedure::Plan_Digest::Fn(Steps)[..12]
 			);
 
 			let Settled =
-				Store::Workflow::Procedure::Settle::Fn(Steps, &Receipt_Id)
+				Store::Workflow::Procedure::Settle::Fn(Steps, &Receipt_ID)
 					.map_err(|Cause| {
 						Enum::Refused(format!(
 							"{Name} settle for {Scope}: {Cause}"
@@ -98,9 +98,9 @@ pub fn Fn(
 					})?;
 			}
 
-			println!("{Name} settled {Receipt_Id}");
+			println!("{Name} settled {Receipt_ID}");
 
-			Ok(Receipt_Id)
+			Ok(Receipt_ID)
 		},
 
 		Err(Cause) => {

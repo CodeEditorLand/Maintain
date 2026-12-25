@@ -15,7 +15,7 @@
 //!   - the Mountain/Vine sender scan in `Sender::Collect::Fn` (the keys
 //!     Mountain actually sends and their kinds);
 //!   - the literal witness scan in `Sender::Fn::Fn` for `Source`.
-//!   It returns `Key`, `Kind`, `Shape`, `Proxy`, `Family`, `HandlerId` and
+//!   It returns `Key`, `Kind`, `Shape`, `Proxy`, `Family`, `HandlerID` and
 //!   `Source`, sorted by `Key` then `Kind`. The current table derives 688 rows
 //!   (347 notifications, 341 requests) over 684 distinct keys.
 //! - `MUST` keep `RouteFacts` out of the derivation input: the committed

@@ -33,7 +33,7 @@ pub(crate) fn Fn(
 	}
 
 	for (Key, Expected) in [
-		("buildId", Plan.BuildId.as_str()),
+		("buildId", Plan.BuildID.as_str()),
 		("variant", Plan.Variant.as_str()),
 		("mode", Plan.Mode.as_str()),
 	] {
@@ -73,7 +73,7 @@ pub(crate) fn Fn(
 			)));
 		}
 
-		let Sha = Each
+		let SHA = Each
 			.get("sha256")
 			.and_then(serde_json::Value::as_str)
 			.ok_or_else(|| {
@@ -99,10 +99,10 @@ pub(crate) fn Fn(
 
 		let Actual = Kernel::Identity::DigestBytes::Fn(&Bytes);
 
-		if !Actual.eq_ignore_ascii_case(Sha) {
+		if !Actual.eq_ignore_ascii_case(SHA) {
 			return Err(Enum::Refused(format!(
 				"bundle manifest file `{Relative}` sha256 mismatch: \
-				 manifest {Sha}, actual {Actual}"
+				 manifest {SHA}, actual {Actual}"
 			)));
 		}
 
@@ -147,7 +147,7 @@ pub(crate) fn Fn(
 				Enum::Refused(String::from("bundle manifest has no base"))
 			})?;
 
-		if !Safe_Url_Path(Base) || !Base.ends_with('/') {
+		if !Safe_URL_Path(Base) || !Base.ends_with('/') {
 			return Err(Enum::Refused(format!(
 				"bundle manifest base `{Base}` is not an absolute URL path \
 				 ending in `/`"
@@ -178,7 +178,7 @@ pub(crate) fn Fn(
 			format!("{Base}{}", RootRaw.strip_prefix("./").unwrap_or(RootRaw))
 		};
 
-		if !Safe_Url_Path(&Root) {
+		if !Safe_URL_Path(&Root) {
 			return Err(Enum::Refused(format!(
 				"bundle manifest runtime.vscodeFileRoot `{Root}` is not a \
 				 safe URL path"
@@ -217,7 +217,7 @@ use crate::{
 				Cache_Key::Fn as Cache_Key,
 				Ensure::Fn as Ensure,
 				Safe_Relative::Fn as Safe_Relative,
-				Safe_Url_Path::Fn as Safe_Url_Path,
+				Safe_URL_Path::Fn as Safe_URL_Path,
 				Source_Digest::Fn as Source_Digest,
 			},
 		},

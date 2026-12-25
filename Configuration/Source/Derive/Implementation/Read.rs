@@ -2,21 +2,21 @@
 //!
 //! ## Contract
 //!
-//! - `Schema index`: declares `Json`, `JsonArray`, `JsonValue`, `Quoted`,
+//! - `Schema index`: declares `JSON`, `JSONArray`, `JSONValue`, `Quoted`,
 //!   `Read`, `Section`.
 //!
 //! ## Limits
 //!
 //! - Nothing at this level: declaration file; each child owns its own contract.
 
-#[path = "Read/Json.rs"]
-pub mod Json;
+#[path = "Read/JSON.rs"]
+pub mod JSON;
 
-#[path = "Read/JsonArray.rs"]
-pub mod JsonArray;
+#[path = "Read/JSONArray.rs"]
+pub mod JSONArray;
 
-#[path = "Read/JsonValue.rs"]
-pub mod JsonValue;
+#[path = "Read/JSONValue.rs"]
+pub mod JSONValue;
 
 #[path = "Read/Quoted.rs"]
 pub mod Quoted;

@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Schema index`: declares `Common_Ipc_Channels_Covered`,
+//! - `Schema index`: declares `Common_IPC_Channels_Covered`,
 //!   `Handlers_Covered`, `Manifest_Rows_Validate`, `Reverse_Routes_Covered`,
 //!   `Sky_Events_Covered`.
 //!
@@ -10,8 +10,8 @@
 //!
 //! - Nothing at this level: declaration file; each child owns its own contract.
 
-#[path = "Coverage/Common_Ipc_Channels_Covered.rs"]
-pub mod Common_Ipc_Channels_Covered;
+#[path = "Coverage/Common_IPC_Channels_Covered.rs"]
+pub mod Common_IPC_Channels_Covered;
 
 #[path = "Coverage/Handlers_Covered.rs"]
 pub mod Handlers_Covered;

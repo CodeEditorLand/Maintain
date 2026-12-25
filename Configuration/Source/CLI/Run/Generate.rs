@@ -3,8 +3,8 @@
 //! ## Contract
 //!
 //! - Declares the generate handlers: `Codegen`, `Derive`, `Documentation`,
-//!   `Eliminate`, `Format`, `Implementation`, `Substitute`, `Template` and
-//!   `TypeCheck`.
+//!   `Eliminate`, `Format`, `Icon`, `Implementation`, `Manual`, `Substitute`,
+//!   `Template` and `TypeCheck`.
 //!
 //! ## Limits
 //!
@@ -24,6 +24,8 @@ pub mod Format;
 pub mod Icon;
 
 pub mod Implementation;
+
+pub mod Manual;
 
 pub mod Substitute;
 

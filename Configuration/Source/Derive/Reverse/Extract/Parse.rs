@@ -17,7 +17,7 @@ pub(crate) fn Fn<T:DeserializeOwned>(
 	Name:&str,
 ) -> Result<T, String> {
 	serde_json::from_str(
-		crate::Derive::Reverse::Extract::Json::Fn(Text, Name)
+		crate::Derive::Reverse::Extract::JSON::Fn(Text, Name)
 			.ok_or_else(|| format!("no `export const {Name}` JSON value"))?,
 	)
 	.map_err(|Each| format!("`{Name}` is not JSON: {Each}"))

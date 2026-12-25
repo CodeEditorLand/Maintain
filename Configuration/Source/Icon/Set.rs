@@ -50,9 +50,9 @@ pub fn Generate(
 		format!("icon source {}: {Cause}", Source.display())
 	})?;
 
-	let Svg = crate::Icon::Svg::Render(&Source_Text, Variant)?;
+	let SVG = crate::Icon::SVG::Render(&Source_Text, Variant)?;
 
-	let Tree = crate::Icon::Raster::Tree(&Svg)?;
+	let Tree = crate::Icon::Raster::Tree(&SVG)?;
 
 	let mut Entries:Vec<(String, Vec<u8>)> = Vec::new();
 
@@ -75,7 +75,7 @@ pub fn Generate(
 	] {
 		Entries.push((
 			Name.to_string(),
-			crate::Icon::Raster::Png(&crate::Icon::Raster::Image(
+			crate::Icon::Raster::PNG(&crate::Icon::Raster::Image(
 				&Tree, Size,
 			)?)?,
 		));

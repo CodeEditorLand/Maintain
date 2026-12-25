@@ -62,7 +62,7 @@ pub enum Enum {
 
 	/// A byte sequence was not valid UTF-8.
 	#[error("UTF-8 Conversion: {0}")]
-	Utf(#[from] std::string::FromUtf8Error),
+	UTF(#[from] std::string::FromUtf8Error),
 
 	/// A plist could not be parsed or written.
 	#[error("Plist: {0}")]

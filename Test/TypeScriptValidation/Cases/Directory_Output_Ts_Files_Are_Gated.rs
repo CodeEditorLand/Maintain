@@ -7,9 +7,9 @@ fn Fn() {
 
 	let _ = std::fs::remove_dir_all(&Root);
 
-	let Dto = Root.join("Element/Test/Generated/DTO");
+	let DTO = Root.join("Element/Test/Generated/DTO");
 
-	std::fs::create_dir_all(&Dto).expect("DTO directory");
+	std::fs::create_dir_all(&DTO).expect("DTO directory");
 
 	let Ledger_Dir = Root.join("Element/Maintain/Model");
 
@@ -39,7 +39,7 @@ fn Fn() {
 	.expect("write ledger");
 
 	std::fs::write(
-		Dto.join("Good.d.ts"),
+		DTO.join("Good.d.ts"),
 		"export interface Row { readonly Value: string; }\n",
 	)
 	.expect("write valid DTO");
@@ -50,7 +50,7 @@ fn Fn() {
 	.expect("a valid directory output passes");
 
 	std::fs::write(
-		Dto.join("Bad.ts"),
+		DTO.join("Bad.ts"),
 		"export const Value: number = \"not a number\";\n",
 	)
 	.expect("write invalid DTO");

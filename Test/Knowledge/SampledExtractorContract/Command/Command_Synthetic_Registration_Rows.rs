@@ -21,11 +21,11 @@ fn Fn() {
 	)
 	.expect("the fixture parses");
 
-	let Ids:Vec<&str> =
+	let IDs:Vec<&str> =
 		Found.Registration.iter().map(|Each| Each.Command.as_str()).collect();
 
 	assert_eq!(
-		Ids,
+		IDs,
 		vec!["fixture.one", "fixture.alias"],
 		"top-level literal registrations are read in source order"
 	);

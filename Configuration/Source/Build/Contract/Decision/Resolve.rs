@@ -130,7 +130,7 @@ pub fn Fn(
 	Ok(Struct {
 		Base,
 
-		BuildId:format!(
+		BuildID:format!(
 			"{}-{}",
 			match Slug.is_empty() {
 				true => "build",

@@ -9,7 +9,7 @@ pub fn Fn(Row:&Channel) -> Syntactic::TypeScript::Model::Value::Enum {
 	let mut Members:Vec<(String, Value)> = vec![
 		(String::from("ID"), Value::String(Row.ID.AsStr().to_string())),
 		(String::from("Wire"), Value::String(Row.Wire.AsStr().to_string())),
-		(String::from("NumericId"), Value::Number(f64::from(Row.NumericId))),
+		(String::from("NumericId"), Value::Number(f64::from(Row.NumericID))),
 		(String::from("Kind"), Value::String(format!("{:?}", Row.Kind))),
 	];
 

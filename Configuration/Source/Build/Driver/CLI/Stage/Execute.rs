@@ -71,7 +71,7 @@ pub(crate) fn Fn(
 
 		println!(
 			"Bundle: {} mode={} variant={} manifest={}",
-			Handoff.Build_Id,
+			Handoff.Build_ID,
 			Handoff.Mode,
 			Handoff.Variant,
 			Handoff.Manifest.display()

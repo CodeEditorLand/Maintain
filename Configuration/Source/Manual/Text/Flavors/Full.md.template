@@ -1,0 +1,39 @@
+# {{Title}}
+
+{{Icon}}
+
+{{Notice}}
+
+{{Nav}}
+
+{{Lead}}
+
+## When to use this flavor
+
+Use Full when you want the hybrid shipping shape: Rust-native services, NodeDeferred IPC, Tasks and Auth on Node, and Mist WebSocket. Pair it with Bundled for the bundled workbench.
+
+{{Summary}}
+
+This flavor uses the **{{IconLabel}}** icon (`{{IconKey}}`). It is the default for {{DefaultShellsCount}} shell entries and is included in the shell default of {{ProfilesCount}} profile entries. The overlay and resolved tier tables below show exactly what changes.
+
+{{Tables}}
+
+## How to select it
+
+{{SelectCommands}}
+
+{{SelectNote}}
+
+## Operating behavior
+
+{{OperatingBehavior}}
+
+## Shells that default to this flavor
+
+{{DefaultShellList}}
+
+## Profiles whose shell default includes this flavor
+
+{{ProfilesUsingFlavor}}
+
+{{Related}}

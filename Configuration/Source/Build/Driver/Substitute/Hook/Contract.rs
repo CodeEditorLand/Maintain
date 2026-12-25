@@ -28,7 +28,7 @@ pub(crate) fn Fn(Context:&Context) -> Result<Outcome, String> {
 	let Boundaries =
 		M!(Store::Interface::Boundary::Read(&Context.Knowledge) |> Default);
 
-	let Schema_Ids:Vec<String> = M!(Boundaries
+	let Schema_IDs:Vec<String> = M!(Boundaries
 		.iter()
 		.find(|Each| Each.Service == Context.Service)
 		.map(|Each| Each.Schemas.clone())
@@ -38,7 +38,7 @@ pub(crate) fn Fn(Context:&Context) -> Result<Outcome, String> {
 
 	let Own:Vec<&Store::Contract::Schema::Type> = All_Schemas
 		.iter()
-		.filter(|Each| Schema_Ids.iter().any(|ID| ID == &Each.ID))
+		.filter(|Each| Schema_IDs.iter().any(|ID| ID == &Each.ID))
 		.collect();
 
 	if !Own.is_empty() {
@@ -176,7 +176,7 @@ pub(crate) fn Fn(Context:&Context) -> Result<Outcome, String> {
 		));
 	}
 
-	let Schemas = Schema_Ids.len();
+	let Schemas = Schema_IDs.len();
 
 	let mut Header = Hosted::Text::Builder::Struct::New();
 

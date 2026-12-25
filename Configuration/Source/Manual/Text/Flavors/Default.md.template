@@ -1,0 +1,39 @@
+# {{Title}}
+
+{{Icon}}
+
+{{Notice}}
+
+{{Nav}}
+
+{{Lead}}
+
+## When to use this flavor
+
+Use the no-overlay default when you want the base `.env.Land` tier routing and the selected shell's own defaults. It is also the baseline for comparing the effect of an overlay.
+
+{{Summary}}
+
+This flavor uses the **{{IconLabel}}** icon (`{{IconKey}}`). It is the default for {{DefaultShellsCount}} shell entries and is included in the shell default of {{ProfilesCount}} profile entries. The overlay and resolved tier tables below show exactly what changes.
+
+{{Tables}}
+
+## How to select it
+
+{{SelectCommands}}
+
+{{SelectNote}}
+
+## Operating behavior
+
+{{OperatingBehavior}}
+
+## Shells that default to this flavor
+
+{{DefaultShellList}}
+
+## Profiles whose shell default includes this flavor
+
+{{ProfilesUsingFlavor}}
+
+{{Related}}

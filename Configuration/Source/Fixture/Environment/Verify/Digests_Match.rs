@@ -18,11 +18,11 @@ pub fn Fn(StorePath:&Path, SourceRoot:&Path) -> Result<(), String> {
 	for Each in Store::Contract::Channel::Read(StorePath)
 		.map_err(|Each| format!("channels read: {Each}"))?
 	{
-		let Some(Digest) = &Each.SourceSha256 else {
+		let Some(Digest) = &Each.SourceSHA256 else {
 			continue;
 		};
 
-		if crate::Fixture::Environment::Verify::Sha::Fn(
+		if crate::Fixture::Environment::Verify::SHA::Fn(
 			&std::fs::read(SourceRoot.join(&Each.Module)).map_err(|Error| {
 				format!("channel {} module read: {Error}", Each.ID)
 			})?,

@@ -72,7 +72,7 @@ pub fn Fn(LandRoot:&Path) -> Type<Project::Model::Struct> {
 
 	let ReverseRows = Extract::Entry::Reverse::Fn(LandRoot)?;
 
-	let Water = Extract::Entry::WaterRpc::Fn(LandRoot)?;
+	let Water = Extract::Entry::WaterRPC::Fn(LandRoot)?;
 
 	let WaterRoutes = Extract::Entry::WaterRoute::Fn(LandRoot)?;
 
@@ -136,7 +136,7 @@ pub fn Fn(LandRoot:&Path) -> Type<Project::Model::Struct> {
 
 	let mut PrefixMethods:BTreeMap<String, Vec<String>> = BTreeMap::new();
 
-	let mut IpcWires:BTreeSet<String> = BTreeSet::new();
+	let mut IPCWires:BTreeSet<String> = BTreeSet::new();
 
 	// --- Common IPC channels: one ChannelCall entry and one prefix channel ---
 	for Variant in Common::IPC::Channel::Enum::All() {
@@ -150,7 +150,7 @@ pub fn Fn(LandRoot:&Path) -> Type<Project::Model::Struct> {
 
 		PrefixMethods.entry(Prefix.clone()).or_default().push(Method);
 
-		IpcWires.insert(Wire.clone());
+		IPCWires.insert(Wire.clone());
 
 		let Handler = match HandlerByWire.get(Wire.as_str()) {
 			Some(Row) => {
@@ -187,7 +187,7 @@ pub fn Fn(LandRoot:&Path) -> Type<Project::Model::Struct> {
 
 			EffectClaim:None,
 
-			ChannelId:Some(ChannelId::New(format!("IPC/{Prefix}"))),
+			ChannelID:Some(ChannelID::New(format!("IPC/{Prefix}"))),
 
 			Cancellation:Cancellation::None(),
 
@@ -195,7 +195,7 @@ pub fn Fn(LandRoot:&Path) -> Type<Project::Model::Struct> {
 
 			Owner:Plane::Tauri,
 
-			Transports:vec![Wire::TauriIPC, Wire::GrpcWeb, Wire::GrpcNative],
+			Transports:vec![Wire::TauriIPC, Wire::gRPCWeb, Wire::gRPCNative],
 		};
 
 		Row.EffectClaim = Project::Claim::ClaimFor::Fn(&Row, &Claims);
@@ -206,7 +206,7 @@ pub fn Fn(LandRoot:&Path) -> Type<Project::Model::Struct> {
 	// --- Handler-only wires: one Request entry per HandlerRegistry row not in
 	// the Common IPC registry ---
 	for Row in &Handlers {
-		if IpcWires.contains(&Row.WireName) {
+		if IPCWires.contains(&Row.WireName) {
 			continue;
 		}
 
@@ -231,7 +231,7 @@ pub fn Fn(LandRoot:&Path) -> Type<Project::Model::Struct> {
 
 			EffectClaim:None,
 
-			ChannelId:None,
+			ChannelID:None,
 
 			Cancellation:Cancellation::None(),
 
@@ -239,7 +239,7 @@ pub fn Fn(LandRoot:&Path) -> Type<Project::Model::Struct> {
 
 			Owner:Plane::Tauri,
 
-			Transports:vec![Wire::TauriIPC, Wire::GrpcWeb, Wire::GrpcNative],
+			Transports:vec![Wire::TauriIPC, Wire::gRPCWeb, Wire::gRPCNative],
 		};
 
 		EntryRow.EffectClaim = Project::Claim::ClaimFor::Fn(&EntryRow, &Claims);
@@ -272,7 +272,7 @@ pub fn Fn(LandRoot:&Path) -> Type<Project::Model::Struct> {
 
 			EffectClaim:None,
 
-			ChannelId:None,
+			ChannelID:None,
 
 			Cancellation:Cancellation::None(),
 
@@ -280,7 +280,7 @@ pub fn Fn(LandRoot:&Path) -> Type<Project::Model::Struct> {
 
 			Owner:Plane::Tauri,
 
-			Transports:vec![Wire::TauriEvents, Wire::GrpcWeb, Wire::GrpcNative],
+			Transports:vec![Wire::TauriEvents, Wire::gRPCWeb, Wire::gRPCNative],
 		};
 
 		Row.EffectClaim = Project::Claim::ClaimFor::Fn(&Row, &Claims);
@@ -337,7 +337,7 @@ pub fn Fn(LandRoot:&Path) -> Type<Project::Model::Struct> {
 
 			Direction:Direction::Bidirectional,
 
-			Wire:Wire::GrpcNative,
+			Wire:Wire::gRPCNative,
 
 			Shape:ShapeRef::New(Row.Shape.clone(), SchemaID, ShapeSource::Rest),
 
@@ -351,7 +351,7 @@ pub fn Fn(LandRoot:&Path) -> Type<Project::Model::Struct> {
 
 			EffectClaim:None,
 
-			ChannelId:Some(ChannelId::New("Reverse")),
+			ChannelID:Some(ChannelID::New("Reverse")),
 
 			Cancellation:Cancellation::None(),
 
@@ -359,7 +359,7 @@ pub fn Fn(LandRoot:&Path) -> Type<Project::Model::Struct> {
 
 			Owner:Plane::ExtHostMain,
 
-			Transports:vec![Wire::GrpcNative, Wire::GrpcWeb],
+			Transports:vec![Wire::gRPCNative, Wire::gRPCWeb],
 		};
 
 		EntryRow.EffectClaim = Project::Claim::ClaimFor::Fn(&EntryRow, &Claims);
@@ -368,11 +368,11 @@ pub fn Fn(LandRoot:&Path) -> Type<Project::Model::Struct> {
 	}
 
 	Channels.push(Channel {
-		ID:ChannelId::New("Reverse"),
+		ID:ChannelID::New("Reverse"),
 
-		Wire:Wire::GrpcNative,
+		Wire:Wire::gRPCNative,
 
-		NumericId:0,
+		NumericID:0,
 
 		Kind:ChannelKind::Duplex,
 
@@ -394,11 +394,11 @@ pub fn Fn(LandRoot:&Path) -> Type<Project::Model::Struct> {
 	// --- Common IPC prefix channels ---
 	for (Prefix, Methods) in &PrefixMethods {
 		Channels.push(Channel {
-			ID:ChannelId::New(format!("IPC/{Prefix}")),
+			ID:ChannelID::New(format!("IPC/{Prefix}")),
 
 			Wire:Wire::TauriIPC,
 
-			NumericId:0,
+			NumericID:0,
 
 			Kind:ChannelKind::Call,
 
@@ -460,11 +460,11 @@ pub fn Fn(LandRoot:&Path) -> Type<Project::Model::Struct> {
 		}
 
 		Channels.push(Channel {
-			ID:ChannelId::New(format!("ExtHostRPC/{}", Row.Shape)),
+			ID:ChannelID::New(format!("ExtHostRPC/{}", Row.Shape)),
 
-			Wire:Wire::GrpcNative,
+			Wire:Wire::gRPCNative,
 
-			NumericId:0,
+			NumericID:0,
 
 			Kind:ChannelKind::Call,
 
@@ -514,7 +514,7 @@ pub fn Fn(LandRoot:&Path) -> Type<Project::Model::Struct> {
 
 			Direction:Direction::ClientToHost,
 
-			Wire:Wire::GrpcNative,
+			Wire:Wire::gRPCNative,
 
 			Shape:ShapeRef::New(
 				Row.Method.clone(),
@@ -532,7 +532,7 @@ pub fn Fn(LandRoot:&Path) -> Type<Project::Model::Struct> {
 
 			EffectClaim:None,
 
-			ChannelId:Some(ChannelId::New(format!("ExtHostRPC/{}", Row.Shape))),
+			ChannelID:Some(ChannelID::New(format!("ExtHostRPC/{}", Row.Shape))),
 
 			Cancellation:Cancellation::None(),
 
@@ -540,7 +540,7 @@ pub fn Fn(LandRoot:&Path) -> Type<Project::Model::Struct> {
 
 			Owner:Plane::Tauri,
 
-			Transports:vec![Wire::GrpcNative, Wire::GrpcWeb],
+			Transports:vec![Wire::gRPCNative, Wire::gRPCWeb],
 		};
 
 		EntryRow.EffectClaim = Project::Claim::ClaimFor::Fn(&EntryRow, &Claims);
@@ -787,7 +787,7 @@ use Common::{
 		Backpressure,
 		Cancellation,
 		Channel,
-		ChannelId,
+		ChannelID,
 		ChannelKind,
 		Direction,
 		Entry,

@@ -12,7 +12,7 @@
 /// One service, as the producer derived it.
 #[derive(Debug, Deserialize)]
 pub struct Struct {
-	/// The fact's own key, pinned to the producer's `Id` spelling.
+	/// The fact's own key, pinned to the producer's `ID` spelling.
 	#[serde(rename = "Id")]
 	pub ID:String,
 

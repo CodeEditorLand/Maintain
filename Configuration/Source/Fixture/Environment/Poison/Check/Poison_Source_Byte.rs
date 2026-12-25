@@ -19,7 +19,7 @@ pub fn Fn(StorePath:&Path, SourceRoot:&Path) -> Result<(), String> {
 	let Row = Store::Contract::Channel::Read(StorePath)
 		.map_err(|Each| format!("channels read: {Each}"))?
 		.into_iter()
-		.find(|Each| Each.SourceSha256.is_some() && !Each.Module.is_empty());
+		.find(|Each| Each.SourceSHA256.is_some() && !Each.Module.is_empty());
 
 	let Some(Row) = Row else {
 		return Ok(());
@@ -28,9 +28,9 @@ pub fn Fn(StorePath:&Path, SourceRoot:&Path) -> Result<(), String> {
 	let Bytes = std::fs::read(SourceRoot.join(&Row.Module))
 		.map_err(|Each| format!("module read: {Each}"))?;
 
-	let Real = crate::Fixture::Environment::Verify::Sha::Fn(&Bytes);
+	let Real = crate::Fixture::Environment::Verify::SHA::Fn(&Bytes);
 
-	if Real != Row.SourceSha256.as_ref().expect("digest").clone() {
+	if Real != Row.SourceSHA256.as_ref().expect("digest").clone() {
 		return Err(format!(
 			"channel {} recorded digest does not match the source",
 			Row.ID
@@ -41,7 +41,7 @@ pub fn Fn(StorePath:&Path, SourceRoot:&Path) -> Result<(), String> {
 
 	Poisoned.push(b' ');
 
-	if crate::Fixture::Environment::Verify::Sha::Fn(&Poisoned) == Real {
+	if crate::Fixture::Environment::Verify::SHA::Fn(&Poisoned) == Real {
 		return Err(String::from(
 			"one appended byte did not change the source digest",
 		));

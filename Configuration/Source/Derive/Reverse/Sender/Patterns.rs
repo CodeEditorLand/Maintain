@@ -31,7 +31,7 @@ pub(crate) struct Struct {
 
 	pub(crate) Invoke:Regex,
 
-	pub(crate) Fs:Regex,
+	pub(crate) FS:Regex,
 
 	pub(crate) TreeView:Regex,
 }

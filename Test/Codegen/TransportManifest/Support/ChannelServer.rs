@@ -13,7 +13,7 @@ use std::{
 };
 
 use Common::{
-	IPC::{Channel as IpcChannel, SkyEvent as IpcSkyEvent},
+	IPC::{Channel as IPCChannel, SkyEvent as IPCSkyEvent},
 	Transport::Manifest::{
 		Entry::{ChannelKind, Kind, ShapeSource},
 		Lookup,

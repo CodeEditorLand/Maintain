@@ -12,7 +12,7 @@ pub fn Fn(
 	WorkbenchRoute:&str,
 ) -> Type<Resolution> {
 	// The `Embedded` and `Minimal` presets load the workbench from the Tauri
-	// asset protocol (`WebviewUrl::App("index.html")`), which needs the
+	// asset protocol (`WebviewURL::App("index.html")`), which needs the
 	// frontend embedded in the binary whatever the tier scheme says.
 	let Embedded_Preset = matches!(
 		Environment.get("LandPreset").map(String::as_str),

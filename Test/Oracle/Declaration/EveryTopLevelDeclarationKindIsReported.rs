@@ -42,7 +42,7 @@ fn Fn() {
 
 	assert_eq!(Report.Language, "typescript");
 
-	assert_eq!(Report.SourceSha256.len(), 64);
+	assert_eq!(Report.SourceSHA256.len(), 64);
 }
 
 use std::path::Path;

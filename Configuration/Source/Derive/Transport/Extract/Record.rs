@@ -5,8 +5,8 @@
 //! - `Handler`: one HandlerRegistry row.
 //! - `Registry`: the HandlerRegistry document.
 //! - `Reverse`: one reverse route row.
-//! - `RpcRow`: one generated RPC handler, method, dispatch or gap row.
-//! - `WaterRpc`: the generated Water RPC tables.
+//! - `RPCRow`: one generated RPC handler, method, dispatch or gap row.
+//! - `WaterRPC`: the generated Water RPC tables.
 //! - `RouteRow`: one generated Water route row.
 //! - `ReverseExtractor`: the reverse route selection pass.
 //!
@@ -33,8 +33,8 @@ pub mod ReverseExtractor;
 #[path = "Record/RouteRow.rs"]
 pub mod RouteRow;
 
-#[path = "Record/RpcRow.rs"]
-pub mod RpcRow;
+#[path = "Record/RPCRow.rs"]
+pub mod RPCRow;
 
-#[path = "Record/WaterRpc.rs"]
-pub mod WaterRpc;
+#[path = "Record/WaterRPC.rs"]
+pub mod WaterRPC;

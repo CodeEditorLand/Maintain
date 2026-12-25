@@ -22,7 +22,7 @@ pub fn Fn(Row:&Entry) -> TokenStream {
 		Source => {
 			let Name = &Row.Shape.Name;
 
-			let SchemaId = &Row.Shape.SchemaId;
+			let SchemaID = &Row.Shape.SchemaID;
 
 			let Source = format_ident!("{}", format!("{:?}", Source));
 
@@ -30,7 +30,7 @@ pub fn Fn(Row:&Entry) -> TokenStream {
 				Common::Transport::Manifest::Entry::ShapeRef::New(
 					#Name,
 
-					#SchemaId,
+					#SchemaID,
 
 					Common::Transport::Manifest::Entry::ShapeSource::#Source,
 				)
@@ -92,12 +92,12 @@ pub fn Fn(Row:&Entry) -> TokenStream {
 		None => quote! { None },
 	};
 
-	let ChannelId = match &Row.ChannelId {
+	let ChannelID = match &Row.ChannelID {
 		Some(Value) => {
 			let ID = Value.AsStr();
 
 			quote! {
-				Some(Common::Transport::Manifest::Entry::ChannelId::New(#ID))
+				Some(Common::Transport::Manifest::Entry::ChannelID::New(#ID))
 			}
 		},
 
@@ -108,7 +108,7 @@ pub fn Fn(Row:&Entry) -> TokenStream {
 
 	let Direction = format_ident!("{}", format!("{:?}", Row.Direction));
 
-	let Wire = format_ident!("{}", Row.Wire.AsStr());
+	let Wire = format_ident!("{}", Row.Wire.Rust());
 
 	let Priority = format_ident!("{}", PriorityName(&Row.Priority));
 
@@ -136,7 +136,7 @@ pub fn Fn(Row:&Entry) -> TokenStream {
 
 			EffectClaim: #EffectClaim,
 
-			ChannelId: #ChannelId,
+			ChannelID: #ChannelID,
 
 			Cancellation: Common::Transport::Manifest::Entry::Cancellation::None(),
 

@@ -86,6 +86,8 @@ pub mod Knowledge;
 
 pub mod Manifest;
 
+pub mod Manual;
+
 pub mod Mine;
 
 pub mod Oracle;

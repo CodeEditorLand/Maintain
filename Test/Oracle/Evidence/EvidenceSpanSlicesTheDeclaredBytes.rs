@@ -29,11 +29,11 @@ fn Fn() {
 			.expect("the fixture declares it")
 	);
 
-	assert_eq!(Evidence.SourceSha256, Report.SourceSha256);
+	assert_eq!(Evidence.SourceSHA256, Report.SourceSHA256);
 
-	assert_ne!(Evidence.SpanSha256, Evidence.SourceSha256);
+	assert_ne!(Evidence.SpanSHA256, Evidence.SourceSHA256);
 
-	assert_eq!(Evidence.SpanSha256.len(), 64);
+	assert_eq!(Evidence.SpanSHA256.len(), 64);
 }
 
 use std::path::Path;

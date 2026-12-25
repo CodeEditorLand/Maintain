@@ -12,7 +12,7 @@ fn Fn() {
 	let Found = CommandExtract::Fn::Fn(&Text, "commands.test.ts")
 		.expect("the pinned test module is extracted");
 
-	let Ids:Vec<&str> = Found
+	let IDs:Vec<&str> = Found
 		.Registration
 		.iter()
 		.filter(|Each| Each.Kind == "Command")
@@ -21,8 +21,8 @@ fn Fn() {
 
 	for Expected in ["foo", "test", "test2"] {
 		assert!(
-			Ids.contains(&Expected),
-			"VS Code test-data command `{Expected}` is read (got {Ids:?})"
+			IDs.contains(&Expected),
+			"VS Code test-data command `{Expected}` is read (got {IDs:?})"
 		);
 	}
 }

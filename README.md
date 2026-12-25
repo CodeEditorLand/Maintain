@@ -123,10 +123,10 @@ cannot be added to the parser and forgotten.
 2. **Keep the Tree** - Inspect and repair the git repositories and format every
    language pass. Copy trees and run the cargo test/check wrapper (`Repository`,
    `Format`, `Transfer`, `Test`).
-3. **Generate and Render** - Run the code generators and render every Element's
-   exported template into its Markdown index. Build or verify the rustdoc tree,
-   and project upstream modules into the behavioural IR (`Codegen`, `Template`,
-   `Documentation`, `Derive`).
+3. **Generate and Render** - Run the code generators, render every Element's
+   exported template into its Markdown index, and generate the per-build manual.
+   Build or verify the rustdoc tree, and project upstream modules into the
+   behavioural IR (`Codegen`, `Template`, `Manual`, `Documentation`, `Derive`).
 4. **Guard the Shared Models** - Run the re-runnable checks over the shared
    models and count the tree. Parse and validate assembly, graph, manifest,
    cell, provider, material, activation, receipt and invocation files (`Gate`,
@@ -224,6 +224,21 @@ cannot be added to the parser and forgotten.
 
     `Documentation` builds or verifies the rustdoc tree of every Element
     (`Render`, `Verify`). `--Only` restricts the scope.
+
+- **Build Manual.**
+
+    `Manual` generates `Documentation/Manual/`: a master index, one page per
+    route profile, one page per flavor (including no-overlay `Default`), one
+    page per shell variant, a route-preset reference and a machine-readable
+    `index.json`. It renders the pages through Topcoat views, calls the existing
+    icon generator for every icon variant, and derives every entry from the live
+    route tables, `.vscode/land-config.json`, `.config/land/profiles.toml` and
+    `.env.Land*` files. Authored prose for every build lives next to the
+    generator in `Configuration/Source/Manual/Text/{Profiles,Flavors,Shells}/`
+    and uses `{{Icon}}`, `{{Tables}}`, `{{BuildCommands}}`, `{{Launch}}`,
+    `{{Related}}` and per-build metadata variables; the variable catalogue is
+    `Configuration/Source/Manual/Text/README.md`. It supports `--DryRun` and
+    `--Check`.
 
 - **Derivation.**
 
@@ -455,6 +470,7 @@ graph LR
 | Codegen       | `Configuration/Source/Codegen.rs`, `Configuration/Source/Codegen/`             | The generators (`Product`, `Identity`, `Sync`, `Contract`, `Reconcile`, `Tier`, `SwallowRules`, `Reverse`, `Services`, `Transport`, `DTO`) and the emitted table.                                                          |
 | Documentation | `Configuration/Source/Documentation.rs`, `Configuration/Source/Documentation/` | The rustdoc trees: per-Element and aggregate render, the currency check and the policy.                                                                                                                                    |
 | Template      | `Configuration/Source/Template.rs`, `Configuration/Source/Template/`           | An Element's exported template rendered by Topcoat through `Grammar::Template!` into its Markdown index.                                                                                                                   |
+| Manual        | `Configuration/Source/Manual.rs`, `Configuration/Source/Manual/`               | The generated build manual: catalog, Topcoat-rendered pages, JSON index and icon publication for every profile, flavor, shell and preset.                                                                                  |
 | Derive        | `Configuration/Source/Derive.rs`, `Configuration/Source/Derive/`               | Project one upstream module into the behavioural IR (`Channel`, `Command`, `Diff`, `Editor`, `Handler`, `IPC`, `Registration`, `Relay`, `Reverse`, `Runtime`, `SkyChannel`, `Track`).                                      |
 | Script        | `Configuration/Source/Script.rs`, `Configuration/Source/Script/`               | The eight environment and release operations (`Profile`, `Environment`, `Marker`, `Clean`, `Capture`, `Sign`, `Notarize`, `Updater`) and the `Profile` action surface.                                                     |
 | Release       | `Configuration/Source/Release.rs`, `Configuration/Source/Release/`             | The version, the members and the notes, from a `--From`/`--To` range.                                                                                                                                                      |
@@ -725,6 +741,10 @@ cargo run -p Maintain -- Codegen Product --Check
 
 # render every Element's exported template into its Markdown index
 cargo run -p Maintain -- Template --Check
+
+# generate or verify the per-build manual and icon sets
+cargo run -p Maintain -- Manual
+cargo run -p Maintain -- Manual --Check
 
 # render the app icon set for a flavor
 # (the default output is Element/Mountain/Target/Icon/<key> under the Land root)

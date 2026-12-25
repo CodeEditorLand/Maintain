@@ -4,7 +4,7 @@
 //!
 //! - `Handlers`: read the HandlerRegistry rows.
 //! - `Reverse`: read the generated reverse route rows through OXC.
-//! - `WaterRpc`: read the generated Water RPC tables.
+//! - `WaterRPC`: read the generated Water RPC tables.
 //! - `WaterRoute`: read the generated Water route rows.
 //! - `VineShapes`: read the Vine RPC handler shapes.
 //! - `ProtoShapes`: read the `rpc <Shape>(` names of the generated proto.
@@ -33,8 +33,8 @@ pub mod Reverse;
 #[path = "Entry/VineShapes.rs"]
 pub mod VineShapes;
 
-#[path = "Entry/WaterRpc.rs"]
-pub mod WaterRpc;
+#[path = "Entry/WaterRPC.rs"]
+pub mod WaterRPC;
 
 #[path = "Entry/WaterRoute.rs"]
 pub mod WaterRoute;

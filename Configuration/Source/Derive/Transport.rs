@@ -12,13 +12,13 @@
 //!     (`channels`, `proxies`, `services`, `schemas`, `surfaces`, `events`,
 //!     `commands`), with the `channels` rows resolved against
 //!     `ChannelServer::CHANNELS`, the `proxies` rows giving each reverse route
-//!     its `ProxyRef`, the `schemas` rows giving its `ShapeRef::SchemaId`, the
+//!     its `ProxyRef`, the `schemas` rows giving its `ShapeRef::SchemaID`, the
 //!     `services`/`events` rows giving each classified channel its service and
 //!     event count, and the `surfaces`/`commands` rows classified as inventory
 //!     facts;
 //!   - `Generated/ReverseRoutes.ts` through `Extract::Entry::Reverse::Fn` (688
 //!     rows: 347 notifications and 341 requests over 684 keys);
-//!   - `Generated/Water/RPC.rs` through `Extract::Entry::WaterRpc::Fn` (172
+//!   - `Generated/Water/RPC.rs` through `Extract::Entry::WaterRPC::Fn` (172
 //!     handlers, 1037 methods, 565 dispatch rows, 3 gaps),
 //!     `Generated/Water/Route.rs` through `Extract::Entry::WaterRoute::Fn`
 //!     (every `ROUTES` row; 176 at HEAD) and the generated `MainContext.ts`
@@ -47,7 +47,7 @@
 //!   MainContext rows without a channel/dispatch row, and effect claims that
 //!   name no manifest row (pattern claims classified by kind, exact claims as
 //!   unreferenced).
-//! - `MUST` refuse a duplicate entry/channel id, an unresolved `ChannelId` or
+//! - `MUST` refuse a duplicate entry/channel id, an unresolved `ChannelID` or
 //!   any malformed row: the model is validated with
 //!   `Common::Transport::Manifest::Validate::Manifest` before it is returned
 //!   (mechanism: `Result`).

@@ -27,7 +27,8 @@ pub struct Struct {
 	pub Language:String,
 
 	/// SHA-256 of the whole module text.
-	pub SourceSha256:String,
+	#[serde(rename = "SourceSha256")]
+	pub SourceSHA256:String,
 
 	/// The top-level declarations found.
 	pub Declarations:Vec<Declaration>,

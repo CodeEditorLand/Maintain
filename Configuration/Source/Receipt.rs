@@ -12,7 +12,7 @@
 //!   module, or `"absent"`, sorted by `ID`, with verdict `"observed"`.
 //! - `Show::Fn(Path) -> Result<Type::Struct, Fault::Enum>`: reads a receipt and
 //!   checks its schema.
-//! - `MUST` keep the persisted key spelling `ID` for `Observed::ID` (mechanism:
+//! - `MUST` keep the persisted key spelling `Id` for `Observed::ID` (mechanism:
 //!   `#[serde(rename = "Id")]`).
 //! - Refuses a receipt whose schema differs from `Schema::Const` (mechanism:
 //!   `Fault::Enum::Schema` in `Show::Fn`).

@@ -18,7 +18,7 @@
 //! - Does not validate the fact schema itself; `Resolve::Load` owns loading and
 //!   schema validation.
 //! - Does not preserve fields outside the mapped `Service` record; `Line`,
-//!   `SourceSha256` and `Type` are written as `None`/empty.
+//!   `SourceSHA256` and `Type` are written as `None`/empty.
 //! - Does not merge with existing rows; `Replace` removes service rows missing
 //!   from the fact.
 //!

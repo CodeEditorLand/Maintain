@@ -16,9 +16,9 @@
 /// Returns `Enum::Manifest` when the file is unreadable, does not parse or
 /// the `HANDLERS` table is missing.
 pub fn Fn(LandRoot:&Path) -> Type<Vec<String>> {
-	let Text = Read(LandRoot, VineRpcPath)?;
+	let Text = Read(LandRoot, VineRPCPath)?;
 
-	let Rows = Table(&Text, VineRpcPath, "HANDLERS").map_err(Enum::Manifest)?;
+	let Rows = Table(&Text, VineRPCPath, "HANDLERS").map_err(Enum::Manifest)?;
 
 	Ok(Rows.iter().map(|Row| Cell(Row, "Shape")).collect())
 }
@@ -27,7 +27,7 @@ use std::path::Path;
 
 use crate::{
 	Derive::Transport::Extract::{
-		Path::VineRpc::Const as VineRpcPath,
+		Path::VineRPC::Const as VineRPCPath,
 		Source::{Cell::Fn as Cell, Read::Fn as Read, Table::Fn as Table},
 	},
 	Runtime::Error::{Enum, Result::Type},

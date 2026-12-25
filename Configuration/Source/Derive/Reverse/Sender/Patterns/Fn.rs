@@ -48,7 +48,7 @@ impl Struct {
 				r#""(\$(?:provide|prepare|resolveRenameLocation)[A-Za-z0-9]+)""#,
 			)?,
 
-			Fs:Build(r#""fs\.[a-z][A-Za-z0-9]*""#)?,
+			FS:Build(r#""fs\.[a-z][A-Za-z0-9]*""#)?,
 
 			TreeView:Build(r#""(\$treeView:[A-Za-z]+)""#)?,
 		})

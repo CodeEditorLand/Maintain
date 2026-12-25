@@ -10,7 +10,7 @@ pub fn Fn(Row:&Entry) -> Syntactic::TypeScript::Model::Value::Enum {
 
 	Value::Object(vec![
 		(String::from("Name"), Value::String(Row.Shape.Name.clone())),
-		(String::from("SchemaId"), Value::String(Row.Shape.SchemaId.clone())),
+		(String::from("SchemaId"), Value::String(Row.Shape.SchemaID.clone())),
 		(
 			String::from("Source"),
 			Value::String(format!("{:?}", Row.Shape.Source)),

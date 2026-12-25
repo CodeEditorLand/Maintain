@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Schema index`: declares `Decode_Base64`, `Minisign_Key_Id`,
+//! - `Schema index`: declares `Decode_Base64`, `Minisign_Key_ID`,
 //!   `Verify_Signature`.
 //!
 //! ## Limits
@@ -11,6 +11,6 @@
 
 pub mod Decode_Base64;
 
-pub mod Minisign_Key_Id;
+pub mod Minisign_Key_ID;
 
 pub mod Verify_Signature;

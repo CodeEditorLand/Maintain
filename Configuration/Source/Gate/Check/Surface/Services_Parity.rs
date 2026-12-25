@@ -13,7 +13,7 @@
 /// The authored Services manifest and the committed `Services.d.ts` agree:
 /// every interface and `CelServicesProbe` bag key has exactly one manifest row
 /// and vice versa, every fact reference resolves by ID, module, line and
-/// `SourceSha256`, every `FactMember` exists in its upstream schema, and no
+/// `SourceSHA256`, every `FactMember` exists in its upstream schema, and no
 /// interface or bag key repeats.
 pub fn Fn() -> Result<(), String> {
 	let LandRoot =

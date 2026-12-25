@@ -5,7 +5,7 @@
 //! - `Fn(Fact:&FactRef, Services:&[Store::Contract::Service::Type],
 //!   Schemas:&[Store::Contract::Schema::Type]) -> Result<(), String>`: check
 //!   that a fact reference resolves to the committed fact row by ID, module,
-//!   line and `SourceSha256`.
+//!   line and `SourceSHA256`.
 //!
 //! ## Limits
 //!
@@ -13,7 +13,7 @@
 //!   differs from the manifest.
 
 /// Check that a fact reference resolves to the committed fact row by ID,
-/// module, line and `SourceSha256`.
+/// module, line and `SourceSHA256`.
 pub fn Fn(
 	Fact:&FactRef,
 
@@ -48,10 +48,10 @@ pub fn Fn(
 				&Fact.ID,
 				&Fact.Module,
 				Fact.Line,
-				&Fact.SourceSha256,
+				&Fact.SourceSHA256,
 				&Row.Module,
 				Row.Line,
-				Row.SourceSha256.as_deref(),
+				Row.SourceSHA256.as_deref(),
 			)
 		},
 
@@ -74,10 +74,10 @@ pub fn Fn(
 				&Fact.ID,
 				&Fact.Module,
 				Fact.Line,
-				&Fact.SourceSha256,
+				&Fact.SourceSHA256,
 				&Row.Module,
 				Row.Line,
-				Row.SourceSha256.as_deref(),
+				Row.SourceSHA256.as_deref(),
 			)
 		},
 

@@ -116,12 +116,12 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> Type<()> {
 	let Issuer =
 		crate::Script::Release::Notarize::Setup::NonEmpty::Fn(&Settings.Issuer);
 
-	let ApiKey = KeyPath.is_some() || KeyID.is_some() || Issuer.is_some();
+	let APIKey = KeyPath.is_some() || KeyID.is_some() || Issuer.is_some();
 
 	// The API-key flow uses all three fields together; the Apple-ID flow uses
 	// the Apple ID, team id and password variable. A partial API-key block is
 	// refused rather than silently falling back to Apple-ID authentication.
-	let (Credentials, Secrets):(Vec<String>, Vec<String>) = if ApiKey {
+	let (Credentials, Secrets):(Vec<String>, Vec<String>) = if APIKey {
 		let KeyPath = KeyPath.ok_or_else(|| {
 			Enum::Refused(String::from(
 				"binary.notarize.macos.key_path is not set; API-key \
@@ -288,7 +288,7 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> Type<()> {
 			Value.get("status").and_then(|Each| Each.as_str()).unwrap_or("");
 
 		if Status != "Accepted" {
-			let Id =
+			let ID =
 				Value.get("id").and_then(|Each| Each.as_str()).unwrap_or("?");
 
 			let Message = Value
@@ -298,13 +298,13 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> Type<()> {
 
 			return Err(Enum::Refused(format!(
 				"notarytool did not accept the bundle: status `{Status}` id \
-				 `{Id}` {Message}; run `xcrun notarytool log {Id}` for the log"
+				 `{ID}` {Message}; run `xcrun notarytool log {ID}` for the log"
 			)));
 		}
 
-		let Id = Value.get("id").and_then(|Each| Each.as_str()).unwrap_or("?");
+		let ID = Value.get("id").and_then(|Each| Each.as_str()).unwrap_or("?");
 
-		println!("notarize\taccepted\t{Id}");
+		println!("notarize\taccepted\t{ID}");
 	}
 
 	crate::Script::Release::Notarize::Execute::Run::Fn(

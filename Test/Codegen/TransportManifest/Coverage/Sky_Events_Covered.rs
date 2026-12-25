@@ -5,7 +5,7 @@
 fn Fn() {
 	let Model = crate::Support::Model::Fn();
 
-	let Events = IpcSkyEvent::Enum::All();
+	let Events = IPCSkyEvent::Enum::All();
 
 	assert_eq!(
 		Events.len(),
@@ -37,7 +37,7 @@ use std::{
 };
 
 use Common::{
-	IPC::{Channel as IpcChannel, SkyEvent as IpcSkyEvent},
+	IPC::{Channel as IPCChannel, SkyEvent as IPCSkyEvent},
 	Transport::Manifest::{
 		Entry::{ChannelKind, Kind, ShapeSource},
 		Lookup,

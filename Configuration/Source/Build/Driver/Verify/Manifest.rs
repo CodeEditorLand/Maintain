@@ -22,7 +22,7 @@ use crate::{
 		Destination::Const as Destination,
 		Discard::Const as Discard,
 		Fn,
-		Ipc::Struct as Ipc,
+		IPC::Struct as IPC,
 		Producer::Const as Producer,
 		Resources::Struct as Resources,
 	},

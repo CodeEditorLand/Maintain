@@ -7,7 +7,7 @@
 //!   `Element/Water/Harness/Script/ App.mjs` compares (schema
 //!   `Manifest.schema.json`): `Profile`, `Preset`, `Variant`, `Product`,
 //!   `RouteBanner`, `DocumentMarker`, `Resources` (`Min`/`Required`),
-//!   `Sidecars` and `Ipc.AllowNoop`.
+//!   `Sidecars` and `IPC.AllowNoop`.
 //! - `MUST` derive every field from its owning registry: the Route row
 //!   (`Build::Resolution::Route`), the product identity
 //!   (`Codegen::Product::Read`), the host resolution
@@ -21,7 +21,7 @@
 //!
 //! ## Limits
 //!
-//! - `Ipc.AllowNoop` carries the derived discard reasons (`<Family>:<Method>`);
+//! - `IPC.AllowNoop` carries the derived discard reasons (`<Family>:<Method>`);
 //!   the harness matches them against the `done: <command>` names, so a reason
 //!   only masks a failure when the two spellings coincide.
 //! - `Resources.Required` lists the host resource destinations, not every file
@@ -144,7 +144,7 @@ pub fn Fn(
 
 		Sidecars,
 
-		Ipc:Ipc_Row { AllowNoop:&AllowNoop },
+		IPC:IPC_Row { AllowNoop:&AllowNoop },
 	};
 
 	let Raw = Tabular::Record::JSON::Encode::Tabbed::Fn(&Body)
@@ -179,7 +179,7 @@ pub mod Discard;
 
 pub mod Resources;
 
-pub mod Ipc;
+pub mod IPC;
 
 pub mod Body;
 
@@ -198,7 +198,7 @@ use crate::{
 			Body::Struct as Body_Row,
 			Destination::Const as Destination,
 			Discard::Const as Discard,
-			Ipc::Struct as Ipc_Row,
+			IPC::Struct as IPC_Row,
 			Manifest::Struct as Manifest_Row,
 			Producer::Const as Producer,
 			Resources::Struct as Resources_Row,

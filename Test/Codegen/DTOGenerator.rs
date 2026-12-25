@@ -3,7 +3,7 @@
 //!
 //! ## Contract
 //!
-//! - `FamilyManifestDerivesEveryDto`: `Derive::DTO::Derive::Surface::Fn::Fn`
+//! - `FamilyManifestDerivesEveryDTO`: `Derive::DTO::Derive::Surface::Fn::Fn`
 //!   resolves all 26 Common families and 207 declared DTO names to source
 //!   items, and every family's Sky and Mountain output carries the `Maintain
 //!   Codegen DTO` banner.

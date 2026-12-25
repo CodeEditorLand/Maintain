@@ -6,7 +6,7 @@
 //!   and 266 channels, every row validates through
 //!   `Common::Transport::Manifest::Validate::Manifest`, the catalog builds, and
 //!   no entry id, channel id or classification triple repeats.
-//! - `Common_Ipc_Channels_Covered`: every one of the 572
+//! - `Common_IPC_Channels_Covered`: every one of the 572
 //!   `Common::IPC::Channel::Enum::All()` wires has an `IPC/<wire>` entry with
 //!   the channel's priority and an `IPC/<prefix>` channel declaring its method.
 //! - `Sky_Events_Covered`: every one of the 182

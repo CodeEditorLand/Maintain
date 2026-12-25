@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Struct`: one subject the plan selects: `ID` (serde `Id`) and `Digest`.
+//! - `Struct`: one subject the plan selects: `ID` (serde `ID`) and `Digest`.
 //!
 //! ## Limits
 //!
@@ -11,7 +11,7 @@
 /// One subject the plan selects.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct Struct {
-	/// The subject's key, pinned to the plan file's `Id` spelling.
+	/// The subject's key, pinned to the plan file's `ID` spelling.
 	#[serde(rename = "Id")]
 	pub ID:String,
 

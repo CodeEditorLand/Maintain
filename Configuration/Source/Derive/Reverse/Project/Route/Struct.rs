@@ -28,7 +28,8 @@ pub struct Struct {
 	pub Family:String,
 
 	/// The hand-table handler identity (`Reverse.ts#<Key>`).
-	pub HandlerId:String,
+	#[serde(rename = "HandlerId")]
+	pub HandlerID:String,
 
 	/// The derivation source: `Mountain:<file>`, `Policy:LegacyAlias` or
 	/// `HandTable`.

@@ -19,7 +19,7 @@
 //!   validation helpers).
 //! - `MUST` require, in bundled mode, a manifest `base` equal to the plan base
 //!   and a safe `runtime.vscodeFileRoot` under that base (mechanism:
-//!   `Validate_Manifest` and `Safe_Url_Path`).
+//!   `Validate_Manifest` and `Safe_URL_Path`).
 //! - `MUST` pass the same request and output paths to Rest that the request
 //!   names (mechanism: `Request_Path`, `Out_Dir`).
 //!

@@ -5,7 +5,7 @@
 //! - `Fact`: the derived parity fact (`Key`, `Kind`, `Shape`, `Proxy`) that
 //!   `Codegen::Generator::Reverse` renders back into the generated `RouteFacts`
 //!   section of `ReversePolicy.ts`.
-//! - `Struct`: the emitted route row adding `Family`, `HandlerId` and `Source`
+//! - `Struct`: the emitted route row adding `Family`, `HandlerID` and `Source`
 //!   to the fact fields.
 //! - `MUST` keep the field names PascalCase because the generator serialises
 //!   the row directly to the generated TypeScript manifest (mechanism: serde

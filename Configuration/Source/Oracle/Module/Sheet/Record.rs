@@ -22,9 +22,9 @@ impl Struct<'_> {
 
 			Revision:self.Revision.to_string(),
 
-			SourceSha256:self.Digest.clone(),
+			SourceSHA256:self.Digest.clone(),
 
-			SpanSha256:Hash(Slice(self.Text, Span).as_bytes()),
+			SpanSHA256:Hash(Slice(self.Text, Span).as_bytes()),
 
 			StartByte:Span.start,
 

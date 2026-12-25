@@ -31,7 +31,7 @@ pub(crate) struct Struct<'a> {
 	pub(super) Sidecars:&'static str,
 
 	/// IPC expectations.
-	pub(super) Ipc:Ipc<'a>,
+	pub(super) IPC:IPC<'a>,
 }
 
 use std::{collections::HashMap, fs, path::Path};
@@ -44,7 +44,7 @@ use crate::{
 		Destination::Const as Destination,
 		Discard::Const as Discard,
 		Fn,
-		Ipc::Struct as Ipc,
+		IPC::Struct as IPC,
 		Manifest::Struct as Manifest,
 		Producer::Const as Producer,
 		Resources::Struct as Resources,

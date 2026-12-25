@@ -38,7 +38,7 @@ use crate::{
 			Handoff::{
 				Cache_Key::Fn as Cache_Key,
 				Ensure::Fn as Ensure,
-				Safe_Url_Path::Fn as Safe_Url_Path,
+				Safe_URL_Path::Fn as Safe_URL_Path,
 				Source_Digest::Fn as Source_Digest,
 				Validate_Manifest::Fn as Validate_Manifest,
 			},

@@ -7,7 +7,7 @@
 //!
 //! ## Limits
 //!
-//! - Recognises `registerCommand`, `ApiCommand`, `*_ID`/`*COMMAND_ID`
+//! - Recognises `registerCommand`, `APICommand`, `*_ID`/`*COMMAND_ID`
 //!   declarations and `id`/`ID` properties; other command shapes are ignored.
 
 pub mod Is_Register;

@@ -36,7 +36,7 @@ fn Fn() {
 
 		Side:String::from("node"),
 
-		SourceSha256:None,
+		SourceSHA256:None,
 
 		Symbol:String::from("IAgentHostStateManager"),
 

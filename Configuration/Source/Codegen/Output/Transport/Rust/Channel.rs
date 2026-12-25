@@ -54,9 +54,9 @@ pub fn Fn(Row:&Channel) -> TokenStream {
 
 	let ID = Row.ID.AsStr();
 
-	let Wire = format_ident!("{}", Row.Wire.AsStr());
+	let Wire = format_ident!("{}", Row.Wire.Rust());
 
-	let NumericId = Row.NumericId;
+	let NumericID = Row.NumericID;
 
 	let Kind = format_ident!("{}", format!("{:?}", Row.Kind));
 
@@ -66,11 +66,11 @@ pub fn Fn(Row:&Channel) -> TokenStream {
 
 	quote! {
 		Common::Transport::Manifest::Entry::Channel {
-			ID: Common::Transport::Manifest::Entry::ChannelId::New(#ID),
+			ID: Common::Transport::Manifest::Entry::ChannelID::New(#ID),
 
 			Wire: Common::Transport::Manifest::Entry::Wire::#Wire,
 
-			NumericId: #NumericId,
+			NumericID: #NumericID,
 
 			Kind: Common::Transport::Manifest::Entry::ChannelKind::#Kind,
 

@@ -30,7 +30,7 @@ pub fn Fn(
 		Vec::with_capacity(Swallows.len());
 
 	for Each in Swallows {
-		let ID = Store::Inventory::Provider::Id_Of::Fn(
+		let ID = Store::Inventory::Provider::ID_Of::Fn(
 			"RendererMain",
 			&Each.Channel,
 			"",

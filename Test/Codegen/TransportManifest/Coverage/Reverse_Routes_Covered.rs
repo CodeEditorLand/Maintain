@@ -77,7 +77,7 @@ fn Fn() {
 		assert!(!Entry.Shape.Name.is_empty(), "{ID} shape name");
 
 		assert_eq!(
-			Entry.ChannelId.as_ref().map(|Each| Each.AsStr()),
+			Entry.ChannelID.as_ref().map(|Each| Each.AsStr()),
 			Some("Reverse"),
 			"{ID} channel id"
 		);
@@ -91,7 +91,7 @@ use std::{
 };
 
 use Common::{
-	IPC::{Channel as IpcChannel, SkyEvent as IpcSkyEvent},
+	IPC::{Channel as IPCChannel, SkyEvent as IPCSkyEvent},
 	Transport::Manifest::{
 		Entry::{ChannelKind, Kind, ShapeSource},
 		Lookup,

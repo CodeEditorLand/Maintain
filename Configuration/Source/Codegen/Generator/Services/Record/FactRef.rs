@@ -3,7 +3,7 @@
 //! ## Contract
 //!
 //! - `Struct`: one reference to a Rest fact row: its table, ID, symbol, module,
-//!   line and `SourceSha256`.
+//!   line and `SourceSHA256`.
 
 /// One reference to a Rest fact row.
 #[derive(Debug, Clone, serde::Deserialize, serde::Serialize)]
@@ -24,5 +24,6 @@ pub struct Struct {
 	pub Line:Option<u32>,
 
 	/// The SHA-256 of the declaring file.
-	pub SourceSha256:String,
+	#[serde(rename = "SourceSha256")]
+	pub SourceSHA256:String,
 }

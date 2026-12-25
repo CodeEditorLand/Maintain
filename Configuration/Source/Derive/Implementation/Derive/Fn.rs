@@ -33,15 +33,15 @@ pub fn Fn(LandRoot:&Path, InFlight:&[Flight]) -> Result<Ledger, String> {
 
 	let OverrideRows = Table(&OverrideText, OverrideSurfaces, "SURFACES")?;
 
-	let RpcText = Read(LandRoot, Rpc)?;
+	let RPCText = Read(LandRoot, RPC)?;
 
-	let Handlers = Table(&RpcText, Rpc, "HANDLERS")?;
+	let Handlers = Table(&RPCText, RPC, "HANDLERS")?;
 
-	let Methods = Table(&RpcText, Rpc, "METHODS")?;
+	let Methods = Table(&RPCText, RPC, "METHODS")?;
 
-	let Dispatch = Table(&RpcText, Rpc, "DISPATCH")?;
+	let Dispatch = Table(&RPCText, RPC, "DISPATCH")?;
 
-	let Gaps = Table(&RpcText, Rpc, "GAPS")?;
+	let Gaps = Table(&RPCText, RPC, "GAPS")?;
 
 	let GapSet:BTreeSet<String> =
 		Gaps.iter().filter_map(|Each| Each.get("Surface").cloned()).collect();
@@ -165,7 +165,7 @@ pub fn Fn(LandRoot:&Path, InFlight:&[Flight]) -> Result<Ledger, String> {
 
 			Owner:String::from("Mountain"),
 
-			Path:String::from(Rpc),
+			Path:String::from(RPC),
 
 			Evidence:vec![format!("Shape:{Shape}"), format!("Method:{Method}")],
 
@@ -251,7 +251,7 @@ pub fn Fn(LandRoot:&Path, InFlight:&[Flight]) -> Result<Ledger, String> {
 	let ReverseText = Read(LandRoot, ReverseRoutes)?;
 
 	let ReverseRows:Vec<ReverseRow> =
-		JsonArray(&ReverseText, "export const ReverseRoutes")?;
+		JSONArray(&ReverseText, "export const ReverseRoutes")?;
 
 	let mut ReverseKeys:BTreeSet<String> = BTreeSet::new();
 
@@ -276,7 +276,7 @@ pub fn Fn(LandRoot:&Path, InFlight:&[Flight]) -> Result<Ledger, String> {
 			Evidence:vec![
 				format!("Shape:{}", Each.Shape),
 				format!("Proxy:{}", Each.Proxy),
-				format!("Handler:{}", Each.HandlerId),
+				format!("Handler:{}", Each.HandlerID),
 				format!("Source:{}", Each.Source),
 			],
 
@@ -363,7 +363,7 @@ pub fn Fn(LandRoot:&Path, InFlight:&[Flight]) -> Result<Ledger, String> {
 	let SkyText = Read(LandRoot, SkyChannels)?;
 
 	let SkyRows:Vec<SkyChannelRow> =
-		JsonArray(&SkyText, "export const SkyChannels")?;
+		JSONArray(&SkyText, "export const SkyChannels")?;
 
 	let Listened:BTreeMap<String, bool> = SkyRows
 		.iter()
@@ -515,7 +515,7 @@ pub fn Fn(LandRoot:&Path, InFlight:&[Flight]) -> Result<Ledger, String> {
 		});
 	}
 
-	let SurfaceRows:Vec<RestSurfaceRow> = Json(LandRoot, RestSurfaces)?;
+	let SurfaceRows:Vec<RestSurfaceRow> = JSON(LandRoot, RestSurfaces)?;
 
 	for Each in &SurfaceRows {
 		Rows.push(Row {
@@ -546,7 +546,7 @@ pub fn Fn(LandRoot:&Path, InFlight:&[Flight]) -> Result<Ledger, String> {
 		});
 	}
 
-	let ProxyRows:Vec<RestProxyRow> = Json(LandRoot, RestProxies)?;
+	let ProxyRows:Vec<RestProxyRow> = JSON(LandRoot, RestProxies)?;
 
 	for Each in &ProxyRows {
 		Rows.push(Row {
@@ -579,14 +579,14 @@ pub fn Fn(LandRoot:&Path, InFlight:&[Flight]) -> Result<Ledger, String> {
 
 	Mark(&mut Rows, InFlight);
 
-	let ServiceCount = Json::<serde_json::Value>(LandRoot, RestServices)?.len();
+	let ServiceCount = JSON::<serde_json::Value>(LandRoot, RestServices)?.len();
 
 	let RestChannelCount =
-		Json::<serde_json::Value>(LandRoot, RestChannels)?.len();
+		JSON::<serde_json::Value>(LandRoot, RestChannels)?.len();
 
-	let EventCount = Json::<serde_json::Value>(LandRoot, RestEvents)?.len();
+	let EventCount = JSON::<serde_json::Value>(LandRoot, RestEvents)?.len();
 
-	let VSCodeApiFiles = SurfaceFiles(
+	let VSCodeAPIFiles = SurfaceFiles(
 		LandRoot,
 		"Element/Mountain/Configuration/Source/VSCodeAPI",
 		"VSCodeAPI",
@@ -628,9 +628,9 @@ pub fn Fn(LandRoot:&Path, InFlight:&[Flight]) -> Result<Ledger, String> {
 
 			Family:String::from("VSCodeAPI"),
 
-			Implemented:VSCodeApiFiles.len(),
+			Implemented:VSCodeAPIFiles.len(),
 
-			Missing:GenVSCode.len().saturating_sub(VSCodeApiFiles.len()),
+			Missing:GenVSCode.len().saturating_sub(VSCodeAPIFiles.len()),
 
 			WaterRows:GenVSCode.len(),
 
@@ -639,8 +639,8 @@ pub fn Fn(LandRoot:&Path, InFlight:&[Flight]) -> Result<Ledger, String> {
 				 rows and is deduplicated): {} Water rows, {} implemented, {} \
 				 missing.",
 				GenVSCode.len(),
-				VSCodeApiFiles.len(),
-				GenVSCode.len().saturating_sub(VSCodeApiFiles.len()),
+				VSCodeAPIFiles.len(),
+				GenVSCode.len().saturating_sub(VSCodeAPIFiles.len()),
 			),
 		},
 		ModuleTree {
@@ -730,7 +730,7 @@ pub fn Fn(LandRoot:&Path, InFlight:&[Flight]) -> Result<Ledger, String> {
 		.map(|Each| Each.len())
 		.unwrap_or(0);
 
-	let Generation = JsonValue(LandRoot, GenerationRegistry)?;
+	let Generation = JSONValue(LandRoot, GenerationRegistry)?;
 
 	let GenerationGenerators =
 		Generation.get("Generators").and_then(|Each| Each.as_array());
@@ -781,7 +781,7 @@ pub fn Fn(LandRoot:&Path, InFlight:&[Flight]) -> Result<Ledger, String> {
 		.map(|Each| Each.len())
 		.unwrap_or(0);
 
-	let Exchange = JsonValue(LandRoot, ExchangeGeneration)?;
+	let Exchange = JSONValue(LandRoot, ExchangeGeneration)?;
 
 	let ExchangeCount = |Key:&str| -> usize {
 		Exchange
@@ -792,7 +792,7 @@ pub fn Fn(LandRoot:&Path, InFlight:&[Flight]) -> Result<Ledger, String> {
 			.unwrap_or(0)
 	};
 
-	let CommonDTOValue = JsonValue(LandRoot, CommonDTO)?;
+	let CommonDTOValue = JSONValue(LandRoot, CommonDTO)?;
 
 	let DTOFamilies =
 		CommonDTOValue.get("Families").and_then(|Each| Each.as_array());
@@ -827,7 +827,7 @@ pub fn Fn(LandRoot:&Path, InFlight:&[Flight]) -> Result<Ledger, String> {
 		})
 		.unwrap_or(0);
 
-	let MountainDTOValue = JsonValue(LandRoot, MountainDTO)?;
+	let MountainDTOValue = JSONValue(LandRoot, MountainDTO)?;
 
 	let DTOMapped = MountainDTOValue
 		.get("Mapped")
@@ -1115,12 +1115,12 @@ pub fn Fn(LandRoot:&Path, InFlight:&[Flight]) -> Result<Ledger, String> {
 
 	Pins.insert(
 		String::from("ModuleTree.VSCodeAPI.Implemented"),
-		VSCodeApiFiles.len(),
+		VSCodeAPIFiles.len(),
 	);
 
 	Pins.insert(
 		String::from("ModuleTree.VSCodeAPI.Missing"),
-		GenVSCode.len().saturating_sub(VSCodeApiFiles.len()),
+		GenVSCode.len().saturating_sub(VSCodeAPIFiles.len()),
 	);
 
 	Pins.insert(
@@ -1259,7 +1259,7 @@ pub fn Fn(LandRoot:&Path, InFlight:&[Flight]) -> Result<Ledger, String> {
 		VocabularyRows.len(),
 	);
 
-	Pins.insert(String::from("Tile.VSCodeAPI.Files"), VSCodeApiFiles.len());
+	Pins.insert(String::from("Tile.VSCodeAPI.Files"), VSCodeAPIFiles.len());
 
 	Pins.insert(String::from("Tile.ExtHostRPC.Files"), ExtHostFiles.len());
 
@@ -1455,7 +1455,7 @@ pub fn Fn(LandRoot:&Path, InFlight:&[Flight]) -> Result<Ledger, String> {
 
 			Kind:String::from("WaterGenerated"),
 
-			Path:String::from(Rpc),
+			Path:String::from(RPC),
 
 			Rows:Handlers.len(),
 
@@ -1835,7 +1835,7 @@ pub fn Fn(LandRoot:&Path, InFlight:&[Flight]) -> Result<Ledger, String> {
 				"Element/Mountain/Configuration/Source/Library.rs",
 			),
 
-			Rows:VSCodeApiFiles.len(),
+			Rows:VSCodeAPIFiles.len(),
 
 			DerivedFrom:vec![
 				String::from("Element/Mountain/Configuration/Source/VSCodeAPI"),
@@ -1849,8 +1849,8 @@ pub fn Fn(LandRoot:&Path, InFlight:&[Flight]) -> Result<Ledger, String> {
 			Status:format!(
 				"Applied (procedural ModuleTree derivation, SurfaceRows dedup); {} implemented, {} unique \
 				 missing (NATIVE duplicates excluded)",
-				VSCodeApiFiles.len(),
-				GenVSCode.len().saturating_sub(VSCodeApiFiles.len()),
+				VSCodeAPIFiles.len(),
+				GenVSCode.len().saturating_sub(VSCodeAPIFiles.len()),
 			),
 		},
 		Candidate {
@@ -1933,7 +1933,7 @@ pub fn Fn(LandRoot:&Path, InFlight:&[Flight]) -> Result<Ledger, String> {
 				"Candidate; still hand-authored; {} = {} VSCodeAPI files + {} \
 				 ExtHostRPC method tile; override Native rows {} are a subset",
 				Tiles,
-				VSCodeApiFiles.len(),
+				VSCodeAPIFiles.len(),
 				ExtHostFiles.len(),
 				OverrideNative,
 			),
@@ -2436,28 +2436,28 @@ pub fn Fn(LandRoot:&Path, InFlight:&[Flight]) -> Result<Ledger, String> {
 		.map(|Each| Each.ID.clone())
 		.collect();
 
-	let VscodeNative = Effective
+	let VSCodeNative = Effective
 		.iter()
 		.filter(|(Surface, (Provider, ..))| {
 			Surface.starts_with("VSCodeAPI/") && Provider.as_str() == "Native"
 		})
 		.count();
 
-	let VscodeRelay = Effective
+	let VSCodeRelay = Effective
 		.iter()
 		.filter(|(Surface, (Provider, ..))| {
 			Surface.starts_with("VSCodeAPI/") && Provider.as_str() == "Relay"
 		})
 		.count();
 
-	let VscodeDiscard = Effective
+	let VSCodeDiscard = Effective
 		.iter()
 		.filter(|(Surface, (Provider, ..))| {
 			Surface.starts_with("VSCodeAPI/") && Provider.as_str() == "Discard"
 		})
 		.count();
 
-	let VscodePassthrough = Effective
+	let VSCodePassthrough = Effective
 		.iter()
 		.filter(|(Surface, (Provider, ..))| {
 			Surface.starts_with("VSCodeAPI/")
@@ -2465,7 +2465,7 @@ pub fn Fn(LandRoot:&Path, InFlight:&[Flight]) -> Result<Ledger, String> {
 		})
 		.count();
 
-	let VscodeImplOverride = VSCodeApiFiles
+	let VSCodeImplOverride = VSCodeAPIFiles
 		.iter()
 		.filter(|Surface| {
 			Effective
@@ -2475,7 +2475,7 @@ pub fn Fn(LandRoot:&Path, InFlight:&[Flight]) -> Result<Ledger, String> {
 		})
 		.count();
 
-	let VscodeImplNative = VSCodeApiFiles
+	let VSCodeImplNative = VSCodeAPIFiles
 		.iter()
 		.filter(|Surface| {
 			Effective
@@ -2485,7 +2485,7 @@ pub fn Fn(LandRoot:&Path, InFlight:&[Flight]) -> Result<Ledger, String> {
 		})
 		.count();
 
-	let VscodeImplRelay = VSCodeApiFiles
+	let VSCodeImplRelay = VSCodeAPIFiles
 		.iter()
 		.filter(|Surface| {
 			Effective
@@ -2503,18 +2503,18 @@ pub fn Fn(LandRoot:&Path, InFlight:&[Flight]) -> Result<Ledger, String> {
 			.count(),
 	);
 
-	Pins.insert(String::from("Water.Surfaces.VSCodeAPI.Native"), VscodeNative);
+	Pins.insert(String::from("Water.Surfaces.VSCodeAPI.Native"), VSCodeNative);
 
-	Pins.insert(String::from("Water.Surfaces.VSCodeAPI.Relay"), VscodeRelay);
+	Pins.insert(String::from("Water.Surfaces.VSCodeAPI.Relay"), VSCodeRelay);
 
 	Pins.insert(
 		String::from("Water.Surfaces.VSCodeAPI.Discard"),
-		VscodeDiscard,
+		VSCodeDiscard,
 	);
 
 	Pins.insert(
 		String::from("Water.Surfaces.VSCodeAPI.Passthrough"),
-		VscodePassthrough,
+		VSCodePassthrough,
 	);
 
 	Pins.insert(
@@ -2903,7 +2903,7 @@ pub fn Fn(LandRoot:&Path, InFlight:&[Flight]) -> Result<Ledger, String> {
 				OverrideRelay,
 				OverridePassthrough,
 				Tiles,
-				VSCodeApiFiles.len(),
+				VSCodeAPIFiles.len(),
 			),
 			format!(
 				"Cross-checked Route counts: {} valid rows of {} total, {} \
@@ -2964,15 +2964,15 @@ pub fn Fn(LandRoot:&Path, InFlight:&[Flight]) -> Result<Ledger, String> {
 				 / {} Relay / {} Discard / {} Passthrough, of which {} Relay \
 				 rows are shadowed, so dispatched VSCodeAPI is {} Native / {} \
 				 Relay / {} Discard / {} Passthrough.",
-				VscodeNative,
-				VscodeRelay,
-				VscodeDiscard,
-				VscodePassthrough,
+				VSCodeNative,
+				VSCodeRelay,
+				VSCodeDiscard,
+				VSCodePassthrough,
 				ShadowedRelay,
-				VscodeNative + ShadowedRelay,
-				VscodeRelay.saturating_sub(ShadowedRelay),
-				VscodeDiscard,
-				VscodePassthrough,
+				VSCodeNative + ShadowedRelay,
+				VSCodeRelay.saturating_sub(ShadowedRelay),
+				VSCodeDiscard,
+				VSCodePassthrough,
 			),
 			format!(
 				"Finding 3 fixed: {} Channel wires = {} HandlerRegistry-backed \
@@ -3008,10 +3008,10 @@ pub fn Fn(LandRoot:&Path, InFlight:&[Flight]) -> Result<Ledger, String> {
 					.keys()
 					.filter(|Surface| Surface.starts_with("VSCodeAPI/"))
 					.count(),
-				VscodeNative,
-				VscodeRelay,
-				VscodeDiscard,
-				VscodePassthrough,
+				VSCodeNative,
+				VSCodeRelay,
+				VSCodeDiscard,
+				VSCodePassthrough,
 				GenExtHost.len(),
 				Gaps.len(),
 			),
@@ -3026,14 +3026,14 @@ pub fn Fn(LandRoot:&Path, InFlight:&[Flight]) -> Result<Ledger, String> {
 				 Relay (shadowed) + {} generated Native \
 				 (workspace/getConfiguration); TILES {} = {} VSCodeAPI + {} \
 				 ExtHostRPC method tile; unique tile-missing {}.",
-				VSCodeApiFiles.len(),
-				VscodeImplNative,
-				VscodeImplRelay,
-				VSCodeApiFiles.len().saturating_sub(VscodeImplOverride),
+				VSCodeAPIFiles.len(),
+				VSCodeImplNative,
+				VSCodeImplRelay,
+				VSCodeAPIFiles.len().saturating_sub(VSCodeImplOverride),
 				Tiles,
-				VSCodeApiFiles.len(),
+				VSCodeAPIFiles.len(),
 				ExtHostFiles.len(),
-				GenVSCode.len().saturating_sub(VSCodeApiFiles.len()),
+				GenVSCode.len().saturating_sub(VSCodeAPIFiles.len()),
 			),
 			format!(
 				"Route counts: {} valid rows of {} total, {} invalid; {} \
@@ -3269,14 +3269,14 @@ use crate::Derive::Implementation::{
 			OverrideSurfaces::Const as OverrideSurfaces,
 			Route::Const as Route,
 			RouteRecord::Const as RouteRecord,
-			Rpc::Const as Rpc,
+			RPC::Const as RPC,
 			WaterSummary::Const as WaterSummary,
 		},
 	},
 	Read::{
-		Json::Fn as Json,
-		JsonArray::Fn as JsonArray,
-		JsonValue::Fn as JsonValue,
+		JSON::Fn as JSON,
+		JSONArray::Fn as JSONArray,
+		JSONValue::Fn as JSONValue,
 		Quoted::Fn as Quoted,
 		Read::Fn as Read,
 		Section::Fn as Section,

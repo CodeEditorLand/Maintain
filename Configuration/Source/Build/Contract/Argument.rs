@@ -86,7 +86,7 @@ pub struct Struct {
 	)]
 	pub Compiler:Option<String>,
 
-	/// The Cargo features the tier selection produced.
+	/// The Cargo features the route profile and tier selection produced.
 	#[arg(long = "CargoFeatures", env = CargoFeaturesEnvironmentVariable, aliases = ["cargofeatures", "cargo-features"])]
 	pub CargoFeatures:Option<String>,
 

@@ -37,8 +37,8 @@
 #[path = "Extract/Fn.rs"]
 pub mod Fn;
 
-#[path = "Extract/Json.rs"]
-pub mod Json;
+#[path = "Extract/JSON.rs"]
+pub mod JSON;
 
 #[path = "Extract/Parse.rs"]
 pub mod Parse;

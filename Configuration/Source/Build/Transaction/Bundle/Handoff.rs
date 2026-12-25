@@ -10,4 +10,4 @@ pub mod Validate_Manifest;
 
 pub mod Safe_Relative;
 
-pub mod Safe_Url_Path;
+pub mod Safe_URL_Path;

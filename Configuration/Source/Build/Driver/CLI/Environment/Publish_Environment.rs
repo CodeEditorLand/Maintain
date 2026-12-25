@@ -80,7 +80,7 @@ pub(crate) fn Fn(
 			Common::Build::Increment::Resolve::Fn(&Env),
 			Common::Build::Dev::Provider::Resolve::Fn(&Env),
 			Common::Build::Dev::Tracking::Track::Fn(&Env),
-			Common::Build::Define::Json::Fn(&Env),
+			Common::Build::Define::JSON::Fn(&Env),
 		)
 	};
 

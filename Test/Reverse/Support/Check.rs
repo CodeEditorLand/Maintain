@@ -31,7 +31,7 @@ pub(crate) fn Fn(Rows:&[Reverse::Project::Route::Struct::Struct]) {
 		assert!(!Each.Family.is_empty(), "{} empty family", Each.Key);
 
 		assert_eq!(
-			Each.HandlerId,
+			Each.HandlerID,
 			format!("Reverse.ts#{}", Each.Key),
 			"{} handler id",
 			Each.Key

@@ -17,7 +17,7 @@
 //!   through `Eliminate::Stage::Emit::Write`.
 //! - `MUST` derive every row from an existing table or fact; the ledger holds
 //!   no surface list of its own (mechanism: `Table`, `Claims`, `Wires`,
-//!   `JsonArray`, `Json`).
+//!   `JSONArray`, `JSON`).
 //! - `MUST` merge overrides by surface so one surface has one effective row;
 //!   the override provider wins and the stage records `Authored` (mechanism:
 //!   the `Effective` map insertion order).

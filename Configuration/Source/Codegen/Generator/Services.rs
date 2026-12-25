@@ -13,7 +13,7 @@
 //!   fact tree (or the legacy store when enabled).
 //! - `Check::Validate::Fn(Manifest, Services, Schemas) -> Result<(), String>`:
 //!   every interface/bag row names one unique row; every fact reference
-//!   resolves by ID, module, line and `SourceSha256`; every non-empty
+//!   resolves by ID, module, line and `SourceSHA256`; every non-empty
 //!   `FactMember` exists in its upstream schema; no interface or bag key
 //!   repeats.
 //! - `Render::Fn(Manifest) -> Type<String>`: emit the exact `Services.d.ts`

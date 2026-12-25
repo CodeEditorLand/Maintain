@@ -188,6 +188,8 @@ pub fn Fn(Verb:Option<Enum>) -> Type<()> {
 			Template::Fn(DryRun, Check, Out)
 		},
 
+		Some(Enum::Manual { DryRun, Check }) => Manual::Fn(DryRun, Check),
+
 		Some(Enum::Derive {
 			Source,
 			Out,
@@ -275,6 +277,7 @@ use crate::{
 				Format,
 				Icon,
 				Implementation,
+				Manual,
 				Substitute,
 				Template,
 				TypeCheck,

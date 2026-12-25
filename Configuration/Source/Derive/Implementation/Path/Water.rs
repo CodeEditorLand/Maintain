@@ -3,7 +3,7 @@
 //! ## Contract
 //!
 //! - `Schema index`: declares `GeneratedSurfaces`, `OverrideSurfaces`, `Route`,
-//!   `RouteRecord`, `Rpc`, `WaterSummary`.
+//!   `RouteRecord`, `RPC`, `WaterSummary`.
 //!
 //! ## Limits
 //!
@@ -21,8 +21,8 @@ pub mod Route;
 #[path = "Water/RouteRecord.rs"]
 pub mod RouteRecord;
 
-#[path = "Water/Rpc.rs"]
-pub mod Rpc;
+#[path = "Water/RPC.rs"]
+pub mod RPC;
 
 #[path = "Water/WaterSummary.rs"]
 pub mod WaterSummary;

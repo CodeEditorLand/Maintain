@@ -25,7 +25,7 @@ pub(crate) struct Struct {
 	pub(crate) Proxy:String,
 
 	/// The handler id.
-	pub(crate) HandlerId:String,
+	pub(crate) HandlerID:String,
 
 	/// The evidence source.
 	pub(crate) Source:String,

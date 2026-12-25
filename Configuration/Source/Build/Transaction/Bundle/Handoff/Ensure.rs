@@ -26,10 +26,10 @@ pub fn Fn(
 	}
 
 	let Request_Rel =
-		format!("Element/Rest/Target/Bundle/request-{}.json", Plan.BuildId);
+		format!("Element/Rest/Target/Bundle/request-{}.json", Plan.BuildID);
 
 	let Out_Rel =
-		format!("Element/Rest/Target/Bundle/{}/{}", Plan.BuildId, Plan.Variant);
+		format!("Element/Rest/Target/Bundle/{}/{}", Plan.BuildID, Plan.Variant);
 
 	let Request_Path = LandRoot.join(&Request_Rel);
 
@@ -38,9 +38,9 @@ pub fn Fn(
 	let Source_Digest = Source_Digest(LandRoot)?;
 
 	let mut Request = Request {
-		Base_Url:Plan.Base.clone(),
+		Base_URL:Plan.Base.clone(),
 
-		Build_Id:Plan.BuildId.clone(),
+		Build_ID:Plan.BuildID.clone(),
 
 		Cache_Key:String::new(),
 
@@ -116,7 +116,7 @@ pub fn Fn(
 	if Code != 0 {
 		return Err(Enum::Refused(format!(
 			"Rest WorkbenchBundle exited {Code} for buildId {}",
-			Plan.BuildId
+			Plan.BuildID
 		)));
 	}
 
@@ -143,7 +143,7 @@ pub fn Fn(
 
 	Environment.insert(
 		String::from("LAND_REST_BUNDLE_BUILD_ID"),
-		Plan.BuildId.clone(),
+		Plan.BuildID.clone(),
 	);
 
 	Environment.insert(String::from("LAND_REST_BUNDLE_REQUEST"), Request_Text);
@@ -162,7 +162,7 @@ pub fn Fn(
 	Ok(Handoff {
 		Base:Plan.Base.clone(),
 
-		Build_Id:Plan.BuildId.clone(),
+		Build_ID:Plan.BuildID.clone(),
 
 		Cache_Key:Request.Cache_Key,
 
@@ -200,7 +200,7 @@ use crate::{
 			Handoff::{
 				Cache_Key::Fn as Cache_Key,
 				Safe_Relative::Fn as Safe_Relative,
-				Safe_Url_Path::Fn as Safe_Url_Path,
+				Safe_URL_Path::Fn as Safe_URL_Path,
 				Source_Digest::Fn as Source_Digest,
 				Validate_Manifest::Fn as Validate_Manifest,
 			},

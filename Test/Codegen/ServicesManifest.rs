@@ -8,7 +8,7 @@
 //!   exactly the `CelServicesProbe` keys, and the two derived rows
 //!   `CelQuickDiffRegistration` and `ShowMessageRequest`.
 //! - `Manifest_Facts_Resolve`: every interface/bag fact row resolves by ID,
-//!   module, line and `SourceSha256` and every `FactMember` exists in its
+//!   module, line and `SourceSHA256` and every `FactMember` exists in its
 //!   upstream schema.
 //! - `Parity_Gate_Passes`: `Gate::Check::Surface::Services_Parity::Fn` accepts
 //!   the committed pair.

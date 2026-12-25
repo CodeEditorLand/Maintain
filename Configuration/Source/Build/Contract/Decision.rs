@@ -3,7 +3,7 @@
 //! ## Contract
 //!
 //! - `Struct`: the resolved plan row: `Profile`, `Route`, `LandRoute`, `Mode`,
-//!   `Variant`, `Entry`, `Base`, `Shims`, `Overlays`, `BuildId`, `Release`,
+//!   `Variant`, `Entry`, `Base`, `Shims`, `Overlays`, `BuildID`, `Release`,
 //!   `Defines` and `Externals`.
 //! - `Resolve(Profile, Row, Environment) -> Type<Struct>`: resolves the profile
 //!   and Route row into the one plan row. `production`/`release` profiles and
@@ -16,7 +16,7 @@
 //! - `MUST` accept `LandBundleMode` (`bundled` or `modules`) and
 //!   `LandBundleVariant` (`electron`, `browser`, `workbench` or `sessions`) as
 //!   explicit overrides and refuse any other value (mechanism: `Normalize_*`).
-//! - `MUST` derive `Base` as `/RestBundle/<variant>/` and `BuildId` from the
+//! - `MUST` derive `Base` as `/RestBundle/<variant>/` and `BuildID` from the
 //!   plan fields (mechanism: `Base`, `Digest`).
 //! - `Env_Pairs(&Struct)` returns the `LandBundle*` environment pairs the rest
 //!   of the build reads; `MUST` not infer them again from `Pack`/`Boot`.
@@ -67,7 +67,7 @@ pub struct Struct {
 	pub Overlays:Vec<String>,
 
 	/// The deterministic plan build id (`<profile>-<digest12>`).
-	pub BuildId:String,
+	pub BuildID:String,
 
 	/// Whether this profile is a production/release build.
 	pub Release:bool,

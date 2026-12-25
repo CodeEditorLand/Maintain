@@ -12,7 +12,7 @@ pub fn Fn(Wires:&[Wire]) -> TokenStream {
 	}
 
 	let Variants:Vec<Ident> =
-		Wires.iter().map(|Each| format_ident!("{}", Each.AsStr())).collect();
+		Wires.iter().map(|Each| format_ident!("{}", Each.Rust())).collect();
 
 	quote! { vec![#(Common::Transport::Manifest::Entry::Wire::#Variants),*] }
 }

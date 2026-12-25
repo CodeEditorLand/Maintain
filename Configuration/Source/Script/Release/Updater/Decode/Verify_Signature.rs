@@ -14,8 +14,8 @@ pub(crate) fn Fn(Artefact:&Path, Signature:&str, Pubkey:&str) -> Type<()> {
 				))
 			})?;
 
-	let (_, PublicKeyId) =
-		crate::Script::Release::Updater::Decode::Minisign_Key_Id::Fn(
+	let (_, PublicKeyID) =
+		crate::Script::Release::Updater::Decode::Minisign_Key_ID::Fn(
 			&PublicKey,
 		)
 		.ok_or_else(|| {
@@ -35,8 +35,8 @@ pub(crate) fn Fn(Artefact:&Path, Signature:&str, Pubkey:&str) -> Type<()> {
 			))
 		})?;
 
-	let (_, SignatureId) =
-		crate::Script::Release::Updater::Decode::Minisign_Key_Id::Fn(
+	let (_, SignatureID) =
+		crate::Script::Release::Updater::Decode::Minisign_Key_ID::Fn(
 			&SignatureBytes,
 		)
 		.ok_or_else(|| {
@@ -46,7 +46,7 @@ pub(crate) fn Fn(Artefact:&Path, Signature:&str, Pubkey:&str) -> Type<()> {
 			))
 		})?;
 
-	if SignatureId != PublicKeyId {
+	if SignatureID != PublicKeyID {
 		return Err(Enum::Refused(format!(
 			"{} has a .sig made by a different key than binary.updater.pubkey",
 			Artefact.display()

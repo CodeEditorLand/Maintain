@@ -2,8 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(ID, Module, Line, SourceSha256, Actual_Module, Actual_Line,
-//!   Actual_SourceSha256) -> Result<(), String>`: compare a manifest fact
+//! - `Fn(ID, Module, Line, SourceSHA256, Actual_Module, Actual_Line,
+//!   Actual_SourceSHA256) -> Result<(), String>`: compare a manifest fact
 //!   reference's evidence with the fact row.
 //!
 //! ## Limits
@@ -18,13 +18,13 @@ pub fn Fn(
 
 	Line:Option<u32>,
 
-	SourceSha256:&str,
+	SourceSHA256:&str,
 
 	Actual_Module:&str,
 
 	Actual_Line:Option<u32>,
 
-	Actual_SourceSha256:Option<&str>,
+	Actual_SourceSHA256:Option<&str>,
 ) -> Result<(), String> {
 	if Module != Actual_Module {
 		return Err(format!(
@@ -39,12 +39,12 @@ pub fn Fn(
 		));
 	}
 
-	match Actual_SourceSha256 {
-		Some(Value) if Value == SourceSha256 => Ok(()),
+	match Actual_SourceSHA256 {
+		Some(Value) if Value == SourceSHA256 => Ok(()),
 
 		Some(Value) => {
 			Err(format!(
-				"{ID}: SourceSha256 `{SourceSha256}` differs from fact `{Value}`"
+				"{ID}: SourceSha256 `{SourceSHA256}` differs from fact `{Value}`"
 			))
 		},
 

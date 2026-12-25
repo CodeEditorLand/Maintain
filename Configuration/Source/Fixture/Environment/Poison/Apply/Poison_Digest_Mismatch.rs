@@ -12,16 +12,16 @@ pub fn Fn(StorePath:&Path, SourceRoot:&Path) -> Result<(), String> {
 		let mut Rows = Channel_Rows::Fn(Scratch)?;
 
 		let Some(Row) = Rows.iter_mut().find(|Each| {
-			Each.SourceSha256.is_some() && !Each.Module.is_empty()
+			Each.SourceSHA256.is_some() && !Each.Module.is_empty()
 		}) else {
 			return Err(String::from("no channel row carries a source digest"));
 		};
 
 		let Zeroes = "0".repeat(64);
 
-		let Recorded = Row.SourceSha256.clone().unwrap_or_default();
+		let Recorded = Row.SourceSHA256.clone().unwrap_or_default();
 
-		Row.SourceSha256 = Some(match Recorded == Zeroes {
+		Row.SourceSHA256 = Some(match Recorded == Zeroes {
 			true => "1".repeat(64),
 
 			false => Zeroes,

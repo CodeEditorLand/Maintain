@@ -28,7 +28,7 @@
 //! - `Fn` path-derives an ARRT wire for fixtures; `Join` resolves it through a
 //!   `Wires` table built from `Store::Foundation::Vocabulary::IPC` and
 //!   `Common::IPC::Channel` by alphanumeric lower-case name (so
-//!   `LocalPTYCreateProcess` matches `Local_Pty_Create_Process`), trying the
+//!   `LocalPTYCreateProcess` matches `Local_PTY_Create_Process`), trying the
 //!   whole module path and then each shorter suffix, then through the explicit
 //!   `Derive::Handler::Override` table (which wins over a suffix match), and
 //!   refuses a module with neither rather than inventing a path-derived wire.

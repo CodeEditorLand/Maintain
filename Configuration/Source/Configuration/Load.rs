@@ -150,12 +150,12 @@ mod Tests {
 
 		let _ = std::fs::remove_dir_all(&Dir);
 
-		let Vscode = Dir.join(".vscode");
+		let VSCode = Dir.join(".vscode");
 
-		std::fs::create_dir_all(&Vscode).expect("create .vscode");
+		std::fs::create_dir_all(&VSCode).expect("create .vscode");
 
 		std::fs::write(
-			Vscode.join("land-config.json"),
+			VSCode.join("land-config.json"),
 			"{ \"version\": \"2\", \"profiles\": {} }\n",
 		)
 		.expect("write workspace config");

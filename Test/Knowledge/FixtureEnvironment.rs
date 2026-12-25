@@ -8,7 +8,7 @@
 //! - `Baseline`: fixture render twice is byte-identical and every ingested
 //!   `Channel`/`Service` row's provenance resolves under the pinned Editor
 //!   source.
-//! - `Digests_Match`: every recorded `SourceSha256` equals the module file's
+//! - `Digests_Match`: every recorded `SourceSHA256` equals the module file's
 //!   SHA-256.
 //! - `Poison_Store_Row`: a tampered channel row in a scratch copy changes the
 //!   fixture text, and an empty channel id is refused by the store.

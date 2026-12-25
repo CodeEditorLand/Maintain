@@ -1,0 +1,29 @@
+# {{Title}}
+
+{{Icon}}
+
+{{Notice}}
+
+{{Nav}}
+
+{{Lead}}
+
+## When to use this build
+
+Use this for packaged release builds with the embedded workbench and Cocoon.
+
+This profile selects the **{{Preset}}** preset and resolves to the `{{Variant}}` shell with the **{{IconLabel}}** icon (`{{IconKey}}`). Its shell default flavor list is {{DefaultFlavor}}, while this profile-only build uses the resolved environment recorded below. It builds with the `{{CargoProfile}}` Cargo profile and the `{{Product}}` Rest product.
+
+## How this build operates
+
+{{OperatingConditions}}
+
+{{Tables}}
+
+## Build and launch
+
+{{BuildCommands}}
+
+{{Launch}}
+
+{{Related}}

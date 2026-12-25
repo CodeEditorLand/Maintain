@@ -36,7 +36,7 @@ pub struct Struct {
 	/// The generated outputs: a path or a `path#Section` slice.
 	pub Outputs:Vec<String>,
 
-	/// Renderer kind: `tsrs`, `Template`, `Quote`, `Serde`, `Json` or `Raw`.
+	/// Renderer kind: `tsrs`, `Template`, `Quote`, `Serde`, `JSON` or `Raw`.
 	pub Renderer:String,
 
 	/// The generator's write effect.

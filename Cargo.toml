@@ -365,3 +365,7 @@ path = "Test/Codegen/DTOGenerator.rs"
 [[test]]
 name = "DTOParity"
 path = "Test/Codegen/DTOParity.rs"
+
+[[test]]
+name = "Manual"
+path = "Test/Manual.rs"

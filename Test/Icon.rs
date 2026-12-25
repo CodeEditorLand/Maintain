@@ -2,7 +2,7 @@
 
 use std::path::Path;
 
-use LibraryMaintain::Icon::{Raster, Set, Svg, Variant};
+use LibraryMaintain::Icon::{Raster, Set, SVG, Variant};
 
 fn source() -> std::path::PathBuf {
 	Path::new(env!("CARGO_MANIFEST_DIR"))
@@ -41,12 +41,12 @@ fn flavours_select_distinct_icon_variants() {
 fn one_svg_renders_the_variant_accent() {
 	let text = std::fs::read_to_string(source()).expect("app icon source");
 
-	let rust = Svg::Render(&text, Variant::Enum::RustOnly).expect("rust SVG");
+	let rust = SVG::Render(&text, Variant::Enum::RustOnly).expect("rust SVG");
 
 	assert!(rust.contains("#CE422B"));
 
 	assert!(
-		Svg::Render(&text, Variant::Enum::NodeFirst)
+		SVG::Render(&text, Variant::Enum::NodeFirst)
 			.expect("node SVG")
 			.contains("#68A063")
 	);
@@ -88,9 +88,9 @@ fn embedded_presets_select_the_embedded_icon_variant() {
 fn embedded_mark_is_dark() {
 	let text = std::fs::read_to_string(source()).expect("app icon source");
 
-	let embedded = Svg::Render(&text, Variant::Enum::Embedded).expect("embedded SVG");
+	let embedded = SVG::Render(&text, Variant::Enum::Embedded).expect("embedded SVG");
 
-	let bundled = Svg::Render(&text, Variant::Enum::Bundled).expect("bundled SVG");
+	let bundled = SVG::Render(&text, Variant::Enum::Bundled).expect("bundled SVG");
 
 	assert!(embedded.contains("fill=\"#111111\""));
 

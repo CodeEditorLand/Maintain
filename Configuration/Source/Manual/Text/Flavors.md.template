@@ -1,0 +1,17 @@
+# {{Title}}
+
+{{Icon}}
+
+{{Notice}}
+
+{{Nav}}
+
+{{Lead}}
+
+## Flavor roles
+
+Flavor overlays change tier routing and packaging defaults. `RustOnly`, `NodeFirst` and `Full` are mutually exclusive tier flavors; `Bundled` is a packaging overlay and can be combined with one of them. `Default` means no overlay is applied.
+
+{{Tables}}
+
+{{Related}}

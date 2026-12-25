@@ -1,0 +1,17 @@
+# {{Title}}
+
+{{Icon}}
+
+{{Notice}}
+
+{{Nav}}
+
+{{Lead}}
+
+## Shell roles
+
+A shell selects the shell page and workbench entry. Its default flavor list is applied when you build through `--Variant` without `--Flavor`; a profile's Route record remains authoritative for the effective `Variant`, `Pack` and `Boot` when a profile is named.
+
+{{Tables}}
+
+{{Related}}

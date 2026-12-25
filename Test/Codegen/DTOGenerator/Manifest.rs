@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Schema index`: declares `FamilyManifestDerivesEveryDto`,
+//! - `Schema index`: declares `FamilyManifestDerivesEveryDTO`,
 //!   `GeneratedOutputsAreFresh`, `GeneratorIsWiredIntoCodegen`,
 //!   `MappedAliasesAreEmitted`.
 //!
@@ -10,8 +10,8 @@
 //!
 //! - Nothing at this level: declaration file; each child owns its own contract.
 
-#[path = "Manifest/FamilyManifestDerivesEveryDto.rs"]
-pub mod FamilyManifestDerivesEveryDto;
+#[path = "Manifest/FamilyManifestDerivesEveryDTO.rs"]
+pub mod FamilyManifestDerivesEveryDTO;
 
 #[path = "Manifest/GeneratedOutputsAreFresh.rs"]
 pub mod GeneratedOutputsAreFresh;

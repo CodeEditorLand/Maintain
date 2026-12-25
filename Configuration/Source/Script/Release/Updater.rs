@@ -71,7 +71,7 @@
 //!
 //! Implementation detail: `Command::Run::Fn`, `Bundle::Version::Fn`,
 //! `Bundle::Bundle_Root::Fn`, `Bundle::Artefacts::Fn`, `Bundle::Platform::Fn`,
-//! `Decode::Decode_Base64::Fn`, `Decode::Minisign_Key_Id::Fn`,
+//! `Decode::Decode_Base64::Fn`, `Decode::Minisign_Key_ID::Fn`,
 //! `Decode::Verify_Signature::Fn`, `Command::NonEmpty::Fn` and
 //! `Command::Setting::Fn` are the steps, used by `Fn` alone.
 

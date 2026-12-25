@@ -12,7 +12,7 @@ pub mod Is_Test;
 
 pub mod Resolves;
 
-pub mod Sha;
+pub mod SHA;
 
 pub mod Fixture;
 

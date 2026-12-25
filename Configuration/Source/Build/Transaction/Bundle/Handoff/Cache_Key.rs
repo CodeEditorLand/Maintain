@@ -4,14 +4,14 @@
 pub(crate) fn Fn(Request:&Request) -> String {
 	let mut Parts:Vec<String> = vec![
 		Request.Schema.clone(),
-		Request.Build_Id.clone(),
+		Request.Build_ID.clone(),
 		Request.Profile.clone(),
 		Request.Route.clone(),
 		Request.Variant.clone(),
 		Request.Mode.clone(),
 		Request.Entry.clone(),
 		Request.Out_Dir.clone(),
-		Request.Base_Url.clone(),
+		Request.Base_URL.clone(),
 		Request.Source_Digest.clone(),
 	];
 
@@ -48,7 +48,7 @@ use crate::{
 			Handoff::{
 				Ensure::Fn as Ensure,
 				Safe_Relative::Fn as Safe_Relative,
-				Safe_Url_Path::Fn as Safe_Url_Path,
+				Safe_URL_Path::Fn as Safe_URL_Path,
 				Source_Digest::Fn as Source_Digest,
 				Validate_Manifest::Fn as Validate_Manifest,
 			},

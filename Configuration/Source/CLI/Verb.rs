@@ -295,6 +295,18 @@ pub enum Enum {
 		Out:Option<std::path::PathBuf>,
 	},
 
+	/// Generate the build manual for every profile, flavor, shell and icon.
+	#[command(name = "Manual")]
+	Manual {
+		/// Print the plan and change nothing.
+		#[arg(long = "DryRun", aliases = ["dryrun", "dry-run"])]
+		DryRun:bool,
+
+		/// Fail when the generated manual differs from the build tables.
+		#[arg(long = "Check", alias = "check")]
+		Check:bool,
+	},
+
 	/// Project one upstream module into the behavioural IR a consumer reads.
 	#[command(name = "Derive")]
 	Derive {

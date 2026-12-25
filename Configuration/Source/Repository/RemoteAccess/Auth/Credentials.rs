@@ -21,7 +21,7 @@
 pub fn Fn() -> git2::RemoteCallbacks<'static> {
 	let mut Callbacks = git2::RemoteCallbacks::new();
 
-	Callbacks.credentials(|_Url, Username, Allowed| {
+	Callbacks.credentials(|_URL, Username, Allowed| {
 		if Allowed.contains(git2::CredentialType::SSH_KEY) {
 			return git2::Cred::ssh_key_from_agent(Username.unwrap_or("git"));
 		}

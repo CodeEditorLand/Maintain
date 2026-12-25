@@ -45,7 +45,7 @@ pub fn Fn(Store:&Path, Facts:&Path) -> Result<usize, String> {
 
 			Side:Each.Side.clone(),
 
-			SourceSha256:None,
+			SourceSHA256:None,
 
 			Symbol:Each.Symbol.clone(),
 

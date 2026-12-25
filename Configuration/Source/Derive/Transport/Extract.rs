@@ -6,10 +6,10 @@
 //!   FunctionName, WireName, File, Module }` rows.
 //! - `Reverse(LandRoot)`: reads the `ReverseRoutes` array of
 //!   `Generated/ReverseRoutes.ts` into `Reverse { Key, Kind, Shape, Proxy,
-//!   Family, HandlerId, Source }` rows through the OXC parser, never by text
+//!   Family, HandlerID, Source }` rows through the OXC parser, never by text
 //!   scanning.
-//! - `WaterRpc(LandRoot)`: reads `HANDLERS`, `METHODS`, `DISPATCH` and `GAPS`
-//!   from the generated `Water/RPC.rs` through `syn` into `RpcRow` rows.
+//! - `WaterRPC(LandRoot)`: reads `HANDLERS`, `METHODS`, `DISPATCH` and `GAPS`
+//!   from the generated `Water/RPC.rs` through `syn` into `RPCRow` rows.
 //! - `WaterRoute(LandRoot)`: reads `ROUTES` from the generated `Water/Route.rs`
 //!   through `syn` into `RouteRow { ID, Kind, Transport, Route }` rows.
 //! - `VineShapes(LandRoot)`: reads the `HANDLERS` shapes of Vine's generated
@@ -25,7 +25,7 @@
 //!
 //! - Reads only the named constants and arrays; a differently named table is
 //!   refused, never guessed.
-//! - `WaterRpc` keeps the string cells only; numeric or computed fields are
+//! - `WaterRPC` keeps the string cells only; numeric or computed fields are
 //!   ignored.
 //! - `ProtoShapes` reads `rpc` declarations line by line; a computed or
 //!   multi-line rpc name is not supported (the generated proto never emits

@@ -1,0 +1,39 @@
+# {{Title}}
+
+{{Icon}}
+
+{{Notice}}
+
+{{Nav}}
+
+{{Lead}}
+
+## When to use this flavor
+
+Use RustOnly when every routable subsystem should stay in Mountain and you want no Node fallback. It is the natural choice for the Mountain shell and for verifying Rust-native paths.
+
+{{Summary}}
+
+This flavor uses the **{{IconLabel}}** icon (`{{IconKey}}`). It is the default for {{DefaultShellsCount}} shell entries and is included in the shell default of {{ProfilesCount}} profile entries. The overlay and resolved tier tables below show exactly what changes.
+
+{{Tables}}
+
+## How to select it
+
+{{SelectCommands}}
+
+{{SelectNote}}
+
+## Operating behavior
+
+{{OperatingBehavior}}
+
+## Shells that default to this flavor
+
+{{DefaultShellList}}
+
+## Profiles whose shell default includes this flavor
+
+{{ProfilesUsingFlavor}}
+
+{{Related}}

@@ -1,0 +1,39 @@
+# {{Title}}
+
+{{Icon}}
+
+{{Notice}}
+
+{{Nav}}
+
+{{Lead}}
+
+## When to use this flavor
+
+Use NodeFirst when every routable subsystem should use Cocoon's Node.js waterfall. It is the natural choice for Node and server routes and for isolating Node-side behavior.
+
+{{Summary}}
+
+This flavor uses the **{{IconLabel}}** icon (`{{IconKey}}`). It is the default for {{DefaultShellsCount}} shell entries and is included in the shell default of {{ProfilesCount}} profile entries. The overlay and resolved tier tables below show exactly what changes.
+
+{{Tables}}
+
+## How to select it
+
+{{SelectCommands}}
+
+{{SelectNote}}
+
+## Operating behavior
+
+{{OperatingBehavior}}
+
+## Shells that default to this flavor
+
+{{DefaultShellList}}
+
+## Profiles whose shell default includes this flavor
+
+{{ProfilesUsingFlavor}}
+
+{{Related}}

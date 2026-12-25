@@ -1,8 +1,8 @@
 //! # Test::Codegen::TransportManifest::Support::Water: The 172/1037/565/3 Water RPC tables.
 
 /// The 172/1037/565/3 Water RPC tables.
-pub(crate) fn Fn() -> Extract::Record::WaterRpc::Struct {
-	Extract::Entry::WaterRpc::Fn(&crate::Support::Root::Fn())
+pub(crate) fn Fn() -> Extract::Record::WaterRPC::Struct {
+	Extract::Entry::WaterRPC::Fn(&crate::Support::Root::Fn())
 		.expect("water rpc tables")
 }
 
@@ -13,7 +13,7 @@ use std::{
 };
 
 use Common::{
-	IPC::{Channel as IpcChannel, SkyEvent as IpcSkyEvent},
+	IPC::{Channel as IPCChannel, SkyEvent as IPCSkyEvent},
 	Transport::Manifest::{
 		Entry::{ChannelKind, Kind, ShapeSource},
 		Lookup,

@@ -1,15 +1,15 @@
-//! # Console::Dispatch::Key::Eval: the value behind a key: Element[/family] or Family/Id
+//! # Console::Dispatch::Key::Eval: the value behind a key: Element[/family] or Family/ID
 //!
 //! ## Contract
 //!
 //! - `Fn(<Path>, <Words>, <Watched>) -> Result<(), String>`: the `eval` Console
-//!   command: the value behind a key: Element[/family] or Family/Id.
+//!   command: the value behind a key: Element[/family] or Family/ID.
 //!
 //! ## Limits
 //!
 //! - Owns one Console command arm; the dispatcher is `Console::Dispatch::Fn`.
 
-/// The value behind a key: Element[/family] or Family/Id.
+/// The value behind a key: Element[/family] or Family/ID.
 pub(crate) fn Fn(
 	Path:&Path,
 

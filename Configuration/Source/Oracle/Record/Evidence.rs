@@ -19,7 +19,8 @@ pub struct Struct {
 	pub Path:String,
 
 	/// SHA-256 of the whole source file.
-	pub SourceSha256:String,
+	#[serde(rename = "SourceSha256")]
+	pub SourceSHA256:String,
 
 	/// Start byte offset of the declaration span.
 	pub StartByte:u32,
@@ -34,7 +35,8 @@ pub struct Struct {
 	pub EndLine:u32,
 
 	/// SHA-256 of the exact bytes in the span.
-	pub SpanSha256:String,
+	#[serde(rename = "SpanSha256")]
+	pub SpanSHA256:String,
 }
 
 use serde::Serialize;
