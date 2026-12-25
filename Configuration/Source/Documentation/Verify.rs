@@ -114,7 +114,7 @@ pub fn Fn(LandRoot:&Path, Targets:&[Scope::Struct]) -> Type<()> {
 
 use std::path::Path;
 
-use ::Evidential::Record::Word::Enum::Enum as Word;
+use Evidential::Record::Word::Enum::Enum as Word;
 
 use crate::{
 	Documentation::{Policy, Scope, Tree},

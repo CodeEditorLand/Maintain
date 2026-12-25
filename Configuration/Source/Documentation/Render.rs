@@ -123,7 +123,7 @@ pub fn Fn(LandRoot:&Path, Targets:&[Scope::Struct], DryRun:bool) -> Type<()> {
 
 use std::{path::Path, sync::Arc};
 
-use ::Evidential::Record::Word::Enum::Enum as Word;
+use Evidential::Record::Word::Enum::Enum as Word;
 
 use crate::{
 	Documentation::{Header, Scope, Tree},

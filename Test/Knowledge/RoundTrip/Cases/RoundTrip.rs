@@ -23,7 +23,7 @@ fn Fn() {
 	let Bytes = serde_json::to_vec(&Each).expect("the record is serialisable");
 
 	assert_eq!(
-		Identity::Fn::Fn(Profile::Enum::Declared, &Each)
+		LibraryMaintain::Knowledge::Identity::Fn::Fn(Profile::Enum::Declared, &Each)
 			.Text()
 			.to_string()
 			.len(),
@@ -71,6 +71,6 @@ fn Fn() {
 
 use std::path::PathBuf;
 
-use ::Identity::Profile;
-use LibraryMaintain::Knowledge::{Database, Identity, Reader, Record, Scope};
+use Identity::Profile;
+use LibraryMaintain::Knowledge::{Database, Reader, Record, Scope};
 use Tabular::Storage::Table;

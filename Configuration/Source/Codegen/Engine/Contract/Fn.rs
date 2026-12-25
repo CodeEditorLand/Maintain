@@ -57,7 +57,10 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> Type<bool> {
 	let Bytes = serde_json::to_vec(&Record)
 		.map_err(|Each| Enum::Refused(format!("operation record: {Each}")))?;
 
-	let Key = Identity::Fn(Profile::Enum::Declared, &Record).Text().to_string();
+	let Key =
+		crate::Derive::IPC::Identity::Fn(Profile::Enum::Declared, &Record)
+			.Text()
+			.to_string();
 
 	let Metadata = Record::Metadata::Type {
 		Derivation:"Codegen::Engine::Contract".to_string(),
@@ -198,10 +201,10 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> Type<bool> {
 use std::path::Path;
 
 use Tabular::Storage::Table;
-use ::Identity::{Digest, Profile};
+use Identity::{Digest, Profile};
 
 use crate::{
-	Derive::IPC::{Extract, Identity, Project::Operation::Struct as Operation},
+	Derive::IPC::{Extract, Project::Operation::Struct as Operation},
 	Knowledge::{Database, Export, ReadOnly, Record, Scope},
 	Runtime::Error::{Enum, Result::Type},
 };

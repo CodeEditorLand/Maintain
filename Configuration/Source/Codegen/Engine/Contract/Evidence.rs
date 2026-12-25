@@ -47,7 +47,7 @@ pub fn Fn(
 
 use std::path::Path;
 
-use ::Identity::Digest;
+use Identity::Digest;
 
 use crate::{
 	Derive::IPC::Project::Operation::Struct as Operation,

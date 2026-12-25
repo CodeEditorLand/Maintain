@@ -21,6 +21,6 @@ fn Fn() {
 
 use std::path::PathBuf;
 
-use ::Identity::Profile;
-use LibraryMaintain::Knowledge::{Database, Identity, Reader, Record, Scope};
+use Identity::Profile;
+use LibraryMaintain::Knowledge::{Database, Reader, Record, Scope};
 use Tabular::Storage::Table;

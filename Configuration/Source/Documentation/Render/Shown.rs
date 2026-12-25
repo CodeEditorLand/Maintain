@@ -44,6 +44,6 @@ pub fn Fn(
 	(Rendered, Failed)
 }
 
-use ::Evidential::Record::Word::Enum::Enum as Word;
+use Evidential::Record::Word::Enum::Enum as Word;
 
 use crate::Runtime::Report;
