@@ -12,7 +12,9 @@
 /// Record every object-literal binding in a variable statement.
 pub(crate) fn Fn(
 	Sheet:&Sheet,
+
 	Report:&mut Report,
+
 	Statement:&VariableDeclaration,
 ) {
 	for Each in &Statement.declarations {
@@ -103,11 +105,15 @@ use oxc_ast::ast::{
 };
 use oxc_span::GetSpan;
 
-use crate::Oracle::Build::ProxyOf::Fn as ProxyOf;
-use crate::Oracle::Module::Sheet::Struct as Sheet;
-use crate::Oracle::Record::Coverage::Enum as Coverage;
-use crate::Oracle::Record::Declaration::Struct as Declaration;
-use crate::Oracle::Record::Kind::Enum as Kind;
-use crate::Oracle::Record::Member::Struct as Member;
-use crate::Oracle::Record::MemberKind::Enum as MemberKind;
-use crate::Oracle::Record::Report::Struct as Report;
+use crate::Oracle::{
+	Build::ProxyOf::Fn as ProxyOf,
+	Module::Sheet::Struct as Sheet,
+	Record::{
+		Coverage::Enum as Coverage,
+		Declaration::Struct as Declaration,
+		Kind::Enum as Kind,
+		Member::Struct as Member,
+		MemberKind::Enum as MemberKind,
+		Report::Struct as Report,
+	},
+};

@@ -12,8 +12,11 @@
 /// Write the metadata and the receipt into one database.
 pub(in crate::Knowledge) fn Fn(
 	Export:&Path,
+
 	Key:&str,
+
 	Bytes:&[u8],
+
 	MetadataBytes:&[u8],
 ) -> Type<()> {
 	match Export.parent() {
@@ -25,7 +28,11 @@ pub(in crate::Knowledge) fn Fn(
 	}
 
 	Database::Type::Fn(Export)?.Publish(&[
-		(Table::Foundation::Identity::Metadata::Const, Table::Foundation::Identity::MetadataKey::Const, MetadataBytes),
+		(
+			Table::Foundation::Identity::Metadata::Const,
+			Table::Foundation::Identity::MetadataKey::Const,
+			MetadataBytes,
+		),
 		(Table::Structure::Record::Receipt::Const, Key, Bytes),
 	])?;
 
@@ -36,5 +43,7 @@ use std::path::Path;
 
 use Tabular::Storage::Table;
 
-use crate::Knowledge::Database;
-use crate::Runtime::Error::{Enum, Result::Type};
+use crate::{
+	Knowledge::Database,
+	Runtime::Error::{Enum, Result::Type},
+};

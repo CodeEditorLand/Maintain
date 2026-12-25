@@ -6,7 +6,8 @@
 //!
 //! ## Limits
 //!
-//! - One leaf of `Format::Model::Run`; the parent module owns the shared contract.
+//! - One leaf of `Format::Model::Run`; the parent module owns the shared
+//!   contract.
 
 /// Run every pass that writes in Rust, one file at a time.
 ///
@@ -42,7 +43,10 @@ pub fn Fn(Targets:&[Target::Struct]) -> Type<Vec<Outcome::Struct>> {
 					Kind::Enum::Rust => {
 						let Sorted = Keys::Rust::Fn(Each)?;
 
-						Ok(Some(crate::Format::Model::Run::Merge::Fn(Sorted, Blank::Rust::Fn(Each)?)))
+						Ok(Some(crate::Format::Model::Run::Merge::Fn(
+							Sorted,
+							Blank::Rust::Fn(Each)?,
+						)))
 					},
 
 					Kind::Enum::Prettier => {
@@ -53,7 +57,11 @@ pub fn Fn(Targets:&[Target::Struct]) -> Type<Vec<Outcome::Struct>> {
 								let Sorted = Keys::TypeScript::Fn(Each)?;
 
 								Ok(Some(match Blanked {
-									Some(Blanked) => crate::Format::Model::Run::Merge::Fn(Sorted, Blanked),
+									Some(Blanked) => {
+										crate::Format::Model::Run::Merge::Fn(
+											Sorted, Blanked,
+										)
+									},
 
 									None => Sorted,
 								}))

@@ -63,12 +63,13 @@ pub fn Fn(Store:&Path, Cap:u32) -> Result<super::Outcome::Struct, String> {
 		}
 
 		for Producer in &Needed {
-			let Command = super::Command_For::Fn(Producer).ok_or_else(|| {
-				format!(
-					"dispatch: no build command is declared for producer \
+			let Command =
+				super::Command_For::Fn(Producer).ok_or_else(|| {
+					format!(
+						"dispatch: no build command is declared for producer \
 					 `{Producer}`"
-				)
-			})?;
+					)
+				})?;
 
 			let mut Child = std::process::Command::new(
 				crate::Runtime::Shell::Resolve::Program::Fn(),
@@ -77,7 +78,10 @@ pub fn Fn(Store:&Path, Cap:u32) -> Result<super::Outcome::Struct, String> {
 			Child.arg("-c").arg(Command).current_dir(&Root);
 
 			if crate::Runtime::Shell::Resolve::Present::Fn() {
-				Child.env("PATH", crate::Runtime::Shell::Environment::Path::Fn(&[]));
+				Child.env(
+					"PATH",
+					crate::Runtime::Shell::Environment::Path::Fn(&[]),
+				);
 			}
 
 			let Status = Child.status().map_err(|Error| {

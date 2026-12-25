@@ -2,16 +2,17 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(Store, Element, From, Kind, Variant) -> Result<Store::Workflow::Claim::Type,
-//!   String>`: writes one claim record for `(Element, From, Kind, Variant)`
-//!   under its key, creating the store if absent.
+//! - `Fn(Store, Element, From, Kind, Variant) ->
+//!   Result<Store::Workflow::Claim::Type, String>`: writes one claim record for
+//!   `(Element, From, Kind, Variant)` under its key, creating the store if
+//!   absent.
 //! - `MUST` refuse a claim where `Element == From` (mechanism: `Result` returns
 //!   an error).
 //!
 //! ## Limits
 //!
-//! - Does not verify that a producer exists beyond `Store::Runtime::Poll::Fn`'s readiness
-//!   check.
+//! - Does not verify that a producer exists beyond `Store::Runtime::Poll::Fn`'s
+//!   readiness check.
 
 /// Declare one subscription.
 ///

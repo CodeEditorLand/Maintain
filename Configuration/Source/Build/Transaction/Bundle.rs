@@ -38,4 +38,5 @@
 //! Rest invocation, the manifest checks and the explicit environment handoff.
 
 pub mod Contract;
+
 pub mod Handoff;

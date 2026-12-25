@@ -79,11 +79,7 @@ pub(in crate::Query::Exchange) fn Fn<
 				})
 				.map_err(Error)?,
 			),
-			(
-				Receipt,
-				&Identity,
-				&serde_json::to_vec(Record).map_err(Error)?,
-			),
+			(Receipt, &Identity, &serde_json::to_vec(Record).map_err(Error)?),
 		])?;
 
 		drop(Database);
@@ -114,10 +110,7 @@ pub(in crate::Query::Exchange) fn Fn<
 	Ok(Identity)
 }
 
-use std::{
-	path::Path,
-	sync::atomic::Ordering,
-};
+use std::{path::Path, sync::atomic::Ordering};
 
 use serde::Serialize;
 use Tabular::Storage::Table::{
@@ -133,9 +126,8 @@ use crate::{
 	Knowledge::{Database, Record, Scope},
 	Runtime::Error::Result::Type,
 };
-
-use super::super::Contract::{Derivation::Const as Derivation, Error::Fn as Error};
 use super::{
+	super::Contract::{Derivation::Const as Derivation, Error::Fn as Error},
 	File::Fn as File,
 	ReadRecord::Fn as ReadRecord,
 	Seal::Fn as Seal,

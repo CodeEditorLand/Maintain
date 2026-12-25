@@ -3,8 +3,8 @@
 //! ## Contract
 //!
 //! - Declares the `Presentation` children of `Console::Dispatch::Surface`:
-//!   `Position`, `Boundary`, `Inventory`, `Notice`, `Chain`; each is read
-//!   from `Surface/<Child>.rs`.
+//!   `Position`, `Boundary`, `Inventory`, `Notice`, `Chain`; each is read from
+//!   `Surface/<Child>.rs`.
 //!
 //! ## Limits
 //!

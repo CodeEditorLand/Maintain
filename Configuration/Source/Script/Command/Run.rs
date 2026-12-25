@@ -69,9 +69,12 @@ pub fn Fn(
 
 use std::path::Path;
 
-use crate::Runtime::Error::Result::Type;
-use crate::Script::Build::{Capture, Clean, Environment, Marker};
-use crate::Script::Contract::{Action, Verb};
-use crate::Script::Release::{Notarize, Sign, Updater};
-
+use crate::{
+	Runtime::Error::Result::Type,
+	Script::{
+		Build::{Capture, Clean, Environment, Marker},
+		Contract::{Action, Verb},
+		Release::{Notarize, Sign, Updater},
+	},
+};
 use super::Profile;

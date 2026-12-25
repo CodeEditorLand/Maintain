@@ -2,7 +2,9 @@
 //!
 //! ## Contract
 //!
-//! - `Schema index`: declares `Manifest_Check_Requires_Listed_Generated_Files`, `Mountain_Manifest_Is_Audited_Under_Owner_Named_Tree`, `Verification_Debt_Notes_Are_Recorded`.
+//! - `Schema index`: declares `Manifest_Check_Requires_Listed_Generated_Files`,
+//!   `Mountain_Manifest_Is_Audited_Under_Owner_Named_Tree`,
+//!   `Verification_Debt_Notes_Are_Recorded`.
 //!
 //! ## Limits
 //!

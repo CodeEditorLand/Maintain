@@ -7,7 +7,8 @@
 //!
 //! ## Limits
 //!
-//! - Owns one `CLI::Verb::Enum` arm; the dispatcher is `CLI::Run::Contract::Dispatch::Fn`.
+//! - Owns one `CLI::Verb::Enum` arm; the dispatcher is
+//!   `CLI::Run::Contract::Dispatch::Fn`.
 
 /// Export recorded Console sessions as redacted JSONL (one file per session).
 pub fn Fn(

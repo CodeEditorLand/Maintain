@@ -42,14 +42,18 @@ pub fn Fn(Root:&Path, Whole:bool, DryRun:bool) -> Type<()> {
 		crate::Repository::Gitlink::Sync::Pin::Fn(&Target.Path, false, DryRun)?;
 
 		if DryRun {
-			let Synced = crate::Repository::Gitlink::Sync::Sync::Fn(Target, true)?;
+			let Synced =
+				crate::Repository::Gitlink::Sync::Sync::Fn(Target, true)?;
 
 			Report::Detail(Word::Submodule, &[&Target.Name, &Synced]);
 
 			continue;
 		}
 
-		let Saved = crate::Repository::Upkeep::Commit::Save::Record::Pinned::Fn(Target)?;
+		let Saved =
+			crate::Repository::Upkeep::Commit::Save::Record::Pinned::Fn(
+				Target,
+			)?;
 
 		Report::Detail(Word::Save, &[&Target.Name, &Saved]);
 

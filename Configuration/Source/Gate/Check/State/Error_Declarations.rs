@@ -6,7 +6,8 @@
 //!
 //! ## Limits
 //!
-//! - One leaf of `Gate::Check::State`; the parent module owns the shared contract.
+//! - One leaf of `Gate::Check::State`; the parent module owns the shared
+//!   contract.
 
 /// Parse one error declaration and require one row.
 pub fn Fn() -> Result<(), String> {

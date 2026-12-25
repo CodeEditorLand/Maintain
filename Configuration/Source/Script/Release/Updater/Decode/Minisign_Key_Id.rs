@@ -8,9 +8,9 @@
 pub(crate) fn Fn(Decoded:&[u8]) -> Option<([u8; 2], [u8; 8])> {
 	let Raw:Vec<u8> = match std::str::from_utf8(Decoded) {
 		Ok(Text) if Text.contains("untrusted comment:") => {
-			let Line = Text.lines().nth(1)?;
-
-			crate::Script::Release::Updater::Decode::Decode_Base64::Fn(Line)?
+			crate::Script::Release::Updater::Decode::Decode_Base64::Fn(
+				Text.lines().nth(1)?,
+			)?
 		},
 
 		_ => Decoded.to_vec(),

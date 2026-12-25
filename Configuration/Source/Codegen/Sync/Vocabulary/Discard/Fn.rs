@@ -35,23 +35,24 @@ pub fn Fn(LandRoot:&Path) -> Type<super::super::super::Artefact::Struct> {
 
 	// Every file is its own read and parse, so the scan runs on the pool and
 	// the acknowledgement list is merged in walk order before the stable sort.
-	let PerFile:Vec<Vec<Record::Struct>> = crate::Runtime::Pool::Ordered::Fn::Fn(
-		&Paths,
-		|At:&PathBuf| -> Type<Vec<Record::Struct>> {
-			if !matches!(
-				Eliminate::Contract::Language::Of::Fn(At),
-				Some(Eliminate::Contract::Language::Enum::Rust)
-			) {
-				return Ok(Vec::new());
-			}
+	let PerFile:Vec<Vec<Record::Struct>> =
+		crate::Runtime::Pool::Ordered::Fn::Fn(
+			&Paths,
+			|At:&PathBuf| -> Type<Vec<Record::Struct>> {
+				if !matches!(
+					Eliminate::Contract::Language::Of::Fn(At),
+					Some(Eliminate::Contract::Language::Enum::Rust)
+				) {
+					return Ok(Vec::new());
+				}
 
-			crate::Derive::Discard::Extract::Fn::Fn(
-				&super::super::super::Read::Fn(At)?,
-				&super::super::super::Relative::Fn(LandRoot, At),
-			)
-			.map_err(|Each| Enum::Manifest(Each.join("; ")))
-		},
-	)?;
+				crate::Derive::Discard::Extract::Fn::Fn(
+					&super::super::super::Read::Fn(At)?,
+					&super::super::super::Relative::Fn(LandRoot, At),
+				)
+				.map_err(|Each| Enum::Manifest(Each.join("; ")))
+			},
+		)?;
 
 	let mut Found:Vec<Record::Struct> = PerFile.into_iter().flatten().collect();
 

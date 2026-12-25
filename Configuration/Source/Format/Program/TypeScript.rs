@@ -7,11 +7,11 @@
 //!   combined path characters stay under `Budget::Const`.
 //! - `MUST` pass `--ignore-path .prettierignore` on every call (mechanism:
 //!   fixed leading arguments in `Args`).
-//! - `MUST` keep each call's command line under `Budget::Const` characters (mechanism:
-//!   `Chunk::Fn` packs paths until the next would exceed `Budget::Const`). On Windows
-//!   `prettier` resolves to a `.CMD` shim, so the line goes through `cmd.exe`,
-//!   whose limit is 8,191 characters - far below the 32,767 of `CreateProcess`
-//!   that a fixed file count would assume.
+//! - `MUST` keep each call's command line under `Budget::Const` characters
+//!   (mechanism: `Chunk::Fn` packs paths until the next would exceed
+//!   `Budget::Const`). On Windows `prettier` resolves to a `.CMD` shim, so the
+//!   line goes through `cmd.exe`, whose limit is 8,191 characters - far below
+//!   the 32,767 of `CreateProcess` that a fixed file count would assume.
 //! - `MUST NOT` abort on a non-zero exit code: stderr is printed and the next
 //!   batch still runs (mechanism: `match Done.Code` with an empty `0` arm and a
 //!   printing `_` arm).
@@ -28,8 +28,8 @@
 //! Because: one program owns the configured extension set, so splitting by
 //! language would restate the same configuration file in several modules.
 //!
-//! Implementation detail: `Budget::Const` is the per-call path-character budget, used
-//! only by `Chunk::Fn`.
+//! Implementation detail: `Budget::Const` is the per-call path-character
+//! budget, used only by `Chunk::Fn`.
 
 mod Budget;
 
@@ -46,7 +46,8 @@ pub fn Fn(LandRoot:&Path, Paths:&[PathBuf]) -> Type<()> {
 
 	Pool::Blocking::Async::Fn(
 		{
-			let Eliminated:Vec<Vec<PathBuf>> = crate::Format::Program::TypeScript::Chunk::Fn(Paths);
+			let Eliminated:Vec<Vec<PathBuf>> =
+				crate::Format::Program::TypeScript::Chunk::Fn(Paths);
 
 			Eliminated
 		},

@@ -6,10 +6,14 @@
 //!
 //! ## Limits
 //!
-//! - One leaf of `Documentation::Render`; the parent module owns the shared contract.
+//! - One leaf of `Documentation::Render`; the parent module owns the shared
+//!   contract.
 
 /// One tree: its output directory removed, then one build.
-pub fn Fn(LandRoot:&Path, Target:&Scope::Struct) -> Type<crate::Documentation::Render::Outcome::Struct> {
+pub fn Fn(
+	LandRoot:&Path,
+	Target:&Scope::Struct,
+) -> Type<crate::Documentation::Render::Outcome::Struct> {
 	crate::Documentation::Render::Clean::Fn(&Target.Directory)?;
 
 	let Args:[&str; 4] = ["doc", "--no-deps", "--target-dir", Tree::Path];

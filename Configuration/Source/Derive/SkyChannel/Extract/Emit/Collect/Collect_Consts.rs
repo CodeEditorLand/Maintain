@@ -71,6 +71,10 @@ pub(crate) fn Fn(
 
 use bbtree::unsync::BBTreeMap;
 
-use crate::Derive::Channel::Project::Event;
-use crate::Derive::SkyChannel::Extract::Emit::Resolve::Resolve_Expression::Fn as Resolve_Expression;
-use crate::Derive::SkyChannel::Extract::Emit::Target::Enum as Target;
+use crate::Derive::{
+	Channel::Project::Event,
+	SkyChannel::Extract::Emit::{
+		Resolve::Resolve_Expression::Fn as Resolve_Expression,
+		Target::Enum as Target,
+	},
+};

@@ -14,9 +14,7 @@ fn Fn() {
 
 	assert!(Each.Changed, "the rendered text differs from the current");
 
-	let Intent = Each.Commit(false).expect("commit");
-
-	match Intent {
+	match Each.Commit(false).expect("commit") {
 		Effect::Enum::Write { Path, .. } => {
 			assert_eq!(Path, "Out.ts");
 		},

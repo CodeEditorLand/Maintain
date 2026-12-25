@@ -33,7 +33,11 @@ pub(crate) fn Fn(
 	}
 
 	if Ecosystem::Keep::Fn(Kind::Enum::Cargo, Ecosystem)
-		&& !crate::Update::Planning::Plan::Run::Build::Util::Of::Fn(Targets, Kind::Enum::Cargo).is_empty()
+		&& !crate::Update::Planning::Plan::Run::Build::Util::Of::Fn(
+			Targets,
+			Kind::Enum::Cargo,
+		)
+		.is_empty()
 	{
 		let Args = match Frozen {
 			true => vec!["fetch".to_string(), "--locked".to_string()],
@@ -72,7 +76,10 @@ use crate::{
 	Update::{
 		Contract::Ecosystem,
 		Planning::{
-			Plan::{Model::{Action, Intent, Note}, Struct},
+			Plan::{
+				Model::{Action, Intent, Note},
+				Struct,
+			},
 			Refuse,
 			Workspace,
 		},

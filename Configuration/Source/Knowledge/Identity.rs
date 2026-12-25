@@ -2,10 +2,10 @@
 //!
 //! ## Contract
 //!
-//! - `Fn::Fn(Profile, &Metadata::Type) -> Digest::Type`: logical identity of one
-//!   metadata record.
-//! - `Receipt::Fn(Profile, &Receipt::Type) -> Digest::Type`: logical identity of
-//!   one receipt record.
+//! - `Fn::Fn(Profile, &Metadata::Type) -> Digest::Type`: logical identity of
+//!   one metadata record.
+//! - `Receipt::Fn(Profile, &Receipt::Type) -> Digest::Type`: logical identity
+//!   of one receipt record.
 //! - `MUST` derive the domain from `Domain::Name` under the `Knowledge`
 //!   question, `Schema::Type::Current` and the supplied profile, and seal
 //!   through `Identity::Seal`.

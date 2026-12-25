@@ -6,7 +6,8 @@
 //!
 //! ## Limits
 //!
-//! - One leaf of `Fixture::Environment::Cosmetic::Command_Collector`; the parent module owns the shared contract.
+//! - One leaf of `Fixture::Environment::Cosmetic::Command_Collector`; the
+//!   parent module owns the shared contract.
 
 impl<'a> Visit<'a> for Struct<'a> {
 	fn visit_variable_declarator(&mut self, It:&VariableDeclarator<'a>) {
@@ -162,7 +163,6 @@ use oxc_ast::ast::{
 	PropertyKey,
 	VariableDeclarator,
 };
-
 use oxc_ast_visit::{Visit, walk};
 
 use super::Struct;

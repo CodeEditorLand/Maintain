@@ -11,10 +11,12 @@
 //! - `MUST` also wipe `Element/Rest/Target/Microsoft` when `Electron` is `true`
 //!   and the desktop workbench file is absent.
 //! - `MUST NOT` touch anything when `<DryRun>` is true: every step prints and
-//!   returns `Ok(())` (mechanism: the `match DryRun` in `Directory::Remove::Fn`, `Directory::Create::Fn` and
+//!   returns `Ok(())` (mechanism: the `match DryRun` in
+//!   `Directory::Remove::Fn`, `Directory::Create::Fn` and
 //!   `Directory::Write::Fn`).
 //! - Refuses a filesystem failure as `Enum::IO` (mechanism: `map_err` in
-//!   `Directory::Remove::Fn`, `Directory::Create::Fn` and `Directory::Write::Fn`).
+//!   `Directory::Remove::Fn`, `Directory::Create::Fn` and
+//!   `Directory::Write::Fn`).
 //!
 //! ## Limits
 //!
@@ -22,8 +24,8 @@
 //! - Does not delete the output cache for any reason other than a profile
 //!   change or the Electron workbench check.
 //!
-//! Implementation detail: `Directory::Remove::Fn`, `Directory::Create::Fn` and `Directory::Write::Fn` are the three file
-//! steps, used by `Fn` alone.
+//! Implementation detail: `Directory::Remove::Fn`, `Directory::Create::Fn` and
+//! `Directory::Write::Fn` are the three file steps, used by `Fn` alone.
 
 pub mod Directory;
 
@@ -46,11 +48,19 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> Type<()> {
 	if Last != Current {
 		println!("marker	profile	{} -> {}", Last, Current);
 
-		crate::Script::Build::Marker::Directory::Remove::Fn(&LandRoot.join("Element/Rest/Target/Microsoft"), DryRun)?;
+		crate::Script::Build::Marker::Directory::Remove::Fn(
+			&LandRoot.join("Element/Rest/Target/Microsoft"),
+			DryRun,
+		)?;
 
-		crate::Script::Build::Marker::Directory::Create::Fn(&LandRoot.join("Element/Rest/Target"), DryRun)?;
+		crate::Script::Build::Marker::Directory::Create::Fn(
+			&LandRoot.join("Element/Rest/Target"),
+			DryRun,
+		)?;
 
-		crate::Script::Build::Marker::Directory::Write::Fn(&Marker, &Current, DryRun)?;
+		crate::Script::Build::Marker::Directory::Write::Fn(
+			&Marker, &Current, DryRun,
+		)?;
 	}
 
 	if std::env::var("Electron").map(|Each| Each == "true").unwrap_or(false) {
@@ -63,7 +73,10 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> Type<()> {
 		{
 			println!("marker	electron	desktop workbench missing");
 
-			crate::Script::Build::Marker::Directory::Remove::Fn(&LandRoot.join("Element/Rest/Target/Microsoft"), DryRun)?;
+			crate::Script::Build::Marker::Directory::Remove::Fn(
+				&LandRoot.join("Element/Rest/Target/Microsoft"),
+				DryRun,
+			)?;
 		}
 	}
 

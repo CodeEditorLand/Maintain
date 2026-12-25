@@ -41,11 +41,13 @@ pub(crate) fn Fn(
 		.map(|Each| Each.State.clone())
 		.unwrap_or_else(|| String::from("absent"));
 
-	let Flag = Compositional::Cfg::Capability::Capability_Name::Fn(&One.Feature);
+	let Flag =
+		Compositional::Cfg::Capability::Capability_Name::Fn(&One.Feature);
 
-	let Subscribed = M!(Store::Projection::Subscription::Read(&Path) |> Default)
-		.iter()
-		.any(|Each| Each.Consumer == "Cfg" && Each.Detail == Flag);
+	let Subscribed =
+		M!(Store::Projection::Subscription::Read(&Path) |> Default)
+			.iter()
+			.any(|Each| Each.Consumer == "Cfg" && Each.Detail == Flag);
 
 	println!(
 		"{} provided_by={} compiled={} feature={} rail={} flag={} \

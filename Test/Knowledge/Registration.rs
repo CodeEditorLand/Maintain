@@ -2,8 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - `Extract::Fn::Fn(<Text>, "extHost.common.services.ts")`: yields at least 30
-//!   `Singleton` records, including
+//! - `Extract::Fn::Fn(<Text>, "extHost.common.services.ts")`: yields at least
+//!   30 `Singleton` records, including
 //!   `IExtHostCommands`/`ExtHostCommands`/`Eager` and
 //!   `ILoggerService`/`Delayed`.
 //! - `Extract::Receipt::Fn(<Text>, "extHost.common.services.ts")`: reports

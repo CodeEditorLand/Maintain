@@ -2,9 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - `Schema index`: declares `Push` (force-push the branch), `Retire`
-//!   (retire the previous branch) and `Track` (point the branch at its fork
-//!   upstream).
+//! - `Schema index`: declares `Push` (force-push the branch), `Retire` (retire
+//!   the previous branch) and `Track` (point the branch at its fork upstream).
 //!
 //! ## Limits
 //!

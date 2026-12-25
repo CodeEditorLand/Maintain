@@ -6,7 +6,8 @@
 //!
 //! ## Limits
 //!
-//! - One leaf of `Manifest::Cargo::Scan`; the parent module owns the shared contract.
+//! - One leaf of `Manifest::Cargo::Scan`; the parent module owns the shared
+//!   contract.
 
 /// The inline tables a line opens and does not close.
 ///

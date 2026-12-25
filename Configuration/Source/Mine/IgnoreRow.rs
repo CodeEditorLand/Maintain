@@ -2,8 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(<Motif>, <Why>) -> Store::Workflow::Decision::Type`: one `Ignore` decision row
-//!   (`Gate: "review"`, `ID: "Ignore-<Motif>"`, `Kind: "Ignore"`).
+//! - `Fn(<Motif>, <Why>) -> Store::Workflow::Decision::Type`: one `Ignore`
+//!   decision row (`Gate: "review"`, `ID: "Ignore-<Motif>"`, `Kind: "Ignore"`).
 //! - `MUST` derive the ID as `Ignore-<Motif>` so a re-triage replaces the same
 //!   row (mechanism: `format!`).
 //!

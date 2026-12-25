@@ -6,7 +6,8 @@
 //!
 //! ## Limits
 //!
-//! - One leaf of `Derive::DTO::Parse`; the parent module owns the shared contract.
+//! - One leaf of `Derive::DTO::Parse`; the parent module owns the shared
+//!   contract.
 
 /// Whether an item carries `#[cfg(test)]`.
 pub(crate) fn Fn(Attrs:&[Attribute]) -> bool {
@@ -32,5 +33,4 @@ use syn::{
 	Type,
 	parse::Parser as _,
 };
-
 use quote::ToTokens;

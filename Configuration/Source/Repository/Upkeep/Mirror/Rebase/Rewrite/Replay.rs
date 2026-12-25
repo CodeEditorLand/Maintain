@@ -17,7 +17,9 @@ pub(crate) fn Fn(
 
 	let mut Base = Onto;
 
-	for Each in crate::Repository::Upkeep::Mirror::Rebase::Rewrite::Walk::Fn(Handle, From, Onto)? {
+	for Each in crate::Repository::Upkeep::Mirror::Rebase::Rewrite::Walk::Fn(
+		Handle, From, Onto,
+	)? {
 		let Commit = Handle
 			.find_commit(Each)
 			.map_err(|Cause| format!("commit {}: {}", Each, Cause))?;
@@ -31,7 +33,11 @@ pub(crate) fn Fn(
 				})?
 			},
 
-			Err(_) => crate::Repository::Upkeep::Mirror::Rebase::Rewrite::Empty::Fn(Handle)?,
+			Err(_) => {
+				crate::Repository::Upkeep::Mirror::Rebase::Rewrite::Empty::Fn(
+					Handle,
+				)?
+			},
 		};
 
 		let Parent = Handle
@@ -53,7 +59,9 @@ pub(crate) fn Fn(
 		if Index.has_conflicts() {
 			return Err(format!(
 				"{} conflicted path(s) replaying {}",
-				crate::Repository::Upkeep::Mirror::Rebase::Check::Conflicts::Fn(&Index),
+				crate::Repository::Upkeep::Mirror::Rebase::Check::Conflicts::Fn(
+					&Index
+				),
 				&crate::Repository::Read::Walk::Short::Fn(Commit.id())
 			));
 		}
@@ -83,7 +91,9 @@ pub(crate) fn Fn(
 			|> Context("commit"))?;
 	}
 
-	crate::Repository::Upkeep::Mirror::Rebase::Rewrite::Move::Fn(Handle, Target, Base)
+	crate::Repository::Upkeep::Mirror::Rebase::Rewrite::Move::Fn(
+		Handle, Target, Base,
+	)
 }
 
 use std::path::Path;

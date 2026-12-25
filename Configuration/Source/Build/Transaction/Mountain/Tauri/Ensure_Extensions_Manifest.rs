@@ -29,8 +29,9 @@ pub(crate) fn Fn() {
 		}
 	));
 
-	let Manifest =
-		std::path::PathBuf::from(crate::Build::Resolution::Host::Resource_Key::Fn(&Entry.From));
+	let Manifest = std::path::PathBuf::from(
+		crate::Build::Resolution::Host::Resource_Key::Fn(&Entry.From),
+	);
 
 	if !Manifest.exists() {
 		panic!(
@@ -42,22 +43,29 @@ pub(crate) fn Fn() {
 	}
 }
 
-use std::fs::read_to_string;
+use std::{
+	fs::read_to_string,
+	path::{Path, PathBuf},
+};
+
 use serde::Serialize;
 use serde_json::Value;
-
-use std::path::{Path, PathBuf};
-
 use Compositional::Build::Build::Struct as Build;
 
 use self::Fn as Ensure_Extensions_Manifest;
-use crate::Build::Transaction::Mountain::Tauri::Configure_Tauri::Fn as Configure_Tauri;
-use crate::Build::Transaction::Mountain::Tauri::Materialize_Static_Application_At::Fn as Materialize_Static_Application_At;
-use crate::Build::Transaction::Mountain::Tauri::Prepare_Frontend::Fn as Prepare_Frontend;
-use crate::Build::Transaction::Mountain::Tauri::Copy_Or_Replace::Fn as Copy_Or_Replace;
-use crate::Build::Transaction::Mountain::Pipeline::SourceGeneratedRoot::Const as SourceGeneratedRoot;
-use crate::Build::Transaction::Mountain::Pipeline::Emit_Route_Features::Fn as Emit_Route_Features;
-use crate::Build::Transaction::Mountain::Pipeline::Generated::Fn as Generated;
-use crate::Build::Transaction::Mountain::Pipeline::Out::Fn as Out;
-use crate::Build::Transaction::Mountain::Pipeline::Require_Fact::Fn as Require_Fact;
-use crate::Build::Transaction::Mountain::Pipeline::Run::Fn as Run;
+use crate::Build::Transaction::Mountain::{
+	Pipeline::{
+		Emit_Route_Features::Fn as Emit_Route_Features,
+		Generated::Fn as Generated,
+		Out::Fn as Out,
+		Require_Fact::Fn as Require_Fact,
+		Run::Fn as Run,
+		SourceGeneratedRoot::Const as SourceGeneratedRoot,
+	},
+	Tauri::{
+		Configure_Tauri::Fn as Configure_Tauri,
+		Copy_Or_Replace::Fn as Copy_Or_Replace,
+		Materialize_Static_Application_At::Fn as Materialize_Static_Application_At,
+		Prepare_Frontend::Fn as Prepare_Frontend,
+	},
+};

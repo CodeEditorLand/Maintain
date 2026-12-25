@@ -6,7 +6,8 @@
 //!
 //! ## Limits
 //!
-//! - One leaf of `Derive::Editor::Parse`; the parent module owns the shared contract.
+//! - One leaf of `Derive::Editor::Parse`; the parent module owns the shared
+//!   contract.
 
 /// Parse one source text and hand the program to `Visitor`.
 ///
@@ -25,7 +26,8 @@ pub fn Fn<Out, Visitor:Visit<Out>>(
 	let Return:ParserReturn =
 		Syntactic::TypeScript::Parse::File::Fn(&Allocator, Text, FilePath);
 
-	let Errors:Vec<String> = Syntactic::TypeScript::Parse::Diagnostics::Fn(&Return);
+	let Errors:Vec<String> =
+		Syntactic::TypeScript::Parse::Diagnostics::Fn(&Return);
 
 	match Errors.is_empty() {
 		true => {},
@@ -39,7 +41,6 @@ pub fn Fn<Out, Visitor:Visit<Out>>(
 }
 
 use oxc_allocator::Allocator;
-
 use oxc_parser::ParserReturn;
 
 use crate::Derive::Editor::Parse::Visit::Trait as Visit;

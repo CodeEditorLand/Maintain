@@ -6,7 +6,8 @@
 //!
 //! ## Limits
 //!
-//! - One leaf of `Derive::Diff::Extract::Derive`; the parent module owns the shared contract.
+//! - One leaf of `Derive::Diff::Extract::Derive`; the parent module owns the
+//!   shared contract.
 
 /// Count what one pass saw and what it could read.
 ///
@@ -32,9 +33,10 @@ pub fn Fn(Text:&str, Path:&str) -> Result<Receipt::Struct, Vec<String>> {
 	})
 }
 
-use crate::Derive::Diff::Project::Realization;
-use crate::Derive::Diff::Project::Receipt;
-
-use crate::Derive::Editor::Parse;
-
-use crate::Derive::Diff::Extract::Read::Extractor::Struct as Extractor;
+use crate::Derive::{
+	Diff::{
+		Extract::Read::Extractor::Struct as Extractor,
+		Project::{Realization, Receipt},
+	},
+	Editor::Parse,
+};

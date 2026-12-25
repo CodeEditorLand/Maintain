@@ -77,5 +77,7 @@ pub(crate) fn Fn<'a>(
 	}
 }
 
-use crate::Derive::Channel::Extract::Relay::Channel::Fn as Channel;
-use crate::Derive::Channel::Project::{Event, Relay};
+use crate::Derive::Channel::{
+	Extract::Relay::Channel::Fn as Channel,
+	Project::{Event, Relay},
+};

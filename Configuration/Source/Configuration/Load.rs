@@ -84,7 +84,6 @@ pub fn Fn(ConfigPath:&Path) -> Result<crate::Configuration::Struct, String> {
 /// file; `Workspace::Fn` resolves the `.vscode` path from a workspace root.
 #[cfg(test)]
 mod Tests {
-
 	/// Write one fixture file below a process-scoped temporary directory.
 	fn Fixture(Name:&str, Text:&str) -> std::path::PathBuf {
 		let Dir = std::env::temp_dir()
@@ -161,10 +160,12 @@ mod Tests {
 		)
 		.expect("write workspace config");
 
-		let Loaded = Workspace::Fn(Dir.to_str().expect("utf-8 fixture path"))
-			.expect("loads workspace config");
-
-		assert_eq!(Loaded.Version, "2");
+		assert_eq!(
+			Workspace::Fn(Dir.to_str().expect("utf-8 fixture path"))
+				.expect("loads workspace config")
+				.Version,
+			"2"
+		);
 
 		let _ = std::fs::remove_dir_all(&Dir);
 	}

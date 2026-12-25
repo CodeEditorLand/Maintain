@@ -7,8 +7,8 @@
 //!   then a note that nothing was written.
 //! - `MUST NOT` merge, push or move a reference; the report is read-only.
 //! - Refuses `Apply = true` (mechanism: `Result` returns `Enum::Refused`).
-//! - `MUST` walk repositories through `Repository::Read::Walk::Tree` and read changes
-//!   through `Repository::Read::State::Status::Fn`.
+//! - `MUST` walk repositories through `Repository::Read::Walk::Tree` and read
+//!   changes through `Repository::Read::State::Status::Fn`.
 //!
 //! ## Limits
 //!

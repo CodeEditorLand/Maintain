@@ -6,7 +6,10 @@
 fn Fn() {
 	let Report = crate::Support::Read::Fn(crate::Config::Fixture::Const);
 
-	let Hover = crate::Support::Member::Fn(crate::Support::Named::Fn(&Report, "HoverShape"), "$provideHover");
+	let Hover = crate::Support::Member::Fn(
+		crate::Support::Named::Fn(&Report, "HoverShape"),
+		"$provideHover",
+	);
 
 	assert_eq!(Hover.Kind, Oracle::Record::MemberKind::Enum::Method);
 

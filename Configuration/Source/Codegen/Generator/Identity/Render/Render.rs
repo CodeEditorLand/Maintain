@@ -147,8 +147,9 @@ pub fn Fn(Identity:&Struct) -> Type<String> {
 
 	Sections.push(Section::Text("\n".to_string()));
 
-	let Rendered = Syntactic::TypeScript::Machine::Entry::Module::Fn(&Module { Sections })
-		.map_err(Enum::Manifest)?;
+	let Rendered =
+		Syntactic::TypeScript::Machine::Entry::Module::Fn(&Module { Sections })
+			.map_err(Enum::Manifest)?;
 
 	crate::Codegen::Engine::Table::Validate::Fn("Identity", &Rendered)
 }
@@ -159,5 +160,4 @@ use Syntactic::TypeScript::Model::{
 };
 
 use crate::Runtime::Error::{Enum, Result::Type};
-
 use super::super::Typed::Struct;

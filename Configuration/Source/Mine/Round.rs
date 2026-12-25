@@ -239,7 +239,8 @@ pub fn Fn(
 								})?;
 
 							File.write_all(
-								Hosted::Line::End::Fn(&Line.to_string()).as_bytes(),
+								Hosted::Line::End::Fn(&Line.to_string())
+									.as_bytes(),
 							)
 							.map_err(|Why| {
 								format!("ledger {}: {Why}", At.display())

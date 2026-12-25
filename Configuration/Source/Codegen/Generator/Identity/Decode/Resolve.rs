@@ -47,5 +47,4 @@ pub fn Fn(Data:&serde_json::Value) -> Type<Struct> {
 }
 
 use crate::Runtime::Error::{Enum, Result::Type};
-
 use super::super::Typed::Struct;

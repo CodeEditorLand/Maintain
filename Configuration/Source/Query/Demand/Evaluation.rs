@@ -3,8 +3,8 @@
 //! ## Contract
 //!
 //! - `Lower::Fn(Database, Input) -> String`: lowers one pinned source into a
-//!   behavioral projection inside a tracked Salsa function, carrying either
-//!   the projection or the refusal reason in `Lowered::Enum`.
+//!   behavioral projection inside a tracked Salsa function, carrying either the
+//!   projection or the refusal reason in `Lowered::Enum`.
 //! - `SourceInput::Struct`: the interned source one lowering reads.
 //! - `NoImports::Struct`: the pilot's only parse visitor, refusing a module
 //!   that carries an import.

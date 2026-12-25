@@ -48,7 +48,10 @@ use crate::{
 	Update::{
 		Contract::Ecosystem,
 		Planning::{
-			Plan::{Model::{Action, Intent, Note}, Struct},
+			Plan::{
+				Model::{Action, Intent, Note},
+				Struct,
+			},
 			Refuse,
 			Workspace,
 		},

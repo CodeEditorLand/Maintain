@@ -60,10 +60,13 @@ pub fn Fn(LandRoot:&Path, Operation:Verb::Enum, DryRun:bool) -> Type<bool> {
 
 use std::path::Path;
 
-use crate::Runtime::Error::Result::Type;
-use crate::Codegen::{
-	Generator::{DTO, Identity, Reverse, Services, SwallowRules},
-	Output::{Tier, Transport},
-	Product, Sync,
+use crate::{
+	Codegen::{
+		Generator::{DTO, Identity, Reverse, Services, SwallowRules},
+		Output::{Tier, Transport},
+		Product,
+		Sync,
+	},
+	Runtime::Error::Result::Type,
 };
 use super::{Contract, Reconcile, Verb};

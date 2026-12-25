@@ -9,7 +9,11 @@ fn Fn() {
 		return;
 	}
 
-	Environment::Verify::Baseline::Fn(&crate::Support::Store::Fn(), &crate::Support::Source::Fn()).expect("baseline");
+	Environment::Verify::Baseline::Fn(
+		&crate::Support::Store::Fn(),
+		&crate::Support::Source::Fn(),
+	)
+	.expect("baseline");
 }
 
 use std::path::PathBuf;

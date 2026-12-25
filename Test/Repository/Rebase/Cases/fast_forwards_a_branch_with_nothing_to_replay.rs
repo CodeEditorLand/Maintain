@@ -16,7 +16,8 @@ fn Fn() {
 
 	crate::Support::Commit::Fn(&At, &Handle, "C.txt", "c\n", "mirror moved");
 
-	LibraryMaintain::Repository::Upkeep::Mirror::Rebase::Fn(&At, true, false).expect("rebase");
+	LibraryMaintain::Repository::Upkeep::Mirror::Rebase::Fn(&At, true, false)
+		.expect("rebase");
 
 	assert_eq!(
 		crate::Support::Tip::Fn(&Handle, "Integration"),

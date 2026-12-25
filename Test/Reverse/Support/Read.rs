@@ -12,4 +12,7 @@ use std::{
 	path::{Path, PathBuf},
 };
 
-use LibraryMaintain::{Codegen::Generator::Reverse as ReverseCodegen, Derive::Reverse};
+use LibraryMaintain::{
+	Codegen::Generator::Reverse as ReverseCodegen,
+	Derive::Reverse,
+};

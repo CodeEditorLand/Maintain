@@ -6,7 +6,8 @@
 //!
 //! ## Limits
 //!
-//! - One leaf of `Policy::Scope::Discover`; the parent module owns the shared contract.
+//! - One leaf of `Policy::Scope::Discover`; the parent module owns the shared
+//!   contract.
 
 /// A policy root with its `./` prefix and trailing slashes removed.
 ///

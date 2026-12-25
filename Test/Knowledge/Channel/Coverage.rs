@@ -2,7 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - `Schema index`: declares `SkyChannels_Coverage`, `Sky_Live_Caller_Provenance`.
+//! - `Schema index`: declares `SkyChannels_Coverage`,
+//!   `Sky_Live_Caller_Provenance`.
 //!
 //! ## Limits
 //!

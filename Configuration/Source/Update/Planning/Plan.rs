@@ -44,6 +44,7 @@ pub struct Struct {
 	pub Notes:Vec<Note::Struct>,
 }
 
-use crate::Policy::Mode;
-
-use crate::Update::Planning::Plan::Model::{Action, Note, Refusal};
+use crate::{
+	Policy::Mode,
+	Update::Planning::Plan::Model::{Action, Note, Refusal},
+};

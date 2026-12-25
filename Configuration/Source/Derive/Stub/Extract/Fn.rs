@@ -24,7 +24,12 @@ pub fn Fn(Text:&str, Path:&str) -> Result<Vec<Row::Struct>, Vec<String>> {
 		match Item {
 			syn::Item::Const(Value) => {
 				match Value.ident == "Const" {
-					true => return crate::Derive::Stub::Extract::Rows::Fn(&Value.expr, Path),
+					true => {
+						return crate::Derive::Stub::Extract::Rows::Fn(
+							&Value.expr,
+							Path,
+						);
+					},
 
 					false => {},
 				}

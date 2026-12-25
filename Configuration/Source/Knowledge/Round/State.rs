@@ -53,10 +53,7 @@ use std::path::Path;
 use bbtree::unsync::BBTreeMap;
 use Tabular::Storage::Table::{
 	Contract::Service::Service::Const as Service,
-	Structure::Record::{
-		Artefact::Const as Artefact,
-		Claim::Const as Claim,
-	},
+	Structure::Record::{Artefact::Const as Artefact, Claim::Const as Claim},
 };
 use Identity::Digest;
 

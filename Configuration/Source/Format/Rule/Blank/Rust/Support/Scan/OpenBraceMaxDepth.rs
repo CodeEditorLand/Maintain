@@ -6,7 +6,8 @@
 //!
 //! ## Limits
 //!
-//! - One leaf of `Format::Rule::Blank::Rust`; the parent module owns the shared contract.
+//! - One leaf of `Format::Rule::Blank::Rust`; the parent module owns the shared
+//!   contract.
 
 /// The brace depth at which a `{` still earns a blank line.
 ///

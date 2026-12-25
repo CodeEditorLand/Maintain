@@ -30,7 +30,7 @@ pub(crate) fn Fn(
 		let Signature =
 			Facts.Members.get(*Shape).and_then(|Each| Each.get(*Proxy));
 
-		let Signature = match Signature {
+		if (match Signature {
 			Some(Each) => Each,
 
 			None => {
@@ -38,11 +38,7 @@ pub(crate) fn Fn(
 					"reverse: `{Key}` has no signature for `{Shape}.{Proxy}`; add it to RouteKindOverrides"
 				)));
 			},
-		};
-
-		let Return = Signature.rsplit(':').next().unwrap_or("").trim();
-
-		if Return.starts_with("void") {
+		}).rsplit(':').next().unwrap_or("").trim().starts_with("void") {
 			Kinds.insert(String::from("Notification"));
 		} else {
 			Kinds.insert(String::from("Request"));
@@ -60,5 +56,7 @@ pub(crate) fn Fn(
 
 use std::collections::BTreeSet;
 
-use crate::Derive::Reverse::Protocol::Struct::Struct as Protocol;
-use crate::Runtime::Error::{Enum, Result::Type};
+use crate::{
+	Derive::Reverse::Protocol::Struct::Struct as Protocol,
+	Runtime::Error::{Enum, Result::Type},
+};

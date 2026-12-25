@@ -2,9 +2,10 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(LandRoot:&Path) -> Type<Artefact::Struct>`: read the `Common::Runtime::Build::Define::Table::Const`
-//!   constant through `Derive::Define::Extract::Fn::Fn`, render `Defines.ts`
-//!   (the table plus `ResolveDefines`) and return its path and text.
+//! - `Fn(LandRoot:&Path) -> Type<Artefact::Struct>`: read the
+//!   `Common::Runtime::Build::Define::Table::Const` constant through
+//!   `Derive::Define::Extract::Fn::Fn`, render `Defines.ts` (the table plus
+//!   `ResolveDefines`) and return its path and text.
 //! - `MUST` derive the rows from the syntax-aware extractor, never from a regex
 //!   over the file text (mechanism: the one extract call).
 //! - `MUST` refuse an empty table naming the source path (mechanism: empty
@@ -16,7 +17,8 @@
 //!
 //! - Does not validate `Kind` against the closed union `Dev | Build | Env`
 //!   beyond the TypeScript alias it emits.
-//! - Does not validate the TypeScript beyond `Codegen::Engine::Table::Validate`.
+//! - Does not validate the TypeScript beyond
+//!   `Codegen::Engine::Table::Validate`.
 
 /// Render the build-time define mirror (table + resolver) as TypeScript.
 ///
@@ -33,7 +35,7 @@ pub fn Fn(LandRoot:&Path) -> Type<super::super::super::Artefact::Struct> {
 		&Text,
 		super::Constants::Source::Const,
 	)
-		.map_err(|Each| Enum::Manifest(Each.join("; ")))?;
+	.map_err(|Each| Enum::Manifest(Each.join("; ")))?;
 
 	if Rows.is_empty() {
 		return Err(Enum::Manifest(format!(

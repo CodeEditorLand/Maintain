@@ -2,7 +2,8 @@
 
 /// The 76 ChannelServer pairs.
 pub(crate) fn Fn() -> Vec<(String, String)> {
-	Extract::Entry::ChannelServer::Fn(&crate::Support::Root::Fn()).expect("channel server pairs")
+	Extract::Entry::ChannelServer::Fn(&crate::Support::Root::Fn())
+		.expect("channel server pairs")
 }
 
 use std::{

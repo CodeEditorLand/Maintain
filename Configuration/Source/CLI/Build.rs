@@ -2,10 +2,10 @@
 //!
 //! ## Contract
 //!
-//! - `Argument::Struct`: clap parser for a configuration-driven build: subcommand,
-//!   profile, configuration path, global overrides (`Workbench`, `NodeVersion`,
-//!   `Environment`, `Dependency`, repeatable `Env`), `DryRun`, `Verbose`,
-//!   `MergeEnvironment` and passthrough `BuildArgs`.
+//! - `Argument::Struct`: clap parser for a configuration-driven build:
+//!   subcommand, profile, configuration path, global overrides (`Workbench`,
+//!   `NodeVersion`, `Environment`, `Dependency`, repeatable `Env`), `DryRun`,
+//!   `Verbose`, `MergeEnvironment` and passthrough `BuildArgs`.
 //! - `Verb::Enum`: the five subcommands `Build`, `ListProfiles`, `ShowProfile`,
 //!   `ValidateProfile` and `Resolve`.
 //! - `MUST` every long flag and command name be written out in PascalCase; no

@@ -2,7 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - `Schema index`: declares `Collapse`, `Decorator`, `Fingerprint`, `SpanOf`, `TypeName`, `TypeOf`, `Union_`.
+//! - `Schema index`: declares `Collapse`, `Decorator`, `Fingerprint`, `SpanOf`,
+//!   `TypeName`, `TypeOf`, `Union_`.
 //!
 //! ## Limits
 //!

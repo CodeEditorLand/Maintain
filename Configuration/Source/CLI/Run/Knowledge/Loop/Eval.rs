@@ -8,7 +8,8 @@
 //!
 //! ## Limits
 //!
-//! - Owns one `CLI::Verb::Enum` arm; the dispatcher is `CLI::Run::Contract::Dispatch::Fn`.
+//! - Owns one `CLI::Verb::Enum` arm; the dispatcher is
+//!   `CLI::Run::Contract::Dispatch::Fn`.
 
 /// Evaluate a held-out split: no session on both sides, every eval session a
 /// contiguous turn chain with recorded digests.

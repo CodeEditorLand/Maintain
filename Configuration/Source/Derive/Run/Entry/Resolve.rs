@@ -6,7 +6,8 @@
 //!
 //! ## Limits
 //!
-//! - One leaf of `Derive::Run::Entry`; the parent module owns the shared contract.
+//! - One leaf of `Derive::Run::Entry`; the parent module owns the shared
+//!   contract.
 
 /// The path a caller wrote, resolved against the Land root.
 pub(crate) fn Fn(LandRoot:&Path, Written:&str) -> PathBuf {

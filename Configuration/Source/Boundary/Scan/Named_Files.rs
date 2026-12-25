@@ -10,13 +10,7 @@
 //! - Walks the filesystem; an unreadable directory is skipped.
 
 /// Collects files under `Dir` whose path contains one of `Names`.
-pub(in crate::Boundary) fn Fn(
-	Dir:&Path,
-
-	Names:&[&str],
-
-	Out:&mut Vec<String>,
-) {
+pub(in crate::Boundary) fn Fn(Dir:&Path, Names:&[&str], Out:&mut Vec<String>) {
 	let Ok(Entries) = std::fs::read_dir(Dir) else {
 		return;
 	};

@@ -6,7 +6,8 @@
 fn Fn() {
 	let Plan = crate::Support::Planned::Fn();
 
-	let (Steps, Outcome) = Substitute::Pipeline::Run::Fn(&Plan, &crate::Support::Context::Fn());
+	let (Steps, Outcome) =
+		Substitute::Pipeline::Run::Fn(&Plan, &crate::Support::Context::Fn());
 
 	let Cause = Outcome.expect_err("the store is absent at contract");
 

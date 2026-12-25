@@ -6,7 +6,8 @@
 //!
 //! ## Limits
 //!
-//! - One leaf of `Format::Context::Tree`; the parent module owns the shared contract.
+//! - One leaf of `Format::Context::Tree`; the parent module owns the shared
+//!   contract.
 
 /// Whether `Parts` ends with one of the generated suffixes.
 pub fn Fn(Parts:&[String]) -> bool {

@@ -2,7 +2,10 @@
 //!
 //! ## Contract
 //!
-//! - `Schema index`: declares `ACargoValueIsNotWatchedButStillMovesTheKey`, `AMissingLockfileDegradesAndItsCreationMovesTheIdentity`, `CaptureIsStable`, `TheEmbeddedRecordIsTheSameIdentity`, `TheEvidenceIsReturned`.
+//! - `Schema index`: declares `ACargoValueIsNotWatchedButStillMovesTheKey`,
+//!   `AMissingLockfileDegradesAndItsCreationMovesTheIdentity`,
+//!   `CaptureIsStable`, `TheEmbeddedRecordIsTheSameIdentity`,
+//!   `TheEvidenceIsReturned`.
 //!
 //! ## Limits
 //!

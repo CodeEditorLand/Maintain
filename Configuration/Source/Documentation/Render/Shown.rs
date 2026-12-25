@@ -6,10 +6,13 @@
 //!
 //! ## Limits
 //!
-//! - One leaf of `Documentation::Render`; the parent module owns the shared contract.
+//! - One leaf of `Documentation::Render`; the parent module owns the shared
+//!   contract.
 
 /// Print one block per tree, in plan order, and count what each was.
-pub fn Fn(Done:&[crate::Documentation::Render::Outcome::Struct]) -> (usize, usize) {
+pub fn Fn(
+	Done:&[crate::Documentation::Render::Outcome::Struct],
+) -> (usize, usize) {
 	let mut Rendered = 0usize;
 
 	let mut Failed = 0usize;

@@ -21,6 +21,7 @@ pub fn Fn(Row:&Channel) -> TokenStream {
 			quote! {
 				Some(Common::Transport::Manifest::Entry::ProxyRef::New(
 					#ID,
+
 					#Interface,
 				))
 			}
@@ -40,7 +41,9 @@ pub fn Fn(Row:&Channel) -> TokenStream {
 			quote! {
 				Some(Common::Transport::Manifest::Entry::HandlerRef::New(
 					#Wire,
+
 					#Module,
+
 					#Function,
 				))
 			}
@@ -64,15 +67,25 @@ pub fn Fn(Row:&Channel) -> TokenStream {
 	quote! {
 		Common::Transport::Manifest::Entry::Channel {
 			ID: Common::Transport::Manifest::Entry::ChannelId::New(#ID),
+
 			Wire: Common::Transport::Manifest::Entry::Wire::#Wire,
+
 			NumericId: #NumericId,
+
 			Kind: Common::Transport::Manifest::Entry::ChannelKind::#Kind,
+
 			Methods: vec![#Methods],
+
 			Events: vec![#Events],
+
 			Proxy: #Proxy,
+
 			Handler: #Handler,
+
 			Cancellation: Common::Transport::Manifest::Entry::Cancellation::None(),
+
 			Backpressure: Common::Transport::Manifest::Entry::Backpressure::None(),
+
 			Reconnect: Common::Transport::Manifest::Entry::Reconnect::None(),
 		}
 	}

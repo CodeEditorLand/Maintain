@@ -2,7 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - `Schema index`: declares `Command_Keybinding_Registrars_Are_Not_Read`, `Command_Pinned_VSCodeTestData`, `Command_Pinned_WindowActions`.
+//! - `Schema index`: declares `Command_Keybinding_Registrars_Are_Not_Read`,
+//!   `Command_Pinned_VSCodeTestData`, `Command_Pinned_WindowActions`.
 //!
 //! ## Limits
 //!

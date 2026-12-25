@@ -2,16 +2,18 @@
 //!
 //! ## Contract
 //!
-//! - `Fn::Fn(LandRoot:&Path) -> Type<Output::Struct>`: read the `DefineSkyEvents!` table
-//!   for the variant-to-wire map, scan the Mountain and Vine Rust call sites
-//!   through `Derive::SkyChannel::Extract::Emit::Rust::Fn` with that table plus the
+//! - `Fn::Fn(LandRoot:&Path) -> Type<Output::Struct>`: read the
+//!   `DefineSkyEvents!` table for the variant-to-wire map, scan the Mountain
+//!   and Vine Rust call sites through
+//!   `Derive::SkyChannel::Extract::Emit::Rust::Fn` with that table plus the
 //!   `SendUserInterfaceRequest` helper scan (`RequestEmits::Fn`), scan the Sky
-//!   TypeScript uses through `Derive::SkyChannel::Extract::Listen::TypeScript::Fn`, read
-//!   each Rust file's `...::<Module>::Fn` helper references through
-//!   `Derive::SkyChannel::Extract::Helper::Helpers::Fn` and resolve them against the
-//!   scanned files' module paths through
-//!   `Derive::SkyChannel::Extract::Helper::Resolve::Fn` so a live dispatcher caller is
-//!   recorded in `EmittedFrom`, join them with
+//!   TypeScript uses through
+//!   `Derive::SkyChannel::Extract::Listen::TypeScript::Fn`, read each Rust
+//!   file's `...::<Module>::Fn` helper references through
+//!   `Derive::SkyChannel::Extract::Helper::Helpers::Fn` and resolve them
+//!   against the scanned files' module paths through
+//!   `Derive::SkyChannel::Extract::Helper::Resolve::Fn` so a live dispatcher
+//!   caller is recorded in `EmittedFrom`, join them with
 //!   `Derive::SkyChannel::Extract::Join::Fn`, and render `SkyChannels.ts`.
 //!   `Emit::Rust::Fn` narrows a `format!("sky://...")` literal prefix (directly
 //!   or through a local binding) to the suffix literals named in the module
@@ -22,22 +24,22 @@
 //!   `Emit*` helper's argument-1 channel (`EmitSky(handle, channel, payload)`)
 //!   when argument 0 does not resolve, and resolves a `LogSkyEmit` channel
 //!   bound by destructuring a tuple-returning helper in the same module (`let
-//!   (Channel, Payload) = AlreadyOpenEvent(uri)`); `Join::Fn` lists each emitting
-//!   file once per channel. A `//! ## Legacy` module contributes no rows, and a
-//!   module-level `const EVENT` wire (a VSCodeAPI relay tile) contributes one
-//!   row for that file.
-//! - `Warn::Fn(Found:&[Channel::Struct])`: print every channel with an emitter and
-//!   no listener, or a listener and no emitter, without dropping it.
+//!   (Channel, Payload) = AlreadyOpenEvent(uri)`); `Join::Fn` lists each
+//!   emitting file once per channel. A `//! ## Legacy` module contributes no
+//!   rows, and a module-level `const EVENT` wire (a VSCodeAPI relay tile)
+//!   contributes one row for that file.
+//! - `Warn::Fn(Found:&[Channel::Struct])`: print every channel with an emitter
+//!   and no listener, or a listener and no emitter, without dropping it.
 //! - `MUST` every channel name come from parsed syntax or the event table,
 //!   never from a regex over the file text (mechanism: the extract calls and
 //!   `RequestEmits::Fn`'s `syn` parse).
 //! - `MUST` render through the sibling `SkyChannels.ts` skeleton and the
 //!   TypeScript `Syntactic::TypeScript::Machine`: the `SkyChannels` rows are
-//!   composed as a `Model::Value::Enum::Array` wrapped in `AsConst`, the count as a
-//!   `Model::Value::Enum::Number`, and both are patched at their OXC spans
-//!   (mechanism: one `Machine::Entry::Run::Fn` call). `SkyChannelName` derives from the
-//!   rendered rows (`(typeof SkyChannels)[number]["Name"]`) instead of a second
-//!   generated union.
+//!   composed as a `Model::Value::Enum::Array` wrapped in `AsConst`, the count
+//!   as a `Model::Value::Enum::Number`, and both are patched at their OXC spans
+//!   (mechanism: one `Machine::Entry::Run::Fn` call). `SkyChannelName` derives
+//!   from the rendered rows (`(typeof SkyChannels)[number]["Name"]`) instead of
+//!   a second generated union.
 //! - `MUST` fail on an unreadable file (mechanism: `Read::Fn`).
 //! - `MUST NOT` write; the caller owns the dry-run and write decision
 //!   (mechanism: returns an `Output::Struct` holding the `Artefact`).
@@ -46,10 +48,10 @@
 //!
 //! - Does not prove a call site runs in the selected entry; a syntactic use is
 //!   the evidence it records.
-//! - `RequestEmits::Fn` resolves the `SendUserInterfaceRequest` channel argument
-//!   only when it is a literal, a `SkyEvent::Enum::<Variant>.AsStr()` path or a
-//!   local `let` binding to one of those; a parameter passed through another
-//!   wrapper is invisible.
+//! - `RequestEmits::Fn` resolves the `SendUserInterfaceRequest` channel
+//!   argument only when it is a literal, a `SkyEvent::Enum::<Variant>.AsStr()`
+//!   path or a local `let` binding to one of those; a parameter passed through
+//!   another wrapper is invisible.
 //! - A tuple-returning helper is resolved only when it is defined in the same
 //!   module and its tuple is the block's last expression; a helper imported
 //!   from another module or returning a named struct is invisible.
@@ -66,7 +68,8 @@
 //!   outside the scanned tree or a module whose only emits are legacy is
 //!   invisible, while a function-pointer table entry or a path that never
 //!   executes still counts as a caller.
-//! - Does not validate the TypeScript beyond `Codegen::Engine::Table::Validate`.
+//! - Does not validate the TypeScript beyond
+//!   `Codegen::Engine::Table::Validate`.
 //!
 //! Because: both sides of a channel are derived from their own syntax, so the
 //! build can render the mirror without a human running a generator.

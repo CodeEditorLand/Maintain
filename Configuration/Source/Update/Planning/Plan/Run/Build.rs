@@ -13,13 +13,14 @@
 //! - `MUST` record every entry seen and left alone as a `Refusal::Struct` with
 //!   its reason (mechanism: `Util::Record::Fn` calls `Refuse::Fn`).
 //! - `MUST` take a chained dependency's version from `registry.effectiveLatest`
-//!   or leave it alone with a note (mechanism: `Manifest::Cargo::Governed::Fn`).
+//!   or leave it alone with a note (mechanism:
+//!   `Manifest::Cargo::Governed::Fn`).
 //! - `MUST` push `cargo update` after `cargo upgrade` so the lock file is not
 //!   left stale (mechanism: `Plan::Rewrite::Fn` pushes both actions).
 //! - `MUST NOT` touch npm in `defined` mode: a note says `--mode latest` is the
 //!   only path to a rewrite (mechanism: `Write::Writes::Fn` early return).
-//! - Refuses `Write::Pin::Fn` under `outdated`: returns `Enum::Refused` because that mode
-//!   writes nothing (mechanism: `Result`).
+//! - Refuses `Write::Pin::Fn` under `outdated`: returns `Enum::Refused` because
+//!   that mode writes nothing (mechanism: `Result`).
 //!
 //! ## Limits
 //!
@@ -36,12 +37,16 @@
 //! write is the second fence behind the `--exclude` pairs, not a duplicate
 //! of them.
 //!
-//! Implementation detail: `Plan::Refresh::Fn`, `Plan::Rewrite::Fn`, `Plan::Upgrade::Fn`, `Plan::Ncu::Fn`,
-//! `Write::Writes::Fn`, `Write::CargoSide::Fn`, `Manifest::Cargo::Install::Fn`, `Manifest::Cargo::Pinned::Fn`, `Write::CargoWrites::Fn`, `Write::Pin::Fn`,
-//! `Manifest::Cargo::Governed::Fn`, `Manifest::Ecosystem::NPMWrites::Fn`, `Manifest::Ecosystem::Python::Fn`, `Manifest::Ecosystem::Verify::Fn`, `Util::Owners::Fn`, `Util::Of::Fn`, `Util::Record::Fn`
-//! and `Util::Need::Fn` are the arms of one decision - which writes Land performs
-//! itself - and each is named for the question it answers instead of being
-//! exported, because no other module may plan a write of its own.
+//! Implementation detail: `Plan::Refresh::Fn`, `Plan::Rewrite::Fn`,
+//! `Plan::Upgrade::Fn`, `Plan::Ncu::Fn`, `Write::Writes::Fn`,
+//! `Write::CargoSide::Fn`, `Manifest::Cargo::Install::Fn`,
+//! `Manifest::Cargo::Pinned::Fn`, `Write::CargoWrites::Fn`, `Write::Pin::Fn`,
+//! `Manifest::Cargo::Governed::Fn`, `Manifest::Ecosystem::NPMWrites::Fn`,
+//! `Manifest::Ecosystem::Python::Fn`, `Manifest::Ecosystem::Verify::Fn`,
+//! `Util::Owners::Fn`, `Util::Of::Fn`, `Util::Record::Fn` and `Util::Need::Fn`
+//! are the arms of one decision - which writes Land performs itself - and each
+//! is named for the question it answers instead of being exported, because no
+//! other module may plan a write of its own.
 
 pub mod Manifest;
 
@@ -108,16 +113,30 @@ pub fn Fn(
 			return Ok(Out);
 		},
 
-		Mode::Enum::Defined => crate::Update::Planning::Plan::Run::Build::Plan::Refresh::Fn(Targets, Ecosystem, &mut Out),
+		Mode::Enum::Defined => {
+			crate::Update::Planning::Plan::Run::Build::Plan::Refresh::Fn(
+				Targets, Ecosystem, &mut Out,
+			)
+		},
 
-		Mode::Enum::Latest => crate::Update::Planning::Plan::Run::Build::Plan::Rewrite::Fn(Resolved, Targets, Ecosystem, &mut Out),
+		Mode::Enum::Latest => {
+			crate::Update::Planning::Plan::Run::Build::Plan::Rewrite::Fn(
+				Resolved, Targets, Ecosystem, &mut Out,
+			)
+		},
 	}
 
-	crate::Update::Planning::Plan::Run::Build::Write::Writes::Fn(Resolved, Targets, &Locked, Ecosystem, &mut Out);
+	crate::Update::Planning::Plan::Run::Build::Write::Writes::Fn(
+		Resolved, Targets, &Locked, Ecosystem, &mut Out,
+	);
 
-	crate::Update::Planning::Plan::Run::Build::Manifest::Ecosystem::Python::Fn(Resolved, Targets, Ecosystem, LandRoot, &mut Out);
+	crate::Update::Planning::Plan::Run::Build::Manifest::Ecosystem::Python::Fn(
+		Resolved, Targets, Ecosystem, LandRoot, &mut Out,
+	);
 
-	crate::Update::Planning::Plan::Run::Build::Manifest::Ecosystem::Verify::Fn(Resolved, Ecosystem, LandRoot, &mut Out);
+	crate::Update::Planning::Plan::Run::Build::Manifest::Ecosystem::Verify::Fn(
+		Resolved, Ecosystem, LandRoot, &mut Out,
+	);
 
 	Out.Summary = format!(
 		"{}: {} action(s), {} refusal(s)",
@@ -140,7 +159,10 @@ use crate::{
 	Update::{
 		Contract::Ecosystem,
 		Planning::{
-			Plan::{Model::{Action, Intent, Note}, Struct},
+			Plan::{
+				Model::{Action, Intent, Note},
+				Struct,
+			},
 			Refuse,
 			Workspace,
 		},

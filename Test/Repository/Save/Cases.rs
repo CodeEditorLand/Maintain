@@ -2,7 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - `Schema index`: declares `a_clean_repository_is_left_alone`, `commits_the_index_and_keeps_it`.
+//! - `Schema index`: declares `a_clean_repository_is_left_alone`,
+//!   `commits_the_index_and_keeps_it`.
 //!
 //! ## Limits
 //!

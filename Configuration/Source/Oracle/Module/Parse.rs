@@ -20,7 +20,8 @@ pub fn Fn(Text:&str, Path:&str, Revision:&str) -> Result<Report, String> {
 
 	let Allocator = Allocator::default();
 
-	let Parsed = Syntactic::TypeScript::Parse::Fn::Fn(&Allocator, Text, Language);
+	let Parsed =
+		Syntactic::TypeScript::Parse::Fn::Fn(&Allocator, Text, Language);
 
 	match Parsed.diagnostics.is_empty() {
 		true => {},
@@ -231,24 +232,33 @@ use oxc_allocator::Allocator;
 use oxc_ast::ast::{Class, Statement, TSInterfaceDeclaration};
 use oxc_span::GetSpan;
 
-use crate::Oracle::Build::ImportOf::Fn as ImportOf;
-use crate::Oracle::Build::NameOfExport::Fn as NameOfExport;
-use crate::Oracle::Build::Parameters::Fn as Parameters;
-use crate::Oracle::Contract::Observed::Const as Observed;
-use crate::Oracle::Contract::Schema::Const as Schema;
-use crate::Oracle::Module::Declarations::Fn as Declarations;
-use crate::Oracle::Module::Node::Enum as Node;
-use crate::Oracle::Module::NodeOf::Fn as NodeOf;
-use crate::Oracle::Module::Sheet::Struct as Sheet;
-use crate::Oracle::Module::VariableOf::Fn as VariableOf;
-use crate::Oracle::Module::Variables::Fn as Variables;
-use crate::Oracle::Record::Coverage::Enum as Coverage;
-use crate::Oracle::Record::Declaration::Struct as Declaration;
-use crate::Oracle::Record::Kind::Enum as Kind;
-use crate::Oracle::Record::Member::Struct as Member;
-use crate::Oracle::Record::MemberKind::Enum as MemberKind;
-use crate::Oracle::Record::Report::Struct as Report;
-use crate::Oracle::Support::Hash::Fn as Hash;
-use crate::Oracle::Support::LanguageName::Fn as LanguageName;
-use crate::Oracle::Support::LanguageOf::Fn as LanguageOf;
-use crate::Oracle::Support::Slice::Fn as Slice;
+use crate::Oracle::{
+	Build::{
+		ImportOf::Fn as ImportOf,
+		NameOfExport::Fn as NameOfExport,
+		Parameters::Fn as Parameters,
+	},
+	Contract::{Observed::Const as Observed, Schema::Const as Schema},
+	Module::{
+		Declarations::Fn as Declarations,
+		Node::Enum as Node,
+		NodeOf::Fn as NodeOf,
+		Sheet::Struct as Sheet,
+		VariableOf::Fn as VariableOf,
+		Variables::Fn as Variables,
+	},
+	Record::{
+		Coverage::Enum as Coverage,
+		Declaration::Struct as Declaration,
+		Kind::Enum as Kind,
+		Member::Struct as Member,
+		MemberKind::Enum as MemberKind,
+		Report::Struct as Report,
+	},
+	Support::{
+		Hash::Fn as Hash,
+		LanguageName::Fn as LanguageName,
+		LanguageOf::Fn as LanguageOf,
+		Slice::Fn as Slice,
+	},
+};

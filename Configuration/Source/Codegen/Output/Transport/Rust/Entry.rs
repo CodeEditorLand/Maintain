@@ -2,9 +2,9 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(Row:&Entry) -> TokenStream`: render one entry as a Rust struct
-//!   literal through `quote!`, spelling the `Kind`, `Direction`, `Wire`,
-//!   `Priority` and `Plane` variants from `AsStr`/`PriorityName`.
+//! - `Fn(Row:&Entry) -> TokenStream`: render one entry as a Rust struct literal
+//!   through `quote!`, spelling the `Kind`, `Direction`, `Wire`, `Priority` and
+//!   `Plane` variants from `AsStr`/`PriorityName`.
 //!
 //! ## Limits
 //!
@@ -29,7 +29,9 @@ pub fn Fn(Row:&Entry) -> TokenStream {
 			quote! {
 				Common::Transport::Manifest::Entry::ShapeRef::New(
 					#Name,
+
 					#SchemaId,
+
 					Common::Transport::Manifest::Entry::ShapeSource::#Source,
 				)
 			}
@@ -45,6 +47,7 @@ pub fn Fn(Row:&Entry) -> TokenStream {
 			quote! {
 				Some(Common::Transport::Manifest::Entry::ProxyRef::New(
 					#ID,
+
 					#Interface,
 				))
 			}
@@ -63,7 +66,9 @@ pub fn Fn(Row:&Entry) -> TokenStream {
 		quote! {
 			Common::Transport::Manifest::Entry::HandlerRef::New(
 				#Wire,
+
 				#Module,
+
 				#Function,
 			)
 		}
@@ -78,6 +83,7 @@ pub fn Fn(Row:&Entry) -> TokenStream {
 			quote! {
 				Some(Common::Transport::Manifest::Entry::EffectClaimRef::New(
 					#Domain,
+
 					#Method,
 				))
 			}
@@ -115,17 +121,29 @@ pub fn Fn(Row:&Entry) -> TokenStream {
 	quote! {
 		Common::Transport::Manifest::Entry::Entry {
 			ID: String::from(#ID),
+
 			Kind: Common::Transport::Manifest::Entry::Kind::#Kind,
+
 			Direction: Common::Transport::Manifest::Entry::Direction::#Direction,
+
 			Wire: Common::Transport::Manifest::Entry::Wire::#Wire,
+
 			Shape: #Shape,
+
 			Proxy: #Proxy,
+
 			Handler: #Handler,
+
 			EffectClaim: #EffectClaim,
+
 			ChannelId: #ChannelId,
+
 			Cancellation: Common::Transport::Manifest::Entry::Cancellation::None(),
+
 			Priority: Common::IPC::Channel::Priority::Enum::#Priority,
+
 			Owner: Common::Transport::Manifest::Entry::Plane::#Owner,
+
 			Transports: #Transports,
 		}
 	}

@@ -6,14 +6,19 @@
 //!
 //! ## Limits
 //!
-//! - One leaf of `Policy::Scope::Discover::Fences`; the parent module owns the shared contract.
+//! - One leaf of `Policy::Scope::Discover::Fences`; the parent module owns the
+//!   shared contract.
 
 impl Struct {
 	/// Whether the walk may enter one directory.
 	///
 	/// A refused directory is never opened, so this is the only place a
 	/// pruned subtree costs anything.
-	pub(in crate::Policy::Scope::Discover) fn Enter(&self, Each:&Entry) -> bool {
+	pub(in crate::Policy::Scope::Discover) fn Enter(
+		&self,
+
+		Each:&Entry,
+	) -> bool {
 		let Name = Each.Name.to_string_lossy();
 
 		match self.Excluded.iter().any(|Each| Each.as_str() == Name.as_ref()) {
@@ -31,7 +36,9 @@ impl Struct {
 			},
 		}
 
-		match Each.Relative.components().any(|Part| crate::Policy::Scope::Discover::Support::Path::IsVendor::Fn(Part)) {
+		match Each.Relative.components().any(|Part| {
+			crate::Policy::Scope::Discover::Support::Path::IsVendor::Fn(Part)
+		}) {
 			false => return true,
 
 			true => {},
@@ -46,14 +53,21 @@ impl Struct {
 			true => {},
 		}
 
-		match Each.Relative.components().next().map(crate::Policy::Scope::Discover::Support::Path::IsVendor::Fn) {
+		match Each
+			.Relative
+			.components()
+			.next()
+			.map(crate::Policy::Scope::Discover::Support::Path::IsVendor::Fn)
+		{
 			Some(true) => {},
 
 			// A vendored tree below the root is not one the policy names.
 			_ => return false,
 		}
 
-		let At = crate::Policy::Scope::Discover::Support::Path::Below::Fn(Each.Relative);
+		let At = crate::Policy::Scope::Discover::Support::Path::Below::Fn(
+			Each.Relative,
+		);
 
 		self.Repos.iter().any(|Repository| {
 			At == *Repository

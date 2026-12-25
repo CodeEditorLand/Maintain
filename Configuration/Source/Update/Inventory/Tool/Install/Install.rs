@@ -7,18 +7,25 @@ pub(crate) fn Fn(
 
 	DryRun:bool,
 ) -> Type<bool> {
-	let Program = crate::Update::Inventory::Tool::Check::Head::Fn(&Package.Probe);
+	let Program =
+		crate::Update::Inventory::Tool::Check::Head::Fn(&Package.Probe);
 
 	if Command::Has::Fn(Program) {
 		return Ok(true);
 	}
 
-	let Line = crate::Update::Inventory::Tool::Install::Preset::Fn(&Package.Installers);
+	let Line = crate::Update::Inventory::Tool::Install::Preset::Fn(
+		&Package.Installers,
+	);
 
 	if !Line.is_empty() {
-		let Shell = crate::Runtime::Shell::Resolve::Program::Fn();
-
-		return crate::Update::Inventory::Tool::Install::Launch::Fn(&Shell, &["-c", Line], LandRoot, Program, DryRun);
+		return crate::Update::Inventory::Tool::Install::Launch::Fn(
+			&crate::Runtime::Shell::Resolve::Program::Fn(),
+			&["-c", Line],
+			LandRoot,
+			Program,
+			DryRun,
+		);
 	}
 
 	match Package.Kind {

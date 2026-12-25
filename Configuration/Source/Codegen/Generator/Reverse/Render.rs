@@ -3,12 +3,12 @@
 //! ## Contract
 //!
 //! - `Fn(Rows:&[Route::Struct]) -> Type<String>`: compose the derived rows as
-//!   `Syntactic::TypeScript::Model::Value::Enum::Array` of `ReverseRouteRow` objects
-//!   and run the TypeScript `Read -> Compose -> Validate -> Render -> Diff`
-//!   machine over the authored `Reverse.ts` skeleton, where OXC AST codegen
-//!   owns the row layout, replacing `ReverseRoutes` (`as const` typed rows),
-//!   `ReverseRowCount`, `ReverseRouteCount`, `ReverseNotificationCount` and
-//!   `ReverseRequestCount` from the same row list.
+//!   `Syntactic::TypeScript::Model::Value::Enum::Array` of `ReverseRouteRow`
+//!   objects and run the TypeScript `Read -> Compose -> Validate -> Render ->
+//!   Diff` machine over the authored `Reverse.ts` skeleton, where OXC AST
+//!   codegen owns the row layout, replacing `ReverseRoutes` (`as const` typed
+//!   rows), `ReverseRowCount`, `ReverseRouteCount`, `ReverseNotificationCount`
+//!   and `ReverseRequestCount` from the same row list.
 //! - `MUST` count distinct keys (`ReverseRouteCount`), notification rows,
 //!   request rows and all rows from the same row list (mechanism: one pass over
 //!   `Rows`).
@@ -42,28 +42,48 @@ pub fn Fn(Rows:&[Route]) -> Type<String> {
 
 	Keys.dedup();
 
-	let Facts:Vec<Value> = Rows
-		.iter()
-		.map(|Each| {
-			Value::Object(vec![
-				("Key".to_string(), Value::String(Each.Key.clone())),
-				("Kind".to_string(), Value::String(Each.Kind.clone())),
-				("Shape".to_string(), Value::String(Each.Shape.clone())),
-				("Proxy".to_string(), Value::String(Each.Proxy.clone())),
-				("Family".to_string(), Value::String(Each.Family.clone())),
-				(
-					"HandlerId".to_string(),
-					Value::String(Each.HandlerId.clone()),
-				),
-				("Source".to_string(), Value::String(Each.Source.clone())),
-			])
-		})
-		.collect();
-
 	let Patches:[(String, Value); 5] = [
 		(
 			"ReverseRoutes".to_string(),
-			Value::AsConst(Box::new(Value::Array(Facts))),
+			Value::AsConst(Box::new(Value::Array({
+				let Eliminated:Vec<Value> = Rows
+					.iter()
+					.map(|Each| {
+						Value::Object(vec![
+							(
+								"Key".to_string(),
+								Value::String(Each.Key.clone()),
+							),
+							(
+								"Kind".to_string(),
+								Value::String(Each.Kind.clone()),
+							),
+							(
+								"Shape".to_string(),
+								Value::String(Each.Shape.clone()),
+							),
+							(
+								"Proxy".to_string(),
+								Value::String(Each.Proxy.clone()),
+							),
+							(
+								"Family".to_string(),
+								Value::String(Each.Family.clone()),
+							),
+							(
+								"HandlerId".to_string(),
+								Value::String(Each.HandlerId.clone()),
+							),
+							(
+								"Source".to_string(),
+								Value::String(Each.Source.clone()),
+							),
+						])
+					})
+					.collect();
+
+				Eliminated
+			}))),
 		),
 		("ReverseRowCount".to_string(), Value::Number(Rows.len() as f64)),
 		("ReverseRouteCount".to_string(), Value::Number(Keys.len() as f64)),
@@ -85,5 +105,7 @@ pub fn Fn(Rows:&[Route]) -> Type<String> {
 	crate::Codegen::Engine::Table::Validate::Fn("ReverseRoutes", &Rendered)
 }
 
-use crate::Derive::Reverse::Project::Route::Struct::Struct as Route;
-use crate::Runtime::Error::{Enum, Result::Type};
+use crate::{
+	Derive::Reverse::Project::Route::Struct::Struct as Route,
+	Runtime::Error::{Enum, Result::Type},
+};

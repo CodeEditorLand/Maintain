@@ -6,7 +6,8 @@
 //!
 //! ## Limits
 //!
-//! - One leaf of `Inventory::Manifest`; the parent module owns the shared contract.
+//! - One leaf of `Inventory::Manifest`; the parent module owns the shared
+//!   contract.
 
 /// Read one TOML manifest as a document.
 pub fn Fn(At:&Path) -> Type<DocumentMut> {

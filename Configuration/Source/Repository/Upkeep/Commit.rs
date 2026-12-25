@@ -2,8 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - `Schema index`: declares `Reset` (every mirror put back on its parent)
-//!   and `Save` (commit, push and pull every repository of the tree).
+//! - `Schema index`: declares `Reset` (every mirror put back on its parent) and
+//!   `Save` (commit, push and pull every repository of the tree).
 //!
 //! ## Limits
 //!

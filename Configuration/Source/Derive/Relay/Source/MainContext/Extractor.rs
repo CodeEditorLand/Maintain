@@ -6,7 +6,8 @@
 //!
 //! ## Limits
 //!
-//! - One leaf of `Derive::Relay::Source::MainContext`; the parent module owns the shared contract.
+//! - One leaf of `Derive::Relay::Source::MainContext`; the parent module owns
+//!   the shared contract.
 
 /// The selection pass.
 pub(crate) struct Struct<'a> {

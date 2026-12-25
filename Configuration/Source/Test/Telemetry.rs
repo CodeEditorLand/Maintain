@@ -60,7 +60,9 @@ pub fn Fn(LandRoot:&Path, Targets:&[String], DryRun:bool) -> Type<()> {
 	for Target in &Chosen {
 		match Target.as_str() {
 			"mountain" | "Mountain" => {
-				for (Name, Relative) in crate::Test::Telemetry::Config::Binaries::Const {
+				for (Name, Relative) in
+					crate::Test::Telemetry::Config::Binaries::Const
+				{
 					// Windows binaries carry `.exe`; the table names the crate
 					// stem so the same row scans every host.
 					let At = LandRoot.join(format!(
@@ -68,7 +70,8 @@ pub fn Fn(LandRoot:&Path, Targets:&[String], DryRun:bool) -> Type<()> {
 						std::env::consts::EXE_SUFFIX
 					));
 
-					match crate::Test::Telemetry::Scan::Probe::Fn(&At, DryRun)? {
+					match crate::Test::Telemetry::Scan::Probe::Fn(&At, DryRun)?
+					{
 						Some(Hits) => {
 							Checked += 1;
 

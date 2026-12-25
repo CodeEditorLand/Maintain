@@ -12,7 +12,8 @@ pub struct Struct {
 	/// Claims still waiting when the run stopped.
 	pub Waiting:Vec<String>,
 
-	/// The round row written after the run (`Store::Flow::Round::Advance::Fn`).
+	/// The round row written after the run
+	/// (`Store::Flow::Round::Advance::Fn`).
 	pub Round:u64,
 
 	/// Whether that round found the state unchanged.

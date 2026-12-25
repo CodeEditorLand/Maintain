@@ -5,21 +5,27 @@
 fn Fn() {
 	let Root = crate::Support::RepoRoot::Fn();
 
-	let Project =
-		Derive::DTO::Derive::Surface::Fn::Fn(&Root).expect("derived DTO project");
+	let Project = Derive::DTO::Derive::Surface::Fn::Fn(&Root)
+		.expect("derived DTO project");
 
 	for Row in &Project.Classification.Mapped {
-		let Target = Derive::DTO::Derive::Surface::Common_Target::Fn(&Project, &Row.Common)
-			.unwrap_or_else(|Why| panic!("{}: {Why}", Row.Common));
-
-		let Mountain =
-			Derive::DTO::Derive::Surface::Mountain_Item::Fn(&Root, &Row.Path, &Row.Struct)
-				.unwrap_or_else(|Why| panic!("{}: {Why}", Row.Path));
-
 		assert_eq!(
-			Target.Kind, Mountain.Kind,
+			Derive::DTO::Derive::Surface::Common_Target::Fn(
+				&Project,
+				&Row.Common
+			)
+			.unwrap_or_else(|Why| panic!("{}: {Why}", Row.Common))
+			.Kind,
+			Derive::DTO::Derive::Surface::Mountain_Item::Fn(
+				&Root,
+				&Row.Path,
+				&Row.Struct
+			)
+			.unwrap_or_else(|Why| panic!("{}: {Why}", Row.Path))
+			.Kind,
 			"{} kind differs from {}",
-			Row.Common, Row.Struct
+			Row.Common,
+			Row.Struct
 		);
 
 		assert!(

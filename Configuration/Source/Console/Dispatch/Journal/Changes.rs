@@ -19,10 +19,11 @@ pub(crate) fn Fn(
 ) -> Result<(), String> {
 	let Filter = M!(Words.get(1).copied() |> Default);
 
-	let Rows:Vec<Store::Knowledge::Change::Type> = Store::Knowledge::Change::Read(&Path)?
-		.into_iter()
-		.filter(|Each| Filter.is_empty() || Each.Path.starts_with(Filter))
-		.collect();
+	let Rows:Vec<Store::Knowledge::Change::Type> =
+		Store::Knowledge::Change::Read(&Path)?
+			.into_iter()
+			.filter(|Each| Filter.is_empty() || Each.Path.starts_with(Filter))
+			.collect();
 
 	println!("{} change(s)", Rows.len());
 

@@ -4,8 +4,8 @@
 //!
 //! - Declares the `Checks` children of `Gate::Check::State`: `Store_Digest`,
 //!   `Error_Declarations`, `Cfg_Round_Trip`, `Provider_Qualified`,
-//!   `Report_Message`, `Factory_Manifest`, `Connective_Fold`; each is read
-//!   from `State/<Child>.rs`.
+//!   `Report_Message`, `Factory_Manifest`, `Connective_Fold`; each is read from
+//!   `State/<Child>.rs`.
 //!
 //! ## Limits
 //!

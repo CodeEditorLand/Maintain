@@ -29,7 +29,12 @@ pub(crate) fn Fn(
 		return;
 	}
 
-	if crate::Update::Planning::Plan::Run::Build::Util::Of::Fn(Targets, Kind::Enum::Python).is_empty() {
+	if crate::Update::Planning::Plan::Run::Build::Util::Of::Fn(
+		Targets,
+		Kind::Enum::Python,
+	)
+	.is_empty()
+	{
 		return;
 	}
 
@@ -53,7 +58,10 @@ use crate::{
 	Update::{
 		Contract::Ecosystem,
 		Planning::{
-			Plan::{Model::{Action, Intent, Note}, Struct},
+			Plan::{
+				Model::{Action, Intent, Note},
+				Struct,
+			},
 			Refuse,
 			Workspace,
 		},

@@ -13,12 +13,10 @@ fn Fn() {
 		"Table::Validate reports the tsrs diagnostic: {Error}"
 	);
 
-	let Valid =
-		Table::Validate::Fn("ValidTable", "export const Value: number = 1;\n")
-			.expect("well-typed emitted text validates");
-
 	assert_eq!(
-		Valid, "export const Value: number = 1;\n",
+		Table::Validate::Fn("ValidTable", "export const Value: number = 1;\n")
+			.expect("well-typed emitted text validates"),
+		"export const Value: number = 1;\n",
 		"valid text is returned unchanged"
 	);
 }

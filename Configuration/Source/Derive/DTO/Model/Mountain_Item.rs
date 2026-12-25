@@ -6,7 +6,8 @@
 //!
 //! ## Limits
 //!
-//! - One leaf of `Derive::DTO::Model`; the parent module owns the shared contract.
+//! - One leaf of `Derive::DTO::Model`; the parent module owns the shared
+//!   contract.
 
 /// One mapped Mountain serde item with its Rust and wire names.
 #[derive(Debug, Clone)]
@@ -27,12 +28,12 @@ pub struct Struct {
 	pub Wire_Variants:Vec<String>,
 }
 
-use crate::Derive::DTO::Model::Item_Kind::Enum as Item_Kind;
-
-use crate::Derive::DTO::Wire::Fields::Wire_Fields::Fn as Wire_Fields;
-
-use crate::Derive::DTO::Wire::Fields::Rust_Fields::Fn as Rust_Fields;
-
-use crate::Derive::DTO::Wire::Fields::Wire_Variants::Fn as Wire_Variants;
-
-use crate::Derive::DTO::Wire::Fields::Rust_Variants::Fn as Rust_Variants;
+use crate::Derive::DTO::{
+	Model::Item_Kind::Enum as Item_Kind,
+	Wire::Fields::{
+		Rust_Fields::Fn as Rust_Fields,
+		Rust_Variants::Fn as Rust_Variants,
+		Wire_Fields::Fn as Wire_Fields,
+		Wire_Variants::Fn as Wire_Variants,
+	},
+};

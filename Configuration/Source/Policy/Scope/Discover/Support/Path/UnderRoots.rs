@@ -6,7 +6,8 @@
 //!
 //! ## Limits
 //!
-//! - One leaf of `Policy::Scope::Discover`; the parent module owns the shared contract.
+//! - One leaf of `Policy::Scope::Discover`; the parent module owns the shared
+//!   contract.
 
 /// Whether `Rel` sits under one of the policy's roots.
 pub fn Fn(Rel:&str, Roots:&[String]) -> bool {

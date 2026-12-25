@@ -6,7 +6,8 @@
 //!
 //! ## Limits
 //!
-//! - One leaf of `Derive::DTO::Raw`; the parent module owns the shared contract.
+//! - One leaf of `Derive::DTO::Raw`; the parent module owns the shared
+//!   contract.
 
 /// A Rust type reduced to the shapes the generator maps.
 #[derive(Debug, Clone)]

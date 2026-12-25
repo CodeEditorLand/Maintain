@@ -2,11 +2,13 @@
 //!
 //! ## Contract
 //!
-//! - `Fn`: Push three entries into a two-slot ring and require bound and drop count.
+//! - `Fn`: Push three entries into a two-slot ring and require bound and drop
+//!   count.
 //!
 //! ## Limits
 //!
-//! - One leaf of `Gate::Check::State`; the parent module owns the shared contract.
+//! - One leaf of `Gate::Check::State`; the parent module owns the shared
+//!   contract.
 
 /// Push three entries into a two-slot ring and require bound and drop count.
 pub fn Fn() -> Result<(), String> {

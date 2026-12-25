@@ -7,7 +7,8 @@
 //!
 //! ## Limits
 //!
-//! - Owns one `CLI::Verb::Enum` arm; the dispatcher is `CLI::Run::Contract::Dispatch::Fn`.
+//! - Owns one `CLI::Verb::Enum` arm; the dispatcher is
+//!   `CLI::Run::Contract::Dispatch::Fn`.
 
 /// Fill the knowledge store from a fact, or show what it holds.
 pub fn Fn(Ingest:Option<String>, Store:Option<String>, Show:bool) -> Type<()> {

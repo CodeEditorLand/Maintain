@@ -2,10 +2,10 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(<LandRoot>, Request::Struct) -> Type<Artefact::Struct>`: read the rows, apply the
-//!   aliases, render the `default` table through `Codegen::Engine::Table::Render`
-//!   (TypeScript `Model::Value::Enum` through the `Machine`) and validate with
-//!   `Codegen::Engine::Table::Validate`.
+//! - `Fn(<LandRoot>, Request::Struct) -> Type<Artefact::Struct>`: read the
+//!   rows, apply the aliases, render the `default` table through
+//!   `Codegen::Engine::Table::Render` (TypeScript `Model::Value::Enum` through
+//!   the `Machine`) and validate with `Codegen::Engine::Table::Validate`.
 //! - `MUST` sort the pairs by wire name, then variant, so the mirror is
 //!   independent of declaration order (mechanism: `sort_by`).
 //! - `MUST NOT` write; the caller owns the dry-run and write decision
@@ -48,12 +48,14 @@ pub fn Fn(
 		&Pairs,
 		Request.Tail,
 	)
-	.map_err(|Each| match Each {
-		Enum::Manifest(Cause) => {
-			Enum::Manifest(format!("{}: {Cause}", Request.Tag))
-		},
+	.map_err(|Each| {
+		match Each {
+			Enum::Manifest(Cause) => {
+				Enum::Manifest(format!("{}: {Cause}", Request.Tag))
+			},
 
-		Other => Enum::Manifest(format!("{}: {Other}", Request.Tag)),
+			Other => Enum::Manifest(format!("{}: {Other}", Request.Tag)),
+		}
 	})?;
 
 	let Rendered =

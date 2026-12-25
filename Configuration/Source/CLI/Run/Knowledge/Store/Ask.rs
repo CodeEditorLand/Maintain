@@ -7,7 +7,8 @@
 //!
 //! ## Limits
 //!
-//! - Owns one `CLI::Verb::Enum` arm; the dispatcher is `CLI::Run::Contract::Dispatch::Fn`.
+//! - Owns one `CLI::Verb::Enum` arm; the dispatcher is
+//!   `CLI::Run::Contract::Dispatch::Fn`.
 
 /// Poll the store: what has been published, for one Element or all.
 pub fn Fn(

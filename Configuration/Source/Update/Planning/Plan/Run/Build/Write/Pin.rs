@@ -27,7 +27,10 @@ pub(crate) fn Fn(
 		return;
 	}
 
-	if !Rewrite || !Resolved.Cargo.ExpandVersions || !crate::Update::Planning::Plan::Run::Build::Util::Need::Fn(Version) {
+	if !Rewrite
+		|| !Resolved.Cargo.ExpandVersions
+		|| !crate::Update::Planning::Plan::Run::Build::Util::Need::Fn(Version)
+	{
 		return;
 	}
 
@@ -60,7 +63,10 @@ use crate::{
 	Update::{
 		Contract::Ecosystem,
 		Planning::{
-			Plan::{Model::{Action, Intent, Note}, Struct},
+			Plan::{
+				Model::{Action, Intent, Note},
+				Struct,
+			},
 			Refuse,
 			Workspace,
 		},

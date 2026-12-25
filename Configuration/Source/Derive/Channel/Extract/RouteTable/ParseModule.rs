@@ -17,12 +17,11 @@ pub(super) fn Fn(
 
 	Relative:&str,
 ) -> Result<syn::File, Vec<String>> {
-	let At = LandRoot.join(Relative);
-
-	let Text = std::fs::read_to_string(&At)
-		.map_err(|Why| vec![format!("{Relative}: {Why}")])?;
-
-	syn::parse_file(&Text).map_err(|Why| vec![format!("{Relative}: {Why}")])
+	syn::parse_file(
+		&std::fs::read_to_string(&LandRoot.join(Relative))
+			.map_err(|Why| vec![format!("{Relative}: {Why}")])?,
+	)
+	.map_err(|Why| vec![format!("{Relative}: {Why}")])
 }
 
 use std::path::Path as StdPath;

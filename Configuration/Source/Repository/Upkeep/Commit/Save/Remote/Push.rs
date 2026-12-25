@@ -2,9 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(Handle, Remote, Branch) -> bool`: push the current branch to
-//!   `Branch` on `Remote`, reporting the outcome; returns whether the push
-//!   succeeded.
+//! - `Fn(Handle, Remote, Branch) -> bool`: push the current branch to `Branch`
+//!   on `Remote`, reporting the outcome; returns whether the push succeeded.
 
 /// Push the current branch to its upstream branch, reporting a refusal.
 ///
@@ -17,7 +16,9 @@ pub(crate) fn Fn(Handle:&git2::Repository, Remote:&str, Branch:&str) -> bool {
 		Branch
 	);
 
-	match crate::Repository::RemoteAccess::Access::Remote::Push::Fn(Handle, Remote, &RefSpec) {
+	match crate::Repository::RemoteAccess::Access::Remote::Push::Fn(
+		Handle, Remote, &RefSpec,
+	) {
 		Ok(()) => {
 			Report::Detail(Word::Upstream, &[Remote, Branch, "pushed"]);
 

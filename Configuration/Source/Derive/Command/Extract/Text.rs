@@ -6,7 +6,8 @@
 //!
 //! ## Limits
 //!
-//! - One leaf of `Derive::Command::Extract`; the parent module owns the shared contract.
+//! - One leaf of `Derive::Command::Extract`; the parent module owns the shared
+//!   contract.
 
 /// The string literal an argument is, when it is one.
 pub(crate) fn Fn<'a>(Argument:&'a ast::Argument<'a>) -> Option<&'a str> {

@@ -6,7 +6,8 @@
 //!
 //! ## Limits
 //!
-//! - One leaf of `Derive::DTO::Model`; the parent module owns the shared contract.
+//! - One leaf of `Derive::DTO::Model`; the parent module owns the shared
+//!   contract.
 
 /// The declaration class of one DTO item.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]

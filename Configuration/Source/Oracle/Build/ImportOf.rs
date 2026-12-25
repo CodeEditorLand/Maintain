@@ -60,5 +60,7 @@ use oxc_ast::ast::{
 	ImportOrExportKind,
 };
 
-use crate::Oracle::Build::NameOfExport::Fn as NameOfExport;
-use crate::Oracle::Scan::Import::Struct as Import;
+use crate::Oracle::{
+	Build::NameOfExport::Fn as NameOfExport,
+	Scan::Import::Struct as Import,
+};

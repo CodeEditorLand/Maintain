@@ -11,8 +11,10 @@ fn Fn() {
 	let Target =
 		Scope::Struct { Name:"scratch".to_string(), Directory:At.clone() };
 
-	let Active =
-		LibraryMaintain::Runtime::Command::Version::Fn("rustdoc", &["--version"]);
+	let Active = LibraryMaintain::Runtime::Command::Version::Fn(
+		"rustdoc",
+		&["--version"],
+	);
 
 	let Active = Active.trim_start_matches("rustdoc ").trim().to_string();
 

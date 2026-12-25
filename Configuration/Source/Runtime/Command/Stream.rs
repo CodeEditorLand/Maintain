@@ -42,21 +42,18 @@ pub fn Fn(
 ) -> Type<i32> {
 	let Resolved = crate::Runtime::Command::Resolve::Fn::Fn(Program);
 
-	let Explicit = Environment
+	let Path = match Environment
 		.iter()
 		.find(|Pair| Pair.0.eq_ignore_ascii_case("PATH"))
-		.map(|Pair| Pair.1);
-
-	let Path = match Explicit {
+		.map(|Pair| Pair.1)
+	{
 		Some(Base) => {
 			Some(crate::Runtime::Shell::Environment::Path_Value::Fn(Base, &[]))
 		},
 
 		None => {
 			match crate::Runtime::Shell::Resolve::Present::Fn() {
-				true => {
-					Some(crate::Runtime::Shell::Environment::Path::Fn(&[]))
-				},
+				true => Some(crate::Runtime::Shell::Environment::Path::Fn(&[])),
 
 				false => None,
 			}

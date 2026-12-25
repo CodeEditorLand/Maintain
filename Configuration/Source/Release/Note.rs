@@ -4,8 +4,8 @@
 //!
 //! - `Fn(LandRoot, From, To) -> Type<Vec<String>>`: walks commits reachable
 //!   from `To` and not from `From`, newest first, one `"<short> <summary>"`
-//!   line per commit, capped at `Cap::Const` commits with a final `"... <N> more
-//!   commits"` entry.
+//!   line per commit, capped at `Cap::Const` commits with a final `"... <N>
+//!   more commits"` entry.
 //! - `MUST` resolve `From` and `To` as commits (mechanism: `Resolve::Fn`).
 //! - `MUST NOT` look up a tag or include commit bodies; the range is the
 //!   caller's and each entry is one line (mechanism: `revwalk` range).

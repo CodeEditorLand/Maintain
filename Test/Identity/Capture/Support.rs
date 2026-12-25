@@ -2,7 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - `Schema index`: declares `Captured`, `Environment`, `InventoryOf`, `Package`.
+//! - `Schema index`: declares `Captured`, `Environment`, `InventoryOf`,
+//!   `Package`.
 //!
 //! ## Limits
 //!

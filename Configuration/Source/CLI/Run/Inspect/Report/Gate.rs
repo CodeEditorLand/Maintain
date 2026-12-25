@@ -7,7 +7,8 @@
 //!
 //! ## Limits
 //!
-//! - Owns one `CLI::Verb::Enum` arm; the dispatcher is `CLI::Run::Contract::Dispatch::Fn`.
+//! - Owns one `CLI::Verb::Enum` arm; the dispatcher is
+//!   `CLI::Run::Contract::Dispatch::Fn`.
 
 /// Run the shared-model validation gates.
 pub fn Fn(Out:Option<std::path::PathBuf>) -> Type<()> {
@@ -66,7 +67,10 @@ pub fn Fn(Out:Option<std::path::PathBuf>) -> Type<()> {
 
 		crate::Runtime::Report::Line::Fn(Word, &[&Each.Name, &Each.Detail]);
 
-		Lines.push_str(&Evidential::Record::Text::Fn(Word, &[&Each.Name, &Each.Detail]));
+		Lines.push_str(&Evidential::Record::Text::Fn(
+			Word,
+			&[&Each.Name, &Each.Detail],
+		));
 
 		Lines.push('\n');
 

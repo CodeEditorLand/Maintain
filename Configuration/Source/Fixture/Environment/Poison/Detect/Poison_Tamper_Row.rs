@@ -37,7 +37,7 @@ pub fn Fn(StorePath:&Path, _SourceRoot:&Path) -> Result<(), String> {
 
 use std::path::Path;
 
-use crate::Fixture::Environment::Scratch::Channel_Rows;
-use crate::Fixture::Environment::Verify::Fixture;
-use crate::Fixture::Environment::Scratch::With_Scratch;
-use crate::Fixture::Environment::Scratch::Write_Channel_Rows;
+use crate::Fixture::Environment::{
+	Scratch::{Channel_Rows, With_Scratch, Write_Channel_Rows},
+	Verify::Fixture,
+};

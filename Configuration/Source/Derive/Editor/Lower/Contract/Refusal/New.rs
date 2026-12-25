@@ -6,7 +6,8 @@
 //!
 //! ## Limits
 //!
-//! - One leaf of `Derive::Editor::Lower::Contract::Refusal`; the parent module owns the shared contract.
+//! - One leaf of `Derive::Editor::Lower::Contract::Refusal`; the parent module
+//!   owns the shared contract.
 
 impl Struct {
 	/// Name one refusal.

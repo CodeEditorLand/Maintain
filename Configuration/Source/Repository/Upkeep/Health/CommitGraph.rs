@@ -38,7 +38,10 @@ pub fn Fn(Target:&crate::Repository::Struct, DryRun:bool) -> Type<String> {
 		&Target.Path,
 	)?;
 
-	Ok(crate::Repository::Read::Command::Outcome::Fn("commit-graph write", &Done))
+	Ok(crate::Repository::Read::Command::Outcome::Fn(
+		"commit-graph write",
+		&Done,
+	))
 }
 
 use crate::Runtime::Error::Result::Type;

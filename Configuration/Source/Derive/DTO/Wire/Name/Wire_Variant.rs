@@ -6,7 +6,8 @@
 //!
 //! ## Limits
 //!
-//! - One leaf of `Derive::DTO::Wire::Name`; the parent module owns the shared contract.
+//! - One leaf of `Derive::DTO::Wire::Name`; the parent module owns the shared
+//!   contract.
 
 /// Apply a serde variant rename rule.
 pub(crate) fn Fn(Name:&str, Rule:Option<&str>) -> String {
@@ -45,6 +46,7 @@ use syn::{
 	parse::Parser as _,
 };
 
-use crate::Derive::DTO::Wire::Name::Snake_Variant::Fn as Snake_Variant;
-
-use crate::Derive::DTO::Wire::Name::Lower_First::Fn as Lower_First;
+use crate::Derive::DTO::Wire::Name::{
+	Lower_First::Fn as Lower_First,
+	Snake_Variant::Fn as Snake_Variant,
+};

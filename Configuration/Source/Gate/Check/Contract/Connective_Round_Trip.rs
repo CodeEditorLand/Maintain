@@ -2,18 +2,24 @@
 //!
 //! ## Contract
 //!
-//! - `Fn`: Round-trip a folded graph through text, validate it, and check closure,
+//! - `Fn`: Round-trip a folded graph through text, validate it, and check
+//!   closure,
 //!
 //! ## Limits
 //!
-//! - One leaf of `Gate::Check::Contract`; the parent module owns the shared contract.
+//! - One leaf of `Gate::Check::Contract`; the parent module owns the shared
+//!   contract.
 
 /// Round-trip a folded graph through text, validate it, and check closure,
 /// subgraph and merge.
 pub fn Fn() -> Result<(), String> {
-	let Assembly = Compositional::Graph::Vocabulary::Node::Enum::Assembly("Gate".to_string());
+	let Assembly = Compositional::Graph::Vocabulary::Node::Enum::Assembly(
+		"Gate".to_string(),
+	);
 
-	let Material = Compositional::Graph::Vocabulary::Node::Enum::Material("Check".to_string());
+	let Material = Compositional::Graph::Vocabulary::Node::Enum::Material(
+		"Check".to_string(),
+	);
 
 	let Graph = Graph_Type::Fold(
 		vec![Assembly.clone(), Material.clone()],

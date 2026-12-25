@@ -2,7 +2,10 @@
 //!
 //! ## Contract
 //!
-//! - `Schema index`: declares `MapsEveryConfiguredProfileAndOverlay`, `MapsOverlaysToRowsOrTierOnly`, `MapsRepresentativeRouteProfiles`, `ParsesTheSingleRouteRecordTables`, `ShellsAndRouteOfReadTheReflectedRouteShellFact`.
+//! - `Schema index`: declares `MapsEveryConfiguredProfileAndOverlay`,
+//!   `MapsOverlaysToRowsOrTierOnly`, `MapsRepresentativeRouteProfiles`,
+//!   `ParsesTheSingleRouteRecordTables`,
+//!   `ShellsAndRouteOfReadTheReflectedRouteShellFact`.
 //!
 //! ## Limits
 //!

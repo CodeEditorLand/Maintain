@@ -2,7 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - `Schema index`: declares `Assign`, `Block`, `Conditional`, `For_`, `One`, `Update_`, `Value_`.
+//! - `Schema index`: declares `Assign`, `Block`, `Conditional`, `For_`, `One`,
+//!   `Update_`, `Value_`.
 //!
 //! ## Limits
 //!

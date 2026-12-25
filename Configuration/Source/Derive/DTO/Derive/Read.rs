@@ -2,7 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - `Schema index`: declares `Collect_Imports`, `Expand_Flatten`, `Read_Classification`, `Read_Families`.
+//! - `Schema index`: declares `Collect_Imports`, `Expand_Flatten`,
+//!   `Read_Classification`, `Read_Families`.
 //!
 //! ## Limits
 //!

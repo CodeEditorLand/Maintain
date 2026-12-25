@@ -2,8 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(&Type, Table) -> Result::Type<Vec<(String, Vec<u8>)>>`: reads every key
-//!   and bytes in a table.
+//! - `Fn(&Type, Table) -> Result::Type<Vec<(String, Vec<u8>)>>`: reads every
+//!   key and bytes in a table.
 //!
 //! ## Limits
 //!
@@ -52,5 +52,4 @@ impl Type {
 use redb::{ReadableDatabase, ReadableTable, TableDefinition};
 
 use crate::Runtime::Error::{Enum, Result};
-
 use super::Type;

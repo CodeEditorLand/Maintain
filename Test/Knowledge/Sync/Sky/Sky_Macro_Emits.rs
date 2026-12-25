@@ -19,7 +19,9 @@ fn Read_Tree(Root:&Path, Relative:&str) -> String {
 		let mut Stack = vec![Base];
 
 		while let Some(Dir) = Stack.pop() {
-			let Ok(Entries) = std::fs::read_dir(&Dir) else { continue };
+			let Ok(Entries) = std::fs::read_dir(&Dir) else {
+				continue;
+			};
 
 			for Entry in Entries.flatten() {
 				let Path = Entry.path();
@@ -38,7 +40,9 @@ fn Read_Tree(Root:&Path, Relative:&str) -> String {
 	let mut Out = String::new();
 
 	for File in Files {
-		let Ok(Text) = std::fs::read_to_string(&File) else { continue };
+		let Ok(Text) = std::fs::read_to_string(&File) else {
+			continue;
+		};
 
 		let mut Skipping = true;
 

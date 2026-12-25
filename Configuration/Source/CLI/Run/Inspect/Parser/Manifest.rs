@@ -7,7 +7,8 @@
 //!
 //! ## Limits
 //!
-//! - Owns one `CLI::Verb::Enum` arm; the dispatcher is `CLI::Run::Contract::Dispatch::Fn`.
+//! - Owns one `CLI::Verb::Enum` arm; the dispatcher is
+//!   `CLI::Run::Contract::Dispatch::Fn`.
 
 /// Read a Factory expansion manifest, check it and print its digest.
 pub fn Fn(Path:std::path::PathBuf) -> Type<()> {

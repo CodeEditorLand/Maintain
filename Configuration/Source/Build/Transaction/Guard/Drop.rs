@@ -56,7 +56,8 @@ use std::{
 	fs,
 	path::{Path, PathBuf},
 };
-use Evidential::Record::Word::Enum::Enum as Word;
-use crate::{Build::Contract::Error::Enum, Runtime::Report};
 
+use Evidential::Record::Word::Enum::Enum as Word;
+
+use crate::{Build::Contract::Error::Enum, Runtime::Report};
 use super::Struct;

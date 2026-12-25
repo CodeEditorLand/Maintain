@@ -34,5 +34,4 @@ impl Struct<'_> {
 }
 
 use crate::Derive::SkyChannel::Project::Emit;
-
 use super::Struct::Struct;

@@ -2,7 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - `Schema index`: declares `Files`, `IsTest`, `LandRoot`, `Literal_After`, `Manifest`, `Root`, `Sample`, `Upstream`.
+//! - `Schema index`: declares `Files`, `IsTest`, `LandRoot`, `Literal_After`,
+//!   `Manifest`, `Root`, `Sample`, `Upstream`.
 //!
 //! ## Limits
 //!

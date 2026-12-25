@@ -46,7 +46,8 @@ pub fn Fn(Root:&Path, Whole:bool, DryRun:bool) -> Type<()> {
 
 	Report::Line(Word::Repository, &["license", "rename"]);
 
-	let Blocks = Pool::Ordered::Fn::Fn(&Tree, |Target| Rename::Fn(Target, DryRun))?;
+	let Blocks =
+		Pool::Ordered::Fn::Fn(&Tree, |Target| Rename::Fn(Target, DryRun))?;
 
 	let mut Moved = 0usize;
 
@@ -81,7 +82,6 @@ pub fn Fn(Root:&Path, Whole:bool, DryRun:bool) -> Type<()> {
 /// and refuses to overwrite an existing `LICENSE`.
 #[cfg(test)]
 mod Tests {
-
 	/// A repository with a nested `license.txt`, and the target `Rename` takes.
 	fn Repository(Label:&str) -> (PathBuf, crate::Repository::Struct) {
 		let Root = std::env::temp_dir().join(format!(

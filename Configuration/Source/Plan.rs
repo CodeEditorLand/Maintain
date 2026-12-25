@@ -11,8 +11,8 @@
 //!   refuse a schema other than `Schema::Const`.
 //! - `MUST` write `Schema::Const` and check it on read; a reader refuses an
 //!   unknown shape (mechanism: `Fault::Enum::Schema`).
-//! - `MUST` name each selection subject once: `Write::Fn` sorts and deduplicates
-//!   by `ID`.
+//! - `MUST` name each selection subject once: `Write::Fn` sorts and
+//!   deduplicates by `ID`.
 //! - Refuses a read, parse or write failure as `Fault::Enum::Read` /
 //!   `Fault::Enum::Write` (mechanism: `Result`).
 //!

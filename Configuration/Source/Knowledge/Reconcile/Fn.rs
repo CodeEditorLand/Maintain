@@ -169,10 +169,7 @@ pub fn Fn(LandRoot:&Path) -> Type<Record::Reconciliation::Type> {
 	})
 }
 
-use std::{
-	collections::HashSet,
-	path::Path,
-};
+use std::{collections::HashSet, path::Path};
 
 use Tabular::Storage::Table::Structure::Record::{
 	Operation::Const as OperationTable,
@@ -183,5 +180,4 @@ use crate::{
 	Knowledge::{Reader, Record, Scope},
 	Runtime::Error::{Enum, Result::Type},
 };
-
 use super::Verdict::Enum as Verdict;

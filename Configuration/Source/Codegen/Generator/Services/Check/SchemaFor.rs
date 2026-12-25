@@ -3,8 +3,8 @@
 //! ## Contract
 //!
 //! - `Fn(Fact:&FactRef, Schemas:&[Store::Contract::Schema::Type]) ->
-//!   Result<&Store::Contract::Schema::Type, String>`: resolve a `schemas` fact reference
-//!   to its schema row.
+//!   Result<&Store::Contract::Schema::Type, String>`: resolve a `schemas` fact
+//!   reference to its schema row.
 //!
 //! ## Limits
 //!

@@ -68,7 +68,11 @@ pub fn Fn(Emits:&[Emit::Struct], Helpers:&[Helper]) -> Vec<Emit::Struct> {
 
 use bbtree::unsync::BBTreeMap;
 
-use crate::Derive::SkyChannel::Extract::Helper::Common_Suffix::Fn as Common_Suffix;
-use crate::Derive::SkyChannel::Extract::Helper::Helper::Struct as Helper;
-use crate::Derive::SkyChannel::Extract::Helper::Module_Key::Fn as Module_Key;
-use crate::Derive::SkyChannel::Project::Emit;
+use crate::Derive::SkyChannel::{
+	Extract::Helper::{
+		Common_Suffix::Fn as Common_Suffix,
+		Helper::Struct as Helper,
+		Module_Key::Fn as Module_Key,
+	},
+	Project::Emit,
+};

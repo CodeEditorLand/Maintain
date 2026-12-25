@@ -6,11 +6,14 @@
 fn Fn() {
 	let Report = crate::Support::Read::Fn(crate::Config::Fixture::Const);
 
-	let Evidence =
-		&crate::Support::Member::Fn(crate::Support::Named::Fn(&Report, "HoverShape"), "$provideHover").Evidence;
+	let Evidence = &crate::Support::Member::Fn(
+		crate::Support::Named::Fn(&Report, "HoverShape"),
+		"$provideHover",
+	)
+	.Evidence;
 
-	let Bytes =
-		&crate::Config::Fixture::Const[Evidence.StartByte as usize..Evidence.EndByte as usize];
+	let Bytes = &crate::Config::Fixture::Const
+		[Evidence.StartByte as usize..Evidence.EndByte as usize];
 
 	assert!(Bytes.starts_with("$provideHover("));
 
@@ -21,7 +24,9 @@ fn Fn() {
 	// The span begins where the declaration begins, by byte.
 	assert_eq!(
 		Evidence.StartByte as usize,
-		crate::Config::Fixture::Const.find("$provideHover").expect("the fixture declares it")
+		crate::Config::Fixture::Const
+			.find("$provideHover")
+			.expect("the fixture declares it")
 	);
 
 	assert_eq!(Evidence.SourceSha256, Report.SourceSha256);

@@ -6,7 +6,8 @@
 //!
 //! ## Limits
 //!
-//! - One leaf of `Derive::Diff::Extract::Contract`; the parent module owns the shared contract.
+//! - One leaf of `Derive::Diff::Extract::Contract`; the parent module owns the
+//!   shared contract.
 
 /// What one pass produced.
 pub struct Struct {
@@ -18,5 +19,4 @@ pub struct Struct {
 	pub Candidate:u32,
 }
 
-use crate::Derive::Diff::Project::Realization;
-use crate::Derive::Diff::Project::Receipt;
+use crate::Derive::Diff::Project::{Realization, Receipt};

@@ -2,7 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - `Schema index`: declares `Candidate`, `Completed`, `Counts`, `Flight`, `Row`, `StateRow`, `Transition`, `Verification`.
+//! - `Schema index`: declares `Candidate`, `Completed`, `Counts`, `Flight`,
+//!   `Row`, `StateRow`, `Transition`, `Verification`.
 //!
 //! ## Limits
 //!

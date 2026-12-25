@@ -56,7 +56,10 @@ pub(crate) fn Fn(Statements:&[Stmt]) -> Vec<Predicate::Enum> {
 
 use syn::{Expr, Lit, Stmt};
 
-use crate::Derive::Track::Extract::Dispatcher::Find::Fn as Find;
-use crate::Derive::Track::Extract::Form::ExprForms::Fn as ExprForms;
-use crate::Derive::Track::Extract::Form::Patterns::Fn as Patterns;
-use crate::Derive::Track::Project::Predicate;
+use crate::Derive::Track::{
+	Extract::{
+		Dispatcher::Find::Fn as Find,
+		Form::{ExprForms::Fn as ExprForms, Patterns::Fn as Patterns},
+	},
+	Project::Predicate,
+};

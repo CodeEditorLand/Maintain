@@ -9,14 +9,16 @@ fn Fn() {
 	let LandRoot =
 		Root.parent().and_then(|Each| Each.parent()).expect("land root");
 
-	let Output = LibraryMaintain::Codegen::Sync::Registry::SkyChannel::Fn::Fn(LandRoot)
-		.expect("the sky channels render");
+	let Output =
+		LibraryMaintain::Codegen::Sync::Registry::SkyChannel::Fn::Fn(LandRoot)
+			.expect("the sky channels render");
 
-	let Rows = LibraryMaintain::Codegen::Sync::Registry::ChannelEvent::Rows::Fn(
-		LandRoot,
-		&Output.Channels,
-	)
-	.expect("the channel-event rows derive");
+	let Rows =
+		LibraryMaintain::Codegen::Sync::Registry::ChannelEvent::Rows::Fn(
+			LandRoot,
+			&Output.Channels,
+		)
+		.expect("the channel-event rows derive");
 
 	let Row = |Channel:&str, Event:&str| {
 		Rows.iter()

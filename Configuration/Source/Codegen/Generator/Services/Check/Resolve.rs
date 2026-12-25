@@ -3,9 +3,9 @@
 //! ## Contract
 //!
 //! - `Fn(Fact:&FactRef, Services:&[Store::Contract::Service::Type],
-//!   Schemas:&[Store::Contract::Schema::Type]) -> Result<(), String>`: check that a fact
-//!   reference resolves to the committed fact row by ID, module, line and
-//!   `SourceSha256`.
+//!   Schemas:&[Store::Contract::Schema::Type]) -> Result<(), String>`: check
+//!   that a fact reference resolves to the committed fact row by ID, module,
+//!   line and `SourceSha256`.
 //!
 //! ## Limits
 //!

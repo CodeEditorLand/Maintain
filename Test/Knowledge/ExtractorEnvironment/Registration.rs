@@ -2,7 +2,9 @@
 //!
 //! ## Contract
 //!
-//! - `Schema index`: declares `Registration_Pinned_Services`, `Registration_Synthetic_If_Block_Is_Omitted`, `Registration_Telemetry_Bindings_Inside_If`.
+//! - `Schema index`: declares `Registration_Pinned_Services`,
+//!   `Registration_Synthetic_If_Block_Is_Omitted`,
+//!   `Registration_Telemetry_Bindings_Inside_If`.
 //!
 //! ## Limits
 //!

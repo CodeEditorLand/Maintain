@@ -2,8 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - `impl Display for Enum`: formats each fault as `plan unwritable`,
-//!   `plan unreadable` or `plan declares ...`.
+//! - `impl Display for Enum`: formats each fault as `plan unwritable`, `plan
+//!   unreadable` or `plan declares ...`.
 //!
 //! ## Limits
 //!
@@ -25,6 +25,4 @@ impl fmt::Display for Enum {
 
 use std::fmt;
 
-use super::Enum;
-
-use super::super::Schema;
+use super::{super::Schema, Enum};

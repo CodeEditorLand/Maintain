@@ -17,7 +17,11 @@
 /// The table repeats `SURFACES` rows inside its `NATIVE` handler table; one
 /// row per distinct Surface is returned so `Implemented`/`Missing` count
 /// unique surfaces only.
-pub(crate) fn Fn(File:&std::path::Path, Family:&str) -> syn::Result<Vec<String>> {
+pub(crate) fn Fn(
+	File:&std::path::Path,
+
+	Family:&str,
+) -> syn::Result<Vec<String>> {
 	let Text = match std::fs::read_to_string(File) {
 		Ok(Each) => Each,
 

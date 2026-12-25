@@ -7,9 +7,9 @@
 //!   byte-preserving inliner (`Stage::TypeScript::Checked::Fn` with
 //!   `TypeCheck::Counts` for a script extension,
 //!   `Transform::Apply::Preserve::Counted::Fn` otherwise), format the result
-//!   when `Options.Reformat` is true, and write it back unless
-//!   `Options.DryRun` is true; the answer is this file's contribution and, on a
-//!   dry run, the preview text.
+//!   when `Options.Reformat` is true, and write it back unless `Options.DryRun`
+//!   is true; the answer is this file's contribution and, on a dry run, the
+//!   preview text.
 //! - `MUST` stamp the file path onto a parse error (mechanism: `map_err`).
 //! - `MUST NOT` print anything (mechanism: no output in this file; `Run`
 //!   prints).
@@ -78,7 +78,10 @@ pub(in crate::CLI::Eliminate::Process) fn Fn(
 			Eliminate::Transform::Apply::Preserve::Counted::Fn(&Source, &Rules)
 				.map_err(|Cause| {
 					match Cause {
-						Eliminate::Contract::Error::Enum::Parse { Source, .. } => {
+						Eliminate::Contract::Error::Enum::Parse {
+							Source,
+							..
+						} => {
 							Eliminate::Contract::Error::Enum::Parse {
 								Path:FilePath.display().to_string(),
 

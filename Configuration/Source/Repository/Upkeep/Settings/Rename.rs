@@ -94,12 +94,15 @@ pub fn Fn(Root:&Path, Whole:bool, DryRun:bool) -> Type<()> {
 			continue
 		));
 
-		let Slug =
-			M!(Let_Some(crate::Repository::RemoteAccess::Access::URL::Slug::Fn(&Handle), Slug, {
+		let Slug = M!(Let_Some(
+			crate::Repository::RemoteAccess::Access::URL::Slug::Fn(&Handle),
+			Slug,
+			{
 				Skipped += 1;
 
 				continue;
-			}));
+			}
+		));
 
 		let (Owner, Name) = M!(Take_Some_Or(Slug.split_once('/'), Found, {
 			Skipped += 1;

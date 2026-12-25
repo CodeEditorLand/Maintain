@@ -3,9 +3,9 @@
 //! ## Contract
 //!
 //! - `Fn(LandRoot:&Path) -> Type<(Vec<Store::Contract::Service::Type>,
-//!   Vec<Store::Contract::Schema::Type>)>`: read the `services` and `schemas` fact rows
-//!   through `Build::Contract::Fact::Read::Fn` from the generated fact tree (or the legacy
-//!   store when enabled).
+//!   Vec<Store::Contract::Schema::Type>)>`: read the `services` and `schemas`
+//!   fact rows through `Build::Contract::Fact::Read::Fn` from the generated
+//!   fact tree (or the legacy store when enabled).
 //!
 //! ## Limits
 //!
@@ -18,26 +18,26 @@
 /// Returns `Enum::Manifest` when a fact tree cannot be parsed.
 pub fn Fn(
 	LandRoot:&Path,
-) -> Type<(Vec<Store::Contract::Service::Type>, Vec<Store::Contract::Schema::Type>)> {
+) -> Type<(
+	Vec<Store::Contract::Service::Type>,
+	Vec<Store::Contract::Schema::Type>,
+)> {
 	let StorePath = LandRoot.join("Target").join("Knowledge.redb");
 
-	let Services =
+	Ok((
 		crate::Build::Contract::Fact::Read::Fn(
 			&StorePath,
 			"services",
 			Store::Contract::Service::Read,
 		)
-			.map_err(Enum::Manifest)?;
-
-	let Schemas =
+		.map_err(Enum::Manifest)?,
 		crate::Build::Contract::Fact::Read::Fn(
 			&StorePath,
 			"schemas",
 			Store::Contract::Schema::Read,
 		)
-			.map_err(Enum::Manifest)?;
-
-	Ok((Services, Schemas))
+		.map_err(Enum::Manifest)?,
+	))
 }
 
 use std::path::Path;

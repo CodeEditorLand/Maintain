@@ -8,7 +8,8 @@
 //!   ID, module, line and `SourceSha256`; every non-empty `FactMember` exists
 //!   in its upstream schema; no interface or bag key repeats.
 //! - `MUST` refuse a manifest row whose fact does not resolve to the committed
-//!   fact tree (mechanism: `Resolve` over `Build::Contract::Fact::Read::Fn` rows).
+//!   fact tree (mechanism: `Resolve` over `Build::Contract::Fact::Read::Fn`
+//!   rows).
 //! - Refuses an unreadable manifest, an unresolved fact, an absent fact member
 //!   or a duplicate name as a message naming the first refusal.
 //!
@@ -16,7 +17,8 @@
 //!
 //! - Does not check the rendered declarations type-check against the upstream
 //!   interfaces; `FactMember` records the member name and
-//!   `Gate::Check::Surface::Services_Parity::Fn` checks it exists in the schema row.
+//!   `Gate::Check::Surface::Services_Parity::Fn` checks it exists in the schema
+//!   row.
 
 /// Validate the manifest against the fact rows.
 ///
@@ -50,10 +52,8 @@ pub fn Fn(
 				Bags += 1;
 
 				if let Some(Fact) = &Row.Fact {
-					super::Resolve::Fn(
-						Fact, Services, Schemas,
-					)
-					.map_err(|Why| format!("bag {}: {Why}", Row.Name))?;
+					super::Resolve::Fn(Fact, Services, Schemas)
+						.map_err(|Why| format!("bag {}: {Why}", Row.Name))?;
 				}
 
 				if Row.BagKeys.is_empty() {
@@ -66,19 +66,14 @@ pub fn Fn(
 					*Keys.entry(Key.Name.as_str()).or_default() += 1;
 
 					if let Some(Fact) = &Key.Fact {
-						super::Resolve::Fn(
-							Fact, Services, Schemas,
-						)
-						.map_err(|Why| {
-							format!("bag key {}: {Why}", Key.Name)
-						})?;
+						super::Resolve::Fn(Fact, Services, Schemas).map_err(
+							|Why| format!("bag key {}: {Why}", Key.Name),
+						)?;
 
 						if let Some(Member) = &Key.FactMember {
 							if Fact.Table == "schemas" {
-								let Schema = super::SchemaFor::Fn(Fact, Schemas)?;
-
 								super::MemberExists::Fn(
-									Schema,
+									super::SchemaFor::Fn(Fact, Schemas)?,
 									Member,
 									&format!("bag key {}", Key.Name),
 								)?;
@@ -111,7 +106,7 @@ pub fn Fn(
 					.map_err(|Why| format!("interface {}: {Why}", Row.Name))?;
 
 				let Schema = super::SchemaFor::Fn(Fact, Schemas)
-				.map_err(|Why| format!("interface {}: {Why}", Row.Name))?;
+					.map_err(|Why| format!("interface {}: {Why}", Row.Name))?;
 
 				for Member in &Row.Members {
 					if let Some(Name) = &Member.FactMember {
@@ -146,10 +141,9 @@ pub fn Fn(
 				let mut Schema = None;
 
 				for Fact in &Derived.From {
-					super::Resolve::Fn(Fact, Services, Schemas)
-					.map_err(|Why| {
-						format!("derived row {}: {Why}", Row.Name)
-					})?;
+					super::Resolve::Fn(Fact, Services, Schemas).map_err(
+						|Why| format!("derived row {}: {Why}", Row.Name),
+					)?;
 
 					if Schema.is_none() && Fact.Table == "schemas" {
 						Schema = Some(super::SchemaFor::Fn(Fact, Schemas)?);
@@ -203,5 +197,4 @@ pub fn Fn(
 use std::collections::BTreeMap;
 
 use crate::Codegen::Generator::Services::Record::Manifest::Struct as Manifest;
-
 use super::super::Constants::Target::Const as Target;

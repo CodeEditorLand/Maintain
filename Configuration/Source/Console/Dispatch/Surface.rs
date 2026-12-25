@@ -2,8 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - Declares the `Surface` categories `Runtime` (exits, terminal, errors,
-//!   IPC and env), `Presentation` (position, boundary, inventory, notice and
+//! - Declares the `Surface` categories `Runtime` (exits, terminal, errors, IPC
+//!   and env), `Presentation` (position, boundary, inventory, notice and
 //!   chain); each category router declares its children from
 //!   `Surface/<Child>.rs`.
 //! - Public re-export contract: `pub use Runtime::*;`, `pub use
@@ -18,5 +18,4 @@ pub mod Runtime;
 pub mod Presentation;
 
 pub use Runtime::*;
-
 pub use Presentation::*;

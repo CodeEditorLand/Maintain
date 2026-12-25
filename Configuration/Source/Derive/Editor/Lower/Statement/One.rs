@@ -6,7 +6,8 @@
 //!
 //! ## Limits
 //!
-//! - One leaf of `Derive::Editor::Lower::Statement`; the parent module owns the shared contract.
+//! - One leaf of `Derive::Editor::Lower::Statement`; the parent module owns the
+//!   shared contract.
 
 /// Lower one statement into zero or more instructions.
 ///
@@ -79,6 +80,7 @@ pub fn Fn(
 											Some(Each) => {
 												Value_(
 													Each.to_expression(),
+
 													Scope,
 												)?
 											},
@@ -119,28 +121,28 @@ pub fn Fn(
 
 use oxc_ast::ast;
 
-use crate::Derive::Editor::Project::Expression::Arithmetic::Enum as Arithmetic;
-use crate::Derive::Editor::Project::Expression::Comparison::Enum as Comparison;
-use crate::Derive::Editor::Project::Expression::Expression::Enum as Expression;
-use crate::Derive::Editor::Project::Expression::Instruction::Enum as Instruction;
-use crate::Derive::Editor::Project::Expression::Intrinsic::Enum as Intrinsic;
-use crate::Derive::Editor::Project::Expression::Logic::Enum as Logic;
-use crate::Derive::Editor::Project::Model::RecordField::Struct as RecordField;
-
-use crate::Derive::Editor::Lower::Contract::Refusal::Struct as Refusal;
-
-use crate::Derive::Editor::Lower::Contract::Scope::Struct as Scope;
-
-use crate::Derive::Editor::Lower::Statement::Block::Fn as Block;
-
-use crate::Derive::Editor::Lower::Binding::Bind::Fn as Bind;
-
-use crate::Derive::Editor::Lower::Statement::For_::Fn as For_;
-
-use crate::Derive::Editor::Lower::Statement::Update_::Fn as Update_;
-
-use crate::Derive::Editor::Lower::Statement::Conditional::Fn as Conditional;
-
-use crate::Derive::Editor::Lower::Statement::Value_::Fn as Value_;
-
-use crate::Derive::Editor::Lower::Expression::Coerce::Fn as Coerce;
+use crate::Derive::Editor::{
+	Lower::{
+		Binding::Bind::Fn as Bind,
+		Contract::{Refusal::Struct as Refusal, Scope::Struct as Scope},
+		Expression::Coerce::Fn as Coerce,
+		Statement::{
+			Block::Fn as Block,
+			Conditional::Fn as Conditional,
+			For_::Fn as For_,
+			Update_::Fn as Update_,
+			Value_::Fn as Value_,
+		},
+	},
+	Project::{
+		Expression::{
+			Arithmetic::Enum as Arithmetic,
+			Comparison::Enum as Comparison,
+			Expression::Enum as Expression,
+			Instruction::Enum as Instruction,
+			Intrinsic::Enum as Intrinsic,
+			Logic::Enum as Logic,
+		},
+		Model::RecordField::Struct as RecordField,
+	},
+};

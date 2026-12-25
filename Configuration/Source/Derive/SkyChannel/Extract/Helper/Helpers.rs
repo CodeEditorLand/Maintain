@@ -155,5 +155,7 @@ pub fn Fn(Text:&str, Path:&str) -> Result<Vec<Helper>, Vec<String>> {
 	Ok(Collector.Found)
 }
 
-use crate::Derive::SkyChannel::Extract::Emit::Legacy::Fn as Legacy;
-use crate::Derive::SkyChannel::Extract::Helper::Helper::Struct as Helper;
+use crate::Derive::SkyChannel::Extract::{
+	Emit::Legacy::Fn as Legacy,
+	Helper::Helper::Struct as Helper,
+};

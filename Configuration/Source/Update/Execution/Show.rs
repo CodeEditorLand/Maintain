@@ -17,8 +17,8 @@
 //! - Does not judge or modify the plan.
 //! - Refusal and note lines carry no ecosystem word; only actions do.
 //!
-//! Implementation detail: `Plan::Word::Fn` is used by `Fn` alone, and it is the one
-//! place an ecosystem's printed spelling lives.
+//! Implementation detail: `Plan::Word::Fn` is used by `Fn` alone, and it is the
+//! one place an ecosystem's printed spelling lives.
 
 pub mod Plan;
 

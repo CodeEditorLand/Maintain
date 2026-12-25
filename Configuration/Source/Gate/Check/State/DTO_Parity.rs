@@ -2,11 +2,13 @@
 //!
 //! ## Contract
 //!
-//! - `Fn`: The DTO parity gate: the Mountain DTO classification covers every serde
+//! - `Fn`: The DTO parity gate: the Mountain DTO classification covers every
+//!   serde
 //!
 //! ## Limits
 //!
-//! - One leaf of `Gate::Check::State`; the parent module owns the shared contract.
+//! - One leaf of `Gate::Check::State`; the parent module owns the shared
+//!   contract.
 
 /// The DTO parity gate: the Mountain DTO classification covers every serde
 /// derive site under `Element/Mountain/Configuration/Source`, every `Mapped`
@@ -73,16 +75,20 @@ pub fn Fn() -> Result<(), String> {
 			));
 		}
 
-		let Key = (Each.Path.clone(), Each.Struct.clone());
-
-		if Seen.insert(Key.clone(), "Mapped").is_some() {
+		if Seen
+			.insert((Each.Path.clone(), Each.Struct.clone()).clone(), "Mapped")
+			.is_some()
+		{
 			return Err(format!(
 				"duplicate DTO site: {}::{}",
 				Each.Path, Each.Struct
 			));
 		}
 
-		let Target = crate::Derive::DTO::Derive::Surface::Common_Target::Fn(&Project, &Each.Common)?;
+		let Target = crate::Derive::DTO::Derive::Surface::Common_Target::Fn(
+			&Project,
+			&Each.Common,
+		)?;
 
 		let Mountain = crate::Derive::DTO::Derive::Surface::Mountain_Item::Fn(
 			&LandRoot,
@@ -98,44 +104,48 @@ pub fn Fn() -> Result<(), String> {
 		}
 
 		let (Expected, Actual, Label) = match Each.Mode.as_str() {
-			"Alias" => {
-				match Target.Kind {
-					crate::Derive::DTO::Model::Item_Kind::Enum::Struct => {
-						(
-							Set(&crate::Derive::DTO::Wire::Fields::Wire_Fields::Fn(Target)),
-							Set(&Mountain.Wire_Fields),
-							"wire field",
-						)
-					},
+			"Alias" => match Target.Kind {
+				crate::Derive::DTO::Model::Item_Kind::Enum::Struct => {
+					(
+						Set(
+							&crate::Derive::DTO::Wire::Fields::Wire_Fields::Fn(
+								Target,
+							),
+						),
+						Set(&Mountain.Wire_Fields),
+						"wire field",
+					)
+				},
 
-					crate::Derive::DTO::Model::Item_Kind::Enum::Enum => {
-						(
-							Set(&crate::Derive::DTO::Wire::Fields::Wire_Variants::Fn(Target)),
-							Set(&Mountain.Wire_Variants),
-							"wire variant",
-						)
-					},
-				}
+				crate::Derive::DTO::Model::Item_Kind::Enum::Enum => (
+					Set(&crate::Derive::DTO::Wire::Fields::Wire_Variants::Fn(
+						Target,
+					)),
+					Set(&Mountain.Wire_Variants),
+					"wire variant",
+				),
 			},
 
-			"Adapt" => {
-				match Target.Kind {
-					crate::Derive::DTO::Model::Item_Kind::Enum::Struct => {
-						(
-							Set(&crate::Derive::DTO::Wire::Fields::Rust_Fields::Fn(Target)),
-							Set(&Mountain.Rust_Fields),
-							"Rust field",
-						)
-					},
+			"Adapt" => match Target.Kind {
+				crate::Derive::DTO::Model::Item_Kind::Enum::Struct => {
+					(
+						Set(
+							&crate::Derive::DTO::Wire::Fields::Rust_Fields::Fn(
+								Target,
+							),
+						),
+						Set(&Mountain.Rust_Fields),
+						"Rust field",
+					)
+				},
 
-					crate::Derive::DTO::Model::Item_Kind::Enum::Enum => {
-						(
-							Set(&crate::Derive::DTO::Wire::Fields::Rust_Variants::Fn(Target)),
-							Set(&Mountain.Rust_Variants),
-							"Rust variant",
-						)
-					},
-				}
+				crate::Derive::DTO::Model::Item_Kind::Enum::Enum => (
+					Set(&crate::Derive::DTO::Wire::Fields::Rust_Variants::Fn(
+						Target,
+					)),
+					Set(&Mountain.Rust_Variants),
+					"Rust variant",
+				),
 			},
 
 			Other => {
@@ -175,9 +185,10 @@ pub fn Fn() -> Result<(), String> {
 			));
 		}
 
-		let Key = (Each.Path.clone(), Each.Struct.clone());
-
-		if Seen.insert(Key.clone(), "Pending").is_some() {
+		if Seen
+			.insert((Each.Path.clone(), Each.Struct.clone()).clone(), "Pending")
+			.is_some()
+		{
 			return Err(format!(
 				"duplicate DTO site: {}::{}",
 				Each.Path, Each.Struct
@@ -200,9 +211,10 @@ pub fn Fn() -> Result<(), String> {
 			return Err(format!("DTO allow source `{}` is missing", Each.Path));
 		}
 
-		let Key = (Each.Path.clone(), Each.Struct.clone());
-
-		if Seen.insert(Key.clone(), "Allow").is_some() {
+		if Seen
+			.insert((Each.Path.clone(), Each.Struct.clone()).clone(), "Allow")
+			.is_some()
+		{
 			return Err(format!(
 				"duplicate DTO site: {}::{}",
 				Each.Path, Each.Struct
@@ -210,7 +222,8 @@ pub fn Fn() -> Result<(), String> {
 		}
 	}
 
-	let Sites = crate::Derive::DTO::Derive::Surface::Mountain_Sites::Fn(&LandRoot);
+	let Sites =
+		crate::Derive::DTO::Derive::Surface::Mountain_Sites::Fn(&LandRoot);
 
 	if Sites.len() != EXPECTED_SITES {
 		return Err(format!(
@@ -249,10 +262,9 @@ pub fn Fn() -> Result<(), String> {
 		}
 	}
 
-	let Changed = crate::Codegen::Generator::DTO::Fn::Fn(&LandRoot, true)
-		.map_err(|Each| Each.to_string())?;
-
-	if Changed {
+	if crate::Codegen::Generator::DTO::Fn::Fn(&LandRoot, true)
+		.map_err(|Each| Each.to_string())?
+	{
 		return Err(String::from(
 			"generated DTO outputs differ from Codegen::Generator::DTO; run `Maintain \
 			 Codegen DTO`",

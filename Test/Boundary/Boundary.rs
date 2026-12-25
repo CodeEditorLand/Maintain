@@ -2,7 +2,9 @@
 //!
 //! ## Contract
 //!
-//! - `Schema index`: declares `All_Elements_Declare_Boundary`, `Element_Boundary_Refuses_All_New_Violations`, `Listed_Elements_Share_Boundary_Coverage`, `Maintain_Boundary_Passes`.
+//! - `Schema index`: declares `All_Elements_Declare_Boundary`,
+//!   `Element_Boundary_Refuses_All_New_Violations`,
+//!   `Listed_Elements_Share_Boundary_Coverage`, `Maintain_Boundary_Passes`.
 //!
 //! ## Limits
 //!

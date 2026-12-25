@@ -6,8 +6,8 @@
 //!
 //! ## Limits
 //!
-//! - One leaf of `Derive::Relay::Source`; the parent module owns the shared contract.
-
+//! - One leaf of `Derive::Relay::Source`; the parent module owns the shared
+//!   contract.
 
 /// Read every `(Domain, Pattern, Kind)` row of the `Rows` const.
 ///
@@ -44,9 +44,7 @@ pub fn Fn(Text:&str, Path:&str) -> Result<Vec<Claim::Struct>, Vec<String>> {
 			syn::Expr::Array(Array) => Array,
 
 			_ => {
-				return Err(vec![format!(
-					"{Path}: `Rows` is not an array"
-				)]);
+				return Err(vec![format!("{Path}: `Rows` is not an array")]);
 			},
 		};
 

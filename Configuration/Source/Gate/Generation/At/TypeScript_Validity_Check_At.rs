@@ -2,11 +2,13 @@
 //!
 //! ## Contract
 //!
-//! - `Fn`: Validate every generated `.ts` output in the generation ledger through the
+//! - `Fn`: Validate every generated `.ts` output in the generation ledger
+//!   through the
 //!
 //! ## Limits
 //!
-//! - One leaf of `Gate::Generation::At`; the parent module owns the shared contract.
+//! - One leaf of `Gate::Generation::At`; the parent module owns the shared
+//!   contract.
 
 /// Validate every generated `.ts` output in the generation ledger through the
 /// shared tsrs gate at its real path, including `.ts`/`.d.ts` files below a
@@ -17,7 +19,8 @@
 /// Returns the first tsrs refusal, naming the generated output, or an error
 /// when the ledger names no TypeScript output at all.
 pub fn Fn(LandRoot:&Path) -> Result<(), String> {
-	let Ledger = crate::Gate::Generation::Discover::Generation_Read::Fn(LandRoot)?;
+	let Ledger =
+		crate::Gate::Generation::Discover::Generation_Read::Fn(LandRoot)?;
 
 	let mut Checked = 0usize;
 

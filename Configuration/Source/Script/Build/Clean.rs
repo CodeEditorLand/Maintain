@@ -45,11 +45,17 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> Type<()> {
 	}
 
 	for Each in crate::Script::Build::Clean::Paths::Types::Const {
-		crate::Script::Build::Clean::Directory::Remove::Fn(&LandRoot.join(Each), DryRun)?;
+		crate::Script::Build::Clean::Directory::Remove::Fn(
+			&LandRoot.join(Each),
+			DryRun,
+		)?;
 	}
 
 	for Each in crate::Script::Build::Clean::Paths::Rust::Const {
-		crate::Script::Build::Clean::Directory::Create::Fn(&LandRoot.join(Each), DryRun)?;
+		crate::Script::Build::Clean::Directory::Create::Fn(
+			&LandRoot.join(Each),
+			DryRun,
+		)?;
 	}
 
 	for Each in crate::Script::Build::Clean::Walk::Protos::Fn(LandRoot) {
@@ -57,11 +63,17 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> Type<()> {
 	}
 
 	for Each in crate::Script::Build::Clean::Paths::Scripts::Const {
-		crate::Script::Build::Clean::Directory::Remove::Fn(&LandRoot.join(Each), DryRun)?;
+		crate::Script::Build::Clean::Directory::Remove::Fn(
+			&LandRoot.join(Each),
+			DryRun,
+		)?;
 	}
 
 	for Each in crate::Script::Build::Clean::Paths::Output::Const {
-		crate::Script::Build::Clean::Directory::Remove::Fn(&LandRoot.join(Each), DryRun)?;
+		crate::Script::Build::Clean::Directory::Remove::Fn(
+			&LandRoot.join(Each),
+			DryRun,
+		)?;
 	}
 
 	Ok(())

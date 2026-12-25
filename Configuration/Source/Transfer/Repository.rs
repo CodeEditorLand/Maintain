@@ -23,8 +23,8 @@
 //!   successful transfer sees the destination name taken.
 //! - Does not verify the transfer after the API call returns success.
 //!
-//! Implementation detail: `Check::View::Fn` and `Check::Plan::Fn` are the operation's own, used
-//! only by `Fn`.
+//! Implementation detail: `Check::View::Fn` and `Check::Plan::Fn` are the
+//! operation's own, used only by `Fn`.
 
 pub mod Check;
 
@@ -76,7 +76,10 @@ pub fn Fn(
 			},
 		}
 
-		match crate::Transfer::Repository::Check::View::Fn(LandRoot, &Destination) {
+		match crate::Transfer::Repository::Check::View::Fn(
+			LandRoot,
+			&Destination,
+		) {
 			true => {
 				Report::Detail(
 					Word::Skip,
@@ -92,7 +95,10 @@ pub fn Fn(
 		}
 
 		if DryRun {
-			crate::Transfer::Repository::Check::Plan::Fn(&Source, DestinationOrg);
+			crate::Transfer::Repository::Check::Plan::Fn(
+				&Source,
+				DestinationOrg,
+			);
 
 			continue;
 		}

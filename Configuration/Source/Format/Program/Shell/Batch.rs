@@ -6,7 +6,8 @@
 //!
 //! ## Limits
 //!
-//! - One leaf of `Format::Program::Shell`; the parent module owns the shared contract.
+//! - One leaf of `Format::Program::Shell`; the parent module owns the shared
+//!   contract.
 
 /// How many files one `shfmt` call receives.
 pub const Const:usize = 50;

@@ -9,11 +9,7 @@
 ///
 /// Returns the error from `Work`, or `Enum::Refused` when the tokio runtime is
 /// unavailable or an item is not run.
-pub fn Fn<Item, Out, Work>(
-	Items:Vec<Item>,
-
-	Work:Arc<Work>,
-) -> Type<Vec<Out>>
+pub fn Fn<Item, Out, Work>(Items:Vec<Item>, Work:Arc<Work>) -> Type<Vec<Out>>
 where
 	Item: Send + Sync + Clone + 'static,
 	Out: Send + 'static,
@@ -24,6 +20,4 @@ where
 use std::sync::Arc;
 
 use crate::Runtime::Error::Result::Type;
-
-use super::super::Capacity::Limit;
-use super::Within;
+use super::{super::Capacity::Limit, Within};

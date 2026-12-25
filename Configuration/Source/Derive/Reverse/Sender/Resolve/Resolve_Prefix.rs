@@ -29,13 +29,15 @@ pub(crate) fn Fn(
 		return None;
 	}
 
-	let Assignment = Preceding_Assignment(Text, Identifier, Before)?;
-
-	let Each = Patterns.Prefix.captures(&Assignment.1)?;
-
-	Each.get(1).map(|Match| Match.as_str().to_string())
+	Patterns
+		.Prefix
+		.captures(&Preceding_Assignment(Text, Identifier, Before)?.1)?
+		.get(1)
+		.map(|Match| Match.as_str().to_string())
 }
 
-use crate::Derive::Reverse::Sender::Patterns::Struct as Patterns;
-use crate::Derive::Reverse::Sender::Resolve::Is_Identifier::Fn as Is_Identifier;
-use crate::Derive::Reverse::Sender::Scan::Preceding_Assignment::Fn as Preceding_Assignment;
+use crate::Derive::Reverse::Sender::{
+	Patterns::Struct as Patterns,
+	Resolve::Is_Identifier::Fn as Is_Identifier,
+	Scan::Preceding_Assignment::Fn as Preceding_Assignment,
+};

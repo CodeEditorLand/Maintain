@@ -2,7 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - `Schema index`: declares `Decode_Base64`, `Minisign_Key_Id`, `Verify_Signature`.
+//! - `Schema index`: declares `Decode_Base64`, `Minisign_Key_Id`,
+//!   `Verify_Signature`.
 //!
 //! ## Limits
 //!

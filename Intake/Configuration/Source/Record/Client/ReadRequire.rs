@@ -18,7 +18,9 @@ impl Struct {
 	/// Returns `Err` when the watch cannot be emitted, the file cannot be
 	/// read, or its length exceeds `RequireLimit`.
 	pub fn ReadRequire(Path:&Path) -> Result<String> {
-		Compositional::Build::Build::Struct::Emit_Watch(&Path.display().to_string())?;
+		Compositional::Build::Build::Struct::Emit_Watch(
+			&Path.display().to_string(),
+		)?;
 
 		let Text = match fs::read_to_string(Path) {
 			Ok(It) => It,
@@ -47,9 +49,7 @@ impl Struct {
 	}
 }
 
-use std::fs;
-use std::path::Path;
+use std::{fs, path::Path};
 
 use crate::Contract::Result::Type as Result;
-
 use super::Struct;

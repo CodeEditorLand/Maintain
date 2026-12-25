@@ -29,7 +29,8 @@ pub(crate) fn Fn(
 
 	let Proxies = M!(crate::Build::Contract::Fact::Read::Fn(&Path, "proxies", Store::Contract::Proxy::Read) |> Default).len();
 
-	let Conditions = M!(Store::Contract::Condition::Read(&Path) |> Default).len();
+	let Conditions =
+		M!(Store::Contract::Condition::Read(&Path) |> Default).len();
 
 	let Routes = M!(Store::Contract::Route::Read(&Path) |> Default);
 

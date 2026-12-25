@@ -62,5 +62,7 @@ pub fn Fn(Domains:&[Domain::Struct]) -> Vec<Selection::Struct> {
 #[path = "Compare/Accepts.rs"]
 pub mod Accepts;
 
-use crate::Derive::Track::Extract::Compare::Accepts::Fn as Accepts;
-use crate::Derive::Track::Project::{Domain, Predicate, Selection};
+use crate::Derive::Track::{
+	Extract::Compare::Accepts::Fn as Accepts,
+	Project::{Domain, Predicate, Selection},
+};

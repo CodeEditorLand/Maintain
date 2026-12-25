@@ -7,7 +7,11 @@
 /// Returns `Enum::Manifest` for an unterminated section, a line outside a
 /// section, or a line that is not a `key = value` pair.
 pub(crate) fn Fn(Text:&str) -> Type<super::super::Model::Document::Struct> {
-	let mut Out = super::super::Model::Document::Struct { Prelude:Vec::new(), Sections:Vec::new() };
+	let mut Out = super::super::Model::Document::Struct {
+		Prelude:Vec::new(),
+
+		Sections:Vec::new(),
+	};
 
 	for Line in Text.lines() {
 		let Trimmed = Line.trim();

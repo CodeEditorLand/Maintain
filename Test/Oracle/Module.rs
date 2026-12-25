@@ -2,7 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - `Schema index`: declares `ExportsRecordNamedAndDefaultForms`, `ImportsRecordSpecifierNamesAndTypeOnly`.
+//! - `Schema index`: declares `ExportsRecordNamedAndDefaultForms`,
+//!   `ImportsRecordSpecifierNamesAndTypeOnly`.
 //!
 //! ## Limits
 //!

@@ -40,13 +40,12 @@ pub(in crate::Query::Exchange) fn Fn<
 		},
 	}
 
-	let Bytes =
-		M!(Take_Some_Or(Database.Read(Receipt, Identity)?, It, {
-			return Err(Error(format!(
-				"{}: missing immutable record",
-				Path.display()
-			)));
-		}));
+	let Bytes = M!(Take_Some_Or(Database.Read(Receipt, Identity)?, It, {
+		return Err(Error(format!(
+			"{}: missing immutable record",
+			Path.display()
+		)));
+	}));
 
 	let Record:T = serde_json::from_slice(&Bytes).map_err(Error)?;
 
@@ -72,6 +71,8 @@ use crate::{
 	Knowledge::{Reader, Scope},
 	Runtime::Error::Result::Type,
 };
-
-use super::super::Contract::{Derivation::Const as Derivation, Error::Fn as Error};
-use super::{File::Fn as File, Seal::Fn as Seal};
+use super::{
+	super::Contract::{Derivation::Const as Derivation, Error::Fn as Error},
+	File::Fn as File,
+	Seal::Fn as Seal,
+};

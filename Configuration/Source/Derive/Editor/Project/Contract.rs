@@ -2,7 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - `Schema index`: declares `Diagnostic`, `Fingerprint`, `GeneratorIdentity`, `Module`, `Projection`, `Schema`, `SourceIdentity`, `Span`.
+//! - `Schema index`: declares `Diagnostic`, `Fingerprint`, `GeneratorIdentity`,
+//!   `Module`, `Projection`, `Schema`, `SourceIdentity`, `Span`.
 //!
 //! ## Limits
 //!

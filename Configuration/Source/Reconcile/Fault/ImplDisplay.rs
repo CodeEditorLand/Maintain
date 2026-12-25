@@ -2,8 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - `impl Display for Enum`: formats each fault as `plan unusable`,
-//!   `receipt unusable` or `variant mismatch`.
+//! - `impl Display for Enum`: formats each fault as `plan unusable`, `receipt
+//!   unusable` or `variant mismatch`.
 //!
 //! ## Limits
 //!

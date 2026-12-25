@@ -3,8 +3,8 @@
 //! ## Contract
 //!
 //! - `Schema index`: declares `Outcome` (one seam result as a line a verb
-//!   prints), `Run` (one operation over the tree) and `Verb` (the closed set
-//!   of repository operations).
+//!   prints), `Run` (one operation over the tree) and `Verb` (the closed set of
+//!   repository operations).
 //!
 //! ## Limits
 //!

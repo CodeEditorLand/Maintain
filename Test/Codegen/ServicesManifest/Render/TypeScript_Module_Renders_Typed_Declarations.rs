@@ -4,39 +4,41 @@
 /// the inline row layouts round-trip through the machine.
 #[test]
 fn Fn() {
-	let Declare = Machine::Entry::Declare::Fn("declare var __X__: string | undefined;")
-		.expect("declare var parses");
+	let Declare =
+		Machine::Entry::Declare::Fn("declare var __X__: string | undefined;")
+			.expect("declare var parses");
 
 	assert_eq!(Declare.Kind, Kind::Declare);
 
-	let Sections = vec![
-		Section::Text("// head\n\n".to_string()),
-		Section::Declaration(Patch {
-			Name:"Kind".to_string(),
-			Value:Value::Union(vec![
-				Value::String("A".to_string()),
-				Value::String("B".to_string()),
-			]),
-			Kind:Kind::TypeAlias,
-			Export:true,
-			Doc:None,
-			Type:None,
-			Members:Vec::new(),
-		}),
-		Section::Declaration(Patch {
-			Name:"Shape".to_string(),
-			Value:Value::Raw(String::new()),
-			Kind:Kind::Interface,
-			Export:true,
-			Doc:Some("/** Doc */".to_string()),
-			Type:None,
-			Members:vec!["\tvalue: string;".to_string()],
-		}),
-		Section::Declaration(Declare),
-		Section::Text("\n".to_string()),
-	];
-
-	let Text = Machine::Entry::Module::Fn(&Module { Sections }).expect("module renders");
+	let Text = Machine::Entry::Module::Fn(&Module {
+		Sections:vec![
+			Section::Text("// head\n\n".to_string()),
+			Section::Declaration(Patch {
+				Name:"Kind".to_string(),
+				Value:Value::Union(vec![
+					Value::String("A".to_string()),
+					Value::String("B".to_string()),
+				]),
+				Kind:Kind::TypeAlias,
+				Export:true,
+				Doc:None,
+				Type:None,
+				Members:Vec::new(),
+			}),
+			Section::Declaration(Patch {
+				Name:"Shape".to_string(),
+				Value:Value::Raw(String::new()),
+				Kind:Kind::Interface,
+				Export:true,
+				Doc:Some("/** Doc */".to_string()),
+				Type:None,
+				Members:vec!["\tvalue: string;".to_string()],
+			}),
+			Section::Declaration(Declare),
+			Section::Text("\n".to_string()),
+		],
+	})
+	.expect("module renders");
 
 	assert_eq!(
 		Text.contains("export type Kind = \"A\" | \"B\";"),

@@ -6,7 +6,8 @@
 //!
 //! ## Limits
 //!
-//! - One leaf of `Derive::Editor::Extract::Import`; the parent module owns the shared contract.
+//! - One leaf of `Derive::Editor::Extract::Import`; the parent module owns the
+//!   shared contract.
 
 /// The named imports of one module.
 ///
@@ -23,6 +24,7 @@ pub fn Fn(Text:&str, Path:&str) -> Result<Vec<Import>, Vec<String>> {
 	crate::Derive::Editor::Parse::Fn::Fn(Text, Path, Imports)
 }
 
-use crate::Derive::Editor::Extract::Import::Import::Struct as Import;
-
-use crate::Derive::Editor::Extract::Import::Imports::Struct as Imports;
+use crate::Derive::Editor::Extract::Import::{
+	Import::Struct as Import,
+	Imports::Struct as Imports,
+};

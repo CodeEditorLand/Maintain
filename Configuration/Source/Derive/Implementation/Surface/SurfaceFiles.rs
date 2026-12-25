@@ -2,12 +2,13 @@
 //!
 //! ## Contract
 //!
-//! - `Fn`: Every surface file under one directory, as `<Family>/<relative-stem>`.
+//! - `Fn`: Every surface file under one directory, as
+//!   `<Family>/<relative-stem>`.
 //!
 //! ## Limits
 //!
-//! - One leaf of `Derive::Implementation::Surface`; the parent module owns the shared contract.
-
+//! - One leaf of `Derive::Implementation::Surface`; the parent module owns the
+//!   shared contract.
 
 /// Every surface file under one directory, as `<Family>/<relative-stem>`.
 pub(crate) fn Fn(

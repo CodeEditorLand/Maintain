@@ -5,10 +5,8 @@
 fn Fn() {
 	let (Root, _) = crate::Support::Load::Fn();
 
-	let Changed = Services::Run::Fn(&Root, true).expect("services dry run");
-
 	assert!(
-		!Changed,
+		!Services::Run::Fn(&Root, true).expect("services dry run"),
 		"Services.d.ts is out of date; run Maintain Codegen Services"
 	);
 }

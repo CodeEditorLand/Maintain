@@ -6,7 +6,8 @@
 //!
 //! ## Limits
 //!
-//! - One leaf of `Gate::Check::Surface`; the parent module owns the shared contract.
+//! - One leaf of `Gate::Check::Surface`; the parent module owns the shared
+//!   contract.
 
 /// The Water binary this host built, in debug-then-release order.
 pub fn Fn(LandRoot:&std::path::Path) -> Option<std::path::PathBuf> {

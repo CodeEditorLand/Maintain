@@ -12,10 +12,10 @@
 //!   Build/Mountain, Water Emit, Exchange and `Maintain.Codegen.DTO` rows are
 //!   present.
 //! - `DiscoveredGeneratorsAreRegisteredOnce`: the registry check passes, so
-//!   every generator discovered from `Codegen::Engine::All::Operations::Const`, the
-//!   `Build::Transaction::Mountain` pipeline, the Water Emit module list and the Exchange
-//!   custom dialect scan appears exactly once with a matching source and
-//!   producer, and no row is stale.
+//!   every generator discovered from `Codegen::Engine::All::Operations::Const`,
+//!   the `Build::Transaction::Mountain` pipeline, the Water Emit module list
+//!   and the Exchange custom dialect scan appears exactly once with a matching
+//!   source and producer, and no row is stale.
 //! - `OutputPathsHaveOneProducer`: the collision check passes, so no output
 //!   path or `path#Section` has two producers; the report-mode findings are
 //!   valid.

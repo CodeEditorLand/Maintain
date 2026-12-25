@@ -15,4 +15,3 @@ pub(in crate::Gate) mod Generation_Read;
 pub(in crate::Gate) mod Generation_Root;
 
 pub(in crate::Gate) mod Generation_Discover;
-

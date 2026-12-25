@@ -32,8 +32,8 @@
 //!   row by `Variant` and returns its `RouteID` (e.g. Browser R1, Mountain R3,
 //!   Node R33). The authored lists below are fallback only: when the fact is
 //!   absent, unreadable or empty the authored shell list and mapping are used
-//!   and one warning is printed. `Build::Resolution::Variant` re-exposes these names and
-//!   declares none of its own.
+//!   and one warning is printed. `Build::Resolution::Variant` re-exposes these
+//!   names and declares none of its own.
 //! - `Presets`: the Wind route preset names stay authored for now because
 //!   Wind's `Route.ts` `RoutePresets` is not yet reflected as a Rest fact, and
 //!   Wind's `RoutePresets` carries presets Mountain's `PRESETS` omits
@@ -54,9 +54,15 @@
 //!   env merge stays in `Build::Resolution::Variant`/`Configuration`.
 
 pub mod Table;
+
 pub mod Parse;
+
 pub mod Shell;
+
 pub mod Preset;
+
 pub mod Profile;
+
 pub mod Overlay;
+
 pub mod Output;

@@ -2,7 +2,12 @@
 //!
 //! ## Contract
 //!
-//! - `Schema index`: declares `Channel_Pinned_OpenDocument_Calls`, `Channel_Table_Pinned_ChannelRs`, `Channel_Tuple_And_Test_Module_Calls_Are_Not_Read`, `Define_Pinned_DefineRs`, `Diff_Pinned_LinesDiffComputers`, `Discard_Pinned_ProgressReport`, `Handler_Pinned_TextfileRead`, `Stub_Pinned_ChannelStub`, `Track_Pinned_Dispatcher`.
+//! - `Schema index`: declares `Channel_Pinned_OpenDocument_Calls`,
+//!   `Channel_Table_Pinned_ChannelRs`,
+//!   `Channel_Tuple_And_Test_Module_Calls_Are_Not_Read`,
+//!   `Define_Pinned_DefineRs`, `Diff_Pinned_LinesDiffComputers`,
+//!   `Discard_Pinned_ProgressReport`, `Handler_Pinned_TextfileRead`,
+//!   `Stub_Pinned_ChannelStub`, `Track_Pinned_Dispatcher`.
 //!
 //! ## Limits
 //!

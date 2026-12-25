@@ -7,7 +7,8 @@
 //!
 //! ## Limits
 //!
-//! - Owns one `CLI::Verb::Enum` arm; the dispatcher is `CLI::Run::Contract::Dispatch::Fn`.
+//! - Owns one `CLI::Verb::Enum` arm; the dispatcher is
+//!   `CLI::Run::Contract::Dispatch::Fn`.
 
 /// Rank the node-side services a fact declares: the substitution queue.
 pub fn Fn(Facts:Option<String>) -> Type<()> {
@@ -17,10 +18,9 @@ pub fn Fn(Facts:Option<String>) -> Type<()> {
 		))
 	})?;
 
-	let Queue =
-		crate::Resolve::Fn::Fn(std::path::Path::new(&Facts)).map_err(|Each| {
-			crate::Runtime::Error::Enum::Knowledge(format!("{Each}"))
-		})?;
+	let Queue = crate::Resolve::Fn::Fn(std::path::Path::new(&Facts)).map_err(
+		|Each| crate::Runtime::Error::Enum::Knowledge(format!("{Each}")),
+	)?;
 
 	println!("resolved {} candidate(s) on the node side", Queue.len());
 

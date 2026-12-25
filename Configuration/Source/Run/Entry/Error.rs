@@ -89,12 +89,13 @@ pub mod Result {
 	//!
 	//! ## Contract
 	//!
-	//! - `Type<T>`: alias for `std::result::Result<T, Run::Entry::Error::Enum>`.
+	//! - `Type<T>`: alias for `std::result::Result<T,
+	//!   Run::Entry::Error::Enum>`.
 	//!
 	//! ## Limits
 	//!
-	//! - Nothing at this level: type alias; `Run::Entry::Error::Enum` owns every
-	//!   failure variant.
+	//! - Nothing at this level: type alias; `Run::Entry::Error::Enum` owns
+	//!   every failure variant.
 
 	/// The result every fallible run step returns.
 	pub type Type<T> = std::result::Result<T, super::Enum>;

@@ -2,7 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - `Schema index`: declares `Branch`, `Commit`, `Has`, `Opened`, `Scratch`, `Tip`.
+//! - `Schema index`: declares `Branch`, `Commit`, `Has`, `Opened`, `Scratch`,
+//!   `Tip`.
 //!
 //! ## Limits
 //!

@@ -2,7 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - `Schema index`: declares `Field`, `Operation`, `OperationKind`, `Parameter`, `RecordField`, `Service`, `Type`, `Variant`.
+//! - `Schema index`: declares `Field`, `Operation`, `OperationKind`,
+//!   `Parameter`, `RecordField`, `Service`, `Type`, `Variant`.
 //!
 //! ## Limits
 //!

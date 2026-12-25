@@ -6,7 +6,8 @@
 //!
 //! ## Limits
 //!
-//! - One leaf of `Gate::Check::Surface`; the parent module owns the shared contract.
+//! - One leaf of `Gate::Check::Surface`; the parent module owns the shared
+//!   contract.
 
 /// Parse one `Factory::Local` table from source and require one entry.
 pub fn Fn() -> Result<(), String> {

@@ -2,11 +2,13 @@
 //!
 //! ## Contract
 //!
-//! - `Fn`: Parse one `DefineTargets!` macro body into a unit enum's wire variants.
+//! - `Fn`: Parse one `DefineTargets!` macro body into a unit enum's wire
+//!   variants.
 //!
 //! ## Limits
 //!
-//! - One leaf of `Derive::DTO::Parse`; the parent module owns the shared contract.
+//! - One leaf of `Derive::DTO::Parse`; the parent module owns the shared
+//!   contract.
 
 /// Parse one `DefineTargets!` macro body into a unit enum's wire variants.
 pub(crate) fn Fn(Tokens:proc_macro2::TokenStream) -> Vec<Raw_Variant> {
@@ -19,9 +21,11 @@ pub(crate) fn Fn(Tokens:proc_macro2::TokenStream) -> Vec<Raw_Variant> {
 				.map(|Each| {
 					let Name = Each.Variant.to_string();
 
-					let Wire = Each.Wire.value();
-
-					Raw_Variant { Name, Wire_Name:Wire, Payload:None }
+					Raw_Variant {
+						Name,
+						Wire_Name:Each.Wire.value(),
+						Payload:None,
+					}
 				})
 				.collect()
 		},
@@ -42,6 +46,7 @@ use syn::{
 	parse::Parser as _,
 };
 
-use crate::Derive::DTO::Raw::Raw_Variant::Struct as Raw_Variant;
-
-use crate::Derive::DTO::Raw::Wire_Pair::Struct as Wire_Pair;
+use crate::Derive::DTO::Raw::{
+	Raw_Variant::Struct as Raw_Variant,
+	Wire_Pair::Struct as Wire_Pair,
+};

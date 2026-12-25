@@ -50,31 +50,38 @@ pub mod Traverse;
 /// Returns `Enum::IO` when a file cannot be read or written, or
 /// `Enum::Manifest` when a file cannot be parsed.
 pub fn Fn(Root:&Path, DryRun:bool) -> Type<()> {
-	let Tree = crate::Repository::Gitlink::Declare::Module::Traverse::Walk::Fn(Root);
+	let Tree =
+		crate::Repository::Gitlink::Declare::Module::Traverse::Walk::Fn(Root);
 
 	// Every file is its own read, parse, index reconcile and render, so the
 	// pass runs on the pool; the reports and writes stay here, in tree order,
 	// so a reader sees the same output as a sequential pass.
-	let Outcomes = Pool::Ordered::Fn::Fn(&Tree, |Target:&PathBuf| -> Type<Model::Outcome::Struct> {
-		let File = Target.join(".gitmodules");
+	let Outcomes = Pool::Ordered::Fn::Fn(
+		&Tree,
+		|Target:&PathBuf| -> Type<Model::Outcome::Struct> {
+			let File = Target.join(".gitmodules");
 
-		// Every `.gitmodules` in this tree is ours to shape: vendored
-		// repositories declare the same sections and keys, so skipping them
-		// would leave one tree in two formats.
-		let Held = fs::read_to_string(&File).map_err(Enum::IO)?;
+			// Every `.gitmodules` in this tree is ours to shape: vendored
+			// repositories declare the same sections and keys, so skipping them
+			// would leave one tree in two formats.
+			let Held = fs::read_to_string(&File).map_err(Enum::IO)?;
 
-		let mut Document = crate::Repository::Gitlink::Declare::Module::Format::Parse::Fn(&Held)?;
+			let mut Document =
+				crate::Repository::Gitlink::Declare::Module::Format::Parse::Fn(
+					&Held,
+				)?;
 
-		let (Found, Warnings) = crate::Repository::Gitlink::Declare::Module::Link::Reconcile::Fn(Target, &mut Document)?;
+			let (Found, Warnings) = crate::Repository::Gitlink::Declare::Module::Link::Reconcile::Fn(Target, &mut Document)?;
 
-		Ok(Model::Outcome::Struct {
-			File,
-			Found,
-			Held,
-			Rendered:Format::Render::Fn(&Document),
-			Warnings,
-		})
-	})?;
+			Ok(Model::Outcome::Struct {
+				File,
+				Found,
+				Held,
+				Rendered:Format::Render::Fn(&Document),
+				Warnings,
+			})
+		},
+	)?;
 
 	let mut Written = 0usize;
 

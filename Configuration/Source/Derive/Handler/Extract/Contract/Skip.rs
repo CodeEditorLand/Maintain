@@ -10,8 +10,8 @@
 //!
 //! ## Limits
 //!
-//! - One leaf of `Derive::Handler::Extract::Contract`; the parent module owns the
-//!   shared contract.
+//! - One leaf of `Derive::Handler::Extract::Contract`; the parent module owns
+//!   the shared contract.
 
 /// The helper modules under the handler tree that are not ARRT handlers.
 pub(crate) const Const:&[&str] = &[

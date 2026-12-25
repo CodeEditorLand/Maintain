@@ -6,7 +6,8 @@
 //!
 //! ## Limits
 //!
-//! - One leaf of `Format::Model::Run`; the parent module owns the shared contract.
+//! - One leaf of `Format::Model::Run`; the parent module owns the shared
+//!   contract.
 
 /// Combine two outcomes of the same file: changed if either changed.
 pub fn Fn(A:Outcome::Struct, B:Outcome::Struct) -> Outcome::Struct {

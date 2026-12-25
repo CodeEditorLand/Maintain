@@ -15,7 +15,8 @@
 //!
 //! - Does not validate profiles beyond the parser, and does not dispatch the
 //!   run; `CLI::Run::Contract::Dispatch::Fn` owns dispatch.
-//! - Does not define the subcommands; `CLI::Run::Contract::Verb::Enum` owns them.
+//! - Does not define the subcommands; `CLI::Run::Contract::Verb::Enum` owns
+//!   them.
 //!
 //! Because: the run parser is one struct, so `--HotReload` and
 //! `--LiveReloadPort` exist once and the dispatcher cannot be handed a
@@ -57,11 +58,21 @@ pub struct Struct {
 	pub NodeVersion:Option<String>,
 
 	/// Override the Node.js environment.
-	#[arg(long = "Environment", short = 'e', global = true, alias = "environment")]
+	#[arg(
+		long = "Environment",
+		short = 'e',
+		global = true,
+		alias = "environment"
+	)]
 	pub Environment:Option<String>,
 
 	/// Override the dependency source.
-	#[arg(long = "Dependency", short = 'd', global = true, alias = "dependency")]
+	#[arg(
+		long = "Dependency",
+		short = 'd',
+		global = true,
+		alias = "dependency"
+	)]
 	pub Dependency:Option<String>,
 
 	/// Override environment variables as `KEY=VALUE`; repeatable.
@@ -79,7 +90,12 @@ pub struct Struct {
 	pub HotReload:bool,
 
 	/// Watch the tree while the development server runs.
-	#[arg(long = "Watch", default_value = "true", global = true, alias = "watch")]
+	#[arg(
+		long = "Watch",
+		default_value = "true",
+		global = true,
+		alias = "watch"
+	)]
 	pub Watch:bool,
 
 	/// The port the live-reload client connects to.

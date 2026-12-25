@@ -78,7 +78,9 @@ impl Struct {
 			},
 		}
 
-		Compositional::Build::Build::Struct::Emit_Watch(&Tool.display().to_string())?;
+		Compositional::Build::Build::Struct::Emit_Watch(
+			&Tool.display().to_string(),
+		)?;
 
 		Ok(Some(Self {
 			Context:crate::Record::Context::Struct::Cargo()?,
@@ -97,5 +99,4 @@ impl Struct {
 use std::env;
 
 use crate::Contract::Result::Type as Result;
-
 use super::Struct;

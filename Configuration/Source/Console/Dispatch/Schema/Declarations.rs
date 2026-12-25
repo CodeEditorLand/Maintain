@@ -3,8 +3,8 @@
 //! ## Contract
 //!
 //! - Declares the `Declarations` children of `Console::Dispatch::Schema`:
-//!   `Schemas`, `Adapters`, `Adapter`, `Extensions`, `Type`; each is read
-//!   from `Schema/<Child>.rs`.
+//!   `Schemas`, `Adapters`, `Adapter`, `Extensions`, `Type`; each is read from
+//!   `Schema/<Child>.rs`.
 //!
 //! ## Limits
 //!

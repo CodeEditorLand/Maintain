@@ -13,13 +13,15 @@ pub(crate) fn Fn(At:&Path) -> Vec<String> {
 	for (Index, Line) in Text.lines().enumerate() {
 		let Lower = Line.to_lowercase();
 
-		match crate::Test::Telemetry::Config::Patterns::Const.iter().any(|(Pattern, Case)| {
-			match Case {
-				true => Lower.contains(Pattern),
+		match crate::Test::Telemetry::Config::Patterns::Const.iter().any(
+			|(Pattern, Case)| {
+				match Case {
+					true => Lower.contains(Pattern),
 
-				false => Line.contains(Pattern),
-			}
-		}) {
+					false => Line.contains(Pattern),
+				}
+			},
+		) {
 			true => Out.push(format!("{}: {}", Index + 1, Line.trim())),
 
 			false => {},

@@ -9,7 +9,8 @@ fn Fn() {
 		return;
 	}
 
-	Environment::Verify::No_Test_Fixtures::Fn(&crate::Support::Store::Fn()).expect("no test fixtures");
+	Environment::Verify::No_Test_Fixtures::Fn(&crate::Support::Store::Fn())
+		.expect("no test fixtures");
 }
 
 use std::path::PathBuf;

@@ -2,11 +2,13 @@
 //!
 //! ## Contract
 //!
-//! - `Fn`: Read every `(Path, Struct)` serde derive site under Mountain's Source tree.
+//! - `Fn`: Read every `(Path, Struct)` serde derive site under Mountain's
+//!   Source tree.
 //!
 //! ## Limits
 //!
-//! - One leaf of `Derive::DTO::Derive::Surface`; the parent module owns the shared contract.
+//! - One leaf of `Derive::DTO::Derive::Surface`; the parent module owns the
+//!   shared contract.
 
 /// Read every `(Path, Struct)` serde derive site under Mountain's Source tree.
 pub fn Fn(LandRoot:&Path) -> Vec<(String, String)> {
@@ -64,9 +66,7 @@ pub fn Fn(LandRoot:&Path) -> Vec<(String, String)> {
 
 			let Skipped = Skip.find(Rest).expect("skip always matches");
 
-			let Tail = &Rest[Skipped.end()..];
-
-			if let Some(Found) = Item.captures(Tail) {
+			if let Some(Found) = Item.captures(&Rest[Skipped.end()..]) {
 				Sites.push((Relative.clone(), Found[2].to_string()));
 			}
 		}
@@ -81,7 +81,6 @@ use std::{
 };
 
 use regex::Regex;
-
 use syn::{
 	Attribute,
 	Fields,
@@ -93,7 +92,6 @@ use syn::{
 	Type,
 	parse::Parser as _,
 };
-
 use walkdir::WalkDir;
 
 use crate::Derive::DTO::Contract::Mountain_Source_Root::Const as Mountain_Source_Root;

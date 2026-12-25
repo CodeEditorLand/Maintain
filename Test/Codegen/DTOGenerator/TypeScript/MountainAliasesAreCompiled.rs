@@ -15,16 +15,15 @@ fn Fn() {
 		"Mountain Library.rs does not declare Generated_DTO"
 	);
 
-	let Manifest =
-		Derive::DTO::Derive::Read::Read_Families::Fn(&Root)
-			.expect("Common DTO manifest");
+	let Manifest = Derive::DTO::Derive::Read::Read_Families::Fn(&Root)
+		.expect("Common DTO manifest");
 
 	for Family in &Manifest.Families {
-		let Declaration =
-			format!("#[path = \"../../Generated/DTO/{}.rs\"]", Family.Name);
-
 		assert!(
-			Library.contains(&Declaration),
+			Library.contains(&format!(
+				"#[path = \"../../Generated/DTO/{}.rs\"]",
+				Family.Name
+			)),
 			"Mountain Library.rs does not include {}",
 			Family.Name
 		);

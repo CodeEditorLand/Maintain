@@ -4,8 +4,8 @@
 //!
 //! - Declares the `State` categories `DTO` (the public DTO parity gate),
 //!   `Pulse` (watch spans and rings), `Checks` (digests, declarations, cfg,
-//!   providers, reports, manifests and connective folds); each category
-//!   router declares its children from `State/<Child>.rs`.
+//!   providers, reports, manifests and connective folds); each category router
+//!   declares its children from `State/<Child>.rs`.
 //! - Public re-export contract: `pub use DTO::*;` preserves every old path
 //!   `State::<Child>`.
 //! - Restricted re-export contract: `pub(in crate::Gate) use Pulse::*;`,
@@ -23,7 +23,5 @@ mod Pulse;
 mod Checks;
 
 pub use DTO::*;
-
 pub(in crate::Gate) use Pulse::*;
-
 pub(in crate::Gate) use Checks::*;

@@ -6,8 +6,8 @@
 //!
 //! ## Limits
 //!
-//! - One leaf of `Grammar::Closed::FormClass`; the parent module owns the shared
-//!   contract.
+//! - One leaf of `Grammar::Closed::FormClass`; the parent module owns the
+//!   shared contract.
 
 impl Parse for Struct {
 	fn parse(Input:ParseStream) -> syn::Result<Self> {

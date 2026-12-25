@@ -5,7 +5,8 @@
 fn Fn() {
 	let Root = crate::Support::RepoRoot::Fn();
 
-	let Manifest = DTO::Derive::Read::Read_Classification::Fn(&Root).expect("DTO classification");
+	let Manifest = DTO::Derive::Read::Read_Classification::Fn(&Root)
+		.expect("DTO classification");
 
 	assert_eq!(Manifest.Schema, 1, "classification manifest schema");
 
@@ -20,10 +21,9 @@ fn Fn() {
 
 		assert!(!Each.Mode.is_empty(), "mapped Mode is non-empty");
 
-		let Key = (Each.Path.clone(), Each.Struct.clone());
-
 		assert!(
-			Seen.insert(Key, "Mapped").is_none(),
+			Seen.insert((Each.Path.clone(), Each.Struct.clone()), "Mapped")
+				.is_none(),
 			"duplicate DTO site: {}::{}",
 			Each.Path,
 			Each.Struct
@@ -41,10 +41,9 @@ fn Fn() {
 
 		assert!(!Each.Owner.is_empty(), "pending Owner is non-empty");
 
-		let Key = (Each.Path.clone(), Each.Struct.clone());
-
 		assert!(
-			Seen.insert(Key, "Pending").is_none(),
+			Seen.insert((Each.Path.clone(), Each.Struct.clone()), "Pending")
+				.is_none(),
 			"duplicate DTO site: {}::{}",
 			Each.Path,
 			Each.Struct
@@ -58,10 +57,9 @@ fn Fn() {
 
 		assert!(!Each.Reason.is_empty(), "allow Reason is non-empty");
 
-		let Key = (Each.Path.clone(), Each.Struct.clone());
-
 		assert!(
-			Seen.insert(Key, "Allow").is_none(),
+			Seen.insert((Each.Path.clone(), Each.Struct.clone()), "Allow")
+				.is_none(),
 			"duplicate DTO site: {}::{}",
 			Each.Path,
 			Each.Struct

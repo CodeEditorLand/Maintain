@@ -2,7 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - `Schema index`: declares `Arithmetic`, `Comparison`, `Expression`, `Instruction`, `Intrinsic`, `Logic`.
+//! - `Schema index`: declares `Arithmetic`, `Comparison`, `Expression`,
+//!   `Instruction`, `Intrinsic`, `Logic`.
 //!
 //! ## Limits
 //!

@@ -6,7 +6,8 @@
 //!
 //! ## Limits
 //!
-//! - One leaf of `Manifest::NPM::Entry`; the parent module owns the shared contract.
+//! - One leaf of `Manifest::NPM::Entry`; the parent module owns the shared
+//!   contract.
 
 /// Every declared dependency of one package, flattened.
 pub fn Fn(File:&File::Struct) -> Vec<crate::Manifest::NPM::Entry::Struct> {

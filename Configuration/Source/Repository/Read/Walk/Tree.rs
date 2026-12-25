@@ -7,8 +7,8 @@
 //!   declares, then every submodule those declare, up to depth `Cap`.
 //! - `MUST` visit each resolved work tree once (mechanism: `BBTreeSet` on
 //!   `Opened.Path`, the canonical work tree).
-//! - `MUST` stop descending past `Cap::Const` (8) levels (mechanism: `if Depth >= Cap::Const
-//!   { continue; }`).
+//! - `MUST` stop descending past `Cap::Const` (8) levels (mechanism: `if Depth
+//!   >= Cap::Const { continue; }`).
 //! - `MUST NOT` follow a submodule whose `Initialised` is false (mechanism: `if
 //!   Each.Initialised`).
 //! - Refuses the root's open failure as `Enum::Git` (mechanism:
@@ -68,7 +68,8 @@ pub fn Fn(Root:&Path) -> Type<Vec<crate::Repository::Struct>> {
 
 		let Base = Opened.Path.clone();
 
-		let Nested = crate::Repository::Gitlink::Declare::Submodules::Fn(&Opened)?;
+		let Nested =
+			crate::Repository::Gitlink::Declare::Submodules::Fn(&Opened)?;
 
 		Found.push(Opened);
 

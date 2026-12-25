@@ -16,23 +16,25 @@ fn Fn() {
 
 	let Rows = crate::Support::SkyChannelRows::Fn(&Text);
 
-	let Expected:[(&str, &str); 4] = [
-		(
-			"sky://decorations/changed",
-			"RPC/CocoonService/GenericRequest/Dispatcher.rs",
-		),
-		("sky://editor/saveAll", "VSCodeAPI/workspace/saveAll.rs"),
-		(
-			"sky://output/hide",
-			"RPC/CocoonService/GenericNotification/Dispatcher.rs",
-		),
-		(
-			"sky://progress/update",
-			"Track/Effect/CreateEffectForRequest/MainThread",
-		),
-	];
+	for (Wire, Caller) in {
+		let Eliminated:[(&str, &str); 4] = [
+			(
+				"sky://decorations/changed",
+				"RPC/CocoonService/GenericRequest/Dispatcher.rs",
+			),
+			("sky://editor/saveAll", "VSCodeAPI/workspace/saveAll.rs"),
+			(
+				"sky://output/hide",
+				"RPC/CocoonService/GenericNotification/Dispatcher.rs",
+			),
+			(
+				"sky://progress/update",
+				"Track/Effect/CreateEffectForRequest/MainThread",
+			),
+		];
 
-	for (Wire, Caller) in Expected {
+		Eliminated
+	} {
 		let Row = Rows
 			.iter()
 			.find(|Each| Each.Name.as_str() == Wire)
@@ -76,14 +78,15 @@ fn Fn() {
 		] {
 			// The split Webview domain can be the flat router file or any leaf
 			// under the `Webview/` tree, so exclude the whole tree.
-			let Named =
-				if NonEmitter == "Track/Effect/CreateEffectForRequest/Webview.rs" {
-					Row.EmittedFrom.iter().any(|Path| {
-						Path.contains("Track/Effect/CreateEffectForRequest/Webview")
-					})
-				} else {
-					Row.EmittedFrom.iter().any(|Path| Path.ends_with(NonEmitter))
-				};
+			let Named = if NonEmitter
+				== "Track/Effect/CreateEffectForRequest/Webview.rs"
+			{
+				Row.EmittedFrom.iter().any(|Path| {
+					Path.contains("Track/Effect/CreateEffectForRequest/Webview")
+				})
+			} else {
+				Row.EmittedFrom.iter().any(|Path| Path.ends_with(NonEmitter))
+			};
 
 			assert!(
 				!Named,

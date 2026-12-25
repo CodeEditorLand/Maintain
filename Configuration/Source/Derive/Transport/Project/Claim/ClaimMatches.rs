@@ -21,12 +21,12 @@ pub fn Fn(Method:&str, Names:&BTreeSet<String>) -> bool {
 		return true;
 	}
 
-	let Segment = LastSegment(&Normal);
-
-	Names.contains(Segment)
+	Names.contains(LastSegment(&Normal))
 }
 
 use std::collections::BTreeSet;
 
-use crate::Derive::Transport::Project::Name::LastSegment::Fn as LastSegment;
-use crate::Derive::Transport::Project::Name::Normalise::Fn as Normalise;
+use crate::Derive::Transport::Project::Name::{
+	LastSegment::Fn as LastSegment,
+	Normalise::Fn as Normalise,
+};

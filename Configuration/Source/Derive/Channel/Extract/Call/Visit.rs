@@ -12,7 +12,9 @@
 /// Walk one expression for variant uses.
 pub(crate) fn Fn(
 	Expression:&syn::Expr,
+
 	Function:&str,
+
 	Calls:&mut Vec<Call::Struct>,
 ) {
 	match Expression {
@@ -96,6 +98,7 @@ pub(crate) fn Fn(
 	}
 }
 
-use crate::Derive::Channel::Extract::Call::Variant::Fn as Variant;
-use crate::Derive::Channel::Extract::Call::Walk::Fn as Walk;
-use crate::Derive::Channel::Project::Call;
+use crate::Derive::Channel::{
+	Extract::Call::{Variant::Fn as Variant, Walk::Fn as Walk},
+	Project::Call,
+};

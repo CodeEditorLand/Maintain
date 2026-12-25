@@ -2,8 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - `impl Store::Build::Generation::Effect::Apply::Stage for Struct`: forms and
-//!   stamps one generated text through `Eliminated::Fn` and the shared
+//! - `impl Store::Build::Generation::Effect::Apply::Stage for Struct`: forms
+//!   and stamps one generated text through `Eliminated::Fn` and the shared
 //!   validation gate, then writes, compares or deletes one file.
 //!
 //! ## Limits
@@ -12,7 +12,9 @@
 //!   TypeScript extensions pass through the tsrs gate and JavaScript keeps the
 //!   `Eliminate` error-count guard.
 
-impl Store::Build::Generation::Effect::Apply::Stage::Trait for super::Contract::Struct {
+impl Store::Build::Generation::Effect::Apply::Stage::Trait
+	for super::Contract::Struct
+{
 	fn Write(
 		&self,
 

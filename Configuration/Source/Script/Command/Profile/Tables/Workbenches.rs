@@ -2,7 +2,9 @@
 
 /// List every workbench.
 pub(crate) fn Fn() {
-	crate::Script::Command::Profile::Tables::Header::Fn("Available Workbenches");
+	crate::Script::Command::Profile::Tables::Header::Fn(
+		"Available Workbenches",
+	);
 
 	println!();
 

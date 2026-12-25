@@ -82,11 +82,11 @@ impl super::Struct {
 
 		let Types:Vec<&crate::Derive::Editor::Project::Model::Type::Struct> =
 			Projection
-			.Module
-			.Type
-			.iter()
-			.filter(|Each| Each.Name == Demand.Type)
-			.collect();
+				.Module
+				.Type
+				.iter()
+				.filter(|Each| Each.Name == Demand.Type)
+				.collect();
 
 		match Types.len() == 1 && Types[0].Extends.is_none() {
 			true => {},
@@ -102,12 +102,11 @@ impl super::Struct {
 		for Each in &Demand.Required {
 			let Members:Vec<
 				&crate::Derive::Editor::Project::Model::Operation::Struct,
-			> = Types
-				[0]
-			.Operation
-			.iter()
-			.filter(|Member| &Member.Name == Each)
-			.collect();
+			> = Types[0]
+				.Operation
+				.iter()
+				.filter(|Member| &Member.Name == Each)
+				.collect();
 
 			match Members.is_empty()
 				|| Members.iter().any(|Member| {
@@ -141,14 +140,15 @@ impl super::Struct {
 }
 
 use crate::Derive::Editor::Project::Contract::Projection::Struct as Projection;
-
-use super::super::Contract::{
-	Reply::Struct as Reply,
-	Request::Struct as Request,
-	Result::Type as Result,
-};
-use super::super::Evaluation::{
-	Lower::Fn as Lower,
-	Lowered::Enum as Lowered,
-	SourceInput::Struct as SourceInput,
+use super::super::{
+	Contract::{
+		Reply::Struct as Reply,
+		Request::Struct as Request,
+		Result::Type as Result,
+	},
+	Evaluation::{
+		Lower::Fn as Lower,
+		Lowered::Enum as Lowered,
+		SourceInput::Struct as SourceInput,
+	},
 };

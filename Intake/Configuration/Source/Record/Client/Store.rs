@@ -2,8 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - `Struct::Store(&self) -> &Path`: the knowledge root the exchange
-//!   publishes into.
+//! - `Struct::Store(&self) -> &Path`: the knowledge root the exchange publishes
+//!   into.
 //!
 //! ## Limits
 //!

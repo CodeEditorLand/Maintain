@@ -152,7 +152,7 @@ impl<'ast, 'a> syn::visit::Visit<'ast> for Struct<'a> {
 
 use bbtree::unsync::BBTreeMap;
 
-use crate::Derive::SkyChannel::Extract::Emit::Call::Emitter::Fn as Emitter;
-use crate::Derive::SkyChannel::Extract::Emit::Call::Notify::Fn as Notify;
-use crate::Derive::SkyChannel::Extract::Emit::Rust::MacroTokens::Fn as MacroTokens;
-use crate::Derive::SkyChannel::Extract::Emit::Rust::RustCollector::Struct;
+use crate::Derive::SkyChannel::Extract::Emit::{
+	Call::{Emitter::Fn as Emitter, Notify::Fn as Notify},
+	Rust::{MacroTokens::Fn as MacroTokens, RustCollector::Struct},
+};

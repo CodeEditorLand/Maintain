@@ -23,16 +23,20 @@ use crate::{
 			Target::Detect,
 		},
 		Resolution::Text::{Pascal, Word as TextWord},
-		Transaction::{Edit, Guard::Struct as Guard},
+		Transaction::{
+			Edit,
+			Guard::Struct as Guard,
+			Process::{
+				CargoFile::Const as CargoFile,
+				ExternalBinNode::Fn as ExternalBinNode,
+				Fn,
+				JSONFile::Const as JSONFile,
+				JSONFiveFile::Const as JSONFiveFile,
+				NameDelimiter::Const as NameDelimiter,
+				PlistFile::Const as PlistFile,
+			},
+		},
 	},
 	Runtime::Report,
 };
-
 use self::Const as IDDelimiter;
-use crate::Build::Transaction::Process::CargoFile::Const as CargoFile;
-use crate::Build::Transaction::Process::JSONFile::Const as JSONFile;
-use crate::Build::Transaction::Process::JSONFiveFile::Const as JSONFiveFile;
-use crate::Build::Transaction::Process::PlistFile::Const as PlistFile;
-use crate::Build::Transaction::Process::NameDelimiter::Const as NameDelimiter;
-use crate::Build::Transaction::Process::ExternalBinNode::Fn as ExternalBinNode;
-use crate::Build::Transaction::Process::Fn as Fn;

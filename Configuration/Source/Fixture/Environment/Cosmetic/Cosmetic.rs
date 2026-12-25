@@ -21,7 +21,10 @@ pub fn Fn(
 
 	Transform:impl FnOnce(&str) -> String,
 ) -> Result<(), String> {
-	let Text = std::fs::read_to_string(SourceRoot.join(crate::Fixture::Environment::Cosmetic::Cosmetic::Pinned::Const))
+	let Text =
+		std::fs::read_to_string(SourceRoot.join(
+			crate::Fixture::Environment::Cosmetic::Cosmetic::Pinned::Const,
+		))
 		.map_err(|Each| format!("pinned module read: {Each}"))?;
 
 	let Baseline = Extract::Fn(&Text);

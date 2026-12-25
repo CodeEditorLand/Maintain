@@ -2,11 +2,13 @@
 //!
 //! ## Contract
 //!
-//! - `Fn`: Walk the argument group of one `Ack` call for a `Reason::New` literal.
+//! - `Fn`: Walk the argument group of one `Ack` call for a `Reason::New`
+//!   literal.
 //!
 //! ## Limits
 //!
-//! - One leaf of `Derive::Discard::Extract`; the parent module owns the shared contract.
+//! - One leaf of `Derive::Discard::Extract`; the parent module owns the shared
+//!   contract.
 
 /// Walk the argument group of one `Ack` call for a `Reason::New` literal.
 pub(crate) fn Fn(
@@ -27,11 +29,13 @@ pub(crate) fn Fn(
 					List.get(Index + 1)
 				{
 					if let Some(Reason) = First_Literal(Group.stream()) {
-						Found.push(crate::Derive::Discard::Project::Record::Struct {
-							Reason,
+						Found.push(
+							crate::Derive::Discard::Project::Record::Struct {
+								Reason,
 
-							File:File.to_string(),
-						});
+								File:File.to_string(),
+							},
+						);
 					}
 				}
 			}
@@ -45,6 +49,7 @@ pub(crate) fn Fn(
 	}
 }
 
-use crate::Derive::Discard::Project::Record;
-
-use crate::Derive::Discard::Extract::First_Literal::Fn as First_Literal;
+use crate::Derive::Discard::{
+	Extract::First_Literal::Fn as First_Literal,
+	Project::Record,
+};

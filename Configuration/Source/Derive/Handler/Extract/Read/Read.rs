@@ -6,7 +6,8 @@
 //!
 //! ## Limits
 //!
-//! - One leaf of `Derive::Handler::Extract::Read`; the parent module owns the shared contract.
+//! - One leaf of `Derive::Handler::Extract::Read`; the parent module owns the
+//!   shared contract.
 
 /// The one parse and selection pass shared by `Fn` and `Join`.
 pub(crate) fn Fn(
@@ -15,7 +16,8 @@ pub(crate) fn Fn(
 	Path:&str,
 
 	Wires:Option<&Wires>,
-) -> Result<Vec<crate::Derive::Handler::Project::Handler::Struct>, Vec<String>> {
+) -> Result<Vec<crate::Derive::Handler::Project::Handler::Struct>, Vec<String>>
+{
 	let Source = M!(Take_Ok(syn::parse_file(Text), Each, Each, {
 		return Err(vec![format!("{Path}: {Each}")]);
 	}));
@@ -58,12 +60,11 @@ pub(crate) fn Fn(
 	Ok(Collector.Found)
 }
 
-use crate::Derive::Handler::Override;
-use crate::Derive::Handler::Project::Handler;
-use crate::Derive::Handler::Project::Wire;
-
-use crate::Derive::Handler::Extract::Record::Wires::Struct as Wires;
-
-use crate::Derive::Handler::Extract::Read::ModuleOf::Fn as ModuleOf;
-
-use crate::Derive::Handler::Extract::Record::Collector::Struct as Collector;
+use crate::Derive::Handler::{
+	Extract::{
+		Read::ModuleOf::Fn as ModuleOf,
+		Record::{Collector::Struct as Collector, Wires::Struct as Wires},
+	},
+	Override,
+	Project::{Handler, Wire},
+};

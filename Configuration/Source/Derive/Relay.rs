@@ -3,11 +3,12 @@
 //! ## Contract
 //!
 //! - `Table::Fn(Text, Path) -> Result<Table::Struct, Vec<String>>`: parses
-//!   `Protocol/Relay/Value/MethodTable.ts` and reads the `MethodTable` object literal
-//!   (`<Shape>/$<method>` -> Mountain wire name), the `ScmSurfaces` set and the
-//!   `AmbiguousNames` set as owned records in source order.
+//!   `Protocol/Relay/Value/MethodTable.ts` and reads the `MethodTable` object
+//!   literal (`<Shape>/$<method>` -> Mountain wire name), the `ScmSurfaces` set
+//!   and the `AmbiguousNames` set as owned records in source order.
 //! - `MUST` read every key and value from the object literal itself, never by
-//!   scanning the text (mechanism: `Editor::Parse::Fn::Fn` over `Program.body`).
+//!   scanning the text (mechanism: `Editor::Parse::Fn::Fn` over
+//!   `Program.body`).
 //! - `MUST` split a key at its first `/` into `Shape` and `Method`; a key
 //!   without `/` is refused with `Err` (mechanism: `split_once`).
 //! - Refuses a `MethodTable` property whose key or value is not a string
@@ -52,7 +53,8 @@
 //! - `Claims` reads only the `Rows` const of `EffectClaims.rs`; `Claims`,
 //!   `Kinds`, `Matches` and `Domain` helpers are not evaluated.
 //! - `Routes` reads only string literals of the `Routes` static; a
-//!   `Store::Foundation::Vocabulary::IPC::<Name>` path key is not resolved to its wire.
+//!   `Store::Foundation::Vocabulary::IPC::<Name>` path key is not resolved to
+//!   its wire.
 //! - Does not validate a key against Rest's protocol facts beyond the generated
 //!   `MainContext` table; an absent key is reported, never inferred. The five
 //!   legacy keys `MainThreadOutputServiceShape/$show`,

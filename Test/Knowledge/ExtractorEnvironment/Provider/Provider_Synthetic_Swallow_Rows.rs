@@ -10,7 +10,8 @@ fn Fn() {
 
 	let _ = std::fs::remove_dir_all(&Root);
 
-	let At = Root.join("Element/Common/Configuration/Source/Workbench/IPC/Channel.rs");
+	let At = Root
+		.join("Element/Common/Configuration/Source/Workbench/IPC/Channel.rs");
 
 	std::fs::create_dir_all(At.parent().expect("parent"))
 		.expect("scratch directory");
@@ -39,7 +40,11 @@ fn Fn() {
 
 	for Each in &Rows {
 		assert!(
-		Store::Inventory::Provider::Validate(std::path::Path::new(""), Each).is_ok(),
+			Store::Inventory::Provider::Validate(
+				std::path::Path::new(""),
+				Each
+			)
+			.is_ok(),
 			"derived provider `{}` validates",
 			Each.ID
 		);

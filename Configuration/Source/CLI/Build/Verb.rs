@@ -54,7 +54,12 @@ pub enum Enum {
 		Profile:String,
 
 		/// The output format.
-		#[arg(long = "Format", short = 'f', default_value = "Table", alias = "format")]
+		#[arg(
+			long = "Format",
+			short = 'f',
+			default_value = "Table",
+			alias = "format"
+		)]
 		Format:Format::Enum,
 	},
 }

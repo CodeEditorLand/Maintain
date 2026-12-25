@@ -10,8 +10,9 @@ fn Fn() {
 	))
 	.expect("the dispatch file is readable");
 
-	let Emits = SkyChannel::Extract::Emit::Rust::Fn(&Dispatch, "DispatchMatch.rs", &[])
-		.expect("the dispatch file parses");
+	let Emits =
+		SkyChannel::Extract::Emit::Rust::Fn(&Dispatch, "DispatchMatch.rs", &[])
+			.expect("the dispatch file parses");
 
 	assert!(
 		Emits.iter().any(|Each| Each.Name == "sky://storage/changed"),

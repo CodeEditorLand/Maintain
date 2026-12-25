@@ -207,9 +207,7 @@ pub(crate) fn Fn(Input:TokenStream) -> TokenStream {
 }
 
 use proc_macro::TokenStream;
-
 use quote::quote;
 use syn::Ident;
 
-use super::ClosedDecl::Struct as ClosedDecl;
-use super::Pascal::Fn as Pascal;
+use super::{ClosedDecl::Struct as ClosedDecl, Pascal::Fn as Pascal};

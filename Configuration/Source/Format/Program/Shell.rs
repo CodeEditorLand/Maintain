@@ -2,8 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(&Path, &[PathBuf]) -> Type<()>`: run `shfmt -w` in batches of `Batch::Const`
-//!   over `Paths` in `LandRoot`.
+//! - `Fn(&Path, &[PathBuf]) -> Type<()>`: run `shfmt -w` in batches of
+//!   `Batch::Const` over `Paths` in `LandRoot`.
 //! - `MUST` pass each path as its own argument (mechanism: `Vec<String>` args
 //!   handed to `Command::Run::Fn`).
 //! - `MUST` send at most `Batch::Const` paths per `shfmt` call (mechanism:
@@ -37,8 +37,10 @@ pub fn Fn(LandRoot:&Path, Paths:&[PathBuf]) -> Type<()> {
 
 	Pool::Blocking::Async::Fn(
 		{
-			let Eliminated:Vec<Vec<PathBuf>> =
-				Paths.chunks(crate::Format::Program::Shell::Batch::Const).map(|Each| Each.to_vec()).collect();
+			let Eliminated:Vec<Vec<PathBuf>> = Paths
+				.chunks(crate::Format::Program::Shell::Batch::Const)
+				.map(|Each| Each.to_vec())
+				.collect();
 
 			Eliminated
 		},

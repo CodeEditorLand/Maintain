@@ -2,16 +2,21 @@
 //!
 //! ## Contract
 //!
-//! - `Fn`: Check a qualified provider and require the provider list to be qualified.
+//! - `Fn`: Check a qualified provider and require the provider list to be
+//!   qualified.
 //!
 //! ## Limits
 //!
-//! - One leaf of `Gate::Check::State`; the parent module owns the shared contract.
+//! - One leaf of `Gate::Check::State`; the parent module owns the shared
+//!   contract.
 
 /// Check a qualified provider and require the provider list to be qualified.
 pub fn Fn() -> Result<(), String> {
 	let Qualification =
-		Composite::Material::Provider::Qualification::Struct::New("Notation/Seal", "gate:receipt");
+		Composite::Material::Provider::Qualification::Struct::New(
+			"Notation/Seal",
+			"gate:receipt",
+		);
 
 	Qualification.Check()?;
 

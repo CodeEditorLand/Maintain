@@ -71,27 +71,25 @@ pub fn Fn(LandRoot:&Path) -> Type<Found> {
 				continue;
 			}
 
-			let Resolved = Resolve_Method_Expr(
-				&Call.Args[1],
-				&Text,
-				Call.Index,
-				&Patterns,
-			);
+			if let (true, Method) =
+				Resolve_Method_Expr(&Call.Args[1], &Text, Call.Index, &Patterns)
+			{
+				Add(
+					&mut Out,
+					&Method,
+					&Relative,
+					match Call.Name.contains("Notification") {
+						true => Some("Notification"),
 
-			if let (true, Method) = Resolved {
-				let Kind = match Call.Name.contains("Notification") {
-					true => Some("Notification"),
+						false => {
+							match Call.Name.contains("Request") {
+								true => Some("Request"),
 
-					false => {
-						match Call.Name.contains("Request") {
-							true => Some("Request"),
-
-							false => None,
-						}
+								false => None,
+							}
+						},
 					},
-				};
-
-				Add(&mut Out, &Method, &Relative, Kind);
+				);
 			}
 		}
 
@@ -100,23 +98,21 @@ pub fn Fn(LandRoot:&Path) -> Type<Found> {
 				continue;
 			}
 
-			let Resolved = Resolve_Method_Expr(
-				&Call.Args[1],
-				&Text,
-				Call.Index,
-				&Patterns,
-			);
+			if let (true, Method) =
+				Resolve_Method_Expr(&Call.Args[1], &Text, Call.Index, &Patterns)
+			{
+				Add(
+					&mut Out,
+					&Method,
+					&Relative,
+					match Call.Name == "SendCocoonNotification"
+						|| Call.Name == "SendDocumentMetadata"
+					{
+						true => Some("Notification"),
 
-			if let (true, Method) = Resolved {
-				let Kind = match Call.Name == "SendCocoonNotification"
-					|| Call.Name == "SendDocumentMetadata"
-				{
-					true => Some("Notification"),
-
-					false => Some("Request"),
-				};
-
-				Add(&mut Out, &Method, &Relative, Kind);
+						false => Some("Request"),
+					},
+				);
 			}
 		}
 
@@ -125,14 +121,9 @@ pub fn Fn(LandRoot:&Path) -> Type<Found> {
 				continue;
 			}
 
-			let Resolved = Resolve_Method_Expr(
-				&Call.Args[3],
-				&Text,
-				Call.Index,
-				&Patterns,
-			);
-
-			if let (true, Method) = Resolved {
+			if let (true, Method) =
+				Resolve_Method_Expr(&Call.Args[3], &Text, Call.Index, &Patterns)
+			{
 				Add(&mut Out, &Method, &Relative, Some("Request"));
 			}
 		}
@@ -142,14 +133,9 @@ pub fn Fn(LandRoot:&Path) -> Type<Found> {
 				continue;
 			}
 
-			let Resolved = Resolve_Method_Expr(
-				&Call.Args[2],
-				&Text,
-				Call.Index,
-				&Patterns,
-			);
-
-			if let (true, Method) = Resolved {
+			if let (true, Method) =
+				Resolve_Method_Expr(&Call.Args[2], &Text, Call.Index, &Patterns)
+			{
 				Add(&mut Out, &Method, &Relative, Some("Request"));
 			}
 		}
@@ -164,9 +150,7 @@ pub fn Fn(LandRoot:&Path) -> Type<Found> {
 
 		if Relative.contains("FileSystemProvider/Bridge") {
 			for Each in Patterns.Fs.find_iter(&Text) {
-				let Method = Each.as_str().trim_matches('"');
-
-				Add(&mut Out, Method, &Relative, None);
+				Add(&mut Out, Each.as_str().trim_matches('"'), &Relative, None);
 			}
 		}
 
@@ -191,14 +175,22 @@ use std::{
 	path::{Path, PathBuf},
 };
 
-use crate::Derive::Reverse::Sender::Found::Struct as Found;
-use crate::Derive::Reverse::Sender::Patterns::Struct as Patterns;
-use crate::Derive::Reverse::Sender::Resolve::Add::Fn as Add;
-use crate::Derive::Reverse::Sender::Resolve::Resolve_Method_Expr::Fn as Resolve_Method_Expr;
-use crate::Derive::Reverse::Sender::Resolve::Resolve_Prefix::Fn as Resolve_Prefix;
-use crate::Derive::Reverse::Sender::Scan::Find_Calls::Fn as Find_Calls;
-use crate::Derive::Reverse::Sender::Scan::Mountain::Const as Mountain;
-use crate::Derive::Reverse::Sender::Scan::Relative::Fn as Relative;
-use crate::Derive::Reverse::Sender::Scan::Strip_Comments::Fn as Strip_Comments;
-use crate::Derive::Reverse::Sender::Scan::Walk::Fn as Walk;
-use crate::Runtime::Error::{Enum, Result::Type};
+use crate::{
+	Derive::Reverse::Sender::{
+		Found::Struct as Found,
+		Patterns::Struct as Patterns,
+		Resolve::{
+			Add::Fn as Add,
+			Resolve_Method_Expr::Fn as Resolve_Method_Expr,
+			Resolve_Prefix::Fn as Resolve_Prefix,
+		},
+		Scan::{
+			Find_Calls::Fn as Find_Calls,
+			Mountain::Const as Mountain,
+			Relative::Fn as Relative,
+			Strip_Comments::Fn as Strip_Comments,
+			Walk::Fn as Walk,
+		},
+	},
+	Runtime::Error::{Enum, Result::Type},
+};

@@ -6,8 +6,8 @@
 //!
 //! ## Limits
 //!
-//! - One leaf of `Derive::Relay::Check`; the parent module owns the shared contract.
-
+//! - One leaf of `Derive::Relay::Check`; the parent module owns the shared
+//!   contract.
 
 /// Resolved and unresolved keys plus dangling values.
 pub struct Struct {

@@ -2,7 +2,11 @@
 //!
 //! ## Contract
 //!
-//! - `Schema index`: declares `carries_the_work_tree_when_the_branch_is_standing`, `fast_forwards_a_branch_with_nothing_to_replay`, `leaves_the_branch_alone_when_the_replay_conflicts`, `replays_the_patch_onto_the_moved_mirror`.
+//! - `Schema index`: declares
+//!   `carries_the_work_tree_when_the_branch_is_standing`,
+//!   `fast_forwards_a_branch_with_nothing_to_replay`,
+//!   `leaves_the_branch_alone_when_the_replay_conflicts`,
+//!   `replays_the_patch_onto_the_moved_mirror`.
 //!
 //! ## Limits
 //!

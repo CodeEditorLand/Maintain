@@ -2,9 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - Declares the `Endpoints` children of `Console::Dispatch::Graph`:
-//!   `Ports`, `Port`, `Routes`, `Route`; each is read from
-//!   `Graph/<Child>.rs`.
+//! - Declares the `Endpoints` children of `Console::Dispatch::Graph`: `Ports`,
+//!   `Port`, `Routes`, `Route`; each is read from `Graph/<Child>.rs`.
 //!
 //! ## Limits
 //!

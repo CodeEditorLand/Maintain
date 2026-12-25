@@ -12,7 +12,9 @@ pub(crate) fn Fn(
 		return;
 	}
 
-	for Target in crate::Update::Planning::Plan::Run::Build::Util::Owners::Fn(Targets) {
+	for Target in
+		crate::Update::Planning::Plan::Run::Build::Util::Owners::Fn(Targets)
+	{
 		Out.Actions.push(Action::Enum::Command {
 			Args:vec!["update".to_string()],
 			Cwd:Target.Directory.clone(),
@@ -34,7 +36,10 @@ use crate::{
 	Update::{
 		Contract::Ecosystem,
 		Planning::{
-			Plan::{Model::{Action, Intent, Note}, Struct},
+			Plan::{
+				Model::{Action, Intent, Note},
+				Struct,
+			},
 			Refuse,
 			Workspace,
 		},

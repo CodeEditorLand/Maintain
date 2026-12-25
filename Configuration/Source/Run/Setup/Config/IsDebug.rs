@@ -11,5 +11,4 @@ impl Struct {
 }
 
 use super::Struct;
-
 use crate::Run::Values::Fallback::Switch::DebugEnvironmentVariable::Const as DebugEnvironmentVariable;

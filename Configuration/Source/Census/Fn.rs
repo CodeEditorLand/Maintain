@@ -2,9 +2,9 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(Root:&Path) -> Result<Report::Struct, String>`: walks `Root` and counts
-//!   Rust files, lines, tests, panic-prone tokens, raw capability attributes
-//!   and Element assembly declarations.
+//! - `Fn(Root:&Path) -> Result<Report::Struct, String>`: walks `Root` and
+//!   counts Rust files, lines, tests, panic-prone tokens, raw capability
+//!   attributes and Element assembly declarations.
 //! - Refuses a missing root or an unreadable directory (mechanism: `Guard` and
 //!   `Result` from `fs::read_dir`).
 //!

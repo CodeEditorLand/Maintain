@@ -109,5 +109,4 @@ pub(in crate::Boundary) fn Fn(Generated:&Path, Out:&mut Vec<String>) {
 
 use std::path::Path;
 
-use super::super::Contract::ManifestName;
-use super::super::Report::Relative_Text;
+use super::super::{Contract::ManifestName, Report::Relative_Text};

@@ -2,7 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - `Struct`: one `ExtHost*` proxy shape and the methods its interface declares.
+//! - `Struct`: one `ExtHost*` proxy shape and the methods its interface
+//!   declares.
 //!
 //! ## Limits
 //!

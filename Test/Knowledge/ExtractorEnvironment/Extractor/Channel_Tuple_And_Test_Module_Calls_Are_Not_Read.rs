@@ -7,23 +7,24 @@
 #[test]
 #[ignore = "Derive::Channel::Extract Limits: tuple expressions and nested modules are not walked"]
 fn Fn() {
-	let Text = concat!(
-		"fn Open() {\n",
-		"	let _ = SkyEvent::Enum::DocumentsOpen.AsStr();\n",
-		"}\n",
-		"fn AlreadyOpenEvent() -> (&'static str, Value) {\n",
-		"	(\"x\", SkyEvent::Enum::WindowShowTextDocument.AsStr())\n",
-		"}\n",
-		"#[cfg(test)]\n",
-		"mod Test {\n",
-		"	fn Run() {\n",
-		"		let _ = SkyEvent::Enum::WindowShowTextDocument.AsStr();\n",
-		"	}\n",
-		"}\n",
-	);
-
-	let Calls =
-	ChannelExtract::Call::Fn(Text, "Fixture.rs").expect("the fixture parses");
+	let Calls = ChannelExtract::Call::Fn(
+		concat!(
+			"fn Open() {\n",
+			"	let _ = SkyEvent::Enum::DocumentsOpen.AsStr();\n",
+			"}\n",
+			"fn AlreadyOpenEvent() -> (&'static str, Value) {\n",
+			"	(\"x\", SkyEvent::Enum::WindowShowTextDocument.AsStr())\n",
+			"}\n",
+			"#[cfg(test)]\n",
+			"mod Test {\n",
+			"	fn Run() {\n",
+			"		let _ = SkyEvent::Enum::WindowShowTextDocument.AsStr();\n",
+			"	}\n",
+			"}\n",
+		),
+		"Fixture.rs",
+	)
+	.expect("the fixture parses");
 
 	assert!(
 		Calls.iter().any(|Each| {

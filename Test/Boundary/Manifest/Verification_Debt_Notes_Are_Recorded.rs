@@ -10,11 +10,10 @@ fn Fn() {
 		"Element/Wind/README.md",
 		"Element/Maintain/README.md",
 	] {
-		let Text = std::fs::read_to_string(Root.join(Relative))
-			.unwrap_or_else(|Error| panic!("read {Relative}: {Error}"));
-
 		assert!(
-			Text.contains("Verification debt:"),
+			std::fs::read_to_string(Root.join(Relative))
+				.unwrap_or_else(|Error| panic!("read {Relative}: {Error}"))
+				.contains("Verification debt:"),
 			"{Relative} must record its verification debt"
 		);
 	}

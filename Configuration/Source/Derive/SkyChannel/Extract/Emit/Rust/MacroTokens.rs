@@ -53,7 +53,13 @@ pub(crate) fn Fn(
 
 use bbtree::unsync::BBTreeMap;
 
-use crate::Derive::Channel::Project::Event;
-use crate::Derive::SkyChannel::Extract::Emit::Rust::Visit_Group::Fn as Visit_Group;
-use crate::Derive::SkyChannel::Extract::Emit::Target::Enum as Target;
-use crate::Derive::SkyChannel::Project::Emit;
+use crate::Derive::{
+	Channel::Project::Event,
+	SkyChannel::{
+		Extract::Emit::{
+			Rust::Visit_Group::Fn as Visit_Group,
+			Target::Enum as Target,
+		},
+		Project::Emit,
+	},
+};

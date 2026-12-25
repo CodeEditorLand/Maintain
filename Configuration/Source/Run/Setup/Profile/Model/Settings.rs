@@ -14,8 +14,9 @@
 //!
 //! - Does not validate a declared `RunConfig`; it is returned unchanged,
 //!   including a zero port.
-//! - Does not read the default from `Run::Values::Fallback::Port::DefaultLiveReloadPort`; the
-//!   literal `3001` is repeated here.
+//! - Does not read the default from
+//!   `Run::Values::Fallback::Port::DefaultLiveReloadPort`; the literal `3001`
+//!   is repeated here.
 
 /// The run settings of one profile, or the defaults.
 pub fn Fn(Profile:&Profile) -> RunProfileConfig {

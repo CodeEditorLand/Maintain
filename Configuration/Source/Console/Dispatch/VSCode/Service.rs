@@ -23,8 +23,11 @@ pub(crate) fn Fn(
 		return Ok(());
 	}
 
-	let Rows =
-		crate::Build::Contract::Fact::Read::Fn(&Path, "services", Store::Contract::Service::Read)?;
+	let Rows = crate::Build::Contract::Fact::Read::Fn(
+		&Path,
+		"services",
+		Store::Contract::Service::Read,
+	)?;
 
 	let Found:Vec<_> = Rows.iter().filter(|Each| Each.ID == Words[1]).collect();
 

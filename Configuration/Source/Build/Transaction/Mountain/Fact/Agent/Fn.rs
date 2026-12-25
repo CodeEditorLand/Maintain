@@ -43,8 +43,10 @@ pub(crate) fn Fn(At:&Path) -> Result<String, String> {
 	let mut Rows:Vec<TokenStream> = Vec::new();
 
 	for Each in &Parsed {
-		let (Create, Toggle) =
-			Common::Agent::Directory::Policy::Create::Fn(&Each.Family, &Each.Source);
+		let (Create, Toggle) = Common::Agent::Directory::Policy::Create::Fn(
+			&Each.Family,
+			&Each.Source,
+		);
 
 		let Path = Each.Path.strip_prefix("~/").unwrap_or(&Each.Path);
 
@@ -79,55 +81,60 @@ pub(crate) fn Fn(At:&Path) -> Result<String, String> {
 		});
 	}
 
-	let Tokens = quote! {
-		pub struct Row {
-			pub Path: &'static str,
-			pub Create: bool,
-			pub Benign: &'static str,
-			pub Toggle: &'static str,
-			pub Origin: &'static str,
-		}
-
-		pub const Rows: &[Row] = &[#(#Rows),*];
-
-		/// Whether one row is switched on (the one toggle parser).
-		pub fn Enabled(Row: &Row) -> bool {
-			Common::Agent::Directory::Policy::Enabled::Fn(Row.Toggle)
-		}
-
-		/// The startup directories: enabled rows with `Create`.
-		pub fn Creatable() -> Vec<&'static Row> {
-			Rows.iter().filter(|Row| Row.Create && Enabled(Row)).collect()
-		}
-
-		/// The benign-`ENOENT` substrings of the agent family.
-		pub fn Benign() -> impl Iterator<Item = &'static str> {
-			Rows.iter().map(|Row| Row.Benign).filter(|Each| !Each.is_empty())
-		}
-	};
-
 	Ok(Hosted::Code::Pretty::Fn(
-		Tokens,
+		quote! {
+			pub struct Row {
+				pub Path: &'static str,
+				pub Create: bool,
+				pub Benign: &'static str,
+				pub Toggle: &'static str,
+				pub Origin: &'static str,
+			}
+
+			pub const Rows: &[Row] = &[#(#Rows),*];
+
+			/// Whether one row is switched on (the one toggle parser).
+			pub fn Enabled(Row: &Row) -> bool {
+				Common::Agent::Directory::Policy::Enabled::Fn(Row.Toggle)
+			}
+
+			/// The startup directories: enabled rows with `Create`.
+			pub fn Creatable() -> Vec<&'static Row> {
+				Rows.iter().filter(|Row| Row.Create && Enabled(Row)).collect()
+			}
+
+			/// The benign-`ENOENT` substrings of the agent family.
+			pub fn Benign() -> impl Iterator<Item = &'static str> {
+				Rows.iter().map(|Row| Row.Benign).filter(|Each| !Each.is_empty())
+			}
+		},
 		"// Agent and prompt directories derived by Maintain Build Mountain from \
 		 Rest's\n// promptLocations fact and Common::Agent::Directory policy.\n",
 	))
 }
 
-use std::fmt::Write as _;
-
-use std::path::{Path, PathBuf};
+use std::{
+	fmt::Write as _,
+	path::{Path, PathBuf},
+};
 
 use Compositional::Build::Build::Struct as Build;
 use proc_macro2::TokenStream;
 use quote::quote;
 
-use crate::Build::Transaction::Mountain::Fact::Agent::Facts::Const as Facts;
-use crate::Build::Transaction::Mountain::Fact::Agent::File::Const as File;
-use crate::Build::Transaction::Mountain::Fact::Agent::EmitAgentDirectories::Fn as EmitAgentDirectories;
-use crate::Build::Transaction::Mountain::Pipeline::Prepare_Frontend::Fn as Prepare_Frontend;
-use crate::Build::Transaction::Mountain::Pipeline::SourceGeneratedRoot::Const as SourceGeneratedRoot;
-use crate::Build::Transaction::Mountain::Pipeline::Emit_Route_Features::Fn as Emit_Route_Features;
-use crate::Build::Transaction::Mountain::Pipeline::Generated::Fn as Generated;
-use crate::Build::Transaction::Mountain::Pipeline::Out::Fn as Out;
-use crate::Build::Transaction::Mountain::Pipeline::Require_Fact::Fn as Require_Fact;
-use crate::Build::Transaction::Mountain::Pipeline::Run::Fn as Run;
+use crate::Build::Transaction::Mountain::{
+	Fact::Agent::{
+		EmitAgentDirectories::Fn as EmitAgentDirectories,
+		Facts::Const as Facts,
+		File::Const as File,
+	},
+	Pipeline::{
+		Emit_Route_Features::Fn as Emit_Route_Features,
+		Generated::Fn as Generated,
+		Out::Fn as Out,
+		Prepare_Frontend::Fn as Prepare_Frontend,
+		Require_Fact::Fn as Require_Fact,
+		Run::Fn as Run,
+		SourceGeneratedRoot::Const as SourceGeneratedRoot,
+	},
+};

@@ -24,7 +24,11 @@ pub fn Fn(
 	Parse::Fn::Fn(Text, Path, TypeScriptExtractor { Events, File:Path })
 }
 
-use crate::Derive::Channel::Project::Event;
-use crate::Derive::Editor::Parse;
-use crate::Derive::SkyChannel::Extract::Listen::TypeScriptExtractor::Struct as TypeScriptExtractor;
-use crate::Derive::SkyChannel::Project::Listen;
+use crate::Derive::{
+	Channel::Project::Event,
+	Editor::Parse,
+	SkyChannel::{
+		Extract::Listen::TypeScriptExtractor::Struct as TypeScriptExtractor,
+		Project::Listen,
+	},
+};

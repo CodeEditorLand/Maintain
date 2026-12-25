@@ -6,7 +6,8 @@
 //!
 //! ## Limits
 //!
-//! - One leaf of `Derive::Relay::Check`; the parent module owns the shared contract.
+//! - One leaf of `Derive::Relay::Check`; the parent module owns the shared
+//!   contract.
 
 /// Channel wires, effect claims and explicit route keys.
 pub struct Struct {
@@ -27,6 +28,5 @@ pub mod Fn;
 pub mod Resolve;
 
 use std::collections::BTreeSet;
-
 
 use crate::Derive::Relay::Record::Claim;

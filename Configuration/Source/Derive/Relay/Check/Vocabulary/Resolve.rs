@@ -2,11 +2,13 @@
 //!
 //! ## Contract
 //!
-//! - `Method `Resolve``: Resolve one wire method name to its matching vocabulary evidence.
+//! - `Method `Resolve``: Resolve one wire method name to its matching
+//!   vocabulary evidence.
 //!
 //! ## Limits
 //!
-//! - One leaf of `Derive::Relay::Check::Vocabulary`; the parent module owns the shared contract.
+//! - One leaf of `Derive::Relay::Check::Vocabulary`; the parent module owns the
+//!   shared contract.
 
 impl Struct {
 	/// Resolve one wire method name to its matching vocabulary evidence.
@@ -16,7 +18,7 @@ impl Struct {
 		}
 
 		for Each in &self.Claims {
-			let Matched = match Each.Kind.as_str() {
+			if match Each.Kind.as_str() {
 				"Exact" => Wire == Each.Pattern.as_str(),
 
 				"Prefix" => Wire.starts_with(Each.Pattern.as_str()),
@@ -24,9 +26,7 @@ impl Struct {
 				"Suffix" => Wire.ends_with(Each.Pattern.as_str()),
 
 				_ => false,
-			};
-
-			if Matched {
+			} {
 				return Some(format!(
 					"Claim:{}:{}:{}",
 					Each.Domain, Each.Pattern, Each.Kind

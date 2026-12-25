@@ -2,7 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - `Schema index`: declares `GeneratedSurfaces`, `OverrideSurfaces`, `Route`, `RouteRecord`, `Rpc`, `WaterSummary`.
+//! - `Schema index`: declares `GeneratedSurfaces`, `OverrideSurfaces`, `Route`,
+//!   `RouteRecord`, `Rpc`, `WaterSummary`.
 //!
 //! ## Limits
 //!

@@ -12,7 +12,9 @@
 pub fn Fn(Found:&[Record::Struct]) -> Type<String> {
 	let Document = Catalog {
 		Reasons:Found,
+
 		Source:super::Constants::Producer::Const,
+
 		Total:Found.len(),
 	};
 
@@ -30,5 +32,4 @@ use crate::{
 	Derive::Discard::Project::Record,
 	Runtime::Error::{Enum, Result::Type},
 };
-
 use super::Catalog::Struct as Catalog;

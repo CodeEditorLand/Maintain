@@ -4,13 +4,14 @@
 //!
 //! - `Resolve::Program::Fn() -> String`: the POSIX shell a `.sh` child runs
 //!   under. On Unix it is `sh`; on Windows it is `sh.exe` found on `PATH` or
-//!   under the standard Git for Windows locations (`%ProgramFiles%\Git\usr\bin`,
-//!   `%ProgramFiles%\Git\bin`, the x86 and per-user equivalents, and the
-//!   install root's `usr/bin`/`bin` for any `git.exe` on `PATH`, including
-//!   portable Git layouts), falling back to `sh`.
+//!   under the standard Git for Windows locations
+//!   (`%ProgramFiles%\Git\usr\bin`, `%ProgramFiles%\Git\bin`, the x86 and
+//!   per-user equivalents, and the install root's `usr/bin`/`bin` for any
+//!   `git.exe` on `PATH`, including portable Git layouts), falling back to
+//!   `sh`.
 //! - `Resolve::Directory::Fn() -> Option<PathBuf>`: the directory of an
-//!   absolute resolved shell, so a child can find `sh` by name; `None` when
-//!   the shell is the bare `sh` name.
+//!   absolute resolved shell, so a child can find `sh` by name; `None` when the
+//!   shell is the bare `sh` name.
 //! - `Environment::Path::Fn(Prefixes:&[PathBuf]) -> String`: the `PATH` value
 //!   for a child: `Prefixes` first, then the resolved shell's directory when
 //!   absent, then the inherited `PATH`, joined with `std::env::join_paths`

@@ -2,7 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - `Schema index`: declares `ClassificationCounts`, `GateWiresDTOParity`, `MappedTargetsResolve`, `ParityPasses`.
+//! - `Schema index`: declares `ClassificationCounts`, `GateWiresDTOParity`,
+//!   `MappedTargetsResolve`, `ParityPasses`.
 //!
 //! ## Limits
 //!

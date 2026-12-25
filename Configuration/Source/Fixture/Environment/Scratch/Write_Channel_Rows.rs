@@ -6,7 +6,11 @@
 //!   mapping a write error to `Err(String)`.
 
 /// Write the channel rows of a scratch store.
-pub fn Fn(Scratch:&Path, Rows:&[Store::Contract::Channel::Type]) -> Result<(), String> {
+pub fn Fn(
+	Scratch:&Path,
+
+	Rows:&[Store::Contract::Channel::Type],
+) -> Result<(), String> {
 	Store::Contract::Channel::Write(Scratch, Rows)
 		.map_err(|Each| format!("poisoned write: {Each}"))?;
 

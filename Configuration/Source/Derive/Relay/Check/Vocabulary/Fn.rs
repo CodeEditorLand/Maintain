@@ -6,7 +6,8 @@
 //!
 //! ## Limits
 //!
-//! - One leaf of `Derive::Relay::Check::Vocabulary`; the parent module owns the shared contract.
+//! - One leaf of `Derive::Relay::Check::Vocabulary`; the parent module owns the
+//!   shared contract.
 
 /// Assemble one vocabulary from its three sources.
 pub fn Fn(
@@ -21,7 +22,4 @@ pub fn Fn(
 
 use std::collections::BTreeSet;
 
-use crate::Derive::Relay::Check::Vocabulary::Struct;
-
-
-use crate::Derive::Relay::Record::Claim;
+use crate::Derive::Relay::{Check::Vocabulary::Struct, Record::Claim};

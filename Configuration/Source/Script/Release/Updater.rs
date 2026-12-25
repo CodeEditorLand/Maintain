@@ -25,12 +25,12 @@
 //! - `MUST` verify every signature before it enters the manifest or the publish
 //!   directory: the `.sig` text must base64-decode to a minisign signature box
 //!   whose key id and algorithm match the configured `pubkey` (mechanism:
-//!   `Decode::Verify_Signature::Fn`; a mismatch is `Enum::Refused` naming the artefact).
-//!   This is a structural key-id check; the Ed25519 signature itself is
-//!   verified by Tauri at install time.
+//!   `Decode::Verify_Signature::Fn`; a mismatch is `Enum::Refused` naming the
+//!   artefact). This is a structural key-id check; the Ed25519 signature itself
+//!   is verified by Tauri at install time.
 //! - `MUST` refuse to publish an artefact whose `.sig` is missing, empty or
-//!   fails `Decode::Verify_Signature::Fn` (mechanism: the publish loop reads and verifies
-//!   the `.sig` before copying).
+//!   fails `Decode::Verify_Signature::Fn` (mechanism: the publish loop reads
+//!   and verifies the `.sig` before copying).
 //! - `MUST` keep one entry per host updater target: a second artefact for the
 //!   same target is skipped with a printed note (mechanism: `Entries` is keyed
 //!   by the target string).
@@ -55,11 +55,11 @@
 //! - Does not generate a key pair: `pnpm tauri signer generate` owns that, and
 //!   `pubkey` is a declared setting the script only checks for presence.
 //! - Does not verify the updater signatures cryptographically:
-//!   `Decode::Verify_Signature::Fn` checks that the `.sig` decodes to a minisign signature
-//!   box and that its key id matches `pubkey`, but it does not perform the
-//!   Ed25519 verification of the artefact bytes (no Ed25519 verifier is a
-//!   Maintain dependency). Tauri verifies the signature at install time with
-//!   `pubkey`.
+//!   `Decode::Verify_Signature::Fn` checks that the `.sig` decodes to a
+//!   minisign signature box and that its key id matches `pubkey`, but it does
+//!   not perform the Ed25519 verification of the artefact bytes (no Ed25519
+//!   verifier is a Maintain dependency). Tauri verifies the signature at
+//!   install time with `pubkey`.
 //! - Does not verify a pre-existing `.sig` in a dry run: a missing signature is
 //!   printed as `DRY-RUN` and the verification is skipped.
 //! - Does not publish to a remote endpoint: `binary.updater.endpoints` names
@@ -69,9 +69,11 @@
 //! - Does not create a `latest.json` for another platform: the manifest covers
 //!   the host target of the running build.
 //!
-//! Implementation detail: `Command::Run::Fn`, `Bundle::Version::Fn`, `Bundle::Bundle_Root::Fn`, `Bundle::Artefacts::Fn`,
-//! `Bundle::Platform::Fn`, `Decode::Decode_Base64::Fn`, `Decode::Minisign_Key_Id::Fn`, `Decode::Verify_Signature::Fn`,
-//! `Command::NonEmpty::Fn` and `Command::Setting::Fn` are the steps, used by `Fn` alone.
+//! Implementation detail: `Command::Run::Fn`, `Bundle::Version::Fn`,
+//! `Bundle::Bundle_Root::Fn`, `Bundle::Artefacts::Fn`, `Bundle::Platform::Fn`,
+//! `Decode::Decode_Base64::Fn`, `Decode::Minisign_Key_Id::Fn`,
+//! `Decode::Verify_Signature::Fn`, `Command::NonEmpty::Fn` and
+//! `Command::Setting::Fn` are the steps, used by `Fn` alone.
 
 pub mod Bundle;
 
@@ -92,7 +94,10 @@ pub mod Decode;
 /// written; and `Enum::Command` when `pnpm tauri signer sign` cannot start or
 /// exits non-zero.
 pub fn Fn(LandRoot:&Path, DryRun:bool) -> Type<()> {
-	let Level = crate::Script::Release::Updater::Command::Setting::Fn("BundleLevel", "debug");
+	let Level = crate::Script::Release::Updater::Command::Setting::Fn(
+		"BundleLevel",
+		"debug",
+	);
 
 	let Config = crate::Configuration::Load::Fn(
 		&LandRoot.join(".vscode").join("land-config.json"),
@@ -118,12 +123,14 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> Type<()> {
 		))
 	));
 
-	let Pubkey = crate::Script::Release::Updater::Command::NonEmpty::Fn(&Updater.Pubkey).ok_or_else(|| {
-		Enum::Refused(String::from(
-			"binary.updater.pubkey is not set; generate a key pair with \
+	let Pubkey =
+		crate::Script::Release::Updater::Command::NonEmpty::Fn(&Updater.Pubkey)
+			.ok_or_else(|| {
+				Enum::Refused(String::from(
+					"binary.updater.pubkey is not set; generate a key pair with \
 			 `pnpm tauri signer generate` and set the public key",
-		))
-	})?;
+				))
+			})?;
 
 	let Base = std::env::var("LAND_UPDATER_BASE_URL")
 		.ok()
@@ -136,12 +143,16 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> Type<()> {
 			))
 		})?;
 
-	let Version =
-		crate::Script::Release::Updater::Bundle::Version::Fn(&LandRoot.join("Element/Mountain").join("tauri.conf.json"))?;
+	let Version = crate::Script::Release::Updater::Bundle::Version::Fn(
+		&LandRoot.join("Element/Mountain").join("tauri.conf.json"),
+	)?;
 
-	let Bundle = crate::Script::Release::Updater::Bundle::Bundle_Root::Fn(LandRoot, &Level)?;
+	let Bundle = crate::Script::Release::Updater::Bundle::Bundle_Root::Fn(
+		LandRoot, &Level,
+	)?;
 
-	let Artefacts = crate::Script::Release::Updater::Bundle::Artefacts::Fn(&Bundle)?;
+	let Artefacts =
+		crate::Script::Release::Updater::Bundle::Artefacts::Fn(&Bundle)?;
 
 	if Artefacts.is_empty() {
 		return Err(Enum::Refused(format!(
@@ -160,9 +171,11 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> Type<()> {
 			.filter(|Each| !Each.trim().is_empty())
 			.is_some();
 
-	let Triple = crate::Build::Contract::Target::Detect::Fn().map_err(Enum::Refused)?;
+	let Triple =
+		crate::Build::Contract::Target::Detect::Fn().map_err(Enum::Refused)?;
 
-	let Target = crate::Script::Release::Updater::Bundle::Platform::Fn(&Triple)?;
+	let Target =
+		crate::Script::Release::Updater::Bundle::Platform::Fn(&Triple)?;
 
 	let mut Entries = serde_json::Map::new();
 
@@ -216,7 +229,9 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> Type<()> {
 		}
 
 		if !DryRun {
-			crate::Script::Release::Updater::Decode::Verify_Signature::Fn(Artefact, &Signature, Pubkey)?;
+			crate::Script::Release::Updater::Decode::Verify_Signature::Fn(
+				Artefact, &Signature, Pubkey,
+			)?;
 		}
 
 		if Entries.contains_key(&Target) {
@@ -229,26 +244,20 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> Type<()> {
 			continue;
 		}
 
-		let Name = Artefact
-			.file_name()
-			.map(|Each| Each.to_string_lossy().into_owned())
-			.unwrap_or_default();
-
-		let Url = format!("{}/{}", Base.trim_end_matches('/'), Name);
-
 		Entries.insert(
 			Target.clone(),
 			serde_json::json!({
 				"signature": Signature,
-				"url": Url,
+				"url": format!("{}/{}", Base.trim_end_matches('/'), Artefact
+			.file_name()
+			.map(|Each| Each.to_string_lossy().into_owned())
+			.unwrap_or_default()),
 			}),
 		);
 	}
 
-	let Notes = std::env::var("LAND_UPDATER_NOTES").unwrap_or_default();
-
 	let Manifest = serde_json::json!({
-		"notes": Notes,
+		"notes": std::env::var("LAND_UPDATER_NOTES").unwrap_or_default(),
 		"platforms": serde_json::Value::Object(Entries),
 		"pub_date": chrono::Utc::now()
 			.to_rfc3339_opts(chrono::SecondsFormat::Secs, true),

@@ -3,8 +3,8 @@
 //! ## Contract
 //!
 //! - Declares the `Compose` children of `Console::Dispatch::Model`:
-//!   `Compositions`, `Derived`, `Substitutions`, `Decisions`; each is read
-//!   from `Model/<Child>.rs`.
+//!   `Compositions`, `Derived`, `Substitutions`, `Decisions`; each is read from
+//!   `Model/<Child>.rs`.
 //!
 //! ## Limits
 //!

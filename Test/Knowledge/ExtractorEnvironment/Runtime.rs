@@ -2,7 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - `Schema index`: declares `Runtime_Pinned_Cache`, `Runtime_Synthetic_Cache_Rows`.
+//! - `Schema index`: declares `Runtime_Pinned_Cache`,
+//!   `Runtime_Synthetic_Cache_Rows`.
 //!
 //! ## Limits
 //!

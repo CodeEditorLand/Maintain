@@ -14,8 +14,11 @@
 pub fn Fn(Text:&str) -> Vec<(String, Option<u32>)> {
 	let Allocator = Allocator::default();
 
-	let Parsed =
-		Syntactic::TypeScript::Parse::Fn::Fn(&Allocator, Text, SourceType::ts());
+	let Parsed = Syntactic::TypeScript::Parse::Fn::Fn(
+		&Allocator,
+		Text,
+		SourceType::ts(),
+	);
 
 	let mut Collector =
 		Command_Collector { Text, Rows:Vec::new(), Consts:BBTreeMap::new() };

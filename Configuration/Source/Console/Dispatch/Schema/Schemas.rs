@@ -17,7 +17,11 @@ pub(crate) fn Fn(
 
 	Watched:&mut usize,
 ) -> Result<(), String> {
-	let Rows = crate::Build::Contract::Fact::Read::Fn(&Path, "schemas", Store::Contract::Schema::Read)?;
+	let Rows = crate::Build::Contract::Fact::Read::Fn(
+		&Path,
+		"schemas",
+		Store::Contract::Schema::Read,
+	)?;
 
 	println!("{} schema record(s)", Rows.len());
 

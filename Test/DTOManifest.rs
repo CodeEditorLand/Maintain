@@ -22,8 +22,8 @@
 //! - The scan reads `#[derive(...)]` attributes that name `Serialize` or
 //!   `Deserialize` directly (including `serde::Serialize`); it does not
 //!   evaluate macros or `cfg_attr`.
-//! - Compares source sites only; `Codegen::Generator::DTO` output freshness is checked by
-//!   `Gate::Check::State::DTO_Parity::Fn`.
+//! - Compares source sites only; `Codegen::Generator::DTO` output freshness is
+//!   checked by `Gate::Check::State::DTO_Parity::Fn`.
 //!
 //! Because: the classification manifest is the migration ledger; a serde
 //! derive with no bucket would silently escape the DTO migration.

@@ -9,7 +9,10 @@ fn Fn() {
 		return;
 	}
 
-	Environment::Poison::Check::Poison_Store_Row::Fn(&crate::Support::Store::Fn()).expect("store poison");
+	Environment::Poison::Check::Poison_Store_Row::Fn(
+		&crate::Support::Store::Fn(),
+	)
+	.expect("store poison");
 }
 
 use std::path::PathBuf;

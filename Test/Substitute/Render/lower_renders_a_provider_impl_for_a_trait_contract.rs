@@ -26,7 +26,8 @@ fn Fn() {
 
 	Fixture.Root = Root.clone();
 
-	let Handler = Substitute::Pipeline::Handler_For::Fn("lower").expect("lower handler");
+	let Handler =
+		Substitute::Pipeline::Handler_For::Fn("lower").expect("lower handler");
 
 	let Outcome = Handler(&Fixture).expect("renders the provider");
 

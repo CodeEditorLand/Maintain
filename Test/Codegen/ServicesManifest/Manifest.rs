@@ -2,7 +2,9 @@
 //!
 //! ## Contract
 //!
-//! - `Schema index`: declares `Codegen_DryRun_Unchanged`, `Manifest_Covers_Declarations`, `Manifest_Facts_Resolve`, `Parity_Gate_Passes`.
+//! - `Schema index`: declares `Codegen_DryRun_Unchanged`,
+//!   `Manifest_Covers_Declarations`, `Manifest_Facts_Resolve`,
+//!   `Parity_Gate_Passes`.
 //!
 //! ## Limits
 //!

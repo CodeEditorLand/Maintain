@@ -6,7 +6,8 @@
 //!
 //! ## Limits
 //!
-//! - One leaf of `Derive::DTO::Manifest`; the parent module owns the shared contract.
+//! - One leaf of `Derive::DTO::Manifest`; the parent module owns the shared
+//!   contract.
 
 /// One Mountain-internal serde type that stays authored.
 #[derive(Debug, Clone, Deserialize)]

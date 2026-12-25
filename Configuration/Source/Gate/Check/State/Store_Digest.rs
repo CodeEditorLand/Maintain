@@ -6,7 +6,8 @@
 //!
 //! ## Limits
 //!
-//! - One leaf of `Gate::Check::State`; the parent module owns the shared contract.
+//! - One leaf of `Gate::Check::State`; the parent module owns the shared
+//!   contract.
 
 /// Require the store digest of a string to equal the backplane digest.
 pub fn Fn() -> Result<(), String> {

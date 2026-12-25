@@ -14,5 +14,4 @@ pub struct Struct {
 	pub Channels:Vec<Channel::Struct>,
 }
 
-use crate::Codegen::Sync::Artefact;
-use crate::Derive::SkyChannel::Project::Channel;
+use crate::{Codegen::Sync::Artefact, Derive::SkyChannel::Project::Channel};

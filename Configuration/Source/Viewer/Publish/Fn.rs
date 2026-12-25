@@ -85,7 +85,6 @@ use crate::{
 	Runtime::{Project, Report},
 	Viewer::Document,
 };
-
 use super::Assets::{
 	Collector::Const as Collector,
 	Compose::Const as Compose,

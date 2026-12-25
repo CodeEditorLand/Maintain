@@ -3,8 +3,8 @@
 //! ## Contract
 //!
 //! - `GateWiresDTOParity`: `Gate::Fn` names `DTOParity`.
-//! - `ParityPasses`: `Gate::Check::State::DTO_Parity::Fn` accepts the committed classification,
-//!   the Mapped targets and the generated outputs.
+//! - `ParityPasses`: `Gate::Check::State::DTO_Parity::Fn` accepts the committed
+//!   classification, the Mapped targets and the generated outputs.
 //! - `ClassificationCounts`: the classification has Mapped 22 / Pending 61 /
 //!   Allow 26 = 109 rows, every row has its required owner/missing/reason
 //!   fields, and every Mountain serde derive site is covered exactly once.

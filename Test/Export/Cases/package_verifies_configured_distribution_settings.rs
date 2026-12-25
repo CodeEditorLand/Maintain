@@ -20,7 +20,8 @@ fn Fn() {
 		}
 	};
 
-	let MacOS = LibraryMaintain::Configuration::Binary::Struct {
+	assert!(
+		PackageRefusal(LibraryMaintain::Configuration::Binary::Struct {
 		Sign:Some(LibraryMaintain::Configuration::Binary::Sign::Struct {
 			Linux:None,
 
@@ -40,13 +41,11 @@ fn Fn() {
 		}),
 
 		..Empty()
-	};
-
-	assert!(
-		PackageRefusal(MacOS).contains("binary.sign.macos.identity is set")
+	}).contains("binary.sign.macos.identity is set")
 	);
 
-	let Windows = LibraryMaintain::Configuration::Binary::Struct {
+	assert!(
+		PackageRefusal(LibraryMaintain::Configuration::Binary::Struct {
 		Sign:Some(LibraryMaintain::Configuration::Binary::Sign::Struct {
 			Linux:None,
 
@@ -66,13 +65,10 @@ fn Fn() {
 		}),
 
 		..Empty()
-	};
-
-	assert!(
-		PackageRefusal(Windows).contains("binary.sign.windows is configured")
+	}).contains("binary.sign.windows is configured")
 	);
 
-	let Linux = LibraryMaintain::Configuration::Binary::Struct {
+	assert!(PackageRefusal(LibraryMaintain::Configuration::Binary::Struct {
 		Sign:Some(LibraryMaintain::Configuration::Binary::Sign::Struct {
 			Linux:Some(
 				LibraryMaintain::Configuration::Binary::Sign::Linux::Struct {
@@ -88,11 +84,10 @@ fn Fn() {
 		}),
 
 		..Empty()
-	};
+	}).contains("binary.sign.linux.gpg_key is set"));
 
-	assert!(PackageRefusal(Linux).contains("binary.sign.linux.gpg_key is set"));
-
-	let Notarize = LibraryMaintain::Configuration::Binary::Struct {
+	assert!(
+		PackageRefusal(LibraryMaintain::Configuration::Binary::Struct {
 		Notarize:Some(
 			LibraryMaintain::Configuration::Binary::Notarize::Struct {
 				MacOS:Some(
@@ -114,28 +109,25 @@ fn Fn() {
 		),
 
 		..Empty()
-	};
-
-	assert!(
-		PackageRefusal(Notarize)
+	})
 			.contains("binary.notarize.macos is configured")
 	);
 
-	let Updater = LibraryMaintain::Configuration::Binary::Struct {
-		Updater:Some(LibraryMaintain::Configuration::Binary::Updater::Struct {
-			Enabled:Some(true),
-
-			Endpoints:None,
-
-			Pubkey:Some(String::from("public-key")),
-		}),
-
-		..Empty()
-	};
-
 	assert!(
-		PackageRefusal(Updater)
-			.contains("binary.updater is enabled with a pubkey")
+		PackageRefusal(LibraryMaintain::Configuration::Binary::Struct {
+			Updater:Some(
+				LibraryMaintain::Configuration::Binary::Updater::Struct {
+					Enabled:Some(true),
+
+					Endpoints:None,
+
+					Pubkey:Some(String::from("public-key")),
+				}
+			),
+
+			..Empty()
+		})
+		.contains("binary.updater is enabled with a pubkey")
 	);
 }
 

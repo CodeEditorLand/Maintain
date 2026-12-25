@@ -2,7 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - `Schema index`: declares `Policy_Section_Matches_Derived_Rows`, `Route_Facts_Are_Not_Parsed_From_Policy`, `Route_Facts_Derive`.
+//! - `Schema index`: declares `Policy_Section_Matches_Derived_Rows`,
+//!   `Route_Facts_Are_Not_Parsed_From_Policy`, `Route_Facts_Derive`.
 //!
 //! ## Limits
 //!

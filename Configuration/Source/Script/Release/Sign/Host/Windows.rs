@@ -21,7 +21,9 @@ pub(crate) fn Fn(
 		.and_then(|Each| Each.Certificate.as_deref())
 		.map(str::trim)
 		.filter(|Each| !Each.is_empty())
-		.map(|Each| crate::Script::Release::Sign::Locate::Resolve::Fn(Mountain, Each));
+		.map(|Each| {
+			crate::Script::Release::Sign::Locate::Resolve::Fn(Mountain, Each)
+		});
 
 	let Thumbprint = Settings
 		.and_then(|Each| Each.Thumbprint.as_deref())
@@ -123,9 +125,17 @@ pub(crate) fn Fn(
 
 		Arguments.push(Installer.display().to_string());
 
-		let Secrets:Vec<String> = Password.iter().cloned().collect();
+		crate::Script::Release::Sign::Support::Command::Run_Redacted::Fn(
+			LandRoot,
+			"signtool",
+			&Arguments,
+			&{
+				let Eliminated:Vec<String> = Password.iter().cloned().collect();
 
-		crate::Script::Release::Sign::Support::Command::Run_Redacted::Fn(LandRoot, "signtool", &Arguments, &Secrets, DryRun)?;
+				Eliminated
+			},
+			DryRun,
+		)?;
 
 		crate::Script::Release::Sign::Support::Command::Run::Fn(
 			LandRoot,

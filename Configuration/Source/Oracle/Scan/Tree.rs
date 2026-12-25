@@ -100,7 +100,9 @@ pub fn Fn(Source:&dyn Source) -> Corpus {
 						*Index,
 						crate::Oracle::Module::Parse::Fn(
 							Text.as_str(),
+
 							Relative.as_str(),
+
 							&Revision,
 						),
 					))
@@ -161,8 +163,9 @@ use std::path::Path;
 
 use bbtree::unsync::BBTreeMap;
 
-use crate::Oracle::Origin::Source::Trait as Source;
-use crate::Oracle::Record::Report::Struct as Report;
-use crate::Oracle::Scan::Corpus::Struct as Corpus;
-use crate::Oracle::Scan::Skip::Struct as Skip;
-use crate::Oracle::Support::LanguageOf::Fn as LanguageOf;
+use crate::Oracle::{
+	Origin::Source::Trait as Source,
+	Record::Report::Struct as Report,
+	Scan::{Corpus::Struct as Corpus, Skip::Struct as Skip},
+	Support::LanguageOf::Fn as LanguageOf,
+};

@@ -123,12 +123,13 @@ impl Struct {
 	}
 }
 
-use std::io::Write;
-use std::process::{Command, Stdio};
+use std::{
+	io::Write,
+	process::{Command, Stdio},
+};
 
-use crate::Contract::Limit::Const as Limit;
-use crate::Contract::Result::Type as Result;
-use crate::Record::Reply::Enum as Reply;
-use crate::Record::Request::Enum as Request;
-
+use crate::{
+	Contract::{Limit::Const as Limit, Result::Type as Result},
+	Record::{Reply::Enum as Reply, Request::Enum as Request},
+};
 use super::Struct;

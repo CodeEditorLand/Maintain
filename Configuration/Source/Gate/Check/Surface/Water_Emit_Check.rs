@@ -6,7 +6,8 @@
 //!
 //! ## Limits
 //!
-//! - One leaf of `Gate::Check::Surface`; the parent module owns the shared contract.
+//! - One leaf of `Gate::Check::Surface`; the parent module owns the shared
+//!   contract.
 
 /// Water's `Emit --Check` (R22): the committed
 /// `Mountain/Configuration/Generated/Water` tree must be what Water's generator
@@ -22,10 +23,13 @@ pub fn Fn() -> Result<(), String> {
 	// `Constructive::Binary::Fn` names `Target/debug/Water` without the host
 	// executable suffix, so on Windows it never finds `Water.exe`; resolve the
 	// suffixed candidate here and keep the old fallback only when absent.
-	let Program = match crate::Gate::Check::Surface::Water_Binary::Fn(&LandRoot) {
+	let Program = match crate::Gate::Check::Surface::Water_Binary::Fn(&LandRoot)
+	{
 		Some(Path) => Path.to_string_lossy().into_owned(),
 
-		None => Constructive::Requirement::Binary::Fn("Water", &LandRoot, false),
+		None => {
+			Constructive::Requirement::Binary::Fn("Water", &LandRoot, false)
+		},
 	};
 
 	let MountainText = Mountain.to_string_lossy().into_owned();

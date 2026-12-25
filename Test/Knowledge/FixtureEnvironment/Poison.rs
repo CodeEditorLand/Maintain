@@ -2,7 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - `Schema index`: declares `Poison_Source_Byte`, `Poison_Store_Row`, `Poison_Table`.
+//! - `Schema index`: declares `Poison_Source_Byte`, `Poison_Store_Row`,
+//!   `Poison_Table`.
 //!
 //! ## Limits
 //!

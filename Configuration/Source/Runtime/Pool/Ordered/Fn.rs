@@ -31,5 +31,4 @@ where
 use rayon::prelude::*;
 
 use crate::Runtime::Error::Result::Type;
-
 use super::super::Capacity::Rayon;

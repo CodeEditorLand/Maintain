@@ -6,7 +6,8 @@
 //!
 //! ## Limits
 //!
-//! - One leaf of `Format::Rule::Blank::TypeScript`; the parent module owns the shared contract.
+//! - One leaf of `Format::Rule::Blank::TypeScript`; the parent module owns the
+//!   shared contract.
 
 /// Whether the blank-line rule applies to `At`.
 pub fn Fn(At:&Path) -> bool {

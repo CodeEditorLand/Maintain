@@ -2,9 +2,10 @@
 
 #[test]
 fn Fn() {
-	let Rows = Reverse::Fn::Fn(&crate::Support::Root::Fn()).expect("reverse rows derive");
-
-	crate::Support::Check::Fn(&Rows);
+	crate::Support::Check::Fn(
+		&Reverse::Fn::Fn(&crate::Support::Root::Fn())
+			.expect("reverse rows derive"),
+	);
 }
 
 use std::{
@@ -12,4 +13,7 @@ use std::{
 	path::{Path, PathBuf},
 };
 
-use LibraryMaintain::{Codegen::Generator::Reverse as ReverseCodegen, Derive::Reverse};
+use LibraryMaintain::{
+	Codegen::Generator::Reverse as ReverseCodegen,
+	Derive::Reverse,
+};

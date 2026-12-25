@@ -8,13 +8,13 @@ fn Fn() {
 		&Base.join("../Cocoon/Source/Protocol/Relay/Value/MethodTable.ts"),
 	);
 
-	let ContextText =
-		crate::Support::Read::Fn(&Base.join("../Cocoon/Configuration/Generated/MainContext.ts"));
+	let ContextText = crate::Support::Read::Fn(
+		&Base.join("../Cocoon/Configuration/Generated/MainContext.ts"),
+	);
 
-	let ChannelText =
-		crate::Support::Read::Fn(
-			&Base.join("../Common/Configuration/Source/Workbench/IPC/Channel.rs"),
-		);
+	let ChannelText = crate::Support::Read::Fn(
+		&Base.join("../Common/Configuration/Source/Workbench/IPC/Channel.rs"),
+	);
 
 	let ClaimsText = crate::Support::Read::Fn(
 		&Base.join("../Mountain/Configuration/Generated/Rest/EffectClaims.rs"),
@@ -28,7 +28,7 @@ fn Fn() {
 		&RelayText,
 		"Cocoon/Source/Protocol/Relay/Value/MethodTable.ts",
 	)
-		.expect("MethodTable.ts extracts");
+	.expect("MethodTable.ts extracts");
 
 	let Context = Relay::Source::MainContext::Fn::Fn(
 		&ContextText,
@@ -160,7 +160,9 @@ fn Fn() {
 	let Unexpected:Vec<&String> = Report
 		.Unresolved
 		.iter()
-		.filter(|Each| !crate::Config::KnownUnresolved::Const.contains(&Each.as_str()))
+		.filter(|Each| {
+			!crate::Config::KnownUnresolved::Const.contains(&Each.as_str())
+		})
 		.collect();
 
 	assert!(

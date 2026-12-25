@@ -17,8 +17,8 @@
 //! - Does not define the flag set; `CLI::Verb::Enum` carries `DryRun` and
 //!   `Check`.
 //!
-//! Because: one enum lets `Codegen::Engine::Run::Fn` match exhaustively, so a new
-//! generator cannot be parsed and silently ignored.
+//! Because: one enum lets `Codegen::Engine::Run::Fn` match exhaustively, so a
+//! new generator cannot be parsed and silently ignored.
 
 /// One code-generation operation the `Codegen` verb dispatches.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, ValueEnum)]

@@ -6,8 +6,8 @@
 //!
 //! ## Limits
 //!
-//! - One leaf of `Derive::Relay::Source`; the parent module owns the shared contract.
-
+//! - One leaf of `Derive::Relay::Source`; the parent module owns the shared
+//!   contract.
 
 /// Read every string literal of the first `DefineChannels!` invocation.
 ///

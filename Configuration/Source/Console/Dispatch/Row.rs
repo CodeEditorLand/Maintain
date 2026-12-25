@@ -2,10 +2,9 @@
 //!
 //! ## Contract
 //!
-//! - Declares the `Row` categories `SessionRows` (sessions, session, turns
-//!   and reference), `FactRows` (factkinds, mined, candidates, candidate,
-//!   tools and tool); each category router declares its children from
-//!   `Row/<Child>.rs`.
+//! - Declares the `Row` categories `SessionRows` (sessions, session, turns and
+//!   reference), `FactRows` (factkinds, mined, candidates, candidate, tools and
+//!   tool); each category router declares its children from `Row/<Child>.rs`.
 //! - Public re-export contract: `pub use SessionRows::*;`, `pub use
 //!   FactRows::*;` preserve every old path `Row::<Child>`.
 //!
@@ -18,5 +17,4 @@ pub mod SessionRows;
 pub mod FactRows;
 
 pub use SessionRows::*;
-
 pub use FactRows::*;

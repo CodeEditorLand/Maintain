@@ -11,8 +11,9 @@
 //!   projector and records one `Change` row for each projection file under the
 //!   Land root whose digest changed.
 //! - `Commands`: the closed command-form grammar and the `help` table.
-//! - `MUST` pass every dispatched line through `Store::Knowledge::Turn::Record::Fn`
-//!   (mechanism: the call in `Fn`; its error is discarded).
+//! - `MUST` pass every dispatched line through
+//!   `Store::Knowledge::Turn::Record::Fn` (mechanism: the call in `Fn`; its
+//!   error is discarded).
 //! - `MUST NOT` add a Console command for `publish`, `run publish`,
 //!   `telemetry`, `digest`, `verify`, `condense` or `project`; those stay
 //!   internal (mechanism: the closed `Commands::Closed_Forms!` grammar). `land`
@@ -71,8 +72,9 @@ pub fn Fn(Store:Option<String>) -> Result<(), String> {
 
 	let mut Code_Mode = false;
 
-	let mut Watched =
-		Store::Knowledge::Change::Read(&Path).map(|Each| Each.len()).unwrap_or(0);
+	let mut Watched = Store::Knowledge::Change::Read(&Path)
+		.map(|Each| Each.len())
+		.unwrap_or(0);
 
 	let Session = format!(
 		"session-{}",
@@ -84,7 +86,9 @@ pub fn Fn(Store:Option<String>) -> Result<(), String> {
 
 	let Selection = M!(Store::Contract::Selection::Active::Fn(&Path).map(|Each| Each.Composition) |> Default);
 
-	let _ = Store::Knowledge::Session::Ensure::Fn(&Path, &Session, &Session, "", &Selection);
+	let _ = Store::Knowledge::Session::Ensure::Fn(
+		&Path, &Session, &Session, "", &Selection,
+	);
 
 	loop {
 		print!("{}", if Code_Mode { "code> " } else { "land> " });
@@ -167,13 +171,11 @@ pub fn Fn(Store:Option<String>) -> Result<(), String> {
 			break;
 		}
 
-		let Before =
-			M!(Store::Foundation::Replay::Fn(&Path).map(|Each| Each.Digest) |> Default);
+		let Before = M!(Store::Foundation::Replay::Fn(&Path).map(|Each| Each.Digest) |> Default);
 
 		let Outcome = crate::Console::Route::Fn(&Path, &Words, &mut Watched);
 
-		let After =
-			M!(Store::Foundation::Replay::Fn(&Path).map(|Each| Each.Digest) |> Default);
+		let After = M!(Store::Foundation::Replay::Fn(&Path).map(|Each| Each.Digest) |> Default);
 
 		let Args:Vec<String> =
 			Words.iter().skip(1).map(|Each| Each.to_string()).collect();

@@ -10,11 +10,11 @@
 //!
 //! ## Limits
 //!
-//! - Declares settings only; it never signs. `Script::Release::Sign` consumes each
-//!   platform's block on its own host (macOS `codesign`, Windows `signtool`,
-//!   Linux `gpg`), and `Build::Driver::Export` verifies a pre-existing signature when
-//!   an identity, certificate, certificate-store thumbprint or GPG key is
-//!   non-empty.
+//! - Declares settings only; it never signs. `Script::Release::Sign` consumes
+//!   each platform's block on its own host (macOS `codesign`, Windows
+//!   `signtool`, Linux `gpg`), and `Build::Driver::Export` verifies a
+//!   pre-existing signature when an identity, certificate, certificate-store
+//!   thumbprint or GPG key is non-empty.
 //! - Does not load the configuration; `Configuration::Load` owns the reader.
 //!
 //! Because: the three platforms sign with different material, so each gets

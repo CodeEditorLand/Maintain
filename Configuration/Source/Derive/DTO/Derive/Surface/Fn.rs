@@ -6,7 +6,8 @@
 //!
 //! ## Limits
 //!
-//! - One leaf of `Derive::DTO::Derive::Surface`; the parent module owns the shared contract.
+//! - One leaf of `Derive::DTO::Derive::Surface`; the parent module owns the
+//!   shared contract.
 
 /// Derive the Common DTO project and the Mountain classification.
 ///
@@ -191,34 +192,29 @@ use syn::{
 	parse::Parser as _,
 };
 
-use crate::Derive::DTO::Manifest::Family::Struct as Family;
-
-use crate::Derive::DTO::Manifest::Outputs::Struct as Outputs;
-
-use crate::Derive::DTO::Manifest::Classification::Struct as Classification;
-
-use crate::Derive::DTO::Model::Field_Model::Struct as Field_Model;
-
-use crate::Derive::DTO::Model::Variant_Model::Struct as Variant_Model;
-
-use crate::Derive::DTO::Model::Item_Model::Struct as Item_Model;
-
-use crate::Derive::DTO::Model::Family_Model::Struct as Family_Model;
-
-use crate::Derive::DTO::Model::Project::Struct as Project;
-
-use crate::Derive::DTO::Derive::Read::Read_Families::Fn as Read_Families;
-
-use crate::Derive::DTO::Derive::Read::Read_Classification::Fn as Read_Classification;
-
-use crate::Derive::DTO::Raw::Raw_Family::Struct as Raw_Family;
-
-use crate::Derive::DTO::Resolve::Resolve_Type::Fn as Resolve_Type;
-
-use crate::Derive::DTO::Resolve::Find_Manifest_Item::Fn as Find_Manifest_Item;
-
-use crate::Derive::DTO::Parse::Parse_Families::Fn as Parse_Families;
-
-use crate::Derive::DTO::Derive::Read::Collect_Imports::Fn as Collect_Imports;
-
-use crate::Derive::DTO::Derive::Read::Expand_Flatten::Fn as Expand_Flatten;
+use crate::Derive::DTO::{
+	Derive::Read::{
+		Collect_Imports::Fn as Collect_Imports,
+		Expand_Flatten::Fn as Expand_Flatten,
+		Read_Classification::Fn as Read_Classification,
+		Read_Families::Fn as Read_Families,
+	},
+	Manifest::{
+		Classification::Struct as Classification,
+		Family::Struct as Family,
+		Outputs::Struct as Outputs,
+	},
+	Model::{
+		Family_Model::Struct as Family_Model,
+		Field_Model::Struct as Field_Model,
+		Item_Model::Struct as Item_Model,
+		Project::Struct as Project,
+		Variant_Model::Struct as Variant_Model,
+	},
+	Parse::Parse_Families::Fn as Parse_Families,
+	Raw::Raw_Family::Struct as Raw_Family,
+	Resolve::{
+		Find_Manifest_Item::Fn as Find_Manifest_Item,
+		Resolve_Type::Fn as Resolve_Type,
+	},
+};

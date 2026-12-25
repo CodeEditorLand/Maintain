@@ -2,7 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - `Schema index`: declares `ChannelServer`, `Handlers`, `Model`, `Read`, `Reverse`, `Root`, `Water`.
+//! - `Schema index`: declares `ChannelServer`, `Handlers`, `Model`, `Read`,
+//!   `Reverse`, `Root`, `Water`.
 //!
 //! ## Limits
 //!

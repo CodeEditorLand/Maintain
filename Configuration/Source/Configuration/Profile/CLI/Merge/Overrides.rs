@@ -6,7 +6,8 @@
 //!
 //! ## Limits
 //!
-//! - One leaf of `Configuration::Profile::CLI::Merge`; the parent module owns the shared contract.
+//! - One leaf of `Configuration::Profile::CLI::Merge`; the parent module owns
+//!   the shared contract.
 
 /// Apply the explicit flag overrides to a resolved environment.
 pub fn Fn(
@@ -23,7 +24,9 @@ pub fn Fn(
 	match Workbench {
 		Some(Chosen) => {
 			// Clear every workbench flag, then set the chosen one.
-			for Name in crate::Run::Values::Environment::Merge::Workbench::Names::Const {
+			for Name in
+				crate::Run::Values::Environment::Merge::Workbench::Names::Const
+			{
 				Environment.remove(*Name);
 			}
 

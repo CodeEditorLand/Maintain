@@ -2,7 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - `Schema index`: declares `Disagreeing`, `FailedReceipt`, `Matching`, `SupersededAttempt`.
+//! - `Schema index`: declares `Disagreeing`, `FailedReceipt`, `Matching`,
+//!   `SupersededAttempt`.
 //!
 //! ## Limits
 //!

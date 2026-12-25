@@ -15,8 +15,11 @@ impl Artifact::Kind::Trait for super::Struct {
 
 	fn Render(
 		&self,
+
 		_Plan:&String,
+
 		Model:&str,
+
 		_Current:&str,
 	) -> Result<String, String> {
 		Ok(format!("// {Model}\n"))

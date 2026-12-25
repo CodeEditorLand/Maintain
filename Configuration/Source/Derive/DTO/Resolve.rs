@@ -2,7 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - `Schema index`: declares `Find_Manifest_Item`, `Raw_Type_Of`, `Resolve_Item`, `Resolve_Type`, `Unwrap_Option`.
+//! - `Schema index`: declares `Find_Manifest_Item`, `Raw_Type_Of`,
+//!   `Resolve_Item`, `Resolve_Type`, `Unwrap_Option`.
 //!
 //! ## Limits
 //!

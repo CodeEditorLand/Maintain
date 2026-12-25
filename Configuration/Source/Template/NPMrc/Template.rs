@@ -4,8 +4,10 @@
 pub fn Fn() -> impl View + use<> {
 	let cx = Cx::new();
 
-	let Rendered:Vec<String> =
-		super::Lines::Fn().into_iter().map(|Each| format!("{Each}\n")).collect();
+	let Rendered:Vec<String> = super::Lines::Fn()
+		.into_iter()
+		.map(|Each| format!("{Each}\n"))
+		.collect();
 
 	view! {
 		for Line in Rendered {

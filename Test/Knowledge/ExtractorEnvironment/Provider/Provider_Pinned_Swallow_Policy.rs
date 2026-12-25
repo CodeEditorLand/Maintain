@@ -4,8 +4,10 @@
 /// and map to one swallow rule per active row.
 #[test]
 fn Fn() {
-	let Rows = LibraryMaintain::Derive::Provider::Fn::Fn(&crate::Support::LandRoot::Fn())
-		.expect("the provider rows derive from Route::Swallow");
+	let Rows = LibraryMaintain::Derive::Provider::Fn::Fn(
+		&crate::Support::LandRoot::Fn(),
+	)
+	.expect("the provider rows derive from Route::Swallow");
 
 	assert!(!Rows.is_empty(), "the swallow policy yields provider rows");
 
@@ -28,7 +30,11 @@ fn Fn() {
 
 	for Each in &Rows {
 		assert!(
-		Store::Inventory::Provider::Validate(std::path::Path::new(""), Each).is_ok(),
+			Store::Inventory::Provider::Validate(
+				std::path::Path::new(""),
+				Each
+			)
+			.is_ok(),
 			"derived provider `{}` validates",
 			Each.ID
 		);

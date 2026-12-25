@@ -6,7 +6,8 @@
 //!
 //! ## Limits
 //!
-//! - One leaf of `Derive::DTO::Resolve`; the parent module owns the shared contract.
+//! - One leaf of `Derive::DTO::Resolve`; the parent module owns the shared
+//!   contract.
 
 /// Resolve one raw type to its TypeScript shape.
 pub(crate) fn Fn(
@@ -37,9 +38,7 @@ pub(crate) fn Fn(
 			Ts_Shape::Tuple(
 				Elements
 					.iter()
-					.map(|Each| {
-						Fn(Each, Family, Module, Imports, All)
-					})
+					.map(|Each| Fn(Each, Family, Module, Imports, All))
 					.collect(),
 			)
 		},
@@ -51,9 +50,7 @@ pub(crate) fn Fn(
 
 			let Inner = |Index:usize| -> Ts_Shape {
 				Args.get(Index)
-					.map(|Each| {
-						Fn(Each, Family, Module, Imports, All)
-					})
+					.map(|Each| Fn(Each, Family, Module, Imports, All))
 					.unwrap_or(Ts_Shape::Unknown)
 			};
 
@@ -124,10 +121,9 @@ use syn::{
 	parse::Parser as _,
 };
 
-use crate::Derive::DTO::Manifest::Family::Struct as Family;
-
-use crate::Derive::DTO::Model::Ts_Shape::Enum as Ts_Shape;
-
-use crate::Derive::DTO::Raw::Raw_Type::Enum as Raw_Type;
-
-use crate::Derive::DTO::Resolve::Resolve_Item::Fn as Resolve_Item;
+use crate::Derive::DTO::{
+	Manifest::Family::Struct as Family,
+	Model::Ts_Shape::Enum as Ts_Shape,
+	Raw::Raw_Type::Enum as Raw_Type,
+	Resolve::Resolve_Item::Fn as Resolve_Item,
+};

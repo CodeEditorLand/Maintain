@@ -3,7 +3,9 @@
 /// A forbidden token is a hit in code and ignored in a comment.
 #[test]
 fn Fn() {
-	let Hits = Boundary::Scan::Scan_Text::Fn("// Keys.json\nlet Path = \"Keys.json\";\n");
+	let Hits = Boundary::Scan::Scan_Text::Fn(
+		"// Keys.json\nlet Path = \"Keys.json\";\n",
+	);
 
 	assert_eq!(Hits.len(), 1);
 

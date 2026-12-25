@@ -6,7 +6,8 @@
 //!
 //! ## Limits
 //!
-//! - One leaf of `Derive::Editor::Lower::Statement`; the parent module owns the shared contract.
+//! - One leaf of `Derive::Editor::Lower::Statement`; the parent module owns the
+//!   shared contract.
 
 /// Lower one expression.
 ///
@@ -131,6 +132,7 @@ pub fn Fn(
 							));
 							},
 						},
+
 						Each.type_annotation.as_deref().and_then(|Each| {
 							match &Each.type_annotation {
 								ast::TSType::TSNumberKeyword(_) => {
@@ -169,6 +171,7 @@ pub fn Fn(
 
 			Working.Parameter.insert(
 				Parameter.clone(),
+
 				Type.clone().unwrap_or_else(|| "Any".to_string()),
 			);
 
@@ -226,32 +229,35 @@ pub fn Fn(
 
 use oxc_ast::ast;
 
-use crate::Derive::Editor::Project::Expression::Arithmetic::Enum as Arithmetic;
-use crate::Derive::Editor::Project::Expression::Comparison::Enum as Comparison;
-use crate::Derive::Editor::Project::Expression::Expression::Enum as Expression;
-use crate::Derive::Editor::Project::Expression::Instruction::Enum as Instruction;
-use crate::Derive::Editor::Project::Expression::Intrinsic::Enum as Intrinsic;
-use crate::Derive::Editor::Project::Expression::Logic::Enum as Logic;
-use crate::Derive::Editor::Project::Model::RecordField::Struct as RecordField;
-
-use crate::Derive::Editor::Lower::Contract::Refusal::Struct as Refusal;
-
-use crate::Derive::Editor::Lower::Contract::Scope::Struct as Scope;
-
-use crate::Derive::Editor::Lower::Contract::Number::Const as Number;
-
-use crate::Derive::Editor::Lower::Expression::Construct::Fn as Construct;
-
-use crate::Derive::Editor::Lower::Expression::Record::Fn as Record;
-
-use crate::Derive::Editor::Lower::Expression::Template_::Fn as Template_;
-
-use crate::Derive::Editor::Lower::Expression::Unary_::Fn as Unary_;
-
-use crate::Derive::Editor::Lower::Expression::Binary_::Fn as Binary_;
-
-use crate::Derive::Editor::Lower::Operator::Integer::Fn as Integer;
-
-use crate::Derive::Editor::Lower::Operator::Call_::Fn as Call_;
-
-use crate::Derive::Editor::Lower::Operator::Logic_::Fn as Logic_;
+use crate::Derive::Editor::{
+	Lower::{
+		Contract::{
+			Number::Const as Number,
+			Refusal::Struct as Refusal,
+			Scope::Struct as Scope,
+		},
+		Expression::{
+			Binary_::Fn as Binary_,
+			Construct::Fn as Construct,
+			Record::Fn as Record,
+			Template_::Fn as Template_,
+			Unary_::Fn as Unary_,
+		},
+		Operator::{
+			Call_::Fn as Call_,
+			Integer::Fn as Integer,
+			Logic_::Fn as Logic_,
+		},
+	},
+	Project::{
+		Expression::{
+			Arithmetic::Enum as Arithmetic,
+			Comparison::Enum as Comparison,
+			Expression::Enum as Expression,
+			Instruction::Enum as Instruction,
+			Intrinsic::Enum as Intrinsic,
+			Logic::Enum as Logic,
+		},
+		Model::RecordField::Struct as RecordField,
+	},
+};

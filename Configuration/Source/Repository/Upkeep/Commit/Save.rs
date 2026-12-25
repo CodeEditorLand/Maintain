@@ -25,23 +25,27 @@
 //!
 //! ## Limits
 //!
-//! - Does not stage anything: `Write::Staged::Fn` reads the existing index only.
+//! - Does not stage anything: `Write::Staged::Fn` reads the existing index
+//!   only.
 //! - Does not rebase or merge a diverged branch.
-//! - Does not continue after a repository fails; `Write::One::Fn`'s error ends the pass.
+//! - Does not continue after a repository fails; `Write::One::Fn`'s error ends
+//!   the pass.
 //! - Does not report a push or fetch failure as an error; it is warned.
 //! - Does not build one commit for the whole tree; a save is one commit per
-//!   directory, deepest first, and `Record::Pinned::Fn` one commit for the gitlinks.
+//!   directory, deepest first, and `Record::Pinned::Fn` one commit for the
+//!   gitlinks.
 //!
 //! Because: a partially staged file is the case that decides the mechanism -
 //! the work tree may hold content the index does not, so building each commit
 //! from the index's own entries keeps the staged bytes and never moves the
 //! author's index.
 //!
-//! Cohesive mechanism: `Fn`, `Record::Pinned::Fn` and the private helpers share the
-//! sparse-index commit path; `Write::Sparse::Fn` calls `Write::TreeOf::Fn`, which calls `Group::HeadTree::Fn`,
-//! `Group::Groups::Fn` calls `Group::Depth::Fn`, and `Record::Message::Fn` calls `Group::Label::Fn`, so splitting them
-//! would move that state across module boundaries. `Record::Pinned::Fn` is the separate
-//! gitlink commit path `Advance` calls.
+//! Cohesive mechanism: `Fn`, `Record::Pinned::Fn` and the private helpers share
+//! the sparse-index commit path; `Write::Sparse::Fn` calls `Write::TreeOf::Fn`,
+//! which calls `Group::HeadTree::Fn`, `Group::Groups::Fn` calls
+//! `Group::Depth::Fn`, and `Record::Message::Fn` calls `Group::Label::Fn`, so
+//! splitting them would move that state across module boundaries.
+//! `Record::Pinned::Fn` is the separate gitlink commit path `Advance` calls.
 
 pub mod Group;
 
@@ -70,7 +74,9 @@ pub fn Fn(LandRoot:&Path, Whole:bool, DryRun:bool) -> Type<()> {
 	for Target in &Tree {
 		Report::Detail(Word::Repository, &[&Target.Path.display().to_string()]);
 
-		crate::Repository::Upkeep::Commit::Save::Write::One::Fn(Target, DryRun)?;
+		crate::Repository::Upkeep::Commit::Save::Write::One::Fn(
+			Target, DryRun,
+		)?;
 
 		Saved += 1;
 	}

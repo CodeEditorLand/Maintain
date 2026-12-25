@@ -2,7 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - `Schema index`: declares `ByteOffsetsAreUtf8NotUtf16`, `EvidenceSpanSlicesTheDeclaredBytes`.
+//! - `Schema index`: declares `ByteOffsetsAreUtf8NotUtf16`,
+//!   `EvidenceSpanSlicesTheDeclaredBytes`.
 //!
 //! ## Limits
 //!

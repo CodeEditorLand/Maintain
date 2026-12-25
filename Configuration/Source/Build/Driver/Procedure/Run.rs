@@ -1,8 +1,9 @@
 //! # Build::Driver::Procedure::Run: Fold `Plan` through `Store::Workflow::Procedure::Advance::Fn`: one handler call per step
 
-/// Fold `Plan` through `Store::Workflow::Procedure::Advance::Fn`: one handler call per step
-/// in order, `Ran` on `Ok`, `Refused` plus a stop on `Err`. Returns the steps
-/// folded so far and the first refusal, or `Ok(())` when every step ran.
+/// Fold `Plan` through `Store::Workflow::Procedure::Advance::Fn`: one handler
+/// call per step in order, `Ran` on `Ok`, `Refused` plus a stop on `Err`.
+/// Returns the steps folded so far and the first refusal, or `Ok(())` when
+/// every step ran.
 pub fn Fn<Context>(
 	Plan:&[Store::Workflow::Step::Type],
 
@@ -70,12 +71,16 @@ pub fn Fn<Context>(
 }
 
 use std::path::Path;
-use crate::Runtime::Error::Enum;
 
+use crate::{
+	Build::Driver::Procedure::{
+		Finish::Fn as Finish,
+		Handler::Type as Handler,
+		Outcome::Struct as Outcome,
+		Settle::Struct as Settle,
+		Settle_Outcome::Fn as Settle_Outcome,
+		Verify::Fn as Verify,
+	},
+	Runtime::Error::Enum,
+};
 use self::Fn as Run;
-use crate::Build::Driver::Procedure::Outcome::Struct as Outcome;
-use crate::Build::Driver::Procedure::Handler::Type as Handler;
-use crate::Build::Driver::Procedure::Verify::Fn as Verify;
-use crate::Build::Driver::Procedure::Settle_Outcome::Fn as Settle_Outcome;
-use crate::Build::Driver::Procedure::Settle::Struct as Settle;
-use crate::Build::Driver::Procedure::Finish::Fn as Finish;

@@ -2,9 +2,9 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(LandRoot:&Path) -> Type<()>`: run `Codegen::Engine::All::Fn::Fn` with writes
-//!   enabled, print one `derived` line per generator that changed, and return
-//!   the first failure.
+//! - `Fn(LandRoot:&Path) -> Type<()>`: run `Codegen::Engine::All::Fn::Fn` with
+//!   writes enabled, print one `derived` line per generator that changed, and
+//!   return the first failure.
 //! - `MUST` derive every mirror from the tree's own declarations before the
 //!   build consumes it, so no mirror is hand-edited or hand-synced (mechanism:
 //!   the one `Codegen::Engine::All::Fn::Fn` call).
@@ -17,7 +17,8 @@
 //!
 //! - Does not cover the Water-emitted Rust trees or Rest's generated facts;
 //!   those producers emit during their own runs.
-//! - Does not gate the result; `Gate::Check::Surface::Codegen_Check::Fn` compares with `DryRun`.
+//! - Does not gate the result; `Gate::Check::Surface::Codegen_Check::Fn`
+//!   compares with `DryRun`.
 //!
 //! Because: the build system is the only producer of the mirrors, so a clean
 //! checkout builds without a human or an agent running a generator first.

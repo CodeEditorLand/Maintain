@@ -2,17 +2,22 @@
 //!
 //! ## Contract
 //!
-//! - `Fn`: The manifest `At` declares, when its name and its directory make it one.
+//! - `Fn`: The manifest `At` declares, when its name and its directory make it
+//!   one.
 //!
 //! ## Limits
 //!
-//! - One leaf of `Policy::Scope::Discover`; the parent module owns the shared contract.
+//! - One leaf of `Policy::Scope::Discover`; the parent module owns the shared
+//!   contract.
 
 /// The manifest `At` declares, when its name and its directory make it one.
 pub fn Fn(LandRoot:&Path, At:&Path) -> Option<Struct> {
-	let Rel = crate::Policy::Scope::Discover::Support::Path::Below::Fn(At.strip_prefix(LandRoot).ok()?);
+	let Rel = crate::Policy::Scope::Discover::Support::Path::Below::Fn(
+		At.strip_prefix(LandRoot).ok()?,
+	);
 
-	let Ecosystem = crate::Policy::Scope::Discover::Support::Walk::Classify::Fn(&Rel)?;
+	let Ecosystem =
+		crate::Policy::Scope::Discover::Support::Walk::Classify::Fn(&Rel)?;
 
 	let Directory = At.parent()?.to_path_buf();
 

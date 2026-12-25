@@ -2,8 +2,9 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(LandRoot:&Path, Emitted:&[Channel::Struct]) -> Type<Artefact::Struct>`:
-//!   render `Element/Wind/Source/IPC/Generated/ChannelEvent.ts` from `Rows`.
+//! - `Fn(LandRoot:&Path, Emitted:&[Channel::Struct]) ->
+//!   Type<Artefact::Struct>`: render
+//!   `Element/Wind/Source/IPC/Generated/ChannelEvent.ts` from `Rows`.
 //! - `MUST NOT` write; the caller owns the dry-run and write decision
 //!   (mechanism: returns an `Artefact`).
 

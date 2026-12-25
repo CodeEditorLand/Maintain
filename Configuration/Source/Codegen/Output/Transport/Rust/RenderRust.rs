@@ -40,51 +40,52 @@ pub fn Fn(Model:&Project::Model::Struct) -> String {
 
 	let ClassifiedCount = Model.Classified.len();
 
-	let Tokens = quote! {
-		/// The number of generated manifest entries.
-		pub const ENTRY_COUNT: usize = #EntryCount;
+	Hosted::Code::Pretty::Fn(
+		quote! {
+			/// The number of generated manifest entries.
+			pub const ENTRY_COUNT: usize = #EntryCount;
 
-		/// The number of generated manifest channels.
-		pub const CHANNEL_COUNT: usize = #ChannelCount;
+			/// The number of generated manifest channels.
+			pub const CHANNEL_COUNT: usize = #ChannelCount;
 
-		/// The number of classified source rows.
-		pub const CLASSIFIED_COUNT: usize = #ClassifiedCount;
+			/// The number of classified source rows.
+			pub const CLASSIFIED_COUNT: usize = #ClassifiedCount;
 
-		/// One classified source row that is not a manifest row.
-		#[derive(Clone, Copy, Debug)]
-		pub struct Classified {
-			/// The source table (`EffectClaim`, `WaterRPC`, `WaterRoute`, ...).
-			pub Source: &'static str,
-			/// The source row identifier.
-			pub ID: &'static str,
-			/// Why the row is not a manifest row.
-			pub Reason: &'static str,
-		}
+			/// One classified source row that is not a manifest row.
+			#[derive(Clone, Copy, Debug)]
+			pub struct Classified {
+				/// The source table (`EffectClaim`, `WaterRPC`, `WaterRoute`, ...).
+				pub Source: &'static str,
+				/// The source row identifier.
+				pub ID: &'static str,
+				/// Why the row is not a manifest row.
+				pub Reason: &'static str,
+			}
 
-		/// Every classified source row, sorted by source then id.
-		pub const CLASSIFIED: &[Classified] = &[#(#Classified),*];
+			/// Every classified source row, sorted by source then id.
+			pub const CLASSIFIED: &[Classified] = &[#(#Classified),*];
 
-		/// Every generated manifest entry, in declaration order.
-		pub fn Entries() -> Vec<Common::Transport::Manifest::Entry::Entry> {
-			vec![#(#Entries),*]
-		}
+			/// Every generated manifest entry, in declaration order.
+			pub fn Entries() -> Vec<Common::Transport::Manifest::Entry::Entry> {
+				vec![#(#Entries),*]
+			}
 
-		/// Every generated manifest channel, in declaration order.
-		pub fn Channels() -> Vec<Common::Transport::Manifest::Entry::Channel> {
-			vec![#(#Channels),*]
-		}
+			/// Every generated manifest channel, in declaration order.
+			pub fn Channels() -> Vec<Common::Transport::Manifest::Entry::Channel> {
+				vec![#(#Channels),*]
+			}
 
-		/// The validated manifest catalog.
-		///
-		/// # Errors
-		///
-		/// Returns the validation refusal when a row or reference is malformed.
-		pub fn Catalog() -> Result<Common::Transport::Manifest::Lookup::Catalog, String> {
-			Common::Transport::Manifest::Lookup::Catalog::New(Entries(), Channels())
-		}
-	};
-
-	Hosted::Code::Pretty::Fn(Tokens, super::super::Constants::Header::Const)
+			/// The validated manifest catalog.
+			///
+			/// # Errors
+			///
+			/// Returns the validation refusal when a row or reference is malformed.
+			pub fn Catalog() -> Result<Common::Transport::Manifest::Lookup::Catalog, String> {
+				Common::Transport::Manifest::Lookup::Catalog::New(Entries(), Channels())
+			}
+		},
+		super::super::Constants::Header::Const,
+	)
 }
 
 use proc_macro2::TokenStream;

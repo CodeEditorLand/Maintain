@@ -2,19 +2,22 @@
 
 /// Assert the pinned counts and row invariants.
 pub(crate) fn Fn(Rows:&[Reverse::Project::Route::Struct::Struct]) {
-	let Notifications =
-		Rows.iter().filter(|Each| Each.Kind == "Notification").count();
-
-	let Requests = Rows.iter().filter(|Each| Each.Kind == "Request").count();
-
 	let Keys:BTreeSet<&str> =
 		Rows.iter().map(|Each| Each.Key.as_str()).collect();
 
 	assert_eq!(Rows.len(), 688, "derived rows");
 
-	assert_eq!(Notifications, 347, "derived notification rows");
+	assert_eq!(
+		Rows.iter().filter(|Each| Each.Kind == "Notification").count(),
+		347,
+		"derived notification rows"
+	);
 
-	assert_eq!(Requests, 341, "derived request rows");
+	assert_eq!(
+		Rows.iter().filter(|Each| Each.Kind == "Request").count(),
+		341,
+		"derived request rows"
+	);
 
 	assert_eq!(Keys.len(), 684, "derived distinct keys");
 
@@ -49,4 +52,7 @@ use std::{
 	path::{Path, PathBuf},
 };
 
-use LibraryMaintain::{Codegen::Generator::Reverse as ReverseCodegen, Derive::Reverse};
+use LibraryMaintain::{
+	Codegen::Generator::Reverse as ReverseCodegen,
+	Derive::Reverse,
+};

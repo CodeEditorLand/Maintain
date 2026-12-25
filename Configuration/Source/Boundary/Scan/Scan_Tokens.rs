@@ -2,8 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(Text, Tokens) -> Vec<(usize, &'static str)>`: line-numbered hits of any
-//!   token in `Tokens` in code lines.
+//! - `Fn(Text, Tokens) -> Vec<(usize, &'static str)>`: line-numbered hits of
+//!   any token in `Tokens` in code lines.
 //!
 //! ## Limits
 //!

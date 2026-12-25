@@ -6,7 +6,8 @@
 //!
 //! ## Limits
 //!
-//! - One leaf of `Derive::Relay::Source::Routes`; the parent module owns the shared contract.
+//! - One leaf of `Derive::Relay::Source::Routes`; the parent module owns the
+//!   shared contract.
 
 /// Read every string literal inside the `Routes` static initialiser.
 ///
@@ -39,6 +40,5 @@ pub fn Fn(Text:&str, Path:&str) -> Result<BTreeSet<String>, Vec<String>> {
 use std::collections::BTreeSet;
 
 use syn::visit::{self, Visit};
-
 
 use crate::Derive::Relay::Source::Routes::Literals::Struct as Literals;

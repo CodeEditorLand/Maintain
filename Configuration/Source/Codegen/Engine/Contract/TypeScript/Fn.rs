@@ -25,8 +25,6 @@
 pub fn Fn(Record:&Operation) -> Result<String, Vec<String>> {
 	let (Channel, Method) = super::Parts::Fn(&Record.Identity)?;
 
-	let AwaitResult = Record.Outcome.Asynchronous;
-
 	let Wire = format!("{}:{Method}", super::WirePrefix::Const);
 
 	let mut Head = String::new();
@@ -37,54 +35,57 @@ pub fn Fn(Record:&Operation) -> Result<String, Vec<String>> {
 
 	Head.push_str("\n\n");
 
-	let Sections = vec![
-		Section::Text(Head),
-		Section::Declaration(Patch {
-			Name:"LocalFileSystemChannel".to_string(),
-			Value:Value::AsConst(Box::new(Value::String(
-				Channel.to_string(),
-			))),
-			Kind:Kind::Const,
-			Export:true,
-			Doc:None,
-			Type:None,
-			Members:Vec::new(),
-		}),
-		Section::Declaration(Patch {
-			Name:"LocalFileSystemRoute".to_string(),
-			Value:Value::AsConst(Box::new(Value::Object_Compact(vec![(
-				"[LocalFileSystemChannel]".to_string(),
-				Value::String(super::WirePrefix::Const.to_string()),
-			)]))),
-			Kind:Kind::Const,
-			Export:true,
-			Doc:None,
-			Type:None,
-			Members:Vec::new(),
-		}),
-		Section::Declaration(Patch {
-			Name:"FileStat".to_string(),
-			Value:Value::AsConst(Box::new(Value::Object_Compact(vec![
-				(
-					"Channel".to_string(),
-					Value::Reference("LocalFileSystemChannel".to_string()),
-				),
-				("Command".to_string(), Value::String(Method.to_string())),
-				("Wire".to_string(), Value::String(Wire)),
-				("AwaitResult".to_string(), Value::Bool(AwaitResult)),
-				("PropagateFailure".to_string(), Value::Bool(true)),
-			]))),
-			Kind:Kind::Const,
-			Export:true,
-			Doc:None,
-			Type:None,
-			Members:Vec::new(),
-		}),
-		Section::Text("\n".to_string()),
-	];
-
-	Syntactic::TypeScript::Machine::Entry::Module::Fn(&Module { Sections })
-		.map_err(|Each| vec![Each])
+	Syntactic::TypeScript::Machine::Entry::Module::Fn(&Module {
+		Sections:vec![
+			Section::Text(Head),
+			Section::Declaration(Patch {
+				Name:"LocalFileSystemChannel".to_string(),
+				Value:Value::AsConst(Box::new(Value::String(
+					Channel.to_string(),
+				))),
+				Kind:Kind::Const,
+				Export:true,
+				Doc:None,
+				Type:None,
+				Members:Vec::new(),
+			}),
+			Section::Declaration(Patch {
+				Name:"LocalFileSystemRoute".to_string(),
+				Value:Value::AsConst(Box::new(Value::Object_Compact(vec![(
+					"[LocalFileSystemChannel]".to_string(),
+					Value::String(super::WirePrefix::Const.to_string()),
+				)]))),
+				Kind:Kind::Const,
+				Export:true,
+				Doc:None,
+				Type:None,
+				Members:Vec::new(),
+			}),
+			Section::Declaration(Patch {
+				Name:"FileStat".to_string(),
+				Value:Value::AsConst(Box::new(Value::Object_Compact(vec![
+					(
+						"Channel".to_string(),
+						Value::Reference("LocalFileSystemChannel".to_string()),
+					),
+					("Command".to_string(), Value::String(Method.to_string())),
+					("Wire".to_string(), Value::String(Wire)),
+					(
+						"AwaitResult".to_string(),
+						Value::Bool(Record.Outcome.Asynchronous),
+					),
+					("PropagateFailure".to_string(), Value::Bool(true)),
+				]))),
+				Kind:Kind::Const,
+				Export:true,
+				Doc:None,
+				Type:None,
+				Members:Vec::new(),
+			}),
+			Section::Text("\n".to_string()),
+		],
+	})
+	.map_err(|Each| vec![Each])
 }
 
 use Syntactic::TypeScript::Model::{

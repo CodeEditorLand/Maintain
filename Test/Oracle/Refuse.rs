@@ -2,7 +2,9 @@
 //!
 //! ## Contract
 //!
-//! - `Schema index`: declares `ANameDeclaredTwiceIsRefused`, `ASourceThatDoesNotParseIsRefused`, `AnUnsupportedExtensionIsRefusedNotGuessed`.
+//! - `Schema index`: declares `ANameDeclaredTwiceIsRefused`,
+//!   `ASourceThatDoesNotParseIsRefused`,
+//!   `AnUnsupportedExtensionIsRefusedNotGuessed`.
 //!
 //! ## Limits
 //!

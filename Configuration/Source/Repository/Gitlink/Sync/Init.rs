@@ -45,7 +45,8 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> Type<()> {
 		],
 	);
 
-	let mut Tally = Counts::Struct { Already:0, Cloned:0, Declared:0, Failed:0 };
+	let mut Tally =
+		Counts::Struct { Already:0, Cloned:0, Declared:0, Failed:0 };
 
 	Walk::Fn(LandRoot, 0, DryRun, &mut Tally)?;
 

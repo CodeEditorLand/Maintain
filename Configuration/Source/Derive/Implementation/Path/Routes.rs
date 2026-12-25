@@ -2,7 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - `Schema index`: declares `VineRoute`, `WindChannel`, `WindRoute`, `WindSkyEvent`.
+//! - `Schema index`: declares `VineRoute`, `WindChannel`, `WindRoute`,
+//!   `WindSkyEvent`.
 //!
 //! ## Limits
 //!

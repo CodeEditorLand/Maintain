@@ -49,8 +49,7 @@ pub(crate) fn Fn(
 
 		let Outcome = crate::Console::Dispatch::Fn(&Path, &Line, &mut Watched);
 
-		let After =
-			M!(Store::Foundation::Replay::Fn(&Path).map(|One| One.Digest) |> Default);
+		let After = M!(Store::Foundation::Replay::Fn(&Path).map(|One| One.Digest) |> Default);
 
 		if After == Each.Output_Digest {
 			Match += 1;

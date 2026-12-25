@@ -31,7 +31,9 @@ pub(crate) fn Fn(
 
 	Arguments.push(App.display().to_string());
 
-	crate::Script::Release::Sign::Support::Command::Run::Fn(LandRoot, "codesign", &Arguments, DryRun)
+	crate::Script::Release::Sign::Support::Command::Run::Fn(
+		LandRoot, "codesign", &Arguments, DryRun,
+	)
 }
 
 use std::{

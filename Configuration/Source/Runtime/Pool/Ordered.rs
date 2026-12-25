@@ -2,9 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - `Fn::Fn(Items, Work) -> Type<Vec<Out>>`: run CPU or file work on the
-//!   rayon pool, preserving input order and returning the first error in
-//!   input order.
+//! - `Fn::Fn(Items, Work) -> Type<Vec<Out>>`: run CPU or file work on the rayon
+//!   pool, preserving input order and returning the first error in input order.
 //! - `Each::Fn(Items, Work) -> Result<Vec<Out>, Cause>`: the same ordered
 //!   executor for a work closure with its own error type.
 //! - `MUST` preserve input order in every returned `Vec` (mechanism: ordered
@@ -14,8 +13,8 @@
 //!
 //! ## Limits
 //!
-//! - Does not cancel work after one item fails; all items are evaluated
-//!   before the first error is returned.
+//! - Does not cancel work after one item fails; all items are evaluated before
+//!   the first error is returned.
 //!
 //! Schema index: `Ordered` declares its two executor leaves.
 

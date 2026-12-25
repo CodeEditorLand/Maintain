@@ -2,9 +2,7 @@
 
 use std::path::Path;
 
-use LibraryMaintain::Icon::{
-	Raster, Set, Svg, Variant,
-};
+use LibraryMaintain::Icon::{Raster, Set, Svg, Variant};
 
 fn source() -> std::path::PathBuf {
 	Path::new(env!("CARGO_MANIFEST_DIR"))
@@ -19,20 +17,22 @@ fn flavours_select_distinct_icon_variants() {
 
 	let node = Variant::Enum::Of_Flavors(&[String::from("NodeFirst")]);
 
-	let full = Variant::Enum::Of_Flavors(&[String::from("Full")]);
-
-	let bundled = Variant::Enum::Of_Flavors(&[
-		String::from("Full"),
-		String::from("Bundled"),
-	]);
-
 	assert_eq!(rust, Variant::Enum::RustOnly);
 
 	assert_eq!(node, Variant::Enum::NodeFirst);
 
-	assert_eq!(full, Variant::Enum::Full);
+	assert_eq!(
+		Variant::Enum::Of_Flavors(&[String::from("Full")]),
+		Variant::Enum::Full
+	);
 
-	assert_eq!(bundled, Variant::Enum::Bundled);
+	assert_eq!(
+		Variant::Enum::Of_Flavors(&[
+			String::from("Full"),
+			String::from("Bundled"),
+		]),
+		Variant::Enum::Bundled
+	);
 
 	assert_ne!(rust, node);
 }
@@ -43,11 +43,13 @@ fn one_svg_renders_the_variant_accent() {
 
 	let rust = Svg::Render(&text, Variant::Enum::RustOnly).expect("rust SVG");
 
-	let node = Svg::Render(&text, Variant::Enum::NodeFirst).expect("node SVG");
-
 	assert!(rust.contains("#CE422B"));
 
-	assert!(node.contains("#68A063"));
+	assert!(
+		Svg::Render(&text, Variant::Enum::NodeFirst)
+			.expect("node SVG")
+			.contains("#68A063")
+	);
 
 	assert!(!rust.contains("data-icon-role"));
 
@@ -56,15 +58,11 @@ fn one_svg_renders_the_variant_accent() {
 
 #[test]
 fn generation_is_deterministic_and_variant_specific() {
-	let rust = std::env::temp_dir().join(format!(
-		"land-icon-rust-{}",
-		std::process::id()
-	));
+	let rust = std::env::temp_dir()
+		.join(format!("land-icon-rust-{}", std::process::id()));
 
-	let node = std::env::temp_dir().join(format!(
-		"land-icon-node-{}",
-		std::process::id()
-	));
+	let node = std::env::temp_dir()
+		.join(format!("land-icon-node-{}", std::process::id()));
 
 	let _ = std::fs::remove_dir_all(&rust);
 
@@ -86,39 +84,37 @@ fn generation_is_deterministic_and_variant_specific() {
 			.contains(&String::from("Target/Icon/rustonly/32x32.png"))
 	);
 
-	assert_eq!(
-		first.Set.Tray,
-		"Target/Icon/rustonly/icon.png"
-	);
+	assert_eq!(first.Set.Tray, "Target/Icon/rustonly/icon.png");
 
 	for name in &first.Set.Files {
-		assert!(
-			rust.join(name).is_file(),
-			"missing generated file {name}"
-		);
+		assert!(rust.join(name).is_file(), "missing generated file {name}");
 	}
 
-	let repeat = Set::Generate(
-		&source(),
-		Variant::Enum::RustOnly,
-		&rust,
-		"Target/Icon/rustonly",
-		Set::Mode::Write,
-	)
-	.expect("repeat set");
+	assert!(
+		Set::Generate(
+			&source(),
+			Variant::Enum::RustOnly,
+			&rust,
+			"Target/Icon/rustonly",
+			Set::Mode::Write,
+		)
+		.expect("repeat set")
+		.Changed
+		.is_empty()
+	);
 
-	assert!(repeat.Changed.is_empty());
-
-	let check = Set::Generate(
-		&source(),
-		Variant::Enum::RustOnly,
-		&rust,
-		"Target/Icon/rustonly",
-		Set::Mode::Check,
-	)
-	.expect("check set");
-
-	assert!(check.Changed.is_empty());
+	assert!(
+		Set::Generate(
+			&source(),
+			Variant::Enum::RustOnly,
+			&rust,
+			"Target/Icon/rustonly",
+			Set::Mode::Check,
+		)
+		.expect("check set")
+		.Changed
+		.is_empty()
+	);
 
 	let _ = Set::Generate(
 		&source(),
@@ -129,11 +125,10 @@ fn generation_is_deterministic_and_variant_specific() {
 	)
 	.expect("node set");
 
-	let rust_png = std::fs::read(rust.join("icon.png")).expect("rust PNG");
-
-	let node_png = std::fs::read(node.join("icon.png")).expect("node PNG");
-
-	assert_ne!(rust_png, node_png);
+	assert_ne!(
+		std::fs::read(rust.join("icon.png")).expect("rust PNG"),
+		std::fs::read(node.join("icon.png")).expect("node PNG")
+	);
 
 	let _ = std::fs::remove_dir_all(&rust);
 

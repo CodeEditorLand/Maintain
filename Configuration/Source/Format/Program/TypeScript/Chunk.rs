@@ -2,11 +2,13 @@
 //!
 //! ## Contract
 //!
-//! - `Fn`: Split `Paths` into calls whose quoted path arguments fit `Budget::Const`.
+//! - `Fn`: Split `Paths` into calls whose quoted path arguments fit
+//!   `Budget::Const`.
 //!
 //! ## Limits
 //!
-//! - One leaf of `Format::Program::TypeScript`; the parent module owns the shared contract.
+//! - One leaf of `Format::Program::TypeScript`; the parent module owns the
+//!   shared contract.
 
 /// Split `Paths` into calls whose quoted path arguments fit `Budget::Const`.
 pub fn Fn(Paths:&[PathBuf]) -> Vec<Vec<PathBuf>> {
@@ -20,7 +22,9 @@ pub fn Fn(Paths:&[PathBuf]) -> Vec<Vec<PathBuf>> {
 		// Quoted argument plus the separating space.
 		let Cost = At.display().to_string().len() + 3;
 
-		if !Current.is_empty() && Used + Cost > crate::Format::Program::TypeScript::Budget::Const {
+		if !Current.is_empty()
+			&& Used + Cost > crate::Format::Program::TypeScript::Budget::Const
+		{
 			Calls.push(std::mem::take(&mut Current));
 
 			Used = 0;

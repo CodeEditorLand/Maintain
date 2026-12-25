@@ -2,8 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - `Struct`: a pinned commit: these bytes belong to that revision because
-//!   Git says so; `Open` opens one commit and `ImplSource` reads its tree.
+//! - `Struct`: a pinned commit: these bytes belong to that revision because Git
+//!   says so; `Open` opens one commit and `ImplSource` reads its tree.
 //!
 //! ## Limits
 //!

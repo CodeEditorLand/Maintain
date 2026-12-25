@@ -3,12 +3,13 @@
 //!
 //! ## Contract
 //!
-//! - `FamilyManifestDerivesEveryDto`: `Derive::DTO::Derive::Surface::Fn::Fn` resolves all 26 Common
-//!   families and 207 declared DTO names to source items, and every family's
-//!   Sky and Mountain output carries the `Maintain Codegen DTO` banner.
-//! - `GeneratedOutputsAreFresh`: `Codegen::Generator::DTO::Fn::Fn(root, true)` reports no
-//!   change, so the committed Sky `.d.ts` and Mountain `.rs` outputs equal a
-//!   fresh render.
+//! - `FamilyManifestDerivesEveryDto`: `Derive::DTO::Derive::Surface::Fn::Fn`
+//!   resolves all 26 Common families and 207 declared DTO names to source
+//!   items, and every family's Sky and Mountain output carries the `Maintain
+//!   Codegen DTO` banner.
+//! - `GeneratedOutputsAreFresh`: `Codegen::Generator::DTO::Fn::Fn(root, true)`
+//!   reports no change, so the committed Sky `.d.ts` and Mountain `.rs` outputs
+//!   equal a fresh render.
 //! - `MappedAliasesAreEmitted`: every Mapped classification row appears as a
 //!   `pub type <Struct> = Common::<Family>::DTO::<Path>;` alias in its family's
 //!   Mountain output.

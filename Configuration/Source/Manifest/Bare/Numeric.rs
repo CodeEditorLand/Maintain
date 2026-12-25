@@ -35,7 +35,10 @@ pub fn Fn(Text:&str) -> bool {
 	}
 
 	match Tail {
-		Some(Tail) => !Tail.is_empty() && Tail.chars().all(crate::Manifest::Bare::Release::Fn),
+		Some(Tail) => {
+			!Tail.is_empty()
+				&& Tail.chars().all(crate::Manifest::Bare::Release::Fn)
+		},
 
 		None => true,
 	}

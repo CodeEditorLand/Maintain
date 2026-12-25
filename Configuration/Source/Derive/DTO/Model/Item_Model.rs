@@ -6,7 +6,8 @@
 //!
 //! ## Limits
 //!
-//! - One leaf of `Derive::DTO::Model`; the parent module owns the shared contract.
+//! - One leaf of `Derive::DTO::Model`; the parent module owns the shared
+//!   contract.
 
 /// One derived Common DTO item.
 #[derive(Debug, Clone)]
@@ -48,12 +49,12 @@ use syn::{
 	parse::Parser as _,
 };
 
-use crate::Derive::DTO::Manifest::Family::Struct as Family;
-
-use crate::Derive::DTO::Model::Ts_Shape::Enum as Ts_Shape;
-
-use crate::Derive::DTO::Model::Field_Model::Struct as Field_Model;
-
-use crate::Derive::DTO::Model::Variant_Model::Struct as Variant_Model;
-
-use crate::Derive::DTO::Model::Item_Kind::Enum as Item_Kind;
+use crate::Derive::DTO::{
+	Manifest::Family::Struct as Family,
+	Model::{
+		Field_Model::Struct as Field_Model,
+		Item_Kind::Enum as Item_Kind,
+		Ts_Shape::Enum as Ts_Shape,
+		Variant_Model::Struct as Variant_Model,
+	},
+};

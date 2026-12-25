@@ -2,9 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - `Schema index`: declares `Complete` (the completion line), `Failure`
-//!   (the error line), `Start` (the start line) and `Success` (the success
-//!   line).
+//! - `Schema index`: declares `Complete` (the completion line), `Failure` (the
+//!   error line), `Start` (the start line) and `Success` (the success line).
 //!
 //! ## Limits
 //!

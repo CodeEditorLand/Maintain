@@ -6,15 +6,22 @@
 //!
 //! ## Limits
 //!
-//! - One leaf of `Gate::Generation::Discover`; the parent module owns the shared contract.
+//! - One leaf of `Gate::Generation::Discover`; the parent module owns the
+//!   shared contract.
 
 /// Discover every generator the tree declares:
-/// `Codegen::Engine::All::Operations::Const`, the `Build::Transaction::Mountain` pipeline, the Water Emit
-/// module list and the Exchange custom dialect scan.
+/// `Codegen::Engine::All::Operations::Const`, the
+/// `Build::Transaction::Mountain` pipeline, the Water Emit module list and the
+/// Exchange custom dialect scan.
 pub fn Fn(
 	LandRoot:&Path,
-) -> Result<Vec<crate::Gate::Generation::Discover::Generation_Discovered::Struct>, String> {
-	let mut Out:Vec<crate::Gate::Generation::Discover::Generation_Discovered::Struct> = Vec::new();
+) -> Result<
+	Vec<crate::Gate::Generation::Discover::Generation_Discovered::Struct>,
+	String,
+> {
+	let mut Out:Vec<
+		crate::Gate::Generation::Discover::Generation_Discovered::Struct,
+	> = Vec::new();
 
 	// Maintain Codegen: the one `All::Operations` list the build and gate run.
 	for &(Name, _Operation) in crate::Codegen::Engine::All::Operations::Const {
@@ -24,13 +31,15 @@ pub fn Fn(
 			_ => format!("Maintain Codegen {Name}"),
 		};
 
-		Out.push(crate::Gate::Generation::Discover::Generation_Discovered::Struct {
-			ID:format!("Maintain.Codegen.{Name}"),
-			Producer,
-			Source:format!(
-				"Element/Maintain/Configuration/Source/Codegen/{Name}.rs"
-			),
-		});
+		Out.push(
+			crate::Gate::Generation::Discover::Generation_Discovered::Struct {
+				ID:format!("Maintain.Codegen.{Name}"),
+				Producer,
+				Source:format!(
+					"Element/Maintain/Configuration/Source/Codegen/{Name}.rs"
+				),
+			},
+		);
 	}
 
 	// Maintain Derive: the static implementation-state snapshot emitter.
@@ -38,13 +47,15 @@ pub fn Fn(
 		.join("Element/Maintain/Configuration/Source/Derive/Implementation.rs");
 
 	if Implementation.is_file() {
-		Out.push(crate::Gate::Generation::Discover::Generation_Discovered::Struct {
-			ID:String::from("Maintain.Derive.Implementation"),
-			Producer:String::from("Maintain Derive"),
-			Source:String::from(
-				"Element/Maintain/Configuration/Source/Derive/Implementation.rs",
-			),
-		});
+		Out.push(
+			crate::Gate::Generation::Discover::Generation_Discovered::Struct {
+				ID:String::from("Maintain.Derive.Implementation"),
+				Producer:String::from("Maintain Derive"),
+				Source:String::from(
+					"Element/Maintain/Configuration/Source/Derive/Implementation.rs",
+				),
+			},
+		);
 	}
 
 	// Maintain Build/Mountain: the emitter calls in the ordered pipeline.
@@ -70,12 +81,11 @@ pub fn Fn(
 
 		let Name = Trimmed[..At].trim();
 
-		let Matched = Name.starts_with("Emit")
+		if !(Name.starts_with("Emit")
 			|| Name.starts_with("Settle")
 			|| Name.starts_with("Prewarm")
-			|| Name == "Configure_Tauri";
-
-		if !Matched {
+			|| Name == "Configure_Tauri")
+		{
 			continue;
 		}
 
@@ -209,11 +219,13 @@ pub fn Fn(
 			));
 		}
 
-		Out.push(crate::Gate::Generation::Discover::Generation_Discovered::Struct {
-			ID:ID.to_string(),
-			Producer:Producer.to_string(),
-			Source:Source.to_string(),
-		});
+		Out.push(
+			crate::Gate::Generation::Discover::Generation_Discovered::Struct {
+				ID:ID.to_string(),
+				Producer:Producer.to_string(),
+				Source:Source.to_string(),
+			},
+		);
 	}
 
 	// Water Emit: the module list the Emit crate root declares.
@@ -246,9 +258,10 @@ pub fn Fn(
 		let RouterPath =
 			LandRoot.join(format!("Element/Water/Emit/Source/{Router}.rs"));
 
-		let RouterText = std::fs::read_to_string(&RouterPath).map_err(|Each| {
-			format!("water emit router {}: {Each}", RouterPath.display())
-		})?;
+		let RouterText =
+			std::fs::read_to_string(&RouterPath).map_err(|Each| {
+				format!("water emit router {}: {Each}", RouterPath.display())
+			})?;
 
 		for Line in RouterText.lines() {
 			let Trimmed = Line.trim();
@@ -266,15 +279,12 @@ pub fn Fn(
 	}
 
 	for Name in Names {
-		if matches!(Name.as_str(), "Document" | "Protocol" | "Stage" | "Surface")
-		{
+		if matches!(
+			Name.as_str(),
+			"Document" | "Protocol" | "Stage" | "Surface"
+		) {
 			continue;
 		}
-
-		let Generator = matches!(
-			Name.as_str(),
-			"Emit" | "Cocoon" | "Vine" | "SurfaceTree" | "Summary"
-		);
 
 		let Helper = matches!(
 			Name.as_str(),
@@ -289,7 +299,10 @@ pub fn Fn(
 				| "Write"
 		);
 
-		if Generator {
+		if matches!(
+			Name.as_str(),
+			"Emit" | "Cocoon" | "Vine" | "SurfaceTree" | "Summary"
+		) {
 			let Producer = match Name.as_str() {
 				"Summary" => "Emit::Summary::Write::Fn",
 
@@ -303,7 +316,9 @@ pub fn Fn(
 
 				"Vine" => "Element/Water/Emit/Source/Protocol/Vine.rs",
 
-				"SurfaceTree" => "Element/Water/Emit/Source/Surface/SurfaceTree.rs",
+				"SurfaceTree" => {
+					"Element/Water/Emit/Source/Surface/SurfaceTree.rs"
+				},
 
 				"Summary" => "Element/Water/Emit/Source/Document/Summary.rs",
 
@@ -331,10 +346,7 @@ pub fn Fn(
 		.map_err(|Each| format!("exchange dialect scan: {Each}"))?;
 
 	for Entry in Entries.flatten() {
-		let Is_Dir =
-			Entry.file_type().map(|Each| Each.is_dir()).unwrap_or(false);
-
-		if !Is_Dir {
+		if !Entry.file_type().map(|Each| Each.is_dir()).unwrap_or(false) {
 			continue;
 		}
 
@@ -355,13 +367,15 @@ pub fn Fn(
 	}
 
 	if Dialects > 0 {
-		Out.push(crate::Gate::Generation::Discover::Generation_Discovered::Struct {
-			ID:String::from("Exchange.Catalog"),
-			Producer:String::from("Exchange::Catalog::Write"),
-			Source:String::from(
-				"Element/Exchange/Configuration/Source/Catalog.rs",
-			),
-		});
+		Out.push(
+			crate::Gate::Generation::Discover::Generation_Discovered::Struct {
+				ID:String::from("Exchange.Catalog"),
+				Producer:String::from("Exchange::Catalog::Write"),
+				Source:String::from(
+					"Element/Exchange/Configuration/Source/Catalog.rs",
+				),
+			},
+		);
 	}
 
 	// Exchange also projects the Maintain generation registry into its own
@@ -370,13 +384,15 @@ pub fn Fn(
 		.join("Element/Exchange/Configuration/Source/Generation.rs")
 		.is_file()
 	{
-		Out.push(crate::Gate::Generation::Discover::Generation_Discovered::Struct {
-			ID:String::from("Exchange.Generation"),
-			Producer:String::from("Exchange::Generation::Write"),
-			Source:String::from(
-				"Element/Exchange/Configuration/Source/Generation.rs",
-			),
-		});
+		Out.push(
+			crate::Gate::Generation::Discover::Generation_Discovered::Struct {
+				ID:String::from("Exchange.Generation"),
+				Producer:String::from("Exchange::Generation::Write"),
+				Source:String::from(
+					"Element/Exchange/Configuration/Source/Generation.rs",
+				),
+			},
+		);
 	}
 
 	Ok(Out)

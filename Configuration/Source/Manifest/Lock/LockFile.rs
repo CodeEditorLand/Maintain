@@ -2,7 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - `Const`: The file the resolved versions live in, relative to the Land root.
+//! - `Const`: The file the resolved versions live in, relative to the Land
+//!   root.
 //!
 //! ## Limits
 //!

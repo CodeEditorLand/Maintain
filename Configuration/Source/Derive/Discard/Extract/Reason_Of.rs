@@ -2,11 +2,13 @@
 //!
 //! ## Contract
 //!
-//! - `Fn`: The reason literal when one call is a `Discard::Ack(Reason::New("..."))`.
+//! - `Fn`: The reason literal when one call is a
+//!   `Discard::Ack(Reason::New("..."))`.
 //!
 //! ## Limits
 //!
-//! - One leaf of `Derive::Discard::Extract`; the parent module owns the shared contract.
+//! - One leaf of `Derive::Discard::Extract`; the parent module owns the shared
+//!   contract.
 
 /// The reason literal when one call is a `Discard::Ack(Reason::New("..."))`.
 pub(crate) fn Fn(Node:&syn::ExprCall) -> Option<String> {

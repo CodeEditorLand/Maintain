@@ -9,8 +9,8 @@ fn Fn() {
 
 	let Text = crate::Support::Land::Fn(Relative);
 
-	let Rows =
-		HandlerExtract::Read::Fn::Fn(&Text, Relative).expect("the pinned handler parses");
+	let Rows = HandlerExtract::Read::Fn::Fn(&Text, Relative)
+		.expect("the pinned handler parses");
 
 	assert_eq!(Rows.len(), 1, "one ARRT export Fn is read");
 
@@ -25,8 +25,12 @@ fn Fn() {
 			&Text,
 			Relative,
 			&HandlerExtract::Record::WireTable::Fn(
-				&crate::Support::Land::Fn("Substrate/Store/Source/Foundation/Vocabulary.rs"),
-		&crate::Support::Land::Fn("Element/Common/Configuration/Source/Workbench/IPC/Channel.rs")
+				&crate::Support::Land::Fn(
+					"Substrate/Store/Source/Foundation/Vocabulary.rs"
+				),
+				&crate::Support::Land::Fn(
+					"Element/Common/Configuration/Source/Workbench/IPC/Channel.rs"
+				)
 			)
 		)
 		.expect("the pinned handler parses with wires")

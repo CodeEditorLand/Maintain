@@ -9,11 +9,12 @@
 //!   `RouteBanner`, `DocumentMarker`, `Resources` (`Min`/`Required`),
 //!   `Sidecars` and `Ipc.AllowNoop`.
 //! - `MUST` derive every field from its owning registry: the Route row
-//!   (`Build::Resolution::Route`), the product identity (`Codegen::Product::Read`), the
-//!   host resolution (`Build::Resolution::Host::Resolve::Fn`) and the discard vocabulary
+//!   (`Build::Resolution::Route`), the product identity
+//!   (`Codegen::Product::Read`), the host resolution
+//!   (`Build::Resolution::Host::Resolve::Fn`) and the discard vocabulary
 //!   (`IPC/Generated/DiscardVocabulary.json`, written by
-//!   `Codegen::Sync::Vocabulary::Discard`) (mechanism: no literal field values in this
-//!   module).
+//!   `Codegen::Sync::Vocabulary::Discard`) (mechanism: no literal field values
+//!   in this module).
 //! - `MUST` write atomically (tmp file + rename) and name the producer and the
 //!   digest of the body in the document (mechanism: `Producer` and `Digest`).
 //! - `MUST` create `Target/Verify` when absent (mechanism: `create_dir_all`).
@@ -61,7 +62,9 @@ pub fn Fn(
 
 	let RouteBanner = format!("Route={Preset}");
 
-	let PresetRow = crate::Build::Resolution::Route::Preset::Preset_Row::Fn(LandRoot, Preset)?;
+	let PresetRow = crate::Build::Resolution::Route::Preset::Preset_Row::Fn(
+		LandRoot, Preset,
+	)?;
 
 	let Sidecars =
 		match PresetRow.as_ref().map(|Each| Each.ExtensionHost.as_str()) {
@@ -107,9 +110,11 @@ pub fn Fn(
 	)
 	.unwrap_or_else(|| String::from("Mountain"));
 
-	let WorkbenchRoute = crate::Build::Resolution::Host::Workbench_Route::Fn(&BinaryName);
+	let WorkbenchRoute =
+		crate::Build::Resolution::Host::Workbench_Route::Fn(&BinaryName);
 
-	let Resolution = crate::Build::Resolution::Host::Resolve::Fn(&Merged, &WorkbenchRoute)?;
+	let Resolution =
+		crate::Build::Resolution::Host::Resolve::Fn(&Merged, &WorkbenchRoute)?;
 
 	let mut Required:Vec<String> =
 		Resolution.Resources.into_iter().map(|(_, To)| To).collect();
@@ -142,13 +147,14 @@ pub fn Fn(
 		Ipc:Ipc_Row { AllowNoop:&AllowNoop },
 	};
 
-	let Raw =
-		Tabular::Record::JSON::Encode::Tabbed::Fn(&Body).map_err(|Cause| Enum::Manifest(Cause))?;
+	let Raw = Tabular::Record::JSON::Encode::Tabbed::Fn(&Body)
+		.map_err(|Cause| Enum::Manifest(Cause))?;
 
-	let Final = Manifest_Row { Body, Digest:Projective::File::Digest_Of::Fn(&Raw) };
+	let Final =
+		Manifest_Row { Body, Digest:Projective::File::Digest_Of::Fn(&Raw) };
 
-	let Text =
-		Tabular::Record::JSON::Encode::Tabbed::Fn(&Final).map_err(|Cause| Enum::Manifest(Cause))?;
+	let Text = Tabular::Record::JSON::Encode::Tabbed::Fn(&Final)
+		.map_err(|Cause| Enum::Manifest(Cause))?;
 
 	let At = LandRoot.join(Destination);
 
@@ -166,26 +172,38 @@ pub fn Fn(
 }
 
 pub mod Destination;
+
 pub mod Producer;
+
 pub mod Discard;
+
 pub mod Resources;
+
 pub mod Ipc;
+
 pub mod Body;
+
 pub mod Manifest;
+
 pub mod Allow_Noop;
 
 use std::{collections::HashMap, fs, path::Path};
+
 use serde::Serialize;
+
 use crate::{
-	Build::Resolution::Route::Table::Route_Row::Struct as Route_Row,
+	Build::{
+		Driver::Verify::{
+			Allow_Noop::Fn as Allow_Noop,
+			Body::Struct as Body_Row,
+			Destination::Const as Destination,
+			Discard::Const as Discard,
+			Ipc::Struct as Ipc_Row,
+			Manifest::Struct as Manifest_Row,
+			Producer::Const as Producer,
+			Resources::Struct as Resources_Row,
+		},
+		Resolution::Route::Table::Route_Row::Struct as Route_Row,
+	},
 	Runtime::Error::{Enum, Result::Type},
 };
-
-use crate::Build::Driver::Verify::Destination::Const as Destination;
-use crate::Build::Driver::Verify::Producer::Const as Producer;
-use crate::Build::Driver::Verify::Discard::Const as Discard;
-use crate::Build::Driver::Verify::Resources::Struct as Resources_Row;
-use crate::Build::Driver::Verify::Ipc::Struct as Ipc_Row;
-use crate::Build::Driver::Verify::Body::Struct as Body_Row;
-use crate::Build::Driver::Verify::Manifest::Struct as Manifest_Row;
-use crate::Build::Driver::Verify::Allow_Noop::Fn as Allow_Noop;

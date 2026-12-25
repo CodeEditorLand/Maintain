@@ -2,11 +2,13 @@
 //!
 //! ## Contract
 //!
-//! - `Method `TypeOf``: The projected type one lowered expression has, if it can be known.
+//! - `Method `TypeOf``: The projected type one lowered expression has, if it
+//!   can be known.
 //!
 //! ## Limits
 //!
-//! - One leaf of `Derive::Editor::Lower::Contract::Scope`; the parent module owns the shared contract.
+//! - One leaf of `Derive::Editor::Lower::Contract::Scope`; the parent module
+//!   owns the shared contract.
 
 impl Struct {
 	/// The projected type one lowered expression has, if it can be known.
@@ -138,22 +140,25 @@ impl Struct {
 	}
 }
 
-use crate::Derive::Editor::Project::Expression::Arithmetic::Enum as Arithmetic;
-use crate::Derive::Editor::Project::Expression::Comparison::Enum as Comparison;
-use crate::Derive::Editor::Project::Expression::Expression::Enum as Expression;
-use crate::Derive::Editor::Project::Expression::Instruction::Enum as Instruction;
-use crate::Derive::Editor::Project::Expression::Intrinsic::Enum as Intrinsic;
-use crate::Derive::Editor::Project::Expression::Logic::Enum as Logic;
-use crate::Derive::Editor::Project::Model::RecordField::Struct as RecordField;
-
-use crate::Derive::Editor::Lower::Contract::Scope::Struct;
-
-use crate::Derive::Editor::Lower::Contract::Number::Const as Number;
-
-use crate::Derive::Editor::Lower::Expression::Combine::Fn as Combine;
-
-use crate::Derive::Editor::Lower::Expression::Construct::Fn as Construct;
-
-use crate::Derive::Editor::Lower::Expression::Record::Fn as Record;
-
-use crate::Derive::Editor::Lower::Operator::Compare::Fn as Compare;
+use crate::Derive::Editor::{
+	Lower::{
+		Contract::{Number::Const as Number, Scope::Struct},
+		Expression::{
+			Combine::Fn as Combine,
+			Construct::Fn as Construct,
+			Record::Fn as Record,
+		},
+		Operator::Compare::Fn as Compare,
+	},
+	Project::{
+		Expression::{
+			Arithmetic::Enum as Arithmetic,
+			Comparison::Enum as Comparison,
+			Expression::Enum as Expression,
+			Instruction::Enum as Instruction,
+			Intrinsic::Enum as Intrinsic,
+			Logic::Enum as Logic,
+		},
+		Model::RecordField::Struct as RecordField,
+	},
+};

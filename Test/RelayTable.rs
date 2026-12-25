@@ -2,8 +2,9 @@
 //!
 //! ## Contract
 //!
-//! - `Method_Table_Resolves`: reads `Cocoon/Source/Protocol/Relay/Value/MethodTable.ts`'s
-//!   `MethodTable` (67 entries) and validates every key against
+//! - `Method_Table_Resolves`: reads
+//!   `Cocoon/Source/Protocol/Relay/Value/MethodTable.ts`'s `MethodTable` (67
+//!   entries) and validates every key against
 //!   `Cocoon/Configuration/Generated/MainContext.ts` (89 shapes / 565 methods)
 //!   and every value against Common's `DefineChannels!` wires, Mountain's
 //!   generated `EffectClaims::Rows` and Mountain's explicit `Routes` static.

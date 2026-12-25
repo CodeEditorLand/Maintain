@@ -2,11 +2,13 @@
 //!
 //! ## Contract
 //!
-//! - `Fn`: Read the vocabulary constant names and the channel variant names into a
+//! - `Fn`: Read the vocabulary constant names and the channel variant names
+//!   into a
 //!
 //! ## Limits
 //!
-//! - One leaf of `Derive::Handler::Extract::Record`; the parent module owns the shared contract.
+//! - One leaf of `Derive::Handler::Extract::Record`; the parent module owns the
+//!   shared contract.
 
 /// Read the vocabulary constant names and the channel variant names into a
 /// wire table.
@@ -83,10 +85,11 @@ pub fn Fn(Vocabulary:&str, Channel:&str) -> Wires {
 
 use std::collections::{HashMap, HashSet};
 
-use crate::Derive::Handler::Override;
-use crate::Derive::Handler::Project::Handler;
-use crate::Derive::Handler::Project::Wire;
-
-use crate::Derive::Handler::Extract::Record::Wires::Struct as Wires;
-
-use crate::Derive::Handler::Extract::Read::Normalise::Fn as Normalise;
+use crate::Derive::Handler::{
+	Extract::{
+		Read::Normalise::Fn as Normalise,
+		Record::Wires::Struct as Wires,
+	},
+	Override,
+	Project::{Handler, Wire},
+};

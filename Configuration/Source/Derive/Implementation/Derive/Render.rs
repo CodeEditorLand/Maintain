@@ -3,8 +3,8 @@
 //! ## Contract
 //!
 //! - `Fn(LandRoot:&Path, InFlight:&[Flight]) -> Result<String, String>`: derive
-//!   the ledger and serialise it through `Tabular::Record::JSON::Encode::Tabbed`
-//!   with one trailing newline.
+//!   the ledger and serialise it through
+//!   `Tabular::Record::JSON::Encode::Tabbed` with one trailing newline.
 //!
 //! ## Limits
 //!

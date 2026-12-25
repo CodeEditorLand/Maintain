@@ -17,7 +17,11 @@ pub(crate) fn Fn(
 
 	Watched:&mut usize,
 ) -> Result<(), String> {
-	let Rows = crate::Build::Contract::Fact::Read::Fn(&Path, "proxies", Store::Contract::Proxy::Read)?;
+	let Rows = crate::Build::Contract::Fact::Read::Fn(
+		&Path,
+		"proxies",
+		Store::Contract::Proxy::Read,
+	)?;
 
 	println!("{} proxy(s)", Rows.len());
 

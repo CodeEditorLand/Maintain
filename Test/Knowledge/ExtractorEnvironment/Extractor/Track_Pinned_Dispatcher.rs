@@ -9,7 +9,8 @@ fn Fn() {
 		"../Mountain/Configuration/Source/Track/Effect/CreateEffectForRequest",
 	);
 
-	let Domains = TrackExtract::Fn::Fn(&Root).expect("the dispatcher is extracted");
+	let Domains =
+		TrackExtract::Fn::Fn(&Root).expect("the dispatcher is extracted");
 
 	assert_eq!(Domains.len(), 29, "the dispatcher tries 29 domains");
 

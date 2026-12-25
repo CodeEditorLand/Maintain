@@ -32,9 +32,12 @@ pub fn Fn(LandRoot:&Path) -> Type<Vec<Route::Struct::Struct>> {
 
 	let Knowledge = LandRoot.join(StorePath);
 
-	let Proxies =
-		crate::Build::Contract::Fact::Read::Fn(&Knowledge, ProxiesName, Store::Contract::Proxy::Read)
-			.map_err(Enum::Manifest)?;
+	let Proxies = crate::Build::Contract::Fact::Read::Fn(
+		&Knowledge,
+		ProxiesName,
+		Store::Contract::Proxy::Read,
+	)
+	.map_err(Enum::Manifest)?;
 
 	if Proxies.is_empty() {
 		return Err(Enum::Manifest(format!(
@@ -42,9 +45,12 @@ pub fn Fn(LandRoot:&Path) -> Type<Vec<Route::Struct::Struct>> {
 		)));
 	}
 
-	let Schemas =
-		crate::Build::Contract::Fact::Read::Fn(&Knowledge, SchemasName, Store::Contract::Schema::Read)
-			.map_err(Enum::Manifest)?;
+	let Schemas = crate::Build::Contract::Fact::Read::Fn(
+		&Knowledge,
+		SchemasName,
+		Store::Contract::Schema::Read,
+	)
+	.map_err(Enum::Manifest)?;
 
 	if Schemas.is_empty() {
 		return Err(Enum::Manifest(format!(
@@ -121,7 +127,8 @@ pub fn Fn(LandRoot:&Path) -> Type<Vec<Route::Struct::Struct>> {
 	let mut Seen:BTreeSet<String> = BTreeSet::new();
 
 	for Key in &Keys {
-		let (Shape, Proxy, Authored) = Validate::TargetOf::Fn(Key, &Policy, &Facts)?;
+		let (Shape, Proxy, Authored) =
+			Validate::TargetOf::Fn(Key, &Policy, &Facts)?;
 
 		if Shape.is_empty() || Proxy.is_empty() {
 			return Err(Enum::Manifest(format!(
@@ -151,13 +158,12 @@ pub fn Fn(LandRoot:&Path) -> Type<Vec<Route::Struct::Struct>> {
 
 		if !Authored {
 			for (One, Method) in Shapes.iter().zip(Proxies.iter()) {
-				let Declared = Facts
+				if !Facts
 					.Members
 					.get(*One)
 					.map(|Each| Each.contains_key(*Method))
-					.unwrap_or(false);
-
-				if !Declared {
+					.unwrap_or(false)
+				{
 					return Err(Enum::Manifest(format!(
 						"reverse: `{Key}` method `{Method}` is not declared on `{One}`"
 					)));
@@ -221,10 +227,19 @@ pub fn Fn(LandRoot:&Path) -> Type<Vec<Route::Struct::Struct>> {
 
 use std::{collections::BTreeSet, path::Path};
 
-use crate::Derive::Reverse::Path::PolicyPath::Const as PolicyPath;
-use crate::Derive::Reverse::Path::ProxiesName::Const as ProxiesName;
-use crate::Derive::Reverse::Path::SchemasName::Const as SchemasName;
-use crate::Derive::Reverse::Path::StorePath::Const as StorePath;
-use crate::Derive::Reverse::Project::{Policy, Route};
-use crate::Derive::Reverse::{Extract, Protocol, Sender, Validate};
-use crate::Runtime::Error::{Enum, Result::Type};
+use crate::{
+	Derive::Reverse::{
+		Extract,
+		Path::{
+			PolicyPath::Const as PolicyPath,
+			ProxiesName::Const as ProxiesName,
+			SchemasName::Const as SchemasName,
+			StorePath::Const as StorePath,
+		},
+		Project::{Policy, Route},
+		Protocol,
+		Sender,
+		Validate,
+	},
+	Runtime::Error::{Enum, Result::Type},
+};

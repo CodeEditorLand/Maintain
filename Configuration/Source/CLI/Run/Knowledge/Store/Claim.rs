@@ -7,7 +7,8 @@
 //!
 //! ## Limits
 //!
-//! - Owns one `CLI::Verb::Enum` arm; the dispatcher is `CLI::Run::Contract::Dispatch::Fn`.
+//! - Owns one `CLI::Verb::Enum` arm; the dispatcher is
+//!   `CLI::Run::Contract::Dispatch::Fn`.
 
 /// Declare what an Element needs before it can run.
 pub fn Fn(
@@ -30,9 +31,10 @@ pub fn Fn(
 	});
 
 	if All {
-		let Count =
-			crate::Knowledge::Claim::Declare_All::Declare_All(std::path::Path::new(&Store))
-				.map_err(crate::Runtime::Error::Enum::Knowledge)?;
+		let Count = crate::Knowledge::Claim::Declare_All::Declare_All(
+			std::path::Path::new(&Store),
+		)
+		.map_err(crate::Runtime::Error::Enum::Knowledge)?;
 
 		println!("claims	{Count} declared");
 

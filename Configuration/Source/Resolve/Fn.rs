@@ -4,8 +4,8 @@
 //!
 //! - `Fn(Path:&Path) -> Result<Vec<Candidate::Struct>, Fault::Enum>`: returns
 //!   the `Side == "node"` services sorted by `Dependents` then `ID`.
-//! - `MUST NOT` include a side other than `node` (mechanism: `filter` on
-//!   `Side == "node"`).
+//! - `MUST NOT` include a side other than `node` (mechanism: `filter` on `Side
+//!   == "node"`).
 //! - Refuses any `Fault::Enum` from `Load::Fn`.
 //!
 //! ## Limits

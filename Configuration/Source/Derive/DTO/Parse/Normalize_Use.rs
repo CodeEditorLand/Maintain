@@ -6,7 +6,8 @@
 //!
 //! ## Limits
 //!
-//! - One leaf of `Derive::DTO::Parse`; the parent module owns the shared contract.
+//! - One leaf of `Derive::DTO::Parse`; the parent module owns the shared
+//!   contract.
 
 /// Resolve a `use` path prefix to normalized segments.
 pub(crate) fn Fn(Prefix:&[String], Module:&[String]) -> Vec<String> {

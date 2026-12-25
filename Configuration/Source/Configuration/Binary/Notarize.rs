@@ -10,10 +10,10 @@
 //!
 //! - Covers macOS only today.
 //! - Does not notarize anything and does not carry a password or API key; it
-//!   names the settings only. `Script::Release::Notarize` consumes the macOS block on
-//!   macOS (`notarytool submit` and `stapler staple`), and `Build::Driver::Export`
-//!   verifies a pre-existing ticket when any Apple-ID or API-key field is
-//!   non-empty.
+//!   names the settings only. `Script::Release::Notarize` consumes the macOS
+//!   block on macOS (`notarytool submit` and `stapler staple`), and
+//!   `Build::Driver::Export` verifies a pre-existing ticket when any Apple-ID
+//!   or API-key field is non-empty.
 //!
 //! Because: notarization is a shipping step with its own credentials, and
 //! keeping it separate from signing makes a platform that signs without
@@ -38,11 +38,11 @@ pub mod MacOS {
 	//! ## Limits
 	//!
 	//! - Does not resolve the environment variable or verify the credentials;
-	//!   `Script::Release::Notarize` resolves `password_env` and refuses when it is
-	//!   unset or empty.
-	//! - Does not read or validate the API key file itself; `Script::Release::Notarize`
-	//!   requires `key_path`, `key_id` and `issuer` together and refuses when
-	//!   the key file is absent.
+	//!   `Script::Release::Notarize` resolves `password_env` and refuses when
+	//!   it is unset or empty.
+	//! - Does not read or validate the API key file itself;
+	//!   `Script::Release::Notarize` requires `key_path`, `key_id` and `issuer`
+	//!   together and refuses when the key file is absent.
 	//! - Does not mix the two authentication flows: when any API-key field is
 	//!   set, all three are required and the Apple-ID fields are ignored;
 	//!   otherwise the Apple-ID fields are required.

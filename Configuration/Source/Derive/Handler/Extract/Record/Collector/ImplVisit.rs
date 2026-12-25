@@ -4,8 +4,8 @@
 //!
 //! - `impl syn::visit::Visit<'ast> for Struct<'_>`: record one handler export
 //!   per public item function: a legacy `pub async fn handle_*` symbol with the
-//!   wire name `Project::Wire` derives, and a Mountain ARRT `pub [async] fn
-//!   Fn` / `pub [async] fn Route` export under `WindServiceHandlers` with its
+//!   wire name `Project::Wire` derives, and a Mountain ARRT `pub [async] fn Fn`
+//!   / `pub [async] fn Route` export under `WindServiceHandlers` with its
 //!   `::`-joined module path and resolved, pinned or path-derived wire name.
 //! - `MUST` refuse an ARRT export whose module has no unique vocabulary/channel
 //!   match and no `Derive::Handler::Override` row by collecting it in
@@ -48,7 +48,9 @@ impl<'ast> syn::visit::Visit<'ast> for Struct<'_> {
 
 					let Resolved = match self.Wires {
 						Some(Wires) => {
-							match crate::Derive::Handler::Override::Fn::Fn(Module) {
+							match crate::Derive::Handler::Override::Fn::Fn(
+								Module,
+							) {
 								Some(Wire) => Some(Wire.to_string()),
 
 								None => Wires.Resolve(Module),
@@ -83,15 +85,12 @@ impl<'ast> syn::visit::Visit<'ast> for Struct<'_> {
 	}
 }
 
-use crate::Derive::Handler::Extract::Contract::Exports::Const as Exports;
-
-use crate::Derive::Handler::Extract::Contract::Skip::Const as Skip;
-
-use crate::Derive::Handler::Extract::Read::WireOf::Fn as WireOf;
-
-use crate::Derive::Handler::Override;
-
-use crate::Derive::Handler::Project::Handler;
-use crate::Derive::Handler::Project::Wire;
-
-use crate::Derive::Handler::Extract::Record::Collector::Struct;
+use crate::Derive::Handler::{
+	Extract::{
+		Contract::{Exports::Const as Exports, Skip::Const as Skip},
+		Read::WireOf::Fn as WireOf,
+		Record::Collector::Struct,
+	},
+	Override,
+	Project::{Handler, Wire},
+};

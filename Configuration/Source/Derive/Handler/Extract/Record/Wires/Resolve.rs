@@ -2,11 +2,13 @@
 //!
 //! ## Contract
 //!
-//! - `Method `Resolve``: Resolve one `::`-joined ARRT module path to its vocabulary or channel
+//! - `Method `Resolve``: Resolve one `::`-joined ARRT module path to its
+//!   vocabulary or channel
 //!
 //! ## Limits
 //!
-//! - One leaf of `Derive::Handler::Extract::Record::Wires`; the parent module owns the shared contract.
+//! - One leaf of `Derive::Handler::Extract::Record::Wires`; the parent module
+//!   owns the shared contract.
 
 impl Struct {
 	/// Resolve one `::`-joined ARRT module path to its vocabulary or channel
@@ -32,10 +34,8 @@ impl Struct {
 	}
 }
 
-use crate::Derive::Handler::Override;
-use crate::Derive::Handler::Project::Handler;
-use crate::Derive::Handler::Project::Wire;
-
-use crate::Derive::Handler::Extract::Record::Wires::Struct;
-
-use crate::Derive::Handler::Extract::Read::Normalise::Fn as Normalise;
+use crate::Derive::Handler::{
+	Extract::{Read::Normalise::Fn as Normalise, Record::Wires::Struct},
+	Override,
+	Project::{Handler, Wire},
+};

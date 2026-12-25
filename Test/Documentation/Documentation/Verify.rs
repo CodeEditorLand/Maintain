@@ -2,7 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - `Schema index`: declares `VerifyRefusesAStalePolicy`, `VerifyRefusesAStaleTree`.
+//! - `Schema index`: declares `VerifyRefusesAStalePolicy`,
+//!   `VerifyRefusesAStaleTree`.
 //!
 //! ## Limits
 //!

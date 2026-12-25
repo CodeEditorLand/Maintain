@@ -7,9 +7,10 @@
 //! - `Handler_For(&str) -> Option<Handler>`: resolves the seven non-retire
 //!   hooks `scan`, `parse`, `extract`, `lower`, `project`, `verify` and
 //!   `settle`, or returns `None`.
-//! - `Run(&[Store::Workflow::Step::Type], &Context) -> (Vec<Store::Workflow::Step::Type>,
-//!   Result<(), String>)`: folds the plan through `Store::Workflow::Procedure::Advance::Fn`
-//!   in order, marking `Ran` on `Ok` and `Refused` plus a stop on `Err`.
+//! - `Run(&[Store::Workflow::Step::Type], &Context) ->
+//!   (Vec<Store::Workflow::Step::Type>, Result<(), String>)`: folds the plan
+//!   through `Store::Workflow::Procedure::Advance::Fn` in order, marking `Ran`
+//!   on `Ok` and `Refused` plus a stop on `Err`.
 //! - `CLI(bool) -> Result<(), crate::Runtime::Error::Enum>`: the `Maintain
 //!   Infer [--DryRun]` entry point.
 //! - `MUST` a dry run print the plan and change nothing.
@@ -65,7 +66,10 @@ pub fn Fn(DryRun:bool) -> crate::Runtime::Error::Result::Type<()> {
 		.map_err(crate::Runtime::Error::Enum::Refused)?;
 
 	if DryRun {
-		println!("infer plan {}", Store::Workflow::Procedure::Plan_Digest::Fn(&Plan));
+		println!(
+			"infer plan {}",
+			Store::Workflow::Procedure::Plan_Digest::Fn(&Plan)
+		);
 
 		for (Index, Step) in Plan.iter().enumerate() {
 			println!(
@@ -118,23 +122,33 @@ pub fn Fn(DryRun:bool) -> crate::Runtime::Error::Result::Type<()> {
 }
 
 pub mod Contract;
+
 pub mod Hook;
+
 pub mod Support;
+
 pub mod Pipeline;
 
 use std::path::PathBuf;
-use crate::Build::Driver::Procedure::{Handler::Type as Handler, Outcome::Struct as Outcome};
 
+use crate::Build::Driver::{
+	Infer::{
+		Contract::Context::Struct as Context,
+		Hook::{
+			Extract::Fn as Extract,
+			Lower::Fn as Lower,
+			Parse::Fn as Parse,
+			Project::Fn as Project,
+			Scan::Fn as Scan,
+			Settle::Fn as Settle,
+			Verify::Fn as Verify,
+		},
+		Pipeline::{Handler_For::Fn as Handler_For, Run::Fn as Run},
+		Support::{
+			Run_Rest::Fn as Run_Rest,
+			Upstream_Revision::Fn as Upstream_Revision,
+		},
+	},
+	Procedure::{Handler::Type as Handler, Outcome::Struct as Outcome},
+};
 use self::Fn as CLI;
-use crate::Build::Driver::Infer::Contract::Context::Struct as Context;
-use crate::Build::Driver::Infer::Hook::Scan::Fn as Scan;
-use crate::Build::Driver::Infer::Support::Run_Rest::Fn as Run_Rest;
-use crate::Build::Driver::Infer::Hook::Parse::Fn as Parse;
-use crate::Build::Driver::Infer::Hook::Extract::Fn as Extract;
-use crate::Build::Driver::Infer::Hook::Lower::Fn as Lower;
-use crate::Build::Driver::Infer::Support::Upstream_Revision::Fn as Upstream_Revision;
-use crate::Build::Driver::Infer::Hook::Project::Fn as Project;
-use crate::Build::Driver::Infer::Hook::Verify::Fn as Verify;
-use crate::Build::Driver::Infer::Hook::Settle::Fn as Settle;
-use crate::Build::Driver::Infer::Pipeline::Handler_For::Fn as Handler_For;
-use crate::Build::Driver::Infer::Pipeline::Run::Fn as Run;

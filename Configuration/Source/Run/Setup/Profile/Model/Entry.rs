@@ -14,8 +14,8 @@
 //!
 //! ## Limits
 //!
-//! - Does not validate the profile; `Run::Setup::Profile::Apply::Validate` owns the warnings
-//!   and issues.
+//! - Does not validate the profile; `Run::Setup::Profile::Apply::Validate` owns
+//!   the warnings and issues.
 
 /// One run profile.
 #[derive(Debug, Clone, Serialize, Deserialize)]

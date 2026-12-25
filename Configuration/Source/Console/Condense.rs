@@ -3,9 +3,9 @@
 //! ## Contract
 //!
 //! - `Fn(Store, Element, Predicate) -> Result<(), String>`: runs
-//! `Store::Build::Projector::Fn` for `Element` and appends a `Store::Knowledge::Change::Type` row
-//! for every returned file under the Land root whose digest differs from
-//! the snapshot taken before the run.
+//! `Store::Build::Projector::Fn` for `Element` and appends a
+//! `Store::Knowledge::Change::Type` row for every returned file under the Land
+//! root whose digest differs from the snapshot taken before the run.
 //! - `MUST` write no `Change` row for an unchanged file (mechanism: the
 //! `Before` digest comparison in `Fn`).
 //! - Refuses a failed projection or row write with `Err(String)`
@@ -50,12 +50,8 @@ pub fn Fn(Store:&Path, Element:&str, Predicate:&str) -> Result<(), String> {
 	for At in &Files {
 		let Key = At.canonicalize().unwrap_or_else(|_| At.clone());
 
-		let Text = M!(Take_Ok_Or(
-			std::fs::read_to_string(&Key),
-			Each,
-			_,
-			continue
-		));
+		let Text =
+			M!(Take_Ok_Or(std::fs::read_to_string(&Key), Each, _, continue));
 
 		match Before.get(&Key) {
 			Some(Was) => {
@@ -67,10 +63,8 @@ pub fn Fn(Store:&Path, Element:&str, Predicate:&str) -> Result<(), String> {
 			None => {},
 		}
 
-		let Was = Before
-			.get(&Key)
-			.cloned()
-			.unwrap_or_else(|| String::from("absent"));
+		let Was =
+			Before.get(&Key).cloned().unwrap_or_else(|| String::from("absent"));
 
 		Changed.push((Key, Was));
 	}

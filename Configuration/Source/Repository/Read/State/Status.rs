@@ -96,7 +96,8 @@ pub fn Fn(
 		Enum::Git(format!("status {}: {}", Target.Path.display(), Cause))
 	})?;
 
-	let mut Changes:Vec<crate::Repository::Read::State::Change::Struct> = Vec::new();
+	let mut Changes:Vec<crate::Repository::Read::State::Change::Struct> =
+		Vec::new();
 
 	for Each in Listed.iter() {
 		let Ok(At) = Each.path() else {

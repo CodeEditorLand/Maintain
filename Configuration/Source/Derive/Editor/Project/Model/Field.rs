@@ -6,7 +6,8 @@
 //!
 //! ## Limits
 //!
-//! - One leaf of `Derive::Editor::Project::Model`; the parent module owns the shared contract.
+//! - One leaf of `Derive::Editor::Project::Model`; the parent module owns the
+//!   shared contract.
 
 /// One owned field.
 #[derive(Serialize, Deserialize, Clone, Debug, PartialEq)]

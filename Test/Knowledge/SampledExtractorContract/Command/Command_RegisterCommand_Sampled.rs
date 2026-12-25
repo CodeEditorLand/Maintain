@@ -23,7 +23,8 @@ fn Fn() {
 	for (Path, Relative) in &Picked {
 		let Text = std::fs::read_to_string(Path).expect("read");
 
-		let Oracle = crate::Support::Literal_After::Fn(&Text, "registerCommand");
+		let Oracle =
+			crate::Support::Literal_After::Fn(&Text, "registerCommand");
 
 		let Found = CommandExtract::Fn::Fn(&Text, Relative)
 			.expect("the sampled module is extracted");

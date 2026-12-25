@@ -120,5 +120,4 @@ use crate::Runtime::{
 	Command::{Has, Run},
 	Error::Result::Type,
 };
-
 use super::Verb;

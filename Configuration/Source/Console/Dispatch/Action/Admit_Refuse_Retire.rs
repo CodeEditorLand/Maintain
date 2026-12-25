@@ -36,13 +36,16 @@ pub(crate) fn Fn(
 
 	match match Status {
 		"Admitted" => {
-			let Digest =
-				M!(Store::Foundation::Replay::Fn(&Path).map(|One| One.Digest) |> Default);
+			let Digest = M!(Store::Foundation::Replay::Fn(&Path).map(|One| One.Digest) |> Default);
 
-			Store::Knowledge::Candidate::Admit::Fn(&Path, Words[1], "review", &Digest, &Digest)
+			Store::Knowledge::Candidate::Admit::Fn(
+				&Path, Words[1], "review", &Digest, &Digest,
+			)
 		},
 
-		_ => Store::Knowledge::Candidate::Transition::Fn(&Path, Words[1], Status),
+		_ => {
+			Store::Knowledge::Candidate::Transition::Fn(&Path, Words[1], Status)
+		},
 	} {
 		Ok(One) => {
 			println!(

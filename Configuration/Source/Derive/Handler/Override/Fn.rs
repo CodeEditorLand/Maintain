@@ -6,7 +6,8 @@
 //!
 //! ## Limits
 //!
-//! - One leaf of `Derive::Handler::Override`; the parent module owns the shared contract.
+//! - One leaf of `Derive::Handler::Override`; the parent module owns the shared
+//!   contract.
 
 /// The explicit wire for one ARRT module path, when the table names it.
 pub fn Fn(Module:&str) -> Option<&'static str> {

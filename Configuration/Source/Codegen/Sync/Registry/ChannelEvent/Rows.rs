@@ -2,11 +2,11 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(LandRoot:&Path, Emitted:&[Channel::Struct]) -> Type<Vec<Row::Struct>>`:
-//!   resolve the authored channel-event policy bindings against the Sky event
-//!   table (`SkyEvent.rs` variant → wire), the channel registry (`Channel.rs`
-//!   channels plus `Route` aliases/predicates) and the Mountain `sky://` emit
-//!   set, returning one row per binding.
+//! - `Fn(LandRoot:&Path, Emitted:&[Channel::Struct]) ->
+//!   Type<Vec<Row::Struct>>`: resolve the authored channel-event policy
+//!   bindings against the Sky event table (`SkyEvent.rs` variant → wire), the
+//!   channel registry (`Channel.rs` channels plus `Route` aliases/predicates)
+//!   and the Mountain `sky://` emit set, returning one row per binding.
 //! - `MUST` resolve every wire from the `DefineSkyEvents` table through
 //!   `Derive::Channel::Extract::Fn::Fn`, never from a literal or a regex over
 //!   the file text (mechanism: the `Mirror::Rows::Fn` call).
@@ -40,7 +40,7 @@ pub fn Fn(LandRoot:&Path, Emitted:&[ChannelRow::Struct]) -> Type<Vec<Row>> {
 			&Text,
 			ChannelSource::Const,
 		)
-			.map_err(|Each| Enum::Manifest(Each.join("; ")))?;
+		.map_err(|Each| Enum::Manifest(Each.join("; ")))?;
 
 	let KnownChannel = |Name:&str| -> bool {
 		Channels.iter().any(|Each| Each.Wire.split(':').next() == Some(Name))
@@ -57,7 +57,10 @@ pub fn Fn(LandRoot:&Path, Emitted:&[ChannelRow::Struct]) -> Type<Vec<Row>> {
 		if !KnownChannel(Each.Channel) {
 			return Err(Enum::Manifest(format!(
 				"{}: unknown channel `{}` for `{}::{}`",
-				ChannelSource::Const, Each.Channel, Each.Channel, Each.Event
+				ChannelSource::Const,
+				Each.Channel,
+				Each.Channel,
+				Each.Event
 			)));
 		}
 
@@ -68,7 +71,10 @@ pub fn Fn(LandRoot:&Path, Emitted:&[ChannelRow::Struct]) -> Type<Vec<Row>> {
 			.ok_or_else(|| {
 				Enum::Manifest(format!(
 					"{}: unknown SkyEvent variant `{}` for `{}::{}`",
-					SkyEventSource::Const, Each.Variant, Each.Channel, Each.Event
+					SkyEventSource::Const,
+					Each.Variant,
+					Each.Channel,
+					Each.Event
 				))
 			})?;
 
@@ -99,7 +105,6 @@ use crate::{
 	Derive::SkyChannel::Project::Channel as ChannelRow,
 	Runtime::Error::{Enum, Result::Type},
 };
-
 use super::{
 	Bindings,
 	Constants::{ChannelMacro, ChannelSource, SkyEventSource},

@@ -1,7 +1,15 @@
 //! # Repository::Gitlink::Sync::Init::Walk: initialise one repository's submodules
 
 /// Initialise one repository's submodules, then descend into each of them.
-pub(crate) fn Fn(At:&Path, Depth:usize, DryRun:bool, Tally:&mut super::Counts::Struct) -> Type<()> {
+pub(crate) fn Fn(
+	At:&Path,
+
+	Depth:usize,
+
+	DryRun:bool,
+
+	Tally:&mut super::Counts::Struct,
+) -> Type<()> {
 	if Depth > super::Cap::Const || !At.is_dir() {
 		return Ok(());
 	}

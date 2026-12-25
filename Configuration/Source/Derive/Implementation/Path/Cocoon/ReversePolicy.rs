@@ -6,7 +6,8 @@
 //!
 //! ## Limits
 //!
-//! - One leaf of `Derive::Implementation::Path::Cocoon`; the parent module owns the shared contract.
+//! - One leaf of `Derive::Implementation::Path::Cocoon`; the parent module owns
+//!   the shared contract.
 
 /// The authored reverse policy table.
 pub(crate) const Const:&str =

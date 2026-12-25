@@ -35,13 +35,16 @@ fn Fn() {
 		"the channel alias ledger is the one Common declares"
 	);
 
-	let ChannelRows =
+	assert_eq!(
 		Extract::Fn::Fn(&CommonChannel, "Channel.rs", "DefineChannels")
-			.expect("the channel table is extracted");
+			.expect("the channel table is extracted")
+			.len(),
+		572,
+		"the channel table pin changed"
+	);
 
-	assert_eq!(ChannelRows.len(), 572, "the channel table pin changed");
-
-	let Channel = ChannelMirror::Fn::Fn(&Land).expect("the channel mirror renders");
+	let Channel =
+		ChannelMirror::Fn::Fn(&Land).expect("the channel mirror renders");
 
 	for (RustName, TypeScript) in &ChannelAliases {
 		assert!(
@@ -74,11 +77,13 @@ fn Fn() {
 		"the Sky event alias ledger is the one Common declares"
 	);
 
-	let SkyEventRows =
+	assert_eq!(
 		Extract::Fn::Fn(&CommonSkyEvent, "SkyEvent.rs", "DefineSkyEvents")
-			.expect("the Sky event table is extracted");
-
-	assert_eq!(SkyEventRows.len(), 182, "the Sky event table pin changed");
+			.expect("the Sky event table is extracted")
+			.len(),
+		182,
+		"the Sky event table pin changed"
+	);
 
 	let SkyEvent =
 		SkyEventMirror::Fn::Fn(&Land).expect("the Sky event mirror renders");

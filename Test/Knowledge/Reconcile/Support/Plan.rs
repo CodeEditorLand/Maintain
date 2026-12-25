@@ -26,7 +26,11 @@ pub(crate) fn Fn(Root:&Path, Identities:&[&str]) {
 		redb::TableDefinition<'static, &'static str, &'static [u8]>,
 		&str,
 		&[u8],
-	)> = vec![(Table::Foundation::Identity::Metadata::Const, Table::Foundation::Identity::MetadataKey::Const, &MetadataBytes)];
+	)> = vec![(
+		Table::Foundation::Identity::Metadata::Const,
+		Table::Foundation::Identity::MetadataKey::Const,
+		&MetadataBytes,
+	)];
 
 	let Values:Vec<(String, Vec<u8>)> = Identities
 		.iter()
@@ -34,7 +38,11 @@ pub(crate) fn Fn(Root:&Path, Identities:&[&str]) {
 		.collect();
 
 	for (Key, Value) in &Values {
-		Entries.push((Table::Structure::Record::Operation::Const, Key.as_str(), Value.as_slice()));
+		Entries.push((
+			Table::Structure::Record::Operation::Const,
+			Key.as_str(),
+			Value.as_slice(),
+		));
 	}
 
 	Store.Publish(&Entries).expect("the plan is published");
@@ -43,5 +51,12 @@ pub(crate) fn Fn(Root:&Path, Identities:&[&str]) {
 use std::path::{Path, PathBuf};
 
 use Identity::{Digest, Profile};
-use LibraryMaintain::Knowledge::{Database, Export, Reader, Reconcile, Record, Scope};
+use LibraryMaintain::Knowledge::{
+	Database,
+	Export,
+	Reader,
+	Reconcile,
+	Record,
+	Scope,
+};
 use Tabular::Storage::Table;

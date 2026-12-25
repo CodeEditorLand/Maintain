@@ -6,7 +6,8 @@
 //!
 //! ## Limits
 //!
-//! - One leaf of `Derive::DTO::Derive::Surface`; the parent module owns the shared contract.
+//! - One leaf of `Derive::DTO::Derive::Surface`; the parent module owns the
+//!   shared contract.
 
 /// Resolve one Mapped `Common` target (`Family::DTO::Path`).
 ///
@@ -40,8 +41,7 @@ pub fn Fn<'Each>(
 	})
 }
 
-use crate::Derive::DTO::Manifest::Family::Struct as Family;
-
-use crate::Derive::DTO::Model::Item_Model::Struct as Item_Model;
-
-use crate::Derive::DTO::Model::Project::Struct as Project;
+use crate::Derive::DTO::{
+	Manifest::Family::Struct as Family,
+	Model::{Item_Model::Struct as Item_Model, Project::Struct as Project},
+};

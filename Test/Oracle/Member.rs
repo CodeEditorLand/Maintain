@@ -2,7 +2,9 @@
 //!
 //! ## Contract
 //!
-//! - `Schema index`: declares `FiveParameterOperationKeepsEveryParameterAndItsText`, `OptionalPropertySignatureIsAMemberWithItsType`.
+//! - `Schema index`: declares
+//!   `FiveParameterOperationKeepsEveryParameterAndItsText`,
+//!   `OptionalPropertySignatureIsAMemberWithItsType`.
 //!
 //! ## Limits
 //!

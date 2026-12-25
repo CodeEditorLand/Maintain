@@ -6,7 +6,8 @@
 //!
 //! ## Limits
 //!
-//! - One leaf of `Derive::DTO::Derive::Read`; the parent module owns the shared contract.
+//! - One leaf of `Derive::DTO::Derive::Read`; the parent module owns the shared
+//!   contract.
 
 /// Read and validate the Common family manifest.
 ///
@@ -82,10 +83,11 @@ use std::{
 	path::{Path, PathBuf},
 };
 
-use crate::Derive::DTO::Contract::Family_Manifest_Path::Const as Family_Manifest_Path;
-
-use crate::Derive::DTO::Manifest::Family::Struct as Family;
-
-use crate::Derive::DTO::Manifest::Outputs::Struct as Outputs;
-
-use crate::Derive::DTO::Manifest::Family_Manifest::Struct as Family_Manifest;
+use crate::Derive::DTO::{
+	Contract::Family_Manifest_Path::Const as Family_Manifest_Path,
+	Manifest::{
+		Family::Struct as Family,
+		Family_Manifest::Struct as Family_Manifest,
+		Outputs::Struct as Outputs,
+	},
+};

@@ -2,7 +2,13 @@
 //!
 //! ## Contract
 //!
-//! - `Schema index`: declares `ClassMembersIncludeConstructorStaticAndProperty`, `EnumMembersCarryTheirInitialisers`, `EveryTopLevelDeclarationKindIsReported`, `ExternalHeritageIsNamedNotDescribed`, `ProxyBindingCarriesItsContextAndShape`, `SameFileBaseMembersArriveMarkedInherited`, `TypeAliasRecordsItsTarget`.
+//! - `Schema index`: declares
+//!   `ClassMembersIncludeConstructorStaticAndProperty`,
+//!   `EnumMembersCarryTheirInitialisers`,
+//!   `EveryTopLevelDeclarationKindIsReported`,
+//!   `ExternalHeritageIsNamedNotDescribed`,
+//!   `ProxyBindingCarriesItsContextAndShape`,
+//!   `SameFileBaseMembersArriveMarkedInherited`, `TypeAliasRecordsItsTarget`.
 //!
 //! ## Limits
 //!

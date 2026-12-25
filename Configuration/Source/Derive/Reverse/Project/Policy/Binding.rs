@@ -2,7 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - `Struct`: one authored `Shape`/`Proxy` target for a route key, with its reason.
+//! - `Struct`: one authored `Shape`/`Proxy` target for a route key, with its
+//!   reason.
 //!
 //! ## Limits
 //!

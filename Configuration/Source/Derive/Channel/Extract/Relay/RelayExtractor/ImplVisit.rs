@@ -2,8 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - `impl `Parse::Visit::Trait<Vec<Relay::Struct>> for RelayExtractor``: reads the
-//!   top-level relay arrays of one TypeScript module.
+//! - `impl `Parse::Visit::Trait<Vec<Relay::Struct>> for RelayExtractor``: reads
+//!   the top-level relay arrays of one TypeScript module.
 //!
 //! ## Limits
 //!
@@ -50,6 +50,7 @@ impl crate::Derive::Editor::Parse::Visit::Trait<Vec<Relay::Struct>>
 	}
 }
 
-use crate::Derive::Channel::Extract::Relay::Collect::Fn as Collect;
-use crate::Derive::Channel::Extract::Relay::RelayExtractor::Struct;
-use crate::Derive::Channel::Project::Relay;
+use crate::Derive::Channel::{
+	Extract::Relay::{Collect::Fn as Collect, RelayExtractor::Struct},
+	Project::Relay,
+};

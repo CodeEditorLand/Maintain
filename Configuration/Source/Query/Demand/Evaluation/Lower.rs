@@ -23,23 +23,24 @@ pub(in crate::Query::Demand) fn Fn(
 		},
 	}
 
-	let Projection = match Extract::Projection::Fn::Fn(&Extract::Contract::Request::Struct {
-		Known:&[],
+	let Projection =
+		match Extract::Projection::Fn::Fn(&Extract::Contract::Request::Struct {
+			Known:&[],
 
-		Path:&Locator,
+			Path:&Locator,
 
-		Revision:&Revision,
+			Revision:&Revision,
 
-		Text:&Text,
+			Text:&Text,
 
-		Type:&Symbol,
-	}) {
-		Ok(It) => It,
+			Type:&Symbol,
+		}) {
+			Ok(It) => It,
 
-		Err(Cause) => {
-			return Refused(Cause.join("; "));
-		},
-	};
+			Err(Cause) => {
+				return Refused(Cause.join("; "));
+			},
+		};
 
 	// `Extract::Projection::Fn::Fn` stamps the projection's own fingerprint, so
 	// there is no
@@ -53,7 +54,6 @@ pub(in crate::Query::Demand) fn Fn(
 }
 
 use crate::Derive::Editor::{Extract, Parse};
-
 use super::{
 	Lowered::Enum as Lowered,
 	NoImports::Struct as NoImports,

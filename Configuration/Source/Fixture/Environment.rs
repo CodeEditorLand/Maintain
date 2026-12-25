@@ -10,14 +10,16 @@
 //!   environment check over the ingested store fixture - baseline determinism
 //!   and provenance, source digests, poison detection on a scratch copy, and
 //!   the test-fixture exclusion - returning the first failure.
-//! - `Verify::Baseline::Fn`, `Verify::Digests_Match::Fn`, `Poison::Check::Poison_Store_Row::Fn`, `Poison::Check::Poison_Source_Byte::Fn`,
-//!   `Verify::No_Test_Fixtures::Fn`: the individual checks; the test target calls them one
-//!   by one.
-//! - `Poison::Table::Poison::Struct` and `Poisons()`: the poison table, one row per poison (`Name`,
-//!   `Kind`, `Expect`, `Apply`). Adding a poison is one row, not a new branch
-//!   in `Check`.
-//! - `Poison::Table::Poison_Table::Fn(StorePath, SourceRoot) -> Vec<(String, String, bool)>`:
-//!   runs every row over a scratch copy and reports `(Name, Kind, Passed)`.
+//! - `Verify::Baseline::Fn`, `Verify::Digests_Match::Fn`,
+//!   `Poison::Check::Poison_Store_Row::Fn`,
+//!   `Poison::Check::Poison_Source_Byte::Fn`, `Verify::No_Test_Fixtures::Fn`:
+//!   the individual checks; the test target calls them one by one.
+//! - `Poison::Table::Poison::Struct` and `Poisons()`: the poison table, one row
+//!   per poison (`Name`, `Kind`, `Expect`, `Apply`). Adding a poison is one
+//!   row, not a new branch in `Check`.
+//! - `Poison::Table::Poison_Table::Fn(StorePath, SourceRoot) -> Vec<(String,
+//!   String, bool)>`: runs every row over a scratch copy and reports `(Name,
+//!   Kind, Passed)`.
 //! - Two poison directions: `semantic` poisons MUST be detected (the fixture
 //!   changes, the store refuses the write, or an environment check fails);
 //!   `cosmetic` poisons MUST leave the extracted fact rows unchanged.
@@ -35,7 +37,8 @@
 //! - Reads the current store; does not re-run ingestion.
 //! - Each poison row copies the store into a scratch directory and removes it
 //!   before returning.
-//! - `Verify::Digests_Match::Fn` hashes each channel module that carries a digest.
+//! - `Verify::Digests_Match::Fn` hashes each channel module that carries a
+//!   digest.
 //! - The cosmetic rows extract command fact rows with OXC from the pinned
 //!   `windowActions.ts` module; they do not re-run ingestion.
 
@@ -55,17 +58,24 @@ pub fn Check(StorePath:&Path, SourceRoot:&Path) -> Result<(), String> {
 
 	crate::Fixture::Environment::Verify::Baseline::Fn(StorePath, SourceRoot)?;
 
-	crate::Fixture::Environment::Verify::Digests_Match::Fn(StorePath, SourceRoot)?;
+	crate::Fixture::Environment::Verify::Digests_Match::Fn(
+		StorePath, SourceRoot,
+	)?;
 
-	crate::Fixture::Environment::Poison::Check::Poison_Store_Row::Fn(StorePath)?;
+	crate::Fixture::Environment::Poison::Check::Poison_Store_Row::Fn(
+		StorePath,
+	)?;
 
-	crate::Fixture::Environment::Poison::Check::Poison_Source_Byte::Fn(StorePath, SourceRoot)?;
+	crate::Fixture::Environment::Poison::Check::Poison_Source_Byte::Fn(
+		StorePath, SourceRoot,
+	)?;
 
 	crate::Fixture::Environment::Verify::No_Test_Fixtures::Fn(StorePath)?;
 
 	for (Name, Kind, Passed) in
-		crate::Fixture::Environment::Poison::Table::Poison_Table::Fn(StorePath, SourceRoot)
-	{
+		crate::Fixture::Environment::Poison::Table::Poison_Table::Fn(
+			StorePath, SourceRoot,
+		) {
 		if !Passed {
 			return Err(format!(
 				"{Kind} poison `{Name}` did not meet its expected outcome"

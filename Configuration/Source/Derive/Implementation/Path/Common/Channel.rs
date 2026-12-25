@@ -6,7 +6,9 @@
 //!
 //! ## Limits
 //!
-//! - One leaf of `Derive::Implementation::Path::Common`; the parent module owns the shared contract.
+//! - One leaf of `Derive::Implementation::Path::Common`; the parent module owns
+//!   the shared contract.
 
 /// The authored Common channel registry.
-pub(crate) const Const:&str = "Element/Common/Configuration/Source/Workbench/IPC/Channel.rs";
+pub(crate) const Const:&str =
+	"Element/Common/Configuration/Source/Workbench/IPC/Channel.rs";

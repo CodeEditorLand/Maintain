@@ -2,12 +2,13 @@
 //!
 //! ## Contract
 //!
-//! - `Fn`: Read the string literals of one macro invocation, optionally filtered by
+//! - `Fn`: Read the string literals of one macro invocation, optionally
+//!   filtered by
 //!
 //! ## Limits
 //!
-//! - One leaf of `Derive::Implementation::Table`; the parent module owns the shared contract.
-
+//! - One leaf of `Derive::Implementation::Table`; the parent module owns the
+//!   shared contract.
 
 /// Read the string literals of one macro invocation, optionally filtered by
 /// prefix.
@@ -31,15 +32,14 @@ pub(crate) fn Fn(
 			continue;
 		}
 
-		let Last = Each
+		if !Each
 			.mac
 			.path
 			.segments
 			.last()
 			.map(|Segment| Segment.ident == Macro)
-			.unwrap_or(false);
-
-		if !Last {
+			.unwrap_or(false)
+		{
 			continue;
 		}
 

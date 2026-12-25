@@ -2,7 +2,11 @@
 //!
 //! ## Contract
 //!
-//! - `Schema index`: declares `DependencyEnvironmentVariable`, `DirEnvironmentVariable`, `LevelEnvironmentVariable`, `LiveReloadPortEnvironmentVariable`, `NodeEnvironmentVariable`, `NodeVersionEnvironmentVariable`, `ProfileEnvironmentVariable`, `WorkbenchEnvironmentVariable`.
+//! - `Schema index`: declares `DependencyEnvironmentVariable`,
+//!   `DirEnvironmentVariable`, `LevelEnvironmentVariable`,
+//!   `LiveReloadPortEnvironmentVariable`, `NodeEnvironmentVariable`,
+//!   `NodeVersionEnvironmentVariable`, `ProfileEnvironmentVariable`,
+//!   `WorkbenchEnvironmentVariable`.
 //!
 //! ## Limits
 //!

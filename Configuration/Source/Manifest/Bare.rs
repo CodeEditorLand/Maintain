@@ -18,8 +18,8 @@
 //!
 //! Because: a manifest and a lock file spell the same version differently.
 //!
-//! Implementation detail: `Numeric::Fn`, `Digits::Fn` and `Release::Fn` are used by `Fn`
-//! alone.
+//! Implementation detail: `Numeric::Fn`, `Digits::Fn` and `Release::Fn` are
+//! used by `Fn` alone.
 
 mod Numeric;
 

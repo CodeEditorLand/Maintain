@@ -4,8 +4,8 @@
 //!
 //! - Declares the `Model` categories `Inspect` (walk, holes, selection,
 //!   references and family descriptors), `Compose` (compositions, derived
-//!   families, substitutions and decisions); each category router declares
-//!   its children from `Model/<Child>.rs`.
+//!   families, substitutions and decisions); each category router declares its
+//!   children from `Model/<Child>.rs`.
 //! - Public re-export contract: `pub use Inspect::*;`, `pub use Compose::*;`
 //!   preserve every old path `Model::<Child>`.
 //!
@@ -18,5 +18,4 @@ pub mod Inspect;
 pub mod Compose;
 
 pub use Inspect::*;
-
 pub use Compose::*;

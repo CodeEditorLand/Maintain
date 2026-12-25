@@ -6,7 +6,8 @@
 //!
 //! ## Limits
 //!
-//! - One leaf of `Derive::DTO::Contract`; the parent module owns the shared contract.
+//! - One leaf of `Derive::DTO::Contract`; the parent module owns the shared
+//!   contract.
 
 /// The Mountain classification manifest path.
 pub const Const:&str = "Element/Mountain/Configuration/DTO.json";

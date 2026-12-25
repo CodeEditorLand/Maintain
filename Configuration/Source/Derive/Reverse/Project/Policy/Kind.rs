@@ -2,7 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - `Struct`: one authored route kind override for a route key, with its reason.
+//! - `Struct`: one authored route kind override for a route key, with its
+//!   reason.
 //!
 //! ## Limits
 //!

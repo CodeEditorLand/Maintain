@@ -2,7 +2,9 @@
 //!
 //! ## Contract
 //!
-//! - `Schema index`: declares `TreeSkipsFailedModulesAndOnlyCountsNonSourceFiles`, `WorkingPathsAreSortedSoACorpusIsDeterministic`.
+//! - `Schema index`: declares
+//!   `TreeSkipsFailedModulesAndOnlyCountsNonSourceFiles`,
+//!   `WorkingPathsAreSortedSoACorpusIsDeterministic`.
 //!
 //! ## Limits
 //!

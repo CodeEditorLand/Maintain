@@ -10,7 +10,9 @@ pub(crate) fn Fn(
 ) -> Type<()> {
 	match Command {
 		Verb::Run { Profile, HotReload: _HotReload, DryRun } => {
-			crate::Run::Setup::CLI::Launch::Run::Fn(Argument, Profile, Config, *DryRun)
+			crate::Run::Setup::CLI::Launch::Run::Fn(
+				Argument, Profile, Config, *DryRun,
+			)
 		},
 
 		Verb::ListProfiles { Verbose } => {

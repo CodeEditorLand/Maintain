@@ -7,7 +7,8 @@
 //!
 //! ## Limits
 //!
-//! - Owns one `CLI::Verb::Enum` arm; the dispatcher is `CLI::Run::Contract::Dispatch::Fn`.
+//! - Owns one `CLI::Verb::Enum` arm; the dispatcher is
+//!   `CLI::Run::Contract::Dispatch::Fn`.
 
 /// Parse a graph file, validate it and print its digest.
 pub fn Fn(Path:Option<std::path::PathBuf>) -> Type<()> {
@@ -15,7 +16,10 @@ pub fn Fn(Path:Option<std::path::PathBuf>) -> Type<()> {
 		Some(Path) => {
 			let Text = crate::CLI::Run::Contract::ReadFile::Fn(&Path)?;
 
-			let Parsed = Compositional::Graph::Structure::Connective::Struct::Parse(&Text)
+			let Parsed =
+				Compositional::Graph::Structure::Connective::Struct::Parse(
+					&Text,
+				)
 				.map_err(|Why| {
 					crate::Runtime::Error::Enum::Refused(Why.Text())
 				})?;
@@ -90,9 +94,15 @@ pub fn Fn(Path:Option<std::path::PathBuf>) -> Type<()> {
 		.collect::<Vec<_>>()
 		.join(", ");
 
-	crate::Runtime::Report::Line::Fn(Evidential::Record::Word::Enum::Enum::Note, &["Roots", &Roots]);
+	crate::Runtime::Report::Line::Fn(
+		Evidential::Record::Word::Enum::Enum::Note,
+		&["Roots", &Roots],
+	);
 
-	crate::Runtime::Report::Line::Fn(Evidential::Record::Word::Enum::Enum::Note, &["Leaves", &Leaves]);
+	crate::Runtime::Report::Line::Fn(
+		Evidential::Record::Word::Enum::Enum::Note,
+		&["Leaves", &Leaves],
+	);
 
 	Ok(())
 }

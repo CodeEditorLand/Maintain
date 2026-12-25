@@ -2,8 +2,6 @@
 
 #[test]
 fn Fn() {
-	let Source = "// header\nexport default 0;\n";
-
 	let Patches = [(
 		"default".to_string(),
 		Value::Object(vec![
@@ -12,8 +10,8 @@ fn Fn() {
 		]),
 	)];
 
-	let Output =
-		Run(Source, &Patches).expect("the default export patches");
+	let Output = Run("// header\nexport default 0;\n", &Patches)
+		.expect("the default export patches");
 
 	assert!(Output.contains("// header"), "the header survives");
 

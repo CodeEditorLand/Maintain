@@ -57,8 +57,11 @@ pub(crate) fn Fn(
 		)?;
 
 		let Override =
-			crate::Build::Driver::CLI::Stage::TauriConfigOverride::Fn(&EnvironmentVariables, None)
-				.map_err(Enum::Refused)?;
+			crate::Build::Driver::CLI::Stage::TauriConfigOverride::Fn(
+				&EnvironmentVariables,
+				None,
+			)
+			.map_err(Enum::Refused)?;
 
 		CommandArgs.push("--config".to_string());
 

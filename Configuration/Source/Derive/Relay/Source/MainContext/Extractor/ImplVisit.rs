@@ -2,11 +2,13 @@
 //!
 //! ## Contract
 //!
-//! - `impl `Parse::Visit<Struct> for Extractor<'_>``: `Parse::Visit<Struct> for Extractor<'_>` implementation
+//! - `impl `Parse::Visit<Struct> for Extractor<'_>``: `Parse::Visit<Struct> for
+//!   Extractor<'_>` implementation
 //!
 //! ## Limits
 //!
-//! - One leaf of `Derive::Relay::Source::MainContext::Extractor`; the parent module owns the shared contract.
+//! - One leaf of `Derive::Relay::Source::MainContext::Extractor`; the parent
+//!   module owns the shared contract.
 
 impl crate::Derive::Editor::Parse::Visit::Trait<Struct> for Extractor<'_> {
 	fn Fn(&self, Program:&ast::Program<'_>) -> Result<Struct, Vec<String>> {
@@ -85,8 +87,7 @@ impl crate::Derive::Editor::Parse::Visit::Trait<Struct> for Extractor<'_> {
 		let mut Shapes:BTreeMap<String, BTreeSet<String>> = BTreeMap::new();
 
 		for Element in &ShapeRows.elements {
-			let ast::ArrayExpressionElement::ObjectExpression(Object) =
-				Element
+			let ast::ArrayExpressionElement::ObjectExpression(Object) = Element
 			else {
 				continue;
 			};
@@ -99,8 +100,7 @@ impl crate::Derive::Editor::Parse::Visit::Trait<Struct> for Extractor<'_> {
 		let mut Methods = 0usize;
 
 		for Element in &MethodRows.elements {
-			let ast::ArrayExpressionElement::ObjectExpression(Object) =
-				Element
+			let ast::ArrayExpressionElement::ObjectExpression(Object) = Element
 			else {
 				continue;
 			};
@@ -130,18 +130,18 @@ impl crate::Derive::Editor::Parse::Visit::Trait<Struct> for Extractor<'_> {
 	}
 }
 
-use oxc_ast::ast;
-
 use std::collections::{BTreeMap, BTreeSet};
 
+use oxc_ast::ast;
 
-use crate::Derive::Editor::Parse;
-
-use crate::Derive::Relay::Record::Unwrap::Fn as Unwrap;
-
-use crate::Derive::Relay::Source::MainContext::Struct;
-
-use crate::Derive::Relay::Source::MainContext::Extractor::Struct as Extractor;
-
-
-use crate::Derive::Relay::Source::MainContext::ObjectString::Fn as ObjectString;
+use crate::Derive::{
+	Editor::Parse,
+	Relay::{
+		Record::Unwrap::Fn as Unwrap,
+		Source::MainContext::{
+			Extractor::Struct as Extractor,
+			ObjectString::Fn as ObjectString,
+			Struct,
+		},
+	},
+};

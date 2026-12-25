@@ -6,8 +6,8 @@
 //!
 //! ## Limits
 //!
-//! - One leaf of `Derive::SkyChannel::Extract::Emit::Suffix`; the parent
-//!   module owns the shared contract.
+//! - One leaf of `Derive::SkyChannel::Extract::Emit::Suffix`; the parent module
+//!   owns the shared contract.
 
 /// Add the suffix one token names and its kebab-case spelling.
 pub(crate) fn Fn(Token:&str, Out:&mut Vec<String>) {

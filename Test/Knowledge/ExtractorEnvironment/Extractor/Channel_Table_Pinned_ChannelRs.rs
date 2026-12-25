@@ -3,7 +3,9 @@
 /// The pinned channel registry yields its wires and route metadata.
 #[test]
 fn Fn() {
-	let Text = crate::Support::Land::Fn("Element/Common/Configuration/Source/Workbench/IPC/Channel.rs");
+	let Text = crate::Support::Land::Fn(
+		"Element/Common/Configuration/Source/Workbench/IPC/Channel.rs",
+	);
 
 	let Events = ChannelExtract::Fn::Fn(&Text, "Channel.rs", "DefineChannels")
 		.expect("the table is extracted");
@@ -21,9 +23,12 @@ fn Fn() {
 		"the command channel is read"
 	);
 
-	let (Aliases, Predicates, Tiers, _) =
-	ChannelExtract::RouteTable::Fn::Fn(&crate::Support::LandRoot::Fn(), &Text, "Element/Common/Configuration/Source/Workbench/IPC/Channel.rs")
-			.expect("the route metadata is extracted");
+	let (Aliases, Predicates, Tiers, _) = ChannelExtract::RouteTable::Fn::Fn(
+		&crate::Support::LandRoot::Fn(),
+		&Text,
+		"Element/Common/Configuration/Source/Workbench/IPC/Channel.rs",
+	)
+	.expect("the route metadata is extracted");
 
 	assert!(
 		Aliases.iter().any(|Each| {

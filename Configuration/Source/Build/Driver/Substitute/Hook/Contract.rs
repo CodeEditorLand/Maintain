@@ -25,7 +25,8 @@
 /// no schema rows, the `Editor` plan pilot (lowered types as Rust structs
 /// plus operation doc comments).
 pub(crate) fn Fn(Context:&Context) -> Result<Outcome, String> {
-	let Boundaries = M!(Store::Interface::Boundary::Read(&Context.Knowledge) |> Default);
+	let Boundaries =
+		M!(Store::Interface::Boundary::Read(&Context.Knowledge) |> Default);
 
 	let Schema_Ids:Vec<String> = M!(Boundaries
 		.iter()
@@ -134,9 +135,8 @@ pub(crate) fn Fn(Context:&Context) -> Result<Outcome, String> {
 			});
 		}
 
-		let Tokens = quote! { #(#Traits)* };
-
-		let Out = Hosted::Code::Pretty::Fn(Tokens, &Header.Finish());
+		let Out =
+			Hosted::Code::Pretty::Fn(quote! { #(#Traits)* }, &Header.Finish());
 
 		Write_Contract(Context, &Out)?;
 
@@ -253,9 +253,10 @@ pub(crate) fn Fn(Context:&Context) -> Result<Outcome, String> {
 		});
 	}
 
-	let Tokens = quote! { #(#Types_Tokens)* };
-
-	let Out = Hosted::Code::Pretty::Fn(Tokens, &Header.Finish());
+	let Out = Hosted::Code::Pretty::Fn(
+		quote! { #(#Types_Tokens)* },
+		&Header.Finish(),
+	);
 
 	Write_Contract(Context, &Out)?;
 
@@ -271,25 +272,38 @@ pub(crate) fn Fn(Context:&Context) -> Result<Outcome, String> {
 }
 
 use std::path::PathBuf;
+
 use bbtree::unsync::BBTreeMap;
 use proc_macro2::TokenStream;
 use quote::{format_ident, quote};
-use crate::Build::Driver::Procedure::{Handler::Type as Handler, Outcome::Struct as Outcome};
 
+use crate::Build::Driver::{
+	Procedure::{Handler::Type as Handler, Outcome::Struct as Outcome},
+	Substitute::{
+		Contract::{
+			Context::Struct as Context,
+			Modifiers::Const as Modifiers,
+			Producer::Const as Producer,
+		},
+		Hook::{
+			Lower::Fn as Lower,
+			Resolve::Fn as Resolve,
+			Settle::Fn as Settle,
+			Verify::Fn as Verify,
+			Wire::Fn as Wire,
+		},
+		Pipeline::{
+			CLI::Fn as CLI,
+			Handler_For::Fn as Handler_For,
+			Run::Fn as Run,
+		},
+		Render::{
+			Ident::Fn as Ident,
+			Member_Name::Fn as Member_Name,
+			Rust_Type::Fn as Rust_Type,
+			Visible::Fn as Visible,
+			Write_Contract::Fn as Write_Contract,
+		},
+	},
+};
 use self::Fn as Contract;
-use crate::Build::Driver::Substitute::Contract::Producer::Const as Producer;
-use crate::Build::Driver::Substitute::Contract::Context::Struct as Context;
-use crate::Build::Driver::Substitute::Hook::Resolve::Fn as Resolve;
-use crate::Build::Driver::Substitute::Render::Rust_Type::Fn as Rust_Type;
-use crate::Build::Driver::Substitute::Render::Ident::Fn as Ident;
-use crate::Build::Driver::Substitute::Render::Write_Contract::Fn as Write_Contract;
-use crate::Build::Driver::Substitute::Contract::Modifiers::Const as Modifiers;
-use crate::Build::Driver::Substitute::Render::Member_Name::Fn as Member_Name;
-use crate::Build::Driver::Substitute::Render::Visible::Fn as Visible;
-use crate::Build::Driver::Substitute::Hook::Lower::Fn as Lower;
-use crate::Build::Driver::Substitute::Hook::Wire::Fn as Wire;
-use crate::Build::Driver::Substitute::Hook::Verify::Fn as Verify;
-use crate::Build::Driver::Substitute::Hook::Settle::Fn as Settle;
-use crate::Build::Driver::Substitute::Pipeline::Handler_For::Fn as Handler_For;
-use crate::Build::Driver::Substitute::Pipeline::Run::Fn as Run;
-use crate::Build::Driver::Substitute::Pipeline::CLI::Fn as CLI;

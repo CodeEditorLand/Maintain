@@ -6,7 +6,8 @@
 //!
 //! ## Limits
 //!
-//! - One leaf of `Derive::Run::Entry`; the parent module owns the shared contract.
+//! - One leaf of `Derive::Run::Entry`; the parent module owns the shared
+//!   contract.
 
 /// The repository-relative path a projection records.
 pub(crate) fn Fn(LandRoot:&Path, Source:&Path) -> String {

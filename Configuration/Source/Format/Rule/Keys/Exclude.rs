@@ -6,7 +6,8 @@
 //!
 //! ## Limits
 //!
-//! - One leaf of `Format::Rule::Keys`; the parent module owns the shared contract.
+//! - One leaf of `Format::Rule::Keys`; the parent module owns the shared
+//!   contract.
 
 /// The directory names this pass never rewrites, at any depth.
 pub const Const:[&str; 15] = [

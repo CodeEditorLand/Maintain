@@ -17,8 +17,8 @@
 ///
 /// # Errors
 ///
-/// Returns the store error from `Store::Runtime::Ask::Fn` or the artefact query, or a
-/// message naming the missing `Element/Kind` pair.
+/// Returns the store error from `Store::Runtime::Ask::Fn` or the artefact
+/// query, or a message naming the missing `Element/Kind` pair.
 pub fn One(
 	Store:&Path,
 
@@ -51,5 +51,4 @@ pub fn One(
 use std::path::Path;
 
 use crate::Knowledge::Record;
-
 use super::Row;

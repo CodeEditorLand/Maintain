@@ -6,7 +6,8 @@
 //!
 //! ## Limits
 //!
-//! - One leaf of `Derive::Editor::Lower::Operator`; the parent module owns the shared contract.
+//! - One leaf of `Derive::Editor::Lower::Operator`; the parent module owns the
+//!   shared contract.
 
 /// One integer literal, exactly as written.
 pub(crate) fn Fn(Value:f64) -> Result<i64, Refusal> {

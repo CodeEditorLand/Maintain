@@ -17,5 +17,4 @@ pub(in crate::Query::Exchange) fn Fn(Context:&Context) -> Type<()> {
 use Intake::Record::Context::Struct as Context;
 
 use crate::Runtime::Error::Result::Type;
-
 use super::super::Contract::Error::Fn as Error;

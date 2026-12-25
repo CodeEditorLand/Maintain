@@ -20,10 +20,11 @@
 //!
 //! ## Limits
 //!
-//! - The ARRT wire name resolves through `Store::Foundation::Vocabulary::IPC` and
-//!   `Common::IPC::Channel` by normalised module name; a module with no unique
-//!   match MUST have an explicit `Derive::Handler::Override` row, and a module
-//!   with neither fails generation instead of keeping a path-derived wire.
+//! - The ARRT wire name resolves through `Store::Foundation::Vocabulary::IPC`
+//!   and `Common::IPC::Channel` by normalised module name; a module with no
+//!   unique match MUST have an explicit `Derive::Handler::Override` row, and a
+//!   module with neither fails generation instead of keeping a path-derived
+//!   wire.
 //! - Does not verify the router dispatches a derived wire name.
 
 /// Render the handler registry from the derived handler facts.
@@ -48,24 +49,25 @@ pub fn Fn(LandRoot:&Path) -> Type<super::super::super::Artefact::Struct> {
 
 	// Every file is its own read and parse, so the scan runs on the pool and
 	// the handler list is merged in walk order before the stable sort.
-	let PerFile:Vec<Vec<Record::Struct>> = crate::Runtime::Pool::Ordered::Fn::Fn(
-		&Paths,
-		|At:&PathBuf| -> Type<Vec<Record::Struct>> {
-			if !matches!(
-				Eliminate::Contract::Language::Of::Fn(At),
-				Some(Eliminate::Contract::Language::Enum::Rust)
-			) {
-				return Ok(Vec::new());
-			}
+	let PerFile:Vec<Vec<Record::Struct>> =
+		crate::Runtime::Pool::Ordered::Fn::Fn(
+			&Paths,
+			|At:&PathBuf| -> Type<Vec<Record::Struct>> {
+				if !matches!(
+					Eliminate::Contract::Language::Of::Fn(At),
+					Some(Eliminate::Contract::Language::Enum::Rust)
+				) {
+					return Ok(Vec::new());
+				}
 
-			crate::Derive::Handler::Extract::Read::Join::Fn(
-				&super::super::super::Read::Fn(At)?,
-				&super::super::super::Relative::Fn(LandRoot, At),
-				&Wires,
-			)
-			.map_err(|Each| Enum::Manifest(Each.join("; ")))
-		},
-	)?;
+				crate::Derive::Handler::Extract::Read::Join::Fn(
+					&super::super::super::Read::Fn(At)?,
+					&super::super::super::Relative::Fn(LandRoot, At),
+					&Wires,
+				)
+				.map_err(|Each| Enum::Manifest(Each.join("; ")))
+			},
+		)?;
 
 	let mut Found:Vec<Record::Struct> = PerFile.into_iter().flatten().collect();
 

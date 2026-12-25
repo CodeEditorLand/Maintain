@@ -5,20 +5,21 @@
 /// is reported unresolved, and a call inside a function body is not read.
 #[test]
 fn Fn() {
-	let Text = concat!(
-		"CommandsRegistry.registerCommand('fixture.one');\n",
-		"CommandsRegistry.registerCommandAlias('fixture.alias', \
+	let Found = CommandExtract::Fn::Fn(
+		concat!(
+			"CommandsRegistry.registerCommand('fixture.one');\n",
+			"CommandsRegistry.registerCommandAlias('fixture.alias', \
 		 'fixture.one');\n",
-		"CommandsRegistry.registerCommand(dynamicId);\n",
-		"function registerNested() {\n",
-		"	CommandsRegistry.registerCommand('fixture.nested');\n",
-		"}\n",
-		"MenuRegistry.appendMenuItem(MenuId.File, { command: { id: \
+			"CommandsRegistry.registerCommand(dynamicId);\n",
+			"function registerNested() {\n",
+			"	CommandsRegistry.registerCommand('fixture.nested');\n",
+			"}\n",
+			"MenuRegistry.appendMenuItem(MenuId.File, { command: { id: \
 		 'fixture.menu' } });\n",
-	);
-
-	let Found =
-		CommandExtract::Fn::Fn(Text, "Fixture.ts").expect("the fixture parses");
+		),
+		"Fixture.ts",
+	)
+	.expect("the fixture parses");
 
 	let Ids:Vec<&str> =
 		Found.Registration.iter().map(|Each| Each.Command.as_str()).collect();

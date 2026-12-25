@@ -3,8 +3,8 @@
 //! ## Contract
 //!
 //! - `Fn(<LandRoot>, <Source>, <Macro>, <Kind>) -> Type<Vec<Event::Struct>>`:
-//!   reads the macro table through `Derive::Channel::Extract::Fn::Fn` and refuses
-//!   an empty table naming the source.
+//!   reads the macro table through `Derive::Channel::Extract::Fn::Fn` and
+//!   refuses an empty table naming the source.
 //! - Refuses an unreadable or unparsable source, or an empty table, as
 //!   `Enum::Manifest` (mechanism: `Result`).
 //! - `MUST` read the table through the syntax-aware extractor, never a regex

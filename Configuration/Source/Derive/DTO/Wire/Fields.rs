@@ -2,7 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - `Schema index`: declares `Rust_Fields`, `Rust_Variants`, `Wire_Fields`, `Wire_Variants`.
+//! - `Schema index`: declares `Rust_Fields`, `Rust_Variants`, `Wire_Fields`,
+//!   `Wire_Variants`.
 //!
 //! ## Limits
 //!

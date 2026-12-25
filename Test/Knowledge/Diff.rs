@@ -2,11 +2,11 @@
 //!
 //! ## Contract
 //!
-//! - `Extract::Derive::Fn::Fn(<Text>, "linesDiffComputers.ts")`: returns `getLegacy`,
-//!   `getDefault`, `getAdvancedExternal`, `getAdvancedWasm` in source order,
-//!   each with expression `Arrow`.
-//! - `Extract::Derive::Receipt::Fn(<Text>, "linesDiffComputers.ts")`: counts 4 candidates,
-//!   4 recognized and 0 unsupported.
+//! - `Extract::Derive::Fn::Fn(<Text>, "linesDiffComputers.ts")`: returns
+//!   `getLegacy`, `getDefault`, `getAdvancedExternal`, `getAdvancedWasm` in
+//!   source order, each with expression `Arrow`.
+//! - `Extract::Derive::Receipt::Fn(<Text>, "linesDiffComputers.ts")`: counts 4
+//!   candidates, 4 recognized and 0 unsupported.
 //!
 //! ## Limits
 //!

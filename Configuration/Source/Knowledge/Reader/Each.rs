@@ -2,8 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(&Type, Table) -> Result::Type<Vec<(String, Vec<u8>)>>`: reads every key
-//!   and bytes in a table through the read-only handle.
+//! - `Fn(&Type, Table) -> Result::Type<Vec<(String, Vec<u8>)>>`: reads every
+//!   key and bytes in a table through the read-only handle.
 //!
 //! ## Limits
 //!

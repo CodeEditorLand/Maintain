@@ -17,8 +17,8 @@
 //!   sequence (mechanism: enumeration index in `Fn`).
 //! - `MUST` read only the outer `match` on `MethodName` (mechanism: `Find`).
 //! - Refuses a missing dispatcher `Fn`, a missing `Try!` sequence, a missing
-//!   `Matches::Fn` or `CreateEffect::Fn`, an unreadable or unparseable file, and
-//!   a pool error (mechanism: `Result<_, Vec<String>>`).
+//!   `Matches::Fn` or `CreateEffect::Fn`, an unreadable or unparseable file,
+//!   and a pool error (mechanism: `Result<_, Vec<String>>`).
 //!
 //! ## Limits
 //!

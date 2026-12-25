@@ -6,7 +6,8 @@
 //!   operation in order, return the names that changed, and propagate the first
 //!   failure naming its operation.
 //! - `MUST` keep the list in one place; `Build::Driver::Derive::Fn` and
-//!   `Gate::Check::Surface::Codegen_Check::Fn` both call this (mechanism: one `Operations` const).
+//!   `Gate::Check::Surface::Codegen_Check::Fn` both call this (mechanism: one
+//!   `Operations` const).
 //!
 //! ## Limits
 //!

@@ -2,8 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - Declares the `Analysis` children of `Derive`: `Discard`, `Editor`,
-//!   `Diff`, `Table` and `Track`; each is read from `Derive/<Child>.rs`.
+//! - Declares the `Analysis` children of `Derive`: `Discard`, `Editor`, `Diff`,
+//!   `Table` and `Track`; each is read from `Derive/<Child>.rs`.
 //!
 //! ## Limits
 //!

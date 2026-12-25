@@ -4,9 +4,10 @@
 //!
 //! - `Fn(At, Text, Producer, DryRun, Store) -> Type<Struct>`: build the `Write`
 //!   effect for `Text` at `At` and apply it through `Apply`, so the single
-//!   Eliminate stage stamps provenance, gates `.ts` through `Eliminate::Stage::Emit::Form::Fn`,
-//!   gates `.mts`/`.cts` through `Table::Validate_At` and `.tsx` through
-//!   `TypeCheck::Gate`, and compares bytes.
+//!   Eliminate stage stamps provenance, gates `.ts` through
+//!   `Eliminate::Stage::Emit::Form::Fn`, gates `.mts`/`.cts` through
+//!   `Table::Validate_At` and `.tsx` through `TypeCheck::Gate`, and compares
+//!   bytes.
 //! - `MUST` carry only the path and the change answer (mechanism: two-field
 //!   `Struct`).
 //! - Refuses an invalid effect, parse or write refusal as `Enum::Manifest`.
@@ -43,10 +44,7 @@ pub fn Fn(
 
 	let Outcome = super::Apply::Fn(&Effect, DryRun, Store)?;
 
-	Ok(super::Struct::Struct {
-		Path:At.to_path_buf(),
-		Changed:Outcome.Changed,
-	})
+	Ok(super::Struct::Struct { Path:At.to_path_buf(), Changed:Outcome.Changed })
 }
 
 use std::path::Path;

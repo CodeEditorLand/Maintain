@@ -2,7 +2,9 @@
 //!
 //! ## Contract
 //!
-//! - `Schema index`: declares `DiscoveredGeneratorsAreRegisteredOnce`, `LedgerDeclaresOwnersAndGenerators`, `OutputPathsHaveOneProducer`, `ProvenanceHeadersMatchProducer`.
+//! - `Schema index`: declares `DiscoveredGeneratorsAreRegisteredOnce`,
+//!   `LedgerDeclaresOwnersAndGenerators`, `OutputPathsHaveOneProducer`,
+//!   `ProvenanceHeadersMatchProducer`.
 //!
 //! ## Limits
 //!

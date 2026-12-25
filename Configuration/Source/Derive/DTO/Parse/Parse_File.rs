@@ -6,7 +6,8 @@
 //!
 //! ## Limits
 //!
-//! - One leaf of `Derive::DTO::Parse`; the parent module owns the shared contract.
+//! - One leaf of `Derive::DTO::Parse`; the parent module owns the shared
+//!   contract.
 
 /// Parse one Rust source file into the current family item list.
 pub(crate) fn Fn(
@@ -88,10 +89,8 @@ pub(crate) fn Fn(
 								)
 							});
 
-						let Raw = Raw_Type_Of(&Field.ty);
-
 						let (Type, Optional, Nullable) = Unwrap_Option(
-							Raw,
+							Raw_Type_Of(&Field.ty),
 							Field_Serde.Skip_Serializing_If.as_deref(),
 						);
 
@@ -151,21 +150,19 @@ pub(crate) fn Fn(
 							)
 						});
 
-					let Payload = match &Variant.fields {
-						Fields::Unnamed(Unnamed) => {
-							Unnamed
-								.unnamed
-								.first()
-								.map(|Each| Raw_Type_Of(&Each.ty))
-						},
-
-						_ => None,
-					};
-
 					Variants.push(Raw_Variant {
 						Name:Rust_Name,
 						Wire_Name,
-						Payload,
+						Payload:match &Variant.fields {
+							Fields::Unnamed(Unnamed) => {
+								Unnamed
+									.unnamed
+									.first()
+									.map(|Each| Raw_Type_Of(&Each.ty))
+							},
+
+							_ => None,
+						},
 					});
 				}
 
@@ -198,8 +195,6 @@ pub(crate) fn Fn(
 				Next.push(Name.clone());
 
 				if let Some((_, Content)) = &Mod.content {
-					let Next_Dir = Dir.join(&Name);
-
 					for Child in Content {
 						match Child {
 							Item::Struct(Struct) => {
@@ -244,11 +239,9 @@ pub(crate) fn Fn(
 												)
 											});
 
-										let Raw = Raw_Type_Of(&Field.ty);
-
 										let (Type, Optional, Nullable) =
 											Unwrap_Option(
-												Raw,
+												Raw_Type_Of(&Field.ty),
 												Field_Serde
 													.Skip_Serializing_If
 													.as_deref(),
@@ -315,20 +308,20 @@ pub(crate) fn Fn(
 											)
 										});
 
-									let Payload = match &Variant.fields {
-										Fields::Unnamed(Unnamed) => {
-											Unnamed.unnamed.first().map(
-												|Each| Raw_Type_Of(&Each.ty),
-											)
-										},
-
-										_ => None,
-									};
-
 									Variants.push(Raw_Variant {
 										Name:Rust_Name,
 										Wire_Name,
-										Payload,
+										Payload:match &Variant.fields {
+											Fields::Unnamed(Unnamed) => {
+												Unnamed.unnamed.first().map(
+													|Each| {
+														Raw_Type_Of(&Each.ty)
+													},
+												)
+											},
+
+											_ => None,
+										},
 									});
 								}
 
@@ -346,15 +339,15 @@ pub(crate) fn Fn(
 							},
 
 							Item::Macro(Macro) => {
-								let Last = Macro
+								if Macro
 									.mac
 									.path
 									.segments
 									.last()
 									.map(|Each| Each.ident.to_string())
-									.unwrap_or_default();
-
-								if Last != "DefineTargets" {
+									.unwrap_or_default()
+									!= "DefineTargets"
+								{
 									continue;
 								}
 
@@ -399,7 +392,7 @@ pub(crate) fn Fn(
 						}
 					}
 
-					let _ = Next_Dir;
+					let _ = Dir.join(&Name);
 				} else {
 					let Path_Attribute = Mod.attrs.iter().find_map(|Attr| {
 						if !Attr.path().is_ident("path") {
@@ -407,14 +400,20 @@ pub(crate) fn Fn(
 						}
 
 						match &Attr.meta {
-							syn::Meta::NameValue(Value) => match &Value.value {
-								syn::Expr::Lit(Expr) => match &Expr.lit {
-									Lit::Str(Text) => Some(Text.value()),
+							syn::Meta::NameValue(Value) => {
+								match &Value.value {
+									syn::Expr::Lit(Expr) => {
+										match &Expr.lit {
+											Lit::Str(Text) => {
+												Some(Text.value())
+											},
+
+											_ => None,
+										}
+									},
 
 									_ => None,
-								},
-
-								_ => None,
+								}
 							},
 
 							_ => None,
@@ -461,8 +460,7 @@ pub(crate) fn Fn(
 					} else {
 						let Candidate_File = Dir.join(format!("{Name}.rs"));
 
-						let Candidate_Mod =
-							Dir.join(&Name).join("mod.rs");
+						let Candidate_Mod = Dir.join(&Name).join("mod.rs");
 
 						let Next_Dir = Dir.join(&Name);
 
@@ -513,28 +511,26 @@ use syn::{
 	parse::Parser as _,
 };
 
-use crate::Derive::DTO::Manifest::Family::Struct as Family;
-
-use crate::Derive::DTO::Model::Item_Kind::Enum as Item_Kind;
-
-use crate::Derive::DTO::Parse::Parse_Serde::Fn as Parse_Serde;
-
-use crate::Derive::DTO::Wire::Name::Wire_Field::Fn as Wire_Field;
-
-use crate::Derive::DTO::Wire::Name::Wire_Variant::Fn as Wire_Variant;
-
-use crate::Derive::DTO::Resolve::Raw_Type_Of::Fn as Raw_Type_Of;
-
-use crate::Derive::DTO::Raw::Raw_Field::Struct as Raw_Field;
-
-use crate::Derive::DTO::Raw::Raw_Variant::Struct as Raw_Variant;
-
-use crate::Derive::DTO::Raw::Raw_Item::Struct as Raw_Item;
-
-use crate::Derive::DTO::Parse::Is_Test::Fn as Is_Test;
-
-use crate::Derive::DTO::Parse::Flatten_Use_Tree::Fn as Flatten_Use_Tree;
-
-use crate::Derive::DTO::Parse::Macro_Wire_Variants::Fn as Macro_Wire_Variants;
-
-use crate::Derive::DTO::Resolve::Unwrap_Option::Fn as Unwrap_Option;
+use crate::Derive::DTO::{
+	Manifest::Family::Struct as Family,
+	Model::Item_Kind::Enum as Item_Kind,
+	Parse::{
+		Flatten_Use_Tree::Fn as Flatten_Use_Tree,
+		Is_Test::Fn as Is_Test,
+		Macro_Wire_Variants::Fn as Macro_Wire_Variants,
+		Parse_Serde::Fn as Parse_Serde,
+	},
+	Raw::{
+		Raw_Field::Struct as Raw_Field,
+		Raw_Item::Struct as Raw_Item,
+		Raw_Variant::Struct as Raw_Variant,
+	},
+	Resolve::{
+		Raw_Type_Of::Fn as Raw_Type_Of,
+		Unwrap_Option::Fn as Unwrap_Option,
+	},
+	Wire::Name::{
+		Wire_Field::Fn as Wire_Field,
+		Wire_Variant::Fn as Wire_Variant,
+	},
+};

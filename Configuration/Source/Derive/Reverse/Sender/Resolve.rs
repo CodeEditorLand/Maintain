@@ -18,8 +18,8 @@
 //! - Does not parse Rust; it reads the comment-stripped text with the scan
 //!   patterns.
 //!
-//! Because: the sender scan resolves keys from literals, `format!` templates and
-//! vocabulary constants through one set of expression helpers.
+//! Because: the sender scan resolves keys from literals, `format!` templates
+//! and vocabulary constants through one set of expression helpers.
 
 #[path = "Resolve/Add.rs"]
 pub mod Add;

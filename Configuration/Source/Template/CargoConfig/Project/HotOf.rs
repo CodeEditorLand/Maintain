@@ -4,8 +4,10 @@
 pub(in crate::Template::CargoConfig) fn Fn(
 	Existing:&str,
 ) -> Result<Option<String>, String> {
-	let ExistingDocument =
-		super::super::Compose::Parse::Fn(Existing, "existing .cargo/config.toml")?;
+	let ExistingDocument = super::super::Compose::Parse::Fn(
+		Existing,
+		"existing .cargo/config.toml",
+	)?;
 
 	let Some(Packages) = ExistingDocument
 		.get("profile")

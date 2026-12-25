@@ -2,9 +2,9 @@
 //!
 //! ## Contract
 //!
-//! - `Fn()`: parse `Run::Setup::Argument::Struct` from the process arguments, call
-//!   `Run::Lifecycle::Process::Orchestrate::Fn`, report success, or log the failure and
-//!   exit with status 1.
+//! - `Fn()`: parse `Run::Setup::Argument::Struct` from the process arguments,
+//!   call `Run::Lifecycle::Process::Orchestrate::Fn`, report success, or log
+//!   the failure and exit with status 1.
 //! - `MUST` exit with status 1 when orchestration returns `Err`.
 //!
 //! ## Limits

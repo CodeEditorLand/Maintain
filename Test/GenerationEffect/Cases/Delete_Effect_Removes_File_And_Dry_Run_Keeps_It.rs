@@ -18,15 +18,14 @@ fn Fn() {
 
 	assert!(At.exists(), "a dry run must not delete the file");
 
-	let Real = Emit::Apply::Fn(&Effect, false, None).expect("delete");
-
-	assert!(Real.Changed);
+	assert!(Emit::Apply::Fn(&Effect, false, None).expect("delete").Changed);
 
 	assert!(!At.exists(), "the real delete removes the file");
 
-	let Again = Emit::Apply::Fn(&Effect, false, None).expect("delete again");
-
-	assert!(!Again.Changed, "a missing file reports unchanged");
+	assert!(
+		!Emit::Apply::Fn(&Effect, false, None).expect("delete again").Changed,
+		"a missing file reports unchanged"
+	);
 }
 
 use LibraryMaintain::Codegen::Engine::Emit;

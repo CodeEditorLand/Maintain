@@ -11,7 +11,8 @@ fn Fn() {
 
 	crate::Support::Receipt::Fn(&Each, &["A"]);
 
-	std::fs::remove_file(Each.join(crate::Config::Artifact::Const)).expect("the artifact is removed");
+	std::fs::remove_file(Each.join(crate::Config::Artifact::Const))
+		.expect("the artifact is removed");
 
 	let Report = Reconcile::Fn::Fn(&Each).expect("the pair reconciles");
 
@@ -25,5 +26,12 @@ fn Fn() {
 use std::path::{Path, PathBuf};
 
 use Identity::{Digest, Profile};
-use LibraryMaintain::Knowledge::{Database, Export, Reader, Reconcile, Record, Scope};
+use LibraryMaintain::Knowledge::{
+	Database,
+	Export,
+	Reader,
+	Reconcile,
+	Record,
+	Scope,
+};
 use Tabular::Storage::Table;

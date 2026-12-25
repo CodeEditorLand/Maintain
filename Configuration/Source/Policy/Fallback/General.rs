@@ -13,4 +13,3 @@ pub mod Manager;
 pub mod Mode;
 
 pub mod Version;
-

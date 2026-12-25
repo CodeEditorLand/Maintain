@@ -2,7 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - `Schema index`: declares `DriftedArtifact`, `ReplaceRemovesStaleRecords`, `UnverifiedArtifact`.
+//! - `Schema index`: declares `DriftedArtifact`, `ReplaceRemovesStaleRecords`,
+//!   `UnverifiedArtifact`.
 //!
 //! ## Limits
 //!

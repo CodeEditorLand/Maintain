@@ -6,7 +6,8 @@
 //!
 //! ## Limits
 //!
-//! - One leaf of `Manifest::Cargo::Scan`; the parent module owns the shared contract.
+//! - One leaf of `Manifest::Cargo::Scan`; the parent module owns the shared
+//!   contract.
 
 /// Whether entries under `Section` are dependency declarations.
 pub fn Fn(Section:&str) -> bool {

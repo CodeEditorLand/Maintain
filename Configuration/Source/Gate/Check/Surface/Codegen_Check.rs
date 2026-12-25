@@ -2,11 +2,13 @@
 //!
 //! ## Contract
 //!
-//! - `Fn`: `Maintain Codegen --Check` for every generator (R19): the committed trees
+//! - `Fn`: `Maintain Codegen --Check` for every generator (R19): the committed
+//!   trees
 //!
 //! ## Limits
 //!
-//! - One leaf of `Gate::Check::Surface`; the parent module owns the shared contract.
+//! - One leaf of `Gate::Check::Surface`; the parent module owns the shared
+//!   contract.
 
 /// `Maintain Codegen --Check` for every generator (R19): the committed trees
 /// must be what the generator would write.

@@ -11,8 +11,8 @@
 //!   `Assets::Tag::Const`, remove any existing `Assets::Name::Const` container,
 //!   run the compose stack and verify the container stays up.
 //! - `MUST` overwrite a generated file only when its bytes differ (mechanism:
-//!   `Runtime::Project::Fn` returns the changed flag, mapped to `Word::Write` or
-//!   `Word::Skipped`).
+//!   `Runtime::Project::Fn` returns the changed flag, mapped to `Word::Write`
+//!   or `Word::Skipped`).
 //! - `MUST` read the port from the Dockerfile's `EXPOSE` line (mechanism:
 //!   `Port::Fn` scans `Dockerfile.lines()` and errors when none is found).
 //! - Refuses a missing container crate directory, a failed `docker build`, a

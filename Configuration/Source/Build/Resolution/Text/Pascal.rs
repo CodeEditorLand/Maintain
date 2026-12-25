@@ -36,7 +36,6 @@ pub fn Fn(Text:&str) -> String {
 /// inner-word casing changes.
 #[cfg(test)]
 mod Tests {
-
 	/// Asserts kebab-case segments become PascalCase words.
 	#[test]
 	fn test_kebab_case() {

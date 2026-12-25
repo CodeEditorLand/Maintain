@@ -6,7 +6,8 @@
 //!
 //! ## Limits
 //!
-//! - One leaf of `Derive::Handler::Extract::Read`; the parent module owns the shared contract.
+//! - One leaf of `Derive::Handler::Extract::Read`; the parent module owns the
+//!   shared contract.
 
 /// The `::`-joined module path of a file under the ARRT handler tree.
 pub(crate) fn Fn(Path:&str) -> Option<String> {

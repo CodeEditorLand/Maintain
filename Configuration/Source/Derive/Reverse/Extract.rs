@@ -2,8 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(Text:&str, Path:&str) -> Result<Policy::Struct::Struct, Vec<String>>`: read
-//!   each `export const <Name>: <type> = <JSON>;` authored value of
+//! - `Fn(Text:&str, Path:&str) -> Result<Policy::Struct::Struct, Vec<String>>`:
+//!   read each `export const <Name>: <type> = <JSON>;` authored value of
 //!   `ReversePolicy.ts`: `RouteKeyGroups` (the keys with no sender witness and
 //!   their reasons), `RouteBindings` (authored `Shape`/`Proxy` targets and
 //!   reasons), `RouteKindOverrides` (authored route kinds and reasons),

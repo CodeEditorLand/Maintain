@@ -22,29 +22,38 @@ pub fn Fn(Rows:&[Row]) -> Type<String> {
 		}
 	}
 
-	let ChannelMembers:Vec<(String, Value)> = Order
-		.iter()
-		.map(|Channel| {
-			let EventMembers:Vec<(String, Value)> = Rows
+	let Patches:[(String, Value); 1] = [(
+		"ChannelEventRows".to_string(),
+		Value::Object({
+			let Eliminated:Vec<(String, Value)> = Order
 				.iter()
-				.filter(|Each| Each.Channel == *Channel)
-				.map(|Each| {
+				.map(|Channel| {
 					(
-						Each.Event.clone(),
-						Value::Object(vec![(
-							"Channel".to_string(),
-							Value::String(Each.Wire.clone()),
-						)]),
+						(*Channel).to_string(),
+						Value::Object({
+							let Eliminated:Vec<(String, Value)> = Rows
+								.iter()
+								.filter(|Each| Each.Channel == *Channel)
+								.map(|Each| {
+									(
+										Each.Event.clone(),
+										Value::Object(vec![(
+											"Channel".to_string(),
+											Value::String(Each.Wire.clone()),
+										)]),
+									)
+								})
+								.collect();
+
+							Eliminated
+						}),
 					)
 				})
 				.collect();
 
-			((*Channel).to_string(), Value::Object(EventMembers))
-		})
-		.collect();
-
-	let Patches:[(String, Value); 1] =
-		[("ChannelEventRows".to_string(), Value::Object(ChannelMembers))];
+			Eliminated
+		}),
+	)];
 
 	let Rendered = Run::Fn(super::Constants::Template::Const, &Patches)
 		.map_err(|Each| Enum::Manifest(format!("ChannelEvent: {Each}")))?;
@@ -52,11 +61,7 @@ pub fn Fn(Rows:&[Row]) -> Type<String> {
 	crate::Codegen::Engine::Table::Validate::Fn("ChannelEvent", &Rendered)
 }
 
-use Syntactic::TypeScript::{
-	Machine::Entry::Run,
-	Model::Value::Enum as Value,
-};
+use Syntactic::TypeScript::{Machine::Entry::Run, Model::Value::Enum as Value};
 
 use crate::Runtime::Error::{Enum, Result::Type};
-
 use super::Row::Struct as Row;

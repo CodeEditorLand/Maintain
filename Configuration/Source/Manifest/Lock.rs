@@ -20,8 +20,8 @@
 //! Because: a manifest states what a crate allows, while the lock states what
 //! the solver chose.
 //!
-//! Implementation detail: `LockFile::Const`, `Field::Fn`, `Newer::Fn` and `Numbers::Fn` are used
-//! by `Fn` alone.
+//! Implementation detail: `LockFile::Const`, `Field::Fn`, `Newer::Fn` and
+//! `Numbers::Fn` are used by `Fn` alone.
 
 mod LockFile;
 
@@ -72,7 +72,9 @@ pub fn Fn(LandRoot:&Path) -> Type<BBTreeMap<String, String>> {
 				}
 
 				let Better = match Out.get(&Name) {
-					Some(Previous) => crate::Manifest::Lock::Newer::Fn(&Found, Previous),
+					Some(Previous) => {
+						crate::Manifest::Lock::Newer::Fn(&Found, Previous)
+					},
 
 					None => true,
 				};

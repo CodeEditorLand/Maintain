@@ -30,20 +30,42 @@ fn Fn() {
 
 	Store
 		.Replace(
-			&[Table::Structure::Record::Operation::Const, Table::Foundation::Identity::Metadata::Const],
 			&[
-				(Table::Foundation::Identity::Metadata::Const, Table::Foundation::Identity::MetadataKey::Const, MetadataBytes.as_slice()),
-				(Table::Structure::Record::Operation::Const, "key:A", crate::Support::Bytes::Fn("A").as_slice()),
+				Table::Structure::Record::Operation::Const,
+				Table::Foundation::Identity::Metadata::Const,
+			],
+			&[
+				(
+					Table::Foundation::Identity::Metadata::Const,
+					Table::Foundation::Identity::MetadataKey::Const,
+					MetadataBytes.as_slice(),
+				),
+				(
+					Table::Structure::Record::Operation::Const,
+					"key:A",
+					crate::Support::Bytes::Fn("A").as_slice(),
+				),
 			],
 		)
 		.expect("the first plan is published");
 
 	Store
 		.Replace(
-			&[Table::Structure::Record::Operation::Const, Table::Foundation::Identity::Metadata::Const],
 			&[
-				(Table::Foundation::Identity::Metadata::Const, Table::Foundation::Identity::MetadataKey::Const, MetadataBytes.as_slice()),
-				(Table::Structure::Record::Operation::Const, "key:B", crate::Support::Bytes::Fn("B").as_slice()),
+				Table::Structure::Record::Operation::Const,
+				Table::Foundation::Identity::Metadata::Const,
+			],
+			&[
+				(
+					Table::Foundation::Identity::Metadata::Const,
+					Table::Foundation::Identity::MetadataKey::Const,
+					MetadataBytes.as_slice(),
+				),
+				(
+					Table::Structure::Record::Operation::Const,
+					"key:B",
+					crate::Support::Bytes::Fn("B").as_slice(),
+				),
 			],
 		)
 		.expect("the second plan is published");
@@ -66,5 +88,12 @@ fn Fn() {
 use std::path::{Path, PathBuf};
 
 use Identity::{Digest, Profile};
-use LibraryMaintain::Knowledge::{Database, Export, Reader, Reconcile, Record, Scope};
+use LibraryMaintain::Knowledge::{
+	Database,
+	Export,
+	Reader,
+	Reconcile,
+	Record,
+	Scope,
+};
 use Tabular::Storage::Table;

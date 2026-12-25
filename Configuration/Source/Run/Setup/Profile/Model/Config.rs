@@ -16,8 +16,8 @@
 //! - Does not validate the port or resolve profile inheritance; it is the
 //!   deserialized shape only.
 //!
-//! Implementation detail: `True::Fn` and `ReloadPort::Fn` are the two serde defaults
-//! this struct's own fields read, and no other definition calls them.
+//! Implementation detail: `True::Fn` and `ReloadPort::Fn` are the two serde
+//! defaults this struct's own fields read, and no other definition calls them.
 
 pub mod ReloadPort;
 

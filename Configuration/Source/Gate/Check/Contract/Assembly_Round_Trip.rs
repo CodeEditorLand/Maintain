@@ -6,7 +6,8 @@
 //!
 //! ## Limits
 //!
-//! - One leaf of `Gate::Check::Contract`; the parent module owns the shared contract.
+//! - One leaf of `Gate::Check::Contract`; the parent module owns the shared
+//!   contract.
 
 /// Round-trip the assembly declaration through text and require equal
 /// normalised form and digest.

@@ -2,7 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - `Schema index`: declares `HandlerEntry`, `Registry`, `RestProxyRow`, `RestSurfaceRow`, `ReverseRow`, `SkyChannelRow`.
+//! - `Schema index`: declares `HandlerEntry`, `Registry`, `RestProxyRow`,
+//!   `RestSurfaceRow`, `ReverseRow`, `SkyChannelRow`.
 //!
 //! ## Limits
 //!

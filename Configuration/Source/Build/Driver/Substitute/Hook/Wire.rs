@@ -30,11 +30,12 @@ pub(crate) fn Fn(Context:&Context) -> Result<Outcome, String> {
 	)
 	.map_err(|Cause| format!("wire refused: services unreadable: {Cause}"))?;
 
-	let Reached:Vec<String> = Store::Contract::Channel::Reach::Fn(&Channels, &Services)
-		.into_iter()
-		.filter(|(_, Service)| Service == &Context.Service)
-		.map(|(Channel, _)| Channel)
-		.collect();
+	let Reached:Vec<String> =
+		Store::Contract::Channel::Reach::Fn(&Channels, &Services)
+			.into_iter()
+			.filter(|(_, Service)| Service == &Context.Service)
+			.map(|(Channel, _)| Channel)
+			.collect();
 
 	let (Text, Command, Gate) = match Reached.is_empty() {
 		false => {
@@ -44,14 +45,16 @@ pub(crate) fn Fn(Context:&Context) -> Result<Outcome, String> {
 
 			Header.Line(&format!("// wire for {}", Context.Service));
 
-			let Text = Hosted::Code::Pretty::Fn(
-				quote! {
-					pub const CHANNELS: &[&str] = &[#(#Reached),*];
-				},
-				&Header.Finish(),
-			);
-
-			(Text, "Channel::Reach", "channel reach present")
+			(
+				Hosted::Code::Pretty::Fn(
+					quote! {
+						pub const CHANNELS: &[&str] = &[#(#Reached),*];
+					},
+					&Header.Finish(),
+				),
+				"Channel::Reach",
+				"channel reach present",
+			)
 		},
 
 		true => {
@@ -92,16 +95,18 @@ pub(crate) fn Fn(Context:&Context) -> Result<Outcome, String> {
 				let Count_Literal =
 					proc_macro2::Literal::usize_unsuffixed(Node_Consumers);
 
-				let Text = Hosted::Code::Pretty::Fn(
-					quote! {
-						pub const MODE: &str = "in-process";
+				(
+					Hosted::Code::Pretty::Fn(
+						quote! {
+							pub const MODE: &str = "in-process";
 
-						pub const CONSUMERS: usize = #Count_Literal;
-					},
-					&Header.Finish(),
-				);
-
-				(Text, "Consumer::Node", "node consumers present")
+							pub const CONSUMERS: usize = #Count_Literal;
+						},
+						&Header.Finish(),
+					),
+					"Consumer::Node",
+					"node consumers present",
+				)
 			} else {
 				return Err(format!(
 					"wire refused: no channel reaches service `{}`",
@@ -144,24 +149,37 @@ pub(crate) fn Fn(Context:&Context) -> Result<Outcome, String> {
 }
 
 use std::path::PathBuf;
+
 use bbtree::unsync::BBTreeMap;
 use quote::quote;
-use crate::Build::Driver::Procedure::{Handler::Type as Handler, Outcome::Struct as Outcome};
 
+use crate::Build::Driver::{
+	Procedure::{Handler::Type as Handler, Outcome::Struct as Outcome},
+	Substitute::{
+		Contract::{
+			Context::Struct as Context,
+			Modifiers::Const as Modifiers,
+			Producer::Const as Producer,
+		},
+		Hook::{
+			Contract::Fn as Contract,
+			Lower::Fn as Lower,
+			Resolve::Fn as Resolve,
+			Settle::Fn as Settle,
+			Verify::Fn as Verify,
+		},
+		Pipeline::{
+			CLI::Fn as CLI,
+			Handler_For::Fn as Handler_For,
+			Run::Fn as Run,
+		},
+		Render::{
+			Ident::Fn as Ident,
+			Member_Name::Fn as Member_Name,
+			Rust_Type::Fn as Rust_Type,
+			Visible::Fn as Visible,
+			Write_Contract::Fn as Write_Contract,
+		},
+	},
+};
 use self::Fn as Wire;
-use crate::Build::Driver::Substitute::Contract::Producer::Const as Producer;
-use crate::Build::Driver::Substitute::Contract::Context::Struct as Context;
-use crate::Build::Driver::Substitute::Hook::Resolve::Fn as Resolve;
-use crate::Build::Driver::Substitute::Render::Rust_Type::Fn as Rust_Type;
-use crate::Build::Driver::Substitute::Render::Ident::Fn as Ident;
-use crate::Build::Driver::Substitute::Render::Write_Contract::Fn as Write_Contract;
-use crate::Build::Driver::Substitute::Contract::Modifiers::Const as Modifiers;
-use crate::Build::Driver::Substitute::Render::Member_Name::Fn as Member_Name;
-use crate::Build::Driver::Substitute::Render::Visible::Fn as Visible;
-use crate::Build::Driver::Substitute::Hook::Contract::Fn as Contract;
-use crate::Build::Driver::Substitute::Hook::Lower::Fn as Lower;
-use crate::Build::Driver::Substitute::Hook::Verify::Fn as Verify;
-use crate::Build::Driver::Substitute::Hook::Settle::Fn as Settle;
-use crate::Build::Driver::Substitute::Pipeline::Handler_For::Fn as Handler_For;
-use crate::Build::Driver::Substitute::Pipeline::Run::Fn as Run;
-use crate::Build::Driver::Substitute::Pipeline::CLI::Fn as CLI;

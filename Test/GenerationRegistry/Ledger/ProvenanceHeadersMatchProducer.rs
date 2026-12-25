@@ -3,8 +3,10 @@
 /// Generated code and markdown carry the producer banner.
 #[test]
 fn Fn() {
-	Gate::Generation::At::Generation_Provenance_Check_At::Fn(&crate::Support::RepoRoot::Fn())
-		.expect("every generated output carries its producer banner");
+	Gate::Generation::At::Generation_Provenance_Check_At::Fn(
+		&crate::Support::RepoRoot::Fn(),
+	)
+	.expect("every generated output carries its producer banner");
 }
 
 use std::{

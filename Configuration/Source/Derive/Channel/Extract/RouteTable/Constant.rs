@@ -41,9 +41,11 @@ pub(super) fn Fn(
 		return Ok(super::Const::Fn(SubItems, "Const").cloned());
 	}
 
-	let Relative = super::PathAttr::Fn(Module).unwrap_or_else(|| format!("{Name}.rs"));
+	let Relative =
+		super::PathAttr::Fn(Module).unwrap_or_else(|| format!("{Name}.rs"));
 
-	let Relative = Directory.join(&Relative).to_string_lossy().replace('\\', "/");
+	let Relative =
+		Directory.join(&Relative).to_string_lossy().replace('\\', "/");
 
 	let Parsed = super::ParseModule::Fn(LandRoot, &Relative)?;
 

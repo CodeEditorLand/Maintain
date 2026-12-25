@@ -2,8 +2,6 @@
 
 #[test]
 fn Fn() {
-	let Source = "export const All = null;\n";
-
 	let Value = Value::Object(vec![
 		("Text".to_string(), Value::String("x".to_string())),
 		("Count".to_string(), Value::Number(7.0)),
@@ -20,7 +18,7 @@ fn Fn() {
 
 	let Patches = [("All".to_string(), Value)];
 
-	let Output = Run(Source, &Patches)
+	let Output = Run("export const All = null;\n", &Patches)
 		.expect("every value kind round-trips through OXC");
 
 	assert!(

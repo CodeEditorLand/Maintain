@@ -77,7 +77,8 @@ fn Fn() {
 
 	Fixture.Service = String::from("terminalService@vs/terminal.ts");
 
-	let Handler = Substitute::Pipeline::Handler_For::Fn("wire").expect("wire handler");
+	let Handler =
+		Substitute::Pipeline::Handler_For::Fn("wire").expect("wire handler");
 
 	let Outcome = Handler(&Fixture).expect("renders the wire note");
 

@@ -2,7 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - Category router: declares the external program passes of the format pass leaves.
+//! - Category router: declares the external program passes of the format pass
+//!   leaves.
 //!
 //! ## Limits
 //!
@@ -15,4 +16,3 @@ pub mod Rust;
 pub mod Shell;
 
 pub mod TypeScript;
-

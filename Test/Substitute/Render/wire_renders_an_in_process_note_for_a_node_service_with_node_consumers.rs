@@ -43,7 +43,8 @@ fn Fn() {
 		Type:String::new(),
 	};
 
-	Store::Contract::Service::Write(&Knowledge, &[Service]).expect("writes the service");
+	Store::Contract::Service::Write(&Knowledge, &[Service])
+		.expect("writes the service");
 
 	let Key = "agentHostStateManager@vs/agentHostStateManager.ts";
 
@@ -84,7 +85,8 @@ fn Fn() {
 
 	Fixture.Side = String::from("node");
 
-	let Handler = Substitute::Pipeline::Handler_For::Fn("wire").expect("wire handler");
+	let Handler =
+		Substitute::Pipeline::Handler_For::Fn("wire").expect("wire handler");
 
 	let Outcome = Handler(&Fixture).expect("renders the in-process wire note");
 

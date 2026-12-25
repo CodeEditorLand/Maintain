@@ -6,8 +6,8 @@
 //!
 //! ## Limits
 //!
-//! - One leaf of `Derive::Relay::Record`; the parent module owns the shared contract.
-
+//! - One leaf of `Derive::Relay::Record`; the parent module owns the shared
+//!   contract.
 
 /// One table row in declaration order.
 pub struct Struct {

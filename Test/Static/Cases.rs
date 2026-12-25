@@ -2,7 +2,13 @@
 //!
 //! ## Contract
 //!
-//! - `Schema index`: declares `a_dry_run_refuses_a_store_that_fails_its_checks`, `ignoring_a_motif_records_a_decision_and_claims_it`, `proposing_advances_and_is_idempotent`, `promoting_needs_admission_and_writes_the_kind`, `splitting_sessions_is_deterministic`, `triage_ignores_every_unclaimed_motif`.
+//! - `Schema index`: declares
+//!   `a_dry_run_refuses_a_store_that_fails_its_checks`,
+//!   `ignoring_a_motif_records_a_decision_and_claims_it`,
+//!   `proposing_advances_and_is_idempotent`,
+//!   `promoting_needs_admission_and_writes_the_kind`,
+//!   `splitting_sessions_is_deterministic`,
+//!   `triage_ignores_every_unclaimed_motif`.
 //!
 //! ## Limits
 //!

@@ -4,8 +4,8 @@
 //!
 //! - `Fn(Environment:&HashMap<String, String>) -> Vec<String>`: return a
 //!   message for a missing `NODE_VERSION`, a missing `NODE_ENV`, no workbench
-//!   from `Workbench::Names::Const` set to `"true"`, and a present `LIVE_RELOAD_PORT`
-//!   that is not a non-zero `u16`.
+//!   from `Workbench::Names::Const` set to `"true"`, and a present
+//!   `LIVE_RELOAD_PORT` that is not a non-zero `u16`.
 //! - `MUST` return every message instead of printing it.
 //!
 //! ## Limits

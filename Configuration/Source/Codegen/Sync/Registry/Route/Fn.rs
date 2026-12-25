@@ -4,8 +4,8 @@
 //!
 //! - `Fn(LandRoot:&Path) -> Type<Artefact::Struct>`: read the `Route::Alias`,
 //!   `Route::Predicate`, `Route::Tier` and `Route::Swallow` constants through
-//!   `Derive::Channel::Extract::RouteTable::Fn::Fn`, render `ChannelRouteMap.ts`
-//!   and return its path and text.
+//!   `Derive::Channel::Extract::RouteTable::Fn::Fn`, render
+//!   `ChannelRouteMap.ts` and return its path and text.
 //! - `MUST` refuse empty alias, predicate, tier or swallow sets naming the
 //!   source path (mechanism: empty check mapped to `Enum::Manifest`).
 //! - `MUST NOT` write; the caller owns the dry-run and write decision
@@ -15,7 +15,8 @@
 //!
 //! - Does not resolve a channel prefix to a wire; Wind's `ChannelRoute.ts` owns
 //!   that.
-//! - Does not validate the TypeScript beyond `Codegen::Engine::Table::Validate`.
+//! - Does not validate the TypeScript beyond
+//!   `Codegen::Engine::Table::Validate`.
 
 /// Render the channel route metadata mirror as TypeScript.
 ///
@@ -34,7 +35,7 @@ pub fn Fn(LandRoot:&Path) -> Type<super::super::super::Artefact::Struct> {
 			&Text,
 			super::Constants::Source::Const,
 		)
-			.map_err(|Each| Enum::Manifest(Each.join("; ")))?;
+		.map_err(|Each| Enum::Manifest(Each.join("; ")))?;
 
 	if Aliases.is_empty()
 		|| Predicates.is_empty()

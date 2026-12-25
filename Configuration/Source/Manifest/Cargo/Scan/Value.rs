@@ -6,12 +6,15 @@
 //!
 //! ## Limits
 //!
-//! - One leaf of `Manifest::Cargo::Scan`; the parent module owns the shared contract.
+//! - One leaf of `Manifest::Cargo::Scan`; the parent module owns the shared
+//!   contract.
 
 /// The version a declaration's value names, and whether it is pinned.
 pub fn Fn(Rest:&str) -> Option<(String, bool)> {
 	let Version = match Rest.chars().next() {
-		Some(crate::Manifest::Cargo::Scan::Quote::Const) => crate::Manifest::Cargo::Scan::Quoted::Fn(Rest),
+		Some(crate::Manifest::Cargo::Scan::Quote::Const) => {
+			crate::Manifest::Cargo::Scan::Quoted::Fn(Rest)
+		},
 
 		Some('{') => crate::Manifest::Cargo::Scan::Inline::Fn(Rest),
 

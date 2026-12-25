@@ -56,5 +56,4 @@ pub fn Fn(Name:&str, Model:&Model) -> Result<String, String> {
 	super::super::Render::Fn(super::Template::Fn(Rendered))
 }
 
-use super::Model::Struct as Model;
-use super::Source::Const as Source;
+use super::{Model::Struct as Model, Source::Const as Source};

@@ -30,5 +30,7 @@ pub(crate) fn Fn(Source:&File) -> Result<Vec<String>, Vec<String>> {
 
 use syn::File;
 
-use crate::Derive::Track::Extract::Dispatcher::Collect::Fn as Collect;
-use crate::Derive::Track::Extract::Dispatcher::Function::Fn as Function;
+use crate::Derive::Track::Extract::Dispatcher::{
+	Collect::Fn as Collect,
+	Function::Fn as Function,
+};

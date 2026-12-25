@@ -48,7 +48,14 @@ pub mod Rewrite;
 pub fn Fn(Root:&Path, Whole:bool, DryRun:bool) -> Type<()> {
 	let Tree = crate::Repository::Read::Locate::Scope::Fn(Root, Whole)?;
 
-	Report::Line(Word::Branch, &[crate::Repository::Upkeep::Mirror::Rebase::Branch::Patch::Const, "onto", crate::Repository::Upkeep::Mirror::Rebase::Branch::Mirror::Const]);
+	Report::Line(
+		Word::Branch,
+		&[
+			crate::Repository::Upkeep::Mirror::Rebase::Branch::Patch::Const,
+			"onto",
+			crate::Repository::Upkeep::Mirror::Rebase::Branch::Mirror::Const,
+		],
+	);
 
 	let mut Moved = 0usize;
 
@@ -70,23 +77,37 @@ pub fn Fn(Root:&Path, Whole:bool, DryRun:bool) -> Type<()> {
 			continue
 		));
 
-		if Handle.find_branch(crate::Repository::Upkeep::Mirror::Rebase::Branch::Patch::Const, git2::BranchType::Local).is_err() {
+		if Handle
+			.find_branch(
+				crate::Repository::Upkeep::Mirror::Rebase::Branch::Patch::Const,
+				git2::BranchType::Local,
+			)
+			.is_err()
+		{
 			Skipped += 1;
 
 			continue;
 		}
 
-		let Distance = M!(Let_Some(crate::Repository::Upkeep::Mirror::Rebase::Resolve::Measure::Fn(&Handle), Distance, {
-			Missing += 1;
+		let Distance = M!(Let_Some(
+			crate::Repository::Upkeep::Mirror::Rebase::Resolve::Measure::Fn(
+				&Handle
+			),
+			Distance,
+			{
+				Missing += 1;
 
-			Report::Warn(
+				Report::Warn(
 				&Each.Path.display().to_string(),
+
 				Word::Branch,
+
 				&format!("no {} branch to bring it up to", crate::Repository::Upkeep::Mirror::Rebase::Branch::Mirror::Const),
 			);
 
-			continue;
-		}));
+				continue;
+			}
+		));
 
 		if Distance.Behind == 0 {
 			Already += 1;
@@ -101,10 +122,14 @@ pub fn Fn(Root:&Path, Whole:bool, DryRun:bool) -> Type<()> {
 
 			Report::Detail(
 				Word::Branch,
+
 				&[
 					&Each.Name,
+
 					crate::Repository::Upkeep::Mirror::Rebase::Branch::Patch::Const,
+
 					&format!("fast-forward {} commit(s)", Distance.Behind),
+
 					crate::Runtime::Report::Phase::Fn(
 						DryRun, "planned", "done",
 					),
@@ -115,7 +140,11 @@ pub fn Fn(Root:&Path, Whole:bool, DryRun:bool) -> Type<()> {
 				continue;
 			}
 
-			match crate::Repository::Upkeep::Mirror::Rebase::Rewrite::Move::Fn(&Handle, Each, Distance.Onto) {
+			match crate::Repository::Upkeep::Mirror::Rebase::Rewrite::Move::Fn(
+				&Handle,
+				Each,
+				Distance.Onto,
+			) {
 				Ok(()) => {},
 
 				Err(Why) => {
@@ -136,10 +165,14 @@ pub fn Fn(Root:&Path, Whole:bool, DryRun:bool) -> Type<()> {
 
 		Report::Detail(
 			Word::Branch,
+
 			&[
 				&Each.Name,
+
 				crate::Repository::Upkeep::Mirror::Rebase::Branch::Patch::Const,
+
 				&format!("replay {} commit(s) onto {}", Distance.Ahead, crate::Repository::Upkeep::Mirror::Rebase::Branch::Mirror::Const),
+
 				crate::Runtime::Report::Phase::Fn(DryRun, "planned", "done"),
 			],
 		);
@@ -148,7 +181,12 @@ pub fn Fn(Root:&Path, Whole:bool, DryRun:bool) -> Type<()> {
 			continue;
 		}
 
-		match crate::Repository::Upkeep::Mirror::Rebase::Rewrite::Replay::Fn(&Handle, Each, Distance.From, Distance.Onto) {
+		match crate::Repository::Upkeep::Mirror::Rebase::Rewrite::Replay::Fn(
+			&Handle,
+			Each,
+			Distance.From,
+			Distance.Onto,
+		) {
 			Ok(()) => {},
 
 			Err(Why) => {

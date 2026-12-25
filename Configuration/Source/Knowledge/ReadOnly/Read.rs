@@ -46,5 +46,4 @@ impl Type {
 use redb::{ReadableDatabase, ReadableTable, TableDefinition};
 
 use crate::Runtime::Error::{Enum, Result};
-
 use super::Type;

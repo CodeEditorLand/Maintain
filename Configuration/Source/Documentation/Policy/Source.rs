@@ -6,7 +6,8 @@
 //!
 //! ## Limits
 //!
-//! - One leaf of `Documentation::Policy`; the parent module owns the shared contract.
+//! - One leaf of `Documentation::Policy`; the parent module owns the shared
+//!   contract.
 
 /// The policy file, relative to the Land root.
 pub const Const:&str =

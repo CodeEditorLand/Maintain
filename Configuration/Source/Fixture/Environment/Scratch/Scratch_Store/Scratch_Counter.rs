@@ -2,11 +2,13 @@
 //!
 //! ## Contract
 //!
-//! - `Const`: Monotonic suffix so two poison rows (or two test threads) never share a
+//! - `Const`: Monotonic suffix so two poison rows (or two test threads) never
+//!   share a
 //!
 //! ## Limits
 //!
-//! - One leaf of `Fixture::Environment::Scratch::Scratch_Store`; the parent module owns the shared contract.
+//! - One leaf of `Fixture::Environment::Scratch::Scratch_Store`; the parent
+//!   module owns the shared contract.
 
 /// Monotonic suffix so two poison rows (or two test threads) never share a
 /// scratch directory.

@@ -43,7 +43,9 @@ pub fn Fn(
 		.into_iter()
 		.find(|Each| Each.ID == Host)
 		.ok_or_else(|| {
-			Enum::Refused(format!("no Host row `{Host}` in Store::Interface::Host"))
+			Enum::Refused(format!(
+				"no Host row `{Host}` in Store::Interface::Host"
+			))
 		})?;
 
 	let Variant = Environment.get("Variant").cloned().unwrap_or_default();
@@ -62,7 +64,10 @@ pub fn Fn(
 		false => {
 			let LandRoot = crate::Runtime::Root::Fn::Fn()?;
 
-			crate::Build::Resolution::Route::Preset::Preset_Row::Fn(&LandRoot, &Preset_Name)?
+			crate::Build::Resolution::Route::Preset::Preset_Row::Fn(
+				&LandRoot,
+				&Preset_Name,
+			)?
 		},
 	};
 
@@ -110,11 +115,15 @@ pub fn Fn(
 }
 
 use bbtree::unsync::BBTreeMap;
-use crate::Runtime::Error::{Enum, Result::Type};
 
+use crate::{
+	Build::Resolution::Host::{
+		Needed::Fn as Needed,
+		Resolution::Struct as Resolution,
+		Resource_Key::Fn as Resource_Key,
+		Server_Entry::Fn as Server_Entry,
+		Workbench_Route::Fn as Workbench_Route,
+	},
+	Runtime::Error::{Enum, Result::Type},
+};
 use self::Fn as Resolve;
-use crate::Build::Resolution::Host::Resolution::Struct as Resolution;
-use crate::Build::Resolution::Host::Resource_Key::Fn as Resource_Key;
-use crate::Build::Resolution::Host::Workbench_Route::Fn as Workbench_Route;
-use crate::Build::Resolution::Host::Server_Entry::Fn as Server_Entry;
-use crate::Build::Resolution::Host::Needed::Fn as Needed;

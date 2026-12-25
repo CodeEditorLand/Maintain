@@ -2,8 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - Declares the `Runtime` children of `Console::Dispatch::Surface`:
-//!   `Exits`, `Terminal`, `Errors`, `IPC`, `Env`; each is read from
+//! - Declares the `Runtime` children of `Console::Dispatch::Surface`: `Exits`,
+//!   `Terminal`, `Errors`, `IPC`, `Env`; each is read from
 //!   `Surface/<Child>.rs`.
 //!
 //! ## Limits

@@ -7,8 +7,8 @@
 //! - `MUST` count every entry the walk reached in `Scanned`, including the ones
 //!   the visitor refused (mechanism: `Walk::Fn::Fn` increments the counter for
 //!   every entry).
-//! - `MUST` hold `Paths` sorted and de-duplicated (mechanism: `Walk::Fn::Fn` sorts
-//!   and dedups before it builds the value).
+//! - `MUST` hold `Paths` sorted and de-duplicated (mechanism: `Walk::Fn::Fn`
+//!   sorts and dedups before it builds the value).
 //!
 //! ## Limits
 //!

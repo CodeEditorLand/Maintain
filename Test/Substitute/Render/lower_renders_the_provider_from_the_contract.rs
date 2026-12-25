@@ -16,7 +16,8 @@ fn Fn() {
 
 	Fixture.Root = Root.clone();
 
-	let Handler = Substitute::Pipeline::Handler_For::Fn("lower").expect("lower handler");
+	let Handler =
+		Substitute::Pipeline::Handler_For::Fn("lower").expect("lower handler");
 
 	let Cause = match Handler(&Fixture) {
 		Ok(_) => panic!("the contract file is absent"),

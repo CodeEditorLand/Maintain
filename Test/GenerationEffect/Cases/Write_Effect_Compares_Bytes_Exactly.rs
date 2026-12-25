@@ -32,5 +32,4 @@ fn Fn() {
 
 use LibraryMaintain::Codegen::Engine::Emit;
 
-use crate::Support::Scratch::Struct as Scratch;
-use crate::Support::Write_At::Fn as Write_At;
+use crate::Support::{Scratch::Struct as Scratch, Write_At::Fn as Write_At};

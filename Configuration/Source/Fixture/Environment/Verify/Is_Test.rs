@@ -2,11 +2,13 @@
 //!
 //! ## Contract
 //!
-//! - `Fn`: Whether a module path names a test fixture rather than product source.
+//! - `Fn`: Whether a module path names a test fixture rather than product
+//!   source.
 //!
 //! ## Limits
 //!
-//! - One leaf of `Fixture::Environment::Verify`; the parent module owns the shared contract.
+//! - One leaf of `Fixture::Environment::Verify`; the parent module owns the
+//!   shared contract.
 
 /// Whether a module path names a test fixture rather than product source.
 pub fn Fn(Module:&str) -> bool {

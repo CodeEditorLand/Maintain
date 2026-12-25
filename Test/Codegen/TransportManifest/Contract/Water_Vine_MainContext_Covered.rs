@@ -25,15 +25,15 @@ fn Fn() {
 	assert_eq!(Channels.len(), 167, "ExtHostRPC channels");
 
 	for Handler in &Water.Handlers {
-		let Methods = Water
+		let ID = format!("ExtHostRPC/{}", Handler.Shape);
+
+		if Water
 			.Methods
 			.iter()
 			.filter(|Each| Each.Shape == Handler.Shape)
-			.count();
-
-		let ID = format!("ExtHostRPC/{}", Handler.Shape);
-
-		if Methods == 0 {
+			.count()
+			== 0
+		{
 			assert!(
 				Model.Classified.iter().any(|Each| {
 					Each.Source == "WaterRPC" && Each.ID == Handler.Surface
@@ -53,21 +53,24 @@ fn Fn() {
 	let Water_Shapes:BTreeSet<String> =
 		Water.Handlers.iter().map(|Each| Each.Shape.clone()).collect();
 
-	let Vine_Shapes:BTreeSet<String> = Extract::Entry::VineShapes::Fn(&crate::Support::Root::Fn())
-		.expect("vine shapes")
-		.into_iter()
-		.collect();
+	let Vine_Shapes:BTreeSet<String> =
+		Extract::Entry::VineShapes::Fn(&crate::Support::Root::Fn())
+			.expect("vine shapes")
+			.into_iter()
+			.collect();
 
-	let Proto_Shapes:BTreeSet<String> = Extract::Entry::ProtoShapes::Fn(&crate::Support::Root::Fn())
-		.expect("proto rpcs")
-		.into_iter()
-		.collect();
+	let Proto_Shapes:BTreeSet<String> =
+		Extract::Entry::ProtoShapes::Fn(&crate::Support::Root::Fn())
+			.expect("proto rpcs")
+			.into_iter()
+			.collect();
 
 	assert_eq!(Vine_Shapes, Water_Shapes, "Vine RPC shapes equal Water RPC");
 
 	assert_eq!(Proto_Shapes, Water_Shapes, "Water.proto rpcs equal Water RPC");
 
-	let Routes = Extract::Entry::WaterRoute::Fn(&crate::Support::Root::Fn()).expect("water routes");
+	let Routes = Extract::Entry::WaterRoute::Fn(&crate::Support::Root::Fn())
+		.expect("water routes");
 
 	assert_eq!(Routes.len(), 176, "Water route rows");
 
@@ -96,9 +99,11 @@ fn Fn() {
 
 	let Main_Path = "Element/Cocoon/Configuration/Generated/MainContext.ts";
 
-	let Main =
-	Relay::Source::MainContext::Fn::Fn(&crate::Support::Read::Fn(&crate::Support::Root::Fn().join(Main_Path)), Main_Path)
-			.expect("main context");
+	let Main = Relay::Source::MainContext::Fn::Fn(
+		&crate::Support::Read::Fn(&crate::Support::Root::Fn().join(Main_Path)),
+		Main_Path,
+	)
+	.expect("main context");
 
 	assert_eq!(Main.Shapes.len(), 89, "MainContext shapes");
 

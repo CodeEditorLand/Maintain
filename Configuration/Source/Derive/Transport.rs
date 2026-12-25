@@ -2,19 +2,20 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(LandRoot:&Path) -> Type<Project::Model::Struct>`: derives one transport
-//!   manifest from the existing source tables, reusing their row types and
-//!   readers instead of a parallel hand list:
+//! - `Fn(LandRoot:&Path) -> Type<Project::Model::Struct>`: derives one
+//!   transport manifest from the existing source tables, reusing their row
+//!   types and readers instead of a parallel hand list:
 //!   - `Common::IPC::Channel::Enum::All()` (572 wires, their priority lane and
 //!     `Channel::Route`/`ChannelStub::Table` policy) and
 //!     `Common::IPC::SkyEvent::Enum::All()` (182 wires);
-//!   - the Rest fact tree through `Build::Contract::Fact::Read::Fn` (`channels`, `proxies`,
-//!     `services`, `schemas`, `surfaces`, `events`, `commands`), with the
-//!     `channels` rows resolved against `ChannelServer::CHANNELS`, the
-//!     `proxies` rows giving each reverse route its `ProxyRef`, the `schemas`
-//!     rows giving its `ShapeRef::SchemaId`, the `services`/`events` rows
-//!     giving each classified channel its service and event count, and the
-//!     `surfaces`/`commands` rows classified as inventory facts;
+//!   - the Rest fact tree through `Build::Contract::Fact::Read::Fn`
+//!     (`channels`, `proxies`, `services`, `schemas`, `surfaces`, `events`,
+//!     `commands`), with the `channels` rows resolved against
+//!     `ChannelServer::CHANNELS`, the `proxies` rows giving each reverse route
+//!     its `ProxyRef`, the `schemas` rows giving its `ShapeRef::SchemaId`, the
+//!     `services`/`events` rows giving each classified channel its service and
+//!     event count, and the `surfaces`/`commands` rows classified as inventory
+//!     facts;
 //!   - `Generated/ReverseRoutes.ts` through `Extract::Entry::Reverse::Fn` (688
 //!     rows: 347 notifications and 341 requests over 684 keys);
 //!   - `Generated/Water/RPC.rs` through `Extract::Entry::WaterRpc::Fn` (172

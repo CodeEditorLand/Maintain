@@ -6,7 +6,8 @@
 //!
 //! ## Limits
 //!
-//! - One leaf of `Fixture::Environment::Cosmetic::Command_Collector`; the parent module owns the shared contract.
+//! - One leaf of `Fixture::Environment::Cosmetic::Command_Collector`; the
+//!   parent module owns the shared contract.
 
 impl<'a> Struct<'a> {
 	/// Record one command row at the 1-based line of `Start`.

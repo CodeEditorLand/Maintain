@@ -2,7 +2,14 @@
 //!
 //! ## Contract
 //!
-//! - `Schema index`: declares `BuildIsTheVectorKey`, `CanonicalIsTheVectorBytes`, `CoverageIsInTheKey`, `EveryCaseIsADistinctBuild`, `EveryFieldMovesTheKey`, `FilesystemJoinsTheAddress`, `JSONCarriesTheFullKeyAndTheRecord`, `MinimalIsTheProductAndTheShortKey`, `OneRecordOneKey`, `QualifiedIsTheStandardAddress`, `ShortKeyNeverReplacesTheFullOne`, `TheIdentityProfileProducesTheEightPublishedKeys`, `UnresolvedCarriesNoDigest`, `VersionIsAShortProjection`.
+//! - `Schema index`: declares `BuildIsTheVectorKey`,
+//!   `CanonicalIsTheVectorBytes`, `CoverageIsInTheKey`,
+//!   `EveryCaseIsADistinctBuild`, `EveryFieldMovesTheKey`,
+//!   `FilesystemJoinsTheAddress`, `JSONCarriesTheFullKeyAndTheRecord`,
+//!   `MinimalIsTheProductAndTheShortKey`, `OneRecordOneKey`,
+//!   `QualifiedIsTheStandardAddress`, `ShortKeyNeverReplacesTheFullOne`,
+//!   `TheIdentityProfileProducesTheEightPublishedKeys`,
+//!   `UnresolvedCarriesNoDigest`, `VersionIsAShortProjection`.
 //!
 //! ## Limits
 //!

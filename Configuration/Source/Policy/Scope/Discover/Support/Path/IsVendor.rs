@@ -6,7 +6,8 @@
 //!
 //! ## Limits
 //!
-//! - One leaf of `Policy::Scope::Discover`; the parent module owns the shared contract.
+//! - One leaf of `Policy::Scope::Discover`; the parent module owns the shared
+//!   contract.
 
 /// Whether one path component names the vendored tree.
 pub fn Fn(Part:Component<'_>) -> bool {

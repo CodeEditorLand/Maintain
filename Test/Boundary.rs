@@ -4,10 +4,11 @@
 //!
 //! - `Boundary::Check::Fn` passes on the Maintain tree with no forbidden
 //!   references, files, dependencies or `pub use` facades.
-//! - `Boundary::Scan::Scan_Text::Fn` reports a forbidden token in a code line and ignores
-//!   one in a `//` comment.
-//! - `Boundary::Manifest::Deps_Of::Fn` and `Boundary::Manifest::Package_Deps_Of::Fn` report only forbidden
-//!   Cargo and npm dependencies.
+//! - `Boundary::Scan::Scan_Text::Fn` reports a forbidden token in a code line
+//!   and ignores one in a `//` comment.
+//! - `Boundary::Manifest::Deps_Of::Fn` and
+//!   `Boundary::Manifest::Package_Deps_Of::Fn` report only forbidden Cargo and
+//!   npm dependencies.
 //! - `Boundary::Elements::Fn` audits every Element for its README declaration,
 //!   forbidden references, files, `Cargo.toml`/`package.json` dependencies,
 //!   `pub use` facades and `.Water_Emit.json` manifests;
@@ -17,8 +18,8 @@
 //! - `Mountain_Manifest_Is_Audited_Under_Owner_Named_Tree`: Mountain's
 //!   `.Water_Emit.json` is read from `Configuration/Generated/Water`; a stray
 //!   manifest in the bare `Configuration/Generated` root is not Mountain's.
-//! - The 13 Elements listed below are pinned by the shared `Boundary::Elements::Fn`
-//!   audit.
+//! - The 13 Elements listed below are pinned by the shared
+//!   `Boundary::Elements::Fn` audit.
 //! - `Verification_Debt_Notes_Are_Recorded` reads the Water, Wind and Maintain
 //!   READMEs and requires each to keep its `Verification debt:` note.
 //!

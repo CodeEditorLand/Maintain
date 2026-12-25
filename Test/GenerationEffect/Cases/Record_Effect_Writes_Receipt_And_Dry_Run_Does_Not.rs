@@ -12,9 +12,13 @@ fn Fn() {
 		Produced_By:String::from("Test"),
 	};
 
-	let Dry = Emit::Apply::Fn(&Effect, true, Some(&Store)).expect("dry record");
-
-	assert_eq!(Dry.Receipt.as_deref(), Some("Element/Out.ts:unchanged"));
+	assert_eq!(
+		Emit::Apply::Fn(&Effect, true, Some(&Store))
+			.expect("dry record")
+			.Receipt
+			.as_deref(),
+		Some("Element/Out.ts:unchanged")
+	);
 
 	assert!(!Store.exists(), "a dry run must not open the receipt store");
 
@@ -26,10 +30,13 @@ fn Fn() {
 		"the refusal names the missing store: {Refused}"
 	);
 
-	let Real =
-		Emit::Apply::Fn(&Effect, false, Some(&Store)).expect("record");
-
-	assert_eq!(Real.Receipt.as_deref(), Some("Element/Out.ts:unchanged"));
+	assert_eq!(
+		Emit::Apply::Fn(&Effect, false, Some(&Store))
+			.expect("record")
+			.Receipt
+			.as_deref(),
+		Some("Element/Out.ts:unchanged")
+	);
 
 	let Rows = Receipt::Read(&Store).expect("receipts");
 
@@ -45,9 +52,6 @@ fn Fn() {
 }
 
 use LibraryMaintain::Codegen::Engine::Emit;
-use Store::{
-	Build::Generation::Effect,
-	Workflow::Receipt,
-};
+use Store::{Build::Generation::Effect, Workflow::Receipt};
 
 use crate::Support::Scratch::Struct as Scratch;

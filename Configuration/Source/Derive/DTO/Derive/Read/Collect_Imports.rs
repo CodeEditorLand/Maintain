@@ -6,7 +6,8 @@
 //!
 //! ## Limits
 //!
-//! - One leaf of `Derive::DTO::Derive::Read`; the parent module owns the shared contract.
+//! - One leaf of `Derive::DTO::Derive::Read`; the parent module owns the shared
+//!   contract.
 
 /// Record every cross-family named reference.
 pub(crate) fn Fn(
@@ -54,6 +55,7 @@ use syn::{
 	parse::Parser as _,
 };
 
-use crate::Derive::DTO::Manifest::Family::Struct as Family;
-
-use crate::Derive::DTO::Model::Ts_Shape::Enum as Ts_Shape;
+use crate::Derive::DTO::{
+	Manifest::Family::Struct as Family,
+	Model::Ts_Shape::Enum as Ts_Shape,
+};

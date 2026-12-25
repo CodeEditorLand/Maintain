@@ -9,8 +9,11 @@ fn Fn() {
 		return;
 	}
 
-	Environment::Poison::Check::Poison_Source_Byte::Fn(&crate::Support::Store::Fn(), &crate::Support::Source::Fn())
-		.expect("source poison");
+	Environment::Poison::Check::Poison_Source_Byte::Fn(
+		&crate::Support::Store::Fn(),
+		&crate::Support::Source::Fn(),
+	)
+	.expect("source poison");
 }
 
 use std::path::PathBuf;

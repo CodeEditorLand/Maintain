@@ -2,7 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - `Schema index`: declares `Artefacts`, `Bundle_Root`, `Platform`, `Version`.
+//! - `Schema index`: declares `Artefacts`, `Bundle_Root`, `Platform`,
+//!   `Version`.
 //!
 //! ## Limits
 //!

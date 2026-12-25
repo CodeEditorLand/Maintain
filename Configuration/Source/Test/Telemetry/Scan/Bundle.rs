@@ -1,7 +1,13 @@
 //! # Test::Telemetry::Scan::Bundle: Scan every JavaScript file of one bundle, and report one result.
 
 /// Scan every JavaScript file of one bundle, and report one result.
-pub(crate) fn Fn(Name:&str, Directory:&Path, DryRun:bool) -> Type<(usize, usize)> {
+pub(crate) fn Fn(
+	Name:&str,
+
+	Directory:&Path,
+
+	DryRun:bool,
+) -> Type<(usize, usize)> {
 	if !Directory.is_dir() {
 		println!("  skip\t{}\tnot built\t{}", Name, Directory.display());
 
@@ -30,12 +36,14 @@ pub(crate) fn Fn(Name:&str, Directory:&Path, DryRun:bool) -> Type<(usize, usize)
 
 	// Every bundle file is one read and one pattern scan, so the checks run
 	// on the pool and the offenders are collected in walk order.
-	let Clean =
-		crate::Runtime::Pool::Ordered::Fn::Fn(&Found.Paths, |At:&PathBuf| -> Type<bool> {
+	let Clean = crate::Runtime::Pool::Ordered::Fn::Fn(
+		&Found.Paths,
+		|At:&PathBuf| -> Type<bool> {
 			let Bytes = fs::read(At).map_err(Enum::IO)?;
 
 			Ok(crate::Test::Telemetry::Match::Hits::Fn(&Bytes).is_empty())
-		})?;
+		},
+	)?;
 
 	let Files = Found.Paths.len();
 

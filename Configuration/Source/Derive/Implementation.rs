@@ -12,9 +12,9 @@
 //!   sources, module trees, counts, pins, candidates and the static
 //!   verification record.
 //! - `Write(LandRoot:&Path, InFlight:&[Flight]) -> Result<(), String>`: render
-//!   the ledger through `Tabular::Record::JSON::Encode::Tabbed::Fn`, end it with a newline and
-//!   write `Element/Maintain/Model/ImplementationState.json` through
-//!   `Eliminate::Stage::Emit::Write`.
+//!   the ledger through `Tabular::Record::JSON::Encode::Tabbed::Fn`, end it
+//!   with a newline and write `Element/Maintain/Model/ImplementationState.json`
+//!   through `Eliminate::Stage::Emit::Write`.
 //! - `MUST` derive every row from an existing table or fact; the ledger holds
 //!   no surface list of its own (mechanism: `Table`, `Claims`, `Wires`,
 //!   `JsonArray`, `Json`).
@@ -40,8 +40,8 @@
 //!   process probe.
 //! - Channel `Authored` rows are wires without a `HandlerRegistry` entry that
 //!   are covered by a parsed `DispatchMatch` prefix guard, exact arm literal,
-//!   `Store::Foundation::Vocabulary::IPC` constant or the invoke entry; a wire with no
-//!   handler and no dispatch coverage is `Missing`.
+//!   `Store::Foundation::Vocabulary::IPC` constant or the invoke entry; a wire
+//!   with no handler and no dispatch coverage is `Missing`.
 //! - Dispatch coverage is a static text scan of `DispatchMatch.rs`; helper
 //!   routers reached from an arm are not followed.
 //! - The active snapshot (`InFlight`) is caller-supplied; it is not read from a

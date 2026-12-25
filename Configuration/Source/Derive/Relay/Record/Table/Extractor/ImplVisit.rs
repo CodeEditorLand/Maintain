@@ -2,11 +2,13 @@
 //!
 //! ## Contract
 //!
-//! - `impl `Parse::Visit<Struct> for Extractor<'_>``: `Parse::Visit<Struct> for Extractor<'_>` implementation
+//! - `impl `Parse::Visit<Struct> for Extractor<'_>``: `Parse::Visit<Struct> for
+//!   Extractor<'_>` implementation
 //!
 //! ## Limits
 //!
-//! - One leaf of `Derive::Relay::Record::Table::Extractor`; the parent module owns the shared contract.
+//! - One leaf of `Derive::Relay::Record::Table::Extractor`; the parent module
+//!   owns the shared contract.
 
 impl crate::Derive::Editor::Parse::Visit::Trait<Struct> for Extractor<'_> {
 	fn Fn(&self, Program:&ast::Program<'_>) -> Result<Struct, Vec<String>> {
@@ -60,18 +62,18 @@ impl crate::Derive::Editor::Parse::Visit::Trait<Struct> for Extractor<'_> {
 	}
 }
 
-use oxc_ast::ast;
-
 use std::collections::BTreeSet;
 
+use oxc_ast::ast;
 
-use crate::Derive::Editor::Parse;
-
-use crate::Derive::Relay::Record::Table::Struct;
-
-use crate::Derive::Relay::Record::Table::Extractor::Struct as Extractor;
-
-use crate::Derive::Relay::Record::Table::ReadDeclaration::Fn as ReadDeclaration;
-
-
-use crate::Derive::Relay::Record::Entry;
+use crate::Derive::{
+	Editor::Parse,
+	Relay::Record::{
+		Entry,
+		Table::{
+			Extractor::Struct as Extractor,
+			ReadDeclaration::Fn as ReadDeclaration,
+			Struct,
+		},
+	},
+};

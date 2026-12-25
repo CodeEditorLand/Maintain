@@ -2,10 +2,10 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(Store:&Path, Rest:&str) -> Result<(), String>`: walk the meaning graph:
-//!   from a declaration, follow its extends and the type names its member
-//!   signatures mention, up to depth 2, naming every unresolved reference as a
-//!   hole.
+//! - `Fn(Store:&Path, Rest:&str) -> Result<(), String>`: walk the meaning
+//!   graph: from a declaration, follow its extends and the type names its
+//!   member signatures mention, up to depth 2, naming every unresolved
+//!   reference as a hole.
 //!
 //! ## Limits
 //!
@@ -131,7 +131,6 @@ pub(crate) fn Fn(Store:&Path, Rest:&str) -> Result<(), String> {
 	Ok(())
 }
 
-use std::collections::VecDeque;
-use std::path::Path;
+use std::{collections::VecDeque, path::Path};
 
 use bbtree::unsync::{BBTreeMap, BBTreeSet};

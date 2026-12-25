@@ -2,11 +2,13 @@
 //!
 //! ## Contract
 //!
-//! - `Fn`: `Water Selfcheck --WaterDir <LandRoot>/Element/Water/Target` (R19/R17):
+//! - `Fn`: `Water Selfcheck --WaterDir <LandRoot>/Element/Water/Target`
+//!   (R19/R17):
 //!
 //! ## Limits
 //!
-//! - One leaf of `Gate::Check::Surface`; the parent module owns the shared contract.
+//! - One leaf of `Gate::Check::Surface`; the parent module owns the shared
+//!   contract.
 
 /// `Water Selfcheck --WaterDir <LandRoot>/Element/Water/Target` (R19/R17):
 /// Water owns canonical inference, so its selfcheck is part of the gate chain

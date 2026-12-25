@@ -2,7 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - Category router: declares the run, report and show of the format pass leaves.
+//! - Category router: declares the run, report and show of the format pass
+//!   leaves.
 //!
 //! ## Limits
 //!
@@ -13,4 +14,3 @@ pub mod Report;
 pub mod Run;
 
 pub mod Show;
-

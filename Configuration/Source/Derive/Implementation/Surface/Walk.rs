@@ -6,8 +6,8 @@
 //!
 //! ## Limits
 //!
-//! - One leaf of `Derive::Implementation::Surface`; the parent module owns the shared contract.
-
+//! - One leaf of `Derive::Implementation::Surface`; the parent module owns the
+//!   shared contract.
 
 /// Walk one directory tree collecting `.rs` surface files.
 pub(crate) fn Fn(

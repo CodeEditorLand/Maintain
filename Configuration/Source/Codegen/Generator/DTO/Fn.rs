@@ -3,16 +3,15 @@
 //! ## Contract
 //!
 //! - `Fn(LandRoot:&Path, DryRun:bool) -> Type<bool>`: derive the Common DTO
-//!   project through `Derive::DTO::Derive::Surface::Fn::Fn`, render every family's Sky and Mountain
-//!   output, and write each through `Codegen::Engine::Emit::Write` only when
-//!   its bytes differ and `DryRun` is false; return whether any output
-//!   changed.
-//! - `MUST` read the DTO facts from `Derive::DTO`, never from a second DTO
-//!   list (mechanism: one `Project`).
+//!   project through `Derive::DTO::Derive::Surface::Fn::Fn`, render every
+//!   family's Sky and Mountain output, and write each through
+//!   `Codegen::Engine::Emit::Write` only when its bytes differ and `DryRun` is
+//!   false; return whether any output changed.
+//! - `MUST` read the DTO facts from `Derive::DTO`, never from a second DTO list
+//!   (mechanism: one `Project`).
 //! - `MUST NOT` write in a dry run (mechanism: `Emit::Write` receives `DryRun`
 //!   and compares without writing).
-//! - Refuses a derivation, render, parse or write failure as
-//!   `Enum::Manifest`.
+//! - Refuses a derivation, render, parse or write failure as `Enum::Manifest`.
 //!
 //! ## Limits
 //!
@@ -26,13 +25,14 @@
 /// Returns `Enum::Manifest` when the DTO project cannot be derived or
 /// rendered, or when a target cannot be compared or written.
 pub fn Fn(LandRoot:&Path, DryRun:bool) -> Type<bool> {
-	let Project = crate::Derive::DTO::Derive::Surface::Fn::Fn(LandRoot).map_err(|Each| {
-		let mut Message = String::from("dto: ");
+	let Project = crate::Derive::DTO::Derive::Surface::Fn::Fn(LandRoot)
+		.map_err(|Each| {
+			let mut Message = String::from("dto: ");
 
-		let _ = write!(Message, "{Each}");
+			let _ = write!(Message, "{Each}");
 
-		Enum::Manifest(Message)
-	})?;
+			Enum::Manifest(Message)
+		})?;
 
 	let mut Changed = false;
 
@@ -50,34 +50,30 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> Type<bool> {
 
 		let Rust = super::RenderRust::Fn(&Project, Family)?;
 
-		let Rust_Path = LandRoot.join(&Family.Outputs.Mountain);
-
-		let TsEmit = crate::Codegen::Engine::Emit::Write::Fn(
+		Changed |= crate::Codegen::Engine::Emit::Write::Fn(
 			&Ts_Path,
 			&Ts,
 			super::Constants::Producer::Const,
 			DryRun,
 			None,
-		)?;
-
-		let RustEmit = crate::Codegen::Engine::Emit::Write::Fn(
-			&Rust_Path,
-			&Rust,
-			super::Constants::Producer::Const,
-			DryRun,
-			None,
-		)?;
-
-		Changed |= TsEmit.Changed || RustEmit.Changed;
+		)?
+		.Changed
+			|| crate::Codegen::Engine::Emit::Write::Fn(
+				&LandRoot.join(&Family.Outputs.Mountain),
+				&Rust,
+				super::Constants::Producer::Const,
+				DryRun,
+				None,
+			)?
+			.Changed;
 	}
 
 	Ok(Changed)
 }
 
-use std::{
-	fmt::Write as _,
-	path::Path,
-};
+use std::{fmt::Write as _, path::Path};
 
-use crate::Derive::DTO::Model::Family_Model::Struct as Family_Model;
-use crate::Runtime::Error::{Enum, Result::Type};
+use crate::{
+	Derive::DTO::Model::Family_Model::Struct as Family_Model,
+	Runtime::Error::{Enum, Result::Type},
+};

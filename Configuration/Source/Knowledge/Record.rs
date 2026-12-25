@@ -2,8 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - `Schema::Const`: the schema name `"Land.Knowledge.Metadata/0"` for metadata
-//!   records.
+//! - `Schema::Const`: the schema name `"Land.Knowledge.Metadata/0"` for
+//!   metadata records.
 //! - `ReceiptSchema::Const`: the schema name `"Land.Knowledge.Receipt/0"` for
 //!   receipt records.
 //! - `MUST` declare each record family as a struct with a fixed declaration

@@ -2,12 +2,12 @@
 //!
 //! ## Contract
 //!
-//! - `Extract::Fn::Fn(<Request>)`: for `DiskFileSystemProviderClient::stat` returns
-//!   identity `VSCode.localFilesystem.stat`, invocation `RequestResponse`, one
-//!   `URI` parameter, an asynchronous `IStat` outcome, and no explicit
-//!   cancellation token.
-//! - `TypeScript::Fn::Fn(<Record>)`: renders a projection containing `export const
-//!   FileStat`, `"localFilesystem"` and `"stat"`.
+//! - `Extract::Fn::Fn(<Request>)`: for `DiskFileSystemProviderClient::stat`
+//!   returns identity `VSCode.localFilesystem.stat`, invocation
+//!   `RequestResponse`, one `URI` parameter, an asynchronous `IStat` outcome,
+//!   and no explicit cancellation token.
+//! - `TypeScript::Fn::Fn(<Record>)`: renders a projection containing `export
+//!   const FileStat`, `"localFilesystem"` and `"stat"`.
 //!
 //! ## Limits
 //!
@@ -76,7 +76,8 @@ fn Stat() {
 
 	assert!(!Record.Cancellation.ExplicitToken);
 
-	let Projection = TypeScript::Fn::Fn(&Record).expect("the projection renders");
+	let Projection =
+		TypeScript::Fn::Fn(&Record).expect("the projection renders");
 
 	assert!(Projection.contains("export const FileStat"));
 
@@ -87,4 +88,7 @@ fn Stat() {
 
 use std::path::PathBuf;
 
-use LibraryMaintain::{Codegen::Engine::Contract::TypeScript, Derive::IPC::Extract};
+use LibraryMaintain::{
+	Codegen::Engine::Contract::TypeScript,
+	Derive::IPC::Extract,
+};

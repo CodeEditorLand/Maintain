@@ -6,7 +6,8 @@
 //!
 //! ## Limits
 //!
-//! - One leaf of `Console::Condense`; the parent module owns the shared contract.
+//! - One leaf of `Console::Condense`; the parent module owns the shared
+//!   contract.
 
 /// Digest every Markdown file in one Model directory.
 pub(in crate::Console) fn Fn(Model:&Path, Out:&mut BBTreeMap<PathBuf, String>) {

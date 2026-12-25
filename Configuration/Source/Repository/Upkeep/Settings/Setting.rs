@@ -42,10 +42,10 @@ pub mod API {
 	//!
 	//! ## Contract
 	//!
-	//! - `Fn(Path:&str, Each:&super::Model::Call::Struct) -> Result<(), String>`: build the
-	//!   argument list - `api`, `--method`, the JSON accept header, the
-	//!   `Version::Const` header, the path, `--silent`, then one `-f key=value` per
-	//!   field - and run it through `GitHub::API::Fn`.
+	//! - `Fn(Path:&str, Each:&super::Model::Call::Struct) -> Result<(),
+	//!   String>`: build the argument list - `api`, `--method`, the JSON accept
+	//!   header, the `Version::Const` header, the path, `--silent`, then one
+	//!   `-f key=value` per field - and run it through `GitHub::API::Fn`.
 	//! - `MUST` pass the arguments as a list, never through a shell (mechanism:
 	//!   `&[String]` handed to the seam).
 	//! - Refuses a spawn or non-zero-exit failure as `Err(String)` (mechanism:
@@ -63,7 +63,11 @@ pub mod API {
 	///
 	/// Returns the error text from `GitHub::API::Fn` when `gh` cannot be
 	/// started or exits non-zero.
-	pub fn Fn(Path:&str, Each:&super::Model::Call::Struct) -> Result<(), String> {
+	pub fn Fn(
+		Path:&str,
+
+		Each:&super::Model::Call::Struct,
+	) -> Result<(), String> {
 		let mut Args:Vec<String> = vec![
 			"api".to_string(),
 			"--method".to_string(),
@@ -114,14 +118,17 @@ pub fn Fn(Root:&Path, Whole:bool, DryRun:bool) -> Type<()> {
 			continue
 		));
 
-		let Slug =
-			M!(Let_Some(crate::Repository::RemoteAccess::Access::URL::Slug::Fn(&Handle), Slug, {
+		let Slug = M!(Let_Some(
+			crate::Repository::RemoteAccess::Access::URL::Slug::Fn(&Handle),
+			Slug,
+			{
 				Skipped += 1;
 
 				Report::Detail(Word::Skip, &[&Target.Name, "no Source remote"]);
 
 				continue;
-			}));
+			}
+		));
 
 		for Each in Config::Calls::Const.iter() {
 			// The starred-repository call is the one whose path is the

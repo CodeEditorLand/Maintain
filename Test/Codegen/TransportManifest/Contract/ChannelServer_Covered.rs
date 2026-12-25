@@ -25,12 +25,11 @@ fn Fn() {
 	let mut Missing = 0usize;
 
 	for (Name, Prefix) in &Pairs {
-		let Channel = Model
+		match Model
 			.Channels
 			.iter()
-			.find(|Each| Each.ID.AsStr() == format!("IPC/{Prefix}"));
-
-		match Channel {
+			.find(|Each| Each.ID.AsStr() == format!("IPC/{Prefix}"))
+		{
 			Some(_) => Aliased += 1,
 
 			None => {

@@ -2,7 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - `Schema index`: declares `RestChannels`, `RestEvents`, `RestProxies`, `RestSchemas`, `RestServices`, `RestSurfaces`.
+//! - `Schema index`: declares `RestChannels`, `RestEvents`, `RestProxies`,
+//!   `RestSchemas`, `RestServices`, `RestSurfaces`.
 //!
 //! ## Limits
 //!

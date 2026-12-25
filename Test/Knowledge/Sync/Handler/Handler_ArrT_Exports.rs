@@ -3,16 +3,18 @@
 /// An ARRT handler export yields one row with its module path and derived wire.
 #[test]
 fn Fn() {
-	let Path = "Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/Commands/Execute.rs";
-
 	let Found = Handler::Extract::Read::Fn::Fn(
 		concat!(
 			"pub async fn Fn() {}\n",
+
 			"pub fn Route() {}\n",
+
 			"fn Fn() {}\n",
+
 			"pub async fn helper() {}\n",
 		),
-		Path,
+
+		"Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/Commands/Execute.rs",
 	)
 	.expect("the fixture parses");
 
@@ -44,6 +46,7 @@ fn Fn() {
 					),
 				)
 				.expect("the pinned handler is readable"),
+
 				Pinned,
 			)
 			.expect("the pinned handler parses")

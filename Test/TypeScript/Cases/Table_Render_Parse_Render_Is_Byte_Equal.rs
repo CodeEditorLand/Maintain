@@ -50,8 +50,7 @@ fn Fn() {
 		),
 	)];
 
-	let Second =
-		Run(&First, &Patches).expect("the rendered table re-renders");
+	let Second = Run(&First, &Patches).expect("the rendered table re-renders");
 
 	assert_eq!(First, Second, "render -> parse -> render is byte-equal");
 

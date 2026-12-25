@@ -91,9 +91,17 @@ pub(crate) fn Fn(
 
 		Arguments.push(Package.display().to_string());
 
-		let Secrets:Vec<String> = Password.iter().cloned().collect();
+		crate::Script::Release::Sign::Support::Command::Run_Redacted::Fn(
+			LandRoot,
+			"gpg",
+			&Arguments,
+			&{
+				let Eliminated:Vec<String> = Password.iter().cloned().collect();
 
-		crate::Script::Release::Sign::Support::Command::Run_Redacted::Fn(LandRoot, "gpg", &Arguments, &Secrets, DryRun)?;
+				Eliminated
+			},
+			DryRun,
+		)?;
 
 		crate::Script::Release::Sign::Support::Command::Run::Fn(
 			LandRoot,

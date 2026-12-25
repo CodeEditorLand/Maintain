@@ -19,33 +19,54 @@
 pub fn Fn(LandRoot:&Path) -> Type<Project::Model::Struct> {
 	let Knowledge = LandRoot.join(Transport_Path::StorePath::Const);
 
-	let RestChannels =
-		crate::Build::Contract::Fact::Read::Fn(&Knowledge, "channels", Store::Contract::Channel::Read)
-			.map_err(Enum::Manifest)?;
+	let RestChannels = crate::Build::Contract::Fact::Read::Fn(
+		&Knowledge,
+		"channels",
+		Store::Contract::Channel::Read,
+	)
+	.map_err(Enum::Manifest)?;
 
-	let RestProxies =
-		crate::Build::Contract::Fact::Read::Fn(&Knowledge, "proxies", Store::Contract::Proxy::Read)
-			.map_err(Enum::Manifest)?;
+	let RestProxies = crate::Build::Contract::Fact::Read::Fn(
+		&Knowledge,
+		"proxies",
+		Store::Contract::Proxy::Read,
+	)
+	.map_err(Enum::Manifest)?;
 
-	let RestServices =
-		crate::Build::Contract::Fact::Read::Fn(&Knowledge, "services", Store::Contract::Service::Read)
-			.map_err(Enum::Manifest)?;
+	let RestServices = crate::Build::Contract::Fact::Read::Fn(
+		&Knowledge,
+		"services",
+		Store::Contract::Service::Read,
+	)
+	.map_err(Enum::Manifest)?;
 
-	let RestSchemas =
-		crate::Build::Contract::Fact::Read::Fn(&Knowledge, "schemas", Store::Contract::Schema::Read)
-			.map_err(Enum::Manifest)?;
+	let RestSchemas = crate::Build::Contract::Fact::Read::Fn(
+		&Knowledge,
+		"schemas",
+		Store::Contract::Schema::Read,
+	)
+	.map_err(Enum::Manifest)?;
 
-	let RestSurfaces =
-		crate::Build::Contract::Fact::Read::Fn(&Knowledge, "surfaces", Store::Inventory::Surface::Read)
-			.map_err(Enum::Manifest)?;
+	let RestSurfaces = crate::Build::Contract::Fact::Read::Fn(
+		&Knowledge,
+		"surfaces",
+		Store::Inventory::Surface::Read,
+	)
+	.map_err(Enum::Manifest)?;
 
-	let RestEvents =
-		crate::Build::Contract::Fact::Read::Fn(&Knowledge, "events", Store::Lifecycle::Event::Read)
-			.map_err(Enum::Manifest)?;
+	let RestEvents = crate::Build::Contract::Fact::Read::Fn(
+		&Knowledge,
+		"events",
+		Store::Lifecycle::Event::Read,
+	)
+	.map_err(Enum::Manifest)?;
 
-	let RestCommands =
-		crate::Build::Contract::Fact::Read::Fn(&Knowledge, "commands", Store::Contract::Command::Read)
-			.map_err(Enum::Manifest)?;
+	let RestCommands = crate::Build::Contract::Fact::Read::Fn(
+		&Knowledge,
+		"commands",
+		Store::Contract::Command::Read,
+	)
+	.map_err(Enum::Manifest)?;
 
 	let Handlers = Extract::Entry::Handlers::Fn(LandRoot)?;
 
@@ -75,19 +96,23 @@ pub fn Fn(LandRoot:&Path) -> Type<Project::Model::Struct> {
 		Enum::Manifest(format!("transport: {}", Errors.join("; ")))
 	})?;
 
-	let ClaimText = std::fs::read_to_string(LandRoot.join(Transport_Path::EffectClaimsPath::Const))
-		.map_err(|Why| {
-			Enum::Manifest(format!(
-				"transport: cannot read `{}`: {Why}",
-				Transport_Path::EffectClaimsPath::Const
-			))
-		})?;
+	let ClaimText = std::fs::read_to_string(
+		LandRoot.join(Transport_Path::EffectClaimsPath::Const),
+	)
+	.map_err(|Why| {
+		Enum::Manifest(format!(
+			"transport: cannot read `{}`: {Why}",
+			Transport_Path::EffectClaimsPath::Const
+		))
+	})?;
 
-	let ClaimRows =
-		crate::Derive::Relay::Source::Claims::Fn(&ClaimText, Transport_Path::EffectClaimsPath::Const)
-			.map_err(|Errors| {
-				Enum::Manifest(format!("transport: {}", Errors.join("; ")))
-			})?;
+	let ClaimRows = crate::Derive::Relay::Source::Claims::Fn(
+		&ClaimText,
+		Transport_Path::EffectClaimsPath::Const,
+	)
+	.map_err(|Errors| {
+		Enum::Manifest(format!("transport: {}", Errors.join("; ")))
+	})?;
 
 	let mut Claims:Vec<(String, String, String)> = ClaimRows
 		.iter()
@@ -777,9 +802,13 @@ use Common::{
 	},
 };
 
-use crate::Derive::Transport::Extract;
-use crate::Derive::Transport::Path as Transport_Path;
-use crate::Derive::Transport::Policy;
-use crate::Derive::Transport::Project;
-use crate::Derive::Transport::Project::Classified::Struct as ClassifiedRow;
-use crate::Runtime::Error::{Enum, Result::Type};
+use crate::{
+	Derive::Transport::{
+		Extract,
+		Path as Transport_Path,
+		Policy,
+		Project,
+		Project::Classified::Struct as ClassifiedRow,
+	},
+	Runtime::Error::{Enum, Result::Type},
+};

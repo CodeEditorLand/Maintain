@@ -4,13 +4,17 @@
 /// command and gate.
 #[test]
 fn Fn() {
-	let Handler = Substitute::Pipeline::Handler_For::Fn("settle").expect("settle handler");
+	let Handler = Substitute::Pipeline::Handler_For::Fn("settle")
+		.expect("settle handler");
 
-	let Outcome = Handler(&crate::Support::Context::Fn()).expect("settle names its digest");
+	let Outcome = Handler(&crate::Support::Context::Fn())
+		.expect("settle names its digest");
 
 	assert_eq!(
 		Outcome.Digest,
-		Projective::File::Digest_Of::Fn("settle|terminalService@vs/terminal.ts")
+		Projective::File::Digest_Of::Fn(
+			"settle|terminalService@vs/terminal.ts"
+		)
 	);
 
 	assert_eq!(Outcome.Command, "Substitute::Settle");

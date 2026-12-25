@@ -6,8 +6,8 @@
 //!
 //! ## Limits
 //!
-//! - One leaf of `Derive::Implementation::Surface`; the parent module owns the shared contract.
-
+//! - One leaf of `Derive::Implementation::Surface`; the parent module owns the
+//!   shared contract.
 
 /// The manual tile file for one surface, when it exists.
 pub(crate) fn Fn(LandRoot:&Path, Surface:&str) -> Option<String> {

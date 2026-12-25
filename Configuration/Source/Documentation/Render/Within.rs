@@ -6,7 +6,8 @@
 //!
 //! ## Limits
 //!
-//! - One leaf of `Documentation::Render`; the parent module owns the shared contract.
+//! - One leaf of `Documentation::Render`; the parent module owns the shared
+//!   contract.
 
 /// How many trees one render builds at once.
 ///

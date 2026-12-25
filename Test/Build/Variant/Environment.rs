@@ -2,7 +2,9 @@
 //!
 //! ## Contract
 //!
-//! - `Schema index`: declares `RouteEnvAcceptsRouteIDsAndPresets`, `RouteEnvMapsShellsToLandRouteAndCanonicalVariant`, `RouteEnvRefusesUnknownNamingKnown`.
+//! - `Schema index`: declares `RouteEnvAcceptsRouteIDsAndPresets`,
+//!   `RouteEnvMapsShellsToLandRouteAndCanonicalVariant`,
+//!   `RouteEnvRefusesUnknownNamingKnown`.
 //!
 //! ## Limits
 //!

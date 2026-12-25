@@ -43,15 +43,12 @@ where
 
 	let Failure:Arc<Mutex<Option<Enum>>> = Arc::new(Mutex::new(None));
 
-	let Runtime = M!(Let_Some(
-		super::super::Capacity::Runtime::Fn(),
-		Runtime,
-		{
+	let Runtime =
+		M!(Let_Some(super::super::Capacity::Runtime::Fn(), Runtime, {
 			return Err(Enum::Refused(
 				"pool: tokio runtime unavailable".to_string(),
 			));
-		}
-	));
+		}));
 
 	Runtime.block_on(async {
 		let mut Handles = Vec::with_capacity(Workers);

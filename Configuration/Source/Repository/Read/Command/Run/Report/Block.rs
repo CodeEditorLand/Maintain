@@ -73,7 +73,9 @@ pub fn Fn(
 			Line::Fn(
 				&mut Out,
 				Target,
-				&crate::Repository::Upkeep::Health::Garbage::Fn(Target, DryRun)?,
+				&crate::Repository::Upkeep::Health::Garbage::Fn(
+					Target, DryRun,
+				)?,
 			)
 		},
 
@@ -81,7 +83,9 @@ pub fn Fn(
 			Line::Fn(
 				&mut Out,
 				Target,
-				&crate::Repository::Upkeep::Health::CommitGraph::Fn(Target, DryRun)?,
+				&crate::Repository::Upkeep::Health::CommitGraph::Fn(
+					Target, DryRun,
+				)?,
 			)
 		},
 
@@ -89,7 +93,9 @@ pub fn Fn(
 			Line::Fn(
 				&mut Out,
 				Target,
-				&crate::Repository::Upkeep::Health::PruneRemote::Fn(Target, DryRun)?,
+				&crate::Repository::Upkeep::Health::PruneRemote::Fn(
+					Target, DryRun,
+				)?,
 			)
 		},
 
@@ -97,7 +103,9 @@ pub fn Fn(
 			Line::Fn(
 				&mut Out,
 				Target,
-				&crate::Repository::RemoteAccess::Auth::Transport::Fn(Target, DryRun)?,
+				&crate::Repository::RemoteAccess::Auth::Transport::Fn(
+					Target, DryRun,
+				)?,
 			)
 		},
 
@@ -105,7 +113,9 @@ pub fn Fn(
 			Line::Fn(
 				&mut Out,
 				Target,
-				&crate::Repository::RemoteAccess::Auth::Origin::Fn(Target, DryRun)?,
+				&crate::Repository::RemoteAccess::Auth::Origin::Fn(
+					Target, DryRun,
+				)?,
 			)
 		},
 
@@ -144,8 +154,9 @@ pub fn Fn(
 }
 
 use crate::{
-	Repository::{
-		Read::Command::{Run::Report::{Line, Show}, Verb},
+	Repository::Read::Command::{
+		Run::Report::{Line, Show},
+		Verb,
 	},
 	Runtime::Error::Result::Type,
 };

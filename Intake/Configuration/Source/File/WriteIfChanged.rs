@@ -91,8 +91,6 @@ pub fn Fn(Path:&Path, Bytes:&[u8]) -> Result<()> {
 	Result.map_err(|Cause| Cause.to_string())
 }
 
-use std::fs;
-use std::io::Write;
-use std::path::Path;
+use std::{fs, io::Write, path::Path};
 
 use crate::Contract::Result::Type as Result;

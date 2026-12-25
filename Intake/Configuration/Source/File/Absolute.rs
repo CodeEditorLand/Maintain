@@ -30,7 +30,6 @@ pub(crate) fn Fn(Key:&str) -> Result<PathBuf> {
 	}
 }
 
-use std::env;
-use std::path::PathBuf;
+use std::{env, path::PathBuf};
 
 use crate::Contract::Result::Type as Result;

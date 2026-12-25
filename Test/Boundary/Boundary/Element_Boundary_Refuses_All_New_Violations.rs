@@ -95,7 +95,8 @@ fn Fn() {
 
 	assert!(!Summary.Passed(), "{}", Summary.Detail());
 
-	let Error = Boundary::Check::Check_Elements::Fn(&Root).expect_err("gate must refuse");
+	let Error = Boundary::Check::Check_Elements::Fn(&Root)
+		.expect_err("gate must refuse");
 
 	assert!(Error.contains("Element boundary failure"), "{Error}");
 

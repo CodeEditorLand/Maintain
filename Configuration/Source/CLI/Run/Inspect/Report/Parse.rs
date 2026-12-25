@@ -7,7 +7,8 @@
 //!
 //! ## Limits
 //!
-//! - Owns one `CLI::Verb::Enum` arm; the dispatcher is `CLI::Run::Contract::Dispatch::Fn`.
+//! - Owns one `CLI::Verb::Enum` arm; the dispatcher is
+//!   `CLI::Run::Contract::Dispatch::Fn`.
 
 /// Summarise one source file: its declarations and imports.
 pub fn Fn(At:Option<String>) -> Type<()> {
@@ -17,9 +18,10 @@ pub fn Fn(At:Option<String>) -> Type<()> {
 		))
 	})?;
 
-	let Summary = Syntactic::Fn::Fn(std::path::Path::new(&At)).map_err(|Each| {
-		crate::Runtime::Error::Enum::Knowledge(format!("{Each}"))
-	})?;
+	let Summary =
+		Syntactic::Fn::Fn(std::path::Path::new(&At)).map_err(|Each| {
+			crate::Runtime::Error::Enum::Knowledge(format!("{Each}"))
+		})?;
 
 	println!(
 		"{} \\ {} byte(s) \\ {} item(s) \\ {} import(s)",

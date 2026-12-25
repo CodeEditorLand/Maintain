@@ -35,9 +35,8 @@ impl Struct<'_> {
 
 use oxc_span::Span;
 
-use crate::Oracle::Record::Evidence::Struct as Evidence;
-use crate::Oracle::Support::Hash::Fn as Hash;
-use crate::Oracle::Support::LineOf::Fn as LineOf;
-use crate::Oracle::Support::Slice::Fn as Slice;
-
+use crate::Oracle::{
+	Record::Evidence::Struct as Evidence,
+	Support::{Hash::Fn as Hash, LineOf::Fn as LineOf, Slice::Fn as Slice},
+};
 use super::Struct;

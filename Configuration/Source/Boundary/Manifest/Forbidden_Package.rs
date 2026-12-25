@@ -2,8 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(Name) -> bool`: whether a package name crosses the
-//!   research/keys/Water boundary.
+//! - `Fn(Name) -> bool`: whether a package name crosses the research/keys/Water
+//!   boundary.
 //!
 //! ## Limits
 //!

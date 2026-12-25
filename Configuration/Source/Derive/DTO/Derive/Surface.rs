@@ -2,7 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - `Schema index`: declares `Common_Target`, `Fn`, `Mountain_Item`, `Mountain_Sites`, `Root_Of`.
+//! - `Schema index`: declares `Common_Target`, `Fn`, `Mountain_Item`,
+//!   `Mountain_Sites`, `Root_Of`.
 //!
 //! ## Limits
 //!

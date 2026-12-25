@@ -2,8 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - `Schema index`: declares `Label` (the word a report uses for a change)
-//!   and `State` (the word a report uses for a submodule).
+//! - `Schema index`: declares `Label` (the word a report uses for a change) and
+//!   `State` (the word a report uses for a submodule).
 //!
 //! ## Limits
 //!

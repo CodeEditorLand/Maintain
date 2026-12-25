@@ -18,7 +18,8 @@
 //! - Does not verify the artifact bytes the receipt names; it stores the
 //!   receipt as given.
 //! - Does not remove stale receipts or reconcile against a Plan.
-//! - Metadata is fixed to derivation `Codegen::Engine::Contract` and projection `IPC`.
+//! - Metadata is fixed to derivation `Codegen::Engine::Contract` and projection
+//!   `IPC`.
 //!
 //! Implementation detail: `Write` is used by `Fn` alone.
 //!

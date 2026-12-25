@@ -6,7 +6,8 @@
 //!
 //! ## Limits
 //!
-//! - One leaf of `Format::Context::Tree`; the parent module owns the shared contract.
+//! - One leaf of `Format::Context::Tree`; the parent module owns the shared
+//!   contract.
 
 /// Whether the walk may enter and record `At`.
 pub fn Fn(Base:&Path, At:&Path) -> bool {

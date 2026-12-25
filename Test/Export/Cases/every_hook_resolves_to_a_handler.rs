@@ -7,10 +7,7 @@ fn Fn() {
 		"resolve", "derive", "compile", "stage", "build", "package", "verify",
 		"settle",
 	] {
-		assert!(
-			Handler_For(Hook).is_some(),
-			"Handler_For resolves `{Hook}`"
-		);
+		assert!(Handler_For(Hook).is_some(), "Handler_For resolves `{Hook}`");
 	}
 }
 

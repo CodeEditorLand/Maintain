@@ -45,6 +45,10 @@ pub(crate) fn Fn(
 	(false, Value)
 }
 
-use crate::Derive::Reverse::Sender::Patterns::Struct as Patterns;
-use crate::Derive::Reverse::Sender::Resolve::Normalize::Fn as Normalize;
-use crate::Derive::Reverse::Sender::Resolve::Resolve_Format::Fn as Resolve_Format;
+use crate::Derive::Reverse::Sender::{
+	Patterns::Struct as Patterns,
+	Resolve::{
+		Normalize::Fn as Normalize,
+		Resolve_Format::Fn as Resolve_Format,
+	},
+};

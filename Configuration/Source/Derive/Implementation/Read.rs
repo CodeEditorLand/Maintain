@@ -2,7 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - `Schema index`: declares `Json`, `JsonArray`, `JsonValue`, `Quoted`, `Read`, `Section`.
+//! - `Schema index`: declares `Json`, `JsonArray`, `JsonValue`, `Quoted`,
+//!   `Read`, `Section`.
 //!
 //! ## Limits
 //!

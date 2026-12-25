@@ -5,7 +5,10 @@
 fn Fn() {
 	let Report = crate::Support::Read::Fn(crate::Config::Fixture::Const);
 
-	let Optional = crate::Support::Member::Fn(crate::Support::Named::Fn(&Report, "HoverShape"), "optional");
+	let Optional = crate::Support::Member::Fn(
+		crate::Support::Named::Fn(&Report, "HoverShape"),
+		"optional",
+	);
 
 	assert_eq!(Optional.Kind, Oracle::Record::MemberKind::Enum::Property);
 

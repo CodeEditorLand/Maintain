@@ -6,7 +6,8 @@
 //!
 //! ## Limits
 //!
-//! - One leaf of `Inventory::Manifest`; the parent module owns the shared contract.
+//! - One leaf of `Inventory::Manifest`; the parent module owns the shared
+//!   contract.
 
 /// One string field of a parsed JSON document.
 pub fn Fn(Data:&serde_json::Value, Name:&str) -> Option<String> {

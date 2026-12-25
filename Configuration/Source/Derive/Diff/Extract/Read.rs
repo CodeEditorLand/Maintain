@@ -2,7 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - `Schema index`: declares `Declarations`, `Extractor`, `Form`, `Members`, `Statement`, `Unwrap`.
+//! - `Schema index`: declares `Declarations`, `Extractor`, `Form`, `Members`,
+//!   `Statement`, `Unwrap`.
 //!
 //! ## Limits
 //!

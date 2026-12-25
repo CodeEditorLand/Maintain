@@ -2,16 +2,19 @@
 //!
 //! ## Contract
 //!
-//! - `Fn`: The generation collision check at an explicit root: one producer per output
+//! - `Fn`: The generation collision check at an explicit root: one producer per
+//!   output
 //!
 //! ## Limits
 //!
-//! - One leaf of `Gate::Generation::At`; the parent module owns the shared contract.
+//! - One leaf of `Gate::Generation::At`; the parent module owns the shared
+//!   contract.
 
 /// The generation collision check at an explicit root: one producer per output
 /// path or section; report-mode findings are validated but do not fail.
 pub fn Fn(LandRoot:&Path) -> Result<(), String> {
-	let Ledger = crate::Gate::Generation::Discover::Generation_Read::Fn(LandRoot)?;
+	let Ledger =
+		crate::Gate::Generation::Discover::Generation_Read::Fn(LandRoot)?;
 
 	for Finding in &Ledger.Findings {
 		if Finding.ID.is_empty() || Finding.Detail.is_empty() {

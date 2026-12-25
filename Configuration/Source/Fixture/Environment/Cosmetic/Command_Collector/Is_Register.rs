@@ -6,7 +6,8 @@
 //!
 //! ## Limits
 //!
-//! - One leaf of `Fixture::Environment::Cosmetic::Command_Collector`; the parent module owns the shared contract.
+//! - One leaf of `Fixture::Environment::Cosmetic::Command_Collector`; the
+//!   parent module owns the shared contract.
 
 impl<'a> Struct<'a> {
 	/// Whether a callee is `registerCommand` (bare or member).

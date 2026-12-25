@@ -9,8 +9,8 @@
 //!   return the `Side == "node"` services sorted by `Dependents` then `ID`.
 //! - `MUST` read the schema from `Schema::Const` and refuse any other
 //!   (mechanism: `if Fact.Schema != Schema::Const` -> `Fault::Enum::Schema`).
-//! - `MUST NOT` include a side other than `node` (mechanism: `filter` on
-//!   `Side == "node"`).
+//! - `MUST NOT` include a side other than `node` (mechanism: `filter` on `Side
+//!   == "node"`).
 //! - Refuses a missing, unreadable or wrongly-schemed fact as
 //!   `Fault::Enum::Missing`, `Fault::Enum::Read` or `Fault::Enum::Schema`
 //!   (mechanism: `Result` via `Guard` and `map_err`).

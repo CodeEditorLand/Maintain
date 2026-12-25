@@ -2,7 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - `Schema index`: declares `Node`, `Insert` and `Tokens`; owns no definition.
+//! - `Schema index`: declares `Node`, `Insert` and `Tokens`; owns no
+//!   definition.
 //!
 //! ## Limits
 //!

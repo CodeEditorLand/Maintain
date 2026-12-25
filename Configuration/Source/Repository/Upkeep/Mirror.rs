@@ -3,9 +3,9 @@
 //! ## Contract
 //!
 //! - `Schema index`: declares `Advance` (pin, commit, push and sync, deepest
-//!   first), `Branch` (every repository standing on one branch), `Merge`
-//!   (bring the parent's branch into ours) and `Rebase` (every `Integration`
-//!   replayed onto its `Current`).
+//!   first), `Branch` (every repository standing on one branch), `Merge` (bring
+//!   the parent's branch into ours) and `Rebase` (every `Integration` replayed
+//!   onto its `Current`).
 //!
 //! ## Limits
 //!

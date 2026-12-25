@@ -34,14 +34,15 @@ fn Fn() {
 
 	let Good = Scratch.At("Good.ts");
 
-	let Outcome = Emit::Apply::Fn(
-		&Write_At(&Good, b"export const Value: number = 1;\n"),
-		false,
-		None,
-	)
-	.expect("a valid script writes");
-
-	assert!(Outcome.Changed);
+	assert!(
+		Emit::Apply::Fn(
+			&Write_At(&Good, b"export const Value: number = 1;\n"),
+			false,
+			None,
+		)
+		.expect("a valid script writes")
+		.Changed
+	);
 
 	let Written = std::fs::read_to_string(&Good).expect("read");
 
@@ -52,5 +53,4 @@ fn Fn() {
 
 use LibraryMaintain::Codegen::Engine::Emit;
 
-use crate::Support::Scratch::Struct as Scratch;
-use crate::Support::Write_At::Fn as Write_At;
+use crate::Support::{Scratch::Struct as Scratch, Write_At::Fn as Write_At};

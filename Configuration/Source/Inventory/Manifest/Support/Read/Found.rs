@@ -6,7 +6,8 @@
 //!
 //! ## Limits
 //!
-//! - One leaf of `Inventory::Manifest`; the parent module owns the shared contract.
+//! - One leaf of `Inventory::Manifest`; the parent module owns the shared
+//!   contract.
 
 /// One table of a document, when it is a table.
 pub fn Fn<'A>(

@@ -6,7 +6,8 @@
 //!
 //! ## Limits
 //!
-//! - One leaf of `Format::Context::Dispatch`; the parent module owns the shared contract.
+//! - One leaf of `Format::Context::Dispatch`; the parent module owns the shared
+//!   contract.
 
 /// Every extension a formatter owns, and the pass that owns it.
 ///

@@ -6,7 +6,8 @@
 //!
 //! ## Limits
 //!
-//! - One leaf of `Derive::DTO::Model`; the parent module owns the shared contract.
+//! - One leaf of `Derive::DTO::Model`; the parent module owns the shared
+//!   contract.
 
 /// The TypeScript shape of one resolved Rust type.
 #[derive(Debug, Clone)]

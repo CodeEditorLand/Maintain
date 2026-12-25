@@ -10,13 +10,17 @@
 pub(crate) fn Fn(Target:&crate::Repository::Struct) -> Type<String> {
 	let Handle = crate::Repository::Read::Locate::Handle::Fn(Target)?;
 
-	let Paths = crate::Repository::Upkeep::Commit::Save::Record::Changed::Fn(&Handle)?;
+	let Paths =
+		crate::Repository::Upkeep::Commit::Save::Record::Changed::Fn(&Handle)?;
 
 	let Oid = match Paths.is_empty() {
 		true => None,
 
 		false => {
-			let Tree = crate::Repository::Upkeep::Commit::Save::Write::Sparse::Fn(&Handle, &Paths, 0)?;
+			let Tree =
+				crate::Repository::Upkeep::Commit::Save::Write::Sparse::Fn(
+					&Handle, &Paths, 0,
+				)?;
 
 			let Message = format!(
 				"pin({}): {} submodule(s)\n\n{}",
@@ -29,7 +33,9 @@ pub(crate) fn Fn(Target:&crate::Repository::Struct) -> Type<String> {
 					.join("\n")
 			);
 
-			Some(crate::Repository::Upkeep::Commit::Save::Record::Commit::Fn(&Handle, Tree, &Message)?)
+			Some(crate::Repository::Upkeep::Commit::Save::Record::Commit::Fn(
+				&Handle, Tree, &Message,
+			)?)
 		},
 	};
 
@@ -48,11 +54,10 @@ pub(crate) fn Fn(Target:&crate::Repository::Struct) -> Type<String> {
 		}),
 		(match crate::Repository::RemoteAccess::Access::Upstream::Fn(&Handle) {
 			Some((Remote, Branch)) => {
-				let Pushed = crate::Repository::Upkeep::Commit::Save::Remote::Push::Fn(
-					&Handle,
-					&Remote,
-					&Branch,
-				);
+				let Pushed =
+					crate::Repository::Upkeep::Commit::Save::Remote::Push::Fn(
+						&Handle, &Remote, &Branch,
+					);
 
 				format!(
 					"{} {}/{}",
@@ -72,7 +77,9 @@ pub(crate) fn Fn(Target:&crate::Repository::Struct) -> Type<String> {
 							true => {
 								let Pushed = crate::Repository::Upkeep::Commit::Save::Remote::Push::Fn(
 									&Handle,
+
 									"Source",
+
 									&Branch,
 								);
 

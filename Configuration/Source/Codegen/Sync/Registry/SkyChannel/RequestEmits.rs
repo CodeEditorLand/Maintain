@@ -2,9 +2,10 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(Text:&str, Path:&str, Events:&[Event::Struct]) -> Result<Vec<Emit::Struct>, String>`:
-//!   read `SendUserInterfaceRequest` call sites in one Rust module whose
-//!   second argument resolves to a `sky://` wire.
+//! - `Fn(Text:&str, Path:&str, Events:&[Event::Struct]) ->
+//!   Result<Vec<Emit::Struct>, String>`: read `SendUserInterfaceRequest` call
+//!   sites in one Rust module whose second argument resolves to a `sky://`
+//!   wire.
 //! - `MUST` ignore a module whose leading doc header carries `//! ## Legacy`.
 //! - Refuses a source that does not parse with a `Path`-prefixed message.
 
@@ -43,7 +44,5 @@ pub fn Fn(
 	Ok(Collector.Found)
 }
 
-use crate::Derive::Channel::Project::Event;
-use crate::Derive::SkyChannel::Project::Emit;
-
+use crate::Derive::{Channel::Project::Event, SkyChannel::Project::Emit};
 use super::RequestCollector::Struct::Struct as RequestCollector;

@@ -20,13 +20,7 @@ pub const Const:&[Struct] = &[
 
 		Values:&["HandRolled", "Hyper"],
 	},
-	Struct {
-		Default:"Standard",
-
-		Name:"Logger",
-
-		Values:&["Standard", "Ring"],
-	},
+	Struct { Default:"Standard", Name:"Logger", Values:&["Standard", "Ring"] },
 	Struct {
 		Default:"Layer2",
 
@@ -34,13 +28,7 @@ pub const Const:&[Struct] = &[
 
 		Values:&["Layer2", "Layer3", "Layer4"],
 	},
-	Struct {
-		Default:"Layer3",
-
-		Name:"FindFiles",
-
-		Values:&["Layer3", "Layer4"],
-	},
+	Struct { Default:"Layer3", Name:"FindFiles", Values:&["Layer3", "Layer4"] },
 	Struct {
 		Default:"JavaScript",
 
@@ -48,13 +36,7 @@ pub const Const:&[Struct] = &[
 
 		Values:&["JavaScript", "Native"],
 	},
-	Struct {
-		Default:"Layer4",
-
-		Name:"FileWatcher",
-
-		Values:&["Stub", "Layer4"],
-	},
+	Struct { Default:"Layer4", Name:"FileWatcher", Values:&["Stub", "Layer4"] },
 	Struct {
 		Default:"Embedded",
 
@@ -69,13 +51,7 @@ pub const Const:&[Struct] = &[
 
 		Values:&["Cache", "Eager"],
 	},
-	Struct {
-		Default:"Full",
-
-		Name:"Diagnostics",
-
-		Values:&["Full", "Delta"],
-	},
+	Struct { Default:"Full", Name:"Diagnostics", Values:&["Full", "Delta"] },
 	Struct {
 		Default:"Layer3",
 
@@ -90,13 +66,7 @@ pub const Const:&[Struct] = &[
 
 		Values:&["Layer3", "Layer4"],
 	},
-	Struct {
-		Default:"Full",
-
-		Name:"DocumentMirror",
-
-		Values:&["Full", "Lazy"],
-	},
+	Struct { Default:"Full", Name:"DocumentMirror", Values:&["Full", "Lazy"] },
 	Struct {
 		Default:"Parallel8",
 
@@ -140,13 +110,7 @@ pub const Const:&[Struct] = &[
 		Values:&["Mountain", "Node"],
 	},
 	Struct { Default:"Mountain", Name:"SCM", Values:&["Mountain", "Node"] },
-	Struct {
-		Default:"Mountain",
-
-		Name:"Debug",
-
-		Values:&["Mountain", "Node"],
-	},
+	Struct { Default:"Mountain", Name:"Debug", Values:&["Mountain", "Node"] },
 	Struct {
 		Default:"Mountain",
 
@@ -154,13 +118,7 @@ pub const Const:&[Struct] = &[
 
 		Values:&["Mountain", "Node"],
 	},
-	Struct {
-		Default:"Mountain",
-
-		Name:"Search",
-
-		Values:&["Mountain", "Node"],
-	},
+	Struct { Default:"Mountain", Name:"Search", Values:&["Mountain", "Node"] },
 	Struct {
 		Default:"Mountain",
 
@@ -182,20 +140,8 @@ pub const Const:&[Struct] = &[
 
 		Values:&["Mountain", "Node"],
 	},
-	Struct {
-		Default:"Mountain",
-
-		Name:"Storage",
-
-		Values:&["Mountain", "Node"],
-	},
-	Struct {
-		Default:"Mountain",
-
-		Name:"Model",
-
-		Values:&["Mountain", "Node"],
-	},
+	Struct { Default:"Mountain", Name:"Storage", Values:&["Mountain", "Node"] },
+	Struct { Default:"Mountain", Name:"Model", Values:&["Mountain", "Node"] },
 	Struct {
 		Default:"Node",
 

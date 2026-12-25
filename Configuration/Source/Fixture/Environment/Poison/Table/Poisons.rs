@@ -2,15 +2,18 @@
 //!
 //! ## Contract
 //!
-//! - `Fn`: The poison table: semantic poisons must be detected, cosmetic poisons must
+//! - `Fn`: The poison table: semantic poisons must be detected, cosmetic
+//!   poisons must
 //!
 //! ## Limits
 //!
-//! - One leaf of `Fixture::Environment::Poison::Table`; the parent module owns the shared contract.
+//! - One leaf of `Fixture::Environment::Poison::Table`; the parent module owns
+//!   the shared contract.
 
 /// The poison table: semantic poisons must be detected, cosmetic poisons must
 /// leave the extracted fact rows unchanged.
-pub fn Fn() -> &'static [crate::Fixture::Environment::Poison::Table::Poison::Struct] {
+pub fn Fn()
+-> &'static [crate::Fixture::Environment::Poison::Table::Poison::Struct] {
 	&[
 		crate::Fixture::Environment::Poison::Table::Poison::Struct {
 			Name:"tamper-store-row",
@@ -105,12 +108,18 @@ pub fn Fn() -> &'static [crate::Fixture::Environment::Poison::Table::Poison::Str
 	]
 }
 
-use crate::Fixture::Environment::Poison::Apply::{
-	Poison_Append_Comment, Poison_Append_Whitespace, Poison_Digest_Mismatch, Poison_Duplicate_Row,
-};
-use crate::Fixture::Environment::Poison::Detect::{
-	Poison_Empty_Channel_ID, Poison_Line_Past_End, Poison_Missing_Module, Poison_Tamper_Row,
-};
-use crate::Fixture::Environment::Poison::Table::{
-	Poison_Test_Path, Poison_Truncated_Store,
+use crate::Fixture::Environment::Poison::{
+	Apply::{
+		Poison_Append_Comment,
+		Poison_Append_Whitespace,
+		Poison_Digest_Mismatch,
+		Poison_Duplicate_Row,
+	},
+	Detect::{
+		Poison_Empty_Channel_ID,
+		Poison_Line_Past_End,
+		Poison_Missing_Module,
+		Poison_Tamper_Row,
+	},
+	Table::{Poison_Test_Path, Poison_Truncated_Store},
 };

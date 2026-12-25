@@ -25,7 +25,8 @@ fn Fn() {
 	// The work tree now disagrees with the index: only the staged bytes count.
 	fs::write(At.join("Both.txt"), "unstaged edit\n").expect("write");
 
-	LibraryMaintain::Repository::Upkeep::Commit::Save::Fn(&At, true, false).expect("save");
+	LibraryMaintain::Repository::Upkeep::Commit::Save::Fn(&At, true, false)
+		.expect("save");
 
 	assert_eq!(
 		Handle

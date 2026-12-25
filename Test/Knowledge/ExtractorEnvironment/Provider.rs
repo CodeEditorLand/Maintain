@@ -2,7 +2,9 @@
 //!
 //! ## Contract
 //!
-//! - `Schema index`: declares `Provider_Pinned_Swallow_Policy`, `Provider_Synthetic_Swallow_Rows`, `SkyChannel_TypeScript_Pinned_InstallDebug`.
+//! - `Schema index`: declares `Provider_Pinned_Swallow_Policy`,
+//!   `Provider_Synthetic_Swallow_Rows`,
+//!   `SkyChannel_TypeScript_Pinned_InstallDebug`.
 //!
 //! ## Limits
 //!

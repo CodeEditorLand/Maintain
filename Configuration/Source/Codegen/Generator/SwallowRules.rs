@@ -2,16 +2,16 @@
 //!
 //! ## Contract
 //!
-//! - `Render::Fn(Providers:&[Store::Inventory::Provider::Type]) -> Result<String,
-//!   String>`: patch the authored `SwallowRules.ts` skeleton's `Rules` array
-//!   through the TypeScript machine with one typed inline object per
-//!   `Store::Inventory::Provider::Swallow_Rules::Fn` row.
+//! - `Render::Fn(Providers:&[Store::Inventory::Provider::Type]) ->
+//!   Result<String, String>`: patch the authored `SwallowRules.ts` skeleton's
+//!   `Rules` array through the TypeScript machine with one typed inline object
+//!   per `Store::Inventory::Provider::Swallow_Rules::Fn` row.
 //! - `Fn::Fn(LandRoot:&Path, DryRun:bool) -> Type<bool>`: read the provider
 //!   rows from `Target/Knowledge.redb` when the legacy store exists, otherwise
-//!   derive them through `Derive::Provider::Fn` from `Common::Workbench::IPC::Channel::Route::Swallow`,
-//!   validate each, render, and write `Target` through
-//!   `Codegen::Engine::Emit::Write` only when the text differs and `DryRun` is
-//!   false.
+//!   derive them through `Derive::Provider::Fn` from
+//!   `Common::Workbench::IPC::Channel::Route::Swallow`, validate each, render,
+//!   and write `Target` through `Codegen::Engine::Emit::Write` only when the
+//!   text differs and `DryRun` is false.
 //! - `MUST` validate every provider before writing (mechanism: loop over
 //!   `Providers` with `?`).
 //! - `MUST NOT` write in a dry run (mechanism: `Emit::Write` receives `DryRun`

@@ -2,15 +2,16 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(LandRoot:&Path) -> Type<Vec<Route::Struct::Struct>>`: derive one row per
-//!   reverse route from four inputs:
+//! - `Fn(LandRoot:&Path) -> Type<Vec<Route::Struct::Struct>>`: derive one row
+//!   per reverse route from four inputs:
 //!   - the authored policy in
 //!     `Element/Cocoon/Source/Protocol/Generated/ReversePolicy.ts`
 //!     (`RouteKeyGroups`, `RouteBindings`, `RouteKindOverrides`,
 //!     `LegacyAliasGroups`, `DynamicShapeTargets`, `DynamicProxyTargets`,
 //!     `IntentionalUnmappedSenders`);
 //!   - the Rest protocol facts `proxies.json` and `schemas.json` read through
-//!     `Build::Contract::Fact::Read::Fn` (`ExtHost*Shape` and `MainThread*Shape` methods);
+//!     `Build::Contract::Fact::Read::Fn` (`ExtHost*Shape` and
+//!     `MainThread*Shape` methods);
 //!   - the Mountain/Vine sender scan in `Sender::Collect::Fn` (the keys
 //!     Mountain actually sends and their kinds);
 //!   - the literal witness scan in `Sender::Fn::Fn` for `Source`.

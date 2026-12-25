@@ -6,7 +6,8 @@
 //!
 //! ## Limits
 //!
-//! - One leaf of `Derive::DTO::Resolve`; the parent module owns the shared contract.
+//! - One leaf of `Derive::DTO::Resolve`; the parent module owns the shared
+//!   contract.
 
 /// Unwrap `Option<T>` and report its optional/nullable treatment.
 pub(crate) fn Fn(Raw:Raw_Type, Skip_If:Option<&str>) -> (Raw_Type, bool, bool) {

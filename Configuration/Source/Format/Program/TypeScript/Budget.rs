@@ -2,11 +2,13 @@
 //!
 //! ## Contract
 //!
-//! - `Const`: Maximum combined characters of file paths one `prettier` call receives.
+//! - `Const`: Maximum combined characters of file paths one `prettier` call
+//!   receives.
 //!
 //! ## Limits
 //!
-//! - One leaf of `Format::Program::TypeScript`; the parent module owns the shared contract.
+//! - One leaf of `Format::Program::TypeScript`; the parent module owns the
+//!   shared contract.
 
 /// Maximum combined characters of file paths one `prettier` call receives.
 ///

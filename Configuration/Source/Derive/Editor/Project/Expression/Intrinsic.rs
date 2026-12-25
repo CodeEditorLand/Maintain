@@ -6,7 +6,8 @@
 //!
 //! ## Limits
 //!
-//! - One leaf of `Derive::Editor::Project::Expression`; the parent module owns the shared contract.
+//! - One leaf of `Derive::Editor::Project::Expression`; the parent module owns
+//!   the shared contract.
 
 /// A qualified intrinsic the consumer has a lowering for.
 #[derive(Serialize, Deserialize, Clone, Copy, Debug, PartialEq, Eq)]

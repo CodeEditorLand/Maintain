@@ -19,18 +19,25 @@ pub struct Struct {
 }
 
 use std::path::PathBuf;
-use crate::Build::Driver::Procedure::{Handler::Type as Handler, Outcome::Struct as Outcome};
 
+use crate::Build::Driver::{
+	Infer::{
+		Fn as CLI,
+		Hook::{
+			Extract::Fn as Extract,
+			Lower::Fn as Lower,
+			Parse::Fn as Parse,
+			Project::Fn as Project,
+			Scan::Fn as Scan,
+			Settle::Fn as Settle,
+			Verify::Fn as Verify,
+		},
+		Pipeline::{Handler_For::Fn as Handler_For, Run::Fn as Run},
+		Support::{
+			Run_Rest::Fn as Run_Rest,
+			Upstream_Revision::Fn as Upstream_Revision,
+		},
+	},
+	Procedure::{Handler::Type as Handler, Outcome::Struct as Outcome},
+};
 use self::Struct as Context;
-use crate::Build::Driver::Infer::Hook::Scan::Fn as Scan;
-use crate::Build::Driver::Infer::Support::Run_Rest::Fn as Run_Rest;
-use crate::Build::Driver::Infer::Hook::Parse::Fn as Parse;
-use crate::Build::Driver::Infer::Hook::Extract::Fn as Extract;
-use crate::Build::Driver::Infer::Hook::Lower::Fn as Lower;
-use crate::Build::Driver::Infer::Support::Upstream_Revision::Fn as Upstream_Revision;
-use crate::Build::Driver::Infer::Hook::Project::Fn as Project;
-use crate::Build::Driver::Infer::Hook::Verify::Fn as Verify;
-use crate::Build::Driver::Infer::Hook::Settle::Fn as Settle;
-use crate::Build::Driver::Infer::Pipeline::Handler_For::Fn as Handler_For;
-use crate::Build::Driver::Infer::Pipeline::Run::Fn as Run;
-use crate::Build::Driver::Infer::Fn as CLI;

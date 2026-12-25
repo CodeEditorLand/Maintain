@@ -7,7 +7,8 @@
 //!
 //! ## Limits
 //!
-//! - Owns one `CLI::Verb::Enum` arm; the dispatcher is `CLI::Run::Contract::Dispatch::Fn`.
+//! - Owns one `CLI::Verb::Enum` arm; the dispatcher is
+//!   `CLI::Run::Contract::Dispatch::Fn`.
 
 /// Count Rust files, lines, tests and panic-prone tokens in the tree.
 pub fn Fn(
@@ -63,7 +64,10 @@ pub fn Fn(
 		&Counts.Unimplementeds.to_string(),
 	];
 
-	crate::Runtime::Report::Line::Fn(Evidential::Record::Word::Enum::Enum::Note, &Panic);
+	crate::Runtime::Report::Line::Fn(
+		Evidential::Record::Word::Enum::Enum::Note,
+		&Panic,
+	);
 
 	let Central = [
 		"Census",
@@ -73,7 +77,10 @@ pub fn Fn(
 		&Counts.Materials.to_string(),
 	];
 
-	crate::Runtime::Report::Line::Fn(Evidential::Record::Word::Enum::Enum::Kind, &Central);
+	crate::Runtime::Report::Line::Fn(
+		Evidential::Record::Word::Enum::Enum::Kind,
+		&Central,
+	);
 
 	match Out {
 		Some(Out) => {
@@ -90,8 +97,14 @@ pub fn Fn(
 							&Counts.Tests.to_string(),
 						],
 					),
-					Evidential::Record::Text::Fn(Evidential::Record::Word::Enum::Enum::Note, &Panic),
-					Evidential::Record::Text::Fn(Evidential::Record::Word::Enum::Enum::Kind, &Central)
+					Evidential::Record::Text::Fn(
+						Evidential::Record::Word::Enum::Enum::Note,
+						&Panic
+					),
+					Evidential::Record::Text::Fn(
+						Evidential::Record::Word::Enum::Enum::Kind,
+						&Central
+					)
 				),
 			)
 			.map_err(crate::Runtime::Error::Enum::IO)?;

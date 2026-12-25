@@ -6,7 +6,8 @@
 //!
 //! ## Limits
 //!
-//! - One leaf of `Derive::DTO::Raw`; the parent module owns the shared contract.
+//! - One leaf of `Derive::DTO::Raw`; the parent module owns the shared
+//!   contract.
 
 /// The serde attributes of one item, field or variant.
 #[derive(Debug, Clone, Default)]

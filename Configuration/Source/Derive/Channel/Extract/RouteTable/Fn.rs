@@ -51,22 +51,25 @@ pub fn Fn(
 		.map(|Each| Each.to_path_buf())
 		.unwrap_or_default();
 
-	let (Items, Directory): (Vec<syn::Item>, PathBuf) = match &Route.content {
+	let (Items, Directory):(Vec<syn::Item>, PathBuf) = match &Route.content {
 		Some((_, Items)) => (Items.clone(), Parent),
 
 		None => {
-			let Relative = PathAttr(Route).unwrap_or_else(|| String::from("Route.rs"));
+			let Relative =
+				PathAttr(Route).unwrap_or_else(|| String::from("Route.rs"));
 
-			let Relative = Parent.join(&Relative).to_string_lossy().replace('\\', "/");
+			let Relative =
+				Parent.join(&Relative).to_string_lossy().replace('\\', "/");
 
 			let Parsed = ParseModule(LandRoot, &Relative)?;
 
-			let Directory = StdPath::new(&Relative)
-				.parent()
-				.map(|Each| Each.to_path_buf())
-				.unwrap_or_default();
-
-			(Parsed.items, Directory)
+			(
+				Parsed.items,
+				StdPath::new(&Relative)
+					.parent()
+					.map(|Each| Each.to_path_buf())
+					.unwrap_or_default(),
+			)
 		},
 	};
 
@@ -82,9 +85,7 @@ pub fn Fn(
 		.ok_or_else(|| vec![format!("{Path}: no `Route::Tier` constant")])?;
 
 	let SwallowExpr = Constant(LandRoot, &Items, &Directory, "Swallow")?
-		.ok_or_else(|| {
-			vec![format!("{Path}: no `Route::Swallow` constant")]
-		})?;
+		.ok_or_else(|| vec![format!("{Path}: no `Route::Swallow` constant")])?;
 
 	Ok((
 		Aliases(&AliasExpr, Path)?,
@@ -96,12 +97,16 @@ pub fn Fn(
 
 use std::path::{Path as StdPath, PathBuf};
 
-use crate::Derive::Channel::Extract::RouteTable::Aliases::Fn as Aliases;
-use crate::Derive::Channel::Extract::RouteTable::Const::Fn as Const;
-use crate::Derive::Channel::Extract::RouteTable::Constant::Fn as Constant;
-use crate::Derive::Channel::Extract::RouteTable::ParseModule::Fn as ParseModule;
-use crate::Derive::Channel::Extract::RouteTable::PathAttr::Fn as PathAttr;
-use crate::Derive::Channel::Extract::RouteTable::Predicates::Fn as Predicates;
-use crate::Derive::Channel::Extract::RouteTable::Swallows::Fn as Swallows;
-use crate::Derive::Channel::Extract::RouteTable::Tiers::Fn as Tiers;
-use crate::Derive::Channel::Project::{Alias, Predicate, Swallow, Tier};
+use crate::Derive::Channel::{
+	Extract::RouteTable::{
+		Aliases::Fn as Aliases,
+		Const::Fn as Const,
+		Constant::Fn as Constant,
+		ParseModule::Fn as ParseModule,
+		PathAttr::Fn as PathAttr,
+		Predicates::Fn as Predicates,
+		Swallows::Fn as Swallows,
+		Tiers::Fn as Tiers,
+	},
+	Project::{Alias, Predicate, Swallow, Tier},
+};

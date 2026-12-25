@@ -5,8 +5,8 @@
 //! - `Fn(At:&Path) -> bool`: whether the file's head carries a line that says
 //!   `generated` and says `do not edit` or `do not modify`, in any comment
 //!   syntax.
-//! - `MUST` read at most the first 8192 bytes (`Head::Const`) of the file (mechanism:
-//!   one `read` into a `Buffer` of `Head::Const` bytes).
+//! - `MUST` read at most the first 8192 bytes (`Head::Const`) of the file
+//!   (mechanism: one `read` into a `Buffer` of `Head::Const` bytes).
 //! - `MUST` compare the head case-insensitively (mechanism:
 //!   `to_ascii_lowercase`).
 //! - Refuses a non-file path, an unreadable file and a head that is not UTF-8
@@ -19,8 +19,8 @@
 //!   unreadable file.
 //! - Does not recognise a stamp that uses neither refusal phrase.
 //!
-//! Implementation detail: `Head::Const`, `Refusals::Const`, `Generated::Const` and `Says::Fn` are the
-//! steps of one read, used only by `Fn`.
+//! Implementation detail: `Head::Const`, `Refusals::Const`, `Generated::Const`
+//! and `Says::Fn` are the steps of one read, used only by `Fn`.
 //!
 //! Because: a generated file's bytes are a digest a gate compares, so the file
 //! itself is asked rather than a path list that goes stale when a generator
@@ -40,7 +40,8 @@ pub fn Fn(At:&Path) -> bool {
 		return false;
 	}
 
-	let mut Buffer = [0u8; crate::Format::Context::Generated::Head::Const as usize];
+	let mut Buffer =
+		[0u8; crate::Format::Context::Generated::Head::Const as usize];
 
 	let mut Handle = M!(Take_Ok_Or(File::open(At), Handle, _, return false));
 

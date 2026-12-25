@@ -6,7 +6,8 @@
 //!
 //! ## Limits
 //!
-//! - One leaf of `Derive::Editor::Extract::Type`; the parent module owns the shared contract.
+//! - One leaf of `Derive::Editor::Extract::Type`; the parent module owns the
+//!   shared contract.
 
 /// The projected name of one type expression.
 ///
@@ -47,10 +48,7 @@ pub(crate) fn Fn(
 		// goes through the same rules, so `Position[]` becomes `Vec<Position>`
 		// and `number[]` becomes `Vec<U32>`.
 		ast::TSType::TSArrayType(Array) => {
-			format!(
-				"Vec<{}>",
-				Fn(&Array.element_type, Selected, Site, Known)
-			)
+			format!("Vec<{}>", Fn(&Array.element_type, Selected, Site, Known))
 		},
 
 		// A callback is a value, not a signature. `Box<dyn Fn(..) -> ..>` is
@@ -111,29 +109,39 @@ pub(crate) fn Fn(
 
 use oxc_ast::ast;
 
-use crate::Derive::Editor::Lower;
-use crate::Derive::Editor::Parse;
-use crate::Derive::Editor::Project::Contract::Diagnostic::Struct as Diagnostic;
-use crate::Derive::Editor::Project::Expression::Expression::Enum as Expression;
-use crate::Derive::Editor::Project::Model::Field::Struct as Field;
-use crate::Derive::Editor::Project::Contract::Fingerprint::Struct as Fingerprint;
-use crate::Derive::Editor::Project::Contract::GeneratorIdentity::Struct as GeneratorIdentity;
-use crate::Derive::Editor::Project::Expression::Instruction::Enum as Instruction;
-use crate::Derive::Editor::Project::Contract::Module::Struct as Module;
-use crate::Derive::Editor::Project::Model::Operation::Struct as Operation;
-use crate::Derive::Editor::Project::Model::OperationKind::Enum as OperationKind;
-use crate::Derive::Editor::Project::Model::Parameter::Struct as Parameter;
-use crate::Derive::Editor::Project::Contract::Projection::Struct as Projection;
-use crate::Derive::Editor::Project::Model::Service::Struct as Service;
-use crate::Derive::Editor::Project::Contract::SourceIdentity::Struct as SourceIdentity;
-use crate::Derive::Editor::Project::Contract::Span::Struct as Span;
-use crate::Derive::Editor::Project::Model::Type::Struct as Type;
-use crate::Derive::Editor::Project::Model::Variant::Struct as Variant;
-
-use crate::Derive::Editor::Extract::Type::Collapse::Fn as Collapse;
-
-use crate::Derive::Editor::Extract::Type::Union_::Fn as Union_;
-
-use crate::Derive::Editor::Extract::Contract::Site::Enum as Site;
-
-use crate::Derive::Editor::Extract::Type::TypeName::Fn as TypeName;
+use crate::Derive::Editor::{
+	Extract::{
+		Contract::Site::Enum as Site,
+		Type::{
+			Collapse::Fn as Collapse,
+			TypeName::Fn as TypeName,
+			Union_::Fn as Union_,
+		},
+	},
+	Lower,
+	Parse,
+	Project::{
+		Contract::{
+			Diagnostic::Struct as Diagnostic,
+			Fingerprint::Struct as Fingerprint,
+			GeneratorIdentity::Struct as GeneratorIdentity,
+			Module::Struct as Module,
+			Projection::Struct as Projection,
+			SourceIdentity::Struct as SourceIdentity,
+			Span::Struct as Span,
+		},
+		Expression::{
+			Expression::Enum as Expression,
+			Instruction::Enum as Instruction,
+		},
+		Model::{
+			Field::Struct as Field,
+			Operation::Struct as Operation,
+			OperationKind::Enum as OperationKind,
+			Parameter::Struct as Parameter,
+			Service::Struct as Service,
+			Type::Struct as Type,
+			Variant::Struct as Variant,
+		},
+	},
+};

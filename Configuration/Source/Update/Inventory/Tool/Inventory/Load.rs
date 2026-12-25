@@ -4,9 +4,13 @@
 pub(crate) fn Fn(LandRoot:&Path) -> Type<Struct> {
 	let Base = LandRoot.join("Require");
 
-	let Binaries = crate::Update::Inventory::Tool::Inventory::Read::Fn(&Base.join("Binaries.json"))?;
+	let Binaries = crate::Update::Inventory::Tool::Inventory::Read::Fn(
+		&Base.join("Binaries.json"),
+	)?;
 
-	let Packages = crate::Update::Inventory::Tool::Inventory::Read::Fn(&Base.join("Packages.json"))?;
+	let Packages = crate::Update::Inventory::Tool::Inventory::Read::Fn(
+		&Base.join("Packages.json"),
+	)?;
 
 	Ok(Struct { Binaries:Binaries.Binaries, Packages:Packages.Packages })
 }

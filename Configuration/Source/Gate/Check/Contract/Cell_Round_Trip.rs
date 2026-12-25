@@ -6,7 +6,8 @@
 //!
 //! ## Limits
 //!
-//! - One leaf of `Gate::Check::Contract`; the parent module owns the shared contract.
+//! - One leaf of `Gate::Check::Contract`; the parent module owns the shared
+//!   contract.
 
 /// Round-trip a cell through text and require equal value and digest.
 pub fn Fn() -> Result<(), String> {
@@ -24,8 +25,9 @@ pub fn Fn() -> Result<(), String> {
 
 	Cell.Check()?;
 
-	let Parsed = Compositional::Graph::Structure::Cell::Struct::Parse(&Cell.Text())
-		.ok_or_else(|| String::from("cell did not parse"))?;
+	let Parsed =
+		Compositional::Graph::Structure::Cell::Struct::Parse(&Cell.Text())
+			.ok_or_else(|| String::from("cell did not parse"))?;
 
 	match Parsed == Cell && Parsed.Digest() == Cell.Digest() {
 		true => Ok(()),

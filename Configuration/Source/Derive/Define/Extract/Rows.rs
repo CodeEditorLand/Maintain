@@ -6,7 +6,8 @@
 //!
 //! ## Limits
 //!
-//! - One leaf of `Derive::Define::Extract`; the parent module owns the shared contract.
+//! - One leaf of `Derive::Define::Extract`; the parent module owns the shared
+//!   contract.
 
 /// Read the rows of the array the constant initialises.
 pub(crate) fn Fn(

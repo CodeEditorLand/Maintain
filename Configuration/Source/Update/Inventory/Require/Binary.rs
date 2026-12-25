@@ -13,8 +13,9 @@
 //!
 //! - Does not pin a version; the program reports its own.
 //! - Does not interpret `Installers` or run `Probe`; the caller does.
-//! - Nothing at this level: declaration file; `Update::Inventory::Require::Status` and the
-//!   caller own probing and install reporting.
+//! - Nothing at this level: declaration file;
+//!   `Update::Inventory::Require::Status` and the caller own probing and
+//!   install reporting.
 
 /// One program the update pass needs, and how it is proven present.
 #[derive(Debug, Clone, Deserialize, Serialize)]

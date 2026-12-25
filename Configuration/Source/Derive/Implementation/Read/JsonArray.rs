@@ -2,11 +2,13 @@
 //!
 //! ## Contract
 //!
-//! - `Fn`: Read one generated TypeScript array whose marker precedes `= [ ... ]`.
+//! - `Fn`: Read one generated TypeScript array whose marker precedes `= [ ...
+//!   ]`.
 //!
 //! ## Limits
 //!
-//! - One leaf of `Derive::Implementation::Read`; the parent module owns the shared contract.
+//! - One leaf of `Derive::Implementation::Read`; the parent module owns the
+//!   shared contract.
 
 /// Read one generated TypeScript array whose marker precedes `= [ ... ]`.
 pub(crate) fn Fn<T:serde::de::DeserializeOwned>(

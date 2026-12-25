@@ -57,7 +57,10 @@ pub fn Fn(Root:&Path) -> Result<Vec<Domain::Struct>, Vec<String>> {
 
 use std::path::Path;
 
-use crate::Derive::Track::Extract::Dispatcher::Order::Fn as Order;
-use crate::Derive::Track::Extract::Dispatcher::Read::Fn as Read;
-use crate::Derive::Track::Extract::Module::Fn as Module;
-use crate::Derive::Track::Project::Domain;
+use crate::Derive::Track::{
+	Extract::{
+		Dispatcher::{Order::Fn as Order, Read::Fn as Read},
+		Module::Fn as Module,
+	},
+	Project::Domain,
+};

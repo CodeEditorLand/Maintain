@@ -12,11 +12,11 @@
 
 /// Strip the leading `&` and trailing conversion method from an expression.
 pub(crate) fn Fn(Expr:&str, Patterns:&Patterns) -> String {
-	let Value = Expr.trim().trim_start_matches('&').trim();
-
-	let Value = Patterns.Suffix.replace(Value, "");
-
-	Value.trim().to_string()
+	Patterns
+		.Suffix
+		.replace(Expr.trim().trim_start_matches('&').trim(), "")
+		.trim()
+		.to_string()
 }
 
 use crate::Derive::Reverse::Sender::Patterns::Struct as Patterns;

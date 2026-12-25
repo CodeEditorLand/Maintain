@@ -6,7 +6,8 @@
 //!
 //! ## Limits
 //!
-//! - One leaf of `Derive::Implementation::Path::Maintain`; the parent module owns the shared contract.
+//! - One leaf of `Derive::Implementation::Path::Maintain`; the parent module
+//!   owns the shared contract.
 
 /// The derived Exchange generation catalog.
 pub(crate) const Const:&str =

@@ -27,11 +27,13 @@ pub fn Fn() -> crate::Policy::Struct {
 
 			ExpandVersions:crate::Policy::Fallback::Cargo::ExpandVersion::Const,
 
-			IgnoreRustVersion:crate::Policy::Fallback::Cargo::IgnoreRustVersion::Const,
+			IgnoreRustVersion:
+				crate::Policy::Fallback::Cargo::IgnoreRustVersion::Const,
 
 			Incompatible:crate::Policy::Fallback::Cargo::Incompatible::Const,
 
-			PinStyle:crate::Policy::Fallback::Cargo::PinStyle::Const.to_string(),
+			PinStyle:crate::Policy::Fallback::Cargo::PinStyle::Const
+				.to_string(),
 
 			Reject:Vec::new(),
 		},
@@ -55,7 +57,9 @@ pub fn Fn() -> crate::Policy::Struct {
 
 			Concurrency:crate::Policy::Fallback::NPM::Concurrency::Const,
 
-			DepGroups:crate::Policy::Defaults::Gather::Fn(&crate::Policy::Fallback::NPM::DepGroup::Const),
+			DepGroups:crate::Policy::Defaults::Gather::Fn(
+				&crate::Policy::Fallback::NPM::DepGroup::Const,
+			),
 
 			Reject:Vec::new(),
 
@@ -67,7 +71,8 @@ pub fn Fn() -> crate::Policy::Struct {
 
 			Comment:None,
 
-			Manager:crate::Policy::Fallback::General::Manager::Const.to_string(),
+			Manager:crate::Policy::Fallback::General::Manager::Const
+				.to_string(),
 
 			Reject:Vec::new(),
 		},
@@ -79,11 +84,16 @@ pub fn Fn() -> crate::Policy::Struct {
 
 			EffectiveLatest:BBTreeMap::new(),
 
-			Fallback:crate::Policy::Fallback::Registry::Lookup::Const.to_string(),
+			Fallback:crate::Policy::Fallback::Registry::Lookup::Const
+				.to_string(),
 
-			ProtoOrdinate:crate::Policy::Fallback::Registry::ProtoOrdinate::Const.to_string(),
+			ProtoOrdinate:
+				crate::Policy::Fallback::Registry::ProtoOrdinate::Const
+					.to_string(),
 
-			Providers:crate::Policy::Defaults::Gather::Fn(&crate::Policy::Fallback::Registry::Provider::Const),
+			Providers:crate::Policy::Defaults::Gather::Fn(
+				&crate::Policy::Fallback::Registry::Provider::Const,
+			),
 		},
 
 		Schema:None,
@@ -91,15 +101,20 @@ pub fn Fn() -> crate::Policy::Struct {
 		Scope:crate::Policy::Scope::Struct {
 			Comment:None,
 
-			Exclude:crate::Policy::Defaults::Gather::Fn(&crate::Policy::Fallback::Scope::Exclude::Const),
+			Exclude:crate::Policy::Defaults::Gather::Fn(
+				&crate::Policy::Fallback::Scope::Exclude::Const,
+			),
 
 			Extra:Vec::new(),
 
-			Roots:crate::Policy::Defaults::Gather::Fn(&crate::Policy::Fallback::Scope::Root::Const),
+			Roots:crate::Policy::Defaults::Gather::Fn(
+				&crate::Policy::Fallback::Scope::Root::Const,
+			),
 		},
 
 		Verify:crate::Policy::Verify::Struct {
-			Command:crate::Policy::Fallback::Verify::VerifyCommand::Const.to_string(),
+			Command:crate::Policy::Fallback::Verify::VerifyCommand::Const
+				.to_string(),
 
 			Comment:None,
 

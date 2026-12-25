@@ -2,8 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - `impl Display for Enum`: formats each fault as `fact absent`,
-//!   `fact unreadable` or `fact declares ...`.
+//! - `impl Display for Enum`: formats each fault as `fact absent`, `fact
+//!   unreadable` or `fact declares ...`.
 //!
 //! ## Limits
 //!
@@ -25,6 +25,4 @@ impl fmt::Display for Enum {
 
 use std::fmt;
 
-use super::Enum;
-
-use super::super::Schema;
+use super::{super::Schema, Enum};

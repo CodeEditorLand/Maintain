@@ -80,11 +80,19 @@ pub mod RustCollector;
 #[path = "Rust/Visit_Group.rs"]
 pub mod Visit_Group;
 
-use crate::Derive::Channel::Project::Event;
-use crate::Derive::SkyChannel::Extract::Emit::Collect::Collect_Consts::Fn as Collect_Consts;
-use crate::Derive::SkyChannel::Extract::Emit::Collect::Collect_Tuples::Fn as Collect_Tuples;
-use crate::Derive::SkyChannel::Extract::Emit::Legacy::Fn as Legacy;
-use crate::Derive::SkyChannel::Extract::Emit::Rust::RustCollector::Struct as RustCollector_Row;
-use crate::Derive::SkyChannel::Extract::Emit::Suffix::Collect_Suffixes::Fn as Collect_Suffixes;
-use crate::Derive::SkyChannel::Extract::Emit::Target::Enum;
-use crate::Derive::SkyChannel::Project::Emit;
+use crate::Derive::{
+	Channel::Project::Event,
+	SkyChannel::{
+		Extract::Emit::{
+			Collect::{
+				Collect_Consts::Fn as Collect_Consts,
+				Collect_Tuples::Fn as Collect_Tuples,
+			},
+			Legacy::Fn as Legacy,
+			Rust::RustCollector::Struct as RustCollector_Row,
+			Suffix::Collect_Suffixes::Fn as Collect_Suffixes,
+			Target::Enum,
+		},
+		Project::Emit,
+	},
+};

@@ -2,11 +2,13 @@
 //!
 //! ## Contract
 //!
-//! - `impl `Parse::Visit<Vec<Import>> for Imports``: `Parse::Visit<Vec<Import>> for Imports` implementation
+//! - `impl `Parse::Visit<Vec<Import>> for Imports``: `Parse::Visit<Vec<Import>>
+//!   for Imports` implementation
 //!
 //! ## Limits
 //!
-//! - One leaf of `Derive::Editor::Extract::Import::Imports`; the parent module owns the shared contract.
+//! - One leaf of `Derive::Editor::Extract::Import::Imports`; the parent module
+//!   owns the shared contract.
 
 impl crate::Derive::Editor::Parse::Visit::Trait<Vec<Import>> for Struct {
 	fn Fn(
@@ -68,6 +70,7 @@ impl crate::Derive::Editor::Parse::Visit::Trait<Vec<Import>> for Struct {
 
 use oxc_ast::ast;
 
-use crate::Derive::Editor::Extract::Import::Imports::Struct;
-
-use crate::Derive::Editor::Extract::Import::Import::Struct as Import;
+use crate::Derive::Editor::Extract::Import::{
+	Import::Struct as Import,
+	Imports::Struct,
+};

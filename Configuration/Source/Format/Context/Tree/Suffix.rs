@@ -6,7 +6,8 @@
 //!
 //! ## Limits
 //!
-//! - One leaf of `Format::Context::Tree`; the parent module owns the shared contract.
+//! - One leaf of `Format::Context::Tree`; the parent module owns the shared
+//!   contract.
 
 /// The directory suffixes the walk never enters.
 ///

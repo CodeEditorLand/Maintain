@@ -32,5 +32,4 @@ impl Parse for Struct {
 use syn::parse::{Parse, ParseStream};
 
 use crate::Template::TemplatePath::Fn as TemplatePath;
-
 use super::Struct;

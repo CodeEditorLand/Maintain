@@ -6,7 +6,8 @@
 //!
 //! ## Limits
 //!
-//! - One leaf of `Derive::Relay::Record::Table`; the parent module owns the shared contract.
+//! - One leaf of `Derive::Relay::Record::Table`; the parent module owns the
+//!   shared contract.
 
 /// Read one `new Set(["..."])` declaration.
 pub(crate) fn Fn(
@@ -44,8 +45,7 @@ pub(crate) fn Fn(
 	let mut Out:BTreeSet<String> = BTreeSet::new();
 
 	for Element in &Array.elements {
-		let ast::ArrayExpressionElement::StringLiteral(Text) = Element
-		else {
+		let ast::ArrayExpressionElement::StringLiteral(Text) = Element else {
 			continue;
 		};
 
@@ -57,9 +57,8 @@ pub(crate) fn Fn(
 	Ok(Out)
 }
 
-use oxc_ast::ast;
-
 use std::collections::BTreeSet;
 
+use oxc_ast::ast;
 
 use crate::Derive::Relay::Record::Table::Struct;

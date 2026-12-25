@@ -14,7 +14,9 @@ pub(crate) fn Fn(Target:&crate::Repository::Struct, DryRun:bool) -> Type<()> {
 		return Ok(());
 	}
 
-	let Staged = crate::Repository::Upkeep::Commit::Save::Write::Staged::Fn(&Handle, Target)?;
+	let Staged = crate::Repository::Upkeep::Commit::Save::Write::Staged::Fn(
+		&Handle, Target,
+	)?;
 
 	if Staged.is_empty() {
 		Report::Detail(Word::Skip, &["nothing staged"]);
@@ -22,24 +24,43 @@ pub(crate) fn Fn(Target:&crate::Repository::Struct, DryRun:bool) -> Type<()> {
 		return Ok(());
 	}
 
-	for (Group, (Directory, Files)) in crate::Repository::Upkeep::Commit::Save::Group::Groups::Fn(&Staged).iter().enumerate() {
+	for (Group, (Directory, Files)) in
+		crate::Repository::Upkeep::Commit::Save::Group::Groups::Fn(&Staged)
+			.iter()
+			.enumerate()
+	{
 		if DryRun {
 			Report::Detail(
 				Word::Plan,
-				&[crate::Repository::Upkeep::Commit::Save::Group::Label::Fn(Directory), &Files.len().to_string()],
+				&[
+					crate::Repository::Upkeep::Commit::Save::Group::Label::Fn(
+						Directory,
+					),
+					&Files.len().to_string(),
+				],
 			);
 
 			continue;
 		}
 
-		let Tree = crate::Repository::Upkeep::Commit::Save::Write::Sparse::Fn(&Handle, Files, Group)?;
+		let Tree = crate::Repository::Upkeep::Commit::Save::Write::Sparse::Fn(
+			&Handle, Files, Group,
+		)?;
 
-		let Oid = crate::Repository::Upkeep::Commit::Save::Record::Commit::Fn(&Handle, Tree, &crate::Repository::Upkeep::Commit::Save::Record::Message::Fn(Directory, Files))?;
+		let Oid = crate::Repository::Upkeep::Commit::Save::Record::Commit::Fn(
+			&Handle,
+			Tree,
+			&crate::Repository::Upkeep::Commit::Save::Record::Message::Fn(
+				Directory, Files,
+			),
+		)?;
 
 		Report::Detail(
 			Word::Commit,
 			&[
-				crate::Repository::Upkeep::Commit::Save::Group::Label::Fn(Directory),
+				crate::Repository::Upkeep::Commit::Save::Group::Label::Fn(
+					Directory,
+				),
 				&crate::Repository::Read::Walk::Short::Fn(Oid),
 				&Files.len().to_string(),
 			],
@@ -52,9 +73,13 @@ pub(crate) fn Fn(Target:&crate::Repository::Struct, DryRun:bool) -> Type<()> {
 
 	match crate::Repository::RemoteAccess::Access::Upstream::Fn(&Handle) {
 		Some((Remote, Branch)) => {
-			crate::Repository::Upkeep::Commit::Save::Remote::Push::Fn(&Handle, &Remote, &Branch);
+			crate::Repository::Upkeep::Commit::Save::Remote::Push::Fn(
+				&Handle, &Remote, &Branch,
+			);
 
-			crate::Repository::Upkeep::Commit::Save::Remote::Pull::Fn(&Handle, &Remote, &Branch);
+			crate::Repository::Upkeep::Commit::Save::Remote::Pull::Fn(
+				&Handle, &Remote, &Branch,
+			);
 		},
 
 		None => {

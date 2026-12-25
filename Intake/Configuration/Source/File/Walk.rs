@@ -2,8 +2,9 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(Root:&Path, Path:&Path, Into:&mut Vec<(String, String)>) -> Result<()>`:
-//!   collect every regular file under `Path` as (relative name, digest).
+//! - `Fn(Root:&Path, Path:&Path, Into:&mut Vec<(String, String)>) ->
+//!   Result<()>`: collect every regular file under `Path` as (relative name,
+//!   digest).
 //!
 //! ## Limits
 //!
@@ -12,7 +13,9 @@
 /// Collect every regular file under `Path` as (relative name, digest).
 pub(crate) fn Fn(
 	Root:&Path,
+
 	Path:&Path,
+
 	Into:&mut Vec<(String, String)>,
 ) -> Result<()> {
 	let Metadata = match fs::symlink_metadata(Path) {
@@ -102,7 +105,6 @@ pub(crate) fn Fn(
 	}
 }
 
-use std::fs;
-use std::path::Path;
+use std::{fs, path::Path};
 
 use crate::Contract::Result::Type as Result;

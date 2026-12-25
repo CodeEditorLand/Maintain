@@ -6,7 +6,8 @@
 //!
 //! ## Limits
 //!
-//! - One leaf of `Format::Rule::Blank::TypeScript`; the parent module owns the shared contract.
+//! - One leaf of `Format::Rule::Blank::TypeScript`; the parent module owns the
+//!   shared contract.
 
 /// Whether the pass may rewrite `At`.
 pub fn Fn(At:&Path) -> bool {
@@ -24,13 +25,11 @@ pub fn Fn(At:&Path) -> bool {
 		}
 	}
 
-	let Stem = M!(Take_Some_Or(
+	if crate::Runtime::Walk::Skip::GeneratedStem::Fn(&M!(Take_Some_Or(
 		At.file_stem().and_then(|Each| Each.to_str()),
 		Stem,
 		return false
-	));
-
-	if crate::Runtime::Walk::Skip::GeneratedStem::Fn(&Stem) {
+	))) {
 		return false;
 	}
 

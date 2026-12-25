@@ -2,11 +2,13 @@
 //!
 //! ## Contract
 //!
-//! - `Fn`: Keep only the passes `--Only` names, or every pass when it names none.
+//! - `Fn`: Keep only the passes `--Only` names, or every pass when it names
+//!   none.
 //!
 //! ## Limits
 //!
-//! - One leaf of `Format::Model::Run`; the parent module owns the shared contract.
+//! - One leaf of `Format::Model::Run`; the parent module owns the shared
+//!   contract.
 
 /// Keep only the passes `--Only` names, or every pass when it names none.
 pub fn Fn(Targets:&mut Vec<Target::Struct>, Only:Option<&[Kind::Enum]>) {

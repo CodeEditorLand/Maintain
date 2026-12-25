@@ -32,7 +32,16 @@ pub(crate) fn Fn(Document:&super::super::Model::Document::Struct) -> String {
 			Keys.push(("ignore".to_string(), "all".to_string()));
 		}
 
-		Keys.sort_by(|Left, Right| crate::Repository::Gitlink::Declare::Module::Format::Order::Fn(&Left.0).cmp(&crate::Repository::Gitlink::Declare::Module::Format::Order::Fn(&Right.0)));
+		Keys.sort_by(|Left, Right| {
+			crate::Repository::Gitlink::Declare::Module::Format::Order::Fn(
+				&Left.0,
+			)
+			.cmp(
+				&crate::Repository::Gitlink::Declare::Module::Format::Order::Fn(
+					&Right.0,
+				),
+			)
+		});
 
 		for (Key, Value) in Keys {
 			Out.Line(&format!("	{} = {}", Key, Value));

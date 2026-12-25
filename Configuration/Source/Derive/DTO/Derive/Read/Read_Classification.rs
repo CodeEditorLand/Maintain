@@ -6,7 +6,8 @@
 //!
 //! ## Limits
 //!
-//! - One leaf of `Derive::DTO::Derive::Read`; the parent module owns the shared contract.
+//! - One leaf of `Derive::DTO::Derive::Read`; the parent module owns the shared
+//!   contract.
 
 /// Read the Mountain classification manifest.
 ///
@@ -38,6 +39,7 @@ use std::{
 	path::{Path, PathBuf},
 };
 
-use crate::Derive::DTO::Contract::Classification_Path::Const as Classification_Path;
-
-use crate::Derive::DTO::Manifest::Classification::Struct as Classification;
+use crate::Derive::DTO::{
+	Contract::Classification_Path::Const as Classification_Path,
+	Manifest::Classification::Struct as Classification,
+};

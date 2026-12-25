@@ -2,8 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - `impl `oxc_ast_visit::Visit<'a> for TypeScriptCollector<'a>``: records
-//!   the `listen`/`Register` calls and `SkyEvent.<Variant>` references.
+//! - `impl `oxc_ast_visit::Visit<'a> for TypeScriptCollector<'a>``: records the
+//!   `listen`/`Register` calls and `SkyEvent.<Variant>` references.
 //!
 //! ## Limits
 //!
@@ -60,7 +60,11 @@ impl<'a> oxc_ast_visit::Visit<'a> for Struct<'a> {
 	}
 }
 
-use crate::Derive::SkyChannel::Extract::Listen::CallName::Fn as CallName;
-use crate::Derive::SkyChannel::Extract::Listen::FirstArgument::Fn as FirstArgument;
-use crate::Derive::SkyChannel::Extract::Listen::TypeScriptCollector::Struct;
-use crate::Derive::SkyChannel::Project::Listen;
+use crate::Derive::SkyChannel::{
+	Extract::Listen::{
+		CallName::Fn as CallName,
+		FirstArgument::Fn as FirstArgument,
+		TypeScriptCollector::Struct,
+	},
+	Project::Listen,
+};

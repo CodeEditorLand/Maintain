@@ -47,14 +47,20 @@ pub(crate) fn Fn(
 			continue;
 		}
 
-		let URL = M!(Let_Some(crate::Repository::Gitlink::Declare::Module::Link::URL::Fn(&Handle, At, &Path), URL, {
-			Warnings.push(format!(
-				"{} has no recorded URL - section not added",
-				Path
-			));
+		let URL = M!(Let_Some(
+			crate::Repository::Gitlink::Declare::Module::Link::URL::Fn(
+				&Handle, At, &Path
+			),
+			URL,
+			{
+				Warnings.push(format!(
+					"{} has no recorded URL - section not added",
+					Path
+				));
 
-			continue;
-		}));
+				continue;
+			}
+		));
 
 		let mut Keys:Vec<(String, String)> = vec![
 			("path".to_string(), Path.clone()),
@@ -62,7 +68,9 @@ pub(crate) fn Fn(
 			("ignore".to_string(), "all".to_string()),
 		];
 
-		match crate::Repository::Gitlink::Declare::Module::Link::Branch::Fn(At, &Path) {
+		match crate::Repository::Gitlink::Declare::Module::Link::Branch::Fn(
+			At, &Path,
+		) {
 			Some(Branch) => {
 				Keys.push(("branch".to_string(), Branch));
 			},

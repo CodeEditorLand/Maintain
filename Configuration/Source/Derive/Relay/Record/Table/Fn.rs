@@ -2,16 +2,16 @@
 //!
 //! ## Contract
 //!
-//! - `Fn`: Read `Protocol/Relay/Value/MethodTable.ts`'s `MethodTable`, `ScmSurfaces` and
+//! - `Fn`: Read `Protocol/Relay/Value/MethodTable.ts`'s `MethodTable`,
+//!   `ScmSurfaces` and
 //!
 //! ## Limits
 //!
-//! - One leaf of `Derive::Relay::Record::Table`; the parent module owns the shared contract.
+//! - One leaf of `Derive::Relay::Record::Table`; the parent module owns the
+//!   shared contract.
 
-
-
-/// Read `Protocol/Relay/Value/MethodTable.ts`'s `MethodTable`, `ScmSurfaces` and
-/// `AmbiguousNames`.
+/// Read `Protocol/Relay/Value/MethodTable.ts`'s `MethodTable`, `ScmSurfaces`
+/// and `AmbiguousNames`.
 ///
 /// # Errors
 ///
@@ -22,8 +22,7 @@ pub fn Fn(Text:&str, Path:&str) -> Result<Struct, Vec<String>> {
 	crate::Derive::Editor::Parse::Fn::Fn(Text, Path, Extractor { Path })
 }
 
-use crate::Derive::Editor::Parse;
-
-use crate::Derive::Relay::Record::Table::Struct;
-
-use crate::Derive::Relay::Record::Table::Extractor::Struct as Extractor;
+use crate::Derive::{
+	Editor::Parse,
+	Relay::Record::Table::{Extractor::Struct as Extractor, Struct},
+};

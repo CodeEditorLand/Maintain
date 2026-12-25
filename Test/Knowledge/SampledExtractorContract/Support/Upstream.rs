@@ -2,7 +2,8 @@
 
 /// The pinned VS Code TypeScript source root.
 pub(crate) fn Fn() -> PathBuf {
-	crate::Support::LandRoot::Fn().join("Dependency/Microsoft/Dependency/Editor/src")
+	crate::Support::LandRoot::Fn()
+		.join("Dependency/Microsoft/Dependency/Editor/src")
 }
 
 use std::path::PathBuf;

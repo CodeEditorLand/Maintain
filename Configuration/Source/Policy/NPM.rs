@@ -9,8 +9,8 @@
 //!   `--concurrency`, `Target` as `--target` and `Reject` as `--reject`
 //!   (mechanism: `Update::Planning::Plan::Run::Build::Plan::Ncu::Fn`).
 //! - `Reject` names packages a pass must leave alone; `Allow` names packages it
-//!   may move even when `Reject` names them (mechanism: `Update::Planning::Refuse::Fn` checks
-//!   `Allow` first).
+//!   may move even when `Reject` names them (mechanism:
+//!   `Update::Planning::Refuse::Fn` checks `Allow` first).
 //! - `Concurrency` is a `u32`, so unbounded work is not expressible (mechanism:
 //!   type).
 //!

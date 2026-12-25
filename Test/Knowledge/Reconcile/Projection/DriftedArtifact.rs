@@ -11,8 +11,11 @@ fn Fn() {
 
 	crate::Support::Receipt::Fn(&Each, &["A"]);
 
-	std::fs::write(Each.join(crate::Config::Artifact::Const), "rewritten by another run")
-		.expect("the artifact is rewritten");
+	std::fs::write(
+		Each.join(crate::Config::Artifact::Const),
+		"rewritten by another run",
+	)
+	.expect("the artifact is rewritten");
 
 	let Report = Reconcile::Fn::Fn(&Each).expect("the pair reconciles");
 
@@ -30,5 +33,12 @@ fn Fn() {
 use std::path::{Path, PathBuf};
 
 use Identity::{Digest, Profile};
-use LibraryMaintain::Knowledge::{Database, Export, Reader, Reconcile, Record, Scope};
+use LibraryMaintain::Knowledge::{
+	Database,
+	Export,
+	Reader,
+	Reconcile,
+	Record,
+	Scope,
+};
 use Tabular::Storage::Table;

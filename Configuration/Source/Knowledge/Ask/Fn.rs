@@ -3,8 +3,8 @@
 //! ## Contract
 //!
 //! - `Fn(Store, Element) -> Result<Vec<Record::Artefact::Type>, String>`: reads
-//!   every published artefact, or only one Element's, through `Store::Runtime::Ask::Fn` and
-//!   `Store::Inventory::Query::Artefact::All`.
+//!   every published artefact, or only one Element's, through
+//!   `Store::Runtime::Ask::Fn` and `Store::Inventory::Query::Artefact::All`.
 //! - `MUST` read only; does not write to the store.
 //! - Refuses an absent or unreadable store and a malformed record (mechanism:
 //!   `Result<_, String>` from `Store::Runtime::Ask::Fn` or the query).
@@ -18,8 +18,8 @@
 ///
 /// # Errors
 ///
-/// Returns the store error from `Store::Runtime::Ask::Fn` or the artefact query, including
-/// an absent store or a malformed record.
+/// Returns the store error from `Store::Runtime::Ask::Fn` or the artefact
+/// query, including an absent store or a malformed record.
 pub fn Fn(
 	Store:&Path,
 
@@ -56,5 +56,4 @@ pub fn Fn(
 use std::path::Path;
 
 use crate::Knowledge::Record;
-
 use super::Row;

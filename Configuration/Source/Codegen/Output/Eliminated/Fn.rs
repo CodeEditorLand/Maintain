@@ -15,7 +15,8 @@
 //! - `Fn` does not write or compare; `Stage` owns the write and compare
 //!   decision for the effect interpreter.
 //! - `Fn` validates only through the script error-count guard
-//!   (`TypeCheck::Counts`) plus the `.ts` gate inside `Eliminate::Stage::Emit::Form::Fn`.
+//!   (`TypeCheck::Counts`) plus the `.ts` gate inside
+//!   `Eliminate::Stage::Emit::Form::Fn`.
 
 /// Inline the generated text for the path it will be written to.
 ///

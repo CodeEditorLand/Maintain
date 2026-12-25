@@ -6,7 +6,8 @@
 //!
 //! ## Limits
 //!
-//! - One leaf of `Configuration::Profile::CLI::Merge`; the parent module owns the shared contract.
+//! - One leaf of `Configuration::Profile::CLI::Merge`; the parent module owns
+//!   the shared contract.
 
 /// Merge the environment with the dual-path rule.
 pub fn Fn(

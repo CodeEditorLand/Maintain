@@ -6,7 +6,8 @@
 //!
 //! ## Limits
 //!
-//! - One leaf of `Derive::Editor::Project::Model`; the parent module owns the shared contract.
+//! - One leaf of `Derive::Editor::Project::Model`; the parent module owns the
+//!   shared contract.
 
 /// One type the consumer will emit.
 #[derive(Serialize, Deserialize, Clone, Debug, PartialEq)]
@@ -57,14 +58,12 @@ pub struct Struct {
 
 use serde::{Deserialize, Serialize};
 
-use crate::Derive::Editor::Project::Contract::Span::Struct as Span;
-
-use crate::Derive::Editor::Project::Model::Service::Struct as Service;
-
-use crate::Derive::Editor::Project::Contract::Fingerprint::Struct as Fingerprint;
-
-use crate::Derive::Editor::Project::Model::Variant::Struct as Variant;
-
-use crate::Derive::Editor::Project::Model::Field::Struct as Field;
-
-use crate::Derive::Editor::Project::Model::Operation::Struct as Operation;
+use crate::Derive::Editor::Project::{
+	Contract::{Fingerprint::Struct as Fingerprint, Span::Struct as Span},
+	Model::{
+		Field::Struct as Field,
+		Operation::Struct as Operation,
+		Service::Struct as Service,
+		Variant::Struct as Variant,
+	},
+};

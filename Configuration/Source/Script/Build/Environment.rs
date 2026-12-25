@@ -11,11 +11,12 @@
 //!   `Product::Environment::Fn`).
 //! - `MUST NOT` write when `<DryRun>` is true (mechanism: `<DryRun>` is passed
 //!   to `Product::Merge::Fn`).
-//! - `MUST` derive `CargoFeatures` from `Codegen::Output::Tier::Features::Fn`, the
-//!   capability table's one feature mapping (mechanism: the one call).
+//! - `MUST` derive `CargoFeatures` from `Codegen::Output::Tier::Features::Fn`,
+//!   the capability table's one feature mapping (mechanism: the one call).
 //! - Refuses an unreadable or unparsable environment (mechanism:
 //!   `Enum::Refused` from `Product::Environment::Fn`) and a `define` that
-//!   cannot be serialised (mechanism: `Enum::Manifest` in `Render::Define::Fn`).
+//!   cannot be serialised (mechanism: `Enum::Manifest` in
+//!   `Render::Define::Fn`).
 //!
 //! ## Limits
 //!
@@ -24,8 +25,8 @@
 //! - Does not validate a tier value outside the twelve pairs; an unknown value
 //!   contributes no feature.
 //!
-//! Implementation detail: `Render::Show::Fn`, `Features`, `Render::Define::Fn` and `Render::Token::Fn` are the
-//! four renderers, used by `Fn` alone.
+//! Implementation detail: `Render::Show::Fn`, `Features`, `Render::Define::Fn`
+//! and `Render::Token::Fn` are the four renderers, used by `Fn` alone.
 
 pub mod Render;
 
@@ -43,16 +44,25 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> Type<()> {
 
 	crate::Script::Build::Environment::Render::Show::Fn(&Environment, "Tier");
 
-	crate::Script::Build::Environment::Render::Show::Fn(&Environment, "Product");
+	crate::Script::Build::Environment::Render::Show::Fn(
+		&Environment,
+		"Product",
+	);
 
-	crate::Script::Build::Environment::Render::Show::Fn(&Environment, "Network");
+	crate::Script::Build::Environment::Render::Show::Fn(
+		&Environment,
+		"Network",
+	);
 
 	println!(
 		"environment	CargoFeatures	{}",
 		crate::Codegen::Output::Tier::Features::Fn(&Environment)
 	);
 
-	println!("environment\tCocoonTierDefine\t{}", crate::Script::Build::Environment::Render::Define::Fn(&Environment)?);
+	println!(
+		"environment\tCocoonTierDefine\t{}",
+		crate::Script::Build::Environment::Render::Define::Fn(&Environment)?
+	);
 
 	Product::Merge::Fn::Fn(LandRoot, DryRun)?;
 

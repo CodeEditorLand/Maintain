@@ -51,6 +51,7 @@ pub(crate) fn Fn(Each:&ast::CallExpression<'_>, Out:&mut Found, Kind:&str) {
 
 use oxc_ast::ast;
 
-use crate::Derive::Registration::Extract::Call::Name::Fn as Name;
-use crate::Derive::Registration::Extract::Found::Struct as Found;
-use crate::Derive::Registration::Project::Service;
+use crate::Derive::Registration::{
+	Extract::{Call::Name::Fn as Name, Found::Struct as Found},
+	Project::Service,
+};

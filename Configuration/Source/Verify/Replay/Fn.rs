@@ -39,36 +39,37 @@ pub fn Fn(A:&Path, B:&Path) -> Result<Report::Struct, Fault::Enum> {
 	// file.
 	let Ordered:Vec<String> = Keys.iter().map(|Each| (*Each).clone()).collect();
 
-	let Checked:Vec<Option<Divergence::Struct>> = crate::Runtime::Pool::Ordered::Each::Fn(
-		&Ordered,
-		|Key:&String| -> Result<Option<Divergence::Struct>, Fault::Enum> {
-			let L = Left.get(Key);
+	let Checked:Vec<Option<Divergence::Struct>> =
+		crate::Runtime::Pool::Ordered::Each::Fn(
+			&Ordered,
+			|Key:&String| -> Result<Option<Divergence::Struct>, Fault::Enum> {
+				let L = Left.get(Key);
 
-			let R = Right.get(Key);
+				let R = Right.get(Key);
 
-			let First = L.map(|At| std::fs::read(At));
+				let First = L.map(|At| std::fs::read(At));
 
-			let Second = R.map(|At| std::fs::read(At));
+				let Second = R.map(|At| std::fs::read(At));
 
-			match match (&First, &Second) {
-				(Some(Ok(One)), Some(Ok(Two))) => One == Two,
+				match match (&First, &Second) {
+					(Some(Ok(One)), Some(Ok(Two))) => One == Two,
 
-				_ => false,
-			} {
-				true => Ok(None),
+					_ => false,
+				} {
+					true => Ok(None),
 
-				false => {
-					Ok(Some(Divergence::Struct {
-						A:Show::Fn(&First),
+					false => {
+						Ok(Some(Divergence::Struct {
+							A:Show::Fn(&First),
 
-						B:Show::Fn(&Second),
+							B:Show::Fn(&Second),
 
-						Path:Key.clone(),
-					}))
-				},
-			}
-		},
-	)?;
+							Path:Key.clone(),
+						}))
+					},
+				}
+			},
+		)?;
 
 	let mut Divergences = Vec::new();
 
@@ -103,6 +104,4 @@ use std::path::Path;
 
 use bbtree::unsync::BBTreeSet;
 
-use super::{Cap, Collect, Divergence, Report, Show};
-
-use super::super::Fault;
+use super::{super::Fault, Cap, Collect, Divergence, Report, Show};

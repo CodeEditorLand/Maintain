@@ -6,7 +6,8 @@
 //!
 //! ## Limits
 //!
-//! - One leaf of `Documentation::Verify`; the parent module owns the shared contract.
+//! - One leaf of `Documentation::Verify`; the parent module owns the shared
+//!   contract.
 
 /// One tree: current renderer, and the policy in force.
 pub fn Fn(

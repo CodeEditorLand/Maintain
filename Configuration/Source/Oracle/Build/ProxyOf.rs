@@ -117,5 +117,7 @@ use oxc_ast::ast::{
 	TSTypeName,
 };
 
-use crate::Oracle::Module::Sheet::Struct as Sheet;
-use crate::Oracle::Scan::Proxy::Struct as Proxy;
+use crate::Oracle::{
+	Module::Sheet::Struct as Sheet,
+	Scan::Proxy::Struct as Proxy,
+};

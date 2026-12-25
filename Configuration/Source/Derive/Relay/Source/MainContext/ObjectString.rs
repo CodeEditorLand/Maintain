@@ -6,7 +6,8 @@
 //!
 //! ## Limits
 //!
-//! - One leaf of `Derive::Relay::Source::MainContext`; the parent module owns the shared contract.
+//! - One leaf of `Derive::Relay::Source::MainContext`; the parent module owns
+//!   the shared contract.
 
 /// One named string property of an object literal.
 pub(crate) fn Fn(
@@ -15,12 +16,11 @@ pub(crate) fn Fn(
 	Name:&str,
 ) -> Option<String> {
 	for Property in &Object.properties {
-		let ast::ObjectPropertyKind::ObjectProperty(Property) = Property
-		else {
+		let ast::ObjectPropertyKind::ObjectProperty(Property) = Property else {
 			continue;
 		};
 
-		let Key = match &Property.key {
+		if (match &Property.key {
 			ast::PropertyKey::StaticIdentifier(Identifier) => {
 				Identifier.name.as_str()
 			},
@@ -30,9 +30,8 @@ pub(crate) fn Fn(
 			},
 
 			_ => continue,
-		};
-
-		if Key != Name {
+		}) != Name
+		{
 			continue;
 		}
 
@@ -47,6 +46,5 @@ pub(crate) fn Fn(
 }
 
 use oxc_ast::ast;
-
 
 use crate::Derive::Relay::Source::MainContext::Struct;

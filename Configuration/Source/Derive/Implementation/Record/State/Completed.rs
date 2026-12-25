@@ -6,7 +6,8 @@
 //!
 //! ## Limits
 //!
-//! - One leaf of `Derive::Implementation::Record::State`; the parent module owns the shared contract.
+//! - One leaf of `Derive::Implementation::Record::State`; the parent module
+//!   owns the shared contract.
 
 /// One completed change reflected by this ledger refresh.
 #[derive(Clone, Serialize)]

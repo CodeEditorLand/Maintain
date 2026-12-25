@@ -6,7 +6,8 @@
 //!
 //! ## Limits
 //!
-//! - One leaf of `Format::Rule::Blank::Rust::Use`; the parent module owns the shared contract.
+//! - One leaf of `Format::Rule::Blank::Rust::Use`; the parent module owns the
+//!   shared contract.
 
 /// Track whether `Line` is inside a `use` block.
 pub fn Fn(State:&mut State::Struct, Line:&str) {
@@ -15,7 +16,12 @@ pub fn Fn(State:&mut State::Struct, Line:&str) {
 	}
 
 	if State.InImport {
-		State.Import += crate::Format::Rule::Blank::Rust::Support::Rule::Use::Count::Fn(Line, '{') - crate::Format::Rule::Blank::Rust::Support::Rule::Use::Count::Fn(Line, '}');
+		State.Import +=
+			crate::Format::Rule::Blank::Rust::Support::Rule::Use::Count::Fn(
+				Line, '{',
+			) - crate::Format::Rule::Blank::Rust::Support::Rule::Use::Count::Fn(
+				Line, '}',
+			);
 
 		if State.Import <= 0 {
 			State.InImport = false;

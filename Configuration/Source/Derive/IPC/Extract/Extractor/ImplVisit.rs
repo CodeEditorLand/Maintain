@@ -2,11 +2,13 @@
 //!
 //! ## Contract
 //!
-//! - `impl `Parse::Visit<Operation> for Extractor<'_>``: `Parse::Visit<Operation> for Extractor<'_>` implementation
+//! - `impl `Parse::Visit<Operation> for Extractor<'_>``:
+//!   `Parse::Visit<Operation> for Extractor<'_>` implementation
 //!
 //! ## Limits
 //!
-//! - One leaf of `Derive::IPC::Extract::Extractor`; the parent module owns the shared contract.
+//! - One leaf of `Derive::IPC::Extract::Extractor`; the parent module owns the
+//!   shared contract.
 
 impl crate::Derive::Editor::Parse::Visit::Trait<Operation> for Struct<'_> {
 	fn Fn(&self, Program:&ast::Program<'_>) -> Result<Operation, Vec<String>> {
@@ -187,21 +189,23 @@ impl crate::Derive::Editor::Parse::Visit::Trait<Operation> for Struct<'_> {
 }
 
 use oxc_ast::ast;
-
 use oxc_span::GetSpan;
 
-use crate::Derive::Editor::Parse;
-
-use crate::Derive::IPC::Project::Cancellation::Struct as Cancellation;
-use crate::Derive::IPC::Project::Operation::Struct as Operation;
-use crate::Derive::IPC::Project::Outcome::Struct as Outcome;
-use crate::Derive::IPC::Project::Parameter::Struct as Parameter;
-use crate::Derive::IPC::Project::Schema::Const as Schema;
-
-use crate::Derive::IPC::Extract::Extractor::Struct;
-
-use crate::Derive::IPC::Extract::Constant::Fn as Constant;
-
-use crate::Derive::IPC::Extract::Named::Fn as Named;
-
-use crate::Derive::IPC::Extract::Slice::Fn as Slice;
+use crate::Derive::{
+	Editor::Parse,
+	IPC::{
+		Extract::{
+			Constant::Fn as Constant,
+			Extractor::Struct,
+			Named::Fn as Named,
+			Slice::Fn as Slice,
+		},
+		Project::{
+			Cancellation::Struct as Cancellation,
+			Operation::Struct as Operation,
+			Outcome::Struct as Outcome,
+			Parameter::Struct as Parameter,
+			Schema::Const as Schema,
+		},
+	},
+};

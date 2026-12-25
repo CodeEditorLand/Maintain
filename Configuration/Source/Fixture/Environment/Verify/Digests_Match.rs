@@ -6,7 +6,8 @@
 //!
 //! ## Limits
 //!
-//! - One leaf of `Fixture::Environment::Verify`; the parent module owns the shared contract.
+//! - One leaf of `Fixture::Environment::Verify`; the parent module owns the
+//!   shared contract.
 
 /// Every recorded source digest equals the module file's SHA-256.
 pub fn Fn(StorePath:&Path, SourceRoot:&Path) -> Result<(), String> {
@@ -21,9 +22,11 @@ pub fn Fn(StorePath:&Path, SourceRoot:&Path) -> Result<(), String> {
 			continue;
 		};
 
-		if crate::Fixture::Environment::Verify::Sha::Fn(&std::fs::read(SourceRoot.join(&Each.Module)).map_err(
-			|Error| format!("channel {} module read: {Error}", Each.ID),
-		)?) != *Digest
+		if crate::Fixture::Environment::Verify::Sha::Fn(
+			&std::fs::read(SourceRoot.join(&Each.Module)).map_err(|Error| {
+				format!("channel {} module read: {Error}", Each.ID)
+			})?,
+		) != *Digest
 		{
 			return Err(format!(
 				"channel {} source digest does not match the file",

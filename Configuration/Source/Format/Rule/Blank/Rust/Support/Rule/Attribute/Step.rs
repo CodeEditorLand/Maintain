@@ -6,7 +6,8 @@
 //!
 //! ## Limits
 //!
-//! - One leaf of `Format::Rule::Blank::Rust::Attribute`; the parent module owns the shared contract.
+//! - One leaf of `Format::Rule::Blank::Rust::Attribute`; the parent module owns
+//!   the shared contract.
 
 /// Track whether `Line` is inside an attribute list.
 pub fn Fn(Open:bool, Line:&str) -> bool {

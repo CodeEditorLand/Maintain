@@ -3,8 +3,7 @@
 //! ## Contract
 //!
 //! - `Schema index`: declares `Plan` (the plan and its model), `Refuse` (the
-//!   refusal rule) and `Workspace` (whether a manifest owns a Cargo
-//!   workspace).
+//!   refusal rule) and `Workspace` (whether a manifest owns a Cargo workspace).
 //!
 //! ## Limits
 //!

@@ -10,10 +10,7 @@ fn Fn() {
 	let (Fixture, Root) = crate::Support::DispatchContext::Fn();
 
 	for &Hook in Store::Workflow::Procedure::Export_Handlers::Const {
-		assert!(
-			Handler_For(Hook).is_some(),
-			"Handler_For resolves `{Hook}`"
-		);
+		assert!(Handler_For(Hook).is_some(), "Handler_For resolves `{Hook}`");
 
 		let Step = Plan
 			.iter()
@@ -47,13 +44,12 @@ fn Fn() {
 		"retire is terminal and has no handler"
 	);
 
-	assert!(
-		Handler_For("bogus").is_none(),
-		"an unknown hook has no handler"
-	);
+	assert!(Handler_For("bogus").is_none(), "an unknown hook has no handler");
 
 	let _ = std::fs::remove_dir_all(&Root);
 }
 
-use LibraryMaintain::Build::Driver::Export::Pipeline::Handler_For::Fn as Handler_For;
-use LibraryMaintain::Build::Driver::Export::Pipeline::Run::Fn as Run;
+use LibraryMaintain::Build::Driver::Export::Pipeline::{
+	Handler_For::Fn as Handler_For,
+	Run::Fn as Run,
+};

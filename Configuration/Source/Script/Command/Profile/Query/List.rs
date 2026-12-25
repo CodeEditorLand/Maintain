@@ -8,7 +8,9 @@ pub(crate) fn Fn(LandRoot:&Path) -> Type<()> {
 
 	Names.sort();
 
-	crate::Script::Command::Profile::Tables::Header::Fn("Available Build Profiles");
+	crate::Script::Command::Profile::Tables::Header::Fn(
+		"Available Build Profiles",
+	);
 
 	println!();
 

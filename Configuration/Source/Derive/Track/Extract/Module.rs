@@ -19,7 +19,9 @@ pub(crate) fn Fn(Base:&Path, Name:&str) -> Result<Domain::Struct, Vec<String>> {
 		Some(Each) => Forms(Each.block.stmts.as_slice()),
 
 		None => {
-			return Err(vec![format!("`{Name}` has no `Matches::Fn` function")]);
+			return Err(vec![format!(
+				"`{Name}` has no `Matches::Fn` function"
+			)]);
 		},
 	};
 
@@ -49,8 +51,10 @@ pub(crate) fn Fn(Base:&Path, Name:&str) -> Result<Domain::Struct, Vec<String>> {
 
 use std::path::Path;
 
-use crate::Derive::Track::Extract::Dispatcher::Function::Fn as Function;
-use crate::Derive::Track::Extract::Dispatcher::Read::Fn as Read;
-use crate::Derive::Track::Extract::Form::Arms::Fn as Arms;
-use crate::Derive::Track::Extract::Form::Forms::Fn as Forms;
-use crate::Derive::Track::Project::Domain;
+use crate::Derive::Track::{
+	Extract::{
+		Dispatcher::{Function::Fn as Function, Read::Fn as Read},
+		Form::{Arms::Fn as Arms, Forms::Fn as Forms},
+	},
+	Project::Domain,
+};

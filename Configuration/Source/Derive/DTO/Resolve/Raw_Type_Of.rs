@@ -6,7 +6,8 @@
 //!
 //! ## Limits
 //!
-//! - One leaf of `Derive::DTO::Resolve`; the parent module owns the shared contract.
+//! - One leaf of `Derive::DTO::Resolve`; the parent module owns the shared
+//!   contract.
 
 /// Reduce one `syn::Type` to a `Raw_Type`.
 pub(crate) fn Fn(Type:&Type) -> Raw_Type {
@@ -44,13 +45,9 @@ pub(crate) fn Fn(Type:&Type) -> Raw_Type {
 			Raw_Type::Tuple(Tuple.elems.iter().map(Fn).collect())
 		},
 
-		Type::Slice(Slice) => {
-			Raw_Type::Slice(Box::new(Fn(&Slice.elem)))
-		},
+		Type::Slice(Slice) => Raw_Type::Slice(Box::new(Fn(&Slice.elem))),
 
-		Type::Array(Array) => {
-			Raw_Type::Array(Box::new(Fn(&Array.elem)))
-		},
+		Type::Array(Array) => Raw_Type::Array(Box::new(Fn(&Array.elem))),
 
 		Type::Paren(Paren) => Fn(&Paren.elem),
 

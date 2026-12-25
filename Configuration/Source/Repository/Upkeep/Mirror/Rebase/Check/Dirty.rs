@@ -5,7 +5,10 @@ pub(crate) fn Fn(Target:&crate::Repository::Struct) -> Type<bool> {
 	let Changes = crate::Repository::Read::State::Status::Fn(Target)?;
 
 	Ok(Changes.iter().any(|Each| {
-		!matches!(Each.Kind, crate::Repository::Read::State::Change::Kind::Enum::Untracked)
+		!matches!(
+			Each.Kind,
+			crate::Repository::Read::State::Change::Kind::Enum::Untracked
+		)
 	}))
 }
 

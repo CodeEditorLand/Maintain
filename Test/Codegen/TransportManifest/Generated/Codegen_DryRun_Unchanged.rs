@@ -32,11 +32,10 @@ use LibraryMaintain::{
 fn Fn() {
 	let Root = crate::Support::Root::Fn();
 
-	let Wired = All::Operations::Const.iter().any(|(Name, Operation)| {
-		*Name == "Transport" && *Operation == Verb::Enum::Transport
-	});
 
-	assert!(Wired, "Transport is in Codegen::Engine::All::Operations");
+	assert!(All::Operations::Const.iter().any(|(Name, Operation)| {
+		*Name == "Transport" && *Operation == Verb::Enum::Transport
+	}), "Transport is in Codegen::Engine::All::Operations");
 
 	let Rust_Path = Root
 		.join("Element/Mountain/Configuration/Generated/Transport/Manifest.rs");
@@ -44,31 +43,26 @@ fn Fn() {
 	let Ts_Path =
 		Root.join("Element/Wind/Source/Transport/Generated/Manifest.ts");
 
-	let Rust_Before = std::fs::read(&Rust_Path).expect("Rust manifest bytes");
 
-	let Ts_Before = std::fs::read(&Ts_Path).expect("TS manifest bytes");
 
-	let Changed =
-		Run::Fn(&Root, Verb::Enum::Transport, true).expect("transport dry run");
 
 	assert!(
-		!Changed,
+		!Run::Fn(&Root, Verb::Enum::Transport, true).expect("transport dry run"),
 		"transport manifest is out of date; run `Maintain Codegen Transport`"
 	);
 
 	assert_eq!(
-		Rust_Before,
+		std::fs::read(&Rust_Path).expect("Rust manifest bytes"),
 		std::fs::read(&Rust_Path).expect("Rust manifest bytes after"),
 		"dry run leaves the Rust manifest unchanged"
 	);
 
 	assert_eq!(
-		Ts_Before,
+		std::fs::read(&Ts_Path).expect("TS manifest bytes"),
 		std::fs::read(&Ts_Path).expect("TS manifest bytes after"),
 		"dry run leaves the TS manifest unchanged"
 	);
 
-	let Changed = TransportCodegen::Fn::Fn(&Root, true).expect("transport dry run");
 
-	assert!(!Changed, "Codegen::Output::Transport::Fn::Fn reports no change");
+	assert!(!TransportCodegen::Fn::Fn(&Root, true).expect("transport dry run"), "Codegen::Output::Transport::Fn::Fn reports no change");
 }

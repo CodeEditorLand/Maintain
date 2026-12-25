@@ -64,8 +64,10 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
 	// workspace root.
 	let Package_Manifest = std::fs::read_to_string("Cargo.toml")?;
 
-	Compositional::Environment::Manifest::Manifest_Version::Fn(&Package_Manifest)
-		.map_err(|Each| std::io::Error::other(Each))?;
+	Compositional::Environment::Manifest::Manifest_Version::Fn(
+		&Package_Manifest,
+	)
+	.map_err(|Each| std::io::Error::other(Each))?;
 
 	Directives.Emit()?;
 

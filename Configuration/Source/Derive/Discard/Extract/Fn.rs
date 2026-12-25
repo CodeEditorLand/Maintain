@@ -6,14 +6,19 @@
 //!
 //! ## Limits
 //!
-//! - One leaf of `Derive::Discard::Extract`; the parent module owns the shared contract.
+//! - One leaf of `Derive::Discard::Extract`; the parent module owns the shared
+//!   contract.
 
 /// Read every intentional null acknowledgement in one Rust module.
 ///
 /// # Errors
 ///
 /// Returns `Err` when `Text` does not parse.
-pub fn Fn(Text:&str, Path:&str) -> Result<Vec<crate::Derive::Discard::Project::Record::Struct>, Vec<String>> {
+pub fn Fn(
+	Text:&str,
+
+	Path:&str,
+) -> Result<Vec<crate::Derive::Discard::Project::Record::Struct>, Vec<String>> {
 	let Source = M!(Take_Ok(syn::parse_file(Text), Each, Each, {
 		return Err(vec![format!("{Path}: {Each}")]);
 	}));
@@ -31,6 +36,7 @@ pub fn Fn(Text:&str, Path:&str) -> Result<Vec<crate::Derive::Discard::Project::R
 	Ok(Collector.Found)
 }
 
-use crate::Derive::Discard::Project::Record;
-
-use crate::Derive::Discard::Extract::Collector::Struct as Collector;
+use crate::Derive::Discard::{
+	Extract::Collector::Struct as Collector,
+	Project::Record,
+};

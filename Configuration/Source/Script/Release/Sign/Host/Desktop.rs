@@ -34,11 +34,20 @@ pub(crate) fn Fn(
 		}
 	}
 
-	crate::Script::Release::Sign::Support::Copy::CopyTree::Fn(App, &At, DryRun)?;
+	crate::Script::Release::Sign::Support::Copy::CopyTree::Fn(
+		App, &At, DryRun,
+	)?;
 
 	crate::Script::Release::Sign::Verify::Strip::Fn(LandRoot, &At, DryRun)?;
 
-	match crate::Script::Release::Sign::Verify::Sign::Fn(LandRoot, Entitlements, &At, Identity, HardenedRuntime, DryRun) {
+	match crate::Script::Release::Sign::Verify::Sign::Fn(
+		LandRoot,
+		Entitlements,
+		&At,
+		Identity,
+		HardenedRuntime,
+		DryRun,
+	) {
 		Ok(()) => {},
 
 		Err(_) => {

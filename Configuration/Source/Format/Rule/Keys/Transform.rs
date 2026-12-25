@@ -6,7 +6,8 @@
 //!
 //! ## Limits
 //!
-//! - One leaf of `Format::Rule::Keys`; the parent module owns the shared contract.
+//! - One leaf of `Format::Rule::Keys`; the parent module owns the shared
+//!   contract.
 
 /// Sort the keys of one Rust source.
 pub fn Fn(Source:&str, _Path:&Path) -> String {
@@ -16,7 +17,11 @@ pub fn Fn(Source:&str, _Path:&Path) -> String {
 		Err(_) => return Source.to_string(),
 	};
 
-	let mut Collector = crate::Format::Rule::Keys::Collector::Struct { Containers:Vec::new(), Source };
+	let mut Collector = crate::Format::Rule::Keys::Collector::Struct {
+		Containers:Vec::new(),
+
+		Source,
+	};
 
 	syn::visit::Visit::visit_file(&mut Collector, &Parsed);
 
@@ -27,11 +32,8 @@ pub fn Fn(Source:&str, _Path:&Path) -> String {
 
 #[cfg(test)]
 mod Tests {
-
 	/// Sort the keys of a Rust source with a `.rs` test path.
-	fn Rust(Source:&str) -> String {
-		Fn(Source, Path::new("Test.rs"))
-	}
+	fn Rust(Source:&str) -> String { Fn(Source, Path::new("Test.rs")) }
 
 	/// A flat `json!` object is sorted by key.
 	#[test]

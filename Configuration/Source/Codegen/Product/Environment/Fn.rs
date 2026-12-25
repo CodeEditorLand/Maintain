@@ -10,8 +10,8 @@
 //! ## Limits
 //!
 //! - Does not parse or order `.env.Land*` files itself;
-//!   `Compositional::Environment::Resolve::Resolve_Map::Fn` owns the file order and strict
-//!   parser.
+//!   `Compositional::Environment::Resolve::Resolve_Map::Fn` owns the file order
+//!   and strict parser.
 
 /// Read every `.env.Land*` file and resolve one environment.
 ///

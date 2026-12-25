@@ -6,7 +6,8 @@
 //!
 //! ## Limits
 //!
-//! - One leaf of `Derive::Implementation::Read`; the parent module owns the shared contract.
+//! - One leaf of `Derive::Implementation::Read`; the parent module owns the
+//!   shared contract.
 
 /// Read one repository-relative JSON array.
 pub(crate) fn Fn<T:serde::de::DeserializeOwned>(
@@ -14,9 +15,7 @@ pub(crate) fn Fn<T:serde::de::DeserializeOwned>(
 
 	Relative:&str,
 ) -> Result<Vec<T>, String> {
-	let Text = Read(LandRoot, Relative)?;
-
-	serde_json::from_str(&Text)
+	serde_json::from_str(&Read(LandRoot, Relative)?)
 		.map_err(|Why| format!("implementation: {Relative}: {Why}"))
 }
 

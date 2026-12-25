@@ -11,7 +11,9 @@ impl Struct {
 			None => {},
 		}
 
-		for Name in crate::Run::Values::Environment::Merge::Workbench::Names::Const {
+		for Name in
+			crate::Run::Values::Environment::Merge::Workbench::Names::Const
+		{
 			match self
 				.EnvironmentVariables
 				.get(*Name)

@@ -13,7 +13,8 @@ fn Fn() {
 
 	let Knowledge = Root.join("Knowledge.redb");
 
-	let Handler = Infer::Pipeline::Handler_For::Fn("lower").expect("lower handler");
+	let Handler =
+		Infer::Pipeline::Handler_For::Fn("lower").expect("lower handler");
 
 	let Fixture = Infer::Contract::Context::Struct {
 		Environment:Vec::new(),
@@ -38,8 +39,11 @@ fn Fn() {
 		"the refusal names the absent store, got: {Cause}"
 	);
 
-	Store::Interface::Host::Write(&Knowledge, &Store::Interface::Host::Defaults())
-		.expect("creates the store");
+	Store::Interface::Host::Write(
+		&Knowledge,
+		&Store::Interface::Host::Defaults(),
+	)
+	.expect("creates the store");
 
 	let Cause = match Handler(&Fixture) {
 		Ok(_) => panic!("the source module is absent"),

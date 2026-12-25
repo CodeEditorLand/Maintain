@@ -6,7 +6,8 @@
 //!
 //! ## Limits
 //!
-//! - One leaf of `Derive::IPC::Extract`; the parent module owns the shared contract.
+//! - One leaf of `Derive::IPC::Extract`; the parent module owns the shared
+//!   contract.
 
 /// The source text one span covers.
 pub(crate) fn Fn(Text:&str, Span:oxc_span::Span) -> String {

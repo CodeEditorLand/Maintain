@@ -6,7 +6,8 @@
 //!
 //! ## Limits
 //!
-//! - One leaf of `Derive::Editor::Project::Contract`; the parent module owns the shared contract.
+//! - One leaf of `Derive::Editor::Project::Contract`; the parent module owns
+//!   the shared contract.
 
 /// The identity of the source text one projection was derived from.
 #[derive(Serialize, Deserialize, Clone, Debug, PartialEq)]

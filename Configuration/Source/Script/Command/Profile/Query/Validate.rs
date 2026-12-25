@@ -10,7 +10,10 @@ pub(crate) fn Fn(LandRoot:&Path, Name:Option<&str>) -> Type<()> {
 
 	let Config = crate::Script::Command::Profile::Source::Load::Fn(LandRoot)?;
 
-	crate::Script::Command::Profile::Tables::Header::Fn(&format!("Validating Profile: {}", Name));
+	crate::Script::Command::Profile::Tables::Header::Fn(&format!(
+		"Validating Profile: {}",
+		Name
+	));
 
 	if !Config.Profiles.contains_key(Name) {
 		let mut Known:Vec<&String> = Config.Profiles.keys().collect();

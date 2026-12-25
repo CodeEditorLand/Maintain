@@ -536,7 +536,8 @@ pub fn Fn(Argument:&Struct) -> Result<(), Enum> {
 	// POSIX shell's directory on `PATH` so a plain cmd/PowerShell host does not
 	// need Git for Windows prepended by hand.
 	if crate::Runtime::Shell::Resolve::Present::Fn() {
-		ShellCommand.env("PATH", crate::Runtime::Shell::Environment::Path::Fn(&[]));
+		ShellCommand
+			.env("PATH", crate::Runtime::Shell::Environment::Path::Fn(&[]));
 	}
 
 	match Argument.CocoonTierDefine.as_deref().filter(|Value| !Value.is_empty())
@@ -634,11 +635,17 @@ pub fn Fn(Argument:&Struct) -> Result<(), Enum> {
 }
 
 pub mod CargoFile;
+
 pub mod JSONFile;
+
 pub mod JSONFiveFile;
+
 pub mod PlistFile;
+
 pub mod IDDelimiter;
+
 pub mod NameDelimiter;
+
 pub mod ExternalBinNode;
 
 use std::{
@@ -661,15 +668,19 @@ use crate::{
 			Target::Detect,
 		},
 		Resolution::Text::{Pascal, Word as TextWord},
-		Transaction::{Edit, Guard::Struct as Guard},
+		Transaction::{
+			Edit,
+			Guard::Struct as Guard,
+			Process::{
+				CargoFile::Const as CargoFile,
+				ExternalBinNode::Fn as ExternalBinNode,
+				IDDelimiter::Const as IDDelimiter,
+				JSONFile::Const as JSONFile,
+				JSONFiveFile::Const as JSONFiveFile,
+				NameDelimiter::Const as NameDelimiter,
+				PlistFile::Const as PlistFile,
+			},
+		},
 	},
 	Runtime::Report,
 };
-
-use crate::Build::Transaction::Process::CargoFile::Const as CargoFile;
-use crate::Build::Transaction::Process::JSONFile::Const as JSONFile;
-use crate::Build::Transaction::Process::JSONFiveFile::Const as JSONFiveFile;
-use crate::Build::Transaction::Process::PlistFile::Const as PlistFile;
-use crate::Build::Transaction::Process::IDDelimiter::Const as IDDelimiter;
-use crate::Build::Transaction::Process::NameDelimiter::Const as NameDelimiter;
-use crate::Build::Transaction::Process::ExternalBinNode::Fn as ExternalBinNode;

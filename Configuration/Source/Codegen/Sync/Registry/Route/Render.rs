@@ -2,10 +2,10 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(Aliases, Predicates, Tiers, Swallows) -> Type<String>`: sort the
-//!   alias rows by channel, the predicate rows by prefix, the tier rows by
-//!   prefix and the swallow rows by channel, so the mirror is independent of
-//!   declaration order (mechanism: `sort_by`).
+//! - `Fn(Aliases, Predicates, Tiers, Swallows) -> Type<String>`: sort the alias
+//!   rows by channel, the predicate rows by prefix, the tier rows by prefix and
+//!   the swallow rows by channel, so the mirror is independent of declaration
+//!   order (mechanism: `sort_by`).
 //! - `MUST` render through the sibling `ChannelRouteMap.ts` skeleton and the
 //!   `Syntactic::TypeScript::Machine`: the alias and tier declarations are
 //!   `Model::Value::Enum::Object_Spaced`, the predicate list and swallow rows
@@ -84,21 +84,15 @@ pub fn Fn(
 		("ChannelRouteSwallow".to_string(), Value::Array_Inline(SwallowItems)),
 	];
 
-	let Skeleton =
-		super::Constants::Template::Const.replace("__SOURCE__", super::Constants::Source::Const);
+	let Skeleton = super::Constants::Template::Const
+		.replace("__SOURCE__", super::Constants::Source::Const);
 
 	let Rendered = Run::Fn(&Skeleton, &Patches)
 		.map_err(|Each| Enum::Manifest(format!("ChannelRouteMap: {Each}")))?;
 
-	crate::Codegen::Engine::Table::Validate::Fn(
-		"ChannelRouteMap",
-		&Rendered,
-	)
+	crate::Codegen::Engine::Table::Validate::Fn("ChannelRouteMap", &Rendered)
 }
 
-use Syntactic::TypeScript::{
-	Machine::Entry::Run,
-	Model::Value::Enum as Value,
-};
+use Syntactic::TypeScript::{Machine::Entry::Run, Model::Value::Enum as Value};
 
 use crate::Runtime::Error::{Enum, Result::Type};

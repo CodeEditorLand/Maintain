@@ -21,9 +21,8 @@
 //! ## Limits
 //!
 //! - `Cap::Const` bounds the `Kernel::Fix::Run::Fn` driver at 16 passes; a run
-//!   not
-//!   settled by then is reported unsettled. Equality is `String` equality on
-//!   the state hash.
+//!   not settled by then is reported unsettled. Equality is `String` equality
+//!   on the state hash.
 //! - Does not validate that `Facts` exists before reading; read errors are
 //!   returned as `String` messages.
 //!

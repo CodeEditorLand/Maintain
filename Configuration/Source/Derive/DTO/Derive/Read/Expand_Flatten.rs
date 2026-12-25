@@ -6,7 +6,8 @@
 //!
 //! ## Limits
 //!
-//! - One leaf of `Derive::DTO::Derive::Read`; the parent module owns the shared contract.
+//! - One leaf of `Derive::DTO::Derive::Read`; the parent module owns the shared
+//!   contract.
 
 /// Expand `#[serde(flatten)]` fields in every family struct.
 pub(crate) fn Fn(Families:&mut [Family_Model]) {
@@ -74,10 +75,11 @@ use syn::{
 	parse::Parser as _,
 };
 
-use crate::Derive::DTO::Manifest::Family::Struct as Family;
-
-use crate::Derive::DTO::Model::Ts_Shape::Enum as Ts_Shape;
-
-use crate::Derive::DTO::Model::Field_Model::Struct as Field_Model;
-
-use crate::Derive::DTO::Model::Family_Model::Struct as Family_Model;
+use crate::Derive::DTO::{
+	Manifest::Family::Struct as Family,
+	Model::{
+		Family_Model::Struct as Family_Model,
+		Field_Model::Struct as Field_Model,
+		Ts_Shape::Enum as Ts_Shape,
+	},
+};

@@ -2,7 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - `Schema index`: declares `Channel`, `CommonDTO`, `SkyEvent`, `SkyChannels`, `StoreVocabulary`.
+//! - `Schema index`: declares `Channel`, `CommonDTO`, `SkyEvent`,
+//!   `SkyChannels`, `StoreVocabulary`.
 //!
 //! ## Limits
 //!

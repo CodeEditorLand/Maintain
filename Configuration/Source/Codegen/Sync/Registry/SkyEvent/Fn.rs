@@ -23,7 +23,8 @@
 //!
 //! - Does not verify the Common `RustAndTypeScriptTablesAgree` test's mirror;
 //!   the test remains the cross-check.
-//! - Does not validate the TypeScript beyond `Codegen::Engine::Table::Validate`.
+//! - Does not validate the TypeScript beyond
+//!   `Codegen::Engine::Table::Validate`.
 
 /// Render the Sky event registry mirror.
 ///

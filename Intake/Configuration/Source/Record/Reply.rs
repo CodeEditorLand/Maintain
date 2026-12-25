@@ -46,6 +46,8 @@ pub enum Enum {
 
 use serde::{Deserialize, Serialize};
 
-use crate::Record::ConsumerProjection::Struct as ConsumerProjection;
-use crate::Record::Observation::Struct as Observation;
-use crate::Record::Offer::Struct as Offer;
+use crate::Record::{
+	ConsumerProjection::Struct as ConsumerProjection,
+	Observation::Struct as Observation,
+	Offer::Struct as Offer,
+};

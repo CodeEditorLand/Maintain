@@ -11,7 +11,7 @@ fn Fn() {
 		&RelayText,
 		"Cocoon/Source/Protocol/Relay/Value/MethodTable.ts",
 	)
-		.expect("MethodTable.ts extracts");
+	.expect("MethodTable.ts extracts");
 
 	// Every mapped entry returns its wire with both surface spellings.
 	for Each in &Table.Entry {

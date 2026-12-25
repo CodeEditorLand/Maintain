@@ -6,7 +6,8 @@
 //!
 //! ## Limits
 //!
-//! - One leaf of `Derive::Discard::Extract`; the parent module owns the shared contract.
+//! - One leaf of `Derive::Discard::Extract`; the parent module owns the shared
+//!   contract.
 
 /// Walk one macro token stream for acknowledgement calls.
 pub(crate) fn Fn(
@@ -43,6 +44,7 @@ pub(crate) fn Fn(
 	}
 }
 
-use crate::Derive::Discard::Project::Record;
-
-use crate::Derive::Discard::Extract::Scan_Ack::Fn as Scan_Ack;
+use crate::Derive::Discard::{
+	Extract::Scan_Ack::Fn as Scan_Ack,
+	Project::Record,
+};

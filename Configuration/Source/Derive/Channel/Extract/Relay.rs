@@ -27,7 +27,11 @@ pub fn Fn(
 
 	Events:&[Event::Struct],
 ) -> Result<Vec<Relay::Struct>, Vec<String>> {
-	crate::Derive::Editor::Parse::Fn::Fn(Text, Path, RelayExtractor_Row { Events })
+	crate::Derive::Editor::Parse::Fn::Fn(
+		Text,
+		Path,
+		RelayExtractor_Row { Events },
+	)
 }
 
 #[path = "Relay/Channel.rs"]
@@ -39,5 +43,7 @@ pub mod Collect;
 #[path = "Relay/RelayExtractor.rs"]
 pub mod RelayExtractor;
 
-use crate::Derive::Channel::Extract::Relay::RelayExtractor::Struct as RelayExtractor_Row;
-use crate::Derive::Channel::Project::{Event, Relay};
+use crate::Derive::Channel::{
+	Extract::Relay::RelayExtractor::Struct as RelayExtractor_Row,
+	Project::{Event, Relay},
+};

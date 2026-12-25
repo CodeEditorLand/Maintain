@@ -6,7 +6,8 @@
 //!
 //! ## Limits
 //!
-//! - One leaf of `Configuration::Profile::CLI::Present`; the parent module owns the shared contract.
+//! - One leaf of `Configuration::Profile::CLI::Present`; the parent module owns
+//!   the shared contract.
 
 /// Print a resolved environment map.
 pub fn Fn(EnvironmentVariables:&HashMap<String, String>, Indent:&str) {

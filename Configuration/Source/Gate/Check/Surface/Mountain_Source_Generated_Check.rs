@@ -2,11 +2,13 @@
 //!
 //! ## Contract
 //!
-//! - `Fn`: Mountain's store-derived `Configuration/Generated/Rest` mirrors (R22/R17):
+//! - `Fn`: Mountain's store-derived `Configuration/Generated/Rest` mirrors
+//!   (R22/R17):
 //!
 //! ## Limits
 //!
-//! - One leaf of `Gate::Check::Surface`; the parent module owns the shared contract.
+//! - One leaf of `Gate::Check::Surface`; the parent module owns the shared
+//!   contract.
 
 /// Mountain's store-derived `Configuration/Generated/Rest` mirrors (R22/R17):
 /// seed a temp store from `Element/Rest/Generated/Fact` (facts families) plus
@@ -16,9 +18,10 @@
 ///
 /// The committed tree is emitted from the live `Target/Knowledge.redb`, so the
 /// live store must be seeded the same way (`store Defaults` + `Cascade::Run` +
-/// `Store::Interface::Boundary::Derive`, i.e. `Build::Driver::Export::Store::Refresh_Derived::Fn`) before
-/// regenerating; an unseeded live store emits empty default-family tables and
-/// this check names them as changed.
+/// `Store::Interface::Boundary::Derive`, i.e.
+/// `Build::Driver::Export::Store::Refresh_Derived::Fn`) before regenerating; an
+/// unseeded live store emits empty default-family tables and this check names
+/// them as changed.
 pub fn Fn() -> Result<(), String> {
 	let LandRoot =
 		crate::Runtime::Root::Fn::Fn().map_err(|Each| Each.to_string())?;
@@ -43,16 +46,15 @@ pub fn Fn() -> Result<(), String> {
 		($Family:ident, $Name:expr) => {{
 			let Path = Facts.join(format!("{}.json", $Name));
 
-			let Rows:Vec<$Family::Type> =
-				match std::fs::read_to_string(&Path) {
-					Ok(Text) => {
-						serde_json::from_str(&Text).map_err(|Cause| {
-							format!("fact tree {}: {Cause}", $Name)
-						})?
-					},
+			let Rows:Vec<$Family::Type> = match std::fs::read_to_string(&Path) {
+				Ok(Text) => {
+					serde_json::from_str(&Text).map_err(|Cause| {
+						format!("fact tree {}: {Cause}", $Name)
+					})?
+				},
 
-					Err(_) => Vec::new(),
-				};
+				Err(_) => Vec::new(),
+			};
 
 			$Family::Write(&TempStore, &Rows)
 				.map_err(|Cause| format!("seed {}: {Cause}", $Name))?;
@@ -61,10 +63,11 @@ pub fn Fn() -> Result<(), String> {
 
 	macro_rules! Default_Seed {
 		($Family:ident) => {{
-			$Family::Write(&TempStore, &$Family::Defaults())
-				.map_err(|Cause| {
+			$Family::Write(&TempStore, &$Family::Defaults()).map_err(
+				|Cause| {
 					format!("seed default {}: {Cause}", stringify!($Family))
-				})?;
+				},
+			)?;
 		}};
 	}
 
@@ -136,8 +139,11 @@ pub fn Fn() -> Result<(), String> {
 
 	Default_Seed!(Extension);
 
-	Store::Interface::Host::Declaration::Entry::Write(&TempStore, &Store::Interface::Host::Declaration::Entry::Defaults())
-		.map_err(|Cause| format!("seed default Host_Entry: {Cause}"))?;
+	Store::Interface::Host::Declaration::Entry::Write(
+		&TempStore,
+		&Store::Interface::Host::Declaration::Entry::Defaults(),
+	)
+	.map_err(|Cause| format!("seed default Host_Entry: {Cause}"))?;
 
 	// Run the reducer cascade on the temp store so the reducer-owned tables
 	// (Rails, Views, Boundaries, Connections, ...) are derived from the facts
@@ -240,21 +246,25 @@ pub fn Fn() -> Result<(), String> {
 		.map(|Value| Value == "1")
 		.unwrap_or(false);
 
-	crate::Gate::Check::Surface::Gate_Files::Fn(&TempDir, &TempDir, &mut |Relative, Bytes| {
-		if !Report_All && Authored.contains(&Relative.as_str()) {
-			return;
-		}
+	crate::Gate::Check::Surface::Gate_Files::Fn(
+		&TempDir,
+		&TempDir,
+		&mut |Relative, Bytes| {
+			if !Report_All && Authored.contains(&Relative.as_str()) {
+				return;
+			}
 
-		match std::fs::read(Real.join(&Relative)) {
-			Ok(Other) => {
-				if Other != Bytes {
-					Diff.push(format!("changed:{Relative}"));
-				}
-			},
+			match std::fs::read(Real.join(&Relative)) {
+				Ok(Other) => {
+					if Other != Bytes {
+						Diff.push(format!("changed:{Relative}"));
+					}
+				},
 
-			Err(_) => Diff.push(format!("missing:{Relative}")),
-		}
-	})?;
+				Err(_) => Diff.push(format!("missing:{Relative}")),
+			}
+		},
+	)?;
 
 	let _ = std::fs::remove_dir_all(&Temp);
 

@@ -19,11 +19,15 @@ pub(crate) fn Fn(
 ) -> Result<(), String> {
 	let Rails = M!(Store::Flow::Rail::Read(&Path) |> Default);
 
-	let Subscriptions = M!(Store::Projection::Subscription::Read(&Path) |> Default);
+	let Subscriptions =
+		M!(Store::Projection::Subscription::Read(&Path) |> Default);
 
 	println!("cfg flags:");
 
-	print!("{}", Store::Build::Emit::Cfg_Flags_From::Fn(&Rails, &Subscriptions));
+	print!(
+		"{}",
+		Store::Build::Emit::Cfg_Flags_From::Fn(&Rails, &Subscriptions)
+	);
 
 	for Each in Rails.iter().filter(|Each| Each.ID.starts_with("Route/")) {
 		println!(

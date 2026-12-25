@@ -5,20 +5,20 @@
 //! - `Session::Struct::Open(Editor, Revision) -> Result::Type<Self>`: opens the
 //!   pinned upstream repository; nothing is read from the tree until a demand
 //!   asks.
-//! - `Session::Struct::Read(&self, Locator) -> Result::Type<String>`: reads
-//!   one pinned blob under `src/` ending in `.ts`.
+//! - `Session::Struct::Read(&self, Locator) -> Result::Type<String>`: reads one
+//!   pinned blob under `src/` ending in `.ts`.
 //! - `Session::Struct::Evaluate(&self, Request, Name) -> Result::Type<Reply>`:
 //!   answers one named demand by lowering its type through
 //!   `Derive::Editor::Extract::Projection::Fn::Fn` inside a tracked Salsa
 //!   function.
-//! - `Load::Fn(Path) -> Result::Type<Request>`: reads a `Require` TOML
-//!   document from disk.
+//! - `Load::Fn(Path) -> Result::Type<Request>`: reads a `Require` TOML document
+//!   from disk.
 //! - `MUST` run lowering inside a tracked Salsa function so a second demand
 //!   over the same source does not re-extract it (mechanism:
 //!   `#[salsa::tracked]` `Evaluation::Lower::Fn` and
 //!   `Evaluation::SourceInput::Struct`).
-//! - `MUST` reply with status `Candidate` (mechanism:
-//!   `Contract::Reply::Struct` construction).
+//! - `MUST` reply with status `Candidate` (mechanism: `Contract::Reply::Struct`
+//!   construction).
 //! - Refuses a revision that is not a full 40-hex commit ID or is absent from
 //!   the repository, a locator outside `src/`, containing `..`, a backslash, a
 //!   colon, an empty segment or not ending in `.ts`, a non-ordinary blob, a

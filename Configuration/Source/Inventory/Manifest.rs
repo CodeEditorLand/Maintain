@@ -19,8 +19,9 @@
 //! - Parallel row building preserves discovery order and reports the first
 //!   error in that order (mechanism: `Runtime::Pool::Ordered::Fn::Fn`).
 //!
-//! Implementation detail: `Identity::Fn`, `NPM::Fn`, `Field::Fn`, `Document::Fn`, `Found::Fn`,
-//! `Key::Fn`, `Carried::Fn`, `Workspace::Fn`, `Word::Fn` and `Shown::Fn` are used by `Fn` alone.
+//! Implementation detail: `Identity::Fn`, `NPM::Fn`, `Field::Fn`,
+//! `Document::Fn`, `Found::Fn`, `Key::Fn`, `Carried::Fn`, `Workspace::Fn`,
+//! `Word::Fn` and `Shown::Fn` are used by `Fn` alone.
 
 mod Support;
 
@@ -33,24 +34,34 @@ mod Support;
 pub fn Fn(LandRoot:&Path, Resolved:&crate::Policy::Struct) -> Type<()> {
 	let Found = crate::Policy::Scope::Discover::Fn(LandRoot, Resolved)?;
 
-	let Inherited = crate::Inventory::Manifest::Support::Read::Workspace::Fn(LandRoot);
+	let Inherited =
+		crate::Inventory::Manifest::Support::Read::Workspace::Fn(LandRoot);
 
 	// Every manifest is one file read and one parse of its own, so the rows
 	// are built on the pool and printed here in discovery order. A manifest
 	// that cannot be read still fails the pass with the first error in that
 	// order, which is the file a sequential pass would have named.
-	let Rows =
-		crate::Runtime::Pool::Ordered::Fn::Fn(&Found, |Each:&crate::Manifest::Struct| {
-			crate::Inventory::Manifest::Support::Row::Identity::Fn(Each, Inherited.as_deref())
-		})?;
+	let Rows = crate::Runtime::Pool::Ordered::Fn::Fn(
+		&Found,
+		|Each:&crate::Manifest::Struct| {
+			crate::Inventory::Manifest::Support::Row::Identity::Fn(
+				Each,
+				Inherited.as_deref(),
+			)
+		},
+	)?;
 
 	for Row in Rows {
 		println!(
 			"{}	{}	{}	{}",
 			crate::Inventory::Manifest::Support::Row::Word::Fn(&Row.Kind),
 			Row.Path.display(),
-			crate::Inventory::Manifest::Support::Row::Shown::Fn(Row.Name.as_deref()),
-			crate::Inventory::Manifest::Support::Row::Shown::Fn(Row.Version.as_deref())
+			crate::Inventory::Manifest::Support::Row::Shown::Fn(
+				Row.Name.as_deref()
+			),
+			crate::Inventory::Manifest::Support::Row::Shown::Fn(
+				Row.Version.as_deref()
+			)
 		);
 	}
 

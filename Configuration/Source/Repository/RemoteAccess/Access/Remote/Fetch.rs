@@ -57,8 +57,9 @@ pub fn Fn(
 
 	if !Live {
 		if let Some(Target) =
-			crate::Repository::RemoteAccess::Access::Remote::Head::Fn(Handle, Remote)
-		{
+			crate::Repository::RemoteAccess::Access::Remote::Head::Fn(
+				Handle, Remote,
+			) {
 			if let Some(Branch) = Target.strip_prefix("refs/heads/") {
 				Handle
 					.reference_symbolic(

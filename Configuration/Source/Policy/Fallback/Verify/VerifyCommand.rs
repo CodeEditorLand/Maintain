@@ -14,6 +14,6 @@
 //! Because: the policy is the compiled defaults, so every key resolves to the
 //! value Land has always used.
 
-/// The command `Update::Inventory::Verify::Fn` runs from the Land root to prove the graph
-/// still solves.
+/// The command `Update::Inventory::Verify::Fn` runs from the Land root to prove
+/// the graph still solves.
 pub const Const:&str = "pnpm install --lockfile-only";

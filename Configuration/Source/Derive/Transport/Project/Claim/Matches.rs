@@ -24,5 +24,7 @@ pub(crate) fn Fn(Claim:&str, Value:&str) -> bool {
 		|| LastSegment(&Claim) == Value
 }
 
-use crate::Derive::Transport::Project::Name::LastSegment::Fn as LastSegment;
-use crate::Derive::Transport::Project::Name::Normalise::Fn as Normalise;
+use crate::Derive::Transport::Project::Name::{
+	LastSegment::Fn as LastSegment,
+	Normalise::Fn as Normalise,
+};

@@ -5,8 +5,7 @@
 //! - `Fn::Fn(LandRoot:&Path, DryRun:bool) -> Type<Emit::Struct>`: read
 //!   `product.json`, overlay the resolved `Product*` variables onto its parsed
 //!   object, render tab-indented JSON and hand it to
-//!   `Codegen::Engine::Emit::Write`, which compares and writes unless
-//!   `DryRun`.
+//!   `Codegen::Engine::Emit::Write`, which compares and writes unless `DryRun`.
 //! - `MUST` write only when the merged text differs and `DryRun` is false
 //!   (mechanism: `Emit::Write` byte comparison and `DryRun` flag).
 //! - `MUST` preserve every key the existing document holds when its text parses

@@ -2,15 +2,15 @@
 //!
 //! ## Contract
 //!
-//! - `Census_Counts_Rust_Files_And_Tokens`: assert `Census::Fn::Fn` counts two Rust
-//!   files, three lines and one of each panic-prone token while ignoring
+//! - `Census_Counts_Rust_Files_And_Tokens`: assert `Census::Fn::Fn` counts two
+//!   Rust files, three lines and one of each panic-prone token while ignoring
 //!   `Target` and non-Rust files.
-//! - `Census_Groups_By_Crate`: assert `Census::By_Crate::Fn` reports one row for
-//!   the single fixture crate with its file and line counts.
-//! - `Census_Groups_Substrate_Crates`: assert `Census::By_Crate::Fn` also reports
-//!   crates below `Substrate/*` beside the Element crates.
-//! - `Census_Refuses_A_Missing_Root`: assert `Census::Fn::Fn` returns `Err` for a
-//!   root that does not exist.
+//! - `Census_Groups_By_Crate`: assert `Census::By_Crate::Fn` reports one row
+//!   for the single fixture crate with its file and line counts.
+//! - `Census_Groups_Substrate_Crates`: assert `Census::By_Crate::Fn` also
+//!   reports crates below `Substrate/*` beside the Element crates.
+//! - `Census_Refuses_A_Missing_Root`: assert `Census::Fn::Fn` returns `Err` for
+//!   a root that does not exist.
 //! - Refuses a wrong count or a missing-root `Ok` (mechanism: `assert_eq!` and
 //!   `assert!`).
 //!

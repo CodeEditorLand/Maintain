@@ -6,7 +6,8 @@
 //!
 //! ## Limits
 //!
-//! - One leaf of `Derive::Editor::Project::Contract`; the parent module owns the shared contract.
+//! - One leaf of `Derive::Editor::Project::Contract`; the parent module owns
+//!   the shared contract.
 
 /// Four digests over one projection, so invalidation can be scoped.
 ///

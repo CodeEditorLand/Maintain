@@ -2,11 +2,13 @@
 //!
 //! ## Contract
 //!
-//! - `Struct`: One discovered generator: the id, producer and source the tree declares.
+//! - `Struct`: One discovered generator: the id, producer and source the tree
+//!   declares.
 //!
 //! ## Limits
 //!
-//! - One leaf of `Gate::Generation::Discover`; the parent module owns the shared contract.
+//! - One leaf of `Gate::Generation::Discover`; the parent module owns the
+//!   shared contract.
 
 /// One discovered generator: the id, producer and source the tree declares.
 pub struct Struct {

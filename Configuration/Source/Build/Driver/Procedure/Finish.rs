@@ -31,11 +31,12 @@ pub fn Fn(
 
 		// A refused fold leaves the rows behind too, so the derived tables and
 		// keys must be current before the run returns.
-		crate::Build::Driver::Export::Store::Refresh_Derived::Fn(Knowledge).map_err(|Cause| {
-			Enum::Refused(format!(
-				"{Name} derived refresh for {Scope}: {Cause}"
-			))
-		})?;
+		crate::Build::Driver::Export::Store::Refresh_Derived::Fn(Knowledge)
+			.map_err(|Cause| {
+				Enum::Refused(format!(
+					"{Name} derived refresh for {Scope}: {Cause}"
+				))
+			})?;
 	}
 
 	match Outcome {
@@ -46,32 +47,36 @@ pub fn Fn(
 				&Store::Workflow::Procedure::Plan_Digest::Fn(Steps)[..12]
 			);
 
-			let Settled = Store::Workflow::Procedure::Settle::Fn(Steps, &Receipt_Id)
-				.map_err(|Cause| {
-					Enum::Refused(format!("{Name} settle for {Scope}: {Cause}"))
-				})?;
+			let Settled =
+				Store::Workflow::Procedure::Settle::Fn(Steps, &Receipt_Id)
+					.map_err(|Cause| {
+						Enum::Refused(format!(
+							"{Name} settle for {Scope}: {Cause}"
+						))
+					})?;
 
-			let Receipt =
-				Store::Workflow::Procedure::Receipt::Fn(&Settled).map_err(|Cause| {
+			let Receipt = Store::Workflow::Procedure::Receipt::Fn(&Settled)
+				.map_err(|Cause| {
 					Enum::Refused(format!(
 						"{Name} receipt for {Scope}: {Cause}"
 					))
 				})?;
 
 			if Present {
-				Store::Workflow::Step::Write(Knowledge, &Settled).map_err(|Cause| {
-					Enum::Refused(format!(
-						"{Name} settled steps for {Scope}: {Cause}"
-					))
-				})?;
-
-				Store::Workflow::Receipt::Write(Knowledge, &[Receipt.clone()]).map_err(
+				Store::Workflow::Step::Write(Knowledge, &Settled).map_err(
 					|Cause| {
 						Enum::Refused(format!(
-							"{Name} receipt write for {Scope}: {Cause}"
+							"{Name} settled steps for {Scope}: {Cause}"
 						))
 					},
 				)?;
+
+				Store::Workflow::Receipt::Write(Knowledge, &[Receipt.clone()])
+					.map_err(|Cause| {
+						Enum::Refused(format!(
+							"{Name} receipt write for {Scope}: {Cause}"
+						))
+					})?;
 
 				Store::Flow::Reduction::Append::Fn(
 					Knowledge,
@@ -85,13 +90,12 @@ pub fn Fn(
 					))
 				})?;
 
-				Store::Flow::Reducer::Run::Fn(Knowledge, "Key::Collect").map_err(
-					|Cause| {
+				Store::Flow::Reducer::Run::Fn(Knowledge, "Key::Collect")
+					.map_err(|Cause| {
 						Enum::Refused(format!(
 							"{Name} keys refresh for {Scope}: {Cause}"
 						))
-					},
-				)?;
+					})?;
 			}
 
 			println!("{Name} settled {Receipt_Id}");
@@ -106,12 +110,16 @@ pub fn Fn(
 }
 
 use std::path::Path;
-use crate::Runtime::Error::Enum;
 
+use crate::{
+	Build::Driver::Procedure::{
+		Handler::Type as Handler,
+		Outcome::Struct as Outcome,
+		Run::Fn as Run,
+		Settle::Struct as Settle,
+		Settle_Outcome::Fn as Settle_Outcome,
+		Verify::Fn as Verify,
+	},
+	Runtime::Error::Enum,
+};
 use self::Fn as Finish;
-use crate::Build::Driver::Procedure::Outcome::Struct as Outcome;
-use crate::Build::Driver::Procedure::Handler::Type as Handler;
-use crate::Build::Driver::Procedure::Verify::Fn as Verify;
-use crate::Build::Driver::Procedure::Settle_Outcome::Fn as Settle_Outcome;
-use crate::Build::Driver::Procedure::Settle::Struct as Settle;
-use crate::Build::Driver::Procedure::Run::Fn as Run;

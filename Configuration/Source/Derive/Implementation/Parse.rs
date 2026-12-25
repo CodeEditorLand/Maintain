@@ -2,7 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - `Schema index`: declares `ArmLiterals`, `CountLines`, `DeclaredLen`, `Prefixes`, `UsizeConst`, `Vocabulary`, `VocabularyRefs`.
+//! - `Schema index`: declares `ArmLiterals`, `CountLines`, `DeclaredLen`,
+//!   `Prefixes`, `UsizeConst`, `Vocabulary`, `VocabularyRefs`.
 //!
 //! ## Limits
 //!

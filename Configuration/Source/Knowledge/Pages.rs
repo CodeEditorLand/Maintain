@@ -6,15 +6,14 @@
 //!   `Rest/Tree` digest with `Knowledge::Ask::One`, checks
 //!   `Store::Runtime::Poll::Fn` readiness, resolves `Variant` through
 //!   `Build::Resolution::Variant::Route::Route_Env::Fn` into the Route record
-//!   env (`LandRoute` for a
-//!   Wind route id/preset or the shell's representative route, plus the
-//!   canonical `Variant` for a shell name; unknown values refused naming the
-//!   known shells/routes/presets), runs `pnpm exec astro build` in
-//!   `Element/Sky` into a per-builder staging tree (`Target.next.<pid>`) with
-//!   `NODE_OPTIONS`, `Increment`, the provider's `__INCREMENT__`, the Route env
-//!   and optional `MaintainBinary`, swaps the staging tree into `Target` on
-//!   success, publishes `Sky/Pages`, records the producer edge, and returns a
-//!   `pages ...` summary.
+//!   env (`LandRoute` for a Wind route id/preset or the shell's representative
+//!   route, plus the canonical `Variant` for a shell name; unknown values
+//!   refused naming the known shells/routes/presets), runs `pnpm exec astro
+//!   build` in `Element/Sky` into a per-builder staging tree
+//!   (`Target.next.<pid>`) with `NODE_OPTIONS`, `Increment`, the provider's
+//!   `__INCREMENT__`, the Route env and optional `MaintainBinary`, swaps the
+//!   staging tree into `Target` on success, publishes `Sky/Pages`, records the
+//!   producer edge, and returns a `pages ...` summary.
 //! - `MUST` refuse an absent `Rest/Tree` artefact (mechanism: `Result` from
 //!   `Ask::One`) and a tree that is not closed (mechanism: `Result`/guard);
 //!   `MUST` refuse a missing `Element/Rest/Target/Microsoft/VSCode/out/vs`

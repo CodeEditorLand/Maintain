@@ -2,7 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - `Schema index`: declares `Lower_First`, `Pascal_Field`, `Snake_Variant`, `Wire_Field`, `Wire_Variant`.
+//! - `Schema index`: declares `Lower_First`, `Pascal_Field`, `Snake_Variant`,
+//!   `Wire_Field`, `Wire_Variant`.
 //!
 //! ## Limits
 //!

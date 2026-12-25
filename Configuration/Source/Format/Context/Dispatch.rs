@@ -4,8 +4,9 @@
 //!
 //! - `Fn(At:&Path) -> Option<Kind::Enum>`: the pass that owns the file's
 //!   extension, matched case-insensitively, or `None` when no row claims it.
-//! - `MUST` map each extension to exactly one `Kind::Enum` through the `Owned::Const`
-//!   table (mechanism: one `(extension, pass)` row per extension).
+//! - `MUST` map each extension to exactly one `Kind::Enum` through the
+//!   `Owned::Const` table (mechanism: one `(extension, pass)` row per
+//!   extension).
 //! - `MUST NOT` open the file; the decision reads the extension only
 //!   (mechanism: `Path::extension`).
 //!

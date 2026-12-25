@@ -3,9 +3,9 @@
 //! ## Contract
 //!
 //! - `Fn(LandRoot:&Path) -> Type<Artefact::Struct>`: read the
-//!   `ChannelStub::Table::Const` constant through `Derive::Stub::Extract::Fn::Fn`,
-//!   render `ChannelStubMap.ts` (rows plus the sentinel hydrator) and return
-//!   its path and text.
+//!   `ChannelStub::Table::Const` constant through
+//!   `Derive::Stub::Extract::Fn::Fn`, render `ChannelStubMap.ts` (rows plus the
+//!   sentinel hydrator) and return its path and text.
 //! - `MUST` accept an empty table: every channel served by a Mountain handler
 //!   is the burn-down goal (mechanism: no empty check).
 //! - `MUST NOT` write; the caller owns the dry-run and write decision
@@ -16,7 +16,8 @@
 //! - Does not validate that a row's `Methods` text is a JSON object; it is
 //!   carried as a TypeScript `Value::Raw` expression and the consumer hydrator
 //!   owns the sentinel semantics.
-//! - Does not validate the TypeScript beyond `Codegen::Engine::Table::Validate`.
+//! - Does not validate the TypeScript beyond
+//!   `Codegen::Engine::Table::Validate`.
 
 /// Render the channel stub mirror (rows + sentinel-hydrating loader).
 ///
@@ -33,9 +34,7 @@ pub fn Fn(LandRoot:&Path) -> Type<super::super::super::Artefact::Struct> {
 		&Text,
 		super::Constants::Source::Const,
 	)
-	.map_err(|Each| {
-		crate::Runtime::Error::Enum::Manifest(Each.join("; "))
-	})?;
+	.map_err(|Each| crate::Runtime::Error::Enum::Manifest(Each.join("; ")))?;
 
 	Ok(super::super::super::Artefact::Struct {
 		Path:LandRoot.join(super::Constants::Destination::Const),

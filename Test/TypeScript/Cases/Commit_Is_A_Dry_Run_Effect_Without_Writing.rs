@@ -2,8 +2,7 @@
 
 #[test]
 fn Fn() {
-	let mut Each =
-		Struct::Read("export const A = 1;\n").expect("reads");
+	let mut Each = Struct::Read("export const A = 1;\n").expect("reads");
 
 	Each.Compose("A", Value::Number(2.0)).expect("compose");
 

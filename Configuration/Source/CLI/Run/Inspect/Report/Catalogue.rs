@@ -7,18 +7,23 @@
 //!
 //! ## Limits
 //!
-//! - Owns one `CLI::Verb::Enum` arm; the dispatcher is `CLI::Run::Contract::Dispatch::Fn`.
+//! - Owns one `CLI::Verb::Enum` arm; the dispatcher is
+//!   `CLI::Run::Contract::Dispatch::Fn`.
 
 /// Print every Division/Operation address in the Composite catalogue.
 pub fn Fn() -> Type<()> {
 	Composite::Vocabulary::Catalogue::Validate::Fn()
 		.map_err(crate::Runtime::Error::Enum::Refused)?;
 
-	let Addresses = Composite::Vocabulary::Catalogue::Lookup::All_Addresses::Fn();
+	let Addresses =
+		Composite::Vocabulary::Catalogue::Lookup::All_Addresses::Fn();
 
 	crate::Runtime::Report::Line::Fn(
 		Evidential::Record::Word::Enum::Enum::Kind,
-		&["Catalogue", &Composite::Vocabulary::Catalogue::Lookup::Count::Fn().to_string()],
+		&[
+			"Catalogue",
+			&Composite::Vocabulary::Catalogue::Lookup::Count::Fn().to_string(),
+		],
 	);
 
 	for Each in Composite::Vocabulary::Catalogue::Division::Enum::All() {
@@ -29,7 +34,10 @@ pub fn Fn() -> Type<()> {
 	}
 
 	for Each in &Addresses {
-		crate::Runtime::Report::Line::Fn(Evidential::Record::Word::Enum::Enum::Note, &[Each]);
+		crate::Runtime::Report::Line::Fn(
+			Evidential::Record::Word::Enum::Enum::Note,
+			&[Each],
+		);
 	}
 
 	Ok(())

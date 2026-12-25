@@ -82,11 +82,13 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> Type<bool> {
 	let Places = super::Places::Fn(LandRoot, &Directory);
 
 	let Projection = match Places.first() {
-		Some(First) => crate::Codegen::Output::Eliminated::Fn::Fn(
-			First,
-			&Rendered,
-			super::Constants::Producer::Const,
-		)?,
+		Some(First) => {
+			crate::Codegen::Output::Eliminated::Fn::Fn(
+				First,
+				&Rendered,
+				super::Constants::Producer::Const,
+			)?
+		},
 
 		None => Rendered.clone(),
 	};
@@ -95,11 +97,16 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> Type<bool> {
 		true => {
 			let Store = ReadOnly::Type::Open(&Plan)?;
 
-			(match Store.Read(Table::Structure::Record::Operation::Const, &Key)? {
+			(match Store
+				.Read(Table::Structure::Record::Operation::Const, &Key)?
+			{
 				Some(Each) => Each != Bytes,
 
 				None => true,
-			}) || (match Store.Read(Table::Foundation::Identity::Metadata::Const, Table::Foundation::Identity::MetadataKey::Const)? {
+			}) || (match Store.Read(
+				Table::Foundation::Identity::Metadata::Const,
+				Table::Foundation::Identity::MetadataKey::Const,
+			)? {
 				Some(Each) => Each != MetadataBytes,
 
 				None => true,
@@ -151,8 +158,16 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> Type<bool> {
 			// whole selection must use `Database::Replace`, which empties the
 			// named tables first.
 			Database::Type::Fn(&Plan)?.Publish(&[
-				(Table::Foundation::Identity::Metadata::Const, Table::Foundation::Identity::MetadataKey::Const, MetadataBytes.as_slice()),
-				(Table::Structure::Record::Operation::Const, Key.as_str(), Bytes.as_slice()),
+				(
+					Table::Foundation::Identity::Metadata::Const,
+					Table::Foundation::Identity::MetadataKey::Const,
+					MetadataBytes.as_slice(),
+				),
+				(
+					Table::Structure::Record::Operation::Const,
+					Key.as_str(),
+					Bytes.as_slice(),
+				),
 			])?;
 
 			for Each in &Places {
@@ -186,11 +201,7 @@ use Tabular::Storage::Table;
 use ::Identity::{Digest, Profile};
 
 use crate::{
-	Derive::IPC::{
-		Extract,
-		Identity,
-		Project::Operation::Struct as Operation,
-	},
+	Derive::IPC::{Extract, Identity, Project::Operation::Struct as Operation},
 	Knowledge::{Database, Export, ReadOnly, Record, Scope},
 	Runtime::Error::{Enum, Result::Type},
 };

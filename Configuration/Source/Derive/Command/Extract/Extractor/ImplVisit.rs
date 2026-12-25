@@ -2,21 +2,32 @@
 //!
 //! ## Contract
 //!
-//! - `impl `Parse::Visit<Extraction::Struct> for Extractor``: `Parse::Visit<Extraction::Struct> for Extractor` implementation
+//! - `impl `Parse::Visit<Extraction::Struct> for Extractor``:
+//!   `Parse::Visit<Extraction::Struct> for Extractor` implementation
 //!
 //! ## Limits
 //!
-//! - One leaf of `Derive::Command::Extract::Extractor`; the parent module owns the shared contract.
+//! - One leaf of `Derive::Command::Extract::Extractor`; the parent module owns
+//!   the shared contract.
 
-impl crate::Derive::Editor::Parse::Visit::Trait<crate::Derive::Command::Project::Extraction::Struct> for Struct {
+impl
+	crate::Derive::Editor::Parse::Visit::Trait<
+		crate::Derive::Command::Project::Extraction::Struct,
+	> for Struct
+{
 	fn Fn(
 		&self,
 
 		Program:&ast::Program<'_>,
-	) -> Result<crate::Derive::Command::Project::Extraction::Struct, Vec<String>> {
-		let mut Registration:Vec<crate::Derive::Command::Project::Registration::Struct> = Vec::new();
+	) -> Result<crate::Derive::Command::Project::Extraction::Struct, Vec<String>>
+	{
+		let mut Registration:Vec<
+			crate::Derive::Command::Project::Registration::Struct,
+		> = Vec::new();
 
-		let mut Contribution:Vec<crate::Derive::Command::Project::Contribution::Struct> = Vec::new();
+		let mut Contribution:Vec<
+			crate::Derive::Command::Project::Contribution::Struct,
+		> = Vec::new();
 
 		let mut Unresolved:Vec<String> = Vec::new();
 
@@ -65,6 +76,7 @@ impl crate::Derive::Editor::Parse::Visit::Trait<crate::Derive::Command::Project:
 						("CommandsRegistry", "registerCommandAlias") => {
 							match (
 								Call.arguments.first().and_then(Text),
+
 								Call.arguments.get(1).and_then(Text),
 							) {
 								(Some(Command), Some(Target)) => {
@@ -163,24 +175,26 @@ impl crate::Derive::Editor::Parse::Visit::Trait<crate::Derive::Command::Project:
 			}
 		}
 
-		Ok(crate::Derive::Command::Project::Extraction::Struct { Contribution, Registration, Unresolved })
+		Ok(crate::Derive::Command::Project::Extraction::Struct {
+			Contribution,
+			Registration,
+			Unresolved,
+		})
 	}
 }
 
 use oxc_ast::ast;
 
-use crate::Derive::Editor::Parse;
-
-use crate::Derive::Command::Project::Contribution;
-use crate::Derive::Command::Project::Extraction;
-use crate::Derive::Command::Project::Registration;
-
-use crate::Derive::Command::Extract::Extractor::Struct;
-
-use crate::Derive::Command::Extract::Ident::Fn as Ident;
-
-use crate::Derive::Command::Extract::Text::Fn as Text;
-
-use crate::Derive::Command::Extract::Value::Fn as Value;
-
-use crate::Derive::Command::Extract::Property::Fn as Property;
+use crate::Derive::{
+	Command::{
+		Extract::{
+			Extractor::Struct,
+			Ident::Fn as Ident,
+			Property::Fn as Property,
+			Text::Fn as Text,
+			Value::Fn as Value,
+		},
+		Project::{Contribution, Extraction, Registration},
+	},
+	Editor::Parse,
+};

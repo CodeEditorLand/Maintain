@@ -25,9 +25,17 @@ pub fn Fn(LandRoot:&Path) -> Type<Vec<Reverse>> {
 
 use std::path::Path;
 
-use crate::Derive::Editor::Parse;
-use crate::Derive::Transport::Extract::Path::Reverse::Const as ReversePath;
-use crate::Derive::Transport::Extract::Record::Reverse::Struct as Reverse;
-use crate::Derive::Transport::Extract::Record::ReverseExtractor::Struct as ReverseExtractor;
-use crate::Derive::Transport::Extract::Source::Read::Fn as Read;
-use crate::Runtime::Error::{Enum, Result::Type};
+use crate::{
+	Derive::{
+		Editor::Parse,
+		Transport::Extract::{
+			Path::Reverse::Const as ReversePath,
+			Record::{
+				Reverse::Struct as Reverse,
+				ReverseExtractor::Struct as ReverseExtractor,
+			},
+			Source::Read::Fn as Read,
+		},
+	},
+	Runtime::Error::{Enum, Result::Type},
+};

@@ -5,9 +5,11 @@
 fn Fn() {
 	let Root = crate::Support::RepoRoot::Fn();
 
-	let Families = DTO::Derive::Read::Read_Families::Fn(&Root).expect("Common DTO manifest");
+	let Families = DTO::Derive::Read::Read_Families::Fn(&Root)
+		.expect("Common DTO manifest");
 
-	let Manifest = DTO::Derive::Read::Read_Classification::Fn(&Root).expect("DTO classification");
+	let Manifest = DTO::Derive::Read::Read_Classification::Fn(&Root)
+		.expect("DTO classification");
 
 	assert_eq!(Manifest.Schema, 1, "classification manifest schema");
 
@@ -32,18 +34,17 @@ fn Fn() {
 			Each.Common
 		);
 
-		let Family = Families
-			.Families
-			.iter()
-			.find(|Candidate| Candidate.Name == Parts[0])
-			.unwrap_or_else(|| {
-				panic!("mapped Common family missing: {}", Each.Common)
-			});
-
-		let Target = Parts[2..].join("::");
-
 		assert!(
-			Family.Structs.iter().any(|Struct| Struct == &Target),
+			Families
+				.Families
+				.iter()
+				.find(|Candidate| Candidate.Name == Parts[0])
+				.unwrap_or_else(|| {
+					panic!("mapped Common family missing: {}", Each.Common)
+				})
+				.Structs
+				.iter()
+				.any(|Struct| Struct == &Parts[2..].join("::")),
 			"mapped Common struct missing: {}",
 			Each.Common
 		);

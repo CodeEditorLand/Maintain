@@ -3,9 +3,11 @@
 /// Assert the `verify` handler reports zero diagnostics without a store.
 #[test]
 fn Fn() {
-	let Handler = Infer::Pipeline::Handler_For::Fn("verify").expect("verify handler");
+	let Handler =
+		Infer::Pipeline::Handler_For::Fn("verify").expect("verify handler");
 
-	let Outcome = Handler(&crate::Support::Context::Fn()).expect("verify without a store");
+	let Outcome = Handler(&crate::Support::Context::Fn())
+		.expect("verify without a store");
 
 	assert_eq!(Outcome.Command, "Store::Build::Check::Run::Fn");
 

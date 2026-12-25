@@ -6,7 +6,11 @@ pub(crate) fn Fn(Environment:&BBTreeMap<String, String>) -> Type<String> {
 		serde_json::Map::new();
 
 	for (Key, Value) in Environment {
-		let Token = M!(Take_Some_Or(crate::Script::Build::Environment::Render::Token::Fn(Key), Token, continue));
+		let Token = M!(Take_Some_Or(
+			crate::Script::Build::Environment::Render::Token::Fn(Key),
+			Token,
+			continue
+		));
 
 		Out.insert(
 			Token,

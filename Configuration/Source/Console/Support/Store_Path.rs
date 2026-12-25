@@ -2,7 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - `Fn`: Resolve the store path: the explicit argument, or `Target/Knowledge.redb`
+//! - `Fn`: Resolve the store path: the explicit argument, or
+//!   `Target/Knowledge.redb`
 //!
 //! ## Limits
 //!

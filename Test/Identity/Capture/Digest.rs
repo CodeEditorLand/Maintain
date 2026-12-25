@@ -2,7 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - `Schema index`: declares `EveryDomainDigestIsLowerCaseHexadecimal`, `RevisionIsASixtyFourCharacterDigest`.
+//! - `Schema index`: declares `EveryDomainDigestIsLowerCaseHexadecimal`,
+//!   `RevisionIsASixtyFourCharacterDigest`.
 //!
 //! ## Limits
 //!

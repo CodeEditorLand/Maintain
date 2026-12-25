@@ -36,5 +36,7 @@ impl Struct<'_> {
 	}
 }
 
-use crate::Derive::SkyChannel::Extract::Emit::Rust::RustCollector::Struct;
-use crate::Derive::SkyChannel::Project::Emit;
+use crate::Derive::SkyChannel::{
+	Extract::Emit::Rust::RustCollector::Struct,
+	Project::Emit,
+};

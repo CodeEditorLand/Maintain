@@ -2,7 +2,11 @@
 //!
 //! ## Contract
 //!
-//! - `Schema index`: declares `every_substitute_hook_has_a_handler_arm`, `plan_derives_one_pending_step_per_substitute_hook_in_order`, `run_folds_resolve_to_ran_and_refuses_contract_when_no_store`, `settle_handler_digests_the_service_key`, `verify_handler_reports_zero_diagnostics_without_a_store`.
+//! - `Schema index`: declares `every_substitute_hook_has_a_handler_arm`,
+//!   `plan_derives_one_pending_step_per_substitute_hook_in_order`,
+//!   `run_folds_resolve_to_ran_and_refuses_contract_when_no_store`,
+//!   `settle_handler_digests_the_service_key`,
+//!   `verify_handler_reports_zero_diagnostics_without_a_store`.
 //!
 //! ## Limits
 //!

@@ -6,7 +6,8 @@
 //!
 //! ## Limits
 //!
-//! - One leaf of `Derive::DTO::Resolve`; the parent module owns the shared contract.
+//! - One leaf of `Derive::DTO::Resolve`; the parent module owns the shared
+//!   contract.
 
 /// Find the item index one manifest name names in one family.
 pub(crate) fn Fn(Items:&[Raw_Item], Name:&str) -> Result<usize, String> {
@@ -28,9 +29,15 @@ pub(crate) fn Fn(Items:&[Raw_Item], Name:&str) -> Result<usize, String> {
 		.iter()
 		.enumerate()
 		.filter(|(_, Each)| {
-			let Segments:Vec<&str> = Each.Key.split("::").collect();
+			if {
+				let Eliminated:Vec<&str> = Each.Key.split("::").collect();
 
-			if Segments.last().copied() != Some(Final) {
+				Eliminated
+			}
+			.last()
+			.copied()
+				!= Some(Final)
+			{
 				return false;
 			}
 

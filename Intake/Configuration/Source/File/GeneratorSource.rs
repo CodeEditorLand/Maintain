@@ -25,7 +25,9 @@ pub fn Fn(Root:&Path) -> Result<String> {
 	for Each in ["Cargo.toml", "Configuration/Source"] {
 		let Path = Root.join(Each);
 
-		Compositional::Build::Build::Struct::Emit_Watch(&Path.display().to_string())?;
+		Compositional::Build::Build::Struct::Emit_Watch(
+			&Path.display().to_string(),
+		)?;
 
 		super::Walk::Fn(Root, &Path, &mut Parts)?;
 	}

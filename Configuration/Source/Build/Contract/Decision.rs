@@ -23,10 +23,11 @@
 //!
 //! ## Limits
 //!
-//! - Does not read the Route record or profile file itself; `Build::Driver::CLI`
-//!   supplies the profile name and the resolved Route row.
-//! - Does not compute `sourceDigest` or `cacheKey`; `Build::Transaction::Bundle` owns those
-//!   against the compiled Rest tree and request.
+//! - Does not read the Route record or profile file itself;
+//!   `Build::Driver::CLI` supplies the profile name and the resolved Route row.
+//! - Does not compute `sourceDigest` or `cacheKey`;
+//!   `Build::Transaction::Bundle` owns those against the compiled Rest tree and
+//!   request.
 //! - Does not read `Pack`/`Boot` from the environment; those legacy values stay
 //!   for diagnostics and old Sky compatibility only.
 //!
@@ -79,18 +80,27 @@ pub struct Struct {
 }
 
 pub mod Resolve;
+
 pub mod Env_Pairs;
+
 pub mod Summary;
+
 pub mod Normalize_Mode;
+
 pub mod Normalize_Variant;
+
 pub mod Variant_Plan;
 
 use std::collections::{BTreeMap, HashMap};
-use crate::Runtime::Error::{Enum, Result::Type};
 
-use crate::Build::Contract::Decision::Resolve::Fn as Resolve;
-use crate::Build::Contract::Decision::Env_Pairs::Fn as Env_Pairs;
-use crate::Build::Contract::Decision::Summary::Fn as Summary;
-use crate::Build::Contract::Decision::Normalize_Mode::Fn as Normalize_Mode;
-use crate::Build::Contract::Decision::Normalize_Variant::Fn as Normalize_Variant;
-use crate::Build::Contract::Decision::Variant_Plan::Fn as Variant_Plan;
+use crate::{
+	Build::Contract::Decision::{
+		Env_Pairs::Fn as Env_Pairs,
+		Normalize_Mode::Fn as Normalize_Mode,
+		Normalize_Variant::Fn as Normalize_Variant,
+		Resolve::Fn as Resolve,
+		Summary::Fn as Summary,
+		Variant_Plan::Fn as Variant_Plan,
+	},
+	Runtime::Error::{Enum, Result::Type},
+};

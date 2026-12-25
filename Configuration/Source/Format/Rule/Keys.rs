@@ -10,8 +10,8 @@
 //!   text, or the source unchanged when it does not parse.
 //! - `MUST` delegate the TypeScript transform and the shared slot-preserving
 //!   sort to `Style::Keys` so `dum Format` and the emitters agree.
-//! - Refuses a path under an `Exclude::Const` directory and a file that is not UTF-8
-//!   by reporting `Skipped` (mechanism: `Keep::Fn`, `from_utf8`).
+//! - Refuses a path under an `Exclude::Const` directory and a file that is not
+//!   UTF-8 by reporting `Skipped` (mechanism: `Keep::Fn`, `from_utf8`).
 //!
 //! ## Limits
 //!
@@ -39,8 +39,7 @@ mod Exclude;
 
 mod Keep;
 
-pub use Style::Keys::Collect::Transform_TypeScript::Fn as Transform_TypeScript;
-
-pub use Style::Keys::Rule::Is_Script::Fn as Is_Script;
-
-pub use Style::Keys::Rule::Own_Line::Fn as Own_Line;
+pub use Style::Keys::{
+	Collect::Transform_TypeScript::Fn as Transform_TypeScript,
+	Rule::{Is_Script::Fn as Is_Script, Own_Line::Fn as Own_Line},
+};

@@ -6,7 +6,8 @@
 //!
 //! ## Limits
 //!
-//! - One leaf of `Derive::Diff::Extract::Derive`; the parent module owns the shared contract.
+//! - One leaf of `Derive::Diff::Extract::Derive`; the parent module owns the
+//!   shared contract.
 
 /// Read every selectable realization in one module.
 ///
@@ -19,12 +20,14 @@ pub fn Fn(
 
 	Path:&str,
 ) -> Result<Vec<Realization::Struct>, Vec<String>> {
-	crate::Derive::Editor::Parse::Fn::Fn(Text, Path, Extractor).map(|Each| Each.Records)
+	crate::Derive::Editor::Parse::Fn::Fn(Text, Path, Extractor)
+		.map(|Each| Each.Records)
 }
 
-use crate::Derive::Diff::Project::Realization;
-use crate::Derive::Diff::Project::Receipt;
-
-use crate::Derive::Editor::Parse;
-
-use crate::Derive::Diff::Extract::Read::Extractor::Struct as Extractor;
+use crate::Derive::{
+	Diff::{
+		Extract::Read::Extractor::Struct as Extractor,
+		Project::{Realization, Receipt},
+	},
+	Editor::Parse,
+};

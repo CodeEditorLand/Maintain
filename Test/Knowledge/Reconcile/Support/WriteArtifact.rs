@@ -9,7 +9,8 @@ pub(crate) fn Fn(Root:&Path) -> String {
 	)
 	.expect("the artifact directory is created");
 
-	std::fs::write(&Path, crate::Config::Body::Const).expect("the artifact is written");
+	std::fs::write(&Path, crate::Config::Body::Const)
+		.expect("the artifact is written");
 
 	Digest::Type::Fn(crate::Config::Body::Const).Text().to_string()
 }
@@ -17,5 +18,12 @@ pub(crate) fn Fn(Root:&Path) -> String {
 use std::path::{Path, PathBuf};
 
 use Identity::{Digest, Profile};
-use LibraryMaintain::Knowledge::{Database, Export, Reader, Reconcile, Record, Scope};
+use LibraryMaintain::Knowledge::{
+	Database,
+	Export,
+	Reader,
+	Reconcile,
+	Record,
+	Scope,
+};
 use Tabular::Storage::Table;

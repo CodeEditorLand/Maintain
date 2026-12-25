@@ -27,9 +27,7 @@ pub(crate) fn Fn(
 		return None;
 	}
 
-	let Template = Call.Args[0].trim();
-
-	let Literal = Patterns.Literal.captures(Template)?;
+	let Literal = Patterns.Literal.captures(Call.Args[0].trim())?;
 
 	let mut Out = Literal.get(1)?.as_str().to_string();
 
@@ -38,9 +36,11 @@ pub(crate) fn Fn(
 			break;
 		}
 
-		let Prefix = Resolve_Prefix(Arg, Text, Before, Patterns)?;
-
-		Out = Out.replacen("{}", &Prefix, 1);
+		Out = Out.replacen(
+			"{}",
+			&Resolve_Prefix(Arg, Text, Before, Patterns)?,
+			1,
+		);
 	}
 
 	if Out.contains("{}") {
@@ -50,6 +50,8 @@ pub(crate) fn Fn(
 	Some(Out)
 }
 
-use crate::Derive::Reverse::Sender::Patterns::Struct as Patterns;
-use crate::Derive::Reverse::Sender::Resolve::Resolve_Prefix::Fn as Resolve_Prefix;
-use crate::Derive::Reverse::Sender::Scan::Find_Calls::Fn as Find_Calls;
+use crate::Derive::Reverse::Sender::{
+	Patterns::Struct as Patterns,
+	Resolve::Resolve_Prefix::Fn as Resolve_Prefix,
+	Scan::Find_Calls::Fn as Find_Calls,
+};

@@ -3,8 +3,8 @@
 //! ## Contract
 //!
 //! - `Schema index`: declares `Depth` (how deep a repository sits), `Short`
-//!   (the seven-character commit a report prints) and `Tree` (the
-//!   repositories of one tree, root first).
+//!   (the seven-character commit a report prints) and `Tree` (the repositories
+//!   of one tree, root first).
 //!
 //! ## Limits
 //!

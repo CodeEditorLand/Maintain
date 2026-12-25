@@ -17,7 +17,11 @@ pub(crate) fn Fn(Staged:&[String]) -> Vec<(String, Vec<String>)> {
 	let mut Groups:Vec<(String, Vec<String>)> = Map.into_iter().collect();
 
 	Groups.sort_by(|Left, Right| {
-		crate::Repository::Upkeep::Commit::Save::Group::Depth::Fn(&Right.0).cmp(&crate::Repository::Upkeep::Commit::Save::Group::Depth::Fn(&Left.0)).then_with(|| Left.0.cmp(&Right.0))
+		crate::Repository::Upkeep::Commit::Save::Group::Depth::Fn(&Right.0)
+			.cmp(&crate::Repository::Upkeep::Commit::Save::Group::Depth::Fn(
+				&Left.0,
+			))
+			.then_with(|| Left.0.cmp(&Right.0))
 	});
 
 	Groups

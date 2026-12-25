@@ -6,7 +6,8 @@
 //!
 //! ## Limits
 //!
-//! - One leaf of `Configuration::Profile::CLI::Inspect`; the parent module owns the shared contract.
+//! - One leaf of `Configuration::Profile::CLI::Inspect`; the parent module owns
+//!   the shared contract.
 
 /// The build command a profile kind runs.
 pub fn Fn(Name:&str, Config:&Configuration::Struct) -> String {

@@ -2,8 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(Found:&[Channel::Struct])`: print every channel with an emitter and
-//!   no listener, or a listener and no emitter, without dropping it.
+//! - `Fn(Found:&[Channel::Struct])`: print every channel with an emitter and no
+//!   listener, or a listener and no emitter, without dropping it.
 
 /// Print the channels one side uses without the other.
 pub fn Fn(Found:&[Channel::Struct]) {

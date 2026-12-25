@@ -2,7 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - `Schema index`: declares `Sky_Const_And_Match_Emits`, `Sky_Emit_To`, `Sky_Enum_Emits`, `Sky_Join_Dedupes_Emitter_Files`, `Sky_Macro_Emits`.
+//! - `Schema index`: declares `Sky_Const_And_Match_Emits`, `Sky_Emit_To`,
+//!   `Sky_Enum_Emits`, `Sky_Join_Dedupes_Emitter_Files`, `Sky_Macro_Emits`.
 //!
 //! ## Limits
 //!

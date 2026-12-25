@@ -22,8 +22,9 @@
 //! - Does not report a source path that cannot be made relative to `Source`; it
 //!   is skipped.
 //!
-//! Implementation detail: `Plan::Build::Fn`, `Plan::Same::Fn`, `Plan::Carry::Fn`, `Plan::Differing::Fn` and `Plan::Show::Fn`
-//! are the five steps of that one operation.
+//! Implementation detail: `Plan::Build::Fn`, `Plan::Same::Fn`,
+//! `Plan::Carry::Fn`, `Plan::Differing::Fn` and `Plan::Show::Fn` are the five
+//! steps of that one operation.
 
 pub mod Plan;
 
@@ -63,7 +64,10 @@ pub fn Fn(
 
 	match Apply {
 		true => {
-			println!("  written\t{}", crate::Transfer::Copy::Plan::Carry::Fn(&Plan)?);
+			println!(
+				"  written\t{}",
+				crate::Transfer::Copy::Plan::Carry::Fn(&Plan)?
+			);
 
 			Ok(())
 		},
@@ -71,7 +75,10 @@ pub fn Fn(
 		false => {
 			println!("  refuse\twriting requires --apply");
 
-			println!("  note\t{} files differ", crate::Transfer::Copy::Plan::Differing::Fn(&Plan));
+			println!(
+				"  note\t{} files differ",
+				crate::Transfer::Copy::Plan::Differing::Fn(&Plan)
+			);
 
 			Ok(())
 		},

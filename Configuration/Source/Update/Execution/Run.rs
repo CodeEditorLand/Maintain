@@ -6,10 +6,10 @@
 //!   Type<()>`: dispatch one `Verb::Enum` to its operation; `Plan` prints only,
 //!   `Apply`/`Install`/`Pin` print then apply unless `DryRun`.
 //! - `MUST` resolve manifests only through `Policy::Scope::Discover` for the
-//!   four plan-carrying operations (mechanism: `Plan::Build::Fn` is called only from
-//!   `Plan::Print::Fn` and `Plan::Carry::Fn`).
-//! - `MUST NOT` run a program under `DryRun` (mechanism: `Plan::Carry::Fn` matches
-//!   `DryRun` before `Apply::Fn`; `Tool::Fn` and `Verify::Fn` receive
+//!   four plan-carrying operations (mechanism: `Plan::Build::Fn` is called only
+//!   from `Plan::Print::Fn` and `Plan::Carry::Fn`).
+//! - `MUST NOT` run a program under `DryRun` (mechanism: `Plan::Carry::Fn`
+//!   matches `DryRun` before `Apply::Fn`; `Tool::Fn` and `Verify::Fn` receive
 //!   `DryRun`).
 //! - Refuses a discovery, plan, apply, tool or verify failure (mechanism:
 //!   `Type` `Result` propagated by `?`).
@@ -22,8 +22,9 @@
 //!   live in the operation modules.
 //! - `Scopes` goes through `Policy::Scope::Show` directly, not `Plan`.
 //!
-//! Implementation detail: `Plan::Print::Fn`, `Plan::Carry::Fn` and `Plan::Build::Fn` are used by `Fn`
-//! alone, and each names one way an operation reaches a plan.
+//! Implementation detail: `Plan::Print::Fn`, `Plan::Carry::Fn` and
+//! `Plan::Build::Fn` are used by `Fn` alone, and each names one way an
+//! operation reaches a plan.
 
 pub mod Plan;
 
@@ -51,19 +52,42 @@ pub fn Fn(
 		},
 
 		Verb::Enum::Plan => {
-			crate::Update::Execution::Run::Plan::Print::Fn(LandRoot, Resolved, Ecosystem, Intent::Enum::Update)
+			crate::Update::Execution::Run::Plan::Print::Fn(
+				LandRoot,
+				Resolved,
+				Ecosystem,
+				Intent::Enum::Update,
+			)
 		},
 
 		Verb::Enum::Apply => {
-			crate::Update::Execution::Run::Plan::Carry::Fn(LandRoot, Resolved, Ecosystem, Intent::Enum::Update, DryRun)
+			crate::Update::Execution::Run::Plan::Carry::Fn(
+				LandRoot,
+				Resolved,
+				Ecosystem,
+				Intent::Enum::Update,
+				DryRun,
+			)
 		},
 
 		Verb::Enum::Install => {
-			crate::Update::Execution::Run::Plan::Carry::Fn(LandRoot, Resolved, Ecosystem, Intent::Enum::Install, DryRun)
+			crate::Update::Execution::Run::Plan::Carry::Fn(
+				LandRoot,
+				Resolved,
+				Ecosystem,
+				Intent::Enum::Install,
+				DryRun,
+			)
 		},
 
 		Verb::Enum::Pin => {
-			crate::Update::Execution::Run::Plan::Carry::Fn(LandRoot, Resolved, Ecosystem, Intent::Enum::Pin, DryRun)
+			crate::Update::Execution::Run::Plan::Carry::Fn(
+				LandRoot,
+				Resolved,
+				Ecosystem,
+				Intent::Enum::Pin,
+				DryRun,
+			)
 		},
 	}
 }

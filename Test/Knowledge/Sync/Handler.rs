@@ -2,7 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - `Schema index`: declares `Handler_ArrT_Exports`, `Handler_Rows`, `Handler_Vocabulary_Wires`.
+//! - `Schema index`: declares `Handler_ArrT_Exports`, `Handler_Rows`,
+//!   `Handler_Vocabulary_Wires`.
 //!
 //! ## Limits
 //!

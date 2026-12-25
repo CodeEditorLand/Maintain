@@ -2,9 +2,10 @@
 //!
 //! ## Contract
 //!
-//! - `Fn::Fn(LandRoot:&Path) -> Type<Artefact::Struct>`: read the `Common::Runtime::Build::Define::Table::Const`
-//!   constant through `Derive::Define::Extract::Fn::Fn`, render `Defines.ts` (the table
-//!   plus `ResolveDefines`) and return its path and text.
+//! - `Fn::Fn(LandRoot:&Path) -> Type<Artefact::Struct>`: read the
+//!   `Common::Runtime::Build::Define::Table::Const` constant through
+//!   `Derive::Define::Extract::Fn::Fn`, render `Defines.ts` (the table plus
+//!   `ResolveDefines`) and return its path and text.
 //! - `MUST` sort the rows by `Define` so the mirror is independent of
 //!   declaration order (mechanism: `sort_by`).
 //! - `MUST` derive the rows from the syntax-aware extractor, never from a regex
@@ -13,8 +14,8 @@
 //!   check mapped to `Enum::Manifest`).
 //! - `MUST` render through the sibling `Defines.ts` skeleton and the TypeScript
 //!   `Syntactic::TypeScript::Machine`: the `DefineTable` rows are composed as a
-//!   `Model::Value::Enum::Array` of objects and patched at its OXC span (mechanism:
-//!   one `Machine::Entry::Run::Fn` call).
+//!   `Model::Value::Enum::Array` of objects and patched at its OXC span
+//!   (mechanism: one `Machine::Entry::Run::Fn` call).
 //! - `MUST NOT` write; the caller owns the dry-run and write decision
 //!   (mechanism: returns an `Artefact`).
 //!
@@ -22,7 +23,8 @@
 //!
 //! - Does not validate `Kind` against the closed union `Dev | Build | Env`
 //!   beyond the TypeScript alias it emits.
-//! - Does not validate the TypeScript beyond `Codegen::Engine::Table::Validate`.
+//! - Does not validate the TypeScript beyond
+//!   `Codegen::Engine::Table::Validate`.
 //!
 //! Because: the define vocabulary is one authored table, so the build can
 //! render the mirror without a human running a generator.

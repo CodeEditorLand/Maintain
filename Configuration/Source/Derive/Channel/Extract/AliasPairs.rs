@@ -32,10 +32,10 @@ pub(crate) fn Fn(Expression:&syn::Expr) -> Option<Vec<(String, String)>> {
 
 				let Rust = crate::Derive::Table::Str::Fn(Elements.next()?)?;
 
-				let TypeScript =
-					crate::Derive::Table::Str::Fn(Elements.next()?)?;
-
-				Pairs.push((Rust, TypeScript));
+				Pairs.push((
+					Rust,
+					crate::Derive::Table::Str::Fn(Elements.next()?)?,
+				));
 			}
 
 			Some(Pairs)

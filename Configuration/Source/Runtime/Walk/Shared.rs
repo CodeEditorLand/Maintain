@@ -36,9 +36,6 @@ pub(super) struct Struct<'A, F, V> {
 	pub(super) Visit:&'A V,
 }
 
-use std::{
-	path::PathBuf,
-	sync::atomic::AtomicUsize,
-};
+use std::{path::PathBuf, sync::atomic::AtomicUsize};
 
 use crossbeam_deque::{Injector, Stealer};

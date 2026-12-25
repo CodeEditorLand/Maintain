@@ -43,7 +43,6 @@ pub fn Fn() {
 /// Proves `Fn` exists with the expected signature; refuses to execute a build.
 #[cfg(test)]
 mod Tests {
-
 	/// Asserts `Fn` can be coerced to `fn()`.
 	#[test]
 	fn test_fn_exists() {

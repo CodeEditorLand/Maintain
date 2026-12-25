@@ -7,8 +7,8 @@
 //!   then a note that nothing was written.
 //! - `MUST NOT` merge, push or move a reference; the report is read-only.
 //! - Refuses `Apply = true` (mechanism: `Result` returns `Enum::Refused`).
-//! - `MUST` walk repositories through `Repository::Read::Walk::Tree` and read changes
-//!   through `Repository::Read::State::Status::Fn`.
+//! - `MUST` walk repositories through `Repository::Read::Walk::Tree` and read
+//!   changes through `Repository::Read::State::Status::Fn`.
 //!
 //! ## Limits
 //!
@@ -22,7 +22,8 @@
 /// # Errors
 ///
 /// Returns `Enum::Refused` when `Apply` is true, and propagates errors from
-/// `Repository::Read::Walk::Tree`, the pool, repository open, status and git graph reads.
+/// `Repository::Read::Walk::Tree`, the pool, repository open, status and git
+/// graph reads.
 pub fn Fn(LandRoot:&Path, Apply:bool) -> Type<()> {
 	if Apply {
 		return Err(Enum::Refused(
@@ -32,7 +33,8 @@ pub fn Fn(LandRoot:&Path, Apply:bool) -> Type<()> {
 
 	let Tree = Tree::Fn(LandRoot)?;
 
-	let Blocks = Pool::Ordered::Fn::Fn(&Tree, |Target| super::Block::Fn(Target))?;
+	let Blocks =
+		Pool::Ordered::Fn::Fn(&Tree, |Target| super::Block::Fn(Target))?;
 
 	for Each in Blocks {
 		print!("{}", Each);

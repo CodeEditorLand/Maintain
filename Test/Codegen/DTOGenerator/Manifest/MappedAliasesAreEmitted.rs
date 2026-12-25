@@ -5,8 +5,8 @@
 fn Fn() {
 	let Root = crate::Support::RepoRoot::Fn();
 
-	let Project =
-		Derive::DTO::Derive::Surface::Fn::Fn(&Root).expect("derived DTO project");
+	let Project = Derive::DTO::Derive::Surface::Fn::Fn(&Root)
+		.expect("derived DTO project");
 
 	let Manifest = &Project.Classification;
 
@@ -29,12 +29,6 @@ fn Fn() {
 				panic!("mapped Common family missing: {}", Row.Common)
 			});
 
-		let Output =
-			std::fs::read_to_string(Root.join(&Family.Outputs.Mountain))
-				.unwrap_or_else(|Cause| {
-					panic!("{}: {Cause}", Family.Outputs.Mountain)
-				});
-
 		let Alias = format!(
 			"pub type {} = Common::{}::DTO::{};",
 			Row.Struct,
@@ -43,7 +37,11 @@ fn Fn() {
 		);
 
 		assert!(
-			Output.contains(&Alias),
+			std::fs::read_to_string(Root.join(&Family.Outputs.Mountain))
+				.unwrap_or_else(|Cause| {
+					panic!("{}: {Cause}", Family.Outputs.Mountain)
+				})
+				.contains(&Alias),
 			"{} is missing alias `{Alias}`",
 			Family.Outputs.Mountain
 		);

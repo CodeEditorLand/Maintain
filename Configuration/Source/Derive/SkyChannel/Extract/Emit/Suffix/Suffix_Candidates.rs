@@ -8,8 +8,8 @@
 //!
 //! ## Limits
 //!
-//! - One leaf of `Derive::SkyChannel::Extract::Emit::Suffix`; the parent
-//!   module owns the shared contract.
+//! - One leaf of `Derive::SkyChannel::Extract::Emit::Suffix`; the parent module
+//!   owns the shared contract.
 
 /// The suffix candidates one string literal can name: every word-like token
 /// (prose and doc comments included) after a `sky://<group>/` prefix or after

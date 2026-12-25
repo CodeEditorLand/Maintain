@@ -6,7 +6,8 @@
 //!
 //! ## Limits
 //!
-//! - One leaf of `Derive::DTO::Model`; the parent module owns the shared contract.
+//! - One leaf of `Derive::DTO::Model`; the parent module owns the shared
+//!   contract.
 
 /// One derived Common DTO family.
 #[derive(Debug, Clone)]
@@ -24,6 +25,7 @@ pub struct Struct {
 	pub Imports:Vec<(String, String)>,
 }
 
-use crate::Derive::DTO::Manifest::Outputs::Struct as Outputs;
-
-use crate::Derive::DTO::Model::Item_Model::Struct as Item_Model;
+use crate::Derive::DTO::{
+	Manifest::Outputs::Struct as Outputs,
+	Model::Item_Model::Struct as Item_Model,
+};

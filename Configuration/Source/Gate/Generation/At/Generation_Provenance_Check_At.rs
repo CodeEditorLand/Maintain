@@ -6,13 +6,15 @@
 //!
 //! ## Limits
 //!
-//! - One leaf of `Gate::Generation::At`; the parent module owns the shared contract.
+//! - One leaf of `Gate::Generation::At`; the parent module owns the shared
+//!   contract.
 
 /// The generation provenance check at an explicit root: every generated
 /// `.rs`/`.ts`/`.md` output outside `Target/` carries the producer banner;
 /// section-spliced authored files are skipped.
 pub fn Fn(LandRoot:&Path) -> Result<(), String> {
-	let Ledger = crate::Gate::Generation::Discover::Generation_Read::Fn(LandRoot)?;
+	let Ledger =
+		crate::Gate::Generation::Discover::Generation_Read::Fn(LandRoot)?;
 
 	for Row in &Ledger.Generators {
 		if Row.Status == "Retired" {
@@ -36,9 +38,7 @@ pub fn Fn(LandRoot:&Path) -> Result<(), String> {
 
 			let Markdown = Path.ends_with(".md");
 
-			let Code = Path.ends_with(".rs") || Path.ends_with(".ts");
-
-			if !Markdown && !Code {
+			if !Markdown && !(Path.ends_with(".rs") || Path.ends_with(".ts")) {
 				continue;
 			}
 

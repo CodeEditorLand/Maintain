@@ -162,8 +162,14 @@ pub(crate) fn Fn(
 
 use bbtree::unsync::BBTreeMap;
 
-use crate::Derive::Channel::Project::Event;
-use crate::Derive::SkyChannel::Extract::Emit::Resolve::Format_Expression::Fn as Format_Expression;
-use crate::Derive::SkyChannel::Extract::Emit::Resolve::Resolve_Expression::Fn as Resolve_Expression;
-use crate::Derive::SkyChannel::Extract::Emit::Resolve::Same::Fn as Same;
-use crate::Derive::SkyChannel::Extract::Emit::Target::Enum;
+use crate::Derive::{
+	Channel::Project::Event,
+	SkyChannel::Extract::Emit::{
+		Resolve::{
+			Format_Expression::Fn as Format_Expression,
+			Resolve_Expression::Fn as Resolve_Expression,
+			Same::Fn as Same,
+		},
+		Target::Enum,
+	},
+};

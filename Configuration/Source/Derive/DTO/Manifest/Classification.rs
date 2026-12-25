@@ -6,7 +6,8 @@
 //!
 //! ## Limits
 //!
-//! - One leaf of `Derive::DTO::Manifest`; the parent module owns the shared contract.
+//! - One leaf of `Derive::DTO::Manifest`; the parent module owns the shared
+//!   contract.
 
 /// The Mountain classification manifest.
 #[derive(Debug, Clone, Deserialize)]
@@ -26,8 +27,8 @@ pub struct Struct {
 
 use serde::Deserialize;
 
-use crate::Derive::DTO::Manifest::Mapped::Struct as Mapped;
-
-use crate::Derive::DTO::Manifest::Pending::Struct as Pending;
-
-use crate::Derive::DTO::Manifest::Allow::Struct as Allow;
+use crate::Derive::DTO::Manifest::{
+	Allow::Struct as Allow,
+	Mapped::Struct as Mapped,
+	Pending::Struct as Pending,
+};

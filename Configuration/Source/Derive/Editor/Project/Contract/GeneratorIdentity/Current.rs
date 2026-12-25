@@ -6,7 +6,8 @@
 //!
 //! ## Limits
 //!
-//! - One leaf of `Derive::Editor::Project::Contract::GeneratorIdentity`; the parent module owns the shared contract.
+//! - One leaf of `Derive::Editor::Project::Contract::GeneratorIdentity`; the
+//!   parent module owns the shared contract.
 
 impl Struct {
 	/// The identity of the running producer.

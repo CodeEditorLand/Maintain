@@ -23,6 +23,8 @@ impl Struct<'_> {
 	}
 }
 
-use crate::Derive::SkyChannel::Extract::Emit::Resolve::Resolve_Expression::Fn as Resolve_Expression;
-use crate::Derive::SkyChannel::Extract::Emit::Rust::RustCollector::Struct;
-use crate::Derive::SkyChannel::Extract::Emit::Target::Enum as Target;
+use crate::Derive::SkyChannel::Extract::Emit::{
+	Resolve::Resolve_Expression::Fn as Resolve_Expression,
+	Rust::RustCollector::Struct,
+	Target::Enum as Target,
+};

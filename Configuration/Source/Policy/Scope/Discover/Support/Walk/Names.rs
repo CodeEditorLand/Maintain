@@ -2,11 +2,13 @@
 //!
 //! ## Contract
 //!
-//! - `Const`: The names a manifest can have, and the ecosystem each one belongs to.
+//! - `Const`: The names a manifest can have, and the ecosystem each one belongs
+//!   to.
 //!
 //! ## Limits
 //!
-//! - One leaf of `Policy::Scope::Discover`; the parent module owns the shared contract.
+//! - One leaf of `Policy::Scope::Discover`; the parent module owns the shared
+//!   contract.
 
 /// The names a manifest can have, and the ecosystem each one belongs to.
 pub const Const:[(&str, Kind::Enum); 3] = [

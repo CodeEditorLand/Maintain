@@ -2,9 +2,9 @@
 //!
 //! ## Contract
 //!
-//! - Declares the `Structure` children of `Manifest::Cargo::Scan`:
-//!   `Sections`, `Header`, `Dependency`, `Braces`, `Split`, `Key`; each is
-//!   read from `Scan/<Child>.rs`.
+//! - Declares the `Structure` children of `Manifest::Cargo::Scan`: `Sections`,
+//!   `Header`, `Dependency`, `Braces`, `Split`, `Key`; each is read from
+//!   `Scan/<Child>.rs`.
 //!
 //! ## Limits
 //!

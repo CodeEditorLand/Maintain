@@ -8,23 +8,22 @@ fn Fn() {
 
 	let Rows = crate::Support::Reverse::Fn();
 
-	assert_eq!(
-		Rows.len(),
-		Policy::Pin::ReverseRowCount::Const,
-		"reverse rows"
-	);
-
-	let Notifications =
-		Rows.iter().filter(|Each| Each.Kind == "Notification").count();
-
-	let Requests = Rows.iter().filter(|Each| Each.Kind == "Request").count();
+	assert_eq!(Rows.len(), Policy::Pin::ReverseRowCount::Const, "reverse rows");
 
 	let Keys:BTreeSet<&str> =
 		Rows.iter().map(|Each| Each.Key.as_str()).collect();
 
-	assert_eq!(Notifications, 347, "reverse notifications");
+	assert_eq!(
+		Rows.iter().filter(|Each| Each.Kind == "Notification").count(),
+		347,
+		"reverse notifications"
+	);
 
-	assert_eq!(Requests, 341, "reverse requests");
+	assert_eq!(
+		Rows.iter().filter(|Each| Each.Kind == "Request").count(),
+		341,
+		"reverse requests"
+	);
 
 	assert_eq!(Keys.len(), 684, "reverse distinct keys");
 

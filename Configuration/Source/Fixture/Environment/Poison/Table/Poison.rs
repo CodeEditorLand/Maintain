@@ -2,11 +2,13 @@
 //!
 //! ## Contract
 //!
-//! - `Struct`: One row of the poison table: a named poison, its direction, the expected
+//! - `Struct`: One row of the poison table: a named poison, its direction, the
+//!   expected
 //!
 //! ## Limits
 //!
-//! - One leaf of `Fixture::Environment::Poison::Table`; the parent module owns the shared contract.
+//! - One leaf of `Fixture::Environment::Poison::Table`; the parent module owns
+//!   the shared contract.
 
 /// One row of the poison table: a named poison, its direction, the expected
 /// outcome and the function that applies and verifies it.

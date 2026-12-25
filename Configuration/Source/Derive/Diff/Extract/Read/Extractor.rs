@@ -6,7 +6,8 @@
 //!
 //! ## Limits
 //!
-//! - One leaf of `Derive::Diff::Extract::Read`; the parent module owns the shared contract.
+//! - One leaf of `Derive::Diff::Extract::Read`; the parent module owns the
+//!   shared contract.
 
 /// The realization selection pass.
 pub(crate) struct Struct;

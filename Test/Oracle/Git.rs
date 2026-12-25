@@ -2,7 +2,9 @@
 //!
 //! ## Contract
 //!
-//! - `Schema index`: declares `AShortRevisionIsRefusedByTheGitSource`, `GitSourceReadsThePinnedBlobNotTheWorkingTree`, `TheWholePinnedCheckoutIsScanned`.
+//! - `Schema index`: declares `AShortRevisionIsRefusedByTheGitSource`,
+//!   `GitSourceReadsThePinnedBlobNotTheWorkingTree`,
+//!   `TheWholePinnedCheckoutIsScanned`.
 //!
 //! ## Limits
 //!

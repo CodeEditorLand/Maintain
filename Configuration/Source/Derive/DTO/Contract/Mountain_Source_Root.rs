@@ -6,7 +6,8 @@
 //!
 //! ## Limits
 //!
-//! - One leaf of `Derive::DTO::Contract`; the parent module owns the shared contract.
+//! - One leaf of `Derive::DTO::Contract`; the parent module owns the shared
+//!   contract.
 
 /// The Mountain serde site source root.
 pub const Const:&str = "Element/Mountain/Configuration/Source";

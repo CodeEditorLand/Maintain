@@ -2,7 +2,9 @@
 //!
 //! ## Contract
 //!
-//! - `Schema index`: declares `Channel_Event_Bridge`, `Sky_Emits`, `Sky_Helper_And_Tuple_Emits`, `Sky_Legacy_Event_And_Helper_Provenance`, `Sky_Option_Helper_And_Suffix_Narrowing`.
+//! - `Schema index`: declares `Channel_Event_Bridge`, `Sky_Emits`,
+//!   `Sky_Helper_And_Tuple_Emits`, `Sky_Legacy_Event_And_Helper_Provenance`,
+//!   `Sky_Option_Helper_And_Suffix_Narrowing`.
 //!
 //! ## Limits
 //!

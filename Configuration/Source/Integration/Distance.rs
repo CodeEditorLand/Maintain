@@ -2,8 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(Handle, Branch, Upstream) -> (usize, usize)`: how far a local branch is
-//!   ahead of and behind its upstream.
+//! - `Fn(Handle, Branch, Upstream) -> (usize, usize)`: how far a local branch
+//!   is ahead of and behind its upstream.
 //!
 //! ## Limits
 //!
@@ -20,11 +20,17 @@ pub(in crate::Integration) fn Fn(
 ) -> (usize, usize) {
 	let Upstream = M!(Take_Some_Or(Upstream, Each, return (0, 0)));
 
-	let Local =
-		M!(Take_Some_Or(super::Target::Fn(Handle, Branch), Each, return (0, 0)));
+	let Local = M!(Take_Some_Or(
+		super::Target::Fn(Handle, Branch),
+		Each,
+		return (0, 0)
+	));
 
-	let Remote =
-		M!(Take_Some_Or(super::Target::Fn(Handle, Upstream), Each, return (0, 0)));
+	let Remote = M!(Take_Some_Or(
+		super::Target::Fn(Handle, Upstream),
+		Each,
+		return (0, 0)
+	));
 
 	// The same commit is ahead by zero and behind by zero without walking
 	// either graph, which is the common case for a tree that was just synced.

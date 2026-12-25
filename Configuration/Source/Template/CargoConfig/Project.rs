@@ -9,8 +9,8 @@
 //!
 //! ## Limits
 //!
-//! - Does not create `.cargo/config.toml` for Elements that do not already
-//!   have one.
+//! - Does not create `.cargo/config.toml` for Elements that do not already have
+//!   one.
 //!
 //! Schema index: `Project` declares its two leaves.
 

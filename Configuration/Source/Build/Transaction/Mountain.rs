@@ -5,11 +5,12 @@
 //! - `Fn(Root:&Path, IsDev:bool) -> Result<(), String>`: run Mountain's ordered
 //!   build pipeline from `Root`, emit generated tables into
 //!   `Root/Configuration/Generated/Rest`
-//!   (`Common::Surface::Path::Roots::RestGeneratedRoot::Const`), and return the outcome.
+//!   (`Common::Surface::Path::Roots::RestGeneratedRoot::Const`), and return the
+//!   outcome.
 //! - `Generated() -> PathBuf`: `Configuration/Generated/Rest` under the
 //!   Mountain root.
-//! - `Out(<File>, <Text>)`: write one generated file through `Eliminate::Stage::Emit`
-//!   (provenance + write-if-changed).
+//! - `Out(<File>, <Text>)`: write one generated file through
+//!   `Eliminate::Stage::Emit` (provenance + write-if-changed).
 //! - `Require_Fact(<At>, <What>, <File>) -> Result<(), String>`: refuse a
 //!   missing required fact file, naming it and the generated file it would
 //!   derive (shared by every Rest-fact emitter).
@@ -50,17 +51,24 @@ pub fn Fn(Root:&Path, IsDev:bool) -> Result<(), String> {
 }
 
 pub mod Fact;
+
 pub mod Model;
+
 pub mod Registry;
+
 pub mod Tauri;
+
 pub mod Config;
+
 pub mod Pipeline;
 
 use std::path::Path;
 
-use crate::Build::Transaction::Mountain::Pipeline::Run::Fn as Run;
-use crate::Build::Transaction::Mountain::Pipeline::Prepare_Frontend::Fn as Prepare_Frontend;
-use crate::Build::Transaction::Mountain::Pipeline::Generated::Fn as Generated;
-use crate::Build::Transaction::Mountain::Pipeline::Out::Fn as Out;
-use crate::Build::Transaction::Mountain::Pipeline::Require_Fact::Fn as Require_Fact;
-use crate::Build::Transaction::Mountain::Pipeline::SourceGeneratedRoot::Const as SourceGeneratedRoot;
+use crate::Build::Transaction::Mountain::Pipeline::{
+	Generated::Fn as Generated,
+	Out::Fn as Out,
+	Prepare_Frontend::Fn as Prepare_Frontend,
+	Require_Fact::Fn as Require_Fact,
+	Run::Fn as Run,
+	SourceGeneratedRoot::Const as SourceGeneratedRoot,
+};

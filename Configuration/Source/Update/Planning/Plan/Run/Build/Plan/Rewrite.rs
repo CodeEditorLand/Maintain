@@ -11,8 +11,14 @@ pub(crate) fn Fn(
 	Out:&mut Struct,
 ) {
 	if Ecosystem::Keep::Fn(Kind::Enum::Cargo, Ecosystem) {
-		for Target in crate::Update::Planning::Plan::Run::Build::Util::Owners::Fn(Targets) {
-			Out.Actions.push(crate::Update::Planning::Plan::Run::Build::Plan::Upgrade::Fn(Resolved, Target));
+		for Target in
+			crate::Update::Planning::Plan::Run::Build::Util::Owners::Fn(Targets)
+		{
+			Out.Actions.push(
+				crate::Update::Planning::Plan::Run::Build::Plan::Upgrade::Fn(
+					Resolved, Target,
+				),
+			);
 
 			// `cargo upgrade` rewrites the manifest only. Without this
 			// the lock file stays stale and a `--locked` build fails.
@@ -30,7 +36,10 @@ pub(crate) fn Fn(
 		return;
 	}
 
-	for Target in crate::Update::Planning::Plan::Run::Build::Util::Of::Fn(Targets, Kind::Enum::NPM) {
+	for Target in crate::Update::Planning::Plan::Run::Build::Util::Of::Fn(
+		Targets,
+		Kind::Enum::NPM,
+	) {
 		let Parsed = matches!(NPM::Fn(&Target.Path), Ok(Some(_)));
 
 		// A refused manifest is recorded once, by the write pass below,
@@ -38,7 +47,13 @@ pub(crate) fn Fn(
 		match Refuse::Fn(Resolved, Target, "*", Parsed) {
 			Some(_) => continue,
 
-			None => Out.Actions.push(crate::Update::Planning::Plan::Run::Build::Plan::Ncu::Fn(Resolved, Target)),
+			None => {
+				Out.Actions.push(
+					crate::Update::Planning::Plan::Run::Build::Plan::Ncu::Fn(
+						Resolved, Target,
+					),
+				)
+			},
 		}
 	}
 }
@@ -54,7 +69,10 @@ use crate::{
 	Update::{
 		Contract::Ecosystem,
 		Planning::{
-			Plan::{Model::{Action, Intent, Note}, Struct},
+			Plan::{
+				Model::{Action, Intent, Note},
+				Struct,
+			},
 			Refuse,
 			Workspace,
 		},

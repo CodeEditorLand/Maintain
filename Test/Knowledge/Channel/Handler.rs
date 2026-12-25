@@ -2,7 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - `Schema index`: declares `Handler_Registry_Resolves`, `Handler_Unresolved_Refused`.
+//! - `Schema index`: declares `Handler_Registry_Resolves`,
+//!   `Handler_Unresolved_Refused`.
 //!
 //! ## Limits
 //!

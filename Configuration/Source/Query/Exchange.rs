@@ -2,13 +2,12 @@
 //!
 //! ## Contract
 //!
-//! - `Request::Execute::Fn(Editor, Pin, Store, Request) -> Type<Reply>`: answers
-//!   one `Query`, `Export` or `Consume` construction request and publishes its
-//!   content-addressed record(s).
+//! - `Request::Execute::Fn(Editor, Pin, Store, Request) -> Type<Reply>`:
+//!   answers one `Query`, `Export` or `Consume` construction request and
+//!   publishes its content-addressed record(s).
 //! - `Request::Run::Fn(Editor, Pin, Store) -> Type<()>`: reads one JSON request
 //!   from stdin (bounded by `Intake::Contract::Limit::Const`) and writes one
-//!   JSON reply to
-//!   stdout.
+//!   JSON reply to stdout.
 //! - `MUST` publish each record under the SHA-256 of its own JSON (mechanism:
 //!   `Record::Seal::Fn` and `Record::Commit::Fn`).
 //! - `MUST NOT` let an Element consume its own observation (mechanism:
@@ -19,19 +18,17 @@
 //!   `Record::ReadRecord::Fn`).
 //! - Refuses an export naming a missing offer, a generator that is not a
 //!   digest, an artifact above `Intake::Contract::ArtifactLimit::Const`, an
-//!   artifact that does
-//!   not parse as Rust or exposes no public surface, a consumption whose
-//!   producer, demand, stage, profile or features disagree with the receipt,
-//!   and an observation whose surface no longer re-derives (mechanism: `Result`
-//!   and `match`).
+//!   artifact that does not parse as Rust or exposes no public surface, a
+//!   consumption whose producer, demand, stage, profile or features disagree
+//!   with the receipt, and an observation whose surface no longer re-derives
+//!   (mechanism: `Result` and `match`).
 //!
 //! ## Limits
 //!
 //! - Does not establish compilation or qualification; the stage is
 //!   `Materialized` only.
 //! - Does not compare `Host` or `Target` for a `Materialized` observation; only
-//!   profile and enabled features must agree
-//!   (`Artifact::Compatible::Fn`).
+//!   profile and enabled features must agree (`Artifact::Compatible::Fn`).
 //! - Does not make multi-scope publication one transaction; an orphan record
 //!   after a failure is harmless and needs eventual collection.
 //!

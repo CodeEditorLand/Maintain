@@ -4,8 +4,9 @@
 //!
 //! - Declares the `Internal` children of `Gate::Check::Surface`:
 //!   `Mountain_Source_Generated_Check`, `Gate_Files`, `Water_Emit_Check`,
-//!   `Water_Check`, `Water_Binary`, `Codegen_Check`, `Implementation_State_Check`,
-//!   `Fixture_Environment`, `Factory_Local`; each is read from `Surface/<Child>.rs`.
+//!   `Water_Check`, `Water_Binary`, `Codegen_Check`,
+//!   `Implementation_State_Check`, `Fixture_Environment`, `Factory_Local`; each
+//!   is read from `Surface/<Child>.rs`.
 //!
 //! ## Limits
 //!

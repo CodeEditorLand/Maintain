@@ -17,11 +17,10 @@
 pub fn Fn(LandRoot:&Path) -> Type<Manifest> {
 	let Path = LandRoot.join(super::Constants::ManifestPath::Const);
 
-	let Text = std::fs::read_to_string(&Path).map_err(|Cause| {
+	serde_json::from_str(&std::fs::read_to_string(&Path).map_err(|Cause| {
 		Enum::Manifest(format!("services manifest {}: {Cause}", Path.display()))
-	})?;
-
-	serde_json::from_str(&Text).map_err(|Cause| {
+	})?)
+	.map_err(|Cause| {
 		Enum::Manifest(format!("services manifest {}: {Cause}", Path.display()))
 	})
 }
@@ -29,5 +28,4 @@ pub fn Fn(LandRoot:&Path) -> Type<Manifest> {
 use std::path::Path;
 
 use crate::Runtime::Error::{Enum, Result::Type};
-
 use super::Record::Manifest::Struct as Manifest;

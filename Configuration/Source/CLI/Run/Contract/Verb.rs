@@ -13,7 +13,8 @@
 //!
 //! - Does not validate the profile names of `ShowProfile`, `ValidateProfile` or
 //!   `Resolve`; those take plain `String` arguments.
-//! - Does not execute the subcommands; `CLI::Run::Contract::Dispatch::Fn` owns dispatch.
+//! - Does not execute the subcommands; `CLI::Run::Contract::Dispatch::Fn` owns
+//!   dispatch.
 //!
 //! Because: the subcommands are one closed enum, so the run parser and the
 //! dispatcher cannot disagree about which operations exist.
@@ -67,7 +68,12 @@ pub enum Enum {
 		Profile:String,
 
 		/// The output format.
-		#[arg(long = "Format", short = 'f', default_value = "Table", alias = "format")]
+		#[arg(
+			long = "Format",
+			short = 'f',
+			default_value = "Table",
+			alias = "format"
+		)]
 		Format:Format::Enum,
 	},
 }

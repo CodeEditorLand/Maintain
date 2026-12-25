@@ -9,9 +9,10 @@
 //! - `Handler_For(&str) -> Option<Handler>`: resolves the eight non-retire
 //!   hooks `resolve`, `derive`, `compile`, `stage`, `build`, `package`,
 //!   `verify` and `settle`, or returns `None`.
-//! - `Run(&[Store::Workflow::Step::Type], &Context) -> (Vec<Store::Workflow::Step::Type>,
-//!   Result<(), String>)`: folds the plan through `Store::Workflow::Procedure::Advance::Fn`
-//!   in order, marking `Ran` on `Ok` and `Refused` plus a stop on `Err`.
+//! - `Run(&[Store::Workflow::Step::Type], &Context) ->
+//!   (Vec<Store::Workflow::Step::Type>, Result<(), String>)`: folds the plan
+//!   through `Store::Workflow::Procedure::Advance::Fn` in order, marking `Ran`
+//!   on `Ok` and `Refused` plus a stop on `Err`.
 //! - `Refresh_Derived(&Path) -> Result<(), String>`: refreshes `Cascade::Run`,
 //!   `Key::Collect` and the derived boundaries when the store exists.
 //! - `Refresh_Store(&Path) -> Result<(), String>`: refreshes derived tables and
@@ -47,19 +48,20 @@
 //!
 //! ## Limits
 //!
-//! - Does not own the plan, pure transitions or receipts; `Store::Workflow::Procedure`
-//!   owns them.
-//! - Does not sign, notarize or publish an update: signing is `Script::Release::Sign`,
-//!   notarization is `Script::Release::Notarize` and the updater manifest/signatures are
-//!   `Script::Release::Updater`; this hook only verifies what those scripts (or the
-//!   release pipeline) already produced.
+//! - Does not own the plan, pure transitions or receipts;
+//!   `Store::Workflow::Procedure` owns them.
+//! - Does not sign, notarize or publish an update: signing is
+//!   `Script::Release::Sign`, notarization is `Script::Release::Notarize` and
+//!   the updater manifest/signatures are `Script::Release::Updater`; this hook
+//!   only verifies what those scripts (or the release pipeline) already
+//!   produced.
 //! - Verifies only the host's own platform: a macOS signature or ticket is
 //!   verified with `codesign`/`xcrun` on macOS, a Windows installer with
 //!   `signtool` on Windows and a Linux package with `gpg` on Linux.
 //! - Does not verify updater signatures cryptographically: it checks that the
 //!   manifest exists, parses, carries a version and has a non-empty `url` and
-//!   `signature` for every platform entry. `Script::Release::Updater` performs the
-//!   structural minisign key-id check before writing the manifest; Tauri
+//!   `signature` for every platform entry. `Script::Release::Updater` performs
+//!   the structural minisign key-id check before writing the manifest; Tauri
 //!   verifies the signature at install time.
 //! - Does not inspect the produced artefact beyond path existence, the
 //!   non-empty-directory check, the distribution verification and the digest.
@@ -68,8 +70,13 @@
 //! `Run` share the hook table and fold that drive `Store::Workflow::Procedure`.
 
 pub mod Contract;
+
 pub mod Hook;
+
 pub mod Bundle;
+
 pub mod Distribution;
+
 pub mod Store;
+
 pub mod Pipeline;

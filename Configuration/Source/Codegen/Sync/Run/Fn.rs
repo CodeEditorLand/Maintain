@@ -163,5 +163,7 @@ use crate::{
 	Codegen::Engine::{Emit, Show},
 	Runtime::Error::Result::Type,
 };
-use super::super::Registry::{Channel, ChannelEvent, Route, SkyChannel, SkyEvent, Stub};
-use super::super::Vocabulary::{Define, Discard, Handler};
+use super::super::{
+	Registry::{Channel, ChannelEvent, Route, SkyChannel, SkyEvent, Stub},
+	Vocabulary::{Define, Discard, Handler},
+};

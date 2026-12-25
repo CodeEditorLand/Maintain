@@ -49,5 +49,4 @@ fn Fn() {
 	);
 }
 
-use crate::Support::Fixture::Struct as Fixture;
-use crate::Support::Seed::Fn as Seed;
+use crate::Support::{Fixture::Struct as Fixture, Seed::Fn as Seed};

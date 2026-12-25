@@ -4,8 +4,8 @@
 //!
 //! - `Fn`: Resolve the target `(Shape, Proxy, Authored)` for one route key.
 //!   `Authored` is true when the target came from `DynamicShapeTargets`/
-//!   `DynamicProxyTargets` or `RouteBindings`, so the method is not required
-//!   to be declared on the shape interface.
+//!   `DynamicProxyTargets` or `RouteBindings`, so the method is not required to
+//!   be declared on the shape interface.
 //!
 //! ## Limits
 //!
@@ -88,6 +88,7 @@ pub(crate) fn Fn(
 	)))
 }
 
-use crate::Derive::Reverse::Project::Policy;
-use crate::Derive::Reverse::Protocol::Struct::Struct as Protocol;
-use crate::Runtime::Error::{Enum, Result::Type};
+use crate::{
+	Derive::Reverse::{Project::Policy, Protocol::Struct::Struct as Protocol},
+	Runtime::Error::{Enum, Result::Type},
+};

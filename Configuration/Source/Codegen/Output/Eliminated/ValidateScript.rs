@@ -4,8 +4,8 @@
 //!
 //! - `Fn(At:&Path, Text:&str) -> Result<(), String>`: type-check one generated
 //!   TypeScript text through the shared tsrs gate; `.ts` is already gated
-//!   inside `Eliminate::Stage::Emit::Form::Fn`, `.mts`/`.cts` pass through `Table::ValidateAt`
-//!   and `.tsx` through `TypeCheck::Gate`.
+//!   inside `Eliminate::Stage::Emit::Form::Fn`, `.mts`/`.cts` pass through
+//!   `Table::ValidateAt` and `.tsx` through `TypeCheck::Gate`.
 //!
 //! ## Limits
 //!
@@ -15,7 +15,8 @@
 pub fn Fn(At:&Path, Text:&str) -> Result<(), String> {
 	match Eliminate::Contract::Language::Of::Fn(At) {
 		Some(Eliminate::Contract::Language::Enum::TS) => {
-			// `.ts` is already gated inside `Eliminate::Stage::Emit::Form::Transform::Fn`; only
+			// `.ts` is already gated inside
+			// `Eliminate::Stage::Emit::Form::Transform::Fn`; only
 			// the other TypeScript extensions need the stage's gate here, so
 			// the gate runs once per write.
 			if At.extension().and_then(|Each| Each.to_str()) == Some("ts") {

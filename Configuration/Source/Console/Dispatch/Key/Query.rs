@@ -26,7 +26,9 @@ pub(crate) fn Fn(
 					continue;
 				}
 
-				let Digest = Store::Foundation::Family::Table_Digest::Fn(&Path, One.Name)?;
+				let Digest = Store::Foundation::Family::Table_Digest::Fn(
+					&Path, One.Name,
+				)?;
 
 				println!("{} rows={Rows} digest={Digest}", One.Name);
 			}

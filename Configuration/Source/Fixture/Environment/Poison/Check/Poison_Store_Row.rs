@@ -2,11 +2,13 @@
 //!
 //! ## Contract
 //!
-//! - `Fn`: A tampered store row changes the fixture, and an empty id is refused.
+//! - `Fn`: A tampered store row changes the fixture, and an empty id is
+//!   refused.
 //!
 //! ## Limits
 //!
-//! - One leaf of `Fixture::Environment::Poison::Check`; the parent module owns the shared contract.
+//! - One leaf of `Fixture::Environment::Poison::Check`; the parent module owns
+//!   the shared contract.
 
 /// A tampered store row changes the fixture, and an empty id is refused.
 pub fn Fn(StorePath:&Path) -> Result<(), String> {
@@ -23,5 +25,7 @@ pub fn Fn(StorePath:&Path) -> Result<(), String> {
 
 use std::path::Path;
 
-use crate::Fixture::Environment::Poison::Detect::Poison_Empty_Channel_ID;
-use crate::Fixture::Environment::Poison::Detect::Poison_Tamper_Row;
+use crate::Fixture::Environment::Poison::Detect::{
+	Poison_Empty_Channel_ID,
+	Poison_Tamper_Row,
+};

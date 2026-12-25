@@ -25,9 +25,10 @@ impl Parse for Struct {
 	}
 }
 
-use syn::Token;
-use syn::parse::{Parse, ParseStream};
+use syn::{
+	Token,
+	parse::{Parse, ParseStream},
+};
 
 use crate::Closed::FormClass::Struct as FormClass;
-
 use super::Struct;

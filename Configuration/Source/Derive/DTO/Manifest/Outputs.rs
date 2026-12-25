@@ -6,7 +6,8 @@
 //!
 //! ## Limits
 //!
-//! - One leaf of `Derive::DTO::Manifest`; the parent module owns the shared contract.
+//! - One leaf of `Derive::DTO::Manifest`; the parent module owns the shared
+//!   contract.
 
 /// The generated output paths of one family.
 #[derive(Debug, Clone, Deserialize)]

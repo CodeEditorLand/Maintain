@@ -2,15 +2,15 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(Store) -> Result<Vec<Store::Workflow::Claim::Type>, String>`: returns every
-//!   declared claim from one snapshot.
+//! - `Fn(Store) -> Result<Vec<Store::Workflow::Claim::Type>, String>`: returns
+//!   every declared claim from one snapshot.
 //! - Refuses an absent store (mechanism: `Store.is_file` guard returns
 //!   `Result`).
 //!
 //! ## Limits
 //!
-//! - Does not verify that a producer exists beyond `Store::Runtime::Poll::Fn`'s readiness
-//!   check.
+//! - Does not verify that a producer exists beyond `Store::Runtime::Poll::Fn`'s
+//!   readiness check.
 
 /// Every declared subscription, read in the one snapshot open.
 ///

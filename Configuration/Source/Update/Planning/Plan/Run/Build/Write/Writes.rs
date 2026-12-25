@@ -14,7 +14,9 @@ pub(crate) fn Fn(
 ) {
 	let Rewrite = Resolved.Mode == Mode::Enum::Latest;
 
-	crate::Update::Planning::Plan::Run::Build::Write::CargoSide::Fn(Resolved, Targets, Locked, Ecosystem, Rewrite, Out);
+	crate::Update::Planning::Plan::Run::Build::Write::CargoSide::Fn(
+		Resolved, Targets, Locked, Ecosystem, Rewrite, Out,
+	);
 
 	if !Ecosystem::Keep::Fn(Kind::Enum::NPM, Ecosystem) {
 		return;
@@ -32,7 +34,10 @@ pub(crate) fn Fn(
 		return;
 	}
 
-	for Target in crate::Update::Planning::Plan::Run::Build::Util::Of::Fn(Targets, Kind::Enum::NPM) {
+	for Target in crate::Update::Planning::Plan::Run::Build::Util::Of::Fn(
+		Targets,
+		Kind::Enum::NPM,
+	) {
 		crate::Update::Planning::Plan::Run::Build::Manifest::Ecosystem::NPMWrites::Fn(Resolved, Target, Out);
 	}
 }
@@ -48,7 +53,10 @@ use crate::{
 	Update::{
 		Contract::Ecosystem,
 		Planning::{
-			Plan::{Model::{Action, Intent, Note}, Struct},
+			Plan::{
+				Model::{Action, Intent, Note},
+				Struct,
+			},
 			Refuse,
 			Workspace,
 		},

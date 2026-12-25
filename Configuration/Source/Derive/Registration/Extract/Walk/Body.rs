@@ -20,5 +20,7 @@ pub(crate) fn Fn(Value:&ast::Function<'_>, Out:&mut Found) {
 
 use oxc_ast::ast;
 
-use crate::Derive::Registration::Extract::Found::Struct as Found;
-use crate::Derive::Registration::Extract::Walk::Statement::Fn as Statement;
+use crate::Derive::Registration::Extract::{
+	Found::Struct as Found,
+	Walk::Statement::Fn as Statement,
+};

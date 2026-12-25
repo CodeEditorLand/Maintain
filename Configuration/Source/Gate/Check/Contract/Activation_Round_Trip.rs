@@ -2,11 +2,13 @@
 //!
 //! ## Contract
 //!
-//! - `Fn`: Build a completed activation receipt and require it to pass its checks.
+//! - `Fn`: Build a completed activation receipt and require it to pass its
+//!   checks.
 //!
 //! ## Limits
 //!
-//! - One leaf of `Gate::Check::Contract`; the parent module owns the shared contract.
+//! - One leaf of `Gate::Check::Contract`; the parent module owns the shared
+//!   contract.
 
 /// Build a completed activation receipt and require it to pass its checks.
 pub fn Fn() -> Result<(), String> {

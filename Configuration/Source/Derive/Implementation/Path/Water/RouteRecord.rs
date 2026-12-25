@@ -6,7 +6,9 @@
 //!
 //! ## Limits
 //!
-//! - One leaf of `Derive::Implementation::Path::Water`; the parent module owns the shared contract.
+//! - One leaf of `Derive::Implementation::Path::Water`; the parent module owns
+//!   the shared contract.
 
 /// The authored Water route matrix transports.
-pub(crate) const Const:&str = "Element/Water/Policy/Source/Surface/RouteRecord.rs";
+pub(crate) const Const:&str =
+	"Element/Water/Policy/Source/Surface/RouteRecord.rs";

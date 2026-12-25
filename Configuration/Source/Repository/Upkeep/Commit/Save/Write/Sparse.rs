@@ -13,7 +13,9 @@ pub(crate) fn Fn(
 
 	Group:usize,
 ) -> Type<git2::Oid> {
-	let Head = crate::Repository::Upkeep::Commit::Save::Group::HeadTree::Fn(Handle).ok();
+	let Head =
+		crate::Repository::Upkeep::Commit::Save::Group::HeadTree::Fn(Handle)
+			.ok();
 
 	let Real = Handle
 		.index()
@@ -31,7 +33,13 @@ pub(crate) fn Fn(
 
 	fs::copy(Source, &Copy).map_err(Enum::IO)?;
 
-	let Written = crate::Repository::Upkeep::Commit::Save::Write::TreeOf::Fn(&Copy, &Real, Head.as_ref(), Files, Handle);
+	let Written = crate::Repository::Upkeep::Commit::Save::Write::TreeOf::Fn(
+		&Copy,
+		&Real,
+		Head.as_ref(),
+		Files,
+		Handle,
+	);
 
 	let _ = fs::remove_file(&Copy);
 

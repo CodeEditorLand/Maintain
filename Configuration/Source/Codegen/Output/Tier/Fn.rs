@@ -28,13 +28,9 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> Type<bool> {
 		Vec::new();
 
 	for (Element, Relative) in super::Table::Mirrors::Const {
-		let Text = super::Render::Fn(Element)?;
-
-		let At = LandRoot.join(Relative);
-
 		Emits.push(crate::Codegen::Engine::Emit::Write::Fn(
-			&At,
-			&Text,
+			&LandRoot.join(Relative),
+			&super::Render::Fn(Element)?,
 			super::Constants::Producer::Const,
 			DryRun,
 			None,

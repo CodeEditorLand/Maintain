@@ -6,11 +6,13 @@
 //!
 //! ## Limits
 //!
-//! - One leaf of `Gate::Generation::At`; the parent module owns the shared contract.
+//! - One leaf of `Gate::Generation::At`; the parent module owns the shared
+//!   contract.
 
 /// The generation registry check at an explicit root.
 pub fn Fn(LandRoot:&Path) -> Result<(), String> {
-	let Ledger = crate::Gate::Generation::Discover::Generation_Read::Fn(LandRoot)?;
+	let Ledger =
+		crate::Gate::Generation::Discover::Generation_Read::Fn(LandRoot)?;
 
 	if Ledger.Schema != "Land.Generation/1" {
 		return Err(format!(
@@ -19,7 +21,10 @@ pub fn Fn(LandRoot:&Path) -> Result<(), String> {
 		));
 	}
 
-	let mut Owners:BTreeMap<&str, &crate::Gate::Generation::Model::Generation_Owner::Struct> = BTreeMap::new();
+	let mut Owners:BTreeMap<
+		&str,
+		&crate::Gate::Generation::Model::Generation_Owner::Struct,
+	> = BTreeMap::new();
 
 	for Owner in &Ledger.Owners {
 		if Owner.Name.is_empty() {
@@ -145,9 +150,9 @@ pub fn Fn(LandRoot:&Path) -> Result<(), String> {
 		}
 
 		for Output in &Row.Outputs {
-			let Path = Output.split('#').next().unwrap_or(Output.as_str());
-
-			if !crate::Gate::Generation::Check::Generation_Path_Spelling_Ok::Fn(Path) {
+			if !crate::Gate::Generation::Check::Generation_Path_Spelling_Ok::Fn(
+				Output.split('#').next().unwrap_or(Output.as_str()),
+			) {
 				return Err(format!(
 					"generation row `{}` output `{Output}` does not use the \
 					 Surface::Path roots",
@@ -157,7 +162,8 @@ pub fn Fn(LandRoot:&Path) -> Result<(), String> {
 		}
 	}
 
-	let Discovered = crate::Gate::Generation::Discover::Generation_Discover::Fn(LandRoot)?;
+	let Discovered =
+		crate::Gate::Generation::Discover::Generation_Discover::Fn(LandRoot)?;
 
 	let mut Discovered_IDs:BTreeSet<String> = BTreeSet::new();
 

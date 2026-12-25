@@ -50,13 +50,15 @@ fn Fn() {
 
 	assert_eq!(Kinds.get("Request"), Some(&114), "Request entries");
 
-	let Calls = Model
-		.Channels
-		.iter()
-		.filter(|Each| Each.Kind == ChannelKind::Call)
-		.count();
-
-	assert_eq!(Calls, 265, "call channels");
+	assert_eq!(
+		Model
+			.Channels
+			.iter()
+			.filter(|Each| Each.Kind == ChannelKind::Call)
+			.count(),
+		265,
+		"call channels"
+	);
 
 	assert_eq!(
 		Model

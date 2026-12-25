@@ -2,11 +2,13 @@
 //!
 //! ## Contract
 //!
-//! - `Fn`: The string literal one declarator binds, when it is the selected name.
+//! - `Fn`: The string literal one declarator binds, when it is the selected
+//!   name.
 //!
 //! ## Limits
 //!
-//! - One leaf of `Derive::IPC::Extract`; the parent module owns the shared contract.
+//! - One leaf of `Derive::IPC::Extract`; the parent module owns the shared
+//!   contract.
 
 /// The string literal one declarator binds, when it is the selected name.
 pub(crate) fn Fn(

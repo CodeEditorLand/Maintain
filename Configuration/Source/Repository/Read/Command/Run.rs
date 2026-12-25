@@ -53,7 +53,9 @@ pub fn Fn(
 ) -> Type<()> {
 	match Operation {
 		Verb::Enum::Save => {
-			return crate::Repository::Upkeep::Commit::Save::Fn(Root, Whole, DryRun);
+			return crate::Repository::Upkeep::Commit::Save::Fn(
+				Root, Whole, DryRun,
+			);
 		},
 
 		// `Init` cannot use `Tree`: that walk only follows initialised
@@ -65,19 +67,24 @@ pub fn Fn(
 		// `Module` reads every `.gitmodules` once, so it walks the tree
 		// itself instead of rendering one block per repository.
 		Verb::Enum::Modules => {
-			return crate::Repository::Gitlink::Declare::Module::Fn(Root, DryRun);
+			return crate::Repository::Gitlink::Declare::Module::Fn(
+				Root, DryRun,
+			);
 		},
 
 		// `Configure` edits every repository's remotes, one pass over the tree.
 		Verb::Enum::Configure => {
-			return crate::Repository::RemoteAccess::Auth::Configure::Fn(Root, Whole, DryRun);
+			return crate::Repository::RemoteAccess::Auth::Configure::Fn(
+				Root, Whole, DryRun,
+			);
 		},
 
 		// `Transport` edits every repository's remotes too, and runs
 		// bottom-up: the deepest repository first, so a tree-wide pass
 		// follows the order a gitlink chain would.
 		Verb::Enum::Transport => {
-			let mut Targets = crate::Repository::Read::Locate::Scope::Fn(Root, Whole)?;
+			let mut Targets =
+				crate::Repository::Read::Locate::Scope::Fn(Root, Whole)?;
 
 			Targets.sort_by(|Left, Right| {
 				Depth::Fn(&Right.Path)
@@ -90,7 +97,7 @@ pub fn Fn(
 			}
 
 			for Target in &Targets {
-	print!("{}", Report::Block::Fn(Target, Operation, DryRun)?);
+				print!("{}", Report::Block::Fn(Target, Operation, DryRun)?);
 			}
 
 			return Ok(());
@@ -99,7 +106,9 @@ pub fn Fn(
 		// `Advance` pins, commits, pushes and syncs every repository,
 		// deepest first, so the chain moves one commit at a time.
 		Verb::Enum::Advance => {
-			return crate::Repository::Upkeep::Mirror::Advance::Fn(Root, Whole, DryRun);
+			return crate::Repository::Upkeep::Mirror::Advance::Fn(
+				Root, Whole, DryRun,
+			);
 		},
 
 		// `Branch` moves every repository, so it walks the tree once.
@@ -114,7 +123,9 @@ pub fn Fn(
 
 		// `License` renames files across every repository, one walk.
 		Verb::Enum::License => {
-			return crate::Repository::Upkeep::Settings::License::Fn(Root, Whole, DryRun);
+			return crate::Repository::Upkeep::Settings::License::Fn(
+				Root, Whole, DryRun,
+			);
 		},
 
 		// `Reset` moves every mirror, so it walks the tree once.
@@ -129,27 +140,37 @@ pub fn Fn(
 
 		// `Identity` caches config keys for every repository, one walk.
 		Verb::Enum::Identity => {
-			return crate::Repository::Read::State::Identity::Fn(Root, Whole, DryRun);
+			return crate::Repository::Read::State::Identity::Fn(
+				Root, Whole, DryRun,
+			);
 		},
 
 		// `Setting` issues six `gh api` calls per repository.
 		Verb::Enum::Setting => {
-			return crate::Repository::Upkeep::Settings::Setting::Fn(Root, Whole, DryRun);
+			return crate::Repository::Upkeep::Settings::Setting::Fn(
+				Root, Whole, DryRun,
+			);
 		},
 
 		// `Merge` brings the parent's branch into every repository.
 		Verb::Enum::Merge => {
-			return crate::Repository::Upkeep::Mirror::Merge::Fn(Root, Whole, DryRun);
+			return crate::Repository::Upkeep::Mirror::Merge::Fn(
+				Root, Whole, DryRun,
+			);
 		},
 
 		// `Rebase` brings every `Integration` up to its `Current`.
 		Verb::Enum::Rebase => {
-			return crate::Repository::Upkeep::Mirror::Rebase::Fn(Root, Whole, DryRun);
+			return crate::Repository::Upkeep::Mirror::Rebase::Fn(
+				Root, Whole, DryRun,
+			);
 		},
 
 		// `Pin` records the moved gitlinks of this repository's own index.
 		Verb::Enum::Pin => {
-			return crate::Repository::Gitlink::Sync::Pin::Fn(Root, Whole, DryRun);
+			return crate::Repository::Gitlink::Sync::Pin::Fn(
+				Root, Whole, DryRun,
+			);
 		},
 
 		// `Default` sets the remote default branch of every repository.
@@ -164,7 +185,9 @@ pub fn Fn(
 
 		// `Rename` rewrites the GitHub name of every repository.
 		Verb::Enum::Rename => {
-			return crate::Repository::Upkeep::Settings::Rename::Fn(Root, Whole, DryRun);
+			return crate::Repository::Upkeep::Settings::Rename::Fn(
+				Root, Whole, DryRun,
+			);
 		},
 
 		_ => {},
@@ -176,8 +199,9 @@ pub fn Fn(
 		println!("[dry-run] {} repositories", Targets.len());
 	}
 
-	let Blocks =
-	Pool::Ordered::Fn::Fn(&Targets, |Target| Report::Block::Fn(Target, Operation, DryRun))?;
+	let Blocks = Pool::Ordered::Fn::Fn(&Targets, |Target| {
+		Report::Block::Fn(Target, Operation, DryRun)
+	})?;
 
 	for Each in Blocks {
 		print!("{}", Each);
@@ -189,6 +213,6 @@ pub fn Fn(
 use std::path::Path;
 
 use crate::{
-	Repository::{Read::Command::Verb, Read::Walk::Depth},
+	Repository::Read::{Command::Verb, Walk::Depth},
 	Runtime::{Error::Result::Type, Pool},
 };

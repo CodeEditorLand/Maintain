@@ -2,7 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - `Schema index`: declares `Attempt`, `ContainsThis`, `Extractor`, `Fn`, `Inferred`, `Mutated`, `Pending`, `PendingParameter`.
+//! - `Schema index`: declares `Attempt`, `ContainsThis`, `Extractor`, `Fn`,
+//!   `Inferred`, `Mutated`, `Pending`, `PendingParameter`.
 //!
 //! ## Limits
 //!

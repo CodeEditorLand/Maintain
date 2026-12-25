@@ -6,10 +6,16 @@
 //!
 //! ## Limits
 //!
-//! - One leaf of `Format::Rule::Blank::Rust`; the parent module owns the shared contract.
+//! - One leaf of `Format::Rule::Blank::Rust`; the parent module owns the shared
+//!   contract.
 
 /// Read one Rust line, reporting only the delimiters that are code.
-pub fn Fn(Line:&str, Mid:crate::Format::Rule::Blank::Rust::Support::Scan::Mid::Struct) -> (Scan::Struct, crate::Format::Rule::Blank::Rust::Support::Scan::Mid::Struct) {
+pub fn Fn(
+	Line:&str,
+
+	Mid:crate::Format::Rule::Blank::Rust::Support::Scan::Mid::Struct,
+) -> (Scan::Struct, crate::Format::Rule::Blank::Rust::Support::Scan::Mid::Struct)
+{
 	let Chars:Vec<char> = Line.chars().collect();
 
 	let Length = Chars.len();
@@ -252,8 +258,8 @@ pub fn Fn(Line:&str, Mid:crate::Format::Rule::Blank::Rust::Support::Scan::Mid::S
 
 use crate::{
 	Format::{
-		Rule::Blank::{Insert, Scan, State, Step},
 		Outcome,
+		Rule::Blank::{Insert, Scan, State, Step},
 		Target,
 	},
 	Runtime::Error::Result::Type,

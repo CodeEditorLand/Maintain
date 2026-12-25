@@ -2,11 +2,13 @@
 //!
 //! ## Contract
 //!
-//! - `Fn`: Round-trip a build record through text and require equal text and digest.
+//! - `Fn`: Round-trip a build record through text and require equal text and
+//!   digest.
 //!
 //! ## Limits
 //!
-//! - One leaf of `Gate::Check::Contract`; the parent module owns the shared contract.
+//! - One leaf of `Gate::Check::Contract`; the parent module owns the shared
+//!   contract.
 
 /// Round-trip a build record through text and require equal text and digest.
 pub fn Fn() -> Result<(), String> {
@@ -23,8 +25,8 @@ pub fn Fn() -> Result<(), String> {
 
 	Build.Validate()?;
 
-	let Parsed =
-		Compositional::Build::Build::Struct::Parse(&Build.Text()).map_err(|Why| Why)?;
+	let Parsed = Compositional::Build::Build::Struct::Parse(&Build.Text())
+		.map_err(|Why| Why)?;
 
 	match Parsed.Text() == Build.Text() && Parsed.Digest() == Build.Digest() {
 		true => Ok(()),

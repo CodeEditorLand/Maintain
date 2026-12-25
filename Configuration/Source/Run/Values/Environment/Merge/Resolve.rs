@@ -9,11 +9,11 @@
 //! - `MUST` let later layers overwrite earlier ones: overrides beat the
 //!   profile, the profile beats the shell, and the shell beats the template
 //!   defaults.
-//! - `ShellVariables::Const`: the shell variable names the build system owns, read
-//!   from `Common::Environment::Keys::Shell`; the build key vocabulary
+//! - `ShellVariables::Const`: the shell variable names the build system owns,
+//!   read from `Common::Environment::Keys::Shell`; the build key vocabulary
 //!   (`Common::Environment::Keys::Build`) and the workbench flags
-//!   (`Workbench::Names::Const`) are merged with it, so the standalone run receives
-//!   the same shell variables `Build` does.
+//!   (`Workbench::Names::Const`) are merged with it, so the standalone run
+//!   receives the same shell variables `Build` does.
 //!
 //! ## Limits
 //!

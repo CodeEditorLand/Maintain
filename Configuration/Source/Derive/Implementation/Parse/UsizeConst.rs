@@ -6,8 +6,8 @@
 //!
 //! ## Limits
 //!
-//! - One leaf of `Derive::Implementation::Parse`; the parent module owns the shared contract.
-
+//! - One leaf of `Derive::Implementation::Parse`; the parent module owns the
+//!   shared contract.
 
 /// Read a `pub const <Name>:usize = <N>usize;` count.
 pub(crate) fn Fn(Text:&str, Name:&str) -> usize {
@@ -17,10 +17,14 @@ pub(crate) fn Fn(Text:&str, Name:&str) -> usize {
 		return 0;
 	};
 
-	let Rest = &Text[At + Marker.len()..];
+	{
+		let Eliminated:String = (&Text[At + Marker.len()..])
+			.chars()
+			.take_while(|Each| Each.is_ascii_digit())
+			.collect();
 
-	let Digits:String =
-		Rest.chars().take_while(|Each| Each.is_ascii_digit()).collect();
-
-	Digits.parse().unwrap_or(0)
+		Eliminated
+	}
+	.parse()
+	.unwrap_or(0)
 }

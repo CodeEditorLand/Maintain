@@ -6,7 +6,8 @@
 //!
 //! ## Limits
 //!
-//! - One leaf of `Derive::Run::Analyse`; the parent module owns the shared contract.
+//! - One leaf of `Derive::Run::Analyse`; the parent module owns the shared
+//!   contract.
 
 /// The bare type name inside any container spelling.
 ///

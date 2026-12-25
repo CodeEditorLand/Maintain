@@ -15,7 +15,8 @@
 //! - `MUST` honour the tree's own ignore files (mechanism: `Respect::Ignore` on
 //!   the walk request).
 //! - Refuses a `git` index read plus a worktree status pass per repository:
-//!   discovery is one pruned walk (mechanism: `Crawl::Fn` with `Enter`/`Keep::Fn`).
+//!   discovery is one pruned walk (mechanism: `Crawl::Fn` with
+//!   `Enter`/`Keep::Fn`).
 //!
 //! ## Limits
 //!
@@ -28,9 +29,9 @@
 //! Because: the ignore files already answer what is ignored, without opening
 //! every ignored directory.
 //!
-//! Implementation detail: `Names::Const`, `Fences::Struct`, `Enter`, `Keep::Fn`, `Record::Fn`,
-//! `Below::Fn`, `IsVendor::Fn`, `Cleaned::Fn`, `Clean::Fn`, `UnderRoots::Fn` and `Classify::Fn` are
-//! used by `Fn` alone.
+//! Implementation detail: `Names::Const`, `Fences::Struct`, `Enter`,
+//! `Keep::Fn`, `Record::Fn`, `Below::Fn`, `IsVendor::Fn`, `Cleaned::Fn`,
+//! `Clean::Fn`, `UnderRoots::Fn` and `Classify::Fn` are used by `Fn` alone.
 
 mod Support;
 
@@ -38,16 +39,20 @@ mod Support;
 ///
 /// # Errors
 ///
-/// Returns an error only if the pool fails to map the walk results; `Record::Fn`
-/// returns `None` for a path it cannot classify.
+/// Returns an error only if the pool fails to map the walk results;
+/// `Record::Fn` returns `None` for a path it cannot classify.
 pub fn Fn(
 	LandRoot:&Path,
 
 	Resolved:&crate::Policy::Struct,
 ) -> Type<Vec<Struct>> {
-	let Fences = crate::Policy::Scope::Discover::Support::Walk::Fences::Struct::Fn(Resolved);
+	let Fences =
+		crate::Policy::Scope::Discover::Support::Walk::Fences::Struct::Fn(
+			Resolved,
+		);
 
-	let Roots = crate::Policy::Scope::Discover::Support::Path::Cleaned::Fn(Resolved);
+	let Roots =
+		crate::Policy::Scope::Discover::Support::Path::Cleaned::Fn(Resolved);
 
 	let mut Request = Request::Fn(LandRoot.to_path_buf());
 
@@ -61,18 +66,26 @@ pub fn Fn(
 	let Walked = Crawl::Fn(
 		&Request,
 		|Each:&Entry| Fences.Enter(Each),
-		|Each:&Entry| crate::Policy::Scope::Discover::Support::Walk::Keep::Fn(Each, &Roots),
+		|Each:&Entry| {
+			crate::Policy::Scope::Discover::Support::Walk::Keep::Fn(
+				Each, &Roots,
+			)
+		},
 	);
 
-	let mut Found:Vec<Struct> =
-		crate::Runtime::Pool::Ordered::Fn::Fn(&Walked.Paths, |At:&std::path::PathBuf| {
-			Ok::<Option<Struct>, crate::Runtime::Error::Enum>(crate::Policy::Scope::Discover::Support::Walk::Record::Fn(
-				LandRoot, At,
-			))
-		})?
-		.into_iter()
-		.flatten()
-		.collect();
+	let mut Found:Vec<Struct> = crate::Runtime::Pool::Ordered::Fn::Fn(
+		&Walked.Paths,
+		|At:&std::path::PathBuf| {
+			Ok::<Option<Struct>, crate::Runtime::Error::Enum>(
+				crate::Policy::Scope::Discover::Support::Walk::Record::Fn(
+					LandRoot, At,
+				),
+			)
+		},
+	)?
+	.into_iter()
+	.flatten()
+	.collect();
 
 	Found.sort_by(|Left, Right| Left.Path.cmp(&Right.Path));
 

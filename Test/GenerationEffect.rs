@@ -3,9 +3,10 @@
 //! ## Contract
 //!
 //! - `Write_Effect_Writes_Through_Eliminate_And_Reports_Change`: applying a
-//!   `Write` effect forms the text through `Eliminate::Stage::Emit::Form::Checked::Fn`,
-//!   stamps the producer once, writes only when the bytes differ, and a second
-//!   apply reports `Changed:false`.
+//!   `Write` effect forms the text through
+//!   `Eliminate::Stage::Emit::Form::Checked::Fn`, stamps the producer once,
+//!   writes only when the bytes differ, and a second apply reports
+//!   `Changed:false`.
 //! - `Emit_Write_Builds_And_Applies_Write_Effect`:
 //!   `Codegen::Engine::Emit::Write` builds the `Write` effect, reports the
 //!   changed answer and honors a dry run.

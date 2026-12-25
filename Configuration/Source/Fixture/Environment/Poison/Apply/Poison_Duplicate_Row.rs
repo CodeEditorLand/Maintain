@@ -3,8 +3,8 @@
 //! ## Contract
 //!
 //! - `Fn(<StorePath>, <SourceRoot>) -> Result<(), String>`: duplicates the
-//!   first channel row in a scratch copy and requires `Store::Contract::Channel::Write`
-//!   to refuse it.
+//!   first channel row in a scratch copy and requires
+//!   `Store::Contract::Channel::Write` to refuse it.
 //!
 //! ## Limits
 //!
@@ -33,5 +33,4 @@ pub fn Fn(StorePath:&Path, _SourceRoot:&Path) -> Result<(), String> {
 
 use std::path::Path;
 
-use crate::Fixture::Environment::Scratch::Channel_Rows;
-use crate::Fixture::Environment::Scratch::With_Scratch;
+use crate::Fixture::Environment::Scratch::{Channel_Rows, With_Scratch};

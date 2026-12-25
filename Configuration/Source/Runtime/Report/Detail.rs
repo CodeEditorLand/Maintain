@@ -7,7 +7,4 @@ pub fn Fn(Record:Word, Field:&[&str]) {
 	println!("{}", Nested(Record, Field));
 }
 
-use Evidential::Record::{
-	Nested::Fn as Nested,
-	Word::Enum::Enum as Word,
-};
+use Evidential::Record::{Nested::Fn as Nested, Word::Enum::Enum as Word};

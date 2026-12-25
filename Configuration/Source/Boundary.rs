@@ -19,16 +19,16 @@
 //! - `Manifest::Deps_Of::Fn(Manifest) -> Vec<String>`: forbidden dependency
 //!   names declared under `[dependencies]`, `[build-dependencies]` or
 //!   `[dev-dependencies]`.
-//! - `Manifest::Package_Deps_Of::Fn(Manifest) -> Vec<String>`: forbidden package
-//!   names declared under `dependencies`, `devDependencies`, `peerDependencies`
-//!   or `optionalDependencies` in a `package.json` manifest.
+//! - `Manifest::Package_Deps_Of::Fn(Manifest) -> Vec<String>`: forbidden
+//!   package names declared under `dependencies`, `devDependencies`,
+//!   `peerDependencies` or `optionalDependencies` in a `package.json` manifest.
 //! - `Contract::ElementForbiddenFiles::Const`: research/driver/Water artifact
 //!   files no Element may keep under its own tree (`Keys.json`, `Keys.rs`,
 //!   `Classification.json`, ledgers and generated contracts).
-//! - `Report::Fn(LandRoot) -> Result<Summary::Struct, String>`: scans Maintain's
-//!   `Configuration/Source` (and `Override`/`Generated` when present) and
-//!   `Cargo.toml`, checks forbidden references, files, dependencies and `pub
-//!   use` facades.
+//! - `Report::Fn(LandRoot) -> Result<Summary::Struct, String>`: scans
+//!   Maintain's `Configuration/Source` (and `Override`/`Generated` when
+//!   present) and `Cargo.toml`, checks forbidden references, files,
+//!   dependencies and `pub use` facades.
 //! - `Report::Summary::Passed`: no forbidden references, files, dependencies or
 //!   facades.
 //! - `Elements::Fn(LandRoot) -> Result<Vec<ElementSummary::Struct>, String>`:

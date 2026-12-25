@@ -2,7 +2,9 @@
 //!
 //! ## Contract
 //!
-//! - `Schema index`: declares `DispatchMatch`, `EffectClaims`, `HandlerRegistry`, `InvokeCommand`, `Tile`, `TrackModel`, `TransportManifest`.
+//! - `Schema index`: declares `DispatchMatch`, `EffectClaims`,
+//!   `HandlerRegistry`, `InvokeCommand`, `Tile`, `TrackModel`,
+//!   `TransportManifest`.
 //!
 //! ## Limits
 //!

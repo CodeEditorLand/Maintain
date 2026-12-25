@@ -2,7 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - `Schema index`: declares `MountainAliasesAreCompiled`, `NoHandBuiltTypeScriptText`.
+//! - `Schema index`: declares `MountainAliasesAreCompiled`,
+//!   `NoHandBuiltTypeScriptText`.
 //!
 //! ## Limits
 //!

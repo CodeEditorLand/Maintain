@@ -7,12 +7,12 @@
 //!   `Path`.
 //! - `Write::Fn(&Type, Table, Key, Value) -> Result::Type<()>`: inserts one
 //!   record and commits before returning.
-//! - `Publish::Fn(&Type, Entries) -> Result::Type<()>`: inserts a record set and
-//!   commits once.
-//! - `Replace::Fn(&Type, Table, Entries) -> Result::Type<()>`: empties the named
-//!   tables and inserts entries in one transaction.
-//! - `Read::Fn(&Type, Table, Key) -> Result::Type<Option<Vec<u8>>>`: returns the
-//!   bytes, or `None` when the key is absent.
+//! - `Publish::Fn(&Type, Entries) -> Result::Type<()>`: inserts a record set
+//!   and commits once.
+//! - `Replace::Fn(&Type, Table, Entries) -> Result::Type<()>`: empties the
+//!   named tables and inserts entries in one transaction.
+//! - `Read::Fn(&Type, Table, Key) -> Result::Type<Option<Vec<u8>>>`: returns
+//!   the bytes, or `None` when the key is absent.
 //! - `MUST` commit every write before returning; a failure returns
 //!   `Enum::Knowledge`.
 //! - `MUST NOT` own a record schema; keys are `&str` and values are `&[u8]`

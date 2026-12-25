@@ -6,7 +6,8 @@
 //!
 //! ## Limits
 //!
-//! - One leaf of `Documentation::Render`; the parent module owns the shared contract.
+//! - One leaf of `Documentation::Render`; the parent module owns the shared
+//!   contract.
 
 /// The Element trees, and the workspace tree when the pass covers it.
 pub fn Fn(
@@ -18,7 +19,9 @@ pub fn Fn(
 
 	for Each in Targets {
 		match Each.Name.as_str() {
-			crate::Documentation::Render::Aggregate::Const => Alone = Some(Each.clone()),
+			crate::Documentation::Render::Aggregate::Const => {
+				Alone = Some(Each.clone())
+			},
 
 			_ => Elements.push(Each.clone()),
 		}

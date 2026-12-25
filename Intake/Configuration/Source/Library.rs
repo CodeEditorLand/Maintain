@@ -24,11 +24,12 @@
 //! - `MUST` refuse a missing configuration variable in `Development` mode, a
 //!   relative path for the tool, Editor root or knowledge store, a revision
 //!   that is not a full 40-character commit ID, a request or reply above
-//!   `Contract::Limit::Const`, a `Require` above `Contract::RequireLimit::Const`,
-//!   a generator source symlink or non-UTF-8 path, and a record scope outside
-//!   `Map`/`Plan`/`Export` or an identity not 64 lowercase hex characters
-//!   (mechanism: `Result` `Err` checks in `Record::Client::Struct::Cargo`,
-//!   `Call`, `ReadRequire`, `RecordPath` and `File::GeneratorSource::Fn`).
+//!   `Contract::Limit::Const`, a `Require` above
+//!   `Contract::RequireLimit::Const`, a generator source symlink or non-UTF-8
+//!   path, and a record scope outside `Map`/`Plan`/`Export` or an identity not
+//!   64 lowercase hex characters (mechanism: `Result` `Err` checks in
+//!   `Record::Client::Struct::Cargo`, `Call`, `ReadRequire`, `RecordPath` and
+//!   `File::GeneratorSource::Fn`).
 //! - `MUST` emit `cargo:rerun-if-changed` for every tracked environment
 //!   variable, watched file and directory it reads (mechanism:
 //!   `Compositional::Build::Build::Struct::Emit_Watch_Env` and `Emit_Watch`).

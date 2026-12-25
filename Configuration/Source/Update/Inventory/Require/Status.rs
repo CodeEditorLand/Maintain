@@ -6,16 +6,18 @@
 //!   `Why` and `Install`.
 //! - `MUST` keep `Name` as the name a maintainer knows the entry by, with its
 //!   version suffix when the entry is a pinned package (mechanism:
-//!   `Update::Inventory::Tool::Inventory::Inspect::Fn` formats packages as `<Name>@<Version>`).
+//!   `Update::Inventory::Tool::Inventory::Inspect::Fn` formats packages as
+//!   `<Name>@<Version>`).
 //! - `MUST NOT` guess a version: an absent entry carries an empty `Version`
-//!   (mechanism: `Update::Inventory::Tool::Check::Probe::Fn` assigns `String::new()` when absent).
+//!   (mechanism: `Update::Inventory::Tool::Check::Probe::Fn` assigns
+//!   `String::new()` when absent).
 //! - `MUST NOT` decide or install: the fields report a finding only (mechanism:
 //!   the type has no methods and no side effects).
 //!
 //! ## Limits
 //!
-//! - Declaration only: the probe that fills this shape lives in `Update::Inventory::Tool`;
-//!   nothing here runs a program.
+//! - Declaration only: the probe that fills this shape lives in
+//!   `Update::Inventory::Tool`; nothing here runs a program.
 //! - Does not validate that `Install` names a runnable command; an empty string
 //!   marks a manual step.
 

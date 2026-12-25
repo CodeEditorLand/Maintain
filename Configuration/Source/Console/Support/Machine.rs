@@ -2,7 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - `Fn`: Handle `machine add <machine> <from> <event> <to> <guard>`, replacing a
+//! - `Fn`: Handle `machine add <machine> <from> <event> <to> <guard>`,
+//!   replacing a
 //!
 //! ## Limits
 //!

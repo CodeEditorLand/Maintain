@@ -28,7 +28,11 @@ pub fn Fn(Item:&Item_Model) -> Type_Decl {
 
 						Export:true,
 
-						Members:Item.Fields.iter().map(super::Member::Fn).collect(),
+						Members:Item
+							.Fields
+							.iter()
+							.map(super::Member::Fn)
+							.collect(),
 
 						Alias:None,
 					}
@@ -37,9 +41,9 @@ pub fn Fn(Item:&Item_Model) -> Type_Decl {
 		},
 
 		Item_Kind::Enum => {
-			let Data = Item.Variants.iter().any(|Each| Each.Payload.is_some());
-
-			if Data && Item.Tagged {
+			if Item.Variants.iter().any(|Each| Each.Payload.is_some())
+				&& Item.Tagged
+			{
 				let Items:Vec<Type_Model> = Item
 					.Variants
 					.iter()
@@ -82,11 +86,12 @@ pub fn Fn(Item:&Item_Model) -> Type_Decl {
 	}
 }
 
-use crate::Derive::DTO::Model::{
-	Item_Kind::Enum as Item_Kind,
-	Item_Model::Struct as Item_Model,
-};
 use Syntactic::TypeScript::Model::{
 	Declare::Type_Decl::Struct as Type_Decl,
 	Type::Enum as Type_Model,
+};
+
+use crate::Derive::DTO::Model::{
+	Item_Kind::Enum as Item_Kind,
+	Item_Model::Struct as Item_Model,
 };

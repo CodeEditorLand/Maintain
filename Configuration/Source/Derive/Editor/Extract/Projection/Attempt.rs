@@ -6,7 +6,8 @@
 //!
 //! ## Limits
 //!
-//! - One leaf of `Derive::Editor::Extract::Projection`; the parent module owns the shared contract.
+//! - One leaf of `Derive::Editor::Extract::Projection`; the parent module owns
+//!   the shared contract.
 
 /// Lower one member's parameters and body, or name why not.
 pub(crate) fn Fn(
@@ -161,7 +162,10 @@ pub(crate) fn Fn(
 		},
 
 		None => {
-			match crate::Derive::Editor::Lower::Statement::Block::Fn(&Body.statements, &Scope) {
+			match crate::Derive::Editor::Lower::Statement::Block::Fn(
+				&Body.statements,
+				&Scope,
+			) {
 				Ok(Instructions) => {
 					// A parameter the body appends to or assigns is bound
 					// `mut`; the consumer never sees the body, so this is the
@@ -246,31 +250,40 @@ pub(crate) fn Fn(
 
 use bbtree::unsync::{BBTreeMap, BBTreeSet};
 
-use crate::Derive::Editor::Lower;
-use crate::Derive::Editor::Parse;
-use crate::Derive::Editor::Project::Contract::Diagnostic::Struct as Diagnostic;
-use crate::Derive::Editor::Project::Expression::Expression::Enum as Expression;
-use crate::Derive::Editor::Project::Model::Field::Struct as Field;
-use crate::Derive::Editor::Project::Contract::Fingerprint::Struct as Fingerprint;
-use crate::Derive::Editor::Project::Contract::GeneratorIdentity::Struct as GeneratorIdentity;
-use crate::Derive::Editor::Project::Expression::Instruction::Enum as Instruction;
-use crate::Derive::Editor::Project::Contract::Module::Struct as Module;
-use crate::Derive::Editor::Project::Model::Operation::Struct as Operation;
-use crate::Derive::Editor::Project::Model::OperationKind::Enum as OperationKind;
-use crate::Derive::Editor::Project::Model::Parameter::Struct as Parameter;
-use crate::Derive::Editor::Project::Contract::Projection::Struct as Projection;
-use crate::Derive::Editor::Project::Model::Service::Struct as Service;
-use crate::Derive::Editor::Project::Contract::SourceIdentity::Struct as SourceIdentity;
-use crate::Derive::Editor::Project::Contract::Span::Struct as Span;
-use crate::Derive::Editor::Project::Model::Type::Struct as Type;
-use crate::Derive::Editor::Project::Model::Variant::Struct as Variant;
-
-use crate::Derive::Editor::Extract::Projection::Pending::Struct as Pending;
-
-use crate::Derive::Editor::Extract::Projection::Mutated::Fn as Mutated;
-
-use crate::Derive::Editor::Extract::Projection::Inferred::Fn as Inferred;
-
-use crate::Derive::Editor::Extract::Projection::ContainsThis::Fn as ContainsThis;
-
-use crate::Derive::Editor::Extract::Type::TypeOf::Fn as TypeOf;
+use crate::Derive::Editor::{
+	Extract::{
+		Projection::{
+			ContainsThis::Fn as ContainsThis,
+			Inferred::Fn as Inferred,
+			Mutated::Fn as Mutated,
+			Pending::Struct as Pending,
+		},
+		Type::TypeOf::Fn as TypeOf,
+	},
+	Lower,
+	Parse,
+	Project::{
+		Contract::{
+			Diagnostic::Struct as Diagnostic,
+			Fingerprint::Struct as Fingerprint,
+			GeneratorIdentity::Struct as GeneratorIdentity,
+			Module::Struct as Module,
+			Projection::Struct as Projection,
+			SourceIdentity::Struct as SourceIdentity,
+			Span::Struct as Span,
+		},
+		Expression::{
+			Expression::Enum as Expression,
+			Instruction::Enum as Instruction,
+		},
+		Model::{
+			Field::Struct as Field,
+			Operation::Struct as Operation,
+			OperationKind::Enum as OperationKind,
+			Parameter::Struct as Parameter,
+			Service::Struct as Service,
+			Type::Struct as Type,
+			Variant::Struct as Variant,
+		},
+	},
+};

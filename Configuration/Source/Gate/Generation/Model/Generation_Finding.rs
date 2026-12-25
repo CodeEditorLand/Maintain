@@ -6,7 +6,8 @@
 //!
 //! ## Limits
 //!
-//! - One leaf of `Gate::Generation::Model`; the parent module owns the shared contract.
+//! - One leaf of `Gate::Generation::Model`; the parent module owns the shared
+//!   contract.
 
 /// One report-mode overlap finding in the generation ledger.
 #[derive(Debug, Clone, Deserialize)]

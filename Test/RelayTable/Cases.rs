@@ -2,7 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - `Schema index`: declares `Fallback_Matches_RelayMethod`, `Method_Table_Resolves`, `Unknown_Key_Is_Reported`.
+//! - `Schema index`: declares `Fallback_Matches_RelayMethod`,
+//!   `Method_Table_Resolves`, `Unknown_Key_Is_Reported`.
 //!
 //! ## Limits
 //!

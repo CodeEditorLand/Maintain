@@ -32,8 +32,17 @@ pub(crate) fn Fn(Root:&Path, Identities:&[&str]) {
 use std::path::{Path, PathBuf};
 
 use Identity::{Digest, Profile};
-use LibraryMaintain::Knowledge::{Database, Export, Reader, Reconcile, Record, Scope};
+use LibraryMaintain::Knowledge::{
+	Database,
+	Export,
+	Reader,
+	Reconcile,
+	Record,
+	Scope,
+};
 use Tabular::Storage::Table;
 
-use crate::Config::{Artifact::Const as Artifact, Body::Const as Body};
-use crate::Support::Projection::Fn as Projection;
+use crate::{
+	Config::{Artifact::Const as Artifact, Body::Const as Body},
+	Support::Projection::Fn as Projection,
+};

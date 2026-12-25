@@ -6,7 +6,8 @@
 //!
 //! ## Limits
 //!
-//! - One leaf of `Derive::Discard::Extract`; the parent module owns the shared contract.
+//! - One leaf of `Derive::Discard::Extract`; the parent module owns the shared
+//!   contract.
 
 /// The first string literal in one token stream.
 pub(crate) fn Fn(Tokens:proc_macro2::TokenStream) -> Option<String> {

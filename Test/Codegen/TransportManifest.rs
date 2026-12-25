@@ -2,8 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - `Manifest_Rows_Validate`: `Derive::Transport::Fn::Fn` derives 2121 entries and
-//!   266 channels, every row validates through
+//! - `Manifest_Rows_Validate`: `Derive::Transport::Fn::Fn` derives 2121 entries
+//!   and 266 channels, every row validates through
 //!   `Common::Transport::Manifest::Validate::Manifest`, the catalog builds, and
 //!   no entry id, channel id or classification triple repeats.
 //! - `Common_Ipc_Channels_Covered`: every one of the 572
@@ -36,9 +36,10 @@
 //! - `Generated_Files_Carry_Manifest`: the committed Rust and TypeScript
 //!   manifests carry the producer banner, the pinned counts, parse as Rust and
 //!   declare the exported tables.
-//! - `Codegen_DryRun_Unchanged`: `Codegen::Output::Transport::Fn::Fn(root, true)` reports
-//!   no change and leaves both files byte-identical; the generator is wired
-//!   into `Codegen::Engine::All::Operations::Const` and `Codegen::Engine::Run::Fn`.
+//! - `Codegen_DryRun_Unchanged`: `Codegen::Output::Transport::Fn::Fn(root,
+//!   true)` reports no change and leaves both files byte-identical; the
+//!   generator is wired into `Codegen::Engine::All::Operations::Const` and
+//!   `Codegen::Engine::Run::Fn`.
 //! - `NoHandBuiltRustText`: the Rust transport renderer and its helpers build
 //!   `quote!` tokens formatted through `Hosted::Code::Pretty`, with no
 //!   `push_str`/`Hosted::Rust` text splicing.

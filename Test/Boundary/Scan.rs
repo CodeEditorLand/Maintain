@@ -2,7 +2,9 @@
 //!
 //! ## Contract
 //!
-//! - `Schema index`: declares `Deps_Of_Reports_Only_Forbidden_Dependencies`, `Package_Deps_Of_Reports_Only_Forbidden_Packages`, `Scan_Text_Refuses_Code_And_Skips_Comments`.
+//! - `Schema index`: declares `Deps_Of_Reports_Only_Forbidden_Dependencies`,
+//!   `Package_Deps_Of_Reports_Only_Forbidden_Packages`,
+//!   `Scan_Text_Refuses_Code_And_Skips_Comments`.
 //!
 //! ## Limits
 //!

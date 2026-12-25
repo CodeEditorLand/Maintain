@@ -53,8 +53,12 @@ pub(crate) fn Fn(
 		.map(|Each| format!("{}#{}", Each.Rail, Each.Seq))
 		.collect();
 
-	let _ =
-		Store::Flow::Reduction::Append::Fn(&Path, "Rail::Reduce", &Digest, &Touch_Keys);
+	let _ = Store::Flow::Reduction::Append::Fn(
+		&Path,
+		"Rail::Reduce",
+		&Digest,
+		&Touch_Keys,
+	);
 
 	println!(
 		"{} rail(s), {} touch(es) for {}",

@@ -2,11 +2,13 @@
 //!
 //! ## Contract
 //!
-//! - `Flags::Fn`: Maps a feature map to `FEATURE_*` variables with boolean strings.
+//! - `Flags::Fn`: Maps a feature map to `FEATURE_*` variables with boolean
+//!   strings.
 //!
 //! ## Limits
 //!
-//! - One leaf of `Configuration::Feature`; the parent module owns the shared contract.
+//! - One leaf of `Configuration::Feature`; the parent module owns the shared
+//!   contract.
 
 /// Maps a feature map to `FEATURE_*` variables with boolean strings.
 pub fn Fn(Flags:&HashMap<String, bool>) -> HashMap<String, String> {
@@ -25,7 +27,6 @@ pub fn Fn(Flags:&HashMap<String, bool>) -> HashMap<String, String> {
 /// Proves `Fn` maps each flag to `FEATURE_<NAME>` with its boolean rendering.
 #[cfg(test)]
 mod Tests {
-
 	/// Asserts `tauri_ipc` and `wind_services` become `FEATURE_TAURI_IPC=true`
 	/// and `FEATURE_WIND_SERVICES=false`.
 	#[test]

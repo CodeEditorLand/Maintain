@@ -6,7 +6,8 @@
 //!
 //! ## Limits
 //!
-//! - One leaf of `Format::Program::Rust`; the parent module owns the shared contract.
+//! - One leaf of `Format::Program::Rust`; the parent module owns the shared
+//!   contract.
 
 /// How many files one `rustfmt` call receives.
 ///

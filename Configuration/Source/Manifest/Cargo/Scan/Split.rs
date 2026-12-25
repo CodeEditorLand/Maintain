@@ -6,7 +6,8 @@
 //!
 //! ## Limits
 //!
-//! - One leaf of `Manifest::Cargo::Scan`; the parent module owns the shared contract.
+//! - One leaf of `Manifest::Cargo::Scan`; the parent module owns the shared
+//!   contract.
 
 /// Split a `key = value` line at its first `=`.
 pub fn Fn(Line:&str) -> Option<(&str, &str)> {

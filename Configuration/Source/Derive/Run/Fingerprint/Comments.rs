@@ -6,7 +6,8 @@
 //!
 //! ## Limits
 //!
-//! - One leaf of `Derive::Run::Fingerprint`; the parent module owns the shared contract.
+//! - One leaf of `Derive::Run::Fingerprint`; the parent module owns the shared
+//!   contract.
 
 /// The comment text of one source, in order, with the code removed.
 ///

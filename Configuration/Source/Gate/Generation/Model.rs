@@ -15,4 +15,3 @@ pub mod Generation_Row;
 pub mod Generation_Finding;
 
 pub mod Generation_Ledger;
-

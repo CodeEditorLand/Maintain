@@ -25,8 +25,13 @@
 //!   consumers compile it in.
 
 pub mod Facts;
+
 pub mod File;
+
 pub mod Selected;
+
 pub mod EmitTauriConfig;
+
 pub mod Fn;
+
 pub mod Find;

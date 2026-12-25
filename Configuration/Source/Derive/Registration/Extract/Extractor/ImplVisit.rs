@@ -24,6 +24,8 @@ impl crate::Derive::Editor::Parse::Visit::Trait<Found> for Struct {
 
 use oxc_ast::ast;
 
-use crate::Derive::Registration::Extract::Extractor::Struct;
-use crate::Derive::Registration::Extract::Found::Struct as Found;
-use crate::Derive::Registration::Extract::Walk::Statement::Fn as Statement;
+use crate::Derive::Registration::Extract::{
+	Extractor::Struct,
+	Found::Struct as Found,
+	Walk::Statement::Fn as Statement,
+};

@@ -6,7 +6,8 @@
 //!
 //! ## Limits
 //!
-//! - One leaf of `Derive::DTO::Raw`; the parent module owns the shared contract.
+//! - One leaf of `Derive::DTO::Raw`; the parent module owns the shared
+//!   contract.
 
 /// One parsed variant before type resolution.
 #[derive(Debug, Clone)]

@@ -2,10 +2,10 @@
 //!
 //! ## Contract
 //!
-//! - `Fn::Fn(<Cards>) -> Result<String, String>`: renders the `Index/Heading.md`
-//!   heading followed by a Markdown table with `Columns::Const` cards per row,
-//!   padded with empty cells, in the order the cards arrive, then resolves it
-//!   through `Template::Render::Fn`.
+//! - `Fn::Fn(<Cards>) -> Result<String, String>`: renders the
+//!   `Index/Heading.md` heading followed by a Markdown table with
+//!   `Columns::Const` cards per row, padded with empty cells, in the order the
+//!   cards arrive, then resolves it through `Template::Render::Fn`.
 //! - `MUST` read the heading source from `Index/Heading.md` through
 //!   `include_str!`; this module only lays out rows and cells (mechanism:
 //!   `include_str!` + `view!`).

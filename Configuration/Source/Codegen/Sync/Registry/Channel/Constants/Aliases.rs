@@ -5,5 +5,4 @@
 //! - `Const`: the declared channel alias table path.
 
 /// The declared channel alias table path.
-pub const Const:&str =
-	"Element/Common/Configuration/Source/Workbench/IPC/Channel/Test/Support/Aliases.rs";
+pub const Const:&str = "Element/Common/Configuration/Source/Workbench/IPC/Channel/Test/Support/Aliases.rs";

@@ -11,7 +11,9 @@
 pub fn Fn(Found:&[Record::Struct]) -> Type<String> {
 	let Document = Catalog {
 		Handlers:Found,
+
 		Source:super::Constants::Producer::Const,
+
 		Total:Found.len(),
 	};
 
@@ -29,5 +31,4 @@ use crate::{
 	Derive::Handler::Project::Handler as Record,
 	Runtime::Error::{Enum, Result::Type},
 };
-
 use super::Catalog::Struct as Catalog;

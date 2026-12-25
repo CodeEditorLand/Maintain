@@ -16,21 +16,31 @@ pub fn Fn(Rows:&[Row::Struct]) -> Type<String> {
 
 	Sorted.sort_by(|Left, Right| Left.Channel.cmp(&Right.Channel));
 
-	let RowItems:Vec<Value> = Sorted
-		.iter()
-		.map(|Each| {
-			Value::InlineObject(vec![
-				("Channel".to_string(), Value::String(Each.Channel.clone())),
-				("Methods".to_string(), Value::Raw(Each.Methods.clone())),
-			])
-		})
-		.collect();
+	let Patches:[(String, Value); 1] = [(
+		"StubRows".to_string(),
+		Value::Array_Inline({
+			let Eliminated:Vec<Value> = Sorted
+				.iter()
+				.map(|Each| {
+					Value::InlineObject(vec![
+						(
+							"Channel".to_string(),
+							Value::String(Each.Channel.clone()),
+						),
+						(
+							"Methods".to_string(),
+							Value::Raw(Each.Methods.clone()),
+						),
+					])
+				})
+				.collect();
 
-	let Patches:[(String, Value); 1] =
-		[("StubRows".to_string(), Value::Array_Inline(RowItems))];
+			Eliminated
+		}),
+	)];
 
-	let Skeleton =
-		super::Constants::Template::Const.replace("__SOURCE__", super::Constants::Source::Const);
+	let Skeleton = super::Constants::Template::Const
+		.replace("__SOURCE__", super::Constants::Source::Const);
 
 	let Rendered = Run::Fn(&Skeleton, &Patches)
 		.map_err(|Each| Enum::Manifest(format!("ChannelStubMap: {Each}")))?;
@@ -38,10 +48,7 @@ pub fn Fn(Rows:&[Row::Struct]) -> Type<String> {
 	crate::Codegen::Engine::Table::Validate::Fn("ChannelStubMap", &Rendered)
 }
 
-use Syntactic::TypeScript::{
-	Machine::Entry::Run,
-	Model::Value::Enum as Value,
-};
+use Syntactic::TypeScript::{Machine::Entry::Run, Model::Value::Enum as Value};
 
 use crate::{
 	Derive::Stub::Project::Row,

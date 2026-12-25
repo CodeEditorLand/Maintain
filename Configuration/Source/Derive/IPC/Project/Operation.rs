@@ -55,6 +55,8 @@ pub mod ImplCanonicalValue;
 
 use serde::{Deserialize, Serialize};
 
-use crate::Derive::IPC::Project::Cancellation::Struct as Cancellation;
-use crate::Derive::IPC::Project::Outcome::Struct as Outcome;
-use crate::Derive::IPC::Project::Parameter::Struct as Parameter;
+use crate::Derive::IPC::Project::{
+	Cancellation::Struct as Cancellation,
+	Outcome::Struct as Outcome,
+	Parameter::Struct as Parameter,
+};

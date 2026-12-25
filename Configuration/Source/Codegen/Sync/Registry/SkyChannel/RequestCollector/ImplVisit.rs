@@ -3,8 +3,8 @@
 //! ## Contract
 //!
 //! - `impl syn::visit::Visit<'ast> for Struct<'a>`: records the
-//!   `SendUserInterfaceRequest` calls, local bindings and macro token groups
-//!   of one parsed module.
+//!   `SendUserInterfaceRequest` calls, local bindings and macro token groups of
+//!   one parsed module.
 
 impl<'ast, 'a> syn::visit::Visit<'ast> for Struct<'a> {
 	/// Record a `SendUserInterfaceRequest` call (channel is argument 1).

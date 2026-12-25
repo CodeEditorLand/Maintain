@@ -112,7 +112,7 @@ pub fn Fn(Root:&Path, Whole:bool, Name:&str, DryRun:bool) -> Type<()> {
 			}
 		}
 
-	let Wanted = M!(Let_Some(Resolve::Parent::Fn(&Handle), Wanted, {
+		let Wanted = M!(Let_Some(Resolve::Parent::Fn(&Handle), Wanted, {
 			Failed += 1;
 
 			Report::Warn(
@@ -128,7 +128,11 @@ pub fn Fn(Root:&Path, Whole:bool, Name:&str, DryRun:bool) -> Type<()> {
 			Word::Upstream,
 			&[
 				&Target.Name,
-				&format!("{}..{}", Name, &crate::Repository::Read::Walk::Short::Fn(Wanted)),
+				&format!(
+					"{}..{}",
+					Name,
+					&crate::Repository::Read::Walk::Short::Fn(Wanted)
+				),
 				crate::Runtime::Report::Phase::Fn(
 					DryRun,
 					"would reset",
@@ -234,13 +238,13 @@ pub fn Fn(Root:&Path, Whole:bool, Name:&str, DryRun:bool) -> Type<()> {
 			Enum::Git(format!("checkout {} {}: {}", Name, Target.Name, Cause))
 		})?;
 
-	Write::Retire::Fn(&Handle, Name);
+		Write::Retire::Fn(&Handle, Name);
 
-	Write::Track::Fn(&Handle, Name);
+		Write::Track::Fn(&Handle, Name);
 
-	Resolve::Snap::Fn(&Handle);
+		Resolve::Snap::Fn(&Handle);
 
-	Write::Push::Fn(&Handle, Name);
+		Write::Push::Fn(&Handle, Name);
 	}
 
 	Report::Detail(

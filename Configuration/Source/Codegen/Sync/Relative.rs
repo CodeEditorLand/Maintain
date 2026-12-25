@@ -5,8 +5,8 @@
 //! - `Fn(LandRoot:&Path, At:&Path) -> String`: return `At` with `LandRoot`
 //!   stripped, or the full path when it is outside the root, always with `/`
 //!   separators so generated artifacts are identical on every operating system.
-//! - `MUST` use the shared `Spatial::Path::Relative_Or::Fn` helper so the separator
-//!   rule has one owner (mechanism: one call).
+//! - `MUST` use the shared `Spatial::Path::Relative_Or::Fn` helper so the
+//!   separator rule has one owner (mechanism: one call).
 //!
 //! ## Limits
 //!

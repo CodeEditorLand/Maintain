@@ -2,11 +2,13 @@
 //!
 //! ## Contract
 //!
-//! - `Struct`: One tree's finished build: its name, its exit code and its own output.
+//! - `Struct`: One tree's finished build: its name, its exit code and its own
+//!   output.
 //!
 //! ## Limits
 //!
-//! - One leaf of `Documentation::Render`; the parent module owns the shared contract.
+//! - One leaf of `Documentation::Render`; the parent module owns the shared
+//!   contract.
 
 /// One tree's finished build: its name, its exit code and its own output.
 pub struct Struct {

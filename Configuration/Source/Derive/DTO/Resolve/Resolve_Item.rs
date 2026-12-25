@@ -6,7 +6,8 @@
 //!
 //! ## Limits
 //!
-//! - One leaf of `Derive::DTO::Resolve`; the parent module owns the shared contract.
+//! - One leaf of `Derive::DTO::Resolve`; the parent module owns the shared
+//!   contract.
 
 /// Resolve a type path to one derived item.
 pub(crate) fn Fn(
@@ -45,8 +46,7 @@ pub(crate) fn Fn(
 			Up += 1;
 		}
 
-		let mut Full =
-			Module[..Module.len().saturating_sub(Up)].to_vec();
+		let mut Full = Module[..Module.len().saturating_sub(Up)].to_vec();
 
 		Full.extend(Segments[Up..].iter().cloned());
 
@@ -62,14 +62,7 @@ pub(crate) fn Fn(
 		Full.extend(Segments[1..].iter().cloned());
 
 		if Full != Segments {
-			return Fn(
-				All,
-				Family,
-				Module,
-				Imports,
-				&Full,
-				Depth + 1,
-			);
+			return Fn(All, Family, Module, Imports, &Full, Depth + 1);
 		}
 	}
 

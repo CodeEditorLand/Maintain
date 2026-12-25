@@ -6,7 +6,8 @@
 //!
 //! ## Limits
 //!
-//! - One leaf of `Derive::DTO::Wire::Name`; the parent module owns the shared contract.
+//! - One leaf of `Derive::DTO::Wire::Name`; the parent module owns the shared
+//!   contract.
 
 /// Lower the first character of `Text`.
 pub(crate) fn Fn(Text:&str) -> String {

@@ -12,8 +12,8 @@
 //!
 //! ## Limits
 //!
-//! - Checks containment, not byte equality; `Eliminate::Stage::Emit::Write` formats
-//!   the generated module, so the assertion is on row fields.
+//! - Checks containment, not byte equality; `Eliminate::Stage::Emit::Write`
+//!   formats the generated module, so the assertion is on row fields.
 //!
 //! Because: the Mountain build regenerates the module from the fact; this test
 //! pins that the stored projection still reflects the current fact.
@@ -87,9 +87,9 @@ fn GeneratedAgentDirectoriesMatchTheFact() {
 
 		let Pattern = format!("Path: {Literal}");
 
-		Generated
-			.split("Row {")
-			.any(|Block| Block.contains(&Pattern) && Block.contains("Create: true"))
+		Generated.split("Row {").any(|Block| {
+			Block.contains(&Pattern) && Block.contains("Create: true")
+		})
 	};
 
 	assert!(

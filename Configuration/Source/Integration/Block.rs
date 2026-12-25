@@ -7,7 +7,8 @@
 //!
 //! ## Limits
 //!
-//! - Reads through `Repository::Read::State::Status::Fn`; does not merge or write.
+//! - Reads through `Repository::Read::State::Status::Fn`; does not merge or
+//!   write.
 
 /// Render one repository's branch, its upstream and the distance to it.
 pub(in crate::Integration) fn Fn(
@@ -43,6 +44,4 @@ pub(in crate::Integration) fn Fn(
 
 use std::fmt::Write as _;
 
-use crate::{
-	Runtime::Error::{Enum, Result::Type},
-};
+use crate::Runtime::Error::{Enum, Result::Type};

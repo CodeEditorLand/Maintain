@@ -58,7 +58,8 @@ pub(crate) fn Fn(Sheet:&Sheet, Params:&FormalParameters) -> Vec<Parameter> {
 use oxc_ast::ast::FormalParameters;
 use oxc_span::GetSpan;
 
-use crate::Oracle::Module::Sheet::Struct as Sheet;
-use crate::Oracle::Record::Parameter::Struct as Parameter;
-use crate::Oracle::Support::PatternName::Fn as PatternName;
-use crate::Oracle::Support::Slice::Fn as Slice;
+use crate::Oracle::{
+	Module::Sheet::Struct as Sheet,
+	Record::Parameter::Struct as Parameter,
+	Support::{PatternName::Fn as PatternName, Slice::Fn as Slice},
+};

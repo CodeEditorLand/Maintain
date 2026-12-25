@@ -28,10 +28,11 @@ pub(crate) fn Fn(
 use std::path::{Path, PathBuf};
 
 use bbtree::unsync::BBTreeSet;
-
 use Compositional::Build::Build::Struct as Build;
 
-use crate::Build::Transaction::Mountain::Pipeline::Out::Fn as Out;
-use crate::Build::Transaction::Mountain::Pipeline::Require_Fact::Fn as Require_Fact;
-use crate::Build::Transaction::Mountain::Pipeline::Generated::Fn as Generated;
-use crate::Build::Transaction::Mountain::Pipeline::SourceGeneratedRoot::Const as SourceGeneratedRoot;
+use crate::Build::Transaction::Mountain::Pipeline::{
+	Generated::Fn as Generated,
+	Out::Fn as Out,
+	Require_Fact::Fn as Require_Fact,
+	SourceGeneratedRoot::Const as SourceGeneratedRoot,
+};

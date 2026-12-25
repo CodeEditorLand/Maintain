@@ -22,9 +22,9 @@
 //!   `extensions.manifest.json` or when that file is missing.
 //! - `MUST` leave the build-variant shape (`build.frontendDist`,
 //!   `bundle.resources`) out of the tracked `tauri.conf.json`: the CLI
-//!   `--config` override (`Build::Resolution::Host::Resolve::Fn`) carries it and Tauri passes
-//!   the merged config through `TAURI_CONFIG` to the build script and
-//!   `generate_context!`.
+//!   `--config` override (`Build::Resolution::Host::Resolve::Fn`) carries it
+//!   and Tauri passes the merged config through `TAURI_CONFIG` to the build
+//!   script and `generate_context!`.
 //! - `MUST` watch `Cargo.toml`, `tauri.conf.json` and `tauri.conf.json5` as
 //!   build inputs.
 //! - Refuses a missing manifest before `tauri_build::build()` validates
@@ -39,7 +39,11 @@
 //!   release and dev shape.
 
 pub mod Configure_Tauri;
+
 pub mod Materialize_Static_Application_At;
+
 pub mod Prepare_Frontend;
+
 pub mod Copy_Or_Replace;
+
 pub mod Ensure_Extensions_Manifest;

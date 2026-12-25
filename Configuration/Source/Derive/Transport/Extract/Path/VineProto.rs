@@ -10,4 +10,5 @@
 //!   shared contract.
 
 /// The generated Vine proto relative to the Land root.
-pub(crate) const Const:&str = "Element/Vine/Configuration/Generated/Water.proto";
+pub(crate) const Const:&str =
+	"Element/Vine/Configuration/Generated/Water.proto";

@@ -38,7 +38,9 @@ pub struct Struct {
 
 use serde::Serialize;
 
-use crate::Oracle::Record::Coverage::Enum as Coverage;
-use crate::Oracle::Record::Evidence::Struct as Evidence;
-use crate::Oracle::Record::MemberKind::Enum as MemberKind;
-use crate::Oracle::Record::Parameter::Struct as Parameter;
+use crate::Oracle::Record::{
+	Coverage::Enum as Coverage,
+	Evidence::Struct as Evidence,
+	MemberKind::Enum as MemberKind,
+	Parameter::Struct as Parameter,
+};

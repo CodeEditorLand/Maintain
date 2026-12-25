@@ -23,12 +23,17 @@ pub(crate) fn Fn(
 		return Ok(());
 	}));
 
-	match Store::Foundation::Family::All::Fn().iter().find(|Each| Each.Name == &Name[..]) {
+	match Store::Foundation::Family::All::Fn()
+		.iter()
+		.find(|Each| Each.Name == &Name[..])
+	{
 		Some(One) => {
 			let Mode = match One.Key_Mode {
 				Tabular::Record::Descriptor::Key_Mode::Enum::Full => "Full",
 
-				Tabular::Record::Descriptor::Key_Mode::Enum::Summary => "Summary",
+				Tabular::Record::Descriptor::Key_Mode::Enum::Summary => {
+					"Summary"
+				},
 
 				Tabular::Record::Descriptor::Key_Mode::Enum::None => "None",
 			};

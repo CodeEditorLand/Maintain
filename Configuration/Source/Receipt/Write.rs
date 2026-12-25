@@ -88,5 +88,4 @@ use rayon::prelude::*;
 use Identity::Digest;
 
 use crate::Verify::Replay;
-
 use super::{Fault, Observed, Schema, Type};

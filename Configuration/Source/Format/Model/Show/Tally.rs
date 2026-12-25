@@ -6,7 +6,8 @@
 //!
 //! ## Limits
 //!
-//! - One leaf of `Format::Model::Show`; the parent module owns the shared contract.
+//! - One leaf of `Format::Model::Show`; the parent module owns the shared
+//!   contract.
 
 /// How many targets one pass has.
 pub fn Fn(Targets:&[Target::Struct], Pass:Kind::Enum) -> usize {

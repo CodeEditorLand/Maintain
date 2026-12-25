@@ -154,31 +154,15 @@ export const CHANNEL_COUNT = 0;
 
 export const CLASSIFIED_COUNT = 0;
 
-const ENTRIES_0: readonly TransportEntryRow[] = [];
-
-const ENTRIES_1: readonly TransportEntryRow[] = [];
-
-const ENTRIES_2: readonly TransportEntryRow[] = [];
-
-const ENTRIES_3: readonly TransportEntryRow[] = [];
-
-const ENTRIES_4: readonly TransportEntryRow[] = [];
-
-const ENTRIES_5: readonly TransportEntryRow[] = [];
-
-const ENTRIES_6: readonly TransportEntryRow[] = [];
-
-const ENTRIES_7: readonly TransportEntryRow[] = [];
-
 export const ENTRIES: readonly TransportEntryRow[] = [
-	...ENTRIES_0,
-	...ENTRIES_1,
-	...ENTRIES_2,
-	...ENTRIES_3,
-	...ENTRIES_4,
-	...ENTRIES_5,
-	...ENTRIES_6,
-	...ENTRIES_7,
+	...([] satisfies readonly TransportEntryRow[]),
+	...([] satisfies readonly TransportEntryRow[]),
+	...([] satisfies readonly TransportEntryRow[]),
+	...([] satisfies readonly TransportEntryRow[]),
+	...([] satisfies readonly TransportEntryRow[]),
+	...([] satisfies readonly TransportEntryRow[]),
+	...([] satisfies readonly TransportEntryRow[]),
+	...([] satisfies readonly TransportEntryRow[]),
 ];
 
 export const CHANNELS: readonly TransportChannelRow[] = [];

@@ -18,8 +18,11 @@ fn Fn() {
 		Ambiguous:BTreeSet::new(),
 	};
 
-	let Context =
-		Relay::Source::MainContext::Struct { Methods:0, Shapes:BTreeMap::new() };
+	let Context = Relay::Source::MainContext::Struct {
+		Methods:0,
+
+		Shapes:BTreeMap::new(),
+	};
 
 	let mut Routes:BTreeSet<String> = BTreeSet::new();
 

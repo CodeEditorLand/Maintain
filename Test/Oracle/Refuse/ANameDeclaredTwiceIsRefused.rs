@@ -4,8 +4,10 @@
 /// duplicate.
 #[test]
 fn Fn() {
-	let Broken =
-		format!("{}\ninterface HoverShape {{ $again(): void; }}\n", crate::Config::Fixture::Const);
+	let Broken = format!(
+		"{}\ninterface HoverShape {{ $again(): void; }}\n",
+		crate::Config::Fixture::Const
+	);
 
 	match Oracle::Module::Parse::Fn(
 		&Broken,

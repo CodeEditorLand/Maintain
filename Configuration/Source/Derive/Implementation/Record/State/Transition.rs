@@ -6,7 +6,8 @@
 //!
 //! ## Limits
 //!
-//! - One leaf of `Derive::Implementation::Record::State`; the parent module owns the shared contract.
+//! - One leaf of `Derive::Implementation::Record::State`; the parent module
+//!   owns the shared contract.
 
 /// One state-machine transition.
 #[derive(Clone, Serialize)]

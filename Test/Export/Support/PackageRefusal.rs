@@ -12,9 +12,7 @@ pub(crate) fn Fn(
 
 	Fixture.Config.Binary = Some(Binary);
 
-	let Handler = Handler_For("package").expect("package handler");
-
-	match Handler(&Fixture) {
+	match Handler_For("package").expect("package handler")(&Fixture) {
 		Ok(_) => panic!("the distribution setting must be refused"),
 
 		Err(Cause) => Cause,

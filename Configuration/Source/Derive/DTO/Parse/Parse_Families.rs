@@ -6,7 +6,8 @@
 //!
 //! ## Limits
 //!
-//! - One leaf of `Derive::DTO::Parse`; the parent module owns the shared contract.
+//! - One leaf of `Derive::DTO::Parse`; the parent module owns the shared
+//!   contract.
 
 /// Parse every family tree into raw items.
 pub(crate) fn Fn(
@@ -59,14 +60,12 @@ use std::{
 	path::{Path, PathBuf},
 };
 
-use crate::Derive::DTO::Manifest::Family::Struct as Family;
-
-use crate::Derive::DTO::Manifest::Outputs::Struct as Outputs;
-
-use crate::Derive::DTO::Manifest::Family_Manifest::Struct as Family_Manifest;
-
-use crate::Derive::DTO::Raw::Raw_Item::Struct as Raw_Item;
-
-use crate::Derive::DTO::Raw::Raw_Family::Struct as Raw_Family;
-
-use crate::Derive::DTO::Parse::Parse_File::Fn as Parse_File;
+use crate::Derive::DTO::{
+	Manifest::{
+		Family::Struct as Family,
+		Family_Manifest::Struct as Family_Manifest,
+		Outputs::Struct as Outputs,
+	},
+	Parse::Parse_File::Fn as Parse_File,
+	Raw::{Raw_Family::Struct as Raw_Family, Raw_Item::Struct as Raw_Item},
+};

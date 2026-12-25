@@ -6,7 +6,8 @@
 //!   and the dispatcher), `Generate`, `Inspect`, `Knowledge`, `Operations`,
 //!   `Planning` and `Workspace`.
 //! - `MUST` the dispatcher `CLI::Run::Contract::Dispatch::Fn` cover every
-//!   `CLI::Verb::Enum` variant with a named arm (mechanism: exhaustive `match`).
+//!   `CLI::Verb::Enum` variant with a named arm (mechanism: exhaustive
+//!   `match`).
 //! - `MUST` every handler own one `CLI::Verb::Enum` arm; the categories group
 //!   them by domain.
 //! - `Fn`: the stable entry point the shared `Hosted::CLI_Main!` macro calls;

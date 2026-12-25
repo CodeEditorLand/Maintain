@@ -2,7 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - `Schema index`: declares `Classification_Path`, `Family_Manifest_Path`, `Mountain_Source_Root`.
+//! - `Schema index`: declares `Classification_Path`, `Family_Manifest_Path`,
+//!   `Mountain_Source_Root`.
 //!
 //! ## Limits
 //!

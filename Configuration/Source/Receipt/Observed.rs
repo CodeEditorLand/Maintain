@@ -3,8 +3,8 @@
 //! ## Contract
 //!
 //! - `Struct`: one observed file: `ID` (serde `Id`) and `Digest`.
-//! - `MUST` keep the persisted key spelling `ID` (mechanism:
-//!   `#[serde(rename = "Id")]`).
+//! - `MUST` keep the persisted key spelling `ID` (mechanism: `#[serde(rename =
+//!   "Id")]`).
 //!
 //! ## Limits
 //!

@@ -13,8 +13,8 @@
 //!   `Enum::Refused` in `Encode::JSONAttributes::Fn`).
 //! - `MUST NOT` start `curl` when `<DryRun>` is true: the payload is printed
 //!   and `Encode::Post::Fn` is not called.
-//! - `MUST` route the post through `Runtime::Command` (mechanism: `Encode::Post::Fn` calls
-//!   `Command::Run::Fn`).
+//! - `MUST` route the post through `Runtime::Command` (mechanism:
+//!   `Encode::Post::Fn` calls `Command::Run::Fn`).
 //!
 //! ## Limits
 //!
@@ -108,7 +108,11 @@ pub fn Fn(
 			Ok(())
 		},
 
-		false => crate::Script::Build::Capture::Encode::Post::Fn(LandRoot, &URL, &Payload),
+		false => {
+			crate::Script::Build::Capture::Encode::Post::Fn(
+				LandRoot, &URL, &Payload,
+			)
+		},
 	}
 }
 

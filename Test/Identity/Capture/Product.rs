@@ -2,7 +2,9 @@
 //!
 //! ## Contract
 //!
-//! - `Schema index`: declares `CompositionIsUnresolved`, `ConfigurationAdmitsItsGaps`, `DependencyIsTheLockfile`, `ProductAndVersionComeFromCargo`.
+//! - `Schema index`: declares `CompositionIsUnresolved`,
+//!   `ConfigurationAdmitsItsGaps`, `DependencyIsTheLockfile`,
+//!   `ProductAndVersionComeFromCargo`.
 //!
 //! ## Limits
 //!

@@ -6,7 +6,8 @@
 //!
 //! ## Limits
 //!
-//! - One leaf of `Derive::Implementation::Record::Table`; the parent module owns the shared contract.
+//! - One leaf of `Derive::Implementation::Record::Table`; the parent module
+//!   owns the shared contract.
 
 /// One generated handler registry row.
 #[derive(Deserialize)]

@@ -51,5 +51,4 @@ impl Struct {
 use std::path::PathBuf;
 
 use crate::Contract::Result::Type as Result;
-
 use super::Struct;

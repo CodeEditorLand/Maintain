@@ -2,8 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - Declares the `Lookup` children of `Console::Dispatch::Key`: `Keys`,
-//!   `Key`, `Eval`, `Query`, `Corpus`; each is read from `Key/<Child>.rs`.
+//! - Declares the `Lookup` children of `Console::Dispatch::Key`: `Keys`, `Key`,
+//!   `Eval`, `Query`, `Corpus`; each is read from `Key/<Child>.rs`.
 //!
 //! ## Limits
 //!

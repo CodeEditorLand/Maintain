@@ -2,9 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - `Schema index`: declares `Config` (the run settings of a profile),
-//!   `Entry` (one run profile) and `Settings` (the run settings of a
-//!   profile).
+//! - `Schema index`: declares `Config` (the run settings of a profile), `Entry`
+//!   (one run profile) and `Settings` (the run settings of a profile).
 //!
 //! ## Limits
 //!

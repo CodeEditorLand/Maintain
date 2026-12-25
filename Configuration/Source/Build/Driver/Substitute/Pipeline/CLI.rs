@@ -36,7 +36,10 @@ pub fn Fn(
 		.map_err(crate::Runtime::Error::Enum::Refused)?;
 
 	if DryRun {
-		println!("substitute plan {}", Store::Workflow::Procedure::Plan_Digest::Fn(&Plan));
+		println!(
+			"substitute plan {}",
+			Store::Workflow::Procedure::Plan_Digest::Fn(&Plan)
+		);
 
 		for (Index, Step) in Plan.iter().enumerate() {
 			println!(
@@ -53,13 +56,16 @@ pub fn Fn(
 		return Ok(());
 	}
 
-	let Services =
-		crate::Build::Contract::Fact::Read::Fn(&Knowledge, "services", Store::Contract::Service::Read)
-			.map_err(|Cause| {
-				crate::Runtime::Error::Enum::Refused(format!(
-					"substitute {Service}: services unreadable: {Cause}"
-				))
-			})?;
+	let Services = crate::Build::Contract::Fact::Read::Fn(
+		&Knowledge,
+		"services",
+		Store::Contract::Service::Read,
+	)
+	.map_err(|Cause| {
+		crate::Runtime::Error::Enum::Refused(format!(
+			"substitute {Service}: services unreadable: {Cause}"
+		))
+	})?;
 
 	let Row = M!(Let_Some(
 		Services
@@ -73,11 +79,12 @@ pub fn Fn(
 		}
 	));
 
-	let Boundaries = Store::Interface::Boundary::Read(&Knowledge).map_err(|Cause| {
-		crate::Runtime::Error::Enum::Refused(format!(
-			"substitute {Service}: boundaries unreadable: {Cause}"
-		))
-	})?;
+	let Boundaries =
+		Store::Interface::Boundary::Read(&Knowledge).map_err(|Cause| {
+			crate::Runtime::Error::Enum::Refused(format!(
+				"substitute {Service}: boundaries unreadable: {Cause}"
+			))
+		})?;
 
 	let Holes = Boundaries
 		.iter()
@@ -150,23 +157,33 @@ pub fn Fn(
 }
 
 use std::path::PathBuf;
-use bbtree::unsync::BBTreeMap;
-use crate::Build::Driver::Procedure::{Handler::Type as Handler, Outcome::Struct as Outcome};
 
+use bbtree::unsync::BBTreeMap;
+
+use crate::Build::Driver::{
+	Procedure::{Handler::Type as Handler, Outcome::Struct as Outcome},
+	Substitute::{
+		Contract::{
+			Context::Struct as Context,
+			Modifiers::Const as Modifiers,
+			Producer::Const as Producer,
+		},
+		Hook::{
+			Contract::Fn as Contract,
+			Lower::Fn as Lower,
+			Resolve::Fn as Resolve,
+			Settle::Fn as Settle,
+			Verify::Fn as Verify,
+			Wire::Fn as Wire,
+		},
+		Pipeline::{Handler_For::Fn as Handler_For, Run::Fn as Run},
+		Render::{
+			Ident::Fn as Ident,
+			Member_Name::Fn as Member_Name,
+			Rust_Type::Fn as Rust_Type,
+			Visible::Fn as Visible,
+			Write_Contract::Fn as Write_Contract,
+		},
+	},
+};
 use self::Fn as CLI;
-use crate::Build::Driver::Substitute::Contract::Producer::Const as Producer;
-use crate::Build::Driver::Substitute::Contract::Context::Struct as Context;
-use crate::Build::Driver::Substitute::Hook::Resolve::Fn as Resolve;
-use crate::Build::Driver::Substitute::Render::Rust_Type::Fn as Rust_Type;
-use crate::Build::Driver::Substitute::Render::Ident::Fn as Ident;
-use crate::Build::Driver::Substitute::Render::Write_Contract::Fn as Write_Contract;
-use crate::Build::Driver::Substitute::Contract::Modifiers::Const as Modifiers;
-use crate::Build::Driver::Substitute::Render::Member_Name::Fn as Member_Name;
-use crate::Build::Driver::Substitute::Render::Visible::Fn as Visible;
-use crate::Build::Driver::Substitute::Hook::Contract::Fn as Contract;
-use crate::Build::Driver::Substitute::Hook::Lower::Fn as Lower;
-use crate::Build::Driver::Substitute::Hook::Wire::Fn as Wire;
-use crate::Build::Driver::Substitute::Hook::Verify::Fn as Verify;
-use crate::Build::Driver::Substitute::Hook::Settle::Fn as Settle;
-use crate::Build::Driver::Substitute::Pipeline::Handler_For::Fn as Handler_For;
-use crate::Build::Driver::Substitute::Pipeline::Run::Fn as Run;

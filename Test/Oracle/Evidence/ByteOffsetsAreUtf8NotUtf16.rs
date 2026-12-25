@@ -9,7 +9,10 @@ fn Fn() {
 
 	let Report = crate::Support::Read::Fn(Text);
 
-	let Ping = crate::Support::Member::Fn(crate::Support::Named::Fn(&Report, "Shape"), "$ping");
+	let Ping = crate::Support::Member::Fn(
+		crate::Support::Named::Fn(&Report, "Shape"),
+		"$ping",
+	);
 
 	assert_eq!(
 		Ping.Evidence.StartByte as usize,

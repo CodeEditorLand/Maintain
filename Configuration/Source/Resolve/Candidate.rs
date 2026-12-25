@@ -2,8 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Struct`: one ranked candidate: `ID`, `Symbol`, `Module` and
-//!   `Dependents`.
+//! - `Struct`: one ranked candidate: `ID`, `Symbol`, `Module` and `Dependents`.
 //!
 //! ## Limits
 //!

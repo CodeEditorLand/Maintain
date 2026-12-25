@@ -6,7 +6,9 @@
 //!
 //! ## Limits
 //!
-//! - One leaf of `Derive::Implementation::Path::Common`; the parent module owns the shared contract.
+//! - One leaf of `Derive::Implementation::Path::Common`; the parent module owns
+//!   the shared contract.
 
 /// The authored Common sky event registry.
-pub(crate) const Const:&str = "Element/Common/Configuration/Source/Workbench/IPC/SkyEvent.rs";
+pub(crate) const Const:&str =
+	"Element/Common/Configuration/Source/Workbench/IPC/SkyEvent.rs";

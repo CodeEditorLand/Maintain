@@ -9,10 +9,10 @@
 //! - `Route_Facts_Are_Not_Parsed_From_Policy`: the policy parser ignores the
 //!   generated `RouteFacts` section (a copy with an empty array still parses
 //!   the authored policy), and two derivations return identical rows.
-//! - `Policy_Section_Matches_Derived_Rows`: `Codegen::Generator::Reverse::RenderPolicy::Fn`
-//!   reproduces the committed `RouteFacts` section byte for byte from the
-//!   derived rows, so the generated policy section and `ReverseRoutes.ts` are
-//!   one projection.
+//! - `Policy_Section_Matches_Derived_Rows`:
+//!   `Codegen::Generator::Reverse::RenderPolicy::Fn` reproduces the committed
+//!   `RouteFacts` section byte for byte from the derived rows, so the generated
+//!   policy section and `ReverseRoutes.ts` are one projection.
 //! - `MUST` fail loudly when the policy, Rest facts or Mountain source cannot
 //!   be read; no silent skip.
 //!

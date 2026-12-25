@@ -7,7 +7,9 @@ pub(crate) fn Fn(From:&Path, To:&Path, DryRun:bool) -> Type<()> {
 	match DryRun {
 		true => Ok(()),
 
-		false => crate::Script::Release::Sign::Support::Copy::CopyEach::Fn(From, To),
+		false => {
+			crate::Script::Release::Sign::Support::Copy::CopyEach::Fn(From, To)
+		},
 	}
 }
 

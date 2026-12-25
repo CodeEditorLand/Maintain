@@ -8,19 +8,19 @@ fn Fn() {
 
 	let Effect = Write_At(&At, b"{\"A\":1}");
 
-	let Dry = Emit::Apply::Fn(&Effect, true, None).expect("dry");
-
-	assert!(Dry.Changed, "the missing file differs");
+	assert!(
+		Emit::Apply::Fn(&Effect, true, None).expect("dry").Changed,
+		"the missing file differs"
+	);
 
 	assert!(!At.exists(), "a dry run must not create the file");
 
-	let Real = Emit::Apply::Fn(&Effect, false, None).expect("write");
+	assert!(Emit::Apply::Fn(&Effect, false, None).expect("write").Changed);
 
-	assert!(Real.Changed);
-
-	let Again = Emit::Apply::Fn(&Effect, true, None).expect("dry again");
-
-	assert!(!Again.Changed, "the bytes now match");
+	assert!(
+		!Emit::Apply::Fn(&Effect, true, None).expect("dry again").Changed,
+		"the bytes now match"
+	);
 
 	let Empty = Scratch.At("Empty.json");
 
@@ -36,5 +36,4 @@ fn Fn() {
 
 use LibraryMaintain::Codegen::Engine::Emit;
 
-use crate::Support::Scratch::Struct as Scratch;
-use crate::Support::Write_At::Fn as Write_At;
+use crate::Support::{Scratch::Struct as Scratch, Write_At::Fn as Write_At};

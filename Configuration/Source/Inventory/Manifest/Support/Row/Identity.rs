@@ -6,7 +6,8 @@
 //!
 //! ## Limits
 //!
-//! - One leaf of `Inventory::Manifest`; the parent module owns the shared contract.
+//! - One leaf of `Inventory::Manifest`; the parent module owns the shared
+//!   contract.
 
 /// The row one manifest contributes to the inventory.
 pub fn Fn(
@@ -15,20 +16,39 @@ pub fn Fn(
 	Inherited:Option<&str>,
 ) -> Type<crate::Inventory::Row::Struct> {
 	let (Name, Version) = match Target.Kind {
-		Kind::Enum::NPM => crate::Inventory::Manifest::Support::Read::NPM::Fn(&Target.Path)?,
+		Kind::Enum::NPM => {
+			crate::Inventory::Manifest::Support::Read::NPM::Fn(&Target.Path)?
+		},
 
 		Kind::Enum::Cargo => {
-			let Document = crate::Inventory::Manifest::Support::Read::Document::Fn(&Target.Path)?;
+			let Document =
+				crate::Inventory::Manifest::Support::Read::Document::Fn(
+					&Target.Path,
+				)?;
 
-			(crate::Inventory::Manifest::Support::Read::Key::Fn(&Document, "package", "name"), crate::Inventory::Manifest::Support::Read::Carried::Fn(&Document, Inherited))
+			(
+				crate::Inventory::Manifest::Support::Read::Key::Fn(
+					&Document, "package", "name",
+				),
+				crate::Inventory::Manifest::Support::Read::Carried::Fn(
+					&Document, Inherited,
+				),
+			)
 		},
 
 		Kind::Enum::Python => {
-			let Document = crate::Inventory::Manifest::Support::Read::Document::Fn(&Target.Path)?;
+			let Document =
+				crate::Inventory::Manifest::Support::Read::Document::Fn(
+					&Target.Path,
+				)?;
 
 			(
-				crate::Inventory::Manifest::Support::Read::Key::Fn(&Document, "project", "name"),
-				crate::Inventory::Manifest::Support::Read::Key::Fn(&Document, "project", "version"),
+				crate::Inventory::Manifest::Support::Read::Key::Fn(
+					&Document, "project", "name",
+				),
+				crate::Inventory::Manifest::Support::Read::Key::Fn(
+					&Document, "project", "version",
+				),
 			)
 		},
 	};

@@ -2,9 +2,9 @@
 //!
 //! ## Contract
 //!
-//! - `LibraryMaintain::Repository::Gitlink::Sync::Absorb::Fn(<At>, false) -> Result<String,
-//!   Error>`: over a parent with one initialised submodule whose `.git` is a
-//!   real directory, reports `absorbed 1`, moves the store to
+//! - `LibraryMaintain::Repository::Gitlink::Sync::Absorb::Fn(<At>, false) ->
+//!   Result<String, Error>`: over a parent with one initialised submodule whose
+//!   `.git` is a real directory, reports `absorbed 1`, moves the store to
 //!   `.git/modules/Sub`, leaves a `gitdir:` pointer in `Sub/.git` and writes
 //!   `core.worktree`, so the reopened store resolves to the moved store with
 //!   `Sub` as its work tree.

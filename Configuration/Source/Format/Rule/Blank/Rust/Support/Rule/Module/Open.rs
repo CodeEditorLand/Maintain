@@ -6,7 +6,8 @@
 //!
 //! ## Limits
 //!
-//! - One leaf of `Format::Rule::Blank::Rust::Module`; the parent module owns the shared contract.
+//! - One leaf of `Format::Rule::Blank::Rust::Module`; the parent module owns
+//!   the shared contract.
 
 /// Whether `Line` opens a module body.
 pub fn Fn(Line:&str) -> bool {
@@ -16,7 +17,10 @@ pub fn Fn(Line:&str) -> bool {
 		return false;
 	}));
 
-	let Rest = crate::Format::Rule::Blank::Rust::Support::Rule::Module::Visibility::Fn(Rest.trim_end().trim_start());
+	let Rest =
+		crate::Format::Rule::Blank::Rust::Support::Rule::Module::Visibility::Fn(
+			Rest.trim_end().trim_start(),
+		);
 
 	let Rest = M!(Let_Some(Rest.strip_prefix("mod"), Rest, {
 		return false;

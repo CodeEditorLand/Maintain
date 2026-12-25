@@ -6,7 +6,8 @@
 //!
 //! ## Limits
 //!
-//! - One leaf of `Derive::Editor::Project::Model`; the parent module owns the shared contract.
+//! - One leaf of `Derive::Editor::Project::Model`; the parent module owns the
+//!   shared contract.
 
 /// One member of the selected type.
 #[derive(Serialize, Deserialize, Clone, Debug, PartialEq)]
@@ -53,10 +54,11 @@ pub struct Struct {
 
 use serde::{Deserialize, Serialize};
 
-use crate::Derive::Editor::Project::Contract::Span::Struct as Span;
-
-use crate::Derive::Editor::Project::Model::Parameter::Struct as Parameter;
-
-use crate::Derive::Editor::Project::Model::OperationKind::Enum as OperationKind;
-
-use crate::Derive::Editor::Project::Expression::Instruction::Enum as Instruction;
+use crate::Derive::Editor::Project::{
+	Contract::Span::Struct as Span,
+	Expression::Instruction::Enum as Instruction,
+	Model::{
+		OperationKind::Enum as OperationKind,
+		Parameter::Struct as Parameter,
+	},
+};

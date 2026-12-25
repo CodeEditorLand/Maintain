@@ -134,5 +134,4 @@ pub(in crate::Query::Exchange) fn Fn(Text:&str) -> Type<Vec<String>> {
 use quote::ToTokens;
 
 use crate::Runtime::Error::Result::Type;
-
 use super::super::Contract::Error::Fn as Error;

@@ -2,8 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Fn`: index one value under its full, last-segment and `$`-tail
-//!   spellings.
+//! - `Fn`: index one value under its full, last-segment and `$`-tail spellings.
 //!
 //! ## Limits
 //!
@@ -35,5 +34,7 @@ pub(crate) fn Fn(Names:&mut BTreeSet<String>, Value:&str) {
 
 use std::collections::BTreeSet;
 
-use crate::Derive::Transport::Project::Name::LastSegment::Fn as LastSegment;
-use crate::Derive::Transport::Project::Name::Normalise::Fn as Normalise;
+use crate::Derive::Transport::Project::Name::{
+	LastSegment::Fn as LastSegment,
+	Normalise::Fn as Normalise,
+};

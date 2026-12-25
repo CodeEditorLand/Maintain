@@ -4,8 +4,7 @@
 //!
 //! - `Struct`: a parse visitor that refuses a module carrying an import.
 //! - `Parse::Visit::Trait::Fn`: returns `Err` naming the unresolved import
-//!   closure
-//!   when the program carries an `ImportDeclaration`.
+//!   closure when the program carries an `ImportDeclaration`.
 //!
 //! ## Limits
 //!

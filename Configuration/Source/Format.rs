@@ -4,9 +4,9 @@
 //!
 //! - `Schema index:` declares the format context: the values (`Kind::Enum`,
 //!   `Outcome::Struct`, `Target::Struct`), `Context` (the walk `Tree`, the
-//!   ownership table `Dispatch`, the generated-file fence `Generated`),
-//!   `Model` (`Run`, `Show`, `Report`), `Rule` (`LineEnding`, `Markdown`,
-//!   `Blank`, `Keys`) and `Program` (`Shell`, `Rust`, `TypeScript`, `Python`).
+//!   ownership table `Dispatch`, the generated-file fence `Generated`), `Model`
+//!   (`Run`, `Show`, `Report`), `Rule` (`LineEnding`, `Markdown`, `Blank`,
+//!   `Keys`) and `Program` (`Shell`, `Rust`, `TypeScript`, `Python`).
 //! - `MUST` route every external program through `Runtime::Command` (mechanism:
 //!   `Shell`, `Rust`, `TypeScript` and `Python` call `Command::Run::Fn`).
 //! - `MUST` hand each program a batch of paths, never one spawn per file

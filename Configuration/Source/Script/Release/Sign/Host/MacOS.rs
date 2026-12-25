@@ -42,9 +42,6 @@ pub(crate) fn Fn(
 	let HardenedRuntime =
 		SignSettings.and_then(|Each| Each.HardenedRuntime).unwrap_or(false);
 
-	let GatekeeperAssess =
-		SignSettings.and_then(|Each| Each.GatekeeperAssess).unwrap_or(false);
-
 	M!(Guard(
 		Entitlements.is_file(),
 		Enum::Refused(format!(
@@ -69,11 +66,15 @@ pub(crate) fn Fn(
 
 	let Bundle = Mountain.join("Target").join(Level).join("bundle/macos");
 
-	let App = M!(Take_Some_Or(crate::Script::Release::Sign::Locate::Find::Fn(&Bundle)?, App, {
-		println!("sign\tskipped\tno .app in {}", Bundle.display());
+	let App = M!(Take_Some_Or(
+		crate::Script::Release::Sign::Locate::Find::Fn(&Bundle)?,
+		App,
+		{
+			println!("sign\tskipped\tno .app in {}", Bundle.display());
 
-		return Ok(());
-	}));
+			return Ok(());
+		}
+	));
 
 	let AppName = match App.file_name() {
 		Some(Name) => Name.to_string_lossy().into_owned(),
@@ -92,9 +93,13 @@ pub(crate) fn Fn(
 
 		let At = App.join("Contents/Resources").join(&AirName);
 
-		crate::Script::Release::Sign::Support::Copy::Copy::Fn(&Air, &At, DryRun)?;
+		crate::Script::Release::Sign::Support::Copy::Copy::Fn(
+			&Air, &At, DryRun,
+		)?;
 
-		crate::Script::Release::Sign::Support::Copy::Executable::Fn(&At, DryRun)?;
+		crate::Script::Release::Sign::Support::Copy::Executable::Fn(
+			&At, DryRun,
+		)?;
 	} else {
 		println!("sign\tair\tmissing {}", Air.display());
 	}
@@ -103,12 +108,23 @@ pub(crate) fn Fn(
 
 	crate::Script::Release::Sign::Verify::Strip::Fn(LandRoot, &App, DryRun)?;
 
-	crate::Script::Release::Sign::Verify::Sign::Fn(LandRoot, &Entitlements, &App, Identity, HardenedRuntime, DryRun)?;
+	crate::Script::Release::Sign::Verify::Sign::Fn(
+		LandRoot,
+		&Entitlements,
+		&App,
+		Identity,
+		HardenedRuntime,
+		DryRun,
+	)?;
 
-	crate::Script::Release::Sign::Verify::VerifySignature::Fn(LandRoot, &App, DryRun)?;
+	crate::Script::Release::Sign::Verify::VerifySignature::Fn(
+		LandRoot, &App, DryRun,
+	)?;
 
-	if GatekeeperAssess {
-		crate::Script::Release::Sign::Verify::Assess::Fn(LandRoot, &App, DryRun)?;
+	if SignSettings.and_then(|Each| Each.GatekeeperAssess).unwrap_or(false) {
+		crate::Script::Release::Sign::Verify::Assess::Fn(
+			LandRoot, &App, DryRun,
+		)?;
 	}
 
 	if std::env::var("CopyToDesktop").is_ok() {

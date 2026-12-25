@@ -2,11 +2,9 @@
 
 #[test]
 fn Fn() {
-	let Source = "export interface RouteFacts { readonly Key: string; }\n\nexport const Other = 1;\n";
-
 	let Patches = [("RouteFacts".to_string(), Value::Array(Vec::new()))];
 
-	let Error = Run(Source, &Patches)
+	let Error = Run("export interface RouteFacts { readonly Key: string; }\n\nexport const Other = 1;\n", &Patches)
 		.expect_err("an interface is not a value declaration");
 
 	assert!(

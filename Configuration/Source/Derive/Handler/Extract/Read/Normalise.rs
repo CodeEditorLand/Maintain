@@ -2,11 +2,13 @@
 //!
 //! ## Contract
 //!
-//! - `Fn`: The alphanumeric lower-case spelling of a name, so acronym runs, camel
+//! - `Fn`: The alphanumeric lower-case spelling of a name, so acronym runs,
+//!   camel
 //!
 //! ## Limits
 //!
-//! - One leaf of `Derive::Handler::Extract::Read`; the parent module owns the shared contract.
+//! - One leaf of `Derive::Handler::Extract::Read`; the parent module owns the
+//!   shared contract.
 
 /// The alphanumeric lower-case spelling of a name, so acronym runs, camel
 /// case and underscores normalise to the same key.

@@ -2,7 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - `Schema index`: declares `Registration_Sampled_Invariants`, `Registration_Synthetic_Receipt_Rows`.
+//! - `Schema index`: declares `Registration_Sampled_Invariants`,
+//!   `Registration_Synthetic_Receipt_Rows`.
 //!
 //! ## Limits
 //!

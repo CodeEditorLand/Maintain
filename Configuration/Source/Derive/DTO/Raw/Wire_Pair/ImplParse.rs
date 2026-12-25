@@ -2,11 +2,13 @@
 //!
 //! ## Contract
 //!
-//! - `impl `syn::parse::Parse for Wire_Pair``: `syn::parse::Parse for Wire_Pair` implementation
+//! - `impl `syn::parse::Parse for Wire_Pair``: `syn::parse::Parse for
+//!   Wire_Pair` implementation
 //!
 //! ## Limits
 //!
-//! - One leaf of `Derive::DTO::Raw::Wire_Pair`; the parent module owns the shared contract.
+//! - One leaf of `Derive::DTO::Raw::Wire_Pair`; the parent module owns the
+//!   shared contract.
 
 impl syn::parse::Parse for Struct {
 	fn parse(Input:syn::parse::ParseStream) -> syn::Result<Self> {

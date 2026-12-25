@@ -2,7 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - `Fn`: Locate one named top-level `export const <Name>` JSON array/object body.
+//! - `Fn`: Locate one named top-level `export const <Name>` JSON array/object
+//!   body.
 //!
 //! ## Limits
 //!

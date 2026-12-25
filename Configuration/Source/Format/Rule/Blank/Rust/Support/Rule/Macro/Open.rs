@@ -6,7 +6,8 @@
 //!
 //! ## Limits
 //!
-//! - One leaf of `Format::Rule::Blank::Rust::Macro`; the parent module owns the shared contract.
+//! - One leaf of `Format::Rule::Blank::Rust::Macro`; the parent module owns the
+//!   shared contract.
 
 /// Whether `Line` opens a macro invocation with a brace body.
 pub fn Fn(Line:&str) -> bool {

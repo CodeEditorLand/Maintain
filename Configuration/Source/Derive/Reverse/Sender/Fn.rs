@@ -39,9 +39,7 @@ pub fn Fn(
 		let Relative = Relative(&Root, &File);
 
 		for Key in Keys {
-			let Literal = format!("\"{Key}\"");
-
-			if !Text.contains(Literal.as_str()) {
+			if !Text.contains(format!("\"{Key}\"").as_str()) {
 				continue;
 			}
 
@@ -65,8 +63,12 @@ use std::{
 	path::{Path, PathBuf},
 };
 
-use crate::Derive::Reverse::Sender::Scan::Markers::Const as Markers;
-use crate::Derive::Reverse::Sender::Scan::Mountain::Const as Mountain;
-use crate::Derive::Reverse::Sender::Scan::Relative::Fn as Relative;
-use crate::Derive::Reverse::Sender::Scan::Walk::Fn as Walk;
-use crate::Runtime::Error::{Enum, Result::Type};
+use crate::{
+	Derive::Reverse::Sender::Scan::{
+		Markers::Const as Markers,
+		Mountain::Const as Mountain,
+		Relative::Fn as Relative,
+		Walk::Fn as Walk,
+	},
+	Runtime::Error::{Enum, Result::Type},
+};

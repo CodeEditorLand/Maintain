@@ -2,7 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - `Schema index`: declares `HeaderReadsTheSourceFile`, `HeaderRefusesAnEmptySource`, `HeaderWritesOnce`.
+//! - `Schema index`: declares `HeaderReadsTheSourceFile`,
+//!   `HeaderRefusesAnEmptySource`, `HeaderWritesOnce`.
 //!
 //! ## Limits
 //!

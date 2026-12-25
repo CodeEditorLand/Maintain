@@ -15,27 +15,26 @@ fn Fn() {
 
 	std::fs::create_dir_all(&Ledger_Dir).expect("ledger directory");
 
-	let Ledger = serde_json::json!({
-		"Generators":[{
-			"Effect":"test",
-			"Gate":"DTOParity",
-			"ID":"Test.DTO",
-			"Inputs":[],
-			"Model":"test DTO directory",
-			"Outputs":["Element/Test/Generated/DTO"],
-			"Owner":"Test",
-			"Producer":"Test",
-			"Renderer":"tsrs",
-			"Source":"Element/Test/Source.rs",
-			"Status":"Registered"
-		}],
-		"Owners":[{"Name":"Test","Provides":[],"Root":"Element/Test"}],
-		"Schema":"Land.Generation/1"
-	});
-
 	std::fs::write(
 		Ledger_Dir.join("Generation.json"),
-		serde_json::to_string(&Ledger).expect("serialise ledger"),
+		serde_json::to_string(&serde_json::json!({
+			"Generators":[{
+				"Effect":"test",
+				"Gate":"DTOParity",
+				"ID":"Test.DTO",
+				"Inputs":[],
+				"Model":"test DTO directory",
+				"Outputs":["Element/Test/Generated/DTO"],
+				"Owner":"Test",
+				"Producer":"Test",
+				"Renderer":"tsrs",
+				"Source":"Element/Test/Source.rs",
+				"Status":"Registered"
+			}],
+			"Owners":[{"Name":"Test","Provides":[],"Root":"Element/Test"}],
+			"Schema":"Land.Generation/1"
+		}))
+		.expect("serialise ledger"),
 	)
 	.expect("write ledger");
 

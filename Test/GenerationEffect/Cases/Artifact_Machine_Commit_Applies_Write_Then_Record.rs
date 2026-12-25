@@ -20,12 +20,16 @@ fn Fn() {
 
 	Each.Verify().expect("verify");
 
-	let Intent = Each.Commit(false).expect("commit");
-
-	let Outcome =
-		Emit::Apply::Fn(&Intent, false, Some(&Store)).expect("apply write");
-
-	assert!(Outcome.Changed, "the first run writes the artifact");
+	assert!(
+		Emit::Apply::Fn(
+			&Each.Commit(false).expect("commit"),
+			false,
+			Some(&Store)
+		)
+		.expect("apply write")
+		.Changed,
+		"the first run writes the artifact"
+	);
 
 	Each.Verify_Write().expect("verified");
 
@@ -43,23 +47,22 @@ fn Fn() {
 
 	assert!(!Again.Changed, "the second run renders the same text");
 
-	let Intent = Again.Commit(false).expect("commit unchanged");
+	assert!(
+		Emit::Apply::Fn(
+			&Again.Commit(false).expect("commit unchanged"),
+			false,
+			Some(&Store)
+		)
+		.expect("apply record")
+		.Receipt
+		.is_some(),
+		"an unchanged run records its receipt"
+	);
 
-	let Outcome =
-		Emit::Apply::Fn(&Intent, false, Some(&Store)).expect("apply record");
-
-	assert!(Outcome.Receipt.is_some(), "an unchanged run records its receipt");
-
-	let Rows = Receipt::Read(&Store).expect("receipts");
-
-	assert_eq!(Rows.len(), 1);
+	assert_eq!(Receipt::Read(&Store).expect("receipts").len(), 1);
 }
 
 use LibraryMaintain::Codegen::Engine::Emit;
-use Store::{
-	Build::Generation::Artifact,
-	Workflow::Receipt,
-};
+use Store::{Build::Generation::Artifact, Workflow::Receipt};
 
-use crate::Support::Echo::Struct as Echo;
-use crate::Support::Scratch::Struct as Scratch;
+use crate::Support::{Echo::Struct as Echo, Scratch::Struct as Scratch};

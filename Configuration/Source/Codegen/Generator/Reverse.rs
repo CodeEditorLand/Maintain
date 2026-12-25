@@ -3,22 +3,24 @@
 //! ## Contract
 //!
 //! - `Render::Fn(Rows:&[Route::Struct]) -> Type<String>`: compose the derived
-//!   rows as `Syntactic::TypeScript::Model::Value::Enum::Array` of `ReverseRouteRow`
-//!   objects and run the TypeScript `Read -> Compose -> Validate -> Render ->
-//!   Diff` machine over the authored `Reverse.ts` skeleton, where OXC AST
-//!   codegen owns the row layout, replacing `ReverseRoutes` (`as const` typed
-//!   rows), `ReverseRowCount`, `ReverseRouteCount`, `ReverseNotificationCount`
-//!   and `ReverseRequestCount` from the same row list.
+//!   rows as `Syntactic::TypeScript::Model::Value::Enum::Array` of
+//!   `ReverseRouteRow` objects and run the TypeScript `Read -> Compose ->
+//!   Validate -> Render -> Diff` machine over the authored `Reverse.ts`
+//!   skeleton, where OXC AST codegen owns the row layout, replacing
+//!   `ReverseRoutes` (`as const` typed rows), `ReverseRowCount`,
+//!   `ReverseRouteCount`, `ReverseNotificationCount` and `ReverseRequestCount`
+//!   from the same row list.
 //! - `RenderPolicy::Fn(Rows:&[Route::Struct], Current:&str) -> Type<String>`:
-//!   compose the derived rows as a `Syntactic::TypeScript::Model::Value::Enum::Array`
-//!   of `RouteFacts` objects and run the TypeScript `Read -> Compose ->
-//!   Validate -> Render -> Diff` machine over the current `ReversePolicy.ts`
-//!   text. OXC parses the module, constructs the `RouteFacts` initialiser AST,
-//!   renders it through `oxc_codegen`, round-trips it and replaces only that
-//!   initialiser span, leaving the authored policy sections unchanged.
+//!   compose the derived rows as a
+//!   `Syntactic::TypeScript::Model::Value::Enum::Array` of `RouteFacts` objects
+//!   and run the TypeScript `Read -> Compose -> Validate -> Render -> Diff`
+//!   machine over the current `ReversePolicy.ts` text. OXC parses the module,
+//!   constructs the `RouteFacts` initialiser AST, renders it through
+//!   `oxc_codegen`, round-trips it and replaces only that initialiser span,
+//!   leaving the authored policy sections unchanged.
 //! - `Fn::Fn(LandRoot:&Path, DryRun:bool) -> Type<bool>`: derive the rows
-//!   through `Derive::Reverse::Fn::Fn`, render both outputs, validate the TypeScript
-//!   through `Codegen::Engine::Table::Validate`, write
+//!   through `Derive::Reverse::Fn::Fn`, render both outputs, validate the
+//!   TypeScript through `Codegen::Engine::Table::Validate`, write
 //!   `Element/Cocoon/Source/Protocol/Generated/ReverseRoutes.ts` through
 //!   `Codegen::Engine::Emit::Write`, and write the `RouteFacts` section of
 //!   `Element/Cocoon/Source/Protocol/Generated/ReversePolicy.ts` only when

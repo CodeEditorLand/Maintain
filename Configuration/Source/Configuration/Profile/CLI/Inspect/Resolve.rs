@@ -6,7 +6,8 @@
 //!
 //! ## Limits
 //!
-//! - One leaf of `Configuration::Profile::CLI::Inspect`; the parent module owns the shared contract.
+//! - One leaf of `Configuration::Profile::CLI::Inspect`; the parent module owns
+//!   the shared contract.
 
 /// Show the environment resolution of one profile.
 pub fn Fn(
@@ -18,7 +19,8 @@ pub fn Fn(
 
 	Route:bool,
 ) -> Type<()> {
-	let Resolved = crate::Configuration::Profile::CLI::Merge::Alias::Fn(Name, Config);
+	let Resolved =
+		crate::Configuration::Profile::CLI::Merge::Alias::Fn(Name, Config);
 
 	let Entry = M!(Take_Some_Or(Config.Profiles.get(&Resolved), Found, {
 		return Err(Enum::Refused(format!(
@@ -35,12 +37,17 @@ pub fn Fn(
 	// maps.
 	if Route {
 		match crate::Runtime::Root::Fn::Fn().ok().and_then(|LandRoot| {
-			crate::Build::Resolution::Route::Profile::For_Profile::Fn(&LandRoot, &Resolved)
-				.ok()
-				.flatten()
+			crate::Build::Resolution::Route::Profile::For_Profile::Fn(
+				&LandRoot, &Resolved,
+			)
+			.ok()
+			.flatten()
 		}) {
 			Some(Row) => {
-				println!("Route: {}\n", crate::Build::Resolution::Route::Output::Summary::Fn(&Row))
+				println!(
+					"Route: {}\n",
+					crate::Build::Resolution::Route::Output::Summary::Fn(&Row)
+				)
 			},
 
 			None => {},

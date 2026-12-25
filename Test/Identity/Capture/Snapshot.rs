@@ -2,7 +2,11 @@
 //!
 //! ## Contract
 //!
-//! - `Schema index`: declares `ANameTheInventoryOmitsIsRefused`, `AnAbsentPathIsDeclaredAndNotWatched`, `SnapshotReadsThisCheckout`, `TheCompilerIsReadThroughTheSameLookup`, `TheInventoryDeclaresWhatTheCaptureReads`, `TheReaderAsksOnlyForTheDeclaredNames`.
+//! - `Schema index`: declares `ANameTheInventoryOmitsIsRefused`,
+//!   `AnAbsentPathIsDeclaredAndNotWatched`, `SnapshotReadsThisCheckout`,
+//!   `TheCompilerIsReadThroughTheSameLookup`,
+//!   `TheInventoryDeclaresWhatTheCaptureReads`,
+//!   `TheReaderAsksOnlyForTheDeclaredNames`.
 //!
 //! ## Limits
 //!

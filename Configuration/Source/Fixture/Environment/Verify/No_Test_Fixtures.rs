@@ -6,7 +6,8 @@
 //!
 //! ## Limits
 //!
-//! - One leaf of `Fixture::Environment::Verify`; the parent module owns the shared contract.
+//! - One leaf of `Fixture::Environment::Verify`; the parent module owns the
+//!   shared contract.
 
 /// No ingested row comes from a test fixture path.
 pub fn Fn(StorePath:&Path) -> Result<(), String> {

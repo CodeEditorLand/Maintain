@@ -2,8 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - Declares the `DTO` children of `Gate::Check::State`: `DTO_Parity`; each
-//!   is read from `State/<Child>.rs`.
+//! - Declares the `DTO` children of `Gate::Check::State`: `DTO_Parity`; each is
+//!   read from `State/<Child>.rs`.
 //!
 //! ## Limits
 //!

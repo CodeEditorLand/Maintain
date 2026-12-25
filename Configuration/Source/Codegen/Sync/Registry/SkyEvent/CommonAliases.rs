@@ -17,16 +17,14 @@
 /// Returns `Enum::Manifest` when the source cannot be read or parsed or has no
 /// `Aliases` table.
 pub fn Fn(LandRoot:&Path) -> Type<Vec<(String, String)>> {
-	let Text = super::super::super::Read::Fn(
-		&LandRoot.join(super::Constants::Source::Const),
-	)?;
-
 	crate::Derive::Channel::Extract::Aliases::Fn(
-		&Text,
+		&super::super::super::Read::Fn(
+			&LandRoot.join(super::Constants::Source::Const),
+		)?,
 		super::Constants::Source::Const,
 		"Aliases",
 	)
-		.map_err(|Each| Enum::Manifest(Each.join("; ")))
+	.map_err(|Each| Enum::Manifest(Each.join("; ")))
 }
 
 use std::path::Path;

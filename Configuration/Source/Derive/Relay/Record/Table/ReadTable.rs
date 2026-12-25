@@ -6,7 +6,8 @@
 //!
 //! ## Limits
 //!
-//! - One leaf of `Derive::Relay::Record::Table`; the parent module owns the shared contract.
+//! - One leaf of `Derive::Relay::Record::Table`; the parent module owns the
+//!   shared contract.
 
 /// Read the `MethodTable` object literal one declarator binds.
 pub(crate) fn Fn(
@@ -29,8 +30,7 @@ pub(crate) fn Fn(
 	};
 
 	for Property in &Object.properties {
-		let ast::ObjectPropertyKind::ObjectProperty(Property) = Property
-		else {
+		let ast::ObjectPropertyKind::ObjectProperty(Property) = Property else {
 			continue;
 		};
 
@@ -84,9 +84,8 @@ pub(crate) fn Fn(
 
 use oxc_ast::ast;
 
-
-use crate::Derive::Relay::Record::Table::Struct;
-
-use crate::Derive::Relay::Record::Unwrap::Fn as Unwrap;
-
-use crate::Derive::Relay::Record::Entry;
+use crate::Derive::Relay::Record::{
+	Entry,
+	Table::Struct,
+	Unwrap::Fn as Unwrap,
+};

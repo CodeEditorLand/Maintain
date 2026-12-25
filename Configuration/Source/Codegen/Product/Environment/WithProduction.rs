@@ -13,8 +13,8 @@
 //! ## Limits
 //!
 //! - Does not parse or order `.env.Land*` files itself;
-//!   `Compositional::Environment::Resolve::Resolve_Map::Fn` owns the file order and strict
-//!   parser.
+//!   `Compositional::Environment::Resolve::Resolve_Map::Fn` owns the file order
+//!   and strict parser.
 //! - Does not evaluate shell expansion; a `$` or backtick outside single quotes
 //!   is refused by `Resolve_Map`.
 
@@ -24,11 +24,7 @@
 ///
 /// Returns `Enum::Refused` when a file cannot be read or parsed, or needs
 /// shell expansion.
-pub fn Fn(
-	LandRoot:&Path,
-
-	Release:bool,
-) -> Type<BBTreeMap<String, String>> {
+pub fn Fn(LandRoot:&Path, Release:bool) -> Type<BBTreeMap<String, String>> {
 	let Resolved = Compositional::Environment::Resolve::Resolve_Map::Fn(
 		LandRoot,
 		Release,

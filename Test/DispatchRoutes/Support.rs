@@ -2,7 +2,9 @@
 //!
 //! ## Contract
 //!
-//! - `Schema index`: declares `Extracted`, `Collector`, `VocabularyConstant`, `WalkTokens`, `LiteralTokens`, `Vocabulary`, `ChannelWires`, `RegistryWires`.
+//! - `Schema index`: declares `Extracted`, `Collector`, `VocabularyConstant`,
+//!   `WalkTokens`, `LiteralTokens`, `Vocabulary`, `ChannelWires`,
+//!   `RegistryWires`.
 //!
 //! ## Limits
 //!

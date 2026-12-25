@@ -20,7 +20,8 @@
 //!
 //! - Does not report which entries were skipped; a malformed entry is silently
 //!   omitted.
-//! - Does not validate a loaded profile; `Run::Setup::Profile::Apply::Validate` owns that.
+//! - Does not validate a loaded profile; `Run::Setup::Profile::Apply::Validate`
+//!   owns that.
 
 /// Load every profile a configuration file declares.
 ///

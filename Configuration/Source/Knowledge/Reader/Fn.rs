@@ -28,7 +28,10 @@ pub fn Fn(
 	let Store = ReadOnly::Type::Open(Path)?;
 
 	let Bytes = M!(Take_Some_Or(
-		Store.Read(Table::Foundation::Identity::Metadata::Const, Table::Foundation::Identity::MetadataKey::Const)?,
+		Store.Read(
+			Table::Foundation::Identity::Metadata::Const,
+			Table::Foundation::Identity::MetadataKey::Const
+		)?,
 		Each,
 		{
 			return Err(Enum::Knowledge(format!(
@@ -82,10 +85,11 @@ use std::path::Path;
 
 use Tabular::Storage::Table;
 
-use super::super::{
-	ReadOnly,
-	Record::{Metadata, Schema},
-	Scope,
+use super::{
+	super::{
+		ReadOnly,
+		Record::{Metadata, Schema},
+		Scope,
+	},
+	Type,
 };
-
-use super::Type;

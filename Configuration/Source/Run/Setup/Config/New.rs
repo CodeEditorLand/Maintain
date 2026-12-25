@@ -30,5 +30,4 @@ impl Struct {
 use std::collections::HashMap;
 
 use super::Struct;
-
 use crate::Run::Setup::Argument::Struct as Argument;

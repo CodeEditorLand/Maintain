@@ -2,7 +2,9 @@
 //!
 //! ## Contract
 //!
-//! - `Schema index`: declares `AFreshDatabaseAgrees`, `ARepeatedQueryIsMemoised`, `ChangingTheRecordMovesTheKey`, `TheQueryAgreesWithTheKernel`.
+//! - `Schema index`: declares `AFreshDatabaseAgrees`,
+//!   `ARepeatedQueryIsMemoised`, `ChangingTheRecordMovesTheKey`,
+//!   `TheQueryAgreesWithTheKernel`.
 //!
 //! ## Limits
 //!

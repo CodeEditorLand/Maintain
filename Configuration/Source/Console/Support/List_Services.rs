@@ -2,18 +2,15 @@
 //!
 //! ## Contract
 //!
-//! - `Fn`: Print the derived services, optionally filtered by a substring, first 24.
+//! - `Fn`: Print the derived services, optionally filtered by a substring,
+//!   first 24.
 //!
 //! ## Limits
 //!
 //! - One leaf of `Console`; the parent module owns the shared contract.
 
 /// Print the derived services, optionally filtered by a substring, first 24.
-pub fn Fn(
-	Path:&std::path::Path,
-
-	Filter:Option<&str>,
-) -> Result<(), String> {
+pub fn Fn(Path:&std::path::Path, Filter:Option<&str>) -> Result<(), String> {
 	let Rows = Store::Contract::Service::Read(Path)?;
 
 	let Filtered:Vec<_> = Rows

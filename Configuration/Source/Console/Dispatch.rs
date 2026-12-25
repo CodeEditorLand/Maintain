@@ -55,7 +55,9 @@ pub(crate) fn Fn(
 		crate::Console::Commands::Form::Quit
 		| crate::Console::Commands::Form::Exit => return Ok(()),
 
-		crate::Console::Commands::Form::Help => crate::Console::Support::Help::Fn(),
+		crate::Console::Commands::Form::Help => {
+			crate::Console::Support::Help::Fn()
+		},
 
 		crate::Console::Commands::Form::Watch => {
 			Journal::Watch::Fn(Path, Words, Watched)?
@@ -73,7 +75,9 @@ pub(crate) fn Fn(
 			Surface::Errors::Fn(Path, Words, Watched)?
 		},
 
-		crate::Console::Commands::Form::IPC => Surface::IPC::Fn(Path, Words, Watched)?,
+		crate::Console::Commands::Form::IPC => {
+			Surface::IPC::Fn(Path, Words, Watched)?
+		},
 
 		crate::Console::Commands::Form::Position => {
 			Surface::Position::Fn(Path, Words, Watched)?
@@ -83,7 +87,9 @@ pub(crate) fn Fn(
 			Surface::Inventory::Fn(Path, Words, Watched)?
 		},
 
-		crate::Console::Commands::Form::State => crate::Console::Support::State::Fn(Path)?,
+		crate::Console::Commands::Form::State => {
+			crate::Console::Support::State::Fn(Path)?
+		},
 
 		crate::Console::Commands::Form::Capabilities => {
 			VSCode::Capabilities::Fn(Path, Words, Watched)?
@@ -101,7 +107,9 @@ pub(crate) fn Fn(
 			Graph::Ports::Fn(Path, Words, Watched)?
 		},
 
-		crate::Console::Commands::Form::Port => Graph::Port::Fn(Path, Words, Watched)?,
+		crate::Console::Commands::Form::Port => {
+			Graph::Port::Fn(Path, Words, Watched)?
+		},
 
 		crate::Console::Commands::Form::Review => {
 			Action::Review::Fn(Path, Words, Watched)?
@@ -133,7 +141,9 @@ pub(crate) fn Fn(
 			Row::Tools::Fn(Path, Words, Watched)?
 		},
 
-		crate::Console::Commands::Form::Tool => Row::Tool::Fn(Path, Words, Watched)?,
+		crate::Console::Commands::Form::Tool => {
+			Row::Tool::Fn(Path, Words, Watched)?
+		},
 
 		crate::Console::Commands::Form::Sessions => {
 			Row::Sessions::Fn(Path, Words, Watched)?
@@ -159,7 +169,9 @@ pub(crate) fn Fn(
 			Graph::Trees::Fn(Path, Words, Watched)?
 		},
 
-		crate::Console::Commands::Form::Tree => Graph::Tree::Fn(Path, Words, Watched)?,
+		crate::Console::Commands::Form::Tree => {
+			Graph::Tree::Fn(Path, Words, Watched)?
+		},
 
 		crate::Console::Commands::Form::Adapters => {
 			Schema::Adapters::Fn(Path, Words, Watched)?
@@ -289,11 +301,17 @@ pub(crate) fn Fn(
 			Key::Query::Fn(Path, Words, Watched)?
 		},
 
-		crate::Console::Commands::Form::Eval => Key::Eval::Fn(Path, Words, Watched)?,
+		crate::Console::Commands::Form::Eval => {
+			Key::Eval::Fn(Path, Words, Watched)?
+		},
 
-		crate::Console::Commands::Form::Keys => Key::Keys::Fn(Path, Words, Watched)?,
+		crate::Console::Commands::Form::Keys => {
+			Key::Keys::Fn(Path, Words, Watched)?
+		},
 
-		crate::Console::Commands::Form::Key => Key::Key::Fn(Path, Words, Watched)?,
+		crate::Console::Commands::Form::Key => {
+			Key::Key::Fn(Path, Words, Watched)?
+		},
 
 		crate::Console::Commands::Form::Holes => {
 			Model::Holes::Fn(Path, Words, Watched)?
@@ -315,9 +333,13 @@ pub(crate) fn Fn(
 			Reduce::Derive::Fn(Path, Words, Watched)?
 		},
 
-		crate::Console::Commands::Form::Gate => Reduce::Gate::Fn(Path, Words, Watched)?,
+		crate::Console::Commands::Form::Gate => {
+			Reduce::Gate::Fn(Path, Words, Watched)?
+		},
 
-		crate::Console::Commands::Form::Rail => Action::Rail::Fn(Path, Words, Watched)?,
+		crate::Console::Commands::Form::Rail => {
+			Action::Rail::Fn(Path, Words, Watched)?
+		},
 
 		crate::Console::Commands::Form::Diagnostics => {
 			Key::Diagnostics::Fn(Path, Words, Watched)?
@@ -351,7 +373,9 @@ pub(crate) fn Fn(
 			Graph::Manifest::Fn(Path, Words, Watched)?
 		},
 
-		crate::Console::Commands::Form::Diff => Key::Diff::Fn(Path, Words, Watched)?,
+		crate::Console::Commands::Form::Diff => {
+			Key::Diff::Fn(Path, Words, Watched)?
+		},
 
 		crate::Console::Commands::Form::Requirement => {
 			Journal::Requirement::Fn(Path, Words, Watched)?
@@ -365,7 +389,9 @@ pub(crate) fn Fn(
 			Model::Selection::Fn(Path, Words, Watched)?
 		},
 
-		crate::Console::Commands::Form::Uses => Schema::Uses::Fn(Path, Words, Watched)?,
+		crate::Console::Commands::Form::Uses => {
+			Schema::Uses::Fn(Path, Words, Watched)?
+		},
 
 		crate::Console::Commands::Form::Needs => {
 			Schema::Needs::Fn(Path, Words, Watched)?
@@ -375,9 +401,13 @@ pub(crate) fn Fn(
 			Schema::Aliases::Fn(Path, Words, Watched)?
 		},
 
-		crate::Console::Commands::Form::Type => Schema::Type::Fn(Path, Words, Watched)?,
+		crate::Console::Commands::Form::Type => {
+			Schema::Type::Fn(Path, Words, Watched)?
+		},
 
-		crate::Console::Commands::Form::Walk => Model::Walk::Fn(Path, Words, Watched)?,
+		crate::Console::Commands::Form::Walk => {
+			Model::Walk::Fn(Path, Words, Watched)?
+		},
 
 		crate::Console::Commands::Form::Statefamilies => {
 			Journal::Statefamilies::Fn(Path, Words, Watched)?
@@ -395,7 +425,9 @@ pub(crate) fn Fn(
 			Surface::Chain::Fn(Path, Words, Watched)?
 		},
 
-		crate::Console::Commands::Form::Env => Surface::Env::Fn(Path, Words, Watched)?,
+		crate::Console::Commands::Form::Env => {
+			Surface::Env::Fn(Path, Words, Watched)?
+		},
 
 		crate::Console::Commands::Form::Rounds => {
 			Journal::Rounds::Fn(Path, Words, Watched)?
@@ -425,7 +457,9 @@ pub(crate) fn Fn(
 			Model::Family::Fn(Path, Words, Watched)?
 		},
 
-		crate::Console::Commands::Form::Machine => crate::Console::Support::Machine::Fn(Path, Words)?,
+		crate::Console::Commands::Form::Machine => {
+			crate::Console::Support::Machine::Fn(Path, Words)?
+		},
 
 		crate::Console::Commands::Form::Plans => {
 			Journal::Plans::Fn(Path, Words, Watched)?
@@ -435,7 +469,9 @@ pub(crate) fn Fn(
 			Journal::Changes::Fn(Path, Words, Watched)?
 		},
 
-		crate::Console::Commands::Form::Code => Action::Code::Fn(Path, Words, Watched)?,
+		crate::Console::Commands::Form::Code => {
+			Action::Code::Fn(Path, Words, Watched)?
+		},
 
 		crate::Console::Commands::Form::Abilities
 		| crate::Console::Commands::Form::Hole
@@ -443,7 +479,9 @@ pub(crate) fn Fn(
 		| crate::Console::Commands::Form::Meaning
 		| crate::Console::Commands::Form::Member
 		| crate::Console::Commands::Form::Schema
-		| crate::Console::Commands::Form::When => Action::Unknown::Fn(Path, Words, Watched)?,
+		| crate::Console::Commands::Form::When => {
+			Action::Unknown::Fn(Path, Words, Watched)?
+		},
 	}
 
 	Ok(())

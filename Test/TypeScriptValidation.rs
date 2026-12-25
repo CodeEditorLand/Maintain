@@ -17,8 +17,8 @@
 //!   state fails a TypeScript artifact through the same tsrs gate.
 //! - `Directory_Output_Ts_Files_Are_Gated`:
 //!   `Gate::Generation::At::TypeScript_Validity_Check_At::Fn` walks a directory
-//!   output from the generation ledger and Gates each `.ts`/`.d.ts` file at
-//!   its real path; a valid DTO directory passes and an invalid file is refused
+//!   output from the generation ledger and Gates each `.ts`/`.d.ts` file at its
+//!   real path; a valid DTO directory passes and an invalid file is refused
 //!   with its structured tsrs diagnostic.
 //! - `MUST` fail loudly on a wrong result; no silent skip (mechanism: `expect`
 //!   / `expect_err`).

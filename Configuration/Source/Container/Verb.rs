@@ -2,8 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - `Enum`: the four container stack operations: `Up`, `Down`, `ConsoleUp`
-//!   and `ConsoleDown`.
+//! - `Enum`: the four container stack operations: `Up`, `Down`, `ConsoleUp` and
+//!   `ConsoleDown`.
 //!
 //! ## Limits
 //!

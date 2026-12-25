@@ -6,7 +6,8 @@
 //!
 //! ## Limits
 //!
-//! - One leaf of `Derive::DTO::Model`; the parent module owns the shared contract.
+//! - One leaf of `Derive::DTO::Model`; the parent module owns the shared
+//!   contract.
 
 /// The derived Common DTO project.
 #[derive(Debug, Clone)]
@@ -18,6 +19,7 @@ pub struct Struct {
 	pub Classification:Classification,
 }
 
-use crate::Derive::DTO::Manifest::Classification::Struct as Classification;
-
-use crate::Derive::DTO::Model::Family_Model::Struct as Family_Model;
+use crate::Derive::DTO::{
+	Manifest::Classification::Struct as Classification,
+	Model::Family_Model::Struct as Family_Model,
+};

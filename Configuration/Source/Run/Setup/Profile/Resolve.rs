@@ -3,8 +3,8 @@
 //! ## Contract
 //!
 //! - `Schema index`: declares `Alias` (the alias resolution), `Default` (the
-//!   default profile name), `Environment` (a profile from the environment)
-//!   and `Load` (the profile loader).
+//!   default profile name), `Environment` (a profile from the environment) and
+//!   `Load` (the profile loader).
 //!
 //! ## Limits
 //!

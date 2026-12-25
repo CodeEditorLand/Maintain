@@ -2,9 +2,9 @@
 //!
 //! ## Contract
 //!
-//! - `Fn() -> Store::Knowledge::Adapter::Type`: constructs Maintain's adapter row with its
-//!   Apply, Derive, Gate and Metric commands, the `Maintain` id and element,
-//!   the four phases and the `Element/Maintain` root.
+//! - `Fn() -> Store::Knowledge::Adapter::Type`: constructs Maintain's adapter
+//!   row with its Apply, Derive, Gate and Metric commands, the `Maintain` id
+//!   and element, the four phases and the `Element/Maintain` root.
 //! - `MUST` the commands name the `Maintain` and `Store` Cargo packages and the
 //!   phases are `derive`, `gate`, `measure`, `apply`.
 //!

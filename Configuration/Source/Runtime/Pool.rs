@@ -34,8 +34,8 @@
 //! - `MUST` return `Err(Enum::Refused)` when the tokio runtime is unavailable
 //!   or a slot is missing or poisoned (mechanism: `M!(Let_Some(...))` and the
 //!   slot `match` arms).
-//! - Refuses unbounded threads: workers are bounded by `Capacity::Limit::Fn`
-//!   or the passed `Workers` (mechanism: `ThreadPoolBuilder::num_threads`,
+//! - Refuses unbounded threads: workers are bounded by `Capacity::Limit::Fn` or
+//!   the passed `Workers` (mechanism: `ThreadPoolBuilder::num_threads`,
 //!   `worker_threads` and the `Workers` loop).
 //!
 //! ## Limits

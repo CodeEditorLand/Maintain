@@ -6,7 +6,8 @@
 //!
 //! ## Limits
 //!
-//! - One leaf of `Derive::Diff::Extract::Read`; the parent module owns the shared contract.
+//! - One leaf of `Derive::Diff::Extract::Read`; the parent module owns the
+//!   shared contract.
 
 /// Strip the wrappers a TypeScript initializer carries.
 ///
@@ -14,15 +15,11 @@
 /// literal; none of them changes which members the literal declares.
 pub(crate) fn Fn<'a>(Value:&'a ast::Expression<'a>) -> &'a ast::Expression<'a> {
 	match Value {
-		ast::Expression::TSSatisfiesExpression(Each) => {
-			Fn(&Each.expression)
-		},
+		ast::Expression::TSSatisfiesExpression(Each) => Fn(&Each.expression),
 
 		ast::Expression::TSAsExpression(Each) => Fn(&Each.expression),
 
-		ast::Expression::ParenthesizedExpression(Each) => {
-			Fn(&Each.expression)
-		},
+		ast::Expression::ParenthesizedExpression(Each) => Fn(&Each.expression),
 
 		_ => Value,
 	}

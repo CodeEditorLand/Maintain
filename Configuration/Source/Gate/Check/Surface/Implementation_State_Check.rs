@@ -8,7 +8,8 @@
 //!
 //! ## Limits
 //!
-//! - One leaf of `Gate::Check::Surface`; the parent module owns the shared contract.
+//! - One leaf of `Gate::Check::Surface`; the parent module owns the shared
+//!   contract.
 
 /// The committed implementation-state ledger equals a fresh derivation.
 pub fn Fn() -> Result<(), String> {
@@ -28,11 +29,13 @@ pub fn Fn() -> Result<(), String> {
 	match Current == Rendered {
 		true => Ok(()),
 
-		false => Err(format!(
-			"ImplementationState.json differs from a fresh derivation ({} \
+		false => {
+			Err(format!(
+				"ImplementationState.json differs from a fresh derivation ({} \
 			 committed bytes, {} fresh bytes); run `Maintain Implementation`",
-			Current.len(),
-			Rendered.len()
-		)),
+				Current.len(),
+				Rendered.len()
+			))
+		},
 	}
 }

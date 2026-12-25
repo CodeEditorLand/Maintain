@@ -25,9 +25,12 @@ fn Fn() {
 		"the command channel is derived from its variant"
 	);
 
-	let (Aliases, Predicates, Tiers, Swallows) =
-		RouteTable::Fn::Fn(&Root.join("../.."), &Channel, "Element/Common/Configuration/Source/Workbench/IPC/Channel.rs")
-			.expect("the route metadata is extracted");
+	let (Aliases, Predicates, Tiers, Swallows) = RouteTable::Fn::Fn(
+		&Root.join("../.."),
+		&Channel,
+		"Element/Common/Configuration/Source/Workbench/IPC/Channel.rs",
+	)
+	.expect("the route metadata is extracted");
 
 	assert!(
 		Aliases.iter().any(|Each| {
@@ -59,9 +62,9 @@ fn Fn() {
 
 	assert!(
 		Define::Extract::Fn::Fn(
-			&std::fs::read_to_string(
-		Root.join("../Common/Configuration/Source/Runtime/Build/Define/Table.rs"),
-			)
+			&std::fs::read_to_string(Root.join(
+				"../Common/Configuration/Source/Runtime/Build/Define/Table.rs"
+			),)
 			.expect("the define table is readable"),
 			"Define/Table.rs"
 		)
@@ -78,9 +81,9 @@ fn Fn() {
 
 	assert!(
 		Stub::Extract::Fn::Fn(
-			&std::fs::read_to_string(
-		Root.join("../Common/Configuration/Source/Workbench/IPC/ChannelStub/Table.rs"),
-			)
+			&std::fs::read_to_string(Root.join(
+				"../Common/Configuration/Source/Workbench/IPC/ChannelStub/Table.rs"
+			),)
 			.expect("the stub table is readable"),
 			"ChannelStub/Table.rs"
 		)

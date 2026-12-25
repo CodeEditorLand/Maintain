@@ -163,6 +163,7 @@ pub fn Fn(Target:&crate::Repository::Struct, DryRun:bool) -> Type<String> {
 							false => {
 								Changes.push(format!(
 									"{} {} -> {}",
+
 									Name, URL, Wanted
 								));
 
@@ -172,6 +173,7 @@ pub fn Fn(Target:&crate::Repository::Struct, DryRun:bool) -> Type<String> {
 										.map_err(|Cause| {
 											Enum::Git(format!(
 												"set-url {} {}: {}",
+
 												Target.Name, Name, Cause
 											))
 										})?;
@@ -197,6 +199,7 @@ pub fn Fn(Target:&crate::Repository::Struct, DryRun:bool) -> Type<String> {
 							false => {
 								Changes.push(format!(
 									"{} push {} -> {}",
+
 									Name, Push, Wanted
 								));
 
@@ -204,11 +207,13 @@ pub fn Fn(Target:&crate::Repository::Struct, DryRun:bool) -> Type<String> {
 									Handle
 										.remote_set_pushurl(
 											&Name,
+
 											Some(&Wanted),
 										)
 										.map_err(|Cause| {
 											Enum::Git(format!(
 												"set-pushurl {} {}: {}",
+
 												Target.Name, Name, Cause
 											))
 										})?;
@@ -265,8 +270,10 @@ pub fn Fn(Target:&crate::Repository::Struct, DryRun:bool) -> Type<String> {
 		)?;
 
 		if Done.Code != 0 {
-			Changes
-				.push(crate::Repository::Read::Command::Outcome::Fn("rename-section", &Done));
+			Changes.push(crate::Repository::Read::Command::Outcome::Fn(
+				"rename-section",
+				&Done,
+			));
 		}
 	}
 

@@ -5,17 +5,18 @@
 /// `v`, invalid keys are skipped, and entries sort by architecture then major.
 #[test]
 fn Fn() {
-	let Text = r#"{"Entries":{
+	let Entries = RuntimeExtract::Fn(
+		r#"{"Entries":{
 		"x86_64-pc-windows-msvc/NODE/16":"v16.20.2",
 		"aarch64-apple-darwin/NODE/24":"v24.24.0",
 		"aarch64-apple-darwin/NODE/16":"v16.20.2",
 		"aarch64-apple-darwin/OTHER/18":"v18.20.8",
 		"aarch64-apple-darwin/NODE/not-a-major":"v0.0.0",
 		"aarch64-apple-darwin/NODE/20":24
-	}}"#;
-
-	let Entries = RuntimeExtract::Fn(Text, "Fixture.json")
-		.expect("the fixture is parsed");
+	}}"#,
+		"Fixture.json",
+	)
+	.expect("the fixture is parsed");
 
 	assert_eq!(
 		Entries.len(),

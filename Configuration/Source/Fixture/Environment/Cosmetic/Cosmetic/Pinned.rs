@@ -6,7 +6,8 @@
 //!
 //! ## Limits
 //!
-//! - One leaf of `Fixture::Environment::Cosmetic::Cosmetic`; the parent module owns the shared contract.
+//! - One leaf of `Fixture::Environment::Cosmetic::Cosmetic`; the parent module
+//!   owns the shared contract.
 
 /// The pinned module the cosmetic poison rows extract from.
 pub const Const:&str = "vs/workbench/browser/actions/windowActions.ts";

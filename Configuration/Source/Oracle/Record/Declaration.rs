@@ -32,6 +32,8 @@ pub struct Struct {
 
 use serde::Serialize;
 
-use crate::Oracle::Record::Evidence::Struct as Evidence;
-use crate::Oracle::Record::Kind::Enum as Kind;
-use crate::Oracle::Record::Member::Struct as Member;
+use crate::Oracle::Record::{
+	Evidence::Struct as Evidence,
+	Kind::Enum as Kind,
+	Member::Struct as Member,
+};

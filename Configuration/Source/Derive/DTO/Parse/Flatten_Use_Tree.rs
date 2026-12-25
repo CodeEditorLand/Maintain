@@ -6,7 +6,8 @@
 //!
 //! ## Limits
 //!
-//! - One leaf of `Derive::DTO::Parse`; the parent module owns the shared contract.
+//! - One leaf of `Derive::DTO::Parse`; the parent module owns the shared
+//!   contract.
 
 /// Flatten one `use` tree into alias -> normalized path.
 pub(crate) fn Fn(
@@ -32,9 +33,7 @@ pub(crate) fn Fn(
 
 			Full.push(Name.ident.to_string());
 
-			let Normalized = Normalize_Use(&Full, Module);
-
-			Out.insert(Name.ident.to_string(), Normalized);
+			Out.insert(Name.ident.to_string(), Normalize_Use(&Full, Module));
 		},
 
 		syn::UseTree::Rename(Rename) => {
@@ -42,9 +41,7 @@ pub(crate) fn Fn(
 
 			Full.push(Rename.ident.to_string());
 
-			let Normalized = Normalize_Use(&Full, Module);
-
-			Out.insert(Rename.rename.to_string(), Normalized);
+			Out.insert(Rename.rename.to_string(), Normalize_Use(&Full, Module));
 		},
 
 		syn::UseTree::Group(Group) => {

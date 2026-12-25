@@ -101,8 +101,7 @@ pub fn Fn(LandRoot:&Path, DryRun:bool, Out:Option<&Path>) -> Type<bool> {
 
 			false => {
 				let Each = crate::Template::CargoConfig::Project::Write::Fn(
-					LandRoot,
-					DryRun,
+					LandRoot, DryRun,
 				)
 				.map_err(Enum::Refused)?;
 

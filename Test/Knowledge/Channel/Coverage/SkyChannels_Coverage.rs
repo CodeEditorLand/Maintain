@@ -8,7 +8,8 @@ fn Fn() {
 
 	let Land = Root.join("../..");
 
-	let Common = Root.join("../Common/Configuration/Source/Workbench/IPC/SkyEvent.rs");
+	let Common =
+		Root.join("../Common/Configuration/Source/Workbench/IPC/SkyEvent.rs");
 
 	let Source = std::fs::read_to_string(&Common)
 		.expect("the Sky event source is readable");
@@ -51,7 +52,10 @@ fn Fn() {
 	let Missing:Vec<&str> = Events
 		.iter()
 		.map(|Each| Each.Wire.as_str())
-		.filter(|Wire| !Names.contains(Wire) && !crate::Config::NoLiveEmitter::Const.contains(Wire))
+		.filter(|Wire| {
+			!Names.contains(Wire)
+				&& !crate::Config::NoLiveEmitter::Const.contains(Wire)
+		})
 		.collect();
 
 	assert!(
@@ -96,8 +100,10 @@ fn Fn() {
 
 		let Relative = Relative::Fn(&Land, &At);
 
-		for Each in SkyChannelExtract::Listen::TypeScript::Fn(&Text, &Relative, &Spelled)
-			.expect("the Sky listener scan parses")
+		for Each in SkyChannelExtract::Listen::TypeScript::Fn(
+			&Text, &Relative, &Spelled,
+		)
+		.expect("the Sky listener scan parses")
 		{
 			Listened.insert(Each.Name);
 		}

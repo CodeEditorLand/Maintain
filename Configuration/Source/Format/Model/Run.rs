@@ -28,9 +28,9 @@
 //! carriage return may write it back, so line endings are normalised first,
 //! blank lines and Markdown tables follow, and the four programs run last.
 //!
-//! Implementation detail: `Filter::Fn`, `Native::Fn`, `External::Fn`, `Merge::Fn` and
-//! `Collect::Fn` are private helpers of `Fn`; `Merge::Fn` is called by `Native::Fn`
-//! alone.
+//! Implementation detail: `Filter::Fn`, `Native::Fn`, `External::Fn`,
+//! `Merge::Fn` and `Collect::Fn` are private helpers of `Fn`; `Merge::Fn` is
+//! called by `Native::Fn` alone.
 
 mod Filter;
 
@@ -68,16 +68,23 @@ pub fn Fn(
 		},
 
 		false => {
-			let Outcomes =
-				M!(Take_Ok(crate::Format::Model::Run::Native::Fn(&Report.Targets), Outcomes, Error, {
+			let Outcomes = M!(Take_Ok(
+				crate::Format::Model::Run::Native::Fn(&Report.Targets),
+				Outcomes,
+				Error,
+				{
 					Show::Fn(&Report, true);
 
 					return Err(Error);
-				}));
+				}
+			));
 
 			Report.Outcomes = Outcomes;
 
-			match crate::Format::Model::Run::External::Fn(LandRoot, &Report.Targets) {
+			match crate::Format::Model::Run::External::Fn(
+				LandRoot,
+				&Report.Targets,
+			) {
 				Ok(()) => {},
 
 				Err(Error) => {

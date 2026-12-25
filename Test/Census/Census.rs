@@ -2,7 +2,9 @@
 //!
 //! ## Contract
 //!
-//! - `Schema index`: declares `Census_Counts_Rust_Files_And_Tokens`, `Census_Groups_By_Crate`, `Census_Groups_Substrate_Crates`, `Census_Refuses_A_Missing_Root`.
+//! - `Schema index`: declares `Census_Counts_Rust_Files_And_Tokens`,
+//!   `Census_Groups_By_Crate`, `Census_Groups_Substrate_Crates`,
+//!   `Census_Refuses_A_Missing_Root`.
 //!
 //! ## Limits
 //!

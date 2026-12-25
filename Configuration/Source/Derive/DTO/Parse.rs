@@ -2,7 +2,9 @@
 //!
 //! ## Contract
 //!
-//! - `Schema index`: declares `Flatten_Use_Tree`, `Is_Test`, `Macro_Wire_Variants`, `Normalize_Use`, `Parse_File`, `Parse_Families`, `Parse_Serde`.
+//! - `Schema index`: declares `Flatten_Use_Tree`, `Is_Test`,
+//!   `Macro_Wire_Variants`, `Normalize_Use`, `Parse_File`, `Parse_Families`,
+//!   `Parse_Serde`.
 //!
 //! ## Limits
 //!

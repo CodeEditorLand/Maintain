@@ -6,7 +6,8 @@
 //!
 //! ## Limits
 //!
-//! - One leaf of `Derive::Editor::Extract::Import`; the parent module owns the shared contract.
+//! - One leaf of `Derive::Editor::Extract::Import`; the parent module owns the
+//!   shared contract.
 
 /// The import scan.
 pub(crate) struct Struct;

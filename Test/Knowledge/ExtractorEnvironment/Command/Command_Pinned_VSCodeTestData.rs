@@ -5,7 +5,9 @@
 #[test]
 #[ignore = "Derive::Command::Extract Limits: calls inside function bodies (VS Code test() callbacks) are not read"]
 fn Fn() {
-	let Text = crate::Support::Pinned::Fn("vs/platform/commands/test/common/commands.test.ts");
+	let Text = crate::Support::Pinned::Fn(
+		"vs/platform/commands/test/common/commands.test.ts",
+	);
 
 	let Found = CommandExtract::Fn::Fn(&Text, "commands.test.ts")
 		.expect("the pinned test module is extracted");

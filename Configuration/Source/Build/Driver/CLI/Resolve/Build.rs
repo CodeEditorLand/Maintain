@@ -11,7 +11,8 @@ pub(crate) fn Fn(
 	DryRun:bool,
 ) -> Type<()> {
 	// Resolve the profile name, following an alias when the file has one.
-	let Resolved = crate::Configuration::Profile::CLI::Merge::Alias::Fn(Name, Config);
+	let Resolved =
+		crate::Configuration::Profile::CLI::Merge::Alias::Fn(Name, Config);
 
 	// Map the profile onto the single Route record
 	// (`Element/Mountain/.../Route.rs`): every configured profile and every
@@ -20,7 +21,9 @@ pub(crate) fn Fn(
 	// `land-config.json` is synthesised from its row.
 	let LandRoot = crate::Runtime::Root::Fn::Fn()?;
 
-	let Route = crate::Build::Resolution::Route::Profile::For_Profile::Fn(&LandRoot, &Resolved)?;
+	let Route = crate::Build::Resolution::Route::Profile::For_Profile::Fn(
+		&LandRoot, &Resolved,
+	)?;
 
 	let Entry:Profile = match (Config.Profiles.get(&Resolved).cloned(), &Route)
 	{
@@ -29,7 +32,9 @@ pub(crate) fn Fn(
 		(None, Some(Row)) => {
 			let mut Environment:HashMap<String, String> = HashMap::new();
 
-			for (Key, Value) in crate::Build::Resolution::Route::Output::Env_Pairs::Fn(Row) {
+			for (Key, Value) in
+				crate::Build::Resolution::Route::Output::Env_Pairs::Fn(Row)
+			{
 				Environment.insert(Key.to_string(), Value);
 			}
 
@@ -52,7 +57,9 @@ pub(crate) fn Fn(
 				"Profile '{}' not found. Available profiles: {}; route profiles: {}",
 				Resolved,
 				Config.Profiles.keys().cloned().collect::<Vec<_>>().join(", "),
-				match crate::Build::Resolution::Route::Profile::All_Profiles::Fn(&LandRoot) {
+				match crate::Build::Resolution::Route::Profile::All_Profiles::Fn(
+					&LandRoot
+				) {
 					Ok(Rows) =>
 						Rows.iter()
 							.map(|Each| Each.Profile.clone())
@@ -66,20 +73,26 @@ pub(crate) fn Fn(
 	};
 
 	// Print the build header and the Route row.
-	crate::Configuration::Profile::CLI::Present::Header::Fn("Build", &Resolved, &Entry);
+	crate::Configuration::Profile::CLI::Present::Header::Fn(
+		"Build", &Resolved, &Entry,
+	);
 
 	if let Some(Row) = &Route {
-		println!("Route: {}", crate::Build::Resolution::Route::Output::Summary::Fn(Row));
+		println!(
+			"Route: {}",
+			crate::Build::Resolution::Route::Output::Summary::Fn(Row)
+		);
 	}
 
 	// Resolve the environment with the dual-path merge.
-	let mut EnvironmentVariables = crate::Configuration::Profile::CLI::Merge::Dual::Fn(
-		&Entry,
-		Config,
-		Argument.MergeEnvironment,
-		&Argument.EnvironmentOverride,
-		Relevant,
-	);
+	let mut EnvironmentVariables =
+		crate::Configuration::Profile::CLI::Merge::Dual::Fn(
+			&Entry,
+			Config,
+			Argument.MergeEnvironment,
+			&Argument.EnvironmentOverride,
+			Relevant,
+		);
 
 	// The compiler every profile uses unless a later layer says otherwise.
 	// Rest compiles a project once per root (~6 s for the whole editor), so it
@@ -102,7 +115,9 @@ pub(crate) fn Fn(
 	// The Route record is authoritative for the route keys; profile env keeps
 	// its own keys (Bundle/Clean/Compile/tiers).
 	if let Some(Row) = &Route {
-		for (Key, Value) in crate::Build::Resolution::Route::Output::Env_Pairs::Fn(Row) {
+		for (Key, Value) in
+			crate::Build::Resolution::Route::Output::Env_Pairs::Fn(Row)
+		{
 			EnvironmentVariables.insert(Key.to_string(), Value);
 		}
 	}
@@ -125,11 +140,16 @@ pub(crate) fn Fn(
 		&EnvironmentVariables,
 	)?;
 
-	for (Key, Value) in crate::Build::Contract::Decision::Env_Pairs::Fn(&Decision) {
+	for (Key, Value) in
+		crate::Build::Contract::Decision::Env_Pairs::Fn(&Decision)
+	{
 		EnvironmentVariables.insert(Key.to_string(), Value);
 	}
 
-	println!("Decision: {}", crate::Build::Contract::Decision::Summary::Fn(&Decision));
+	println!(
+		"Decision: {}",
+		crate::Build::Contract::Decision::Summary::Fn(&Decision)
+	);
 
 	// Derive every generated mirror from its source registry before the build
 	// consumes it (channel registry, channel routes, defines, IPC handlers,
@@ -224,12 +244,13 @@ pub(crate) fn Fn(
 						.find(|Each| Each.ID == "Procedure/Export")
 					{
 						Some(ExportPort) => {
-							let Input = Projective::File::Digest_Of::Fn(&format!(
-								"{}|{}|{}",
-								Row.Host,
-								Row.Required.join(","),
-								Selection.Composition
-							));
+							let Input =
+								Projective::File::Digest_Of::Fn(&format!(
+									"{}|{}|{}",
+									Row.Host,
+									Row.Required.join(","),
+									Selection.Composition
+								));
 
 							match Store::Workflow::Procedure::Plan::Fn(
 								&ExportPort,
@@ -239,6 +260,7 @@ pub(crate) fn Fn(
 								Ok(Steps) => {
 									println!(
 										"export plan {}",
+
 										Store::Workflow::Procedure::Plan_Digest::Fn(&Steps)
 									);
 
@@ -290,21 +312,19 @@ pub(crate) fn Fn(
 			let Knowledge = Root.join("Target/Knowledge.redb");
 
 			if !crate::Build::Driver::Export::Store::Absent::Fn(&Knowledge) {
-				Store::Contract::Constraint::Write(&Knowledge, &[Row.clone()]).map_err(
-					|Cause| {
+				Store::Contract::Constraint::Write(&Knowledge, &[Row.clone()])
+					.map_err(|Cause| {
 						Enum::Refused(format!(
 							"constraint for profile {Resolved}: {Cause}"
 						))
-					},
-				)?;
+					})?;
 
-				Store::Flow::Reducer::Run::Fn(&Knowledge, "Selection::Derive").map_err(
-					|Cause| {
+				Store::Flow::Reducer::Run::Fn(&Knowledge, "Selection::Derive")
+					.map_err(|Cause| {
 						Enum::Refused(format!(
 							"selection for profile {Resolved}: {Cause}"
 						))
-					},
-				)?;
+					})?;
 			}
 		},
 
@@ -313,7 +333,10 @@ pub(crate) fn Fn(
 
 	// Print the resolved configuration.
 	if Argument.Verbose || DryRun {
-		crate::Configuration::Profile::CLI::Present::Print::Fn(&EnvironmentVariables, "  ");
+		crate::Configuration::Profile::CLI::Present::Print::Fn(
+			&EnvironmentVariables,
+			"  ",
+		);
 	}
 
 	// A dry run stops here.
@@ -366,8 +389,12 @@ pub(crate) fn Fn(
 				Selection.Composition
 			));
 
-			let Plan = Store::Workflow::Procedure::Plan::Fn(&ExportPort, &Resolved, &Input)
-				.map_err(|Cause| {
+			let Plan = Store::Workflow::Procedure::Plan::Fn(
+				&ExportPort,
+				&Resolved,
+				&Input,
+			)
+			.map_err(|Cause| {
 				Enum::Refused(format!("export {Resolved}: {Cause}"))
 			})?;
 
@@ -375,27 +402,33 @@ pub(crate) fn Fn(
 				.get("NODE_ENV")
 				.is_some_and(|Each| Each == "production");
 
-			let Context = crate::Build::Driver::Export::Contract::Context::Struct {
-				BuildArgs:Argument.BuildArgs.clone(),
+			let Context =
+				crate::Build::Driver::Export::Contract::Context::Struct {
+					BuildArgs:Argument.BuildArgs.clone(),
 
-				Config:Config.clone(),
+					Config:Config.clone(),
 
-				Constraint:Row.clone(),
+					Constraint:Row.clone(),
 
-				Environment:EnvironmentVariables.clone(),
+					Environment:EnvironmentVariables.clone(),
 
-				Knowledge:Knowledge.clone(),
+					Knowledge:Knowledge.clone(),
 
-				Profile:Resolved.clone(),
+					Profile:Resolved.clone(),
 
-				Rest:Constructive::Requirement::Binary::Fn("Rest", &Root, Release),
+					Rest:Constructive::Requirement::Binary::Fn(
+						"Rest", &Root, Release,
+					),
 
-				Root:Root.clone(),
+					Root:Root.clone(),
 
-				Selection:Selection.clone(),
-			};
+					Selection:Selection.clone(),
+				};
 
-			let (Steps, Outcome) = crate::Build::Driver::Export::Pipeline::Run::Fn(&Plan, &Context);
+			let (Steps, Outcome) =
+				crate::Build::Driver::Export::Pipeline::Run::Fn(
+					&Plan, &Context,
+				);
 
 			crate::Build::Driver::Procedure::Finish::Fn(
 				&Knowledge,
@@ -454,8 +487,41 @@ pub(crate) fn Fn(
 }
 
 use std::{collections::HashMap, path::PathBuf};
+
 use colored::Colorize;
+
 use crate::{
+	Build::Driver::CLI::{
+		Compile::{
+			Collect_Rewrite_Sources::Fn as Collect_Rewrite_Sources,
+			Compile_Cocoon::Fn as Compile_Cocoon,
+			Compile_Wind::Fn as Compile_Wind,
+			Rest_Rewrite_Digest::Fn as Rest_Rewrite_Digest,
+			Wind_IPC_Digest::Fn as Wind_IPC_Digest,
+		},
+		Environment::{
+			Featureless_Defaults::Fn as Featureless_Defaults,
+			Prepare_Embedded_Frontend::Fn as Prepare_Embedded_Frontend,
+			Publish_Environment::Fn as Publish_Environment,
+			Relevant::Fn as Relevant,
+			Web::Fn as Web,
+		},
+		Producer::Rest_Producer::Struct as Rest_Producer,
+		Resolve::{
+			Dispatch::Fn as Dispatch,
+			Route_Profiles::Fn as Route_Profiles,
+			Route_Show::Fn as Route_Show,
+			VariantBuild::Fn as VariantBuild,
+		},
+		Size::{Dir_Bytes::Fn as Dir_Bytes, Size::Fn as Size},
+		Stage::{
+			Execute::Fn as Execute,
+			Prepare::Fn as Prepare,
+			Server::Fn as Server,
+			Stage_Sidecar::Fn as Stage_Sidecar,
+			TauriConfigOverride::Fn as TauriConfigOverride,
+		},
+	},
 	CLI::Build::{Argument::Struct, Verb::Enum as Verb},
 	Configuration,
 	Configuration::Profile::Struct as Profile,
@@ -464,27 +530,4 @@ use crate::{
 		Error::{Enum, Result::Type},
 	},
 };
-
 use self::Fn as Build;
-use crate::Build::Driver::CLI::Resolve::VariantBuild::Fn as VariantBuild;
-use crate::Build::Driver::CLI::Resolve::Dispatch::Fn as Dispatch;
-use crate::Build::Driver::CLI::Size::Size::Fn as Size;
-use crate::Build::Driver::CLI::Size::Dir_Bytes::Fn as Dir_Bytes;
-use crate::Build::Driver::CLI::Environment::Relevant::Fn as Relevant;
-use crate::Build::Driver::CLI::Environment::Featureless_Defaults::Fn as Featureless_Defaults;
-use crate::Build::Driver::CLI::Environment::Publish_Environment::Fn as Publish_Environment;
-use crate::Build::Driver::CLI::Environment::Prepare_Embedded_Frontend::Fn as Prepare_Embedded_Frontend;
-use crate::Build::Driver::CLI::Environment::Web::Fn as Web;
-use crate::Build::Driver::CLI::Stage::Server::Fn as Server;
-use crate::Build::Driver::CLI::Stage::Prepare::Fn as Prepare;
-use crate::Build::Driver::CLI::Compile::Compile_Cocoon::Fn as Compile_Cocoon;
-use crate::Build::Driver::CLI::Compile::Compile_Wind::Fn as Compile_Wind;
-use crate::Build::Driver::CLI::Compile::Rest_Rewrite_Digest::Fn as Rest_Rewrite_Digest;
-use crate::Build::Driver::CLI::Compile::Collect_Rewrite_Sources::Fn as Collect_Rewrite_Sources;
-use crate::Build::Driver::CLI::Compile::Wind_IPC_Digest::Fn as Wind_IPC_Digest;
-use crate::Build::Driver::CLI::Producer::Rest_Producer::Struct as Rest_Producer;
-use crate::Build::Driver::CLI::Stage::Execute::Fn as Execute;
-use crate::Build::Driver::CLI::Stage::Stage_Sidecar::Fn as Stage_Sidecar;
-use crate::Build::Driver::CLI::Stage::TauriConfigOverride::Fn as TauriConfigOverride;
-use crate::Build::Driver::CLI::Resolve::Route_Profiles::Fn as Route_Profiles;
-use crate::Build::Driver::CLI::Resolve::Route_Show::Fn as Route_Show;

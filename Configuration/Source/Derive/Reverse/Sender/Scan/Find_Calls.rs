@@ -50,9 +50,8 @@ pub(crate) fn Fn(Text:&str, Pattern:&Regex) -> Vec<Call> {
 					Cursor += Length;
 
 					if Cursor < Text.len() {
-						let Escaped = Text[Cursor..].chars().next().unwrap();
-
-						Cursor += Escaped.len_utf8();
+						Cursor +=
+							Text[Cursor..].chars().next().unwrap().len_utf8();
 					}
 
 					continue;
@@ -110,12 +109,16 @@ pub(crate) fn Fn(Text:&str, Pattern:&Regex) -> Vec<Call> {
 			Cursor += Length;
 		}
 
-		let Name = Found
-			.as_str()
-			.trim_end_matches(|Each:char| Each == '(' || Each.is_whitespace())
-			.to_string();
-
-		Out.push(Call { Name, Index, Args });
+		Out.push(Call {
+			Name:Found
+				.as_str()
+				.trim_end_matches(|Each:char| {
+					Each == '(' || Each.is_whitespace()
+				})
+				.to_string(),
+			Index,
+			Args,
+		});
 	}
 
 	Out
@@ -123,5 +126,7 @@ pub(crate) fn Fn(Text:&str, Pattern:&Regex) -> Vec<Call> {
 
 use regex::Regex;
 
-use crate::Derive::Reverse::Sender::Call::Struct as Call;
-use crate::Derive::Reverse::Sender::Scan::Preceding_Chars::Fn as Preceding_Chars;
+use crate::Derive::Reverse::Sender::{
+	Call::Struct as Call,
+	Scan::Preceding_Chars::Fn as Preceding_Chars,
+};

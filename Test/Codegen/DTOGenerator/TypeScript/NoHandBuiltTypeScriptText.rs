@@ -36,16 +36,17 @@ fn Fn() {
 	let Value:serde_json::Value =
 		serde_json::from_str(&Ledger).expect("Generation.json parses");
 
-	let Allow =
-		Value["SpliceAllow"].as_array().expect("SpliceAllow is an array");
-
 	assert!(
-		!Allow.iter().any(|Each| {
-			Each.as_str()
-				== Some(
-					"Element/Maintain/Configuration/Source/Codegen/Generator/DTO/RenderTs.rs"
-				)
-		}),
+		!Value["SpliceAllow"]
+			.as_array()
+			.expect("SpliceAllow is an array")
+			.iter()
+			.any(|Each| {
+				Each.as_str()
+					== Some(
+						"Element/Maintain/Configuration/Source/Codegen/Generator/DTO/RenderTs.rs",
+					)
+			}),
 		"Codegen/Generator/DTO/RenderTs.rs must not remain in SpliceAllow"
 	);
 }

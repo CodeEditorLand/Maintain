@@ -25,7 +25,8 @@
 //!   variable and the value is read at run time (mechanism: the field is the
 //!   variable name and `Fn` reads it with `std::env::var`).
 //! - `MUST NOT` print the password: the argument is masked in the printed
-//!   command line (mechanism: `Execute::Run::Fn` masks every argument equal to a secret).
+//!   command line (mechanism: `Execute::Run::Fn` masks every argument equal to
+//!   a secret).
 //! - `MUST` skip with a printed line when `bundle/macos` holds no `.app`.
 //! - `MUST NOT` write a zip or run a program when `<DryRun>` is true
 //!   (mechanism: `Execute::Run::Fn` returns before `Command::Run::Fn`).
@@ -34,8 +35,8 @@
 //!
 //! ## Limits
 //!
-//! - Does not sign: the bundle must already carry the signature `Script::Release::Sign`
-//!   produced; notarization rejects an unsigned bundle.
+//! - Does not sign: the bundle must already carry the signature
+//!   `Script::Release::Sign` produced; notarization rejects an unsigned bundle.
 //! - Does not wait for a submission that `notarytool` left pending: `--wait`
 //!   makes `notarytool` block, and a status other than `Accepted` refuses.
 //! - Does not read the notarization log automatically: the refusal names the
@@ -50,8 +51,9 @@
 //!   settings are ignored; the API key id and issuer are not secrets and are
 //!   printed, while the Apple-ID password is still masked.
 //!
-//! Implementation detail: `Execute::Run::Fn`, `Setup::Find::Fn`, `Setup::Resolve::Fn`, `Setup::NonEmpty::Fn` and `Setup::Setting::Fn`
-//! are the steps, used by `Fn` alone.
+//! Implementation detail: `Execute::Run::Fn`, `Setup::Find::Fn`,
+//! `Setup::Resolve::Fn`, `Setup::NonEmpty::Fn` and `Setup::Setting::Fn` are the
+//! steps, used by `Fn` alone.
 
 pub mod Execute;
 
@@ -76,9 +78,16 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> Type<()> {
 		))
 	));
 
-	let Mountain = LandRoot.join(crate::Script::Release::Notarize::Setup::Setting::Fn("MountainDir", "Element/Mountain"));
+	let Mountain =
+		LandRoot.join(crate::Script::Release::Notarize::Setup::Setting::Fn(
+			"MountainDir",
+			"Element/Mountain",
+		));
 
-	let Level = crate::Script::Release::Notarize::Setup::Setting::Fn("BundleLevel", "debug");
+	let Level = crate::Script::Release::Notarize::Setup::Setting::Fn(
+		"BundleLevel",
+		"debug",
+	);
 
 	let Config = crate::Configuration::Load::Fn(
 		&LandRoot.join(".vscode").join("land-config.json"),
@@ -97,11 +106,15 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> Type<()> {
 			))
 		})?;
 
-	let KeyPath = crate::Script::Release::Notarize::Setup::NonEmpty::Fn(&Settings.KeyPath);
+	let KeyPath = crate::Script::Release::Notarize::Setup::NonEmpty::Fn(
+		&Settings.KeyPath,
+	);
 
-	let KeyID = crate::Script::Release::Notarize::Setup::NonEmpty::Fn(&Settings.KeyID);
+	let KeyID =
+		crate::Script::Release::Notarize::Setup::NonEmpty::Fn(&Settings.KeyID);
 
-	let Issuer = crate::Script::Release::Notarize::Setup::NonEmpty::Fn(&Settings.Issuer);
+	let Issuer =
+		crate::Script::Release::Notarize::Setup::NonEmpty::Fn(&Settings.Issuer);
 
 	let ApiKey = KeyPath.is_some() || KeyID.is_some() || Issuer.is_some();
 
@@ -130,7 +143,9 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> Type<()> {
 			))
 		})?;
 
-		let Resolved = crate::Script::Release::Notarize::Setup::Resolve::Fn(&Mountain, KeyPath);
+		let Resolved = crate::Script::Release::Notarize::Setup::Resolve::Fn(
+			&Mountain, KeyPath,
+		);
 
 		M!(Guard(
 			Resolved.is_file(),
@@ -152,29 +167,36 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> Type<()> {
 			Vec::new(),
 		)
 	} else {
-		let AppleID = crate::Script::Release::Notarize::Setup::NonEmpty::Fn(&Settings.AppleID).ok_or_else(|| {
+		let AppleID = crate::Script::Release::Notarize::Setup::NonEmpty::Fn(
+			&Settings.AppleID,
+		)
+		.ok_or_else(|| {
 			Enum::Refused(String::from(
 				"binary.notarize.macos.apple_id is not set; notarytool needs \
 				 the Apple ID of the notarization account",
 			))
 		})?;
 
-		let TeamID = crate::Script::Release::Notarize::Setup::NonEmpty::Fn(&Settings.TeamID).ok_or_else(|| {
+		let TeamID = crate::Script::Release::Notarize::Setup::NonEmpty::Fn(
+			&Settings.TeamID,
+		)
+		.ok_or_else(|| {
 			Enum::Refused(String::from(
 				"binary.notarize.macos.team_id is not set; notarytool needs \
 				 the team identifier",
 			))
 		})?;
 
-		let PasswordEnvironmentVariable = crate::Script::Release::Notarize::Setup::NonEmpty::Fn(
-			&Settings.PasswordEnvironmentVariable,
-		)
-		.ok_or_else(|| {
-			Enum::Refused(String::from(
-				"binary.notarize.macos.password_env is not set; name the \
+		let PasswordEnvironmentVariable =
+			crate::Script::Release::Notarize::Setup::NonEmpty::Fn(
+				&Settings.PasswordEnvironmentVariable,
+			)
+			.ok_or_else(|| {
+				Enum::Refused(String::from(
+					"binary.notarize.macos.password_env is not set; name the \
 					 environment variable that carries the Apple ID password",
-			))
-		})?;
+				))
+			})?;
 
 		let Password = std::env::var(PasswordEnvironmentVariable)
 			.ok()
@@ -202,11 +224,15 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> Type<()> {
 
 	let Bundle = Mountain.join("Target").join(Level).join("bundle/macos");
 
-	let App = M!(Take_Some_Or(crate::Script::Release::Notarize::Setup::Find::Fn(&Bundle)?, App, {
-		println!("notarize\tskipped\tno .app in {}", Bundle.display());
+	let App = M!(Take_Some_Or(
+		crate::Script::Release::Notarize::Setup::Find::Fn(&Bundle)?,
+		App,
+		{
+			println!("notarize\tskipped\tno .app in {}", Bundle.display());
 
-		return Ok(());
-	}));
+			return Ok(());
+		}
+	));
 
 	let Stem = App.file_stem().and_then(|Each| Each.to_str()).unwrap_or("App");
 
@@ -241,7 +267,13 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> Type<()> {
 
 	SubmitArgs.push("json".to_string());
 
-	let Submit = crate::Script::Release::Notarize::Execute::Run::Fn(LandRoot, "xcrun", &SubmitArgs, &Secrets, DryRun)?;
+	let Submit = crate::Script::Release::Notarize::Execute::Run::Fn(
+		LandRoot,
+		"xcrun",
+		&SubmitArgs,
+		&Secrets,
+		DryRun,
+	)?;
 
 	if !DryRun {
 		let Value:serde_json::Value =

@@ -6,13 +6,20 @@
 //!
 //! ## Limits
 //!
-//! - One leaf of `Inventory::Manifest`; the parent module owns the shared contract.
+//! - One leaf of `Inventory::Manifest`; the parent module owns the shared
+//!   contract.
 
 /// The version the workspace root declares for its members.
 pub fn Fn(LandRoot:&Path) -> Option<String> {
-	let Document = crate::Inventory::Manifest::Support::Read::Document::Fn(&LandRoot.join("Cargo.toml")).ok()?;
+	let Document = crate::Inventory::Manifest::Support::Read::Document::Fn(
+		&LandRoot.join("Cargo.toml"),
+	)
+	.ok()?;
 
-	let Workspace = crate::Inventory::Manifest::Support::Read::Found::Fn(&Document, "workspace")?;
+	let Workspace = crate::Inventory::Manifest::Support::Read::Found::Fn(
+		&Document,
+		"workspace",
+	)?;
 
 	let Package = match Workspace.get("package") {
 		Some(Item::Table(Each)) => Each,

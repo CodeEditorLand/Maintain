@@ -2,7 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - `Schema index`: declares `Allow`, `Classification`, `Family`, `Family_Manifest`, `Mapped`, `Outputs`, `Pending`.
+//! - `Schema index`: declares `Allow`, `Classification`, `Family`,
+//!   `Family_Manifest`, `Mapped`, `Outputs`, `Pending`.
 //!
 //! ## Limits
 //!

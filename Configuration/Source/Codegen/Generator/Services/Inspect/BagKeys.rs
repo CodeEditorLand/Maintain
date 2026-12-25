@@ -17,8 +17,11 @@
 pub fn Fn(Text:&str) -> Vec<String> {
 	let Allocator = oxc_allocator::Allocator::default();
 
-	let Parsed =
-		Syntactic::TypeScript::Parse::File::Fn(&Allocator, Text, "Services.d.ts");
+	let Parsed = Syntactic::TypeScript::Parse::File::Fn(
+		&Allocator,
+		Text,
+		"Services.d.ts",
+	);
 
 	if !Parsed.diagnostics.is_empty() {
 		return Vec::new();
@@ -52,15 +55,13 @@ pub fn Fn(Text:&str) -> Vec<String> {
 		}
 
 		for Signature in &Decl.body.body {
-			let Key = match Signature {
+			let Name = match match Signature {
 				TSSignature::TSPropertySignature(Signature) => &Signature.key,
 
 				TSSignature::TSMethodSignature(Signature) => &Signature.key,
 
 				_ => continue,
-			};
-
-			let Name = match Key {
+			} {
 				PropertyKey::StaticIdentifier(ID) => ID.name.to_string(),
 
 				PropertyKey::StaticStringLiteral(Text) => {

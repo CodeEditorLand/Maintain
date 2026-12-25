@@ -12,8 +12,8 @@
 //!   labelled with one revision.
 //! - `Origin::Working::Struct`: a working-tree source labelled with a
 //!   caller-asserted revision.
-//! - `Origin::Git::Struct`: a source pinned to a 40-character commit ID in a Git
-//!   repository.
+//! - `Origin::Git::Struct`: a source pinned to a 40-character commit ID in a
+//!   Git repository.
 //! - `MUST` record `Evidence` for every declaration and member: source SHA-256,
 //!   byte range, line range and span SHA-256.
 //! - `MUST` return parse diagnostics instead of a partial report (mechanism:

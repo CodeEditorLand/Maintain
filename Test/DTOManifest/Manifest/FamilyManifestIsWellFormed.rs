@@ -5,7 +5,8 @@
 fn Fn() {
 	let Root = crate::Support::RepoRoot::Fn();
 
-	let Manifest = DTO::Derive::Read::Read_Families::Fn(&Root).expect("Common DTO manifest");
+	let Manifest = DTO::Derive::Read::Read_Families::Fn(&Root)
+		.expect("Common DTO manifest");
 
 	assert_eq!(Manifest.Schema, 1, "family manifest schema");
 

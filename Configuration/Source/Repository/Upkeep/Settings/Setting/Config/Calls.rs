@@ -2,8 +2,20 @@
 
 /// The six calls one repository receives, in the order the shell issued them.
 pub(crate) const Const:[super::super::Model::Call::Struct; 6] = [
-	super::super::Model::Call::Struct { Field:&[], Method:"DELETE", Path:"branches/Current/protection" },
-	super::super::Model::Call::Struct { Field:&[], Method:"DELETE", Path:"branches/Previous/protection" },
+	super::super::Model::Call::Struct {
+		Field:&[],
+
+		Method:"DELETE",
+
+		Path:"branches/Current/protection",
+	},
+	super::super::Model::Call::Struct {
+		Field:&[],
+
+		Method:"DELETE",
+
+		Path:"branches/Previous/protection",
+	},
 	super::super::Model::Call::Struct {
 		Field:&[("access_level", "organization")],
 

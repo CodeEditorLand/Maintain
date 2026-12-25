@@ -24,9 +24,10 @@
 //! Because: a hand-kept manifest's comments, key order and multi-line tables
 //! must survive a version bump.
 //!
-//! Implementation detail: `Scan::Sections::Const`, `Scan::Quote::Const`, `Scan::Header::Fn`, `Scan::Dependency::Fn`,
-//! `Scan::Braces::Fn`, `Scan::Split::Fn`, `Scan::Key::Fn`, `Scan::Value::Fn`, `Scan::Quoted::Fn` and `Scan::Inline::Fn` are used by `Fn`
-//! alone.
+//! Implementation detail: `Scan::Sections::Const`, `Scan::Quote::Const`,
+//! `Scan::Header::Fn`, `Scan::Dependency::Fn`, `Scan::Braces::Fn`,
+//! `Scan::Split::Fn`, `Scan::Key::Fn`, `Scan::Value::Fn`, `Scan::Quoted::Fn`
+//! and `Scan::Inline::Fn` are used by `Fn` alone.
 
 pub mod Entry;
 
@@ -63,7 +64,8 @@ pub fn Fn(At:&Path) -> Type<File::Struct> {
 		let Trimmed = Line.trim();
 
 		if Open > 0 {
-			Open = (Open + crate::Manifest::Cargo::Scan::Braces::Fn(Trimmed)).max(0);
+			Open = (Open + crate::Manifest::Cargo::Scan::Braces::Fn(Trimmed))
+				.max(0);
 
 			continue;
 		}
@@ -78,11 +80,15 @@ pub fn Fn(At:&Path) -> Type<File::Struct> {
 			None => {},
 		}
 
-		if !crate::Manifest::Cargo::Scan::Dependency::Fn(&Section) || Trimmed.starts_with('#') {
+		if !crate::Manifest::Cargo::Scan::Dependency::Fn(&Section)
+			|| Trimmed.starts_with('#')
+		{
 			continue;
 		}
 
-		let Some((Name, Rest)) = crate::Manifest::Cargo::Scan::Split::Fn(Trimmed) else {
+		let Some((Name, Rest)) =
+			crate::Manifest::Cargo::Scan::Split::Fn(Trimmed)
+		else {
 			continue;
 		};
 

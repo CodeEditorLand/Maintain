@@ -21,13 +21,14 @@ pub(crate) fn Fn(Store:&Path, Rest:&str) -> Result<(), String> {
 		return Ok(());
 	}
 
-	let Each = M!(Let_Some(crate::Code::Lookup::One::Fn(Store, Name)?, Each, {
-		println!(
-			"hole: `{Name}` is not in the schema; cannot propose a feature"
-		);
+	let Each =
+		M!(Let_Some(crate::Code::Lookup::One::Fn(Store, Name)?, Each, {
+			println!(
+				"hole: `{Name}` is not in the schema; cannot propose a feature"
+			);
 
-		return Ok(());
-	}));
+			return Ok(());
+		}));
 
 	let Capabilities = M!(Store::Contract::Capability::Read(Store) |> Default);
 

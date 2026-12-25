@@ -44,7 +44,7 @@ pub(crate) fn Fn(Bundle:&Path) -> Type<Vec<PathBuf>> {
 				.unwrap_or("")
 				.to_ascii_lowercase();
 
-			let Wanted = match Subdirectory {
+			if match Subdirectory {
 				"macos" => Name.ends_with(".app.tar.gz"),
 
 				_ => {
@@ -52,9 +52,7 @@ pub(crate) fn Fn(Bundle:&Path) -> Type<Vec<PathBuf>> {
 						.iter()
 						.any(|Each| Each.eq_ignore_ascii_case(&Extension))
 				},
-			};
-
-			if Wanted {
+			} {
 				Files.push(At);
 			}
 		}

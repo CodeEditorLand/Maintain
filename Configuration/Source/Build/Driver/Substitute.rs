@@ -7,9 +7,10 @@
 //! - `Handler_For(&str) -> Option<Handler>`: resolves the six non-retire hooks
 //!   `resolve`, `contract`, `lower`, `wire`, `verify` and `settle`, or returns
 //!   `None`.
-//! - `Run(&[Store::Workflow::Step::Type], &Context) -> (Vec<Store::Workflow::Step::Type>,
-//!   Result<(), String>)`: folds the plan through `Store::Workflow::Procedure::Advance::Fn`
-//!   in order, marking `Ran` on `Ok` and `Refused` plus a stop on `Err`.
+//! - `Run(&[Store::Workflow::Step::Type], &Context) ->
+//!   (Vec<Store::Workflow::Step::Type>, Result<(), String>)`: folds the plan
+//!   through `Store::Workflow::Procedure::Advance::Fn` in order, marking `Ran`
+//!   on `Ok` and `Refused` plus a stop on `Err`.
 //! - `CLI(&str, bool) -> Result<(), crate::Runtime::Error::Enum>`: the
 //!   `Maintain Substitute --Service <ID@Module> [--DryRun]` entry point.
 //! - `MUST` a dry run print the plan and change nothing.
@@ -32,6 +33,9 @@
 //! `Procedure/Substitute` plan and refusal format.
 
 pub mod Contract;
+
 pub mod Hook;
+
 pub mod Render;
+
 pub mod Pipeline;

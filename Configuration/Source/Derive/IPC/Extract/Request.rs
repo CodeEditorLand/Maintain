@@ -6,7 +6,8 @@
 //!
 //! ## Limits
 //!
-//! - One leaf of `Derive::IPC::Extract`; the parent module owns the shared contract.
+//! - One leaf of `Derive::IPC::Extract`; the parent module owns the shared
+//!   contract.
 
 /// What one extraction is asked for.
 pub struct Struct<'a> {

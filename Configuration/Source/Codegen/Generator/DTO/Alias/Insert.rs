@@ -8,12 +8,7 @@
 /// Insert one alias at its module path.
 pub fn Fn(Node:&mut Struct, Path:&[String], Name:&str, Target:&str) {
 	if let Some((First, Rest)) = Path.split_first() {
-		Fn(
-			Node.Children.entry(First.clone()).or_default(),
-			Rest,
-			Name,
-			Target,
-		);
+		Fn(Node.Children.entry(First.clone()).or_default(), Rest, Name, Target);
 	} else {
 		Node.Aliases.insert(Name.to_string(), Target.to_string());
 	}

@@ -57,8 +57,10 @@ pub fn Fn(LandRoot:&Path, Paths:&[PathBuf]) -> Type<()> {
 
 	Pool::Blocking::Async::Fn(
 		{
-			let Eliminated:Vec<Vec<PathBuf>> =
-				Paths.chunks(crate::Format::Program::Rust::Batch::Const).map(|Each| Each.to_vec()).collect();
+			let Eliminated:Vec<Vec<PathBuf>> = Paths
+				.chunks(crate::Format::Program::Rust::Batch::Const)
+				.map(|Each| Each.to_vec())
+				.collect();
 
 			Eliminated
 		},

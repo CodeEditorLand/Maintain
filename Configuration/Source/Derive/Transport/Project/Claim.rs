@@ -13,8 +13,8 @@
 //!
 //! ## Limits
 //!
-//! - A claim is a routing pattern, not a transport row; `Derive::Transport::Fn::Fn`
-//!   classifies a pattern claim by kind.
+//! - A claim is a routing pattern, not a transport row;
+//!   `Derive::Transport::Fn::Fn` classifies a pattern claim by kind.
 //!
 //! Because: the effect claim table and the manifest resolve names through one
 //! normalised index instead of comparing raw spellings.

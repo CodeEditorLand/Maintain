@@ -6,7 +6,8 @@
 //!
 //! ## Limits
 //!
-//! - One leaf of `Derive::Implementation::Path::Routes`; the parent module owns the shared contract.
+//! - One leaf of `Derive::Implementation::Path::Routes`; the parent module owns
+//!   the shared contract.
 
 /// The generated Wind channel mirror.
 pub(crate) const Const:&str = "Element/Wind/Source/IPC/Channel.ts";

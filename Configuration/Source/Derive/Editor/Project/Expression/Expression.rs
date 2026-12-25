@@ -6,7 +6,8 @@
 //!
 //! ## Limits
 //!
-//! - One leaf of `Derive::Editor::Project::Expression`; the parent module owns the shared contract.
+//! - One leaf of `Derive::Editor::Project::Expression`; the parent module owns
+//!   the shared contract.
 
 /// One lowered expression.
 ///
@@ -248,18 +249,17 @@ pub enum Enum {
 
 use serde::{Deserialize, Serialize};
 
-use crate::Derive::Editor::Project::Model::Type::Struct as Type;
-
-use crate::Derive::Editor::Project::Model::Field::Struct as Field;
-
-use crate::Derive::Editor::Project::Model::Parameter::Struct as Parameter;
-
-use crate::Derive::Editor::Project::Model::RecordField::Struct as RecordField;
-
-use crate::Derive::Editor::Project::Expression::Arithmetic::Enum as Arithmetic;
-
-use crate::Derive::Editor::Project::Expression::Intrinsic::Enum as Intrinsic;
-
-use crate::Derive::Editor::Project::Expression::Comparison::Enum as Comparison;
-
-use crate::Derive::Editor::Project::Expression::Logic::Enum as Logic;
+use crate::Derive::Editor::Project::{
+	Expression::{
+		Arithmetic::Enum as Arithmetic,
+		Comparison::Enum as Comparison,
+		Intrinsic::Enum as Intrinsic,
+		Logic::Enum as Logic,
+	},
+	Model::{
+		Field::Struct as Field,
+		Parameter::Struct as Parameter,
+		RecordField::Struct as RecordField,
+		Type::Struct as Type,
+	},
+};

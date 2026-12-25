@@ -21,8 +21,8 @@
 //!   scripts.
 //! - `DryRun` does not query GitHub; it prints only the page size.
 //!
-//! Implementation detail: `PerPage::Const`, `Query::Const` and `Array::Fn` are used by `Fn`
-//! alone.
+//! Implementation detail: `PerPage::Const`, `Query::Const` and `Array::Fn` are
+//! used by `Fn` alone.
 
 mod PerPage;
 
@@ -38,7 +38,11 @@ mod Array;
 /// when `gh` cannot be started.
 pub fn Fn(LandRoot:&Path, Org:&str, DryRun:bool) -> Type<()> {
 	if DryRun {
-		println!("  fork\t{}\tper_page\t{}", Org, crate::Inventory::Fork::PerPage::Const);
+		println!(
+			"  fork\t{}\tper_page\t{}",
+			Org,
+			crate::Inventory::Fork::PerPage::Const
+		);
 
 		return Ok(());
 	}
@@ -50,12 +54,20 @@ pub fn Fn(LandRoot:&Path, Org:&str, DryRun:bool) -> Type<()> {
 	loop {
 		let Path = format!(
 			"orgs/{}/repos?type=forks&per_page={}&page={}",
-			Org, crate::Inventory::Fork::PerPage::Const, Page
+			Org,
+			crate::Inventory::Fork::PerPage::Const,
+			Page
 		);
 
 		let Done = Command::Run::Fn(
 			"gh",
-			&["api", "--paginate=false", &Path, "--jq", crate::Inventory::Fork::Query::Const],
+			&[
+				"api",
+				"--paginate=false",
+				&Path,
+				"--jq",
+				crate::Inventory::Fork::Query::Const,
+			],
 			LandRoot,
 		)?;
 

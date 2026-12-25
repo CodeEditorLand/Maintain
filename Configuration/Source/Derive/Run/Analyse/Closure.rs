@@ -6,7 +6,8 @@
 //!
 //! ## Limits
 //!
-//! - One leaf of `Derive::Run::Analyse`; the parent module owns the shared contract.
+//! - One leaf of `Derive::Run::Analyse`; the parent module owns the shared
+//!   contract.
 
 /// The dependency types one projection actually needs, transitively.
 ///
@@ -42,12 +43,21 @@ pub(crate) fn Fn(Primary:&[Type], Known:&[Type]) -> Vec<Type> {
 
 use bbtree::unsync::BBTreeSet;
 
-use crate::Derive::Editor::Extract;
-use crate::Derive::Editor::Project::Expression::Expression::Enum as Expression;
-use crate::Derive::Editor::Project::Contract::Fingerprint::Struct as Fingerprint;
-use crate::Derive::Editor::Project::Expression::Instruction::Enum as Instruction;
-use crate::Derive::Editor::Project::Contract::SourceIdentity::Struct as SourceIdentity;
-use crate::Derive::Editor::Project::Contract::Span::Struct as Span;
-use crate::Derive::Editor::Project::Model::Type::Struct as Type;
-
-use crate::Derive::Run::Analyse::Named::Fn as Named;
+use crate::Derive::{
+	Editor::{
+		Extract,
+		Project::{
+			Contract::{
+				Fingerprint::Struct as Fingerprint,
+				SourceIdentity::Struct as SourceIdentity,
+				Span::Struct as Span,
+			},
+			Expression::{
+				Expression::Enum as Expression,
+				Instruction::Enum as Instruction,
+			},
+			Model::Type::Struct as Type,
+		},
+	},
+	Run::Analyse::Named::Fn as Named,
+};

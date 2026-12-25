@@ -49,6 +49,4 @@ use Intake::{
 };
 
 use crate::Runtime::Error::Result::Type;
-
-use super::super::Contract::Error::Fn as Error;
-use super::Execute::Fn as Execute;
+use super::{super::Contract::Error::Fn as Error, Execute::Fn as Execute};

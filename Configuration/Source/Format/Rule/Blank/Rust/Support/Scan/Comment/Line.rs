@@ -6,7 +6,8 @@
 //!
 //! ## Limits
 //!
-//! - One leaf of `Format::Rule::Blank::Rust::Comment`; the parent module owns the shared contract.
+//! - One leaf of `Format::Rule::Blank::Rust::Comment`; the parent module owns
+//!   the shared contract.
 
 /// Whether `Line` is a comment or a comment continuation.
 pub fn Fn(Line:&str) -> bool {

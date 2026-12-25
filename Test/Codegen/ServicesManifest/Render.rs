@@ -2,7 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - `Schema index`: declares `Render_Produces_Module`, `TypeScript_Module_Renders_Typed_Declarations`.
+//! - `Schema index`: declares `Render_Produces_Module`,
+//!   `TypeScript_Module_Renders_Typed_Declarations`.
 //!
 //! ## Limits
 //!

@@ -6,7 +6,8 @@
 //!
 //! ## Limits
 //!
-//! - One leaf of `Gate::Generation::Model`; the parent module owns the shared contract.
+//! - One leaf of `Gate::Generation::Model`; the parent module owns the shared
+//!   contract.
 
 /// The generation ledger document.
 #[derive(Debug, Clone, Deserialize)]
@@ -22,7 +23,8 @@ pub struct Struct {
 
 	/// Report-mode overlap findings.
 	#[serde(default)]
-	pub Findings:Vec<crate::Gate::Generation::Model::Generation_Finding::Struct>,
+	pub Findings:
+		Vec<crate::Gate::Generation::Model::Generation_Finding::Struct>,
 
 	/// Output paths whose duplicate producer is allowlisted in report mode.
 	#[serde(default)]

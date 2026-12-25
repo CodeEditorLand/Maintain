@@ -36,5 +36,7 @@ use syn::{
 	visit::{self, Visit},
 };
 
-use crate::Support::VocabularyConstant::Fn as VocabularyConstant;
-use crate::Support::WalkTokens::Fn as WalkTokens;
+use crate::Support::{
+	VocabularyConstant::Fn as VocabularyConstant,
+	WalkTokens::Fn as WalkTokens,
+};

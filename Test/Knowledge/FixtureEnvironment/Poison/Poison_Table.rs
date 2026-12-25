@@ -9,7 +9,10 @@ fn Fn() {
 		return;
 	}
 
-	let Rows = Environment::Poison::Table::Poison_Table::Fn(&crate::Support::Store::Fn(), &crate::Support::Source::Fn());
+	let Rows = Environment::Poison::Table::Poison_Table::Fn(
+		&crate::Support::Store::Fn(),
+		&crate::Support::Source::Fn(),
+	);
 
 	assert!(!Rows.is_empty(), "the poison table has rows");
 

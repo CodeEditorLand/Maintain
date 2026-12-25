@@ -6,7 +6,8 @@
 //!
 //! ## Limits
 //!
-//! - One leaf of `Format::Rule::Keys`; the parent module owns the shared contract.
+//! - One leaf of `Format::Rule::Keys`; the parent module owns the shared
+//!   contract.
 
 /// Sort the keys of `json!({ ... })` maps in one Rust file.
 ///
@@ -14,7 +15,10 @@
 ///
 /// Returns `Err` when the file cannot be read or written.
 pub fn Fn(Target:&Target::Struct) -> Type<Outcome::Struct> {
-	crate::Format::Rule::Keys::Apply::Fn(Target, crate::Format::Rule::Keys::Transform::Fn)
+	crate::Format::Rule::Keys::Apply::Fn(
+		Target,
+		crate::Format::Rule::Keys::Transform::Fn,
+	)
 }
 
 use crate::{

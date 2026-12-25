@@ -17,8 +17,8 @@
 //! - Does not convert a lone `\r`; only the `\r\n` pair is replaced.
 //! - Spawns no program and does not depend on one being installed.
 //!
-//! Implementation detail: `Span::Const`, `Skipped` and `Binary::Fn` are the rule's own;
-//! the text normaliser is `Style::LineEnding::Normalise`.
+//! Implementation detail: `Span::Const`, `Skipped` and `Binary::Fn` are the
+//! rule's own; the text normaliser is `Style::LineEnding::Normalise`.
 
 mod Span;
 

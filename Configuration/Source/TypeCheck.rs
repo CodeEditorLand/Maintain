@@ -12,8 +12,8 @@
 //!   extensions (`ts`, `tsx`, `mts`, `cts`, `js`, `jsx`, `mjs`, `cjs`).
 //! - `Counts(<Source>, <Path>) -> Option<BBTreeMap<String, usize>>`: error
 //!   codes and their counts, or `None` when the checker cannot run; the
-//!   validator `Eliminate` and `Codegen::Output::Eliminated` hand to the `Eliminate`
-//!   library.
+//!   validator `Eliminate` and `Codegen::Output::Eliminated` hand to the
+//!   `Eliminate` library.
 //! - `Gate(<Label>, <Source>, <Path>) -> Result<(), String>`: the shared tsrs
 //!   type-check gate for generated TypeScript, re-exported from
 //!   `Syntactic::TypeScript::Validate`.
@@ -58,7 +58,7 @@ use std::path::Path;
 pub use Syntactic::TypeScript::Validate::{
 	Counts::Fn as Counts,
 	Diagnostic::Struct as Diagnostic,
-	Fn::Fn as Fn,
+	Fn::Fn,
 	Gate::Fn as Gate,
 	Report::Struct as Report,
 	Text::Fn as Text,

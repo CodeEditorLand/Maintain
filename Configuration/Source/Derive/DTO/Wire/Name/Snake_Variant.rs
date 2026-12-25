@@ -6,7 +6,8 @@
 //!
 //! ## Limits
 //!
-//! - One leaf of `Derive::DTO::Wire::Name`; the parent module owns the shared contract.
+//! - One leaf of `Derive::DTO::Wire::Name`; the parent module owns the shared
+//!   contract.
 
 /// The serde `snake_case` variant rule.
 pub(crate) fn Fn(Text:&str) -> String {

@@ -2,8 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(Base, One, Into)`: adds every file below `One` to `Into`, keyed by
-//!   its path relative to `Base` with `\\` normalised to `/`.
+//! - `Fn(Base, One, Into)`: adds every file below `One` to `Into`, keyed by its
+//!   path relative to `Base` with `\\` normalised to `/`.
 //!
 //! ## Limits
 //!

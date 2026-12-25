@@ -2,7 +2,9 @@
 //!
 //! ## Contract
 //!
-//! - `Schema index`: declares `Bytes`, `Plan`, `Projection`, `Receipt`, `Root`, `WriteArtifact`, `WriteFailedReceipt`, `WriteForeignReceipt`, `WriteLegacyReceipt`.
+//! - `Schema index`: declares `Bytes`, `Plan`, `Projection`, `Receipt`, `Root`,
+//!   `WriteArtifact`, `WriteFailedReceipt`, `WriteForeignReceipt`,
+//!   `WriteLegacyReceipt`.
 //!
 //! ## Limits
 //!

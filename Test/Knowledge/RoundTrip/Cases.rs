@@ -2,7 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - `Schema index`: declares `RoundTrip`, `reader_refuses_a_database_without_metadata`.
+//! - `Schema index`: declares `RoundTrip`,
+//!   `reader_refuses_a_database_without_metadata`.
 //!
 //! ## Limits
 //!

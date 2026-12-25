@@ -2,7 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - `Schema index`: declares `Binary_`, `Coerce`, `Combine`, `Construct`, `Promote`, `Record`, `Template_`, `Unary_`.
+//! - `Schema index`: declares `Binary_`, `Coerce`, `Combine`, `Construct`,
+//!   `Promote`, `Record`, `Template_`, `Unary_`.
 //!
 //! ## Limits
 //!

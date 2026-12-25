@@ -2,7 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - `Schema index`: declares `Case`, `Complete`, `Contract`, `Key`, `Record`, `Recorded`, `Text`, `Vector`, `Vectors`.
+//! - `Schema index`: declares `Case`, `Complete`, `Contract`, `Key`, `Record`,
+//!   `Recorded`, `Text`, `Vector`, `Vectors`.
 //!
 //! ## Limits
 //!

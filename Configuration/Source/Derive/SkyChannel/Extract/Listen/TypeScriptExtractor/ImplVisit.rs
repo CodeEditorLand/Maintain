@@ -32,6 +32,10 @@ impl crate::Derive::Editor::Parse::Visit::Trait<Vec<Listen::Struct>>
 	}
 }
 
-use crate::Derive::SkyChannel::Extract::Listen::TypeScriptCollector::Struct as TypeScriptCollector;
-use crate::Derive::SkyChannel::Extract::Listen::TypeScriptExtractor::Struct;
-use crate::Derive::SkyChannel::Project::Listen;
+use crate::Derive::SkyChannel::{
+	Extract::Listen::{
+		TypeScriptCollector::Struct as TypeScriptCollector,
+		TypeScriptExtractor::Struct,
+	},
+	Project::Listen,
+};

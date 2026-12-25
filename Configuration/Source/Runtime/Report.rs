@@ -46,7 +46,5 @@ pub mod Phase;
 pub mod Warn;
 
 pub use Detail::Fn as Detail;
-
 pub use Line::Fn as Line;
-
 pub use Warn::Fn as Warn;

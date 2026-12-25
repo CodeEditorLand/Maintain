@@ -6,7 +6,8 @@
 //!
 //! ## Limits
 //!
-//! - One leaf of `Derive::Editor::Lower::Contract`; the parent module owns the shared contract.
+//! - One leaf of `Derive::Editor::Lower::Contract`; the parent module owns the
+//!   shared contract.
 
 /// A literal's type is not fixed until its context is known.
 pub(crate) const Const:&str = "Number";

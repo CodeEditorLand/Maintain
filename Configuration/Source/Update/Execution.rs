@@ -2,9 +2,9 @@
 //!
 //! ## Contract
 //!
-//! - `Schema index`: declares `Apply` (carry out a plan, in order, once),
-//!   `Run` (the `Update` verb, one intent over the whole tree) and `Show`
-//!   (render a plan as the lines the verb prints).
+//! - `Schema index`: declares `Apply` (carry out a plan, in order, once), `Run`
+//!   (the `Update` verb, one intent over the whole tree) and `Show` (render a
+//!   plan as the lines the verb prints).
 //!
 //! ## Limits
 //!

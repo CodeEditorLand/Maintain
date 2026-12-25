@@ -44,8 +44,12 @@ pub(crate) fn Fn(
 	(false, Value)
 }
 
-use crate::Derive::Reverse::Sender::Patterns::Struct as Patterns;
-use crate::Derive::Reverse::Sender::Resolve::Is_Identifier::Fn as Is_Identifier;
-use crate::Derive::Reverse::Sender::Resolve::Normalize::Fn as Normalize;
-use crate::Derive::Reverse::Sender::Resolve::Resolve_Direct::Fn as Resolve_Direct;
-use crate::Derive::Reverse::Sender::Scan::Preceding_Assignment::Fn as Preceding_Assignment;
+use crate::Derive::Reverse::Sender::{
+	Patterns::Struct as Patterns,
+	Resolve::{
+		Is_Identifier::Fn as Is_Identifier,
+		Normalize::Fn as Normalize,
+		Resolve_Direct::Fn as Resolve_Direct,
+	},
+	Scan::Preceding_Assignment::Fn as Preceding_Assignment,
+};

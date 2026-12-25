@@ -8,13 +8,13 @@
 //!   empty-table label), `Tag` (the validator label) and `Tail` (the
 //!   `satisfies` type).
 //! - Declares the leaves: `Rows` (read one macro table), `Fn` (render one macro
-//!   table as a mirror through `Codegen::Engine::Table::Render::Fn`) and `Name` (one
-//!   variant's TS spelling).
+//!   table as a mirror through `Codegen::Engine::Table::Render::Fn`) and `Name`
+//!   (one variant's TS spelling).
 //! - `MUST` sort the pairs by wire name, then variant, so the mirror is
 //!   independent of declaration order (mechanism: `Fn::Fn`).
 //! - `MUST` read the table through the syntax-aware extractor, never a regex
-//!   over the file text (mechanism: the one `Derive::Channel::Extract::Fn::Fn` call
-//!   in `Rows::Fn`).
+//!   over the file text (mechanism: the one `Derive::Channel::Extract::Fn::Fn`
+//!   call in `Rows::Fn`).
 //! - `MUST NOT` write; the caller owns the dry-run and write decision
 //!   (mechanism: returns an `Artefact`).
 //!

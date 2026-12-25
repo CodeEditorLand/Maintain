@@ -4,7 +4,8 @@
 /// stream even though the file has no `syn::ExprMatch` for its arms.
 #[test]
 fn Fn() {
-	let Text = r#"
+	let File = syn::parse_file(
+		r#"
 		fn Route() {
 			Compositional::Trigger! {
 				Match: command.as_str(),
@@ -15,9 +16,9 @@ fn Fn() {
 				},
 			};
 		}
-	"#;
-
-	let File = syn::parse_file(Text).expect("the fixture must parse");
+	"#,
+	)
+	.expect("the fixture must parse");
 
 	let mut Visitor = Collector { Out:Extracted::default() };
 
@@ -42,5 +43,7 @@ use std::collections::BTreeSet;
 
 use syn::visit::Visit;
 
-use crate::Support::Collector::Struct as Collector;
-use crate::Support::Extracted::Struct as Extracted;
+use crate::Support::{
+	Collector::Struct as Collector,
+	Extracted::Struct as Extracted,
+};

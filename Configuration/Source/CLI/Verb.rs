@@ -17,9 +17,8 @@
 //!
 //! ## Limits
 //!
-//! - Does not dispatch or implement a verb;
-//!   `CLI::Run::Contract::Dispatch::Fn` matches this enum and the contexts own
-//!   the work.
+//! - Does not dispatch or implement a verb; `CLI::Run::Contract::Dispatch::Fn`
+//!   matches this enum and the contexts own the work.
 //! - Every long flag is PascalCase except `--By-Crate`, which carries a hyphen.
 //!
 //! Because: one enum means a verb cannot be added to the parser and
@@ -206,7 +205,12 @@ pub enum Enum {
 	#[command(name = "Format")]
 	Format {
 		/// The passes to run, or every pass when it is omitted.
-		#[arg(long = "Only", value_enum, value_delimiter = ',', alias = "only")]
+		#[arg(
+			long = "Only",
+			value_enum,
+			value_delimiter = ',',
+			alias = "only"
+		)]
 		Only:Option<Vec<crate::Format::Kind::Enum>>,
 
 		/// Print the per-pass target counts and change nothing.
@@ -321,7 +325,8 @@ pub enum Enum {
 		DryRun:bool,
 	},
 
-	/// Refresh the implementation-state ledger from the committed tables and facts.
+	/// Refresh the implementation-state ledger from the committed tables and
+	/// facts.
 	#[command(name = "Implementation")]
 	Implementation {
 		/// Print whether the ledger would change and write nothing.

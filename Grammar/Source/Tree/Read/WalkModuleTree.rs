@@ -3,12 +3,13 @@
 //! ## Contract
 //!
 //! - `Fn(Directory:&Path, Relative:&str, Family:&str, Node:&mut TreeDirectory,
-//!   Implemented:&mut Vec<String>, Watches:&mut Vec<String>) -> syn::Result<()>`:
-//!   recursively derive `Node` from the `.rs` files under `Directory`,
-//!   recording each implemented surface id and each absolute file watch. A
-//!   directory with a same-named `.rs` sibling is that file's child-module
-//!   directory (`Foo.rs` + `Foo/`), so the file owns the module/surface and the
-//!   directory is not scanned as a module or surface source.
+//!   Implemented:&mut Vec<String>, Watches:&mut Vec<String>) ->
+//!   syn::Result<()>`: recursively derive `Node` from the `.rs` files under
+//!   `Directory`, recording each implemented surface id and each absolute file
+//!   watch. A directory with a same-named `.rs` sibling is that file's
+//!   child-module directory (`Foo.rs` + `Foo/`), so the file owns the
+//!   module/surface and the directory is not scanned as a module or surface
+//!   source.
 //!
 //! ## Limits
 //!
@@ -130,13 +131,11 @@ pub(crate) fn Fn(
 		let Surface_Path =
 			Relative_File.strip_suffix(".rs").unwrap_or(&Relative_File);
 
-		let Surface = match Family.is_empty() {
+		Implemented.push(match Family.is_empty() {
 			true => Surface_Path.to_string(),
 
 			false => format!("{Family}/{Surface_Path}"),
-		};
-
-		Implemented.push(Surface);
+		});
 
 		Node.Leaves.push((Module.to_string(), Name));
 

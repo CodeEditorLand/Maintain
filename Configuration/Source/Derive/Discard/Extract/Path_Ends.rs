@@ -6,7 +6,8 @@
 //!
 //! ## Limits
 //!
-//! - One leaf of `Derive::Discard::Extract`; the parent module owns the shared contract.
+//! - One leaf of `Derive::Discard::Extract`; the parent module owns the shared
+//!   contract.
 
 /// Whether one path ends with the given segment tail.
 pub(crate) fn Fn(Path:&syn::Path, Tail:&[&str]) -> bool {

@@ -2,8 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - Declares the `Pulse` children of `Gate::Check::State`:
-//!   `Pulse_Watch_Span`, `Pulse_Ring`; each is read from `State/<Child>.rs`.
+//! - Declares the `Pulse` children of `Gate::Check::State`: `Pulse_Watch_Span`,
+//!   `Pulse_Ring`; each is read from `State/<Child>.rs`.
 //!
 //! ## Limits
 //!

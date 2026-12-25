@@ -3,9 +3,11 @@
 /// Assert the `settle` handler reports the profile digest, command and gate.
 #[test]
 fn Fn() {
-	let Handler = Infer::Pipeline::Handler_For::Fn("settle").expect("settle handler");
+	let Handler =
+		Infer::Pipeline::Handler_For::Fn("settle").expect("settle handler");
 
-	let Outcome = Handler(&crate::Support::Context::Fn()).expect("settle names its digest");
+	let Outcome = Handler(&crate::Support::Context::Fn())
+		.expect("settle names its digest");
 
 	assert_eq!(Outcome.Digest, Projective::File::Digest_Of::Fn("settle|Infer"));
 

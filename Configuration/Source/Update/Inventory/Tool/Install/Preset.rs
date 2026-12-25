@@ -2,7 +2,9 @@
 
 /// The installer this platform uses for one entry, or an empty string.
 pub(crate) fn Fn(Installers:&BBTreeMap<String, String>) -> &str {
-	match Installers.get(crate::Update::Inventory::Tool::Install::Platform::Fn()) {
+	match Installers
+		.get(crate::Update::Inventory::Tool::Install::Platform::Fn())
+	{
 		Some(Found) => Found.as_str(),
 
 		None => "",

@@ -70,5 +70,4 @@ impl Source for Struct {
 use walkdir::WalkDir;
 
 use crate::Oracle::Origin::Source::Trait as Source;
-
 use super::Struct;

@@ -6,7 +6,8 @@
 //!
 //! ## Limits
 //!
-//! - One leaf of `Derive::DTO::Raw`; the parent module owns the shared contract.
+//! - One leaf of `Derive::DTO::Raw`; the parent module owns the shared
+//!   contract.
 
 /// One parsed family before type resolution.
 #[derive(Debug, Clone)]
@@ -25,6 +26,7 @@ use std::{
 	path::{Path, PathBuf},
 };
 
-use crate::Derive::DTO::Manifest::Outputs::Struct as Outputs;
-
-use crate::Derive::DTO::Raw::Raw_Item::Struct as Raw_Item;
+use crate::Derive::DTO::{
+	Manifest::Outputs::Struct as Outputs,
+	Raw::Raw_Item::Struct as Raw_Item,
+};

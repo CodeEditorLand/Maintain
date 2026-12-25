@@ -28,7 +28,7 @@ fn Fn() {
 		"Machine::Entry::Module::Fn reports the tsrs diagnostic: {Error}"
 	);
 
-	let Good = Module {
+	Run_Module(&Module {
 		Sections:vec![Section::Declaration(Patch {
 			Name:"Good".to_string(),
 
@@ -44,9 +44,8 @@ fn Fn() {
 
 			Members:Vec::new(),
 		})],
-	};
-
-	Run_Module(&Good).expect("a well-typed module renders");
+	})
+	.expect("a well-typed module renders");
 }
 
 use Syntactic::TypeScript::{

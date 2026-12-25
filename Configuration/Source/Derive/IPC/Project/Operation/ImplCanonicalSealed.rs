@@ -2,8 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - `impl Identity::Canonical::sealed::Sealed for Struct`: marks the
-//!   operation record as canonicalisable.
+//! - `impl Identity::Canonical::sealed::Sealed for Struct`: marks the operation
+//!   record as canonicalisable.
 //!
 //! ## Limits
 //!

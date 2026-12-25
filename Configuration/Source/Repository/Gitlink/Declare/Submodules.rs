@@ -41,11 +41,18 @@ pub mod Load;
 pub fn Fn(
 	Target:&crate::Repository::Struct,
 ) -> Type<Vec<crate::Repository::Gitlink::Declare::Submodule::Struct>> {
-	let mut Found:Vec<crate::Repository::Gitlink::Declare::Submodule::Struct> = Vec::new();
+	let mut Found:Vec<crate::Repository::Gitlink::Declare::Submodule::Struct> =
+		Vec::new();
 
-	let Settings = M!(Let_Some(crate::Repository::Gitlink::Declare::Submodules::Load::Read::Fn(&Target.Path), Settings, {
-		return Ok(Found);
-	}));
+	let Settings = M!(Let_Some(
+		crate::Repository::Gitlink::Declare::Submodules::Load::Read::Fn(
+			&Target.Path
+		),
+		Settings,
+		{
+			return Ok(Found);
+		}
+	));
 
 	let mut Names:Vec<String> = Vec::new();
 

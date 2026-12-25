@@ -2,11 +2,13 @@
 //!
 //! ## Contract
 //!
-//! - `Fn`: The comment ranges of one Rust source, from the rust-analyzer `syntax`
+//! - `Fn`: The comment ranges of one Rust source, from the rust-analyzer
+//!   `syntax`
 //!
 //! ## Limits
 //!
-//! - One leaf of `Format::Rule::Keys`; the parent module owns the shared contract.
+//! - One leaf of `Format::Rule::Keys`; the parent module owns the shared
+//!   contract.
 
 /// The comment ranges of one Rust source, from the rust-analyzer `syntax`
 /// crate's lossless tree.

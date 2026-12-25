@@ -7,12 +7,9 @@ fn Fn() {
 	Gate("Valid", "export const Value: number = 1;\n", At)
 		.expect("a well-typed script passes the gate");
 
-	let Error = Gate(
-		"Invalid",
-		"export const Value: number = \"not a number\";\n",
-		At,
-	)
-	.expect_err("a type mismatch is refused");
+	let Error =
+		Gate("Invalid", "export const Value: number = \"not a number\";\n", At)
+			.expect_err("a type mismatch is refused");
 
 	assert!(
 		Error.contains("Invalid: tsrs type-check failed"),
@@ -29,9 +26,8 @@ fn Fn() {
 		"the refusal carries the one-based position: {Error}"
 	);
 
-	let Missing =
-		Gate("Missing", "export const Value: Missing = 1;\n", At)
-			.expect_err("an unknown type name is refused");
+	let Missing = Gate("Missing", "export const Value: Missing = 1;\n", At)
+		.expect_err("an unknown type name is refused");
 
 	assert!(
 		Missing.contains("TS2304"),

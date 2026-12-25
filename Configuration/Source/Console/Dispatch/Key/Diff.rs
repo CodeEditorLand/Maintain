@@ -67,12 +67,13 @@ pub(crate) fn Fn(
 				&[],
 			)?;
 
-			let Expected_Manifest = Store::Build::Manifest::Derive_From_Rails::Fn(
-				Composition,
-				&Fresh,
-				&Capabilities,
-				&Routes,
-			);
+			let Expected_Manifest =
+				Store::Build::Manifest::Derive_From_Rails::Fn(
+					Composition,
+					&Fresh,
+					&Capabilities,
+					&Routes,
+				);
 
 			match Manifests
 				.iter()

@@ -2,8 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - `impl Display for Enum`: formats each fault as `tree absent` or
-//!   `read failed`.
+//! - `impl Display for Enum`: formats each fault as `tree absent` or `read
+//!   failed`.
 //!
 //! ## Limits
 //!

@@ -23,7 +23,9 @@ pub(crate) fn Fn(
 		return Ok(());
 	}));
 
-	match Store::Foundation::Reference::Read(&Path)?.into_iter().find(|Each| Each.ID == *ID)
+	match Store::Foundation::Reference::Read(&Path)?
+		.into_iter()
+		.find(|Each| Each.ID == *ID)
 	{
 		Some(Each) => {
 			println!(

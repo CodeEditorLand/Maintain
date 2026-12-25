@@ -6,7 +6,8 @@ pub fn Fn(Prefixes:&[PathBuf]) -> String {
 
 	let Text = Base.to_string_lossy().into_owned();
 
-	let Parts = super::Augment::Fn(std::env::split_paths(&Base).collect(), Prefixes);
+	let Parts =
+		super::Augment::Fn(std::env::split_paths(&Base).collect(), Prefixes);
 
 	super::Join::Fn(&Parts, &Text)
 }

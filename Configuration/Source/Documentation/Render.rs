@@ -36,8 +36,8 @@
 //!   is removed before the build, so a renamed or deleted crate cannot leave a
 //!   page set behind that nothing regenerates.
 //!
-//! Implementation detail: `Build::Fn`, `Outcome::Struct`, `Split::Fn`, `Shown::Fn` and `Clean::Fn` are
-//! the five steps of that one pass.
+//! Implementation detail: `Build::Fn`, `Outcome::Struct`, `Split::Fn`,
+//! `Shown::Fn` and `Clean::Fn` are the five steps of that one pass.
 
 mod Within;
 
@@ -83,7 +83,9 @@ pub fn Fn(LandRoot:&Path, Targets:&[Scope::Struct], DryRun:bool) -> Type<()> {
 
 	let mut Done = Pool::Blocking::Within::Fn(
 		Elements,
-		Arc::new(move |Target:&Scope::Struct| crate::Documentation::Render::Build::Fn(&Root, Target)),
+		Arc::new(move |Target:&Scope::Struct| {
+			crate::Documentation::Render::Build::Fn(&Root, Target)
+		}),
 		crate::Documentation::Render::Within::Const,
 	)?;
 
@@ -93,7 +95,9 @@ pub fn Fn(LandRoot:&Path, Targets:&[Scope::Struct], DryRun:bool) -> Type<()> {
 
 			let mut Last = Pool::Blocking::Within::Fn(
 				vec![Target],
-				Arc::new(move |Target:&Scope::Struct| crate::Documentation::Render::Build::Fn(&Root, Target)),
+				Arc::new(move |Target:&Scope::Struct| {
+					crate::Documentation::Render::Build::Fn(&Root, Target)
+				}),
 				1,
 			)?;
 

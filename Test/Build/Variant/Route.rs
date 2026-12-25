@@ -2,7 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - `Schema index`: declares `ApplyShellCarriesLandRoute`, `CanonicalRouteAcceptsIDsAndPresets`, `RouteTableMatchesSkyShellTable`.
+//! - `Schema index`: declares `ApplyShellCarriesLandRoute`,
+//!   `CanonicalRouteAcceptsIDsAndPresets`, `RouteTableMatchesSkyShellTable`.
 //!
 //! ## Limits
 //!

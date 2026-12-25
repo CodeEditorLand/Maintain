@@ -12,9 +12,7 @@
 //!   contract.
 
 /// Expand one `ModuleTree!` declaration.
-pub(crate) fn Fn(
-	Decl:ModuleTreeDecl,
-) -> syn::Result<proc_macro2::TokenStream> {
+pub(crate) fn Fn(Decl:ModuleTreeDecl) -> syn::Result<proc_macro2::TokenStream> {
 	let Root = match std::env::var("CARGO_MANIFEST_DIR") {
 		Ok(Each) => std::path::PathBuf::from(Each),
 
@@ -168,9 +166,15 @@ pub(crate) fn Fn(
 use quote::quote;
 use syn::LitStr;
 
-use crate::Tree::Contract::ModuleTreeDecl::Struct as ModuleTreeDecl;
-use crate::Tree::Contract::TreeDirectory::Struct as TreeDirectory;
-use crate::Tree::Emit::EmitModuleTree::Fn as EmitModuleTree;
-use crate::Tree::Read::SameSurface::Fn as SameSurface;
-use crate::Tree::Read::SurfaceRows::Fn as SurfaceRows;
-use crate::Tree::Read::WalkModuleTree::Fn as WalkModuleTree;
+use crate::Tree::{
+	Contract::{
+		ModuleTreeDecl::Struct as ModuleTreeDecl,
+		TreeDirectory::Struct as TreeDirectory,
+	},
+	Emit::EmitModuleTree::Fn as EmitModuleTree,
+	Read::{
+		SameSurface::Fn as SameSurface,
+		SurfaceRows::Fn as SurfaceRows,
+		WalkModuleTree::Fn as WalkModuleTree,
+	},
+};

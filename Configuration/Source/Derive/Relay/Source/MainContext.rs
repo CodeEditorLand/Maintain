@@ -6,8 +6,8 @@
 //!
 //! ## Limits
 //!
-//! - One leaf of `Derive::Relay::Source`; the parent module owns the shared contract.
-
+//! - One leaf of `Derive::Relay::Source`; the parent module owns the shared
+//!   contract.
 
 /// The generated MainContext method index.
 pub struct Struct {

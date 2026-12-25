@@ -2,18 +2,16 @@
 //!
 //! ## Contract
 //!
-//! - `Fn`: Run every poison row over a scratch copy and report `(Name, Kind, Passed)`.
+//! - `Fn`: Run every poison row over a scratch copy and report `(Name, Kind,
+//!   Passed)`.
 //!
 //! ## Limits
 //!
-//! - One leaf of `Fixture::Environment::Poison::Table`; the parent module owns the shared contract.
+//! - One leaf of `Fixture::Environment::Poison::Table`; the parent module owns
+//!   the shared contract.
 
 /// Run every poison row over a scratch copy and report `(Name, Kind, Passed)`.
-pub fn Fn(
-	StorePath:&Path,
-
-	SourceRoot:&Path,
-) -> Vec<(String, String, bool)> {
+pub fn Fn(StorePath:&Path, SourceRoot:&Path) -> Vec<(String, String, bool)> {
 	if !StorePath.exists() {
 		return Vec::new();
 	}

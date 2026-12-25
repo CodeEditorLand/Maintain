@@ -2,9 +2,9 @@
 //!
 //! ## Contract
 //!
-//! - `Entry::Eval::Fn(Store:&Path, Line:&str, Watched:&mut usize) ->
-//!   Result<(), String>`: split `Line` on top-level `;` and evaluate each
-//!   segment against the store; `abilities` lists the registered forms.
+//! - `Entry::Eval::Fn(Store:&Path, Line:&str, Watched:&mut usize) -> Result<(),
+//!   String>`: split `Line` on top-level `;` and evaluate each segment against
+//!   the store; `abilities` lists the registered forms.
 //! - `MUST` split only on `;` outside quotes and brackets, so TypeScript
 //!   snippets keep their semicolons.
 //! - `MUST` resolve every form through the generated

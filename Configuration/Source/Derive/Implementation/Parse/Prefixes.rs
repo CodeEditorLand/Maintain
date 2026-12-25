@@ -6,16 +6,14 @@
 //!
 //! ## Limits
 //!
-//! - One leaf of `Derive::Implementation::Parse`; the parent module owns the shared contract.
-
+//! - One leaf of `Derive::Implementation::Parse`; the parent module owns the
+//!   shared contract.
 
 /// Every `starts_with("...")` prefix literal in a source text.
 pub(crate) fn Fn(Text:&str) -> BTreeSet<String> {
-	let Marker = "starts_with(\"";
-
 	let mut Out:BTreeSet<String> = BTreeSet::new();
 
-	for Part in Text.split(Marker).skip(1) {
+	for Part in Text.split("starts_with(\"").skip(1) {
 		if let Some(End) = Part.find('"') {
 			Out.insert(Part[..End].to_string());
 		}

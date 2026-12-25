@@ -18,7 +18,10 @@ pub(crate) fn Fn(
 		return Ok(());
 	}
 
-	let Version = Compositional::Environment::Manifest::Package_Boilerplate::Fn(Directives)?;
+	let Version =
+		Compositional::Environment::Manifest::Package_Boilerplate::Fn(
+			Directives,
+		)?;
 
 	Directives.Watch("tauri.conf.json");
 
@@ -49,11 +52,12 @@ pub(crate) fn Fn(
 
 	// The build-variant shape (`build.frontendDist`, `bundle.resources`) is
 	// NOT written into the tracked `tauri.conf.json`: the CLI `--config`
-	// override (`Build::Driver::CLI::Stage::TauriConfigOverride::Fn`, from `Build::Resolution::Host::Resolve::Fn`)
-	// carries it and Tauri hands the merged config to this build script and to
-	// `generate_context!` through `TAURI_CONFIG`. Writing it here made the
-	// tracked file churn with every variant and let a previous variant's
-	// resource map merge into the next build.
+	// override (`Build::Driver::CLI::Stage::TauriConfigOverride::Fn`, from
+	// `Build::Resolution::Host::Resolve::Fn`) carries it and Tauri hands the
+	// merged config to this build script and to `generate_context!` through
+	// `TAURI_CONFIG`. Writing it here made the tracked file churn with every
+	// variant and let a previous variant's resource map merge into the next
+	// build.
 
 	let Rendered = Tabular::Record::JSON::Encode::Tabbed::Fn(&Tauri)?;
 
@@ -74,22 +78,29 @@ pub(crate) fn Fn(
 	Ok(())
 }
 
-use std::fs::read_to_string;
+use std::{
+	fs::read_to_string,
+	path::{Path, PathBuf},
+};
+
 use serde::Serialize;
 use serde_json::Value;
-
-use std::path::{Path, PathBuf};
-
 use Compositional::Build::Build::Struct as Build;
 
 use self::Fn as Configure_Tauri;
-use crate::Build::Transaction::Mountain::Tauri::Materialize_Static_Application_At::Fn as Materialize_Static_Application_At;
-use crate::Build::Transaction::Mountain::Tauri::Prepare_Frontend::Fn as Prepare_Frontend;
-use crate::Build::Transaction::Mountain::Tauri::Copy_Or_Replace::Fn as Copy_Or_Replace;
-use crate::Build::Transaction::Mountain::Tauri::Ensure_Extensions_Manifest::Fn as Ensure_Extensions_Manifest;
-use crate::Build::Transaction::Mountain::Pipeline::SourceGeneratedRoot::Const as SourceGeneratedRoot;
-use crate::Build::Transaction::Mountain::Pipeline::Emit_Route_Features::Fn as Emit_Route_Features;
-use crate::Build::Transaction::Mountain::Pipeline::Generated::Fn as Generated;
-use crate::Build::Transaction::Mountain::Pipeline::Out::Fn as Out;
-use crate::Build::Transaction::Mountain::Pipeline::Require_Fact::Fn as Require_Fact;
-use crate::Build::Transaction::Mountain::Pipeline::Run::Fn as Run;
+use crate::Build::Transaction::Mountain::{
+	Pipeline::{
+		Emit_Route_Features::Fn as Emit_Route_Features,
+		Generated::Fn as Generated,
+		Out::Fn as Out,
+		Require_Fact::Fn as Require_Fact,
+		Run::Fn as Run,
+		SourceGeneratedRoot::Const as SourceGeneratedRoot,
+	},
+	Tauri::{
+		Copy_Or_Replace::Fn as Copy_Or_Replace,
+		Ensure_Extensions_Manifest::Fn as Ensure_Extensions_Manifest,
+		Materialize_Static_Application_At::Fn as Materialize_Static_Application_At,
+		Prepare_Frontend::Fn as Prepare_Frontend,
+	},
+};

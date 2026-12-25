@@ -28,7 +28,9 @@ pub(crate) fn Fn(Require:&Struct) -> Type<Vec<Status::Struct>> {
 	}
 
 	Pool::Ordered::Fn::Fn(&Probes, |(Name, Args, Why, Installers)| {
-		Ok(crate::Update::Inventory::Tool::Check::Probe::Fn(Name, Args, Why, Installers))
+		Ok(crate::Update::Inventory::Tool::Check::Probe::Fn(
+			Name, Args, Why, Installers,
+		))
 	})
 }
 

@@ -41,24 +41,23 @@ impl Enum {
 	/// The build resolver publishes `IconVariant`; profile builds that do not
 	/// pass through the flavour resolver fall back to the shell's default
 	/// flavour.
-	pub fn Of_Environment(Environment:&std::collections::HashMap<String, String>) -> Self {
+	pub fn Of_Environment(
+		Environment:&std::collections::HashMap<String, String>,
+	) -> Self {
 		if let Some(Key) = Environment.get("IconVariant") {
 			if let Some(Variant) = Self::From_Key(Key) {
 				return Variant;
 			}
 		}
 
-		let Shell = Environment
-			.get("Variant")
-			.map(String::as_str)
-			.unwrap_or("");
+		let Shell =
+			Environment.get("Variant").map(String::as_str).unwrap_or("");
 
-		let Pack = Environment
+		if Environment
 			.get("Pack")
 			.map(String::as_str)
-			.unwrap_or("");
-
-		if Pack.eq_ignore_ascii_case("workbench")
+			.unwrap_or("")
+			.eq_ignore_ascii_case("workbench")
 			|| Shell.starts_with("Bundled/")
 		{
 			return Self::Bundled;

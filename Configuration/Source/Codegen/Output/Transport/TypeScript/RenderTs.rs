@@ -75,11 +75,10 @@ pub fn Fn(Model:&Project::Model::Struct) -> Type<String> {
 
 	use Syntactic::TypeScript::Model::Value::Enum as Value;
 
-	crate::Codegen::Engine::Table::Validate::Fn(
-		"TransportManifest",
-		&Rendered,
-	)
+	crate::Codegen::Engine::Table::Validate::Fn("TransportManifest", &Rendered)
 }
 
-use crate::Derive::Transport::Project;
-use crate::Runtime::Error::{Enum, Result::Type};
+use crate::{
+	Derive::Transport::Project,
+	Runtime::Error::{Enum, Result::Type},
+};

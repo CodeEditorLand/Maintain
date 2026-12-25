@@ -42,17 +42,25 @@ pub struct Struct {
 }
 
 pub mod BackupSuffix;
+
 pub mod New;
+
 pub mod Path;
+
 pub mod Store;
+
 pub mod Disarm;
+
 pub mod Drop;
 
-use std::{
-	fs,
-	path::PathBuf,
-};
-use Evidential::Record::Word::Enum::Enum as Word;
-use crate::{Build::Contract::Error::Enum, Runtime::Report};
+use std::{fs, path::PathBuf};
 
-use crate::Build::Transaction::Guard::BackupSuffix::Const as BackupSuffix;
+use Evidential::Record::Word::Enum::Enum as Word;
+
+use crate::{
+	Build::{
+		Contract::Error::Enum,
+		Transaction::Guard::BackupSuffix::Const as BackupSuffix,
+	},
+	Runtime::Report,
+};

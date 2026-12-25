@@ -17,11 +17,7 @@
 ///
 /// Returns `Fault::Enum::Missing` when either root is not a directory, and
 /// `Fault::Enum::Read` when a directory or file cannot be read.
-pub fn Fn(
-	A:&Path,
-
-	B:&Path,
-) -> Result<Replay::Report::Struct, Fault::Enum> {
+pub fn Fn(A:&Path, B:&Path) -> Result<Replay::Report::Struct, Fault::Enum> {
 	Replay::Fn::Fn(A, B)
 }
 

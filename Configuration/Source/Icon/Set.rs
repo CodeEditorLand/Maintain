@@ -37,13 +37,18 @@ pub struct Report {
 /// Generate the platform set from the one Land-local SVG.
 pub fn Generate(
 	Source:&Path,
+
 	Variant:crate::Icon::Variant::Enum,
+
 	Output:&Path,
+
 	Prefix:&str,
+
 	Mode:Mode,
 ) -> Result<Report, String> {
-	let Source_Text = std::fs::read_to_string(Source)
-		.map_err(|Cause| format!("icon source {}: {Cause}", Source.display()))?;
+	let Source_Text = std::fs::read_to_string(Source).map_err(|Cause| {
+		format!("icon source {}: {Cause}", Source.display())
+	})?;
 
 	let Svg = crate::Icon::Svg::Render(&Source_Text, Variant)?;
 
@@ -68,32 +73,27 @@ pub fn Generate(
 		("Square284x284Logo.png", 284),
 		("Square310x310Logo.png", 310),
 	] {
-		let Raster = crate::Icon::Raster::Image(&Tree, Size)?;
-
-		Entries.push((Name.to_string(), crate::Icon::Raster::Png(&Raster)?));
+		Entries.push((
+			Name.to_string(),
+			crate::Icon::Raster::Png(&crate::Icon::Raster::Image(
+				&Tree, Size,
+			)?)?,
+		));
 	}
 
 	Entries.push((String::from("icon.ico"), crate::Icon::Raster::Ico(&Tree)?));
 
-	Entries.push((String::from("icon.icns"), crate::Icon::Raster::Icns(&Tree)?));
+	Entries
+		.push((String::from("icon.icns"), crate::Icon::Raster::Icns(&Tree)?));
 
-	let Files:Vec<String> = Entries
-		.iter()
-		.map(|(Name, _)| Name.clone())
-		.collect();
+	let Files:Vec<String> =
+		Entries.iter().map(|(Name, _)| Name.clone()).collect();
 
-	let Bundle:Vec<String> = [
-		"32x32.png",
-		"128x128.png",
-		"128x128@2x.png",
-		"icon.icns",
-		"icon.ico",
-	]
-	.iter()
-	.map(|Name| Prefixed(Prefix, Name))
-	.collect();
-
-	let Tray = Prefixed(Prefix, "icon.png");
+	let Bundle:Vec<String> =
+		["32x32.png", "128x128.png", "128x128@2x.png", "icon.icns", "icon.ico"]
+			.iter()
+			.map(|Name| Prefixed(Prefix, Name))
+			.collect();
 
 	let Set = Struct {
 		Variant,
@@ -104,14 +104,15 @@ pub fn Generate(
 
 		Bundle,
 
-		Tray,
+		Tray:Prefixed(Prefix, "icon.png"),
 	};
 
 	let mut Changed = Vec::new();
 
 	if Mode == Mode::Write {
-		std::fs::create_dir_all(Output)
-			.map_err(|Cause| format!("icon output {}: {Cause}", Output.display()))?;
+		std::fs::create_dir_all(Output).map_err(|Cause| {
+			format!("icon output {}: {Cause}", Output.display())
+		})?;
 	}
 
 	for (Name, Bytes) in &Entries {

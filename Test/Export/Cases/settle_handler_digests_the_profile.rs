@@ -5,8 +5,8 @@
 fn Fn() {
 	let Handler = Handler_For("settle").expect("settle handler");
 
-	let Outcome =
-		Handler(&crate::Support::Context::Fn()).expect("settle names its digest");
+	let Outcome = Handler(&crate::Support::Context::Fn())
+		.expect("settle names its digest");
 
 	assert_eq!(
 		Outcome.Digest,

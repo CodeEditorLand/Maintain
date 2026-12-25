@@ -6,8 +6,8 @@
 //!   Mountain DTO aliases of one family (`pub type` rows inside a module tree
 //!   mirroring the Mountain source paths) from `quote!` tokens through
 //!   `Store::Build::Emit::Render::Fn`.
-//! - `MUST` build the aliases from the `Classification.Mapped` rows, never
-//!   from a second DTO list.
+//! - `MUST` build the aliases from the `Classification.Mapped` rows, never from
+//!   a second DTO list.
 //! - Refuses a Common target path or quoted token that does not parse as
 //!   `Enum::Manifest`.
 //!
@@ -66,15 +66,14 @@ pub fn Fn(Project:&Project, Family:&Family_Model) -> Type<String> {
 
 	let Body = super::Alias::Tokens::Fn(&Root);
 
-	let Tokens = quote! { #Const #Body };
+	let Rendered = Store::Build::Emit::Render::Fn(quote! { #Const #Body })
+		.map_err(|Each| {
+			let mut Message = String::from("dto: ");
 
-	let Rendered = Store::Build::Emit::Render::Fn(Tokens).map_err(|Each| {
-		let mut Message = String::from("dto: ");
+			let _ = write!(Message, "{Each}");
 
-		let _ = write!(Message, "{Each}");
-
-		Enum::Manifest(Message)
-	})?;
+			Enum::Manifest(Message)
+		})?;
 
 	let mut Header = String::new();
 
@@ -112,8 +111,10 @@ use std::fmt::Write as _;
 
 use quote::quote;
 
-use crate::Derive::DTO::Model::{
-	Family_Model::Struct as Family_Model,
-	Project::Struct as Project,
+use crate::{
+	Derive::DTO::Model::{
+		Family_Model::Struct as Family_Model,
+		Project::Struct as Project,
+	},
+	Runtime::Error::{Enum, Result::Type},
 };
-use crate::Runtime::Error::{Enum, Result::Type};

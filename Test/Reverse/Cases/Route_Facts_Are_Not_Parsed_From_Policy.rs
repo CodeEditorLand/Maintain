@@ -4,7 +4,9 @@
 fn Fn() {
 	// The policy parser must ignore the generated RouteFacts section: replace
 	// it with an empty array and prove the authored policy still parses.
-	let Current = crate::Support::Read::Fn(&crate::Support::Root::Fn().join(crate::Config::PolicyPath::Const));
+	let Current = crate::Support::Read::Fn(
+		&crate::Support::Root::Fn().join(crate::Config::PolicyPath::Const),
+	);
 
 	let Start = Current
 		.find("export const RouteFacts")
@@ -40,11 +42,15 @@ fn Fn() {
 	);
 
 	// The derived rows are stable across two runs (deterministic scan).
-	let Rows = Reverse::Fn::Fn(&crate::Support::Root::Fn()).expect("reverse rows derive");
+	let Rows = Reverse::Fn::Fn(&crate::Support::Root::Fn())
+		.expect("reverse rows derive");
 
-	let Again = Reverse::Fn::Fn(&crate::Support::Root::Fn()).expect("reverse rows derive again");
-
-	assert_eq!(Rows, Again, "derivation is not deterministic");
+	assert_eq!(
+		Rows,
+		Reverse::Fn::Fn(&crate::Support::Root::Fn())
+			.expect("reverse rows derive again"),
+		"derivation is not deterministic"
+	);
 }
 
 use std::{
@@ -52,4 +58,7 @@ use std::{
 	path::{Path, PathBuf},
 };
 
-use LibraryMaintain::{Codegen::Generator::Reverse as ReverseCodegen, Derive::Reverse};
+use LibraryMaintain::{
+	Codegen::Generator::Reverse as ReverseCodegen,
+	Derive::Reverse,
+};

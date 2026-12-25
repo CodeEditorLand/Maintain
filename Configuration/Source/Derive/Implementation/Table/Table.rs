@@ -6,8 +6,8 @@
 //!
 //! ## Limits
 //!
-//! - One leaf of `Derive::Implementation::Table`; the parent module owns the shared contract.
-
+//! - One leaf of `Derive::Implementation::Table`; the parent module owns the
+//!   shared contract.
 
 /// Read a `const <Name>: &[Struct]` table into named string cells.
 pub(crate) fn Fn(

@@ -2,7 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - `Schema index`: declares `ExchangeGeneration`, `GenerationRegistry`, `LedgerPath`, `MountainDTO`.
+//! - `Schema index`: declares `ExchangeGeneration`, `GenerationRegistry`,
+//!   `LedgerPath`, `MountainDTO`.
 //!
 //! ## Limits
 //!

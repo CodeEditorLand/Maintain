@@ -6,7 +6,8 @@
 //!
 //! ## Limits
 //!
-//! - One leaf of `Derive::Diff::Extract::Read`; the parent module owns the shared contract.
+//! - One leaf of `Derive::Diff::Extract::Read`; the parent module owns the
+//!   shared contract.
 
 /// Record each member of the factory object.
 pub(crate) fn Fn(Properties:&[ast::ObjectPropertyKind<'_>], Out:&mut Found) {
@@ -45,9 +46,7 @@ pub(crate) fn Fn(Properties:&[ast::ObjectPropertyKind<'_>], Out:&mut Found) {
 
 use oxc_ast::ast;
 
-use crate::Derive::Diff::Project::Realization;
-use crate::Derive::Diff::Project::Receipt;
-
-use crate::Derive::Diff::Extract::Contract::Found::Struct as Found;
-
-use crate::Derive::Diff::Extract::Read::Form::Fn as Form;
+use crate::Derive::Diff::{
+	Extract::{Contract::Found::Struct as Found, Read::Form::Fn as Form},
+	Project::{Realization, Receipt},
+};

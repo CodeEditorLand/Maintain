@@ -3,7 +3,8 @@
 //! ## Contract
 //!
 //! - `Schema index`: declares the shared codegen children `All`, `Contract`,
-//!   `Emit`, `Reconcile`, `Run`, `Show`, `Table` and `Verb`; owns no definition.
+//!   `Emit`, `Reconcile`, `Run`, `Show`, `Table` and `Verb`; owns no
+//!   definition.
 //!
 //! ## Limits
 //!

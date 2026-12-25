@@ -8,8 +8,8 @@
 //! - `MUST` delegate the text transform to
 //!   `Style::Blank::TypeScript::Transform::Fn` so `dum Format` and the emitters
 //!   share one rule.
-//! - `MUST` skip a path under a `Runtime::Walk::Skip::Directory::Fn` directory, a
-//!   stem passing `Skip::GeneratedStem`, and a file that is not UTF-8
+//! - `MUST` skip a path under a `Runtime::Walk::Skip::Directory::Fn` directory,
+//!   a stem passing `Skip::GeneratedStem`, and a file that is not UTF-8
 //!   (mechanism: `Owned::Fn`, `Keep::Fn`, `std::str::from_utf8`).
 //! - `MUST` write the file only when `Transform` changed the text (mechanism:
 //!   `Done == Text`).

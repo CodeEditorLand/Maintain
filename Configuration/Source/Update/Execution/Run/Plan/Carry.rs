@@ -12,7 +12,9 @@ pub(crate) fn Fn(
 
 	DryRun:bool,
 ) -> Type<()> {
-	let Decided = crate::Update::Execution::Run::Plan::Build::Fn(LandRoot, Resolved, Ecosystem, Intent)?;
+	let Decided = crate::Update::Execution::Run::Plan::Build::Fn(
+		LandRoot, Resolved, Ecosystem, Intent,
+	)?;
 
 	Show::Fn(&Decided);
 

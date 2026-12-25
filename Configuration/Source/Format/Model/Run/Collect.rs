@@ -6,7 +6,8 @@
 //!
 //! ## Limits
 //!
-//! - One leaf of `Format::Model::Run`; the parent module owns the shared contract.
+//! - One leaf of `Format::Model::Run`; the parent module owns the shared
+//!   contract.
 
 /// The paths of one pass, in walk order.
 pub fn Fn(Targets:&[Target::Struct], Pass:Kind::Enum) -> Vec<PathBuf> {

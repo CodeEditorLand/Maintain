@@ -6,7 +6,8 @@
 //!
 //! ## Limits
 //!
-//! - One leaf of `Derive::Command::Extract`; the parent module owns the shared contract.
+//! - One leaf of `Derive::Command::Extract`; the parent module owns the shared
+//!   contract.
 
 /// The identifier an expression is, when it is a bare one.
 pub(crate) fn Fn(Expression:&ast::Expression<'_>) -> Option<String> {

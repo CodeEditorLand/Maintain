@@ -2,7 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - `Schema index`: declares `ChannelServer_Covered`, `Effect_Claims_Covered`, `Rest_Facts_Classified`, `Water_Vine_MainContext_Covered`.
+//! - `Schema index`: declares `ChannelServer_Covered`, `Effect_Claims_Covered`,
+//!   `Rest_Facts_Classified`, `Water_Vine_MainContext_Covered`.
 //!
 //! ## Limits
 //!

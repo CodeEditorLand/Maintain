@@ -6,7 +6,8 @@
 //!
 //! ## Limits
 //!
-//! - One leaf of `Gate::Generation::Discover`; the parent module owns the shared contract.
+//! - One leaf of `Gate::Generation::Discover`; the parent module owns the
+//!   shared contract.
 
 /// Resolve the Land root for one generation check.
 pub fn Fn() -> Result<PathBuf, String> {

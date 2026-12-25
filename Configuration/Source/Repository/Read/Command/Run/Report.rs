@@ -3,8 +3,8 @@
 //! ## Contract
 //!
 //! - `Schema index`: declares `Block` (one repository's report for one
-//!   operation), `Line` (one repository and the message its verb returned)
-//!   and `Show` (the status rendering of one repository).
+//!   operation), `Line` (one repository and the message its verb returned) and
+//!   `Show` (the status rendering of one repository).
 //!
 //! ## Limits
 //!

@@ -12,7 +12,8 @@
 //! ## Limits
 //!
 //! - Does not carry a secret: the identity is a name and the signing material
-//!   stays in the keychain; `Script::Release::Sign` consumes the block on macOS.
+//!   stays in the keychain; `Script::Release::Sign` consumes the block on
+//!   macOS.
 //! - Does not supply a default: an absent switch deserialises to `None`.
 
 /// The macOS signing settings.

@@ -2,7 +2,16 @@
 //!
 //! ## Contract
 //!
-//! - `Schema index`: declares `Artifact_Machine_Runs_Plan_Model_Render_Verify_Commit`, `AsConst_Satisfies_Declaration_Is_A_Value`, `AsConst_Satisfies_Model_Round_Trips`, `Commit_Is_A_Dry_Run_Effect_Without_Writing`, `Default_Export_Is_Patchable`, `Refuses_A_Schema_Collision`, `Refuses_A_Symbol_Collision`, `Refuses_A_Transition_Out_Of_Order`, `Replaces_Only_The_Generated_Initialiser`, `Round_Trips_Every_Value_Kind`, `Store_Generation_Machine_Advances_And_Validates_Effect`, `Table_Render_Parse_Render_Is_Byte_Equal`.
+//! - `Schema index`: declares
+//!   `Artifact_Machine_Runs_Plan_Model_Render_Verify_Commit`,
+//!   `AsConst_Satisfies_Declaration_Is_A_Value`,
+//!   `AsConst_Satisfies_Model_Round_Trips`,
+//!   `Commit_Is_A_Dry_Run_Effect_Without_Writing`,
+//!   `Default_Export_Is_Patchable`, `Refuses_A_Schema_Collision`,
+//!   `Refuses_A_Symbol_Collision`, `Refuses_A_Transition_Out_Of_Order`,
+//!   `Replaces_Only_The_Generated_Initialiser`, `Round_Trips_Every_Value_Kind`,
+//!   `Store_Generation_Machine_Advances_And_Validates_Effect`,
+//!   `Table_Render_Parse_Render_Is_Byte_Equal`.
 //!
 //! ## Limits
 //!

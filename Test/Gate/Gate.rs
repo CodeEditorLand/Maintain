@@ -2,7 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - `Schema index`: declares `Gate_Checks_All_Pass`, `MissingEffectClaimsFactIsRefused`.
+//! - `Schema index`: declares `Gate_Checks_All_Pass`,
+//!   `MissingEffectClaimsFactIsRefused`.
 //!
 //! ## Limits
 //!

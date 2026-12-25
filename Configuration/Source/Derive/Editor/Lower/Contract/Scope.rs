@@ -6,7 +6,8 @@
 //!
 //! ## Limits
 //!
-//! - One leaf of `Derive::Editor::Lower::Contract`; the parent module owns the shared contract.
+//! - One leaf of `Derive::Editor::Lower::Contract`; the parent module owns the
+//!   shared contract.
 
 /// The names one body may refer to, and the type of each.
 ///

@@ -6,8 +6,8 @@
 //!   read-only with integrity checking enabled on open.
 //! - `Each::Fn(&Type, Table) -> Result::Type<Vec<(String, Vec<u8>)>>`: reads
 //!   every key and bytes in a table.
-//! - `Read::Fn(&Type, Table, Key) -> Result::Type<Option<Vec<u8>>>`: returns one
-//!   record's bytes, or `None` when absent.
+//! - `Read::Fn(&Type, Table, Key) -> Result::Type<Option<Vec<u8>>>`: returns
+//!   one record's bytes, or `None` when absent.
 //! - `MUST NOT` expose any write or commit method (mechanism: type has only
 //!   read methods).
 //! - Refuses a missing or corrupt file when `open_read_only` fails (mechanism:

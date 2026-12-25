@@ -6,12 +6,11 @@
 //!
 //! ## Limits
 //!
-//! - One leaf of `Configuration::Profile::CLI::Present`; the parent module owns the shared contract.
+//! - One leaf of `Configuration::Profile::CLI::Present`; the parent module owns
+//!   the shared contract.
 
 /// Print the feature set of one workbench.
-pub fn Fn(
-	Found:&crate::Configuration::Workbench::Feature::Struct,
-) {
+pub fn Fn(Found:&crate::Configuration::Workbench::Feature::Struct) {
 	match &Found.Coverage {
 		Some(Coverage) => {
 			println!("  Coverage: {}", Coverage);

@@ -2,12 +2,10 @@
 
 #[test]
 fn Fn() {
-	let Source = "// header\nexport const RouteFacts: ReadonlyArray<{ readonly Key: string }> = [];\n\nexport const Authored = 1;\n";
-
 	let Patches =
 		[("RouteFacts".to_string(), Value::Array(vec![Row("Key", "$a")]))];
 
-	let Output = Run(Source, &Patches)
+	let Output = Run("// header\nexport const RouteFacts: ReadonlyArray<{ readonly Key: string }> = [];\n\nexport const Authored = 1;\n", &Patches)
 		.expect("the section renders through the TypeScript machine");
 
 	assert!(Output.contains("// header"), "the header survives");

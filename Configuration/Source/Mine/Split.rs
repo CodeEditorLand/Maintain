@@ -29,10 +29,11 @@ pub fn Fn(Store:&Path, Units:u32, Dir:&Path) -> Result<String, String> {
 		return Err(String::from("split needs a positive unit count"));
 	}
 
-	let Sessions:Vec<String> = M!(Store::Knowledge::Session::Read(Store) |> Default)
-		.into_iter()
-		.map(|Each| Each.ID)
-		.collect();
+	let Sessions:Vec<String> =
+		M!(Store::Knowledge::Session::Read(Store) |> Default)
+			.into_iter()
+			.map(|Each| Each.ID)
+			.collect();
 
 	let _ = Hosted::File::Ensure::Fn(Dir);
 
@@ -45,7 +46,8 @@ pub fn Fn(Store:&Path, Units:u32, Dir:&Path) -> Result<String, String> {
 	let mut Eval_Count = 0usize;
 
 	for ID in Sessions {
-		let Text = M!(Store::Knowledge::Turn::Export::Fn(Store, &ID) |> Default);
+		let Text =
+			M!(Store::Knowledge::Turn::Export::Fn(Store, &ID) |> Default);
 
 		if Text.is_empty() {
 			continue;

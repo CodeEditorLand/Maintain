@@ -10,6 +10,4 @@
 //! - One leaf of `Oracle::Support`; the parent module owns the shared contract.
 
 /// The lowercase hex SHA-256 of these bytes.
-pub(crate) fn Fn(Bytes:&[u8]) -> String {
-	Hosted::Digest::Bytes::Fn(Bytes)
-}
+pub(crate) fn Fn(Bytes:&[u8]) -> String { Hosted::Digest::Bytes::Fn(Bytes) }

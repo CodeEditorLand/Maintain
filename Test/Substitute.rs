@@ -2,18 +2,19 @@
 //!
 //! ## Contract
 //!
-//! - `Store::Workflow::Procedure::Plan::Fn(&Port, "Substitute", <Service>)`: derives one
-//!   `Pending` step per non-retire hook in port order: `resolve`, `contract`,
-//!   `lower`, `wire`, `verify`, `settle`.
-//! - `Substitute::Pipeline::Run::Fn(&Plan, &Context) -> (Vec<Store::Workflow::Step::Type>, Result<(),
-//!   String>)`: marks `resolve` `Ran` with command `Store::Contract::Service::Read` and
-//!   gate `service declared`, refuses `contract` when no store exists, and
-//!   leaves later steps `Pending`.
-//! - `Substitute::Pipeline::Handler_For::Fn(&str) -> Option<Handler>`: resolves each hook in
-//!   `Store::Workflow::Procedure::Substitute_Handlers::Const` to its handler, and returns `None`
-//!   for `retire` and an unknown hook. A one-step plan for each hook reaches
-//!   that handler through the runner and is marked `Ran` or `Refused`, never
-//!   refused as an unknown hook.
+//! - `Store::Workflow::Procedure::Plan::Fn(&Port, "Substitute", <Service>)`:
+//!   derives one `Pending` step per non-retire hook in port order: `resolve`,
+//!   `contract`, `lower`, `wire`, `verify`, `settle`.
+//! - `Substitute::Pipeline::Run::Fn(&Plan, &Context) ->
+//!   (Vec<Store::Workflow::Step::Type>, Result<(), String>)`: marks `resolve`
+//!   `Ran` with command `Store::Contract::Service::Read` and gate `service
+//!   declared`, refuses `contract` when no store exists, and leaves later steps
+//!   `Pending`.
+//! - `Substitute::Pipeline::Handler_For::Fn(&str) -> Option<Handler>`: resolves
+//!   each hook in `Store::Workflow::Procedure::Substitute_Handlers::Const` to
+//!   its handler, and returns `None` for `retire` and an unknown hook. A
+//!   one-step plan for each hook reaches that handler through the runner and is
+//!   marked `Ran` or `Refused`, never refused as an unknown hook.
 //! - `contract` renders `Target/Substitute/Contract.rs` from the boundary
 //!   schemas (a `pub trait` per schema, private members omitted, overloads
 //!   deduplicated, modifier names resolved) or, with no schema rows, from the
@@ -25,8 +26,8 @@
 //!   digests `settle|<Service>` with gate `Every_Settled_Step_Has_A_Receipt`;
 //!   `verify` reports `Store::Build::Check::Run::Fn` and `0 diagnostics`.
 //! - `MUST NOT` accept a hand-written plan: every case drives the real
-//!   `Store::Workflow::Procedure::Plan::Fn` and `Advance` (mechanism: `Planned` reads
-//!   `Store::Workflow::Port::Defaults`).
+//!   `Store::Workflow::Procedure::Plan::Fn` and `Advance` (mechanism: `Planned`
+//!   reads `Store::Workflow::Port::Defaults`).
 //! - Refuses a hook without a handler or an artefact render failure by its own
 //!   message (mechanism: `Result` asserted by message).
 //!

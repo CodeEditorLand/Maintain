@@ -28,5 +28,4 @@ pub struct Struct {
 
 use serde::{Deserialize, Serialize};
 
-use crate::Derive::Command::Project::Contribution;
-use crate::Derive::Command::Project::Registration;
+use crate::Derive::Command::Project::{Contribution, Registration};

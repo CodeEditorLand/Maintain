@@ -54,8 +54,9 @@ fn Fn() {
 	))
 	.expect("OpenDocument.rs is readable");
 
-	let Found = SkyChannel::Extract::Emit::Rust::Fn(&Open, "OpenDocument.rs", &Raw)
-		.expect("OpenDocument.rs parses");
+	let Found =
+		SkyChannel::Extract::Emit::Rust::Fn(&Open, "OpenDocument.rs", &Raw)
+			.expect("OpenDocument.rs parses");
 
 	assert!(
 		Found.iter().any(|Each| Each.Name == "sky://documents/open"),

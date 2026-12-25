@@ -30,10 +30,11 @@
 //!
 //! ## Limits
 //!
-//! - Does not own the `Merge::Relevant::Fn` variable predicate; `Build::Driver::CLI::Environment::Relevant::Fn` and
+//! - Does not own the `Merge::Relevant::Fn` variable predicate;
+//!   `Build::Driver::CLI::Environment::Relevant::Fn` and
 //!   `Run::Setup::CLI::Resolve::Relevant::Fn` pass their own.
-//! - Does not apply the build-only `Compiler=Rest` default; `Build::Driver::CLI` adds
-//!   it after `Merge::Dual::Fn`.
+//! - Does not apply the build-only `Compiler=Rest` default;
+//!   `Build::Driver::CLI` adds it after `Merge::Dual::Fn`.
 //! - Does not validate the workbench name unless `Check_Workbench` is true.
 //!
 //! Because: the build and run CLIs each carried their own copy of these
@@ -44,4 +45,3 @@ pub mod Merge;
 pub mod Present;
 
 pub mod Inspect;
-

@@ -2,7 +2,8 @@
 
 /// The inventory of this package.
 pub(crate) fn Fn() -> Inventory::Struct {
-	Inventory::Read::Fn(&crate::Support::Package::Fn()).expect("the inventory reads this package")
+	Inventory::Read::Fn(&crate::Support::Package::Fn())
+		.expect("the inventory reads this package")
 }
 
 use std::cell::RefCell;

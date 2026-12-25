@@ -7,8 +7,9 @@
 //!   tables.
 //! - `MUST` read the profiles from `Configuration::Load::Workspace`, never a
 //!   second list (mechanism: `Source::Load::Fn`).
-//! - `MUST` refuse a missing profile name for `Query::Show::Fn` and `Query::Validate::Fn` (mechanism:
-//!   `Enum::Refused` in `Query::Show::Fn` and `Query::Validate::Fn`).
+//! - `MUST` refuse a missing profile name for `Query::Show::Fn` and
+//!   `Query::Validate::Fn` (mechanism: `Enum::Refused` in `Query::Show::Fn` and
+//!   `Query::Validate::Fn`).
 //! - `MUST` refuse an unknown profile name (mechanism: `Enum::Refused` in
 //!   `Query::Show::Fn` and `Query::Validate::Fn`).
 //! - `MUST NOT` write: every action prints, so `<DryRun>` is unused.
@@ -17,11 +18,13 @@
 //!
 //! - Does not validate a profile's environment or features against the build;
 //!   it only checks that the name is declared.
-//! - Does not read `.vscode/land-config.json` for `Tables::Workbenches::Fn` or `Tables::Features::Fn`:
-//!   those two tables are static text.
+//! - Does not read `.vscode/land-config.json` for `Tables::Workbenches::Fn` or
+//!   `Tables::Features::Fn`: those two tables are static text.
 //!
-//! Implementation detail: `Source::Load::Fn`, `Query::List::Fn`, `Query::Show::Fn`, `Query::Validate::Fn`, `Tables::Workbenches::Fn`,
-//! `Tables::Features::Fn` and `Tables::Header::Fn` are the renderers `Fn` calls.
+//! Implementation detail: `Source::Load::Fn`, `Query::List::Fn`,
+//! `Query::Show::Fn`, `Query::Validate::Fn`, `Tables::Workbenches::Fn`,
+//! `Tables::Features::Fn` and `Tables::Header::Fn` are the renderers `Fn`
+//! calls.
 
 pub mod Query;
 
@@ -45,11 +48,17 @@ pub fn Fn(
 	_DryRun:bool,
 ) -> Type<()> {
 	match Chosen {
-		Action::Enum::List => crate::Script::Command::Profile::Query::List::Fn(LandRoot),
+		Action::Enum::List => {
+			crate::Script::Command::Profile::Query::List::Fn(LandRoot)
+		},
 
-		Action::Enum::Show => crate::Script::Command::Profile::Query::Show::Fn(LandRoot, Name),
+		Action::Enum::Show => {
+			crate::Script::Command::Profile::Query::Show::Fn(LandRoot, Name)
+		},
 
-		Action::Enum::Validate => crate::Script::Command::Profile::Query::Validate::Fn(LandRoot, Name),
+		Action::Enum::Validate => {
+			crate::Script::Command::Profile::Query::Validate::Fn(LandRoot, Name)
+		},
 
 		Action::Enum::Workbenches => {
 			crate::Script::Command::Profile::Tables::Workbenches::Fn();

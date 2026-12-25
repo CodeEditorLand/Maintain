@@ -8,7 +8,8 @@
 //!
 //! ## Limits
 //!
-//! - Owns one `CLI::Verb::Enum` arm; the dispatcher is `CLI::Run::Contract::Dispatch::Fn`.
+//! - Owns one `CLI::Verb::Enum` arm; the dispatcher is
+//!   `CLI::Run::Contract::Dispatch::Fn`.
 
 /// Plan, apply or inspect the dependency update of the tree.
 pub fn Fn(
@@ -40,8 +41,11 @@ pub fn Fn(
 		false => {},
 	}
 
-	let Operation =
-		M!(Take_Some_Or(Operation, Chosen, crate::Update::Contract::Verb::Enum::Apply));
+	let Operation = M!(Take_Some_Or(
+		Operation,
+		Chosen,
+		crate::Update::Contract::Verb::Enum::Apply
+	));
 
 	crate::Update::Execution::Run::Fn(
 		&LandRoot, &Resolved, Operation, Ecosystem, DryRun, Install,

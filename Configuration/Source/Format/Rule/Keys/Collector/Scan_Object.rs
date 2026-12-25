@@ -6,7 +6,8 @@
 //!
 //! ## Limits
 //!
-//! - One leaf of `Format::Rule::Keys::Collector`; the parent module owns the shared contract.
+//! - One leaf of `Format::Rule::Keys::Collector`; the parent module owns the
+//!   shared contract.
 
 impl<'a> Struct<'a> {
 	/// Split one brace group's tokens into `key: value` entries.
@@ -80,7 +81,9 @@ impl<'a> Struct<'a> {
 				},
 				self.Source,
 			) {
-				Some((Start, End)) => Entries.push(Entry::Struct { End, Key, Start }),
+				Some((Start, End)) => {
+					Entries.push(Entry::Struct { End, Key, Start })
+				},
 
 				None => return,
 			}

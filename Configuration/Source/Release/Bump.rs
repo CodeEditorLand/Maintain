@@ -60,6 +60,7 @@ pub fn Fn(LandRoot:&Path, Target:&str, Apply:bool) -> Type<Vec<Struct>> {
 	// sequential and in the same order.
 	let Pending:Vec<(PathBuf, String, DocumentMut, Struct)> = Pool::Ordered::Fn::Fn(
 		&Listed,
+
 		|Each:&String| -> Type<Option<(PathBuf, String, DocumentMut, Struct)>> {
 			let At = LandRoot.join(Each).join(crate::Release::Bump::Config::Manifest::Const);
 
@@ -69,7 +70,9 @@ pub fn Fn(LandRoot:&Path, Target:&str, Apply:bool) -> Type<Vec<Struct>> {
 
 			let Current = M!(Take_Some_Or(
 				crate::Release::Bump::Edit::Stamped::Fn(&mut Next, Target),
+
 				Current,
+
 				return Ok(None)
 			));
 
@@ -77,8 +80,11 @@ pub fn Fn(LandRoot:&Path, Target:&str, Apply:bool) -> Type<Vec<Struct>> {
 
 			Ok(Some((
 				At.clone(),
+
 				Text,
+
 				Next,
+
 				Struct { Name:Title, Path:At, Version:Current },
 			)))
 		},

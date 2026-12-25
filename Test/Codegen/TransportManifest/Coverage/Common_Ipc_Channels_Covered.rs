@@ -38,14 +38,15 @@ fn Fn() {
 			"{Wire} channel id"
 		);
 
-		let Channel = Model
-			.Channels
-			.iter()
-			.find(|Each| Each.ID.AsStr() == format!("IPC/{Prefix}"))
-			.unwrap_or_else(|| panic!("no IPC channel for {Prefix}"));
-
 		assert!(
-			Channel.Methods.iter().any(|Each| Each == Method),
+			Model
+				.Channels
+				.iter()
+				.find(|Each| Each.ID.AsStr() == format!("IPC/{Prefix}"))
+				.unwrap_or_else(|| panic!("no IPC channel for {Prefix}"))
+				.Methods
+				.iter()
+				.any(|Each| Each == Method),
 			"{Wire} method {Method} missing from IPC/{Prefix}"
 		);
 	}

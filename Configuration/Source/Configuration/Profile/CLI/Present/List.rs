@@ -6,7 +6,8 @@
 //!
 //! ## Limits
 //!
-//! - One leaf of `Configuration::Profile::CLI::Present`; the parent module owns the shared contract.
+//! - One leaf of `Configuration::Profile::CLI::Present`; the parent module owns
+//!   the shared contract.
 
 /// List every profile the configuration declares.
 pub fn Fn(

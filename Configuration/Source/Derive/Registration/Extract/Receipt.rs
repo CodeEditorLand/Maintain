@@ -29,6 +29,7 @@ pub fn Fn(Text:&str, Path:&str) -> Result<Receipt::Struct, Vec<String>> {
 	})
 }
 
-use crate::Derive::Editor::Parse;
-use crate::Derive::Registration::Extract::Extractor::Struct as Extractor;
-use crate::Derive::Registration::Project::Receipt;
+use crate::Derive::{
+	Editor::Parse,
+	Registration::{Extract::Extractor::Struct as Extractor, Project::Receipt},
+};

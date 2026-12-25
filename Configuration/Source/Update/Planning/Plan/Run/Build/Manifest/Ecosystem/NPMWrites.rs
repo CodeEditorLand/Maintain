@@ -14,7 +14,13 @@ pub(crate) fn Fn(
 		_ => None,
 	};
 
-	if crate::Update::Planning::Plan::Run::Build::Util::Record::Fn(Resolved, Target, "*", Package.is_some(), Out) {
+	if crate::Update::Planning::Plan::Run::Build::Util::Record::Fn(
+		Resolved,
+		Target,
+		"*",
+		Package.is_some(),
+		Out,
+	) {
 		return;
 	}
 
@@ -25,7 +31,13 @@ pub(crate) fn Fn(
 	// `ncu` writes the versions it resolves, so the only decision left
 	// here is which packages the policy refuses to let it move.
 	for Entry in NPM::Entry::List::Fn(&Package) {
-		crate::Update::Planning::Plan::Run::Build::Util::Record::Fn(Resolved, Target, &Entry.Name, true, Out);
+		crate::Update::Planning::Plan::Run::Build::Util::Record::Fn(
+			Resolved,
+			Target,
+			&Entry.Name,
+			true,
+			Out,
+		);
 	}
 }
 
@@ -40,7 +52,10 @@ use crate::{
 	Update::{
 		Contract::Ecosystem,
 		Planning::{
-			Plan::{Model::{Action, Intent, Note}, Struct},
+			Plan::{
+				Model::{Action, Intent, Note},
+				Struct,
+			},
 			Refuse,
 			Workspace,
 		},

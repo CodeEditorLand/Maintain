@@ -4,9 +4,9 @@
 //!
 //! - `Fn(Root:&Path, Pattern:&str, Options:&Options::Struct) ->
 //!   Result::Type<Stats::Struct>`: compile the matcher, collect the selected
-//!   files, run `File::Fn::Fn` on each over `Runtime::Pool::Ordered::Each::Fn`, print the
-//!   per-file `--Verbose` lines and dry-run previews in discovery order, and
-//!   return the summed totals.
+//!   files, run `File::Fn::Fn` on each over `Runtime::Pool::Ordered::Each::Fn`,
+//!   print the per-file `--Verbose` lines and dry-run previews in discovery
+//!   order, and return the summed totals.
 //! - `MUST` process every collected path and count it once (mechanism: `zip` of
 //!   `Files` with the pool results).
 //! - `MUST` report the first failure in discovery order (mechanism:
@@ -42,16 +42,17 @@ pub fn Fn(
 
 	let Files = super::Collect::Fn::Fn(Root, &Matcher);
 
-	let Done =
-		crate::Runtime::Pool::Ordered::Each::Fn(&Files, |FilePath:&std::path::PathBuf| {
-			super::File::Fn::Fn(FilePath, Options)
-		})?;
+	let Done = crate::Runtime::Pool::Ordered::Each::Fn(
+		&Files,
+		|FilePath:&std::path::PathBuf| super::File::Fn::Fn(FilePath, Options),
+	)?;
 
 	let mut Totals = crate::CLI::Eliminate::Stats::Struct::default();
 
 	for (FilePath, Each) in Files.iter().zip(Done) {
-		// `Pool::Ordered::Each::Fn` already unwrapped the per-file results: it returns the
-		// first failure in discovery order and the values otherwise.
+		// `Pool::Ordered::Each::Fn` already unwrapped the per-file results: it
+		// returns the first failure in discovery order and the values
+		// otherwise.
 		let (One, Preview) = Each;
 
 		match Options.Verbose && One.FilesModified > 0 {

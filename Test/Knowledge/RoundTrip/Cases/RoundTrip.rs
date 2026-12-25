@@ -23,13 +23,20 @@ fn Fn() {
 	let Bytes = serde_json::to_vec(&Each).expect("the record is serialisable");
 
 	assert_eq!(
-		Identity::Fn::Fn(Profile::Enum::Declared, &Each).Text().to_string().len(),
+		Identity::Fn::Fn(Profile::Enum::Declared, &Each)
+			.Text()
+			.to_string()
+			.len(),
 		64,
 		"a logical identity is a full SHA-256 digest"
 	);
 
 	Store
-		.Write(Table::Foundation::Identity::Metadata::Const, Table::Foundation::Identity::MetadataKey::Const, &Bytes)
+		.Write(
+			Table::Foundation::Identity::Metadata::Const,
+			Table::Foundation::Identity::MetadataKey::Const,
+			&Bytes,
+		)
 		.expect("the record is written");
 
 	drop(Store);
@@ -38,7 +45,10 @@ fn Fn() {
 
 	assert_eq!(
 		Store
-			.Read(Table::Foundation::Identity::Metadata::Const, Table::Foundation::Identity::MetadataKey::Const)
+			.Read(
+				Table::Foundation::Identity::Metadata::Const,
+				Table::Foundation::Identity::MetadataKey::Const
+			)
 			.expect("the record is read")
 			.expect("the record is present"),
 		Bytes

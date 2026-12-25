@@ -2,9 +2,9 @@
 //!
 //! ## Contract
 //!
-//! - Declares the `Reports` children of `Gate::Check::Contract`:
-//!   `Store_Emit`, `Report_Error_Line`, `Declarations`, `Composite_Pure`;
-//!   each is read from `Contract/<Child>.rs`.
+//! - Declares the `Reports` children of `Gate::Check::Contract`: `Store_Emit`,
+//!   `Report_Error_Line`, `Declarations`, `Composite_Pure`; each is read from
+//!   `Contract/<Child>.rs`.
 //!
 //! ## Limits
 //!

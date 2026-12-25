@@ -7,7 +7,4 @@ pub fn Fn(Subject:&str, Record:Word, Detail:&str) {
 	eprintln!("{}", Refused(Subject, Record, Detail));
 }
 
-use Evidential::Record::{
-	Refused::Fn as Refused,
-	Word::Enum::Enum as Word,
-};
+use Evidential::Record::{Refused::Fn as Refused, Word::Enum::Enum as Word};

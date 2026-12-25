@@ -2,7 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - `Schema index`: declares `BareNameReceiptIsLegacy`, `ForeignProjection`, `SameNameDifferentGenerationIsRefused`.
+//! - `Schema index`: declares `BareNameReceiptIsLegacy`, `ForeignProjection`,
+//!   `SameNameDifferentGenerationIsRefused`.
 //!
 //! ## Limits
 //!

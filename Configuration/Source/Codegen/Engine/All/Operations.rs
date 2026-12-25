@@ -6,7 +6,8 @@
 //!   pass runs: `Product`, `Identity`, `Sync`, `Contract`, `Tier`,
 //!   `SwallowRules`, `Reverse`, `Services`, `Transport` and `DTO`.
 //! - `MUST` keep the list in one place; `Build::Driver::Derive::Fn` and
-//!   `Gate::Check::Surface::Codegen_Check::Fn` both call this (mechanism: one `Const`).
+//!   `Gate::Check::Surface::Codegen_Check::Fn` both call this (mechanism: one
+//!   `Const`).
 //! - `MUST NOT` include `Reconcile`: it compares a Plan with an Export and
 //!   generates nothing (mechanism: the const omits it).
 

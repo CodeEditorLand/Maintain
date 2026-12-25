@@ -8,7 +8,10 @@ pub(crate) fn Fn(From:&Path, To:&Path) -> Type<()> {
 		for Each in fs::read_dir(From).map_err(Enum::IO)? {
 			let Entry = Each.map_err(Enum::IO)?;
 
-			crate::Script::Release::Sign::Support::Copy::CopyEach::Fn(&Entry.path(), &To.join(Entry.file_name()))?;
+			crate::Script::Release::Sign::Support::Copy::CopyEach::Fn(
+				&Entry.path(),
+				&To.join(Entry.file_name()),
+			)?;
 		}
 
 		return Ok(());

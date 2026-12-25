@@ -2,7 +2,11 @@
 //!
 //! ## Contract
 //!
-//! - `Schema index`: declares `every_infer_hook_has_a_handler_arm`, `plan_derives_one_pending_step_per_infer_hook_in_order`, `run_folds_scan_to_ran_and_refuses_parse_when_rest_fails`, `settle_handler_digests_the_profile`, `verify_handler_reports_zero_diagnostics_without_a_store`.
+//! - `Schema index`: declares `every_infer_hook_has_a_handler_arm`,
+//!   `plan_derives_one_pending_step_per_infer_hook_in_order`,
+//!   `run_folds_scan_to_ran_and_refuses_parse_when_rest_fails`,
+//!   `settle_handler_digests_the_profile`,
+//!   `verify_handler_reports_zero_diagnostics_without_a_store`.
 //!
 //! ## Limits
 //!

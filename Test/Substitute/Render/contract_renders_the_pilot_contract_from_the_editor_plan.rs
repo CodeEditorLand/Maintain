@@ -39,8 +39,8 @@ fn Fn() {
 
 	Fixture.Root = Root.clone();
 
-	let Handler =
-		Substitute::Pipeline::Handler_For::Fn("contract").expect("contract handler");
+	let Handler = Substitute::Pipeline::Handler_For::Fn("contract")
+		.expect("contract handler");
 
 	let Outcome = Handler(&Fixture).expect("renders the pilot contract");
 

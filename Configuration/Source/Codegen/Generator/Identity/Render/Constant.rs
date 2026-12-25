@@ -6,15 +6,7 @@
 //!   one documented `export const` declaration section.
 
 /// One documented `export const` declaration section.
-pub fn Fn(
-	Comment:&str,
-
-	Name:&str,
-
-	Type:Option<&str>,
-
-	Value:Value,
-) -> Section {
+pub fn Fn(Comment:&str, Name:&str, Type:Option<&str>, Value:Value) -> Section {
 	Section::Declaration(Patch {
 		Name:Name.to_string(),
 		Value,

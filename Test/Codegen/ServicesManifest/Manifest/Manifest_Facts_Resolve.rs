@@ -5,7 +5,8 @@
 fn Fn() {
 	let (Root, Manifest) = crate::Support::Load::Fn();
 
-	let (Services_Rows, Schemas) = Services::Facts::Fn(&Root).expect("fact rows");
+	let (Services_Rows, Schemas) =
+		Services::Facts::Fn(&Root).expect("fact rows");
 
 	assert!(!Services_Rows.is_empty(), "services fact tree is non-empty");
 

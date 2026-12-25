@@ -2,20 +2,21 @@
 //!
 //! ## Contract
 //!
-//! - `Rows::Fn(LandRoot:&Path, Emitted:&[Channel::Struct]) -> Type<Vec<Row::Struct>>`:
-//!   resolve the authored channel-event policy bindings against the Sky event
-//!   table (`SkyEvent.rs` variant → wire), the channel registry (`Channel.rs`
-//!   channels plus `Route` aliases/predicates) and the Mountain `sky://` emit
-//!   set, returning one row per binding.
-//! - `Fn::Fn(LandRoot:&Path, Emitted:&[Channel::Struct]) -> Type<Artefact::Struct>`: render
+//! - `Rows::Fn(LandRoot:&Path, Emitted:&[Channel::Struct]) ->
+//!   Type<Vec<Row::Struct>>`: resolve the authored channel-event policy
+//!   bindings against the Sky event table (`SkyEvent.rs` variant → wire), the
+//!   channel registry (`Channel.rs` channels plus `Route` aliases/predicates)
+//!   and the Mountain `sky://` emit set, returning one row per binding.
+//! - `Fn::Fn(LandRoot:&Path, Emitted:&[Channel::Struct]) ->
+//!   Type<Artefact::Struct>`: render
 //!   `Element/Wind/Source/IPC/Generated/ChannelEvent.ts` from `Rows`.
 //! - `MUST` resolve every wire from the `DefineSkyEvents` table through
-//!   `Derive::Channel::Extract::Fn::Fn`, never from a literal or a regex over the
-//!   file text (mechanism: the `Mirror::Rows::Fn` call).
+//!   `Derive::Channel::Extract::Fn::Fn`, never from a literal or a regex over
+//!   the file text (mechanism: the `Mirror::Rows::Fn` call).
 //! - `MUST` render through the sibling `ChannelEvent.ts` skeleton and the
 //!   TypeScript `Syntactic::TypeScript::Machine`: the nested `ChannelEventRows`
-//!   object is composed as a `Model::Value::Enum::Object` and patched at its OXC span
-//!   (mechanism: one `Machine::Entry::Run::Fn` call).
+//!   object is composed as a `Model::Value::Enum::Object` and patched at its
+//!   OXC span (mechanism: one `Machine::Entry::Run::Fn` call).
 //! - `MUST` refuse a binding whose SkyEvent variant, channel name or emitted
 //!   wire is unknown, naming the binding (mechanism: the three checks in
 //!   `Rows::Fn`).
@@ -27,9 +28,11 @@
 //! ## Limits
 //!
 //! - The channel → event-method → SkyEvent-variant binding is authored policy
-//!   (`Bindings::Const`); only the wire, channel existence and emitter existence are
-//!   derived. No source carries the semantic method-to-event name.
-//! - Does not validate the TypeScript beyond `Codegen::Engine::Table::Validate`.
+//!   (`Bindings::Const`); only the wire, channel existence and emitter
+//!   existence are derived. No source carries the semantic method-to-event
+//!   name.
+//! - Does not validate the TypeScript beyond
+//!   `Codegen::Engine::Table::Validate`.
 //!
 //! Because: the wire spelling and the emitter check are derived facts, so a
 //! renamed Sky event or removed Mountain emit fails generation instead of

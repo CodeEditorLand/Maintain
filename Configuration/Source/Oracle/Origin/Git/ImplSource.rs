@@ -2,8 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - `impl Source for Git`: revision, origin, sorted blob paths and exact
-//!   bytes from the pinned commit.
+//! - `impl Source for Git`: revision, origin, sorted blob paths and exact bytes
+//!   from the pinned commit.
 //!
 //! ## Limits
 //!
@@ -25,7 +25,12 @@ impl Source for Struct {
 
 		let mut Out:Vec<String> = Vec::new();
 
-		crate::Oracle::Origin::Collect::Fn(&self.Repository, &Tree, "", &mut Out)?;
+		crate::Oracle::Origin::Collect::Fn(
+			&self.Repository,
+			&Tree,
+			"",
+			&mut Out,
+		)?;
 
 		Out.sort();
 
@@ -72,5 +77,4 @@ impl Source for Struct {
 }
 
 use crate::Oracle::Origin::Source::Trait as Source;
-
 use super::Struct;

@@ -23,7 +23,8 @@ pub(crate) fn Fn(
 		return Ok(());
 	}
 
-	let Rows = Store::Lifecycle::Transition::Derive::Candidates::Fn(&Path, Words[1])?;
+	let Rows =
+		Store::Lifecycle::Transition::Derive::Candidates::Fn(&Path, Words[1])?;
 
 	match Rows
 		.into_iter()

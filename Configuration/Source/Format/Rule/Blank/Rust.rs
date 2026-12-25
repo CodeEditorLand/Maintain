@@ -8,13 +8,13 @@
 //! - `Transform(Source:&str) -> String`: the source with a blank line after
 //!   every boundary that earns one.
 //! - `MUST` leave a line inside a multi-line string, a raw string, a character
-//!   literal or a block comment as written (mechanism: `Mid::Struct`, `Scan::String`,
-//!   `Scan::Block`).
-//! - `MUST` skip a path under a `Runtime::Walk::Skip::Directory::Fn` directory, a
-//!   file that is not UTF-8 and a file the walk cannot read (mechanism: `Keep::Fn`,
-//!   `std::str::from_utf8`, `match`).
-//! - `MUST` write the file only when `Transform::Fn` changed the text (mechanism:
-//!   `Done == Text`).
+//!   literal or a block comment as written (mechanism: `Mid::Struct`,
+//!   `Scan::String`, `Scan::Block`).
+//! - `MUST` skip a path under a `Runtime::Walk::Skip::Directory::Fn` directory,
+//!   a file that is not UTF-8 and a file the walk cannot read (mechanism:
+//!   `Keep::Fn`, `std::str::from_utf8`, `match`).
+//! - `MUST` write the file only when `Transform::Fn` changed the text
+//!   (mechanism: `Done == Text`).
 //! - `MUST` fence attribute lists, `use` blocks, macro brace bodies, module
 //!   openers and comment lines so none of them earns a blank line, and `MUST`
 //!   treat a `local` preamble as a statement ending in `;` so the blank after
@@ -24,15 +24,15 @@
 //! ## Limits
 //!
 //! - Scans line by line; a string, raw string or block comment spanning lines
-//!   is tracked through `Mid::Struct`, but nested block comments are not counted, so
-//!   the first `*/` closes the comment.
+//!   is tracked through `Mid::Struct`, but nested block comments are not
+//!   counted, so the first `*/` closes the comment.
 //! - Does not decide whether the file is generated; `Tree` asks `Generated`
 //!   before a target reaches this pass.
 //!
-//! Implementation detail: `OpenBraceMaxDepth::Const`, `Mid::Struct`, `Read::Fn`,
-//! `Keep::Fn`, `Attribute`, `Use`, `Local`, `Macro`, `Module`, `Comment`,
-//! `Changed`, `Unchanged` and `Skipped` are the module's own, used only by
-//! `Fn` and `Transform::Fn`.
+//! Implementation detail: `OpenBraceMaxDepth::Const`, `Mid::Struct`,
+//! `Read::Fn`, `Keep::Fn`, `Attribute`, `Use`, `Local`, `Macro`, `Module`,
+//! `Comment`, `Changed`, `Unchanged` and `Skipped` are the module's own, used
+//! only by `Fn` and `Transform::Fn`.
 
 mod Support;
 
@@ -44,7 +44,8 @@ pub mod Transform;
 ///
 /// Returns `Err` when the file cannot be read or written.
 pub fn Fn(Target:&Target::Struct) -> Type<Outcome::Struct> {
-	if !crate::Format::Rule::Blank::Rust::Support::Rule::Keep::Fn(&Target.Path) {
+	if !crate::Format::Rule::Blank::Rust::Support::Rule::Keep::Fn(&Target.Path)
+	{
 		return Ok(Outcome::Struct::Skipped(Target));
 	}
 
@@ -75,8 +76,8 @@ use std::{
 
 use crate::{
 	Format::{
-		Rule::Blank::{Insert, Scan, State, Step},
 		Outcome,
+		Rule::Blank::{Insert, Scan, State, Step},
 		Target,
 	},
 	Runtime::Error::Result::Type,

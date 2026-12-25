@@ -2,8 +2,6 @@
 
 #[test]
 fn Fn() {
-	let Source = "interface Row { Name: string }\n\nexport const Rows = [] as const satisfies readonly Row[];\n";
-
 	let Patches = [(
 		"Rows".to_string(),
 		Value::Satisfies(
@@ -14,7 +12,7 @@ fn Fn() {
 		),
 	)];
 
-	let Output = Run(Source, &Patches)
+	let Output = Run("interface Row { Name: string }\n\nexport const Rows = [] as const satisfies readonly Row[];\n", &Patches)
 		.expect("the array as const satisfies round-trips");
 
 	assert!(
@@ -27,8 +25,7 @@ fn Fn() {
 		"the readonly array tail is rendered: {Output}"
 	);
 
-	let Again =
-		Run(&Output, &Patches).expect("the rendered value re-renders");
+	let Again = Run(&Output, &Patches).expect("the rendered value re-renders");
 
 	assert_eq!(Output, Again, "model round-trip is byte-equal");
 }

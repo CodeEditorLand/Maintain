@@ -92,10 +92,7 @@ where
 	}
 }
 
-use std::{
-	path::PathBuf,
-	sync::atomic::Ordering,
-};
+use std::{path::PathBuf, sync::atomic::Ordering};
 
 use crossbeam_deque::Worker;
 

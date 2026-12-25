@@ -34,9 +34,7 @@ impl Struct {
 				r"(?:Forward::Request_Method_With_Handle|Forward::Request_Method|Hierarchy::Request)(?:::Fn)?\s*\(",
 			)?,
 
-			Resolve:Build(
-				r"Resolve::Fn(?:::Fn)?\s*\(",
-			)?,
+			Resolve:Build(r"Resolve::Fn(?:::Fn)?\s*\(")?,
 
 			Format:Build(r"format!")?,
 
@@ -59,5 +57,7 @@ impl Struct {
 
 use regex::Regex;
 
-use crate::Derive::Reverse::Sender::Patterns::Struct;
-use crate::Runtime::Error::{Enum, Result::Type};
+use crate::{
+	Derive::Reverse::Sender::Patterns::Struct,
+	Runtime::Error::{Enum, Result::Type},
+};

@@ -5,10 +5,13 @@
 /// missing candidates rather than silently presented as full coverage.
 #[test]
 fn Fn() {
-	let Text = crate::Support::Pinned::Fn("vs/workbench/api/common/extHost.common.services.ts");
+	let Text = crate::Support::Pinned::Fn(
+		"vs/workbench/api/common/extHost.common.services.ts",
+	);
 
-	let Records = RegistrationExtract::Fn::Fn(&Text, "extHost.common.services.ts")
-		.expect("the registrations are extracted");
+	let Records =
+		RegistrationExtract::Fn::Fn(&Text, "extHost.common.services.ts")
+			.expect("the registrations are extracted");
 
 	assert!(
 		Records.iter().any(|Each| {
@@ -33,8 +36,11 @@ fn Fn() {
 			.expect("the pass is counted");
 
 	assert!(Receipt.Recognized >= 30);
+
 	assert_eq!(Receipt.Candidate, Receipt.Recognized);
+
 	assert_eq!(Receipt.Unsupported, 0);
+
 	assert!(Records.iter().all(|Each| Each.Kind == "Singleton"));
 
 	let Server = crate::Support::Pinned::Fn("vs/server/node/serverServices.ts");

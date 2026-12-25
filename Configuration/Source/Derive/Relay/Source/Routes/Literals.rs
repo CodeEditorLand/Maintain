@@ -6,7 +6,8 @@
 //!
 //! ## Limits
 //!
-//! - One leaf of `Derive::Relay::Source::Routes`; the parent module owns the shared contract.
+//! - One leaf of `Derive::Relay::Source::Routes`; the parent module owns the
+//!   shared contract.
 
 /// Collect every string literal of one expression.
 pub(crate) struct Struct(pub(crate) BTreeSet<String>);

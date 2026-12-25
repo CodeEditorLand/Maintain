@@ -41,8 +41,12 @@ pub(crate) fn Fn(Sheet:&Sheet, Signature:&TSPropertySignature) -> Member {
 use oxc_ast::ast::{PropertyKey, TSPropertySignature};
 use oxc_span::GetSpan;
 
-use crate::Oracle::Module::Sheet::Struct as Sheet;
-use crate::Oracle::Record::Coverage::Enum as Coverage;
-use crate::Oracle::Record::Member::Struct as Member;
-use crate::Oracle::Record::MemberKind::Enum as MemberKind;
-use crate::Oracle::Support::Slice::Fn as Slice;
+use crate::Oracle::{
+	Module::Sheet::Struct as Sheet,
+	Record::{
+		Coverage::Enum as Coverage,
+		Member::Struct as Member,
+		MemberKind::Enum as MemberKind,
+	},
+	Support::Slice::Fn as Slice,
+};

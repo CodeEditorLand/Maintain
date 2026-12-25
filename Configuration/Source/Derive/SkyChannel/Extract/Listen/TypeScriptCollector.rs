@@ -24,5 +24,4 @@ pub(crate) struct Struct<'a> {
 #[path = "TypeScriptCollector/ImplVisit.rs"]
 pub mod ImplVisit;
 
-use crate::Derive::Channel::Project::Event;
-use crate::Derive::SkyChannel::Project::Listen;
+use crate::Derive::{Channel::Project::Event, SkyChannel::Project::Listen};

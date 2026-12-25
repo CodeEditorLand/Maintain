@@ -15,4 +15,3 @@ pub mod Check;
 pub mod Detect;
 
 pub mod Table;
-

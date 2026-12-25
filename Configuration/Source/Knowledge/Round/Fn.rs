@@ -11,50 +11,61 @@
 ///
 /// Returns an error string when opening or reading the store fails, when
 /// `Facts` cannot be read, or when ingesting or writing the clock fails.
-pub fn Fn(Store:&Path, Facts:Option<&Path>) -> Result<super::Outcome::Struct, String> {
+pub fn Fn(
+	Store:&Path,
+
+	Facts:Option<&Path>,
+) -> Result<super::Outcome::Struct, String> {
 	// The state before any round runs; each round is compared against the one
 	// before it, so "settled" means a round that produced no change - not a
 	// round that ran.
 	let Initial = super::State::Fn(Store)?;
 
-	let Result = Kernel::Fix::Run::Fn(Initial, super::Cap::Const as usize, |Previous, Pass| {
-		let Round = Pass as u64;
+	let Result = Kernel::Fix::Run::Fn(
+		Initial,
+		super::Cap::Const as usize,
+		|Previous, Pass| {
+			let Round = Pass as u64;
 
-		// The transition: ingest only when the input is new to this store.
-		match Facts {
-			Some(Facts) => {
-				let Now = super::Input::Fn(Some(Facts))?;
+			// The transition: ingest only when the input is new to this store.
+			match Facts {
+				Some(Facts) => {
+					let Now = super::Input::Fn(Some(Facts))?;
 
-				if super::Recorded::Fn(Store)?.as_deref() != Some(Now.as_str()) {
-					Ingest::Fn::Fn(Store, Facts)?;
-				}
-			},
-
-			None => {},
-		}
-
-		let Now = super::State::Fn(Store)?;
-
-		// The clock records the settled round only once the state stops moving.
-		if Now == *Previous {
-			super::Clock::Fn(
-				Store,
-				&Record::Clock::Type {
-					Input:super::Input::Fn(Facts)?,
-
-					Round,
-
-					Schema:Record::Clock::Schema::Const.to_string(),
-
-					Settled:Round,
-
-					State:Now.clone(),
+					if super::Recorded::Fn(Store)?.as_deref()
+						!= Some(Now.as_str())
+					{
+						Ingest::Fn::Fn(Store, Facts)?;
+					}
 				},
-			)?;
-		}
 
-		Ok(Now)
-	});
+				None => {},
+			}
+
+			let Now = super::State::Fn(Store)?;
+
+			// The clock records the settled round only once the state stops
+			// moving.
+			if Now == *Previous {
+				super::Clock::Fn(
+					Store,
+					&Record::Clock::Type {
+						Input:super::Input::Fn(Facts)?,
+
+						Round,
+
+						Schema:Record::Clock::Schema::Const.to_string(),
+
+						Settled:Round,
+
+						State:Now.clone(),
+					},
+				)?;
+			}
+
+			Ok(Now)
+		},
+	);
 
 	match Result {
 		Ok((Settled, Pass)) => {

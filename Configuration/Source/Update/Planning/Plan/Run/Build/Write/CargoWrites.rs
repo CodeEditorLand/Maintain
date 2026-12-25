@@ -13,7 +13,9 @@ pub(crate) fn Fn(
 	Out:&mut Struct,
 ) {
 	let File = M!(Take_Ok(Cargo::Fn(&Target.Path), File, _, {
-		crate::Update::Planning::Plan::Run::Build::Util::Record::Fn(Resolved, Target, "*", false, Out);
+		crate::Update::Planning::Plan::Run::Build::Util::Record::Fn(
+			Resolved, Target, "*", false, Out,
+		);
 
 		return;
 	}));
@@ -23,7 +25,13 @@ pub(crate) fn Fn(
 			continue;
 		}));
 
-		if crate::Update::Planning::Plan::Run::Build::Util::Record::Fn(Resolved, Target, &Entry.Name, true, Out) {
+		if crate::Update::Planning::Plan::Run::Build::Util::Record::Fn(
+			Resolved,
+			Target,
+			&Entry.Name,
+			true,
+			Out,
+		) {
 			// A vendored refusal lands here too, so the write is gated
 			// on the manifest sitting outside `Dependency/`, and on a
 			// mode whose tool actually rewrote the file.
@@ -52,7 +60,9 @@ pub(crate) fn Fn(
 			continue;
 		}
 
-		crate::Update::Planning::Plan::Run::Build::Write::Pin::Fn(Resolved, Target, Entry, Version, Locked, Rewrite, Out);
+		crate::Update::Planning::Plan::Run::Build::Write::Pin::Fn(
+			Resolved, Target, Entry, Version, Locked, Rewrite, Out,
+		);
 	}
 }
 
@@ -67,7 +77,10 @@ use crate::{
 	Update::{
 		Contract::Ecosystem,
 		Planning::{
-			Plan::{Model::{Action, Intent, Note}, Struct},
+			Plan::{
+				Model::{Action, Intent, Note},
+				Struct,
+			},
 			Refuse,
 			Workspace,
 		},

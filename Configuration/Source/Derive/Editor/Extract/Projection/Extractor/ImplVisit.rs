@@ -2,12 +2,13 @@
 //!
 //! ## Contract
 //!
-//! - `impl `Parse::Visit<Found> for Extractor<'_>``: `Parse::Visit<Found> for Extractor<'_>` implementation
+//! - `impl `Parse::Visit<Found> for Extractor<'_>``: `Parse::Visit<Found> for
+//!   Extractor<'_>` implementation
 //!
 //! ## Limits
 //!
-//! - One leaf of `Derive::Editor::Extract::Projection::Extractor`; the parent module owns the shared contract.
-
+//! - One leaf of `Derive::Editor::Extract::Projection::Extractor`; the parent
+//!   module owns the shared contract.
 
 impl crate::Derive::Editor::Parse::Visit::Trait<Found> for Struct<'_> {
 	fn Fn(&self, Program:&ast::Program<'_>) -> Result<Found, Vec<String>> {
@@ -444,8 +445,11 @@ impl crate::Derive::Editor::Parse::Visit::Trait<Found> for Struct<'_> {
 
 						Return:TypeName(
 							Function.return_type.as_deref(),
+
 							self.Type,
+
 							Site::Return,
+
 							self.Known,
 						),
 
@@ -640,10 +644,13 @@ impl crate::Derive::Editor::Parse::Visit::Trait<Found> for Struct<'_> {
 							.iter()
 							.filter(|Each| {
 								Each.Unsupported.is_none()
+
 									&& matches!(
 										Each.Kind,
+
 										crate::Derive::Editor::Project::Model::OperationKind::Enum::Instance
 									)
+
 									&& !Operations
 										.iter()
 										.any(|One| One.Name == Each.Name)
@@ -717,42 +724,47 @@ impl crate::Derive::Editor::Parse::Visit::Trait<Found> for Struct<'_> {
 }
 
 use bbtree::unsync::{BBTreeMap, BBTreeSet};
-
 use oxc_ast::ast;
 
-use crate::Derive::Editor::Lower;
-use crate::Derive::Editor::Parse;
-use crate::Derive::Editor::Project::Contract::Diagnostic::Struct as Diagnostic;
-use crate::Derive::Editor::Project::Expression::Expression::Enum as Expression;
-use crate::Derive::Editor::Project::Model::Field::Struct as Field;
-use crate::Derive::Editor::Project::Contract::Fingerprint::Struct as Fingerprint;
-use crate::Derive::Editor::Project::Contract::GeneratorIdentity::Struct as GeneratorIdentity;
-use crate::Derive::Editor::Project::Expression::Instruction::Enum as Instruction;
-use crate::Derive::Editor::Project::Contract::Module::Struct as Module;
-use crate::Derive::Editor::Project::Model::Operation::Struct as Operation;
-use crate::Derive::Editor::Project::Model::OperationKind::Enum as OperationKind;
-use crate::Derive::Editor::Project::Model::Parameter::Struct as Parameter;
-use crate::Derive::Editor::Project::Contract::Projection::Struct as Projection;
-use crate::Derive::Editor::Project::Model::Service::Struct as Service;
-use crate::Derive::Editor::Project::Contract::SourceIdentity::Struct as SourceIdentity;
-use crate::Derive::Editor::Project::Contract::Span::Struct as Span;
-use crate::Derive::Editor::Project::Model::Type::Struct as Type;
-use crate::Derive::Editor::Project::Model::Variant::Struct as Variant;
-
-use crate::Derive::Editor::Extract::Projection::Extractor::Struct;
-
-use crate::Derive::Editor::Extract::Projection::PendingParameter::Struct as PendingParameter;
-
-use crate::Derive::Editor::Extract::Projection::Pending::Struct as Pending;
-
-use crate::Derive::Editor::Extract::Contract::Found::Struct as Found;
-
-use crate::Derive::Editor::Extract::Projection::Attempt::Fn as Attempt;
-
-use crate::Derive::Editor::Extract::Type::SpanOf::Fn as SpanOf;
-
-use crate::Derive::Editor::Extract::Type::Decorator::Fn as Decorator;
-
-use crate::Derive::Editor::Extract::Contract::Site::Enum as Site;
-
-use crate::Derive::Editor::Extract::Type::TypeName::Fn as TypeName;
+use crate::Derive::Editor::{
+	Extract::{
+		Contract::{Found::Struct as Found, Site::Enum as Site},
+		Projection::{
+			Attempt::Fn as Attempt,
+			Extractor::Struct,
+			Pending::Struct as Pending,
+			PendingParameter::Struct as PendingParameter,
+		},
+		Type::{
+			Decorator::Fn as Decorator,
+			SpanOf::Fn as SpanOf,
+			TypeName::Fn as TypeName,
+		},
+	},
+	Lower,
+	Parse,
+	Project::{
+		Contract::{
+			Diagnostic::Struct as Diagnostic,
+			Fingerprint::Struct as Fingerprint,
+			GeneratorIdentity::Struct as GeneratorIdentity,
+			Module::Struct as Module,
+			Projection::Struct as Projection,
+			SourceIdentity::Struct as SourceIdentity,
+			Span::Struct as Span,
+		},
+		Expression::{
+			Expression::Enum as Expression,
+			Instruction::Enum as Instruction,
+		},
+		Model::{
+			Field::Struct as Field,
+			Operation::Struct as Operation,
+			OperationKind::Enum as OperationKind,
+			Parameter::Struct as Parameter,
+			Service::Struct as Service,
+			Type::Struct as Type,
+			Variant::Struct as Variant,
+		},
+	},
+};

@@ -12,7 +12,9 @@
 /// Walk one block for variant uses.
 pub(crate) fn Fn(
 	Block:&syn::Block,
+
 	Function:&str,
+
 	Calls:&mut Vec<Call::Struct>,
 ) {
 	for Each in &Block.stmts {
@@ -32,5 +34,7 @@ pub(crate) fn Fn(
 	}
 }
 
-use crate::Derive::Channel::Extract::Call::Visit::Fn as Visit;
-use crate::Derive::Channel::Project::Call;
+use crate::Derive::Channel::{
+	Extract::Call::Visit::Fn as Visit,
+	Project::Call,
+};

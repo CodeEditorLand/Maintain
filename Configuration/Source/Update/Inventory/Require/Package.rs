@@ -16,8 +16,9 @@
 //! - Does not resolve or check the version; the installer is given the stated
 //!   string.
 //! - Does not interpret `Installers` or run `Probe`; the caller does.
-//! - Nothing at this level: declaration file; `Update::Inventory::Require::Status` and the
-//!   caller own probing and install reporting.
+//! - Nothing at this level: declaration file;
+//!   `Update::Inventory::Require::Status` and the caller own probing and
+//!   install reporting.
 
 /// One pinned package, with the version the inventory names.
 #[derive(Debug, Clone, Deserialize, Serialize)]

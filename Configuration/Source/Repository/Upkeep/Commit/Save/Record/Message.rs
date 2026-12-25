@@ -2,8 +2,11 @@
 
 /// The message one group's commit carries.
 pub(crate) fn Fn(Directory:&str, Files:&[String]) -> String {
-	let mut Out =
-		format!("save({}): {} file(s)", crate::Repository::Upkeep::Commit::Save::Group::Label::Fn(Directory), Files.len());
+	let mut Out = format!(
+		"save({}): {} file(s)",
+		crate::Repository::Upkeep::Commit::Save::Group::Label::Fn(Directory),
+		Files.len()
+	);
 
 	for Each in Files {
 		Out.push_str("\n\n- ");

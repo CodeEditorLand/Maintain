@@ -2,9 +2,9 @@
 //!
 //! ## Contract
 //!
-//! - `Schema index`: declares `Module` (one canonical `.gitmodules`
-//!   spelling), `Submodule` (one declared submodule) and `Submodules` (every
-//!   submodule one repository declares).
+//! - `Schema index`: declares `Module` (one canonical `.gitmodules` spelling),
+//!   `Submodule` (one declared submodule) and `Submodules` (every submodule one
+//!   repository declares).
 //!
 //! ## Limits
 //!

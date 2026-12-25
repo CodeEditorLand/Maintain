@@ -6,7 +6,8 @@
 //!
 //! ## Limits
 //!
-//! - One leaf of `Derive::Relay::Record`; the parent module owns the shared contract.
+//! - One leaf of `Derive::Relay::Record`; the parent module owns the shared
+//!   contract.
 
 /// The extracted table and fallback sets.
 pub struct Struct {
@@ -36,6 +37,5 @@ pub mod ReadSet;
 pub mod ReadTable;
 
 use std::collections::BTreeSet;
-
 
 use crate::Derive::Relay::Record::Entry;

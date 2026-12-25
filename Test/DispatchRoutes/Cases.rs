@@ -2,7 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - `Schema index`: declares `Dispatch_Routes_Resolve`, `Macro_Rows_Are_Read_Structurally`.
+//! - `Schema index`: declares `Dispatch_Routes_Resolve`,
+//!   `Macro_Rows_Are_Read_Structurally`.
 //!
 //! ## Limits
 //!

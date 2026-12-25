@@ -6,7 +6,8 @@
 //!
 //! ## Limits
 //!
-//! - One leaf of `Console::Condense`; the parent module owns the shared contract.
+//! - One leaf of `Console::Condense`; the parent module owns the shared
+//!   contract.
 
 /// Digest every `Model/*.md` file that can exist before the run.
 pub(in crate::Console) fn Fn(
@@ -23,7 +24,10 @@ pub(in crate::Console) fn Fn(
 			match std::fs::read_dir(Root.join("Element")) {
 				Ok(Entries) => {
 					for Each in Entries.flatten() {
-						crate::Console::Condense::Snapshot_Dir::Fn(&Each.path().join("Model"), &mut Out);
+						crate::Console::Condense::Snapshot_Dir::Fn(
+							&Each.path().join("Model"),
+							&mut Out,
+						);
 					}
 				},
 
@@ -37,7 +41,10 @@ pub(in crate::Console) fn Fn(
 		},
 
 		_ => {
-			crate::Console::Condense::Snapshot_Dir::Fn(&Dir.join("Model"), &mut Out);
+			crate::Console::Condense::Snapshot_Dir::Fn(
+				&Dir.join("Model"),
+				&mut Out,
+			);
 		},
 	}
 

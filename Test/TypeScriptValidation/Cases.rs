@@ -2,7 +2,12 @@
 //!
 //! ## Contract
 //!
-//! - `Schema index`: declares `Artifact_Verify_Uses_Tsrs_Gate`, `Directory_Output_Ts_Files_Are_Gated`, `Machine_Module_TypeChecks_Rendered_Module`, `Machine_Run_TypeChecks_Rendered_Output`, `Table_Validate_TypeChecks_Emitted_Text`, `Validate_Gate_Accepts_Valid_And_Refuses_Type_Error`.
+//! - `Schema index`: declares `Artifact_Verify_Uses_Tsrs_Gate`,
+//!   `Directory_Output_Ts_Files_Are_Gated`,
+//!   `Machine_Module_TypeChecks_Rendered_Module`,
+//!   `Machine_Run_TypeChecks_Rendered_Output`,
+//!   `Table_Validate_TypeChecks_Emitted_Text`,
+//!   `Validate_Gate_Accepts_Valid_And_Refuses_Type_Error`.
 //!
 //! ## Limits
 //!

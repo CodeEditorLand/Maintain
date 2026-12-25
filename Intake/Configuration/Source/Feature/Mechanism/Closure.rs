@@ -16,7 +16,9 @@
 /// `Result` `Err` arms).
 pub(crate) fn Fn(
 	Name:&str,
+
 	Into:&mut Vec<String>,
+
 	Depth:u32,
 ) -> Result<(), String> {
 	match Depth > 32 {
@@ -30,18 +32,20 @@ pub(crate) fn Fn(
 		false => {},
 	}
 
-	let Dependencies =
-		match crate::Feature::Contract::Graph::Const.iter().find(|Each| Each.0 == Name) {
-			Some(It) => It.1,
+	let Dependencies = match crate::Feature::Contract::Graph::Const
+		.iter()
+		.find(|Each| Each.0 == Name)
+	{
+		Some(It) => It.1,
 
-			None => {
-				return Err(format!(
-					"unknown mechanism `{}`; known mechanisms are {}",
-					Name,
-					crate::Feature::Contract::Known::Fn().join(", ")
-				));
-			},
-		};
+		None => {
+			return Err(format!(
+				"unknown mechanism `{}`; known mechanisms are {}",
+				Name,
+				crate::Feature::Contract::Known::Fn().join(", ")
+			));
+		},
+	};
 
 	Into.push(Name.to_string());
 

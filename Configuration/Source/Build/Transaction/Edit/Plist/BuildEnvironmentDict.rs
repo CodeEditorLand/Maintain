@@ -14,10 +14,16 @@ pub(crate) fn Fn(
 }
 
 use std::{fs, path::Path};
+
 use bbtree::unsync::BBTreeMap;
 use plist::{Dictionary, Value, XmlWriteOptions};
 use Evidential::Record::Word::Enum::Enum as Word;
-use crate::{Build::Contract::Error::Enum, Runtime::Report};
 
+use crate::{
+	Build::{
+		Contract::Error::Enum,
+		Transaction::Edit::Plist::WritePlist::Fn as WritePlist,
+	},
+	Runtime::Report,
+};
 use self::Fn as BuildEnvironmentDict;
-use crate::Build::Transaction::Edit::Plist::WritePlist::Fn as WritePlist;

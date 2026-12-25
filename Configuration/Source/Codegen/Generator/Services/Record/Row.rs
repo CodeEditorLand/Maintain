@@ -30,7 +30,9 @@ pub struct Struct {
 	pub BagKeys:Vec<BagKey>,
 }
 
-use super::BagKey::Struct as BagKey;
-use super::Derived::Struct as Derived;
-use super::FactRef::Struct as FactRef;
-use super::Member::Struct as Member;
+use super::{
+	BagKey::Struct as BagKey,
+	Derived::Struct as Derived,
+	FactRef::Struct as FactRef,
+	Member::Struct as Member,
+};

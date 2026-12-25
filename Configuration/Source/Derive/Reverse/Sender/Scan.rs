@@ -3,8 +3,8 @@
 //! ## Contract
 //!
 //! - `Mountain`: the Mountain source tree the sender scan reads.
-//! - `Markers`: the reverse send helper names that mark a file as a sender
-//!   file for the literal witness scan.
+//! - `Markers`: the reverse send helper names that mark a file as a sender file
+//!   for the literal witness scan.
 //! - `Strip_Comments`: remove Rust line and block comments without touching
 //!   string literals.
 //! - `Find_Calls`: find calls matching a pattern and split their top-level

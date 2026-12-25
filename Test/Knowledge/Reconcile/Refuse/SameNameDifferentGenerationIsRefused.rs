@@ -12,7 +12,10 @@ fn Fn() {
 	crate::Support::Receipt::Fn(&Each, &["A"]);
 
 	assert!(
-		Reconcile::Fn::Fn(&Each).expect("the pair reconciles").Missing.is_empty(),
+		Reconcile::Fn::Fn(&Each)
+			.expect("the pair reconciles")
+			.Missing
+			.is_empty(),
 		"the first generation is satisfied"
 	);
 
@@ -38,5 +41,12 @@ fn Fn() {
 use std::path::{Path, PathBuf};
 
 use Identity::{Digest, Profile};
-use LibraryMaintain::Knowledge::{Database, Export, Reader, Reconcile, Record, Scope};
+use LibraryMaintain::Knowledge::{
+	Database,
+	Export,
+	Reader,
+	Reconcile,
+	Record,
+	Scope,
+};
 use Tabular::Storage::Table;

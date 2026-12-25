@@ -2,15 +2,17 @@
 
 #[test]
 fn Fn() {
-	let Rows = Reverse::Fn::Fn(&crate::Support::Root::Fn()).expect("reverse rows derive");
+	let Rows = Reverse::Fn::Fn(&crate::Support::Root::Fn())
+		.expect("reverse rows derive");
 
-	let Current = crate::Support::Read::Fn(&crate::Support::Root::Fn().join(crate::Config::PolicyPath::Const));
-
-	let Rendered = ReverseCodegen::RenderPolicy::Fn(&Rows, &Current)
-		.expect("the RouteFacts section renders");
+	let Current = crate::Support::Read::Fn(
+		&crate::Support::Root::Fn().join(crate::Config::PolicyPath::Const),
+	);
 
 	assert_eq!(
-		Rendered, Current,
+		ReverseCodegen::RenderPolicy::Fn(&Rows, &Current)
+			.expect("the RouteFacts section renders"),
+		Current,
 		"the committed RouteFacts section is not the derived projection"
 	);
 }
@@ -20,4 +22,7 @@ use std::{
 	path::{Path, PathBuf},
 };
 
-use LibraryMaintain::{Codegen::Generator::Reverse as ReverseCodegen, Derive::Reverse};
+use LibraryMaintain::{
+	Codegen::Generator::Reverse as ReverseCodegen,
+	Derive::Reverse,
+};

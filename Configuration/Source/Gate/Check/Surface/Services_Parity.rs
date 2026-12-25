@@ -2,11 +2,13 @@
 //!
 //! ## Contract
 //!
-//! - `Fn`: The authored Services manifest and the committed `Services.d.ts` agree:
+//! - `Fn`: The authored Services manifest and the committed `Services.d.ts`
+//!   agree:
 //!
 //! ## Limits
 //!
-//! - One leaf of `Gate::Check::Surface`; the parent module owns the shared contract.
+//! - One leaf of `Gate::Check::Surface`; the parent module owns the shared
+//!   contract.
 
 /// The authored Services manifest and the committed `Services.d.ts` agree:
 /// every interface and `CelServicesProbe` bag key has exactly one manifest row
@@ -20,17 +22,21 @@ pub fn Fn() -> Result<(), String> {
 	let Manifest = crate::Codegen::Generator::Services::Read::Fn(&LandRoot)
 		.map_err(|Each| Each.to_string())?;
 
-	let (Services, Schemas) = crate::Codegen::Generator::Services::Facts::Fn(&LandRoot)
-		.map_err(|Each| Each.to_string())?;
+	let (Services, Schemas) =
+		crate::Codegen::Generator::Services::Facts::Fn(&LandRoot)
+			.map_err(|Each| Each.to_string())?;
 
-	crate::Codegen::Generator::Services::Check::Validate::Fn(&Manifest, &Services, &Schemas)?;
+	crate::Codegen::Generator::Services::Check::Validate::Fn(
+		&Manifest, &Services, &Schemas,
+	)?;
 
 	let Text = std::fs::read_to_string(LandRoot.join(&Manifest.Source))
 		.map_err(|Each| {
 			format!("services parity {}: {Each}", Manifest.Source)
 		})?;
 
-	let Declared = crate::Codegen::Generator::Services::Inspect::Interfaces::Fn(&Text);
+	let Declared =
+		crate::Codegen::Generator::Services::Inspect::Interfaces::Fn(&Text);
 
 	let Keys = crate::Codegen::Generator::Services::Inspect::BagKeys::Fn(&Text);
 

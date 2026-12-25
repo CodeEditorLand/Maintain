@@ -2,11 +2,13 @@
 //!
 //! ## Contract
 //!
-//! - `Fn`: Derive the wire name from one ARRT module path (`Commands::Execute` ->
+//! - `Fn`: Derive the wire name from one ARRT module path (`Commands::Execute`
+//!   ->
 //!
 //! ## Limits
 //!
-//! - One leaf of `Derive::Handler::Extract::Read`; the parent module owns the shared contract.
+//! - One leaf of `Derive::Handler::Extract::Read`; the parent module owns the
+//!   shared contract.
 
 /// Derive the wire name from one ARRT module path (`Commands::Execute` ->
 /// `commands:execute`, `Terminal::TerminalCreate` -> `terminal:create`).

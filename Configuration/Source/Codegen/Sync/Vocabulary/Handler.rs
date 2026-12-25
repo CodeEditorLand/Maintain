@@ -2,13 +2,13 @@
 //!
 //! ## Contract
 //!
-//! - `Fn::Fn(LandRoot:&Path) -> Type<Artefact::Struct>`: walk the Mountain handler tree,
-//!   read every handler export (`pub async fn handle_*`, and the ARRT `pub [async]
-//!   fn Fn` / `Route` exports outside the helper skip table) through
-//!   `Derive::Handler::Extract::Read::Join::Fn`, sort the rows by wire name and render the
-//!   tab-indented JSON registry.
-//! - `MUST` derive the rows from `Derive::Handler::Extract::Read::Join::Fn`, never from a regex
-//!   over the file text (mechanism: the one extract call).
+//! - `Fn::Fn(LandRoot:&Path) -> Type<Artefact::Struct>`: walk the Mountain
+//!   handler tree, read every handler export (`pub async fn handle_*`, and the
+//!   ARRT `pub [async] fn Fn` / `Route` exports outside the helper skip table)
+//!   through `Derive::Handler::Extract::Read::Join::Fn`, sort the rows by wire
+//!   name and render the tab-indented JSON registry.
+//! - `MUST` derive the rows from `Derive::Handler::Extract::Read::Join::Fn`,
+//!   never from a regex over the file text (mechanism: the one extract call).
 //! - `MUST` fail on an ARRT module whose wire has no unique vocabulary/channel
 //!   match and no `Derive::Handler::Override` row (mechanism: the one
 //!   `Extract::Read::Join::Fn` call).
@@ -20,10 +20,11 @@
 //!
 //! ## Limits
 //!
-//! - The ARRT wire name resolves through `Store::Foundation::Vocabulary::IPC` and
-//!   `Common::IPC::Channel` by normalised module name; a module with no unique
-//!   match MUST have an explicit `Derive::Handler::Override` row, and a module
-//!   with neither fails generation instead of keeping a path-derived wire.
+//! - The ARRT wire name resolves through `Store::Foundation::Vocabulary::IPC`
+//!   and `Common::IPC::Channel` by normalised module name; a module with no
+//!   unique match MUST have an explicit `Derive::Handler::Override` row, and a
+//!   module with neither fails generation instead of keeping a path-derived
+//!   wire.
 //! - Does not verify the router dispatches a derived wire name.
 //!
 //! Because: the registry is a projection of one derived fact family, so the

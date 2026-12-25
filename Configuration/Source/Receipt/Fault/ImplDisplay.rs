@@ -31,6 +31,4 @@ impl fmt::Display for Enum {
 
 use std::fmt;
 
-use super::Enum;
-
-use super::super::Schema;
+use super::{super::Schema, Enum};

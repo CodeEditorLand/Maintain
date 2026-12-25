@@ -4,10 +4,11 @@
 //!
 //! - `Fn(LandRoot:&Path, Family:&Family_Model) -> Type<String>`: render one
 //!   Common DTO family as a TypeScript declaration module through the
-//!   TypeScript machine (`Syntactic::TypeScript::Machine::Entry::Module_At::Fn`), which
-//!   parses with OXC, applies the typed `Model::Type_Decl` and
-//!   `Model::Import_Decl` rows to the OXC AST, renders with `oxc_codegen` and
-//!   type-checks through tsrs at the manifest's Sky path.
+//!   TypeScript machine
+//!   (`Syntactic::TypeScript::Machine::Entry::Module_At::Fn`), which parses
+//!   with OXC, applies the typed `Model::Type_Decl` and `Model::Import_Decl`
+//!   rows to the OXC AST, renders with `oxc_codegen` and type-checks through
+//!   tsrs at the manifest's Sky path.
 //! - `MUST` build every Sky declaration as typed model rows: `Type_Decl` with
 //!   typed `Type_Member` fields and `Type` leaves, plus typed `Import_Decl`
 //!   rows; the generator never prints TypeScript type, member or import text
@@ -49,9 +50,11 @@ pub fn Fn(LandRoot:&Path, Family:&Family_Model) -> Type<String> {
 		Sections.push(Section::Type(super::TypeScript::Decl::Fn(Item)));
 	}
 
-	let At = LandRoot.join(&Family.Outputs.Sky);
-
-	Machine::Entry::Module_At::Fn(&Module { Sections }, &At).map_err(Enum::Manifest)
+	Machine::Entry::Module_At::Fn(
+		&Module { Sections },
+		&LandRoot.join(&Family.Outputs.Sky),
+	)
+	.map_err(Enum::Manifest)
 }
 
 use std::{
@@ -63,12 +66,11 @@ use Syntactic::TypeScript::{
 	Machine,
 	Model::{
 		Declare::Import_Decl::Struct as Import_Decl,
-		Module::{
-			Section::Enum as Section,
-			Struct as Module,
-		},
+		Module::{Section::Enum as Section, Struct as Module},
 	},
 };
 
-use crate::Derive::DTO::Model::Family_Model::Struct as Family_Model;
-use crate::Runtime::Error::{Enum, Result::Type};
+use crate::{
+	Derive::DTO::Model::Family_Model::Struct as Family_Model,
+	Runtime::Error::{Enum, Result::Type},
+};

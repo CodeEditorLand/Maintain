@@ -6,7 +6,8 @@
 //!
 //! ## Limits
 //!
-//! - One leaf of `Derive::Implementation::Path::Mountain`; the parent module owns the shared contract.
+//! - One leaf of `Derive::Implementation::Path::Mountain`; the parent module
+//!   owns the shared contract.
 
 /// The Tauri invoke entry for the Wind IPC path.
 pub(crate) const Const:&str =

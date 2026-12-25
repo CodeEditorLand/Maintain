@@ -50,6 +50,7 @@ pub struct Struct {
 
 use serde::Serialize;
 
-use crate::Oracle::Record::Declaration::Struct as Declaration;
-use crate::Oracle::Scan::Import::Struct as Import;
-use crate::Oracle::Scan::Proxy::Struct as Proxy;
+use crate::Oracle::{
+	Record::Declaration::Struct as Declaration,
+	Scan::{Import::Struct as Import, Proxy::Struct as Proxy},
+};

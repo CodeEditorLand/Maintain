@@ -6,7 +6,8 @@
 //!
 //! ## Limits
 //!
-//! - One leaf of `Configuration::Profile::CLI::Merge`; the parent module owns the shared contract.
+//! - One leaf of `Configuration::Profile::CLI::Merge`; the parent module owns
+//!   the shared contract.
 
 /// Resolve a profile name, following an alias when the file has one.
 pub fn Fn(Name:&str, Config:&Configuration::Struct) -> String {

@@ -28,5 +28,7 @@ pub(crate) fn Fn(Statements:&[Stmt]) -> Vec<String> {
 
 use syn::Stmt;
 
-use crate::Derive::Track::Extract::Dispatcher::Find::Fn as Find;
-use crate::Derive::Track::Extract::Form::Patterns::Fn as Patterns;
+use crate::Derive::Track::Extract::{
+	Dispatcher::Find::Fn as Find,
+	Form::Patterns::Fn as Patterns,
+};

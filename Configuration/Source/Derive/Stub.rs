@@ -4,9 +4,10 @@
 //!
 //! - `Schema index`: declares `Extract` (the constant reader) and `Project`
 //!   (the row record).
-//! - `MUST` the `Const` constant in `Common/.../IPC/ChannelStub/Table.rs` be the
-//!   single authority for the declared stubs: `Extract` reads the initialiser
-//!   and consumers render from the rows (mechanism: `Extract::Fn::Fn`).
+//! - `MUST` the `Const` constant in `Common/.../IPC/ChannelStub/Table.rs` be
+//!   the single authority for the declared stubs: `Extract` reads the
+//!   initialiser and consumers render from the rows (mechanism:
+//!   `Extract::Fn::Fn`).
 //!
 //! ## Limits
 //!

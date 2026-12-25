@@ -7,11 +7,12 @@
 //! - `MUST` keep one spelling: `PinStyle` is the only pin style; `exact` writes
 //!   `=<Version>` and any other value writes a bare version.
 //! - `Reject` names crates a pass must leave alone; `Allow` names crates it may
-//!   move even when `Reject` names them (mechanism: `Update::Planning::Refuse::Fn` checks
-//!   `Allow` first).
+//!   move even when `Reject` names them (mechanism:
+//!   `Update::Planning::Refuse::Fn` checks `Allow` first).
 //! - `Incompatible` and `IgnoreRustVersion` reach `cargo upgrade` as
 //!   `--incompatible` and `--ignore-rust-version`; `Reject` reaches it as one
-//!   `--exclude` pair per crate (mechanism: `Update::Planning::Plan::Run::Build::Fn`).
+//!   `--exclude` pair per crate (mechanism:
+//!   `Update::Planning::Plan::Run::Build::Fn`).
 //!
 //! ## Limits
 //!

@@ -10,8 +10,8 @@
 //! - `MUST` exclude a file whose head carries the generator stamp from every
 //!   pass, including `Dos2Unix` (mechanism: `Generated::Fn` early return).
 //! - `MUST` prune `node_modules`, `Target`, `Generated`, `bin`, `dist`, `.git`
-//!   and the other `Prune::Const` names at any depth (mechanism: `Keep::Fn` tests the last
-//!   path segment).
+//!   and the other `Prune::Const` names at any depth (mechanism: `Keep::Fn`
+//!   tests the last path segment).
 //! - `MUST` read the tree's ignore files and walk dotfiles (mechanism:
 //!   `Request.Respect = Respect::Ignore`; no dotfile entry in `Prune::Const`).
 //! - Refuses a `Policy::Fallback` exclude list and a `Model` rule (mechanism:
@@ -33,8 +33,9 @@
 //! Because: the pass formats what is on disk, not what a repository has
 //! recorded, and pruning at descent avoids paying for ignored subtrees.
 //!
-//! Implementation detail: `Prune::Const`, `Suffix::Const`, `Keep::Fn`, `Suffixed::Fn` and
-//! `Vendored::Fn` are the walk's fences, private helpers of `Fn`.
+//! Implementation detail: `Prune::Const`, `Suffix::Const`, `Keep::Fn`,
+//! `Suffixed::Fn` and `Vendored::Fn` are the walk's fences, private helpers of
+//! `Fn`.
 
 mod Prune;
 
@@ -64,66 +65,72 @@ pub fn Fn(LandRoot:&Path) -> Type<Vec<Target::Struct>> {
 		// `Keep::Fn` is asked about the file as well as the directory: a file
 		// named `bin` or `target` is as much a build artefact as a directory
 		// is.
-		|Entry:&Entry| crate::Format::Context::Tree::Keep::Fn(&Base, Entry.Path),
-		|Entry:&Entry| Entry.File && crate::Format::Context::Tree::Keep::Fn(&Base, Entry.Path),
+		|Entry:&Entry| {
+			crate::Format::Context::Tree::Keep::Fn(&Base, Entry.Path)
+		},
+		|Entry:&Entry| {
+			Entry.File
+				&& crate::Format::Context::Tree::Keep::Fn(&Base, Entry.Path)
+		},
 	);
 
 	// Every file is one bounded head read and one path classification, so the
 	// targets are built on the pool and merged in walk order; the stable sort
 	// below keeps a Markdown file's two passes in the order they were pushed.
-	let PerFile:Vec<Vec<Target::Struct>> = crate::Runtime::Pool::Ordered::Fn::Fn(
-		&Walk.Paths,
-		|At:&std::path::PathBuf| -> Type<Vec<Target::Struct>> {
-			let mut Out:Vec<Target::Struct> = Vec::new();
+	let PerFile:Vec<Vec<Target::Struct>> =
+		crate::Runtime::Pool::Ordered::Fn::Fn(
+			&Walk.Paths,
+			|At:&std::path::PathBuf| -> Type<Vec<Target::Struct>> {
+				let mut Out:Vec<Target::Struct> = Vec::new();
 
-			// A file that says it is generated is not a target of any pass,
-			// not even of the line-ending rule: its bytes are the digest a
-			// gate compares, so the run must not touch them. Asked of the
-			// file, so a projection this walk has never seen is excluded the
-			// same way.
-			if Generated::Fn(At) {
-				return Ok(Out);
-			}
+				// A file that says it is generated is not a target of any pass,
+				// not even of the line-ending rule: its bytes are the digest a
+				// gate compares, so the run must not touch them. Asked of the
+				// file, so a projection this walk has never seen is excluded
+				// the same way.
+				if Generated::Fn(At) {
+					return Ok(Out);
+				}
 
-			match Dispatch::Fn(At) {
-				Some(Pass) => {
-					Out.push(Target::Struct {
-						Kind:Pass,
-						Path:At.to_path_buf(),
-					});
+				match Dispatch::Fn(At) {
+					Some(Pass) => {
+						Out.push(Target::Struct {
+							Kind:Pass,
+							Path:At.to_path_buf(),
+						});
 
-					match Pass {
-						Kind::Enum::Prettier => {
-							match (At)
-								.extension()
-								.and_then(|Each| Each.to_str())
-							{
-								Some("md") | Some("markdown") => {
-									Out.push(Target::Struct {
-										Kind:Kind::Enum::Markdown,
-										Path:At.to_path_buf(),
-									});
-								},
+						match Pass {
+							Kind::Enum::Prettier => {
+								match (At)
+									.extension()
+									.and_then(|Each| Each.to_str())
+								{
+									Some("md") | Some("markdown") => {
+										Out.push(Target::Struct {
+											Kind:Kind::Enum::Markdown,
+											Path:At.to_path_buf(),
+										});
+									},
 
-								_ => {},
-							}
-						},
+									_ => {},
+								}
+							},
 
-						_ => {},
-					}
-				},
+							_ => {},
+						}
+					},
 
-				None => {},
-			}
+					None => {},
+				}
 
-			Out.push(Target::Struct {
-				Kind:Kind::Enum::Dos2Unix,
-				Path:At.to_path_buf(),
-			});
+				Out.push(Target::Struct {
+					Kind:Kind::Enum::Dos2Unix,
+					Path:At.to_path_buf(),
+				});
 
-			Ok(Out)
-		},
-	)?;
+				Ok(Out)
+			},
+		)?;
 
 	let mut Found:Vec<Target::Struct> = PerFile.into_iter().flatten().collect();
 

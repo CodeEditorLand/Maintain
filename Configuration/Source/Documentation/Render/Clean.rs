@@ -2,11 +2,13 @@
 //!
 //! ## Contract
 //!
-//! - `Fn`: Remove one tree's output directory, so the build starts from nothing.
+//! - `Fn`: Remove one tree's output directory, so the build starts from
+//!   nothing.
 //!
 //! ## Limits
 //!
-//! - One leaf of `Documentation::Render`; the parent module owns the shared contract.
+//! - One leaf of `Documentation::Render`; the parent module owns the shared
+//!   contract.
 
 /// Remove one tree's output directory, so the build starts from nothing.
 pub fn Fn(Directory:&Path) -> Type<()> {

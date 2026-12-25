@@ -6,11 +6,14 @@
 //!
 //! ## Limits
 //!
-//! - One leaf of `Policy::Scope::Discover::Fences`; the parent module owns the shared contract.
+//! - One leaf of `Policy::Scope::Discover::Fences`; the parent module owns the
+//!   shared contract.
 
 impl Struct {
 	/// The fences `Resolved` states.
-	pub(in crate::Policy::Scope::Discover) fn Fn(Resolved:&crate::Policy::Struct) -> Self {
+	pub(in crate::Policy::Scope::Discover) fn Fn(
+		Resolved:&crate::Policy::Struct,
+	) -> Self {
 		Self {
 			Dangerous:Resolved.Dangerous.Dependents,
 

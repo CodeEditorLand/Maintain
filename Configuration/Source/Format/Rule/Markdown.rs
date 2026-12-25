@@ -3,11 +3,11 @@
 //! ## Contract
 //!
 //! - `Fn(Target:&Target::Struct) -> Type<Outcome::Struct>`: read the file, run
-//!   `Hosted::Markdown::Table::Format::Fn` on its text, and write it back through
-//!   `Hosted::File::WriteChanged::Fn` only when the bytes changed.
-//! - `MUST NOT` re-implement table formatting; `Hosted::Markdown::Table::Format::Fn` owns
-//!   the rule so generators can call it at emission (mechanism:
-//!   `Hosted::Markdown::Table::Format::Fn`).
+//!   `Hosted::Markdown::Table::Format::Fn` on its text, and write it back
+//!   through `Hosted::File::WriteChanged::Fn` only when the bytes changed.
+//! - `MUST NOT` re-implement table formatting;
+//!   `Hosted::Markdown::Table::Format::Fn` owns the rule so generators can call
+//!   it at emission (mechanism: `Hosted::Markdown::Table::Format::Fn`).
 //! - Refuses a file that is not UTF-8 by reporting it skipped (mechanism:
 //!   `from_utf8`, `Done`).
 //!

@@ -3,8 +3,8 @@
 //! ## Contract
 //!
 //! - Declares the `Objects` children of `Console::Dispatch::Graph`: `Trees`,
-//!   `Tree`, `Manifests`, `Manifest`, `Subscriptions`, `Touches`; each is
-//!   read from `Graph/<Child>.rs`.
+//!   `Tree`, `Manifests`, `Manifest`, `Subscriptions`, `Touches`; each is read
+//!   from `Graph/<Child>.rs`.
 //!
 //! ## Limits
 //!

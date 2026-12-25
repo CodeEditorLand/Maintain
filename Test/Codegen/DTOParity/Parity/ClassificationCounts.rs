@@ -5,9 +5,8 @@
 fn Fn() {
 	let Root = crate::Support::RepoRoot::Fn();
 
-	let Manifest =
-		Derive::DTO::Derive::Read::Read_Classification::Fn(&Root)
-			.expect("classification");
+	let Manifest = Derive::DTO::Derive::Read::Read_Classification::Fn(&Root)
+		.expect("classification");
 
 	assert_eq!(Manifest.Mapped.len(), 22, "Mapped rows");
 
@@ -23,7 +22,9 @@ fn Fn() {
 
 	for Row in &Manifest.Mapped {
 		assert!(!Row.Path.is_empty() && !Row.Struct.is_empty());
+
 		assert!(!Row.Common.is_empty() && !Row.Mode.is_empty());
+
 		assert!(Root.join(&Row.Path).is_file());
 
 		assert!(
@@ -36,9 +37,13 @@ fn Fn() {
 
 	for Row in &Manifest.Pending {
 		assert!(!Row.Path.is_empty() && !Row.Struct.is_empty());
+
 		assert!(!Row.Family.is_empty(), "pending Family");
+
 		assert!(!Row.Missing.is_empty(), "pending Missing");
+
 		assert!(!Row.Owner.is_empty(), "pending Owner");
+
 		assert!(Root.join(&Row.Path).is_file());
 
 		assert!(
@@ -51,7 +56,9 @@ fn Fn() {
 
 	for Row in &Manifest.Allow {
 		assert!(!Row.Path.is_empty() && !Row.Struct.is_empty());
+
 		assert!(!Row.Reason.is_empty(), "allow Reason");
+
 		assert!(Root.join(&Row.Path).is_file());
 
 		assert!(

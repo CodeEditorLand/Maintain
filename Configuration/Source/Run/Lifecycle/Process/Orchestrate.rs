@@ -18,12 +18,13 @@
 //!   `RunConfig::IsDebug()` is true and `pnpm dev` otherwise (mechanism: the
 //!   `match` in `Setup::Determine::Fn`).
 //! - `MUST` merge the Route record's env pairs before the command runs, and
-//!   append `--config <override>` from `Build::Driver::CLI::Stage::TauriConfigOverride::Fn` when
-//!   the command is `pnpm tauri dev`, so the dev child resolves the same
-//!   per-host `frontendDist` and resource map as `Build`.
+//!   append `--config <override>` from
+//!   `Build::Driver::CLI::Stage::TauriConfigOverride::Fn` when the command is
+//!   `pnpm tauri dev`, so the dev child resolves the same per-host
+//!   `frontendDist` and resource map as `Build`.
 //! - `MUST` build the Sky pages and materialize the embedded frontend
-//!   (`Build::Driver::CLI::Environment::Prepare_Embedded_Frontend::Fn`) before `pnpm tauri dev`, and
-//!   publish the same `Increment`/define globals
+//!   (`Build::Driver::CLI::Environment::Prepare_Embedded_Frontend::Fn`) before
+//!   `pnpm tauri dev`, and publish the same `Increment`/define globals
 //!   (`Build::Driver::CLI::Environment::Publish_Environment::Fn`) as `Build`.
 //! - `MUST` give the child the resolved map plus `MAINTAIN_RUN_MODE=true`,
 //!   inherit stdin, stdout and stderr, and return `Err(Enum::ProcessStart)` on
@@ -33,14 +34,15 @@
 //! ## Limits
 //!
 //! - Does not time out or kill the child; it waits for the child to exit.
-//! - Does not validate the environment itself; `Run::Values::Environment::Merge::Validate`
-//!   owns the messages and any message stops the run.
-//! - Does not merge the environment itself; `Run::Values::Environment::Merge::Resolve` owns
-//!   the four layers.
+//! - Does not validate the environment itself;
+//!   `Run::Values::Environment::Merge::Validate` owns the messages and any
+//!   message stops the run.
+//! - Does not merge the environment itself;
+//!   `Run::Values::Environment::Merge::Resolve` owns the four layers.
 //!
-//! Implementation detail: `Setup::Header::Fn`, `Setup::Determine::Fn`, `Setup::Tauri_Dev::Fn` and `Launch::Execute::Fn` are
-//! the private steps `Fn` performs, and `Launch::Watcher::Fn` is a private placeholder no
-//! entry calls.
+//! Implementation detail: `Setup::Header::Fn`, `Setup::Determine::Fn`,
+//! `Setup::Tauri_Dev::Fn` and `Launch::Execute::Fn` are the private steps `Fn`
+//! performs, and `Launch::Watcher::Fn` is a private placeholder no entry calls.
 
 pub mod Launch;
 
@@ -80,11 +82,16 @@ pub fn Fn(Argument:&Argument) -> Type<()> {
 	let LandRoot = crate::Runtime::Root::Fn::Fn()
 		.map_err(|Cause| Enum::InvalidConfig(format!("route: {Cause}")))?;
 
-	let Route = crate::Build::Resolution::Route::Profile::For_Profile::Fn(&LandRoot, &Argument.Profile)
-		.map_err(|Cause| Enum::InvalidConfig(format!("route: {Cause}")))?;
+	let Route = crate::Build::Resolution::Route::Profile::For_Profile::Fn(
+		&LandRoot,
+		&Argument.Profile,
+	)
+	.map_err(|Cause| Enum::InvalidConfig(format!("route: {Cause}")))?;
 
 	if let Some(Row) = &Route {
-		for (Key, Value) in crate::Build::Resolution::Route::Output::Env_Pairs::Fn(Row) {
+		for (Key, Value) in
+			crate::Build::Resolution::Route::Output::Env_Pairs::Fn(Row)
+		{
 			EnvironmentVariables.insert(Key.to_string(), Value);
 		}
 	}
@@ -125,7 +132,9 @@ pub fn Fn(Argument:&Argument) -> Type<()> {
 		Enum::InvalidConfig(format!("bundle decision: {Cause}"))
 	})?;
 
-	for (Key, Value) in crate::Build::Contract::Decision::Env_Pairs::Fn(&Decision) {
+	for (Key, Value) in
+		crate::Build::Contract::Decision::Env_Pairs::Fn(&Decision)
+	{
 		EnvironmentVariables.insert(Key.to_string(), Value);
 	}
 
@@ -150,7 +159,10 @@ pub fn Fn(Argument:&Argument) -> Type<()> {
 		false => {},
 	}
 
-	let mut Command = crate::Run::Lifecycle::Process::Orchestrate::Setup::Determine::Fn(&Config);
+	let mut Command =
+		crate::Run::Lifecycle::Process::Orchestrate::Setup::Determine::Fn(
+			&Config,
+		);
 
 	// Publish the same provider-owned Increment and define globals `Build`
 	// gives its children, so the dev command and the Sky/Cocoon it starts
@@ -164,7 +176,9 @@ pub fn Fn(Argument:&Argument) -> Type<()> {
 	// same per-host `--config` override `Build` passes, so a dev route that
 	// falls back to the localhost plugin (no `devUrl`) resolves the embedded
 	// `frontendDist` and resource map instead of an empty asset map.
-	if crate::Run::Lifecycle::Process::Orchestrate::Setup::Tauri_Dev::Fn(&Command) {
+	if crate::Run::Lifecycle::Process::Orchestrate::Setup::Tauri_Dev::Fn(
+		&Command,
+	) {
 		// Tauri validates `frontendDist` (`Target/frontend`) before Cargo runs
 		// Mountain's build script, which skips configuration in dev mode; build
 		// the Sky pages and materialize the embedded frontend first, exactly as
@@ -179,15 +193,21 @@ pub fn Fn(Argument:&Argument) -> Type<()> {
 		})?;
 
 		let Override =
-			crate::Build::Driver::CLI::Stage::TauriConfigOverride::Fn(&EnvironmentVariables, None)
-				.map_err(Enum::InvalidConfig)?;
+			crate::Build::Driver::CLI::Stage::TauriConfigOverride::Fn(
+				&EnvironmentVariables,
+				None,
+			)
+			.map_err(Enum::InvalidConfig)?;
 
 		Command.push("--config".to_string());
 
 		Command.push(Override);
 	}
 
-	crate::Run::Lifecycle::Process::Orchestrate::Launch::Execute::Fn(&Command, &EnvironmentVariables)
+	crate::Run::Lifecycle::Process::Orchestrate::Launch::Execute::Fn(
+		&Command,
+		&EnvironmentVariables,
+	)
 }
 
 use std::{collections::HashMap, process::Stdio};

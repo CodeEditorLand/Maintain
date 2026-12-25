@@ -44,6 +44,7 @@ pub fn Fn(StorePath:&Path, SourceRoot:&Path) -> Result<(), String> {
 
 use std::path::Path;
 
-use crate::Fixture::Environment::Verify::Baseline;
-use crate::Fixture::Environment::Verify::Fixture;
-use crate::Fixture::Environment::Scratch::With_Scratch;
+use crate::Fixture::Environment::{
+	Scratch::With_Scratch,
+	Verify::{Baseline, Fixture},
+};

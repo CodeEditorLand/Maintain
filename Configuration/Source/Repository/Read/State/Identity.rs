@@ -32,7 +32,8 @@ pub mod Split {
 	//! ## Contract
 	//!
 	//! - `Fn(URL: &str) -> Option<(String, String)>`: normalise `URL` with
-	//!   `Repository::RemoteAccess::Access::URL::Normalise` and return the owner and repository name.
+	//!   `Repository::RemoteAccess::Access::URL::Normalise` and return the
+	//!   owner and repository name.
 	//! - `MUST` require the `ssh://git@github.com/` prefix and non-empty owner
 	//!   and name (mechanism: `strip_prefix`, `split_once` and `Option`
 	//!   returns).
@@ -45,7 +46,8 @@ pub mod Split {
 	/// Split a GitHub URL into its owner and repository name, or `None` when
 	/// it is not a GitHub URL.
 	pub fn Fn(URL:&str) -> Option<(String, String)> {
-		let Normal = crate::Repository::RemoteAccess::Access::URL::Normalise::Fn(URL)?;
+		let Normal =
+			crate::Repository::RemoteAccess::Access::URL::Normalise::Fn(URL)?;
 
 		let Body = Normal.strip_prefix("ssh://git@github.com/")?;
 
@@ -97,7 +99,9 @@ pub fn Fn(Root:&Path, Whole:bool, DryRun:bool) -> Type<()> {
 		}));
 
 		for (Remote, Prefix) in [("Source", "Source"), ("Parent", "Parent")] {
-			let URL = crate::Repository::RemoteAccess::Access::Remote::URL::Fn(&Handle, Remote);
+			let URL = crate::Repository::RemoteAccess::Access::Remote::URL::Fn(
+				&Handle, Remote,
+			);
 
 			let URL = M!(Let_Some(URL, URL, {
 				if Remote == "Source" {

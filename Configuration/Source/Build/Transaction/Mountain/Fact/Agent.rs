@@ -5,8 +5,8 @@
 //! - `EmitAgentDirectories(&mut Build) -> Result<(), Box<dyn
 //!   std::error::Error>>`: read `../Rest/Generated/Fact/promptLocations.json`
 //!   (Rest's compile-time reflection of `promptFileLocations.ts`) into the one
-//!   shared record `Common::Agent::Directory::Type::Row::Struct`, join every row with
-//!   `Common::Agent::Directory` policy and extras, and write
+//!   shared record `Common::Agent::Directory::Type::Row::Struct`, join every
+//!   row with `Common::Agent::Directory` policy and extras, and write
 //!   `Configuration/Generated/Rest/AgentDirectories.rs`.
 //! - `Fn(At:&Path) -> Result<String, String>`: render that module text; every
 //!   row carries its `Origin` pointer into the upstream source.
@@ -25,6 +25,9 @@
 //!   generated `Rows`.
 
 pub mod Facts;
+
 pub mod File;
+
 pub mod EmitAgentDirectories;
+
 pub mod Fn;

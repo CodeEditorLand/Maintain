@@ -2,7 +2,13 @@
 //!
 //! ## Contract
 //!
-//! - `Schema index`: declares `AProfileChangesTheKeyOfOneRecord`, `CoverageCannotBeCompletedWithoutADigest`, `CoverageSerialisesAsThePublishedDomainObject`, `DigestIsValidatedAtTheDecodingBoundary`, `DigestRejectsWhatIsNotADigest`, `SchemaRejectsWhatIsNotASchema`, `TheNamespaceNamesTheSchemaAndTheProfile`, `TheSchemaTwoVectorsReplay`, `TheSortedProfileReproducesTheRecordedVectors`.
+//! - `Schema index`: declares `AProfileChangesTheKeyOfOneRecord`,
+//!   `CoverageCannotBeCompletedWithoutADigest`,
+//!   `CoverageSerialisesAsThePublishedDomainObject`,
+//!   `DigestIsValidatedAtTheDecodingBoundary`, `DigestRejectsWhatIsNotADigest`,
+//!   `SchemaRejectsWhatIsNotASchema`,
+//!   `TheNamespaceNamesTheSchemaAndTheProfile`, `TheSchemaTwoVectorsReplay`,
+//!   `TheSortedProfileReproducesTheRecordedVectors`.
 //!
 //! ## Limits
 //!

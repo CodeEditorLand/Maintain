@@ -6,7 +6,8 @@
 //!
 //! ## Limits
 //!
-//! - One leaf of `Configuration::Profile::CLI::Inspect`; the parent module owns the shared contract.
+//! - One leaf of `Configuration::Profile::CLI::Inspect`; the parent module owns
+//!   the shared contract.
 
 /// Validate one profile's configuration.
 pub fn Fn(
@@ -18,7 +19,8 @@ pub fn Fn(
 
 	Check_Workbench:bool,
 ) -> Type<()> {
-	let Resolved = crate::Configuration::Profile::CLI::Merge::Alias::Fn(Name, Config);
+	let Resolved =
+		crate::Configuration::Profile::CLI::Merge::Alias::Fn(Name, Config);
 
 	let Entry = M!(Take_Some_Or(Config.Profiles.get(&Resolved), Found, {
 		return Err(Enum::Refused(format!(

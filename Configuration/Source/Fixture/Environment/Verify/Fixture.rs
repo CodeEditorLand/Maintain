@@ -6,7 +6,8 @@
 //!
 //! ## Limits
 //!
-//! - One leaf of `Fixture::Environment::Verify`; the parent module owns the shared contract.
+//! - One leaf of `Fixture::Environment::Verify`; the parent module owns the
+//!   shared contract.
 
 /// Render the fixture text from the store ingestion rows.
 pub fn Fn(StorePath:&Path) -> String {

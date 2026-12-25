@@ -45,7 +45,10 @@ fn Fn() {
 	);
 
 	// A path outside the commit is a refusal, never an empty read.
-	assert!(Oracle::Origin::Source::Trait::Read(&Holder, "src/does/not/exist.ts").is_err());
+	assert!(
+		Oracle::Origin::Source::Trait::Read(&Holder, "src/does/not/exist.ts")
+			.is_err()
+	);
 }
 
 use std::path::Path;

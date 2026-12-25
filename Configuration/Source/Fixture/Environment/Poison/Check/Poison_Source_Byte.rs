@@ -2,18 +2,16 @@
 //!
 //! ## Contract
 //!
-//! - `Fn`: One appended source byte changes the digest the environment compares.
+//! - `Fn`: One appended source byte changes the digest the environment
+//!   compares.
 //!
 //! ## Limits
 //!
-//! - One leaf of `Fixture::Environment::Poison::Check`; the parent module owns the shared contract.
+//! - One leaf of `Fixture::Environment::Poison::Check`; the parent module owns
+//!   the shared contract.
 
 /// One appended source byte changes the digest the environment compares.
-pub fn Fn(
-	StorePath:&Path,
-
-	SourceRoot:&Path,
-) -> Result<(), String> {
+pub fn Fn(StorePath:&Path, SourceRoot:&Path) -> Result<(), String> {
 	if !StorePath.exists() {
 		return Ok(());
 	}

@@ -4,8 +4,8 @@
 //!
 //! - `Struct`: the one selection pass over a parsed Rust module for
 //!   `SendUserInterfaceRequest` call sites.
-//! - `ImplVisit`: the `syn::visit::Visit<'ast>` implementation that records
-//!   the calls, local bindings and macro token groups.
+//! - `ImplVisit`: the `syn::visit::Visit<'ast>` implementation that records the
+//!   calls, local bindings and macro token groups.
 //! - `Record`: record one call when its argument at `Index` resolves to a
 //!   `sky://` wire.
 //! - `Wire`: the `sky://` wire an expression resolves to, when it resolves.

@@ -6,11 +6,15 @@
 //!
 //! ## Limits
 //!
-//! - One leaf of `Gate::Check::Contract`; the parent module owns the shared contract.
+//! - One leaf of `Gate::Check::Contract`; the parent module owns the shared
+//!   contract.
 
 /// Check coordinate join, delta reverse, seal verify and level depth.
 pub fn Fn() -> Result<(), String> {
-	let Coordinate = Composite::Foundation::Coordinate::Coordinate::Struct::Parse("Core/Seal");
+	let Coordinate =
+		Composite::Foundation::Coordinate::Coordinate::Struct::Parse(
+			"Core/Seal",
+		);
 
 	Coordinate.Validate()?;
 

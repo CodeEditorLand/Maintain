@@ -6,7 +6,9 @@
 //!
 //! ## Limits
 //!
-//! - One leaf of `Derive::Implementation::Path::Common`; the parent module owns the shared contract.
+//! - One leaf of `Derive::Implementation::Path::Common`; the parent module owns
+//!   the shared contract.
 
 /// The generated Sky channel mirror.
-pub(crate) const Const:&str = "Element/Sky/Source/Function/Generated/SkyChannels.ts";
+pub(crate) const Const:&str =
+	"Element/Sky/Source/Function/Generated/SkyChannels.ts";

@@ -6,8 +6,8 @@
 //!
 //! ## Limits
 //!
-//! - One leaf of `Derive::Implementation::Parse`; the parent module owns the shared contract.
-
+//! - One leaf of `Derive::Implementation::Parse`; the parent module owns the
+//!   shared contract.
 
 /// Read the declared length of `pub const <Name>:[...; N]`.
 pub(crate) fn Fn(Text:&str, Name:&str) -> usize {
@@ -29,13 +29,15 @@ pub(crate) fn Fn(Text:&str, Name:&str) -> usize {
 		return 0;
 	};
 
-	let Rest = &Rest[Semi + 1..];
+	{
+		let Eliminated:String = (&Rest[Semi + 1..])
+			.chars()
+			.skip_while(|Each| Each.is_whitespace())
+			.take_while(|Each| Each.is_ascii_digit())
+			.collect();
 
-	let Digits:String = Rest
-		.chars()
-		.skip_while(|Each| Each.is_whitespace())
-		.take_while(|Each| Each.is_ascii_digit())
-		.collect();
-
-	Digits.parse().unwrap_or(0)
+		Eliminated
+	}
+	.parse()
+	.unwrap_or(0)
 }

@@ -3,8 +3,8 @@
 //! ## Contract
 //!
 //! - `Schema index`: declares `Require` (the tooling the update pass cannot
-//!   work without), `Tool` (probe the inventory and install what is absent)
-//!   and `Verify` (run the policy's resolution check).
+//!   work without), `Tool` (probe the inventory and install what is absent) and
+//!   `Verify` (run the policy's resolution check).
 //!
 //! ## Limits
 //!

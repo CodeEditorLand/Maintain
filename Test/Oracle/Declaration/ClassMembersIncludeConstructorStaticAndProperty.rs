@@ -13,17 +13,29 @@ fn Fn() {
 		Oracle::Record::MemberKind::Enum::Constructor
 	);
 
-	assert_eq!(crate::Support::Member::Fn(Client, "create").Kind, Oracle::Record::MemberKind::Enum::Method);
+	assert_eq!(
+		crate::Support::Member::Fn(Client, "create").Kind,
+		Oracle::Record::MemberKind::Enum::Method
+	);
 
 	assert_eq!(crate::Support::Member::Fn(Client, "create").Static, true);
 
-	assert_eq!(crate::Support::Member::Fn(Client, "create").Type.as_deref(), Some("Client"));
+	assert_eq!(
+		crate::Support::Member::Fn(Client, "create").Type.as_deref(),
+		Some("Client")
+	);
 
-	assert_eq!(crate::Support::Member::Fn(Client, "channel").Kind, Oracle::Record::MemberKind::Enum::Property);
+	assert_eq!(
+		crate::Support::Member::Fn(Client, "channel").Kind,
+		Oracle::Record::MemberKind::Enum::Property
+	);
 
 	assert_eq!(crate::Support::Member::Fn(Client, "channel").Static, false);
 
-	assert_eq!(crate::Support::Member::Fn(Client, "channel").Type.as_deref(), Some("string"));
+	assert_eq!(
+		crate::Support::Member::Fn(Client, "channel").Type.as_deref(),
+		Some("string")
+	);
 
 	let Stat = crate::Support::Member::Fn(Client, "stat");
 

@@ -19,7 +19,10 @@ pub(crate) fn Fn(
 
 	Watched:&mut usize,
 ) -> Result<(), String> {
-	println!("order: {}", Store::Flow::Cascade::Run::Order::Fn(&Path)?.join(" -> "));
+	println!(
+		"order: {}",
+		Store::Flow::Cascade::Run::Order::Fn(&Path)?.join(" -> ")
+	);
 
 	let Steps = Store::Flow::Cascade::Run::Fn(&Path)?;
 

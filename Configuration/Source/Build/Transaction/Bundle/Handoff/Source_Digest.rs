@@ -25,18 +25,18 @@ pub(crate) fn Fn(LandRoot:&Path) -> Type<String> {
 		let At = Rest.join(Name);
 
 		if At.is_file() {
-			Parts.push(Store::Runtime::Publish::Digest::Fn(&At).map_err(|Cause| {
-				Enum::Refused(format!("Rest {Name} digest: {Cause}"))
-			})?);
+			Parts.push(Store::Runtime::Publish::Digest::Fn(&At).map_err(
+				|Cause| Enum::Refused(format!("Rest {Name} digest: {Cause}")),
+			)?);
 		}
 	}
 
 	let Extensions = Rest.join("extensions");
 
 	if Extensions.is_dir() {
-		Parts.push(Store::Runtime::Publish::Digest::Fn(&Extensions).map_err(|Cause| {
-			Enum::Refused(format!("Rest extensions digest: {Cause}"))
-		})?);
+		Parts.push(Store::Runtime::Publish::Digest::Fn(&Extensions).map_err(
+			|Cause| Enum::Refused(format!("Rest extensions digest: {Cause}")),
+		)?);
 	}
 
 	Ok(Kernel::Identity::DigestOf::Fn(&Parts.join("|")))
@@ -46,19 +46,28 @@ use std::{
 	collections::{BTreeMap, BTreeSet, HashMap},
 	path::{Component, Path, PathBuf},
 };
+
 use serde::{Deserialize, Serialize};
+
 use crate::{
-	Build::Contract::Decision,
+	Build::{
+		Contract::Decision,
+		Transaction::Bundle::{
+			Contract::{
+				Handoff::Struct as Handoff,
+				ManifestSchema::Const as MANIFEST_SCHEMA,
+				Request::Struct as Request,
+				RequestSchema::Const as REQUEST_SCHEMA,
+			},
+			Handoff::{
+				Cache_Key::Fn as Cache_Key,
+				Ensure::Fn as Ensure,
+				Safe_Relative::Fn as Safe_Relative,
+				Safe_Url_Path::Fn as Safe_Url_Path,
+				Validate_Manifest::Fn as Validate_Manifest,
+			},
+		},
+	},
 	Runtime::Error::{Enum, Result::Type},
 };
-
 use self::Fn as Source_Digest;
-use crate::Build::Transaction::Bundle::Contract::RequestSchema::Const as REQUEST_SCHEMA;
-use crate::Build::Transaction::Bundle::Contract::ManifestSchema::Const as MANIFEST_SCHEMA;
-use crate::Build::Transaction::Bundle::Contract::Request::Struct as Request;
-use crate::Build::Transaction::Bundle::Contract::Handoff::Struct as Handoff;
-use crate::Build::Transaction::Bundle::Handoff::Ensure::Fn as Ensure;
-use crate::Build::Transaction::Bundle::Handoff::Cache_Key::Fn as Cache_Key;
-use crate::Build::Transaction::Bundle::Handoff::Validate_Manifest::Fn as Validate_Manifest;
-use crate::Build::Transaction::Bundle::Handoff::Safe_Relative::Fn as Safe_Relative;
-use crate::Build::Transaction::Bundle::Handoff::Safe_Url_Path::Fn as Safe_Url_Path;

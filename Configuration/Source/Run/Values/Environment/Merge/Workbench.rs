@@ -4,8 +4,8 @@
 //!
 //! - `Fn(Environment:&HashMap<String, String>) -> Option<String>`: the name of
 //!   the first entry in `Names::Const` whose value is `"true"`.
-//! - `MUST` apply the fixed `Names::Const` order: `Browser`, `Wind`, `Mountain`,
-//!   `Electron`.
+//! - `MUST` apply the fixed `Names::Const` order: `Browser`, `Wind`,
+//!   `Mountain`, `Electron`.
 //! - `Names::Const`: the workbench flag names in precedence order.
 //!
 //! ## Limits

@@ -8,23 +8,21 @@
 //!
 //! ## Limits
 //!
-//! - Owns one `CLI::Verb::Enum` arm; the dispatcher is `CLI::Run::Contract::Dispatch::Fn`.
+//! - Owns one `CLI::Verb::Enum` arm; the dispatcher is
+//!   `CLI::Run::Contract::Dispatch::Fn`.
 //! - Passes an empty in-flight scope; an active change overlay is not read.
 
 /// Refresh the implementation-state ledger from the committed tables and facts.
 pub fn Fn(DryRun:bool, Check:bool) -> Type<()> {
 	let LandRoot = Root::Fn::Fn()?;
 
-	let Rendered = crate::Derive::Implementation::Derive::Render::Fn(&LandRoot, &[])
-		.map_err(crate::Runtime::Error::Enum::Refused)?;
+	let At = LandRoot
+		.join(crate::Derive::Implementation::Path::Maintain::LedgerPath::Const);
 
-	let At = LandRoot.join(
-		crate::Derive::Implementation::Path::Maintain::LedgerPath::Const,
-	);
-
-	let Current = std::fs::read_to_string(&At).unwrap_or_default();
-
-	let Changed = Rendered != Current;
+	let Changed =
+		crate::Derive::Implementation::Derive::Render::Fn(&LandRoot, &[])
+			.map_err(crate::Runtime::Error::Enum::Refused)?
+			!= std::fs::read_to_string(&At).unwrap_or_default();
 
 	if Check && Changed {
 		eprintln!(

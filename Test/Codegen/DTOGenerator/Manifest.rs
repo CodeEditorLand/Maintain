@@ -2,7 +2,9 @@
 //!
 //! ## Contract
 //!
-//! - `Schema index`: declares `FamilyManifestDerivesEveryDto`, `GeneratedOutputsAreFresh`, `GeneratorIsWiredIntoCodegen`, `MappedAliasesAreEmitted`.
+//! - `Schema index`: declares `FamilyManifestDerivesEveryDto`,
+//!   `GeneratedOutputsAreFresh`, `GeneratorIsWiredIntoCodegen`,
+//!   `MappedAliasesAreEmitted`.
 //!
 //! ## Limits
 //!

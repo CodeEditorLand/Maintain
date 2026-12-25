@@ -2,12 +2,13 @@
 //!
 //! ## Contract
 //!
-//! - `Fn`: Read the `Rows` const of `EffectClaims.rs` into `(Domain, Pattern, Kind)`.
+//! - `Fn`: Read the `Rows` const of `EffectClaims.rs` into `(Domain, Pattern,
+//!   Kind)`.
 //!
 //! ## Limits
 //!
-//! - One leaf of `Derive::Implementation::Table`; the parent module owns the shared contract.
-
+//! - One leaf of `Derive::Implementation::Table`; the parent module owns the
+//!   shared contract.
 
 /// Read the `Rows` const of `EffectClaims.rs` into `(Domain, Pattern, Kind)`.
 pub(crate) fn Fn(

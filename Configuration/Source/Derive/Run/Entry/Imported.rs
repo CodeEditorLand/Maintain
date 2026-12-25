@@ -6,7 +6,8 @@
 //!
 //! ## Limits
 //!
-//! - One leaf of `Derive::Run::Entry`; the parent module owns the shared contract.
+//! - One leaf of `Derive::Run::Entry`; the parent module owns the shared
+//!   contract.
 
 /// The class imports of one module, resolved against its own directory.
 ///
@@ -27,12 +28,14 @@ pub(crate) fn Fn(
 
 	let mut Out:Vec<String> = Vec::new();
 
-	for Each in crate::Derive::Editor::Extract::Import::Read::Fn(Text, &Identity).map_err(|Errors| {
-		crate::Runtime::Error::Enum::Refused(format!(
-			"Derive: {Identity} did not parse:\n{}",
-			Errors.join("\n")
-		))
-	})? {
+	for Each in
+		crate::Derive::Editor::Extract::Import::Read::Fn(Text, &Identity)
+			.map_err(|Errors| {
+				crate::Runtime::Error::Enum::Refused(format!(
+					"Derive: {Identity} did not parse:\n{}",
+					Errors.join("\n")
+				))
+			})? {
 		match Each.From.starts_with('.') {
 			true => {},
 
@@ -56,14 +59,15 @@ pub(crate) fn Fn(
 
 		let Relative = Record(LandRoot, &File);
 
-		match crate::Derive::Editor::Extract::Import::Has::Fn(&Declared, &Relative, &Each.Name).map_err(
-			|Errors| {
-				crate::Runtime::Error::Enum::Refused(format!(
-					"Derive: {Relative} did not parse:\n{}",
-					Errors.join("\n")
-				))
-			},
-		)? {
+		match crate::Derive::Editor::Extract::Import::Has::Fn(
+			&Declared, &Relative, &Each.Name,
+		)
+		.map_err(|Errors| {
+			crate::Runtime::Error::Enum::Refused(format!(
+				"Derive: {Relative} did not parse:\n{}",
+				Errors.join("\n")
+			))
+		})? {
 			true => Out.push(format!("{Relative}:{}", Each.Name)),
 
 			false => {},
@@ -75,12 +79,21 @@ pub(crate) fn Fn(
 
 use std::path::{Path, PathBuf};
 
-use crate::Derive::Editor::Extract;
-use crate::Derive::Editor::Project::Expression::Expression::Enum as Expression;
-use crate::Derive::Editor::Project::Contract::Fingerprint::Struct as Fingerprint;
-use crate::Derive::Editor::Project::Expression::Instruction::Enum as Instruction;
-use crate::Derive::Editor::Project::Contract::SourceIdentity::Struct as SourceIdentity;
-use crate::Derive::Editor::Project::Contract::Span::Struct as Span;
-use crate::Derive::Editor::Project::Model::Type::Struct as Type;
-
-use crate::Derive::Run::Entry::Record::Fn as Record;
+use crate::Derive::{
+	Editor::{
+		Extract,
+		Project::{
+			Contract::{
+				Fingerprint::Struct as Fingerprint,
+				SourceIdentity::Struct as SourceIdentity,
+				Span::Struct as Span,
+			},
+			Expression::{
+				Expression::Enum as Expression,
+				Instruction::Enum as Instruction,
+			},
+			Model::Type::Struct as Type,
+		},
+	},
+	Run::Entry::Record::Fn as Record,
+};

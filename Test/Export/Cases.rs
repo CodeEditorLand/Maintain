@@ -2,7 +2,13 @@
 //!
 //! ## Contract
 //!
-//! - `Schema index`: declares `distribution_script_verbs_are_declared`, `every_export_hook_has_a_handler_arm`, `every_hook_resolves_to_a_handler`, `package_digests_the_bundle_or_refuses_its_absence`, `package_verifies_configured_distribution_settings`, `run_folds_the_first_two_steps_to_ran`, `run_refuses_unknown_export_hook_by_name`, `settle_handler_digests_the_profile`.
+//! - `Schema index`: declares `distribution_script_verbs_are_declared`,
+//!   `every_export_hook_has_a_handler_arm`, `every_hook_resolves_to_a_handler`,
+//!   `package_digests_the_bundle_or_refuses_its_absence`,
+//!   `package_verifies_configured_distribution_settings`,
+//!   `run_folds_the_first_two_steps_to_ran`,
+//!   `run_refuses_unknown_export_hook_by_name`,
+//!   `settle_handler_digests_the_profile`.
 //!
 //! ## Limits
 //!

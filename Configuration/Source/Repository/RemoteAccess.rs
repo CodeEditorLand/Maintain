@@ -2,9 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - `Schema index`: declares `Access` (reading a remote, its URL and the
-//!   `gh` seam) and `Auth` (credentials, the `Source` remote and its
-//!   transport).
+//! - `Schema index`: declares `Access` (reading a remote, its URL and the `gh`
+//!   seam) and `Auth` (credentials, the `Source` remote and its transport).
 //!
 //! ## Limits
 //!

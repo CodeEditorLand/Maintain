@@ -37,9 +37,11 @@ pub(crate) fn Fn(
 					Kinds.iter().cloned().collect()
 				},
 
-				_ => crate::Derive::Reverse::Validate::Signature_Kinds::Fn(
-					Key, Facts, Shapes, Proxies,
-				)?,
+				_ => {
+					crate::Derive::Reverse::Validate::Signature_Kinds::Fn(
+						Key, Facts, Shapes, Proxies,
+					)?
+				},
 			}
 		},
 	};
@@ -67,7 +69,11 @@ pub(crate) fn Fn(
 	Ok(Sorted)
 }
 
-use crate::Derive::Reverse::Project::Policy;
-use crate::Derive::Reverse::Protocol::Struct::Struct as Protocol;
-use crate::Derive::Reverse::Sender::Found::Struct as Sender;
-use crate::Runtime::Error::{Enum, Result::Type};
+use crate::{
+	Derive::Reverse::{
+		Project::Policy,
+		Protocol::Struct::Struct as Protocol,
+		Sender::Found::Struct as Sender,
+	},
+	Runtime::Error::{Enum, Result::Type},
+};

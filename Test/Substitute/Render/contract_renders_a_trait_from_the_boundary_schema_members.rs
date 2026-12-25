@@ -109,8 +109,8 @@ fn Fn() {
 
 	Fixture.Service = Key;
 
-	let Handler =
-		Substitute::Pipeline::Handler_For::Fn("contract").expect("contract handler");
+	let Handler = Substitute::Pipeline::Handler_For::Fn("contract")
+		.expect("contract handler");
 
 	let Outcome = Handler(&Fixture).expect("renders the contract from members");
 
@@ -149,8 +149,9 @@ fn Fn() {
 	);
 
 	assert!(
-		Written
-			.contains("/// property onDidChange: onDidChange: Event<ITerminal>")
+		Written.contains(
+			"/// property onDidChange: onDidChange: Event<ITerminal>"
+		)
 	);
 
 	assert_eq!(Outcome.Digest, Projective::File::Digest_Of::Fn(&Written));

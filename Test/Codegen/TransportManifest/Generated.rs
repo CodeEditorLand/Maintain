@@ -2,7 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - `Schema index`: declares `Codegen_DryRun_Unchanged`, `Generated_Files_Carry_Manifest` and `NoHandBuiltRustText`.
+//! - `Schema index`: declares `Codegen_DryRun_Unchanged`,
+//!   `Generated_Files_Carry_Manifest` and `NoHandBuiltRustText`.
 //!
 //! ## Limits
 //!

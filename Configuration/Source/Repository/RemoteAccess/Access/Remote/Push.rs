@@ -5,8 +5,8 @@
 //! - `Fn(Handle: &git2::Repository, Remote: &str, RefSpec: &str) -> Result<(),
 //!   String>`: push `RefSpec` to `Remote` with the crate credentials.
 //! - Falls back to `git push` through `Runtime::Command` when the libgit2 SSH
-//!   transport fails (for example when libssh2 cannot select the host key
-//!   type the remote advertises).
+//!   transport fails (for example when libssh2 cannot select the host key type
+//!   the remote advertises).
 //! - Refuses a missing remote or push failure as `Err(String)` (mechanism:
 //!   `Result` via `map_err` and `?`).
 //!
@@ -42,21 +42,24 @@ pub fn Fn(
 		Ok(()) => Ok(()),
 
 		Err(Cause) if Cause.class() == git2::ErrorClass::Ssh => {
-			let Cwd = Handle.workdir().unwrap_or_else(|| Handle.path());
-
-			let Done =
-				crate::Runtime::Command::Run::Fn("git", &["push", Remote, RefSpec], Cwd)
-					.map_err(|Each| Each.to_string())?;
+			let Done = crate::Runtime::Command::Run::Fn(
+				"git",
+				&["push", Remote, RefSpec],
+				Handle.workdir().unwrap_or_else(|| Handle.path()),
+			)
+			.map_err(|Each| Each.to_string())?;
 
 			match Done.Code {
 				0 => Ok(()),
 
-				_ => Err(format!(
-					"push {}: {} (libgit2: {})",
-					Remote,
-					Done.Stderr.trim(),
-					Cause
-				)),
+				_ => {
+					Err(format!(
+						"push {}: {} (libgit2: {})",
+						Remote,
+						Done.Stderr.trim(),
+						Cause
+					))
+				},
 			}
 		},
 

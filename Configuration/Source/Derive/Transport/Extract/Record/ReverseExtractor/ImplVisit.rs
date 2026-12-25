@@ -56,9 +56,7 @@ impl crate::Derive::Editor::Parse::Visit::Trait<Vec<Reverse>> for Struct {
 
 				loop {
 					Init = match Init {
-						ast::Expression::TSAsExpression(One) => {
-							&One.expression
-						},
+						ast::Expression::TSAsExpression(One) => &One.expression,
 
 						ast::Expression::TSSatisfiesExpression(One) => {
 							&One.expression
@@ -158,6 +156,7 @@ use std::collections::BTreeMap;
 
 use oxc_ast::ast;
 
-use crate::Derive::Transport::Extract::Path::Reverse::Const as ReversePath;
-use crate::Derive::Transport::Extract::Record::Reverse::Struct as Reverse;
-use crate::Derive::Transport::Extract::Record::ReverseExtractor::Struct;
+use crate::Derive::Transport::Extract::{
+	Path::Reverse::Const as ReversePath,
+	Record::{Reverse::Struct as Reverse, ReverseExtractor::Struct},
+};

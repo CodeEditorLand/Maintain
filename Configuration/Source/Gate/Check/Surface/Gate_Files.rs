@@ -2,11 +2,13 @@
 //!
 //! ## Contract
 //!
-//! - `Fn`: Walk `Dir` recursively and call `Each` with the path relative to `Root` and
+//! - `Fn`: Walk `Dir` recursively and call `Each` with the path relative to
+//!   `Root` and
 //!
 //! ## Limits
 //!
-//! - One leaf of `Gate::Check::Surface`; the parent module owns the shared contract.
+//! - One leaf of `Gate::Check::Surface`; the parent module owns the shared
+//!   contract.
 
 /// Walk `Dir` recursively and call `Each` with the path relative to `Root` and
 /// the file bytes.

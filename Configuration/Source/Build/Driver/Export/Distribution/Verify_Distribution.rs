@@ -5,14 +5,15 @@
 /// updater manifest structure.
 ///
 /// `Configuration::Binary::{Sign,Notarize,Updater}` are declared settings and
-/// the scripts `Script::Release::Sign`, `Script::Release::Notarize` and `Script::Release::Updater` produce
-/// the artefacts they name. When a credential or key is filled in, silently
-/// packaging an unsigned, unnotarized or non-updating artefact would
-/// misrepresent the configuration, so the hook verifies the artefact on its own
-/// host and refuses naming the setting when the check fails or the host cannot
-/// perform it. Empty placeholder values (the shipped configuration has empty
-/// identities, certificates, thumbprints, GPG keys, Apple IDs, API-key fields
-/// and updater pubkey) are treated as "not configured".
+/// the scripts `Script::Release::Sign`, `Script::Release::Notarize` and
+/// `Script::Release::Updater` produce the artefacts they name. When a
+/// credential or key is filled in, silently packaging an unsigned, unnotarized
+/// or non-updating artefact would misrepresent the configuration, so the hook
+/// verifies the artefact on its own host and refuses naming the setting when
+/// the check fails or the host cannot perform it. Empty placeholder values (the
+/// shipped configuration has empty identities, certificates, thumbprints, GPG
+/// keys, Apple IDs, API-key fields and updater pubkey) are treated as "not
+/// configured".
 pub(crate) fn Fn(
 	Context:&Context,
 
@@ -42,14 +43,6 @@ pub(crate) fn Fn(
 					));
 				}
 
-				let App = Find_App(Path).ok_or_else(|| {
-					format!(
-						"binary.sign.macos.identity is set but no .app bundle \
-						 was found at {} to verify",
-						Path.display()
-					)
-				})?;
-
 				Verify_Command(
 					Context,
 					"binary.sign.macos.identity is set",
@@ -60,17 +53,23 @@ pub(crate) fn Fn(
 						"--strict",
 						"--verbose",
 						"2",
-						&App.display().to_string(),
+						&Find_App(Path)
+							.ok_or_else(|| {
+								format!(
+									"binary.sign.macos.identity is set but no .app bundle \
+						 was found at {} to verify",
+									Path.display()
+								)
+							})?
+							.display()
+							.to_string(),
 					],
 				)?;
 			}
 		}
 
 		if let Some(Windows) = &Sign.Windows {
-			let Configured =
-				NonEmpty(&Windows.Certificate) || NonEmpty(&Windows.Thumbprint);
-
-			if Configured {
+			if NonEmpty(&Windows.Certificate) || NonEmpty(&Windows.Thumbprint) {
 				if std::env::consts::OS != "windows" {
 					return Err(format!(
 						"binary.sign.windows is configured but a Windows \
@@ -80,22 +79,26 @@ pub(crate) fn Fn(
 					));
 				}
 
-				let Installer = Find_Files(Path, &["exe", "msi"])
-					.into_iter()
-					.next()
-					.ok_or_else(|| {
-						format!(
-							"binary.sign.windows is configured but no \
-							 .exe/.msi installer was found at {} to verify",
-							Path.display()
-						)
-					})?;
-
 				Verify_Command(
 					Context,
 					"binary.sign.windows is configured",
 					"signtool",
-					&["verify", "/pa", &Installer.display().to_string()],
+					&[
+						"verify",
+						"/pa",
+						&Find_Files(Path, &["exe", "msi"])
+							.into_iter()
+							.next()
+							.ok_or_else(|| {
+								format!(
+									"binary.sign.windows is configured but no \
+							 .exe/.msi installer was found at {} to verify",
+									Path.display()
+								)
+							})?
+							.display()
+							.to_string(),
+					],
 				)?;
 			}
 		}
@@ -152,13 +155,12 @@ pub(crate) fn Fn(
 
 	if let Some(Notarize) = &Binary.Notarize {
 		if let Some(MacOS) = &Notarize.MacOS {
-			let Configured = NonEmpty(&MacOS.AppleID)
+			if NonEmpty(&MacOS.AppleID)
 				|| NonEmpty(&MacOS.TeamID)
 				|| NonEmpty(&MacOS.KeyPath)
 				|| NonEmpty(&MacOS.KeyID)
-				|| NonEmpty(&MacOS.Issuer);
-
-			if Configured {
+				|| NonEmpty(&MacOS.Issuer)
+			{
 				if std::env::consts::OS != "macos" {
 					return Err(format!(
 						"binary.notarize.macos is configured but a notarization \
@@ -168,19 +170,24 @@ pub(crate) fn Fn(
 					));
 				}
 
-				let App = Find_App(Path).ok_or_else(|| {
-					format!(
-						"binary.notarize.macos is configured but no .app bundle \
-						 was found at {} to verify",
-						Path.display()
-					)
-				})?;
-
 				Verify_Command(
 					Context,
 					"binary.notarize.macos is configured",
 					"xcrun",
-					&["stapler", "validate", &App.display().to_string()],
+					&[
+						"stapler",
+						"validate",
+						&Find_App(Path)
+							.ok_or_else(|| {
+								format!(
+									"binary.notarize.macos is configured but no .app bundle \
+						 was found at {} to verify",
+									Path.display()
+								)
+							})?
+							.display()
+							.to_string(),
+					],
 				)?;
 			}
 		}
@@ -220,12 +227,11 @@ pub(crate) fn Fn(
 					)
 				})?;
 
-			let Version = Value
+			if !Value
 				.get("version")
 				.and_then(|Each| Each.as_str())
-				.is_some_and(|Each| !Each.trim().is_empty());
-
-			if !Version {
+				.is_some_and(|Each| !Each.trim().is_empty())
+			{
 				return Err(format!(
 					"binary.updater manifest at {} has no version",
 					Manifest.display()
@@ -245,17 +251,15 @@ pub(crate) fn Fn(
 			};
 
 			for (Name, Entry) in Platforms {
-				let Url = Entry
+				if !Entry
 					.get("url")
 					.and_then(|Each| Each.as_str())
-					.is_some_and(|Each| !Each.trim().is_empty());
-
-				let Signature = Entry
-					.get("signature")
-					.and_then(|Each| Each.as_str())
-					.is_some_and(|Each| !Each.trim().is_empty());
-
-				if !Url || !Signature {
+					.is_some_and(|Each| !Each.trim().is_empty())
+					|| !Entry
+						.get("signature")
+						.and_then(|Each| Each.as_str())
+						.is_some_and(|Each| !Each.trim().is_empty())
+				{
 					return Err(format!(
 						"binary.updater manifest at {} has an incomplete \
 						 platform `{Name}`; url and signature are required",
@@ -270,30 +274,41 @@ pub(crate) fn Fn(
 }
 
 use std::{collections::HashMap, path::PathBuf};
-use crate::Build::Driver::Procedure::{Handler::Type as Handler, Outcome::Struct as Outcome};
 
+use crate::Build::Driver::{
+	Export::{
+		Bundle::{
+			Bundle_Path::Fn as Bundle_Path,
+			Distribution_Configured::Fn as Distribution_Configured,
+			Find_App::Fn as Find_App,
+			Find_Files::Fn as Find_Files,
+			NonEmpty::Fn as NonEmpty,
+			Tier::Fn as Tier,
+		},
+		Contract::Context::Struct as Context,
+		Distribution::{
+			Updater_Manifest::Fn as Updater_Manifest,
+			Verify_Command::Fn as Verify_Command,
+		},
+		Hook::{
+			Build::Fn as Build,
+			Compile::Fn as Compile,
+			Derive::Fn as Derive,
+			Package::Fn as Package,
+			Resolve::Fn as Resolve,
+			Settle::Fn as Settle,
+			Stage::Fn as Stage,
+			Verify::Fn as Verify,
+		},
+		Pipeline::{Handler_For::Fn as Handler_For, Run::Fn as Run},
+		Store::{
+			Absent::Fn as Absent,
+			Locked::Fn as Locked,
+			Refresh_Derived::Fn as Refresh_Derived,
+			Refresh_Store::Fn as Refresh_Store,
+			Retry::Fn as Retry,
+		},
+	},
+	Procedure::{Handler::Type as Handler, Outcome::Struct as Outcome},
+};
 use self::Fn as Verify_Distribution;
-use crate::Build::Driver::Export::Contract::Context::Struct as Context;
-use crate::Build::Driver::Export::Hook::Resolve::Fn as Resolve;
-use crate::Build::Driver::Export::Hook::Derive::Fn as Derive;
-use crate::Build::Driver::Export::Hook::Compile::Fn as Compile;
-use crate::Build::Driver::Export::Hook::Stage::Fn as Stage;
-use crate::Build::Driver::Export::Hook::Build::Fn as Build;
-use crate::Build::Driver::Export::Hook::Package::Fn as Package;
-use crate::Build::Driver::Export::Bundle::NonEmpty::Fn as NonEmpty;
-use crate::Build::Driver::Export::Bundle::Distribution_Configured::Fn as Distribution_Configured;
-use crate::Build::Driver::Export::Bundle::Tier::Fn as Tier;
-use crate::Build::Driver::Export::Bundle::Bundle_Path::Fn as Bundle_Path;
-use crate::Build::Driver::Export::Bundle::Find_App::Fn as Find_App;
-use crate::Build::Driver::Export::Bundle::Find_Files::Fn as Find_Files;
-use crate::Build::Driver::Export::Distribution::Verify_Command::Fn as Verify_Command;
-use crate::Build::Driver::Export::Distribution::Updater_Manifest::Fn as Updater_Manifest;
-use crate::Build::Driver::Export::Store::Locked::Fn as Locked;
-use crate::Build::Driver::Export::Store::Retry::Fn as Retry;
-use crate::Build::Driver::Export::Store::Absent::Fn as Absent;
-use crate::Build::Driver::Export::Store::Refresh_Derived::Fn as Refresh_Derived;
-use crate::Build::Driver::Export::Store::Refresh_Store::Fn as Refresh_Store;
-use crate::Build::Driver::Export::Hook::Verify::Fn as Verify;
-use crate::Build::Driver::Export::Hook::Settle::Fn as Settle;
-use crate::Build::Driver::Export::Pipeline::Handler_For::Fn as Handler_For;
-use crate::Build::Driver::Export::Pipeline::Run::Fn as Run;

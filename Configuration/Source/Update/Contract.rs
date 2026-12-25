@@ -2,8 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - `Schema index`: declares `Ecosystem` (which ecosystem one run covers)
-//!   and `Verb` (the closed set of update operations).
+//! - `Schema index`: declares `Ecosystem` (which ecosystem one run covers) and
+//!   `Verb` (the closed set of update operations).
 //!
 //! ## Limits
 //!

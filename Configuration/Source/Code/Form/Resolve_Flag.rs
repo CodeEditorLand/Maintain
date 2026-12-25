@@ -50,7 +50,9 @@ pub(crate) fn Fn(Store:&Path, Flag:&str) -> Result<(), String> {
 				Capabilities
 					.iter()
 					.map(|Each| {
-						Compositional::Cfg::Capability::Capability_Name::Fn(&Each.Feature)
+						Compositional::Cfg::Capability::Capability_Name::Fn(
+							&Each.Feature,
+						)
 					})
 					.collect::<Vec<_>>()
 					.join(", ")

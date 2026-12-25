@@ -5,11 +5,12 @@
 //! - `EmitEffectClaims(&mut Build) -> Result<(), Box<dyn std::error::Error>>`:
 //!   read `../Rest/Generated/Fact/effectClaims.json` (Rest's reflection of
 //!   every `CreateEffectForRequest` domain's `Matches` predicate) into the
-//!   shared `Rest::Fact::Upstream::EffectClaims::Contract::Row::Struct` and write
-//!   `Configuration/Generated/Rest/EffectClaims.rs`.
+//!   shared `Rest::Fact::Upstream::EffectClaims::Contract::Row::Struct` and
+//!   write `Configuration/Generated/Rest/EffectClaims.rs`.
 //! - `Require_Fact(At:&Path) -> Result<(), String>`: refuse a missing fact
 //!   file, naming it, so a build never silently reuses a stale generated
-//!   module; delegates to the shared `Build::Transaction::Mountain::Pipeline::Require_Fact::Fn`.
+//!   module; delegates to the shared
+//!   `Build::Transaction::Mountain::Pipeline::Require_Fact::Fn`.
 //! - `Fn(At:&Path) -> Result<String, String>`: render that module: a `Rows`
 //!   table, `Claims(Domain)` for the exact methods a domain claims,
 //!   `Kinds(Domain)` for its `(method, kind)` pairs, `Matches(Domain, Method)`
@@ -28,7 +29,11 @@
 //! - Does not verify the effect bodies; `CreateEffect` remains authored.
 
 pub mod Facts;
+
 pub mod File;
+
 pub mod EmitEffectClaims;
+
 pub mod Require_Fact;
+
 pub mod Fn;

@@ -2,23 +2,33 @@
 //!
 //! ## Contract
 //!
-//! - `Fn`: Fold two nodes with one edge, validate, and require a matching digest.
+//! - `Fn`: Fold two nodes with one edge, validate, and require a matching
+//!   digest.
 //!
 //! ## Limits
 //!
-//! - One leaf of `Gate::Check::State`; the parent module owns the shared contract.
+//! - One leaf of `Gate::Check::State`; the parent module owns the shared
+//!   contract.
 
 /// Fold two nodes with one edge, validate, and require a matching digest.
 pub fn Fn() -> Result<(), String> {
 	let Graph = Graph_Type::Fold(
 		vec![
-			Compositional::Graph::Vocabulary::Node::Enum::Assembly("Gate".to_string()),
-			Compositional::Graph::Vocabulary::Node::Enum::Material("Check".to_string()),
+			Compositional::Graph::Vocabulary::Node::Enum::Assembly(
+				"Gate".to_string(),
+			),
+			Compositional::Graph::Vocabulary::Node::Enum::Material(
+				"Check".to_string(),
+			),
 		],
 		vec![Compositional::Graph::Structure::Connection::Struct::New(
-			Compositional::Graph::Vocabulary::Node::Enum::Assembly("Gate".to_string()),
+			Compositional::Graph::Vocabulary::Node::Enum::Assembly(
+				"Gate".to_string(),
+			),
 			Compositional::Graph::Vocabulary::Edge::Enum::Uses,
-			Compositional::Graph::Vocabulary::Node::Enum::Material("Check".to_string()),
+			Compositional::Graph::Vocabulary::Node::Enum::Material(
+				"Check".to_string(),
+			),
 		)],
 	)
 	.map_err(|Why| Why.Text())?;

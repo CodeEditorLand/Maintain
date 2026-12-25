@@ -23,8 +23,9 @@
 //!   on.
 //! - Does not say why a permitted entry is permitted; it returns `None`.
 //!
-//! Implementation detail: `Rule::Unreadable::Fn`, `Rule::Rejected::Fn` and `Rule::Permits::Fn` are used by
-//! `Fn` alone, and each names one of the three rules.
+//! Implementation detail: `Rule::Unreadable::Fn`, `Rule::Rejected::Fn` and
+//! `Rule::Permits::Fn` are used by `Fn` alone, and each names one of the three
+//! rules.
 
 pub mod Rule;
 
@@ -55,16 +56,27 @@ pub fn Fn(
 		return Some(Refusal::Struct {
 			File:Target.Path.clone(),
 			Name:Name.to_string(),
-			Reason:crate::Update::Planning::Refuse::Rule::Unreadable::Fn(&Target.Kind)
-				.to_string(),
+			Reason:crate::Update::Planning::Refuse::Rule::Unreadable::Fn(
+				&Target.Kind,
+			)
+			.to_string(),
 		});
 	}
 
-	if !crate::Update::Planning::Refuse::Rule::Permits::Fn(Resolved, &Target.Kind, Name) {
+	if !crate::Update::Planning::Refuse::Rule::Permits::Fn(
+		Resolved,
+		&Target.Kind,
+		Name,
+	) {
 		return Some(Refusal::Struct {
 			File:Target.Path.clone(),
 			Name:Name.to_string(),
-			Reason:format!("rejected by {}", crate::Update::Planning::Refuse::Rule::Rejected::Fn(&Target.Kind)),
+			Reason:format!(
+				"rejected by {}",
+				crate::Update::Planning::Refuse::Rule::Rejected::Fn(
+					&Target.Kind
+				)
+			),
 		});
 	}
 

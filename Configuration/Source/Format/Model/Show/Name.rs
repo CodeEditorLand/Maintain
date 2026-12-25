@@ -6,7 +6,8 @@
 //!
 //! ## Limits
 //!
-//! - One leaf of `Format::Model::Show`; the parent module owns the shared contract.
+//! - One leaf of `Format::Model::Show`; the parent module owns the shared
+//!   contract.
 
 /// The word a line prints for one pass: the word `--Only` accepts.
 pub fn Fn(Pass:&Kind::Enum) -> String {

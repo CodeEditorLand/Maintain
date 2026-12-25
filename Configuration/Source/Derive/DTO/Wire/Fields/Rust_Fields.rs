@@ -6,7 +6,8 @@
 //!
 //! ## Limits
 //!
-//! - One leaf of `Derive::DTO::Wire::Fields`; the parent module owns the shared contract.
+//! - One leaf of `Derive::DTO::Wire::Fields`; the parent module owns the shared
+//!   contract.
 
 /// The declared Rust field names of one item.
 pub fn Fn(Item:&Item_Model) -> Vec<String> {

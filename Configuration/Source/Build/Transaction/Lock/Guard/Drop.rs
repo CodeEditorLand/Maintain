@@ -9,6 +9,6 @@ use std::{
 	io::{Read, Seek, SeekFrom, Write},
 	path::{Path, PathBuf},
 };
-use crate::Runtime::Error::Enum;
 
+use crate::Runtime::Error::Enum;
 use super::Struct;

@@ -11,7 +11,9 @@
 fn Fn() {
 	assert!(
 		CommandExtract::Fn::Fn(
-			&crate::Support::Pinned::Fn("vs/workbench/browser/actions/windowActions.ts"),
+			&crate::Support::Pinned::Fn(
+				"vs/workbench/browser/actions/windowActions.ts"
+			),
 			"windowActions.ts"
 		)
 		.expect("the module is extracted")

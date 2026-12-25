@@ -6,8 +6,8 @@
 //!   summary, the policy fields, every repository with its submodules, and the
 //!   manifest counts per ecosystem.
 //! - `MUST` read each fact through its owning module: `Policy::Defaults`,
-//!   `Policy::Describe`, `Repository::Read::Walk::Tree`, `Repository::Gitlink::Declare::Submodules` and
-//!   `Policy::Scope::Discover`.
+//!   `Policy::Describe`, `Repository::Read::Walk::Tree`,
+//!   `Repository::Gitlink::Declare::Submodules` and `Policy::Scope::Discover`.
 //! - Refuses a failed load or scan by returning `Err` (mechanism: `Result` and
 //!   `?`).
 //!

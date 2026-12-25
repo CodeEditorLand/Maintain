@@ -2,7 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - `Schema index`: declares `Context`, `DispatchContext`, `Environment`, `PackageRefusal`, `Planned`.
+//! - `Schema index`: declares `Context`, `DispatchContext`, `Environment`,
+//!   `PackageRefusal`, `Planned`.
 //!
 //! ## Limits
 //!

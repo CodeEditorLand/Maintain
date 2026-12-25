@@ -6,7 +6,8 @@
 //!
 //! ## Limits
 //!
-//! - One leaf of `Gate::Check::State`; the parent module owns the shared contract.
+//! - One leaf of `Gate::Check::State`; the parent module owns the shared
+//!   contract.
 
 /// Check span arithmetic and a `Pulse::Record::Watch::Struct` match.
 pub fn Fn() -> Result<(), String> {
@@ -19,7 +20,10 @@ pub fn Fn() -> Result<(), String> {
 		String::from("span arithmetic is wrong")
 	));
 
-	let Entry = Pulse::Record::Entry::Struct::New(Evidential::Record::Word::Enum::Enum::Note, &["gate"]);
+	let Entry = Pulse::Record::Entry::Struct::New(
+		Evidential::Record::Word::Enum::Enum::Note,
+		&["gate"],
+	);
 
 	let Watch = Pulse::Record::Watch::Struct {
 		Contains:Some("gat".to_string()),

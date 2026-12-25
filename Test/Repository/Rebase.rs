@@ -2,11 +2,11 @@
 //!
 //! ## Contract
 //!
-//! - `LibraryMaintain::Repository::Upkeep::Mirror::Rebase::Fn(&At, true, false) -> Result<(),
-//!   Error>`: over a scratch repository with `Current` ahead and one patch on
-//!   `Integration`, replays the patch onto `Current` as a new commit, keeps
-//!   `A.txt`, `B.txt` and `C.txt`, leaves `Current` and `HEAD` unchanged and
-//!   does not check the work tree out onto the patch.
+//! - `LibraryMaintain::Repository::Upkeep::Mirror::Rebase::Fn(&At, true, false)
+//!   -> Result<(), Error>`: over a scratch repository with `Current` ahead and
+//!   one patch on `Integration`, replays the patch onto `Current` as a new
+//!   commit, keeps `A.txt`, `B.txt` and `C.txt`, leaves `Current` and `HEAD`
+//!   unchanged and does not check the work tree out onto the patch.
 //! - `MUST` fast-forward `Integration` to `Current` when it has no own commits
 //!   (mechanism: `Tip` equality assertion).
 //! - `MUST` keep `Integration` checked out and move its work tree along when

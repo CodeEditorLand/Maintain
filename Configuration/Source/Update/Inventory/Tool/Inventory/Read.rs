@@ -8,7 +8,11 @@ pub(crate) fn Fn(At:&Path) -> Type<Struct> {
 		Cause,
 		{
 			match Cause.kind() {
-				std::io::ErrorKind::NotFound => return Ok(crate::Update::Inventory::Tool::Inventory::Empty::Fn()),
+				std::io::ErrorKind::NotFound => {
+					return Ok(
+						crate::Update::Inventory::Tool::Inventory::Empty::Fn(),
+					);
+				},
 
 				_ => return Err(Enum::IO(Cause)),
 			}

@@ -2,7 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - `Schema index`: declares `Command_RegisterCommand_Sampled`, `Command_Synthetic_Registration_Rows`.
+//! - `Schema index`: declares `Command_RegisterCommand_Sampled`,
+//!   `Command_Synthetic_Registration_Rows`.
 //!
 //! ## Limits
 //!

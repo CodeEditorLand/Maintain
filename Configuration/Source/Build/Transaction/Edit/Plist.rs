@@ -82,13 +82,22 @@ pub fn Fn(
 }
 
 pub mod BuildEnvironmentDict;
+
 pub mod WritePlist;
 
 use std::{fs, path::Path};
+
 use bbtree::unsync::BBTreeMap;
 use plist::{Dictionary, Value, XmlWriteOptions};
 use Evidential::Record::Word::Enum::Enum as Word;
-use crate::{Build::Contract::Error::Enum, Runtime::Report};
 
-use crate::Build::Transaction::Edit::Plist::BuildEnvironmentDict::Fn as BuildEnvironmentDict;
-use crate::Build::Transaction::Edit::Plist::WritePlist::Fn as WritePlist;
+use crate::{
+	Build::{
+		Contract::Error::Enum,
+		Transaction::Edit::Plist::{
+			BuildEnvironmentDict::Fn as BuildEnvironmentDict,
+			WritePlist::Fn as WritePlist,
+		},
+	},
+	Runtime::Report,
+};

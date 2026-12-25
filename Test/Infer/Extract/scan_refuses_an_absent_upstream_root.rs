@@ -22,12 +22,13 @@ fn Fn() {
 		Root:Root.clone(),
 	};
 
-	let Cause =
-		match Infer::Pipeline::Handler_For::Fn("scan").expect("scan handler")(&Fixture) {
-			Ok(_) => panic!("the upstream root is absent"),
+	let Cause = match Infer::Pipeline::Handler_For::Fn("scan")
+		.expect("scan handler")(&Fixture)
+	{
+		Ok(_) => panic!("the upstream root is absent"),
 
-			Err(Cause) => Cause,
-		};
+		Err(Cause) => Cause,
+	};
 
 	assert!(
 		Cause.contains("upstream absent"),

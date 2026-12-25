@@ -2,17 +2,22 @@
 //!
 //! ## Contract
 //!
-//! - `Resolve::Fn`: Every tree a pass covers: the Elements in name order, then the aggregate.
+//! - `Resolve::Fn`: Every tree a pass covers: the Elements in name order, then
+//!   the aggregate.
 //!
 //! ## Limits
 //!
-//! - One leaf of `Documentation::Scope`; the parent module owns the shared contract.
+//! - One leaf of `Documentation::Scope`; the parent module owns the shared
+//!   contract.
 
 /// Every tree a pass covers: the Elements in name order, then the aggregate.
 ///
 /// `Only` restricts the set by name; an empty list means every tree, and a name
 /// that matches nothing is refused rather than silently dropped.
-pub fn Fn(LandRoot:&Path, Only:&[String]) -> Type<Vec<crate::Documentation::Scope::Struct>> {
+pub fn Fn(
+	LandRoot:&Path,
+	Only:&[String],
+) -> Type<Vec<crate::Documentation::Scope::Struct>> {
 	let ElementRoot = LandRoot.join("Element");
 
 	let mut Names:Vec<String> = Vec::new();
@@ -43,7 +48,12 @@ pub fn Fn(LandRoot:&Path, Only:&[String]) -> Type<Vec<crate::Documentation::Scop
 		let Directory = ElementRoot.join(&Name);
 
 		match crate::Documentation::Scope::Covers::Fn(&Directory) {
-			true => Targets.push(crate::Documentation::Scope::Struct { Name, Directory }),
+			true => {
+				Targets.push(crate::Documentation::Scope::Struct {
+					Name,
+					Directory,
+				})
+			},
 
 			false => {},
 		}
@@ -65,7 +75,8 @@ pub fn Fn(LandRoot:&Path, Only:&[String]) -> Type<Vec<crate::Documentation::Scop
 		true => Ok(Targets),
 
 		false => {
-			let mut Chosen:Vec<crate::Documentation::Scope::Struct> = Vec::new();
+			let mut Chosen:Vec<crate::Documentation::Scope::Struct> =
+				Vec::new();
 
 			for Name in Only {
 				match Targets.iter().find(|Each| &Each.Name == Name) {

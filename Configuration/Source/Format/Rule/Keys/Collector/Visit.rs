@@ -6,7 +6,8 @@
 //!
 //! ## Limits
 //!
-//! - One leaf of `Format::Rule::Keys::Collector`; the parent module owns the shared contract.
+//! - One leaf of `Format::Rule::Keys::Collector`; the parent module owns the
+//!   shared contract.
 
 impl<'a, 'ast> syn::visit::Visit<'ast> for Struct<'a> {
 	fn visit_expr_macro(&mut self, Node:&'ast syn::ExprMacro) {

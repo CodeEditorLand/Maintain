@@ -2,8 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - `Struct`: every switch the standalone `Run::Entry::Execute` entry accepts -
-//!   working directory, profile, hot-reload, watch, live-reload port,
+//! - `Struct`: every switch the standalone `Run::Entry::Execute` entry accepts
+//!   - working directory, profile, hot-reload, watch, live-reload port,
 //!   workbench, debug, level, Node.js environment and version, dependency
 //!   source, `KEY=VALUE` environment overrides, verbose, dry-run and the
 //!   command.
@@ -16,7 +16,8 @@
 //!
 //! ## Limits
 //!
-//! - Does not resolve a switch into a run configuration; `Run::Setup::Config` does.
+//! - Does not resolve a switch into a run configuration; `Run::Setup::Config`
+//!   does.
 //! - Does not own a shared default; `Directory` and `Profile` read theirs from
 //!   `Run::Values::Fallback`, the rest are inline.
 //!

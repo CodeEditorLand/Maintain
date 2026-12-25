@@ -2,7 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - `Schema index`: declares `Fn`, `Join`, `ModuleOf`, `Normalise`, `Read`, `WireOf`.
+//! - `Schema index`: declares `Fn`, `Join`, `ModuleOf`, `Normalise`, `Read`,
+//!   `WireOf`.
 //!
 //! ## Limits
 //!

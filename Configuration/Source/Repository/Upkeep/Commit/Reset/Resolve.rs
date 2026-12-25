@@ -2,8 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - `Schema index`: declares `Parent` (the commit `Parent/HEAD` points at)
-//!   and `Snap` (put every submodule back on its pin).
+//! - `Schema index`: declares `Parent` (the commit `Parent/HEAD` points at) and
+//!   `Snap` (put every submodule back on its pin).
 //!
 //! ## Limits
 //!

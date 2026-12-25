@@ -6,7 +6,8 @@
 //!
 //! ## Limits
 //!
-//! - One leaf of `Configuration::Profile::CLI::Inspect`; the parent module owns the shared contract.
+//! - One leaf of `Configuration::Profile::CLI::Inspect`; the parent module owns
+//!   the shared contract.
 
 /// Show the details of one profile.
 pub fn Fn(
@@ -20,7 +21,8 @@ pub fn Fn(
 
 	Build_Command:bool,
 ) -> Type<()> {
-	let Resolved = crate::Configuration::Profile::CLI::Merge::Alias::Fn(Name, Config);
+	let Resolved =
+		crate::Configuration::Profile::CLI::Merge::Alias::Fn(Name, Config);
 
 	let Entry = M!(Take_Some_Or(Config.Profiles.get(&Resolved), Found, {
 		return Err(Enum::Refused(format!(
@@ -114,7 +116,12 @@ pub fn Fn(
 
 	// Build command.
 	if Build_Command {
-		println!("\nBuild Command: {}", crate::Configuration::Profile::CLI::Inspect::Command::Fn(&Resolved, Config));
+		println!(
+			"\nBuild Command: {}",
+			crate::Configuration::Profile::CLI::Inspect::Command::Fn(
+				&Resolved, Config
+			)
+		);
 	}
 
 	println!();

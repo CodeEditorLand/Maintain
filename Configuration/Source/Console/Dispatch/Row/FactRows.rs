@@ -2,9 +2,9 @@
 //!
 //! ## Contract
 //!
-//! - Declares the `FactRows` children of `Console::Dispatch::Row`:
-//!   `Factkinds`, `Mined`, `Candidates`, `Candidate`, `Tools`, `Tool`; each
-//!   is read from `Row/<Child>.rs`.
+//! - Declares the `FactRows` children of `Console::Dispatch::Row`: `Factkinds`,
+//!   `Mined`, `Candidates`, `Candidate`, `Tools`, `Tool`; each is read from
+//!   `Row/<Child>.rs`.
 //!
 //! ## Limits
 //!

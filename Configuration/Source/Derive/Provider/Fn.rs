@@ -6,7 +6,8 @@
 //!
 //! ## Limits
 //!
-//! - One leaf of `Derive::Provider`; the parent module owns the shared contract.
+//! - One leaf of `Derive::Provider`; the parent module owns the shared
+//!   contract.
 
 /// Derive the provider rows from the channel swallow policy.
 ///
@@ -14,19 +15,26 @@
 ///
 /// Returns `Err` when `Channel.rs` cannot be read or its `Route::Swallow`
 /// table cannot be extracted.
-pub fn Fn(LandRoot:&Path) -> Result<Vec<Store::Inventory::Provider::Type>, String> {
+pub fn Fn(
+	LandRoot:&Path,
+) -> Result<Vec<Store::Inventory::Provider::Type>, String> {
 	let At = LandRoot.join(Source);
 
 	let Text = std::fs::read_to_string(&At)
 		.map_err(|Why| format!("{}: {Why}", At.display()))?;
 
-	let (_, _, _, Swallows) =
-		RouteTable::Fn::Fn(LandRoot, &Text, Source).map_err(|Each| Each.join("; "))?;
+	let (_, _, _, Swallows) = RouteTable::Fn::Fn(LandRoot, &Text, Source)
+		.map_err(|Each| Each.join("; "))?;
 
-	let mut Out:Vec<Store::Inventory::Provider::Type> = Vec::with_capacity(Swallows.len());
+	let mut Out:Vec<Store::Inventory::Provider::Type> =
+		Vec::with_capacity(Swallows.len());
 
 	for Each in Swallows {
-		let ID = Store::Inventory::Provider::Id_Of::Fn("RendererMain", &Each.Channel, "");
+		let ID = Store::Inventory::Provider::Id_Of::Fn(
+			"RendererMain",
+			&Each.Channel,
+			"",
+		);
 
 		let mut Row = Store::Inventory::Provider::Type {
 			Channel:Each.Channel,
@@ -62,6 +70,7 @@ pub fn Fn(LandRoot:&Path) -> Result<Vec<Store::Inventory::Provider::Type>, Strin
 
 use std::path::Path;
 
-use crate::Derive::Channel::Extract::RouteTable;
-
-use crate::Derive::Provider::Source::Const as Source;
+use crate::Derive::{
+	Channel::Extract::RouteTable,
+	Provider::Source::Const as Source,
+};

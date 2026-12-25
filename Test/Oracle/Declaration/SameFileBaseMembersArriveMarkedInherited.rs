@@ -15,9 +15,15 @@ fn Fn() {
 		Oracle::Record::Coverage::Enum::Declared
 	);
 
-	assert_eq!(crate::Support::Member::Fn(Shape, "optional").Coverage, Oracle::Record::Coverage::Enum::Declared);
+	assert_eq!(
+		crate::Support::Member::Fn(Shape, "optional").Coverage,
+		Oracle::Record::Coverage::Enum::Declared
+	);
 
-	assert_eq!(crate::Support::Member::Fn(Shape, "dispose").Coverage, Oracle::Record::Coverage::Enum::Inherited);
+	assert_eq!(
+		crate::Support::Member::Fn(Shape, "dispose").Coverage,
+		Oracle::Record::Coverage::Enum::Inherited
+	);
 
 	// The base resolved, so it must not also be reported as an obligation.
 	assert!(!Report.Unresolved.iter().any(|Each| Each.contains("BaseShape")));

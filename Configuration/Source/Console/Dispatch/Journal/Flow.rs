@@ -3,8 +3,8 @@
 //! ## Contract
 //!
 //! - Declares the `Flow` children of `Console::Dispatch::Journal`:
-//!   `Requirement`, `Rounds`, `Explore`, `Dispatch`, `Watch`; each is read
-//!   from `Journal/<Child>.rs`.
+//!   `Requirement`, `Rounds`, `Explore`, `Dispatch`, `Watch`; each is read from
+//!   `Journal/<Child>.rs`.
 //!
 //! ## Limits
 //!

@@ -7,7 +7,8 @@
 //!
 //! ## Limits
 //!
-//! - Owns one `CLI::Verb::Enum` arm; the dispatcher is `CLI::Run::Contract::Dispatch::Fn`.
+//! - Owns one `CLI::Verb::Enum` arm; the dispatcher is
+//!   `CLI::Run::Contract::Dispatch::Fn`.
 
 /// Freeze a resolution into an immutable plan for one variant.
 pub fn Fn(
@@ -26,10 +27,9 @@ pub fn Fn(
 	})?;
 
 	if Check {
-		let Plan =
-			crate::Plan::Check::Fn(std::path::Path::new(&Out)).map_err(|Each| {
-				crate::Runtime::Error::Enum::Knowledge(format!("{Each}"))
-			})?;
+		let Plan = crate::Plan::Check::Fn(std::path::Path::new(&Out)).map_err(
+			|Each| crate::Runtime::Error::Enum::Knowledge(format!("{Each}")),
+		)?;
 
 		println!(
 			"plan {} variant={} inputs={} selection={}",
@@ -48,10 +48,9 @@ pub fn Fn(
 		))
 	})?;
 
-	let Queue =
-		crate::Resolve::Fn::Fn(std::path::Path::new(&Facts)).map_err(|Each| {
-			crate::Runtime::Error::Enum::Knowledge(format!("{Each}"))
-		})?;
+	let Queue = crate::Resolve::Fn::Fn(std::path::Path::new(&Facts)).map_err(
+		|Each| crate::Runtime::Error::Enum::Knowledge(format!("{Each}")),
+	)?;
 
 	let Bytes =
 		std::fs::read(&Facts).map_err(crate::Runtime::Error::Enum::IO)?;

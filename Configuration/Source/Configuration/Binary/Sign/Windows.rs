@@ -18,12 +18,13 @@
 //!   `LAND_WINDOWS_CERTIFICATE_PASSWORD` and masks it in printed output. A
 //!   `Thumbprint` selects a certificate already installed in the store, so no
 //!   password is passed for that flow.
-//! - Does not validate the thumbprint syntax itself: `Script::Release::Sign` passes it
-//!   verbatim to `signtool /sha1` and `signtool` refuses an unknown
+//! - Does not validate the thumbprint syntax itself: `Script::Release::Sign`
+//!   passes it verbatim to `signtool /sha1` and `signtool` refuses an unknown
 //!   certificate.
 //! - Does not enforce the timestamp authority's host list itself: the field
 //!   bounds what may be reached only when a reader applies it, and
-//!   `Script::Release::Sign` refuses a `timestamp_server` outside a non-empty list.
+//!   `Script::Release::Sign` refuses a `timestamp_server` outside a non-empty
+//!   list.
 //! - Does not supply a default: an absent field deserialises to `None`.
 
 /// The Windows signing settings.

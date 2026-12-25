@@ -36,7 +36,8 @@
 //! Cohesive mechanism: `Fn` and `Served::Fn` share the pin-verification path;
 //! `Served::Fn` is called only by `Fn`.
 //!
-//! Implementation detail: `Link::Const` is a private constant used only by `Fn`.
+//! Implementation detail: `Link::Const` is a private constant used only by
+//! `Fn`.
 
 pub mod Served {
 	//! # Repository::Gitlink::Sync::Pin::Served: whether a remote can serve one commit
@@ -80,21 +81,19 @@ pub mod Served {
 				None,
 			)?;
 
-			Ok(Remote
-				.list()?
-				.iter()
-				.any(|Each| Each.oid() == Wanted))
+			Ok(Remote.list()?.iter().any(|Each| Each.oid() == Wanted))
 		})();
 
 		match Direct {
 			Ok(Found) => Ok(Found),
 
 			Err(Cause) if Cause.class() == git2::ErrorClass::Ssh => {
-				let Cwd = Handle.workdir().unwrap_or_else(|| Handle.path());
-
-				let Done =
-					crate::Runtime::Command::Run::Fn("git", &["ls-remote", URL], Cwd)
-						.map_err(|Each| Each.to_string())?;
+				let Done = crate::Runtime::Command::Run::Fn(
+					"git",
+					&["ls-remote", URL],
+					Handle.workdir().unwrap_or_else(|| Handle.path()),
+				)
+				.map_err(|Each| Each.to_string())?;
 
 				if Done.Code != 0 {
 					return Err(Cause.to_string());
@@ -154,7 +153,8 @@ pub fn Fn(Root:&Path, Whole:bool, DryRun:bool) -> Type<()> {
 			continue
 		));
 
-		let Declared = crate::Repository::Gitlink::Declare::Submodules::Fn(Each)?;
+		let Declared =
+			crate::Repository::Gitlink::Declare::Submodules::Fn(Each)?;
 
 		if Declared.is_empty() {
 			continue;
@@ -197,9 +197,12 @@ pub fn Fn(Root:&Path, Whole:bool, DryRun:bool) -> Type<()> {
 			}
 
 			let URL = M!(Let_Some(
-				crate::Repository::RemoteAccess::Access::Remote::URL::Fn(&Inner, "Source").or_else(
-					|| Some(Sub.URL.clone()).filter(|Each| !Each.is_empty())
-				),
+				crate::Repository::RemoteAccess::Access::Remote::URL::Fn(
+					&Inner, "Source"
+				)
+				.or_else(|| {
+					Some(Sub.URL.clone()).filter(|Each| !Each.is_empty())
+				}),
 				URL,
 				{
 					Skipped += 1;
@@ -286,7 +289,7 @@ pub fn Fn(Root:&Path, Whole:bool, DryRun:bool) -> Type<()> {
 
 					ino:0,
 
-			mode:Link::Const,
+					mode:Link::Const,
 
 					mtime:git2::IndexTime::new(0, 0),
 

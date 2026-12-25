@@ -49,7 +49,11 @@ fn Fn() {
 
 		let Path = format!("{Base}/{}.rs", Module.replace("::", "/"));
 
-	match HandlerExtract::Read::Join::Fn("pub async fn Fn() {}\n", &Path, &Wires) {
+		match HandlerExtract::Read::Join::Fn(
+			"pub async fn Fn() {}\n",
+			&Path,
+			&Wires,
+		) {
 			Ok(Found)
 				if Found.first().map(|Each| Each.WireName.as_str())
 					== Row["WireName"].as_str() => {},

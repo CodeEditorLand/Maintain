@@ -7,7 +7,8 @@
 //!
 //! ## Limits
 //!
-//! - Owns one `CLI::Verb::Enum` arm; the dispatcher is `CLI::Run::Contract::Dispatch::Fn`.
+//! - Owns one `CLI::Verb::Enum` arm; the dispatcher is
+//!   `CLI::Run::Contract::Dispatch::Fn`.
 
 /// Inspect or repair the git repositories of the tree.
 pub fn Fn(
@@ -36,7 +37,13 @@ pub fn Fn(
 		},
 	};
 
-	crate::Repository::Read::Command::Run::Fn(&Scope, Tree, Operation, DryRun, Name.as_deref())
+	crate::Repository::Read::Command::Run::Fn(
+		&Scope,
+		Tree,
+		Operation,
+		DryRun,
+		Name.as_deref(),
+	)
 }
 
 use crate::Runtime::{Error::Result::Type, Root};

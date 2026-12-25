@@ -2,11 +2,13 @@
 //!
 //! ## Contract
 //!
-//! - `impl `std::fmt::Display for Refusal``: `std::fmt::Display for Refusal` implementation
+//! - `impl `std::fmt::Display for Refusal``: `std::fmt::Display for Refusal`
+//!   implementation
 //!
 //! ## Limits
 //!
-//! - One leaf of `Derive::Editor::Lower::Contract::Refusal`; the parent module owns the shared contract.
+//! - One leaf of `Derive::Editor::Lower::Contract::Refusal`; the parent module
+//!   owns the shared contract.
 
 impl std::fmt::Display for Struct {
 	fn fmt(&self, Formatter:&mut std::fmt::Formatter<'_>) -> std::fmt::Result {

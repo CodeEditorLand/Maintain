@@ -33,8 +33,8 @@ fn Fn() {
 
 	std::fs::write(&Lock, "version = 4\n").expect("the lockfile is writable");
 
-	let Present =
-		Inventory::Read::Fn(&Package).expect("the inventory reads the package again");
+	let Present = Inventory::Read::Fn(&Package)
+		.expect("the inventory reads the package again");
 
 	assert!(Present.Lock.is_some());
 

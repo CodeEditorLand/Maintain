@@ -2,9 +2,10 @@
 //!
 //! ## Contract
 //!
-//! - `Parse::Fn`, `Sheet::Struct`, `Node::Enum`, `NodeOf::Fn`, `VariableOf::Fn`,
-//!   `Declarations::Fn` and `Variables::Fn`: the OXC parse entry, the sheet
-//!   evidence, the declaration-node wrapper and the module statement readers.
+//! - `Parse::Fn`, `Sheet::Struct`, `Node::Enum`, `NodeOf::Fn`,
+//!   `VariableOf::Fn`, `Declarations::Fn` and `Variables::Fn`: the OXC parse
+//!   entry, the sheet evidence, the declaration-node wrapper and the module
+//!   statement readers.
 //!
 //! ## Limits
 //!

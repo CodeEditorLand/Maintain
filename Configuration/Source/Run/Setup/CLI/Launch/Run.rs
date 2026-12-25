@@ -11,7 +11,8 @@ pub(crate) fn Fn(
 	DryRun:bool,
 ) -> Type<()> {
 	// Resolve the profile name, following an alias when the file has one.
-	let Resolved = crate::Configuration::Profile::CLI::Merge::Alias::Fn(Name, Config);
+	let Resolved =
+		crate::Configuration::Profile::CLI::Merge::Alias::Fn(Name, Config);
 
 	let Entry = M!(Take_Some_Or(Config.Profiles.get(&Resolved), Found, {
 		return Err(Enum::Refused(format!(
@@ -22,16 +23,19 @@ pub(crate) fn Fn(
 	}));
 
 	// Print the run header.
-	crate::Configuration::Profile::CLI::Present::Header::Fn("Run", &Resolved, Entry);
+	crate::Configuration::Profile::CLI::Present::Header::Fn(
+		"Run", &Resolved, Entry,
+	);
 
 	// Resolve the environment with the dual-path merge.
-	let mut EnvironmentVariables = crate::Configuration::Profile::CLI::Merge::Dual::Fn(
-		Entry,
-		Config,
-		Argument.MergeEnvironment,
-		&Argument.EnvironmentOverride,
-		crate::Run::Setup::CLI::Resolve::Relevant::Fn,
-	);
+	let mut EnvironmentVariables =
+		crate::Configuration::Profile::CLI::Merge::Dual::Fn(
+			Entry,
+			Config,
+			Argument.MergeEnvironment,
+			&Argument.EnvironmentOverride,
+			crate::Run::Setup::CLI::Resolve::Relevant::Fn,
+		);
 
 	// The compiler every profile uses unless a later layer says otherwise, as
 	// in `Build`: a profile, a template or `--Env Compiler=...` still wins.
@@ -55,10 +59,14 @@ pub(crate) fn Fn(
 	// route environment the build does.
 	let LandRoot = crate::Runtime::Root::Fn::Fn()?;
 
-	let Route = crate::Build::Resolution::Route::Profile::For_Profile::Fn(&LandRoot, &Resolved)?;
+	let Route = crate::Build::Resolution::Route::Profile::For_Profile::Fn(
+		&LandRoot, &Resolved,
+	)?;
 
 	if let Some(Row) = &Route {
-		for (Key, Value) in crate::Build::Resolution::Route::Output::Env_Pairs::Fn(Row) {
+		for (Key, Value) in
+			crate::Build::Resolution::Route::Output::Env_Pairs::Fn(Row)
+		{
 			EnvironmentVariables.insert(Key.to_string(), Value);
 		}
 	}
@@ -81,13 +89,18 @@ pub(crate) fn Fn(
 		&EnvironmentVariables,
 	)?;
 
-	for (Key, Value) in crate::Build::Contract::Decision::Env_Pairs::Fn(&Decision) {
+	for (Key, Value) in
+		crate::Build::Contract::Decision::Env_Pairs::Fn(&Decision)
+	{
 		EnvironmentVariables.insert(Key.to_string(), Value);
 	}
 
 	// Print the resolved configuration.
 	if Argument.Verbose || DryRun {
-		crate::Configuration::Profile::CLI::Present::Print::Fn(&EnvironmentVariables, " ");
+		crate::Configuration::Profile::CLI::Present::Print::Fn(
+			&EnvironmentVariables,
+			" ",
+		);
 	}
 
 	// A dry run stops here.
@@ -102,7 +115,12 @@ pub(crate) fn Fn(
 	}
 
 	// Execute the run.
-	crate::Run::Setup::CLI::Launch::Execute::Fn(&Resolved, Config, &EnvironmentVariables, &Argument.RunArgs)
+	crate::Run::Setup::CLI::Launch::Execute::Fn(
+		&Resolved,
+		Config,
+		&EnvironmentVariables,
+		&Argument.RunArgs,
+	)
 }
 
 use std::{collections::HashMap, path::PathBuf};

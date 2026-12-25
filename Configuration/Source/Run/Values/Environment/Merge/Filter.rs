@@ -3,9 +3,9 @@
 //! ## Contract
 //!
 //! - `Fn(Environment:&HashMap<String, String>) -> HashMap<String, String>`:
-//!   keep entries whose key starts with a `Workbench::Names::Const` entry or one of
-//!   `NODE_`, `HOT_`, `WATCH`, `LIVE_`, `AIR_`, `RUST_`, `Bundle`, `Clean`,
-//!   `Compile`, `Debug`, `Dependency` or `Level`.
+//!   keep entries whose key starts with a `Workbench::Names::Const` entry or
+//!   one of `NODE_`, `HOT_`, `WATCH`, `LIVE_`, `AIR_`, `RUST_`, `Bundle`,
+//!   `Clean`, `Compile`, `Debug`, `Dependency` or `Level`.
 //! - `MUST` include every key that starts with a workbench name from
 //!   `Workbench::Names::Const`.
 //!
@@ -19,7 +19,9 @@ pub fn Fn(Environment:&HashMap<String, String>) -> HashMap<String, String> {
 	Environment
 		.iter()
 		.filter(|(Key, _)| {
-			super::Workbench::Names::Const.iter().any(|Name| Key.starts_with(Name))
+			super::Workbench::Names::Const
+				.iter()
+				.any(|Name| Key.starts_with(Name))
 				|| [
 					"NODE_",
 					"HOT_",

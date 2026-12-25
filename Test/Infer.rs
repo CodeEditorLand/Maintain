@@ -3,13 +3,13 @@
 //! ## Contract
 //!
 //! - `Infer::Run(<Plan>, <Context>)`: folds the derived plan through
-//!   `Store::Workflow::Procedure::Advance::Fn` in port order (`scan`, `parse`, `extract`,
-//!   `lower`, `project`, `verify`, `settle`).
+//!   `Store::Workflow::Procedure::Advance::Fn` in port order (`scan`, `parse`,
+//!   `extract`, `lower`, `project`, `verify`, `settle`).
 //! - Refuses a failing `Rest facts` command by name and stops the fold so later
 //!   steps stay `Pending` (mechanism: `Result` carrying the command and exit).
 //! - `Infer::Handler_For(<Hook>)`: resolves every
-//!   `Store::Workflow::Procedure::Infer_Handlers::Const` hook and returns `None` for `retire`
-//!   and unknown hooks.
+//!   `Store::Workflow::Procedure::Infer_Handlers::Const` hook and returns
+//!   `None` for `retire` and unknown hooks.
 //! - Every declared infer hook dispatches through `Handler_For` and the runner:
 //!   a one-step plan for each hook is marked `Ran` or `Refused`, never refused
 //!   as an unknown hook.

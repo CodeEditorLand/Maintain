@@ -2,30 +2,34 @@
 //!
 //! ## Contract
 //!
-//! - `Outcome::Struct`: one named gate result with `Name`, `Passed` and `Detail`.
+//! - `Outcome::Struct`: one named gate result with `Name`, `Passed` and
+//!   `Detail`.
 //! - `Outcome::New(&str, Result<(), String>) -> Self`: build one outcome;
 //!   success sets `Detail` to `"ok"` and failure copies the error text.
 //! - `Fn() -> Vec<Outcome>`: run every shared-model gate and return one named
 //!   outcome per check; `CatalogueCount` requires 48 addresses. The final gates
-//!   are `CodegenCheck` (R19), `Check::Surface::Services_Parity::Fn` (the authored Services
-//!   manifest and committed `Services.d.ts` agree, every fact row resolves and
-//!   every `FactMember` exists upstream), `FixtureEnvironment` (the store
-//!   fixture's determinism, provenance, digests, poison table and test-fixture
-//!   exclusion), `WaterSelfcheck` (R19/R17: Water is the canonical inference
-//!   owner and its Selfcheck must pass) and `MountainSourceGeneratedCheck` (the
-//!   store-derived `Configuration/Generated/Rest` tree equals a fresh emit from
-//!   the facts tree plus compiled-in defaults, `Route` included).
+//!   are `CodegenCheck` (R19), `Check::Surface::Services_Parity::Fn` (the
+//!   authored Services manifest and committed `Services.d.ts` agree, every fact
+//!   row resolves and every `FactMember` exists upstream), `FixtureEnvironment`
+//!   (the store fixture's determinism, provenance, digests, poison table and
+//!   test-fixture exclusion), `WaterSelfcheck` (R19/R17: Water is the canonical
+//!   inference owner and its Selfcheck must pass) and
+//!   `MountainSourceGeneratedCheck` (the store-derived
+//!   `Configuration/Generated/Rest` tree equals a fresh emit from the facts
+//!   tree plus compiled-in defaults, `Route` included).
 //!   `MountainEffectClaimsCheck` compares the committed
 //!   `Configuration/Generated/Rest/EffectClaims.rs` with a fresh
 //!   `Rest::Fact::Upstream::EffectClaims::Fn::Fn` reflection rendered through
-//!   `Build::Transaction::Mountain::Fact::EffectClaims::Fn::Fn`, and `TrackModelCheck` compares the
-//!   committed `Configuration/Generated/Rest/TrackModel.rs` with a fresh
-//!   `Lower::Track::Pipeline::Emit::Fn::Fn` derivation carrying its `TrackModel.md` header.
-//!   The generation checks are `GenerationRegistryCheck` (every discovered
-//!   generator appears once in `Model/Generation.json` with an existing
-//!   `Source`, no stale rows, one producer per output and owner roots spelled
-//!   through `Common::Surface::Path`), `GenerationCollisionCheck` (one producer
-//!   per output path/section, with the report-mode findings validated),
+//!   `Build::Transaction::Mountain::Fact::EffectClaims::Fn::Fn`, and
+//!   `TrackModelCheck` compares the committed
+//!   `Configuration/Generated/Rest/TrackModel.rs` with a fresh
+//!   `Lower::Track::Pipeline::Emit::Fn::Fn` derivation carrying its
+//!   `TrackModel.md` header. The generation checks are
+//!   `GenerationRegistryCheck` (every discovered generator appears once in
+//!   `Model/Generation.json` with an existing `Source`, no stale rows, one
+//!   producer per output and owner roots spelled through
+//!   `Common::Surface::Path`), `GenerationCollisionCheck` (one producer per
+//!   output path/section, with the report-mode findings validated),
 //!   `GenerationSpliceCheck` (`format!`/`push_str`/`replace`/`find` splice
 //!   scan, explicitly allowlisted per source in the generation ledger) and
 //!   `GenerationProvenanceCheck` (generated `.rs`/`.ts`/`.md` outputs carry the
@@ -68,7 +72,10 @@ pub mod Generation;
 pub fn Fn() -> Vec<crate::Gate::Outcome::Struct> {
 	let mut Out = Vec::new();
 
-	Out.push(crate::Gate::Outcome::Struct::New("Catalogue", Composite::Vocabulary::Catalogue::Validate::Fn()));
+	Out.push(crate::Gate::Outcome::Struct::New(
+		"Catalogue",
+		Composite::Vocabulary::Catalogue::Validate::Fn(),
+	));
 
 	Out.push(crate::Gate::Outcome::Struct::New(
 		"CatalogueCount",
@@ -89,64 +96,145 @@ pub fn Fn() -> Vec<crate::Gate::Outcome::Struct> {
 		Assembly::Declaration().Check(),
 	));
 
-	Out.push(crate::Gate::Outcome::Struct::New("AssemblyGraph", Assembly::Graph().map(|_| ())));
+	Out.push(crate::Gate::Outcome::Struct::New(
+		"AssemblyGraph",
+		Assembly::Graph().map(|_| ()),
+	));
 
-	Out.push(crate::Gate::Outcome::Struct::New("ConnectiveFold", crate::Gate::Check::State::Connective_Fold::Fn()));
+	Out.push(crate::Gate::Outcome::Struct::New(
+		"ConnectiveFold",
+		crate::Gate::Check::State::Connective_Fold::Fn(),
+	));
 
-	Out.push(crate::Gate::Outcome::Struct::New("FactoryManifest", crate::Gate::Check::State::Factory_Manifest::Fn()));
+	Out.push(crate::Gate::Outcome::Struct::New(
+		"FactoryManifest",
+		crate::Gate::Check::State::Factory_Manifest::Fn(),
+	));
 
-	Out.push(crate::Gate::Outcome::Struct::New("CfgRoundTrip", crate::Gate::Check::State::Cfg_Round_Trip::Fn()));
+	Out.push(crate::Gate::Outcome::Struct::New(
+		"CfgRoundTrip",
+		crate::Gate::Check::State::Cfg_Round_Trip::Fn(),
+	));
 
-	Out.push(crate::Gate::Outcome::Struct::New("ProviderQualified", crate::Gate::Check::State::Provider_Qualified::Fn()));
+	Out.push(crate::Gate::Outcome::Struct::New(
+		"ProviderQualified",
+		crate::Gate::Check::State::Provider_Qualified::Fn(),
+	));
 
-	Out.push(crate::Gate::Outcome::Struct::New("ReportMessage", crate::Gate::Check::State::Report_Message::Fn()));
+	Out.push(crate::Gate::Outcome::Struct::New(
+		"ReportMessage",
+		crate::Gate::Check::State::Report_Message::Fn(),
+	));
 
-	Out.push(crate::Gate::Outcome::Struct::New("PulseRing", crate::Gate::Check::State::Pulse_Ring::Fn()));
+	Out.push(crate::Gate::Outcome::Struct::New(
+		"PulseRing",
+		crate::Gate::Check::State::Pulse_Ring::Fn(),
+	));
 
-	Out.push(crate::Gate::Outcome::Struct::New("ErrorDeclarations", crate::Gate::Check::State::Error_Declarations::Fn()));
+	Out.push(crate::Gate::Outcome::Struct::New(
+		"ErrorDeclarations",
+		crate::Gate::Check::State::Error_Declarations::Fn(),
+	));
 
-	Out.push(crate::Gate::Outcome::Struct::New("ConnectiveRoundTrip", crate::Gate::Check::Contract::Connective_Round_Trip::Fn()));
+	Out.push(crate::Gate::Outcome::Struct::New(
+		"ConnectiveRoundTrip",
+		crate::Gate::Check::Contract::Connective_Round_Trip::Fn(),
+	));
 
-	Out.push(crate::Gate::Outcome::Struct::New("CellRoundTrip", crate::Gate::Check::Contract::Cell_Round_Trip::Fn()));
+	Out.push(crate::Gate::Outcome::Struct::New(
+		"CellRoundTrip",
+		crate::Gate::Check::Contract::Cell_Round_Trip::Fn(),
+	));
 
-	Out.push(crate::Gate::Outcome::Struct::New("ActivationRoundTrip", crate::Gate::Check::Contract::Activation_Round_Trip::Fn()));
+	Out.push(crate::Gate::Outcome::Struct::New(
+		"ActivationRoundTrip",
+		crate::Gate::Check::Contract::Activation_Round_Trip::Fn(),
+	));
 
-	Out.push(crate::Gate::Outcome::Struct::New("BuildRoundTrip", crate::Gate::Check::Contract::Build_Round_Trip::Fn()));
+	Out.push(crate::Gate::Outcome::Struct::New(
+		"BuildRoundTrip",
+		crate::Gate::Check::Contract::Build_Round_Trip::Fn(),
+	));
 
-	Out.push(crate::Gate::Outcome::Struct::New("CompositePure", crate::Gate::Check::Contract::Composite_Pure::Fn()));
+	Out.push(crate::Gate::Outcome::Struct::New(
+		"CompositePure",
+		crate::Gate::Check::Contract::Composite_Pure::Fn(),
+	));
 
-	Out.push(crate::Gate::Outcome::Struct::New("ReportWords", crate::Gate::Check::Contract::Report_Words::Fn()));
+	Out.push(crate::Gate::Outcome::Struct::New(
+		"ReportWords",
+		crate::Gate::Check::Contract::Report_Words::Fn(),
+	));
 
-	Out.push(crate::Gate::Outcome::Struct::New("PulseWatchSpan", crate::Gate::Check::State::Pulse_Watch_Span::Fn()));
+	Out.push(crate::Gate::Outcome::Struct::New(
+		"PulseWatchSpan",
+		crate::Gate::Check::State::Pulse_Watch_Span::Fn(),
+	));
 
-	Out.push(crate::Gate::Outcome::Struct::New("StoreDigest", crate::Gate::Check::State::Store_Digest::Fn()));
+	Out.push(crate::Gate::Outcome::Struct::New(
+		"StoreDigest",
+		crate::Gate::Check::State::Store_Digest::Fn(),
+	));
 
-	Out.push(crate::Gate::Outcome::Struct::New("Declarations", crate::Gate::Check::Contract::Declarations::Fn()));
+	Out.push(crate::Gate::Outcome::Struct::New(
+		"Declarations",
+		crate::Gate::Check::Contract::Declarations::Fn(),
+	));
 
-	Out.push(crate::Gate::Outcome::Struct::New("StoreEmit", crate::Gate::Check::Contract::Store_Emit::Fn()));
+	Out.push(crate::Gate::Outcome::Struct::New(
+		"StoreEmit",
+		crate::Gate::Check::Contract::Store_Emit::Fn(),
+	));
 
-	Out.push(crate::Gate::Outcome::Struct::New("CfgCheckLines", crate::Gate::Check::Contract::Cfg_Check_Lines::Fn()));
+	Out.push(crate::Gate::Outcome::Struct::New(
+		"CfgCheckLines",
+		crate::Gate::Check::Contract::Cfg_Check_Lines::Fn(),
+	));
 
-	Out.push(crate::Gate::Outcome::Struct::New("AssemblyRoundTrip", crate::Gate::Check::Contract::Assembly_Round_Trip::Fn()));
+	Out.push(crate::Gate::Outcome::Struct::New(
+		"AssemblyRoundTrip",
+		crate::Gate::Check::Contract::Assembly_Round_Trip::Fn(),
+	));
 
-	Out.push(crate::Gate::Outcome::Struct::New("ReportErrorLine", crate::Gate::Check::Contract::Report_Error_Line::Fn()));
+	Out.push(crate::Gate::Outcome::Struct::New(
+		"ReportErrorLine",
+		crate::Gate::Check::Contract::Report_Error_Line::Fn(),
+	));
 
-	Out.push(crate::Gate::Outcome::Struct::New("FactoryLocal", crate::Gate::Check::Surface::Factory_Local::Fn()));
+	Out.push(crate::Gate::Outcome::Struct::New(
+		"FactoryLocal",
+		crate::Gate::Check::Surface::Factory_Local::Fn(),
+	));
 
-	Out.push(crate::Gate::Outcome::Struct::New("CodegenCheck", crate::Gate::Check::Surface::Codegen_Check::Fn()));
+	Out.push(crate::Gate::Outcome::Struct::New(
+		"CodegenCheck",
+		crate::Gate::Check::Surface::Codegen_Check::Fn(),
+	));
 
 	Out.push(crate::Gate::Outcome::Struct::New(
 		"ImplementationStateCheck",
 		crate::Gate::Check::Surface::Implementation_State_Check::Fn(),
 	));
 
-	Out.push(crate::Gate::Outcome::Struct::New("Services_Parity", crate::Gate::Check::Surface::Services_Parity::Fn()));
+	Out.push(crate::Gate::Outcome::Struct::New(
+		"Services_Parity",
+		crate::Gate::Check::Surface::Services_Parity::Fn(),
+	));
 
-	Out.push(crate::Gate::Outcome::Struct::New("FixtureEnvironment", crate::Gate::Check::Surface::Fixture_Environment::Fn()));
+	Out.push(crate::Gate::Outcome::Struct::New(
+		"FixtureEnvironment",
+		crate::Gate::Check::Surface::Fixture_Environment::Fn(),
+	));
 
-	Out.push(crate::Gate::Outcome::Struct::New("WaterSelfcheck", crate::Gate::Check::Surface::Water_Check::Fn()));
+	Out.push(crate::Gate::Outcome::Struct::New(
+		"WaterSelfcheck",
+		crate::Gate::Check::Surface::Water_Check::Fn(),
+	));
 
-	Out.push(crate::Gate::Outcome::Struct::New("WaterEmitCheck", crate::Gate::Check::Surface::Water_Emit_Check::Fn()));
+	Out.push(crate::Gate::Outcome::Struct::New(
+		"WaterEmitCheck",
+		crate::Gate::Check::Surface::Water_Emit_Check::Fn(),
+	));
 
 	Out.push(crate::Gate::Outcome::Struct::New(
 		"MountainSourceGeneratedCheck",
@@ -158,7 +246,10 @@ pub fn Fn() -> Vec<crate::Gate::Outcome::Struct> {
 		crate::Gate::Check::Surface::Mountain_Effect_Claims_Check::Fn(),
 	));
 
-	Out.push(crate::Gate::Outcome::Struct::New("TrackModelCheck", crate::Gate::Check::Surface::Track_Model_Check::Fn()));
+	Out.push(crate::Gate::Outcome::Struct::New(
+		"TrackModelCheck",
+		crate::Gate::Check::Surface::Track_Model_Check::Fn(),
+	));
 
 	Out.push(crate::Gate::Outcome::Struct::New(
 		"GenerationRegistryCheck",
@@ -170,19 +261,27 @@ pub fn Fn() -> Vec<crate::Gate::Outcome::Struct> {
 		crate::Gate::Generation::Check::Generation_Collision_Check::Fn(),
 	));
 
-	Out.push(crate::Gate::Outcome::Struct::New("GenerationSpliceCheck", crate::Gate::Generation::Check::Generation_Splice_Check::Fn()));
+	Out.push(crate::Gate::Outcome::Struct::New(
+		"GenerationSpliceCheck",
+		crate::Gate::Generation::Check::Generation_Splice_Check::Fn(),
+	));
 
 	Out.push(crate::Gate::Outcome::Struct::New(
 		"GenerationProvenanceCheck",
 		crate::Gate::Generation::Check::Generation_Provenance_Check::Fn(),
 	));
 
-	Out.push(crate::Gate::Outcome::Struct::New("TypeScriptValidity", crate::Gate::Generation::Check::TypeScript_Validity_Check::Fn()));
+	Out.push(crate::Gate::Outcome::Struct::New(
+		"TypeScriptValidity",
+		crate::Gate::Generation::Check::TypeScript_Validity_Check::Fn(),
+	));
 
-	Out.push(crate::Gate::Outcome::Struct::New("DTOParity", crate::Gate::Check::State::DTO_Parity::Fn()));
+	Out.push(crate::Gate::Outcome::Struct::New(
+		"DTOParity",
+		crate::Gate::Check::State::DTO_Parity::Fn(),
+	));
 
 	Out
 }
 
 use crate::Assembly;
-

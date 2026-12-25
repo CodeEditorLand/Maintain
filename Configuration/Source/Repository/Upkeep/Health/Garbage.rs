@@ -13,8 +13,8 @@
 //! ## Limits
 //!
 //! - Does not pack with libgit2; it depends on `git` being on `PATH`.
-//! - Does not treat a non-zero exit as an error; `Repository::Read::Command::Outcome::Fn`
-//!   folds it into the returned line.
+//! - Does not treat a non-zero exit as an error;
+//!   `Repository::Read::Command::Outcome::Fn` folds it into the returned line.
 //!
 //! Because: libgit2 cannot repack an existing store or expire unreachable
 //! objects.

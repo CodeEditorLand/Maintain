@@ -33,15 +33,14 @@ fn Fn() {
 		);
 	}
 
-	let Renderer = std::fs::read_to_string(
+
+	assert!(
+		std::fs::read_to_string(
 		Root.join(
 			"Element/Maintain/Configuration/Source/Codegen/Output/Transport/Rust/RenderRust.rs",
 		),
 	)
-	.expect("RenderRust.rs");
-
-	assert!(
-		Renderer.contains("Hosted::Code::Pretty::Fn"),
+	.expect("RenderRust.rs").contains("Hosted::Code::Pretty::Fn"),
 		"RenderRust.rs does not format through Hosted::Code::Pretty"
 	);
 }

@@ -2,11 +2,13 @@
 //!
 //! ## Contract
 //!
-//! - `Fn`: The store fixture's environment: determinism, provenance, digests, poison
+//! - `Fn`: The store fixture's environment: determinism, provenance, digests,
+//!   poison
 //!
 //! ## Limits
 //!
-//! - One leaf of `Gate::Check::Surface`; the parent module owns the shared contract.
+//! - One leaf of `Gate::Check::Surface`; the parent module owns the shared
+//!   contract.
 
 /// The store fixture's environment: determinism, provenance, digests, poison
 /// detection and the test-fixture exclusion.

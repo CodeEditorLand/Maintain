@@ -6,7 +6,8 @@
 //!
 //! ## Limits
 //!
-//! - One leaf of `Format::Program::Python`; the parent module owns the shared contract.
+//! - One leaf of `Format::Program::Python`; the parent module owns the shared
+//!   contract.
 
 /// How many files one `ruff` call receives.
 pub const Const:usize = 100;

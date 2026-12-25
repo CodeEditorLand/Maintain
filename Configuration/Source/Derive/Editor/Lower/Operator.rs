@@ -2,7 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - `Schema index`: declares `Argument_`, `Call_`, `Compare`, `Integer`, `Intrinsic_`, `Logic_`, `Method_`.
+//! - `Schema index`: declares `Argument_`, `Call_`, `Compare`, `Integer`,
+//!   `Intrinsic_`, `Logic_`, `Method_`.
 //!
 //! ## Limits
 //!

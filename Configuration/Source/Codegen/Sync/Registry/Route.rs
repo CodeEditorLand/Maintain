@@ -2,18 +2,19 @@
 //!
 //! ## Contract
 //!
-//! - `Fn::Fn(LandRoot:&Path) -> Type<Artefact::Struct>`: read the `Route::Alias`,
-//!   `Route::Predicate`, `Route::Tier` and `Route::Swallow` constants through
-//!   `Derive::Channel::Extract::RouteTable::Fn::Fn`, render `ChannelRouteMap.ts` and
-//!   return its path and text.
+//! - `Fn::Fn(LandRoot:&Path) -> Type<Artefact::Struct>`: read the
+//!   `Route::Alias`, `Route::Predicate`, `Route::Tier` and `Route::Swallow`
+//!   constants through `Derive::Channel::Extract::RouteTable::Fn::Fn`, render
+//!   `ChannelRouteMap.ts` and return its path and text.
 //! - `MUST` sort the alias rows by channel, the predicate rows by prefix, the
 //!   tier rows by prefix and the swallow rows by channel, so the mirror is
 //!   independent of declaration order (mechanism: `sort_by`).
 //! - `MUST` render through the sibling `ChannelRouteMap.ts` skeleton and the
 //!   `Syntactic::TypeScript::Machine`: the alias and tier declarations are
-//!   `Model::Value::Enum::Object_Spaced`, the predicate list and swallow rows are
-//!   `Model::Value::Enum::Array_Inline` of `InlineArray`, and all four are patched at
-//!   their OXC spans (mechanism: one `Machine::Entry::Run::Fn` call).
+//!   `Model::Value::Enum::Object_Spaced`, the predicate list and swallow rows
+//!   are `Model::Value::Enum::Array_Inline` of `InlineArray`, and all four are
+//!   patched at their OXC spans (mechanism: one `Machine::Entry::Run::Fn`
+//!   call).
 //! - `MUST` derive the rows from the syntax-aware extractor, never from a regex
 //!   over the file text (mechanism: the one extract call).
 //! - `MUST` refuse empty alias, predicate, tier or swallow sets naming the
@@ -25,7 +26,8 @@
 //!
 //! - Does not resolve a channel prefix to a wire; Wind's `ChannelRoute.ts` owns
 //!   that.
-//! - Does not validate the TypeScript beyond `Codegen::Engine::Table::Validate`.
+//! - Does not validate the TypeScript beyond
+//!   `Codegen::Engine::Table::Validate`.
 //!
 //! Because: the route metadata is data in one Rust module, so the build can
 //! render the mirror without a human running a generator.

@@ -7,17 +7,19 @@
 //!
 //! ## Limits
 //!
-//! - Owns one `CLI::Verb::Enum` arm; the dispatcher is `CLI::Run::Contract::Dispatch::Fn`.
+//! - Owns one `CLI::Verb::Enum` arm; the dispatcher is
+//!   `CLI::Run::Contract::Dispatch::Fn`.
 
 /// Parse a material file, check it and print its address.
 pub fn Fn(Path:std::path::PathBuf) -> Type<()> {
 	let Text = crate::CLI::Run::Contract::ReadFile::Fn(&Path)?;
 
-	let Parsed = Composite::Material::Material::Struct::Parse(&Text).ok_or_else(|| {
-		crate::Runtime::Error::Enum::Refused(
-			"material text did not parse".to_string(),
-		)
-	})?;
+	let Parsed = Composite::Material::Material::Struct::Parse(&Text)
+		.ok_or_else(|| {
+			crate::Runtime::Error::Enum::Refused(
+				"material text did not parse".to_string(),
+			)
+		})?;
 
 	Parsed.Check().map_err(crate::Runtime::Error::Enum::Refused)?;
 

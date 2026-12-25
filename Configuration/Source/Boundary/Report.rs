@@ -118,6 +118,8 @@ pub fn Fn(LandRoot:&Path) -> Result<Summary::Struct, String> {
 
 use std::path::Path;
 
-use super::Contract::ForbiddenDeps;
-use super::Manifest::Deps_Of;
-use super::Scan::{Named_Files, Scan_Text};
+use super::{
+	Contract::ForbiddenDeps,
+	Manifest::Deps_Of,
+	Scan::{Named_Files, Scan_Text},
+};

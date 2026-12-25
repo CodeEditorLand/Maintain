@@ -6,7 +6,8 @@
 //!
 //! ## Limits
 //!
-//! - One leaf of `Derive::Editor::Lower::Statement`; the parent module owns the shared contract.
+//! - One leaf of `Derive::Editor::Lower::Statement`; the parent module owns the
+//!   shared contract.
 
 /// Lower a statement list, in order.
 ///
@@ -49,21 +50,23 @@ pub fn Fn(
 }
 
 use bbtree::unsync::{BBTreeMap, BBTreeSet};
-
 use oxc_ast::ast;
 
-use crate::Derive::Editor::Project::Expression::Arithmetic::Enum as Arithmetic;
-use crate::Derive::Editor::Project::Expression::Comparison::Enum as Comparison;
-use crate::Derive::Editor::Project::Expression::Expression::Enum as Expression;
-use crate::Derive::Editor::Project::Expression::Instruction::Enum as Instruction;
-use crate::Derive::Editor::Project::Expression::Intrinsic::Enum as Intrinsic;
-use crate::Derive::Editor::Project::Expression::Logic::Enum as Logic;
-use crate::Derive::Editor::Project::Model::RecordField::Struct as RecordField;
-
-use crate::Derive::Editor::Lower::Contract::Refusal::Struct as Refusal;
-
-use crate::Derive::Editor::Lower::Contract::Scope::Struct as Scope;
-
-use crate::Derive::Editor::Lower::Binding::Assigned_::Fn as Assigned_;
-
-use crate::Derive::Editor::Lower::Statement::One::Fn as One;
+use crate::Derive::Editor::{
+	Lower::{
+		Binding::Assigned_::Fn as Assigned_,
+		Contract::{Refusal::Struct as Refusal, Scope::Struct as Scope},
+		Statement::One::Fn as One,
+	},
+	Project::{
+		Expression::{
+			Arithmetic::Enum as Arithmetic,
+			Comparison::Enum as Comparison,
+			Expression::Enum as Expression,
+			Instruction::Enum as Instruction,
+			Intrinsic::Enum as Intrinsic,
+			Logic::Enum as Logic,
+		},
+		Model::RecordField::Struct as RecordField,
+	},
+};

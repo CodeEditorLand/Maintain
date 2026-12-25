@@ -6,7 +6,8 @@
 //!
 //! ## Limits
 //!
-//! - One leaf of `Derive::DTO::Raw`; the parent module owns the shared contract.
+//! - One leaf of `Derive::DTO::Raw`; the parent module owns the shared
+//!   contract.
 
 /// One parsed item before type resolution.
 #[derive(Debug, Clone)]
@@ -42,10 +43,8 @@ use syn::{
 	parse::Parser as _,
 };
 
-use crate::Derive::DTO::Manifest::Family::Struct as Family;
-
-use crate::Derive::DTO::Model::Item_Kind::Enum as Item_Kind;
-
-use crate::Derive::DTO::Raw::Raw_Field::Struct as Raw_Field;
-
-use crate::Derive::DTO::Raw::Raw_Variant::Struct as Raw_Variant;
+use crate::Derive::DTO::{
+	Manifest::Family::Struct as Family,
+	Model::Item_Kind::Enum as Item_Kind,
+	Raw::{Raw_Field::Struct as Raw_Field, Raw_Variant::Struct as Raw_Variant},
+};

@@ -6,7 +6,8 @@ pub(crate) fn Fn() -> Project::Model::Struct {
 
 	MODEL
 		.get_or_init(|| {
-		Transport::Fn::Fn(&crate::Support::Root::Fn()).expect("transport manifest derives")
+			Transport::Fn::Fn(&crate::Support::Root::Fn())
+				.expect("transport manifest derives")
 		})
 		.clone()
 }

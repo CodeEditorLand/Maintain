@@ -2,7 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - `Schema index`: declares `GateWiresGenerationChecks`, `SpliceScanIsExplicitlyAllowlisted`.
+//! - `Schema index`: declares `GateWiresGenerationChecks`,
+//!   `SpliceScanIsExplicitlyAllowlisted`.
 //!
 //! ## Limits
 //!

@@ -4,10 +4,10 @@
 //!
 //! - `Fn(LandRoot:&Path, DryRun:bool) -> Type<bool>`: read the provider rows
 //!   from `Target/Knowledge.redb` when the legacy store exists, otherwise
-//!   derive them through `Derive::Provider::Fn` from `Common::Workbench::IPC::Channel::Route::Swallow`,
-//!   validate each, render, and write `Target` through
-//!   `Codegen::Engine::Emit::Write` only when the text differs and `DryRun` is
-//!   false.
+//!   derive them through `Derive::Provider::Fn` from
+//!   `Common::Workbench::IPC::Channel::Route::Swallow`, validate each, render,
+//!   and write `Target` through `Codegen::Engine::Emit::Write` only when the
+//!   text differs and `DryRun` is false.
 //! - `MUST` validate every provider before writing (mechanism: loop over
 //!   `Providers` with `?`).
 //! - `MUST NOT` write in a dry run (mechanism: `Emit::Write` receives `DryRun`
@@ -32,8 +32,11 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> Type<bool> {
 	let StorePath = LandRoot.join("Target").join("Knowledge.redb");
 
 	// R17: the store is legacy-only; without it the provider rows are derived
-	// from `Common::Workbench::IPC::Channel::Route::Swallow`, the single declaration of the policy.
-	let Providers = match crate::Build::Contract::Fact::Legacy::Fn() && StorePath.is_file() {
+	// from `Common::Workbench::IPC::Channel::Route::Swallow`, the single
+	// declaration of the policy.
+	let Providers = match crate::Build::Contract::Fact::Legacy::Fn()
+		&& StorePath.is_file()
+	{
 		true => {
 			Store::Inventory::Provider::Read(&StorePath).map_err(|Why| {
 				Enum::Manifest(format!(
@@ -56,10 +59,8 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> Type<bool> {
 
 	let Rendered = super::Render::Fn(&Providers).map_err(Enum::Manifest)?;
 
-	let Text = crate::Codegen::Engine::Table::Validate::Fn(
-		"SwallowRules",
-		&Rendered,
-	)?;
+	let Text =
+		crate::Codegen::Engine::Table::Validate::Fn("SwallowRules", &Rendered)?;
 
 	let TargetPath = LandRoot.join(super::Constants::Target::Const);
 

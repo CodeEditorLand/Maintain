@@ -2,14 +2,13 @@
 
 #[test]
 fn Fn() {
-	let Source = "export const Rows: readonly unknown[] = [];\n";
-
 	let Patches = [(
 		"Rows".to_string(),
 		Value::Array(vec![Row("Key", "a"), Row("Other", "b")]),
 	)];
 
-	let Error = Run(Source, &Patches).expect_err("heterogeneous rows refuse");
+	let Error = Run("export const Rows: readonly unknown[] = [];\n", &Patches)
+		.expect_err("heterogeneous rows refuse");
 
 	assert!(
 		Error.contains("changes the object schema"),

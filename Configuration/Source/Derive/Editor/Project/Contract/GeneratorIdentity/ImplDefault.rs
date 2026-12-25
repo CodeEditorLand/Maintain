@@ -2,11 +2,13 @@
 //!
 //! ## Contract
 //!
-//! - `impl `Default for GeneratorIdentity``: `Default for GeneratorIdentity` implementation
+//! - `impl `Default for GeneratorIdentity``: `Default for GeneratorIdentity`
+//!   implementation
 //!
 //! ## Limits
 //!
-//! - One leaf of `Derive::Editor::Project::Contract::GeneratorIdentity`; the parent module owns the shared contract.
+//! - One leaf of `Derive::Editor::Project::Contract::GeneratorIdentity`; the
+//!   parent module owns the shared contract.
 
 impl Default for Struct {
 	/// A plan that predates this field names no generator, and says so.

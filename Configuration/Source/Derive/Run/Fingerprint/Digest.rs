@@ -6,7 +6,8 @@
 //!
 //! ## Limits
 //!
-//! - One leaf of `Derive::Run::Fingerprint`; the parent module owns the shared contract.
+//! - One leaf of `Derive::Run::Fingerprint`; the parent module owns the shared
+//!   contract.
 
 /// FNV-1a over bytes: a deterministic digest with no dependency.
 ///

@@ -81,28 +81,31 @@ pub fn Fn(Element:&str) -> Type<String> {
 
 	Sections.push(Section::Text(Between));
 
-	let Members:Vec<(String, Value)> = super::Table::Capabilities::Const
-		.iter()
-		.map(|Each| {
-			let Args = vec![
-				Value::String(Each.Name.to_string()),
-				Value::String(Each.Default.to_string()),
-			];
-
-			(
-				Each.Name.to_string(),
-				Value::Call {
-					Name:"Pick".to_string(),
-					Generic:vec![format!("Tier{}Value", Each.Name)],
-					Args,
-				},
-			)
-		})
-		.collect();
-
 	Sections.push(Section::Declaration(Patch {
 		Name:"Tier".to_string(),
-		Value:Value::AsConst(Box::new(Value::Object_Spaced(Members))),
+		Value:Value::AsConst(Box::new(Value::Object_Spaced({
+			let Eliminated:Vec<(String, Value)> =
+				super::Table::Capabilities::Const
+					.iter()
+					.map(|Each| {
+						let Args = vec![
+							Value::String(Each.Name.to_string()),
+							Value::String(Each.Default.to_string()),
+						];
+
+						(
+							Each.Name.to_string(),
+							Value::Call {
+								Name:"Pick".to_string(),
+								Generic:vec![format!("Tier{}Value", Each.Name)],
+								Args,
+							},
+						)
+					})
+					.collect();
+
+			Eliminated
+		}))),
 		Kind:Kind::Const,
 		Export:false,
 		Doc:None,
@@ -112,8 +115,9 @@ pub fn Fn(Element:&str) -> Type<String> {
 
 	Sections.push(Section::Text(Tail.to_string()));
 
-	let Rendered = Syntactic::TypeScript::Machine::Entry::Module::Fn(&Module { Sections })
-		.map_err(Enum::Manifest)?;
+	let Rendered =
+		Syntactic::TypeScript::Machine::Entry::Module::Fn(&Module { Sections })
+			.map_err(Enum::Manifest)?;
 
 	crate::Codegen::Engine::Table::Validate::Fn("Tier", &Rendered)
 }

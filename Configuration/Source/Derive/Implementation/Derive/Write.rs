@@ -6,7 +6,8 @@
 //!
 //! ## Limits
 //!
-//! - One leaf of `Derive::Implementation::Derive`; the parent module owns the shared contract.
+//! - One leaf of `Derive::Implementation::Derive`; the parent module owns the
+//!   shared contract.
 
 /// Derive and write the implementation-state ledger.
 ///
@@ -30,11 +31,14 @@ pub fn Fn(LandRoot:&Path, InFlight:&[Flight]) -> Result<(), String> {
 
 	Eliminate::Stage::Emit::Write(&At, &Text, "Maintain Implementation")
 		.map(|_| ())
-		.map_err(|Why| format!("implementation: cannot write `{}`: {Why}", At.display()))
+		.map_err(|Why| {
+			format!("implementation: cannot write `{}`: {Why}", At.display())
+		})
 }
 
 use std::path::Path;
 
-use crate::Derive::Implementation::Path::Maintain::LedgerPath::Const as LedgerPath;
-
-use crate::Derive::Implementation::Record::State::Flight::Struct as Flight;
+use crate::Derive::Implementation::{
+	Path::Maintain::LedgerPath::Const as LedgerPath,
+	Record::State::Flight::Struct as Flight,
+};

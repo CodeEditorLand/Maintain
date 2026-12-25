@@ -4,16 +4,14 @@
 /// `Target/Icon/<key>` directory and return the ordered paths for Tauri.
 pub(crate) fn Fn(
 	LandRoot:&std::path::Path,
+
 	Environment:&std::collections::HashMap<String, String>,
 ) -> Type<Option<crate::Icon::Set::Struct>> {
 	let Variant = crate::Icon::Variant::Enum::Of_Environment(Environment);
 
 	let Prefix = format!("Target/Icon/{}", Variant.Key());
 
-	let Output = LandRoot
-		.join("Element")
-		.join("Mountain")
-		.join(&Prefix);
+	let Output = LandRoot.join("Element").join("Mountain").join(&Prefix);
 
 	let Report = crate::Icon::Fn::Ensure(
 		LandRoot,

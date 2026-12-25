@@ -6,8 +6,8 @@
 //!   singletons), `Objects` (tree, manifest and subscription rows, plus the
 //!   touch journal); each category router declares its children from
 //!   `Graph/<Child>.rs`.
-//! - Public re-export contract: `pub use Endpoints::*;`, `pub use
-//!   Objects::*;` preserve every old path `Graph::<Child>`.
+//! - Public re-export contract: `pub use Endpoints::*;`, `pub use Objects::*;`
+//!   preserve every old path `Graph::<Child>`.
 //!
 //! ## Limits
 //!
@@ -18,5 +18,4 @@ pub mod Endpoints;
 pub mod Objects;
 
 pub use Endpoints::*;
-
 pub use Objects::*;

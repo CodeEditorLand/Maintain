@@ -2,8 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - Declares the `Outcome` children of `Mine`: `Eval`, `LedgerPath`,
-//!   `Promote` and `Split`; each is read from `Mine/<Child>.rs`.
+//! - Declares the `Outcome` children of `Mine`: `Eval`, `LedgerPath`, `Promote`
+//!   and `Split`; each is read from `Mine/<Child>.rs`.
 //!
 //! ## Limits
 //!

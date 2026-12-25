@@ -264,26 +264,77 @@ pub fn Fn(Verb:Option<Enum>) -> Type<()> {
 	}
 }
 
-use crate::{CLI::Verb::Enum, Runtime::Error::Result::Type};
-
-use crate::CLI::Run::{
-	Generate::{
-		Codegen, Derive, Documentation, Eliminate, Format, Icon, Implementation,
-		Substitute, Template, TypeCheck,
-	},
-	Inspect::{
-		Parser::{
-			Activation, Assembly, Cell, Graph, Invocation, Manifest, Material,
-			Provider,
+use crate::{
+	CLI::{
+		Run::{
+			Generate::{
+				Codegen,
+				Derive,
+				Documentation,
+				Eliminate,
+				Format,
+				Icon,
+				Implementation,
+				Substitute,
+				Template,
+				TypeCheck,
+			},
+			Inspect::{
+				Parser::{
+					Activation,
+					Assembly,
+					Cell,
+					Graph,
+					Invocation,
+					Manifest,
+					Material,
+					Provider,
+				},
+				Report::{Catalogue, Census, Declare, Gate, Parse},
+			},
+			Knowledge::{
+				Curation::{Ignore, Pages, Place, Promote, Review, Triage},
+				Loop::{Corpus, Dispatch, Eval, Explore, Mine, Tick},
+				Store::{
+					Ask,
+					Claim,
+					Console,
+					Duplicates,
+					Knowledge,
+					Publish,
+					Workaround,
+				},
+			},
+			Operations::{
+				Integration,
+				Release,
+				Repository,
+				Run,
+				Script,
+				Test,
+				Transfer,
+				Update,
+			},
+			Planning::{
+				Plan,
+				Receipt,
+				ReceiptFile,
+				Reconcile,
+				Resolve,
+				Verify,
+			},
+			Workspace::{
+				Build,
+				Container,
+				Debug,
+				Dev,
+				Legacy,
+				List,
+				Policy,
+				Scopes,
+			},
 		},
-		Report::{Catalogue, Census, Declare, Gate, Parse},
+		Verb::Enum,
 	},
-	Knowledge::{
-		Curation::{Ignore, Pages, Place, Promote, Review, Triage},
-		Loop::{Corpus, Dispatch, Eval, Explore, Mine, Tick},
-		Store::{Ask, Claim, Console, Duplicates, Knowledge, Publish, Workaround},
-	},
-	Operations::{Integration, Repository, Release, Run, Script, Test, Transfer, Update},
-	Planning::{Plan, Receipt, ReceiptFile, Reconcile, Resolve, Verify},
-	Workspace::{Build, Container, Debug, Dev, Legacy, List, Policy, Scopes},
+	Runtime::Error::Result::Type,
 };

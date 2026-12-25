@@ -2,19 +2,22 @@
 //!
 //! ## Contract
 //!
-//! - `Struct`: The vocabulary and channel wire strings an ARRT handler can resolve to.
+//! - `Struct`: The vocabulary and channel wire strings an ARRT handler can
+//!   resolve to.
 //!
 //! ## Limits
 //!
-//! - One leaf of `Derive::Handler::Extract::Record`; the parent module owns the shared contract.
+//! - One leaf of `Derive::Handler::Extract::Record`; the parent module owns the
+//!   shared contract.
 
 /// The vocabulary and channel wire strings an ARRT handler can resolve to.
 ///
-/// Keys are the alphanumeric lower-case spelling of a `Store::Foundation::Vocabulary::IPC`
-/// constant name or a `Channel::Enum` variant name, so acronym runs and
-/// underscore spellings meet (`LocalPTYCreateProcess` and
-/// `Local_Pty_Create_Process` both key as `localptycreateprocess`). A key
-/// claimed by two different wires is dropped as ambiguous.
+/// Keys are the alphanumeric lower-case spelling of a
+/// `Store::Foundation::Vocabulary::IPC` constant name or a `Channel::Enum`
+/// variant name, so acronym runs and underscore spellings meet
+/// (`LocalPTYCreateProcess` and `Local_Pty_Create_Process` both key as
+/// `localptycreateprocess`). A key claimed by two different wires is dropped as
+/// ambiguous.
 #[derive(Debug, Default)]
 pub struct Struct {
 	/// Normalised name to exact wire string.

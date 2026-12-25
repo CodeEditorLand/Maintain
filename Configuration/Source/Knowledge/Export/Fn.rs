@@ -34,12 +34,10 @@ pub fn Fn(LandRoot:&Path, Value:&Record::Receipt::Type) -> Type<bool> {
 	let Bytes = serde_json::to_vec(Value)
 		.map_err(|Each| Enum::Refused(format!("receipt record: {Each}")))?;
 
-	let Key = super::super::Identity::Receipt::Fn(
-		Profile::Enum::Declared,
-		Value,
-	)
-	.Text()
-	.to_string();
+	let Key =
+		super::super::Identity::Receipt::Fn(Profile::Enum::Declared, Value)
+			.Text()
+			.to_string();
 
 	let Metadata = Record::Metadata::Type {
 		Derivation:"Codegen::Engine::Contract".to_string(),
@@ -61,7 +59,9 @@ pub fn Fn(LandRoot:&Path, Value:&Record::Receipt::Type) -> Type<bool> {
 		true => {
 			let Store = ReadOnly::Type::Open(&Export)?;
 
-			let Changed = match Store.Read(Table::Structure::Record::Receipt::Const, &Key)? {
+			let Changed = match Store
+				.Read(Table::Structure::Record::Receipt::Const, &Key)?
+			{
 				Some(Each) => Each != Bytes,
 
 				None => true,

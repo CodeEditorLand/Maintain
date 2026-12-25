@@ -2,9 +2,9 @@
 //!
 //! ## Contract
 //!
-//! - `Struct`: the opened upstream repository, the validated pinned commit,
-//!   the Salsa database that memoises lowerings and the interned source
-//!   inputs keyed by `(scope, type)`.
+//! - `Struct`: the opened upstream repository, the validated pinned commit, the
+//!   Salsa database that memoises lowerings and the interned source inputs
+//!   keyed by `(scope, type)`.
 //! - `Open::Fn(Editor, Revision) -> Result::Type<Self>`: opens the pinned
 //!   upstream repository; nothing is read from the tree until a demand asks.
 //! - `Read::Fn(&self, Locator) -> Result::Type<String>`: reads one pinned blob

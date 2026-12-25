@@ -6,7 +6,8 @@
 //!
 //! ## Limits
 //!
-//! - One leaf of `Derive::Diff::Extract::Read`; the parent module owns the shared contract.
+//! - One leaf of `Derive::Diff::Extract::Read`; the parent module owns the
+//!   shared contract.
 
 /// The form of the producing expression.
 pub(crate) fn Fn(Value:&ast::Expression<'_>) -> String {

@@ -3,10 +3,15 @@
 /// Generate or check one icon variant set.
 pub fn Fn(
 	Variant:Option<String>,
+
 	Flavor:Option<String>,
+
 	Profile:Option<String>,
+
 	Output:Option<std::path::PathBuf>,
+
 	DryRun:bool,
+
 	Check:bool,
 ) -> Type<()> {
 	let LandRoot = Root::Fn::Fn()?;
@@ -30,17 +35,16 @@ pub fn Fn(
 	let Output = match Output {
 		Some(Path) => Path,
 
-		None if Selected => LandRoot
-			.join("Element")
-			.join("Mountain")
-			.join("Target")
-			.join("Icon")
-			.join(IconVariant.Key()),
+		None if Selected => {
+			LandRoot
+				.join("Element")
+				.join("Mountain")
+				.join("Target")
+				.join("Icon")
+				.join(IconVariant.Key())
+		},
 
-		None => LandRoot
-			.join("Element")
-			.join("Mountain")
-			.join("icons"),
+		None => LandRoot.join("Element").join("Mountain").join("icons"),
 	};
 
 	let Mode = if Check {
@@ -51,14 +55,9 @@ pub fn Fn(
 		crate::Icon::Set::Mode::Write
 	};
 
-	let Report = crate::Icon::Fn::Ensure(
-		&LandRoot,
-		IconVariant,
-		&Output,
-		"",
-		Mode,
-	)
-	.map_err(Enum::Refused)?;
+	let Report =
+		crate::Icon::Fn::Ensure(&LandRoot, IconVariant, &Output, "", Mode)
+			.map_err(Enum::Refused)?;
 
 	println!(
 		"icon: {} ({}) -> {}",

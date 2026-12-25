@@ -179,8 +179,10 @@ use std::{collections::BTreeSet, path::PathBuf};
 
 use syn::visit::Visit;
 
-use crate::Support::ChannelWires::Fn as ChannelWires;
-use crate::Support::Collector::Struct as Collector;
-use crate::Support::Extracted::Struct as Extracted;
-use crate::Support::RegistryWires::Fn as RegistryWires;
-use crate::Support::Vocabulary::Fn as Vocabulary;
+use crate::Support::{
+	ChannelWires::Fn as ChannelWires,
+	Collector::Struct as Collector,
+	Extracted::Struct as Extracted,
+	RegistryWires::Fn as RegistryWires,
+	Vocabulary::Fn as Vocabulary,
+};

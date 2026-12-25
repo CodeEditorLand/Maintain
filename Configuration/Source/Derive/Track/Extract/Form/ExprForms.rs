@@ -22,10 +22,14 @@ pub(crate) fn Fn(Expression:&Expr) -> Vec<Predicate::Enum> {
 			match Each.op {
 				syn::BinOp::Or(_) => {
 					let mut Forms =
-						crate::Derive::Track::Extract::Form::ExprForms::Fn(&Each.left);
+						crate::Derive::Track::Extract::Form::ExprForms::Fn(
+							&Each.left,
+						);
 
 					Forms.extend(
-						crate::Derive::Track::Extract::Form::ExprForms::Fn(&Each.right),
+						crate::Derive::Track::Extract::Form::ExprForms::Fn(
+							&Each.right,
+						),
 					);
 
 					Forms
@@ -91,7 +95,11 @@ pub(crate) fn Fn(Expression:&Expr) -> Vec<Predicate::Enum> {
 
 use syn::Expr;
 
-use crate::Derive::Track::Extract::Form::IsMethod::Fn as IsMethod;
-use crate::Derive::Track::Extract::Form::Literal::Fn as Literal;
-use crate::Derive::Track::Extract::Form::Text::Fn as Text;
-use crate::Derive::Track::Project::Predicate;
+use crate::Derive::Track::{
+	Extract::Form::{
+		IsMethod::Fn as IsMethod,
+		Literal::Fn as Literal,
+		Text::Fn as Text,
+	},
+	Project::Predicate,
+};

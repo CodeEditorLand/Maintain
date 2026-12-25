@@ -35,7 +35,12 @@ pub fn Fn(LandRoot:&Path) -> Result<String, String> {
 	let File = LandRoot.join(crate::Documentation::Policy::Source::Const);
 
 	match std::fs::read_to_string(&File) {
-		Ok(Text) if Text.trim().is_empty() => Err(format!("{}: empty", crate::Documentation::Policy::Source::Const)),
+		Ok(Text) if Text.trim().is_empty() => {
+			Err(format!(
+				"{}: empty",
+				crate::Documentation::Policy::Source::Const
+			))
+		},
 
 		Ok(Text) => Ok(Text),
 
@@ -43,7 +48,13 @@ pub fn Fn(LandRoot:&Path) -> Result<String, String> {
 			Ok(crate::Documentation::Policy::Embedded::Const.to_string())
 		},
 
-		Err(Cause) => Err(format!("{}: {}", crate::Documentation::Policy::Source::Const, Cause)),
+		Err(Cause) => {
+			Err(format!(
+				"{}: {}",
+				crate::Documentation::Policy::Source::Const,
+				Cause
+			))
+		},
 	}
 }
 

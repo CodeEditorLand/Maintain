@@ -2,12 +2,13 @@
 //!
 //! ## Contract
 //!
-//! - `Fn`: Read `pub const <Name>: &str = "<value>"` rows into a name -> value map.
+//! - `Fn`: Read `pub const <Name>: &str = "<value>"` rows into a name -> value
+//!   map.
 //!
 //! ## Limits
 //!
-//! - One leaf of `Derive::Implementation::Parse`; the parent module owns the shared contract.
-
+//! - One leaf of `Derive::Implementation::Parse`; the parent module owns the
+//!   shared contract.
 
 /// Read `pub const <Name>: &str = "<value>"` rows into a name -> value map.
 pub(crate) fn Fn(Text:&str) -> BTreeMap<String, String> {

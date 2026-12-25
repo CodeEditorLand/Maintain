@@ -3,8 +3,8 @@
 //! ## Contract
 //!
 //! - `Fn::Fn(Store, Element) -> Result<Vec<Record::Artefact::Type>, String>`:
-//!   reads every published artefact, or only one Element's, through `Store::Runtime::Ask::Fn`
-//!   and `Store::Inventory::Query::Artefact::All`.
+//!   reads every published artefact, or only one Element's, through
+//!   `Store::Runtime::Ask::Fn` and `Store::Inventory::Query::Artefact::All`.
 //! - `One::Fn(Store, Element, Kind) -> Result<Record::Artefact::Type, String>`:
 //!   returns one artefact by element and kind, or an error naming the missing
 //!   pair.

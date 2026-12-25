@@ -53,11 +53,21 @@ pub struct Struct {
 	pub NodeVersion:Option<String>,
 
 	/// Override the Node.js environment.
-	#[arg(long = "Environment", short = 'e', global = true, alias = "environment")]
+	#[arg(
+		long = "Environment",
+		short = 'e',
+		global = true,
+		alias = "environment"
+	)]
 	pub Environment:Option<String>,
 
 	/// Override the dependency source.
-	#[arg(long = "Dependency", short = 'd', global = true, alias = "dependency")]
+	#[arg(
+		long = "Dependency",
+		short = 'd',
+		global = true,
+		alias = "dependency"
+	)]
 	pub Dependency:Option<String>,
 
 	/// Override environment variables as `KEY=VALUE`; repeatable.
@@ -90,5 +100,4 @@ pub struct Struct {
 use clap::Parser;
 
 use crate::Configuration::Parse::{KeyValue, Profile};
-
 use super::Verb::Enum;

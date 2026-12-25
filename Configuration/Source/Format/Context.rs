@@ -2,7 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - Category router: declares the classification and walk of the format pass leaves.
+//! - Category router: declares the classification and walk of the format pass
+//!   leaves.
 //!
 //! ## Limits
 //!
@@ -13,4 +14,3 @@ pub mod Dispatch;
 pub mod Generated;
 
 pub mod Tree;
-

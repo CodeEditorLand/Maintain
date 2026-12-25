@@ -26,7 +26,8 @@ fn Fn() {
 			.expect("commit");
 	}
 
-	LibraryMaintain::Repository::Upkeep::Commit::Save::Fn(&At, true, false).expect("save");
+	LibraryMaintain::Repository::Upkeep::Commit::Save::Fn(&At, true, false)
+		.expect("save");
 
 	assert_eq!(
 		Handle

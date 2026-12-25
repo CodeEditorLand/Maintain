@@ -6,7 +6,8 @@
 //!
 //! ## Limits
 //!
-//! - One leaf of `Format::Rule::Blank::Rust`; the parent module owns the shared contract.
+//! - One leaf of `Format::Rule::Blank::Rust`; the parent module owns the shared
+//!   contract.
 
 /// The source with a blank line after every boundary that earns one.
 pub fn Fn(Source:&str) -> String {
@@ -16,14 +17,18 @@ pub fn Fn(Source:&str) -> String {
 
 	let mut State = State::Struct::default();
 
-	let mut Mid = crate::Format::Rule::Blank::Rust::Support::Scan::Mid::Struct::default();
+	let mut Mid =
+		crate::Format::Rule::Blank::Rust::Support::Scan::Mid::Struct::default();
 
 	let mut Attribute = false;
 
 	let mut AfterModule = false;
 
 	for (Index, Line) in Lines.iter().enumerate() {
-		let (Scanned, Next) = crate::Format::Rule::Blank::Rust::Support::Scan::Read::Fn(Line, Mid);
+		let (Scanned, Next) =
+			crate::Format::Rule::Blank::Rust::Support::Scan::Read::Fn(
+				Line, Mid,
+			);
 
 		let Inside = Mid.Block || Mid.Raw.is_some() || Mid.Double;
 
@@ -34,7 +39,9 @@ pub fn Fn(Source:&str) -> String {
 		if !Inside && !State.Block && !Scanned.String {
 			Attribute = crate::Format::Rule::Blank::Rust::Support::Rule::Attribute::Step::Fn(Attribute, Line);
 
-			crate::Format::Rule::Blank::Rust::Support::Rule::Use::Step::Fn(&mut State, Line);
+			crate::Format::Rule::Blank::Rust::Support::Rule::Use::Step::Fn(
+				&mut State, Line,
+			);
 
 			Step::Fn(&mut State, &Scanned);
 		}
@@ -58,6 +65,7 @@ pub fn Fn(Source:&str) -> String {
 
 		if Inside
 			|| (State.Block || crate::Format::Rule::Blank::Rust::Support::Scan::Comment::Line::Fn(Line))
+
 			|| State.InImport
 			|| Scanned.String
 		{
@@ -68,7 +76,9 @@ pub fn Fn(Source:&str) -> String {
 			continue;
 		}
 
-		if crate::Format::Rule::Blank::Rust::Support::Rule::Module::Open::Fn(Line) {
+		if crate::Format::Rule::Blank::Rust::Support::Rule::Module::Open::Fn(
+			Line,
+		) {
 			AfterModule = true;
 
 			continue;
@@ -84,7 +94,9 @@ pub fn Fn(Source:&str) -> String {
 
 		let Next = Lines[Index + 1];
 
-		if crate::Format::Rule::Blank::Rust::Support::Rule::Local::Line::Fn(Line) {
+		if crate::Format::Rule::Blank::Rust::Support::Rule::Local::Line::Fn(
+			Line,
+		) {
 			if Insert::Fn(&State, Some(';'), Next, crate::Format::Rule::Blank::Rust::Support::Scan::OpenBraceMaxDepth::Const) {
 				Out.push("");
 			}
@@ -92,7 +104,9 @@ pub fn Fn(Source:&str) -> String {
 			continue;
 		}
 
-		if crate::Format::Rule::Blank::Rust::Support::Rule::Macro::Open::Fn(Line) {
+		if crate::Format::Rule::Blank::Rust::Support::Rule::Macro::Open::Fn(
+			Line,
+		) {
 			continue;
 		}
 
@@ -106,8 +120,8 @@ pub fn Fn(Source:&str) -> String {
 
 use crate::{
 	Format::{
-		Rule::Blank::{Insert, Scan, State, Step},
 		Outcome,
+		Rule::Blank::{Insert, Scan, State, Step},
 		Target,
 	},
 	Runtime::Error::Result::Type,

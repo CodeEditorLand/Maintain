@@ -2,11 +2,13 @@
 //!
 //! ## Contract
 //!
-//! - `Fn`: Read the `MethodTable`, `ScmSurfaces` and `AmbiguousNames` declarators.
+//! - `Fn`: Read the `MethodTable`, `ScmSurfaces` and `AmbiguousNames`
+//!   declarators.
 //!
 //! ## Limits
 //!
-//! - One leaf of `Derive::Relay::Record::Table`; the parent module owns the shared contract.
+//! - One leaf of `Derive::Relay::Record::Table`; the parent module owns the
+//!   shared contract.
 
 /// Read the `MethodTable`, `ScmSurfaces` and `AmbiguousNames` declarators.
 pub(crate) fn Fn(
@@ -53,15 +55,11 @@ pub(crate) fn Fn(
 	Ok(())
 }
 
-use oxc_ast::ast;
-
 use std::collections::BTreeSet;
 
+use oxc_ast::ast;
 
-use crate::Derive::Relay::Record::Table::Struct;
-
-use crate::Derive::Relay::Record::Table::ReadTable::Fn as ReadTable;
-
-use crate::Derive::Relay::Record::Table::ReadSet::Fn as ReadSet;
-
-use crate::Derive::Relay::Record::Entry;
+use crate::Derive::Relay::Record::{
+	Entry,
+	Table::{ReadSet::Fn as ReadSet, ReadTable::Fn as ReadTable, Struct},
+};

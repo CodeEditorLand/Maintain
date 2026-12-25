@@ -6,7 +6,8 @@
 //!
 //! ## Limits
 //!
-//! - One leaf of `Derive::Run::Entry`; the parent module owns the shared contract.
+//! - One leaf of `Derive::Run::Entry`; the parent module owns the shared
+//!   contract.
 
 /// Project one module and write its plan file.
 ///
@@ -88,21 +89,23 @@ pub fn Fn(
 
 		let Identity = Record(LandRoot, &Path);
 
-		let Dep = crate::Derive::Editor::Extract::Projection::Fn::Fn(&crate::Derive::Editor::Extract::Contract::Request::Struct {
-			Known:&Known,
+		let Dep = crate::Derive::Editor::Extract::Projection::Fn::Fn(
+			&crate::Derive::Editor::Extract::Contract::Request::Struct {
+				Known:&Known,
 
-			Path:&Identity,
+				Path:&Identity,
 
-			Revision:Revision.unwrap_or("unknown"),
+				Revision:Revision.unwrap_or("unknown"),
 
-			Text:&Text,
+				Text:&Text,
 
-			// A dependency is extracted with everything already carried, so a
-			// type it names from a module the primary also imports resolves.
-			// Without this, `Range` keeps its own `IPosition` parameters and
-			// the merged plan refuses them.
-			Type:&Type,
-		})
+				// A dependency is extracted with everything already carried, so
+				// a type it names from a module the primary also imports
+				// resolves. Without this, `Range` keeps its own `IPosition`
+				// parameters and the merged plan refuses them.
+				Type:&Type,
+			},
+		)
 		.map_err(|Errors| {
 			crate::Runtime::Error::Enum::Refused(format!(
 				"Derive: {Identity} did not parse:\n{}",
@@ -125,17 +128,19 @@ pub fn Fn(
 		}
 	}
 
-	let mut Projection = crate::Derive::Editor::Extract::Projection::Fn::Fn(&crate::Derive::Editor::Extract::Contract::Request::Struct {
-		Known:&Known,
+	let mut Projection = crate::Derive::Editor::Extract::Projection::Fn::Fn(
+		&crate::Derive::Editor::Extract::Contract::Request::Struct {
+			Known:&Known,
 
-		Path:&Identity,
+			Path:&Identity,
 
-		Revision:Revision.unwrap_or("unknown"),
+			Revision:Revision.unwrap_or("unknown"),
 
-		Text:&Text,
+			Text:&Text,
 
-		Type,
-	})
+			Type,
+		},
+	)
 	.map_err(|Errors| {
 		crate::Runtime::Error::Enum::Refused(format!(
 			"Derive: {Identity} did not parse:\n{}",
@@ -216,11 +221,12 @@ pub fn Fn(
 	// Tab-indented, matching the JSON this tree already writes: Mountain's
 	// `build.rs` uses the same formatter for `tauri.conf.json`, so a plan file
 	// and a build file read alike.
-	let mut Text = Tabular::Record::JSON::Encode::Tabbed::Fn(&Projection).map_err(|Error| {
-		crate::Runtime::Error::Enum::Refused(format!(
-			"Derive: cannot serialise the projection: {Error}"
-		))
-	})?;
+	let mut Text = Tabular::Record::JSON::Encode::Tabbed::Fn(&Projection)
+		.map_err(|Error| {
+			crate::Runtime::Error::Enum::Refused(format!(
+				"Derive: cannot serialise the projection: {Error}"
+			))
+		})?;
 
 	// `.editorconfig` requires a final newline and serde writes none, so the
 	// plan file states the requirement instead of inheriting whatever the
@@ -266,28 +272,35 @@ pub fn Fn(
 
 use std::path::{Path, PathBuf};
 
-use crate::Derive::Editor::Extract;
-use crate::Derive::Editor::Project::Expression::Expression::Enum as Expression;
-use crate::Derive::Editor::Project::Contract::Fingerprint::Struct as Fingerprint;
-use crate::Derive::Editor::Project::Expression::Instruction::Enum as Instruction;
-use crate::Derive::Editor::Project::Contract::SourceIdentity::Struct as SourceIdentity;
-use crate::Derive::Editor::Project::Contract::Span::Struct as Span;
-use crate::Derive::Editor::Project::Model::Type::Struct as Type;
-
-use crate::Derive::Run::Entry::Resolve::Fn as Resolve;
-
-use crate::Derive::Run::Entry::Imported::Fn as Imported;
-
-use crate::Derive::Run::Entry::Split::Fn as Split;
-
-use crate::Derive::Run::Entry::Record::Fn as Record;
-
-use crate::Derive::Run::Analyse::Closure::Fn as Closure;
-
-use crate::Derive::Run::Fingerprint::Digest::Fn as Digest;
-
-use crate::Derive::Run::Fingerprint::Comments::Fn as Comments;
-
-use crate::Derive::Run::Fingerprint::Behaviour::Fn as Behaviour;
-
-use crate::Derive::Run::Fingerprint::Contract::Fn as Contract;
+use crate::Derive::{
+	Editor::{
+		Extract,
+		Project::{
+			Contract::{
+				Fingerprint::Struct as Fingerprint,
+				SourceIdentity::Struct as SourceIdentity,
+				Span::Struct as Span,
+			},
+			Expression::{
+				Expression::Enum as Expression,
+				Instruction::Enum as Instruction,
+			},
+			Model::Type::Struct as Type,
+		},
+	},
+	Run::{
+		Analyse::Closure::Fn as Closure,
+		Entry::{
+			Imported::Fn as Imported,
+			Record::Fn as Record,
+			Resolve::Fn as Resolve,
+			Split::Fn as Split,
+		},
+		Fingerprint::{
+			Behaviour::Fn as Behaviour,
+			Comments::Fn as Comments,
+			Contract::Fn as Contract,
+			Digest::Fn as Digest,
+		},
+	},
+};

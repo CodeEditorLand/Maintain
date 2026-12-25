@@ -6,7 +6,8 @@
 //!
 //! ## Limits
 //!
-//! - One leaf of `Inventory::Manifest`; the parent module owns the shared contract.
+//! - One leaf of `Inventory::Manifest`; the parent module owns the shared
+//!   contract.
 
 /// The name and version one `package.json` declares.
 pub fn Fn(At:&Path) -> Type<(Option<String>, Option<String>)> {
@@ -14,7 +15,14 @@ pub fn Fn(At:&Path) -> Type<(Option<String>, Option<String>)> {
 
 	let File = M!(Take_Some_Or(File, Each, return Ok((None, None))));
 
-	Ok((crate::Inventory::Manifest::Support::Read::Field::Fn(&File.Data, "name"), crate::Inventory::Manifest::Support::Read::Field::Fn(&File.Data, "version")))
+	Ok((
+		crate::Inventory::Manifest::Support::Read::Field::Fn(
+			&File.Data, "name",
+		),
+		crate::Inventory::Manifest::Support::Read::Field::Fn(
+			&File.Data, "version",
+		),
+	))
 }
 
 use std::{fs, path::Path};

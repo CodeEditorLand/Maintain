@@ -12,6 +12,4 @@
 
 /// The normalised spelling of one transport name: a leading `$` dropped and
 /// the value lowercased.
-pub fn Fn(Value:&str) -> String {
-	Value.trim_start_matches('$').to_lowercase()
-}
+pub fn Fn(Value:&str) -> String { Value.trim_start_matches('$').to_lowercase() }

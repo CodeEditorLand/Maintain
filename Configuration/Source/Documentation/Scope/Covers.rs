@@ -6,7 +6,8 @@
 //!
 //! ## Limits
 //!
-//! - One leaf of `Documentation::Scope`; the parent module owns the shared contract.
+//! - One leaf of `Documentation::Scope`; the parent module owns the shared
+//!   contract.
 
 /// Whether one directory carries both paths a render needs.
 pub fn Fn(Directory:&Path) -> bool {

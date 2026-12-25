@@ -2,7 +2,9 @@
 //!
 //! ## Contract
 //!
-//! - `Schema index`: declares `EffectClaimsCommittedFileMatchesFreshReflection`, `TrackModelCommittedFileMatchesFreshDerivation`.
+//! - `Schema index`: declares
+//!   `EffectClaimsCommittedFileMatchesFreshReflection`,
+//!   `TrackModelCommittedFileMatchesFreshDerivation`.
 //!
 //! ## Limits
 //!

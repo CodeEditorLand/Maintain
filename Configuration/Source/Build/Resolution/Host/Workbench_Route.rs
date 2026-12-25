@@ -10,11 +10,15 @@ pub fn Fn(BinaryName:&str) -> String {
 }
 
 use bbtree::unsync::BBTreeMap;
-use crate::Runtime::Error::{Enum, Result::Type};
 
+use crate::{
+	Build::Resolution::Host::{
+		Needed::Fn as Needed,
+		Resolution::Struct as Resolution,
+		Resolve::Fn as Resolve,
+		Resource_Key::Fn as Resource_Key,
+		Server_Entry::Fn as Server_Entry,
+	},
+	Runtime::Error::{Enum, Result::Type},
+};
 use self::Fn as Workbench_Route;
-use crate::Build::Resolution::Host::Resolution::Struct as Resolution;
-use crate::Build::Resolution::Host::Resource_Key::Fn as Resource_Key;
-use crate::Build::Resolution::Host::Resolve::Fn as Resolve;
-use crate::Build::Resolution::Host::Server_Entry::Fn as Server_Entry;
-use crate::Build::Resolution::Host::Needed::Fn as Needed;

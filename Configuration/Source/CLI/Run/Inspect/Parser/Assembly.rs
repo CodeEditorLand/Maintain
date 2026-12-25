@@ -7,7 +7,8 @@
 //!
 //! ## Limits
 //!
-//! - Owns one `CLI::Verb::Enum` arm; the dispatcher is `CLI::Run::Contract::Dispatch::Fn`.
+//! - Owns one `CLI::Verb::Enum` arm; the dispatcher is
+//!   `CLI::Run::Contract::Dispatch::Fn`.
 
 /// Parse an assembly file and print its digest.
 pub fn Fn(Path:Option<std::path::PathBuf>) -> Type<()> {
@@ -15,8 +16,8 @@ pub fn Fn(Path:Option<std::path::PathBuf>) -> Type<()> {
 		Some(Path) => {
 			let Text = crate::CLI::Run::Contract::ReadFile::Fn(&Path)?;
 
-			let Parsed =
-				Composite::Material::Assembly::Struct::Parse(&Text).ok_or_else(|| {
+			let Parsed = Composite::Material::Assembly::Struct::Parse(&Text)
+				.ok_or_else(|| {
 					crate::Runtime::Error::Enum::Refused(
 						"assembly text did not parse".to_string(),
 					)
@@ -50,8 +51,9 @@ pub fn Fn(Path:Option<std::path::PathBuf>) -> Type<()> {
 			let Graph = crate::Assembly::Graph()
 				.map_err(crate::Runtime::Error::Enum::Refused)?;
 
-			let Root =
-				Compositional::Graph::Vocabulary::Node::Enum::Assembly(Declaration.Name.clone());
+			let Root = Compositional::Graph::Vocabulary::Node::Enum::Assembly(
+				Declaration.Name.clone(),
+			);
 
 			crate::Runtime::Report::Line::Fn(
 				Evidential::Record::Word::Enum::Enum::Kind,

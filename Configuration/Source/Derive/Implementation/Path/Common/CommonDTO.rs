@@ -6,7 +6,8 @@
 //!
 //! ## Limits
 //!
-//! - One leaf of `Derive::Implementation::Path::Common`; the parent module owns the shared contract.
+//! - One leaf of `Derive::Implementation::Path::Common`; the parent module owns
+//!   the shared contract.
 
 /// The authored Common DTO manifest.
 pub(crate) const Const:&str = "Element/Common/Configuration/DTO.json";

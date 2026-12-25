@@ -27,11 +27,12 @@ pub(crate) fn Fn(
 		Ok(Message) => println!("{Message}"),
 
 		Err(Why) => {
-			let Element = Store::Flow::Reducer::Read(&Path).ok().and_then(|Rows| {
-				Rows.into_iter()
-					.find(|Each| Each.ID == Words[1])
-					.map(|Each| Each.Element)
-			});
+			let Element =
+				Store::Flow::Reducer::Read(&Path).ok().and_then(|Rows| {
+					Rows.into_iter()
+						.find(|Each| Each.ID == Words[1])
+						.map(|Each| Each.Element)
+				});
 
 			match Element.as_deref() {
 				Some("Rest") => {

@@ -18,8 +18,13 @@ pub(crate) fn Fn(
 		return;
 	}
 
-	for Target in crate::Update::Planning::Plan::Run::Build::Util::Of::Fn(Targets, Kind::Enum::Cargo) {
-		crate::Update::Planning::Plan::Run::Build::Write::CargoWrites::Fn(Resolved, Target, Locked, Write, Out);
+	for Target in crate::Update::Planning::Plan::Run::Build::Util::Of::Fn(
+		Targets,
+		Kind::Enum::Cargo,
+	) {
+		crate::Update::Planning::Plan::Run::Build::Write::CargoWrites::Fn(
+			Resolved, Target, Locked, Write, Out,
+		);
 	}
 }
 
@@ -34,7 +39,10 @@ use crate::{
 	Update::{
 		Contract::Ecosystem,
 		Planning::{
-			Plan::{Model::{Action, Intent, Note}, Struct},
+			Plan::{
+				Model::{Action, Intent, Note},
+				Struct,
+			},
 			Refuse,
 			Workspace,
 		},

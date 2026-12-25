@@ -54,8 +54,10 @@ pub fn Fn(Manifest:&Manifest) -> Type<String> {
 
 		if Row.Name == Manifest.DeclareAfter {
 			Sections.push(Section::Declaration(
-				Syntactic::TypeScript::Machine::Entry::Declare::Fn(&Manifest.Declare)
-					.map_err(Enum::Manifest)?,
+				Syntactic::TypeScript::Machine::Entry::Declare::Fn(
+					&Manifest.Declare,
+				)
+				.map_err(Enum::Manifest)?,
 			));
 		}
 	}
@@ -73,5 +75,4 @@ use Syntactic::TypeScript::Model::{
 };
 
 use crate::Runtime::Error::{Enum, Result::Type};
-
 use super::Record::Manifest::Struct as Manifest;

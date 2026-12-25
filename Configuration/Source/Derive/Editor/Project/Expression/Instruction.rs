@@ -6,7 +6,8 @@
 //!
 //! ## Limits
 //!
-//! - One leaf of `Derive::Editor::Project::Expression`; the parent module owns the shared contract.
+//! - One leaf of `Derive::Editor::Project::Expression`; the parent module owns
+//!   the shared contract.
 
 /// One lowered step of an operation body.
 #[derive(Serialize, Deserialize, Clone, Debug, PartialEq)]
@@ -103,6 +104,7 @@ pub enum Enum {
 
 use serde::{Deserialize, Serialize};
 
-use crate::Derive::Editor::Project::Model::Type::Struct as Type;
-
-use crate::Derive::Editor::Project::Expression::Expression::Enum as Expression;
+use crate::Derive::Editor::Project::{
+	Expression::Expression::Enum as Expression,
+	Model::Type::Struct as Type,
+};

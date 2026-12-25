@@ -2,18 +2,21 @@
 //!
 //! ## Contract
 //!
-//! - `Fn`: The generation splice check at an explicit root: manual code-text splicing
+//! - `Fn`: The generation splice check at an explicit root: manual code-text
+//!   splicing
 //!
 //! ## Limits
 //!
-//! - One leaf of `Gate::Generation::At`; the parent module owns the shared contract.
+//! - One leaf of `Gate::Generation::At`; the parent module owns the shared
+//!   contract.
 
 /// The generation splice check at an explicit root: manual code-text splicing
 /// (`format!`, `.push_str(`, `.replace(`, `.find(`) is allowlisted only for
 /// sources named in the ledger's `SpliceAllow`, every allowlist entry must
 /// name a registered generator source, and every other source is refused.
 pub fn Fn(LandRoot:&Path) -> Result<(), String> {
-	let Ledger = crate::Gate::Generation::Discover::Generation_Read::Fn(LandRoot)?;
+	let Ledger =
+		crate::Gate::Generation::Discover::Generation_Read::Fn(LandRoot)?;
 
 	const Patterns:[&str; 4] =
 		["format!(", ".push_str(", ".replace(", ".find("];
@@ -48,10 +51,7 @@ pub fn Fn(LandRoot:&Path) -> Result<(), String> {
 			continue;
 		}
 
-		let Allowlisted =
-			Ledger.SpliceAllow.iter().any(|Each| Each == &Row.Source);
-
-		if !Allowlisted {
+		if !Ledger.SpliceAllow.iter().any(|Each| Each == &Row.Source) {
 			return Err(format!(
 				"generation source `{}` ({}) splices code text with {}; only \
 				 explicitly allowlisted sources may splice",

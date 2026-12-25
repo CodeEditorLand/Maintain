@@ -48,14 +48,17 @@ pub fn Fn(Root:&Path, Whole:bool, Name:&str, DryRun:bool) -> Type<()> {
 			continue
 		));
 
-		let Slug =
-			M!(Let_Some(crate::Repository::RemoteAccess::Access::URL::Slug::Fn(&Handle), Slug, {
+		let Slug = M!(Let_Some(
+			crate::Repository::RemoteAccess::Access::URL::Slug::Fn(&Handle),
+			Slug,
+			{
 				Skipped += 1;
 
 				Report::Detail(Word::Skip, &[&Target.Name, "no Source remote"]);
 
 				continue;
-			}));
+			}
+		));
 
 		let Args = [
 			"repo".to_string(),

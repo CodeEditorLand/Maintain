@@ -14,8 +14,8 @@
 //! - Does not add a shape for the value branch; `Take_Ok_Unless` only guards
 //!   the `Err` arm.
 //!
-//! Because: one `Repository::Read::Walk::Tree` walk needs an `Err` arm guarded by a
-//! condition that the shared `Take_Ok` cannot express.
+//! Because: one `Repository::Read::Walk::Tree` walk needs an `Err` arm guarded
+//! by a condition that the shared `Take_Ok` cannot express.
 
 L! {
 	local M

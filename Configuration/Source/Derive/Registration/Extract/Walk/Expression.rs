@@ -47,7 +47,7 @@ pub(crate) fn Fn(Value:&ast::Expression<'_>, Out:&mut Found) {
 
 use oxc_ast::ast;
 
-use crate::Derive::Registration::Extract::Call::Callee::Fn as Callee;
-use crate::Derive::Registration::Extract::Call::Member::Fn as Member;
-use crate::Derive::Registration::Extract::Call::Record::Fn as Record;
-use crate::Derive::Registration::Extract::Found::Struct as Found;
+use crate::Derive::Registration::Extract::{
+	Call::{Callee::Fn as Callee, Member::Fn as Member, Record::Fn as Record},
+	Found::Struct as Found,
+};

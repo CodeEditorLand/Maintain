@@ -6,7 +6,8 @@
 //!
 //! ## Limits
 //!
-//! - One leaf of `Derive::Implementation::Record::Document`; the parent module owns the shared contract.
+//! - One leaf of `Derive::Implementation::Record::Document`; the parent module
+//!   owns the shared contract.
 
 /// One derived module tree and its Water coverage.
 #[derive(Clone, Serialize)]

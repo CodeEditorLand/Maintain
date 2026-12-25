@@ -2,7 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - `Schema index`: declares `AConfigurationTheCallerCannotStateIsRefused`, `TheProfileMovesTheConfiguration`.
+//! - `Schema index`: declares `AConfigurationTheCallerCannotStateIsRefused`,
+//!   `TheProfileMovesTheConfiguration`.
 //!
 //! ## Limits
 //!

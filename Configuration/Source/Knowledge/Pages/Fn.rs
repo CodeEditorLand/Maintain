@@ -7,27 +7,20 @@
 /// Returns a message when `Rest/Tree` is absent or not closed, the Sky build
 /// cannot run or exits non-zero, publishing fails, or the producer edge cannot
 /// be recorded.
-pub fn Fn(
-	LandRoot:&Path,
-
-	Store:&Path,
-
-	Variant:&str,
-) -> Result<String, String> {
+pub fn Fn(LandRoot:&Path, Store:&Path, Variant:&str) -> Result<String, String> {
 	// Sky consumes the Route record, not a raw variant name: `Route_Env` maps
 	// `--Variant` to `LandRoute` (and the canonical `Variant` for a shell
 	// name), refusing unknown values naming the known shells/routes/presets
 	// before any store or build work starts.
-	let RouteEnv = crate::Build::Resolution::Variant::Route::Route_Env::Fn(
-		Variant,
-	)
-	.map_err(|Cause| {
-		match Cause {
-			crate::Runtime::Error::Enum::Refused(Message) => Message,
+	let RouteEnv =
+		crate::Build::Resolution::Variant::Route::Route_Env::Fn(Variant)
+			.map_err(|Cause| {
+				match Cause {
+					crate::Runtime::Error::Enum::Refused(Message) => Message,
 
-			_ => "Variant resolution failed".to_string(),
-		}
-	})?;
+					_ => "Variant resolution failed".to_string(),
+				}
+			})?;
 
 	// The caller's `Increment` wins when set (Rest Watch passes the Rest-tree
 	// digest); otherwise derive the raw digest from the published Rest/Tree.

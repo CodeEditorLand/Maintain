@@ -7,7 +7,8 @@
 //!
 //! ## Limits
 //!
-//! - Owns one `CLI::Verb::Enum` arm; the dispatcher is `CLI::Run::Contract::Dispatch::Fn`.
+//! - Owns one `CLI::Verb::Enum` arm; the dispatcher is
+//!   `CLI::Run::Contract::Dispatch::Fn`.
 
 /// Compare two trees byte for byte: the replay gate.
 pub fn Fn(A:Option<String>, B:Option<String>) -> Type<()> {
@@ -23,11 +24,13 @@ pub fn Fn(A:Option<String>, B:Option<String>) -> Type<()> {
 		))
 	})?;
 
-	let Report =
-		crate::Verify::Fn::Fn(std::path::Path::new(&A), std::path::Path::new(&B))
-			.map_err(|Each| {
-			crate::Runtime::Error::Enum::Knowledge(format!("{Each}"))
-		})?;
+	let Report = crate::Verify::Fn::Fn(
+		std::path::Path::new(&A),
+		std::path::Path::new(&B),
+	)
+	.map_err(|Each| {
+		crate::Runtime::Error::Enum::Knowledge(format!("{Each}"))
+	})?;
 
 	if Report.Identical {
 		println!("identical: {} file(s) compared", Report.Compared);

@@ -14,7 +14,10 @@ pub(crate) fn Fn(LandRoot:&Path, Name:Option<&str>) -> Type<()> {
 		return Err(Enum::Refused(format!("unknown profile: {Name}")));
 	}));
 
-	crate::Script::Command::Profile::Tables::Header::Fn(&format!("Profile: {}", Name));
+	crate::Script::Command::Profile::Tables::Header::Fn(&format!(
+		"Profile: {}",
+		Name
+	));
 
 	println!("Description: {}", Entry.Description.as_deref().unwrap_or("-"));
 

@@ -7,15 +7,7 @@
 /// Returns an error when the knowledge root is not absolute, the pin or
 /// repository cannot be opened, the Require exceeds its budget, the request or
 /// record is invalid, or a record cannot be published.
-pub fn Fn(
-	Editor:&Path,
-
-	Pin:&str,
-
-	Store:&Path,
-
-	Request:Request,
-) -> Type<Reply> {
+pub fn Fn(Editor:&Path, Pin:&str, Store:&Path, Request:Request) -> Type<Reply> {
 	match Store.is_absolute() {
 		true => {},
 
@@ -242,22 +234,20 @@ use Intake::{
 };
 use Identity::Digest;
 
-use crate::{
-	Knowledge::Scope,
-	Runtime::Error::Result::Type,
+use crate::{Knowledge::Scope, Runtime::Error::Result::Type};
+use super::super::{
+	super::Demand::Session::Struct as Session,
+	Artifact::{
+		Compatible::Fn as Compatible,
+		ConsumerRequire::Struct as ConsumerRequire,
+		ContextValid::Fn as ContextValid,
+		Surface::Fn as Surface,
+	},
+	Contract::Error::Fn as Error,
+	Record::{
+		Commit::Fn as Commit,
+		ReadRecord::Fn as ReadRecord,
+		Reconcile::Fn as Reconcile,
+		Seal::Fn as Seal,
+	},
 };
-
-use super::super::Artifact::{
-	Compatible::Fn as Compatible,
-	ConsumerRequire::Struct as ConsumerRequire,
-	ContextValid::Fn as ContextValid,
-	Surface::Fn as Surface,
-};
-use super::super::Contract::Error::Fn as Error;
-use super::super::Record::{
-	Commit::Fn as Commit,
-	ReadRecord::Fn as ReadRecord,
-	Reconcile::Fn as Reconcile,
-	Seal::Fn as Seal,
-};
-use super::super::super::Demand::Session::Struct as Session;

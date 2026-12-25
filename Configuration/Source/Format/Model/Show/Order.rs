@@ -6,7 +6,8 @@
 //!
 //! ## Limits
 //!
-//! - One leaf of `Format::Model::Show`; the parent module owns the shared contract.
+//! - One leaf of `Format::Model::Show`; the parent module owns the shared
+//!   contract.
 
 /// The order the per-pass counts print in.
 pub const Const:[Kind::Enum; 6] = [

@@ -22,10 +22,9 @@ pub fn Fn(Path:&Path) -> Result<Type::Struct, Fault::Enum> {
 		Fault::Enum::Read(format!("{}: {Each}", Path.display()))
 	})?;
 
-	let Receipt:Type::Struct = serde_json::from_str(&Text)
-		.map_err(|Each| {
-			Fault::Enum::Read(format!("{}: {Each}", Path.display()))
-		})?;
+	let Receipt:Type::Struct = serde_json::from_str(&Text).map_err(|Each| {
+		Fault::Enum::Read(format!("{}: {Each}", Path.display()))
+	})?;
 
 	if Receipt.Schema != Schema::Const {
 		return Err(Fault::Enum::Schema(Receipt.Schema));

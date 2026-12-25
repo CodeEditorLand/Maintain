@@ -4,8 +4,8 @@
 //!
 //! - `Fn(LandRoot:&Path, DryRun:bool) -> Type<bool>`: read `product.json`,
 //!   render the one TypeScript identity module through the TypeScript machine
-//!   over the authored `ProductIdentity.ts` head, copy the document to the
-//!   five `Destination` paths, and return whether any output changed.
+//!   over the authored `ProductIdentity.ts` head, copy the document to the five
+//!   `Destination` paths, and return whether any output changed.
 //! - `MUST` read the one `product.json` through `Product::Read` (mechanism:
 //!   single reader call).
 //! - `MUST` write only when the bytes on disk differ from the produced bytes
@@ -67,10 +67,8 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> Type<bool> {
 			Producer:super::Constants::Producer::Const.to_string(),
 		};
 
-		let Outcome = Emit::Apply::Fn(&Effect, DryRun, None)?;
-
 		Copies.push(Emit::Struct::Struct {
-			Changed:Outcome.Changed,
+			Changed:Emit::Apply::Fn(&Effect, DryRun, None)?.Changed,
 			Path:To,
 		});
 	}
@@ -83,5 +81,7 @@ use std::{fs, path::Path};
 
 use Store::Build::Generation::Effect;
 
-use crate::Codegen::Engine::{Emit, Show};
-use crate::Runtime::Error::Result::Type;
+use crate::{
+	Codegen::Engine::{Emit, Show},
+	Runtime::Error::Result::Type,
+};

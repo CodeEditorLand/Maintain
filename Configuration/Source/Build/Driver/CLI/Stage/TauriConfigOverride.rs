@@ -11,9 +11,9 @@
 /// Patch merge preserves the base tray fields.
 ///
 /// The override is the single effective host shape for both `Maintain Build`
-/// and `Maintain Run` (`Run::Setup::CLI::Launch::Execute::Fn` and `Run::Lifecycle::Process::Orchestrate`
-/// call this with the same route environment). `tauri.conf.prod.json` is not
-/// selected: the tracked
+/// and `Maintain Run` (`Run::Setup::CLI::Launch::Execute::Fn` and
+/// `Run::Lifecycle::Process::Orchestrate` call this with the same route
+/// environment). `tauri.conf.prod.json` is not selected: the tracked
 /// `tauri.conf.json` remains the base config and this override supplies the
 /// release/dev `frontendDist` and resource map.
 ///
@@ -25,6 +25,7 @@
 /// of silently dropping `--config`.
 pub(crate) fn Fn(
 	Environment:&HashMap<String, String>,
+
 	Icons:Option<&crate::Icon::Set::Struct>,
 ) -> Result<String, String> {
 	let Cwd = std::env::current_dir().map_err(|Cause| {
@@ -91,10 +92,12 @@ pub(crate) fn Fn(
 	)
 	.unwrap_or_else(|| String::from("Mountain"));
 
-	let WorkbenchRoute = crate::Build::Resolution::Host::Workbench_Route::Fn(&BinaryName);
+	let WorkbenchRoute =
+		crate::Build::Resolution::Host::Workbench_Route::Fn(&BinaryName);
 
-	let Resolution = crate::Build::Resolution::Host::Resolve::Fn(&Merged, &WorkbenchRoute)
-		.map_err(|Cause| format!("TauriConfigOverride: {Cause}"))?;
+	let Resolution =
+		crate::Build::Resolution::Host::Resolve::Fn(&Merged, &WorkbenchRoute)
+			.map_err(|Cause| format!("TauriConfigOverride: {Cause}"))?;
 
 	let mut Resources = serde_json::Map::new();
 
@@ -114,6 +117,7 @@ pub(crate) fn Fn(
 
 fn Apply_Icons(
 	Config:&mut serde_json::Value,
+
 	Icons:Option<&crate::Icon::Set::Struct>,
 ) {
 	if let Some(Icons) = Icons {
@@ -130,11 +134,7 @@ mod tests {
 	use std::path::PathBuf;
 
 	use super::Apply_Icons;
-
-	use crate::Icon::{
-		Set::Struct as IconSet,
-		Variant::Enum as IconVariant,
-	};
+	use crate::Icon::{Set::Struct as IconSet, Variant::Enum as IconVariant};
 
 	#[test]
 	fn icon_override_carries_bundle_and_tray_paths() {
@@ -143,21 +143,20 @@ mod tests {
 			"bundle": { "resources": {} },
 		});
 
-		let Icons = IconSet {
-			Variant:IconVariant::RustOnly,
+		Apply_Icons(
+			&mut Config,
+			Some(&IconSet {
+				Variant:IconVariant::RustOnly,
 
-			Directory:PathBuf::new(),
+				Directory:PathBuf::new(),
 
-			Files:Vec::new(),
+				Files:Vec::new(),
 
-			Bundle:vec![String::from(
-				"Target/Icon/rustonly/32x32.png",
-			)],
+				Bundle:vec![String::from("Target/Icon/rustonly/32x32.png")],
 
-			Tray:String::from("Target/Icon/rustonly/icon.png"),
-		};
-
-		Apply_Icons(&mut Config, Some(&Icons));
+				Tray:String::from("Target/Icon/rustonly/icon.png"),
+			}),
+		);
 
 		assert_eq!(
 			Config["bundle"]["icon"][0],
@@ -174,8 +173,41 @@ mod tests {
 }
 
 use std::{collections::HashMap, path::PathBuf};
+
 use colored::Colorize;
+
 use crate::{
+	Build::Driver::CLI::{
+		Compile::{
+			Collect_Rewrite_Sources::Fn as Collect_Rewrite_Sources,
+			Compile_Cocoon::Fn as Compile_Cocoon,
+			Compile_Wind::Fn as Compile_Wind,
+			Rest_Rewrite_Digest::Fn as Rest_Rewrite_Digest,
+			Wind_IPC_Digest::Fn as Wind_IPC_Digest,
+		},
+		Environment::{
+			Featureless_Defaults::Fn as Featureless_Defaults,
+			Prepare_Embedded_Frontend::Fn as Prepare_Embedded_Frontend,
+			Publish_Environment::Fn as Publish_Environment,
+			Relevant::Fn as Relevant,
+			Web::Fn as Web,
+		},
+		Producer::Rest_Producer::Struct as Rest_Producer,
+		Resolve::{
+			Build::Fn as Build,
+			Dispatch::Fn as Dispatch,
+			Route_Profiles::Fn as Route_Profiles,
+			Route_Show::Fn as Route_Show,
+			VariantBuild::Fn as VariantBuild,
+		},
+		Size::{Dir_Bytes::Fn as Dir_Bytes, Size::Fn as Size},
+		Stage::{
+			Execute::Fn as Execute,
+			Prepare::Fn as Prepare,
+			Server::Fn as Server,
+			Stage_Sidecar::Fn as Stage_Sidecar,
+		},
+	},
 	CLI::Build::{Argument::Struct, Verb::Enum as Verb},
 	Configuration,
 	Configuration::Profile::Struct as Profile,
@@ -184,27 +216,4 @@ use crate::{
 		Error::{Enum, Result::Type},
 	},
 };
-
 use self::Fn as TauriConfigOverride;
-use crate::Build::Driver::CLI::Resolve::VariantBuild::Fn as VariantBuild;
-use crate::Build::Driver::CLI::Resolve::Dispatch::Fn as Dispatch;
-use crate::Build::Driver::CLI::Resolve::Build::Fn as Build;
-use crate::Build::Driver::CLI::Size::Size::Fn as Size;
-use crate::Build::Driver::CLI::Size::Dir_Bytes::Fn as Dir_Bytes;
-use crate::Build::Driver::CLI::Environment::Relevant::Fn as Relevant;
-use crate::Build::Driver::CLI::Environment::Featureless_Defaults::Fn as Featureless_Defaults;
-use crate::Build::Driver::CLI::Environment::Publish_Environment::Fn as Publish_Environment;
-use crate::Build::Driver::CLI::Environment::Prepare_Embedded_Frontend::Fn as Prepare_Embedded_Frontend;
-use crate::Build::Driver::CLI::Environment::Web::Fn as Web;
-use crate::Build::Driver::CLI::Stage::Server::Fn as Server;
-use crate::Build::Driver::CLI::Stage::Prepare::Fn as Prepare;
-use crate::Build::Driver::CLI::Compile::Compile_Cocoon::Fn as Compile_Cocoon;
-use crate::Build::Driver::CLI::Compile::Compile_Wind::Fn as Compile_Wind;
-use crate::Build::Driver::CLI::Compile::Rest_Rewrite_Digest::Fn as Rest_Rewrite_Digest;
-use crate::Build::Driver::CLI::Compile::Collect_Rewrite_Sources::Fn as Collect_Rewrite_Sources;
-use crate::Build::Driver::CLI::Compile::Wind_IPC_Digest::Fn as Wind_IPC_Digest;
-use crate::Build::Driver::CLI::Producer::Rest_Producer::Struct as Rest_Producer;
-use crate::Build::Driver::CLI::Stage::Execute::Fn as Execute;
-use crate::Build::Driver::CLI::Stage::Stage_Sidecar::Fn as Stage_Sidecar;
-use crate::Build::Driver::CLI::Resolve::Route_Profiles::Fn as Route_Profiles;
-use crate::Build::Driver::CLI::Resolve::Route_Show::Fn as Route_Show;

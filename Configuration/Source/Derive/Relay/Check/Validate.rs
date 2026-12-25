@@ -2,11 +2,13 @@
 //!
 //! ## Contract
 //!
-//! - `Fn`: Validate every table key against `MainContext` and every value against the
+//! - `Fn`: Validate every table key against `MainContext` and every value
+//!   against the
 //!
 //! ## Limits
 //!
-//! - One leaf of `Derive::Relay::Check`; the parent module owns the shared contract.
+//! - One leaf of `Derive::Relay::Check`; the parent module owns the shared
+//!   contract.
 
 /// Validate every table key against `MainContext` and every value against the
 /// wire vocabulary.
@@ -26,13 +28,12 @@ pub fn Fn(
 	let mut Evidence:Vec<(String, String)> = Vec::new();
 
 	for Each in &Table.Entry {
-		let InContext = Context
+		match Context
 			.Shapes
 			.get(&Each.Shape)
 			.map(|Methods| Methods.contains(&Each.Method))
-			.unwrap_or(false);
-
-		match InContext {
+			.unwrap_or(false)
+		{
 			true => Resolved.push(Each.Key.clone()),
 
 			false => Unresolved.push(Each.Key.clone()),
@@ -52,10 +53,8 @@ pub fn Fn(
 	Report::Struct { Dangling, Evidence, Resolved, Unresolved }
 }
 
-use crate::Derive::Relay::Record::Table;
-
-use crate::Derive::Relay::Source::MainContext;
-
-use crate::Derive::Relay::Check::Vocabulary;
-
-use crate::Derive::Relay::Check::Report;
+use crate::Derive::Relay::{
+	Check::{Report, Vocabulary},
+	Record::Table,
+	Source::MainContext,
+};

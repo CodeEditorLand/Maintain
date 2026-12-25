@@ -4,12 +4,12 @@
 //!
 //! - `Fn(Record:&Operation) -> Result<String, Vec<String>>`: render the
 //!   generated TypeScript module for one extracted operation through the
-//!   TypeScript machine, with the channel name, channel-to-route mapping
-//!   and operation facts as typed `as const` declarations.
-//! - `MUST` declare the wire prefix once, in `WirePrefix` (Land policy, not
-//!   an upstream fact).
-//! - Refuses an identity that is not `VSCode.<channel>.<method>`
-//!   (mechanism: `Parts` returns `Result<_, Vec<String>>`).
+//!   TypeScript machine, with the channel name, channel-to-route mapping and
+//!   operation facts as typed `as const` declarations.
+//! - `MUST` declare the wire prefix once, in `WirePrefix` (Land policy, not an
+//!   upstream fact).
+//! - Refuses an identity that is not `VSCode.<channel>.<method>` (mechanism:
+//!   `Parts` returns `Result<_, Vec<String>>`).
 //!
 //! ## Limits
 //!

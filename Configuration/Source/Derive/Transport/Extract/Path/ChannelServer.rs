@@ -10,5 +10,4 @@
 //!   shared contract.
 
 /// The Mountain ChannelServer channels table relative to the Land root.
-pub(crate) const Const:&str =
-	"Element/Mountain/Configuration/Source/IPC/ChannelServer/Registry/Channels.rs";
+pub(crate) const Const:&str = "Element/Mountain/Configuration/Source/IPC/ChannelServer/Registry/Channels.rs";

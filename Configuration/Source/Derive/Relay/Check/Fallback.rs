@@ -6,7 +6,8 @@
 //!
 //! ## Limits
 //!
-//! - One leaf of `Derive::Relay::Check`; the parent module owns the shared contract.
+//! - One leaf of `Derive::Relay::Check`; the parent module owns the shared
+//!   contract.
 
 /// Mirror `RelayMethod`'s fallback for one surface and method.
 pub fn Fn(Table:&Table::Struct, Surface:&str, Method:&str) -> String {

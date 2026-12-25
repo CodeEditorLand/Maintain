@@ -2,7 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - `Schema index`: declares `Cocoon`, `Common`, `Maintain`, `Mountain`, `Rest`, `Routes`, `Water`.
+//! - `Schema index`: declares `Cocoon`, `Common`, `Maintain`, `Mountain`,
+//!   `Rest`, `Routes`, `Water`.
 //!
 //! ## Limits
 //!

@@ -39,5 +39,7 @@ pub struct Struct {
 use bbtree::unsync::BBTreeMap;
 use serde::Serialize;
 
-use crate::Oracle::Record::Report::Struct as Report;
-use crate::Oracle::Scan::Skip::Struct as Skip;
+use crate::Oracle::{
+	Record::Report::Struct as Report,
+	Scan::Skip::Struct as Skip,
+};

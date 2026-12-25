@@ -2,8 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - Declares the report handlers: `Catalogue`, `Census`, `Declare`, `Gate`
-//!   and `Parse`.
+//! - Declares the report handlers: `Catalogue`, `Census`, `Declare`, `Gate` and
+//!   `Parse`.
 //!
 //! ## Limits
 //!

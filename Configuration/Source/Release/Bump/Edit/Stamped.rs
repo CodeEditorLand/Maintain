@@ -8,11 +8,12 @@ pub(crate) fn Fn(Document:&mut DocumentMut, Target:&str) -> Option<String> {
 		_ => return None,
 	};
 
-	let Current = match Package.get(crate::Release::Bump::Config::Version::Const) {
-		Some(Item::Value(Value::String(Each))) => Each.value().to_string(),
+	let Current =
+		match Package.get(crate::Release::Bump::Config::Version::Const) {
+			Some(Item::Value(Value::String(Each))) => Each.value().to_string(),
 
-		_ => return None,
-	};
+			_ => return None,
+		};
 
 	Package.insert(crate::Release::Bump::Config::Version::Const, value(Target));
 

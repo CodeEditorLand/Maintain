@@ -8,14 +8,13 @@ fn Fn() {
 
 	let Empty = HandlerExtract::Record::WireTable::Fn("", "");
 
-	let Refused = HandlerExtract::Read::Join::Fn(
-		"pub async fn Fn() {}\n",
-		&format!("{Base}/NoSuchModule.rs"),
-		&Empty,
-	);
-
 	assert!(
-		Refused.is_err(),
+		HandlerExtract::Read::Join::Fn(
+			"pub async fn Fn() {}\n",
+			&format!("{Base}/NoSuchModule.rs"),
+			&Empty,
+		)
+		.is_err(),
 		"an ARRT module with neither a vocabulary/channel match nor an override \
 		 row must fail generation"
 	);

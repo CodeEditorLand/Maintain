@@ -3,8 +3,8 @@
 //! ## Contract
 //!
 //! - `Graph::Const`, `Known::Fn`, `Line::Fn` and `Manifest::Fn`: the mechanism
-//!   table, its sorted names, the comma-separated feature list and the
-//!   manifest line.
+//!   table, its sorted names, the comma-separated feature list and the manifest
+//!   line.
 //!
 //! ## Limits
 //!

@@ -2,7 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - `Schema index`: declares `ClassificationManifestCoversEverySerdeSite`, `FamilyManifestIsWellFormed`, `MappedCommonTargetsExist`.
+//! - `Schema index`: declares `ClassificationManifestCoversEverySerdeSite`,
+//!   `FamilyManifestIsWellFormed`, `MappedCommonTargetsExist`.
 //!
 //! ## Limits
 //!

@@ -45,7 +45,9 @@ pub(crate) fn Fn(
 	// Resolve the one plan row again against the merged environment so the
 	// bundle step and the Tauri/Sky children use the same mode and variant the
 	// Build command published as LandBundle*.
-	let Route = crate::Build::Resolution::Route::Profile::For_Profile::Fn(&SeamCwd, Name)?;
+	let Route = crate::Build::Resolution::Route::Profile::For_Profile::Fn(
+		&SeamCwd, Name,
+	)?;
 
 	let Decision = crate::Build::Contract::Decision::Resolve::Fn(
 		Name,
@@ -55,7 +57,8 @@ pub(crate) fn Fn(
 
 	let Release = Decision.Release || !IsDebug;
 
-	let RestBinary = Constructive::Requirement::Binary::Fn("Rest", &SeamCwd, Release);
+	let RestBinary =
+		Constructive::Requirement::Binary::Fn("Rest", &SeamCwd, Release);
 
 	if Decision.Mode == "bundled" {
 		let Handoff = crate::Build::Transaction::Bundle::Handoff::Ensure::Fn(
@@ -103,8 +106,8 @@ pub(crate) fn Fn(
 
 	// Tauri reads `tauri.conf.json` before `Build.rs` rewrites it. Pass the
 	// effective tier-dependent shape on the command line so the bundler and
-	// the build script cannot disagree about the asset layout. `Run::Setup::CLI`
-	// passes the same override to `pnpm tauri dev`.
+	// the build script cannot disagree about the asset layout.
+	// `Run::Setup::CLI` passes the same override to `pnpm tauri dev`.
 	match IsTauri {
 		true => {
 			let Icons = crate::Build::Driver::CLI::Stage::Icon::Fn(
@@ -115,8 +118,9 @@ pub(crate) fn Fn(
 			// R24: a failed override resolution must refuse the build, never
 			// silently omit `--config` and let the bundler read a stale
 			// `tauri.conf.json` while the build script rewrites it.
-			let Override = TauriConfigOverride(&EnvironmentVariables, Icons.as_ref())
-				.map_err(|Cause| Enum::Refused(Cause))?;
+			let Override =
+				TauriConfigOverride(&EnvironmentVariables, Icons.as_ref())
+					.map_err(|Cause| Enum::Refused(Cause))?;
 
 			MaintainArgs.push("--config".to_string());
 
@@ -155,7 +159,8 @@ pub(crate) fn Fn(
 
 	// The store binary the Sky build polls and publishes with: the same
 	// profile-ordered rule, so the build and its store step cannot disagree.
-	let StoreBinary = Constructive::Requirement::Binary::Fn("Store", &SeamCwd, !IsDebug);
+	let StoreBinary =
+		Constructive::Requirement::Binary::Fn("Store", &SeamCwd, !IsDebug);
 
 	let SeamArgs:Vec<&str> =
 		MaintainArgs.iter().map(|Item| Item.as_str()).collect();
@@ -219,9 +224,12 @@ pub(crate) fn Fn(
 			)));
 		}
 
-		crate::Build::Transaction::Mountain::Pipeline::Prepare_Frontend::Fn(&SeamCwd).map_err(
-			|Cause| Enum::Refused(format!("frontend preparation: {Cause}")),
-		)?;
+		crate::Build::Transaction::Mountain::Pipeline::Prepare_Frontend::Fn(
+			&SeamCwd,
+		)
+		.map_err(|Cause| {
+			Enum::Refused(format!("frontend preparation: {Cause}"))
+		})?;
 
 		Stage_Sidecar(&SeamCwd, &EnvironmentVariables)?;
 	}
@@ -253,8 +261,41 @@ pub(crate) fn Fn(
 }
 
 use std::{collections::HashMap, path::PathBuf};
+
 use colored::Colorize;
+
 use crate::{
+	Build::Driver::CLI::{
+		Compile::{
+			Collect_Rewrite_Sources::Fn as Collect_Rewrite_Sources,
+			Compile_Cocoon::Fn as Compile_Cocoon,
+			Compile_Wind::Fn as Compile_Wind,
+			Rest_Rewrite_Digest::Fn as Rest_Rewrite_Digest,
+			Wind_IPC_Digest::Fn as Wind_IPC_Digest,
+		},
+		Environment::{
+			Featureless_Defaults::Fn as Featureless_Defaults,
+			Prepare_Embedded_Frontend::Fn as Prepare_Embedded_Frontend,
+			Publish_Environment::Fn as Publish_Environment,
+			Relevant::Fn as Relevant,
+			Web::Fn as Web,
+		},
+		Producer::Rest_Producer::Struct as Rest_Producer,
+		Resolve::{
+			Build::Fn as Build,
+			Dispatch::Fn as Dispatch,
+			Route_Profiles::Fn as Route_Profiles,
+			Route_Show::Fn as Route_Show,
+			VariantBuild::Fn as VariantBuild,
+		},
+		Size::{Dir_Bytes::Fn as Dir_Bytes, Size::Fn as Size},
+		Stage::{
+			Prepare::Fn as Prepare,
+			Server::Fn as Server,
+			Stage_Sidecar::Fn as Stage_Sidecar,
+			TauriConfigOverride::Fn as TauriConfigOverride,
+		},
+	},
 	CLI::Build::{Argument::Struct, Verb::Enum as Verb},
 	Configuration,
 	Configuration::Profile::Struct as Profile,
@@ -263,27 +304,4 @@ use crate::{
 		Error::{Enum, Result::Type},
 	},
 };
-
 use self::Fn as Execute;
-use crate::Build::Driver::CLI::Resolve::VariantBuild::Fn as VariantBuild;
-use crate::Build::Driver::CLI::Resolve::Dispatch::Fn as Dispatch;
-use crate::Build::Driver::CLI::Resolve::Build::Fn as Build;
-use crate::Build::Driver::CLI::Size::Size::Fn as Size;
-use crate::Build::Driver::CLI::Size::Dir_Bytes::Fn as Dir_Bytes;
-use crate::Build::Driver::CLI::Environment::Relevant::Fn as Relevant;
-use crate::Build::Driver::CLI::Environment::Featureless_Defaults::Fn as Featureless_Defaults;
-use crate::Build::Driver::CLI::Environment::Publish_Environment::Fn as Publish_Environment;
-use crate::Build::Driver::CLI::Environment::Prepare_Embedded_Frontend::Fn as Prepare_Embedded_Frontend;
-use crate::Build::Driver::CLI::Environment::Web::Fn as Web;
-use crate::Build::Driver::CLI::Stage::Server::Fn as Server;
-use crate::Build::Driver::CLI::Stage::Prepare::Fn as Prepare;
-use crate::Build::Driver::CLI::Compile::Compile_Cocoon::Fn as Compile_Cocoon;
-use crate::Build::Driver::CLI::Compile::Compile_Wind::Fn as Compile_Wind;
-use crate::Build::Driver::CLI::Compile::Rest_Rewrite_Digest::Fn as Rest_Rewrite_Digest;
-use crate::Build::Driver::CLI::Compile::Collect_Rewrite_Sources::Fn as Collect_Rewrite_Sources;
-use crate::Build::Driver::CLI::Compile::Wind_IPC_Digest::Fn as Wind_IPC_Digest;
-use crate::Build::Driver::CLI::Producer::Rest_Producer::Struct as Rest_Producer;
-use crate::Build::Driver::CLI::Stage::Stage_Sidecar::Fn as Stage_Sidecar;
-use crate::Build::Driver::CLI::Stage::TauriConfigOverride::Fn as TauriConfigOverride;
-use crate::Build::Driver::CLI::Resolve::Route_Profiles::Fn as Route_Profiles;
-use crate::Build::Driver::CLI::Resolve::Route_Show::Fn as Route_Show;

@@ -6,7 +6,8 @@
 //!
 //! ## Limits
 //!
-//! - One leaf of `Derive::Implementation::Path::Water`; the parent module owns the shared contract.
+//! - One leaf of `Derive::Implementation::Path::Water`; the parent module owns
+//!   the shared contract.
 
 /// The Water generated surface table.
 pub(crate) const Const:&str =

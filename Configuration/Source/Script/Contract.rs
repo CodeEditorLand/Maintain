@@ -2,8 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - `Schema index`: declares `Action` (the closed set of `Profile`
-//!   operations) and `Verb` (the closed set of script operations).
+//! - `Schema index`: declares `Action` (the closed set of `Profile` operations)
+//!   and `Verb` (the closed set of script operations).
 //!
 //! ## Limits
 //!

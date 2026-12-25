@@ -6,7 +6,8 @@
 //!
 //! ## Limits
 //!
-//! - One leaf of `Gate::Generation::Check`; the parent module owns the shared contract.
+//! - One leaf of `Gate::Generation::Check`; the parent module owns the shared
+//!   contract.
 
 /// Whether `Path` spells its `Configuration/` subtree through the
 /// `Common::Surface::Path` roots.

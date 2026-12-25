@@ -15,4 +15,3 @@ pub mod IgnoreRustVersion;
 pub mod Incompatible;
 
 pub mod PinStyle;
-

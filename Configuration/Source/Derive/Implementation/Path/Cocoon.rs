@@ -2,7 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - `Schema index`: declares `CocoonRoute`, `MainContext`, `Relay`, `ReversePolicy`, `ReverseRoutes`.
+//! - `Schema index`: declares `CocoonRoute`, `MainContext`, `Relay`,
+//!   `ReversePolicy`, `ReverseRoutes`.
 //!
 //! ## Limits
 //!

@@ -3,8 +3,8 @@
 //! ## Contract
 //!
 //! - `Fn(At:&Path) -> Result<String, String>`: render
-//!   `Configuration/Generated/Rest/EffectClaims.rs` from the `effectClaims` fact
-//!   as `quote!` tokens printed through `Hosted::Code::Pretty`.
+//!   `Configuration/Generated/Rest/EffectClaims.rs` from the `effectClaims`
+//!   fact as `quote!` tokens printed through `Hosted::Code::Pretty`.
 //! - `MUST` emit every fact row in fact order as `(domain, method, kind)`,
 //!   group the exact methods and the `(method, kind)` rows per domain in sorted
 //!   `BTreeMap` order, and keep the `Matches`, `Claimed` and `Domain` lookups.
@@ -99,90 +99,96 @@ pub fn Fn(At:&Path) -> Result<String, String> {
 		})
 		.collect();
 
-	let Tokens = quote! {
-		/// Every claim row: `(domain, method, kind)` with `kind` one of
-		/// `Exact`, `Prefix`, `Suffix` or `Gate`.
-		pub const Rows: &[(&str, &str, &str)] = &[#(#RowTokens),*];
+	Ok(Hosted::Code::Pretty::Fn(
+		quote! {
+			/// Every claim row: `(domain, method, kind)` with `kind` one of
+			/// `Exact`, `Prefix`, `Suffix` or `Gate`.
+			pub const Rows: &[(&str, &str, &str)] = &[#(#RowTokens),*];
 
-		/// The exact methods `Domain` claims.
-		pub fn Claims(Domain: &str) -> &'static [&'static str] {
-			match Domain {
-				#(#ExactArms)*
-				_ => &[],
+			/// The exact methods `Domain` claims.
+			pub fn Claims(Domain: &str) -> &'static [&'static str] {
+				match Domain {
+					#(#ExactArms)*
+					_ => &[],
+				}
 			}
-		}
 
-		/// The `(method, kind)` claims `Domain` makes.
-		pub fn Kinds(Domain: &str) -> &'static [(&'static str, &'static str)] {
-			match Domain {
-				#(#KindArms)*
-				_ => &[],
+			/// The `(method, kind)` claims `Domain` makes.
+			pub fn Kinds(Domain: &str) -> &'static [(&'static str, &'static str)] {
+				match Domain {
+					#(#KindArms)*
+					_ => &[],
+				}
 			}
-		}
 
-		/// Whether `Domain` claims `MethodName` under its claim kind.
-		pub fn Matches(Domain: &str, MethodName: &str) -> bool {
-			Kinds(Domain).iter().any(|(Method, Kind)| match *Kind {
-				"Exact" => *Method == MethodName,
-				"Prefix" => MethodName.starts_with(Method),
-				"Suffix" => MethodName.ends_with(Method),
-				"Gate" => true,
-				_ => false,
-			})
-		}
-
-		/// Whether any domain claims `MethodName`.
-		pub fn Claimed(MethodName: &str) -> bool {
-			Rows.iter().any(|Row| {
-				let (_, Method, Kind) = *Row;
-				match Kind {
-					"Exact" => Method == MethodName,
+			/// Whether `Domain` claims `MethodName` under its claim kind.
+			pub fn Matches(Domain: &str, MethodName: &str) -> bool {
+				Kinds(Domain).iter().any(|(Method, Kind)| match *Kind {
+					"Exact" => *Method == MethodName,
 					"Prefix" => MethodName.starts_with(Method),
 					"Suffix" => MethodName.ends_with(Method),
 					"Gate" => true,
 					_ => false,
-				}
-			})
-		}
+				})
+			}
 
-		/// The first domain whose claim accepts `MethodName`.
-		pub fn Domain(MethodName: &str) -> Option<&'static str> {
-			Rows.iter().find_map(|Row| {
-				let (Domain, Method, Kind) = *Row;
-				match Kind {
-					"Exact" if Method == MethodName => Some(Domain),
-					"Prefix" if MethodName.starts_with(Method) => Some(Domain),
-					"Suffix" if MethodName.ends_with(Method) => Some(Domain),
-					_ => None,
-				}
-			})
-		}
-	};
+			/// Whether any domain claims `MethodName`.
+			pub fn Claimed(MethodName: &str) -> bool {
+				Rows.iter().any(|Row| {
+					let (_, Method, Kind) = *Row;
 
-	Ok(Hosted::Code::Pretty::Fn(
-		Tokens,
+					match Kind {
+						"Exact" => Method == MethodName,
+						"Prefix" => MethodName.starts_with(Method),
+						"Suffix" => MethodName.ends_with(Method),
+						"Gate" => true,
+						_ => false,
+					}
+				})
+			}
+
+			/// The first domain whose claim accepts `MethodName`.
+			pub fn Domain(MethodName: &str) -> Option<&'static str> {
+				Rows.iter().find_map(|Row| {
+					let (Domain, Method, Kind) = *Row;
+
+					match Kind {
+						"Exact" if Method == MethodName => Some(Domain),
+						"Prefix" if MethodName.starts_with(Method) => Some(Domain),
+						"Suffix" if MethodName.ends_with(Method) => Some(Domain),
+						_ => None,
+					}
+				})
+			}
+		},
 		"// Effect claims derived by Maintain Build Mountain from Rest's \
 		 effectClaims fact.\n// Do not edit by hand.\n",
 	))
 }
 
-use std::collections::BTreeMap;
-
-use std::fmt::Write as _;
-
-use std::path::{Path, PathBuf};
+use std::{
+	collections::BTreeMap,
+	fmt::Write as _,
+	path::{Path, PathBuf},
+};
 
 use Compositional::Build::Build::Struct as Build;
 use proc_macro2::TokenStream;
 use quote::quote;
 
-use crate::Build::Transaction::Mountain::Fact::EffectClaims::Facts::Const as Facts;
-use crate::Build::Transaction::Mountain::Fact::EffectClaims::File::Const as File;
-use crate::Build::Transaction::Mountain::Fact::EffectClaims::EmitEffectClaims::Fn as EmitEffectClaims;
-use crate::Build::Transaction::Mountain::Fact::EffectClaims::Require_Fact::Fn as Require_Fact;
-use crate::Build::Transaction::Mountain::Pipeline::Prepare_Frontend::Fn as Prepare_Frontend;
-use crate::Build::Transaction::Mountain::Pipeline::SourceGeneratedRoot::Const as SourceGeneratedRoot;
-use crate::Build::Transaction::Mountain::Pipeline::Emit_Route_Features::Fn as Emit_Route_Features;
-use crate::Build::Transaction::Mountain::Pipeline::Generated::Fn as Generated;
-use crate::Build::Transaction::Mountain::Pipeline::Out::Fn as Out;
-use crate::Build::Transaction::Mountain::Pipeline::Run::Fn as Run;
+use crate::Build::Transaction::Mountain::{
+	Fact::EffectClaims::{
+		EmitEffectClaims::Fn as EmitEffectClaims,
+		Facts::Const as Facts,
+		File::Const as File,
+		Require_Fact::Fn as Require_Fact,
+	},
+	Pipeline::{
+		Emit_Route_Features::Fn as Emit_Route_Features,
+		Generated::Fn as Generated,
+		Out::Fn as Out,
+		Prepare_Frontend::Fn as Prepare_Frontend,
+		Run::Fn as Run,
+		SourceGeneratedRoot::Const as SourceGeneratedRoot,
+	},
+};

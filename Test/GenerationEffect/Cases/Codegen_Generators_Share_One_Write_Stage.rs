@@ -6,7 +6,7 @@ fn Fn() {
 	let Root = PathBuf::from(env!("CARGO_MANIFEST_DIR"))
 		.join("Configuration/Source/Codegen");
 
-	let Generators = [
+	for Name in [
 		"Engine/Contract.rs",
 		"Generator/DTO.rs",
 		"Generator/Identity.rs",
@@ -17,9 +17,7 @@ fn Fn() {
 		"Sync/Run.rs",
 		"Output/Tier.rs",
 		"Output/Transport.rs",
-	];
-
-	for Name in Generators {
+	] {
 		let At = Root.join(Name);
 
 		let Text = std::fs::read_to_string(&At)

@@ -2,7 +2,10 @@
 //!
 //! ## Contract
 //!
-//! - `Schema index`: declares `lower_refuses_an_absent_store_and_an_absent_source`, `parse_runs_rest_facts_and_extract_refuses_without_a_store`, `scan_refuses_an_absent_upstream_root`.
+//! - `Schema index`: declares
+//!   `lower_refuses_an_absent_store_and_an_absent_source`,
+//!   `parse_runs_rest_facts_and_extract_refuses_without_a_store`,
+//!   `scan_refuses_an_absent_upstream_root`.
 //!
 //! ## Limits
 //!

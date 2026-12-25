@@ -2,7 +2,8 @@
 
 /// The 287 HandlerRegistry rows.
 pub(crate) fn Fn() -> Vec<Extract::Record::Handler::Struct> {
-	Extract::Entry::Handlers::Fn(&crate::Support::Root::Fn()).expect("handler rows")
+	Extract::Entry::Handlers::Fn(&crate::Support::Root::Fn())
+		.expect("handler rows")
 }
 
 use std::{

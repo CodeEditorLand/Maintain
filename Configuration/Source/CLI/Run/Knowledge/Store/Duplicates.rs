@@ -7,7 +7,8 @@
 //!
 //! ## Limits
 //!
-//! - Owns one `CLI::Verb::Enum` arm; the dispatcher is `CLI::Run::Contract::Dispatch::Fn`.
+//! - Owns one `CLI::Verb::Enum` arm; the dispatcher is
+//!   `CLI::Run::Contract::Dispatch::Fn`.
 
 /// Report digests claimed by more than one key: two names for one thing.
 pub fn Fn(Store:Option<String>) -> Type<()> {
@@ -17,8 +18,9 @@ pub fn Fn(Store:Option<String>) -> Type<()> {
 		LandRoot.join("Target").join("Knowledge.redb").display().to_string()
 	});
 
-	let Groups = crate::Knowledge::Duplicate::Fn::Fn(std::path::Path::new(&Store))
-		.map_err(crate::Runtime::Error::Enum::Knowledge)?;
+	let Groups =
+		crate::Knowledge::Duplicate::Fn::Fn(std::path::Path::new(&Store))
+			.map_err(crate::Runtime::Error::Enum::Knowledge)?;
 
 	if Groups.is_empty() {
 		println!("no duplicate digests: every artefact has its own bytes");
