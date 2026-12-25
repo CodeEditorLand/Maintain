@@ -3,12 +3,15 @@
 //! ## Contract
 //!
 //! - `Fn(&Path, &[PathBuf]) -> Type<()>`: return early when `Paths` is empty,
-//!   run `cargo fmt --all` in `LandRoot`, then run `rustfmt` in batches of
-//!   `Batch::Const` over `Paths`.
+//!   run `cargo fmt --all` in `LandRoot`, then run `rustfmt` over `Paths` in
+//!   calls whose combined path characters stay under `Budget::Const`.
 //! - `MUST` pass `--edition 2024` and `--config skip_children=true` to every
 //!   `rustfmt` call (mechanism: fixed leading arguments in `Args`).
-//! - `MUST` send at most `Batch::Const` paths per `rustfmt` call (mechanism:
-//!   `Paths.chunks(Batch)`).
+//! - `MUST` keep each call's command line under `Budget::Const` characters
+//!   (mechanism: `Chunk::Fn` packs paths until the next would exceed
+//!   `Budget::Const`). `rustfmt` resolves to a native `.exe` spawned directly,
+//!   so the limit is `CreateProcess`'s 32,767 characters, not `cmd.exe`'s
+//!   8,191; a fixed file count overflows once paths are long.
 //! - `MUST NOT` abort on a non-zero exit code: stderr is printed and the next
 //!   batch still runs (mechanism: `match Done.Code` with an empty `0` arm and a
 //!   printing `_` arm).
@@ -26,9 +29,12 @@
 //! Because: `cargo fmt --all` reaches only modules declared in a crate root,
 //! while the direct `rustfmt` batch reaches orphan files the walk found.
 //!
-//! Implementation detail: `Batch::Const` is the chunk size, used only by `Fn`.
+//! Implementation detail: `Budget::Const` is the per-call path-character
+//! budget, used only by `Chunk::Fn`.
 
-mod Batch;
+pub mod Budget;
+
+pub mod Chunk;
 
 /// Format every Rust file in one tree.
 ///
@@ -57,10 +63,8 @@ pub fn Fn(LandRoot:&Path, Paths:&[PathBuf]) -> Type<()> {
 
 	Pool::Blocking::Async::Fn(
 		{
-			let Eliminated:Vec<Vec<PathBuf>> = Paths
-				.chunks(crate::Format::Program::Rust::Batch::Const)
-				.map(|Each| Each.to_vec())
-				.collect();
+			let Eliminated:Vec<Vec<PathBuf>> =
+				crate::Format::Program::Rust::Chunk::Fn(Paths);
 
 			Eliminated
 		},

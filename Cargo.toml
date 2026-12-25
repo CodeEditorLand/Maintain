@@ -222,6 +222,10 @@ name = "Generated"
 path = "Test/Format/Generated.rs"
 
 [[test]]
+name = "Program"
+path = "Test/Format/Program.rs"
+
+[[test]]
 name = "Infer"
 path = "Test/Infer.rs"
 
