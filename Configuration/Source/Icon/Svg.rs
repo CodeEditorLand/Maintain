@@ -3,6 +3,8 @@
 /// Render the selected variant from the one SVG source.
 ///
 /// `data-icon-role="accent"` elements receive the variant's accent. An
+/// element carrying `data-icon-role="mark"` receives the variant's mark fill
+/// and fill-opacity. An
 /// element carrying `data-icon-when="Bundled"` is kept only when the variant
 /// matches; comma-separated values are ORed and a leading `!` negates.
 pub fn Render(
@@ -45,9 +47,15 @@ fn Render_Node(
 
 			Out.push_str(Node.tag_name().name());
 
-			let Accent = Node.attribute("data-icon-role") == Some("accent");
+			let Role = Node.attribute("data-icon-role");
+
+			let Accent = Role == Some("accent");
+
+			let Mark = Role == Some("mark");
 
 			let mut Has_Fill = false;
+
+			let mut Has_Opacity = false;
 
 			for Attribute in Node.attributes() {
 				let Name = Attribute.name();
@@ -62,6 +70,14 @@ fn Render_Node(
 					Value = Variant.Accent().to_string();
 
 					Has_Fill = true;
+				} else if Mark && Name == "fill" {
+					Value = Variant.Mark_Fill().to_string();
+
+					Has_Fill = true;
+				} else if Mark && Name == "fill-opacity" {
+					Value = Variant.Mark_Opacity().to_string();
+
+					Has_Opacity = true;
 				}
 
 				Out.push(' ');
@@ -79,6 +95,22 @@ fn Render_Node(
 				Out.push_str(" fill=\"");
 
 				Out.push_str(Variant.Accent());
+
+				Out.push('"');
+			}
+
+			if Mark && !Has_Fill {
+				Out.push_str(" fill=\"");
+
+				Out.push_str(Variant.Mark_Fill());
+
+				Out.push('"');
+			}
+
+			if Mark && !Has_Opacity {
+				Out.push_str(" fill-opacity=\"");
+
+				Out.push_str(Variant.Mark_Opacity());
 
 				Out.push('"');
 			}

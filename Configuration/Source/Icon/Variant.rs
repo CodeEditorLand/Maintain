@@ -1,4 +1,4 @@
-//! # Icon::Variant: the icon variant key and its accent recipe
+//! # Icon::Variant: the icon variant key and its accent and mark recipes
 
 /// The icon variants the product exposes.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -12,6 +12,8 @@ pub enum Enum {
 	Full,
 
 	Bundled,
+
+	Embedded,
 }
 
 impl Enum {
@@ -47,6 +49,16 @@ impl Enum {
 		if let Some(Key) = Environment.get("IconVariant") {
 			if let Some(Variant) = Self::From_Key(Key) {
 				return Variant;
+			}
+		}
+
+		// Embedded routes (`Minimal` and `Embedded` presets) are not a flavour
+		// overlay, so the route preset is the one place that names them.
+		if let Some(Preset) = Environment.get("LandPreset") {
+			if Preset.eq_ignore_ascii_case("Minimal")
+				|| Preset.eq_ignore_ascii_case("Embedded")
+			{
+				return Self::Embedded;
 			}
 		}
 
@@ -86,6 +98,8 @@ impl Enum {
 			Some(Self::Full)
 		} else if Key.eq_ignore_ascii_case("bundled") {
 			Some(Self::Bundled)
+		} else if Key.eq_ignore_ascii_case("embedded") {
+			Some(Self::Embedded)
 		} else {
 			None
 		}
@@ -103,6 +117,8 @@ impl Enum {
 			Self::Full => "full",
 
 			Self::Bundled => "bundled",
+
+			Self::Embedded => "embedded",
 		}
 	}
 
@@ -118,6 +134,8 @@ impl Enum {
 			Self::Full => "Full",
 
 			Self::Bundled => "Bundled",
+
+			Self::Embedded => "Embedded",
 		}
 	}
 
@@ -133,6 +151,26 @@ impl Enum {
 			Self::Full => "#3178C6",
 
 			Self::Bundled => "#8B5CF6",
+
+			Self::Embedded => "#8B5CF6",
+		}
+	}
+
+	/// The fill of the icon's second (mark) rectangle.
+	pub fn Mark_Fill(self) -> &'static str {
+		match self {
+			Self::Embedded => "#111111",
+
+			_ => "#151515",
+		}
+	}
+
+	/// The fill-opacity of the icon's second (mark) rectangle.
+	pub fn Mark_Opacity(self) -> &'static str {
+		match self {
+			Self::Embedded => "1",
+
+			_ => "0.21",
 		}
 	}
 }

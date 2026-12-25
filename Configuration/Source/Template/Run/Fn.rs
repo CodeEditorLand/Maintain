@@ -100,6 +100,27 @@ pub fn Fn(LandRoot:&Path, DryRun:bool, Out:Option<&Path>) -> Type<bool> {
 			true => false,
 
 			false => {
+				let Each =
+					crate::Template::Profiles::Project::Fn(
+						LandRoot, DryRun,
+					)
+					.map_err(Enum::Refused)?;
+
+				Report::Detail::Fn(
+					Word::Note,
+					&[
+						"profiles",
+						if Each { "projected" } else { "unchanged" },
+					],
+				);
+
+				Each
+			},
+		})
+		|| (match Out.is_some() {
+			true => false,
+
+			false => {
 				let Each = crate::Template::CargoConfig::Project::Write::Fn(
 					LandRoot, DryRun,
 				)

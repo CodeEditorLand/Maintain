@@ -57,6 +57,53 @@ fn one_svg_renders_the_variant_accent() {
 }
 
 #[test]
+fn embedded_presets_select_the_embedded_icon_variant() {
+	let mut environment = std::collections::HashMap::new();
+
+	environment.insert(String::from("LandPreset"), String::from("Minimal"));
+
+	assert_eq!(
+		Variant::Enum::Of_Environment(&environment),
+		Variant::Enum::Embedded
+	);
+
+	environment.insert(String::from("LandPreset"), String::from("Embedded"));
+
+	assert_eq!(
+		Variant::Enum::Of_Environment(&environment),
+		Variant::Enum::Embedded
+	);
+
+	environment.insert(String::from("LandPreset"), String::from("Bundled"));
+
+	environment.insert(String::from("Pack"), String::from("workbench"));
+
+	assert_eq!(
+		Variant::Enum::Of_Environment(&environment),
+		Variant::Enum::Bundled
+	);
+}
+
+#[test]
+fn embedded_mark_is_dark() {
+	let text = std::fs::read_to_string(source()).expect("app icon source");
+
+	let embedded = Svg::Render(&text, Variant::Enum::Embedded).expect("embedded SVG");
+
+	let bundled = Svg::Render(&text, Variant::Enum::Bundled).expect("bundled SVG");
+
+	assert!(embedded.contains("fill=\"#111111\""));
+
+	assert!(embedded.contains("fill-opacity=\"1\""));
+
+	assert!(bundled.contains("fill=\"#151515\""));
+
+	assert!(bundled.contains("fill-opacity=\"0.21\""));
+
+	assert!(!embedded.contains("data-icon-role"));
+}
+
+#[test]
 fn generation_is_deterministic_and_variant_specific() {
 	let rust = std::env::temp_dir()
 		.join(format!("land-icon-rust-{}", std::process::id()));
