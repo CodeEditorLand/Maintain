@@ -1,9 +1,12 @@
 //! # Build::Driver::CLI::Compile::Rest_Rewrite_Digest: Digest of the Rest Rewrite program and polyfill sources: the Rest tree
 
-/// Digest of the Rest Rewrite program and polyfill sources: the Rest tree
-/// applies them to the VS Code tree (and the Rest binary embeds them), so the
-/// tree marker keys on it and a Rewrite change rebuilds the tree instead of
-/// reusing a stale `workbench.js`.
+/// Digest of the Rest build inputs that shape the Rest tree: every `.ts`
+/// under `Rewrite` plus every `.rs` under `Rest/Configuration/Source`
+/// (`Configure`, `Realize`, `Server/Product`, `Modules`, ...). The Rest tree
+/// is produced by the Rest binary, so both its embedded rewrite payloads and
+/// the Rust stages that apply them must invalidate the reuse marker; a stale
+/// marker previously reused an unflipped `editorOptions.js` after a
+/// `Configure` fix.
 pub(crate) fn Fn(Root:&std::path::Path) -> String {
 	let mut Hasher = std::collections::hash_map::DefaultHasher::new();
 
@@ -11,6 +14,11 @@ pub(crate) fn Fn(Root:&std::path::Path) -> String {
 
 	Collect_Rewrite_Sources(
 		&Root.join("Element/Rest/Configuration/Source/Rewrite"),
+		&mut Paths,
+	);
+
+	Collect_Rust_Sources(
+		&Root.join("Element/Rest/Configuration/Source"),
 		&mut Paths,
 	);
 
@@ -32,6 +40,29 @@ pub(crate) fn Fn(Root:&std::path::Path) -> String {
 	}
 
 	format!("{:016x}", std::hash::Hasher::finish(&Hasher))
+}
+
+/// Collects every `.rs` source under `Dir` (the Rest compiler/configure
+/// stages) so changes outside `Rewrite` invalidate the Rest tree marker.
+fn Collect_Rust_Sources(
+	Dir:&std::path::Path,
+	Out:&mut Vec<std::path::PathBuf>,
+) {
+	let Ok(Entries) = std::fs::read_dir(Dir) else {
+		return;
+	};
+
+	for Entry in Entries.flatten() {
+		let Path = Entry.path();
+
+		if Path.is_dir() {
+			Collect_Rust_Sources(&Path, Out);
+		} else if Path.extension().and_then(|Extension| Extension.to_str())
+			== Some("rs")
+		{
+			Out.push(Path);
+		}
+	}
 }
 
 use std::{collections::HashMap, path::PathBuf};

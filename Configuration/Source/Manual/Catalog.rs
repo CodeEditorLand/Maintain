@@ -351,6 +351,7 @@ fn Dimensions_Of(Preset:&Preset_Row) -> Dimensions {
 
 fn Remember_Icon(
 	Icons:&mut BTreeMap<String, IconVariant>,
+
 	Variant:IconVariant,
 ) {
 	Icons.entry(Variant.Key().to_string()).or_insert(Variant);
