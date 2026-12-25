@@ -146,6 +146,43 @@ pub(crate) fn Fn(
 		EnvironmentVariables.insert(Key.to_string(), Value);
 	}
 
+	// Publish the real Cargo feature set for this route/profile before the
+	// build child runs. The route gates are real Cargo features when a caller
+	// passes them; `Build/Transaction/Process` forwards `CargoFeatures` to
+	// `tauri build --features`. `DevLog` is selected for debug route profiles.
+	let mut Cargo_Features:Vec<String> = EnvironmentVariables
+		.get("CargoFeatures")
+		.map(|Each| {
+			Each.split(',')
+				.map(str::trim)
+				.filter(|Each| !Each.is_empty())
+				.map(str::to_string)
+				.collect()
+		})
+		.unwrap_or_default();
+
+	for Feature in crate::Build::Resolution::Route::Output::Features::Fn(
+		&LandRoot,
+		Route.as_ref().map(|Row| Row.Preset.as_str()),
+	)
+	.map_err(|Cause| Enum::Refused(format!("route features: {Cause}")))?
+	{
+		if !Cargo_Features.iter().any(|Each| Each.as_str() == Feature) {
+			Cargo_Features.push(Feature.to_string());
+		}
+	}
+
+	if crate::Build::Resolution::Route::Output::Features::DevLog(&Resolved)
+		&& !Cargo_Features.iter().any(|Each| Each == "DevLog")
+	{
+		Cargo_Features.push(String::from("DevLog"));
+	}
+
+	if !Cargo_Features.is_empty() {
+		EnvironmentVariables
+			.insert(String::from("CargoFeatures"), Cargo_Features.join(","));
+	}
+
 	println!(
 		"Decision: {}",
 		crate::Build::Contract::Decision::Summary::Fn(&Decision)

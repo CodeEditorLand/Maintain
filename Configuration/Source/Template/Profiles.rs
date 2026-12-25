@@ -15,8 +15,9 @@
 //!
 //! ## Limits
 //!
-//! - Does not select Cargo features; the resolved environment still drives the
-//!   existing build scripts.
+//! - Selects route gates and `DevLog` as real Cargo features for the generated
+//!   aliases and `Maintain Build`; the tier feature mapping remains
+//!   environment-driven.
 //! - Does not replace `Maintain Build`; the generated aliases compile
 //!   `Mountain`, while Tauri packaging and the non-Rust stages stay there.
 //! - Does not force `[env]` values over the caller's shell; shell variables win

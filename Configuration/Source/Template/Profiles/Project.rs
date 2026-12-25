@@ -141,6 +141,57 @@ mod Tests {
 			}
 		}
 
+		let Features = |Name:&str| {
+			Profiles
+				.iter()
+				.find(|Each| Each.Name == Name)
+				.unwrap_or_else(|| panic!("profile {Name} resolves"))
+				.Features
+				.clone()
+		};
+
+		assert_eq!(
+			Features("debug-electron"),
+			vec!["DevLog".to_string()],
+			"debug-electron has DevLog but no route branch"
+		);
+
+		for Feature in [
+			"RouteWindow",
+			"RouteIPC",
+			"RouteCocoon",
+			"DevLog",
+		] {
+			assert!(
+				Features("debug-mountain").contains(&Feature.to_string()),
+				"debug-mountain selects {Feature}"
+			);
+		}
+
+		for Feature in ["RouteServer", "RouteWindow", "DevLog"] {
+			assert!(
+				Features("debug-server").contains(&Feature.to_string()),
+				"debug-server selects {Feature}"
+			);
+		}
+
+		for Feature in ["RouteServer", "RouteWindow"] {
+			assert!(
+				Features("production-server").contains(&Feature.to_string()),
+				"production-server selects {Feature}"
+			);
+		}
+
+		assert!(
+			!Features("production-server").contains(&"DevLog".to_string()),
+			"production-server has no DevLog"
+		);
+
+		assert!(
+			Features("web-browser").contains(&"RouteServer".to_string()),
+			"web-browser selects RouteServer"
+		);
+
 		assert!(
 			Profiles.iter().any(|Each| {
 				Each.Name == "debug-electron"
@@ -198,8 +249,28 @@ mod Tests {
 			Render::Aliases::Fn(&Profiles).expect("aliases render");
 
 		assert!(
-			Aliases.contains("land-debug-electron = \"--config .config/land/generated/profiles/debug-electron.toml build -p Mountain\""),
+			Aliases.contains("land-debug-electron = \"--config .config/land/generated/profiles/debug-electron.toml build -p Mountain --features DevLog\""),
 			"alias selects the generated config"
+		);
+
+		assert!(
+			Aliases.contains("land-check-debug-electron = \"--config .config/land/generated/profiles/debug-electron.toml check -p Mountain --features DevLog\""),
+			"check alias selects the generated config"
+		);
+
+		let Mountain = Profiles
+			.iter()
+			.find(|Each| Each.Name == "debug-mountain")
+			.expect("debug-mountain resolves");
+
+		let Mountain_Alias = format!(
+			"land-debug-mountain = \"--config .config/land/generated/profiles/debug-mountain.toml build -p Mountain --features {}\"",
+			Mountain.Features.join(",")
+		);
+
+		assert!(
+			Aliases.contains(&Mountain_Alias),
+			"debug-mountain alias carries its route features"
 		);
 	}
 
@@ -209,7 +280,7 @@ mod Tests {
 
 		let Changed = Fn(&Root, true).expect("generated profiles are readable");
 
-		assert!(!Changed, "run `Maintain Template` to refresh .config/land/generated");
+		assert!(!Changed, "run `Maintain Codegen Profiles` to refresh .config/land/generated");
 	}
 
 }

@@ -29,6 +29,13 @@ pub fn Fn(Profiles:&[Resolved]) -> Result<String, String> {
 
 		Pair.insert("alias", value(format!("land-{}", Profile.Name)));
 
+		Pair.insert(
+			"check_alias",
+			value(format!("land-check-{}", Profile.Name)),
+		);
+
+		Pair.insert("features", value(Profile.Features.join(",")));
+
 		Pair.insert("preset", value(Profile.Preset.as_str()));
 
 		Pair.insert("variant", value(Profile.Variant.as_str()));

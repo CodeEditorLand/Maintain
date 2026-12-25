@@ -68,7 +68,9 @@ pub(crate) fn Fn(IsDev:bool) -> Result<(), Box<dyn std::error::Error>> {
 	// no `dev_log!` body compiled in at all (feature-gated, not runtime-gated).
 	Directives.Watch_Env("PROFILE");
 
-	if std::env::var("PROFILE").as_deref() == Ok("debug") {
+	if !crate::Build::Resolution::Route::Output::Features::DevLog_Active()
+		&& std::env::var("PROFILE").as_deref() == Ok("debug")
+	{
 		Directives.Cfg_Value("feature", "DevLog");
 	}
 

@@ -1,6 +1,7 @@
 //! # Template::Profiles::Resolve: resolve every route profile's environment
 
-/// One route profile with its Cargo profile and resolved environment.
+/// One route profile with its Cargo profile, real Cargo features and resolved
+/// environment.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Resolved {
 	pub Name:String,
@@ -10,6 +11,8 @@ pub struct Resolved {
 	pub Preset:String,
 
 	pub Variant:String,
+
+	pub Features:Vec<String>,
 
 	pub Environment:HashMap<String, String>,
 }
@@ -129,6 +132,17 @@ fn One(
 		Environment.insert(Key.to_string(), Value);
 	}
 
+	let mut Features:Vec<String> =
+		Route_Features::Fn(LandRoot, Some(Row.Preset.as_str()))
+			.map_err(|Cause| format!("profile {}: {Cause}", Row.Profile))?
+			.into_iter()
+			.map(str::to_string)
+			.collect();
+
+	if Route_Features::DevLog(&Row.Profile) {
+		Features.push(String::from("DevLog"));
+	}
+
 	Ok(Resolved {
 		Name:Row.Profile.clone(),
 
@@ -137,6 +151,8 @@ fn One(
 		Preset:Row.Preset.clone(),
 
 		Variant:Row.Variant.clone(),
+
+		Features,
 
 		Environment,
 	})
@@ -159,6 +175,7 @@ use crate::{
 		},
 		Resolution::Route::{
 			Output::Env_Pairs::Fn as Route_Env_Pairs,
+			Output::Features as Route_Features,
 			Profile::All_Profiles::Fn as All_Profiles,
 			Table::Route_Row::Struct as Route_Row,
 		},
