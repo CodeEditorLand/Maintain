@@ -28,7 +28,7 @@ no Rust change.
 
 ## Syntax
 
-Variables use the same `{{Name}}` form as the other Maintain templates:
+Variables use the same `{{Name}}` form as the other [Maintain][Maintain] 💪🏻 templates:
 
 ```markdown
 # {{Title}}
@@ -80,8 +80,8 @@ not expanded recursively.
 | `DefaultFlavor`, `DefaultFlavorLinks` | Shell default flavor list, plain and linked |
 | `CargoProfile`, `CargoProfileCode` | Cargo profile name, plain and code-formatted |
 | `CargoFeatures` | Cargo feature list |
-| `LandRoute`, `LandRouteCode` | Wind route id |
-| `Product`, `ProductCode` | Rest product name |
+| `LandRoute`, `LandRouteCode` | [Wind][Wind] 🍃 route id |
+| `Product`, `ProductCode` | [Rest][Rest] ⛱️ product name |
 | `Pack`, `PackCode`, `Boot`, `BootCode` | Route pack and boot flags |
 | `AtAGlanceTable` | Route property table |
 | `DimensionsTable` | Shell/workbench/extension-host/transport/compile table |
@@ -127,7 +127,7 @@ not expanded recursively.
 | `ShellPage`, `ShellPageCode` | Shell page source path |
 | `WorkbenchEntry`, `WorkbenchEntryCode` | Workbench entry source path |
 | `Pack`, `PackCode`, `Boot`, `BootCode` | Default pack and boot values |
-| `LandRoute`, `LandRouteCode` | Default Wind route id |
+| `LandRoute`, `LandRouteCode` | Default [Wind][Wind] 🍃 route id |
 | `ProfilesCount` | Profiles that select this shell variant |
 | `AtAGlanceTable` | Shell property table |
 | `RoutingTiersTable` | Resolved `Tier*` table |
@@ -169,3 +169,27 @@ cargo run -p Maintain -- Manual --DryRun
 
 The generated pages are rendered through Topcoat after variable substitution.
 Editing a generated page is a bug: edit the matching source here and regenerate.
+
+---
+
+## Reference Links 🔗
+
+[Air]: https://GitHub.Com/CodeEditorLand/Air
+[Cache]: https://GitHub.Com/CodeEditorLand/Cache
+[Cocoon]: https://GitHub.Com/CodeEditorLand/Cocoon
+[Common]: https://GitHub.Com/CodeEditorLand/Common
+[Echo]: https://GitHub.Com/CodeEditorLand/Echo
+[Editor]: https://GitHub.Com/DependencyCodeEditorLand/Editor
+[Exchange]: https://GitHub.Com/CodeEditorLand/Exchange
+[Grove]: https://GitHub.Com/CodeEditorLand/Grove
+[Land]: https://GitHub.Com/CodeEditorLand/Land
+[Maintain]: https://GitHub.Com/CodeEditorLand/Maintain
+[Mist]: https://GitHub.Com/CodeEditorLand/Mist
+[Mountain]: https://GitHub.Com/CodeEditorLand/Mountain
+[Rest]: https://GitHub.Com/CodeEditorLand/Rest
+[SideCar]: https://GitHub.Com/CodeEditorLand/SideCar
+[Sky]: https://GitHub.Com/CodeEditorLand/Sky
+[Vine]: https://GitHub.Com/CodeEditorLand/Vine
+[Water]: https://GitHub.Com/CodeEditorLand/Water
+[Wind]: https://GitHub.Com/CodeEditorLand/Wind
+[Worker]: https://GitHub.Com/CodeEditorLand/Worker

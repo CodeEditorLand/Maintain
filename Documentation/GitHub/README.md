@@ -1,6 +1,6 @@
-# Maintain - Maintenance Toolkit for Land
+# [Maintain][Maintain] 💪🏻 - Maintenance Toolkit for Land
 
-Maintain is the Rust CLI and library that maintains the Land tree. It owns the
+[Maintain][Maintain] 💪🏻 is the Rust CLI and library that maintains the Land tree. It owns the
 dependency policy, repository operations, format passes, code generators,
 documentation and template rendering, knowledge store, shared-model gates and
 configuration-driven builds. Every maintenance act is one PascalCase verb over
@@ -23,7 +23,7 @@ Refer to [Architecture.md](./Architecture.md) for the layer map and
 ## Current shape 🧱
 
 - **One Rust CLI and library.** `Configuration/Source/Library.rs` declares
-  `LibraryMaintain`; `Configuration/Source/Main.rs` is the `Maintain` binary.
+  `LibraryMaintain`; `Configuration/Source/Main.rs` is the [`Maintain`][Maintain] 💪🏻 binary.
   The source tree is atomic: one independent definition per file at
   `Configuration/Source/<Context>/<Operation>/<Relation...>/Subject.rs`, with
   `Library.rs` declaring children and re-exporting nothing.
@@ -31,7 +31,7 @@ Refer to [Architecture.md](./Architecture.md) for the layer map and
   explicit PascalCase command spellings and flags. `CLI::Root` parses one
   optional verb and `CLI::Run::Contract::Dispatch::Fn` matches the enum
   exhaustively. `--By-Crate` is the one hyphenated long flag.
-- **No shell scripts.** Maintain ships no `.sh` scripts. Each Element keeps its
+- **No shell scripts.** [Maintain][Maintain] 💪🏻 ships no `.sh` scripts. Each Element keeps its
   own build/smoke scripts (`prepublishOnly.sh`, and `Run.sh` where present),
   alongside `Element/Common/Source/RestBinary.sh`, `Element/Vine/Test/Run.sh`
   and
@@ -44,8 +44,8 @@ Refer to [Architecture.md](./Architecture.md) for the layer map and
 - **Codegen.** `Codegen` runs eleven generators (`Product`, `Identity`, `Sync`,
   `Contract`, `Reconcile`, `Tier`, `SwallowRules`, `Reverse`, `Services`,
   `Transport`, `DTO`) with `--DryRun` and `--Check`. `Model/Generation.json` is
-  the generator registry: 31 generators and 87 outputs owned by Maintain, Water,
-  Exchange and Common. Exchange projects it into its generated
+  the generator registry: 31 generators and 87 outputs owned by [Maintain][Maintain] 💪🏻, [Water][Water] 💧,
+  [Exchange][Exchange] 🔁 and [Common][Common] 🧑🏻‍🏭. [Exchange][Exchange] 🔁 projects it into its generated
   `Generation.json`.
 - **Build.** `Maintain Build --Profile <name>` builds one named profile (for
   example `debug`, `debug-electron`, `debug-mountain`, `production`, `release`,
@@ -53,7 +53,7 @@ Refer to [Architecture.md](./Architecture.md) for the layer map and
   aliases); `Maintain Build --Variant <name>` builds one shell variant.
   `--Flavor` selects overlays (`RustOnly`, `NodeFirst`, `Full`, `Bundled`)
   joined by `+`. A real build takes `Target/Build.lock`, runs `Codegen::Sync`
-  before `Prepare`, compiles Wind first, compiles Cocoon when the route spawns
+  before `Prepare`, compiles [Wind][Wind] 🍃 first, compiles [Cocoon][Cocoon] 🦋 when the route spawns
   the extension host, and starts the child build through the environment
   passthrough verb. Build subcommands are `Build`, `ListProfiles`,
   `ShowProfile`, `ValidateProfile` and `Resolve`.
@@ -78,7 +78,7 @@ Refer to [Architecture.md](./Architecture.md) for the layer map and
 - **Telemetry.** OTLP only and opt-in for development. `.env.Land.Telemetry`
   sets `Pipe=http://127.0.0.1:4318`, `Emit=false`, `Capture=false`, `Trace=`
   (empty) and `Record=0`; code fallback defaults are `Emit=true`, `Capture=true`
-  and `Trace=all`. `Record` gates Mountain's dev-log file sink, not an OTLP
+  and `Trace=all`. `Record` gates [Mountain][Mountain] ⛰️'s dev-log file sink, not an OTLP
   payload mirror. `Dev` prints the development telemetry ring, and
   `Test --Telemetry` scans release output for forbidden telemetry symbols.
 
@@ -89,7 +89,7 @@ Refer to [Architecture.md](./Architecture.md) for the layer map and
 | `Configuration/Source/Library.rs`                                   | Crate root; declares children and re-exports nothing                   |
 | `Configuration/Source/Main.rs`                                      | Binary entry; hands arguments to the CLI dispatcher                    |
 | `Configuration/Source/CLI/Verb.rs`                                  | Closed 64-verb enum with explicit spellings                            |
-| `Configuration/Source/CLI/Root.rs`                                  | `clap` root parser named `Maintain`                                    |
+| `Configuration/Source/CLI/Root.rs`                                  | `clap` root parser named [`Maintain`][Maintain] 💪🏻                                    |
 | `Configuration/Source/CLI/Run/Contract/Dispatch.rs`                 | Exhaustive verb dispatch                                               |
 | `Configuration/Source/CLI/Run.rs`                                   | Run categories and `Fn` re-export                                      |
 | `Configuration/Source/Policy.rs`                                    | Resolved policy                                                        |
@@ -123,26 +123,26 @@ Refer to [Architecture.md](./Architecture.md) for the layer map and
 
 ## Boundaries 🛡️
 
-- Maintain is the maintenance/control plane, not a product Element, a
+- [Maintain][Maintain] 💪🏻 is the maintenance/control plane, not a product Element, a
   Research/Driver agent, a Probe, a Parity agent or a Water/Route owner. It acts
   on product repositories, manifests and maintenance outputs.
 - `Maintain::Boundary::Check::Fn` (reported as the `MaintainBoundary` gate)
-  refuses forbidden research, driver and Water artifacts (`Keys.json`,
+  refuses forbidden research, driver and [Water][Water] 💧 artifacts (`Keys.json`,
   `Keys.rs`, `Research/`, `Classification.json`, `RouteState.json`,
   `Coverage.json`, `Parity.json`, `Replay.json`, `Unobservable.json`,
-  `Water Emit`) and forbidden crates (`Water`, `Schema`, `Policy`, `Extension`,
+  `Water Emit`) and forbidden crates ([`Water`][Water] 💧, `Schema`, `Policy`, `Extension`,
   `Harness`, `Oracle`, `Shock`, `Coverage`, `Parity`, `Reverse`, `Flow`,
   `Addon`, `Script`, `Compile`, `Keys`, `Research`, `Driver`).
   `Test/Boundary.rs` pins it.
-- Maintain never reads `Research/Keys` or Water/Route ledgers to decide a
-  maintenance act; the gate is a static boundary check over Maintain itself and
+- [Maintain][Maintain] 💪🏻 never reads `Research/Keys` or Water/Route ledgers to decide a
+  maintenance act; the gate is a static boundary check over [Maintain][Maintain] 💪🏻 itself and
   every Element.
-- Rest owns the compiled VS Code tree consumed by Cocoon and Sky. There is no
-  separate compiled-tree Element, and Maintain does not invoke a shell script
+- [Rest][Rest] ⛱️ owns the compiled VS Code tree consumed by [Cocoon][Cocoon] 🦋 and [Sky][Sky] 🌌. There is no
+  separate compiled-tree Element, and [Maintain][Maintain] 💪🏻 does not invoke a shell script
   for that step.
-- The Vine gRPC contract between Mountain and Cocoon is loopback-only,
+- The [Vine][Vine] 🌿 gRPC contract between [Mountain][Mountain] ⛰️ and [Cocoon][Cocoon] 🦋 is loopback-only,
   token-authenticated and optionally TLS-wrapped.
-- Telemetry is OTLP-only and dev-opt-in; `Record` gates Mountain's dev-log file
+- Telemetry is OTLP-only and dev-opt-in; `Record` gates [Mountain][Mountain] ⛰️'s dev-log file
   sink, not an OTLP payload mirror. Span timestamps are Unix-epoch nanoseconds.
 - Builds are single-Variant through `Maintain Build --Variant <name>` or a named
   `--Profile <name>`; the two forms are distinct entry points.
@@ -153,7 +153,7 @@ Refer to [Architecture.md](./Architecture.md) for the layer map and
 - [DeepDive.md](./DeepDive.md) - module contracts, build variants and generation
   registry
 - [BuildPipeline](https://github.com/CodeEditorLand/Land/tree/Current/Documentation/GitHub/BuildPipeline.md)
-- [Common](https://github.com/CodeEditorLand/Common/tree/Current/Documentation/GitHub/Architecture.md)
+- [Common](https://github.com/CodeEditorLand/Common/tree/Current/Documentation/GitHub/Architecture.md) 🧑🏻‍🏭
 
 ---
 
@@ -161,3 +161,27 @@ Refer to [Architecture.md](./Architecture.md) for the layer map and
 ([Source/Open@Editor.Land](mailto:Source/Open@Editor.Land)) |
 [GitHub Repository](https://github.com/CodeEditorLand/Maintain) |
 [Report an Issue](https://github.com/CodeEditorLand/Maintain/issues)
+
+---
+
+## Reference Links 🔗
+
+[Air]: https://GitHub.Com/CodeEditorLand/Air
+[Cache]: https://GitHub.Com/CodeEditorLand/Cache
+[Cocoon]: https://GitHub.Com/CodeEditorLand/Cocoon
+[Common]: https://GitHub.Com/CodeEditorLand/Common
+[Echo]: https://GitHub.Com/CodeEditorLand/Echo
+[Editor]: https://GitHub.Com/DependencyCodeEditorLand/Editor
+[Exchange]: https://GitHub.Com/CodeEditorLand/Exchange
+[Grove]: https://GitHub.Com/CodeEditorLand/Grove
+[Land]: https://GitHub.Com/CodeEditorLand/Land
+[Maintain]: https://GitHub.Com/CodeEditorLand/Maintain
+[Mist]: https://GitHub.Com/CodeEditorLand/Mist
+[Mountain]: https://GitHub.Com/CodeEditorLand/Mountain
+[Rest]: https://GitHub.Com/CodeEditorLand/Rest
+[SideCar]: https://GitHub.Com/CodeEditorLand/SideCar
+[Sky]: https://GitHub.Com/CodeEditorLand/Sky
+[Vine]: https://GitHub.Com/CodeEditorLand/Vine
+[Water]: https://GitHub.Com/CodeEditorLand/Water
+[Wind]: https://GitHub.Com/CodeEditorLand/Wind
+[Worker]: https://GitHub.Com/CodeEditorLand/Worker

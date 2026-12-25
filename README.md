@@ -37,9 +37,9 @@
 	</tr>
 </table>
 
-# **Maintain**
+# [**Maintain**][Maintain] 💪🏻
 
-The Maintenance Toolkit for `Land` 💪🏻
+The Maintenance Toolkit for [`Land`][Land] 🏞️ 💪🏻
 
 > **A workspace of dozens of Elements and shared crates has dozens of
 > maintenance acts: the dependency policy, the repositories, the manifests, the
@@ -84,20 +84,20 @@ tree - and the tree itself is the schema."_
 
 ## Overview 📋
 
-**Maintain** is the single Rust entry point for **Land** maintenance. It owns
+[**Maintain**][Maintain] 💪🏻 is the single Rust entry point for [**Land**][Land] 🏞️ maintenance. It owns
 the dependency policy, the repositories, the manifests, the dependency update,
 format, codegen, documentation, template, derivation, script, release,
 integration, inventory, test, transfer, debug, build, run, knowledge, eliminate,
 container and icon passes.
 
-Maintain keeps the **Land** monorepo healthy. It reads the policy, plans
+[Maintain][Maintain] 💪🏻 keeps the [**Land**][Land] 🏞️ monorepo healthy. It reads the policy, plans
 dependency updates, repairs repositories and formats the tree.
 
 It also renders the Element indexes, builds the documentation, plans releases
 and guards the shared models. Every Element and the editor build from the tree
 it keeps consistent.
 
-**Plane / Owner** - Maintain is the **Maintenance** plane, owner `Maintain`. It
+**Plane / Owner** - [Maintain][Maintain] 💪🏻 is the **Maintenance** plane, owner [`Maintain`][Maintain] 💪🏻. It
 acts on product repositories, manifests and maintenance outputs. It never reads
 `Research/Keys` or Water/Route ledgers, and it carries no driver/Water
 dependency. `Maintain::Boundary::Check::Fn` (reported as the `MaintainBoundary`
@@ -116,7 +116,7 @@ Every command, long flag and value-enum spelling is **PascalCase**. One clap
 (`CLI::Run::Contract::Dispatch::Fn`, re-exported as `CLI::Run::Fn`), so a verb
 cannot be added to the parser and forgotten.
 
-**Maintain is engineered to:**
+**[Maintain][Maintain] 💪🏻 is engineered to:**
 
 1. **Own the Policy** - Read the compiled policy once and list the manifests it
    lets the pass see. Drive the update plan from it (`Policy`, `Update`).
@@ -195,16 +195,16 @@ cannot be added to the parser and forgotten.
     `Element/Cocoon/Source/Protocol/Generated/ReverseRoutes.ts` and splices the
     generated `RouteFacts` section into
     `Element/Cocoon/Source/Protocol/Generated/ReversePolicy.ts` from the
-    policy's authored tables, Rest proxies/schemas and the sender scan (688
+    policy's authored tables, [Rest][Rest] ⛱️ proxies/schemas and the sender scan (688
     rows: 347 notifications, 341 requests, 684 distinct keys). `Services`
-    renders the Sky bridge `Services.d.ts` from the Sky services manifest and
-    Rest facts. `Transport` renders the Rust and TypeScript transport manifest
+    renders the [Sky][Sky] 🌌 bridge `Services.d.ts` from the [Sky][Sky] 🌌 services manifest and
+    [Rest][Rest] ⛱️ facts. `Transport` renders the Rust and TypeScript transport manifest
     tables (2121 entries, 266 channels, 717 classified rows). `DTO` renders the
-    26 Common DTO families (207 names, 52 outputs: 26 Sky `.d.ts` and 26
-    Mountain `.rs`; classification Mapped 22 / Pending 61 / Allow 26 = 109
-    Mountain serde derive sites). The generator registry is
-    `Model/Generation.json` (31 generators, 87 outputs owned by Maintain, Water,
-    Exchange and Common); Exchange projects it into
+    26 [Common][Common] 🧑🏻‍🏭 DTO families (207 names, 52 outputs: 26 [Sky][Sky] 🌌 `.d.ts` and 26
+    [Mountain][Mountain] ⛰️ `.rs`; classification Mapped 22 / Pending 61 / Allow 26 = 109
+    [Mountain][Mountain] ⛰️ serde derive sites). The generator registry is
+    `Model/Generation.json` (31 generators, 87 outputs owned by [Maintain][Maintain] 💪🏻, [Water][Water] 💧,
+    [Exchange][Exchange] 🔁 and [Common][Common] 🧑🏻‍🏭); [Exchange][Exchange] 🔁 projects it into
     `Element/Exchange/Configuration/Generated/Generation.json`. It supports
     `--DryRun` and `--Check`.
 
@@ -306,7 +306,7 @@ cannot be added to the parser and forgotten.
     `Outcome` per check and never stops at the first failure. `Catalogue` prints
     every Division/Operation address in the `Composite` catalogue. `Assembly`
     and `Graph` parse, validate and digest an assembly or graph file, or
-    Maintain's own when `--Path` is absent.
+    [Maintain][Maintain] 💪🏻's own when `--Path` is absent.
 
 - **Tree Census.**
 
@@ -332,13 +332,13 @@ cannot be added to the parser and forgotten.
     `web-browser`, `bundler-preparation`, `oxc-bundle`, `swc-bundle` and
     route/alias profiles), and `Maintain Build --Variant <name>` builds one
     shell variant (the ten shells: `Browser`, `BrowserProxy`, `Electron`,
-    `Mountain`, `Node`, `Bundled/Browser`, `Bundled/Electron`,
+    [`Mountain`][Mountain] ⛰️, `Node`, `Bundled/Browser`, `Bundled/Electron`,
     `Bundled/Sessions`, `Bundled/Workbench`, `Mountain/WebviewHost`); `--Flavor`
     overlays `RustOnly`, `NodeFirst`, `Full` and `Bundled` joined by `+`. Build
     subcommands are `Build`, `ListProfiles`, `ShowProfile`, `ValidateProfile`
     and `Resolve`. A real build takes the advisory lock at `Target/Build.lock`,
     runs `Codegen::Sync` before `Prepare` (skipped on `--DryRun`), compiles
-    `Wind` first, compiles `Cocoon` when the route spawns the extension host,
+    [`Wind`][Wind] 🍃 first, compiles [`Cocoon`][Cocoon] 🦋 when the route spawns the extension host,
     and starts the child build through the environment-passthrough verb.
     `--DryRun` stops before the child process. `Run` starts the development
     server with `--HotReload`, `--Watch` and `--LiveReloadPort`.
@@ -348,7 +348,7 @@ cannot be added to the parser and forgotten.
     `Eliminate` inlines single-use Rust `let` bindings and script bindings
     (`TS`, `TSX`, `JS`, `JSX`). The text transform is the `Eliminate` library
     crate (`Eliminate::Stage::Source::Fn`), so an emitter can inline its own
-    output before writing. Maintain adds the filesystem layer (`--Path`,
+    output before writing. [Maintain][Maintain] 💪🏻 adds the filesystem layer (`--Path`,
     `--Glob`, `--DryRun`, `--MaxSize`, `--InlineComments`, `--Verbose`,
     `--Reformat`).
 
@@ -369,7 +369,7 @@ cannot be added to the parser and forgotten.
 | **PascalCase Surface**          | Every verb, long flag and value-enum spelling is written out PascalCase; a lowercase flag or a derived `rename_all` is refused. `--By-Crate` is the one hyphenated long flag.       | `CLI::Verb`, `CLI::Root`       |
 | **One Enum, One Dispatcher**    | `CLI::Verb::Enum` is the only verb list and `CLI::Run::Contract::Dispatch::Fn` matches it exhaustively, so a verb cannot be parsed and then forgotten.                              | `CLI`, `Runtime`               |
 | **Library Is A Schema Index**   | `Library.rs` declares its children and re-exports nothing, so the module graph stays readable as the address grammar the tree implements.                                           | `Library`                      |
-| **Typed Construction Exchange** | `Intake` is the typed request/reply/record exchange between an Element build and Maintain; the table names live below every Element in `Store` so an Element polls the same tables. | `Intake`, `Knowledge`, `Store` |
+| **Typed Construction [Exchange][Exchange] 🔁** | `Intake` is the typed request/reply/record exchange between an Element build and [Maintain][Maintain] 💪🏻; the table names live below every Element in `Store` so an Element polls the same tables. | `Intake`, `Knowledge`, `Store` |
 | **External Contracts Pinned**   | Environment variables, external tool arguments and file paths keep their shipped spelling; only the internal surface is PascalCase.                                                 | `Configuration`, `Build`       |
 | **Explicit Refusal**            | Every module documents what it refuses and returns a named error instead of guessing or silently dropping a row.                                                                    | All contexts                   |
 
@@ -441,13 +441,13 @@ graph LR
 
 | Path                                   | Protocol / Mechanism                | Use Case                                                                                     |
 | -------------------------------------- | ----------------------------------- | -------------------------------------------------------------------------------------------- |
-| `Land` 🏞️ → Maintain 💪🏻 (calls)        | `package.json` scripts + cargo      | `Format` and `Update` enter through the same PascalCase surface                              |
-| Maintain 💪🏻 → `Land` tree              | File reads, canonical writes, git   | Policy, repositories, format, templates, documentation, census                               |
-| Maintain 💪🏻 → Knowledge store          | `Store` over `redb` / `bbtree`      | Facts, rails, machines, published artefacts and receipts                                     |
-| Element build → Maintain 💪🏻 (`Intake`) | Typed request/reply/record exchange | Construction queries from an Element build                                                   |
-| Maintain 💪🏻 → `Mountain` ⛰️            | Profile-driven build and run        | Configuration-driven build, run and Tauri invocation                                         |
-| Maintain 💪🏻 → rustdoc tree             | `Documentation` render and verify   | Per-Element and aggregate documentation currency                                             |
-| `Grammar` 🧬 → Maintain 💪🏻             | Proc macros at compile time         | Closed Console command grammar, the Element template registry and the module-tree derivation |
+| [`Land`][Land] 🏞️ → [Maintain][Maintain] 💪🏻 (calls)        | `package.json` scripts + cargo      | `Format` and `Update` enter through the same PascalCase surface                              |
+| [Maintain][Maintain] 💪🏻 → [`Land`][Land] 🏞️ tree              | File reads, canonical writes, git   | Policy, repositories, format, templates, documentation, census                               |
+| [Maintain][Maintain] 💪🏻 → Knowledge store          | `Store` over `redb` / `bbtree`      | Facts, rails, machines, published artefacts and receipts                                     |
+| Element build → [Maintain][Maintain] 💪🏻 (`Intake`) | Typed request/reply/record exchange | Construction queries from an Element build                                                   |
+| [Maintain][Maintain] 💪🏻 → [`Mountain`][Mountain] ⛰️            | Profile-driven build and run        | Configuration-driven build, run and Tauri invocation                                         |
+| [Maintain][Maintain] 💪🏻 → rustdoc tree             | `Documentation` render and verify   | Per-Element and aggregate documentation currency                                             |
+| `Grammar` 🧬 → [Maintain][Maintain] 💪🏻             | Proc macros at compile time         | Closed Console command grammar, the Element template registry and the module-tree derivation |
 
 ---
 
@@ -456,9 +456,9 @@ graph LR
 | Component     | Path                                                                           | Description                                                                                                                                                                                                                |
 | ------------- | ------------------------------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Library Entry | `Configuration/Source/Library.rs`                                              | The crate root (`LibraryMaintain`): declares the bounded contexts and re-exports nothing.                                                                                                                                  |
-| Binary Entry  | `Configuration/Source/Main.rs`                                                 | The `Maintain` binary: `Hosted::CLI_Main!(CLI)` parses and dispatches through `CLI::Run::Fn`.                                                                                                                              |
+| Binary Entry  | `Configuration/Source/Main.rs`                                                 | The [`Maintain`][Maintain] 💪🏻 binary: `Hosted::CLI_Main!(CLI)` parses and dispatches through `CLI::Run::Fn`.                                                                                                                              |
 | CLI Verb      | `Configuration/Source/CLI/Verb.rs`                                             | The one clap `Enum`; every command and flag spelling is written out.                                                                                                                                                       |
-| CLI Root      | `Configuration/Source/CLI/Root.rs`                                             | The clap root parser named `Maintain`; it owns one optional verb.                                                                                                                                                          |
+| CLI Root      | `Configuration/Source/CLI/Root.rs`                                             | The clap root parser named [`Maintain`][Maintain] 💪🏻; it owns one optional verb.                                                                                                                                                          |
 | CLI Dispatch  | `Configuration/Source/CLI/Run/Contract/Dispatch.rs`                            | The exhaustive verb dispatch, re-exported as `CLI::Run::Fn`.                                                                                                                                                               |
 | CLI Version   | `Configuration/Source/CLI/Version.rs`                                          | The version line the binary reports.                                                                                                                                                                                       |
 | Runtime       | `Configuration/Source/Runtime.rs`, `Configuration/Source/Runtime/`             | The `Error` enum, the one process seam (`Command`), the root resolver (`Root`), the shell resolver (`Shell`) and the directory walk (`Walk`).                                                                              |
@@ -481,7 +481,7 @@ graph LR
 | Debug         | `Configuration/Source/Debug.rs`                                                | The diagnostic dump of the resolved policy, the repositories and the manifests.                                                                                                                                            |
 | Build         | `Configuration/Source/Build.rs`, `Configuration/Source/Build/`                 | The configuration-driven build: profiles, shell variants, flavors, the build lock, Tauri invocation, TOML/JSON/plist editing, target detection, infer and substitute.                                                      |
 | Run           | `Configuration/Source/Run.rs`, `Configuration/Source/Run/`                     | The development run: the dev server, environment merge, profile resolution, process handling.                                                                                                                              |
-| Eliminate     | `Configuration/Source/CLI/Eliminate.rs`, `Configuration/Source/CLI/Eliminate/` | Maintain's filesystem layer for the inliner (walk, format, verb); the text transform is the `Eliminate` library crate (`Eliminate::Stage::Source::Fn`).                                                                    |
+| Eliminate     | `Configuration/Source/CLI/Eliminate.rs`, `Configuration/Source/CLI/Eliminate/` | [Maintain][Maintain] 💪🏻's filesystem layer for the inliner (walk, format, verb); the text transform is the `Eliminate` library crate (`Eliminate::Stage::Source::Fn`).                                                                    |
 | Knowledge     | `Configuration/Source/Knowledge.rs`, `Configuration/Source/Knowledge/`         | The knowledge store verbs: `Ask`, `Claim`, `Dispatch` and the store round trip.                                                                                                                                            |
 | Console       | `Configuration/Source/Console.rs`, `Configuration/Source/Code.rs`              | The live Console over the Knowledge store and its typed code mode.                                                                                                                                                         |
 | Mine          | `Configuration/Source/Mine.rs`                                                 | One miner round over the assembly port (begin, derive, gate, measure, apply, settle, retire).                                                                                                                              |
@@ -492,19 +492,19 @@ graph LR
 | Resolve       | `Configuration/Source/Resolve.rs`                                              | The query that turns facts into a work queue.                                                                                                                                                                              |
 | Census        | `Configuration/Source/Census.rs`                                               | Counts over the Land Rust tree: files, lines, tests, panic-prone tokens.                                                                                                                                                   |
 | Gate          | `Configuration/Source/Gate.rs`                                                 | Re-runnable checks over the shared models, returning `Outcome` rows.                                                                                                                                                       |
-| Assembly      | `Configuration/Source/Assembly.rs`                                             | The Maintain Element's `Composite` assembly declaration.                                                                                                                                                                   |
-| Adapter       | `Configuration/Source/Adapter.rs`                                              | How Maintain is derived, gated, measured and applied.                                                                                                                                                                      |
+| Assembly      | `Configuration/Source/Assembly.rs`                                             | The [Maintain][Maintain] 💪🏻 Element's `Composite` assembly declaration.                                                                                                                                                                   |
+| Adapter       | `Configuration/Source/Adapter.rs`                                              | How [Maintain][Maintain] 💪🏻 is derived, gated, measured and applied.                                                                                                                                                                      |
 | Boundary      | `Configuration/Source/Boundary.rs`                                             | The maintenance-plane boundary gate (`MaintainBoundary`).                                                                                                                                                                  |
 | Container     | `Configuration/Source/Container.rs`                                            | Development container stacks (`Up`, `Down`, `ConsoleUp`, `ConsoleDown`).                                                                                                                                                   |
 | Icon          | `Configuration/Source/Icon.rs`, `Configuration/Source/Icon/`                   | App icon set generation from the one SVG source.                                                                                                                                                                           |
 | Fixture       | `Configuration/Source/Fixture.rs`, `Configuration/Source/Fixture/`             | The store fixture and the environment checks it lives in.                                                                                                                                                                  |
-| Query         | `Configuration/Source/Query.rs`, `Configuration/Source/Query/`                 | The typed construction exchange (`Query::Exchange`) Maintain reads and writes; enabled by the `Query` feature.                                                                                                             |
+| Query         | `Configuration/Source/Query.rs`, `Configuration/Source/Query/`                 | The typed construction exchange (`Query::Exchange`) [Maintain][Maintain] 💪🏻 reads and writes; enabled by the `Query` feature.                                                                                                             |
 | Manifest      | `Configuration/Source/Manifest.rs`, `Configuration/Source/Manifest/`           | The dependency manifest model: Cargo, NPM and Python files and their entries.                                                                                                                                              |
 | TypeCheck     | `Configuration/Source/TypeCheck.rs`                                            | Type-check TypeScript with the `tsrs` compiler library.                                                                                                                                                                    |
 | Uses          | `Configuration/Source/Uses.rs`                                                 | Sealed doors for tools the Console declares a `Need` for.                                                                                                                                                                  |
 | Verify        | `Configuration/Source/Verify.rs`                                               | Compare what a derivation produced with what it produced before.                                                                                                                                                           |
 | Viewer        | `Configuration/Source/Viewer.rs`                                               | The `ConsoleViewer` container, projected and launched.                                                                                                                                                                     |
-| Lexeme        | `Configuration/Source/Lexeme.rs`                                               | Maintain's local lexeme over the shared substrate.                                                                                                                                                                         |
+| Lexeme        | `Configuration/Source/Lexeme.rs`                                               | [Maintain][Maintain] 💪🏻's local lexeme over the shared substrate.                                                                                                                                                                         |
 
 ---
 
@@ -512,11 +512,11 @@ graph LR
 
 | Crate      | Path                   | Role                                                                                                                                                              |
 | ---------- | ---------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `Maintain` | `Configuration/Source` | Maintain itself (rlib + bin): the bounded contexts, the CLI and the `Maintain::*` module paths.                                                                   |
+| [`Maintain`][Maintain] 💪🏻 | `Configuration/Source` | [Maintain][Maintain] itself (rlib + bin): the bounded contexts, the CLI and the `Maintain::*` module paths.                                                                   |
 | `Grammar`  | `Grammar`              | Proc-macro crate: `Grammar::Closed_Forms!` (the closed Console command grammar), `Grammar::Template!` (the Element template registry) and `Grammar::ModuleTree!`. |
-| `Intake`   | `Intake`               | The typed construction exchange between an Element build and Maintain (lib plus the `Feature` bin).                                                               |
+| `Intake`   | `Intake`               | The typed construction exchange between an Element build and [Maintain][Maintain] 💪🏻 (lib plus the `Feature` bin).                                                               |
 
-`Grammar` is a proc-macro crate with one consumer, so it lives with Maintain;
+`Grammar` is a proc-macro crate with one consumer, so it lives with [Maintain][Maintain] 💪🏻;
 `Intake` is a lib plus a `Feature` binary at
 `Intake/Configuration/Source/Bin/Feature.rs`.
 
@@ -598,27 +598,27 @@ Maintain/
 
 ## In the Land Project 🔌
 
-**Maintain** is the maintenance layer of the **Land** Code Editor. It reads the
-`Land` tree, resolves the policy, keeps the repositories and manifests, runs the
+[**Maintain**][Maintain] 💪🏻 is the maintenance layer of the [**Land**][Land] 🏞️ Code Editor. It reads the
+[`Land`][Land] 🏞️ tree, resolves the policy, keeps the repositories and manifests, runs the
 generators and renderers, guards the shared models, and keeps the knowledge
 store so every maintenance act has one address and one spelling.
 
-**Maintain** sits alongside the Elements it maintains - it enters each Element
+[**Maintain**][Maintain] 💪🏻 sits alongside the Elements it maintains - it enters each Element
 through `Documentation`, `Template`, `Policy`, `Format` and `Census`, and it
-builds and runs **Mountain** ⛰️ from profiles.
+builds and runs [**Mountain**][Mountain] ⛰️ from profiles.
 
 ### Integration 🔗
 
-| Consumer         | How Maintain is Used                                                                                                                                                              |
+| Consumer         | How [Maintain][Maintain] 💪🏻 is Used                                                                                                                                                              |
 | ---------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **Land** 🏞️      | The Land root `package.json` scripts `Format` and `Update` call `Maintain Format` and `Maintain Update`. `pnpm run Format` and `pnpm run Update` use the same PascalCase surface. |
+| [**Land**][Land] 🏞️      | The Land root `package.json` scripts `Format` and `Update` call `Maintain Format` and `Maintain Update`. `pnpm run Format` and `pnpm run Update` use the same PascalCase surface. |
 | **Elements** 🧩  | Each Element's `Documentation`, `Template`, `Policy` and `Format` passes are driven from here; `Census` counts them.                                                              |
-| **Mountain** ⛰️  | `Build` and `Run` read the profile, resolve it, invoke the configuration-driven build and start the development server.                                                           |
+| [**Mountain**][Mountain] ⛰️  | `Build` and `Run` read the profile, resolve it, invoke the configuration-driven build and start the development server.                                                           |
 | **Factory** 🏭   | `Manifest` reads and validates a Factory expansion manifest, its record count and digest.                                                                                         |
-| **Store** 🗄️     | Maintain keeps the verbs; the table names live below every Element so an Element polls the same tables.                                                                           |
+| **Store** 🗄️     | [Maintain][Maintain] 💪🏻 keeps the verbs; the table names live below every Element so an Element polls the same tables.                                                                           |
 | **Console** 🖥️   | `Console` and `Code` query and advance the Knowledge store live as you develop.                                                                                                   |
 | **Composite** 🧱 | `Catalogue` and `Assembly` validate the catalogue addresses and the Element assembly declarations.                                                                                |
-| **Intake** 📥    | The typed construction exchange an Element build uses to ask Maintain for construction records.                                                                                   |
+| **Intake** 📥    | The typed construction exchange an Element build uses to ask [Maintain][Maintain] 💪🏻 for construction records.                                                                                   |
 
 ### Naming Authority 🧭
 
@@ -643,7 +643,7 @@ re-export at any visibility, is refused.
 
 ### Scripts 📜
 
-Maintain ships no `.sh` scripts. Each Element keeps its own build/smoke scripts
+[Maintain][Maintain] 💪🏻 ships no `.sh` scripts. Each Element keeps its own build/smoke scripts
 (`prepublishOnly.sh`, and `Run.sh` where present), alongside
 `Element/Common/Source/RestBinary.sh`, `Element/Vine/Test/Run.sh` and
 `Element/Mountain/Configuration/Source/Environment/Runtime/Terminal/ZSHrc.sh`.
@@ -653,7 +653,7 @@ Maintain ships no `.sh` scripts. Each Element keeps its own build/smoke scripts
 Telemetry is OTLP-only and opt-in for development. `.env.Land.Telemetry` sets
 `Pipe=http://127.0.0.1:4318`, `Emit=false`, `Capture=false`, `Trace=` (empty)
 and `Record=0`; code fallback defaults are `Emit=true`, `Capture=true` and
-`Trace=all`. `Record` gates Mountain's dev-log file sink, not an OTLP payload
+`Trace=all`. `Record` gates [Mountain][Mountain] ⛰️'s dev-log file sink, not an OTLP payload
 mirror. `Dev` prints the records captured by the development telemetry ring, and
 `Test --Telemetry` scans built output for forbidden telemetry symbols. Span
 timestamps are Unix-epoch nanoseconds.
@@ -823,42 +823,42 @@ for Outcome in Gate::Fn() {
 
 | Crate                                              | Purpose                                                                      |
 | -------------------------------------------------- | ---------------------------------------------------------------------------- |
-| `clap`                                             | CLI parsing for the `Maintain` binary                                        |
+| `clap`                                             | CLI parsing for the [`Maintain`][Maintain] 💪🏻 binary                                        |
 | `serde`, `serde_json`, `schemars`                  | Canonical JSON rows and reports                                              |
 | `syn`, `prettyplease`, `quote`, `proc-macro2`      | The emitted Rust source and the `Eliminate` inliner's Rust pass              |
 | `oxc_ast`, `oxc_parser`, `oxc_span`, `oxc_codegen` | The shared parser and TypeScript codegen the source passes read              |
 | `tsrs_*`                                           | In-process TypeScript type-checking (`TypeCheck`)                            |
-| `syntax`, `Syntactic`                              | The shared parser layer Maintain consumes                                    |
+| `syntax`, `Syntactic`                              | The shared parser layer [Maintain][Maintain] 💪🏻 consumes                                    |
 | `redb`, `bbtree`, `Store`                          | The knowledge store tables and the Console/Query features                    |
 | `rayon`, `crossbeam-deque`, `crossbeam-queue`      | Parallel passes over the tree                                                |
 | `walkdir`, `prun`, `regex`, `globset`              | Tree traversal, ignore rules and pattern matching                            |
 | `git2`, `toml`, `toml_edit`, `json5`, `plist`      | Repository operations, manifest editing and plist output                     |
 | `sha2`, `hex`                                      | Content digests and seals                                                    |
-| `Grammar`, `Intake`                                | Maintain's proc macros and the typed construction exchange                   |
+| `Grammar`, `Intake`                                | [Maintain][Maintain] 💪🏻's proc macros and the typed construction exchange                   |
 | `Evidential`, `Console`                            | The shared tab grammar and the Console telemetry pipe                        |
 | `Lexeme`, `Connective`, `Composite`                | Workspace substrates, connection types and the catalogue                     |
 | `Constructive`, `Projective`, `Factory`, `Pulse`   | Workspace construction, projection, expansion and pulse types                |
 | `Eliminate`                                        | The shared single-use inliner library                                        |
 | `Hosted`                                           | Canonical builders for text, lines, Markdown, JSON, hex and Rust/TS emission |
 | `Compile`, `Compositional`                         | The TypeScript template compiler and build composition                       |
-| `Rest`, `Lower`, `Identity`                        | Rest fact reflection, lowering and identity                                  |
+| [`Rest`][Rest] ⛱️, `Lower`, `Identity`                        | [Rest][Rest] fact reflection, lowering and identity                                  |
 
 ---
 
 ## Compatibility 🔌
 
-Maintain is designed to be compatible with:
+[Maintain][Maintain] 💪🏻 is designed to be compatible with:
 
 | Target           | Integration                                                                                                       |
 | ---------------- | ----------------------------------------------------------------------------------------------------------------- |
-| **Land** 🏞️      | The Land root `package.json` scripts `Format` and `Update` call the same PascalCase surface.                      |
+| [**Land**][Land] 🏞️      | The Land root `package.json` scripts `Format` and `Update` call the same PascalCase surface.                      |
 | **Elements** 🧩  | `Documentation`, `Template`, `Policy`, `Format` and `Census` enter each Element through the same address grammar. |
-| **Mountain** ⛰️  | `Build` and `Run` resolve the profile, invoke the configuration-driven build and start the development server.    |
+| [**Mountain**][Mountain] ⛰️  | `Build` and `Run` resolve the profile, invoke the configuration-driven build and start the development server.    |
 | **Factory** 🏭   | `Manifest` reads and validates a Factory expansion manifest, its record count and digest.                         |
-| **Store** 🗄️     | The table names live below every Element so an Element polls the same tables Maintain keeps the verbs for.        |
+| **Store** 🗄️     | The table names live below every Element so an Element polls the same tables [Maintain][Maintain] 💪🏻 keeps the verbs for.        |
 | **Console** 🖥️   | `Console` and `Code` query and advance the Knowledge store live.                                                  |
 | **Composite** 🧱 | `Catalogue` and `Assembly` validate the catalogue addresses and the Element assembly declarations.                |
-| **Intake** 📥    | The typed construction exchange between an Element build and Maintain.                                            |
+| **Intake** 📥    | The typed construction exchange between an Element build and [Maintain][Maintain] 💪🏻.                                            |
 
 ---
 
@@ -878,7 +878,7 @@ Maintain is designed to be compatible with:
   complete documentation index
 - [CHANGELOG](https://github.com/CodeEditorLand/Maintain/tree/Current/CHANGELOG.md) -
   version history
-- **Mountain** ⛰️ - main application process -
+- [**Mountain**][Mountain] ⛰️ - main application process -
   [GitHub](https://github.com/CodeEditorLand/Mountain)
 - **Composite** 🧱 - shared catalogue and assembly model -
   [GitHub](https://github.com/CodeEditorLand/Composite)
@@ -912,7 +912,7 @@ for a history of changes.
 
 ## Funding & Acknowledgements 🙏🏻
 
-**Land** 🏞️ is proud to be an open-source endeavor. Our journey is significantly
+[**Land**][Land] 🏞️ is proud to be an open-source endeavor. Our journey is significantly
 supported by the organizations and projects that believe in the future of
 open-source software.
 
@@ -979,3 +979,27 @@ This project is funded through
 ([Source/Open@Editor.Land](mailto:Source/Open@Editor.Land)) |
 [GitHub Repository](https://github.com/CodeEditorLand/Maintain) |
 [Report an Issue](https://github.com/CodeEditorLand/Maintain/issues)
+
+---
+
+## Reference Links 🔗
+
+[Air]: https://GitHub.Com/CodeEditorLand/Air
+[Cache]: https://GitHub.Com/CodeEditorLand/Cache
+[Cocoon]: https://GitHub.Com/CodeEditorLand/Cocoon
+[Common]: https://GitHub.Com/CodeEditorLand/Common
+[Echo]: https://GitHub.Com/CodeEditorLand/Echo
+[Editor]: https://GitHub.Com/DependencyCodeEditorLand/Editor
+[Exchange]: https://GitHub.Com/CodeEditorLand/Exchange
+[Grove]: https://GitHub.Com/CodeEditorLand/Grove
+[Land]: https://GitHub.Com/CodeEditorLand/Land
+[Maintain]: https://GitHub.Com/CodeEditorLand/Maintain
+[Mist]: https://GitHub.Com/CodeEditorLand/Mist
+[Mountain]: https://GitHub.Com/CodeEditorLand/Mountain
+[Rest]: https://GitHub.Com/CodeEditorLand/Rest
+[SideCar]: https://GitHub.Com/CodeEditorLand/SideCar
+[Sky]: https://GitHub.Com/CodeEditorLand/Sky
+[Vine]: https://GitHub.Com/CodeEditorLand/Vine
+[Water]: https://GitHub.Com/CodeEditorLand/Water
+[Wind]: https://GitHub.Com/CodeEditorLand/Wind
+[Worker]: https://GitHub.Com/CodeEditorLand/Worker

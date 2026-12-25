@@ -19,9 +19,9 @@
 
 ---
 
-# **Maintain** Deep Dive 💪🏻
+# [**Maintain**][Maintain] 💪🏻 Deep Dive
 
-`Maintain` is the Rust CLI and library that maintains the `Land` tree. It is not
+[`Maintain`][Maintain] 💪🏻 is the Rust CLI and library that maintains the [`Land`][Land] 🏞️ tree. It is not
 a shell-script collection: every operation is a CLI verb matched exhaustively in
 `Configuration/Source/CLI/Verb.rs`, and every definition lives in one atomic
 file under `Configuration/Source`.
@@ -74,7 +74,7 @@ graph TB
     Dispatch --> Gates
 ```
 
-Maintain's definitions are atomic: one file per subject under
+[Maintain][Maintain] 💪🏻's definitions are atomic: one file per subject under
 `Configuration/Source/<Context>/<Operation>/<Relation...>/Subject.rs`, with
 `Library.rs` holding declarations only. The path grammar and the `//!` module
 docs are the architecture.
@@ -86,7 +86,7 @@ docs are the architecture.
 | Path                                                                | Description                                                                             |
 | ------------------------------------------------------------------- | --------------------------------------------------------------------------------------- |
 | `Configuration/Source/CLI/Verb.rs`                                  | One verb enum with explicit command spellings                                           |
-| `Configuration/Source/CLI/Root.rs`                                  | `clap` root parser named `Maintain`                                                     |
+| `Configuration/Source/CLI/Root.rs`                                  | `clap` root parser named [`Maintain`][Maintain] 💪🏻                                                     |
 | `Configuration/Source/CLI/Run/Contract/Dispatch.rs`                 | Exhaustive verb dispatch                                                                |
 | `Configuration/Source/CLI/Run.rs`                                   | Run categories and the `Fn` re-export                                                   |
 | `Configuration/Source/Policy.rs`                                    | Resolved policy                                                                         |
@@ -149,7 +149,7 @@ named arm; a new verb cannot be parsed and then forgotten.
 | Form                              | Meaning                                                                                                                                                                                                                                                                                                                                                                  |
 | --------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | `Maintain Build --Profile <name>` | Build one named profile. Named profiles include `debug`, `debug-electron`, `debug-mountain`, `production`, `release`, `web-browser`, `bundler-preparation`, `oxc-bundle` and `swc-bundle`, plus route and alias profiles such as `release-server`, `release-sidecar`, `release-minimal`, `debug-grove`, `production-grove`, `debug-grove-web` and `production-grove-web` |
-| `Maintain Build --Variant <name>` | Build one shell variant. The ten shells are `Browser`, `BrowserProxy`, `Electron`, `Mountain`, `Node`, `Bundled/Browser`, `Bundled/Electron`, `Bundled/Sessions`, `Bundled/Workbench` and `Mountain/WebviewHost`; `--Flavor` overlays `RustOnly`, `NodeFirst`, `Full` and `Bundled` joined by `+`                                                                        |
+| `Maintain Build --Variant <name>` | Build one shell variant. The ten shells are `Browser`, `BrowserProxy`, `Electron`, [`Mountain`][Mountain] ⛰️, `Node`, `Bundled/Browser`, `Bundled/Electron`, `Bundled/Sessions`, `Bundled/Workbench` and `Mountain/WebviewHost`; `--Flavor` overlays `RustOnly`, `NodeFirst`, `Full` and `Bundled` joined by `+`                                                                        |
 
 - `Build::Resolution::Variant::Resolution::Resolve` resolves the shell page,
   workbench entry, workbench flags, `.env.Land.*` flavor overlays, tier table
@@ -163,12 +163,12 @@ named arm; a new verb cannot be parsed and then forgotten.
   build is refused with the owner pid, and a stale lock is recovered when the OS
   releases it
 - `Build` runs `Codegen::Sync` before `Prepare` (skipped on `--DryRun`),
-  compiles `Wind` first, compiles `Cocoon` when the route spawns the extension
+  compiles [`Wind`][Wind] 🍃 first, compiles [`Cocoon`][Cocoon] 🦋 when the route spawns the extension
   host, and starts the child build through the environment-passthrough verb
 - `--DryRun` stops before the child process and writes no store rows or receipts
 - Profile environment merges in layer order: compiler default, template, shell
   when `--MergeEnv` is true, profile, then CLI overrides
-- `Build::Driver::CLI` does not implement the Tauri or Rest build; it resolves a
+- `Build::Driver::CLI` does not implement the Tauri or [Rest][Rest] ⛱️ build; it resolves a
   profile and invokes the child binaries
 - `Build::Contract::Target::Supported` lists the four release platforms:
   `aarch64-apple-darwin`, `x86_64-apple-darwin`, `x86_64-unknown-linux-gnu` and
@@ -188,12 +188,12 @@ named arm; a new verb cannot be parsed and then forgotten.
 | `Sync`         | Emits the handler registry and the IPC channel, route, define and stub mirrors                                                                          |
 | `Contract`     | Extracts one upstream operation and writes its plan                                                                                                     |
 | `Reconcile`    | Compares the plan against the export that claims it                                                                                                     |
-| `Tier`         | Emits the Wind tier mirror from the capability table                                                                                                    |
-| `SwallowRules` | Emits the Wind `SwallowMap` rule table from the provider rows                                                                                           |
-| `Reverse`      | Renders the Cocoon reverse route manifest (688 rows: 347 notifications, 341 requests, 684 distinct keys) and splices the generated `RouteFacts` section |
-| `Services`     | Renders the Sky bridge `Services.d.ts` from the Sky services manifest and Rest facts                                                                    |
+| `Tier`         | Emits the [Wind][Wind] 🍃 tier mirror from the capability table                                                                                                    |
+| `SwallowRules` | Emits the [Wind][Wind] 🍃 `SwallowMap` rule table from the provider rows                                                                                           |
+| `Reverse`      | Renders the [Cocoon][Cocoon] 🦋 reverse route manifest (688 rows: 347 notifications, 341 requests, 684 distinct keys) and splices the generated `RouteFacts` section |
+| `Services`     | Renders the [Sky][Sky] 🌌 bridge `Services.d.ts` from the [Sky][Sky] services manifest and [Rest][Rest] ⛱️ facts                                                                    |
 | `Transport`    | Renders the Rust and TypeScript transport manifest tables (2121 entries, 266 channels, 717 classified rows)                                             |
-| `DTO`          | Renders the 26 Common DTO families (207 names, 52 outputs; Mapped 22 / Pending 61 / Allow 26 = 109 serde sites)                                         |
+| `DTO`          | Renders the 26 [Common][Common] 🧑🏻‍🏭 DTO families (207 names, 52 outputs; Mapped 22 / Pending 61 / Allow 26 = 109 serde sites)                                         |
 
 - TypeScript outputs are rendered by the OXC TypeScript machine (parse, OXC
   codegen, round-trip, tsrs gate) from typed `Syntactic::TypeScript::Model`
@@ -201,9 +201,9 @@ named arm; a new verb cannot be parsed and then forgotten.
 - `--DryRun` prints what the generator would write; `--Check` fails when the
   tree differs from the generated output
 - `Model/Generation.json` is the generator registry: 31 generators and 87
-  outputs owned by Maintain, Water, Exchange and Common; it also records owners,
+  outputs owned by [Maintain][Maintain] 💪🏻, [Water][Water] 💧, [Exchange][Exchange] 🔁 and [Common][Common] 🧑🏻‍🏭; it also records owners,
   three report-mode findings, zero overlaps and 22 splice-allow sources
-- Exchange projects the registry into its generated `Generation.json`
+- [Exchange][Exchange] 🔁 projects the registry into its generated `Generation.json`
 - `Gate` runs `GenerationRegistryCheck`, `GenerationCollisionCheck`,
   `GenerationSpliceCheck`, `GenerationProvenanceCheck` and `TypeScriptValidity`
   over the registry and generated outputs
@@ -221,7 +221,7 @@ host signing, macOS notarization/staple and updater signing plus `latest.json`.
 `--From`/`--To` range; `--Version`, `--DryRun` and `--Apply` control the plan
 and the write.
 
-Maintain ships no `.sh` scripts. Each Element keeps its own build/smoke scripts
+[Maintain][Maintain] 💪🏻 ships no `.sh` scripts. Each Element keeps its own build/smoke scripts
 (`prepublishOnly.sh`, and `Run.sh` where present), alongside
 `Element/Common/Source/RestBinary.sh`, `Element/Vine/Test/Run.sh` and
 `Element/Mountain/Configuration/Source/Environment/Runtime/Terminal/ZSHrc.sh`.
@@ -264,12 +264,12 @@ stops at the first failure. The checks include:
 - Shell decisions: `ShellAllowlist`, `ShellShebang` and `ShellInvocation` over
   the Element and Substrate tree
 
-`MountainEffectClaimsCheck` byte-compares Mountain's committed `EffectClaims.rs`
+`MountainEffectClaimsCheck` byte-compares [Mountain][Mountain] ⛰️'s committed `EffectClaims.rs`
 with a fresh `Rest::Fact::Upstream::EffectClaims::Fn::Fn` reflection rendered
 through `Build::Transaction::Mountain::Fact::EffectClaims::Fn::Fn`;
-`TrackModelCheck` compares Mountain's committed `TrackModel.rs` with a fresh
+`TrackModelCheck` compares [Mountain][Mountain] ⛰️'s committed `TrackModel.rs` with a fresh
 `Lower::Track::Pipeline::Emit::Fn::Fn` derivation. `Assembly` and `Graph` parse,
-validate and digest an assembly or graph file, or Maintain's own when `--Path`
+validate and digest an assembly or graph file, or [Maintain][Maintain] 💪🏻's own when `--Path`
 is absent. `Census` counts Rust files, lines, tests and panic-prone tokens;
 `--Out` writes a report and `--By-Crate` reports one line per crate. `Catalogue`
 prints every Division/Operation address in the `Composite` catalogue.
@@ -280,13 +280,13 @@ prints every Division/Operation address in the `Composite` catalogue.
 
 | Connecting Element               | Direction     | Mechanism      | Description                      |
 | -------------------------------- | ------------- | -------------- | -------------------------------- |
-| **Mountain**                     | Build target  | `cargo build`  | Native host                      |
-| **Air**                          | Build target  | `cargo build`  | Background daemon                |
-| **Echo**                         | Build target  | `cargo build`  | Task scheduler                   |
-| **Rest**                         | Build target  | `cargo build`  | Compiler binary                  |
-| **Exchange**                     | Build target  | `cargo build`  | Element-agnostic export registry |
-| **SideCar**                      | Build target  | `cargo build`  | Node sidecar helper              |
-| **Wind / Sky / Cocoon / Worker** | Build trigger | Maintain verbs | Frontend and host builds         |
+| [**Mountain**][Mountain] ⛰️                     | Build target  | `cargo build`  | Native host                      |
+| [**Air**][Air] 🪁                          | Build target  | `cargo build`  | Background daemon                |
+| [**Echo**][Echo] 📣                         | Build target  | `cargo build`  | Task scheduler                   |
+| [**Rest**][Rest] ⛱️                         | Build target  | `cargo build`  | Compiler binary                  |
+| [**Exchange**][Exchange] 🔁                     | Build target  | `cargo build`  | Element-agnostic export registry |
+| [**SideCar**][SideCar] 🚃                      | Build target  | `cargo build`  | Node sidecar helper              |
+| **[Wind][Wind] 🍃 / [Sky][Sky] 🌌 / [Cocoon][Cocoon] 🦋 / [Worker][Worker] 🍩** | Build trigger | [Maintain][Maintain] 💪🏻 verbs | Frontend and host builds         |
 
 ---
 
@@ -320,7 +320,7 @@ Telemetry is OTLP-only and opt-in for development.
 - `.env.Land.Telemetry` sets `Pipe=http://127.0.0.1:4318`, `Emit=false`,
   `Capture=false`, `Trace=` (empty) and `Record=0`; code fallback defaults are
   `Emit=true`, `Capture=true` and `Trace=all`
-- `Record` gates Mountain's dev-log file sink, not an OTLP payload mirror
+- `Record` gates [Mountain][Mountain] ⛰️'s dev-log file sink, not an OTLP payload mirror
 - `Dev` prints the records captured by the development telemetry ring
 - `Test --Telemetry` scans release output for forbidden telemetry symbols
 - Span timestamps are Unix-epoch nanoseconds
@@ -332,7 +332,7 @@ Telemetry is OTLP-only and opt-in for development.
 - [Architecture](./Architecture.md)
 - [README](./README.md)
 - [BuildPipeline](https://github.com/CodeEditorLand/Land/tree/Current/Documentation/GitHub/BuildPipeline.md)
-- [Common](https://github.com/CodeEditorLand/Common/tree/Current/Documentation/GitHub/Architecture.md)
+- [Common](https://github.com/CodeEditorLand/Common/tree/Current/Documentation/GitHub/Architecture.md) 🧑🏻‍🏭
 
 ---
 
@@ -340,3 +340,27 @@ Telemetry is OTLP-only and opt-in for development.
 ([Source/Open@Editor.Land](mailto:Source/Open@Editor.Land)) |
 [GitHub Repository](https://github.com/CodeEditorLand/Maintain) |
 [Report an Issue](https://github.com/CodeEditorLand/Maintain/issues)
+
+---
+
+## Reference Links 🔗
+
+[Air]: https://GitHub.Com/CodeEditorLand/Air
+[Cache]: https://GitHub.Com/CodeEditorLand/Cache
+[Cocoon]: https://GitHub.Com/CodeEditorLand/Cocoon
+[Common]: https://GitHub.Com/CodeEditorLand/Common
+[Echo]: https://GitHub.Com/CodeEditorLand/Echo
+[Editor]: https://GitHub.Com/DependencyCodeEditorLand/Editor
+[Exchange]: https://GitHub.Com/CodeEditorLand/Exchange
+[Grove]: https://GitHub.Com/CodeEditorLand/Grove
+[Land]: https://GitHub.Com/CodeEditorLand/Land
+[Maintain]: https://GitHub.Com/CodeEditorLand/Maintain
+[Mist]: https://GitHub.Com/CodeEditorLand/Mist
+[Mountain]: https://GitHub.Com/CodeEditorLand/Mountain
+[Rest]: https://GitHub.Com/CodeEditorLand/Rest
+[SideCar]: https://GitHub.Com/CodeEditorLand/SideCar
+[Sky]: https://GitHub.Com/CodeEditorLand/Sky
+[Vine]: https://GitHub.Com/CodeEditorLand/Vine
+[Water]: https://GitHub.Com/CodeEditorLand/Water
+[Wind]: https://GitHub.Com/CodeEditorLand/Wind
+[Worker]: https://GitHub.Com/CodeEditorLand/Worker
