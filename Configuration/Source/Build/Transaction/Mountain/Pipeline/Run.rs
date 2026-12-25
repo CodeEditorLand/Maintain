@@ -1,7 +1,18 @@
 //! # Build::Transaction::Mountain::Pipeline::Run: The pipeline body, run from the Mountain root.
+//!
+//! ## Contract
+//!
+//! - Runs the fixed stage sequence in order and returns its first error.
+//! - With `LAND_REACTOR_BUILD=1`, times every stage and prints one stderr
+//!   summary (`[land-reactor-build] ...`) when the pipeline finishes or returns
+//!   early; default builds only run a boolean check per stage.
+//! - `MUST` not reorder stages or change their outputs; the timer wraps each
+//!   call and returns its answer unchanged (mechanism: `Timed`).
 
 /// The pipeline body, run from the Mountain root.
 pub(crate) fn Fn(IsDev:bool) -> Result<(), Box<dyn std::error::Error>> {
+	let mut Trace = Trace::Start();
+
 	if std::env::var("CARGO_FEATURE_WATER_GENERATED").is_ok() {
 		println!(
 			"cargo:rerun-if-changed={}",
@@ -15,83 +26,227 @@ pub(crate) fn Fn(IsDev:bool) -> Result<(), Box<dyn std::error::Error>> {
 
 	let mut Directives = Build::New();
 
-	Identity::Emit::Fn(&mut Directives, &std::env::current_dir()?)?;
+	let CurrentDir = std::env::current_dir()?;
+
+	Timed(&mut Trace, "Identity", || {
+		Identity::Emit::Fn(&mut Directives, &CurrentDir)
+	})?;
 
 	let (Environment, Discovered) =
-		Compositional::Environment::Resolve::Resolve::Fn(&mut Directives)?;
+		Timed(&mut Trace, "Environment::Resolve", || {
+			Compositional::Environment::Resolve::Resolve::Fn(&mut Directives)
+		})?;
 
-	PrewarmEnvironment(&mut Directives, &Environment, &Discovered)?;
+	Timed(&mut Trace, "Environment::Prewarm", || {
+		PrewarmEnvironment(&mut Directives, &Environment, &Discovered)
+	})?;
 
-	EmitEditorModel(&mut Directives)?;
+	Timed(&mut Trace, "Model::Editor", || EmitEditorModel(&mut Directives))?;
 
-	EmitTrackModel(&mut Directives)?;
+	Timed(&mut Trace, "Model::Track", || EmitTrackModel(&mut Directives))?;
 
-	EmitCfgFlags(&mut Directives)?;
+	Timed(&mut Trace, "Config::CfgFlags", || EmitCfgFlags(&mut Directives))?;
 
-	EmitAgentDirectories(&mut Directives)?;
+	Timed(&mut Trace, "Fact::Agent", || EmitAgentDirectories(&mut Directives))?;
 
-	EmitConstants(&mut Directives)?;
+	Timed(&mut Trace, "Fact::Constants", || EmitConstants(&mut Directives))?;
 
-	EmitTauriConfig(&mut Directives)?;
+	Timed(&mut Trace, "Fact::TauriConfig", || {
+		EmitTauriConfig(&mut Directives)
+	})?;
 
-	EmitLifecycle(&mut Directives)?;
+	Timed(&mut Trace, "Fact::Lifecycle", || EmitLifecycle(&mut Directives))?;
 
-	EmitEffectClaims(&mut Directives)?;
+	Timed(&mut Trace, "Fact::EffectClaims", || {
+		EmitEffectClaims(&mut Directives)
+	})?;
 
-	SettleExpandedRegistries(&mut Directives)?;
+	Timed(&mut Trace, "Registry::SettleExpanded", || {
+		SettleExpandedRegistries(&mut Directives)
+	})?;
 
-	EmitRouteRegistration(&mut Directives)?;
+	Timed(&mut Trace, "Registry::RouteRegistration", || {
+		EmitRouteRegistration(&mut Directives)
+	})?;
 
-	SettleRegistries(&mut Directives)?;
+	Timed(&mut Trace, "Registry::Settle", || {
+		SettleRegistries(&mut Directives)
+	})?;
 
-	VerifyProtocolAuthority(&mut Directives)?;
+	Timed(&mut Trace, "Verify::ProtocolAuthority", || {
+		VerifyProtocolAuthority(&mut Directives)
+	})?;
 
-	VerifyChannelMirror(&mut Directives)?;
+	Timed(&mut Trace, "Verify::ChannelMirror", || {
+		VerifyChannelMirror(&mut Directives)
+	})?;
 
-	VerifyClaims()?;
+	Timed(&mut Trace, "Verify::Claims", || VerifyClaims())?;
 
-	Configure_Tauri(&mut Directives, &Environment, IsDev)?;
+	Timed(&mut Trace, "Tauri::Configure", || {
+		Configure_Tauri(&mut Directives, &Environment, IsDev)
+	})?;
 
-	Directives.Watch("Proto/Vine.proto");
+	Timed(&mut Trace, "Directives::WatchProto", || {
+		Directives.Watch("Proto/Vine.proto");
+	});
 
-	Compositional::Environment::Emit::Emit_Tiers::Fn(
-		&mut Directives,
-		&Environment,
-		&Compositional::Environment::Manifest::Declared_Features::Fn(
-			std::path::Path::new("Cargo.toml"),
-		),
-	);
+	Timed(&mut Trace, "Environment::EmitTiers", || {
+		Compositional::Environment::Emit::Emit_Tiers::Fn(
+			&mut Directives,
+			&Environment,
+			&Compositional::Environment::Manifest::Declared_Features::Fn(
+				std::path::Path::new("Cargo.toml"),
+			),
+		);
+	});
 
-	Emit_Route_Features(&mut Directives, &Environment)?;
+	Timed(&mut Trace, "Environment::RouteFeatures", || {
+		Emit_Route_Features(&mut Directives, &Environment)
+	})?;
 
 	// Dev logging is a debug-profile capability: a product/release build has
 	// no `dev_log!` body compiled in at all (feature-gated, not runtime-gated).
-	Directives.Watch_Env("PROFILE");
+	Timed(&mut Trace, "Directives::ProfileCfg", || {
+		Directives.Watch_Env("PROFILE");
 
-	if !crate::Build::Resolution::Route::Output::Features::DevLog_Active()
-		&& std::env::var("PROFILE").as_deref() == Ok("debug")
-	{
-		Directives.Cfg_Value("feature", "DevLog");
-	}
+		if !crate::Build::Resolution::Route::Output::Features::DevLog_Active()
+			&& std::env::var("PROFILE").as_deref() == Ok("debug")
+		{
+			Directives.Cfg_Value("feature", "DevLog");
+		}
+	});
 
-	Compositional::Environment::Emit::Emit_Profile::Fn(
-		&mut Directives,
-		&Environment,
-	);
+	Timed(&mut Trace, "Environment::EmitProfile", || {
+		Compositional::Environment::Emit::Emit_Profile::Fn(
+			&mut Directives,
+			&Environment,
+		);
+	});
 
-	Compositional::Environment::Emit::Emit_Telemetry::Fn(
-		&mut Directives,
-		&Environment,
-	);
+	Timed(&mut Trace, "Environment::EmitTelemetry", || {
+		Compositional::Environment::Emit::Emit_Telemetry::Fn(
+			&mut Directives,
+			&Environment,
+		);
+	});
 
-	Directives.Emit()?;
+	Timed(&mut Trace, "Directives::Emit", || Directives.Emit())?;
 
-	Ensure_Extensions_Manifest();
+	Timed(&mut Trace, "Extensions::Manifest", || {
+		Ensure_Extensions_Manifest();
+	});
+
+	Trace.Print();
 
 	Ok(())
 }
 
-use std::path::{Path, PathBuf};
+/// Per-stage timer for the Mountain pipeline; silent unless
+/// `LAND_REACTOR_BUILD=1`.
+struct Trace {
+	/// Whether recording and printing are enabled.
+	Enabled:bool,
+
+	/// When the pipeline started, for the total and the share column.
+	Start:Instant,
+
+	/// Recorded `(stage, milliseconds)` rows in execution order.
+	Rows:Vec<(&'static str, f64)>,
+
+	/// Whether the summary has already been printed.
+	Printed:bool,
+}
+
+impl Trace {
+	/// Start a trace; `LAND_REACTOR_BUILD=1` enables recording and printing.
+	fn Start() -> Self {
+		Self {
+			Enabled:std::env::var("LAND_REACTOR_BUILD").ok().as_deref()
+				== Some("1"),
+
+			Start:Instant::now(),
+
+			Rows:Vec::new(),
+
+			Printed:false,
+		}
+	}
+
+	/// Record one stage's elapsed time.
+	fn Record(&mut self, Name:&'static str, Elapsed:Duration) {
+		if self.Enabled {
+			self.Rows.push((Name, Elapsed.as_secs_f64() * 1000.0));
+		}
+	}
+
+	/// Print the stderr summary once when enabled; cache or terminal failures
+	/// never fail the build.
+	fn Print(&mut self) {
+		if !self.Enabled || self.Printed {
+			return;
+		}
+
+		self.Printed = true;
+
+		let Total = self.Start.elapsed().as_secs_f64() * 1000.0;
+
+		let Width = self
+			.Rows
+			.iter()
+			.map(|(Name, _)| Name.len())
+			.max()
+			.unwrap_or(5)
+			.max(5);
+
+		let mut Text = String::from(
+			"[land-reactor-build] Mountain pipeline stage timings (ms):\n",
+		);
+
+		for (Name, Millis) in &self.Rows {
+			let Share = if Total > 0.0 { Millis / Total * 100.0 } else { 0.0 };
+
+			let _ = writeln!(
+				Text,
+				"[land-reactor-build]   {Name:<Width$} {Millis:>9.2} {Share:>6.1}%"
+			);
+		}
+
+		let _ = writeln!(
+			Text,
+			"[land-reactor-build]   {:<Width$} {Total:>9.2} 100.0%",
+			"total"
+		);
+
+		let _ =
+			std::io::Write::write_all(&mut std::io::stderr(), Text.as_bytes());
+	}
+}
+
+impl Drop for Trace {
+	fn drop(&mut self) { self.Print(); }
+}
+
+/// Time one stage when tracing is enabled; otherwise run it directly.
+fn Timed<T>(Trace:&mut Trace, Name:&'static str, Run:impl FnOnce() -> T) -> T {
+	if !Trace.Enabled {
+		return Run();
+	}
+
+	let Started = Instant::now();
+
+	let Answer = Run();
+
+	Trace.Record(Name, Started.elapsed());
+
+	Answer
+}
+
+use std::{
+	fmt::Write as _,
+	path::{Path, PathBuf},
+	time::{Duration, Instant},
+};
 
 use Compositional::Build::Build::Struct as Build;
 

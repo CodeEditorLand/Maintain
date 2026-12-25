@@ -46,6 +46,7 @@ pub(crate) fn Fn(Root:&std::path::Path) -> String {
 /// stages) so changes outside `Rewrite` invalidate the Rest tree marker.
 fn Collect_Rust_Sources(
 	Dir:&std::path::Path,
+
 	Out:&mut Vec<std::path::PathBuf>,
 ) {
 	let Ok(Entries) = std::fs::read_dir(Dir) else {
