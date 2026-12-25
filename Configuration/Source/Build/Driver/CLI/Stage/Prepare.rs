@@ -34,13 +34,22 @@ pub(crate) fn Fn(Environment:&HashMap<String, String>) -> Type<()> {
 	// Wind/Target can never be baked into Rest/Tree.
 	let Product = Environment.get("Product").cloned().unwrap_or_default();
 
+	// A bundled and a modules tree compile the same modules differently
+	// (`Strip::CSSInline` versus the runtime loader), so the mode is part of
+	// the reuse key as well.
+	let BundleMode = Environment
+		.get("LandBundleMode")
+		.cloned()
+		.unwrap_or_default();
+
 	Compile_Wind(&Root, Environment, Release)?;
 
 	let WindIPCDigest = Wind_IPC_Digest(&Root);
 
 	let RewriteDigest = Rest_Rewrite_Digest(&Root);
 
-	let MarkerValue = format!("{Product}|{WindIPCDigest}|{RewriteDigest}");
+	let MarkerValue =
+		format!("{Product}|{BundleMode}|{WindIPCDigest}|{RewriteDigest}");
 
 	let Marker = Root.join("Element/Rest/Target/.LandRestProduct");
 
@@ -49,8 +58,9 @@ pub(crate) fn Fn(Environment:&HashMap<String, String>) -> Type<()> {
 			== Some(MarkerValue.as_str())
 	{
 		println!(
-			"\nReusing: Rest/Tree for Product={} wind-ipc={} rewrite={} (marker {})",
+			"\nReusing: Rest/Tree for Product={} mode={} wind-ipc={} rewrite={} (marker {})",
 			Product,
+			BundleMode,
 			WindIPCDigest,
 			RewriteDigest,
 			Marker.display()

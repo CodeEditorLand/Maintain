@@ -10,7 +10,8 @@
 //!   pairing manifest, and the Cargo `[alias]` table.
 //! - `Project` writes those artefacts under `.config/land/generated/` and
 //!   removes stale generated profile files.
-//! - `Maintain Template` projects them; `--Check` detects drift.
+//! - `Maintain Codegen Profiles` writes them; `--Check` detects drift.
+//! - `Maintain Template --Check` includes the same projection in its check.
 //!
 //! ## Limits
 //!

@@ -2,9 +2,9 @@
 //!
 //! ## Contract
 //!
-//! - `Enum`: the closed set of eleven codegen operations: `Product`,
+//! - `Enum`: the closed set of twelve codegen operations: `Product`,
 //!   `Identity`, `Sync`, `Contract`, `Reconcile`, `Tier`, `SwallowRules`,
-//!   `Reverse`, `Services`, `Transport` and `DTO`.
+//!   `Reverse`, `Services`, `Transport`, `DTO` and `Profiles`.
 //! - `MUST` each variant state its `#[value(name = "...")]` spelling
 //!   (mechanism: explicit attribute per variant).
 //! - Refuses a free-form operation name when clap parses the argument
@@ -71,6 +71,10 @@ pub enum Enum {
 	/// DTO family manifest and the Mountain DTO classification.
 	#[value(name = "DTO")]
 	DTO,
+
+	/// Emit the per-route Cargo profile configs, pairings and aliases.
+	#[value(name = "Profiles")]
+	Profiles,
 }
 
 use clap::ValueEnum;

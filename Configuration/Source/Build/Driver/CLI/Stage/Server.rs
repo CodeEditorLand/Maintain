@@ -7,6 +7,10 @@
 /// the store exists, naming the profile (mechanism: `Result` from
 /// `Store::Runtime::Junction::Close::Fn`); without a store the producer runs
 /// directly.
+/// Invalidates the `Rest/Tree` reuse marker after a server build: `Rest server`
+/// overwrites the shared tree in modules mode, while the marker is owned by
+/// `Prepare` for the Tauri products, so a later bundled build must not trust
+/// the old marker.
 pub(crate) fn Fn(Name:&str, Environment:&HashMap<String, String>) -> Type<()> {
 	let Root = std::env::current_dir().map_err(|Cause| {
 		Enum::Command(format!("current directory: {Cause}"))
@@ -71,6 +75,12 @@ pub(crate) fn Fn(Name:&str, Environment:&HashMap<String, String>) -> Type<()> {
 				Enum::Refused(format!("Rest/Tree for profile {Name}: {Cause}"))
 			})?;
 		},
+	}
+
+	let Marker = Root.join("Element/Rest/Target/.LandRestProduct");
+
+	if Marker.exists() {
+		let _ = std::fs::remove_file(&Marker);
 	}
 
 	println!(

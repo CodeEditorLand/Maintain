@@ -55,6 +55,11 @@ pub fn Fn(LandRoot:&Path, Operation:Verb::Enum, DryRun:bool) -> Type<bool> {
 		Verb::Enum::Transport => Transport::Fn::Fn(LandRoot, DryRun),
 
 		Verb::Enum::DTO => DTO::Fn::Fn(LandRoot, DryRun),
+
+		Verb::Enum::Profiles => {
+			Template::Profiles::Project::Fn(LandRoot, DryRun)
+				.map_err(Enum::Refused)
+		},
 	}
 }
 
@@ -67,6 +72,7 @@ use crate::{
 		Product,
 		Sync,
 	},
-	Runtime::Error::Result::Type,
+	Runtime::Error::{Enum, Result::Type},
+	Template,
 };
 use super::{Contract, Reconcile, Verb};
