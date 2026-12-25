@@ -122,6 +122,25 @@ mod Tests {
 
 		assert_eq!(Profiles.len(), 48, "48 reachable route profiles");
 
+		for Profile in &Profiles {
+			for Key in [
+				"LandPreset",
+				"LandRoute",
+				"Variant",
+				"Pack",
+				"Boot",
+				"Product",
+				"ProductFlavor",
+				"TierIPC",
+			] {
+				assert!(
+					Profile.Environment.contains_key(Key),
+					"{} env carries {Key}",
+					Profile.Name
+				);
+			}
+		}
+
 		assert!(
 			Profiles.iter().any(|Each| {
 				Each.Name == "debug-electron"
@@ -183,4 +202,14 @@ mod Tests {
 			"alias selects the generated config"
 		);
 	}
+
+	#[test]
+	fn Generated_Profile_Files_Are_Current() {
+		let Root = Land_Root();
+
+		let Changed = Fn(&Root, true).expect("generated profiles are readable");
+
+		assert!(!Changed, "run `Maintain Template` to refresh .config/land/generated");
+	}
+
 }

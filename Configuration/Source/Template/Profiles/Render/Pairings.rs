@@ -12,6 +12,8 @@ pub fn Fn(Profiles:&[Resolved]) -> Result<String, String> {
 
 	let mut Pairs = Table::new();
 
+	Pairs.set_implicit(true);
+
 	for Profile in Profiles {
 		let mut Pair = Table::new();
 
