@@ -24,7 +24,8 @@ pub(crate) fn Fn(
 		|Each| -> Box<dyn std::error::Error> { Each.to_string().into() },
 	)?;
 
-	let Preset_Name = Environment.get("LandPreset").cloned().unwrap_or_default();
+	let Preset_Name =
+		Environment.get("LandPreset").cloned().unwrap_or_default();
 
 	let Preset = match Preset_Name.is_empty() {
 		true => None,
@@ -32,11 +33,9 @@ pub(crate) fn Fn(
 		false => Some(Preset_Name.as_str()),
 	};
 
-	for Feature in Features::Fn(&LandRoot, Preset)
-		.map_err(|Each| -> Box<dyn std::error::Error> {
-			Each.to_string().into()
-		})?
-	{
+	for Feature in Features::Fn(&LandRoot, Preset).map_err(
+		|Each| -> Box<dyn std::error::Error> { Each.to_string().into() },
+	)? {
 		Directives.Cfg_Value("feature", Feature);
 	}
 

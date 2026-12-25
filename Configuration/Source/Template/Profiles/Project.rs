@@ -10,8 +10,9 @@
 pub fn Fn(LandRoot:&Path, DryRun:bool) -> Result<bool, String> {
 	let Pairings = Source::Fn(LandRoot)?;
 
-	let Config = Configuration::Load::Workspace::Fn(&LandRoot.to_string_lossy())
-		.map_err(|Cause| format!("Land configuration: {Cause}"))?;
+	let Config =
+		Configuration::Load::Workspace::Fn(&LandRoot.to_string_lossy())
+			.map_err(|Cause| format!("Land configuration: {Cause}"))?;
 
 	let Resolved = Resolve::All(LandRoot, &Config, &Pairings)?;
 
@@ -92,11 +93,7 @@ use std::{
 
 use crate::{
 	Configuration,
-	Template::Profiles::{
-		Render,
-		Resolve,
-		Source,
-	},
+	Template::Profiles::{Render, Resolve, Source},
 };
 
 #[cfg(test)]
@@ -156,12 +153,7 @@ mod Tests {
 			"debug-electron has DevLog but no route branch"
 		);
 
-		for Feature in [
-			"RouteWindow",
-			"RouteIPC",
-			"RouteCocoon",
-			"DevLog",
-		] {
+		for Feature in ["RouteWindow", "RouteIPC", "RouteCocoon", "DevLog"] {
 			assert!(
 				Features("debug-mountain").contains(&Feature.to_string()),
 				"debug-mountain selects {Feature}"
@@ -245,16 +237,17 @@ mod Tests {
 			"route preset exported"
 		);
 
-		let Aliases =
-			Render::Aliases::Fn(&Profiles).expect("aliases render");
+		let Aliases = Render::Aliases::Fn(&Profiles).expect("aliases render");
 
 		assert!(
 			Aliases.contains("land-debug-electron = \"--config .config/land/generated/profiles/debug-electron.toml build -p Mountain --features DevLog\""),
+
 			"alias selects the generated config"
 		);
 
 		assert!(
 			Aliases.contains("land-check-debug-electron = \"--config .config/land/generated/profiles/debug-electron.toml check -p Mountain --features DevLog\""),
+
 			"check alias selects the generated config"
 		);
 
@@ -280,7 +273,9 @@ mod Tests {
 
 		let Changed = Fn(&Root, true).expect("generated profiles are readable");
 
-		assert!(!Changed, "run `Maintain Codegen Profiles` to refresh .config/land/generated");
+		assert!(
+			!Changed,
+			"run `Maintain Codegen Profiles` to refresh .config/land/generated"
+		);
 	}
-
 }

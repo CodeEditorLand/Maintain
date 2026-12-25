@@ -2,10 +2,7 @@
 
 use std::path::Path;
 
-use crate::Manual::{
-	Catalog::Fn as Build_Catalog,
-	Write::Fn as Write,
-};
+use crate::Manual::{Catalog::Fn as Build_Catalog, Write::Fn as Write};
 
 /// Build the catalog, render every page and icon set, and write or check the
 /// generated manual.

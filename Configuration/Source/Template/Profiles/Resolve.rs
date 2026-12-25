@@ -71,34 +71,28 @@ fn One(
 
 	Cargo_Profile:&str,
 ) -> Result<Resolved, String> {
-	let Route_Environment:HashMap<String, String> =
-		Route_Env_Pairs(Row)
-			.into_iter()
-			.map(|(Key, Value)| (Key.to_string(), Value))
-			.collect();
+	let Route_Environment:HashMap<String, String> = Route_Env_Pairs(Row)
+		.into_iter()
+		.map(|(Key, Value)| (Key.to_string(), Value))
+		.collect();
 
-	let Entry = Config.Profiles.get(&Row.Profile).cloned().unwrap_or_else(|| {
-		Profile_Entry {
-			Description:Some(format!(
-				"Route profile for preset {} (single Route record)",
-				Row.Preset
-			)),
+	let Entry =
+		Config.Profiles.get(&Row.Profile).cloned().unwrap_or_else(|| {
+			Profile_Entry {
+				Description:Some(format!(
+					"Route profile for preset {} (single Route record)",
+					Row.Preset
+				)),
 
-			Workbench:Some(Row.Variant.clone()),
+				Workbench:Some(Row.Variant.clone()),
 
-			Environment:Some(Route_Environment.clone()),
+				Environment:Some(Route_Environment.clone()),
 
-			Features:None,
-		}
-	});
+				Features:None,
+			}
+		});
 
-	let Profile_Environment = Dual(
-		&Entry,
-		Config,
-		false,
-		&[],
-		Relevant,
-	);
+	let Profile_Environment = Dual(&Entry, Config, false, &[], Relevant);
 
 	let Lower = Row.Profile.to_ascii_lowercase();
 
@@ -123,7 +117,11 @@ fn One(
 		.entry(String::from("Compiler"))
 		.or_insert_with(|| String::from("Rest"));
 
-	Featureless_Defaults(&Row.Profile, Entry.Features.is_some(), &mut Environment);
+	Featureless_Defaults(
+		&Row.Profile,
+		Entry.Features.is_some(),
+		&mut Environment,
+	);
 
 	let Decision = Decision_Resolve(&Row.Profile, Some(Row), &Environment)
 		.map_err(|Cause| format!("profile {}: {Cause}", Row.Profile))?;
@@ -163,6 +161,8 @@ use std::{
 	path::Path,
 };
 
+use Compositional::Environment::Resolve::Resolve_Map::Fn as Resolve_Map;
+
 use crate::{
 	Build::{
 		Contract::Decision::{
@@ -174,8 +174,10 @@ use crate::{
 			Relevant::Fn as Relevant,
 		},
 		Resolution::Route::{
-			Output::Env_Pairs::Fn as Route_Env_Pairs,
-			Output::Features as Route_Features,
+			Output::{
+				Env_Pairs::Fn as Route_Env_Pairs,
+				Features as Route_Features,
+			},
 			Profile::All_Profiles::Fn as All_Profiles,
 			Table::Route_Row::Struct as Route_Row,
 		},
@@ -187,5 +189,3 @@ use crate::{
 	},
 };
 use super::Source::{Pairing, SourcePath};
-
-use Compositional::Environment::Resolve::Resolve_Map::Fn as Resolve_Map;

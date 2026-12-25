@@ -35,11 +35,9 @@ pub fn Fn(LandRoot:&Path) -> Result<BTreeMap<String, String>, String> {
 		}
 	}
 
-	for (Directory, Prefix) in [
-		("Profiles", "Profiles"),
-		("Flavors", "Flavors"),
-		("Shells", "Shells"),
-	] {
+	for (Directory, Prefix) in
+		[("Profiles", "Profiles"), ("Flavors", "Flavors"), ("Shells", "Shells")]
+	{
 		let At = Base.join(Directory);
 
 		let Entries = match std::fs::read_dir(&At) {
@@ -55,7 +53,8 @@ pub fn Fn(LandRoot:&Path) -> Result<BTreeMap<String, String>, String> {
 		};
 
 		for Entry in Entries {
-			let Entry = Entry.map_err(|Cause| format!("{}: {Cause}", At.display()))?;
+			let Entry =
+				Entry.map_err(|Cause| format!("{}: {Cause}", At.display()))?;
 
 			let Name = Entry.file_name().to_string_lossy().to_string();
 
@@ -67,10 +66,7 @@ pub fn Fn(LandRoot:&Path) -> Result<BTreeMap<String, String>, String> {
 				continue;
 			}
 
-			Out.insert(
-				format!("{Prefix}/{Stem}"),
-				Read(&Entry.path())?,
-			);
+			Out.insert(format!("{Prefix}/{Stem}"), Read(&Entry.path())?);
 		}
 	}
 

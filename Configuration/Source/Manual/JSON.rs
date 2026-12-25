@@ -18,11 +18,11 @@ pub fn Fn(Catalog:&Catalog) -> Result<String, String> {
 		.iter()
 		.map(|Icon| {
 			json!({
-				"key": Icon.Key,
-				"label": Icon.Label,
 				"accent": Icon.Accent,
 				"directory": Paths::Icon_Dir(&Icon.Key),
 				"image": Paths::Icon_Image(&Icon.Key),
+				"key": Icon.Key,
+				"label": Icon.Label,
 			})
 		})
 		.collect();
@@ -32,8 +32,8 @@ pub fn Fn(Catalog:&Catalog) -> Result<String, String> {
 		.iter()
 		.map(|Preset| {
 			json!({
-				"name": Preset.Name,
 				"dimensions": Dimensions_Value(&Preset.Dimensions),
+				"name": Preset.Name,
 				"profiles": Preset.Profiles,
 			})
 		})
@@ -44,20 +44,20 @@ pub fn Fn(Catalog:&Catalog) -> Result<String, String> {
 		.iter()
 		.map(|Profile| {
 			json!({
+				"boot": Profile.Boot,
+				"cargoFeatures": Profile.Features,
+				"cargoProfile": Profile.CargoProfile,
+				"defaultFlavor": Profile.DefaultFlavor,
+				"dimensions": Dimensions_Value(&Profile.Dimensions),
+				"environment": Profile.Environment,
+				"icon": Profile.IconKey,
+				"landRoute": Profile.LandRoute,
 				"name": Profile.Name,
+				"pack": Profile.Pack,
 				"page": Paths::Profile_Path(&Profile.Name),
 				"preset": Profile.Preset,
-				"dimensions": Dimensions_Value(&Profile.Dimensions),
-				"landRoute": Profile.LandRoute,
-				"variant": Profile.Variant,
-				"pack": Profile.Pack,
-				"boot": Profile.Boot,
 				"product": Profile.Rest,
-				"cargoProfile": Profile.CargoProfile,
-				"cargoFeatures": Profile.Features,
-				"icon": Profile.IconKey,
-				"defaultFlavor": Profile.DefaultFlavor,
-				"environment": Profile.Environment,
+				"variant": Profile.Variant,
 			})
 		})
 		.collect();
@@ -67,15 +67,15 @@ pub fn Fn(Catalog:&Catalog) -> Result<String, String> {
 		.iter()
 		.map(|Flavor| {
 			json!({
-				"name": Flavor.Name,
-				"page": Paths::Flavor_Path(&Flavor.Name),
-				"overlay": Flavor.Overlay,
-				"summary": Flavor.Summary,
-				"icon": Flavor.IconKey,
-				"overlayValues": Flavor.OverlayValues,
-				"environment": Flavor.Environment,
 				"defaultForShells": Flavor.DefaultForShells,
+				"environment": Flavor.Environment,
+				"icon": Flavor.IconKey,
+				"name": Flavor.Name,
+				"overlay": Flavor.Overlay,
+				"overlayValues": Flavor.OverlayValues,
+				"page": Paths::Flavor_Path(&Flavor.Name),
 				"profiles": Flavor.Profiles,
+				"summary": Flavor.Summary,
 			})
 		})
 		.collect();
@@ -85,26 +85,40 @@ pub fn Fn(Catalog:&Catalog) -> Result<String, String> {
 		.iter()
 		.map(|Shell| {
 			json!({
-				"name": Shell.Name,
-				"slug": Shell.Slug,
-				"page": Paths::Shell_Path(&Shell.Name),
-				"summary": Shell.Summary,
-				"icon": Shell.IconKey,
-				"defaultFlavor": Shell.DefaultFlavor,
-				"shellPage": Shell.ShellPage,
-				"workbenchEntry": Shell.WorkbenchEntry,
-				"pack": Shell.Pack,
 				"boot": Shell.Boot,
-				"landRoute": Shell.LandRoute,
+				"defaultFlavor": Shell.DefaultFlavor,
 				"environment": Shell.Environment,
+				"icon": Shell.IconKey,
+				"landRoute": Shell.LandRoute,
+				"name": Shell.Name,
+				"pack": Shell.Pack,
+				"page": Paths::Shell_Path(&Shell.Name),
 				"profiles": Shell.Profiles,
+				"shellPage": Shell.ShellPage,
+				"slug": Shell.Slug,
+				"summary": Shell.Summary,
+				"workbenchEntry": Shell.WorkbenchEntry,
 			})
 		})
 		.collect();
 
 	let Value = json!({
-		"schema": "land.build-manual/v1",
+		"counts": {
+			"flavors": Catalog.Flavors.len(),
+			"icons": Catalog.Icons.len(),
+			"presets": Catalog.Presets.len(),
+			"profiles": Catalog.Profiles.len(),
+			"shells": Catalog.Shells.len(),
+		},
+		"flavors": Flavors,
 		"generatedBy": "Maintain Manual",
+		"icons": Icons,
+		"index": Paths::Readme,
+		"manual": Paths::Root,
+		"presets": Presets,
+		"profiles": Profiles,
+		"schema": "land.build-manual/v1",
+		"shells": Shells,
 		"sources": [
 			"Element/Mountain/Configuration/Source/Route/Table",
 			".vscode/land-config.json",
@@ -112,20 +126,6 @@ pub fn Fn(Catalog:&Catalog) -> Result<String, String> {
 			".env.Land*",
 			"Element/Mountain/app-icon.svg",
 		],
-		"manual": Paths::Root,
-		"index": Paths::Readme,
-		"counts": {
-			"profiles": Catalog.Profiles.len(),
-			"presets": Catalog.Presets.len(),
-			"shells": Catalog.Shells.len(),
-			"flavors": Catalog.Flavors.len(),
-			"icons": Catalog.Icons.len(),
-		},
-		"icons": Icons,
-		"presets": Presets,
-		"profiles": Profiles,
-		"flavors": Flavors,
-		"shells": Shells,
 	});
 
 	let mut Text = serde_json::to_string_pretty(&Value)
@@ -138,10 +138,10 @@ pub fn Fn(Catalog:&Catalog) -> Result<String, String> {
 
 fn Dimensions_Value(Dimensions:&Dimensions) -> Value {
 	json!({
-		"shell": Dimensions.Shell,
-		"workbench": Dimensions.Workbench,
-		"extensionHost": Dimensions.ExtensionHost,
-		"transport": Dimensions.Transport,
 		"compile": Dimensions.Compile,
+		"extensionHost": Dimensions.ExtensionHost,
+		"shell": Dimensions.Shell,
+		"transport": Dimensions.Transport,
+		"workbench": Dimensions.Workbench,
 	})
 }

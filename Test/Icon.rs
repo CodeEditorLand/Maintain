@@ -2,7 +2,7 @@
 
 use std::path::Path;
 
-use LibraryMaintain::Icon::{Raster, Set, SVG, Variant};
+use LibraryMaintain::Icon::{Raster, SVG, Set, Variant};
 
 fn source() -> std::path::PathBuf {
 	Path::new(env!("CARGO_MANIFEST_DIR"))
@@ -88,9 +88,11 @@ fn embedded_presets_select_the_embedded_icon_variant() {
 fn embedded_mark_is_dark() {
 	let text = std::fs::read_to_string(source()).expect("app icon source");
 
-	let embedded = SVG::Render(&text, Variant::Enum::Embedded).expect("embedded SVG");
+	let embedded =
+		SVG::Render(&text, Variant::Enum::Embedded).expect("embedded SVG");
 
-	let bundled = SVG::Render(&text, Variant::Enum::Bundled).expect("bundled SVG");
+	let bundled =
+		SVG::Render(&text, Variant::Enum::Bundled).expect("bundled SVG");
 
 	assert!(embedded.contains("fill=\"#111111\""));
 

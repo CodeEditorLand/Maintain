@@ -101,17 +101,12 @@ pub fn Fn(LandRoot:&Path, DryRun:bool, Out:Option<&Path>) -> Type<bool> {
 
 			false => {
 				let Each =
-					crate::Template::Profiles::Project::Fn(
-						LandRoot, DryRun,
-					)
-					.map_err(Enum::Refused)?;
+					crate::Template::Profiles::Project::Fn(LandRoot, DryRun)
+						.map_err(Enum::Refused)?;
 
 				Report::Detail::Fn(
 					Word::Note,
-					&[
-						"profiles",
-						if Each { "projected" } else { "unchanged" },
-					],
+					&["profiles", if Each { "projected" } else { "unchanged" }],
 				);
 
 				Each

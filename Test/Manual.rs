@@ -9,9 +9,7 @@ use std::{
 
 use LibraryMaintain::Manual::{Catalog, Render, Text};
 
-fn root() -> PathBuf {
-	Path::new(env!("CARGO_MANIFEST_DIR")).join("../..")
-}
+fn root() -> PathBuf { Path::new(env!("CARGO_MANIFEST_DIR")).join("../..") }
 
 #[test]
 fn catalog_covers_every_build_dimension() {
@@ -162,7 +160,8 @@ fn fallback_template_still_renders() {
 		.find(|Each| Each.Name == "debug-bundled")
 		.expect("debug-bundled profile");
 
-	let Page = Render::Profile(&Catalog, Profile).expect("fallback profile page");
+	let Page =
+		Render::Profile(&Catalog, Profile).expect("fallback profile page");
 
 	assert!(Page.contains("## Build and launch"));
 

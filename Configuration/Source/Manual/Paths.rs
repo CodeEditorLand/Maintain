@@ -30,14 +30,10 @@ pub fn Profile_Path(Name:&str) -> String {
 }
 
 /// One flavor page, relative to the Land root.
-pub fn Flavor_Path(Name:&str) -> String {
-	format!("{Root}/Flavors/{Name}.md")
-}
+pub fn Flavor_Path(Name:&str) -> String { format!("{Root}/Flavors/{Name}.md") }
 
 /// The stable file-name slug of a shell variant.
-pub fn Shell_Slug(Name:&str) -> String {
-	Name.replace('/', "-")
-}
+pub fn Shell_Slug(Name:&str) -> String { Name.replace('/', "-") }
 
 /// One shell page, relative to the Land root.
 pub fn Shell_Path(Name:&str) -> String {
@@ -45,11 +41,7 @@ pub fn Shell_Path(Name:&str) -> String {
 }
 
 /// One icon variant directory, relative to the Land root.
-pub fn Icon_Dir(Key:&str) -> String {
-	format!("{Icons}/{Key}")
-}
+pub fn Icon_Dir(Key:&str) -> String { format!("{Icons}/{Key}") }
 
 /// One icon image, relative to the Land root.
-pub fn Icon_Image(Key:&str) -> String {
-	format!("{Icons}/{Key}/icon.png")
-}
+pub fn Icon_Image(Key:&str) -> String { format!("{Icons}/{Key}/icon.png") }

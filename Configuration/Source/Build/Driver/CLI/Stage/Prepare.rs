@@ -37,10 +37,8 @@ pub(crate) fn Fn(Environment:&HashMap<String, String>) -> Type<()> {
 	// A bundled and a modules tree compile the same modules differently
 	// (`Strip::CSSInline` versus the runtime loader), so the mode is part of
 	// the reuse key as well.
-	let BundleMode = Environment
-		.get("LandBundleMode")
-		.cloned()
-		.unwrap_or_default();
+	let BundleMode =
+		Environment.get("LandBundleMode").cloned().unwrap_or_default();
 
 	Compile_Wind(&Root, Environment, Release)?;
 

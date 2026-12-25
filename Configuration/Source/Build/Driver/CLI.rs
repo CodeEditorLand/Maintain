@@ -13,7 +13,8 @@
 //! - `Build` runs `Codegen::Sync` before `Prepare` (skipped on `--DryRun`) so
 //!   every generated TS mirror is derived by the build itself.
 //! - `Prepare` compiles Wind first (`Compile_Wind`) and keys the `Rest/Tree`
-//!   reuse marker on `Product|LandBundleMode|Wind_IPC_Digest|Rest_Rewrite_Digest`
+//!   reuse marker on
+//!   `Product|LandBundleMode|Wind_IPC_Digest|Rest_Rewrite_Digest`
 //!   (`Wind_IPC_Digest`, `Rest_Rewrite_Digest`), so the Rest tree always
 //!   bundles the current Wind channel tables and the current Rewrite
 //!   program/polyfill sources.

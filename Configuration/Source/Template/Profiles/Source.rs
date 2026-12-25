@@ -58,9 +58,7 @@ pub fn Fn(LandRoot:&Path) -> Result<BTreeMap<String, Pairing>, String> {
 
 		Out.insert(
 			Name.clone(),
-			Pairing {
-				Cargo_Profile:Cargo_Profile.to_string(),
-			},
+			Pairing { Cargo_Profile:Cargo_Profile.to_string() },
 		);
 	}
 

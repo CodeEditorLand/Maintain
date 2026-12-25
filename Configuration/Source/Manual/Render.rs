@@ -8,15 +8,7 @@ use topcoat::{
 };
 
 use crate::Manual::{
-	Model::{
-		Catalog,
-		Dimensions,
-		Flavor,
-		IconEntry,
-		Preset,
-		Profile,
-		Shell,
-	},
+	Model::{Catalog, Dimensions, Flavor, IconEntry, Preset, Profile, Shell},
 	Paths,
 	Text,
 };
@@ -37,6 +29,7 @@ pub fn Index(Catalog:&Catalog) -> Result<String, String> {
 
 	Values.insert(
 		String::from("Lead"),
+
 		String::from(
 			"This manual describes how to select, build, launch and reason about every Land build. It covers the build dimensions and the operating conditions they select, not the internal implementation of the editor.",
 		),
@@ -44,24 +37,36 @@ pub fn Index(Catalog:&Catalog) -> Result<String, String> {
 
 	Values.insert(
 		String::from("Counts"),
+
 		format!(
 			"The current catalog contains **{}** route profiles, **{}** route presets, **{}** shell variants, **{}** flavor entries (four overlays plus Default), and **{}** icon variants.",
+
 			Catalog.Profiles.len(),
+
 			Catalog.Presets.len(),
+
 			Catalog.Shells.len(),
+
 			Catalog.Flavors.len(),
+
 			Catalog.Icons.len()
 		),
 	);
 
 	Values.insert(
 		String::from("Summary"),
+
 		format!(
 			"Generated build manual covering {} profiles, {} presets, {} shells, {} flavor entries and {} icons.",
+
 			Catalog.Profiles.len(),
+
 			Catalog.Presets.len(),
+
 			Catalog.Shells.len(),
+
 			Catalog.Flavors.len(),
+
 			Catalog.Icons.len()
 		),
 	);
@@ -104,6 +109,7 @@ pub fn Index(Catalog:&Catalog) -> Result<String, String> {
 
 	Values.insert(
 		String::from("DimensionsProse"),
+
 		String::from(
 			"`RustOnly`, `NodeFirst` and `Full` are mutually exclusive tier flavors. `Bundled` is a packaging overlay and can be combined, for example `Full+Bundled`. A `Bundled/*` shell adds `Bundled` automatically. The profile's Route record remains authoritative for `LandRoute`, `Variant`, `Pack`, `Boot` and `Product` when a profile is named.",
 		),
@@ -111,29 +117,47 @@ pub fn Index(Catalog:&Catalog) -> Result<String, String> {
 
 	Values.insert(
 		String::from("QuickStart"),
+
 		Block(Code_Block(&[
 			"# Inspect the resolved route without building",
+
 			"Maintain Build ShowProfile <profile>",
+
 			"",
+
 			"# Full route-profile build",
+
 			"Maintain Build --Profile <profile>",
+
 			"",
+
 			"# Inspect the resolved environment and build nothing",
+
 			"Maintain Build --Profile <profile> --DryRun",
+
 			"",
+
 			"# Explicit shell and flavor; the profile Route record stays authoritative",
+
 			"Maintain Build --Variant <shell> --Flavor <flavor> --Profile <profile>",
+
 			"",
+
 			"# Cargo-only alias for the route profile (Rust target only; no Tauri packaging)",
+
 			"cargo land-<profile>",
+
 			"",
+
 			"# Cargo-only check alias",
+
 			"cargo land-check-<profile>",
 		])),
 	);
 
 	Values.insert(
 		String::from("QuickStartProse"),
+
 		String::from(
 			"Debug profiles write to `Target/debug`; production and release profiles write to `Target/release`. A Tauri build launches from `Element/Mountain/Target/<level>/Mountain` (`.exe` on Windows), with bundles under `bundle/`. A server profile launches the Rest tree through `serve.js` when the Rest product is `Server`.",
 		),
@@ -141,6 +165,7 @@ pub fn Index(Catalog:&Catalog) -> Result<String, String> {
 
 	Values.insert(
 		String::from("IconLegendProse"),
+
 		String::from(
 			"Every icon set is generated from `Element/Mountain/app-icon.svg` by the same icon generator the build uses. The full desktop set (PNG, ICO and ICNS) is published under `Assets/Icons/<key>/`.",
 		),
@@ -164,23 +189,24 @@ pub fn Index(Catalog:&Catalog) -> Result<String, String> {
 		]);
 	}
 
-	let Icon_Legend = Block(Table(
-		&["", "Key", "Label", "Accent", "Asset"],
-		Icon_Rows,
-	));
+	let Icon_Legend =
+		Block(Table(&["", "Key", "Label", "Accent", "Asset"], Icon_Rows));
 
 	Values.insert(String::from("IconLegendTable"), Icon_Legend.clone());
 
 	Values.insert(
 		String::from("ProfilesProse"),
+
 		format!(
 			"All **{}** reachable route profiles. The per-profile pages record the route, dimensions, shell default flavor, icon, build commands, launch surface and resolved operating conditions.",
+
 			Catalog.Profiles.len()
 		),
 	);
 
 	Values.insert(
 		String::from("ProfilesNote"),
+
 		String::from(
 			"A profile-only build uses the resolved profile environment. The shell's default flavor list is applied when you build through `--Variant` without `--Flavor`.",
 		),
@@ -228,8 +254,10 @@ pub fn Index(Catalog:&Catalog) -> Result<String, String> {
 
 	Values.insert(
 		String::from("FlavorsProse"),
+
 		format!(
 			"All **{}** flavor entries. Each overlay page records the values it contributes, the resolved tier table, the shells that default to it, and the profiles whose default shell uses it.",
+
 			Catalog.Flavors.len()
 		),
 	);
@@ -278,8 +306,10 @@ pub fn Index(Catalog:&Catalog) -> Result<String, String> {
 
 	Values.insert(
 		String::from("ShellsProse"),
+
 		format!(
 			"All **{}** shell variants. A shell page records the default flavor list, the workbench entry, the default route and the profiles that use that shell.",
+
 			Catalog.Shells.len()
 		),
 	);
@@ -328,8 +358,10 @@ pub fn Index(Catalog:&Catalog) -> Result<String, String> {
 
 	Values.insert(
 		String::from("PresetsProse"),
+
 		format!(
 			"All **{}** route presets. A profile selects exactly one preset; the preset fixes the shell, workbench, extension host, transport and compile dimensions.",
+
 			Catalog.Presets.len()
 		),
 	);
@@ -370,6 +402,7 @@ pub fn Index(Catalog:&Catalog) -> Result<String, String> {
 
 	Values.insert(
 		String::from("PackagedBuildsProse"),
+
 		String::from(
 			"Portable packages built from these profiles follow the layout used by the `.notes/built` index:",
 		),
@@ -391,6 +424,7 @@ pub fn Index(Catalog:&Catalog) -> Result<String, String> {
 
 	Values.insert(
 		String::from("PackagedLaunch"),
+
 		String::from(
 			"Tauri packages launch `app/Mountain.exe` (or `app/Mountain`). Rest packages launch `app/node.exe app/serve.js --start-server --host 127.0.0.1 --port <port> --without-connection-token --accept-server-license-terms --server-data-dir <dir>`. `BUILD.json` records the variant, flavor, profile, command, counts and hashes; `SHA256SUMS.txt` covers `BUILD.json` and every file under `app/`. The folder is portable code, not portable user data.",
 		),
@@ -414,7 +448,6 @@ pub fn Index(Catalog:&Catalog) -> Result<String, String> {
 	Render_Template(Catalog, "Index", Values)
 }
 
-
 /// Render the profile index.
 pub fn Profiles(Catalog:&Catalog) -> Result<String, String> {
 	let Title = "Build profiles";
@@ -426,14 +459,17 @@ pub fn Profiles(Catalog:&Catalog) -> Result<String, String> {
 
 	Values.insert(
 		String::from("Lead"),
+
 		format!(
 			"Every reachable route profile (**{}**). Select one with `Maintain Build --Profile <name>`, or inspect it with `Maintain Build ShowProfile <name>`.",
+
 			Catalog.Profiles.len()
 		),
 	);
 
 	Values.insert(
 		String::from("Note"),
+
 		String::from(
 			"A profile-only build uses the resolved profile environment. The shell's default flavor list is applied when you build through `--Variant` without `--Flavor`.",
 		),
@@ -481,10 +517,7 @@ pub fn Profiles(Catalog:&Catalog) -> Result<String, String> {
 
 	Values.insert(String::from("Tables"), Profiles_Table);
 
-	Values.insert(
-		String::from("Related"),
-		Block(Related_Docs("../")),
-	);
+	Values.insert(String::from("Related"), Block(Related_Docs("../")));
 
 	Render_Template(Catalog, "Profiles", Values)
 }
@@ -516,12 +549,18 @@ pub fn Profile(Catalog:&Catalog, Profile:&Profile) -> Result<String, String> {
 
 	Values.insert(
 		String::from("Summary"),
+
 		format!(
 			"`{}` is the **{}** route profile with shell variant `{}`, shell default flavor {}, and icon **{}**.",
+
 			Profile.Name,
+
 			Profile.Preset,
+
 			Profile.Variant,
+
 			Join_Flavor_Plain(&Profile.DefaultFlavor),
+
 			Icon_Label(Catalog, &Profile.IconKey)
 		),
 	);
@@ -559,10 +598,7 @@ pub fn Profile(Catalog:&Catalog, Profile:&Profile) -> Result<String, String> {
 				String::from("false")
 			},
 		),
-		(
-			"BootCode",
-			Code(if Profile.Boot { "true" } else { "false" }),
-		),
+		("BootCode", Code(if Profile.Boot { "true" } else { "false" })),
 	] {
 		Values.insert(Key.to_string(), Value);
 	}
@@ -600,25 +636,21 @@ pub fn Profile(Catalog:&Catalog, Profile:&Profile) -> Result<String, String> {
 				String::from("Cargo features"),
 				Join_Features(&Profile.Features),
 			],
-			vec![
-				String::from("Pack"),
-				Code_Or_Dash(&Profile.Pack),
-			],
+			vec![String::from("Pack"), Code_Or_Dash(&Profile.Pack)],
 			vec![
 				String::from("Boot"),
 				Code(if Profile.Boot { "true" } else { "false" }),
 			],
-			vec![
-				String::from("Rest product"),
-				Code_Or_Dash(&Profile.Rest),
-			],
+			vec![String::from("Rest product"), Code_Or_Dash(&Profile.Rest)],
 		],
 	));
 
 	let Dimensions = Block(Dimensions_Table(&Profile.Dimensions));
 
-	let Routing_Tiers =
-		Block(Environment_Table(&Profile.Environment, &Tier_Keys(&Profile.Environment)));
+	let Routing_Tiers = Block(Environment_Table(
+		&Profile.Environment,
+		&Tier_Keys(&Profile.Environment),
+	));
 
 	let Build_Switches = Block(Environment_Table(
 		&Profile.Environment,
@@ -635,13 +667,7 @@ pub fn Profile(Catalog:&Catalog, Profile:&Profile) -> Result<String, String> {
 
 	Values.insert(
 		String::from("Tables"),
-		[
-			At_A_Glance,
-			Dimensions,
-			Routing_Tiers,
-			Build_Switches,
-		]
-		.join("\n\n"),
+		[At_A_Glance, Dimensions, Routing_Tiers, Build_Switches].join("\n\n"),
 	);
 
 	Values.insert(
@@ -652,26 +678,23 @@ pub fn Profile(Catalog:&Catalog, Profile:&Profile) -> Result<String, String> {
 	Values.insert(
 		String::from("BuildCommands"),
 		Block(Code_Block_Owned(vec![
-		String::from("# Full route-profile build"),
-		format!("Maintain Build --Profile {}", Profile.Name),
-		String::new(),
-		String::from("# Inspect the resolved route without building"),
-		format!("Maintain Build ShowProfile {}", Profile.Name),
-		String::new(),
-		String::from(
-			"# Cargo-only build alias (Rust target only; no Tauri packaging)",
-		),
-		format!("cargo land-{}", Profile.Name),
-		String::new(),
-		String::from("# Cargo-only check alias"),
-		format!("cargo land-check-{}", Profile.Name),
+			String::from("# Full route-profile build"),
+			format!("Maintain Build --Profile {}", Profile.Name),
+			String::new(),
+			String::from("# Inspect the resolved route without building"),
+			format!("Maintain Build ShowProfile {}", Profile.Name),
+			String::new(),
+			String::from(
+				"# Cargo-only build alias (Rust target only; no Tauri packaging)",
+			),
+			format!("cargo land-{}", Profile.Name),
+			String::new(),
+			String::from("# Cargo-only check alias"),
+			format!("cargo land-check-{}", Profile.Name),
 		])),
 	);
 
-	Values.insert(
-		String::from("Launch"),
-		Launch_Profile(Profile).join("\n\n"),
-	);
+	Values.insert(String::from("Launch"), Launch_Profile(Profile).join("\n\n"));
 
 	let mut Related:Vec<String> = vec![
 		String::from("- [Build manual index](../README.md)"),
@@ -685,16 +708,13 @@ pub fn Profile(Catalog:&Catalog, Profile:&Profile) -> Result<String, String> {
 	];
 
 	for Flavor in &Profile.DefaultFlavor {
-		Related.push(format!(
-			"- [Flavor: {}](../Flavors/{}.md)",
-			Flavor, Flavor
-		));
+		Related
+			.push(format!("- [Flavor: {}](../Flavors/{}.md)", Flavor, Flavor));
 	}
 
 	if Profile.DefaultFlavor.is_empty() {
-		Related.push(String::from(
-			"- [Flavor: Default](../Flavors/Default.md)",
-		));
+		Related
+			.push(String::from("- [Flavor: Default](../Flavors/Default.md)"));
 	}
 
 	Related.push(String::new());
@@ -716,8 +736,10 @@ pub fn Flavors(Catalog:&Catalog) -> Result<String, String> {
 
 	Values.insert(
 		String::from("Lead"),
+
 		format!(
 			"Every flavor entry (**{}**). The four overlays are selected with `--Flavor`; `Default` means no overlay is applied.",
+
 			Catalog.Flavors.len()
 		),
 	);
@@ -766,10 +788,7 @@ pub fn Flavors(Catalog:&Catalog) -> Result<String, String> {
 
 	Values.insert(String::from("Tables"), Flavors_Table);
 
-	Values.insert(
-		String::from("Related"),
-		Block(Related_Docs("../")),
-	);
+	Values.insert(String::from("Related"), Block(Related_Docs("../")));
 
 	Render_Template(Catalog, "Flavors", Values)
 }
@@ -809,20 +828,11 @@ pub fn Flavor(Catalog:&Catalog, Flavor:&Flavor) -> Result<String, String> {
 		("Flavor", Flavor.Name.clone()),
 		("FlavorCode", Code(&Flavor.Name)),
 		("Overlay", Overlay),
-		(
-			"OverlayFile",
-			Flavor.Overlay.clone().unwrap_or_default(),
-		),
+		("OverlayFile", Flavor.Overlay.clone().unwrap_or_default()),
 		("IconKey", Flavor.IconKey.clone()),
 		("IconLabel", Icon_Label(Catalog, &Flavor.IconKey)),
-		(
-			"DefaultShells",
-			Join_Shell_Links("../", &Flavor.DefaultForShells),
-		),
-		(
-			"DefaultShellsCount",
-			Flavor.DefaultForShells.len().to_string(),
-		),
+		("DefaultShells", Join_Shell_Links("../", &Flavor.DefaultForShells)),
+		("DefaultShellsCount", Flavor.DefaultForShells.len().to_string()),
 		("ProfilesCount", Flavor.Profiles.len().to_string()),
 	] {
 		Values.insert(Key.to_string(), Value);
@@ -842,8 +852,10 @@ pub fn Flavor(Catalog:&Catalog, Flavor:&Flavor) -> Result<String, String> {
 		Block(Table(&["Overlay key", "Value"], Rows))
 	};
 
-	let Routing_Tiers =
-		Block(Environment_Table(&Flavor.Environment, &Tier_Keys(&Flavor.Environment)));
+	let Routing_Tiers = Block(Environment_Table(
+		&Flavor.Environment,
+		&Tier_Keys(&Flavor.Environment),
+	));
 
 	Values.insert(String::from("OverlayValues"), Overlay_Values.clone());
 
@@ -857,11 +869,11 @@ pub fn Flavor(Catalog:&Catalog, Flavor:&Flavor) -> Result<String, String> {
 	let (Select_Commands, Select_Note) = if Flavor.Overlay.is_none() {
 		(
 			Block(Code_Block(&[
-			"# No explicit flavor",
-			"Maintain Build --Variant Browser",
-			"",
-			"# Profile-only build: the shell's default flavor list applies",
-			"Maintain Build --Profile web-browser",
+				"# No explicit flavor",
+				"Maintain Build --Variant Browser",
+				"",
+				"# Profile-only build: the shell's default flavor list applies",
+				"Maintain Build --Profile web-browser",
 			])),
 			String::from(
 				"`Default` is not a flag. Omit `--Flavor`, or choose a shell whose default flavor list is empty. The shell pages list which shells default to no overlay.",
@@ -882,9 +894,11 @@ pub fn Flavor(Catalog:&Catalog, Flavor:&Flavor) -> Result<String, String> {
 		]));
 
 		let Note = match matches!(Name, "RustOnly" | "NodeFirst" | "Full") {
-			true => String::from(
-				"`RustOnly`, `NodeFirst` and `Full` are mutually exclusive. `Bundled` is a packaging overlay and can be combined with one of them.",
-			),
+			true => {
+				String::from(
+					"`RustOnly`, `NodeFirst` and `Full` are mutually exclusive. `Bundled` is a packaging overlay and can be combined with one of them.",
+				)
+			},
 
 			false => String::new(),
 		};
@@ -896,10 +910,7 @@ pub fn Flavor(Catalog:&Catalog, Flavor:&Flavor) -> Result<String, String> {
 
 	Values.insert(String::from("SelectNote"), Select_Note);
 
-	Values.insert(
-		String::from("OperatingBehavior"),
-		Flavor_Behavior(Flavor),
-	);
+	Values.insert(String::from("OperatingBehavior"), Flavor_Behavior(Flavor));
 
 	let Default_Shell_List = if Flavor.DefaultForShells.is_empty() {
 		String::from("No current shell defaults to this flavor.")
@@ -930,7 +941,9 @@ pub fn Flavor(Catalog:&Catalog, Flavor:&Flavor) -> Result<String, String> {
 			Flavor
 				.Profiles
 				.iter()
-				.map(|Profile| format!("- [{}](../Profiles/{}.md)", Profile, Profile))
+				.map(|Profile| {
+					format!("- [{}](../Profiles/{}.md)", Profile, Profile)
+				})
 				.collect(),
 		)
 	};
@@ -963,8 +976,10 @@ pub fn Shells(Catalog:&Catalog) -> Result<String, String> {
 
 	Values.insert(
 		String::from("Lead"),
+
 		format!(
 			"Every shell variant (**{}**). A shell selects the workbench entry and the default flavor list; a profile's Route record may still override the effective `Variant`, `Pack` and `Boot`.",
+
 			Catalog.Shells.len()
 		),
 	);
@@ -1013,10 +1028,7 @@ pub fn Shells(Catalog:&Catalog) -> Result<String, String> {
 
 	Values.insert(String::from("Tables"), Shells_Table);
 
-	Values.insert(
-		String::from("Related"),
-		Block(Related_Docs("../")),
-	);
+	Values.insert(String::from("Related"), Block(Related_Docs("../")));
 
 	Render_Template(Catalog, "Shells", Values)
 }
@@ -1055,10 +1067,7 @@ pub fn Shell(Catalog:&Catalog, Shell:&Shell) -> Result<String, String> {
 		("IconKey", Shell.IconKey.clone()),
 		("IconLabel", Icon_Label(Catalog, &Shell.IconKey)),
 		("DefaultFlavor", Join_Flavor_Plain(&Shell.DefaultFlavor)),
-		(
-			"DefaultFlavorLinks",
-			Join_Flavor_Links("../", &Shell.DefaultFlavor),
-		),
+		("DefaultFlavorLinks", Join_Flavor_Links("../", &Shell.DefaultFlavor)),
 		("ShellPage", Shell.ShellPage.clone()),
 		("ShellPageCode", Code_Or_Dash(&Shell.ShellPage)),
 		("WorkbenchEntry", Shell.WorkbenchEntry.clone()),
@@ -1098,10 +1107,7 @@ pub fn Shell(Catalog:&Catalog, Shell:&Shell) -> Result<String, String> {
 					Shell.IconKey
 				),
 			],
-			vec![
-				String::from("Shell page"),
-				Code_Or_Dash(&Shell.ShellPage),
-			],
+			vec![String::from("Shell page"), Code_Or_Dash(&Shell.ShellPage)],
 			vec![
 				String::from("Workbench entry"),
 				Code_Or_Dash(&Shell.WorkbenchEntry),
@@ -1111,15 +1117,14 @@ pub fn Shell(Catalog:&Catalog, Shell:&Shell) -> Result<String, String> {
 				String::from("Boot"),
 				Code(if Shell.Boot { "true" } else { "false" }),
 			],
-			vec![
-				String::from("LandRoute"),
-				Code_Or_Dash(&Shell.LandRoute),
-			],
+			vec![String::from("LandRoute"), Code_Or_Dash(&Shell.LandRoute)],
 		],
 	));
 
-	let Routing_Tiers =
-		Block(Environment_Table(&Shell.Environment, &Tier_Keys(&Shell.Environment)));
+	let Routing_Tiers = Block(Environment_Table(
+		&Shell.Environment,
+		&Tier_Keys(&Shell.Environment),
+	));
 
 	Values.insert(String::from("AtAGlanceTable"), At_A_Glance.clone());
 
@@ -1138,21 +1143,21 @@ pub fn Shell(Catalog:&Catalog, Shell:&Shell) -> Result<String, String> {
 	Values.insert(
 		String::from("BuildCommands"),
 		Block(Code_Block_Owned(vec![
-		format!("Maintain Build --Variant {}", Shell.Name),
-		format!(
-			"Maintain Build --Variant {} --Flavor RustOnly",
-			Shell.Name
-		),
-		format!(
-			"Maintain Build --Variant {} --Flavor NodeFirst",
-			Shell.Name
-		),
-		format!("Maintain Build --Variant {} --Flavor Full", Shell.Name),
-		format!(
-			"Maintain Build --Variant {} --Flavor Full+Bundled",
-			Shell.Name
-		),
-		String::from("Maintain Build --Profile debug-mountain"),
+			format!("Maintain Build --Variant {}", Shell.Name),
+			format!(
+				"Maintain Build --Variant {} --Flavor RustOnly",
+				Shell.Name
+			),
+			format!(
+				"Maintain Build --Variant {} --Flavor NodeFirst",
+				Shell.Name
+			),
+			format!("Maintain Build --Variant {} --Flavor Full", Shell.Name),
+			format!(
+				"Maintain Build --Variant {} --Flavor Full+Bundled",
+				Shell.Name
+			),
+			String::from("Maintain Build --Profile debug-mountain"),
 		])),
 	);
 
@@ -1165,7 +1170,9 @@ pub fn Shell(Catalog:&Catalog, Shell:&Shell) -> Result<String, String> {
 			Shell
 				.Profiles
 				.iter()
-				.map(|Profile| format!("- [{}](../Profiles/{}.md)", Profile, Profile))
+				.map(|Profile| {
+					format!("- [{}](../Profiles/{}.md)", Profile, Profile)
+				})
 				.collect(),
 		)
 	};
@@ -1195,8 +1202,10 @@ pub fn Presets(Catalog:&Catalog) -> Result<String, String> {
 
 	Values.insert(
 		String::from("Lead"),
+
 		format!(
 			"All **{}** route presets. A profile selects one preset; the preset fixes the five route dimensions. The profiles column lists every profile that selects the preset.",
+
 			Catalog.Presets.len()
 		),
 	);
@@ -1261,6 +1270,7 @@ fn Common(Title:&str, Icon:&str, Nav_Prefix:&str) -> BTreeMap<String, String> {
 
 	Values.insert(
 		String::from("Notice"),
+
 		String::from(
 			"> Generated by `Maintain Manual` from the live route, flavor and icon tables and the authored text sources. Do not edit by hand.",
 		),
@@ -1277,7 +1287,9 @@ fn Block(Lines:Vec<String>) -> String {
 
 fn Render_Template(
 	Catalog:&Catalog,
+
 	Key:&str,
+
 	Values:BTreeMap<String, String>,
 ) -> Result<String, String> {
 	let Source = Catalog
@@ -1308,7 +1320,9 @@ fn Related_Docs(Prefix:&str) -> Vec<String> {
 		format!("- [Building]({Docs}GitHub/Building.md)"),
 		format!("- [Build matrix]({Docs}GitHub/BuildMatrix.md)"),
 		format!("- [Build pipeline]({Docs}GitHub/BuildPipeline.md)"),
-		format!("- [Environment variables]({Docs}GitHub/EnvironmentVariables.md)"),
+		format!(
+			"- [Environment variables]({Docs}GitHub/EnvironmentVariables.md)"
+		),
 		format!("- [Documentation index]({Docs}INDEX.md)"),
 	]
 }
@@ -1350,15 +1364,25 @@ fn Describe_Profile(Catalog:&Catalog, Profile:&Profile) -> Vec<String> {
 
 	Parts.push(format!(
 		"The resolved environment sets `NODE_ENV={}`, `RUST_LOG={}`, `Compile={}`, `Debug={}`, `TierIPC={}`, `TierExtensionHost={}`, `TierWebSocket={}`, and `TierRemoteProcedureCall={}`. `Pack={}` and `Boot={}`.",
+
 		Env_Value(&Profile.Environment, "NODE_ENV"),
+
 		Env_Value(&Profile.Environment, "RUST_LOG"),
+
 		Env_Value(&Profile.Environment, "Compile"),
+
 		Env_Value(&Profile.Environment, "Debug"),
+
 		Env_Value(&Profile.Environment, "TierIPC"),
+
 		Env_Value(&Profile.Environment, "TierExtensionHost"),
+
 		Env_Value(&Profile.Environment, "TierWebSocket"),
+
 		Env_Value(&Profile.Environment, "TierRemoteProcedureCall"),
+
 		Env_Value(&Profile.Environment, "Pack"),
+
 		Env_Value(&Profile.Environment, "Boot")
 	));
 
@@ -1370,8 +1394,11 @@ fn Describe_Profile(Catalog:&Catalog, Profile:&Profile) -> Vec<String> {
 
 	Parts.push(format!(
 		"The shell's default flavor list is {}. It applies when you build through `--Variant` without `--Flavor`; this profile-only build uses the resolved environment in the tables below. The icon is **{}** (`{}`).",
+
 		Join_Flavor_Plain(&Profile.DefaultFlavor),
+
 		Icon_Label(Catalog, &Profile.IconKey),
+
 		Profile.IconKey
 	));
 
@@ -1405,15 +1432,24 @@ fn Describe_Shell(Shell:&Shell) -> Vec<String> {
 
 	Parts.push(format!(
 		"With no `--Flavor`, this shell selects {}. Its default resolution sets Pack={}, Boot={}, LandRoute={}, TierIPC={}, TierExtensionHost={}, TierWebSocket={}, and TierRemoteProcedureCall={}.",
+
 		Join_Flavor_Plain(&Shell.DefaultFlavor),
+
 		Code_Or_Dash(&Shell.Pack),
+
 		Code(if Shell.Boot { "true" } else { "false" }),
+
 		Code_Or_Dash(&Shell.LandRoute),
+
 		Code_Or_Dash(&Env_Value(&Shell.Environment, "TierIPC")),
+
 		Code_Or_Dash(&Env_Value(&Shell.Environment, "TierExtensionHost")),
+
 		Code_Or_Dash(&Env_Value(&Shell.Environment, "TierWebSocket")),
+
 		Code_Or_Dash(&Env_Value(
 			&Shell.Environment,
+
 			"TierRemoteProcedureCall"
 		))
 	));
@@ -1423,30 +1459,42 @@ fn Describe_Shell(Shell:&Shell) -> Vec<String> {
 
 fn Flavor_Behavior(Flavor:&Flavor) -> String {
 	match Flavor.Name.as_str() {
-		"Default" => String::from(
-			"No flavor overlay is applied. The base `.env.Land` tiers and the selected shell's default flavors decide routing. The Default icon is used when no shell or flavor rule selects another variant.",
-		),
+		"Default" => {
+			String::from(
+				"No flavor overlay is applied. The base `.env.Land` tiers and the selected shell's default flavors decide routing. The Default icon is used when no shell or flavor rule selects another variant.",
+			)
+		},
 
-		"RustOnly" => String::from(
-			"Every subsystem tier routes to Mountain. IPC, terminal, SCM, language features, search, storage, tasks, auth, encryption and the other routable services use the Rust-native path, with no Node fallback. `TierExtensionHost=Process` keeps the extension host in its own process; `TierWebSocket=Disabled`.",
-		),
+		"RustOnly" => {
+			String::from(
+				"Every subsystem tier routes to Mountain. IPC, terminal, SCM, language features, search, storage, tasks, auth, encryption and the other routable services use the Rust-native path, with no Node fallback. `TierExtensionHost=Process` keeps the extension host in its own process; `TierWebSocket=Disabled`.",
+			)
+		},
 
-		"NodeFirst" => String::from(
-			"Every subsystem tier routes to Node/Cocoon. IPC, terminal, SCM, language features, search, storage, tasks, auth, encryption and the other routable services use the Node.js waterfall. `TierExtensionHost=Process` keeps the extension host in its own process; `TierWebSocket=Disabled`.",
-		),
+		"NodeFirst" => {
+			String::from(
+				"Every subsystem tier routes to Node/Cocoon. IPC, terminal, SCM, language features, search, storage, tasks, auth, encryption and the other routable services use the Node.js waterfall. `TierExtensionHost=Process` keeps the extension host in its own process; `TierWebSocket=Disabled`.",
+			)
+		},
 
-		"Full" => String::from(
-			"Mountain owns the Rust-native subsystems. `TierIPC=NodeDeferred` sends unknown commands to Cocoon after Mountain misses; Tasks and Auth route to Node; WebSocket uses Mist. This is the hybrid flavor intended to ship once Mist is stable.",
-		),
+		"Full" => {
+			String::from(
+				"Mountain owns the Rust-native subsystems. `TierIPC=NodeDeferred` sends unknown commands to Cocoon after Mountain misses; Tasks and Auth route to Node; WebSocket uses Mist. This is the hybrid flavor intended to ship once Mist is stable.",
+			)
+		},
 
-		"Bundled" => String::from(
-			"`Bundled` is a packaging overlay, not a tier-routing overlay. It contributes the `Bundled` icon and the pack/boot switches, and `Bundled/*` shell variants add it automatically. Pair it with a tier flavor; the shell defaults use `Full+Bundled`. The overlay file itself carries the pack/boot defaults; the shell or the Route record sets the effective `Pack` and `Boot` values.",
-		),
+		"Bundled" => {
+			String::from(
+				"`Bundled` is a packaging overlay, not a tier-routing overlay. It contributes the `Bundled` icon and the pack/boot switches, and `Bundled/*` shell variants add it automatically. Pair it with a tier flavor; the shell defaults use `Full+Bundled`. The overlay file itself carries the pack/boot defaults; the shell or the Route record sets the effective `Pack` and `Boot` values.",
+			)
+		},
 
-		_ => format!(
-			"Overlay `{}` is applied. The overlay table above lists the keys it contributes and the routing table lists the resolved tiers.",
-			Flavor.Name
-		),
+		_ => {
+			format!(
+				"Overlay `{}` is applied. The overlay table above lists the keys it contributes and the routing table lists the resolved tiers.",
+				Flavor.Name
+			)
+		},
 	}
 }
 
@@ -1463,21 +1511,29 @@ fn Describe_Dimensions(Dimensions:&Dimensions) -> String {
 
 fn Shell_Behavior(Shell:&str) -> String {
 	match Shell {
-		"Tauri" => String::from(
-			"The app runs inside the native Tauri shell. Mountain supplies the native backend and the WebView loads the workbench.",
-		),
+		"Tauri" => {
+			String::from(
+				"The app runs inside the native Tauri shell. Mountain supplies the native backend and the WebView loads the workbench.",
+			)
+		},
 
-		"Browser" => String::from(
-			"The app runs in a browser. There is no Tauri native window; the workbench is served from the Rest/Sky output.",
-		),
+		"Browser" => {
+			String::from(
+				"The app runs in a browser. There is no Tauri native window; the workbench is served from the Rest/Sky output.",
+			)
+		},
 
-		"Node" => String::from(
-			"The app runs as a Node process. It can serve the workbench over HTTP and/or host the extension host without a desktop window.",
-		),
+		"Node" => {
+			String::from(
+				"The app runs as a Node process. It can serve the workbench over HTTP and/or host the extension host without a desktop window.",
+			)
+		},
 
-		"Electron" => String::from(
-			"The app runs inside an Electron shell. The desktop workbench is loaded by Electron rather than Tauri.",
-		),
+		"Electron" => {
+			String::from(
+				"The app runs inside an Electron shell. The desktop workbench is loaded by Electron rather than Tauri.",
+			)
+		},
 
 		_ => format!("The shell is `{Shell}`."),
 	}
@@ -1485,29 +1541,37 @@ fn Shell_Behavior(Shell:&str) -> String {
 
 fn Workbench_Behavior(Workbench:&str) -> String {
 	match Workbench {
-		"Bundled" => String::from(
-			"The workbench is a pre-bundled Vite/Astro asset tree; when `Boot=true` the shell loads that bundle directly.",
-		),
+		"Bundled" => {
+			String::from(
+				"The workbench is a pre-bundled Vite/Astro asset tree; when `Boot=true` the shell loads that bundle directly.",
+			)
+		},
 
-		"Embedded" => String::from(
-			"The workbench is embedded in the native app and served through Tauri's asset protocol.",
-		),
+		"Embedded" => {
+			String::from(
+				"The workbench is embedded in the native app and served through Tauri's asset protocol.",
+			)
+		},
 
-		"Static" => String::from(
-			"The workbench is static assets. The shell loads them directly or through the local server, depending on the route.",
-		),
+		"Static" => {
+			String::from(
+				"The workbench is static assets. The shell loads them directly or through the local server, depending on the route.",
+			)
+		},
 
-		"None" => String::from(
-			"No workbench is started. This route is for headless/server or worker operation.",
-		),
+		"None" => {
+			String::from(
+				"No workbench is started. This route is for headless/server or worker operation.",
+			)
+		},
 
-		"Server" => String::from(
-			"The workbench is served by the Node server.",
-		),
+		"Server" => String::from("The workbench is served by the Node server."),
 
-		"RemoteWeb" => String::from(
-			"The workbench is a remote web client served by the server.",
-		),
+		"RemoteWeb" => {
+			String::from(
+				"The workbench is a remote web client served by the server.",
+			)
+		},
 
 		"Sky" => String::from("The Sky workbench route is used."),
 
@@ -1519,25 +1583,21 @@ fn Workbench_Behavior(Workbench:&str) -> String {
 
 fn ExtensionHost_Behavior(ExtensionHost:&str) -> String {
 	match ExtensionHost {
-		"CocoonNode" => String::from(
-			"Extensions run in the Node.js Cocoon extension host.",
-		),
+		"CocoonNode" => {
+			String::from("Extensions run in the Node.js Cocoon extension host.")
+		},
 
-		"CocoonInProcess" => String::from(
-			"Extensions run in the in-process Cocoon host.",
-		),
+		"CocoonInProcess" => {
+			String::from("Extensions run in the in-process Cocoon host.")
+		},
 
-		"ServerNode" => String::from(
-			"Extensions run in the server-side Node host.",
-		),
+		"ServerNode" => {
+			String::from("Extensions run in the server-side Node host.")
+		},
 
-		"WebWorker" => String::from(
-			"Extensions run in a Web Worker host.",
-		),
+		"WebWorker" => String::from("Extensions run in a Web Worker host."),
 
-		"GroveWASM" => String::from(
-			"Extensions run in the Grove WASM host.",
-		),
+		"GroveWASM" => String::from("Extensions run in the Grove WASM host."),
 
 		"None" => String::from("No extension host is started."),
 
@@ -1547,33 +1607,35 @@ fn ExtensionHost_Behavior(ExtensionHost:&str) -> String {
 
 fn Transport_Behavior(Transport:&str) -> String {
 	match Transport {
-		"TauriIPC" => String::from(
-			"Renderer-to-backend traffic uses Tauri IPC.",
-		),
+		"TauriIPC" => {
+			String::from("Renderer-to-backend traffic uses Tauri IPC.")
+		},
 
-		"TauriChannel" => String::from(
-			"Renderer-to-backend traffic uses Tauri channels.",
-		),
+		"TauriChannel" => {
+			String::from("Renderer-to-backend traffic uses Tauri channels.")
+		},
 
-		"ElectronIPC" => String::from(
-			"Renderer-to-backend traffic uses Electron IPC.",
-		),
+		"ElectronIPC" => {
+			String::from("Renderer-to-backend traffic uses Electron IPC.")
+		},
 
-		"VineGRPC" => String::from(
-			"Renderer-to-backend traffic uses Vine gRPC.",
-		),
+		"VineGRPC" => {
+			String::from("Renderer-to-backend traffic uses Vine gRPC.")
+		},
 
-		"VineGRPCWeb" => String::from(
-			"Renderer-to-backend traffic uses Vine gRPC-Web.",
-		),
+		"VineGRPCWeb" => {
+			String::from("Renderer-to-backend traffic uses Vine gRPC-Web.")
+		},
 
-		"WebSocketDirect" => String::from(
-			"Renderer-to-backend traffic uses a direct WebSocket.",
-		),
+		"WebSocketDirect" => {
+			String::from("Renderer-to-backend traffic uses a direct WebSocket.")
+		},
 
-		"ServerWS" => String::from(
-			"Renderer-to-backend traffic uses the server WebSocket.",
-		),
+		"ServerWS" => {
+			String::from(
+				"Renderer-to-backend traffic uses the server WebSocket.",
+			)
+		},
 
 		_ => format!("The transport is `{Transport}`."),
 	}
@@ -1581,33 +1643,31 @@ fn Transport_Behavior(Transport:&str) -> String {
 
 fn Compile_Behavior(Compile:&str) -> String {
 	match Compile {
-		"Static,ExtensionHost" => String::from(
-			"The build compiles static workbench assets and the extension host.",
-		),
+		"Static,ExtensionHost" => {
+			String::from(
+				"The build compiles static workbench assets and the extension host.",
+			)
+		},
 
-		"Static,ExtensionHostWorker" => String::from(
-			"The build compiles static assets and a worker-based extension host.",
-		),
+		"Static,ExtensionHostWorker" => {
+			String::from(
+				"The build compiles static assets and a worker-based extension host.",
+			)
+		},
 
-		"Static" => String::from(
-			"The build compiles static workbench assets.",
-		),
+		"Static" => String::from("The build compiles static workbench assets."),
 
-		"ExtensionHost" => String::from(
-			"The build compiles the extension host only.",
-		),
+		"ExtensionHost" => {
+			String::from("The build compiles the extension host only.")
+		},
 
-		"Desktop" => String::from(
-			"The build compiles the desktop workbench.",
-		),
+		"Desktop" => String::from("The build compiles the desktop workbench."),
 
-		"IPC" => String::from(
-			"The build compiles the IPC workbench path.",
-		),
+		"IPC" => String::from("The build compiles the IPC workbench path."),
 
-		"Server" => String::from(
-			"The build compiles the server workbench path.",
-		),
+		"Server" => {
+			String::from("The build compiles the server workbench path.")
+		},
 
 		_ => format!("The build compiles `{Compile}`."),
 	}
@@ -1630,9 +1690,13 @@ fn Launch_Profile(Profile:&Profile) -> Vec<String> {
 
 			Parts.push(format!(
 				"The shell is `{}` and the workbench entry is `{}`. The resolved Pack={} and Boot={} decide whether the bundled workbench is loaded directly.",
+
 				Profile.Variant,
+
 				Profile.Dimensions.Workbench,
+
 				Code_Or_Dash(&Profile.Pack),
+
 				Code(if Profile.Boot { "true" } else { "false" })
 			));
 		},
@@ -1640,6 +1704,7 @@ fn Launch_Profile(Profile:&Profile) -> Vec<String> {
 		"Node" | "Browser" => {
 			Parts.push(format!(
 				"The build leaves the Rest tree at `Element/Rest/Target/Microsoft/VSCode/`. The shell is `{}` with workbench `{}`.",
+
 				Profile.Variant, Profile.Dimensions.Workbench
 			));
 
@@ -1657,6 +1722,7 @@ fn Launch_Profile(Profile:&Profile) -> Vec<String> {
 		"Electron" => {
 			Parts.push(format!(
 				"The app runs through the Electron shell. The workbench entry is `{}`; build the desktop workbench and launch it through Electron rather than the Tauri binary.",
+
 				Profile.Dimensions.Workbench
 			));
 		},
@@ -1674,10 +1740,14 @@ fn Launch_Profile(Profile:&Profile) -> Vec<String> {
 
 fn Environment_Table(
 	Environment:&BTreeMap<String, String>,
+
 	Keys:&[String],
 ) -> Vec<String> {
 	if Keys.is_empty() {
-		return vec![String::from("No matching keys in the resolved environment."), String::new()];
+		return vec![
+			String::from("No matching keys in the resolved environment."),
+			String::new(),
+		];
 	}
 
 	let mut Rows:Vec<Vec<String>> = Vec::new();
@@ -1685,7 +1755,9 @@ fn Environment_Table(
 	for Key in Keys {
 		Rows.push(vec![
 			Code(Key),
-			Code_Or_Dash(Environment.get(Key).map(String::as_str).unwrap_or("")),
+			Code_Or_Dash(
+				Environment.get(Key).map(String::as_str).unwrap_or(""),
+			),
 		]);
 	}
 
@@ -1693,11 +1765,7 @@ fn Environment_Table(
 }
 
 fn Tier_Keys(Environment:&BTreeMap<String, String>) -> Vec<String> {
-	Environment
-		.keys()
-		.filter(|Key| Key.starts_with("Tier"))
-		.cloned()
-		.collect()
+	Environment.keys().filter(|Key| Key.starts_with("Tier")).cloned().collect()
 }
 
 fn Build_Switch_Keys(Environment:&BTreeMap<String, String>) -> Vec<String> {
@@ -1751,11 +1819,13 @@ fn Join_Flavor_Plain(Values:&[String]) -> String {
 	match Values.is_empty() {
 		true => String::from("Default (no overlay)"),
 
-		false => Values
-			.iter()
-			.map(|Each| format!("`{Each}`"))
-			.collect::<Vec<_>>()
-			.join(" + "),
+		false => {
+			Values
+				.iter()
+				.map(|Each| format!("`{Each}`"))
+				.collect::<Vec<_>>()
+				.join(" + ")
+		},
 	}
 }
 
@@ -1763,11 +1833,13 @@ fn Join_Flavor_Links(Prefix:&str, Values:&[String]) -> String {
 	match Values.is_empty() {
 		true => Flavor_Link(Prefix, "Default"),
 
-		false => Values
-			.iter()
-			.map(|Each| Flavor_Link(Prefix, Each))
-			.collect::<Vec<_>>()
-			.join(" + "),
+		false => {
+			Values
+				.iter()
+				.map(|Each| Flavor_Link(Prefix, Each))
+				.collect::<Vec<_>>()
+				.join(" + ")
+		},
 	}
 }
 
@@ -1775,11 +1847,13 @@ fn Join_Shell_Links(Prefix:&str, Values:&[String]) -> String {
 	match Values.is_empty() {
 		true => String::from("none"),
 
-		false => Values
-			.iter()
-			.map(|Each| Shell_Link(Prefix, Each))
-			.collect::<Vec<_>>()
-			.join(", "),
+		false => {
+			Values
+				.iter()
+				.map(|Each| Shell_Link(Prefix, Each))
+				.collect::<Vec<_>>()
+				.join(", ")
+		},
 	}
 }
 
@@ -1787,11 +1861,13 @@ fn Join_Profile_Links(Prefix:&str, Values:&[String]) -> String {
 	match Values.is_empty() {
 		true => String::from("—"),
 
-		false => Values
-			.iter()
-			.map(|Each| Profile_Link(Prefix, Each))
-			.collect::<Vec<_>>()
-			.join(", "),
+		false => {
+			Values
+				.iter()
+				.map(|Each| Profile_Link(Prefix, Each))
+				.collect::<Vec<_>>()
+				.join(", ")
+		},
 	}
 }
 
@@ -1826,9 +1902,13 @@ fn Icon_Label(Catalog:&Catalog, Key:&str) -> String {
 
 fn Icon_Image(
 	Catalog:&Catalog,
+
 	Key:&str,
+
 	Prefix:&str,
+
 	Alt:&str,
+
 	Size:u32,
 ) -> String {
 	let Alt = match Alt.is_empty() {
@@ -1852,10 +1932,7 @@ fn Table(Header:&[&str], Rows:Vec<Vec<String>>) -> Vec<String> {
 
 	Out.push(format!("| {} |", Header.join(" | ")));
 
-	Out.push(format!(
-		"| {} |",
-		vec!["---"; Header.len()].join(" | ")
-	));
+	Out.push(format!("| {} |", vec!["---"; Header.len()].join(" | ")));
 
 	for Row in Rows {
 		Out.push(format!("| {} |", Row.join(" | ")));
@@ -1890,9 +1967,7 @@ fn Code_Block_Owned(Lines:Vec<String>) -> Vec<String> {
 	Out
 }
 
-fn Code(Value:&str) -> String {
-	format!("`{}`", Escape_Cell(Value))
-}
+fn Code(Value:&str) -> String { format!("`{}`", Escape_Cell(Value)) }
 
 fn Code_Or_Dash(Value:&str) -> String {
 	match Value.is_empty() {
@@ -1911,10 +1986,7 @@ fn Env_Value(Environment:&BTreeMap<String, String>, Key:&str) -> String {
 }
 
 fn Escape_Cell(Value:&str) -> String {
-	Value
-		.replace('|', "\\|")
-		.replace('\r', " ")
-		.replace('\n', " ")
+	Value.replace('|', "\\|").replace('\r', " ").replace('\n', " ")
 }
 
 fn Escape_Attr(Value:&str) -> String {

@@ -23,10 +23,13 @@ fn Fn() {
 	let Bytes = serde_json::to_vec(&Each).expect("the record is serialisable");
 
 	assert_eq!(
-		LibraryMaintain::Knowledge::Identity::Fn::Fn(Profile::Enum::Declared, &Each)
-			.Text()
-			.to_string()
-			.len(),
+		LibraryMaintain::Knowledge::Identity::Fn::Fn(
+			Profile::Enum::Declared,
+			&Each
+		)
+		.Text()
+		.to_string()
+		.len(),
 		64,
 		"a logical identity is a full SHA-256 digest"
 	);

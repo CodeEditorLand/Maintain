@@ -17,8 +17,8 @@
 //! - `Env_Pairs(&Route_Row)` returns the env the build receives: `LandRoute`,
 //!   `LandPreset`, `Variant`, `Pack`, `Boot`, `Product`.
 //! - `Output::Features` returns the real Cargo route gates a preset selects
-//!   (plus `DevLog` for debug route profiles); the build script uses it only
-//!   as a fallback when no real route feature is active.
+//!   (plus `DevLog` for debug route profiles); the build script uses it only as
+//!   a fallback when no real route feature is active.
 //! - `Preset_Wind_Route(Preset)` maps Mountain's 23 presets to Wind route ids
 //!   (`Bundled` R14, `Electron` R7, `Embedded` R30, `Grove` R6, `GroveWeb` R18,
 //!   `Headless` R33, `IPC` R5, `Minimal` R31, `Remote` R12, `Server` R2,

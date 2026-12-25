@@ -21,14 +21,15 @@ Text/
 
 A file is keyed by its path relative to this directory without the
 `.md.template` suffix: `Profiles/debug-bundled.md.template` is key
-`Profiles/debug-bundled`. If a build has no file yet, `Defaults.rs` supplies
-the fallback layout so the build still generates. `Manual::Catalog` loads every
-file here at generation time, so adding a new profile/flavor/shell source needs
-no Rust change.
+`Profiles/debug-bundled`. If a build has no file yet, `Defaults.rs` supplies the
+fallback layout so the build still generates. `Manual::Catalog` loads every file
+here at generation time, so adding a new profile/flavor/shell source needs no
+Rust change.
 
 ## Syntax
 
-Variables use the same `{{Name}}` form as the other [Maintain][Maintain] 💪🏻 templates:
+Variables use the same `{{Name}}` form as the other [Maintain][Maintain] 💪🏻
+templates:
 
 ```markdown
 # {{Title}}
@@ -56,99 +57,99 @@ not expanded recursively.
 
 ## Common variables
 
-| Variable   | Meaning                                                        |
-| ---------- | -------------------------------------------------------------- |
-| `Title`    | Page title, including backticks for build names                |
-| `Icon`     | The resolved icon rendered as a sized `<img>`                  |
-| `Notice`   | The generated-page blockquote                                  |
-| `Nav`      | The manual navigation line                                     |
-| `Lead`     | The generated header line for this page                        |
-| `Summary`  | A generated one-line summary for this build                   |
-| `Tables`   | All generated tables for the page, joined as Markdown blocks   |
-| `Related`  | Related-page bullets and the shared documentation links        |
+| Variable  | Meaning                                                      |
+| --------- | ------------------------------------------------------------ |
+| `Title`   | Page title, including backticks for build names              |
+| `Icon`    | The resolved icon rendered as a sized `<img>`                |
+| `Notice`  | The generated-page blockquote                                |
+| `Nav`     | The manual navigation line                                   |
+| `Lead`    | The generated header line for this page                      |
+| `Summary` | A generated one-line summary for this build                  |
+| `Tables`  | All generated tables for the page, joined as Markdown blocks |
+| `Related` | Related-page bullets and the shared documentation links      |
 
 ## Profile variables
 
 `Profiles/<name>.md.template` receives the common variables plus:
 
-| Variable | Meaning |
-| --- | --- |
-| `Profile`, `ProfileCode` | Profile name, plain and code-formatted |
-| `Preset`, `PresetCode`, `PresetLink` | Preset name, code-formatted and linked |
-| `Variant`, `VariantCode`, `ShellLink` | Shell variant, code-formatted and linked |
-| `IconKey`, `IconLabel` | Icon variant key and label |
-| `DefaultFlavor`, `DefaultFlavorLinks` | Shell default flavor list, plain and linked |
-| `CargoProfile`, `CargoProfileCode` | Cargo profile name, plain and code-formatted |
-| `CargoFeatures` | Cargo feature list |
-| `LandRoute`, `LandRouteCode` | [Wind][Wind] 🍃 route id |
-| `Product`, `ProductCode` | [Rest][Rest] ⛱️ product name |
-| `Pack`, `PackCode`, `Boot`, `BootCode` | Route pack and boot flags |
-| `AtAGlanceTable` | Route property table |
-| `DimensionsTable` | Shell/workbench/extension-host/transport/compile table |
-| `OperatingConditions` | Generated operating-conditions prose |
-| `RoutingTiersTable` | Resolved `Tier*` table |
-| `BuildSwitchesTable` | Resolved build-switch table |
-| `Tables` | At-a-glance, dimensions, routing tiers and build switches |
-| `BuildCommands` | Full build, inspect, Cargo-only build and check commands |
-| `Launch` | Launch-surface prose for this route |
-| `Related` | Related pages and documentation links |
+| Variable                               | Meaning                                                   |
+| -------------------------------------- | --------------------------------------------------------- |
+| `Profile`, `ProfileCode`               | Profile name, plain and code-formatted                    |
+| `Preset`, `PresetCode`, `PresetLink`   | Preset name, code-formatted and linked                    |
+| `Variant`, `VariantCode`, `ShellLink`  | Shell variant, code-formatted and linked                  |
+| `IconKey`, `IconLabel`                 | Icon variant key and label                                |
+| `DefaultFlavor`, `DefaultFlavorLinks`  | Shell default flavor list, plain and linked               |
+| `CargoProfile`, `CargoProfileCode`     | Cargo profile name, plain and code-formatted              |
+| `CargoFeatures`                        | Cargo feature list                                        |
+| `LandRoute`, `LandRouteCode`           | [Wind][Wind] 🍃 route id                                  |
+| `Product`, `ProductCode`               | [Rest][Rest] ⛱️ product name                              |
+| `Pack`, `PackCode`, `Boot`, `BootCode` | Route pack and boot flags                                 |
+| `AtAGlanceTable`                       | Route property table                                      |
+| `DimensionsTable`                      | Shell/workbench/extension-host/transport/compile table    |
+| `OperatingConditions`                  | Generated operating-conditions prose                      |
+| `RoutingTiersTable`                    | Resolved `Tier*` table                                    |
+| `BuildSwitchesTable`                   | Resolved build-switch table                               |
+| `Tables`                               | At-a-glance, dimensions, routing tiers and build switches |
+| `BuildCommands`                        | Full build, inspect, Cargo-only build and check commands  |
+| `Launch`                               | Launch-surface prose for this route                       |
+| `Related`                              | Related pages and documentation links                     |
 
 ## Flavor variables
 
 `Flavors/<Name>.md.template` receives the common variables plus:
 
-| Variable | Meaning |
-| --- | --- |
-| `Flavor`, `FlavorCode` | Flavor name, plain and code-formatted |
-| `Overlay`, `OverlayFile` | Overlay file or `none (no overlay)` |
-| `IconKey`, `IconLabel` | Icon variant key and label |
-| `Summary` | Generated flavor summary |
-| `DefaultShells`, `DefaultShellsCount` | Linked shells and count |
-| `ProfilesCount` | Profiles whose shell default includes this flavor |
-| `OverlayValues` | Overlay key/value table or the no-overlay note |
-| `RoutingTiersTable` | Resolved `Tier*` table |
-| `Tables` | Overlay values and routing tiers |
-| `SelectCommands`, `SelectNote` | Selection commands and exclusivity note |
-| `OperatingBehavior` | Generated operating-behavior prose |
-| `DefaultShellList` | Bulleted shells that default to this flavor |
-| `ProfilesUsingFlavor` | Bulleted profiles whose shell default includes it |
-| `Related` | Related pages and documentation links |
+| Variable                              | Meaning                                           |
+| ------------------------------------- | ------------------------------------------------- |
+| `Flavor`, `FlavorCode`                | Flavor name, plain and code-formatted             |
+| `Overlay`, `OverlayFile`              | Overlay file or `none (no overlay)`               |
+| `IconKey`, `IconLabel`                | Icon variant key and label                        |
+| `Summary`                             | Generated flavor summary                          |
+| `DefaultShells`, `DefaultShellsCount` | Linked shells and count                           |
+| `ProfilesCount`                       | Profiles whose shell default includes this flavor |
+| `OverlayValues`                       | Overlay key/value table or the no-overlay note    |
+| `RoutingTiersTable`                   | Resolved `Tier*` table                            |
+| `Tables`                              | Overlay values and routing tiers                  |
+| `SelectCommands`, `SelectNote`        | Selection commands and exclusivity note           |
+| `OperatingBehavior`                   | Generated operating-behavior prose                |
+| `DefaultShellList`                    | Bulleted shells that default to this flavor       |
+| `ProfilesUsingFlavor`                 | Bulleted profiles whose shell default includes it |
+| `Related`                             | Related pages and documentation links             |
 
 ## Shell variables
 
 `Shells/<slug>.md.template` receives the common variables plus:
 
-| Variable | Meaning |
-| --- | --- |
-| `Shell`, `ShellCode`, `Slug`, `SlugCode` | Shell name and page slug |
-| `IconKey`, `IconLabel` | Icon variant key and label |
-| `Summary` | Generated shell summary |
-| `DefaultFlavor`, `DefaultFlavorLinks` | Shell default flavor list |
-| `ShellPage`, `ShellPageCode` | Shell page source path |
-| `WorkbenchEntry`, `WorkbenchEntryCode` | Workbench entry source path |
-| `Pack`, `PackCode`, `Boot`, `BootCode` | Default pack and boot values |
-| `LandRoute`, `LandRouteCode` | Default [Wind][Wind] 🍃 route id |
-| `ProfilesCount` | Profiles that select this shell variant |
-| `AtAGlanceTable` | Shell property table |
-| `RoutingTiersTable` | Resolved `Tier*` table |
-| `Tables` | At-a-glance and routing tiers |
-| `OperatingBehavior` | Generated shell operating-behavior prose |
-| `BuildCommands` | `--Variant` and flavor/profile examples |
-| `ProfilesUsingShell` | Bulleted profiles using this shell |
-| `Related` | Related pages and documentation links |
+| Variable                                 | Meaning                                  |
+| ---------------------------------------- | ---------------------------------------- |
+| `Shell`, `ShellCode`, `Slug`, `SlugCode` | Shell name and page slug                 |
+| `IconKey`, `IconLabel`                   | Icon variant key and label               |
+| `Summary`                                | Generated shell summary                  |
+| `DefaultFlavor`, `DefaultFlavorLinks`    | Shell default flavor list                |
+| `ShellPage`, `ShellPageCode`             | Shell page source path                   |
+| `WorkbenchEntry`, `WorkbenchEntryCode`   | Workbench entry source path              |
+| `Pack`, `PackCode`, `Boot`, `BootCode`   | Default pack and boot values             |
+| `LandRoute`, `LandRouteCode`             | Default [Wind][Wind] 🍃 route id         |
+| `ProfilesCount`                          | Profiles that select this shell variant  |
+| `AtAGlanceTable`                         | Shell property table                     |
+| `RoutingTiersTable`                      | Resolved `Tier*` table                   |
+| `Tables`                                 | At-a-glance and routing tiers            |
+| `OperatingBehavior`                      | Generated shell operating-behavior prose |
+| `BuildCommands`                          | `--Variant` and flavor/profile examples  |
+| `ProfilesUsingShell`                     | Bulleted profiles using this shell       |
+| `Related`                                | Related pages and documentation links    |
 
 ## Index and category variables
 
 The index, category and preset pages receive the common variables plus the
 blocks they need:
 
-| Page | Extra variables |
-| --- | --- |
-| `Index` | `Counts`, `DimensionsTable`, `DimensionsProse`, `QuickStart`, `QuickStartProse`, `IconLegendProse`, `IconLegendTable`, `ProfilesProse`, `ProfilesNote`, `ProfilesLink`, `ProfilesTable`, `FlavorsProse`, `FlavorsLink`, `FlavorsTable`, `ShellsProse`, `ShellsLink`, `ShellsTable`, `PresetsProse`, `PresetsLink`, `PresetsTable`, `PackagedBuildsProse`, `PackagedLayout`, `PackagedLaunch`, `Tables` |
-| `Profiles` | `Note`, `ProfilesTable`, `Tables` |
-| `Flavors` | `FlavorsTable`, `Tables` |
-| `Shells` | `ShellsTable`, `Tables` |
-| `Presets` | `PresetsTable`, `Tables` |
+| Page       | Extra variables                                                                                                                                                                                                                                                                                                                                                                                        |
+| ---------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `Index`    | `Counts`, `DimensionsTable`, `DimensionsProse`, `QuickStart`, `QuickStartProse`, `IconLegendProse`, `IconLegendTable`, `ProfilesProse`, `ProfilesNote`, `ProfilesLink`, `ProfilesTable`, `FlavorsProse`, `FlavorsLink`, `FlavorsTable`, `ShellsProse`, `ShellsLink`, `ShellsTable`, `PresetsProse`, `PresetsLink`, `PresetsTable`, `PackagedBuildsProse`, `PackagedLayout`, `PackagedLaunch`, `Tables` |
+| `Profiles` | `Note`, `ProfilesTable`, `Tables`                                                                                                                                                                                                                                                                                                                                                                      |
+| `Flavors`  | `FlavorsTable`, `Tables`                                                                                                                                                                                                                                                                                                                                                                               |
+| `Shells`   | `ShellsTable`, `Tables`                                                                                                                                                                                                                                                                                                                                                                                |
+| `Presets`  | `PresetsTable`, `Tables`                                                                                                                                                                                                                                                                                                                                                                               |
 
 `Tables` on the index combines the dimensions, icon legend, profile, flavor,
 shell and preset tables. The individual table variables remain available when a

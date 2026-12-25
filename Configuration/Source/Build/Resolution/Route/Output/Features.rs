@@ -9,11 +9,7 @@
 /// # Errors
 ///
 /// Returns `Enum::Refused` when the preset cannot be read or does not exist.
-pub fn Fn(
-	LandRoot:&Path,
-
-	Preset_Name:Option<&str>,
-) -> Type<Vec<&'static str>> {
+pub fn Fn(LandRoot:&Path, Preset_Name:Option<&str>) -> Type<Vec<&'static str>> {
 	let Some(Name) = Preset_Name.filter(|Each| !Each.trim().is_empty()) else {
 		return Ok(vec![
 			"RouteServer",
@@ -48,10 +44,8 @@ pub fn Fn(
 		Out.push("RouteIPC");
 	}
 
-	if matches!(
-		Preset.ExtensionHost.as_str(),
-		"CocoonNode" | "CocoonInProcess"
-	) || matches!(Preset.Transport.as_str(), "VineGRPC" | "VineGRPCWeb")
+	if matches!(Preset.ExtensionHost.as_str(), "CocoonNode" | "CocoonInProcess")
+		|| matches!(Preset.Transport.as_str(), "VineGRPC" | "VineGRPCWeb")
 	{
 		Out.push("RouteCocoon");
 	}
@@ -66,24 +60,17 @@ pub fn DevLog(Profile:&str) -> bool {
 
 /// Whether a real route Cargo feature is active for the running build script.
 pub fn Active() -> bool {
-	[
-		"RouteServer",
-		"RouteWindow",
-		"RouteEmbedded",
-		"RouteIPC",
-		"RouteCocoon",
-	]
-	.iter()
-	.any(|Feature| {
-		std::env::var(format!("CARGO_FEATURE_{}", Feature.to_uppercase())).is_ok()
-	})
+	["RouteServer", "RouteWindow", "RouteEmbedded", "RouteIPC", "RouteCocoon"]
+		.iter()
+		.any(|Feature| {
+			std::env::var(format!("CARGO_FEATURE_{}", Feature.to_uppercase()))
+				.is_ok()
+		})
 }
 
 /// Whether the real `DevLog` Cargo feature is active for the running build
 /// script.
-pub fn DevLog_Active() -> bool {
-	std::env::var("CARGO_FEATURE_DEVLOG").is_ok()
-}
+pub fn DevLog_Active() -> bool { std::env::var("CARGO_FEATURE_DEVLOG").is_ok() }
 
 use std::path::Path;
 

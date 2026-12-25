@@ -7,12 +7,7 @@ use std::{
 
 use crate::{
 	Icon,
-	Manual::{
-		JSON::Fn as JSON,
-		Model::Catalog,
-		Paths,
-		Render,
-	},
+	Manual::{JSON::Fn as JSON, Model::Catalog, Paths, Render},
 };
 
 /// Render, write or check the complete build manual.
@@ -23,8 +18,11 @@ use crate::{
 /// cannot be rendered, read or written.
 pub fn Fn(
 	LandRoot:&Path,
+
 	Catalog:&Catalog,
+
 	DryRun:bool,
+
 	Check:bool,
 ) -> Result<bool, String> {
 	let mut Files:BTreeMap<PathBuf, String> = BTreeMap::new();
@@ -135,12 +133,15 @@ fn Write_Text(Path:&Path, Text:&str) -> Result<(), String> {
 			.map_err(|Cause| format!("{}: {Cause}", Parent.display()))?;
 	}
 
-	std::fs::write(Path, Text).map_err(|Cause| format!("{}: {Cause}", Path.display()))
+	std::fs::write(Path, Text)
+		.map_err(|Cause| format!("{}: {Cause}", Path.display()))
 }
 
 fn Stale_Markdown(
 	LandRoot:&Path,
+
 	Directory:&str,
+
 	Files:&BTreeMap<PathBuf, String>,
 ) -> Result<Vec<PathBuf>, String> {
 	let At = LandRoot.join(Paths::Root).join(Directory);
@@ -167,7 +168,8 @@ fn Stale_Markdown(
 	let mut Stale:Vec<PathBuf> = Vec::new();
 
 	for Entry in Entries {
-		let Entry = Entry.map_err(|Cause| format!("{}: {Cause}", At.display()))?;
+		let Entry =
+			Entry.map_err(|Cause| format!("{}: {Cause}", At.display()))?;
 
 		let Path = Entry.path();
 

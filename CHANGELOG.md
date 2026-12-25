@@ -1,9 +1,10 @@
 # Changelog - [Maintain][Maintain] 💪🏻
 
-[Maintain][Maintain] 💪🏻 is our build / CI / GritQL surface - the Rust-driven scripts that
-compile [Mountain][Mountain] ⛰️, the sidecars, and the bundled VS Code tree across the profile
-matrix. This file records what we built in our voice, version by version. Format
-adapted from [Keep a Changelog](https://keepachangelog.com/).
+[Maintain][Maintain] 💪🏻 is our build / CI / GritQL surface - the Rust-driven
+scripts that compile [Mountain][Mountain] ⛰️, the sidecars, and the bundled VS
+Code tree across the profile matrix. This file records what we built in our
+voice, version by version. Format adapted from
+[Keep a Changelog](https://keepachangelog.com/).
 
 ## [Unreleased] - Execution Speed
 
@@ -13,19 +14,20 @@ repository.
 
 ### Improved
 
-- **The build and run paths no longer carry a logging framework.** [`Maintain`][Maintain] 💪🏻
-  depended on `log` and `env_logger`, and initialised a global logger in three
-  places (`Build/Log.rs`, `Run/Log.rs`, `Eliminate/Log.rs`) - so a message was
-  visible only when a backend happened to be configured, and the build's own
-  progress arrived on stderr with an `INFO [Module]` prefix. All 65 call sites
-  are now `Report` records with their wording unchanged: progress is
-  `note`/`changed`/`section`, completion is `done`, and a failure is
-  `warn ... fail` on stderr where a reader looks for it. The three initialisers
-  are gone, along with `Run/Log/Environment.rs` - a debug dump of the resolved
-  environment that nothing called. `log` and `env_logger` are out of the
-  manifest. `Scopes`, `List`, `Debug` and `Documentation Verify` remain
-  byte-identical before and after; the run banner and the build's progress now
-  print whether or not anything ever configured a logger.
+- **The build and run paths no longer carry a logging framework.**
+  [`Maintain`][Maintain] 💪🏻 depended on `log` and `env_logger`, and initialised
+  a global logger in three places (`Build/Log.rs`, `Run/Log.rs`,
+  `Eliminate/Log.rs`) - so a message was visible only when a backend happened to
+  be configured, and the build's own progress arrived on stderr with an
+  `INFO [Module]` prefix. All 65 call sites are now `Report` records with their
+  wording unchanged: progress is `note`/`changed`/`section`, completion is
+  `done`, and a failure is `warn ... fail` on stderr where a reader looks for
+  it. The three initialisers are gone, along with `Run/Log/Environment.rs` - a
+  debug dump of the resolved environment that nothing called. `log` and
+  `env_logger` are out of the manifest. `Scopes`, `List`, `Debug` and
+  `Documentation Verify` remain byte-identical before and after; the run banner
+  and the build's progress now print whether or not anything ever configured a
+  logger.
 - **A documentation render builds its trees at once.** `Documentation Render`
   ran one `cargo doc --no-deps` per Element in sequence, and each of those is a
   full dependency build in its own target directory - so thirteen trees cost
@@ -61,8 +63,8 @@ repository.
   `Respect::Ignore`) from the Land root, refusing an excluded directory at the
   entry itself so its subtree is never opened, and answering "is this a
   manifest" from the file name alone. Measured 2026-12-15, macOS 26.7.4, 10
-  cores, release build, [Maintain][Maintain] 💪🏻 at `6e89424`, warm page cache, median of three
-  runs (`/usr/bin/time -p`):
+  cores, release build, [Maintain][Maintain] 💪🏻 at `6e89424`, warm page cache,
+  median of three runs (`/usr/bin/time -p`):
     - `Maintain Scopes` 1.55 s → 0.03 s over 34 manifests.
     - `Maintain List` 2.42 s → 0.03 s.
     - `Maintain Debug` 3.77 s → 1.94 s; the remainder is submodule mapping, not
@@ -78,14 +80,14 @@ repository.
 
 ## [v2.1] - Full Workbench Lift (April 2026)
 
-We taught [Maintain][Maintain] 💪🏻 how to build the full bundled-electron profile matrix and
-tightened the safety it provides around in-flight config files.
+We taught [Maintain][Maintain] 💪🏻 how to build the full bundled-electron profile
+matrix and tightened the safety it provides around in-flight config files.
 
 ### Added
 
-- **Multi-profile build support** for [Mountain][Mountain] ⛰️, Electron, and compiler variants
-  (`214ce63`, 2026-04-20). One entry point now handles every profile we ship the
-  binary against.
+- **Multi-profile build support** for [Mountain][Mountain] ⛰️, Electron, and
+  compiler variants (`214ce63`, 2026-04-20). One entry point now handles every
+  profile we ship the binary against.
 - **Comprehensive README expansion** (`f474c38`, 2026-04-05) with a
   benefit-focused rewrite (`3a24011`, `1cebdaa`, 2026-04-04).
 - **Crate-level rustdoc** rewritten benefit-first in `Library.rs` (`da7cd07`,
@@ -96,8 +98,8 @@ tightened the safety it provides around in-flight config files.
 ### Changed
 
 - **Wildcard re-exports removed**, explicit module paths enforced (`ca7ac56`,
-  2026-04-18). Brought [Maintain][Maintain] 💪🏻 in line with our "no `pub use` flattening"
-  rule - call sites now spell the full reverse-hierarchical path.
+  2026-04-18). Brought [Maintain][Maintain] 💪🏻 in line with our "no `pub use`
+  flattening" rule - call sites now spell the full reverse-hierarchical path.
 - **Consistent Rust formatting** applied to Rhai config tests (`9b19fb5`,
   2026-04-11).
 - **Spaces after colons removed** in struct definitions and parameters
@@ -141,8 +143,9 @@ changes through October-December 2025.
   the build-tools surface (`9d3e441`, 2025-07-10; `b2b096d`, 2025-06-26;
   `3eb3bcc`, 2025-06-20).
 - **Node.js sidecar version bundling support** (`a1fe1f2`, 2025-06-23) -
-  [Maintain][Maintain] 💪🏻 now stamps the bundled Node version into the build manifest so [Cocoon][Cocoon] 🦋
-  and the workbench agree on which runtime they're loading.
+  [Maintain][Maintain] 💪🏻 now stamps the bundled Node version into the build
+  manifest so [Cocoon][Cocoon] 🦋 and the workbench agree on which runtime
+  they're loading.
 
 ## [v1.1] - Architecture Buildout (Build System Rewrite, May 2025)
 
@@ -155,7 +158,8 @@ structured build system - the foundation everything in v1.2 and v2.x sits on.
   2025-05-29). End of the "ad-hoc shell scripts" era.
 - **Build-flag restructure + compile environment support** (`1776397`,
   2025-05-31).
-- **Binary build configurability** for [Mountain][Mountain] ⛰️ (`15a5576`, 2025-05-29).
+- **Binary build configurability** for [Mountain][Mountain] ⛰️ (`15a5576`,
+  2025-05-29).
 - **Initial `.gitignore`** (`a0b8253`, 2025-05-29). The build now has a clear
   story for what's tracked vs generated.
 - **`.gitignore` updated** to exclude build artefacts while preserving the
@@ -180,7 +184,8 @@ commit. The structured build system arrived in v1.1 above.
 
 ## [v0.x] - Project Inception (2024)
 
-[Maintain][Maintain] 💪🏻 existed as the catch-all build/CI repository through 2024
+[Maintain][Maintain] 💪🏻 existed as the catch-all build/CI repository through
+2024
 
 - nearly all 200+ commits in this window were `squash!` consolidation or
   Dependabot rolls. The first substantive code didn't land until the

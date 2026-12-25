@@ -21,8 +21,9 @@
 
 # [**Maintain**][Maintain] 💪🏻 Architecture
 
-[`Maintain`][Maintain] 💪🏻 is the `Rust` CLI and library that maintains the [`Land`][Land] 🏞️ tree. It is
-driven by one exhaustive verb enum, not by shell scripts.
+[`Maintain`][Maintain] 💪🏻 is the `Rust` CLI and library that maintains the
+[`Land`][Land] 🏞️ tree. It is driven by one exhaustive verb enum, not by shell
+scripts.
 
 - `Configuration/Source/CLI/Verb.rs` declares 64 verbs with explicit command
   spellings and PascalCase flags.
@@ -30,9 +31,10 @@ driven by one exhaustive verb enum, not by shell scripts.
   invented at the call site.
 - Every definition lives in one atomic file addressed
   `Configuration/Source/<Context>/<Operation>/<Relation...>/Subject.rs`.
-- [Maintain][Maintain] 💪🏻 has no `.sh` scripts. Each Element keeps its own build/smoke scripts
-  (`prepublishOnly.sh`, and `Run.sh` where present), alongside
-  `Element/Common/Source/RestBinary.sh`, `Element/Vine/Test/Run.sh` and
+- [Maintain][Maintain] 💪🏻 has no `.sh` scripts. Each Element keeps its own
+  build/smoke scripts (`prepublishOnly.sh`, and `Run.sh` where present),
+  alongside `Element/Common/Source/RestBinary.sh`, `Element/Vine/Test/Run.sh`
+  and
   `Element/Mountain/Configuration/Source/Environment/Runtime/Terminal/ZSHrc.sh`.
 
 ---
@@ -172,7 +174,7 @@ enum exhaustively and hands each arm to its handler.
 | Form                              | Meaning                                                                                                                                                                                                                                                                                                                                                                  |
 | --------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | `Maintain Build --Profile <name>` | Build one named profile. Named profiles include `debug`, `debug-electron`, `debug-mountain`, `production`, `release`, `web-browser`, `bundler-preparation`, `oxc-bundle` and `swc-bundle`, plus route and alias profiles such as `release-server`, `release-sidecar`, `release-minimal`, `debug-grove`, `production-grove`, `debug-grove-web` and `production-grove-web` |
-| `Maintain Build --Variant <name>` | Build one shell variant. `--Variant` accepts the ten shell names (`Browser`, `BrowserProxy`, `Electron`, [`Mountain`][Mountain] ⛰️, `Node`, `Bundled/Browser`, `Bundled/Electron`, `Bundled/Sessions`, `Bundled/Workbench`, `Mountain/WebviewHost`); `--Flavor` overlays `RustOnly`, `NodeFirst`, `Full` and `Bundled` joined by `+`                                                    |
+| `Maintain Build --Variant <name>` | Build one shell variant. `--Variant` accepts the ten shell names (`Browser`, `BrowserProxy`, `Electron`, [`Mountain`][Mountain] ⛰️, `Node`, `Bundled/Browser`, `Bundled/Electron`, `Bundled/Sessions`, `Bundled/Workbench`, `Mountain/WebviewHost`); `--Flavor` overlays `RustOnly`, `NodeFirst`, `Full` and `Bundled` joined by `+`                                     |
 
 - `--Variant` resolves the shell page, workbench entry, workbench flags,
   `.env.Land.*` flavor overlays, tier table and flavor digest before the build
@@ -191,8 +193,9 @@ enum exhaustively and hands each arm to its handler.
   live build is refused with the owner pid, and a stale lock is recovered when
   the OS releases it
 - `Build` runs `Codegen::Sync` before `Prepare` (skipped on `--DryRun`),
-  compiles [`Wind`][Wind] 🍃 first, compiles [`Cocoon`][Cocoon] 🦋 when the route spawns the extension
-  host, and starts the child build through the environment-passthrough verb
+  compiles [`Wind`][Wind] 🍃 first, compiles [`Cocoon`][Cocoon] 🦋 when the
+  route spawns the extension host, and starts the child build through the
+  environment-passthrough verb
 - `--DryRun` stops before the child process and writes no store rows or receipts
 
 ### Codegen and the Generator Registry 🧩
@@ -201,18 +204,20 @@ enum exhaustively and hands each arm to its handler.
 `Reconcile`, `Tier`, `SwallowRules`, `Reverse`, `Services`, `Transport`, `DTO`)
 with `--DryRun` and `--Check`. TypeScript outputs are rendered by the OXC
 TypeScript machine (parse, OXC codegen, round-trip, tsrs gate). `Reverse`
-renders the [Cocoon][Cocoon] 🦋 reverse route manifest (688 rows: 347 notifications, 341
-requests, 684 distinct keys) from the policy's authored tables, [Rest][Rest] ⛱️
-proxies/schemas and the sender scan; the generated `RouteFacts` section is an
-output, not an input. `Services` renders the [Sky][Sky] 🌌 bridge `Services.d.ts` from the
-[Sky][Sky] 🌌 services manifest and [Rest][Rest] ⛱️ facts. `Transport` renders the Rust and
-TypeScript transport manifest tables (2121 entries, 266 channels, 717 classified
-rows). `DTO` renders the 26 [Common][Common] 🧑🏻‍🏭 DTO families (207 names, 52 outputs;
-classification Mapped 22 / Pending 61 / Allow 26 = 109 serde sites).
+renders the [Cocoon][Cocoon] 🦋 reverse route manifest (688 rows: 347
+notifications, 341 requests, 684 distinct keys) from the policy's authored
+tables, [Rest][Rest] ⛱️ proxies/schemas and the sender scan; the generated
+`RouteFacts` section is an output, not an input. `Services` renders the
+[Sky][Sky] 🌌 bridge `Services.d.ts` from the [Sky][Sky] 🌌 services manifest
+and [Rest][Rest] ⛱️ facts. `Transport` renders the Rust and TypeScript transport
+manifest tables (2121 entries, 266 channels, 717 classified rows). `DTO` renders
+the 26 [Common][Common] 🧑🏻‍🏭 DTO families (207 names, 52 outputs; classification
+Mapped 22 / Pending 61 / Allow 26 = 109 serde sites).
 
 `Model/Generation.json` is the generator registry: 31 generators and 87 outputs,
-owned by [Maintain][Maintain] 💪🏻, [Water][Water] 💧, [Exchange][Exchange] 🔁 and [Common][Common] 🧑🏻‍🏭. [Exchange][Exchange] 🔁 projects it into its
-generated `Generation.json`.
+owned by [Maintain][Maintain] 💪🏻, [Water][Water] 💧, [Exchange][Exchange] 🔁 and
+[Common][Common] 🧑🏻‍🏭. [Exchange][Exchange] 🔁 projects it into its generated
+`Generation.json`.
 
 ### Template, Documentation and Derive 📚
 
@@ -232,21 +237,21 @@ generated `Generation.json`.
 
 ## Integration Points 🔌
 
-| Connecting Element               | Direction     | Mechanism               | Description                                                |
-| -------------------------------- | ------------- | ----------------------- | ---------------------------------------------------------- |
-| [**Mountain**][Mountain] ⛰️                     | Build target  | `cargo build`           | Compiles [Mountain][Mountain] in build groups                          |
-| [**Air**][Air] 🪁                          | Build target  | `cargo build`           | Compiles the daemon                                        |
-| [**Echo**][Echo] 📣                         | Build target  | `cargo build`           | Compiles the scheduler                                     |
-| [**Rest**][Rest] ⛱️                         | Build target  | `cargo build`           | Builds the [Rest][Rest] compiler binary                            |
-| [**Exchange**][Exchange] 🔁                     | Build target  | `cargo build`           | Builds the Element-agnostic export registry                |
-| [**SideCar**][SideCar] 🚃                      | Build target  | `cargo build`           | Builds the Node sidecar helper                             |
+| Connecting Element                                                              | Direction     | Mechanism                              | Description                                                            |
+| ------------------------------------------------------------------------------- | ------------- | -------------------------------------- | ---------------------------------------------------------------------- |
+| [**Mountain**][Mountain] ⛰️                                                     | Build target  | `cargo build`                          | Compiles [Mountain][Mountain] in build groups                          |
+| [**Air**][Air] 🪁                                                               | Build target  | `cargo build`                          | Compiles the daemon                                                    |
+| [**Echo**][Echo] 📣                                                             | Build target  | `cargo build`                          | Compiles the scheduler                                                 |
+| [**Rest**][Rest] ⛱️                                                             | Build target  | `cargo build`                          | Builds the [Rest][Rest] compiler binary                                |
+| [**Exchange**][Exchange] 🔁                                                     | Build target  | `cargo build`                          | Builds the Element-agnostic export registry                            |
+| [**SideCar**][SideCar] 🚃                                                       | Build target  | `cargo build`                          | Builds the Node sidecar helper                                         |
 | **[Wind][Wind] 🍃 / [Sky][Sky] 🌌 / [Cocoon][Cocoon] 🦋 / [Worker][Worker] 🍩** | Build trigger | `pnpm` / [Maintain][Maintain] 💪🏻 verbs | Frontend and host packages built through [Maintain][Maintain] profiles |
 
 > [!NOTE]
 >
-> [Rest][Rest] ⛱️ owns the compiled VS Code tree consumed by [Cocoon][Cocoon] 🦋 and [Sky][Sky] 🌌. There is no
-> separate compiled-tree Element, and [Maintain][Maintain] 💪🏻 does not invoke a shell script
-> for that step.
+> [Rest][Rest] ⛱️ owns the compiled VS Code tree consumed by [Cocoon][Cocoon] 🦋
+> and [Sky][Sky] 🌌. There is no separate compiled-tree Element, and
+> [Maintain][Maintain] 💪🏻 does not invoke a shell script for that step.
 
 ---
 
@@ -277,10 +282,10 @@ unsupported pairs report `Triple = "unknown"`, `Name = "Unknown"` and
 | Boundary gate        | `Maintain::Boundary::Check::Fn` (the `MaintainBoundary` gate) refuses forbidden tokens and dependencies |
 | Telemetry scan       | `Test --Telemetry` scans release output for forbidden telemetry symbols                                 |
 
-- The boundary gate scans [Maintain][Maintain] 💪🏻's `Configuration/Source` and `Cargo.toml`,
-  plus every Element, for research, driver and [Water][Water] 💧 artifacts and for forbidden
-  crates; it refuses `Keys.json`, `Keys.rs`, `Research/`, ledgers and generated
-  contracts
+- The boundary gate scans [Maintain][Maintain] 💪🏻's `Configuration/Source` and
+  `Cargo.toml`, plus every Element, for research, driver and [Water][Water] 💧
+  artifacts and for forbidden crates; it refuses `Keys.json`, `Keys.rs`,
+  `Research/`, ledgers and generated contracts
 - `Boundary` is a static text gate, not a Rust AST check; it strips `//`
   comments and skips `Target`, `node_modules` and `.git`
 - `Test/Boundary.rs` pins the boundary
@@ -294,7 +299,8 @@ Telemetry is OTLP-only and opt-in for development.
 - `.env.Land.Telemetry` sets `Pipe=http://127.0.0.1:4318`, `Emit=false`,
   `Capture=false`, `Trace=` (empty) and `Record=0`; code fallback defaults are
   `Emit=true`, `Capture=true` and `Trace=all`
-- `Record` gates [Mountain][Mountain] ⛰️'s dev-log file sink, not an OTLP payload mirror
+- `Record` gates [Mountain][Mountain] ⛰️'s dev-log file sink, not an OTLP
+  payload mirror
 - `Dev` prints the records captured by the development telemetry ring
 - `Test --Telemetry` scans built output for forbidden telemetry symbols
 - Span timestamps are Unix-epoch nanoseconds

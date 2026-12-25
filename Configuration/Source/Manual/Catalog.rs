@@ -59,14 +59,15 @@ use crate::{
 /// Returns an error when any authority cannot be read or when a profile, shell
 /// or flavor cannot be resolved.
 pub fn Fn(LandRoot:&Path) -> Result<Catalog, String> {
-	let Tables = Tables(LandRoot)
-		.map_err(|Cause| format!("route tables: {Cause}"))?;
+	let Tables =
+		Tables(LandRoot).map_err(|Cause| format!("route tables: {Cause}"))?;
 
 	let Rows = All_Profiles(LandRoot)
 		.map_err(|Cause| format!("route profiles: {Cause}"))?;
 
-	let Config = Configuration::Load::Workspace::Fn(&LandRoot.to_string_lossy())
-		.map_err(|Cause| format!("Land configuration: {Cause}"))?;
+	let Config =
+		Configuration::Load::Workspace::Fn(&LandRoot.to_string_lossy())
+			.map_err(|Cause| format!("Land configuration: {Cause}"))?;
 
 	let Pairings = Pairings(LandRoot)?;
 
@@ -98,7 +99,10 @@ pub fn Fn(LandRoot:&Path) -> Result<Catalog, String> {
 		let Icon =
 			IconVariant::Of_Environment(&Each.Environment).Key().to_string();
 
-		Remember_Icon(&mut Icons, IconVariant::Of_Environment(&Each.Environment));
+		Remember_Icon(
+			&mut Icons,
+			IconVariant::Of_Environment(&Each.Environment),
+		);
 
 		let Default_Flavor_List = Default_Flavor(&Row.Variant);
 
@@ -136,16 +140,18 @@ pub fn Fn(LandRoot:&Path) -> Result<Catalog, String> {
 	let mut Presets:Vec<Preset> = Tables
 		.Presets
 		.iter()
-		.map(|Preset| Preset {
-			Name:Preset.Name.clone(),
+		.map(|Preset| {
+			Preset {
+				Name:Preset.Name.clone(),
 
-			Dimensions:Dimensions_Of(Preset),
+				Dimensions:Dimensions_Of(Preset),
 
-			Profiles:Profiles
-				.iter()
-				.filter(|Profile| Profile.Preset == Preset.Name)
-				.map(|Profile| Profile.Name.clone())
-				.collect(),
+				Profiles:Profiles
+					.iter()
+					.filter(|Profile| Profile.Preset == Preset.Name)
+					.map(|Profile| Profile.Name.clone())
+					.collect(),
+			}
 		})
 		.collect();
 
@@ -157,7 +163,8 @@ pub fn Fn(LandRoot:&Path) -> Result<Catalog, String> {
 		let Resolution = Resolve(LandRoot, Some(Name.as_str()), None, None)
 			.map_err(|Cause| format!("shell {Name}: {Cause}"))?;
 
-		let Icon = IconVariant::Of_Flavors(&Resolution.Flavor).Key().to_string();
+		let Icon =
+			IconVariant::Of_Flavors(&Resolution.Flavor).Key().to_string();
 
 		Remember_Icon(&mut Icons, IconVariant::Of_Flavors(&Resolution.Flavor));
 
@@ -186,18 +193,13 @@ pub fn Fn(LandRoot:&Path) -> Result<Catalog, String> {
 				.map(|Each| Each == "true")
 				.unwrap_or(false),
 
-			LandRoute:Environment
-				.get("LandRoute")
-				.cloned()
-				.unwrap_or_default(),
+			LandRoute:Environment.get("LandRoute").cloned().unwrap_or_default(),
 
 			Environment,
 
 			Profiles:Profiles
 				.iter()
-				.filter(|Profile| {
-					Profile.Variant.as_str() == Name.as_str()
-				})
+				.filter(|Profile| Profile.Variant.as_str() == Name.as_str())
 				.map(|Profile| Profile.Name.clone())
 				.collect(),
 		});
@@ -267,7 +269,10 @@ pub fn Fn(LandRoot:&Path) -> Result<Catalog, String> {
 			DefaultForShells:Shells_Out
 				.iter()
 				.filter(|Shell| {
-					Shell.DefaultFlavor.iter().any(|Each| Each.as_str() == *Name)
+					Shell
+						.DefaultFlavor
+						.iter()
+						.any(|Each| Each.as_str() == *Name)
 				})
 				.map(|Shell| Shell.Name.clone())
 				.collect(),
@@ -275,7 +280,10 @@ pub fn Fn(LandRoot:&Path) -> Result<Catalog, String> {
 			Profiles:Profiles
 				.iter()
 				.filter(|Profile| {
-					Profile.DefaultFlavor.iter().any(|Each| Each.as_str() == *Name)
+					Profile
+						.DefaultFlavor
+						.iter()
+						.any(|Each| Each.as_str() == *Name)
 				})
 				.map(|Profile| Profile.Name.clone())
 				.collect(),
@@ -284,31 +292,35 @@ pub fn Fn(LandRoot:&Path) -> Result<Catalog, String> {
 
 	let mut Icons:Vec<IconEntry> = Icons
 		.into_iter()
-		.map(|(Key, Variant)| IconEntry {
-			Key,
+		.map(|(Key, Variant)| {
+			IconEntry {
+				Key,
 
-			Label:Variant.Label().to_string(),
+				Label:Variant.Label().to_string(),
 
-			Accent:Variant.Accent().to_string(),
+				Accent:Variant.Accent().to_string(),
 
-			Variant,
+				Variant,
+			}
 		})
 		.collect();
 
-	Icons.sort_by_key(|Each| match Each.Key.as_str() {
-		"default" => 0,
+	Icons.sort_by_key(|Each| {
+		match Each.Key.as_str() {
+			"default" => 0,
 
-		"rustonly" => 1,
+			"rustonly" => 1,
 
-		"nodefirst" => 2,
+			"nodefirst" => 2,
 
-		"full" => 3,
+			"full" => 3,
 
-		"bundled" => 4,
+			"bundled" => 4,
 
-		"embedded" => 5,
+			"embedded" => 5,
 
-		_ => 6,
+			_ => 6,
+		}
 	});
 
 	let Templates = Templates(LandRoot)?;
@@ -337,79 +349,112 @@ fn Dimensions_Of(Preset:&Preset_Row) -> Dimensions {
 	}
 }
 
-fn Remember_Icon(Icons:&mut BTreeMap<String, IconVariant>, Variant:IconVariant) {
+fn Remember_Icon(
+	Icons:&mut BTreeMap<String, IconVariant>,
+	Variant:IconVariant,
+) {
 	Icons.entry(Variant.Key().to_string()).or_insert(Variant);
 }
 
 fn Flavor_Summary(Name:&str) -> String {
 	match Name {
-		"Default" => String::from(
-			"No flavor overlay; the base `.env.Land` tiers and the selected shell's default flavors decide routing.",
-		),
+		"Default" => {
+			String::from(
+				"No flavor overlay; the base `.env.Land` tiers and the selected shell's default flavors decide routing.",
+			)
+		},
 
-		"RustOnly" => String::from(
-			"Rust-native tier routing: every subsystem routes to Mountain, with no Node fallback.",
-		),
+		"RustOnly" => {
+			String::from(
+				"Rust-native tier routing: every subsystem routes to Mountain, with no Node fallback.",
+			)
+		},
 
-		"NodeFirst" => String::from(
-			"Node-first tier routing: every subsystem routes to Cocoon's Node.js waterfall.",
-		),
+		"NodeFirst" => {
+			String::from(
+				"Node-first tier routing: every subsystem routes to Cocoon's Node.js waterfall.",
+			)
+		},
 
-		"Full" => String::from(
-			"Hybrid routing: Rust where it exists, NodeDeferred IPC, Tasks/Auth on Node, and WebSocket via Mist.",
-		),
+		"Full" => {
+			String::from(
+				"Hybrid routing: Rust where it exists, NodeDeferred IPC, Tasks/Auth on Node, and WebSocket via Mist.",
+			)
+		},
 
-		"Bundled" => String::from(
-			"Packaging overlay: selects bundled workbench assets and boot; usually combined with a tier flavor.",
-		),
+		"Bundled" => {
+			String::from(
+				"Packaging overlay: selects bundled workbench assets and boot; usually combined with a tier flavor.",
+			)
+		},
 
-		_ => format!(
-			"Flavor overlay `{Name}`; the overlay values and resolved tiers are listed below."
-		),
+		_ => {
+			format!(
+				"Flavor overlay `{Name}`; the overlay values and resolved tiers are listed below."
+			)
+		},
 	}
 }
 
 fn Shell_Summary(Name:&str) -> String {
 	match Name {
-		"Browser" => String::from(
-			"Browser-hosted shell; the workbench is served from the Rest/Sky output without a native window.",
-		),
+		"Browser" => {
+			String::from(
+				"Browser-hosted shell; the workbench is served from the Rest/Sky output without a native window.",
+			)
+		},
 
-		"BrowserProxy" => String::from(
-			"Browser shell that loads the proxy workbench layout.",
-		),
+		"BrowserProxy" => {
+			String::from("Browser shell that loads the proxy workbench layout.")
+		},
 
-		"Electron" => String::from(
-			"Electron shell that loads the desktop workbench rather than Tauri.",
-		),
+		"Electron" => {
+			String::from(
+				"Electron shell that loads the desktop workbench rather than Tauri.",
+			)
+		},
 
-		"Mountain" => String::from(
-			"Native Tauri desktop shell and the default shell for profile builds.",
-		),
+		"Mountain" => {
+			String::from(
+				"Native Tauri desktop shell and the default shell for profile builds.",
+			)
+		},
 
-		"Node" => String::from(
-			"Headless Node shell for server, worker and extension-host routes.",
-		),
+		"Node" => {
+			String::from(
+				"Headless Node shell for server, worker and extension-host routes.",
+			)
+		},
 
-		"Bundled/Browser" => String::from(
-			"Bundled browser workbench booted directly from the bundle.",
-		),
+		"Bundled/Browser" => {
+			String::from(
+				"Bundled browser workbench booted directly from the bundle.",
+			)
+		},
 
-		"Bundled/Electron" => String::from(
-			"Bundled Electron workbench booted directly from the bundle.",
-		),
+		"Bundled/Electron" => {
+			String::from(
+				"Bundled Electron workbench booted directly from the bundle.",
+			)
+		},
 
-		"Bundled/Sessions" => String::from(
-			"Bundled sessions workbench booted directly from the bundle.",
-		),
+		"Bundled/Sessions" => {
+			String::from(
+				"Bundled sessions workbench booted directly from the bundle.",
+			)
+		},
 
-		"Bundled/Workbench" => String::from(
-			"Bundled workbench booted directly from the bundle; used by bundled Tauri profiles.",
-		),
+		"Bundled/Workbench" => {
+			String::from(
+				"Bundled workbench booted directly from the bundle; used by bundled Tauri profiles.",
+			)
+		},
 
-		"Mountain/WebviewHost" => String::from(
-			"Tauri shell that hosts the workbench in the webview host.",
-		),
+		"Mountain/WebviewHost" => {
+			String::from(
+				"Tauri shell that hosts the workbench in the webview host.",
+			)
+		},
 
 		_ => format!("Shell variant `{Name}`."),
 	}
