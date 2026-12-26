@@ -146,16 +146,16 @@ not expanded recursively.
 
 `Reactor.md.template` receives the common variables plus:
 
-| Variable                    | Meaning                                                   |
-| --------------------------- | --------------------------------------------------------- |
-| `Lead`, `Summary`           | Generated introduction and resolved icon/overlay summary  |
-| `ReactorAccent`             | Code-formatted accent of the Reactor icon                 |
-| `ReactorOverlay`            | Code-formatted flavor overlay file (`.env.Land.Reactor`)  |
-| `ReactorFlavorLink`         | Link to the generated Reactor flavor page                 |
-| `ReactorIconLegend`         | Icon table for the Reactor identity                       |
+| Variable                    | Meaning                                                      |
+| --------------------------- | ------------------------------------------------------------ |
+| `Lead`, `Summary`           | Generated introduction and resolved icon/overlay summary     |
+| `ReactorAccent`             | Code-formatted accent of the Reactor icon                    |
+| `ReactorOverlay`            | Code-formatted flavor overlay file (`.env.Land.Reactor`)     |
+| `ReactorFlavorLink`         | Link to the generated Reactor flavor page                    |
+| `ReactorIconLegend`         | Icon table for the Reactor identity                          |
 | `ReactorCompatibilityTable` | Reactor-enabled selection and resolved icon per base variant |
-| `ReactorBuildCommands`      | Feature-overlay and direct-Cargo opt-in build commands    |
-| `Related`                   | Related manual pages and shared documentation links       |
+| `ReactorBuildCommands`      | Feature-overlay and direct-Cargo opt-in build commands       |
+| `Related`                   | Related manual pages and shared documentation links          |
 
 ## Index and category variables
 
