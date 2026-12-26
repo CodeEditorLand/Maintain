@@ -46,7 +46,7 @@ fn Fn() {
 	assert!(Ts.starts_with(Banner), "TS manifest carries the banner");
 
 	assert!(
-		Rust.contains("pub const ENTRY_COUNT: usize = 2088usize;"),
+		Rust.contains("pub const ENTRY_COUNT: usize = 2121usize;"),
 		"Rust entry count"
 	);
 
@@ -56,7 +56,7 @@ fn Fn() {
 	);
 
 	assert!(
-		Rust.contains("pub const CLASSIFIED_COUNT: usize = 717usize;"),
+		Rust.contains("pub const CLASSIFIED_COUNT: usize = 3425usize;"),
 		"Rust classified count"
 	);
 
@@ -66,7 +66,7 @@ fn Fn() {
 
 	assert!(Rust.contains("pub fn Catalog()"), "Rust Catalog");
 
-	assert!(Ts.contains("export const ENTRY_COUNT = 2088;"), "TS entry count");
+	assert!(Ts.contains("export const ENTRY_COUNT = 2121;"), "TS entry count");
 
 	assert!(
 		Ts.contains("export const CHANNEL_COUNT = 266;"),

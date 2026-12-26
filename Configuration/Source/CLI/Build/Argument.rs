@@ -39,8 +39,8 @@ pub struct Struct {
 	#[arg(long = "Variant", global = true, alias = "variant")]
 	pub Variant:Option<String>,
 
-	/// Select flavor overlays (`RustOnly`, `NodeFirst`, `Full`, `Bundled`),
-	/// joined by `+`; mutually exclusive overlays are rejected.
+	/// Select flavor overlays (`RustOnly`, `NodeFirst`, `Full`, `Bundled`,
+	/// `Reactor`), joined by `+`; mutually exclusive overlays are rejected.
 	#[arg(long = "Flavor", global = true, alias = "flavor")]
 	pub Flavor:Option<String>,
 

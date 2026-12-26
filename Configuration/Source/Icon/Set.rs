@@ -34,7 +34,7 @@ pub struct Report {
 	pub Changed:Vec<String>,
 }
 
-/// Generate the platform set from the one Land-local SVG.
+/// Generate the platform set from the selected Land-local SVG.
 pub fn Generate(
 	Source:&Path,
 

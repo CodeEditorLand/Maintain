@@ -338,7 +338,10 @@ cannot be added to the parser and forgotten.
     shell variant (the ten shells: `Browser`, `BrowserProxy`, `Electron`,
     [`Mountain`][Mountain] ⛰️, `Node`, `Bundled/Browser`, `Bundled/Electron`,
     `Bundled/Sessions`, `Bundled/Workbench`, `Mountain/WebviewHost`); `--Flavor`
-    overlays `RustOnly`, `NodeFirst`, `Full` and `Bundled` joined by `+`. Build
+    overlays `RustOnly`, `NodeFirst`, `Full`, `Bundled` and `Reactor` joined by
+    `+`. `Reactor` is the orthogonal feature overlay that enables
+    `ReactorBackend`; the generated build manual documents the
+    [Reactor and Proactor cores](../../Documentation/Manual/Reactor.md). Build
     subcommands are `Build`, `ListProfiles`, `ShowProfile`, `ValidateProfile`
     and `Resolve`. A real build takes the advisory lock at `Target/Build.lock`,
     runs `Codegen::Sync` before `Prepare` (skipped on `--DryRun`), compiles
@@ -501,7 +504,7 @@ graph LR
 | Adapter       | `Configuration/Source/Adapter.rs`                                              | How [Maintain][Maintain] 💪🏻 is derived, gated, measured and applied.                                                                                                                                                       |
 | Boundary      | `Configuration/Source/Boundary.rs`                                             | The maintenance-plane boundary gate (`MaintainBoundary`).                                                                                                                                                                  |
 | Container     | `Configuration/Source/Container.rs`                                            | Development container stacks (`Up`, `Down`, `ConsoleUp`, `ConsoleDown`).                                                                                                                                                   |
-| Icon          | `Configuration/Source/Icon.rs`, `Configuration/Source/Icon/`                   | App icon set generation from the one SVG source.                                                                                                                                                                           |
+| Icon          | `Configuration/Source/Icon.rs`, `Configuration/Source/Icon/`                   | App icon set generation from the selected Land-local SVG template, including the Reactor reticle variant.                                                                                                                  |
 | Fixture       | `Configuration/Source/Fixture.rs`, `Configuration/Source/Fixture/`             | The store fixture and the environment checks it lives in.                                                                                                                                                                  |
 | Query         | `Configuration/Source/Query.rs`, `Configuration/Source/Query/`                 | The typed construction exchange (`Query::Exchange`) [Maintain][Maintain] 💪🏻 reads and writes; enabled by the `Query` feature.                                                                                              |
 | Manifest      | `Configuration/Source/Manifest.rs`, `Configuration/Source/Manifest/`           | The dependency manifest model: Cargo, NPM and Python files and their entries.                                                                                                                                              |

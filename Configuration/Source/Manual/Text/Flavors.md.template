@@ -10,7 +10,7 @@
 
 ## Flavor roles
 
-Flavor overlays change tier routing and packaging defaults. `RustOnly`, `NodeFirst` and `Full` are mutually exclusive tier flavors; `Bundled` is a packaging overlay and can be combined with one of them. `Default` means no overlay is applied.
+Flavor overlays change tier routing, packaging defaults or opt-in core features. `RustOnly`, `NodeFirst` and `Full` are mutually exclusive tier flavors; `Bundled` is a packaging overlay; `Reactor` is the feature overlay that enables the opt-in Reactor and Proactor core. They can be combined with a tier flavor. `Default` means no overlay is applied. See [Reactor and Proactor cores](../Reactor.md) for the gated runtime, build commands and icon details.
 
 {{Tables}}
 

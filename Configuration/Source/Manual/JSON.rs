@@ -23,6 +23,7 @@ pub fn Fn(Catalog:&Catalog) -> Result<String, String> {
 				"image": Paths::Icon_Image(&Icon.Key),
 				"key": Icon.Key,
 				"label": Icon.Label,
+				"source": Icon.Source,
 			})
 		})
 		.collect();
@@ -125,6 +126,7 @@ pub fn Fn(Catalog:&Catalog) -> Result<String, String> {
 			".config/land/profiles.toml",
 			".env.Land*",
 			"Element/Mountain/app-icon.svg",
+			"Element/Mountain/app-icon-reactor.svg",
 		],
 	});
 

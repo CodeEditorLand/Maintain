@@ -53,16 +53,18 @@ Refer to [Architecture.md](./Architecture.md) for the layer map and
   example `debug`, `debug-electron`, `debug-mountain`, `production`, `release`,
   `web-browser`, `bundler-preparation`, `oxc-bundle`, `swc-bundle` and route
   aliases); `Maintain Build --Variant <name>` builds one shell variant.
-  `--Flavor` selects overlays (`RustOnly`, `NodeFirst`, `Full`, `Bundled`)
-  joined by `+`. A real build takes `Target/Build.lock`, runs `Codegen::Sync`
-  before `Prepare`, compiles [Wind][Wind] 🍃 first, compiles [Cocoon][Cocoon] 🦋
-  when the route spawns the extension host, and starts the child build through
-  the environment passthrough verb. Build subcommands are `Build`,
-  `ListProfiles`, `ShowProfile`, `ValidateProfile` and `Resolve`.
+  `--Flavor` selects overlays (`RustOnly`, `NodeFirst`, `Full`, `Bundled`,
+  `Reactor`) joined by `+`; `Reactor` enables the opt-in Reactor/Proactor core
+  and selects the `reactor` icon. A real build takes `Target/Build.lock`, runs
+  `Codegen::Sync` before `Prepare`, compiles [Wind][Wind] 🍃 first, compiles
+  [Cocoon][Cocoon] 🦋 when the route spawns the extension host, and starts the
+  child build through the environment passthrough verb. Build subcommands are
+  `Build`, `ListProfiles`, `ShowProfile`, `ValidateProfile` and `Resolve`.
 - **Documentation, template and derivation.** `Documentation` renders or
   verifies rustdoc trees (`Render`, `Verify`); `Template` renders each Element's
   template into its Markdown index; `Derive` projects an upstream module into
-  behavioural IR; `Icon` renders the app icon set from the one SVG source.
+  behavioural IR; `Icon` renders the app icon set from the shared `app-icon.svg`
+  template or the Reactor `app-icon-reactor.svg` reticle source.
 - **Knowledge and gates.** `Knowledge`, `Place`, `Pages`, `Workaround`, `Claim`,
   `Publish`, `Ask`, `Duplicates`, `Tick`, `Dispatch`, `Resolve`, `Plan`,
   `Receipt`, `Verify`, `Reconcile`, `Console`, `Explore`, `Review`, `Mine`,

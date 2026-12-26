@@ -14,11 +14,17 @@ pub enum Enum {
 	Bundled,
 
 	Embedded,
+
+	Reactor,
 }
 
 impl Enum {
 	/// Resolve the icon variant from the selected flavour overlays.
 	pub fn Of_Flavors(Flavor:&[String]) -> Self {
+		if Flavor.iter().any(|Each| Each.eq_ignore_ascii_case("Reactor")) {
+			return Self::Reactor;
+		}
+
 		if Flavor.iter().any(|Each| Each == "Bundled") {
 			return Self::Bundled;
 		}
@@ -46,6 +52,18 @@ impl Enum {
 	pub fn Of_Environment(
 		Environment:&std::collections::HashMap<String, String>,
 	) -> Self {
+		if Environment.get("IconVariant").and_then(|Key| Self::From_Key(Key))
+			== Some(Self::Reactor)
+		{
+			return Self::Reactor;
+		}
+
+		if let Some(Features) = Environment.get("CargoFeatures") {
+			if let Some(Variant) = Self::Of_Features(Features) {
+				return Variant;
+			}
+		}
+
 		if let Some(Key) = Environment.get("IconVariant") {
 			if let Some(Variant) = Self::From_Key(Key) {
 				return Variant;
@@ -86,6 +104,28 @@ impl Enum {
 		}
 	}
 
+	/// Resolve the icon identity from a Cargo feature list.
+	///
+	/// The Reactor identity wins over tier and packaging icons because those
+	/// flavours describe routing and packaging, while these features select the
+	/// opt-in Reactor/Proactor core. `RestReactorBuild` is Rest's reactor gate;
+	/// every other recognized gate is Mountain's `Reactor*` family.
+	pub fn Of_Features(Features:&str) -> Option<Self> {
+		let Reactor = Features
+			.split(|Each:char| {
+				Each == ',' || Each == '+' || Each.is_whitespace()
+			})
+			.map(str::trim)
+			.filter(|Each| !Each.is_empty())
+			.any(|Each| {
+				Each == "RestReactorBuild"
+					|| Each.starts_with("Reactor")
+					|| Each.starts_with("Proactor")
+			});
+
+		Reactor.then_some(Self::Reactor)
+	}
+
 	/// Parse one stable icon variant key.
 	pub fn From_Key(Key:&str) -> Option<Self> {
 		if Key.eq_ignore_ascii_case("default") {
@@ -100,6 +140,8 @@ impl Enum {
 			Some(Self::Bundled)
 		} else if Key.eq_ignore_ascii_case("embedded") {
 			Some(Self::Embedded)
+		} else if Key.eq_ignore_ascii_case("reactor") {
+			Some(Self::Reactor)
 		} else {
 			None
 		}
@@ -119,6 +161,8 @@ impl Enum {
 			Self::Bundled => "bundled",
 
 			Self::Embedded => "embedded",
+
+			Self::Reactor => "reactor",
 		}
 	}
 
@@ -136,6 +180,18 @@ impl Enum {
 			Self::Bundled => "Bundled",
 
 			Self::Embedded => "Embedded",
+
+			Self::Reactor => "Reactor",
+		}
+	}
+
+	/// The Land-local SVG art source for this variant, relative to
+	/// `Element/Mountain`.
+	pub fn Source_File(self) -> &'static str {
+		match self {
+			Self::Reactor => "app-icon-reactor.svg",
+
+			_ => "app-icon.svg",
 		}
 	}
 
@@ -153,6 +209,8 @@ impl Enum {
 			Self::Bundled => "#8B5CF6",
 
 			Self::Embedded => "#8B5CF6",
+
+			Self::Reactor => "#06B6D4",
 		}
 	}
 

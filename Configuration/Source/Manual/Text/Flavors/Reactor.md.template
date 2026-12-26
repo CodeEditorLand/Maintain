@@ -1,0 +1,63 @@
+# {{Title}}
+
+{{Icon}}
+
+{{Notice}}
+
+{{Nav}}
+
+{{Lead}}
+
+## When to use this flavor
+
+Use Reactor when you want the opt-in Rust execution core compiled into the build: single-owner state reactors plus completion-driven proactor operations. It is a feature overlay, not a tier-routing or packaging choice, so pair it with `RustOnly`, `NodeFirst` or `Full`, and with `Bundled` when you want the bundled workbench.
+
+{{Summary}}
+
+This flavor uses the **{{IconLabel}}** icon (`{{IconKey}}`). It is the default for {{DefaultShellsCount}} shell entries and is included in the shell default of {{ProfilesCount}} profile entries. The overlay and resolved environment tables below show exactly what changes. The dedicated [Reactor and Proactor cores](../Reactor.md) page explains both execution roles, the Cargo gates, and the icon source.
+
+{{Tables}}
+
+## How to select it
+
+{{SelectCommands}}
+
+{{SelectNote}}
+
+## Operating behavior
+
+{{OperatingBehavior}}
+
+## Shells that default to this flavor
+
+{{DefaultShellList}}
+
+## Profiles whose shell default includes this flavor
+
+{{ProfilesUsingFlavor}}
+
+{{Related}}
+
+---
+
+## Reference Links 🔗
+
+[Air]: https://GitHub.Com/CodeEditorLand/Air
+[Cache]: https://GitHub.Com/CodeEditorLand/Cache
+[Cocoon]: https://GitHub.Com/CodeEditorLand/Cocoon
+[Common]: https://GitHub.Com/CodeEditorLand/Common
+[Echo]: https://GitHub.Com/CodeEditorLand/Echo
+[Editor]: https://GitHub.Com/DependencyCodeEditorLand/Editor
+[Exchange]: https://GitHub.Com/CodeEditorLand/Exchange
+[Grove]: https://GitHub.Com/CodeEditorLand/Grove
+[Land]: https://GitHub.Com/CodeEditorLand/Land
+[Maintain]: https://GitHub.Com/CodeEditorLand/Maintain
+[Mist]: https://GitHub.Com/CodeEditorLand/Mist
+[Mountain]: https://GitHub.Com/CodeEditorLand/Mountain
+[Rest]: https://GitHub.Com/CodeEditorLand/Rest
+[SideCar]: https://GitHub.Com/CodeEditorLand/SideCar
+[Sky]: https://GitHub.Com/CodeEditorLand/Sky
+[Vine]: https://GitHub.Com/CodeEditorLand/Vine
+[Water]: https://GitHub.Com/CodeEditorLand/Water
+[Wind]: https://GitHub.Com/CodeEditorLand/Wind
+[Worker]: https://GitHub.Com/CodeEditorLand/Worker

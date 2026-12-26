@@ -6,10 +6,14 @@
 //!   manifest `Element/Wind/Source/Transport/Generated/Manifest.ts` as typed
 //!   `Syntactic::TypeScript::Model::Value::Enum` objects/arrays and patch the
 //!   authored `Transport.ts` skeleton's `ENTRY_COUNT`, `CHANNEL_COUNT`,
-//!   `CLASSIFIED_COUNT`, `ENTRIES`, `CHANNELS` and `CLASSIFIED` declarations
-//!   through `Syntactic::TypeScript::Machine::Entry::Run::Fn` (OXC AST build,
+//!   `CLASSIFIED_COUNT`, `CHANNELS`, `CLASSIFIED` and the typed
+//!   `ENTRIES_0..ENTRIES_7` chunk declarations through
+//!   `Syntactic::TypeScript::Machine::Entry::Run::Fn` (OXC AST build,
 //!   `oxc_codegen` render, round-trip and type-check gate), then validate the
-//!   result through `Codegen::Engine::Table::Validate`.
+//!   result through `Codegen::Engine::Table::Validate`. The skeleton owns the
+//!   typed chunk declarations and the `ENTRIES` declaration that spreads them,
+//!   so every chunk is replaced in place with its type annotation intact and no
+//!   untyped declaration is appended.
 //! - `MUST NOT` print or splice TypeScript by hand: every generated value is a
 //!   typed `Model::Value` rendered by the TypeScript machine (mechanism:
 //!   `Machine::Run`).

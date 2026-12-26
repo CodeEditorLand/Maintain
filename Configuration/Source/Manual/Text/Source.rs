@@ -27,6 +27,7 @@ pub fn Fn(LandRoot:&Path) -> Result<BTreeMap<String, String>, String> {
 		("Flavors.md.template", "Flavors"),
 		("Shells.md.template", "Shells"),
 		("Presets.md.template", "Presets"),
+		("Reactor.md.template", "Reactor"),
 	] {
 		let At = Base.join(File);
 

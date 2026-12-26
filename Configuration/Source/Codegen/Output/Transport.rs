@@ -13,10 +13,12 @@
 //!   manifest `Element/Wind/Source/Transport/Generated/Manifest.ts` as typed
 //!   `Syntactic::TypeScript::Model::Value::Enum` objects/arrays and patch the
 //!   authored `Transport.ts` skeleton's `ENTRY_COUNT`, `CHANNEL_COUNT`,
-//!   `CLASSIFIED_COUNT`, `ENTRIES`, `CHANNELS` and `CLASSIFIED` declarations
-//!   through `Syntactic::TypeScript::Machine::Entry::Run::Fn` (OXC AST build,
+//!   `CLASSIFIED_COUNT`, `CHANNELS`, `CLASSIFIED` and the typed
+//!   `ENTRIES_0..ENTRIES_7` chunk declarations through
+//!   `Syntactic::TypeScript::Machine::Entry::Run::Fn` (OXC AST build,
 //!   `oxc_codegen` render, round-trip and type-check gate), then validate the
-//!   result through `Codegen::Engine::Table::Validate`.
+//!   result through `Codegen::Engine::Table::Validate`. The skeleton's
+//!   `ENTRIES` declaration spreads those typed chunks.
 //! - `Fn::Fn(LandRoot:&Path, DryRun:bool) -> Type<bool>`: derive the model
 //!   through `Derive::Transport::Fn`, validate it with
 //!   `Common::Transport::Manifest::Validate::Manifest`, render and validate

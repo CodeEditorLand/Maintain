@@ -33,26 +33,51 @@ pub(crate) fn Fn(
 
 	Pairs.push(("MAINTAIN_CLI_MERGED", "true"));
 
-	println!("\nPreparing Sky pages and embedded frontend...");
-
-	let SkyArgs =
-		["run", "prepublishOnly", "--filter=@codeeditorland/sky", "--force"];
-
-	let SkyCode =
-		Stream::Fn("pnpm", &SkyArgs, LandRoot, &Pairs).map_err(|Cause| {
-			Enum::Command(format!("Failed to build Sky pages: {Cause}"))
-		})?;
-
-	if SkyCode != 0 {
-		return Err(Enum::Command(format!(
-			"Sky pages build failed with exit code: {SkyCode}"
-		)));
-	}
-
-	crate::Build::Transaction::Mountain::Pipeline::Prepare_Frontend::Fn(
+	// With `LAND_REACTOR_BUILD=1`, the frontend cache skips the Sky pages build
+	// and the materialization when the fingerprint and the recorded outputs
+	// still match, and repairs only the materialization when the Sky pages are
+	// intact. With the env unset this runs the unchanged stage directly.
+	crate::Build::Transaction::Frontend::Run::Fn(
 		LandRoot,
+		Environment,
+		Some(std::path::Path::new(&MaintainBinary)),
+		|| {
+			println!("\nPreparing Sky pages and embedded frontend...");
+
+			let SkyArgs = [
+				"run",
+				"prepublishOnly",
+				"--filter=@codeeditorland/sky",
+				"--force",
+			];
+
+			let SkyCode = Stream::Fn("pnpm", &SkyArgs, LandRoot, &Pairs)
+				.map_err(|Cause| {
+					Enum::Command(format!("Failed to build Sky pages: {Cause}"))
+				})?;
+
+			if SkyCode != 0 {
+				return Err(Enum::Command(format!(
+					"Sky pages build failed with exit code: {SkyCode}"
+				)));
+			}
+
+			crate::Build::Transaction::Mountain::Pipeline::Prepare_Frontend::Fn(
+				LandRoot,
+			)
+			.map_err(|Cause| {
+				Enum::Refused(format!("frontend preparation: {Cause}"))
+			})
+		},
+		|| {
+			crate::Build::Transaction::Mountain::Pipeline::Prepare_Frontend::Fn(
+				LandRoot,
+			)
+			.map_err(|Cause| {
+				Enum::Refused(format!("frontend preparation: {Cause}"))
+			})
+		},
 	)
-	.map_err(|Cause| Enum::Refused(format!("frontend preparation: {Cause}")))
 }
 
 use std::{collections::HashMap, path::PathBuf};

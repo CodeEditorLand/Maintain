@@ -20,7 +20,8 @@
 //!   does not describe the internal implementation of the editor.
 //! - Does not replace `Building.md` or `BuildPipeline.md`; it is the generated
 //!   per-build reference those pages link to.
-//! - Icons are generated from `Element/Mountain/app-icon.svg` through the same
+//! - Icons are generated from `Element/Mountain/app-icon.svg` (and
+//!   `app-icon-reactor.svg` for the Reactor variant) through the same
 //!   `Icon::Fn::Ensure` entry point the build driver uses.
 //! - Template variables are plain text blocks; authored sources are expanded
 //!   once and are not recursively evaluated.

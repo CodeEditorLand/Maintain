@@ -1,16 +1,17 @@
-//! # Derive::Implementation::Surface::SurfaceFiles: Every surface file under one directory, as `<Family>/<relative-stem>`.
+//! # Derive::Implementation::Surface::SurfaceFiles: Every surface-root file under one directory, as `<Family>/<relative-stem>`.
 //!
 //! ## Contract
 //!
-//! - `Fn`: Every surface file under one directory, as
-//!   `<Family>/<relative-stem>`.
+//! - `Fn`: Every surface-root file under one directory, as
+//!   `<Family>/<relative-stem>`; submodule leaves nested under a sibling `.rs`
+//!   entry are dropped.
 //!
 //! ## Limits
 //!
 //! - One leaf of `Derive::Implementation::Surface`; the parent module owns the
 //!   shared contract.
 
-/// Every surface file under one directory, as `<Family>/<relative-stem>`.
+/// Every surface-root file under one directory, as `<Family>/<relative-stem>`.
 pub(crate) fn Fn(
 	LandRoot:&Path,
 
@@ -28,7 +29,7 @@ pub(crate) fn Fn(
 
 	Out.dedup();
 
-	Ok(Out)
+	Ok(Roots(Family, &Out))
 }
 
 use std::{
@@ -36,4 +37,7 @@ use std::{
 	path::{Path, PathBuf},
 };
 
-use crate::Derive::Implementation::Surface::Walk::Fn as Walk;
+use crate::Derive::Implementation::Surface::{
+	Roots::Fn as Roots,
+	Walk::Fn as Walk,
+};

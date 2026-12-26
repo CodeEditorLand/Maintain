@@ -12,9 +12,15 @@
 
 ## How to read this manual
 
-This manual is generated from the same route tables, environment files and icon recipes the build uses. Each profile page records the route dimensions, the resolved routing tiers and the build switches, then gives the exact build and launch commands. Flavor pages describe the tier and pack overlays; shell pages describe the shell and workbench entries. The icon above is the default icon, and every build page carries its resolved icon variant.
+This manual is generated from the same route tables, environment files and icon recipes the build uses. Each profile page records the route dimensions, the resolved routing tiers and the build switches, then gives the exact build and launch commands. Flavor pages describe the tier, packaging and Reactor feature overlays; shell pages describe the shell and workbench entries. The icon above is the default icon, and every build page carries its resolved icon variant.
 
 {{DimensionsProse}}
+
+## Reactor and Proactor cores
+
+{{ReactorSummary}}
+
+{{ReactorLink}}
 
 ## All build tables
 

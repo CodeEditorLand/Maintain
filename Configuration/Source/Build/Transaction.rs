@@ -3,7 +3,8 @@
 //! ## Contract
 //!
 //! - Declares the bundle handoff, the configuration editors, the file guard,
-//!   the build lock, the Mountain composition and the build process.
+//!   the frontend skip cache, the build lock, the Mountain composition and the
+//!   build process.
 //! - `MUST` each child own its definition and invariant.
 //!
 //! ## Limits
@@ -13,6 +14,8 @@
 pub mod Bundle;
 
 pub mod Edit;
+
+pub mod Frontend;
 
 pub mod Guard;
 

@@ -21,6 +21,10 @@ pub const Presets:&str = "Documentation/Manual/Presets.md";
 /// The generated machine-readable index, relative to the Land root.
 pub const JSON:&str = "Documentation/Manual/index.json";
 
+/// The generated Reactor and Proactor core reference, relative to the Land
+/// root.
+pub const Reactor:&str = "Documentation/Manual/Reactor.md";
+
 /// The generated icon asset root, relative to the Land root.
 pub const Icons:&str = "Documentation/Manual/Assets/Icons";
 

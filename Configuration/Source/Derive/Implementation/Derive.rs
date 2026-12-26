@@ -16,3 +16,7 @@ pub mod Render;
 
 #[path = "Derive/Write.rs"]
 pub mod Write;
+
+#[cfg(test)]
+#[path = "Derive/Test.rs"]
+mod Test;

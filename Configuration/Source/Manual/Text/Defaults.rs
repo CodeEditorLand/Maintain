@@ -13,6 +13,8 @@ pub fn Fn(Key:&str) -> &'static str {
 
 		"Presets" => PRESETS,
 
+		"Reactor" => REACTOR,
+
 		Key if Key.starts_with("Profiles/") => PROFILE,
 
 		Key if Key.starts_with("Flavors/") => FLAVOR,
@@ -40,6 +42,12 @@ const INDEX:&str = r##"# {{Title}}
 {{DimensionsTable}}
 
 {{DimensionsProse}}
+
+## Reactor and Proactor cores
+
+{{ReactorSummary}}
+
+{{ReactorLink}}
 
 ## Quick start
 
@@ -152,6 +160,27 @@ const PRESETS:&str = r##"# {{Title}}
 {{Lead}}
 
 {{Tables}}
+
+{{Related}}
+"##;
+
+const REACTOR:&str = r##"# {{Title}}
+
+{{Icon}}
+
+{{Notice}}
+
+{{Nav}}
+
+{{Lead}}
+
+{{Summary}}
+
+{{ReactorIconLegend}}
+
+## How to select it
+
+{{ReactorBuildCommands}}
 
 {{Related}}
 "##;

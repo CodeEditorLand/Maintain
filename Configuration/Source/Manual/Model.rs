@@ -27,6 +27,8 @@ pub struct IconEntry {
 
 	pub Accent:String,
 
+	pub Source:String,
+
 	pub Variant:crate::Icon::Variant::Enum,
 }
 

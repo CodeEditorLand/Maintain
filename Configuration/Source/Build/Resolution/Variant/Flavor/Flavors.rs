@@ -1,7 +1,8 @@
 //! # Build::Resolution::Variant::Flavor::Flavors: The flavor overlays this resolver knows how to load.
 
 /// The flavor overlays this resolver knows how to load.
-pub(crate) const Const:&[&str] = &["RustOnly", "NodeFirst", "Full", "Bundled"];
+pub(crate) const Const:&[&str] =
+	&["RustOnly", "NodeFirst", "Full", "Bundled", "Reactor"];
 
 use std::path::{Path, PathBuf};
 

@@ -24,7 +24,11 @@ pub(crate) struct Struct {
 	/// The proxy method.
 	pub(crate) Proxy:String,
 
+	/// The ext-host shape family.
+	pub(crate) Family:String,
+
 	/// The handler id.
+	#[serde(rename = "HandlerId")]
 	pub(crate) HandlerID:String,
 
 	/// The evidence source.

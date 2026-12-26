@@ -104,7 +104,7 @@ docs are the architecture.
 | `Configuration/Source/Build.rs`, `Configuration/Source/Run.rs`      | Configuration-driven build and dev run                                                  |
 | `Configuration/Source/Gate.rs`                                      | Shared-model gates, including the committed `EffectClaims` and `TrackModel` byte checks |
 | `Configuration/Source/Container.rs`                                 | Compose stack operations (`Up`, `Down`, `ConsoleUp`, `ConsoleDown`)                     |
-| `Configuration/Source/Icon.rs`                                      | App icon set generation from the one SVG source                                         |
+| `Configuration/Source/Icon.rs`                                      | App icon set generation from the shared or Reactor SVG template                         |
 | `Configuration/Source/Boundary.rs`                                  | Maintenance-plane boundary gate                                                         |
 | `Configuration/Source/CLI/Eliminate.rs`                             | Filesystem layer for the shared inliner                                                 |
 | `Configuration/Source/Build/Contract/Target/Supported.rs`           | Four supported release platforms                                                        |
@@ -149,7 +149,7 @@ named arm; a new verb cannot be parsed and then forgotten.
 | Form                              | Meaning                                                                                                                                                                                                                                                                                                                                                                  |
 | --------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | `Maintain Build --Profile <name>` | Build one named profile. Named profiles include `debug`, `debug-electron`, `debug-mountain`, `production`, `release`, `web-browser`, `bundler-preparation`, `oxc-bundle` and `swc-bundle`, plus route and alias profiles such as `release-server`, `release-sidecar`, `release-minimal`, `debug-grove`, `production-grove`, `debug-grove-web` and `production-grove-web` |
-| `Maintain Build --Variant <name>` | Build one shell variant. The ten shells are `Browser`, `BrowserProxy`, `Electron`, [`Mountain`][Mountain] ⛰️, `Node`, `Bundled/Browser`, `Bundled/Electron`, `Bundled/Sessions`, `Bundled/Workbench` and `Mountain/WebviewHost`; `--Flavor` overlays `RustOnly`, `NodeFirst`, `Full` and `Bundled` joined by `+`                                                         |
+| `Maintain Build --Variant <name>` | Build one shell variant. The ten shells are `Browser`, `BrowserProxy`, `Electron`, [`Mountain`][Mountain] ⛰️, `Node`, `Bundled/Browser`, `Bundled/Electron`, `Bundled/Sessions`, `Bundled/Workbench` and `Mountain/WebviewHost`; `--Flavor` overlays `RustOnly`, `NodeFirst`, `Full`, `Bundled` and `Reactor` joined by `+`                                              |
 
 - `Build::Resolution::Variant::Resolution::Resolve` resolves the shell page,
   workbench entry, workbench flags, `.env.Land.*` flavor overlays, tier table

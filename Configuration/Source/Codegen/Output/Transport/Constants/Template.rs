@@ -3,11 +3,13 @@
 //! ## Contract
 //!
 //! - `Const`: compiled `Transport.ts` skeleton (Rest, build time): the authored
-//!   types and the empty `ENTRIES`/`CHANNELS`/`CLASSIFIED` declarations the
-//!   TypeScript machine patches.
+//!   types, the empty `CHANNELS`/`CLASSIFIED` declarations and the typed
+//!   `ENTRIES_0..ENTRIES_7` chunk declarations with the `ENTRIES` array that
+//!   spreads them, all patched or consumed by the TypeScript machine.
 
-/// Compiled `Transport.ts` skeleton (Rest, build time): the authored types and
-/// the empty `ENTRIES`/`CHANNELS`/`CLASSIFIED` declarations the TypeScript
-/// machine patches.
+/// Compiled `Transport.ts` skeleton (Rest, build time): the authored types, the
+/// empty `CHANNELS`/`CLASSIFIED` declarations and the typed
+/// `ENTRIES_0..ENTRIES_7` chunk declarations with the `ENTRIES` array that
+/// spreads them, all patched or consumed by the TypeScript machine.
 pub const Const:&str =
 	Compile::Template!("Configuration/Source/Codegen/Transport.ts");

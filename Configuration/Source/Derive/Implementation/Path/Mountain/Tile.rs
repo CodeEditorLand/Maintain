@@ -10,4 +10,5 @@
 //!   owns the shared contract.
 
 /// The authored Mountain tile registry.
-pub(crate) const Const:&str = "Element/Mountain/Configuration/Source/Tile.rs";
+pub(crate) const Const:&str =
+	"Element/Mountain/Configuration/Source/Tile/Registry/Tiles.rs";

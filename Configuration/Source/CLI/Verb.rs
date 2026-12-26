@@ -218,15 +218,15 @@ pub enum Enum {
 		DryRun:bool,
 	},
 
-	/// Generate the app icon set for one build variant from the one SVG source.
+	/// Generate the app icon set for one build variant from its Land-local SVG.
 	#[command(name = "Icon")]
 	Icon {
 		/// The shell or flavour to resolve, e.g. `Mountain` or `RustOnly`.
 		#[arg(long = "Variant", alias = "variant")]
 		Variant:Option<String>,
 
-		/// Flavour overlays (`RustOnly`, `NodeFirst`, `Full`, `Bundled`),
-		/// joined by `+`.
+		/// Flavour overlays (`RustOnly`, `NodeFirst`, `Full`, `Bundled`,
+		/// `Reactor`), joined by `+`.
 		#[arg(long = "Flavor", alias = "flavor")]
 		Flavor:Option<String>,
 

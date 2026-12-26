@@ -14,6 +14,7 @@ Text/
   Flavors.md.template            # Documentation/Manual/Flavors/README.md
   Shells.md.template             # Documentation/Manual/Shells/README.md
   Presets.md.template            # Documentation/Manual/Presets.md
+  Reactor.md.template            # Documentation/Manual/Reactor.md
   Profiles/<profile>.md.template # one page per route profile
   Flavors/<Flavor>.md.template   # one page per flavor, including Default
   Shells/<slug>.md.template      # one page per shell variant
@@ -24,7 +25,9 @@ A file is keyed by its path relative to this directory without the
 `Profiles/debug-bundled`. If a build has no file yet, `Defaults.rs` supplies the
 fallback layout so the build still generates. `Manual::Catalog` loads every file
 here at generation time, so adding a new profile/flavor/shell source needs no
-Rust change.
+Rust change. `Reactor.md.template` is the authored core reference; it is keyed
+as `Reactor` and rendered alongside the flavor page
+`Flavors/Reactor.md.template`.
 
 ## Syntax
 
@@ -138,22 +141,38 @@ not expanded recursively.
 | `ProfilesUsingShell`                     | Bulleted profiles using this shell       |
 | `Related`                                | Related pages and documentation links    |
 
+## Reactor and Proactor variables
+
+`Reactor.md.template` receives the common variables plus:
+
+| Variable               | Meaning                                                  |
+| ---------------------- | -------------------------------------------------------- |
+| `Lead`, `Summary`      | Generated introduction and resolved icon/overlay summary |
+| `ReactorAccent`        | Code-formatted accent of the Reactor icon                |
+| `ReactorOverlay`       | Code-formatted flavor overlay file (`.env.Land.Reactor`) |
+| `ReactorFlavorLink`    | Link to the generated Reactor flavor page                |
+| `ReactorIconLegend`    | Icon table for the Reactor identity                      |
+| `ReactorBuildCommands` | Feature-overlay and direct-Cargo opt-in build commands   |
+| `Related`              | Related manual pages and shared documentation links      |
+
 ## Index and category variables
 
 The index, category and preset pages receive the common variables plus the
 blocks they need:
 
-| Page       | Extra variables                                                                                                                                                                                                                                                                                                                                                                                        |
-| ---------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `Index`    | `Counts`, `DimensionsTable`, `DimensionsProse`, `QuickStart`, `QuickStartProse`, `IconLegendProse`, `IconLegendTable`, `ProfilesProse`, `ProfilesNote`, `ProfilesLink`, `ProfilesTable`, `FlavorsProse`, `FlavorsLink`, `FlavorsTable`, `ShellsProse`, `ShellsLink`, `ShellsTable`, `PresetsProse`, `PresetsLink`, `PresetsTable`, `PackagedBuildsProse`, `PackagedLayout`, `PackagedLaunch`, `Tables` |
-| `Profiles` | `Note`, `ProfilesTable`, `Tables`                                                                                                                                                                                                                                                                                                                                                                      |
-| `Flavors`  | `FlavorsTable`, `Tables`                                                                                                                                                                                                                                                                                                                                                                               |
-| `Shells`   | `ShellsTable`, `Tables`                                                                                                                                                                                                                                                                                                                                                                                |
-| `Presets`  | `PresetsTable`, `Tables`                                                                                                                                                                                                                                                                                                                                                                               |
+| Page       | Extra variables                                                                                                                                                                                                                                                                                                                                                                                                                         |
+| ---------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `Index`    | `Counts`, `DimensionsTable`, `DimensionsProse`, `ReactorSummary`, `ReactorLink`, `QuickStart`, `QuickStartProse`, `IconLegendProse`, `IconLegendTable`, `ProfilesProse`, `ProfilesNote`, `ProfilesLink`, `ProfilesTable`, `FlavorsProse`, `FlavorsLink`, `FlavorsTable`, `ShellsProse`, `ShellsLink`, `ShellsTable`, `PresetsProse`, `PresetsLink`, `PresetsTable`, `PackagedBuildsProse`, `PackagedLayout`, `PackagedLaunch`, `Tables` |
+| `Profiles` | `Note`, `ProfilesTable`, `Tables`                                                                                                                                                                                                                                                                                                                                                                                                       |
+| `Flavors`  | `FlavorsTable`, `Tables`                                                                                                                                                                                                                                                                                                                                                                                                                |
+| `Shells`   | `ShellsTable`, `Tables`                                                                                                                                                                                                                                                                                                                                                                                                                 |
+| `Presets`  | `PresetsTable`, `Tables`                                                                                                                                                                                                                                                                                                                                                                                                                |
 
 `Tables` on the index combines the dimensions, icon legend, profile, flavor,
 shell and preset tables. The individual table variables remain available when a
-template needs a specific one.
+template needs a specific one. The icon legend's Source column names the
+Land-local SVG each identity renders from; the Reactor identity uses
+`Element/Mountain/app-icon-reactor.svg`.
 
 ## Generation and checks
 

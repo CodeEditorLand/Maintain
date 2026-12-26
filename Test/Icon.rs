@@ -11,6 +11,17 @@ fn source() -> std::path::PathBuf {
 		.join("app-icon.svg")
 }
 
+fn reactor_source() -> std::path::PathBuf {
+	Path::new(env!("CARGO_MANIFEST_DIR"))
+		.join("..")
+		.join("Mountain")
+		.join("app-icon-reactor.svg")
+}
+
+fn root() -> std::path::PathBuf {
+	Path::new(env!("CARGO_MANIFEST_DIR")).join("../..")
+}
+
 #[test]
 fn flavours_select_distinct_icon_variants() {
 	let rust = Variant::Enum::Of_Flavors(&[String::from("RustOnly")]);
@@ -182,4 +193,168 @@ fn generation_is_deterministic_and_variant_specific() {
 	let _ = std::fs::remove_dir_all(&rust);
 
 	let _ = std::fs::remove_dir_all(&node);
+}
+
+#[test]
+fn reactor_flavours_and_features_select_the_reactor_icon() {
+	assert_eq!(
+		Variant::Enum::From_Key("Reactor"),
+		Some(Variant::Enum::Reactor)
+	);
+
+	assert_eq!(Variant::Enum::Reactor.Key(), "reactor");
+
+	assert_eq!(Variant::Enum::Reactor.Label(), "Reactor");
+
+	assert_eq!(Variant::Enum::Reactor.Accent(), "#06B6D4");
+
+	assert_eq!(Variant::Enum::Reactor.Source_File(), "app-icon-reactor.svg");
+
+	assert_eq!(
+		Variant::Enum::Of_Flavors(&[
+			String::from("Full"),
+			String::from("Reactor"),
+			String::from("Bundled"),
+		]),
+		Variant::Enum::Reactor
+	);
+
+	for features in [
+		"ReactorBackend",
+		"ReactorCommands",
+		"ReactorBuild",
+		"RestReactorBuild",
+		"ReactorBackend,DebugREPL",
+		"ReactorBestEffort + ReactorRpc",
+		"ProactorOperations",
+	] {
+		assert_eq!(
+			Variant::Enum::Of_Features(features),
+			Some(Variant::Enum::Reactor),
+			"{features} selects Reactor"
+		);
+	}
+
+	assert_eq!(
+		Variant::Enum::Of_Features("RouteWindow,DevLog"),
+		None,
+		"unrelated features do not select Reactor"
+	);
+
+	let mut environment = std::collections::HashMap::new();
+
+	environment
+		.insert(String::from("CargoFeatures"), String::from("ReactorBackend"));
+
+	environment.insert(String::from("IconVariant"), String::from("bundled"));
+
+	assert_eq!(
+		Variant::Enum::Of_Environment(&environment),
+		Variant::Enum::Reactor,
+		"Reactor features win over a tier or packaging icon"
+	);
+
+	environment.clear();
+
+	environment.insert(String::from("IconVariant"), String::from("Reactor"));
+
+	assert_eq!(
+		Variant::Enum::Of_Environment(&environment),
+		Variant::Enum::Reactor
+	);
+
+	environment.clear();
+
+	environment.insert(String::from("LAND_REACTOR_BUILD"), String::from("1"));
+
+	environment.insert(String::from("Pack"), String::from("workbench"));
+
+	assert_eq!(
+		Variant::Enum::Of_Environment(&environment),
+		Variant::Enum::Bundled,
+		"the cache/timing switch alone does not relabel the build"
+	);
+}
+
+#[test]
+fn reactor_svg_renders_the_reticle_and_mark_roles() {
+	let text =
+		std::fs::read_to_string(reactor_source()).expect("reactor icon source");
+
+	assert!(text.contains("data-icon-role=\"accent-stroke\""));
+
+	let svg = SVG::Render(&text, Variant::Enum::Reactor).expect("reactor SVG");
+
+	assert_eq!(text.matches("<path").count(), 3, "exactly three arcs");
+
+	assert_eq!(svg.matches("A440 440").count(), 3, "three radius-440 arcs");
+
+	assert_eq!(svg.matches("<path").count(), 3, "no straight crosshair lines");
+
+	assert!(!svg.contains("<line"));
+
+	assert!(!text.contains("scale(0.6)"), "rectangles keep template scale");
+
+	assert!(text.contains("matrix(-0.93358 0.358368 0 1 940 141)"));
+
+	assert!(text.contains("matrix(-0.93358 0.358368 0 1 1880 758.963)"));
+
+	assert!(svg.contains("stroke=\"#06B6D4\""));
+
+	assert!(svg.contains("fill=\"#06B6D4\""));
+
+	assert!(svg.contains("fill=\"#151515\""));
+
+	assert!(svg.contains("fill-opacity=\"0.21\""));
+
+	assert!(svg.contains("stroke-opacity=\"0.8\""));
+
+	assert!(!svg.contains("data-icon-role"));
+
+	assert!(Raster::Tree(&svg).is_ok());
+}
+
+#[test]
+fn reactor_generation_uses_the_reticle_source() {
+	let reactor = std::env::temp_dir()
+		.join(format!("land-icon-reactor-{}", std::process::id()));
+
+	let wrong_source = std::env::temp_dir()
+		.join(format!("land-icon-reactor-wrong-source-{}", std::process::id()));
+
+	let _ = std::fs::remove_dir_all(&reactor);
+
+	let _ = std::fs::remove_dir_all(&wrong_source);
+
+	let report = LibraryMaintain::Icon::Fn::Ensure(
+		&root(),
+		Variant::Enum::Reactor,
+		&reactor,
+		"Target/Icon/reactor",
+		Set::Mode::Write,
+	)
+	.expect("reactor set");
+
+	assert_eq!(report.Set.Tray, "Target/Icon/reactor/icon.png");
+
+	assert!(report.Changed.contains(&String::from("icon.png")));
+
+	Set::Generate(
+		&source(),
+		Variant::Enum::Reactor,
+		&wrong_source,
+		"Target/Icon/reactor",
+		Set::Mode::Write,
+	)
+	.expect("template source with reactor recipe");
+
+	assert_ne!(
+		std::fs::read(reactor.join("icon.png")).expect("reactor PNG"),
+		std::fs::read(wrong_source.join("icon.png")).expect("template PNG"),
+		"Ensure must render the reactor source, not the shared template"
+	);
+
+	let _ = std::fs::remove_dir_all(&reactor);
+
+	let _ = std::fs::remove_dir_all(&wrong_source);
 }

@@ -37,6 +37,8 @@ pub fn Fn(
 
 	Files.insert(PathBuf::from(Paths::Presets), Render::Presets(Catalog)?);
 
+	Files.insert(PathBuf::from(Paths::Reactor), Render::Reactor(Catalog)?);
+
 	Files.insert(PathBuf::from(Paths::JSON), JSON(Catalog)?);
 
 	for Profile in &Catalog.Profiles {

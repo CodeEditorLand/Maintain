@@ -1,10 +1,11 @@
 //! # Icon::SVG: render one SVG variant from the Land-local source
 
-/// Render the selected variant from the one SVG source.
+/// Render the selected variant from its Land-local SVG source.
 ///
 /// `data-icon-role="accent"` elements receive the variant's accent. An
 /// element carrying `data-icon-role="mark"` receives the variant's mark fill
-/// and fill-opacity. An
+/// and fill-opacity. An element carrying `data-icon-role="accent-stroke"`
+/// receives the variant's accent on its `stroke`. An
 /// element carrying `data-icon-when="Bundled"` is kept only when the variant
 /// matches; comma-separated values are ORed and a leading `!` negates.
 pub fn Render(
@@ -51,11 +52,15 @@ fn Render_Node(
 
 			let Accent = Role == Some("accent");
 
+			let Accent_Stroke = Role == Some("accent-stroke");
+
 			let Mark = Role == Some("mark");
 
 			let mut Has_Fill = false;
 
 			let mut Has_Opacity = false;
+
+			let mut Has_Stroke = false;
 
 			for Attribute in Node.attributes() {
 				let Name = Attribute.name();
@@ -70,6 +75,10 @@ fn Render_Node(
 					Value = Variant.Accent().to_string();
 
 					Has_Fill = true;
+				} else if Accent_Stroke && Name == "stroke" {
+					Value = Variant.Accent().to_string();
+
+					Has_Stroke = true;
 				} else if Mark && Name == "fill" {
 					Value = Variant.Mark_Fill().to_string();
 
@@ -93,6 +102,14 @@ fn Render_Node(
 
 			if Accent && !Has_Fill {
 				Out.push_str(" fill=\"");
+
+				Out.push_str(Variant.Accent());
+
+				Out.push('"');
+			}
+
+			if Accent_Stroke && !Has_Stroke {
+				Out.push_str(" stroke=\"");
 
 				Out.push_str(Variant.Accent());
 

@@ -3,7 +3,7 @@
 //! ## Contract
 //!
 //! - `Schema index`: declares `DispatchMatch`, `EffectClaims`,
-//!   `HandlerRegistry`, `InvokeCommand`, `Tile`, `TrackModel`,
+//!   `HandlerRegistry`, `InvokeCommand`, `RoutePresets`, `Tile`, `TrackModel`,
 //!   `TransportManifest`.
 //!
 //! ## Limits
@@ -21,6 +21,9 @@ pub mod HandlerRegistry;
 
 #[path = "Mountain/InvokeCommand.rs"]
 pub mod InvokeCommand;
+
+#[path = "Mountain/RoutePresets.rs"]
+pub mod RoutePresets;
 
 #[path = "Mountain/Tile.rs"]
 pub mod Tile;

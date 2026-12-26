@@ -1,15 +1,17 @@
-//! # Derive::Implementation::Parse::ArmLiterals: Every quoted string literal directly followed by `=>` or `|`.
+//! # Derive::Implementation::Parse::ArmLiterals: Every quoted string literal directly followed by `=>` or `|`, ignoring comments.
 //!
 //! ## Contract
 //!
-//! - `Fn`: Every quoted string literal directly followed by `=>` or `|`.
+//! - `Fn`: Every quoted string literal directly followed by `=>` or `|` in
+//!   code, ignoring line and block comments.
 //!
 //! ## Limits
 //!
 //! - One leaf of `Derive::Implementation::Parse`; the parent module owns the
 //!   shared contract.
 
-/// Every quoted string literal directly followed by `=>` or `|`.
+/// Every quoted string literal directly followed by `=>` or `|`, ignoring
+/// comments.
 pub(crate) fn Fn(Text:&str) -> BTreeSet<String> {
 	let Bytes = Text.as_bytes();
 
@@ -18,6 +20,50 @@ pub(crate) fn Fn(Text:&str) -> BTreeSet<String> {
 	let mut At = 0usize;
 
 	while At < Bytes.len() {
+		if Bytes[At] == b'/' && At + 1 < Bytes.len() {
+			match Bytes[At + 1] {
+				b'/' => {
+					At += 2;
+
+					while At < Bytes.len() && Bytes[At] != b'\n' {
+						At += 1;
+					}
+
+					continue;
+				},
+
+				b'*' => {
+					At += 2;
+
+					let mut Depth = 1usize;
+
+					while At < Bytes.len() && Depth > 0 {
+						if Bytes[At] == b'/'
+							&& At + 1 < Bytes.len()
+							&& Bytes[At + 1] == b'*'
+						{
+							Depth += 1;
+
+							At += 2;
+						} else if Bytes[At] == b'*'
+							&& At + 1 < Bytes.len()
+							&& Bytes[At + 1] == b'/'
+						{
+							Depth -= 1;
+
+							At += 2;
+						} else {
+							At += 1;
+						}
+					}
+
+					continue;
+				},
+
+				_ => {},
+			}
+		}
+
 		if Bytes[At] != b'"' {
 			At += 1;
 

@@ -10,4 +10,5 @@
 //!   the shared contract.
 
 /// The authored Wind route table.
-pub(crate) const Const:&str = "Element/Wind/Source/Configuration/Route.ts";
+pub(crate) const Const:&str =
+	"Element/Wind/Source/Configuration/Route/Value/RoutePresets.ts";

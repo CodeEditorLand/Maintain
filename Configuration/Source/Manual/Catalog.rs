@@ -214,6 +214,8 @@ pub fn Fn(LandRoot:&Path) -> Result<Catalog, String> {
 
 	Remember_Icon(&mut Icons, IconVariant::Default);
 
+	Remember_Icon(&mut Icons, IconVariant::Reactor);
+
 	Flavors.push(Flavor {
 		Name:String::from("Default"),
 
@@ -300,6 +302,8 @@ pub fn Fn(LandRoot:&Path) -> Result<Catalog, String> {
 
 				Accent:Variant.Accent().to_string(),
 
+				Source:format!("Element/Mountain/{}", Variant.Source_File()),
+
 				Variant,
 			}
 		})
@@ -319,7 +323,9 @@ pub fn Fn(LandRoot:&Path) -> Result<Catalog, String> {
 
 			"embedded" => 5,
 
-			_ => 6,
+			"reactor" => 6,
+
+			_ => 7,
 		}
 	});
 
@@ -386,6 +392,12 @@ fn Flavor_Summary(Name:&str) -> String {
 		"Bundled" => {
 			String::from(
 				"Packaging overlay: selects bundled workbench assets and boot; usually combined with a tier flavor.",
+			)
+		},
+
+		"Reactor" => {
+			String::from(
+				"Reactor/Proactor core overlay: enables Mountain's opt-in ReactorBackend umbrella; orthogonal to tier routing and packaging.",
 			)
 		},
 

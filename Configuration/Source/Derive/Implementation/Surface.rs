@@ -2,7 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - `Schema index`: declares `ManualTile`, `Mark`, `SurfaceFiles`, `Walk`.
+//! - `Schema index`: declares `ManualTile`, `Mark`, `Roots`, `SurfaceFiles`,
+//!   `Walk`.
 //!
 //! ## Limits
 //!
@@ -13,6 +14,9 @@ pub mod ManualTile;
 
 #[path = "Surface/Mark.rs"]
 pub mod Mark;
+
+#[path = "Surface/Roots.rs"]
+pub mod Roots;
 
 #[path = "Surface/SurfaceFiles.rs"]
 pub mod SurfaceFiles;

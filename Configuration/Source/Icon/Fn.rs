@@ -12,7 +12,8 @@ pub fn Ensure(
 
 	Mode:crate::Icon::Set::Mode,
 ) -> Result<crate::Icon::Set::Report, String> {
-	let Source = LandRoot.join("Element").join("Mountain").join("app-icon.svg");
+	let Source =
+		LandRoot.join("Element").join("Mountain").join(Variant.Source_File());
 
 	crate::Icon::Set::Generate(&Source, Variant, Output, Prefix, Mode)
 }

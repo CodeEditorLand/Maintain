@@ -12,7 +12,7 @@ fn Fn() {
 
 	assert_eq!(Model.Channels.len(), 266, "manifest channels");
 
-	assert_eq!(Model.Classified.len(), 717, "classified source rows");
+	assert_eq!(Model.Classified.len(), 3425, "classified source rows");
 
 	let Catalog =
 		Lookup::Catalog::New(Model.Entries.clone(), Model.Channels.clone())
