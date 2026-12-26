@@ -99,6 +99,19 @@ pub(crate) fn Fn(
 					Collapse(Identifier.name.as_str(), Selected, Known)
 				},
 
+				// A one-level qualified type name (`ns.Member`) is the member
+				// the namespace import exposes; the import closure resolves
+				// that member to its exported type under the member's name.
+				ast::TSTypeName::QualifiedName(Inner) => {
+					match &Inner.left {
+						ast::TSTypeName::IdentifierReference(_) => {
+							Collapse(Inner.right.name.as_str(), Selected, Known)
+						},
+
+						_ => "Unsupported".to_string(),
+					}
+				},
+
 				_ => "Unsupported".to_string(),
 			}
 		},

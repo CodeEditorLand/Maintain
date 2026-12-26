@@ -190,3 +190,40 @@ fn RunningWatcherInvokesCallbackAndStops() {
 		"the watcher invokes its callback when a watched file changes"
 	);
 }
+
+/// Attaching publishes a change generation and refreshes the reload signal.
+#[test]
+fn AttachPublishesChangeGeneration() {
+	let Scratch = Temp::New("generation");
+
+	std::fs::create_dir_all(Scratch.Root.join(".config/land")).expect("mkdir");
+
+	let Profile = Scratch.Root.join(".config/land/profiles.toml");
+
+	std::fs::write(&Profile, "a").expect("write");
+
+	let Generation = Attach(&Scratch.Root).expect("watcher attaches");
+
+	assert_eq!(Generation.load(Ordering::SeqCst), 0);
+
+	// Let the detached watcher take its baseline snapshot.
+	std::thread::sleep(Duration::from_millis(100));
+
+	std::fs::write(&Profile, "a longer changed body").expect("write");
+
+	let Deadline = Instant::now() + Duration::from_secs(5);
+
+	while Generation.load(Ordering::SeqCst) == 0 && Instant::now() < Deadline {
+		std::thread::sleep(Duration::from_millis(20));
+	}
+
+	assert!(
+		Generation.load(Ordering::SeqCst) >= 1,
+		"a watched change increments the generation"
+	);
+
+	assert!(
+		Scratch.Root.join("Target/Run/reload.signal").exists(),
+		"the reload signal is refreshed"
+	);
+}

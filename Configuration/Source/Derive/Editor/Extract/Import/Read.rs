@@ -14,7 +14,9 @@
 /// Only named imports are reported: a default or namespace import names no
 /// type this producer could project, and guessing that the module's single
 /// class is the default export would be exactly the kind of assumption the
-/// refusal table exists to avoid.
+/// refusal table exists to avoid. `ReadBindings` reports every binding kind,
+/// and `Usage` reports the members a namespace binding actually reads, for a
+/// caller that resolves the export data before projecting.
 ///
 /// # Errors
 ///

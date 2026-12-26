@@ -35,12 +35,18 @@
 //!   (mechanism: `Run::Values::Environment::Switch::Apply::Fn`).
 //! - `MUST` start Maintain's own polling watcher over the existing
 //!   configuration inputs when `HotReload` or `Watch` is enabled, refreshing
-//!   `Target/Run/reload.signal` on a change (mechanism:
-//!   `Launch::Watcher::Attach::Fn`).
+//!   `Target/Run/reload.signal` on a change and restarting the development
+//!   child on the debounced change generation (mechanism:
+//!   `Launch::Watcher::Attach::Fn` and `Runtime::Command::Supervise::Fn`).
+//! - `MUST` keep the plain wait when neither switch is enabled: no watcher is
+//!   attached and no supervisor is started (mechanism: the `Reload` `Option` in
+//!   `Fn` and the `None` arm of `Launch::Execute::Fn`).
 //!
 //! ## Limits
 //!
-//! - Does not time out or kill the child; it waits for the child to exit.
+//! - Does not time out or kill the child on its own; it waits for the child to
+//!   exit. A detected configuration change restarts it under the bounded
+//!   supervision policy while `HotReload` or `Watch` is enabled.
 //! - Does not validate the environment itself;
 //!   `Run::Values::Environment::Merge::Validate` owns the messages and any
 //!   message stops the run.
@@ -221,18 +227,25 @@ pub fn Fn(Argument:&Argument) -> Type<()> {
 	}
 
 	// The child receives `HOT_RELOAD`, `WATCH` and `LIVE_RELOAD_PORT`; Maintain
-	// itself also watches the configuration inputs that shape the child and
-	// refreshes the reload signal file when one changes, so the developer and
-	// external dev tooling can tell the run must be restarted to apply it.
-	if Config.HotReload || Config.Watch {
-		crate::Run::Lifecycle::Process::Orchestrate::Launch::Watcher::Attach(
-			&LandRoot,
-		)?;
-	}
+	// itself also watches the configuration inputs that shape the child,
+	// refreshes the reload signal file when one changes, and restarts the
+	// development child on the debounced change generation. When neither
+	// switch is enabled no watcher is attached and the child is waited on
+	// exactly as before.
+	let Reload = match Config.HotReload || Config.Watch {
+		true => Some(
+			crate::Run::Lifecycle::Process::Orchestrate::Launch::Watcher::Attach(
+				&LandRoot,
+			)?,
+		),
+
+		false => None,
+	};
 
 	crate::Run::Lifecycle::Process::Orchestrate::Launch::Execute::Fn(
 		&Command,
 		&EnvironmentVariables,
+		Reload.as_ref(),
 	)
 }
 

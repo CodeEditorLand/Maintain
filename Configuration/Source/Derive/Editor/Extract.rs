@@ -26,12 +26,14 @@
 //!
 //! ## Limits
 //!
-//! - Does not project a class that is not exported: only `export` declarations
-//!   are read for classes, enums and services.
+//! - Does not project a class that is not exported: `export` declarations are
+//!   read for classes, enums and services, together with a local class or enum
+//!   that an out-of-line `export default Name` or `export { Name }` exports.
 //! - Does not project inherited operations' bodies: an inherited instance
 //!   operation is a forwarder with `Body:None` and `Delegate:Some(Base)`.
-//! - Does not resolve a named or generic type annotation; it returns the name
-//!   as written, and an unknown annotation becomes `Unsupported`.
+//! - Does not resolve a generic type annotation; a named annotation is returned
+//!   as written, a one-level qualified name (`ns.Member`) projects as its
+//!   member name, and an unknown annotation becomes `Unsupported`.
 //! - Does not map a constructor body: constructor parameter properties become
 //!   fields and construction belongs to the consumer.
 //! - Leaves `SourceIdentity::Dependency` empty.

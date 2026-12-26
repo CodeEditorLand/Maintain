@@ -5,10 +5,13 @@
 //! - `Fn(Name, Config, EnvironmentVariables, RunArgs) -> Type<()>`: publish the
 //!   provider globals, resolve the debug/dev command with its Tauri override,
 //!   attach the polling watcher when hot reload or watch mode is enabled, and
-//!   stream the child to exit.
+//!   stream the child to exit, restarting it on the debounced change generation
+//!   through `Runtime::Command::Stream::Supervised`.
 //! - `MUST` refresh `Target/Run/reload.signal` through
 //!   `Run::Lifecycle::Process::Orchestrate::Launch::Watcher::Attach::Fn` when a
 //!   watched configuration input changes.
+//! - `MUST` keep the plain `Runtime::Command::Stream::Fn` when neither hot
+//!   reload nor watch mode is enabled (mechanism: the `None` arm of `Reload`).
 
 /// Start the development command with the resolved environment.
 pub(crate) fn Fn(
@@ -79,21 +82,26 @@ pub(crate) fn Fn(
 	}
 
 	// The switches reach the child through its environment; Maintain also
-	// watches the configuration inputs itself when either is enabled and
-	// refreshes the reload signal file on a change, exactly as the standalone
-	// run does.
-	if crate::Run::Values::Environment::Switch::HotReload::Fn(
+	// watches the configuration inputs itself when either is enabled,
+	// refreshes the reload signal file on a change and restarts the child on
+	// the debounced change generation, exactly as the standalone run does.
+	// When neither switch is enabled no watcher or supervisor is used.
+	let Reload = match crate::Run::Values::Environment::Switch::HotReload::Fn(
 		&EnvironmentVariables,
 	) || crate::Run::Values::Environment::Switch::Watch::Fn(
 		&EnvironmentVariables,
 	) {
-		crate::Run::Lifecycle::Process::Orchestrate::Launch::Watcher::Attach(
-			&LandRoot,
-		)
-		.map_err(|Cause| {
-			Enum::Refused(format!("hot-reload watcher: {Cause}"))
-		})?;
-	}
+		true => Some(
+			crate::Run::Lifecycle::Process::Orchestrate::Launch::Watcher::Attach(
+				&LandRoot,
+			)
+			.map_err(|Cause| {
+				Enum::Refused(format!("hot-reload watcher: {Cause}"))
+			})?,
+		),
+
+		false => None,
+	};
 
 	println!("Executing: {}", CommandArgs.join(" "));
 
@@ -126,12 +134,29 @@ pub(crate) fn Fn(
 	// Mark that the environment was merged.
 	SeamEnvironment.push(("MAINTAIN_RUN_MODE", "true"));
 
-	let Code = Stream::Fn(
-		ShellCommand.as_str(),
-		&SeamArgs,
-		&SeamCwd,
-		&SeamEnvironment,
-	)
+	let Code = match &Reload {
+		Some(Generation) => {
+			let Policy = crate::Runtime::Command::Supervise::Policy::Fn();
+
+			Stream::Supervised(
+				ShellCommand.as_str(),
+				&SeamArgs,
+				&SeamCwd,
+				&SeamEnvironment,
+				Generation.as_ref(),
+				&Policy,
+			)
+		},
+
+		None => {
+			Stream::Fn(
+				ShellCommand.as_str(),
+				&SeamArgs,
+				&SeamCwd,
+				&SeamEnvironment,
+			)
+		},
+	}
 	.map_err(|Cause| {
 		Enum::Command(format!(
 			"Failed to execute run command ({}): {}",

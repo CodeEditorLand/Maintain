@@ -11,6 +11,10 @@
 //! - `MUST` carry only the dependency types the demanded type actually names,
 //!   transitively (`Derive::Run::Analyse::Closure`), and record every
 //!   dependency's provenance in `SourceIdentity::Dependency`.
+//! - `MUST` skip the demanded type when the demanded module reappears in its
+//!   own closure through an import cycle: the demanded type is projected once,
+//!   after every dependency, with the complete `Known` set (mechanism: the
+//!   `Each.Path == Locator && Name == Symbol` guard in the loop).
 //! - `MUST` stamp the same four fingerprints per carried type as
 //!   `Derive::Run::Entry::Fn`, so a consumer can scope invalidation.
 //!
@@ -66,6 +70,15 @@ pub(in crate::Query::Demand) fn Fn(
 
 	for Each in &Dependencies {
 		for Name in &Each.Names {
+			// A cycle can bring the demanded module back into its own
+			// closure. Its demanded type is projected below, once, with the
+			// complete `Known` set; projecting it again as a dependency would
+			// leave two types with the demanded name and make the reply look
+			// ambiguous. The module's other imported types still project here.
+			if Each.Path == Locator && Name.as_str() == Symbol.as_str() {
+				continue;
+			}
+
 			let Dep = match Extract::Projection::Fn::Fn(
 				&Extract::Contract::Request::Struct {
 					Known:&Known,

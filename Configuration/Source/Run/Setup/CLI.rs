@@ -23,8 +23,11 @@
 //! - `MUST` stop before the child process when `DryRun` is true.
 //! - `MUST` start Maintain's own polling watcher over the existing
 //!   configuration inputs when the resolved environment enables hot reload or
-//!   watch mode, refreshing `Target/Run/reload.signal` on a change (mechanism:
-//!   `Run::Lifecycle::Process::Orchestrate::Launch::Watcher::Attach::Fn`).
+//!   watch mode, refreshing `Target/Run/reload.signal` on a change and
+//!   restarting the development child on the debounced change generation
+//!   (mechanism:
+//!   `Run::Lifecycle::Process::Orchestrate::Launch::Watcher::Attach::Fn` and
+//!   `Runtime::Command::Stream::Supervised`).
 //! - `MUST` pass `--HotReload`, `--Watch` and `--LiveReloadPort` to the child
 //!   as `HOT_RELOAD`, `WATCH` and `LIVE_RELOAD_PORT`, overriding template,
 //!   shell, profile and `--Env` layers (mechanism:

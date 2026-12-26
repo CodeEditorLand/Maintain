@@ -8,9 +8,10 @@
 //! - `Session::Struct::Read(&self, Locator) -> Result::Type<String>`: reads one
 //!   pinned blob under `src/` ending in `.ts`.
 //! - `Session::Struct::Evaluate(&self, Request, Name) -> Result::Type<Reply>`:
-//!   answers one named demand by lowering its type and its relative class
-//!   import closure through `Derive::Editor::Extract::Projection::Fn::Fn`
-//!   inside a tracked Salsa function.
+//!   answers one named demand by lowering its type and its class import closure
+//!   (named, default, namespace and re-exported) through
+//!   `Derive::Editor::Extract::Projection::Fn::Fn` inside a tracked Salsa
+//!   function.
 //! - `Load::Fn(Path) -> Result::Type<Request>`: reads a `Require` TOML document
 //!   from disk.
 //! - `MUST` run lowering inside a tracked Salsa function so a second demand
@@ -31,9 +32,12 @@
 //!
 //! ## Limits
 //!
-//! - Resolves relative imports of exported classes only; a package import and
-//!   an imported interface, constant or function name no projectable type and
-//!   are skipped, and a cycle is broken at the first active module.
+//! - Resolves exported classes and enums through relative imports and bare
+//!   specifiers that name an existing pinned blob below `src/`; an external
+//!   package, an imported interface, constant or function, and a local alias
+//!   that renames a type are skipped. A cycle is broken at the first active
+//!   module for ordering while back-edge names are still merged into the active
+//!   module's dependency.
 //! - Does not qualify the lowering; the reply's status is `Candidate`.
 //! - Does not accept a revision from the Element's own query; the root and pin
 //!   come from trusted construction configuration.

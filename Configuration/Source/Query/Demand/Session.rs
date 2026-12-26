@@ -10,8 +10,9 @@
 //! - `Read::Fn(&self, Locator) -> Result::Type<String>`: reads one pinned blob
 //!   under `src/` ending in `.ts`.
 //! - `Imported::Fn(&self, Locator, Text) -> Result::Type<Vec<Dependency>>`:
-//!   resolves the relative class imports of one pinned module at the same
-//!   revision, dependencies first.
+//!   resolves the class imports of one pinned module at the same revision,
+//!   dependencies first, including default, namespace and re-exported types and
+//!   types reachable only through an import cycle.
 //! - `Evaluate::Fn(&self, Request, Name) -> Result::Type<Reply>`: answers one
 //!   named demand by lowering its type and import closure through
 //!   `Derive::Editor::Extract::Projection::Fn::Fn` inside a tracked Salsa
@@ -19,8 +20,10 @@
 //!
 //! ## Limits
 //!
-//! - Resolves relative imports of exported classes only; a package import and
-//!   an imported interface, constant or function are skipped.
+//! - Resolves exported classes and enums through relative imports and bare
+//!   specifiers that name an existing pinned blob below `src/`; an external
+//!   package, an imported interface, constant or function, and a local alias
+//!   that renames a type are skipped.
 //! - Does not qualify the lowering; the reply's status is `Candidate`.
 //!
 //! Schema index: `Session` declares its struct and its four method leaves.

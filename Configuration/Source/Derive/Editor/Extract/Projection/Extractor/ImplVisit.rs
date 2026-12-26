@@ -20,6 +20,17 @@ impl crate::Derive::Editor::Parse::Visit::Trait<Found> for Struct<'_> {
 
 		let mut Note:Vec<String> = Vec::new();
 
+		// Classes and enums declared without an `export` keyword, and the
+		// identifier an `export default Identifier;` names, so an out-of-line
+		// default or named export still selects the declaration it exports.
+		let mut LocalClass:BBTreeMap<String, &ast::Class<'_>> =
+			BBTreeMap::new();
+
+		let mut LocalEnum:BBTreeMap<String, &ast::TSEnumDeclaration<'_>> =
+			BBTreeMap::new();
+
+		let mut Default:Option<String> = None;
+
 		for Each in &Program.body {
 			match Each {
 				ast::Statement::ExportDeclaration(Export) => {
@@ -124,7 +135,132 @@ impl crate::Derive::Editor::Parse::Visit::Trait<Found> for Struct<'_> {
 					}
 				},
 
+				ast::Statement::ClassDeclaration(Declaration) => {
+					if let Some(Identifier) = &Declaration.id {
+						LocalClass.insert(
+							Identifier.name.as_str().to_string(),
+							&**Declaration,
+						);
+					}
+				},
+
+				ast::Statement::TSEnumDeclaration(Declaration) => {
+					LocalEnum.insert(
+						Declaration.id.name.as_str().to_string(),
+						&**Declaration,
+					);
+				},
+
+				ast::Statement::ExportDefaultDeclaration(Export) => {
+					match &Export.declaration {
+						ast::ExportDefaultDeclarationKind::ClassDeclaration(
+							Declaration,
+						) => {
+							let Name = match &Declaration.id {
+								Some(Identifier) => {
+									Identifier.name.as_str().to_string()
+								},
+
+								None => String::new(),
+							};
+
+							match Name == self.Type {
+								true => {
+									Class = Some(&**Declaration);
+								},
+
+								false => {
+									Note.push(format!(
+										"class `{Name}` is outside the \
+										 selected scope and was not projected"
+									))
+								},
+							}
+						},
+
+						ast::ExportDefaultDeclarationKind::Identifier(
+							Identifier,
+						) => {
+							Default =
+								Some(Identifier.name.as_str().to_string());
+						},
+
+						_ => {},
+					}
+				},
+
+				ast::Statement::ExportNamedDeclaration(Export) => {
+					for Specifier in &Export.specifiers {
+						let Exported = match &Specifier.exported {
+							ast::ModuleExportName::IdentifierName(
+								Identifier,
+							) => Identifier.name.as_str(),
+
+							ast::ModuleExportName::IdentifierReference(
+								Identifier,
+							) => Identifier.name.as_str(),
+
+							ast::ModuleExportName::StringLiteral(Literal) => {
+								match Literal.value.as_str() {
+									Some(It) => It,
+
+									None => continue,
+								}
+							},
+						};
+
+						let Local = match &Specifier.local {
+							ast::ModuleExportName::IdentifierName(
+								Identifier,
+							) => Identifier.name.as_str(),
+
+							ast::ModuleExportName::IdentifierReference(
+								Identifier,
+							) => Identifier.name.as_str(),
+
+							ast::ModuleExportName::StringLiteral(Literal) => {
+								match Literal.value.as_str() {
+									Some(It) => It,
+
+									None => continue,
+								}
+							},
+						};
+
+						// `export { Name }` exports `Name`; `export { Name as
+						// default }` exports `Name` as the default, so both
+						// select the declaration `Name`.
+						if Exported != self.Type
+							&& !(Exported == "default" && Local == self.Type)
+						{
+							continue;
+						}
+
+						if let Some(Found) = LocalClass.get(Local) {
+							Class = Some(*Found);
+						}
+
+						if let Some(Found) = LocalEnum.get(Local) {
+							Enum = Some(*Found);
+						}
+					}
+				},
+
 				_ => {},
+			}
+		}
+
+		// A default export written out of line (`export default Name;`) selects
+		// the locally declared class or enum it names.
+		if Class.is_none() && Enum.is_none() {
+			if let Some(Name) = &Default {
+				if Name.as_str() == self.Type {
+					if let Some(Found) = LocalClass.get(Name.as_str()) {
+						Class = Some(*Found);
+					} else if let Some(Found) = LocalEnum.get(Name.as_str()) {
+						Enum = Some(*Found);
+					}
+				}
 			}
 		}
 

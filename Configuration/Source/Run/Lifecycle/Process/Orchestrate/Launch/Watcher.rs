@@ -8,9 +8,11 @@
 //! - `Start(WatchDirs, Callback, Period) -> Type<Handle::Struct>`: the same
 //!   watcher with an explicit period and a handle whose `Stop` joins the
 //!   thread.
-//! - `Attach(Root) -> Type<()>`: attach the run's watcher to the configuration
-//!   inputs that shape the development child and refresh
-//!   `Target/Run/reload.signal` when one of them changes.
+//! - `Attach(Root) -> Type<Generation>`: attach the run's watcher to the
+//!   configuration inputs that shape the development child, refresh
+//!   `Target/Run/reload.signal` when one of them changes, and return the shared
+//!   change generation the callback increments once per detected batch so a
+//!   supervisor can restart the child on the same signal.
 //! - `Candidates(Root) -> Vec<String>`: the configuration paths that exist
 //!   under `Root` and are watched: `.vscode/land-config.json` and the authored
 //!   plus generated `.config/land` directory.
@@ -31,6 +33,8 @@
 //!   watcher itself.
 //! - `Fn` and `Attach` detach the watcher thread; it lives until the process
 //!   exits. Use `Start` when the watcher must be stopped explicitly.
+//! - The generation counts detected batches, not files: one batch of several
+//!   changed files increments it once.
 //!
 //! Because: a Run with hot reload or watch mode enabled should observe its
 //! configuration inputs instead of only forwarding `HOT_RELOAD`, `WATCH` and
@@ -47,6 +51,9 @@ pub mod Skip;
 pub mod Snapshot;
 
 pub mod Stamp;
+
+/// The shared change generation a watcher increments for every detected batch.
+pub(crate) type Generation = Arc<AtomicU64>;
 
 /// Start a background watcher over `WatchDirs` with the default period.
 ///
@@ -121,15 +128,21 @@ pub(crate) fn Start(
 ///
 /// A detected change refreshes `Target/Run/reload.signal` with a timestamp so
 /// external dev tooling, and the log note the watcher prints, can tell that
-/// the run must be restarted to apply the changed configuration.
+/// the run must be restarted to apply the changed configuration. The returned
+/// generation is incremented after the signal is written, so a supervisor
+/// that observes the new value restarts against the refreshed signal.
 ///
 /// # Errors
 ///
 /// Returns `Enum::ProcessStart` when the watcher thread cannot be spawned.
-pub(crate) fn Attach(Root:&std::path::Path) -> Type<()> {
+pub(crate) fn Attach(Root:&std::path::Path) -> Type<Generation> {
 	let Dirs = Candidates(Root);
 
 	let Signal = Root.join("Target/Run/reload.signal");
+
+	let Counter:Generation = Arc::new(AtomicU64::new(0));
+
+	let Shared = Arc::clone(&Counter);
 
 	Fn(&Dirs, move || {
 		if let Some(Parent) = Signal.parent() {
@@ -142,7 +155,11 @@ pub(crate) fn Attach(Root:&std::path::Path) -> Type<()> {
 			.unwrap_or(0);
 
 		let _ = std::fs::write(&Signal, format!("reload {Stamp}\n"));
-	})
+
+		Shared.fetch_add(1, Ordering::SeqCst);
+	})?;
+
+	Ok(Counter)
 }
 
 /// The configuration paths under `Root` that exist and should be watched.
@@ -230,7 +247,7 @@ mod Tests {
 use std::{
 	sync::{
 		Arc,
-		atomic::{AtomicBool, Ordering},
+		atomic::{AtomicBool, AtomicU64, Ordering},
 	},
 	time::Instant,
 };

@@ -1,0 +1,108 @@
+//! # Runtime::Command::Supervise::Decision: the debounced restart decision
+//!
+//! ## Contract
+//!
+//! - `Action`: what the supervisor should do at one poll boundary: `Wait`,
+//!   `Restart` or `Exhausted`.
+//! - `Struct::New(Policy, Seen)`: starts from an already-observed generation
+//!   with no pending change.
+//! - `Struct::Observe(Generation, Now) -> Action`: records a generation change
+//!   as a pending change, waits for the debounce quiet period, enforces the
+//!   cooldown between restarts and the restart budget, and returns `Restart` at
+//!   most once per change batch.
+//!
+//! ## Limits
+//!
+//! - Pure decision state: performs no I/O and spawns or stops nothing.
+//! - A new generation during the debounce resets the quiet period; a new
+//!   generation during the cooldown waits for the cooldown to pass.
+
+/// What the supervisor should do at one poll boundary.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Action {
+	/// Nothing to restart yet.
+	Wait,
+
+	/// Stop the current child and spawn a replacement now.
+	Restart,
+
+	/// The restart budget is spent; keep the current child.
+	Exhausted,
+}
+
+/// The debounced restart state of one supervised child.
+pub struct Struct {
+	/// The bounds and timing this state enforces.
+	Policy:super::Policy::Struct,
+
+	/// The last observed change generation.
+	Seen:u64,
+
+	/// When the latest generation change was observed, while a batch is
+	/// waiting out its debounce.
+	Pending:Option<Instant>,
+
+	/// How many restarts have been decided so far.
+	Restarts:usize,
+
+	/// When the last restart was decided.
+	LastRestart:Option<Instant>,
+}
+
+impl Struct {
+	/// Start from an already-observed generation with no pending change.
+	pub fn New(Policy:&super::Policy::Struct, Seen:u64) -> Self {
+		Self {
+			Policy:Policy.clone(),
+
+			Seen,
+
+			Pending:None,
+
+			Restarts:0,
+
+			LastRestart:None,
+		}
+	}
+
+	/// Observe one generation at one instant and decide what to do.
+	pub fn Observe(&mut self, Generation:u64, Now:Instant) -> Action {
+		if Generation != self.Seen {
+			self.Seen = Generation;
+
+			self.Pending = Some(Now);
+		}
+
+		let PendingAt = match self.Pending {
+			Some(It) => It,
+
+			None => return Action::Wait,
+		};
+
+		if Now.saturating_duration_since(PendingAt) < self.Policy.Debounce {
+			return Action::Wait;
+		}
+
+		if let Some(Last) = self.LastRestart {
+			if Now.saturating_duration_since(Last) < self.Policy.Cooldown {
+				return Action::Wait;
+			}
+		}
+
+		if self.Restarts >= self.Policy.MaxRestarts {
+			self.Pending = None;
+
+			return Action::Exhausted;
+		}
+
+		self.Restarts += 1;
+
+		self.LastRestart = Some(Now);
+
+		self.Pending = None;
+
+		Action::Restart
+	}
+}
+
+use std::time::Instant;
