@@ -16,6 +16,8 @@ Use Reactor when you want the opt-in Rust execution core compiled into the build
 
 This flavor uses the **{{IconLabel}}** icon (`{{IconKey}}`). It is the default for {{DefaultShellsCount}} shell entries and is included in the shell default of {{ProfilesCount}} profile entries. The overlay and resolved environment tables below show exactly what changes. The dedicated [Reactor and Proactor cores](../Reactor.md) page explains both execution roles, the Cargo gates, and the icon source.
 
+{{ReactorCompatibility}}
+
 {{Tables}}
 
 ## How to select it

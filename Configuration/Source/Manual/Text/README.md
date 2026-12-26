@@ -114,6 +114,7 @@ not expanded recursively.
 | `Tables`                              | Overlay values and routing tiers                  |
 | `SelectCommands`, `SelectNote`        | Selection commands and exclusivity note           |
 | `OperatingBehavior`                   | Generated operating-behavior prose                |
+| `ReactorCompatibility`                | How the Reactor feature overlay composes with it  |
 | `DefaultShellList`                    | Bulleted shells that default to this flavor       |
 | `ProfilesUsingFlavor`                 | Bulleted profiles whose shell default includes it |
 | `Related`                             | Related pages and documentation links             |
@@ -145,15 +146,16 @@ not expanded recursively.
 
 `Reactor.md.template` receives the common variables plus:
 
-| Variable               | Meaning                                                  |
-| ---------------------- | -------------------------------------------------------- |
-| `Lead`, `Summary`      | Generated introduction and resolved icon/overlay summary |
-| `ReactorAccent`        | Code-formatted accent of the Reactor icon                |
-| `ReactorOverlay`       | Code-formatted flavor overlay file (`.env.Land.Reactor`) |
-| `ReactorFlavorLink`    | Link to the generated Reactor flavor page                |
-| `ReactorIconLegend`    | Icon table for the Reactor identity                      |
-| `ReactorBuildCommands` | Feature-overlay and direct-Cargo opt-in build commands   |
-| `Related`              | Related manual pages and shared documentation links      |
+| Variable                    | Meaning                                                   |
+| --------------------------- | --------------------------------------------------------- |
+| `Lead`, `Summary`           | Generated introduction and resolved icon/overlay summary  |
+| `ReactorAccent`             | Code-formatted accent of the Reactor icon                 |
+| `ReactorOverlay`            | Code-formatted flavor overlay file (`.env.Land.Reactor`)  |
+| `ReactorFlavorLink`         | Link to the generated Reactor flavor page                 |
+| `ReactorIconLegend`         | Icon table for the Reactor identity                       |
+| `ReactorCompatibilityTable` | Reactor-enabled selection and resolved icon per base variant |
+| `ReactorBuildCommands`      | Feature-overlay and direct-Cargo opt-in build commands    |
+| `Related`                   | Related manual pages and shared documentation links       |
 
 ## Index and category variables
 

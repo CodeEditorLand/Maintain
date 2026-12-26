@@ -287,11 +287,31 @@ fn reactor_svg_renders_the_reticle_and_mark_roles() {
 
 	assert_eq!(text.matches("<path").count(), 3, "exactly three arcs");
 
-	assert_eq!(svg.matches("A440 440").count(), 3, "three radius-440 arcs");
+	assert_eq!(svg.matches("A720 720").count(), 3, "three radius-720 arcs");
 
 	assert_eq!(svg.matches("<path").count(), 3, "no straight crosshair lines");
 
 	assert!(!svg.contains("<line"));
+
+	assert!(
+		text.find("data-icon-role=\"accent-stroke\"")
+			< text.find("data-icon-role=\"accent\"")
+	);
+
+	assert!(svg.contains("mask=\"url(#reactor-outline)\""));
+
+	assert_eq!(
+		text.matches(
+			"x=\"-56\" y=\"-56\" width=\"1117.28\" height=\"732.771\" rx=\"147.3889\""
+		)
+		.count(),
+		2,
+		"both rectangles knock out a 56-unit outline clearance"
+	);
+
+	assert!(svg.contains("stroke-linecap=\"butt\""));
+
+	assert!(!svg.contains("stroke-linecap=\"round\""));
 
 	assert!(!text.contains("scale(0.6)"), "rectangles keep template scale");
 
@@ -312,6 +332,101 @@ fn reactor_svg_renders_the_reticle_and_mark_roles() {
 	assert!(!svg.contains("data-icon-role"));
 
 	assert!(Raster::Tree(&svg).is_ok());
+}
+
+#[test]
+fn reactor_composes_with_every_base_variant() {
+	let flavors = |names:&[&str]| -> Vec<String> {
+		names.iter().map(|each| (*each).to_string()).collect()
+	};
+
+	for combo in [
+		&["Reactor"][..],
+		&["RustOnly", "Reactor"][..],
+		&["NodeFirst", "Reactor"][..],
+		&["Full", "Reactor"][..],
+		&["Bundled", "Reactor"][..],
+		&["RustOnly", "Bundled", "Reactor"][..],
+		&["Full", "Reactor", "Bundled"][..],
+	] {
+		assert_eq!(
+			Variant::Enum::Of_Flavors(&flavors(combo)),
+			Variant::Enum::Reactor,
+			"{combo:?} resolves Reactor"
+		);
+	}
+
+	assert_eq!(
+		Variant::Enum::Of_Flavors(&flavors(&[])),
+		Variant::Enum::Default
+	);
+
+	assert_eq!(
+		Variant::Enum::Of_Flavors(&flavors(&["RustOnly"])),
+		Variant::Enum::RustOnly
+	);
+
+	assert_eq!(
+		Variant::Enum::Of_Flavors(&flavors(&["NodeFirst"])),
+		Variant::Enum::NodeFirst
+	);
+
+	assert_eq!(
+		Variant::Enum::Of_Flavors(&flavors(&["Full"])),
+		Variant::Enum::Full
+	);
+
+	assert_eq!(
+		Variant::Enum::Of_Flavors(&flavors(&["Full", "Bundled"])),
+		Variant::Enum::Bundled
+	);
+
+	let mut environment = std::collections::HashMap::new();
+
+	for (key, value) in [
+		("LandPreset", "Embedded"),
+		("LandPreset", "Minimal"),
+		("Pack", "workbench"),
+		("Variant", "Bundled/Workbench"),
+		("Variant", "Node"),
+		("Variant", "Browser"),
+		("Variant", "Electron"),
+		("Variant", "Mountain"),
+	] {
+		environment.clear();
+
+		environment.insert(key.to_string(), value.to_string());
+
+		environment.insert(
+			String::from("CargoFeatures"),
+			String::from("ReactorBackend"),
+		);
+
+		assert_eq!(
+			Variant::Enum::Of_Environment(&environment),
+			Variant::Enum::Reactor,
+			"{key}={value} with Reactor features resolves Reactor"
+		);
+	}
+
+	for key in
+		["default", "rustonly", "nodefirst", "full", "bundled", "embedded"]
+	{
+		environment.clear();
+
+		environment.insert(String::from("IconVariant"), key.to_string());
+
+		environment.insert(
+			String::from("CargoFeatures"),
+			String::from("ReactorCommands"),
+		);
+
+		assert_eq!(
+			Variant::Enum::Of_Environment(&environment),
+			Variant::Enum::Reactor,
+			"IconVariant={key} with a Reactor gate still resolves Reactor"
+		);
+	}
 }
 
 #[test]

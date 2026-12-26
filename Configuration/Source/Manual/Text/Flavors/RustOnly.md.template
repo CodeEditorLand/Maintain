@@ -16,6 +16,8 @@ Use RustOnly when every routable subsystem should stay in [Mountain][Mountain]â€
 
 This flavor uses the **{{IconLabel}}** icon (`{{IconKey}}`). It is the default for {{DefaultShellsCount}} shell entries and is included in the shell default of {{ProfilesCount}} profile entries. The overlay and resolved tier tables below show exactly what changes.
 
+{{ReactorCompatibility}}
+
 {{Tables}}
 
 ## How to select it

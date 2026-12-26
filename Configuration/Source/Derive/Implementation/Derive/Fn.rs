@@ -862,7 +862,7 @@ pub fn Fn(LandRoot:&Path, InFlight:&[Flight]) -> Result<Ledger, String> {
 
 	let VineRouteText = Read(LandRoot, VineRoute)?;
 
-	let VineRoutes = Section(&VineRouteText, "pub const ROUTES")
+	let VineRoutes = Section(&VineRouteText, "pub const Const")
 		.map(|Each| CountLines(Each, "\t(\""))
 		.unwrap_or(0);
 
@@ -874,7 +874,7 @@ pub fn Fn(LandRoot:&Path, InFlight:&[Flight]) -> Result<Ledger, String> {
 
 	let WindRouteText = Read(LandRoot, WindRoute)?;
 
-	let WindPresets = Section(&WindRouteText, "export const RoutePresets")
+	let WindPresets = Section(&WindRouteText, "const Value")
 		.map(|Each| {
 			Each.lines()
 				.filter(|Line| {
