@@ -24,48 +24,76 @@ pub(crate) fn Fn(
 ) -> Result<(), Box<dyn std::error::Error>> {
 	let Knowledge = std::path::Path::new("../../Target/Knowledge.redb");
 
-	Directives.Watch(&Knowledge.to_string_lossy());
+	let Dir = Generated();
 
+	let Outputs = Cache::Editor_Outputs();
+
+	// With the legacy store disabled the stage only reuses the existing
+	// module; it must never hit or repair a record left by a legacy-enabled
+	// run, so the cache is bypassed entirely on this non-emitting path.
 	if !crate::Build::Contract::Fact::Legacy::Fn() {
+		Directives.Watch(&Knowledge.to_string_lossy());
+
 		println!(
-			"cargo:warning=store legacy disabled; reusing existing EditorModel.rs"
+			"cargo:warning=store legacy disabled; reusing existing \
+			 EditorModel.rs"
 		);
 
 		return Ok(());
 	}
 
-	let Plans = match Store::Build::Plan::Read(Knowledge) {
-		Ok(Plans) => Plans,
+	Cache::Run_Flagged(
+		Cache::EDITOR_STAGE,
+		Knowledge,
+		&Dir,
+		&Outputs,
+		Cache::Editor_Inputs,
+		Directives,
+		|Directives| {
+			Directives.Watch(&Knowledge.to_string_lossy());
 
-		Err(Error) => {
-			println!(
-				"cargo:warning=Store plan `Editor` unavailable from Knowledge.redb ({Error}); reusing existing EditorModel.rs"
-			);
+			let Plans = match Store::Build::Plan::Read(Knowledge) {
+				Ok(Plans) => Plans,
 
-			return Ok(());
+				Err(Error) => {
+					println!(
+						"cargo:warning=Store plan `Editor` unavailable from \
+						 Knowledge.redb ({Error}); reusing existing \
+						 EditorModel.rs"
+					);
+
+					return Ok((0, false));
+				},
+			};
+
+			let Some(Plan) = Plans.iter().find(|Each| Each.ID == "Editor")
+			else {
+				println!(
+					"cargo:warning=Store plan `Editor` was absent from \
+					 Knowledge.redb; reusing existing EditorModel.rs"
+				);
+
+				return Ok((0, false));
+			};
+
+			// The schema check and the expansion are one call, because both are
+			// decisions about the plan rather than about building. They live in
+			// the consumer library where a test exercises them; this script
+			// knows only where the plan is and where the output goes.
+			let Model = Lower::Lowering::Entry::Plan::Fn(&Plan.Text)
+				.map_err(|Each| Each.to_string())?;
+
+			let Header =
+				Store::Build::Emit::Header_Asset::Fn(EditorModel_Header_Text);
+
+			Out("EditorModel.rs", &format!("{Header}{Model}\n"))
+				.map_err(|Each| Each.to_string())?;
+
+			Ok((0, true))
 		},
-	};
-
-	let Some(Plan) = Plans.iter().find(|Each| Each.ID == "Editor") else {
-		println!(
-			"cargo:warning=Store plan `Editor` was absent from Knowledge.redb; reusing existing EditorModel.rs"
-		);
-
-		return Ok(());
-	};
-
-	// The schema check and the expansion are one call, because both are
-	// decisions about the plan rather than about building. They live in the
-	// consumer library where a test exercises them; this script knows only
-	// where the plan is and where the output goes.
-	let Model = Lower::Lowering::Entry::Plan::Fn(&Plan.Text)
-		.map_err(|Each| -> Box<dyn std::error::Error> { Each.into() })?;
-
-	let Header = Store::Build::Emit::Header_Asset::Fn(EditorModel_Header_Text);
-
-	Out("EditorModel.rs", &format!("{Header}{Model}\n"))?;
-
-	Ok(())
+	)
+	.map(|_| ())
+	.map_err(|Each| -> Box<dyn std::error::Error> { Each.into() })
 }
 
 use std::path::{Path, PathBuf};
@@ -75,6 +103,7 @@ use Compositional::Build::Build::Struct as Build;
 use self::Fn as EmitEditorModel;
 use crate::Build::Transaction::Mountain::{
 	Model::{
+		Cache,
 		Emit::{
 			EmitTrackModel::Fn as EmitTrackModel,
 			Track_Model_Render::Fn as Track_Model_Render,

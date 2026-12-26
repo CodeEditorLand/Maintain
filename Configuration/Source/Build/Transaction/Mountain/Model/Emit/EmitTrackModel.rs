@@ -10,31 +10,53 @@
 pub(crate) fn Fn(
 	Directives:&mut Build,
 ) -> Result<(), Box<dyn std::error::Error>> {
-	Directives
-		.Watch("Configuration/Source/Track/Effect/CreateEffectForRequest.rs");
+	let Knowledge = std::path::Path::new("../../Target/Knowledge.redb");
 
-	Directives
-		.Watch("Configuration/Source/Track/Effect/CreateEffectForRequest");
+	let Dir = Generated();
 
-	let RootDirectory = std::env::var("CARGO_MANIFEST_DIR")?;
+	let Outputs = Cache::Track_Outputs();
 
-	let Model = Lower::Track::Pipeline::Emit::Fn::Fn(std::path::Path::new(
-		&RootDirectory,
-	))
-	.map_err(|Each| -> Box<dyn std::error::Error> { Each.into() })?;
+	Cache::Run(
+		Cache::TRACK_STAGE,
+		Knowledge,
+		&Dir,
+		&Outputs,
+		Cache::Track_Inputs,
+		Directives,
+		|Directives| {
+			Directives.Watch(
+				"Configuration/Source/Track/Effect/CreateEffectForRequest.rs",
+			);
 
-	// Every file the derivation read is a rebuild input. A derivation that
-	// reads a file it does not declare is a stale model waiting for a rebuild
-	// that never comes.
-	for Each in &Model.Input {
-		Directives.Watch(Each);
-	}
+			Directives.Watch(
+				"Configuration/Source/Track/Effect/CreateEffectForRequest",
+			);
 
-	// Rewrite only when the bytes change: touching the file forces every
-	// consumer to rebuild for a model that is identical.
-	Out("TrackModel.rs", &Track_Model_Render(&Model))?;
+			let RootDirectory = std::env::var("CARGO_MANIFEST_DIR")
+				.map_err(|Each| Each.to_string())?;
 
-	Ok(())
+			let Model = Lower::Track::Pipeline::Emit::Fn::Fn(
+				std::path::Path::new(&RootDirectory),
+			)
+			.map_err(|Each| Each.to_string())?;
+
+			// Every file the derivation read is a rebuild input. A derivation
+			// that reads a file it does not declare is a stale model waiting
+			// for a rebuild that never comes.
+			for Each in &Model.Input {
+				Directives.Watch(Each);
+			}
+
+			// Rewrite only when the bytes change: touching the file forces
+			// every consumer to rebuild for a model that is identical.
+			Out("TrackModel.rs", &Track_Model_Render(&Model))
+				.map_err(|Each| Each.to_string())?;
+
+			Ok(0)
+		},
+	)
+	.map(|_| ())
+	.map_err(|Each| -> Box<dyn std::error::Error> { Each.into() })
 }
 
 use std::path::{Path, PathBuf};
@@ -44,6 +66,7 @@ use Compositional::Build::Build::Struct as Build;
 use self::Fn as EmitTrackModel;
 use crate::Build::Transaction::Mountain::{
 	Model::{
+		Cache,
 		Emit::{
 			EmitEditorModel::Fn as EmitEditorModel,
 			Track_Model_Render::Fn as Track_Model_Render,

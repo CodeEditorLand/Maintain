@@ -24,6 +24,23 @@
 //! - Only `rerun-if-changed` and `warning` directives added by the wrapped
 //!   stage are recorded and replayed; a stage that adds any other directive
 //!   kind is not cached.
+//! - `MUST` serialize cache reads, repairs, captures and collection per cache
+//!   directory with `<dir>/.land-registry-cache.lock`. The lock is acquired
+//!   around cache work only, never around `Execute`; contention waits a bounded
+//!   time (`LAND_REACTOR_REGISTRY_LOCK_MS`, default 2000 ms) and then falls
+//!   back to the unchanged `Execute` path without recording. A lock older than
+//!   `LAND_REACTOR_REGISTRY_LOCK_STALE_MS` (default 300000 ms) is treated as
+//!   left by a crashed process and may be stolen.
+//! - After recording a miss, collection deletes every blob no remaining record
+//!   references, removes leftover temporary files and evicts records that are
+//!   older than `LAND_REACTOR_REGISTRY_CACHE_MAX_AGE_SECS` (default 30 days),
+//!   exceed `LAND_REACTOR_REGISTRY_CACHE_MAX_RECORDS` (default 64), or push
+//!   referenced blobs above `LAND_REACTOR_REGISTRY_CACHE_MAX_BYTES` (default
+//!   512 MiB). A value of `0` disables the corresponding cap; the just-recorded
+//!   stage is never evicted by collection.
+//! - `Run_With_Flagged` appends an optional extra input fingerprint to the key;
+//!   Model stages use it for generator and source inputs outside the registry
+//!   source set. The default-off path still calls `Execute` directly.
 //!
 //! ## Limits
 //!
@@ -38,8 +55,13 @@
 //! - Per-table parallel render/fold lives in
 //!   `Constructive::Registry::Fixpoint`; this wrapper memoizes whole stages and
 //!   does not split that loop.
-//! - Blobs referenced by older keys stay in `blobs/` until removed by hand;
-//!   deleting the cache directory is always safe (the next run is a miss).
+//! - Collection never deletes a blob referenced by a parseable record in the
+//!   same cache directory; a blob referenced only by a corrupt or evicted
+//!   record is removed and the next miss simply re-emits it. Deleting the cache
+//!   directory is always safe (the next run is a miss).
+//! - The lock is advisory and relies on `create_new` plus mtime-based stale
+//!   detection; a process paused longer than the stale threshold can lose its
+//!   lock, so cache writes stay best effort and records remain atomic.
 //!
 //! Because: re-rendering and re-folding every registry from the 357 MB store
 //! dominates a build-script rerun whose inputs did not change, while the final
@@ -56,6 +78,97 @@ const SAMPLE:u64 = 64 * 1024;
 
 /// Cache directory under the workspace when no override is set.
 const DEFAULT_DIR:&str = "Target/build-reactor/registry-cache";
+
+/// Lock file inside the cache directory, held only around cache work.
+const LOCK_FILE:&str = ".land-registry-cache.lock";
+
+/// Default bounded wait for the cache lock before falling back to a miss.
+const DEFAULT_LOCK_WAIT_MS:u64 = 2_000;
+
+/// Default age after which a lock left by a crashed process may be stolen.
+const DEFAULT_LOCK_STALE_MS:u64 = 300_000;
+
+/// Default maximum number of stage records kept (`0` disables the cap).
+const DEFAULT_MAX_RECORDS:usize = 64;
+
+/// Default age after which a stage record is evicted (`0` disables the cap).
+const DEFAULT_MAX_AGE_SECS:u64 = 30 * 24 * 60 * 60;
+
+/// Default maximum total size of referenced blobs (`0` disables the cap).
+const DEFAULT_MAX_BYTES:u64 = 512 * 1024 * 1024;
+
+/// Bounded lock wait and cache-growth limits for one cache context.
+#[derive(Clone, Copy, Debug)]
+pub(crate) struct Limits {
+	/// Longest wait for the cache lock before a miss is taken.
+	pub(crate) Lock_Wait:std::time::Duration,
+
+	/// Age after which an existing lock file may be stolen.
+	pub(crate) Lock_Stale:std::time::Duration,
+
+	/// Maximum number of stage records kept; `0` means unbounded.
+	pub(crate) Max_Records:usize,
+
+	/// Maximum record age; `None` means no age eviction.
+	pub(crate) Max_Age:Option<std::time::Duration>,
+
+	/// Maximum total size of referenced blobs; `None` means unbounded.
+	pub(crate) Max_Bytes:Option<u64>,
+}
+
+impl Default for Limits {
+	fn default() -> Self {
+		Self {
+			Lock_Wait:std::time::Duration::from_millis(DEFAULT_LOCK_WAIT_MS),
+
+			Lock_Stale:std::time::Duration::from_millis(DEFAULT_LOCK_STALE_MS),
+
+			Max_Records:DEFAULT_MAX_RECORDS,
+
+			Max_Age:Some(std::time::Duration::from_secs(DEFAULT_MAX_AGE_SECS)),
+
+			Max_Bytes:Some(DEFAULT_MAX_BYTES),
+		}
+	}
+}
+
+impl Limits {
+	/// Read the cache knobs from the environment; malformed values keep the
+	/// default and zero disables the record/age/size caps.
+	fn From_Env() -> Self {
+		let mut Out = Self::default();
+
+		if let Some(Value) = Env_U64("LAND_REACTOR_REGISTRY_LOCK_MS") {
+			Out.Lock_Wait = std::time::Duration::from_millis(Value);
+		}
+
+		if let Some(Value) = Env_U64("LAND_REACTOR_REGISTRY_LOCK_STALE_MS") {
+			Out.Lock_Stale = std::time::Duration::from_millis(Value);
+		}
+
+		if let Some(Value) = Env_U64("LAND_REACTOR_REGISTRY_CACHE_MAX_RECORDS")
+		{
+			Out.Max_Records = Value as usize;
+		}
+
+		if let Some(Value) = Env_U64("LAND_REACTOR_REGISTRY_CACHE_MAX_AGE_SECS")
+		{
+			Out.Max_Age =
+				(Value > 0).then(|| std::time::Duration::from_secs(Value));
+		}
+
+		if let Some(Value) = Env_U64("LAND_REACTOR_REGISTRY_CACHE_MAX_BYTES") {
+			Out.Max_Bytes = (Value > 0).then_some(Value);
+		}
+
+		Out
+	}
+}
+
+/// Parse one unsigned environment knob; unset or malformed is `None`.
+fn Env_U64(Name:&str) -> Option<u64> {
+	std::env::var(Name).ok()?.trim().parse::<u64>().ok()
+}
 
 /// Where one recorded output lives.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -97,20 +210,24 @@ struct Record {
 }
 
 /// Where the cache and the stage's output directories are.
-struct Context {
-	Dir:PathBuf,
+#[derive(Clone)]
+pub(crate) struct Context {
+	pub(crate) Dir:PathBuf,
 
-	Workspace:PathBuf,
+	pub(crate) Workspace:PathBuf,
 
-	Generated:PathBuf,
+	pub(crate) Generated:PathBuf,
 
-	Expanded:PathBuf,
+	pub(crate) Expanded:PathBuf,
+
+	/// Lock wait and collection limits for this context.
+	pub(crate) Limits:Limits,
 }
 
 impl Context {
 	/// Resolve the cache and output directories from the environment and the
 	/// current directory; `None` when `OUT_DIR` is unset.
-	fn Of(Generated:&Path) -> Option<Self> {
+	pub(crate) fn Of(Generated:&Path) -> Option<Self> {
 		let Cwd = std::env::current_dir().ok()?;
 
 		let Workspace = Workspace_Root(&Cwd).unwrap_or(Cwd);
@@ -133,12 +250,13 @@ impl Context {
 			Workspace,
 			Generated:Generated.to_path_buf(),
 			Expanded,
+			Limits:Limits::From_Env(),
 		})
 	}
 }
 
 /// Whether the reactor build cache is enabled for this process.
-fn Enabled() -> bool {
+pub(crate) fn Enabled() -> bool {
 	std::env::var("LAND_REACTOR_BUILD").ok().as_deref() == Some("1")
 }
 
@@ -229,41 +347,96 @@ fn Run_With(
 
 	Execute:impl FnOnce(&mut Build) -> Result<usize, String>,
 ) -> Result<usize, String> {
+	Run_With_Flagged(
+		Context,
+		Stage,
+		Knowledge,
+		Outputs,
+		"",
+		Directives,
+		|Directives| Execute(Directives).map(|Answer| (Answer, true)),
+	)
+}
+
+/// `Run_With` with an extra key fingerprint and a `cacheable` flag on the
+/// answer. A stage that took a non-emitting fallback returns `false` and is
+/// never recorded, so a later hit cannot skip its warning path.
+pub(crate) fn Run_With_Flagged(
+	Context:&Context,
+
+	Stage:&str,
+
+	Knowledge:&Path,
+
+	Outputs:&[Slot],
+
+	Extra:&str,
+
+	Directives:&mut Build,
+
+	Execute:impl FnOnce(&mut Build) -> Result<(usize, bool), String>,
+) -> Result<usize, String> {
 	let Slots:Vec<(Place, String)> = Outputs
 		.iter()
 		.map(|(Place, Name)| (*Place, (*Name).to_string()))
 		.collect();
 
-	let Some(Key) = Key_Of(Stage, Knowledge, &Context.Workspace, &Slots) else {
-		return Execute(Directives);
+	let Some(Key) =
+		Key_Of_Extra(Stage, Knowledge, &Context.Workspace, &Slots, Extra)
+	else {
+		return Execute(Directives).map(|(Answer, _)| Answer);
 	};
 
-	if let Some(Record) = Read_Record(Context, Stage) {
-		if Record.Key == Key {
-			if let Some((Answer, Repaired)) =
-				Try_Hit(Context, &Record, &Slots, Directives)
-			{
-				if Repaired == 0 {
-					Trace(Stage, "hit");
-				} else {
-					Trace(
-						Stage,
-						&format!("hit (repaired {Repaired} output(s))"),
-					);
-				}
+	// The lock is held only around cache reads, repairs and captures; a stage
+	// that misses runs `Execute` without blocking other build processes.
+	{
+		let Some(_Lock) = Acquire(Context) else {
+			Trace(Stage, "lock busy (miss)");
 
-				return Ok(Answer);
+			return Execute(Directives).map(|(Answer, _)| Answer);
+		};
+
+		if let Some(Record) = Read_Record(Context, Stage) {
+			if Record.Key == Key {
+				if let Some((Answer, Repaired)) =
+					Try_Hit(Context, &Record, &Slots, Directives)
+				{
+					if Repaired == 0 {
+						Trace(Stage, "hit");
+					} else {
+						Trace(
+							Stage,
+							&format!("hit (repaired {Repaired} output(s))"),
+						);
+					}
+
+					return Ok(Answer);
+				}
 			}
 		}
 	}
 
 	let Before = Directives.clone();
 
-	let Answer = Execute(Directives)?;
+	let (Answer, Cacheable) = Execute(Directives)?;
+
+	if !Cacheable {
+		Trace(Stage, "miss (not cacheable)");
+
+		return Ok(Answer);
+	}
 
 	match Delta_Of(&Before, Directives) {
 		Some(Delta) => {
+			let Some(_Lock) = Acquire(Context) else {
+				Trace(Stage, "miss (lock busy; not recorded)");
+
+				return Ok(Answer);
+			};
+
 			if Capture(Context, Stage, &Key, &Slots, Answer, &Delta) {
+				Collect(Context, Stage);
+
 				Trace(Stage, "miss (recorded)");
 			} else {
 				Trace(Stage, "miss (not recorded)");
@@ -407,6 +580,55 @@ fn Hash_Tree(Material:&mut Vec<u8>, Label:&str, Root:&Path, Files:&[String]) {
 	}
 }
 
+/// SHA-256 over extra generator inputs: every non-test `.rs` file under each
+/// workspace-relative `Trees` entry and each workspace-relative `Files` entry.
+/// Used by Model stages whose inputs live outside the registry source set.
+pub(crate) fn Extra_Fingerprint(
+	Workspace:&Path,
+
+	Trees:&[&str],
+
+	Files:&[&str],
+) -> String {
+	let mut Material = Vec::new();
+
+	for Tree in Trees {
+		let Root = Workspace.join(Tree);
+
+		Material.extend_from_slice(b"tree\0");
+
+		Material.extend_from_slice(Tree.as_bytes());
+
+		Material.push(0);
+
+		let mut Found = Vec::new();
+
+		Collect_Sources(&Root, &Root, &mut Found);
+
+		Found.sort();
+
+		Hash_Tree(&mut Material, Tree, &Root, &Found);
+	}
+
+	for Rel in Files {
+		Material.extend_from_slice(b"file\0");
+
+		Material.extend_from_slice(Rel.as_bytes());
+
+		Material.push(0);
+
+		if let Ok(Bytes) = std::fs::read(Workspace.join(Rel)) {
+			Material.extend_from_slice(
+				Hosted::Digest::Bytes::Fn(&Bytes).as_bytes(),
+			);
+
+			Material.push(b'\n');
+		}
+	}
+
+	Hosted::Digest::Bytes::Fn(&Material)
+}
+
 /// Collect `.rs` paths relative to `Root`, skipping `Test`/`Tests` trees.
 fn Collect_Sources(Root:&Path, Dir:&Path, Out:&mut Vec<String>) {
 	let Ok(Entries) = std::fs::read_dir(Dir) else {
@@ -508,6 +730,22 @@ fn Key_Of(
 
 	Slots:&[(Place, String)],
 ) -> Option<String> {
+	Key_Of_Extra(Stage, Knowledge, Workspace, Slots, "")
+}
+
+/// `Key_Of` plus an optional extra input fingerprint; an empty `Extra` leaves
+/// registry keys byte-identical to the original format.
+fn Key_Of_Extra(
+	Stage:&str,
+
+	Knowledge:&Path,
+
+	Workspace:&Path,
+
+	Slots:&[(Place, String)],
+
+	Extra:&str,
+) -> Option<String> {
 	let Store = Store_Fingerprint(Knowledge)?;
 
 	let Sources = Source_Tag(Workspace);
@@ -529,6 +767,14 @@ fn Key_Of(
 	Material.extend_from_slice(Sources.as_bytes());
 
 	Material.push(0);
+
+	if !Extra.is_empty() {
+		Material.extend_from_slice(b"extra\0");
+
+		Material.extend_from_slice(Extra.as_bytes());
+
+		Material.push(0);
+	}
 
 	for (Place, Name) in Slots {
 		Material.push(match Place {
@@ -757,6 +1003,259 @@ fn Write_Atomic(At:&Path, Bytes:&[u8]) -> std::io::Result<()> {
 
 			Err(Why)
 		},
+	}
+}
+
+/// The held cache lock; removes its file on drop only while it still carries
+/// this acquisition's token, so a lock stolen after the stale threshold is
+/// never removed by its original owner.
+struct Lock {
+	At:PathBuf,
+
+	Token:String,
+}
+
+impl Drop for Lock {
+	fn drop(&mut self) {
+		if std::fs::read_to_string(&self.At).ok().as_deref()
+			== Some(self.Token.as_str())
+		{
+			let _ = std::fs::remove_file(&self.At);
+		}
+	}
+}
+
+/// Acquire the per-directory cache lock, waiting at most
+/// `Context.Limits.Lock_Wait`. Returns `None` on contention or when the cache
+/// directory cannot be written; callers then fall back to a miss.
+fn Acquire(Context:&Context) -> Option<Lock> {
+	std::fs::create_dir_all(&Context.Dir).ok()?;
+
+	let At = Context.Dir.join(LOCK_FILE);
+
+	let Deadline = std::time::Instant::now() + Context.Limits.Lock_Wait;
+
+	loop {
+		match std::fs::OpenOptions::new().write(true).create_new(true).open(&At)
+		{
+			Ok(mut File) => {
+				let Token = format!(
+					"{}\t{}\n",
+					std::process::id(),
+					NEXT.fetch_add(1, Ordering::Relaxed)
+				);
+
+				if std::io::Write::write_all(&mut File, Token.as_bytes())
+					.is_err()
+				{
+					let _ = std::fs::remove_file(&At);
+
+					return None;
+				}
+
+				return Some(Lock { At, Token });
+			},
+
+			Err(Why) if Why.kind() == std::io::ErrorKind::AlreadyExists => {
+				let Stale = std::fs::metadata(&At)
+					.ok()
+					.and_then(|Meta| Meta.modified().ok())
+					.and_then(|Time| Time.elapsed().ok())
+					.map(|Age| Age >= Context.Limits.Lock_Stale)
+					.unwrap_or(false);
+
+				if Stale {
+					let _ = std::fs::remove_file(&At);
+
+					continue;
+				}
+
+				if std::time::Instant::now() >= Deadline {
+					return None;
+				}
+
+				std::thread::sleep(std::time::Duration::from_millis(20));
+			},
+
+			Err(_) => return None,
+		}
+	}
+}
+
+/// One parseable stage record seen by collection.
+struct Live {
+	Stage:String,
+
+	Path:PathBuf,
+
+	Modified:std::time::SystemTime,
+
+	Outputs:Vec<Output>,
+}
+
+/// Every blob digest referenced by the given records.
+fn Referenced(Records:&[Live]) -> std::collections::BTreeSet<String> {
+	let mut Out = std::collections::BTreeSet::new();
+
+	for Each in Records {
+		for Output in &Each.Outputs {
+			Out.insert(Output.Digest.clone());
+		}
+	}
+
+	Out
+}
+
+/// Remove the `Count` oldest records other than `Keep`, deleting their files.
+fn Evict_Oldest(Records:&mut Vec<Live>, Count:usize, Keep:&str) {
+	for _ in 0..Count {
+		let Some(Index) = Records
+			.iter()
+			.enumerate()
+			.filter(|(_, Each)| Each.Stage != Keep)
+			.min_by(|(_, A), (_, B)| {
+				A.Modified.cmp(&B.Modified).then_with(|| A.Stage.cmp(&B.Stage))
+			})
+			.map(|(Index, _)| Index)
+		else {
+			break;
+		};
+
+		let Victim = Records.remove(Index);
+
+		let _ = std::fs::remove_file(&Victim.Path);
+	}
+}
+
+/// Enforce the record count/age/size limits and delete every blob no remaining
+/// record references. Must be called with the cache lock held; failures are
+/// ignored because a cache that cannot be collected is still correct.
+fn Collect(Context:&Context, Keep:&str) {
+	let Limits = Context.Limits;
+
+	let Dir = &Context.Dir;
+
+	let Ok(Entries) = std::fs::read_dir(Dir) else {
+		return;
+	};
+
+	let mut Records:Vec<Live> = Vec::new();
+
+	for Entry in Entries.flatten() {
+		let Path = Entry.path();
+
+		let Name = Entry.file_name();
+
+		let Name = Name.to_string_lossy();
+
+		let Some(Stage) = Name.strip_suffix(".rec") else {
+			continue;
+		};
+
+		if Stage.is_empty() {
+			continue;
+		}
+
+		let Ok(Text) = std::fs::read_to_string(&Path) else {
+			continue;
+		};
+
+		let Some(Record) = Parse_Record(&Text) else {
+			continue;
+		};
+
+		let Modified = Entry
+			.metadata()
+			.and_then(|Meta| Meta.modified())
+			.unwrap_or(std::time::SystemTime::UNIX_EPOCH);
+
+		Records.push(Live {
+			Stage:Stage.to_string(),
+			Path,
+			Modified,
+			Outputs:Record.Outputs,
+		});
+	}
+
+	if let Some(Max_Age) = Limits.Max_Age {
+		let Now = std::time::SystemTime::now();
+
+		Records.retain(|Each| {
+			let Old = Now
+				.duration_since(Each.Modified)
+				.map(|Age| Age >= Max_Age)
+				.unwrap_or(false);
+
+			if Old && Each.Stage != Keep {
+				let _ = std::fs::remove_file(&Each.Path);
+
+				false
+			} else {
+				true
+			}
+		});
+	}
+
+	if Limits.Max_Records > 0 && Records.len() > Limits.Max_Records {
+		let Excess = Records.len() - Limits.Max_Records;
+
+		Evict_Oldest(&mut Records, Excess, Keep);
+	}
+
+	if let Some(Max_Bytes) = Limits.Max_Bytes {
+		loop {
+			let Total:u64 = Referenced(&Records)
+				.into_iter()
+				.filter_map(|Digest| {
+					std::fs::metadata(Dir.join("blobs").join(Digest))
+						.ok()
+						.map(|Meta| Meta.len())
+				})
+				.sum();
+
+			if Total <= Max_Bytes {
+				break;
+			}
+
+			let Before = Records.len();
+
+			Evict_Oldest(&mut Records, 1, Keep);
+
+			if Records.len() == Before {
+				break;
+			}
+		}
+	}
+
+	let Referenced = Referenced(&Records);
+
+	if let Ok(Entries) = std::fs::read_dir(Dir.join("blobs")) {
+		for Entry in Entries.flatten() {
+			let Name = Entry.file_name();
+
+			let Name = Name.to_string_lossy();
+
+			let Orphan = Is_Digest(&Name) && !Referenced.contains(&*Name);
+
+			let Temp =
+				Name.starts_with('.') && Name.contains(".land-registry-tmp-");
+
+			if Orphan || Temp {
+				let _ = std::fs::remove_file(Entry.path());
+			}
+		}
+	}
+
+	if let Ok(Entries) = std::fs::read_dir(Dir) {
+		for Entry in Entries.flatten() {
+			let Name = Entry.file_name();
+
+			let Name = Name.to_string_lossy();
+
+			if Name.starts_with('.') && Name.contains(".land-registry-tmp-") {
+				let _ = std::fs::remove_file(Entry.path());
+			}
+		}
 	}
 }
 

@@ -95,6 +95,8 @@ fn Fixture(Temp:&Temp) -> (Context, PathBuf) {
 		Generated,
 
 		Expanded:Out.join("Expanded"),
+
+		Limits:Limits::default(),
 	};
 
 	(Context, Knowledge)
@@ -618,6 +620,8 @@ fn Hit_Repairs_Missing_And_Tampered_Outputs_And_New_Out_Dir() {
 		Generated:Context.Generated.clone(),
 
 		Expanded:New_Out.clone(),
+
+		Limits:Context.Limits,
 	};
 
 	let (Third, _) = Once(
