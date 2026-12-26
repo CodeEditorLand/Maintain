@@ -143,7 +143,7 @@ pub(crate) fn Fn(
 				&SeamArgs,
 				&SeamCwd,
 				&SeamEnvironment,
-				Generation.as_ref(),
+				&**Generation,
 				&Policy,
 			)
 		},

@@ -72,7 +72,7 @@ pub(crate) fn Fn(
 
 			crate::Runtime::Command::Supervise::Fn(
 				&mut Spawn,
-				Generation.as_ref(),
+				&**Generation,
 				&Policy,
 			)
 			.map_err(|Cause| {
