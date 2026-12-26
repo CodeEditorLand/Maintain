@@ -34,6 +34,7 @@ pub(crate) fn Fn(Text:&str, Name:&str) -> usize {
 			.chars()
 			.take_while(|Each| Each.is_ascii_digit())
 			.collect();
+
 		Eliminated
 	}
 	.parse()
