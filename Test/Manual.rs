@@ -231,10 +231,11 @@ fn every_build_has_authored_text() {
 fn unknown_template_variable_is_refused() {
 	let Values:BTreeMap<String, String> = BTreeMap::new();
 
-	let Error = Text::Resolve::Fn("{{Missing}}", &Values, "Test")
-		.expect_err("unknown variable");
-
-	assert!(Error.contains("Missing"));
+	assert!(
+		Text::Resolve::Fn("{{Missing}}", &Values, "Test")
+			.expect_err("unknown variable")
+			.contains("Missing")
+	);
 }
 
 #[test]

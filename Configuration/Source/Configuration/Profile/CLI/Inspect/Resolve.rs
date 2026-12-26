@@ -128,9 +128,7 @@ pub fn With_Format(
 		},
 
 		crate::Configuration::Output::Format::Enum::Environment => {
-			let Data = Model::Fn(Name, Config, Route)?;
-
-			print!("{}", Environment::Fn(&Data));
+			print!("{}", Environment::Fn(&Model::Fn(Name, Config, Route)?));
 
 			Ok(())
 		},

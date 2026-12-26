@@ -117,13 +117,11 @@ where
 		}
 	});
 
-	let Cause = match Failure.lock() {
+	match match Failure.lock() {
 		Ok(mut Guard) => Guard.take(),
 
 		Err(_) => None,
-	};
-
-	match Cause {
+	} {
 		Some(Cause) => return Err(Cause),
 
 		None => {},

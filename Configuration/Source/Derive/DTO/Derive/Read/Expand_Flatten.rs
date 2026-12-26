@@ -41,13 +41,11 @@ pub(crate) fn Fn(Families:&mut [Family_Model]) {
 					continue;
 				}
 
-				let Fields = match &Field.Type {
+				match match &Field.Type {
 					Ts_Shape::Named { Family, Name } => Lookup(Family, Name),
 
 					_ => None,
-				};
-
-				match Fields {
+				} {
 					Some(Fields) => {
 						for Each in Fields {
 							Expanded.push(Each);

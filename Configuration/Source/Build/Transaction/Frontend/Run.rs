@@ -79,16 +79,18 @@ impl Context {
 			},
 		};
 
-		let Temp_Grace =
-			std::env::var("LAND_REACTOR_FRONTEND_CACHE_TEMP_GRACE_SECS")
-				.ok()
-				.and_then(|Value| Value.trim().parse::<u64>().ok())
-				.map(Duration::from_secs)
-				.unwrap_or_else(|| {
-					Duration::from_secs(DEFAULT_TEMP_GRACE_SECS)
-				});
-
-		Self { Dir, Workspace, Temp_Grace, Counters:Global_Counters() }
+		Self {
+			Dir,
+			Workspace,
+			Temp_Grace:std::env::var(
+				"LAND_REACTOR_FRONTEND_CACHE_TEMP_GRACE_SECS",
+			)
+			.ok()
+			.and_then(|Value| Value.trim().parse::<u64>().ok())
+			.map(Duration::from_secs)
+			.unwrap_or_else(|| Duration::from_secs(DEFAULT_TEMP_GRACE_SECS)),
+			Counters:Global_Counters(),
+		}
 	}
 }
 

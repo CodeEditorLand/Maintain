@@ -8,17 +8,17 @@ use crate::Derive::Editor::Extract::Import::{
 /// Every import form is reported with its binding kind.
 #[test]
 fn ReadsNamedDefaultAndNamespaceBindings() {
-	let Text = r#"
+	assert_eq!(
+		ReadBindings::Fn(
+			r#"
 		import { Position } from './position.js';
 		import Default from './default.js';
 		import * as Namespace from './namespace.js';
 		import { A as B } from 'vs/base/common/a.js';
-	"#;
-
-	let Bindings = ReadBindings::Fn(Text, "src/a.ts").expect("parses");
-
-	assert_eq!(
-		Bindings,
+	"#,
+			"src/a.ts"
+		)
+		.expect("parses"),
 		vec![
 			BindingRecord {
 				From:"./position.js".to_string(),
@@ -55,7 +55,8 @@ fn ReadsNamedDefaultAndNamespaceBindings() {
 /// Declared, local-exported, default and re-exported types are all reported.
 #[test]
 fn ReadsDeclaredDefaultAndReexportedTypes() {
-	let Text = r#"
+	let Exports = ReadExports::Fn(
+		r#"
 		export class Direct {}
 		export enum Mode { A = 0 }
 		class Local {}
@@ -63,9 +64,10 @@ fn ReadsDeclaredDefaultAndReexportedTypes() {
 		export default class Named {}
 		export { A, B as C } from './other.js';
 		export * from './star.js';
-	"#;
-
-	let Exports = ReadExports::Fn(Text, "src/a.ts").expect("parses");
+	"#,
+		"src/a.ts",
+	)
+	.expect("parses");
 
 	assert_eq!(
 		Exports.Class,
@@ -100,9 +102,9 @@ fn ReadsDeclaredDefaultAndReexportedTypes() {
 /// An out-of-line default export names a locally declared class.
 #[test]
 fn ReadsOutOfLineDefaultIdentifier() {
-	let Text = "class Local {}\nexport default Local;\n";
-
-	let Exports = ReadExports::Fn(Text, "src/a.ts").expect("parses");
+	let Exports =
+		ReadExports::Fn("class Local {}\nexport default Local;\n", "src/a.ts")
+			.expect("parses");
 
 	assert_eq!(Exports.Default, Some("Local".to_string()));
 
@@ -112,11 +114,15 @@ fn ReadsOutOfLineDefaultIdentifier() {
 /// A default export of a value names no projectable type.
 #[test]
 fn IgnoresNonTypeDefaultExport() {
-	let Text = "const Value = { A: 1 };\nexport default Value;\n";
-
-	let Exports = ReadExports::Fn(Text, "src/a.ts").expect("parses");
-
-	assert_eq!(Exports.Default, None);
+	assert_eq!(
+		ReadExports::Fn(
+			"const Value = { A: 1 };\nexport default Value;\n",
+			"src/a.ts"
+		)
+		.expect("parses")
+		.Default,
+		None
+	);
 }
 
 /// Namespace members are read in both value and type positions, sorted.

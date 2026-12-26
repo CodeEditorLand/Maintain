@@ -95,11 +95,10 @@ pub(crate) fn Fn(Context:&Context) -> Result<Outcome, String> {
 			None => {},
 		}
 
-		let Operation = Trimmed
+		match Trimmed
 			.strip_prefix("/// operation ")
-			.or_else(|| Trimmed.strip_prefix("// operation "));
-
-		match Operation {
+			.or_else(|| Trimmed.strip_prefix("// operation "))
+		{
 			Some(Rest) => {
 				match Rest.split_once("::") {
 					Some((Type_Name, Operation)) => {

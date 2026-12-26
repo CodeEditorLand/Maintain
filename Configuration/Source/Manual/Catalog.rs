@@ -329,15 +329,13 @@ pub fn Fn(LandRoot:&Path) -> Result<Catalog, String> {
 		}
 	});
 
-	let Templates = Templates(LandRoot)?;
-
 	Ok(Catalog {
 		Profiles,
 		Flavors,
 		Shells:Shells_Out,
 		Presets,
 		Icons,
-		Templates,
+		Templates:Templates(LandRoot)?,
 	})
 }
 

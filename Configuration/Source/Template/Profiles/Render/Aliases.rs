@@ -17,23 +17,22 @@ pub fn Fn(Profiles:&[Resolved]) -> Result<String, String> {
 			false => format!(" --features {}", Profile.Features.join(",")),
 		};
 
-		let Build_Name = format!("land-{}", Profile.Name);
-
 		let Build_Command = format!(
 			"--config .config/land/generated/profiles/{}.toml build -p Mountain{}",
 			Profile.Name, Features
 		);
 
-		Aliases.insert(&Build_Name, value(Build_Command));
-
-		let Check_Name = format!("land-check-{}", Profile.Name);
+		Aliases.insert(&format!("land-{}", Profile.Name), value(Build_Command));
 
 		let Check_Command = format!(
 			"--config .config/land/generated/profiles/{}.toml check -p Mountain{}",
 			Profile.Name, Features
 		);
 
-		Aliases.insert(&Check_Name, value(Check_Command));
+		Aliases.insert(
+			&format!("land-check-{}", Profile.Name),
+			value(Check_Command),
+		);
 	}
 
 	Document.insert("alias", Item::Table(Aliases));

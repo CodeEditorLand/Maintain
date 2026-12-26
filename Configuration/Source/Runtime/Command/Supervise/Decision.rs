@@ -73,13 +73,12 @@ impl Struct {
 			self.Pending = Some(Now);
 		}
 
-		let PendingAt = match self.Pending {
+		if Now.saturating_duration_since(match self.Pending {
 			Some(It) => It,
 
 			None => return Action::Wait,
-		};
-
-		if Now.saturating_duration_since(PendingAt) < self.Policy.Debounce {
+		}) < self.Policy.Debounce
+		{
 			return Action::Wait;
 		}
 

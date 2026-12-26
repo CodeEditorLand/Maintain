@@ -37,14 +37,13 @@ pub fn List() -> &'static [String] {
 	static LIST:OnceLock<Vec<String>> = OnceLock::new();
 
 	LIST.get_or_init(|| {
-		let Derived = crate::Runtime::Root::Fn::Fn()
+		match crate::Runtime::Root::Fn::Fn()
 			.ok()
 			.and_then(|LandRoot| {
 				std::fs::read_to_string(LandRoot.join(WIND_ROUTE_PRESETS)).ok()
 			})
-			.and_then(|Text| Names(&Text));
-
-		match Derived {
+			.and_then(|Text| Names(&Text))
+		{
 			Some(Names) => Names,
 
 			None => Const.iter().map(|Each| (*Each).to_string()).collect(),
@@ -127,25 +126,23 @@ mod Tests {
 	/// Only the top-level preset keys are read, in sorted order.
 	#[test]
 	fn ReadsTopLevelPresetKeys() {
-		let Text = concat!(
-			"const Value: Readonly<Record<string, MappingRow>> = {\n",
-			"\tBundled: {\n",
-			"\t\tCompile: [\"Static\", \"ExtensionHost\"],\n",
-			"\t\tShell: \"Tauri\",\n",
-			"\t},\n",
-			"\n",
-			"\tWorkerVineGRPCWeb: {\n",
-			"\t\tNested: {\n",
-			"\t\t\tInner: \"ignored\",\n",
-			"\t\t},\n",
-			"\t},\n",
-			"};\n",
-			"\n",
-			"export default Value;\n",
-		);
-
 		assert_eq!(
-			Names(Text),
+			Names(concat!(
+				"const Value: Readonly<Record<string, MappingRow>> = {\n",
+				"\tBundled: {\n",
+				"\t\tCompile: [\"Static\", \"ExtensionHost\"],\n",
+				"\t\tShell: \"Tauri\",\n",
+				"\t},\n",
+				"\n",
+				"\tWorkerVineGRPCWeb: {\n",
+				"\t\tNested: {\n",
+				"\t\t\tInner: \"ignored\",\n",
+				"\t\t},\n",
+				"\t},\n",
+				"};\n",
+				"\n",
+				"export default Value;\n",
+			)),
 			Some(vec![
 				String::from("Bundled"),
 				String::from("WorkerVineGRPCWeb")

@@ -30,12 +30,11 @@ pub(crate) fn Fn(Profile:&str, Environment:&HashMap<String, String>) {
 	for Tier in ["debug", "release"] {
 		let Base = Root.join("Target").join(Tier);
 
-		let Bundle = Bundles
+		let Some(Bundle) = Bundles
 			.iter()
 			.map(|Relative| Base.join(*Relative))
-			.find(|Each| Each.is_dir());
-
-		let Some(Bundle) = Bundle else {
+			.find(|Each| Each.is_dir())
+		else {
 			continue;
 		};
 

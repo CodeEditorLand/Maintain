@@ -35,15 +35,17 @@ pub fn Fn(Model:&super::Model::Struct) -> String {
 fn Key_Word(Key:&str) -> String {
 	let mut Chars = Key.chars();
 
-	let Valid = match Chars.next() {
+	if match Chars.next() {
 		Some(First) if First == '_' || First.is_ascii_alphabetic() => {
 			Chars.all(|Each| Each == '_' || Each.is_ascii_alphanumeric())
 		},
 
 		_ => false,
-	};
-
-	if Valid { Key.to_string() } else { Quote(Key) }
+	} {
+		Key.to_string()
+	} else {
+		Quote(Key)
+	}
 }
 
 /// Single-quote one shell word, escaping embedded single quotes.
@@ -72,34 +74,35 @@ mod Tests {
 	/// Environment lines are sorted, quoted and round-trip embedded quotes.
 	#[test]
 	fn RendersSortedQuotedAssignments() {
-		let Model = super::super::Model::Struct {
-			Name:String::from("debug"),
+		assert_eq!(
+			Fn(&super::super::Model::Struct {
+				Name:String::from("debug"),
 
-			Route:None,
+				Route:None,
 
-			Description:None,
+				Description:None,
 
-			Workbench:None,
+				Workbench:None,
 
-			Environment:{
-				let mut Map = std::collections::BTreeMap::new();
+				Environment:{
+					let mut Map = std::collections::BTreeMap::new();
 
-				Map.insert(String::from("Zeta"), String::from("a b"));
+					Map.insert(String::from("Zeta"), String::from("a b"));
 
-				Map.insert(String::from("Alpha"), String::from("it's"));
+					Map.insert(String::from("Alpha"), String::from("it's"));
 
-				Map.insert(String::from("Empty"), String::new());
+					Map.insert(String::from("Empty"), String::new());
 
-				Map
-			},
+					Map
+				},
 
-			Environment_Declared:true,
+				Environment_Declared:true,
 
-			Features:std::collections::BTreeMap::new(),
+				Features:std::collections::BTreeMap::new(),
 
-			Features_Declared:false,
-		};
-
-		assert_eq!(Fn(&Model), "Alpha='it'\\''s'\nEmpty=''\nZeta='a b'\n");
+				Features_Declared:false,
+			}),
+			"Alpha='it'\\''s'\nEmpty=''\nZeta='a b'\n"
+		);
 	}
 }

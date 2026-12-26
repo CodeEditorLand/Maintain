@@ -22,13 +22,11 @@ pub(crate) fn Fn(
 
 	let Dir = Generated();
 
-	let Outputs = Reactor::Route_Outputs();
-
 	Reactor::Run(
 		"route-registration",
 		Knowledge,
 		&Dir,
-		&Outputs,
+		&Reactor::Route_Outputs(),
 		Directives,
 		|Directives| {
 			Constructive::Emit::Cfg::Emit_Route_Registration::Fn(

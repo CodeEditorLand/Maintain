@@ -18,16 +18,14 @@ pub(crate) fn Fn(
 		crate::Build::Resolution::Route::Output::Features::Reactor_Suffix,
 	);
 
-	let Base_Name = match Reactor_Variant {
+	let Resolved =
+		crate::Configuration::Profile::CLI::Merge::Alias::Fn(match Reactor_Variant {
 		true => Name.trim_end_matches(
 			crate::Build::Resolution::Route::Output::Features::Reactor_Suffix,
 		),
 
 		false => Name,
-	};
-
-	let Resolved =
-		crate::Configuration::Profile::CLI::Merge::Alias::Fn(Base_Name, Config);
+	}, Config);
 
 	// Map the profile onto the single Route record
 	// (`Element/Mountain/.../Route.rs`): every configured profile and every

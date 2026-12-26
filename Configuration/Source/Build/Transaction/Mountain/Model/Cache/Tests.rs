@@ -91,23 +91,24 @@ fn Fixture(Temp:&Temp) -> (Reactor::Context, PathBuf) {
 
 	let Knowledge = Temp.Write("Knowledge.redb", "store-v1");
 
-	let Context = Reactor::Context {
-		Dir:Temp.Path("cache"),
+	(
+		Reactor::Context {
+			Dir:Temp.Path("cache"),
 
-		Workspace,
+			Workspace,
 
-		Generated,
+			Generated,
 
-		Expanded:Out.join("Expanded"),
+			Expanded:Out.join("Expanded"),
 
-		Limits:Reactor::Limits {
-			Lock_Wait:Duration::from_millis(200),
+			Limits:Reactor::Limits {
+				Lock_Wait:Duration::from_millis(200),
 
-			..Reactor::Limits::default()
+				..Reactor::Limits::default()
+			},
 		},
-	};
-
-	(Context, Knowledge)
+		Knowledge,
+	)
 }
 
 /// The single output slot used by the synthetic model stage.
@@ -470,23 +471,24 @@ fn Flagged_Fallback_Is_Not_Recorded() {
 	for _ in 0..2 {
 		let mut Directives = Build::New();
 
-		let Answer = Run_With_Flagged(
-			&Context,
-			EDITOR_STAGE,
-			&Knowledge,
-			&Slots,
-			"extra",
-			&mut Directives,
-			|Directives| {
-				Calls.fetch_add(1, Ordering::SeqCst);
+		assert_eq!(
+			Run_With_Flagged(
+				&Context,
+				EDITOR_STAGE,
+				&Knowledge,
+				&Slots,
+				"extra",
+				&mut Directives,
+				|Directives| {
+					Calls.fetch_add(1, Ordering::SeqCst);
 
-				Directives.Watch("Configuration/Source/Model/Input.rs");
+					Directives.Watch("Configuration/Source/Model/Input.rs");
 
-				Ok((0, false))
-			},
+					Ok((0, false))
+				},
+			),
+			Ok(0)
 		);
-
-		assert_eq!(Answer, Ok(0));
 	}
 
 	assert_eq!(Calls.load(Ordering::SeqCst), 2);
@@ -502,26 +504,30 @@ fn Flagged_Fallback_Is_Not_Recorded() {
 	// An emitting run records.
 	let mut Directives = Build::New();
 
-	let Answer = Run_With_Flagged(
-		&Context,
-		EDITOR_STAGE,
-		&Knowledge,
-		&Slots,
-		"extra",
-		&mut Directives,
-		|Directives| {
-			Calls.fetch_add(1, Ordering::SeqCst);
+	assert_eq!(
+		Run_With_Flagged(
+			&Context,
+			EDITOR_STAGE,
+			&Knowledge,
+			&Slots,
+			"extra",
+			&mut Directives,
+			|Directives| {
+				Calls.fetch_add(1, Ordering::SeqCst);
 
-			Directives.Watch("Configuration/Source/Model/Input.rs");
+				Directives.Watch("Configuration/Source/Model/Input.rs");
 
-			std::fs::write(Context.Generated.join("Model.rs"), "// emitted\n")
+				std::fs::write(
+					Context.Generated.join("Model.rs"),
+					"// emitted\n",
+				)
 				.map_err(|Each| Each.to_string())?;
 
-			Ok((0, true))
-		},
+				Ok((0, true))
+			},
+		),
+		Ok(0)
 	);
-
-	assert_eq!(Answer, Ok(0));
 
 	assert_eq!(Calls.load(Ordering::SeqCst), 3);
 
@@ -530,21 +536,22 @@ fn Flagged_Fallback_Is_Not_Recorded() {
 	// The next run hits even though the closure would report non-cacheable.
 	let mut Directives = Build::New();
 
-	let Answer = Run_With_Flagged(
-		&Context,
-		EDITOR_STAGE,
-		&Knowledge,
-		&Slots,
-		"extra",
-		&mut Directives,
-		|_| {
-			Calls.fetch_add(1, Ordering::SeqCst);
+	assert_eq!(
+		Run_With_Flagged(
+			&Context,
+			EDITOR_STAGE,
+			&Knowledge,
+			&Slots,
+			"extra",
+			&mut Directives,
+			|_| {
+				Calls.fetch_add(1, Ordering::SeqCst);
 
-			Ok((0, false))
-		},
+				Ok((0, false))
+			},
+		),
+		Ok(0)
 	);
-
-	assert_eq!(Answer, Ok(0));
 
 	assert_eq!(Calls.load(Ordering::SeqCst), 3, "hit skips the fallback");
 
@@ -779,39 +786,40 @@ fn Concurrent_Runs_Keep_Records_And_Blobs_Valid() {
 
 				let mut Directives = Build::New();
 
-				let Answer = Run_With(
-					&Context,
-					&Stage,
-					&Knowledge,
-					&Slots,
-					"extra-concurrent",
-					&mut Directives,
-					|Directives| {
-						Calls.fetch_add(1, Ordering::SeqCst);
+				assert_eq!(
+					Run_With(
+						&Context,
+						&Stage,
+						&Knowledge,
+						&Slots,
+						"extra-concurrent",
+						&mut Directives,
+						|Directives| {
+							Calls.fetch_add(1, Ordering::SeqCst);
 
-						Directives.Watch("Configuration/Source/Model/Input.rs");
+							Directives
+								.Watch("Configuration/Source/Model/Input.rs");
 
-						std::fs::create_dir_all(&Generated)
+							std::fs::create_dir_all(&Generated)
+								.map_err(|Each| Each.to_string())?;
+
+							std::fs::write(
+								Generated.join(&Output),
+								format!(
+									"// concurrent {Index} round {Round}\n"
+								),
+							)
 							.map_err(|Each| Each.to_string())?;
 
-						std::fs::write(
-							Generated.join(&Output),
-							format!("// concurrent {Index} round {Round}\n"),
-						)
-						.map_err(|Each| Each.to_string())?;
-
-						Ok(1)
-					},
+							Ok(1)
+						},
+					),
+					Ok(1)
 				);
-
-				assert_eq!(Answer, Ok(1));
 			}
 
-			let Bytes =
-				std::fs::read(Context.Generated.join(&Output)).expect("output");
-
 			assert_eq!(
-				Bytes,
+				std::fs::read(Context.Generated.join(&Output)).expect("output"),
 				format!("// concurrent {Index} round 0\n").into_bytes(),
 				"the second round must hit and keep round 0 bytes"
 			);

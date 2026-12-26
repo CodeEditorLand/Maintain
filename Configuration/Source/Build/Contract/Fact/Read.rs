@@ -21,12 +21,11 @@ where
 		return From_Store(Store);
 	}
 
-	let Root = Store
+	let Root = match Store
 		.parent()
 		.and_then(|Each| Each.parent())
-		.map(|Each| Each.to_path_buf());
-
-	let Root = match Root {
+		.map(|Each| Each.to_path_buf())
+	{
 		Some(Root) => Root,
 
 		None => return Ok(Vec::new()),

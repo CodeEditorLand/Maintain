@@ -242,14 +242,12 @@ impl Context {
 			_ => Workspace.join(DEFAULT_DIR),
 		};
 
-		let Expanded =
-			PathBuf::from(std::env::var_os("OUT_DIR")?).join("Expanded");
-
 		Some(Self {
 			Dir,
 			Workspace,
 			Generated:Generated.to_path_buf(),
-			Expanded,
+			Expanded:PathBuf::from(std::env::var_os("OUT_DIR")?)
+				.join("Expanded"),
 			Limits:Limits::From_Env(),
 		})
 	}
@@ -543,9 +541,7 @@ fn Source_Fingerprint(Workspace:&Path) -> String {
 	}
 
 	for Rel in ["Cargo.toml", "Cargo.lock", "Element/Maintain/Cargo.toml"] {
-		let At = Workspace.join(Rel);
-
-		if let Ok(Bytes) = std::fs::read(&At) {
+		if let Ok(Bytes) = std::fs::read(&Workspace.join(Rel)) {
 			Material.extend_from_slice(b"manifest\0");
 
 			Material.extend_from_slice(Rel.as_bytes());
@@ -1062,14 +1058,13 @@ fn Acquire(Context:&Context) -> Option<Lock> {
 			},
 
 			Err(Why) if Why.kind() == std::io::ErrorKind::AlreadyExists => {
-				let Stale = std::fs::metadata(&At)
+				if std::fs::metadata(&At)
 					.ok()
 					.and_then(|Meta| Meta.modified().ok())
 					.and_then(|Time| Time.elapsed().ok())
 					.map(|Age| Age >= Context.Limits.Lock_Stale)
-					.unwrap_or(false);
-
-				if Stale {
+					.unwrap_or(false)
+				{
 					let _ = std::fs::remove_file(&At);
 
 					continue;
@@ -1169,15 +1164,13 @@ fn Collect(Context:&Context, Keep:&str) {
 			continue;
 		};
 
-		let Modified = Entry
-			.metadata()
-			.and_then(|Meta| Meta.modified())
-			.unwrap_or(std::time::SystemTime::UNIX_EPOCH);
-
 		Records.push(Live {
 			Stage:Stage.to_string(),
 			Path,
-			Modified,
+			Modified:Entry
+				.metadata()
+				.and_then(|Meta| Meta.modified())
+				.unwrap_or(std::time::SystemTime::UNIX_EPOCH),
 			Outputs:Record.Outputs,
 		});
 	}
@@ -1186,12 +1179,12 @@ fn Collect(Context:&Context, Keep:&str) {
 		let Now = std::time::SystemTime::now();
 
 		Records.retain(|Each| {
-			let Old = Now
+			if Now
 				.duration_since(Each.Modified)
 				.map(|Age| Age >= Max_Age)
-				.unwrap_or(false);
-
-			if Old && Each.Stage != Keep {
+				.unwrap_or(false)
+				&& Each.Stage != Keep
+			{
 				let _ = std::fs::remove_file(&Each.Path);
 
 				false
@@ -1209,16 +1202,18 @@ fn Collect(Context:&Context, Keep:&str) {
 
 	if let Some(Max_Bytes) = Limits.Max_Bytes {
 		loop {
-			let Total:u64 = Referenced(&Records)
-				.into_iter()
-				.filter_map(|Digest| {
-					std::fs::metadata(Dir.join("blobs").join(Digest))
-						.ok()
-						.map(|Meta| Meta.len())
-				})
-				.sum();
-
-			if Total <= Max_Bytes {
+			if {
+				let Eliminated:u64 = Referenced(&Records)
+					.into_iter()
+					.filter_map(|Digest| {
+						std::fs::metadata(Dir.join("blobs").join(Digest))
+							.ok()
+							.map(|Meta| Meta.len())
+					})
+					.sum();
+				Eliminated
+			} <= Max_Bytes
+			{
 				break;
 			}
 
@@ -1240,12 +1235,10 @@ fn Collect(Context:&Context, Keep:&str) {
 
 			let Name = Name.to_string_lossy();
 
-			let Orphan = Is_Digest(&Name) && !Referenced.contains(&*Name);
-
 			let Temp =
 				Name.starts_with('.') && Name.contains(".land-registry-tmp-");
 
-			if Orphan || Temp {
+			if (Is_Digest(&Name) && !Referenced.contains(&*Name)) || Temp {
 				let _ = std::fs::remove_file(Entry.path());
 			}
 		}
@@ -1355,8 +1348,6 @@ fn Try_Hit(
 		Repair.push((At, Bytes));
 	}
 
-	let Repaired = Repair.len();
-
 	for (At, Bytes) in &Repair {
 		Write_Atomic(At, Bytes).ok()?;
 	}
@@ -1369,7 +1360,7 @@ fn Try_Hit(
 		Directives.Warn(Each);
 	}
 
-	Some((Record.Result, Repaired))
+	Some((Record.Result, Repair.len()))
 }
 
 /// Directives one stage added: only `rerun-if-changed` and `warning` are
@@ -1391,21 +1382,20 @@ fn Delta_Of(Before:&Build, After:&Build) -> Option<Delta> {
 		return None;
 	}
 
-	let Rerun = After
-		.Rerun
-		.iter()
-		.filter(|Each| !Before.Rerun.contains(Each))
-		.cloned()
-		.collect();
-
-	let Warnings = After
-		.Warning
-		.iter()
-		.filter(|Each| !Before.Warning.contains(Each))
-		.cloned()
-		.collect();
-
-	Some(Delta { Rerun, Warnings })
+	Some(Delta {
+		Rerun:After
+			.Rerun
+			.iter()
+			.filter(|Each| !Before.Rerun.contains(Each))
+			.cloned()
+			.collect(),
+		Warnings:After
+			.Warning
+			.iter()
+			.filter(|Each| !Before.Warning.contains(Each))
+			.cloned()
+			.collect(),
+	})
 }
 
 /// Record a successful miss: store every output as a content-addressed blob
@@ -1448,19 +1438,21 @@ fn Capture(
 		Outputs.push(Output { Place:*Place, Name:Name.clone(), Size, Digest });
 	}
 
-	let Record = Record {
-		Key:Key.to_string(),
+	Write_Record(
+		Context,
+		Stage,
+		&Record {
+			Key:Key.to_string(),
 
-		Result:Answer,
+			Result:Answer,
 
-		Rerun:Delta.Rerun.clone(),
+			Rerun:Delta.Rerun.clone(),
 
-		Warnings:Delta.Warnings.clone(),
+			Warnings:Delta.Warnings.clone(),
 
-		Outputs,
-	};
-
-	Write_Record(Context, Stage, &Record);
+			Outputs,
+		},
+	);
 
 	true
 }

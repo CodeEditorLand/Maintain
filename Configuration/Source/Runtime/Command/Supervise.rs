@@ -51,9 +51,8 @@ pub fn Fn<F>(
 ) -> std::io::Result<std::process::ExitStatus>
 where
 	F: FnMut() -> std::io::Result<std::process::Child>, {
-	let Initial = Generation.load(Ordering::SeqCst);
-
-	let mut State = Decision::Struct::New(Policy, Initial);
+	let mut State =
+		Decision::Struct::New(Policy, Generation.load(Ordering::SeqCst));
 
 	let mut Child = Guard(Spawn()?);
 

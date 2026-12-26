@@ -141,10 +141,11 @@ pub(crate) fn Restore(
 	let Manifest_At = Out_Dir.join("manifest.json");
 
 	if !Matches_Digest(&Manifest_At, &Marker.Manifest) {
-		let Bytes =
-			Read_Verified(&Blobs.join(&Marker.Manifest), &Marker.Manifest)?;
-
-		Write_Atomic(&Manifest_At, &Bytes).ok()?;
+		Write_Atomic(
+			&Manifest_At,
+			&Read_Verified(&Blobs.join(&Marker.Manifest), &Marker.Manifest)?,
+		)
+		.ok()?;
 
 		Restored += 1;
 	}

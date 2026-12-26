@@ -98,9 +98,7 @@ pub(crate) fn Fn(
 		)],
 	);
 
-	let Handle = Start(WatchDirs, Callback, Period::Fn())?;
-
-	Handle.Detach();
+	Start(WatchDirs, Callback, Period::Fn())?.Detach();
 
 	Ok(())
 }
@@ -123,16 +121,17 @@ pub(crate) fn Start(
 
 	let Signal = Arc::clone(&Stop);
 
-	let Thread = std::thread::Builder::new()
-		.name(String::from("maintain-hot-reload-watcher"))
-		.spawn(move || Loop(&Paths, Callback, Every, &Signal))
-		.map_err(|Cause| {
-			Enum::ProcessStart(format!(
-				"Failed to start hot-reload watcher: {Cause}"
-			))
-		})?;
-
-	Ok(Handle::Struct::New(Stop, Thread))
+	Ok(Handle::Struct::New(
+		Stop,
+		std::thread::Builder::new()
+			.name(String::from("maintain-hot-reload-watcher"))
+			.spawn(move || Loop(&Paths, Callback, Every, &Signal))
+			.map_err(|Cause| {
+				Enum::ProcessStart(format!(
+					"Failed to start hot-reload watcher: {Cause}"
+				))
+			})?,
+	))
 }
 
 /// Attach the run's watcher to the configuration inputs under `Root`.
@@ -193,9 +192,10 @@ pub(crate) fn Attach(Root:&std::path::Path) -> Type<Attachment> {
 		)],
 	);
 
-	let Handle = Start(&Dirs, Callback, Period::Fn())?;
-
-	Ok(Attachment { Generation:Counter, Handle:Some(Handle) })
+	Ok(Attachment {
+		Generation:Counter,
+		Handle:Some(Start(&Dirs, Callback, Period::Fn())?),
+	})
 }
 
 /// The configuration paths under `Root` that exist and should be watched.

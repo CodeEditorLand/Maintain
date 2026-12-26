@@ -135,7 +135,7 @@ impl
 								.and_then(Value)
 								.map(str::to_string);
 
-							let Command = match Property(Body, "command") {
+							match match Property(Body, "command") {
 								Some(ast::Expression::ObjectExpression(
 									Inner,
 								)) => {
@@ -145,9 +145,7 @@ impl
 								},
 
 								_ => None,
-							};
-
-							match Command {
+							} {
 								Some(Command) => {
 									Contribution.push(crate::Derive::Command::Project::Contribution::Struct {
 										Command,

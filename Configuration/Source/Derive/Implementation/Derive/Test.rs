@@ -21,21 +21,20 @@ fn UsizeConstReadsSpacedAndTightDeclarations() {
 
 #[test]
 fn ArmLiteralsSkipsCommentsAndKeepsMultiLineArms() {
-	let Text = "// \"Commented\" => nope\n/* \"Blocked\" | nope */\n\"A\" |\n\"B\" => 1,\n\"C\" => 2,\n";
-
-	let Found = ArmLiterals(Text);
-
 	let Expected:BTreeSet<String> =
 		["A", "B", "C"].into_iter().map(String::from).collect();
 
-	assert_eq!(Found, Expected);
+	assert_eq!(
+		ArmLiterals(
+			"// \"Commented\" => nope\n/* \"Blocked\" | nope */\n\"A\" |\n\"B\" => 1,\n\"C\" => 2,\n"
+		),
+		Expected
+	);
 }
 
 #[test]
 fn ReverseRowReadsFamilyAndHandlerId() {
-	let Text = r#"{"Key":"k","Kind":"Request","Shape":"ExtHostThing","Proxy":"$p","Family":"Thing","HandlerId":"Reverse.ts#k","Source":"HandTable"}"#;
-
-	let Row:ReverseRow = serde_json::from_str(Text).expect("reverse row");
+	let Row:ReverseRow = serde_json::from_str(r#"{"Key":"k","Kind":"Request","Shape":"ExtHostThing","Proxy":"$p","Family":"Thing","HandlerId":"Reverse.ts#k","Source":"HandTable"}"#).expect("reverse row");
 
 	assert_eq!(Row.Family, "Thing");
 

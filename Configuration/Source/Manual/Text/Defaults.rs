@@ -3,29 +3,8 @@
 /// The fallback page layout for one page key.
 pub fn Fn(Key:&str) -> &'static str {
 	match Key {
-		"Index" => INDEX,
-
-		"Profiles" => PROFILES_INDEX,
-
-		"Flavors" => FLAVORS_INDEX,
-
-		"Shells" => SHELLS_INDEX,
-
-		"Presets" => PRESETS,
-
-		"Reactor" => REACTOR,
-
-		Key if Key.starts_with("Profiles/") => PROFILE,
-
-		Key if Key.starts_with("Flavors/") => FLAVOR,
-
-		Key if Key.starts_with("Shells/") => SHELL,
-
-		_ => FALLBACK,
-	}
-}
-
-const INDEX:&str = r##"# {{Title}}
+		"Index" => {
+			let Eliminated:&str = r##"# {{Title}}
 
 {{Icon}}
 
@@ -103,8 +82,11 @@ const INDEX:&str = r##"# {{Title}}
 
 {{Related}}
 "##;
+			Eliminated
+		},
 
-const PROFILES_INDEX:&str = r##"# {{Title}}
+		"Profiles" => {
+			let Eliminated:&str = r##"# {{Title}}
 
 {{Icon}}
 
@@ -120,23 +102,11 @@ const PROFILES_INDEX:&str = r##"# {{Title}}
 
 {{Related}}
 "##;
+			Eliminated
+		},
 
-const FLAVORS_INDEX:&str = r##"# {{Title}}
-
-{{Icon}}
-
-{{Notice}}
-
-{{Nav}}
-
-{{Lead}}
-
-{{Tables}}
-
-{{Related}}
-"##;
-
-const SHELLS_INDEX:&str = r##"# {{Title}}
+		"Flavors" => {
+			let Eliminated:&str = r##"# {{Title}}
 
 {{Icon}}
 
@@ -150,8 +120,13 @@ const SHELLS_INDEX:&str = r##"# {{Title}}
 
 {{Related}}
 "##;
+			Eliminated
+		},
 
-const PRESETS:&str = r##"# {{Title}}
+		"Shells" => {
+			let Eliminated:&str = r##"# {{Title}}
+
+{{Icon}}
 
 {{Notice}}
 
@@ -163,8 +138,27 @@ const PRESETS:&str = r##"# {{Title}}
 
 {{Related}}
 "##;
+			Eliminated
+		},
 
-const REACTOR:&str = r##"# {{Title}}
+		"Presets" => {
+			let Eliminated:&str = r##"# {{Title}}
+
+{{Notice}}
+
+{{Nav}}
+
+{{Lead}}
+
+{{Tables}}
+
+{{Related}}
+"##;
+			Eliminated
+		},
+
+		"Reactor" => {
+			let Eliminated:&str = r##"# {{Title}}
 
 {{Icon}}
 
@@ -184,8 +178,11 @@ const REACTOR:&str = r##"# {{Title}}
 
 {{Related}}
 "##;
+			Eliminated
+		},
 
-const PROFILE:&str = r##"# {{Title}}
+		Key if Key.starts_with("Profiles/") => {
+			let Eliminated:&str = r##"# {{Title}}
 
 {{Icon}}
 
@@ -205,8 +202,11 @@ const PROFILE:&str = r##"# {{Title}}
 
 {{Related}}
 "##;
+			Eliminated
+		},
 
-const FLAVOR:&str = r##"# {{Title}}
+		Key if Key.starts_with("Flavors/") => {
+			let Eliminated:&str = r##"# {{Title}}
 
 {{Icon}}
 
@@ -240,8 +240,11 @@ const FLAVOR:&str = r##"# {{Title}}
 
 {{Related}}
 "##;
+			Eliminated
+		},
 
-const SHELL:&str = r##"# {{Title}}
+		Key if Key.starts_with("Shells/") => {
+			let Eliminated:&str = r##"# {{Title}}
 
 {{Icon}}
 
@@ -269,8 +272,11 @@ const SHELL:&str = r##"# {{Title}}
 
 {{Related}}
 "##;
+			Eliminated
+		},
 
-const FALLBACK:&str = r##"# {{Title}}
+		_ => {
+			let Eliminated:&str = r##"# {{Title}}
 
 {{Icon}}
 
@@ -284,3 +290,7 @@ const FALLBACK:&str = r##"# {{Title}}
 
 {{Related}}
 "##;
+			Eliminated
+		},
+	}
+}

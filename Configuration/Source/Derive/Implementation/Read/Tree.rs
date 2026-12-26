@@ -15,9 +15,8 @@
 pub(crate) fn Fn(LandRoot:&Path, Relative:&str) -> Result<String, String> {
 	let mut Text = Read(LandRoot, Relative)?;
 
-	let Stem = Relative.strip_suffix(".rs").unwrap_or(Relative);
-
-	let Directory = LandRoot.join(Stem);
+	let Directory =
+		LandRoot.join(Relative.strip_suffix(".rs").unwrap_or(Relative));
 
 	if Directory.is_dir() {
 		Collect(&Directory, &mut Text)?;

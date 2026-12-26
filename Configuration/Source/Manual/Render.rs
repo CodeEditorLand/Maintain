@@ -15,8 +15,6 @@ use crate::Manual::{
 
 /// Render the master index.
 pub fn Index(Catalog:&Catalog) -> Result<String, String> {
-	let Title = "Land Build Manual";
-
 	let Icon = Icon_Image(
 		Catalog,
 		"default",
@@ -25,7 +23,7 @@ pub fn Index(Catalog:&Catalog) -> Result<String, String> {
 		128,
 	);
 
-	let mut Values = Common(Title, &Icon, "");
+	let mut Values = Common("Land Build Manual", &Icon, "");
 
 	Values.insert(
 		String::from("Lead"),
@@ -473,12 +471,10 @@ pub fn Index(Catalog:&Catalog) -> Result<String, String> {
 
 /// Render the profile index.
 pub fn Profiles(Catalog:&Catalog) -> Result<String, String> {
-	let Title = "Build profiles";
-
 	let Icon =
 		Icon_Image(Catalog, "default", "../Assets/Icons", "Build profiles", 96);
 
-	let mut Values = Common(Title, &Icon, "../");
+	let mut Values = Common("Build profiles", &Icon, "../");
 
 	Values.insert(
 		String::from("Lead"),
@@ -751,11 +747,9 @@ pub fn Profile(Catalog:&Catalog, Profile:&Profile) -> Result<String, String> {
 
 /// Render the flavor index.
 pub fn Flavors(Catalog:&Catalog) -> Result<String, String> {
-	let Title = "Flavors";
-
 	let Icon = Icon_Image(Catalog, "default", "../Assets/Icons", "Flavors", 96);
 
-	let mut Values = Common(Title, &Icon, "../");
+	let mut Values = Common("Flavors", &Icon, "../");
 
 	Values.insert(
 		String::from("Lead"),
@@ -947,28 +941,31 @@ pub fn Flavor(Catalog:&Catalog, Flavor:&Flavor) -> Result<String, String> {
 				),
 			)
 		} else {
-			let Commands = Block(Code_Block_Owned(vec![
-				format!("Maintain Build --Flavor {Name}"),
-				format!("Maintain Build --Variant Mountain --Flavor {Name}"),
-				format!("Maintain Build --Variant Electron --Flavor {Name}"),
-				String::new(),
-				String::from("# Combine a tier flavor with Bundled"),
-				String::from(
-					"Maintain Build --Variant Bundled/Workbench --Flavor Full+Bundled",
-				),
-			]));
-
-			let Note = match matches!(Name, "RustOnly" | "NodeFirst" | "Full") {
-				true => {
+			(
+				Block(Code_Block_Owned(vec![
+					format!("Maintain Build --Flavor {Name}"),
+					format!(
+						"Maintain Build --Variant Mountain --Flavor {Name}"
+					),
+					format!(
+						"Maintain Build --Variant Electron --Flavor {Name}"
+					),
+					String::new(),
+					String::from("# Combine a tier flavor with Bundled"),
 					String::from(
-						"`RustOnly`, `NodeFirst` and `Full` are mutually exclusive. `Bundled` is a packaging overlay and can be combined with one of them.",
-					)
+						"Maintain Build --Variant Bundled/Workbench --Flavor Full+Bundled",
+					),
+				])),
+				match matches!(Name, "RustOnly" | "NodeFirst" | "Full") {
+					true => {
+						String::from(
+							"`RustOnly`, `NodeFirst` and `Full` are mutually exclusive. `Bundled` is a packaging overlay and can be combined with one of them.",
+						)
+					},
+
+					false => String::new(),
 				},
-
-				false => String::new(),
-			};
-
-			(Commands, Note)
+			)
 		}
 	};
 
@@ -1033,12 +1030,10 @@ pub fn Flavor(Catalog:&Catalog, Flavor:&Flavor) -> Result<String, String> {
 
 /// Render the shell index.
 pub fn Shells(Catalog:&Catalog) -> Result<String, String> {
-	let Title = "Shell variants";
-
 	let Icon =
 		Icon_Image(Catalog, "default", "../Assets/Icons", "Shell variants", 96);
 
-	let mut Values = Common(Title, &Icon, "../");
+	let mut Values = Common("Shell variants", &Icon, "../");
 
 	Values.insert(
 		String::from("Lead"),
@@ -1262,9 +1257,7 @@ pub fn Shell(Catalog:&Catalog, Shell:&Shell) -> Result<String, String> {
 
 /// Render the route-preset reference.
 pub fn Presets(Catalog:&Catalog) -> Result<String, String> {
-	let Title = "Route presets";
-
-	let mut Values = Common(Title, "", "");
+	let mut Values = Common("Route presets", "", "");
 
 	Values.insert(
 		String::from("Lead"),
@@ -1329,12 +1322,10 @@ pub fn Presets(Catalog:&Catalog) -> Result<String, String> {
 
 /// Render the Reactor and Proactor core reference.
 pub fn Reactor(Catalog:&Catalog) -> Result<String, String> {
-	let Title = "Reactor and Proactor cores";
-
 	let Icon =
 		Icon_Image(Catalog, "reactor", "Assets/Icons", "Reactor icon", 128);
 
-	let mut Values = Common(Title, &Icon, "");
+	let mut Values = Common("Reactor and Proactor cores", &Icon, "");
 
 	let Reactor_Icon = Catalog.Icons.iter().find(|Each| Each.Key == "reactor");
 
@@ -1661,7 +1652,7 @@ fn Describe_Shell(Shell:&Shell) -> Vec<String> {
 
 	Parts.push(Shell.Summary.clone());
 
-	let Behavior = match Shell.Name.as_str() {
+	Parts.push(match Shell.Name.as_str() {
 		"Browser" | "BrowserProxy" => Shell_Behavior("Browser"),
 
 		"Electron" => Shell_Behavior("Electron"),
@@ -1672,9 +1663,7 @@ fn Describe_Shell(Shell:&Shell) -> Vec<String> {
 		| "Bundled/Workbench" => Shell_Behavior("Tauri"),
 
 		_ => format!("The shell is `{}`.", Shell.Name),
-	};
-
-	Parts.push(Behavior);
+	});
 
 	Parts.push(format!(
 		"The shell page is `{}` and the workbench entry is `{}`.",
@@ -2026,38 +2015,39 @@ fn Tier_Keys(Environment:&BTreeMap<String, String>) -> Vec<String> {
 }
 
 fn Build_Switch_Keys(Environment:&BTreeMap<String, String>) -> Vec<String> {
-	const Order:&[&str] = &[
-		"LandRoute",
-		"LandPreset",
-		"Variant",
-		"Product",
-		"Pack",
-		"Boot",
-		"IconVariant",
-		"NODE_ENV",
-		"NODE_VERSION",
-		"NODE_OPTIONS",
-		"Bundle",
-		"Clean",
-		"Compile",
-		"Debug",
-		"RUST_LOG",
-		"ProductFlavor",
-		"LandBundleMode",
-		"LandBundleVariant",
-		"Browser",
-		"BrowserProxy",
-		"Electron",
-		"Mountain",
-		"Wind",
-		"Compiler",
-	];
-
-	Order
-		.iter()
-		.filter(|Key| Environment.contains_key(**Key))
-		.map(|Key| (*Key).to_string())
-		.collect()
+	{
+		let Eliminated:&[&str] = &[
+			"LandRoute",
+			"LandPreset",
+			"Variant",
+			"Product",
+			"Pack",
+			"Boot",
+			"IconVariant",
+			"NODE_ENV",
+			"NODE_VERSION",
+			"NODE_OPTIONS",
+			"Bundle",
+			"Clean",
+			"Compile",
+			"Debug",
+			"RUST_LOG",
+			"ProductFlavor",
+			"LandBundleMode",
+			"LandBundleVariant",
+			"Browser",
+			"BrowserProxy",
+			"Electron",
+			"Mountain",
+			"Wind",
+			"Compiler",
+		];
+		Eliminated
+	}
+	.iter()
+	.filter(|Key| Environment.contains_key(**Key))
+	.map(|Key| (*Key).to_string())
+	.collect()
 }
 
 fn Join_Features(Features:&[String]) -> String {

@@ -28,11 +28,14 @@ pub(crate) fn Fn(Text:&str, Name:&str) -> usize {
 		return 0;
 	};
 
-	let Digits:String = Rest
-		.trim_start()
-		.chars()
-		.take_while(|Each| Each.is_ascii_digit())
-		.collect();
-
-	Digits.parse().unwrap_or(0)
+	{
+		let Eliminated:String = Rest
+			.trim_start()
+			.chars()
+			.take_while(|Each| Each.is_ascii_digit())
+			.collect();
+		Eliminated
+	}
+	.parse()
+	.unwrap_or(0)
 }

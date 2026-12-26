@@ -10,17 +10,11 @@
 pub(crate) fn Fn(
 	Directives:&mut Build,
 ) -> Result<(), Box<dyn std::error::Error>> {
-	let Knowledge = std::path::Path::new("../../Target/Knowledge.redb");
-
-	let Dir = Generated();
-
-	let Outputs = Cache::Track_Outputs();
-
 	Cache::Run(
 		Cache::TRACK_STAGE,
-		Knowledge,
-		&Dir,
-		&Outputs,
+		std::path::Path::new("../../Target/Knowledge.redb"),
+		&Generated(),
+		&Cache::Track_Outputs(),
 		Cache::Track_Inputs,
 		Directives,
 		|Directives| {

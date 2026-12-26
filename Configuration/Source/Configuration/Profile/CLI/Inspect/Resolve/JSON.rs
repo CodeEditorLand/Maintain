@@ -18,7 +18,7 @@
 ///
 /// Returns a message when the document cannot be serialized.
 pub fn Fn(Model:&super::Model::Struct) -> Result<String, String> {
-	let Document = Document {
+	serde_json::to_string_pretty(&Document {
 		Profile:&Model.Name,
 
 		Route:Model.Route.as_deref(),
@@ -30,10 +30,8 @@ pub fn Fn(Model:&super::Model::Struct) -> Result<String, String> {
 		Environment:&Model.Environment,
 
 		Features:&Model.Features,
-	};
-
-	serde_json::to_string_pretty(&Document)
-		.map_err(|Each| format!("resolve JSON: {Each}"))
+	})
+	.map_err(|Each| format!("resolve JSON: {Each}"))
 }
 
 /// The serialized shape of one resolution.

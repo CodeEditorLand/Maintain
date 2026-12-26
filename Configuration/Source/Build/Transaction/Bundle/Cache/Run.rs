@@ -82,29 +82,23 @@ impl Context {
 			},
 		};
 
-		let Temp_Grace =
-			std::env::var("LAND_REACTOR_BUNDLE_CACHE_TEMP_GRACE_SECS")
-				.ok()
-				.and_then(|Value| Value.trim().parse::<u64>().ok())
-				.map(Duration::from_secs)
-				.unwrap_or_else(|| {
-					Duration::from_secs(DEFAULT_TEMP_GRACE_SECS)
-				});
-
-		let Max_Records =
-			std::env::var("LAND_REACTOR_BUNDLE_CACHE_MAX_RECORDS")
-				.ok()
-				.and_then(|Value| Value.trim().parse::<usize>().ok())
-				.unwrap_or(DEFAULT_MAX_RECORDS);
-
 		Self {
 			Dir,
 
 			Workspace,
 
-			Temp_Grace,
+			Temp_Grace:std::env::var(
+				"LAND_REACTOR_BUNDLE_CACHE_TEMP_GRACE_SECS",
+			)
+			.ok()
+			.and_then(|Value| Value.trim().parse::<u64>().ok())
+			.map(Duration::from_secs)
+			.unwrap_or_else(|| Duration::from_secs(DEFAULT_TEMP_GRACE_SECS)),
 
-			Max_Records,
+			Max_Records:std::env::var("LAND_REACTOR_BUNDLE_CACHE_MAX_RECORDS")
+				.ok()
+				.and_then(|Value| Value.trim().parse::<usize>().ok())
+				.unwrap_or(DEFAULT_MAX_RECORDS),
 
 			Counters:Global_Counters(),
 		}

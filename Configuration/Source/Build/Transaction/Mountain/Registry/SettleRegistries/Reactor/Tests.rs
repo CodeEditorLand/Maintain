@@ -87,19 +87,20 @@ fn Fixture(Temp:&Temp) -> (Context, PathBuf) {
 
 	let Knowledge = Temp.Write("Knowledge.redb", "store-v1");
 
-	let Context = Context {
-		Dir:Temp.Path("cache"),
+	(
+		Context {
+			Dir:Temp.Path("cache"),
 
-		Workspace,
+			Workspace,
 
-		Generated,
+			Generated,
 
-		Expanded:Out.join("Expanded"),
+			Expanded:Out.join("Expanded"),
 
-		Limits:Limits::default(),
-	};
-
-	(Context, Knowledge)
+			Limits:Limits::default(),
+		},
+		Knowledge,
+	)
 }
 
 /// The four output slots used by the synthetic settle stage.
@@ -208,9 +209,7 @@ fn Store_Fingerprint_Tracks_Size_Head_And_Tail() {
 
 	Temp.Write("store.redb", "redb-header-0002");
 
-	let Second = Store_Fingerprint(&At).expect("changed");
-
-	assert_ne!(First, Second);
+	assert_ne!(First, Store_Fingerprint(&At).expect("changed"));
 
 	// A store larger than the sample window changes its tail only.
 	let mut Big = vec![b'A'; 200 * 1024];
@@ -302,26 +301,32 @@ fn Key_Tracks_Stage_Store_Sources_And_Layout() {
 			.expect("stage")
 	);
 
-	let Other_Layout = vec![
-		(Place::Generated, "B.rs".to_string()),
-		(Place::Expanded, "A.rs".to_string()),
-	];
-
 	assert_ne!(
 		First,
-		Key_Of("settle", &Knowledge, &Context.Workspace, &Other_Layout)
-			.expect("layout")
+		Key_Of(
+			"settle",
+			&Knowledge,
+			&Context.Workspace,
+			&vec![
+				(Place::Generated, "B.rs".to_string()),
+				(Place::Expanded, "A.rs".to_string()),
+			]
+		)
+		.expect("layout")
 	);
 
-	let Place_Swap = vec![
-		(Place::Expanded, "A.rs".to_string()),
-		(Place::Generated, "A.rs".to_string()),
-	];
-
 	assert_ne!(
 		First,
-		Key_Of("settle", &Knowledge, &Context.Workspace, &Place_Swap)
-			.expect("place")
+		Key_Of(
+			"settle",
+			&Knowledge,
+			&Context.Workspace,
+			&vec![
+				(Place::Expanded, "A.rs".to_string()),
+				(Place::Generated, "A.rs".to_string()),
+			]
+		)
+		.expect("place")
 	);
 
 	Temp.Write("Knowledge.redb", "store-v2");
@@ -396,24 +401,26 @@ fn Record_Round_Trips_And_Rejects_Malformed_Rows() {
 	];
 
 	for Mutation in Mutations {
-		let Broken = format!("{Good}{Mutation}");
-
 		assert_eq!(
-			Parse_Record(&Broken),
+			Parse_Record(&format!("{Good}{Mutation}")),
 			None,
 			"mutation must reject: {Mutation:?}"
 		);
 	}
 
-	let Duplicate = format!("{Good}out\tG\tA.rs\t1\t{}\n", Digest('d'));
-
-	assert_eq!(Parse_Record(&Duplicate), None, "duplicate output name");
+	assert_eq!(
+		Parse_Record(&format!("{Good}out\tG\tA.rs\t1\t{}\n", Digest('d'))),
+		None,
+		"duplicate output name"
+	);
 
 	assert_eq!(Parse_Record(""), None, "missing key/result/outputs");
 
-	let No_Outputs = format!("key\t{}\nresult\t1\n", Digest('a'));
-
-	assert_eq!(Parse_Record(&No_Outputs), None, "no outputs");
+	assert_eq!(
+		Parse_Record(&format!("key\t{}\nresult\t1\n", Digest('a'))),
+		None,
+		"no outputs"
+	);
 
 	assert_eq!(Parse_Record("# comment only\n"), None);
 }
@@ -532,21 +539,22 @@ fn Hit_Skips_Execute_And_Replays_Directives() {
 
 	Preexisting.Watch("../../Target/Knowledge.redb");
 
-	let Answer = Run_With(
-		&Context,
-		"settle",
-		&Knowledge,
-		&Slots,
-		&mut Preexisting,
-		Execute(
-			&Calls,
-			&Context.Generated,
-			&Context.Expanded,
-			"SHOULD-NOT-RUN",
+	assert_eq!(
+		Run_With(
+			&Context,
+			"settle",
+			&Knowledge,
+			&Slots,
+			&mut Preexisting,
+			Execute(
+				&Calls,
+				&Context.Generated,
+				&Context.Expanded,
+				"SHOULD-NOT-RUN",
+			),
 		),
+		Ok(2)
 	);
-
-	assert_eq!(Answer, Ok(2));
 
 	assert_eq!(Calls.load(Ordering::SeqCst), 1);
 
@@ -700,14 +708,19 @@ fn Corrupt_Record_Or_Missing_Blob_Falls_Back_To_Execute() {
 	// Missing blob plus missing output: cannot repair, so Execute runs.
 	let Record = Read_Record(&Context, "settle").expect("record");
 
-	let B = Record
-		.Outputs
-		.iter()
-		.find(|Each| Each.Place == Place::Generated && Each.Name == "B.rs")
-		.expect("B output");
-
-	std::fs::remove_file(Context.Dir.join("blobs").join(&B.Digest))
-		.expect("remove blob");
+	std::fs::remove_file(
+		Context.Dir.join("blobs").join(
+			&Record
+				.Outputs
+				.iter()
+				.find(|Each| {
+					Each.Place == Place::Generated && Each.Name == "B.rs"
+				})
+				.expect("B output")
+				.Digest,
+		),
+	)
+	.expect("remove blob");
 
 	std::fs::remove_file(Context.Generated.join("B.rs")).expect("remove B");
 
@@ -904,9 +917,11 @@ fn Layout_Mismatch_In_Record_Falls_Back() {
 	// Keep the record's key but drop one output row: Try_Hit must refuse it.
 	let Record = Read_Record(&Context, "settle").expect("record");
 
-	let Mutated = Record { Outputs:Record.Outputs[..3].to_vec(), ..Record };
-
-	Write_Record(&Context, "settle", &Mutated);
+	Write_Record(
+		&Context,
+		"settle",
+		&Record { Outputs:Record.Outputs[..3].to_vec(), ..Record },
+	);
 
 	let (Second, _) = Once(
 		&Context,

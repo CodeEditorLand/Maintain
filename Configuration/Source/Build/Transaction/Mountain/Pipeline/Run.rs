@@ -161,16 +161,15 @@ struct Trace {
 impl Trace {
 	/// Start a trace; enabled by default, `LAND_REACTOR_BUILD=0` disables it.
 	fn Start() -> Self {
-		let Disabled =
-			std::env::var("LAND_REACTOR_BUILD").ok().is_some_and(|Value| {
-				matches!(
-					Value.trim().to_ascii_lowercase().as_str(),
-					"0" | "false" | "off" | "no" | "disabled"
-				)
-			});
-
 		Self {
-			Enabled:!Disabled,
+			Enabled:!std::env::var("LAND_REACTOR_BUILD").ok().is_some_and(
+				|Value| {
+					matches!(
+						Value.trim().to_ascii_lowercase().as_str(),
+						"0" | "false" | "off" | "no" | "disabled"
+					)
+				},
+			),
 
 			Start:Instant::now(),
 

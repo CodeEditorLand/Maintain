@@ -238,12 +238,11 @@ pub(crate) fn Fn(
 				));
 			}
 
-			let Platforms = Value
+			let Some(Platforms) = Value
 				.get("platforms")
 				.and_then(|Each| Each.as_object())
-				.filter(|Each| !Each.is_empty());
-
-			let Some(Platforms) = Platforms else {
+				.filter(|Each| !Each.is_empty())
+			else {
 				return Err(format!(
 					"binary.updater manifest at {} has no platforms",
 					Manifest.display()

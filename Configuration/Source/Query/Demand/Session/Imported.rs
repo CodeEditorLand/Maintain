@@ -94,18 +94,18 @@ impl super::Struct {
 				Kind::Default => vec![(Each.Name.clone(), true)],
 
 				Kind::Namespace => {
-					let Members =
-						crate::Derive::Editor::Extract::Import::Usage::Fn(
-							Text, Locator, &Each.Name,
+					crate::Derive::Editor::Extract::Import::Usage::Fn(
+						Text, Locator, &Each.Name,
+					)
+					.map_err(|Errors| {
+						format!(
+							"{Locator} did not parse: {}",
+							Errors.join("; ")
 						)
-						.map_err(|Errors| {
-							format!(
-								"{Locator} did not parse: {}",
-								Errors.join("; ")
-							)
-						})?;
-
-					Members.into_iter().map(|Member| (Member, false)).collect()
+					})?
+					.into_iter()
+					.map(|Member| (Member, false))
+					.collect()
 				},
 			};
 
@@ -124,7 +124,7 @@ impl super::Struct {
 
 					let mut Visiting:Vec<String> = Vec::new();
 
-					let Resolved = match IsDefault {
+					let (Path, Text, ResolvedName) = match match IsDefault {
 						true => {
 							self.Default(&Candidate, &Declared, &mut Visiting)?
 						},
@@ -137,9 +137,7 @@ impl super::Struct {
 								&mut Visiting,
 							)?
 						},
-					};
-
-					let (Path, Text, ResolvedName) = match Resolved {
+					} {
 						Some(It) => It,
 
 						None => continue,
@@ -614,30 +612,33 @@ mod Tests {
 			"an external package with no pinned blob is skipped"
 		);
 
-		let Leaf = Dependencies
-			.iter()
-			.find(|Each| Each.Path == "src/leaf.ts")
-			.expect("leaf dependency");
-
-		assert_eq!(Leaf.Names, vec!["Re".to_string()]);
-
-		let Namespace = Dependencies
-			.iter()
-			.find(|Each| Each.Path == "src/ns.ts")
-			.expect("namespace dependency");
+		assert_eq!(
+			Dependencies
+				.iter()
+				.find(|Each| Each.Path == "src/leaf.ts")
+				.expect("leaf dependency")
+				.Names,
+			vec!["Re".to_string()]
+		);
 
 		assert_eq!(
-			Namespace.Names,
+			Dependencies
+				.iter()
+				.find(|Each| Each.Path == "src/ns.ts")
+				.expect("namespace dependency")
+				.Names,
 			vec!["Thing".to_string()],
 			"only the member read through the namespace is resolved"
 		);
 
-		let Default = Dependencies
-			.iter()
-			.find(|Each| Each.Path == "src/default.ts")
-			.expect("default dependency");
-
-		assert_eq!(Default.Names, vec!["Default".to_string()]);
+		assert_eq!(
+			Dependencies
+				.iter()
+				.find(|Each| Each.Path == "src/default.ts")
+				.expect("default dependency")
+				.Names,
+			vec!["Default".to_string()]
+		);
 
 		let Cycle = Dependencies
 			.iter()

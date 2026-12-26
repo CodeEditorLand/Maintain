@@ -183,9 +183,10 @@ fn Fingerprint_Stable_Across_Runs_And_Roots() {
 		"same relative content under a different checkout root"
 	);
 
-	let With_Generator = Left.Fingerprint(&Env).expect("fingerprint");
-
-	assert_eq!(Some(With_Generator.clone()), Left.Fingerprint(&Env));
+	assert_eq!(
+		Some(Left.Fingerprint(&Env).expect("fingerprint").clone()),
+		Left.Fingerprint(&Env)
+	);
 }
 
 /// Every frontend source, compiled Rest input, environment factor and the
@@ -323,9 +324,7 @@ fn Outputs_Manifest_Tracks_Presence_And_Size() {
 	)
 	.expect("remove output");
 
-	let Removed = Outputs::Fn(&Output).expect("manifest");
-
-	assert_ne!(Resized, Removed);
+	assert_ne!(Resized, Outputs::Fn(&Output).expect("manifest"));
 
 	assert_eq!(None, Outputs::Fn(&Temp.Path("absent")));
 }
@@ -498,29 +497,31 @@ fn Stage_Propagates_Errors_Without_Recording_Failures() {
 
 	let Env = Temp.Env();
 
-	let Outcome = Fn_With::<String>(
-		&Context,
-		&Temp.Root,
-		&Env,
-		Some(Temp.Path("Maintain.exe").as_path()),
-		|| Err("full failed".to_string()),
-		|| Ok(()),
+	assert_eq!(
+		Err("full failed".to_string()),
+		Fn_With::<String>(
+			&Context,
+			&Temp.Root,
+			&Env,
+			Some(Temp.Path("Maintain.exe").as_path()),
+			|| Err("full failed".to_string()),
+			|| Ok(()),
+		)
 	);
-
-	assert_eq!(Err("full failed".to_string()), Outcome);
 
 	assert!(Read(&Context.Dir).is_none());
 
-	let Recorded = Fn_With::<String>(
-		&Context,
-		&Temp.Root,
-		&Env,
-		Some(Temp.Path("Maintain.exe").as_path()),
-		|| Ok(()),
-		|| Ok(()),
+	assert_eq!(
+		Ok(()),
+		Fn_With::<String>(
+			&Context,
+			&Temp.Root,
+			&Env,
+			Some(Temp.Path("Maintain.exe").as_path()),
+			|| Ok(()),
+			|| Ok(()),
+		)
 	);
-
-	assert_eq!(Ok(()), Recorded);
 
 	assert!(Read(&Context.Dir).is_some());
 
@@ -531,20 +532,21 @@ fn Stage_Propagates_Errors_Without_Recording_Failures() {
 
 	let Full = AtomicUsize::new(0);
 
-	let Outcome = Fn_With::<String>(
-		&Context,
-		&Temp.Root,
-		&Env,
-		Some(Temp.Path("Maintain.exe").as_path()),
-		|| {
-			Full.fetch_add(1, Ordering::SeqCst);
+	assert_eq!(
+		Err("materialize failed".to_string()),
+		Fn_With::<String>(
+			&Context,
+			&Temp.Root,
+			&Env,
+			Some(Temp.Path("Maintain.exe").as_path()),
+			|| {
+				Full.fetch_add(1, Ordering::SeqCst);
 
-			Ok(())
-		},
-		|| Err("materialize failed".to_string()),
+				Ok(())
+			},
+			|| Err("materialize failed".to_string()),
+		)
 	);
-
-	assert_eq!(Err("materialize failed".to_string()), Outcome);
 
 	assert_eq!(0, Full.load(Ordering::SeqCst), "repair must not rebuild");
 
@@ -596,10 +598,11 @@ fn Marker_Write_Prunes_Only_Stale_Temps() {
 
 	std::fs::write(&Unknown, "other").expect("unknown file");
 
-	let Old =
-		std::fs::OpenOptions::new().write(true).open(&Stale).expect("open");
-
-	Old.set_modified(std::time::SystemTime::now() - Duration::from_secs(600))
+	std::fs::OpenOptions::new()
+		.write(true)
+		.open(&Stale)
+		.expect("open")
+		.set_modified(std::time::SystemTime::now() - Duration::from_secs(600))
 		.expect("age temp");
 
 	let Marker = Record {
@@ -664,19 +667,20 @@ fn Disabled_Run_Calls_Full_Without_Cache() {
 
 	let Env = Temp.Env();
 
-	let Outcome = Run::Fn(
-		&Temp.Root,
-		&Env,
-		Some(Temp.Path("Maintain.exe").as_path()),
-		|| {
-			Full.fetch_add(1, Ordering::SeqCst);
+	assert_eq!(
+		Ok(()),
+		Run::Fn(
+			&Temp.Root,
+			&Env,
+			Some(Temp.Path("Maintain.exe").as_path()),
+			|| {
+				Full.fetch_add(1, Ordering::SeqCst);
 
-			Ok::<(), String>(())
-		},
-		|| Ok::<(), String>(()),
+				Ok::<(), String>(())
+			},
+			|| Ok::<(), String>(()),
+		)
 	);
-
-	assert_eq!(Ok(()), Outcome);
 
 	assert_eq!(1, Full.load(Ordering::SeqCst));
 

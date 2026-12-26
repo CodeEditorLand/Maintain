@@ -164,10 +164,11 @@ fn Check_Outputs(Out_Dir:&Path) -> Result<String, String> {
 		.ok_or_else(|| String::from("manifest files"))?;
 
 	for (Path, Digest) in Rows {
-		let Bytes = std::fs::read(Out_Dir.join(&Path))
-			.map_err(|Each| format!("file {Path}: {Each}"))?;
-
-		if Outputs::Digest_Of(&Bytes) != Digest {
+		if Outputs::Digest_Of(
+			&std::fs::read(Out_Dir.join(&Path))
+				.map_err(|Each| format!("file {Path}: {Each}"))?,
+		) != Digest
+		{
 			return Err(format!("file {Path}: digest mismatch"));
 		}
 	}
@@ -316,44 +317,55 @@ fn Marker_Round_Trips_And_Rejects_Malformed() {
 		Parse(&format!("{Text}fingerprint\t{}\n", "e".repeat(64)))
 	);
 
-	let Traversal = Record {
-		Fingerprint:"a".repeat(64),
+	assert_eq!(
+		None,
+		Parse(&Render(&Record {
+			Fingerprint:"a".repeat(64),
 
-		Manifest:"b".repeat(64),
+			Manifest:"b".repeat(64),
 
-		Files:vec![File_Row {
-			Path:"../escape.js".to_string(),
+			Files:vec![File_Row {
+				Path:"../escape.js".to_string(),
 
-			Size:1,
+				Size:1,
 
-			Digest:"c".repeat(64),
-		}],
-	};
+				Digest:"c".repeat(64),
+			}],
+		}))
+	);
 
-	assert_eq!(None, Parse(&Render(&Traversal)));
+	assert_eq!(
+		None,
+		Parse(&Render(&Record {
+			Fingerprint:"a".repeat(64),
 
-	let Duplicate = Record {
-		Fingerprint:"a".repeat(64),
+			Manifest:"b".repeat(64),
 
-		Manifest:"b".repeat(64),
+			Files:vec![
+				File_Row {
+					Path:"a.js".to_string(),
+					Size:1,
+					Digest:"c".repeat(64)
+				},
+				File_Row {
+					Path:"a.js".to_string(),
+					Size:2,
+					Digest:"d".repeat(64)
+				},
+			],
+		}))
+	);
 
-		Files:vec![
-			File_Row { Path:"a.js".to_string(), Size:1, Digest:"c".repeat(64) },
-			File_Row { Path:"a.js".to_string(), Size:2, Digest:"d".repeat(64) },
-		],
-	};
+	assert_eq!(
+		None,
+		Parse(&Render(&Record {
+			Fingerprint:"a".repeat(64),
 
-	assert_eq!(None, Parse(&Render(&Duplicate)));
+			Manifest:"b".repeat(64),
 
-	let Empty = Record {
-		Fingerprint:"a".repeat(64),
-
-		Manifest:"b".repeat(64),
-
-		Files:Vec::new(),
-	};
-
-	assert_eq!(None, Parse(&Render(&Empty)));
+			Files:Vec::new(),
+		}))
+	);
 }
 
 /// Manifest file rows reject unsafe paths, malformed digests, duplicates and
@@ -379,22 +391,27 @@ fn Manifest_Files_Rejects_Unsafe_And_Malformed() {
 
 	assert_eq!(None, Outputs::Manifest_Files("{\"files\":[]}"));
 
-	let Traversal = format!(
-		"{{\"files\":[{{\"path\":\"../a.js\",\"sha256\":\"{Digest}\"}}]}}"
+	assert_eq!(
+		None,
+		Outputs::Manifest_Files(&format!(
+			"{{\"files\":[{{\"path\":\"../a.js\",\"sha256\":\"{Digest}\"}}]}}"
+		))
 	);
 
-	assert_eq!(None, Outputs::Manifest_Files(&Traversal));
+	assert_eq!(
+		None,
+		Outputs::Manifest_Files(
+			"{\"files\":[{\"path\":\"a.js\",\"sha256\":\"abc\"}]}"
+		)
+	);
 
-	let Short = "{\"files\":[{\"path\":\"a.js\",\"sha256\":\"abc\"}]}";
-
-	assert_eq!(None, Outputs::Manifest_Files(Short));
-
-	let Duplicate = format!(
-		"{{\"files\":[{{\"path\":\"a.js\",\"sha256\":\"{Digest}\"}},\
+	assert_eq!(
+		None,
+		Outputs::Manifest_Files(&format!(
+			"{{\"files\":[{{\"path\":\"a.js\",\"sha256\":\"{Digest}\"}},\
 		 {{\"path\":\"a.js\",\"sha256\":\"{Digest}\"}}]}}"
+		))
 	);
-
-	assert_eq!(None, Outputs::Manifest_Files(&Duplicate));
 }
 
 /// The stage runs on a miss, skips on a hit, repairs missing or altered
@@ -555,18 +572,19 @@ fn Stage_Propagates_Errors_Without_Recording_Failures() {
 
 	let Generator = Temp.Path("Rest.exe");
 
-	let Failed = Fn_With::<String>(
-		&Context,
-		&Request,
-		&Out_Dir,
-		OUT_REL,
-		Some(&Generator),
-		&Env,
-		|| Err("rest failed".to_string()),
-		|| Check_Outputs(&Out_Dir),
+	assert_eq!(
+		Err("rest failed".to_string()),
+		Fn_With::<String>(
+			&Context,
+			&Request,
+			&Out_Dir,
+			OUT_REL,
+			Some(&Generator),
+			&Env,
+			|| Err("rest failed".to_string()),
+			|| Check_Outputs(&Out_Dir),
+		)
 	);
-
-	assert_eq!(Err("rest failed".to_string()), Failed);
 
 	let Fingerprint =
 		Fingerprint::Fn(&Request, OUT_REL, Some(&Generator), &Env)
@@ -574,18 +592,19 @@ fn Stage_Propagates_Errors_Without_Recording_Failures() {
 
 	assert!(Marker::Read(&Context.Dir, &Fingerprint).is_none());
 
-	let Recorded = Fn_With::<String>(
-		&Context,
-		&Request,
-		&Out_Dir,
-		OUT_REL,
-		Some(&Generator),
-		&Env,
-		|| Ok(Write_Bundle(&Out_Dir, "v1")),
-		|| Check_Outputs(&Out_Dir),
+	assert!(
+		Fn_With::<String>(
+			&Context,
+			&Request,
+			&Out_Dir,
+			OUT_REL,
+			Some(&Generator),
+			&Env,
+			|| Ok(Write_Bundle(&Out_Dir, "v1")),
+			|| Check_Outputs(&Out_Dir),
+		)
+		.is_ok()
 	);
-
-	assert!(Recorded.is_ok());
 
 	let Seen =
 		Marker::Read(&Context.Dir, &Fingerprint).expect("recorded marker");
@@ -603,22 +622,23 @@ fn Stage_Propagates_Errors_Without_Recording_Failures() {
 
 	let Full = AtomicUsize::new(0);
 
-	let Failed = Fn_With::<String>(
-		&Context,
-		&Request,
-		&Out_Dir,
-		OUT_REL,
-		Some(&Generator),
-		&Env,
-		|| {
-			Full.fetch_add(1, Ordering::SeqCst);
+	assert_eq!(
+		Err("rest failed again".to_string()),
+		Fn_With::<String>(
+			&Context,
+			&Request,
+			&Out_Dir,
+			OUT_REL,
+			Some(&Generator),
+			&Env,
+			|| {
+				Full.fetch_add(1, Ordering::SeqCst);
 
-			Err("rest failed again".to_string())
-		},
-		|| Check_Outputs(&Out_Dir),
+				Err("rest failed again".to_string())
+			},
+			|| Check_Outputs(&Out_Dir),
+		)
 	);
-
-	assert_eq!(Err("rest failed again".to_string()), Failed);
 
 	assert_eq!(
 		1,
@@ -631,22 +651,23 @@ fn Stage_Propagates_Errors_Without_Recording_Failures() {
 		"the old marker is kept for a later repair or rebuild"
 	);
 
-	let Rebuilt = Fn_With::<String>(
-		&Context,
-		&Request,
-		&Out_Dir,
-		OUT_REL,
-		Some(&Generator),
-		&Env,
-		|| {
-			Full.fetch_add(1, Ordering::SeqCst);
+	assert!(
+		Fn_With::<String>(
+			&Context,
+			&Request,
+			&Out_Dir,
+			OUT_REL,
+			Some(&Generator),
+			&Env,
+			|| {
+				Full.fetch_add(1, Ordering::SeqCst);
 
-			Ok(Write_Bundle(&Out_Dir, "v1"))
-		},
-		|| Check_Outputs(&Out_Dir),
+				Ok(Write_Bundle(&Out_Dir, "v1"))
+			},
+			|| Check_Outputs(&Out_Dir),
+		)
+		.is_ok()
 	);
-
-	assert!(Rebuilt.is_ok());
 
 	assert_eq!(2, Full.load(Ordering::SeqCst));
 }
@@ -682,12 +703,12 @@ fn Marker_Write_Prunes_Only_Stale_Temps() {
 	let Old_Time = std::time::SystemTime::now() - Duration::from_secs(600);
 
 	for At in [&Stale, &Stale_Blob] {
-		let File = std::fs::OpenOptions::new()
+		std::fs::OpenOptions::new()
 			.write(true)
 			.open(At)
-			.expect("open temp");
-
-		File.set_modified(Old_Time).expect("age temp");
+			.expect("open temp")
+			.set_modified(Old_Time)
+			.expect("age temp");
 	}
 
 	let Marker = Record {
@@ -718,9 +739,7 @@ fn Marker_Write_Prunes_Only_Stale_Temps() {
 
 	assert!(Unknown.exists());
 
-	let Key = "a".repeat(64);
-
-	assert_eq!(Some(Marker), Read(&Dir, &Key));
+	assert_eq!(Some(Marker), Read(&Dir, &"a".repeat(64)));
 }
 
 /// Collection keeps the current and newest records up to the cap, deletes
@@ -791,15 +810,15 @@ fn Collect_Evicts_Old_Records_And_Orphan_Blobs() {
 	let First_Blob_At = Blobs.join(&Digests[0]);
 
 	for At in [&Oldest_Record, &Orphan_At, &First_Blob_At] {
-		let File =
-			std::fs::OpenOptions::new().write(true).open(At).expect("open");
-
-		File.set_modified(Old_Time).expect("age");
+		std::fs::OpenOptions::new()
+			.write(true)
+			.open(At)
+			.expect("open")
+			.set_modified(Old_Time)
+			.expect("age");
 	}
 
-	let Removed = Marker::Collect(&Dir, &Keys[2], 2, Duration::from_secs(300));
-
-	assert_eq!(3, Removed);
+	assert_eq!(3, Marker::Collect(&Dir, &Keys[2], 2, Duration::from_secs(300)));
 
 	assert!(!Oldest_Record.exists());
 
@@ -863,22 +882,23 @@ fn Disabled_Run_Calls_Full_Without_Cache() {
 
 	let Full = AtomicUsize::new(0);
 
-	let Outcome = Run::Fn(
-		&Temp.Root,
-		&Request,
-		&Out_Dir,
-		OUT_REL,
-		Some(&Generator),
-		&Env,
-		|| {
-			Full.fetch_add(1, Ordering::SeqCst);
+	assert!(
+		Run::Fn(
+			&Temp.Root,
+			&Request,
+			&Out_Dir,
+			OUT_REL,
+			Some(&Generator),
+			&Env,
+			|| {
+				Full.fetch_add(1, Ordering::SeqCst);
 
-			Ok::<String, String>(Write_Bundle(&Out_Dir, "v1"))
-		},
-		|| Check_Outputs(&Out_Dir),
+				Ok::<String, String>(Write_Bundle(&Out_Dir, "v1"))
+			},
+			|| Check_Outputs(&Out_Dir),
+		)
+		.is_ok()
 	);
-
-	assert!(Outcome.is_ok());
 
 	assert_eq!(1, Full.load(Ordering::SeqCst));
 

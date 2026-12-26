@@ -333,14 +333,14 @@ mod Tests {
 	fn FindsPlanDeclaringSymbol() {
 		let Editor = r#"{"Module":{"Type":[{"Name":"Position"}]}}"#;
 
-		let Range =
-			r#"{"Module":{"Type":[{"Name":"Range"},{"Name":"Position"}]}}"#;
-
 		assert!(Declares_Symbol(Editor, "Position"));
 
 		assert!(!Declares_Symbol(Editor, "Range"));
 
-		assert!(Declares_Symbol(Range, "Range"));
+		assert!(Declares_Symbol(
+			r#"{"Module":{"Type":[{"Name":"Range"},{"Name":"Position"}]}}"#,
+			"Range"
+		));
 
 		assert!(Carries_Types(Editor));
 

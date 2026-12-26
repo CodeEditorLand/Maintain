@@ -42,7 +42,11 @@ impl crate::Derive::Editor::Parse::Visit::Trait<Vec<Binding>> for Struct {
 					ast::ImportDeclarationSpecifier::ImportSpecifier(
 						Specifier,
 					) => {
-						let Name = match &Specifier.imported {
+
+						Out.push(Binding {
+							From:From.clone(),
+
+							Name:(match &Specifier.imported {
 							ast::ModuleExportName::IdentifierName(
 								Identifier,
 							) => Identifier.name.as_str(),
@@ -58,12 +62,7 @@ impl crate::Derive::Editor::Parse::Visit::Trait<Vec<Binding>> for Struct {
 									None => continue,
 								}
 							},
-						};
-
-						Out.push(Binding {
-							From:From.clone(),
-
-							Name:Name.to_string(),
+						}).to_string(),
 
 							Kind:Kind::Named,
 						});

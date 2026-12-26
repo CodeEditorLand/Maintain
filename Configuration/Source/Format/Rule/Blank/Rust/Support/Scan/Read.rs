@@ -283,9 +283,8 @@ mod Tests {
 	/// Nested `/* /* */ */` comments stay open until the outer close.
 	#[test]
 	fn TracksNestedBlockCommentDepth() {
-		let Mid = super::super::Mid::Struct::default();
-
-		let (_, After_Open) = Fn("\t/* outer", Mid);
+		let (_, After_Open) =
+			Fn("\t/* outer", super::super::Mid::Struct::default());
 
 		assert!(After_Open.Block);
 

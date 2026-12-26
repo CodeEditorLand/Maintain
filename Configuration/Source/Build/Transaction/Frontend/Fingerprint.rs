@@ -131,16 +131,17 @@ pub(crate) fn Fn(
 
 			Material.extend_from_slice(&Meta.len().to_be_bytes());
 
-			let Mtime = Meta
-				.modified()
-				.ok()
-				.and_then(|Time| {
-					Time.duration_since(std::time::UNIX_EPOCH).ok()
-				})
-				.map(|Age| Age.as_nanos())
-				.unwrap_or(0);
-
-			Material.extend_from_slice(&Mtime.to_be_bytes());
+			Material.extend_from_slice(
+				&Meta
+					.modified()
+					.ok()
+					.and_then(|Time| {
+						Time.duration_since(std::time::UNIX_EPOCH).ok()
+					})
+					.map(|Age| Age.as_nanos())
+					.unwrap_or(0)
+					.to_be_bytes(),
+			);
 
 			Material.push(0);
 		}

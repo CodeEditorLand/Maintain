@@ -18,10 +18,6 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> Result<bool, String> {
 
 	let Profiles_Dir = LandRoot.join(".config/land/generated/profiles");
 
-	let Pairings_Path = LandRoot.join(".config/land/generated/pairings.toml");
-
-	let Aliases_Path = LandRoot.join(".config/land/generated/aliases.toml");
-
 	let mut Outputs:Vec<(PathBuf, String)> = Vec::new();
 
 	for Profile in &Resolved {
@@ -31,9 +27,15 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> Result<bool, String> {
 		));
 	}
 
-	Outputs.push((Pairings_Path, Render::Pairings::Fn(&Resolved)?));
+	Outputs.push((
+		LandRoot.join(".config/land/generated/pairings.toml"),
+		Render::Pairings::Fn(&Resolved)?,
+	));
 
-	Outputs.push((Aliases_Path, Render::Aliases::Fn(&Resolved)?));
+	Outputs.push((
+		LandRoot.join(".config/land/generated/aliases.toml"),
+		Render::Aliases::Fn(&Resolved)?,
+	));
 
 	let Expected:BTreeSet<String> =
 		Resolved.iter().map(|Each| format!("{}.toml", Each.Name)).collect();
@@ -53,9 +55,8 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> Result<bool, String> {
 	let mut Changed = !Stale.is_empty();
 
 	for (Path, Text) in &Outputs {
-		let Existing = std::fs::read_to_string(Path).ok();
-
-		if Existing.as_deref() != Some(Text.as_str()) {
+		if std::fs::read_to_string(Path).ok().as_deref() != Some(Text.as_str())
+		{
 			Changed = true;
 		}
 	}
@@ -73,9 +74,8 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> Result<bool, String> {
 	}
 
 	for (Path, Text) in &Outputs {
-		let Existing = std::fs::read_to_string(Path).ok();
-
-		if Existing.as_deref() == Some(Text.as_str()) {
+		if std::fs::read_to_string(Path).ok().as_deref() == Some(Text.as_str())
+		{
 			continue;
 		}
 
@@ -295,12 +295,13 @@ mod Tests {
 		let Profiles = Resolve::All(&Root, &Config, &Pairings)
 			.expect("every route profile resolves");
 
-		let Profile = Profiles
-			.iter()
-			.find(|Each| Each.Name == "debug-electron")
-			.expect("debug-electron resolves");
-
-		let Text = Render::Profile::Fn(Profile).expect("profile renders");
+		let Text = Render::Profile::Fn(
+			Profiles
+				.iter()
+				.find(|Each| Each.Name == "debug-electron")
+				.expect("debug-electron resolves"),
+		)
+		.expect("profile renders");
 
 		assert!(Text.contains("[build]"), "build table");
 
@@ -321,13 +322,13 @@ mod Tests {
 
 		assert!(!Text.contains("IconVariant = \"reactor\""));
 
-		let Reactor_Profile = Profiles
-			.iter()
-			.find(|Each| Each.Name == "debug-electron-reactor")
-			.expect("debug-electron-reactor resolves");
-
-		let Reactor_Text = Render::Profile::Fn(Reactor_Profile)
-			.expect("reactor profile renders");
+		let Reactor_Text = Render::Profile::Fn(
+			Profiles
+				.iter()
+				.find(|Each| Each.Name == "debug-electron-reactor")
+				.expect("debug-electron-reactor resolves"),
+		)
+		.expect("reactor profile renders");
 
 		assert!(
 			Reactor_Text.contains("CargoFeatures = \"ReactorBackend,DevLog\""),
@@ -375,30 +376,24 @@ mod Tests {
 
 		assert!(Pairings.contains("[pair.debug-electron-reactor]"));
 
-		let Mountain = Profiles
+		assert!(
+			Aliases.contains(&format!(
+			"land-debug-mountain = \"--config .config/land/generated/profiles/debug-mountain.toml build -p Mountain --features {}\"",
+
+			Profiles
 			.iter()
 			.find(|Each| Each.Name == "debug-mountain")
-			.expect("debug-mountain resolves");
+			.expect("debug-mountain resolves").Features.join(",")
+		)),
 
-		let Mountain_Alias = format!(
-			"land-debug-mountain = \"--config .config/land/generated/profiles/debug-mountain.toml build -p Mountain --features {}\"",
-			Mountain.Features.join(",")
-		);
-
-		assert!(
-			Aliases.contains(&Mountain_Alias),
 			"debug-mountain alias carries its route features"
 		);
 	}
 
 	#[test]
 	fn Generated_Profile_Files_Are_Current() {
-		let Root = Land_Root();
-
-		let Changed = Fn(&Root, true).expect("generated profiles are readable");
-
 		assert!(
-			!Changed,
+			!Fn(&Land_Root(), true).expect("generated profiles are readable"),
 			"run `Maintain Codegen Profiles` to refresh .config/land/generated"
 		);
 	}

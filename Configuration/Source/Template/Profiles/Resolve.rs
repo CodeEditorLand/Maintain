@@ -103,14 +103,16 @@ fn One(
 
 	let Lower = Row.Profile.to_ascii_lowercase();
 
-	let Release = Lower.starts_with("production")
-		|| Lower.starts_with("release")
-		|| Profile_Environment
-			.get("NODE_ENV")
-			.is_some_and(|Value| Value == "production");
-
-	let Base = Resolve_Map(LandRoot, Release, |_| false)
-		.map_err(|Cause| format!("profile {}: {Cause}", Row.Profile))?;
+	let Base = Resolve_Map(
+		LandRoot,
+		Lower.starts_with("production")
+			|| Lower.starts_with("release")
+			|| Profile_Environment
+				.get("NODE_ENV")
+				.is_some_and(|Value| Value == "production"),
+		|_| false,
+	)
+	.map_err(|Cause| format!("profile {}: {Cause}", Row.Profile))?;
 
 	let mut Environment:HashMap<String, String> = Base.into_iter().collect();
 
@@ -166,14 +168,14 @@ fn One(
 		);
 	}
 
-	let Name = match Reactor {
-		true => format!("{}{}", Row.Profile, Route_Features::Reactor_Suffix),
-
-		false => Row.Profile.clone(),
-	};
-
 	Ok(Resolved {
-		Name,
+		Name:match Reactor {
+			true => {
+				format!("{}{}", Row.Profile, Route_Features::Reactor_Suffix)
+			},
+
+			false => Row.Profile.clone(),
+		},
 
 		Cargo_Profile:Cargo_Profile.to_string(),
 

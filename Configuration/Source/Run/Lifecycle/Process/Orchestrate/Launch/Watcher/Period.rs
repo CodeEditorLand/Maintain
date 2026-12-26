@@ -13,13 +13,13 @@
 
 /// The snapshot period of a watcher, from `MAINTAIN_WATCH_INTERVAL_MS`.
 pub fn Fn() -> Duration {
-	let Milliseconds = std::env::var("MAINTAIN_WATCH_INTERVAL_MS")
-		.ok()
-		.and_then(|Each| Each.trim().parse::<u64>().ok())
-		.unwrap_or(300)
-		.clamp(25, 60_000);
-
-	Duration::from_millis(Milliseconds)
+	Duration::from_millis(
+		std::env::var("MAINTAIN_WATCH_INTERVAL_MS")
+			.ok()
+			.and_then(|Each| Each.trim().parse::<u64>().ok())
+			.unwrap_or(300)
+			.clamp(25, 60_000),
+	)
 }
 
 use std::time::Duration;

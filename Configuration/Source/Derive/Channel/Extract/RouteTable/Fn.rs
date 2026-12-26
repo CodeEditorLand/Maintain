@@ -34,15 +34,13 @@ pub fn Fn(
 		return Err(vec![format!("{Path}: {Each}")]);
 	}));
 
-	let Route = Source.items.iter().find_map(|Item| {
+	let Some(Route) = Source.items.iter().find_map(|Item| {
 		match Item {
 			syn::Item::Mod(Value) if Value.ident == "Route" => Some(Value),
 
 			_ => None,
 		}
-	});
-
-	let Some(Route) = Route else {
+	}) else {
 		return Err(vec![format!("{Path}: no `Route` module")]);
 	};
 

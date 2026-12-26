@@ -105,13 +105,17 @@ pub fn Fn(
 	};
 
 	for Icon_Entry in &Catalog.Icons {
-		let Output = LandRoot.join(Paths::Icon_Dir(&Icon_Entry.Key));
-
-		let Report =
-			Icon::Fn::Ensure(LandRoot, Icon_Entry.Variant, &Output, "", Mode)
-				.map_err(|Cause| format!("icon {}: {Cause}", Icon_Entry.Key))?;
-
-		if !Report.Changed.is_empty() {
+		if !Icon::Fn::Ensure(
+			LandRoot,
+			Icon_Entry.Variant,
+			&LandRoot.join(Paths::Icon_Dir(&Icon_Entry.Key)),
+			"",
+			Mode,
+		)
+		.map_err(|Cause| format!("icon {}: {Cause}", Icon_Entry.Key))?
+		.Changed
+		.is_empty()
+		{
 			Changed = true;
 		}
 	}
@@ -179,12 +183,12 @@ fn Stale_Markdown(
 			continue;
 		}
 
-		let Name = Path
-			.file_name()
-			.map(|Each| Each.to_string_lossy().to_string())
-			.unwrap_or_default();
-
-		if Expected.contains(&Name) {
+		if Expected.contains(
+			&Path
+				.file_name()
+				.map(|Each| Each.to_string_lossy().to_string())
+				.unwrap_or_default(),
+		) {
 			continue;
 		}
 

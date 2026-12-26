@@ -38,15 +38,14 @@ impl crate::Derive::Editor::Parse::Visit::Trait<Vec<Reverse>> for Struct {
 			};
 
 			for Declarator in &Declaration.declarations {
-				let Name = match &Declarator.id {
+				if (match &Declarator.id {
 					ast::BindingPattern::BindingIdentifier(Identifier) => {
 						Identifier.name.as_str()
 					},
 
 					_ => continue,
-				};
-
-				if Name != "ReverseRoutes" {
+				}) != "ReverseRoutes"
+				{
 					continue;
 				}
 

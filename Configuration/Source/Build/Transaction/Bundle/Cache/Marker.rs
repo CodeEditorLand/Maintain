@@ -187,48 +187,44 @@ pub(crate) fn Write(
 
 	let Text = Render(Marker);
 
-	let Recorded = if std::fs::read_to_string(&At).ok().as_deref()
-		== Some(Text.as_str())
-	{
-		true
-	} else {
-		match std::fs::create_dir_all(Dir) {
-			Ok(()) => {
-				let Temp = Dir.join(format!(
-					"{TEMP_PREFIX}{}-{}",
-					std::process::id(),
-					NEXT.fetch_add(1, std::sync::atomic::Ordering::Relaxed)
-				));
+	(
+		if std::fs::read_to_string(&At).ok().as_deref() == Some(Text.as_str()) {
+			true
+		} else {
+			match std::fs::create_dir_all(Dir) {
+				Ok(()) => {
+					let Temp = Dir.join(format!(
+						"{TEMP_PREFIX}{}-{}",
+						std::process::id(),
+						NEXT.fetch_add(1, std::sync::atomic::Ordering::Relaxed)
+					));
 
-				match std::fs::write(&Temp, Text.as_bytes()) {
-					Ok(()) => {
-						match std::fs::rename(&Temp, &At) {
-							Ok(()) => true,
+					match std::fs::write(&Temp, Text.as_bytes()) {
+						Ok(()) => {
+							match std::fs::rename(&Temp, &At) {
+								Ok(()) => true,
 
-							Err(_) => {
-								let _ = std::fs::remove_file(&Temp);
+								Err(_) => {
+									let _ = std::fs::remove_file(&Temp);
 
-								false
-							},
-						}
-					},
+									false
+								},
+							}
+						},
 
-					Err(_) => {
-						let _ = std::fs::remove_file(&Temp);
+						Err(_) => {
+							let _ = std::fs::remove_file(&Temp);
 
-						false
-					},
-				}
-			},
+							false
+						},
+					}
+				},
 
-			Err(_) => false,
-		}
-	};
-
-	let Pruned =
-		Sweep_Temps(Dir, Grace) + Sweep_Temps(&Dir.join("blobs"), Grace);
-
-	(Recorded, Pruned)
+				Err(_) => false,
+			}
+		},
+		Sweep_Temps(Dir, Grace) + Sweep_Temps(&Dir.join("blobs"), Grace),
+	)
 }
 
 /// Remove leftover cache temp files older than `Grace`; a younger temp file
@@ -244,23 +240,19 @@ fn Sweep_Temps(Dir:&Path, Grace:std::time::Duration) -> u64 {
 	let mut Removed = 0u64;
 
 	for Entry in Entries.flatten() {
-		let Name = Entry.file_name();
-
-		let Name = Name.to_string_lossy();
-
-		if !Name.starts_with(TEMP_PREFIX) {
+		if !Entry.file_name().to_string_lossy().starts_with(TEMP_PREFIX) {
 			continue;
 		}
 
-		let Old = Entry
+		if Entry
 			.metadata()
 			.ok()
 			.and_then(|Meta| Meta.modified().ok())
 			.and_then(|Time| Now.duration_since(Time).ok())
 			.map(|Age| Age >= Grace)
-			.unwrap_or(false);
-
-		if Old && std::fs::remove_file(Entry.path()).is_ok() {
+			.unwrap_or(false)
+			&& std::fs::remove_file(Entry.path()).is_ok()
+		{
 			Removed += 1;
 		}
 	}
@@ -330,15 +322,13 @@ pub(crate) fn Collect(
 			continue;
 		}
 
-		let Modified = Entry
-			.metadata()
-			.and_then(|Meta| Meta.modified())
-			.unwrap_or(std::time::SystemTime::UNIX_EPOCH);
-
 		Records.push(Live {
 			Fingerprint:Fingerprint.to_string(),
 			Path,
-			Modified,
+			Modified:Entry
+				.metadata()
+				.and_then(|Meta| Meta.modified())
+				.unwrap_or(std::time::SystemTime::UNIX_EPOCH),
 			Data:Marker,
 		});
 	}
@@ -360,9 +350,7 @@ pub(crate) fn Collect(
 			break;
 		};
 
-		let Victim = Records.remove(Index);
-
-		if std::fs::remove_file(&Victim.Path).is_ok() {
+		if std::fs::remove_file(&Records.remove(Index).Path).is_ok() {
 			Removed += 1;
 		}
 	}
@@ -392,15 +380,15 @@ pub(crate) fn Collect(
 				continue;
 			}
 
-			let Old = Entry
+			if Entry
 				.metadata()
 				.ok()
 				.and_then(|Meta| Meta.modified().ok())
 				.and_then(|Time| Now.duration_since(Time).ok())
 				.map(|Age| Age >= Grace)
-				.unwrap_or(false);
-
-			if Old && std::fs::remove_file(Entry.path()).is_ok() {
+				.unwrap_or(false)
+				&& std::fs::remove_file(Entry.path()).is_ok()
+			{
 				Removed += 1;
 			}
 		}
