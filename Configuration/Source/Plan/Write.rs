@@ -24,6 +24,7 @@ pub fn Fn(
 
 	mut Selection:Vec<Selection::Struct>,
 ) -> Result<Type::Struct, Fault::Enum> {
+
 	Inputs.sort_by(|A, B| A.ID.cmp(&B.ID));
 
 	Selection.sort_by(|A, B| A.ID.cmp(&B.ID));
@@ -42,6 +43,7 @@ pub fn Fn(
 
 	std::fs::write(
 		Path,
+
 		serde_json::to_string_pretty(&Plan)
 			.map_err(|Each| Fault::Enum::Write(format!("{Each}")))?
 			+ "\n",

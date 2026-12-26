@@ -13,6 +13,7 @@
 /// Our own syntax: `when("flag")` - resolve a rail flag to its capability, rail
 /// and subscription.
 pub(crate) fn Fn(Store:&Path, Rest:&str) -> Result<(), String> {
+
 	let Raw = Rest.trim();
 
 	let Flag = Raw

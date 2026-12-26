@@ -11,6 +11,7 @@
 
 /// The roots the policy names, cleaned for comparison.
 pub fn Fn(Resolved:&crate::Policy::Struct) -> Vec<String> {
+
 	let mut Out:Vec<String> = Vec::new();
 
 	for Root in Resolved.Scope.Roots.iter().chain(Resolved.Scope.Extra.iter()) {

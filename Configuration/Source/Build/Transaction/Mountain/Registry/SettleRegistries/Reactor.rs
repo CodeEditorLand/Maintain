@@ -100,6 +100,7 @@ const DEFAULT_MAX_BYTES:u64 = 512 * 1024 * 1024;
 /// Bounded lock wait and cache-growth limits for one cache context.
 #[derive(Clone, Copy, Debug)]
 pub(crate) struct Limits {
+
 	/// Longest wait for the cache lock before a miss is taken.
 	pub(crate) Lock_Wait:std::time::Duration,
 
@@ -117,6 +118,7 @@ pub(crate) struct Limits {
 }
 
 impl Default for Limits {
+
 	fn default() -> Self {
 		Self {
 			Lock_Wait:std::time::Duration::from_millis(DEFAULT_LOCK_WAIT_MS),
@@ -133,6 +135,7 @@ impl Default for Limits {
 }
 
 impl Limits {
+
 	/// Read the cache knobs from the environment; malformed values keep the
 	/// default and zero disables the record/age/size caps.
 	fn From_Env() -> Self {
@@ -147,11 +150,13 @@ impl Limits {
 		}
 
 		if let Some(Value) = Env_U64("LAND_REACTOR_REGISTRY_CACHE_MAX_RECORDS")
+
 		{
 			Out.Max_Records = Value as usize;
 		}
 
 		if let Some(Value) = Env_U64("LAND_REACTOR_REGISTRY_CACHE_MAX_AGE_SECS")
+
 		{
 			Out.Max_Age =
 				(Value > 0).then(|| std::time::Duration::from_secs(Value));
@@ -167,12 +172,14 @@ impl Limits {
 
 /// Parse one unsigned environment knob; unset or malformed is `None`.
 fn Env_U64(Name:&str) -> Option<u64> {
+
 	std::env::var(Name).ok()?.trim().parse::<u64>().ok()
 }
 
 /// Where one recorded output lives.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub(crate) enum Place {
+
 	/// `Generated/<Name>`: templates, expanded-only tables and routes.
 	Generated,
 
@@ -186,6 +193,7 @@ pub(crate) type Slot = (Place, &'static str);
 /// One recorded output: slot plus the final bytes' size and SHA-256.
 #[derive(Clone, Debug, PartialEq, Eq)]
 struct Output {
+
 	Place:Place,
 
 	Name:String,
@@ -198,6 +206,7 @@ struct Output {
 /// One stage record: the key, answer, directives and outputs it produced.
 #[derive(Clone, Debug, PartialEq, Eq)]
 struct Record {
+
 	Key:String,
 
 	Result:usize,
@@ -212,6 +221,7 @@ struct Record {
 /// Where the cache and the stage's output directories are.
 #[derive(Clone)]
 pub(crate) struct Context {
+
 	pub(crate) Dir:PathBuf,
 
 	pub(crate) Workspace:PathBuf,
@@ -225,6 +235,7 @@ pub(crate) struct Context {
 }
 
 impl Context {
+
 	/// Resolve the cache and output directories from the environment and the
 	/// current directory; `None` when `OUT_DIR` is unset.
 	pub(crate) fn Of(Generated:&Path) -> Option<Self> {
@@ -257,11 +268,13 @@ impl Context {
 
 /// Whether the reactor build cache is enabled for this process.
 pub(crate) fn Enabled() -> bool {
+
 	std::env::var("LAND_REACTOR_BUILD").ok().as_deref() == Some("1")
 }
 
 /// Print one cache decision to stderr when the reactor build is enabled.
 fn Trace(Stage:&str, What:&str) {
+
 	if Enabled() {
 		eprintln!("[land-reactor-build] registry-cache {Stage}: {What}");
 	}
@@ -270,6 +283,7 @@ fn Trace(Stage:&str, What:&str) {
 /// The outputs of `SettleExpandedRegistries`: every expanded-only table in
 /// `Generated()`.
 pub(crate) fn Expanded_Outputs() -> Vec<Slot> {
+
 	Constructive::Emit::Settle::Expanded_Table::Expanded_Registries()
 		.into_iter()
 		.map(|(File, _)| (Place::Generated, File))
@@ -278,6 +292,7 @@ pub(crate) fn Expanded_Outputs() -> Vec<Slot> {
 
 /// The outputs of `EmitRouteRegistration`: `Routes.rs` in `Generated()`.
 pub(crate) fn Route_Outputs() -> Vec<Slot> {
+
 	vec![(Place::Generated, "Routes.rs")]
 }
 
@@ -285,6 +300,7 @@ pub(crate) fn Route_Outputs() -> Vec<Slot> {
 /// `Settlement.rs` in `Generated()`, then the same names expanded under
 /// `OUT_DIR/Expanded`.
 pub(crate) fn Settle_Outputs() -> Vec<Slot> {
+
 	let mut Names:Vec<&'static str> =
 		Constructive::Emit::Settle::Table::Registries()
 			.into_iter()
@@ -322,6 +338,7 @@ pub(crate) fn Run(
 
 	Execute:impl FnOnce(&mut Build) -> Result<usize, String>,
 ) -> Result<usize, String> {
+
 	if !Enabled() {
 		return Execute(Directives);
 	}
@@ -347,13 +364,20 @@ fn Run_With(
 
 	Execute:impl FnOnce(&mut Build) -> Result<usize, String>,
 ) -> Result<usize, String> {
+
 	Run_With_Flagged(
 		Context,
+
 		Stage,
+
 		Knowledge,
+
 		Outputs,
+
 		"",
+
 		Directives,
+
 		|Directives| Execute(Directives).map(|Answer| (Answer, true)),
 	)
 }
@@ -376,6 +400,7 @@ pub(crate) fn Run_With_Flagged(
 
 	Execute:impl FnOnce(&mut Build) -> Result<(usize, bool), String>,
 ) -> Result<usize, String> {
+
 	let Slots:Vec<(Place, String)> = Outputs
 		.iter()
 		.map(|(Place, Name)| (*Place, (*Name).to_string()))
@@ -383,6 +408,7 @@ pub(crate) fn Run_With_Flagged(
 
 	let Some(Key) =
 		Key_Of_Extra(Stage, Knowledge, &Context.Workspace, &Slots, Extra)
+
 	else {
 		return Execute(Directives).map(|(Answer, _)| Answer);
 	};
@@ -400,12 +426,14 @@ pub(crate) fn Run_With_Flagged(
 			if Record.Key == Key {
 				if let Some((Answer, Repaired)) =
 					Try_Hit(Context, &Record, &Slots, Directives)
+
 				{
 					if Repaired == 0 {
 						Trace(Stage, "hit");
 					} else {
 						Trace(
 							Stage,
+
 							&format!("hit (repaired {Repaired} output(s))"),
 						);
 					}
@@ -451,6 +479,7 @@ pub(crate) fn Run_With_Flagged(
 
 /// The nearest ancestor of `Start` whose `Cargo.toml` declares a workspace.
 fn Workspace_Root(Start:&Path) -> Option<PathBuf> {
+
 	let mut Current = Some(Start);
 
 	while let Some(Dir) = Current {
@@ -468,6 +497,7 @@ fn Workspace_Root(Start:&Path) -> Option<PathBuf> {
 
 /// Fingerprint of the generator sources, cached per process for one workspace.
 fn Source_Tag(Workspace:&Path) -> String {
+
 	static Cached:OnceLock<(PathBuf, String)> = OnceLock::new();
 
 	let Known = Cached.get_or_init(|| {
@@ -484,6 +514,7 @@ fn Source_Tag(Workspace:&Path) -> String {
 /// SHA-256 over every generator source tree, the Mountain build composition
 /// and the manifests that pin dependency versions.
 fn Source_Fingerprint(Workspace:&Path) -> String {
+
 	let mut Material = Vec::new();
 
 	let Substrate = Workspace.join("Substrate");
@@ -560,6 +591,7 @@ fn Source_Fingerprint(Workspace:&Path) -> String {
 
 /// Mix one source tree's sorted file digests into `Material`.
 fn Hash_Tree(Material:&mut Vec<u8>, Label:&str, Root:&Path, Files:&[String]) {
+
 	for Rel in Files {
 		let Ok(Bytes) = std::fs::read(Root.join(Rel)) else {
 			continue;
@@ -590,6 +622,7 @@ pub(crate) fn Extra_Fingerprint(
 
 	Files:&[&str],
 ) -> String {
+
 	let mut Material = Vec::new();
 
 	for Tree in Trees {
@@ -631,6 +664,7 @@ pub(crate) fn Extra_Fingerprint(
 
 /// Collect `.rs` paths relative to `Root`, skipping `Test`/`Tests` trees.
 fn Collect_Sources(Root:&Path, Dir:&Path, Out:&mut Vec<String>) {
+
 	let Ok(Entries) = std::fs::read_dir(Dir) else {
 		return;
 	};
@@ -658,6 +692,7 @@ fn Collect_Sources(Root:&Path, Dir:&Path, Out:&mut Vec<String>) {
 
 /// Fingerprint of the store: size, mtime and the first/last 64 KiB.
 fn Store_Fingerprint(Knowledge:&Path) -> Option<String> {
+
 	let Meta = std::fs::metadata(Knowledge).ok()?;
 
 	let Len = Meta.len();
@@ -704,6 +739,7 @@ fn Store_Fingerprint(Knowledge:&Path) -> Option<String> {
 
 /// Fill `Buf` from `File`, failing on a short read.
 fn Read_Full(File:&mut std::fs::File, Buf:&mut [u8]) -> Option<()> {
+
 	let mut Offset = 0usize;
 
 	while Offset < Buf.len() {
@@ -730,6 +766,7 @@ fn Key_Of(
 
 	Slots:&[(Place, String)],
 ) -> Option<String> {
+
 	Key_Of_Extra(Stage, Knowledge, Workspace, Slots, "")
 }
 
@@ -746,6 +783,7 @@ fn Key_Of_Extra(
 
 	Extra:&str,
 ) -> Option<String> {
+
 	let Store = Store_Fingerprint(Knowledge)?;
 
 	let Sources = Source_Tag(Workspace);
@@ -793,11 +831,13 @@ fn Key_Of_Extra(
 
 /// The record file of one stage inside the cache directory.
 fn Record_Path(Context:&Context, Stage:&str) -> PathBuf {
+
 	Context.Dir.join(format!("{Stage}.rec"))
 }
 
 /// Read and parse one stage record; missing or malformed reads as `None`.
 fn Read_Record(Context:&Context, Stage:&str) -> Option<Record> {
+
 	let Text = std::fs::read_to_string(Record_Path(Context, Stage)).ok()?;
 
 	Parse_Record(&Text)
@@ -806,6 +846,7 @@ fn Read_Record(Context:&Context, Stage:&str) -> Option<Record> {
 /// Render a record deterministically: header, key, result, directives, then
 /// outputs in slot order.
 fn Render_Record(Record:&Record) -> String {
+
 	let mut Text = String::from(HEADER);
 
 	Text.push_str("key\t");
@@ -841,7 +882,9 @@ fn Render_Record(Record:&Record) -> String {
 
 		let _ = writeln!(
 			Text,
+
 			"out\t{Kind}\t{}\t{}\t{}",
+
 			Each.Name, Each.Size, Each.Digest
 		);
 	}
@@ -852,6 +895,7 @@ fn Render_Record(Record:&Record) -> String {
 /// Parse a record; any unknown, duplicate or malformed row rejects the record
 /// (a miss), never a partial hit.
 fn Parse_Record(Text:&str) -> Option<Record> {
+
 	let mut Key:Option<String> = None;
 
 	let mut Result:Option<usize> = None;
@@ -874,6 +918,7 @@ fn Parse_Record(Text:&str) -> Option<Record> {
 				let Value = Parts.next()?;
 
 				if Parts.next().is_some() || !Is_Digest(Value) || Key.is_some()
+
 				{
 					return None;
 				}
@@ -921,8 +966,11 @@ fn Parse_Record(Text:&str) -> Option<Record> {
 				let Digest = Parts.next()?;
 
 				if Parts.next().is_some()
+
 					|| !Valid_Name(Name)
+
 					|| !Is_Digest(Digest)
+
 				{
 					return None;
 				}
@@ -938,6 +986,7 @@ fn Parse_Record(Text:&str) -> Option<Record> {
 				if Outputs
 					.iter()
 					.any(|Each| Each.Place == Place && Each.Name == Name)
+
 				{
 					return None;
 				}
@@ -968,6 +1017,7 @@ fn Parse_Record(Text:&str) -> Option<Record> {
 /// Write a stage record atomically; identical bytes are left untouched and
 /// every failure is ignored (the next run is a miss).
 fn Write_Record(Context:&Context, Stage:&str, Record:&Record) {
+
 	let At = Record_Path(Context, Stage);
 
 	let Text = Render_Record(Record);
@@ -981,6 +1031,7 @@ fn Write_Record(Context:&Context, Stage:&str, Record:&Record) {
 
 /// Write `Bytes` to a sibling temporary file and rename it over `At`.
 fn Write_Atomic(At:&Path, Bytes:&[u8]) -> std::io::Result<()> {
+
 	if let Some(Parent) = At.parent() {
 		std::fs::create_dir_all(Parent)?;
 	}
@@ -989,7 +1040,9 @@ fn Write_Atomic(At:&Path, Bytes:&[u8]) -> std::io::Result<()> {
 
 	let Temp = At.with_file_name(format!(
 		".{Name}.land-registry-tmp-{}-{}",
+
 		std::process::id(),
+
 		NEXT.fetch_add(1, Ordering::Relaxed)
 	));
 
@@ -1010,15 +1063,19 @@ fn Write_Atomic(At:&Path, Bytes:&[u8]) -> std::io::Result<()> {
 /// this acquisition's token, so a lock stolen after the stale threshold is
 /// never removed by its original owner.
 struct Lock {
+
 	At:PathBuf,
 
 	Token:String,
 }
 
 impl Drop for Lock {
+
 	fn drop(&mut self) {
 		if std::fs::read_to_string(&self.At).ok().as_deref()
+
 			== Some(self.Token.as_str())
+
 		{
 			let _ = std::fs::remove_file(&self.At);
 		}
@@ -1029,6 +1086,7 @@ impl Drop for Lock {
 /// `Context.Limits.Lock_Wait`. Returns `None` on contention or when the cache
 /// directory cannot be written; callers then fall back to a miss.
 fn Acquire(Context:&Context) -> Option<Lock> {
+
 	std::fs::create_dir_all(&Context.Dir).ok()?;
 
 	let At = Context.Dir.join(LOCK_FILE);
@@ -1037,16 +1095,20 @@ fn Acquire(Context:&Context) -> Option<Lock> {
 
 	loop {
 		match std::fs::OpenOptions::new().write(true).create_new(true).open(&At)
+
 		{
 			Ok(mut File) => {
 				let Token = format!(
 					"{}\t{}\n",
+
 					std::process::id(),
+
 					NEXT.fetch_add(1, Ordering::Relaxed)
 				);
 
 				if std::io::Write::write_all(&mut File, Token.as_bytes())
 					.is_err()
+
 				{
 					let _ = std::fs::remove_file(&At);
 
@@ -1084,6 +1146,7 @@ fn Acquire(Context:&Context) -> Option<Lock> {
 
 /// One parseable stage record seen by collection.
 struct Live {
+
 	Stage:String,
 
 	Path:PathBuf,
@@ -1095,6 +1158,7 @@ struct Live {
 
 /// Every blob digest referenced by the given records.
 fn Referenced(Records:&[Live]) -> std::collections::BTreeSet<String> {
+
 	let mut Out = std::collections::BTreeSet::new();
 
 	for Each in Records {
@@ -1108,6 +1172,7 @@ fn Referenced(Records:&[Live]) -> std::collections::BTreeSet<String> {
 
 /// Remove the `Count` oldest records other than `Keep`, deleting their files.
 fn Evict_Oldest(Records:&mut Vec<Live>, Count:usize, Keep:&str) {
+
 	for _ in 0..Count {
 		let Some(Index) = Records
 			.iter()
@@ -1117,6 +1182,7 @@ fn Evict_Oldest(Records:&mut Vec<Live>, Count:usize, Keep:&str) {
 				A.Modified.cmp(&B.Modified).then_with(|| A.Stage.cmp(&B.Stage))
 			})
 			.map(|(Index, _)| Index)
+
 		else {
 			break;
 		};
@@ -1131,6 +1197,7 @@ fn Evict_Oldest(Records:&mut Vec<Live>, Count:usize, Keep:&str) {
 /// record references. Must be called with the cache lock held; failures are
 /// ignored because a cache that cannot be collected is still correct.
 fn Collect(Context:&Context, Keep:&str) {
+
 	let Limits = Context.Limits;
 
 	let Dir = &Context.Dir;
@@ -1261,6 +1328,7 @@ fn Collect(Context:&Context, Keep:&str) {
 
 /// Resolve one output slot under the stage's output directories.
 fn Destination(Context:&Context, Place:Place, Name:&str) -> Option<PathBuf> {
+
 	if !Valid_Name(Name) {
 		return None;
 	}
@@ -1274,6 +1342,7 @@ fn Destination(Context:&Context, Place:Place, Name:&str) -> Option<PathBuf> {
 
 /// Whether `At` has exactly the recorded size and SHA-256.
 fn Matches(At:&Path, Expected:&Output) -> bool {
+
 	let Ok(Meta) = std::fs::metadata(At) else {
 		return false;
 	};
@@ -1291,6 +1360,7 @@ fn Matches(At:&Path, Expected:&Output) -> bool {
 
 /// Whether the blob at `At` has exactly `Size` and `Digest`.
 fn Blob_Matches(At:&Path, Size:u64, Digest:&str) -> bool {
+
 	let Ok(Meta) = std::fs::metadata(At) else {
 		return false;
 	};
@@ -1318,6 +1388,7 @@ fn Try_Hit(
 
 	Directives:&mut Build,
 ) -> Option<(usize, usize)> {
+
 	if Record.Outputs.len() != Slots.len() {
 		return None;
 	}
@@ -1370,6 +1441,7 @@ fn Try_Hit(
 /// Directives one stage added: only `rerun-if-changed` and `warning` are
 /// cacheable; any other change refuses the record.
 struct Delta {
+
 	Rerun:Vec<String>,
 
 	Warnings:Vec<String>,
@@ -1378,6 +1450,7 @@ struct Delta {
 /// Compute what `After` added to `Before`; `None` when a non-replayable
 /// directive kind changed.
 fn Delta_Of(Before:&Build, After:&Build) -> Option<Delta> {
+
 	if Before.Env_Watch != After.Env_Watch
 		|| Before.Env != After.Env
 		|| Before.Cfg != After.Cfg
@@ -1419,6 +1492,7 @@ fn Capture(
 
 	Delta:&Delta,
 ) -> bool {
+
 	let mut Outputs = Vec::with_capacity(Slots.len());
 
 	for (Place, Name) in Slots {
@@ -1462,6 +1536,7 @@ fn Capture(
 
 /// Escape a directive string onto one record line.
 fn Escape(Value:&str) -> String {
+
 	let mut Out = String::with_capacity(Value.len());
 
 	for Ch in Value.chars() {
@@ -1483,6 +1558,7 @@ fn Escape(Value:&str) -> String {
 
 /// Reverse `Escape`; an unknown escape rejects the record.
 fn Unescape(Value:&str) -> Option<String> {
+
 	let mut Out = String::with_capacity(Value.len());
 
 	let mut Chars = Value.chars();
@@ -1512,6 +1588,7 @@ fn Unescape(Value:&str) -> Option<String> {
 
 /// Whether `Name` is a single safe file name (no traversal or separators).
 fn Valid_Name(Name:&str) -> bool {
+
 	if Name.is_empty() || Name == "." || Name == ".." {
 		return false;
 	}
@@ -1523,6 +1600,7 @@ fn Valid_Name(Name:&str) -> bool {
 
 /// A 64-character lower-case hex SHA-256.
 fn Is_Digest(Value:&str) -> bool {
+
 	Value.len() == 64
 		&& Value
 			.bytes()

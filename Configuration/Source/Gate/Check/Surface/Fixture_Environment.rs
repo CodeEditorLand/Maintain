@@ -13,11 +13,13 @@
 /// The store fixture's environment: determinism, provenance, digests, poison
 /// detection and the test-fixture exclusion.
 pub fn Fn() -> Result<(), String> {
+
 	let LandRoot =
 		crate::Runtime::Root::Fn::Fn().map_err(|Each| Each.to_string())?;
 
 	crate::Fixture::Environment::Check(
 		&LandRoot.join("Target/Knowledge.redb"),
+
 		&LandRoot.join("Dependency/Microsoft/Dependency/Editor/src"),
 	)
 }

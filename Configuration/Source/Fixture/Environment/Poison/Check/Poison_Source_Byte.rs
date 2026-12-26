@@ -12,6 +12,7 @@
 
 /// One appended source byte changes the digest the environment compares.
 pub fn Fn(StorePath:&Path, SourceRoot:&Path) -> Result<(), String> {
+
 	if !StorePath.exists() {
 		return Ok(());
 	}
@@ -33,6 +34,7 @@ pub fn Fn(StorePath:&Path, SourceRoot:&Path) -> Result<(), String> {
 	if Real != Row.SourceSHA256.as_ref().expect("digest").clone() {
 		return Err(format!(
 			"channel {} recorded digest does not match the source",
+
 			Row.ID
 		));
 	}

@@ -4,6 +4,7 @@
 /// (`Server/Target/Microsoft/VSCode/serve.js`), taken from the `Tauri-Server`
 /// host entries.
 pub fn Fn() -> String {
+
 	Store::Interface::Host::Declaration::Entry::Defaults()
 		.into_iter()
 		.find(|Each| {
@@ -25,4 +26,5 @@ use crate::{
 	},
 	Runtime::Error::{Enum, Result::Type},
 };
+
 use self::Fn as Server_Entry;

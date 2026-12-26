@@ -20,6 +20,7 @@
 /// A `package.json` as text and as parsed data.
 #[derive(Debug, Clone)]
 pub struct Struct {
+
 	/// The absolute path of the file.
 	pub Path:PathBuf,
 

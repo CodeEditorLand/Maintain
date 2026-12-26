@@ -11,6 +11,7 @@
 
 /// An environment variable, refused when absent.
 pub(crate) fn Fn(Key:&str) -> Result<String> {
+
 	match env::var(Key) {
 		Ok(It) => Ok(It),
 

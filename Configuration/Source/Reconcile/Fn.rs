@@ -29,6 +29,7 @@ pub fn Fn(
 
 	ReceiptPath:&Path,
 ) -> Result<Delta::Struct, Fault::Enum> {
+
 	let Plan = Plan::Check::Fn(PlanPath)
 		.map_err(|Each| Fault::Enum::Plan(format!("{Each}")))?;
 
@@ -38,6 +39,7 @@ pub fn Fn(
 	if Plan.Variant != Receipt.Variant {
 		return Err(Fault::Enum::Variant(format!(
 			"plan is `{}`, receipt is `{}`",
+
 			Plan.Variant, Receipt.Variant
 		)));
 	}
@@ -83,4 +85,5 @@ use std::path::Path;
 use bbtree::unsync::BBTreeMap;
 
 use crate::{Plan, Receipt};
+
 use super::{Delta, Fault};

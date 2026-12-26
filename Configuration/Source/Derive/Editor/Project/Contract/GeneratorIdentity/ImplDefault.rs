@@ -11,6 +11,7 @@
 //!   parent module owns the shared contract.
 
 impl Default for Struct {
+
 	/// A plan that predates this field names no generator, and says so.
 	fn default() -> Self {
 		Self {

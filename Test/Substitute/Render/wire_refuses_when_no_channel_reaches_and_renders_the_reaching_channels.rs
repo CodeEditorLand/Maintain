@@ -4,6 +4,7 @@
 /// reaches by name.
 #[test]
 fn Fn() {
+
 	let Root = std::env::temp_dir()
 		.join(format!("maintain-substitute-wire-{}", std::process::id()));
 
@@ -15,6 +16,7 @@ fn Fn() {
 
 	Store::Contract::Service::Write(
 		&Knowledge,
+
 		&[Store::Contract::Service::Type {
 			Dependents:1,
 
@@ -49,6 +51,7 @@ fn Fn() {
 
 	Store::Contract::Channel::Write(
 		&Knowledge,
+
 		&[Store::Contract::Channel::Type {
 			Derivation:String::from("test"),
 
@@ -112,6 +115,7 @@ fn Fn() {
 
 	assert!(
 		Cause.contains("wire refused: no channel reaches"),
+
 		"the refusal names the missing reach, got: {Cause}"
 	);
 
@@ -121,4 +125,5 @@ fn Fn() {
 use std::path::PathBuf;
 
 use bbtree::unsync::BBTreeMap;
+
 use LibraryMaintain::Build::Driver::Substitute;

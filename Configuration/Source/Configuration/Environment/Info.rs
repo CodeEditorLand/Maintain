@@ -19,6 +19,7 @@
 /// One declared environment variable.
 #[derive(Debug, Deserialize, Clone)]
 pub struct Struct {
+
 	/// The type the variable is read as.
 	#[serde(rename = "type")]
 	pub VarType:Option<String>,

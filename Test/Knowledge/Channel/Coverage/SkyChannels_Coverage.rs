@@ -4,6 +4,7 @@
 /// emitter files, and agree with a fresh Sky listener scan.
 #[test]
 fn Fn() {
+
 	let Root = PathBuf::from(env!("CARGO_MANIFEST_DIR"));
 
 	let Land = Root.join("../..");
@@ -31,6 +32,7 @@ fn Fn() {
 
 	assert!(
 		Text.contains("export const SkyChannelCount = 182;"),
+
 		"the SkyChannels count pin changed"
 	);
 
@@ -45,7 +47,9 @@ fn Fn() {
 
 	assert!(
 		Empty.is_empty(),
+
 		"{} SkyChannels rows have no emitter: {Empty:?}",
+
 		Empty.len()
 	);
 
@@ -54,12 +58,14 @@ fn Fn() {
 		.map(|Each| Each.Wire.as_str())
 		.filter(|Wire| {
 			!Names.contains(Wire)
+
 				&& !crate::Config::NoLiveEmitter::Const.contains(Wire)
 		})
 		.collect();
 
 	assert!(
 		Missing.is_empty(),
+
 		"{} SkyEvent wires are absent from SkyChannels.ts and not allowlisted: \
 		 {Missing:?}",
 		Missing.len()
@@ -77,7 +83,9 @@ fn Fn() {
 
 	assert!(
 		MissingPaths.is_empty(),
+
 		"{} EmittedFrom paths do not exist: {MissingPaths:?}",
+
 		MissingPaths.len()
 	);
 
@@ -104,6 +112,7 @@ fn Fn() {
 			&Text, &Relative, &Spelled,
 		)
 		.expect("the Sky listener scan parses")
+
 		{
 			Listened.insert(Each.Name);
 		}
@@ -121,6 +130,7 @@ fn Fn() {
 
 	assert!(
 		Mismatched.is_empty(),
+
 		"{} ListenedFromSky rows disagree with the Sky listener scan: \
 		 {Mismatched:?}",
 		Mismatched.len()
@@ -131,7 +141,9 @@ fn Fn() {
 
 	assert!(
 		ListenerOnly.is_empty(),
+
 		"{} scanned Sky listener wires have no SkyChannels row: {ListenerOnly:?}",
+
 		ListenerOnly.len()
 	);
 }

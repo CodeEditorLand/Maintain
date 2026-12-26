@@ -3,6 +3,7 @@
 /// The Maintain boundary gate passes on the current tree.
 #[test]
 fn Fn() {
+
 	assert!(
 		Boundary::Check::Fn(&crate::Support::Land_Root::Fn())
 			.expect("boundary gate")

@@ -4,6 +4,7 @@
 ///
 /// Returns `Enum::Git` when HEAD has no tree.
 pub(crate) fn Fn(Handle:&git2::Repository) -> Type<git2::Tree<'_>> {
+
 	Handle
 		.head()
 		.ok()
@@ -14,6 +15,7 @@ pub(crate) fn Fn(Handle:&git2::Repository) -> Type<git2::Tree<'_>> {
 use std::{env, fs, path::Path};
 
 use bbtree::unsync::BBTreeMap;
+
 use Evidential::Record::Word::Enum::Enum as Word;
 
 use crate::Runtime::{

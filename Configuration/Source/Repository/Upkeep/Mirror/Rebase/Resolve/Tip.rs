@@ -2,6 +2,7 @@
 
 /// The commit one local branch names.
 pub(crate) fn Fn(Handle:&git2::Repository, Name:&str) -> Option<git2::Oid> {
+
 	Handle
 		.find_branch(Name, git2::BranchType::Local)
 		.ok()

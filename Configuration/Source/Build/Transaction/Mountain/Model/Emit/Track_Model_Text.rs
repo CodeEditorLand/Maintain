@@ -7,6 +7,7 @@
 /// Returns the derivation message when `Lower::Track::Pipeline::Emit::Fn::Fn`
 /// refuses the source tree.
 pub(crate) fn Fn(Root:&Path) -> Result<String, String> {
+
 	let Model = Lower::Track::Pipeline::Emit::Fn::Fn(Root)?;
 
 	Ok(Track_Model_Render(&Model))
@@ -17,6 +18,7 @@ use std::path::{Path, PathBuf};
 use Compositional::Build::Build::Struct as Build;
 
 use self::Fn as Track_Model_Text;
+
 use crate::Build::Transaction::Mountain::{
 	Model::{
 		Emit::{

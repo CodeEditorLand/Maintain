@@ -13,6 +13,7 @@
 
 /// Render `Node` as nested inline `pub mod` blocks with `#[path]` leaves.
 pub(crate) fn Fn(Node:&TreeDirectory) -> proc_macro2::TokenStream {
+
 	let mut Out = proc_macro2::TokenStream::new();
 
 	let Leaf_Modules:Vec<&str> =
@@ -54,6 +55,7 @@ pub(crate) fn Fn(Node:&TreeDirectory) -> proc_macro2::TokenStream {
 }
 
 use quote::quote;
+
 use syn::{Ident, LitStr};
 
 use crate::Tree::Contract::TreeDirectory::Struct as TreeDirectory;

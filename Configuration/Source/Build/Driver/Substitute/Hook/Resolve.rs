@@ -3,6 +3,7 @@
 /// The `resolve` hook: digest the service row with its boundary holes and
 /// consumer mix.
 pub(crate) fn Fn(Context:&Context) -> Result<Outcome, String> {
+
 	let Total:usize = Context.Consumers.values().sum();
 
 	Ok(Outcome {
@@ -10,6 +11,7 @@ pub(crate) fn Fn(Context:&Context) -> Result<Outcome, String> {
 
 		Digest:Projective::File::Digest_Of::Fn(&format!(
 			"resolve|{}|{}|{}|{}",
+
 			Context.Service, Context.Side, Context.Holes, Total
 		)),
 
@@ -52,4 +54,5 @@ use crate::Build::Driver::{
 		},
 	},
 };
+
 use self::Fn as Resolve;

@@ -10,6 +10,7 @@
 //!   shared contract.
 
 impl Struct {
+
 	/// The fences `Resolved` states.
 	pub(in crate::Policy::Scope::Discover) fn Fn(
 		Resolved:&crate::Policy::Struct,

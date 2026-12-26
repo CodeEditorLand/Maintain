@@ -15,6 +15,7 @@
 /// One build-time define row.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct Struct {
+
 	/// The identifier the bundler substitutes (`__DEV__`,
 	/// `import.meta.env.Render`).
 	pub Define:String,

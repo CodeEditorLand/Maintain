@@ -18,6 +18,7 @@ pub(in crate::Verify) fn Fn(
 
 	Into:&mut BBTreeMap<String, PathBuf>,
 ) -> Result<(), Fault::Enum> {
+
 	let Entries = std::fs::read_dir(One).map_err(|Each| {
 		Fault::Enum::Read(format!("{}: {Each}", One.display()))
 	})?;

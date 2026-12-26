@@ -2,6 +2,7 @@
 
 /// The axes a name needs, as the standard spells them.
 pub(crate) fn Fn() -> Render::Address::Struct {
+
 	Render::Address::Struct {
 		ArtifactRole:"Executable".to_string(),
 

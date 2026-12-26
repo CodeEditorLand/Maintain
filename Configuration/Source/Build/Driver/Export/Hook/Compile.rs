@@ -3,6 +3,7 @@
 /// The `compile` hook: run `Rest server` with the profile environment, then
 /// resolve the `Rest/Tree` junction against the store.
 pub(crate) fn Fn(Context:&Context) -> Result<Outcome, String> {
+
 	let Pairs:Vec<(&str, &str)> = Context
 		.Environment
 		.iter()
@@ -11,8 +12,11 @@ pub(crate) fn Fn(Context:&Context) -> Result<Outcome, String> {
 
 	let Code = crate::Runtime::Command::Stream::Fn(
 		&Context.Rest,
+
 		&["Server"],
+
 		&Context.Root.join("Element/Rest"),
+
 		&Pairs,
 	)
 	.map_err(|Cause| format!("Rest server could not run: {Cause}"))?;
@@ -58,6 +62,7 @@ pub(crate) fn Fn(Context:&Context) -> Result<Outcome, String> {
 	if One.State != Store::Runtime::Junction::State::Enum::Closed {
 		return Err(format!(
 			"Rest/Tree not closed after compile: {}",
+
 			One.Sentence()
 		));
 	}
@@ -111,4 +116,5 @@ use crate::Build::Driver::{
 	},
 	Procedure::{Handler::Type as Handler, Outcome::Struct as Outcome},
 };
+
 use self::Fn as Compile;

@@ -16,6 +16,7 @@
 /// whole projection.
 #[derive(Debug, Clone)]
 pub struct Struct {
+
 	/// What could not be expressed, in the reader's terms.
 	pub Reason:String,
 }

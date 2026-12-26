@@ -3,6 +3,7 @@
 /// Create a scratch tree with two Rust files, an ignored `Target` file and a
 /// non-Rust file.
 pub(crate) fn Fn(Name:&str) -> PathBuf {
+
 	let Path = std::env::temp_dir()
 		.join(format!("land-census-{Name}-{}", std::process::id()));
 
@@ -12,12 +13,14 @@ pub(crate) fn Fn(Name:&str) -> PathBuf {
 
 	fs::write(
 		Path.join("One.rs"),
+
 		"#[test]\nfn One() { let _ = Some(1).unwrap(); }\n",
 	)
 	.unwrap();
 
 	fs::write(
 		Path.join("Two.rs"),
+
 		"fn Two() { Some(1).expect(\"x\"); panic!(\"no\"); \
 		 unreachable!(\"u\"); todo!(\"t\"); unimplemented!(\"i\"); }\n",
 	)

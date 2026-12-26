@@ -4,6 +4,7 @@
 /// files, and accepts an exact manifest.
 #[test]
 fn Fn() {
+
 	let Root = crate::Support::Temp_Root::Fn("manifest");
 
 	let Wind = crate::Support::Write_Element::Fn(&Root, "Wind");
@@ -17,6 +18,7 @@ fn Fn() {
 
 	std::fs::write(
 		Generated.join(".Water_Emit.json"),
+
 		"{\"files\":[\"Missing.rs\"]}\n",
 	)
 	.expect("write manifest");
@@ -29,7 +31,9 @@ fn Fn() {
 		Summary.Manifests.iter().any(|Each| {
 			Each.contains("manifest lists missing file Missing.rs")
 		}),
+
 		"{:?}",
+
 		Summary.Manifests
 	);
 
@@ -38,7 +42,9 @@ fn Fn() {
 			.Manifests
 			.iter()
 			.any(|Each| Each.contains("unlisted generated file Extra.rs")),
+
 		"{:?}",
+
 		Summary.Manifests
 	);
 
@@ -46,6 +52,7 @@ fn Fn() {
 
 	std::fs::write(
 		Generated.join(".Water_Emit.json"),
+
 		"{\"files\":[\"Extra.rs\"]}\n",
 	)
 	.expect("write exact manifest");

@@ -8,9 +8,11 @@ pub(crate) fn Fn(
 
 	Plan:&Decision::Struct,
 ) -> Type<String> {
+
 	let Text = std::fs::read_to_string(Manifest_Path).map_err(|Cause| {
 		Enum::Refused(format!(
 			"bundle manifest {}: {Cause}",
+
 			Manifest_Path.display()
 		))
 	})?;
@@ -19,6 +21,7 @@ pub(crate) fn Fn(
 		serde_json::from_str(&Text).map_err(|Cause| {
 			Enum::Refused(format!(
 				"bundle manifest {}: not JSON: {Cause}",
+
 				Manifest_Path.display()
 			))
 		})?;
@@ -34,10 +37,13 @@ pub(crate) fn Fn(
 
 	for (Key, Expected) in [
 		("buildId", Plan.BuildID.as_str()),
+
 		("variant", Plan.Variant.as_str()),
+
 		("mode", Plan.Mode.as_str()),
 	] {
 		if let Some(Found) = Value.get(Key).and_then(serde_json::Value::as_str)
+
 		{
 			if Found != Expected {
 				return Err(Enum::Refused(format!(
@@ -87,6 +93,7 @@ pub(crate) fn Fn(
 		if !At.is_file() {
 			return Err(Enum::Refused(format!(
 				"bundle manifest file `{Relative}` is missing at {}",
+
 				At.display()
 			)));
 		}
@@ -128,6 +135,7 @@ pub(crate) fn Fn(
 	if !Entry_Path.is_file() {
 		return Err(Enum::Refused(format!(
 			"bundle manifest entry `{Entry}` is missing at {}",
+
 			Entry_Path.display()
 		)));
 	}
@@ -157,6 +165,7 @@ pub(crate) fn Fn(
 		if Base != Plan.Base.as_str() {
 			return Err(Enum::Refused(format!(
 				"bundle manifest base `{Base}` does not match plan `{}`",
+
 				Plan.Base
 			)));
 		}
@@ -224,4 +233,5 @@ use crate::{
 	},
 	Runtime::Error::{Enum, Result::Type},
 };
+
 use self::Fn as Validate_Manifest;

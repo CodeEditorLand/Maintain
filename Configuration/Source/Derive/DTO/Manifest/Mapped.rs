@@ -12,6 +12,7 @@
 /// One Mountain wire type already mapped to a Common DTO.
 #[derive(Debug, Clone, Deserialize)]
 pub struct Struct {
+
 	/// Mountain source path, repo-relative.
 	pub Path:String,
 

@@ -12,6 +12,7 @@
 /// The types one projection selects.
 #[derive(Serialize, Deserialize, Clone, Debug, PartialEq)]
 pub struct Struct {
+
 	/// The selected types, in source order.
 	pub Type:Vec<Type>,
 }

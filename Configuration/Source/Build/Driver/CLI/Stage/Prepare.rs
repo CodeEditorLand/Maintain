@@ -9,6 +9,7 @@
 /// exists (mechanism: `Result` from `Store::Runtime::Junction::Close::Fn`);
 /// without a store the producer runs directly.
 pub(crate) fn Fn(Environment:&HashMap<String, String>) -> Type<()> {
+
 	let Root = std::env::current_dir().map_err(|Cause| {
 		Enum::Command(format!("current directory: {Cause}"))
 	})?;
@@ -52,15 +53,23 @@ pub(crate) fn Fn(Environment:&HashMap<String, String>) -> Type<()> {
 	let Marker = Root.join("Element/Rest/Target/.LandRestProduct");
 
 	if Root.join("Element/Rest/Target/Microsoft/VSCode/out/vs").exists()
+
 		&& std::fs::read_to_string(&Marker).ok().as_deref()
+
 			== Some(MarkerValue.as_str())
+
 	{
 		println!(
 			"\nReusing: Rest/Tree for Product={} mode={} wind-ipc={} rewrite={} (marker {})",
+
 			Product,
+
 			BundleMode,
+
 			WindIPCDigest,
+
 			RewriteDigest,
+
 			Marker.display()
 		);
 
@@ -163,4 +172,5 @@ use crate::{
 		Error::{Enum, Result::Type},
 	},
 };
+
 use self::Fn as Prepare;

@@ -3,6 +3,7 @@
 /// The parity gate accepts the committed manifest and generated file.
 #[test]
 fn Fn() {
+
 	Gate::Check::Surface::Services_Parity::Fn()
 		.expect("Services_Parity passes");
 }

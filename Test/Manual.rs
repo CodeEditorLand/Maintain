@@ -13,6 +13,7 @@ fn root() -> PathBuf { Path::new(env!("CARGO_MANIFEST_DIR")).join("../..") }
 
 #[test]
 fn catalog_covers_every_build_dimension() {
+
 	let Catalog = Catalog::Fn(&root()).expect("manual catalog");
 
 	assert_eq!(Catalog.Profiles.len(), 48, "48 reachable route profiles");
@@ -23,7 +24,9 @@ fn catalog_covers_every_build_dimension() {
 
 	assert_eq!(
 		Catalog.Flavors.len(),
+
 		5,
+
 		"four flavor overlays plus the no-overlay Default"
 	);
 
@@ -32,15 +35,20 @@ fn catalog_covers_every_build_dimension() {
 	for Profile in &Catalog.Profiles {
 		assert!(
 			Catalog.Icons.iter().any(|Each| Each.Key == Profile.IconKey),
+
 			"{} icon {} has a generated entry",
+
 			Profile.Name,
+
 			Profile.IconKey
 		);
 
 		if Profile.DefaultFlavor.is_empty() {
 			assert_eq!(
 				Profile.IconKey, "default",
+
 				"{} uses the no-overlay icon",
+
 				Profile.Name
 			);
 		}
@@ -49,6 +57,7 @@ fn catalog_covers_every_build_dimension() {
 	for Name in ["Default", "RustOnly", "NodeFirst", "Full", "Bundled"] {
 		assert!(
 			Catalog.Flavors.iter().any(|Each| Each.Name == Name),
+
 			"flavor {Name} is catalogued"
 		);
 	}
@@ -56,6 +65,7 @@ fn catalog_covers_every_build_dimension() {
 
 #[test]
 fn profile_pages_include_icon_route_and_commands() {
+
 	let Catalog = Catalog::Fn(&root()).expect("manual catalog");
 
 	let Profile = Catalog
@@ -83,6 +93,7 @@ fn profile_pages_include_icon_route_and_commands() {
 
 #[test]
 fn every_build_has_authored_text() {
+
 	let Catalog = Catalog::Fn(&root()).expect("manual catalog");
 
 	for Profile in &Catalog.Profiles {
@@ -90,6 +101,7 @@ fn every_build_has_authored_text() {
 
 		assert!(
 			Catalog.Templates.contains_key(&Key),
+
 			"{Key} has an authored template"
 		);
 	}
@@ -99,6 +111,7 @@ fn every_build_has_authored_text() {
 
 		assert!(
 			Catalog.Templates.contains_key(&Key),
+
 			"{Key} has an authored template"
 		);
 	}
@@ -108,6 +121,7 @@ fn every_build_has_authored_text() {
 
 		assert!(
 			Catalog.Templates.contains_key(&Key),
+
 			"{Key} has an authored template"
 		);
 	}
@@ -115,6 +129,7 @@ fn every_build_has_authored_text() {
 	for Key in ["Index", "Profiles", "Flavors", "Shells", "Presets"] {
 		assert!(
 			Catalog.Templates.contains_key(Key),
+
 			"{Key} has an authored template"
 		);
 	}
@@ -140,6 +155,7 @@ fn every_build_has_authored_text() {
 
 #[test]
 fn unknown_template_variable_is_refused() {
+
 	let Values:BTreeMap<String, String> = BTreeMap::new();
 
 	let Error = Text::Resolve::Fn("{{Missing}}", &Values, "Test")
@@ -150,6 +166,7 @@ fn unknown_template_variable_is_refused() {
 
 #[test]
 fn fallback_template_still_renders() {
+
 	let mut Catalog = Catalog::Fn(&root()).expect("manual catalog");
 
 	Catalog.Templates.remove("Profiles/debug-bundled");
@@ -170,15 +187,22 @@ fn fallback_template_still_renders() {
 
 #[test]
 fn fallback_templates_render_every_page_kind() {
+
 	let mut Catalog = Catalog::Fn(&root()).expect("manual catalog");
 
 	for Key in [
 		"Index",
+
 		"Profiles",
+
 		"Flavors",
+
 		"Shells",
+
 		"Presets",
+
 		"Flavors/RustOnly",
+
 		"Shells/Mountain",
 	] {
 		Catalog.Templates.remove(Key);

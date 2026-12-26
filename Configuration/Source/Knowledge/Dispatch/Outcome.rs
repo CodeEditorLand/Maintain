@@ -3,6 +3,7 @@
 /// What one dispatch run did.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Struct {
+
 	/// Evaluation rounds performed.
 	pub Rounds:u32,
 

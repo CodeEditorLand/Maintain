@@ -4,11 +4,14 @@
 /// holds and every recognized binding is counted as a candidate.
 #[test]
 fn Fn() {
+
 	let Corpus = crate::Support::Files::Fn("services.set(");
 
 	assert!(
 		Corpus.len() >= 5,
+
 		"the corpus has services.set files: {}",
+
 		Corpus.len()
 	);
 
@@ -31,18 +34,23 @@ fn Fn() {
 
 		assert_eq!(
 			Receipt.Recognized as usize,
+
 			Records.len(),
+
 			"recognized agrees with the records it produced in {Relative}"
 		);
 
 		assert_eq!(
 			Receipt.Unsupported,
+
 			Receipt.Candidate - Receipt.Recognized,
+
 			"candidate == recognized + unsupported in {Relative}"
 		);
 
 		assert!(
 			(Receipt.Candidate as usize) >= Records.len(),
+
 			"every recognized binding is a candidate in {Relative}"
 		);
 
@@ -65,6 +73,7 @@ fn Fn() {
 		 recognized={Recognized_Total} unsupported={Unsupported} \
 		 (sampled {} of {} files)",
 		Picked.len(),
+
 		Corpus.len()
 	);
 

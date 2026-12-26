@@ -3,6 +3,7 @@
 /// One overlay -> implied preset row (`None` for tier-only overlays).
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Struct {
+
 	pub Name:String,
 
 	pub Preset:Option<String>,
@@ -61,4 +62,5 @@ use crate::{
 	},
 	Runtime::Error::{Enum, Result::Type},
 };
+
 use self::Struct as Overlay;

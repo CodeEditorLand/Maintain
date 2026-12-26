@@ -11,15 +11,18 @@ pub fn Fn(
 
 	WorkbenchRoute:&str,
 ) -> Type<Resolution> {
+
 	// The `Embedded` and `Minimal` presets load the workbench from the Tauri
 	// asset protocol (`WebviewURL::App("index.html")`), which needs the
 	// frontend embedded in the binary whatever the tier scheme says.
 	let Embedded_Preset = matches!(
 		Environment.get("LandPreset").map(String::as_str),
+
 		Some("Embedded") | Some("Minimal")
 	);
 
 	let Host = match Environment.get("Product").cloned().unwrap_or_default()
+
 		== "Server"
 	{
 		true => "Tauri-Server",
@@ -29,6 +32,7 @@ pub fn Fn(
 				.get("TierSchemeAssets")
 				.cloned()
 				.unwrap_or_else(|| String::from("Embedded"))
+
 				== "FileSystem"
 				&& !Embedded_Preset
 			{
@@ -66,6 +70,7 @@ pub fn Fn(
 
 			crate::Build::Resolution::Route::Preset::Preset_Row::Fn(
 				&LandRoot,
+
 				&Preset_Name,
 			)?
 		},
@@ -80,10 +85,13 @@ pub fn Fn(
 
 		// A named variant places only its own Sky/Target entry.
 		if !Variant.is_empty()
+
 			&& matches!(
 				Entry.To.as_str(),
+
 				"Favicon" | "Isolation" | "Manifest.json"
 			)
+
 			&& Entry.To != Variant
 		{
 			continue;
@@ -126,4 +134,5 @@ use crate::{
 	},
 	Runtime::Error::{Enum, Result::Type},
 };
+
 use self::Fn as Resolve;

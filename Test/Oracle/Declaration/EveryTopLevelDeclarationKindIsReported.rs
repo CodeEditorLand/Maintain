@@ -4,35 +4,42 @@
 /// language and source digest.
 #[test]
 fn Fn() {
+
 	let Report = crate::Support::Read::Fn(crate::Config::Fixture::Const);
 
 	assert_eq!(
 		crate::Support::Named::Fn(&Report, "HoverShape").Kind,
+
 		Oracle::Record::Kind::Enum::Interface
 	);
 
 	assert_eq!(
 		crate::Support::Named::Fn(&Report, "BaseShape").Kind,
+
 		Oracle::Record::Kind::Enum::Interface
 	);
 
 	assert_eq!(
 		crate::Support::Named::Fn(&Report, "Client").Kind,
+
 		Oracle::Record::Kind::Enum::Class
 	);
 
 	assert_eq!(
 		crate::Support::Named::Fn(&Report, "FileType").Kind,
+
 		Oracle::Record::Kind::Enum::Enum
 	);
 
 	assert_eq!(
 		crate::Support::Named::Fn(&Report, "Position").Kind,
+
 		Oracle::Record::Kind::Enum::TypeAlias
 	);
 
 	assert_eq!(
 		crate::Support::Named::Fn(&Report, "MainContext").Kind,
+
 		Oracle::Record::Kind::Enum::Variable
 	);
 

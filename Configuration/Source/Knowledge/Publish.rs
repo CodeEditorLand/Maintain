@@ -44,6 +44,7 @@ pub fn Fn(
 
 	Round:u64,
 ) -> Result<Record::Artefact::Type, String> {
+
 	let Published =
 		Store::Runtime::Publish::Fn(Store, Element, Kind, At, Variant)?;
 
@@ -67,6 +68,7 @@ pub fn Fn(
 use std::path::Path;
 
 use Tabular::Storage::Table;
+
 use Identity::Digest;
 
 use crate::{

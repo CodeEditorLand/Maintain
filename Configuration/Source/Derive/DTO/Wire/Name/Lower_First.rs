@@ -11,6 +11,7 @@
 
 /// Lower the first character of `Text`.
 pub(crate) fn Fn(Text:&str) -> String {
+
 	let mut Chars = Text.chars();
 
 	match Chars.next() {

@@ -15,6 +15,7 @@ pub(in crate::Integration) fn Fn(
 
 	Branch:&str,
 ) -> Option<String> {
+
 	let Local = Compositional::Recover! {
 		Result: Handle.find_branch(Branch, git2::BranchType::Local),
 

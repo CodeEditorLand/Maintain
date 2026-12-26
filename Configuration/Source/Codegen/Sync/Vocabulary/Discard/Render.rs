@@ -10,6 +10,7 @@
 
 /// Render the discard vocabulary as tab-indented JSON.
 pub fn Fn(Found:&[Record::Struct]) -> Type<String> {
+
 	let Document = Catalog {
 		Reasons:Found,
 
@@ -32,4 +33,5 @@ use crate::{
 	Derive::Discard::Project::Record,
 	Runtime::Error::{Enum, Result::Type},
 };
+
 use super::Catalog::Struct as Catalog;

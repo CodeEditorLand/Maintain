@@ -2,6 +2,7 @@
 
 /// One string as a JSON string literal.
 pub(crate) fn Fn(Value:&str) -> String {
+
 	M!(Take_Ok_Or(serde_json::to_string(Value), Quoted, _, "\"\"".to_string()))
 }
 

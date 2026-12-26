@@ -15,6 +15,7 @@
 /// token, so a line beginning with `*` is never mistaken for documentation
 /// and a `//` inside a string or block comment is never read as a comment.
 pub(crate) fn Fn(Text:&str) -> String {
+
 	let Parsed = syntax::SourceFile::parse(Text, syntax::Edition::Edition2024);
 
 	let Tree = Parsed.syntax_node();
@@ -32,6 +33,7 @@ pub(crate) fn Fn(Text:&str) -> String {
 
 		if !crate::Format::Rule::Keys::Own_Line(
 			Text,
+
 			u32::from(Token.text_range().start()) as usize,
 		) {
 			continue;

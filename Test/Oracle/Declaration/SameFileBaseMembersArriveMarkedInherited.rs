@@ -4,6 +4,7 @@
 /// without an unresolved obligation.
 #[test]
 fn Fn() {
+
 	let Report = crate::Support::Read::Fn(crate::Config::Fixture::Const);
 
 	let Shape = crate::Support::Named::Fn(&Report, "HoverShape");
@@ -12,16 +13,19 @@ fn Fn() {
 
 	assert_eq!(
 		crate::Support::Member::Fn(Shape, "$provideHover").Coverage,
+
 		Oracle::Record::Coverage::Enum::Declared
 	);
 
 	assert_eq!(
 		crate::Support::Member::Fn(Shape, "optional").Coverage,
+
 		Oracle::Record::Coverage::Enum::Declared
 	);
 
 	assert_eq!(
 		crate::Support::Member::Fn(Shape, "dispose").Coverage,
+
 		Oracle::Record::Coverage::Enum::Inherited
 	);
 

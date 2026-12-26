@@ -11,6 +11,7 @@
 //!   contract.
 
 impl Struct {
+
 	/// Open one commit. The revision must be a full commit ID present here.
 	///
 	/// # Errors
@@ -21,6 +22,7 @@ impl Struct {
 	pub fn Open(Root:&Path, Revision:&str) -> Result<Self, String> {
 		match Revision.len() == 40
 			&& Revision.bytes().all(|Byte| Byte.is_ascii_hexdigit())
+
 		{
 			true => {},
 
@@ -41,6 +43,7 @@ impl Struct {
 		let Commit = M!(Take_Ok(Repository.find_commit(Oid), It, Cause, {
 			return Err(format!(
 				"{}: the pin is not in this repository: {}",
+
 				Revision, Cause
 			));
 		}));

@@ -46,6 +46,7 @@ pub fn Fn(
 
 	Resolved:&crate::Policy::Struct,
 ) -> Type<Vec<Struct>> {
+
 	let Fences =
 		crate::Policy::Scope::Discover::Support::Walk::Fences::Struct::Fn(
 			Resolved,
@@ -65,7 +66,9 @@ pub fn Fn(
 
 	let Walked = Crawl::Fn(
 		&Request,
+
 		|Each:&Entry| Fences.Enter(Each),
+
 		|Each:&Entry| {
 			crate::Policy::Scope::Discover::Support::Walk::Keep::Fn(
 				Each, &Roots,
@@ -75,6 +78,7 @@ pub fn Fn(
 
 	let mut Found:Vec<Struct> = crate::Runtime::Pool::Ordered::Fn::Fn(
 		&Walked.Paths,
+
 		|At:&std::path::PathBuf| {
 			Ok::<Option<Struct>, crate::Runtime::Error::Enum>(
 				crate::Policy::Scope::Discover::Support::Walk::Record::Fn(

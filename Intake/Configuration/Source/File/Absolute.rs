@@ -11,6 +11,7 @@
 
 /// An environment variable that must name an absolute path.
 pub(crate) fn Fn(Key:&str) -> Result<PathBuf> {
+
 	let Path = PathBuf::from(match env::var(Key) {
 		Ok(It) => It,
 

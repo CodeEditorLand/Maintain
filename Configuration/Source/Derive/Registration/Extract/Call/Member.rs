@@ -11,6 +11,7 @@
 
 /// The object an expression is a member of, when it is one.
 pub(crate) fn Fn<'a>(Value:&'a ast::Expression<'a>) -> Option<&'a str> {
+
 	match Value {
 		ast::Expression::StaticMemberExpression(Each) => {
 			match &Each.object {

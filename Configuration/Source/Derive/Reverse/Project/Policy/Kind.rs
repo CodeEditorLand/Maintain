@@ -13,6 +13,7 @@
 /// One authored route kind override for a route key.
 #[derive(Debug, Clone)]
 pub struct Struct {
+
 	/// The route kinds (`Notification`, `Request`, or both).
 	pub Kinds:Vec<String>,
 

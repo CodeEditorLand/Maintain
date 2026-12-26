@@ -2,6 +2,7 @@
 
 #[test]
 fn Fn() {
+
 	let Scratch = Scratch::New("record");
 
 	let Store = Scratch.Store();
@@ -17,6 +18,7 @@ fn Fn() {
 			.expect("dry record")
 			.Receipt
 			.as_deref(),
+
 		Some("Element/Out.ts:unchanged")
 	);
 
@@ -27,6 +29,7 @@ fn Fn() {
 
 	assert!(
 		Refused.to_string().contains("needs a store"),
+
 		"the refusal names the missing store: {Refused}"
 	);
 
@@ -35,6 +38,7 @@ fn Fn() {
 			.expect("record")
 			.Receipt
 			.as_deref(),
+
 		Some("Element/Out.ts:unchanged")
 	);
 
@@ -52,6 +56,7 @@ fn Fn() {
 }
 
 use LibraryMaintain::Codegen::Engine::Emit;
+
 use Store::{Build::Generation::Effect, Workflow::Receipt};
 
 use crate::Support::Scratch::Struct as Scratch;

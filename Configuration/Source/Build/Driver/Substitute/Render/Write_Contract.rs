@@ -2,6 +2,7 @@
 
 /// Write the contract text to `Target/Substitute/Contract.rs`.
 pub(crate) fn Fn(Context:&Context, Text:&str) -> Result<(), String> {
+
 	let At = Context.Root.join("Target/Substitute/Contract.rs");
 
 	match At.parent() {
@@ -9,6 +10,7 @@ pub(crate) fn Fn(Context:&Context, Text:&str) -> Result<(), String> {
 			std::fs::create_dir_all(Parent).map_err(|Cause| {
 				format!(
 					"contract refused: cannot create `{}`: {Cause}",
+
 					Parent.display()
 				)
 			})?;
@@ -55,4 +57,5 @@ use crate::Build::Driver::{
 		},
 	},
 };
+
 use self::Fn as Write_Contract;

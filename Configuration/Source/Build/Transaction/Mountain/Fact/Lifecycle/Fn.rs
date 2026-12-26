@@ -23,6 +23,7 @@
 /// naming a selected symbol that the fact does not carry or a value that does
 /// not fit `u8`.
 pub(crate) fn Fn(At:&Path) -> Result<String, String> {
+
 	let Text = std::fs::read_to_string(At).map_err(|Each| {
 		let mut Message = String::new();
 
@@ -50,8 +51,11 @@ pub(crate) fn Fn(At:&Path) -> Result<String, String> {
 
 			let _ = write!(
 				Message,
+
 				"{}: {Name} value {} does not fit u8",
+
 				At.display(),
+
 				Row.Value
 			);
 
@@ -74,6 +78,7 @@ pub(crate) fn Fn(At:&Path) -> Result<String, String> {
 
 	Ok(Hosted::Code::Pretty::Fn(
 		quote! { #(#Items)* },
+
 		"// Upstream lifecycle phases derived by Maintain Build Mountain from \
 		 Rest's\n// lifecyclePhase fact.\n",
 	))
@@ -85,7 +90,9 @@ use std::{
 };
 
 use Compositional::Build::Build::Struct as Build;
+
 use proc_macro2::{Literal, TokenStream};
+
 use quote::{format_ident, quote};
 
 use crate::Build::Transaction::Mountain::{

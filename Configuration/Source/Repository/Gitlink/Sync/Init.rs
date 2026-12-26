@@ -36,11 +36,15 @@ pub mod Walk;
 /// Returns an error when the repository scope cannot be resolved or when a
 /// repository's submodule list cannot be read.
 pub fn Fn(LandRoot:&Path, DryRun:bool) -> Type<()> {
+
 	Report::Line(
 		Word::Submodule,
+
 		&[
 			"init",
+
 			"recursive",
+
 			crate::Runtime::Report::Phase::Fn(DryRun, "dry-run", "apply"),
 		],
 	);
@@ -52,14 +56,22 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> Type<()> {
 
 	Report::Detail(
 		Word::Done,
+
 		&[
 			&Tally.Cloned.to_string(),
+
 			"cloned",
+
 			&Tally.Already.to_string(),
+
 			"already",
+
 			&Tally.Declared.to_string(),
+
 			"declared-only",
+
 			&Tally.Failed.to_string(),
+
 			"failed",
 		],
 	);

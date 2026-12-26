@@ -12,6 +12,7 @@
 
 /// Whether the environment enables hot reload.
 pub fn Fn(Environment:&HashMap<String, String>) -> bool {
+
 	Environment
 		.get(HotReloadEnvironmentVariable)
 		.map(|Value| Value == "true")

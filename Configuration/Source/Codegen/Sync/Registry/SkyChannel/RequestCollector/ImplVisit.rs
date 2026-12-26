@@ -7,6 +7,7 @@
 //!   one parsed module.
 
 impl<'ast, 'a> syn::visit::Visit<'ast> for Struct<'a> {
+
 	/// Record a `SendUserInterfaceRequest` call (channel is argument 1).
 	fn visit_expr_call(&mut self, Node:&'ast syn::ExprCall) {
 		if let syn::Expr::Path(Value) = &*Node.func {
@@ -18,6 +19,7 @@ impl<'ast, 'a> syn::visit::Visit<'ast> for Struct<'a> {
 					Each.ident.to_string() == "SendUserInterfaceRequest"
 				})
 				.unwrap_or(false)
+
 			{
 				self.Record(&Node.args, 1);
 			}
@@ -55,8 +57,11 @@ impl<'ast, 'a> syn::visit::Visit<'ast> for Struct<'a> {
 	fn visit_expr_macro(&mut self, Node:&'ast syn::ExprMacro) {
 		super::super::RequestMacroTokens::Fn(
 			&Node.mac.tokens,
+
 			&self.File,
+
 			self.Events,
+
 			&mut self.Found,
 		);
 
@@ -67,8 +72,11 @@ impl<'ast, 'a> syn::visit::Visit<'ast> for Struct<'a> {
 	fn visit_stmt_macro(&mut self, Node:&'ast syn::StmtMacro) {
 		super::super::RequestMacroTokens::Fn(
 			&Node.mac.tokens,
+
 			&self.File,
+
 			self.Events,
+
 			&mut self.Found,
 		);
 
@@ -79,8 +87,11 @@ impl<'ast, 'a> syn::visit::Visit<'ast> for Struct<'a> {
 	fn visit_item_macro(&mut self, Node:&'ast syn::ItemMacro) {
 		super::super::RequestMacroTokens::Fn(
 			&Node.mac.tokens,
+
 			&self.File,
+
 			self.Events,
+
 			&mut self.Found,
 		);
 

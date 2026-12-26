@@ -11,6 +11,7 @@
 /// One parameter of a declared callable.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize)]
 pub struct Struct {
+
 	/// The parameter name, or its source text for a non-identifier pattern.
 	pub Name:String,
 

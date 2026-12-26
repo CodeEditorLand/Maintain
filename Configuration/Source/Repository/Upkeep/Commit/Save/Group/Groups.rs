@@ -2,6 +2,7 @@
 
 /// The staged paths, grouped by directory, deepest first.
 pub(crate) fn Fn(Staged:&[String]) -> Vec<(String, Vec<String>)> {
+
 	let mut Map:BBTreeMap<String, Vec<String>> = BBTreeMap::new();
 
 	for Each in Staged {
@@ -30,6 +31,7 @@ pub(crate) fn Fn(Staged:&[String]) -> Vec<(String, Vec<String>)> {
 use std::{env, fs, path::Path};
 
 use bbtree::unsync::BBTreeMap;
+
 use Evidential::Record::Word::Enum::Enum as Word;
 
 use crate::Runtime::{

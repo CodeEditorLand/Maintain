@@ -11,6 +11,7 @@
 
 /// The string literal an expression is, when it is one.
 pub(crate) fn Fn(Expression:&Expr) -> Option<String> {
+
 	match Expression {
 		Expr::Lit(Each) => {
 			match &Each.lit {

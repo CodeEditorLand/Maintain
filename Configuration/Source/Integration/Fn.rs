@@ -25,6 +25,7 @@
 /// `Repository::Read::Walk::Tree`, the pool, repository open, status and git
 /// graph reads.
 pub fn Fn(LandRoot:&Path, Apply:bool) -> Type<()> {
+
 	if Apply {
 		return Err(Enum::Refused(
 			"merges stay the owner's action: this verb plans only".to_string(),

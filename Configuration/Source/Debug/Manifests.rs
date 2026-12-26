@@ -15,6 +15,7 @@ pub(in crate::Debug) fn Fn(
 
 	Resolved:&crate::Policy::Struct,
 ) -> Type<()> {
+
 	let Found = crate::Policy::Scope::Discover::Fn(LandRoot, Resolved)?;
 
 	for Each in [Kind::Enum::Cargo, Kind::Enum::NPM, Kind::Enum::Python] {

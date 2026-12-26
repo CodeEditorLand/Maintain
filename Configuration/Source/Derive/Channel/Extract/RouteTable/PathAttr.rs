@@ -12,6 +12,7 @@
 
 /// The `#[path = "..."]` value of one out-of-line module, when it carries one.
 pub(super) fn Fn(Module:&syn::ItemMod) -> Option<String> {
+
 	for Attr in &Module.attrs {
 		if !Attr.path().is_ident("path") {
 			continue;

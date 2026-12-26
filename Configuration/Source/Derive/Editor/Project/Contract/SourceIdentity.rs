@@ -12,6 +12,7 @@
 /// The identity of the source text one projection was derived from.
 #[derive(Serialize, Deserialize, Clone, Debug, PartialEq)]
 pub struct Struct {
+
 	/// Repository-relative path, so a reader can go and look.
 	pub Path:String,
 

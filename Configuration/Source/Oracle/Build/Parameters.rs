@@ -11,6 +11,7 @@
 
 /// Every parameter of a callable, rest included.
 pub(crate) fn Fn(Sheet:&Sheet, Params:&FormalParameters) -> Vec<Parameter> {
+
 	let mut Out:Vec<Parameter> = Vec::new();
 
 	for Each in &Params.items {
@@ -56,6 +57,7 @@ pub(crate) fn Fn(Sheet:&Sheet, Params:&FormalParameters) -> Vec<Parameter> {
 }
 
 use oxc_ast::ast::FormalParameters;
+
 use oxc_span::GetSpan;
 
 use crate::Oracle::{

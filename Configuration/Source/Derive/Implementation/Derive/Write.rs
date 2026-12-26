@@ -16,6 +16,7 @@
 /// Returns `Err` when the derivation fails, when the ledger cannot be
 /// serialised, or when the output directory or file cannot be written.
 pub fn Fn(LandRoot:&Path, InFlight:&[Flight]) -> Result<(), String> {
+
 	let Text = super::Render::Fn(LandRoot, InFlight)?;
 
 	let At = LandRoot.join(LedgerPath);
@@ -24,6 +25,7 @@ pub fn Fn(LandRoot:&Path, InFlight:&[Flight]) -> Result<(), String> {
 		std::fs::create_dir_all(Parent).map_err(|Why| {
 			format!(
 				"implementation: cannot create `{}`: {Why}",
+
 				Parent.display()
 			)
 		})?;

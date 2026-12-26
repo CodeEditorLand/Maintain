@@ -29,10 +29,12 @@
 /// Returns `Enum::Manifest` when the rows cannot be derived, validated or
 /// rendered, or when a target cannot be compared or written.
 pub fn Fn(LandRoot:&Path, DryRun:bool) -> Type<bool> {
+
 	let Model = crate::Derive::Transport::Fn::Fn(LandRoot)?;
 
 	Common::Transport::Manifest::Validate::Manifest(
 		&Model.Entries,
+
 		&Model.Channels,
 	)
 	.map_err(|Why| Enum::Manifest(format!("transport: {Why}")))?;
@@ -53,17 +55,25 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> Type<bool> {
 
 	let RustEmit = crate::Codegen::Engine::Emit::Write::Fn(
 		&RustPath,
+
 		&Rust,
+
 		super::Constants::Producer::Const,
+
 		DryRun,
+
 		None,
 	)?;
 
 	let TsEmit = crate::Codegen::Engine::Emit::Write::Fn(
 		&TsPath,
+
 		&Ts,
+
 		super::Constants::Producer::Const,
+
 		DryRun,
+
 		None,
 	)?;
 

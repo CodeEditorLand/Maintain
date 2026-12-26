@@ -12,6 +12,7 @@
 
 /// Parse a provider file, check its qualification and print its operation.
 pub fn Fn(Path:std::path::PathBuf) -> Type<()> {
+
 	let Text = crate::CLI::Run::Contract::ReadFile::Fn(&Path)?;
 
 	let Parsed = Composite::Material::Provider::Provider::Struct::Parse(&Text)
@@ -25,6 +26,7 @@ pub fn Fn(Path:std::path::PathBuf) -> Type<()> {
 
 	crate::Runtime::Report::Line::Fn(
 		Evidential::Record::Word::Enum::Enum::Done,
+
 		&[&Path.display().to_string(), &Parsed.Name, &Parsed.Operation],
 	);
 

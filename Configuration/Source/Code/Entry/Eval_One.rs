@@ -19,6 +19,7 @@ pub(crate) fn Fn(
 
 	Watched:&mut usize,
 ) -> Result<(), String> {
+
 	if Trimmed.is_empty() {
 		return Ok(());
 	}

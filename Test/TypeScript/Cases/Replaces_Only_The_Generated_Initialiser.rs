@@ -2,6 +2,7 @@
 
 #[test]
 fn Fn() {
+
 	let Patches =
 		[("RouteFacts".to_string(), Value::Array(vec![Row("Key", "$a")]))];
 
@@ -12,11 +13,13 @@ fn Fn() {
 
 	assert!(
 		Output.contains("\"Key\": \"$a\""),
+
 		"the generated row is rendered: {Output}"
 	);
 
 	assert!(
 		Output.contains("export const Authored = 1;"),
+
 		"the authored declaration survives"
 	);
 
@@ -24,6 +27,7 @@ fn Fn() {
 		!Output.contains(
 			"RouteFacts: ReadonlyArray<{ readonly Key: string }> = [];"
 		),
+
 		"the old initialiser is gone"
 	);
 }

@@ -4,6 +4,7 @@
 /// validate against the channel registry and the Mountain emit set.
 #[test]
 fn Fn() {
+
 	let Root = PathBuf::from(env!("CARGO_MANIFEST_DIR"));
 
 	let LandRoot =
@@ -16,6 +17,7 @@ fn Fn() {
 	let Rows =
 		LibraryMaintain::Codegen::Sync::Registry::ChannelEvent::Rows::Fn(
 			LandRoot,
+
 			&Output.Channels,
 		)
 		.expect("the channel-event rows derive");
@@ -28,25 +30,33 @@ fn Fn() {
 
 	assert_eq!(
 		Row("configuration", "onDidChangeConfiguration").Wire,
+
 		"sky://configuration/changed",
+
 		"configuration event resolves through the SkyEvent table"
 	);
 
 	assert_eq!(
 		Row("localPty", "onProcessReady").Wire,
+
 		"sky://terminal/create",
+
 		"localPty ready row resolves to the terminal create wire"
 	);
 
 	assert_eq!(
 		Row("workspaces", "onDidChangeWorkspaceFolders").Wire,
+
 		"sky://workspaces/changed",
+
 		"workspaces event resolves through the SkyEvent table"
 	);
 
 	assert_eq!(
 		Row("localPty", "onProcessData").Variant,
+
 		"TerminalData",
+
 		"the authored variant binding is carried on the derived row"
 	);
 }

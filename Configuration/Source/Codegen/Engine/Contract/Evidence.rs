@@ -19,8 +19,10 @@ pub fn Fn(
 
 	Status:&str,
 ) -> Type<()> {
+
 	Export::Fn::Fn(
 		LandRoot,
+
 		&Record::Receipt::Type {
 			Artifact:"Target/Knowledge/Plan/IPCStat.ts".to_string(),
 

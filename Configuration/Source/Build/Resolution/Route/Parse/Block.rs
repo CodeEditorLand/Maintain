@@ -2,6 +2,7 @@
 
 /// Extract the `= [ ... ];` block after a `pub const <Name>` marker in `File`.
 pub(crate) fn Fn(Source:&str, Name:&str, File:&Path) -> Type<String> {
+
 	let Marker = format!("pub const {Name}:");
 
 	let At = Source.find(&Marker).ok_or_else(|| {
@@ -97,4 +98,5 @@ use crate::{
 	},
 	Runtime::Error::{Enum, Result::Type},
 };
+
 use self::Fn as Block;

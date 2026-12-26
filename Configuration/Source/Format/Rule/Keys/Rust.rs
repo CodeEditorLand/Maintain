@@ -15,8 +15,10 @@
 ///
 /// Returns `Err` when the file cannot be read or written.
 pub fn Fn(Target:&Target::Struct) -> Type<Outcome::Struct> {
+
 	crate::Format::Rule::Keys::Apply::Fn(
 		Target,
+
 		crate::Format::Rule::Keys::Transform::Fn,
 	)
 }

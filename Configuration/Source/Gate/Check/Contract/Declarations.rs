@@ -11,6 +11,7 @@
 
 /// Parse one `Error` and one `Flag` declaration and require two rows.
 pub fn Fn() -> Result<(), String> {
+
 	let Rows = Factory::Declaration::All::Fn(
 		r#"
 		Declare! { Error Gate { Code: "Land.Maintain.Gate.Pass", Message: "gate passes" } }

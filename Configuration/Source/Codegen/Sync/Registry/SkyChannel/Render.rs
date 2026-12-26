@@ -16,9 +16,11 @@
 
 /// Render the Sky channel mirror as TypeScript.
 pub fn Fn(Found:&[Channel::Struct]) -> Type<String> {
+
 	let Patches:[(String, Value); 2] = [
 		(
 			"SkyChannels".to_string(),
+
 			Value::AsConst(Box::new(Value::Array({
 				let Eliminated:Vec<Value> = Found
 					.iter()
@@ -26,10 +28,13 @@ pub fn Fn(Found:&[Channel::Struct]) -> Type<String> {
 						Value::Object(vec![
 							(
 								"Name".to_string(),
+
 								Value::String(Each.Name.clone()),
 							),
+
 							(
 								"EmittedFrom".to_string(),
+
 								Value::Array(
 									Each.EmittedFrom
 										.iter()
@@ -37,8 +42,10 @@ pub fn Fn(Found:&[Channel::Struct]) -> Type<String> {
 										.collect(),
 								),
 							),
+
 							(
 								"ListenedFromSky".to_string(),
+
 								Value::Bool(Each.ListenedFromSky),
 							),
 						])
@@ -48,6 +55,7 @@ pub fn Fn(Found:&[Channel::Struct]) -> Type<String> {
 				Eliminated
 			}))),
 		),
+
 		("SkyChannelCount".to_string(), Value::Number(Found.len() as f64)),
 	];
 

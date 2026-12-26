@@ -12,6 +12,7 @@
 /// Split on `;` only outside quotes and brackets, so snippets keep their
 /// semicolons while commands still chain.
 pub(crate) fn Fn(Line:&str) -> Vec<&str> {
+
 	let mut Out:Vec<&str> = Vec::new();
 
 	let mut Start = 0usize;

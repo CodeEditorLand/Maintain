@@ -12,12 +12,14 @@
 
 /// Render the build-time define mirror (table + resolver) as TypeScript.
 pub fn Fn(Rows:&[Row::Struct]) -> Type<String> {
+
 	let mut Sorted:Vec<&Row::Struct> = Rows.iter().collect();
 
 	Sorted.sort_by(|Left, Right| Left.Define.cmp(&Right.Define));
 
 	let Patches:[(String, Value); 1] = [(
 		"DefineTable".to_string(),
+
 		Value::Array_Inline({
 			let Eliminated:Vec<Value> = Sorted
 				.iter()
@@ -25,13 +27,18 @@ pub fn Fn(Rows:&[Row::Struct]) -> Type<String> {
 					Value::InlineObject(vec![
 						(
 							"Define".to_string(),
+
 							Value::String(Each.Define.clone()),
 						),
+
 						("Env".to_string(), Value::String(Each.Env.clone())),
+
 						(
 							"Default".to_string(),
+
 							Value::String(Each.Default.clone()),
 						),
+
 						("Kind".to_string(), Value::String(Each.Kind.clone())),
 					])
 				})

@@ -17,6 +17,7 @@ pub(crate) fn Fn(
 
 	Context:&str,
 ) -> Option<Proxy> {
+
 	let Entry = match Property {
 		ObjectPropertyKind::ObjectProperty(It) => It,
 

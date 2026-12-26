@@ -45,6 +45,7 @@ pub mod Inventory;
 
 /// The `Tools` operation: install what was asked for, then report.
 pub fn Fn(LandRoot:&Path, Provision:bool, DryRun:bool) -> Type<()> {
+
 	let Require =
 		crate::Update::Inventory::Tool::Inventory::Load::Fn(LandRoot)?;
 
@@ -52,12 +53,15 @@ pub fn Fn(LandRoot:&Path, Provision:bool, DryRun:bool) -> Type<()> {
 		for Each in &Require.Packages {
 			println!(
 				"\t{}\t{}@{}",
+
 				crate::Update::Inventory::Tool::Check::Word::Fn(
 					crate::Update::Inventory::Tool::Install::Install::Fn(
 						Each, LandRoot, DryRun
 					)?
 				),
+
 				Each.Name,
+
 				Each.Version
 			);
 		}
@@ -75,9 +79,13 @@ pub fn Fn(LandRoot:&Path, Provision:bool, DryRun:bool) -> Type<()> {
 
 		println!(
 			"\t{}\t{}\t{}\t{}",
+
 			crate::Update::Inventory::Tool::Check::Word::Fn(Each.Present),
+
 			Each.Name,
+
 			Each.Version,
+
 			Each.Why
 		);
 

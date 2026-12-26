@@ -13,6 +13,7 @@
 /// `Mountain/Configuration/Generated/Water` tree must be what Water's generator
 /// would write (emits to a temp tree and compares; ~410 files).
 pub fn Fn() -> Result<(), String> {
+
 	let LandRoot =
 		crate::Runtime::Root::Fn::Fn().map_err(|Each| Each.to_string())?;
 
@@ -24,6 +25,7 @@ pub fn Fn() -> Result<(), String> {
 	// executable suffix, so on Windows it never finds `Water.exe`; resolve the
 	// suffixed candidate here and keep the old fallback only when absent.
 	let Program = match crate::Gate::Check::Surface::Water_Binary::Fn(&LandRoot)
+
 	{
 		Some(Path) => Path.to_string_lossy().into_owned(),
 
@@ -52,7 +54,9 @@ pub fn Fn() -> Result<(), String> {
 
 	Err(format!(
 		"water emit-check failed: {} {}",
+
 		String::from_utf8_lossy(&Output.stdout).trim(),
+
 		String::from_utf8_lossy(&Output.stderr).trim()
 	))
 }

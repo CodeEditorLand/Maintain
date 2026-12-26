@@ -3,6 +3,7 @@
 /// One overlay mapped onto a Route/Variant row (or tier-only).
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Struct {
+
 	pub Overlay:String,
 
 	pub Preset:Option<String>,
@@ -63,4 +64,5 @@ use crate::{
 	},
 	Runtime::Error::{Enum, Result::Type},
 };
+
 use self::Struct as Overlay_Row;

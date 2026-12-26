@@ -2,6 +2,7 @@
 
 /// How deep a directory sits, for the deepest-first order.
 pub(crate) fn Fn(Directory:&str) -> usize {
+
 	match Directory.is_empty() {
 		true => 0,
 
@@ -12,6 +13,7 @@ pub(crate) fn Fn(Directory:&str) -> usize {
 use std::{env, fs, path::Path};
 
 use bbtree::unsync::BBTreeMap;
+
 use Evidential::Record::Word::Enum::Enum as Word;
 
 use crate::Runtime::{

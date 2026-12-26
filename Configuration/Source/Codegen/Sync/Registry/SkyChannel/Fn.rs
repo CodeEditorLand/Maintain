@@ -78,6 +78,7 @@
 /// Returns `Enum::Manifest` when a source cannot be read or parsed, the event
 /// table is empty, or the rendered TypeScript does not parse.
 pub fn Fn(LandRoot:&Path) -> Type<super::Output::Struct> {
+
 	// The listener scan matches the TypeScript property the code writes, so
 	// resolve `SkyEvent.<Variant>` through the mirror's spelling; the Rust
 	// scan resolves `SkyEvent::Enum::<Variant>` through the raw variant names.
@@ -102,15 +103,19 @@ pub fn Fn(LandRoot:&Path) -> Type<super::Output::Struct> {
 	// order the sequential scan produced.
 	let MountainFound:Vec<(
 		Vec<Emit::Struct>,
+
 		Vec<crate::Derive::SkyChannel::Extract::Helper::Helper::Struct>,
 	)> = crate::Runtime::Pool::Ordered::Fn::Fn(
 		&MountainPaths,
+
 		|At:&PathBuf| -> Type<(
 			Vec<Emit::Struct>,
+
 			Vec<crate::Derive::SkyChannel::Extract::Helper::Helper::Struct>,
 		)> {
 			if !matches!(
 				Eliminate::Contract::Language::Of::Fn(At),
+
 				Some(Eliminate::Contract::Language::Enum::Rust)
 			) {
 				return Ok((Vec::new(), Vec::new()));
@@ -135,6 +140,7 @@ pub fn Fn(LandRoot:&Path) -> Type<super::Output::Struct> {
 
 			Ok((
 				Emits,
+
 				crate::Derive::SkyChannel::Extract::Helper::Helpers::Fn(
 					&Text, &Relative,
 				)
@@ -150,6 +156,7 @@ pub fn Fn(LandRoot:&Path) -> Type<super::Output::Struct> {
 	let SkyFound:Vec<Vec<Listen::Struct>> =
 		crate::Runtime::Pool::Ordered::Fn::Fn(
 			&SkyPaths,
+
 			move |At:&PathBuf| -> Type<Vec<Listen::Struct>> {
 				match At.extension().and_then(|Each| Each.to_str()) {
 					Some("ts") | Some("tsx") => {},
@@ -159,7 +166,9 @@ pub fn Fn(LandRoot:&Path) -> Type<super::Output::Struct> {
 
 				crate::Derive::SkyChannel::Extract::Listen::TypeScript::Fn(
 					&super::super::super::Read::Fn(At)?,
+
 					&super::super::super::Relative::Fn(LandRoot, At),
+
 					&Spelled,
 				)
 				.map_err(|Each| Enum::Manifest(Each.join("; ")))
@@ -171,6 +180,7 @@ pub fn Fn(LandRoot:&Path) -> Type<super::Output::Struct> {
 
 	let Helpers:Vec<
 		crate::Derive::SkyChannel::Extract::Helper::Helper::Struct,
+
 	> = MountainFound.into_iter().flat_map(|(_, Each)| Each).collect();
 
 	let Emits = crate::Derive::SkyChannel::Extract::Helper::Resolve::Fn(

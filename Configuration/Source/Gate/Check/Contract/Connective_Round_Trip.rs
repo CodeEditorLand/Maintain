@@ -13,6 +13,7 @@
 /// Round-trip a folded graph through text, validate it, and check closure,
 /// subgraph and merge.
 pub fn Fn() -> Result<(), String> {
+
 	let Assembly = Compositional::Graph::Vocabulary::Node::Enum::Assembly(
 		"Gate".to_string(),
 	);
@@ -23,9 +24,12 @@ pub fn Fn() -> Result<(), String> {
 
 	let Graph = Graph_Type::Fold(
 		vec![Assembly.clone(), Material.clone()],
+
 		vec![Compositional::Graph::Structure::Connection::Struct::New(
 			Assembly.clone(),
+
 			Compositional::Graph::Vocabulary::Edge::Enum::Uses,
+
 			Material.clone(),
 		)],
 	)
@@ -37,6 +41,7 @@ pub fn Fn() -> Result<(), String> {
 
 	M!(Guard(
 		Parsed.Check_Digest(),
+
 		String::from("parsed graph digest does not match")
 	));
 
@@ -49,6 +54,7 @@ pub fn Fn() -> Result<(), String> {
 		.map_err(|Why| Why.Text())?
 		.Nodes
 		.len()
+
 		!= 1
 	{
 		return Err(String::from("subgraph kept the wrong nodes"));

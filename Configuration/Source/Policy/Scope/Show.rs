@@ -36,16 +36,21 @@ pub fn Fn(
 
 	Only:Option<Kind::Enum>,
 ) -> Type<()> {
+
 	let Found = crate::Update::Contract::Ecosystem::Fn(
 		&crate::Policy::Scope::Discover::Fn(LandRoot, Resolved)?,
+
 		Only,
 	);
 
 	for Each in &Found {
 		println!(
 			"{}\t{}\t{}",
+
 			crate::Policy::Scope::Show::Label::Fn(&Each.Kind),
+
 			Each.Scope,
+
 			Each.Path.display()
 		);
 	}

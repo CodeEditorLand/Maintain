@@ -4,6 +4,7 @@
 /// `Sorted`, and both are 64 characters.
 #[test]
 fn Fn() {
+
 	let Identity = Record();
 
 	let Default = Fingerprint::Fn(&Identity);

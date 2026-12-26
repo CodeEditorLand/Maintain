@@ -12,6 +12,7 @@
 /// The generated handler registry.
 #[derive(Deserialize)]
 pub(crate) struct Struct {
+
 	/// The handler rows.
 	pub(crate) Handlers:Vec<HandlerEntry>,
 }

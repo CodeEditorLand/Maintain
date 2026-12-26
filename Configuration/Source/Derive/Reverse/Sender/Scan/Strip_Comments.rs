@@ -12,6 +12,7 @@
 
 /// Remove Rust line and block comments without touching string literals.
 pub(crate) fn Fn(Text:&str) -> String {
+
 	let mut Out = String::new();
 
 	let mut Cursor = 0;

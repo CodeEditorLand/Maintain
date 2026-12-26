@@ -8,6 +8,7 @@
 /// decode or lacks a string field, and propagates `Reader` errors for a wrong
 /// scope or unreadable database.
 pub fn Fn(LandRoot:&Path) -> Type<Record::Reconciliation::Type> {
+
 	let PlanPath = LandRoot.join("Target/Knowledge/Plan/IPC.redb");
 
 	let ExportPath = LandRoot.join("Target/Knowledge/Export/IPC.redb");
@@ -19,6 +20,7 @@ pub fn Fn(LandRoot:&Path) -> Type<Record::Reconciliation::Type> {
 			false => {
 				return Err(Enum::Refused(format!(
 					"{}: missing; generate the Plan and the Export first",
+
 					Each.display()
 				)));
 			},
@@ -180,4 +182,5 @@ use crate::{
 	Knowledge::{Reader, Record, Scope},
 	Runtime::Error::{Enum, Result::Type},
 };
+
 use super::Verdict::Enum as Verdict;

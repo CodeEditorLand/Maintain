@@ -21,6 +21,7 @@ pub(crate) fn Fn(
 
 	Classes:&[(&str, &Class)],
 ) {
+
 	match It {
 		Node::Interface(It) => {
 			let Name = It.id.name.to_string();
@@ -36,6 +37,7 @@ pub(crate) fn Fn(
 					_ => {
 						Report.Unresolved.push(format!(
 							"{}: heritage clause is qualified",
+
 							Name
 						));
 					},
@@ -46,10 +48,15 @@ pub(crate) fn Fn(
 
 			InterfaceMembers(
 				Sheet,
+
 				It,
+
 				Interfaces,
+
 				&mut Members,
+
 				&mut Report.Unresolved,
+
 				0,
 			);
 
@@ -87,6 +94,7 @@ pub(crate) fn Fn(
 						_ => {
 							Report.Unresolved.push(format!(
 								"{}: super class is not an identifier",
+
 								Name
 							));
 						},
@@ -105,6 +113,7 @@ pub(crate) fn Fn(
 					_ => {
 						Report.Unresolved.push(format!(
 							"{}: implemented type is qualified",
+
 							Name
 						));
 					},
@@ -115,10 +124,15 @@ pub(crate) fn Fn(
 
 			ClassMembers(
 				Sheet,
+
 				It,
+
 				Classes,
+
 				&mut Members,
+
 				&mut Report.Unresolved,
+
 				0,
 			);
 
@@ -153,10 +167,15 @@ pub(crate) fn Fn(
 
 						InterfaceMembers(
 							Sheet,
+
 							Interface,
+
 							Interfaces,
+
 							&mut Members,
+
 							&mut Report.Unresolved,
+
 							0,
 						);
 
@@ -168,6 +187,7 @@ pub(crate) fn Fn(
 					None => {
 						Report.Unresolved.push(format!(
 							"heritage {} not declared in this file",
+
 							Base
 						));
 					},
@@ -226,6 +246,7 @@ pub(crate) fn Fn(
 }
 
 use oxc_ast::ast::{Class, Expression, TSInterfaceDeclaration, TSTypeName};
+
 use oxc_span::GetSpan;
 
 use crate::Oracle::{

@@ -12,6 +12,7 @@
 /// One completed change reflected by this ledger refresh.
 #[derive(Clone, Serialize)]
 pub struct Struct {
+
 	/// The active change id.
 	pub Task:String,
 

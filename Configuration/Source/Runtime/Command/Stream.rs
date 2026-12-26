@@ -40,12 +40,14 @@ pub fn Fn(
 
 	Environment:&[(&str, &str)],
 ) -> Type<i32> {
+
 	let Resolved = crate::Runtime::Command::Resolve::Fn::Fn(Program);
 
 	let Path = match Environment
 		.iter()
 		.find(|Pair| Pair.0.eq_ignore_ascii_case("PATH"))
 		.map(|Pair| Pair.1)
+
 	{
 		Some(Base) => {
 			Some(crate::Runtime::Shell::Environment::Path_Value::Fn(Base, &[]))

@@ -7,6 +7,7 @@ pub(in crate::Query::Demand) fn Fn(
 
 	Input:SourceInput,
 ) -> String {
+
 	let Text = Input.Text(Database);
 
 	let Locator = Input.Locator(Database);
@@ -47,13 +48,17 @@ pub(in crate::Query::Demand) fn Fn(
 	// second hashing pass here: one kernel, one identity.
 	M!(Take_Ok_Or(
 		serde_json::to_string(&Lowered::Projection(Projection)),
+
 		It,
+
 		Cause,
+
 		Refused(Cause.to_string())
 	))
 }
 
 use crate::Derive::Editor::{Extract, Parse};
+
 use super::{
 	Lowered::Enum as Lowered,
 	NoImports::Struct as NoImports,

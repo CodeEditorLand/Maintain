@@ -11,6 +11,7 @@
 
 /// Serialise a document with tab indentation and one trailing newline.
 pub fn Fn(Data:&serde_json::Value) -> Type<String> {
+
 	let mut Text = Tabular::Record::JSON::Encode::Tabbed::Fn(Data)
 		.map_err(Enum::Manifest)?;
 

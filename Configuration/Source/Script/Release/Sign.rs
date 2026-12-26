@@ -101,15 +101,18 @@ pub mod Verify;
 /// `Enum::Command` when `xattr`, `codesign`, `spctl`, `signtool` or `gpg`
 /// exits non-zero.
 pub fn Fn(LandRoot:&Path, DryRun:bool) -> Type<()> {
+
 	let Mountain = LandRoot.join(
 		crate::Script::Release::Sign::Support::Command::Setting::Fn(
 			"MountainDir",
+
 			"Element/Mountain",
 		),
 	);
 
 	let Level = crate::Script::Release::Sign::Support::Command::Setting::Fn(
 		"BundleLevel",
+
 		"debug",
 	);
 

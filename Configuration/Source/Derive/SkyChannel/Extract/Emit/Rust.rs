@@ -21,6 +21,7 @@ pub fn Fn(
 
 	Events:&[Event::Struct],
 ) -> Result<Vec<Emit::Struct>, Vec<String>> {
+
 	// Legacy unreachable handlers are retained as reference only; they are not
 	// live provenance for a channel.
 	if Legacy(Text) {

@@ -16,11 +16,13 @@ pub(crate) fn Fn(
 
 	Out:&mut Struct,
 ) {
+
 	if Resolved
 		.Registry
 		.Chain
 		.iter()
 		.any(|Each| Each.as_str() == Entry.Name.as_str())
+
 	{
 		crate::Update::Planning::Plan::Run::Build::Manifest::Cargo::Governed::Fn(Resolved, Target, Entry, Version, Rewrite, Out);
 
@@ -30,6 +32,7 @@ pub(crate) fn Fn(
 	if !Rewrite
 		|| !Resolved.Cargo.ExpandVersions
 		|| !crate::Update::Planning::Plan::Run::Build::Util::Need::Fn(Version)
+
 	{
 		return;
 	}

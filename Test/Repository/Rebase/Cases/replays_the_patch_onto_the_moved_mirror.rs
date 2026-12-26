@@ -4,6 +4,7 @@
 /// switching the repository.
 #[test]
 fn Fn() {
+
 	let At = crate::Support::Scratch::Fn("rebase-replay");
 
 	let Handle = crate::Support::Opened::Fn(&At);
@@ -19,9 +20,13 @@ fn Fn() {
 
 	let Mirror = crate::Support::Commit::Fn(
 		&At,
+
 		&Handle,
+
 		"C.txt",
+
 		"c\n",
+
 		"mirror moved",
 	);
 
@@ -40,7 +45,9 @@ fn Fn() {
 			.expect("commit")
 			.parent_id(0)
 			.expect("parent"),
+
 		Mirror,
+
 		"the replayed patch sits on the moved mirror"
 	);
 
@@ -48,28 +55,35 @@ fn Fn() {
 
 	assert!(
 		crate::Support::Has::Fn(&Handle, After, "B.txt"),
+
 		"patch file kept"
 	);
 
 	assert!(
 		crate::Support::Has::Fn(&Handle, After, "C.txt"),
+
 		"mirror file arrived"
 	);
 
 	assert_eq!(
 		crate::Support::Tip::Fn(&Handle, "Current"),
+
 		Before,
+
 		"Current is never written"
 	);
 
 	assert_eq!(
 		Handle.head().expect("head").shorthand().expect("name"),
+
 		"Current",
+
 		"the repository was not switched"
 	);
 
 	assert!(
 		!At.join("B.txt").exists(),
+
 		"the work tree was not checked out onto the patch"
 	);
 }

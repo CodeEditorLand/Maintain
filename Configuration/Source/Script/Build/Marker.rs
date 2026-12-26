@@ -35,6 +35,7 @@ pub mod Directory;
 ///
 /// Returns `Enum::IO` when a removal, creation or marker write fails.
 pub fn Fn(LandRoot:&Path, DryRun:bool) -> Type<()> {
+
 	let Marker = LandRoot.join("Element/Rest/Target/.LastProfile");
 
 	let Last = match fs::read_to_string(&Marker) {
@@ -50,11 +51,13 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> Type<()> {
 
 		crate::Script::Build::Marker::Directory::Remove::Fn(
 			&LandRoot.join("Element/Rest/Target/Microsoft"),
+
 			DryRun,
 		)?;
 
 		crate::Script::Build::Marker::Directory::Create::Fn(
 			&LandRoot.join("Element/Rest/Target"),
+
 			DryRun,
 		)?;
 
@@ -67,14 +70,17 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> Type<()> {
 		if !LandRoot
 			.join(concat!(
 				"Element/Rest/Target/Microsoft/VSCode/out/vs/workbench/",
+
 				"workbench.desktop.main.js",
 			))
 			.is_file()
+
 		{
 			println!("marker	electron	desktop workbench missing");
 
 			crate::Script::Build::Marker::Directory::Remove::Fn(
 				&LandRoot.join("Element/Rest/Target/Microsoft"),
+
 				DryRun,
 			)?;
 		}

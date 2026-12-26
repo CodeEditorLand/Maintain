@@ -12,6 +12,7 @@
 /// One file that differs between the two trees.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Struct {
+
 	/// The tree-relative path, normalised to `/`.
 	pub Path:String,
 

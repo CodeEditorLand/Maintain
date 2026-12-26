@@ -18,6 +18,7 @@ pub(crate) fn Fn(
 
 	Watched:&mut usize,
 ) -> Result<(), String> {
+
 	let Active = Store::Contract::Selection::Active::Fn(&Path)?;
 
 	let Capabilities = Store::Contract::Capability::Read(&Path)?;
@@ -30,9 +31,13 @@ pub(crate) fn Fn(
 
 	let (Rails, Touches) = Store::Flow::Rail::Reduce::Fn(
 		&Capabilities,
+
 		&Compositions,
+
 		&Routes,
+
 		&Active.Composition,
+
 		&Existing,
 	)?;
 
@@ -55,15 +60,21 @@ pub(crate) fn Fn(
 
 	let _ = Store::Flow::Reduction::Append::Fn(
 		&Path,
+
 		"Rail::Reduce",
+
 		&Digest,
+
 		&Touch_Keys,
 	);
 
 	println!(
 		"{} rail(s), {} touch(es) for {}",
+
 		Rails.len(),
+
 		Touches.len(),
+
 		Active.Composition
 	);
 

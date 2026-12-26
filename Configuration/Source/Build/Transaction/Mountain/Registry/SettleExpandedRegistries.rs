@@ -9,6 +9,7 @@
 pub(crate) fn Fn(
 	Directives:&mut Build,
 ) -> Result<(), Box<dyn std::error::Error>> {
+
 	let Knowledge = std::path::Path::new("../../Target/Knowledge.redb");
 
 	if !crate::Build::Contract::Fact::Legacy::Fn() || !Knowledge.is_file() {
@@ -27,14 +28,21 @@ pub(crate) fn Fn(
 
 	let Count = Reactor::Run(
 		"settle-expanded",
+
 		Knowledge,
+
 		&Dir,
+
 		&Outputs,
+
 		Directives,
+
 		|Directives| {
 			Constructive::Emit::Settle::Settle_Expanded_Registries::Fn(
 				Directives,
+
 				Knowledge,
+
 				Some(&Dir),
 			)
 		},
@@ -51,7 +59,9 @@ use std::path::{Path, PathBuf};
 use Compositional::Build::Build::Struct as Build;
 
 use super::SettleRegistries::Reactor;
+
 use self::Fn as SettleExpandedRegistries;
+
 use crate::Build::Transaction::Mountain::{
 	Pipeline::{
 		Emit_Route_Features::Fn as Emit_Route_Features,

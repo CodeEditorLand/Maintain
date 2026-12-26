@@ -11,6 +11,7 @@
 
 /// Whether one claim method resolves against the transport-name index.
 pub fn Fn(Method:&str, Names:&BTreeSet<String>) -> bool {
+
 	let Normal = Normalise(Method);
 
 	if Normal.is_empty() {

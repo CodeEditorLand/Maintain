@@ -18,6 +18,7 @@
 /// One operation the `Profile` script runs.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, ValueEnum)]
 pub enum Enum {
+
 	/// List every build profile.
 	#[value(name = "List")]
 	List,

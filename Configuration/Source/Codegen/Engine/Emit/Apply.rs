@@ -26,10 +26,14 @@ pub fn Fn(
 
 	Store:Option<&Path>,
 ) -> Type<Effect::Apply::Outcome::Struct> {
+
 	Effect::Apply::Fn(
 		Effect,
+
 		DryRun,
+
 		Store,
+
 		&crate::Codegen::Output::Eliminated::Stage::Contract::Struct,
 	)
 	.map_err(|Why| Enum::Manifest(format!("generation effect: {Why}")))

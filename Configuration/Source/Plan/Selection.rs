@@ -11,6 +11,7 @@
 /// One subject the plan selects.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct Struct {
+
 	/// The subject's key, pinned to the plan file's `ID` spelling.
 	#[serde(rename = "Id")]
 	pub ID:String,

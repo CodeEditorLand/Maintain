@@ -11,6 +11,7 @@
 
 /// The version a bare string value holds.
 pub fn Fn(Rest:&str) -> Option<String> {
+
 	let Body = Rest.strip_prefix(crate::Manifest::Cargo::Scan::Quote::Const)?;
 
 	let End = Body.find(crate::Manifest::Cargo::Scan::Quote::Const)?;

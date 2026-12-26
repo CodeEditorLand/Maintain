@@ -11,6 +11,7 @@
 
 /// A relative path with forward slashes, as the policy spells one.
 pub fn Fn(Relative:&Path) -> String {
+
 	let mut Parts:Vec<String> = Vec::new();
 
 	for Each in Relative.components() {

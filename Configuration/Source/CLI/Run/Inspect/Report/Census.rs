@@ -18,6 +18,7 @@ pub fn Fn(
 
 	ByCrate:bool,
 ) -> Type<()> {
+
 	let Root = M!(Take_Some_Or(Tree, Path, {
 		std::env::current_dir().map_err(crate::Runtime::Error::Enum::IO)?
 	}));
@@ -29,10 +30,14 @@ pub fn Fn(
 		for (Name, Each) in &Rows {
 			crate::Runtime::Report::Line::Fn(
 				Evidential::Record::Word::Enum::Enum::Note,
+
 				&[
 					Name,
+
 					&Each.Files.to_string(),
+
 					&Each.Lines.to_string(),
+
 					&Each.Tests.to_string(),
 				],
 			);
@@ -46,39 +51,55 @@ pub fn Fn(
 
 	crate::Runtime::Report::Line::Fn(
 		Evidential::Record::Word::Enum::Enum::Kind,
+
 		&[
 			"Census",
+
 			&Counts.Files.to_string(),
+
 			&Counts.Lines.to_string(),
+
 			&Counts.Tests.to_string(),
 		],
 	);
 
 	let Panic = [
 		"Panic",
+
 		&Counts.Unwraps.to_string(),
+
 		&Counts.Expects.to_string(),
+
 		&Counts.Panics.to_string(),
+
 		&Counts.Unreachables.to_string(),
+
 		&Counts.Todos.to_string(),
+
 		&Counts.Unimplementeds.to_string(),
 	];
 
 	crate::Runtime::Report::Line::Fn(
 		Evidential::Record::Word::Enum::Enum::Note,
+
 		&Panic,
 	);
 
 	let Central = [
 		"Census",
+
 		&Counts.Raw_Cfg.to_string(),
+
 		&Counts.Build_Script_Lines.to_string(),
+
 		&Counts.Element_Assemblies.to_string(),
+
 		&Counts.Materials.to_string(),
 	];
 
 	crate::Runtime::Report::Line::Fn(
 		Evidential::Record::Word::Enum::Enum::Kind,
+
 		&Central,
 	);
 
@@ -86,23 +107,33 @@ pub fn Fn(
 		Some(Out) => {
 			std::fs::write(
 				&Out,
+
 				format!(
 					"{}\n{}\n{}\n",
+
 					Evidential::Record::Text::Fn(
 						Evidential::Record::Word::Enum::Enum::Kind,
+
 						&[
 							"Census",
+
 							&Counts.Files.to_string(),
+
 							&Counts.Lines.to_string(),
+
 							&Counts.Tests.to_string(),
 						],
 					),
+
 					Evidential::Record::Text::Fn(
 						Evidential::Record::Word::Enum::Enum::Note,
+
 						&Panic
 					),
+
 					Evidential::Record::Text::Fn(
 						Evidential::Record::Word::Enum::Enum::Kind,
+
 						&Central
 					)
 				),

@@ -8,6 +8,7 @@
 /// One reference to a Rest fact row.
 #[derive(Debug, Clone, serde::Deserialize, serde::Serialize)]
 pub struct Struct {
+
 	/// `services` or `schemas`.
 	pub Table:String,
 

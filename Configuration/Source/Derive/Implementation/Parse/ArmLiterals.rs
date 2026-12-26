@@ -11,6 +11,7 @@
 
 /// Every quoted string literal directly followed by `=>` or `|`.
 pub(crate) fn Fn(Text:&str) -> BTreeSet<String> {
+
 	let Bytes = Text.as_bytes();
 
 	let mut Out:BTreeSet<String> = BTreeSet::new();
@@ -57,7 +58,9 @@ pub(crate) fn Fn(Text:&str) -> BTreeSet<String> {
 		let mut Next = End + 1;
 
 		while Next < Bytes.len()
+
 			&& matches!(Bytes[Next], b' ' | b'\t' | b'\r' | b'\n')
+
 		{
 			Next += 1;
 		}

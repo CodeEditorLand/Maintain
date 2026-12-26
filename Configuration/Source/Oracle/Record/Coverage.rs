@@ -12,6 +12,7 @@
 /// Where a member came from.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize)]
 pub enum Enum {
+
 	/// Declared on the type itself.
 	Declared,
 

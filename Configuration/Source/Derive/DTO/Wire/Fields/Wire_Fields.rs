@@ -11,6 +11,7 @@
 
 /// The serialized wire field names of one item.
 pub fn Fn(Item:&Item_Model) -> Vec<String> {
+
 	Item.Fields.iter().map(|Each| Each.Wire_Name.clone()).collect()
 }
 

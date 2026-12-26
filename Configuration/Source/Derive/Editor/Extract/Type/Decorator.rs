@@ -20,6 +20,7 @@
 /// Anything that is not that exact shape returns nothing rather than a partial
 /// service: a binding that merely mentions `createDecorator` is not one.
 pub(crate) fn Fn(Each:&ast::VariableDeclarator<'_>) -> Option<Service> {
+
 	let Name = match &Each.id {
 		ast::BindingPattern::BindingIdentifier(Identifier) => {
 			Identifier.name.as_str().to_string()
@@ -36,6 +37,7 @@ pub(crate) fn Fn(Each:&ast::VariableDeclarator<'_>) -> Option<Service> {
 
 	match &Call.callee {
 		ast::Expression::Identifier(Identifier)
+
 			if Identifier.name.as_str() == "createDecorator" => {},
 
 		_ => return None,
@@ -43,6 +45,7 @@ pub(crate) fn Fn(Each:&ast::VariableDeclarator<'_>) -> Option<Service> {
 
 	let Contract =
 		match Call.type_arguments.as_ref().and_then(|Each| Each.params.first())
+
 		{
 			Some(ast::TSType::TSTypeReference(Reference)) => {
 				match &Reference.type_name {

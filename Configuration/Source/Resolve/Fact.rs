@@ -12,6 +12,7 @@
 /// The document a producer writes beside its output.
 #[derive(Debug, Deserialize)]
 pub struct Struct {
+
 	/// The schema identifier the document declares.
 	pub Schema:String,
 

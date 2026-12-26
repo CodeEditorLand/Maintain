@@ -15,6 +15,7 @@ pub(crate) mod Parse;
 /// One `ModuleTree!` declaration: the Source directory to scan and the Water
 /// table its implemented files must be declared in.
 pub(crate) struct Struct {
+
 	/// Optional wrapper module emitted around the derived tree.
 	pub(crate) Module:Option<Ident>,
 

@@ -17,6 +17,7 @@
 /// Returns `Err` when a group or crate directory cannot be read, or when the
 /// census of a crate fails.
 pub fn Fn(Root:&Path) -> Result<Vec<(String, Struct)>, String> {
+
 	let mut Out:Vec<(String, Struct)> = Vec::new();
 
 	for Group in ["Element", "Substrate"] {
@@ -41,6 +42,7 @@ pub fn Fn(Root:&Path) -> Result<Vec<(String, Struct)>, String> {
 
 			Out.push((
 				format!("{Group}/{}", Entry.file_name().to_string_lossy()),
+
 				super::Fn::Fn(&Path)?,
 			));
 		}

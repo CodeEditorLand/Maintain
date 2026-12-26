@@ -18,6 +18,7 @@
 
 /// Write one version into one declaration, or refuse when it is absent.
 pub fn Fn(File:&mut File::Struct, Group:&str, Name:&str, Version:&str) -> bool {
+
 	let Block = match File.Data.get_mut(Group) {
 		Some(serde_json::Value::Object(Block)) => Block,
 

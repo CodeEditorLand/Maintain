@@ -25,17 +25,21 @@
 /// Returns an `Enum` conversion when the file cannot be read or written or the
 /// TOML cannot be parsed.
 pub fn Fn(File:&Path, Old:&str, Current:&str) -> Result<bool, Enum> {
+
 	let Data = fs::read_to_string(File)?;
 
 	match Old == Current {
 		true => {
 			Report::Detail(
 				Word::Note,
+
 				&[&format!(
 					"Old name '{}' is the same as current name '{}'. No \
 					 changes needed for {}.",
 					Old,
+
 					Current,
+
 					File.display()
 				)],
 			);
@@ -195,10 +199,14 @@ pub fn Fn(File:&Path, Old:&str, Current:&str) -> Result<bool, Enum> {
 
 			Report::Detail(
 				Word::Changed,
+
 				&[&format!(
 					"Temporarily changed {} in {} to: {}",
+
 					ModifiedItems.join(", "),
+
 					File.display(),
+
 					Current
 				)],
 			);
@@ -209,7 +217,9 @@ pub fn Fn(File:&Path, Old:&str, Current:&str) -> Result<bool, Enum> {
 		false => {
 			Report::Warn(
 				&File.display().to_string(),
+
 				Word::Warn,
+
 				&format!(
 					"Name '{}' not found in relevant sections. No changes \
 					 made to file.",
@@ -229,6 +239,7 @@ use toml_edit::{
 	Item as TOMLItem,
 	Value as TOMLValue,
 };
+
 use Evidential::Record::Word::Enum::Enum as Word;
 
 use crate::{Build::Contract::Error::Enum, Runtime::Report};

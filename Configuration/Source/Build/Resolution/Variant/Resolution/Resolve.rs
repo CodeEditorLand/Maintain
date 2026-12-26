@@ -16,6 +16,7 @@ pub fn Fn(
 
 	Profile:Option<&str>,
 ) -> Type<Resolution> {
+
 	let Requested = Variant.map(str::trim).filter(|Each| !Each.is_empty());
 
 	let NamedShell = Requested.and_then(Find_Shell);
@@ -32,6 +33,7 @@ pub fn Fn(
 			if !Looks_Like_Flavor(Name) {
 				return Err(Enum::Refused(format!(
 					"Unknown Variant '{Name}'. Known variants: {}",
+
 					Shells().join(", ")
 				)));
 			}
@@ -52,7 +54,9 @@ pub fn Fn(
 	// A bundled shell always carries the Bundled overlay, even when an explicit
 	// flavor list was supplied.
 	if Shell.starts_with("Bundled/")
+
 		&& !Selected.iter().any(|Each| Each == "Bundled")
+
 	{
 		Selected.push("Bundled".to_string());
 	}
@@ -61,6 +65,7 @@ pub fn Fn(
 
 	let Base = crate::Codegen::Product::Environment::WithProduction::Fn(
 		LandRoot,
+
 		Profile.is_some_and(|Name| {
 			let Lower = Name.to_ascii_lowercase();
 
@@ -81,6 +86,7 @@ pub fn Fn(
 	// their own answer from the raw shell name.
 	let _ = Environment.insert(
 		String::from("IconVariant"),
+
 		crate::Icon::Variant::Enum::Of_Flavors(&Selected).Key().to_string(),
 	);
 
@@ -99,10 +105,15 @@ pub fn Fn(
 
 	let Digest = Digest_Of(
 		&Shell,
+
 		&Shell_Page,
+
 		&Workbench,
+
 		&Selected,
+
 		&Environment,
+
 		&Tiers,
 	);
 
@@ -154,4 +165,5 @@ use crate::{
 	},
 	Runtime::Error::{Enum, Result::Type},
 };
+
 use self::Fn as Resolve;

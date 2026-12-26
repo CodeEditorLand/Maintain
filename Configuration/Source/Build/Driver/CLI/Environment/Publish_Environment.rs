@@ -10,6 +10,7 @@ pub(crate) fn Fn(
 
 	Environment:&mut HashMap<String, String>,
 ) {
+
 	// The Worker bakes `__INCREMENT__` into the service worker's cache names.
 	// Pass the Rest tree digest as the raw `Increment` when the caller did not
 	// supply one; the canonical shape (prefix and fallback) is owned by
@@ -20,6 +21,7 @@ pub(crate) fn Fn(
 		.get("Increment")
 		.map(|Value| Value.trim().is_empty())
 		.unwrap_or(true)
+
 	{
 		if let Ok(Digest) = Store::Runtime::Publish::Digest::Fn(
 			&Cwd.join("Element/Rest/Target/Microsoft/VSCode/out"),
@@ -78,8 +80,11 @@ pub(crate) fn Fn(
 
 		(
 			Common::Build::Increment::Resolve::Fn(&Env),
+
 			Common::Build::Dev::Provider::Resolve::Fn(&Env),
+
 			Common::Build::Dev::Tracking::Track::Fn(&Env),
+
 			Common::Build::Define::JSON::Fn(&Env),
 		)
 	};
@@ -138,4 +143,5 @@ use crate::{
 		Error::{Enum, Result::Type},
 	},
 };
+
 use self::Fn as Publish_Environment;

@@ -8,6 +8,7 @@ pub(crate) fn Fn(
 
 	Name:&str,
 ) -> bool {
+
 	let (Allow, Reject) = match Kind {
 		Kind::Enum::Cargo => (&Resolved.Cargo.Allow, &Resolved.Cargo.Reject),
 
@@ -17,6 +18,7 @@ pub(crate) fn Fn(
 	};
 
 	Allow.iter().any(|Each| Each.as_str() == Name)
+
 		|| !Reject.iter().any(|Each| Each.as_str() == Name)
 }
 

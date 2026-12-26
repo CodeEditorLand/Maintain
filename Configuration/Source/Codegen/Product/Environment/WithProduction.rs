@@ -25,9 +25,12 @@
 /// Returns `Enum::Refused` when a file cannot be read or parsed, or needs
 /// shell expansion.
 pub fn Fn(LandRoot:&Path, Release:bool) -> Type<BBTreeMap<String, String>> {
+
 	let Resolved = Compositional::Environment::Resolve::Resolve_Map::Fn(
 		LandRoot,
+
 		Release,
+
 		super::CallerKey::Fn,
 	)
 	.map_err(Enum::Refused)?;

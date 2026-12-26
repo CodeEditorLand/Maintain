@@ -7,6 +7,7 @@ pub(crate) fn Fn(
 
 	Extensions:&[&str],
 ) -> Type<Vec<PathBuf>> {
+
 	let mut Files:Vec<PathBuf> = Vec::new();
 
 	for Directory in Directories {
@@ -38,6 +39,7 @@ pub(crate) fn Fn(
 			if Extensions
 				.iter()
 				.any(|Each| Each.eq_ignore_ascii_case(&Extension))
+
 			{
 				Files.push(At);
 			}

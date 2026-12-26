@@ -18,6 +18,7 @@ pub(crate) fn Fn(
 
 	Watched:&mut usize,
 ) -> Result<(), String> {
+
 	for (Element, Need) in crate::Console::Support::Claims::Fn(&Path) {
 		let Borrowed:Vec<Store::Runtime::Poll::Need::Struct> = Need
 			.iter()
@@ -57,6 +58,7 @@ pub(crate) fn Fn(
 
 	println!(
 		"round {} input={Input} state={State} settled={}",
+
 		Row.Round, Row.Settled
 	);
 

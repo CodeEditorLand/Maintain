@@ -20,6 +20,7 @@ pub(in crate::Census) fn Fn(
 
 	Out:&mut Struct,
 ) -> Result<(), String> {
+
 	let Entries = fs::read_dir(Directory).map_err(|Why| {
 		format!("cannot read `{}`: {Why}", Directory.display())
 	})?;
@@ -58,7 +59,9 @@ pub(in crate::Census) fn Fn(
 		let Where = Spatial::Path::Slash::Fn(&Path.to_string_lossy());
 
 		if Where.ends_with("/Configuration/Build.rs")
+
 			|| Where.contains("/Configuration/Build/")
+
 		{
 			Out.Build_Script_Lines += Text.lines().count();
 		}

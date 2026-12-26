@@ -15,7 +15,9 @@ pub fn Fn(
 
 	Mid:crate::Format::Rule::Blank::Rust::Support::Scan::Mid::Struct,
 ) -> (Scan::Struct, crate::Format::Rule::Blank::Rust::Support::Scan::Mid::Struct)
+
 {
+
 	let Chars:Vec<char> = Line.chars().collect();
 
 	let Length = Chars.len();
@@ -248,6 +250,7 @@ pub fn Fn(
 
 	(
 		Scanned,
+
 		crate::Format::Rule::Blank::Rust::Support::Scan::Mid::Struct {
 			Block,
 			Double:InDouble,

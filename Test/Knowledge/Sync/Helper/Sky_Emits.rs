@@ -3,6 +3,7 @@
 /// The Rust emit reader finds a `sky://` call site in the pinned dispatch file.
 #[test]
 fn Fn() {
+
 	let Root = PathBuf::from(env!("CARGO_MANIFEST_DIR"));
 
 	let Dispatch = std::fs::read_to_string(Root.join(
@@ -16,7 +17,9 @@ fn Fn() {
 
 	assert!(
 		Emits.iter().any(|Each| Each.Name == "sky://storage/changed"),
+
 		"the storage change emit is read from its call site (got {} emits)",
+
 		Emits.len()
 	);
 }

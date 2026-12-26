@@ -6,6 +6,7 @@
 ///
 /// Returns an error string when opening or reading the store's tables fails.
 pub fn Fn(Store:&Path) -> Result<String, String> {
+
 	if !Store.is_file() {
 		return Ok(String::from("empty"));
 	}
@@ -51,10 +52,12 @@ pub fn Fn(Store:&Path) -> Result<String, String> {
 use std::path::Path;
 
 use bbtree::unsync::BBTreeMap;
+
 use Tabular::Storage::Table::{
 	Contract::Service::Service::Const as Service,
 	Structure::Record::{Artefact::Const as Artefact, Claim::Const as Claim},
 };
+
 use Identity::Digest;
 
 use crate::Knowledge::ReadOnly;

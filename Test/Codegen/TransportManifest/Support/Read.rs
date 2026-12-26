@@ -2,6 +2,7 @@
 
 /// Read one file, failing loudly when it is absent.
 pub(crate) fn Fn(Path:&Path) -> String {
+
 	std::fs::read_to_string(Path).unwrap_or_else(|Cause| {
 		panic!("{} unreadable: {Cause}", Path.display())
 	})
@@ -21,6 +22,7 @@ use Common::{
 		Validate,
 	},
 };
+
 use LibraryMaintain::{
 	Build::Contract::Fact,
 	Codegen::{

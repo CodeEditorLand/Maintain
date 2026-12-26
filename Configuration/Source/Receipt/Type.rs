@@ -13,6 +13,7 @@
 /// One observation of one tree.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct Struct {
+
 	/// The schema identifier, `Land.Receipt/0`.
 	pub Schema:String,
 

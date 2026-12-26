@@ -12,6 +12,7 @@
 
 /// Run the environment-driven legacy build path.
 pub fn Fn(Command:Vec<String>) -> Type<()> {
+
 	let LandRoot = Root::Fn::Fn()?;
 
 	let (Program, Args) = match Command.split_first() {
@@ -36,6 +37,7 @@ pub fn Fn(Command:Vec<String>) -> Type<()> {
 		Code => {
 			Err(crate::Runtime::Error::Enum::Refused(format!(
 				"legacy: {} exited {}",
+
 				Program, Code
 			)))
 		},

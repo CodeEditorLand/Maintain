@@ -11,6 +11,7 @@
 //!   owns the shared contract.
 
 impl Struct {
+
 	/// The projected type one lowered expression has, if it can be known.
 	pub(crate) fn TypeOf(&self, Expression:&Expression) -> Option<String> {
 		match Expression {

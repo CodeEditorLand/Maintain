@@ -3,6 +3,7 @@
 /// Assert `parse` runs `Rest facts` and `extract` refuses without a store.
 #[test]
 fn Fn() {
+
 	let Plan = crate::Support::Planned::Fn();
 
 	let Fixture = Infer::Contract::Context::Struct {
@@ -16,6 +17,7 @@ fn Fn() {
 
 	assert!(
 		Cause.contains("store absent"),
+
 		"the refusal names the absent store, got: {Cause}"
 	);
 
@@ -36,6 +38,7 @@ fn Fn() {
 			.find(|Each| Each.ID == "Procedure/Infer/extract")
 			.expect("the extract step survives")
 			.Outcome,
+
 		"Refused"
 	);
 }

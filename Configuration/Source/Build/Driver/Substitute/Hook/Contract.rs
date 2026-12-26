@@ -25,6 +25,7 @@
 /// no schema rows, the `Editor` plan pilot (lowered types as Rust structs
 /// plus operation doc comments).
 pub(crate) fn Fn(Context:&Context) -> Result<Outcome, String> {
+
 	let Boundaries =
 		M!(Store::Interface::Boundary::Read(&Context.Knowledge) |> Default);
 
@@ -53,6 +54,7 @@ pub(crate) fn Fn(Context:&Context) -> Result<Outcome, String> {
 
 		Header.Line(&format!(
 			"// from boundary schemas: {} schema(s), {Members_Count} member(s)",
+
 			Own.len()
 		));
 
@@ -86,6 +88,7 @@ pub(crate) fn Fn(Context:&Context) -> Result<Outcome, String> {
 
 						let Note = format!(
 							" {}",
+
 							Member
 								.Signature
 								.chars()
@@ -108,7 +111,9 @@ pub(crate) fn Fn(Context:&Context) -> Result<Outcome, String> {
 
 						let Note = format!(
 							" property {}: {}",
+
 							Name,
+
 							Member
 								.Signature
 								.chars()
@@ -202,6 +207,7 @@ pub(crate) fn Fn(Context:&Context) -> Result<Outcome, String> {
 			.and_then(|Each| Each.as_array())
 			.cloned()
 			|> Default)
+
 		{
 			let Field_Name =
 				Field.get("Name").and_then(|Each| Each.as_str()).unwrap_or("");
@@ -234,6 +240,7 @@ pub(crate) fn Fn(Context:&Context) -> Result<Outcome, String> {
 			.and_then(|Each| Each.as_array())
 			.cloned()
 			|> Default)
+
 		{
 			let Operation_Name = Operation
 				.get("Name")
@@ -255,6 +262,7 @@ pub(crate) fn Fn(Context:&Context) -> Result<Outcome, String> {
 
 	let Out = Hosted::Code::Pretty::Fn(
 		quote! { #(#Types_Tokens)* },
+
 		&Header.Finish(),
 	);
 
@@ -274,7 +282,9 @@ pub(crate) fn Fn(Context:&Context) -> Result<Outcome, String> {
 use std::path::PathBuf;
 
 use bbtree::unsync::BBTreeMap;
+
 use proc_macro2::TokenStream;
+
 use quote::{format_ident, quote};
 
 use crate::Build::Driver::{
@@ -306,4 +316,5 @@ use crate::Build::Driver::{
 		},
 	},
 };
+
 use self::Fn as Contract;

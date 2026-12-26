@@ -11,6 +11,7 @@
 /// One digest claimed by more than one key.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Struct {
+
 	/// The digest shared by more than one key.
 	pub Digest:String,
 

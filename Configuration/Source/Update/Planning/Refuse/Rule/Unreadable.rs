@@ -2,6 +2,7 @@
 
 /// The reason a manifest cannot be planned against at all.
 pub(crate) fn Fn(Kind:&Kind::Enum) -> &'static str {
+
 	match Kind {
 		Kind::Enum::Cargo => "not readable as a Cargo manifest",
 

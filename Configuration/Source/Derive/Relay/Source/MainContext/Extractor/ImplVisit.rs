@@ -11,6 +11,7 @@
 //!   module owns the shared contract.
 
 impl crate::Derive::Editor::Parse::Visit::Trait<Struct> for Extractor<'_> {
+
 	fn Fn(&self, Program:&ast::Program<'_>) -> Result<Struct, Vec<String>> {
 		let mut MethodRows:Option<&ast::ArrayExpression<'_>> = None;
 
@@ -51,6 +52,7 @@ impl crate::Derive::Editor::Parse::Visit::Trait<Struct> for Extractor<'_> {
 						if let Some(Init) = &Declarator.init {
 							if let ast::Expression::ArrayExpression(Array) =
 								Unwrap(Init)
+
 							{
 								ShapeRows = Some(Array);
 							}
@@ -63,6 +65,7 @@ impl crate::Derive::Editor::Parse::Visit::Trait<Struct> for Extractor<'_> {
 				if let Some(Init) = &Declarator.init {
 					if let ast::Expression::ArrayExpression(Array) =
 						Unwrap(Init)
+
 					{
 						MethodRows = Some(Array);
 					}
@@ -73,6 +76,7 @@ impl crate::Derive::Editor::Parse::Visit::Trait<Struct> for Extractor<'_> {
 		let Some(MethodRows) = MethodRows else {
 			return Err(vec![format!(
 				"{}: no `MAIN_CONTEXT_METHODS` array",
+
 				self.Path
 			)]);
 		};
@@ -80,6 +84,7 @@ impl crate::Derive::Editor::Parse::Visit::Trait<Struct> for Extractor<'_> {
 		let Some(ShapeRows) = ShapeRows else {
 			return Err(vec![format!(
 				"{}: no `MAIN_CONTEXT_ROWS` array",
+
 				self.Path
 			)]);
 		};

@@ -14,14 +14,23 @@
 /// Every generator pass, in the order the build runs them.
 pub const Const:&[(&str, Verb::Enum)] = &[
 	("Product", Verb::Enum::Product),
+
 	("Identity", Verb::Enum::Identity),
+
 	("Sync", Verb::Enum::Sync),
+
 	("Contract", Verb::Enum::Contract),
+
 	("Tier", Verb::Enum::Tier),
+
 	("SwallowRules", Verb::Enum::SwallowRules),
+
 	("Reverse", Verb::Enum::Reverse),
+
 	("Services", Verb::Enum::Services),
+
 	("Transport", Verb::Enum::Transport),
+
 	("DTO", Verb::Enum::DTO),
 ];
 

@@ -23,6 +23,7 @@
 /// One protocol operation.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct Struct {
+
 	/// The record schema this value is written against.
 	pub Schema:String,
 

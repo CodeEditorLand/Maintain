@@ -12,6 +12,7 @@ use crate::Manual::{Catalog::Fn as Build_Catalog, Write::Fn as Write};
 /// Returns an error when the catalog, a page, the JSON index, an icon set or an
 /// output file cannot be produced.
 pub fn Fn(LandRoot:&Path, DryRun:bool, Check:bool) -> Result<bool, String> {
+
 	let Catalog = Build_Catalog(LandRoot)?;
 
 	let Changed = Write(LandRoot, &Catalog, DryRun, Check)?;
@@ -28,11 +29,17 @@ pub fn Fn(LandRoot:&Path, DryRun:bool, Check:bool) -> Result<bool, String> {
 
 	println!(
 		"manual: {State} ({} profiles, {} flavors, {} shells, {} presets, {} icons) -> {}",
+
 		Catalog.Profiles.len(),
+
 		Catalog.Flavors.len(),
+
 		Catalog.Shells.len(),
+
 		Catalog.Presets.len(),
+
 		Catalog.Icons.len(),
+
 		LandRoot.join(crate::Manual::Paths::Root).display()
 	);
 

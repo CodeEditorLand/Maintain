@@ -2,6 +2,7 @@
 
 #[test]
 fn Fn() {
+
 	let mut Each = Artifact::Machine::Struct::New(Echo, "");
 
 	Each.Plan(&"Out.ts".to_string()).expect("plan");

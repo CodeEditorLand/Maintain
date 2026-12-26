@@ -12,6 +12,7 @@
 
 /// An empty channel id is refused by `Store::Contract::Channel::Write`.
 pub fn Fn(StorePath:&Path, _SourceRoot:&Path) -> Result<(), String> {
+
 	With_Scratch::Fn(StorePath, "empty-channel-id", |Scratch| {
 		let mut Rows = Channel_Rows::Fn(Scratch)?;
 

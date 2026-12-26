@@ -2,6 +2,7 @@
 
 /// The fallback page layout for one page key.
 pub fn Fn(Key:&str) -> &'static str {
+
 	match Key {
 		"Index" => INDEX,
 

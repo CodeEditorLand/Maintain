@@ -24,6 +24,7 @@ pub(crate) fn Fn(
 
 	Found:&mut bool,
 ) -> Result<(), Vec<String>> {
+
 	for Declarator in &Declaration.declarations {
 		let Name = match &Declarator.id {
 			ast::BindingPattern::BindingIdentifier(Identifier) => {

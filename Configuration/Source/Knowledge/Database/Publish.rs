@@ -11,6 +11,7 @@
 //!   between the two commits.
 
 impl Type {
+
 	/// Write a record set and commit once, so a reader sees all of it or none.
 	///
 	/// Publication is the unit: two records written separately can be observed
@@ -25,7 +26,9 @@ impl Type {
 
 		Entries:&[(
 			TableDefinition<'static, &'static str, &'static [u8]>,
+
 			&str,
+
 			&[u8],
 		)],
 	) -> Result::Type<()> {
@@ -52,4 +55,5 @@ impl Type {
 use redb::{ReadableDatabase, ReadableTable, TableDefinition};
 
 use crate::Runtime::Error::{Enum, Result};
+
 use super::Type;

@@ -11,6 +11,7 @@
 
 /// Whether `Rel` sits under one of the policy's roots.
 pub fn Fn(Rel:&str, Roots:&[String]) -> bool {
+
 	for Root in Roots {
 		if Root.is_empty() || Rel == Root {
 			return true;

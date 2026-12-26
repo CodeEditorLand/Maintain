@@ -12,6 +12,7 @@
 /// One HandlerRegistry row.
 #[derive(Debug, Clone, serde::Deserialize, serde::Serialize)]
 pub struct Struct {
+
 	/// The handler function name (`Route` or `Fn`).
 	pub FunctionName:String,
 

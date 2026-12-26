@@ -8,6 +8,7 @@
 /// cannot be read, a profile cannot be resolved or rendered, or a generated
 /// file cannot be written or removed.
 pub fn Fn(LandRoot:&Path, DryRun:bool) -> Result<bool, String> {
+
 	let Pairings = Source::Fn(LandRoot)?;
 
 	let Config =
@@ -27,6 +28,7 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> Result<bool, String> {
 	for Profile in &Resolved {
 		Outputs.push((
 			Profiles_Dir.join(format!("{}.toml", Profile.Name)),
+
 			Render::Profile::Fn(Profile)?,
 		));
 	}
@@ -122,17 +124,26 @@ mod Tests {
 		for Profile in &Profiles {
 			for Key in [
 				"LandPreset",
+
 				"LandRoute",
+
 				"Variant",
+
 				"Pack",
+
 				"Boot",
+
 				"Product",
+
 				"ProductFlavor",
+
 				"TierIPC",
 			] {
 				assert!(
 					Profile.Environment.contains_key(Key),
+
 					"{} env carries {Key}",
+
 					Profile.Name
 				);
 			}
@@ -149,13 +160,16 @@ mod Tests {
 
 		assert_eq!(
 			Features("debug-electron"),
+
 			vec!["DevLog".to_string()],
+
 			"debug-electron has DevLog but no route branch"
 		);
 
 		for Feature in ["RouteWindow", "RouteIPC", "RouteCocoon", "DevLog"] {
 			assert!(
 				Features("debug-mountain").contains(&Feature.to_string()),
+
 				"debug-mountain selects {Feature}"
 			);
 		}
@@ -163,6 +177,7 @@ mod Tests {
 		for Feature in ["RouteServer", "RouteWindow", "DevLog"] {
 			assert!(
 				Features("debug-server").contains(&Feature.to_string()),
+
 				"debug-server selects {Feature}"
 			);
 		}
@@ -170,17 +185,20 @@ mod Tests {
 		for Feature in ["RouteServer", "RouteWindow"] {
 			assert!(
 				Features("production-server").contains(&Feature.to_string()),
+
 				"production-server selects {Feature}"
 			);
 		}
 
 		assert!(
 			!Features("production-server").contains(&"DevLog".to_string()),
+
 			"production-server has no DevLog"
 		);
 
 		assert!(
 			Features("web-browser").contains(&"RouteServer".to_string()),
+
 			"web-browser selects RouteServer"
 		);
 
@@ -189,8 +207,10 @@ mod Tests {
 				Each.Name == "debug-electron"
 					&& Each.Cargo_Profile == "dev"
 					&& Each.Environment.get("LandPreset").map(String::as_str)
+
 						== Some("Electron")
 			}),
+
 			"debug-electron resolves Electron and dev"
 		);
 
@@ -199,8 +219,10 @@ mod Tests {
 				Each.Name == "production-server"
 					&& Each.Cargo_Profile == "release"
 					&& Each.Environment.get("LandPreset").map(String::as_str)
+
 						== Some("Server")
 			}),
+
 			"production-server resolves Server and release"
 		);
 	}
@@ -229,11 +251,13 @@ mod Tests {
 
 		assert!(
 			Text.contains("profile = \"dev\""),
+
 			"compiler profile selected"
 		);
 
 		assert!(
 			Text.contains("LandPreset = \"Electron\""),
+
 			"route preset exported"
 		);
 
@@ -258,11 +282,13 @@ mod Tests {
 
 		let Mountain_Alias = format!(
 			"land-debug-mountain = \"--config .config/land/generated/profiles/debug-mountain.toml build -p Mountain --features {}\"",
+
 			Mountain.Features.join(",")
 		);
 
 		assert!(
 			Aliases.contains(&Mountain_Alias),
+
 			"debug-mountain alias carries its route features"
 		);
 	}
@@ -275,6 +301,7 @@ mod Tests {
 
 		assert!(
 			!Changed,
+
 			"run `Maintain Codegen Profiles` to refresh .config/land/generated"
 		);
 	}

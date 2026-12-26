@@ -11,6 +11,7 @@
 
 /// The SHA-256 hex of one byte slice.
 pub fn Fn(Bytes:&[u8]) -> String {
+
 	let mut Hasher = Sha256::new();
 
 	Hasher.update(Bytes);

@@ -12,6 +12,7 @@ pub(crate) mod Record;
 
 /// The text, its identity, and the offsets evidence is measured in.
 pub(crate) struct Struct<'a> {
+
 	pub(crate) Text:&'a str,
 
 	pub(crate) Path:&'a str,

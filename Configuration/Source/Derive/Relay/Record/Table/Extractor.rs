@@ -11,6 +11,7 @@
 
 /// The selection pass.
 pub(crate) struct Struct<'a> {
+
 	/// The repository-relative path, for refusal messages.
 	pub(crate) Path:&'a str,
 }

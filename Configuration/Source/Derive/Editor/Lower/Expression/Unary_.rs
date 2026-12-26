@@ -19,6 +19,7 @@ pub(crate) fn Fn(
 
 	Scope:&Scope,
 ) -> Result<Expression, Refusal> {
+
 	match Unary.operator {
 		ast::UnaryOperator::LogicalNot => {
 			let Value = Value_(&Unary.argument, Scope)?;

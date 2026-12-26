@@ -9,5 +9,6 @@
 pub(in crate::CLI::Run) fn Fn(
 	Path:&std::path::Path,
 ) -> Result<String, crate::Runtime::Error::Enum> {
+
 	std::fs::read_to_string(Path).map_err(crate::Runtime::Error::Enum::IO)
 }

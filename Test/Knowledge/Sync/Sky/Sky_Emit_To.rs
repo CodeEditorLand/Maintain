@@ -3,6 +3,7 @@
 /// The Rust emit reader resolves `emit_to`'s channel, not its target.
 #[test]
 fn Fn() {
+
 	let Emits = SkyChannel::Extract::Emit::Rust::Fn(
 		concat!(
 			"fn f() {\n",

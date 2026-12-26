@@ -6,6 +6,7 @@ pub(crate) fn Fn(
 
 	Preset:&crate::Build::Resolution::Route::Table::Preset::Struct,
 ) -> bool {
+
 	let To = Entry.To.as_str();
 
 	if To.starts_with("Cocoon/") || Entry.From.as_str().contains("/Cocoon/") {
@@ -28,8 +29,10 @@ pub(crate) fn Fn(
 	}
 
 	if To.starts_with("Static/Application/")
+
 		|| To == "Static/extensions"
 		|| To.starts_with("Static/extensions/")
+
 	{
 		return Preset.Workbench != "Server" && Preset.Workbench != "None";
 	}
@@ -49,4 +52,5 @@ use crate::{
 	},
 	Runtime::Error::{Enum, Result::Type},
 };
+
 use self::Fn as Needed;

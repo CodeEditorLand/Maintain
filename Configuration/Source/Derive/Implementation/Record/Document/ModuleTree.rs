@@ -12,6 +12,7 @@
 /// One derived module tree and its Water coverage.
 #[derive(Clone, Serialize)]
 pub struct Struct {
+
 	/// The module name.
 	pub Module:String,
 

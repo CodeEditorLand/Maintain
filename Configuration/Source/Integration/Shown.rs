@@ -10,5 +10,6 @@
 
 /// The word a report prints for an absent upstream.
 pub(in crate::Integration) fn Fn(Upstream:Option<&str>) -> &str {
+
 	M!(Take_Some_Or(Upstream, Each, "-"))
 }

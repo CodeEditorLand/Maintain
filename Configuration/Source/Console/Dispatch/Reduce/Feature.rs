@@ -17,6 +17,7 @@ pub(crate) fn Fn(
 
 	Watched:&mut usize,
 ) -> Result<(), String> {
+
 	if Words.len() < 2 {
 		println!("usage: feature <id>");
 
@@ -52,12 +53,19 @@ pub(crate) fn Fn(
 		"{} element={} capability={} reducer={} macro={} checks={} \
 		 type={} rails=[{}]",
 		One.ID,
+
 		One.Element,
+
 		One.Capability,
+
 		One.Reducer,
+
 		One.Macro,
+
 		One.Checks.join(","),
+
 		if One.Type.is_empty() { "hole" } else { &One.Type },
+
 		States.join(", ")
 	);
 

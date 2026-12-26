@@ -2,6 +2,7 @@
 
 /// Write the artifact and return the digest of its bytes.
 pub(crate) fn Fn(Root:&Path) -> String {
+
 	let Path = Root.join(crate::Config::Artifact::Const);
 
 	std::fs::create_dir_all(
@@ -18,6 +19,7 @@ pub(crate) fn Fn(Root:&Path) -> String {
 use std::path::{Path, PathBuf};
 
 use Identity::{Digest, Profile};
+
 use LibraryMaintain::Knowledge::{
 	Database,
 	Export,
@@ -26,4 +28,5 @@ use LibraryMaintain::Knowledge::{
 	Record,
 	Scope,
 };
+
 use Tabular::Storage::Table;

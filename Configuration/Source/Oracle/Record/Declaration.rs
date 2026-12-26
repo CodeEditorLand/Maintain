@@ -11,6 +11,7 @@
 /// One top-level declaration.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize)]
 pub struct Struct {
+
 	/// What kind of declaration it is.
 	pub Kind:Kind,
 

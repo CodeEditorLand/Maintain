@@ -4,6 +4,7 @@
 /// the inline row layouts round-trip through the machine.
 #[test]
 fn Fn() {
+
 	let Declare =
 		Machine::Entry::Declare::Fn("declare var __X__: string | undefined;")
 			.expect("declare var parses");
@@ -17,6 +18,7 @@ fn Fn() {
 				Name:"Kind".to_string(),
 				Value:Value::Union(vec![
 					Value::String("A".to_string()),
+
 					Value::String("B".to_string()),
 				]),
 				Kind:Kind::TypeAlias,
@@ -42,28 +44,36 @@ fn Fn() {
 
 	assert_eq!(
 		Text.contains("export type Kind = \"A\" | \"B\";"),
+
 		true,
+
 		"the union type alias is rendered: {Text}"
 	);
 
 	assert!(
 		Text.contains("/** Doc */") && Text.contains("export interface Shape"),
+
 		"the documented interface is rendered: {Text}"
 	);
 
 	assert!(
 		Text.contains("declare var __X__: string | undefined;"),
+
 		"the declare var is rendered: {Text}"
 	);
 
 	let Inline = Machine::Entry::Run::Fn(
 		"export const Rows = [];\n",
+
 		&[(
 			"Rows".to_string(),
+
 			Value::Array_Inline(vec![Value::InlineObject(vec![
 				("A".to_string(), Value::String("x".to_string())),
+
 				(
 					"B".to_string(),
+
 					Value::InlineArray(vec![Value::String("y".to_string())]),
 				),
 			])]),
@@ -73,6 +83,7 @@ fn Fn() {
 
 	assert!(
 		Inline.contains("\"x\"") && Inline.contains("\"y\""),
+
 		"the inline rows are rendered: {Inline}"
 	);
 

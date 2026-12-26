@@ -23,6 +23,7 @@ pub(crate) fn Fn(
 
 	Known:&[Type],
 ) -> String {
+
 	match Annotated {
 		ast::TSType::TSNumberKeyword(_) => {
 			match Site {
@@ -64,8 +65,11 @@ pub(crate) fn Fn(
 				.map(|Each| {
 					TypeName(
 						Each.type_annotation.as_deref(),
+
 						Selected,
+
 						Site::Parameter,
+
 						Known,
 					)
 				})
@@ -73,11 +77,16 @@ pub(crate) fn Fn(
 
 			format!(
 				"Fn~{}~{}",
+
 				Argument.join(","),
+
 				Fn(
 					&Function.return_type.type_annotation,
+
 					Selected,
+
 					Site::Return,
+
 					Known,
 				)
 			)

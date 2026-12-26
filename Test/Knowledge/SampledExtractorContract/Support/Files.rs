@@ -3,6 +3,7 @@
 /// Every product `.ts`/`.tsx` file mentioning `Needle`, sorted by relative
 /// path.
 pub(crate) fn Fn(Needle:&str) -> Vec<(PathBuf, String)> {
+
 	let Source = crate::Support::Upstream::Fn();
 
 	let mut Out:Vec<(PathBuf, String)> = Vec::new();

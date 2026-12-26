@@ -12,6 +12,7 @@
 //!   contract.
 
 impl Struct {
+
 	/// Send one request to the host tool and return its reply.
 	///
 	/// # Errors
@@ -34,6 +35,7 @@ impl Struct {
 			false => {
 				return Err(format!(
 					"exchange request is {} bytes",
+
 					Bytes.len()
 				));
 			},
@@ -51,13 +53,16 @@ impl Struct {
 			.stdout(Stdio::piped())
 			.stderr(Stdio::inherit())
 			.spawn()
+
 		{
 			Ok(It) => It,
 
 			Err(Cause) => {
 				return Err(format!(
 					"cannot start {}: {}",
+
 					self.Tool.display(),
+
 					Cause
 				));
 			},
@@ -99,6 +104,7 @@ impl Struct {
 			false => {
 				return Err(format!(
 					"Maintain refused the exchange: {}",
+
 					Output.status
 				));
 			},
@@ -110,6 +116,7 @@ impl Struct {
 			false => {
 				return Err(format!(
 					"exchange reply is {} bytes",
+
 					Output.stdout.len()
 				));
 			},
@@ -132,4 +139,5 @@ use crate::{
 	Contract::{Limit::Const as Limit, Result::Type as Result},
 	Record::{Reply::Enum as Reply, Request::Enum as Request},
 };
+
 use super::Struct;

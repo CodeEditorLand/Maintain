@@ -9,6 +9,7 @@
 /// One key of the `CelServicesProbe` bag.
 #[derive(Debug, Clone, serde::Deserialize, serde::Serialize)]
 pub struct Struct {
+
 	/// The key name as written in the interface.
 	pub Name:String,
 

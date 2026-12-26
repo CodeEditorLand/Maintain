@@ -33,13 +33,16 @@
 /// is empty, the alias table is missing, or the rendered TypeScript does not
 /// parse.
 pub fn Fn(LandRoot:&Path) -> Type<super::super::super::Artefact::Struct> {
+
 	let AliasesText = super::super::super::Read::Fn(
 		&LandRoot.join(super::Constants::Aliases::Const),
 	)?;
 
 	let Pairs = crate::Derive::Channel::Extract::Aliases::Fn(
 		&AliasesText,
+
 		super::Constants::Aliases::Const,
+
 		"Const",
 	)
 	.map_err(|Each| Enum::Manifest(Each.join("; ")))?;
@@ -51,6 +54,7 @@ pub fn Fn(LandRoot:&Path) -> Type<super::super::super::Artefact::Struct> {
 
 	super::super::super::Mirror::Fn::Fn(
 		LandRoot,
+
 		super::super::super::Mirror::Request::Struct {
 			Aliases:&Aliases,
 

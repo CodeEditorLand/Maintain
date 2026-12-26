@@ -16,6 +16,7 @@
 /// cannot honestly claim a commit, and a source that reads a commit cannot see
 /// an uncommitted edit. `Fn` takes text and never asks where it came from.
 pub trait Trait {
+
 	/// The revision every path and every byte in this source belongs to.
 	fn Revision(&self) -> &str;
 

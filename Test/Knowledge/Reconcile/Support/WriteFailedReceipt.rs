@@ -2,6 +2,7 @@
 
 /// Write a receipt whose status is not a success status.
 pub(crate) fn Fn(Root:&Path, Identity:&str) {
+
 	let Value = Record::Receipt::Type {
 		Artifact:"Target/Knowledge/Plan/IPCStat.ts".to_string(),
 
@@ -28,6 +29,7 @@ pub(crate) fn Fn(Root:&Path, Identity:&str) {
 use std::path::{Path, PathBuf};
 
 use Identity::{Digest, Profile};
+
 use LibraryMaintain::Knowledge::{
 	Database,
 	Export,
@@ -36,6 +38,7 @@ use LibraryMaintain::Knowledge::{
 	Record,
 	Scope,
 };
+
 use Tabular::Storage::Table;
 
 use crate::Support::Projection::Fn as Projection;

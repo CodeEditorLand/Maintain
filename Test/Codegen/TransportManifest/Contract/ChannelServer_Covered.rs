@@ -3,13 +3,16 @@
 /// Every ChannelServer pair aliases an IPC channel or is classified.
 #[test]
 fn Fn() {
+
 	let Model = crate::Support::Model::Fn();
 
 	let Pairs = crate::Support::ChannelServer::Fn();
 
 	assert_eq!(
 		Pairs.len(),
+
 		Policy::Pin::ChannelServerCount::Const,
+
 		"ChannelServer rows"
 	);
 
@@ -29,12 +32,14 @@ fn Fn() {
 			.Channels
 			.iter()
 			.find(|Each| Each.ID.AsStr() == format!("IPC/{Prefix}"))
+
 		{
 			Some(_) => Aliased += 1,
 
 			None => {
 				assert!(
 					Classified.contains(Name.as_str()),
+
 					"ChannelServer {Name} -> {Prefix} is neither aliased nor classified"
 				);
 
@@ -64,6 +69,7 @@ use Common::{
 		Validate,
 	},
 };
+
 use LibraryMaintain::{
 	Build::Contract::Fact,
 	Codegen::{

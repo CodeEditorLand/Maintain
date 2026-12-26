@@ -20,6 +20,7 @@
 /// with the committed file. An absent or underivable fact fails the check
 /// instead of falling back to the committed generated module.
 pub fn Fn() -> Result<(), String> {
+
 	static Sequence:std::sync::atomic::AtomicU64 =
 		std::sync::atomic::AtomicU64::new(0);
 
@@ -45,11 +46,13 @@ pub fn Fn() -> Result<(), String> {
 
 		Rest::Fact::Upstream::EffectClaims::Contract::Write::Fn(
 			&FactDir,
+
 			&Rest::Fact::Upstream::EffectClaims::Fn::Fn(
 				&LandRoot.join(
 					"Element/Mountain/Configuration/Source/Track/Effect/\
 			 CreateEffectForRequest",
 				),
+
 				&Channel,
 			)
 			.map_err(|Each| format!("effect claims fact: {Each}"))?,
@@ -70,7 +73,9 @@ pub fn Fn() -> Result<(), String> {
 
 		let Fresh = Eliminate::Stage::Emit::Form::Fn(
 			&Committed,
+
 			&Text,
+
 			"Mountain Build",
 		)
 		.map_err(|Each| format!("effect claims form: {Each}"))?;
@@ -88,6 +93,7 @@ pub fn Fn() -> Result<(), String> {
 				 from the fresh effectClaims reflection ({} committed bytes, {} \
 				 fresh bytes); run `Maintain Build Mountain`",
 					Actual.len(),
+
 					Fresh.len()
 				))
 			},

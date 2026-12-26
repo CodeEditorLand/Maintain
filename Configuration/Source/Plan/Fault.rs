@@ -17,6 +17,7 @@ pub mod ImplDisplay;
 /// Why a plan could not be written or read.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum Enum {
+
 	/// The plan could not be serialised or written.
 	Write(String),
 

@@ -11,9 +11,12 @@
 
 /// One integer literal, exactly as written.
 pub(crate) fn Fn(Value:f64) -> Result<i64, Refusal> {
+
 	let Exact = Value.is_finite()
+
 		&& Value.fract() == 0.0
 		&& Value >= (i64::MIN as f64)
+
 		&& Value <= (i64::MAX as f64);
 
 	match Exact {

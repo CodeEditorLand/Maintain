@@ -2,6 +2,7 @@
 
 /// Split a table body into top-level `(...)` entries.
 pub(crate) fn Fn(Body:&str) -> Vec<String> {
+
 	let mut Out:Vec<String> = Vec::new();
 
 	let mut Depth:usize = 0;
@@ -88,4 +89,5 @@ use crate::{
 	},
 	Runtime::Error::{Enum, Result::Type},
 };
+
 use self::Fn as Entries;

@@ -3,6 +3,7 @@
 /// The icon variants the product exposes.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Enum {
+
 	Default,
 
 	RustOnly,
@@ -17,6 +18,7 @@ pub enum Enum {
 }
 
 impl Enum {
+
 	/// Resolve the icon variant from the selected flavour overlays.
 	pub fn Of_Flavors(Flavor:&[String]) -> Self {
 		if Flavor.iter().any(|Each| Each == "Bundled") {
@@ -56,7 +58,9 @@ impl Enum {
 		// overlay, so the route preset is the one place that names them.
 		if let Some(Preset) = Environment.get("LandPreset") {
 			if Preset.eq_ignore_ascii_case("Minimal")
+
 				|| Preset.eq_ignore_ascii_case("Embedded")
+
 			{
 				return Self::Embedded;
 			}
@@ -70,7 +74,9 @@ impl Enum {
 			.map(String::as_str)
 			.unwrap_or("")
 			.eq_ignore_ascii_case("workbench")
+
 			|| Shell.starts_with("Bundled/")
+
 		{
 			return Self::Bundled;
 		}

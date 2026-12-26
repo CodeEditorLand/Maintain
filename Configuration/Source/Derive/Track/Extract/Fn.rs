@@ -18,6 +18,7 @@
 /// dispatcher lacks `Fn` or a `Try!` sequence, when a domain lacks
 /// `Matches::Fn` or `CreateEffect::Fn`, or when the pool reports an error.
 pub fn Fn(Root:&Path) -> Result<Vec<Domain::Struct>, Vec<String>> {
+
 	let Dispatcher = Root.with_extension("rs");
 
 	let Source = Read(&Dispatcher)?;
@@ -31,8 +32,10 @@ pub fn Fn(Root:&Path) -> Result<Vec<Domain::Struct>, Vec<String>> {
 
 	let Done = match crate::Runtime::Pool::Ordered::Fn::Fn(
 		&Order,
+
 		|Name:&String| -> crate::Runtime::Error::Result::Type<
 			Result<Domain::Struct, Vec<String>>,
+
 		> { Ok(Module(&Base, Name)) },
 	) {
 		Ok(Done) => Done,

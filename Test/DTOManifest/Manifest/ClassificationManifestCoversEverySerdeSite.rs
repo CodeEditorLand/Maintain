@@ -3,6 +3,7 @@
 /// Every Mountain serde derive appears exactly once in the classification.
 #[test]
 fn Fn() {
+
 	let Root = crate::Support::RepoRoot::Fn();
 
 	let Manifest = DTO::Derive::Read::Read_Classification::Fn(&Root)
@@ -24,8 +25,11 @@ fn Fn() {
 		assert!(
 			Seen.insert((Each.Path.clone(), Each.Struct.clone()), "Mapped")
 				.is_none(),
+
 			"duplicate DTO site: {}::{}",
+
 			Each.Path,
+
 			Each.Struct
 		);
 	}
@@ -44,8 +48,11 @@ fn Fn() {
 		assert!(
 			Seen.insert((Each.Path.clone(), Each.Struct.clone()), "Pending")
 				.is_none(),
+
 			"duplicate DTO site: {}::{}",
+
 			Each.Path,
+
 			Each.Struct
 		);
 	}
@@ -60,8 +67,11 @@ fn Fn() {
 		assert!(
 			Seen.insert((Each.Path.clone(), Each.Struct.clone()), "Allow")
 				.is_none(),
+
 			"duplicate DTO site: {}::{}",
+
 			Each.Path,
+
 			Each.Struct
 		);
 	}
@@ -80,13 +90,17 @@ fn Fn() {
 		assert_eq!(
 			*Count, 1,
 			"duplicate serde derive site in source: {}::{}",
+
 			Site.0, Site.1
 		);
 
 		assert!(
 			Seen.contains_key(Site),
+
 			"serde derive site missing from DTO.json: {}::{}",
+
 			Site.0,
+
 			Site.1
 		);
 	}
@@ -94,17 +108,24 @@ fn Fn() {
 	for (Site, Bucket) in &Seen {
 		assert!(
 			SiteCounts.contains_key(Site),
+
 			"stale DTO.json entry ({Bucket}): {}::{}",
+
 			Site.0,
+
 			Site.1
 		);
 	}
 
 	println!(
 		"DTO manifest: {} serde sites (Mapped {}, Pending {}, Allow {})",
+
 		Sites.len(),
+
 		Manifest.Mapped.len(),
+
 		Manifest.Pending.len(),
+
 		Manifest.Allow.len()
 	);
 }

@@ -17,6 +17,7 @@
 /// A `Cargo.toml` split into lines and the entries found in them.
 #[derive(Debug, Clone)]
 pub struct Struct {
+
 	/// The absolute path of the file.
 	pub Path:PathBuf,
 

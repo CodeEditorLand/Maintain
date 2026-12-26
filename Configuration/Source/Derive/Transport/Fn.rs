@@ -17,53 +17,68 @@
 /// inconsistent, when the Vine proto/RPC parity fails, or when the derived
 /// manifest does not validate.
 pub fn Fn(LandRoot:&Path) -> Type<Project::Model::Struct> {
+
 	let Knowledge = LandRoot.join(Transport_Path::StorePath::Const);
 
 	let RestChannels = crate::Build::Contract::Fact::Read::Fn(
 		&Knowledge,
+
 		"channels",
+
 		Store::Contract::Channel::Read,
 	)
 	.map_err(Enum::Manifest)?;
 
 	let RestProxies = crate::Build::Contract::Fact::Read::Fn(
 		&Knowledge,
+
 		"proxies",
+
 		Store::Contract::Proxy::Read,
 	)
 	.map_err(Enum::Manifest)?;
 
 	let RestServices = crate::Build::Contract::Fact::Read::Fn(
 		&Knowledge,
+
 		"services",
+
 		Store::Contract::Service::Read,
 	)
 	.map_err(Enum::Manifest)?;
 
 	let RestSchemas = crate::Build::Contract::Fact::Read::Fn(
 		&Knowledge,
+
 		"schemas",
+
 		Store::Contract::Schema::Read,
 	)
 	.map_err(Enum::Manifest)?;
 
 	let RestSurfaces = crate::Build::Contract::Fact::Read::Fn(
 		&Knowledge,
+
 		"surfaces",
+
 		Store::Inventory::Surface::Read,
 	)
 	.map_err(Enum::Manifest)?;
 
 	let RestEvents = crate::Build::Contract::Fact::Read::Fn(
 		&Knowledge,
+
 		"events",
+
 		Store::Lifecycle::Event::Read,
 	)
 	.map_err(Enum::Manifest)?;
 
 	let RestCommands = crate::Build::Contract::Fact::Read::Fn(
 		&Knowledge,
+
 		"commands",
+
 		Store::Contract::Command::Read,
 	)
 	.map_err(Enum::Manifest)?;
@@ -84,12 +99,14 @@ pub fn Fn(LandRoot:&Path) -> Type<Project::Model::Struct> {
 	.map_err(|Why| {
 		Enum::Manifest(format!(
 			"transport: cannot read `{}`: {Why}",
+
 			Transport_Path::MainContextPath::Const
 		))
 	})?;
 
 	let MainContext = crate::Derive::Relay::Source::MainContext::Fn::Fn(
 		&MainContextText,
+
 		Transport_Path::MainContextPath::Const,
 	)
 	.map_err(|Errors| {
@@ -102,12 +119,14 @@ pub fn Fn(LandRoot:&Path) -> Type<Project::Model::Struct> {
 	.map_err(|Why| {
 		Enum::Manifest(format!(
 			"transport: cannot read `{}`: {Why}",
+
 			Transport_Path::EffectClaimsPath::Const
 		))
 	})?;
 
 	let ClaimRows = crate::Derive::Relay::Source::Claims::Fn(
 		&ClaimText,
+
 		Transport_Path::EffectClaimsPath::Const,
 	)
 	.map_err(|Errors| {
@@ -156,7 +175,9 @@ pub fn Fn(LandRoot:&Path) -> Type<Project::Model::Struct> {
 			Some(Row) => {
 				HandlerRef::New(
 					Wire.clone(),
+
 					Row.Module.clone(),
+
 					Row.FunctionName.clone(),
 				)
 			},
@@ -164,7 +185,9 @@ pub fn Fn(LandRoot:&Path) -> Type<Project::Model::Struct> {
 			None => {
 				HandlerRef::New(
 					Wire.clone(),
+
 					Policy::Handler::Unhandled::Const,
+
 					Policy::Handler::Unhandled::Const,
 				)
 			},
@@ -225,7 +248,9 @@ pub fn Fn(LandRoot:&Path) -> Type<Project::Model::Struct> {
 
 			Handler:HandlerRef::New(
 				Row.WireName.clone(),
+
 				Row.Module.clone(),
+
 				Row.FunctionName.clone(),
 			),
 
@@ -266,7 +291,9 @@ pub fn Fn(LandRoot:&Path) -> Type<Project::Model::Struct> {
 
 			Handler:HandlerRef::New(
 				Wire.clone(),
+
 				Policy::Handler::SkyEventModule::Const,
+
 				Variant.Name().to_string(),
 			),
 
@@ -303,6 +330,7 @@ pub fn Fn(LandRoot:&Path) -> Type<Project::Model::Struct> {
 			Other => {
 				return Err(Enum::Manifest(format!(
 					"transport: reverse route `{}` has unknown kind `{Other}`",
+
 					Row.Key
 				)));
 			},
@@ -345,7 +373,9 @@ pub fn Fn(LandRoot:&Path) -> Type<Project::Model::Struct> {
 
 			Handler:HandlerRef::New(
 				Row.Key.clone(),
+
 				Policy::Handler::ReverseModule::Const,
+
 				Row.Key.clone(),
 			),
 
@@ -476,7 +506,9 @@ pub fn Fn(LandRoot:&Path) -> Type<Project::Model::Struct> {
 
 			Handler:Some(HandlerRef::New(
 				Row.Surface.clone(),
+
 				Policy::Handler::WaterModule::Const,
+
 				"Handler",
 			)),
 
@@ -492,6 +524,7 @@ pub fn Fn(LandRoot:&Path) -> Type<Project::Model::Struct> {
 		if Classified
 			.iter()
 			.any(|Each| Each.Source == "WaterRPC" && Each.ID == Row.Surface)
+
 		{
 			continue;
 		}
@@ -518,7 +551,9 @@ pub fn Fn(LandRoot:&Path) -> Type<Project::Model::Struct> {
 
 			Shape:ShapeRef::New(
 				Row.Method.clone(),
+
 				Row.Shape.clone(),
+
 				ShapeSource::Water,
 			),
 
@@ -526,7 +561,9 @@ pub fn Fn(LandRoot:&Path) -> Type<Project::Model::Struct> {
 
 			Handler:HandlerRef::New(
 				Row.Surface.clone(),
+
 				Policy::Handler::WaterModule::Const,
+
 				"Dispatch",
 			),
 
@@ -562,7 +599,9 @@ pub fn Fn(LandRoot:&Path) -> Type<Project::Model::Struct> {
 	if WaterShapes != VineShapes {
 		return Err(Enum::Manifest(format!(
 			"transport: Vine RPC handler shapes differ from Water RPC ({} vs {})",
+
 			VineShapes.len(),
+
 			WaterShapes.len()
 		)));
 	}
@@ -570,7 +609,9 @@ pub fn Fn(LandRoot:&Path) -> Type<Project::Model::Struct> {
 	if WaterShapes != ProtoShapes {
 		return Err(Enum::Manifest(format!(
 			"transport: Water.proto rpc names differ from Water RPC shapes ({} vs {})",
+
 			ProtoShapes.len(),
+
 			WaterShapes.len()
 		)));
 	}
@@ -637,11 +678,13 @@ pub fn Fn(LandRoot:&Path) -> Type<Project::Model::Struct> {
 
 		let Reason = if Common::IPC::Channel::Route::Predicate
 			.contains(&Prefix.as_str())
+
 		{
 			format!("PredicatePrefix:{Prefix}")
 		} else if let Some((_, Alias)) = Common::IPC::Channel::Route::Alias
 			.iter()
 			.find(|(Channel, _)| *Channel == Name.as_str())
+
 		{
 			format!("AliasPrefix:{Alias}")
 		} else {
@@ -723,6 +766,7 @@ pub fn Fn(LandRoot:&Path) -> Type<Project::Model::Struct> {
 
 			Reason:format!(
 				"SurfaceInventory:{}:{}:{}",
+
 				Row.Mechanism, Row.Provider, Row.Status
 			),
 		});

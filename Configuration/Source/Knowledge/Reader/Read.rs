@@ -10,6 +10,7 @@
 //! - Propagates the read error from `ReadOnly::Type::Read`.
 
 impl Type {
+
 	/// Read one canonical record through the read-only handle.
 	///
 	/// # Errors

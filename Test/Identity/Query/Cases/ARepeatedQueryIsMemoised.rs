@@ -3,6 +3,7 @@
 /// Assert a repeated query on one database returns the same key.
 #[test]
 fn Fn() {
+
 	let Each = crate::Support::Record::Fn();
 
 	let mut Database = Database::Store::Struct::default();
@@ -11,13 +12,16 @@ fn Fn() {
 
 	assert_eq!(
 		Build::Fn(&Database, Input).clone(),
+
 		Build::Fn(&Database, Input).clone()
 	);
 }
 
 use salsa::Setter;
+
 use LibraryMaintain::{
 	Identity::{Capture, Fingerprint},
 	Query::{Build, Input},
 };
+
 use Store::Inventory::Query::Database;

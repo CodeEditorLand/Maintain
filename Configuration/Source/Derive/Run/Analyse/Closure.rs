@@ -16,6 +16,7 @@
 /// fails the consumer's build for a reason unrelated to what was asked for -
 /// which is what a module's unrelated imports produce.
 pub(crate) fn Fn(Primary:&[Type], Known:&[Type]) -> Vec<Type> {
+
 	let mut Needed:BBTreeSet<String> = BBTreeSet::new();
 
 	for Each in Primary {

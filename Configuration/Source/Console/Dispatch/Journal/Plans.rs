@@ -17,9 +17,11 @@ pub(crate) fn Fn(
 
 	Watched:&mut usize,
 ) -> Result<(), String> {
+
 	for Each in Store::Build::Plan::Read(&Path)? {
 		println!(
 			"{:<16} {:<24} {} {}",
+
 			Each.ID, Each.Schema, Each.Digest, Each.Revision
 		);
 	}

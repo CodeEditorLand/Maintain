@@ -11,6 +11,7 @@ pub(crate) fn Fn(
 
 	IsDebug:bool,
 ) -> Type<()> {
+
 	let MaintainBinary =
 		Constructive::Requirement::Binary::Fn("Maintain", LandRoot, !IsDebug);
 
@@ -99,4 +100,5 @@ use crate::{
 		Error::{Enum, Result::Type},
 	},
 };
+
 use self::Fn as Prepare_Embedded_Frontend;

@@ -13,6 +13,7 @@
 /// Whether one callee expression is `SendNotification::Fn` or
 /// `RelayToSky::Fn`, whose second argument is the channel.
 pub(crate) fn Fn(Callee:&syn::Expr) -> bool {
+
 	let Path = match Callee {
 		syn::Expr::Path(Value) => &Value.path,
 

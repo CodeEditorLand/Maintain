@@ -15,6 +15,7 @@ pub fn Fn(
 
 	Transform:fn(&str, &Path) -> String,
 ) -> Type<Outcome::Struct> {
+
 	match crate::Format::Rule::Keys::Keep::Fn(&Target.Path) {
 		true => {},
 
@@ -35,7 +36,7 @@ pub fn Fn(
 		true => Ok(Outcome::Struct::Unchanged(Target)),
 
 		false => {
-			fs::write(&Target.Path, Done.as_bytes())?;
+			crate::Format::Write::Fn(&Target.Path, Done.as_bytes())?;
 
 			Ok(Outcome::Struct::Changed(Target))
 		},

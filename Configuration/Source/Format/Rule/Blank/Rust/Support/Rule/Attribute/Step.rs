@@ -11,6 +11,7 @@
 
 /// Track whether `Line` is inside an attribute list.
 pub fn Fn(Open:bool, Line:&str) -> bool {
+
 	let Trimmed = Line.trim();
 
 	match Open {

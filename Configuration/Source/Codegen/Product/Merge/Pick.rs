@@ -17,6 +17,7 @@ pub fn Fn<'a>(
 
 	Fallback:&'a str,
 ) -> &'a str {
+
 	match Environment.get(Key) {
 		Some(Value) if !Value.is_empty() => Value.as_str(),
 

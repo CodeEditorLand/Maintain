@@ -22,6 +22,7 @@
 ///
 /// Returns a message naming the file when it cannot be read or parsed.
 pub fn Fn(At:&Path) -> Result<String, String> {
+
 	let Text = std::fs::read_to_string(At).map_err(|Each| {
 		let mut Message = String::new();
 
@@ -161,6 +162,7 @@ pub fn Fn(At:&Path) -> Result<String, String> {
 				})
 			}
 		},
+
 		"// Effect claims derived by Maintain Build Mountain from Rest's \
 		 effectClaims fact.\n// Do not edit by hand.\n",
 	))
@@ -173,7 +175,9 @@ use std::{
 };
 
 use Compositional::Build::Build::Struct as Build;
+
 use proc_macro2::TokenStream;
+
 use quote::quote;
 
 use crate::Build::Transaction::Mountain::{

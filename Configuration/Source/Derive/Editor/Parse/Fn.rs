@@ -21,6 +21,7 @@ pub fn Fn<Out, Visitor:Visit<Out>>(
 
 	Visitor:Visitor,
 ) -> Result<Out, Vec<String>> {
+
 	let Allocator = Allocator::default();
 
 	let Return:ParserReturn =
@@ -41,6 +42,7 @@ pub fn Fn<Out, Visitor:Visit<Out>>(
 }
 
 use oxc_allocator::Allocator;
+
 use oxc_parser::ParserReturn;
 
 use crate::Derive::Editor::Parse::Visit::Trait as Visit;

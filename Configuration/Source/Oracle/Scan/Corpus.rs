@@ -15,6 +15,7 @@ pub mod Proxies;
 /// Every module a corpus scan reported, and every file it did not.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize)]
 pub struct Struct {
+
 	/// Where the bytes came from, as the source names itself.
 	pub Origin:String,
 
@@ -37,6 +38,7 @@ pub struct Struct {
 }
 
 use bbtree::unsync::BBTreeMap;
+
 use serde::Serialize;
 
 use crate::Oracle::{

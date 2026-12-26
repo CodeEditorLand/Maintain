@@ -11,6 +11,7 @@
 
 /// The declared Rust variant names of one item.
 pub fn Fn(Item:&Item_Model) -> Vec<String> {
+
 	Item.Variants.iter().map(|Each| Each.Rust_Name.clone()).collect()
 }
 

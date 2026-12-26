@@ -4,6 +4,7 @@
 /// and map to one swallow rule per active row.
 #[test]
 fn Fn() {
+
 	let Rows = LibraryMaintain::Derive::Provider::Fn::Fn(
 		&crate::Support::LandRoot::Fn(),
 	)
@@ -17,6 +18,7 @@ fn Fn() {
 				&& Each.State == "Active"
 				&& !Each.Channel.is_empty()
 		}),
+
 		"every derived provider is an active RendererMain channel row"
 	);
 
@@ -32,10 +34,13 @@ fn Fn() {
 		assert!(
 			Store::Inventory::Provider::Validate(
 				std::path::Path::new(""),
+
 				Each
 			)
 			.is_ok(),
+
 			"derived provider `{}` validates",
+
 			Each.ID
 		);
 	}
@@ -53,21 +58,25 @@ fn Fn() {
 
 	assert_eq!(
 		Find("statusbar:set"),
+
 		Some((String::from("SWALLOW"), String::from("Wind")))
 	);
 
 	assert_eq!(
 		Find("telemetry:*"),
+
 		Some((String::from("DISCARD"), String::from("None")))
 	);
 
 	assert_eq!(
 		Find("MountainIPCInvoke"),
+
 		Some((String::from("SWALLOW"), String::from("Mountain")))
 	);
 
 	assert_eq!(
 		Find("scm:"),
+
 		Some((String::from("SWALLOW"), String::from("Cocoon")))
 	);
 }

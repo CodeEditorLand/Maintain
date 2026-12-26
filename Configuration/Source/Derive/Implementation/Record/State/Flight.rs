@@ -12,6 +12,7 @@
 /// One active change and the paths it owns.
 #[derive(Clone, Serialize, Deserialize)]
 pub struct Struct {
+
 	/// The active change id.
 	pub Task:String,
 

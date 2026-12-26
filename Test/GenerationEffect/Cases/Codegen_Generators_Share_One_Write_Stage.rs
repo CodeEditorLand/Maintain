@@ -3,19 +3,29 @@
 /// Every Codegen generator routes writes and comparisons through one stage.
 #[test]
 fn Fn() {
+
 	let Root = PathBuf::from(env!("CARGO_MANIFEST_DIR"))
 		.join("Configuration/Source/Codegen");
 
 	for Name in [
 		"Engine/Contract.rs",
+
 		"Generator/DTO.rs",
+
 		"Generator/Identity.rs",
+
 		"Product/Merge.rs",
+
 		"Generator/Reverse.rs",
+
 		"Generator/Services.rs",
+
 		"Generator/SwallowRules.rs",
+
 		"Sync/Run.rs",
+
 		"Output/Tier.rs",
+
 		"Output/Transport.rs",
 	] {
 		let At = Root.join(Name);
@@ -25,6 +35,7 @@ fn Fn() {
 
 		assert!(
 			Text.contains("Emit::Write") || Text.contains("Emit::Apply"),
+
 			"{Name} does not write through Codegen::Engine::Emit"
 		);
 	}
@@ -59,12 +70,16 @@ fn Fn() {
 
 		for Forbidden in [
 			"Table::Differs",
+
 			"Table::Write",
+
 			"Hosted::File::WriteChanged",
+
 			"WriteChangedBytes",
 		] {
 			assert!(
 				!Text.contains(Forbidden),
+
 				"{Name} still calls {Forbidden}; use Codegen::Engine::Emit"
 			);
 		}
@@ -72,12 +87,15 @@ fn Fn() {
 		if Name == "Generator/Reverse/Fn.rs" {
 			assert_eq!(
 				Text.matches("std::fs::write").count(),
+
 				1,
+
 				"Reverse writes only the authored ReversePolicy section directly"
 			);
 		} else {
 			assert!(
 				!Text.contains("std::fs::write"),
+
 				"{Name} writes a file outside the Codegen::Engine::Emit stage"
 			);
 		}

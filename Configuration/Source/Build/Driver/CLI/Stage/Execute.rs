@@ -15,6 +15,7 @@ pub(crate) fn Fn(
 
 	BuildArgs:&[String],
 ) -> Type<()> {
+
 	let mut EnvironmentVariables = EnvironmentVariables.clone();
 
 	// The command this profile kind runs.
@@ -51,7 +52,9 @@ pub(crate) fn Fn(
 
 	let Decision = crate::Build::Contract::Decision::Resolve::Fn(
 		Name,
+
 		Route.as_ref(),
+
 		&EnvironmentVariables,
 	)?;
 
@@ -63,17 +66,25 @@ pub(crate) fn Fn(
 	if Decision.Mode == "bundled" {
 		let Handoff = crate::Build::Transaction::Bundle::Handoff::Ensure::Fn(
 			&SeamCwd,
+
 			&Decision,
+
 			&mut EnvironmentVariables,
+
 			&RestBinary,
+
 			Release,
 		)?;
 
 		println!(
 			"Bundle: {} mode={} variant={} manifest={}",
+
 			Handoff.Build_ID,
+
 			Handoff.Mode,
+
 			Handoff.Variant,
+
 			Handoff.Manifest.display()
 		);
 	}
@@ -112,6 +123,7 @@ pub(crate) fn Fn(
 		true => {
 			let Icons = crate::Build::Driver::CLI::Stage::Icon::Fn(
 				&SeamCwd,
+
 				&EnvironmentVariables,
 			)?;
 
@@ -208,8 +220,11 @@ pub(crate) fn Fn(
 
 		let SkyArgs = [
 			"run",
+
 			"prepublishOnly",
+
 			"--filter=@codeeditorland/sky",
+
 			"--force",
 		];
 
@@ -236,13 +251,17 @@ pub(crate) fn Fn(
 
 	let Code = Stream::Fn(
 		MaintainBinary.as_str(),
+
 		&SeamArgs,
+
 		&SeamCwd,
+
 		&SeamEnvironment,
 	)
 	.map_err(|Cause| {
 		Enum::Command(format!(
 			"Failed to execute Maintain binary ({}): {}",
+
 			MaintainBinary, Cause
 		))
 	})?;
@@ -304,4 +323,5 @@ use crate::{
 		Error::{Enum, Result::Type},
 	},
 };
+
 use self::Fn as Execute;

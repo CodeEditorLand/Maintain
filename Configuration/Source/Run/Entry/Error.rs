@@ -15,6 +15,7 @@
 /// Every way a development run can fail.
 #[derive(Debug, Error)]
 pub enum Enum {
+
 	/// The configuration file is missing or unreadable.
 	#[error("Configuration file not found or unreadable: {0}")]
 	ConfigNotFound(PathBuf),

@@ -2,18 +2,25 @@
 
 /// Probe every entry of one requirement, in inventory order.
 pub(crate) fn Fn(Require:&Struct) -> Type<Vec<Status::Struct>> {
+
 	let mut Probes:Vec<(
 		String,
+
 		Vec<String>,
+
 		String,
+
 		BBTreeMap<String, String>,
 	)> = Vec::new();
 
 	for Each in &Require.Binaries {
 		Probes.push((
 			Each.Name.clone(),
+
 			Each.Probe.clone(),
+
 			Each.Why.clone(),
+
 			Each.Installers.clone(),
 		));
 	}
@@ -21,8 +28,11 @@ pub(crate) fn Fn(Require:&Struct) -> Type<Vec<Status::Struct>> {
 	for Each in &Require.Packages {
 		Probes.push((
 			format!("{}@{}", Each.Name, Each.Version),
+
 			Each.Probe.clone(),
+
 			Each.Why.clone(),
+
 			Each.Installers.clone(),
 		));
 	}

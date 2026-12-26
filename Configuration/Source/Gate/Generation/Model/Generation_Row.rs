@@ -12,6 +12,7 @@
 /// One generator row in `Element/Maintain/Model/Generation.json`.
 #[derive(Debug, Clone, Deserialize)]
 pub struct Struct {
+
 	/// Stable generator id (`<Owner>.<Surface>.<Name>`).
 	pub ID:String,
 

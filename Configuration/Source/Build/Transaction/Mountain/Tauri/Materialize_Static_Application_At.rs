@@ -24,6 +24,7 @@
 pub(crate) fn Fn(
 	Base:&std::path::Path,
 ) -> Result<(), Box<dyn std::error::Error>> {
+
 	// `Base` is `Element/Mountain`: the build script passes `.` (its cwd), and
 	// the CLI passes the absolute directory before Tauri validates
 	// `frontendDist`. Paths are built from `Base` so both callers agree.
@@ -79,9 +80,13 @@ pub(crate) fn Fn(
 	for (Source, Name) in {
 		let Eliminated:[(&std::path::Path, &str); 5] = [
 			(&Vs, "vs"),
+
 			(&Extensions, "extensions"),
+
 			(&Manifest, "extensions.manifest.json"),
+
 			(&Asar, "node_modules.asar"),
+
 			(&Product, "product.json"),
 		];
 
@@ -120,10 +125,14 @@ pub(crate) fn Fn(
 
 	let StaticLinks:[(&std::path::Path, &str); 4] = [
 		(&NodeModules, "Static/node_modules"),
+
 		(&NodeModules, "Static/node_modules.asar"),
+
 		(&Rest.join("extensions"), "Static/extensions"),
+
 		(
 			&Rest.join("extensions.manifest.json"),
+
 			"Static/extensions.manifest.json",
 		),
 	];
@@ -154,7 +163,9 @@ pub(crate) fn Fn(
 
 	let WorkerLinks:[(&std::path::Path, &str); 3] = [
 		(&Worker.join("Worker.js"), "Worker.js"),
+
 		(&Worker.join("Worker"), "Worker"),
+
 		(&Worker.join("Telemetry"), "Telemetry"),
 	];
 
@@ -185,10 +196,13 @@ use std::{
 };
 
 use serde::Serialize;
+
 use serde_json::Value;
+
 use Compositional::Build::Build::Struct as Build;
 
 use self::Fn as Materialize_Static_Application_At;
+
 use crate::Build::Transaction::Mountain::{
 	Pipeline::{
 		Emit_Route_Features::Fn as Emit_Route_Features,

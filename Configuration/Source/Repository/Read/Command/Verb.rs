@@ -25,6 +25,7 @@
 /// One repository operation the `Repository` command dispatches.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, ValueEnum)]
 pub enum Enum {
+
 	/// Report every changed path and every submodule.
 	#[value(name = "Status")]
 	Status,

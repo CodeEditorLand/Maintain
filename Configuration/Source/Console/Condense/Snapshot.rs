@@ -17,6 +17,7 @@ pub(in crate::Console) fn Fn(
 
 	Root:&Path,
 ) -> BBTreeMap<PathBuf, String> {
+
 	let mut Out:BBTreeMap<PathBuf, String> = BBTreeMap::new();
 
 	match Element {
@@ -26,6 +27,7 @@ pub(in crate::Console) fn Fn(
 					for Each in Entries.flatten() {
 						crate::Console::Condense::Snapshot_Dir::Fn(
 							&Each.path().join("Model"),
+
 							&mut Out,
 						);
 					}
@@ -36,6 +38,7 @@ pub(in crate::Console) fn Fn(
 
 			crate::Console::Condense::Snapshot_Dir::Fn(
 				&Root.join("Substrate").join("Store").join("Model"),
+
 				&mut Out,
 			);
 		},
@@ -43,6 +46,7 @@ pub(in crate::Console) fn Fn(
 		_ => {
 			crate::Console::Condense::Snapshot_Dir::Fn(
 				&Dir.join("Model"),
+
 				&mut Out,
 			);
 		},

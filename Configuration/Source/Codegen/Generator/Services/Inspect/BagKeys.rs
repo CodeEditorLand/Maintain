@@ -15,11 +15,14 @@
 /// The top-level key names of the `CelServicesProbe` bag in a `Services.d.ts`
 /// text.
 pub fn Fn(Text:&str) -> Vec<String> {
+
 	let Allocator = oxc_allocator::Allocator::default();
 
 	let Parsed = Syntactic::TypeScript::Parse::File::Fn(
 		&Allocator,
+
 		Text,
+
 		"Services.d.ts",
 	);
 

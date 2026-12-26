@@ -20,6 +20,7 @@ pub fn Fn(
 
 	Scope:&Scope,
 ) -> Result<Expression, Refusal> {
+
 	match Node {
 		ast::Expression::ParenthesizedExpression(Parenthesized) => {
 			Fn(&Parenthesized.expression, Scope)

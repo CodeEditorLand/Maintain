@@ -18,17 +18,22 @@ pub(in crate::Integration) fn Fn(
 
 	Upstream:Option<&str>,
 ) -> (usize, usize) {
+
 	let Upstream = M!(Take_Some_Or(Upstream, Each, return (0, 0)));
 
 	let Local = M!(Take_Some_Or(
 		super::Target::Fn(Handle, Branch),
+
 		Each,
+
 		return (0, 0)
 	));
 
 	let Remote = M!(Take_Some_Or(
 		super::Target::Fn(Handle, Upstream),
+
 		Each,
+
 		return (0, 0)
 	));
 

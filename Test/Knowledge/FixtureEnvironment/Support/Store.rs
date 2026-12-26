@@ -2,6 +2,7 @@
 
 /// The store the fixture is generated from.
 pub(crate) fn Fn() -> PathBuf {
+
 	PathBuf::from(env!("CARGO_MANIFEST_DIR"))
 		.join("../../Target/Knowledge.redb")
 }

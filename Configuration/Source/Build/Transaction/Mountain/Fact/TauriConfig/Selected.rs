@@ -3,8 +3,11 @@
 /// The selected dotted key and the Rust const name it is emitted as.
 pub(crate) const Const:&[(&str, &str)] = &[
 	("identifier", "Identifier"),
+
 	("productName", "ProductName"),
+
 	("version", "Version"),
+
 	("bundle.externalBin[0]", "ExternalBinNode"),
 ];
 
@@ -13,6 +16,7 @@ use std::path::{Path, PathBuf};
 use Compositional::Build::Build::Struct as Build;
 
 use self::Const as Selected;
+
 use crate::Build::Transaction::Mountain::{
 	Fact::TauriConfig::{
 		EmitTauriConfig::Fn as EmitTauriConfig,

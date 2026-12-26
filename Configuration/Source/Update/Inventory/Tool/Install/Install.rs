@@ -7,6 +7,7 @@ pub(crate) fn Fn(
 
 	DryRun:bool,
 ) -> Type<bool> {
+
 	let Program =
 		crate::Update::Inventory::Tool::Check::Head::Fn(&Package.Probe);
 
@@ -21,9 +22,13 @@ pub(crate) fn Fn(
 	if !Line.is_empty() {
 		return crate::Update::Inventory::Tool::Install::Launch::Fn(
 			&crate::Runtime::Shell::Resolve::Program::Fn(),
+
 			&["-c", Line],
+
 			LandRoot,
+
 			Program,
+
 			DryRun,
 		);
 	}
@@ -34,9 +39,13 @@ pub(crate) fn Fn(
 
 			crate::Update::Inventory::Tool::Install::Launch::Fn(
 				"pnpm",
+
 				&["add", "-g", Spec.as_str()],
+
 				LandRoot,
+
 				Program,
+
 				DryRun,
 			)
 		},
@@ -44,15 +53,23 @@ pub(crate) fn Fn(
 		Kind::Enum::Cargo => {
 			crate::Update::Inventory::Tool::Install::Launch::Fn(
 				"cargo",
+
 				&[
 					"install",
+
 					"--locked",
+
 					Package.Name.as_str(),
+
 					"--version",
+
 					Package.Version.as_str(),
 				],
+
 				LandRoot,
+
 				Program,
+
 				DryRun,
 			)
 		},

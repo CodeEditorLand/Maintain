@@ -10,6 +10,7 @@ pub(crate) fn Fn(
 
 	DryRun:bool,
 ) -> Type<()> {
+
 	// Resolve the profile name, following an alias when the file has one.
 	let Resolved =
 		crate::Configuration::Profile::CLI::Merge::Alias::Fn(Name, Config);
@@ -26,6 +27,7 @@ pub(crate) fn Fn(
 	)?;
 
 	let Entry:Profile = match (Config.Profiles.get(&Resolved).cloned(), &Route)
+
 	{
 		(Some(Found), _) => Found,
 
@@ -34,6 +36,7 @@ pub(crate) fn Fn(
 
 			for (Key, Value) in
 				crate::Build::Resolution::Route::Output::Env_Pairs::Fn(Row)
+
 			{
 				Environment.insert(Key.to_string(), Value);
 			}
@@ -41,6 +44,7 @@ pub(crate) fn Fn(
 			Profile {
 				Description:Some(format!(
 					"Route profile for preset {} (single Route record)",
+
 					Row.Preset
 				)),
 
@@ -55,8 +59,11 @@ pub(crate) fn Fn(
 		(None, None) => {
 			return Err(Enum::Refused(format!(
 				"Profile '{}' not found. Available profiles: {}; route profiles: {}",
+
 				Resolved,
+
 				Config.Profiles.keys().cloned().collect::<Vec<_>>().join(", "),
+
 				match crate::Build::Resolution::Route::Profile::All_Profiles::Fn(
 					&LandRoot
 				) {
@@ -80,6 +87,7 @@ pub(crate) fn Fn(
 	if let Some(Row) = &Route {
 		println!(
 			"Route: {}",
+
 			crate::Build::Resolution::Route::Output::Summary::Fn(Row)
 		);
 	}
@@ -88,9 +96,13 @@ pub(crate) fn Fn(
 	let mut EnvironmentVariables =
 		crate::Configuration::Profile::CLI::Merge::Dual::Fn(
 			&Entry,
+
 			Config,
+
 			Argument.MergeEnvironment,
+
 			&Argument.EnvironmentOverride,
+
 			Relevant,
 		);
 
@@ -106,9 +118,13 @@ pub(crate) fn Fn(
 	let mut EnvironmentVariables =
 		crate::Configuration::Profile::CLI::Merge::Overrides::Fn(
 			EnvironmentVariables,
+
 			&Argument.Workbench,
+
 			&Argument.NodeVersion,
+
 			&Argument.Environment,
+
 			&Argument.Dependency,
 		);
 
@@ -117,6 +133,7 @@ pub(crate) fn Fn(
 	if let Some(Row) = &Route {
 		for (Key, Value) in
 			crate::Build::Resolution::Route::Output::Env_Pairs::Fn(Row)
+
 		{
 			EnvironmentVariables.insert(Key.to_string(), Value);
 		}
@@ -128,7 +145,9 @@ pub(crate) fn Fn(
 	// supplied.
 	Featureless_Defaults(
 		&Resolved,
+
 		Entry.Features.is_some(),
+
 		&mut EnvironmentVariables,
 	);
 
@@ -136,12 +155,15 @@ pub(crate) fn Fn(
 	// then publish its LandBundle* pairs for the bundle step and Sky.
 	let Decision = crate::Build::Contract::Decision::Resolve::Fn(
 		&Resolved,
+
 		Route.as_ref(),
+
 		&EnvironmentVariables,
 	)?;
 
 	for (Key, Value) in
 		crate::Build::Contract::Decision::Env_Pairs::Fn(&Decision)
+
 	{
 		EnvironmentVariables.insert(Key.to_string(), Value);
 	}
@@ -163,6 +185,7 @@ pub(crate) fn Fn(
 
 	for Feature in crate::Build::Resolution::Route::Output::Features::Fn(
 		&LandRoot,
+
 		Route.as_ref().map(|Row| Row.Preset.as_str()),
 	)
 	.map_err(|Cause| Enum::Refused(format!("route features: {Cause}")))?
@@ -173,7 +196,9 @@ pub(crate) fn Fn(
 	}
 
 	if crate::Build::Resolution::Route::Output::Features::DevLog(&Resolved)
+
 		&& !Cargo_Features.iter().any(|Each| Each == "DevLog")
+
 	{
 		Cargo_Features.push(String::from("DevLog"));
 	}
@@ -185,6 +210,7 @@ pub(crate) fn Fn(
 
 	println!(
 		"Decision: {}",
+
 		crate::Build::Contract::Decision::Summary::Fn(&Decision)
 	);
 
@@ -202,8 +228,11 @@ pub(crate) fn Fn(
 		if let Some(Row) = &Route {
 			crate::Build::Driver::Verify::Fn(
 				&LandRoot,
+
 				&Resolved,
+
 				Row,
+
 				&EnvironmentVariables,
 			)?;
 		}
@@ -263,14 +292,19 @@ pub(crate) fn Fn(
 
 			println!(
 				"constraint Host={} Required=[{}] Forbidden=[{}]",
+
 				Row.Host,
+
 				Required.join(", "),
+
 				Forbidden.join(", ")
 			);
 
 			match Store::Contract::Selection::Derive::Fn(
 				&Row,
+
 				&Store::Contract::Composition::Defaults(),
+
 				&Store::Contract::Capability::Defaults(),
 			) {
 				Ok(Selection) => {
@@ -279,19 +313,25 @@ pub(crate) fn Fn(
 					match Store::Workflow::Port::Defaults()
 						.into_iter()
 						.find(|Each| Each.ID == "Procedure/Export")
+
 					{
 						Some(ExportPort) => {
 							let Input =
 								Projective::File::Digest_Of::Fn(&format!(
 									"{}|{}|{}",
+
 									Row.Host,
+
 									Row.Required.join(","),
+
 									Selection.Composition
 								));
 
 							match Store::Workflow::Procedure::Plan::Fn(
 								&ExportPort,
+
 								&Resolved,
+
 								&Input,
 							) {
 								Ok(Steps) => {
@@ -303,12 +343,17 @@ pub(crate) fn Fn(
 
 									for (Index, Step) in
 										Steps.iter().enumerate()
+
 									{
 										println!(
 											"export step {}/{} {} digest={}",
+
 											Index + 1,
+
 											Steps.len(),
+
 											Step.ID,
+
 											&Step.Digest[..12]
 										);
 									}
@@ -372,6 +417,7 @@ pub(crate) fn Fn(
 	if Argument.Verbose || DryRun {
 		crate::Configuration::Profile::CLI::Present::Print::Fn(
 			&EnvironmentVariables,
+
 			"  ",
 		);
 	}
@@ -400,7 +446,9 @@ pub(crate) fn Fn(
 
 			let Selection = Store::Contract::Selection::Derive::Fn(
 				Row,
+
 				&Store::Contract::Composition::Defaults(),
+
 				&Store::Contract::Capability::Defaults(),
 			)
 			.map_err(|Cause| {
@@ -421,14 +469,19 @@ pub(crate) fn Fn(
 
 			let Input = Projective::File::Digest_Of::Fn(&format!(
 				"{}|{}|{}",
+
 				Row.Host,
+
 				Row.Required.join(","),
+
 				Selection.Composition
 			));
 
 			let Plan = Store::Workflow::Procedure::Plan::Fn(
 				&ExportPort,
+
 				&Resolved,
+
 				&Input,
 			)
 			.map_err(|Cause| {
@@ -469,9 +522,13 @@ pub(crate) fn Fn(
 
 			crate::Build::Driver::Procedure::Finish::Fn(
 				&Knowledge,
+
 				&Steps,
+
 				Outcome,
+
 				!crate::Build::Driver::Export::Store::Absent::Fn(&Knowledge),
+
 				&crate::Build::Driver::Procedure::Settle::Struct {
 					Name:"export",
 
@@ -499,6 +556,7 @@ pub(crate) fn Fn(
 	let Server_Shell = Route.as_ref().is_some_and(|Row| {
 		matches!(
 			Row.Preset.as_str(),
+
 			"ServerBrowser"
 				| "ServerNode"
 				| "WorkerBrowser"
@@ -567,4 +625,5 @@ use crate::{
 		Error::{Enum, Result::Type},
 	},
 };
+
 use self::Fn as Build;

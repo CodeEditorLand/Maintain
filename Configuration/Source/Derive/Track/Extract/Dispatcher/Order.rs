@@ -13,6 +13,7 @@
 /// The `Try!`/`TryDeclining!` sequence, in source order, including a domain
 /// reached inside the generated `if` branch.
 pub(crate) fn Fn(Source:&File) -> Result<Vec<String>, Vec<String>> {
+
 	let Function = M!(Take_Some_Or(Function(Source, "Fn"), Each, {
 		return Err(vec!["the dispatcher has no `Fn` function".to_string()]);
 	}));

@@ -34,6 +34,7 @@ pub fn Fn(
 
 	Store:Option<&Path>,
 ) -> Type<super::Struct::Struct> {
+
 	let Effect = Effect::Enum::Write {
 		Path:At.display().to_string(),
 

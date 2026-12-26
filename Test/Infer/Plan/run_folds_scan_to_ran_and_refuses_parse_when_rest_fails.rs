@@ -4,6 +4,7 @@
 /// later steps stay pending.
 #[test]
 fn Fn() {
+
 	let Plan = crate::Support::Planned::Fn();
 
 	let Fixture = Infer::Contract::Context::Struct {
@@ -19,6 +20,7 @@ fn Fn() {
 		Cause.contains("Rest facts")
 			&& Cause.contains("exited")
 			&& Cause.contains("did not complete"),
+
 		"the refusal names the command and exit, got: {Cause}"
 	);
 
@@ -39,6 +41,7 @@ fn Fn() {
 			.find(|Each| Each.ID == "Procedure/Infer/parse")
 			.expect("the parse step survives")
 			.Outcome,
+
 		"Refused"
 	);
 

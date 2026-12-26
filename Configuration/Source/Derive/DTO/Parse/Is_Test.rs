@@ -11,8 +11,10 @@
 
 /// Whether an item carries `#[cfg(test)]`.
 pub(crate) fn Fn(Attrs:&[Attribute]) -> bool {
+
 	Attrs.iter().any(|Attr| {
 		Attr.path().is_ident("cfg")
+
 			&& Attr.to_token_stream().to_string().contains("test")
 	})
 }
@@ -33,4 +35,5 @@ use syn::{
 	Type,
 	parse::Parser as _,
 };
+
 use quote::ToTokens;

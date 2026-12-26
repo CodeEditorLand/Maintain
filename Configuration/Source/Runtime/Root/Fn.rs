@@ -10,6 +10,7 @@
 /// without `Marker`; returns `Enum::IO` when the start cannot be
 /// canonicalized.
 pub fn Fn() -> Type<PathBuf> {
+
 	// The caller says where to look, or the process does. `CARGO_MANIFEST_DIR`
 	// is deliberately not consulted: it is set only for a child cargo launches,
 	// it encodes this crate's depth in the tree (`../..`), and it makes the
@@ -37,7 +38,9 @@ pub fn Fn() -> Type<PathBuf> {
 			None => {
 				return Err(Enum::Refused(format!(
 					"no {} above {}",
+
 					super::Marker::Const,
+
 					Start.display()
 				)));
 			},

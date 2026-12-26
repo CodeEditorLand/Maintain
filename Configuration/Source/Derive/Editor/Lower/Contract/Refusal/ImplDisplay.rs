@@ -11,6 +11,7 @@
 //!   owns the shared contract.
 
 impl std::fmt::Display for Struct {
+
 	fn fmt(&self, Formatter:&mut std::fmt::Formatter<'_>) -> std::fmt::Result {
 		write!(Formatter, "{}", self.Reason)
 	}

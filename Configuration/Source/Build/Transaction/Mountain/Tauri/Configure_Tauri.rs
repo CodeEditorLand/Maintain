@@ -14,6 +14,7 @@ pub(crate) fn Fn(
 
 	IsDev:bool,
 ) -> Result<(), Box<dyn std::error::Error>> {
+
 	if IsDev {
 		return Ok(());
 	}
@@ -37,8 +38,11 @@ pub(crate) fn Fn(
 
 	let mut Tauri:Value = M!(Take_Ok_Or(
 		json5::from_str(&Content),
+
 		Value,
+
 		_,
+
 		serde_json::from_str(&Content)?
 	));
 
@@ -71,6 +75,7 @@ pub(crate) fn Fn(
 	// the build script and force Cargo to recompile Mountain each time. Write
 	// only when the effective config actually changed.
 	if std::fs::read_to_string(File).ok().as_deref() != Some(Rendered.as_str())
+
 	{
 		std::fs::write(File, Rendered)?;
 	}
@@ -84,10 +89,13 @@ use std::{
 };
 
 use serde::Serialize;
+
 use serde_json::Value;
+
 use Compositional::Build::Build::Struct as Build;
 
 use self::Fn as Configure_Tauri;
+
 use crate::Build::Transaction::Mountain::{
 	Pipeline::{
 		Emit_Route_Features::Fn as Emit_Route_Features,

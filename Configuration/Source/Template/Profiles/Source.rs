@@ -6,6 +6,7 @@ pub const SourcePath:&str = ".config/land/profiles.toml";
 /// One authored route-to-Cargo-profile pairing.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Pairing {
+
 	pub Cargo_Profile:String,
 }
 
@@ -16,6 +17,7 @@ pub struct Pairing {
 /// Returns an error when the source is missing, unreadable, malformed, names
 /// an unsupported version, or a pairing has no non-empty `cargo_profile`.
 pub fn Fn(LandRoot:&Path) -> Result<BTreeMap<String, Pairing>, String> {
+
 	let At = LandRoot.join(SourcePath);
 
 	let Text = std::fs::read_to_string(&At)
@@ -32,6 +34,7 @@ pub fn Fn(LandRoot:&Path) -> Result<BTreeMap<String, Pairing>, String> {
 	if Version != 1 {
 		return Err(format!(
 			"{}: unsupported version {Version}; expected 1",
+
 			At.display()
 		));
 	}
@@ -52,12 +55,14 @@ pub fn Fn(LandRoot:&Path) -> Result<BTreeMap<String, Pairing>, String> {
 			.ok_or_else(|| {
 				format!(
 					"{}: pair {Name} has no non-empty cargo_profile",
+
 					At.display()
 				)
 			})?;
 
 		Out.insert(
 			Name.clone(),
+
 			Pairing { Cargo_Profile:Cargo_Profile.to_string() },
 		);
 	}

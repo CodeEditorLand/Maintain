@@ -5,5 +5,6 @@
 pub(in crate::Knowledge::Cycle::Pages) fn Fn<T>(
 	Op:impl Fn() -> Result<T, String>,
 ) -> Result<T, String> {
+
 	Tabular::Storage::Open::Lock::Retry::Fn(Op)
 }

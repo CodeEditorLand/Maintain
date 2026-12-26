@@ -4,13 +4,16 @@
 pub(crate) fn Fn(
 	Handle:&git2::Repository,
 ) -> Option<super::super::Model::Distance::Struct> {
+
 	let Onto = crate::Repository::Upkeep::Mirror::Rebase::Resolve::Tip::Fn(
 		Handle,
+
 		crate::Repository::Upkeep::Mirror::Rebase::Branch::Mirror::Const,
 	)?;
 
 	let From = crate::Repository::Upkeep::Mirror::Rebase::Resolve::Tip::Fn(
 		Handle,
+
 		crate::Repository::Upkeep::Mirror::Rebase::Branch::Patch::Const,
 	)?;
 

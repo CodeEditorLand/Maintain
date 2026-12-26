@@ -4,6 +4,7 @@
 /// dry run and returns empty on a repeat.
 #[test]
 fn Fn() {
+
 	let Fixture = Fixture::New("propose");
 
 	let Store = Fixture.Store();
@@ -15,17 +16,20 @@ fn Fn() {
 	assert_eq!(
 		LibraryMaintain::Mine::Propose::Fn(&Store, &Mined, &[], true)
 			.expect("dry propose"),
+
 		vec![String::from("motif-registerFoo")]
 	);
 
 	assert!(
 		M!(Store::Knowledge::Candidate::Read(&Store) |> Default).is_empty(),
+
 		"a dry propose writes nothing"
 	);
 
 	assert_eq!(
 		LibraryMaintain::Mine::Propose::Fn(&Store, &Mined, &[], false)
 			.expect("propose"),
+
 		vec![String::from("motif-registerFoo")]
 	);
 
@@ -45,6 +49,7 @@ fn Fn() {
 		LibraryMaintain::Mine::Propose::Fn(&Store, &Mined, &Candidates, false)
 			.expect("second")
 			.is_empty(),
+
 		"an already proposed motif is not proposed again"
 	);
 }

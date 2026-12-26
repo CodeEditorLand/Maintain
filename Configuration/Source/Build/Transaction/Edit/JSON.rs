@@ -40,6 +40,7 @@ pub fn Fn(
 
 	SidecarPath:Option<&str>,
 ) -> Result<bool, Enum> {
+
 	let Data = fs::read_to_string(File)?;
 
 	let mut Parsed:JSONValue =
@@ -54,6 +55,7 @@ pub fn Fn(
 	let Root = Parsed.as_object_mut().ok_or_else(|| {
 		Enum::IO(std::io::Error::new(
 			std::io::ErrorKind::InvalidData,
+
 			"JSON root is not an object",
 		))
 	})?;
@@ -62,6 +64,7 @@ pub fn Fn(
 	if M!(Root |> Key("version") |> Texted) != Some(Version) {
 		Root.insert(
 			"version".to_string(),
+
 			JSONValue::String(Version.to_string()),
 		);
 
@@ -72,6 +75,7 @@ pub fn Fn(
 	if M!(Root |> Key("productName") |> Texted) != Some(Product) {
 		Root.insert(
 			"productName".to_string(),
+
 			JSONValue::String(Product.to_string()),
 		);
 
@@ -82,6 +86,7 @@ pub fn Fn(
 	if M!(Root |> Key("identifier") |> Texted) != Some(ID) {
 		Root.insert(
 			"identifier".to_string(),
+
 			JSONValue::String(ID.to_string()),
 		);
 
@@ -98,6 +103,7 @@ pub fn Fn(
 				.ok_or_else(|| {
 					Enum::IO(std::io::Error::new(
 						std::io::ErrorKind::InvalidData,
+
 						"JSON bundle is not an object",
 					))
 				})?;
@@ -109,6 +115,7 @@ pub fn Fn(
 				.ok_or_else(|| {
 					Enum::IO(std::io::Error::new(
 						std::io::ErrorKind::InvalidData,
+
 						"JSON bundle.externalBin is not an array",
 					))
 				})?;
@@ -143,12 +150,14 @@ pub fn Fn(
 		true => {
 			fs::write(
 				File,
+
 				Tabular::Record::JSON::Encode::Tabbed::Fn(&Parsed)
 					.map_err(|Cause| Enum::IO(std::io::Error::other(Cause)))?,
 			)?;
 
 			Report::Detail(
 				Word::Changed,
+
 				&[&format!("Dynamically configured {}", File.display())],
 			);
 		},
@@ -164,7 +173,9 @@ pub mod DedupeJSON;
 use std::{fs, path::Path};
 
 use serde::Serialize;
+
 use serde_json::Value as JSONValue;
+
 use Evidential::Record::Word::Enum::Enum as Word;
 
 use crate::{

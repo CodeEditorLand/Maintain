@@ -15,6 +15,7 @@ pub fn Fn<'A>(
 
 	Section:&str,
 ) -> Option<&'A dyn TableLike> {
+
 	match Document.as_table().get(Section) {
 		Some(Item::Table(Each)) => Some(Each),
 

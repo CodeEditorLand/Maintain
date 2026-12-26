@@ -2,13 +2,18 @@
 
 /// The full path of `Program` when it is a bare name found on `PATH`.
 pub fn Fn(Program:&str) -> Option<PathBuf> {
+
 	let Name = Std_Path::new(Program);
 
 	if Program.is_empty()
+
 		|| Name.is_absolute()
+
 		|| Name.components().count() > 1
 		|| Program.contains('/')
+
 		|| Program.contains('\\')
+
 	{
 		return None;
 	}

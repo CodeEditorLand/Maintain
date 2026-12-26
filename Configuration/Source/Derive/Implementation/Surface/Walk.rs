@@ -19,6 +19,7 @@ pub(crate) fn Fn(
 
 	Out:&mut Vec<String>,
 ) -> Result<(), String> {
+
 	let Entries = std::fs::read_dir(At).map_err(|Why| {
 		format!("implementation: cannot read `{}`: {Why}", At.display())
 	})?;

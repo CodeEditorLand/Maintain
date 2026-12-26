@@ -4,6 +4,7 @@
 /// store and leaves later steps `Pending`.
 #[test]
 fn Fn() {
+
 	let Plan = crate::Support::Planned::Fn();
 
 	let (Steps, Outcome) =
@@ -13,6 +14,7 @@ fn Fn() {
 
 	assert!(
 		Cause.contains("contract refused"),
+
 		"the refusal names the contract cause, got: {Cause}"
 	);
 
@@ -33,6 +35,7 @@ fn Fn() {
 			.find(|Each| Each.ID == "Procedure/Substitute/contract")
 			.expect("the contract step survives")
 			.Outcome,
+
 		"Refused"
 	);
 
@@ -44,4 +47,5 @@ fn Fn() {
 use std::path::PathBuf;
 
 use bbtree::unsync::BBTreeMap;
+
 use LibraryMaintain::Build::Driver::Substitute;

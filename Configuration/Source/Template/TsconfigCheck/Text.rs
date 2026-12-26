@@ -6,6 +6,7 @@
 ///
 /// Returns an error when the substituted JSON does not parse.
 pub fn Fn(Name:&str, Model:&Model) -> Result<String, String> {
+
 	let Declaration = match Model.Declaration {
 		Some(Value) => {
 			format!(

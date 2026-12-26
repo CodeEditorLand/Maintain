@@ -3,6 +3,7 @@
 /// A tampered store row changes the fixture, and an empty id is refused.
 #[test]
 fn Fn() {
+
 	if !crate::Support::Store::Fn().exists() {
 		println!("NotEvaluated: store missing");
 

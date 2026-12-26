@@ -15,6 +15,7 @@ pub(crate) fn Fn(
 
 	Name:&str,
 ) -> Option<String> {
+
 	for Property in &Object.properties {
 		let ast::ObjectPropertyKind::ObjectProperty(Property) = Property else {
 			continue;

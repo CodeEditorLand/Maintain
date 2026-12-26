@@ -11,6 +11,7 @@
 
 /// Require empty cfg inputs to produce no emitted flags.
 pub fn Fn() -> Result<(), String> {
+
 	match Store::Build::Emit::Cfg_Flags_From::Fn(&[], &[]).is_empty() {
 		true => Ok(()),
 

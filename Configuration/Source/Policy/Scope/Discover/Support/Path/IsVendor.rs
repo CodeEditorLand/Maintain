@@ -11,6 +11,7 @@
 
 /// Whether one path component names the vendored tree.
 pub fn Fn(Part:Component<'_>) -> bool {
+
 	match Part {
 		Component::Normal(Word) => Word == "Dependency",
 

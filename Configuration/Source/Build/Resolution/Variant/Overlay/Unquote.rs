@@ -2,9 +2,11 @@
 
 /// Strip one pair of matching quotes from an env value.
 pub(crate) fn Fn(Value:&str) -> String {
+
 	if Value.len() >= 2
 		&& ((Value.starts_with('"') && Value.ends_with('"'))
 			|| (Value.starts_with('\'') && Value.ends_with('\'')))
+
 	{
 		Value[1..Value.len() - 1].to_string()
 	} else {
@@ -50,4 +52,5 @@ use crate::{
 	},
 	Runtime::Error::{Enum, Result::Type},
 };
+
 use self::Fn as Unquote;

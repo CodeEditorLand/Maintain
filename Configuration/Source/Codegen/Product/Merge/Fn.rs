@@ -27,6 +27,7 @@
 /// Returns `Enum::Refused` when the environment cannot be resolved and
 /// `Enum::Manifest` when rendering or writing fails.
 pub fn Fn(LandRoot:&Path, DryRun:bool) -> Type<Emit::Struct::Struct> {
+
 	let Values = super::super::Environment::Fn::Fn(LandRoot)?;
 
 	let At = LandRoot.join("Element/Sky/Public/product.json");
@@ -35,8 +36,11 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> Type<Emit::Struct::Struct> {
 
 	let mut Data = M!(Take_Ok_Or(
 		serde_json::from_str::<serde_json::Value>(&Current),
+
 		Data,
+
 		_,
+
 		serde_json::json!({})
 	));
 
@@ -68,18 +72,24 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> Type<Emit::Struct::Struct> {
 
 	Object.insert(
 		"applicationName".into(),
+
 		serde_json::json!(super::Pick::Fn(
 			&Values,
+
 			"ProductApplicationName",
+
 			"fiddee"
 		)),
 	);
 
 	Object.insert(
 		"dataFolderName".into(),
+
 		serde_json::json!(super::Pick::Fn(
 			&Values,
+
 			"ProductDataFolderName",
+
 			".fiddee"
 		)),
 	);
@@ -90,59 +100,78 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> Type<Emit::Struct::Struct> {
 	// names cannot drift into two authorities.
 	Object.insert(
 		"sharedDataFolderName".into(),
+
 		serde_json::json!(super::Pick::Fn(
 			&Values,
+
 			"ProductSharedDataFolderName",
+
 			super::Pick::Fn(&Values, "ProductDataFolderName", ".fiddee")
 		)),
 	);
 
 	Object.insert(
 		"urlProtocol".into(),
+
 		serde_json::json!(super::Pick::Fn(
 			&Values,
+
 			"ProductUrlProtocol",
+
 			"fiddee"
 		)),
 	);
 
 	Object.insert(
 		"serverApplicationName".into(),
+
 		serde_json::json!(super::Pick::Fn(
 			&Values,
+
 			"ProductServerApplicationName",
+
 			"fiddee-server"
 		)),
 	);
 
 	Object.insert(
 		"embedderIdentifier".into(),
+
 		serde_json::json!(super::Pick::Fn(
 			&Values,
+
 			"ProductEmbedderIdentifier",
+
 			"fiddee-desktop"
 		)),
 	);
 
 	Object.insert(
 		"version".into(),
+
 		serde_json::json!(super::Pick::Fn(
 			&Values,
+
 			"ProductVersion",
+
 			"1.118.0"
 		)),
 	);
 
 	Object.insert(
 		"commit".into(),
+
 		serde_json::json!(super::Pick::Fn(&Values, "ProductCommit", "dev")),
 	);
 
 	Object.insert(
 		"quality".into(),
+
 		serde_json::json!(super::Pick::Fn(
 			&Values,
+
 			"ProductQuality",
+
 			"development"
 		)),
 	);
@@ -151,15 +180,21 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> Type<Emit::Struct::Struct> {
 
 	let Emitted = Emit::Write::Fn(
 		&At,
+
 		&Next,
+
 		super::Constants::Producer::Const,
+
 		DryRun,
+
 		None,
 	)?;
 
 	println!(
 		"product\t{}\t{}",
+
 		At.display(),
+
 		match Emitted.Changed {
 			true => "changed",
 			false => "unchanged",

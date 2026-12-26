@@ -22,6 +22,7 @@
 /// Returns `Enum::Manifest` when the authored `Declare` does not parse or the
 /// rendered module does not parse.
 pub fn Fn(Manifest:&Manifest) -> Type<String> {
+
 	let mut Head = Manifest.Header.clone();
 
 	Head.push_str("\n\n");
@@ -75,4 +76,5 @@ use Syntactic::TypeScript::Model::{
 };
 
 use crate::Runtime::Error::{Enum, Result::Type};
+
 use super::Record::Manifest::Struct as Manifest;

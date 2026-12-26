@@ -12,6 +12,7 @@
 /// The generator-facing view of the authored policy table.
 #[derive(Debug, Clone, Default)]
 pub struct Struct {
+
 	/// Authored route keys with no Mountain/Vine sender witness, keyed by key
 	/// and valued by reason.
 	pub RouteKeys:BTreeMap<String, String>,

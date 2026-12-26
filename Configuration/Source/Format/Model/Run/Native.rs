@@ -16,6 +16,7 @@
 /// seen yet. Both loops go through `Runtime::Pool`, so the work is spread
 /// over the machine and the outcomes still arrive in walk order.
 pub fn Fn(Targets:&[Target::Struct]) -> Type<Vec<Outcome::Struct>> {
+
 	let Ends:Vec<usize> = (0..Targets.len())
 		.filter(|Index| Targets[*Index].Kind == Kind::Enum::Dos2Unix)
 		.collect();
@@ -34,6 +35,7 @@ pub fn Fn(Targets:&[Target::Struct]) -> Type<Vec<Outcome::Struct>> {
 
 				Eliminated
 			},
+
 			|Index| {
 				let Each = &Targets[*Index];
 
@@ -45,6 +47,7 @@ pub fn Fn(Targets:&[Target::Struct]) -> Type<Vec<Outcome::Struct>> {
 
 						Ok(Some(crate::Format::Model::Run::Merge::Fn(
 							Sorted,
+
 							Blank::Rust::Fn(Each)?,
 						)))
 					},

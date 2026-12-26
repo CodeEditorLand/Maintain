@@ -17,6 +17,7 @@ pub fn Fn<T>(
 ) -> Result<Vec<T>, String>
 where
 	T: serde::de::DeserializeOwned, {
+
 	if Legacy() && Store.is_file() {
 		return From_Store(Store);
 	}
@@ -48,4 +49,5 @@ where
 use std::path::Path;
 
 use self::Fn as Read;
+
 use crate::Build::Contract::Fact::Legacy::Fn as Legacy;

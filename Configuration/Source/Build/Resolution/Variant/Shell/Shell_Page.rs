@@ -2,6 +2,7 @@
 
 /// The shell page a shell variant emits.
 pub(crate) fn Fn(Shell:&str) -> String {
+
 	(match Shell {
 		"Browser" => "Element/Sky/Source/Shell/Browser.astro",
 
@@ -69,4 +70,5 @@ use crate::{
 	},
 	Runtime::Error::{Enum, Result::Type},
 };
+
 use self::Fn as Shell_Page;

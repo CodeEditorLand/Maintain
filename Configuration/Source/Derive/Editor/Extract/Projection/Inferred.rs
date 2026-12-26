@@ -15,6 +15,7 @@
 /// Used only to infer a result type the source did not state: one return states
 /// the type, and more than one is a union the vocabulary will not invent.
 pub(crate) fn Fn(Instructions:&[Instruction], Into:&mut Vec<Expression>) {
+
 	for Each in Instructions {
 		match Each {
 			crate::Derive::Editor::Project::Expression::Instruction::Enum::Return { Value } => Into.push(Value.clone()),

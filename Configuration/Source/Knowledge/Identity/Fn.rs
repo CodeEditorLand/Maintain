@@ -14,9 +14,12 @@
 
 /// The logical identity of one metadata record.
 pub fn Fn(Profile:Profile::Enum, Value:&Metadata::Type) -> Digest::Type {
+
 	let Name = Domain::Name::Fn(
 		Domain::Question::Enum::Knowledge,
+
 		&Schema::Type::Current,
+
 		Profile,
 	);
 

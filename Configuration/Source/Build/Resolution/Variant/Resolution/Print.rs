@@ -2,6 +2,7 @@
 
 /// Print the resolved variant, its entry points, tier table and flavor digest.
 pub fn Fn(Resolution:&Resolution) {
+
 	println!("\nResolved Variant: {}", Resolution.Variant);
 
 	println!("Shell: {}", Resolution.Shell);
@@ -10,6 +11,7 @@ pub fn Fn(Resolution:&Resolution) {
 
 	println!(
 		"Flavor: {}",
+
 		(match Resolution.Flavor.is_empty() {
 			true => "Default".to_string(),
 
@@ -63,4 +65,5 @@ use crate::{
 	},
 	Runtime::Error::{Enum, Result::Type},
 };
+
 use self::Fn as Print;

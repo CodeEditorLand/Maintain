@@ -4,6 +4,7 @@
 /// name.
 pub(in crate::Query::Exchange) fn Fn<
 	T:serde::de::DeserializeOwned + Serialize,
+
 >(
 	Store:&Path,
 
@@ -11,6 +12,7 @@ pub(in crate::Query::Exchange) fn Fn<
 
 	Identity:&str,
 ) -> Type<T> {
+
 	let Path = File(Store, ScopeName.Text(), Identity)?;
 
 	let Database = Reader::Fn::Fn(&Path, ScopeName)?;
@@ -21,7 +23,9 @@ pub(in crate::Query::Exchange) fn Fn<
 		false => {
 			return Err(Error(format!(
 				"{}: foreign derivation `{}`",
+
 				Path.display(),
+
 				Database.Metadata().Derivation
 			)));
 		},
@@ -33,8 +37,11 @@ pub(in crate::Query::Exchange) fn Fn<
 		false => {
 			return Err(Error(format!(
 				"{}: projection `{}` is not `{}`",
+
 				Path.display(),
+
 				Database.Metadata().Projection,
+
 				Schema
 			)));
 		},
@@ -43,6 +50,7 @@ pub(in crate::Query::Exchange) fn Fn<
 	let Bytes = M!(Take_Some_Or(Database.Read(Receipt, Identity)?, It, {
 		return Err(Error(format!(
 			"{}: missing immutable record",
+
 			Path.display()
 		)));
 	}));
@@ -55,6 +63,7 @@ pub(in crate::Query::Exchange) fn Fn<
 		false => {
 			Err(Error(format!(
 				"{}: record identity does not match its bytes",
+
 				Path.display()
 			)))
 		},
@@ -64,13 +73,16 @@ pub(in crate::Query::Exchange) fn Fn<
 use std::path::Path;
 
 use serde::Serialize;
+
 use Tabular::Storage::Table::Structure::Record::Receipt::Const as Receipt;
+
 use Intake::Contract::Schema::Const as Schema;
 
 use crate::{
 	Knowledge::{Reader, Scope},
 	Runtime::Error::Result::Type,
 };
+
 use super::{
 	super::Contract::{Derivation::Const as Derivation, Error::Fn as Error},
 	File::Fn as File,

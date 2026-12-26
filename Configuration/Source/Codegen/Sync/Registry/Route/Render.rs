@@ -24,6 +24,7 @@ pub fn Fn(
 
 	Swallows:&[crate::Derive::Channel::Project::Swallow::Struct],
 ) -> Type<String> {
+
 	let mut SortedAliases:Vec<&crate::Derive::Channel::Project::Alias::Struct> =
 		Aliases.iter().collect();
 
@@ -36,6 +37,7 @@ pub fn Fn(
 
 	let mut SortedPredicates:Vec<
 		&crate::Derive::Channel::Project::Predicate::Struct,
+
 	> = Predicates.iter().collect();
 
 	SortedPredicates.sort_by(|Left, Right| Left.Prefix.cmp(&Right.Prefix));
@@ -59,6 +61,7 @@ pub fn Fn(
 
 	let mut SortedSwallows:Vec<
 		&crate::Derive::Channel::Project::Swallow::Struct,
+
 	> = Swallows.iter().collect();
 
 	SortedSwallows.sort_by(|Left, Right| Left.Channel.cmp(&Right.Channel));
@@ -68,7 +71,9 @@ pub fn Fn(
 		.map(|Each| {
 			Value::InlineArray(vec![
 				Value::String(Each.Channel.clone()),
+
 				Value::String(Each.Kind.clone()),
+
 				Value::String(Each.Owner.clone()),
 			])
 		})
@@ -76,11 +81,15 @@ pub fn Fn(
 
 	let Patches:Vec<(String, Value)> = vec![
 		("ChannelRouteAlias".to_string(), Value::Object_Spaced(AliasMembers)),
+
 		(
 			"RoutePredicatePrefixes".to_string(),
+
 			Value::Array_Inline(PrefixItems),
 		),
+
 		("ChannelRouteTier".to_string(), Value::Object_Spaced(TierMembers)),
+
 		("ChannelRouteSwallow".to_string(), Value::Array_Inline(SwallowItems)),
 	];
 

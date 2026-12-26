@@ -17,15 +17,20 @@ pub const Suffix:&str = ".md.template";
 ///
 /// Returns an error when a source directory or file cannot be read.
 pub fn Fn(LandRoot:&Path) -> Result<BTreeMap<String, String>, String> {
+
 	let Base = LandRoot.join(Root);
 
 	let mut Out:BTreeMap<String, String> = BTreeMap::new();
 
 	for (File, Key) in [
 		("Index.md.template", "Index"),
+
 		("Profiles.md.template", "Profiles"),
+
 		("Flavors.md.template", "Flavors"),
+
 		("Shells.md.template", "Shells"),
+
 		("Presets.md.template", "Presets"),
 	] {
 		let At = Base.join(File);
@@ -74,6 +79,7 @@ pub fn Fn(LandRoot:&Path) -> Result<BTreeMap<String, String>, String> {
 }
 
 fn Read(Path:&Path) -> Result<String, String> {
+
 	std::fs::read_to_string(Path)
 		.map_err(|Cause| format!("{}: {Cause}", Path.display()))
 }

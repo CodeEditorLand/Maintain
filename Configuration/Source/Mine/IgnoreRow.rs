@@ -13,6 +13,7 @@
 
 /// One `Ignore` decision row for a mined motif.
 pub fn Fn(Motif:&str, Why:&str) -> Store::Workflow::Decision::Type {
+
 	Store::Workflow::Decision::Type {
 		Gate:String::from("review"),
 

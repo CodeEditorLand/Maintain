@@ -11,6 +11,7 @@
 //!   contract.
 
 impl Struct {
+
 	/// The context Cargo is currently building in.
 	///
 	/// # Errors
@@ -41,4 +42,5 @@ impl Struct {
 use std::env;
 
 use crate::Contract::Result::Type as Result;
+
 use super::Struct;

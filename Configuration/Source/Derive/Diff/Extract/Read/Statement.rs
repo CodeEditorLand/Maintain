@@ -11,6 +11,7 @@
 
 /// Walk one statement for the factory object.
 pub(crate) fn Fn(Value:&ast::Statement<'_>, Out:&mut Found) {
+
 	match Value {
 		ast::Statement::VariableDeclaration(Value) => Declarations(Value, Out),
 

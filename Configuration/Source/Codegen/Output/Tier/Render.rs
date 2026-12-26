@@ -23,11 +23,14 @@
 /// Returns `Enum::Manifest` when a capability default is not one of its
 /// values.
 pub fn Fn(Element:&str) -> Type<String> {
+
 	for Each in super::Table::Capabilities::Const {
 		M!(Guard(
 			Each.Values.contains(&Each.Default),
+
 			Enum::Manifest(format!(
 				"tier {} default `{}` is not one of its values",
+
 				Each.Name, Each.Default
 			))
 		));
@@ -95,6 +98,7 @@ pub fn Fn(Element:&str) -> Type<String> {
 
 						(
 							Each.Name.to_string(),
+
 							Value::Call {
 								Name:"Pick".to_string(),
 								Generic:vec![format!("Tier{}Value", Each.Name)],

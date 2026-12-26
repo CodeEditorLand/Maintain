@@ -11,6 +11,7 @@
 
 /// Add the suffix one token names and its kebab-case spelling.
 pub(crate) fn Fn(Token:&str, Out:&mut Vec<String>) {
+
 	let Raw = if let Some(Rest) = Token.strip_prefix("sky://") {
 		Rest.split_once('/').map(|(_, Tail)| Tail).unwrap_or("")
 	} else {
@@ -32,8 +33,10 @@ pub(crate) fn Fn(Token:&str, Out:&mut Vec<String>) {
 	let Kebab = Kebab(Raw);
 
 	if !Kebab.is_empty()
+
 		&& Kebab != Raw
 		&& !Out.iter().any(|Each| Each.as_str() == Kebab)
+
 	{
 		Out.push(Kebab);
 	}

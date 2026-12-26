@@ -4,6 +4,7 @@
 /// node service with node consumers.
 #[test]
 fn Fn() {
+
 	let Root = std::env::temp_dir()
 		.join(format!("maintain-substitute-inprocess-{}", std::process::id()));
 
@@ -50,6 +51,7 @@ fn Fn() {
 
 	Store::Projection::Consumer::Write(
 		&Knowledge,
+
 		&vec![
 			Store::Projection::Consumer::Type {
 				Service:String::from(Key),
@@ -60,6 +62,7 @@ fn Fn() {
 
 				Context:String::from("node"),
 			},
+
 			Store::Projection::Consumer::Type {
 				Service:String::from(Key),
 
@@ -112,4 +115,5 @@ fn Fn() {
 use std::path::PathBuf;
 
 use bbtree::unsync::BBTreeMap;
+
 use LibraryMaintain::Build::Driver::Substitute;

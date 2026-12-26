@@ -2,6 +2,7 @@
 
 /// The forbidden names one byte sequence contains.
 pub(crate) fn Fn(Bytes:&[u8]) -> Vec<String> {
+
 	let Text = String::from_utf8_lossy(Bytes);
 
 	let Folded = Text.to_lowercase();

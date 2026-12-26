@@ -27,9 +27,12 @@ pub fn Fn(
 
 	Events:&[Event::Struct],
 ) -> Result<Vec<Relay::Struct>, Vec<String>> {
+
 	crate::Derive::Editor::Parse::Fn::Fn(
 		Text,
+
 		Path,
+
 		RelayExtractor_Row { Events },
 	)
 }

@@ -14,12 +14,18 @@ pub(crate) fn Fn(
 
 	DryRun:bool,
 ) -> Type<()> {
+
 	let mut Arguments:Vec<String> = vec![
 		"--force".to_string(),
+
 		"--deep".to_string(),
+
 		"--sign".to_string(),
+
 		Identity.to_string(),
+
 		"--entitlements".to_string(),
+
 		Entitlements.display().to_string(),
 	];
 

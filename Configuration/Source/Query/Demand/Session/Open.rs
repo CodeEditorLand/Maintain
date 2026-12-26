@@ -1,6 +1,7 @@
 //! # Query::Demand::Session::Open: open the pinned repository
 
 impl super::Struct {
+
 	/// Open the pinned repository. Nothing is read until a demand asks.
 	///
 	/// # Errors
@@ -10,6 +11,7 @@ impl super::Struct {
 	pub fn Open(Editor:&Path, Revision:&str) -> Result<Self> {
 		match Revision.len() == 40
 			&& Revision.bytes().all(|Byte| Byte.is_ascii_hexdigit())
+
 		{
 			true => {},
 
@@ -32,6 +34,7 @@ impl super::Struct {
 			Err(Cause) => {
 				return Err(format!(
 					"{}: the pin is not in this repository: {}",
+
 					Revision, Cause
 				));
 			},
@@ -52,6 +55,7 @@ impl super::Struct {
 use std::{cell::RefCell, path::Path};
 
 use bbtree::unsync::BBTreeMap;
+
 use git2::{Oid, Repository};
 
 use super::super::Contract::Result::Type as Result;

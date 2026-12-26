@@ -16,6 +16,7 @@ pub mod Cargo;
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct Struct {
+
 	/// The Element package name.
 	pub Element:String,
 

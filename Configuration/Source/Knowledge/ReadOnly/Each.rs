@@ -10,6 +10,7 @@
 //! - Maps every redb failure to `Enum::Knowledge` text, losing the typed cause.
 
 impl Type {
+
 	/// Read every record in one table, as key and bytes.
 	///
 	/// A reconciliation needs the whole table: the keys are content digests, so
@@ -52,4 +53,5 @@ impl Type {
 use redb::{ReadableDatabase, ReadableTable, TableDefinition};
 
 use crate::Runtime::Error::{Enum, Result};
+
 use super::Type;

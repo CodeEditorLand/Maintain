@@ -9,6 +9,7 @@ pub(super) fn Fn(
 
 	Seconds:u64,
 ) -> Type<i32> {
+
 	if Seconds == 0 {
 		return Ok(Child
 			.wait()
@@ -38,6 +39,7 @@ pub(super) fn Fn(
 
 			return Err(Enum::Command(format!(
 				"{}: timed out after {}s",
+
 				Program, Seconds
 			)));
 		}

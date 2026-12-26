@@ -23,6 +23,7 @@
 
 /// Retire the superseded `Previous`, locally and on `Source`.
 pub fn Fn(Handle:&git2::Repository, Name:&str) {
+
 	for Each in ["Previous"] {
 		if Each == Name {
 			continue;
@@ -47,13 +48,16 @@ pub fn Fn(Handle:&git2::Repository, Name:&str) {
 		if Handle
 			.find_reference(&format!("refs/remotes/Source/{}", Each))
 			.is_err()
+
 		{
 			continue;
 		}
 
 		match crate::Repository::RemoteAccess::Access::Remote::Push::Fn(
 			&Handle,
+
 			"Source",
+
 			&format!(":refs/heads/{}", Each),
 		) {
 			Ok(()) => {},
@@ -61,7 +65,9 @@ pub fn Fn(Handle:&git2::Repository, Name:&str) {
 			Err(Cause) => {
 				Report::Warn(
 					&Handle.path().display().to_string(),
+
 					Word::Branch,
+
 					&format!("retire {} on Source: {}", Each, Cause),
 				);
 			},

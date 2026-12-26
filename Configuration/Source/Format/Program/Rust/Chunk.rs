@@ -12,6 +12,7 @@
 
 /// Split `Paths` into calls whose quoted path arguments fit `Budget::Const`.
 pub fn Fn(Paths:&[PathBuf]) -> Vec<Vec<PathBuf>> {
+
 	let mut Calls:Vec<Vec<PathBuf>> = Vec::new();
 
 	let mut Current:Vec<PathBuf> = Vec::new();
@@ -23,6 +24,7 @@ pub fn Fn(Paths:&[PathBuf]) -> Vec<Vec<PathBuf>> {
 		let Cost = At.display().to_string().len() + 3;
 
 		if !Current.is_empty()
+
 			&& Used + Cost > crate::Format::Program::Rust::Budget::Const
 		{
 			Calls.push(std::mem::take(&mut Current));

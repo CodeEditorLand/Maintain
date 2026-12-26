@@ -8,10 +8,12 @@
 pub fn Fn(
 	Row:&Common::Transport::Manifest::Entry::ProxyRef,
 ) -> Syntactic::TypeScript::Model::Value::Enum {
+
 	use Syntactic::TypeScript::Model::Value::Enum as Value;
 
 	Value::Object(vec![
 		(String::from("ID"), Value::String(Row.ID.clone())),
+
 		(String::from("Interface"), Value::String(Row.Interface.clone())),
 	])
 }

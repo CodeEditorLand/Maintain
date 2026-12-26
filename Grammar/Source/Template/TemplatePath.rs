@@ -16,11 +16,13 @@ pub(crate) fn Fn(
 
 	Wanted:&str,
 ) -> syn::Result<syn::Path> {
+
 	let Key:syn::Ident = Input.parse()?;
 
 	if Key != Wanted {
 		return Err(syn::Error::new(
 			Key.span(),
+
 			format!("expected `{Wanted}`"),
 		));
 	}

@@ -13,6 +13,7 @@
 
 /// The committed implementation-state ledger equals a fresh derivation.
 pub fn Fn() -> Result<(), String> {
+
 	let LandRoot =
 		crate::Runtime::Root::Fn::Fn().map_err(|Each| Each.to_string())?;
 
@@ -34,6 +35,7 @@ pub fn Fn() -> Result<(), String> {
 				"ImplementationState.json differs from a fresh derivation ({} \
 			 committed bytes, {} fresh bytes); run `Maintain Implementation`",
 				Current.len(),
+
 				Rendered.len()
 			))
 		},

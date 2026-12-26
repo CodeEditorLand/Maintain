@@ -8,17 +8,20 @@
 /// marker previously reused an unflipped `editorOptions.js` after a
 /// `Configure` fix.
 pub(crate) fn Fn(Root:&std::path::Path) -> String {
+
 	let mut Hasher = std::collections::hash_map::DefaultHasher::new();
 
 	let mut Paths:Vec<std::path::PathBuf> = Vec::new();
 
 	Collect_Rewrite_Sources(
 		&Root.join("Element/Rest/Configuration/Source/Rewrite"),
+
 		&mut Paths,
 	);
 
 	Collect_Rust_Sources(
 		&Root.join("Element/Rest/Configuration/Source"),
+
 		&mut Paths,
 	);
 
@@ -49,6 +52,7 @@ fn Collect_Rust_Sources(
 
 	Out:&mut Vec<std::path::PathBuf>,
 ) {
+
 	let Ok(Entries) = std::fs::read_dir(Dir) else {
 		return;
 	};
@@ -59,7 +63,9 @@ fn Collect_Rust_Sources(
 		if Path.is_dir() {
 			Collect_Rust_Sources(&Path, Out);
 		} else if Path.extension().and_then(|Extension| Extension.to_str())
+
 			== Some("rs")
+
 		{
 			Out.push(Path);
 		}
@@ -110,4 +116,5 @@ use crate::{
 		Error::{Enum, Result::Type},
 	},
 };
+
 use self::Fn as Rest_Rewrite_Digest;

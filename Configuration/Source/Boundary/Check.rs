@@ -21,6 +21,7 @@ pub mod Check_Elements;
 /// Returns the boundary detail when any forbidden reference, file, dependency
 /// or facade is present, or when the report cannot be produced.
 pub fn Fn(LandRoot:&Path) -> Result<String, String> {
+
 	let Summary = Report::Fn(LandRoot)?;
 
 	match Summary.Passed() {
@@ -32,6 +33,7 @@ pub fn Fn(LandRoot:&Path) -> Result<String, String> {
 			if !Summary.Forbidden_Refs.is_empty() {
 				Parts.push(format!(
 					"forbidden refs: {}",
+
 					Summary.Forbidden_Refs.join(", ")
 				));
 			}
@@ -39,6 +41,7 @@ pub fn Fn(LandRoot:&Path) -> Result<String, String> {
 			if !Summary.Research_Files.is_empty() {
 				Parts.push(format!(
 					"forbidden files: {}",
+
 					Summary.Research_Files.join(", ")
 				));
 			}
@@ -46,6 +49,7 @@ pub fn Fn(LandRoot:&Path) -> Result<String, String> {
 			if !Summary.Forbidden_Deps.is_empty() {
 				Parts.push(format!(
 					"forbidden deps: {}",
+
 					Summary.Forbidden_Deps.join(", ")
 				));
 			}

@@ -21,9 +21,12 @@ pub(crate) fn Fn(
 
 	All:&BTreeMap<(String, String), String>,
 ) -> Ts_Shape {
+
 	match Raw {
 		Raw_Type::Ref(Inner)
+
 		| Raw_Type::Slice(Inner)
+
 		| Raw_Type::Array(Inner) => {
 			let Shape = Fn(Inner, Family, Module, Imports, All);
 
@@ -88,6 +91,7 @@ pub(crate) fn Fn(
 				_ => {
 					if let Some((Target_Family, Key)) =
 						Resolve_Item(All, Family, Module, Imports, Segments, 0)
+
 					{
 						let Name = All
 							.get(&(Target_Family.clone(), Key))

@@ -20,6 +20,7 @@
 
 /// Parse the environment-driven arguments and run one build.
 pub fn Fn() {
+
 	// Parse command-line arguments and environment variables.
 	let Argument = Struct::parse();
 
@@ -28,6 +29,7 @@ pub fn Fn() {
 		Ok(_) => {
 			Report::Line(
 				Word::Done,
+
 				&["Build process completed successfully."],
 			);
 		},
@@ -55,6 +57,7 @@ mod Tests {
 }
 
 use clap::Parser;
+
 use Evidential::Record::Word::Enum::Enum as Word;
 
 use crate::{

@@ -3,6 +3,7 @@
 /// Assert every domain digest is lower-case hexadecimal that parses back.
 #[test]
 fn Fn() {
+
 	let Each = crate::Support::Captured::Fn();
 
 	for Domain in [&Each.Revision, &Each.Dependency, &Each.Configuration] {

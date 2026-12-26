@@ -1,6 +1,7 @@
 //! # Test::Static::Support::Fixture::New: Create a fresh scratch directory for one test, removing any leftover.
 
 impl super::Struct {
+
 	/// Create a fresh scratch directory for one test, removing any leftover.
 	pub(crate) fn New(Name:&str) -> Self {
 		let Root = std::env::temp_dir()

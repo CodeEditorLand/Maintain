@@ -91,7 +91,9 @@ pub mod Promisor {
 				M!(Let_Some(
 					Name.strip_prefix("remote.")
 						.and_then(|Each| Each.strip_suffix(".promisor")),
+
 					Remote,
+
 					{
 						continue;
 					}
@@ -116,6 +118,7 @@ pub mod Promisor {
 /// promisor scan fails, and `Enum::Command` when `git` cannot be started for
 /// the section rename.
 pub fn Fn(Target:&crate::Repository::Struct, DryRun:bool) -> Type<String> {
+
 	let Handle = crate::Repository::Read::Locate::Handle::Fn(Target)?;
 
 	let Declared = Handle.remotes().map_err(|Cause| {
@@ -237,7 +240,9 @@ pub fn Fn(Target:&crate::Repository::Struct, DryRun:bool) -> Type<String> {
 	for Name in Promisors {
 		let Wanted = M!(Take_Some_Or(
 			crate::Repository::RemoteAccess::Access::URL::Normalise::Fn(&Name),
+
 			Found,
+
 			{
 				Other += 1;
 
@@ -259,19 +264,26 @@ pub fn Fn(Target:&crate::Repository::Struct, DryRun:bool) -> Type<String> {
 
 		let Done = crate::Runtime::Command::Run::Fn(
 			"git",
+
 			&[
 				"config",
+
 				"--local",
+
 				"--rename-section",
+
 				&format!("remote.{}", Name),
+
 				&format!("remote.{}", Wanted),
 			],
+
 			&Target.Path,
 		)?;
 
 		if Done.Code != 0 {
 			Changes.push(crate::Repository::Read::Command::Outcome::Fn(
 				"rename-section",
+
 				&Done,
 			));
 		}
@@ -279,10 +291,15 @@ pub fn Fn(Target:&crate::Repository::Struct, DryRun:bool) -> Type<String> {
 
 	let Summary = format!(
 		"{} remotes, {} {}, {} already ssh, {} other",
+
 		Count,
+
 		Changes.len(),
+
 		crate::Runtime::Report::Phase::Fn(DryRun, "to rewrite", "rewritten"),
+
 		Clean,
+
 		Other
 	);
 

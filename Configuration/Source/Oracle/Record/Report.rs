@@ -11,6 +11,7 @@
 /// Everything one module declares.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize)]
 pub struct Struct {
+
 	/// The report schema name.
 	pub Schema:String,
 

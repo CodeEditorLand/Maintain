@@ -6,6 +6,7 @@ pub(in crate::Knowledge::Store::Reconcile) fn Fn(
 
 	Name:&str,
 ) -> Type<String> {
+
 	let Value:serde_json::Value =
 		M!(Take_Ok(serde_json::from_slice(Bytes), Each, Each, {
 			return Err(Enum::Refused(format!(

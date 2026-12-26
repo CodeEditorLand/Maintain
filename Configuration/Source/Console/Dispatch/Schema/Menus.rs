@@ -18,6 +18,7 @@ pub(crate) fn Fn(
 
 	Watched:&mut usize,
 ) -> Result<(), String> {
+
 	let Filter = Words.get(1).cloned();
 
 	for Each in Store::Inventory::Menu::Read(&Path)? {
@@ -33,10 +34,15 @@ pub(crate) fn Fn(
 
 		println!(
 			"{} group={} when={} module={}:{}",
+
 			Each.Command,
+
 			Each.Group,
+
 			Each.When,
+
 			Each.Module,
+
 			Each.Line.unwrap_or(0)
 		);
 	}

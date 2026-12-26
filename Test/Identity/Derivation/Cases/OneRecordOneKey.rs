@@ -3,6 +3,7 @@
 /// Assert one record and its clone produce the same fingerprint.
 #[test]
 fn Fn() {
+
 	let Identity = Record();
 
 	assert_eq!(Fingerprint::Fn(&Identity), Fingerprint::Fn(&Identity.clone()));

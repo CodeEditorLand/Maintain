@@ -14,19 +14,34 @@
 /// literal witness scan.
 pub(crate) const Const:&[&str] = &[
 	"SendNotificationToSideCar",
+
 	"SendRequestToSideCar",
+
 	"SendNotification::Fn",
+
 	"SendRequest::Fn",
+
 	"SendNotification",
+
 	"SendRequest",
+
 	"ProxyCocoon",
+
 	"SendCocoonNotification",
+
 	"SendDocumentMetadata",
+
 	"SendTerminalProviderRequest",
+
 	"Forward::Request_Method",
+
 	"Forward::Request_Method_With_Handle",
+
 	"Hierarchy::Request",
+
 	"Resolve::Fn",
+
 	"FallbackMethod",
+
 	"DispatchSideCarRequest",
 ];

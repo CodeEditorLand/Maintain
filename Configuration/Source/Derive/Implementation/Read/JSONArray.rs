@@ -16,6 +16,7 @@ pub(crate) fn Fn<T:serde::de::DeserializeOwned>(
 
 	Marker:&str,
 ) -> Result<Vec<T>, String> {
+
 	let Start = Text
 		.find(Marker)
 		.ok_or_else(|| format!("implementation: missing `{Marker}`"))?;

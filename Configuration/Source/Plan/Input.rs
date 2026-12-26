@@ -11,6 +11,7 @@
 /// One input the resolution read.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct Struct {
+
 	/// The input's key, pinned to the plan file's `ID` spelling.
 	#[serde(rename = "Id")]
 	pub ID:String,

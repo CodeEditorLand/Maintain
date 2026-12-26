@@ -12,6 +12,7 @@
 /// One generated handler registry row.
 #[derive(Deserialize)]
 pub(crate) struct Struct {
+
 	/// The handler function name.
 	pub(crate) FunctionName:String,
 

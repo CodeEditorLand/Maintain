@@ -3,6 +3,7 @@
 /// Run one child command in the Rest directory with the profile environment,
 /// refusing a non-zero exit by name.
 pub(crate) fn Fn(Context:&Context, Args:&[&str]) -> Result<(), String> {
+
 	let Directory = Context.Root.join("Element/Rest");
 
 	let Pairs:Vec<(&str, &str)> = Context
@@ -15,8 +16,11 @@ pub(crate) fn Fn(Context:&Context, Args:&[&str]) -> Result<(), String> {
 
 	let Code = crate::Runtime::Command::Stream::Fn(
 		&Context.Rest,
+
 		Args,
+
 		&Directory,
+
 		&Pairs,
 	)
 	.map_err(|Cause| format!("{Command} could not run: {Cause}"))?;
@@ -53,4 +57,5 @@ use crate::Build::Driver::{
 	},
 	Procedure::{Handler::Type as Handler, Outcome::Struct as Outcome},
 };
+
 use self::Fn as Run_Rest;

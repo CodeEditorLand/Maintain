@@ -14,10 +14,12 @@
 
 /// Print one warning message in yellow.
 pub fn Fn(Message:&str) {
+
 	Report::Warn("run", Word::Warn, &format!("{}", Message.yellow()));
 }
 
 use colored::Colorize;
+
 use Evidential::Record::Word::Enum::Enum as Word;
 
 use crate::Runtime::Report;

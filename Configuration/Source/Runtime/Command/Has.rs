@@ -20,5 +20,6 @@
 
 /// Report whether a file named `Program` is on the search path.
 pub fn Fn(Program:&str) -> bool {
+
 	crate::Runtime::Command::Resolve::Path::Fn(Program).is_some()
 }

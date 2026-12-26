@@ -2,6 +2,7 @@
 
 /// Copy every file whose bytes differ, and report how many moved.
 pub(crate) fn Fn(Plan:&Struct) -> Type<usize> {
+
 	let Differing:Vec<usize> = (0..Plan.Files.len())
 		.filter(|Index| !Plan.Files[*Index].Same)
 		.collect();

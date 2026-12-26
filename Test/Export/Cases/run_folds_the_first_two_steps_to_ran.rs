@@ -4,12 +4,15 @@
 /// commands and gates.
 #[test]
 fn Fn() {
+
 	let Plan:Vec<Store::Workflow::Step::Type> =
 		crate::Support::Planned::Fn().into_iter().take(2).collect();
 
 	assert_eq!(
 		Plan.iter().map(|Each| Each.ID.as_str()).collect::<Vec<_>>(),
+
 		vec!["Procedure/Export/resolve", "Procedure/Export/derive"],
+
 		"the plan holds the first two steps"
 	);
 
@@ -21,7 +24,9 @@ fn Fn() {
 
 	assert_eq!(
 		Steps.iter().map(|Each| Each.ID.as_str()).collect::<Vec<_>>(),
+
 		vec!["Procedure/Export/resolve", "Procedure/Export/derive"],
+
 		"the fold keeps the plan order"
 	);
 
@@ -34,9 +39,11 @@ fn Fn() {
 
 	assert_eq!(
 		Resolve.Digest,
+
 		Projective::File::Digest_Of::Fn(
 			"Desktop|CommandRelay,Window,DocumentService|"
 		),
+
 		"resolve digests the constraint row"
 	);
 
@@ -44,7 +51,9 @@ fn Fn() {
 
 	assert!(
 		Resolve.Digest.chars().all(|Char| Char.is_ascii_hexdigit()),
+
 		"resolve digest `{}` is hex",
+
 		Resolve.Digest
 	);
 
@@ -61,7 +70,9 @@ fn Fn() {
 
 	assert_eq!(
 		Derive.Digest,
+
 		Projective::File::Digest_Of::Fn("Desktop+Sky|Desktop"),
+
 		"derive digests the selection row"
 	);
 
@@ -69,7 +80,9 @@ fn Fn() {
 
 	assert!(
 		Derive.Digest.chars().all(|Char| Char.is_ascii_hexdigit()),
+
 		"derive digest `{}` is hex",
+
 		Derive.Digest
 	);
 

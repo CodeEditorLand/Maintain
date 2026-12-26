@@ -12,6 +12,7 @@ pub(crate) fn Fn(
 
 	Dest:&std::path::Path,
 ) -> std::io::Result<()> {
+
 	let Metadata = std::fs::symlink_metadata(Source)?;
 
 	// A stale symlink at the destination is removed first: `create_dir_all`
@@ -44,8 +45,10 @@ pub(crate) fn Fn(
 
 	if let (Ok(Src), Ok(Dst)) =
 		(std::fs::metadata(Source), std::fs::metadata(Dest))
+
 	{
 		if Src.len() == Dst.len() && Src.modified().ok() == Dst.modified().ok()
+
 		{
 			return Ok(());
 		}
@@ -60,10 +63,13 @@ use std::{
 };
 
 use serde::Serialize;
+
 use serde_json::Value;
+
 use Compositional::Build::Build::Struct as Build;
 
 use self::Fn as Copy_Or_Replace;
+
 use crate::Build::Transaction::Mountain::{
 	Pipeline::{
 		Emit_Route_Features::Fn as Emit_Route_Features,

@@ -21,10 +21,12 @@ pub(crate) fn Fn(
 
 	Depth:u32,
 ) -> Result<(), String> {
+
 	match Depth > 32 {
 		true => {
 			return Err(format!(
 				"the mechanism graph does not terminate at {}",
+
 				Name
 			));
 		},
@@ -35,13 +37,16 @@ pub(crate) fn Fn(
 	let Dependencies = match crate::Feature::Contract::Graph::Const
 		.iter()
 		.find(|Each| Each.0 == Name)
+
 	{
 		Some(It) => It.1,
 
 		None => {
 			return Err(format!(
 				"unknown mechanism `{}`; known mechanisms are {}",
+
 				Name,
+
 				crate::Feature::Contract::Known::Fn().join(", ")
 			));
 		},

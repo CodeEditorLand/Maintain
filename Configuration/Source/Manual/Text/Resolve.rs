@@ -15,6 +15,7 @@ pub fn Fn(
 
 	Name:&str,
 ) -> Result<String, String> {
+
 	let mut Out = String::with_capacity(Source.len());
 
 	let mut Rest = Source;

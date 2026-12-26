@@ -26,6 +26,7 @@ pub fn Fn(
 
 	Actual_SourceSHA256:Option<&str>,
 ) -> Result<(), String> {
+
 	if Module != Actual_Module {
 		return Err(format!(
 			"{ID}: module `{Module}` differs from fact `{Actual_Module}`"
@@ -35,6 +36,7 @@ pub fn Fn(
 	if Line != Actual_Line {
 		return Err(format!(
 			"{ID}: line {:?} differs from fact {:?}",
+
 			Line, Actual_Line
 		));
 	}

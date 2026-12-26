@@ -17,6 +17,7 @@ pub(crate) fn Fn(
 
 	Scope:&Scope,
 ) -> Result<Expression, Refusal> {
+
 	let Intrinsic = match Method {
 		"max" => {
 			crate::Derive::Editor::Project::Expression::Intrinsic::Enum::Max

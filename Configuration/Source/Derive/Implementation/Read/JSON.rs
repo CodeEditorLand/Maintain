@@ -15,6 +15,7 @@ pub(crate) fn Fn<T:serde::de::DeserializeOwned>(
 
 	Relative:&str,
 ) -> Result<Vec<T>, String> {
+
 	serde_json::from_str(&Read(LandRoot, Relative)?)
 		.map_err(|Why| format!("implementation: {Relative}: {Why}"))
 }

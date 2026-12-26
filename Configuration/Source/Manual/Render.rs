@@ -15,13 +15,18 @@ use crate::Manual::{
 
 /// Render the master index.
 pub fn Index(Catalog:&Catalog) -> Result<String, String> {
+
 	let Title = "Land Build Manual";
 
 	let Icon = Icon_Image(
 		Catalog,
+
 		"default",
+
 		"Assets/Icons",
+
 		"Land build manual",
+
 		128,
 	);
 
@@ -73,31 +78,43 @@ pub fn Index(Catalog:&Catalog) -> Result<String, String> {
 
 	let Dimensions = Block(Table(
 		&["Dimension", "Selection", "What it controls"],
+
 		vec![
 			vec![
 				String::from("**Profile**"),
+
 				Code("--Profile <name>"),
+
 				String::from(
 					"Route record: preset, `LandRoute`, `Variant`, `Pack`, `Boot`, `Product`, Cargo profile, Cargo features and environment.",
 				),
 			],
+
 			vec![
 				String::from("**Shell**"),
+
 				Code("--Variant <name>"),
+
 				String::from(
 					"Shell page, workbench entry, shell flags, `Pack` and `Boot`, and the default flavor list.",
 				),
 			],
+
 			vec![
 				String::from("**Flavor**"),
+
 				Code("--Flavor <name>"),
+
 				String::from(
 					"`.env.Land.<name>` overlay: tier routing, `ProductFlavor`, and pack/boot defaults.",
 				),
 			],
+
 			vec![
 				String::from("**Icon**"),
+
 				String::from("resolved from the selection"),
+
 				String::from(
 					"One icon set per build identity: Default, RustOnly, NodeFirst, Full, Bundled or Embedded.",
 				),
@@ -177,14 +194,22 @@ pub fn Index(Catalog:&Catalog) -> Result<String, String> {
 		Icon_Rows.push(vec![
 			Icon_Image(
 				Catalog,
+
 				&Icon.Key,
+
 				"Assets/Icons",
+
 				&format!("{} icon", Icon.Label),
+
 				32,
 			),
+
 			Code(&Icon.Key),
+
 			Icon.Label.clone(),
+
 			Code(&Icon.Accent),
+
 			Link("icon.png", &format!("Assets/Icons/{}/icon.png", Icon.Key)),
 		]);
 	}
@@ -214,6 +239,7 @@ pub fn Index(Catalog:&Catalog) -> Result<String, String> {
 
 	Values.insert(
 		String::from("ProfilesLink"),
+
 		String::from("- [Profile index](Profiles/README.md)"),
 	);
 
@@ -223,16 +249,26 @@ pub fn Index(Catalog:&Catalog) -> Result<String, String> {
 		Profile_Rows.push(vec![
 			Icon_Image(
 				Catalog,
+
 				&Profile.IconKey,
+
 				"Assets/Icons",
+
 				&format!("{} icon", Profile.Name),
+
 				28,
 			),
+
 			Profile_Link("", &Profile.Name),
+
 			Code_Or_Dash(&Profile.Preset),
+
 			Code_Or_Dash(&Profile.Variant),
+
 			Join_Flavor_Plain(&Profile.DefaultFlavor),
+
 			Icon_Label(Catalog, &Profile.IconKey),
+
 			Code_Or_Dash(&Profile.CargoProfile),
 		]);
 	}
@@ -240,13 +276,20 @@ pub fn Index(Catalog:&Catalog) -> Result<String, String> {
 	let Profiles_Table = Block(Table(
 		&[
 			"",
+
 			"Profile",
+
 			"Preset",
+
 			"Shell variant",
+
 			"Shell default flavor",
+
 			"Icon",
+
 			"Cargo",
 		],
+
 		Profile_Rows,
 	));
 
@@ -264,6 +307,7 @@ pub fn Index(Catalog:&Catalog) -> Result<String, String> {
 
 	Values.insert(
 		String::from("FlavorsLink"),
+
 		String::from("- [Flavor index](Flavors/README.md)"),
 	);
 
@@ -273,19 +317,28 @@ pub fn Index(Catalog:&Catalog) -> Result<String, String> {
 		Flavor_Rows.push(vec![
 			Icon_Image(
 				Catalog,
+
 				&Flavor.IconKey,
+
 				"Assets/Icons",
+
 				&format!("{} icon", Flavor.Name),
+
 				28,
 			),
+
 			Flavor_Link("", &Flavor.Name),
+
 			Flavor
 				.Overlay
 				.as_deref()
 				.map(Code)
 				.unwrap_or_else(|| String::from("—")),
+
 			Flavor.Summary.clone(),
+
 			Flavor.DefaultForShells.len().to_string(),
+
 			Flavor.Profiles.len().to_string(),
 		]);
 	}
@@ -293,12 +346,18 @@ pub fn Index(Catalog:&Catalog) -> Result<String, String> {
 	let Flavors_Table = Block(Table(
 		&[
 			"",
+
 			"Flavor",
+
 			"Overlay",
+
 			"Role",
+
 			"Default shells",
+
 			"Default profiles",
 		],
+
 		Flavor_Rows,
 	));
 
@@ -316,6 +375,7 @@ pub fn Index(Catalog:&Catalog) -> Result<String, String> {
 
 	Values.insert(
 		String::from("ShellsLink"),
+
 		String::from("- [Shell index](Shells/README.md)"),
 	);
 
@@ -325,19 +385,30 @@ pub fn Index(Catalog:&Catalog) -> Result<String, String> {
 		Shell_Rows.push(vec![
 			Icon_Image(
 				Catalog,
+
 				&Shell.IconKey,
+
 				"Assets/Icons",
+
 				&format!("{} icon", Shell.Name),
+
 				28,
 			),
+
 			Shell_Link("", &Shell.Name),
+
 			Join_Flavor_Plain(&Shell.DefaultFlavor),
+
 			Code_Or_Dash(&Shell.WorkbenchEntry),
+
 			format!(
 				"`{}` / `{}`",
+
 				Shell.Pack,
+
 				if Shell.Boot { "true" } else { "false" }
 			),
+
 			Shell.Profiles.len().to_string(),
 		]);
 	}
@@ -345,12 +416,18 @@ pub fn Index(Catalog:&Catalog) -> Result<String, String> {
 	let Shells_Table = Block(Table(
 		&[
 			"",
+
 			"Shell",
+
 			"Default flavor",
+
 			"Workbench entry",
+
 			"Pack / Boot",
+
 			"Profiles",
 		],
+
 		Shell_Rows,
 	));
 
@@ -368,6 +445,7 @@ pub fn Index(Catalog:&Catalog) -> Result<String, String> {
 
 	Values.insert(
 		String::from("PresetsLink"),
+
 		String::from("- [Route preset reference](Presets.md)"),
 	);
 
@@ -376,11 +454,17 @@ pub fn Index(Catalog:&Catalog) -> Result<String, String> {
 	for Preset in &Catalog.Presets {
 		Preset_Rows.push(vec![
 			Code(&Preset.Name),
+
 			Code(&Preset.Dimensions.Shell),
+
 			Code(&Preset.Dimensions.Workbench),
+
 			Code(&Preset.Dimensions.ExtensionHost),
+
 			Code(&Preset.Dimensions.Transport),
+
 			Code(&Preset.Dimensions.Compile),
+
 			Join_Profile_Links("", &Preset.Profiles),
 		]);
 	}
@@ -388,13 +472,20 @@ pub fn Index(Catalog:&Catalog) -> Result<String, String> {
 	let Presets_Table = Block(Table(
 		&[
 			"Preset",
+
 			"Shell",
+
 			"Workbench",
+
 			"Extension host",
+
 			"Transport",
+
 			"Compile",
+
 			"Profiles",
 		],
+
 		Preset_Rows,
 	));
 
@@ -410,14 +501,22 @@ pub fn Index(Catalog:&Catalog) -> Result<String, String> {
 
 	Values.insert(
 		String::from("PackagedLayout"),
+
 		Block(Code_Block(&[
 			"built/",
+
 			"  <host>/",
+
 			"    <Variant>/",
+
 			"      <Flavor>/",
+
 			"        <Profile>/",
+
 			"          app/                 # runnable root",
+
 			"          BUILD.json           # command, identity, map, counts, hashes",
+
 			"          SHA256SUMS.txt",
 		])),
 	);
@@ -434,12 +533,18 @@ pub fn Index(Catalog:&Catalog) -> Result<String, String> {
 
 	Values.insert(
 		String::from("Tables"),
+
 		[
 			Dimensions,
+
 			Icon_Legend,
+
 			Profiles_Table,
+
 			Flavors_Table,
+
 			Shells_Table,
+
 			Presets_Table,
 		]
 		.join("\n\n"),
@@ -450,6 +555,7 @@ pub fn Index(Catalog:&Catalog) -> Result<String, String> {
 
 /// Render the profile index.
 pub fn Profiles(Catalog:&Catalog) -> Result<String, String> {
+
 	let Title = "Build profiles";
 
 	let Icon =
@@ -477,6 +583,7 @@ pub fn Profiles(Catalog:&Catalog) -> Result<String, String> {
 
 	Values.insert(
 		String::from("Summary"),
+
 		format!("All {} reachable route profiles.", Catalog.Profiles.len()),
 	);
 
@@ -486,16 +593,26 @@ pub fn Profiles(Catalog:&Catalog) -> Result<String, String> {
 		Rows.push(vec![
 			Icon_Image(
 				Catalog,
+
 				&Profile.IconKey,
+
 				"../Assets/Icons",
+
 				&format!("{} icon", Profile.Name),
+
 				28,
 			),
+
 			Profile_Link("../", &Profile.Name),
+
 			Code_Or_Dash(&Profile.Preset),
+
 			Code_Or_Dash(&Profile.Variant),
+
 			Join_Flavor_Plain(&Profile.DefaultFlavor),
+
 			Icon_Label(Catalog, &Profile.IconKey),
+
 			Code_Or_Dash(&Profile.CargoProfile),
 		]);
 	}
@@ -503,13 +620,20 @@ pub fn Profiles(Catalog:&Catalog) -> Result<String, String> {
 	let Profiles_Table = Block(Table(
 		&[
 			"",
+
 			"Profile",
+
 			"Preset",
+
 			"Shell variant",
+
 			"Shell default flavor",
+
 			"Icon",
+
 			"Cargo",
 		],
+
 		Rows,
 	));
 
@@ -524,13 +648,18 @@ pub fn Profiles(Catalog:&Catalog) -> Result<String, String> {
 
 /// Render one profile page.
 pub fn Profile(Catalog:&Catalog, Profile:&Profile) -> Result<String, String> {
+
 	let Title = format!("`{}` build profile", Profile.Name);
 
 	let Icon = Icon_Image(
 		Catalog,
+
 		&Profile.IconKey,
+
 		"../Assets/Icons",
+
 		&format!("{} icon", Profile.Name),
+
 		128,
 	);
 
@@ -538,10 +667,15 @@ pub fn Profile(Catalog:&Catalog, Profile:&Profile) -> Result<String, String> {
 
 	let Lead = format!(
 		"**Profile:** `{}` · **Preset:** {} · **Shell variant:** {} · **Shell default flavor:** {} · **Icon:** {}",
+
 		Profile.Name,
+
 		Preset_Link("../", &Profile.Preset),
+
 		Shell_Link("../", &Profile.Variant),
+
 		Join_Flavor_Links("../", &Profile.DefaultFlavor),
+
 		Icon_Label(Catalog, &Profile.IconKey)
 	);
 
@@ -567,37 +701,61 @@ pub fn Profile(Catalog:&Catalog, Profile:&Profile) -> Result<String, String> {
 
 	for (Key, Value) in [
 		("Profile", Profile.Name.clone()),
+
 		("ProfileCode", Code(&Profile.Name)),
+
 		("Preset", Profile.Preset.clone()),
+
 		("PresetCode", Code(&Profile.Preset)),
+
 		("PresetLink", Preset_Link("../", &Profile.Preset)),
+
 		("Variant", Profile.Variant.clone()),
+
 		("VariantCode", Code(&Profile.Variant)),
+
 		("ShellLink", Shell_Link("../", &Profile.Variant)),
+
 		("IconKey", Profile.IconKey.clone()),
+
 		("IconLabel", Icon_Label(Catalog, &Profile.IconKey)),
+
 		("DefaultFlavor", Join_Flavor_Plain(&Profile.DefaultFlavor)),
+
 		(
 			"DefaultFlavorLinks",
+
 			Join_Flavor_Links("../", &Profile.DefaultFlavor),
 		),
+
 		("CargoProfile", Profile.CargoProfile.clone()),
+
 		("CargoProfileCode", Code_Or_Dash(&Profile.CargoProfile)),
+
 		("CargoFeatures", Join_Features(&Profile.Features)),
+
 		("LandRoute", Profile.LandRoute.clone()),
+
 		("LandRouteCode", Code_Or_Dash(&Profile.LandRoute)),
+
 		("Product", Profile.Rest.clone()),
+
 		("ProductCode", Code_Or_Dash(&Profile.Rest)),
+
 		("Pack", Profile.Pack.clone()),
+
 		("PackCode", Code_Or_Dash(&Profile.Pack)),
+
 		(
 			"Boot",
+
 			if Profile.Boot {
 				String::from("true")
 			} else {
 				String::from("false")
 			},
 		),
+
 		("BootCode", Code(if Profile.Boot { "true" } else { "false" })),
 	] {
 		Values.insert(Key.to_string(), Value);
@@ -605,42 +763,62 @@ pub fn Profile(Catalog:&Catalog, Profile:&Profile) -> Result<String, String> {
 
 	let At_A_Glance = Block(Table(
 		&["Property", "Value"],
+
 		vec![
 			vec![String::from("Profile"), Code(&Profile.Name)],
+
 			vec![
 				String::from("Route preset"),
+
 				Preset_Link("../", &Profile.Preset),
 			],
+
 			vec![String::from("LandRoute"), Code_Or_Dash(&Profile.LandRoute)],
+
 			vec![
 				String::from("Shell variant"),
+
 				Shell_Link("../", &Profile.Variant),
 			],
+
 			vec![
 				String::from("Shell default flavor (via --Variant)"),
+
 				Join_Flavor_Links("../", &Profile.DefaultFlavor),
 			],
+
 			vec![
 				String::from("Icon variant"),
+
 				format!(
 					"{} (`{}`)",
+
 					Icon_Label(Catalog, &Profile.IconKey),
+
 					Profile.IconKey
 				),
 			],
+
 			vec![
 				String::from("Cargo profile"),
+
 				Code_Or_Dash(&Profile.CargoProfile),
 			],
+
 			vec![
 				String::from("Cargo features"),
+
 				Join_Features(&Profile.Features),
 			],
+
 			vec![String::from("Pack"), Code_Or_Dash(&Profile.Pack)],
+
 			vec![
 				String::from("Boot"),
+
 				Code(if Profile.Boot { "true" } else { "false" }),
 			],
+
 			vec![String::from("Rest product"), Code_Or_Dash(&Profile.Rest)],
 		],
 	));
@@ -649,11 +827,13 @@ pub fn Profile(Catalog:&Catalog, Profile:&Profile) -> Result<String, String> {
 
 	let Routing_Tiers = Block(Environment_Table(
 		&Profile.Environment,
+
 		&Tier_Keys(&Profile.Environment),
 	));
 
 	let Build_Switches = Block(Environment_Table(
 		&Profile.Environment,
+
 		&Build_Switch_Keys(&Profile.Environment),
 	));
 
@@ -667,29 +847,42 @@ pub fn Profile(Catalog:&Catalog, Profile:&Profile) -> Result<String, String> {
 
 	Values.insert(
 		String::from("Tables"),
+
 		[At_A_Glance, Dimensions, Routing_Tiers, Build_Switches].join("\n\n"),
 	);
 
 	Values.insert(
 		String::from("OperatingConditions"),
+
 		Describe_Profile(Catalog, Profile).join("\n\n"),
 	);
 
 	Values.insert(
 		String::from("BuildCommands"),
+
 		Block(Code_Block_Owned(vec![
 			String::from("# Full route-profile build"),
+
 			format!("Maintain Build --Profile {}", Profile.Name),
+
 			String::new(),
+
 			String::from("# Inspect the resolved route without building"),
+
 			format!("Maintain Build ShowProfile {}", Profile.Name),
+
 			String::new(),
+
 			String::from(
 				"# Cargo-only build alias (Rust target only; no Tauri packaging)",
 			),
+
 			format!("cargo land-{}", Profile.Name),
+
 			String::new(),
+
 			String::from("# Cargo-only check alias"),
+
 			format!("cargo land-check-{}", Profile.Name),
 		])),
 	);
@@ -698,11 +891,16 @@ pub fn Profile(Catalog:&Catalog, Profile:&Profile) -> Result<String, String> {
 
 	let mut Related:Vec<String> = vec![
 		String::from("- [Build manual index](../README.md)"),
+
 		String::from("- [All build profiles](README.md)"),
+
 		String::from("- [Route presets](../Presets.md)"),
+
 		format!(
 			"- [Shell: {}](../Shells/{}.md)",
+
 			Profile.Variant,
+
 			Paths::Shell_Slug(&Profile.Variant)
 		),
 	];
@@ -728,6 +926,7 @@ pub fn Profile(Catalog:&Catalog, Profile:&Profile) -> Result<String, String> {
 
 /// Render the flavor index.
 pub fn Flavors(Catalog:&Catalog) -> Result<String, String> {
+
 	let Title = "Flavors";
 
 	let Icon = Icon_Image(Catalog, "default", "../Assets/Icons", "Flavors", 96);
@@ -746,6 +945,7 @@ pub fn Flavors(Catalog:&Catalog) -> Result<String, String> {
 
 	Values.insert(
 		String::from("Summary"),
+
 		format!("All {} flavor entries.", Catalog.Flavors.len()),
 	);
 
@@ -755,19 +955,28 @@ pub fn Flavors(Catalog:&Catalog) -> Result<String, String> {
 		Rows.push(vec![
 			Icon_Image(
 				Catalog,
+
 				&Flavor.IconKey,
+
 				"../Assets/Icons",
+
 				&format!("{} icon", Flavor.Name),
+
 				28,
 			),
+
 			Flavor_Link("../", &Flavor.Name),
+
 			Flavor
 				.Overlay
 				.as_deref()
 				.map(Code)
 				.unwrap_or_else(|| String::from("—")),
+
 			Flavor.Summary.clone(),
+
 			Flavor.DefaultForShells.len().to_string(),
+
 			Flavor.Profiles.len().to_string(),
 		]);
 	}
@@ -775,12 +984,18 @@ pub fn Flavors(Catalog:&Catalog) -> Result<String, String> {
 	let Flavors_Table = Block(Table(
 		&[
 			"",
+
 			"Flavor",
+
 			"Overlay",
+
 			"Role",
+
 			"Default shells",
+
 			"Default profiles",
 		],
+
 		Rows,
 	));
 
@@ -795,13 +1010,18 @@ pub fn Flavors(Catalog:&Catalog) -> Result<String, String> {
 
 /// Render one flavor page.
 pub fn Flavor(Catalog:&Catalog, Flavor:&Flavor) -> Result<String, String> {
+
 	let Title = format!("`{}` flavor", Flavor.Name);
 
 	let Icon = Icon_Image(
 		Catalog,
+
 		&Flavor.IconKey,
+
 		"../Assets/Icons",
+
 		&format!("{} icon", Flavor.Name),
+
 		128,
 	);
 
@@ -815,8 +1035,11 @@ pub fn Flavor(Catalog:&Catalog, Flavor:&Flavor) -> Result<String, String> {
 
 	let Lead = format!(
 		"**Overlay:** {} · **Icon:** {} · **Default for shells:** {}",
+
 		Overlay,
+
 		Icon_Label(Catalog, &Flavor.IconKey),
+
 		Join_Shell_Links("../", &Flavor.DefaultForShells)
 	);
 
@@ -826,13 +1049,21 @@ pub fn Flavor(Catalog:&Catalog, Flavor:&Flavor) -> Result<String, String> {
 
 	for (Key, Value) in [
 		("Flavor", Flavor.Name.clone()),
+
 		("FlavorCode", Code(&Flavor.Name)),
+
 		("Overlay", Overlay),
+
 		("OverlayFile", Flavor.Overlay.clone().unwrap_or_default()),
+
 		("IconKey", Flavor.IconKey.clone()),
+
 		("IconLabel", Icon_Label(Catalog, &Flavor.IconKey)),
+
 		("DefaultShells", Join_Shell_Links("../", &Flavor.DefaultForShells)),
+
 		("DefaultShellsCount", Flavor.DefaultForShells.len().to_string()),
+
 		("ProfilesCount", Flavor.Profiles.len().to_string()),
 	] {
 		Values.insert(Key.to_string(), Value);
@@ -854,6 +1085,7 @@ pub fn Flavor(Catalog:&Catalog, Flavor:&Flavor) -> Result<String, String> {
 
 	let Routing_Tiers = Block(Environment_Table(
 		&Flavor.Environment,
+
 		&Tier_Keys(&Flavor.Environment),
 	));
 
@@ -863,6 +1095,7 @@ pub fn Flavor(Catalog:&Catalog, Flavor:&Flavor) -> Result<String, String> {
 
 	Values.insert(
 		String::from("Tables"),
+
 		format!("{Overlay_Values}\n\n{Routing_Tiers}"),
 	);
 
@@ -870,11 +1103,16 @@ pub fn Flavor(Catalog:&Catalog, Flavor:&Flavor) -> Result<String, String> {
 		(
 			Block(Code_Block(&[
 				"# No explicit flavor",
+
 				"Maintain Build --Variant Browser",
+
 				"",
+
 				"# Profile-only build: the shell's default flavor list applies",
+
 				"Maintain Build --Profile web-browser",
 			])),
+
 			String::from(
 				"`Default` is not a flag. Omit `--Flavor`, or choose a shell whose default flavor list is empty. The shell pages list which shells default to no overlay.",
 			),
@@ -884,10 +1122,15 @@ pub fn Flavor(Catalog:&Catalog, Flavor:&Flavor) -> Result<String, String> {
 
 		let Commands = Block(Code_Block_Owned(vec![
 			format!("Maintain Build --Flavor {Name}"),
+
 			format!("Maintain Build --Variant Mountain --Flavor {Name}"),
+
 			format!("Maintain Build --Variant Electron --Flavor {Name}"),
+
 			String::new(),
+
 			String::from("# Combine a tier flavor with Bundled"),
+
 			String::from(
 				"Maintain Build --Variant Bundled/Workbench --Flavor Full+Bundled",
 			),
@@ -922,7 +1165,9 @@ pub fn Flavor(Catalog:&Catalog, Flavor:&Flavor) -> Result<String, String> {
 				.map(|Shell| {
 					format!(
 						"- [{}](../Shells/{}.md)",
+
 						Shell,
+
 						Paths::Shell_Slug(Shell)
 					)
 				})
@@ -952,9 +1197,13 @@ pub fn Flavor(Catalog:&Catalog, Flavor:&Flavor) -> Result<String, String> {
 
 	let mut Related:Vec<String> = vec![
 		String::from("- [Build manual index](../README.md)"),
+
 		String::from("- [All flavors](README.md)"),
+
 		String::from("- [All build profiles](../Profiles/README.md)"),
+
 		String::from("- [All shell variants](../Shells/README.md)"),
+
 		String::new(),
 	];
 
@@ -967,6 +1216,7 @@ pub fn Flavor(Catalog:&Catalog, Flavor:&Flavor) -> Result<String, String> {
 
 /// Render the shell index.
 pub fn Shells(Catalog:&Catalog) -> Result<String, String> {
+
 	let Title = "Shell variants";
 
 	let Icon =
@@ -986,6 +1236,7 @@ pub fn Shells(Catalog:&Catalog) -> Result<String, String> {
 
 	Values.insert(
 		String::from("Summary"),
+
 		format!("All {} shell variants.", Catalog.Shells.len()),
 	);
 
@@ -995,19 +1246,30 @@ pub fn Shells(Catalog:&Catalog) -> Result<String, String> {
 		Rows.push(vec![
 			Icon_Image(
 				Catalog,
+
 				&Shell.IconKey,
+
 				"../Assets/Icons",
+
 				&format!("{} icon", Shell.Name),
+
 				28,
 			),
+
 			Shell_Link("../", &Shell.Name),
+
 			Join_Flavor_Plain(&Shell.DefaultFlavor),
+
 			Code_Or_Dash(&Shell.WorkbenchEntry),
+
 			format!(
 				"`{}` / `{}`",
+
 				Shell.Pack,
+
 				if Shell.Boot { "true" } else { "false" }
 			),
+
 			Shell.Profiles.len().to_string(),
 		]);
 	}
@@ -1015,12 +1277,18 @@ pub fn Shells(Catalog:&Catalog) -> Result<String, String> {
 	let Shells_Table = Block(Table(
 		&[
 			"",
+
 			"Shell",
+
 			"Default flavor",
+
 			"Workbench entry",
+
 			"Pack / Boot",
+
 			"Profiles",
 		],
+
 		Rows,
 	));
 
@@ -1035,13 +1303,18 @@ pub fn Shells(Catalog:&Catalog) -> Result<String, String> {
 
 /// Render one shell page.
 pub fn Shell(Catalog:&Catalog, Shell:&Shell) -> Result<String, String> {
+
 	let Title = format!("`{}` shell", Shell.Name);
 
 	let Icon = Icon_Image(
 		Catalog,
+
 		&Shell.IconKey,
+
 		"../Assets/Icons",
+
 		&format!("{} icon", Shell.Name),
+
 		128,
 	);
 
@@ -1049,9 +1322,13 @@ pub fn Shell(Catalog:&Catalog, Shell:&Shell) -> Result<String, String> {
 
 	let Lead = format!(
 		"**Default flavor:** {} · **Icon:** {} · **Shell page:** {} · **Workbench entry:** {}",
+
 		Join_Flavor_Links("../", &Shell.DefaultFlavor),
+
 		Icon_Label(Catalog, &Shell.IconKey),
+
 		Code_Or_Dash(&Shell.ShellPage),
+
 		Code_Or_Dash(&Shell.WorkbenchEntry)
 	);
 
@@ -1061,30 +1338,49 @@ pub fn Shell(Catalog:&Catalog, Shell:&Shell) -> Result<String, String> {
 
 	for (Key, Value) in [
 		("Shell", Shell.Name.clone()),
+
 		("ShellCode", Code(&Shell.Name)),
+
 		("Slug", Shell.Slug.clone()),
+
 		("SlugCode", Code(&Shell.Slug)),
+
 		("IconKey", Shell.IconKey.clone()),
+
 		("IconLabel", Icon_Label(Catalog, &Shell.IconKey)),
+
 		("DefaultFlavor", Join_Flavor_Plain(&Shell.DefaultFlavor)),
+
 		("DefaultFlavorLinks", Join_Flavor_Links("../", &Shell.DefaultFlavor)),
+
 		("ShellPage", Shell.ShellPage.clone()),
+
 		("ShellPageCode", Code_Or_Dash(&Shell.ShellPage)),
+
 		("WorkbenchEntry", Shell.WorkbenchEntry.clone()),
+
 		("WorkbenchEntryCode", Code_Or_Dash(&Shell.WorkbenchEntry)),
+
 		("Pack", Shell.Pack.clone()),
+
 		("PackCode", Code_Or_Dash(&Shell.Pack)),
+
 		(
 			"Boot",
+
 			if Shell.Boot {
 				String::from("true")
 			} else {
 				String::from("false")
 			},
 		),
+
 		("BootCode", Code(if Shell.Boot { "true" } else { "false" })),
+
 		("LandRoute", Shell.LandRoute.clone()),
+
 		("LandRouteCode", Code_Or_Dash(&Shell.LandRoute)),
+
 		("ProfilesCount", Shell.Profiles.len().to_string()),
 	] {
 		Values.insert(Key.to_string(), Value);
@@ -1092,37 +1388,53 @@ pub fn Shell(Catalog:&Catalog, Shell:&Shell) -> Result<String, String> {
 
 	let At_A_Glance = Block(Table(
 		&["Property", "Value"],
+
 		vec![
 			vec![String::from("Shell"), Code(&Shell.Name)],
+
 			vec![String::from("Slug"), Code(&Shell.Slug)],
+
 			vec![
 				String::from("Default flavor"),
+
 				Join_Flavor_Links("../", &Shell.DefaultFlavor),
 			],
+
 			vec![
 				String::from("Icon variant"),
+
 				format!(
 					"{} (`{}`)",
+
 					Icon_Label(Catalog, &Shell.IconKey),
+
 					Shell.IconKey
 				),
 			],
+
 			vec![String::from("Shell page"), Code_Or_Dash(&Shell.ShellPage)],
+
 			vec![
 				String::from("Workbench entry"),
+
 				Code_Or_Dash(&Shell.WorkbenchEntry),
 			],
+
 			vec![String::from("Pack"), Code_Or_Dash(&Shell.Pack)],
+
 			vec![
 				String::from("Boot"),
+
 				Code(if Shell.Boot { "true" } else { "false" }),
 			],
+
 			vec![String::from("LandRoute"), Code_Or_Dash(&Shell.LandRoute)],
 		],
 	));
 
 	let Routing_Tiers = Block(Environment_Table(
 		&Shell.Environment,
+
 		&Tier_Keys(&Shell.Environment),
 	));
 
@@ -1132,31 +1444,42 @@ pub fn Shell(Catalog:&Catalog, Shell:&Shell) -> Result<String, String> {
 
 	Values.insert(
 		String::from("Tables"),
+
 		format!("{At_A_Glance}\n\n{Routing_Tiers}"),
 	);
 
 	Values.insert(
 		String::from("OperatingBehavior"),
+
 		Describe_Shell(Shell).join("\n\n"),
 	);
 
 	Values.insert(
 		String::from("BuildCommands"),
+
 		Block(Code_Block_Owned(vec![
 			format!("Maintain Build --Variant {}", Shell.Name),
+
 			format!(
 				"Maintain Build --Variant {} --Flavor RustOnly",
+
 				Shell.Name
 			),
+
 			format!(
 				"Maintain Build --Variant {} --Flavor NodeFirst",
+
 				Shell.Name
 			),
+
 			format!("Maintain Build --Variant {} --Flavor Full", Shell.Name),
+
 			format!(
 				"Maintain Build --Variant {} --Flavor Full+Bundled",
+
 				Shell.Name
 			),
+
 			String::from("Maintain Build --Profile debug-mountain"),
 		])),
 	);
@@ -1181,9 +1504,13 @@ pub fn Shell(Catalog:&Catalog, Shell:&Shell) -> Result<String, String> {
 
 	let mut Related:Vec<String> = vec![
 		String::from("- [Build manual index](../README.md)"),
+
 		String::from("- [All shell variants](README.md)"),
+
 		String::from("- [All build profiles](../Profiles/README.md)"),
+
 		String::from("- [All flavors](../Flavors/README.md)"),
+
 		String::new(),
 	];
 
@@ -1196,6 +1523,7 @@ pub fn Shell(Catalog:&Catalog, Shell:&Shell) -> Result<String, String> {
 
 /// Render the route-preset reference.
 pub fn Presets(Catalog:&Catalog) -> Result<String, String> {
+
 	let Title = "Route presets";
 
 	let mut Values = Common(Title, "", "");
@@ -1212,6 +1540,7 @@ pub fn Presets(Catalog:&Catalog) -> Result<String, String> {
 
 	Values.insert(
 		String::from("Summary"),
+
 		format!("All {} route presets.", Catalog.Presets.len()),
 	);
 
@@ -1220,11 +1549,17 @@ pub fn Presets(Catalog:&Catalog) -> Result<String, String> {
 	for Preset in &Catalog.Presets {
 		Rows.push(vec![
 			Code(&Preset.Name),
+
 			Code(&Preset.Dimensions.Shell),
+
 			Code(&Preset.Dimensions.Workbench),
+
 			Code(&Preset.Dimensions.ExtensionHost),
+
 			Code(&Preset.Dimensions.Transport),
+
 			Code(&Preset.Dimensions.Compile),
+
 			Join_Profile_Links("", &Preset.Profiles),
 		]);
 	}
@@ -1232,13 +1567,20 @@ pub fn Presets(Catalog:&Catalog) -> Result<String, String> {
 	let Presets_Table = Block(Table(
 		&[
 			"Preset",
+
 			"Shell",
+
 			"Workbench",
+
 			"Extension host",
+
 			"Transport",
+
 			"Compile",
+
 			"Profiles",
 		],
+
 		Rows,
 	));
 
@@ -1248,9 +1590,13 @@ pub fn Presets(Catalog:&Catalog) -> Result<String, String> {
 
 	let mut Related:Vec<String> = vec![
 		String::from("- [Build manual index](README.md)"),
+
 		String::from("- [All build profiles](Profiles/README.md)"),
+
 		String::from("- [All flavors](Flavors/README.md)"),
+
 		String::from("- [All shell variants](Shells/README.md)"),
+
 		String::new(),
 	];
 
@@ -1262,6 +1608,7 @@ pub fn Presets(Catalog:&Catalog) -> Result<String, String> {
 }
 
 fn Common(Title:&str, Icon:&str, Nav_Prefix:&str) -> BTreeMap<String, String> {
+
 	let mut Values:BTreeMap<String, String> = BTreeMap::new();
 
 	Values.insert(String::from("Title"), Title.to_string());
@@ -1282,6 +1629,7 @@ fn Common(Title:&str, Icon:&str, Nav_Prefix:&str) -> BTreeMap<String, String> {
 }
 
 fn Block(Lines:Vec<String>) -> String {
+
 	Lines.join("\n").trim_end().to_string()
 }
 
@@ -1292,6 +1640,7 @@ fn Render_Template(
 
 	Values:BTreeMap<String, String>,
 ) -> Result<String, String> {
+
 	let Source = Catalog
 		.Templates
 		.get(Key)
@@ -1308,47 +1657,63 @@ fn Render_Template(
 }
 
 fn Nav(Prefix:&str) -> String {
+
 	format!(
 		"[Manual index]({Prefix}README.md) · [Profiles]({Prefix}Profiles/README.md) · [Flavors]({Prefix}Flavors/README.md) · [Shells]({Prefix}Shells/README.md) · [Presets]({Prefix}Presets.md)"
 	)
 }
 
 fn Related_Docs(Prefix:&str) -> Vec<String> {
+
 	let Docs = format!("{Prefix}../");
 
 	vec![
 		format!("- [Building]({Docs}GitHub/Building.md)"),
+
 		format!("- [Build matrix]({Docs}GitHub/BuildMatrix.md)"),
+
 		format!("- [Build pipeline]({Docs}GitHub/BuildPipeline.md)"),
+
 		format!(
 			"- [Environment variables]({Docs}GitHub/EnvironmentVariables.md)"
 		),
+
 		format!("- [Documentation index]({Docs}INDEX.md)"),
 	]
 }
 
 fn Dimensions_Table(Dimensions:&Dimensions) -> Vec<String> {
+
 	Table(
 		&["Dimension", "Value"],
+
 		vec![
 			vec![String::from("Shell"), Code(&Dimensions.Shell)],
+
 			vec![String::from("Workbench"), Code(&Dimensions.Workbench)],
+
 			vec![
 				String::from("Extension host"),
+
 				Code(&Dimensions.ExtensionHost),
 			],
+
 			vec![String::from("Transport"), Code(&Dimensions.Transport)],
+
 			vec![String::from("Compile"), Code(&Dimensions.Compile)],
 		],
 	)
 }
 
 fn Describe_Profile(Catalog:&Catalog, Profile:&Profile) -> Vec<String> {
+
 	let mut Parts:Vec<String> = Vec::new();
 
 	Parts.push(format!(
 		"This profile selects the **{}** preset: {}.",
+
 		Profile.Preset,
+
 		Describe_Dimensions(&Profile.Dimensions)
 	));
 
@@ -1406,6 +1771,7 @@ fn Describe_Profile(Catalog:&Catalog, Profile:&Profile) -> Vec<String> {
 }
 
 fn Describe_Shell(Shell:&Shell) -> Vec<String> {
+
 	let mut Parts:Vec<String> = Vec::new();
 
 	Parts.push(Shell.Summary.clone());
@@ -1427,6 +1793,7 @@ fn Describe_Shell(Shell:&Shell) -> Vec<String> {
 
 	Parts.push(format!(
 		"The shell page is `{}` and the workbench entry is `{}`.",
+
 		Shell.ShellPage, Shell.WorkbenchEntry
 	));
 
@@ -1458,6 +1825,7 @@ fn Describe_Shell(Shell:&Shell) -> Vec<String> {
 }
 
 fn Flavor_Behavior(Flavor:&Flavor) -> String {
+
 	match Flavor.Name.as_str() {
 		"Default" => {
 			String::from(
@@ -1492,6 +1860,7 @@ fn Flavor_Behavior(Flavor:&Flavor) -> String {
 		_ => {
 			format!(
 				"Overlay `{}` is applied. The overlay table above lists the keys it contributes and the routing table lists the resolved tiers.",
+
 				Flavor.Name
 			)
 		},
@@ -1499,17 +1868,24 @@ fn Flavor_Behavior(Flavor:&Flavor) -> String {
 }
 
 fn Describe_Dimensions(Dimensions:&Dimensions) -> String {
+
 	format!(
 		"shell `{}`, workbench `{}`, extension host `{}`, transport `{}`, compile `{}`",
+
 		Dimensions.Shell,
+
 		Dimensions.Workbench,
+
 		Dimensions.ExtensionHost,
+
 		Dimensions.Transport,
+
 		Dimensions.Compile
 	)
 }
 
 fn Shell_Behavior(Shell:&str) -> String {
+
 	match Shell {
 		"Tauri" => {
 			String::from(
@@ -1540,6 +1916,7 @@ fn Shell_Behavior(Shell:&str) -> String {
 }
 
 fn Workbench_Behavior(Workbench:&str) -> String {
+
 	match Workbench {
 		"Bundled" => {
 			String::from(
@@ -1582,6 +1959,7 @@ fn Workbench_Behavior(Workbench:&str) -> String {
 }
 
 fn ExtensionHost_Behavior(ExtensionHost:&str) -> String {
+
 	match ExtensionHost {
 		"CocoonNode" => {
 			String::from("Extensions run in the Node.js Cocoon extension host.")
@@ -1606,6 +1984,7 @@ fn ExtensionHost_Behavior(ExtensionHost:&str) -> String {
 }
 
 fn Transport_Behavior(Transport:&str) -> String {
+
 	match Transport {
 		"TauriIPC" => {
 			String::from("Renderer-to-backend traffic uses Tauri IPC.")
@@ -1642,6 +2021,7 @@ fn Transport_Behavior(Transport:&str) -> String {
 }
 
 fn Compile_Behavior(Compile:&str) -> String {
+
 	match Compile {
 		"Static,ExtensionHost" => {
 			String::from(
@@ -1674,6 +2054,7 @@ fn Compile_Behavior(Compile:&str) -> String {
 }
 
 fn Launch_Profile(Profile:&Profile) -> Vec<String> {
+
 	let Level = match Profile.CargoProfile.as_str() {
 		"release" => "release",
 
@@ -1730,6 +2111,7 @@ fn Launch_Profile(Profile:&Profile) -> Vec<String> {
 		_ => {
 			Parts.push(format!(
 				"Launch through the `{}` shell. The workbench entry is `{}`.",
+
 				Profile.Dimensions.Shell, Profile.Dimensions.Workbench
 			));
 		},
@@ -1743,9 +2125,11 @@ fn Environment_Table(
 
 	Keys:&[String],
 ) -> Vec<String> {
+
 	if Keys.is_empty() {
 		return vec![
 			String::from("No matching keys in the resolved environment."),
+
 			String::new(),
 		];
 	}
@@ -1755,6 +2139,7 @@ fn Environment_Table(
 	for Key in Keys {
 		Rows.push(vec![
 			Code(Key),
+
 			Code_Or_Dash(
 				Environment.get(Key).map(String::as_str).unwrap_or(""),
 			),
@@ -1765,34 +2150,59 @@ fn Environment_Table(
 }
 
 fn Tier_Keys(Environment:&BTreeMap<String, String>) -> Vec<String> {
+
 	Environment.keys().filter(|Key| Key.starts_with("Tier")).cloned().collect()
 }
 
 fn Build_Switch_Keys(Environment:&BTreeMap<String, String>) -> Vec<String> {
+
 	const Order:&[&str] = &[
 		"LandRoute",
+
 		"LandPreset",
+
 		"Variant",
+
 		"Product",
+
 		"Pack",
+
 		"Boot",
+
 		"IconVariant",
+
 		"NODE_ENV",
+
 		"NODE_VERSION",
+
 		"NODE_OPTIONS",
+
 		"Bundle",
+
 		"Clean",
+
 		"Compile",
+
 		"Debug",
+
 		"RUST_LOG",
+
 		"ProductFlavor",
+
 		"LandBundleMode",
+
 		"LandBundleVariant",
+
 		"Browser",
+
 		"BrowserProxy",
+
 		"Electron",
+
 		"Mountain",
+
 		"Wind",
+
 		"Compiler",
 	];
 
@@ -1804,6 +2214,7 @@ fn Build_Switch_Keys(Environment:&BTreeMap<String, String>) -> Vec<String> {
 }
 
 fn Join_Features(Features:&[String]) -> String {
+
 	match Features.is_empty() {
 		true => String::from("none"),
 
@@ -1812,10 +2223,12 @@ fn Join_Features(Features:&[String]) -> String {
 }
 
 fn Link(Label:&str, Target:&str) -> String {
+
 	format!("[{}]({})", Escape_Cell(Label), Target)
 }
 
 fn Join_Flavor_Plain(Values:&[String]) -> String {
+
 	match Values.is_empty() {
 		true => String::from("Default (no overlay)"),
 
@@ -1830,6 +2243,7 @@ fn Join_Flavor_Plain(Values:&[String]) -> String {
 }
 
 fn Join_Flavor_Links(Prefix:&str, Values:&[String]) -> String {
+
 	match Values.is_empty() {
 		true => Flavor_Link(Prefix, "Default"),
 
@@ -1844,6 +2258,7 @@ fn Join_Flavor_Links(Prefix:&str, Values:&[String]) -> String {
 }
 
 fn Join_Shell_Links(Prefix:&str, Values:&[String]) -> String {
+
 	match Values.is_empty() {
 		true => String::from("none"),
 
@@ -1858,6 +2273,7 @@ fn Join_Shell_Links(Prefix:&str, Values:&[String]) -> String {
 }
 
 fn Join_Profile_Links(Prefix:&str, Values:&[String]) -> String {
+
 	match Values.is_empty() {
 		true => String::from("—"),
 
@@ -1872,26 +2288,33 @@ fn Join_Profile_Links(Prefix:&str, Values:&[String]) -> String {
 }
 
 fn Profile_Link(Prefix:&str, Name:&str) -> String {
+
 	format!("[{}]({Prefix}Profiles/{}.md)", Escape_Cell(Name), Name)
 }
 
 fn Flavor_Link(Prefix:&str, Name:&str) -> String {
+
 	format!("[{}]({Prefix}Flavors/{}.md)", Escape_Cell(Name), Name)
 }
 
 fn Shell_Link(Prefix:&str, Name:&str) -> String {
+
 	format!(
 		"[{}]({Prefix}Shells/{}.md)",
+
 		Escape_Cell(Name),
+
 		Paths::Shell_Slug(Name)
 	)
 }
 
 fn Preset_Link(Prefix:&str, Name:&str) -> String {
+
 	format!("[`{}`]({Prefix}Presets.md)", Escape_Cell(Name))
 }
 
 fn Icon_Label(Catalog:&Catalog, Key:&str) -> String {
+
 	Catalog
 		.Icons
 		.iter()
@@ -1911,6 +2334,7 @@ fn Icon_Image(
 
 	Size:u32,
 ) -> String {
+
 	let Alt = match Alt.is_empty() {
 		true => Icon_Label(Catalog, Key),
 
@@ -1919,15 +2343,21 @@ fn Icon_Image(
 
 	format!(
 		"<img src=\"{}/{}/icon.png\" width=\"{}\" height=\"{}\" alt=\"{}\" />",
+
 		Prefix.trim_end_matches('/'),
+
 		Key,
+
 		Size,
+
 		Size,
+
 		Escape_Attr(&Alt)
 	)
 }
 
 fn Table(Header:&[&str], Rows:Vec<Vec<String>>) -> Vec<String> {
+
 	let mut Out:Vec<String> = Vec::new();
 
 	Out.push(format!("| {} |", Header.join(" | ")));
@@ -1944,6 +2374,7 @@ fn Table(Header:&[&str], Rows:Vec<Vec<String>>) -> Vec<String> {
 }
 
 fn Code_Block(Lines:&[&str]) -> Vec<String> {
+
 	let mut Out:Vec<String> = vec![String::from("```sh")];
 
 	Out.extend(Lines.iter().map(|Each| (*Each).to_string()));
@@ -1956,6 +2387,7 @@ fn Code_Block(Lines:&[&str]) -> Vec<String> {
 }
 
 fn Code_Block_Owned(Lines:Vec<String>) -> Vec<String> {
+
 	let mut Out:Vec<String> = vec![String::from("```sh")];
 
 	Out.extend(Lines);
@@ -1970,6 +2402,7 @@ fn Code_Block_Owned(Lines:Vec<String>) -> Vec<String> {
 fn Code(Value:&str) -> String { format!("`{}`", Escape_Cell(Value)) }
 
 fn Code_Or_Dash(Value:&str) -> String {
+
 	match Value.is_empty() {
 		true => String::from("—"),
 
@@ -1978,6 +2411,7 @@ fn Code_Or_Dash(Value:&str) -> String {
 }
 
 fn Env_Value(Environment:&BTreeMap<String, String>, Key:&str) -> String {
+
 	match Environment.get(Key) {
 		Some(Value) if !Value.is_empty() => Value.clone(),
 
@@ -1986,10 +2420,12 @@ fn Env_Value(Environment:&BTreeMap<String, String>, Key:&str) -> String {
 }
 
 fn Escape_Cell(Value:&str) -> String {
+
 	Value.replace('|', "\\|").replace('\r', " ").replace('\n', " ")
 }
 
 fn Escape_Attr(Value:&str) -> String {
+
 	Value
 		.replace('&', "&amp;")
 		.replace('"', "&quot;")

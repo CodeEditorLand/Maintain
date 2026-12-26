@@ -10,6 +10,7 @@ pub(crate) fn Fn(
 
 	DryRun:bool,
 ) -> Type<()> {
+
 	// Resolve the profile name, following an alias when the file has one.
 	let Resolved =
 		crate::Configuration::Profile::CLI::Merge::Alias::Fn(Name, Config);
@@ -17,7 +18,9 @@ pub(crate) fn Fn(
 	let Entry = M!(Take_Some_Or(Config.Profiles.get(&Resolved), Found, {
 		return Err(Enum::Refused(format!(
 			"Profile '{}' not found. Available profiles: {}",
+
 			Resolved,
+
 			Config.Profiles.keys().cloned().collect::<Vec<_>>().join(", ")
 		)));
 	}));
@@ -31,9 +34,13 @@ pub(crate) fn Fn(
 	let mut EnvironmentVariables =
 		crate::Configuration::Profile::CLI::Merge::Dual::Fn(
 			Entry,
+
 			Config,
+
 			Argument.MergeEnvironment,
+
 			&Argument.EnvironmentOverride,
+
 			crate::Run::Setup::CLI::Resolve::Relevant::Fn,
 		);
 
@@ -47,9 +54,13 @@ pub(crate) fn Fn(
 	let mut EnvironmentVariables =
 		crate::Configuration::Profile::CLI::Merge::Overrides::Fn(
 			EnvironmentVariables,
+
 			&Argument.Workbench,
+
 			&Argument.NodeVersion,
+
 			&Argument.Environment,
+
 			&Argument.Dependency,
 		);
 
@@ -66,6 +77,7 @@ pub(crate) fn Fn(
 	if let Some(Row) = &Route {
 		for (Key, Value) in
 			crate::Build::Resolution::Route::Output::Env_Pairs::Fn(Row)
+
 		{
 			EnvironmentVariables.insert(Key.to_string(), Value);
 		}
@@ -76,7 +88,9 @@ pub(crate) fn Fn(
 	// `Build` supplies, without overriding a profile, template or CLI value.
 	crate::Build::Driver::CLI::Environment::Featureless_Defaults::Fn(
 		&Resolved,
+
 		Entry.Features.is_some(),
+
 		&mut EnvironmentVariables,
 	);
 
@@ -85,12 +99,15 @@ pub(crate) fn Fn(
 	// does.
 	let Decision = crate::Build::Contract::Decision::Resolve::Fn(
 		&Resolved,
+
 		Route.as_ref(),
+
 		&EnvironmentVariables,
 	)?;
 
 	for (Key, Value) in
 		crate::Build::Contract::Decision::Env_Pairs::Fn(&Decision)
+
 	{
 		EnvironmentVariables.insert(Key.to_string(), Value);
 	}
@@ -99,6 +116,7 @@ pub(crate) fn Fn(
 	if Argument.Verbose || DryRun {
 		crate::Configuration::Profile::CLI::Present::Print::Fn(
 			&EnvironmentVariables,
+
 			" ",
 		);
 	}
@@ -117,8 +135,11 @@ pub(crate) fn Fn(
 	// Execute the run.
 	crate::Run::Setup::CLI::Launch::Execute::Fn(
 		&Resolved,
+
 		Config,
+
 		&EnvironmentVariables,
+
 		&Argument.RunArgs,
 	)
 }

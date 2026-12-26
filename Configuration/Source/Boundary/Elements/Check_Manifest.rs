@@ -11,6 +11,7 @@
 
 /// Audit one Element's generated tree against its `.Water_Emit.json`.
 pub(in crate::Boundary) fn Fn(Generated:&Path, Out:&mut Vec<String>) {
+
 	if !Generated.is_dir() {
 		return;
 	}
@@ -20,7 +21,9 @@ pub(in crate::Boundary) fn Fn(Generated:&Path, Out:&mut Vec<String>) {
 	if !ManifestPath.is_file() {
 		Out.push(format!(
 			"{}: missing {}",
+
 			Generated.display(),
+
 			ManifestName::Const
 		));
 
@@ -43,6 +46,7 @@ pub(in crate::Boundary) fn Fn(Generated:&Path, Out:&mut Vec<String>) {
 		Err(Cause) => {
 			Out.push(format!(
 				"{}: invalid manifest: {Cause}",
+
 				ManifestPath.display()
 			));
 
@@ -51,9 +55,11 @@ pub(in crate::Boundary) fn Fn(Generated:&Path, Out:&mut Vec<String>) {
 	};
 
 	let Some(Files) = Parsed.get("files").and_then(serde_json::Value::as_array)
+
 	else {
 		Out.push(format!(
 			"{}: manifest missing files array",
+
 			ManifestPath.display()
 		));
 
@@ -69,6 +75,7 @@ pub(in crate::Boundary) fn Fn(Generated:&Path, Out:&mut Vec<String>) {
 			None => {
 				Out.push(format!(
 					"{}: manifest file entry is not a string",
+
 					ManifestPath.display()
 				))
 			},
@@ -83,6 +90,7 @@ pub(in crate::Boundary) fn Fn(Generated:&Path, Out:&mut Vec<String>) {
 		if !Generated.join(Relative).is_file() {
 			Out.push(format!(
 				"{}: manifest lists missing file {Relative}",
+
 				ManifestPath.display()
 			));
 		}
@@ -101,6 +109,7 @@ pub(in crate::Boundary) fn Fn(Generated:&Path, Out:&mut Vec<String>) {
 		if !Listed.contains(&Relative) {
 			Out.push(format!(
 				"{}: unlisted generated file {Relative}",
+
 				ManifestPath.display()
 			));
 		}

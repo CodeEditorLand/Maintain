@@ -12,6 +12,7 @@
 /// The string and comment state a line leaves open.
 #[derive(Debug, Clone, Copy, Default)]
 pub struct Struct {
+
 	/// Whether the line starts or ends inside a `/* */` comment.
 	pub(in crate::Format::Rule::Blank::Rust) Block:bool,
 

@@ -15,6 +15,7 @@ pub(crate) fn Fn(
 
 	Scope:&mut Scope,
 ) -> Result<Vec<Instruction>, Refusal> {
+
 	let mut Out = Vec::with_capacity(Declarations.len());
 
 	for Each in Declarations {

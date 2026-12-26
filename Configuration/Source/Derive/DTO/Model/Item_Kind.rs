@@ -12,6 +12,7 @@
 /// The declaration class of one DTO item.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Enum {
+
 	/// A struct or transparent wrapper.
 	Struct,
 

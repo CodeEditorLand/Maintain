@@ -38,6 +38,7 @@ pub(crate) fn Fn(
 
 	Arity:usize,
 ) -> Result<Vec<Vec<String>>, Vec<String>> {
+
 	let Array = crate::Derive::Table::Array::Fn(Expression, Path)?;
 
 	let mut Out:Vec<Vec<String>> = Vec::new();

@@ -14,6 +14,7 @@
 
 /// The interface names declared in a `Services.d.ts` text.
 pub fn Fn(Text:&str) -> Vec<String> {
+
 	match Syntactic::TypeScript::Machine::Entry::Read::Fn(Text) {
 		Ok(Machine) => {
 			Machine

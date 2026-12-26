@@ -27,6 +27,7 @@ pub mod Flags;
 /// One declared feature flag.
 #[derive(Debug, Deserialize, Clone)]
 pub struct Struct {
+
 	/// The prose that describes the feature.
 	#[serde(rename = "description")]
 	pub Description:Option<String>,

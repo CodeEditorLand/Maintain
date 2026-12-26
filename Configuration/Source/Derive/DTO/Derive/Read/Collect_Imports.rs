@@ -17,6 +17,7 @@ pub(crate) fn Fn(
 
 	Out:&mut BTreeSet<(String, String)>,
 ) {
+
 	match Shape {
 		Ts_Shape::Named { Family, Name } => {
 			if Family != Own {
@@ -25,7 +26,9 @@ pub(crate) fn Fn(
 		},
 
 		Ts_Shape::Array(Inner)
+
 		| Ts_Shape::Record(Inner)
+
 		| Ts_Shape::Nullable(Inner) => Fn(Inner, Own, Out),
 
 		Ts_Shape::Tuple(Items) | Ts_Shape::Union(Items) => {

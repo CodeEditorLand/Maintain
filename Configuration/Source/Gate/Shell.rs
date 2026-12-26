@@ -40,17 +40,23 @@ mod Invocation;
 
 /// Run the shell decision gates for one Land root.
 pub fn Fn(LandRoot:&Path) -> Vec<Outcome> {
+
 	vec![
 		Outcome::New(
 			"ShellAllowlist",
+
 			crate::Gate::Shell::Allowlist::Fn(LandRoot),
 		),
+
 		Outcome::New(
 			"ShellShebang",
+
 			crate::Gate::Shell::Shebang_Check::Fn(LandRoot),
 		),
+
 		Outcome::New(
 			"ShellInvocation",
+
 			crate::Gate::Shell::Invocation::Fn(LandRoot),
 		),
 	]

@@ -12,6 +12,7 @@
 /// One generated Sky channel row.
 #[derive(Deserialize)]
 pub(crate) struct Struct {
+
 	/// The channel name.
 	pub(crate) Name:String,
 

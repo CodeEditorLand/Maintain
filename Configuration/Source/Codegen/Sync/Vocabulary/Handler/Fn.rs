@@ -34,6 +34,7 @@
 /// Returns `Enum::Manifest` when a handler file cannot be read or parsed, or
 /// when the document cannot be serialised.
 pub fn Fn(LandRoot:&Path) -> Type<super::super::super::Artefact::Struct> {
+
 	let Directory = LandRoot.join(super::Constants::Source::Const);
 
 	let Paths = super::super::super::Walk::Fn::Fn(&Directory);
@@ -42,6 +43,7 @@ pub fn Fn(LandRoot:&Path) -> Type<super::super::super::Artefact::Struct> {
 		&super::super::super::Read::Fn(
 			&LandRoot.join(super::Constants::Vocabulary::Const),
 		)?,
+
 		&super::super::super::Read::Fn(
 			&LandRoot.join(super::Constants::Channel::Const),
 		)?,
@@ -52,9 +54,11 @@ pub fn Fn(LandRoot:&Path) -> Type<super::super::super::Artefact::Struct> {
 	let PerFile:Vec<Vec<Record::Struct>> =
 		crate::Runtime::Pool::Ordered::Fn::Fn(
 			&Paths,
+
 			|At:&PathBuf| -> Type<Vec<Record::Struct>> {
 				if !matches!(
 					Eliminate::Contract::Language::Of::Fn(At),
+
 					Some(Eliminate::Contract::Language::Enum::Rust)
 				) {
 					return Ok(Vec::new());
@@ -62,7 +66,9 @@ pub fn Fn(LandRoot:&Path) -> Type<super::super::super::Artefact::Struct> {
 
 				crate::Derive::Handler::Extract::Read::Join::Fn(
 					&super::super::super::Read::Fn(At)?,
+
 					&super::super::super::Relative::Fn(LandRoot, At),
+
 					&Wires,
 				)
 				.map_err(|Each| Enum::Manifest(Each.join("; ")))

@@ -19,6 +19,7 @@
 
 /// Derive the wire name from one `handle_*` symbol.
 pub fn Fn(Function:&str) -> String {
+
 	let Stripped =
 		M!(Take_Some_Or(Function.strip_prefix("handle_"), Rest, Function));
 

@@ -12,6 +12,7 @@
 /// The derived Common DTO project.
 #[derive(Debug, Clone)]
 pub struct Struct {
+
 	/// Families in manifest order.
 	pub Families:Vec<Family_Model>,
 

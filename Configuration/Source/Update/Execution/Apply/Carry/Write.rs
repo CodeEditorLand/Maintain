@@ -16,11 +16,13 @@ pub(crate) fn Fn(
 
 	Out:&mut Outcome::Struct,
 ) -> Type<()> {
+
 	match Ecosystem {
 		Kind::Enum::Cargo => {
 			let mut Manifest = M!(Take_Ok(Cargo::Fn(File), Manifest, _, {
 				Out.Skipped.push(format!(
 					"{}: not readable as a Cargo manifest",
+
 					File.display()
 				));
 
@@ -35,7 +37,9 @@ pub(crate) fn Fn(
 				None => {
 					Out.Skipped.push(format!(
 						"{}: entry vanished from {}",
+
 						Name,
+
 						File.display()
 					));
 
@@ -48,7 +52,9 @@ pub(crate) fn Fn(
 			if !Cargo::SetVersion::Fn(&mut Manifest, &Entry, To, Exact) {
 				Out.Skipped.push(format!(
 					"{}: {} entry cannot be edited safely",
+
 					Name,
+
 					File.display()
 				));
 
@@ -58,8 +64,11 @@ pub(crate) fn Fn(
 			if Cargo::Write::Fn(&Manifest, &Original)? {
 				Out.Written.push(format!(
 					"{}: {} -> {}",
+
 					File.display(),
+
 					Name,
+
 					To
 				));
 			}
@@ -78,7 +87,9 @@ pub(crate) fn Fn(
 			if !NPM::SetVersion::Fn(&mut Package, Section, Name, To) {
 				Out.Skipped.push(format!(
 					"{}: not present in {}",
+
 					Name,
+
 					File.display()
 				));
 
@@ -88,8 +99,11 @@ pub(crate) fn Fn(
 			if NPM::Write::Fn(&Package)? {
 				Out.Written.push(format!(
 					"{}: {} -> {}",
+
 					File.display(),
+
 					Name,
+
 					To
 				));
 			}
@@ -100,6 +114,7 @@ pub(crate) fn Fn(
 		Kind::Enum::Python => {
 			Out.Skipped.push(format!(
 				"{}: python has no version writer - report only",
+
 				File.display()
 			));
 

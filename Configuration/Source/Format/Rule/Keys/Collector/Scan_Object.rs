@@ -10,6 +10,7 @@
 //!   shared contract.
 
 impl<'a> Struct<'a> {
+
 	/// Split one brace group's tokens into `key: value` entries.
 	pub(super) fn Scan_Object(&mut self, Tokens:&proc_macro2::TokenStream) {
 		let mut Groups:Vec<Vec<TokenTree>> = vec![Vec::new()];
@@ -79,6 +80,7 @@ impl<'a> Struct<'a> {
 
 					None => return,
 				},
+
 				self.Source,
 			) {
 				Some((Start, End)) => {

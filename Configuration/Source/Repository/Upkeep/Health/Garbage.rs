@@ -25,13 +25,16 @@
 ///
 /// Returns an error when the command seam cannot run `git`.
 pub fn Fn(Target:&crate::Repository::Struct, DryRun:bool) -> Type<String> {
+
 	if DryRun {
 		return Ok("would run git gc --prune=now".to_string());
 	}
 
 	let Done = crate::Runtime::Command::Run::Fn(
 		"git",
+
 		&["gc", "--prune=now"],
+
 		&Target.Path,
 	)?;
 

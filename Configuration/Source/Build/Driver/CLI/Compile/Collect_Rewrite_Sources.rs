@@ -2,6 +2,7 @@
 
 /// Collects every `.ts` source under `Dir` into `Out`.
 pub(crate) fn Fn(Dir:&std::path::Path, Out:&mut Vec<std::path::PathBuf>) {
+
 	let Ok(Entries) = std::fs::read_dir(Dir) else {
 		return;
 	};
@@ -12,7 +13,9 @@ pub(crate) fn Fn(Dir:&std::path::Path, Out:&mut Vec<std::path::PathBuf>) {
 		if Path.is_dir() {
 			Collect_Rewrite_Sources(&Path, Out);
 		} else if Path.extension().and_then(|Extension| Extension.to_str())
+
 			== Some("ts")
+
 		{
 			Out.push(Path);
 		}
@@ -63,4 +66,5 @@ use crate::{
 		Error::{Enum, Result::Type},
 	},
 };
+
 use self::Fn as Collect_Rewrite_Sources;

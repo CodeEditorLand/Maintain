@@ -2,6 +2,7 @@
 
 /// The Rest shims and Sky overlays for one variant, in application order.
 pub(crate) fn Fn(Variant:&str) -> (Vec<String>, Vec<String>) {
+
 	let Shims:&[&str] = match Variant {
 		"electron" => &["rest-payload", "electron-ipc"],
 
@@ -12,11 +13,17 @@ pub(crate) fn Fn(Variant:&str) -> (Vec<String>, Vec<String>) {
 		"electron" => {
 			&[
 				"nls",
+
 				"telemetry",
+
 				"phase-advance",
+
 				"wind-preload",
+
 				"electron-bootstrap",
+
 				"skybridge",
+
 				"workers",
 			]
 		},
@@ -26,6 +33,7 @@ pub(crate) fn Fn(Variant:&str) -> (Vec<String>, Vec<String>) {
 
 	(
 		Shims.iter().map(|Each| (*Each).to_string()).collect(),
+
 		Overlays.iter().map(|Each| (*Each).to_string()).collect(),
 	)
 }
@@ -43,4 +51,5 @@ use crate::{
 	},
 	Runtime::Error::{Enum, Result::Type},
 };
+
 use self::Fn as Variant_Plan;

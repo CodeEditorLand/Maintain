@@ -11,6 +11,7 @@
 
 /// Read one TOML manifest as a document.
 pub fn Fn(At:&Path) -> Type<DocumentMut> {
+
 	fs::read_to_string(At)
 		.map_err(|Cause| {
 			Enum::Manifest(format!("{}: {}", At.display(), Cause))

@@ -12,6 +12,7 @@
 /// Resolve the store path: the explicit argument, or `Target/Knowledge.redb`
 /// under the Land root.
 pub fn Fn(Store:Option<String>) -> Result<PathBuf, String> {
+
 	match Store {
 		Some(Each) => Ok(PathBuf::from(Each)),
 

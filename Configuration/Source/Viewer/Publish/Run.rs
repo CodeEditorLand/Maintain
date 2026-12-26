@@ -2,6 +2,7 @@
 
 /// Build the image `Publish` projected and start it.
 pub fn Fn(LandRoot:&Path) -> Result<(), String> {
+
 	let At = LandRoot.join(Directory);
 
 	let Port = super::Port::Fn()?;
@@ -35,6 +36,7 @@ pub fn Fn(LandRoot:&Path) -> Result<(), String> {
 		Code => {
 			return Err(format!(
 				"docker build exited {Code}: {}",
+
 				Build.Stderr.trim()
 			));
 		},
@@ -69,6 +71,7 @@ pub fn Fn(LandRoot:&Path) -> Result<(), String> {
 		Code => {
 			return Err(format!(
 				"docker compose exited {Code}: {}",
+
 				Start.Stderr.trim()
 			));
 		},
@@ -102,6 +105,7 @@ pub fn Fn(LandRoot:&Path) -> Result<(), String> {
 
 			return Err(format!(
 				"container {} did not stay up: {}",
+
 				Name, Said
 			));
 		},
@@ -109,6 +113,7 @@ pub fn Fn(LandRoot:&Path) -> Result<(), String> {
 
 	Report::Line::Fn(
 		Word::Done,
+
 		&[&format!("{} running", Name), &format!("http://127.0.0.1:{}", Port)],
 	);
 
@@ -120,6 +125,7 @@ use std::path::Path;
 use Evidential::Record::Word::Enum::Enum as Word;
 
 use crate::Runtime::{Command::Run, Report};
+
 use super::Assets::{
 	Directory::Const as Directory,
 	Name::Const as Name,

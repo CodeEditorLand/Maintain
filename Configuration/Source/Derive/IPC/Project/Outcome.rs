@@ -15,6 +15,7 @@
 /// What one protocol operation returns.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct Struct {
+
 	/// The result type, exactly as the annotation writes it.
 	pub Type:String,
 

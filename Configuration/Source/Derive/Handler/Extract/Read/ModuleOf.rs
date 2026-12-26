@@ -11,6 +11,7 @@
 
 /// The `::`-joined module path of a file under the ARRT handler tree.
 pub(crate) fn Fn(Path:&str) -> Option<String> {
+
 	let Rest = Path.split_once(Tree)?.1;
 
 	let Stem = Rest.strip_suffix(".rs").unwrap_or(Rest);

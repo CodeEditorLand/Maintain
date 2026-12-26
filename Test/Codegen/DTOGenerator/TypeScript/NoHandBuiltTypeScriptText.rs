@@ -3,6 +3,7 @@
 /// The DTO generator builds typed TypeScript declarations, not text.
 #[test]
 fn Fn() {
+
 	let Root = crate::Support::RepoRoot::Fn();
 
 	let Source = Root.join(
@@ -15,6 +16,7 @@ fn Fn() {
 	for Pattern in ["format!(", ".push_str(", ".replace(", ".find("] {
 		assert!(
 			!Text.contains(Pattern),
+
 			"Codegen/Generator/DTO/RenderTs.rs still contains splice pattern `{Pattern}`"
 		);
 	}
@@ -24,6 +26,7 @@ fn Fn() {
 	{
 		assert!(
 			Text.contains(Needle),
+
 			"Codegen/Generator/DTO/RenderTs.rs does not use typed `{Needle}`"
 		);
 	}
@@ -43,10 +46,12 @@ fn Fn() {
 			.iter()
 			.any(|Each| {
 				Each.as_str()
+
 					== Some(
 						"Element/Maintain/Configuration/Source/Codegen/Generator/DTO/RenderTs.rs",
 					)
 			}),
+
 		"Codegen/Generator/DTO/RenderTs.rs must not remain in SpliceAllow"
 	);
 }

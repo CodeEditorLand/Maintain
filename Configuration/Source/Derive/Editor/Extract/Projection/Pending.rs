@@ -11,6 +11,7 @@
 
 /// One member, collected before anything is lowered.
 pub(crate) struct Struct<'a> {
+
 	/// The member name, in upstream spelling.
 	pub(crate) Name:String,
 

@@ -8,9 +8,13 @@
 /// generated table is expected to grow them.
 pub(crate) const Const:&[&str] = &[
 	"MainThreadQuickOpenShape/$showInputBox",
+
 	"MainThreadOutputServiceShape/$show",
+
 	"MainThreadTerminalServiceShape/$resize",
+
 	"MainThreadTextEditorsShape/$showTextDocument",
+
 	"MainThreadWorkspaceShape/$saveAs",
 ];
 

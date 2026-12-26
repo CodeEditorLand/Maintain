@@ -3,8 +3,11 @@
 impl<F, V> super::Struct<'_, F, V>
 where
 	F: Fn(&Entry::Struct) -> bool + Sync,
+
 	V: Fn(&Entry::Struct) -> bool + Sync,
+
 {
+
 	/// Scans directories from the local deque until no work is left anywhere.
 	pub(in crate::Runtime::Walk) fn Scan(
 		&self,
@@ -20,8 +23,11 @@ where
 		loop {
 			let (Directory, Relative) = match Self::Next(
 				&Local,
+
 				self.Injector,
+
 				self.Stealers,
+
 				&mut Cursor,
 			) {
 				Some(Work) => Work,
@@ -43,8 +49,11 @@ where
 
 			let Entries = M!(Take_Ok_Or(
 				std::fs::read_dir(&Directory),
+
 				Entries,
+
 				_,
+
 				continue
 			));
 
@@ -62,9 +71,13 @@ where
 
 				let Entry = Entry::Struct::Fn(
 					&Path,
+
 					&Below,
+
 					&Name,
+
 					IsDirectory,
+
 					FileType.is_file(),
 				);
 

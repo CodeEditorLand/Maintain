@@ -3,6 +3,7 @@
 /// A receipt from one generation of `IPC` cannot satisfy the next.
 #[test]
 fn Fn() {
+
 	let Each = crate::Support::Root::Fn("generation");
 
 	let _ = std::fs::remove_dir_all(&Each);
@@ -16,6 +17,7 @@ fn Fn() {
 			.expect("the pair reconciles")
 			.Missing
 			.is_empty(),
+
 		"the first generation is satisfied"
 	);
 
@@ -26,12 +28,15 @@ fn Fn() {
 
 	assert_eq!(
 		Second.Foreign,
+
 		vec!["A".to_string()],
+
 		"the receipt names another generation"
 	);
 
 	assert!(
 		Second.Missing.contains(&"B".to_string()),
+
 		"the new generation has no receipt"
 	);
 
@@ -41,6 +46,7 @@ fn Fn() {
 use std::path::{Path, PathBuf};
 
 use Identity::{Digest, Profile};
+
 use LibraryMaintain::Knowledge::{
 	Database,
 	Export,
@@ -49,4 +55,5 @@ use LibraryMaintain::Knowledge::{
 	Record,
 	Scope,
 };
+
 use Tabular::Storage::Table;

@@ -4,6 +4,7 @@
 /// one.
 #[test]
 fn Fn() {
+
 	let Root = std::env::temp_dir()
 		.join(format!("maintain-export-package-{}", std::process::id()));
 
@@ -35,11 +36,13 @@ fn Fn() {
 
 	assert!(
 		Cause.contains("bundle absent"),
+
 		"the refusal names the absence, got: {Cause}"
 	);
 
 	assert!(
 		Cause.contains(&Bundle.display().to_string()),
+
 		"the refusal names the path, got: {Cause}"
 	);
 
@@ -54,7 +57,9 @@ fn Fn() {
 
 	assert!(
 		Outcome.Digest.chars().all(|Char| Char.is_ascii_hexdigit()),
+
 		"package digest `{}` is hex",
+
 		Outcome.Digest
 	);
 

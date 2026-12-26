@@ -9,6 +9,7 @@
 pub(crate) fn Fn(
 	Directives:&mut Build,
 ) -> Result<(), Box<dyn std::error::Error>> {
+
 	Directives.Watch(Facts);
 
 	Require_Fact(Path::new(Facts), "prompt-location", File)
@@ -25,6 +26,7 @@ use std::path::{Path, PathBuf};
 use Compositional::Build::Build::Struct as Build;
 
 use self::Fn as EmitAgentDirectories;
+
 use crate::Build::Transaction::Mountain::{
 	Fact::Agent::{Facts::Const as Facts, File::Const as File},
 	Pipeline::{

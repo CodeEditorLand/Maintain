@@ -3,6 +3,7 @@
 /// One resolved host: which adapter, what `frontendDist`, which resources.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Struct {
+
 	/// The host adapter id (`Tauri`, `Tauri-Embed`, `Tauri-Server`).
 	pub Host:String,
 
@@ -27,4 +28,5 @@ use crate::{
 	},
 	Runtime::Error::{Enum, Result::Type},
 };
+
 use self::Struct as Resolution;

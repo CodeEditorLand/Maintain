@@ -2,6 +2,7 @@
 
 /// Render a document in the canonical shape, comments included.
 pub(crate) fn Fn(Document:&super::super::Model::Document::Struct) -> String {
+
 	let mut Out = Hosted::Text::Builder::Struct::New();
 
 	for Comment in &Document.Prelude {
@@ -58,6 +59,7 @@ use std::{
 };
 
 use bbtree::unsync::BBTreeSet;
+
 use Evidential::Record::Word::Enum::Enum as Word;
 
 use crate::Runtime::{

@@ -16,6 +16,7 @@
 /// One pass over one module.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct Struct {
+
 	/// Every plain object-property member of the factory object.
 	pub Candidate:u32,
 

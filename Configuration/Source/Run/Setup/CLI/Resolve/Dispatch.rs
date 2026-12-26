@@ -8,6 +8,7 @@ pub(crate) fn Fn(
 
 	Config:&Configuration::Struct,
 ) -> Type<()> {
+
 	match Command {
 		Verb::Run { Profile, HotReload: _HotReload, DryRun } => {
 			crate::Run::Setup::CLI::Launch::Run::Fn(
@@ -18,10 +19,14 @@ pub(crate) fn Fn(
 		Verb::ListProfiles { Verbose } => {
 			crate::Configuration::Profile::CLI::Present::List::Fn(
 				"Land Run System - Available Profiles",
+
 				Config,
+
 				*Verbose,
 				" ",
+
 				" ",
+
 				false,
 			)
 		},

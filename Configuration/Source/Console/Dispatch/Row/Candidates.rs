@@ -18,6 +18,7 @@ pub(crate) fn Fn(
 
 	Watched:&mut usize,
 ) -> Result<(), String> {
+
 	let Filter = Words.get(1).cloned();
 
 	let Rows = M!(Store::Knowledge::Candidate::Read(&Path) |> Default);
@@ -28,6 +29,7 @@ pub(crate) fn Fn(
 		match &Filter {
 			Some(Needle) => {
 				Each.Subject.contains(&Needle[..])
+
 					|| Each.ID.contains(&Needle[..])
 			},
 
@@ -36,6 +38,7 @@ pub(crate) fn Fn(
 	}) {
 		println!(
 			"{:<28} status={:<8} kind={:<8} subject={} gate={}",
+
 			Each.ID, Each.Status, Each.Kind, Each.Subject, Each.Gate
 		);
 	}

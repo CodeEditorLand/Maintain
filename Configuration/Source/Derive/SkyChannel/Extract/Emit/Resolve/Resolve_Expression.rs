@@ -21,6 +21,7 @@ pub(crate) fn Fn(
 
 	Events:&[Event::Struct],
 ) -> Option<Enum> {
+
 	match Expression {
 		syn::Expr::Lit(_) => {
 			crate::Derive::Table::Str::Fn(Expression).map(Enum::Wire)
@@ -57,9 +58,13 @@ pub(crate) fn Fn(
 				"AsStr" | "to_string" | "to_owned" => {
 					Resolve_Expression(
 						&Value.receiver,
+
 						Scopes,
+
 						Consts,
+
 						Tuples,
+
 						Events,
 					)
 				},
@@ -141,7 +146,9 @@ pub(crate) fn Fn(
 				};
 
 				if Target.Sky()
+
 					&& !Targets.iter().any(|Each| Same(Each, &Target))
+
 				{
 					Targets.push(Target);
 				}

@@ -12,6 +12,7 @@
 /// One member of the selected type.
 #[derive(Serialize, Deserialize, Clone, Debug, PartialEq)]
 pub struct Struct {
+
 	/// The member name, in upstream spelling.
 	pub Name:String,
 

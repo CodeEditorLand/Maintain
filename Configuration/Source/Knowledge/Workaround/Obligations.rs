@@ -2,6 +2,7 @@
 
 /// The obligations the declared workaround causes name.
 pub fn Fn() -> Vec<Obligation> {
+
 	vec![
 		Obligation {
 			ID:String::from("Extension::Shared_Alias"),
@@ -25,6 +26,7 @@ pub fn Fn() -> Vec<Obligation> {
 
 			Status:String::from("Open"),
 		},
+
 		Obligation {
 			ID:String::from("Extension::Shared_Dependency_Conflict"),
 
@@ -47,6 +49,7 @@ pub fn Fn() -> Vec<Obligation> {
 
 			Status:String::from("Open"),
 		},
+
 		Obligation {
 			ID:String::from("Extension::Location_Authority"),
 
@@ -67,6 +70,7 @@ pub fn Fn() -> Vec<Obligation> {
 
 			Status:String::from("Open"),
 		},
+
 		Obligation {
 			ID:String::from("Extension::Enablement_Owner"),
 
@@ -88,6 +92,7 @@ pub fn Fn() -> Vec<Obligation> {
 
 			Status:String::from("Open"),
 		},
+
 		Obligation {
 			ID:String::from("Walker::Specifier_Classification"),
 
@@ -108,6 +113,7 @@ pub fn Fn() -> Vec<Obligation> {
 
 			Status:String::from("Open"),
 		},
+
 		Obligation {
 			ID:String::from("Compiler::Define"),
 
@@ -128,6 +134,7 @@ pub fn Fn() -> Vec<Obligation> {
 
 			Status:String::from("Closed"),
 		},
+
 		Obligation {
 			ID:String::from("Compiler::Per_Element_ESBuild"),
 
@@ -150,6 +157,7 @@ pub fn Fn() -> Vec<Obligation> {
 
 			Status:String::from("Closed"),
 		},
+
 		Obligation {
 			ID:String::from("Grove::WASM_Invoke"),
 
@@ -168,6 +176,7 @@ pub fn Fn() -> Vec<Obligation> {
 
 			Status:String::from("Closed"),
 		},
+
 		Obligation {
 			ID:String::from("Grove::Host_Bridge"),
 
@@ -187,6 +196,7 @@ pub fn Fn() -> Vec<Obligation> {
 
 			Status:String::from("Closed"),
 		},
+
 		Obligation {
 			ID:String::from("Air::Auth_Health_Probe"),
 
@@ -206,6 +216,7 @@ pub fn Fn() -> Vec<Obligation> {
 
 			Status:String::from("Open"),
 		},
+
 		Obligation {
 			ID:String::from("Rest::Rewrite_Transforms"),
 
@@ -226,6 +237,7 @@ pub fn Fn() -> Vec<Obligation> {
 
 			Status:String::from("Open"),
 		},
+
 		Obligation {
 			ID:String::from("Packaging::Layout_Authority"),
 

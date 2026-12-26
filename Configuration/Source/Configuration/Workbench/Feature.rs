@@ -63,6 +63,7 @@ pub mod Lookup {
 /// The feature set of one workbench type.
 #[derive(Debug, Deserialize, Clone)]
 pub struct Struct {
+
 	/// The prose that describes the workbench.
 	#[serde(rename = "description")]
 	pub Description:Option<String>,

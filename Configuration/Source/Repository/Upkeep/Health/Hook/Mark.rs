@@ -15,6 +15,7 @@
 
 /// Mark every regular file in `Folder` executable and return how many changed.
 pub fn Fn(Folder:&Path) -> usize {
+
 	#[cfg(unix)]
 	{
 		let Ok(Entries) = std::fs::read_dir(Folder) else {

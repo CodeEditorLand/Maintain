@@ -8,21 +8,37 @@
 /// Wind's `RoutePresets` is not yet a reflected Rest fact.
 pub const Const:&[&str] = &[
 	"Server",
+
 	"Static",
+
 	"Sidecar",
+
 	"Bundled",
+
 	"IPC",
+
 	"Remote",
+
 	"Legacy",
+
 	"Embedded",
+
 	"Minimal",
+
 	"Headless",
+
 	"Worker",
+
 	"Offline",
+
 	"VineGRPC",
+
 	"VineGRPCWeb",
+
 	"SkyVineGRPCWeb",
+
 	"BundledVineGRPCWeb",
+
 	"WorkerVineGRPCWeb",
 ];
 
@@ -79,4 +95,5 @@ use crate::{
 	},
 	Runtime::Error::{Enum, Result::Type},
 };
+
 use self::Const as Presets;

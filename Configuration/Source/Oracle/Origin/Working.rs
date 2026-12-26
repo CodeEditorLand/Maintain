@@ -17,6 +17,7 @@ pub mod ImplSource;
 /// the pin to be a fact acquires the bytes from Git and supplies its own
 /// `Source`; this type exists so a developer scan can still be labelled.
 pub struct Struct {
+
 	/// The working-tree root.
 	pub Root:PathBuf,
 

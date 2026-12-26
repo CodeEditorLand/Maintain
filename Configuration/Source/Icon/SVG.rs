@@ -12,6 +12,7 @@ pub fn Render(
 
 	Variant:crate::Icon::Variant::Enum,
 ) -> Result<String, String> {
+
 	let Document = roxmltree::Document::parse(Source)
 		.map_err(|Cause| format!("icon SVG: {Cause}"))?;
 
@@ -35,6 +36,7 @@ fn Render_Node(
 
 	Out:&mut String,
 ) -> Result<(), String> {
+
 	if let Some(When) = Node.attribute("data-icon-when") {
 		if !When_Matches(When, Variant) {
 			return Ok(());
@@ -151,6 +153,7 @@ fn Render_Node(
 }
 
 fn When_Matches(When:&str, Variant:crate::Icon::Variant::Enum) -> bool {
+
 	for Part in When.split(',') {
 		let Part = Part.trim();
 
@@ -175,10 +178,12 @@ fn When_Matches(When:&str, Variant:crate::Icon::Variant::Enum) -> bool {
 }
 
 fn Escape_Text(Value:&str) -> String {
+
 	Value.replace('&', "&amp;").replace('<', "&lt;").replace('>', "&gt;")
 }
 
 fn Escape_Attribute(Value:&str) -> String {
+
 	Value
 		.replace('&', "&amp;")
 		.replace('"', "&quot;")

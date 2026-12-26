@@ -11,6 +11,7 @@
 
 /// Every mechanism the graph knows, sorted.
 pub fn Fn() -> Vec<&'static str> {
+
 	let mut Out:Vec<&'static str> =
 		super::Graph::Const.iter().map(|Each| Each.0).collect();
 

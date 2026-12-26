@@ -19,6 +19,7 @@ pub(in crate::Knowledge) fn Fn(
 
 	MetadataBytes:&[u8],
 ) -> Type<()> {
+
 	match Export.parent() {
 		Some(Directory) => {
 			std::fs::create_dir_all(Directory).map_err(Enum::IO)?;
@@ -30,9 +31,12 @@ pub(in crate::Knowledge) fn Fn(
 	Database::Type::Fn(Export)?.Publish(&[
 		(
 			Table::Foundation::Identity::Metadata::Const,
+
 			Table::Foundation::Identity::MetadataKey::Const,
+
 			MetadataBytes,
 		),
+
 		(Table::Structure::Record::Receipt::Const, Key, Bytes),
 	])?;
 

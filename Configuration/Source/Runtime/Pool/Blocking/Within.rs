@@ -20,8 +20,11 @@ pub fn Fn<Item, Out, Work>(
 ) -> Type<Vec<Out>>
 where
 	Item: Send + Sync + Clone + 'static,
+
 	Out: Send + 'static,
+
 	Work: Fn(&Item) -> Type<Out> + Send + Sync + 'static, {
+
 	if Items.is_empty() {
 		return Ok(Vec::new());
 	}

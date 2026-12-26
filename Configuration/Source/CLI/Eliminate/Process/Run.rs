@@ -38,12 +38,14 @@ pub fn Fn(
 
 	Options:&crate::CLI::Eliminate::Struct,
 ) -> crate::Runtime::Error::Result::Type<crate::CLI::Eliminate::Stats::Struct> {
+
 	let Matcher = super::Glob::Fn(Pattern)?;
 
 	let Files = super::Collect::Fn::Fn(Root, &Matcher);
 
 	let Done = crate::Runtime::Pool::Ordered::Each::Fn(
 		&Files,
+
 		|FilePath:&std::path::PathBuf| super::File::Fn::Fn(FilePath, Options),
 	)?;
 
@@ -62,6 +64,7 @@ pub fn Fn(
 
 				Report::Detail::Fn(
 					Word::Changed,
+
 					&[&FilePath.display().to_string(), &Count],
 				);
 			},
@@ -75,7 +78,9 @@ pub fn Fn(
 			Some(Text) => {
 				println!(
 					"--- {} (dry-run, not written) ---\n{}",
+
 					FilePath.display(),
+
 					Text
 				);
 			},

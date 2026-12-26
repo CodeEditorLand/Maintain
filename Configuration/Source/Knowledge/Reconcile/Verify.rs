@@ -6,6 +6,7 @@ pub(in crate::Knowledge::Store::Reconcile) fn Fn(
 
 	Bytes:&[u8],
 ) -> Type<Verdict> {
+
 	let Artifact = super::Field::Fn(Bytes, "Artifact")?;
 
 	let Attempt = super::Field::Fn(Bytes, "Attempt")?;
@@ -30,4 +31,5 @@ use std::path::Path;
 use Identity::Digest;
 
 use crate::Runtime::Error::Result::Type;
+
 use super::Verdict::Enum as Verdict;

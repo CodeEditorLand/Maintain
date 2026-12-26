@@ -5,6 +5,7 @@
 //! - `Wire`: the `sky://` wire an expression resolves to, when it resolves.
 
 impl Struct<'_> {
+
 	/// The `sky://` wire an expression resolves to, when it resolves.
 	pub(super) fn Wire(&self, Expression:&syn::Expr) -> Option<String> {
 		match Expression {

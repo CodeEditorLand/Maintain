@@ -4,6 +4,7 @@
 /// (`bundle.externalBin[0]`) with `Binary/node` as the fallback when the fact
 /// is absent or unreadable.
 pub(crate) fn Fn() -> String {
+
 	let Fallback = "Binary/node".to_string();
 
 	let Ok(Root) = crate::Runtime::Root::Fn::Fn() else {
@@ -18,6 +19,7 @@ pub(crate) fn Fn() -> String {
 
 	let Ok(Rows) =
 		serde_json::from_str::<Vec<Common::TauriConfig::Row::Row>>(&Text)
+
 	else {
 		return Fallback;
 	};
@@ -65,4 +67,5 @@ use crate::{
 	},
 	Runtime::Report,
 };
+
 use self::Fn as ExternalBinNode;

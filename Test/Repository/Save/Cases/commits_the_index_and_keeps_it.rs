@@ -4,6 +4,7 @@
 /// intact.
 #[test]
 fn Fn() {
+
 	let At = crate::Support::Scratch::Fn("save");
 
 	let Handle = crate::Support::Opened::Fn(&At);
@@ -43,7 +44,9 @@ fn Fn() {
 			.as_blob()
 			.expect("blob")
 			.content(),
+
 		b"staged\n",
+
 		"the commit must carry the staged bytes, not the work tree"
 	);
 

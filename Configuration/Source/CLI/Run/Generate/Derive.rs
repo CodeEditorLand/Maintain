@@ -25,15 +25,22 @@ pub fn Fn(
 
 	DryRun:bool,
 ) -> Type<()> {
+
 	let LandRoot = Root::Fn::Fn()?;
 
 	crate::Derive::Run::Entry::Fn::Fn(
 		&LandRoot,
+
 		&Source,
+
 		&Out,
+
 		Revision.as_deref(),
+
 		&Type,
+
 		&Dependency,
+
 		DryRun,
 	)
 }

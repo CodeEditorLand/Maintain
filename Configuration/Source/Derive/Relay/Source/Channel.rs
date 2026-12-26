@@ -16,6 +16,7 @@
 /// Returns `Err` when `Text` does not parse or no `DefineChannels!`
 /// invocation exists.
 pub fn Fn(Text:&str, Path:&str) -> Result<BTreeSet<String>, Vec<String>> {
+
 	let File = syn::parse_file(Text)
 		.map_err(|Cause| vec![format!("{Path}: {Cause}")])?;
 
@@ -37,6 +38,7 @@ pub fn Fn(Text:&str, Path:&str) -> Result<BTreeSet<String>, Vec<String>> {
 			.last()
 			.map(|Segment| Segment.ident == "DefineChannels")
 			.unwrap_or(false)
+
 		{
 			continue;
 		}

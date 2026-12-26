@@ -15,5 +15,6 @@
 
 /// The branch `HEAD` points at, when it points at one.
 pub fn Fn(Handle:&git2::Repository) -> Option<String> {
+
 	Handle.head().ok()?.shorthand().ok().map(str::to_string)
 }

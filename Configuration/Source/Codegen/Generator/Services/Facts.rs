@@ -20,20 +20,27 @@ pub fn Fn(
 	LandRoot:&Path,
 ) -> Type<(
 	Vec<Store::Contract::Service::Type>,
+
 	Vec<Store::Contract::Schema::Type>,
 )> {
+
 	let StorePath = LandRoot.join("Target").join("Knowledge.redb");
 
 	Ok((
 		crate::Build::Contract::Fact::Read::Fn(
 			&StorePath,
+
 			"services",
+
 			Store::Contract::Service::Read,
 		)
 		.map_err(Enum::Manifest)?,
+
 		crate::Build::Contract::Fact::Read::Fn(
 			&StorePath,
+
 			"schemas",
+
 			Store::Contract::Schema::Read,
 		)
 		.map_err(Enum::Manifest)?,

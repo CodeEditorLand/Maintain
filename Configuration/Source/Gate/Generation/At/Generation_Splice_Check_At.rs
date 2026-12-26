@@ -15,6 +15,7 @@
 /// sources named in the ledger's `SpliceAllow`, every allowlist entry must
 /// name a registered generator source, and every other source is refused.
 pub fn Fn(LandRoot:&Path) -> Result<(), String> {
+
 	let Ledger =
 		crate::Gate::Generation::Discover::Generation_Read::Fn(LandRoot)?;
 
@@ -56,7 +57,9 @@ pub fn Fn(LandRoot:&Path) -> Result<(), String> {
 				"generation source `{}` ({}) splices code text with {}; only \
 				 explicitly allowlisted sources may splice",
 				Row.Source,
+
 				Row.ID,
+
 				Mutated.join(", ")
 			));
 		}

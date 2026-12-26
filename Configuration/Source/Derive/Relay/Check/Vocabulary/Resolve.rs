@@ -11,6 +11,7 @@
 //!   shared contract.
 
 impl Struct {
+
 	/// Resolve one wire method name to its matching vocabulary evidence.
 	pub fn Resolve(&self, Wire:&str) -> Option<String> {
 		if self.Channel.contains(Wire) {
@@ -29,6 +30,7 @@ impl Struct {
 			} {
 				return Some(format!(
 					"Claim:{}:{}:{}",
+
 					Each.Domain, Each.Pattern, Each.Kind
 				));
 			}

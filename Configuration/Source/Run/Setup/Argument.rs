@@ -32,6 +32,7 @@ pub mod Variable;
 
 #[derive(Parser, Debug, Clone)]
 pub struct Struct {
+
 	/// The working directory the development server starts in.
 	#[arg(long = "Directory", env = crate::Run::Setup::Argument::Variable::DirEnvironmentVariable::Const, default_value = DirectoryDefault, alias = "directory")]
 	pub Directory:PathBuf,

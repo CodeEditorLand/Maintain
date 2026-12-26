@@ -22,6 +22,7 @@
 /// Returns `Enum::Manifest` naming `Label` and the parser or tsrs diagnostics
 /// when the emitted TypeScript does not parse or type-check.
 pub fn Fn(Label:&str, Text:&str) -> Type<String> {
+
 	let Name:String = Label
 		.chars()
 		.map(|Each| {

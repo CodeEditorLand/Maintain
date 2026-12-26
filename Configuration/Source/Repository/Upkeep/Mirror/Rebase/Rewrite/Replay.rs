@@ -10,6 +10,7 @@ pub(crate) fn Fn(
 
 	Onto:git2::Oid,
 ) -> Result<(), String> {
+
 	let Signature = M!(Handle
 		.signature()
 		.or_else(|_| git2::Signature::now("Maintain", "Maintain@Editor.Land"))
@@ -59,9 +60,11 @@ pub(crate) fn Fn(
 		if Index.has_conflicts() {
 			return Err(format!(
 				"{} conflicted path(s) replaying {}",
+
 				crate::Repository::Upkeep::Mirror::Rebase::Check::Conflicts::Fn(
 					&Index
 				),
+
 				&crate::Repository::Read::Walk::Short::Fn(Commit.id())
 			));
 		}

@@ -7,8 +7,10 @@ pub(crate) fn Fn(
 
 	_Callback:impl Fn() + Send + 'static,
 ) -> Type<()> {
+
 	Report::Detail(
 		Word::Note,
+
 		&[&format!("Hot-reload watcher would watch: {:?}", WatchDirs)],
 	);
 

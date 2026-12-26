@@ -7,6 +7,7 @@
 
 /// Map one derived DTO item to a typed declaration row.
 pub fn Fn(Item:&Item_Model) -> Type_Decl {
+
 	match Item.Kind {
 		Item_Kind::Struct => {
 			match &Item.Inner {
@@ -42,6 +43,7 @@ pub fn Fn(Item:&Item_Model) -> Type_Decl {
 
 		Item_Kind::Enum => {
 			if Item.Variants.iter().any(|Each| Each.Payload.is_some())
+
 				&& Item.Tagged
 			{
 				let Items:Vec<Type_Model> = Item

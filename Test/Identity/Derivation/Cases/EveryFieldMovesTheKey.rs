@@ -3,6 +3,7 @@
 /// Assert moving each of the seven fields changes the fingerprint.
 #[test]
 fn Fn() {
+
 	let Base = Record();
 
 	let Key = Fingerprint::Fn(&Base);
@@ -10,42 +11,55 @@ fn Fn() {
 	let Mutations:[(&str, Identity::Struct); 7] = [
 		(
 			"Schema",
+
 			Identity::Struct {
 				Schema:Schema::Type::Fn(1).expect("schema 1 is defined"),
 				..Base.clone()
 			},
 		),
+
 		(
 			"Product",
+
 			Identity::Struct { Product:"FIDDEE".to_string(), ..Base.clone() },
 		),
+
 		(
 			"Version",
+
 			Identity::Struct { Version:"0.0.2".to_string(), ..Base.clone() },
 		),
+
 		(
 			"Revision",
+
 			Identity::Struct {
 				Revision:Complete("revision-moved"),
 				..Base.clone()
 			},
 		),
+
 		(
 			"Dependency",
+
 			Identity::Struct {
 				Dependency:Complete("dependency-moved"),
 				..Base.clone()
 			},
 		),
+
 		(
 			"Composition",
+
 			Identity::Struct {
 				Composition:Complete("composition-moved"),
 				..Base.clone()
 			},
 		),
+
 		(
 			"Configuration",
+
 			Identity::Struct {
 				Configuration:Complete("configuration-moved"),
 				..Base.clone()

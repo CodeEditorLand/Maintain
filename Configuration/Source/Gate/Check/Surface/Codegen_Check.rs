@@ -13,6 +13,7 @@
 /// `Maintain Codegen --Check` for every generator (R19): the committed trees
 /// must be what the generator would write.
 pub fn Fn() -> Result<(), String> {
+
 	let LandRoot =
 		crate::Runtime::Root::Fn::Fn().map_err(|Each| Each.to_string())?;
 
@@ -25,6 +26,7 @@ pub fn Fn() -> Result<(), String> {
 		false => {
 			Err(format!(
 				"codegen tree differs from the generator: {}",
+
 				Changed.join(", ")
 			))
 		},

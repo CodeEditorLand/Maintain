@@ -12,6 +12,7 @@
 /// One `RouteBindings` route row.
 #[derive(serde::Deserialize)]
 pub(crate) struct Struct {
+
 	pub(crate) Key:String,
 
 	pub(crate) Shape:String,

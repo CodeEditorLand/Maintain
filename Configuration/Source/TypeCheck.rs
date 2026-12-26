@@ -42,8 +42,10 @@
 
 /// Whether a path names a script the checker reads.
 pub fn Is_Script(Path:&Path) -> bool {
+
 	matches!(
 		Eliminate::Contract::Language::Of::Fn(Path),
+
 		Some(
 			Eliminate::Contract::Language::Enum::TS
 				| Eliminate::Contract::Language::Enum::TSX
@@ -56,10 +58,16 @@ pub fn Is_Script(Path:&Path) -> bool {
 use std::path::Path;
 
 pub use Syntactic::TypeScript::Validate::{
+
 	Counts::Fn as Counts,
+
 	Diagnostic::Struct as Diagnostic,
+
 	Fn::Fn,
+
 	Gate::Fn as Gate,
+
 	Report::Struct as Report,
+
 	Text::Fn as Text,
 };

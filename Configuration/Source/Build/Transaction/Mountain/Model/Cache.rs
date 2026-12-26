@@ -59,20 +59,25 @@ pub(crate) const TRACK_STAGE:&str = "model-track";
 
 /// Output slots of `EmitEditorModel`: `Generated/EditorModel.rs`.
 pub(crate) fn Editor_Outputs() -> Vec<Slot> {
+
 	vec![(Place::Generated, "EditorModel.rs")]
 }
 
 /// Output slots of `EmitTrackModel`: `Generated/TrackModel.rs`.
 pub(crate) fn Track_Outputs() -> Vec<Slot> {
+
 	vec![(Place::Generated, "TrackModel.rs")]
 }
 
 /// Extra fingerprint for the Editor model: the Lower generator tree that
 /// validates and lowers the Editor plan.
 pub(crate) fn Editor_Inputs(Workspace:&Path) -> String {
+
 	Reactor::Extra_Fingerprint(
 		Workspace,
+
 		&["Element/Mountain/Lower/Configuration/Source"],
+
 		&[],
 	)
 }
@@ -80,12 +85,16 @@ pub(crate) fn Editor_Inputs(Workspace:&Path) -> String {
 /// Extra fingerprint for the Track model: the Track source tree, the generated
 /// effect-claim table its predicates read and the Lower generator tree.
 pub(crate) fn Track_Inputs(Workspace:&Path) -> String {
+
 	Reactor::Extra_Fingerprint(
 		Workspace,
+
 		&[
 			"Element/Mountain/Lower/Configuration/Source",
+
 			"Element/Mountain/Configuration/Source",
 		],
+
 		&["Element/Mountain/Configuration/Generated/Rest/EffectClaims.rs"],
 	)
 }
@@ -111,13 +120,20 @@ pub(crate) fn Run(
 
 	Execute:impl FnOnce(&mut Build) -> Result<usize, String>,
 ) -> Result<usize, String> {
+
 	Run_Flagged(
 		Stage,
+
 		Knowledge,
+
 		Generated,
+
 		Outputs,
+
 		Extra,
+
 		Directives,
+
 		|Directives| Execute(Directives).map(|Answer| (Answer, true)),
 	)
 }
@@ -143,6 +159,7 @@ pub(crate) fn Run_Flagged(
 
 	Execute:impl FnOnce(&mut Build) -> Result<(usize, bool), String>,
 ) -> Result<usize, String> {
+
 	if !Reactor::Enabled() {
 		return Execute(Directives).map(|(Answer, _)| Answer);
 	}
@@ -174,13 +191,20 @@ pub(crate) fn Run_With(
 
 	Execute:impl FnOnce(&mut Build) -> Result<usize, String>,
 ) -> Result<usize, String> {
+
 	Run_With_Flagged(
 		Context,
+
 		Stage,
+
 		Knowledge,
+
 		Outputs,
+
 		Extra,
+
 		Directives,
+
 		|Directives| Execute(Directives).map(|Answer| (Answer, true)),
 	)
 }
@@ -201,6 +225,7 @@ pub(crate) fn Run_With_Flagged(
 
 	Execute:impl FnOnce(&mut Build) -> Result<(usize, bool), String>,
 ) -> Result<usize, String> {
+
 	Reactor::Run_With_Flagged(
 		Context, Stage, Knowledge, Outputs, Extra, Directives, Execute,
 	)

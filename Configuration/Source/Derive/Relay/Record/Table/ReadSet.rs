@@ -17,6 +17,7 @@ pub(crate) fn Fn(
 
 	Name:&str,
 ) -> Result<BTreeSet<String>, Vec<String>> {
+
 	let Some(ast::Expression::NewExpression(New)) = &Declarator.init else {
 		return Err(vec![format!(
 			"{Path}: `{Name}` is not a `new Set(...)` declaration"
@@ -36,6 +37,7 @@ pub(crate) fn Fn(
 	}
 
 	let Some(ast::Argument::ArrayExpression(Array)) = New.arguments.first()
+
 	else {
 		return Err(vec![format!(
 			"{Path}: `{Name}` has no array literal argument"

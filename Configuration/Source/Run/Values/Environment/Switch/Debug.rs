@@ -12,6 +12,7 @@
 
 /// Whether the environment marks the run as a debug run.
 pub fn Fn(Environment:&HashMap<String, String>) -> bool {
+
 	Environment
 		.get(DebugEnvironmentVariable)
 		.map(|Value| Value == "true")

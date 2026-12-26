@@ -3,8 +3,10 @@
 /// An absent effectClaims fact is refused, never silently reused.
 #[test]
 fn Fn() {
+
 	let Missing = std::env::temp_dir().join(format!(
 		"land-effect-claims-missing-{}.json",
+
 		std::process::id()
 	));
 
@@ -16,6 +18,7 @@ fn Fn() {
 
 	assert!(
 		Error.contains("effect claim facts absent"),
+
 		"unexpected refusal: {Error}"
 	);
 }

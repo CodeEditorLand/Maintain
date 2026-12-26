@@ -11,6 +11,7 @@
 
 /// The string literal an expression is, when it is one.
 pub(crate) fn Fn<'a>(Expression:&'a ast::Expression<'a>) -> Option<&'a str> {
+
 	match Expression {
 		ast::Expression::StringLiteral(Value) => Value.value.as_str(),
 

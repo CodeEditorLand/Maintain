@@ -6,6 +6,7 @@
 pub(crate) fn Fn(
 	Model:&Lower::Track::Pipeline::Emit::Struct::Struct,
 ) -> String {
+
 	let Header = Store::Build::Emit::Header_Asset::Fn(TrackModel_Header_Text);
 
 	format!("{Header}{}\n", Model.Text)
@@ -16,6 +17,7 @@ use std::path::{Path, PathBuf};
 use Compositional::Build::Build::Struct as Build;
 
 use self::Fn as Track_Model_Render;
+
 use crate::Build::Transaction::Mountain::{
 	Model::{
 		Emit::{

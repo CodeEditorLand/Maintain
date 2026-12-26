@@ -11,6 +11,7 @@
 
 /// Whether the walk may enter and record `At`.
 pub fn Fn(Base:&Path, At:&Path) -> bool {
+
 	let Rest = M!(Take_Ok_Or(At.strip_prefix(Base), Rest, _, return true));
 
 	let Parts:Vec<String> = Rest

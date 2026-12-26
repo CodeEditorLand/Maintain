@@ -38,6 +38,7 @@ pub mod Walk;
 ///
 /// Returns `Enum::IO` when a removal, creation or touch fails.
 pub fn Fn(LandRoot:&Path, DryRun:bool) -> Type<()> {
+
 	if !std::env::var("Clean").map(|Each| Each == "true").unwrap_or(false) {
 		println!("clean\tskipped\tClean is not true");
 
@@ -47,6 +48,7 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> Type<()> {
 	for Each in crate::Script::Build::Clean::Paths::Types::Const {
 		crate::Script::Build::Clean::Directory::Remove::Fn(
 			&LandRoot.join(Each),
+
 			DryRun,
 		)?;
 	}
@@ -54,6 +56,7 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> Type<()> {
 	for Each in crate::Script::Build::Clean::Paths::Rust::Const {
 		crate::Script::Build::Clean::Directory::Create::Fn(
 			&LandRoot.join(Each),
+
 			DryRun,
 		)?;
 	}
@@ -65,6 +68,7 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> Type<()> {
 	for Each in crate::Script::Build::Clean::Paths::Scripts::Const {
 		crate::Script::Build::Clean::Directory::Remove::Fn(
 			&LandRoot.join(Each),
+
 			DryRun,
 		)?;
 	}
@@ -72,6 +76,7 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> Type<()> {
 	for Each in crate::Script::Build::Clean::Paths::Output::Const {
 		crate::Script::Build::Clean::Directory::Remove::Fn(
 			&LandRoot.join(Each),
+
 			DryRun,
 		)?;
 	}

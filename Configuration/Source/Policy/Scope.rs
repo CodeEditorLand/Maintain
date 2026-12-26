@@ -27,6 +27,7 @@ pub mod Show;
 #[schemars(rename = "Scope")]
 #[serde(rename_all = "camelCase")]
 pub struct Struct {
+
 	/// Directories to start from, relative to the Land root.
 	#[serde(default)]
 	pub Roots:Vec<String>,

@@ -2,6 +2,7 @@
 
 /// Whether the master telemetry switch allows a capture.
 pub(crate) fn Fn(Environment:&BBTreeMap<String, String>) -> bool {
+
 	match M!(Environment |> Key("Capture") |> Map(|Each| Each.as_str())) {
 		Some("false") | Some("0") | Some("off") => false,
 

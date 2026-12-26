@@ -10,8 +10,10 @@ pub(crate) fn Fn(
 
 	Out:&mut Struct,
 ) {
+
 	if Resolved.Mode != Mode::Enum::Latest
 		|| !Ecosystem::Keep::Fn(Kind::Enum::NPM, Ecosystem)
+
 	{
 		return;
 	}

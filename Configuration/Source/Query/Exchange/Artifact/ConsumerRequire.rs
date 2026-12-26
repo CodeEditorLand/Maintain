@@ -4,6 +4,7 @@
 #[derive(Deserialize)]
 #[serde(deny_unknown_fields)]
 pub(in crate::Query::Exchange) struct Struct {
+
 	/// The consumer Require version; only `1` is accepted.
 	pub Version:u32,
 

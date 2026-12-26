@@ -14,6 +14,7 @@
 
 /// Refresh the implementation-state ledger from the committed tables and facts.
 pub fn Fn(DryRun:bool, Check:bool) -> Type<()> {
+
 	let LandRoot = Root::Fn::Fn()?;
 
 	let At = LandRoot
@@ -35,11 +36,13 @@ pub fn Fn(DryRun:bool, Check:bool) -> Type<()> {
 	if DryRun || Check {
 		println!(
 			"implementation: {} ({})",
+
 			match Changed {
 				true => "would change",
 
 				false => "current",
 			},
+
 			At.display()
 		);
 

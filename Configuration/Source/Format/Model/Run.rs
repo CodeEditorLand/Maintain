@@ -54,6 +54,7 @@ pub fn Fn(
 
 	DryRun:bool,
 ) -> Type<()> {
+
 	let mut Targets = Tree::Fn(LandRoot)?;
 
 	crate::Format::Model::Run::Filter::Fn(&mut Targets, Only.as_deref());
@@ -70,8 +71,11 @@ pub fn Fn(
 		false => {
 			let Outcomes = M!(Take_Ok(
 				crate::Format::Model::Run::Native::Fn(&Report.Targets),
+
 				Outcomes,
+
 				Error,
+
 				{
 					Show::Fn(&Report, true);
 
@@ -83,6 +87,7 @@ pub fn Fn(
 
 			match crate::Format::Model::Run::External::Fn(
 				LandRoot,
+
 				&Report.Targets,
 			) {
 				Ok(()) => {},

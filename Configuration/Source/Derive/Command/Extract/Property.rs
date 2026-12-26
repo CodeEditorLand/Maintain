@@ -15,6 +15,7 @@ pub(crate) fn Fn<'a>(
 
 	Name:&str,
 ) -> Option<&'a ast::Expression<'a>> {
+
 	for Each in &Object.properties {
 		match Each {
 			ast::ObjectPropertyKind::ObjectProperty(Value) => {

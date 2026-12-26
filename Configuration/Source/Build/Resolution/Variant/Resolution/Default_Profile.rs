@@ -2,6 +2,7 @@
 
 /// The default build profile for a shell variant.
 pub fn Fn(Shell:&str) -> String {
+
 	match Shell {
 		"Browser" | "BrowserProxy" | "Node" => "debug".to_string(),
 
@@ -48,4 +49,5 @@ use crate::{
 	},
 	Runtime::Error::{Enum, Result::Type},
 };
+
 use self::Fn as Default_Profile;

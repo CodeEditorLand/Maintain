@@ -8,6 +8,7 @@
 /// the envelope keeps the refusal reason without that constraint.
 #[derive(Serialize, Deserialize)]
 pub(in crate::Query::Demand) enum Enum {
+
 	/// A lowered projection serialised as JSON.
 	Projection(Projection),
 

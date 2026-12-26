@@ -2,6 +2,7 @@
 
 /// The declared workaround rows.
 pub fn Fn() -> Vec<Type> {
+
 	vec![
 		Type {
 			ID:String::from("Rest/Extension.Shared_Alias"),
@@ -38,6 +39,7 @@ pub fn Fn() -> Vec<Type> {
 
 			Derivation:String::from("maintain:workaround"),
 		},
+
 		Type {
 			ID:String::from("Rest/Extensions.GitHub_Excluded"),
 
@@ -74,6 +76,7 @@ pub fn Fn() -> Vec<Type> {
 
 			Derivation:String::from("maintain:workaround"),
 		},
+
 		Type {
 			ID:String::from("Rest/Manifest.Location_And_Staging"),
 
@@ -108,6 +111,7 @@ pub fn Fn() -> Vec<Type> {
 
 			Derivation:String::from("maintain:workaround"),
 		},
+
 		Type {
 			ID:String::from("Rest/Enablement.Mirror"),
 
@@ -139,6 +143,7 @@ pub fn Fn() -> Vec<Type> {
 
 			Derivation:String::from("maintain:workaround"),
 		},
+
 		Type {
 			ID:String::from("Rest/Server.Builtin_Filter"),
 
@@ -170,6 +175,7 @@ pub fn Fn() -> Vec<Type> {
 
 			Derivation:String::from("maintain:workaround"),
 		},
+
 		Type {
 			ID:String::from("Worker/Build.Define_Escape"),
 
@@ -203,6 +209,7 @@ pub fn Fn() -> Vec<Type> {
 
 			Derivation:String::from("maintain:workaround"),
 		},
+
 		Type {
 			ID:String::from("Wind/Build.Esbuild_Default"),
 
@@ -233,6 +240,7 @@ pub fn Fn() -> Vec<Type> {
 
 			Derivation:String::from("maintain:workaround"),
 		},
+
 		Type {
 			ID:String::from("Common/Build.Esbuild_Compile"),
 
@@ -263,6 +271,7 @@ pub fn Fn() -> Vec<Type> {
 
 			Derivation:String::from("maintain:workaround"),
 		},
+
 		Type {
 			ID:String::from("Grove/Transport.WASM_Mock_Response"),
 
@@ -296,6 +305,7 @@ pub fn Fn() -> Vec<Type> {
 
 			Derivation:String::from("maintain:workaround"),
 		},
+
 		Type {
 			ID:String::from("Grove/Host.Dropped_Receiver"),
 
@@ -326,6 +336,7 @@ pub fn Fn() -> Vec<Type> {
 
 			Derivation:String::from("maintain:workaround"),
 		},
+
 		Type {
 			ID:String::from("Air/HealthCheck.Simulated_Auth"),
 
@@ -361,6 +372,7 @@ pub fn Fn() -> Vec<Type> {
 
 			Derivation:String::from("maintain:workaround"),
 		},
+
 		Type {
 			ID:String::from("Sky/Build.Inline_Transforms"),
 
@@ -392,6 +404,7 @@ pub fn Fn() -> Vec<Type> {
 
 			Derivation:String::from("maintain:workaround"),
 		},
+
 		Type {
 			ID:String::from("Mountain/Process.Bootstrap_Layout_Probe"),
 

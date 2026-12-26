@@ -14,6 +14,7 @@
 /// Spans are zeroed first: moving a member down a file changes where it sits,
 /// not what it does, and a consumer must not rebuild for that.
 pub(crate) fn Fn(Type:&[Type]) -> u64 {
+
 	let mut Quiet = Type.to_vec();
 
 	for Each in &mut Quiet {

@@ -1,6 +1,7 @@
 //! # Test::Knowledge::SampledExtractorContract::Support::LandRoot: LandRoot
 
 pub(crate) fn Fn() -> PathBuf {
+
 	crate::Support::Root::Fn()
 		.parent()
 		.and_then(|Each| Each.parent())

@@ -4,6 +4,7 @@
 /// published digest.
 #[test]
 fn Fn() {
+
 	assert!(Digest::Type::Parse("").is_none());
 
 	assert!(Digest::Type::Parse("XYZ").is_none());
@@ -21,6 +22,7 @@ fn Fn() {
 
 	assert_eq!(
 		Digest::Type::Parse(Text).expect("the published digest parses").Text(),
+
 		Text
 	);
 }

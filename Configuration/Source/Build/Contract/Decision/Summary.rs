@@ -2,15 +2,24 @@
 
 /// One-line plan summary for build output.
 pub fn Fn(Plan:&Struct) -> String {
+
 	format!(
 		"profile={} route={} mode={} variant={} entry={} base={} buildId={} release={}",
+
 		Plan.Profile,
+
 		Plan.Route,
+
 		Plan.Mode,
+
 		Plan.Variant,
+
 		Plan.Entry,
+
 		Plan.Base,
+
 		Plan.BuildID,
+
 		Plan.Release
 	)
 }
@@ -28,4 +37,5 @@ use crate::{
 	},
 	Runtime::Error::{Enum, Result::Type},
 };
+
 use self::Fn as Summary;

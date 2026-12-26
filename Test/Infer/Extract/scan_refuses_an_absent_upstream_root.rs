@@ -3,6 +3,7 @@
 /// Assert the `scan` handler refuses a root with no upstream checkout.
 #[test]
 fn Fn() {
+
 	let Root = std::env::temp_dir()
 		.join(format!("maintain-infer-absent-{}", std::process::id()));
 
@@ -24,6 +25,7 @@ fn Fn() {
 
 	let Cause = match Infer::Pipeline::Handler_For::Fn("scan")
 		.expect("scan handler")(&Fixture)
+
 	{
 		Ok(_) => panic!("the upstream root is absent"),
 
@@ -32,6 +34,7 @@ fn Fn() {
 
 	assert!(
 		Cause.contains("upstream absent"),
+
 		"the refusal names the absence, got: {Cause}"
 	);
 

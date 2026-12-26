@@ -8,6 +8,7 @@ pub(crate) fn Fn(
 
 	DryRun:bool,
 ) -> Type<(usize, usize)> {
+
 	if !Directory.is_dir() {
 		println!("  skip\t{}\tnot built\t{}", Name, Directory.display());
 
@@ -22,14 +23,17 @@ pub(crate) fn Fn(
 
 	let Found = crate::Runtime::Walk::Fn::Fn(
 		Directory,
+
 		// The two trees are pruned at the directory rather than filtered by
 		// path after every entry has already been paid for.
 		|Entry:&Entry| {
 			Entry.Name != "node_modules" && Entry.Name != "Documentation"
 		},
+
 		|Entry:&Entry| {
 			Entry.File
 				&& (Entry.Path).extension().and_then(|Each| Each.to_str())
+
 					== Some("js")
 		},
 	);
@@ -38,6 +42,7 @@ pub(crate) fn Fn(
 	// on the pool and the offenders are collected in walk order.
 	let Clean = crate::Runtime::Pool::Ordered::Fn::Fn(
 		&Found.Paths,
+
 		|At:&PathBuf| -> Type<bool> {
 			let Bytes = fs::read(At).map_err(Enum::IO)?;
 

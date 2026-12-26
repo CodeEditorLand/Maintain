@@ -11,6 +11,7 @@
 
 /// Combine two outcomes of the same file: changed if either changed.
 pub fn Fn(A:Outcome::Struct, B:Outcome::Struct) -> Outcome::Struct {
+
 	Outcome::Struct {
 		Changed:A.Changed || B.Changed,
 

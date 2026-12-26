@@ -23,6 +23,7 @@
 ///
 /// Returns `Enum::Refused` naming the operation when one generator fails.
 pub fn Fn(LandRoot:&Path, DryRun:bool) -> Type<Vec<&'static str>> {
+
 	let mut Changed:Vec<&'static str> = Vec::new();
 
 	for (Name, Operation) in super::Operations::Const {

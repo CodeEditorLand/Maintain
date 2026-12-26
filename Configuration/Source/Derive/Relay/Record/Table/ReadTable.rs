@@ -17,6 +17,7 @@ pub(crate) fn Fn(
 
 	Entry:&mut Vec<Entry::Struct>,
 ) -> Result<(), Vec<String>> {
+
 	let Some(Init) = &Declarator.init else {
 		return Err(vec![format!(
 			"{Path}: `MethodTable` is not an object literal"

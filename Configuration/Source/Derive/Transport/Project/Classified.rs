@@ -12,6 +12,7 @@
 /// One source row that is not a manifest row.
 #[derive(Debug, Clone, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
 pub struct Struct {
+
 	/// The source table that owns the row.
 	pub Source:String,
 

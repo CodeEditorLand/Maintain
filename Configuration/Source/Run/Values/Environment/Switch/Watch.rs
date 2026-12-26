@@ -12,6 +12,7 @@
 
 /// Whether the environment enables watch mode.
 pub fn Fn(Environment:&HashMap<String, String>) -> bool {
+
 	Environment
 		.get(WatchEnvironmentVariable)
 		.map(|Value| Value == "true")

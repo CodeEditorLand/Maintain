@@ -17,6 +17,7 @@
 /// Salsa session would compare against, not the session itself.
 #[derive(Serialize, Deserialize, Clone, Debug, Default, PartialEq)]
 pub struct Struct {
+
 	/// The source text, byte for byte.
 	pub Source:u64,
 

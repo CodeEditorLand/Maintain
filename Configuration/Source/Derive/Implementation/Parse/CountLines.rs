@@ -11,5 +11,6 @@
 
 /// Count lines of a text that start with a prefix.
 pub(crate) fn Fn(Text:&str, Prefix:&str) -> usize {
+
 	Text.lines().filter(|Line| Line.starts_with(Prefix)).count()
 }

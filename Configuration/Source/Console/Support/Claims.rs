@@ -13,6 +13,7 @@
 pub fn Fn(
 	Store:&std::path::Path,
 ) -> Vec<(String, Vec<(String, String, String)>)> {
+
 	let mut Out:Vec<(String, Vec<(String, String, String)>)> = Vec::new();
 
 	let Ok(Rows) = crate::Knowledge::Claim::All::Fn(Store) else {
@@ -26,6 +27,7 @@ pub fn Fn(
 			None => {
 				Out.push((
 					Each.Element,
+
 					vec![(Each.From, Each.Kind, Each.Variant)],
 				))
 			},

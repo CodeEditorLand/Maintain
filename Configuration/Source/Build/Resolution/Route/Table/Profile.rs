@@ -3,6 +3,7 @@
 /// One profile -> preset row.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Struct {
+
 	pub Name:String,
 
 	pub Preset:String,
@@ -61,4 +62,5 @@ use crate::{
 	},
 	Runtime::Error::{Enum, Result::Type},
 };
+
 use self::Struct as Profile;

@@ -12,6 +12,7 @@
 /// The build subcommands.
 #[derive(Subcommand, Debug, Clone)]
 pub enum Enum {
+
 	/// Execute a build with the specified profile.
 	#[command(name = "Build")]
 	Build {

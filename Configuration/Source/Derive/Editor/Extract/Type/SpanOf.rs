@@ -11,6 +11,7 @@
 
 /// One byte range, in the projection's own spelling.
 pub(crate) fn Fn(Each:oxc_span::Span) -> Span {
+
 	Span { End:Each.end, Start:Each.start }
 }
 

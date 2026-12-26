@@ -12,6 +12,7 @@
 /// One enum variant.
 #[derive(Serialize, Deserialize, Clone, Debug, PartialEq)]
 pub struct Struct {
+
 	/// The variant name.
 	pub Name:String,
 

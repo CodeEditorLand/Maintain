@@ -52,6 +52,7 @@ pub mod Output {
 /// The configuration loaded from `land-config.json`.
 #[derive(Debug, Deserialize, Clone)]
 pub struct Struct {
+
 	/// The configuration format version.
 	#[serde(rename = "version")]
 	pub Version:String,

@@ -2,6 +2,7 @@
 
 /// The fixture context the handlers digest.
 pub(crate) fn Fn() -> Context {
+
 	Context {
 		BuildArgs:Vec::new(),
 
@@ -36,7 +37,9 @@ pub(crate) fn Fn() -> Context {
 
 			Required:vec![
 				String::from("CommandRelay"),
+
 				String::from("Window"),
+
 				String::from("DocumentService"),
 			],
 		},
