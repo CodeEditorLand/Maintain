@@ -8,9 +8,9 @@
 //! - `Session::Struct::Read(&self, Locator) -> Result::Type<String>`: reads one
 //!   pinned blob under `src/` ending in `.ts`.
 //! - `Session::Struct::Evaluate(&self, Request, Name) -> Result::Type<Reply>`:
-//!   answers one named demand by lowering its type through
-//!   `Derive::Editor::Extract::Projection::Fn::Fn` inside a tracked Salsa
-//!   function.
+//!   answers one named demand by lowering its type and its relative class
+//!   import closure through `Derive::Editor::Extract::Projection::Fn::Fn`
+//!   inside a tracked Salsa function.
 //! - `Load::Fn(Path) -> Result::Type<Request>`: reads a `Require` TOML document
 //!   from disk.
 //! - `MUST` run lowering inside a tracked Salsa function so a second demand
@@ -22,17 +22,18 @@
 //! - Refuses a revision that is not a full 40-hex commit ID or is absent from
 //!   the repository, a locator outside `src/`, containing `..`, a backslash, a
 //!   colon, an empty segment or not ending in `.ts`, a non-ordinary blob, a
-//!   blob above 8 MB, a module carrying an import, and a missing, ambiguous,
-//!   inherited or unlowered required type or member (mechanism: `match` and
-//!   `Result`).
+//!   blob above 8 MB, an import closure above 64 modules, and a missing,
+//!   ambiguous, inherited or unlowered required type or member (mechanism:
+//!   `match` and `Result`).
 //! - Refuses an unsupported Require version, missing Element, unknown demand,
 //!   or a demand whose family, source or representation this pilot does not
 //!   implement (mechanism: `match` and `Result`).
 //!
 //! ## Limits
 //!
-//! - Does not resolve the import closure; a module carrying an import is
-//!   refused.
+//! - Resolves relative imports of exported classes only; a package import and
+//!   an imported interface, constant or function name no projectable type and
+//!   are skipped, and a cycle is broken at the first active module.
 //! - Does not qualify the lowering; the reply's status is `Candidate`.
 //! - Does not accept a revision from the Element's own query; the root and pin
 //!   come from trusted construction configuration.
@@ -45,8 +46,8 @@
 //! upstream-demand evaluation; splitting the stored schema from the session
 //! that answers it would separate one contract.
 //!
-//! Implementation detail: `Evaluation::{Refused,Lower,SourceInput,Lowered,
-//! NoImports}` are private to the session; filesystem and Git I/O happen
+//! Implementation detail: `Evaluation::{Dependency,Locate,Lower,SourceInput,
+//! Lowered,Refused}` are private to the session; filesystem and Git I/O happen
 //! outside the tracked functions, and the interned input is created once per
 //! (scope, type) pair.
 //!

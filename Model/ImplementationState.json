@@ -424,7 +424,7 @@
 			"Module": "VSCode",
 			"Directory": "Element/Mountain/Configuration/Source/VSCode",
 			"Family": "VSCode",
-			"Implemented": 11,
+			"Implemented": 13,
 			"Missing": 0,
 			"WaterRows": 0,
 			"Note": "No Water table carries VSCode/* rows; Source file set is the data."
@@ -514,7 +514,7 @@
 			"HandlerRegistry.Handlers": 287,
 			"ModuleTree.ExtHostRPC.Implemented": 1,
 			"ModuleTree.ExtHostRPC.Missing": 171,
-			"ModuleTree.VSCode.Implemented": 11,
+			"ModuleTree.VSCode.Implemented": 13,
 			"ModuleTree.VSCode.Missing": 0,
 			"ModuleTree.VSCodeAPI.Implemented": 50,
 			"ModuleTree.VSCodeAPI.Missing": 173,
@@ -62038,11 +62038,11 @@
 			"ID": "ModuleTree.VSCode",
 			"Declaration": "VSCode module tree",
 			"Path": "Element/Mountain/Configuration/Source/VSCode.rs",
-			"Rows": 11,
+			"Rows": 13,
 			"DerivedFrom": ["Element/Mountain/Configuration/Source/VSCode"],
 			"Candidate": "Grammar::ModuleTree!",
 			"Owner": "Maintain",
-			"Status": "Applied (procedural ModuleTree derivation, SurfaceRows dedup); 11 implemented, 0 missing"
+			"Status": "Applied (procedural ModuleTree derivation, SurfaceRows dedup); 13 implemented, 0 missing"
 		},
 		{
 			"ID": "Tile.TILES",

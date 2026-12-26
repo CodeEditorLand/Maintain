@@ -9,20 +9,25 @@
 //!   upstream repository; nothing is read from the tree until a demand asks.
 //! - `Read::Fn(&self, Locator) -> Result::Type<String>`: reads one pinned blob
 //!   under `src/` ending in `.ts`.
+//! - `Imported::Fn(&self, Locator, Text) -> Result::Type<Vec<Dependency>>`:
+//!   resolves the relative class imports of one pinned module at the same
+//!   revision, dependencies first.
 //! - `Evaluate::Fn(&self, Request, Name) -> Result::Type<Reply>`: answers one
-//!   named demand by lowering its type through
+//!   named demand by lowering its type and import closure through
 //!   `Derive::Editor::Extract::Projection::Fn::Fn` inside a tracked Salsa
 //!   function.
 //!
 //! ## Limits
 //!
-//! - Does not resolve the import closure; a module carrying an import is
-//!   refused.
+//! - Resolves relative imports of exported classes only; a package import and
+//!   an imported interface, constant or function are skipped.
 //! - Does not qualify the lowering; the reply's status is `Candidate`.
 //!
-//! Schema index: `Session` declares its struct and its three method leaves.
+//! Schema index: `Session` declares its struct and its four method leaves.
 
 pub mod Evaluate;
+
+pub mod Imported;
 
 pub mod Open;
 

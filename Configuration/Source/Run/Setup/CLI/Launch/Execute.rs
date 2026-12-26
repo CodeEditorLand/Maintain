@@ -1,4 +1,14 @@
 //! # Run::Setup::CLI::Launch::Execute: Start the development command with the resolved environment.
+//!
+//! ## Contract
+//!
+//! - `Fn(Name, Config, EnvironmentVariables, RunArgs) -> Type<()>`: publish the
+//!   provider globals, resolve the debug/dev command with its Tauri override,
+//!   attach the polling watcher when hot reload or watch mode is enabled, and
+//!   stream the child to exit.
+//! - `MUST` refresh `Target/Run/reload.signal` through
+//!   `Run::Lifecycle::Process::Orchestrate::Launch::Watcher::Attach::Fn` when a
+//!   watched configuration input changes.
 
 /// Start the development command with the resolved environment.
 pub(crate) fn Fn(
@@ -66,6 +76,23 @@ pub(crate) fn Fn(
 		CommandArgs.push("--config".to_string());
 
 		CommandArgs.push(Override);
+	}
+
+	// The switches reach the child through its environment; Maintain also
+	// watches the configuration inputs itself when either is enabled and
+	// refreshes the reload signal file on a change, exactly as the standalone
+	// run does.
+	if crate::Run::Values::Environment::Switch::HotReload::Fn(
+		&EnvironmentVariables,
+	) || crate::Run::Values::Environment::Switch::Watch::Fn(
+		&EnvironmentVariables,
+	) {
+		crate::Run::Lifecycle::Process::Orchestrate::Launch::Watcher::Attach(
+			&LandRoot,
+		)
+		.map_err(|Cause| {
+			Enum::Refused(format!("hot-reload watcher: {Cause}"))
+		})?;
 	}
 
 	println!("Executing: {}", CommandArgs.join(" "));

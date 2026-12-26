@@ -1,5 +1,7 @@
 //! # Build::Transaction::Lock::Test: the lock tests
 
+use std::io::{Read, Seek};
+
 #[test]
 fn SecondAcquireIsRefusedUntilTheFirstGuardDrops() {
 	let Root = std::env::temp_dir()
@@ -47,7 +49,7 @@ fn StaleLockFileFromADeadBuildIsTakenOver() {
 	// process holds the advisory lock.
 	let _ = std::fs::write(Root.join("Target/Build.lock"), "999999\n");
 
-	let Taken = Fn(&Root);
+	let mut Taken = Fn(&Root);
 
 	assert!(
 		Taken.is_ok(),
@@ -55,11 +57,23 @@ fn StaleLockFileFromADeadBuildIsTakenOver() {
 		Taken.err().map(|Each| Each.to_string())
 	);
 
+	{
+		let Guard = Taken.as_mut().expect("stale lock guard");
+
+		Guard._File.seek(std::io::SeekFrom::Start(0)).expect("seek lock");
+
+		let mut Owner = String::new();
+
+		Guard._File.read_to_string(&mut Owner).expect("read lock owner");
+
+		assert_eq!(Owner.trim(), std::process::id().to_string());
+	}
+
 	drop(Taken);
 
-	assert_eq!(
-		std::fs::read_to_string(Root.join("Target/Build.lock")).unwrap().trim(),
-		std::process::id().to_string()
+	assert!(
+		!Root.join("Target/Build.lock").exists(),
+		"the guard removes the lock file on drop"
 	);
 
 	let _ = std::fs::remove_dir_all(&Root);

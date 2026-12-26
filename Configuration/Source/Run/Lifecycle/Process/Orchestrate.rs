@@ -33,6 +33,10 @@
 //! - `MUST` publish `--HotReload`, `--Watch` and `--LiveReloadPort` into the
 //!   child environment as `HOT_RELOAD`, `WATCH` and `LIVE_RELOAD_PORT`
 //!   (mechanism: `Run::Values::Environment::Switch::Apply::Fn`).
+//! - `MUST` start Maintain's own polling watcher over the existing
+//!   configuration inputs when `HotReload` or `Watch` is enabled, refreshing
+//!   `Target/Run/reload.signal` on a change (mechanism:
+//!   `Launch::Watcher::Attach::Fn`).
 //!
 //! ## Limits
 //!
@@ -44,8 +48,8 @@
 //!   `Run::Values::Environment::Merge::Resolve` owns the four layers.
 //!
 //! Implementation detail: `Setup::Header::Fn`, `Setup::Determine::Fn`,
-//! `Setup::Tauri_Dev::Fn` and `Launch::Execute::Fn` are the private steps `Fn`
-//! performs, and `Launch::Watcher::Fn` is a private placeholder no entry calls.
+//! `Setup::Tauri_Dev::Fn`, `Launch::Watcher::Attach::Fn` and
+//! `Launch::Execute::Fn` are the private steps `Fn` performs.
 
 pub mod Launch;
 
@@ -214,6 +218,16 @@ pub fn Fn(Argument:&Argument) -> Type<()> {
 		Command.push("--config".to_string());
 
 		Command.push(Override);
+	}
+
+	// The child receives `HOT_RELOAD`, `WATCH` and `LIVE_RELOAD_PORT`; Maintain
+	// itself also watches the configuration inputs that shape the child and
+	// refreshes the reload signal file when one changes, so the developer and
+	// external dev tooling can tell the run must be restarted to apply it.
+	if Config.HotReload || Config.Watch {
+		crate::Run::Lifecycle::Process::Orchestrate::Launch::Watcher::Attach(
+			&LandRoot,
+		)?;
 	}
 
 	crate::Run::Lifecycle::Process::Orchestrate::Launch::Execute::Fn(

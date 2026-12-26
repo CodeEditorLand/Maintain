@@ -50,12 +50,21 @@ impl super::Struct {
 		let Input = M!(Take_Some_Or(Existing, It, {
 			let Text = self.Read(&Demand.Scope)?;
 
+			// Resolve the relative class imports at the same pinned revision
+			// outside the tracked function, then intern them with the source so
+			// one demand over the same module and closure is lowered once.
+			let Dependencies = self.Imported(&Demand.Scope, &Text)?;
+
+			let Encoded = serde_json::to_string(&Dependencies)
+				.map_err(|Cause| format!("import closure: {Cause}"))?;
+
 			let Interned = SourceInput::new(
 				&self.Store,
 				Demand.Scope.clone(),
 				Revision.clone(),
 				Demand.Type.clone(),
 				Text,
+				Encoded,
 			);
 
 			self.Inputs.borrow_mut().insert(Key, Interned);

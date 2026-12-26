@@ -1,4 +1,4 @@
-//! # Query::Demand::Evaluation::SourceInput: the interned source one lowering reads
+//! # Query::Demand::Evaluation::SourceInput: the interned source and import closure one lowering reads
 
 /// The interned source one lowering reads.
 #[salsa::input]
@@ -14,4 +14,8 @@ pub(in crate::Query::Demand) struct Struct {
 
 	/// The source text of the blob.
 	Text:String,
+
+	/// The JSON-encoded import closure (`Evaluation::Dependency::Struct`
+	/// list), read at the same pinned revision and ordered dependencies first.
+	Dependency:String,
 }
