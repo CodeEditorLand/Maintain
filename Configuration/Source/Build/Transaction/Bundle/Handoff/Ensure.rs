@@ -105,24 +105,42 @@ pub fn Fn(
 		Out_Rel.as_str(),
 	];
 
-	let Code =
-		crate::Runtime::Command::Stream::Fn(&Program, &Args, LandRoot, &Pairs)
+	let Manifest_Path = Out_Dir.join("manifest.json");
+
+	// With `LAND_REACTOR_BUILD=1`, the bundle cache skips `Rest
+	// WorkbenchBundle` when the request fingerprint and the validated manifest
+	// still match, repairs missing or altered outputs from verified
+	// content-addressed blobs, and otherwise runs the unchanged stage and
+	// records the marker. With the env unset this calls the unchanged stage
+	// directly and touches no cache file.
+	let Manifest_Digest = crate::Build::Transaction::Bundle::Cache::Run::Fn(
+		LandRoot,
+		&Request,
+		&Out_Dir,
+		&Out_Rel,
+		Some(Path::new(&Program)),
+		&*Environment,
+		|| {
+			let Code = crate::Runtime::Command::Stream::Fn(
+				&Program, &Args, LandRoot, &Pairs,
+			)
 			.map_err(|Cause| {
 				Enum::Refused(format!(
 					"Rest WorkbenchBundle could not run: {Cause}"
 				))
 			})?;
 
-	if Code != 0 {
-		return Err(Enum::Refused(format!(
-			"Rest WorkbenchBundle exited {Code} for buildId {}",
-			Plan.BuildID
-		)));
-	}
+			if Code != 0 {
+				return Err(Enum::Refused(format!(
+					"Rest WorkbenchBundle exited {Code} for buildId {}",
+					Plan.BuildID
+				)));
+			}
 
-	let Manifest_Path = Out_Dir.join("manifest.json");
-
-	let Manifest_Digest = Validate_Manifest(&Out_Dir, &Manifest_Path, Plan)?;
+			Validate_Manifest(&Out_Dir, &Manifest_Path, Plan)
+		},
+		|| Validate_Manifest(&Out_Dir, &Manifest_Path, Plan),
+	)?;
 
 	let Manifest_Text = Manifest_Path.to_string_lossy().into_owned();
 

@@ -5,7 +5,7 @@
 //! - `Fn(LandRoot:&Path) -> Type<Project::Model::Struct>`: derives one
 //!   transport manifest from the existing source tables, reusing their row
 //!   types and readers instead of a parallel hand list:
-//!   - `Common::IPC::Channel::Enum::All()` (572 wires, their priority lane and
+//!   - `Common::IPC::Channel::Enum::All()` (584 wires, their priority lane and
 //!     `Channel::Route`/`ChannelStub::Table` policy) and
 //!     `Common::IPC::SkyEvent::Enum::All()` (182 wires);
 //!   - the Rest fact tree through `Build::Contract::Fact::Read::Fn`
@@ -32,7 +32,7 @@
 //!     `Derive::Relay::Source::Claims` (659 rows);
 //!   - `ChannelServer::Registry::CHANNELS` through
 //!     `Extract::Entry::ChannelServer::Fn` (76 pairs).
-//! - `Entries`: one row per IPC channel (572), one per handler-only wire (114),
+//! - `Entries`: one row per IPC channel (584), one per handler-only wire (114),
 //!   one per Sky event (182), one per reverse route (688) and one per Water RPC
 //!   dispatch (565); an IPC row's `Handler` is the HandlerRegistry row for its
 //!   wire, or the `Unhandled` marker when none exists.

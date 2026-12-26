@@ -39,7 +39,7 @@ pub fn Index(Catalog:&Catalog) -> Result<String, String> {
 		String::from("Counts"),
 
 		format!(
-			"The current catalog contains **{}** route profiles, **{}** route presets, **{}** shell variants, **{}** flavor entries ({} overlays plus Default), and **{}** icon variants.",
+			"The current catalog contains **{}** build profiles (48 base route profiles plus 48 `-reactor` variations), **{}** route presets, **{}** shell variants, **{}** flavor entries ({} overlays plus Default), and **{}** icon variants.",
 
 			Catalog.Profiles.len(),
 
@@ -208,7 +208,7 @@ pub fn Index(Catalog:&Catalog) -> Result<String, String> {
 		String::from("ReactorSummary"),
 
 		String::from(
-			"The opt-in `ReactorBackend` umbrella compiles the Reactor state-ownership core and the completion-driven Proactor core together. Select it with the `Reactor` flavor or explicit `CargoFeatures` gates; the resolved build uses the **Reactor** (`reactor`) icon automatically.",
+			"Every authored route profile generates two separate builds: the unchanged base profile and a `-reactor` variation that adds the `ReactorBackend` umbrella, compiling the Reactor state-ownership core and the completion-driven Proactor core together. Each Reactor variation has its own config, build/check aliases and pairing, publishes `CargoFeatures=ReactorBackend` and `IconVariant=reactor`, and resolves the **Reactor** (`reactor`) icon. The base builds keep their original icons and feature lists.",
 		),
 	);
 
@@ -221,7 +221,7 @@ pub fn Index(Catalog:&Catalog) -> Result<String, String> {
 		String::from("ProfilesProse"),
 
 		format!(
-			"All **{}** reachable route profiles. The per-profile pages record the route, dimensions, shell default flavor, icon, build commands, launch surface and resolved operating conditions.",
+			"All **{}** reachable build profiles: every base route profile and its separate `-reactor` variation. The per-profile pages record the route, dimensions, shell default flavor, icon, build commands, launch surface and resolved operating conditions.",
 
 			Catalog.Profiles.len()
 		),
@@ -484,7 +484,7 @@ pub fn Profiles(Catalog:&Catalog) -> Result<String, String> {
 		String::from("Lead"),
 
 		format!(
-			"Every reachable route profile (**{}**). Select one with `Maintain Build --Profile <name>`, or inspect it with `Maintain Build ShowProfile <name>`.",
+			"Every reachable build profile (**{}**): each base route profile and its separate `-reactor` variation. Select one with `Maintain Build --Profile <name>` or a generated `cargo land-<name>` alias.",
 
 			Catalog.Profiles.len()
 		),
@@ -500,7 +500,7 @@ pub fn Profiles(Catalog:&Catalog) -> Result<String, String> {
 
 	Values.insert(
 		String::from("Summary"),
-		format!("All {} reachable route profiles.", Catalog.Profiles.len()),
+		format!("All {} reachable build profiles.", Catalog.Profiles.len()),
 	);
 
 	let mut Rows:Vec<Vec<String>> = Vec::new();
@@ -892,19 +892,19 @@ pub fn Flavor(Catalog:&Catalog, Flavor:&Flavor) -> Result<String, String> {
 	let Reactor_Compatibility = match Flavor.Name.as_str() {
 		"Reactor" => {
 			String::from(
-				"This is the Reactor feature overlay itself. It composes with every base identity: Default, RustOnly, NodeFirst, Full, Bundled, Embedded and Minimal. When enabled, the resolved icon is **Reactor** (`reactor`) while the base tier and packaging behavior stay unchanged. See [Reactor and Proactor cores](../Reactor.md) for the full compatibility matrix.",
+				"This is the Reactor feature overlay itself. Every authored route profile has a separate `-reactor` generated build that adds `ReactorBackend`; this overlay remains available for explicit flavor composition with Default, RustOnly, NodeFirst, Full, Bundled, Embedded and Minimal. The resolved icon is **Reactor** (`reactor`) while the base tier and packaging behavior stay unchanged. See [Reactor and Proactor cores](../Reactor.md) for the full compatibility matrix.",
 			)
 		},
 
 		"Default" => {
 			String::from(
-				"The `Reactor` feature overlay can be layered with `Default`: add `--Flavor Reactor` (or pass `--Env CargoFeatures=ReactorBackend`). The resolved icon becomes **Reactor** (`reactor`) without changing the base tier routing. See [Reactor and Proactor cores](../Reactor.md).",
+				"The base Default build stays unchanged and keeps its Default icon. Its generated `-reactor` variation adds `ReactorBackend` and resolves **Reactor** (`reactor`) without changing the base tier routing; for explicit flavor composition use `--Flavor Reactor`. See [Reactor and Proactor cores](../Reactor.md).",
 			)
 		},
 
 		Name => {
 			format!(
-				"`Reactor` is orthogonal to `{Name}` and can be layered with it as `{Name}+Reactor` (for example `--Flavor {Name}+Reactor`). The tier or packaging behavior of `{Name}` stays in effect, while the resolved icon becomes **Reactor** (`reactor`). See [Reactor and Proactor cores](../Reactor.md)."
+				"`Reactor` is orthogonal to `{Name}`. Every generated route profile that uses `{Name}` has a base build and a separate `-reactor` variation; the variation adds `ReactorBackend` and resolves **Reactor** (`reactor`) while keeping the `{Name}` tier or packaging behavior. For explicit flavor composition, layer it as `{Name}+Reactor` (for example `--Flavor {Name}+Reactor`). See [Reactor and Proactor cores](../Reactor.md)."
 			)
 		},
 	};
@@ -1358,7 +1358,7 @@ pub fn Reactor(Catalog:&Catalog) -> Result<String, String> {
 		String::from("Lead"),
 
 		String::from(
-			"The **Reactor** and **Proactor** cores are Land's opt-in Rust execution layer. They live in `Substrate/Reactor` and the `Reactor*`-gated Mountain integration, are off by default, and share one build identity and one icon.",
+			"The **Reactor** and **Proactor** cores are Land's Rust execution layer. They live in `Substrate/Reactor` and the `Reactor*`-gated Mountain integration. Every authored route profile generates two separate builds: the unchanged base profile and a `-reactor` variation that adds `ReactorBackend`. The base builds keep their original feature lists and icons; the Reactor variations compile the Reactor and Proactor cores and share one Reactor build identity and icon.",
 		),
 	);
 
@@ -1366,7 +1366,7 @@ pub fn Reactor(Catalog:&Catalog) -> Result<String, String> {
 		String::from("Summary"),
 
 		format!(
-			"The resolved icon is **{}** (`reactor`) with accent {Accent}, generated from {Source}. The {Overlay} overlay enables `CargoFeatures=ReactorBackend` and is the build-system modifier that selects this identity.",
+			"The Reactor variation resolves **{}** (`reactor`) with accent {Accent}, generated from {Source}. Each `-reactor` generated profile publishes `CargoFeatures=ReactorBackend` and `IconVariant=reactor`; its own aliases pass `ReactorBackend` first in `--features` and `pairings.toml` records the pairing. Base profiles remain non-Reactor. The {Overlay} overlay remains available for explicit flavor composition.",
 
 			Icon_Label(Catalog, "reactor"),
 		),
@@ -1399,44 +1399,51 @@ pub fn Reactor(Catalog:&Catalog) -> Result<String, String> {
 	let Compatibility_Rows:Vec<Vec<String>> = vec![
 		vec![
 			String::from("Default"),
-			Code("--Variant Browser"),
-			Code("--Variant Browser --Flavor Reactor"),
+			String::from("Default (no overlay)"),
+			Code("web-browser"),
+			Code("web-browser-reactor"),
 			Code("reactor"),
 		],
 		vec![
 			String::from("RustOnly"),
 			Code("--Flavor RustOnly"),
-			Code("--Flavor RustOnly+Reactor"),
+			Code("debug-mountain"),
+			Code("debug-mountain-reactor"),
 			Code("reactor"),
 		],
 		vec![
 			String::from("NodeFirst"),
 			Code("--Flavor NodeFirst"),
-			Code("--Flavor NodeFirst+Reactor"),
+			Code("debug-server-node"),
+			Code("debug-server-node-reactor"),
 			Code("reactor"),
 		],
 		vec![
 			String::from("Full"),
 			Code("--Flavor Full"),
-			Code("--Flavor Full+Reactor"),
+			Code("debug-electron"),
+			Code("debug-electron-reactor"),
 			Code("reactor"),
 		],
 		vec![
 			String::from("Bundled"),
 			Code("--Flavor Full+Bundled"),
-			Code("--Flavor Full+Reactor+Bundled"),
+			Code("debug-bundled"),
+			Code("debug-bundled-reactor"),
 			Code("reactor"),
 		],
 		vec![
 			String::from("Embedded (`Embedded` preset)"),
-			Code("--Profile debug-embedded"),
-			Code("--Profile debug-embedded --Env CargoFeatures=ReactorBackend"),
+			Code("LandPreset=Embedded"),
+			Code("debug-embedded"),
+			Code("debug-embedded-reactor"),
 			Code("reactor"),
 		],
 		vec![
 			String::from("Embedded (`Minimal` preset)"),
-			Code("--Profile debug-minimal"),
-			Code("--Profile debug-minimal --Env CargoFeatures=ReactorBackend"),
+			Code("LandPreset=Minimal"),
+			Code("debug-minimal"),
+			Code("debug-minimal-reactor"),
 			Code("reactor"),
 		],
 	];
@@ -1446,9 +1453,10 @@ pub fn Reactor(Catalog:&Catalog) -> Result<String, String> {
 		Block(Table(
 			&[
 				"Base identity",
-				"Base build selection",
-				"Reactor-enabled selection",
-				"Resolved icon",
+				"Base flavor or preset",
+				"Base generated profile",
+				"Reactor variation",
+				"Reactor icon",
 			],
 			Compatibility_Rows,
 		)),
@@ -1458,7 +1466,17 @@ pub fn Reactor(Catalog:&Catalog) -> Result<String, String> {
 		String::from("ReactorBuildCommands"),
 
 		Block(Code_Block(&[
-			"# Tier flavor + Reactor feature overlay",
+			"# Base build and its separate Reactor variation",
+
+			"cargo land-check-debug-bundled",
+
+			"cargo land-check-debug-bundled-reactor",
+
+			"Maintain Build --Profile debug-bundled-reactor",
+
+			"",
+
+			"# Explicit tier flavor + Reactor feature overlay",
 
 			"Maintain Build --Variant Mountain --Flavor RustOnly+Reactor --Profile debug-mountain",
 
@@ -1470,15 +1488,11 @@ pub fn Reactor(Catalog:&Catalog) -> Result<String, String> {
 
 			"",
 
-			"# Direct Cargo feature opt-in; the icon resolves to Reactor automatically",
-
-			"Maintain Build --Profile debug-bundled --Env CargoFeatures=ReactorBackend",
-
-			"",
-
-			"# Render and verify the icon and manual",
+			"# Render and verify the icon, profiles and manual",
 
 			"Maintain Icon --Flavor Reactor",
+
+			"Maintain Codegen Profiles --Check",
 
 			"Maintain Manual",
 		])),

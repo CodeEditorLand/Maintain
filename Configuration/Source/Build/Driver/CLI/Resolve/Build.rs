@@ -10,9 +10,24 @@ pub(crate) fn Fn(
 
 	DryRun:bool,
 ) -> Type<()> {
-	// Resolve the profile name, following an alias when the file has one.
+	// Resolve the profile name, following an alias when the file has one. A
+	// `-reactor` suffix selects the Reactor variation of the same base profile:
+	// identical route and compiler profile, with ReactorBackend prepended to
+	// the Cargo feature list and the Reactor icon selected.
+	let Reactor_Variant = Name.ends_with(
+		crate::Build::Resolution::Route::Output::Features::Reactor_Suffix,
+	);
+
+	let Base_Name = match Reactor_Variant {
+		true => Name.trim_end_matches(
+			crate::Build::Resolution::Route::Output::Features::Reactor_Suffix,
+		),
+
+		false => Name,
+	};
+
 	let Resolved =
-		crate::Configuration::Profile::CLI::Merge::Alias::Fn(Name, Config);
+		crate::Configuration::Profile::CLI::Merge::Alias::Fn(Base_Name, Config);
 
 	// Map the profile onto the single Route record
 	// (`Element/Mountain/.../Route.rs`): every configured profile and every
@@ -72,9 +87,18 @@ pub(crate) fn Fn(
 		},
 	};
 
-	// Print the build header and the Route row.
+	// Print the build header and the Route row. The Reactor variation prints
+	// the requested suffixed name; the base profile keeps its resolved name.
+	let Display_Name = match Reactor_Variant {
+		true => Name,
+
+		false => Resolved.as_str(),
+	};
+
 	crate::Configuration::Profile::CLI::Present::Header::Fn(
-		"Build", &Resolved, &Entry,
+		"Build",
+		Display_Name,
+		&Entry,
 	);
 
 	if let Some(Row) = &Route {
@@ -147,19 +171,30 @@ pub(crate) fn Fn(
 	}
 
 	// Publish the real Cargo feature set for this route/profile before the
-	// build child runs. The route gates are real Cargo features when a caller
-	// passes them; `Build/Transaction/Process` forwards `CargoFeatures` to
-	// `tauri build --features`. `DevLog` is selected for debug route profiles.
-	let mut Cargo_Features:Vec<String> = EnvironmentVariables
-		.get("CargoFeatures")
-		.map(|Each| {
-			Each.split(',')
-				.map(str::trim)
-				.filter(|Each| !Each.is_empty())
-				.map(str::to_string)
-				.collect()
-		})
-		.unwrap_or_default();
+	// build child runs. The `-reactor` variation prepends ReactorBackend;
+	// caller-supplied CargoFeatures are merged after it without duplicates.
+	// The route gates remain real Cargo features and `DevLog` is selected for
+	// debug route profiles. `Build/Transaction/Process` forwards the final
+	// `CargoFeatures` list to `tauri build --features`.
+	let mut Cargo_Features:Vec<String> = match Reactor_Variant {
+		true => {
+			vec![String::from(
+			crate::Build::Resolution::Route::Output::Features::Reactor_Umbrella,
+		)]
+		},
+
+		false => Vec::new(),
+	};
+
+	if let Some(Each) = EnvironmentVariables.get("CargoFeatures") {
+		for Feature in
+			Each.split(',').map(str::trim).filter(|Each| !Each.is_empty())
+		{
+			if !Cargo_Features.iter().any(|Known| Known == Feature) {
+				Cargo_Features.push(Feature.to_string());
+			}
+		}
+	}
 
 	for Feature in crate::Build::Resolution::Route::Output::Features::Fn(
 		&LandRoot,

@@ -8,7 +8,7 @@ fn Fn() {
 	Validate::Manifest(&Model.Entries, &Model.Channels)
 		.expect("derived manifest validates");
 
-	assert_eq!(Model.Entries.len(), 2121, "manifest entries");
+	assert_eq!(Model.Entries.len(), 2133, "manifest entries");
 
 	assert_eq!(Model.Channels.len(), 266, "manifest channels");
 
@@ -18,7 +18,7 @@ fn Fn() {
 		Lookup::Catalog::New(Model.Entries.clone(), Model.Channels.clone())
 			.expect("catalog builds");
 
-	assert_eq!(Catalog.Entries.len(), 2121, "catalog entries");
+	assert_eq!(Catalog.Entries.len(), 2133, "catalog entries");
 
 	assert_eq!(Catalog.Channels.len(), 266, "catalog channels");
 
@@ -42,7 +42,7 @@ fn Fn() {
 			Map
 		});
 
-	assert_eq!(Kinds.get("ChannelCall"), Some(&1478), "ChannelCall entries");
+	assert_eq!(Kinds.get("ChannelCall"), Some(&1490), "ChannelCall entries");
 
 	assert_eq!(Kinds.get("ChannelEvent"), Some(&347), "ChannelEvent entries");
 

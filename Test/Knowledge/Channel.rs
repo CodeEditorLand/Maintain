@@ -11,7 +11,7 @@
 //!   enclosing function into one route.
 //! - `Alias_Parity`: the channel and Sky event generators read Common's `const
 //!   Aliases` through `Derive::Channel::Extract::Aliases::Fn` and apply the
-//!   declared TypeScript spelling; the source tables keep 572 and 182 rows.
+//!   declared TypeScript spelling; the source tables keep 584 and 182 rows.
 //! - `SkyChannels_Coverage`: every `DefineSkyEvents!` wire appears in
 //!   `SkyChannels.ts` or the explicit `NoLiveEmitter` allowlist, every row has
 //!   at least one `EmittedFrom` path, every `EmittedFrom` path exists,

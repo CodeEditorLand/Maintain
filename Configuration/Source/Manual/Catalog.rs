@@ -397,7 +397,7 @@ fn Flavor_Summary(Name:&str) -> String {
 
 		"Reactor" => {
 			String::from(
-				"Reactor/Proactor core overlay: enables Mountain's opt-in ReactorBackend umbrella; orthogonal to tier routing and packaging.",
+				"Reactor/Proactor core overlay: enables Mountain's ReactorBackend umbrella for explicit flavor composition; every generated route profile also has a paired -reactor variation; orthogonal to tier routing and packaging.",
 			)
 		},
 

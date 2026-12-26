@@ -1,5 +1,14 @@
 //! # Build::Resolution::Route::Output::Features: the real Cargo features a route profile selects
 
+/// The Reactor/Proactor umbrella enabled by each generated `-reactor` profile
+/// variation. It is deliberately not part of `Fn`: that function feeds the
+/// route-only build-script fallback cfg emitter, which must not enable a Cargo
+/// feature the caller did not pass.
+pub const Reactor_Umbrella:&str = "ReactorBackend";
+
+/// The suffix of the generated Reactor variation of every route profile.
+pub const Reactor_Suffix:&str = "-reactor";
+
 /// The real Cargo features a route preset selects.
 ///
 /// `None` or an empty preset is the reference build and selects all five route

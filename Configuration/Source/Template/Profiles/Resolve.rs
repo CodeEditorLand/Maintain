@@ -44,7 +44,12 @@ pub fn All(
 			)
 		})?;
 
-		Out.push(One(LandRoot, Config, Row, &Pairing.Cargo_Profile)?);
+		// Every authored route pairing generates two separate builds: the
+		// unchanged base profile and its `-reactor` variation. Both are first
+		// class generated profiles with their own config, alias and pairing.
+		Out.push(One(LandRoot, Config, Row, &Pairing.Cargo_Profile, false)?);
+
+		Out.push(One(LandRoot, Config, Row, &Pairing.Cargo_Profile, true)?);
 	}
 
 	for Name in Pairings.keys() {
@@ -70,6 +75,8 @@ fn One(
 	Row:&Route_Row,
 
 	Cargo_Profile:&str,
+
+	Reactor:bool,
 ) -> Result<Resolved, String> {
 	let Route_Environment:HashMap<String, String> = Route_Env_Pairs(Row)
 		.into_iter()
@@ -130,19 +137,43 @@ fn One(
 		Environment.insert(Key.to_string(), Value);
 	}
 
-	let mut Features:Vec<String> =
+	// The base profile keeps its original route features. Its `-reactor`
+	// variation prepends the Reactor/Proactor umbrella so the alias, pairings
+	// manifest and environment carry one canonical feature order.
+	let mut Features:Vec<String> = Vec::new();
+
+	if Reactor {
+		Features.push(String::from(Route_Features::Reactor_Umbrella));
+	}
+
+	Features.extend(
 		Route_Features::Fn(LandRoot, Some(Row.Preset.as_str()))
 			.map_err(|Cause| format!("profile {}: {Cause}", Row.Profile))?
 			.into_iter()
-			.map(str::to_string)
-			.collect();
+			.map(str::to_string),
+	);
 
 	if Route_Features::DevLog(&Row.Profile) {
 		Features.push(String::from("DevLog"));
 	}
 
+	if Reactor {
+		Environment.insert(String::from("CargoFeatures"), Features.join(","));
+
+		Environment.insert(
+			String::from("IconVariant"),
+			crate::Icon::Variant::Enum::Reactor.Key().to_string(),
+		);
+	}
+
+	let Name = match Reactor {
+		true => format!("{}{}", Row.Profile, Route_Features::Reactor_Suffix),
+
+		false => Row.Profile.clone(),
+	};
+
 	Ok(Resolved {
-		Name:Row.Profile.clone(),
+		Name,
 
 		Cargo_Profile:Cargo_Profile.to_string(),
 

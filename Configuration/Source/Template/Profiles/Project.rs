@@ -117,7 +117,20 @@ mod Tests {
 		let Profiles = Resolve::All(&Root, &Config, &Pairings)
 			.expect("every route profile resolves");
 
-		assert_eq!(Profiles.len(), 48, "48 reachable route profiles");
+		assert_eq!(
+			Profiles.len(),
+			96,
+			"48 base route profiles plus 48 -reactor variations"
+		);
+
+		assert_eq!(
+			Profiles
+				.iter()
+				.filter(|Each| Each.Name.ends_with("-reactor"))
+				.count(),
+			48,
+			"every base profile has a Reactor variation"
+		);
 
 		for Profile in &Profiles {
 			for Key in [
@@ -136,6 +149,55 @@ mod Tests {
 					Profile.Name
 				);
 			}
+
+			if Profile.Name.ends_with("-reactor") {
+				assert_eq!(
+					Profile.Features.first().map(String::as_str),
+					Some("ReactorBackend"),
+					"{} prepends ReactorBackend",
+					Profile.Name
+				);
+
+				assert!(
+					Profile
+						.Environment
+						.get("CargoFeatures")
+						.is_some_and(|Each| Each.starts_with("ReactorBackend")),
+					"{} env publishes Reactor CargoFeatures",
+					Profile.Name
+				);
+
+				assert_eq!(
+					Profile.Environment.get("IconVariant").map(String::as_str),
+					Some("reactor"),
+					"{} env selects the Reactor icon",
+					Profile.Name
+				);
+
+				let Base = Profile.Name.trim_end_matches("-reactor");
+
+				assert!(
+					Profiles.iter().any(|Each| Each.Name == Base),
+					"{Base} base profile exists beside {}",
+					Profile.Name
+				);
+			} else {
+				assert!(
+					!Profile
+						.Features
+						.iter()
+						.any(|Each| Each == "ReactorBackend"),
+					"{} base profile stays non-Reactor",
+					Profile.Name
+				);
+
+				assert_ne!(
+					Profile.Environment.get("IconVariant").map(String::as_str),
+					Some("reactor"),
+					"{} base profile keeps its base icon",
+					Profile.Name
+				);
+			}
 		}
 
 		let Features = |Name:&str| {
@@ -150,7 +212,13 @@ mod Tests {
 		assert_eq!(
 			Features("debug-electron"),
 			vec!["DevLog".to_string()],
-			"debug-electron has DevLog but no route branch"
+			"debug-electron has DevLog but no route branch or Reactor"
+		);
+
+		assert_eq!(
+			Features("debug-electron-reactor"),
+			vec!["ReactorBackend".to_string(), "DevLog".to_string()],
+			"debug-electron-reactor adds ReactorBackend to the same route features"
 		);
 
 		for Feature in ["RouteWindow", "RouteIPC", "RouteCocoon", "DevLog"] {
@@ -182,6 +250,15 @@ mod Tests {
 		assert!(
 			Features("web-browser").contains(&"RouteServer".to_string()),
 			"web-browser selects RouteServer"
+		);
+
+		assert!(
+			!Features("web-browser").contains(&"ReactorBackend".to_string())
+		);
+
+		assert!(
+			Features("web-browser-reactor")
+				.contains(&"ReactorBackend".to_string())
 		);
 
 		assert!(
@@ -237,6 +314,31 @@ mod Tests {
 			"route preset exported"
 		);
 
+		assert!(
+			!Text.contains("ReactorBackend"),
+			"base profile stays non-Reactor"
+		);
+
+		assert!(!Text.contains("IconVariant = \"reactor\""));
+
+		let Reactor_Profile = Profiles
+			.iter()
+			.find(|Each| Each.Name == "debug-electron-reactor")
+			.expect("debug-electron-reactor resolves");
+
+		let Reactor_Text = Render::Profile::Fn(Reactor_Profile)
+			.expect("reactor profile renders");
+
+		assert!(
+			Reactor_Text.contains("CargoFeatures = \"ReactorBackend,DevLog\""),
+			"Reactor variation exports its Cargo features"
+		);
+
+		assert!(
+			Reactor_Text.contains("IconVariant = \"reactor\""),
+			"Reactor variation exports the Reactor icon identity"
+		);
+
 		let Aliases = Render::Aliases::Fn(&Profiles).expect("aliases render");
 
 		assert!(
@@ -250,6 +352,28 @@ mod Tests {
 
 			"check alias selects the generated config"
 		);
+
+		assert!(
+			Aliases.contains("land-debug-electron-reactor = \"--config .config/land/generated/profiles/debug-electron-reactor.toml build -p Mountain --features ReactorBackend,DevLog\""),
+
+			"Reactor variation has its own build alias"
+		);
+
+		assert!(
+			Aliases.contains("land-check-debug-electron-reactor = \"--config .config/land/generated/profiles/debug-electron-reactor.toml check -p Mountain --features ReactorBackend,DevLog\""),
+
+			"Reactor variation has its own check alias"
+		);
+
+		let Pairings =
+			Render::Pairings::Fn(&Profiles).expect("pairings render");
+
+		assert!(
+			Pairings.contains("features = \"ReactorBackend,DevLog\""),
+			"pairings manifest publishes the Reactor variation features"
+		);
+
+		assert!(Pairings.contains("[pair.debug-electron-reactor]"));
 
 		let Mountain = Profiles
 			.iter()

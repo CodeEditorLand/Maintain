@@ -1,0 +1,56 @@
+# {{Title}}
+
+{{Icon}}
+
+{{Notice}}
+
+{{Nav}}
+
+{{Lead}}
+
+## When to use this build
+
+
+This is the **Reactor variation** of the same route. It keeps the same route, preset, shell and compiler profile as the base build while adding `ReactorBackend` to the Cargo feature list and selecting the **Reactor** (`reactor`) icon. Use the base profile when you want the non-Reactor build.
+
+Use this to test the smallest Tauri window with the embedded workbench and no extension host.
+
+This profile selects the **{{Preset}}** preset and resolves to the `{{Variant}}` shell with the **{{IconLabel}}** icon (`{{IconKey}}`). Its shell default flavor list is {{DefaultFlavor}}, while this profile-only build uses the resolved environment recorded below. It builds with the `{{CargoProfile}}` Cargo profile and the `{{Product}}` [Rest][Rest] ⛱️ product.
+
+## How this build operates
+
+{{OperatingConditions}}
+
+{{Tables}}
+
+## Build and launch
+
+{{BuildCommands}}
+
+{{Launch}}
+
+{{Related}}
+
+---
+
+## Reference Links 🔗
+
+[Air]: https://GitHub.Com/CodeEditorLand/Air
+[Cache]: https://GitHub.Com/CodeEditorLand/Cache
+[Cocoon]: https://GitHub.Com/CodeEditorLand/Cocoon
+[Common]: https://GitHub.Com/CodeEditorLand/Common
+[Echo]: https://GitHub.Com/CodeEditorLand/Echo
+[Editor]: https://GitHub.Com/DependencyCodeEditorLand/Editor
+[Exchange]: https://GitHub.Com/CodeEditorLand/Exchange
+[Grove]: https://GitHub.Com/CodeEditorLand/Grove
+[Land]: https://GitHub.Com/CodeEditorLand/Land
+[Maintain]: https://GitHub.Com/CodeEditorLand/Maintain
+[Mist]: https://GitHub.Com/CodeEditorLand/Mist
+[Mountain]: https://GitHub.Com/CodeEditorLand/Mountain
+[Rest]: https://GitHub.Com/CodeEditorLand/Rest
+[SideCar]: https://GitHub.Com/CodeEditorLand/SideCar
+[Sky]: https://GitHub.Com/CodeEditorLand/Sky
+[Vine]: https://GitHub.Com/CodeEditorLand/Vine
+[Water]: https://GitHub.Com/CodeEditorLand/Water
+[Wind]: https://GitHub.Com/CodeEditorLand/Wind
+[Worker]: https://GitHub.Com/CodeEditorLand/Worker

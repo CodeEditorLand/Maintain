@@ -51,7 +51,7 @@ fn Fn() {
 		);
 	}
 
-	assert_eq!(Wires.len(), 572, "572 Common IPC wires covered");
+	assert_eq!(Wires.len(), 584, "584 Common IPC wires covered");
 }
 
 use std::{

@@ -13,6 +13,12 @@
 //!   `LAND_REST_BUNDLE_VARIANT`, `LAND_REST_BUNDLE_BASE`,
 //!   `LAND_REST_BUNDLE_BUILD_ID` and the cache/manifest digests into
 //!   `Environment`, and returns the handoff.
+//! - `Cache`: with `LAND_REACTOR_BUILD=1`, `Ensure` routes the Rest invocation
+//!   and manifest validation through `Cache::Run::Fn`, which skips the Rest
+//!   bundler when the request fingerprint and validated manifest still match,
+//!   repairs missing or altered outputs from content-addressed blobs, and
+//!   otherwise runs the unchanged stage and records the marker. With the env
+//!   unset the cache is bypassed and the path is unchanged.
 //! - `MUST` refuse a non-bundled decision, a missing compiled Rest tree, a
 //!   non-zero Rest exit, an unknown manifest schema, a missing or mismatched
 //!   file/hash, and a missing or unlisted entry (mechanism: `Result` and the
@@ -40,3 +46,5 @@
 pub mod Contract;
 
 pub mod Handoff;
+
+pub mod Cache;

@@ -39,7 +39,7 @@ fn Fn() {
 		Extract::Fn::Fn(&CommonChannel, "Channel.rs", "DefineChannels")
 			.expect("the channel table is extracted")
 			.len(),
-		572,
+		584,
 		"the channel table pin changed"
 	);
 

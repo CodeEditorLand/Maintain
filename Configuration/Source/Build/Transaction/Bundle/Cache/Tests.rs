@@ -1,0 +1,877 @@
+//! # Build::Transaction::Bundle::Cache::Tests: focused pure checks for the bundle cache
+
+use std::{
+	collections::{BTreeMap, HashMap},
+	path::{Path, PathBuf},
+	sync::{
+		Arc,
+		atomic::{AtomicUsize, Ordering},
+	},
+	time::Duration,
+};
+
+use super::{
+	Fingerprint,
+	Marker::{
+		self,
+		File_Row,
+		Marker as Record,
+		Parse,
+		Read,
+		Render,
+		TEMP_PREFIX,
+		Write,
+	},
+	Outputs,
+	Run::{self, Context, Counters, Fn_With},
+};
+use crate::Build::Transaction::Bundle::Contract::Request::Struct as Request;
+
+/// Relative output directory of the synthetic bundle.
+const OUT_REL:&str = "Element/Rest/Target/Bundle/demo-0123456789ab/electron";
+
+/// A unique scratch workspace removed on drop.
+struct Temp {
+	Root:PathBuf,
+}
+
+impl Temp {
+	/// Create a fresh scratch workspace with the minimal bundle inputs.
+	fn New(Name:&str) -> Self {
+		static NEXT:AtomicUsize = AtomicUsize::new(0);
+
+		let Root = std::env::temp_dir().join(format!(
+			"land-bundle-cache-test-{}-{}-{Name}",
+			std::process::id(),
+			NEXT.fetch_add(1, Ordering::Relaxed)
+		));
+
+		let _ = std::fs::remove_dir_all(&Root);
+
+		std::fs::create_dir_all(&Root).expect("scratch root");
+
+		let This = Self { Root };
+
+		This.Write("Cargo.toml", "[workspace]\n");
+
+		This.Write("Rest.exe", "rest-v1\n");
+
+		This
+	}
+
+	/// Absolute path under the scratch root.
+	fn Path(&self, Rel:&str) -> PathBuf { self.Root.join(Rel) }
+
+	/// Write one file under the scratch root, creating parents.
+	fn Write(&self, Rel:&str, Text:&str) -> PathBuf {
+		let At = self.Path(Rel);
+
+		if let Some(Parent) = At.parent() {
+			std::fs::create_dir_all(Parent).expect("parents");
+		}
+
+		std::fs::write(&At, Text).expect("write scratch file");
+
+		At
+	}
+}
+
+impl Drop for Temp {
+	fn drop(&mut self) { let _ = std::fs::remove_dir_all(&self.Root); }
+}
+
+/// The stable request of a cacheable bundled build.
+fn Sample_Request() -> Request {
+	Request {
+		Schema:"land.rest.bundle.request.v1".to_string(),
+
+		Build_ID:"demo-0123456789ab".to_string(),
+
+		Profile:"Demo".to_string(),
+
+		Route:"Demo".to_string(),
+
+		Variant:"electron".to_string(),
+
+		Mode:"bundled".to_string(),
+
+		Entry:"workbench".to_string(),
+
+		Out_Dir:"Element/Rest/Target/Bundle".to_string(),
+
+		Base_URL:"/RestBundle/electron/".to_string(),
+
+		Shims:Vec::new(),
+
+		Overlays:Vec::new(),
+
+		Defines:BTreeMap::new(),
+
+		Externals:Vec::new(),
+
+		Source_Digest:"a".repeat(64),
+
+		Cache_Key:"b".repeat(64),
+	}
+}
+
+/// The stable environment of a cacheable run.
+fn Sample_Env() -> HashMap<String, String> {
+	let mut Env = HashMap::new();
+
+	Env.insert("NODE_ENV".to_string(), "production".to_string());
+
+	Env
+}
+
+/// Write a synthetic Rest bundle: two chunks plus a manifest listing them,
+/// returning the manifest digest.
+fn Write_Bundle(Out_Dir:&Path, Tag:&str) -> String {
+	std::fs::create_dir_all(Out_Dir.join("chunks")).expect("bundle dirs");
+
+	let App = format!("console.log(\"{Tag}\");\n");
+
+	let Other = format!("export const Other = \"{Tag}\";\n");
+
+	std::fs::write(Out_Dir.join("chunks/app.js"), &App).expect("app");
+
+	std::fs::write(Out_Dir.join("chunks/other.js"), &Other).expect("other");
+
+	let App_Digest = Outputs::Digest_Of(App.as_bytes());
+
+	let Other_Digest = Outputs::Digest_Of(Other.as_bytes());
+
+	let Manifest = format!(
+		"{{\"schema\":\"land.rest.bundle.manifest.v1\",\"files\":[{{\"path\":\
+		 \"chunks/app.js\",\"sha256\":\"{App_Digest}\"}},{{\"path\":\
+		 \"chunks/other.js\",\"sha256\":\"{Other_Digest}\"}}],\"entry\":\
+		 \"chunks/app.js\"}}\n"
+	);
+
+	std::fs::write(Out_Dir.join("manifest.json"), &Manifest).expect("manifest");
+
+	Outputs::Digest_Of(Manifest.as_bytes())
+}
+
+/// A synthetic validator: the manifest exists, every listed file matches its
+/// recorded SHA-256, and the manifest text digest is returned.
+fn Check_Outputs(Out_Dir:&Path) -> Result<String, String> {
+	let Text = std::fs::read_to_string(Out_Dir.join("manifest.json"))
+		.map_err(|Each| format!("manifest: {Each}"))?;
+
+	let Rows = Outputs::Manifest_Files(&Text)
+		.ok_or_else(|| String::from("manifest files"))?;
+
+	for (Path, Digest) in Rows {
+		let Bytes = std::fs::read(Out_Dir.join(&Path))
+			.map_err(|Each| format!("file {Path}: {Each}"))?;
+
+		if Outputs::Digest_Of(&Bytes) != Digest {
+			return Err(format!("file {Path}: digest mismatch"));
+		}
+	}
+
+	Ok(Outputs::Digest_Of(Text.as_bytes()))
+}
+
+/// A cache context rooted at a scratch cache directory.
+fn Test_Context(Temp:&Temp) -> Context {
+	Context {
+		Dir:Temp.Path("cache"),
+
+		Workspace:Temp.Root.clone(),
+
+		Temp_Grace:Duration::from_secs(300),
+
+		Max_Records:8,
+
+		Counters:Arc::new(Counters::default()),
+	}
+}
+
+/// The fingerprint is stable across runs and changes with the request, the
+/// bundle-shaping environment and the Rest generator identity.
+#[test]
+fn Fingerprint_Stable_And_Tracks_Request_Env_And_Generator() {
+	let Temp = Temp::New("fingerprint");
+
+	let Env = Sample_Env();
+
+	let Generator = Temp.Path("Rest.exe");
+
+	let Request = Sample_Request();
+
+	let First = Fingerprint::Fn(&Request, OUT_REL, Some(&Generator), &Env)
+		.expect("fingerprint");
+
+	assert_eq!(First.len(), 64);
+
+	assert_eq!(
+		Some(First.clone()),
+		Fingerprint::Fn(&Request, OUT_REL, Some(&Generator), &Env),
+		"same inputs, same fingerprint"
+	);
+
+	let mut Changed_Request = Sample_Request();
+
+	Changed_Request.Defines.insert("Dev".to_string(), "true".to_string());
+
+	assert_ne!(
+		First,
+		Fingerprint::Fn(&Changed_Request, OUT_REL, Some(&Generator), &Env)
+			.expect("fingerprint"),
+		"request defines"
+	);
+
+	let mut Changed_Env = Env.clone();
+
+	Changed_Env.insert("Product".to_string(), "Other".to_string());
+
+	assert_ne!(
+		First,
+		Fingerprint::Fn(&Request, OUT_REL, Some(&Generator), &Changed_Env)
+			.expect("fingerprint"),
+		"environment"
+	);
+
+	assert_ne!(
+		First,
+		Fingerprint::Fn(
+			&Request,
+			"Element/Rest/Target/Bundle/other",
+			Some(&Generator),
+			&Env
+		)
+		.expect("fingerprint"),
+		"output location"
+	);
+
+	Temp.Write("Rest.exe", "rest-v2-longer\n");
+
+	assert_ne!(
+		First,
+		Fingerprint::Fn(&Request, OUT_REL, Some(&Generator), &Env)
+			.expect("fingerprint"),
+		"generator identity"
+	);
+
+	assert_eq!(None, Fingerprint::Fn(&Request, OUT_REL, None, &Env));
+
+	assert_eq!(
+		None,
+		Fingerprint::Fn(
+			&Request,
+			OUT_REL,
+			Some(Temp.Path("missing/Rest.exe").as_path()),
+			&Env
+		)
+	);
+}
+
+/// The marker round-trips escaped paths and rejects malformed, unsafe or
+/// incomplete text.
+#[test]
+fn Marker_Round_Trips_And_Rejects_Malformed() {
+	let Marker = Record {
+		Fingerprint:"a".repeat(64),
+
+		Manifest:"b".repeat(64),
+
+		Files:vec![
+			File_Row {
+				Path:"chunks/app.js".to_string(),
+
+				Size:12,
+
+				Digest:"c".repeat(64),
+			},
+			File_Row {
+				Path:"chunks/a\tb\\c.js".to_string(),
+
+				Size:1,
+
+				Digest:"d".repeat(64),
+			},
+		],
+	};
+
+	let Text = Render(&Marker);
+
+	assert_eq!(Some(Marker.clone()), Parse(&Text));
+
+	assert_eq!(None, Parse("not a marker"));
+
+	assert_eq!(None, Parse("# land-bundle-cache marker v1\n"));
+
+	assert_eq!(
+		None,
+		Parse(&Text.replace("fingerprint\t", "fingerprint\tnot-hex-"))
+	);
+
+	assert_eq!(None, Parse(&Text.replace("manifest\t", "unknown\t")));
+
+	assert_eq!(
+		None,
+		Parse(&format!("{Text}fingerprint\t{}\n", "e".repeat(64)))
+	);
+
+	let Traversal = Record {
+		Fingerprint:"a".repeat(64),
+
+		Manifest:"b".repeat(64),
+
+		Files:vec![File_Row {
+			Path:"../escape.js".to_string(),
+
+			Size:1,
+
+			Digest:"c".repeat(64),
+		}],
+	};
+
+	assert_eq!(None, Parse(&Render(&Traversal)));
+
+	let Duplicate = Record {
+		Fingerprint:"a".repeat(64),
+
+		Manifest:"b".repeat(64),
+
+		Files:vec![
+			File_Row { Path:"a.js".to_string(), Size:1, Digest:"c".repeat(64) },
+			File_Row { Path:"a.js".to_string(), Size:2, Digest:"d".repeat(64) },
+		],
+	};
+
+	assert_eq!(None, Parse(&Render(&Duplicate)));
+
+	let Empty = Record {
+		Fingerprint:"a".repeat(64),
+
+		Manifest:"b".repeat(64),
+
+		Files:Vec::new(),
+	};
+
+	assert_eq!(None, Parse(&Render(&Empty)));
+}
+
+/// Manifest file rows reject unsafe paths, malformed digests, duplicates and
+/// an empty list.
+#[test]
+fn Manifest_Files_Rejects_Unsafe_And_Malformed() {
+	let Digest = "a".repeat(64);
+
+	let Good = format!(
+		"{{\"files\":[{{\"path\":\"chunks/app.js\",\"sha256\":\"{}\"}}]}}",
+		"A".repeat(64)
+	);
+
+	let Rows = Outputs::Manifest_Files(&Good).expect("rows");
+
+	assert_eq!(1, Rows.len());
+
+	assert_eq!("chunks/app.js", Rows[0].0.as_str());
+
+	assert_eq!(Digest, Rows[0].1);
+
+	assert_eq!(None, Outputs::Manifest_Files("not json"));
+
+	assert_eq!(None, Outputs::Manifest_Files("{\"files\":[]}"));
+
+	let Traversal = format!(
+		"{{\"files\":[{{\"path\":\"../a.js\",\"sha256\":\"{Digest}\"}}]}}"
+	);
+
+	assert_eq!(None, Outputs::Manifest_Files(&Traversal));
+
+	let Short = "{\"files\":[{\"path\":\"a.js\",\"sha256\":\"abc\"}]}";
+
+	assert_eq!(None, Outputs::Manifest_Files(Short));
+
+	let Duplicate = format!(
+		"{{\"files\":[{{\"path\":\"a.js\",\"sha256\":\"{Digest}\"}},\
+		 {{\"path\":\"a.js\",\"sha256\":\"{Digest}\"}}]}}"
+	);
+
+	assert_eq!(None, Outputs::Manifest_Files(&Duplicate));
+}
+
+/// The stage runs on a miss, skips on a hit, repairs missing or altered
+/// outputs from verified blobs, and runs again when an input changes.
+#[test]
+fn Stage_Skips_Then_Repairs_Then_Rebuilds() {
+	let Temp = Temp::New("stage");
+
+	let Context = Test_Context(&Temp);
+
+	let Request = Sample_Request();
+
+	let Out_Dir = Temp.Path(OUT_REL);
+
+	let Env = Sample_Env();
+
+	let Generator = Temp.Path("Rest.exe");
+
+	let Full = AtomicUsize::new(0);
+
+	let Run =
+		|Req:&Request, Gen:Option<&Path>, Env_Arg:&HashMap<String, String>| {
+			Fn_With(
+				&Context,
+				Req,
+				&Out_Dir,
+				OUT_REL,
+				Gen,
+				Env_Arg,
+				|| {
+					Full.fetch_add(1, Ordering::SeqCst);
+
+					Ok::<String, String>(Write_Bundle(&Out_Dir, "v1"))
+				},
+				|| Check_Outputs(&Out_Dir),
+			)
+		};
+
+	assert!(
+		Run(&Request, Some(&Generator), &Env).is_ok(),
+		"first run misses and records"
+	);
+
+	assert_eq!(1, Full.load(Ordering::SeqCst));
+
+	let First = Check_Outputs(&Out_Dir).expect("outputs");
+
+	assert_eq!(
+		Ok(First.clone()),
+		Run(&Request, Some(&Generator), &Env),
+		"second run hits"
+	);
+
+	assert_eq!(1, Full.load(Ordering::SeqCst));
+
+	let Before = Context.Counters.Snapshot();
+
+	assert_eq!(1, Before.Hits);
+
+	assert_eq!(1, Before.Misses);
+
+	std::fs::remove_file(Out_Dir.join("chunks/app.js")).expect("remove app");
+
+	assert_eq!(
+		Ok(First.clone()),
+		Run(&Request, Some(&Generator), &Env),
+		"third run repairs a lost output"
+	);
+
+	assert_eq!(1, Full.load(Ordering::SeqCst));
+
+	assert_eq!(
+		"console.log(\"v1\");\n".to_string(),
+		std::fs::read_to_string(Out_Dir.join("chunks/app.js"))
+			.expect("restored app")
+	);
+
+	std::fs::write(Out_Dir.join("chunks/other.js"), "tampered\n")
+		.expect("tamper");
+
+	assert_eq!(
+		Ok(First.clone()),
+		Run(&Request, Some(&Generator), &Env),
+		"fourth run repairs an altered output"
+	);
+
+	assert_eq!(1, Full.load(Ordering::SeqCst));
+
+	assert_eq!(2, Context.Counters.Snapshot().Repairs);
+
+	std::fs::remove_file(Out_Dir.join("manifest.json"))
+		.expect("remove manifest");
+
+	assert_eq!(
+		Ok(First.clone()),
+		Run(&Request, Some(&Generator), &Env),
+		"fifth run repairs the manifest"
+	);
+
+	assert_eq!(1, Full.load(Ordering::SeqCst));
+
+	let After_Repair = Context.Counters.Snapshot();
+
+	assert_eq!(3, After_Repair.Repairs);
+
+	assert_eq!(1, After_Repair.Hits);
+
+	Temp.Write("Rest.exe", "rest-v2-longer\n");
+
+	assert_eq!(
+		Ok(First.clone()),
+		Run(&Request, Some(&Generator), &Env),
+		"sixth run misses on a changed generator"
+	);
+
+	assert_eq!(2, Full.load(Ordering::SeqCst));
+
+	assert_eq!(2, Context.Counters.Snapshot().Misses);
+
+	let mut Changed = Sample_Request();
+
+	Changed.Defines.insert("Dev".to_string(), "true".to_string());
+
+	assert_eq!(
+		Ok(First.clone()),
+		Run(&Changed, Some(&Generator), &Env),
+		"seventh run misses on a changed request"
+	);
+
+	assert_eq!(3, Full.load(Ordering::SeqCst));
+
+	assert_eq!(3, Context.Counters.Snapshot().Misses);
+
+	assert_eq!(
+		Ok(First.clone()),
+		Run(&Request, None, &Env),
+		"eighth run skips the cache without a generator"
+	);
+
+	assert_eq!(4, Full.load(Ordering::SeqCst));
+
+	assert_eq!(1, Context.Counters.Snapshot().Skips);
+}
+
+/// A failed stage returns its error unchanged and records no marker; a failed
+/// repair falls back to the full stage and keeps the old marker.
+#[test]
+fn Stage_Propagates_Errors_Without_Recording_Failures() {
+	let Temp = Temp::New("errors");
+
+	let Context = Test_Context(&Temp);
+
+	let Request = Sample_Request();
+
+	let Out_Dir = Temp.Path(OUT_REL);
+
+	let Env = Sample_Env();
+
+	let Generator = Temp.Path("Rest.exe");
+
+	let Failed = Fn_With::<String>(
+		&Context,
+		&Request,
+		&Out_Dir,
+		OUT_REL,
+		Some(&Generator),
+		&Env,
+		|| Err("rest failed".to_string()),
+		|| Check_Outputs(&Out_Dir),
+	);
+
+	assert_eq!(Err("rest failed".to_string()), Failed);
+
+	let Fingerprint =
+		Fingerprint::Fn(&Request, OUT_REL, Some(&Generator), &Env)
+			.expect("fingerprint");
+
+	assert!(Marker::Read(&Context.Dir, &Fingerprint).is_none());
+
+	let Recorded = Fn_With::<String>(
+		&Context,
+		&Request,
+		&Out_Dir,
+		OUT_REL,
+		Some(&Generator),
+		&Env,
+		|| Ok(Write_Bundle(&Out_Dir, "v1")),
+		|| Check_Outputs(&Out_Dir),
+	);
+
+	assert!(Recorded.is_ok());
+
+	let Seen =
+		Marker::Read(&Context.Dir, &Fingerprint).expect("recorded marker");
+
+	let App = Seen
+		.Files
+		.iter()
+		.find(|Each| Each.Path == "chunks/app.js")
+		.expect("app row");
+
+	std::fs::remove_file(Out_Dir.join("chunks/app.js")).expect("remove app");
+
+	std::fs::remove_file(Context.Dir.join("blobs").join(&App.Digest))
+		.expect("remove blob");
+
+	let Full = AtomicUsize::new(0);
+
+	let Failed = Fn_With::<String>(
+		&Context,
+		&Request,
+		&Out_Dir,
+		OUT_REL,
+		Some(&Generator),
+		&Env,
+		|| {
+			Full.fetch_add(1, Ordering::SeqCst);
+
+			Err("rest failed again".to_string())
+		},
+		|| Check_Outputs(&Out_Dir),
+	);
+
+	assert_eq!(Err("rest failed again".to_string()), Failed);
+
+	assert_eq!(
+		1,
+		Full.load(Ordering::SeqCst),
+		"a missing blob falls back to the full stage"
+	);
+
+	assert!(
+		Marker::Read(&Context.Dir, &Fingerprint).is_some(),
+		"the old marker is kept for a later repair or rebuild"
+	);
+
+	let Rebuilt = Fn_With::<String>(
+		&Context,
+		&Request,
+		&Out_Dir,
+		OUT_REL,
+		Some(&Generator),
+		&Env,
+		|| {
+			Full.fetch_add(1, Ordering::SeqCst);
+
+			Ok(Write_Bundle(&Out_Dir, "v1"))
+		},
+		|| Check_Outputs(&Out_Dir),
+	);
+
+	assert!(Rebuilt.is_ok());
+
+	assert_eq!(2, Full.load(Ordering::SeqCst));
+}
+
+/// Marker writes prune only this cache's own temp files older than the grace
+/// period; unknown files and young temp files are left alone.
+#[test]
+fn Marker_Write_Prunes_Only_Stale_Temps() {
+	let Temp = Temp::New("hygiene");
+
+	let Dir = Temp.Path("cache");
+
+	let Blobs = Dir.join("blobs");
+
+	std::fs::create_dir_all(&Blobs).expect("cache dirs");
+
+	let Stale = Dir.join(format!("{TEMP_PREFIX}stale"));
+
+	let Stale_Blob = Blobs.join(format!("{TEMP_PREFIX}stale-blob"));
+
+	let Young = Dir.join(format!("{TEMP_PREFIX}young"));
+
+	let Unknown = Dir.join("other.tmp");
+
+	std::fs::write(&Stale, "stale").expect("stale temp");
+
+	std::fs::write(&Stale_Blob, "stale blob").expect("stale blob temp");
+
+	std::fs::write(&Young, "young").expect("young temp");
+
+	std::fs::write(&Unknown, "other").expect("unknown file");
+
+	let Old_Time = std::time::SystemTime::now() - Duration::from_secs(600);
+
+	for At in [&Stale, &Stale_Blob] {
+		let File = std::fs::OpenOptions::new()
+			.write(true)
+			.open(At)
+			.expect("open temp");
+
+		File.set_modified(Old_Time).expect("age temp");
+	}
+
+	let Marker = Record {
+		Fingerprint:"a".repeat(64),
+
+		Manifest:"b".repeat(64),
+
+		Files:vec![File_Row {
+			Path:"chunks/app.js".to_string(),
+
+			Size:1,
+
+			Digest:"c".repeat(64),
+		}],
+	};
+
+	let (Recorded, Pruned) = Write(&Dir, &Marker, Duration::from_secs(300));
+
+	assert!(Recorded);
+
+	assert_eq!(2, Pruned);
+
+	assert!(!Stale.exists());
+
+	assert!(!Stale_Blob.exists());
+
+	assert!(Young.exists());
+
+	assert!(Unknown.exists());
+
+	let Key = "a".repeat(64);
+
+	assert_eq!(Some(Marker), Read(&Dir, &Key));
+}
+
+/// Collection keeps the current and newest records up to the cap, deletes
+/// orphan blobs only once they are older than the grace period, and leaves
+/// referenced blobs alone.
+#[test]
+fn Collect_Evicts_Old_Records_And_Orphan_Blobs() {
+	let Temp = Temp::New("collect");
+
+	let Dir = Temp.Path("cache");
+
+	let Blobs = Dir.join("blobs");
+
+	std::fs::create_dir_all(&Blobs).expect("cache dirs");
+
+	let Keys = ["1".repeat(64), "2".repeat(64), "3".repeat(64)];
+
+	let Digests = ["a".repeat(64), "b".repeat(64), "c".repeat(64)];
+
+	let Manifest = "f".repeat(64);
+
+	for (Index, Key) in Keys.iter().enumerate() {
+		let Marker = Record {
+			Fingerprint:Key.clone(),
+
+			Manifest:Manifest.clone(),
+
+			Files:vec![File_Row {
+				Path:"chunks/app.js".to_string(),
+
+				Size:1,
+
+				Digest:Digests[Index].clone(),
+			}],
+		};
+
+		let (Recorded, _) = Write(&Dir, &Marker, Duration::from_secs(300));
+
+		assert!(Recorded);
+	}
+
+	std::fs::write(Blobs.join(&Manifest), "manifest").expect("manifest blob");
+
+	for Digest in &Digests {
+		std::fs::write(Blobs.join(Digest), "blob").expect("blob");
+	}
+
+	let Orphan = "d".repeat(64);
+
+	let Young_Orphan = "e".repeat(64);
+
+	std::fs::write(Blobs.join(&Orphan), "orphan").expect("orphan");
+
+	std::fs::write(Blobs.join(&Young_Orphan), "young orphan")
+		.expect("young orphan");
+
+	let Old_Time = std::time::SystemTime::now() - Duration::from_secs(600);
+
+	let Oldest_Record = Dir.join(format!(
+		"{}{}{}",
+		Marker::RECORD_PREFIX,
+		Keys[0],
+		Marker::RECORD_SUFFIX
+	));
+
+	let Orphan_At = Blobs.join(&Orphan);
+
+	let First_Blob_At = Blobs.join(&Digests[0]);
+
+	for At in [&Oldest_Record, &Orphan_At, &First_Blob_At] {
+		let File =
+			std::fs::OpenOptions::new().write(true).open(At).expect("open");
+
+		File.set_modified(Old_Time).expect("age");
+	}
+
+	let Removed = Marker::Collect(&Dir, &Keys[2], 2, Duration::from_secs(300));
+
+	assert_eq!(3, Removed);
+
+	assert!(!Oldest_Record.exists());
+
+	assert!(
+		Dir.join(format!(
+			"{}{}{}",
+			Marker::RECORD_PREFIX,
+			Keys[1],
+			Marker::RECORD_SUFFIX
+		))
+		.exists()
+	);
+
+	assert!(
+		Dir.join(format!(
+			"{}{}{}",
+			Marker::RECORD_PREFIX,
+			Keys[2],
+			Marker::RECORD_SUFFIX
+		))
+		.exists()
+	);
+
+	assert!(!Blobs.join(&Digests[0]).exists());
+
+	assert!(Blobs.join(&Digests[1]).exists());
+
+	assert!(Blobs.join(&Digests[2]).exists());
+
+	assert!(Blobs.join(&Manifest).exists());
+
+	assert!(!Blobs.join(&Orphan).exists());
+
+	assert!(Blobs.join(&Young_Orphan).exists());
+}
+
+/// `Run` with the reactor build flag unset calls the full stage directly.
+#[test]
+fn Disabled_Run_Calls_Full_Without_Cache() {
+	if std::env::var("LAND_REACTOR_BUILD").ok().as_deref() == Some("1") {
+		return;
+	}
+
+	let Temp = Temp::New("disabled");
+
+	let Request = Sample_Request();
+
+	let Out_Dir = Temp.Path(OUT_REL);
+
+	let Env = Sample_Env();
+
+	let Generator = Temp.Path("Rest.exe");
+
+	let Full = AtomicUsize::new(0);
+
+	let Outcome = Run::Fn(
+		&Temp.Root,
+		&Request,
+		&Out_Dir,
+		OUT_REL,
+		Some(&Generator),
+		&Env,
+		|| {
+			Full.fetch_add(1, Ordering::SeqCst);
+
+			Ok::<String, String>(Write_Bundle(&Out_Dir, "v1"))
+		},
+		|| Check_Outputs(&Out_Dir),
+	);
+
+	assert!(Outcome.is_ok());
+
+	assert_eq!(1, Full.load(Ordering::SeqCst));
+
+	assert!(!Temp.Path("Target/build-reactor/bundle-cache").exists());
+}
