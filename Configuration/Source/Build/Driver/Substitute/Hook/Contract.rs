@@ -5,16 +5,19 @@
 //! - `Fn(Context:&Context) -> Result<Outcome, String>`: render
 //!   `Target/Substitute/Contract.rs` from the service's boundary schemas (one
 //!   `pub trait` per schema with one `fn` per unique public method, property
-//!   notes as doc comments) or, when no boundary schema rows exist, from the
-//!   `Editor` plan pilot (lowered types as Rust structs with operation doc
+//!   notes as doc comments) or, when no boundary schema rows exist, from a
+//!   stored derivation plan (lowered types as Rust structs with operation doc
 //!   comments), formatting the `quote!` tokens through
 //!   `Hosted::Code::Pretty::Fn` under a provenance header.
+//! - The plan is chosen from the store's `Plan` rows: first the plan whose
+//!   `Module.Type` declares the service symbol, then the `Editor` plan, then
+//!   any plan carrying at least one `Module.Type` entry. The chosen plan's id
+//!   is printed in the contract header and named in the outcome gate.
 //! - `MUST` attach operation notes to the struct as doc comments so
 //!   `Hook::Lower` reads them back (`/// operation Type::Operation`).
 //!
 //! ## Limits
 //!
-//! - Only the `Editor` plan is supported as the no-schema pilot.
 //! - Does not validate the rendered contract beyond what `Pretty::Fn` parses;
 //!   an invalid schema or field identifier aborts through `format_ident!`.
 
@@ -22,7 +25,7 @@
 /// `Target/Substitute/Contract.rs` - from the service's boundary schemas
 /// (each schema as a `pub trait` with one `fn` per unique method and doc
 /// comments for properties and other members), or, when the boundary carries
-/// no schema rows, the `Editor` plan pilot (lowered types as Rust structs
+/// no schema rows, a stored derivation plan (lowered types as Rust structs
 /// plus operation doc comments).
 pub(crate) fn Fn(Context:&Context) -> Result<Outcome, String> {
 	let Boundaries =
@@ -154,12 +157,31 @@ pub(crate) fn Fn(Context:&Context) -> Result<Outcome, String> {
 	let Plans = Store::Build::Plan::Read(&Context.Knowledge)
 		.map_err(|Cause| format!("contract refused: {Cause}"))?;
 
-	let Plan =
-		M!(Let_Some(Plans.iter().find(|Each| Each.ID == "Editor"), Plan, {
-			return Err(String::from(
-				"contract refused: plan `Editor` is absent from the store",
+	// Prefer the plan that actually declares the service symbol; fall back to
+	// the Editor plan, then to any plan carrying a Module.Type array. This
+	// keeps the no-schema path working for every stored derivation plan
+	// instead of only the Editor pilot.
+	let Plan = match Plans
+		.iter()
+		.find(|Each| Declares_Symbol(&Each.Text, &Context.Symbol))
+		.or_else(|| Plans.iter().find(|Each| Each.ID == "Editor"))
+		.or_else(|| Plans.iter().find(|Each| Carries_Types(&Each.Text)))
+	{
+		Some(Plan) => Plan,
+
+		None => {
+			return Err(format!(
+				"contract refused: no stored plan declares `{}` in Module.Type \
+				 (plans: {})",
+				Context.Symbol,
+				Plans
+					.iter()
+					.map(|Each| Each.ID.as_str())
+					.collect::<Vec<_>>()
+					.join(", ")
 			));
-		}));
+		},
+	};
 
 	let Value:serde_json::Value = serde_json::from_str(&Plan.Text)
 		.map_err(|Cause| format!("contract refused: plan text: {Cause}"))?;
@@ -171,8 +193,9 @@ pub(crate) fn Fn(Context:&Context) -> Result<Outcome, String> {
 		|> Default);
 
 	if Types.is_empty() {
-		return Err(String::from(
-			"contract refused: plan `Editor` carries no Module.Type",
+		return Err(format!(
+			"contract refused: plan `{}` carries no Module.Type",
+			Plan.ID
 		));
 	}
 
@@ -184,7 +207,7 @@ pub(crate) fn Fn(Context:&Context) -> Result<Outcome, String> {
 
 	Header.Line(&format!("// contract for {}", Context.Service));
 
-	Header.Line("// from plan Editor");
+	Header.Line(&format!("// from plan {}", Plan.ID));
 
 	Header.Line(&format!("// boundary schemas: {Schemas}"));
 
@@ -265,10 +288,66 @@ pub(crate) fn Fn(Context:&Context) -> Result<Outcome, String> {
 
 		Digest:Projective::File::Digest_Of::Fn(&Out),
 
-		Gate:String::from("plan Editor present"),
+		Gate:format!("plan {} present", Plan.ID),
 
 		Receipt:String::new(),
 	})
+}
+
+/// Whether one plan's `Module.Type` array declares a type named `Symbol`.
+fn Declares_Symbol(Text:&str, Symbol:&str) -> bool {
+	let Ok(Value) = serde_json::from_str::<serde_json::Value>(Text) else {
+		return false;
+	};
+
+	Value
+		.pointer("/Module/Type")
+		.and_then(|Each| Each.as_array())
+		.map(|Types| {
+			Types.iter().any(|Each| {
+				Each.get("Name").and_then(|Name| Name.as_str()) == Some(Symbol)
+			})
+		})
+		.unwrap_or(false)
+}
+
+/// Whether one plan carries at least one `Module.Type` entry.
+fn Carries_Types(Text:&str) -> bool {
+	let Ok(Value) = serde_json::from_str::<serde_json::Value>(Text) else {
+		return false;
+	};
+
+	Value
+		.pointer("/Module/Type")
+		.and_then(|Each| Each.as_array())
+		.map(|Types| !Types.is_empty())
+		.unwrap_or(false)
+}
+
+#[cfg(test)]
+mod Tests {
+	use super::*;
+
+	/// The selector finds the plan that declares the demanded symbol.
+	#[test]
+	fn FindsPlanDeclaringSymbol() {
+		let Editor = r#"{"Module":{"Type":[{"Name":"Position"}]}}"#;
+
+		let Range =
+			r#"{"Module":{"Type":[{"Name":"Range"},{"Name":"Position"}]}}"#;
+
+		assert!(Declares_Symbol(Editor, "Position"));
+
+		assert!(!Declares_Symbol(Editor, "Range"));
+
+		assert!(Declares_Symbol(Range, "Range"));
+
+		assert!(Carries_Types(Editor));
+
+		assert!(!Carries_Types(r#"{"Module":{"Type":[]}}"#));
+
+		assert!(!Carries_Types("not JSON"));
+	}
 }
 
 use std::path::PathBuf;

@@ -1,4 +1,5 @@
 use std::{
+	path::PathBuf,
 	sync::atomic::{AtomicU64, AtomicUsize, Ordering},
 	time::Duration,
 };
@@ -768,7 +769,10 @@ fn Concurrent_Runs_Keep_Records_And_Blobs_Valid() {
 
 			let Output = format!("Model{Index}.rs");
 
-			let Slots = vec![(Place::Generated, Output.clone())];
+			let OutputKey:&'static str =
+				Box::leak(Output.clone().into_boxed_str());
+
+			let Slots = vec![(Place::Generated, OutputKey)];
 
 			for Round in 0..2 {
 				let Generated = Context.Generated.clone();

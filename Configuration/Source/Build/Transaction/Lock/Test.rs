@@ -55,12 +55,12 @@ fn StaleLockFileFromADeadBuildIsTakenOver() {
 		Taken.err().map(|Each| Each.to_string())
 	);
 
+	drop(Taken);
+
 	assert_eq!(
 		std::fs::read_to_string(Root.join("Target/Build.lock")).unwrap().trim(),
 		std::process::id().to_string()
 	);
-
-	drop(Taken);
 
 	let _ = std::fs::remove_dir_all(&Root);
 }

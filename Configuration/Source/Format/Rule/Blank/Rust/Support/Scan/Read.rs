@@ -32,6 +32,8 @@ pub fn Fn(
 
 	let mut RawHash = Mid.Raw.unwrap_or(0);
 
+	let mut Depth = Mid.Depth;
+
 	while Position < Length {
 		let Character = Chars[Position];
 
@@ -95,12 +97,27 @@ pub fn Fn(
 			continue;
 		}
 
-		if Scanned.Block {
+		if Depth > 0 {
+			if Character == '/'
+				&& Position + 1 < Length
+				&& Chars[Position + 1] == '*'
+			{
+				Depth += 1;
+
+				Position += 2;
+
+				continue;
+			}
+
 			if Character == '*'
 				&& Position + 1 < Length
 				&& Chars[Position + 1] == '/'
 			{
-				Scanned.Block = false;
+				Depth -= 1;
+
+				if Depth == 0 {
+					Scanned.Last = Some('/');
+				}
 
 				Position += 2;
 
@@ -212,7 +229,7 @@ pub fn Fn(
 				'/' => break,
 
 				'*' => {
-					Scanned.Block = true;
+					Depth = 1;
 
 					Position += 2;
 
@@ -244,16 +261,67 @@ pub fn Fn(
 
 	Scanned.String = InDouble || InChar || InRaw;
 
-	let Block = Scanned.Block;
+	let Block = Depth > 0;
+
+	Scanned.Block = Block;
 
 	(
 		Scanned,
 		crate::Format::Rule::Blank::Rust::Support::Scan::Mid::Struct {
 			Block,
+			Depth,
 			Double:InDouble,
 			Raw:if InRaw { Some(RawHash) } else { None },
 		},
 	)
+}
+
+#[cfg(test)]
+mod Tests {
+	use super::*;
+
+	/// Nested `/* /* */ */` comments stay open until the outer close.
+	#[test]
+	fn TracksNestedBlockCommentDepth() {
+		let Mid = super::super::Mid::Struct::default();
+
+		let (_, After_Open) = Fn("\t/* outer", Mid);
+
+		assert!(After_Open.Block);
+
+		assert_eq!(After_Open.Depth, 1);
+
+		let (_, After_Inner) = Fn("\t/* inner */", After_Open);
+
+		assert!(After_Inner.Block, "the outer comment is still open");
+
+		assert_eq!(After_Inner.Depth, 1);
+
+		let (_, Still_Outer) = Fn("\tstill comment", After_Inner);
+
+		assert!(Still_Outer.Block);
+
+		let (Last, Closed) = Fn("\t*/", Still_Outer);
+
+		assert!(!Closed.Block);
+
+		assert_eq!(Closed.Depth, 0);
+
+		assert_eq!(Last.Last, Some('/'));
+	}
+
+	/// An inline nested comment does not hide the code after its outer close.
+	#[test]
+	fn CodeAfterInlineNestedCommentIsRead() {
+		let (Scanned, Mid) =
+			Fn("let X = 1; /* a /* b */ c */ let Y = 2;", Default::default());
+
+		assert!(!Mid.Block);
+
+		assert_eq!(Mid.Depth, 0);
+
+		assert_eq!(Scanned.Last, Some(';'));
+	}
 }
 
 use crate::{

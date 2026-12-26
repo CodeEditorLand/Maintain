@@ -24,8 +24,9 @@
 //! ## Limits
 //!
 //! - Scans line by line; a string, raw string or block comment spanning lines
-//!   is tracked through `Mid::Struct`, but nested block comments are not
-//!   counted, so the first `*/` closes the comment.
+//!   is tracked through `Mid::Struct`, including the nesting depth of Rust
+//!   block comments, so only the `*/` matching the outermost `/*` closes the
+//!   comment.
 //! - Does not decide whether the file is generated; `Tree` asks `Generated`
 //!   before a target reaches this pass.
 //!

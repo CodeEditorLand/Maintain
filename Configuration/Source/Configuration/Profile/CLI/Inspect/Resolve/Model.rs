@@ -3,8 +3,8 @@
 //! ## Contract
 //!
 //! - `Struct`: the resolved profile name, the optional Route/Variant summary,
-//!   the description, the workbench, and the profile's environment and
-//!   features as sorted maps.
+//!   the description, the workbench, and the profile's environment and features
+//!   as sorted maps.
 //! - `Fn(Name, Config, Route) -> Type<Struct>`: follow the configured alias,
 //!   require a declared profile, and include the Route/Variant summary when
 //!   `Route` is true and the Route record maps the profile.
@@ -69,16 +69,18 @@ pub fn Fn(
 	// maps. An absent root or an unmapped profile simply omits the summary.
 	let Route_Summary = match Route {
 		true => {
-			crate::Runtime::Root::Fn::Fn().ok().and_then(|LandRoot| {
-				crate::Build::Resolution::Route::Profile::For_Profile::Fn(
-					&LandRoot, &Resolved,
-				)
+			crate::Runtime::Root::Fn::Fn()
 				.ok()
-				.flatten()
-			})
-			.map(|Row| {
-				crate::Build::Resolution::Route::Output::Summary::Fn(&Row)
-			})
+				.and_then(|LandRoot| {
+					crate::Build::Resolution::Route::Profile::For_Profile::Fn(
+						&LandRoot, &Resolved,
+					)
+					.ok()
+					.flatten()
+				})
+				.map(|Row| {
+					crate::Build::Resolution::Route::Output::Summary::Fn(&Row)
+				})
 		},
 
 		false => None,
@@ -90,7 +92,6 @@ pub fn Fn(
 				Map.iter()
 					.map(|(Key, Value)| (Key.clone(), Value.clone()))
 					.collect(),
-
 				true,
 			)
 		},
@@ -101,10 +102,7 @@ pub fn Fn(
 	let (Features, Features_Declared) = match &Entry.Features {
 		Some(Map) => {
 			(
-				Map.iter()
-					.map(|(Key, Value)| (Key.clone(), *Value))
-					.collect(),
-
+				Map.iter().map(|(Key, Value)| (Key.clone(), *Value)).collect(),
 				true,
 			)
 		},

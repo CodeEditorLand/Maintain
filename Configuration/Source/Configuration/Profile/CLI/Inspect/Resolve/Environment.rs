@@ -3,8 +3,9 @@
 //! ## Contract
 //!
 //! - `Fn(&Model::Struct) -> String`: one `KEY='VALUE'` line per resolved
-//!   environment entry, sorted by key, for a POSIX shell. Every key and value
-//!   is single-quoted and an embedded single quote is written as `'\''`, so the
+//!   environment entry, sorted by key, for a POSIX shell. Valid identifier keys
+//!   are emitted bare so the line is a real shell assignment; every value is
+//!   single-quoted and an embedded single quote is written as `'\''`, so the
 //!   output is safe to `eval` or paste into a shell script.
 //!
 //! ## Limits
@@ -18,7 +19,7 @@ pub fn Fn(Model:&super::Model::Struct) -> String {
 	let mut Out = String::new();
 
 	for (Key, Value) in &Model.Environment {
-		Out.push_str(&Quote(Key));
+		Out.push_str(&Key_Word(Key));
 
 		Out.push('=');
 
@@ -28,6 +29,21 @@ pub fn Fn(Model:&super::Model::Struct) -> String {
 	}
 
 	Out
+}
+
+/// Render a shell variable name bare when it is a valid identifier.
+fn Key_Word(Key:&str) -> String {
+	let mut Chars = Key.chars();
+
+	let Valid = match Chars.next() {
+		Some(First) if First == '_' || First.is_ascii_alphabetic() => {
+			Chars.all(|Each| Each == '_' || Each.is_ascii_alphanumeric())
+		},
+
+		_ => false,
+	};
+
+	if Valid { Key.to_string() } else { Quote(Key) }
 }
 
 /// Single-quote one shell word, escaping embedded single quotes.
@@ -84,9 +100,6 @@ mod Tests {
 			Features_Declared:false,
 		};
 
-		assert_eq!(
-			Fn(&Model),
-			"Alpha='it'\\''s'\nEmpty=''\nZeta='a b'\n"
-		);
+		assert_eq!(Fn(&Model), "Alpha='it'\\''s'\nEmpty=''\nZeta='a b'\n");
 	}
 }

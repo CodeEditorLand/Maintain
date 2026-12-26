@@ -50,6 +50,7 @@ pub fn List() -> &'static [String] {
 			None => Const.iter().map(|Each| (*Each).to_string()).collect(),
 		}
 	})
+	.as_slice()
 }
 
 /// Parse the top-level preset keys from Wind's `RoutePresets.ts` text.
@@ -96,9 +97,9 @@ fn Names(Text:&str) -> Option<Vec<String>> {
 		let Key = Key.trim().trim_matches('"').trim_matches('\'');
 
 		if Key.is_empty()
-			|| !Key.chars().all(|Each| {
-				Each.is_ascii_alphanumeric() || Each == '_'
-			})
+			|| !Key
+				.chars()
+				.all(|Each| Each.is_ascii_alphanumeric() || Each == '_')
 		{
 			continue;
 		}
@@ -145,7 +146,10 @@ mod Tests {
 
 		assert_eq!(
 			Names(Text),
-			Some(vec![String::from("Bundled"), String::from("WorkerVineGRPCWeb")])
+			Some(vec![
+				String::from("Bundled"),
+				String::from("WorkerVineGRPCWeb")
+			])
 		);
 	}
 

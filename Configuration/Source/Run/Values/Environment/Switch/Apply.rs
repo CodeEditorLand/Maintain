@@ -14,7 +14,8 @@
 //!   `Validate::Fn` still refuses `0`.
 //! - Does not print; the caller owns the header and the environment summary.
 
-/// Write the hot-reload, watch and live-reload-port switches into `Environment`.
+/// Write the hot-reload, watch and live-reload-port switches into
+/// `Environment`.
 pub fn Fn(
 	Environment:&mut HashMap<String, String>,
 
@@ -34,7 +35,6 @@ pub fn Fn(
 	Environment.insert(
 		crate::Run::Values::Fallback::Switch::WatchEnvironmentVariable::Const
 			.to_string(),
-
 		Watch.to_string(),
 	);
 
@@ -48,7 +48,8 @@ use std::collections::HashMap;
 mod Tests {
 	use super::*;
 
-	/// The switches replace existing values and render booleans as `true`/`false`.
+	/// The switches replace existing values and render booleans as
+	/// `true`/`false`.
 	#[test]
 	fn AppliesSwitchesOverExistingEnvironment() {
 		let mut Environment = HashMap::new();
@@ -57,10 +58,8 @@ mod Tests {
 
 		Environment.insert(String::from("WATCH"), String::from("true"));
 
-		Environment.insert(
-			String::from("LIVE_RELOAD_PORT"),
-			String::from("3001"),
-		);
+		Environment
+			.insert(String::from("LIVE_RELOAD_PORT"), String::from("3001"));
 
 		Fn(&mut Environment, false, false, 4123);
 

@@ -112,9 +112,9 @@ mod Tests {
 
 		assert_eq!(Value["Environment"]["Zeta"], "last");
 
-		assert_eq!(Value["Features"]["First"], true);
+		assert_eq!(Value["Features"]["First"].as_bool(), Some(true));
 
-		assert_eq!(Value["Features"]["Second"], false);
+		assert_eq!(Value["Features"]["Second"].as_bool(), Some(false));
 
 		assert!(
 			Text.find("\"Alpha\"").expect("Alpha")

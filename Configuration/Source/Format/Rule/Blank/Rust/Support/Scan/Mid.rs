@@ -2,7 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - `Struct`: The string and comment state a line leaves open.
+//! - `Struct`: The string and comment state a line leaves open, including the
+//!   nesting depth of an open `/* */` comment (Rust block comments nest).
 //!
 //! ## Limits
 //!
@@ -14,6 +15,9 @@
 pub struct Struct {
 	/// Whether the line starts or ends inside a `/* */` comment.
 	pub(in crate::Format::Rule::Blank::Rust) Block:bool,
+
+	/// How many `/* */` comments are open; zero when outside a comment.
+	pub(in crate::Format::Rule::Blank::Rust) Depth:usize,
 
 	/// The number of `#` in an open raw string, or none.
 	pub(in crate::Format::Rule::Blank::Rust) Raw:Option<usize>,
