@@ -97,6 +97,7 @@ pub(in crate::Query::Demand) fn Fn(Locator:&str, From:&str) -> Vec<String> {
 /// `src/`.
 pub(in crate::Query::Demand) fn Specifier(
 	Locator:&str,
+
 	From:&str,
 ) -> Vec<String> {
 	match From.starts_with('.') {
