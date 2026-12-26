@@ -70,6 +70,7 @@ fn Prepare(
 		.args(Args)
 		.current_dir(Cwd)
 		.envs(Environment.iter().copied())
+		.stdin(Stdio::inherit())
 		.stdout(Stdio::inherit())
 		.stderr(Stdio::inherit());
 
