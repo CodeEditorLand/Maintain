@@ -207,12 +207,12 @@ fn Workspace_Root(Start:&Path) -> Option<PathBuf> {
 
 /// Run the workbench bundle stage with the content-addressed skip cache.
 ///
-/// With `LAND_REACTOR_BUILD=1` and a stable fingerprint, skips `Full` when the
-/// marker still matches the inputs and the validated bundle outputs; repairs
-/// missing or altered outputs from verified blobs and re-validates; otherwise
-/// runs `Full` and records the marker and blobs on success. With the env unset,
-/// calls `Full` directly and touches no cache file. Cache I/O never fails the
-/// stage.
+/// Enabled by default (set `LAND_REACTOR_BUILD=0` to disable): with a stable
+/// fingerprint, skips `Full` when the marker still matches the inputs and the
+/// validated bundle outputs; repairs missing or altered outputs from verified
+/// blobs and re-validates; otherwise runs `Full` and records the marker and
+/// blobs on success. When explicitly disabled, calls `Full` directly and
+/// touches no cache file. Cache I/O never fails the stage.
 ///
 /// `Full` runs the unchanged stage (Rest plus manifest validation) and returns
 /// the manifest digest; `Validate` re-checks the existing outputs and returns

@@ -188,12 +188,13 @@ fn Workspace_Root(Start:&Path) -> Option<PathBuf> {
 
 /// Run the frontend stage with the content-addressed skip cache.
 ///
-/// With `LAND_REACTOR_BUILD=1` and a stable fingerprint, skips `Full` when the
-/// marker still matches the inputs, the Sky pages and the materialized
-/// frontend; repairs by running only `Materialize` when the Sky pages are
-/// unchanged but the frontend tree is missing or altered; otherwise runs
-/// `Full` and records the marker on success. With the env unset, calls `Full`
-/// directly and touches no cache file. Cache I/O never fails the stage.
+/// Enabled by default (set `LAND_REACTOR_BUILD=0` to disable): with a stable
+/// fingerprint, skips `Full` when the marker still matches the inputs, the Sky
+/// pages and the materialized frontend; repairs by running only `Materialize`
+/// when the Sky pages are unchanged but the frontend tree is missing or
+/// altered; otherwise runs `Full` and records the marker on success. When
+/// explicitly disabled, calls `Full` directly and touches no cache file. Cache
+/// I/O never fails the stage.
 pub(crate) fn Fn<E>(
 	Root:&Path,
 
