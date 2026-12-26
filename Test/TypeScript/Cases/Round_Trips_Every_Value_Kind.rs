@@ -2,22 +2,15 @@
 
 #[test]
 fn Fn() {
-
 	let Value = Value::Object(vec![
 		("Text".to_string(), Value::String("x".to_string())),
-
 		("Count".to_string(), Value::Number(7.0)),
-
 		("Flag".to_string(), Value::Bool(true)),
-
 		("None".to_string(), Value::Null),
-
 		(
 			"List".to_string(),
-
 			Value::Array(vec![
 				Value::String("a".to_string()),
-
 				Value::Number(1.0),
 			]),
 		),
@@ -30,7 +23,6 @@ fn Fn() {
 
 	assert!(
 		Output.contains("\"Count\": 7"),
-
 		"the numeric value is rendered: {Output}"
 	);
 }

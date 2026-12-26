@@ -3,7 +3,6 @@
 /// The verification manifest body (everything the digest covers).
 #[derive(Debug, Serialize)]
 pub(crate) struct Struct<'a> {
-
 	/// The generator that wrote this file.
 	pub(super) Producer:&'static str,
 
@@ -52,5 +51,4 @@ use crate::{
 	},
 	Runtime::Error::{Enum, Result::Type},
 };
-
 use self::Struct as Body;

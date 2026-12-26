@@ -4,7 +4,6 @@
 /// the fixture bundle when the artefact cannot be verified, naming the setting.
 #[test]
 fn Fn() {
-
 	let Empty = || {
 		LibraryMaintain::Configuration::Binary::Struct {
 			IdentifierTemplate:None,

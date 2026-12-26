@@ -23,7 +23,6 @@
 /// unseeded live store emits empty default-family tables and this check names
 /// them as changed.
 pub fn Fn() -> Result<(), String> {
-
 	let LandRoot =
 		crate::Runtime::Root::Fn::Fn().map_err(|Each| Each.to_string())?;
 
@@ -142,7 +141,6 @@ pub fn Fn() -> Result<(), String> {
 
 	Store::Interface::Host::Declaration::Entry::Write(
 		&TempStore,
-
 		&Store::Interface::Host::Declaration::Entry::Defaults(),
 	)
 	.map_err(|Cause| format!("seed default Host_Entry: {Cause}"))?;
@@ -169,13 +167,9 @@ pub fn Fn() -> Result<(), String> {
 
 	for ID in [
 		"Freeze::Derive",
-
 		"Lock::Write",
-
 		"Lock::Verify",
-
 		"Concept::Fold",
-
 		"Concept::Seal",
 	] {
 		Store::Flow::Reducer::Run::Fn(&TempStore, ID)
@@ -199,18 +193,14 @@ pub fn Fn() -> Result<(), String> {
 
 	let Settled = Constructive::Emit::Settle::Settle_Expanded_Registries::Fn(
 		&mut Directives,
-
 		&TempStore,
-
 		Some(&TempDir),
 	)
 	.map_err(|Cause| format!("expanded registries: {Cause}"))
 	.and_then(|_| {
 		Constructive::Emit::Settle::Settle_Registries::Fn(
 			&mut Directives,
-
 			&TempStore,
-
 			Some(&TempDir),
 		)
 		.map_err(|Cause| format!("settle registries: {Cause}"))
@@ -235,27 +225,16 @@ pub fn Fn() -> Result<(), String> {
 	// compared here.
 	const Authored:[&str; 12] = [
 		"Columns.rs",
-
 		"Concepts.rs",
-
 		"Connections.rs",
-
 		"Extensions.rs",
-
 		"Freezes.rs",
-
 		"Listeners.rs",
-
 		"Locks.rs",
-
 		"Mined.rs",
-
 		"Rails.rs",
-
 		"Requirement.rs",
-
 		"Settlement.rs",
-
 		"Views.rs",
 	];
 
@@ -269,9 +248,7 @@ pub fn Fn() -> Result<(), String> {
 
 	crate::Gate::Check::Surface::Gate_Files::Fn(
 		&TempDir,
-
 		&TempDir,
-
 		&mut |Relative, Bytes| {
 			if !Report_All && Authored.contains(&Relative.as_str()) {
 				return;
@@ -301,9 +278,7 @@ pub fn Fn() -> Result<(), String> {
 		false => {
 			Err(format!(
 				"Mountain Configuration/Generated/Rest differs from the facts-tree emit ({}): {}",
-
 				Diff.len(),
-
 				Diff.join(", ")
 			))
 		},

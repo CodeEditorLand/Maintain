@@ -33,7 +33,6 @@ pub fn Fn(
 
 	DryRun:bool,
 ) -> Result<String, String> {
-
 	let Port = Store::Workflow::Port::Defaults()
 		.into_iter()
 		.find(|Each| Each.ID == "Procedure/Assembly")
@@ -84,11 +83,8 @@ pub fn Fn(
 			"begin" => {
 				Out.Line(&format!(
 					"begin\tmotifs={} unclaimed={} candidates={}",
-
 					Mined.len(),
-
 					Unclaimed.len(),
-
 					Candidates.len()
 				));
 			},
@@ -99,7 +95,6 @@ pub fn Fn(
 						"derive\tstored mined rows: {} claimed, {} unclaimed \
 						 (dry run)",
 						Mined.len() - Unclaimed.len(),
-
 						Unclaimed.len()
 					));
 				} else {
@@ -107,9 +102,7 @@ pub fn Fn(
 						"derive\tstored mined rows: {} claimed, {} unclaimed; \
 						 {}",
 						Mined.len() - Unclaimed.len(),
-
 						Unclaimed.len(),
-
 						Store::Flow::Reducer::Run::Fn(Store, "Key::Collect")?
 					));
 				}
@@ -125,9 +118,7 @@ pub fn Fn(
 
 				Out.Line(&format!(
 					"gate\tdiagnostics={} errors={}",
-
 					Diagnostics.len(),
-
 					Errors
 				));
 
@@ -139,7 +130,6 @@ pub fn Fn(
 						.map(|Each| {
 							format!(
 								"{} {}: {}",
-
 								Each.Check, Each.Subject, Each.Message
 							)
 						})
@@ -161,13 +151,9 @@ pub fn Fn(
 
 				Metric = format!(
 					"motifs={} unclaimed={} candidates={} admitted={}",
-
 					Mined.len(),
-
 					Unclaimed.len(),
-
 					Candidates.len(),
-
 					Admitted
 				);
 
@@ -183,9 +169,7 @@ pub fn Fn(
 
 					Out.Line(&format!(
 						"apply\tproposed={} {}",
-
 						Proposed.len(),
-
 						if Proposed.is_empty() {
 							String::new()
 						} else {
@@ -210,33 +194,21 @@ pub fn Fn(
 
 					Store::Knowledge::Session::Ensure::Fn(
 						Store,
-
 						&Session,
-
 						&Now.to_string(),
-
 						"1",
-
 						"Active",
 					)?;
 
 					Store::Knowledge::Turn::Record::Fn(
 						Store,
-
 						&Session,
-
 						"Model",
-
 						"mine",
-
 						&[],
-
 						&Input,
-
 						&Output,
-
 						&Proposed,
-
 						"ok",
 					)?;
 
@@ -280,11 +252,9 @@ pub fn Fn(
 
 					Out.Line(&format!(
 						"settle\tsession={Session} turn=1 ledger={} keys={}",
-
 						Ledger
 							.map(|Each| Each.display().to_string())
 							.unwrap_or_else(|| String::from("-")),
-
 						Store::Flow::Reducer::Run::Fn(Store, "Key::Collect")?
 					));
 				}

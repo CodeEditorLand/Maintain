@@ -38,7 +38,6 @@ mod Numbers;
 /// Returns `Enum::Manifest` carrying the path when `Cargo.lock` exists but
 /// cannot be read.
 pub fn Fn(LandRoot:&Path) -> Type<BBTreeMap<String, String>> {
-
 	let At = LandRoot.join(crate::Manifest::Lock::LockFile::Const);
 
 	if !At.is_file() {

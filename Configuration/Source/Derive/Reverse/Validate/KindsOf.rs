@@ -28,7 +28,6 @@ pub(crate) fn Fn(
 
 	Proxies:&[&str],
 ) -> Type<Vec<String>> {
-
 	let Kinds:Vec<String> = match Policy.RouteKinds.get(Key) {
 		Some(Override) => Override.Kinds.clone(),
 

@@ -11,6 +11,5 @@
 
 /// Whether `Relative` is Maintain's key-sorting formatter, not research keys.
 pub(in crate::Boundary) fn Fn(Element:&str, Relative:&str) -> bool {
-
 	Element == "Maintain" && Relative == "Configuration/Source/Format/Keys.rs"
 }

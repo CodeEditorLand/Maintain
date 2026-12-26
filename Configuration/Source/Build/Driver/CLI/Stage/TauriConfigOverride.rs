@@ -28,7 +28,6 @@ pub(crate) fn Fn(
 
 	Icons:Option<&crate::Icon::Set::Struct>,
 ) -> Result<String, String> {
-
 	let Cwd = std::env::current_dir().map_err(|Cause| {
 		format!("TauriConfigOverride: no working directory: {Cause}")
 	})?;
@@ -45,7 +44,6 @@ pub(crate) fn Fn(
 
 	let Resolved = crate::Codegen::Product::Environment::WithProduction::Fn(
 		&Cwd,
-
 		NodeEnv == "production"
 			|| ProfileName.contains("release")
 			|| ProfileName.contains("Release"),
@@ -122,7 +120,6 @@ fn Apply_Icons(
 
 	Icons:Option<&crate::Icon::Set::Struct>,
 ) {
-
 	if let Some(Icons) = Icons {
 		Config["bundle"]["icon"] = serde_json::json!(Icons.Bundle);
 
@@ -137,7 +134,6 @@ mod tests {
 	use std::path::PathBuf;
 
 	use super::Apply_Icons;
-
 	use crate::Icon::{Set::Struct as IconSet, Variant::Enum as IconVariant};
 
 	#[test]
@@ -149,7 +145,6 @@ mod tests {
 
 		Apply_Icons(
 			&mut Config,
-
 			Some(&IconSet {
 				Variant:IconVariant::RustOnly,
 
@@ -165,13 +160,11 @@ mod tests {
 
 		assert_eq!(
 			Config["bundle"]["icon"][0],
-
 			"Target/Icon/rustonly/32x32.png"
 		);
 
 		assert_eq!(
 			Config["app"]["trayIcon"]["iconPath"],
-
 			"Target/Icon/rustonly/icon.png"
 		);
 
@@ -223,5 +216,4 @@ use crate::{
 		Error::{Enum, Result::Type},
 	},
 };
-
 use self::Fn as TauriConfigOverride;

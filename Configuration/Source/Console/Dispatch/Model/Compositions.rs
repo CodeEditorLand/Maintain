@@ -17,7 +17,6 @@ pub(crate) fn Fn(
 
 	Watched:&mut usize,
 ) -> Result<(), String> {
-
 	for Each in Store::Contract::Composition::Read(&Path)? {
 		println!("{:<16} {}", Each.ID, Each.Capabilities.join(", "));
 	}

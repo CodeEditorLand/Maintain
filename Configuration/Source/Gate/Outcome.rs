@@ -13,7 +13,6 @@ pub mod New;
 /// One named gate result.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Struct {
-
 	/// The check name.
 	pub Name:String,
 

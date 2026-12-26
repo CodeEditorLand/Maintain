@@ -13,9 +13,7 @@
 /// The poison table: semantic poisons must be detected, cosmetic poisons must
 /// leave the extracted fact rows unchanged.
 pub fn Fn()
-
 -> &'static [crate::Fixture::Environment::Poison::Table::Poison::Struct] {
-
 	&[
 		crate::Fixture::Environment::Poison::Table::Poison::Struct {
 			Name:"tamper-store-row",
@@ -26,7 +24,6 @@ pub fn Fn()
 
 			Apply:Poison_Tamper_Row::Fn,
 		},
-
 		crate::Fixture::Environment::Poison::Table::Poison::Struct {
 			Name:"empty-channel-id",
 
@@ -36,7 +33,6 @@ pub fn Fn()
 
 			Apply:Poison_Empty_Channel_ID::Fn,
 		},
-
 		crate::Fixture::Environment::Poison::Table::Poison::Struct {
 			Name:"digest-mismatch",
 
@@ -46,7 +42,6 @@ pub fn Fn()
 
 			Apply:Poison_Digest_Mismatch::Fn,
 		},
-
 		crate::Fixture::Environment::Poison::Table::Poison::Struct {
 			Name:"missing-module",
 
@@ -56,7 +51,6 @@ pub fn Fn()
 
 			Apply:Poison_Missing_Module::Fn,
 		},
-
 		crate::Fixture::Environment::Poison::Table::Poison::Struct {
 			Name:"line-past-end",
 
@@ -66,7 +60,6 @@ pub fn Fn()
 
 			Apply:Poison_Line_Past_End::Fn,
 		},
-
 		crate::Fixture::Environment::Poison::Table::Poison::Struct {
 			Name:"test-path-row",
 
@@ -76,7 +69,6 @@ pub fn Fn()
 
 			Apply:Poison_Test_Path::Fn,
 		},
-
 		crate::Fixture::Environment::Poison::Table::Poison::Struct {
 			Name:"duplicate-row",
 
@@ -86,7 +78,6 @@ pub fn Fn()
 
 			Apply:Poison_Duplicate_Row::Fn,
 		},
-
 		crate::Fixture::Environment::Poison::Table::Poison::Struct {
 			Name:"truncated-store",
 
@@ -96,7 +87,6 @@ pub fn Fn()
 
 			Apply:Poison_Truncated_Store::Fn,
 		},
-
 		crate::Fixture::Environment::Poison::Table::Poison::Struct {
 			Name:"append-comment",
 
@@ -106,7 +96,6 @@ pub fn Fn()
 
 			Apply:Poison_Append_Comment::Fn,
 		},
-
 		crate::Fixture::Environment::Poison::Table::Poison::Struct {
 			Name:"append-whitespace",
 

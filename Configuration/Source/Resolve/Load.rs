@@ -24,7 +24,6 @@
 /// `Fault::Enum::Read` when it cannot be read or parsed, and
 /// `Fault::Enum::Schema` when the declared schema is not `Schema::Const`.
 pub fn Fn(Path:&Path) -> Result<Fact::Struct, Fault::Enum> {
-
 	M!(Guard(Path.is_file(), Fault::Enum::Missing(Path.display().to_string())));
 
 	let Text = std::fs::read_to_string(Path).map_err(|Each| {

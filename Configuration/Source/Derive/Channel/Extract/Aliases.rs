@@ -25,7 +25,6 @@ pub fn Fn(
 
 	Name:&str,
 ) -> Result<Vec<(String, String)>, Vec<String>> {
-
 	let Source = M!(Take_Ok(syn::parse_file(Text), Each, Each, {
 		return Err(vec![format!("{Path}: {Each}")]);
 	}));
@@ -44,7 +43,6 @@ pub fn Fn(
 			if Node.ident == self.Name {
 				if let Some(Pairs) =
 					crate::Derive::Channel::Extract::AliasPairs::Fn(&Node.expr)
-
 				{
 					self.Found = Pairs;
 				}

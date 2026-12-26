@@ -17,7 +17,6 @@ pub(crate) fn Fn<'a>(
 
 	Pairs:&mut Vec<Relay::Struct>,
 ) {
-
 	for Each in Elements {
 		let Inner = match Each {
 			oxc_ast::ast::ArrayExpressionElement::ArrayExpression(Value) => {

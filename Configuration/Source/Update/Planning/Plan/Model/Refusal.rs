@@ -18,7 +18,6 @@
 /// One entry the pass saw and did not touch, with the reason.
 #[derive(Debug, Clone)]
 pub struct Struct {
-
 	/// The manifest the entry sits in.
 	pub File:PathBuf,
 

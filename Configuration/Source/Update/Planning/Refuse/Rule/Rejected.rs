@@ -2,7 +2,6 @@
 
 /// The policy list that refuses a name in this ecosystem.
 pub(crate) fn Fn(Kind:&Kind::Enum) -> &'static str {
-
 	match Kind {
 		Kind::Enum::Cargo => "Policy.cargo.reject",
 

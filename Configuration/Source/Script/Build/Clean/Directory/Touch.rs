@@ -2,7 +2,6 @@
 
 /// Bump one file's modification time.
 pub(crate) fn Fn(At:&Path, DryRun:bool) -> Type<()> {
-
 	println!("clean\ttouch\t{}", At.display());
 
 	match DryRun {

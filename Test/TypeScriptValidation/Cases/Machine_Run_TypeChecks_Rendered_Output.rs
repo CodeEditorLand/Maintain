@@ -2,17 +2,14 @@
 
 #[test]
 fn Fn() {
-
 	let Error = Run(
 		"export const Value: number = 1;\n",
-
 		&[("Value".to_string(), Value::String("not a number".to_string()))],
 	)
 	.expect_err("the rendered type mismatch is refused");
 
 	assert!(
 		Error.contains("TS2322"),
-
 		"Machine::Entry::Run::Fn reports the tsrs diagnostic: {Error}"
 	);
 }

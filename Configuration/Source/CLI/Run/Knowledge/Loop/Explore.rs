@@ -13,7 +13,6 @@
 /// Run one loop round: compute the input digest and state hash, append a Round
 /// row.
 pub fn Fn(Store:Option<String>) -> Type<()> {
-
 	let LandRoot = Root::Fn::Fn()?;
 
 	let Store = Store.unwrap_or_else(|| {
@@ -25,7 +24,6 @@ pub fn Fn(Store:Option<String>) -> Type<()> {
 
 	println!(
 		"round {} input={} state={} settled={}",
-
 		Row.Round, Row.Input, Row.State, Row.Settled
 	);
 

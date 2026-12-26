@@ -40,7 +40,6 @@ pub mod Carry;
 /// Returns `Err` when a command cannot be started or a manifest writer or
 /// parser fails through `?`.
 pub fn Fn(Plan:&Struct) -> Type<Outcome::Struct> {
-
 	let mut Out = Outcome::Struct {
 		Failed:None,
 

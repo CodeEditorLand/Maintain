@@ -2,7 +2,6 @@
 
 #[test]
 fn Fn() {
-
 	let Table = Relay::Record::Table::Struct {
 		Entry:vec![Relay::Record::Entry::Struct {
 			Key:"MainThreadMissingShape/$missing".to_string(),
@@ -43,7 +42,6 @@ fn Fn() {
 
 	assert_eq!(
 		Report.Unresolved,
-
 		vec!["MainThreadMissingShape/$missing".to_string()]
 	);
 

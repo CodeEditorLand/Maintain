@@ -2,7 +2,6 @@
 
 /// The three-line heading every table opens with.
 pub(crate) fn Fn(Title:&str) {
-
 	println!("========================================");
 
 	println!("{}", Title);

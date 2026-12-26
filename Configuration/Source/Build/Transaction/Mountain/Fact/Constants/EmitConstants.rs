@@ -9,7 +9,6 @@
 pub(crate) fn Fn(
 	Directives:&mut Build,
 ) -> Result<(), Box<dyn std::error::Error>> {
-
 	Directives.Watch(Facts);
 
 	Require_Fact(Path::new(Facts), "constants", File)
@@ -26,7 +25,6 @@ use std::path::{Path, PathBuf};
 use Compositional::Build::Build::Struct as Build;
 
 use self::Fn as EmitConstants;
-
 use crate::Build::Transaction::Mountain::{
 	Fact::Constants::{
 		Facts::Const as Facts,

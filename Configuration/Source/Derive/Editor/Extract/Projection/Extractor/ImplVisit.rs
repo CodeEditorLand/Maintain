@@ -11,7 +11,6 @@
 //!   module owns the shared contract.
 
 impl crate::Derive::Editor::Parse::Visit::Trait<Found> for Struct<'_> {
-
 	fn Fn(&self, Program:&ast::Program<'_>) -> Result<Found, Vec<String>> {
 		let mut Class:Option<&ast::Class<'_>> = None;
 
@@ -74,9 +73,7 @@ impl crate::Derive::Editor::Parse::Visit::Trait<Found> for Struct<'_> {
 							for Each in &Declaration.declarations {
 								let Declared = M!(Take_Some_Or(
 									Decorator(Each),
-
 									Declared,
-
 									continue
 								));
 
@@ -176,7 +173,6 @@ impl crate::Derive::Editor::Parse::Visit::Trait<Found> for Struct<'_> {
 							Some(ast::Expression::StringLiteral(Text)) => {
 								(
 									0,
-
 									Some(
 										M!(Text.value.as_str() |> Map(|Each| Each.to_string()) |> Default),
 									),
@@ -233,7 +229,6 @@ impl crate::Derive::Editor::Parse::Visit::Trait<Found> for Struct<'_> {
 				None => {
 					return Err(vec![format!(
 						"no class or enum named `{}` in the selected module",
-
 						self.Type
 					)]);
 				},
@@ -330,11 +325,8 @@ impl crate::Derive::Editor::Parse::Visit::Trait<Found> for Struct<'_> {
 
 						Type:TypeName(
 							Property.type_annotation.as_deref(),
-
 							self.Type,
-
 							Site::Field,
-
 							self.Known,
 						),
 					});
@@ -363,7 +355,6 @@ impl crate::Derive::Editor::Parse::Visit::Trait<Found> for Struct<'_> {
 
 							for Each in &Method.value.params.items {
 								match Each.accessibility.is_some()
-
 									|| Each.readonly
 								{
 									true => {},
@@ -432,11 +423,8 @@ impl crate::Derive::Editor::Parse::Visit::Trait<Found> for Struct<'_> {
 
 							Type:TypeName(
 								Annotated,
-
 								self.Type,
-
 								Site::Parameter,
-
 								self.Known,
 							),
 						});
@@ -535,7 +523,6 @@ impl crate::Derive::Editor::Parse::Visit::Trait<Found> for Struct<'_> {
 		for Each in &Pending {
 			Signature.insert(
 				Each.Name.clone(),
-
 				Each.Parameter.iter().map(|One| One.Type.clone()).collect(),
 			);
 		}
@@ -556,7 +543,6 @@ impl crate::Derive::Editor::Parse::Visit::Trait<Found> for Struct<'_> {
 
 			let (Parameter, Body, Unsupported, Return) = Attempt(
 				Definition, &Realised, &Field, self.Known, &Signature,
-
 				self.Type,
 			);
 
@@ -568,7 +554,6 @@ impl crate::Derive::Editor::Parse::Visit::Trait<Found> for Struct<'_> {
 				Some(Reason) => {
 					Note.push(format!(
 						"`{}` refused: {Reason}",
-
 						Definition.Name
 					));
 				},
@@ -606,7 +591,6 @@ impl crate::Derive::Editor::Parse::Visit::Trait<Found> for Struct<'_> {
 
 			let (Parameter, Body, Unsupported, Return) = Attempt(
 				Definition, &Realised, &Field, self.Known, &Signature,
-
 				self.Type,
 			);
 
@@ -618,7 +602,6 @@ impl crate::Derive::Editor::Parse::Visit::Trait<Found> for Struct<'_> {
 				Some(Reason) => {
 					Note.push(format!(
 						"`{}` refused: {Reason}",
-
 						Definition.Name
 					));
 				},
@@ -741,7 +724,6 @@ impl crate::Derive::Editor::Parse::Visit::Trait<Found> for Struct<'_> {
 }
 
 use bbtree::unsync::{BBTreeMap, BBTreeSet};
-
 use oxc_ast::ast;
 
 use crate::Derive::Editor::{

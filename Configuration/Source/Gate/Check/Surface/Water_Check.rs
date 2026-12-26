@@ -14,7 +14,6 @@
 /// Water owns canonical inference, so its selfcheck is part of the gate chain
 /// alongside `CodegenCheck`.
 pub fn Fn() -> Result<(), String> {
-
 	let LandRoot =
 		crate::Runtime::Root::Fn::Fn().map_err(|Each| Each.to_string())?;
 
@@ -22,16 +21,13 @@ pub fn Fn() -> Result<(), String> {
 
 	let Candidates = [
 		LandRoot.join("Target").join("debug").join(&Name),
-
 		LandRoot.join("Target").join("release").join(&Name),
-
 		LandRoot
 			.join("Element")
 			.join("Water")
 			.join("Target")
 			.join("debug")
 			.join(&Name),
-
 		LandRoot
 			.join("Element")
 			.join("Water")
@@ -45,7 +41,6 @@ pub fn Fn() -> Result<(), String> {
 			|| {
 				format!(
 					"Water binary missing; looked in {}",
-
 					Candidates
 						.iter()
 						.map(|Each| Each.display().to_string())
@@ -85,13 +80,9 @@ pub fn Fn() -> Result<(), String> {
 
 	Err(format!(
 		"Water Selfcheck failed ({}): {}{}{}",
-
 		Output.status,
-
 		Tail(&Stdout),
-
 		if Tail(&Stderr).is_empty() { "" } else { " | stderr: " },
-
 		Tail(&Stderr)
 	))
 }

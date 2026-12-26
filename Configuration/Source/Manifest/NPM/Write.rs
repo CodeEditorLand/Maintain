@@ -28,7 +28,6 @@ mod Render;
 /// Returns `Enum::Manifest` when serialisation, UTF-8 conversion or writing
 /// the file fails.
 pub fn Fn(File:&File::Struct) -> Type<bool> {
-
 	let Next = crate::Manifest::NPM::Write::Render::Fn(&File.Data)?;
 
 	if Next == File.Text {

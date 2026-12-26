@@ -15,7 +15,6 @@
 /// never sees the body, and a parameter that is never written must not be
 /// declared mutable - a warning the source does not earn.
 pub(crate) fn Fn(Instructions:&[Instruction], Into:&mut BBTreeSet<String>) {
-
 	for Each in Instructions {
 		match Each {
 			crate::Derive::Editor::Project::Expression::Instruction::Enum::Assign { Name, .. } => {

@@ -3,7 +3,6 @@
 /// List the route profiles the single Route record declares and the
 /// configuration does not name (`debug-server`, `production-server`, ...).
 pub(crate) fn Fn(Config:&Configuration::Struct) -> Type<()> {
-
 	let LandRoot = crate::Runtime::Root::Fn::Fn()?;
 
 	let Rows =
@@ -27,7 +26,6 @@ pub(crate) fn Fn(Config:&Configuration::Struct) -> Type<()> {
 	for Row in Extra {
 		println!(
 			"  {:<24} - preset {} (route {}, variant {})",
-
 			Row.Profile, Row.Preset, Row.LandRoute, Row.Variant
 		);
 	}
@@ -79,5 +77,4 @@ use crate::{
 		Error::{Enum, Result::Type},
 	},
 };
-
 use self::Fn as Route_Profiles;

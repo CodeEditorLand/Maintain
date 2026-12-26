@@ -4,7 +4,6 @@
 /// environment.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Resolved {
-
 	pub Name:String,
 
 	pub Cargo_Profile:String,
@@ -32,7 +31,6 @@ pub fn All(
 
 	Pairings:&BTreeMap<String, Pairing>,
 ) -> Result<Vec<Resolved>, String> {
-
 	let Rows = All_Profiles(LandRoot)
 		.map_err(|Cause| format!("route profiles: {Cause}"))?;
 
@@ -42,7 +40,6 @@ pub fn All(
 		let Pairing = Pairings.get(&Row.Profile).ok_or_else(|| {
 			format!(
 				"{}: route profile {} has no [pair.{}] entry",
-
 				SourcePath, Row.Profile, Row.Profile
 			)
 		})?;
@@ -54,7 +51,6 @@ pub fn All(
 		if !Rows.iter().any(|Row| Row.Profile == *Name) {
 			return Err(format!(
 				"{}: [pair.{Name}] names no route profile",
-
 				SourcePath
 			));
 		}
@@ -75,7 +71,6 @@ fn One(
 
 	Cargo_Profile:&str,
 ) -> Result<Resolved, String> {
-
 	let Route_Environment:HashMap<String, String> = Route_Env_Pairs(Row)
 		.into_iter()
 		.map(|(Key, Value)| (Key.to_string(), Value))
@@ -86,7 +81,6 @@ fn One(
 			Profile_Entry {
 				Description:Some(format!(
 					"Route profile for preset {} (single Route record)",
-
 					Row.Preset
 				)),
 
@@ -103,9 +97,7 @@ fn One(
 	let Lower = Row.Profile.to_ascii_lowercase();
 
 	let Release = Lower.starts_with("production")
-
 		|| Lower.starts_with("release")
-
 		|| Profile_Environment
 			.get("NODE_ENV")
 			.is_some_and(|Value| Value == "production");
@@ -127,9 +119,7 @@ fn One(
 
 	Featureless_Defaults(
 		&Row.Profile,
-
 		Entry.Features.is_some(),
-
 		&mut Environment,
 	);
 
@@ -198,5 +188,4 @@ use crate::{
 		Struct as Profile_Entry,
 	},
 };
-
 use super::Source::{Pairing, SourcePath};

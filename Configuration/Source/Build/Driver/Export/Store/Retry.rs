@@ -3,7 +3,6 @@
 /// Retry a store operation that fails only because another process holds the
 /// store lock, with bounded backoff.
 pub(crate) fn Fn<T>(Op:impl Fn() -> Result<T, String>) -> Result<T, String> {
-
 	Tabular::Storage::Open::Lock::Retry::Fn(Op)
 }
 
@@ -45,5 +44,4 @@ use crate::Build::Driver::{
 	},
 	Procedure::{Handler::Type as Handler, Outcome::Struct as Outcome},
 };
-
 use self::Fn as Retry;

@@ -13,7 +13,6 @@
 /// Propose a feature, element and rail for one declaration from the
 /// capabilities and routes the store holds.
 pub(crate) fn Fn(Store:&Path, Rest:&str) -> Result<(), String> {
-
 	let Name = Rest.trim();
 
 	if Name.is_empty() {
@@ -49,7 +48,6 @@ pub(crate) fn Fn(Store:&Path, Rest:&str) -> Result<(), String> {
 		.filter(|One| {
 			One.Handler == Each.Name
 				|| One.Command.ends_with(&Each.Name)
-
 				|| One.Command.contains(&Each.Name)
 		})
 		.map(|One| {
@@ -95,13 +93,9 @@ pub(crate) fn Fn(Store:&Path, Rest:&str) -> Result<(), String> {
 		"proposed feature: Id={} Element={} Capability={} \
 		 Reducer=Rail::Reduce Macro={}/Macro Checks=Rails_Current Rails={}",
 		Each.Name,
-
 		Element,
-
 		Capability.unwrap_or_else(|| String::from("hole")),
-
 		Element,
-
 		if Rails.is_empty() { String::from("hole") } else { Rails.join(",") }
 	);
 

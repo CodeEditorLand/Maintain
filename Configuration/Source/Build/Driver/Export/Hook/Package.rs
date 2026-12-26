@@ -6,7 +6,6 @@
 /// artefact by path, a non-directory or empty artefact, and a configured
 /// distribution artefact that cannot be verified on this host.
 pub(crate) fn Fn(Context:&Context) -> Result<Outcome, String> {
-
 	let Path = Bundle_Path(Context);
 
 	Verify_Distribution(Context, &Path)?;
@@ -18,7 +17,6 @@ pub(crate) fn Fn(Context:&Context) -> Result<Outcome, String> {
 			format!("bundle unreadable: {}: {Cause}", Path.display())
 		})?
 		.is_dir()
-
 	{
 		return Err(format!("bundle is not a directory: {}", Path.display()));
 	}
@@ -28,7 +26,6 @@ pub(crate) fn Fn(Context:&Context) -> Result<Outcome, String> {
 			format!("bundle unreadable: {}: {Cause}", Path.display())
 		})?
 		.count()
-
 		== 0
 	{
 		return Err(format!("bundle directory is empty: {}", Path.display()));
@@ -85,5 +82,4 @@ use crate::Build::Driver::{
 	},
 	Procedure::{Handler::Type as Handler, Outcome::Struct as Outcome},
 };
-
 use self::Fn as Package;

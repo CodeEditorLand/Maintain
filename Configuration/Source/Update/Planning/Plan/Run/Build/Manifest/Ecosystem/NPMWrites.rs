@@ -8,7 +8,6 @@ pub(crate) fn Fn(
 
 	Out:&mut Struct,
 ) {
-
 	let Package = match NPM::Fn(&Target.Path) {
 		Ok(Some(Package)) => Some(Package),
 
@@ -17,13 +16,9 @@ pub(crate) fn Fn(
 
 	if crate::Update::Planning::Plan::Run::Build::Util::Record::Fn(
 		Resolved,
-
 		Target,
-
 		"*",
-
 		Package.is_some(),
-
 		Out,
 	) {
 		return;
@@ -38,13 +33,9 @@ pub(crate) fn Fn(
 	for Entry in NPM::Entry::List::Fn(&Package) {
 		crate::Update::Planning::Plan::Run::Build::Util::Record::Fn(
 			Resolved,
-
 			Target,
-
 			&Entry.Name,
-
 			true,
-
 			Out,
 		);
 	}

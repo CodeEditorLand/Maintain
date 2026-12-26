@@ -2,7 +2,6 @@
 
 /// A unique root for one test run.
 pub(crate) fn Fn(Name:&str) -> PathBuf {
-
 	std::env::temp_dir()
 		.join(format!("Maintain-Reconcile-{}-{Name}", std::process::id()))
 }
@@ -10,7 +9,6 @@ pub(crate) fn Fn(Name:&str) -> PathBuf {
 use std::path::{Path, PathBuf};
 
 use Identity::{Digest, Profile};
-
 use LibraryMaintain::Knowledge::{
 	Database,
 	Export,
@@ -19,5 +17,4 @@ use LibraryMaintain::Knowledge::{
 	Record,
 	Scope,
 };
-
 use Tabular::Storage::Table;

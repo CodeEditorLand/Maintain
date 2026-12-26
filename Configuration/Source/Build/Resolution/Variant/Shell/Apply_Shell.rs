@@ -3,22 +3,14 @@
 /// Apply the shell's workbench flags, pack selection, `Variant` and
 /// `LandRoute`.
 pub fn Fn(Shell:&str, Environment:&mut BBTreeMap<String, String>) {
-
 	for Key in [
 		"Browser",
-
 		"BrowserProxy",
-
 		"Electron",
-
 		"Mountain",
-
 		"Wind",
-
 		"Pack",
-
 		"Boot",
-
 		"LandRoute",
 	] {
 		Environment.remove(Key);
@@ -78,7 +70,6 @@ pub fn Fn(Shell:&str, Environment:&mut BBTreeMap<String, String>) {
 
 	Environment.insert(
 		"Boot".to_string(),
-
 		match Boot {
 			true => "true".to_string(),
 
@@ -124,5 +115,4 @@ use crate::{
 	},
 	Runtime::Error::{Enum, Result::Type},
 };
-
 use self::Fn as Apply_Shell;

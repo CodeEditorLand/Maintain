@@ -16,7 +16,6 @@
 /// One module's registration facts.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct Struct {
-
 	/// The command registrations, in source order.
 	pub Registration:Vec<Registration::Struct>,
 

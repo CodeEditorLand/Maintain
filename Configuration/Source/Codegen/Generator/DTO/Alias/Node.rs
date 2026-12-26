@@ -8,7 +8,6 @@
 /// One node of the Mountain alias module tree.
 #[derive(Default)]
 pub struct Struct {
-
 	/// `(alias name, Common path)` rows in this module.
 	pub Aliases:BTreeMap<String, String>,
 

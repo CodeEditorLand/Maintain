@@ -11,7 +11,6 @@ pub fn Fn(
 
 	Rows:&[Store::Contract::Channel::Type],
 ) -> Result<(), String> {
-
 	Store::Contract::Channel::Write(Scratch, Rows)
 		.map_err(|Each| format!("poisoned write: {Each}"))?;
 

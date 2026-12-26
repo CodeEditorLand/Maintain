@@ -2,11 +2,8 @@
 
 /// The first `.app` bundle at or directly inside `Path`.
 pub(crate) fn Fn(Path:&std::path::Path) -> Option<PathBuf> {
-
 	if Path.extension().and_then(|Each| Each.to_str()) == Some("app")
-
 		&& Path.is_dir()
-
 	{
 		return Some(Path.to_path_buf());
 	}
@@ -64,5 +61,4 @@ use crate::Build::Driver::{
 	},
 	Procedure::{Handler::Type as Handler, Outcome::Struct as Outcome},
 };
-
 use self::Fn as Find_App;

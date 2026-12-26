@@ -12,7 +12,6 @@ pub(crate) fn Fn(
 
 	Out:&mut Struct,
 ) {
-
 	let File = M!(Take_Ok(Cargo::Fn(&Target.Path), File, _, {
 		crate::Update::Planning::Plan::Run::Build::Util::Record::Fn(
 			Resolved, Target, "*", false, Out,
@@ -28,13 +27,9 @@ pub(crate) fn Fn(
 
 		if crate::Update::Planning::Plan::Run::Build::Util::Record::Fn(
 			Resolved,
-
 			Target,
-
 			&Entry.Name,
-
 			true,
-
 			Out,
 		) {
 			// A vendored refusal lands here too, so the write is gated
@@ -43,9 +38,7 @@ pub(crate) fn Fn(
 			if Resolved.Mode == Mode::Enum::Latest && !Target.Dependent {
 				let Restored = M!(Take_Some_Or(
 					Bare::Fn(Version),
-
 					Found,
-
 					Version.to_string()
 				));
 
@@ -56,7 +49,6 @@ pub(crate) fn Fn(
 					From:Version.to_string(),
 					Label:format!(
 						"{} {} (restore rejected)",
-
 						Entry.Name, Version
 					),
 					Name:Entry.Name.clone(),

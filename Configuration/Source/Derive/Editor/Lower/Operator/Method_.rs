@@ -17,7 +17,6 @@ pub(crate) fn Fn(
 
 	Scope:&Scope,
 ) -> Result<Expression, Refusal> {
-
 	let Argument = Promote(Argument, Scope.Signature.get(Name), Scope);
 
 	match Scope.Operation.contains_key(Name) {
@@ -39,7 +38,6 @@ pub(crate) fn Fn(
 				"`this.{Name}(..)` passes {} arguments but the projection \
 				 declares {}: a partial default call is not representable",
 				Argument.len(),
-
 				Expected.len()
 			)));
 		},

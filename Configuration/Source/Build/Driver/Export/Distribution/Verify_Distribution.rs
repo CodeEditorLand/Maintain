@@ -19,7 +19,6 @@ pub(crate) fn Fn(
 
 	Path:&std::path::Path,
 ) -> Result<(), String> {
-
 	let Some(Binary) = &Context.Config.Binary else {
 		return Ok(());
 	};
@@ -46,22 +45,14 @@ pub(crate) fn Fn(
 
 				Verify_Command(
 					Context,
-
 					"binary.sign.macos.identity is set",
-
 					"codesign",
-
 					&[
 						"--verify",
-
 						"--deep",
-
 						"--strict",
-
 						"--verbose",
-
 						"2",
-
 						&Find_App(Path)
 							.ok_or_else(|| {
 								format!(
@@ -90,16 +81,11 @@ pub(crate) fn Fn(
 
 				Verify_Command(
 					Context,
-
 					"binary.sign.windows is configured",
-
 					"signtool",
-
 					&[
 						"verify",
-
 						"/pa",
-
 						&Find_Files(Path, &["exe", "msi"])
 							.into_iter()
 							.next()
@@ -148,23 +134,17 @@ pub(crate) fn Fn(
 							 has no detached signature {}; run `Maintain Script \
 							 Sign`",
 							Package.display(),
-
 							Signature.display()
 						));
 					}
 
 					Verify_Command(
 						Context,
-
 						"binary.sign.linux.gpg_key is set",
-
 						"gpg",
-
 						&[
 							"--verify",
-
 							&Signature.display().to_string(),
-
 							&Package.display().to_string(),
 						],
 					)?;
@@ -176,15 +156,10 @@ pub(crate) fn Fn(
 	if let Some(Notarize) = &Binary.Notarize {
 		if let Some(MacOS) = &Notarize.MacOS {
 			if NonEmpty(&MacOS.AppleID)
-
 				|| NonEmpty(&MacOS.TeamID)
-
 				|| NonEmpty(&MacOS.KeyPath)
-
 				|| NonEmpty(&MacOS.KeyID)
-
 				|| NonEmpty(&MacOS.Issuer)
-
 			{
 				if std::env::consts::OS != "macos" {
 					return Err(format!(
@@ -197,16 +172,11 @@ pub(crate) fn Fn(
 
 				Verify_Command(
 					Context,
-
 					"binary.notarize.macos is configured",
-
 					"xcrun",
-
 					&[
 						"stapler",
-
 						"validate",
-
 						&Find_App(Path)
 							.ok_or_else(|| {
 								format!(
@@ -245,7 +215,6 @@ pub(crate) fn Fn(
 			let Text = std::fs::read_to_string(&Manifest).map_err(|Cause| {
 				format!(
 					"binary.updater manifest unreadable at {}: {Cause}",
-
 					Manifest.display()
 				)
 			})?;
@@ -254,7 +223,6 @@ pub(crate) fn Fn(
 				serde_json::from_str(&Text).map_err(|Cause| {
 					format!(
 						"binary.updater manifest is not valid JSON at {}: {Cause}",
-
 						Manifest.display()
 					)
 				})?;
@@ -263,11 +231,9 @@ pub(crate) fn Fn(
 				.get("version")
 				.and_then(|Each| Each.as_str())
 				.is_some_and(|Each| !Each.trim().is_empty())
-
 			{
 				return Err(format!(
 					"binary.updater manifest at {} has no version",
-
 					Manifest.display()
 				));
 			}
@@ -280,7 +246,6 @@ pub(crate) fn Fn(
 			let Some(Platforms) = Platforms else {
 				return Err(format!(
 					"binary.updater manifest at {} has no platforms",
-
 					Manifest.display()
 				));
 			};
@@ -290,12 +255,10 @@ pub(crate) fn Fn(
 					.get("url")
 					.and_then(|Each| Each.as_str())
 					.is_some_and(|Each| !Each.trim().is_empty())
-
 					|| !Entry
 						.get("signature")
 						.and_then(|Each| Each.as_str())
 						.is_some_and(|Each| !Each.trim().is_empty())
-
 				{
 					return Err(format!(
 						"binary.updater manifest at {} has an incomplete \
@@ -348,5 +311,4 @@ use crate::Build::Driver::{
 	},
 	Procedure::{Handler::Type as Handler, Outcome::Struct as Outcome},
 };
-
 use self::Fn as Verify_Distribution;

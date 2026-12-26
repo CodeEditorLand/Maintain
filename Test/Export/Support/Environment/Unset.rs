@@ -1,7 +1,6 @@
 //! # Test::Export::Support::Environment::Unset: Unset `Key` and remember what to restore.
 
 impl super::Struct {
-
 	/// Unset `Key` and remember what to restore.
 	pub(crate) fn Unset(Key:&str) -> Self {
 		let Previous = std::env::var_os(Key);

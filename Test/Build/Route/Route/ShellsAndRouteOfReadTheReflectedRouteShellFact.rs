@@ -2,7 +2,6 @@
 
 #[test]
 fn Fn() {
-
 	let Root = crate::Support::LandRoot::Fn();
 
 	let FactPath = Root.join("Element/Rest/Generated/Fact/routeShell.json");
@@ -13,7 +12,6 @@ fn Fn() {
 
 	let Ok(Rows) =
 		serde_json::from_str::<Vec<Common::RouteShell::Row::Row>>(&Text)
-
 	else {
 		return;
 	};
@@ -36,7 +34,6 @@ fn Fn() {
 
 	assert_eq!(
 		Reflected, Variants,
-
 		"Shells() equals the routeShell.json Variants"
 	);
 

@@ -2,7 +2,6 @@
 
 /// Total bytes of a file or a tree.
 pub(crate) fn Fn(At:&std::path::Path) -> std::io::Result<u64> {
-
 	let Meta = std::fs::metadata(At)?;
 
 	if Meta.is_file() {
@@ -63,5 +62,4 @@ use crate::{
 		Error::{Enum, Result::Type},
 	},
 };
-
 use self::Fn as Dir_Bytes;

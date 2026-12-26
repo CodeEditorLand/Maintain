@@ -2,7 +2,6 @@
 
 #[test]
 fn Fn() {
-
 	crate::Support::Check::Fn(
 		&Reverse::Fn::Fn(&crate::Support::Root::Fn())
 			.expect("reverse rows derive"),

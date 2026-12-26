@@ -3,7 +3,6 @@
 /// Assert the qualified projection is the standard address path.
 #[test]
 fn Fn() {
-
 	let Each = Cases()
 		.into_iter()
 		.find(|Each| Each.Name == "Minimal")
@@ -12,12 +11,9 @@ fn Fn() {
 	assert_eq!(
 		Render::Fn(
 			Render::Projection::Enum::Qualified(Address()),
-
 			&Each.Identity,
-
 			&Each.Build
 		),
-
 		"Maintain/CLI/Native/Candidate/0.0.1/aarch64-apple-darwin/Executable/\
 		 957d875d139f"
 	);

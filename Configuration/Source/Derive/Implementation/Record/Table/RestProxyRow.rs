@@ -12,7 +12,6 @@
 /// The Rest proxy fact row.
 #[derive(Deserialize)]
 pub(crate) struct Struct {
-
 	/// The proxy id.
 	pub(crate) ID:String,
 

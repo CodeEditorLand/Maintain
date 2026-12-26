@@ -6,7 +6,6 @@
 
 /// One derived bridge row.
 pub struct Struct {
-
 	/// The Wind channel name.
 	pub Channel:String,
 

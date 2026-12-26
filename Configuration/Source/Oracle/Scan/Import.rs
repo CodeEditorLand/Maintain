@@ -11,7 +11,6 @@
 /// One imported module and the names taken from it.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize)]
 pub struct Struct {
-
 	/// The module specifier string.
 	pub Specifier:String,
 

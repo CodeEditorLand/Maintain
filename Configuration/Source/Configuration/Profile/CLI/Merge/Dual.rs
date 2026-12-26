@@ -21,7 +21,6 @@ pub fn Fn(
 
 	Relevant:fn(&str) -> bool,
 ) -> HashMap<String, String> {
-
 	let mut Environment = HashMap::new();
 
 	// Layer 1: the template defaults are the lowest priority.

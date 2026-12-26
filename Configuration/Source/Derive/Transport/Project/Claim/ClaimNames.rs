@@ -11,7 +11,6 @@
 
 /// The transport-name index effect claims resolve against.
 pub fn Fn(Entries:&[Entry], Channels:&[Channel]) -> BTreeSet<String> {
-
 	let mut Names:BTreeSet<String> = BTreeSet::new();
 
 	for Entry in Entries {

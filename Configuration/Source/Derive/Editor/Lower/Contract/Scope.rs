@@ -15,7 +15,6 @@
 /// after the statement that binds it and only inside its own block.
 #[derive(Clone)]
 pub struct Struct {
-
 	/// The operation's own parameters, by name.
 	pub Parameter:BBTreeMap<String, String>,
 

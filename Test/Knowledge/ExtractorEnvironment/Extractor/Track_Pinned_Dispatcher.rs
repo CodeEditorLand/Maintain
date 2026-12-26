@@ -5,7 +5,6 @@
 /// `Other` form for an unclassified predicate.
 #[test]
 fn Fn() {
-
 	let Root = crate::Support::Root::Fn().join(
 		"../Mountain/Configuration/Source/Track/Effect/CreateEffectForRequest",
 	);
@@ -47,9 +46,7 @@ fn Fn() {
 			.expect("FileWatcher is a domain")
 			.Operation
 			.len(),
-
 		7,
-
 		"seven arms are implemented"
 	);
 
@@ -63,17 +60,13 @@ fn Fn() {
 
 	assert_eq!(
 		Selection.Unimplemented.len(),
-
 		0,
-
 		"no literal claims are visible through the claims table"
 	);
 
 	assert_eq!(
 		Selection.Unclaimed.len(),
-
 		7,
-
 		"every implemented FileWatcher arm is unclaimed through the claims \
 		 table"
 	);
@@ -90,7 +83,6 @@ fn Fn() {
 		!Git.Predicate
 			.iter()
 			.any(|Each| matches!(Each, Predicate::Enum::Exact(_))),
-
 		"a claims-table predicate is not a literal Exact"
 	);
 
@@ -102,7 +94,6 @@ fn Fn() {
 			.Predicate
 			.iter()
 			.any(|Each| matches!(Each, Predicate::Enum::Prefix(_))),
-
 		"a claims-table predicate is not a literal Prefix"
 	);
 
@@ -116,7 +107,6 @@ fn Fn() {
 		Shim.Predicate
 			.iter()
 			.any(|Each| matches!(Each, Predicate::Enum::Other(_))),
-
 		"Gate::Enabled::Fn() is an unclassified predicate and becomes Other"
 	);
 
@@ -124,7 +114,6 @@ fn Fn() {
 		Shim.Predicate
 			.iter()
 			.all(|Each| !matches!(Each, Predicate::Enum::Prefix(_))),
-
 		"an unclassified form is never guessed as a prefix"
 	);
 }

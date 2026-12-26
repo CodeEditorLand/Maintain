@@ -2,7 +2,6 @@
 
 /// One environment setting, or the shell's default.
 pub(crate) fn Fn(Key:&str, Fallback:&str) -> String {
-
 	match std::env::var(Key) {
 		Ok(Value) if !Value.is_empty() => Value,
 

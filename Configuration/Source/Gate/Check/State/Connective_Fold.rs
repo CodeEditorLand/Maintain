@@ -12,25 +12,20 @@
 
 /// Fold two nodes with one edge, validate, and require a matching digest.
 pub fn Fn() -> Result<(), String> {
-
 	let Graph = Graph_Type::Fold(
 		vec![
 			Compositional::Graph::Vocabulary::Node::Enum::Assembly(
 				"Gate".to_string(),
 			),
-
 			Compositional::Graph::Vocabulary::Node::Enum::Material(
 				"Check".to_string(),
 			),
 		],
-
 		vec![Compositional::Graph::Structure::Connection::Struct::New(
 			Compositional::Graph::Vocabulary::Node::Enum::Assembly(
 				"Gate".to_string(),
 			),
-
 			Compositional::Graph::Vocabulary::Edge::Enum::Uses,
-
 			Compositional::Graph::Vocabulary::Node::Enum::Material(
 				"Check".to_string(),
 			),

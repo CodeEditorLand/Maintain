@@ -12,7 +12,6 @@
 
 /// Locate one named top-level `export const <Name>` JSON array/object body.
 pub(crate) fn Fn<'a>(Text:&'a str, Name:&str) -> Option<&'a str> {
-
 	let Marker = format!("export const {Name}");
 
 	let Start = Text.find(Marker.as_str())?;

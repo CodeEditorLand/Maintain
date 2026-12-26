@@ -16,7 +16,6 @@
 /// Returns the failing Element details when any Element is undeclared or
 /// carries forbidden references/files/dependencies/packages/facades/manifests.
 pub fn Fn(LandRoot:&Path) -> Result<String, String> {
-
 	let Summaries = Elements::Fn(LandRoot)?;
 
 	let Failed:Vec<String> = Summaries
@@ -32,7 +31,6 @@ pub fn Fn(LandRoot:&Path) -> Result<String, String> {
 			if !Each.Forbidden_Files.is_empty() {
 				Parts.push(format!(
 					"files: {}",
-
 					Each.Forbidden_Files.join(", ")
 				));
 			}
@@ -44,7 +42,6 @@ pub fn Fn(LandRoot:&Path) -> Result<String, String> {
 			if !Each.Forbidden_Packages.is_empty() {
 				Parts.push(format!(
 					"packages: {}",
-
 					Each.Forbidden_Packages.join(", ")
 				));
 			}
@@ -65,7 +62,6 @@ pub fn Fn(LandRoot:&Path) -> Result<String, String> {
 		true => {
 			Ok(format!(
 				"{} Elements audited; all declare plane/owner and carry no forbidden artifacts",
-
 				Summaries.len()
 			))
 		},
@@ -73,9 +69,7 @@ pub fn Fn(LandRoot:&Path) -> Result<String, String> {
 		false => {
 			Err(format!(
 				"{} Element boundary failure(s): {}",
-
 				Failed.len(),
-
 				Failed.join(" | ")
 			))
 		},

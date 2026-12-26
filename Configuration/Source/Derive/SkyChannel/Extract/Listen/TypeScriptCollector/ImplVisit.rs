@@ -11,7 +11,6 @@
 //!   the parent module owns the shared contract.
 
 impl<'a> oxc_ast_visit::Visit<'a> for Struct<'a> {
-
 	/// Record a `listen`/`Register` call with a `sky://` string literal.
 	fn visit_call_expression(
 		&mut self,
@@ -47,7 +46,6 @@ impl<'a> oxc_ast_visit::Visit<'a> for Struct<'a> {
 					.Events
 					.iter()
 					.find(|Each| Each.Variant == Node.property.name.as_str())
-
 				{
 					self.Found.push(Listen::Struct {
 						File:self.File.to_string(),

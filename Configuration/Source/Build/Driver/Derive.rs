@@ -29,7 +29,6 @@
 ///
 /// Returns the first generator's failure, naming the operation.
 pub fn Fn(LandRoot:&Path) -> Type<()> {
-
 	let Changed = crate::Codegen::Engine::All::Fn::Fn(LandRoot, false)?;
 
 	for Name in Changed {

@@ -17,7 +17,6 @@ pub(crate) fn Fn(
 
 	Watched:&mut usize,
 ) -> Result<(), String> {
-
 	let Filter = Words.get(1).cloned();
 
 	let Diagnostics:Vec<_> = Store::Build::Check::Run::Fn(&Path)?
@@ -37,13 +36,9 @@ pub(crate) fn Fn(
 		for Each in &Diagnostics {
 			println!(
 				"gate: {}[{}]: {} at {}",
-
 				Each.Severity.to_lowercase(),
-
 				Each.Check,
-
 				Each.Message,
-
 				Each.Subject
 			);
 		}

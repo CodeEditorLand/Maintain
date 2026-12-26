@@ -12,7 +12,6 @@
 
 /// One `ExtHost*` proxy shape and the methods its interface declares.
 pub struct Struct {
-
 	/// Every known ext-host shape name: proxy IDs plus interface names with
 	/// `Shape` removed.
 	pub Shapes:BTreeSet<String>,

@@ -11,7 +11,6 @@
 
 /// The selection pass.
 pub(crate) struct Struct<'a> {
-
 	/// The class to project.
 	pub(crate) Type:&'a str,
 

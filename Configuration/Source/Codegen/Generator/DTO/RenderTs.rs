@@ -26,7 +26,6 @@
 /// Returns `Enum::Manifest` when the TypeScript machine refuses the module or
 /// its tsrs gate.
 pub fn Fn(LandRoot:&Path, Family:&Family_Model) -> Type<String> {
-
 	let mut Sections:Vec<Section> = vec![Section::Text(String::from(
 		"// Common DTO declarations generated from \
 		 Element/Common/Configuration/DTO.json.\n// Do not edit by hand; run \
@@ -53,7 +52,6 @@ pub fn Fn(LandRoot:&Path, Family:&Family_Model) -> Type<String> {
 
 	Machine::Entry::Module_At::Fn(
 		&Module { Sections },
-
 		&LandRoot.join(&Family.Outputs.Sky),
 	)
 	.map_err(Enum::Manifest)

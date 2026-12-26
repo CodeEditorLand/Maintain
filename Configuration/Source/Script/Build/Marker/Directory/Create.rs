@@ -2,7 +2,6 @@
 
 /// Create one directory, when it is absent.
 pub(crate) fn Fn(At:&Path, DryRun:bool) -> Type<()> {
-
 	println!("marker\tcreate\t{}", At.display());
 
 	match DryRun {

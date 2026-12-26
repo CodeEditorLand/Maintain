@@ -7,12 +7,10 @@
 
 /// Map one serialized field to a typed interface member.
 pub fn Fn(Field:&Field_Model) -> Type_Member {
-
 	let Shape = match Field.Nullable {
 		true => {
 			Type_Model::Union(vec![
 				super::Shape::Fn(&Field.Type),
-
 				Type_Model::Named(String::from("null")),
 			])
 		},

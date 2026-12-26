@@ -2,7 +2,6 @@
 
 #[test]
 fn Fn() {
-
 	let Root = std::env::temp_dir()
 		.join(format!("land-tsrs-directory-{}", std::process::id()));
 
@@ -18,7 +17,6 @@ fn Fn() {
 
 	std::fs::write(
 		Ledger_Dir.join("Generation.json"),
-
 		serde_json::to_string(&serde_json::json!({
 			"Generators":[{
 				"Effect":"test",
@@ -42,7 +40,6 @@ fn Fn() {
 
 	std::fs::write(
 		DTO.join("Good.d.ts"),
-
 		"export interface Row { readonly Value: string; }\n",
 	)
 	.expect("write valid DTO");
@@ -54,7 +51,6 @@ fn Fn() {
 
 	std::fs::write(
 		DTO.join("Bad.ts"),
-
 		"export const Value: number = \"not a number\";\n",
 	)
 	.expect("write invalid DTO");
@@ -67,7 +63,6 @@ fn Fn() {
 
 	assert!(
 		Error.contains("TS2322"),
-
 		"the directory output Gate reports the tsrs diagnostic: {Error}"
 	);
 

@@ -10,7 +10,6 @@
 //!   shared contract.
 
 impl Parse for Struct {
-
 	fn parse(Input:ParseStream) -> syn::Result<Self> {
 		let Class:Ident = Input.parse()?;
 

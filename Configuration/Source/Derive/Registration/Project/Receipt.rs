@@ -22,7 +22,6 @@
 /// One extraction pass over one module.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct Struct {
-
 	/// Call sites whose callee is `registerSingleton` or `services.set` on
 	/// `services`.
 	pub Candidate:u32,

@@ -11,7 +11,6 @@
 
 /// Record one resolved key with its file and optional sender kind.
 pub(crate) fn Fn(Out:&mut Found, Method:&str, File:&str, Kind:Option<&str>) {
-
 	if Method.is_empty() {
 		return;
 	}

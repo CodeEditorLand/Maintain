@@ -2,7 +2,6 @@
 
 /// Print the part sizes of the built product (one `size` receipt per build).
 pub(crate) fn Fn(Profile:&str, Environment:&HashMap<String, String>) {
-
 	let Ok(Root) = std::env::current_dir() else {
 		return;
 	};
@@ -13,9 +12,7 @@ pub(crate) fn Fn(Profile:&str, Environment:&HashMap<String, String>) {
 
 	let mut Parts:Vec<(&str, PathBuf)> = vec![
 		("rest/out", Rest_Tree.join("out")),
-
 		("rest/extensions", Rest_Tree.join("extensions")),
-
 		("rest/node_modules", Rest_Tree.join("node_modules")),
 	];
 
@@ -48,7 +45,6 @@ pub(crate) fn Fn(Profile:&str, Environment:&HashMap<String, String>) {
 			"macos" => {
 				Parts.push((
 					"app/shell",
-
 					Bundle.join("Contents/MacOS/Mountain"),
 				));
 
@@ -61,10 +57,8 @@ pub(crate) fn Fn(Profile:&str, Environment:&HashMap<String, String>) {
 			"windows" => {
 				Parts.push((
 					"app/shell",
-
 					Base.join(format!(
 						"Mountain{}",
-
 						std::env::consts::EXE_SUFFIX
 					)),
 				));
@@ -132,5 +126,4 @@ use crate::{
 		Error::{Enum, Result::Type},
 	},
 };
-
 use self::Fn as Size;

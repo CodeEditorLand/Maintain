@@ -11,7 +11,6 @@
 //!   shared contract.
 
 impl crate::Derive::Editor::Parse::Visit::Trait<Operation> for Struct<'_> {
-
 	fn Fn(&self, Program:&ast::Program<'_>) -> Result<Operation, Vec<String>> {
 		let mut Channel:Option<String> = None;
 
@@ -64,7 +63,6 @@ impl crate::Derive::Editor::Parse::Visit::Trait<Operation> for Struct<'_> {
 		let Channel = M!(Take_Some_Or(Channel, Each, {
 			return Err(vec![format!(
 				"no string constant named `{}` in the selected module",
-
 				self.Constant
 			)]);
 		}));
@@ -72,7 +70,6 @@ impl crate::Derive::Editor::Parse::Visit::Trait<Operation> for Struct<'_> {
 		let Body = M!(Take_Some_Or(Body, Each, {
 			return Err(vec![format!(
 				"no class named `{}` in the selected module",
-
 				self.Class
 			)]);
 		}));
@@ -104,7 +101,6 @@ impl crate::Derive::Editor::Parse::Visit::Trait<Operation> for Struct<'_> {
 		let Method = M!(Take_Some_Or(Found, Each, {
 			return Err(vec![format!(
 				"no method named `{}` on class `{}`",
-
 				self.Method, self.Class
 			)]);
 		}));
@@ -163,7 +159,6 @@ impl crate::Derive::Editor::Parse::Visit::Trait<Operation> for Struct<'_> {
 			None => {
 				return Err(vec![format!(
 					"method `{}` has no return type annotation",
-
 					self.Method
 				)]);
 			},
@@ -194,7 +189,6 @@ impl crate::Derive::Editor::Parse::Visit::Trait<Operation> for Struct<'_> {
 }
 
 use oxc_ast::ast;
-
 use oxc_span::GetSpan;
 
 use crate::Derive::{

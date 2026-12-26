@@ -13,7 +13,6 @@
 /// Form, stamp and (for TypeScript extensions) tsrs-validate one generated
 /// text before it is compared or written.
 pub fn Fn(At:&Path, Bytes:&[u8], Producer:&str) -> Result<String, String> {
-
 	let Text = String::from_utf8_lossy(Bytes);
 
 	let Final =

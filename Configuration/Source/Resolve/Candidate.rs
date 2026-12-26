@@ -11,7 +11,6 @@
 /// One ranked candidate.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Struct {
-
 	/// The fact's own key.
 	pub ID:String,
 

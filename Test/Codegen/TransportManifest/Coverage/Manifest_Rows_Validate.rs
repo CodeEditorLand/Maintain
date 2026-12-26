@@ -3,7 +3,6 @@
 /// Every generated manifest row validates and every id is unique.
 #[test]
 fn Fn() {
-
 	let Model = crate::Support::Model::Fn();
 
 	Validate::Manifest(&Model.Entries, &Model.Channels)
@@ -57,9 +56,7 @@ fn Fn() {
 			.iter()
 			.filter(|Each| Each.Kind == ChannelKind::Call)
 			.count(),
-
 		265,
-
 		"call channels"
 	);
 
@@ -69,9 +66,7 @@ fn Fn() {
 			.iter()
 			.filter(|Each| Each.Kind == ChannelKind::Duplex)
 			.count(),
-
 		1,
-
 		"duplex channel"
 	);
 
@@ -86,9 +81,7 @@ fn Fn() {
 	for Each in &Model.Channels {
 		assert!(
 			Channel_IDs.insert(Each.ID.AsStr()),
-
 			"duplicate channel id {}",
-
 			Each.ID
 		);
 	}
@@ -99,11 +92,8 @@ fn Fn() {
 		assert!(
 			Classified
 				.insert(format!("{}|{}|{}", Each.Source, Each.ID, Each.Reason)),
-
 			"duplicate classification {} {}",
-
 			Each.Source,
-
 			Each.ID
 		);
 	}
@@ -123,7 +113,6 @@ use Common::{
 		Validate,
 	},
 };
-
 use LibraryMaintain::{
 	Build::Contract::Fact,
 	Codegen::{

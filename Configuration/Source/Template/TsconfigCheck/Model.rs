@@ -2,7 +2,6 @@
 
 /// The per-Element decisions substituted into the shared source.
 pub struct Struct {
-
 	/// The `compilerOptions.rootDir` value.
 	pub RootDir:&'static str,
 

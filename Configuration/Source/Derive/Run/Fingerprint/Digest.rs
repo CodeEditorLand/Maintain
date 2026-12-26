@@ -14,7 +14,6 @@
 /// A digest rather than a cryptographic hash, deliberately: this is an identity
 /// for change detection inside one build, not a security boundary.
 pub(crate) fn Fn(Bytes:&[u8]) -> u64 {
-
 	let mut Hash:u64 = 0xCBF2_9CE4_8422_2325;
 
 	for Each in Bytes {

@@ -13,7 +13,6 @@
 /// The container stack operations.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, ValueEnum)]
 pub enum Enum {
-
 	/// Bring the Jaeger telemetry stack up.
 	#[value(name = "Up")]
 	Up,

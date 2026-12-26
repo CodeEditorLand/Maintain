@@ -12,7 +12,6 @@
 /// One type the consumer will emit.
 #[derive(Serialize, Deserialize, Clone, Debug, PartialEq)]
 pub struct Struct {
-
 	/// The type name.
 	pub Name:String,
 

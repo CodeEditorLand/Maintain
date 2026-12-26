@@ -13,7 +13,6 @@
 
 /// The channel and method an operation identity names.
 pub fn Fn(Identity:&str) -> Result<(&str, &str), Vec<String>> {
-
 	let (Prefix, Method) = M!(Take_Some_Or(Identity.rsplit_once('.'), Each, {
 		return Err(vec![format!(
 			"identity `{Identity}` has no `<channel>.<method>` shape"

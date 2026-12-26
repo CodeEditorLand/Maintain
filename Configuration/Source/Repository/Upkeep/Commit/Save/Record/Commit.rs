@@ -8,7 +8,6 @@ pub(crate) fn Fn(
 
 	Message:&str,
 ) -> Type<git2::Oid> {
-
 	let Object = Handle
 		.find_tree(Tree)
 		.map_err(|Cause| Enum::Git(format!("tree {}: {}", Tree, Cause)))?;
@@ -22,7 +21,6 @@ pub(crate) fn Fn(
 		Ok(Current) => {
 			(
 				Current.peel_to_commit().ok(),
-
 				Current
 					.name()
 					.map_err(|Cause| {
@@ -41,7 +39,6 @@ pub(crate) fn Fn(
 
 			(
 				None,
-
 				Symbolic
 					.symbolic_target()
 					.map_err(|Cause| Enum::Git(format!("HEAD: {}", Cause)))?
@@ -69,7 +66,6 @@ pub(crate) fn Fn(
 use std::{env, fs, path::Path};
 
 use bbtree::unsync::BBTreeMap;
-
 use Evidential::Record::Word::Enum::Enum as Word;
 
 use crate::Runtime::{

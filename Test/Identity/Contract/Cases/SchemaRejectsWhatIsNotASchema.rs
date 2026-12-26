@@ -4,7 +4,6 @@
 /// and 2 is `Current`.
 #[test]
 fn Fn() {
-
 	assert!(Schema::Type::Fn(0).is_none());
 
 	assert!(Schema::Type::Fn(3).is_none());
@@ -19,7 +18,6 @@ fn Fn() {
 
 	assert_eq!(
 		serde_json::from_str::<Schema::Type>("2").expect("schema 2 is defined"),
-
 		Schema::Type::Current
 	);
 }

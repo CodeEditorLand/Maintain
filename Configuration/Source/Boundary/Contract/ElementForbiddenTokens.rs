@@ -15,24 +15,14 @@
 /// Research/driver artifacts every product Element must never reference.
 pub const Const:[&str; 11] = [
 	"Keys.json",
-
 	"Keys.rs",
-
 	"Research/",
-
 	"ResearchKeys",
-
 	"Classification.json",
-
 	"Policy.json",
-
 	"Schema.json",
-
 	"Dictionary.json",
-
 	"Protocol.json",
-
 	"Shortcuts.json",
-
 	"RouteState.json",
 ];

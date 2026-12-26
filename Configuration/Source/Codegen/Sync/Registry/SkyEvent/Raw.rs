@@ -18,14 +18,10 @@
 /// Returns `Enum::Manifest` when the source cannot be read or parsed or the
 /// table is empty.
 pub fn Fn(LandRoot:&Path) -> Type<Vec<Event::Struct>> {
-
 	super::super::super::Mirror::Rows::Fn(
 		LandRoot,
-
 		super::Constants::Source::Const,
-
 		super::Constants::Macro::Const,
-
 		"Sky event",
 	)
 }

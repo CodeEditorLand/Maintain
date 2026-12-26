@@ -15,7 +15,6 @@
 /// One intentional null acknowledgement call site.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct Struct {
-
 	/// The reason literal text passed to `Reason::New`.
 	pub Reason:String,
 

@@ -2,7 +2,6 @@
 
 /// Scan one binary, or report that it was not built.
 pub(crate) fn Fn(At:&Path, DryRun:bool) -> Type<Option<Vec<String>>> {
-
 	if !At.is_file() {
 		return Ok(None);
 	}

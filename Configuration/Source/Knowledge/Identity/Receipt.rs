@@ -14,12 +14,9 @@
 
 /// The logical identity of one receipt record.
 pub fn Fn(Profile:Profile::Enum, Value:&Receipt::Type) -> Digest::Type {
-
 	let Name = Domain::Name::Fn(
 		Domain::Question::Enum::Knowledge,
-
 		&Schema::Type::Current,
-
 		Profile,
 	);
 

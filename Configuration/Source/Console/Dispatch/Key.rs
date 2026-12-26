@@ -18,5 +18,4 @@ pub mod Lookup;
 pub mod Analysis;
 
 pub use Lookup::*;
-
 pub use Analysis::*;

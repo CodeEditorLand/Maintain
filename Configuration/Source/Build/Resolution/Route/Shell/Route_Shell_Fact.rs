@@ -5,7 +5,6 @@
 /// An absent, unreadable, empty or malformed fact yields an empty slice so the
 /// callers fall back to the authored lists; a single warning is printed.
 pub(crate) fn Fn() -> &'static [Common::RouteShell::Row::Row] {
-
 	ROUTE_SHELL_FACT.get_or_init(|| {
 		let Ok(Cwd) = std::env::current_dir() else {
 			eprintln!(
@@ -112,5 +111,4 @@ use crate::{
 	},
 	Runtime::Error::{Enum, Result::Type},
 };
-
 use self::Fn as Route_Shell_Fact;

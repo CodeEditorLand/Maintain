@@ -9,7 +9,6 @@
 //! - Maps every redb failure to `Enum::Knowledge` text, losing the typed cause.
 
 impl Type {
-
 	/// Open an existing database at this path.
 	///
 	/// # Errors
@@ -26,5 +25,4 @@ impl Type {
 use std::path::Path;
 
 use crate::Runtime::Error::{Enum, Result};
-
 use super::Type;

@@ -12,7 +12,6 @@
 /// Round-trip the assembly declaration through text and require equal
 /// normalised form and digest.
 pub fn Fn() -> Result<(), String> {
-
 	let Declaration = Assembly::Declaration();
 
 	let Text = Declaration.Normalise().Text();
@@ -21,9 +20,7 @@ pub fn Fn() -> Result<(), String> {
 		.ok_or_else(|| String::from("assembly text did not parse"))?;
 
 	match Parsed == Declaration.Normalise()
-
 		&& Parsed.Digest() == Declaration.Digest()
-
 	{
 		true => Ok(()),
 

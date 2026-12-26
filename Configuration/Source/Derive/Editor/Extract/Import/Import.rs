@@ -11,7 +11,6 @@
 
 /// One named import from another module.
 pub struct Struct {
-
 	/// The specifier as written, e.g. `./position`.
 	pub From:String,
 

@@ -2,10 +2,8 @@
 
 /// The first existing bundle root for the configured tier.
 pub(crate) fn Fn(LandRoot:&Path, Level:&str) -> Type<PathBuf> {
-
 	let Candidates = [
 		LandRoot.join(format!("Element/Mountain/Target/{Level}/bundle")),
-
 		LandRoot.join(format!("Target/{Level}/bundle")),
 	];
 

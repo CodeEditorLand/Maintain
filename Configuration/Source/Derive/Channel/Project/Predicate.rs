@@ -15,7 +15,6 @@
 /// One route prefix served by a starts-with predicate.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct Struct {
-
 	/// The channel prefix the router matches with `starts_with`.
 	pub Prefix:String,
 }

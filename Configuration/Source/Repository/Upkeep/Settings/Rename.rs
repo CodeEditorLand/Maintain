@@ -74,7 +74,6 @@ pub mod Wanted {
 ///
 /// Returns an error when the repository scope cannot be resolved.
 pub fn Fn(Root:&Path, Whole:bool, DryRun:bool) -> Type<()> {
-
 	let Tree = crate::Repository::Read::Locate::Scope::Fn(Root, Whole)?;
 
 	Report::Line(Word::Repository, &["rename"]);
@@ -90,19 +89,14 @@ pub fn Fn(Root:&Path, Whole:bool, DryRun:bool) -> Type<()> {
 	for Target in &Tree {
 		let Handle = M!(Take_Ok_Or(
 			crate::Repository::Read::Locate::Handle::Fn(Target),
-
 			Found,
-
 			_,
-
 			continue
 		));
 
 		let Slug = M!(Let_Some(
 			crate::Repository::RemoteAccess::Access::URL::Slug::Fn(&Handle),
-
 			Slug,
-
 			{
 				Skipped += 1;
 
@@ -128,17 +122,12 @@ pub fn Fn(Root:&Path, Whole:bool, DryRun:bool) -> Type<()> {
 
 		Report::Detail(
 			Word::Write,
-
 			&[
 				&format!("{}/{}", Owner, Name),
-
 				&Wanted,
-
 				crate::Runtime::Report::Phase::Fn(
 					DryRun,
-
 					"would rename",
-
 					"renamed",
 				),
 			],
@@ -150,15 +139,10 @@ pub fn Fn(Root:&Path, Whole:bool, DryRun:bool) -> Type<()> {
 
 		match crate::Repository::RemoteAccess::Access::GitHub::API::Fn(&[
 			"repo".to_string(),
-
 			"rename".to_string(),
-
 			"--repo".to_string(),
-
 			Slug.clone(),
-
 			Wanted.clone(),
-
 			"--yes".to_string(),
 		]) {
 			Ok(()) => {},
@@ -168,9 +152,7 @@ pub fn Fn(Root:&Path, Whole:bool, DryRun:bool) -> Type<()> {
 
 				Report::Warn(
 					&Target.Path.display().to_string(),
-
 					Word::Repository,
-
 					&format!("{}: {}", Slug, Cause),
 				);
 			},
@@ -179,22 +161,14 @@ pub fn Fn(Root:&Path, Whole:bool, DryRun:bool) -> Type<()> {
 
 	Report::Detail(
 		Word::Done,
-
 		&[
 			&Renamed.to_string(),
-
 			crate::Runtime::Report::Phase::Fn(DryRun, "to rename", "renamed"),
-
 			&Already.to_string(),
-
 			"already",
-
 			&Failed.to_string(),
-
 			"failed",
-
 			&Skipped.to_string(),
-
 			"skipped",
 		],
 	);

@@ -3,7 +3,6 @@
 /// Assert `Census::Fn::Fn` returns `Err` when the root does not exist.
 #[test]
 fn Fn() {
-
 	assert!(
 		Census::Fn::Fn(&std::env::temp_dir().join("land-census-missing-root"))
 			.is_err()

@@ -13,7 +13,6 @@
 
 /// Whether `At` contains two `Dependency` components, the vendored fork shape.
 pub fn Fn(At:&Path) -> bool {
-
 	let mut Seen = 0usize;
 
 	for Each in At.components() {

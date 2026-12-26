@@ -12,7 +12,6 @@
 /// The result of one comparison.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Struct {
-
 	/// True when every relative path exists in both trees with equal
 	/// bytes.
 	pub Identical:bool,

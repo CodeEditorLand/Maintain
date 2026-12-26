@@ -13,10 +13,8 @@
 impl
 	crate::Derive::Editor::Parse::Visit::Trait<
 		crate::Derive::Command::Project::Extraction::Struct,
-
 	> for Struct
 {
-
 	fn Fn(
 		&self,
 
@@ -25,12 +23,10 @@ impl
 	{
 		let mut Registration:Vec<
 			crate::Derive::Command::Project::Registration::Struct,
-
 		> = Vec::new();
 
 		let mut Contribution:Vec<
 			crate::Derive::Command::Project::Contribution::Struct,
-
 		> = Vec::new();
 
 		let mut Unresolved:Vec<String> = Vec::new();
@@ -48,7 +44,6 @@ impl
 						ast::Expression::StaticMemberExpression(Member) => {
 							(
 								M!(Ident(&Member.object) |> Default),
-
 								Member.property.name.as_str().to_string(),
 							)
 						},

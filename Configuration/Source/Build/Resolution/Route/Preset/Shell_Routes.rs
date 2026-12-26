@@ -3,7 +3,6 @@
 /// The shell -> representative Wind route id pairs from the reflected fact
 /// (authored fallback when absent/unreadable).
 pub(crate) fn Fn() -> &'static [(String, &'static str)] {
-
 	SHELL_ROUTES.get_or_init(|| {
 		let Fact = Route_Shell_Fact();
 
@@ -18,7 +17,6 @@ pub(crate) fn Fn() -> &'static [(String, &'static str)] {
 			.map(|Row| {
 				(
 					Row.Variant.clone(),
-
 					Box::leak(Row.RouteID.clone().into_boxed_str())
 						as &'static str,
 				)
@@ -80,5 +78,4 @@ use crate::{
 	},
 	Runtime::Error::{Enum, Result::Type},
 };
-
 use self::Fn as Shell_Routes;

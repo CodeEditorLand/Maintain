@@ -10,7 +10,6 @@ pub(crate) fn Fn(
 
 	RunArgs:&[String],
 ) -> Type<()> {
-
 	// Whether the profile kind is a debug run.
 	let IsDebug = Name.starts_with("debug");
 
@@ -27,7 +26,6 @@ pub(crate) fn Fn(
 
 	crate::Build::Driver::CLI::Environment::Publish_Environment::Fn(
 		&LandRoot,
-
 		&mut EnvironmentVariables,
 	);
 
@@ -54,16 +52,13 @@ pub(crate) fn Fn(
 		// the build path does.
 		crate::Build::Driver::CLI::Environment::Prepare_Embedded_Frontend::Fn(
 			&LandRoot,
-
 			&EnvironmentVariables,
-
 			IsDebug,
 		)?;
 
 		let Override =
 			crate::Build::Driver::CLI::Stage::TauriConfigOverride::Fn(
 				&EnvironmentVariables,
-
 				None,
 			)
 			.map_err(Enum::Refused)?;
@@ -106,17 +101,13 @@ pub(crate) fn Fn(
 
 	let Code = Stream::Fn(
 		ShellCommand.as_str(),
-
 		&SeamArgs,
-
 		&SeamCwd,
-
 		&SeamEnvironment,
 	)
 	.map_err(|Cause| {
 		Enum::Command(format!(
 			"Failed to execute run command ({}): {}",
-
 			ShellCommand, Cause
 		))
 	})?;

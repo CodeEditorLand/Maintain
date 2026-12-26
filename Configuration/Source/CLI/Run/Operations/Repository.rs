@@ -20,7 +20,6 @@ pub fn Fn(
 
 	Tree:bool,
 ) -> Type<()> {
-
 	let LandRoot = Root::Fn::Fn()?;
 
 	// The operation acts on the repository the working directory is
@@ -40,13 +39,9 @@ pub fn Fn(
 
 	crate::Repository::Read::Command::Run::Fn(
 		&Scope,
-
 		Tree,
-
 		Operation,
-
 		DryRun,
-
 		Name.as_deref(),
 	)
 }

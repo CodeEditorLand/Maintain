@@ -14,22 +14,13 @@
 /// Research/driver/Water artifacts Maintain must never reference.
 pub const Const:[&str; 10] = [
 	"Keys.json",
-
 	"Keys.rs",
-
 	"Research/",
-
 	"Classification.json",
-
 	"RouteState.json",
-
 	"Coverage.json",
-
 	"Parity.json",
-
 	"Replay.json",
-
 	"Unobservable.json",
-
 	"Water Emit",
 ];

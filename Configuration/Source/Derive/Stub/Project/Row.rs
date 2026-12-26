@@ -15,7 +15,6 @@
 /// One declared channel stub row.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct Struct {
-
 	/// The channel id the row stubs.
 	pub Channel:String,
 

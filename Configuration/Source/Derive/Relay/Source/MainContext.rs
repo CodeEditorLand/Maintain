@@ -11,7 +11,6 @@
 
 /// The generated MainContext method index.
 pub struct Struct {
-
 	/// Each generated shape and its declared `$` methods (empty when the
 	/// shape declares none).
 	pub Shapes:BTreeMap<String, BTreeSet<String>>,

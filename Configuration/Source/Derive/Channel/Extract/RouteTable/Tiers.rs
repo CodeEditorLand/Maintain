@@ -15,7 +15,6 @@ pub(crate) fn Fn(
 
 	Path:&str,
 ) -> Result<Vec<Tier::Struct>, Vec<String>> {
-
 	let Rows = crate::Derive::Table::Row::Fn(Expression, Path, "tier", 2)?;
 
 	let mut Out:Vec<Tier::Struct> = Vec::new();

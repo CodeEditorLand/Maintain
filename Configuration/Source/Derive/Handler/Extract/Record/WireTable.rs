@@ -19,7 +19,6 @@
 /// owner. An unparseable source yields an empty table rather than an error;
 /// `Join` then refuses an ARRT module that `Override` does not pin.
 pub fn Fn(Vocabulary:&str, Channel:&str) -> Wires {
-
 	let mut Map:HashMap<String, String> = HashMap::new();
 
 	let mut Clashes:HashSet<String> = HashSet::new();
@@ -60,7 +59,6 @@ pub fn Fn(Vocabulary:&str, Channel:&str) -> Wires {
 								if let syn::Lit::Str(Value) = &Literal.lit {
 									Add(
 										&Constant.ident.to_string(),
-
 										&Value.value(),
 									);
 								}
@@ -74,9 +72,7 @@ pub fn Fn(Vocabulary:&str, Channel:&str) -> Wires {
 
 	if let Ok(Events) = crate::Derive::Channel::Extract::Fn::Fn(
 		Channel,
-
 		"Channel.rs",
-
 		"DefineChannels",
 	) {
 		for Event in Events {

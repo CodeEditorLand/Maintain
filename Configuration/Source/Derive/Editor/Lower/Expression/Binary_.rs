@@ -19,7 +19,6 @@ pub(crate) fn Fn(
 
 	Scope:&Scope,
 ) -> Result<Expression, Refusal> {
-
 	match Binary.operator {
 		ast::BinaryOperator::BitwiseOR => {
 			match match &Binary.right {

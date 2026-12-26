@@ -13,7 +13,6 @@
 pub(crate) fn Fn<'a>(
 	Argument:&'a oxc_ast::ast::Argument<'a>,
 ) -> Option<&'a str> {
-
 	match Argument {
 		oxc_ast::ast::Argument::StringLiteral(Value) => Value.value.as_str(),
 

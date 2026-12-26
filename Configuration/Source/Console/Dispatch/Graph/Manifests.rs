@@ -17,15 +17,11 @@ pub(crate) fn Fn(
 
 	Watched:&mut usize,
 ) -> Result<(), String> {
-
 	for Each in Store::Build::Manifest::Read(&Path)? {
 		println!(
 			"{:<16} included {} forbidden {}",
-
 			Each.Composition,
-
 			Each.Included.len(),
-
 			Each.Forbidden.len()
 		);
 	}

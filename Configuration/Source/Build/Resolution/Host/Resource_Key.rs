@@ -3,7 +3,6 @@
 /// The Tauri resource key of a repo-relative source address (relative to
 /// `Element/Mountain`, where `tauri.conf.json` lives).
 pub fn Fn(From:&str) -> String {
-
 	match From.strip_prefix("Element/Mountain/") {
 		Some(Rest) => Rest.to_string(),
 
@@ -29,5 +28,4 @@ use crate::{
 	},
 	Runtime::Error::{Enum, Result::Type},
 };
-
 use self::Fn as Resource_Key;

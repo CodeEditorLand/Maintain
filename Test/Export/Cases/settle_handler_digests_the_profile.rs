@@ -3,7 +3,6 @@
 /// Assert `settle` reports the profile digest, command and gate.
 #[test]
 fn Fn() {
-
 	let Handler = Handler_For("settle").expect("settle handler");
 
 	let Outcome = Handler(&crate::Support::Context::Fn())
@@ -11,9 +10,7 @@ fn Fn() {
 
 	assert_eq!(
 		Outcome.Digest,
-
 		Projective::File::Digest_Of::Fn("settle|debug-mountain"),
-
 		"settle digests the profile"
 	);
 

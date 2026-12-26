@@ -11,7 +11,6 @@
 
 /// The text of an export or import name.
 pub(crate) fn Fn(Name:&ModuleExportName) -> String {
-
 	match Name {
 		ModuleExportName::IdentifierName(It) => It.name.to_string(),
 

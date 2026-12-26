@@ -4,7 +4,6 @@
 /// digest and fingerprint but not the revision.
 #[test]
 fn Fn() {
-
 	let Release = crate::Support::Captured::Fn();
 
 	let Debug = Capture::Fn(&crate::Support::InventoryOf::Fn(), |Name| {

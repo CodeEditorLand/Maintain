@@ -12,7 +12,6 @@
 /// One implementation-state row.
 #[derive(Clone, Serialize)]
 pub struct Struct {
-
 	/// Stable row identifier.
 	pub ID:String,
 

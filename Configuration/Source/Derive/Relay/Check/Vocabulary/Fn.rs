@@ -17,7 +17,6 @@ pub fn Fn(
 
 	Routes:BTreeSet<String>,
 ) -> Struct {
-
 	Struct { Channel, Claims, Routes }
 }
 

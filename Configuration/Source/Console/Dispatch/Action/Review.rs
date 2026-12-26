@@ -18,7 +18,6 @@ pub(crate) fn Fn(
 
 	Watched:&mut usize,
 ) -> Result<(), String> {
-
 	let Candidates = M!(Store::Knowledge::Candidate::Read(&Path) |> Default);
 
 	let Proposed:Vec<_> =
@@ -26,16 +25,13 @@ pub(crate) fn Fn(
 
 	println!(
 		"review: {} proposed, {} admitted candidate(s)",
-
 		Proposed.len(),
-
 		Candidates.iter().filter(|Each| Each.Status == "Admitted").count()
 	);
 
 	for Each in &Proposed {
 		println!(
 			"  {:<28} kind={:<8} score={} subject={} gate={}",
-
 			Each.ID, Each.Kind, Each.Score, Each.Subject, Each.Gate
 		);
 	}
@@ -51,7 +47,6 @@ pub(crate) fn Fn(
 	for Each in &Open {
 		println!(
 			"  {:<32} count={} modules={} sample={}",
-
 			Each.Motif, Each.Count, Each.Modules, Each.Sample
 		);
 	}

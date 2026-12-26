@@ -2,7 +2,6 @@
 
 /// Recreate one directory `tonic-prost` needs to exist.
 pub(crate) fn Fn(At:&Path, DryRun:bool) -> Type<()> {
-
 	println!("clean\tcreate\t{}", At.display());
 
 	match DryRun {

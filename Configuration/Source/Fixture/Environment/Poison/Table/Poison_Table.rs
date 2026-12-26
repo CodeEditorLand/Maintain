@@ -12,7 +12,6 @@
 
 /// Run every poison row over a scratch copy and report `(Name, Kind, Passed)`.
 pub fn Fn(StorePath:&Path, SourceRoot:&Path) -> Vec<(String, String, bool)> {
-
 	if !StorePath.exists() {
 		return Vec::new();
 	}

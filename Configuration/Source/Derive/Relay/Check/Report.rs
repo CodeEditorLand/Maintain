@@ -11,7 +11,6 @@
 
 /// Resolved and unresolved keys plus dangling values.
 pub struct Struct {
-
 	/// Table keys whose shape and method both exist in `MainContext`.
 	pub Resolved:Vec<String>,
 

@@ -4,7 +4,6 @@
 /// major, with the `v` prefix stripped.
 #[test]
 fn Fn() {
-
 	let Text = crate::Support::Land::Fn("Element/SideCar/Cache.json");
 
 	let Entries =
@@ -16,7 +15,6 @@ fn Fn() {
 		Entries
 			.iter()
 			.all(|Each| !Each.Arch.is_empty() && !Each.Version.is_empty()),
-
 		"every cache key yields an architecture and version"
 	);
 
@@ -29,15 +27,12 @@ fn Fn() {
 
 	assert_eq!(
 		Keys.len(),
-
 		Entries.len(),
-
 		"each architecture/major pair is read once"
 	);
 
 	assert!(
 		Entries.iter().all(|Each| !Each.Version.starts_with('v')),
-
 		"the leading v is stripped from every version"
 	);
 
@@ -48,7 +43,6 @@ fn Fn() {
 			Left.Arch < Right.Arch
 				|| (Left.Arch == Right.Arch && Left.Major < Right.Major)
 		}),
-
 		"entries are sorted by architecture then major"
 	);
 
@@ -58,7 +52,6 @@ fn Fn() {
 				&& Each.Major == 24
 				&& Each.Version == "24.24.0"
 		}),
-
 		"the local architecture has a v24 entry"
 	);
 
@@ -68,7 +61,6 @@ fn Fn() {
 				&& Each.Major == 16
 				&& Each.Version == "16.20.2"
 		}),
-
 		"a different architecture is read from the same cache"
 	);
 

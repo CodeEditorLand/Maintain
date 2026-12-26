@@ -11,7 +11,6 @@
 //!   the shared contract.
 
 impl<'ast> syn::visit::Visit<'ast> for Struct {
-
 	/// Record one `Discard::Ack(Reason::New("..."))` call expression.
 	fn visit_expr_call(&mut self, Node:&'ast syn::ExprCall) {
 		if let Some(Reason) = Reason_Of(Node) {

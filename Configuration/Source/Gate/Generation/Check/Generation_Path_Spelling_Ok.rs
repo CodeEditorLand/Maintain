@@ -12,16 +12,11 @@
 /// Whether `Path` spells its `Configuration/` subtree through the
 /// `Common::Surface::Path` roots.
 pub fn Fn(Path:&str) -> bool {
-
 	let Roots = [
 		Common::Surface::Path::Roots::SourceRoot::Const,
-
 		Common::Surface::Path::Roots::GeneratedRoot::Const,
-
 		Common::Surface::Path::Roots::WaterGeneratedRoot::Const,
-
 		Common::Surface::Path::Roots::WaterOverrideRoot::Const,
-
 		Common::Surface::Path::Roots::RestGeneratedRoot::Const,
 	];
 

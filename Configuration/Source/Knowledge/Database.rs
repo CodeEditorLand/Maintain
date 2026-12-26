@@ -47,6 +47,5 @@ pub mod Write;
 
 /// One open knowledge database.
 pub struct Type {
-
 	Inner:redb::Database,
 }

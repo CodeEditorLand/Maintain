@@ -2,7 +2,6 @@
 
 /// Populate the template defaults, the lowest-priority layer.
 pub(crate) fn Fn(Environment:&mut HashMap<String, String>) {
-
 	Environment.entry("NODE_VERSION".to_string()).or_insert("22".to_string());
 
 	Environment

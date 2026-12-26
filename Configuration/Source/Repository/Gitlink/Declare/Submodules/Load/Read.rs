@@ -2,7 +2,6 @@
 
 /// Open the declaration file a repository commits, when it has one.
 pub(crate) fn Fn(At:&Path) -> Option<git2::Config> {
-
 	let File = At.join(".gitmodules");
 
 	if !File.is_file() {

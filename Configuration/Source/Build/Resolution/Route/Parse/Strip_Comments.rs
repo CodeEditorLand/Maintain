@@ -3,7 +3,6 @@
 /// Strip `//` line comments (outside string literals) so comment prose with
 /// parentheses is not read as a tuple entry.
 pub(crate) fn Fn(Text:&str) -> String {
-
 	let mut Out = String::new();
 
 	for Line in Text.lines() {
@@ -25,7 +24,6 @@ pub(crate) fn Fn(Text:&str) -> String {
 
 				b'/' if !InString
 					&& Index + 1 < Bytes.len()
-
 					&& Bytes[Index + 1] == b'/' =>
 				{
 					Cut = Index;
@@ -98,5 +96,4 @@ use crate::{
 	},
 	Runtime::Error::{Enum, Result::Type},
 };
-
 use self::Fn as Strip_Comments;

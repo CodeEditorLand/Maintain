@@ -4,7 +4,6 @@
 /// route.
 #[test]
 fn Fn() {
-
 	let Root = PathBuf::from(env!("CARGO_MANIFEST_DIR"))
 		.join("../Common/Configuration/Source/Workbench/IPC/SkyEvent.rs");
 
@@ -16,7 +15,6 @@ fn Fn() {
 
 	assert!(
 		Events.len() > 20,
-
 		"the table carries the whole event set, not a fragment"
 	);
 
@@ -25,13 +23,11 @@ fn Fn() {
 			Each.Variant == "InputBoxShow"
 				&& Each.Wire == "sky://input-box/show"
 		}),
-
 		"the input-box channel is derived from its variant"
 	);
 
 	assert!(
 		Events.iter().any(|Each| Each.Variant == "UIShowMessageRequest"),
-
 		"the request variants are in the same table"
 	);
 
@@ -49,7 +45,6 @@ fn Fn() {
 		Calls.iter().any(|Each| {
 			Each.Variant == "InputBoxShow" && Each.Function == "ShowInputBox"
 		}),
-
 		"the emitter names the variant, and the enclosing function is the \
 		 owner"
 	);
@@ -60,7 +55,6 @@ fn Fn() {
 				&& Each.Wire == "sky://input-box/show"
 				&& Each.Function == "ShowInputBox"
 		}),
-
 		"the emitter, the variant and the wire name join into one route"
 	);
 }

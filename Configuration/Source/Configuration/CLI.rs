@@ -20,7 +20,6 @@
 /// The CLI settings of the configuration file.
 #[derive(Debug, Deserialize, Clone)]
 pub struct Struct {
-
 	/// The profile used when none is named.
 	#[serde(rename = "default_profile")]
 	pub DefaultProfile:Option<String>,

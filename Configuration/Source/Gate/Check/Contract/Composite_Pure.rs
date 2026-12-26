@@ -11,7 +11,6 @@
 
 /// Check coordinate join, delta reverse, seal verify and level depth.
 pub fn Fn() -> Result<(), String> {
-
 	let Coordinate =
 		Composite::Foundation::Coordinate::Coordinate::Struct::Parse(
 			"Core/Seal",
@@ -24,9 +23,7 @@ pub fn Fn() -> Result<(), String> {
 	}
 
 	if Composite::Foundation::Delta::Delta::Enum::Added(1).Reverse()
-
 		!= Composite::Foundation::Delta::Delta::Enum::Removed(1)
-
 	{
 		return Err(String::from("delta reverse is wrong"));
 	}
@@ -35,7 +32,6 @@ pub fn Fn() -> Result<(), String> {
 
 	M!(Guard(
 		Composite::Foundation::Seal::Verify::Fn("gate", &Digest),
-
 		String::from("seal verify failed")
 	));
 

@@ -12,7 +12,6 @@
 /// The Common family manifest.
 #[derive(Debug, Clone, Deserialize)]
 pub struct Struct {
-
 	/// Manifest schema version.
 	pub Schema:u32,
 

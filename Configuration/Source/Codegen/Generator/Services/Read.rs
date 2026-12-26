@@ -15,7 +15,6 @@
 ///
 /// Returns `Enum::Manifest` when the file is missing, unreadable or malformed.
 pub fn Fn(LandRoot:&Path) -> Type<Manifest> {
-
 	let Path = LandRoot.join(super::Constants::ManifestPath::Const);
 
 	serde_json::from_str(&std::fs::read_to_string(&Path).map_err(|Cause| {
@@ -29,5 +28,4 @@ pub fn Fn(LandRoot:&Path) -> Type<Manifest> {
 use std::path::Path;
 
 use crate::Runtime::Error::{Enum, Result::Type};
-
 use super::Record::Manifest::Struct as Manifest;

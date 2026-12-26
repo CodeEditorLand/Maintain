@@ -21,14 +21,12 @@ pub fn Fn(
 
 	Build_Command:bool,
 ) -> Type<()> {
-
 	let Resolved =
 		crate::Configuration::Profile::CLI::Merge::Alias::Fn(Name, Config);
 
 	let Entry = M!(Take_Some_Or(Config.Profiles.get(&Resolved), Found, {
 		return Err(Enum::Refused(format!(
 			"Profile '{}' not found.",
-
 			Resolved
 		)));
 	}));
@@ -120,7 +118,6 @@ pub fn Fn(
 	if Build_Command {
 		println!(
 			"\nBuild Command: {}",
-
 			crate::Configuration::Profile::CLI::Inspect::Command::Fn(
 				&Resolved, Config
 			)

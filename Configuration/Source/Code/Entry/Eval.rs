@@ -17,7 +17,6 @@
 /// Returns `Err` when the store cannot be read or a dispatched command
 /// refuses the request.
 pub fn Fn(Store:&Path, Line:&str, Watched:&mut usize) -> Result<(), String> {
-
 	for Segment in super::Segments::Fn(Line) {
 		super::Eval_One::Fn(Store, Segment.trim(), Watched)?;
 	}

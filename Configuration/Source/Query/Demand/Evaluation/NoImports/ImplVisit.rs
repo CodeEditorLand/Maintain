@@ -1,7 +1,6 @@
 //! # Query::Demand::Evaluation::NoImports::ImplVisit: refuse a module that carries an import
 
 impl Visit<()> for super::Struct {
-
 	fn Fn(
 		&self,
 

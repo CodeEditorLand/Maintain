@@ -12,16 +12,11 @@
 
 /// Parse a cell file, check it and print its digest.
 pub fn Fn(Path:std::path::PathBuf) -> Type<()> {
-
 	crate::CLI::Run::Contract::ShowRecord::Fn(
 		&Path,
-
 		"cell",
-
 		Compositional::Graph::Structure::Cell::Struct::Parse,
-
 		|Each| Each.Check(),
-
 		|Each| Each.Digest(),
 	)
 }

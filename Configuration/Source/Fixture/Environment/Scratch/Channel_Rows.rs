@@ -9,7 +9,6 @@
 pub fn Fn(
 	Scratch:&Path,
 ) -> Result<Vec<Store::Contract::Channel::Type>, String> {
-
 	Store::Contract::Channel::Read(Scratch)
 		.map_err(|Each| format!("channels read: {Each}"))
 }

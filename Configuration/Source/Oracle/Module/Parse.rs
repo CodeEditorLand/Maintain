@@ -16,7 +16,6 @@
 /// Returns an error for an unsupported extension, for any parse diagnostic, or
 /// for a top-level interface or class declared twice in the same file.
 pub fn Fn(Text:&str, Path:&str, Revision:&str) -> Result<Report, String> {
-
 	let Language = LanguageOf(Path)?;
 
 	let Allocator = Allocator::default();
@@ -57,7 +56,6 @@ pub fn Fn(Text:&str, Path:&str, Revision:&str) -> Result<Report, String> {
 					true => {
 						return Err(format!(
 							"{}: interface {} declared twice",
-
 							Path, Name
 						));
 					},
@@ -76,12 +74,10 @@ pub fn Fn(Text:&str, Path:&str, Revision:&str) -> Result<Report, String> {
 						match Classes
 							.iter()
 							.any(|(Existing, _)| *Existing == Name)
-
 						{
 							true => {
 								return Err(format!(
 									"{}: class {} declared twice",
-
 									Path, Name
 								));
 							},
@@ -233,9 +229,7 @@ pub fn Fn(Text:&str, Path:&str, Revision:&str) -> Result<Report, String> {
 }
 
 use oxc_allocator::Allocator;
-
 use oxc_ast::ast::{Class, Statement, TSInterfaceDeclaration};
-
 use oxc_span::GetSpan;
 
 use crate::Oracle::{

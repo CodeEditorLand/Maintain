@@ -35,7 +35,6 @@ pub fn Fn(
 
 	Overrides:&[(String, String)],
 ) -> Type<HashMap<String, String>> {
-
 	let mut Environment = HashMap::new();
 
 	ApplyTemplateDefaults::Fn(&mut Environment);

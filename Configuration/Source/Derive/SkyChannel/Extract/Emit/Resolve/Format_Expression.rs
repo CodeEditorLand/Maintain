@@ -13,7 +13,6 @@
 /// The channel target a `format!` macro names: its literal text before the
 /// first placeholder, or the whole literal when there is none.
 pub(crate) fn Fn(Expression:&syn::ExprMacro) -> Option<Enum> {
-
 	if Expression.mac.path.segments.last()?.ident.to_string() != "format" {
 		return None;
 	}

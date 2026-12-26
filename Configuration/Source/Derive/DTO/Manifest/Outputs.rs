@@ -12,7 +12,6 @@
 /// The generated output paths of one family.
 #[derive(Debug, Clone, Deserialize)]
 pub struct Struct {
-
 	/// Sky TypeScript declaration path.
 	pub Sky:String,
 

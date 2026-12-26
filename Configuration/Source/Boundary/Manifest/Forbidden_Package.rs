@@ -12,7 +12,6 @@
 
 /// Whether a package name crosses the research/keys/Water boundary.
 pub(in crate::Boundary) fn Fn(Name:&str) -> bool {
-
 	let Lower = Name.to_ascii_lowercase();
 
 	if {
@@ -22,7 +21,6 @@ pub(in crate::Boundary) fn Fn(Name:&str) -> bool {
 		Eliminated
 	}
 	.contains("researchkeys")
-
 	{
 		return true;
 	}

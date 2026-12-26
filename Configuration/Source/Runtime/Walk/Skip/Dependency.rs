@@ -2,6 +2,5 @@
 
 /// Vendored and documentation trees no walk enters.
 pub fn Fn(Name:&str) -> bool {
-
 	matches!(Name, "Dependency" | "Documentation" | "Archive")
 }

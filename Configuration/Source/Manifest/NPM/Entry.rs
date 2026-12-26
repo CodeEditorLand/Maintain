@@ -29,7 +29,6 @@ pub mod List;
 /// One dependency declaration of a `package.json`.
 #[derive(Debug, Clone)]
 pub struct Struct {
-
 	/// The dependency block the entry sits in.
 	pub Group:String,
 

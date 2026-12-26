@@ -33,7 +33,6 @@ pub mod Schema;
 /// One round of the automaton.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct Type {
-
 	/// The record schema this module writes.
 	pub Schema:String,
 

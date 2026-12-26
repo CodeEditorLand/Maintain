@@ -22,7 +22,6 @@ pub fn Fn(
 
 	Scope:&Scope,
 ) -> Result<Vec<Instruction>, Refusal> {
-
 	let mut Working = Scope.clone();
 
 	let mut Out = Vec::with_capacity(Nodes.len());
@@ -51,7 +50,6 @@ pub fn Fn(
 }
 
 use bbtree::unsync::{BBTreeMap, BBTreeSet};
-
 use oxc_ast::ast;
 
 use crate::Derive::Editor::{

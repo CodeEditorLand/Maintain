@@ -18,13 +18,9 @@ pub fn Fn<Item, Out, Cause, Work>(
 ) -> Result<Vec<Out>, Cause>
 where
 	Item: Sync,
-
 	Out: Send,
-
 	Cause: Send,
-
 	Work: Fn(&Item) -> Result<Out, Cause> + Sync, {
-
 	let Done:Vec<Result<Out, Cause>> = match Rayon::Fn() {
 		Some(Pool) => {
 			Pool.install(|| Items.par_iter().map(|Each| Work(Each)).collect())

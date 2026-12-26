@@ -12,7 +12,6 @@
 /// One generated reverse route row.
 #[derive(Deserialize)]
 pub(crate) struct Struct {
-
 	/// The route key.
 	pub(crate) Key:String,
 

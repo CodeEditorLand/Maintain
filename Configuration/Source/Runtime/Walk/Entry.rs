@@ -22,7 +22,6 @@ pub mod Fn;
 
 /// One directory entry the walk reached.
 pub struct Struct {
-
 	/// The absolute path of the entry.
 	pub Path:PathBuf,
 

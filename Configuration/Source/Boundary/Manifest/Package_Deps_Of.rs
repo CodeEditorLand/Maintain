@@ -12,7 +12,6 @@
 
 /// Forbidden package names declared in a `package.json` manifest.
 pub fn Fn(Manifest:&str) -> Vec<String> {
-
 	let Ok(Parsed) = Manifest.parse::<serde_json::Value>() else {
 		return Vec::new();
 	};
@@ -21,16 +20,12 @@ pub fn Fn(Manifest:&str) -> Vec<String> {
 
 	for Section in [
 		"dependencies",
-
 		"devDependencies",
-
 		"peerDependencies",
-
 		"optionalDependencies",
 	] {
 		let Some(Table) =
 			Parsed.get(Section).and_then(serde_json::Value::as_object)
-
 		else {
 			continue;
 		};

@@ -10,7 +10,6 @@
 //! - Propagates the read error from `ReadOnly::Type::Each`.
 
 impl Type {
-
 	/// Read every record in one table through the read-only handle.
 	///
 	/// # Errors

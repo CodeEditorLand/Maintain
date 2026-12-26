@@ -21,5 +21,4 @@ pub mod Checks;
 mod Internal;
 
 pub use Checks::*;
-
 pub(in crate::Gate) use Internal::*;

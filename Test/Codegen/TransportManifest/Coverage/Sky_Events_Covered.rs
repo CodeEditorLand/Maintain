@@ -3,16 +3,13 @@
 /// Every Common Sky event wire is an Event entry.
 #[test]
 fn Fn() {
-
 	let Model = crate::Support::Model::Fn();
 
 	let Events = IPCSkyEvent::Enum::All();
 
 	assert_eq!(
 		Events.len(),
-
 		Policy::Pin::SkyEventCount::Const,
-
 		"Sky event wires"
 	);
 
@@ -47,7 +44,6 @@ use Common::{
 		Validate,
 	},
 };
-
 use LibraryMaintain::{
 	Build::Contract::Fact,
 	Codegen::{

@@ -6,7 +6,6 @@ pub(crate) const Const:&[u8] = b"export const stat = 1;\n";
 use std::path::{Path, PathBuf};
 
 use Identity::{Digest, Profile};
-
 use LibraryMaintain::Knowledge::{
 	Database,
 	Export,
@@ -15,5 +14,4 @@ use LibraryMaintain::Knowledge::{
 	Record,
 	Scope,
 };
-
 use Tabular::Storage::Table;

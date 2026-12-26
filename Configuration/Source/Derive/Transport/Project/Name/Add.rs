@@ -11,7 +11,6 @@
 
 /// Index one value under its full, last-segment and `$`-tail spellings.
 pub(crate) fn Fn(Names:&mut BTreeSet<String>, Value:&str) {
-
 	let Normal = Normalise(Value);
 
 	if Normal.is_empty() {

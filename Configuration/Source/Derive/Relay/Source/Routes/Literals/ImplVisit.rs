@@ -11,7 +11,6 @@
 //!   owns the shared contract.
 
 impl<'ast> Visit<'ast> for Struct {
-
 	fn visit_lit_str(&mut self, Node:&'ast syn::LitStr) {
 		self.0.insert(Node.value());
 
@@ -20,7 +19,6 @@ impl<'ast> Visit<'ast> for Struct {
 }
 
 use oxc_ast::ast;
-
 use syn::visit::{self, Visit};
 
 use crate::Derive::Relay::Source::Routes::Literals::Struct;

@@ -15,7 +15,6 @@ pub(crate) fn Fn(
 
 	Scope:&Scope,
 ) -> Result<Vec<Expression>, Refusal> {
-
 	let mut Argument = Vec::with_capacity(Call.arguments.len());
 
 	for Each in &Call.arguments {

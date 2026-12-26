@@ -2,7 +2,6 @@
 
 #[test]
 fn Fn() {
-
 	let Root = crate::Support::LandRoot::Fn();
 
 	let Row = For_Profile(&Root, "debug-mountain")
@@ -48,14 +47,12 @@ fn Fn() {
 
 	assert!(
 		Data["Resources"]["Min"].as_u64().unwrap_or(0) > 0,
-
 		"the host resolution lists resources"
 	);
 
 	assert!(
 		Data["Ipc"]["AllowNoop"].as_array().map(|Rows| Rows.len()).unwrap_or(0)
 			> 0,
-
 		"the discard vocabulary supplies allowNoop reasons"
 	);
 
@@ -64,15 +61,12 @@ fn Fn() {
 			.as_str()
 			.map(|Value| Value.contains("Build/Verify.rs"))
 			.unwrap_or(false),
-
 		"the manifest names its producer"
 	);
 
 	assert_eq!(
 		Data["Digest"].as_str().map(|Value| Value.len()),
-
 		Some(64),
-
 		"the manifest carries the 64-hex digest of its body"
 	);
 }

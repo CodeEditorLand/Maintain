@@ -58,5 +58,4 @@ use crate::{
 	},
 	Runtime::Error::{Enum, Result::Type},
 };
-
 use self::Static as SHELL_ROUTES;

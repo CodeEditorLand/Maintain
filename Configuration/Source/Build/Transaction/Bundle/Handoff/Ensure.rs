@@ -18,11 +18,9 @@ pub fn Fn(
 
 	Release:bool,
 ) -> Type<Handoff> {
-
 	if Plan.Mode != "bundled" {
 		return Err(Enum::Refused(format!(
 			"Bundle::Ensure requires mode=bundled; profile {} resolved mode={}",
-
 			Plan.Profile, Plan.Mode
 		)));
 	}
@@ -75,7 +73,6 @@ pub fn Fn(
 
 	Hosted::File::WriteChanged::Fn(
 		&Request_Path,
-
 		&(serde_json::to_string_pretty(&Request).map_err(|Cause| {
 			Enum::Refused(format!("bundle request serialise: {Cause}"))
 		})? + "\n"),
@@ -83,7 +80,6 @@ pub fn Fn(
 	.map_err(|Cause| {
 		Enum::Refused(format!(
 			"bundle request {}: {Cause}",
-
 			Request_Path.display()
 		))
 	})?;
@@ -103,13 +99,9 @@ pub fn Fn(
 
 	let Args = [
 		"WorkbenchBundle",
-
 		"--Request",
-
 		Request_Rel.as_str(),
-
 		"--Out",
-
 		Out_Rel.as_str(),
 	];
 
@@ -124,7 +116,6 @@ pub fn Fn(
 	if Code != 0 {
 		return Err(Enum::Refused(format!(
 			"Rest WorkbenchBundle exited {Code} for buildId {}",
-
 			Plan.BuildID
 		)));
 	}
@@ -152,7 +143,6 @@ pub fn Fn(
 
 	Environment.insert(
 		String::from("LAND_REST_BUNDLE_BUILD_ID"),
-
 		Plan.BuildID.clone(),
 	);
 
@@ -166,7 +156,6 @@ pub fn Fn(
 
 	Environment.insert(
 		String::from("LandBundleManifestDigest"),
-
 		Manifest_Digest.clone(),
 	);
 
@@ -219,5 +208,4 @@ use crate::{
 	},
 	Runtime::Error::{Enum, Result::Type},
 };
-
 use self::Fn as Ensure;

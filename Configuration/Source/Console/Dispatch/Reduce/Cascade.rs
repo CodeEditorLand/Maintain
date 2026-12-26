@@ -19,10 +19,8 @@ pub(crate) fn Fn(
 
 	Watched:&mut usize,
 ) -> Result<(), String> {
-
 	println!(
 		"order: {}",
-
 		Store::Flow::Cascade::Run::Order::Fn(&Path)?.join(" -> ")
 	);
 

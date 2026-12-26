@@ -11,7 +11,6 @@
 
 /// Print declarations whose name contains the given prefix as hole candidates.
 pub(crate) fn Fn(Store:&Path, Rest:&str) -> Result<(), String> {
-
 	let Prefix = Rest.trim();
 
 	if Prefix.is_empty() {
@@ -40,13 +39,9 @@ pub(crate) fn Fn(Store:&Path, Rest:&str) -> Result<(), String> {
 	for Each in Hits.iter().take(12) {
 		println!(
 			"  {:<10} {:<36} {}:{}",
-
 			Each.Kind,
-
 			Each.Name,
-
 			Each.Module,
-
 			Each.Line.unwrap_or(0)
 		);
 	}

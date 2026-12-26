@@ -23,7 +23,6 @@
 /// Returns `Enum::Command` only when the docker child cannot be spawned; a
 /// missing binary, compose implementation or file warns and succeeds.
 pub fn Fn(LandRoot:&Path, Operation:Verb::Enum) -> Type<()> {
-
 	let (Compose, Action) = match Operation {
 		Verb::Enum::Up => ("Container/Compose.yaml", "up"),
 
@@ -39,7 +38,6 @@ pub fn Fn(LandRoot:&Path, Operation:Verb::Enum) -> Type<()> {
 	if !ComposeFile.is_file() {
 		eprintln!(
 			"[Land/Container] WARN: compose file not found at {} - skipping.",
-
 			ComposeFile.display()
 		);
 
@@ -97,7 +95,6 @@ pub fn Fn(LandRoot:&Path, Operation:Verb::Enum) -> Type<()> {
 	if Done.Code != 0 {
 		eprintln!(
 			"[Land/Container] WARN: {} exited {} - continuing.",
-
 			Program, Done.Code
 		);
 
@@ -123,5 +120,4 @@ use crate::Runtime::{
 	Command::{Has, Run},
 	Error::Result::Type,
 };
-
 use super::Verb;

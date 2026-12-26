@@ -12,7 +12,6 @@
 /// The TypeScript shape of one resolved Rust type.
 #[derive(Debug, Clone)]
 pub enum Enum {
-
 	/// `string`.
 	String,
 

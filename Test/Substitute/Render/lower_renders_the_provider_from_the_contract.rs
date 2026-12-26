@@ -4,7 +4,6 @@
 /// `todo!()` methods from a contract file.
 #[test]
 fn Fn() {
-
 	let Root = std::env::temp_dir()
 		.join(format!("maintain-substitute-lower-{}", std::process::id()));
 
@@ -28,13 +27,11 @@ fn Fn() {
 
 	assert!(
 		Cause.contains("contract file is absent"),
-
 		"the refusal names the absent contract, got: {Cause}"
 	);
 
 	std::fs::write(
 		Root.join("Target/Substitute/Contract.rs"),
-
 		"// generated\n\npub struct Position {\n	pub lineNumber: \
 		                u32,\n}\n// operation Position::with\n// operation \
 		                Position::delta\n/// operation Position::origin\n",
@@ -71,5 +68,4 @@ fn Fn() {
 use std::path::PathBuf;
 
 use bbtree::unsync::BBTreeMap;
-
 use LibraryMaintain::Build::Driver::Substitute;

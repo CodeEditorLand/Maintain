@@ -14,7 +14,6 @@
 pub(in crate::Knowledge) fn Fn(
 	Each:&Store::Runtime::Publish::Published::Struct,
 ) -> Record::Artefact::Type {
-
 	Record::Artefact::Type {
 		At:Each.At.clone(),
 

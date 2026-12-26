@@ -5,7 +5,6 @@
 /// row.
 #[test]
 fn Fn() {
-
 	let Relative = "Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/Editor/Model/Textfile/TextfileRead.rs";
 
 	let Text = crate::Support::Land::Fn(Relative);
@@ -24,14 +23,11 @@ fn Fn() {
 	assert!(
 		HandlerExtract::Read::Join::Fn(
 			&Text,
-
 			Relative,
-
 			&HandlerExtract::Record::WireTable::Fn(
 				&crate::Support::Land::Fn(
 					"Substrate/Store/Source/Foundation/Vocabulary.rs"
 				),
-
 				&crate::Support::Land::Fn(
 					"Element/Common/Configuration/Source/Workbench/IPC/Channel.rs"
 				)
@@ -44,7 +40,6 @@ fn Fn() {
 				&& Each.FunctionName == "Fn"
 				&& Each.WireName == "textFile:read"
 		}),
-
 		"the vocabulary wire replaces the path-derived wire"
 	);
 
@@ -56,7 +51,6 @@ fn Fn() {
 		HandlerExtract::Read::Fn::Fn(&Text, Outside)
 			.expect("the source parses")
 			.is_empty(),
-
 		"the same source outside the handler tree yields no ARRT row"
 	);
 }

@@ -15,7 +15,6 @@
 
 /// Render one seam result as the line a repository verb prints.
 pub fn Fn(What:&str, Done:&crate::Runtime::Command::Output::Struct) -> String {
-
 	if Done.Code == 0 {
 		return format!("{} ok", What);
 	}

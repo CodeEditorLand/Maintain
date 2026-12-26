@@ -2,7 +2,6 @@
 
 /// How many cores the machine reports.
 pub(in crate::Runtime::Pool) fn Fn() -> usize {
-
 	match std::thread::available_parallelism() {
 		Ok(Count) => Count.get(),
 

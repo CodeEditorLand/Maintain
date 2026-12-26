@@ -30,7 +30,6 @@
 /// Returns `Enum::ConfigNotFound` when `ConfigPath` cannot be read and
 /// `Enum::ConfigParse` when its text is not valid JSON.
 pub fn Fn(ConfigPath:&Path) -> Type<HashMap<String, Profile>> {
-
 	let Content = std::fs::read_to_string(ConfigPath)
 		.map_err(|_Cause| Enum::ConfigNotFound(ConfigPath.to_path_buf()))?;
 

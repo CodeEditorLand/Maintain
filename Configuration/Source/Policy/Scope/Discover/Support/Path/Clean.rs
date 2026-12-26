@@ -14,7 +14,6 @@
 /// `.` names the Land root itself, so it becomes the empty prefix every path
 /// is under; leaving it as a literal dot would match nothing.
 pub fn Fn(Root:&str) -> String {
-
 	if Root == "." {
 		return String::new();
 	}

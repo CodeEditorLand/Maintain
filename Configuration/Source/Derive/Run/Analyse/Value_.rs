@@ -11,7 +11,6 @@
 
 /// Collect every type one expression constructs or names.
 pub(crate) fn Fn(Expression:&Expression, Into:&mut Vec<String>) {
-
 	match Expression {
 		crate::Derive::Editor::Project::Expression::Expression::Enum::Construct { Type, Argument } => {
 			Into.push(Type.clone());

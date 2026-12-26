@@ -5,7 +5,6 @@
 /// back to the path-derived wire when no vocabulary wire matches.
 #[test]
 fn Fn() {
-
 	let Root = PathBuf::from(env!("CARGO_MANIFEST_DIR"));
 
 	let Vocabulary = std::fs::read_to_string(
@@ -25,9 +24,7 @@ fn Fn() {
 	let Wire = |Path:&str| -> String {
 		Handler::Extract::Read::Join::Fn(
 			"pub async fn Fn() {}\n",
-
 			&format!("{Base}/{Path}"),
-
 			&Wires,
 		)
 		.expect("the fixture parses")
@@ -41,7 +38,6 @@ fn Fn() {
 
 	assert_eq!(
 		Wire("Terminal/LocalPTYCreateProcess.rs"),
-
 		"localPty:createProcess"
 	);
 
@@ -51,7 +47,6 @@ fn Fn() {
 
 	assert_eq!(
 		Wire("Workspaces/EnterWorkSpace.rs"),
-
 		"workspaces:enterWorkspace"
 	);
 
@@ -59,9 +54,7 @@ fn Fn() {
 
 	assert_eq!(
 		Wire("Utilities/LocalhostURL/Get.rs"),
-
 		"utilities:localhostURL:get",
-
 		"an unmatched module keeps its path-derived wire"
 	);
 }

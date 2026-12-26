@@ -12,7 +12,6 @@
 
 /// Print the branch state every integration decision reads.
 pub fn Fn(Apply:bool) -> Type<()> {
-
 	let LandRoot = Root::Fn::Fn()?;
 
 	crate::Integration::Fn::Fn(&LandRoot, Apply)

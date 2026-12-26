@@ -3,32 +3,20 @@
 /// The Rust emit reader resolves module `const` chains and `match` arms.
 #[test]
 fn Fn() {
-
 	let Emits = SkyChannel::Extract::Emit::Rust::Fn(
 		concat!(
 			"const WIRE: &str = \"sky://fixture/const\";\n",
-
 			"const ALIAS: &str = WIRE;\n",
-
 			"fn f(Kind: u8) {\n",
-
 			"	let _ = handle.emit(ALIAS, payload);\n",
-
 			"	let Name = match Kind {\n",
-
 			"		0 => \"sky://fixture/a\",\n",
-
 			"		_ => \"sky://fixture/b\",\n",
-
 			"	};\n",
-
 			"	let _ = handle.emit(Name, payload);\n",
-
 			"}\n",
 		),
-
 		"Fixture.rs",
-
 		&[],
 	)
 	.expect("the fixture parses");
@@ -37,7 +25,6 @@ fn Fn() {
 
 	assert_eq!(
 		Names,
-
 		vec!["sky://fixture/const", "sky://fixture/a", "sky://fixture/b"]
 	);
 }

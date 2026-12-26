@@ -2,7 +2,6 @@
 
 /// Write a v1 receipt: the family name without a generation.
 pub(crate) fn Fn(Root:&Path, Identity:&str) {
-
 	let Value = Record::Receipt::Type {
 		Artifact:Artifact.to_string(),
 
@@ -29,7 +28,6 @@ pub(crate) fn Fn(Root:&Path, Identity:&str) {
 use std::path::{Path, PathBuf};
 
 use Identity::{Digest, Profile};
-
 use LibraryMaintain::Knowledge::{
 	Database,
 	Export,
@@ -38,7 +36,6 @@ use LibraryMaintain::Knowledge::{
 	Record,
 	Scope,
 };
-
 use Tabular::Storage::Table;
 
 use crate::{

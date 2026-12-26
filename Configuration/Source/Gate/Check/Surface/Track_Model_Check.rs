@@ -15,7 +15,6 @@
 /// documented `TrackModel.md` header and the shared
 /// `Eliminate::Stage::Emit::Form::Fn` form stage.
 pub fn Fn() -> Result<(), String> {
-
 	let LandRoot =
 		crate::Runtime::Root::Fn::Fn().map_err(|Each| Each.to_string())?;
 
@@ -47,7 +46,6 @@ pub fn Fn() -> Result<(), String> {
 			 the fresh Track derivation ({} committed bytes, {} fresh bytes); \
 			 run `Maintain Build Mountain`",
 				Actual.len(),
-
 				Fresh.len()
 			))
 		},

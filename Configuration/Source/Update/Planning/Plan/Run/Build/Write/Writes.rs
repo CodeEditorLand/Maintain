@@ -12,7 +12,6 @@ pub(crate) fn Fn(
 
 	Out:&mut Struct,
 ) {
-
 	let Rewrite = Resolved.Mode == Mode::Enum::Latest;
 
 	crate::Update::Planning::Plan::Run::Build::Write::CargoSide::Fn(
@@ -27,7 +26,6 @@ pub(crate) fn Fn(
 		Out.Notes.push(Note::Struct {
 			Text:concat!(
 				"mode defined: npm is untouched - ",
-
 				"`--mode latest` is the only path to a rewrite"
 			)
 			.to_string(),
@@ -38,7 +36,6 @@ pub(crate) fn Fn(
 
 	for Target in crate::Update::Planning::Plan::Run::Build::Util::Of::Fn(
 		Targets,
-
 		Kind::Enum::NPM,
 	) {
 		crate::Update::Planning::Plan::Run::Build::Manifest::Ecosystem::NPMWrites::Fn(Resolved, Target, Out);

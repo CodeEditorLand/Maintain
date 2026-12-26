@@ -16,7 +16,6 @@
 /// One channel relay.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct Struct {
-
 	/// The Tauri event channel.
 	pub Source:String,
 

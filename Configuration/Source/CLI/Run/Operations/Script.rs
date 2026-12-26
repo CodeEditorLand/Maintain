@@ -25,22 +25,15 @@ pub fn Fn(
 
 	DryRun:bool,
 ) -> Type<()> {
-
 	let LandRoot = Root::Fn::Fn()?;
 
 	crate::Script::Command::Run::Fn(
 		&LandRoot,
-
 		Operation,
-
 		Action,
-
 		Name.as_deref(),
-
 		Event.as_deref(),
-
 		&Property,
-
 		DryRun,
 	)
 }

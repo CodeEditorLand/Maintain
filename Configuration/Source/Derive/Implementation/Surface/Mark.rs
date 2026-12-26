@@ -13,7 +13,6 @@
 /// Mark every row whose path or manual-tile evidence is inside an active
 /// change scope.
 pub(crate) fn Fn(Rows:&mut [Row], InFlight:&[Flight]) {
-
 	for Row in Rows {
 		for Each in InFlight {
 			let Hit = Each.Scope.iter().any(|Scope| {
@@ -25,7 +24,6 @@ pub(crate) fn Fn(Rows:&mut [Row], InFlight:&[Flight]) {
 
 				if Row.Path == Scope
 					|| Row.Path.starts_with(&format!("{Scope}/"))
-
 				{
 					return true;
 				}

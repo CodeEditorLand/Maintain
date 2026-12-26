@@ -36,7 +36,6 @@ pub mod Schema;
 /// One artefact, as its producer declared it.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct Type {
-
 	/// The record schema this module writes.
 	pub Schema:String,
 

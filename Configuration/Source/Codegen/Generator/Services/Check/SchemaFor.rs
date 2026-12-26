@@ -16,7 +16,6 @@ pub fn Fn<'Each>(
 
 	Schemas:&'Each [Store::Contract::Schema::Type],
 ) -> Result<&'Each Store::Contract::Schema::Type, String> {
-
 	if Fact.Table != "schemas" {
 		return Err(format!("fact {} is not a schema row", Fact.ID));
 	}

@@ -19,7 +19,6 @@ pub fn Fn(
 
 	Path:&str,
 ) -> Result<Vec<crate::Derive::Discard::Project::Record::Struct>, Vec<String>> {
-
 	let Source = M!(Take_Ok(syn::parse_file(Text), Each, Each, {
 		return Err(vec![format!("{Path}: {Each}")]);
 	}));

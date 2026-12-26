@@ -19,7 +19,6 @@ pub(crate) fn Fn(
 
 	Patterns:&Patterns,
 ) -> Option<String> {
-
 	let Calls = Find_Calls(Expr, &Patterns.Format);
 
 	let Call = Calls.first()?;
@@ -39,9 +38,7 @@ pub(crate) fn Fn(
 
 		Out = Out.replacen(
 			"{}",
-
 			&Resolve_Prefix(Arg, Text, Before, Patterns)?,
-
 			1,
 		);
 	}

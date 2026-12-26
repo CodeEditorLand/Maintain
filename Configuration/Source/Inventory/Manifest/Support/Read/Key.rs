@@ -11,7 +11,6 @@
 
 /// One string value under one table of a document.
 pub fn Fn(Document:&DocumentMut, Section:&str, Name:&str) -> Option<String> {
-
 	let Table = crate::Inventory::Manifest::Support::Read::Found::Fn(
 		Document, Section,
 	)?;

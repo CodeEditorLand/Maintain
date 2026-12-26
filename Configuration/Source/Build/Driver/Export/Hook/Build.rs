@@ -8,7 +8,6 @@
 /// server tree `compile`/`stage` already produced, so the hook resolves the
 /// `Rest/Tree` junction instead of calling `Execute`.
 pub(crate) fn Fn(Context:&Context) -> Result<Outcome, String> {
-
 	if Context.Profile == "web-browser" {
 		let Variant = Context
 			.Environment
@@ -48,7 +47,6 @@ pub(crate) fn Fn(Context:&Context) -> Result<Outcome, String> {
 		if One.State != Store::Runtime::Junction::State::Enum::Closed {
 			return Err(format!(
 				"Rest/Tree not closed after compile: {}",
-
 				One.Sentence()
 			));
 		}
@@ -66,11 +64,8 @@ pub(crate) fn Fn(Context:&Context) -> Result<Outcome, String> {
 
 	crate::Build::Driver::CLI::Stage::Execute::Fn(
 		&Context.Profile,
-
 		&Context.Config,
-
 		&Context.Environment,
-
 		&Context.BuildArgs,
 	)
 	.map_err(|Cause| Cause.to_string())?;
@@ -86,7 +81,6 @@ pub(crate) fn Fn(Context:&Context) -> Result<Outcome, String> {
 
 		Digest:Projective::File::Digest_Of::Fn(&format!(
 			"build|{}|{}",
-
 			Context.Profile, NodeEnv
 		)),
 
@@ -134,5 +128,4 @@ use crate::Build::Driver::{
 	},
 	Procedure::{Handler::Type as Handler, Outcome::Struct as Outcome},
 };
-
 use self::Fn as Build;

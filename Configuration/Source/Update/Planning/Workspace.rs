@@ -24,7 +24,6 @@ pub mod Header;
 
 /// Report whether the manifest at `At` owns a Cargo workspace.
 pub fn Fn(At:&Path) -> bool {
-
 	let Text = M!(Take_Ok_Or(fs::read_to_string(At), Text, _, return false));
 
 	Text.lines().any(|Line| Line.trim() == Header::Const)

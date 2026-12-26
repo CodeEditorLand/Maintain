@@ -4,10 +4,8 @@
 /// methods for a trait contract.
 #[test]
 fn Fn() {
-
 	let Root = std::env::temp_dir().join(format!(
 		"maintain-substitute-lower-trait-{}",
-
 		std::process::id()
 	));
 
@@ -18,7 +16,6 @@ fn Fn() {
 
 	std::fs::write(
 		Root.join("Target/Substitute/Contract.rs"),
-
 		"// generated\n\npub trait ILoggerService {\n	fn \
 	                createLogger(&self); // createLogger(...)\n	fn \
 	                getLogger(&self); // getLogger(...)\n}\n",
@@ -60,5 +57,4 @@ fn Fn() {
 use std::path::PathBuf;
 
 use bbtree::unsync::BBTreeMap;
-
 use LibraryMaintain::Build::Driver::Substitute;

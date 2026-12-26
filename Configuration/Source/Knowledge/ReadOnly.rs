@@ -32,6 +32,5 @@ pub mod Read;
 
 /// One open knowledge database, without the right to write.
 pub struct Type {
-
 	Inner:redb::ReadOnlyDatabase,
 }

@@ -3,7 +3,6 @@
 /// IPC expectations for the harness activity check.
 #[derive(Debug, Serialize)]
 pub(crate) struct Struct<'a> {
-
 	/// DEV:IPC done names allowed to log `ok=false`.
 	pub(super) AllowNoop:&'a [String],
 }
@@ -25,5 +24,4 @@ use crate::{
 	},
 	Runtime::Error::{Enum, Result::Type},
 };
-
 use self::Struct as IPC;

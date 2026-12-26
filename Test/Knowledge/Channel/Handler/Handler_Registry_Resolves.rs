@@ -4,7 +4,6 @@
 /// the wire the registry records.
 #[test]
 fn Fn() {
-
 	let Root = PathBuf::from(env!("CARGO_MANIFEST_DIR"));
 
 	let Vocabulary = std::fs::read_to_string(
@@ -29,9 +28,7 @@ fn Fn() {
 
 	assert_eq!(
 		Value["Total"].as_u64(),
-
 		Some(287),
-
 		"the handler registry Total pin changed"
 	);
 
@@ -54,23 +51,17 @@ fn Fn() {
 
 		match HandlerExtract::Read::Join::Fn(
 			"pub async fn Fn() {}\n",
-
 			&Path,
-
 			&Wires,
 		) {
 			Ok(Found)
-
 				if Found.first().map(|Each| Each.WireName.as_str())
-
 					== Row["WireName"].as_str() => {},
 
 			Ok(Found) => {
 				Unresolved.push(format!(
 					"{Module}: got {:?}, expected {:?}",
-
 					Found.first().map(|Each| Each.WireName.as_str()),
-
 					Row["WireName"].as_str()
 				))
 			},
@@ -83,9 +74,7 @@ fn Fn() {
 
 	assert!(
 		Unresolved.is_empty(),
-
 		"{} handler registry rows do not resolve to their wire: {Unresolved:?}",
-
 		Unresolved.len()
 	);
 }

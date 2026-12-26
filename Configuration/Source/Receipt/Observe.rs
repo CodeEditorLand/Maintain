@@ -35,7 +35,6 @@ pub fn Fn(
 
 	Facts:&Path,
 ) -> Result<Type::Struct, Fault::Enum> {
-
 	let Facts = crate::Resolve::Load::Fn(Facts)
 		.map_err(|Each| Fault::Enum::Tree(format!("{Each}")))?;
 
@@ -85,7 +84,6 @@ pub fn Fn(
 use std::path::Path;
 
 use rayon::prelude::*;
-
 use Identity::Digest;
 
 use super::{Fault, Observed, Schema, Type};

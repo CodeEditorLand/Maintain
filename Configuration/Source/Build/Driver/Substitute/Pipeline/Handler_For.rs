@@ -3,7 +3,6 @@
 /// Resolve one substitution hook to its handler, or `None` when the hook is
 /// not one of the six non-retire hooks the runner wires.
 pub fn Fn(Hook:&str) -> Option<Handler<Context>> {
-
 	match Hook {
 		"resolve" => Some(Resolve as Handler<Context>),
 
@@ -51,5 +50,4 @@ use crate::Build::Driver::{
 		},
 	},
 };
-
 use self::Fn as Handler_For;

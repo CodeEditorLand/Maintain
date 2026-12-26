@@ -16,7 +16,6 @@ pub(crate) fn Fn(
 
 	DryRun:bool,
 ) -> Type<()> {
-
 	let At = PathBuf::from(M!(std::env::var("HOME") |> Default))
 		.join("Desktop")
 		.join(AppName);
@@ -43,15 +42,10 @@ pub(crate) fn Fn(
 
 	match crate::Script::Release::Sign::Verify::Sign::Fn(
 		LandRoot,
-
 		Entitlements,
-
 		&At,
-
 		Identity,
-
 		HardenedRuntime,
-
 		DryRun,
 	) {
 		Ok(()) => {},

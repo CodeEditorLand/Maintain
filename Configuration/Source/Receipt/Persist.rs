@@ -15,10 +15,8 @@ pub(in crate::Receipt) fn Fn(
 
 	Receipt:&Type::Struct,
 ) -> Result<Type::Struct, Fault::Enum> {
-
 	std::fs::write(
 		Path,
-
 		serde_json::to_string_pretty(Receipt)
 			.map_err(|Each| Fault::Enum::Write(format!("{Each}")))?
 			+ "\n",

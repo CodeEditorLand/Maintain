@@ -2,6 +2,5 @@
 
 /// Build and tool directories no walk enters.
 pub fn Fn(Name:&str) -> bool {
-
 	matches!(Name, "Target" | "target" | "node_modules" | ".git")
 }

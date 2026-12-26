@@ -25,7 +25,6 @@ pub mod Text;
 /// One ownership scope of a knowledge database.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
 pub enum Enum {
-
 	/// The global knowledge Maintain owns.
 	Map,
 

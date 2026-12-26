@@ -7,7 +7,6 @@
 /// Returns `Enum::Manifest` for an unterminated section, a line outside a
 /// section, or a line that is not a `key = value` pair.
 pub(crate) fn Fn(Text:&str) -> Type<super::super::Model::Document::Struct> {
-
 	let mut Out = super::super::Model::Document::Struct {
 		Prelude:Vec::new(),
 
@@ -39,7 +38,6 @@ pub(crate) fn Fn(Text:&str) -> Type<super::super::Model::Document::Struct> {
 					None => {
 						return Err(Enum::Manifest(format!(
 							"gitmodules: unterminated section '{}'",
-
 							Trimmed
 						)));
 					},
@@ -62,7 +60,6 @@ pub(crate) fn Fn(Text:&str) -> Type<super::super::Model::Document::Struct> {
 		let Current = M!(Let_Some(Out.Sections.last_mut(), Current, {
 			return Err(Enum::Manifest(format!(
 				"gitmodules: '{}' outside a section",
-
 				Trimmed
 			)));
 		}));
@@ -75,7 +72,6 @@ pub(crate) fn Fn(Text:&str) -> Type<super::super::Model::Document::Struct> {
 			None => {
 				return Err(Enum::Manifest(format!(
 					"gitmodules: '{}' is not a key",
-
 					Trimmed
 				)));
 			},
@@ -94,7 +90,6 @@ use std::{
 };
 
 use bbtree::unsync::BBTreeSet;
-
 use Evidential::Record::Word::Enum::Enum as Word;
 
 use crate::Runtime::{

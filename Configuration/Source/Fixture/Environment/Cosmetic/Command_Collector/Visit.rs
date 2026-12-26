@@ -10,7 +10,6 @@
 //!   parent module owns the shared contract.
 
 impl<'a> Visit<'a> for Struct<'a> {
-
 	fn visit_variable_declarator(&mut self, It:&VariableDeclarator<'a>) {
 		if let BindingPattern::BindingIdentifier(Ident) = &It.id {
 			if let Some(Init) = &It.init {
@@ -38,9 +37,7 @@ impl<'a> Visit<'a> for Struct<'a> {
 					let Name = Ident.name.as_str();
 
 					if (Name.contains("COMMAND_ID") || Name.ends_with("_ID"))
-
 						&& self.Looks(&Text)
-
 					{
 						self.Push(&Text, It.span.start);
 					}
@@ -116,9 +113,7 @@ impl<'a> Visit<'a> for Struct<'a> {
 					if let Argument::StringLiteral(One) = Each {
 						if let Some(Text) = One.value.as_str() {
 							if self.Looks(Text)
-
 								|| Text.starts_with('_')
-
 								|| Text == "setContext"
 							{
 								self.Push(Text, It.span.start);
@@ -168,7 +163,6 @@ use oxc_ast::ast::{
 	PropertyKey,
 	VariableDeclarator,
 };
-
 use oxc_ast_visit::{Visit, walk};
 
 use super::Struct;

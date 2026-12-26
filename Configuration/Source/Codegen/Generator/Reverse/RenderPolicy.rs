@@ -26,13 +26,11 @@
 /// carry a `RouteFacts` declaration with an initialiser, or the rendered
 /// section does not round-trip.
 pub fn Fn(Rows:&[Route], Current:&str) -> Type<String> {
-
 	use Syntactic::TypeScript::Model::Value::Enum as Value;
 
 	Syntactic::TypeScript::Machine::Entry::Run::Fn(Current, &{
 		let Eliminated:[(String, Value); 1] = [(
 			"RouteFacts".to_string(),
-
 			Value::Array({
 				let Eliminated:Vec<Value> = Rows
 					.iter()
@@ -40,25 +38,18 @@ pub fn Fn(Rows:&[Route], Current:&str) -> Type<String> {
 						Value::Object(vec![
 							(
 								"Key".to_string(),
-
 								Value::String(Each.Key.clone()),
 							),
-
 							(
 								"Kind".to_string(),
-
 								Value::String(Each.Kind.clone()),
 							),
-
 							(
 								"Shape".to_string(),
-
 								Value::String(Each.Shape.clone()),
 							),
-
 							(
 								"Proxy".to_string(),
-
 								Value::String(Each.Proxy.clone()),
 							),
 						])

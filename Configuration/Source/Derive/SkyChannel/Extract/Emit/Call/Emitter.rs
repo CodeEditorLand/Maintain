@@ -11,9 +11,7 @@
 
 /// Whether one callee identifier is an emitter call.
 pub(crate) fn Fn(Name:&str) -> bool {
-
 	Name.starts_with("Emit")
-
 		|| Name == "emit"
 		|| Name == "emit_str"
 		|| Name == "emit_to"

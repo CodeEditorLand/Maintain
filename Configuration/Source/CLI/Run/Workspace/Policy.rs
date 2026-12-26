@@ -12,7 +12,6 @@
 
 /// Print the resolved policy: mode, scope roots and chain length.
 pub fn Fn() -> Type<()> {
-
 	println!("{}", crate::Policy::Describe::Fn(&crate::Policy::Defaults::Fn()));
 
 	Ok(())

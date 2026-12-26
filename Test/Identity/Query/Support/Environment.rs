@@ -2,7 +2,6 @@
 
 /// The configuration a Cargo build script would state, as the test states it.
 pub(crate) fn Fn(Name:&str) -> Option<String> {
-
 	let Value = match Name {
 		"TARGET" => "aarch64-apple-darwin",
 
@@ -25,10 +24,8 @@ pub(crate) fn Fn(Name:&str) -> Option<String> {
 }
 
 use salsa::Setter;
-
 use LibraryMaintain::{
 	Identity::{Capture, Fingerprint},
 	Query::{Build, Input},
 };
-
 use Store::Inventory::Query::Database;

@@ -19,7 +19,6 @@ pub(crate) fn Fn(
 
 	Watched:&mut usize,
 ) -> Result<(), String> {
-
 	let Filter = Words.get(1).cloned();
 
 	let Rows:Vec<_> = M!(Store::Foundation::Error::Read(&Path) |> Default)
@@ -38,17 +37,11 @@ pub(crate) fn Fn(
 	for Each in &Rows {
 		println!(
 			"  {:<28} {:<14} {:<8} {}  when={} recovery={}",
-
 			Each.ID,
-
 			Each.Boundary,
-
 			Each.Kind,
-
 			Each.Code,
-
 			Each.When,
-
 			Each.Recovery
 		);
 	}

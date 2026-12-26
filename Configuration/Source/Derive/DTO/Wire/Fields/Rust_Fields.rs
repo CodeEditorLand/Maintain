@@ -11,7 +11,6 @@
 
 /// The declared Rust field names of one item.
 pub fn Fn(Item:&Item_Model) -> Vec<String> {
-
 	Item.Fields.iter().map(|Each| Each.Rust_Name.clone()).collect()
 }
 

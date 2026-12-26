@@ -10,7 +10,6 @@
 //!   owns the shared contract.
 
 impl Struct {
-
 	/// Whether one name may be read here.
 	pub(crate) fn Known(&self, Name:&str) -> bool {
 		self.Parameter.contains_key(Name) || self.Local.contains_key(Name)

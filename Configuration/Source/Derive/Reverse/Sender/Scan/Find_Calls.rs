@@ -11,7 +11,6 @@
 
 /// Find calls matching `Pattern` and split their top-level arguments.
 pub(crate) fn Fn(Text:&str, Pattern:&Regex) -> Vec<Call> {
-
 	let mut Out:Vec<Call> = Vec::new();
 
 	for Found in Pattern.find_iter(Text) {

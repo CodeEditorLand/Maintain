@@ -11,7 +11,6 @@ pub(crate) fn Fn(
 
 	Args:&[&str],
 ) -> Result<(), String> {
-
 	let Done = crate::Runtime::Command::Run::Fn(Program, Args, &Context.Root)
 		.map_err(|Cause| {
 		format!("{Setting} but {Program} could not run: {Cause}")
@@ -20,11 +19,8 @@ pub(crate) fn Fn(
 	if Done.Code != 0 {
 		return Err(format!(
 			"{Setting} but `{Program} {}` exited {}: {}",
-
 			Args.join(" "),
-
 			Done.Code,
-
 			Done.Stderr.trim()
 		));
 	}
@@ -70,5 +66,4 @@ use crate::Build::Driver::{
 	},
 	Procedure::{Handler::Type as Handler, Outcome::Struct as Outcome},
 };
-
 use self::Fn as Verify_Command;

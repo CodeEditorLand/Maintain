@@ -45,7 +45,6 @@ pub fn Fn(
 
 	DryRun:bool,
 ) -> Type<()> {
-
 	if DestinationOrg.is_empty() {
 		return Err(Enum::Refused(
 			"transfer: --DestinationOrg is required".to_string(),
@@ -79,13 +78,11 @@ pub fn Fn(
 
 		match crate::Transfer::Repository::Check::View::Fn(
 			LandRoot,
-
 			&Destination,
 		) {
 			true => {
 				Report::Detail(
 					Word::Skip,
-
 					&[Repository, &format!("already in {}", DestinationOrg)],
 				);
 
@@ -100,7 +97,6 @@ pub fn Fn(
 		if DryRun {
 			crate::Transfer::Repository::Check::Plan::Fn(
 				&Source,
-
 				DestinationOrg,
 			);
 
@@ -109,21 +105,14 @@ pub fn Fn(
 
 		let Done = Command::Run::Fn(
 			"gh",
-
 			&[
 				"api",
-
 				"--method",
-
 				"POST",
-
 				&format!("repos/{}/transfer", Source),
-
 				"-f",
-
 				&format!("new_owner={}", DestinationOrg),
 			],
-
 			LandRoot,
 		)?;
 
@@ -137,12 +126,9 @@ pub fn Fn(
 			Code => {
 				Report::Detail(
 					Word::Fail,
-
 					&[
 						Repository,
-
 						&format!("exited {}", Code),
-
 						Done.Stderr.trim(),
 					],
 				);
@@ -152,18 +138,12 @@ pub fn Fn(
 
 	Report::Detail(
 		Word::Done,
-
 		&[
 			"moved",
-
 			&Moved.to_string(),
-
 			"skipped",
-
 			&Skipped.to_string(),
-
 			"missing",
-
 			&Missing.to_string(),
 		],
 	);

@@ -2,7 +2,6 @@
 
 /// Replace the version a member declares, or none when it declares none.
 pub(crate) fn Fn(Document:&mut DocumentMut, Target:&str) -> Option<String> {
-
 	let Package = match Document.as_table_mut().get_mut("package") {
 		Some(Item::Table(Each)) => Each,
 

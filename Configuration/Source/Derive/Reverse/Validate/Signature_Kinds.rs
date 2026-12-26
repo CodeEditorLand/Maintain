@@ -24,7 +24,6 @@ pub(crate) fn Fn(
 
 	Proxies:&[&str],
 ) -> Type<Vec<String>> {
-
 	let mut Kinds:BTreeSet<String> = BTreeSet::new();
 
 	for (Shape, Proxy) in Shapes.iter().zip(Proxies.iter()) {

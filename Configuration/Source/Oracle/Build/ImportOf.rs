@@ -11,7 +11,6 @@
 
 /// One import declaration as a module edge.
 pub(crate) fn Fn(Statement:&ImportDeclaration) -> Import {
-
 	let mut Names:Vec<String> = Vec::new();
 
 	match &Statement.specifiers {

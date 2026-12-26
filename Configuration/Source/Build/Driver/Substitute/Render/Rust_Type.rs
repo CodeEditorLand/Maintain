@@ -2,7 +2,6 @@
 
 /// Map a lowered field type name to its Rust type.
 pub(crate) fn Fn(Name:&str) -> String {
-
 	match Name {
 		"U32" => String::from("u32"),
 
@@ -51,5 +50,4 @@ use crate::Build::Driver::{
 		},
 	},
 };
-
 use self::Fn as Rust_Type;

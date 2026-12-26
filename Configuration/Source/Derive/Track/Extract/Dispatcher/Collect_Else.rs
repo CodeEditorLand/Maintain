@@ -15,7 +15,6 @@ pub(crate) fn Fn(
 
 	Names:&mut Vec<String>,
 ) -> Result<(), Vec<String>> {
-
 	match Expression {
 		Expr::If(Value) => {
 			Collect(Value.then_branch.stmts.as_slice(), Names)?;

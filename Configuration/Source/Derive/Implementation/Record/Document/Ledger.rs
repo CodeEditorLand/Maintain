@@ -12,7 +12,6 @@
 /// The whole implementation-state ledger.
 #[derive(Clone, Serialize)]
 pub struct Struct {
-
 	/// The ledger schema.
 	pub Schema:String,
 

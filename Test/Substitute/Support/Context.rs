@@ -3,7 +3,6 @@
 /// The fixture context handed to the handlers: node and browser/common
 /// consumers for `terminalService@vs/terminal.ts`.
 pub(crate) fn Fn() -> Substitute::Contract::Context::Struct {
-
 	let mut Consumers = BBTreeMap::new();
 
 	Consumers.insert(String::from("node"), 2usize);
@@ -38,5 +37,4 @@ pub(crate) fn Fn() -> Substitute::Contract::Context::Struct {
 use std::path::PathBuf;
 
 use bbtree::unsync::BBTreeMap;
-
 use LibraryMaintain::Build::Driver::Substitute;

@@ -15,7 +15,6 @@
 /// optional, and wraps a `U32` or `Number` value in `Int32Coerce` when the
 /// declared result is `I32`.
 pub(crate) fn Fn(Value:Expression, Scope:&Scope) -> Expression {
-
 	// A value reaching an optional result is promoted exactly as an optional
 	// parameter promotes at the call: TypeScript lets `Range` flow into
 	// `Range | null`, Rust does not.

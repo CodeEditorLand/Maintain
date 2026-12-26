@@ -9,7 +9,6 @@
 pub(crate) fn Fn(
 	Directives:&mut Build,
 ) -> Result<(), Box<dyn std::error::Error>> {
-
 	Directives.Watch(Facts);
 
 	Require_Fact(Path::new(Facts), "Tauri config", File)
@@ -26,7 +25,6 @@ use std::path::{Path, PathBuf};
 use Compositional::Build::Build::Struct as Build;
 
 use self::Fn as EmitTauriConfig;
-
 use crate::Build::Transaction::Mountain::{
 	Fact::TauriConfig::{
 		Facts::Const as Facts,

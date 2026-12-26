@@ -24,7 +24,6 @@ pub fn Fn<'a>(
 
 	Path:&str,
 ) -> Result<&'a syn::ExprArray, Vec<String>> {
-
 	match Expression {
 		syn::Expr::Reference(Value) => {
 			match &*Value.expr {

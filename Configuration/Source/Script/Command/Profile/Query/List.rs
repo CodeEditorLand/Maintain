@@ -2,7 +2,6 @@
 
 /// List every build profile the configuration declares.
 pub(crate) fn Fn(LandRoot:&Path) -> Type<()> {
-
 	let Config = crate::Script::Command::Profile::Source::Load::Fn(LandRoot)?;
 
 	let mut Names:Vec<&String> = Config.Profiles.keys().collect();
@@ -20,11 +19,8 @@ pub(crate) fn Fn(LandRoot:&Path) -> Type<()> {
 
 		println!(
 			"  {:<24} - {} [{}]",
-
 			Name,
-
 			Entry.Description.as_deref().unwrap_or("-"),
-
 			Entry.Workbench.as_deref().unwrap_or("-")
 		);
 	}

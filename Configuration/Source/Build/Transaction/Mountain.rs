@@ -31,7 +31,6 @@
 /// Returns the failing stage's message when any emitter, directive emission or
 /// manifest check fails.
 pub fn Fn(Root:&Path, IsDev:bool) -> Result<(), String> {
-
 	let Original = std::env::current_dir().map_err(|Each| Each.to_string())?;
 
 	let Absolute = match Root.is_absolute() {

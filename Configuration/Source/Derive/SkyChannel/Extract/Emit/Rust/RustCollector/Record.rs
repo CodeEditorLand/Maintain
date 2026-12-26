@@ -11,7 +11,6 @@
 //!   parent module owns the shared contract.
 
 impl Struct<'_> {
-
 	/// Record one call for every concrete `sky://` wire its argument at
 	/// `Index` resolves to.
 	pub(crate) fn Record(
@@ -25,7 +24,6 @@ impl Struct<'_> {
 			.iter()
 			.nth(Index)
 			.and_then(|Each| self.Resolve(Each))
-
 		{
 			Some(Value) => Value,
 

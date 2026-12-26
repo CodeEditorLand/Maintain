@@ -8,7 +8,6 @@ pub(crate) fn Fn<'a>(
 
 	At:&Path,
 ) -> Result<&'a Common::LifecyclePhase::Row::Row, String> {
-
 	Parsed.iter().find(|Each| Each.Name == Symbol).ok_or_else(|| {
 		format!("{}: {Symbol} is not in the lifecyclePhase fact", At.display())
 	})
@@ -19,7 +18,6 @@ use std::path::{Path, PathBuf};
 use Compositional::Build::Build::Struct as Build;
 
 use self::Fn as Find;
-
 use crate::Build::Transaction::Mountain::{
 	Fact::Lifecycle::{
 		EmitLifecycle::Fn as EmitLifecycle,

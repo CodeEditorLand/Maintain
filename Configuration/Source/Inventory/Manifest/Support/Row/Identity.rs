@@ -15,7 +15,6 @@ pub fn Fn(
 
 	Inherited:Option<&str>,
 ) -> Type<crate::Inventory::Row::Struct> {
-
 	let (Name, Version) = match Target.Kind {
 		Kind::Enum::NPM => {
 			crate::Inventory::Manifest::Support::Read::NPM::Fn(&Target.Path)?
@@ -31,7 +30,6 @@ pub fn Fn(
 				crate::Inventory::Manifest::Support::Read::Key::Fn(
 					&Document, "package", "name",
 				),
-
 				crate::Inventory::Manifest::Support::Read::Carried::Fn(
 					&Document, Inherited,
 				),
@@ -48,7 +46,6 @@ pub fn Fn(
 				crate::Inventory::Manifest::Support::Read::Key::Fn(
 					&Document, "project", "name",
 				),
-
 				crate::Inventory::Manifest::Support::Read::Key::Fn(
 					&Document, "project", "version",
 				),

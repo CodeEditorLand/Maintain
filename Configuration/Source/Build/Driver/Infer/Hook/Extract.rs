@@ -2,10 +2,8 @@
 
 /// The `extract` hook: digest the refreshed key space of the fact tables.
 pub(crate) fn Fn(Context:&Context) -> Result<Outcome, String> {
-
 	M!(Guard(
 		Context.Knowledge.is_file(),
-
 		format!("store absent: {}", Context.Knowledge.display())
 	));
 
@@ -16,9 +14,7 @@ pub(crate) fn Fn(Context:&Context) -> Result<Outcome, String> {
 
 		Digest:Projective::File::Digest_Of::Fn(&format!(
 			"extract|{}|{}",
-
 			Context.Profile,
-
 			Keys.len()
 		)),
 
@@ -50,5 +46,4 @@ use crate::Build::Driver::{
 	},
 	Procedure::{Handler::Type as Handler, Outcome::Struct as Outcome},
 };
-
 use self::Fn as Extract;

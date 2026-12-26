@@ -11,7 +11,6 @@
 
 /// Read every module a source exposes.
 pub fn Fn(Source:&dyn Source) -> Corpus {
-
 	let mut Out = Corpus {
 		Demands:Vec::new(),
 

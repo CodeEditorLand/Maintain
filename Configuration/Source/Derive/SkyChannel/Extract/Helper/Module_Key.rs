@@ -13,7 +13,6 @@
 /// The module path a repository-relative source file names: the path after
 /// `Configuration/Source/`, without `.rs`, with `::` separators.
 pub(crate) fn Fn(File:&str) -> Option<String> {
-
 	let Normalized = File.replace('\\', "/");
 
 	let Relative = match Normalized.find("Configuration/Source/") {

@@ -33,11 +33,9 @@ pub fn Fn(
 
 	Schemas:&[Store::Contract::Schema::Type],
 ) -> Result<(), String> {
-
 	if Manifest.Source != Target {
 		return Err(format!(
 			"manifest source `{}` differs from target {Target}",
-
 			Manifest.Source
 		));
 	}
@@ -76,9 +74,7 @@ pub fn Fn(
 							if Fact.Table == "schemas" {
 								super::MemberExists::Fn(
 									super::SchemaFor::Fn(Fact, Schemas)?,
-
 									Member,
-
 									&format!("bag key {}", Key.Name),
 								)?;
 							}
@@ -86,7 +82,6 @@ pub fn Fn(
 					} else if Key.FactMember.is_some() {
 						return Err(format!(
 							"bag key {} names a fact member without a fact row",
-
 							Key.Name
 						));
 					}
@@ -96,7 +91,6 @@ pub fn Fn(
 					if *Count != 1 {
 						return Err(format!(
 							"bag key {Name} appears {Count} times in {}",
-
 							Row.Name
 						));
 					}
@@ -118,9 +112,7 @@ pub fn Fn(
 					if let Some(Name) = &Member.FactMember {
 						super::MemberExists::Fn(
 							Schema,
-
 							Name,
-
 							&format!("interface {}", Row.Name),
 						)?;
 					}
@@ -131,7 +123,6 @@ pub fn Fn(
 				if Row.Fact.is_some() {
 					return Err(format!(
 						"derived row {} must use Derived::From, not Fact",
-
 						Row.Name
 					));
 				}
@@ -143,7 +134,6 @@ pub fn Fn(
 				if Derived.From.is_empty() {
 					return Err(format!(
 						"derived row {} names no source fact",
-
 						Row.Name
 					));
 				}
@@ -165,16 +155,13 @@ pub fn Fn(
 						let Schema = Schema.ok_or_else(|| {
 							format!(
 								"derived row {} names fact member `{Name}` without a schema source",
-
 								Row.Name
 							)
 						})?;
 
 						super::MemberExists::Fn(
 							Schema,
-
 							Name,
-
 							&format!("derived row {}", Row.Name),
 						)?;
 					}
@@ -184,7 +171,6 @@ pub fn Fn(
 			Other => {
 				return Err(format!(
 					"row {} has unknown kind `{Other}`",
-
 					Row.Name
 				));
 			},
@@ -211,5 +197,4 @@ pub fn Fn(
 use std::collections::BTreeMap;
 
 use crate::Codegen::Generator::Services::Record::Manifest::Struct as Manifest;
-
 use super::super::Constants::Target::Const as Target;

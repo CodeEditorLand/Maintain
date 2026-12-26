@@ -3,7 +3,6 @@
 /// Assert exports record both named and default forms.
 #[test]
 fn Fn() {
-
 	let Report = crate::Support::Read::Fn(crate::Config::Fixture::Const);
 
 	assert!(Report.Exports.contains(&"Uri".to_string()));

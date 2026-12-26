@@ -3,10 +3,8 @@
 /// Assert every export hook name resolves to a handler.
 #[test]
 fn Fn() {
-
 	for Hook in [
 		"resolve", "derive", "compile", "stage", "build", "package", "verify",
-
 		"settle",
 	] {
 		assert!(Handler_For(Hook).is_some(), "Handler_For resolves `{Hook}`");

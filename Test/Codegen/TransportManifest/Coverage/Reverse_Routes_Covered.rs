@@ -4,7 +4,6 @@
 /// channel.
 #[test]
 fn Fn() {
-
 	let Model = crate::Support::Model::Fn();
 
 	let Rows = crate::Support::Reverse::Fn();
@@ -16,17 +15,13 @@ fn Fn() {
 
 	assert_eq!(
 		Rows.iter().filter(|Each| Each.Kind == "Notification").count(),
-
 		347,
-
 		"reverse notifications"
 	);
 
 	assert_eq!(
 		Rows.iter().filter(|Each| Each.Kind == "Request").count(),
-
 		341,
-
 		"reverse requests"
 	);
 
@@ -59,7 +54,6 @@ fn Fn() {
 
 				assert!(
 					Channel.Methods.contains(&Row.Key),
-
 					"{ID} not a reverse method"
 				);
 			},
@@ -69,7 +63,6 @@ fn Fn() {
 
 				assert!(
 					Channel.Events.contains(&Row.Key),
-
 					"{ID} not a reverse event"
 				);
 			},
@@ -85,9 +78,7 @@ fn Fn() {
 
 		assert_eq!(
 			Entry.ChannelID.as_ref().map(|Each| Each.AsStr()),
-
 			Some("Reverse"),
-
 			"{ID} channel id"
 		);
 	}
@@ -107,7 +98,6 @@ use Common::{
 		Validate,
 	},
 };
-
 use LibraryMaintain::{
 	Build::Contract::Fact,
 	Codegen::{

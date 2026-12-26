@@ -13,7 +13,6 @@ pub fn Fn(
 
 	Environment:&HashMap<String, String>,
 ) -> Type<Struct> {
-
 	let Lower = Profile.to_ascii_lowercase();
 
 	let Row_Preset = Row.map(|Each| Each.Preset.clone()).unwrap_or_default();
@@ -39,27 +38,21 @@ pub fn Fn(
 	let Release = Production || NodeEnv == "production";
 
 	let Browser_Route = Row_Variant.to_ascii_lowercase().contains("browser")
-
 		|| matches!(
 			Row_Preset.as_str(),
-
 			"ServerBrowser" | "WorkerBrowser" | "GroveWeb"
 		)
-
 		|| Lower.contains("browser")
-
 		|| Lower == "web-browser"
 		|| Lower.ends_with("-web");
 
 	let Electron_Route = Row_Variant.eq_ignore_ascii_case("Electron")
-
 		|| Row_Preset == "Electron"
 		|| Lower.contains("electron");
 
 	let Tauri_Route =
 		matches!(
 			Row_Preset.as_str(),
-
 			"Bundled"
 				| "Embedded"
 				| "IPC"
@@ -75,9 +68,7 @@ pub fn Fn(
 
 	let Default_Mode = match Production
 		|| Lower.contains("bundled")
-
 		|| (NodeEnv == "production" && Row_Boot)
-
 	{
 		true => "bundled",
 
@@ -88,7 +79,6 @@ pub fn Fn(
 		.get("LandBundleMode")
 		.map(|Each| Each.trim())
 		.filter(|Each| !Each.is_empty())
-
 	{
 		Some(Value) => Normalize_Mode(Value)?,
 
@@ -113,7 +103,6 @@ pub fn Fn(
 		.get("LandBundleVariant")
 		.map(|Each| Each.trim())
 		.filter(|Each| !Each.is_empty())
-
 	{
 		Some(Value) => Normalize_Variant(Value)?,
 
@@ -131,7 +120,6 @@ pub fn Fn(
 		 mode={Mode}\nvariant={Variant}\nentry={Entry}\nbase={Base}\n\
 		 shims={}\noverlays={}\nrelease={Release}\n",
 		Shims.join(","),
-
 		Overlays.join(","),
 	);
 
@@ -144,13 +132,11 @@ pub fn Fn(
 
 		BuildID:format!(
 			"{}-{}",
-
 			match Slug.is_empty() {
 				true => "build",
 
 				false => Slug.as_str(),
 			},
-
 			&Digest[..12]
 		),
 
@@ -191,5 +177,4 @@ use crate::{
 	},
 	Runtime::Error::{Enum, Result::Type},
 };
-
 use self::Fn as Resolve;

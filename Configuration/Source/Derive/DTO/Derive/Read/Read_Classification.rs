@@ -15,7 +15,6 @@
 ///
 /// Returns the read or parse error.
 pub fn Fn(LandRoot:&Path) -> Result<Classification, String> {
-
 	let At = LandRoot.join(Classification_Path);
 
 	let Text = std::fs::read_to_string(&At)
@@ -27,9 +26,7 @@ pub fn Fn(LandRoot:&Path) -> Result<Classification, String> {
 	if Manifest.Schema != 1 {
 		return Err(format!(
 			"{}: schema {} is not 1",
-
 			At.display(),
-
 			Manifest.Schema
 		));
 	}

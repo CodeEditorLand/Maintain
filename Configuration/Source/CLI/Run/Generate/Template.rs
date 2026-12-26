@@ -12,13 +12,10 @@
 
 /// Render every Element's exported template into its Markdown index.
 pub fn Fn(DryRun:bool, Check:bool, Out:Option<std::path::PathBuf>) -> Type<()> {
-
 	if Check
 		&& crate::Template::Run::Fn::Fn(
 			&Root::Fn::Fn()?,
-
 			DryRun || Check,
-
 			Out.as_deref(),
 		)? {
 		eprintln!(

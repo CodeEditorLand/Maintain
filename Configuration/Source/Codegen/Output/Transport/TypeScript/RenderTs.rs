@@ -28,7 +28,6 @@
 /// collides, a declaration has no initialiser, the rendered TypeScript does
 /// not round-trip or the type-check gate refuses it.
 pub fn Fn(Model:&Project::Model::Struct) -> Type<String> {
-
 	let Channels:Vec<Value> =
 		Model.Channels.iter().map(super::Row::Channel::Fn).collect();
 
@@ -42,24 +41,17 @@ pub fn Fn(Model:&Project::Model::Struct) -> Type<String> {
 	let mut Patches:Vec<(String, Value)> = vec![
 		(
 			String::from("ENTRY_COUNT"),
-
 			Value::Number(Model.Entries.len() as f64),
 		),
-
 		(
 			String::from("CHANNEL_COUNT"),
-
 			Value::Number(Model.Channels.len() as f64),
 		),
-
 		(
 			String::from("CLASSIFIED_COUNT"),
-
 			Value::Number(Model.Classified.len() as f64),
 		),
-
 		(String::from("CHANNELS"), Value::Array(Channels)),
-
 		(String::from("CLASSIFIED"), Value::Array(Classified)),
 	];
 
@@ -77,7 +69,6 @@ pub fn Fn(Model:&Project::Model::Struct) -> Type<String> {
 
 	let Rendered = Syntactic::TypeScript::Machine::Entry::Run::Fn(
 		super::super::Constants::Template::Const,
-
 		&Patches,
 	)
 	.map_err(Enum::Manifest)?;

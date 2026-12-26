@@ -15,7 +15,6 @@ pub(crate) fn Fn(
 
 	Path:&str,
 ) -> Result<Vec<Swallow::Struct>, Vec<String>> {
-
 	let Rows = crate::Derive::Table::Row::Fn(Expression, Path, "swallow", 3)?;
 
 	let mut Out:Vec<Swallow::Struct> = Vec::new();

@@ -2,7 +2,6 @@
 
 /// The Rest `Product` flavour for a preset's compile set.
 pub(crate) fn Fn(Preset:&Preset) -> String {
-
 	if Preset.Compile.contains("Server") {
 		return "Server".to_string();
 	}
@@ -83,5 +82,4 @@ use crate::{
 	},
 	Runtime::Error::{Enum, Result::Type},
 };
-
 use self::Fn as Rest_Of;

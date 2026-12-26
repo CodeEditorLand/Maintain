@@ -2,7 +2,6 @@
 
 /// Whether a requested value names a known flavor overlay.
 pub(crate) fn Fn(Name:&str) -> bool {
-
 	Name.split(['+', ',']).map(str::trim).filter(|Each| !Each.is_empty()).all(
 		|Each| Flavors.iter().any(|Known| Known.eq_ignore_ascii_case(Each)),
 	)
@@ -45,5 +44,4 @@ use crate::{
 	},
 	Runtime::Error::{Enum, Result::Type},
 };
-
 use self::Fn as Looks_Like_Flavor;

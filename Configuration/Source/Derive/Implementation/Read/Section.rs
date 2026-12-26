@@ -11,7 +11,6 @@
 
 /// One named TypeScript const block up to its closing `];` or `};`.
 pub(crate) fn Fn<'a>(Text:&'a str, Marker:&str) -> Option<&'a str> {
-
 	let Start = Text.find(Marker)?;
 
 	let Rest = &Text[Start..];

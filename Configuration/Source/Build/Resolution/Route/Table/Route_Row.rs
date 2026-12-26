@@ -3,7 +3,6 @@
 /// One profile mapped onto a Route/Variant row.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Struct {
-
 	pub Profile:String,
 
 	pub Preset:String,
@@ -72,5 +71,4 @@ use crate::{
 	},
 	Runtime::Error::{Enum, Result::Type},
 };
-
 use self::Struct as Route_Row;

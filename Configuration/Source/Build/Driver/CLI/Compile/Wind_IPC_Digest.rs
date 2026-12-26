@@ -3,7 +3,6 @@
 /// Digest of Wind's compiled IPC tables: the Rest tree marker keys on it so a
 /// channel-registry change rebuilds the tree.
 pub(crate) fn Fn(Root:&std::path::Path) -> String {
-
 	let mut Hasher = std::collections::hash_map::DefaultHasher::new();
 
 	let IPC = Root.join("Element/Wind/Target/IPC");
@@ -69,5 +68,4 @@ use crate::{
 		Error::{Enum, Result::Type},
 	},
 };
-
 use self::Fn as Wind_IPC_Digest;

@@ -77,9 +77,7 @@ pub mod Served {
 
 			Remote.connect_auth(
 				git2::Direction::Fetch,
-
 				Some(crate::Repository::RemoteAccess::Auth::Credentials::Fn()),
-
 				None,
 			)?;
 
@@ -92,9 +90,7 @@ pub mod Served {
 			Err(Cause) if Cause.class() == git2::ErrorClass::Ssh => {
 				let Done = crate::Runtime::Command::Run::Fn(
 					"git",
-
 					&["ls-remote", URL],
-
 					Handle.workdir().unwrap_or_else(|| Handle.path()),
 				)
 				.map_err(|Each| Each.to_string())?;
@@ -124,7 +120,6 @@ pub mod Link;
 /// Returns `Enum::Git` when the scope or a submodule list cannot be read, or
 /// when an index cannot be read, written or updated.
 pub fn Fn(Root:&Path, Whole:bool, DryRun:bool) -> Type<()> {
-
 	// Each repository in the scope writes only its own index; the sort below
 	// decides the order.
 	let mut Tree = crate::Repository::Read::Locate::Scope::Fn(Root, Whole)?;
@@ -153,11 +148,8 @@ pub fn Fn(Root:&Path, Whole:bool, DryRun:bool) -> Type<()> {
 	for Each in &Tree {
 		let Handle = M!(Take_Ok_Or(
 			git2::Repository::open(&Each.Path),
-
 			Found,
-
 			_,
-
 			continue
 		));
 
@@ -186,7 +178,6 @@ pub fn Fn(Root:&Path, Whole:bool, DryRun:bool) -> Type<()> {
 				.head()
 				.ok()
 				.and_then(|Each| Each.peel_to_commit().ok())
-
 			{
 				Some(Found) => Found.id(),
 
@@ -212,17 +203,13 @@ pub fn Fn(Root:&Path, Whole:bool, DryRun:bool) -> Type<()> {
 				.or_else(|| {
 					Some(Sub.URL.clone()).filter(|Each| !Each.is_empty())
 				}),
-
 				URL,
-
 				{
 					Skipped += 1;
 
 					Report::Warn(
 						&At.display().to_string(),
-
 						Word::Submodule,
-
 						"no remote to verify the commit against",
 					);
 
@@ -235,15 +222,11 @@ pub fn Fn(Root:&Path, Whole:bool, DryRun:bool) -> Type<()> {
 
 				Report::Detail(
 					Word::Submodule,
-
 					&[
 						&Each.Name,
-
 						&Sub.Path.display().to_string(),
-
 						&format!(
 							"would pin {}",
-
 							crate::Repository::Read::Walk::Short::Fn(Head)
 						),
 					],
@@ -258,14 +241,10 @@ pub fn Fn(Root:&Path, Whole:bool, DryRun:bool) -> Type<()> {
 
 					Report::Warn(
 						&At.display().to_string(),
-
 						Word::Submodule,
-
 						&format!(
 							"{} is not on {} - push it first",
-
 							crate::Repository::Read::Walk::Short::Fn(Head),
-
 							URL
 						),
 					);
@@ -278,14 +257,10 @@ pub fn Fn(Root:&Path, Whole:bool, DryRun:bool) -> Type<()> {
 
 					Report::Warn(
 						&At.display().to_string(),
-
 						Word::Submodule,
-
 						&format!(
 							"cannot verify {}: {}",
-
 							crate::Repository::Read::Walk::Short::Fn(Head),
-
 							Why
 						),
 					);
@@ -330,18 +305,13 @@ pub fn Fn(Root:&Path, Whole:bool, DryRun:bool) -> Type<()> {
 
 			Report::Detail(
 				Word::Submodule,
-
 				&[
 					&Each.Name,
-
 					&Sub.Path.display().to_string(),
-
 					&format!(
 						"pinned {} -> {}",
-
 						Old.map(crate::Repository::Read::Walk::Short::Fn)
 							.unwrap_or_else(|| "unset".to_string()),
-
 						crate::Repository::Read::Walk::Short::Fn(Head)
 					),
 				],
@@ -355,26 +325,16 @@ pub fn Fn(Root:&Path, Whole:bool, DryRun:bool) -> Type<()> {
 
 	Report::Detail(
 		Word::Done,
-
 		&[
 			&Pinned.to_string(),
-
 			crate::Runtime::Report::Phase::Fn(DryRun, "to pin", "pinned"),
-
 			&Already.to_string(),
-
 			"already",
-
 			&Unpushed.to_string(),
-
 			"not on the remote",
-
 			&Unverified.to_string(),
-
 			"unverified",
-
 			&Skipped.to_string(),
-
 			"skipped",
 		],
 	);

@@ -8,11 +8,9 @@
 /// resolved, a producer has no declared command, a command cannot start, or a
 /// producer exits non-zero.
 pub fn Fn(Store:&Path, Cap:u32) -> Result<super::Outcome::Struct, String> {
-
 	if !Store.is_file() {
 		return Err(format!(
 			"dispatch: store {} does not exist",
-
 			Store.display()
 		));
 	}
@@ -39,7 +37,6 @@ pub fn Fn(Store:&Path, Cap:u32) -> Result<super::Outcome::Struct, String> {
 		for Each in &Claims {
 			if Store::Runtime::Poll::Fn(
 				Store,
-
 				&[Store::Runtime::Poll::Need::Struct {
 					From:&Each.From,
 
@@ -83,7 +80,6 @@ pub fn Fn(Store:&Path, Cap:u32) -> Result<super::Outcome::Struct, String> {
 			if crate::Runtime::Shell::Resolve::Present::Fn() {
 				Child.env(
 					"PATH",
-
 					crate::Runtime::Shell::Environment::Path::Fn(&[]),
 				);
 			}
@@ -98,7 +94,6 @@ pub fn Fn(Store:&Path, Cap:u32) -> Result<super::Outcome::Struct, String> {
 			if !Status.success() {
 				return Err(format!(
 					"dispatch: `{Producer}` build (`{Command}`) exited {}",
-
 					Status
 				));
 			}

@@ -19,14 +19,12 @@ pub fn Fn(
 
 	Route:bool,
 ) -> Type<()> {
-
 	let Resolved =
 		crate::Configuration::Profile::CLI::Merge::Alias::Fn(Name, Config);
 
 	let Entry = M!(Take_Some_Or(Config.Profiles.get(&Resolved), Found, {
 		return Err(Enum::Refused(format!(
 			"Profile '{}' not found.",
-
 			Resolved
 		)));
 	}));
@@ -48,7 +46,6 @@ pub fn Fn(
 			Some(Row) => {
 				println!(
 					"Route: {}\n",
-
 					crate::Build::Resolution::Route::Output::Summary::Fn(&Row)
 				)
 			},
@@ -95,13 +92,11 @@ pub fn Fn(
 			for (Feature, Enabled) in Features {
 				println!(
 					"{Indent}{} {}",
-
 					(match *Enabled {
 						true => "[X]",
 
 						false => "[ ]",
 					}),
-
 					Feature
 				);
 			}

@@ -13,7 +13,6 @@
 /// One observed file.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct Struct {
-
 	/// The tree-relative path; the persisted receipt key keeps the `Id`
 	/// spelling.
 	#[serde(rename = "Id")]

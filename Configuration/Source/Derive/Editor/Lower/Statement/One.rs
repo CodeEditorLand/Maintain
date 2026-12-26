@@ -20,7 +20,6 @@ pub fn Fn(
 
 	Scope:&mut Scope,
 ) -> Result<Vec<Instruction>, Refusal> {
-
 	match Node {
 		ast::Statement::ReturnStatement(Return) => {
 			let Value = match &Return.argument {

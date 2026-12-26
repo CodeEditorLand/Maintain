@@ -2,120 +2,70 @@
 
 #[test]
 fn Fn() {
-
 	let Root = crate::Support::LandRoot::Fn();
 
 	for (Profile, Preset, Route, Variant, Pack, Boot, Rest) in [
 		("debug-server", "Server", "R2", "Mountain", "", false, "Server"),
-
 		("debug-sidecar", "Sidecar", "R3", "Mountain", "", false, "Static"),
-
 		("debug-static", "Static", "R4", "Mountain", "", false, "Static"),
-
 		(
 			"debug-ipc",
-
 			"IPC",
-
 			"R5",
-
 			"Bundled/Workbench",
-
 			"workbench",
-
 			true,
-
 			"IPC",
 		),
-
 		(
 			"debug-embedded",
-
 			"Embedded",
-
 			"R30",
-
 			"Bundled/Workbench",
-
 			"workbench",
-
 			true,
-
 			"Static",
 		),
-
 		(
 			"debug-minimal",
-
 			"Minimal",
-
 			"R31",
-
 			"Bundled/Workbench",
-
 			"workbench",
-
 			true,
-
 			"Static",
 		),
-
 		(
 			"debug-headless",
-
 			"Headless",
-
 			"R33",
-
 			"Node",
-
 			"",
-
 			false,
-
 			"ExtensionHost",
 		),
-
 		("debug-remote", "Remote", "R12", "Mountain", "", false, "Static"),
-
 		("debug-worker", "Worker", "R10", "Mountain", "", false, "Static"),
-
 		("debug-electron", "Electron", "R7", "Electron", "", false, "Desktop"),
-
 		(
 			"debug-browser-bundled",
-
 			"WorkerBrowser",
-
 			"R23",
-
 			"Bundled/Browser",
-
 			"browser",
-
 			true,
-
 			"Static",
 		),
-
 		(
 			"debug-bundled-all",
-
 			"Bundled",
-
 			"R14",
-
 			"Bundled/Workbench",
-
 			"electron browser sessions workbench",
-
 			true,
-
 			"Static",
 		),
-
 		("web-browser", "ServerBrowser", "R1", "Browser", "", false, "Server"),
-
 		("debug-mountain", "Sidecar", "R3", "Mountain", "", false, "Static"),
 	] {
 		let Row = For_Profile(&Root, Profile)
@@ -141,7 +91,6 @@ fn Fn() {
 		{
 			assert!(
 				Pairs.iter().any(|(Name, _)| *Name == Key),
-
 				"{Profile} env carries {Key}"
 			);
 		}

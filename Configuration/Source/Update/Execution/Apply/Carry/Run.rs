@@ -12,7 +12,6 @@ pub(crate) fn Fn(
 
 	Out:&mut Outcome::Struct,
 ) -> Type<bool> {
-
 	let Borrowed:Vec<&str> = Args.iter().map(|Each| Each.as_str()).collect();
 
 	let Done = crate::Runtime::Command::Run::Fn(Program, &Borrowed, Cwd)?;

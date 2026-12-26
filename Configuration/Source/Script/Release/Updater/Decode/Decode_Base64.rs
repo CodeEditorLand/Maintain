@@ -2,7 +2,6 @@
 
 /// Decode standard base64 (whitespace ignored); `None` for malformed input.
 pub(crate) fn Fn(Text:&str) -> Option<Vec<u8>> {
-
 	let Cleaned:Vec<u8> =
 		Text.bytes().filter(|Each| !Each.is_ascii_whitespace()).collect();
 

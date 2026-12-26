@@ -11,7 +11,6 @@
 
 /// Read and parse one Rust file.
 pub(crate) fn Fn(Path:&Path) -> Result<File, Vec<String>> {
-
 	Hosted::Code::Parse::Fn(Path)
 }
 

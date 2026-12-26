@@ -3,7 +3,6 @@
 /// Show a route profile the configuration does not declare: its preset row and
 /// the env pairs the build receives.
 pub(crate) fn Fn(Name:&str, Cause:&Enum) -> Type<()> {
-
 	let LandRoot = crate::Runtime::Root::Fn::Fn()?;
 
 	let Some(Row) = crate::Build::Resolution::Route::Profile::For_Profile::Fn(
@@ -19,7 +18,6 @@ pub(crate) fn Fn(Name:&str, Cause:&Enum) -> Type<()> {
 
 	println!(
 		"Description: Route profile for preset {} (single Route record)",
-
 		Row.Preset
 	);
 
@@ -27,7 +25,6 @@ pub(crate) fn Fn(Name:&str, Cause:&Enum) -> Type<()> {
 
 	println!(
 		"  {}",
-
 		crate::Build::Resolution::Route::Output::Summary::Fn(&Row)
 	);
 
@@ -35,7 +32,6 @@ pub(crate) fn Fn(Name:&str, Cause:&Enum) -> Type<()> {
 
 	for (Key, Value) in
 		crate::Build::Resolution::Route::Output::Env_Pairs::Fn(&Row)
-
 	{
 		println!("  {Key} = {Value}");
 	}
@@ -87,5 +83,4 @@ use crate::{
 		Error::{Enum, Result::Type},
 	},
 };
-
 use self::Fn as Route_Show;

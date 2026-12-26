@@ -32,7 +32,6 @@ pub mod Write;
 ///
 /// Returns `Enum::Manifest` carrying the path when the file cannot be read.
 pub fn Fn(At:&Path) -> Type<Option<File::Struct>> {
-
 	let Text = fs::read_to_string(At).map_err(|Cause| {
 		Enum::Manifest(format!("{}: {}", At.display(), Cause))
 	})?;

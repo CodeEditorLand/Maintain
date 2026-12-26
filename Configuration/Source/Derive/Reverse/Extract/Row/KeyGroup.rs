@@ -12,7 +12,6 @@
 /// One `RouteKeyGroups` entry: a reason and the keys it allowlists.
 #[derive(serde::Deserialize)]
 pub(crate) struct Struct {
-
 	pub(crate) Reason:String,
 
 	pub(crate) Keys:Vec<String>,

@@ -12,14 +12,11 @@
 
 /// Collect command fact rows from one module's text with OXC.
 pub fn Fn(Text:&str) -> Vec<(String, Option<u32>)> {
-
 	let Allocator = Allocator::default();
 
 	let Parsed = Syntactic::TypeScript::Parse::Fn::Fn(
 		&Allocator,
-
 		Text,
-
 		SourceType::ts(),
 	);
 
@@ -36,11 +33,8 @@ pub fn Fn(Text:&str) -> Vec<(String, Option<u32>)> {
 }
 
 use bbtree::unsync::BBTreeMap;
-
 use oxc_allocator::Allocator;
-
 use oxc_ast_visit::Visit;
-
 use oxc_span::SourceType;
 
 use super::Command_Collector::Struct as Command_Collector;

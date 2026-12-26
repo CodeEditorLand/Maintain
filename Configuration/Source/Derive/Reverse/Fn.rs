@@ -17,13 +17,11 @@
 /// parsed, when a fact table is empty, when a route key has no derivable
 /// target or kind, or when a validation fails.
 pub fn Fn(LandRoot:&Path) -> Type<Vec<Route::Struct::Struct>> {
-
 	let PolicyFile = LandRoot.join(PolicyPath);
 
 	let Text = std::fs::read_to_string(&PolicyFile).map_err(|Why| {
 		Enum::Manifest(format!(
 			"reverse: cannot read `{}`: {Why}",
-
 			PolicyFile.display()
 		))
 	})?;
@@ -36,9 +34,7 @@ pub fn Fn(LandRoot:&Path) -> Type<Vec<Route::Struct::Struct>> {
 
 	let Proxies = crate::Build::Contract::Fact::Read::Fn(
 		&Knowledge,
-
 		ProxiesName,
-
 		Store::Contract::Proxy::Read,
 	)
 	.map_err(Enum::Manifest)?;
@@ -51,9 +47,7 @@ pub fn Fn(LandRoot:&Path) -> Type<Vec<Route::Struct::Struct>> {
 
 	let Schemas = crate::Build::Contract::Fact::Read::Fn(
 		&Knowledge,
-
 		SchemasName,
-
 		Store::Contract::Schema::Read,
 	)
 	.map_err(Enum::Manifest)?;
@@ -149,9 +143,7 @@ pub fn Fn(LandRoot:&Path) -> Type<Vec<Route::Struct::Struct>> {
 		if Shapes.len() != Proxies.len() {
 			return Err(Enum::Manifest(format!(
 				"reverse: `{Key}` has {} shapes and {} proxies",
-
 				Shapes.len(),
-
 				Proxies.len()
 			)));
 		}
@@ -171,7 +163,6 @@ pub fn Fn(LandRoot:&Path) -> Type<Vec<Route::Struct::Struct>> {
 					.get(*One)
 					.map(|Each| Each.contains_key(*Method))
 					.unwrap_or(false)
-
 				{
 					return Err(Enum::Manifest(format!(
 						"reverse: `{Key}` method `{Method}` is not declared on `{One}`"

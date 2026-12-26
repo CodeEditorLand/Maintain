@@ -2,7 +2,6 @@
 
 /// One generated `SkyChannels.ts` row.
 pub(crate) struct Struct {
-
 	/// The `sky://` channel wire.
 	pub(crate) Name:String,
 

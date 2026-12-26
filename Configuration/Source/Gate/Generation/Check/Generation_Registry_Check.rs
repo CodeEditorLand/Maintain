@@ -14,7 +14,6 @@
 /// an existing source, no stale row, one producer per output and owner roots
 /// spelled through `Common::Surface::Path`.
 pub fn Fn() -> Result<(), String> {
-
 	crate::Gate::Generation::At::Generation_Registry_Check_At::Fn(
 		&crate::Gate::Generation::Discover::Generation_Root::Fn()?,
 	)

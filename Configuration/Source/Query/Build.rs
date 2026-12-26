@@ -25,6 +25,5 @@ pub fn Fn(
 
 	Input:super::Input::Struct,
 ) -> Identity::Digest::Type {
-
 	Identity::Fingerprint::Fn(Input.Record(Database))
 }

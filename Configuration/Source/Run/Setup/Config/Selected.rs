@@ -1,7 +1,6 @@
 //! # Run::Setup::Config::Selected: the workbench the explicit flag names
 
 impl Struct {
-
 	/// The workbench the explicit flag names, or the first one enabled.
 	pub fn Selected(&self) -> Option<String> {
 		match self.Workbench.clone() {
@@ -20,7 +19,6 @@ impl Struct {
 				.get(*Name)
 				.map(|Value| Value == "true")
 				.unwrap_or(false)
-
 			{
 				true => {
 					return Some((*Name).to_string());

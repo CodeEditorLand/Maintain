@@ -16,7 +16,6 @@ pub(in crate::Query::Exchange) fn Fn(
 
 	Consumer:&Context,
 ) -> bool {
-
 	Producer.Profile == Consumer.Profile
 		&& Producer.Features == Consumer.Features
 }

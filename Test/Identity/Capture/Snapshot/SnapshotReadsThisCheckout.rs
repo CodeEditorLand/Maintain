@@ -3,7 +3,6 @@
 /// Assert the snapshot of this package is read without error.
 #[test]
 fn Fn() {
-
 	match Snapshot::Read::Fn(&crate::Support::InventoryOf::Fn()) {
 		Ok(_) => {},
 

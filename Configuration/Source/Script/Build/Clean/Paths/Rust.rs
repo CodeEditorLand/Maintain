@@ -3,9 +3,7 @@
 /// The Rust generated trees the clean step recreates.
 pub(crate) const Const:[&str; 3] = [
 	"Element/Mountain/Configuration/Source/IPC/Generated",
-
 	"Element/Air/Configuration/Source/Vine/Generated",
-
 	"Element/Grove/Configuration/Source/Protocol/Generated",
 ];
 

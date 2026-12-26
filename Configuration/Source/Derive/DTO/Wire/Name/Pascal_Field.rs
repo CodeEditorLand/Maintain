@@ -11,7 +11,6 @@
 
 /// The serde `PascalCase` field rule.
 pub(crate) fn Fn(Text:&str) -> String {
-
 	let mut Out = String::new();
 
 	let mut Capitalize = true;

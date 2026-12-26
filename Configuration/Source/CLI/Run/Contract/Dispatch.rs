@@ -43,7 +43,6 @@
 /// Returns `Runtime::Error::Enum` from the selected context, a missing
 /// required flag, or a refused gate, replay or digest check.
 pub fn Fn(Verb:Option<Enum>) -> Type<()> {
-
 	match Verb {
 		Some(Enum::Explore { Store }) => Explore::Fn(Store),
 
@@ -232,17 +231,11 @@ pub fn Fn(Verb:Option<Enum>) -> Type<()> {
 		}) => {
 			Transfer::Fn(
 				Source,
-
 				Destination,
-
 				Repository,
-
 				SourceOrg,
-
 				DestinationOrg,
-
 				DryRun,
-
 				Apply,
 			)
 		},

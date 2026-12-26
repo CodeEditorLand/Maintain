@@ -23,7 +23,6 @@ pub(crate) fn Fn(
 
 	Owner:&str,
 ) -> (Vec<Parameter>, Option<Vec<Instruction>>, Option<String>, String) {
-
 	let mut Known:BBTreeMap<String, BBTreeMap<String, String>> = KnownTypes
 		.iter()
 		.map(|Each| {
@@ -149,13 +148,10 @@ pub(crate) fn Fn(
 	let Body = M!(Take_Some_Or(Definition.Body, Body, {
 		return (
 			Parameter,
-
 			None,
-
 			Some(
 				Refusal.unwrap_or_else(|| "operation has no body".to_string()),
 			),
-
 			Definition.Return.clone(),
 		);
 	}));
@@ -168,7 +164,6 @@ pub(crate) fn Fn(
 		None => {
 			match crate::Derive::Editor::Lower::Statement::Block::Fn(
 				&Body.statements,
-
 				&Scope,
 			) {
 				Ok(Instructions) => {
@@ -187,7 +182,6 @@ pub(crate) fn Fn(
 
 					if !matches!(
 						Declared.as_str(),
-
 						"Any" | "Unknown" | "Unsupported"
 					) {
 						return (Parameter, Some(Instructions), None, Declared);
@@ -209,16 +203,13 @@ pub(crate) fn Fn(
 								None => {
 									(
 										Parameter,
-
 										None,
-
 										Some(format!(
 											"the member declares no result \
 											 type and its returned expression \
 											 has no type this projection can \
 											 name"
 										)),
-
 										Declared,
 									)
 								},
@@ -231,16 +222,13 @@ pub(crate) fn Fn(
 						_ => {
 							(
 								Parameter,
-
 								None,
-
 								Some(format!(
 									"the member declares no result type and \
 									 its body returns {} expressions: the \
 									 vocabulary will not invent a union",
 									Returned.len()
 								)),
-
 								Declared,
 							)
 						},
@@ -250,11 +238,8 @@ pub(crate) fn Fn(
 				Err(Why) => {
 					(
 						Parameter,
-
 						None,
-
 						Some(Why.Reason),
-
 						Definition.Return.clone(),
 					)
 				},

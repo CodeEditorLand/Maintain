@@ -2,12 +2,10 @@
 
 /// The bundle tier the `package` and `verify` hooks read.
 pub(crate) fn Fn(Context:&Context) -> &'static str {
-
 	match Context
 		.Environment
 		.get("NODE_ENV")
 		.is_some_and(|Value| Value.as_str() == "production")
-
 	{
 		true => "release",
 
@@ -53,5 +51,4 @@ use crate::Build::Driver::{
 	},
 	Procedure::{Handler::Type as Handler, Outcome::Struct as Outcome},
 };
-
 use self::Fn as Tier;

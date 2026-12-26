@@ -23,7 +23,6 @@ pub fn Fn(
 
 	Store:Option<String>,
 ) -> Type<()> {
-
 	let LandRoot = Root::Fn::Fn()?;
 
 	let Store = Store.unwrap_or_else(|| {
@@ -44,22 +43,16 @@ pub fn Fn(
 
 	let Artefact = crate::Knowledge::Publish::Fn(
 		std::path::Path::new(&Store),
-
 		&Element,
-
 		&Kind,
-
 		&At,
-
 		&Variant,
-
 		0,
 	)
 	.map_err(crate::Runtime::Error::Enum::Knowledge)?;
 
 	println!(
 		"published {} {} at {} digest {}",
-
 		Artefact.Element, Artefact.Kind, Artefact.At, Artefact.Digest
 	);
 

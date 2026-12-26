@@ -2,7 +2,6 @@
 
 /// The `PATH` for a child that may run a `.sh` script.
 pub fn Fn(Prefixes:&[PathBuf]) -> String {
-
 	let Base = std::env::var_os("PATH").unwrap_or_default();
 
 	let Text = Base.to_string_lossy().into_owned();

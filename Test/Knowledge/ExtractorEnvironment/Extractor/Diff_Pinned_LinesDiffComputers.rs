@@ -4,7 +4,6 @@
 /// the `satisfies` wrapper.
 #[test]
 fn Fn() {
-
 	let Text = crate::Support::Pinned::Fn(
 		"vs/editor/common/diff/linesDiffComputers.ts",
 	);
@@ -17,29 +16,22 @@ fn Fn() {
 
 	assert_eq!(
 		Names,
-
 		vec![
 			"getLegacy",
-
 			"getDefault",
-
 			"getAdvancedExternal",
-
 			"getAdvancedWasm"
 		],
-
 		"the factory names four selectable realizations, in source order"
 	);
 
 	assert!(
 		Records.iter().all(|Each| Each.Expression == "Arrow"),
-
 		"every member is a thunk, so selection is deferred to the caller"
 	);
 
 	assert!(
 		Text.contains("satisfies Record<string"),
-
 		"the pinned initializer is wrapped in satisfies, which the extractor unwraps"
 	);
 

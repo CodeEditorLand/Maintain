@@ -44,7 +44,6 @@ pub fn Fn(
 
 	Apply:bool,
 ) -> Type<()> {
-
 	if DryRun && Apply {
 		return Err(Enum::Refused(
 			"--dry-run and --apply contradict each other".to_string(),
@@ -53,10 +52,8 @@ pub fn Fn(
 
 	M!(Guard(
 		Source.is_dir(),
-
 		Enum::Refused(format!(
 			"source is not a directory: {}",
-
 			Source.display()
 		))
 	));
@@ -69,7 +66,6 @@ pub fn Fn(
 		true => {
 			println!(
 				"  written\t{}",
-
 				crate::Transfer::Copy::Plan::Carry::Fn(&Plan)?
 			);
 
@@ -81,7 +77,6 @@ pub fn Fn(
 
 			println!(
 				"  note\t{} files differ",
-
 				crate::Transfer::Copy::Plan::Differing::Fn(&Plan)
 			);
 

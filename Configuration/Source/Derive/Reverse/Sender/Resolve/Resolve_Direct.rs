@@ -19,13 +19,11 @@ pub(crate) fn Fn(
 
 	Patterns:&Patterns,
 ) -> (bool, String) {
-
 	let Value = Normalize(Expr, Patterns);
 
 	if let Some(Each) = Patterns.Literal.captures(&Value) {
 		return (
 			true,
-
 			Each.get(1)
 				.map(|Match| Match.as_str().to_string())
 				.unwrap_or_default(),

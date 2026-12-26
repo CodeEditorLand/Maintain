@@ -23,7 +23,6 @@
 /// Returns `Fault::Enum::Missing` when `Root` is not a directory, and
 /// `Fault::Enum::Read` when the walk cannot read a directory.
 pub fn Fn(Root:&Path) -> Result<BBTreeMap<String, PathBuf>, Fault::Enum> {
-
 	M!(Guard(Root.is_dir(), Fault::Enum::Missing(Root.display().to_string())));
 
 	let mut Out = BBTreeMap::new();

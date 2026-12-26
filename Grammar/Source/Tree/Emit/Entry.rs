@@ -12,7 +12,6 @@
 
 /// Parse and expand one `ModuleTree!` declaration.
 pub(crate) fn Fn(Input:TokenStream) -> TokenStream {
-
 	let Decl = match syn::parse::<ModuleTreeDecl>(Input) {
 		Ok(Each) => Each,
 

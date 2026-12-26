@@ -5,7 +5,6 @@
 pub(crate) fn Fn(
 	Binary:LibraryMaintain::Configuration::Binary::Struct,
 ) -> String {
-
 	let mut Fixture = crate::Support::Context::Fn();
 
 	Fixture.Root = std::env::temp_dir()

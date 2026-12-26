@@ -20,7 +20,6 @@
 /// Every way a build transaction can fail.
 #[derive(Error, Debug)]
 pub enum Enum {
-
 	/// An operating-system error.
 	#[error("IO: {0}")]
 	IO(#[from] io::Error),

@@ -4,7 +4,6 @@
 pub(in crate::Knowledge::Cycle::Round) fn Fn(
 	Store:&Path,
 ) -> Result<Option<String>, String> {
-
 	if !Store.is_file() {
 		return Ok(None);
 	}

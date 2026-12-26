@@ -10,7 +10,6 @@
 //!   owns the shared contract.
 
 impl Struct {
-
 	/// The projected type one name has, if the scope knows it.
 	pub(crate) fn Name(&self, Name:&str) -> Option<String> {
 		self.Local.get(Name).or_else(|| self.Parameter.get(Name)).cloned()

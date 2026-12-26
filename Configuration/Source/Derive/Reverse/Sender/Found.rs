@@ -12,7 +12,6 @@
 
 /// Every sender key the extractor found, with its sender files and kinds.
 pub struct Struct {
-
 	/// Key to the slash-normalised sender files that witness it.
 	pub Keys:BTreeMap<String, Vec<String>>,
 

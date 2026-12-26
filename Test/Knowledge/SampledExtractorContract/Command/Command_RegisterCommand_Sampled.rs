@@ -4,14 +4,11 @@
 /// reader and every recognized id appears in the sampled file text.
 #[test]
 fn Fn() {
-
 	let Corpus = crate::Support::Files::Fn("registerCommand(");
 
 	assert!(
 		Corpus.len() >= 5,
-
 		"the corpus has registerCommand files: {}",
-
 		Corpus.len()
 	);
 
@@ -42,13 +39,11 @@ fn Fn() {
 		for ID in &IDs {
 			assert!(
 				Text.contains(ID),
-
 				"recognized id {ID} appears in {Relative}"
 			);
 
 			assert!(
 				Oracle.iter().any(|Each| Each == ID),
-
 				"extractor id {ID} is not in the simple reader's set {Oracle:?} for {Relative}"
 			);
 		}
@@ -70,7 +65,6 @@ fn Fn() {
 		"coverage registerCommand: corpus={Corpus_Total} recognized={Recognized_Total} \
 		 unsupported={Unsupported} (sampled {} of {} files)",
 		Picked.len(),
-
 		Corpus.len()
 	);
 

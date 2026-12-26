@@ -11,7 +11,6 @@
 
 /// The last `Count` characters before `Index`.
 pub(crate) fn Fn(Text:&str, Index:usize, Count:usize) -> String {
-
 	let Start = Text[..Index]
 		.char_indices()
 		.rev()

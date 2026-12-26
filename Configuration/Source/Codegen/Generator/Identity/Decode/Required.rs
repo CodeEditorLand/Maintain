@@ -12,14 +12,12 @@ pub fn Fn(
 
 	Key:&str,
 ) -> Type<String> {
-
 	match Object.get(Key) {
 		Some(serde_json::Value::String(Value)) => Ok(Value.clone()),
 
 		_ => {
 			Err(Enum::Manifest(format!(
 				"product.json: `{}` is missing or not a string",
-
 				Key
 			)))
 		},

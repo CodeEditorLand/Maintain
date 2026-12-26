@@ -2,7 +2,6 @@
 
 /// The suffixes tried after a bare name, in lookup order.
 pub(super) fn Fn(Program:&str) -> Vec<String> {
-
 	if Std_Path::new(Program).extension().is_some() {
 		return vec![String::new()];
 	}

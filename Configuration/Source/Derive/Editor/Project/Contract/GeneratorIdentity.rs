@@ -12,7 +12,6 @@
 /// The identity of the program that wrote a projection.
 #[derive(Serialize, Deserialize, Clone, Debug, PartialEq)]
 pub struct Struct {
-
 	/// The producer's crate name.
 	pub Name:String,
 

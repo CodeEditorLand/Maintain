@@ -25,7 +25,6 @@ pub fn Fn(
 	Wires:&Wires,
 ) -> Result<Vec<crate::Derive::Handler::Project::Handler::Struct>, Vec<String>>
 {
-
 	Read(Text, Path, Some(Wires))
 }
 

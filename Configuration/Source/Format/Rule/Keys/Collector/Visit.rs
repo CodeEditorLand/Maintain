@@ -10,7 +10,6 @@
 //!   shared contract.
 
 impl<'a, 'ast> syn::visit::Visit<'ast> for Struct<'a> {
-
 	fn visit_expr_macro(&mut self, Node:&'ast syn::ExprMacro) {
 		let Name = Node
 			.mac

@@ -57,7 +57,6 @@ pub mod Setup;
 /// resolved, `Enum::ProcessStart` when the command is empty or cannot be
 /// spawned, and `Enum::ProcessExit` when the child exits non-zero.
 pub fn Fn(Argument:&Argument) -> Type<()> {
-
 	let mut EnvironmentVariables = Resolve::Fn(
 		&Profile {
 			Description:None,
@@ -66,9 +65,7 @@ pub fn Fn(Argument:&Argument) -> Type<()> {
 			RunConfig:None,
 			Workbench:Argument.Workbench.clone(),
 		},
-
 		true,
-
 		&Argument.Environment,
 	)?;
 
@@ -87,7 +84,6 @@ pub fn Fn(Argument:&Argument) -> Type<()> {
 
 	let Route = crate::Build::Resolution::Route::Profile::For_Profile::Fn(
 		&LandRoot,
-
 		&Argument.Profile,
 	)
 	.map_err(|Cause| Enum::InvalidConfig(format!("route: {Cause}")))?;
@@ -95,7 +91,6 @@ pub fn Fn(Argument:&Argument) -> Type<()> {
 	if let Some(Row) = &Route {
 		for (Key, Value) in
 			crate::Build::Resolution::Route::Output::Env_Pairs::Fn(Row)
-
 		{
 			EnvironmentVariables.insert(Key.to_string(), Value);
 		}
@@ -106,9 +101,7 @@ pub fn Fn(Argument:&Argument) -> Type<()> {
 	// or `--Env` override.
 	crate::Build::Driver::CLI::Environment::Featureless_Defaults::Fn(
 		&Argument.Profile,
-
 		false,
-
 		&mut EnvironmentVariables,
 	);
 
@@ -132,9 +125,7 @@ pub fn Fn(Argument:&Argument) -> Type<()> {
 	// the dev child and Sky, as `Build` does.
 	let Decision = crate::Build::Contract::Decision::Resolve::Fn(
 		&Argument.Profile,
-
 		Route.as_ref(),
-
 		&EnvironmentVariables,
 	)
 	.map_err(|Cause| {
@@ -143,7 +134,6 @@ pub fn Fn(Argument:&Argument) -> Type<()> {
 
 	for (Key, Value) in
 		crate::Build::Contract::Decision::Env_Pairs::Fn(&Decision)
-
 	{
 		EnvironmentVariables.insert(Key.to_string(), Value);
 	}
@@ -160,7 +150,6 @@ pub fn Fn(Argument:&Argument) -> Type<()> {
 		true => {
 			Report::Line(
 				Word::Note,
-
 				&["Dry run mode - showing configuration without executing"],
 			);
 
@@ -180,7 +169,6 @@ pub fn Fn(Argument:&Argument) -> Type<()> {
 	// resolve the same cache keys and defines.
 	crate::Build::Driver::CLI::Environment::Publish_Environment::Fn(
 		&LandRoot,
-
 		&mut EnvironmentVariables,
 	);
 
@@ -197,9 +185,7 @@ pub fn Fn(Argument:&Argument) -> Type<()> {
 		// the build path does.
 		crate::Build::Driver::CLI::Environment::Prepare_Embedded_Frontend::Fn(
 			&LandRoot,
-
 			&EnvironmentVariables,
-
 			true,
 		)
 		.map_err(|Cause| {
@@ -209,7 +195,6 @@ pub fn Fn(Argument:&Argument) -> Type<()> {
 		let Override =
 			crate::Build::Driver::CLI::Stage::TauriConfigOverride::Fn(
 				&EnvironmentVariables,
-
 				None,
 			)
 			.map_err(Enum::InvalidConfig)?;
@@ -221,7 +206,6 @@ pub fn Fn(Argument:&Argument) -> Type<()> {
 
 	crate::Run::Lifecycle::Process::Orchestrate::Launch::Execute::Fn(
 		&Command,
-
 		&EnvironmentVariables,
 	)
 }

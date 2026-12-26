@@ -3,7 +3,6 @@
 /// npm dependency scan reports only forbidden packages.
 #[test]
 fn Fn() {
-
 	assert_eq!(
 		Boundary::Manifest::Package_Deps_Of::Fn(
 			r#"{
@@ -23,14 +22,10 @@ fn Fn() {
 		}
 	}"#
 		),
-
 		vec![
 			"dependencies:@codeeditorland/water".to_string(),
-
 			"devDependencies:@codeeditorland/researchkeys".to_string(),
-
 			"optionalDependencies:driver-tools".to_string(),
-
 			"peerDependencies:keys".to_string(),
 		]
 	);

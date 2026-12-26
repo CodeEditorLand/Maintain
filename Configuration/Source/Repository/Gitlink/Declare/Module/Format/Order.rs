@@ -3,7 +3,6 @@
 /// Where a key sorts: `path`, `url`, `ignore`, `branch`, then everything else
 /// by name.
 pub(crate) fn Fn(Key:&str) -> (u8, String) {
-
 	(
 		match Key {
 			"path" => 0,
@@ -16,7 +15,6 @@ pub(crate) fn Fn(Key:&str) -> (u8, String) {
 
 			_ => 4,
 		},
-
 		Key.to_string(),
 	)
 }
@@ -28,7 +26,6 @@ use std::{
 };
 
 use bbtree::unsync::BBTreeSet;
-
 use Evidential::Record::Word::Enum::Enum as Word;
 
 use crate::Runtime::{

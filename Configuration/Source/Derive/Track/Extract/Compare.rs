@@ -12,7 +12,6 @@
 
 /// The disagreement between what each domain claims and what it implements.
 pub fn Fn(Domains:&[Domain::Struct]) -> Vec<Selection::Struct> {
-
 	let mut Selections:Vec<Selection::Struct> = Vec::new();
 
 	for Domain in Domains {

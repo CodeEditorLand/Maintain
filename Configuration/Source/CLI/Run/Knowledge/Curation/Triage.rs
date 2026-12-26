@@ -13,7 +13,6 @@
 /// Triage every unclaimed mined motif: record an `Ignore` decision for each and
 /// claim it.
 pub fn Fn(Why:String, Store:Option<String>) -> Type<()> {
-
 	let LandRoot = Root::Fn::Fn()?;
 
 	let Store = Store.unwrap_or_else(|| {

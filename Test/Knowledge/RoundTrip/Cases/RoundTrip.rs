@@ -3,7 +3,6 @@
 /// Write, close, reopen, read.
 #[test]
 fn Fn() {
-
 	let Root:PathBuf = std::env::temp_dir()
 		.join(format!("Maintain-Knowledge-RoundTrip-{}", std::process::id()));
 
@@ -26,24 +25,19 @@ fn Fn() {
 	assert_eq!(
 		LibraryMaintain::Knowledge::Identity::Fn::Fn(
 			Profile::Enum::Declared,
-
 			&Each
 		)
 		.Text()
 		.to_string()
 		.len(),
-
 		64,
-
 		"a logical identity is a full SHA-256 digest"
 	);
 
 	Store
 		.Write(
 			Table::Foundation::Identity::Metadata::Const,
-
 			Table::Foundation::Identity::MetadataKey::Const,
-
 			&Bytes,
 		)
 		.expect("the record is written");
@@ -56,12 +50,10 @@ fn Fn() {
 		Store
 			.Read(
 				Table::Foundation::Identity::Metadata::Const,
-
 				Table::Foundation::Identity::MetadataKey::Const
 			)
 			.expect("the record is read")
 			.expect("the record is present"),
-
 		Bytes
 	);
 
@@ -74,7 +66,6 @@ fn Fn() {
 			.expect("the database is a Map")
 			.Metadata()
 			.Derivation,
-
 		"Test"
 	);
 
@@ -84,7 +75,5 @@ fn Fn() {
 use std::path::PathBuf;
 
 use Identity::Profile;
-
 use LibraryMaintain::Knowledge::{Database, Reader, Record, Scope};
-
 use Tabular::Storage::Table;

@@ -12,7 +12,6 @@ pub(crate) mod Parse;
 
 /// One `Closed_Forms!` declaration: every class, in source order.
 pub(crate) struct Struct {
-
 	/// The declared classes, in source order.
 	pub(crate) Forms:Vec<FormClass>,
 }

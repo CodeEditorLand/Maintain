@@ -52,7 +52,6 @@ pub mod Verify;
 
 /// Run every environment check in order and return the first failure.
 pub fn Check(StorePath:&Path, SourceRoot:&Path) -> Result<(), String> {
-
 	if !StorePath.exists() {
 		return Ok(());
 	}

@@ -24,7 +24,6 @@ pub mod Plan;
 
 /// Render one plan as the lines the verb prints.
 pub fn Fn(Plan:&Struct) {
-
 	println!("{}", Plan.Summary);
 
 	for Each in &Plan.Actions {
@@ -32,11 +31,8 @@ pub fn Fn(Plan:&Struct) {
 			Action::Enum::Command { Ecosystem, Label, Cwd, .. } => {
 				println!(
 					"  {}\tcommand\t{}\t{}",
-
 					crate::Update::Execution::Show::Plan::Word::Fn(Ecosystem),
-
 					Label,
-
 					Cwd.display()
 				)
 			},
@@ -44,11 +40,8 @@ pub fn Fn(Plan:&Struct) {
 			Action::Enum::Write { Ecosystem, Label, File, .. } => {
 				println!(
 					"  {}\twrite\t{}\t{}",
-
 					crate::Update::Execution::Show::Plan::Word::Fn(Ecosystem),
-
 					Label,
-
 					File.display()
 				)
 			},
@@ -58,11 +51,8 @@ pub fn Fn(Plan:&Struct) {
 	for Each in &Plan.Refusals {
 		println!(
 			"  refuse\t{}\t{}\t{}",
-
 			Each.Name,
-
 			Each.Reason,
-
 			Each.File.display()
 		);
 	}

@@ -12,7 +12,6 @@
 
 /// Build Land from a named profile, or from the configuration CLI.
 pub fn Fn(Argument:crate::CLI::Build::Argument::Struct) -> Type<()> {
-
 	crate::Build::Driver::CLI::Fn(&Argument, Argument.Command.clone())
 }
 

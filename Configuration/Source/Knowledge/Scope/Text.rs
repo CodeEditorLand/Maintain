@@ -9,7 +9,6 @@
 //! - Maps only the three closed scope variants.
 
 impl Enum {
-
 	/// The word the database names for this scope.
 	pub fn Text(&self) -> &'static str {
 		match self {

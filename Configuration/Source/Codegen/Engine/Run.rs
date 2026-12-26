@@ -31,7 +31,6 @@
 /// Returns the selected generator's error when it cannot read, render or
 /// write its artefact.
 pub fn Fn(LandRoot:&Path, Operation:Verb::Enum, DryRun:bool) -> Type<bool> {
-
 	match Operation {
 		Verb::Enum::Product => {
 			Product::Merge::Fn::Fn(LandRoot, DryRun).map(|Each| Each.Changed)
@@ -76,5 +75,4 @@ use crate::{
 	Runtime::Error::{Enum, Result::Type},
 	Template,
 };
-
 use super::{Contract, Reconcile, Verb};

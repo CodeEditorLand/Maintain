@@ -20,7 +20,6 @@
 /// ambiguous.
 #[derive(Debug, Default)]
 pub struct Struct {
-
 	/// Normalised name to exact wire string.
 	pub(crate) Map:HashMap<String, String>,
 }

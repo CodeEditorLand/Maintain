@@ -45,7 +45,6 @@
 /// cannot be derived, the fold refuses, or a store write, settle, receipt,
 /// reduction or key refresh fails.
 pub fn Fn(DryRun:bool) -> crate::Runtime::Error::Result::Type<()> {
-
 	let Root = crate::Runtime::Root::Fn::Fn()?;
 
 	let Knowledge = Root.join("Target/Knowledge.redb");
@@ -69,20 +68,15 @@ pub fn Fn(DryRun:bool) -> crate::Runtime::Error::Result::Type<()> {
 	if DryRun {
 		println!(
 			"infer plan {}",
-
 			Store::Workflow::Procedure::Plan_Digest::Fn(&Plan)
 		);
 
 		for (Index, Step) in Plan.iter().enumerate() {
 			println!(
 				"infer step {}/{} {} digest={}",
-
 				Index + 1,
-
 				Plan.len(),
-
 				Step.ID,
-
 				&Step.Digest[..12]
 			);
 		}
@@ -108,13 +102,9 @@ pub fn Fn(DryRun:bool) -> crate::Runtime::Error::Result::Type<()> {
 
 	crate::Build::Driver::Procedure::Finish::Fn(
 		&Knowledge,
-
 		&Steps,
-
 		Outcome,
-
 		Knowledge.is_file(),
-
 		&crate::Build::Driver::Procedure::Settle::Struct {
 			Name:"infer",
 
@@ -161,5 +151,4 @@ use crate::Build::Driver::{
 	},
 	Procedure::{Handler::Type as Handler, Outcome::Struct as Outcome},
 };
-
 use self::Fn as CLI;

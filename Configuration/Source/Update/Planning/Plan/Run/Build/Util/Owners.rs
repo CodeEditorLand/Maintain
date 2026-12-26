@@ -4,10 +4,8 @@
 pub(crate) fn Fn(
 	Targets:&[crate::Manifest::Struct],
 ) -> Vec<&crate::Manifest::Struct> {
-
 	crate::Update::Planning::Plan::Run::Build::Util::Of::Fn(
 		Targets,
-
 		Kind::Enum::Cargo,
 	)
 	.into_iter()

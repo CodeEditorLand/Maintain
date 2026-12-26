@@ -10,7 +10,6 @@ pub(crate) fn Fn(
 
 	Installers:&BBTreeMap<String, String>,
 ) -> Status::Struct {
-
 	let Program = crate::Update::Inventory::Tool::Check::Head::Fn(Args);
 
 	let Rest:Vec<&str> =

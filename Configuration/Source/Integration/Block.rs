@@ -14,7 +14,6 @@
 pub(in crate::Integration) fn Fn(
 	Target:&crate::Repository::Struct,
 ) -> Type<String> {
-
 	let mut Out = String::new();
 
 	let Handle = git2::Repository::open(&Target.Path).map_err(|Cause| {
@@ -32,17 +31,11 @@ pub(in crate::Integration) fn Fn(
 
 	let _ = writeln!(
 		Out,
-
 		"  branch\t{}\tupstream\t{}\tahead\t{}\tbehind\t{}\tchanges\t{}",
-
 		Branch,
-
 		super::Shown::Fn(Upstream.as_deref()),
-
 		Ahead,
-
 		Behind,
-
 		crate::Repository::Read::State::Status::Fn(Target)?.len()
 	);
 

@@ -4,7 +4,6 @@
 /// no-op the second time.
 #[test]
 fn Fn() {
-
 	let At = crate::Support::Scratch::Fn("absorb");
 
 	let Handle = crate::Support::Opened::Fn(&At);
@@ -24,7 +23,6 @@ fn Fn() {
 
 	fs::write(
 		At.join(".gitmodules"),
-
 		"[submodule \"Sub\"]\n\tpath = Sub\n\turl = ./Sub\n",
 	)
 	.expect("gitmodules");
@@ -78,15 +76,10 @@ fn Fn() {
 	Handle
 		.commit(
 			Some("HEAD"),
-
 			&Signature,
-
 			&Signature,
-
 			"submodule",
-
 			&Object,
-
 			&Parents,
 		)
 		.expect("commit");
@@ -108,9 +101,7 @@ fn Fn() {
 
 	assert_eq!(
 		Reopened.path().canonicalize().expect("canonical store"),
-
 		At.join(".git/modules/Sub").canonicalize().expect("canonical store"),
-
 		"the pointer resolves to the moved store"
 	);
 
@@ -118,9 +109,7 @@ fn Fn() {
 		Reopened
 			.workdir()
 			.map(|Each| Each.canonicalize().expect("canonical work tree")),
-
 		Some(Sub.canonicalize().expect("canonical work tree")),
-
 		"the moved store knows its work tree"
 	);
 

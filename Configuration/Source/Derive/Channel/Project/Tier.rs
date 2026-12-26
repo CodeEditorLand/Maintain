@@ -16,7 +16,6 @@
 /// One route prefix and its tier capability.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct Struct {
-
 	/// The route prefix the Mountain dispatcher gates on.
 	pub Prefix:String,
 

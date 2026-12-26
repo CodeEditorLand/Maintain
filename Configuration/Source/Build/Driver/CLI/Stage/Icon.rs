@@ -7,7 +7,6 @@ pub(crate) fn Fn(
 
 	Environment:&std::collections::HashMap<String, String>,
 ) -> Type<Option<crate::Icon::Set::Struct>> {
-
 	let Variant = crate::Icon::Variant::Enum::Of_Environment(Environment);
 
 	let Prefix = format!("Target/Icon/{}", Variant.Key());
@@ -16,24 +15,17 @@ pub(crate) fn Fn(
 
 	let Report = crate::Icon::Fn::Ensure(
 		LandRoot,
-
 		Variant,
-
 		&Output,
-
 		&Prefix,
-
 		crate::Icon::Set::Mode::Write,
 	)
 	.map_err(|Cause| Enum::Refused(format!("icon: {Cause}")))?;
 
 	println!(
 		"Icon: {} ({}) -> {}",
-
 		Variant.Label(),
-
 		Variant.Key(),
-
 		Output.display()
 	);
 

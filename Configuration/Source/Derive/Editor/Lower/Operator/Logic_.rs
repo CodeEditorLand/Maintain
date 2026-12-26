@@ -11,7 +11,6 @@
 
 /// The connective one logical operator names.
 pub(crate) fn Fn(Operator:ast::LogicalOperator) -> Result<Logic, Refusal> {
-
 	match Operator {
 		ast::LogicalOperator::And => {
 			Ok(crate::Derive::Editor::Project::Expression::Logic::Enum::And)

@@ -2,34 +2,23 @@
 
 /// The `LandBundle*` environment pairs for a resolved plan row.
 pub fn Fn(Plan:&Struct) -> Vec<(&'static str, String)> {
-
 	vec![
 		("LandBundleMode", Plan.Mode.clone()),
-
 		("LandBundleVariant", Plan.Variant.clone()),
-
 		("LandBundleEntry", Plan.Entry.clone()),
-
 		("LandBundleBase", Plan.Base.clone()),
-
 		("LandBundleBuildId", Plan.BuildID.clone()),
-
 		("LandBundleProfile", Plan.Profile.clone()),
-
 		("LandBundleRoute", Plan.Route.clone()),
-
 		(
 			"LandBundleRelease",
-
 			match Plan.Release {
 				true => "true".to_string(),
 
 				false => "false".to_string(),
 			},
 		),
-
 		("LandBundleShims", Plan.Shims.join(" ")),
-
 		("LandBundleOverlays", Plan.Overlays.join(" ")),
 	]
 }
@@ -47,5 +36,4 @@ use crate::{
 	},
 	Runtime::Error::{Enum, Result::Type},
 };
-
 use self::Fn as Env_Pairs;

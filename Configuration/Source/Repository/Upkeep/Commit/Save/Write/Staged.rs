@@ -6,7 +6,6 @@ pub(crate) fn Fn(
 
 	Target:&crate::Repository::Struct,
 ) -> Type<Vec<String>> {
-
 	let mut Options = git2::StatusOptions::new();
 
 	Options
@@ -40,7 +39,6 @@ pub(crate) fn Fn(
 use std::{env, fs, path::Path};
 
 use bbtree::unsync::BBTreeMap;
-
 use Evidential::Record::Word::Enum::Enum as Word;
 
 use crate::Runtime::{

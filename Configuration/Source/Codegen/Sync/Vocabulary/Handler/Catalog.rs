@@ -7,7 +7,6 @@
 /// The registry document, in the order the Node script wrote it.
 #[derive(Debug, Serialize)]
 pub(super) struct Struct<'a> {
-
 	/// The generator that wrote this file, so a reader knows its source
 	/// without trusting a comment elsewhere.
 	pub(super) Source:&'static str,

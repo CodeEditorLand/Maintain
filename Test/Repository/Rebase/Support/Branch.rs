@@ -2,7 +2,6 @@
 
 /// Put the repository on `Name`, creating it at `HEAD` when it is absent.
 pub(crate) fn Fn(Handle:&git2::Repository, Name:&str) {
-
 	// The branch a fresh repository starts on is whatever `init.defaultBranch`
 	// names, and this workspace names it `Current`, so a branch that is already
 	// there is checked out rather than created.

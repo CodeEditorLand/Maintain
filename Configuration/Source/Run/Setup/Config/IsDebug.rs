@@ -1,7 +1,6 @@
 //! # Run::Setup::Config::IsDebug: whether the resolved environment marks a debug run
 
 impl Struct {
-
 	/// Whether the resolved environment marks this run as a debug run.
 	pub fn IsDebug(&self) -> bool {
 		self.EnvironmentVariables
@@ -12,5 +11,4 @@ impl Struct {
 }
 
 use super::Struct;
-
 use crate::Run::Values::Fallback::Switch::DebugEnvironmentVariable::Const as DebugEnvironmentVariable;

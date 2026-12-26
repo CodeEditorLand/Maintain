@@ -11,21 +11,17 @@
 
 /// The Water binary this host built, in debug-then-release order.
 pub fn Fn(LandRoot:&std::path::Path) -> Option<std::path::PathBuf> {
-
 	let Name = format!("Water{}", std::env::consts::EXE_SUFFIX);
 
 	[
 		LandRoot.join("Target").join("debug").join(&Name),
-
 		LandRoot.join("Target").join("release").join(&Name),
-
 		LandRoot
 			.join("Element")
 			.join("Water")
 			.join("Target")
 			.join("debug")
 			.join(&Name),
-
 		LandRoot
 			.join("Element")
 			.join("Water")

@@ -4,7 +4,6 @@
 /// module after the store exists.
 #[test]
 fn Fn() {
-
 	let Root = std::env::temp_dir()
 		.join(format!("maintain-infer-lower-{}", std::process::id()));
 
@@ -37,13 +36,11 @@ fn Fn() {
 
 	assert!(
 		Cause.contains("store absent"),
-
 		"the refusal names the absent store, got: {Cause}"
 	);
 
 	Store::Interface::Host::Write(
 		&Knowledge,
-
 		&Store::Interface::Host::Defaults(),
 	)
 	.expect("creates the store");
@@ -56,7 +53,6 @@ fn Fn() {
 
 	assert!(
 		Cause.contains("derive Editor plan"),
-
 		"the refusal names the derive cause, got: {Cause}"
 	);
 

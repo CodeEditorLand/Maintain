@@ -11,7 +11,6 @@
 
 /// Every declared dependency of one package, flattened.
 pub fn Fn(File:&File::Struct) -> Vec<crate::Manifest::NPM::Entry::Struct> {
-
 	let mut Out:Vec<crate::Manifest::NPM::Entry::Struct> = Vec::new();
 
 	for Group in crate::Manifest::NPM::Entry::Groups::Const {

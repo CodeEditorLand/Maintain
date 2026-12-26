@@ -17,7 +17,6 @@ pub(crate) fn Fn(
 
 	Watched:&mut usize,
 ) -> Result<(), String> {
-
 	let Active = Store::Contract::Selection::Active::Fn(&Path)?;
 
 	let Capabilities = Store::Contract::Capability::Read(&Path)?;
@@ -30,13 +29,9 @@ pub(crate) fn Fn(
 
 	let (Expected, _) = Store::Flow::Rail::Reduce::Fn(
 		&Capabilities,
-
 		&Compositions,
-
 		&Routes,
-
 		&Active.Composition,
-
 		&Rails,
 	)?;
 
@@ -66,31 +61,23 @@ pub(crate) fn Fn(
 		Some(Composition) => {
 			let (Fresh, _) = Store::Flow::Rail::Reduce::Fn(
 				&Capabilities,
-
 				&Compositions,
-
 				&Routes,
-
 				&Composition.ID,
-
 				&[],
 			)?;
 
 			let Expected_Manifest =
 				Store::Build::Manifest::Derive_From_Rails::Fn(
 					Composition,
-
 					&Fresh,
-
 					&Capabilities,
-
 					&Routes,
 				);
 
 			match Manifests
 				.iter()
 				.find(|Each| Each.Composition == Composition.ID)
-
 			{
 				Some(Found) if *Found == Expected_Manifest => {},
 

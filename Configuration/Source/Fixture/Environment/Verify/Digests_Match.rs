@@ -11,7 +11,6 @@
 
 /// Every recorded source digest equals the module file's SHA-256.
 pub fn Fn(StorePath:&Path, SourceRoot:&Path) -> Result<(), String> {
-
 	if !StorePath.exists() {
 		return Ok(());
 	}
@@ -31,7 +30,6 @@ pub fn Fn(StorePath:&Path, SourceRoot:&Path) -> Result<(), String> {
 		{
 			return Err(format!(
 				"channel {} source digest does not match the file",
-
 				Each.ID
 			));
 		}

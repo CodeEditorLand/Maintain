@@ -23,7 +23,6 @@ pub(crate) fn Fn(
 
 	Depth:u32,
 ) {
-
 	for Each in &Interface.body.body {
 		match Each {
 			TSSignature::TSMethodSignature(It) => {
@@ -105,15 +104,10 @@ pub(crate) fn Fn(
 
 				super::InterfaceMembers::Fn(
 					Sheet,
-
 					It,
-
 					Declared,
-
 					Members,
-
 					Unresolved,
-
 					Depth + 1,
 				);
 
@@ -125,7 +119,6 @@ pub(crate) fn Fn(
 			None => {
 				Unresolved.push(format!(
 					"heritage {} not declared in this file",
-
 					Base
 				));
 			},
@@ -139,7 +132,6 @@ use oxc_ast::ast::{
 	TSSignature,
 	TSTypeName,
 };
-
 use oxc_span::GetSpan;
 
 use crate::Oracle::{

@@ -11,7 +11,6 @@
 
 /// The selection pass.
 pub(crate) struct Struct<'a> {
-
 	/// The exact source text, for annotation slices.
 	pub(crate) Text:&'a str,
 

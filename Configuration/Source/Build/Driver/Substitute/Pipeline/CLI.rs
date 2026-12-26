@@ -16,7 +16,6 @@ pub fn Fn(
 
 	DryRun:bool,
 ) -> crate::Runtime::Error::Result::Type<()> {
-
 	let Root = crate::Runtime::Root::Fn::Fn()?;
 
 	let Knowledge = Root.join("Target/Knowledge.redb");
@@ -39,20 +38,15 @@ pub fn Fn(
 	if DryRun {
 		println!(
 			"substitute plan {}",
-
 			Store::Workflow::Procedure::Plan_Digest::Fn(&Plan)
 		);
 
 		for (Index, Step) in Plan.iter().enumerate() {
 			println!(
 				"substitute step {}/{} {} digest={}",
-
 				Index + 1,
-
 				Plan.len(),
-
 				Step.ID,
-
 				&Step.Digest[..12]
 			);
 		}
@@ -64,9 +58,7 @@ pub fn Fn(
 
 	let Services = crate::Build::Contract::Fact::Read::Fn(
 		&Knowledge,
-
 		"services",
-
 		Store::Contract::Service::Read,
 	)
 	.map_err(|Cause| {
@@ -79,9 +71,7 @@ pub fn Fn(
 		Services
 			.into_iter()
 			.find(|Each| format!("{}@{}", Each.ID, Each.Module) == Service),
-
 		Row,
-
 		{
 			return Err(crate::Runtime::Error::Enum::Refused(format!(
 				"substitute {Service}: service is not declared in the store"
@@ -104,9 +94,7 @@ pub fn Fn(
 
 	let Consumers = crate::Build::Contract::Fact::Read::Fn(
 		&Knowledge,
-
 		"consumers",
-
 		Store::Projection::Consumer::Read,
 	)
 	.map_err(|Cause| {
@@ -149,13 +137,9 @@ pub fn Fn(
 
 	crate::Build::Driver::Procedure::Finish::Fn(
 		&Knowledge,
-
 		&Steps,
-
 		Outcome,
-
 		Knowledge.is_file(),
-
 		&crate::Build::Driver::Procedure::Settle::Struct {
 			Name:"substitute",
 
@@ -202,5 +186,4 @@ use crate::Build::Driver::{
 		},
 	},
 };
-
 use self::Fn as CLI;

@@ -11,7 +11,6 @@
 
 /// Resolve one rail flag to its capability, rail state and subscription.
 pub(crate) fn Fn(Store:&Path, Flag:&str) -> Result<(), String> {
-
 	let Capabilities = M!(Store::Contract::Capability::Read(Store) |> Default);
 
 	let Feature = Compositional::Cfg::Capability::Feature_From_Flag::Fn(Flag);

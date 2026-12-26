@@ -7,21 +7,17 @@ use super::*;
 
 /// A unique scratch directory removed on drop.
 struct Temp {
-
 	Root:PathBuf,
 }
 
 impl Temp {
-
 	/// Create an empty scratch directory for one test.
 	fn New(Name:&str) -> Self {
 		static NEXT:AtomicU64 = AtomicU64::new(0);
 
 		let Root = std::env::temp_dir().join(format!(
 			"land-model-cache-test-{}-{}-{Name}",
-
 			std::process::id(),
-
 			NEXT.fetch_add(1, Ordering::Relaxed)
 		));
 
@@ -58,13 +54,11 @@ impl Temp {
 
 		self.Write(
 			"ws/Element/Maintain/Cargo.toml",
-
 			"[package]\nname = \"Maintain\"\n",
 		);
 
 		self.Write(
 			"ws/Substrate/Constructive/Source/Render.rs",
-
 			"pub fn Render() -> &'static str { \"v1\" }\n",
 		);
 
@@ -79,13 +73,11 @@ impl Temp {
 }
 
 impl Drop for Temp {
-
 	fn drop(&mut self) { let _ = std::fs::remove_dir_all(&self.Root); }
 }
 
 /// A complete fixture: cache context, store file and output directories.
 fn Fixture(Temp:&Temp) -> (Reactor::Context, PathBuf) {
-
 	let Workspace = Temp.Workspace();
 
 	let Generated = Temp.Path("generated");
@@ -128,7 +120,6 @@ fn Execute<'a>(
 
 	Tag:&'static str,
 ) -> impl FnOnce(&mut Build) -> Result<usize, String> + 'a {
-
 	move |Directives| {
 		Calls.fetch_add(1, Ordering::SeqCst);
 
@@ -159,22 +150,15 @@ fn Once(
 
 	Execute:impl FnOnce(&mut Build) -> Result<usize, String>,
 ) -> (Result<usize, String>, Build) {
-
 	let mut Directives = Build::New();
 
 	let Answer = Run_With(
 		Context,
-
 		Stage,
-
 		Knowledge,
-
 		Slots,
-
 		Extra,
-
 		&mut Directives,
-
 		Execute,
 	);
 
@@ -183,13 +167,11 @@ fn Once(
 
 /// The record path of one stage inside the cache directory.
 fn Record_Path(Context:&Reactor::Context, Stage:&str) -> PathBuf {
-
 	Context.Dir.join(format!("{Stage}.rec"))
 }
 
 /// The recorded digest of the `Model.rs` output row.
 fn Output_Digest(Context:&Reactor::Context, Stage:&str) -> String {
-
 	let Text =
 		std::fs::read_to_string(Record_Path(Context, Stage)).expect("record");
 
@@ -211,7 +193,6 @@ fn Output_Digest(Context:&Reactor::Context, Stage:&str) -> String {
 
 /// Sorted names of every file under the blob directory.
 fn Blob_Names(Context:&Reactor::Context) -> Vec<String> {
-
 	let Ok(Entries) = std::fs::read_dir(Context.Dir.join("blobs")) else {
 		return Vec::new();
 	};
@@ -228,7 +209,6 @@ fn Blob_Names(Context:&Reactor::Context) -> Vec<String> {
 
 #[test]
 fn Hit_Skips_Execute_Replays_Directives_And_Repairs() {
-
 	let Temp = Temp::New("hit");
 
 	let (Context, Knowledge) = Fixture(&Temp);
@@ -239,15 +219,10 @@ fn Hit_Skips_Execute_Replays_Directives_And_Repairs() {
 
 	let (First, First_Directives) = Once(
 		&Context,
-
 		"model-test",
-
 		&Knowledge,
-
 		&Slots,
-
 		"extra-v1",
-
 		Execute(&Calls, &Context.Generated, "v1"),
 	);
 
@@ -257,7 +232,6 @@ fn Hit_Skips_Execute_Replays_Directives_And_Repairs() {
 
 	assert_eq!(
 		First_Directives.Rerun,
-
 		vec!["Configuration/Source/Model/Input.rs"]
 	);
 
@@ -267,7 +241,6 @@ fn Hit_Skips_Execute_Replays_Directives_And_Repairs() {
 
 	assert_eq!(
 		std::fs::read(Context.Generated.join("Model.rs")).expect("output"),
-
 		Expected
 	);
 
@@ -279,21 +252,15 @@ fn Hit_Skips_Execute_Replays_Directives_And_Repairs() {
 
 	assert!(
 		!Context.Dir.join(".land-registry-cache.lock").exists(),
-
 		"the lock must be released after cache work"
 	);
 
 	let (Second, Second_Directives) = Once(
 		&Context,
-
 		"model-test",
-
 		&Knowledge,
-
 		&Slots,
-
 		"extra-v1",
-
 		Execute(&Calls, &Context.Generated, "SHOULD-NOT-RUN"),
 	);
 
@@ -305,7 +272,6 @@ fn Hit_Skips_Execute_Replays_Directives_And_Repairs() {
 
 	assert_eq!(
 		std::fs::read(Context.Generated.join("Model.rs")).expect("output"),
-
 		Expected
 	);
 
@@ -315,15 +281,10 @@ fn Hit_Skips_Execute_Replays_Directives_And_Repairs() {
 
 	let (Third, _) = Once(
 		&Context,
-
 		"model-test",
-
 		&Knowledge,
-
 		&Slots,
-
 		"extra-v1",
-
 		Execute(&Calls, &Context.Generated, "SHOULD-NOT-RUN"),
 	);
 
@@ -333,7 +294,6 @@ fn Hit_Skips_Execute_Replays_Directives_And_Repairs() {
 
 	assert_eq!(
 		std::fs::read(Context.Generated.join("Model.rs")).expect("repaired"),
-
 		Expected
 	);
 
@@ -342,15 +302,10 @@ fn Hit_Skips_Execute_Replays_Directives_And_Repairs() {
 
 	let (Fourth, _) = Once(
 		&Context,
-
 		"model-test",
-
 		&Knowledge,
-
 		&Slots,
-
 		"extra-v1",
-
 		Execute(&Calls, &Context.Generated, "SHOULD-NOT-RUN"),
 	);
 
@@ -360,14 +315,12 @@ fn Hit_Skips_Execute_Replays_Directives_And_Repairs() {
 
 	assert_eq!(
 		std::fs::read(Context.Generated.join("Model.rs")).expect("repaired"),
-
 		Expected
 	);
 }
 
 #[test]
 fn Extra_Store_And_Corrupt_State_Miss() {
-
 	let Temp = Temp::New("miss");
 
 	let (Context, Knowledge) = Fixture(&Temp);
@@ -378,15 +331,10 @@ fn Extra_Store_And_Corrupt_State_Miss() {
 
 	let (First, _) = Once(
 		&Context,
-
 		"model-test",
-
 		&Knowledge,
-
 		&Slots,
-
 		"extra-v1",
-
 		Execute(&Calls, &Context.Generated, "v1"),
 	);
 
@@ -395,15 +343,10 @@ fn Extra_Store_And_Corrupt_State_Miss() {
 	// A changed Model input fingerprint invalidates the record.
 	let (Second, _) = Once(
 		&Context,
-
 		"model-test",
-
 		&Knowledge,
-
 		&Slots,
-
 		"extra-v2",
-
 		Execute(&Calls, &Context.Generated, "v2"),
 	);
 
@@ -413,7 +356,6 @@ fn Extra_Store_And_Corrupt_State_Miss() {
 
 	assert_eq!(
 		std::fs::read(Context.Generated.join("Model.rs")).expect("output"),
-
 		b"// model v2\n"
 	);
 
@@ -422,15 +364,10 @@ fn Extra_Store_And_Corrupt_State_Miss() {
 
 	let (Third, _) = Once(
 		&Context,
-
 		"model-test",
-
 		&Knowledge,
-
 		&Slots,
-
 		"extra-v2",
-
 		Execute(&Calls, &Context.Generated, "v3"),
 	);
 
@@ -449,15 +386,10 @@ fn Extra_Store_And_Corrupt_State_Miss() {
 
 	let (Fourth, _) = Once(
 		&Context,
-
 		"model-test",
-
 		&Knowledge,
-
 		&Slots,
-
 		"extra-v2",
-
 		Execute(&Calls, &Context.Generated, "v4"),
 	);
 
@@ -467,7 +399,6 @@ fn Extra_Store_And_Corrupt_State_Miss() {
 
 	assert_eq!(
 		std::fs::read(Context.Generated.join("Model.rs")).expect("output"),
-
 		b"// model v4\n"
 	);
 
@@ -482,15 +413,10 @@ fn Extra_Store_And_Corrupt_State_Miss() {
 
 	let (Fifth, _) = Once(
 		&Context,
-
 		"model-test",
-
 		&Knowledge,
-
 		&Slots,
-
 		"extra-v2",
-
 		Execute(&Calls, &Context.Generated, "v5"),
 	);
 
@@ -509,15 +435,10 @@ fn Extra_Store_And_Corrupt_State_Miss() {
 
 	let (Sixth, _) = Once(
 		&Context,
-
 		"model-test",
-
 		&Knowledge,
-
 		&Slots,
-
 		"extra-v2",
-
 		Execute(&Calls, &Context.Generated, "v6"),
 	);
 
@@ -527,14 +448,12 @@ fn Extra_Store_And_Corrupt_State_Miss() {
 
 	assert_eq!(
 		std::fs::read(Context.Generated.join("Model.rs")).expect("output"),
-
 		b"// model v6\n"
 	);
 }
 
 #[test]
 fn Flagged_Fallback_Is_Not_Recorded() {
-
 	let Temp = Temp::New("flagged");
 
 	let (Context, Knowledge) = Fixture(&Temp);
@@ -552,17 +471,11 @@ fn Flagged_Fallback_Is_Not_Recorded() {
 
 		let Answer = Run_With_Flagged(
 			&Context,
-
 			EDITOR_STAGE,
-
 			&Knowledge,
-
 			&Slots,
-
 			"extra",
-
 			&mut Directives,
-
 			|Directives| {
 				Calls.fetch_add(1, Ordering::SeqCst);
 
@@ -582,7 +495,6 @@ fn Flagged_Fallback_Is_Not_Recorded() {
 	assert_eq!(
 		std::fs::read_to_string(Context.Generated.join("Model.rs"))
 			.expect("existing"),
-
 		"// existing\n"
 	);
 
@@ -591,17 +503,11 @@ fn Flagged_Fallback_Is_Not_Recorded() {
 
 	let Answer = Run_With_Flagged(
 		&Context,
-
 		EDITOR_STAGE,
-
 		&Knowledge,
-
 		&Slots,
-
 		"extra",
-
 		&mut Directives,
-
 		|Directives| {
 			Calls.fetch_add(1, Ordering::SeqCst);
 
@@ -625,17 +531,11 @@ fn Flagged_Fallback_Is_Not_Recorded() {
 
 	let Answer = Run_With_Flagged(
 		&Context,
-
 		EDITOR_STAGE,
-
 		&Knowledge,
-
 		&Slots,
-
 		"extra",
-
 		&mut Directives,
-
 		|_| {
 			Calls.fetch_add(1, Ordering::SeqCst);
 
@@ -650,14 +550,12 @@ fn Flagged_Fallback_Is_Not_Recorded() {
 	assert_eq!(
 		std::fs::read_to_string(Context.Generated.join("Model.rs"))
 			.expect("emitted"),
-
 		"// emitted\n"
 	);
 }
 
 #[test]
 fn Lock_Contention_Falls_Back_And_Stale_Lock_Is_Stolen() {
-
 	let Temp = Temp::New("lock");
 
 	let (Context, Knowledge) = Fixture(&Temp);
@@ -679,15 +577,10 @@ fn Lock_Contention_Falls_Back_And_Stale_Lock_Is_Stolen() {
 
 	let (First, _) = Once(
 		&Contended,
-
 		"model-test",
-
 		&Knowledge,
-
 		&Slots,
-
 		"extra-v1",
-
 		Execute(&Calls, &Context.Generated, "v1"),
 	);
 
@@ -697,7 +590,6 @@ fn Lock_Contention_Falls_Back_And_Stale_Lock_Is_Stolen() {
 
 	assert_eq!(
 		std::fs::read_to_string(&Lock_At).expect("foreign lock kept"),
-
 		"other-process\n"
 	);
 
@@ -705,7 +597,6 @@ fn Lock_Contention_Falls_Back_And_Stale_Lock_Is_Stolen() {
 
 	assert_eq!(
 		std::fs::read(Context.Generated.join("Model.rs")).expect("output"),
-
 		b"// model v1\n"
 	);
 
@@ -716,15 +607,10 @@ fn Lock_Contention_Falls_Back_And_Stale_Lock_Is_Stolen() {
 
 	let (Second, _) = Once(
 		&Stale,
-
 		"model-test",
-
 		&Knowledge,
-
 		&Slots,
-
 		"extra-v1",
-
 		Execute(&Calls, &Context.Generated, "v2"),
 	);
 
@@ -739,15 +625,10 @@ fn Lock_Contention_Falls_Back_And_Stale_Lock_Is_Stolen() {
 	// The next run with a normal context hits the record just captured.
 	let (Third, _) = Once(
 		&Context,
-
 		"model-test",
-
 		&Knowledge,
-
 		&Slots,
-
 		"extra-v1",
-
 		Execute(&Calls, &Context.Generated, "SHOULD-NOT-RUN"),
 	);
 
@@ -757,14 +638,12 @@ fn Lock_Contention_Falls_Back_And_Stale_Lock_Is_Stolen() {
 
 	assert_eq!(
 		std::fs::read(Context.Generated.join("Model.rs")).expect("output"),
-
 		b"// model v2\n"
 	);
 }
 
 #[test]
 fn Collection_Evicts_Records_And_Unreferenced_Blobs() {
-
 	let Temp = Temp::New("collect");
 
 	let (mut Context, Knowledge) = Fixture(&Temp);
@@ -778,15 +657,10 @@ fn Collection_Evicts_Records_And_Unreferenced_Blobs() {
 
 		let (Answer, _) = Once(
 			&Context,
-
 			&Stage,
-
 			&Knowledge,
-
 			&Slots,
-
 			"extra",
-
 			Execute(&Calls, &Context.Generated, Tag),
 		);
 
@@ -804,15 +678,10 @@ fn Collection_Evicts_Records_And_Unreferenced_Blobs() {
 
 	let (Answer, _) = Once(
 		&Context,
-
 		"model-d",
-
 		&Knowledge,
-
 		&Slots,
-
 		"extra",
-
 		Execute(&Calls, &Context.Generated, "d"),
 	);
 
@@ -835,15 +704,10 @@ fn Collection_Evicts_Records_And_Unreferenced_Blobs() {
 
 	let (Answer, _) = Once(
 		&Context,
-
 		"model-e",
-
 		&Knowledge,
-
 		&Slots,
-
 		"extra",
-
 		Execute(&Calls, &Context.Generated, "e"),
 	);
 
@@ -862,15 +726,10 @@ fn Collection_Evicts_Records_And_Unreferenced_Blobs() {
 
 	let (Answer, _) = Once(
 		&Context,
-
 		"model-f",
-
 		&Knowledge,
-
 		&Slots,
-
 		"extra",
-
 		Execute(&Calls, &Context.Generated, "f"),
 	);
 
@@ -885,7 +744,6 @@ fn Collection_Evicts_Records_And_Unreferenced_Blobs() {
 
 #[test]
 fn Concurrent_Runs_Keep_Records_And_Blobs_Valid() {
-
 	let Temp = Temp::New("concurrent");
 
 	let (mut Context, Knowledge) = Fixture(&Temp);
@@ -919,17 +777,11 @@ fn Concurrent_Runs_Keep_Records_And_Blobs_Valid() {
 
 				let Answer = Run_With(
 					&Context,
-
 					&Stage,
-
 					&Knowledge,
-
 					&Slots,
-
 					"extra-concurrent",
-
 					&mut Directives,
-
 					|Directives| {
 						Calls.fetch_add(1, Ordering::SeqCst);
 
@@ -940,7 +792,6 @@ fn Concurrent_Runs_Keep_Records_And_Blobs_Valid() {
 
 						std::fs::write(
 							Generated.join(&Output),
-
 							format!("// concurrent {Index} round {Round}\n"),
 						)
 						.map_err(|Each| Each.to_string())?;
@@ -957,9 +808,7 @@ fn Concurrent_Runs_Keep_Records_And_Blobs_Valid() {
 
 			assert_eq!(
 				Bytes,
-
 				format!("// concurrent {Index} round 0\n").into_bytes(),
-
 				"the second round must hit and keep round 0 bytes"
 			);
 
@@ -974,9 +823,7 @@ fn Concurrent_Runs_Keep_Records_And_Blobs_Valid() {
 
 	assert_eq!(
 		Calls.load(Ordering::SeqCst),
-
 		4,
-
 		"one miss per thread; the second run hits"
 	);
 

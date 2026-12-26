@@ -11,7 +11,6 @@
 
 /// Parse one `Factory::Local` table from source and require one entry.
 pub fn Fn() -> Result<(), String> {
-
 	let Table = Factory::Local::Compile::Fn(
 		r#"
 		L! {

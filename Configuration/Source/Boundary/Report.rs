@@ -35,7 +35,6 @@ pub mod Summary;
 ///
 /// Returns an error when `Cargo.toml` cannot be read or parsed.
 pub fn Fn(LandRoot:&Path) -> Result<Summary::Struct, String> {
-
 	let Root = Crate_Root::Fn(LandRoot);
 
 	let ManifestPath = Root.join("Cargo.toml");
@@ -50,31 +49,21 @@ pub fn Fn(LandRoot:&Path) -> Result<Summary::Struct, String> {
 
 	Named_Files::Fn(
 		&Root.join("Configuration"),
-
 		&[
 			"Keys.json",
-
 			"Classification.json",
-
 			"RouteState.json",
-
 			"Coverage.json",
-
 			"Parity.json",
-
 			"Replay.json",
-
 			"Unobservable.json",
 		],
-
 		&mut Summary.Research_Files,
 	);
 
 	let Sources = [
 		Root.join("Configuration/Source"),
-
 		Root.join("Configuration/Override"),
-
 		Root.join("Configuration/Generated"),
 	];
 
@@ -85,9 +74,7 @@ pub fn Fn(LandRoot:&Path) -> Result<Summary::Struct, String> {
 
 		for File in Hosted::Walk::FilesAnySkipping::Fn(
 			&Source,
-
 			&["rs"],
-
 			&["Target", "node_modules", ".git"],
 		) {
 			if File == Root.join("Configuration/Source/Boundary.rs") {
@@ -109,11 +96,8 @@ pub fn Fn(LandRoot:&Path) -> Result<Summary::Struct, String> {
 				if Line.trim_start().starts_with("pub use ") {
 					Summary.Facades.push(format!(
 						"{}:{}: {}",
-
 						File.display(),
-
 						Index + 1,
-
 						Line.trim()
 					));
 				}

@@ -2,7 +2,6 @@
 
 /// Project the container's files into its crate directory.
 pub fn Fn(LandRoot:&Path) -> Result<(), String> {
-
 	let At = LandRoot.join(Directory);
 
 	match At.is_dir() {
@@ -51,31 +50,26 @@ pub fn Fn(LandRoot:&Path) -> Result<(), String> {
 
 	Report::Detail::Fn(
 		Record(Dockerfile_Changed),
-
 		&[&Dockerfile_Path.display().to_string()],
 	);
 
 	Report::Detail::Fn(
 		Record(Ignore_Changed),
-
 		&[&Ignore_Path.display().to_string()],
 	);
 
 	Report::Detail::Fn(
 		Record(Compose_Changed),
-
 		&[&Compose_Path.display().to_string()],
 	);
 
 	Report::Detail::Fn(
 		Record(Collector_Changed),
-
 		&[&Collector_Path.display().to_string()],
 	);
 
 	Report::Line::Fn(
 		Word::Note,
-
 		&["Maintain Console --Publish projected the files; Maintain Console \
 		   --Run builds and starts the image"],
 	);
@@ -91,7 +85,6 @@ use crate::{
 	Runtime::{Project, Report},
 	Viewer::Document,
 };
-
 use super::Assets::{
 	Collector::Const as Collector,
 	Compose::Const as Compose,

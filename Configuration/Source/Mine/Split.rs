@@ -25,7 +25,6 @@
 /// Returns an error string when `Units` is zero, when reading sessions fails,
 /// or when writing either output file fails.
 pub fn Fn(Store:&Path, Units:u32, Dir:&Path) -> Result<String, String> {
-
 	if Units == 0 {
 		return Err(String::from("split needs a positive unit count"));
 	}
@@ -56,7 +55,6 @@ pub fn Fn(Store:&Path, Units:u32, Dir:&Path) -> Result<String, String> {
 
 		if u32::from_str_radix(&Projective::File::Digest_Of::Fn(&ID)[..2], 16)
 			.unwrap_or(0)
-
 			% Units
 			== 0
 		{
@@ -88,9 +86,7 @@ pub fn Fn(Store:&Path, Units:u32, Dir:&Path) -> Result<String, String> {
 
 	let Split_Digest = Projective::File::Digest_Of::Fn(&format!(
 		"{Train_Count}:{Eval_Count}:{}:{}",
-
 		Train.len(),
-
 		Eval.len()
 	));
 

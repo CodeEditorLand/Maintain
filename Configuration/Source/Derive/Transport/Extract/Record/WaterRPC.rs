@@ -12,7 +12,6 @@
 /// The generated Water RPC tables.
 #[derive(Debug, Clone, Default)]
 pub struct Struct {
-
 	/// The `ExtHostRPC/<Shape>` handler rows.
 	pub Handlers:Vec<RPCRow>,
 

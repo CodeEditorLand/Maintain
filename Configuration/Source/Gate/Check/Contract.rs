@@ -19,5 +19,4 @@ mod RoundTrip;
 mod Reports;
 
 pub(in crate::Gate) use RoundTrip::*;
-
 pub(in crate::Gate) use Reports::*;

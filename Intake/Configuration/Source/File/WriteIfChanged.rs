@@ -19,7 +19,6 @@
 /// Returns `Err` when the existing file cannot be read, the staged file
 /// cannot be created or written, or the rename fails.
 pub fn Fn(Path:&Path, Bytes:&[u8]) -> Result<()> {
-
 	match fs::read(Path) {
 		Ok(Old) => {
 			match Old == Bytes {
@@ -48,9 +47,7 @@ pub fn Fn(Path:&Path, Bytes:&[u8]) -> Result<()> {
 	let (Stage, mut File) = loop {
 		let Candidate = Path.with_extension(format!(
 			"stage-{}-{}",
-
 			std::process::id(),
-
 			Serial.fetch_add(1, std::sync::atomic::Ordering::Relaxed)
 		));
 
@@ -58,7 +55,6 @@ pub fn Fn(Path:&Path, Bytes:&[u8]) -> Result<()> {
 			.write(true)
 			.create_new(true)
 			.open(&Candidate)
-
 		{
 			Ok(It) => {
 				break (Candidate, It);

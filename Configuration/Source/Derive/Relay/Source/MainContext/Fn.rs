@@ -18,7 +18,6 @@
 /// Returns `Err` when `Text` does not parse, either array is missing, or a
 /// method row has no string `Shape` or `Method`.
 pub fn Fn(Text:&str, Path:&str) -> Result<Struct, Vec<String>> {
-
 	crate::Derive::Editor::Parse::Fn::Fn(Text, Path, Extractor { Path })
 }
 

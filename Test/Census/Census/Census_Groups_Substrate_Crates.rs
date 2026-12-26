@@ -3,14 +3,12 @@
 /// Assert `By_Crate` includes the crates below `Substrate/*`.
 #[test]
 fn Fn() {
-
 	let Path = crate::Support::Temp_Tree::Fn("substrate");
 
 	fs::create_dir_all(Path.join("Substrate/Bar")).unwrap();
 
 	fs::write(
 		Path.join("Substrate/Bar/Cargo.toml"),
-
 		"[package]\nname = \"Bar\"\n",
 	)
 	.unwrap();

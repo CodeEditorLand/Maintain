@@ -2,24 +2,20 @@
 
 #[test]
 fn Fn() {
-
 	match Route_Env("Nope").expect_err("unknown is refused") {
 		Enum::Refused(Message) => {
 			assert!(
 				Message.contains("Unknown Variant 'Nope'"),
-
 				"names the refused value: {Message}"
 			);
 
 			assert!(
 				Message.contains("routes: R1-R43"),
-
 				"names the route range: {Message}"
 			);
 
 			assert!(
 				Message.contains("presets: Server"),
-
 				"names the presets: {Message}"
 			);
 		},
@@ -29,7 +25,6 @@ fn Fn() {
 }
 
 use bbtree::unsync::BBTreeMap;
-
 use LibraryMaintain::{
 	Build::Resolution::Variant::{
 		Route::{

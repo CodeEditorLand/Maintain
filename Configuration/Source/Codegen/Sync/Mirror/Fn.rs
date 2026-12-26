@@ -29,7 +29,6 @@ pub fn Fn(
 
 	Request:super::Request::Struct<'_>,
 ) -> Type<super::super::Artefact::Struct> {
-
 	let Events =
 		super::Rows::Fn(LandRoot, Request.Source, Request.Macro, Request.Kind)?;
 
@@ -46,9 +45,7 @@ pub fn Fn(
 
 	let Table = crate::Codegen::Engine::Table::Render::Fn(
 		Request.Source,
-
 		&Pairs,
-
 		Request.Tail,
 	)
 	.map_err(|Each| {

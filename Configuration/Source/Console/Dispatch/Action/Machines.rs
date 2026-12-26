@@ -17,7 +17,6 @@ pub(crate) fn Fn(
 
 	Watched:&mut usize,
 ) -> Result<(), String> {
-
 	let Name = M!(Let_Some(Words.get(1), Name, {
 		println!("usage: machines <StateFamily>");
 
@@ -33,7 +32,6 @@ pub(crate) fn Fn(
 			for Each in Rows {
 				println!(
 					"{Name} {} --{}--> {} guard={}",
-
 					Each.From, Each.Event, Each.To, Each.Guard
 				);
 			}

@@ -19,7 +19,6 @@
 /// is missing, a table key or value is not a string literal, a key has no
 /// `/`, or a fallback set is not `new Set(["...", ...])`.
 pub fn Fn(Text:&str, Path:&str) -> Result<Struct, Vec<String>> {
-
 	crate::Derive::Editor::Parse::Fn::Fn(Text, Path, Extractor { Path })
 }
 

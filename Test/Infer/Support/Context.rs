@@ -2,7 +2,6 @@
 
 /// The fixture context the handlers digest.
 pub(crate) fn Fn() -> Infer::Contract::Context::Struct {
-
 	Infer::Contract::Context::Struct {
 		Environment:Vec::new(),
 

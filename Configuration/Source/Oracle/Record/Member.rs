@@ -11,7 +11,6 @@
 /// One member of a declaration.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize)]
 pub struct Struct {
-
 	/// The member name.
 	pub Name:String,
 

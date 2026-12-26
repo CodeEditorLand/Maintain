@@ -24,7 +24,6 @@ pub mod Store;
 
 /// A configured development-mode exchange client.
 pub struct Struct {
-
 	/// The Maintain executable to spawn.
 	Tool:PathBuf,
 

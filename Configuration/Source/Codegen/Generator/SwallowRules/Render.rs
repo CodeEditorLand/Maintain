@@ -21,10 +21,8 @@
 pub fn Fn(
 	Providers:&[Store::Inventory::Provider::Type],
 ) -> Result<String, String> {
-
 	let Patches:[(String, Syntactic::TypeScript::Model::Value::Enum); 1] = [(
 		"Rules".to_string(),
-
 		Syntactic::TypeScript::Model::Value::Enum::Array_Inline({
 			let Eliminated: Vec<Syntactic::TypeScript::Model::Value::Enum> = Store::Inventory::Provider::Swallow_Rules::Fn(Providers)
 			.into_iter()
@@ -45,7 +43,6 @@ pub fn Fn(
 
 	Syntactic::TypeScript::Machine::Entry::Run::Fn(
 		super::Constants::Skeleton::Const,
-
 		&Patches,
 	)
 }

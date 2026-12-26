@@ -22,14 +22,12 @@ pub(crate) fn Fn(
 
 	Family:&str,
 ) -> syn::Result<Vec<String>> {
-
 	let Text = match std::fs::read_to_string(File) {
 		Ok(Each) => Each,
 
 		Err(Why) => {
 			return Err(syn::Error::new(
 				proc_macro2::Span::call_site(),
-
 				format!("cannot read {}: {Why}", File.display()),
 			));
 		},
@@ -61,10 +59,8 @@ pub(crate) fn Fn(
 		let Row = &Rest[..End];
 
 		if Family.is_empty()
-
 			|| Row == Family
 			|| Row.starts_with(&format!("{Family}/"))
-
 		{
 			Rows.push(Row.to_string());
 		}

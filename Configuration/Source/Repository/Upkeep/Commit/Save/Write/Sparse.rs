@@ -13,7 +13,6 @@ pub(crate) fn Fn(
 
 	Group:usize,
 ) -> Type<git2::Oid> {
-
 	let Head =
 		crate::Repository::Upkeep::Commit::Save::Group::HeadTree::Fn(Handle)
 			.ok();
@@ -28,9 +27,7 @@ pub(crate) fn Fn(
 
 	let Copy = env::temp_dir().join(format!(
 		"maintain-save-{}-{}.index",
-
 		std::process::id(),
-
 		Group
 	));
 
@@ -38,13 +35,9 @@ pub(crate) fn Fn(
 
 	let Written = crate::Repository::Upkeep::Commit::Save::Write::TreeOf::Fn(
 		&Copy,
-
 		&Real,
-
 		Head.as_ref(),
-
 		Files,
-
 		Handle,
 	);
 
@@ -56,7 +49,6 @@ pub(crate) fn Fn(
 use std::{env, fs, path::Path};
 
 use bbtree::unsync::BBTreeMap;
-
 use Evidential::Record::Word::Enum::Enum as Word;
 
 use crate::Runtime::{

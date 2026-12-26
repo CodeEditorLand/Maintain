@@ -12,7 +12,6 @@
 /// One source table or fact the ledger reads.
 #[derive(Clone, Serialize)]
 pub struct Struct {
-
 	/// Stable source identifier.
 	pub ID:String,
 

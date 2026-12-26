@@ -4,7 +4,6 @@
 /// `FactKind` row and claims the motif after admission.
 #[test]
 fn Fn() {
-
 	let Fixture = Fixture::New("promote");
 
 	let Store = Fixture.Store();
@@ -19,7 +18,6 @@ fn Fn() {
 
 	assert!(
 		LibraryMaintain::Mine::Promote::Fn(&Store, &ID).is_err(),
-
 		"a proposed candidate is not promoted before admission"
 	);
 
@@ -52,7 +50,6 @@ fn Fn() {
 		M!(Store::Knowledge::Mined::Read(&Store) |> Default)
 			.iter()
 			.any(|Each| Each.Motif == "registerFoo" && Each.Claimed),
-
 		"the mined motif is claimed"
 	);
 }

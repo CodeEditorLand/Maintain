@@ -11,7 +11,6 @@
 
 /// Identifier tokens of a signature or heritage text.
 pub(crate) fn Fn(Text:&str) -> Vec<String> {
-
 	let mut Out:Vec<String> = Vec::new();
 
 	let mut Current = String::new();

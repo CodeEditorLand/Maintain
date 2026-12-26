@@ -4,7 +4,6 @@
 /// configuration digests and the inventory's lockfile.
 #[test]
 fn Fn() {
-
 	let Inventory = crate::Support::InventoryOf::Fn();
 
 	let (Record, Evidence) = Capture::Fn(&Inventory, Environment)
@@ -17,24 +16,18 @@ fn Fn() {
 
 	assert_eq!(
 		Record.Revision.Digest().expect("a revision digest"),
-
 		&Identity::Snapshot::Digest::Fn(
 			Record.Schema,
-
 			Profile::Enum::Declared,
-
 			&Snapshot
 		)
 	);
 
 	assert_eq!(
 		Record.Configuration.Digest().expect("a configuration digest"),
-
 		&Identity::Configuration::Digest::Fn(
 			Record.Schema,
-
 			Profile::Enum::Declared,
-
 			&Configuration
 		)
 	);

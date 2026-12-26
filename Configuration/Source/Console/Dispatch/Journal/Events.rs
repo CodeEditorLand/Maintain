@@ -18,7 +18,6 @@ pub(crate) fn Fn(
 
 	Watched:&mut usize,
 ) -> Result<(), String> {
-
 	let Filter = M!(Words.get(1).map(|Each| Each.to_lowercase()) |> Default);
 
 	let mut Count = 0usize;
@@ -29,7 +28,6 @@ pub(crate) fn Fn(
 
 			println!(
 				"{} {}:{} {}",
-
 				Each.Service, Each.Name, Each.Module, Each.Line
 			);
 		}

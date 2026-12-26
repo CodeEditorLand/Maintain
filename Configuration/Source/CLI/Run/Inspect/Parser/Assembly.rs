@@ -12,7 +12,6 @@
 
 /// Parse an assembly file and print its digest.
 pub fn Fn(Path:Option<std::path::PathBuf>) -> Type<()> {
-
 	match Path {
 		Some(Path) => {
 			let Text = crate::CLI::Run::Contract::ReadFile::Fn(&Path)?;
@@ -28,20 +27,15 @@ pub fn Fn(Path:Option<std::path::PathBuf>) -> Type<()> {
 
 			crate::Runtime::Report::Line::Fn(
 				Evidential::Record::Word::Enum::Enum::Done,
-
 				&[&Path.display().to_string(), &Parsed.Digest()],
 			);
 
 			crate::Runtime::Report::Line::Fn(
 				Evidential::Record::Word::Enum::Enum::Note,
-
 				&[
 					"Declaration",
-
 					&Parsed.Materials.len().to_string(),
-
 					&Parsed.Requires.len().to_string(),
-
 					&Parsed.Provides.len().to_string(),
 				],
 			);
@@ -63,32 +57,22 @@ pub fn Fn(Path:Option<std::path::PathBuf>) -> Type<()> {
 
 			crate::Runtime::Report::Line::Fn(
 				Evidential::Record::Word::Enum::Enum::Kind,
-
 				&[
 					"Assembly",
-
 					&Declaration.Name,
-
 					&crate::Assembly::Addresses().len().to_string(),
-
 					&Graph.Nodes.len().to_string(),
-
 					&Graph.Connections.len().to_string(),
-
 					&Graph.Closure(&Root).len().to_string(),
 				],
 			);
 
 			crate::Runtime::Report::Line::Fn(
 				Evidential::Record::Word::Enum::Enum::Note,
-
 				&[
 					"Declaration",
-
 					&Declaration.Materials.len().to_string(),
-
 					&Declaration.Requires.len().to_string(),
-
 					&Declaration.Provides.len().to_string(),
 				],
 			);

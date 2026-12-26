@@ -3,7 +3,6 @@
 /// The names one procedure settles under: its label, port id, receipt prefix,
 /// short subject and scope phrase.
 pub struct Struct<'a> {
-
 	/// The procedure label used in output and refusals (`export`, `infer`,
 	/// `substitute`).
 	pub Name:&'a str,
@@ -37,5 +36,4 @@ use crate::{
 	},
 	Runtime::Error::Enum,
 };
-
 use self::Struct as Settle;

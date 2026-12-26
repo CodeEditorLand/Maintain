@@ -3,7 +3,6 @@
 /// `Gate::Fn` wires the DTO parity check.
 #[test]
 fn Fn() {
-
 	assert!(
 		std::fs::read_to_string(
 			crate::Support::RepoRoot::Fn()
@@ -11,7 +10,6 @@ fn Fn() {
 		)
 		.expect("Gate.rs")
 		.contains("\"DTOParity\""),
-
 		"DTOParity is not wired"
 	);
 }

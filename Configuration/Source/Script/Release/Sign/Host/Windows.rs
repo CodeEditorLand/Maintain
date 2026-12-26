@@ -13,7 +13,6 @@ pub(crate) fn Fn(
 
 	DryRun:bool,
 ) -> Type<()> {
-
 	let Settings = Binary
 		.and_then(|Each| Each.Sign.as_ref())
 		.and_then(|Each| Each.Windows.as_ref());
@@ -43,10 +42,8 @@ pub(crate) fn Fn(
 	if let Some(Certificate) = &Certificate {
 		M!(Guard(
 			Certificate.is_file(),
-
 			Enum::Refused(format!(
 				"binary.sign.windows.certificate does not exist: {}",
-
 				Certificate.display()
 			))
 		));
@@ -77,14 +74,12 @@ pub(crate) fn Fn(
 
 	let Installers = crate::Script::Release::Sign::Locate::Find_Files::Fn(
 		&[Bundle.join("nsis"), Bundle.join("msi")],
-
 		&["exe", "msi"],
 	)?;
 
 	if Installers.is_empty() {
 		println!(
 			"sign\tskipped\tno .exe/.msi installer in {}",
-
 			Bundle.display()
 		);
 
@@ -132,33 +127,24 @@ pub(crate) fn Fn(
 
 		crate::Script::Release::Sign::Support::Command::Run_Redacted::Fn(
 			LandRoot,
-
 			"signtool",
-
 			&Arguments,
-
 			&{
 				let Eliminated:Vec<String> = Password.iter().cloned().collect();
 
 				Eliminated
 			},
-
 			DryRun,
 		)?;
 
 		crate::Script::Release::Sign::Support::Command::Run::Fn(
 			LandRoot,
-
 			"signtool",
-
 			&[
 				"verify".to_string(),
-
 				"/pa".to_string(),
-
 				Installer.display().to_string(),
 			],
-
 			DryRun,
 		)?;
 	}

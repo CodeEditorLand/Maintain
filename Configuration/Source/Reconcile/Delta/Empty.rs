@@ -10,13 +10,10 @@
 //! - Reads the delta only; does not compare files.
 
 impl Struct {
-
 	/// True when the receipt satisfies the plan.
 	pub fn Empty(&self) -> bool {
 		self.Missing.is_empty()
-
 			&& self.Extra.is_empty()
-
 			&& self.Changed.is_empty()
 	}
 }

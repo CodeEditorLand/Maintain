@@ -3,7 +3,6 @@
 /// Generate or verify the build manual for every profile, flavor, shell and
 /// icon.
 pub fn Fn(DryRun:bool, Check:bool) -> Type<()> {
-
 	let LandRoot = Root::Fn::Fn()?;
 
 	let Changed = crate::Manual::Run::Fn(&LandRoot, DryRun, Check)

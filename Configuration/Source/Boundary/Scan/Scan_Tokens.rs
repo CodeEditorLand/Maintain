@@ -15,18 +15,14 @@ pub(in crate::Boundary) fn Fn(
 
 	Tokens:&[&'static str],
 ) -> Vec<(usize, &'static str)> {
-
 	let mut Out = Vec::new();
 
 	for (Index, Line) in Text.lines().enumerate() {
 		let Trimmed = Line.trim_start();
 
 		if Trimmed.starts_with("//")
-
 			|| Trimmed.starts_with('*')
-
 			|| Trimmed.starts_with("/*")
-
 		{
 			continue;
 		}

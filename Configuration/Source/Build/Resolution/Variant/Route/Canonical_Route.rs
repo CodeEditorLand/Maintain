@@ -3,14 +3,11 @@
 /// Canonicalise a Wind route id (`R1`..`R43`) or preset name; `None` when it is
 /// neither.
 pub fn Fn(Name:&str) -> Option<String> {
-
 	let Trimmed = Name.trim();
 
 	if let Some(Digits) = Trimmed.to_ascii_lowercase().strip_prefix('r') {
 		if !Digits.is_empty()
-
 			&& Digits.chars().all(|Each| Each.is_ascii_digit())
-
 		{
 			let Number:u32 = Digits.parse().ok()?;
 
@@ -66,5 +63,4 @@ use crate::{
 	},
 	Runtime::Error::{Enum, Result::Type},
 };
-
 use self::Fn as Canonical_Route;

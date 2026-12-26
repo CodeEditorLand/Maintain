@@ -22,7 +22,6 @@
 pub(crate) fn Fn(
 	Directives:&mut Build,
 ) -> Result<(), Box<dyn std::error::Error>> {
-
 	let Knowledge = std::path::Path::new("../../Target/Knowledge.redb");
 
 	let Dir = Generated();
@@ -45,17 +44,11 @@ pub(crate) fn Fn(
 
 	Cache::Run_Flagged(
 		Cache::EDITOR_STAGE,
-
 		Knowledge,
-
 		&Dir,
-
 		&Outputs,
-
 		Cache::Editor_Inputs,
-
 		Directives,
-
 		|Directives| {
 			Directives.Watch(&Knowledge.to_string_lossy());
 
@@ -74,7 +67,6 @@ pub(crate) fn Fn(
 			};
 
 			let Some(Plan) = Plans.iter().find(|Each| Each.ID == "Editor")
-
 			else {
 				println!(
 					"cargo:warning=Store plan `Editor` was absent from \
@@ -109,7 +101,6 @@ use std::path::{Path, PathBuf};
 use Compositional::Build::Build::Struct as Build;
 
 use self::Fn as EmitEditorModel;
-
 use crate::Build::Transaction::Mountain::{
 	Model::{
 		Cache,

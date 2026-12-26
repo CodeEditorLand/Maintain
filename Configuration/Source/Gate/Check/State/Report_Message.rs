@@ -11,7 +11,6 @@
 
 /// Validate a message text, code and id.
 pub fn Fn() -> Result<(), String> {
-
 	Evidential::Message::Check::Fn("gate message is a single line")?;
 
 	Evidential::Message::Code::Fn("Land.Maintain.Gate.Pass")?;

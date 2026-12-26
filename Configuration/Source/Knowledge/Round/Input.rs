@@ -4,7 +4,6 @@
 pub(in crate::Knowledge::Cycle::Round) fn Fn(
 	Facts:Option<&Path>,
 ) -> Result<String, String> {
-
 	match Facts {
 		None => Ok(String::new()),
 

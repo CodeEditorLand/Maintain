@@ -10,7 +10,6 @@
 
 /// Every `.sh` must start with the sh shebang.
 pub fn Fn(LandRoot:&Path) -> Result<(), String> {
-
 	let Shebang = crate::Gate::Shell::Shebang::Const;
 
 	let mut Offending = Vec::new();
@@ -32,7 +31,6 @@ pub fn Fn(LandRoot:&Path) -> Result<(), String> {
 		false => {
 			Err(format!(
 				"every .sh must start with `{Shebang}`: {}",
-
 				Offending.join(", ")
 			))
 		},

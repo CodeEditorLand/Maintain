@@ -11,7 +11,6 @@
 
 /// Walk one expression, recording registrations.
 pub(crate) fn Fn(Value:&ast::Expression<'_>, Out:&mut Found) {
-
 	match Value {
 		ast::Expression::CallExpression(Each) => {
 			match Callee(&Each.callee) {

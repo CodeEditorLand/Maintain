@@ -10,7 +10,6 @@
 //! - Maps every redb failure to `Enum::Knowledge` text, losing the typed cause.
 
 impl Type {
-
 	/// Read one canonical record, or `None` when the key is absent.
 	///
 	/// # Errors
@@ -47,5 +46,4 @@ impl Type {
 use redb::{ReadableDatabase, ReadableTable, TableDefinition};
 
 use crate::Runtime::Error::{Enum, Result};
-
 use super::Type;

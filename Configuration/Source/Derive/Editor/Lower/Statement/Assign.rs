@@ -19,7 +19,6 @@ pub(crate) fn Fn(
 
 	Scope:&Scope,
 ) -> Result<Vec<Instruction>, Refusal> {
-
 	let Assignment = match Value {
 		ast::Expression::AssignmentExpression(Assignment) => Assignment,
 

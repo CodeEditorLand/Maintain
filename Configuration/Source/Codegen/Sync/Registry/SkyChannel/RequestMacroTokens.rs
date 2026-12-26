@@ -15,7 +15,6 @@ pub fn Fn(
 
 	Found:&mut Vec<Emit::Struct>,
 ) {
-
 	for Tree in Tokens.clone() {
 		let Group = match Tree {
 			proc_macro2::TokenTree::Group(Value) => Value,

@@ -11,7 +11,6 @@
 
 /// Whether `Line` is a lexicon's `local` declaration.
 pub fn Fn(Line:&str) -> bool {
-
 	let Trimmed = Line.trim();
 
 	let Rest = M!(Let_Some(Trimmed.strip_prefix("local"), Rest, {
@@ -29,6 +28,5 @@ pub fn Fn(Line:&str) -> bool {
 	let Name = Rest.trim();
 
 	!Name.is_empty()
-
 		&& Name.chars().all(|Each| Each.is_alphanumeric() || Each == '_')
 }

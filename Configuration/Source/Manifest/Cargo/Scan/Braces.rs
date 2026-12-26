@@ -15,7 +15,6 @@
 /// quote, so a feature name carrying either cannot be mistaken for the end
 /// of the table that declares it.
 pub fn Fn(Line:&str) -> i32 {
-
 	let mut Depth = 0i32;
 
 	let mut Quoted = false;

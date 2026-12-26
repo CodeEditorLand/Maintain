@@ -11,7 +11,6 @@
 
 /// Channel wires, effect claims and explicit route keys.
 pub struct Struct {
-
 	/// Wires declared by Common's `DefineChannels!`.
 	pub Channel:BTreeSet<String>,
 

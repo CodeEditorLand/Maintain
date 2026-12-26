@@ -17,13 +17,11 @@ pub(crate) fn Fn(
 
 	Scope:&Scope,
 ) -> Result<Expression, Refusal> {
-
 	let Member = match &Call.callee {
 		// A parameter holding a callback is invoked, not called: `getLength(f)`
 		// names a value, where `Type.operation(..)` names an operation and
 		// `this.operation(..)` names the receiver's.
 		ast::Expression::Identifier(Identifier)
-
 			if Scope.Parameter.contains_key(Identifier.name.as_str()) =>
 		{
 			let Callee = Value_(&Call.callee, Scope)?;
@@ -59,9 +57,7 @@ pub(crate) fn Fn(
 
 					let Argument = Promote(
 						Argument,
-
 						Scope.Signature.get(&Property),
-
 						Scope,
 					);
 

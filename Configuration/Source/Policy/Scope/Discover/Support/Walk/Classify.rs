@@ -11,7 +11,6 @@
 
 /// Which ecosystem owns the manifest named by `Rel`.
 pub fn Fn(Rel:&str) -> Option<Kind::Enum> {
-
 	let Name = Rel.rsplit('/').next()?;
 
 	for (Candidate, Ecosystem) in

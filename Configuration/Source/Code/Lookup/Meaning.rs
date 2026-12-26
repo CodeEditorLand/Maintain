@@ -11,7 +11,6 @@
 
 /// Parse a TypeScript snippet and mark each item as known or a hole.
 pub(crate) fn Fn(Store:&Path, Rest:&str) -> Result<(), String> {
-
 	let Snippet = Rest.trim();
 
 	if Snippet.is_empty() {
@@ -24,13 +23,9 @@ pub(crate) fn Fn(Store:&Path, Rest:&str) -> Result<(), String> {
 		Ok(Summary) => {
 			println!(
 				"{} \\ {} byte(s) \\ {} item(s) \\ {} import(s)",
-
 				Summary.Language,
-
 				Summary.Bytes,
-
 				Summary.Items.len(),
-
 				Summary.Imports.len()
 			);
 
@@ -41,17 +36,11 @@ pub(crate) fn Fn(Store:&Path, Rest:&str) -> Result<(), String> {
 					Some(Each) => {
 						println!(
 							"  {:<8} {:<28} known: {} @ {}:{} ({} member(s))",
-
 							Item.Kind,
-
 							Item.Name,
-
 							Each.Kind,
-
 							Each.Module,
-
 							Each.Line.unwrap_or(0),
-
 							Each.Members.len()
 						)
 					},
@@ -59,7 +48,6 @@ pub(crate) fn Fn(Store:&Path, Rest:&str) -> Result<(), String> {
 					None => {
 						println!(
 							"  {:<8} {:<28} hole: not in the VSCode schema",
-
 							Item.Kind, Item.Name
 						)
 					},

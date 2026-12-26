@@ -2,7 +2,6 @@
 
 /// Map a profile and its preset onto a Route/Variant row.
 pub fn Fn(Profile:&str, Preset:&Preset) -> Route_Row {
-
 	let BundledProfile = Is_Bundled_Profile(Profile);
 
 	let (Variant, Pack, Boot) = match Preset.Shell.as_str() {
@@ -121,5 +120,4 @@ use crate::{
 	},
 	Runtime::Error::{Enum, Result::Type},
 };
-
 use self::Fn as Row_Of;

@@ -20,7 +20,6 @@
 /// Returns `Err` when a watch cannot be emitted, a path is a symlink, a path
 /// is not UTF-8, or a file or directory cannot be read.
 pub fn Fn(Root:&Path) -> Result<String> {
-
 	let mut Parts:Vec<(String, String)> = Vec::new();
 
 	for Each in ["Cargo.toml", "Configuration/Source"] {

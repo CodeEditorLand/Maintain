@@ -11,7 +11,6 @@
 //!   contract.
 
 impl Struct {
-
 	/// Read the construction configuration from the environment.
 	///
 	/// `Ok(None)` means the caller explicitly chose `Frozen`: no exchange runs
@@ -62,7 +61,6 @@ impl Struct {
 					"LAND_MAINTAIN must name a file and LAND_EDITOR a \
 					 directory: {} / {}",
 					Tool.display(),
-
 					Editor.display()
 				));
 			},
@@ -70,7 +68,6 @@ impl Struct {
 
 		match Pin.len() == 40
 			&& Pin.bytes().all(|Byte| Byte.is_ascii_hexdigit())
-
 		{
 			true => {},
 
@@ -102,5 +99,4 @@ impl Struct {
 use std::env;
 
 use crate::Contract::Result::Type as Result;
-
 use super::Struct;

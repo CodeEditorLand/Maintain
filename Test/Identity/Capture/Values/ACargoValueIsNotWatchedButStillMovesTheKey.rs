@@ -4,14 +4,12 @@
 /// external variables are watched, and changing it moves the key.
 #[test]
 fn Fn() {
-
 	let Inventory = crate::Support::InventoryOf::Fn();
 
 	let Lines = Inventory::Directive::Fn(&Inventory);
 
 	assert!(
 		!Lines.iter().any(|Each| Each == "cargo:rerun-if-env-changed=TARGET"),
-
 		"Cargo sets TARGET, so a directive for it claims a dependency that is \
 		 not one"
 	);
@@ -21,7 +19,6 @@ fn Fn() {
 			Lines.iter().any(|Line| {
 				Line == &format!("cargo:rerun-if-env-changed={Each}")
 			}),
-
 			"{Each} is set from outside Cargo, so it is watched"
 		);
 	}
@@ -29,24 +26,17 @@ fn Fn() {
 	assert_ne!(
 		Configuration::Read::Fn(
 			Schema::Type::Current,
-
 			Profile::Enum::Declared,
-
 			&Inventory,
-
 			Environment,
 		)
 		.expect("the configuration is stated")
 		.1
 		.Digest(),
-
 		Configuration::Read::Fn(
 			Schema::Type::Current,
-
 			Profile::Enum::Declared,
-
 			&Inventory,
-
 			|Name| {
 				match Name {
 					"TARGET" => Some("x86_64-unknown-linux-gnu".to_string()),

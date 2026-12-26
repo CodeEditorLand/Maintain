@@ -13,7 +13,6 @@
 /// The comment ranges of one Rust source, from the rust-analyzer `syntax`
 /// crate's lossless tree.
 pub fn Fn(Source:&str) -> Vec<(usize, usize)> {
-
 	let Parsed =
 		syntax::SourceFile::parse(Source, syntax::Edition::Edition2024);
 
@@ -30,7 +29,6 @@ pub fn Fn(Source:&str) -> Vec<(usize, usize)> {
 
 						Out.push((
 							u32::from(Range.start()) as usize,
-
 							u32::from(Range.end()) as usize,
 						));
 					},

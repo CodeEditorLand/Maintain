@@ -27,7 +27,6 @@
 ///
 /// Returns the error from `Open::Fn` or `Tree::Fn`.
 pub fn Fn(Root:&Path, Tree:bool) -> Type<Vec<crate::Repository::Struct>> {
-
 	match Tree {
 		true => crate::Repository::Read::Walk::Tree::Fn(Root),
 

@@ -11,7 +11,6 @@
 
 /// The section name a `[header]` line declares.
 pub fn Fn(Line:&str) -> Option<String> {
-
 	let Inner = Line.strip_prefix('[')?.strip_suffix(']')?;
 
 	if Inner.is_empty() || Inner.contains('[') || Inner.contains(']') {

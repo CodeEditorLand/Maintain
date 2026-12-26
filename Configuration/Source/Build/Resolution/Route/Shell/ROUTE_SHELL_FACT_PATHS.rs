@@ -5,9 +5,7 @@
 /// `Element/Maintain`).
 pub(crate) const Const:[&str; 3] = [
 	"Rest/Generated/Fact/routeShell.json",
-
 	"Element/Rest/Generated/Fact/routeShell.json",
-
 	"../Rest/Generated/Fact/routeShell.json",
 ];
 
@@ -64,5 +62,4 @@ use crate::{
 	},
 	Runtime::Error::{Enum, Result::Type},
 };
-
 use self::Const as ROUTE_SHELL_FACT_PATHS;

@@ -16,12 +16,9 @@
 /// Returns `Err` when `Text` does not parse, the selected constant, class or
 /// method is absent, or a parameter or return annotation is missing.
 pub fn Fn(Request:&Request<'_>) -> Result<Operation, Vec<String>> {
-
 	crate::Derive::Editor::Parse::Fn::Fn(
 		Request.Text,
-
 		Request.Path,
-
 		Extractor {
 			Class:Request.Class,
 			Constant:Request.Constant,

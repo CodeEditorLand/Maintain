@@ -17,7 +17,6 @@ pub(crate) fn Fn(
 
 	Watched:&mut usize,
 ) -> Result<(), String> {
-
 	let ID = M!(Let_Some(Words.get(1), ID, {
 		println!("usage: reference <id>");
 
@@ -27,18 +26,13 @@ pub(crate) fn Fn(
 	match Store::Foundation::Reference::Read(&Path)?
 		.into_iter()
 		.find(|Each| Each.ID == *ID)
-
 	{
 		Some(Each) => {
 			println!(
 				"{} source={} concepts={} family={}",
-
 				Each.ID,
-
 				Each.Source,
-
 				Each.Concepts.join(", "),
-
 				Each.Family
 			)
 		},

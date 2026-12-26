@@ -2,7 +2,6 @@
 
 /// Parse the generated `SkyChannels` JSON array literal.
 pub(crate) fn Fn(Text:&str) -> Vec<crate::Model::SkyChannelRow::Struct> {
-
 	let Start =
 		Text.find("export const SkyChannels").expect("the rows declaration");
 

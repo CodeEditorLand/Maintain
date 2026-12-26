@@ -13,7 +13,6 @@ use crate::Manual::{
 ///
 /// Returns an error when the catalog cannot be serialised to JSON.
 pub fn Fn(Catalog:&Catalog) -> Result<String, String> {
-
 	let Icons:Vec<Value> = Catalog
 		.Icons
 		.iter()
@@ -138,7 +137,6 @@ pub fn Fn(Catalog:&Catalog) -> Result<String, String> {
 }
 
 fn Dimensions_Value(Dimensions:&Dimensions) -> Value {
-
 	json!({
 		"compile": Dimensions.Compile,
 		"extensionHost": Dimensions.ExtensionHost,

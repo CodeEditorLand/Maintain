@@ -28,7 +28,6 @@
 /// Returns `Enum::Git` when `Status::Fn` or `Submodules::Fn` cannot read the
 /// repository.
 pub fn Fn(Out:&mut String, Target:&crate::Repository::Struct) -> Type<()> {
-
 	let Summary = crate::Repository::Read::State::Report::Struct {
 		Changes:crate::Repository::Read::State::Status::Fn(Target)?,
 
@@ -39,24 +38,17 @@ pub fn Fn(Out:&mut String, Target:&crate::Repository::Struct) -> Type<()> {
 
 	let _ = writeln!(
 		Out,
-
 		"{}\t{} changes\t{} submodules",
-
 		Summary.Repository.Path.display(),
-
 		Summary.Changes.len(),
-
 		Summary.Submodules.len()
 	);
 
 	for Each in &Summary.Changes {
 		let _ = writeln!(
 			Out,
-
 			"\t{}\t{}",
-
 			Label::Fn(&Each.Kind),
-
 			Each.Path.display()
 		);
 	}
@@ -64,13 +56,9 @@ pub fn Fn(Out:&mut String, Target:&crate::Repository::Struct) -> Type<()> {
 	for Each in &Summary.Submodules {
 		let _ = writeln!(
 			Out,
-
 			"\tsubmodule\t{}\t{}\t{}",
-
 			Each.Name,
-
 			Each.Path.display(),
-
 			State::Fn(Each.Initialised)
 		);
 	}

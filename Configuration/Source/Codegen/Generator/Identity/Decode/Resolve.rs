@@ -11,7 +11,6 @@
 
 /// Resolve the typed identity from one product document.
 pub fn Fn(Data:&serde_json::Value) -> Type<Struct> {
-
 	let Object = M!(Take_Some_Or(Data.as_object(), Object, {
 		return Err(Enum::Manifest(
 			"product.json is not an object".to_string(),
@@ -24,7 +23,6 @@ pub fn Fn(Data:&serde_json::Value) -> Type<Struct> {
 		Configuration:Data.clone(),
 		DarwinBundleIdentifier:super::Optional::Fn(
 			Object,
-
 			"darwinBundleIdentifier",
 		),
 		DataFolderName:super::Required::Fn(Object, "dataFolderName")?,
@@ -37,12 +35,10 @@ pub fn Fn(Data:&serde_json::Value) -> Type<Struct> {
 		ReportIssueURL:super::Optional::Fn(Object, "reportIssueUrl"),
 		ServerApplicationName:super::Required::Fn(
 			Object,
-
 			"serverApplicationName",
 		)?,
 		ServerDataFolderName:super::Optional::Fn(
 			Object,
-
 			"serverDataFolderName",
 		),
 		URLProtocol:super::Required::Fn(Object, "urlProtocol")?,
@@ -51,5 +47,4 @@ pub fn Fn(Data:&serde_json::Value) -> Type<Struct> {
 }
 
 use crate::Runtime::Error::{Enum, Result::Type};
-
 use super::super::Typed::Struct;

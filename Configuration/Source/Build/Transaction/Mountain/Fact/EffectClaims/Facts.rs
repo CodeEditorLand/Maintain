@@ -11,7 +11,6 @@ use std::{
 use Compositional::Build::Build::Struct as Build;
 
 use self::Const as Facts;
-
 use crate::Build::Transaction::Mountain::{
 	Fact::EffectClaims::{
 		EmitEffectClaims::Fn as EmitEffectClaims,

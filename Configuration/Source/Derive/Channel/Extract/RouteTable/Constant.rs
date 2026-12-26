@@ -21,7 +21,6 @@ pub(super) fn Fn(
 
 	Name:&str,
 ) -> Result<Option<syn::Expr>, Vec<String>> {
-
 	if let Some(Expr) = super::Const::Fn(Items, Name) {
 		return Ok(Some(Expr.clone()));
 	}

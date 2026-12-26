@@ -26,14 +26,12 @@
 /// Returns `Enum::Manifest` when the source cannot be read or parsed, or when
 /// the rendered TypeScript does not parse.
 pub fn Fn(LandRoot:&Path) -> Type<super::super::super::Artefact::Struct> {
-
 	let At = LandRoot.join(super::Constants::Source::Const);
 
 	let Text = super::super::super::Read::Fn(&At)?;
 
 	let Rows = crate::Derive::Stub::Extract::Fn::Fn(
 		&Text,
-
 		super::Constants::Source::Const,
 	)
 	.map_err(|Each| crate::Runtime::Error::Enum::Manifest(Each.join("; ")))?;

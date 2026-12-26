@@ -33,7 +33,6 @@ pub fn Fn(
 
 	Tags:git2::AutotagOption,
 ) -> Result<(), String> {
-
 	let mut Found = Handle
 		.find_remote(Remote)
 		.map_err(|Cause| format!("remote {}: {}", Remote, Cause))?;
@@ -65,11 +64,8 @@ pub fn Fn(
 				Handle
 					.reference_symbolic(
 						&Link,
-
 						&format!("refs/remotes/{}/{}", Remote, Branch),
-
 						true,
-
 						"fetch: record remote HEAD",
 					)
 					.map_err(|Cause| format!("head {}: {}", Remote, Cause))?;

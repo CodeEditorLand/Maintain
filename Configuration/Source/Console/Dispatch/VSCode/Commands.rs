@@ -17,7 +17,6 @@ pub(crate) fn Fn(
 
 	Watched:&mut usize,
 ) -> Result<(), String> {
-
 	crate::Console::Support::List_Commands::Fn(&Path, Words.get(1).copied())?;
 
 	Ok(())

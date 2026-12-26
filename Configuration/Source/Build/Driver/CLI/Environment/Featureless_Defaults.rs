@@ -11,7 +11,6 @@ pub(crate) fn Fn(
 
 	Environment:&mut HashMap<String, String>,
 ) {
-
 	if HasFeatures {
 		return;
 	}
@@ -19,9 +18,7 @@ pub(crate) fn Fn(
 	let Lower = Profile.to_ascii_lowercase();
 
 	let Production = Lower.starts_with("production")
-
 		|| Lower.starts_with("release")
-
 		|| Environment
 			.get("NODE_ENV")
 			.map(|Value| Value == "production")
@@ -30,23 +27,17 @@ pub(crate) fn Fn(
 	let Defaults:[(&str, &str); 5] = [
 		(
 			"NODE_ENV",
-
 			match Production {
 				true => "production",
 
 				false => "development",
 			},
 		),
-
 		("NODE_VERSION", "22"),
-
 		("Bundle", "true"),
-
 		("Clean", "true"),
-
 		(
 			"Compile",
-
 			match Production {
 				true => "true",
 
@@ -104,5 +95,4 @@ use crate::{
 		Error::{Enum, Result::Type},
 	},
 };
-
 use self::Fn as Featureless_Defaults;

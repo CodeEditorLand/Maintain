@@ -8,7 +8,6 @@ pub(crate) fn Fn(
 
 	Config:&Configuration::Struct,
 ) -> Type<()> {
-
 	match Command {
 		Verb::Build { Profile, DryRun } => {
 			Build(Argument, Profile, Config, *DryRun)
@@ -17,14 +16,10 @@ pub(crate) fn Fn(
 		Verb::ListProfiles { Verbose } => {
 			crate::Configuration::Profile::CLI::Present::List::Fn(
 				"Land Build System - Available Profiles",
-
 				Config,
-
 				*Verbose,
 				"  ",
-
 				"    ",
-
 				true,
 			)?;
 
@@ -99,5 +94,4 @@ use crate::{
 		Error::{Enum, Result::Type},
 	},
 };
-
 use self::Fn as Dispatch;

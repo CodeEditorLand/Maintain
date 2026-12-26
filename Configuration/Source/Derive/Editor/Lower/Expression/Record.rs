@@ -18,7 +18,6 @@ pub(crate) fn Fn(
 
 	Scope:&Scope,
 ) -> Result<Expression, Refusal> {
-
 	let mut Field = Vec::with_capacity(Object.properties.len());
 
 	for Each in &Object.properties {

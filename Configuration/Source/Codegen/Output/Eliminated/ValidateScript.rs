@@ -13,7 +13,6 @@
 
 /// Type-check one generated TypeScript text through the shared tsrs gate.
 pub fn Fn(At:&Path, Text:&str) -> Result<(), String> {
-
 	match Eliminate::Contract::Language::Of::Fn(At) {
 		Some(Eliminate::Contract::Language::Enum::TS) => {
 			// `.ts` is already gated inside
@@ -26,9 +25,7 @@ pub fn Fn(At:&Path, Text:&str) -> Result<(), String> {
 
 			crate::Codegen::Engine::Table::ValidateAt::Fn(
 				"Generation::Effect::Write",
-
 				At,
-
 				Text,
 			)
 			.map(|_| ())

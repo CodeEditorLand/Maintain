@@ -18,5 +18,4 @@ pub mod Endpoints;
 pub mod Objects;
 
 pub use Endpoints::*;
-
 pub use Objects::*;

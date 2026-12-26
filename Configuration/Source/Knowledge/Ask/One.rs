@@ -26,28 +26,21 @@ pub fn One(
 
 	Kind:&str,
 ) -> Result<Record::Artefact::Type, String> {
-
 	let Database = Store::Inventory::Query::Database::Store::Struct::default();
 
 	let Rows = Store::Runtime::Ask::Fn(Store)?;
 
 	let Input = Store::Inventory::Query::Table::Struct::new(
 		&Database,
-
 		Vec::new(),
-
 		Vec::new(),
-
 		Rows,
 	);
 
 	Store::Inventory::Query::Artefact::One::Fn(
 		&Database,
-
 		Input,
-
 		Element.to_owned(),
-
 		Kind.to_owned(),
 	)
 	.as_ref()
@@ -58,5 +51,4 @@ pub fn One(
 use std::path::Path;
 
 use crate::Knowledge::Record;
-
 use super::Row;

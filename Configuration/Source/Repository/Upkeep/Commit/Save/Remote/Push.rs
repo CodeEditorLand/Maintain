@@ -9,13 +9,10 @@
 ///
 /// Returns whether the push succeeded.
 pub(crate) fn Fn(Handle:&git2::Repository, Remote:&str, Branch:&str) -> bool {
-
 	let RefSpec = format!(
 		"refs/heads/{}:refs/heads/{}",
-
 		crate::Repository::Read::Locate::Current::Fn(Handle)
 			.unwrap_or_else(|| "HEAD".to_string()),
-
 		Branch
 	);
 
@@ -31,9 +28,7 @@ pub(crate) fn Fn(Handle:&git2::Repository, Remote:&str, Branch:&str) -> bool {
 		Err(Cause) => {
 			Report::Warn(
 				&Handle.path().display().to_string(),
-
 				Word::Upstream,
-
 				&Cause,
 			);
 
@@ -45,7 +40,6 @@ pub(crate) fn Fn(Handle:&git2::Repository, Remote:&str, Branch:&str) -> bool {
 use std::{env, fs, path::Path};
 
 use bbtree::unsync::BBTreeMap;
-
 use Evidential::Record::Word::Enum::Enum as Word;
 
 use crate::Runtime::{

@@ -6,7 +6,6 @@
 ///
 /// Returns `Enum::Refused` when the Route record cannot be parsed.
 pub fn Fn(LandRoot:&Path) -> Type<Vec<Route_Row>> {
-
 	let Tables = Tables(LandRoot)?;
 
 	let mut Out:Vec<Route_Row> = Vec::new();
@@ -19,7 +18,6 @@ pub fn Fn(LandRoot:&Path) -> Type<Vec<Route_Row>> {
 			.ok_or_else(|| {
 				Enum::Refused(format!(
 					"{RECORD}: profile {} names unknown preset {}",
-
 					Entry.Name, Entry.Preset
 				))
 			})?;
@@ -101,5 +99,4 @@ use crate::{
 	},
 	Runtime::Error::{Enum, Result::Type},
 };
-
 use self::Fn as All_Profiles;

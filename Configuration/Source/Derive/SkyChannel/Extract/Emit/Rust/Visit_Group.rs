@@ -26,9 +26,7 @@ pub(crate) fn Fn(
 
 	Found:&mut Vec<Emit::Struct>,
 ) -> bool {
-
 	if let Ok(Block) = syn::parse2::<syn::Block>(quote::quote! { { #Stream } })
-
 	{
 		let mut Collector = RustCollector {
 			File:File.to_string(),
@@ -55,7 +53,6 @@ pub(crate) fn Fn(
 
 	if let Ok(Expression) =
 		syn::parse2::<syn::Expr>(quote::quote! { match __Land { #Stream } })
-
 	{
 		let mut Collector = RustCollector {
 			File:File.to_string(),

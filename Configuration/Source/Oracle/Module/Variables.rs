@@ -17,7 +17,6 @@ pub(crate) fn Fn(
 
 	Statement:&VariableDeclaration,
 ) {
-
 	for Each in &Statement.declarations {
 		let Name = match &Each.id {
 			BindingPattern::BindingIdentifier(It) => It.name.to_string(),
@@ -104,7 +103,6 @@ use oxc_ast::ast::{
 	PropertyKey,
 	VariableDeclaration,
 };
-
 use oxc_span::GetSpan;
 
 use crate::Oracle::{

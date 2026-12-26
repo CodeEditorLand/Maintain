@@ -27,14 +27,12 @@
 /// Returns `Enum::Manifest` when the source cannot be read or parsed, the table
 /// is empty, or the rendered TypeScript does not parse.
 pub fn Fn(LandRoot:&Path) -> Type<super::super::super::Artefact::Struct> {
-
 	let At = LandRoot.join(super::Constants::Source::Const);
 
 	let Text = super::super::super::Read::Fn(&At)?;
 
 	let Rows = crate::Derive::Define::Extract::Fn::Fn(
 		&Text,
-
 		super::Constants::Source::Const,
 	)
 	.map_err(|Each| Enum::Manifest(Each.join("; ")))?;
@@ -42,7 +40,6 @@ pub fn Fn(LandRoot:&Path) -> Type<super::super::super::Artefact::Struct> {
 	if Rows.is_empty() {
 		return Err(Enum::Manifest(format!(
 			"{}: no define rows found",
-
 			At.display()
 		)));
 	}

@@ -2,7 +2,6 @@
 
 #[test]
 fn Fn() {
-
 	assert_eq!(Advance::Fn("Discovered", "Plan").expect("plan"), "Planned");
 
 	assert_eq!(Advance::Fn("Compared", "Skip").expect("skip"), "Unchanged");

@@ -17,7 +17,6 @@ pub(crate) fn Fn(
 
 	Watched:&mut usize,
 ) -> Result<(), String> {
-
 	let Rows = Store::Build::Check::Read_Diagnostics::Fn(&Path)?;
 
 	println!("{} diagnostic(s)", Rows.len());
@@ -25,13 +24,9 @@ pub(crate) fn Fn(
 	for Each in &Rows {
 		println!(
 			"{}[{}]: {} at {}",
-
 			Each.Severity.to_lowercase(),
-
 			Each.Check,
-
 			Each.Message,
-
 			Each.Subject
 		);
 	}

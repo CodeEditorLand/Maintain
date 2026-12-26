@@ -2,7 +2,6 @@
 
 /// A per-run trace id: sixteen random bytes as thirty-two hex digits.
 pub(crate) fn Fn() -> String {
-
 	let mut Bytes = [0u8; 16];
 
 	match fs::File::open("/dev/urandom") {
@@ -17,9 +16,7 @@ pub(crate) fn Fn() -> String {
 
 	let Seed = format!(
 		"{}{}",
-
 		std::process::id(),
-
 		std::time::SystemTime::now()
 			.duration_since(std::time::UNIX_EPOCH)
 			.map(|Each| Each.as_nanos())

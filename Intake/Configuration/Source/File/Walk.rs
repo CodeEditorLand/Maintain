@@ -18,7 +18,6 @@ pub(crate) fn Fn(
 
 	Into:&mut Vec<(String, String)>,
 ) -> Result<()> {
-
 	let Metadata = match fs::symlink_metadata(Path) {
 		Ok(It) => It,
 
@@ -31,7 +30,6 @@ pub(crate) fn Fn(
 		true => {
 			return Err(format!(
 				"{}: a generator source may not be a symlink",
-
 				Path.display()
 			));
 		},
@@ -52,7 +50,6 @@ pub(crate) fn Fn(
 			for Each in Entries {
 				super::Walk::Fn(
 					Root,
-
 					&(match Each {
 						Ok(It) => It,
 
@@ -61,7 +58,6 @@ pub(crate) fn Fn(
 						},
 					})
 					.path(),
-
 					Into,
 				)?;
 			}
@@ -82,7 +78,6 @@ pub(crate) fn Fn(
 				None => {
 					return Err(format!(
 						"{}: a generator path is not UTF-8",
-
 						Path.display()
 					));
 				},
@@ -90,7 +85,6 @@ pub(crate) fn Fn(
 
 			Into.push((
 				Name,
-
 				crate::Codec::Hash::Fn(
 					&(match fs::read(Path) {
 						Ok(It) => It,
@@ -98,9 +92,7 @@ pub(crate) fn Fn(
 						Err(Cause) => {
 							return Err(format!(
 								"{}: {}",
-
 								Path.display(),
-
 								Cause
 							));
 						},

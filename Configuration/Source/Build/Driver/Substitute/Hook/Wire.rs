@@ -16,21 +16,16 @@
 /// `Channel::Reach`; refuse when none does, else render the wiring note into
 /// `Target/Substitute/Wire.rs` and digest it.
 pub(crate) fn Fn(Context:&Context) -> Result<Outcome, String> {
-
 	let Channels = crate::Build::Contract::Fact::Read::Fn(
 		&Context.Knowledge,
-
 		"channels",
-
 		Store::Contract::Channel::Read,
 	)
 	.map_err(|Cause| format!("wire refused: channels unreadable: {Cause}"))?;
 
 	let Services = crate::Build::Contract::Fact::Read::Fn(
 		&Context.Knowledge,
-
 		"services",
-
 		Store::Contract::Service::Read,
 	)
 	.map_err(|Cause| format!("wire refused: services unreadable: {Cause}"))?;
@@ -55,12 +50,9 @@ pub(crate) fn Fn(Context:&Context) -> Result<Outcome, String> {
 					quote! {
 						pub const CHANNELS: &[&str] = &[#(#Reached),*];
 					},
-
 					&Header.Finish(),
 				),
-
 				"Channel::Reach",
-
 				"channel reach present",
 			)
 		},
@@ -76,9 +68,7 @@ pub(crate) fn Fn(Context:&Context) -> Result<Outcome, String> {
 
 			let Consumers = crate::Build::Contract::Fact::Read::Fn(
 				&Context.Knowledge,
-
 				"consumers",
-
 				Store::Projection::Consumer::Read,
 			)
 			.map_err(|Cause| {
@@ -99,7 +89,6 @@ pub(crate) fn Fn(Context:&Context) -> Result<Outcome, String> {
 
 				Header.Line(&format!(
 					"// wire for {} (in-process)",
-
 					Context.Service
 				));
 
@@ -113,18 +102,14 @@ pub(crate) fn Fn(Context:&Context) -> Result<Outcome, String> {
 
 							pub const CONSUMERS: usize = #Count_Literal;
 						},
-
 						&Header.Finish(),
 					),
-
 					"Consumer::Node",
-
 					"node consumers present",
 				)
 			} else {
 				return Err(format!(
 					"wire refused: no channel reaches service `{}`",
-
 					Context.Service
 				));
 			}
@@ -138,7 +123,6 @@ pub(crate) fn Fn(Context:&Context) -> Result<Outcome, String> {
 			std::fs::create_dir_all(Parent).map_err(|Cause| {
 				format!(
 					"wire refused: cannot create `{}`: {Cause}",
-
 					Parent.display()
 				)
 			})?;
@@ -167,7 +151,6 @@ pub(crate) fn Fn(Context:&Context) -> Result<Outcome, String> {
 use std::path::PathBuf;
 
 use bbtree::unsync::BBTreeMap;
-
 use quote::quote;
 
 use crate::Build::Driver::{
@@ -199,5 +182,4 @@ use crate::Build::Driver::{
 		},
 	},
 };
-
 use self::Fn as Wire;

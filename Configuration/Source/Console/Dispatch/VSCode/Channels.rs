@@ -17,17 +17,13 @@ pub(crate) fn Fn(
 
 	Watched:&mut usize,
 ) -> Result<(), String> {
-
 	for Each in crate::Build::Contract::Fact::Read::Fn(
 		&Path,
-
 		"channels",
-
 		Store::Contract::Channel::Read,
 	)? {
 		println!(
 			"{:<32} {:<24} {:<8} {}",
-
 			Each.ID, Each.Service, Each.Side, Each.Module
 		);
 	}

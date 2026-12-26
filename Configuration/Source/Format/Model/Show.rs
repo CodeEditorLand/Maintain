@@ -41,13 +41,10 @@ mod Name;
 /// run passes `true`, and so does a run that is about to report a failure; a
 /// clean run passes `false` and omits the per-file rows.
 pub fn Fn(Report:&Report::Struct, Detailed:bool) {
-
 	for Each in crate::Format::Model::Show::Order::Const {
 		println!(
 			"kind\t{}\t{}",
-
 			crate::Format::Model::Show::Name::Fn(&Each),
-
 			crate::Format::Model::Show::Tally::Fn(&Report.Targets, Each)
 		);
 	}
@@ -74,13 +71,11 @@ pub fn Fn(Report:&Report::Struct, Detailed:bool) {
 
 			println!(
 				"changed\t{}",
-
 				Report.Outcomes.iter().filter(|Each| Each.Changed).count()
 			);
 
 			println!(
 				"skipped\t{}",
-
 				Report.Outcomes.iter().filter(|Each| Each.Skipped).count()
 			);
 		},

@@ -20,7 +20,6 @@ pub mod Passed;
 /// Maintain plane boundary report.
 #[derive(Clone, Debug, Default)]
 pub struct Struct {
-
 	/// Product files scanned.
 	pub Files_Scanned:usize,
 

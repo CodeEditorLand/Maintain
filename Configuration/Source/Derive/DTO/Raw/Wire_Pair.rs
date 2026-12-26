@@ -11,7 +11,6 @@
 
 /// One parsed wire pair of the `DefineTargets!` macro.
 pub(crate) struct Struct {
-
 	pub(crate) Variant:syn::Ident,
 
 	Arrow:syn::Token![=>],

@@ -2,7 +2,6 @@
 
 /// The workbench-route resource folder for a manifest's binary name.
 pub fn Fn(BinaryName:&str) -> String {
-
 	match BinaryName {
 		"Mountain" => String::from("MountainRoute"),
 
@@ -22,5 +21,4 @@ use crate::{
 	},
 	Runtime::Error::{Enum, Result::Type},
 };
-
 use self::Fn as Workbench_Route;

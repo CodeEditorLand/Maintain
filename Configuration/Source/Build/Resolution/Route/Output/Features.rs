@@ -10,17 +10,12 @@
 ///
 /// Returns `Enum::Refused` when the preset cannot be read or does not exist.
 pub fn Fn(LandRoot:&Path, Preset_Name:Option<&str>) -> Type<Vec<&'static str>> {
-
 	let Some(Name) = Preset_Name.filter(|Each| !Each.trim().is_empty()) else {
 		return Ok(vec![
 			"RouteServer",
-
 			"RouteWindow",
-
 			"RouteEmbedded",
-
 			"RouteIPC",
-
 			"RouteCocoon",
 		]);
 	};
@@ -44,16 +39,13 @@ pub fn Fn(LandRoot:&Path, Preset_Name:Option<&str>) -> Type<Vec<&'static str>> {
 	}
 
 	if matches!(Preset.Transport.as_str(), "TauriChannel" | "TauriIPC")
-
 		&& Preset.Workbench != "Sky"
 	{
 		Out.push("RouteIPC");
 	}
 
 	if matches!(Preset.ExtensionHost.as_str(), "CocoonNode" | "CocoonInProcess")
-
 		|| matches!(Preset.Transport.as_str(), "VineGRPC" | "VineGRPCWeb")
-
 	{
 		Out.push("RouteCocoon");
 	}
@@ -63,13 +55,11 @@ pub fn Fn(LandRoot:&Path, Preset_Name:Option<&str>) -> Type<Vec<&'static str>> {
 
 /// Whether a route profile name selects the `DevLog` Cargo feature.
 pub fn DevLog(Profile:&str) -> bool {
-
 	Profile.to_ascii_lowercase().starts_with("debug")
 }
 
 /// Whether a real route Cargo feature is active for the running build script.
 pub fn Active() -> bool {
-
 	["RouteServer", "RouteWindow", "RouteEmbedded", "RouteIPC", "RouteCocoon"]
 		.iter()
 		.any(|Feature| {

@@ -5,7 +5,6 @@ use std::path::Path;
 use LibraryMaintain::Icon::{Raster, SVG, Set, Variant};
 
 fn source() -> std::path::PathBuf {
-
 	Path::new(env!("CARGO_MANIFEST_DIR"))
 		.join("..")
 		.join("Mountain")
@@ -14,7 +13,6 @@ fn source() -> std::path::PathBuf {
 
 #[test]
 fn flavours_select_distinct_icon_variants() {
-
 	let rust = Variant::Enum::Of_Flavors(&[String::from("RustOnly")]);
 
 	let node = Variant::Enum::Of_Flavors(&[String::from("NodeFirst")]);
@@ -25,17 +23,14 @@ fn flavours_select_distinct_icon_variants() {
 
 	assert_eq!(
 		Variant::Enum::Of_Flavors(&[String::from("Full")]),
-
 		Variant::Enum::Full
 	);
 
 	assert_eq!(
 		Variant::Enum::Of_Flavors(&[
 			String::from("Full"),
-
 			String::from("Bundled"),
 		]),
-
 		Variant::Enum::Bundled
 	);
 
@@ -44,7 +39,6 @@ fn flavours_select_distinct_icon_variants() {
 
 #[test]
 fn one_svg_renders_the_variant_accent() {
-
 	let text = std::fs::read_to_string(source()).expect("app icon source");
 
 	let rust = SVG::Render(&text, Variant::Enum::RustOnly).expect("rust SVG");
@@ -64,14 +58,12 @@ fn one_svg_renders_the_variant_accent() {
 
 #[test]
 fn embedded_presets_select_the_embedded_icon_variant() {
-
 	let mut environment = std::collections::HashMap::new();
 
 	environment.insert(String::from("LandPreset"), String::from("Minimal"));
 
 	assert_eq!(
 		Variant::Enum::Of_Environment(&environment),
-
 		Variant::Enum::Embedded
 	);
 
@@ -79,7 +71,6 @@ fn embedded_presets_select_the_embedded_icon_variant() {
 
 	assert_eq!(
 		Variant::Enum::Of_Environment(&environment),
-
 		Variant::Enum::Embedded
 	);
 
@@ -89,14 +80,12 @@ fn embedded_presets_select_the_embedded_icon_variant() {
 
 	assert_eq!(
 		Variant::Enum::Of_Environment(&environment),
-
 		Variant::Enum::Bundled
 	);
 }
 
 #[test]
 fn embedded_mark_is_dark() {
-
 	let text = std::fs::read_to_string(source()).expect("app icon source");
 
 	let embedded =
@@ -118,7 +107,6 @@ fn embedded_mark_is_dark() {
 
 #[test]
 fn generation_is_deterministic_and_variant_specific() {
-
 	let rust = std::env::temp_dir()
 		.join(format!("land-icon-rust-{}", std::process::id()));
 
@@ -131,13 +119,9 @@ fn generation_is_deterministic_and_variant_specific() {
 
 	let first = Set::Generate(
 		&source(),
-
 		Variant::Enum::RustOnly,
-
 		&rust,
-
 		"Target/Icon/rustonly",
-
 		Set::Mode::Write,
 	)
 	.expect("rust set");
@@ -158,13 +142,9 @@ fn generation_is_deterministic_and_variant_specific() {
 	assert!(
 		Set::Generate(
 			&source(),
-
 			Variant::Enum::RustOnly,
-
 			&rust,
-
 			"Target/Icon/rustonly",
-
 			Set::Mode::Write,
 		)
 		.expect("repeat set")
@@ -175,13 +155,9 @@ fn generation_is_deterministic_and_variant_specific() {
 	assert!(
 		Set::Generate(
 			&source(),
-
 			Variant::Enum::RustOnly,
-
 			&rust,
-
 			"Target/Icon/rustonly",
-
 			Set::Mode::Check,
 		)
 		.expect("check set")
@@ -191,20 +167,15 @@ fn generation_is_deterministic_and_variant_specific() {
 
 	let _ = Set::Generate(
 		&source(),
-
 		Variant::Enum::NodeFirst,
-
 		&node,
-
 		"Target/Icon/nodefirst",
-
 		Set::Mode::Write,
 	)
 	.expect("node set");
 
 	assert_ne!(
 		std::fs::read(rust.join("icon.png")).expect("rust PNG"),
-
 		std::fs::read(node.join("icon.png")).expect("node PNG")
 	);
 

@@ -10,7 +10,6 @@
 //! - Reads the handle only; does not re-read the database.
 
 impl Type {
-
 	/// The metadata record this database was opened with.
 	pub fn Metadata(&self) -> &Metadata::Type { &self.Metadata }
 }

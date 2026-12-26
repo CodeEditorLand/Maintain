@@ -3,15 +3,11 @@
 /// Assert every case's `Declared` canonical bytes equal the recorded vector.
 #[test]
 fn Fn() {
-
 	for Each in Cases() {
 		assert_eq!(
 			Canonical::Fn::Fn(Profile::Enum::Declared, &Each.Identity),
-
 			Each.Canonical,
-
 			"canonical bytes of {}",
-
 			Each.Name
 		);
 	}

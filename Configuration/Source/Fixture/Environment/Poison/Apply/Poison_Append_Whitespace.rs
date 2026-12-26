@@ -11,7 +11,6 @@
 
 /// Appended whitespace (cosmetic: facts must stay equal).
 pub fn Fn(_StorePath:&Path, SourceRoot:&Path) -> Result<(), String> {
-
 	Cosmetic::Fn(SourceRoot, "append-whitespace", |Text| {
 		format!("{Text}\n   \n\t\n")
 	})

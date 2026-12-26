@@ -4,7 +4,6 @@
 /// stream even though the file has no `syn::ExprMatch` for its arms.
 #[test]
 fn Fn() {
-
 	let File = syn::parse_file(
 		r#"
 		fn Route() {

@@ -17,7 +17,6 @@ pub mod Empty;
 /// The three ways a receipt can differ from a plan.
 #[derive(Debug, Clone, PartialEq, Eq, Default)]
 pub struct Struct {
-
 	/// Selected, but nothing was observed for it.
 	pub Missing:Vec<String>,
 

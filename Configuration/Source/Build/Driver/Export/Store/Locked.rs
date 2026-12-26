@@ -2,7 +2,6 @@
 
 /// Whether a store error is the redb file-lock refusal.
 pub(crate) fn Fn(Cause:&str) -> bool {
-
 	Tabular::Storage::Open::Lock::Locked::Fn(Cause)
 }
 
@@ -44,5 +43,4 @@ use crate::Build::Driver::{
 	},
 	Procedure::{Handler::Type as Handler, Outcome::Struct as Outcome},
 };
-
 use self::Fn as Locked;

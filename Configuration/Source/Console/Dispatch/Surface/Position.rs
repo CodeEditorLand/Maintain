@@ -18,7 +18,6 @@ pub(crate) fn Fn(
 
 	Watched:&mut usize,
 ) -> Result<(), String> {
-
 	// The stored Position table (derived by Position::Derive) answers
 	// first; the live computation below is the fallback before it has
 	// been written.
@@ -36,7 +35,6 @@ pub(crate) fn Fn(
 
 			println!(
 				"  {:<12} derived {:<6} implemented {:<4} ({:.2}%)",
-
 				One.Family, One.Discovered, One.Implemented, Pct
 			);
 		}
@@ -69,15 +67,10 @@ pub(crate) fn Fn(
 
 	for (Family, Derived, Implemented) in [
 		("commands", Commands, Routes),
-
 		("services", Services, Capabilities.len()),
-
 		("channels", Channels, 0),
-
 		("proxies", Proxies, 0),
-
 		("schemas", Schemas, 0),
-
 		("machines", 0, Machines),
 	] {
 		let Pct = if Derived > 0 {
@@ -88,18 +81,14 @@ pub(crate) fn Fn(
 
 		println!(
 			"  {:<10} derived {:<6} implemented {:<4} ({:.2}%)",
-
 			Family, Derived, Implemented, Pct
 		);
 	}
 
 	println!(
 		"  routes {} routed {} compiled capabilities {}",
-
 		Routes,
-
 		Routed,
-
 		Capabilities.iter().filter(|Each| Each.Compiled).count()
 	);
 

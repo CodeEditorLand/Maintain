@@ -7,7 +7,6 @@
 
 /// One authored channel-event binding; the wire is resolved from `SkyEvent.rs`.
 pub(super) struct Struct {
-
 	/// The Wind channel name the renderer service subscribes on.
 	pub(super) Channel:&'static str,
 

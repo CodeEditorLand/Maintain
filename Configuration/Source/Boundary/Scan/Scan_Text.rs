@@ -13,7 +13,6 @@
 ///
 /// `//` comments are not facts and are skipped.
 pub fn Fn(Text:&str) -> Vec<(usize, &'static str)> {
-
 	super::Scan_Tokens::Fn(Text, &ForbiddenTokens::Const)
 }
 

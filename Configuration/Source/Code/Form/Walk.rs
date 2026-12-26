@@ -15,7 +15,6 @@
 /// names its member signatures mention, up to depth 2, naming every unresolved
 /// reference as a hole.
 pub(crate) fn Fn(Store:&Path, Rest:&str) -> Result<(), String> {
-
 	let Start = Rest.trim();
 
 	if Start.is_empty() {
@@ -77,7 +76,6 @@ pub(crate) fn Fn(Store:&Path, Rest:&str) -> Result<(), String> {
 					Some(Target) => {
 						let Edge = format!(
 							"{} → {} ({} {})",
-
 							Name, Token, Target.Kind, Via
 						);
 
@@ -96,10 +94,8 @@ pub(crate) fn Fn(Store:&Path, Rest:&str) -> Result<(), String> {
 							.next()
 							.map(|Ch| Ch.is_uppercase())
 							.unwrap_or(false)
-
 							&& Token.len() > 2
 							&& !Holes.contains(&Token)
-
 						{
 							Holes.insert(Token);
 						}
@@ -111,13 +107,9 @@ pub(crate) fn Fn(Store:&Path, Rest:&str) -> Result<(), String> {
 
 	println!(
 		"walk {} → {} node(s), {} edge(s), {} unresolved name(s)",
-
 		Root.Name,
-
 		Seen.len(),
-
 		Edges.len(),
-
 		Holes.len()
 	);
 
@@ -132,7 +124,6 @@ pub(crate) fn Fn(Store:&Path, Rest:&str) -> Result<(), String> {
 	if !Holes.is_empty() {
 		println!(
 			"  holes (referenced, not in schema): {}",
-
 			Holes.iter().take(12).cloned().collect::<Vec<_>>().join(", ")
 		);
 	}

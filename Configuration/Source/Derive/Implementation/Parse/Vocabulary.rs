@@ -12,7 +12,6 @@
 
 /// Read `pub const <Name>: &str = "<value>"` rows into a name -> value map.
 pub(crate) fn Fn(Text:&str) -> BTreeMap<String, String> {
-
 	let mut Out:BTreeMap<String, String> = BTreeMap::new();
 
 	let mut Rest = Text;

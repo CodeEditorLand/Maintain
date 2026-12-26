@@ -10,7 +10,6 @@
 
 /// The one-based line a byte offset falls on.
 pub(crate) fn Fn(Text:&str, At:u32) -> u32 {
-
 	let Index = (At as usize).min(Text.len());
 
 	let mut Line = 1u32;

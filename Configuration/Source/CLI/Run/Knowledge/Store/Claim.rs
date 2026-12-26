@@ -24,7 +24,6 @@ pub fn Fn(
 
 	Store:Option<String>,
 ) -> Type<()> {
-
 	let LandRoot = Root::Fn::Fn()?;
 
 	let Store = Store.unwrap_or_else(|| {
@@ -56,20 +55,15 @@ pub fn Fn(
 
 	let Claim = crate::Knowledge::Claim::Declare::Declare(
 		std::path::Path::new(&Store),
-
 		&Element,
-
 		&From,
-
 		&Kind,
-
 		&Variant,
 	)
 	.map_err(crate::Runtime::Error::Enum::Knowledge)?;
 
 	println!(
 		"claimed {} needs {} from {}",
-
 		Claim.Element, Claim.Kind, Claim.From
 	);
 

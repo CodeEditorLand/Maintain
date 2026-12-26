@@ -3,7 +3,6 @@
 /// Every EffectClaims row resolves or is classified.
 #[test]
 fn Fn() {
-
 	let Model = crate::Support::Model::Fn();
 
 	let Path = "Element/Mountain/Configuration/Generated/Rest/EffectClaims.rs";
@@ -14,9 +13,7 @@ fn Fn() {
 
 	assert_eq!(
 		Claims.len(),
-
 		Policy::Pin::EffectClaimCount::Const,
-
 		"effect claims"
 	);
 
@@ -39,7 +36,6 @@ fn Fn() {
 		if Project::Claim::ClaimMatches::Fn(&Claim.Pattern, &Names) {
 			assert!(
 				!Classified.contains(ID.as_str()),
-
 				"claim {ID} is both matched and classified"
 			);
 
@@ -47,7 +43,6 @@ fn Fn() {
 		} else {
 			assert!(
 				Classified.contains(ID.as_str()),
-
 				"claim {ID} is neither matched nor classified"
 			);
 
@@ -76,7 +71,6 @@ use Common::{
 		Validate,
 	},
 };
-
 use LibraryMaintain::{
 	Build::Contract::Fact,
 	Codegen::{

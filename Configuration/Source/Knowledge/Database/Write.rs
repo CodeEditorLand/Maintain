@@ -12,7 +12,6 @@
 //! - Does not serialize or validate records; callers supply canonical bytes.
 
 impl Type {
-
 	/// Write one canonical record and commit before returning.
 	///
 	/// # Errors
@@ -49,5 +48,4 @@ impl Type {
 use redb::{ReadableDatabase, ReadableTable, TableDefinition};
 
 use crate::Runtime::Error::{Enum, Result};
-
 use super::Type;

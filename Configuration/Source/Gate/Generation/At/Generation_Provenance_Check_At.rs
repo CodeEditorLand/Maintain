@@ -13,7 +13,6 @@
 /// `.rs`/`.ts`/`.md` output outside `Target/` carries the producer banner;
 /// section-spliced authored files are skipped.
 pub fn Fn(LandRoot:&Path) -> Result<(), String> {
-
 	let Ledger =
 		crate::Gate::Generation::Discover::Generation_Read::Fn(LandRoot)?;
 
@@ -54,7 +53,6 @@ pub fn Fn(LandRoot:&Path) -> Result<(), String> {
 			};
 
 			if !Text.lines().take(64).any(|Line| Line.trim() == Banner.as_str())
-
 			{
 				return Err(format!(
 					"generation output `{Path}` ({}) does not carry the `{}` \

@@ -12,7 +12,6 @@
 /// One enum variant.
 #[derive(Debug, Clone)]
 pub struct Struct {
-
 	/// The Rust variant name.
 	pub Rust_Name:String,
 

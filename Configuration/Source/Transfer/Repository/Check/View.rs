@@ -2,7 +2,6 @@
 
 /// Whether `Full` names a repository the caller can see.
 pub(crate) fn Fn(Cwd:&Path, Full:&str) -> bool {
-
 	match Command::Run::Fn("gh", &["repo", "view", Full], Cwd) {
 		Ok(Done) => Done.Code == 0,
 

@@ -18,7 +18,6 @@
 /// Returns `Enum::Manifest` when the source cannot be read or parsed or the
 /// table is empty.
 pub fn Fn(LandRoot:&Path) -> Type<Vec<Event::Struct>> {
-
 	let Pairs = super::CommonAliases::Fn(LandRoot)?;
 
 	let Aliases:Vec<(&str, &str)> = Pairs
@@ -28,11 +27,8 @@ pub fn Fn(LandRoot:&Path) -> Type<Vec<Event::Struct>> {
 
 	let Events = super::super::super::Mirror::Rows::Fn(
 		LandRoot,
-
 		super::Constants::Source::Const,
-
 		super::Constants::Macro::Const,
-
 		"Sky event",
 	)?;
 
@@ -42,7 +38,6 @@ pub fn Fn(LandRoot:&Path) -> Type<Vec<Event::Struct>> {
 			Event::Struct {
 				Variant:super::super::super::Mirror::Name::Fn(
 					&Each.Variant,
-
 					&Aliases,
 				),
 

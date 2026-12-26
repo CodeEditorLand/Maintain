@@ -8,7 +8,6 @@
 /// Returns `Enum::Refused` when the value is neither empty, a Wind route id
 /// (`R1`..`R43`), a Wind preset, nor one of the ten shell names.
 pub fn Fn(Name:&str) -> Type<Vec<(&'static str, String)>> {
-
 	let Trimmed = Name.trim();
 
 	if Trimmed.is_empty() {
@@ -22,16 +21,13 @@ pub fn Fn(Name:&str) -> Type<Vec<(&'static str, String)>> {
 	if let Some(Shell) = Find_Shell(Trimmed) {
 		return Ok(vec![
 			("LandRoute", Route_Of(Shell).to_string()),
-
 			("Variant", Shell.to_string()),
 		]);
 	}
 
 	Err(Enum::Refused(format!(
 		"Unknown Variant '{Trimmed}'. Known variants: {}; routes: R1-R43; presets: {}",
-
 		Shells().join(", "),
-
 		Presets.join(", "),
 	)))
 }
@@ -73,5 +69,4 @@ use crate::{
 	},
 	Runtime::Error::{Enum, Result::Type},
 };
-
 use self::Fn as Route_Env;

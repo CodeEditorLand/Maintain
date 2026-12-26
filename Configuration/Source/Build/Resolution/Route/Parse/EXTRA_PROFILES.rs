@@ -5,23 +5,15 @@
 /// lifted into `Route.rs` by Mountain.
 pub const Const:[(&str, &str); 9] = [
 	("release-server", "Server"),
-
 	("release-sidecar", "Sidecar"),
-
 	("release-minimal", "Minimal"),
-
 	// Presets Mountain's `PROFILES` does not name a profile for yet: each
 	// preset stays reachable through `--Profile <name>`.
 	("debug-server-node", "ServerNode"),
-
 	("production-server-node", "ServerNode"),
-
 	("debug-grove", "Grove"),
-
 	("production-grove", "Grove"),
-
 	("debug-grove-web", "GroveWeb"),
-
 	("production-grove-web", "GroveWeb"),
 ];
 
@@ -78,5 +70,4 @@ use crate::{
 	},
 	Runtime::Error::{Enum, Result::Type},
 };
-
 use self::Const as EXTRA_PROFILES;

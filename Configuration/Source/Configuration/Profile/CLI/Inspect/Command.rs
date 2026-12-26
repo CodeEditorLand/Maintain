@@ -11,14 +11,10 @@
 
 /// The build command a profile kind runs.
 pub fn Fn(Name:&str, Config:&Configuration::Struct) -> String {
-
 	// Determine the command from the profile kind.
 	let CommandKey = if Name.starts_with("production")
-
 		|| Name.starts_with("release")
-
 		|| Name.starts_with("web")
-
 	{
 		"production"
 	} else {

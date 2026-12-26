@@ -4,7 +4,6 @@
 /// files without listing them as skipped.
 #[test]
 fn Fn() {
-
 	let Root = Path::new(env!("CARGO_TARGET_TMPDIR")).join("Oracle-Tree");
 
 	match std::fs::remove_dir_all(&Root) {
@@ -17,7 +16,6 @@ fn Fn() {
 
 	std::fs::write(
 		Root.join("good.ts"),
-
 		"export interface Good { run(): void; }\n",
 	)
 	.expect("good module");

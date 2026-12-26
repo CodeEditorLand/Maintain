@@ -2,7 +2,6 @@
 
 /// The branch the repository's head names, or `None` when it names none.
 pub(crate) fn Fn(Handle:&git2::Repository) -> Option<String> {
-
 	Handle
 		.head()
 		.ok()

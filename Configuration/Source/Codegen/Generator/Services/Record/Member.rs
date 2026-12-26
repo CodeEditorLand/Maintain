@@ -8,7 +8,6 @@
 /// One member of an interface row.
 #[derive(Debug, Clone, serde::Deserialize, serde::Serialize)]
 pub struct Struct {
-
 	/// The exact TypeScript member text, including its leading doc comment.
 	pub TS:String,
 

@@ -4,7 +4,6 @@
 /// fingerprint.
 #[test]
 fn Fn() {
-
 	let First = crate::Support::Captured::Fn();
 
 	let Second = crate::Support::Captured::Fn();

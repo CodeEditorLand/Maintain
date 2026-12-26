@@ -12,7 +12,6 @@
 
 /// List every manifest the policy lets the update pass see.
 pub fn Fn() -> Type<()> {
-
 	let LandRoot = Root::Fn::Fn()?;
 
 	let Resolved = crate::Policy::Defaults::Fn();

@@ -25,18 +25,14 @@ pub fn Fn(
 
 	Scope:Scope::Enum,
 ) -> crate::Runtime::Error::Result::Type<Type> {
-
 	let Store = ReadOnly::Type::Open(Path)?;
 
 	let Bytes = M!(Take_Some_Or(
 		Store.Read(
 			Table::Foundation::Identity::Metadata::Const,
-
 			Table::Foundation::Identity::MetadataKey::Const
 		)?,
-
 		Each,
-
 		{
 			return Err(Enum::Knowledge(format!(
 				"{}: no metadata record; the file cannot state its schema or \
@@ -50,7 +46,6 @@ pub fn Fn(
 		M!(Take_Ok(serde_json::from_slice(&Bytes), Each, Each, {
 			return Err(Enum::Knowledge(format!(
 				"{}: metadata does not decode: {Each}",
-
 				Path.display()
 			)));
 		}));
@@ -61,11 +56,8 @@ pub fn Fn(
 		false => {
 			return Err(Enum::Knowledge(format!(
 				"{}: schema `{}` is not `{}`",
-
 				Path.display(),
-
 				Metadata.Schema,
-
 				Schema::Const
 			)));
 		},
@@ -77,11 +69,8 @@ pub fn Fn(
 		false => {
 			return Err(Enum::Knowledge(format!(
 				"{}: scope `{}` was opened as `{}`",
-
 				Path.display(),
-
 				Metadata.Scope,
-
 				Scope.Text()
 			)));
 		},

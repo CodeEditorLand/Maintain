@@ -26,7 +26,6 @@ pub mod ImplCanonicalValue;
 /// The identity of one knowledge database.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct Type {
-
 	/// The record schema this database holds.
 	pub Schema:String,
 

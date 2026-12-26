@@ -4,20 +4,17 @@
 /// instance method.
 #[test]
 fn Fn() {
-
 	let Report = crate::Support::Read::Fn(crate::Config::Fixture::Const);
 
 	let Client = crate::Support::Named::Fn(&Report, "Client");
 
 	assert_eq!(
 		crate::Support::Member::Fn(Client, "constructor").Kind,
-
 		Oracle::Record::MemberKind::Enum::Constructor
 	);
 
 	assert_eq!(
 		crate::Support::Member::Fn(Client, "create").Kind,
-
 		Oracle::Record::MemberKind::Enum::Method
 	);
 
@@ -25,13 +22,11 @@ fn Fn() {
 
 	assert_eq!(
 		crate::Support::Member::Fn(Client, "create").Type.as_deref(),
-
 		Some("Client")
 	);
 
 	assert_eq!(
 		crate::Support::Member::Fn(Client, "channel").Kind,
-
 		Oracle::Record::MemberKind::Enum::Property
 	);
 
@@ -39,7 +34,6 @@ fn Fn() {
 
 	assert_eq!(
 		crate::Support::Member::Fn(Client, "channel").Type.as_deref(),
-
 		Some("string")
 	);
 

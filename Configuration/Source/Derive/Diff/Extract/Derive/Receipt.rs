@@ -20,7 +20,6 @@
 /// Returns `Err` when `Text` does not parse, as reported by
 /// `Editor::Parse::Fn::Fn`.
 pub fn Fn(Text:&str, Path:&str) -> Result<Receipt::Struct, Vec<String>> {
-
 	let Each = crate::Derive::Editor::Parse::Fn::Fn(Text, Path, Extractor)?;
 
 	let Recognized = Each.Records.len() as u32;

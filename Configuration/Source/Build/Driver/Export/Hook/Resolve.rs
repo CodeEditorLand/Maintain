@@ -3,14 +3,10 @@
 /// The `resolve` hook: digest the constraint row and name its command and
 /// gate.
 pub(crate) fn Fn(Context:&Context) -> Result<Outcome, String> {
-
 	let Digest = Projective::File::Digest_Of::Fn(&format!(
 		"{}|{}|{}",
-
 		Context.Constraint.Host,
-
 		Context.Constraint.Required.join(","),
-
 		Context.Constraint.Forbidden.join(","),
 	));
 
@@ -63,5 +59,4 @@ use crate::Build::Driver::{
 	},
 	Procedure::{Handler::Type as Handler, Outcome::Struct as Outcome},
 };
-
 use self::Fn as Resolve;

@@ -13,7 +13,6 @@
 /// Add one emit row per helper reference whose module path suffix matches an
 /// emitting file's module path.
 pub fn Fn(Emits:&[Emit::Struct], Helpers:&[Helper]) -> Vec<Emit::Struct> {
-
 	let mut Files:BBTreeMap<String, Vec<String>> = BBTreeMap::new();
 
 	for Each in Emits {

@@ -18,7 +18,6 @@
 
 /// Parse the switches and run one development run.
 pub fn Fn() {
-
 	match crate::Run::Lifecycle::Process::Orchestrate::Fn(&Argument::parse()) {
 		Ok(_) => {
 			Report::Line(Word::Done, &["Run process completed successfully."]);
@@ -33,7 +32,6 @@ pub fn Fn() {
 }
 
 use clap::Parser;
-
 use Evidential::Record::Word::Enum::Enum as Word;
 
 use crate::{Run::Setup::Argument::Struct as Argument, Runtime::Report};

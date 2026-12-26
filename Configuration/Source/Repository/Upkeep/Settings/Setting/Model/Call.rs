@@ -2,7 +2,6 @@
 
 /// One `gh api` call: method, path suffix, and the fields it sends.
 pub struct Struct {
-
 	/// The HTTP method of the call.
 	pub Method:&'static str,
 

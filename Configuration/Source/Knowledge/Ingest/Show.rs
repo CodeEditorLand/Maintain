@@ -6,7 +6,6 @@
 ///
 /// Returns a message when the store is absent or cannot be opened or read.
 pub fn Fn(Store:&Path) -> Result<(usize, Vec<String>), String> {
-
 	M!(Guard(Store.is_file(), format!("store absent: `{}`", Store.display())));
 
 	let Store_ = M!(ReadOnly::Type::Open(Store) |> Text)?;

@@ -17,7 +17,6 @@ pub(crate) fn Fn(
 
 	Watched:&mut usize,
 ) -> Result<(), String> {
-
 	if Words.len() < 2 {
 		println!("usage: adapter <id>");
 
@@ -37,19 +36,12 @@ pub(crate) fn Fn(
 		"{} element={} root={} phases={} derive={} gate={} metric={} \
 		 apply={}",
 		One.ID,
-
 		One.Element,
-
 		One.Root,
-
 		One.Phases.join(","),
-
 		One.Derive,
-
 		One.Gate,
-
 		One.Metric,
-
 		One.Apply
 	);
 

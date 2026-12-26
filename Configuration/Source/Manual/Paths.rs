@@ -26,7 +26,6 @@ pub const Icons:&str = "Documentation/Manual/Assets/Icons";
 
 /// One profile page, relative to the Land root.
 pub fn Profile_Path(Name:&str) -> String {
-
 	format!("{Root}/Profiles/{Name}.md")
 }
 
@@ -38,7 +37,6 @@ pub fn Shell_Slug(Name:&str) -> String { Name.replace('/', "-") }
 
 /// One shell page, relative to the Land root.
 pub fn Shell_Path(Name:&str) -> String {
-
 	format!("{Root}/Shells/{}.md", Shell_Slug(Name))
 }
 

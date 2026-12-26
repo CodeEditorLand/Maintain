@@ -2,7 +2,6 @@
 
 /// The pinned Editor source root the modules are relative to.
 pub(crate) fn Fn() -> PathBuf {
-
 	PathBuf::from(env!("CARGO_MANIFEST_DIR"))
 		.join("../../Dependency/Microsoft/Dependency/Editor/src")
 }

@@ -2,7 +2,6 @@
 
 /// Print a non-fatal failure on standard error.
 pub fn Fn(Subject:&str, Record:Word, Detail:&str) {
-
 	super::Capture::Fn(Record, &[Subject, Detail]);
 
 	eprintln!("{}", Refused(Subject, Record, Detail));

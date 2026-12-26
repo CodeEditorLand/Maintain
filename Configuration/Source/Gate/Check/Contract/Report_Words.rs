@@ -13,12 +13,9 @@
 /// Round-trip every `Evidential::Record::Word::Enum::Enum` and validate message
 /// text, code and id.
 pub fn Fn() -> Result<(), String> {
-
 	for Each in Evidential::Record::Word::Enum::Enum::All() {
 		if Evidential::Record::Word::Enum::Enum::Parse(Each.Name())
-
 			!= Some(Each)
-
 		{
 			return Err(format!("word `{}` did not round-trip", Each.Name()));
 		}

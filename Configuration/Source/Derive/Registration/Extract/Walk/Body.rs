@@ -11,7 +11,6 @@
 
 /// Walk one function body.
 pub(crate) fn Fn(Value:&ast::Function<'_>, Out:&mut Found) {
-
 	let Block = M!(Take_Some_Or(&Value.body, Each, return));
 
 	for Each in &Block.statements {

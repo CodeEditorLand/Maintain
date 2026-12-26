@@ -15,7 +15,6 @@ pub fn Fn(
 
 	Listens:&[Listen::Struct],
 ) -> Vec<Channel::Struct> {
-
 	let mut Found:BBTreeMap<String, Channel::Struct> = BBTreeMap::new();
 
 	for Each in Emits {

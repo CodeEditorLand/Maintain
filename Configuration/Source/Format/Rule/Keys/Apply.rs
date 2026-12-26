@@ -15,7 +15,6 @@ pub fn Fn(
 
 	Transform:fn(&str, &Path) -> String,
 ) -> Type<Outcome::Struct> {
-
 	match crate::Format::Rule::Keys::Keep::Fn(&Target.Path) {
 		true => {},
 

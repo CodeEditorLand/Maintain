@@ -1,7 +1,6 @@
 //! # Build::Driver::CLI::Producer::Rest_Producer::ImplProducer: the Rest server junction producer
 
 impl Store::Runtime::Junction::Producer::Trait for Struct {
-
 	fn Produce(
 		&self,
 
@@ -37,5 +36,4 @@ impl Store::Runtime::Junction::Producer::Trait for Struct {
 use std::path::Path;
 
 use crate::Runtime::Command::Stream;
-
 use super::Struct;

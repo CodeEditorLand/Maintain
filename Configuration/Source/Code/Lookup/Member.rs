@@ -11,7 +11,6 @@
 
 /// Print one member of a named type, or candidate members as a hole.
 pub(crate) fn Fn(Store:&Path, Rest:&str) -> Result<(), String> {
-
 	let Some((Name, Wanted)) = Rest.split_once('.') else {
 		println!("usage: member <Type>.<Name>");
 
@@ -30,15 +29,10 @@ pub(crate) fn Fn(Store:&Path, Rest:&str) -> Result<(), String> {
 		Some(Member) => {
 			println!(
 				"{} {}.{} {:<10} {}",
-
 				Each.Kind,
-
 				Each.Name,
-
 				Member.Name,
-
 				Member.Kind,
-
 				Member.Signature
 			);
 
@@ -59,9 +53,7 @@ pub(crate) fn Fn(Store:&Path, Rest:&str) -> Result<(), String> {
 	if Candidates.is_empty() {
 		println!(
 			"hole: {} has no member `{Wanted}` (members: {})",
-
 			Each.Name,
-
 			Each.Members.len()
 		);
 	} else {
@@ -70,7 +62,6 @@ pub(crate) fn Fn(Store:&Path, Rest:&str) -> Result<(), String> {
 		for Member in Candidates.iter().take(12) {
 			println!(
 				"  {:<10} {:<24} {}",
-
 				Member.Kind, Member.Name, Member.Signature
 			);
 		}

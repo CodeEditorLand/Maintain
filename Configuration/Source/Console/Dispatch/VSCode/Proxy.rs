@@ -17,7 +17,6 @@ pub(crate) fn Fn(
 
 	Watched:&mut usize,
 ) -> Result<(), String> {
-
 	if Words.len() < 2 {
 		println!("usage: proxy <id>");
 
@@ -26,9 +25,7 @@ pub(crate) fn Fn(
 
 	let Rows = crate::Build::Contract::Fact::Read::Fn(
 		&Path,
-
 		"proxies",
-
 		Store::Contract::Proxy::Read,
 	)?;
 
@@ -41,15 +38,10 @@ pub(crate) fn Fn(
 	for Each in Found {
 		println!(
 			"{} interface={} side={} at {}:{}",
-
 			Each.ID,
-
 			Each.Interface,
-
 			Each.Side,
-
 			Each.Module,
-
 			Each.Line.unwrap_or(0)
 		);
 	}

@@ -12,16 +12,13 @@
 /// `Prepare` for the Tauri products, so a later bundled build must not trust
 /// the old marker.
 pub(crate) fn Fn(Name:&str, Environment:&HashMap<String, String>) -> Type<()> {
-
 	let Root = std::env::current_dir().map_err(|Cause| {
 		Enum::Command(format!("current directory: {Cause}"))
 	})?;
 
 	let Program = Constructive::Requirement::Binary::Fn(
 		"Rest",
-
 		&Root,
-
 		Environment
 			.get("NODE_ENV")
 			.map(|Each| Each == "production")
@@ -88,7 +85,6 @@ pub(crate) fn Fn(Name:&str, Environment:&HashMap<String, String>) -> Type<()> {
 
 	println!(
 		"\n{}\nThe server tree is at Element/Rest/Target/Microsoft/VSCode.",
-
 		"Build completed successfully!".green()
 	);
 
@@ -139,5 +135,4 @@ use crate::{
 		Error::{Enum, Result::Type},
 	},
 };
-
 use self::Fn as Server;

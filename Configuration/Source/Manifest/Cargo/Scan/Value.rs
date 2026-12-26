@@ -11,7 +11,6 @@
 
 /// The version a declaration's value names, and whether it is pinned.
 pub fn Fn(Rest:&str) -> Option<(String, bool)> {
-
 	let Version = match Rest.chars().next() {
 		Some(crate::Manifest::Cargo::Scan::Quote::Const) => {
 			crate::Manifest::Cargo::Scan::Quoted::Fn(Rest)

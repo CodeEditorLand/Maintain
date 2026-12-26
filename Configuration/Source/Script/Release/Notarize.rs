@@ -70,10 +70,8 @@ pub mod Setup;
 /// `Enum::IO` when the bundle cannot be read, and `Enum::Command` when `ditto`,
 /// `notarytool`, `stapler` or `spctl` cannot start or exits non-zero.
 pub fn Fn(LandRoot:&Path, DryRun:bool) -> Type<()> {
-
 	M!(Guard(
 		cfg!(target_os = "macos"),
-
 		Enum::Refused(String::from(
 			"notarization is a macOS-only operation; run `Maintain Script \
 			 Notarize` on macOS"
@@ -83,13 +81,11 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> Type<()> {
 	let Mountain =
 		LandRoot.join(crate::Script::Release::Notarize::Setup::Setting::Fn(
 			"MountainDir",
-
 			"Element/Mountain",
 		));
 
 	let Level = crate::Script::Release::Notarize::Setup::Setting::Fn(
 		"BundleLevel",
-
 		"debug",
 	);
 
@@ -153,10 +149,8 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> Type<()> {
 
 		M!(Guard(
 			Resolved.is_file(),
-
 			Enum::Refused(format!(
 				"binary.notarize.macos.key_path does not exist: {}",
-
 				Resolved.display()
 			))
 		));
@@ -164,18 +158,12 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> Type<()> {
 		(
 			vec![
 				"--key".to_string(),
-
 				Resolved.display().to_string(),
-
 				"--key-id".to_string(),
-
 				KeyID.to_string(),
-
 				"--issuer".to_string(),
-
 				Issuer.to_string(),
 			],
-
 			Vec::new(),
 		)
 	} else {
@@ -224,18 +212,12 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> Type<()> {
 		(
 			vec![
 				"--apple-id".to_string(),
-
 				AppleID.to_string(),
-
 				"--password".to_string(),
-
 				Password.clone(),
-
 				"--team-id".to_string(),
-
 				TeamID.to_string(),
 			],
-
 			vec![Password],
 		)
 	};
@@ -244,9 +226,7 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> Type<()> {
 
 	let App = M!(Take_Some_Or(
 		crate::Script::Release::Notarize::Setup::Find::Fn(&Bundle)?,
-
 		App,
-
 		{
 			println!("notarize\tskipped\tno .app in {}", Bundle.display());
 
@@ -260,33 +240,22 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> Type<()> {
 
 	crate::Script::Release::Notarize::Execute::Run::Fn(
 		LandRoot,
-
 		"ditto",
-
 		&[
 			"-c".to_string(),
-
 			"-k".to_string(),
-
 			"--keepParent".to_string(),
-
 			"--sequesterRsrc".to_string(),
-
 			App.display().to_string(),
-
 			Zip.display().to_string(),
 		],
-
 		&[],
-
 		DryRun,
 	)?;
 
 	let mut SubmitArgs:Vec<String> = vec![
 		"notarytool".to_string(),
-
 		"submit".to_string(),
-
 		Zip.display().to_string(),
 	];
 
@@ -300,13 +269,9 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> Type<()> {
 
 	let Submit = crate::Script::Release::Notarize::Execute::Run::Fn(
 		LandRoot,
-
 		"xcrun",
-
 		&SubmitArgs,
-
 		&Secrets,
-
 		DryRun,
 	)?;
 
@@ -315,7 +280,6 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> Type<()> {
 			serde_json::from_str(Submit.Stdout.trim()).map_err(|Cause| {
 				Enum::Refused(format!(
 					"notarytool output was not JSON: {Cause}; output: {}",
-
 					Submit.Stdout.trim()
 				))
 			})?;
@@ -345,59 +309,39 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> Type<()> {
 
 	crate::Script::Release::Notarize::Execute::Run::Fn(
 		LandRoot,
-
 		"xcrun",
-
 		&[
 			"stapler".to_string(),
-
 			"staple".to_string(),
-
 			App.display().to_string(),
 		],
-
 		&[],
-
 		DryRun,
 	)?;
 
 	crate::Script::Release::Notarize::Execute::Run::Fn(
 		LandRoot,
-
 		"xcrun",
-
 		&[
 			"stapler".to_string(),
-
 			"validate".to_string(),
-
 			App.display().to_string(),
 		],
-
 		&[],
-
 		DryRun,
 	)?;
 
 	crate::Script::Release::Notarize::Execute::Run::Fn(
 		LandRoot,
-
 		"spctl",
-
 		&[
 			"--assess".to_string(),
-
 			"--type".to_string(),
-
 			"execute".to_string(),
-
 			"--verbose".to_string(),
-
 			App.display().to_string(),
 		],
-
 		&[],
-
 		DryRun,
 	)?;
 

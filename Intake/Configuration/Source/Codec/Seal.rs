@@ -15,7 +15,6 @@
 ///
 /// Returns `Err` when `Record` cannot be serialized to JSON.
 pub fn Fn<T:Serialize>(Record:&T) -> Result<String> {
-
 	match serde_json::to_vec(Record) {
 		Ok(It) => Ok(super::Hash::Fn(&It)),
 

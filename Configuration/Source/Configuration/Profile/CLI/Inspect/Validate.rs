@@ -19,14 +19,12 @@ pub fn Fn(
 
 	Check_Workbench:bool,
 ) -> Type<()> {
-
 	let Resolved =
 		crate::Configuration::Profile::CLI::Merge::Alias::Fn(Name, Config);
 
 	let Entry = M!(Take_Some_Or(Config.Profiles.get(&Resolved), Found, {
 		return Err(Enum::Refused(format!(
 			"Profile '{}' not found.",
-
 			Resolved
 		)));
 	}));
@@ -61,12 +59,9 @@ pub fn Fn(
 										Issues.push(format!(
 											concat!(
 												"Workbench '{}' not ",
-
 												"defined in workbench ",
-
 												"configuration"
 											),
-
 											Workbench
 										));
 									},
@@ -113,7 +108,6 @@ pub fn Fn(
 				false => {
 					println!(
 						"\n{} Warnings:",
-
 						Warnings.len().to_string().yellow()
 					);
 

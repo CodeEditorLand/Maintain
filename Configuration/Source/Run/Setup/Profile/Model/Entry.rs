@@ -20,7 +20,6 @@
 /// One run profile.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct Struct {
-
 	/// The name the profile is looked up by.
 	#[serde(rename = "name")]
 	pub Name:String,

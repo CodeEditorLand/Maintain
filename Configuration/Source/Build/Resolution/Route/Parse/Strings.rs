@@ -2,7 +2,6 @@
 
 /// Extract every quoted string in order.
 pub(crate) fn Fn(Text:&str) -> Vec<String> {
-
 	let mut Out:Vec<String> = Vec::new();
 
 	let mut Chars = Text.chars().peekable();
@@ -87,5 +86,4 @@ use crate::{
 	},
 	Runtime::Error::{Enum, Result::Type},
 };
-
 use self::Fn as Strings;

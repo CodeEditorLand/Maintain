@@ -25,7 +25,6 @@ pub fn Fn(
 
 	Check:bool,
 ) -> Result<bool, String> {
-
 	let mut Files:BTreeMap<PathBuf, String> = BTreeMap::new();
 
 	Files.insert(PathBuf::from(Paths::Readme), Render::Index(Catalog)?);
@@ -43,7 +42,6 @@ pub fn Fn(
 	for Profile in &Catalog.Profiles {
 		Files.insert(
 			PathBuf::from(Paths::Profile_Path(&Profile.Name)),
-
 			Render::Profile(Catalog, Profile)?,
 		);
 	}
@@ -51,7 +49,6 @@ pub fn Fn(
 	for Flavor in &Catalog.Flavors {
 		Files.insert(
 			PathBuf::from(Paths::Flavor_Path(&Flavor.Name)),
-
 			Render::Flavor(Catalog, Flavor)?,
 		);
 	}
@@ -59,7 +56,6 @@ pub fn Fn(
 	for Shell in &Catalog.Shells {
 		Files.insert(
 			PathBuf::from(Paths::Shell_Path(&Shell.Name)),
-
 			Render::Shell(Catalog, Shell)?,
 		);
 	}
@@ -122,7 +118,6 @@ pub fn Fn(
 }
 
 fn Read_Existing(Path:&Path) -> Result<Option<String>, String> {
-
 	match std::fs::read_to_string(Path) {
 		Ok(Text) => Ok(Some(Text)),
 
@@ -133,7 +128,6 @@ fn Read_Existing(Path:&Path) -> Result<Option<String>, String> {
 }
 
 fn Write_Text(Path:&Path, Text:&str) -> Result<(), String> {
-
 	if let Some(Parent) = Path.parent() {
 		std::fs::create_dir_all(Parent)
 			.map_err(|Cause| format!("{}: {Cause}", Parent.display()))?;
@@ -150,7 +144,6 @@ fn Stale_Markdown(
 
 	Files:&BTreeMap<PathBuf, String>,
 ) -> Result<Vec<PathBuf>, String> {
-
 	let At = LandRoot.join(Paths::Root).join(Directory);
 
 	let Prefix = PathBuf::from(Paths::Root).join(Directory);

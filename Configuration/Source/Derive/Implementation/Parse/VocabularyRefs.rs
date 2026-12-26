@@ -13,7 +13,6 @@
 /// Every `Store::Foundation::Vocabulary::IPC::<Name>` reference in a source
 /// text.
 pub(crate) fn Fn(Text:&str) -> BTreeSet<String> {
-
 	let mut Out:BTreeSet<String> = BTreeSet::new();
 
 	for Part in Text.split("Store::Foundation::Vocabulary::IPC::").skip(1) {

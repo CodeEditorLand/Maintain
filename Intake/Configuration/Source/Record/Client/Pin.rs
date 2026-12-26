@@ -10,7 +10,6 @@
 //!   contract.
 
 impl Struct {
-
 	/// The pinned upstream revision.
 	pub fn Pin(&self) -> &str { &self.Pin }
 }

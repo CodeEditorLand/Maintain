@@ -2,7 +2,6 @@
 
 /// One `[submodule "..."]` section, its own comments and the keys it carries.
 pub(crate) struct Struct {
-
 	/// The submodule name from the section header.
 	pub(crate) Name:String,
 
@@ -20,7 +19,6 @@ use std::{
 };
 
 use bbtree::unsync::BBTreeSet;
-
 use Evidential::Record::Word::Enum::Enum as Word;
 
 use crate::Runtime::{

@@ -50,7 +50,6 @@ pub mod Traverse;
 /// Returns `Enum::IO` when a file cannot be read or written, or
 /// `Enum::Manifest` when a file cannot be parsed.
 pub fn Fn(Root:&Path, DryRun:bool) -> Type<()> {
-
 	let Tree =
 		crate::Repository::Gitlink::Declare::Module::Traverse::Walk::Fn(Root);
 
@@ -59,7 +58,6 @@ pub fn Fn(Root:&Path, DryRun:bool) -> Type<()> {
 	// so a reader sees the same output as a sequential pass.
 	let Outcomes = Pool::Ordered::Fn::Fn(
 		&Tree,
-
 		|Target:&PathBuf| -> Type<Model::Outcome::Struct> {
 			let File = Target.join(".gitmodules");
 
@@ -101,18 +99,13 @@ pub fn Fn(Root:&Path, DryRun:bool) -> Type<()> {
 		for Each in &Outcome.Found {
 			Report::Detail(
 				Word::Write,
-
 				&[
 					&File.display().to_string(),
-
 					crate::Runtime::Report::Phase::Fn(
 						DryRun,
-
 						"would add",
-
 						"added",
 					),
-
 					Each,
 				],
 			);
@@ -130,15 +123,11 @@ pub fn Fn(Root:&Path, DryRun:bool) -> Type<()> {
 
 		Report::Detail(
 			Word::Write,
-
 			&[
 				&File.display().to_string(),
-
 				crate::Runtime::Report::Phase::Fn(
 					DryRun,
-
 					"would normalise",
-
 					"normalised",
 				),
 			],
@@ -153,18 +142,12 @@ pub fn Fn(Root:&Path, DryRun:bool) -> Type<()> {
 
 	Report::Detail(
 		Word::Done,
-
 		&[
 			&Written.to_string(),
-
 			crate::Runtime::Report::Phase::Fn(DryRun, "to write", "written"),
-
 			&Clean.to_string(),
-
 			"already",
-
 			&Added.to_string(),
-
 			"sections added",
 		],
 	);
@@ -179,7 +162,6 @@ use std::{
 };
 
 use bbtree::unsync::BBTreeSet;
-
 use Evidential::Record::Word::Enum::Enum as Word;
 
 use crate::Runtime::{

@@ -6,7 +6,6 @@
 //!   `sky://` wire.
 
 impl Struct<'_> {
-
 	/// Record one call when its argument at `Index` resolves to a `sky://`
 	/// wire.
 	pub(super) fn Record(
@@ -20,7 +19,6 @@ impl Struct<'_> {
 			.iter()
 			.nth(Index)
 			.and_then(|Each| self.Wire(Each))
-
 		{
 			Some(Value) => Value,
 
@@ -36,5 +34,4 @@ impl Struct<'_> {
 }
 
 use crate::Derive::SkyChannel::Project::Emit;
-
 use super::Struct::Struct;
