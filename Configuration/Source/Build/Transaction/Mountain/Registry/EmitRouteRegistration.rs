@@ -9,9 +9,9 @@
 pub(crate) fn Fn(
 	Directives:&mut Build,
 ) -> Result<(), Box<dyn std::error::Error>> {
-	if !crate::Build::Contract::Fact::Legacy::Fn()
-		|| !std::path::Path::new("../../Target/Knowledge.redb").is_file()
-	{
+	let Knowledge = std::path::Path::new("../../Target/Knowledge.redb");
+
+	if !crate::Build::Contract::Fact::Legacy::Fn() || !Knowledge.is_file() {
 		println!(
 			"note: registry store absent or legacy disabled; keeping existing \
 			 Generated routes"
@@ -20,11 +20,26 @@ pub(crate) fn Fn(
 		return Ok(());
 	}
 
-	Constructive::Emit::Cfg::Emit_Route_Registration::Fn(
+	let Dir = Generated();
+
+	let Outputs = Reactor::Route_Outputs();
+
+	Reactor::Run(
+		"route-registration",
+		Knowledge,
+		&Dir,
+		&Outputs,
 		Directives,
-		std::path::Path::new("../../Target/Knowledge.redb"),
-		Some(&Generated()),
+		|Directives| {
+			Constructive::Emit::Cfg::Emit_Route_Registration::Fn(
+				Directives,
+				Knowledge,
+				Some(&Dir),
+			)
+			.map(|_| 0)
+		},
 	)
+	.map(|_| ())
 	.map_err(|Each| -> Box<dyn std::error::Error> { Each.into() })
 }
 
@@ -32,6 +47,7 @@ use std::path::{Path, PathBuf};
 
 use Compositional::Build::Build::Struct as Build;
 
+use super::SettleRegistries::Reactor;
 use self::Fn as EmitRouteRegistration;
 use crate::Build::Transaction::Mountain::{
 	Pipeline::{

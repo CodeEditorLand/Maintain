@@ -23,10 +23,21 @@ pub(crate) fn Fn(
 
 	let Dir = Generated();
 
-	let Count = Constructive::Emit::Settle::Settle_Expanded_Registries::Fn(
-		Directives,
+	let Outputs = Reactor::Expanded_Outputs();
+
+	let Count = Reactor::Run(
+		"settle-expanded",
 		Knowledge,
-		Some(&Dir),
+		&Dir,
+		&Outputs,
+		Directives,
+		|Directives| {
+			Constructive::Emit::Settle::Settle_Expanded_Registries::Fn(
+				Directives,
+				Knowledge,
+				Some(&Dir),
+			)
+		},
 	)
 	.map_err(|Each| -> Box<dyn std::error::Error> { Each.into() })?;
 
@@ -39,6 +50,7 @@ use std::path::{Path, PathBuf};
 
 use Compositional::Build::Build::Struct as Build;
 
+use super::SettleRegistries::Reactor;
 use self::Fn as SettleExpandedRegistries;
 use crate::Build::Transaction::Mountain::{
 	Pipeline::{

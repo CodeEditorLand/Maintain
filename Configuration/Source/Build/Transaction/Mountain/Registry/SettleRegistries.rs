@@ -24,10 +24,21 @@ pub(crate) fn Fn(
 
 	let Dir = Generated();
 
-	let Passes = Constructive::Emit::Settle::Settle_Registries::Fn(
-		Directives,
+	let Outputs = Reactor::Settle_Outputs();
+
+	let Passes = Reactor::Run(
+		"settle",
 		Knowledge,
-		Some(&Dir),
+		&Dir,
+		&Outputs,
+		Directives,
+		|Directives| {
+			Constructive::Emit::Settle::Settle_Registries::Fn(
+				Directives,
+				Knowledge,
+				Some(&Dir),
+			)
+		},
 	)
 	.map_err(|Each| -> Box<dyn std::error::Error> { Each.into() })?;
 
@@ -39,6 +50,8 @@ pub(crate) fn Fn(
 use std::path::{Path, PathBuf};
 
 use Compositional::Build::Build::Struct as Build;
+
+pub(crate) mod Reactor;
 
 use self::Fn as SettleRegistries;
 use crate::Build::Transaction::Mountain::{
