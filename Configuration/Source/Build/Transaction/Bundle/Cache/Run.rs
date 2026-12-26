@@ -22,7 +22,12 @@ const DEFAULT_MAX_RECORDS:usize = 8;
 
 /// Whether the reactor build cache is enabled for this process.
 fn Enabled() -> bool {
-	std::env::var("LAND_REACTOR_BUILD").ok().as_deref() == Some("1")
+	!std::env::var("LAND_REACTOR_BUILD").ok().is_some_and(|Value| {
+		matches!(
+			Value.trim().to_ascii_lowercase().as_str(),
+			"0" | "false" | "off" | "no" | "disabled"
+		)
+	})
 }
 
 /// Print one bundle-cache decision when tracing is on.

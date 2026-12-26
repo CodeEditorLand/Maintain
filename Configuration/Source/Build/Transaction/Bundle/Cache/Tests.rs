@@ -839,7 +839,15 @@ fn Collect_Evicts_Old_Records_And_Orphan_Blobs() {
 /// `Run` with the reactor build flag unset calls the full stage directly.
 #[test]
 fn Disabled_Run_Calls_Full_Without_Cache() {
-	if std::env::var("LAND_REACTOR_BUILD").ok().as_deref() == Some("1") {
+	if !matches!(
+		std::env::var("LAND_REACTOR_BUILD")
+			.ok()
+			.as_deref()
+			.map(str::trim)
+			.map(str::to_ascii_lowercase)
+			.as_deref(),
+		Some("0" | "false" | "off" | "no" | "disabled")
+	) {
 		return;
 	}
 
