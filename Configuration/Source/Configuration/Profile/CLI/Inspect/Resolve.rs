@@ -2,14 +2,32 @@
 //!
 //! ## Contract
 //!
-//! - `Fn`: Show the environment resolution of one profile.
+//! - `Fn(Name, Config, Indent, Route) -> Type<()>`: render the profile
+//!   resolution in the default `Table` format.
+//! - `With_Format(Name, Config, Indent, Route, Format) -> Type<()>`: honour
+//!   every `Configuration::Output::Format::Enum`: `Table` keeps the human
+//!   report, `JSON` prints one JSON object, and `Environment` prints sorted
+//!   `KEY='VALUE'` shell assignments.
+//! - `Model::Fn` owns the format-neutral data; this module only renders it.
 //!
 //! ## Limits
 //!
 //! - One leaf of `Configuration::Profile::CLI::Inspect`; the parent module owns
 //!   the shared contract.
+//! - Reports the profile as the configuration file declares it; it does not
+//!   merge templates, the shell or CLI overrides.
 
-/// Show the environment resolution of one profile.
+pub mod Environment;
+
+pub mod JSON;
+
+pub mod Model;
+
+/// Show the environment resolution of one profile in the default table format.
+///
+/// # Errors
+///
+/// Returns `Enum::Refused` when the profile is not declared in `Config`.
 pub fn Fn(
 	Name:&str,
 
@@ -19,95 +37,104 @@ pub fn Fn(
 
 	Route:bool,
 ) -> Type<()> {
-	let Resolved =
-		crate::Configuration::Profile::CLI::Merge::Alias::Fn(Name, Config);
+	let Data = Model::Fn(Name, Config, Route)?;
 
-	let Entry = M!(Take_Some_Or(Config.Profiles.get(&Resolved), Found, {
-		return Err(Enum::Refused(format!(
-			"Profile '{}' not found.",
-			Resolved
-		)));
-	}));
-
-	println!("\nResolved Profile:: {}", Resolved.green());
+	println!("\nResolved Profile:: {}", Data.Name.green());
 
 	println!("{}\n", "=".repeat(50));
 
-	// The Route/Variant row from the single Route record, when the profile
-	// maps.
-	if Route {
-		match crate::Runtime::Root::Fn::Fn().ok().and_then(|LandRoot| {
-			crate::Build::Resolution::Route::Profile::For_Profile::Fn(
-				&LandRoot, &Resolved,
-			)
-			.ok()
-			.flatten()
-		}) {
-			Some(Row) => {
-				println!(
-					"Route: {}\n",
-					crate::Build::Resolution::Route::Output::Summary::Fn(&Row)
-				)
-			},
+	match &Data.Route {
+		Some(Route) => {
+			println!("Route: {Route}\n");
+		},
 
-			None => {},
+		None => {},
+	}
+
+	match &Data.Description {
+		Some(Description) => {
+			println!("Description: {Description}");
+		},
+
+		None => {},
+	}
+
+	match &Data.Workbench {
+		Some(Workbench) => {
+			println!("Workbench: {Workbench}");
+		},
+
+		None => {},
+	}
+
+	if Data.Environment_Declared {
+		println!("\nEnvironment Variables ({}):", Data.Environment.len());
+
+		for (Key, Value) in &Data.Environment {
+			println!("{Indent}{} = {}", Key.green(), Value);
 		}
 	}
 
-	// Profile information.
-	match &Entry.Description {
-		Some(Description) => {
-			println!("Description: {}", Description);
-		},
+	if Data.Features_Declared {
+		println!("\nFeatures ({}):", Data.Features.len());
 
-		None => {},
-	}
+		for (Feature, Enabled) in &Data.Features {
+			println!(
+				"{Indent}{} {Feature}",
+				(match *Enabled {
+					true => "[X]",
 
-	match &Entry.Workbench {
-		Some(Workbench) => {
-			println!("Workbench: {}", Workbench);
-		},
-
-		None => {},
-	}
-
-	// Environment variables.
-	match &Entry.Environment {
-		Some(Environment) => {
-			println!("\nEnvironment Variables ({}):", Environment.len());
-
-			for (Key, Value) in Environment {
-				println!("{Indent}{} = {}", Key.green(), Value);
-			}
-		},
-
-		None => {},
-	}
-
-	// Features.
-	match &Entry.Features {
-		Some(Features) => {
-			println!("\nFeatures ({}):", Features.len());
-
-			for (Feature, Enabled) in Features {
-				println!(
-					"{Indent}{} {}",
-					(match *Enabled {
-						true => "[X]",
-
-						false => "[ ]",
-					}),
-					Feature
-				);
-			}
-		},
-
-		None => {},
+					false => "[ ]",
+				})
+			);
+		}
 	}
 
 	println!();
 
 	Ok(())
+}
+
+/// Show one profile resolution in the requested output format.
+///
+/// # Errors
+///
+/// Returns `Enum::Refused` when the profile is not declared in `Config`, and
+/// `Enum::Manifest` when the JSON document cannot be serialized.
+pub fn With_Format(
+	Name:&str,
+
+	Config:&Configuration::Struct,
+
+	Indent:&str,
+
+	Route:bool,
+
+	Format:&crate::Configuration::Output::Format::Enum,
+) -> Type<()> {
+	match Format {
+		crate::Configuration::Output::Format::Enum::Table => {
+			Fn(Name, Config, Indent, Route)
+		},
+
+		crate::Configuration::Output::Format::Enum::JSON => {
+			let Data = Model::Fn(Name, Config, Route)?;
+
+			let Text = JSON::Fn(&Data).map_err(Enum::Manifest)?;
+
+			println!("{Text}");
+
+			Ok(())
+		},
+
+		crate::Configuration::Output::Format::Enum::Environment => {
+			let Data = Model::Fn(Name, Config, Route)?;
+
+			print!("{}", Environment::Fn(&Data));
+
+			Ok(())
+		},
+	}
 }
 
 use colored::Colorize;

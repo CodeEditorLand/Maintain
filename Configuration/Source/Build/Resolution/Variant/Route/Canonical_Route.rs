@@ -19,9 +19,9 @@ pub fn Fn(Name:&str) -> Option<String> {
 		}
 	}
 
-	Presets
+	Presets()
 		.iter()
-		.copied()
+		.map(String::as_str)
 		.find(|Each| Each.eq_ignore_ascii_case(Trimmed))
 		.map(str::to_string)
 }
@@ -49,7 +49,7 @@ use crate::{
 			Resolve::Fn as Resolve,
 		},
 		Route::{
-			Presets::Const as Presets,
+			Presets::List as Presets,
 			Route_Env::Fn as Route_Env,
 			Route_Of::Fn as Route_Of,
 			Shells::Fn as Shells,

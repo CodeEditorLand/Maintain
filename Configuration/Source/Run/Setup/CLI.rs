@@ -21,6 +21,10 @@
 //!   `MergeEnvironment` is true, so the dev child receives every variable
 //!   `Build` would receive.
 //! - `MUST` stop before the child process when `DryRun` is true.
+//! - `MUST` pass `--HotReload`, `--Watch` and `--LiveReloadPort` to the child
+//!   as `HOT_RELOAD`, `WATCH` and `LIVE_RELOAD_PORT`, overriding template,
+//!   shell, profile and `--Env` layers (mechanism:
+//!   `Run::Values::Environment::Switch::Apply::Fn`).
 //! - `MUST` build the Sky pages and materialize the embedded frontend
 //!   (`Build::Driver::CLI::Environment::Prepare_Embedded_Frontend::Fn`) before
 //!   `pnpm tauri dev`, so Tauri's `frontendDist` validation sees the same
@@ -80,6 +84,7 @@ pub fn Fn(Argument:&Struct, Subcommand:Option<Verb>) -> Type<()> {
 				Name,
 				&Config,
 				Argument.DryRun,
+				Argument.HotReload,
 			);
 		},
 

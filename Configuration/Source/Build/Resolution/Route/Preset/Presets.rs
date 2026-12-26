@@ -1,11 +1,10 @@
 //! # Build::Resolution::Route::Preset::Presets: Wind route presets (the `LandRoute` names other than `R1`..`R43`).
 
-/// Wind route presets (the `LandRoute` names other than `R1`..`R43`).
+/// The authored fallback for Wind route presets (the `LandRoute` names other
+/// than `R1`..`R43`).
 ///
-/// Authored from Wind's `RoutePresets` (`Wind/Source/Configuration/Route.ts`),
-/// not derived from Mountain's `PRESETS`: the record omits `Legacy` and
-/// `Offline` and uses Mountain's own vocabulary. Stays authored for now because
-/// Wind's `RoutePresets` is not yet a reflected Rest fact.
+/// Kept for the case where Wind's `RoutePresets.ts` cannot be read; `List`
+/// derives the live set from that source table when it is available.
 pub const Const:&[&str] = &[
 	"Server",
 	"Static",
@@ -25,6 +24,137 @@ pub const Const:&[&str] = &[
 	"BundledVineGRPCWeb",
 	"WorkerVineGRPCWeb",
 ];
+
+/// Wind's route preset table, relative to the Land root.
+const WIND_ROUTE_PRESETS:&str =
+	"Element/Wind/Source/Configuration/Route/Value/RoutePresets.ts";
+
+/// The Wind route preset names, sorted.
+///
+/// Derived from Wind's `RoutePresets.ts` (`const Value` keys) when the source
+/// is readable; otherwise falls back to the authored [`Const`] list.
+pub fn List() -> &'static [String] {
+	static LIST:OnceLock<Vec<String>> = OnceLock::new();
+
+	LIST.get_or_init(|| {
+		let Derived = crate::Runtime::Root::Fn::Fn()
+			.ok()
+			.and_then(|LandRoot| {
+				std::fs::read_to_string(LandRoot.join(WIND_ROUTE_PRESETS)).ok()
+			})
+			.and_then(|Text| Names(&Text));
+
+		match Derived {
+			Some(Names) => Names,
+
+			None => Const.iter().map(|Each| (*Each).to_string()).collect(),
+		}
+	})
+}
+
+/// Parse the top-level preset keys from Wind's `RoutePresets.ts` text.
+///
+/// A key is a one-tab-indented `Name: {` entry inside the `const Value`
+/// object; nested row fields are indented further and ignored. Returns `None`
+/// when the table cannot be located or carries no keys.
+fn Names(Text:&str) -> Option<Vec<String>> {
+	let mut Started = false;
+
+	let mut Out:Vec<String> = Vec::new();
+
+	for Line in Text.lines() {
+		if !Started {
+			if Line.trim_start().starts_with("const Value")
+				&& Line.contains('=')
+			{
+				Started = true;
+			}
+
+			continue;
+		}
+
+		if Line.starts_with("};") {
+			break;
+		}
+
+		let Some(Trimmed) = Line.strip_prefix('\t') else {
+			continue;
+		};
+
+		if Trimmed.starts_with('\t') {
+			continue;
+		}
+
+		let Some((Key, Rest)) = Trimmed.split_once(':') else {
+			continue;
+		};
+
+		if !Rest.trim_start().starts_with('{') {
+			continue;
+		}
+
+		let Key = Key.trim().trim_matches('"').trim_matches('\'');
+
+		if Key.is_empty()
+			|| !Key.chars().all(|Each| {
+				Each.is_ascii_alphanumeric() || Each == '_'
+			})
+		{
+			continue;
+		}
+
+		if !Out.iter().any(|Each| Each == Key) {
+			Out.push(Key.to_string());
+		}
+	}
+
+	match Out.is_empty() {
+		true => None,
+
+		false => {
+			Out.sort();
+
+			Some(Out)
+		},
+	}
+}
+
+#[cfg(test)]
+mod Tests {
+	use super::*;
+
+	/// Only the top-level preset keys are read, in sorted order.
+	#[test]
+	fn ReadsTopLevelPresetKeys() {
+		let Text = concat!(
+			"const Value: Readonly<Record<string, MappingRow>> = {\n",
+			"\tBundled: {\n",
+			"\t\tCompile: [\"Static\", \"ExtensionHost\"],\n",
+			"\t\tShell: \"Tauri\",\n",
+			"\t},\n",
+			"\n",
+			"\tWorkerVineGRPCWeb: {\n",
+			"\t\tNested: {\n",
+			"\t\t\tInner: \"ignored\",\n",
+			"\t\t},\n",
+			"\t},\n",
+			"};\n",
+			"\n",
+			"export default Value;\n",
+		);
+
+		assert_eq!(
+			Names(Text),
+			Some(vec![String::from("Bundled"), String::from("WorkerVineGRPCWeb")])
+		);
+	}
+
+	/// Text without the `const Value` table yields `None` so the fallback runs.
+	#[test]
+	fn RefusesMissingTable() {
+		assert_eq!(Names("export default {};\n"), None);
+	}
+}
 
 use std::{path::Path, sync::OnceLock};
 

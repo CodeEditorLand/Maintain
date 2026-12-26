@@ -9,6 +9,8 @@ pub(crate) fn Fn(
 	Config:&Configuration::Struct,
 
 	DryRun:bool,
+
+	HotReload:bool,
 ) -> Type<()> {
 	// Resolve the profile name, following an alias when the file has one.
 	let Resolved =
@@ -94,6 +96,17 @@ pub(crate) fn Fn(
 	{
 		EnvironmentVariables.insert(Key.to_string(), Value);
 	}
+
+	// The run-only switches are explicit CLI flags, so they are the last word
+	// on the three variables the development server reads; without this the
+	// parsed `--HotReload`, `--Watch` and `--LiveReloadPort` values never
+	// reach the child.
+	crate::Run::Values::Environment::Switch::Apply::Fn(
+		&mut EnvironmentVariables,
+		HotReload,
+		Argument.Watch,
+		Argument.LiveReloadPort,
+	);
 
 	// Print the resolved configuration.
 	if Argument.Verbose || DryRun {

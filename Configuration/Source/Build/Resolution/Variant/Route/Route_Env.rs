@@ -28,7 +28,7 @@ pub fn Fn(Name:&str) -> Type<Vec<(&'static str, String)>> {
 	Err(Enum::Refused(format!(
 		"Unknown Variant '{Trimmed}'. Known variants: {}; routes: R1-R43; presets: {}",
 		Shells().join(", "),
-		Presets.join(", "),
+		Presets().join(", "),
 	)))
 }
 
@@ -56,7 +56,7 @@ use crate::{
 		},
 		Route::{
 			Canonical_Route::Fn as Canonical_Route,
-			Presets::Const as Presets,
+			Presets::List as Presets,
 			Route_Of::Fn as Route_Of,
 			Shells::Fn as Shells,
 		},

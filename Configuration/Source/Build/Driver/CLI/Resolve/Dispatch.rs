@@ -42,9 +42,9 @@ pub(crate) fn Fn(
 			)
 		},
 
-		Verb::Resolve { Profile, Format: _Format } => {
-			crate::Configuration::Profile::CLI::Inspect::Resolve::Fn(
-				Profile, Config, "  ", true,
+		Verb::Resolve { Profile, Format } => {
+			crate::Configuration::Profile::CLI::Inspect::Resolve::With_Format(
+				Profile, Config, "  ", true, Format,
 			)
 		},
 	}

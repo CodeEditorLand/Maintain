@@ -14,3 +14,5 @@ pub mod Debug;
 pub mod HotReload;
 
 pub mod Watch;
+
+pub mod Apply;

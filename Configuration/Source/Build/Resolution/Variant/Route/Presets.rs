@@ -1,10 +1,15 @@
 //! # Build::Resolution::Variant::Route::Presets: Wind route presets (the `LandRoute` names other than `R1`..`R43`); owned by
 
-/// Wind route presets (the `LandRoute` names other than `R1`..`R43`); owned by
-/// `Build::Resolution::Route` and authored there until Wind's `RoutePresets` is
-/// a fact.
+/// The authored fallback for Wind route presets (the `LandRoute` names other
+/// than `R1`..`R43`); owned by `Build::Resolution::Route`.
 pub const Const:&[&str] =
 	crate::Build::Resolution::Route::Preset::Presets::Const;
+
+/// The Wind route preset names, derived from Wind's `RoutePresets.ts` when
+/// readable and otherwise the authored fallback.
+pub fn List() -> &'static [String] {
+	crate::Build::Resolution::Route::Preset::Presets::List()
+}
 
 use std::path::{Path, PathBuf};
 

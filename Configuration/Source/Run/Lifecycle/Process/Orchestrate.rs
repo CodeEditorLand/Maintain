@@ -30,6 +30,9 @@
 //!   inherit stdin, stdout and stderr, and return `Err(Enum::ProcessStart)` on
 //!   a failed spawn or `Err(Enum::ProcessExit(Code))` on a non-zero exit
 //!   (mechanism: `Command::envs`/`.env`, `map_err`, `match Status.success()`).
+//! - `MUST` publish `--HotReload`, `--Watch` and `--LiveReloadPort` into the
+//!   child environment as `HOT_RELOAD`, `WATCH` and `LIVE_RELOAD_PORT`
+//!   (mechanism: `Run::Values::Environment::Switch::Apply::Fn`).
 //!
 //! ## Limits
 //!
@@ -68,6 +71,15 @@ pub fn Fn(Argument:&Argument) -> Type<()> {
 		true,
 		&Argument.Environment,
 	)?;
+
+	// The standalone entry parses the same switches as the configuration CLI;
+	// write them into the child environment instead of only printing them.
+	crate::Run::Values::Environment::Switch::Apply::Fn(
+		&mut EnvironmentVariables,
+		Argument.HotReload,
+		Argument.Watch,
+		Argument.LiveReloadPort,
+	);
 
 	// The compiler every profile uses unless a later layer says otherwise, as
 	// in `Build`: a profile, a template or `--Env Compiler=...` still wins.

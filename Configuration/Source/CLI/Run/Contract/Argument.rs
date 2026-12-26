@@ -5,7 +5,8 @@
 //! - `Struct`: the clap argument set for one configuration-driven run: the
 //!   optional `Verb::Enum` subcommand, the profile shortcut, the shared global
 //!   overrides and the run-only `HotReload`, `Watch` and `LiveReloadPort`
-//!   switches.
+//!   switches. The three switches are written to the child environment as
+//!   `HOT_RELOAD`, `WATCH` and `LIVE_RELOAD_PORT`.
 //! - `MUST` every long flag be PascalCase and shared flags keep the same
 //!   spelling as the build parser.
 //! - Refuses a malformed profile name or `KEY=VALUE` override when clap parses

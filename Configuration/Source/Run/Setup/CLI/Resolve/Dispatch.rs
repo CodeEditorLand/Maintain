@@ -9,9 +9,9 @@ pub(crate) fn Fn(
 	Config:&Configuration::Struct,
 ) -> Type<()> {
 	match Command {
-		Verb::Run { Profile, HotReload: _HotReload, DryRun } => {
+		Verb::Run { Profile, HotReload, DryRun } => {
 			crate::Run::Setup::CLI::Launch::Run::Fn(
-				Argument, Profile, Config, *DryRun,
+				Argument, Profile, Config, *DryRun, *HotReload,
 			)
 		},
 
@@ -38,9 +38,9 @@ pub(crate) fn Fn(
 			)
 		},
 
-		Verb::Resolve { Profile, Format: _Format } => {
-			crate::Configuration::Profile::CLI::Inspect::Resolve::Fn(
-				Profile, Config, " ", false,
+		Verb::Resolve { Profile, Format } => {
+			crate::Configuration::Profile::CLI::Inspect::Resolve::With_Format(
+				Profile, Config, " ", false, Format,
 			)
 		},
 	}

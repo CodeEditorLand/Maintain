@@ -37,11 +37,11 @@
 //!   absent, unreadable or empty the authored shell list and mapping are used
 //!   and one warning is printed. `Build::Resolution::Variant` re-exposes these
 //!   names and declares none of its own.
-//! - `Presets`: the Wind route preset names stay authored for now because
-//!   Wind's `Route.ts` `RoutePresets` is not yet reflected as a Rest fact, and
-//!   Wind's `RoutePresets` carries presets Mountain's `PRESETS` omits
-//!   (`Legacy`, `Offline`); candidate Rest fact from
-//!   `Wind/Source/Configuration/Route.ts`.
+//! - `Presets::List()`: the Wind route preset names are read from Wind's
+//!   `RoutePresets.ts` (`Element/Wind/Source/Configuration/Route/Value/
+//!   RoutePresets.ts`), which carries presets Mountain's `PRESETS` omits
+//!   (`Legacy`, `Offline`); the authored `Presets::Const` list is the fallback
+//!   when that source cannot be read.
 //! - Bundled profiles (`*-bundled`) carry `Boot=true` and the pack of their
 //!   layout (`electron`/`browser`/`workbench`); `debug-bundled-all` carries all
 //!   four packs.

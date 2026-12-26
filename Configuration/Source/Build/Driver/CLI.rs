@@ -45,8 +45,9 @@
 //!   invokes the child binaries.
 //! - Does not write the constraint or selection when `Target/Knowledge.redb` is
 //!   absent.
-//! - Does not honour a non-default `Resolve` format; the format argument is
-//!   ignored and the printed resolution is fixed.
+//! - `Resolve` honours every `Configuration::Output::Format` value: `Table`
+//!   prints the human report, `JSON` one JSON object and `Env` sorted shell
+//!   assignments.
 //! - Does not own the build-key vocabulary; `Common::Environment::Keys` owns
 //!   it.
 //! - Does not select `tauri.conf.prod.json`: the tracked `tauri.conf.json` is
