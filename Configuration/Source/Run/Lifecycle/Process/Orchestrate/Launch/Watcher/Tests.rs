@@ -202,7 +202,9 @@ fn AttachPublishesChangeGeneration() {
 
 	std::fs::write(&Profile, "a").expect("write");
 
-	let Generation = Attach(&Scratch.Root).expect("watcher attaches");
+	let Attachment = Attach(&Scratch.Root).expect("watcher attaches");
+
+	let Generation = &Attachment.Generation;
 
 	assert_eq!(Generation.load(Ordering::SeqCst), 0);
 

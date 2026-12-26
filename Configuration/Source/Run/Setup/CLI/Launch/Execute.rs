@@ -134,7 +134,9 @@ pub(crate) fn Fn(
 	// Mark that the environment was merged.
 	SeamEnvironment.push(("MAINTAIN_RUN_MODE", "true"));
 
-	let Code = match &Reload {
+	let Generation = Reload.as_ref().map(|Each| &Each.Generation);
+
+	let Code = match Generation {
 		Some(Generation) => {
 			let Policy = crate::Runtime::Command::Supervise::Policy::Fn();
 

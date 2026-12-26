@@ -245,7 +245,7 @@ pub fn Fn(Argument:&Argument) -> Type<()> {
 	crate::Run::Lifecycle::Process::Orchestrate::Launch::Execute::Fn(
 		&Command,
 		&EnvironmentVariables,
-		Reload.as_ref(),
+		Reload.as_ref().map(|Each| &Each.Generation),
 	)
 }
 

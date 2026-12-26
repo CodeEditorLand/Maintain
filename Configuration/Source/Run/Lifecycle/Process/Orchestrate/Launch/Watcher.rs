@@ -8,11 +8,12 @@
 //! - `Start(WatchDirs, Callback, Period) -> Type<Handle::Struct>`: the same
 //!   watcher with an explicit period and a handle whose `Stop` joins the
 //!   thread.
-//! - `Attach(Root) -> Type<Generation>`: attach the run's watcher to the
+//! - `Attach(Root) -> Type<Attachment>`: attach the run's watcher to the
 //!   configuration inputs that shape the development child, refresh
 //!   `Target/Run/reload.signal` when one of them changes, and return the shared
 //!   change generation the callback increments once per detected batch so a
-//!   supervisor can restart the child on the same signal.
+//!   supervisor can restart the child on the same signal, together with the
+//!   stop handle that joins the watcher when the run finishes.
 //! - `Candidates(Root) -> Vec<String>`: the configuration paths that exist
 //!   under `Root` and are watched: `.vscode/land-config.json` and the authored
 //!   plus generated `.config/land` directory.
@@ -31,8 +32,9 @@
 //!   are indistinguishable.
 //! - The callback receives no arguments; the changed paths are printed by the
 //!   watcher itself.
-//! - `Fn` and `Attach` detach the watcher thread; it lives until the process
-//!   exits. Use `Start` when the watcher must be stopped explicitly.
+//! - `Fn` detaches the watcher thread; it lives until the process exits.
+//!   `Attach` returns an `Attachment` whose handle stops and joins the thread
+//!   when dropped, so a finished run leaves no watcher behind.
 //! - The generation counts detected batches, not files: one batch of several
 //!   changed files increments it once.
 //!
@@ -54,6 +56,15 @@ pub mod Stamp;
 
 /// The shared change generation a watcher increments for every detected batch.
 pub(crate) type Generation = Arc<AtomicU64>;
+
+/// One attached watcher: the shared change generation and its stop handle.
+pub(crate) struct Attachment {
+	/// The generation incremented for every detected batch.
+	pub(crate) Generation:Generation,
+
+	/// The running watcher thread; dropping it stops and joins the thread.
+	Handle:Option<Handle::Struct>,
+}
 
 /// Start a background watcher over `WatchDirs` with the default period.
 ///
@@ -130,12 +141,13 @@ pub(crate) fn Start(
 /// external dev tooling, and the log note the watcher prints, can tell that
 /// the run must be restarted to apply the changed configuration. The returned
 /// generation is incremented after the signal is written, so a supervisor
-/// that observes the new value restarts against the refreshed signal.
+/// that observes the new value restarts against the refreshed signal. The
+/// attachment's handle stops and joins the watcher when it is dropped.
 ///
 /// # Errors
 ///
 /// Returns `Enum::ProcessStart` when the watcher thread cannot be spawned.
-pub(crate) fn Attach(Root:&std::path::Path) -> Type<Generation> {
+pub(crate) fn Attach(Root:&std::path::Path) -> Type<Attachment> {
 	let Dirs = Candidates(Root);
 
 	let Signal = Root.join("Target/Run/reload.signal");
@@ -144,7 +156,7 @@ pub(crate) fn Attach(Root:&std::path::Path) -> Type<Generation> {
 
 	let Shared = Arc::clone(&Counter);
 
-	Fn(&Dirs, move || {
+	let Callback = move || {
 		if let Some(Parent) = Signal.parent() {
 			let _ = std::fs::create_dir_all(Parent);
 		}
@@ -157,9 +169,33 @@ pub(crate) fn Attach(Root:&std::path::Path) -> Type<Generation> {
 		let _ = std::fs::write(&Signal, format!("reload {Stamp}\n"));
 
 		Shared.fetch_add(1, Ordering::SeqCst);
-	})?;
+	};
 
-	Ok(Counter)
+	match Dirs.is_empty() {
+		true => {
+			Report::Detail(
+				Word::Note,
+				&["Hot-reload watcher: no configuration paths to watch"],
+			);
+
+			return Ok(Attachment { Generation:Counter, Handle:None });
+		},
+
+		false => {},
+	}
+
+	Report::Detail(
+		Word::Note,
+		&[&format!(
+			"Hot-reload watcher watching {} path(s): {}",
+			Dirs.len(),
+			Dirs.join(", ")
+		)],
+	);
+
+	let Handle = Start(&Dirs, Callback, Period::Fn())?;
+
+	Ok(Attachment { Generation:Counter, Handle:Some(Handle) })
 }
 
 /// The configuration paths under `Root` that exist and should be watched.
