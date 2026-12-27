@@ -4,9 +4,35 @@
 
 revision: `working-tree`
 
-digest: `3d5f252132b2d04ef941ca4e0b59276c43943189c2de91ef9dab4ca8ad9ae280`
+digest: `308956073a4552b9fdb2845c50d40073ca9610c3f0f36656d6cb48654579ebeb`
 
 | Id  | Element | Capability | Reducer | Macro | Type | Rails |
+| --- | ------- | ---------- | ------- | ----- | ---- | ----- |
+
+---
+
+## Reference Links 🔗
+
+[Air]: https://GitHub.Com/CodeEditorLand/Air
+[Cache]: https://GitHub.Com/CodeEditorLand/Cache
+[Cocoon]: https://GitHub.Com/CodeEditorLand/Cocoon
+[Common]: https://GitHub.Com/CodeEditorLand/Common
+[Echo]: https://GitHub.Com/CodeEditorLand/Echo
+[Editor]: https://GitHub.Com/DependencyCodeEditorLand/Editor
+[Exchange]: https://GitHub.Com/CodeEditorLand/Exchange
+[Grove]: https://GitHub.Com/CodeEditorLand/Grove
+[Land]: https://GitHub.Com/CodeEditorLand/Land
+[Maintain]: https://GitHub.Com/CodeEditorLand/Maintain
+[Mist]: https://GitHub.Com/CodeEditorLand/Mist
+[Mountain]: https://GitHub.Com/CodeEditorLand/Mountain
+[Rest]: https://GitHub.Com/CodeEditorLand/Rest
+[SideCar]: https://GitHub.Com/CodeEditorLand/SideCar
+[Sky]: https://GitHub.Com/CodeEditorLand/Sky
+[Vine]: https://GitHub.Com/CodeEditorLand/Vine
+[Water]: https://GitHub.Com/CodeEditorLand/Water
+[Wind]: https://GitHub.Com/CodeEditorLand/Wind
+[Worker]: https://GitHub.Com/CodeEditorLand/Worker
+| ID  | Element | Capability | Reducer | Macro | Type | Rails |
 | --- | ------- | ---------- | ------- | ----- | ---- | ----- |
 
 ---

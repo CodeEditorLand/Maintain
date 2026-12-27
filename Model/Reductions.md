@@ -4,8 +4,44 @@
 
 revision: `working-tree`
 
-digest: `00132a2ca8690521cdc06a00daf9918d3dc0f14ed14552ffdc95d8e7330d725c`
+digest: `33bb96594a8802611f7f4d369e7e4dd281f29266f2b3f32565e7914e04c8e156`
 
+| Reducer            | Seq | Output_Digest                                                      | Touches |
+| ------------------ | --: | ------------------------------------------------------------------ | ------- |
+| `Key::Collect`     | 1   | `5e47b072c4b988c46a2ec3638875d3ff57249e5a0a63b4c94cbc900128bb193d` | -       |
+| `Key::Collect`     | 2   | `ff517fc9e4a9c6613919a23ca9cd5be61e664d2568f0e9a77878c5a7ee2d357f` | -       |
+| `Key::Collect`     | 3   | `3ed383a8c72bf592f39d7145fc1b8a40d2308003c11a125a81ebdb16e9cff995` | -       |
+| `Key::Collect`     | 4   | `dfdb63b6fa30d40d35f412f874717203c120bb82f6d824911d6e139d0d6493b1` | -       |
+| `Key::Collect`     | 5   | `222804f4fbac7a28c298e46f1d35f2c97a489009c72d09bed8a903b93df8872c` | -       |
+| `Key::Collect`     | 6   | `8384fa40315716c1c12834bd89f11c9ce0713f965da0c0867067c814db81186d` | -       |
+| `Key::Collect`     | 7   | `1f14d8b65102cd98b010960394a5296d78ed9d884ac006a60a34159457f4c352` | -       |
+| `Position::Derive` | 1   | `a7fc1ef34db8c38f9b8639adb1f39306b412582da3ea3ab2ad4867c779b802df` | -       |
+| `Position::Derive` | 2   | `dbee7b89fed045ce0b13e83cf74914b773c567352cea0068e132d227bea1c7b4` | -       |
+| `Rail::Reduce`     | 1   | `4eb8d2b806cbdec62c9a6b24a579b8ea47e35f0b842851252ba880d09644507d` | -       |
+
+---
+
+## Reference Links 🔗
+
+[Air]: https://GitHub.Com/CodeEditorLand/Air
+[Cache]: https://GitHub.Com/CodeEditorLand/Cache
+[Cocoon]: https://GitHub.Com/CodeEditorLand/Cocoon
+[Common]: https://GitHub.Com/CodeEditorLand/Common
+[Echo]: https://GitHub.Com/CodeEditorLand/Echo
+[Editor]: https://GitHub.Com/DependencyCodeEditorLand/Editor
+[Exchange]: https://GitHub.Com/CodeEditorLand/Exchange
+[Grove]: https://GitHub.Com/CodeEditorLand/Grove
+[Land]: https://GitHub.Com/CodeEditorLand/Land
+[Maintain]: https://GitHub.Com/CodeEditorLand/Maintain
+[Mist]: https://GitHub.Com/CodeEditorLand/Mist
+[Mountain]: https://GitHub.Com/CodeEditorLand/Mountain
+[Rest]: https://GitHub.Com/CodeEditorLand/Rest
+[SideCar]: https://GitHub.Com/CodeEditorLand/SideCar
+[Sky]: https://GitHub.Com/CodeEditorLand/Sky
+[Vine]: https://GitHub.Com/CodeEditorLand/Vine
+[Water]: https://GitHub.Com/CodeEditorLand/Water
+[Wind]: https://GitHub.Com/CodeEditorLand/Wind
+[Worker]: https://GitHub.Com/CodeEditorLand/Worker
 | Reducer            | Seq | Output_Digest                                                      | Touches |
 | ------------------ | --: | ------------------------------------------------------------------ | ------- |
 | `Key::Collect`     | 1   | `5e47b072c4b988c46a2ec3638875d3ff57249e5a0a63b4c94cbc900128bb193d` | -       |
