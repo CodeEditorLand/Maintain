@@ -22,7 +22,7 @@ pub(crate) fn Fn(
 
 	Out.Actions.push(Action::Enum::Command {
 		Args:vec!["-c".to_string(), Resolved.Verify.Command.clone()],
-		Cwd:LandRoot.to_path_buf(),
+		CWD:LandRoot.to_path_buf(),
 		Ecosystem:Kind::Enum::NPM,
 		Label:format!("verify: {}", Resolved.Verify.Command),
 		Program:crate::Runtime::Shell::Resolve::Program::Fn(),

@@ -2,8 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(Program:&str, Args:&[&str], Cwd:&Path, Input:&str) -> Type<Struct>`:
-//!   spawn `Program` with `Args` in `Cwd`, write `Input` to its standard input
+//! - `Fn(Program:&str, Args:&[&str], CWD:&Path, Input:&str) -> Type<Struct>`:
+//!   spawn `Program` with `Args` in `CWD`, write `Input` to its standard input
 //!   and close the pipe, then wait and return the exit code and both captured
 //!   streams.
 //! - `MUST` close standard input after writing `Input` so the child sees end of
@@ -34,14 +34,14 @@
 ///
 /// Returns `Enum::Command` when the program cannot be started, and `Enum::IO`
 /// when writing to standard input or waiting for the child fails.
-pub fn Fn(Program:&str, Args:&[&str], Cwd:&Path, Input:&str) -> Type<Struct> {
+pub fn Fn(Program:&str, Args:&[&str], CWD:&Path, Input:&str) -> Type<Struct> {
 	let Resolved = crate::Runtime::Command::Resolve::Fn::Fn(Program);
 
 	let mut Command = std::process::Command::new(&Resolved);
 
 	Command
 		.args(Args)
-		.current_dir(Cwd)
+		.current_dir(CWD)
 		.stdin(Stdio::piped())
 		.stdout(Stdio::piped())
 		.stderr(Stdio::piped());

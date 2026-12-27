@@ -228,9 +228,9 @@ impl Context {
 	/// Resolve the cache and output directories from the environment and the
 	/// current directory; `None` when `OUT_DIR` is unset.
 	pub(crate) fn Of(Generated:&Path) -> Option<Self> {
-		let Cwd = std::env::current_dir().ok()?;
+		let CWD = std::env::current_dir().ok()?;
 
-		let Workspace = Workspace_Root(&Cwd).unwrap_or(Cwd);
+		let Workspace = Workspace_Root(&CWD).unwrap_or(CWD);
 
 		let Dir = match std::env::var("LAND_REACTOR_REGISTRY_CACHE") {
 			Ok(Explicit) if !Explicit.trim().is_empty() => {

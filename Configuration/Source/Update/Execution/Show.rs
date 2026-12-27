@@ -28,12 +28,12 @@ pub fn Fn(Plan:&Struct) {
 
 	for Each in &Plan.Actions {
 		match Each {
-			Action::Enum::Command { Ecosystem, Label, Cwd, .. } => {
+			Action::Enum::Command { Ecosystem, Label, CWD, .. } => {
 				println!(
 					"  {}\tcommand\t{}\t{}",
 					crate::Update::Execution::Show::Plan::Word::Fn(Ecosystem),
 					Label,
-					Cwd.display()
+					CWD.display()
 				)
 			},
 

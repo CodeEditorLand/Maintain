@@ -20,7 +20,7 @@ pub(crate) fn Fn(
 	if Resolved.Python.Manager == "uv" {
 		Out.Actions.push(Action::Enum::Command {
 			Args:vec!["lock".to_string(), "--upgrade".to_string()],
-			Cwd:LandRoot.to_path_buf(),
+			CWD:LandRoot.to_path_buf(),
 			Ecosystem:Kind::Enum::Python,
 			Label:"uv lock --upgrade".to_string(),
 			Program:"uv".to_string(),

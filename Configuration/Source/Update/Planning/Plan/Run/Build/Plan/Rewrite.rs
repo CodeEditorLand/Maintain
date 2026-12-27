@@ -24,7 +24,7 @@ pub(crate) fn Fn(
 			// the lock file stays stale and a `--locked` build fails.
 			Out.Actions.push(Action::Enum::Command {
 				Args:vec!["update".to_string()],
-				Cwd:Target.Directory.clone(),
+				CWD:Target.Directory.clone(),
 				Ecosystem:Kind::Enum::Cargo,
 				Label:"cargo update (lockfile)".to_string(),
 				Program:"cargo".to_string(),

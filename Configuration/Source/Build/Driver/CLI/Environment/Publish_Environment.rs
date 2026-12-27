@@ -6,7 +6,7 @@
 /// process (turbo, Sky, Cocoon, Tauri). Shared by `Maintain Build` and
 /// `Maintain Run`.
 pub(crate) fn Fn(
-	Cwd:&std::path::Path,
+	CWD:&std::path::Path,
 
 	Environment:&mut HashMap<String, String>,
 ) {
@@ -22,7 +22,7 @@ pub(crate) fn Fn(
 		.unwrap_or(true)
 	{
 		if let Ok(Digest) = Store::Runtime::Publish::Digest::Fn(
-			&Cwd.join("Element/Rest/Target/Microsoft/VSCode/out"),
+			&CWD.join("Element/Rest/Target/Microsoft/VSCode/out"),
 		) {
 			if !Digest.trim().is_empty() {
 				Environment.insert(String::from("Increment"), Digest);

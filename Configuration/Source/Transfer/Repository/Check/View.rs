@@ -1,8 +1,8 @@
 //! # Transfer::Repository::Check::View: Whether `Full` names a repository the caller can see.
 
 /// Whether `Full` names a repository the caller can see.
-pub(crate) fn Fn(Cwd:&Path, Full:&str) -> bool {
-	match Command::Run::Fn("gh", &["repo", "view", Full], Cwd) {
+pub(crate) fn Fn(CWD:&Path, Full:&str) -> bool {
+	match Command::Run::Fn("gh", &["repo", "view", Full], CWD) {
 		Ok(Done) => Done.Code == 0,
 
 		Err(_) => false,

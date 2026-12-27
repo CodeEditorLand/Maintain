@@ -52,9 +52,9 @@ pub fn Fn(Plan:&Struct) -> Type<Outcome::Struct> {
 
 	for Each in &Plan.Actions {
 		match Each {
-			Action::Enum::Command { Label, Program, Args, Cwd, .. } => {
+			Action::Enum::Command { Label, Program, Args, CWD, .. } => {
 				if !crate::Update::Execution::Apply::Carry::Run::Fn(
-					Label, Program, Args, Cwd, &mut Out,
+					Label, Program, Args, CWD, &mut Out,
 				)? {
 					crate::Update::Execution::Apply::Carry::Report::Fn(&Out);
 

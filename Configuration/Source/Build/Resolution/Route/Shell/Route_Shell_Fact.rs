@@ -6,7 +6,7 @@
 /// callers fall back to the authored lists; a single warning is printed.
 pub(crate) fn Fn() -> &'static [Common::RouteShell::Row::Row] {
 	ROUTE_SHELL_FACT.get_or_init(|| {
-		let Ok(Cwd) = std::env::current_dir() else {
+		let Ok(CWD) = std::env::current_dir() else {
 			Hosted::BestEffort_Stderr!(
 				"Build::Resolution::Route: cannot read cwd; using authored shell table fallback"
 			);
@@ -15,7 +15,7 @@ pub(crate) fn Fn() -> &'static [Common::RouteShell::Row::Row] {
 		};
 
 		for Relative in ROUTE_SHELL_FACT_PATHS {
-			let At = Cwd.join(Relative);
+			let At = CWD.join(Relative);
 
 			let Ok(Text) = std::fs::read_to_string(&At) else {
 				continue;
@@ -51,7 +51,7 @@ pub(crate) fn Fn() -> &'static [Common::RouteShell::Row::Row] {
 		Hosted::BestEffort_Stderr!(
 			"Build::Resolution::Route: routeShell.json not found from {}; using authored shell table fallback",
 
-			Cwd.display()
+			CWD.display()
 		);
 
 		Vec::new()

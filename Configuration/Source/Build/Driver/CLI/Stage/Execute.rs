@@ -36,7 +36,7 @@ pub(crate) fn Fn(
 
 	let IsTauri = BuildCommand.contains("tauri");
 
-	let SeamCwd = std::env::current_dir().map_err(|Cause| {
+	let SeamCWD = std::env::current_dir().map_err(|Cause| {
 		Enum::Refused(format!("No working directory: {}", Cause))
 	})?;
 
@@ -44,7 +44,7 @@ pub(crate) fn Fn(
 	// bundle step and the Tauri/Sky children use the same mode and variant the
 	// Build command published as LandBundle*.
 	let Route = crate::Build::Resolution::Route::Profile::For_Profile::Fn(
-		&SeamCwd, Name,
+		&SeamCWD, Name,
 	)?;
 
 	let Decision = crate::Build::Contract::Decision::Resolve::Fn(
@@ -56,7 +56,7 @@ pub(crate) fn Fn(
 	let Release = Decision.Release || !IsDebug;
 
 	let RestBinary =
-		Constructive::Requirement::Binary::Fn("Rest", &SeamCwd, Release);
+		Constructive::Requirement::Binary::Fn("Rest", &SeamCWD, Release);
 
 	// The workbench product logo (titlebar `.window-appicon`, welcome and
 	// onboarding sheets, and the bundled CSS URLs) is the resolved variant
@@ -64,14 +64,14 @@ pub(crate) fn Fn(
 	// bundle copies the Rest tree and before the frontend materializes
 	// `/Static/Application`.
 	crate::Icon::Workbench::Publish_Environment(
-		&SeamCwd,
+		&SeamCWD,
 		&EnvironmentVariables,
 	)
 	.map_err(|Cause| Enum::Refused(format!("workbench icon: {Cause}")))?;
 
 	if Decision.Mode == "bundled" {
 		let Handoff = crate::Build::Transaction::Bundle::Handoff::Ensure::Fn(
-			&SeamCwd,
+			&SeamCWD,
 			&Decision,
 			&mut EnvironmentVariables,
 			&RestBinary,
@@ -131,7 +131,7 @@ pub(crate) fn Fn(
 	match IsTauri {
 		true => {
 			let Icons = crate::Build::Driver::CLI::Stage::Icon::Fn(
-				&SeamCwd,
+				&SeamCWD,
 				&EnvironmentVariables,
 			)?;
 
@@ -173,23 +173,23 @@ pub(crate) fn Fn(
 		false => {},
 	}
 
-	Publish_Environment(&SeamCwd, &mut EnvironmentVariables);
+	Publish_Environment(&SeamCWD, &mut EnvironmentVariables);
 
 	// Cocoon is not a Sky dependency, so its bootstrap bundle must be
 	// produced here before Tauri packages the `Cocoon/` resources. Tauri's
 	// own `beforeBuildCommand` is blanked by `TauriConfigOverride` below:
 	// Maintain already runs the Sky turbo build once, and a second forced
 	// run inside `pnpm tauri build` was pure duplicated work.
-	Compile_Cocoon(&SeamCwd, &EnvironmentVariables, !IsDebug)?;
+	Compile_Cocoon(&SeamCWD, &EnvironmentVariables, !IsDebug)?;
 
 	// The path to the Maintain binary: absolute, profile-ordered.
 	let MaintainBinary =
-		Constructive::Requirement::Binary::Fn("Maintain", &SeamCwd, !IsDebug);
+		Constructive::Requirement::Binary::Fn("Maintain", &SeamCWD, !IsDebug);
 
 	// The store binary the Sky build polls and publishes with: the same
 	// profile-ordered rule, so the build and its store step cannot disagree.
 	let StoreBinary =
-		Constructive::Requirement::Binary::Fn("Store", &SeamCwd, !IsDebug);
+		Constructive::Requirement::Binary::Fn("Store", &SeamCWD, !IsDebug);
 
 	let SeamArgs:Vec<&str> =
 		MaintainArgs.iter().map(|Item| Item.as_str()).collect();
@@ -239,7 +239,7 @@ pub(crate) fn Fn(
 		// Sky pages are intact. With the env unset this runs the unchanged
 		// stage directly.
 		crate::Build::Transaction::Frontend::Run::Fn(
-			&SeamCwd,
+			&SeamCWD,
 			&EnvironmentVariables,
 			Some(std::path::Path::new(&MaintainBinary)),
 			|| {
@@ -253,7 +253,7 @@ pub(crate) fn Fn(
 				];
 
 				let SkyCode =
-					Stream::Fn("pnpm", &SkyArgs, &SeamCwd, &SeamEnvironment)
+					Stream::Fn("pnpm", &SkyArgs, &SeamCWD, &SeamEnvironment)
 						.map_err(|Cause| {
 							Enum::Command(format!(
 								"Failed to build Sky pages: {Cause}"
@@ -267,7 +267,7 @@ pub(crate) fn Fn(
 				}
 
 				crate::Build::Transaction::Mountain::Pipeline::Prepare_Frontend::Fn(
-					&SeamCwd,
+					&SeamCWD,
 				)
 				.map_err(|Cause| {
 					Enum::Refused(format!("frontend preparation: {Cause}"))
@@ -275,7 +275,7 @@ pub(crate) fn Fn(
 			},
 			|| {
 				crate::Build::Transaction::Mountain::Pipeline::Prepare_Frontend::Fn(
-					&SeamCwd,
+					&SeamCWD,
 				)
 				.map_err(|Cause| {
 					Enum::Refused(format!("frontend preparation: {Cause}"))
@@ -283,7 +283,7 @@ pub(crate) fn Fn(
 			},
 		)?;
 
-		Stage_Sidecar(&SeamCwd, &EnvironmentVariables)?;
+		Stage_Sidecar(&SeamCWD, &EnvironmentVariables)?;
 	}
 
 	// Tauri copies the resource map into the Cargo target directory
@@ -292,7 +292,7 @@ pub(crate) fn Fn(
 	// `Static/extensions` cannot shadow the tree this build just placed.
 	if IsTauri {
 		crate::Build::Transaction::Mountain::Tauri::Clear_Resource_Destination::Report(
-			&SeamCwd,
+			&SeamCWD,
 			IsDebug,
 		)
 		.map_err(Enum::Refused)?;
@@ -301,7 +301,7 @@ pub(crate) fn Fn(
 	let Code = Stream::Fn(
 		MaintainBinary.as_str(),
 		&SeamArgs,
-		&SeamCwd,
+		&SeamCWD,
 		&SeamEnvironment,
 	)
 	.map_err(|Cause| {

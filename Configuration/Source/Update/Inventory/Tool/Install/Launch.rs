@@ -6,7 +6,7 @@ pub(crate) fn Fn(
 
 	Args:&[&str],
 
-	Cwd:&Path,
+	CWD:&Path,
 
 	Probe:&str,
 
@@ -18,7 +18,7 @@ pub(crate) fn Fn(
 		return Ok(Command::Has::Fn(Probe));
 	}
 
-	let Done = Command::Run::Fn(Program, Args, Cwd)?;
+	let Done = Command::Run::Fn(Program, Args, CWD)?;
 
 	if Done.Code != 0 {
 		println!("{}", Done.Stderr.trim());

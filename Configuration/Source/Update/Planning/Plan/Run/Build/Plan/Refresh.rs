@@ -17,7 +17,7 @@ pub(crate) fn Fn(
 	{
 		Out.Actions.push(Action::Enum::Command {
 			Args:vec!["update".to_string()],
-			Cwd:Target.Directory.clone(),
+			CWD:Target.Directory.clone(),
 			Ecosystem:Kind::Enum::Cargo,
 			Label:"cargo update (within declared ranges)".to_string(),
 			Program:"cargo".to_string(),

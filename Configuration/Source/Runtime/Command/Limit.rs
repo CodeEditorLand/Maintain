@@ -2,8 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - `Fn::Fn(Program:&str, Args:&[&str], Cwd:&Path, Seconds:u64) ->
-//!   Type<Struct>`: spawn `Program` with `Args` in `Cwd`, close standard input,
+//! - `Fn::Fn(Program:&str, Args:&[&str], CWD:&Path, Seconds:u64) ->
+//!   Type<Struct>`: spawn `Program` with `Args` in `CWD`, close standard input,
 //!   capture stdout and stderr on two threads, and return the exit code and
 //!   both streams; kill and reap the child after `Seconds` when `Seconds` is
 //!   non-zero.

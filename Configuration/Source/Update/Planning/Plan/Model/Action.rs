@@ -33,7 +33,7 @@ pub enum Enum {
 		Args:Vec<String>,
 
 		/// The directory the program runs in.
-		Cwd:PathBuf,
+		CWD:PathBuf,
 	},
 
 	/// Write one version into one entry of one manifest.

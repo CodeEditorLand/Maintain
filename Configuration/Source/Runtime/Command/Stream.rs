@@ -2,11 +2,11 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(Program:&str, Args:&[&str], Cwd:&Path, Environment:&[(&str, &str)]) ->
-//!   Type<i32>`: start `Program` with `Args` in `Cwd` and `Environment` added
+//! - `Fn(Program:&str, Args:&[&str], CWD:&Path, Environment:&[(&str, &str)]) ->
+//!   Type<i32>`: start `Program` with `Args` in `CWD` and `Environment` added
 //!   to the child environment, inherit standard input, stdout and stderr, wait,
 //!   and return the exit code.
-//! - `Supervised(Program, Args, Cwd, Environment, Generation, Policy) ->
+//! - `Supervised(Program, Args, CWD, Environment, Generation, Policy) ->
 //!   Type<i32>`: the same child, restarted on a debounced `Generation` change
 //!   through `Runtime::Command::Supervise::Fn`, returning the exit code of the
 //!   child that finally exits on its own.
@@ -40,7 +40,7 @@ fn Prepare(
 
 	Args:&[&str],
 
-	Cwd:&Path,
+	CWD:&Path,
 
 	Environment:&[(&str, &str)],
 ) -> (String, std::process::Command) {
@@ -68,7 +68,7 @@ fn Prepare(
 
 	Command
 		.args(Args)
-		.current_dir(Cwd)
+		.current_dir(CWD)
 		.envs(Environment.iter().copied())
 		.stdin(Stdio::inherit())
 		.stdout(Stdio::inherit())
@@ -91,11 +91,11 @@ pub fn Fn(
 
 	Args:&[&str],
 
-	Cwd:&Path,
+	CWD:&Path,
 
 	Environment:&[(&str, &str)],
 ) -> Type<i32> {
-	let (Resolved, mut Command) = Prepare(Program, Args, Cwd, Environment);
+	let (Resolved, mut Command) = Prepare(Program, Args, CWD, Environment);
 
 	let Status = Command
 		.status()
@@ -115,7 +115,7 @@ pub fn Supervised(
 
 	Args:&[&str],
 
-	Cwd:&Path,
+	CWD:&Path,
 
 	Environment:&[(&str, &str)],
 
@@ -127,7 +127,7 @@ pub fn Supervised(
 
 	let ArgsOwned:Vec<String> = M!(Texted_List(Args));
 
-	let CwdOwned = Cwd.to_path_buf();
+	let CWDOwned = CWD.to_path_buf();
 
 	let EnvironmentOwned:Vec<(String, String)> =
 		M!(Mapped(Environment, |(Key, Value)| {
@@ -146,7 +146,7 @@ pub fn Supervised(
 			.collect();
 
 		let (_, mut Command) =
-			Prepare(&ProgramOwned, &Args, &CwdOwned, &Environment);
+			Prepare(&ProgramOwned, &Args, &CWDOwned, &Environment);
 
 		Command.spawn()
 	};

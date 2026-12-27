@@ -27,7 +27,7 @@ pub(crate) fn Fn(
 	Action::Enum::Command {
 		Args,
 
-		Cwd:Target.Directory.clone(),
+		CWD:Target.Directory.clone(),
 
 		Ecosystem:Kind::Enum::NPM,
 

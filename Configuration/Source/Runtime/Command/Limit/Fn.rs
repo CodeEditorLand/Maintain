@@ -6,14 +6,14 @@
 ///
 /// Returns `Enum::Command` when the program cannot be started, when waiting
 /// for it fails, or when the deadline expires.
-pub fn Fn(Program:&str, Args:&[&str], Cwd:&Path, Seconds:u64) -> Type<Struct> {
+pub fn Fn(Program:&str, Args:&[&str], CWD:&Path, Seconds:u64) -> Type<Struct> {
 	let Resolved = crate::Runtime::Command::Resolve::Fn::Fn(Program);
 
 	let mut Command = std::process::Command::new(&Resolved);
 
 	Command
 		.args(Args)
-		.current_dir(Cwd)
+		.current_dir(CWD)
 		.stdin(Stdio::null())
 		.stdout(Stdio::piped())
 		.stderr(Stdio::piped());

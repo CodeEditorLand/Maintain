@@ -8,13 +8,13 @@ pub(crate) fn Fn(
 
 	Args:&[String],
 
-	Cwd:&Path,
+	CWD:&Path,
 
 	Out:&mut Outcome::Struct,
 ) -> Type<bool> {
 	let Borrowed:Vec<&str> = Args.iter().map(|Each| Each.as_str()).collect();
 
-	let Done = crate::Runtime::Command::Run::Fn(Program, &Borrowed, Cwd)?;
+	let Done = crate::Runtime::Command::Run::Fn(Program, &Borrowed, CWD)?;
 
 	if Done.Code == 0 {
 		println!("  $ {}", Label);

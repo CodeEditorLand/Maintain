@@ -2,8 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(Program:&str, Args:&[&str], Cwd:&Path) -> Type<Struct>`: spawn
-//!   `Program` with `Args` in `Cwd`, close standard input, wait, and return the
+//! - `Fn(Program:&str, Args:&[&str], CWD:&Path) -> Type<Struct>`: spawn
+//!   `Program` with `Args` in `CWD`, close standard input, wait, and return the
 //!   exit code and captured stdout and stderr.
 //! - `MUST` close standard input (`Stdio::null()`) so the child cannot block on
 //!   a prompt (mechanism: `.stdin(Stdio::null())`).
@@ -31,12 +31,12 @@
 ///
 /// Returns `Enum::Command` when the program cannot be started or its output
 /// cannot be collected.
-pub fn Fn(Program:&str, Args:&[&str], Cwd:&Path) -> Type<Struct> {
+pub fn Fn(Program:&str, Args:&[&str], CWD:&Path) -> Type<Struct> {
 	let Resolved = crate::Runtime::Command::Resolve::Fn::Fn(Program);
 
 	let mut Command = std::process::Command::new(&Resolved);
 
-	Command.args(Args).current_dir(Cwd).stdin(Stdio::null());
+	Command.args(Args).current_dir(CWD).stdin(Stdio::null());
 
 	if crate::Runtime::Shell::Resolve::Present::Fn() {
 		Command.env("PATH", crate::Runtime::Shell::Environment::Path::Fn(&[]));

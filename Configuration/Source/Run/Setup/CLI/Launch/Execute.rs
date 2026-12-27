@@ -26,7 +26,7 @@ pub(crate) fn Fn(
 	// Whether the profile kind is a debug run.
 	let IsDebug = crate::Configuration::Profile::Kind::Is_Debug(Name);
 
-	let SeamCwd = std::env::current_dir().map_err(|Cause| {
+	let SeamCWD = std::env::current_dir().map_err(|Cause| {
 		Enum::Refused(format!("No working directory: {}", Cause))
 	})?;
 
@@ -147,7 +147,7 @@ pub(crate) fn Fn(
 			Stream::Supervised(
 				ShellCommand.as_str(),
 				&SeamArgs,
-				&SeamCwd,
+				&SeamCWD,
 				&SeamEnvironment,
 				&**Generation,
 				&Policy,
@@ -158,7 +158,7 @@ pub(crate) fn Fn(
 			Stream::Fn(
 				ShellCommand.as_str(),
 				&SeamArgs,
-				&SeamCwd,
+				&SeamCWD,
 				&SeamEnvironment,
 			)
 		},

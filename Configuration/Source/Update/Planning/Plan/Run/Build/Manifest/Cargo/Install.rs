@@ -26,7 +26,7 @@ pub(crate) fn Fn(
 		Out.Actions.push(Action::Enum::Command {
 			Label:format!("pnpm {}", Args.join(" ")),
 			Args,
-			Cwd:LandRoot.to_path_buf(),
+			CWD:LandRoot.to_path_buf(),
 			Ecosystem:Kind::Enum::NPM,
 			Program:"pnpm".to_string(),
 		});
@@ -48,7 +48,7 @@ pub(crate) fn Fn(
 		Out.Actions.push(Action::Enum::Command {
 			Label:format!("cargo {}", Args.join(" ")),
 			Args,
-			Cwd:LandRoot.to_path_buf(),
+			CWD:LandRoot.to_path_buf(),
 			Ecosystem:Kind::Enum::Cargo,
 			Program:"cargo".to_string(),
 		});
