@@ -63,7 +63,6 @@ impl crate::Derive::Editor::Parse::Visit::Trait<Struct> for Extractor<'_> {
 }
 
 use bbtree::unsync::BBTreeSet;
-
 use oxc_ast::ast;
 
 use crate::Derive::{

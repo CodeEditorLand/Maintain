@@ -175,10 +175,9 @@ pub fn Fn(LandRoot:&Path) -> Result<Project, String> {
 	Ok(Project { Families, Classification })
 }
 
-use bbtree::unsync::{BBTreeMap, BBTreeSet};
-
 use std::path::{Path, PathBuf};
 
+use bbtree::unsync::{BBTreeMap, BBTreeSet};
 use syn::{
 	Attribute,
 	Fields,

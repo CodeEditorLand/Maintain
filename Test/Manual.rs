@@ -2,10 +2,9 @@
 
 #![allow(non_snake_case)]
 
-use bbtree::unsync::BBTreeMap;
-
 use std::path::{Path, PathBuf};
 
+use bbtree::unsync::BBTreeMap;
 use LibraryMaintain::Manual::{Catalog, Render, Text};
 
 fn root() -> PathBuf { Path::new(env!("CARGO_MANIFEST_DIR")).join("../..") }

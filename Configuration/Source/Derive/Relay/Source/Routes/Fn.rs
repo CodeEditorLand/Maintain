@@ -38,7 +38,6 @@ pub fn Fn(Text:&str, Path:&str) -> Result<BBTreeSet<String>, Vec<String>> {
 }
 
 use bbtree::unsync::BBTreeSet;
-
 use syn::visit::{self, Visit};
 
 use crate::Derive::Relay::Source::Routes::Literals::Struct as Literals;

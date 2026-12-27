@@ -50,8 +50,7 @@ pub fn Fn() -> Result<(), String> {
 		));
 	}
 
-	let mut Seen:BBTreeMap<(String, String), &'static str> =
-		BBTreeMap::new();
+	let mut Seen:BBTreeMap<(String, String), &'static str> = BBTreeMap::new();
 
 	let Set = |Names:&[String]| -> BBTreeSet<String> {
 		Names.iter().cloned().collect()
@@ -275,6 +274,6 @@ pub fn Fn() -> Result<(), String> {
 	Ok(())
 }
 
-use bbtree::unsync::{BBTreeMap, BBTreeSet};
-
 use std::path::{Path, PathBuf};
+
+use bbtree::unsync::{BBTreeMap, BBTreeSet};

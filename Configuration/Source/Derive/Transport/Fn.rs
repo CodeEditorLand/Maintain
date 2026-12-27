@@ -776,10 +776,9 @@ pub fn Fn(LandRoot:&Path) -> Type<Project::Model::Struct> {
 	Ok(Project::Model::Struct { Entries, Channels, Classified })
 }
 
-use bbtree::unsync::{BBTreeMap, BBTreeSet};
-
 use std::path::Path;
 
+use bbtree::unsync::{BBTreeMap, BBTreeSet};
 use Common::{
 	IPC::Channel::Priority,
 	Transport::Manifest::Entry::{

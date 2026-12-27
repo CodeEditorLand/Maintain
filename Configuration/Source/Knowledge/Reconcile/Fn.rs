@@ -131,12 +131,11 @@ pub fn Fn(LandRoot:&Path) -> Type<Record::Reconciliation::Type> {
 		.cloned()
 		.collect();
 
-	let Stale:Vec<String> =
-		Names
-			.iter()
-			.filter(|Each| !Carried.contains(Each.as_str()))
-			.cloned()
-			.collect();
+	let Stale:Vec<String> = Names
+		.iter()
+		.filter(|Each| !Carried.contains(Each.as_str()))
+		.cloned()
+		.collect();
 
 	// A failed attempt whose operation later succeeded is history, not a
 	// defect: the operation has a selected successful receipt.
@@ -177,7 +176,6 @@ pub fn Fn(LandRoot:&Path) -> Type<Record::Reconciliation::Type> {
 use std::path::Path;
 
 use bbtree::unsync::BBTreeSet;
-
 use Tabular::Storage::Table::Structure::Record::{
 	Operation::Const as OperationTable,
 	Receipt::Const as ReceiptTable,

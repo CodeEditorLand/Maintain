@@ -398,6 +398,6 @@ pub fn Fn(
 	Ok(Out)
 }
 
-use bbtree::unsync::BBTreeSet;
-
 use std::path::{Path, PathBuf};
+
+use bbtree::unsync::BBTreeSet;

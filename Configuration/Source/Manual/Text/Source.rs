@@ -1,8 +1,8 @@
 //! # Manual::Text::Source: load the authored per-build text files
 
-use bbtree::unsync::BBTreeMap;
-
 use std::path::{Path, PathBuf};
+
+use bbtree::unsync::BBTreeMap;
 
 /// The authored template root, relative to the Land root.
 pub const Root:&str = "Element/Maintain/Configuration/Source/Manual/Text";

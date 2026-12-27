@@ -70,8 +70,8 @@ pub(crate) fn Fn(
 	Err(format!("{Path}: no `{Name}` const"))
 }
 
-use bbtree::unsync::BBTreeMap;
-
 use std::path::{Path, PathBuf};
+
+use bbtree::unsync::BBTreeMap;
 
 use crate::Derive::Implementation::Record::State::Row::Struct as Row;

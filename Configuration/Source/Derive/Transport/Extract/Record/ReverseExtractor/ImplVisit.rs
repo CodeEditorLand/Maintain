@@ -152,7 +152,6 @@ impl crate::Derive::Editor::Parse::Visit::Trait<Vec<Reverse>> for Struct {
 }
 
 use bbtree::unsync::BBTreeMap;
-
 use oxc_ast::ast;
 
 use crate::Derive::Transport::Extract::{

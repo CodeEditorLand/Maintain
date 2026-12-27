@@ -21,9 +21,9 @@ pub(crate) struct Struct {
 	pub(crate) Imports:BBTreeMap<String, BBTreeMap<String, Vec<String>>>,
 }
 
-use bbtree::unsync::BBTreeMap;
-
 use std::path::{Path, PathBuf};
+
+use bbtree::unsync::BBTreeMap;
 
 use crate::Derive::DTO::{
 	Manifest::Outputs::Struct as Outputs,

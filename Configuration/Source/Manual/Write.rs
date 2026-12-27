@@ -1,8 +1,8 @@
 //! # Manual::Write: render every page and icon set, then write or check them
 
-use bbtree::unsync::{BBTreeMap, BBTreeSet};
-
 use std::path::{Path, PathBuf};
+
+use bbtree::unsync::{BBTreeMap, BBTreeSet};
 
 use crate::{
 	Icon,

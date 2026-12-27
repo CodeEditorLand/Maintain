@@ -130,6 +130,7 @@ pub fn Fn(Model:&Project::Model::Struct) -> String {
 			/// Every generated manifest entry, in declaration order.
 			pub fn Entries() -> Vec<Common::Transport::Manifest::Entry::Entry> {
 				let mut Rows = Vec::with_capacity(#EntryCount);
+
 				#(#EntryChunkCalls)*
 				Rows
 			}
@@ -139,6 +140,7 @@ pub fn Fn(Model:&Project::Model::Struct) -> String {
 			/// Every generated manifest channel, in declaration order.
 			pub fn Channels() -> Vec<Common::Transport::Manifest::Entry::Channel> {
 				let mut Rows = Vec::with_capacity(#ChannelCount);
+
 				#(#ChannelChunkCalls)*
 				Rows
 			}

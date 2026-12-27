@@ -86,9 +86,9 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> Result<bool, String> {
 	Ok(Changed)
 }
 
-use bbtree::unsync::BBTreeSet;
-
 use std::path::{Path, PathBuf};
+
+use bbtree::unsync::BBTreeSet;
 
 use crate::{
 	Configuration,

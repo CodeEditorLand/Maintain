@@ -1,7 +1,6 @@
 //! # Manual::Render: Topcoat-rendered Markdown for every manual page
 
 use bbtree::unsync::BBTreeMap;
-
 use topcoat::{
 	context::Cx,
 	view::{Unescaped, View, view},

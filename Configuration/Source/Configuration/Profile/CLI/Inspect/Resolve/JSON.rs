@@ -51,7 +51,6 @@ struct Document<'a> {
 }
 
 use serde::Serialize;
-
 use bbtree::unsync::BBTreeMap;
 
 #[cfg(test)]

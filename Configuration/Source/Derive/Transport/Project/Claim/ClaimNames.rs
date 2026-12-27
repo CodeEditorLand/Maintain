@@ -47,7 +47,6 @@ pub fn Fn(Entries:&[Entry], Channels:&[Channel]) -> BBTreeSet<String> {
 }
 
 use bbtree::unsync::BBTreeSet;
-
 use Common::Transport::Manifest::Entry::{Channel, Entry};
 
 use crate::Derive::Transport::Project::Name::Add::Fn as Add;

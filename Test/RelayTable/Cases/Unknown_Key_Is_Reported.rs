@@ -52,8 +52,7 @@ fn Fn() {
 	assert_eq!(Report.Evidence[0].1, "Route:fs.readFile".to_string());
 }
 
-use bbtree::unsync::{BBTreeMap, BBTreeSet};
-
 use std::path::{Path, PathBuf};
 
+use bbtree::unsync::{BBTreeMap, BBTreeSet};
 use LibraryMaintain::Derive::Relay;

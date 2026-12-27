@@ -118,6 +118,6 @@ pub(crate) fn Fn(Text:&str) -> BBTreeSet<String> {
 	Out
 }
 
-use bbtree::unsync::BBTreeSet;
-
 use std::path::{Path, PathBuf};
+
+use bbtree::unsync::BBTreeSet;

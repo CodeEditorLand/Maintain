@@ -38,10 +38,9 @@ pub(crate) fn Fn(
 	}
 }
 
-use bbtree::unsync::BBTreeSet;
-
 use std::path::{Path, PathBuf};
 
+use bbtree::unsync::BBTreeSet;
 use syn::{
 	Attribute,
 	Fields,

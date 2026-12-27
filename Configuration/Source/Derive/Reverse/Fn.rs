@@ -115,8 +115,7 @@ pub fn Fn(LandRoot:&Path) -> Type<Vec<Route::Struct::Struct>> {
 		}
 	}
 
-	let Legacy:BBTreeSet<String> =
-		Policy.LegacyAlias.iter().cloned().collect();
+	let Legacy:BBTreeSet<String> = Policy.LegacyAlias.iter().cloned().collect();
 
 	let KeyList:Vec<String> = Keys.iter().cloned().collect();
 
@@ -226,9 +225,9 @@ pub fn Fn(LandRoot:&Path) -> Type<Vec<Route::Struct::Struct>> {
 	Ok(Rows)
 }
 
-use bbtree::unsync::BBTreeSet;
-
 use std::path::Path;
+
+use bbtree::unsync::BBTreeSet;
 
 use crate::{
 	Derive::Reverse::{
