@@ -10,7 +10,7 @@
 //!   the same detail otherwise.
 //! - `Report::Counts`: counts rows per severity; `Report::Ok(Strict)` is true
 //!   exactly when there are no errors and, under strict mode, no warnings.
-//! - `Report::Print(JSON, Quiet, Strict)`: prints either the `--json` object `{
+//! - `Report::Print(JSON, Quiet, Strict)`: prints either the `--JSON` object `{
 //!   name, ok, strict, counts, results }` or the line-oriented report
 //!   (`PASS`/`INFO`/`WARN`/`FAIL` rows and a summary line), and returns whether
 //!   the run passed.
@@ -154,7 +154,7 @@ impl Report {
 		Counts.Error == 0 && (!Strict || Counts.Warning == 0)
 	}
 
-	/// The `--json` object: `{ name, ok, strict, counts, results }`.
+	/// The `--JSON` object: `{ name, ok, strict, counts, results }`.
 	pub fn To_JSON(&self, Strict:bool) -> serde_json::Value {
 		let Counts = self.Counts();
 

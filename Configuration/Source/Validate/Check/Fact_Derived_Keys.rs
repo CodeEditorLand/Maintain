@@ -30,7 +30,7 @@
 //! ## Limits
 //!
 //! - `Derive::FactKeys::Check::At::Fn` prints its own `unchanged`/`stale`
-//!   status lines; a `--json` run of this validator therefore has those lines
+//!   status lines; a `--JSON` run of this validator therefore has those lines
 //!   before the JSON document. The JSON document itself is unchanged.
 //! - Consumer checks read the consumer source with `syn` and count the string
 //!   literals of the first `const Const: &[&str] = &[ … ];` array.

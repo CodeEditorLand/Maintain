@@ -8,7 +8,7 @@
 //!   - `--Check`: verify metadata, certificate links, headers and every
 //!     recorded input/output SHA-256 without writing; exit status 1 when any
 //!     finding remains;
-//!   - `--json`: print `{ ok, groups, changed, findings }` instead of text.
+//!   - `--JSON`: print `{ ok, groups, changed, findings }` instead of text.
 //! - Every finding prints its exact regeneration command.
 //!
 //! ## Limits

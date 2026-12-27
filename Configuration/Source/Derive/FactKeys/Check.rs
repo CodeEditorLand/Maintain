@@ -13,7 +13,7 @@
 //! - Does not compare against a cached certificate; it re-derives from the
 //!   protocol fact and `Route.rs` every time.
 //! - Prints nothing: the result is the only output, so a JSON caller (`Maintain
-//!   Validate --json`) stays machine-readable.
+//!   Validate --JSON`) stays machine-readable.
 
 /// Check freshness of both generated artifacts under `Root`.
 ///

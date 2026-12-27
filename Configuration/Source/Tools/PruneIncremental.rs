@@ -22,7 +22,7 @@
 //!   footprint to the budget are selected. Keep rules still win; a budget that
 //!   cannot be met without deleting a kept session reports `budgetMet:false`.
 //! - `--Apply` performs the planned removals; `--Force` bypasses the active
-//!   build guard; `--json` prints one machine-readable report
+//!   build guard; `--JSON` prints one machine-readable report
 //!   (`land.maintain-clean/v1`).
 //! - Refuses while cargo/rustc/Maintain/Rest processes are running (exit 2)
 //!   unless `--Force` is passed. The current process is excluded from the probe
@@ -69,7 +69,7 @@ use std::{
 	time::UNIX_EPOCH,
 };
 
-/// Schema tag printed by `Maintain Clean --json`.
+/// Schema tag printed by `Maintain Clean --JSON`.
 pub const Schema_Tag:&str = "land.maintain-clean/v1";
 
 /// Session directory pattern: `<crate>-<hash>-<mode>`.
@@ -233,7 +233,7 @@ pub struct SectionReport {
 }
 
 /// The complete result of one `Maintain Clean` run; serialized verbatim by
-/// `--json`.
+/// `--JSON`.
 #[derive(Debug, Clone, serde::Serialize)]
 #[serde(rename_all = "camelCase")]
 pub struct Report {
@@ -616,7 +616,7 @@ pub(crate) fn Run_With_Probe(
 	Out
 }
 
-/// Print the report (human text or `--json`) and return the process exit code.
+/// Print the report (human text or `--JSON`) and return the process exit code.
 pub fn Execute(Root:&Path, Options:&Options) -> i32 {
 	let Report = Run_Report(Root, Options);
 
@@ -1705,7 +1705,7 @@ fn Print_Report(Report:&Report, Options:&Options) {
 
 		if Section.Candidates.len() > Shown {
 			println!(
-				"  ... and {} more (use --json for the full list)",
+				"  ... and {} more (use --JSON for the full list)",
 				Section.Candidates.len() - Shown
 			);
 		}

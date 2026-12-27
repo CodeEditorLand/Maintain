@@ -4,7 +4,7 @@
 //!
 //! - `Fn(JSON, Out, Disabled, Sides, NoWitness, Root) -> Type<()>`: the
 //!   `ServiceGraph` verb. Runs `ServiceGraph::Validate::Fn`, prints the text
-//!   report (or JSON with `--json`), optionally writes the JSON report to
+//!   report (or JSON with `--JSON`), optionally writes the JSON report to
 //!   `--Out`, and refuses when any error finding is present.
 //!
 //! ## Limits

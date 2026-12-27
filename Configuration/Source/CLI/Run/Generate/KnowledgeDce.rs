@@ -6,7 +6,7 @@
 //!   Type<()>`: the `KnowledgeDce` verb:
 //!   - default: regenerate the artifacts if changed;
 //!   - `--Check`: verify freshness without writing anything;
-//!   - `--json`: print the machine-readable report;
+//!   - `--JSON`: print the machine-readable report;
 //!   - `--Profile <name>` / `--Variant <profile>+<Overlay>`: print one
 //!     decision;
 //!   - `--NoServices`: skip the static DI service graph stage;

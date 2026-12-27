@@ -4,7 +4,7 @@
 //!
 //! - `Text`: line-oriented report naming every finding with its kind, row id,
 //!   path, detail and exact regeneration command.
-//! - `JSON`: `{ ok, groups, changed, findings }` for `--json`.
+//! - `JSON`: `{ ok, groups, changed, findings }` for `--JSON`.
 //!
 //! ## Limits
 //!
@@ -46,7 +46,7 @@ pub fn Text(
 	Out
 }
 
-/// Render the `--json` report.
+/// Render the `--JSON` report.
 pub fn JSON(
 	Findings:&[Finding],
 	Groups:usize,
