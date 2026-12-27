@@ -207,7 +207,7 @@ pub(crate) fn Run(
 
 		Nodes:Graph.Nodes.len(),
 
-		Total_Bytes:Graph.Total_Bytes,
+		TotalBytes:Graph.TotalBytes,
 	})
 }
 

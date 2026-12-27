@@ -226,7 +226,7 @@ pub fn Fn(Input:&InputFacts) -> Result<Output, String> {
 			Language_IDs.push(Target.clone());
 
 			Insert_Alias(
-				&Aliases,
+				&mut Aliases,
 				&mut Conflicts,
 				Alias_Key(ID),
 				Target.clone(),
@@ -234,7 +234,7 @@ pub fn Fn(Input:&InputFacts) -> Result<Output, String> {
 
 			for Alias in &Language.Aliases {
 				Insert_Alias(
-					&Aliases,
+					&mut Aliases,
 					&mut Conflicts,
 					Alias_Key(Alias),
 					Target.clone(),
@@ -296,11 +296,11 @@ pub fn Fn(Input:&InputFacts) -> Result<Output, String> {
 
 		Language_IDs.push(Target.clone());
 
-		Insert_Alias(&Aliases, &mut Conflicts, Alias_Key(ID), Target.clone());
+		Insert_Alias(&mut Aliases, &mut Conflicts, Alias_Key(ID), Target.clone());
 
 		for Alias in &Language.Aliases {
 			Insert_Alias(
-				&Aliases,
+				&mut Aliases,
 				&mut Conflicts,
 				Alias_Key(Alias),
 				Target.clone(),
@@ -382,7 +382,7 @@ pub fn Fn(Input:&InputFacts) -> Result<Output, String> {
 			));
 		}
 
-		Insert_Alias(&Aliases, &mut Conflicts, Key, Target.to_string());
+		Insert_Alias(&mut Aliases, &mut Conflicts, Key, Target.to_string());
 	}
 
 	let Extensions = Dedup_Last(Raw_Extensions, |Row| {

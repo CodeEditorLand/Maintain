@@ -237,7 +237,7 @@ pub fn Fn(Graph:&Graph) -> Plan {
 	let Candidates =
 		Rows.iter().filter(|Each| Each.Disposition == Candidate).count();
 
-	let Kept = Rows.len().saturating_sub(Candidates);
+	let Kept_Count = Rows.len().saturating_sub(Candidates);
 
 	let Digest = Hosted::Digest::Bytes::Fn(Canonical(&Rows).as_bytes());
 
@@ -247,7 +247,7 @@ pub fn Fn(Graph:&Graph) -> Plan {
 		GraphDigest:Graph.Digest.clone(),
 		Rows,
 		Candidates,
-		Kept,
+		Kept:Kept_Count,
 		Digest,
 	}
 }

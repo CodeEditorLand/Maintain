@@ -510,7 +510,7 @@ pub struct ProfileRow { pub Name:&'static str, pub Shell:&'static str, pub Workb
 	}
 
 	pub fn Module_Live(Module:&str, Profile:&str) -> bool {
-		let Some(Each) = Profile(Profile) else { return false; };
+		let Some(Each) = self::Profile(Profile) else { return false; };
 		MODULES
 			.iter()
 			.find(|Row| Row.Module == Module)
@@ -519,7 +519,7 @@ pub struct ProfileRow { pub Name:&'static str, pub Shell:&'static str, pub Workb
 	}
 
 	pub fn Extension_Live(ID:&str, Profile:&str) -> bool {
-		let Some(Each) = Profile(Profile) else { return false; };
+		let Some(Each) = self::Profile(Profile) else { return false; };
 		let Some(Row) = EXTENSIONS.iter().find(|Row| Row.ID == ID) else { return false; };
 		let Browser = Each.Workbench != "None";
 		let Node = Has(Each.ReachableSides, "node");
@@ -530,7 +530,7 @@ pub struct ProfileRow { pub Name:&'static str, pub Shell:&'static str, pub Workb
 	}
 
 	pub fn Command_Live(ID:&str, Profile:&str) -> bool {
-		let Some(Each) = Profile(Profile) else { return false; };
+		let Some(Each) = self::Profile(Profile) else { return false; };
 		COMMANDS.iter().filter(|Row| Row.ID == ID).any(|Row| {
 			if !Row.Modules.is_empty() {
 				Row.Modules.split(',').any(|Module| Module_Live(Module, Profile))
@@ -595,7 +595,7 @@ pub struct ProfileRow { pub Name:&'static str, pub Shell:&'static str, pub Workb
 	}
 
 	pub fn Theme_Live(ID:&str, Profile:&str) -> bool {
-		let Some(Each) = Profile(Profile) else { return false; };
+		let Some(Each) = self::Profile(Profile) else { return false; };
 		if Each.Workbench == "None" { return false; }
 		THEMES
 			.iter()

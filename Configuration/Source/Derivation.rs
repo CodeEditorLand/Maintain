@@ -28,8 +28,6 @@
 
 pub mod Catalog;
 
-pub mod CommandWire;
-
 pub mod Conformance;
 
 pub mod DTO;

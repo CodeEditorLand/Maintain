@@ -321,6 +321,20 @@ pub fn Fn(Verb:Option<Enum>) -> Type<()> {
 			Budget,
 			JSON,
 		}) => {
+			let Budget = match Budget {
+				Some(Text) => match crate::Tools::PruneIncremental::Parse_Bytes(&Text) {
+					Ok(Bytes) => Some(Bytes),
+
+					Err(Cause) => {
+						eprintln!("error: {Cause}");
+
+						std::process::exit(1);
+					},
+				},
+
+				None => None,
+			};
+
 			Clean::Fn(crate::Tools::PruneIncremental::Options {
 				Scope:Operation,
 				Apply,

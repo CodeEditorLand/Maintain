@@ -93,7 +93,7 @@ pub fn Check(Root:&Path) -> crate::Validate::Report::Report {
 	let MountainRoot = Root.join("Element/Mountain");
 
 	// ---- 1. Config flags ----
-	let Configs = crate::Tools::TauriConfig::Read(Root);
+	let Configs = crate::Tools::TauriConfig::Configs::Read(Root);
 
 	for (Name, Config) in [
 		("tauri.conf.json", Configs.Base.as_ref()),

@@ -16,20 +16,6 @@
 
 /// Reclaim stale Cargo incremental sessions, target temp entries or caches.
 pub fn Fn(Options:crate::Tools::PruneIncremental::Options) -> Type<()> {
-	let mut Options = Options;
-
-	if let Some(Text) = Options.Budget.take() {
-		match crate::Tools::PruneIncremental::Parse_Bytes(&Text) {
-			Ok(Bytes) => Options.Budget = Some(Bytes),
-
-			Err(Cause) => {
-				eprintln!("error: {Cause}");
-
-				std::process::exit(1);
-			},
-		}
-	}
-
 	let Root = crate::Runtime::Root::Fn::Fn()?;
 
 	let Code = crate::Tools::PruneIncremental::Execute(&Root, &Options);

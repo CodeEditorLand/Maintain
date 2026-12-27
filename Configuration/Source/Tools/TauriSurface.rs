@@ -819,8 +819,13 @@ pub fn RenderArtifacts(Root:&std::path::Path) -> Result<Artifacts, String> {
 	let mut Capabilities:std::collections::BTreeMap<String, Capability> =
 		std::collections::BTreeMap::new();
 
+	let RequiredPermissions = Required
+		.keys()
+		.cloned()
+		.collect::<std::collections::BTreeSet<_>>();
+
 	for (Name, Policy) in &Descriptor.Capabilities {
-		let Capability = BuildCapability(Name, Policy, &Required);
+		let Capability = BuildCapability(Name, Policy, &RequiredPermissions);
 
 		let JSON = RenderCapabilityJSON(&Capability)?;
 
@@ -844,7 +849,7 @@ pub fn RenderArtifacts(Root:&std::path::Path) -> Result<Artifacts, String> {
 	// Additive per-profile projection: the aggregate `default` artifacts above
 	// keep their historical bytes; every resolved profile gets its own
 	// least-privilege capability, permission aggregate and typed table row.
-	let Configs = crate::Tools::TauriConfig::Read(Root);
+	let Configs = crate::Tools::TauriConfig::Configs::Read(Root);
 
 	let ReleaseCsp =
 		Configs.ProdCsp().filter(|Each| !Each.is_null()).map(CspPairs);
@@ -2635,7 +2640,7 @@ pub fn ValidateRepository(Root:&std::path::Path) -> Validation {
 	}
 
 	// --- CSP across the Tauri config profiles ---
-	let Configs = crate::Tools::TauriConfig::Read(Root);
+	let Configs = crate::Tools::TauriConfig::Configs::Read(Root);
 
 	Result.Errors.extend(Configs.Errors.iter().cloned());
 

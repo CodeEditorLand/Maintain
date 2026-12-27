@@ -553,8 +553,8 @@ fn Run_AssetTables(Machine:&Machine, Root:&Path) -> Result<Certificate, Error> {
 }
 
 fn Run_CommandWire(Machine:&Machine, Root:&Path) -> Result<Certificate, Error> {
-	let Outcome = Machine.Derive::<crate::Derivation::CommandWire::Domain>(
-		&crate::Derivation::CommandWire::Input::New(Root),
+	let Outcome = Machine.Derive::<crate::CommandWire::Derive::Domain>(
+		&crate::CommandWire::Derive::Input::New(Root),
 	)?;
 
 	Ok(Outcome.Certificate)
@@ -1327,8 +1327,8 @@ pub fn All() -> Vec<Entry> {
 			},
 		},
 		Entry {
-			ID:crate::Derivation::CommandWire::Domain::ID,
-			Version:crate::Derivation::CommandWire::Domain::VERSION,
+			ID:<crate::CommandWire::Derive::Domain as Hosted::Derivation::Domain>::ID,
+			Version:<crate::CommandWire::Derive::Domain as Hosted::Derivation::Domain>::VERSION,
 			Description:"Typed Rust command-wire enums, row tables and wire() dispatch derived from Reactor descriptor rows and typed command enum declarations",
 			Ledger:Ledger_Row {
 				ID:"Maintain.CommandWire",
@@ -1357,15 +1357,15 @@ pub fn All() -> Vec<Entry> {
 			},
 			Run:Run_CommandWire,
 			Emit:|Machine, Root| {
-				Emit_Domain::<crate::Derivation::CommandWire::Domain>(
+				Emit_Domain::<crate::CommandWire::Derive::Domain>(
 					Machine,
-					&crate::Derivation::CommandWire::Input::New(Root),
+					&crate::CommandWire::Derive::Input::New(Root),
 				)
 			},
 			Check:|Machine, Root| {
-				Check_Domain::<crate::Derivation::CommandWire::Domain>(
+				Check_Domain::<crate::CommandWire::Derive::Domain>(
 					Machine,
-					&crate::Derivation::CommandWire::Input::New(Root),
+					&crate::CommandWire::Derive::Input::New(Root),
 				)
 			},
 		},

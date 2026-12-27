@@ -79,9 +79,9 @@ pub fn Fn(Root:&Path) -> Result<Matrix, String> {
 		crate::Template::Profiles::Resolve::All(Root, &Config, &Pairings)
 			.map_err(|Each| format!("route profiles: {Each}"))?;
 
-	let Manifest = Manifest::Read(Root)?;
+	let Manifest = super::Cargo::Read(Root)?;
 
-	let Knowledge = Knowledge::Read(Root)?;
+	let Knowledge = super::Facts::Read(Root)?;
 
 	let Capabilities = crate::Codegen::Output::Tier::Table::Capabilities::Const;
 

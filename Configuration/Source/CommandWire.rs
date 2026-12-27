@@ -41,6 +41,8 @@ pub mod Derive;
 
 pub mod Facts;
 
+pub mod Gate;
+
 pub mod Model;
 
 pub mod Render;

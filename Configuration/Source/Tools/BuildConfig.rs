@@ -197,7 +197,7 @@ pub fn Check(Root:&Path) -> crate::Validate::Report::Report {
 		"",
 	);
 
-	let Configs = crate::Tools::TauriConfig::Read(Root);
+	let Configs = crate::Tools::TauriConfig::Configs::Read(Root);
 
 	let OverrideText = Configs.Override.clone().unwrap_or_default();
 

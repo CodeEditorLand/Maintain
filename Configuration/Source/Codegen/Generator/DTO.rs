@@ -46,7 +46,7 @@
 
 mod Alias;
 
-mod Constants;
+pub mod Constants;
 
 pub mod Fn;
 
