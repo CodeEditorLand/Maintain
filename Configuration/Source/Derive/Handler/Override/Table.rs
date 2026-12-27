@@ -149,7 +149,7 @@ pub const Const:&[(&str, &str)] = &[
 	("SourceControl::Git::Shared::AsStringArray", "git:shared:asStringArray"),
 	("SourceControl::Git::Shared::ClearPID", "git:shared:clearPID"),
 	("SourceControl::Git::Shared::RegisterPID", "git:shared:registerPID"),
-	("SourceControl::Git::Shared::ResolveCwd", "git:shared:resolveCwd"),
+	("SourceControl::Git::Shared::ResolveCWD", "git:shared:resolveCwd"),
 	("SourceControl::Git::Shared::RunGit::Fn", "git:shared:runGit"),
 	(
 		"SourceControl::Git::Shared::RunningProcesses",

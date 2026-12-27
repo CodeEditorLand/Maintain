@@ -1062,13 +1062,13 @@ pub fn Fn(LandRoot:&Path, InFlight:&[Flight]) -> Result<Ledger, String> {
 
 	Pins.insert(String::from("Water.Surfaces.Passthrough"), PassthroughCount);
 
-	Pins.insert(String::from("Water.Rpc.Handlers"), Handlers.len());
+	Pins.insert(String::from("Water.RPC.Handlers"), Handlers.len());
 
-	Pins.insert(String::from("Water.Rpc.Methods"), Methods.len());
+	Pins.insert(String::from("Water.RPC.Methods"), Methods.len());
 
-	Pins.insert(String::from("Water.Rpc.Dispatch"), Dispatch.len());
+	Pins.insert(String::from("Water.RPC.Dispatch"), Dispatch.len());
 
-	Pins.insert(String::from("Water.Rpc.Gaps"), Gaps.len());
+	Pins.insert(String::from("Water.RPC.Gaps"), Gaps.len());
 
 	Pins.insert(String::from("Water.Route.Rows"), RouteRows);
 
