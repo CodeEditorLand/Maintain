@@ -3,7 +3,7 @@
 //! ## Contract
 //!
 //! - Declares one module per validator: `Profiles`, `Golden`, `Defines`,
-//!   `Tauri_Config`, `Dto_Contracts`, `Runtime_Ts`, `Fact_Derived_Keys`,
+//!   `Tauri_Config`, `DTO_Contracts`, `Runtime_Ts`, `Fact_Derived_Keys`,
 //!   `Knowledge_Dce_Parity`, `Shared_Framework` and `Bundle_Dce`.
 //! - Each module exposes `pub fn Run(&crate::Validate::Options::Struct) ->
 //!   crate::Validate::Report::Report` and is registered in
@@ -19,7 +19,7 @@ pub mod Defines;
 
 pub mod Derivations;
 
-pub mod Dto_Contracts;
+pub mod DTO_Contracts;
 
 pub mod Fact_Derived_Keys;
 

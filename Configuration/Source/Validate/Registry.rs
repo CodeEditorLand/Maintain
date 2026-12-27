@@ -46,7 +46,7 @@ pub fn All() -> Vec<Checker> {
 		},
 		Checker {
 			Name:"dto-contracts",
-			Run:crate::Validate::Check::Dto_Contracts::Run,
+			Run:crate::Validate::Check::DTO_Contracts::Run,
 		},
 		Checker {
 			Name:"runtime-ts",

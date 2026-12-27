@@ -1,4 +1,4 @@
-//! # Validate::Check::Dto_Contracts: DTO manifest structure and freshness
+//! # Validate::Check::DTO_Contracts: DTO manifest structure and freshness
 //!
 //! ## Contract
 //!
