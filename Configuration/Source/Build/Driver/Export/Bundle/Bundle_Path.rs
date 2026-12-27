@@ -24,29 +24,17 @@ pub(crate) fn Fn(Context:&Context) -> PathBuf {
 			// `Mountain` is a member of the Land Cargo workspace, so a
 			// workspace `tauri build` writes the bundle under `Land/Target`;
 			// a standalone crate build writes under `Element/Mountain/Target`.
-			// Accept whichever exists.
-			let Candidates:Vec<PathBuf> = Bundles
-				.iter()
-				.flat_map(|Relative| {
-					[
-						Context.Root.join(format!(
-							"Element/Mountain/Target/{Level}/{Relative}"
-						)),
-						Context.Root.join(format!("Target/{Level}/{Relative}")),
-					]
-				})
-				.collect();
+			// The shared artefact locator prefers the workspace target and
+			// falls back to the standalone one.
+			let Relatives:Vec<String> =
+				Bundles.iter().map(|Each| (*Each).to_string()).collect();
 
-			match Candidates.iter().find(|Each| Each.exists()) {
-				Some(Found) => Found.clone(),
-
-				None => {
-					Candidates
-						.first()
-						.cloned()
-						.unwrap_or_else(|| Context.Root.join("Target"))
-				},
-			}
+			crate::Build::Driver::Export::Bundle::Target_Artifact::Fn(
+				&Context.Root,
+				Level,
+				&Relatives,
+				|Each| Each.exists(),
+			)
 		},
 	}
 }

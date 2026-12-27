@@ -23,11 +23,13 @@ pub(crate) fn Fn(Text:&str) -> String {
 	let mut In_Line = false;
 
 	while Cursor < Text.len() {
-		let Char = Text[Cursor..].chars().next().unwrap();
+		let Some((Char, Length)) = Hosted::Text::Next_Char::Fn(Text, Cursor)
+		else {
+			break;
+		};
 
-		let Length = Char.len_utf8();
-
-		let Next = Text[Cursor + Length..].chars().next().unwrap_or('\0');
+		let Next = Hosted::Text::Next_Char::Fn(Text, Cursor + Length)
+			.map_or('\0', |(Next, _)| Next);
 
 		if In_Line {
 			if Char == '\n' {
@@ -59,13 +61,12 @@ pub(crate) fn Fn(Text:&str) -> String {
 			Out.push(Char);
 
 			if Char == '\\' {
-				if Cursor + Length < Text.len() {
-					let Escaped =
-						Text[Cursor + Length..].chars().next().unwrap();
-
+				if let Some((Escaped, Width)) =
+					Hosted::Text::Next_Char::Fn(Text, Cursor + Length)
+				{
 					Out.push(Escaped);
 
-					Cursor += Length + Escaped.len_utf8();
+					Cursor += Length + Width;
 
 					continue;
 				}

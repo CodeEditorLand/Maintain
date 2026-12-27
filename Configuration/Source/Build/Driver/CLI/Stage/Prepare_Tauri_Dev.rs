@@ -7,7 +7,8 @@
 /// `Run::Lifecycle::Process::Orchestrate`: clear Tauri's additive resource copy
 /// destination, build Sky pages and materialize the embedded frontend, render
 /// the resolved variant's icon set, and build the per-host `--config` override
-/// carrying `frontendDist`, `bundle.resources`, `bundle.icon` and the tray icon.
+/// carrying `frontendDist`, `bundle.resources`, `bundle.icon` and the tray
+/// icon.
 ///
 /// # Errors
 ///
@@ -19,25 +20,25 @@ pub(crate) fn Fn(
 
 	Environment:&std::collections::HashMap<String, String>,
 ) -> crate::Runtime::Error::Result::Type<Vec<String>> {
-
 	crate::Build::Transaction::Mountain::Tauri::Clear_Resource_Destination::Report(
 		LandRoot, true,
 	)
 	.map_err(crate::Runtime::Error::Enum::Refused)?;
 
 	crate::Build::Driver::CLI::Environment::Prepare_Embedded_Frontend::Fn(
-		LandRoot, Environment, true,
+		LandRoot,
+		Environment,
+		true,
 	)?;
 
-	let Icons = crate::Build::Driver::CLI::Stage::Icon::Fn(LandRoot, Environment)?;
+	let Icons =
+		crate::Build::Driver::CLI::Stage::Icon::Fn(LandRoot, Environment)?;
 
-	let Override =
-		crate::Build::Driver::CLI::Stage::TauriConfigOverride::Fn(
-			Environment,
-
-			Icons.as_ref(),
-		)
-		.map_err(crate::Runtime::Error::Enum::Refused)?;
+	let Override = crate::Build::Driver::CLI::Stage::TauriConfigOverride::Fn(
+		Environment,
+		Icons.as_ref(),
+	)
+	.map_err(crate::Runtime::Error::Enum::Refused)?;
 
 	Ok(vec!["--config".to_string(), Override])
 }

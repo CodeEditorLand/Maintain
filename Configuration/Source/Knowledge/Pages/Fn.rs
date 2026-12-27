@@ -42,13 +42,8 @@ pub fn Fn(LandRoot:&Path, Store:&Path, Variant:&str) -> Result<String, String> {
 							.map_err(|Cause| Cause.to_string())
 					})?;
 
-					let Need = Store::Runtime::Poll::Need::Struct {
-						From:"Rest",
-
-						Kind:"Tree",
-
-						Variant:"",
-					};
+					let Need =
+						crate::Build::Driver::CLI::Producer::Tree_Need::Fn("");
 
 					let mut Readiness = super::Retry::Fn(|| {
 						Store::Runtime::Poll::Fn(Store, &[Need.clone()])

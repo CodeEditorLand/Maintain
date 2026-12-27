@@ -23,11 +23,26 @@ pub fn Fn(
 
 	Supplied:Option<&str>,
 ) -> Result<Vec<String>, String> {
-
 	let Route = super::Features::Fn(LandRoot, Preset)
 		.map_err(|Cause| Cause.to_string())?;
 
 	Ok(Compose(Reactor, Supplied, &Route, super::Features::DevLog(Profile)))
+}
+
+/// Compose the features for a generated descriptor without re-reading the
+/// route tables. `Supplied` still wins its position after the Reactor
+/// umbrella and before the preset gates, exactly as `Fn` composes them.
+pub fn From_Descriptor(
+	Descriptor:&crate::Build::Resolution::Profile_Descriptor::Descriptor,
+
+	Supplied:Option<&str>,
+) -> Vec<String> {
+	Compose(
+		Descriptor.Reactor,
+		Supplied,
+		Descriptor.Route_Features,
+		Descriptor.DevLog,
+	)
 }
 
 /// Pure composition over an already-resolved route feature list.
@@ -40,7 +55,6 @@ fn Compose(
 
 	DevLog:bool,
 ) -> Vec<String> {
-
 	let mut Features:Vec<String> = Vec::new();
 
 	if Reactor {
@@ -50,7 +64,6 @@ fn Compose(
 	if let Some(Supplied) = Supplied {
 		for Feature in
 			Supplied.split(',').map(str::trim).filter(|Each| !Each.is_empty())
-
 		{
 			Add(&mut Features, Feature);
 		}
@@ -69,7 +82,6 @@ fn Compose(
 
 /// Append `Feature` unless it is already present.
 fn Add(Features:&mut Vec<String>, Feature:&str) {
-
 	if !Features.iter().any(|Known| Known == Feature) {
 		Features.push(Feature.to_string());
 	}
@@ -83,11 +95,8 @@ mod Tests {
 	fn Reactor_Prepends_And_Supplied_Features_Are_Deduplicated() {
 		let Features = Compose(
 			true,
-
 			Some(" ReactorBackend, Custom ,RouteWindow"),
-
 			&["RouteWindow", "RouteIPC"],
-
 			true,
 		);
 
@@ -99,7 +108,6 @@ mod Tests {
 				"RouteIPC".to_string(),
 				"DevLog".to_string(),
 			],
-
 			Features
 		);
 	}
@@ -110,7 +118,6 @@ mod Tests {
 
 		assert_eq!(
 			vec!["RouteServer".to_string(), "DevLog".to_string()],
-
 			Features
 		);
 

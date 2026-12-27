@@ -104,6 +104,13 @@ impl Enum {
 		}
 	}
 
+	/// Resolve one generated route profile's icon variant from its static
+	/// descriptor without re-reading the environment tables.
+	pub fn Of_Profile(Name:&str) -> Option<Self> {
+		crate::Build::Resolution::Profile_Descriptor::For_Profile(Name)
+			.and_then(|Each| Self::From_Key(Each.Icon))
+	}
+
 	/// Resolve the icon identity from a Cargo feature list.
 	///
 	/// The Reactor identity wins over tier and packaging icons because those

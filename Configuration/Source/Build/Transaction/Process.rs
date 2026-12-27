@@ -467,8 +467,7 @@ pub fn Fn(Argument:&Struct) -> Result<(), Enum> {
 			&mut CommandArguments,
 			"build",
 			Argument.CargoFeatures.as_deref(),
-		)
-	{
+		) {
 		Report::Detail(
 			Word::Note,
 			&[&format!(

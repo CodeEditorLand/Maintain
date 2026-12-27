@@ -32,3 +32,5 @@ pub mod Render;
 pub mod Resolve;
 
 pub mod Source;
+
+pub mod Validate;

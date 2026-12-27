@@ -2,6 +2,19 @@
 
 /// The bundle tier the `package` and `verify` hooks read.
 pub(crate) fn Fn(Context:&Context) -> &'static str {
+	// A generated route profile carries its Cargo compiler profile in the
+	// descriptor; prefer that over re-reading NODE_ENV for a known profile.
+	if let Some(Descriptor) =
+		crate::Build::Resolution::Profile_Descriptor::For_Profile(
+			&Context.Profile,
+		) {
+		return match Descriptor.Cargo_Profile {
+			"release" => "release",
+
+			_ => "debug",
+		};
+	}
+
 	match Context
 		.Environment
 		.get("NODE_ENV")

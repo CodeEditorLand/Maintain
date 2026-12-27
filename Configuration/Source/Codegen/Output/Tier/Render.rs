@@ -86,9 +86,21 @@ pub fn Fn(Element:&str) -> Type<String> {
 				super::Table::Capabilities::Const
 					.iter()
 					.map(|Each| {
+						// The third argument is the build-time define site
+						// (`import.meta.env.Tier<Capability>`). It is emitted
+						// as verbatim source so Vite/Rest define substitution
+						// replaces it with a string literal and the bundler
+						// constant-folds `Pick` (and any gate reading the
+						// property) at build time. The `typeof` guard keeps
+						// unbundled Node imports safe when `import.meta.env`
+						// is absent.
 						let Args = vec![
 							Value::String(Each.Name.to_string()),
 							Value::String(Each.Default.to_string()),
+							Value::Raw(format!(
+								"typeof import.meta.env === \"object\" ? import.meta.env.Tier{} : undefined",
+								Each.Name
+							)),
 						];
 
 						(

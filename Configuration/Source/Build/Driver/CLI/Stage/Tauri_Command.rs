@@ -2,11 +2,8 @@
 
 /// Whether `Command` is a `pnpm tauri <Verb>` invocation.
 pub(crate) fn Is(Command:&[String], Verb:&str) -> bool {
-
 	Command.first().map(String::as_str) == Some("pnpm")
-
 		&& Command.get(1).map(String::as_str) == Some("tauri")
-
 		&& Command.get(2).map(String::as_str) == Some(Verb)
 }
 
@@ -23,7 +20,6 @@ pub(crate) fn Forward_Cargo_Features(
 
 	Features:Option<&str>,
 ) -> Option<String> {
-
 	if !Is(Command, Verb) {
 		return None;
 	}
@@ -59,7 +55,6 @@ mod Tests {
 
 		assert_eq!(
 			Some("RouteWindow,DevLog".to_string()),
-
 			Forward_Cargo_Features(
 				&mut Build,
 				"build",
@@ -75,7 +70,6 @@ mod Tests {
 				"--features",
 				"RouteWindow,DevLog"
 			]),
-
 			Build
 		);
 
@@ -100,7 +94,6 @@ mod Tests {
 
 		assert_eq!(
 			Command(&["pnpm", "tauri", "dev", "-f", "Custom"]),
-
 			Explicit
 		);
 

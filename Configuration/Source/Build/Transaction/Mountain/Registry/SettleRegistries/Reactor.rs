@@ -1522,12 +1522,7 @@ fn Valid_Name(Name:&str) -> bool {
 }
 
 /// A 64-character lower-case hex SHA-256.
-fn Is_Digest(Value:&str) -> bool {
-	Value.len() == 64
-		&& Value
-			.bytes()
-			.all(|Each| Each.is_ascii_digit() || (b'a'..=b'f').contains(&Each))
-}
+fn Is_Digest(Value:&str) -> bool { Hosted::Digest::Is_Canonical::Fn(Value) }
 
 /// Distinguishes sibling temporary files written by one process.
 static NEXT:AtomicU64 = AtomicU64::new(0);

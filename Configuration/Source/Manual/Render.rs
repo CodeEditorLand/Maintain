@@ -2236,10 +2236,4 @@ fn Escape_Cell(Value:&str) -> String {
 	Value.replace('|', "\\|").replace('\r', " ").replace('\n', " ")
 }
 
-fn Escape_Attr(Value:&str) -> String {
-	Value
-		.replace('&', "&amp;")
-		.replace('"', "&quot;")
-		.replace('<', "&lt;")
-		.replace('>', "&gt;")
-}
+fn Escape_Attr(Value:&str) -> String { Hosted::Escape::HTML::Fn(Value) }

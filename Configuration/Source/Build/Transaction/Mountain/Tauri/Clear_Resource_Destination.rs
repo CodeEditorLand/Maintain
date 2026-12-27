@@ -52,11 +52,9 @@ pub(crate) fn Report(
 
 	Debug:bool,
 ) -> Result<(), String> {
-
 	for Each in Fn(LandRoot, Debug)? {
 		println!(
 			"Cleared stale Tauri resource destination: {}",
-
 			Each.display()
 		);
 	}

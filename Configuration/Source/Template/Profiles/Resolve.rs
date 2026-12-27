@@ -6,11 +6,41 @@
 pub struct Resolved {
 	pub Name:String,
 
+	pub Base:String,
+
+	pub Reactor:bool,
+
 	pub Cargo_Profile:String,
 
 	pub Preset:String,
 
+	pub Shell:String,
+
+	pub Workbench:String,
+
+	pub ExtensionHost:String,
+
+	pub Transport:String,
+
+	pub Preset_Compile:String,
+
+	pub LandRoute:String,
+
 	pub Variant:String,
+
+	pub Pack:String,
+
+	pub Boot:bool,
+
+	pub Product:String,
+
+	pub Flavor:String,
+
+	pub Icon:String,
+
+	pub Route_Features:Vec<&'static str>,
+
+	pub DevLog:bool,
 
 	pub Features:Vec<String>,
 
@@ -140,15 +170,14 @@ fn One(
 	// manifest and environment carry one canonical feature order. The shared
 	// composer is the same one `Maintain Build` reads, so the generated matrix
 	// cannot drift from the build's resolved feature list.
-	let Features =
-		crate::Build::Resolution::Route::Output::Cargo_Features::Fn(
-			LandRoot,
-			&Row.Profile,
-			Some(Row.Preset.as_str()),
-			Reactor,
-			None,
-		)
-		.map_err(|Cause| format!("profile {}: {Cause}", Row.Profile))?;
+	let Features = crate::Build::Resolution::Route::Output::Cargo_Features::Fn(
+		LandRoot,
+		&Row.Profile,
+		Some(Row.Preset.as_str()),
+		Reactor,
+		None,
+	)
+	.map_err(|Cause| format!("profile {}: {Cause}", Row.Profile))?;
 
 	if Reactor {
 		let Joined = Features.join(",");
@@ -166,6 +195,26 @@ fn One(
 		}
 	}
 
+	let Preset_Row = crate::Build::Resolution::Route::Preset::Preset_Row::Fn(
+		LandRoot,
+		&Row.Preset,
+	)
+	.map_err(|Cause| format!("profile {}: {Cause}", Row.Profile))?
+	.ok_or_else(|| {
+		format!(
+			"profile {}: preset `{}` is missing from the Route record",
+			Row.Profile, Row.Preset
+		)
+	})?;
+
+	let Route_Feature_List =
+		Route_Features::Fn(LandRoot, Some(Row.Preset.as_str()))
+			.map_err(|Cause| format!("profile {}: {Cause}", Row.Profile))?;
+
+	let Icon = crate::Icon::Variant::Enum::Of_Environment(&Environment)
+		.Key()
+		.to_string();
+
 	Ok(Resolved {
 		Name:match Reactor {
 			true => {
@@ -175,11 +224,41 @@ fn One(
 			false => Row.Profile.clone(),
 		},
 
+		Base:Row.Profile.clone(),
+
+		Reactor,
+
 		Cargo_Profile:Cargo_Profile.to_string(),
 
 		Preset:Row.Preset.clone(),
 
+		Shell:Preset_Row.Shell,
+
+		Workbench:Preset_Row.Workbench,
+
+		ExtensionHost:Preset_Row.ExtensionHost,
+
+		Transport:Preset_Row.Transport,
+
+		Preset_Compile:Preset_Row.Compile,
+
+		LandRoute:Row.LandRoute.clone(),
+
 		Variant:Row.Variant.clone(),
+
+		Pack:Row.Pack.clone(),
+
+		Boot:Row.Boot,
+
+		Product:Row.Rest.clone(),
+
+		Flavor:Environment.get("ProductFlavor").cloned().unwrap_or_default(),
+
+		Icon,
+
+		Route_Features:Route_Feature_List,
+
+		DevLog:Route_Features::DevLog(&Row.Profile),
 
 		Features,
 

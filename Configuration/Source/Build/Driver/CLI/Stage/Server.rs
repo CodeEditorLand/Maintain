@@ -37,13 +37,7 @@ pub(crate) fn Fn(Name:&str, Environment:&HashMap<String, String>) -> Type<()> {
 
 	let Variant = M!(Environment.get("Product").cloned() |> Default);
 
-	let Need = Store::Runtime::Poll::Need::Struct {
-		From:"Rest",
-
-		Kind:"Tree",
-
-		Variant:&Variant,
-	};
+	let Need = crate::Build::Driver::CLI::Producer::Tree_Need::Fn(&Variant);
 
 	let Engine = Rest_Producer {
 		Directory:Root.join("Element/Rest"),
@@ -56,29 +50,14 @@ pub(crate) fn Fn(Name:&str, Environment:&HashMap<String, String>) -> Type<()> {
 		Program,
 	};
 
-	match !crate::Build::Driver::Export::Store::Absent::Fn(&Knowledge) {
-		true => {
-			Store::Runtime::Junction::Close::Fn(&Knowledge, &Need, &Engine)
-				.map_err(|Cause| {
-					Enum::Refused(format!(
-						"Rest/Tree for profile {Name}: {Cause}"
-					))
-				})?;
-		},
+	crate::Build::Driver::CLI::Producer::Close_Tree::Fn(
+		&Knowledge, &Need, &Engine,
+	)
+	.map_err(|Cause| {
+		Enum::Refused(format!("Rest/Tree for profile {Name}: {Cause}"))
+	})?;
 
-		// No store yet: there is nothing to verify the tree against, so the
-		// producer runs directly.
-		false => {
-			Store::Runtime::Junction::Producer::Trait::Produce(
-				&Engine, Need, &Knowledge,
-			)
-			.map_err(|Cause| {
-				Enum::Refused(format!("Rest/Tree for profile {Name}: {Cause}"))
-			})?;
-		},
-	}
-
-	let Marker = Root.join("Element/Rest/Target/.LandRestProduct");
+	let Marker = crate::Build::Driver::CLI::Producer::Tree_Marker::Fn(&Root);
 
 	if Marker.exists() {
 		let _ = std::fs::remove_file(&Marker);

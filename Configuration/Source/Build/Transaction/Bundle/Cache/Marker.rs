@@ -449,10 +449,7 @@ fn Unescape(Value:&str) -> Option<String> {
 
 /// A 64-character lower-case hex SHA-256.
 pub(crate) fn Is_Digest(Value:&str) -> bool {
-	Value.len() == 64
-		&& Value
-			.bytes()
-			.all(|Each| Each.is_ascii_digit() || (b'a'..=b'f').contains(&Each))
+	Hosted::Digest::Is_Canonical::Fn(Value)
 }
 
 /// Distinguishes sibling temp files written by one process.

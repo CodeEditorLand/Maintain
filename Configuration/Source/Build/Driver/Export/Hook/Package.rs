@@ -61,30 +61,20 @@ fn No_Bundle(Context:&Context) -> bool {
 
 /// The portable application binary a `--no-bundle` Tauri build leaves in the
 /// Cargo target directory, next to the copied resource map: `Mountain` with
-/// the host executable suffix. The workspace target is preferred; a standalone
-/// crate build writes under `Element/Mountain/Target`.
+/// the host executable suffix. The shared artefact locator prefers the
+/// workspace target; a standalone crate build writes under
+/// `Element/Mountain/Target`.
 fn Portable_Path(Context:&Context) -> PathBuf {
 	let Level = Tier(Context);
 
 	let Binary = format!("Mountain{}", std::env::consts::EXE_SUFFIX);
 
-	let Candidates:Vec<PathBuf> = [
-		Context.Root.join(format!("Target/{Level}/{Binary}")),
-		Context.Root.join(format!("Element/Mountain/Target/{Level}/{Binary}")),
-	]
-	.into_iter()
-	.collect();
-
-	match Candidates.iter().find(|Each| Each.is_file()) {
-		Some(Found) => Found.clone(),
-
-		None => {
-			Candidates
-				.first()
-				.cloned()
-				.unwrap_or_else(|| Context.Root.join("Target"))
-		},
-	}
+	crate::Build::Driver::Export::Bundle::Target_Artifact::Fn(
+		&Context.Root,
+		Level,
+		&[Binary],
+		|Each| Each.is_file(),
+	)
 }
 
 /// Digest the portable application a `--no-bundle` Tauri build produced: the

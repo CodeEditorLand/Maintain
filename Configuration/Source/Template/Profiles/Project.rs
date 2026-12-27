@@ -14,6 +14,12 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> Result<bool, String> {
 
 	let Resolved = Resolve::All(LandRoot, &Config, &Pairings)?;
 
+	let Warnings = Validate::Fn(LandRoot, &Config, &Resolved)?;
+
+	for Warning in Warnings {
+		eprintln!("profile matrix warning: {Warning}");
+	}
+
 	let Profiles_Dir = LandRoot.join(".config/land/generated/profiles");
 
 	let mut Outputs:Vec<(PathBuf, String)> = Vec::new();
@@ -33,6 +39,11 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> Result<bool, String> {
 	Outputs.push((
 		LandRoot.join(".config/land/generated/aliases.toml"),
 		Render::Aliases::Fn(&Resolved)?,
+	));
+
+	Outputs.push((
+		LandRoot.join(".config/land/generated/Profile_Descriptors.rs"),
+		Render::Descriptors::Fn(&Resolved),
 	));
 
 	let Expected:BBTreeSet<String> =
@@ -87,7 +98,7 @@ use bbtree::unsync::BBTreeSet;
 
 use crate::{
 	Configuration,
-	Template::Profiles::{Render, Resolve, Source},
+	Template::Profiles::{Render, Resolve, Source, Validate},
 };
 
 #[cfg(test)]

@@ -156,17 +156,16 @@ pub(crate) fn Fn(
 
 	// A profile whose route has a non-Tauri shell (Browser, Node) builds the
 	// server tree instead of the Tauri app and stages no Node sidecar.
-	let Server_Shell = Route.as_ref().is_some_and(|Row| {
-		matches!(
-			Row.Preset.as_str(),
-			"ServerBrowser"
-				| "ServerNode"
-				| "WorkerBrowser"
-				| "GroveWeb"
-				| "Headless"
-				| "HeadlessWorker"
-		)
-	});
+	let Server_Shell = match Route.as_ref() {
+		Some(Row) => {
+			crate::Build::Resolution::Route::Preset::Is_Server_Shell::Fn(
+				&LandRoot,
+				&Row.Preset,
+			)?
+		},
+
+		None => false,
+	};
 
 	let Web_Shell = Web(&Resolved, &Entry);
 
@@ -228,23 +227,45 @@ pub(crate) fn Fn(
 	.map_err(Enum::Refused)?;
 
 	// Publish the real Cargo feature set for this route/profile before the
-	// build child runs. The shared composer owns the order: the `-reactor`
-	// variation prepends ReactorBackend, caller-supplied CargoFeatures follow
-	// without duplicates, then the route gates and `DevLog` for debug route
-	// profiles. The generated profile matrix reads the same composer.
-	let Cargo_Features =
-		crate::Build::Resolution::Route::Output::Cargo_Features::Fn(
-			&LandRoot,
-			&Resolved,
-			Route.as_ref().map(|Row| Row.Preset.as_str()),
-			Reactor_Variant,
-			EnvironmentVariables.get("CargoFeatures").map(String::as_str),
-		)
-		.map_err(|Cause| Enum::Refused(format!("route features: {Cause}")))?;
+	// build child runs. Generated route profiles read their one generated
+	// descriptor; only a custom profile falls back to the source-table
+	// composer. Caller-supplied CargoFeatures follow the Reactor umbrella
+	// without duplicates, then the preset gates and `DevLog`.
+	let Profile_Descriptor =
+		crate::Build::Resolution::Profile_Descriptor::Find(Name).or_else(
+			|| crate::Build::Resolution::Profile_Descriptor::Find(&Resolved),
+		);
 
-	if !Cargo_Features.is_empty() {
-		EnvironmentVariables
-			.insert(String::from("CargoFeatures"), Cargo_Features.join(","));
+	match Profile_Descriptor {
+		Some(Descriptor) => {
+			crate::Build::Resolution::Profile_Descriptor::Apply(
+				Descriptor,
+				&mut EnvironmentVariables,
+			);
+		},
+
+		None => {
+			let Cargo_Features =
+				crate::Build::Resolution::Route::Output::Cargo_Features::Fn(
+					&LandRoot,
+					&Resolved,
+					Route.as_ref().map(|Row| Row.Preset.as_str()),
+					Reactor_Variant,
+					EnvironmentVariables
+						.get("CargoFeatures")
+						.map(String::as_str),
+				)
+				.map_err(|Cause| {
+					Enum::Refused(format!("route features: {Cause}"))
+				})?;
+
+			if !Cargo_Features.is_empty() {
+				EnvironmentVariables.insert(
+					String::from("CargoFeatures"),
+					Cargo_Features.join(","),
+				);
+			}
+		},
 	}
 
 	println!(

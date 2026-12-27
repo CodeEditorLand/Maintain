@@ -5,8 +5,9 @@
 //! - Declares the `Internal` children of `Gate::Check::Surface`:
 //!   `Mountain_Source_Generated_Check`, `Gate_Files`, `Water_Emit_Check`,
 //!   `Water_Check`, `Water_Binary`, `Codegen_Check`,
-//!   `Implementation_State_Check`, `Fixture_Environment`, `Factory_Local`; each
-//!   is read from `Surface/<Child>.rs`.
+//!   `Implementation_State_Check`, `Fixture_Environment`, `Factory_Local`,
+//!   `Template_Check`, `Profile_Matrix_Check`; each is read from
+//!   `Surface/<Child>.rs`.
 //!
 //! ## Limits
 //!
@@ -38,3 +39,9 @@ pub(in crate::Gate) mod Fixture_Environment;
 
 #[path = "Factory_Local.rs"]
 pub(in crate::Gate) mod Factory_Local;
+
+#[path = "Template_Check.rs"]
+pub(in crate::Gate) mod Template_Check;
+
+#[path = "Profile_Matrix_Check.rs"]
+pub(in crate::Gate) mod Profile_Matrix_Check;

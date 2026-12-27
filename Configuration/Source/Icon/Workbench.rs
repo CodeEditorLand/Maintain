@@ -64,7 +64,16 @@ pub fn Publish_Environment(
 
 	Environment:&HashMap<String, String>,
 ) -> Result<Vec<PathBuf>, String> {
-	let Variant = Variant::Of_Environment(Environment);
+	let Variant = match Environment.get("IconVariant") {
+		Some(_) => Variant::Of_Environment(Environment),
+
+		None => {
+			Environment
+				.get("LandBundleProfile")
+				.and_then(|Name| Variant::Of_Profile(Name))
+				.unwrap_or_else(|| Variant::Of_Environment(Environment))
+		},
+	};
 
 	Publish(LandRoot, Variant)
 }

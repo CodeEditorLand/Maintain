@@ -82,6 +82,18 @@ pub(crate) fn Fn(
 		&mut EnvironmentVariables,
 	);
 
+	// Generated route profiles publish the same descriptor-derived Cargo
+	// features and icon key `Maintain Build` uses, so the dev child forwards
+	// the route gates and renders the same icon without re-deriving them.
+	if let Some(Descriptor) =
+		crate::Build::Resolution::Profile_Descriptor::Find(&Resolved)
+	{
+		crate::Build::Resolution::Profile_Descriptor::Apply(
+			Descriptor,
+			&mut EnvironmentVariables,
+		);
+	}
+
 	// Resolve the one Rest–Sky plan row after the Route environment is merged,
 	// then publish its LandBundle* pairs for the dev child and Sky, as `Build`
 	// does.

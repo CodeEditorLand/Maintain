@@ -17,27 +17,16 @@ pub(crate) fn Fn(Context:&Context) -> Result<Outcome, String> {
 		});
 	}
 
-	let Need = Store::Runtime::Poll::Need::Struct {
-		From:"Rest",
-
-		Kind:"Tree",
-
-		Variant:"",
-	};
-
-	let One = Store::Runtime::Junction::Fn(&Context.Knowledge, &Need)?;
-
-	if One.State != Store::Runtime::Junction::State::Enum::Closed {
-		return Err(format!(
-			"Rest/Tree not closed after stage: {}",
-			One.Sentence()
-		));
-	}
+	let Digest = crate::Build::Driver::CLI::Producer::Require_Closed::Fn(
+		&Context.Knowledge,
+		"",
+		"stage",
+	)?;
 
 	Ok(Outcome {
 		Command:String::from("junction Rest/Tree"),
 
-		Digest:M!(One.Digest |> Default),
+		Digest,
 
 		Gate:String::from("Rest/Tree closed"),
 

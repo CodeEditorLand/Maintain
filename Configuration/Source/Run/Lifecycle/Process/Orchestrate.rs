@@ -127,6 +127,19 @@ pub fn Fn(Argument:&Argument) -> Type<()> {
 		&mut EnvironmentVariables,
 	);
 
+	// Generated route profiles publish the same descriptor-derived Cargo
+	// features and icon key `Maintain Build` uses, so the dev child forwards
+	// the route gates and renders the same icon without re-deriving them.
+	if let Some(Descriptor) =
+		crate::Build::Resolution::Profile_Descriptor::For_Profile(
+			&Argument.Profile,
+		) {
+		crate::Build::Resolution::Profile_Descriptor::Apply(
+			Descriptor,
+			&mut EnvironmentVariables,
+		);
+	}
+
 	let ValidationErrors = Validate::Fn(&EnvironmentVariables);
 
 	match ValidationErrors.is_empty() {

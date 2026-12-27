@@ -40,13 +40,7 @@ pub(crate) fn Fn(Environment:&HashMap<String, String>) -> Type<()> {
 		)));
 	}
 
-	let Need = Store::Runtime::Poll::Need::Struct {
-		From:"Rest",
-
-		Kind:"Tree",
-
-		Variant:"",
-	};
+	let Need = crate::Build::Driver::CLI::Producer::Tree_Need::Fn("");
 
 	// The Rest tree is a function of the Product gate and of Wind's compiled
 	// IPC tables (the workbench bundle inlines the channel registry and route
@@ -74,7 +68,7 @@ pub(crate) fn Fn(Environment:&HashMap<String, String>) -> Type<()> {
 		&TestIdentity,
 	);
 
-	let Marker = Root.join("Element/Rest/Target/.LandRestProduct");
+	let Marker = crate::Build::Driver::CLI::Producer::Tree_Marker::Fn(&Root);
 
 	if Root.join("Element/Rest/Target/Microsoft/VSCode/out/vs").exists()
 		&& std::fs::read_to_string(&Marker).ok().as_deref()
@@ -120,23 +114,10 @@ pub(crate) fn Fn(Environment:&HashMap<String, String>) -> Type<()> {
 		Program:Constructive::Requirement::Binary::Fn("Rest", &Root, Release),
 	};
 
-	let Outcome =
-		match !crate::Build::Driver::Export::Store::Absent::Fn(&Knowledge) {
-			true => {
-				Store::Runtime::Junction::Close::Fn(&Knowledge, &Need, &Engine)
-					.map(|_| ())
-					.map_err(Enum::Refused)
-			},
-
-			// No store yet: there is nothing to verify the tree against, so the
-			// producer runs directly.
-			false => {
-				Store::Runtime::Junction::Producer::Trait::Produce(
-					&Engine, Need, &Knowledge,
-				)
-				.map_err(Enum::Refused)
-			},
-		};
+	let Outcome = crate::Build::Driver::CLI::Producer::Close_Tree::Fn(
+		&Knowledge, &Need, &Engine,
+	)
+	.map_err(Enum::Refused);
 
 	if Outcome.is_ok() {
 		let _ = std::fs::write(&Marker, &MarkerValue);

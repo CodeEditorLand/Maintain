@@ -39,7 +39,17 @@
 //!   classification covers every serde site, every Mapped target resolves with
 //!   field parity, every Pending row names an owner and missing shape, every
 //!   Allow row names a reason, and the generated Sky/Mountain DTO outputs are
-//!   fresh).
+//!   fresh). `TemplateCheck` runs the template projection in dry-run form so
+//!   the generated Element index, `.npmrc`, `.config/land/generated/{profiles,
+//!   pairings.toml,aliases.toml}`, Cargo config and tsconfig check must equal
+//!   what their authored sources render (same call as `Maintain Template
+//!   --Check`). `ProfileMatrixCheck` resolves every route profile (base and
+//!   `-reactor`) and refuses combinations no build can honour: undeclared
+//!   features, an incomplete `ReactorBackend` umbrella, unknown or art-less
+//!   icon variants, Rest-kind (`Browser`/`Node` shell) `-reactor` variations
+//!   that publish `ReactorBackend` without Rest's `RestReactorBuild`, and
+//!   Electron-shell presets that run the Tauri build while the matrix packages
+//!   the Rest tree.
 //! - `MUST` fail a source-derived gate when the fact cannot be derived instead
 //!   of reusing committed bytes (mechanism: `Result`).
 //! - `Shell::Fn(<LandRoot>) -> Vec<Outcome>`: check the explicit shell
@@ -279,6 +289,16 @@ pub fn Fn() -> Vec<crate::Gate::Outcome::Struct> {
 	Out.push(crate::Gate::Outcome::Struct::New(
 		"DTOParity",
 		crate::Gate::Check::State::DTO_Parity::Fn(),
+	));
+
+	Out.push(crate::Gate::Outcome::Struct::New(
+		"TemplateCheck",
+		crate::Gate::Check::Surface::Template_Check::Fn(),
+	));
+
+	Out.push(crate::Gate::Outcome::Struct::New(
+		"ProfileMatrixCheck",
+		crate::Gate::Check::Surface::Profile_Matrix_Check::Fn(),
 	));
 
 	Out

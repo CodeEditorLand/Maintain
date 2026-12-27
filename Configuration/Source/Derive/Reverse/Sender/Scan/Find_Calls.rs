@@ -41,17 +41,19 @@ pub(crate) fn Fn(Text:&str, Pattern:&Regex) -> Vec<Call> {
 		let mut Cursor = Open;
 
 		while Cursor < Text.len() {
-			let Char = Text[Cursor..].chars().next().unwrap();
-
-			let Length = Char.len_utf8();
+			let Some((Char, Length)) = Hosted::Text::Next_Char::Fn(Text, Cursor)
+			else {
+				break;
+			};
 
 			if In_String {
 				if Char == '\\' {
 					Cursor += Length;
 
-					if Cursor < Text.len() {
-						Cursor +=
-							Text[Cursor..].chars().next().unwrap().len_utf8();
+					if let Some((_, Width)) =
+						Hosted::Text::Next_Char::Fn(Text, Cursor)
+					{
+						Cursor += Width;
 					}
 
 					continue;

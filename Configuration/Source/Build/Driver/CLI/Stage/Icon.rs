@@ -7,7 +7,18 @@ pub(crate) fn Fn(
 
 	Environment:&std::collections::HashMap<String, String>,
 ) -> Type<Option<crate::Icon::Set::Struct>> {
-	let Variant = crate::Icon::Variant::Enum::Of_Environment(Environment);
+	let Variant = match Environment.get("IconVariant") {
+		Some(_) => crate::Icon::Variant::Enum::Of_Environment(Environment),
+
+		None => {
+			Environment
+				.get("LandBundleProfile")
+				.and_then(|Name| crate::Icon::Variant::Enum::Of_Profile(Name))
+				.unwrap_or_else(|| {
+					crate::Icon::Variant::Enum::Of_Environment(Environment)
+				})
+		},
+	};
 
 	let Prefix = format!("Target/Icon/{}", Variant.Key());
 
