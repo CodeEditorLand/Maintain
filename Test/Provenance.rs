@@ -224,11 +224,11 @@ fn DigestsAreRealSHA256() {
 
 	Write(&Root.join("One.txt"), "hello");
 
-	let (Sha, Bytes) =
+	let (SHA, Bytes) =
 		Provenance::Digest::File(&Root.join("One.txt")).expect("file digest");
 
 	assert_eq!(
-		Sha,
+		SHA,
 		"2cf24dba5fb0a30e26e83b2ac5b9e29e1b161e5c1fa7425e73043362938b9824"
 	);
 

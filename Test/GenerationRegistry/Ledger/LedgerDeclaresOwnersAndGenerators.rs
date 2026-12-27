@@ -108,7 +108,7 @@ fn Fn() {
 		assert!(
 			matches!(
 				Row.Renderer.as_str(),
-				"tsrs" | "Template" | "Quote" | "Serde" | "Json" | "Raw"
+				"tsrs" | "Template" | "Quote" | "Serde" | "JSON" | "Raw"
 			),
 			"{} has unknown renderer {}",
 			Row.ID,

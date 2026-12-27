@@ -116,7 +116,7 @@ pub fn Fn(LandRoot:&Path) -> Result<(), String> {
 
 		if !matches!(
 			Row.Renderer.as_str(),
-			"tsrs" | "Template" | "Quote" | "Serde" | "Json" | "Raw"
+			"tsrs" | "Template" | "Quote" | "Serde" | "JSON" | "Raw"
 		) {
 			return Err(format!(
 				"generation row `{}` has unknown Renderer `{}`",

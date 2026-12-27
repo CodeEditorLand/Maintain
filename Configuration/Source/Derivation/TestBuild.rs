@@ -988,12 +988,12 @@ fn Check_Applicability(
 												!Path.trim().is_empty()
 											});
 
-										let Sha_Ok = Fixture
+										let SHA_Ok = Fixture
 											.get("sha256")
 											.and_then(serde_json::Value::as_str)
-											.is_some_and(|Sha| {
-												Sha.len() == 64
-													&& Sha.chars().all(|Each| {
+											.is_some_and(|SHA| {
+												SHA.len() == 64
+													&& SHA.chars().all(|Each| {
 														Each.is_ascii_hexdigit()
 															&& !Each
 																.is_ascii_uppercase(
@@ -1001,7 +1001,7 @@ fn Check_Applicability(
 													})
 											});
 
-										Path_Ok && Sha_Ok
+										Path_Ok && SHA_Ok
 									});
 
 								if !Valid {

@@ -51,7 +51,7 @@
 			"Outputs": [
 				"Element/Sky/Public/product.json"
 			],
-			"Renderer": "Json",
+			"Renderer": "JSON",
 			"Effect": "Merge the resolved Product* variables into product.json when the bytes differ",
 			"Gate": "CodegenCheck"
 		},
@@ -597,7 +597,7 @@
 				"Element/Mountain/tauri.conf.json",
 				"Element/Sky/Target/Static/Application"
 			],
-			"Renderer": "Json",
+			"Renderer": "JSON",
 			"Effect": "Mutate the Tauri configuration for the active tier scheme and materialize the static application tree",
 			"Gate": "MountainSourceGeneratedCheck"
 		},
@@ -631,7 +631,7 @@
 			"Outputs": [
 				"Element/Maintain/Model/ImplementationState.json"
 			],
-			"Renderer": "Json",
+			"Renderer": "JSON",
 			"Effect": "Write the static implementation-state snapshot through Tabular::JSON::Tabbed and Eliminate::Emit::Write",
 			"Gate": "ImplementationStateCheck"
 		},
@@ -809,7 +809,7 @@
 			"Outputs": [
 				"Element/Exchange/Configuration/Generated/Generation.json"
 			],
-			"Renderer": "Json",
+			"Renderer": "JSON",
 			"Effect": "Derive the cross-Element generation catalog from the Maintain registry and the Exchange scan and write Generation.json",
 			"Gate": "ExchangeTest"
 		},

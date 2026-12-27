@@ -70,11 +70,11 @@ struct Spec {
 	Outputs:Vec<String>,
 }
 
-fn Show(Sha:&str) -> &str {
-	match Sha.is_empty() {
+fn Show(SHA:&str) -> &str {
+	match SHA.is_empty() {
 		true => "-",
 
-		false => Sha,
+		false => SHA,
 	}
 }
 

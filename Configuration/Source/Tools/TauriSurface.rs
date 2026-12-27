@@ -266,7 +266,7 @@ pub struct CapabilityPolicy {
 pub struct RemotePolicy {
 	/// Loopback URL patterns.
 	#[serde(default, rename = "urls")]
-	pub Urls:Vec<String>,
+	pub URLs:Vec<String>,
 }
 
 /// The parsed `TauriSecurity.json` descriptor.
@@ -286,7 +286,7 @@ pub struct Descriptor {
 
 	/// The static MIME table source path override.
 	#[serde(default, rename = "mimeTable")]
-	pub Mime_Table:Option<String>,
+	pub MIME_Table:Option<String>,
 }
 
 /// One generated capability document.
@@ -424,7 +424,7 @@ pub struct PermissionValidation {
 
 /// One static extension -> media-type row.
 #[derive(Debug, Clone, PartialEq, Eq)]
-pub struct MimeRow {
+pub struct MIMERow {
 	/// Extension without the dot.
 	pub Extension:String,
 
@@ -557,7 +557,7 @@ pub struct Validation {
 	pub RequiredWebviewPermissions:Vec<String>,
 
 	/// Static MIME row count.
-	pub MimeRows:usize,
+	pub MIMERows:usize,
 
 	/// Number of resolved profiles in the per-profile projection.
 	pub ProfileCount:usize,
@@ -602,7 +602,7 @@ pub fn Check(Root:&std::path::Path) -> crate::Validate::Report::Report {
 		"",
 	);
 
-	Report.Info(&format!("static MIME rows: {}", Validated.MimeRows), "");
+	Report.Info(&format!("static MIME rows: {}", Validated.MIMERows), "");
 
 	Report.Info(
 		&format!(
@@ -753,7 +753,7 @@ fn Verify(Root:&std::path::Path) -> i32 {
 		}
 	);
 
-	println!("  static MIME rows: {}", Validated.MimeRows);
+	println!("  static MIME rows: {}", Validated.MIMERows);
 
 	println!(
 		"  profile security projections: {} profiles, {} distinct surfaces",
@@ -1830,14 +1830,14 @@ pub fn ValidateCsp(
 /// # Errors
 ///
 /// Returns a message when the `ROWS` declaration cannot be located or parsed.
-pub fn ParseMimeRows(Source:&str) -> Result<Vec<MimeRow>, String> {
+pub fn ParseMIMERows(Source:&str) -> Result<Vec<MIMERow>, String> {
 	if let Ok(File) = syn::parse_file(Source) {
 		for Item in File.items {
 			if let syn::Item::Const(Constant) = Item {
 				if Constant.ident == "ROWS" {
 					let mut Rows = Vec::new();
 
-					if ExtractMimeExpr(&Constant.expr, &mut Rows) {
+					if ExtractMIMEExpr(&Constant.expr, &mut Rows) {
 						return Ok(Rows);
 					}
 				}
@@ -1860,7 +1860,7 @@ pub fn ParseMimeRows(Source:&str) -> Result<Vec<MimeRow>, String> {
 	Ok(Pair
 		.captures_iter(&Capture[1])
 		.map(|Each| {
-			MimeRow {
+			MIMERow {
 				Extension:Each[1].to_string(),
 
 				MediaType:Each[2].to_string(),
@@ -1870,10 +1870,10 @@ pub fn ParseMimeRows(Source:&str) -> Result<Vec<MimeRow>, String> {
 }
 
 /// Extract `("ext", "type")` rows from the `ROWS` expression.
-fn ExtractMimeExpr(Expr:&syn::Expr, Rows:&mut Vec<MimeRow>) -> bool {
+fn ExtractMIMEExpr(Expr:&syn::Expr, Rows:&mut Vec<MIMERow>) -> bool {
 	match Expr {
 		syn::Expr::Reference(Reference) => {
-			ExtractMimeExpr(&Reference.expr, Rows)
+			ExtractMIMEExpr(&Reference.expr, Rows)
 		},
 
 		syn::Expr::Array(Array) => {
@@ -1900,7 +1900,7 @@ fn ExtractMimeExpr(Expr:&syn::Expr, Rows:&mut Vec<MimeRow>) -> bool {
 					return false;
 				};
 
-				Rows.push(MimeRow {
+				Rows.push(MIMERow {
 					Extension:Extension.value(),
 
 					MediaType:MediaType.value(),
@@ -1915,7 +1915,7 @@ fn ExtractMimeExpr(Expr:&syn::Expr, Rows:&mut Vec<MimeRow>) -> bool {
 }
 
 /// Validate the static MIME table: unique, ASCII-sorted, canonical rows.
-pub fn ValidateMimeRows(Rows:&[MimeRow]) -> Vec<String> {
+pub fn ValidateMIMERows(Rows:&[MIMERow]) -> Vec<String> {
 	let mut Errors = Vec::new();
 
 	let mut Seen = std::collections::BTreeSet::new();
@@ -1969,13 +1969,13 @@ pub fn ValidateMimeRows(Rows:&[MimeRow]) -> Vec<String> {
 	Errors
 }
 
-/// Whether `Url` is a loopback http(s) pattern.
-fn IsLoopbackPattern(Url:&str) -> bool {
+/// Whether `URL` is a loopback http(s) pattern.
+fn IsLoopbackPattern(URL:&str) -> bool {
 	let Pattern =
 		regex::Regex::new(r"^(https?)://([^/:]+)(?::(?:\*|\d+))?(?:/.*)?$")
 			.expect("loopback regex is valid");
 
-	match Pattern.captures(Url) {
+	match Pattern.captures(URL) {
 		Some(Capture) => LOOPBACK_HOSTS.contains(&&Capture[2]),
 
 		None => false,
@@ -2260,14 +2260,14 @@ pub fn ValidateRepository(Root:&std::path::Path) -> Validation {
 			));
 		}
 
-		if let Some(Urls) =
+		if let Some(URLs) =
 			Actual.pointer("/remote/urls").and_then(|Each| Each.as_array())
 		{
-			for Url in Urls {
-				if let Some(Url) = Url.as_str() {
-					if !IsLoopbackPattern(Url) {
+			for URL in URLs {
+				if let Some(URL) = URL.as_str() {
+					if !IsLoopbackPattern(URL) {
 						Result.Errors.push(format!(
-							"{RelativePath}: remote URL \"{Url}\" is not a loopback http(s) pattern"
+							"{RelativePath}: remote URL \"{URL}\" is not a loopback http(s) pattern"
 						));
 					}
 				}
@@ -2558,15 +2558,15 @@ pub fn ValidateRepository(Root:&std::path::Path) -> Validation {
 					));
 				}
 
-				if let Some(Urls) = Value
+				if let Some(URLs) = Value
 					.pointer("/remote/urls")
 					.and_then(|Each| Each.as_array())
 				{
-					for Url in Urls {
-						if let Some(Url) = Url.as_str() {
-							if !IsLoopbackPattern(Url) {
+					for URL in URLs {
+						if let Some(URL) = URL.as_str() {
+							if !IsLoopbackPattern(URL) {
 								Result.Errors.push(format!(
-									"{Label}: remote URL \"{Url}\" is not a loopback http(s) pattern"
+									"{Label}: remote URL \"{URL}\" is not a loopback http(s) pattern"
 								));
 							}
 						}
@@ -2822,33 +2822,33 @@ pub fn ValidateRepository(Root:&std::path::Path) -> Validation {
 	}
 
 	// --- Static MIME table ---
-	let MimeRelative = Rendered
+	let MIMERelative = Rendered
 		.Descriptor
-		.Mime_Table
+		.MIME_Table
 		.clone()
 		.unwrap_or_else(|| DEFAULT_MIME_TABLE.to_string());
 
-	match std::fs::read_to_string(Root.join(&MimeRelative)) {
+	match std::fs::read_to_string(Root.join(&MIMERelative)) {
 		Ok(Source) => {
-			match ParseMimeRows(&Source) {
+			match ParseMIMERows(&Source) {
 				Ok(Rows) => {
-					for Message in ValidateMimeRows(&Rows) {
+					for Message in ValidateMIMERows(&Rows) {
 						Result
 							.Errors
-							.push(format!("{MimeRelative}: {Message}"));
+							.push(format!("{MIMERelative}: {Message}"));
 					}
 
-					Result.MimeRows = Rows.len();
+					Result.MIMERows = Rows.len();
 				},
 
 				Err(Cause) => {
-					Result.Errors.push(format!("{MimeRelative}: {Cause}"));
+					Result.Errors.push(format!("{MIMERelative}: {Cause}"));
 				},
 			}
 		},
 
 		Err(Cause) => {
-			Result.Errors.push(format!("{MimeRelative}: {Cause}"));
+			Result.Errors.push(format!("{MIMERelative}: {Cause}"));
 		},
 	}
 
@@ -3770,7 +3770,7 @@ pub struct SurfaceManifest {
 	pub Profiles:Vec<ProfileManifestRow>,
 
 	/// Number of static MIME rows.
-	pub MimeRows:usize,
+	pub MIMERows:usize,
 
 	/// Every generated artefact with its digest and size.
 	pub Artifacts:Vec<ManifestArtifact>,
@@ -3804,15 +3804,15 @@ pub fn ManifestFrom(
 		.map(|Object| Object.keys().cloned().collect::<Vec<_>>())
 		.unwrap_or_default();
 
-	let MimeRelative = Rendered
+	let MIMERelative = Rendered
 		.Descriptor
-		.Mime_Table
+		.MIME_Table
 		.clone()
 		.unwrap_or_else(|| DEFAULT_MIME_TABLE.to_string());
 
-	let MimeRows = std::fs::read_to_string(Root.join(&MimeRelative))
+	let MIMERows = std::fs::read_to_string(Root.join(&MIMERelative))
 		.ok()
-		.and_then(|Source| ParseMimeRows(&Source).ok())
+		.and_then(|Source| ParseMIMERows(&Source).ok())
 		.map(|Rows| Rows.len())
 		.unwrap_or(0);
 
@@ -3895,7 +3895,7 @@ pub fn ManifestFrom(
 
 		Profiles,
 
-		MimeRows,
+		MIMERows,
 
 		Artifacts,
 	})
@@ -3933,8 +3933,8 @@ fn Input_Roots(Root:&std::path::Path) -> Result<Vec<String>, String> {
 	let Descriptor:Descriptor = serde_json::from_str(&Text)
 		.map_err(|Cause| format!("{DESCRIPTOR}: invalid JSON ({Cause})"))?;
 
-	let MimeRelative = Descriptor
-		.Mime_Table
+	let MIMERelative = Descriptor
+		.MIME_Table
 		.clone()
 		.unwrap_or_else(|| DEFAULT_MIME_TABLE.to_string());
 
@@ -3946,7 +3946,7 @@ fn Input_Roots(Root:&std::path::Path) -> Result<Vec<String>, String> {
 		DEFAULT_MIME_TABLE.to_string(),
 		TAURI_CONFIG_FACT.to_string(),
 		MOUNTAIN_SOURCE.to_string(),
-		MimeRelative,
+		MIMERelative,
 	];
 
 	for ProfileInput in PROFILE_INPUT_ROOTS {
@@ -4037,12 +4037,12 @@ pub fn Input_Rows(
 				Rows.push(Row);
 			}
 		} else if At.is_dir() {
-			if let Ok((Sha, Bytes)) = crate::Provenance::Digest::Directory(&At)
+			if let Ok((SHA, Bytes)) = crate::Provenance::Digest::Directory(&At)
 			{
 				Rows.push(Hosted::Certificate::DigestRow {
 					Path:Relative,
 					Kind:String::from("Directory"),
-					SHA256:Sha,
+					SHA256:SHA,
 					Bytes,
 					Policy:String::new(),
 				});

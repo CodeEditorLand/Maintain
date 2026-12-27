@@ -476,7 +476,7 @@ pub enum Enum {
 		Check:bool,
 
 		/// Print the machine-readable report.
-		#[arg(long = "Json", alias = "json")]
+		#[arg(long = "JSON", alias = "json")]
 		JSON:bool,
 
 		/// Print one profile's decision (tiers/defines/dead branches).
@@ -534,7 +534,7 @@ pub enum Enum {
 		Check:bool,
 
 		/// Print the machine-readable report.
-		#[arg(long = "Json", alias = "json")]
+		#[arg(long = "JSON", alias = "json")]
 		JSON:bool,
 	},
 
@@ -1065,7 +1065,7 @@ pub enum Enum {
 	#[command(name = "ServiceGraph")]
 	ServiceGraph {
 		/// Print the machine-readable report instead of text.
-		#[arg(long = "Json", alias = "json")]
+		#[arg(long = "JSON", alias = "json")]
 		JSON:bool,
 
 		/// Also write the JSON report to this file.
@@ -1134,7 +1134,7 @@ pub enum Enum {
 		Budget:Option<String>,
 
 		/// Print one machine-readable JSON report (`land.maintain-clean/v1`).
-		#[arg(long = "Json", aliases = ["json", "JSON"])]
+		#[arg(long = "JSON", aliases = ["json"])]
 		JSON:bool,
 	},
 
@@ -1150,7 +1150,7 @@ pub enum Enum {
 		Strict:bool,
 
 		/// Print the machine-readable report.
-		#[arg(long = "Json", alias = "json")]
+		#[arg(long = "JSON", alias = "json")]
 		JSON:bool,
 
 		/// Print only the final summary.

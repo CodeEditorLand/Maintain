@@ -285,7 +285,7 @@ fn Digest_Source(Root:&Path, Relative:&str) -> Result<String, String> {
 	let Path = Join(Root, Relative);
 
 	match Hosted::Derivation::Incremental::File_Digest_IO(&Path) {
-		Ok((Sha, _)) => Ok(Sha),
+		Ok((SHA, _)) => Ok(SHA),
 
 		Err(_) => {
 			let Text = ReadText(Root, Relative)?;

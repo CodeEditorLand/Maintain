@@ -72,7 +72,7 @@ fn Ts_Value<T:serde::Serialize>(Value:&T) -> String {
 	serde_json::to_string(Value).unwrap_or_else(|_| String::from("null"))
 }
 
-fn Sha(Text:&str) -> String { Hosted::Digest::Bytes::Fn(Text.as_bytes()) }
+fn SHA(Text:&str) -> String { Hosted::Digest::Bytes::Fn(Text.as_bytes()) }
 
 fn Const_Name(ID:&str, Used:&mut BTreeSet<String>) -> String {
 	let mut Out = String::new();

@@ -132,12 +132,12 @@ fn Rows(Files:&[(String, PathBuf)]) -> Result<(String, u64), String> {
 
 	let mut Total:u64 = 0;
 
-	for ((Relative, _), (Sha, Bytes)) in Files.iter().zip(Digests) {
+	for ((Relative, _), (SHA, Bytes)) in Files.iter().zip(Digests) {
 		Buffer.extend_from_slice(Relative.as_bytes());
 
 		Buffer.push(0);
 
-		Buffer.extend_from_slice(Sha.as_bytes());
+		Buffer.extend_from_slice(SHA.as_bytes());
 
 		Buffer.push(b'\n');
 
@@ -246,11 +246,11 @@ pub fn Input(Root:&Path, Declared:&str) -> super::Model::Digest_Row::Struct {
 	let Full = Root.join(Path);
 
 	if Full.is_file() {
-		if let Ok((Sha, Bytes)) = File(&Full) {
+		if let Ok((SHA, Bytes)) = File(&Full) {
 			return super::Model::Digest_Row::Struct {
 				Path:Path.to_string(),
 				Kind:String::from("File"),
-				SHA256:Sha,
+				SHA256:SHA,
 				Bytes,
 				Policy:String::new(),
 			};
@@ -258,11 +258,11 @@ pub fn Input(Root:&Path, Declared:&str) -> super::Model::Digest_Row::Struct {
 	}
 
 	if Full.is_dir() {
-		if let Ok((Sha, Bytes)) = Directory(&Full) {
+		if let Ok((SHA, Bytes)) = Directory(&Full) {
 			return super::Model::Digest_Row::Struct {
 				Path:Path.to_string(),
 				Kind:String::from("Directory"),
-				SHA256:Sha,
+				SHA256:SHA,
 				Bytes,
 				Policy:String::new(),
 			};
@@ -270,11 +270,11 @@ pub fn Input(Root:&Path, Declared:&str) -> super::Model::Digest_Row::Struct {
 	}
 
 	if Has_Glob {
-		if let Ok((Sha, Bytes)) = Glob(Root, Path) {
+		if let Ok((SHA, Bytes)) = Glob(Root, Path) {
 			return super::Model::Digest_Row::Struct {
 				Path:Path.to_string(),
 				Kind:String::from("Glob"),
-				SHA256:Sha,
+				SHA256:SHA,
 				Bytes,
 				Policy:String::new(),
 			};
@@ -304,23 +304,23 @@ pub fn Output(Root:&Path, Declared:&str) -> super::Model::Digest_Row::Struct {
 
 	let Full = Root.join(Path);
 
-	let (Kind, Sha, Bytes) = if Full.is_file() {
+	let (Kind, SHA, Bytes) = if Full.is_file() {
 		match File(&Full) {
-			Ok((Sha, Bytes)) => {
+			Ok((SHA, Bytes)) => {
 				let Kind = match Section {
 					true => "Section",
 
 					false => "File",
 				};
 
-				(Kind, Sha, Bytes)
+				(Kind, SHA, Bytes)
 			},
 
 			Err(_) => ("Missing", String::new(), 0),
 		}
 	} else if Full.is_dir() {
 		match Directory(&Full) {
-			Ok((Sha, Bytes)) => ("Directory", Sha, Bytes),
+			Ok((SHA, Bytes)) => ("Directory", SHA, Bytes),
 
 			Err(_) => ("Missing", String::new(), 0),
 		}
@@ -331,7 +331,7 @@ pub fn Output(Root:&Path, Declared:&str) -> super::Model::Digest_Row::Struct {
 	super::Model::Digest_Row::Struct {
 		Path:Declared.to_string(),
 		Kind:Kind.to_string(),
-		SHA256:Sha,
+		SHA256:SHA,
 		Bytes,
 		Policy:Policy.to_string(),
 	}

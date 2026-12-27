@@ -957,7 +957,7 @@ fn Derive_Table(
 
 			Target:Source.Target.clone(),
 
-			Result:String::from("Json"),
+			Result:String::from("JSON"),
 
 			Result_Layout:Source.Result_Layout.clone(),
 

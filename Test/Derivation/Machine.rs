@@ -1109,7 +1109,7 @@ fn Reactor_Descriptors_Derive_Canonical_Metadata_And_All_Checks_Pass() {
 	assert_eq!(Commands.Capability, "commands.execute");
 	assert_eq!(Commands.Feature_Gate, "ReactorDomainCommands");
 	assert_eq!(Commands.Fallback, "Legacy");
-	assert_eq!(Commands.Result, "Json");
+	assert_eq!(Commands.Result, "JSON");
 	assert_eq!(Commands.Cancel, "None");
 	assert_eq!(Commands.Context, "Runtime");
 	assert_eq!(Commands.Contract, "Request");

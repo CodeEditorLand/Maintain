@@ -13,7 +13,7 @@ use super::{
 	IndexTauriCommands,
 	LoadPermissionCatalog,
 	ParseGenerateHandler,
-	ParseMimeRows,
+	ParseMIMERows,
 	ParsePermissionReference,
 	ParsePermissionsTOML,
 	PermissionCatalog,
@@ -23,7 +23,7 @@ use super::{
 	ScanWebviewSource,
 	ValidateCapabilityPermissions,
 	ValidateCsp,
-	ValidateMimeRows,
+	ValidateMIMERows,
 	ValidateRepository,
 };
 
@@ -285,7 +285,7 @@ fn BuildCapabilityMergesRequiredAndAppPermissionsInSortedOrder() {
 		Windows:vec!["*".to_string()],
 
 		Remote:Some(super::RemotePolicy {
-			Urls:vec!["http://localhost:*".to_string()],
+			URLs:vec!["http://localhost:*".to_string()],
 		}),
 
 		App_Permissions:vec!["default".to_string()],
@@ -388,50 +388,50 @@ fn ValidateCspRejectsUnknownDirectivesAndMalformedSources() {
 }
 
 #[test]
-fn ValidateMimeRowsRequiresUniqueSortedCanonicalRows() {
+fn ValidateMIMERowsRequiresUniqueSortedCanonicalRows() {
 	let Valid = vec![
-		super::MimeRow {
+		super::MIMERow {
 			Extension:"css".to_string(),
 
 			MediaType:"text/css; charset=utf-8".to_string(),
 		},
-		super::MimeRow {
+		super::MIMERow {
 			Extension:"js".to_string(),
 
 			MediaType:"application/javascript; charset=utf-8".to_string(),
 		},
-		super::MimeRow {
+		super::MIMERow {
 			Extension:"woff2".to_string(),
 
 			MediaType:"font/woff2".to_string(),
 		},
 	];
 
-	assert!(ValidateMimeRows(&Valid).is_empty());
+	assert!(ValidateMIMERows(&Valid).is_empty());
 
 	let Swapped = vec![Valid[1].clone(), Valid[0].clone()];
 
-	assert_eq!(ValidateMimeRows(&Swapped).len(), 1);
+	assert_eq!(ValidateMIMERows(&Swapped).len(), 1);
 
 	let Duplicate = vec![
-		super::MimeRow {
+		super::MIMERow {
 			Extension:"css".to_string(),
 
 			MediaType:"text/css".to_string(),
 		},
-		super::MimeRow {
+		super::MIMERow {
 			Extension:"css".to_string(),
 
 			MediaType:"not a mime type".to_string(),
 		},
 	];
 
-	assert_eq!(ValidateMimeRows(&Duplicate).len(), 2);
+	assert_eq!(ValidateMIMERows(&Duplicate).len(), 2);
 }
 
 #[test]
-fn ParseMimeRowsReadsTheHostedMimeRowsDeclaration() {
-	let Rows = ParseMimeRows(
+fn ParseMIMERowsReadsTheHostedMIMERowsDeclaration() {
+	let Rows = ParseMIMERows(
 		"pub const ROWS:&[(&str, &str)] = &[\n\t(\"css\", \"text/css; charset=utf-8\"),\n\t(\"js\", \"application/javascript; charset=utf-8\"),\n];",
 	)
 	.expect("parse ROWS");
@@ -439,12 +439,12 @@ fn ParseMimeRowsReadsTheHostedMimeRowsDeclaration() {
 	assert_eq!(
 		Rows,
 		vec![
-			super::MimeRow {
+			super::MIMERow {
 				Extension:"css".to_string(),
 
 				MediaType:"text/css; charset=utf-8".to_string(),
 			},
-			super::MimeRow {
+			super::MIMERow {
 				Extension:"js".to_string(),
 
 				MediaType:"application/javascript; charset=utf-8".to_string(),
@@ -467,7 +467,7 @@ fn TheRepositoryTauriSecuritySurfaceIsFreshAndValid() {
 
 	assert!(Validated.RegisteredCommands > 0);
 
-	assert!(Validated.MimeRows > 0);
+	assert!(Validated.MIMERows > 0);
 
 	let Catalog = LoadPermissionCatalog(&Root);
 
@@ -595,7 +595,7 @@ fn ProfileFixturePolicy() -> CapabilityPolicy {
 		Windows:vec!["*".to_string()],
 
 		Remote:Some(super::RemotePolicy {
-			Urls:vec!["http://localhost:*".to_string()],
+			URLs:vec!["http://localhost:*".to_string()],
 		}),
 
 		App_Permissions:vec!["default".to_string()],
