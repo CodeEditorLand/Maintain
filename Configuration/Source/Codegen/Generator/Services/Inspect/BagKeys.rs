@@ -14,8 +14,19 @@
 
 /// The top-level key names of the `CelServicesProbe` bag in a `Services.d.ts`
 /// text.
-pub fn Fn(Text:&str) -> Vec<String> {
-	let Allocator = oxc_allocator::Allocator::default();
+pub fn Fn(Text:&str) -> Vec<String> { Collect(Text, true, true) }
+
+/// The top-level non-`readonly` property names of the `CelServicesProbe` bag:
+/// the declaration keys a populated accessor can assign. Method signatures are
+/// not properties and are skipped.
+pub fn Writable(Text:&str) -> Vec<String> { Collect(Text, false, false) }
+
+fn Collect(
+	Text:&str,
+	IncludeReadonly:bool,
+	IncludeMethods:bool,
+) -> Vec<String> {
+	let Allocator = Syntactic::TypeScript::Oxc::Allocator::default();
 
 	let Parsed = Syntactic::TypeScript::Parse::File::Fn(
 		&Allocator,
@@ -56,15 +67,31 @@ pub fn Fn(Text:&str) -> Vec<String> {
 
 		for Signature in &Decl.body.body {
 			let Name = match match Signature {
-				TSSignature::TSPropertySignature(Signature) => &Signature.key,
+				TSSignature::TSPropertySignature(Signature) => {
+					if !IncludeReadonly && Signature.readonly {
+						continue;
+					}
 
-				TSSignature::TSMethodSignature(Signature) => &Signature.key,
+					&Signature.key
+				},
+
+				TSSignature::TSMethodSignature(Signature) => {
+					if !IncludeMethods {
+						continue;
+					}
+
+					&Signature.key
+				},
 
 				_ => continue,
 			} {
 				PropertyKey::StaticIdentifier(ID) => ID.name.to_string(),
 
 				PropertyKey::StaticStringLiteral(Text) => {
+					Text.value.as_str().unwrap_or_default().to_string()
+				},
+
+				PropertyKey::StringLiteral(Text) => {
 					Text.value.as_str().unwrap_or_default().to_string()
 				},
 
@@ -82,7 +109,7 @@ pub fn Fn(Text:&str) -> Vec<String> {
 	Out
 }
 
-use oxc_ast::ast::{
+use Syntactic::TypeScript::Oxc::Ast::ast::{
 	Declaration as OxcDeclaration,
 	PropertyKey,
 	Statement,

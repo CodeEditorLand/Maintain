@@ -100,6 +100,24 @@ pub fn Fn(Verb:Option<Enum>) -> Type<()> {
 			Knowledge::Fn(Ingest, Store, Show)
 		},
 
+		Some(Enum::KnowledgeDce {
+			Root,
+			Check,
+			Json,
+			Profile,
+			Variant,
+			NoServices,
+			Out,
+		}) => {
+			KnowledgeDce::Fn(
+				Root, Check, Json, Profile, Variant, NoServices, Out,
+			)
+		},
+
+		Some(Enum::Provenance { Root, Check, Json }) => {
+			Provenance::Fn(Root, Check, Json)
+		},
+
 		Some(Enum::Resolve { Facts }) => Resolve::Fn(Facts),
 
 		Some(Enum::Plan { Variant, Facts, Out, Check }) => {
@@ -260,6 +278,57 @@ pub fn Fn(Verb:Option<Enum>) -> Type<()> {
 
 		Some(Enum::Container { Operation }) => Container::Fn(Operation),
 
+		Some(Enum::FactKeys { Check }) => FactKeys::Fn(Check),
+
+		Some(Enum::Facts { Check }) => Facts::Fn(Check),
+
+		Some(Enum::ContributionGraph { Operation }) => {
+			ContributionGraph::Fn(Operation)
+		},
+
+		Some(Enum::Derivations { Operation }) => Derivations::Fn(Operation),
+
+		Some(Enum::FeatureMatrix { Check }) => FeatureMatrix::Fn(Check),
+
+		Some(Enum::ServiceGraph {
+			Json,
+			Out,
+			Disabled,
+			Sides,
+			NoWitness,
+			Root,
+		}) => ServiceGraph::Fn(Json, Out, Disabled, Sides, NoWitness, Root),
+
+		Some(Enum::Tools { Operation }) => crate::Tools::Fn(Operation),
+
+		Some(Enum::Validate {
+			Only,
+			Strict,
+			Json,
+			Quiet,
+			Update,
+			UpdateBaseline,
+			Dir,
+			MaxTotalBytes,
+			MaxFileBytes,
+			Require,
+			Production,
+		}) => {
+			crate::Validate::Command::Fn(
+				Only,
+				Strict,
+				Json,
+				Quiet,
+				Update,
+				UpdateBaseline,
+				Dir,
+				MaxTotalBytes,
+				MaxFileBytes,
+				Require,
+				Production,
+			)
+		},
+
 		Some(Enum::Legacy { Command }) => Legacy::Fn(Command),
 
 		None => Ok(()),
@@ -271,13 +340,20 @@ use crate::{
 		Run::{
 			Generate::{
 				Codegen,
+				ContributionGraph,
+				Derivations,
 				Derive,
 				Documentation,
 				Eliminate,
+				FactKeys,
+				Facts,
+				FeatureMatrix,
 				Format,
 				Icon,
 				Implementation,
+				KnowledgeDce,
 				Manual,
+				Provenance,
 				Substitute,
 				Template,
 				TypeCheck,
@@ -293,7 +369,14 @@ use crate::{
 					Material,
 					Provider,
 				},
-				Report::{Catalogue, Census, Declare, Gate, Parse},
+				Report::{
+					Catalogue,
+					Census,
+					Declare,
+					Gate,
+					Parse,
+					ServiceGraph,
+				},
 			},
 			Knowledge::{
 				Curation::{Ignore, Pages, Place, Promote, Review, Triage},

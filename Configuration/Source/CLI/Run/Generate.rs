@@ -13,7 +13,11 @@
 
 pub mod Codegen;
 
+pub mod ContributionGraph;
+
 pub mod Derive;
+
+pub mod Derivations;
 
 pub mod Documentation;
 
@@ -21,11 +25,21 @@ pub mod Eliminate;
 
 pub mod Format;
 
+pub mod FactKeys;
+
+pub mod Facts;
+
+pub mod FeatureMatrix;
+
 pub mod Icon;
 
 pub mod Implementation;
 
+pub mod KnowledgeDce;
+
 pub mod Manual;
+
+pub mod Provenance;
 
 pub mod Substitute;
 

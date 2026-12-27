@@ -21,6 +21,12 @@ pub struct Struct {
 	/// The generator rows.
 	pub Generators:Vec<crate::Gate::Generation::Model::Generation_Row::Struct>,
 
+	/// Declared artifact families that are not discovered from a generator
+	/// scan (Rust-owned tools, derivation outputs and reflected facts).
+	#[serde(default)]
+	pub Artifacts:
+		Vec<crate::Gate::Generation::Model::Generation_Artifact::Struct>,
+
 	/// Report-mode overlap findings.
 	#[serde(default)]
 	pub Findings:

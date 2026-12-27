@@ -94,6 +94,45 @@ pub fn Fn(Profiles:&[Resolved]) -> String {
 
 	Out.push_str("];\n");
 
+	for (Index, Profile) in Profiles.iter().enumerate() {
+		let Name = &Profile.Name;
+
+		for (Predicate, Message) in [
+			(
+				"Name_Reactor_Consistent",
+				"name/base/reactor/icon/ReactorBackend invariant failed",
+			),
+			(
+				"Feature_Composition_Consistent",
+				"canonical ReactorBackend + Route_Features + RestReactorBuild(Rest-kind reactor only) + DevLog feature composition failed",
+			),
+			(
+				"Route_Gates_Consistent",
+				"Route_Features disagree with Shell/Workbench/ExtensionHost/Transport gate rules",
+			),
+			(
+				"Host_Consistent",
+				"Shell/Workbench/Transport/Variant/Product/Pack/Boot host mapping failed",
+			),
+			(
+				"Tauri_Consistent",
+				"Tauri-shell profile must use Mountain or Bundled/Workbench variant and Tauri packaging",
+			),
+			(
+				"Electron_Consistent",
+				"Electron-shell profile must map to Desktop/ElectronIPC/ServerNode/Product Desktop/Variant Electron",
+			),
+			(
+				"Rest_Reactor_Consistent",
+				"Rest-kind Browser/Node -reactor profile must select RestReactorBuild exactly once",
+			),
+		] {
+			Out.push_str(&format!(
+				"const _: () = assert!(super::Invariants::{Predicate}(&Const[{Index}]), \"profile `{Name}`: {Message}\");\n"
+			));
+		}
+	}
+
 	Out
 }
 

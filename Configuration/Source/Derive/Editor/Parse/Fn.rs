@@ -40,7 +40,7 @@ pub fn Fn<Out, Visitor:Visit<Out>>(
 	Visitor.Fn(&Return.program)
 }
 
-use oxc_allocator::Allocator;
-use oxc_parser::ParserReturn;
+use Syntactic::TypeScript::Oxc::Allocator;
+use Syntactic::TypeScript::Oxc::Parser::ParserReturn;
 
 use crate::Derive::Editor::Parse::Visit::Trait as Visit;

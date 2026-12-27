@@ -34,6 +34,10 @@ pub fn Fn(Profiles:&[Resolved]) -> Result<String, String> {
 			value(format!("land-check-{}", Profile.Name)),
 		);
 
+		Pair.insert("package", value(Profile.Alias_Package.as_str()));
+
+		Pair.insert("alias_features", value(Profile.Alias_Features.join(",")));
+
 		Pair.insert("features", value(Profile.Features.join(",")));
 
 		Pair.insert("preset", value(Profile.Preset.as_str()));

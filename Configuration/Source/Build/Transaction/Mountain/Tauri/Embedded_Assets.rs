@@ -25,6 +25,11 @@
 //!      only when its bytes changed.
 //! - `MUST` skip silently when `Target/frontend` is not a directory or no
 //!   source produces any destination (a non-embedded or pre-frontend build).
+//! - `MUST` skip when the typed `KnowledgeDce` host decision
+//!   (`Build::Resolution::Host::Resolve::Host_And_Embedded_Of_Process`) is
+//!   `Tauri-Server`: that host loads the workbench from its server URL and
+//!   embeds no frontend, so a stale `Target/frontend` left by an earlier Tauri
+//!   build is neither pruned, validated nor manifested for it.
 //! - `MUST NOT` re-hash the whole tree: the 1.6 GB embedded frontend is
 //!   validated by metadata (path, kind, length), matching
 //!   `Build::Transaction::Frontend::Outputs`; only `Hot` paths are read.
@@ -46,6 +51,15 @@
 pub(crate) fn Fn(
 	Base:&std::path::Path,
 ) -> Result<(), Box<dyn std::error::Error>> {
+	// The host adapter is the typed `KnowledgeDce` machine's decision, not a
+	// hand test here: `Tauri-Server` (Product=Server) embeds nothing.
+	let (Host, _EmbeddedAssets) =
+		crate::Build::Resolution::Host::Resolve::Host_And_Embedded_Of_Process();
+
+	if Host == "Tauri-Server" {
+		return Ok(());
+	}
+
 	let Target = Base.join("Target/frontend");
 
 	if !Target.is_dir() {
@@ -153,54 +167,19 @@ pub(crate) fn Fn(
 }
 
 /// The exact destination set the current source trees produce.
+///
+/// Reads the same `Sources` plan `Materialize_Static_Application_At` copies,
+/// so a new embedded source cannot be materialized without also being pruned
+/// and validated here.
 fn Expected_Set(Base:&std::path::Path) -> std::collections::BTreeSet<String> {
-	let Sky = Base.join("../Sky/Target");
-
-	let Rest = Base.join("../Rest/Target/Microsoft/VSCode");
-
-	let Worker = Base.join("../Worker/Target");
-
 	let mut Expected = std::collections::BTreeSet::new();
 
-	if let Ok(Entries) = std::fs::read_dir(&Sky) {
-		for Entry in Entries.flatten() {
-			let Name = Entry.file_name().to_string_lossy().into_owned();
-
-			// `Static` is assembled from the Rest tree, never copied from Sky.
-			if Name == "Static" {
-				continue;
-			}
-
-			Add(&mut Expected, &Entry.path(), &Name);
-		}
-	}
-
-	let Pairs:[(&std::path::Path, &str); 12] = [
-		(&Rest.join("out/vs"), "Static/Application/vs"),
-		(&Rest.join("extensions"), "Static/Application/extensions"),
-		(
-			&Rest.join("extensions.manifest.json"),
-			"Static/Application/extensions.manifest.json",
-		),
-		(
-			&Rest.join("node_modules.asar"),
-			"Static/Application/node_modules.asar",
-		),
-		(&Rest.join("product.json"), "Static/Application/product.json"),
-		(&Rest.join("node_modules"), "Static/node_modules"),
-		(&Rest.join("node_modules"), "Static/node_modules.asar"),
-		(&Rest.join("extensions"), "Static/extensions"),
-		(
-			&Rest.join("extensions.manifest.json"),
-			"Static/extensions.manifest.json",
-		),
-		(&Worker.join("Worker.js"), "Worker.js"),
-		(&Worker.join("Worker"), "Worker"),
-		(&Worker.join("Telemetry"), "Telemetry"),
-	];
-
-	for (Source, Prefix) in Pairs {
-		Add(&mut Expected, Source, Prefix);
+	for (Source, Prefix) in
+		crate::Build::Transaction::Mountain::Tauri::Materialize_Static_Application_At::Sources(
+			Base,
+		)
+	{
+		Add(&mut Expected, &Source, &Prefix);
 	}
 
 	Expected

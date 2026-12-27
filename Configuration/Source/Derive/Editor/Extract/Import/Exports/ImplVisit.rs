@@ -204,7 +204,7 @@ fn Push(Out:&mut Export, Name:&str) {
 	}
 }
 
-use oxc_ast::ast;
+use Syntactic::TypeScript::Oxc::Ast::ast;
 
 use crate::Derive::Editor::Extract::Import::{
 	Export::Struct as Export,

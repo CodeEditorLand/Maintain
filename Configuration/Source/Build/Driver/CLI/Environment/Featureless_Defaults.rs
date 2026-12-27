@@ -17,9 +17,9 @@ pub(crate) fn Fn(
 		return;
 	}
 
-	let Production = crate::Configuration::Profile::Kind::Is_Release(
+	let Production = crate::Build::Resolution::Profile_Descriptor::Is_Release(
 		Profile,
-		Environment.get("NODE_ENV").map(String::as_str),
+		Environment,
 	);
 
 	let Defaults:[(&str, &str); 4] = [

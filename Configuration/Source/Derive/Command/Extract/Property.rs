@@ -46,7 +46,7 @@ pub(crate) fn Fn<'a>(
 	None
 }
 
-use oxc_ast::ast;
+use Syntactic::TypeScript::Oxc::Ast::ast;
 
 use crate::Derive::Command::Extract::{
 	Ident::Fn as Ident,

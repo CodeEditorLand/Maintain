@@ -860,7 +860,7 @@ impl crate::Derive::Editor::Parse::Visit::Trait<Found> for Struct<'_> {
 }
 
 use bbtree::unsync::{BBTreeMap, BBTreeSet};
-use oxc_ast::ast;
+use Syntactic::TypeScript::Oxc::Ast::ast;
 
 use crate::Derive::Editor::{
 	Extract::{

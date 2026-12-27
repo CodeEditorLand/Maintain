@@ -70,7 +70,7 @@ pub(crate) fn Fn(Each:&ast::VariableDeclarator<'_>) -> Option<Service> {
 	})
 }
 
-use oxc_ast::ast;
+use Syntactic::TypeScript::Oxc::Ast::ast;
 
 use crate::Derive::Editor::{
 	Lower,

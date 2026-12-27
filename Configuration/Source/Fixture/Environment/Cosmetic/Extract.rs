@@ -23,7 +23,7 @@ pub fn Fn(Text:&str) -> Vec<(String, Option<u32>)> {
 	let mut Collector =
 		Command_Collector { Text, Rows:Vec::new(), Consts:BBTreeMap::new() };
 
-	Collector.visit_program(&Parsed.program);
+	Syntactic::TypeScript::Traverse::Fn(&Parsed.program, &mut Collector);
 
 	let mut Rows = Collector.Rows;
 
@@ -33,8 +33,8 @@ pub fn Fn(Text:&str) -> Vec<(String, Option<u32>)> {
 }
 
 use bbtree::unsync::BBTreeMap;
-use oxc_allocator::Allocator;
-use oxc_ast_visit::Visit;
-use oxc_span::SourceType;
+use Syntactic::TypeScript::Oxc::Allocator;
+use Syntactic::TypeScript::Traverse::Visit;
+use Syntactic::TypeScript::Oxc::SourceType;
 
 use super::Command_Collector::Struct as Command_Collector;

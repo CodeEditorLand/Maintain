@@ -66,11 +66,19 @@ pub mod Codegen;
 
 pub mod Configuration;
 
+pub mod ContributionGraph;
+
 pub mod Debug;
 
 pub mod Derive;
 
+pub mod Derivation;
+
 pub mod Documentation;
+
+pub mod FeatureMatrix;
+
+pub mod Facts;
 
 pub mod Fixture;
 
@@ -84,6 +92,8 @@ pub mod Inventory;
 
 pub mod Knowledge;
 
+pub mod KnowledgeDce;
+
 pub mod Manifest;
 
 pub mod Manual;
@@ -95,6 +105,8 @@ pub mod Oracle;
 pub mod Plan;
 
 pub mod Policy;
+
+pub mod Provenance;
 
 #[cfg(feature = "Query")]
 pub mod Query;
@@ -115,7 +127,11 @@ pub mod Runtime;
 
 pub mod Script;
 
+pub mod ServiceGraph;
+
 pub mod Template;
+
+pub mod Tools;
 
 pub mod TypeCheck;
 
@@ -124,6 +140,8 @@ pub mod Test;
 pub mod Transfer;
 
 pub mod Update;
+
+pub mod Validate;
 
 pub mod Verify;
 

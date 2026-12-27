@@ -230,7 +230,9 @@ pub enum Enum {
 		#[arg(long = "Flavor", alias = "flavor")]
 		Flavor:Option<String>,
 
-		/// The profile used while resolving the variant.
+		/// The generated profile whose descriptor supplies the icon when no
+		/// `--Variant`/`--Flavor` is given, and the release environment while
+		/// resolving an explicit variant.
 		#[arg(long = "Profile", alias = "profile")]
 		Profile:Option<String>,
 
@@ -460,6 +462,80 @@ pub enum Enum {
 		/// Show what the store holds.
 		#[arg(long = "Show", alias = "show")]
 		Show:bool,
+	},
+
+	/// Generate, check or query the knowledge-driven DCE plan.
+	#[command(name = "KnowledgeDce")]
+	KnowledgeDce {
+		/// Land root (default: repository root).
+		#[arg(long = "Root", alias = "root")]
+		Root:Option<std::path::PathBuf>,
+
+		/// Verify freshness without writing anything.
+		#[arg(long = "Check", alias = "check")]
+		Check:bool,
+
+		/// Print the machine-readable report.
+		#[arg(long = "Json", alias = "json")]
+		Json:bool,
+
+		/// Print one profile's decision (tiers/defines/dead branches).
+		#[arg(long = "Profile", alias = "profile")]
+		Profile:Option<String>,
+
+		/// Print one variant's decision (`<profile>+<Overlay>`).
+		#[arg(long = "Variant", alias = "variant")]
+		Variant:Option<String>,
+
+		/// Skip the static DI service graph stage.
+		#[arg(long = "NoServices", alias = "noservices")]
+		NoServices:bool,
+
+		/// Also write the plan JSON to this file.
+		#[arg(long = "Out", alias = "out")]
+		Out:Option<std::path::PathBuf>,
+	},
+
+	/// Derive, emit or check the feature x capability x knowledge matrix.
+	#[command(name = "FeatureMatrix")]
+	FeatureMatrix {
+		/// Verify the committed matrix artifacts are fresh; write nothing.
+		#[arg(long = "Check", alias = "check")]
+		Check:bool,
+	},
+
+	/// Derive, emit or check the VS Code contribution graph projections.
+	#[command(name = "ContributionGraph")]
+	ContributionGraph {
+		/// `Emit` writes the projections; `Check` verifies without writing.
+		#[command(subcommand)]
+		Operation:
+			Option<crate::CLI::Run::Generate::ContributionGraph::Verb::Enum>,
+	},
+
+	/// List, emit or check every domain registered in the derivation catalog.
+	#[command(name = "Derivations")]
+	Derivations {
+		/// `List` (default) prints the registry; `Emit` writes artifacts
+		/// write-if-changed; `Check` reports stale or missing artifacts.
+		#[command(subcommand)]
+		Operation:Option<crate::CLI::Run::Generate::Derivations::Verb::Enum>,
+	},
+
+	/// Write or verify the generated-artifact provenance manifest.
+	#[command(name = "Provenance")]
+	Provenance {
+		/// Land root (default: repository root).
+		#[arg(long = "Root", alias = "root")]
+		Root:Option<std::path::PathBuf>,
+
+		/// Verify provenance metadata, headers and digests without writing.
+		#[arg(long = "Check", alias = "check")]
+		Check:bool,
+
+		/// Print the machine-readable report.
+		#[arg(long = "Json", alias = "json")]
+		Json:bool,
 	},
 
 	/// Apply the declared build placements whose regime is active.
@@ -925,6 +1001,108 @@ pub enum Enum {
 		/// The stack operation to run.
 		#[arg(value_enum)]
 		Operation:crate::Container::Verb::Enum,
+	},
+
+	/// Derive or check the fact-derived key tables.
+	#[command(name = "FactKeys")]
+	FactKeys {
+		/// Fail when the committed key artifacts differ; write nothing.
+		#[arg(long = "Check", alias = "check")]
+		Check:bool,
+	},
+
+	/// Regenerate or check the generated Rest fact tables before derivations.
+	#[command(name = "Facts")]
+	Facts {
+		/// Fail when the committed fact tree is stale; write nothing.
+		#[arg(long = "Check", alias = "check")]
+		Check:bool,
+	},
+
+	/// Print the static service graph, or validate it.
+	#[command(name = "ServiceGraph")]
+	ServiceGraph {
+		/// Print the machine-readable report instead of text.
+		#[arg(long = "Json", alias = "json")]
+		Json:bool,
+
+		/// Also write the JSON report to this file.
+		#[arg(long = "Out", alias = "out")]
+		Out:Option<std::path::PathBuf>,
+
+		/// Comma-separated disabled modules; print the impact of disabling
+		/// them.
+		#[arg(long = "Disabled", alias = "disabled", value_delimiter = ',')]
+		Disabled:Vec<String>,
+
+		/// Comma-separated reachable sides (browser, node, both); include the
+		/// per-profile prune candidates view.
+		#[arg(long = "Sides", alias = "sides", value_delimiter = ',')]
+		Sides:Vec<String>,
+
+		/// Skip the `Disable::Witness` impact warnings.
+		#[arg(long = "NoWitness", aliases = ["nowitness", "no-witness"])]
+		NoWitness:bool,
+
+		/// The Land root to inspect; defaults to the repository root.
+		#[arg(long = "Root", alias = "root")]
+		Root:Option<std::path::PathBuf>,
+	},
+
+	/// Run the migrated Tauri/build/NLS tooling utilities.
+	#[command(name = "Tools")]
+	Tools {
+		/// The tool operation to run.
+		#[command(subcommand)]
+		Operation:crate::Tools::Verb,
+	},
+
+	/// Run the static validation suite over the tree.
+	#[command(name = "Validate")]
+	Validate {
+		/// Restrict the run to these validators; every validator when omitted.
+		#[arg(long = "Only", value_delimiter = ',', alias = "only")]
+		Only:Option<Vec<String>>,
+
+		/// Treat warnings as failures.
+		#[arg(long = "Strict", alias = "strict")]
+		Strict:bool,
+
+		/// Print the machine-readable report.
+		#[arg(long = "Json", alias = "json")]
+		Json:bool,
+
+		/// Print only the final summary.
+		#[arg(long = "Quiet", alias = "quiet")]
+		Quiet:bool,
+
+		/// Update golden outputs instead of comparing.
+		#[arg(long = "Update", alias = "update")]
+		Update:bool,
+
+		/// Update the baseline instead of comparing.
+		#[arg(long = "UpdateBaseline", aliases = ["updatebaseline", "update-baseline"])]
+		UpdateBaseline:bool,
+
+		/// The directory the suite reads.
+		#[arg(long = "Dir", alias = "dir")]
+		Dir:Option<String>,
+
+		/// Maximum total bytes read by the suite.
+		#[arg(long = "MaxTotalBytes", alias = "maxtotalbytes")]
+		MaxTotalBytes:Option<String>,
+
+		/// Maximum bytes read per file.
+		#[arg(long = "MaxFileBytes", alias = "maxfilebytes")]
+		MaxFileBytes:Option<String>,
+
+		/// Require every validator to be present.
+		#[arg(long = "Require", alias = "require")]
+		Require:bool,
+
+		/// Run in production mode.
+		#[arg(long = "Production", alias = "production")]
+		Production:bool,
 	},
 
 	/// Run the environment-driven legacy build path.

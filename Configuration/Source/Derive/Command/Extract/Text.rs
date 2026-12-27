@@ -18,6 +18,6 @@ pub(crate) fn Fn<'a>(Argument:&'a ast::Argument<'a>) -> Option<&'a str> {
 	}
 }
 
-use oxc_ast::ast;
+use Syntactic::TypeScript::Oxc::Ast::ast;
 
 use crate::Derive::Command::Extract::Value::Fn as Value;

@@ -28,7 +28,7 @@ pub(crate) fn Fn<'a, 'b>(
 	}
 }
 
-use oxc_ast::ast::{
+use Syntactic::TypeScript::Oxc::Ast::ast::{
 	Declaration as AstDeclaration,
 	Statement,
 	VariableDeclaration,

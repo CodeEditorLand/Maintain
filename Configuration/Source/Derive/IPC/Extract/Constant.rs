@@ -47,4 +47,4 @@ pub(crate) fn Fn(
 	Ok(None)
 }
 
-use oxc_ast::ast;
+use Syntactic::TypeScript::Oxc::Ast::ast;

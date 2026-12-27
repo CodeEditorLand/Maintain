@@ -18,7 +18,7 @@ impl<'ast> Visit<'ast> for Struct {
 	}
 }
 
-use oxc_ast::ast;
+use Syntactic::TypeScript::Oxc::Ast::ast;
 use syn::visit::{self, Visit};
 
 use crate::Derive::Relay::Source::Routes::Literals::Struct;

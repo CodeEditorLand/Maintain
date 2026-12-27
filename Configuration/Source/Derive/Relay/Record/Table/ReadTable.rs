@@ -82,7 +82,7 @@ pub(crate) fn Fn(
 	Ok(())
 }
 
-use oxc_ast::ast;
+use Syntactic::TypeScript::Oxc::Ast::ast;
 
 use crate::Derive::Relay::Record::{
 	Entry,

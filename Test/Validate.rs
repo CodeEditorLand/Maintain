@@ -1,0 +1,1407 @@
+//! # Test::Validate: the Rust replacement for `Script/Validate/test/*.test.mjs`
+//!
+//! ## Contract
+//!
+//! - Extractor unit and property tests: `Strip_Comments` preserves byte length
+//!   and newline count; `Mask_Strings` blanks literal contents; the
+//!   `generate_handler!` token walk reads cfg-gated and unconditional commands;
+//!   `Parse_Alias` accepts only the generated command shape; OXC extractors
+//!   classify `import.meta.env` and `process.env` reads.
+//! - Parser-backed extractor tests: generated descriptors parse into 96
+//!   entries, presets into 23 rows, icon keys into 7, and the Rust/TS define
+//!   tables agree on 11 rows.
+//! - TOML tests: tables, dotted keys, inline tables and arrays parse; duplicate
+//!   keys and malformed documents are refused; seeded random documents
+//!   round-trip; repository manifests have their expected shapes.
+//! - Repository/report tests: `Diff_Sets`, `Sample`, `Line_At`, `Walk`,
+//!   `Read_Json`/`Write_Json`, severity counts, strict-mode pass/fail and
+//!   unknown `--Only` names.
+//! - Validator smoke tests: every core validator reports no hard error on the
+//!   current tree and produces at least one result (warnings are tracked debt
+//!   and do not fail the test, matching the removed JavaScript suite).
+//! - `MUST NOT` write to the repository: only the `Write_Json` helper test
+//!   writes, and only inside a temporary directory.
+//!
+//! ## Limits
+//!
+//! - Property generators are deterministic (Mulberry32) and seeded like the
+//!   removed JavaScript tests; they are not a proof of parser equivalence.
+//! - The smoke test includes the extra `derivations` and Tauri tooling
+//!   validators only through the registry names listed below; tooling checks
+//!   keep their own crate tests.
+
+#![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
+#![allow(
+	non_snake_case,
+	non_camel_case_types,
+	non_upper_case_globals,
+	dead_code,
+	unused_imports,
+	unused_variables,
+	unused_assignments,
+	unused_mut,
+	clippy::single_match,
+	clippy::collapsible_match,
+	clippy::match_like_matches_macro,
+	clippy::needless_match,
+	clippy::question_mark,
+	clippy::tabs_in_doc_comments,
+	clippy::unnecessary_lazy_evaluations
+)]
+
+use LibraryMaintain::Validate::{
+	Check,
+	Options,
+	Parse,
+	Registry,
+	Report,
+	Repository,
+};
+
+fn Root() -> std::path::PathBuf {
+	LibraryMaintain::Runtime::Root::Fn::Fn().expect("Land root")
+}
+
+fn Default_Options() -> Options::Struct {
+	Options::Struct { Root:Some(Root()), ..Options::Struct::default() }
+}
+
+fn Read(Relative:&str) -> String {
+	std::fs::read_to_string(Root().join(Relative))
+		.expect("read repository file")
+}
+
+// ---------------------------------------------------------------------------
+// Deterministic generators (Mulberry32, seeded)
+// ---------------------------------------------------------------------------
+
+fn Mulberry32(Seed:u32) -> impl FnMut() -> f64 {
+	let mut State = Seed;
+
+	move || {
+		State = State.wrapping_add(0x6D2B79F5);
+
+		let mut Value = State;
+
+		Value = (Value ^ (Value >> 15)).wrapping_mul(Value | 1);
+
+		Value ^=
+			Value.wrapping_add((Value ^ (Value >> 7)).wrapping_mul(Value | 61));
+
+		((Value ^ (Value >> 14)) as f64) / 4294967296.0
+	}
+}
+
+fn RandomInt(Random:&mut dyn FnMut() -> f64, Min:usize, Max:usize) -> usize {
+	Min + ((Random() * (Max - Min + 1) as f64) as usize).min(Max - Min)
+}
+
+fn RandomWord(
+	Random:&mut dyn FnMut() -> f64,
+	Length:usize,
+	Alphabet:&str,
+) -> String {
+	let Letters:Vec<char> = Alphabet.chars().collect();
+
+	let mut Out = String::new();
+
+	for _ in 0..Length {
+		Out.push(Letters[RandomInt(Random, 0, Letters.len() - 1)]);
+	}
+
+	Out
+}
+
+fn RandomTrickyString(Random:&mut dyn FnMut() -> f64) -> String {
+	let Pieces = [
+		"plain",
+		"with space",
+		"hash # inside",
+		"bracket [ and ]",
+		"quote \" inside",
+		"single ' inside",
+		"backslash \\ inside",
+		"line\nbreak",
+		"tab\there",
+		"unicode é ☃",
+		"",
+	];
+
+	let Count = RandomInt(Random, 1, 4);
+
+	let mut Out = String::new();
+
+	for _ in 0..Count {
+		Out.push_str(Pieces[RandomInt(Random, 0, Pieces.len() - 1)]);
+	}
+
+	Out
+}
+
+// ---------------------------------------------------------------------------
+// Lexical helpers
+// ---------------------------------------------------------------------------
+
+#[test]
+fn strip_comments_blanks_comments_keeps_strings_length_and_newlines() {
+	let Source = [
+		"const Url = \"http://example.test/#not-a-comment\"; // real comment",
+		"/* block",
+		"   comment */ const Keep = 1;",
+		"<!-- html comment -->",
+		"const Template = `line // not comment`;",
+	]
+	.join("\n");
+
+	let Stripped = Parse::Strip_Comments(&Source);
+
+	assert_eq!(Stripped.len(), Source.len());
+	assert_eq!(Stripped.matches('\n').count(), Source.matches('\n').count());
+	assert!(Stripped.contains("http://example.test/#not-a-comment"));
+	assert!(Stripped.contains("`line // not comment`"));
+	assert!(!Stripped.contains("real comment"));
+	assert!(!Stripped.contains("block"));
+	assert!(!Stripped.contains("html comment"));
+	assert!(Stripped.contains("const Keep = 1;"));
+}
+
+#[test]
+fn property_strip_comments_preserves_length_and_newline_count() {
+	let mut Random = Mulberry32(0x51C0DE);
+
+	for _ in 0..300 {
+		let mut Parts:Vec<String> = Vec::new();
+
+		for _ in 0..RandomInt(&mut Random, 1, 12) {
+			match RandomInt(&mut Random, 0, 5) {
+				0 => {
+					Parts.push(format!(
+						"// {}",
+						RandomWord(
+							&mut Random,
+							8,
+							"abcdefghijklmnopqrstuvwxyz"
+						)
+					))
+				},
+
+				1 => {
+					Parts.push(format!(
+						"/* {} */",
+						RandomWord(
+							&mut Random,
+							5,
+							"abcdefghijklmnopqrstuvwxyz"
+						)
+					))
+				},
+
+				2 => {
+					Parts.push(format!(
+						"\"{}//{}\"",
+						RandomWord(
+							&mut Random,
+							5,
+							"abcdefghijklmnopqrstuvwxyz"
+						),
+						RandomWord(
+							&mut Random,
+							3,
+							"abcdefghijklmnopqrstuvwxyz"
+						)
+					))
+				},
+
+				3 => Parts.push(String::from("'abc/*x*/'")),
+
+				4 => Parts.push(String::from("<!-- c -->")),
+
+				_ => {
+					Parts.push(RandomWord(
+						&mut Random,
+						6,
+						"abcdefghijklmnopqrstuvwxyz",
+					))
+				},
+			}
+		}
+
+		let Source = Parts.join("\n");
+
+		let Stripped = Parse::Strip_Comments(&Source);
+
+		assert_eq!(Stripped.len(), Source.len());
+		assert_eq!(
+			Stripped.matches('\n').count(),
+			Source.matches('\n').count()
+		);
+	}
+}
+
+#[test]
+fn mask_strings_blanks_string_contents_but_keeps_identifiers_and_quotes() {
+	let Source =
+		"globalThis.__LandTiers; const Message = \"globalThis.__LandTiers\";";
+
+	let Masked = Parse::Mask_Strings(Source);
+
+	assert_eq!(Masked.len(), Source.len());
+	assert_eq!(Masked.matches("__LandTiers").count(), 1);
+	assert!(Masked.starts_with("globalThis.__LandTiers"));
+}
+
+// ---------------------------------------------------------------------------
+// Extractors
+// ---------------------------------------------------------------------------
+
+#[test]
+fn extract_generate_handler_reads_cfg_gated_and_unconditional_commands() {
+	let Source = [
+		"fn Build() {",
+		"\tlet _ = tauri::generate_handler![",
+		"\t\tcrate::Binary::Host::Tray::SwitchTrayIcon::SwitchTrayIcon,",
+		"",
+		"\t\tcrate::Binary::IPC::Message::InvokeCommand::MountainIPCInvoke,",
+		"",
+		"\t\t#[cfg(feature = \"DebugREPL\")]",
+		"\t\tcrate::Binary::Host::DebugREPL::ResultCommand::DebugREPLResult,",
+		"",
+		"\t\t#[cfg(feature = \"MistDNS\")]",
+		"\t\tcrate::Binary::Build::Support::DNSCommands::Command::Server::dns_get_server_info,",
+		"\t];",
+		"}",
+	]
+	.join("\n");
+
+	let Handler = Parse::Extract_Generate_Handler(&Source)
+		.expect("syn parses")
+		.expect("handler present");
+
+	let Pairs:Vec<(String, Option<String>)> = Handler
+		.Entries
+		.iter()
+		.map(|Each| (Each.Name.clone(), Each.Cfg.clone()))
+		.collect();
+
+	assert_eq!(
+		Pairs,
+		vec![
+			(String::from("SwitchTrayIcon"), None),
+			(String::from("MountainIPCInvoke"), None),
+			(
+				String::from("DebugREPLResult"),
+				Some(String::from("feature:DebugREPL"))
+			),
+			(
+				String::from("dns_get_server_info"),
+				Some(String::from("feature:MistDNS"))
+			),
+		]
+	);
+}
+
+#[test]
+fn extract_generate_handler_returns_none_without_a_handler_block() {
+	let Handler =
+		Parse::Extract_Generate_Handler("fn Main() {}").expect("syn parses");
+
+	assert!(Handler.is_none());
+}
+
+#[test]
+fn property_random_blank_lines_and_comments_do_not_change_the_handler_list() {
+	let mut Random = Mulberry32(0x4A11D);
+
+	for _ in 0..100 {
+		let Count = RandomInt(&mut Random, 1, 6);
+
+		let Names:Vec<String> =
+			(0..Count).map(|Index| format!("Command{Index}")).collect();
+
+		let mut Lines:Vec<String> = vec![
+			String::from("fn Build() {"),
+			String::from("tauri::generate_handler!["),
+		];
+
+		for (Index, Name) in Names.iter().enumerate() {
+			if Index % 2 == 1 {
+				Lines.push(String::from("#[cfg(feature = \"SomeFeature\")]"));
+			}
+
+			if Random() > 0.5 {
+				Lines.push(String::new());
+			}
+
+			if Random() > 0.7 {
+				Lines.push(format!(
+					"// {}",
+					RandomWord(&mut Random, 6, "abcdefghijklmnopqrstuvwxyz")
+				));
+			}
+
+			Lines.push(format!("crate::Some::Path::{Name},"));
+		}
+
+		Lines.push(String::from("];"));
+		Lines.push(String::from("}"));
+
+		let Handler = Parse::Extract_Generate_Handler(&Lines.join("\n"))
+			.expect("syn parses")
+			.expect("handler present");
+
+		let Observed:Vec<String> =
+			Handler.Entries.iter().map(|Each| Each.Name.clone()).collect();
+
+		assert_eq!(Observed, Names);
+	}
+}
+
+#[test]
+fn parse_alias_accepts_only_the_generated_command_shape() {
+	let Parsed = Parse::Parse_Alias(
+		"--config .config/land/generated/profiles/production.toml build -p Mountain --features RouteWindow,RouteIPC",
+	)
+	.expect("valid alias");
+
+	assert_eq!(
+		Parsed.Config,
+		".config/land/generated/profiles/production.toml"
+	);
+	assert_eq!(Parsed.Verb, "build");
+	assert_eq!(Parsed.Package, "Mountain");
+	assert_eq!(
+		Parsed.Features,
+		vec![String::from("RouteWindow"), String::from("RouteIPC")]
+	);
+
+	let Checked = Parse::Parse_Alias(
+		"--config .config/land/generated/profiles/production.toml check -p Mountain --features RouteWindow",
+	)
+	.expect("valid check alias");
+
+	assert_eq!(Checked.Verb, "check");
+	assert_eq!(Checked.Features, vec![String::from("RouteWindow")]);
+
+	let Rest = Parse::Parse_Alias(
+		"--config .config/land/generated/profiles/debug-headless-reactor.toml build -p Rest --features RestReactorBuild",
+	)
+	.expect("valid Rest alias");
+
+	assert_eq!(Rest.Package, "Rest");
+	assert_eq!(Rest.Features, vec![String::from("RestReactorBuild")]);
+
+	for Bad in [
+		"",
+		"--config x build -p Other --features A",
+		"--config x test -p Mountain --features A",
+		"build -p Mountain",
+		"--config x build -p Mountain --features A B",
+	] {
+		assert!(Parse::Parse_Alias(Bad).is_none(), "{Bad}");
+	}
+}
+
+#[test]
+fn property_random_feature_lists_round_trip_through_the_alias_shape() {
+	let mut Random = Mulberry32(0xA11A5);
+
+	for _ in 0..100 {
+		let Count = RandomInt(&mut Random, 1, 6);
+
+		let Features:Vec<String> = (0..Count)
+			.map(|Index| {
+				format!(
+					"{}{Index}",
+					RandomWord(&mut Random, 5, "ABCDEFGHIJKLMNOPQRSTUVWXYZ")
+				)
+			})
+			.collect();
+
+		let Verb = match Random() > 0.5 {
+			true => "build",
+
+			false => "check",
+		};
+
+		let Config = format!(
+			".config/land/generated/profiles/{}.toml",
+			RandomWord(&mut Random, 8, "abcdefghijklmnopqrstuvwxyz")
+		);
+
+		let Raw = format!(
+			"--config {Config} {Verb} -p Mountain --features {}",
+			Features.join(",")
+		);
+
+		let Parsed = Parse::Parse_Alias(&Raw).expect("valid alias");
+
+		assert_eq!(Parsed.Config, Config);
+		assert_eq!(Parsed.Verb, Verb);
+		assert_eq!(Parsed.Features, Features);
+	}
+}
+
+#[test]
+fn split_csv_trims_and_drops_empty_items() {
+	assert_eq!(Parse::Split_Csv(" A, B ,,C "), vec!["A", "B", "C"]);
+
+	assert!(Parse::Split_Csv("").is_empty());
+}
+
+#[test]
+fn generated_descriptors_parse_into_96_entries_with_expected_fields() {
+	let Entries = Parse::Extract_Descriptor_Entries(&Read(
+		".config/land/generated/Profile_Descriptors.rs",
+	))
+	.expect("syn parses descriptors");
+
+	assert_eq!(Entries.len(), 96);
+
+	let Unique:std::collections::BTreeSet<&str> =
+		Entries.iter().map(|Each| Each.Name.as_str()).collect();
+
+	assert_eq!(Unique.len(), 96);
+
+	let Production = Entries
+		.iter()
+		.find(|Each| Each.Name == "production")
+		.expect("production");
+
+	assert_eq!(Production.Base.as_deref(), Some("production"));
+	assert_eq!(Production.Reactor, Some(false));
+	assert_eq!(Production.Cargo_Profile.as_deref(), Some("release"));
+	assert_eq!(Production.Preset.as_deref(), Some("Sidecar"));
+	assert_eq!(Production.Shell.as_deref(), Some("Tauri"));
+	assert_eq!(Production.Icon.as_deref(), Some("rustonly"));
+	assert_eq!(
+		Production.Route_Features,
+		vec!["RouteWindow", "RouteIPC", "RouteCocoon"]
+	);
+	assert_eq!(
+		Production.Features,
+		vec!["RouteWindow", "RouteIPC", "RouteCocoon"]
+	);
+	assert_eq!(Production.DevLog, Some(false));
+
+	let Reactor = Entries
+		.iter()
+		.find(|Each| Each.Name == "production-reactor")
+		.expect("production-reactor");
+
+	assert_eq!(Reactor.Base.as_deref(), Some("production"));
+	assert_eq!(Reactor.Reactor, Some(true));
+	assert_eq!(Reactor.Icon.as_deref(), Some("reactor"));
+	assert_eq!(
+		Reactor.Features,
+		vec!["ReactorBackend", "RouteWindow", "RouteIPC", "RouteCocoon"]
+	);
+
+	let Rest_Reactor = Entries
+		.iter()
+		.find(|Each| Each.Name == "debug-headless-reactor")
+		.expect("debug-headless-reactor");
+
+	assert_eq!(Rest_Reactor.Shell.as_deref(), Some("Node"));
+	assert_eq!(Rest_Reactor.Reactor, Some(true));
+	assert_eq!(
+		Rest_Reactor.Features,
+		vec!["ReactorBackend", "RouteCocoon", "RestReactorBuild", "DevLog",]
+	);
+	assert_eq!(Rest_Reactor.Route_Features, vec!["RouteCocoon"]);
+
+	let Electron = Entries
+		.iter()
+		.find(|Each| Each.Name == "debug-electron")
+		.expect("debug-electron");
+
+	assert_eq!(Electron.Shell.as_deref(), Some("Electron"));
+	assert_eq!(Electron.Variant.as_deref(), Some("Electron"));
+	assert_eq!(Electron.Features, vec!["DevLog"]);
+	assert!(
+		!Electron.Features.iter().any(|Each| Each == "RestReactorBuild"),
+		"Electron profiles build the Tauri pipeline and never select the Rest-only gate"
+	);
+
+	for Entry in &Entries {
+		let Rest_Reactor = Entry.Reactor == Some(true)
+			&& matches!(Entry.Shell.as_deref(), Some("Browser" | "Node"));
+
+		assert_eq!(
+			Entry.Features.iter().any(|Each| Each == "RestReactorBuild"),
+			Rest_Reactor,
+			"{}: RestReactorBuild is selected exactly by Rest-kind Reactor profiles",
+			Entry.Name
+		);
+	}
+}
+
+#[test]
+fn route_presets_parse_into_23_rows() {
+	let Presets = Parse::Extract_Preset_Rows(&Read(
+		"Element/Mountain/Configuration/Source/Route/Table/Presets.rs",
+	))
+	.expect("syn parses presets");
+
+	assert_eq!(Presets.len(), 23);
+
+	let Sidecar = Presets.get("Sidecar").expect("Sidecar");
+
+	assert_eq!(Sidecar.Extension_Host, "CocoonNode");
+	assert_eq!(Sidecar.Preset_Compile, "Static,ExtensionHost");
+	assert_eq!(Sidecar.Shell, "Tauri");
+	assert_eq!(Sidecar.Transport, "TauriIPC");
+	assert_eq!(Sidecar.Workbench, "Static");
+
+	let Server_Browser = Presets.get("ServerBrowser").expect("ServerBrowser");
+
+	assert_eq!(Server_Browser.Extension_Host, "ServerNode");
+	assert_eq!(Server_Browser.Preset_Compile, "Server");
+	assert_eq!(Server_Browser.Shell, "Browser");
+	assert_eq!(Server_Browser.Transport, "ServerWS");
+	assert_eq!(Server_Browser.Workbench, "Server");
+}
+
+#[test]
+fn icon_keys_parse_and_derive_icon_follows_of_environment_precedence() {
+	let Keys = Parse::Extract_Icon_Keys(&Read(
+		"Element/Maintain/Configuration/Source/Icon/Variant.rs",
+	))
+	.expect("syn parses icon variants");
+
+	let Observed:Vec<String> = Keys.iter().cloned().collect();
+
+	assert_eq!(
+		Observed,
+		vec![
+			"bundled",
+			"default",
+			"embedded",
+			"full",
+			"nodefirst",
+			"reactor",
+			"rustonly"
+		]
+	);
+
+	let Base = Parse::Toml(
+		"LandPreset = \"Sidecar\"\nPack = \"\"\nVariant = \"Mountain\"\n",
+		"base",
+	)
+	.expect("toml")
+	.as_table()
+	.expect("table")
+	.clone();
+
+	let Derive = |Environment:&toml::value::Table| {
+		Check::Profiles::Derive_Icon(Environment, &Keys)
+	};
+
+	assert_eq!(Derive(&Base), "rustonly");
+
+	let Mutate = |Key:&str, Value:&str| {
+		let mut Environment = Base.clone();
+
+		Environment
+			.insert(Key.to_string(), toml::Value::String(Value.to_string()));
+
+		Environment
+	};
+
+	assert_eq!(Derive(&Mutate("IconVariant", "reactor")), "reactor");
+	assert_eq!(
+		Derive(&Mutate("CargoFeatures", "ReactorBackend,RouteWindow")),
+		"reactor"
+	);
+	assert_eq!(Derive(&Mutate("CargoFeatures", "RestReactorBuild")), "reactor");
+	assert_eq!(Derive(&Mutate("LandPreset", "Minimal")), "embedded");
+	assert_eq!(Derive(&Mutate("LandPreset", "Embedded")), "embedded");
+	assert_eq!(Derive(&Mutate("Pack", "workbench")), "bundled");
+	assert_eq!(Derive(&Mutate("Variant", "Bundled/Sessions")), "bundled");
+	assert_eq!(Derive(&Mutate("Variant", "Node")), "nodefirst");
+	assert_eq!(Derive(&Mutate("Variant", "Electron")), "full");
+	assert_eq!(Derive(&Mutate("Variant", "Other")), "default");
+}
+
+#[test]
+fn extract_import_meta_env_classifies_dot_bracket_dynamic_and_bare_reads() {
+	let Source = "import.meta.env.DEV; import.meta.env.TierIPC; import.meta.env['X']; import.meta.env[Key]; import.meta.env;";
+
+	let Accesses = Parse::Extract_Import_Meta_Env(Source, "Sample.ts")
+		.expect("OXC parses");
+
+	let Observed:Vec<(Parse::Env_Kind, Option<String>)> =
+		Accesses.into_iter().map(|Each| (Each.Kind, Each.Key)).collect();
+
+	assert_eq!(
+		Observed,
+		vec![
+			(Parse::Env_Kind::Dot, Some(String::from("DEV"))),
+			(Parse::Env_Kind::Dot, Some(String::from("TierIPC"))),
+			(Parse::Env_Kind::Bracket, Some(String::from("X"))),
+			(Parse::Env_Kind::Dynamic, None),
+			(Parse::Env_Kind::Bare, None),
+		]
+	);
+}
+
+#[test]
+fn extract_process_env_finds_process_env_reads() {
+	let Offsets = Parse::Extract_Process_Env(
+		"process.env.A; notprocess.env; process.env;",
+		"Sample.ts",
+	)
+	.expect("OXC parses");
+
+	assert_eq!(Offsets.len(), 2);
+}
+
+#[test]
+fn shared_define_tables_agree_between_rust_source_and_generated_ts_mirror() {
+	let Rust_Entries = Parse::Extract_Rust_Define_Table(
+		&Read(
+			"Element/Common/Configuration/Source/Runtime/Build/Define/Table.rs",
+		),
+		"Table.rs",
+	)
+	.expect("syn parses Rust table");
+
+	let Ts_Entries = Parse::Extract_Define_Table(&Read(
+		"Element/Wind/Source/Configuration/Defines.ts",
+	))
+	.expect("OXC parses Defines.ts");
+
+	assert_eq!(Rust_Entries.len(), 11);
+	assert_eq!(Ts_Entries.len(), 11);
+
+	let Rust_Map:std::collections::BTreeMap<&str, &Parse::Define_Row> =
+		Rust_Entries.iter().map(|Each| (Each.Define.as_str(), Each)).collect();
+
+	for Entry in &Ts_Entries {
+		let Rust_Row =
+			Rust_Map.get(Entry.Define.as_str()).expect("define present");
+
+		assert_eq!(Rust_Row.Env, Entry.Env, "{}", Entry.Define);
+		assert_eq!(Rust_Row.Default, Entry.Default, "{}", Entry.Define);
+		assert_eq!(Rust_Row.Kind, Entry.Kind, "{}", Entry.Define);
+	}
+}
+
+// ---------------------------------------------------------------------------
+// TOML
+// ---------------------------------------------------------------------------
+
+#[test]
+fn parses_tables_dotted_keys_inline_tables_and_arrays() {
+	let Parsed = Parse::Toml(
+		&[
+			"# comment",
+			"version = 1",
+			"",
+			"[pair.alpha]",
+			"cargo_profile = \"dev\"",
+			"",
+			"[alias]",
+			"land-alpha = \"--config x build -p Mountain --features A,B\"",
+			"",
+			"[dependencies]",
+			"Alpha = { workspace = true, features = [\"A\", \"B\"], default-features = false }",
+			"target.'cfg(windows)'.dependencies = { Beta = { path = \"../Beta\" } }",
+			"",
+			"[[permission]]",
+			"identifier = \"allow-x\"",
+			"commands.allow = [",
+			"\t\"One\", # trailing comment",
+			"\t\"Two\",",
+			"]",
+			"",
+			"[[permission]]",
+			"identifier = \"allow-y\"",
+			"commands.allow = [\"Three\"]",
+		]
+		.join("\n"),
+		"sample.toml",
+	)
+	.expect("valid TOML");
+
+	assert_eq!(
+		Parsed.get("version").and_then(toml::Value::as_integer),
+		Some(1)
+	);
+	assert_eq!(
+		Parse::Get_Path(&Parsed, &["pair", "alpha", "cargo_profile"])
+			.and_then(toml::Value::as_str),
+		Some("dev")
+	);
+	assert_eq!(
+		Parse::Get_Path(&Parsed, &["alias", "land-alpha"])
+			.and_then(toml::Value::as_str),
+		Some("--config x build -p Mountain --features A,B")
+	);
+	assert_eq!(
+		Parse::Get_Path(
+			&Parsed,
+			&["dependencies", "Alpha", "default-features"]
+		)
+		.and_then(toml::Value::as_bool),
+		Some(false)
+	);
+	assert_eq!(
+		Parse::Get_Path(
+			&Parsed,
+			&[
+				"dependencies",
+				"target",
+				"cfg(windows)",
+				"dependencies",
+				"Beta",
+				"path"
+			]
+		)
+		.and_then(toml::Value::as_str),
+		Some("../Beta")
+	);
+
+	let Permissions = Parsed
+		.get("permission")
+		.and_then(toml::Value::as_array)
+		.expect("array of tables");
+
+	assert_eq!(Permissions.len(), 2);
+
+	let First_Allow = Parse::Get_Path(&Permissions[0], &["commands", "allow"])
+		.and_then(toml::Value::as_array)
+		.expect("allow list");
+
+	let First_Allow:Vec<&str> =
+		First_Allow.iter().filter_map(toml::Value::as_str).collect();
+
+	assert_eq!(First_Allow, vec!["One", "Two"]);
+}
+
+#[test]
+fn duplicate_keys_and_malformed_documents_are_refused() {
+	let Duplicate =
+		Parse::Toml("[alias]\nland-a = \"x\"\nland-a = \"y\"\n", "dup.toml")
+			.expect_err("duplicate key refused");
+
+	assert!(Duplicate.to_lowercase().contains("duplicate key"), "{Duplicate}");
+
+	assert!(
+		Parse::Toml("[pair.a]\nx = \"1\"\n[pair.a]\nx = \"2\"\n", "dup.toml")
+			.is_err()
+	);
+
+	for Source in [
+		"[unterminated\n",
+		"key = \"unterminated\n",
+		"key without equals\n",
+		"key = [1, 2\n",
+		"key = \"value\" trailing\n",
+		"key = { a = 1\n",
+	] {
+		assert!(Parse::Toml(Source, "bad.toml").is_err(), "{Source}");
+	}
+}
+
+fn Escape_Basic(Value:&str) -> String {
+	let Escaped = Value
+		.replace('\\', "\\\\")
+		.replace('"', "\\\"")
+		.replace('\n', "\\n")
+		.replace('\r', "\\r")
+		.replace('\t', "\\t");
+
+	format!("\"{Escaped}\"")
+}
+
+#[test]
+fn property_seeded_random_documents_round_trip_through_the_toml_parser() {
+	for Seed in [0x1u32, 0xC0FFEE, 0x5EED, 0xDEADBEEF, 0x12345678] {
+		let mut Random = Mulberry32(Seed);
+
+		for _ in 0..60 {
+			let Table_Count = RandomInt(&mut Random, 1, 4);
+
+			let mut Lines:Vec<String> = Vec::new();
+
+			let mut Expected:Vec<(String, Vec<(String, toml::Value)>)> =
+				Vec::new();
+
+			for Table_Index in 0..Table_Count {
+				let Table_Name = format!("table_{Table_Index}");
+
+				Lines.push(format!("[{Table_Name}]"));
+
+				let Key_Count = RandomInt(&mut Random, 1, 5);
+
+				let mut Rows:Vec<(String, toml::Value)> = Vec::new();
+
+				for Key_Index in 0..Key_Count {
+					let Key = format!(
+						"{}_{Key_Index}",
+						RandomWord(
+							&mut Random,
+							3,
+							"abcdefghijklmnopqrstuvwxyz"
+						)
+					);
+
+					let Value = match RandomInt(&mut Random, 0, 4) {
+						0 => {
+							let Text = RandomTrickyString(&mut Random);
+
+							Lines.push(format!(
+								"{Key} = {}",
+								Escape_Basic(&Text)
+							));
+
+							toml::Value::String(Text)
+						},
+
+						1 => {
+							let Number =
+								(RandomInt(&mut Random, 0, 2000) as i64) - 1000;
+
+							Lines.push(format!("{Key} = {Number}"));
+
+							toml::Value::Integer(Number)
+						},
+
+						2 => {
+							let Flag = Random() > 0.5;
+
+							Lines.push(format!("{Key} = {Flag}"));
+
+							toml::Value::Boolean(Flag)
+						},
+
+						3 => {
+							let Count = RandomInt(&mut Random, 0, 4);
+
+							let Items:Vec<String> = (0..Count)
+								.map(|_| RandomTrickyString(&mut Random))
+								.collect();
+
+							Lines.push(format!(
+								"{Key} = [{}]",
+								Items
+									.iter()
+									.map(|Each| Escape_Basic(Each))
+									.collect::<Vec<String>>()
+									.join(", ")
+							));
+
+							toml::Value::Array(
+								Items
+									.into_iter()
+									.map(toml::Value::String)
+									.collect(),
+							)
+						},
+
+						_ => {
+							let Count = RandomInt(&mut Random, 0, 4);
+
+							let Items:Vec<i64> = (0..Count)
+								.map(|_| {
+									(RandomInt(&mut Random, 0, 100) as i64) - 50
+								})
+								.collect();
+
+							Lines.push(format!(
+								"{Key} = [{}]",
+								Items
+									.iter()
+									.map(i64::to_string)
+									.collect::<Vec<String>>()
+									.join(", ")
+							));
+
+							toml::Value::Array(
+								Items
+									.into_iter()
+									.map(toml::Value::Integer)
+									.collect(),
+							)
+						},
+					};
+
+					Rows.push((Key, Value));
+				}
+
+				Expected.push((Table_Name, Rows));
+			}
+
+			let Text = format!("{}\n", Lines.join("\n"));
+
+			let Parsed = Parse::Toml(&Text, &format!("seed {Seed}"))
+				.expect("round-trip parses");
+
+			for (Table_Name, Rows) in &Expected {
+				let Table = Parsed
+					.get(Table_Name)
+					.and_then(toml::Value::as_table)
+					.expect("table");
+
+				for (Key, Value) in Rows {
+					assert_eq!(
+						Table.get(Key),
+						Some(Value),
+						"{Table_Name}.{Key}\n{Text}"
+					);
+				}
+			}
+		}
+	}
+}
+
+#[test]
+fn property_comment_stripping_never_changes_strings_containing_hash_or_bracket()
+{
+	let mut Random = Mulberry32(0xABCDEF);
+
+	for _ in 0..200 {
+		let Key = RandomWord(&mut Random, 4, "abcdefghijklmnopqrstuvwxyz");
+
+		let Value = RandomTrickyString(&mut Random);
+
+		let Text = format!(
+			"# leading comment\n[table]\n{Key} = {} # trailing\n",
+			Escape_Basic(&Value)
+		);
+
+		let Parsed = Parse::Toml(&Text, "comment.toml").expect("valid TOML");
+
+		assert_eq!(
+			Parsed
+				.get("table")
+				.and_then(|Each| Each.get(&Key))
+				.and_then(toml::Value::as_str),
+			Some(Value.as_str())
+		);
+	}
+}
+
+#[test]
+fn repository_manifests_parse_with_the_expected_shapes() {
+	let Profiles =
+		Parse::Toml(&Read(".config/land/profiles.toml"), "profiles.toml")
+			.expect("profiles");
+
+	let Pairs = Profiles
+		.get("pair")
+		.and_then(toml::Value::as_table)
+		.expect("pair table");
+
+	assert_eq!(Pairs.len(), 48);
+	assert!(Pairs.values().all(|Each| {
+		matches!(
+			Each.get("cargo_profile").and_then(toml::Value::as_str),
+			Some("dev" | "release")
+		)
+	}));
+
+	let Pairings = Parse::Toml(
+		&Read(".config/land/generated/pairings.toml"),
+		"pairings.toml",
+	)
+	.expect("pairings");
+
+	let Pairing_Rows = Pairings
+		.get("pair")
+		.and_then(toml::Value::as_table)
+		.expect("pair table");
+
+	assert_eq!(Pairing_Rows.len(), 96);
+	assert_eq!(
+		Pairing_Rows.keys().filter(|Each| Each.ends_with("-reactor")).count(),
+		48
+	);
+
+	let Aliases = Parse::Toml(
+		&Read(".config/land/generated/aliases.toml"),
+		"aliases.toml",
+	)
+	.expect("aliases");
+
+	assert_eq!(
+		Aliases
+			.get("alias")
+			.and_then(toml::Value::as_table)
+			.map(|Each| Each.len()),
+		Some(192)
+	);
+
+	let Permissions = Parse::Toml(
+		&Read("Element/Mountain/permissions/default.toml"),
+		"permissions/default.toml",
+	)
+	.expect("permissions");
+
+	let Permission_Rows = Permissions
+		.get("permission")
+		.and_then(toml::Value::as_array)
+		.expect("permission array");
+
+	let Allow = Parse::Get_Path(&Permission_Rows[0], &["commands", "allow"])
+		.and_then(toml::Value::as_array)
+		.expect("allow list");
+
+	assert!(
+		Allow
+			.iter()
+			.filter_map(toml::Value::as_str)
+			.any(|Each| Each == "MountainIPCInvoke")
+	);
+
+	let Mountain = Parse::Toml(
+		&Read("Element/Mountain/Cargo.toml"),
+		"Element/Mountain/Cargo.toml",
+	)
+	.expect("mountain manifest");
+
+	let Reactor_Backend =
+		Parse::Get_Path(&Mountain, &["features", "ReactorBackend"])
+			.and_then(toml::Value::as_array)
+			.expect("ReactorBackend feature");
+
+	assert!(
+		Reactor_Backend
+			.iter()
+			.filter_map(toml::Value::as_str)
+			.any(|Each| Each == "ReactorIPC")
+	);
+
+	assert!(
+		Parse::Get_Path(&Mountain, &["dependencies", "tauri", "features"])
+			.and_then(toml::Value::as_array)
+			.is_some()
+	);
+
+	assert_eq!(
+		Parse::Get_Path(
+			&Mountain,
+			&["dependencies", "tauri", "default-features"]
+		)
+		.and_then(toml::Value::as_bool),
+		Some(false)
+	);
+
+	assert!(
+		Parse::Get_Path(&Mountain, &["build-dependencies", "Maintain"])
+			.is_some()
+	);
+}
+
+// ---------------------------------------------------------------------------
+// Repository helpers and report
+// ---------------------------------------------------------------------------
+
+#[test]
+fn diff_sets_reports_sorted_missing_and_extra() {
+	let Expected =
+		vec![String::from("b"), String::from("a"), String::from("c")];
+
+	let Actual = vec![String::from("c"), String::from("d")];
+
+	let Diff = Repository::Diff_Sets(&Expected, &Actual);
+
+	assert_eq!(Diff.Missing, vec![String::from("a"), String::from("b")]);
+	assert_eq!(Diff.Extra, vec![String::from("d")]);
+}
+
+#[test]
+fn sample_bounds_the_number_of_shown_items() {
+	let Items = vec![
+		String::from("a"),
+		String::from("b"),
+		String::from("c"),
+		String::from("d"),
+	];
+
+	assert_eq!(Repository::Sample(&Items, 2), "a; b; … (+2 more)");
+	assert_eq!(Repository::Sample(&Items[..1], 2), "a");
+}
+
+#[test]
+fn line_at_maps_offsets_to_one_based_lines() {
+	let Text = "one\ntwo\nthree";
+
+	assert_eq!(Repository::Line_At(Text, 0), 1);
+	assert_eq!(Repository::Line_At(Text, 4), 2);
+	assert_eq!(Repository::Line_At(Text, Text.len()), 3);
+}
+
+#[test]
+fn walk_applies_ignore_dirs_extensions_and_ignore_predicate() {
+	let Root = std::env::temp_dir().join(format!(
+		"land-validate-{}-{}",
+		std::process::id(),
+		std::time::SystemTime::now()
+			.duration_since(std::time::UNIX_EPOCH)
+			.map(|Each| Each.as_nanos())
+			.unwrap_or(0)
+	));
+
+	let Cleanup = || {
+		let _ = std::fs::remove_dir_all(&Root);
+	};
+
+	Cleanup();
+
+	std::fs::create_dir_all(Root.join("Source/Nested")).expect("mkdir");
+
+	std::fs::create_dir_all(Root.join("Target")).expect("mkdir");
+
+	std::fs::write(Root.join("Source/Keep.rs"), "fn main() {}").expect("write");
+
+	std::fs::write(Root.join("Source/Nested/Tests.rs"), "").expect("write");
+
+	std::fs::write(Root.join("Source/Nested/Also.rs"), "").expect("write");
+
+	std::fs::write(Root.join("Source/Skip.ts"), "").expect("write");
+
+	std::fs::write(Root.join("Target/Ignored.rs"), "").expect("write");
+
+	let Ignore = |Name:&str| Name == "Tests.rs";
+
+	let Walk_Options = Repository::Walk_Options {
+		Extensions:Some(&[".rs"]),
+		Ignore_Dirs:&["Target"],
+		Ignore_File:Some(&Ignore),
+		Max_Bytes:None,
+	};
+
+	let Found:Vec<String> =
+		Repository::Walk(&Root.join("Source"), &Walk_Options)
+			.iter()
+			.map(|Each| Repository::Relative_To(&Root, Each))
+			.collect();
+
+	Cleanup();
+
+	let mut Sorted = Found;
+
+	Sorted.sort();
+
+	assert_eq!(
+		Sorted,
+		vec![
+			String::from("Source/Keep.rs"),
+			String::from("Source/Nested/Also.rs")
+		]
+	);
+}
+
+#[test]
+fn read_json_and_write_json_round_trip_and_report_parse_errors() {
+	let Root = std::env::temp_dir().join(format!(
+		"land-validate-json-{}-{}",
+		std::process::id(),
+		std::time::SystemTime::now()
+			.duration_since(std::time::UNIX_EPOCH)
+			.map(|Each| Each.as_nanos())
+			.unwrap_or(0)
+	));
+
+	let Path = Root.join("Manifest.json");
+
+	let Value = serde_json::json!({ "A": 1, "B": ["x"] });
+
+	Repository::Write_Json(&Path, &Value).expect("write json");
+
+	assert_eq!(Repository::Read_Json(&Path).expect("read json"), Value);
+
+	std::fs::write(&Path, "{ not json").expect("write invalid");
+
+	assert!(Repository::Read_Json(&Path).is_err());
+
+	let _ = std::fs::remove_dir_all(&Root);
+}
+
+#[test]
+fn report_severities_summarise_and_strict_mode_only_affects_passing() {
+	let mut Report = Report::Report::New("demo");
+
+	Report.Pass("ok", "");
+
+	Report.Warn("debt", "detail");
+
+	Report.Error("bad", "");
+
+	let Counts = Report.Counts();
+
+	assert_eq!(Counts.Error, 1);
+	assert_eq!(Counts.Pass, 1);
+	assert_eq!(Counts.Warning, 1);
+	assert_eq!(Counts.Info, 0);
+	assert!(!Report.Ok(false));
+	assert!(!Report.Ok(true));
+
+	let mut Clean = Report::Report::New("clean");
+
+	Clean.Pass("ok", "");
+
+	Clean.Warn("debt", "");
+
+	assert!(Clean.Ok(false));
+	assert!(!Clean.Ok(true));
+}
+
+#[test]
+fn only_names_split_trim_and_drop_empty_entries() {
+	let Options = Options::Struct {
+		Only:Some(vec![
+			String::from(" profiles "),
+			String::from("golden"),
+			String::new(),
+		]),
+		..Options::Struct::default()
+	};
+
+	assert_eq!(
+		Options.Only_Names(),
+		Some(vec![String::from("profiles"), String::from("golden")])
+	);
+
+	assert!(Options::Struct::default().Only_Names().is_none());
+}
+
+#[test]
+fn run_reports_unknown_validator_names_as_errors() {
+	let Options = Options::Struct {
+		Root:Some(Root()),
+		Only:Some(vec![String::from("does-not-exist")]),
+		..Options::Struct::default()
+	};
+
+	let Outcome = LibraryMaintain::Validate::Run(&Options);
+
+	let Errors:Vec<&Report::Result> = Outcome
+		.Results
+		.iter()
+		.filter(|Each| Each.Level == Report::Level::Error)
+		.collect();
+
+	assert!(!Errors.is_empty());
+
+	assert!(Errors.iter().any(|Each| {
+		Each.Check.contains("unknown validator 'does-not-exist'")
+	}));
+}
+
+// ---------------------------------------------------------------------------
+// Validator smoke tests on the current tree
+// ---------------------------------------------------------------------------
+
+#[test]
+fn every_core_validator_reports_no_hard_error_on_the_current_tree() {
+	let Options = Default_Options();
+
+	for Name in [
+		"profiles",
+		"golden",
+		"defines",
+		"tauri-config",
+		"dto-contracts",
+		"runtime-ts",
+		"fact-keys",
+		"knowledge-dce",
+		"shared-framework",
+		"bundle-dce",
+		"derivations",
+	] {
+		let Checker = Registry::Find(Name).expect("registered validator");
+
+		let Outcome = (Checker.Run)(&Options);
+
+		let Errors:Vec<String> = Outcome
+			.Results
+			.iter()
+			.filter(|Each| Each.Level == Report::Level::Error)
+			.map(|Each| format!("{}: {}", Each.Check, Each.Detail))
+			.collect();
+
+		assert!(Errors.is_empty(), "{Name}:\n{}", Errors.join("\n"));
+
+		assert!(!Outcome.Results.is_empty(), "{Name} must report something");
+
+		assert_eq!(Outcome.Counts().Error, 0, "{Name}: summarised error count");
+	}
+}
+
+// ---------------------------------------------------------------------------
+// Legacy `.fcd` path regression guard
+// ---------------------------------------------------------------------------
+
+#[test]
+fn fcd_scan_flags_authored_legacy_paths_and_ignores_generated_or_validator_owned_ones()
+ {
+	let Fixture = std::env::temp_dir().join(format!(
+		"land-validate-fcd-{}-{}",
+		std::process::id(),
+		std::time::SystemTime::now()
+			.duration_since(std::time::UNIX_EPOCH)
+			.map(|Each| Each.as_nanos())
+			.unwrap_or(0)
+	));
+
+	let Cleanup = || {
+		let _ = std::fs::remove_dir_all(&Fixture);
+	};
+
+	Cleanup();
+
+	let Write = |Relative:&str, Content:&str| {
+		let Path = Fixture.join(Relative);
+
+		std::fs::create_dir_all(Path.parent().expect("parent")).expect("mkdir");
+
+		std::fs::write(&Path, Content).expect("write");
+	};
+
+	Write("Element/Example/Source/Legacy.rs", "const Root:&str = \".fcd\";");
+	Write(
+		"Element/Example/Source/Current.rs",
+		"const Root:&str = \".fiddee\";",
+	);
+	Write(
+		"Element/Example/Source/Unrelated.ts",
+		"const Mime = \".fcdt\"; const Hex = \"0x1.fcd9eep+38f\";",
+	);
+	Write("Documentation/GitHub/Guide.md", "Legacy data lives in ~/.fcd.");
+	Write("Model/Changes.md", "Old path: ~/.fcd/cache");
+	Write("README.md", "Old path: ~/.fcd");
+	Write(
+		"Element/Maintain/Documentation/Rust/Validate.md",
+		"Guard mentions .fcd",
+	);
+	Write(
+		"Element/Maintain/Configuration/Source/Validate/Check/Shared_Framework.rs",
+		"const Forbidden = \".fcd\";",
+	);
+	Write("Element/Maintain/Test/Validate.rs", "const Forbidden = \".fcd\";");
+	Write("Documentation/Rust/doc/generated.html", "<p>~/.fcd</p>");
+	Write("Element/Example/Target/Generated.rs", "const Old = \".fcd\";");
+
+	let Found = Check::Shared_Framework::Fcd_Hits(&Fixture);
+
+	Cleanup();
+
+	assert_eq!(
+		Found,
+		vec![
+			String::from("Documentation/GitHub/Guide.md:1"),
+			String::from("Element/Example/Source/Legacy.rs:1"),
+			String::from("Model/Changes.md:1"),
+			String::from("README.md:1"),
+		]
+	);
+}
+
+#[test]
+fn fcd_scan_reports_no_legacy_reference_in_the_authored_tree() {
+	let Found = Check::Shared_Framework::Fcd_Hits(&Root());
+
+	assert!(Found.is_empty(), ".fcd reintroduced:\n{}", Found.join("\n"));
+}

@@ -24,7 +24,7 @@ pub(crate) fn Fn(
 	TypeOf(&Annotated.type_annotation, Selected, Site, Known)
 }
 
-use oxc_ast::ast;
+use Syntactic::TypeScript::Oxc::Ast::ast;
 
 use crate::Derive::Editor::{
 	Extract::{Contract::Site::Enum as Site, Type::TypeOf::Fn as TypeOf},

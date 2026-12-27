@@ -3,26 +3,15 @@
 /// The bundle tier the `package` and `verify` hooks read.
 pub(crate) fn Fn(Context:&Context) -> &'static str {
 	// A generated route profile carries its Cargo compiler profile in the
-	// descriptor; prefer that over re-reading NODE_ENV for a known profile.
-	if let Some(Descriptor) =
-		crate::Build::Resolution::Profile_Descriptor::For_Profile(
-			&Context.Profile,
-		) {
-		return match Descriptor.Cargo_Profile {
-			"release" => "release",
-
-			_ => "debug",
-		};
-	}
-
-	match Context
-		.Environment
-		.get("NODE_ENV")
-		.is_some_and(|Value| Value.as_str() == "production")
-	{
-		true => "release",
-
-		false => "debug",
+	// descriptor; the shared predicate prefers it over `NODE_ENV` for a known
+	// profile and keeps the name/`NODE_ENV` fallback for a custom one.
+	if crate::Build::Resolution::Profile_Descriptor::Is_Release(
+		&Context.Profile,
+		&Context.Environment,
+	) {
+		"release"
+	} else {
+		"debug"
 	}
 }
 

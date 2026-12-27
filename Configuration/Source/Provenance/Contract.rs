@@ -1,0 +1,73 @@
+//! # Provenance::Contract: paths, schema tags and policy vocabulary
+//!
+//! ## Contract
+//!
+//! - Holds the ledger path, manifest path, schema tags and the closed policy
+//!   vocabulary shared by the registry, manifest and checks.
+//!
+//! ## Limits
+//!
+//! - Constants and pure predicates only.
+
+/// Authored generation ledger, relative to the Land root.
+pub const Ledger_Relative:&str = "Element/Maintain/Model/Generation.json";
+
+/// Computed provenance manifest, relative to the Land root.
+pub const Manifest_Relative:&str = "Element/Maintain/Model/Provenance.json";
+
+/// Manifest schema tag.
+pub const Manifest_Schema:&str = "Land.Provenance/1";
+
+/// Digest algorithm recorded in the manifest.
+pub const Digest_Algorithm:&str = "sha256";
+
+/// Producer recorded in the manifest header.
+pub const Generator:&str = "Maintain Provenance";
+
+/// Shared derivation domain id.
+pub const Domain_ID:&str = "Maintain.Provenance";
+
+/// Shared derivation domain version.
+pub const Domain_Version:&str = "1";
+
+/// Exact command that rebuilds the manifest.
+pub const Regen_Command:&str = "cargo run -q -p Maintain -- Provenance";
+
+/// Whether `Policy` is one of the closed row policies.
+pub fn Policy_Allowed(Policy:&str) -> bool {
+	matches!(Policy, "CheckedIn" | "BuildOnly" | "Mixed" | "DirectiveOnly")
+}
+
+/// Whether an output path lives under a build-only `Target` tree.
+pub fn Is_Build_Only(Path:&str) -> bool {
+	Path.starts_with("Target/") || Path.contains("/Target/")
+}
+
+/// The policy a row's outputs imply.
+pub fn Expected_Policy(Outputs:&[String]) -> &'static str {
+	if Outputs.is_empty() {
+		return "DirectiveOnly";
+	}
+
+	let mut Build = 0usize;
+
+	let mut Checked = 0usize;
+
+	for Output in Outputs {
+		let Path = Output.split('#').next().unwrap_or(Output.as_str());
+
+		if Is_Build_Only(Path) {
+			Build += 1;
+		} else {
+			Checked += 1;
+		}
+	}
+
+	match (Build == 0, Checked == 0) {
+		(true, _) => "CheckedIn",
+
+		(_, true) => "BuildOnly",
+
+		_ => "Mixed",
+	}
+}

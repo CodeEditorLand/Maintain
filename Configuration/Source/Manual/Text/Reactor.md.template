@@ -47,7 +47,7 @@ Reactor is orthogonal to the base identity. Every generated base profile keeps i
 | `ReactorBackend` | Mountain Cargo umbrella | Enables every declared `Reactor*` leaf, including `ReactorBuild`. Enabled by each generated `-reactor` variation; base profiles and raw direct Cargo builds keep it off. |
 | `ReactorCommands`, `ReactorBestEffort`, `ReactorRpc`, `ReactorProviders`, other `Reactor*` leaves | Mountain Cargo feature | Compiles one independently testable state-reactor or proactor slice while leaving the legacy path in place when off. |
 | `ReactorBuild` | Mountain Cargo build-script gate | Selects the typed incremental build-script lane; it has no runtime dependency and is already a member of `ReactorBackend`. |
-| `RestReactorBuild` | Rest Cargo feature | Selects Rest's single-parse AST rebase path. It is not a Mountain runtime gate. |
+| `RestReactorBuild` | Rest Cargo feature | Selects Rest's single-parse AST rebase path. It is not a Mountain runtime gate; Rest-kind (`Browser`/`Node`) `-reactor` profiles select it. |
 | `LAND_REACTOR_BUILD=1` | Environment variable | Enables the separate build-system caches and stage timings. It does not turn on any `Reactor*` Cargo gate. |
 
 Mountain's manifest keeps the Reactor gates out of Cargo's `default` list, so base profiles and raw `cargo build`, `cargo check` or `cargo test` without a generated Reactor variation or `--features` still exercise the legacy path. Generated `-reactor` profiles, their aliases and `Maintain Build --Profile <profile>-reactor` enable `ReactorBackend`; verify that generated output stays current with `Maintain Codegen Profiles --Check`. For a focused leaf test, enable that leaf directly rather than the umbrella.

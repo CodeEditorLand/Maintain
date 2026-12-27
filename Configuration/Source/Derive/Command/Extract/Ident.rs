@@ -20,6 +20,6 @@ pub(crate) fn Fn(Expression:&ast::Expression<'_>) -> Option<String> {
 	}
 }
 
-use oxc_ast::ast;
+use Syntactic::TypeScript::Oxc::Ast::ast;
 
 use crate::Derive::Command::Extract::Value::Fn as Value;

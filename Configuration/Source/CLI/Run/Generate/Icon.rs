@@ -16,7 +16,16 @@ pub fn Fn(
 ) -> Type<()> {
 	let LandRoot = Root::Fn::Fn()?;
 
-	let Selected = Variant.is_some() || Flavor.is_some();
+	// A generated route profile names its own icon in the descriptor, so
+	// `Maintain Icon --Profile <name>` selects that profile's variant instead
+	// of silently writing the tracked default set. An explicit Variant/Flavor
+	// with a custom profile keeps the flavour-overlay fallback.
+	let ProfileIcon =
+		Profile.as_deref().and_then(crate::Icon::Variant::Enum::Of_Profile);
+
+	let Explicit = Variant.is_some() || Flavor.is_some();
+
+	let Selected = Explicit || ProfileIcon.is_some();
 
 	let IconVariant = if Selected {
 		let Resolution =
@@ -27,7 +36,15 @@ pub fn Fn(
 				Profile.as_deref(),
 			)?;
 
-		crate::Icon::Variant::Enum::Of_Flavors(&Resolution.Flavor)
+		// Read the resolved identity the build driver reads, so the CLI and a
+		// build of the same profile can never pick different icon variants.
+		Resolution
+			.Environment
+			.get("IconVariant")
+			.and_then(|Key| crate::Icon::Variant::Enum::From_Key(Key))
+			.unwrap_or_else(|| {
+				crate::Icon::Variant::Enum::Of_Flavors(&Resolution.Flavor)
+			})
 	} else {
 		crate::Icon::Variant::Enum::Default
 	};

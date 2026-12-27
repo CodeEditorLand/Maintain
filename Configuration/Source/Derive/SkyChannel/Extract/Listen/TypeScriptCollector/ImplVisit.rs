@@ -10,12 +10,12 @@
 //! - One leaf of `Derive::SkyChannel::Extract::Listen::TypeScriptCollector`;
 //!   the parent module owns the shared contract.
 
-impl<'a> oxc_ast_visit::Visit<'a> for Struct<'a> {
+impl<'a> Syntactic::TypeScript::Traverse::Visit<'a> for Struct<'a> {
 	/// Record a `listen`/`Register` call with a `sky://` string literal.
 	fn visit_call_expression(
 		&mut self,
 
-		Node:&oxc_ast::ast::CallExpression<'a>,
+		Node:&Syntactic::TypeScript::Oxc::Ast::ast::CallExpression<'a>,
 	) {
 		if let Some(Name) = CallName(&Node.callee) {
 			if Name == "listen" || Name == "Register" {
@@ -31,16 +31,16 @@ impl<'a> oxc_ast_visit::Visit<'a> for Struct<'a> {
 			}
 		}
 
-		oxc_ast_visit::walk::walk_call_expression(self, Node);
+		Syntactic::TypeScript::Traverse::walk::walk_call_expression(self, Node);
 	}
 
 	/// Record a `SkyEvent.<Variant>` member resolved through the table.
 	fn visit_static_member_expression(
 		&mut self,
 
-		Node:&oxc_ast::ast::StaticMemberExpression<'a>,
+		Node:&Syntactic::TypeScript::Oxc::Ast::ast::StaticMemberExpression<'a>,
 	) {
-		if let oxc_ast::ast::Expression::Identifier(Object) = &Node.object {
+		if let Syntactic::TypeScript::Oxc::Ast::ast::Expression::Identifier(Object) = &Node.object {
 			if Object.name.as_str() == "SkyEvent" {
 				if let Some(Each) = self
 					.Events
@@ -56,7 +56,7 @@ impl<'a> oxc_ast_visit::Visit<'a> for Struct<'a> {
 			}
 		}
 
-		oxc_ast_visit::walk::walk_static_member_expression(self, Node);
+		Syntactic::TypeScript::Traverse::walk::walk_static_member_expression(self, Node);
 	}
 }
 

@@ -11,7 +11,7 @@
 
 /// Collect the relay pairs from one array of arrays.
 pub(crate) fn Fn<'a>(
-	Elements:&'a [oxc_ast::ast::ArrayExpressionElement<'a>],
+	Elements:&'a [Syntactic::TypeScript::Oxc::Ast::ast::ArrayExpressionElement<'a>],
 
 	Events:&[Event::Struct],
 
@@ -19,7 +19,7 @@ pub(crate) fn Fn<'a>(
 ) {
 	for Each in Elements {
 		let Inner = match Each {
-			oxc_ast::ast::ArrayExpressionElement::ArrayExpression(Value) => {
+			Syntactic::TypeScript::Oxc::Ast::ast::ArrayExpressionElement::ArrayExpression(Value) => {
 				Value
 			},
 
@@ -27,7 +27,7 @@ pub(crate) fn Fn<'a>(
 		};
 
 		Pairs.push(Relay::Struct { Source: match Inner.elements.first() {
-			Some(oxc_ast::ast::ArrayExpressionElement::StringLiteral(
+			Some(Syntactic::TypeScript::Oxc::Ast::ast::ArrayExpressionElement::StringLiteral(
 				Value,
 			)) => {
 				match Value.value.as_str() {
@@ -38,12 +38,12 @@ pub(crate) fn Fn<'a>(
 			},
 
 			Some(
-				oxc_ast::ast::ArrayExpressionElement::StaticMemberExpression(
+				Syntactic::TypeScript::Oxc::Ast::ast::ArrayExpressionElement::StaticMemberExpression(
 					Value,
 				),
 			) => {
 				let Variant = match &Value.object {
-					oxc_ast::ast::Expression::Identifier(Object)
+					Syntactic::TypeScript::Oxc::Ast::ast::Expression::Identifier(Object)
 
 						if Object.name.as_str() == "SkyEvent" =>
 					{
@@ -62,7 +62,7 @@ pub(crate) fn Fn<'a>(
 
 			_ => continue,
 		}, Target: match Inner.elements.get(1) {
-			Some(oxc_ast::ast::ArrayExpressionElement::CallExpression(
+			Some(Syntactic::TypeScript::Oxc::Ast::ast::ArrayExpressionElement::CallExpression(
 				Value,
 			)) => {
 				match Value.arguments.first().and_then(Channel) {

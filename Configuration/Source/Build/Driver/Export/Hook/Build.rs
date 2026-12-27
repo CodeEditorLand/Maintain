@@ -59,18 +59,21 @@ pub(crate) fn Fn(Context:&Context) -> Result<Outcome, String> {
 	)
 	.map_err(|Cause| Cause.to_string())?;
 
-	let NodeEnv = Context
-		.Environment
-		.get("NODE_ENV")
-		.map(|Value| Value.as_str())
-		.unwrap_or("");
+	let Tier = match crate::Build::Resolution::Profile_Descriptor::Is_Release(
+		&Context.Profile,
+		&Context.Environment,
+	) {
+		true => "release",
+
+		false => "debug",
+	};
 
 	Ok(Outcome {
 		Command:String::from("Execute"),
 
 		Digest:Projective::File::Digest_Of::Fn(&format!(
 			"build|{}|{}",
-			Context.Profile, NodeEnv
+			Context.Profile, Tier
 		)),
 
 		Gate:String::from("build exit 0"),

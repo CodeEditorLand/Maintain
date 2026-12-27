@@ -24,7 +24,7 @@ impl<'a> Struct<'a> {
 	}
 }
 
-use oxc_ast::ast::{
+use Syntactic::TypeScript::Oxc::Ast::ast::{
 	Argument,
 	BindingPattern,
 	CallExpression,

@@ -54,7 +54,7 @@ pub(crate) fn Fn(Statement:&ImportDeclaration) -> Import {
 	}
 }
 
-use oxc_ast::ast::{
+use Syntactic::TypeScript::Oxc::Ast::ast::{
 	ImportDeclaration,
 	ImportDeclarationSpecifier,
 	ImportOrExportKind,

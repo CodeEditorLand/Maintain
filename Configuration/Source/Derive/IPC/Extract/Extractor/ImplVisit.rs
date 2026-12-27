@@ -188,8 +188,8 @@ impl crate::Derive::Editor::Parse::Visit::Trait<Operation> for Struct<'_> {
 	}
 }
 
-use oxc_ast::ast;
-use oxc_span::GetSpan;
+use Syntactic::TypeScript::Oxc::Ast::ast;
+use Syntactic::TypeScript::Oxc::GetSpan;
 
 use crate::Derive::{
 	Editor::Parse,

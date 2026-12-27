@@ -10,7 +10,7 @@
 
 pub(in crate::Gate) mod Generation_Discovered;
 
-pub(in crate::Gate) mod Generation_Read;
+pub mod Generation_Read;
 
 pub(in crate::Gate) mod Generation_Root;
 

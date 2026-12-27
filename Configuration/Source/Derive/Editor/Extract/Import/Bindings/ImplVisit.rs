@@ -107,7 +107,7 @@ impl crate::Derive::Editor::Parse::Visit::Trait<Vec<Binding>> for Struct {
 	}
 }
 
-use oxc_ast::ast;
+use Syntactic::TypeScript::Oxc::Ast::ast;
 
 use crate::Derive::Editor::Extract::Import::{
 	Binding::Struct as Binding,

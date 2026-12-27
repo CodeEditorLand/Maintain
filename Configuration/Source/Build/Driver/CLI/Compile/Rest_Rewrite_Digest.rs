@@ -4,8 +4,9 @@
 /// under `Rewrite` (`.ts`/`.cts` programs, `.css` sheets, `.html`/`.md`
 /// webview anchors and replacements) plus every `.rs` under
 /// `Rest/Configuration/Source` (`Configure`, `Realize`, `Server/Product`,
-/// `Modules`, ...) and Rest's own `package.json` (dependency pins and
-/// `landRuntimeDependencies` drive extension placement and aliases). The Rest
+/// `Modules`, ...), Rest's own `package.json` (dependency pins drive extension
+/// placement and aliases) and the workspace `pnpm-workspace.yaml`
+/// (`packageExtensions` declares the runtime-only placement edges). The Rest
 /// tree is produced by the Rest binary, so both its embedded rewrite payloads
 /// and the Rust stages that apply them must invalidate the reuse marker; a
 /// stale marker previously reused an unflipped `editorOptions.js` after a
@@ -25,12 +26,20 @@ pub(crate) fn Fn(Root:&std::path::Path) -> String {
 		&mut Paths,
 	);
 
-	// Rest's manifest is a tree input: dependency pins and the declared
-	// runtime-only edges decide what extension package placement copies.
+	// Rest's manifest is a tree input: dependency pins decide what extension
+	// package placement copies. The runtime-only placement edges come from the
+	// workspace `pnpm-workspace.yaml` `packageExtensions`, so that file is the
+	// second manifest input.
 	let Manifest = Root.join("Element/Rest/package.json");
 
 	if Manifest.is_file() {
 		Paths.push(Manifest);
+	}
+
+	let Workspace = Root.join("pnpm-workspace.yaml");
+
+	if Workspace.is_file() {
+		Paths.push(Workspace);
 	}
 
 	// Hash the repository-relative, slash-normalised path: an absolute path

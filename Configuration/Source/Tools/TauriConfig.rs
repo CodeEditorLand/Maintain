@@ -1,0 +1,172 @@
+//! # Tools::TauriConfig: one typed read model for Mountain's Tauri config files
+//!
+//! ## Contract
+//!
+//! - `Configs::Read(Root)` reads the tracked base/prod/store Tauri configs and
+//!   the Maintain override/Execute sources once, recording existing files that
+//!   fail to parse in `Errors` instead of letting each validator re-read them.
+//! - `ReadBase(Root) -> Result<Value, String>` is the required base config read
+//!   for derivations that cannot continue without it.
+//! - Accessors: `Csp`, `BeforeBuildCommand`, `WithGlobalTauri`, `Prod`,
+//!   `Store`, `Override`, `Execute`;
+//!   `Csp`/`BeforeBuildCommand`/`WithGlobalTauri` read only the base config.
+//! - `MUST` be the one Tauri config reader for `Tools::TauriSurface`,
+//!   `Tools::BuildConfig` and `Tools::TauriGlobalApi`; `Validate::Check::
+//!   Tauri_Config` is expected to adopt it so the validators cannot drift.
+//!
+//! ## Limits
+//!
+//! - JSON only (`tauri.conf.json`, not JSON5); parse errors for optional files
+//!   are kept in `Errors` and the value is `None`.
+//! - Does not resolve `--config` overlays; the override source text is exposed
+//!   for the `beforeBuildCommand` invariant.
+//!
+//! Because: three validators parsed the same config files independently; one
+//! typed model keeps them consistent.
+
+use std::path::Path;
+
+use serde_json::Value;
+
+/// The tracked base Tauri config.
+pub const BASE:&str = "Element/Mountain/tauri.conf.json";
+
+/// The release profile config, when present.
+pub const PROD:&str = "Element/Mountain/tauri.conf.prod.json";
+
+/// The Microsoft Store profile config, when present.
+pub const STORE:&str = "Element/Mountain/tauri.microsoftstore.conf.json";
+
+/// The Maintain Tauri config override source (canonical owner of the
+/// `beforeBuildCommand` blanking policy).
+pub const OVERRIDE_SOURCE:&str = "Element/Maintain/Configuration/Source/Build/Driver/CLI/Stage/TauriConfigOverride.rs";
+
+/// The Maintain Execute stage source (owns the one Sky build before Tauri).
+pub const EXECUTE_SOURCE:&str =
+	"Element/Maintain/Configuration/Source/Build/Driver/CLI/Stage/Execute.rs";
+
+/// The Mountain Tauri configure transaction that also blanks the hook on the
+/// runtime build path.
+pub const CONFIGURE_SOURCE:&str = "Element/Maintain/Configuration/Source/Build/Transaction/Mountain/Tauri/Configure_Tauri.rs";
+
+/// The typed read result of Mountain's Tauri config surface.
+#[derive(Debug, Clone, Default)]
+pub struct Configs {
+	/// The base config, when it exists and parses.
+	pub Base:Option<Value>,
+
+	/// The production profile config, when it exists and parses.
+	pub Prod:Option<Value>,
+
+	/// The Microsoft Store profile config, when it exists and parses.
+	pub Store:Option<Value>,
+
+	/// The Maintain override source text, when readable.
+	pub Override:Option<String>,
+
+	/// The Maintain Execute stage source text, when readable.
+	pub Execute:Option<String>,
+
+	/// Parse errors for files that exist but are not valid JSON.
+	pub Errors:Vec<String>,
+}
+
+impl Configs {
+	/// Read every config file and source once.
+	pub fn Read(Root:&Path) -> Self {
+		let mut Configs = Configs::default();
+
+		Configs.Base = ReadOptional(Root, BASE, &mut Configs.Errors);
+
+		Configs.Prod = ReadOptional(Root, PROD, &mut Configs.Errors);
+
+		Configs.Store = ReadOptional(Root, STORE, &mut Configs.Errors);
+
+		Configs.Override =
+			std::fs::read_to_string(Root.join(OVERRIDE_SOURCE)).ok();
+
+		Configs.Execute =
+			std::fs::read_to_string(Root.join(EXECUTE_SOURCE)).ok();
+
+		Configs
+	}
+
+	/// The base `app.security.csp` value, including JSON `null`.
+	pub fn Csp(&self) -> Option<&Value> {
+		self.Base.as_ref()?.pointer("/app/security/csp")
+	}
+
+	/// The base `build.beforeBuildCommand`, when it is a string.
+	pub fn BeforeBuildCommand(&self) -> Option<&str> {
+		self.Base.as_ref()?.pointer("/build/beforeBuildCommand")?.as_str()
+	}
+
+	/// The base `app.withGlobalTauri` value.
+	pub fn WithGlobalTauri(&self) -> Option<&Value> {
+		self.Base.as_ref()?.pointer("/app/withGlobalTauri")
+	}
+
+	/// The `app.security.csp` of the production profile, when present.
+	pub fn ProdCsp(&self) -> Option<&Value> {
+		self.Prod.as_ref()?.pointer("/app/security/csp")
+	}
+
+	/// The `app.security.csp` of the Microsoft Store profile, when present.
+	pub fn StoreCsp(&self) -> Option<&Value> {
+		self.Store.as_ref()?.pointer("/app/security/csp")
+	}
+}
+
+/// Read the required base config, returning its path and cause on failure.
+///
+/// # Errors
+///
+/// Returns a message when the base config is missing, unreadable or invalid
+/// JSON.
+pub fn ReadBase(Root:&Path) -> Result<Value, String> {
+	let Path = Root.join(BASE);
+
+	let Text = std::fs::read_to_string(&Path)
+		.map_err(|Cause| format!("{BASE}: {Cause}"))?;
+
+	serde_json::from_str(&Text)
+		.map_err(|Cause| format!("{BASE}: invalid JSON ({Cause})"))
+}
+
+/// Read one optional config; missing files are skipped, existing invalid files
+/// record a parse error.
+fn ReadOptional(
+	Root:&Path,
+	Relative:&str,
+	Errors:&mut Vec<String>,
+) -> Option<Value> {
+	let Path = Root.join(Relative);
+
+	if !Path.exists() {
+		return None;
+	}
+
+	match std::fs::read_to_string(&Path) {
+		Ok(Text) => {
+			match serde_json::from_str::<Value>(&Text) {
+				Ok(Value) => Some(Value),
+
+				Err(Cause) => {
+					Errors.push(format!("{Relative}: invalid JSON ({Cause})"));
+
+					None
+				},
+			}
+		},
+
+		Err(Cause) => {
+			Errors.push(format!("{Relative}: {Cause}"));
+
+			None
+		},
+	}
+}
+
+#[cfg(test)]
+#[path = "TauriConfig/Tests.rs"]
+mod Tests;

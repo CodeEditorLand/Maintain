@@ -1,0 +1,437 @@
+//! # FeatureMatrix::Validate: the structural invariants and gaps of the matrix
+//!
+//! ## Contract
+//!
+//! - `Fn(Profiles, Features, Capabilities, Manifest, Knowledge, Expected)`:
+//!   evaluate every invariant (declared features, feature-gated code, Reactor
+//!   umbrella, allowed capability values, fact tables) and every non-fatal gap
+//!   (opt-in features selected by no profile, overlay-only tier features,
+//!   default-only and build-only features).
+//! - `MUST` collect every finding before returning; nothing is short-circuited.
+//!
+//! ## Limits
+//!
+//! - Pure over the matrix rows; no file reads.
+
+use super::{
+	Cargo::Manifest,
+	Facts::Knowledge,
+	Matrix::{CapabilityRow, FeatureRow, GapRow, InvariantRow, ProfileRow},
+};
+
+/// Evaluate the invariants and gaps of one derived matrix.
+pub fn Fn(
+	Profiles:&[ProfileRow],
+
+	Features:&[FeatureRow],
+
+	Capabilities:&[CapabilityRow],
+
+	Manifest:&Manifest,
+
+	Knowledge:&Knowledge,
+
+	Expected_Profiles:usize,
+) -> (Vec<InvariantRow>, Vec<GapRow>) {
+	let mut Invariants:Vec<InvariantRow> = Vec::new();
+
+	let mut Gaps:Vec<GapRow> = Vec::new();
+
+	let Check =
+		|Id:&str, Problems:Vec<String>, Ok_Detail:String| -> InvariantRow {
+			InvariantRow {
+				Id:Id.to_string(),
+				Ok:Problems.is_empty(),
+				Detail:match Problems.is_empty() {
+					true => Ok_Detail,
+
+					false => Problems.join("; "),
+				},
+			}
+		};
+
+	// 1. Every generated profile resolved (base + -reactor variation).
+	let Count_Ok = Profiles.len() == Expected_Profiles;
+
+	Invariants.push(InvariantRow {
+		Id:"profiles-resolved".to_string(),
+		Ok:Count_Ok,
+		Detail:format!(
+			"{} profiles resolved (expected {Expected_Profiles})",
+			Profiles.len()
+		),
+	});
+
+	// 2. Every feature a profile publishes is declared by its owning crate:
+	//    `RestReactorBuild` by Rest (only for Rest-kind Browser/Node -reactor
+	//    profiles), every other feature by Mountain. Mirrors the ownership rule
+	//    of `Build::Resolution::Profile_Descriptor::Invariants::Check_Declared`.
+	let mut Problems:Vec<String> = Vec::new();
+
+	for Profile in Profiles {
+		for Feature in &Profile.Features {
+			if Feature == "RestReactorBuild" {
+				let Rest_Kind = Profile.Reactor
+					&& matches!(Profile.Shell.as_str(), "Browser" | "Node");
+
+				if !Rest_Kind {
+					Problems.push(format!(
+						"{}: `RestReactorBuild` is selected by a non-Rest \
+						 profile (Shell={}, Reactor={}); only Browser/Node \
+						 -reactor profiles may select it",
+						Profile.Name, Profile.Shell, Profile.Reactor
+					));
+				}
+
+				continue;
+			}
+
+			if !Manifest.Features.contains_key(Feature) {
+				Problems.push(format!(
+					"{}: feature `{Feature}` is not declared in {}",
+					Profile.Name,
+					super::Contract::MountainManifest
+				));
+			}
+		}
+	}
+
+	Invariants.push(Check(
+		"features-declared",
+		Problems,
+		"every profile feature is declared by its owning crate (RestReactorBuild \
+		 only on Rest-kind reactor profiles, all others in Mountain's [features])"
+			.to_string(),
+	));
+
+	// 3. Every Route* gate compiles code.
+	let mut Problems:Vec<String> = Vec::new();
+
+	for Feature in Features {
+		if Feature.Name.starts_with("Route") && Feature.CfgRefs == 0 {
+			Problems.push(format!(
+				"{}: Route feature gates no `cfg(feature)` site",
+				Feature.Name
+			));
+		}
+	}
+
+	Invariants.push(Check(
+		"route-features-gate-code",
+		Problems,
+		"every Route* feature gates at least one cfg(feature) site".to_string(),
+	));
+
+	// 4. Every declared feature (default set excluded) gates code.
+	let mut Problems:Vec<String> = Vec::new();
+
+	for Feature in Features {
+		if Feature.CfgRefs == 0 {
+			Problems.push(format!(
+				"{}: declared but gates no `cfg(feature)` site",
+				Feature.Name
+			));
+		}
+	}
+
+	Invariants.push(Check(
+		"declared-features-gate-code",
+		Problems,
+		"every declared feature gates at least one cfg(feature) site"
+			.to_string(),
+	));
+
+	// 5. Every feature a profile selects gates code or is the Reactor umbrella.
+	let mut Problems:Vec<String> = Vec::new();
+
+	for Feature in Features {
+		if Feature.SelectedCount > 0
+			&& Feature.CfgRefs == 0
+			&& Feature.Name != "ReactorBackend"
+		{
+			Problems.push(format!(
+				"{}: selected by {} profile(s) but gates no code",
+				Feature.Name, Feature.SelectedCount
+			));
+		}
+	}
+
+	Invariants.push(Check(
+		"selected-features-gate-code",
+		Problems,
+		"every profile-selected feature gates code (ReactorBackend is the umbrella)"
+			.to_string(),
+	));
+
+	// 6. Mountain feature-table invariants (ReactorBackend umbrella + the five
+	//    route gates) are owned by Profile_Descriptor::Invariants; call the
+	//    shared pure predicate instead of re-deriving the check here.
+	let Problems =
+		crate::Build::Resolution::Profile_Descriptor::Invariants::Check_Mountain_Features(
+			&Manifest.Features,
+		);
+
+	Invariants.push(Check(
+		"mountain-feature-table",
+		Problems,
+		"ReactorBackend implies every other Reactor* gate and all five route gates are declared"
+			.to_string(),
+	));
+
+	// 6b. Intrinsic descriptor invariants + coverage (the same const predicates
+	//     Profile_Descriptors.rs asserts at compile time), over the generated
+	//     descriptors.
+	let Descriptors = crate::Build::Resolution::Profile_Descriptor::All();
+
+	let Problems =
+		crate::Build::Resolution::Profile_Descriptor::Invariants::Check_All(
+			Descriptors,
+		);
+
+	Invariants.push(Check(
+		"profile-descriptor-invariants",
+		Problems,
+		format!(
+			"{} generated descriptors pass the intrinsic invariants",
+			Descriptors.len()
+		),
+	));
+
+	// 7. Every resolved capability value is one of the capability's values.
+	let mut Problems:Vec<String> = Vec::new();
+
+	for Profile in Profiles {
+		for Capability in Capabilities {
+			if let Some(Value) = Profile.Tiers.get(&Capability.Name) {
+				if !Capability.Values.iter().any(|Each| *Each == Value.as_str())
+				{
+					Problems.push(format!(
+						"{}: {}={} not in [{}]",
+						Profile.Name,
+						Capability.Name,
+						Value,
+						Capability.Values.join(",")
+					));
+				}
+			}
+		}
+	}
+
+	Invariants.push(Check(
+		"capabilities-valid",
+		Problems,
+		"every profile capability value is one of its allowed values"
+			.to_string(),
+	));
+
+	// 8. Every capability default is one of its values.
+	let mut Problems:Vec<String> = Vec::new();
+
+	for Capability in Capabilities {
+		if !Capability.Values.iter().any(|Each| *Each == Capability.Default) {
+			Problems.push(format!(
+				"{}: default `{}` not in allowed values",
+				Capability.Name, Capability.Default
+			));
+		}
+	}
+
+	Invariants.push(Check(
+		"capabilities-default-allowed",
+		Problems,
+		"every capability default is one of its allowed values".to_string(),
+	));
+
+	// 9. Every tier/flag-derived Cargo feature is declared and maps to a
+	//    capability (or the truthy MistDNS flag handled by CargoFeatures::Of).
+	let mut Problems:Vec<String> = Vec::new();
+
+	for (Key, _, Feature) in crate::Codegen::Output::Tier::CargoFeatures::Const
+	{
+		if !Manifest.Features.contains_key(*Feature) {
+			Problems.push(format!(
+				"derived feature `{Feature}` ({Key}) is not declared in Mountain"
+			));
+		}
+
+		match Key.strip_prefix("Tier") {
+			Some(Capability) => {
+				if !Capabilities.iter().any(|Each| Each.Name == Capability) {
+					Problems.push(format!(
+						"derived row key `{Key}` names no capability"
+					));
+				}
+			},
+
+			None => {
+				Problems.push(format!(
+					"derived row key `{Key}` is not a Tier<Capability> key"
+				))
+			},
+		}
+	}
+
+	Invariants.push(Check(
+		"tier-features-declared",
+		Problems,
+		"every tier/flag-derived Cargo feature is declared and keyed by a capability"
+			.to_string(),
+	));
+
+	// 10. Every derived feature is merged into the profile that selects it.
+	let mut Problems:Vec<String> = Vec::new();
+
+	for Profile in Profiles {
+		for Feature in &Profile.DerivedFeatures {
+			if !Profile.Features.iter().any(|Each| Each == Feature) {
+				Problems.push(format!(
+					"{}: derived feature `{Feature}` missing from Features",
+					Profile.Name
+				));
+			}
+		}
+	}
+
+	Invariants.push(Check(
+		"derived-features-merged",
+		Problems,
+		"every tier/flag-derived feature is merged into its profile's Features"
+			.to_string(),
+	));
+
+	// 11. Every fact table exists and is non-empty.
+	let mut Problems:Vec<String> = Vec::new();
+
+	for Table in super::Contract::FactTables {
+		if Knowledge.Count(Table) == 0 {
+			Problems.push(format!(
+				"{Table}: fact table missing or empty under {}",
+				super::Contract::FactsDirectory
+			));
+		}
+	}
+
+	Invariants.push(Check(
+		"facts-present",
+		Problems,
+		format!(
+			"{} fact tables are non-empty",
+			super::Contract::FactTables.len()
+		),
+	));
+
+	// 12. Sided distributions sum to their table counts.
+	let mut Problems:Vec<String> = Vec::new();
+
+	for (Table, By_Side) in [
+		("services", &Knowledge.ServicesBySide),
+		("channels", &Knowledge.ChannelsBySide),
+		("commands", &Knowledge.CommandsBySide),
+	] {
+		let Sum:usize = By_Side.values().sum();
+
+		if Sum != Knowledge.Count(Table) {
+			Problems.push(format!(
+				"{Table}: Side sum {Sum} != count {}",
+				Knowledge.Count(Table)
+			));
+		}
+	}
+
+	Invariants.push(Check(
+		"knowledge-sides-consistent",
+		Problems,
+		"every sided fact table's Side distribution sums to its row count"
+			.to_string(),
+	));
+
+	// --- Non-fatal gaps -----------------------------------------------------
+
+	let Opt_In:Vec<String> = Features
+		.iter()
+		.filter(|Each| {
+			Each.Category == "OptIn"
+				&& Each.SelectedCount == 0
+				&& !Each.DefaultMember
+				&& !Each.UmbrellaMember
+		})
+		.map(|Each| format!("{}({} cfg)", Each.Name, Each.CfgRefs))
+		.collect();
+
+	if !Opt_In.is_empty() {
+		Gaps.push(GapRow {
+			Id:"opt-in-features-unselected".to_string(),
+			Detail:format!(
+				"{} declared feature(s) are compiled only when an explicit \
+				 `--features`/CargoFeatures opt-in names them; no generated \
+				 profile selects them: {}",
+				Opt_In.len(),
+				Opt_In.join(", ")
+			),
+		});
+	}
+
+	let Default_Only:Vec<String> = Features
+		.iter()
+		.filter(|Each| {
+			Each.DefaultMember
+				&& Each.SelectedCount == 0
+				&& Each.Name != "ExtensionHostCocoon"
+		})
+		.map(|Each| Each.Name.clone())
+		.collect();
+
+	if !Default_Only.is_empty() {
+		Gaps.push(GapRow {
+			Id:"default-only-features".to_string(),
+			Detail:format!(
+				"selected through Cargo `default` only, never named by a \
+				 profile (so `--no-default-features` drops them): {}",
+				Default_Only.join(", ")
+			),
+		});
+	}
+
+	let Build_Only:Vec<String> = Features
+		.iter()
+		.filter(|Each| Each.Category == "BuildOnly")
+		.map(|Each| Each.Name.clone())
+		.collect();
+
+	if !Build_Only.is_empty() {
+		Gaps.push(GapRow {
+			Id:"build-only-features".to_string(),
+			Detail:format!(
+				"build-script-only gates (no runtime dependency): {}",
+				Build_Only.join(", ")
+			),
+		});
+	}
+
+	for (Key, Value, Feature) in
+		crate::Codegen::Output::Tier::CargoFeatures::Const
+	{
+		let Profiles_With:Vec<&str> = Profiles
+			.iter()
+			.filter(|Each| {
+				Each.DerivedFeatures.iter().any(|F| F.as_str() == *Feature)
+			})
+			.map(|Each| Each.Name.as_str())
+			.collect();
+
+		if Profiles_With.is_empty() {
+			Gaps.push(GapRow {
+				Id:format!("overlay-only-tier-feature:{Feature}"),
+				Detail:format!(
+					"`{Key}={Value}` selects `{Feature}`, but 0 of {} \
+					 generated profiles resolve that value; only an overlay or \
+					 `--Variant` build that sets it does (the build publisher \
+					 merges the feature from the resolved environment)",
+					Profiles.len()
+				),
+			});
+		}
+	}
+
+	(Invariants, Gaps)
+}

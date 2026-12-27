@@ -37,25 +37,23 @@ pub(crate) fn Fn(
 		format!("TauriConfigOverride: no working directory: {Cause}")
 	})?;
 
-	let NodeEnv = M!(Environment
-		|> Key("NODE_ENV")
-		|> Map(|Each| Each.as_str())
-		|> Default);
+	// The generated route profile descriptor owns the compiler profile. The
+	// resolved environment publishes that generated name as `LandBundleProfile`
+	// (from `Build::Contract::Decision::Env_Pairs`); `Profile` is accepted for
+	// a caller that names the profile directly. Only a custom profile without
+	// a descriptor falls back to the name/`NODE_ENV` heuristic. One shared
+	// predicate keeps this override, the export tier and the Rest build stage
+	// on the same answer.
+	let Release =
+		crate::Build::Resolution::Profile_Descriptor::Environment_Is_Release(
+			Environment,
+		);
 
-	let ProfileName = M!(Environment
-		|> Key("Profile")
-		|> Map(|Each| Each.as_str())
-		|> Default);
-
-	let Resolved = crate::Codegen::Product::Environment::WithProduction::Fn(
-		&Cwd,
-		NodeEnv == "production"
-			|| ProfileName.contains("release")
-			|| ProfileName.contains("Release"),
-	)
-	.map_err(|Cause| {
-		format!("TauriConfigOverride: product environment: {Cause}")
-	})?;
+	let Resolved =
+		crate::Codegen::Product::Environment::WithProduction::Fn(&Cwd, Release)
+			.map_err(|Cause| {
+				format!("TauriConfigOverride: product environment: {Cause}")
+			})?;
 
 	let TierSchemeAssets = M!(Environment
 		|> Key("TierSchemeAssets")

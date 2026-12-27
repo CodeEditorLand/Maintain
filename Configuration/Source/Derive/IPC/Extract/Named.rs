@@ -22,4 +22,4 @@ pub(crate) fn Fn(
 	}
 }
 
-use oxc_ast::ast;
+use Syntactic::TypeScript::Oxc::Ast::ast;

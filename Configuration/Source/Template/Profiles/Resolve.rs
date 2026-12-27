@@ -44,6 +44,15 @@ pub struct Resolved {
 
 	pub Features:Vec<String>,
 
+	/// The Cargo package the generated alias builds: `Mountain` for the
+	/// Tauri/Electron shells and `Rest` for the Rest-kind Browser/Node shells.
+	pub Alias_Package:String,
+
+	/// The features the generated alias passes to `Alias_Package`. Rest-kind
+	/// profiles keep only the features Rest declares (`RestReactorBuild` for a
+	/// Reactor variation); every other profile passes its full feature list.
+	pub Alias_Features:Vec<String>,
+
 	pub Environment:HashMap<String, String>,
 }
 
@@ -179,6 +188,31 @@ fn One(
 	)
 	.map_err(|Cause| format!("profile {}: {Cause}", Row.Profile))?;
 
+	let Rest_Kind =
+		crate::Build::Resolution::Route::Preset::Is_Server_Shell::Fn(
+			LandRoot,
+			&Row.Preset,
+		)
+		.map_err(|Cause| format!("profile {}: {Cause}", Row.Profile))?;
+
+	let Alias_Package = match Rest_Kind {
+		true => "Rest",
+
+		false => "Mountain",
+	}
+	.to_string();
+
+	let Alias_Features = match Rest_Kind {
+		true => {
+			crate::Build::Resolution::Route::Output::Cargo_Features::Rest_Features(
+				LandRoot, &Features,
+			)
+			.map_err(|Cause| format!("profile {}: {Cause}", Row.Profile))?
+		},
+
+		false => Features.clone(),
+	};
+
 	if Reactor {
 		let Joined = Features.join(",");
 
@@ -261,6 +295,10 @@ fn One(
 		DevLog:Route_Features::DevLog(&Row.Profile),
 
 		Features,
+
+		Alias_Package,
+
+		Alias_Features,
 
 		Environment,
 	})

@@ -25,4 +25,4 @@ pub(crate) fn Fn<'a>(Value:&'a ast::Expression<'a>) -> &'a ast::Expression<'a> {
 	}
 }
 
-use oxc_ast::ast;
+use Syntactic::TypeScript::Oxc::Ast::ast;

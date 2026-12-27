@@ -18,7 +18,9 @@ pub(crate) fn Fn(LandRoot:&Path, Preset:&str) -> Type<bool> {
 		return Ok(false);
 	};
 
-	Ok(matches!(Row.Shell.as_str(), "Browser" | "Node"))
+	Ok(crate::Build::Resolution::Route::Output::Features::Is_Rest_Shell(
+		&Row.Shell,
+	))
 }
 
 use std::path::Path;

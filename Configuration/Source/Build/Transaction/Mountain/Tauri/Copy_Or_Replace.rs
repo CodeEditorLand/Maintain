@@ -6,7 +6,10 @@
 /// soon as that tree is cleaned, and a `.app` that leaves the repo cannot
 /// resolve it. The copy is incremental - a file whose destination already has
 /// the same size and mtime is left alone - so a rebuild does not rewrite an
-/// unchanged tree.
+/// unchanged tree or give it fresh mtimes. A stale destination of the other
+/// kind (a file where the source is a directory, or a directory where the
+/// source is a file) is replaced; stale files inside a directory are pruned by
+/// the caller's expected-destination check.
 pub(crate) fn Fn(
 	Source:&std::path::Path,
 
@@ -23,6 +26,14 @@ pub(crate) fn Fn(
 	}
 
 	if Metadata.is_dir() {
+		// A stale file at the destination cannot become a directory through
+		// `create_dir_all`; remove it so the directory tree can replace it.
+		if let Ok(Existing) = std::fs::symlink_metadata(Dest) {
+			if !Existing.is_dir() {
+				std::fs::remove_file(Dest)?;
+			}
+		}
+
 		std::fs::create_dir_all(Dest)?;
 
 		for Entry in std::fs::read_dir(Source)? {
@@ -52,6 +63,90 @@ pub(crate) fn Fn(
 	}
 
 	std::fs::copy(Source, Dest).map(|_| ())
+}
+
+#[cfg(test)]
+mod tests {
+	use super::Fn as Copy_Or_Replace;
+
+	#[test]
+	fn copy_replaces_a_stale_kind_and_skips_an_unchanged_file() {
+		let Sandbox = std::env::temp_dir()
+			.join(format!("land-copy-or-replace-{}", std::process::id()));
+
+		let _ = std::fs::remove_dir_all(&Sandbox);
+
+		let Source = Sandbox.join("source");
+
+		let Dest = Sandbox.join("dest");
+
+		std::fs::create_dir_all(Source.join("dir")).expect("source dir");
+
+		std::fs::write(Source.join("dir/a.txt"), "one").expect("a");
+
+		std::fs::write(Source.join("dir/b.txt"), "two").expect("b");
+
+		// A stale file where the source is a directory is replaced, not merged.
+		std::fs::write(&Dest, "stale").expect("stale file");
+
+		Copy_Or_Replace(&Source, &Dest).expect("dir over file");
+
+		assert_eq!(
+			std::fs::read_to_string(Dest.join("dir/a.txt")).expect("a copied"),
+			"one"
+		);
+
+		// Force equal mtimes so the incremental size+mtime gate is exercised
+		// on every platform, not only where `fs::copy` preserves timestamps.
+		let SrcMeta =
+			std::fs::metadata(Source.join("dir/a.txt")).expect("src meta");
+
+		let DstFile = std::fs::OpenOptions::new()
+			.write(true)
+			.open(Dest.join("dir/a.txt"))
+			.expect("dest open");
+
+		DstFile
+			.set_modified(SrcMeta.modified().expect("src mtime"))
+			.expect("set mtime");
+
+		drop(DstFile);
+
+		let Before = std::fs::metadata(Dest.join("dir/a.txt"))
+			.expect("dest meta")
+			.modified()
+			.expect("dest mtime");
+
+		Copy_Or_Replace(&Source, &Dest).expect("unchanged copy");
+
+		let After = std::fs::metadata(Dest.join("dir/a.txt"))
+			.expect("dest meta")
+			.modified()
+			.expect("dest mtime");
+
+		assert_eq!(Before, After, "unchanged file keeps its mtime");
+
+		// A stale directory where the source is a file is replaced.
+		let FileSource = Sandbox.join("file.txt");
+
+		std::fs::write(&FileSource, "file").expect("file source");
+
+		let DirDest = Sandbox.join("dir-dest");
+
+		std::fs::create_dir_all(&DirDest).expect("stale dir");
+
+		std::fs::write(DirDest.join("stale.txt"), "stale")
+			.expect("stale child");
+
+		Copy_Or_Replace(&FileSource, &DirDest).expect("file over dir");
+
+		assert_eq!(
+			std::fs::read_to_string(&DirDest).expect("file copied"),
+			"file"
+		);
+
+		let _ = std::fs::remove_dir_all(&Sandbox);
+	}
 }
 
 use std::{

@@ -50,7 +50,7 @@ impl crate::Derive::Editor::Parse::Visit::Trait<Vec<String>> for Struct {
 		let mut Collector =
 			Collector { Local:self.Local.clone(), Out:Vec::new() };
 
-		oxc_ast_visit::Visit::visit_program(&mut Collector, Program);
+		Syntactic::TypeScript::Traverse::Fn(Program, &mut Collector);
 
 		let mut Out = Collector.Out;
 
@@ -71,7 +71,7 @@ struct Collector {
 	Out:Vec<String>,
 }
 
-impl<'a> oxc_ast_visit::Visit<'a> for Collector {
+impl<'a> Syntactic::TypeScript::Traverse::Visit<'a> for Collector {
 	fn visit_static_member_expression(
 		&mut self,
 
@@ -83,7 +83,9 @@ impl<'a> oxc_ast_visit::Visit<'a> for Collector {
 			}
 		}
 
-		oxc_ast_visit::walk::walk_static_member_expression(self, Node);
+		Syntactic::TypeScript::Traverse::walk::walk_static_member_expression(
+			self, Node,
+		);
 	}
 
 	fn visit_ts_qualified_name(&mut self, Node:&ast::TSQualifiedName<'a>) {
@@ -93,8 +95,10 @@ impl<'a> oxc_ast_visit::Visit<'a> for Collector {
 			}
 		}
 
-		oxc_ast_visit::walk::walk_ts_qualified_name(self, Node);
+		Syntactic::TypeScript::Traverse::walk::walk_ts_qualified_name(
+			self, Node,
+		);
 	}
 }
 
-use oxc_ast::ast;
+use Syntactic::TypeScript::Oxc::Ast::ast;

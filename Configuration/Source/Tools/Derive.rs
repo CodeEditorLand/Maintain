@@ -1,0 +1,597 @@
+//! # Tools::Derive: `Hosted::Derivation::Domain` adapters over the tool derivations
+//!
+//! ## Contract
+//!
+//! - `TauriSurfaceDomain`: input `{ Root }`; output `TauriSurfaceOutput {
+//!   Manifest, Files }`. Calls `Tools::TauriSurface::RenderArtifacts` and
+//!   `ManifestFrom`; `Artifacts` maps the rendered texts to absolute paths
+//!   under `Root` so `Machine::Emit` writes them through the shared
+//!   write-if-changed path. `Fingerprint` delegates to
+//!   `TauriSurface_Fingerprint` (relative paths + bytes only, no absolute
+//!   root); `Provenance` copies the canonical `Land.Certificate/1` fields
+//!   rendered into `Generated/Tauri/Certificate.json`.
+//! - `BuildConfigDomain`: input `{ Root }`; output `BuildConfigOutput { Checks
+//!   }` mapped from `Tools::BuildConfig::Check`; `Derive` records every
+//!   non-pass row as a finding (`error` -> `Error`, `warning` -> `Warning`,
+//!   `info` -> `Note`) and `Provenance` stamps generator, regeneration command,
+//!   `DirectiveOnly` policy, the `Checks` invariant (`Ok` when no error row
+//!   remains) and row counts in `Metadata`.
+//! - `NlsDomain`: input `{ Root, Locale, Directories }`; output `NlsOutput {
+//!   Checks }` mapped from `Tools::Nls::ValidateDirectories`; findings and
+//!   provenance follow the same shape as `BuildConfigDomain`.
+//! - `Fingerprint` records the root, every direct source path (descriptor,
+//!   handler registrations, webview roots, config profiles, MIME table) and
+//!   every option, so the shared Deriver cache keys on all inputs.
+//! - `Derive` stays pure: only reads sources; `Artifacts` supplies the writes.
+//!
+//! ## Limits
+//!
+//! - The generic Deriver engine (`Hosted::Derivation`) owns keys, caching,
+//!   certificates, findings and emission; these adapters only map typed inputs
+//!   and outputs to the existing single implementation.
+//! - Does not wire Mountain's build or the validator registry; callers use
+//!   `Machine::Derive::<Domain>` / `Machine::Emit::<Domain>` directly.
+//! - The convenience helpers (`DeriveTauriSurface`, `EmitTauriSurface`,
+//!   `DeriveBuildConfig`, `DeriveNls`, `TauriSurface_Key`) run on
+//!   `Derivation::Catalog::Shared_Machine()`, so memoization and stats survive
+//!   across calls and the facts prelude keeps Rest facts fresh before keying.
+//!
+//! Because: Elements should call one derivation machine over typed domains
+//! instead of reading generated projections or re-implementing the parsers.
+
+use std::path::{Path, PathBuf};
+
+use Hosted::Derivation::{Artifact, Context, Domain, Error, Fingerprint};
+
+/// Domain id of the Tauri surface derivation.
+pub const TAURI_SURFACE_DOMAIN_ID:&str = "tools.tauri-surface";
+
+/// Domain id of the build configuration derivation.
+pub const BUILD_CONFIG_DOMAIN_ID:&str = "tools.build-config";
+
+/// Domain id of the NLS artefact validation derivation.
+pub const NLS_DOMAIN_ID:&str = "tools.nls";
+
+/// One serialisable validator row in an adapter output.
+#[derive(Debug, Clone, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
+pub struct CheckRow {
+	/// Short check name.
+	pub Check:String,
+
+	/// Detail text.
+	pub Detail:String,
+
+	/// Severity spelling (`pass`, `error`, `warning`, `info`).
+	pub Level:String,
+}
+
+impl CheckRow {
+	/// Map one shared `Validate::Report` into serialisable rows.
+	pub fn FromReport(
+		Report:&crate::Validate::Report::Report,
+	) -> Vec<CheckRow> {
+		Report
+			.Results
+			.iter()
+			.map(|Each| {
+				CheckRow {
+					Check:Each.Check.clone(),
+
+					Detail:Each.Detail.clone(),
+
+					Level:Each.Level.As_Str().to_string(),
+				}
+			})
+			.collect()
+	}
+}
+
+/// Input of the Tauri surface domain.
+#[derive(Debug, Clone)]
+pub struct TauriSurfaceInput {
+	/// The Land root.
+	pub Root:PathBuf,
+}
+
+/// One rendered artefact in the Tauri surface output.
+#[derive(Debug, Clone, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
+pub struct RenderedFile {
+	/// Repo-relative artefact path.
+	pub Path:String,
+
+	/// Rendered text.
+	pub Text:String,
+}
+
+/// Output of the Tauri surface domain: the typed surface manifest plus the
+/// rendered artefact texts `Machine::Emit` writes.
+#[derive(Debug, Clone, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
+pub struct TauriSurfaceOutput {
+	/// Typed facts and SHA-256 digests of every artefact.
+	pub Manifest:crate::Tools::TauriSurface::SurfaceManifest,
+
+	/// Rendered artefact texts, in generation order.
+	pub Files:Vec<RenderedFile>,
+}
+
+/// The Tauri surface derivation domain.
+pub struct TauriSurfaceDomain;
+
+impl Domain for TauriSurfaceDomain {
+	type Input = TauriSurfaceInput;
+
+	type Output = TauriSurfaceOutput;
+
+	const ID:&'static str = TAURI_SURFACE_DOMAIN_ID;
+
+	const VERSION:&'static str = "1";
+
+	fn Fingerprint(Input:&Self::Input) -> Result<Fingerprint, Error> {
+		TauriSurface_Fingerprint(&Input.Root)
+	}
+
+	fn Derive(
+		Input:&Self::Input,
+		_Context:&Context<'_>,
+	) -> Result<Self::Output, Error> {
+		use crate::Tools::TauriSurface;
+
+		let Rendered = TauriSurface::RenderArtifacts(&Input.Root)
+			.map_err(|Cause| Error::Fn(Self::ID, Cause))?;
+
+		let Manifest = TauriSurface::ManifestFrom(&Input.Root, &Rendered)
+			.map_err(|Cause| Error::Fn(Self::ID, Cause))?;
+
+		let Files = Rendered
+			.Files
+			.iter()
+			.map(|(Path, Text)| {
+				RenderedFile { Path:Path.clone(), Text:Text.clone() }
+			})
+			.collect::<Vec<_>>();
+
+		Ok(TauriSurfaceOutput { Manifest, Files })
+	}
+
+	fn Encode(Output:&Self::Output) -> Option<Vec<u8>> {
+		serde_json::to_vec(Output).ok()
+	}
+
+	fn Decode(Bytes:&[u8]) -> Option<Self::Output> {
+		serde_json::from_slice(Bytes).ok()
+	}
+
+	fn Artifacts(Input:&Self::Input, Output:&Self::Output) -> Vec<Artifact> {
+		Output
+			.Files
+			.iter()
+			.map(|File| {
+				Artifact {
+					Path:Input.Root.join(&File.Path),
+
+					Text:File.Text.clone(),
+				}
+			})
+			.collect()
+	}
+
+	fn Provenance(
+		_Input:&Self::Input,
+		Output:&Self::Output,
+		Certificate:&mut Hosted::Derivation::Certificate,
+	) {
+		let Rendered = Output
+			.Files
+			.iter()
+			.find(|Each| Each.Path == crate::Tools::TauriSurface::CERTIFICATE);
+
+		if let Some(Rendered) = Rendered {
+			if let Ok(Parsed) = Hosted::Certificate::Parse(&Rendered.Text) {
+				Hosted::Certificate::Attach(Certificate, &Parsed);
+			}
+		}
+	}
+}
+
+/// Canonical checkout-independent fingerprint of the Tauri surface inputs:
+/// the domain id/version, then every source file from
+/// `Tools::TauriSurface::Fingerprint_Files` as its relative path followed by
+/// its raw bytes. No absolute root or missing-path spelling enters the key.
+///
+/// # Errors
+///
+/// Returns an input error when a source file cannot be read.
+pub fn TauriSurface_Fingerprint(Root:&Path) -> Result<Fingerprint, Error> {
+	let Files = crate::Tools::TauriSurface::Fingerprint_Files(Root)
+		.map_err(|Cause| Error::Fn(TAURI_SURFACE_DOMAIN_ID, Cause))?;
+
+	let mut Fp = Fingerprint::New();
+
+	Fp.Text(TAURI_SURFACE_DOMAIN_ID);
+
+	Fp.Text(<TauriSurfaceDomain as Domain>::VERSION);
+
+	for Relative in &Files {
+		Fp.Text(Relative);
+
+		Fp.Path(&Root.join(Relative))?;
+	}
+
+	Ok(Fp)
+}
+
+/// Content-addressed base key of the Tauri surface derivation for `Root`,
+/// computed through the shared engine over `TauriSurface_Fingerprint`.
+///
+/// # Errors
+///
+/// Returns the engine's input error when a source file cannot be read.
+pub fn TauriSurface_Key(Root:&Path) -> Result<Hosted::Derivation::Key, Error> {
+	crate::Derivation::Catalog::Shared_Machine().Key_Of::<TauriSurfaceDomain>(
+		&TauriSurfaceInput { Root:Root.to_path_buf() },
+	)
+}
+
+/// Input of the build configuration domain.
+#[derive(Debug, Clone)]
+pub struct BuildConfigInput {
+	/// The Land root.
+	pub Root:PathBuf,
+}
+
+/// Output of the build configuration domain.
+#[derive(Debug, Clone, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
+pub struct BuildConfigOutput {
+	/// Validator rows in report order.
+	pub Checks:Vec<CheckRow>,
+}
+
+/// The build configuration derivation domain.
+pub struct BuildConfigDomain;
+
+impl Domain for BuildConfigDomain {
+	type Input = BuildConfigInput;
+
+	type Output = BuildConfigOutput;
+
+	const ID:&'static str = BUILD_CONFIG_DOMAIN_ID;
+
+	const VERSION:&'static str = "1";
+
+	fn Fingerprint(Input:&Self::Input) -> Result<Fingerprint, Error> {
+		let mut Fp = Fingerprint::New();
+
+		Fp.Text(Self::ID);
+
+		Fp.Text(Self::VERSION);
+
+		Fp.Text(&Input.Root.to_string_lossy());
+
+		for Relative in [
+			".cargo/config.toml",
+			"Cargo.toml",
+			"Element/Mountain/tauri.conf.json",
+			"Element/Maintain/Configuration/Source/Build/Driver/CLI/Stage/TauriConfigOverride.rs",
+			"Element/Maintain/Configuration/Source/Build/Driver/CLI/Stage/Execute.rs",
+			"Element/Maintain/Configuration/Source/Build/Transaction/Mountain/Tauri/Configure_Tauri.rs",
+		] {
+			AddIfExists(&mut Fp, &Input.Root.join(Relative))?;
+		}
+
+		Ok(Fp)
+	}
+
+	fn Derive(
+		Input:&Self::Input,
+		Context:&Context<'_>,
+	) -> Result<Self::Output, Error> {
+		let Report = crate::Tools::BuildConfig::Check(&Input.Root);
+
+		let Output = BuildConfigOutput { Checks:CheckRow::FromReport(&Report) };
+
+		Record_Checks(Context, &Output.Checks);
+
+		Ok(Output)
+	}
+
+	fn Encode(Output:&Self::Output) -> Option<Vec<u8>> {
+		serde_json::to_vec(Output).ok()
+	}
+
+	fn Decode(Bytes:&[u8]) -> Option<Self::Output> {
+		serde_json::from_slice(Bytes).ok()
+	}
+
+	fn Provenance(
+		_Input:&Self::Input,
+		Output:&Self::Output,
+		Certificate:&mut Hosted::Derivation::Certificate,
+	) {
+		Stamp_Checks(
+			&Output.Checks,
+			"Maintain Tools BuildConfig",
+			"cargo run -q -p Maintain -- Tools BuildConfig",
+			Certificate,
+		);
+	}
+}
+
+/// Input of the NLS validation domain.
+#[derive(Debug, Clone)]
+pub struct NlsInput {
+	/// The Land root.
+	pub Root:PathBuf,
+
+	/// Optional translated message array to compare.
+	pub Locale:Option<PathBuf>,
+
+	/// Explicit output directories; empty means discover under Rest's bundle
+	/// root.
+	pub Directories:Vec<PathBuf>,
+}
+
+/// Output of the NLS validation domain.
+#[derive(Debug, Clone, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
+pub struct NlsOutput {
+	/// Validator rows in report order.
+	pub Checks:Vec<CheckRow>,
+}
+
+/// The NLS validation derivation domain.
+pub struct NlsDomain;
+
+impl Domain for NlsDomain {
+	type Input = NlsInput;
+
+	type Output = NlsOutput;
+
+	const ID:&'static str = NLS_DOMAIN_ID;
+
+	const VERSION:&'static str = "1";
+
+	fn Fingerprint(Input:&Self::Input) -> Result<Fingerprint, Error> {
+		let mut Fp = Fingerprint::New();
+
+		Fp.Text(Self::ID);
+
+		Fp.Text(Self::VERSION);
+
+		Fp.Text(&Input.Root.to_string_lossy());
+
+		AddIfExists(&mut Fp, &Input.Root.join(crate::Tools::Nls::BUNDLE_ROOT))?;
+
+		if let Some(Locale) = &Input.Locale {
+			Fp.Text(&Locale.to_string_lossy());
+
+			AddIfExists(&mut Fp, Locale)?;
+		}
+
+		for Directory in &Input.Directories {
+			Fp.Text(&Directory.to_string_lossy());
+
+			AddIfExists(&mut Fp, Directory)?;
+		}
+
+		Ok(Fp)
+	}
+
+	fn Derive(
+		Input:&Self::Input,
+		Context:&Context<'_>,
+	) -> Result<Self::Output, Error> {
+		let Report = crate::Tools::Nls::ValidateDirectories(
+			&Input.Root,
+			Input.Locale.as_deref(),
+			&Input.Directories,
+		);
+
+		let Output = NlsOutput { Checks:CheckRow::FromReport(&Report) };
+
+		Record_Checks(Context, &Output.Checks);
+
+		Ok(Output)
+	}
+
+	fn Encode(Output:&Self::Output) -> Option<Vec<u8>> {
+		serde_json::to_vec(Output).ok()
+	}
+
+	fn Decode(Bytes:&[u8]) -> Option<Self::Output> {
+		serde_json::from_slice(Bytes).ok()
+	}
+
+	fn Provenance(
+		_Input:&Self::Input,
+		Output:&Self::Output,
+		Certificate:&mut Hosted::Derivation::Certificate,
+	) {
+		Stamp_Checks(
+			&Output.Checks,
+			"Maintain Tools Nls",
+			"cargo run -q -p Maintain -- Tools Nls",
+			Certificate,
+		);
+	}
+}
+
+/// Record every non-pass validator row as a derivation finding.
+fn Record_Checks(Context:&Context<'_>, Checks:&[CheckRow]) {
+	for Each in Checks {
+		let Severity = match Each.Level.as_str() {
+			"error" => Hosted::Derivation::Severity::Error,
+
+			"warning" => Hosted::Derivation::Severity::Warning,
+
+			"info" => Hosted::Derivation::Severity::Note,
+
+			_ => continue,
+		};
+
+		Context.Finding(Severity, &Each.Check, &Each.Detail, None);
+	}
+}
+
+/// Stamp canonical `Land.Certificate/1` provenance for one validator-row
+/// domain: generator, regeneration command, `DirectiveOnly` policy (no emitted
+/// artifact), the `Checks` invariant and row counts/rows in `Metadata`.
+fn Stamp_Checks(
+	Checks:&[CheckRow],
+	Generator:&str,
+	Regen:&str,
+	Certificate:&mut Hosted::Derivation::Certificate,
+) {
+	let Count =
+		|Level:&str| Checks.iter().filter(|Each| Each.Level == Level).count();
+
+	let Errors = Count("error");
+
+	let Warnings = Count("warning");
+
+	Certificate.Generator = Generator.to_string();
+
+	Certificate.Regen = Regen.to_string();
+
+	Certificate.Policy = String::from("DirectiveOnly");
+
+	Certificate.Invariants = vec![Hosted::Certificate::Invariant {
+		Id:String::from("Checks"),
+
+		Ok:Errors == 0,
+
+		Detail:format!(
+			"rows={} errors={Errors} warnings={Warnings} pass={} info={}",
+			Checks.len(),
+			Count("pass"),
+			Count("info")
+		),
+	}];
+
+	let mut Metadata = std::collections::BTreeMap::new();
+
+	Metadata.insert(String::from("Checks"), serde_json::json!(Checks.len()));
+
+	Metadata.insert(String::from("Errors"), serde_json::json!(Errors));
+
+	Metadata.insert(String::from("Warnings"), serde_json::json!(Warnings));
+
+	Metadata.insert(
+		String::from("Rows"),
+		serde_json::to_value(Checks).unwrap_or(serde_json::Value::Null),
+	);
+
+	Certificate.Metadata = Metadata;
+}
+
+/// Add one direct source path to a fingerprint; missing optional inputs are
+/// recorded by name instead of failing the derivation. Directories are walked
+/// in deterministic order because `Fingerprint::Path` reads one file.
+fn AddIfExists(Fp:&mut Fingerprint, Path:&Path) -> Result<(), Error> {
+	if !Path.exists() {
+		Fp.Text(&format!("missing:{}", Path.display()));
+
+		return Ok(());
+	}
+
+	if Path.is_dir() {
+		return AddDirectory(Fp, Path, Path);
+	}
+
+	Fp.Path(Path)?;
+
+	Ok(())
+}
+
+/// Recursively add every file below `Directory`, recording its relative path
+/// before its digest.
+fn AddDirectory(
+	Fp:&mut Fingerprint,
+	Root:&Path,
+	Directory:&Path,
+) -> Result<(), Error> {
+	let mut Entries = std::fs::read_dir(Directory)
+		.map_err(|Cause| {
+			Error::Fn(
+				"tools.fingerprint",
+				format!("{}: {Cause}", Directory.display()),
+			)
+		})?
+		.filter_map(|Each| Each.ok())
+		.collect::<Vec<_>>();
+
+	Entries.sort_by_key(|Each| Each.file_name());
+
+	for Entry in Entries {
+		let Full = Entry.path();
+
+		if Full.is_dir() {
+			AddDirectory(Fp, Root, &Full)?;
+		} else if Full.is_file() {
+			let Relative = Full
+				.strip_prefix(Root)
+				.unwrap_or(&Full)
+				.to_string_lossy()
+				.replace('\\', "/");
+
+			Fp.Text(&format!("path:{Relative}"));
+
+			Fp.Path(&Full)?;
+		}
+	}
+
+	Ok(())
+}
+
+/// Derive the Tauri surface through the shared machine.
+///
+/// # Errors
+///
+/// Returns the shared Deriver error (fingerprint, cache or domain failure).
+pub fn DeriveTauriSurface(
+	Root:&Path,
+) -> Result<Hosted::Derivation::Outcome<TauriSurfaceOutput>, Error> {
+	crate::Derivation::Catalog::Shared_Machine().Derive::<TauriSurfaceDomain>(
+		&TauriSurfaceInput { Root:Root.to_path_buf() },
+	)
+}
+
+/// Derive and emit the Tauri surface artefacts through the shared machine.
+///
+/// # Errors
+///
+/// Returns the shared Deriver error (fingerprint, cache, domain or write
+/// failure).
+pub fn EmitTauriSurface(
+	Root:&Path,
+) -> Result<Hosted::Derivation::Emission<TauriSurfaceOutput>, Error> {
+	crate::Derivation::Catalog::Shared_Machine().Emit::<TauriSurfaceDomain>(
+		&TauriSurfaceInput { Root:Root.to_path_buf() },
+	)
+}
+
+/// Derive the build configuration facts through the shared machine.
+///
+/// # Errors
+///
+/// Returns the shared Deriver error (fingerprint, cache or domain failure).
+pub fn DeriveBuildConfig(
+	Root:&Path,
+) -> Result<Hosted::Derivation::Outcome<BuildConfigOutput>, Error> {
+	crate::Derivation::Catalog::Shared_Machine().Derive::<BuildConfigDomain>(
+		&BuildConfigInput { Root:Root.to_path_buf() },
+	)
+}
+
+/// Derive the NLS validation rows through the shared machine.
+///
+/// # Errors
+///
+/// Returns the shared Deriver error (fingerprint, cache or domain failure).
+pub fn DeriveNls(
+	Root:&Path,
+	Locale:Option<PathBuf>,
+	Directories:Vec<PathBuf>,
+) -> Result<Hosted::Derivation::Outcome<NlsOutput>, Error> {
+	crate::Derivation::Catalog::Shared_Machine().Derive::<NlsDomain>(
+		&NlsInput { Root:Root.to_path_buf(), Locale, Directories },
+	)
+}

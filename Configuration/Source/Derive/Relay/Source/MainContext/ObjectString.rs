@@ -45,6 +45,6 @@ pub(crate) fn Fn(
 	None
 }
 
-use oxc_ast::ast;
+use Syntactic::TypeScript::Oxc::Ast::ast;
 
 use crate::Derive::Relay::Source::MainContext::Struct;

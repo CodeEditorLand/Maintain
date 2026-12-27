@@ -24,6 +24,27 @@ pub struct Struct {
 	/// Generator source relative to the Land root.
 	pub Source:String,
 
+	/// Generator version; bump when the emitted bytes can change.
+	#[serde(default)]
+	pub Version:String,
+
+	/// Output schema or certificate tag owned by this generator.
+	#[serde(default)]
+	pub Schema:String,
+
+	/// Independent freshness certificate path, or empty when the generator has
+	/// none and the provenance manifest is the only digest record.
+	#[serde(default)]
+	pub Certificate:String,
+
+	/// Exact command that regenerates every output of this generator.
+	#[serde(default)]
+	pub Regen:String,
+
+	/// Commit policy: `CheckedIn`, `BuildOnly`, `Mixed` or `DirectiveOnly`.
+	#[serde(default)]
+	pub Policy:String,
+
 	/// Migration status: `Registered`, `Migrated`, `Legacy` or `Retired`.
 	pub Status:String,
 

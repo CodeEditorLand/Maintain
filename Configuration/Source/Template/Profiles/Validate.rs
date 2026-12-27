@@ -23,6 +23,21 @@ pub fn Fn(
 		));
 	}
 
+	// The compiled generated table is checked by the same pure invariants the
+	// gate and the generated compile-time assertions use, so source validation
+	// and the buildability gate cannot disagree about the committed matrix.
+	let Intrinsic =
+		crate::Build::Resolution::Profile_Descriptor::Invariants::Check_All(
+			crate::Build::Resolution::Profile_Descriptor::All(),
+		);
+
+	if !Intrinsic.is_empty() {
+		return Err(format!(
+			"profile matrix: generated descriptor invariants failed: {}",
+			Intrinsic.join("; ")
+		));
+	}
+
 	let mut Seen:BTreeSet<String> = BTreeSet::new();
 
 	let mut Warnings:Vec<String> = Vec::new();
@@ -199,11 +214,25 @@ pub fn Fn(
 			}
 		}
 
-		if Profile.Reactor
-			&& matches!(Profile.Shell.as_str(), "Browser" | "Node")
-		{
-			Warnings.push(format!(
-				"profile {Name}: Rest-kind `-reactor` publishes ReactorBackend, but the prebuilt Rest binary requires `RestReactorBuild`; the descriptor does not activate a Rest Reactor compile path"
+		let Rest_Kind =
+			crate::Build::Resolution::Route::Output::Features::Is_Rest_Shell(
+				&Profile.Shell,
+			);
+
+		let Rest_Gate = crate::Build::Resolution::Route::Output::Features::Rest_Reactor_Gate;
+
+		let Has_Rest_Gate =
+			Profile.Features.iter().any(|Feature| Feature == Rest_Gate);
+
+		if Rest_Kind && Profile.Reactor && !Has_Rest_Gate {
+			return Err(format!(
+				"profile matrix: Rest-kind `-reactor` profile `{Name}` does not select `{Rest_Gate}`; the Rest server would compile without its Reactor build path"
+			));
+		}
+
+		if Has_Rest_Gate && !(Rest_Kind && Profile.Reactor) {
+			return Err(format!(
+				"profile matrix: `{Name}` selects Rest-only `{Rest_Gate}` but is not a Rest-kind `-reactor` profile"
 			));
 		}
 
@@ -213,9 +242,9 @@ pub fn Fn(
 					Name, Config,
 				);
 
-			if Command.contains("tauri") {
-				Warnings.push(format!(
-					"profile {Name}: Electron route resolves Tauri command `{Command}`; packaging follows the Mountain/Tauri installer path, not Electron packaging"
+			if !Command.contains("tauri") {
+				return Err(format!(
+					"profile matrix: Electron-shell profile `{Name}` resolves `{Command}`, not the Tauri build command its Tauri packaging expects"
 				));
 			}
 		}

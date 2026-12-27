@@ -39,4 +39,4 @@ pub mod Fn;
 
 mod Render;
 
-mod Table;
+pub mod Table;

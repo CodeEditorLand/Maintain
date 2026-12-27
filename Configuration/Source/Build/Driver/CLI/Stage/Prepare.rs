@@ -15,10 +15,10 @@ pub(crate) fn Fn(Environment:&HashMap<String, String>) -> Type<()> {
 
 	let Knowledge = Root.join("Target/Knowledge.redb");
 
-	let Release = Environment
-		.get("NODE_ENV")
-		.map(|Each| Each == "production")
-		.unwrap_or(false);
+	let Release =
+		crate::Build::Resolution::Profile_Descriptor::Environment_Is_Release(
+			Environment,
+		);
 
 	// The explicit test-build identity is part of the tree's reuse key: a
 	// product build must never reuse a test-staged tree and a test build must

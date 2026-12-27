@@ -14,4 +14,4 @@ pub(crate) fn Fn<'a>(Text:&'a str, Span:Span) -> &'a str {
 	M!(Take_Some_Or(Text.get(Span.start as usize..Span.end as usize), It, ""))
 }
 
-use oxc_span::Span;
+use Syntactic::TypeScript::Oxc::Span;

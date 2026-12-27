@@ -33,7 +33,7 @@ impl Struct<'_> {
 	}
 }
 
-use oxc_span::Span;
+use Syntactic::TypeScript::Oxc::Span;
 
 use crate::Oracle::{
 	Record::Evidence::Struct as Evidence,

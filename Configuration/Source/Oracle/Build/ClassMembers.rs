@@ -172,14 +172,14 @@ pub(crate) fn Fn(
 	}
 }
 
-use oxc_ast::ast::{
+use Syntactic::TypeScript::Oxc::Ast::ast::{
 	Class,
 	ClassElement,
 	Expression,
 	MethodDefinitionKind,
 	PropertyKey,
 };
-use oxc_span::GetSpan;
+use Syntactic::TypeScript::Oxc::GetSpan;
 
 use crate::Oracle::{
 	Build::Parameters::Fn as Parameters,

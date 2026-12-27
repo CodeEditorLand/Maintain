@@ -15,6 +15,7 @@ fn Fn() {
 		"GenerationCollisionCheck",
 		"GenerationSpliceCheck",
 		"GenerationProvenanceCheck",
+		"GenerationProvenanceFreshnessCheck",
 	] {
 		assert!(
 			Text.contains(&format!("\"{Name}\"")),

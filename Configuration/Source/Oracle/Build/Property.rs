@@ -38,8 +38,8 @@ pub(crate) fn Fn(Sheet:&Sheet, Signature:&TSPropertySignature) -> Member {
 	}
 }
 
-use oxc_ast::ast::{PropertyKey, TSPropertySignature};
-use oxc_span::GetSpan;
+use Syntactic::TypeScript::Oxc::Ast::ast::{PropertyKey, TSPropertySignature};
+use Syntactic::TypeScript::Oxc::GetSpan;
 
 use crate::Oracle::{
 	Module::Sheet::Struct as Sheet,

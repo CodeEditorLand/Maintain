@@ -1,0 +1,53 @@
+//! # ContributionGraph: VS Code's contribution graph, liveness and projections
+//!
+//! ## Contract
+//!
+//! - `Model`: the typed graph (commands, menus, keybindings, configuration
+//!   keys, views/containers, context keys, API proposals, activation events,
+//!   extension dependencies, languages/grammars/themes, workbench modules,
+//!   edges, orphans, prune candidates, per-profile liveness and gates).
+//! - `Facts`: reads the canonical Rest fact tree (`commands`, `menus`,
+//!   `keybindings`, `extensionpoints`, `contributions`) through
+//!   `Build::Contract::Fact::Read::Fn`, never by re-scanning upstream source.
+//! - `Liveness`: evaluates contribution gates over the compiled profile
+//!   descriptors (`Build::Resolution::Profile_Descriptor::All`) so every
+//!   profile and its Cargo features share one gate table.
+//! - `Compute`: pure join/reachability/orphan computation over the typed rows.
+//! - `Render`: deterministic Rust and TypeScript typed projections plus a
+//!   structured report and certificate.
+//! - `Derive::Domain`: the `Hosted::Derivation::Domain` adapter
+//!   (`Maintain.ContributionGraph`, version `contribution-graph/1`), callable
+//!   through `Hosted::Derivation::Machine::{Derive,Emit}`.
+//! - `Gate`: freshness and invariant check consumed by `Maintain Gate`.
+//!
+//! ## Limits
+//!
+//! - The graph is static: runtime `executeCommand` calls and dynamic
+//!   `setContext` writes are not consumer edges, so orphans are review
+//!   candidates, never automatic deletions.
+//! - Source configuration keys, views, view containers and context keys come
+//!   from the Rest contribution fact, which resolves literals and same-file
+//!   constants only; computed identifiers are holes.
+//!
+//! Because: contribution liveness was previously spread across hand tables and
+//! runtime lookups; one derived graph feeds typed projections, gates and the
+//! shared derivation machine.
+
+pub mod Compute;
+
+pub mod Derive;
+
+pub mod Facts;
+
+pub mod Gate;
+
+pub mod Generated;
+
+pub mod Liveness;
+
+pub mod Model;
+
+pub mod Render;
+
+#[cfg(test)]
+mod Tests;

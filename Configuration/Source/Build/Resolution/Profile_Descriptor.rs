@@ -85,6 +85,52 @@ pub fn For_Profile(Name:&str) -> Option<&'static Descriptor> {
 		.or_else(|| Name.strip_suffix("-reactor").and_then(|Base| Find(Base)))
 }
 
+/// Whether one profile is a release build.
+///
+/// A generated route profile owns its Cargo compiler profile in the
+/// descriptor (`Cargo_Profile`), so the descriptor is authoritative even when
+/// the caller passes a development `NODE_ENV` or the profile name does not
+/// start with `production`/`release` (for example `web-browser`, `oxc-bundle`
+/// and `swc-bundle` are release profiles). A custom profile without a
+/// descriptor keeps the `Configuration::Profile::Kind::Is_Release` fallback
+/// over its name and `NODE_ENV`; a custom name that merely contains
+/// `release`/`production` is release too, matching the historical Tauri
+/// override heuristic.
+pub fn Is_Release(
+	Profile:&str,
+
+	Environment:&std::collections::HashMap<String, String>,
+) -> bool {
+	if let Some(Descriptor) = For_Profile(Profile) {
+		return Descriptor.Cargo_Profile == "release";
+	}
+
+	let Lower = Profile.to_ascii_lowercase();
+
+	crate::Configuration::Profile::Kind::Is_Release(
+		Profile,
+		Environment.get("NODE_ENV").map(String::as_str),
+	) || Lower.contains("release")
+		|| Lower.contains("production")
+}
+
+/// Whether the resolved build environment names a release profile.
+///
+/// Reads `Profile` then `LandBundleProfile` (the generated name published by
+/// `Build::Contract::Decision::Env_Pairs`) and applies [`Is_Release`]. Without
+/// a profile name only `NODE_ENV=production` is release.
+pub fn Environment_Is_Release(
+	Environment:&std::collections::HashMap<String, String>,
+) -> bool {
+	let Profile = Environment
+		.get("Profile")
+		.or_else(|| Environment.get("LandBundleProfile"))
+		.map(String::as_str)
+		.unwrap_or("");
+
+	Is_Release(Profile, Environment)
+}
+
 /// Publish the descriptor's canonical Cargo features and resolved icon key
 /// into one resolved environment. Caller-supplied `CargoFeatures` are merged
 /// through the shared composer instead of being overwritten.
@@ -110,3 +156,5 @@ pub fn Apply(
 }
 
 pub mod Generated;
+
+pub mod Invariants;

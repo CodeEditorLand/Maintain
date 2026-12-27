@@ -11,22 +11,24 @@ pub fn Fn(Profiles:&[Resolved]) -> Result<String, String> {
 	let mut Aliases = Table::new();
 
 	for Profile in Profiles {
-		let Features = match Profile.Features.is_empty() {
+		let Features = match Profile.Alias_Features.is_empty() {
 			true => String::new(),
 
-			false => format!(" --features {}", Profile.Features.join(",")),
+			false => {
+				format!(" --features {}", Profile.Alias_Features.join(","))
+			},
 		};
 
 		let Build_Command = format!(
-			"--config .config/land/generated/profiles/{}.toml build -p Mountain{}",
-			Profile.Name, Features
+			"--config .config/land/generated/profiles/{}.toml build -p {}{}",
+			Profile.Name, Profile.Alias_Package, Features
 		);
 
 		Aliases.insert(&format!("land-{}", Profile.Name), value(Build_Command));
 
 		let Check_Command = format!(
-			"--config .config/land/generated/profiles/{}.toml check -p Mountain{}",
-			Profile.Name, Features
+			"--config .config/land/generated/profiles/{}.toml check -p {}{}",
+			Profile.Name, Profile.Alias_Package, Features
 		);
 
 		Aliases.insert(

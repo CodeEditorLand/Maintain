@@ -22,4 +22,4 @@ pub(crate) fn Fn(Name:&ModuleExportName) -> String {
 	}
 }
 
-use oxc_ast::ast::ModuleExportName;
+use Syntactic::TypeScript::Oxc::Ast::ast::ModuleExportName;

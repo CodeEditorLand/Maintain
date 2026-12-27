@@ -68,7 +68,7 @@ impl crate::Derive::Editor::Parse::Visit::Trait<Vec<Import>> for Struct {
 	}
 }
 
-use oxc_ast::ast;
+use Syntactic::TypeScript::Oxc::Ast::ast;
 
 use crate::Derive::Editor::Extract::Import::{
 	Import::Struct as Import,

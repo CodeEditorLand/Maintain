@@ -1,0 +1,19 @@
+{
+	"Schema": 1,
+	"Note": "Ratchet for direct oxc_*/tsrs_*/lightningcss/oxc_sourcemap imports outside Substrate/Syntactic. Lowering a count is progress; re-run --UpdateBaseline to lock it in. Tests, generated/build output and allowlisted build scripts are excluded.",
+	"GeneratedBy": "Maintain Validate --Only oxc-facade --UpdateBaseline",
+	"Rules": {
+		"direct_import_files": 0,
+		"direct_import_lines": 0,
+		"ast_visit_files": 0,
+		"qualified_path_lines": 0
+	},
+	"Scopes": {
+		"Element/Rest": 0,
+		"Element/Water": 0,
+		"Element/Maintain": 0,
+		"Element/Other": 0,
+		"Substrate": 0,
+		"Other": 0
+	}
+}

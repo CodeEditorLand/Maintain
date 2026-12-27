@@ -13,6 +13,12 @@ pub struct Struct {
 
 	/// `(key relative to Element/Mountain, destination)` pairs, in row order.
 	pub Resources:Vec<(String, String)>,
+
+	/// Whether the host embeds `Target/frontend`, from the typed
+	/// `KnowledgeDce` host derivation (`Decide::ResolveHostOf`): true for
+	/// `Tauri` and `Tauri-Embed` (both resolve `frontendDist` to the local
+	/// tree), false only for the URL-loading `Tauri-Server`.
+	pub EmbeddedAssets:bool,
 }
 
 use bbtree::unsync::BBTreeMap;

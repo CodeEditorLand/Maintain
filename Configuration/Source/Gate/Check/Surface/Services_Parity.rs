@@ -3,7 +3,9 @@
 //! ## Contract
 //!
 //! - `Fn`: The authored Services manifest and the committed `Services.d.ts`
-//!   agree:
+//!   agree, and every `__CEL_SERVICES__` key the Rest payload accessor
+//!   populates has a manifest row (the accessor owns the populated key set; the
+//!   manifest owns the declared TypeScript shape and fact evidence).
 //!
 //! ## Limits
 //!
@@ -129,6 +131,23 @@ pub fn Fn() -> Result<(), String> {
 			return Err(format!(
 				"manifest bag key {Name} is absent from Services.d.ts"
 			));
+		}
+	}
+
+	// Every key the Rest payload accessor populates must have a manifest row:
+	// the accessor owns the populated key set, and an undeclared populated key
+	// is invisible to the bag graph and to `Services.d.ts`.
+	let Accessor =
+		LandRoot.join(crate::ServiceGraph::Constants::DefaultAccessorSource);
+
+	if let Ok(Accessor_Text) = std::fs::read_to_string(&Accessor) {
+		for Key in crate::ServiceGraph::ParseAccessorBagKeys::Fn(&Accessor_Text)
+		{
+			if Bag_Manifest.get(Key.as_str()).copied() != Some(1) {
+				return Err(format!(
+					"CELExposeAccessor populates {Key} but the Services manifest declares no row for it"
+				));
+			}
 		}
 	}
 

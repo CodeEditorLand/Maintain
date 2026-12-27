@@ -16,6 +16,8 @@ pub(in crate::Gate) mod Generation_Splice_Check;
 
 pub(in crate::Gate) mod Generation_Provenance_Check;
 
+pub(in crate::Gate) mod Generation_Provenance_Freshness_Check;
+
 pub(in crate::Gate) mod TypeScript_Validity_Check;
 
 pub(in crate::Gate) mod Generation_Path_Spelling_Ok;

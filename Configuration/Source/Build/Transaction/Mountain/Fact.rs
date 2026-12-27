@@ -2,6 +2,8 @@
 
 pub mod Agent;
 
+pub mod Commands;
+
 pub mod Constants;
 
 pub mod EffectClaims;

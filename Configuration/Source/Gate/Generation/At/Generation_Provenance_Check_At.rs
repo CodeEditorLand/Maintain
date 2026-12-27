@@ -36,30 +36,13 @@ pub fn Fn(LandRoot:&Path) -> Result<(), String> {
 				continue;
 			}
 
-			let Markdown = Path.ends_with(".md");
-
-			if !Markdown && !(Path.ends_with(".rs") || Path.ends_with(".ts")) {
-				continue;
-			}
-
-			let Ok(Text) = std::fs::read_to_string(LandRoot.join(Path)) else {
-				continue;
-			};
-
-			let Banner = match Markdown {
-				true => Hosted::Provenance::Markdown::Fn(&Row.Producer),
-
-				false => Hosted::Provenance::Line::Fn(&Row.Producer),
-			};
-
-			if !Text.lines().take(64).any(|Line| Line.trim() == Banner.as_str())
-			{
-				return Err(format!(
-					"generation output `{Path}` ({}) does not carry the `{}` \
-					 provenance header",
-					Row.ID, Row.Producer
-				));
-			}
+			crate::Provenance::Header::Fn(
+				LandRoot,
+				Path,
+				&Row.Producer,
+				&Row.Version,
+			)
+			.map_err(|Why| format!("{Why} ({})", Row.ID))?;
 		}
 	}
 

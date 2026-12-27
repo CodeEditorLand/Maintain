@@ -38,6 +38,6 @@ impl crate::Derive::Editor::Parse::Visit::Trait<bool> for Struct<'_> {
 	}
 }
 
-use oxc_ast::ast;
+use Syntactic::TypeScript::Oxc::Ast::ast;
 
 use crate::Derive::Editor::Extract::Import::Probe::Struct;

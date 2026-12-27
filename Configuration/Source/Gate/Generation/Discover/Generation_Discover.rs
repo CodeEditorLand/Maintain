@@ -50,7 +50,7 @@ pub fn Fn(
 		Out.push(
 			crate::Gate::Generation::Discover::Generation_Discovered::Struct {
 				ID:String::from("Maintain.Derive.Implementation"),
-				Producer:String::from("Maintain Derive"),
+				Producer:String::from("Maintain Implementation"),
 				Source:String::from(
 					"Element/Maintain/Configuration/Source/Derive/Implementation.rs",
 				),

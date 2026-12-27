@@ -78,11 +78,15 @@ pub fn Fn(
 
 	// One icon variant per resolved build identity. The build driver, the
 	// Tauri override and `Maintain Icon` all read this key instead of deriving
-	// their own answer from the raw shell name.
-	let _ = Environment.insert(
-		String::from("IconVariant"),
-		crate::Icon::Variant::Enum::Of_Flavors(&Selected).Key().to_string(),
-	);
+	// their own answer from the raw shell name. A generated route profile owns
+	// its icon in the descriptor; only a custom profile without a descriptor
+	// falls back to the flavour overlays.
+	let IconVariant = Profile
+		.and_then(crate::Icon::Variant::Enum::Of_Profile)
+		.unwrap_or_else(|| crate::Icon::Variant::Enum::Of_Flavors(&Selected));
+
+	let _ = Environment
+		.insert(String::from("IconVariant"), IconVariant.Key().to_string());
 
 	let Tiers:BBTreeMap<String, String> = Environment
 		.iter()

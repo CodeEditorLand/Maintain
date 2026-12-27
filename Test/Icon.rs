@@ -605,3 +605,170 @@ fn workbench_icon_overlays_the_build_owned_copies() {
 
 	let _ = std::fs::remove_dir_all(&sandbox);
 }
+
+#[test]
+fn generated_profile_descriptors_supply_the_icon_variant() {
+	use LibraryMaintain::Build::Resolution::Profile_Descriptor;
+
+	assert_eq!(
+		Variant::Enum::Of_Profile("debug-embedded"),
+		Some(Variant::Enum::Embedded),
+		"a Minimal/Embedded profile descriptor owns the embedded icon"
+	);
+
+	assert_eq!(
+		Variant::Enum::Of_Profile("debug-bundled-reactor"),
+		Some(Variant::Enum::Reactor),
+		"a -reactor profile descriptor owns the reactor icon"
+	);
+
+	assert_eq!(
+		Variant::Enum::Of_Profile("web-browser"),
+		Some(Variant::Enum::Default)
+	);
+
+	assert_eq!(Variant::Enum::Of_Profile("no-such-profile"), None);
+
+	for Descriptor in Profile_Descriptor::All() {
+		let Icon =
+			Variant::Enum::Of_Profile(Descriptor.Name).unwrap_or_else(|| {
+				panic!("profile {} has no icon", Descriptor.Name)
+			});
+
+		assert_eq!(
+			Icon.Key(),
+			Descriptor.Icon,
+			"profile {} descriptor icon key",
+			Descriptor.Name
+		);
+
+		let mut Environment = std::collections::HashMap::new();
+
+		Environment
+			.insert(String::from("IconVariant"), Descriptor.Icon.to_string());
+
+		Environment.insert(
+			String::from("CargoFeatures"),
+			Descriptor.Features.join(","),
+		);
+
+		Environment
+			.insert(String::from("LandPreset"), Descriptor.Preset.to_string());
+
+		Environment
+			.insert(String::from("Variant"), Descriptor.Variant.to_string());
+
+		Environment.insert(String::from("Pack"), Descriptor.Pack.to_string());
+
+		assert_eq!(
+			Variant::Enum::Of_Environment(&Environment),
+			Icon,
+			"profile {} environment resolution agrees with its descriptor",
+			Descriptor.Name
+		);
+	}
+}
+
+#[test]
+fn resolved_profile_icon_uses_the_descriptor_not_the_flavor() {
+	use LibraryMaintain::Build::Resolution::Variant::Resolution::Resolve::Fn as Resolve;
+
+	let root = root();
+
+	let embedded = Resolve(&root, None, None, Some("debug-embedded"))
+		.expect("resolve debug-embedded");
+
+	assert_eq!(
+		embedded.Environment.get("IconVariant").map(String::as_str),
+		Some("embedded"),
+		"a generated Embedded profile overrides the default shell flavor icon"
+	);
+
+	let reactor = Resolve(&root, None, None, Some("debug-bundled-reactor"))
+		.expect("resolve debug-bundled-reactor");
+
+	assert_eq!(
+		reactor.Environment.get("IconVariant").map(String::as_str),
+		Some("reactor")
+	);
+
+	let browser = Resolve(&root, None, None, Some("web-browser"))
+		.expect("resolve web-browser");
+
+	assert_eq!(
+		browser.Environment.get("IconVariant").map(String::as_str),
+		Some("default")
+	);
+
+	let custom = Resolve(
+		&root,
+		Some("Mountain"),
+		Some("RustOnly"),
+		Some("custom-profile"),
+	)
+	.expect("resolve custom profile");
+
+	assert_eq!(
+		custom.Environment.get("IconVariant").map(String::as_str),
+		Some("rustonly"),
+		"a custom profile without a descriptor keeps the flavor-overlay icon"
+	);
+}
+
+#[test]
+fn release_profiles_use_the_descriptor_over_the_name_heuristic() {
+	use LibraryMaintain::Build::Resolution::Profile_Descriptor;
+
+	let mut Environment = std::collections::HashMap::new();
+
+	// These generated release profiles do not start with production/release;
+	// the descriptor is the authority, even when NODE_ENV says otherwise.
+	for Name in [
+		"web-browser",
+		"web-browser-reactor",
+		"oxc-bundle",
+		"oxc-bundle-reactor",
+		"swc-bundle",
+		"swc-bundle-reactor",
+	] {
+		Environment
+			.insert(String::from("NODE_ENV"), String::from("development"));
+
+		assert!(
+			Profile_Descriptor::Is_Release(Name, &Environment),
+			"{Name} is a release profile per its generated descriptor"
+		);
+
+		Environment.insert(String::from("LandBundleProfile"), Name.to_string());
+
+		assert!(
+			Profile_Descriptor::Environment_Is_Release(&Environment),
+			"{Name} resolved environment is release"
+		);
+	}
+
+	Environment.insert(String::from("NODE_ENV"), String::from("production"));
+
+	assert!(
+		!Profile_Descriptor::Is_Release("debug-bundled", &Environment),
+		"a generated dev profile stays debug even with NODE_ENV=production"
+	);
+
+	assert!(
+		Profile_Descriptor::Is_Release("production", &Environment),
+		"a generated production profile is release"
+	);
+
+	// Custom profiles without a descriptor keep the name/NODE_ENV fallback.
+	assert!(Profile_Descriptor::Is_Release(
+		"my-release",
+		&std::collections::HashMap::new()
+	));
+
+	assert!(Profile_Descriptor::Is_Release("custom", &Environment));
+
+	assert!(!Profile_Descriptor::Is_Release(
+		"custom",
+		&std::collections::HashMap::new()
+	));
+}

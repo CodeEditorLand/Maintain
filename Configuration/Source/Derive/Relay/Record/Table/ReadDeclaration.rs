@@ -56,7 +56,7 @@ pub(crate) fn Fn(
 }
 
 use bbtree::unsync::BBTreeSet;
-use oxc_ast::ast;
+use Syntactic::TypeScript::Oxc::Ast::ast;
 
 use crate::Derive::Relay::Record::{
 	Entry,

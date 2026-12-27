@@ -104,18 +104,11 @@ crossbeam-queue = { workspace = true }
 dunce = { workspace = true }
 git2 = { workspace = true }
 globset = { workspace = true }
-hex = { workspace = true }
 icns = { workspace = true }
 ico = { workspace = true }
 image = { workspace = true }
 json5 = { workspace = true }
 mimalloc = { workspace = true }
-oxc_allocator = { workspace = true }
-oxc_ast = { workspace = true }
-oxc_ast_visit = { workspace = true }
-oxc_codegen = { workspace = true }
-oxc_parser = { workspace = true }
-oxc_span = { workspace = true }
 plist = { workspace = true }
 prettyplease = { workspace = true }
 proc-macro2 = { workspace = true }
@@ -130,7 +123,6 @@ salsa = { workspace = true, optional = true }
 schemars = { workspace = true }
 serde = { workspace = true }
 serde_json = { workspace = true }
-sha2 = { workspace = true }
 syn = { workspace = true, features = [
 	"full",
 	"visit",
@@ -142,13 +134,6 @@ tokio = { workspace = true }
 toml = { workspace = true }
 toml_edit = { workspace = true }
 topcoat = { workspace = true, default-features = false, features = ["view"] }
-tsrs_ast = { workspace = true }
-tsrs_contentmapper = { workspace = true }
-tsrs_core = { workspace = true }
-tsrs_diagnostics = { workspace = true }
-tsrs_execute = { workspace = true }
-tsrs_scanner = { workspace = true }
-tsrs_vfs = { workspace = true }
 walkdir = { workspace = true }
 
 [build-dependencies]
@@ -236,6 +221,10 @@ path = "Test/Icon.rs"
 [[test]]
 name = "Knowledge"
 path = "Test/Knowledge/RoundTrip.rs"
+
+[[test]]
+name = "KnowledgeDce"
+path = "Test/KnowledgeDce.rs"
 
 [[test]]
 name = "Oracle"
@@ -359,6 +348,10 @@ name = "GenerationEffect"
 path = "Test/GenerationEffect.rs"
 
 [[test]]
+name = "Provenance"
+path = "Test/Provenance.rs"
+
+[[test]]
 name = "DTOGenerator"
 path = "Test/Codegen/DTOGenerator.rs"
 
@@ -369,3 +362,47 @@ path = "Test/Codegen/DTOParity.rs"
 [[test]]
 name = "Manual"
 path = "Test/Manual.rs"
+
+[[test]]
+name = "Validate"
+path = "Test/Validate.rs"
+
+[[test]]
+name = "FactKeys"
+path = "Test/FactKeys.rs"
+
+[[test]]
+name = "Facts"
+path = "Test/Facts.rs"
+
+[[test]]
+name = "ServiceGraph"
+path = "Test/ServiceGraph.rs"
+
+[[test]]
+name = "Deriver"
+path = "Test/Derivation/Machine.rs"
+
+[[test]]
+name = "FeatureMatrix"
+path = "Test/FeatureMatrix.rs"
+
+[[test]]
+name = "DerivationStatic"
+path = "Test/Derivation/Static.rs"
+
+[[test]]
+name = "DceConsumers"
+path = "Test/DceConsumers.rs"
+
+[[test]]
+name = "CertificateSchema"
+path = "Test/CertificateSchema.rs"
+
+[[test]]
+name = "BuildEnvReads"
+path = "Test/BuildEnvReads.rs"
+
+[[test]]
+name = "OxcFacade"
+path = "Test/OxcFacade.rs"

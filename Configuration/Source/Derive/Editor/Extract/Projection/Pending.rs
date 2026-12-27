@@ -37,7 +37,7 @@ pub(crate) struct Struct<'a> {
 	pub(crate) Body:Option<&'a ast::FunctionBody<'a>>,
 }
 
-use oxc_ast::ast;
+use Syntactic::TypeScript::Oxc::Ast::ast;
 
 use crate::Derive::Editor::{
 	Extract::Projection::PendingParameter::Struct as PendingParameter,

@@ -16,17 +16,17 @@ impl crate::Derive::Editor::Parse::Visit::Trait<Vec<Relay::Struct>>
 	fn Fn(
 		&self,
 
-		Program:&oxc_ast::ast::Program<'_>,
+		Program:&Syntactic::TypeScript::Oxc::Ast::ast::Program<'_>,
 	) -> Result<Vec<Relay::Struct>, Vec<String>> {
 		let mut Pairs:Vec<Relay::Struct> = Vec::new();
 
 		for Each in &Program.body {
 			match Each {
-				oxc_ast::ast::Statement::VariableDeclaration(Value) => {
+				Syntactic::TypeScript::Oxc::Ast::ast::Statement::VariableDeclaration(Value) => {
 					for Declarator in &Value.declarations {
 						match &Declarator.init {
 							Some(
-								oxc_ast::ast::Expression::ArrayExpression(
+								Syntactic::TypeScript::Oxc::Ast::ast::Expression::ArrayExpression(
 									Array,
 								),
 							) => {

@@ -1,0 +1,16 @@
+{
+	"Schema": 1,
+	"Note": "Structured derivation metadata consumed by `Maintain Validate --Only derivations`. Certificate checks are driven from the one derivation registry (`crate::Derivation::Catalog::All`), not from this file. Paths are repository-relative. Facts.Generator is parsed (syn) to derive the expected fact-table names; ProfileMatrix compares the knowledge-DCE Plan descriptors, generated Profile_Descriptors.rs and pairings.toml against Mountain's declared feature table.",
+	"Facts": {
+		"Directory": "Element/Rest/Generated/Fact",
+		"Generator": "Element/Rest/Configuration/Source/CLI/Run/Inspect/Fact/FactTable/Tree.rs",
+		"Meta": "meta.json",
+		"MaxValueBytes": 8388608
+	},
+	"ProfileMatrix": {
+		"Plan": ".config/land/generated/knowledge-dce/Plan.json",
+		"Descriptors": ".config/land/generated/Profile_Descriptors.rs",
+		"Pairings": ".config/land/generated/pairings.toml",
+		"MountainManifest": "Element/Mountain/Cargo.toml"
+	}
+}

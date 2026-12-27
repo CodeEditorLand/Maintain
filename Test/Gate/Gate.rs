@@ -14,3 +14,6 @@ pub mod Gate_Checks_All_Pass;
 
 #[path = "Gate/MissingEffectClaimsFactIsRefused.rs"]
 pub mod MissingEffectClaimsFactIsRefused;
+
+#[path = "Gate/Profile_Invariants.rs"]
+pub mod Profile_Invariants;

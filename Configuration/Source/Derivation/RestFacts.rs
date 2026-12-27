@@ -1,0 +1,166 @@
+//! # Derivation::RestFacts: Rest fact-tree freshness as a shared typed domain
+//!
+//! ## Contract
+//!
+//! - `Input { Root }`: the Land root holding
+//!   `Element/Rest/Generated/Fact/manifest.json` and the pinned upstream
+//!   source.
+//! - `Output { Fresh, Tables, Rows, Files, Problems }`: the read-only freshness
+//!   report from `Facts::Check::Fn(Root, false)`, so a consumer can key on
+//!   whether the facts it reads are current.
+//! - `Fingerprint` hashes the raw manifest bytes: any regenerated fact table
+//!   changes the manifest, which changes the derivation key.
+//! - `Derive` never writes; the auto-regeneration happens before the key in
+//!   `Facts::Prelude` (or through `Facts::Ensure::Auto` at the caller).
+//!
+//! ## Limits
+//!
+//! - It verifies the manifest/table/input/upstream digests and the shallow
+//!   row-bearing tables (services, commands, channels, conditions, proxies);
+//!   the large `schemas` table is only row-checked by the deep validator.
+//! - A missing manifest is an `Input` error naming the regeneration
+//!   instruction; run `Maintain Facts` (or a machine with `Facts::Prelude`)
+//!   first.
+
+use std::path::PathBuf;
+
+use Hosted::Derivation::{
+	Artifact,
+	Certificate,
+	Context,
+	Domain as DerivationDomain,
+	Error,
+	Fingerprint,
+	Severity,
+};
+
+/// Typed input of the RestFacts derivation.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct Input {
+	pub Root:PathBuf,
+}
+
+/// Typed in-memory output of the RestFacts derivation.
+#[derive(Debug, Clone, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
+pub struct Output {
+	pub Fresh:bool,
+
+	pub Tables:usize,
+
+	pub Rows:usize,
+
+	pub Files:usize,
+
+	pub Problems:Vec<String>,
+}
+
+/// The RestFacts domain registered with `Hosted::Derivation`.
+pub struct Domain;
+
+impl DerivationDomain for Domain {
+	type Input = Input;
+
+	type Output = Output;
+
+	const ID:&'static str = "Maintain.RestFacts";
+
+	const VERSION:&'static str = "1";
+
+	fn Fingerprint(Input:&Self::Input) -> Result<Fingerprint, Error> {
+		let mut Fp = Fingerprint::New();
+
+		Fp.Text(Self::ID);
+		Fp.Text(Self::VERSION);
+		Fp.Path(
+			&Input
+				.Root
+				.join(crate::Facts::Directory)
+				.join(Hosted::FactSnapshot::File_Name),
+		)
+		.map_err(|Why| {
+			Error::Input(
+				Self::ID,
+				format!(
+					"{} (regenerate: {})",
+					Why.Message,
+					crate::Facts::Regen_Instruction()
+				),
+			)
+		})?;
+
+		Ok(Fp)
+	}
+
+	fn Derive(
+		Input:&Self::Input,
+		_Context:&Context<'_>,
+	) -> Result<Self::Output, Error> {
+		let Report = crate::Facts::Check::Fn(&Input.Root, false);
+
+		Ok(Output {
+			Fresh:Report.Fresh,
+			Tables:Report.Tables,
+			Rows:Report.Rows,
+			Files:Report.Files,
+			Problems:Report
+				.Problems
+				.iter()
+				.map(|Each| format!("[{}] {}", Each.Code, Each.Detail))
+				.collect(),
+		})
+	}
+
+	fn Provenance(
+		_Input:&Self::Input,
+		Output:&Self::Output,
+		Certificate:&mut Certificate,
+	) {
+		Certificate.Generator = String::from("Maintain.RestFacts");
+
+		Certificate.Regen = crate::Facts::Regen_Instruction();
+
+		// Closed certificate policy vocabulary: this domain emits no artifact,
+		// so it is directive-only (the previous custom spelling failed
+		// `Hosted::Certificate::Verify`).
+		Certificate.Policy = String::from("DirectiveOnly");
+
+		Certificate.Metadata.insert(
+			String::from("Fresh"),
+			serde_json::Value::Bool(Output.Fresh),
+		);
+
+		Certificate
+			.Metadata
+			.insert(String::from("Tables"), serde_json::json!(Output.Tables));
+
+		Certificate
+			.Metadata
+			.insert(String::from("Rows"), serde_json::json!(Output.Rows));
+
+		Certificate
+			.Metadata
+			.insert(String::from("Files"), serde_json::json!(Output.Files));
+
+		for Problem in &Output.Problems {
+			Certificate.Findings.push(Hosted::Derivation::Finding::New(
+				Self::ID,
+				Severity::Error,
+				"facts-stale",
+				Problem.clone(),
+				None,
+			));
+		}
+	}
+
+	fn Encode(Output:&Self::Output) -> Option<Vec<u8>> {
+		serde_json::to_vec(Output).ok()
+	}
+
+	fn Decode(Bytes:&[u8]) -> Option<Self::Output> {
+		serde_json::from_slice(Bytes).ok()
+	}
+
+	fn Artifacts(_Input:&Self::Input, _Output:&Self::Output) -> Vec<Artifact> {
+		Vec::new()
+	}
+}

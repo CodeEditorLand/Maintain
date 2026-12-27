@@ -96,14 +96,14 @@ pub(crate) fn Fn(
 	}
 }
 
-use oxc_ast::ast::{
+use Syntactic::TypeScript::Oxc::Ast::ast::{
 	BindingPattern,
 	Expression,
 	ObjectPropertyKind,
 	PropertyKey,
 	VariableDeclaration,
 };
-use oxc_span::GetSpan;
+use Syntactic::TypeScript::Oxc::GetSpan;
 
 use crate::Oracle::{
 	Build::ProxyOf::Fn as ProxyOf,

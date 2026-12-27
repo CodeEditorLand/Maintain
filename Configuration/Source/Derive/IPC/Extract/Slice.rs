@@ -10,8 +10,8 @@
 //!   contract.
 
 /// The source text one span covers.
-pub(crate) fn Fn(Text:&str, Span:oxc_span::Span) -> String {
+pub(crate) fn Fn(Text:&str, Span:Syntactic::TypeScript::Oxc::Span) -> String {
 	Text[Span.start as usize..Span.end as usize].to_string()
 }
 
-use oxc_span::GetSpan;
+use Syntactic::TypeScript::Oxc::GetSpan;

@@ -1,0 +1,248 @@
+//! # Gate::Check::Surface::Knowledge_Dce_Route_Check: typed route dispatch decisions agree with the generated Wind helper
+//!
+//! ## Contract
+//!
+//! - `Fn`: run the typed `KnowledgeDce` machine and, for every profile
+//!   decision, check the routing facts the Wind/Sky consumers read:
+//!   - `Decision.RouteDispatch` covers exactly every `ChannelRouteTier` prefix
+//!     plus every Mountain-owned pin, with the tier each capability resolves to
+//!     (pins forced to `Mountain`);
+//!   - `Decision.Defines["__LAND_ROUTE_DISPATCH__"]` is the compact JSON
+//!     literal of that dispatch table;
+//!   - `Decision.NodePrefixes` / `WebSocketPrefixes` are the dispatch entries
+//!     whose value is `Node`/`NodeDeferred` or `WebSocket`;
+//!   - the `Plan::Ipc_Tiers` row (`Tiers`, `Prefixes`,
+//!     `ReachableRoutePrefixes`) lists exactly the dispatch keys and the keys
+//!     whose tier is a host tier (`Contract::HostTiers`);
+//!   - every `ChannelPrefix` is either dispatched or a fallback prefix;
+//!   - the on-disk generated `RouteDispatch.ts` (imported by Sky's define block
+//!     and `_ResolveTierForRoute.ts`) equals
+//!     `KnowledgeDce::Render::RouteDispatch(Values, Digests)`.
+//! - `MUST` consume the typed `Decide::Decision` and `Values`, never the
+//!   generated `Plan.json`.
+//! - `MUST NOT` write; a stale helper is reported with the regeneration
+//!   command.
+//!
+//! ## Limits
+//!
+//! - One leaf of `Gate::Check::Surface`; the parent module owns the shared
+//!   contract.
+//! - Cross-checks the Wind helper and typed dispatch; it does not parse
+//!   Mountain's generated transport manifest.
+
+/// Whether every typed profile's route dispatch matches the generated Wind
+/// helper and the plan's IPC-tier view.
+///
+/// # Errors
+///
+/// Returns one joined message listing every routing disagreement, or the
+/// ingest error when the authored facts cannot be read.
+pub fn Fn() -> Result<(), String> {
+	let LandRoot =
+		crate::Runtime::Root::Fn::Fn().map_err(|Each| Each.to_string())?;
+
+	let Ingested = crate::KnowledgeDce::Ingest::Fn(&LandRoot)?;
+
+	let Graph = crate::KnowledgeDce::Graph::Build(&Ingested.Values);
+
+	let Decisions =
+		crate::KnowledgeDce::Decide::DecideProfiles(&Graph, &Ingested.Values);
+
+	let Values = &Ingested.Values;
+
+	let mut Findings:Vec<String> = Vec::new();
+
+	for (Name, Decision) in &Decisions.Profiles {
+		let Dispatch = &Decision.RouteDispatch;
+
+		for Prefix in Values
+			.ChannelRouteTier
+			.keys()
+			.chain(Values.MountainOwnedRoutes.iter())
+		{
+			if !Dispatch.contains_key(Prefix) {
+				Findings.push(format!(
+					"profile `{Name}`: dispatch table is missing prefix \
+					 `{Prefix}`"
+				));
+			}
+		}
+
+		for (Prefix, Tier) in Dispatch {
+			let Pinned = Values.MountainOwnedRoutes.contains(Prefix);
+
+			let Capability = Values.ChannelRouteTier.get(Prefix);
+
+			if !Pinned && Capability.is_none() {
+				Findings.push(format!(
+					"profile `{Name}`: dispatch prefix `{Prefix}` is neither a \
+					 ChannelRouteTier prefix nor a Mountain-owned pin"
+				));
+
+				continue;
+			}
+
+			let Expected = match Pinned {
+				true => "Mountain".to_string(),
+
+				false => {
+					Capability
+						.and_then(|Each| Decision.Tiers.get(Each))
+						.cloned()
+						.unwrap_or_else(|| "Mountain".to_string())
+				},
+			};
+
+			if Tier != &Expected {
+				Findings.push(format!(
+					"profile `{Name}`: prefix `{Prefix}` dispatches to \
+					 `{Tier}` but its capability resolves to `{Expected}`"
+				));
+			}
+		}
+
+		let Expected_Define = crate::KnowledgeDce::Json::Compact(
+			&crate::KnowledgeDce::Json::StrMap(Dispatch),
+		);
+
+		let Define = Decision
+			.Defines
+			.get("__LAND_ROUTE_DISPATCH__")
+			.and_then(|Each| Each.as_deref());
+
+		if Define != Some(Expected_Define.as_str()) {
+			Findings.push(format!(
+				"profile `{Name}`: __LAND_ROUTE_DISPATCH__ define differs \
+				 from the typed RouteDispatch table"
+			));
+		}
+
+		let Expected_Node:Vec<String> = Dispatch
+			.iter()
+			.filter(|(_, Each)| {
+				Each.as_str() == "Node" || Each.as_str() == "NodeDeferred"
+			})
+			.map(|(Prefix, _)| Prefix.clone())
+			.collect();
+
+		if Decision.NodePrefixes != Expected_Node {
+			Findings.push(format!(
+				"profile `{Name}`: NodePrefixes differ from the Node/\
+				 NodeDeferred dispatch entries"
+			));
+		}
+
+		let Expected_WebSocket:Vec<String> = Dispatch
+			.iter()
+			.filter(|(_, Each)| Each.as_str() == "WebSocket")
+			.map(|(Prefix, _)| Prefix.clone())
+			.collect();
+
+		if Decision.WebSocketPrefixes != Expected_WebSocket {
+			Findings.push(format!(
+				"profile `{Name}`: WebSocketPrefixes differ from the \
+				 WebSocket dispatch entries"
+			));
+		}
+
+		let Row = crate::KnowledgeDce::Plan::Ipc_Tiers(Decision);
+
+		let Reachable:Vec<String> = Row
+			.get("ReachableRoutePrefixes")
+			.and_then(|Each| Each.as_array())
+			.map(|Each| {
+				Each.iter()
+					.filter_map(|Item| Item.as_str().map(str::to_string))
+					.collect()
+			})
+			.unwrap_or_default();
+
+		let Expected_Reachable:Vec<String> = Dispatch
+			.iter()
+			.filter(|(_, Each)| {
+				crate::KnowledgeDce::Contract::HostTiers
+					.contains(&Each.as_str())
+			})
+			.map(|(Prefix, _)| Prefix.clone())
+			.collect();
+
+		if Reachable != Expected_Reachable {
+			Findings.push(format!(
+				"profile `{Name}`: ReachableRoutePrefixes differ from the \
+				 host-tier dispatch entries"
+			));
+		}
+
+		let Prefixes:Vec<String> = Row
+			.get("Prefixes")
+			.and_then(|Each| Each.as_array())
+			.map(|Each| {
+				Each.iter()
+					.filter_map(|Item| Item.as_str().map(str::to_string))
+					.collect()
+			})
+			.unwrap_or_default();
+
+		let Dispatch_Keys:Vec<String> = Dispatch.keys().cloned().collect();
+
+		if Prefixes != Dispatch_Keys {
+			Findings.push(format!(
+				"profile `{Name}`: Ipc_Tiers.Prefixes differ from the typed \
+				 RouteDispatch keys"
+			));
+		}
+
+		let Fallback:std::collections::BTreeSet<&str> =
+			Decision.FallbackPrefixes.iter().map(String::as_str).collect();
+
+		for Prefix in &Values.ChannelPrefixes {
+			if !Dispatch.contains_key(Prefix)
+				&& !Fallback.contains(Prefix.as_str())
+			{
+				Findings.push(format!(
+					"profile `{Name}`: channel prefix `{Prefix}` is neither \
+					 dispatched nor listed in FallbackPrefixes"
+				));
+			}
+		}
+	}
+
+	let Expected = crate::KnowledgeDce::Render::RouteDispatch(
+		&Ingested.Values,
+		&Ingested.Digests,
+	);
+
+	let Path =
+		LandRoot.join(crate::KnowledgeDce::Contract::RouteDispatchGenerated);
+
+	match std::fs::read_to_string(&Path) {
+		Ok(Text) if Text == Expected => {},
+
+		Ok(_) => {
+			Findings.push(format!(
+				"{} differs from KnowledgeDce::Render::RouteDispatch; run \
+				 `Maintain KnowledgeDce` to regenerate the Wind helper Sky \
+				 and _ResolveTierForRoute.ts consume",
+				crate::KnowledgeDce::Contract::RouteDispatchGenerated
+			));
+		},
+
+		Err(Cause) => {
+			Findings.push(format!(
+				"{} cannot be read ({Cause}); run `Maintain KnowledgeDce` to \
+				 regenerate the Wind helper",
+				crate::KnowledgeDce::Contract::RouteDispatchGenerated
+			));
+		},
+	}
+
+	if Findings.is_empty() {
+		Ok(())
+	} else {
+		Err(format!(
+			"{} route-dispatch disagreement(s): {}",
+			Findings.len(),
+			Findings.join("; ")
+		))
+	}
+}

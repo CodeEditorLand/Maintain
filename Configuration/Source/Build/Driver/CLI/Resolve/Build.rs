@@ -268,6 +268,39 @@ pub(crate) fn Fn(
 		},
 	}
 
+	// A capability tier or build flag can select code that is compiled only
+	// behind a Cargo feature (`TierWebSocket=Mist` -> `MistWebSocket`,
+	// truthy `MistDNS` -> `MistDNS`). Derive those features from the same
+	// resolved environment the child build receives and merge them into the
+	// published `CargoFeatures` list, so the flavor overlay that declares the
+	// tier cannot compile its implementation out.
+	let Tier_Features =
+		crate::Codegen::Output::Tier::CargoFeatures::Of(|Key| {
+			EnvironmentVariables.get(Key).map(String::as_str)
+		});
+
+	if !Tier_Features.is_empty() {
+		let mut Published:Vec<String> = EnvironmentVariables
+			.get("CargoFeatures")
+			.map(|Each| {
+				Each.split(',')
+					.map(str::trim)
+					.filter(|Each| !Each.is_empty())
+					.map(str::to_string)
+					.collect()
+			})
+			.unwrap_or_default();
+
+		for Feature in Tier_Features {
+			if !Published.iter().any(|Known| Known.as_str() == Feature) {
+				Published.push(Feature.to_string());
+			}
+		}
+
+		EnvironmentVariables
+			.insert(String::from("CargoFeatures"), Published.join(","));
+	}
+
 	println!(
 		"Decision: {}",
 		crate::Build::Contract::Decision::Summary::Fn(&Decision)
@@ -278,6 +311,12 @@ pub(crate) fn Fn(
 	// stubs, Sky events, product identity, tier and swallow rules): the build
 	// system is the only producer, so no mirror is hand-edited or hand-synced.
 	if !DryRun {
+		// Facts first: verify the Rest fact snapshot and regenerate stale facts
+		// through the existing Rest generator before any derivation consumes
+		// them. `LAND_FACTS_MODE=check` refuses instead of writing.
+		crate::Facts::Ensure::Auto(&LandRoot)
+			.map_err(crate::Runtime::Error::Enum::Refused)?;
+
 		crate::Build::Driver::Derive::Fn(&LandRoot)?;
 
 		// The verification manifest is the stored expectation the Water harness
@@ -520,9 +559,11 @@ pub(crate) fn Fn(
 				Enum::Refused(format!("export {Resolved}: {Cause}"))
 			})?;
 
-			let Release = EnvironmentVariables
-				.get("NODE_ENV")
-				.is_some_and(|Each| Each == "production");
+			let Release =
+				crate::Build::Resolution::Profile_Descriptor::Is_Release(
+					&Resolved,
+					&EnvironmentVariables,
+				);
 
 			let Context =
 				crate::Build::Driver::Export::Contract::Context::Struct {

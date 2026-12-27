@@ -28,6 +28,23 @@ pub(crate) fn Fn(IsDev:bool) -> Result<(), Box<dyn std::error::Error>> {
 
 	let CurrentDir = std::env::current_dir()?;
 
+	// Facts first: verify the Rest fact snapshot against the current upstream
+	// source and regenerate stale facts through the existing Rest generator
+	// before any emitter reads them. The refreshed bytes then feed every
+	// fact-derived table below. A missing Rest binary or a failed regeneration
+	// refuses the build with the exact instruction.
+	Timed(&mut Trace, "Fact::Ensure", || {
+		crate::Runtime::Root::Fn::Fn()
+			.map_err(|Why| -> Box<dyn std::error::Error> {
+				Why.to_string().into()
+			})
+			.and_then(|Root| {
+				crate::Facts::Ensure::Auto(&Root)
+					.map(|_| ())
+					.map_err(|Why| -> Box<dyn std::error::Error> { Why.into() })
+			})
+	})?;
+
 	Timed(&mut Trace, "Identity", || {
 		Identity::Emit::Fn(&mut Directives, &CurrentDir)
 	})?;
@@ -72,6 +89,11 @@ pub(crate) fn Fn(IsDev:bool) -> Result<(), Box<dyn std::error::Error>> {
 	Timed(&mut Trace, "Registry::Settle", || {
 		SettleRegistries(&mut Directives)
 	})?;
+
+	// Commands.rs comes from the current fact tree, not from the optional
+	// legacy store: run after the legacy settlement so the fact-derived table
+	// is the final writer.
+	Timed(&mut Trace, "Fact::Commands", || EmitCommands(&mut Directives))?;
 
 	Timed(&mut Trace, "Verify::ProtocolAuthority", || {
 		VerifyProtocolAuthority(&mut Directives)
@@ -259,6 +281,7 @@ use crate::Build::Transaction::Mountain::{
 	Config::{Cfg::Fn as EmitCfgFlags, Environment::Fn as PrewarmEnvironment},
 	Fact::{
 		Agent::EmitAgentDirectories::Fn as EmitAgentDirectories,
+		Commands::EmitCommands::Fn as EmitCommands,
 		Constants::EmitConstants::Fn as EmitConstants,
 		EffectClaims::EmitEffectClaims::Fn as EmitEffectClaims,
 		Lifecycle::EmitLifecycle::Fn as EmitLifecycle,

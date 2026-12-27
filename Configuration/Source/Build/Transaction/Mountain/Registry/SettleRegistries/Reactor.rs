@@ -822,7 +822,7 @@ fn Render_Record(Record:&Record) -> String {
 	for Each in &Record.Rerun {
 		Text.push_str("rerun\t");
 
-		Text.push_str(&Escape(Each));
+		Text.push_str(&Hosted::Escape::Record::Fn(Each));
 
 		Text.push('\n');
 	}
@@ -830,7 +830,7 @@ fn Render_Record(Record:&Record) -> String {
 	for Each in &Record.Warnings {
 		Text.push_str("warning\t");
 
-		Text.push_str(&Escape(Each));
+		Text.push_str(&Hosted::Escape::Record::Fn(Each));
 
 		Text.push('\n');
 	}
@@ -903,7 +903,7 @@ fn Parse_Record(Text:&str) -> Option<Record> {
 					return None;
 				}
 
-				Rerun.push(Unescape(Value)?);
+				Rerun.push(Hosted::Escape::Record::Unescape(Value)?);
 			},
 
 			"warning" => {
@@ -913,7 +913,7 @@ fn Parse_Record(Text:&str) -> Option<Record> {
 					return None;
 				}
 
-				Warnings.push(Unescape(Value)?);
+				Warnings.push(Hosted::Escape::Record::Unescape(Value)?);
 			},
 
 			"out" => {
@@ -1463,56 +1463,6 @@ fn Capture(
 	);
 
 	true
-}
-
-/// Escape a directive string onto one record line.
-fn Escape(Value:&str) -> String {
-	let mut Out = String::with_capacity(Value.len());
-
-	for Ch in Value.chars() {
-		match Ch {
-			'\\' => Out.push_str("\\\\"),
-
-			'\t' => Out.push_str("\\t"),
-
-			'\n' => Out.push_str("\\n"),
-
-			'\r' => Out.push_str("\\r"),
-
-			Other => Out.push(Other),
-		}
-	}
-
-	Out
-}
-
-/// Reverse `Escape`; an unknown escape rejects the record.
-fn Unescape(Value:&str) -> Option<String> {
-	let mut Out = String::with_capacity(Value.len());
-
-	let mut Chars = Value.chars();
-
-	while let Some(Ch) = Chars.next() {
-		if Ch != '\\' {
-			Out.push(Ch);
-
-			continue;
-		}
-
-		match Chars.next()? {
-			'\\' => Out.push('\\'),
-
-			't' => Out.push('\t'),
-
-			'n' => Out.push('\n'),
-
-			'r' => Out.push('\r'),
-
-			_ => return None,
-		}
-	}
-
-	Some(Out)
 }
 
 /// Whether `Name` is a single safe file name (no traversal or separators).

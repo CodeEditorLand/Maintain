@@ -45,7 +45,7 @@ pub(crate) fn Fn(Value:&ast::Expression<'_>, Out:&mut Found) {
 	}
 }
 
-use oxc_ast::ast;
+use Syntactic::TypeScript::Oxc::Ast::ast;
 
 use crate::Derive::Registration::Extract::{
 	Call::{Callee::Fn as Callee, Member::Fn as Member, Record::Fn as Record},

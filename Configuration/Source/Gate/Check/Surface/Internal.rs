@@ -6,8 +6,9 @@
 //!   `Mountain_Source_Generated_Check`, `Gate_Files`, `Water_Emit_Check`,
 //!   `Water_Check`, `Water_Binary`, `Codegen_Check`,
 //!   `Implementation_State_Check`, `Fixture_Environment`, `Factory_Local`,
-//!   `Template_Check`, `Profile_Matrix_Check`; each is read from
-//!   `Surface/<Child>.rs`.
+//!   `Template_Check`, `Profile_Matrix_Check`, `Knowledge_Dce_Services_Check`,
+//!   `Knowledge_Dce_Profile_Check`, `Knowledge_Dce_Route_Check`; each is read
+//!   from `Surface/<Child>.rs`.
 //!
 //! ## Limits
 //!
@@ -45,3 +46,15 @@ pub(in crate::Gate) mod Template_Check;
 
 #[path = "Profile_Matrix_Check.rs"]
 pub(in crate::Gate) mod Profile_Matrix_Check;
+
+#[path = "Knowledge_Dce_Services_Check.rs"]
+pub(in crate::Gate) mod Knowledge_Dce_Services_Check;
+
+#[path = "Knowledge_Dce_Profile_Check.rs"]
+pub(in crate::Gate) mod Knowledge_Dce_Profile_Check;
+
+#[path = "Knowledge_Dce_Route_Check.rs"]
+pub(in crate::Gate) mod Knowledge_Dce_Route_Check;
+
+#[path = "Contribution_Graph_Check.rs"]
+pub(in crate::Gate) mod Contribution_Graph_Check;

@@ -44,7 +44,7 @@ pub(crate) fn Fn(Properties:&[ast::ObjectPropertyKind<'_>], Out:&mut Found) {
 	}
 }
 
-use oxc_ast::ast;
+use Syntactic::TypeScript::Oxc::Ast::ast;
 
 use crate::Derive::Diff::{
 	Extract::{Contract::Found::Struct as Found, Read::Form::Fn as Form},

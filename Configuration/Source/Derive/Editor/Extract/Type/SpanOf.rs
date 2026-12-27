@@ -10,7 +10,7 @@
 //!   shared contract.
 
 /// One byte range, in the projection's own spelling.
-pub(crate) fn Fn(Each:oxc_span::Span) -> Span {
+pub(crate) fn Fn(Each:Syntactic::TypeScript::Oxc::Span) -> Span {
 	Span { End:Each.end, Start:Each.start }
 }
 

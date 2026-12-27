@@ -30,12 +30,13 @@ pub fn Fn(
 		false => Row_Preset.clone(),
 	};
 
-	let NodeEnv = Environment.get("NODE_ENV").map(String::as_str).unwrap_or("");
-
 	let Production =
 		crate::Configuration::Profile::Kind::Is_Production(Profile);
 
-	let Release = Production || NodeEnv == "production";
+	let Release = crate::Build::Resolution::Profile_Descriptor::Is_Release(
+		Profile,
+		Environment,
+	);
 
 	let Browser_Route = Row_Variant.to_ascii_lowercase().contains("browser")
 		|| matches!(
@@ -68,7 +69,7 @@ pub fn Fn(
 
 	let Default_Mode = match Production
 		|| Lower.contains("bundled")
-		|| (NodeEnv == "production" && Row_Boot)
+		|| (Release && Row_Boot)
 	{
 		true => "bundled",
 

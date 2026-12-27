@@ -1,0 +1,125 @@
+//! # Validate: the static validation framework behind `Maintain Validate`
+//!
+//! ## Contract
+//!
+//! - `Run(&Options::Struct) -> Report::Report`: runs the selected validators
+//!   from `Registry::All` in execution order, prefixes every result with
+//!   `[<validator>]`, reports an unknown `--Only` name as an error row, and
+//!   isolates a panicking validator as a `[<validator>] validator crashed`
+//!   error row so one broken check cannot hide the others.
+//! - `Report::Report`: the shared `{ Name, Results }` shape; every validator
+//!   pushes `Error`, `Warning`, `Info` or `Pass` rows through it.
+//! - `Command::Fn`: the `Maintain Validate` handler; parses nothing itself (the
+//!   clap `Validate` variant owns flag spelling) and returns
+//!   `Runtime::Error::Enum::Refused` when the run fails, which the binary turns
+//!   into exit code 1. Clap refuses bad flags with exit code 2.
+//! - `MUST` keep the ten validators read-only unless `--Update` (golden) or
+//!   `--UpdateBaseline` (ratchet baseline) is set; those two are the only
+//!   writers (mechanism: `Check::Golden` and `Check::Shared_Framework` own the
+//!   only `Write_Json` calls).
+//! - `MUST` reuse the repository's real parsers: `toml`, `serde_json`, `syn`
+//!   and the shared OXC `Syntactic::TypeScript::Parse::File` boundary; no
+//!   validator pattern-matches source text where a parser answers.
+//! - `MUST NOT` duplicate the Node `Script/Validate/**` scripts: they were
+//!   removed when this module landed; the golden and baseline data now live
+//!   under `Element/Maintain/Configuration/Validate/{Golden,Baseline}`.
+//!
+//! ## Limits
+//!
+//! - The `knowledge-dce` validator independently re-derives the expected sets
+//!   from authored sources; stage-key freshness and the canonical PlanDigest
+//!   owner remain the knowledge-DCE generator's `--Check`.
+//! - The `fact-keys` validator independently re-derives the expected sets from
+//!   protocol facts and `Route.rs`; `Maintain FactKeys --Check` owns generator
+//!   freshness.
+//! - Tauri ACL/permissions/CSP/command-registry/MIME validation is owned by the
+//!   Tauri tooling checks, not by `tauri-config`.
+
+pub mod Check;
+pub mod Command;
+pub mod Derivation;
+pub mod Options;
+pub mod Parse;
+pub mod Registry;
+pub mod Report;
+pub mod Repository;
+
+/// Run every selected validator and return one aggregated report.
+pub fn Run(Options:&Options::Struct) -> Report::Report {
+	let Only = Options.Only_Names();
+
+	let Checkers = Registry::All();
+
+	let Known:Vec<String> =
+		Checkers.iter().map(|Each| Each.Name.to_string()).collect();
+
+	let mut Results:Vec<Report::Result> = Vec::new();
+
+	let mut Ran:Vec<String> = Vec::new();
+
+	if let Some(Only) = &Only {
+		for Name in Only {
+			if !Known.iter().any(|Each| Each == Name) {
+				Results.push(Report::Result {
+					Check:format!("[validate] unknown validator '{Name}'"),
+					Detail:format!("known: {}", Known.join(", ")),
+					Level:Report::Level::Error,
+				});
+			}
+		}
+	}
+
+	for Checker in &Checkers {
+		if let Some(Only) = &Only {
+			if !Only.iter().any(|Each| Each == Checker.Name) {
+				continue;
+			}
+		}
+
+		let Outcome =
+			std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
+				(Checker.Run)(Options)
+			}));
+
+		match Outcome {
+			Ok(Report) => {
+				Ran.push(Checker.Name.to_string());
+
+				for Each in Report.Results {
+					Results.push(Report::Result {
+						Check:format!("[{}] {}", Checker.Name, Each.Check),
+						Detail:Each.Detail,
+						Level:Each.Level,
+					});
+				}
+			},
+
+			Err(Cause) => {
+				let Detail = match Cause.downcast_ref::<&str>() {
+					Some(Message) => (*Message).to_string(),
+
+					None => {
+						match Cause.downcast_ref::<String>() {
+							Some(Message) => Message.clone(),
+
+							None => String::from("validator panicked"),
+						}
+					},
+				};
+
+				Results.push(Report::Result {
+					Check:format!("[{}] validator crashed", Checker.Name),
+					Detail,
+					Level:Report::Level::Error,
+				});
+			},
+		}
+	}
+
+	Report::Report { Name:format!("validate ({})", Ran.join(", ")), Results }
+}
+
+/// The names of every registered validator, in execution order.
+pub fn Known_Names() -> Vec<&'static str> {
+	Registry::All().into_iter().map(|Each| Each.Name).collect()
+}

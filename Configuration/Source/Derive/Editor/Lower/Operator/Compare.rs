@@ -39,7 +39,7 @@ pub(crate) fn Fn(Operator:ast::BinaryOperator) -> Result<Comparison, Refusal> {
 	}
 }
 
-use oxc_ast::ast;
+use Syntactic::TypeScript::Oxc::Ast::ast;
 
 use crate::Derive::Editor::{
 	Lower::Contract::Refusal::Struct as Refusal,

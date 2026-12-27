@@ -16,7 +16,7 @@ impl crate::Derive::Editor::Parse::Visit::Trait<Vec<Listen::Struct>>
 	fn Fn(
 		&self,
 
-		Program:&oxc_ast::ast::Program<'_>,
+		Program:&Syntactic::TypeScript::Oxc::Ast::ast::Program<'_>,
 	) -> Result<Vec<Listen::Struct>, Vec<String>> {
 		let mut Collector = TypeScriptCollector {
 			Events:self.Events,
@@ -26,7 +26,7 @@ impl crate::Derive::Editor::Parse::Visit::Trait<Vec<Listen::Struct>>
 			Found:Vec::new(),
 		};
 
-		oxc_ast_visit::Visit::visit_program(&mut Collector, Program);
+		Syntactic::TypeScript::Traverse::Fn(Program, &mut Collector);
 
 		Ok(Collector.Found)
 	}

@@ -148,7 +148,7 @@ impl<'a> Visit<'a> for Struct<'a> {
 	}
 }
 
-use oxc_ast::ast::{
+use Syntactic::TypeScript::Oxc::Ast::ast::{
 	Argument,
 	BindingPattern,
 	CallExpression,
@@ -159,6 +159,6 @@ use oxc_ast::ast::{
 	PropertyKey,
 	VariableDeclarator,
 };
-use oxc_ast_visit::{Visit, walk};
+use Syntactic::TypeScript::Traverse::{Visit, walk};
 
 use super::Struct;

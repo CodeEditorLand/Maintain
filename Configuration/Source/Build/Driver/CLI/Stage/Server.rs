@@ -17,14 +17,39 @@ pub(crate) fn Fn(Name:&str, Environment:&HashMap<String, String>) -> Type<()> {
 		Enum::Command(format!("current directory: {Cause}"))
 	})?;
 
-	let Program = Constructive::Requirement::Binary::Fn(
-		"Rest",
-		&Root,
-		Environment
-			.get("NODE_ENV")
-			.map(|Each| Each == "production")
-			.unwrap_or(false),
+	let Release = crate::Build::Resolution::Profile_Descriptor::Is_Release(
+		Name,
+		Environment,
 	);
+
+	// A Rest-kind profile builds the Rest binary instead of Mountain. The
+	// profile's CargoFeatures are filtered to the features Rest itself
+	// declares, so a Rest-kind `-reactor` variation compiles Rest with
+	// `RestReactorBuild` and a base profile compiles it without. Without this
+	// step the profile would publish RestReactorBuild while reusing whatever
+	// feature set the previous Rest.exe happened to be built with.
+	let Features:Vec<String> = Environment
+		.get("CargoFeatures")
+		.map(|Each| {
+			Each.split(',')
+				.map(str::trim)
+				.filter(|Feature| !Feature.is_empty())
+				.map(str::to_string)
+				.collect()
+		})
+		.unwrap_or_default();
+
+	let Rest_Features =
+		crate::Build::Resolution::Route::Output::Cargo_Features::Rest_Features(
+			&Root, &Features,
+		)
+		.map_err(|Cause| {
+			Enum::Refused(format!("Rest features for profile {Name}: {Cause}"))
+		})?;
+
+	Ensure_Rest(&Root, Release, &Rest_Features, Name)?;
+
+	let Program = Constructive::Requirement::Binary::Fn("Rest", &Root, Release);
 
 	let Pairs:Vec<(&str, &str)> = Environment
 		.iter()
@@ -67,6 +92,61 @@ pub(crate) fn Fn(Name:&str, Environment:&HashMap<String, String>) -> Type<()> {
 		"\n{}\nThe server tree is at Element/Rest/Target/Microsoft/VSCode.",
 		"Build completed successfully!".green()
 	);
+
+	Ok(())
+}
+
+/// Compile the Rest binary with exactly the Rest-declared features the profile
+/// selects. Cargo is incremental: a profile that selects the same feature set
+/// as the current binary is a no-op, while switching between a base and a
+/// `-reactor` Rest-kind profile rebuilds Rest's own crate with the gate on or
+/// off.
+fn Ensure_Rest(
+	Root:&std::path::Path,
+
+	Release:bool,
+
+	Features:&[String],
+
+	Name:&str,
+) -> Type<()> {
+	let mut Arguments:Vec<String> =
+		vec![String::from("build"), String::from("-p"), String::from("Rest")];
+
+	if !Features.is_empty() {
+		Arguments.push(String::from("--features"));
+
+		Arguments.push(Features.join(","));
+	}
+
+	if Release {
+		Arguments.push(String::from("--release"));
+	}
+
+	let Borrowed:Vec<&str> = Arguments.iter().map(String::as_str).collect();
+
+	println!(
+		"\nEnsuring Rest binary features [{}] for profile {} ({})",
+		Features.join(","),
+		Name,
+		match Release {
+			true => "release",
+
+			false => "debug",
+		}
+	);
+
+	let Code =
+		crate::Runtime::Command::Stream::Fn("cargo", &Borrowed, Root, &[])
+			.map_err(|Cause| {
+				Enum::Command(format!("Rest build for profile {Name}: {Cause}"))
+			})?;
+
+	if Code != 0 {
+		return Err(Enum::Command(format!(
+			"Rest build for profile {Name} exited {Code}"
+		)));
+	}
 
 	Ok(())
 }

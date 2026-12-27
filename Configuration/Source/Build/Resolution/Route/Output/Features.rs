@@ -9,6 +9,16 @@ pub const Reactor_Umbrella:&str = "ReactorBackend";
 /// The suffix of the generated Reactor variation of every route profile.
 pub const Reactor_Suffix:&str = "-reactor";
 
+/// The Rest-side Reactor compile gate selected by a Rest-kind `-reactor`
+/// profile. It is declared by `Element/Rest/Cargo.toml`, not by Mountain, and
+/// is therefore never a route gate.
+pub const Rest_Reactor_Gate:&str = "RestReactorBuild";
+
+/// Whether a preset shell builds the Rest server tree (`Browser` or `Node`)
+/// rather than the Tauri/Electron desktop path. This is the single shell
+/// classification every generator, gate and build branch reads.
+pub fn Is_Rest_Shell(Shell:&str) -> bool { matches!(Shell, "Browser" | "Node") }
+
 /// The real Cargo features a route preset selects.
 ///
 /// `None` or an empty preset is the reference build and selects all five route
@@ -35,28 +45,25 @@ pub fn Fn(LandRoot:&Path, Preset_Name:Option<&str>) -> Type<Vec<&'static str>> {
 
 	let mut Out:Vec<&'static str> = Vec::new();
 
-	if Preset.Workbench == "Server" {
-		Out.push("RouteServer");
-	}
-
-	if Preset.Shell == "Tauri" && Preset.Workbench != "None" {
-		Out.push("RouteWindow");
-	}
-
-	if Preset.Workbench == "Embedded" {
-		Out.push("RouteEmbedded");
-	}
-
-	if matches!(Preset.Transport.as_str(), "TauriChannel" | "TauriIPC")
-		&& Preset.Workbench != "Sky"
-	{
-		Out.push("RouteIPC");
-	}
-
-	if matches!(Preset.ExtensionHost.as_str(), "CocoonNode" | "CocoonInProcess")
-		|| matches!(Preset.Transport.as_str(), "VineGRPC" | "VineGRPCWeb")
-	{
-		Out.push("RouteCocoon");
+	// One route-gate policy: the descriptor invariants evaluate the same pure
+	// predicate at compile time, so the generated table and the source table
+	// cannot drift apart.
+	for Gate in [
+		"RouteServer",
+		"RouteWindow",
+		"RouteEmbedded",
+		"RouteIPC",
+		"RouteCocoon",
+	] {
+		if crate::Build::Resolution::Profile_Descriptor::Invariants::Route_Gate_Selected(
+			&Preset.Shell,
+			&Preset.Workbench,
+			&Preset.ExtensionHost,
+			&Preset.Transport,
+			Gate,
+		) {
+			Out.push(Gate);
+		}
 	}
 
 	Ok(Out)

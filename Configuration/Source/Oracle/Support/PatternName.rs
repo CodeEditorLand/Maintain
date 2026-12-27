@@ -18,7 +18,7 @@ pub(crate) fn Fn(Text:&str, Pattern:&BindingPattern) -> String {
 	}
 }
 
-use oxc_ast::ast::BindingPattern;
-use oxc_span::GetSpan;
+use Syntactic::TypeScript::Oxc::Ast::ast::BindingPattern;
+use Syntactic::TypeScript::Oxc::GetSpan;
 
 use crate::Oracle::Support::Slice::Fn as Slice;

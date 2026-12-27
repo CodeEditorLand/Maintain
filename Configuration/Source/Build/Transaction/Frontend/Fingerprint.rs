@@ -1,37 +1,36 @@
 //! # Build::Transaction::Frontend::Fingerprint: content digest over the frontend stage inputs
 
 /// Format/key version tag; bump when the fingerprint material changes.
-const TAG:&str = "maintain-frontend/2";
+const TAG:&str = "maintain-frontend/3";
 
-/// Environment variables that shape the Sky pages build (defines, route
-/// selection, Rest-bundle handoff). Absolute bundle paths are excluded: the
-/// manifest digest and request key already identify their content.
-const ENV_NAMES:&[&str] = &[
-	"Variant",
-	"LandRoute",
-	"Pack",
-	"ProductFlavor",
-	"NODE_ENV",
-	"TAURI_ENV_DEBUG",
-	"Increment",
-	"__INCREMENT__",
-	"__DEV__",
-	"__TRACK_DISPOSABLES__",
-	"__LAND_DEFINES__",
-	"Render",
-	"Capture",
-	"Pipe",
-	"Emit",
-	"Trace",
-	"Smoke",
-	"Disable",
-	"DisableUIFixes",
-	"LAND_REST_BUNDLE_VARIANT",
-	"LAND_REST_BUNDLE_BASE",
-	"LAND_REST_BUNDLE_MODE",
-	"LandBundleCacheKey",
-	"LandBundleManifestDigest",
-];
+/// Environment variables that shape the Sky pages build: the frontend-specific
+/// route selection and Rest-bundle handoff keys, followed by every define key
+/// `Common::Build::Define::Environment::Keys` derives from the shared define
+/// table and its `Dev` / `Increment` resolvers. Absolute bundle paths are
+/// excluded: the manifest digest and request key already identify their
+/// content.
+fn Env_Names() -> Vec<&'static str> {
+	let mut Names:Vec<&'static str> = vec![
+		"Variant",
+		"LandRoute",
+		"Pack",
+		"ProductFlavor",
+		"__LAND_DEFINES__",
+		"LAND_REST_BUNDLE_VARIANT",
+		"LAND_REST_BUNDLE_BASE",
+		"LAND_REST_BUNDLE_MODE",
+		"LandBundleCacheKey",
+		"LandBundleManifestDigest",
+	];
+
+	for Key in Common::Build::Define::Environment::Keys() {
+		if !Names.contains(&Key) {
+			Names.push(Key);
+		}
+	}
+
+	Names
+}
 
 /// Content digest of the frontend stage inputs, or `None` when the stage
 /// cannot be fingerprinted safely (time-based development `Increment`, or a
@@ -205,10 +204,10 @@ fn Env_Factors(
 ) -> Vec<(String, String)> {
 	let mut Out:Vec<(String, String)> = Vec::new();
 
-	for Name in ENV_NAMES {
+	for Name in Env_Names() {
 		Out.push((
-			(*Name).to_string(),
-			Env.get(*Name).cloned().unwrap_or_else(|| String::from("<unset>")),
+			Name.to_string(),
+			Env.get(Name).cloned().unwrap_or_else(|| String::from("<unset>")),
 		));
 	}
 

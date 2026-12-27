@@ -43,13 +43,29 @@
 //!   the generated Element index, `.npmrc`, `.config/land/generated/{profiles,
 //!   pairings.toml,aliases.toml}`, Cargo config and tsconfig check must equal
 //!   what their authored sources render (same call as `Maintain Template
-//!   --Check`). `ProfileMatrixCheck` resolves every route profile (base and
-//!   `-reactor`) and refuses combinations no build can honour: undeclared
-//!   features, an incomplete `ReactorBackend` umbrella, unknown or art-less
-//!   icon variants, Rest-kind (`Browser`/`Node` shell) `-reactor` variations
-//!   that publish `ReactorBackend` without Rest's `RestReactorBuild`, and
-//!   Electron-shell presets that run the Tauri build while the matrix packages
-//!   the Rest tree.
+//!   --Check`). `ProfileMatrixCheck` runs the single pure
+//!   `Build::Resolution::Profile_Descriptor::Invariants` module over the
+//!   generated descriptor table and refuses combinations no build can honour:
+//!   descriptor coverage and name/base/reactor/icon agreement, the canonical
+//!   feature composition (`ReactorBackend`, route gates, Rest-kind reactor
+//!   `RestReactorBuild`, `DevLog`), route gates vs host dimensions, Tauri/
+//!   Electron/Browser/Node host and packaging mapping, feature declaration by
+//!   the owning Mountain/Rest manifest, the `ReactorBackend` umbrella, resolved
+//!   source vs generated descriptor coverage, shell vs build-branch
+//!   classification (`Is_Server_Shell`), Tauri capability/plugin facts consumed
+//!   from `Tools::TauriSurface` and `Validate::Check::Tauri_Config`, and
+//!   contradictory overlay declarations. `KnowledgeDceServicesCheck` runs the
+//!   typed static service graph (`ServiceGraph::Validate`) and checks Rest's
+//!   one disable witness (`Rest::Disable::Witness`) against it: no stale
+//!   witness module, every `DisabledImpact` registrant withheld by
+//!   `Rest::Disable::Retained`, every zero-dependent prune candidate a real
+//!   module outside the disabled set. `KnowledgeDceProfileCheck` resolves every
+//!   generated profile through `Build::Resolution::Host::Resolve` (which
+//!   consumes the typed `KnowledgeDce::Decide::ResolveHostOf`) and requires the
+//!   build host, embedded-assets flag and `frontendDist` shape to equal the
+//!   typed `Decide::Decision`. `KnowledgeDceRouteCheck` requires every typed
+//!   `Decision.RouteDispatch`/`__LAND_ROUTE_DISPATCH__` define, the
+//!   `Plan::Ipc_Tiers` view and the generated Wind `RouteDispatch.ts` to agree.
 //! - `MUST` fail a source-derived gate when the fact cannot be derived instead
 //!   of reusing committed bytes (mechanism: `Result`).
 //! - `Shell::Fn(<LandRoot>) -> Vec<Outcome>`: check the explicit shell
@@ -77,6 +93,8 @@ pub mod Outcome;
 pub mod Check;
 
 pub mod Generation;
+
+pub mod Derivation;
 
 /// Run every shared-model gate.
 pub fn Fn() -> Vec<crate::Gate::Outcome::Struct> {
@@ -282,6 +300,11 @@ pub fn Fn() -> Vec<crate::Gate::Outcome::Struct> {
 	));
 
 	Out.push(crate::Gate::Outcome::Struct::New(
+		"GenerationProvenanceFreshnessCheck",
+		crate::Gate::Generation::Check::Generation_Provenance_Freshness_Check::Fn(),
+	));
+
+	Out.push(crate::Gate::Outcome::Struct::New(
 		"TypeScriptValidity",
 		crate::Gate::Generation::Check::TypeScript_Validity_Check::Fn(),
 	));
@@ -300,6 +323,33 @@ pub fn Fn() -> Vec<crate::Gate::Outcome::Struct> {
 		"ProfileMatrixCheck",
 		crate::Gate::Check::Surface::Profile_Matrix_Check::Fn(),
 	));
+
+	Out.push(crate::Gate::Outcome::Struct::New(
+		"KnowledgeDceServicesCheck",
+		crate::Gate::Check::Surface::Knowledge_Dce_Services_Check::Fn(),
+	));
+
+	Out.push(crate::Gate::Outcome::Struct::New(
+		"KnowledgeDceProfileCheck",
+		crate::Gate::Check::Surface::Knowledge_Dce_Profile_Check::Fn(),
+	));
+
+	Out.push(crate::Gate::Outcome::Struct::New(
+		"KnowledgeDceRouteCheck",
+		crate::Gate::Check::Surface::Knowledge_Dce_Route_Check::Fn(),
+	));
+
+	Out.push(crate::Gate::Outcome::Struct::New(
+		"ContributionGraphCheck",
+		crate::Gate::Check::Surface::Contribution_Graph_Check::Fn(),
+	));
+
+	Out.push(crate::Gate::Outcome::Struct::New(
+		"BuildEnvReadCheck",
+		crate::Gate::Check::Surface::Build_Env_Read_Check::Fn(),
+	));
+
+	Out.extend(crate::Gate::Derivation::Fn());
 
 	Out
 }

@@ -19,7 +19,7 @@ pub(crate) enum Enum<'a, 'b> {
 	Alias(&'b TSTypeAliasDeclaration<'a>),
 }
 
-use oxc_ast::ast::{
+use Syntactic::TypeScript::Oxc::Ast::ast::{
 	Class,
 	TSEnumDeclaration,
 	TSInterfaceDeclaration,

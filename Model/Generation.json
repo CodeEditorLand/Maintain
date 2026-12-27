@@ -4,22 +4,31 @@
 		{
 			"Name": "Maintain",
 			"Root": "Element/Maintain",
-			"Provides": ["Codegen", "Build::Transaction::Mountain"]
+			"Provides": [
+				"Codegen",
+				"Build::Transaction::Mountain"
+			]
 		},
 		{
 			"Name": "Water",
 			"Root": "Element/Water",
-			"Provides": ["Emit"]
+			"Provides": [
+				"Emit"
+			]
 		},
 		{
 			"Name": "Exchange",
 			"Root": "Element/Exchange",
-			"Provides": ["Catalog"]
+			"Provides": [
+				"Catalog"
+			]
 		},
 		{
 			"Name": "Common",
 			"Root": "Element/Common",
-			"Provides": ["DTO"]
+			"Provides": [
+				"DTO"
+			]
 		}
 	],
 	"Generators": [
@@ -28,13 +37,20 @@
 			"Owner": "Maintain",
 			"Producer": "Maintain Codegen Product",
 			"Source": "Element/Maintain/Configuration/Source/Codegen/Product.rs",
+			"Version": "1.0.0",
+			"Schema": "Land.Product/1",
+			"Certificate": "",
+			"Regen": "cargo run -q -p Maintain -- Codegen Product",
+			"Policy": "CheckedIn",
 			"Status": "Legacy",
 			"Model": "Product::Document at Element/Sky/Public/product.json plus the resolved Product* environment overlay",
 			"Inputs": [
 				"Element/Sky/Public/product.json",
 				"Product* environment variables"
 			],
-			"Outputs": ["Element/Sky/Public/product.json"],
+			"Outputs": [
+				"Element/Sky/Public/product.json"
+			],
 			"Renderer": "Json",
 			"Effect": "Merge the resolved Product* variables into product.json when the bytes differ",
 			"Gate": "CodegenCheck"
@@ -44,9 +60,16 @@
 			"Owner": "Maintain",
 			"Producer": "Maintain Codegen Identity",
 			"Source": "Element/Maintain/Configuration/Source/Codegen/Generator/Identity/Fn.rs",
+			"Version": "1.0.0",
+			"Schema": "Land.Codegen.Identity/1",
+			"Certificate": "",
+			"Regen": "cargo run -q -p Maintain -- Codegen Identity",
+			"Policy": "Mixed",
 			"Status": "Legacy",
 			"Model": "Codegen::Identity::Struct projected from product.json",
-			"Inputs": ["Element/Sky/Public/product.json"],
+			"Inputs": [
+				"Element/Sky/Public/product.json"
+			],
 			"Outputs": [
 				"Element/Sky/Source/Function/Generated/ProductIdentity.ts",
 				"Element/Mountain/Target/release/product.json",
@@ -64,6 +87,11 @@
 			"Owner": "Maintain",
 			"Producer": "Maintain Codegen Sync",
 			"Source": "Element/Maintain/Configuration/Source/Codegen/Sync.rs",
+			"Version": "1.0.0",
+			"Schema": "Land.Codegen.Sync/1",
+			"Certificate": "",
+			"Regen": "cargo run -q -p Maintain -- Codegen Sync",
+			"Policy": "CheckedIn",
 			"Status": "Legacy",
 			"Model": "Common::IPC::{Channel,SkyEvent,Route} rows plus the Wind/Sky/Mountain handler and discard vocabularies",
 			"Inputs": [
@@ -93,6 +121,11 @@
 			"Owner": "Maintain",
 			"Producer": "Maintain",
 			"Source": "Element/Maintain/Configuration/Source/Codegen/Engine/Contract.rs",
+			"Version": "1.0.0",
+			"Schema": "Land.Codegen.Contract/1",
+			"Certificate": "",
+			"Regen": "cargo run -q -p Maintain -- Codegen Contract",
+			"Policy": "Mixed",
 			"Status": "Legacy",
 			"Model": "Derive::IPC::Project::Operation::Operation for the pinned diskFileSystemProviderClient.stat operation",
 			"Inputs": [
@@ -112,10 +145,19 @@
 			"Owner": "Maintain",
 			"Producer": "Maintain Codegen Tier",
 			"Source": "Element/Maintain/Configuration/Source/Codegen/Output/Tier.rs",
+			"Version": "1.0.0",
+			"Schema": "Land.Codegen.Tier/1",
+			"Certificate": "",
+			"Regen": "cargo run -q -p Maintain -- Codegen Tier",
+			"Policy": "CheckedIn",
 			"Status": "Legacy",
 			"Model": "Codegen::Output::Tier::Capability rows (name, allowed values, default)",
-			"Inputs": ["Element/Maintain/Configuration/Source/Codegen/Tier.ts"],
-			"Outputs": ["Element/Wind/Source/Utility/Tier.ts"],
+			"Inputs": [
+				"Element/Maintain/Configuration/Source/Codegen/Tier.ts"
+			],
+			"Outputs": [
+				"Element/Wind/Source/Utility/Tier.ts"
+			],
 			"Renderer": "tsrs",
 			"Effect": "Emit the Wind tier mirror from the capability table",
 			"Gate": "CodegenCheck"
@@ -125,13 +167,20 @@
 			"Owner": "Maintain",
 			"Producer": "Maintain Codegen SwallowRules",
 			"Source": "Element/Maintain/Configuration/Source/Codegen/Generator/SwallowRules/Fn.rs",
+			"Version": "1.0.0",
+			"Schema": "Land.Codegen.SwallowRules/1",
+			"Certificate": "",
+			"Regen": "cargo run -q -p Maintain -- Codegen SwallowRules",
+			"Policy": "CheckedIn",
 			"Status": "Legacy",
 			"Model": "Store::Provider::Type rows or Derive::Provider rows over Common::Route::Swallow",
 			"Inputs": [
 				"Target/Knowledge.redb (when the legacy store is present)",
 				"Common::Route::Swallow"
 			],
-			"Outputs": ["Element/Wind/Source/Generated/SwallowRules.ts"],
+			"Outputs": [
+				"Element/Wind/Source/Generated/SwallowRules.ts"
+			],
 			"Renderer": "tsrs",
 			"Effect": "Emit the Wind SwallowMap rule table",
 			"Gate": "CodegenCheck"
@@ -141,6 +190,11 @@
 			"Owner": "Maintain",
 			"Producer": "Maintain Codegen Reverse",
 			"Source": "Element/Maintain/Configuration/Source/Codegen/Generator/Reverse/Fn.rs",
+			"Version": "1.0.0",
+			"Schema": "Land.Codegen.Reverse/1",
+			"Certificate": "",
+			"Regen": "cargo run -q -p Maintain -- Codegen Reverse",
+			"Policy": "CheckedIn",
 			"Status": "Legacy",
 			"Model": "Derive::Reverse::Project::Route rows",
 			"Inputs": [
@@ -160,6 +214,11 @@
 			"Owner": "Maintain",
 			"Producer": "Maintain Codegen Services",
 			"Source": "Element/Maintain/Configuration/Source/Codegen/Generator/Services/Run.rs",
+			"Version": "1.0.0",
+			"Schema": "Land.Codegen.Services/1",
+			"Certificate": "",
+			"Regen": "cargo run -q -p Maintain -- Codegen Services",
+			"Policy": "CheckedIn",
 			"Status": "Legacy",
 			"Model": "Element/Sky/Model/Services.json manifest plus Rest service and schema facts",
 			"Inputs": [
@@ -167,7 +226,9 @@
 				"Element/Rest/Generated/Fact/services.json",
 				"Element/Rest/Generated/Fact/schemas.json"
 			],
-			"Outputs": ["Element/Sky/Source/Function/Sky/Bridge/Services.d.ts"],
+			"Outputs": [
+				"Element/Sky/Source/Function/Sky/Bridge/Services.d.ts"
+			],
 			"Renderer": "tsrs",
 			"Effect": "Render the Sky bridge service-bag declarations from the manifest and facts",
 			"Gate": "CodegenCheck"
@@ -177,6 +238,11 @@
 			"Owner": "Maintain",
 			"Producer": "Maintain Codegen Transport",
 			"Source": "Element/Maintain/Configuration/Source/Codegen/Output/Transport.rs",
+			"Version": "1.0.0",
+			"Schema": "Land.Codegen.Transport/1",
+			"Certificate": "",
+			"Regen": "cargo run -q -p Maintain -- Codegen Transport",
+			"Policy": "CheckedIn",
 			"Status": "Legacy",
 			"Model": "Common::Transport::Manifest::Entry rows derived by Derive::Transport from the Rest facts, Common IPC/SkyEvent registries, Water RPC/Route/MainContext tables, Vine RPC/proto, Maintain ReverseRoutes, HandlerRegistry, EffectClaims and ChannelServer CHANNELS",
 			"Inputs": [
@@ -213,6 +279,11 @@
 			"Owner": "Maintain",
 			"Producer": "Mountain Build",
 			"Source": "Element/Maintain/Configuration/Source/Build/Transaction/Mountain/Config/Environment.rs",
+			"Version": "1.0.0",
+			"Schema": "Land.Mountain.Environment/1",
+			"Certificate": "",
+			"Regen": "cargo run -p Maintain -- Build --Profile debug-mountain",
+			"Policy": "CheckedIn",
 			"Status": "Legacy",
 			"Model": "Compositional::Environment::Prewarm rows over the resolved environment",
 			"Inputs": [
@@ -231,6 +302,11 @@
 			"Owner": "Maintain",
 			"Producer": "Mountain Build",
 			"Source": "Element/Maintain/Configuration/Source/Build/Transaction/Mountain/Model.rs",
+			"Version": "1.0.0",
+			"Schema": "Land.Mountain.EditorModel/1",
+			"Certificate": "",
+			"Regen": "cargo run -p Maintain -- Build --Profile debug-mountain",
+			"Policy": "CheckedIn",
 			"Status": "Legacy",
 			"Model": "Lower::Lowering::Entry::Plan::Fn over the Editor plan record in Knowledge.redb",
 			"Inputs": [
@@ -249,6 +325,11 @@
 			"Owner": "Maintain",
 			"Producer": "Mountain Build",
 			"Source": "Element/Maintain/Configuration/Source/Build/Transaction/Mountain/Model.rs",
+			"Version": "1.0.0",
+			"Schema": "Land.Mountain.TrackModel/1",
+			"Certificate": "",
+			"Regen": "cargo run -p Maintain -- Build --Profile debug-mountain",
+			"Policy": "CheckedIn",
 			"Status": "Legacy",
 			"Model": "Lower::Track model derived from the Mountain source tree",
 			"Inputs": [
@@ -267,9 +348,16 @@
 			"Owner": "Maintain",
 			"Producer": "Mountain Build",
 			"Source": "Element/Maintain/Configuration/Source/Build/Transaction/Mountain/Config/Cfg.rs",
+			"Version": "1.0.0",
+			"Schema": "Land.Mountain.Cfg/1",
+			"Certificate": "",
+			"Regen": "cargo run -p Maintain -- Build --Profile debug-mountain",
+			"Policy": "DirectiveOnly",
 			"Status": "Legacy",
 			"Model": "Constructive::Emit::Emit_Cfg_Flags over the active rails in Knowledge.redb",
-			"Inputs": ["Target/Knowledge.redb (rails and capabilities)"],
+			"Inputs": [
+				"Target/Knowledge.redb (rails and capabilities)"
+			],
 			"Outputs": [],
 			"Renderer": "Raw",
 			"Effect": "Fold the cfg and check-cfg directives into the build record",
@@ -280,9 +368,16 @@
 			"Owner": "Maintain",
 			"Producer": "Mountain Build",
 			"Source": "Element/Maintain/Configuration/Source/Build/Transaction/Mountain/Fact/Agent/Fn.rs",
+			"Version": "1.0.0",
+			"Schema": "Land.Mountain.Agent/1",
+			"Certificate": "",
+			"Regen": "cargo run -p Maintain -- Build --Profile debug-mountain",
+			"Policy": "CheckedIn",
 			"Status": "Legacy",
 			"Model": "Common::Agent::Directory::Row joined with Common::Agent::Directory policy",
-			"Inputs": ["Element/Rest/Generated/Fact/promptLocations.json"],
+			"Inputs": [
+				"Element/Rest/Generated/Fact/promptLocations.json"
+			],
 			"Outputs": [
 				"Element/Mountain/Configuration/Generated/Rest/AgentDirectories.rs"
 			],
@@ -295,9 +390,16 @@
 			"Owner": "Maintain",
 			"Producer": "Mountain Build",
 			"Source": "Element/Maintain/Configuration/Source/Build/Transaction/Mountain/Fact/Constants/Fn.rs",
+			"Version": "1.0.0",
+			"Schema": "Land.Mountain.Constants/1",
+			"Certificate": "",
+			"Regen": "cargo run -p Maintain -- Build --Profile debug-mountain",
+			"Policy": "CheckedIn",
 			"Status": "Legacy",
 			"Model": "Rest::Fact::Constants::Row projected to the selected Rust consts",
-			"Inputs": ["Element/Rest/Generated/Fact/constants.json"],
+			"Inputs": [
+				"Element/Rest/Generated/Fact/constants.json"
+			],
 			"Outputs": [
 				"Element/Mountain/Configuration/Generated/Rest/Constants.rs"
 			],
@@ -310,9 +412,16 @@
 			"Owner": "Maintain",
 			"Producer": "Mountain Build",
 			"Source": "Element/Maintain/Configuration/Source/Build/Transaction/Mountain/Fact/TauriConfig/Fn.rs",
+			"Version": "1.0.0",
+			"Schema": "Land.Mountain.TauriConfig/1",
+			"Certificate": "",
+			"Regen": "cargo run -p Maintain -- Build --Profile debug-mountain",
+			"Policy": "CheckedIn",
 			"Status": "Legacy",
 			"Model": "Common::TauriConfig::Row projected to the selected Rust consts",
-			"Inputs": ["Element/Rest/Generated/Fact/tauriConfig.json"],
+			"Inputs": [
+				"Element/Rest/Generated/Fact/tauriConfig.json"
+			],
 			"Outputs": [
 				"Element/Mountain/Configuration/Generated/Rest/TauriConfig.rs"
 			],
@@ -325,9 +434,16 @@
 			"Owner": "Maintain",
 			"Producer": "Mountain Build",
 			"Source": "Element/Maintain/Configuration/Source/Build/Transaction/Mountain/Fact/Lifecycle/Fn.rs",
+			"Version": "1.0.0",
+			"Schema": "Land.Mountain.Lifecycle/1",
+			"Certificate": "",
+			"Regen": "cargo run -p Maintain -- Build --Profile debug-mountain",
+			"Policy": "CheckedIn",
 			"Status": "Legacy",
 			"Model": "Common::LifecyclePhase::Row projected to u8 consts",
-			"Inputs": ["Element/Rest/Generated/Fact/lifecyclePhase.json"],
+			"Inputs": [
+				"Element/Rest/Generated/Fact/lifecyclePhase.json"
+			],
 			"Outputs": [
 				"Element/Mountain/Configuration/Generated/Rest/Lifecycle.rs"
 			],
@@ -340,9 +456,16 @@
 			"Owner": "Maintain",
 			"Producer": "Mountain Build",
 			"Source": "Element/Maintain/Configuration/Source/Build/Transaction/Mountain/Fact/EffectClaims/Fn.rs",
+			"Version": "1.0.0",
+			"Schema": "Land.Mountain.EffectClaims/1",
+			"Certificate": "",
+			"Regen": "cargo run -p Maintain -- Build --Profile debug-mountain",
+			"Policy": "CheckedIn",
 			"Status": "Legacy",
 			"Model": "Rest::Fact::EffectClaims::Row rows",
-			"Inputs": ["Element/Rest/Generated/Fact/effectClaims.json"],
+			"Inputs": [
+				"Element/Rest/Generated/Fact/effectClaims.json"
+			],
 			"Outputs": [
 				"Element/Mountain/Configuration/Generated/Rest/EffectClaims.rs"
 			],
@@ -355,9 +478,16 @@
 			"Owner": "Maintain",
 			"Producer": "Model from Knowledge.redb",
 			"Source": "Element/Maintain/Configuration/Source/Build/Transaction/Mountain/Registry.rs",
+			"Version": "1.0.0",
+			"Schema": "Land.Mountain.ExpandedRegistries/1",
+			"Certificate": "",
+			"Regen": "cargo run -p Maintain -- Build --Profile debug-mountain",
+			"Policy": "CheckedIn",
 			"Status": "Legacy",
 			"Model": "Constructive::Emit::Expanded_Registries (Command and Terminal tables)",
-			"Inputs": ["Target/Knowledge.redb (commands and terminals)"],
+			"Inputs": [
+				"Target/Knowledge.redb (commands and terminals)"
+			],
 			"Outputs": [
 				"Element/Mountain/Configuration/Generated/Rest/Commands.rs",
 				"Element/Mountain/Configuration/Generated/Rest/Terminals.rs"
@@ -371,6 +501,11 @@
 			"Owner": "Maintain",
 			"Producer": "Model from Knowledge.redb",
 			"Source": "Element/Maintain/Configuration/Source/Build/Transaction/Mountain/Registry.rs",
+			"Version": "1.0.0",
+			"Schema": "Land.Mountain.RouteRegistration/1",
+			"Certificate": "",
+			"Regen": "cargo run -p Maintain -- Build --Profile debug-mountain",
+			"Policy": "CheckedIn",
 			"Status": "Legacy",
 			"Model": "Store::Emit::Route_Registration_For over routes, capabilities and rails",
 			"Inputs": [
@@ -388,9 +523,16 @@
 			"Owner": "Maintain",
 			"Producer": "Model from Knowledge.redb",
 			"Source": "Element/Maintain/Configuration/Source/Build/Transaction/Mountain/Registry.rs",
+			"Version": "1.0.0",
+			"Schema": "Land.Mountain.Registries/1",
+			"Certificate": "",
+			"Regen": "cargo run -p Maintain -- Build --Profile debug-mountain",
+			"Policy": "CheckedIn",
 			"Status": "Legacy",
 			"Model": "Constructive::Emit::Registries settled registry set",
-			"Inputs": ["Target/Knowledge.redb (all registry families)"],
+			"Inputs": [
+				"Target/Knowledge.redb (all registry families)"
+			],
 			"Outputs": [
 				"Element/Mountain/Configuration/Generated/Rest/Events.rs",
 				"Element/Mountain/Configuration/Generated/Rest/Conditions.rs",
@@ -435,6 +577,11 @@
 			"Owner": "Maintain",
 			"Producer": "Mountain Build",
 			"Source": "Element/Maintain/Configuration/Source/Build/Transaction/Mountain/Tauri/Configure_Tauri.rs",
+			"Version": "1.0.0",
+			"Schema": "Land.Mountain.Tauri/1",
+			"Certificate": "",
+			"Regen": "cargo run -p Maintain -- Build --Profile debug-mountain",
+			"Policy": "Mixed",
 			"Status": "Legacy",
 			"Model": "Element/Mountain/tauri.conf.json plus the Sky static application tree",
 			"Inputs": [
@@ -456,6 +603,11 @@
 			"Owner": "Maintain",
 			"Producer": "Maintain Implementation",
 			"Source": "Element/Maintain/Configuration/Source/Derive/Implementation.rs",
+			"Version": "1.0.0",
+			"Schema": "Land.ImplementationState/1",
+			"Certificate": "",
+			"Regen": "cargo run -q -p Maintain -- Implementation",
+			"Policy": "CheckedIn",
 			"Status": "Registered",
 			"Model": "Land.ImplementationState/1 static snapshot derived from Rest facts, Water Generated/Override Surfaces, RPC/Route/MainContext, HandlerRegistry, EffectClaims, ReverseRoutes, TrackModel, Relay.ts, Channel/SkyEvent, SkyChannels and Rest surfaces/proxies",
 			"Inputs": [
@@ -473,7 +625,9 @@
 				"Element/Common/Configuration/Source/Workbench/IPC/SkyEvent.rs",
 				"Element/Sky/Source/Function/Generated/SkyChannels.ts"
 			],
-			"Outputs": ["Element/Maintain/Model/ImplementationState.json"],
+			"Outputs": [
+				"Element/Maintain/Model/ImplementationState.json"
+			],
 			"Renderer": "Json",
 			"Effect": "Write the static implementation-state snapshot through Tabular::JSON::Tabbed and Eliminate::Emit::Write",
 			"Gate": "ImplementationStateCheck"
@@ -483,6 +637,11 @@
 			"Owner": "Water",
 			"Producer": "Water",
 			"Source": "Element/Water/Emit/Source/Stage/Emit.rs",
+			"Version": "1.0.0",
+			"Schema": "Land.Water.Emit.Emit/1",
+			"Certificate": "",
+			"Regen": "cargo run -p Maintain -- Build --Profile debug-mountain",
+			"Policy": "CheckedIn",
 			"Status": "Legacy",
 			"Model": "Water Core::Surface::Table, Flow::RouteState, Map rows and Dictionary",
 			"Inputs": [
@@ -505,6 +664,11 @@
 			"Owner": "Water",
 			"Producer": "Water",
 			"Source": "Element/Water/Emit/Source/Protocol/Cocoon.rs",
+			"Version": "1.0.0",
+			"Schema": "Land.Water.Emit.Cocoon/1",
+			"Certificate": "",
+			"Regen": "cargo run -p Maintain -- Build --Profile debug-mountain",
+			"Policy": "CheckedIn",
 			"Status": "Legacy",
 			"Model": "Water Protocol.json, Policy.json, Harness/Events.json and RouteState rows",
 			"Inputs": [
@@ -526,6 +690,11 @@
 			"Owner": "Water",
 			"Producer": "Water",
 			"Source": "Element/Water/Emit/Source/Protocol/Vine.rs",
+			"Version": "1.0.0",
+			"Schema": "Land.Water.Emit.Vine/1",
+			"Certificate": "",
+			"Regen": "cargo run -p Maintain -- Build --Profile debug-mountain",
+			"Policy": "CheckedIn",
 			"Status": "Legacy",
 			"Model": "Water RPC rows plus the extHost.protocol.ts shape methods",
 			"Inputs": [
@@ -547,6 +716,11 @@
 			"Owner": "Water",
 			"Producer": "Water",
 			"Source": "Element/Water/Emit/Source/Surface/SurfaceTree.rs",
+			"Version": "1.0.0",
+			"Schema": "Land.Water.Emit.SurfaceTree/1",
+			"Certificate": "",
+			"Regen": "cargo run -p Maintain -- Build --Profile debug-mountain",
+			"Policy": "DirectiveOnly",
 			"Status": "Legacy",
 			"Model": "Water Core::Surface::Table and Tables (Policy, Shortcuts, UI and Protocol rows)",
 			"Inputs": [
@@ -566,6 +740,11 @@
 			"Owner": "Water",
 			"Producer": "Emit::Summary::Write::Fn",
 			"Source": "Element/Water/Emit/Source/Document/Summary.rs",
+			"Version": "1.0.0",
+			"Schema": "Land.Water.Emit.Summary/1",
+			"Certificate": "",
+			"Regen": "cargo run -p Maintain -- Build --Profile debug-mountain",
+			"Policy": "Mixed",
 			"Status": "Registered",
 			"Model": "Emit::Route::Selection plus the reverse artifact list derived by Emit::Summary::Reverse_Artifacts from Reverse.json (owned by Reverse::Reverse::Artifacts_Of) or the Reverse/Mountain/Generated stubs",
 			"Inputs": [
@@ -587,6 +766,11 @@
 			"Owner": "Exchange",
 			"Producer": "Exchange::Catalog::Write",
 			"Source": "Element/Exchange/Configuration/Source/Catalog.rs",
+			"Version": "1.0.0",
+			"Schema": "Land.Exchange.Catalog/1",
+			"Certificate": "",
+			"Regen": "cargo run -q -p Exchange -- Catalog",
+			"Policy": "CheckedIn",
 			"Status": "Registered",
 			"Model": "Exchange::Catalog::Summary typed serde rows (Counts, Element_Row, Capability_Row, Custom_Row) reusing Declare::Material/Declare::Payload owner rows",
 			"Inputs": [
@@ -606,6 +790,11 @@
 			"Owner": "Exchange",
 			"Producer": "Exchange::Generation::Write",
 			"Source": "Element/Exchange/Configuration/Source/Generation.rs",
+			"Version": "1.0.0",
+			"Schema": "Land.Exchange.Generation/1",
+			"Certificate": "",
+			"Regen": "cargo run -q -p Exchange -- Generation",
+			"Policy": "CheckedIn",
 			"Status": "Registered",
 			"Model": "Exchange::Generation::Summary projected from Element/Maintain/Model/Generation.json and the Exchange assembly/custom-dialect scan",
 			"Inputs": [
@@ -626,6 +815,11 @@
 			"Owner": "Maintain",
 			"Producer": "Maintain Codegen DTO",
 			"Source": "Element/Maintain/Configuration/Source/Codegen/Generator/DTO/Fn.rs",
+			"Version": "1.0.0",
+			"Schema": "Land.Codegen.DTO/1",
+			"Certificate": "",
+			"Regen": "cargo run -q -p Maintain -- Codegen DTO",
+			"Policy": "CheckedIn",
 			"Status": "Migrated",
 			"Model": "Derive::DTO::Project projected to Syntactic::TypeScript::Model::{Type_Decl,Import_Decl} and quote! aliases over Element/Common/Configuration/DTO.json and Element/Mountain/Configuration/DTO.json",
 			"Inputs": [
@@ -643,18 +837,201 @@
 			"Gate": "DTOParity"
 		}
 	],
+	"Artifacts": [
+		{
+			"ID": "Maintain.Derive.FactKeys",
+			"Domain": "Maintain",
+			"Producer": "Maintain FactKeys",
+			"Source": "Element/Maintain/Configuration/Source/Derive/FactKeys/Compute.rs",
+			"Version": "1.0.0",
+			"Schema": "Land.Certificate/1",
+			"Certificate": "Element/Mountain/Configuration/Generated/Fact/Keys.certificate.json",
+			"Inputs": [
+				"Element/Rest/Generated/Fact/vscode-protocol.json",
+				"Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/ExtensionManagement/LanguageFeatures/Routing/Route.rs"
+			],
+			"Outputs": [
+				"Element/Mountain/Configuration/Generated/Fact/Keys.rs",
+				"Element/Mountain/Configuration/Generated/Fact/Keys.certificate.json"
+			],
+			"Regen": "cargo run -q -p Maintain -- FactKeys",
+			"Gate": "FactKeysCheck",
+			"Policy": "CheckedIn"
+		},
+		{
+			"ID": "Maintain.KnowledgeDce",
+			"Domain": "Maintain",
+			"Producer": "Maintain KnowledgeDce",
+			"Source": "Element/Maintain/Configuration/Source/KnowledgeDce/Run.rs",
+			"Version": "5.0.0",
+			"Schema": "Land.Certificate/1",
+			"Certificate": ".config/land/generated/knowledge-dce/Certificate.json",
+			"Inputs": [
+				".config/land/generated/Profile_Descriptors.rs",
+				".config/land/generated/profiles",
+				"Element/Common/Configuration/Source/Runtime/Build/Define/Table.rs",
+				"Element/Rest/Generated/Fact",
+				"Element/Wind/Source/Configuration/Route/Value/Overlays.ts",
+				"Element/Wind/Source/IPC/Channel.ts",
+				"Element/Wind/Source/IPC/ChannelRouteMap.ts",
+				"Element/Wind/Source/Service/TauriMainProcessService/Tier/_IsMountainOwnedRoute.ts",
+				"Element/Wind/Source/Shim/Type/ShimLevel.ts",
+				"Element/Wind/Source/Utility/Tier.ts"
+			],
+			"Outputs": [
+				".config/land/generated/knowledge-dce/Plan.json",
+				".config/land/generated/knowledge-dce/Certificate.json",
+				".config/land/generated/knowledge-dce/State.json",
+				"Element/Wind/Source/Service/TauriMainProcessService/Tier/Generated/RouteDispatch.ts"
+			],
+			"Regen": "cargo run -q -p Maintain -- KnowledgeDce",
+			"Gate": "knowledge-dce",
+			"Policy": "CheckedIn"
+		},
+		{
+			"ID": "Maintain.Template",
+			"Domain": "Maintain",
+			"Producer": "Maintain Template",
+			"Source": "Element/Maintain/Configuration/Source/Template/Run/Fn.rs",
+			"Version": "1.0.0",
+			"Schema": "Land.Template/1",
+			"Certificate": "",
+			"Inputs": [
+				".config/land/profiles.toml",
+				"Element/Maintain/Configuration/Source/Template"
+			],
+			"Outputs": [
+				".config/land/generated/Profile_Descriptors.rs",
+				".config/land/generated/pairings.toml",
+				".config/land/generated/aliases.toml",
+				".config/land/generated/profiles",
+				".npmrc",
+				".cargo/config.toml",
+				"Element/README.md"
+			],
+			"Regen": "cargo run -q -p Maintain -- Template",
+			"Gate": "TemplateCheck",
+			"Policy": "CheckedIn"
+		},
+		{
+			"ID": "Maintain.Tools.TauriSurface",
+			"Domain": "Maintain",
+			"Producer": "Maintain Tools TauriSurface",
+			"Source": "Element/Maintain/Configuration/Source/Tools/TauriSurface.rs",
+			"Version": "1.0.0",
+			"Schema": "Land.Certificate/1",
+			"Certificate": "Element/Mountain/Configuration/Generated/Tauri/Certificate.json",
+			"Inputs": [
+				"Element/Mountain/Configuration/TauriSecurity.json",
+				"Element/Mountain/Configuration/Source/Binary/Main/Entry/Window/Build.rs",
+				"Element/Mountain/tauri.conf.json",
+				"Element/Mountain/Configuration/Source",
+				"Element/Sky/Source",
+				"Element/Wind/Source",
+				"Element/Rest/Configuration/Source",
+				"Element/Common/Configuration/Source",
+				"Element/Cocoon/Source",
+				"Substrate/Hosted/Source/MIME/FromExtension.rs"
+			],
+			"Outputs": [
+				"Element/Mountain/Configuration/Generated/Tauri/Security.rs",
+				"Element/Mountain/Configuration/Generated/Tauri/Manifest.json",
+				"Element/Mountain/Configuration/Generated/Tauri/Certificate.json",
+				"Element/Mountain/permissions/default.toml",
+				"Element/Mountain/capabilities"
+			],
+			"Regen": "cargo run -q -p Maintain -- Tools TauriSurface Generate",
+			"Gate": "tauri-surface",
+			"Policy": "CheckedIn"
+		},
+		{
+			"ID": "Maintain.FeatureMatrix",
+			"Domain": "Maintain",
+			"Producer": "Maintain FeatureMatrix",
+			"Source": "Element/Maintain/Configuration/Source/FeatureMatrix/Derive.rs",
+			"Version": "1.0.0",
+			"Schema": "Land.Certificate/1",
+			"Certificate": ".config/land/generated/feature-matrix/Certificate.json",
+			"Inputs": [
+				".config/land/profiles.toml",
+				".config/land/generated/pairings.toml",
+				".config/land/generated/Profile_Descriptors.rs",
+				"Element/Mountain/Cargo.toml",
+				"Element/Maintain/Configuration/Source/Codegen/Output/Tier/Table/Capabilities.rs",
+				"Element/Maintain/Configuration/Source/Codegen/Output/Tier/CargoFeatures.rs",
+				".config/land/generated/profiles",
+				"Element/Rest/Generated/Fact"
+			],
+			"Outputs": [
+				".config/land/generated/feature-matrix/FeatureMatrix.json",
+				".config/land/generated/feature-matrix/Certificate.json"
+			],
+			"Regen": "cargo run -q -p Maintain -- FeatureMatrix",
+			"Gate": "FeatureMatrixCheck",
+			"Policy": "CheckedIn"
+		},
+		{
+			"ID": "Rest.Fact.TauriConfig",
+			"Domain": "Rest",
+			"Producer": "Rest::Fact::Upstream::TauriConfig",
+			"Source": "Element/Rest/Configuration/Source/Fact/Upstream/TauriConfig.rs",
+			"Version": "1.0.0",
+			"Schema": "Rest.Fact.TauriConfig/1",
+			"Certificate": "",
+			"Inputs": [
+				"Element/Mountain/tauri.conf.json"
+			],
+			"Outputs": [
+				"Element/Rest/Generated/Fact/tauriConfig.json"
+			],
+			"Regen": "cargo run -q -p Maintain -- Facts",
+			"Gate": "derivations",
+			"Policy": "CheckedIn"
+		},
+		{
+			"ID": "Maintain.ContributionGraph",
+			"Domain": "Maintain",
+			"Producer": "Maintain ContributionGraph",
+			"Source": "Element/Maintain/Configuration/Source/ContributionGraph/Derive.rs",
+			"Version": "contribution-graph/1",
+			"Schema": "Land.Certificate/1",
+			"Certificate": ".config/land/generated/contribution-graph/Certificate.json",
+			"Inputs": [
+				"Element/Rest/Generated/Fact/commands.json",
+				"Element/Rest/Generated/Fact/contributions.json",
+				"Element/Rest/Generated/Fact/extensionpoints.json",
+				"Element/Rest/Generated/Fact/keybindings.json",
+				"Element/Rest/Generated/Fact/menus.json"
+			],
+			"Outputs": [
+				"Element/Maintain/Configuration/Generated/ContributionGraph.rs",
+				"Element/Maintain/Configuration/Generated/ContributionGraph.ts",
+				".config/land/generated/contribution-graph/Report.json",
+				".config/land/generated/contribution-graph/Certificate.json"
+			],
+			"Regen": "cargo run -q -p Maintain -- ContributionGraph Emit",
+			"Gate": "ContributionGraphCheck",
+			"Policy": "CheckedIn"
+		}
+	],
 	"Findings": [
 		{
 			"ID": "Generation.Findings.MaintainWaterTrees",
 			"Mode": "Report",
 			"Detail": "Maintain Codegen and Build/Mountain write generated files under Element/*/Source/**/Generated and Element/Mountain/Configuration/Generated/Rest; Water Emit writes Element/Mountain/Configuration/Generated/Water and Element/Mountain/Configuration/Override/Water. The roots are disjoint at HEAD; the shared Element generated-tree boundary stays a report-mode finding until owner-named trees land.",
-			"Writers": ["Maintain.Codegen.Sync", "Water.Emit.Emit"]
+			"Writers": [
+				"Maintain.Codegen.Sync",
+				"Water.Emit.Emit"
+			]
 		},
 		{
 			"ID": "Generation.Findings.CocoonGeneratedRoots",
 			"Mode": "Report",
 			"Detail": "Cocoon receives Maintain Codegen Reverse output under Element/Cocoon/Source/Protocol/Generated and Water Emit Cocoon output under Element/Cocoon/Configuration/Generated. Both are generated Cocoon TypeScript under distinct roots.",
-			"Writers": ["Maintain.Codegen.Reverse", "Water.Emit.Cocoon"]
+			"Writers": [
+				"Maintain.Codegen.Reverse",
+				"Water.Emit.Cocoon"
+			]
 		},
 		{
 			"ID": "Generation.Findings.MountainGeneratedRoots",

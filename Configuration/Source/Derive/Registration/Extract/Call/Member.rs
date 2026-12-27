@@ -26,4 +26,4 @@ pub(crate) fn Fn<'a>(Value:&'a ast::Expression<'a>) -> Option<&'a str> {
 	}
 }
 
-use oxc_ast::ast;
+use Syntactic::TypeScript::Oxc::Ast::ast;

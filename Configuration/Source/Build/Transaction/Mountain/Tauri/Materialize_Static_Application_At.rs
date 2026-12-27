@@ -24,6 +24,18 @@
 pub(crate) fn Fn(
 	Base:&std::path::Path,
 ) -> Result<(), Box<dyn std::error::Error>> {
+	// Only a host that embeds the frontend gets the private `Target/frontend`
+	// copy. The host adapter is the typed `KnowledgeDce` decision
+	// (`Build::Resolution::Host::Resolve::Host_And_Embedded_Of_Process`):
+	// `Tauri-Server` loads the workbench from its server URL and embeds
+	// nothing, so skip the copy and the asset graph for it.
+	let (Host, _EmbeddedAssets) =
+		crate::Build::Resolution::Host::Resolve::Host_And_Embedded_Of_Process();
+
+	if Host == "Tauri-Server" {
+		return Ok(());
+	}
+
 	// `Base` is `Element/Mountain`: the build script passes `.` (its cwd), and
 	// the CLI passes the absolute directory before Tauri validates
 	// `frontendDist`. Paths are built from `Base` so both callers agree.
@@ -50,130 +62,21 @@ pub(crate) fn Fn(
 
 	std::fs::create_dir_all(&Target)?;
 
-	for Entry in std::fs::read_dir(&Source)? {
-		let Entry = Entry?;
+	// One plan owns every source tree materialized into `Target/frontend`
+	// (Astro page shell, Rest `Static/Application/*`, the Rest `Static/*`
+	// aliases and the Worker runtime). `Embedded_Assets` validates and prunes
+	// against this same plan, so a new source cannot be copied without being
+	// checked. Copies are incremental: an unchanged file keeps its mtime, and
+	// a stale file that no current source produces is pruned by
+	// `Embedded_Assets` at the end instead of wiping and recopying the tree.
+	for (Source, Destination) in Sources(Base) {
+		let Dest = Target.join(Destination);
 
-		// `Static` is assembled from the Rest tree below; the Astro output's
-		// other entries are the page shell.
-		if Entry.file_name() == "Static" {
-			continue;
+		if let Some(Parent) = Dest.parent() {
+			std::fs::create_dir_all(Parent)?;
 		}
 
-		Copy_Or_Replace(&Entry.path(), &Target.join(Entry.file_name()))?;
-	}
-
-	let Application = Target.join("Static/Application");
-
-	std::fs::create_dir_all(&Application)?;
-
-	let Extensions = Rest.join("extensions");
-
-	let Manifest = Rest.join("extensions.manifest.json");
-
-	let Asar = Rest.join("node_modules.asar");
-
-	// R23: the workbench reads `/Static/Application/product.json`; without this
-	// link the embedded asset resolver falls back to `index.html`.
-	let Product = Rest.join("product.json");
-
-	for (Source, Name) in {
-		let Eliminated:[(&std::path::Path, &str); 5] = [
-			(&Vs, "vs"),
-			(&Extensions, "extensions"),
-			(&Manifest, "extensions.manifest.json"),
-			(&Asar, "node_modules.asar"),
-			(&Product, "product.json"),
-		];
-
-		Eliminated
-	} {
-		if !Source.exists() {
-			continue;
-		}
-
-		let Dest = Application.join(Name);
-
-		if let Ok(Metadata) = std::fs::symlink_metadata(&Dest) {
-			if Metadata.is_dir() && !Metadata.file_type().is_symlink() {
-				std::fs::remove_dir_all(&Dest)?;
-			} else {
-				std::fs::remove_file(&Dest)?;
-			}
-		}
-
-		Copy_Or_Replace(&std::fs::canonicalize(Source)?, &Dest)?;
-	}
-
-	// The workbench's `importAMDNodeModule` resolves `vs/../../node_modules` or
-	// `vs/../../node_modules.asar` (when `platform.isElectron`, which the
-	// preload shim reports) from `_VSCODE_FILE_ROOT` (`/Static/Application/`) →
-	// `/Static/node_modules[.asar]`; link the Rest tree's full `node_modules`
-	// there under both names so `@xterm/xterm` and its addons load (the tree's
-	// `node_modules.asar` only carries `@xterm/xterm`; without the full link
-	// the addon requests fall back to index.html: "Unexpected token '<'").
-	// The renderer's `ExtensionsScannerService` scans `builtinExtensionsPath`
-	// = `FileAccess.asFileUri("") + "/../extensions"` → `/Static/extensions`
-	// (the builtin extensions list); link the Rest tree's `extensions` there
-	// too, otherwise builtin extensions scan as zero (no file icons, no
-	// themes).
-	let NodeModules = Rest.join("node_modules");
-
-	let StaticLinks:[(&std::path::Path, &str); 4] = [
-		(&NodeModules, "Static/node_modules"),
-		(&NodeModules, "Static/node_modules.asar"),
-		(&Rest.join("extensions"), "Static/extensions"),
-		(
-			&Rest.join("extensions.manifest.json"),
-			"Static/extensions.manifest.json",
-		),
-	];
-
-	for (Source, Name) in StaticLinks {
-		if !Source.exists() {
-			continue;
-		}
-
-		let Dest = Target.join(Name);
-
-		if let Ok(Metadata) = std::fs::symlink_metadata(&Dest) {
-			if Metadata.is_dir() && !Metadata.file_type().is_symlink() {
-				std::fs::remove_dir_all(&Dest)?;
-			} else {
-				std::fs::remove_file(&Dest)?;
-			}
-		}
-
-		Copy_Or_Replace(&std::fs::canonicalize(Source)?, &Dest)?;
-	}
-
-	// Worker runtime under the frontend root: the page loads `/Worker.js`,
-	// `/Worker/CSS/Load.js`, `/Worker/Policy.js`, `/Worker/Register.js` and
-	// `/Telemetry/Bridge.js` from it (embedded via `frontendDist`, or served
-	// from Resources on the disk host).
-	let Worker = Base.join("../Worker/Target");
-
-	let WorkerLinks:[(&std::path::Path, &str); 3] = [
-		(&Worker.join("Worker.js"), "Worker.js"),
-		(&Worker.join("Worker"), "Worker"),
-		(&Worker.join("Telemetry"), "Telemetry"),
-	];
-
-	for (Source, Name) in WorkerLinks {
-		if !Source.exists() {
-			continue;
-		}
-
-		let Dest = Target.join(Name);
-
-		if let Ok(Metadata) = std::fs::symlink_metadata(&Dest) {
-			if Metadata.is_dir() && !Metadata.file_type().is_symlink() {
-				std::fs::remove_dir_all(&Dest)?;
-			} else {
-				std::fs::remove_file(&Dest)?;
-			}
-		}
-
-		Copy_Or_Replace(&std::fs::canonicalize(Source)?, &Dest)?;
+		Copy_Or_Replace(&std::fs::canonicalize(&Source)?, &Dest)?;
 	}
 
 	// The tree is now a mirror of the current sources: prune stale assets from
@@ -182,6 +85,86 @@ pub(crate) fn Fn(
 	super::Embedded_Assets::Fn(Base)?;
 
 	Ok(())
+}
+
+/// The one plan of every source tree materialized into `Target/frontend`.
+///
+/// Returns `(source, destination relative to Target/frontend)` pairs. `Base`
+/// is `Element/Mountain`. Both materialization and `Embedded_Assets`'s
+/// expected-destination set read this list, so they cannot drift.
+pub(crate) fn Sources(
+	Base:&std::path::Path,
+) -> Vec<(std::path::PathBuf, String)> {
+	let Sky = Base.join("../Sky/Target");
+
+	let Rest = Base.join("../Rest/Target/Microsoft/VSCode");
+
+	let Worker = Base.join("../Worker/Target");
+
+	let mut Out:Vec<(std::path::PathBuf, String)> = Vec::new();
+
+	// `Static` is assembled from the Rest tree below; the Astro output's other
+	// entries are the page shell.
+	if let Ok(Entries) = std::fs::read_dir(&Sky) {
+		for Entry in Entries.flatten() {
+			let Name = Entry.file_name().to_string_lossy().into_owned();
+
+			if Name == "Static" {
+				continue;
+			}
+
+			Out.push((Entry.path(), Name));
+		}
+	}
+
+	// R23: the workbench reads `/Static/Application/product.json`; without
+	// this link the embedded asset resolver falls back to `index.html`.
+	//
+	// The workbench's `importAMDNodeModule` resolves `vs/../../node_modules`
+	// or `vs/../../node_modules.asar` (when `platform.isElectron`, which the
+	// preload shim reports) from `_VSCODE_FILE_ROOT` (`/Static/Application/`)
+	// → `/Static/node_modules[.asar]`; link the Rest tree's full
+	// `node_modules` there under both names so `@xterm/xterm` and its addons
+	// load. The renderer's `ExtensionsScannerService` scans
+	// `builtinExtensionsPath` = `FileAccess.asFileUri("") + "/../extensions"`
+	// → `/Static/extensions`; link the Rest tree's `extensions` there too,
+	// otherwise builtin extensions scan as zero (no file icons, no themes).
+	//
+	// Worker runtime under the frontend root: the page loads `/Worker.js`,
+	// `/Worker/CSS/Load.js`, `/Worker/Policy.js`, `/Worker/Register.js` and
+	// `/Telemetry/Bridge.js` from it (embedded via `frontendDist`, or served
+	// from Resources on the disk host).
+	let Pairs:[(&std::path::Path, &str); 12] = [
+		(&Rest.join("out/vs"), "Static/Application/vs"),
+		(&Rest.join("extensions"), "Static/Application/extensions"),
+		(
+			&Rest.join("extensions.manifest.json"),
+			"Static/Application/extensions.manifest.json",
+		),
+		(
+			&Rest.join("node_modules.asar"),
+			"Static/Application/node_modules.asar",
+		),
+		(&Rest.join("product.json"), "Static/Application/product.json"),
+		(&Rest.join("node_modules"), "Static/node_modules"),
+		(&Rest.join("node_modules"), "Static/node_modules.asar"),
+		(&Rest.join("extensions"), "Static/extensions"),
+		(
+			&Rest.join("extensions.manifest.json"),
+			"Static/extensions.manifest.json",
+		),
+		(&Worker.join("Worker.js"), "Worker.js"),
+		(&Worker.join("Worker"), "Worker"),
+		(&Worker.join("Telemetry"), "Telemetry"),
+	];
+
+	for (Source, Destination) in Pairs {
+		if Source.exists() {
+			Out.push((Source.to_path_buf(), Destination.to_string()));
+		}
+	}
+
+	Out
 }
 
 use std::{

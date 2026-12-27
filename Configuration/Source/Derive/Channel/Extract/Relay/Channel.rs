@@ -11,10 +11,10 @@
 
 /// The string literal an argument is, when it is one.
 pub(crate) fn Fn<'a>(
-	Argument:&'a oxc_ast::ast::Argument<'a>,
+	Argument:&'a Syntactic::TypeScript::Oxc::Ast::ast::Argument<'a>,
 ) -> Option<&'a str> {
 	match Argument {
-		oxc_ast::ast::Argument::StringLiteral(Value) => Value.value.as_str(),
+		Syntactic::TypeScript::Oxc::Ast::ast::Argument::StringLiteral(Value) => Value.value.as_str(),
 
 		_ => None,
 	}

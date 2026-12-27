@@ -49,7 +49,7 @@ pub(crate) fn Fn(Each:&ast::CallExpression<'_>, Out:&mut Found, Kind:&str) {
 	});
 }
 
-use oxc_ast::ast;
+use Syntactic::TypeScript::Oxc::Ast::ast;
 
 use crate::Derive::Registration::{
 	Extract::{Call::Name::Fn as Name, Found::Struct as Found},

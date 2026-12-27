@@ -1966,9 +1966,9 @@ fn Launch_Profile(Profile:&Profile) -> Vec<String> {
 
 		"Electron" => {
 			Parts.push(format!(
-				"The app runs through the Electron shell. The workbench entry is `{}`; build the desktop workbench and launch it through Electron rather than the Tauri binary.",
+				"The build runs the Tauri pipeline and emits the native binary `Element/Mountain/Target/{Level}/Mountain` (`.exe` on Windows) with the Tauri resource set; package it as Tauri. The shell variant is `{}` and the workbench entry is `{}`.",
 
-				Profile.Dimensions.Workbench
+				Profile.Variant, Profile.Dimensions.Workbench
 			));
 		},
 

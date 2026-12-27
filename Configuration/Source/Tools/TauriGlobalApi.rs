@@ -1,0 +1,350 @@
+//! # Tools::TauriGlobalApi: the lazy Tauri global API policy
+//!
+//! ## Contract
+//!
+//! - The matrix-used Mountain base config and the production config disable
+//!   `app.withGlobalTauri`; `TauriConfigOverride.rs` never emits
+//!   `withGlobalTauri`/`with_global_tauri`.
+//! - The Store host template binds every Tauri port through
+//!   `globalThis.__LAND_HOST__?.<Port>` and names no `__TAURI__` global.
+//! - Every authored runtime TS/JS file that mentions `__TAURI__` is either the
+//!   debug-only `TauriDiag.ts` diagnostic or also carries an
+//!   `__TAURI_INTERNALS__` / `@tauri-apps/api` fallback.
+//! - Prints the eager payload (core global bundle plus registered plugin global
+//!   API scripts) that is no longer injected per main-frame document.
+//! - `Check(Root) -> Validate::Report::Report` (registered as
+//!   `tauri-global-api`).
+//!
+//! ## Limits
+//!
+//! - Static text/JSON inspection only; writes nothing and needs no
+//!   cargo/WebView.
+//!
+//! Because: eagerly injecting the global API into every main-frame document is
+//! a startup cost Land deliberately removed; these invariants keep it removed.
+
+use std::path::{Path, PathBuf};
+
+/// Source roots walked for `__TAURI__` references.
+pub const SOURCE_ROOTS:&[&str] = &[
+	"Element/Sky/Source",
+	"Element/Wind/Source",
+	"Element/Rest/Configuration/Source",
+	"Element/Cocoon/Source",
+	"Element/Common/Source",
+	"Element/Worker/Source",
+	"Element/Mountain/Configuration/Source",
+	"Element/Maintain/Configuration/Source",
+];
+
+/// Directories skipped by the authored-source walk.
+const SKIPPED_DIRS:&[&str] = &[
+	"node_modules",
+	"Target",
+	"target",
+	".git",
+	"Documentation",
+	"Generated",
+	"dist",
+	"out",
+];
+
+/// File extensions inspected by the authored-source walk.
+const EXTENSIONS:&[&str] =
+	&[".ts", ".tsx", ".js", ".jsx", ".mjs", ".cjs", ".astro"];
+
+/// The Store host template path.
+pub const STORE_TEMPLATE:&str = "Substrate/Store/Source/Interface/Host/Declaration/Template/Defaults_Decl.rs";
+
+/// The Maintain Tauri config override source.
+pub const TAURI_CONFIG_OVERRIDE:&str = "Element/Maintain/Configuration/Source/Build/Driver/CLI/Stage/TauriConfigOverride.rs";
+
+/// The Tauri port names the Store host template must bind.
+const PORTS:&[&str] = &[
+	"Invoke",
+	"OpenWindow",
+	"ReadFile",
+	"WriteFile",
+	"ShowDialog",
+	"Clipboard",
+	"Emit",
+	"Listen",
+	"Path",
+	"Env",
+	"Exit",
+];
+
+/// The only authored file allowed to mention `__TAURI__` without a fallback.
+const DIAGNOSTIC_ONLY:&str = "Element/Mountain/Configuration/Source/Binary/Build/Builder/WindowBuild/TauriDiag.ts";
+
+/// Check the lazy Tauri global API policy and return the shared report.
+///
+/// Registered as `tauri-global-api` by `Validate::Registry`.
+pub fn Check(Root:&Path) -> crate::Validate::Report::Report {
+	use crate::Validate::Report::Report;
+
+	let mut Report = Report::New("tauri-global-api");
+
+	let TauriRoot = Root.join("Dependency/Tauri/Dependency/Tauri");
+
+	let PluginsRoot =
+		Root.join("Dependency/Tauri/Dependency/PluginsWorkspace/plugins");
+
+	let MountainRoot = Root.join("Element/Mountain");
+
+	// ---- 1. Config flags ----
+	let Configs = crate::Tools::TauriConfig::Read(Root);
+
+	for (Name, Config) in [
+		("tauri.conf.json", Configs.Base.as_ref()),
+		("tauri.conf.prod.json", Configs.Prod.as_ref()),
+	] {
+		let Some(Config) = Config else {
+			Report
+				.Error(&format!("{Name}: readable JSON"), "missing or invalid");
+
+			continue;
+		};
+
+		let Value = Config.pointer("/app/withGlobalTauri");
+
+		let IsFalse = Value == Some(&serde_json::Value::Bool(false));
+
+		Report.Check(
+			&format!("{Name}: app.withGlobalTauri is false"),
+			IsFalse,
+			&format!(
+				"got {}",
+				Value
+					.map(|Each| Each.to_string())
+					.unwrap_or_else(|| "undefined".to_string())
+			),
+		);
+	}
+
+	let OverrideSource = Configs.Override.clone().unwrap_or_default();
+
+	Report.Check(
+		"TauriConfigOverride does not emit withGlobalTauri",
+		!OverrideSource.contains("withGlobalTauri")
+			&& !OverrideSource.contains("with_global_tauri"),
+		"",
+	);
+
+	// ---- 2. Store host template bindings ----
+	let TemplateSource =
+		std::fs::read_to_string(Root.join(STORE_TEMPLATE)).unwrap_or_default();
+
+	Report.Check(
+		"Store host template names no __TAURI__ global",
+		!TemplateSource.contains("__TAURI__"),
+		"",
+	);
+
+	Report.Check(
+		"Store host template names no globalThis.__TAURI",
+		!TemplateSource.contains("globalThis.__TAURI"),
+		"",
+	);
+
+	for Port in PORTS {
+		Report.Check(
+			&format!("Store host template binds {Port} to __LAND_HOST__"),
+			TemplateSource.contains(&format!(
+				"String::from(\"{Port}=globalThis.__LAND_HOST__?.{Port}\")"
+			)),
+			"",
+		);
+	}
+
+	// ---- 3. Authored runtime fallbacks ----
+	let DiagnosticOnly = Root.join(DIAGNOSTIC_ONLY);
+
+	let mut Mentions:Vec<String> = Vec::new();
+
+	for SourceRoot in SOURCE_ROOTS {
+		let RootDir = Root.join(SourceRoot);
+
+		let mut Files:Vec<PathBuf> = Vec::new();
+
+		Walk(&RootDir, &mut Files);
+
+		Files.sort();
+
+		for File in Files {
+			let Ok(Text) = std::fs::read_to_string(&File) else {
+				continue;
+			};
+
+			if !Text.contains("__TAURI__") {
+				continue;
+			}
+
+			let Relative = File
+				.strip_prefix(Root)
+				.unwrap_or(&File)
+				.to_string_lossy()
+				.replace('\\', "/");
+
+			Mentions.push(Relative.clone());
+
+			if File == DiagnosticOnly {
+				continue;
+			}
+
+			let HasFallback = Text.contains("__TAURI_INTERNALS__")
+				|| Text.contains("@tauri-apps/api");
+
+			Report.Check(
+				&format!("fallback present: {Relative}"),
+				HasFallback,
+				"references __TAURI__ without __TAURI_INTERNALS__ or @tauri-apps/api",
+			);
+		}
+	}
+
+	Report.Check(
+		"authored sources still inspected",
+		!Mentions.is_empty(),
+		"no __TAURI__ references found; walker may be misconfigured",
+	);
+
+	// ---- 4. Expected eager payload savings ----
+	let RegisteredPlugins = ["dialog", "fs", "log"];
+
+	let Bundle = TauriRoot
+		.join("crates")
+		.join("tauri")
+		.join("scripts")
+		.join("bundle.global.js");
+
+	let mut Files = vec![Bundle];
+
+	for Name in RegisteredPlugins {
+		Files.push(PluginsRoot.join(Name).join("api-iife.js"));
+	}
+
+	let mut Total = 0u64;
+
+	for File in &Files {
+		let Relative = File
+			.strip_prefix(Root)
+			.unwrap_or(File)
+			.to_string_lossy()
+			.replace('\\', "/");
+
+		match std::fs::metadata(File) {
+			Ok(Metadata) => {
+				let Bytes = Metadata.len();
+
+				Total += Bytes;
+
+				Report.Info(&format!("EAGER {Bytes:>6} B  {Relative}"), "");
+			},
+
+			Err(_) => {
+				Report.Error(&format!("payload asset exists: {Relative}"), "");
+			},
+		}
+	}
+
+	Report.Info(
+		&format!(
+			"EAGER {Total:>6} B  total no longer injected per main-frame document"
+		),
+		"",
+	);
+
+	Report
+}
+
+/// Read and parse one JSON file, returning a rendered error on failure.
+fn ReadJson(Path:&Path) -> Result<serde_json::Value, String> {
+	let Text = std::fs::read_to_string(Path)
+		.map_err(|Cause| format!("{}: {Cause}", Path.display()))?;
+
+	serde_json::from_str(&Text)
+		.map_err(|Cause| format!("{}: invalid JSON ({Cause})", Path.display()))
+}
+
+/// Recursively collect authored runtime script files below `Directory`.
+fn Walk(Directory:&Path, Found:&mut Vec<PathBuf>) {
+	let Ok(Entries) = std::fs::read_dir(Directory) else {
+		return;
+	};
+
+	let mut Entries = Entries.filter_map(|Each| Each.ok()).collect::<Vec<_>>();
+
+	Entries.sort_by_key(|Each| Each.file_name());
+
+	for Entry in Entries {
+		let Full = Entry.path();
+
+		let Ok(Metadata) = std::fs::metadata(&Full) else {
+			continue;
+		};
+
+		let Name = Entry.file_name().to_string_lossy().to_string();
+
+		if Metadata.is_dir() {
+			if SKIPPED_DIRS.contains(&Name.as_str()) {
+				continue;
+			}
+
+			Walk(&Full, Found);
+		} else if !Name.ends_with(".d.ts")
+			&& EXTENSIONS.iter().any(|Each| Name.ends_with(Each))
+		{
+			Found.push(Full);
+		}
+	}
+}
+
+/// Print the standalone `Tools TauriGlobalApi` report and return its exit code.
+pub fn Run(Root:&Path) -> i32 {
+	let Report = Check(Root);
+
+	for Result in &Report.Results {
+		if Result.Level == crate::Validate::Report::Level::Info {
+			println!("{}", Result.Check);
+		}
+	}
+
+	let mut Passed = 0usize;
+
+	let mut Failed = 0usize;
+
+	for Result in &Report.Results {
+		match Result.Level {
+			crate::Validate::Report::Level::Pass => {
+				Passed += 1;
+
+				println!("PASS {}", Result.Check);
+			},
+
+			crate::Validate::Report::Level::Error => {
+				Failed += 1;
+
+				if Result.Detail.is_empty() {
+					println!("FAIL {}", Result.Check);
+				} else {
+					println!("FAIL {} :: {}", Result.Check, Result.Detail);
+				}
+			},
+
+			_ => {},
+		}
+	}
+
+	println!("\n{Passed} passed, {Failed} failed");
+
+	match Failed {
+		0 => 0,
+
+		_ => 1,
+	}
+}
+
+#[cfg(test)]
+#[path = "TauriGlobalApi/Tests.rs"]
+mod Tests;

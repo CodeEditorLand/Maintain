@@ -1,24 +1,32 @@
 //! # Build::Transaction::Bundle::Cache::Fingerprint: content digest over the workbench bundle stage inputs
 
 /// Format/key version tag; bump when the fingerprint material changes.
-const TAG:&str = "maintain-bundle/2";
+const TAG:&str = "maintain-bundle/3";
 
 /// Environment variables that shape the Rest workbench bundle beyond the
-/// request document itself.
-const ENV_NAMES:&[&str] = &[
-	"NODE_ENV",
-	"Minify",
-	"__DEV__",
-	"Product",
-	"ProductFlavor",
-	"Variant",
-	"LandPreset",
-	"LandRoute",
-	"Clean",
-	"SourceMaps",
-	"Disable",
-	"DisableUIFixes",
-];
+/// request document itself: the bundle-specific switches followed by every
+/// define key `Common::Build::Define::Environment::Keys` derives from the
+/// shared define table and its `Dev` / `Increment` resolvers.
+fn Env_Names() -> Vec<&'static str> {
+	let mut Names:Vec<&'static str> = vec![
+		"Minify",
+		"Product",
+		"ProductFlavor",
+		"Variant",
+		"LandPreset",
+		"LandRoute",
+		"Clean",
+		"SourceMaps",
+	];
+
+	for Key in Common::Build::Define::Environment::Keys() {
+		if !Names.contains(&Key) {
+			Names.push(Key);
+		}
+	}
+
+	Names
+}
 
 /// Content digest of the bundle stage inputs, or `None` when the stage cannot
 /// be fingerprinted safely (the Rest generator binary is absent or unreadable).
@@ -104,8 +112,8 @@ pub(crate) fn Fn(
 		Push(&mut Material, "define", &format!("{Key}={Value}"));
 	}
 
-	for Name in ENV_NAMES {
-		let Value = Env.get(*Name).map(String::as_str).unwrap_or("<unset>");
+	for Name in Env_Names() {
+		let Value = Env.get(Name).map(String::as_str).unwrap_or("<unset>");
 
 		Push(&mut Material, "env", &format!("{Name}={Value}"));
 	}

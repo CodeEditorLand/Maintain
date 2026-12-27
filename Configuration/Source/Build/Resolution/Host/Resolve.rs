@@ -1,4 +1,9 @@
 //! # Build::Resolution::Host::Resolve: Resolve the host adapter, `frontendDist` and resource map for `Environment`.
+//!
+//! The host adapter and embedded-scheme flag come from the typed
+//! `KnowledgeDce::Decide::ResolveHostOf` machine (`Host_And_Embedded`): the
+//! build and the DCE plan read one derivation instead of two copies of the
+//! `Product` / `LandPreset` / `TierSchemeAssets` rule.
 
 /// Resolve the host adapter, `frontendDist` and resource map for `Environment`.
 ///
@@ -11,33 +16,7 @@ pub fn Fn(
 
 	WorkbenchRoute:&str,
 ) -> Type<Resolution> {
-	// The `Embedded` and `Minimal` presets load the workbench from the Tauri
-	// asset protocol (`WebviewURL::App("index.html")`), which needs the
-	// frontend embedded in the binary whatever the tier scheme says.
-	let Embedded_Preset = matches!(
-		Environment.get("LandPreset").map(String::as_str),
-		Some("Embedded") | Some("Minimal")
-	);
-
-	let Host = match Environment.get("Product").cloned().unwrap_or_default()
-		== "Server"
-	{
-		true => "Tauri-Server",
-
-		false => {
-			match Environment
-				.get("TierSchemeAssets")
-				.cloned()
-				.unwrap_or_else(|| String::from("Embedded"))
-				== "FileSystem"
-				&& !Embedded_Preset
-			{
-				true => "Tauri",
-
-				false => "Tauri-Embed",
-			}
-		},
-	};
+	let (Host, EmbeddedAssets) = Host_And_Embedded(Environment);
 
 	let HostRow = Store::Interface::Host::Defaults()
 		.into_iter()
@@ -111,8 +90,100 @@ pub fn Fn(
 		false => HostRow.FrontendDist,
 	};
 
-	Ok(Resolution { Host:String::from(Host), FrontendDist, Resources })
+	Ok(Resolution { Host, FrontendDist, Resources, EmbeddedAssets })
 }
+
+/// The host adapter and embedded-scheme flag for one environment, derived by
+/// the typed `KnowledgeDce::Decide::ResolveHostOf` machine.
+///
+/// Only the keys the adapter reads travel into the machine: `Product`,
+/// `LandPreset` and `TierSchemeAssets`. A plain cargo build without them gets
+/// the machine's defaults (no product override, no preset override,
+/// `SchemeAssets=Embedded` -> `Tauri-Embed`).
+pub fn Host_And_Embedded(
+	Environment:&BBTreeMap<String, String>,
+) -> (String, bool) {
+	let mut Env:BTreeMap<String, String> = BTreeMap::new();
+
+	if let Some(Value) = Environment.get("LandPreset") {
+		let _ = Env.insert(String::from("LandPreset"), Value.clone());
+	}
+
+	if let Some(Value) = Environment.get("Product") {
+		let _ = Env.insert(String::from("Product"), Value.clone());
+	}
+
+	let Descriptor = crate::KnowledgeDce::Values::Descriptor {
+		Name:String::new(),
+
+		Base:String::new(),
+
+		Reactor:false,
+
+		Cargo_Profile:String::new(),
+
+		Preset:Env.get("LandPreset").cloned().unwrap_or_default(),
+
+		Shell:String::new(),
+
+		Workbench:String::new(),
+
+		ExtensionHost:String::new(),
+
+		Transport:String::new(),
+
+		Preset_Compile:String::new(),
+
+		LandRoute:String::new(),
+
+		Variant:String::new(),
+
+		Pack:String::new(),
+
+		Boot:false,
+
+		Product:Env.get("Product").cloned().unwrap_or_default(),
+
+		Flavor:String::new(),
+
+		Icon:String::new(),
+
+		Route_Features:Vec::new(),
+
+		DevLog:false,
+
+		Features:Vec::new(),
+	};
+
+	let mut Tiers:BTreeMap<String, String> = BTreeMap::new();
+
+	let _ = Tiers.insert(
+		String::from("SchemeAssets"),
+		Environment
+			.get("TierSchemeAssets")
+			.cloned()
+			.unwrap_or_else(|| String::from("Embedded")),
+	);
+
+	crate::KnowledgeDce::Decide::ResolveHostOf(&Descriptor, &Env, &Tiers)
+}
+
+/// The host adapter and embedded-scheme flag for the current process
+/// environment (the Mountain build script and the CLI child both inherit the
+/// resolved `Product` / `LandPreset` / `TierSchemeAssets`).
+pub fn Host_And_Embedded_Of_Process() -> (String, bool) {
+	let mut Environment:BBTreeMap<String, String> = Default::default();
+
+	for Key in ["LandPreset", "Product", "TierSchemeAssets"] {
+		if let Ok(Value) = std::env::var(Key) {
+			let _ = Environment.insert(String::from(Key), Value);
+		}
+	}
+
+	Host_And_Embedded(&Environment)
+}
+
+use std::collections::BTreeMap;
 
 use bbtree::unsync::BBTreeMap;
 

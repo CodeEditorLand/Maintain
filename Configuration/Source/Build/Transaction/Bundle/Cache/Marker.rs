@@ -57,7 +57,7 @@ pub(crate) fn Render(Marker:&Marker) -> String {
 			"file\t{}\t{}\t{}",
 			Each.Size,
 			Each.Digest,
-			Escape(&Each.Path)
+			Hosted::Escape::Record::Fn(&Each.Path)
 		);
 	}
 
@@ -119,7 +119,7 @@ pub(crate) fn Parse(Text:&str) -> Option<Marker> {
 
 				let Digest = Parts.next()?;
 
-				let Path = Unescape(Parts.next()?)?;
+				let Path = Hosted::Escape::Record::Unescape(Parts.next()?)?;
 
 				if Parts.next().is_some()
 					|| !Hosted::Digest::Is_Canonical::Fn(Digest)
@@ -397,56 +397,6 @@ pub(crate) fn Collect(
 	}
 
 	Removed
-}
-
-/// Escape a path onto one record line.
-fn Escape(Value:&str) -> String {
-	let mut Out = String::with_capacity(Value.len());
-
-	for Ch in Value.chars() {
-		match Ch {
-			'\\' => Out.push_str("\\\\"),
-
-			'\t' => Out.push_str("\\t"),
-
-			'\n' => Out.push_str("\\n"),
-
-			'\r' => Out.push_str("\\r"),
-
-			Other => Out.push(Other),
-		}
-	}
-
-	Out
-}
-
-/// Reverse `Escape`; an unknown escape rejects the record.
-fn Unescape(Value:&str) -> Option<String> {
-	let mut Out = String::with_capacity(Value.len());
-
-	let mut Chars = Value.chars();
-
-	while let Some(Ch) = Chars.next() {
-		if Ch != '\\' {
-			Out.push(Ch);
-
-			continue;
-		}
-
-		match Chars.next()? {
-			'\\' => Out.push('\\'),
-
-			't' => Out.push('\t'),
-
-			'n' => Out.push('\n'),
-
-			'r' => Out.push('\r'),
-
-			_ => return None,
-		}
-	}
-
-	Some(Out)
 }
 
 /// Distinguishes sibling temp files written by one process.

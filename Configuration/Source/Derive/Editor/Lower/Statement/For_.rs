@@ -77,7 +77,7 @@ pub(crate) fn Fn(
 	Ok(Out)
 }
 
-use oxc_ast::ast;
+use Syntactic::TypeScript::Oxc::Ast::ast;
 
 use crate::Derive::Editor::{
 	Lower::{

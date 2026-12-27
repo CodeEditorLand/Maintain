@@ -3,17 +3,19 @@
 //! ## Contract
 //!
 //! - `Resolve(Environment, WorkbenchRoute) -> Type<Resolution>`: selects the
-//!   host adapter (`Tauri-Server` when `Product=Server`, else `Tauri` when
-//!   `TierSchemeAssets=FileSystem` and `Tauri-Embed` otherwise), reads the host
-//!   row and its `Disk` `Host_Entry` rows from the compiled-in
+//!   host adapter through the typed `KnowledgeDce::Decide::ResolveHostOf`
+//!   machine (`Host_And_Embedded`; `Tauri-Server` when `Product=Server`, else
+//!   `Tauri` when `TierSchemeAssets=FileSystem` without the
+//!   `Embedded`/`Minimal` preset, `Tauri-Embed` otherwise), reads the host row
+//!   and its `Disk` `Host_Entry` rows from the compiled-in
 //!   `Store::Interface::Host` / `Store::Interface::Host::Declaration::Entry`
 //!   defaults, filters a named variant's `Favicon`/`Isolation`/`Manifest.json`
 //!   entries, rewrites `MountainRoute/` to `{WorkbenchRoute}/`, and returns the
-//!   host id, the `frontendDist` value and the resource map (key relative to
-//!   `Element/Mountain`, destination). Both Tauri hosts (`Tauri`,
-//!   `Tauri-Embed`) resolve `frontendDist` to the embedded `../Sky/Target`
-//!   directory because the localhost plugin serves only Tauri's embedded asset
-//!   map; only `Tauri-Server` resolves to a URL.
+//!   host id, the embedded-scheme flag, the `frontendDist` value and the
+//!   resource map (key relative to `Element/Mountain`, destination). Both Tauri
+//!   hosts (`Tauri`, `Tauri-Embed`) resolve `frontendDist` to the embedded
+//!   `../Sky/Target` directory because the localhost plugin serves only Tauri's
+//!   embedded asset map; only `Tauri-Server` resolves to a URL.
 //! - `MUST` be the one resolver:
 //!   `Build::Driver::CLI::Stage::TauriConfigOverride::Fn` (the `--config`
 //!   override) and `Build::Transaction::Mountain::Tauri::Configure_Tauri::Fn`

@@ -33,7 +33,7 @@ pub(crate) fn Fn(Value:&ast::Statement<'_>, Out:&mut Found) {
 	}
 }
 
-use oxc_ast::ast;
+use Syntactic::TypeScript::Oxc::Ast::ast;
 
 use crate::Derive::Registration::Extract::{
 	Found::Struct as Found,

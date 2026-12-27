@@ -114,6 +114,80 @@ fn Fn() {
 			Row.ID,
 			Row.Renderer
 		);
+
+		assert!(!Row.Version.is_empty(), "{} declares Version", Row.ID);
+
+		assert!(!Row.Schema.is_empty(), "{} declares Schema", Row.ID);
+
+		assert!(!Row.Regen.is_empty(), "{} declares Regen", Row.ID);
+
+		assert!(
+			matches!(
+				Row.Policy.as_str(),
+				"CheckedIn" | "BuildOnly" | "Mixed" | "DirectiveOnly"
+			),
+			"{} has unknown Policy {}",
+			Row.ID,
+			Row.Policy
+		);
+
+		assert_eq!(
+			Row.Policy,
+			LibraryMaintain::Provenance::Contract::Expected_Policy(
+				&Row.Outputs
+			),
+			"{} Policy matches its outputs",
+			Row.ID
+		);
+
+		if !Row.Certificate.is_empty() {
+			assert!(
+				Root.join(&Row.Certificate).is_file(),
+				"{} certificate missing: {}",
+				Row.ID,
+				Row.Certificate
+			);
+		}
+	}
+
+	assert_eq!(
+		Ledger.Artifacts.len(),
+		7,
+		"ledger declares seven artifact families outside the generator scans"
+	);
+
+	for Row in &Ledger.Artifacts {
+		assert!(!Row.ID.is_empty(), "artifact ID is non-empty");
+
+		assert!(
+			IDs.insert(Row.ID.clone()),
+			"duplicate artifact id: {}",
+			Row.ID
+		);
+
+		assert!(
+			Root.join(&Row.Source).is_file(),
+			"{} source missing: {}",
+			Row.ID,
+			Row.Source
+		);
+
+		assert!(!Row.Inputs.is_empty(), "{} declares inputs", Row.ID);
+
+		assert!(!Row.Version.is_empty(), "{} declares Version", Row.ID);
+
+		assert!(!Row.Schema.is_empty(), "{} declares Schema", Row.ID);
+
+		assert!(!Row.Regen.is_empty(), "{} declares Regen", Row.ID);
+
+		assert_eq!(
+			Row.Policy,
+			LibraryMaintain::Provenance::Contract::Expected_Policy(
+				&Row.Outputs
+			),
+			"{} Policy matches its outputs",
+			Row.ID
+		);
 	}
 
 	for ID in [

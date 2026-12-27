@@ -38,5 +38,3 @@ pub fn Fn(StorePath:&Path, SourceRoot:&Path) -> Result<(), String> {
 }
 
 use std::path::Path;
-
-use sha2::{Digest, Sha256};

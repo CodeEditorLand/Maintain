@@ -224,6 +224,130 @@ pub fn Fn(LandRoot:&Path) -> Result<(), String> {
 		));
 	}
 
+	// Provenance columns are required on every live generator row and must
+	// agree with the declared outputs and certificate.
+	for Row in &Ledger.Generators {
+		if Row.Status == "Retired" {
+			continue;
+		}
+
+		for (Field, Value) in [
+			("Version", &Row.Version),
+			("Schema", &Row.Schema),
+			("Regen", &Row.Regen),
+			("Policy", &Row.Policy),
+		] {
+			if Value.is_empty() {
+				return Err(format!(
+					"generation row `{}` has an empty {Field}",
+					Row.ID
+				));
+			}
+		}
+
+		if !crate::Provenance::Contract::Policy_Allowed(&Row.Policy) {
+			return Err(format!(
+				"generation row `{}` has unknown Policy `{}`",
+				Row.ID, Row.Policy
+			));
+		}
+
+		let Expected =
+			crate::Provenance::Contract::Expected_Policy(&Row.Outputs);
+
+		if Row.Policy != Expected {
+			return Err(format!(
+				"generation row `{}` Policy `{}` does not match its outputs \
+				 (expected `{Expected}`)",
+				Row.ID, Row.Policy
+			));
+		}
+
+		if !Row.Certificate.is_empty()
+			&& !LandRoot.join(&Row.Certificate).is_file()
+		{
+			return Err(format!(
+				"generation row `{}` certificate `{}` is missing",
+				Row.ID, Row.Certificate
+			));
+		}
+	}
+
+	// Declared artifact families that are not discovered from a generator scan
+	// carry the same provenance columns and must not reuse a generator id.
+	for Row in &Ledger.Artifacts {
+		for (Field, Value) in [
+			("ID", &Row.ID),
+			("Domain", &Row.Domain),
+			("Producer", &Row.Producer),
+			("Source", &Row.Source),
+			("Version", &Row.Version),
+			("Schema", &Row.Schema),
+			("Regen", &Row.Regen),
+			("Policy", &Row.Policy),
+		] {
+			if Value.is_empty() {
+				return Err(format!(
+					"artifact row `{}` has an empty {Field}",
+					Row.ID
+				));
+			}
+		}
+
+		if !IDs.insert(Row.ID.as_str()) {
+			return Err(format!(
+				"artifact row `{}` id is already declared",
+				Row.ID
+			));
+		}
+
+		if !LandRoot.join(&Row.Source).is_file() {
+			return Err(format!(
+				"artifact row `{}` source `{}` is missing",
+				Row.ID, Row.Source
+			));
+		}
+
+		if !crate::Provenance::Contract::Policy_Allowed(&Row.Policy) {
+			return Err(format!(
+				"artifact row `{}` has unknown Policy `{}`",
+				Row.ID, Row.Policy
+			));
+		}
+
+		let Expected =
+			crate::Provenance::Contract::Expected_Policy(&Row.Outputs);
+
+		if Row.Policy != Expected {
+			return Err(format!(
+				"artifact row `{}` Policy `{}` does not match its outputs \
+				 (expected `{Expected}`)",
+				Row.ID, Row.Policy
+			));
+		}
+
+		if !Row.Certificate.is_empty()
+			&& !LandRoot.join(&Row.Certificate).is_file()
+		{
+			return Err(format!(
+				"artifact row `{}` certificate `{}` is missing",
+				Row.ID, Row.Certificate
+			));
+		}
+
+		for Output in &Row.Outputs {
+			if !crate::Gate::Generation::Check::Generation_Path_Spelling_Ok::Fn(
+				Output.split('#').next().unwrap_or(Output.as_str()),
+			) {
+				return Err(format!(
+					"artifact row `{}` output `{Output}` does not use the \
+					 Surface::Path roots",
+					Row.ID
+				));
+			}
+		}
+	}
+
 	Ok(())
 }
 

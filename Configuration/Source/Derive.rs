@@ -33,6 +33,8 @@ pub mod Projection;
 
 pub mod Lifecycle;
 
+pub mod FactKeys;
+
 pub use Wire::*;
 pub use Analysis::*;
 pub use Projection::*;

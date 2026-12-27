@@ -24,4 +24,4 @@ pub trait Trait<Out> {
 	fn Fn(&self, Program:&Program<'_>) -> Result<Out, Vec<String>>;
 }
 
-use oxc_ast::ast::Program;
+use Syntactic::TypeScript::Oxc::Ast::ast::Program;
