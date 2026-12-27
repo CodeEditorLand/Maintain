@@ -256,6 +256,7 @@ fn Fingerprint_Tracks_Source_And_Environment_Inputs() {
 
 /// The explicit test-build identity changes the frontend fingerprint, and the
 /// default roots are stable when blank or named explicitly.
+#[cfg(feature = "TestStage")]
 #[test]
 fn Fingerprint_Tracks_Test_Build_Identity() {
 	let Temp = Temp::New("test-axis");

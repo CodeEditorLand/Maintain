@@ -339,23 +339,19 @@ impl Hosted::Derivation::Domain for Domain {
 		Input:&Self::Input,
 	) -> Result<Hosted::Derivation::Fingerprint, Hosted::Derivation::Error>
 	{
-		let mut Fp = Hosted::Derivation::Fingerprint::New();
+		use Hosted::Derivation::Incremental::Part;
 
-		let _ = Fp.Text(Contract::DomainId);
-		let _ = Fp.Text(Contract::Version);
+		let mut Parts:Vec<Part> = Vec::new();
+
+		Parts.push(Part::Text(Contract::DomainId));
+
+		Parts.push(Part::Text(Contract::Version));
 
 		for Relative in Contract::FingerprintFiles {
-			let At = Contract::Join(&Input.Root, Relative);
-
-			let Bytes = std::fs::read(&At).map_err(|Cause| {
-				Hosted::Derivation::Error::Fn(
-					Self::ID,
-					format!("{}: {Cause}", At.display()),
-				)
-			})?;
-
-			let _ = Fp.Text(Relative);
-			let _ = Fp.Bytes(&Bytes);
+			Parts.push(Part::Labeled(
+				*Relative,
+				Contract::Join(&Input.Root, Relative),
+			));
 		}
 
 		for Relative in Contract::FingerprintDirectories {
@@ -364,24 +360,25 @@ impl Hosted::Derivation::Domain for Domain {
 					Hosted::Derivation::Error::Fn(Self::ID, Cause)
 				})?;
 
-			let _ = Fp.Text(Relative);
+			Parts.push(Part::Text(Relative));
 
 			for Rel in Files {
 				let At = Contract::Join(&Input.Root, &Rel);
 
-				let Bytes = std::fs::read(&At).map_err(|Cause| {
-					Hosted::Derivation::Error::Fn(
-						Self::ID,
-						format!("{}: {Cause}", At.display()),
-					)
-				})?;
-
-				let _ = Fp.Text(&Rel);
-				let _ = Fp.Bytes(&Bytes);
+				Parts.push(Part::Labeled(Rel, At));
 			}
 		}
 
-		Ok(Fp)
+		// Same ordered raw-byte parts as the previous `Text`/`Bytes` loop
+		// (including the bare directory label before each directory's files),
+		// now served through the shared opt-in metadata-validated base-key
+		// cache and bounded parallel reads.
+		Hosted::Derivation::Incremental::Fingerprint_Of(
+			Self::ID,
+			Self::VERSION,
+			&Input.Root.to_string_lossy(),
+			&Parts,
+		)
 	}
 
 	fn Derive(

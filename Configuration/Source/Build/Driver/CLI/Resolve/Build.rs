@@ -219,6 +219,29 @@ pub(crate) fn Fn(
 	// every downstream stage see it) and refuse it for release/production
 	// profiles. Ambient `LandTestMode` cannot leak into a product build:
 	// `LandTestMode=0` is published explicitly.
+	//
+	// First-class `--Test` / `--TestRoots` flags publish the same axis:
+	// `--Test` turns the gate on (and requires the `TestStage` feature in both
+	// Maintain and Rest), `--TestRoots` selects the roots and is only valid
+	// with `--Test`. An explicit `--Env LandTestMode=0` is overridden by
+	// `--Test`, because the flag is the more specific request.
+	if Argument.Test {
+		EnvironmentVariables
+			.insert(String::from("LandTestMode"), String::from("1"));
+
+		if let Some(Roots) = &Argument.TestRoots {
+			if !Roots.trim().is_empty() {
+				EnvironmentVariables
+					.insert(String::from("LandTestRoots"), Roots.clone());
+			}
+		}
+	} else if Argument.TestRoots.is_some() {
+		return Err(Enum::Refused(String::from(
+			"--TestRoots requires --Test: upstream test staging is opt-in and \
+			 never enabled by the roots flag alone",
+		)));
+	}
+
 	crate::Build::Driver::CLI::Environment::Test_Build::Publish(
 		&Resolved,
 		Decision.Release,

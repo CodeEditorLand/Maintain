@@ -6,6 +6,11 @@
 //!   generated profile environments and the five Rest fact tables; build the
 //!   normalized `Values` and the `Digests` map keyed by repo-relative path (the
 //!   fact tree and the profile-env directory fold into one digest each).
+//! - `Digests_Only(Root) -> Result<BTreeMap<String, String>, String>`: the
+//!   exact `Digests` map of `Fn` without parsing or reading unchanged files
+//!   when the opt-in `Hosted::Derivation::Incremental` digest cache is enabled;
+//!   used by the Deriver adapter's `Fingerprint` so a cache hit never runs the
+//!   full ingest.
 //! - `MUST` reuse the Rust owners for every generated mirror: the compiled
 //!   profile descriptors (`Build::Resolution::Profile_Descriptor::All`), the
 //!   tier capability table (`Codegen::Output::Tier::Table::Capabilities`), the
@@ -271,6 +276,106 @@ fn Define_Rows() -> Vec<DefineRow> {
 			}
 		})
 		.collect()
+}
+
+/// Digest one repo-relative source through the shared metadata-validated
+/// file-digest cache; on a cache/stamp failure fall back to `ReadText` so the
+/// error spelling and UTF-8 validation match the full ingest.
+fn Digest_Source(Root:&Path, Relative:&str) -> Result<String, String> {
+	let Path = Join(Root, Relative);
+
+	match Hosted::Derivation::Incremental::File_Digest_IO(&Path) {
+		Ok((Sha, _)) => Ok(Sha),
+
+		Err(_) => {
+			let Text = ReadText(Root, Relative)?;
+
+			Ok(Sha256(&Text))
+		},
+	}
+}
+
+/// Digest-only ingest: the exact `Digests` map `Fn` produces, without
+/// parsing or reading unchanged files when the opt-in incremental cache is
+/// enabled.
+///
+/// The eight direct sources, the five fact tables and the profile
+/// environment files are hashed with the shared metadata-validated SHA-256
+/// cache; the two composite directory digests are composed from those file
+/// digests with the same `Canonical`/`Object`/`Sha256` helpers as `Fn`, so
+/// the returned map is byte-for-byte identical to `Fn(Root)?.Digests`.
+///
+/// # Errors
+///
+/// Returns the same message as `Fn` when a required file cannot be read.
+pub fn Digests_Only(Root:&Path) -> Result<BTreeMap<String, String>, String> {
+	let mut Digests:BTreeMap<String, String> = BTreeMap::new();
+
+	for Source in [
+		ProfileDescriptorsSource,
+		TierTableSource,
+		ChannelRouteMapSource,
+		ChannelRegistrySource,
+		MountainOwnedSource,
+		ShimLevelSource,
+		OverlaysSource,
+		DefineTableSource,
+	] {
+		Digests.insert(Source.to_string(), Digest_Source(Root, Source)?);
+	}
+
+	let Env_Directory = Join(Root, ProfileEnvDirectory);
+
+	let mut Env_Names:Vec<String> = Vec::new();
+
+	if let Ok(Entries) = std::fs::read_dir(&Env_Directory) {
+		for Entry in Entries.flatten() {
+			let Name = Entry.file_name().to_string_lossy().to_string();
+
+			if let Some(Stem) = Name.strip_suffix(".toml") {
+				Env_Names.push(Stem.to_string());
+			}
+		}
+	}
+
+	Env_Names.sort();
+
+	let mut Env_Hashes:Vec<(&str, Value)> = Vec::with_capacity(Env_Names.len());
+
+	for Name in &Env_Names {
+		Env_Hashes.push((
+			Name.as_str(),
+			Value::String(Digest_Source(
+				Root,
+				&format!("{ProfileEnvDirectory}/{Name}.toml"),
+			)?),
+		));
+	}
+
+	let mut Fact_Hashes:Vec<(&str, Value)> =
+		Vec::with_capacity(FactTables.len());
+
+	for Name in FactTables {
+		Fact_Hashes.push((
+			*Name,
+			Value::String(Digest_Source(
+				Root,
+				&format!("{FactsDirectory}/{Name}.json"),
+			)?),
+		));
+	}
+
+	Digests.insert(
+		format!("{FactsDirectory}/*"),
+		Sha256(&super::Json::Canonical(&Object(Fact_Hashes))),
+	);
+
+	Digests.insert(
+		format!("{ProfileEnvDirectory}/*"),
+		Sha256(&super::Json::Canonical(&Object(Env_Hashes))),
+	);
+
+	Ok(Digests)
 }
 
 /// Read every source once, parse it, and digest the raw bytes.

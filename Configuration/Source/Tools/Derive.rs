@@ -6,10 +6,15 @@
 //!   Manifest, Files }`. Calls `Tools::TauriSurface::RenderArtifacts` and
 //!   `ManifestFrom`; `Artifacts` maps the rendered texts to absolute paths
 //!   under `Root` so `Machine::Emit` writes them through the shared
-//!   write-if-changed path. `Fingerprint` delegates to
-//!   `TauriSurface_Fingerprint` (relative paths + bytes only, no absolute
-//!   root); `Provenance` copies the canonical `Land.Certificate/1` fields
-//!   rendered into `Generated/Tauri/Certificate.json`.
+//!   write-if-changed path. `RenderArtifacts` emits both the historical
+//!   aggregate `default` artifacts and the additive per-profile projection
+//!   (`SecurityProfiles.rs`, `Profiles/<profile>.json`,
+//!   `permissions/profiles/<profile>.toml`) derived from the canonical
+//!   profile/feature inputs. `Fingerprint` delegates to
+//!   `TauriSurface_Fingerprint` (relative paths + bytes only, no absolute root,
+//!   including the profile inputs); `Provenance` copies the canonical
+//!   `Land.Certificate/1` fields rendered into
+//!   `Generated/Tauri/Certificate.json`.
 //! - `BuildConfigDomain`: input `{ Root }`; output `BuildConfigOutput { Checks
 //!   }` mapped from `Tools::BuildConfig::Check`; `Derive` records every
 //!   non-pass row as a finding (`error` -> `Error`, `warning` -> `Warning`,
@@ -124,7 +129,7 @@ impl Domain for TauriSurfaceDomain {
 
 	const ID:&'static str = TAURI_SURFACE_DOMAIN_ID;
 
-	const VERSION:&'static str = "1";
+	const VERSION:&'static str = "2";
 
 	fn Fingerprint(Input:&Self::Input) -> Result<Fingerprint, Error> {
 		TauriSurface_Fingerprint(&Input.Root)
@@ -202,22 +207,33 @@ impl Domain for TauriSurfaceDomain {
 ///
 /// Returns an input error when a source file cannot be read.
 pub fn TauriSurface_Fingerprint(Root:&Path) -> Result<Fingerprint, Error> {
+	use Hosted::Derivation::Incremental::Part;
+
 	let Files = crate::Tools::TauriSurface::Fingerprint_Files(Root)
 		.map_err(|Cause| Error::Fn(TAURI_SURFACE_DOMAIN_ID, Cause))?;
 
-	let mut Fp = Fingerprint::New();
+	let Version = <TauriSurfaceDomain as Domain>::VERSION;
 
-	Fp.Text(TAURI_SURFACE_DOMAIN_ID);
+	let mut Parts:Vec<Part> = Vec::with_capacity(Files.len() + 2);
 
-	Fp.Text(<TauriSurfaceDomain as Domain>::VERSION);
+	Parts.push(Part::Text(TAURI_SURFACE_DOMAIN_ID));
+
+	Parts.push(Part::Text(Version));
 
 	for Relative in &Files {
-		Fp.Text(Relative);
-
-		Fp.Path(&Root.join(Relative))?;
+		Parts.push(Part::Labeled(Relative.clone(), Root.join(Relative)));
 	}
 
-	Ok(Fp)
+	// Ordered raw-byte parts are byte-identical to the previous
+	// `Text(id)`, `Text(version)`, `Text(relative)`, `Path(file)` loop. The
+	// shared helper adds opt-in metadata-validated base-key reuse and
+	// bounded parallel reads; the key and certificate rows are unchanged.
+	Hosted::Derivation::Incremental::Fingerprint_Of(
+		TAURI_SURFACE_DOMAIN_ID,
+		Version,
+		&Root.to_string_lossy(),
+		&Parts,
+	)
 }
 
 /// Content-addressed base key of the Tauri surface derivation for `Root`,

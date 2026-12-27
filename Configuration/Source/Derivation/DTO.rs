@@ -247,24 +247,32 @@ impl DerivationDomain for Domain {
 	const VERSION:&'static str = Domain_Version;
 
 	fn Fingerprint(Input:&Self::Input) -> Result<Fingerprint, Error> {
+		use Hosted::Derivation::Incremental::Part;
+
 		let Files = Input_Files(&Input.Root)
 			.map_err(|Why| Error::Input(Self::ID, Why))?;
 
-		let mut Fp = Fingerprint::New();
+		let mut Parts:Vec<Part> = Vec::with_capacity(Files.len() + 3);
 
-		Fp.Text(Self::ID);
+		Parts.push(Part::Text(Self::ID));
 
-		Fp.Text(Self::VERSION);
+		Parts.push(Part::Text(Self::VERSION));
 
-		Fp.Text(Producer);
+		Parts.push(Part::Text(Producer));
 
 		for Relative in &Files {
-			Fp.Text(Relative);
-
-			Fp.Path(&Input.Root.join(Relative))?;
+			Parts.push(Part::Labeled(
+				Relative.clone(),
+				Input.Root.join(Relative),
+			));
 		}
 
-		Ok(Fp)
+		Hosted::Derivation::Incremental::Fingerprint_Of(
+			Self::ID,
+			Self::VERSION,
+			&Input.Root.to_string_lossy(),
+			&Parts,
+		)
 	}
 
 	fn Derive(

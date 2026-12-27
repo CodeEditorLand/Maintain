@@ -3,8 +3,9 @@
 //! ## Contract
 //!
 //! - Declares the Maintain-owned `Hosted::Derivation::Domain` adapters:
-//!   `FactKeys`, `KnowledgeDce`, `ServiceGraph` and `RestFacts`, plus the
-//!   `Catalog` of every domain registered with the shared engine.
+//!   `FactKeys`, `KnowledgeDce`, `ServiceGraph`, `RestFacts`, `Conformance`,
+//!   `DTO`, `ReactorDescriptors` and `TestBuild`, plus the `Catalog` of every
+//!   domain registered with the shared engine.
 //! - Every adapter is a thin typed contract over the single domain
 //!   implementation (`Derive::FactKeys::Compute`, `KnowledgeDce::Run`,
 //!   `ServiceGraph::Derive`); no adapter re-implements parsing, joining or
@@ -27,6 +28,8 @@
 
 pub mod Catalog;
 
+pub mod CommandWire;
+
 pub mod Conformance;
 
 pub mod DTO;
@@ -43,3 +46,5 @@ pub mod RestFacts;
 pub mod Session;
 
 pub mod ServiceGraph;
+
+pub mod TestBuild;

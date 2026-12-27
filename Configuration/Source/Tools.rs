@@ -26,7 +26,8 @@
 //! ## Limits
 //!
 //! - Does not execute JavaScript. The `ipc-protocol.js` transport lifecycle
-//!   behaviour stays in a minimal Node test (`Script/Test/test/`) because it
+//!   behaviour stays in Mountain's minimal Node test
+//!   (`Element/Mountain/Test/App/TauriIpcTransport.test.mjs`) because it
 //!   genuinely exercises JS; every static check lives in `TauriScripts`.
 //! - `PruneIncremental` is the single cleanup engine that deletes target
 //!   entries, and only with `--Apply`; `Maintain Clean` is its canonical CLI

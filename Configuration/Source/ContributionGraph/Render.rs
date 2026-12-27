@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Artifacts(&Input, &Graph) -> Vec<Artifact>`: five deterministic
+//! - `Artifacts(&Input, &Graph) -> Vec<Artifact>`: six deterministic
 //!   write-if-changed artifacts:
 //!   `Element/Maintain/Configuration/Generated/ContributionGraph.rs` (typed row
 //!   tables, ID constants, profile gates),
@@ -11,6 +11,9 @@
 //!   `Element/Maintain/Configuration/Generated/ContributionGraphLiveness.ts`
 //!   (compact per-profile liveness: profiles, gates, digest and counts only,
 //!   consumable without importing the full row tables),
+//!   `Element/Rest/Configuration/Generated/ContributionLiveness.rs` (the typed
+//!   High workbench-module liveness table compiled into Rest's opt-in
+//!   `Disable::Liveness` guard; see `DCE`),
 //!   `.config/land/generated/contribution-graph/Report.json` (structured
 //!   report) and `.config/land/generated/contribution-graph/Certificate.json`
 //!   (input/output SHA-256 provenance).
@@ -23,8 +26,9 @@
 //!
 //! - The Rust projection is data + gate functions; it does not embed the
 //!   free-form report.
-//! - Output hashes in the certificate cover the three sibling artifacts, not
-//!   the certificate itself (no self-reference).
+//! - Output hashes in the certificate cover the sibling generated artifacts
+//!   (Rust, TypeScript, compact liveness TypeScript, Rest liveness table and
+//!   report), not the certificate itself (no self-reference).
 
 use std::collections::BTreeSet;
 
@@ -48,6 +52,11 @@ pub const TypeScript_Path:&str =
 /// to the Land root.
 pub const Liveness_TypeScript_Path:&str =
 	"Element/Maintain/Configuration/Generated/ContributionGraphLiveness.ts";
+
+/// Generated Rest-consumable contribution liveness table path, relative to the
+/// Land root.
+pub const DCE_Rust_Path:&str =
+	"Element/Rest/Configuration/Generated/ContributionLiveness.rs";
 
 /// Generated report path, relative to the Land root.
 pub const Report_Path:&str =
@@ -1050,6 +1059,8 @@ pub fn Stamp_Provenance(
 
 	let Liveness_Text = Liveness_TypeScript(Graph);
 
+	let DCE_Text = super::DCE::Render::Rust(&super::DCE::Plan::Fn(Graph));
+
 	let Report_Text = Report(Graph);
 
 	Stamp(
@@ -1059,13 +1070,14 @@ pub fn Stamp_Provenance(
 			(Rust_Path, Rust_Text.as_str()),
 			(TypeScript_Path, Ts_Text.as_str()),
 			(Liveness_TypeScript_Path, Liveness_Text.as_str()),
+			(DCE_Rust_Path, DCE_Text.as_str()),
 			(Report_Path, Report_Text.as_str()),
 		],
 		Certificate,
 	);
 }
 
-/// Build the four write-if-changed artifacts rooted at the input root.
+/// Build the six write-if-changed artifacts rooted at the input root.
 pub fn Artifacts(
 	Input:&Input,
 	Graph:&Graph,
@@ -1076,6 +1088,8 @@ pub fn Artifacts(
 
 	let Liveness_Text = Liveness_TypeScript(Graph);
 
+	let DCE_Text = super::DCE::Render::Rust(&super::DCE::Plan::Fn(Graph));
+
 	let Report_Text = Report(Graph);
 
 	let Certificate_Text = Certificate(
@@ -1085,6 +1099,7 @@ pub fn Artifacts(
 			(Rust_Path, Rust_Text.as_str()),
 			(TypeScript_Path, Ts_Text.as_str()),
 			(Liveness_TypeScript_Path, Liveness_Text.as_str()),
+			(DCE_Rust_Path, DCE_Text.as_str()),
 			(Report_Path, Report_Text.as_str()),
 		],
 	);
@@ -1101,6 +1116,10 @@ pub fn Artifacts(
 		Hosted::Derivation::Artifact::New(
 			Input.Root.join(Liveness_TypeScript_Path),
 			Liveness_Text,
+		),
+		Hosted::Derivation::Artifact::New(
+			Input.Root.join(DCE_Rust_Path),
+			DCE_Text,
 		),
 		Hosted::Derivation::Artifact::New(
 			Input.Root.join(Report_Path),

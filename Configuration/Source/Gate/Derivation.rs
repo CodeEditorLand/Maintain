@@ -32,10 +32,27 @@
 //!     expected ReactorCommands/ReactorDomainCommands descriptor metadata from
 //!     the Common channel table, Store vocabulary and authored row policy and
 //!     fails on any `Problems` row (no artifact is emitted).
+//!   - `TestBuildContractCheck`: `Maintain.TestBuildContract` statically
+//!     validates the authored upstream test-build contract (Rest's staged
+//!     harness list against the Sky harness directory, root test-only
+//!     devDependency pins and runner scripts, the declarative applicability
+//!     overlay, and Maintain/Rest default roots and harness directory) and
+//!     fails on any `Problems` row. The canonical certificate is build-only
+//!     under `Target/land-test` and is never emitted by the gate.
 //!   - `LanguageAssociationsGate`: `LanguageAssociations::Gate::Check` derives
 //!     the language-association tables from the contributions fact plus the
 //!     supplemental manifest and confirms the committed Rust projection and
 //!     canonical certificate are fresh and valid (read-only).
+//!   - `AssetTablesGate`: `AssetTables::Gate::Check` derives the static MIME
+//!     rows and localized built-in theme rows from the shared MIME table, the
+//!     contributions fact and the pinned label tables, and confirms the
+//!     committed Rust/TypeScript projections and canonical certificate are
+//!     fresh and valid (read-only).
+//!   - `CommandWireCheck`: `CommandWire::Gate::Check` derives the typed
+//!     command-wire module (`FileCommand`/`DomainCommand` serde wire enums, row
+//!     tables and `wire()` dispatch) from the Reactor descriptor rows and the
+//!     typed command enum declarations, and confirms the committed Rust
+//!     projection and canonical certificate are fresh and valid (read-only).
 //!   - `ValidationHarnessCheck`: the whole `Validate::Registry::All` registry
 //!     runs through `Validate::Run_Gated` with default options and fails only
 //!     on `Error` rows, so every registered validator (derivations, provenance,
@@ -113,8 +130,23 @@ pub fn Fn() -> Vec<crate::Gate::Outcome::Struct> {
 	));
 
 	Out.push(crate::Gate::Outcome::Struct::New(
+		"TestBuildContractCheck",
+		Test_Build_Contract_Check(&Root),
+	));
+
+	Out.push(crate::Gate::Outcome::Struct::New(
 		"LanguageAssociationsGate",
 		crate::LanguageAssociations::Gate::Check(&Root),
+	));
+
+	Out.push(crate::Gate::Outcome::Struct::New(
+		"AssetTablesGate",
+		crate::AssetTables::Gate::Check(&Root),
+	));
+
+	Out.push(crate::Gate::Outcome::Struct::New(
+		"CommandWireCheck",
+		crate::CommandWire::Gate::Check(&Root),
 	));
 
 	Out.push(crate::Gate::Outcome::Struct::New(
@@ -176,6 +208,25 @@ fn Reactor_Descriptors_Check(Root:&std::path::Path) -> Result<(), String> {
 	}
 
 	Err(Summarize("reactor descriptors", Outcome.Value.Problems))
+}
+
+/// `Maintain.TestBuildContract`: derive the authored test-build contract and
+/// fail on any reported problem (the domain emits only a build-only
+/// certificate, which the gate never writes).
+fn Test_Build_Contract_Check(Root:&std::path::Path) -> Result<(), String> {
+	let Machine = Hosted::Derivation::Machine::New();
+
+	let Outcome = Machine
+		.Derive::<crate::Derivation::TestBuild::Domain>(
+			&crate::Derivation::TestBuild::Input { Root:Root.to_path_buf() },
+		)
+		.map_err(|Why| Why.to_string())?;
+
+	if Outcome.Value.Problems.is_empty() {
+		return Ok(());
+	}
+
+	Err(Summarize("test-build contract", Outcome.Value.Problems))
 }
 
 /// `FeatureMatrix::Derive::Fn`: every structural invariant holds.

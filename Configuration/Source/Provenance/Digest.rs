@@ -28,11 +28,15 @@ const SKIP_DIRECTORIES:&[&str] =
 	&["Target", "target", "node_modules", ".git", "bin", "obj", "dist", "out"];
 
 /// SHA-256 and byte length of one file.
+///
+/// Routed through the shared opt-in metadata-validated digest memo
+/// (`Hosted::Derivation::Incremental::File_Digest_IO`): the returned digest
+/// is always the SHA-256 of the raw bytes; unchanged files (same size, mtime,
+/// ctime/change time and file id) are not re-read when `LAND_DERIVER_CACHE`
+/// is `auto`. The error spelling is unchanged (`<path>: <error>`).
 pub fn File(Path:&Path) -> Result<(String, u64), String> {
-	let Bytes = std::fs::read(Path)
-		.map_err(|Why| format!("{}: {Why}", Path.display()))?;
-
-	Ok((Hosted::Digest::Bytes::Fn(&Bytes), Bytes.len() as u64))
+	Hosted::Derivation::Incremental::File_Digest_IO(Path)
+		.map_err(|Why| format!("{}: {Why}", Path.display()))
 }
 
 fn Visit(
@@ -100,13 +104,35 @@ fn Files_Of(Base:&Path) -> Result<Vec<(String, PathBuf)>, String> {
 }
 
 fn Rows(Files:&[(String, PathBuf)]) -> Result<(String, u64), String> {
+	// Hash files with the bounded worker pool, then aggregate the canonical
+	// rows strictly in sorted `Files` order: the digest bytes are identical to
+	// the sequential loop regardless of scheduling or worker count.
+	let Workers = Hosted::Derivation::Incremental::Workers();
+
+	let Digests = match Hosted::Derivation::Incremental::Parallel_Try_Map(
+		Files,
+		Workers,
+		|_, Each| File(&Each.1),
+		None,
+	) {
+		Hosted::Derivation::Incremental::Map_Outcome::Completed(Values) => {
+			Values
+		},
+
+		Hosted::Derivation::Incremental::Map_Outcome::Failed(Why) => {
+			return Err(Why);
+		},
+
+		Hosted::Derivation::Incremental::Map_Outcome::Cancelled => {
+			return Err(String::from("file digest cancelled"));
+		},
+	};
+
 	let mut Buffer:Vec<u8> = Vec::new();
 
 	let mut Total:u64 = 0;
 
-	for (Relative, Path) in Files {
-		let (Sha, Bytes) = File(Path)?;
-
+	for ((Relative, _), (Sha, Bytes)) in Files.iter().zip(Digests) {
 		Buffer.extend_from_slice(Relative.as_bytes());
 
 		Buffer.push(0);

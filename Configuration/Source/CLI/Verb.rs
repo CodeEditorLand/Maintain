@@ -1035,6 +1035,24 @@ pub enum Enum {
 		Check:bool,
 	},
 
+	/// Derive or check the generated static asset MIME and theme tables.
+	#[command(name = "AssetTables")]
+	AssetTables {
+		/// Fail when the committed asset-table artifacts differ; write
+		/// nothing.
+		#[arg(long = "Check", alias = "check")]
+		Check:bool,
+	},
+
+	/// Derive or check the generated typed command-wire module.
+	#[command(name = "CommandWire")]
+	CommandWire {
+		/// Fail when the committed command-wire artifacts differ; write
+		/// nothing.
+		#[arg(long = "Check", alias = "check")]
+		Check:bool,
+	},
+
 	/// Regenerate or check the generated Rest fact tables before derivations.
 	#[command(name = "Facts")]
 	Facts {

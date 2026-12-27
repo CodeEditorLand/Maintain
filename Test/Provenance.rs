@@ -198,7 +198,10 @@ fn ManifestCoversEveryLedgerRow() {
 		"Maintain.RestFacts",
 		"Maintain.Conformance",
 		"Maintain.LanguageAssociations",
+		"Maintain.AssetTables",
+		"Maintain.CommandWire",
 		"Maintain.ReactorDescriptors",
+		"Maintain.TestBuildContract",
 	] {
 		assert!(
 			Manifest.Artifacts.iter().any(|Each| Each.ID == Id),

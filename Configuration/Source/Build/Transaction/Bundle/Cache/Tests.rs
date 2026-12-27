@@ -272,6 +272,7 @@ fn Fingerprint_Stable_And_Tracks_Request_Env_And_Generator() {
 
 /// The explicit test-build identity changes the bundle cache key, and the
 /// default roots are stable when blank or named explicitly.
+#[cfg(feature = "TestStage")]
 #[test]
 fn Fingerprint_Tracks_Test_Build_Identity() {
 	let Temp = Temp::New("test-axis");

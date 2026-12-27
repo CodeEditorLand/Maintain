@@ -43,6 +43,11 @@ path = "Configuration/Source/Main.rs"
 [features]
 Query = ["dep:salsa", "dep:Intake"]
 Reactor = ["dep:Reactor"]
+# Opt-in upstream VS Code test-build axis (`LandTestMode`). Off by default:
+# a normal Maintain binary normalizes the axis to `LandTestMode=0`, never
+# keys a cache on a test identity and refuses an ambient test request; test
+# builds pass `--features TestStage` explicitly.
+TestStage = []
 
 [dependencies]
 # --- Workspace crates ---
@@ -52,7 +57,6 @@ Common = { workspace = true }
 # template into the generator crate.
 Compile = { workspace = true }
 Compositional = { workspace = true }
-Connective = { workspace = true }
 # The shared Console capability: telemetry pipe below every Element; only the
 # Console flips it on live.
 Console = { workspace = true }
@@ -113,7 +117,6 @@ image = { workspace = true }
 json5 = { workspace = true }
 mimalloc = { workspace = true }
 plist = { workspace = true }
-prettyplease = { workspace = true }
 proc-macro2 = { workspace = true }
 prun = { workspace = true, features = ["Ignore"] }
 quote = { workspace = true }
@@ -146,7 +149,6 @@ Identity = { workspace = true }
 Lexeme = { workspace = true }
 
 # --- External crates ---
-toml = { workspace = true }
 
 # Tests live under Test/ (not Cargo's default tests/), so each target is declared here.
 [[test]]
@@ -319,6 +321,10 @@ name = "RelayTable"
 path = "Test/RelayTable.rs"
 
 [[test]]
+name = "CommandWire"
+path = "Test/CommandWire.rs"
+
+[[test]]
 name = "DTOManifest"
 path = "Test/DTOManifest.rs"
 
@@ -400,6 +406,10 @@ path = "Test/ServiceGraph.rs"
 [[test]]
 name = "Deriver"
 path = "Test/Derivation/Machine.rs"
+
+[[test]]
+name = "TestBuildContract"
+path = "Test/Derivation/TestBuildContract.rs"
 
 [[test]]
 name = "FeatureMatrix"

@@ -5,7 +5,8 @@
 //! - `Struct`: clap parser for a configuration-driven build: subcommand,
 //!   profile, configuration path, global overrides (`Workbench`, `NodeVersion`,
 //!   `Environment`, `Dependency`, repeatable `Env`), `DryRun`, `Verbose`,
-//!   `MergeEnvironment` and passthrough `BuildArgs`.
+//!   `MergeEnvironment`, the opt-in upstream-test axis (`Test`, `TestRoots`)
+//!   and passthrough `BuildArgs`.
 
 /// The argument set of one configuration-driven build.
 #[derive(Parser, Debug, Clone)]
@@ -92,9 +93,54 @@ pub struct Struct {
 	#[arg(long = "MergeEnv", default_value = "true", global = true, aliases = ["mergeenv", "merge-env"])]
 	pub MergeEnvironment:bool,
 
+	/// Build the opt-in upstream-test artifact: publish `LandTestMode=1` and
+	/// the selected roots through `Environment::Test_Build`. Refused unless
+	/// Maintain was built with the `TestStage` feature and never allowed for
+	/// release/production profiles.
+	#[arg(long = "Test", global = true, alias = "test")]
+	pub Test:bool,
+
+	/// Upstream test roots for `--Test`: `all`, `unit`, or a comma-separated
+	/// list such as `vs/base/test/common,vs/editor/test/common`. Requires
+	/// `--Test`.
+	#[arg(long = "TestRoots", global = true, aliases = ["testroots", "test-roots"])]
+	pub TestRoots:Option<String>,
+
 	/// Arguments passed through to the build command.
 	#[arg(last = true)]
 	pub BuildArgs:Vec<String>,
+}
+
+#[cfg(test)]
+mod Tests {
+	use clap::Parser;
+
+	use super::Struct;
+
+	#[test]
+	fn Test_Flags_Parse_On_The_Build_Shortcut() {
+		let Parsed = Struct::try_parse_from([
+			"maintain",
+			"--Profile",
+			"debug-bundled",
+			"--Test",
+			"--TestRoots",
+			"all",
+		])
+		.expect("parse --Test");
+
+		assert!(Parsed.Test);
+
+		assert_eq!(Parsed.TestRoots.as_deref(), Some("all"));
+
+		let Product =
+			Struct::try_parse_from(["maintain", "--Profile", "debug-bundled"])
+				.expect("parse product");
+
+		assert!(!Product.Test);
+
+		assert!(Product.TestRoots.is_none());
+	}
 }
 
 use clap::Parser;

@@ -110,6 +110,13 @@ fn Invariants(Graph:&Graph) -> Result<(), String> {
 		}
 	}
 
+	// The derived liveness table Rest compiles in (`Disable::Liveness::Table`)
+	// must stay structurally valid: High workbench-module rows only, strictly
+	// sorted, with counts and digest agreeing with the rows.
+	let Plan = super::DCE::Plan::Fn(Graph);
+
+	super::DCE::Plan::Validate(&Plan)?;
+
 	Ok(())
 }
 

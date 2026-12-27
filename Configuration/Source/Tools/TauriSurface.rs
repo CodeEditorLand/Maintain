@@ -13,6 +13,18 @@
 //! - Derives `Element/Mountain/permissions/default.toml`,
 //!   `Element/Mountain/capabilities/<name>.json` and
 //!   `Element/Mountain/Configuration/Generated/Tauri/Security.rs`.
+//! - Also derives the additive per-profile projection from the canonical
+//!   profile/feature inputs (the same `Template::Profiles::Resolve::All` +
+//!   `Codegen::Output::Tier::CargoFeatures::Of` join `FeatureMatrix` uses):
+//!   `Element/Mountain/Configuration/Generated/Tauri/SecurityProfiles.rs`
+//!   (typed profile-indexed table with deduplicated surfaces),
+//!   `Element/Mountain/Configuration/Generated/Tauri/Profiles/<profile>.json`
+//!   (profile-exact capability documents inlined by the opt-in build override)
+//!   and `Element/Mountain/permissions/profiles/<profile>.toml` (profile-exact
+//!   app permission aggregates). The aggregate `default` artifacts keep their
+//!   historical bytes; the profile projection uses `CommandsForFeatures` so
+//!   gated handlers are granted only by profiles that enable their
+//!   `#[cfg(feature = "...")]` gate.
 //! - `Verb::Enum::Generate { Check }`: write-if-changed (through
 //!   `Runtime::Project::Fn`); `--Check` fails when any artefact would change.
 //! - `Verb::Enum::Verify`: read-only validation of freshness, ACL completeness,
@@ -28,7 +40,9 @@
 //!
 //! - Does not execute JavaScript or build Tauri; it is a static model.
 //! - Gated (`#[cfg(feature = ...)]`) handlers are listed unconditionally: an
-//!   allow entry for a command absent from the current build is inert.
+//!   allow entry for a command absent from the current build is inert. The
+//!   profile projection is the least-privilege view: it lists a gated handler
+//!   only for profiles whose resolved feature set enables its gate.
 //! - Does not own the shared validation harness; `Check` is called by `Maintain
 //!   Validate` and its registry lives in `Validate::Registry`.
 //!
@@ -95,6 +109,46 @@ pub const TAURI_CONFIG_STORE:&str = crate::Tools::TauriConfig::STORE;
 /// The generated typed Rust table.
 pub const GENERATED_SECURITY:&str =
 	"Element/Mountain/Configuration/Generated/Tauri/Security.rs";
+
+/// The generated typed profile-indexed security table (deduplicated surfaces
+/// keyed by every resolved Land profile).
+pub const GENERATED_SECURITY_PROFILES:&str =
+	"Element/Mountain/Configuration/Generated/Tauri/SecurityProfiles.rs";
+
+/// Per-profile capability documents. They live outside `capabilities/` so
+/// Tauri never enables them implicitly; the opt-in build override inlines the
+/// active profile's document into `app.security.capabilities`.
+pub const PROFILE_CAPABILITIES_DIR:&str =
+	"Element/Mountain/Configuration/Generated/Tauri/Profiles";
+
+/// Per-profile app permission files, discovered by Tauri's recursive
+/// `permissions/**/*` scan. They only define identifiers; nothing is granted
+/// until a capability references the profile-scoped identifier.
+pub const PROFILE_PERMISSIONS_DIR:&str =
+	"Element/Mountain/permissions/profiles";
+
+/// Capability identifier prefix of one profile-exact capability.
+pub const PROFILE_CAPABILITY_PREFIX:&str = "land-profile-";
+
+/// App permission identifier prefix of one profile-exact command aggregate.
+pub const PROFILE_PERMISSION_PREFIX:&str = "allow-mountain-commands-";
+
+/// Opt-in build-driver environment flag (`=1`) that makes the Tauri config
+/// override inline the active profile's capability. Off by default.
+pub const PROFILE_ACL_ENV:&str = "LAND_TAURI_PROFILE_ACL";
+
+/// Profile/feature inputs read by the per-profile projection. They are the
+/// same canonical inputs `FeatureMatrix::Derive` fingerprints for its profile
+/// rows (the knowledge counts do not affect the Tauri surface).
+const PROFILE_INPUT_ROOTS:&[&str] = &[
+	".config/land/profiles.toml",
+	".config/land/generated/pairings.toml",
+	".config/land/generated/Profile_Descriptors.rs",
+	".config/land/generated/profiles",
+	"Element/Mountain/Cargo.toml",
+	"Element/Maintain/Configuration/Source/Codegen/Output/Tier/CargoFeatures.rs",
+	"Element/Maintain/Configuration/Source/Codegen/Output/Tier/Table/Capabilities.rs",
+];
 
 /// The generated surface manifest (typed facts + artefact digests). The one
 /// provenance certificate shape is `Hosted::Derivation::Certificate`, emitted
@@ -393,6 +447,95 @@ pub struct Artifacts {
 
 	/// The parsed descriptor.
 	pub Descriptor:Descriptor,
+
+	/// Profile-exact security projections, one per resolved Land profile in
+	/// profile-name order. Purely derived from the canonical profile features,
+	/// the resolved handler registrations, the descriptor and the CSP.
+	pub Profiles:Vec<ProfileProjection>,
+}
+
+/// One resolved Land profile's exact Tauri security projection.
+#[derive(Debug, Clone, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
+pub struct ProfileProjection {
+	/// Land profile name (for example `production` or `debug-reactor`).
+	pub Profile:String,
+
+	/// Cargo profile the route builds with (`dev` or `release`).
+	pub CargoProfile:String,
+
+	/// Resolved Mountain Cargo features (route features plus tier-derived
+	/// features), sorted and deduplicated.
+	pub Features:Vec<String>,
+
+	/// Capability identifier of the profile-exact capability document.
+	pub CapabilityIdentifier:String,
+
+	/// App permission identifier of the profile-exact command aggregate.
+	pub PermissionIdentifier:String,
+
+	/// Sorted unique webview/plugin permissions plus the profile-scoped app
+	/// permission aggregate.
+	pub Permissions:Vec<String>,
+
+	/// Sorted unique application command wire names this profile may invoke.
+	pub AllowedCommands:Vec<String>,
+
+	/// CSP directive/value pairs for the profile's Tauri config.
+	pub Csp:Vec<(String, String)>,
+
+	/// Rendered capability document (`Profiles/<profile>.json`).
+	pub CapabilityJson:String,
+
+	/// Rendered app permission TOML (`permissions/profiles/<profile>.toml`).
+	pub PermissionToml:String,
+}
+
+/// One deduplicated profile security surface: the parts of a projection that
+/// are shared by every profile with identical grants.
+#[derive(
+	Debug,
+	Clone,
+	PartialEq,
+	Eq,
+	PartialOrd,
+	Ord,
+	serde::Serialize,
+	serde::Deserialize,
+)]
+pub struct ProfileSurface {
+	/// Sorted unique granted permission identifiers.
+	pub Permissions:Vec<String>,
+
+	/// Sorted unique allowed application command wire names.
+	pub AllowedCommands:Vec<String>,
+
+	/// CSP directive/value pairs.
+	pub Csp:Vec<(String, String)>,
+}
+
+/// One profile row recorded in the surface manifest.
+#[derive(Debug, Clone, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
+pub struct ProfileManifestRow {
+	/// Land profile name.
+	pub Name:String,
+
+	/// Profile-exact capability identifier.
+	pub CapabilityIdentifier:String,
+
+	/// Profile-exact app permission identifier.
+	pub PermissionIdentifier:String,
+
+	/// Index into the deduplicated surface table.
+	pub Surface:usize,
+
+	/// Number of allowed commands in the profile surface.
+	pub AllowedCommands:usize,
+
+	/// Number of granted permissions in the profile surface.
+	pub Permissions:usize,
+
+	/// Number of CSP directives in the profile surface.
+	pub CspDirectives:usize,
 }
 
 /// The read-only validation result for the whole repository.
@@ -415,6 +558,12 @@ pub struct Validation {
 
 	/// Static MIME row count.
 	pub MimeRows:usize,
+
+	/// Number of resolved profiles in the per-profile projection.
+	pub ProfileCount:usize,
+
+	/// Number of distinct deduplicated profile security surfaces.
+	pub ProfileSurfaces:usize,
 
 	/// Whether the generated transport manifest is present.
 	pub TransportManifest:bool,
@@ -454,6 +603,14 @@ pub fn Check(Root:&std::path::Path) -> crate::Validate::Report::Report {
 	);
 
 	Report.Info(&format!("static MIME rows: {}", Validated.MimeRows), "");
+
+	Report.Info(
+		&format!(
+			"profile security projections: {} profiles, {} distinct surfaces",
+			Validated.ProfileCount, Validated.ProfileSurfaces
+		),
+		"",
+	);
 
 	for Warning in &Validated.Warnings {
 		Report.Warn(Warning, "");
@@ -598,6 +755,11 @@ fn Verify(Root:&std::path::Path) -> i32 {
 
 	println!("  static MIME rows: {}", Validated.MimeRows);
 
+	println!(
+		"  profile security projections: {} profiles, {} distinct surfaces",
+		Validated.ProfileCount, Validated.ProfileSurfaces
+	);
+
 	for Warning in &Validated.Warnings {
 		println!("warning: {Warning}");
 	}
@@ -670,14 +832,52 @@ pub fn RenderArtifacts(Root:&std::path::Path) -> Result<Artifacts, String> {
 	let Primary =
 		Capabilities.get("default").or_else(|| Capabilities.values().next());
 
+	let BaseCspPairs = CspPairs(&Csp);
+
 	if let Some(Primary) = Primary {
 		Files.push((
 			GENERATED_SECURITY.to_string(),
-			RenderTauriSecurityRust(Primary, &AllowedCommands, &CspPairs(&Csp)),
+			RenderTauriSecurityRust(Primary, &AllowedCommands, &BaseCspPairs),
 		));
 	}
 
-	let Base = Artifacts { Files, Commands, Required, Descriptor };
+	// Additive per-profile projection: the aggregate `default` artifacts above
+	// keep their historical bytes; every resolved profile gets its own
+	// least-privilege capability, permission aggregate and typed table row.
+	let Configs = crate::Tools::TauriConfig::Read(Root);
+
+	let ReleaseCsp =
+		Configs.ProdCsp().filter(|Each| !Each.is_null()).map(CspPairs);
+
+	let ResolvedProfiles = ResolvedProfileFeatures(Root)?;
+
+	let Profiles = ProjectProfiles(
+		&ResolvedProfiles,
+		&Commands,
+		&Required,
+		&PrimaryPolicy(&Descriptor),
+		&BaseCspPairs,
+		ReleaseCsp.as_deref(),
+	)?;
+
+	for Projection in &Profiles {
+		Files.push((
+			format!("{PROFILE_CAPABILITIES_DIR}/{}.json", Projection.Profile),
+			Projection.CapabilityJson.clone(),
+		));
+
+		Files.push((
+			format!("{PROFILE_PERMISSIONS_DIR}/{}.toml", Projection.Profile),
+			Projection.PermissionToml.clone(),
+		));
+	}
+
+	Files.push((
+		GENERATED_SECURITY_PROFILES.to_string(),
+		RenderSecurityProfilesRust(&Profiles),
+	));
+
+	let Base = Artifacts { Files, Commands, Required, Descriptor, Profiles };
 
 	let Manifest = ManifestFrom(Root, &Base)?;
 
@@ -699,6 +899,7 @@ pub fn RenderArtifacts(Root:&std::path::Path) -> Result<Artifacts, String> {
 		Commands:Base.Commands,
 		Required:Base.Required,
 		Descriptor:Base.Descriptor,
+		Profiles:Base.Profiles,
 	})
 }
 
@@ -1009,37 +1210,62 @@ pub fn LoadPermissionCatalog(Root:&std::path::Path) -> PermissionCatalog {
 
 	let PermissionsRoot = Root.join("Element/Mountain/permissions");
 
-	if let Ok(Entries) = std::fs::read_dir(&PermissionsRoot) {
-		let mut Names = Entries
-			.filter_map(|Each| Each.ok())
-			.filter_map(|Each| Each.file_name().into_string().ok())
-			.filter(|Each| Each.ends_with(".toml"))
-			.collect::<Vec<_>>();
+	// Tauri discovers app permissions with the recursive `permissions/**/*`
+	// pattern, so the catalog must include the per-profile files under
+	// `permissions/profiles/` too (in deterministic path order).
+	for Path in PermissionTomlFiles(&PermissionsRoot) {
+		let Ok(Text) = std::fs::read_to_string(&Path) else {
+			continue;
+		};
 
-		Names.sort();
+		let Ok(Parsed) = ParsePermissionsToml(&Text) else {
+			continue;
+		};
 
-		for Entry in Names {
-			let Path = PermissionsRoot.join(&Entry);
+		for Identifier in Parsed.Identifiers {
+			Catalog.App.insert(Identifier);
+		}
 
-			let Ok(Text) = std::fs::read_to_string(&Path) else {
-				continue;
-			};
-
-			let Ok(Parsed) = ParsePermissionsToml(&Text) else {
-				continue;
-			};
-
-			for Identifier in Parsed.Identifiers {
-				Catalog.App.insert(Identifier);
-			}
-
-			if Text.lines().any(|Line| Line.trim() == "[default]") {
-				Catalog.App.insert("default".to_string());
-			}
+		if Text.lines().any(|Line| Line.trim() == "[default]") {
+			Catalog.App.insert("default".to_string());
 		}
 	}
 
 	Catalog
+}
+
+/// Every `.toml` file below `Directory`, sorted by path, matching Tauri's
+/// recursive `permissions/**/*` app-permission discovery.
+fn PermissionTomlFiles(Directory:&std::path::Path) -> Vec<std::path::PathBuf> {
+	fn Visit(At:&std::path::Path, Out:&mut Vec<std::path::PathBuf>) {
+		let Ok(Entries) = std::fs::read_dir(At) else {
+			return;
+		};
+
+		let mut Paths = Entries
+			.filter_map(|Each| Each.ok())
+			.map(|Each| Each.path())
+			.collect::<Vec<_>>();
+
+		Paths.sort();
+
+		for Path in Paths {
+			if Path.is_dir() {
+				Visit(&Path, Out);
+			} else if Path.is_file()
+				&& Path.extension().and_then(|Each| Each.to_str())
+					== Some("toml")
+			{
+				Out.push(Path);
+			}
+		}
+	}
+
+	let mut Out = Vec::new();
+
+	Visit(Directory, &mut Out);
+
+	Out
 }
 
 /// Split a permission identifier into its namespace and local name.
@@ -1783,6 +2009,10 @@ pub fn ValidateRepository(Root:&std::path::Path) -> Validation {
 	Result.RequiredWebviewPermissions =
 		Rendered.Required.keys().cloned().collect();
 
+	Result.ProfileCount = Rendered.Profiles.len();
+
+	Result.ProfileSurfaces = DedupeProfileSurfaces(&Rendered.Profiles).0.len();
+
 	let Artifact = |Path:&str| -> Option<&String> {
 		Rendered
 			.Files
@@ -2047,6 +2277,335 @@ pub fn ValidateRepository(Root:&std::path::Path) -> Validation {
 
 	if Rendered.Descriptor.Capabilities.is_empty() {
 		Result.Errors.push(format!("{DESCRIPTOR}: no capabilities declared"));
+	}
+
+	// --- Per-profile projection: least privilege, validity, determinism ---
+	//
+	// Every projection is checked against the same sources it is rendered
+	// from: the registered handlers and their cfg gates, the descriptor's
+	// primary policy and the required webview permissions. A profile may never
+	// grant a command that is not registered, a gated command whose feature is
+	// not enabled, or a permission the webview does not require.
+	let RegisteredWire = Rendered
+		.Commands
+		.iter()
+		.map(|Each| Each.Wire.clone())
+		.collect::<std::collections::BTreeSet<_>>();
+
+	let RequiredSet = Rendered
+		.Required
+		.keys()
+		.cloned()
+		.collect::<std::collections::BTreeSet<_>>();
+
+	let PrimaryPolicy = PrimaryPolicy(&Rendered.Descriptor);
+
+	let AggregateGranted =
+		BuildCapability("default", &PrimaryPolicy, &RequiredSet)
+			.Permissions
+			.into_iter()
+			.collect::<std::collections::BTreeSet<_>>();
+
+	let OtherAppPermissions = PrimaryPolicy
+		.App_Permissions
+		.iter()
+		.filter(|Each| Each.as_str() != "default")
+		.cloned()
+		.collect::<std::collections::BTreeSet<_>>();
+
+	let mut ProfileNames = std::collections::BTreeSet::new();
+
+	for Projection in &Rendered.Profiles {
+		let Label = format!("profile {}", Projection.Profile);
+
+		if Projection.Profile.is_empty() {
+			Result
+				.Errors
+				.push("profile projection: empty profile name".to_string());
+		}
+
+		if !ProfileNames.insert(Projection.Profile.clone()) {
+			Result
+				.Errors
+				.push(format!("{Label}: duplicate profile projection row"));
+		}
+
+		if Projection.CapabilityIdentifier
+			!= ProfileCapabilityIdentifier(&Projection.Profile)
+		{
+			Result.Errors.push(format!(
+				"{Label}: capability identifier \"{}\" must be \"{}\"",
+				Projection.CapabilityIdentifier,
+				ProfileCapabilityIdentifier(&Projection.Profile)
+			));
+		}
+
+		if Projection.PermissionIdentifier
+			!= ProfilePermissionIdentifier(&Projection.Profile)
+		{
+			Result.Errors.push(format!(
+				"{Label}: permission identifier \"{}\" must be \"{}\"",
+				Projection.PermissionIdentifier,
+				ProfilePermissionIdentifier(&Projection.Profile)
+			));
+		}
+
+		if Projection.CapabilityIdentifier == "default"
+			|| Projection.PermissionIdentifier == "default"
+			|| Projection.PermissionIdentifier == "allow-mountain-commands"
+		{
+			Result.Errors.push(format!(
+				"{Label}: projection must not reuse the aggregate capability or permission identifier"
+			));
+		}
+
+		let Enabled = Projection
+			.Features
+			.iter()
+			.cloned()
+			.collect::<std::collections::BTreeSet<_>>();
+
+		let Expected = CommandsForFeatures(&Rendered.Commands, &Enabled);
+
+		if Projection.AllowedCommands != Expected {
+			Result.Errors.push(format!(
+				"{Label}: allowed commands are not the exact CommandsForFeatures projection"
+			));
+		}
+
+		if !Projection.AllowedCommands.windows(2).all(|Pair| Pair[0] < Pair[1])
+		{
+			Result.Errors.push(format!(
+				"{Label}: allowed commands must be sorted and unique"
+			));
+		}
+
+		for Wire in &Projection.AllowedCommands {
+			if !RegisteredWire.contains(Wire) {
+				Result.Errors.push(format!(
+					"{Label}: allowed command \"{Wire}\" is not registered by generate_handler!"
+				));
+			}
+
+			if !Expected.contains(Wire) {
+				Result.Errors.push(format!(
+					"{Label}: allowed command \"{Wire}\" is outside the least-privilege projection"
+				));
+			}
+		}
+
+		for Command in &Rendered.Commands {
+			if Command.Cfg.is_empty() {
+				if !Projection.AllowedCommands.contains(&Command.Wire) {
+					Result.Errors.push(format!(
+						"{Label}: ungated registered command \"{}\" is missing from the projection",
+						Command.Wire
+					));
+				}
+
+				continue;
+			}
+
+			let Active =
+				Command.Cfg.iter().any(|Feature| Enabled.contains(Feature));
+
+			let Listed = Projection.AllowedCommands.contains(&Command.Wire);
+
+			if Active && !Listed {
+				Result.Errors.push(format!(
+					"{Label}: active gated command \"{}\" is missing from the projection",
+					Command.Wire
+				));
+			}
+
+			if !Active && Listed {
+				Result.Errors.push(format!(
+					"{Label}: gated command \"{}\" is allowed without enabling any of its features ({})",
+					Command.Wire,
+					Command.Cfg.join(", ")
+				));
+			}
+		}
+
+		let PermissionResult =
+			ValidateCapabilityPermissions(&Projection.Permissions, &Catalog);
+
+		for Message in PermissionResult.Errors {
+			Result.Errors.push(format!("{Label}: {Message}"));
+		}
+
+		for Redundant in PermissionResult.Redundant {
+			Result.Errors.push(format!(
+				"{Label}: \"{}\" is already implied by \"{}\"; remove the redundant grant",
+				Redundant.Permission, Redundant.Aggregate
+			));
+		}
+
+		let Granted = Projection
+			.Permissions
+			.iter()
+			.cloned()
+			.collect::<std::collections::BTreeSet<_>>();
+
+		for Permission in &RequiredSet {
+			if !Granted.contains(Permission) {
+				Result.Errors.push(format!(
+					"{Label}: missing required webview permission \"{Permission}\""
+				));
+			}
+		}
+
+		if !Granted.contains(&Projection.PermissionIdentifier) {
+			Result.Errors.push(format!(
+				"{Label}: missing profile command permission \"{}\"",
+				Projection.PermissionIdentifier
+			));
+		}
+
+		for Permission in &Granted {
+			if Permission == &Projection.PermissionIdentifier {
+				continue;
+			}
+
+			if !RequiredSet.contains(Permission)
+				&& !OtherAppPermissions.contains(Permission)
+			{
+				Result.Errors.push(format!(
+					"{Label}: unused permission \"{Permission}\" (not required by webview sources or appPermissions)"
+				));
+			}
+
+			if !AggregateGranted.contains(Permission) {
+				Result.Errors.push(format!(
+					"{Label}: permission \"{Permission}\" is not granted by the aggregate capability"
+				));
+			}
+		}
+
+		match ParsePermissionsToml(&Projection.PermissionToml) {
+			Ok(Parsed) => {
+				if Parsed.Identifiers
+					!= vec![Projection.PermissionIdentifier.clone()]
+				{
+					Result.Errors.push(format!(
+						"{Label}: permission TOML must declare exactly \"{}\"",
+						Projection.PermissionIdentifier
+					));
+				}
+
+				if Parsed.Allow != Projection.AllowedCommands {
+					Result.Errors.push(format!(
+						"{Label}: permission TOML commands.allow is not the exact projected allow-list"
+					));
+				}
+
+				if !Parsed.AggregatePermissions.is_empty() {
+					Result.Errors.push(format!(
+						"{Label}: permission TOML must not declare a [default] aggregate"
+					));
+				}
+			},
+
+			Err(Cause) => {
+				Result.Errors.push(format!(
+					"{Label}: permission TOML is invalid ({Cause})"
+				));
+			},
+		}
+
+		match serde_json::from_str::<serde_json::Value>(
+			&Projection.CapabilityJson,
+		) {
+			Ok(Value) => {
+				let Identifier = Value
+					.get("identifier")
+					.and_then(|Each| Each.as_str())
+					.unwrap_or("");
+
+				if Identifier != Projection.CapabilityIdentifier {
+					Result.Errors.push(format!(
+						"{Label}: capability identifier \"{Identifier}\" must equal \"{}\"",
+						Projection.CapabilityIdentifier
+					));
+				}
+
+				let Listed = Value
+					.get("permissions")
+					.and_then(|Each| Each.as_array())
+					.map(|Items| {
+						Items
+							.iter()
+							.filter_map(|Each| Each.as_str().map(String::from))
+							.collect::<Vec<_>>()
+					})
+					.unwrap_or_default();
+
+				if Listed != Projection.Permissions {
+					Result.Errors.push(format!(
+						"{Label}: capability permissions differ from the projected permission list"
+					));
+				}
+
+				let WindowsOk = Value
+					.get("windows")
+					.and_then(|Each| Each.as_array())
+					.map(|Each| !Each.is_empty())
+					.unwrap_or(false);
+
+				if !WindowsOk {
+					Result.Errors.push(format!(
+						"{Label}: capability windows must be a non-empty array"
+					));
+				}
+
+				if let Some(Urls) = Value
+					.pointer("/remote/urls")
+					.and_then(|Each| Each.as_array())
+				{
+					for Url in Urls {
+						if let Some(Url) = Url.as_str() {
+							if !IsLoopbackPattern(Url) {
+								Result.Errors.push(format!(
+									"{Label}: remote URL \"{Url}\" is not a loopback http(s) pattern"
+								));
+							}
+						}
+					}
+				}
+			},
+
+			Err(Cause) => {
+				Result.Errors.push(format!(
+					"{Label}: capability JSON is invalid ({Cause})"
+				));
+			},
+		}
+
+		let mut CspObject = serde_json::Map::new();
+
+		for (Directive, Value) in &Projection.Csp {
+			CspObject.insert(
+				Directive.clone(),
+				serde_json::Value::String(Value.clone()),
+			);
+		}
+
+		let (CspErrors, _) = ValidateCsp(
+			&serde_json::Value::Object(CspObject),
+			&format!("{Label} csp"),
+		);
+
+		Result.Errors.extend(CspErrors);
+
+		if Projection.Csp.is_empty() {
+			Result.Errors.push(format!("{Label}: projected CSP is empty"));
+		}
+	}
+
+	if Rendered.Profiles.is_empty() {
+		Result
+			.Errors
+			.push("profile projection: no resolved Land profiles".to_string());
 	}
 
 	// --- Generated typed Rust table freshness ---
@@ -2707,6 +3266,453 @@ pub fn CommandsForFeatures(
 		.collect()
 }
 
+/// Canonical resolved feature set of every Land profile, in profile-name
+/// order: `(profile name, Cargo profile, sorted unique Mountain features)`.
+///
+/// Uses the same two canonical calls `FeatureMatrix::Derive::Fn` composes for
+/// its profile rows: `Template::Profiles::Resolve::All` and
+/// `Codegen::Output::Tier::CargoFeatures::Of`. The VS Code knowledge counts
+/// are intentionally not joined here because they do not affect the Tauri
+/// capability, permission or CSP projection.
+///
+/// # Errors
+///
+/// Returns a message naming the source when the workspace configuration,
+/// route pairings or a profile environment cannot be resolved.
+pub fn ResolvedProfileFeatures(
+	Root:&std::path::Path,
+) -> Result<Vec<(String, String, Vec<String>)>, String> {
+	let Config =
+		crate::Configuration::Load::Workspace::Fn(&Root.to_string_lossy())
+			.map_err(|Each| format!("Land configuration: {Each}"))?;
+
+	let Pairings = crate::Template::Profiles::Source::Fn(Root)
+		.map_err(|Each| format!("route pairings: {Each}"))?;
+
+	let Resolved =
+		crate::Template::Profiles::Resolve::All(Root, &Config, &Pairings)
+			.map_err(|Each| format!("route profiles: {Each}"))?;
+
+	let mut Out:Vec<(String, String, Vec<String>)> =
+		Vec::with_capacity(Resolved.len());
+
+	for Profile in &Resolved {
+		let Derived:Vec<&'static str> =
+			crate::Codegen::Output::Tier::CargoFeatures::Of(|Key| {
+				Profile.Environment.get(Key).map(String::as_str)
+			});
+
+		let mut Features = Profile.Features.clone();
+
+		for Feature in &Derived {
+			if !Features.iter().any(|Each| Each == Feature) {
+				Features.push((*Feature).to_string());
+			}
+		}
+
+		Features.sort();
+
+		Features.dedup();
+
+		Out.push((
+			Profile.Name.clone(),
+			Profile.Cargo_Profile.clone(),
+			Features,
+		));
+	}
+
+	Out.sort_by(|Left, Right| Left.0.cmp(&Right.0));
+
+	Ok(Out)
+}
+
+/// Capability identifier of one profile-exact capability.
+pub fn ProfileCapabilityIdentifier(Profile:&str) -> String {
+	format!("{PROFILE_CAPABILITY_PREFIX}{Profile}")
+}
+
+/// App permission identifier of one profile-exact command aggregate.
+pub fn ProfilePermissionIdentifier(Profile:&str) -> String {
+	format!("{PROFILE_PERMISSION_PREFIX}{Profile}")
+}
+
+/// Render the app permission TOML for one profile's projected allow-list.
+///
+/// The file defines only `[[permission]]` (no `[default]` aggregate, which
+/// remains owned by `permissions/default.toml`), so the grant is inert until
+/// the profile capability references `allow-mountain-commands-<profile>`.
+pub fn RenderProfilePermissionsToml(
+	Profile:&str,
+	AllowedCommands:&[String],
+) -> String {
+	let Identifier = ProfilePermissionIdentifier(Profile);
+
+	let mut WireNames = AllowedCommands.to_vec();
+
+	WireNames.sort();
+
+	WireNames.dedup();
+
+	let mut Lines:Vec<String> = vec![
+		format!("# Mountain app-level Tauri command permissions for profile `{Profile}`."),
+		"#".to_string(),
+		"# GENERATED FILE - do not edit by hand. Regenerate with:".to_string(),
+		format!("#   {REGENERATE_COMMAND}"),
+		"#".to_string(),
+		"# Profile-exact projection: only application commands registered by".to_string(),
+		"# `generate_handler!` and active under this profile's resolved Cargo".to_string(),
+		"# features are listed. The opt-in profile capability references this".to_string(),
+		"# identifier directly; the aggregate `default` permission is unchanged.".to_string(),
+		"".to_string(),
+		"[[permission]]".to_string(),
+		format!("identifier = \"{Identifier}\""),
+		format!(
+			"description = \"Profile-exact allow-list for #[tauri::command] handlers active under the `{Profile}` Mountain feature set; generated from Configuration/Source/Binary/Main/Entry/Window/Build.rs.\""
+		),
+		"commands.allow = [".to_string(),
+	];
+
+	for Name in &WireNames {
+		Lines.push(format!("\t\"{Name}\","));
+	}
+
+	Lines.push("]".to_string());
+
+	Lines.push("".to_string());
+
+	Lines.join("\n")
+}
+
+/// Render the profile-exact capability for one profile: the primary
+/// descriptor policy's windows/remote/schema, the required webview
+/// permissions and the profile-scoped command aggregate.
+pub fn BuildProfileCapability(
+	Profile:&str,
+	Policy:&CapabilityPolicy,
+	RequiredPermissions:&std::collections::BTreeSet<String>,
+) -> Capability {
+	let PermissionIdentifier = ProfilePermissionIdentifier(Profile);
+
+	let mut Permissions = RequiredPermissions.clone();
+
+	Permissions.insert(PermissionIdentifier);
+
+	for App in &Policy.App_Permissions {
+		if App == "default" {
+			continue;
+		}
+
+		Permissions.insert(App.clone());
+	}
+
+	Capability {
+		Schema:Policy.Schema.clone(),
+
+		Identifier:ProfileCapabilityIdentifier(Profile),
+
+		Windows:Policy.Windows.clone(),
+
+		Remote:Policy.Remote.clone(),
+
+		Permissions:Permissions.into_iter().collect(),
+	}
+}
+
+/// Collapse profile projections onto deduplicated surfaces, in first-profile
+/// order; returns the surface table and the surface index of every profile.
+pub fn DedupeProfileSurfaces(
+	Profiles:&[ProfileProjection],
+) -> (Vec<ProfileSurface>, Vec<usize>) {
+	let mut Surfaces:Vec<ProfileSurface> = Vec::new();
+
+	let mut Indices:Vec<usize> = Vec::with_capacity(Profiles.len());
+
+	for Projection in Profiles {
+		let Surface = ProfileSurface {
+			Permissions:Projection.Permissions.clone(),
+			AllowedCommands:Projection.AllowedCommands.clone(),
+			Csp:Projection.Csp.clone(),
+		};
+
+		let Index = match Surfaces.iter().position(|Each| Each == &Surface) {
+			Some(Index) => Index,
+
+			None => {
+				Surfaces.push(Surface);
+
+				Surfaces.len() - 1
+			},
+		};
+
+		Indices.push(Index);
+	}
+
+	(Surfaces, Indices)
+}
+
+/// Render the typed profile-indexed Rust table compiled into Mountain from
+/// the same profile projections as the capability/permission artifacts.
+pub fn RenderSecurityProfilesRust(Profiles:&[ProfileProjection]) -> String {
+	let (Surfaces, Indices) = DedupeProfileSurfaces(Profiles);
+
+	let mut Lines:Vec<String> = vec![
+		"// Generated by Maintain Tools TauriSurface; do not edit.".to_string(),
+		"// Sources: resolved Land profile features (FeatureMatrix inputs),".to_string(),
+		"// generate_handler! registrations in Window/Build.rs and".to_string(),
+		"// app.security.csp in tauri.conf.json.".to_string(),
+		"//".to_string(),
+		"// Profile-exact projection: a gated handler is listed only for profiles".to_string(),
+		"// whose resolved feature set enables its #[cfg(feature = \"...\")] gate.".to_string(),
+		"".to_string(),
+		"/// One profile-exact Tauri security surface, shared by every profile".to_string(),
+		"/// with identical grants.".to_string(),
+		"#[derive(Debug, Clone, Copy, PartialEq, Eq)]".to_string(),
+		"pub struct SecuritySurface {".to_string(),
+		"\tpub Permissions: &'static [&'static str],".to_string(),
+		"\tpub AllowedCommands: &'static [&'static str],".to_string(),
+		"\tpub Csp: &'static [(&'static str, &'static str)],".to_string(),
+		"}".to_string(),
+		"".to_string(),
+		"/// One resolved Land profile: its exact capability/permission identifiers".to_string(),
+		"/// and the index of its surface in `SURFACES`.".to_string(),
+		"#[derive(Debug, Clone, Copy, PartialEq, Eq)]".to_string(),
+		"pub struct ProfileSecurity {".to_string(),
+		"\tpub Profile: &'static str,".to_string(),
+		"\tpub CapabilityIdentifier: &'static str,".to_string(),
+		"\tpub PermissionIdentifier: &'static str,".to_string(),
+		"\tpub Surface: usize,".to_string(),
+		"}".to_string(),
+		"".to_string(),
+		format!("/// Number of resolved Land profiles: {}.", Profiles.len()),
+		format!("pub const PROFILE_COUNT: usize = {};", Profiles.len()),
+		"".to_string(),
+		format!("/// Distinct profile surfaces: {}.", Surfaces.len()),
+		format!("pub const SURFACE_COUNT: usize = {};", Surfaces.len()),
+		"".to_string(),
+		"/// Deduplicated profile surfaces, in first-profile order.".to_string(),
+		"pub const SURFACES: &[SecuritySurface] = &[".to_string(),
+	];
+
+	for Surface in &Surfaces {
+		Lines.push("\tSecuritySurface {".to_string());
+
+		Lines.push("\t\tPermissions: &[".to_string());
+
+		for Permission in &Surface.Permissions {
+			Lines.push(format!("\t\t\t{},", RustString(Permission)));
+		}
+
+		Lines.push("\t\t],".to_string());
+
+		Lines.push("\t\tAllowedCommands: &[".to_string());
+
+		for Command in &Surface.AllowedCommands {
+			Lines.push(format!("\t\t\t{},", RustString(Command)));
+		}
+
+		Lines.push("\t\t],".to_string());
+
+		Lines.push("\t\tCsp: &[".to_string());
+
+		for (Directive, Value) in &Surface.Csp {
+			Lines.push(format!(
+				"\t\t\t({}, {}),",
+				RustString(Directive),
+				RustString(Value)
+			));
+		}
+
+		Lines.push("\t\t],".to_string());
+
+		Lines.push("\t},".to_string());
+	}
+
+	Lines.push("];".to_string());
+
+	Lines.push("".to_string());
+
+	Lines.push(
+		"/// Every resolved Land profile, sorted by profile name.".to_string(),
+	);
+
+	Lines.push("pub const PROFILES: &[ProfileSecurity] = &[".to_string());
+
+	for (Projection, Index) in Profiles.iter().zip(Indices.iter()) {
+		Lines.push("\tProfileSecurity {".to_string());
+
+		Lines
+			.push(format!("\t\tProfile: {},", RustString(&Projection.Profile)));
+
+		Lines.push(format!(
+			"\t\tCapabilityIdentifier: {},",
+			RustString(&Projection.CapabilityIdentifier)
+		));
+
+		Lines.push(format!(
+			"\t\tPermissionIdentifier: {},",
+			RustString(&Projection.PermissionIdentifier)
+		));
+
+		Lines.push(format!("\t\tSurface: {Index},"));
+
+		Lines.push("\t},".to_string());
+	}
+
+	Lines.push("];".to_string());
+
+	Lines.push("".to_string());
+
+	Lines
+		.push("/// Look up one profile row by exact profile name.".to_string());
+
+	Lines.push("pub fn Row_For_Profile(Name: &str) -> Option<&'static ProfileSecurity> {".to_string());
+
+	Lines.push(
+		"\tPROFILES.iter().find(|Each| Each.Profile == Name)".to_string(),
+	);
+
+	Lines.push("}".to_string());
+
+	Lines.push("".to_string());
+
+	Lines.push(
+		"/// Look up one profile's surface by exact profile name.".to_string(),
+	);
+
+	Lines.push(
+		"pub fn For_Profile(Name: &str) -> Option<&'static SecuritySurface> {"
+			.to_string(),
+	);
+
+	Lines.push(
+		"\tRow_For_Profile(Name).and_then(|Each| SURFACES.get(Each.Surface))"
+			.to_string(),
+	);
+
+	Lines.push("}".to_string());
+
+	Lines.push("".to_string());
+
+	Lines.push(
+		"// Every profile row must index an existing surface.".to_string(),
+	);
+
+	Lines.push("const _: () = {".to_string());
+
+	Lines.push("\tlet mut Index = 0usize;".to_string());
+
+	Lines.push("\twhile Index < PROFILES.len() {".to_string());
+
+	Lines.push(
+		"\t\tassert!(PROFILES[Index].Surface < SURFACES.len());".to_string(),
+	);
+
+	Lines.push("\t\tIndex += 1;".to_string());
+
+	Lines.push("\t}".to_string());
+
+	Lines.push("};".to_string());
+
+	Lines.push("".to_string());
+
+	Lines.join("\n")
+}
+
+/// Derive every profile projection from already-resolved surface inputs.
+///
+/// Pure and deterministic: profile order comes from
+/// [`ResolvedProfileFeatures`], commands from [`CommandsForFeatures`], CSP
+/// from the caller-selected profile config pairs.
+pub fn ProjectProfiles(
+	Resolved:&[(String, String, Vec<String>)],
+	Commands:&[RegisteredCommand],
+	Required:&std::collections::BTreeMap<
+		String,
+		std::collections::BTreeSet<String>,
+	>,
+	Policy:&CapabilityPolicy,
+	BaseCsp:&[(String, String)],
+	ReleaseCsp:Option<&[(String, String)]>,
+) -> Result<Vec<ProfileProjection>, String> {
+	let RequiredSet =
+		Required.keys().cloned().collect::<std::collections::BTreeSet<_>>();
+
+	let mut Projections:Vec<ProfileProjection> =
+		Vec::with_capacity(Resolved.len());
+
+	for (Profile, CargoProfile, Features) in Resolved {
+		let Enabled =
+			Features.iter().cloned().collect::<std::collections::BTreeSet<_>>();
+
+		let AllowedCommands = CommandsForFeatures(Commands, &Enabled);
+
+		let Csp = match (CargoProfile.as_str(), ReleaseCsp) {
+			("release", Some(Release)) => Release.to_vec(),
+
+			_ => BaseCsp.to_vec(),
+		};
+
+		let Capability = BuildProfileCapability(Profile, Policy, &RequiredSet);
+
+		let CapabilityJson = RenderCapabilityJson(&Capability)?;
+
+		let PermissionToml =
+			RenderProfilePermissionsToml(Profile, &AllowedCommands);
+
+		Projections.push(ProfileProjection {
+			Profile:Profile.clone(),
+			CargoProfile:CargoProfile.clone(),
+			Features:Features.clone(),
+			CapabilityIdentifier:Capability.Identifier.clone(),
+			PermissionIdentifier:ProfilePermissionIdentifier(Profile),
+			Permissions:Capability.Permissions.clone(),
+			AllowedCommands,
+			Csp,
+			CapabilityJson,
+			PermissionToml,
+		});
+	}
+
+	Ok(Projections)
+}
+
+/// The primary capability policy every profile capability inherits
+/// windows/remote/schema from: `default` when present, otherwise the first
+/// descriptor capability in key order.
+pub fn PrimaryPolicy(Descriptor:&Descriptor) -> CapabilityPolicy {
+	Descriptor
+		.Capabilities
+		.get("default")
+		.or_else(|| Descriptor.Capabilities.values().next())
+		.cloned()
+		.unwrap_or_default()
+}
+
+/// Derive the profile-exact projection for one named profile from the
+/// repository sources; used by the opt-in build override to inline the active
+/// capability without trusting a possibly stale generated file.
+///
+/// # Errors
+///
+/// Returns a message when the surface cannot be rendered or the profile is
+/// not a resolved Land profile.
+pub fn ProfileProjectionFor(
+	Root:&std::path::Path,
+	Profile:&str,
+) -> Result<ProfileProjection, String> {
+	let Rendered = RenderArtifacts(Root)?;
+
+	Rendered
+		.Profiles
+		.into_iter()
+		.find(|Each| Each.Profile == Profile)
+		.ok_or_else(|| {
+			format!(
+				"TauriSurface: profile \"{Profile}\" is not a resolved Land profile"
+			)
+		})
+}
+
 /// One generated artefact's digest in a [`SurfaceManifest`].
 #[derive(Debug, Clone, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
 pub struct ManifestArtifact {
@@ -2753,6 +3759,15 @@ pub struct SurfaceManifest {
 
 	/// CSP directive names rendered into the typed Rust table.
 	pub CspDirectives:Vec<String>,
+
+	/// Number of resolved Land profiles in the per-profile projection.
+	pub ProfileCount:usize,
+
+	/// Number of distinct deduplicated profile security surfaces.
+	pub ProfileSurfaces:usize,
+
+	/// One row per resolved profile: identifiers, surface index and counts.
+	pub Profiles:Vec<ProfileManifestRow>,
 
 	/// Number of static MIME rows.
 	pub MimeRows:usize,
@@ -2827,6 +3842,31 @@ pub fn ManifestFrom(
 		})
 		.collect::<Vec<_>>();
 
+	let (Surfaces, Indices) = DedupeProfileSurfaces(&Rendered.Profiles);
+
+	let Profiles = Rendered
+		.Profiles
+		.iter()
+		.zip(Indices.iter())
+		.map(|(Projection, Index)| {
+			ProfileManifestRow {
+				Name:Projection.Profile.clone(),
+
+				CapabilityIdentifier:Projection.CapabilityIdentifier.clone(),
+
+				PermissionIdentifier:Projection.PermissionIdentifier.clone(),
+
+				Surface:*Index,
+
+				AllowedCommands:Projection.AllowedCommands.len(),
+
+				Permissions:Projection.Permissions.len(),
+
+				CspDirectives:Projection.Csp.len(),
+			}
+		})
+		.collect::<Vec<_>>();
+
 	Ok(SurfaceManifest {
 		Schema:"land.tauri-surface.manifest/1".to_string(),
 
@@ -2848,6 +3888,12 @@ pub fn ManifestFrom(
 		Capabilities:Rendered.Descriptor.Capabilities.keys().cloned().collect(),
 
 		CspDirectives,
+
+		ProfileCount:Rendered.Profiles.len(),
+
+		ProfileSurfaces:Surfaces.len(),
+
+		Profiles,
 
 		MimeRows,
 
@@ -2903,6 +3949,10 @@ fn Input_Roots(Root:&std::path::Path) -> Result<Vec<String>, String> {
 		MimeRelative,
 	];
 
+	for ProfileInput in PROFILE_INPUT_ROOTS {
+		Roots.push((*ProfileInput).to_string());
+	}
+
 	for Source in Descriptor
 		.Command_Sources
 		.iter()
@@ -2926,11 +3976,29 @@ fn Input_Roots(Root:&std::path::Path) -> Result<Vec<String>, String> {
 ///
 /// Returns a message when the descriptor cannot be read or parsed.
 pub fn Fingerprint_Files(Root:&std::path::Path) -> Result<Vec<String>, String> {
-	let mut Files:Vec<String> = Vec::new();
+	let Roots:Vec<std::path::PathBuf> = Input_Roots(Root)?
+		.into_iter()
+		.map(|Relative| Root.join(Relative))
+		.collect();
 
-	for Relative in Input_Roots(Root)? {
-		Collect_Files(Root, &Root.join(&Relative), &mut Files);
-	}
+	// Bounded parallel directory walk (symlinks followed, exactly like the
+	// previous recursive `is_dir`/`is_file` classification); the returned
+	// list is sorted and de-duplicated below, so worker scheduling never
+	// affects the file set or its order.
+	let Walked = Hosted::Derivation::Incremental::Walk_Files(
+		&Roots,
+		true,
+		Hosted::Derivation::Incremental::Workers(),
+	);
+
+	let mut Files:Vec<String> = Walked
+		.into_iter()
+		.filter_map(|At| {
+			At.strip_prefix(Root)
+				.ok()
+				.map(|Relative| Relative.to_string_lossy().replace('\\', "/"))
+		})
+		.collect();
 
 	Files.sort();
 
@@ -2985,39 +4053,6 @@ pub fn Input_Rows(
 	Ok(Rows)
 }
 
-/// Collect one file or every file below one directory as repository-relative
-/// forward-slashed paths; missing optional paths contribute nothing.
-fn Collect_Files(
-	Root:&std::path::Path,
-	At:&std::path::Path,
-	Out:&mut Vec<String>,
-) {
-	if At.is_file() {
-		if let Ok(Relative) = At.strip_prefix(Root) {
-			Out.push(Relative.to_string_lossy().replace('\\', "/"));
-		}
-
-		return;
-	}
-
-	if !At.is_dir() {
-		return;
-	}
-
-	let mut Entries:Vec<std::path::PathBuf> = std::fs::read_dir(At)
-		.into_iter()
-		.flatten()
-		.flatten()
-		.map(|Each| Each.path())
-		.collect();
-
-	Entries.sort();
-
-	for Entry in Entries {
-		Collect_Files(Root, &Entry, Out);
-	}
-}
-
 /// Render the canonical `Land.Certificate/1` provenance for one rendered
 /// surface: Deriver key, one input row per fingerprint source file, one
 /// output row per rendered artefact and the typed surface facts in
@@ -3057,7 +4092,8 @@ fn RenderCertificate(
 		Machine:Hosted::Derivation::MachineVersion.to_string(),
 		Domain:crate::Tools::Derive::TAURI_SURFACE_DOMAIN_ID.to_string(),
 		Generator:String::from("Maintain Tools TauriSurface"),
-		Version:String::from("1"),
+		Version:<crate::Tools::Derive::TauriSurfaceDomain as Hosted::Derivation::Domain>::VERSION
+			.to_string(),
 		Input:Key.clone(),
 		Key,
 		Dependencies:Vec::new(),

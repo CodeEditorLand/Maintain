@@ -1,0 +1,404 @@
+//! # AssetTables::Tests: pure projection, render and domain contract tests
+//!
+//! ## Contract
+//!
+//! - `Fixture`: a small synthetic contribution fact (one extension with a
+//!   localized color theme, a localized icon theme and an unresolved product
+//!   icon theme; one extension with a literal icon theme; one extension with no
+//!   themes) plus the matching label tables.
+//! - Tests cover the MIME projection and its policy flags, label resolution and
+//!   ordering, deterministic Rust/TypeScript rendering, and domain
+//!   memory/persistent caching, certificate equality/verification and
+//!   `Check`/`Emit` write-if-changed behavior under an OS temp directory only.
+//!
+//! ## Limits
+//!
+//! - Never writes under the repository root; no external tools or builds are
+//!   invoked.
+
+use std::sync::Arc;
+
+use Hosted::Derivation::{Cache, Domain as _, FileStore, Machine};
+
+use super::{
+	Compute,
+	Derive::{Domain, Input},
+	Facts::{self, ContributionFact, InputFacts},
+	Gate,
+	Model::Output_Schema,
+	Render,
+};
+
+fn Fact_Text() -> String {
+	let Fact = serde_json::json!({
+		"Schema":"Land.VSCodeContributions/1",
+		"Scanned":3,
+		"Skipped":0,
+		"Extensions":[
+			{
+				"ID":"acme.two",
+				"Directory":"theme-none",
+				"Themes":[
+					{
+						"ID":"Plain Icons",
+						"Kind":"iconTheme",
+						"Label":"Plain Icons",
+						"UITheme":"",
+						"Path":"./icons/plain.json",
+					},
+				],
+			},
+			{
+				"ID":"acme.one",
+				"Directory":"theme-acme",
+				"Themes":[
+					{
+						"ID":"Acme Dark",
+						"Kind":"theme",
+						"Label":"%darkLabel%",
+						"UITheme":"vs-dark",
+						"Path":"./themes/dark.json",
+					},
+					{
+						"ID":"acme-icons",
+						"Kind":"iconTheme",
+						"Label":"%iconsLabel%",
+						"UITheme":"",
+						"Path":"./icons/acme.json",
+					},
+					{
+						"ID":"acme-product",
+						"Kind":"productIconTheme",
+						"Label":"%missingLabel%",
+						"UITheme":"",
+						"Path":"./producticons/acme.json",
+					},
+				],
+			},
+			{
+				"ID":"acme.empty",
+				"Directory":"no-themes",
+				"Themes":[],
+			},
+		],
+	});
+
+	serde_json::to_string_pretty(&Fact).expect("fact json")
+}
+
+fn NLS_Text() -> String {
+	serde_json::json!({
+		"darkLabel":"Acme Dark (Localized)",
+		"iconsLabel":"Acme Icons",
+	})
+	.to_string()
+}
+
+fn Fixture() -> InputFacts {
+	let Contributions:ContributionFact =
+		serde_json::from_str(&Fact_Text()).expect("fixture fact");
+
+	let mut NLS = std::collections::BTreeMap::new();
+
+	NLS.insert(String::from("theme-acme"), Some(NLS_Text()));
+
+	NLS.insert(String::from("theme-none"), None);
+
+	InputFacts { Contributions, NLS, Inputs:Vec::new() }
+}
+
+fn Output() -> super::Model::Output {
+	Compute::Fn(&Fixture()).expect("fixture compute")
+}
+
+#[test]
+fn Projects_MIME_Rows_And_Policy_Flags() {
+	let Computed = Output();
+
+	assert_eq!(Computed.Schema, Output_Schema);
+
+	assert_eq!(Computed.MIME.len(), Hosted::MIME::FromExtension::ROWS.len());
+
+	assert_eq!(Computed.Counts.Cacheable, Compute::Cacheable_Extensions.len());
+
+	assert_eq!(
+		Computed.Counts.AssetRequest,
+		Compute::Asset_Request_Extensions.len()
+	);
+
+	for (Row, Pair) in
+		Computed.MIME.iter().zip(Hosted::MIME::FromExtension::ROWS.iter())
+	{
+		let (Extension, MediaType) = *Pair;
+
+		assert_eq!(Row.Extension, Extension);
+
+		assert_eq!(Row.MediaType, MediaType);
+
+		assert_eq!(Row.Bare, Hosted::MIME::Bare::Fn(MediaType));
+	}
+
+	let Row = |Extension:&str| {
+		Computed
+			.MIME
+			.iter()
+			.find(|Row| Row.Extension == Extension)
+			.expect("mime row")
+	};
+
+	assert!(Row("js").Cacheable && Row("js").AssetRequest);
+
+	assert!(Row("css").Cacheable && Row("css").AssetRequest);
+
+	assert!(Row("woff2").Cacheable && Row("woff2").AssetRequest);
+
+	assert!(Row("json").AssetRequest && !Row("json").Cacheable);
+
+	assert!(Row("map").AssetRequest && !Row("map").Cacheable);
+
+	assert!(Row("wasm").AssetRequest && !Row("wasm").Cacheable);
+
+	assert!(Row("ico").Cacheable && !Row("ico").AssetRequest);
+
+	assert!(!Row("md").Cacheable && !Row("md").AssetRequest);
+
+	assert_eq!(Row("js").Bare, "application/javascript");
+
+	assert_eq!(Row("js").MediaType, "application/javascript; charset=utf-8");
+
+	assert_eq!(Row("woff2").Bare, "font/woff2");
+}
+
+#[test]
+fn Resolves_Theme_Labels_In_Extension_And_Manifest_Order() {
+	let Computed = Output();
+
+	assert_eq!(Computed.Counts.Themes, 4);
+
+	assert_eq!(Computed.Counts.ThemeExtensions, 2);
+
+	let Rows:Vec<(&str, &str, &str, &str)> = Computed
+		.Themes
+		.iter()
+		.map(|Row| {
+			(
+				Row.Directory.as_str(),
+				Row.Kind.as_str(),
+				Row.ID.as_str(),
+				Row.Label.as_str(),
+			)
+		})
+		.collect();
+
+	assert_eq!(
+		Rows,
+		vec![
+			("theme-acme", "theme", "Acme Dark", "Acme Dark (Localized)"),
+			("theme-acme", "iconTheme", "acme-icons", "Acme Icons"),
+			("theme-acme", "productIconTheme", "acme-product", "acme-product"),
+			("theme-none", "iconTheme", "Plain Icons", "Plain Icons"),
+		]
+	);
+
+	assert_eq!(Computed.Themes[0].ExtensionID, "acme.one");
+
+	assert_eq!(Computed.Themes[0].Publisher, "acme");
+
+	assert_eq!(Computed.Themes[0].Name, "one");
+
+	assert_eq!(Computed.Themes[0].RawLabel, "%darkLabel%");
+
+	assert_eq!(Computed.Themes[0].UITheme, "vs-dark");
+
+	assert_eq!(Computed.Themes[3].ExtensionID, "acme.two");
+
+	assert_eq!(Computed.Themes[3].Publisher, "acme");
+
+	assert_eq!(Computed.Themes[3].Name, "two");
+
+	assert!(Computed.Findings.is_empty());
+}
+
+#[test]
+fn Renders_Deterministic_Rust_And_TypeScript_Tables() {
+	let Computed = Output();
+
+	let Rust_First = Render::Rust(&Computed);
+
+	assert_eq!(Rust_First, Render::Rust(&Computed));
+
+	assert!(Rust_First.contains(&format!(
+		"pub const DIGEST:&str = \"{}\";",
+		Computed.Digest
+	)));
+
+	assert!(Rust_First.contains(
+		"MIMERow { Extension:\"js\", MediaType:\"application/javascript; charset=utf-8\", Bare:\"application/javascript\", Cacheable:true, AssetRequest:true },"
+	));
+
+	assert!(Rust_First.contains(
+		"MIMERow { Extension:\"ico\", MediaType:\"image/x-icon\", Bare:\"image/x-icon\", Cacheable:true, AssetRequest:false },"
+	));
+
+	let TypeScript_First = Render::TypeScript(&Computed);
+
+	assert_eq!(TypeScript_First, Render::TypeScript(&Computed));
+
+	assert!(TypeScript_First.contains(&format!(
+		"export const THEME_DIGEST: string = \"{}\";",
+		Computed.Digest
+	)));
+
+	assert!(TypeScript_First.contains("export const THEME_COUNT: number = 4;"));
+
+	assert!(TypeScript_First.contains("Label: \"Acme Dark (Localized)\","));
+
+	assert!(TypeScript_First.contains("Label: \"acme-product\","));
+
+	let Invariants = Render::Invariants(&Computed);
+
+	assert!(
+		Invariants.iter().all(|Each| Each.Ok),
+		"invariants: {Invariants:?}"
+	);
+}
+
+#[test]
+fn Domain_Derives_From_Fixture_Caches_And_Verifies_Certificate() {
+	let Root = std::env::temp_dir()
+		.join(format!("land-asset-tables-test-{}", std::process::id()));
+
+	let _ = std::fs::remove_dir_all(&Root);
+
+	std::fs::create_dir_all(Root.join("Element/Rest/Generated/Fact"))
+		.expect("fact dir");
+
+	std::fs::create_dir_all(Root.join("Substrate/Hosted/Source/MIME"))
+		.expect("mime dir");
+
+	std::fs::create_dir_all(
+		Root.join(Facts::Editor_Extensions_Path).join("theme-acme"),
+	)
+	.expect("nls dir");
+
+	std::fs::create_dir_all(
+		Root.join(Facts::Editor_Extensions_Path).join("theme-none"),
+	)
+	.expect("empty nls dir");
+
+	std::fs::write(Root.join(Facts::MIME_Path), "// fixture MIME table\n")
+		.expect("write mime source");
+
+	std::fs::write(Root.join(Facts::Contribution_Path), Fact_Text())
+		.expect("write fact");
+
+	std::fs::write(
+		Root.join(Facts::Editor_Extensions_Path)
+			.join("theme-acme/package.nls.json"),
+		NLS_Text(),
+	)
+	.expect("write nls");
+
+	let Input = Input::New(&Root);
+
+	let Machine = Machine::New();
+
+	let First = Machine.Derive::<Domain>(&Input).expect("first derive");
+
+	assert_eq!(First.Cache, Cache::Computed);
+
+	let Second = Machine.Derive::<Domain>(&Input).expect("second derive");
+
+	assert_eq!(Second.Cache, Cache::Memory);
+
+	assert_eq!(First.Value, Second.Value);
+
+	assert_eq!(First.Certificate, Second.Certificate);
+
+	let Encoded = <Domain as Hosted::Derivation::Domain>::Encode(&First.Value)
+		.expect("encode");
+
+	assert_eq!(
+		<Domain as Hosted::Derivation::Domain>::Decode(&Encoded)
+			.expect("decode"),
+		First.Value
+	);
+
+	let Rust_Text = Render::Rust(&First.Value);
+
+	let TypeScript_Text = Render::TypeScript(&First.Value);
+
+	let Certificate_Text = Render::Certificate_Text(
+		&Input,
+		&First.Value,
+		&[
+			(Render::Asset_Tables_Rust_Path, Rust_Text.as_str()),
+			(Render::Asset_Tables_TypeScript_Path, TypeScript_Text.as_str()),
+		],
+	);
+
+	let Parsed = Hosted::Certificate::Parse(&Certificate_Text)
+		.expect("parse certificate");
+
+	assert_eq!(Parsed, First.Certificate);
+
+	assert!(
+		Hosted::Certificate::Verify(&First.Certificate).is_empty(),
+		"{:?}",
+		Hosted::Certificate::Verify(&First.Certificate)
+	);
+
+	let Store_Root = Root.join("cache");
+
+	let Store:Arc<dyn Hosted::Derivation::Store> =
+		Arc::new(FileStore::New(&Store_Root));
+
+	let Stored = Machine::With_Store(Store)
+		.Derive::<Domain>(&Input)
+		.expect("stored derive");
+
+	assert_eq!(Stored.Cache, Cache::Computed);
+
+	let Store:Arc<dyn Hosted::Derivation::Store> =
+		Arc::new(FileStore::New(&Store_Root));
+
+	let Replayed = Machine::With_Store(Store)
+		.Derive::<Domain>(&Input)
+		.expect("replayed derive");
+
+	assert_eq!(Replayed.Cache, Cache::Persistent);
+
+	assert_eq!(Replayed.Value, First.Value);
+
+	let Emission = Machine.Emit::<Domain>(&Input).expect("emit");
+
+	assert_eq!(Emission.Emitted.len(), 3);
+
+	assert!(Emission.Emitted.iter().all(|Each| Each.Changed));
+
+	let No_Op = Machine.Emit::<Domain>(&Input).expect("no-op emit");
+
+	assert!(No_Op.Emitted.iter().all(|Each| !Each.Changed));
+
+	assert_eq!(
+		std::fs::read_to_string(
+			Root.join(Render::Asset_Tables_Certificate_Path)
+		)
+		.expect("committed certificate"),
+		Certificate_Text
+	);
+
+	let Checked = Machine.Check::<Domain>(&Input).expect("check");
+
+	assert!(Checked.iter().all(|Each| !Each.Changed));
+
+	assert!(
+		Hosted::Certificate::Fresh(&First.Certificate, &Root).is_empty(),
+		"{:?}",
+		Hosted::Certificate::Fresh(&First.Certificate, &Root)
+	);
+
+	Gate::Check(&Root).expect("gate check after emit");
+
+	let _ = std::fs::remove_dir_all(&Root);
+}

@@ -2,12 +2,18 @@
 //!
 //! ## Contract
 //!
-//! - `Input::New(Root)`: the Land root the DCE machine reads plus one lazily
-//!   initialized `Ingest::Ingested` snapshot owned by that input value.
-//!   `Fingerprint` and `Derive` of the same `Machine::Derive` call share the
-//!   snapshot, so a cache miss reads and parses the DCE sources once instead of
-//!   twice. Construct a fresh `Input` for every lookup that must observe
-//!   changed sources; reusing one input value reuses its snapshot and key.
+//! - `Input::New(Root)`: the Land root the DCE machine reads plus two lazily
+//!   initialized snapshots owned by that input value: the digest map
+//!   (`KnowledgeDce::Ingest::Digests_Only`) used by `Fingerprint`, and the full
+//!   `Ingest::Ingested` (values + digests) used by `Derive`. When the opt-in
+//!   incremental cache is disabled (the default), `Fingerprint` runs the full
+//!   ingest exactly as before and `Derive` reuses that one snapshot. When it is
+//!   enabled, `Fingerprint` only computes the digest map through the
+//!   metadata-validated file-digest cache (no reads for unchanged files) and a
+//!   memory/persistent cache hit never runs the full ingest; a miss runs it
+//!   once in `Derive`. Construct a fresh `Input` for every lookup that must
+//!   observe changed sources; reusing one input value reuses its snapshots and
+//!   key.
 //! - `Output`: adapter-owned typed projection of
 //!   `KnowledgeDce::Run::RunOutcome` (`Ok`, `Plan`, `Certificate`, `State`,
 //!   `Texts`, typed `Invariants`, `Stages`, `Services`), with `Plan` kept as
@@ -29,16 +35,17 @@
 //!
 //! ## Limits
 //!
-//! - `Fingerprint` still ingests once per fresh `Input` (the digest map is the
-//!   input description), and a memory or persistent hit stops there; the
-//!   expensive graph/decide/services/plan stages run only on a miss. The
-//!   services stage itself is not part of the snapshot: on a miss it still
-//!   reads the ServiceGraph trees and the previous `State.json` cache.
+//! - With the incremental cache enabled, `Fingerprint` computes the digest map
+//!   without parsing; the expensive ingest parse, graph/decide/services/ plan
+//!   stages run only on a miss. The services stage itself is not part of the
+//!   snapshot: on a miss it still reads the ServiceGraph trees and the previous
+//!   `State.json` cache.
 //! - `Plan`/`Certificate`/`State` stay `serde_json::Value` until the
 //!   KnowledgeDce owner exposes typed equivalents; the adapter does not
 //!   re-shape their sorted keys.
 
 use std::{
+	collections::BTreeMap,
 	path::PathBuf,
 	sync::{Arc, OnceLock},
 };
@@ -59,19 +66,29 @@ pub struct Input {
 
 	Snapshot:
 		Arc<OnceLock<Result<crate::KnowledgeDce::Ingest::Ingested, String>>>,
+
+	Digests:Arc<OnceLock<Result<BTreeMap<String, String>, String>>>,
 }
 
 impl Input {
 	/// Create an input for `Root`; no ingest happens until the input is first
 	/// fingerprinted or derived.
 	pub fn New(Root:impl Into<PathBuf>) -> Self {
-		Input { Root:Root.into(), Snapshot:Arc::new(OnceLock::new()) }
+		Input {
+			Root:Root.into(),
+			Snapshot:Arc::new(OnceLock::new()),
+			Digests:Arc::new(OnceLock::new()),
+		}
 	}
 
 	/// Number of ingest passes this input value has performed: `0` before its
-	/// first use, then exactly `1` for the rest of its lifetime.
+	/// first use, then exactly `1` for the rest of its lifetime. A digest-only
+	/// pass (incremental cache enabled) counts as the one pass; the full
+	/// ingest may never run when the machine hits its memo or store.
 	pub fn Ingest_Count(&self) -> usize {
-		usize::from(self.Snapshot.get().is_some())
+		usize::from(
+			self.Snapshot.get().is_some() || self.Digests.get().is_some(),
+		)
 	}
 
 	/// The one ingest shared by `Fingerprint` and `Derive`.
@@ -84,6 +101,22 @@ impl Input {
 
 		match Slot {
 			Ok(Ingested) => Ok(Ingested),
+
+			Err(Why) => {
+				Err(Error::Fn(<Domain as DerivationDomain>::ID, Why.clone()))
+			},
+		}
+	}
+
+	/// The one digest-only pass shared by repeated `Fingerprint` calls on this
+	/// input value (only used when the incremental cache is enabled).
+	fn Digest_Map(&self) -> Result<&BTreeMap<String, String>, Error> {
+		let Slot = self.Digests.get_or_init(|| {
+			crate::KnowledgeDce::Ingest::Digests_Only(&self.Root)
+		});
+
+		match Slot {
+			Ok(Digests) => Ok(Digests),
 
 			Err(Why) => {
 				Err(Error::Fn(<Domain as DerivationDomain>::ID, Why.clone()))
@@ -185,6 +218,30 @@ impl DerivationDomain for Domain {
 	const VERSION:&'static str = crate::KnowledgeDce::Contract::Domain_Version;
 
 	fn Fingerprint(Input:&Self::Input) -> Result<Fingerprint, Error> {
+		if Hosted::Derivation::Incremental::Enabled() {
+			let Digests = Input.Digest_Map()?;
+
+			let Bytes = serde_json::to_vec(Digests)
+				.map_err(|Why| Error::Input("Fingerprint", Why.to_string()))?;
+
+			let Parts = [
+				Hosted::Derivation::Incremental::Part::Text(
+					<Domain as DerivationDomain>::ID,
+				),
+				Hosted::Derivation::Incremental::Part::Text(
+					<Domain as DerivationDomain>::VERSION,
+				),
+				Hosted::Derivation::Incremental::Part::Bytes(Bytes),
+			];
+
+			return Hosted::Derivation::Incremental::Fingerprint_Of(
+				<Domain as DerivationDomain>::ID,
+				<Domain as DerivationDomain>::VERSION,
+				&Input.Root.to_string_lossy(),
+				&Parts,
+			);
+		}
+
 		let Ingested = Input.Ingested()?;
 
 		Ok(crate::KnowledgeDce::Contract::Fingerprint_Of(&Ingested.Digests))

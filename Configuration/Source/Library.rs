@@ -45,6 +45,10 @@ pub mod Adapter;
 
 pub mod Boundary;
 
+pub mod AssetTables;
+
+pub mod CommandWire;
+
 pub mod Build;
 
 /// Live Console over the Knowledge store.

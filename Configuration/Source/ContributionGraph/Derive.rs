@@ -52,20 +52,32 @@ impl DeriveDomain for Domain {
 	const VERSION:&'static str = Render::Domain_Version;
 
 	fn Fingerprint(Input:&Self::Input) -> Result<Fingerprint, Error> {
-		let mut Out = Fingerprint::New();
+		use Hosted::Derivation::Incremental::Part;
 
-		for (_, Relative) in Facts::FactPaths {
-			Out.Path(&Input.Root.join(Relative))?;
-		}
+		let Profiles = Liveness::Profiles();
 
-		Out.Serialize(&Liveness::Profiles()).map_err(|Why| {
+		let Profile_Bytes = serde_json::to_vec(&Profiles).map_err(|Why| {
 			Error::Fn(
 				Self::ID,
 				format!("contribution profile fingerprint: {Why}"),
 			)
 		})?;
 
-		Ok(Out)
+		let mut Parts:Vec<Part> =
+			Vec::with_capacity(Facts::FactPaths.len() + 1);
+
+		for (_, Relative) in Facts::FactPaths {
+			Parts.push(Part::Bare(Input.Root.join(Relative)));
+		}
+
+		Parts.push(Part::Bytes(Profile_Bytes));
+
+		Hosted::Derivation::Incremental::Fingerprint_Of(
+			Self::ID,
+			Self::VERSION,
+			&Input.Root.to_string_lossy(),
+			&Parts,
+		)
 	}
 
 	fn Derive(

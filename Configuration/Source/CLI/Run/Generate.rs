@@ -11,7 +11,11 @@
 //! - Nothing at this level: declaration-only router; each leaf owns one
 //!   `CLI::Verb::Enum` arm.
 
+pub mod AssetTables;
+
 pub mod Codegen;
+
+pub mod CommandWire;
 
 pub mod ContributionGraph;
 

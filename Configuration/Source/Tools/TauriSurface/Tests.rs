@@ -587,3 +587,386 @@ fn CertificateIsCanonicalAndFresh() {
 		"committed certificate equals the fresh derivation"
 	);
 }
+
+fn ProfileFixturePolicy() -> CapabilityPolicy {
+	CapabilityPolicy {
+		Schema:Some("../gen/schemas/desktop-schema.json".to_string()),
+
+		Windows:vec!["*".to_string()],
+
+		Remote:Some(super::RemotePolicy {
+			Urls:vec!["http://localhost:*".to_string()],
+		}),
+
+		App_Permissions:vec!["default".to_string()],
+	}
+}
+
+fn ProfileFixtureRequired() -> BTreeMap<String, BTreeSet<String>> {
+	let mut Required = BTreeMap::new();
+
+	Required.insert(
+		"core:event:allow-listen".to_string(),
+		["Fixture.ts: @tauri-apps/api/event"]
+			.into_iter()
+			.map(String::from)
+			.collect::<BTreeSet<_>>(),
+	);
+
+	Required
+}
+
+fn ProfileFixtureCommands() -> Vec<RegisteredCommand> {
+	let Mut = |Wire:&str, Cfg:Vec<&str>| {
+		RegisteredCommand {
+			Fn_Name:Wire.to_string(),
+
+			Wire:Wire.to_string(),
+
+			Cfg:Cfg.into_iter().map(String::from).collect(),
+
+			Path:format!("crate::{Wire}"),
+		}
+	};
+
+	vec![
+		Mut("Always", vec![]),
+		Mut("DebugOnly", vec!["DebugREPL"]),
+		Mut("DnsOnly", vec!["MistDNS"]),
+		Mut("Either", vec!["DebugREPL", "MistDNS"]),
+	]
+}
+
+fn ProfileFixtureResolved() -> Vec<(String, String, Vec<String>)> {
+	vec![
+		("debug".to_string(), "dev".to_string(), vec!["DebugREPL".to_string()]),
+		(
+			"production".to_string(),
+			"release".to_string(),
+			vec!["RouteWindow".to_string()],
+		),
+		(
+			"production-reactor".to_string(),
+			"release".to_string(),
+			vec!["ReactorBackend".to_string(), "RouteWindow".to_string()],
+		),
+		(
+			"research".to_string(),
+			"dev".to_string(),
+			vec!["DebugREPL".to_string(), "MistDNS".to_string()],
+		),
+	]
+}
+
+fn ProfileFixtureProjections() -> Vec<super::ProfileProjection> {
+	super::ProjectProfiles(
+		&ProfileFixtureResolved(),
+		&ProfileFixtureCommands(),
+		&ProfileFixtureRequired(),
+		&ProfileFixturePolicy(),
+		&[("default-src".to_string(), "'self'".to_string())],
+		Some(&[(
+			"default-src".to_string(),
+			"'self' https://tauri.localhost".to_string(),
+		)]),
+	)
+	.expect("project fixture profiles")
+}
+
+#[test]
+fn ProfileProjectionMapsFeaturesToExactCommandsAndCsp() {
+	let Projections = ProfileFixtureProjections();
+
+	let Find = |Name:&str| {
+		Projections
+			.iter()
+			.find(|Each| Each.Profile == Name)
+			.expect("profile row")
+			.clone()
+	};
+
+	let Production = Find("production");
+
+	assert_eq!(Production.AllowedCommands, vec!["Always"]);
+
+	assert_eq!(Production.CapabilityIdentifier, "land-profile-production");
+
+	assert_eq!(
+		Production.PermissionIdentifier,
+		"allow-mountain-commands-production"
+	);
+
+	assert_eq!(
+		Production.Permissions,
+		vec!["allow-mountain-commands-production", "core:event:allow-listen",]
+	);
+
+	assert_eq!(Production.Csp[0].1, "'self' https://tauri.localhost");
+
+	let Debug = Find("debug");
+
+	assert_eq!(Debug.AllowedCommands, vec!["Always", "DebugOnly", "Either"]);
+
+	assert_eq!(Debug.Csp[0].1, "'self'");
+
+	let Research = Find("research");
+
+	assert_eq!(
+		Research.AllowedCommands,
+		vec!["Always", "DebugOnly", "DnsOnly", "Either"]
+	);
+
+	// Every projection is sorted, unique and a subset of the registered wires.
+	let Registered = ProfileFixtureCommands()
+		.into_iter()
+		.map(|Each| Each.Wire)
+		.collect::<BTreeSet<_>>();
+
+	for Projection in &Projections {
+		assert!(
+			Projection.AllowedCommands.windows(2).all(|Pair| Pair[0] < Pair[1])
+		);
+
+		assert!(
+			Projection
+				.AllowedCommands
+				.iter()
+				.all(|Wire| Registered.contains(Wire))
+		);
+	}
+}
+
+#[test]
+fn ProfileProjectionIsDeterministicAndDeduplicatesSurfaces() {
+	let First = ProfileFixtureProjections();
+
+	let mut Reversed = ProfileFixtureResolved();
+
+	Reversed.reverse();
+
+	let Second = super::ProjectProfiles(
+		&Reversed,
+		&ProfileFixtureCommands(),
+		&ProfileFixtureRequired(),
+		&ProfileFixturePolicy(),
+		&[("default-src".to_string(), "'self'".to_string())],
+		Some(&[(
+			"default-src".to_string(),
+			"'self' https://tauri.localhost".to_string(),
+		)]),
+	)
+	.expect("project reversed fixture profiles");
+
+	for Projection in &First {
+		let Mirror = Second
+			.iter()
+			.find(|Each| Each.Profile == Projection.Profile)
+			.expect("mirror row");
+
+		assert_eq!(Projection, Mirror);
+	}
+
+	let Again = ProfileFixtureProjections();
+
+	assert_eq!(
+		super::RenderSecurityProfilesRust(&First),
+		super::RenderSecurityProfilesRust(&Again)
+	);
+
+	let (Surfaces, Indices) = super::DedupeProfileSurfaces(&First);
+
+	assert_eq!(Indices.len(), First.len());
+
+	// production and production-reactor share one surface; debug and research
+	// each differ.
+	assert_eq!(Surfaces.len(), 3);
+
+	assert_eq!(Indices[0], Indices[1]);
+
+	assert_ne!(Indices[0], Indices[2]);
+
+	let Rust = super::RenderSecurityProfilesRust(&First);
+
+	assert!(Rust.contains("pub const PROFILE_COUNT: usize = 4;"));
+
+	assert!(Rust.contains("pub const SURFACE_COUNT: usize = 3;"));
+
+	assert!(Rust.contains("Profile: \"production-reactor\","));
+
+	assert!(
+		Rust.contains("CapabilityIdentifier: \"land-profile-production\",")
+	);
+
+	assert!(Rust.contains("pub fn For_Profile(Name: &str)"));
+}
+
+#[test]
+fn ProfilePermissionTomlAndCapabilityAreProfileScoped() {
+	let Projections = ProfileFixtureProjections();
+
+	let Production = Projections
+		.iter()
+		.find(|Each| Each.Profile == "production")
+		.expect("production row");
+
+	let Parsed = ParsePermissionsToml(&Production.PermissionToml)
+		.expect("parse profile permission TOML");
+
+	assert_eq!(Parsed.Identifiers, vec!["allow-mountain-commands-production"]);
+
+	assert_eq!(Parsed.Allow, Production.AllowedCommands);
+
+	assert!(Parsed.AggregatePermissions.is_empty());
+
+	assert!(!Production.PermissionToml.contains("[default]"));
+
+	assert!(!Production.PermissionToml.contains("\"DebugOnly\""));
+
+	let Capability:serde_json::Value =
+		serde_json::from_str(&Production.CapabilityJson)
+			.expect("parse profile capability JSON");
+
+	assert_eq!(
+		Capability["identifier"].as_str(),
+		Some("land-profile-production")
+	);
+
+	assert_eq!(Capability["windows"], serde_json::json!(["*"]));
+
+	assert_eq!(
+		Capability["remote"]["urls"],
+		serde_json::json!(["http://localhost:*"])
+	);
+
+	assert_eq!(
+		Capability["permissions"],
+		serde_json::json!([
+			"allow-mountain-commands-production",
+			"core:event:allow-listen",
+		])
+	);
+}
+
+#[test]
+fn AggregateDefaultArtifactsStillListEveryRegisteredCommand() {
+	let Commands = ProfileFixtureCommands();
+
+	let Toml = RenderPermissionsToml(&Commands);
+
+	let Parsed = ParsePermissionsToml(&Toml).expect("parse aggregate TOML");
+
+	assert_eq!(Parsed.Allow, vec!["Always", "DebugOnly", "DnsOnly", "Either"]);
+
+	assert_eq!(Parsed.Identifiers, vec!["allow-mountain-commands"]);
+
+	assert_eq!(Parsed.AggregatePermissions, vec!["allow-mountain-commands"]);
+
+	// The aggregate is intentionally feature-agnostic; the profile projection
+	// is the least-privilege view.
+	assert!(
+		super::CommandsForFeatures(&Commands, &BTreeSet::new())
+			== vec!["Always"]
+	);
+}
+
+#[test]
+fn RenderedCertificateCarriesProfileFactsAndDomainVersion() {
+	let Root = RepoRoot();
+
+	let Rendered = super::RenderArtifacts(&Root).expect("render artifacts");
+
+	let Text = Rendered
+		.Files
+		.iter()
+		.find(|(Path, _)| Path == super::CERTIFICATE)
+		.map(|(_, Text)| Text.clone())
+		.expect("canonical certificate is rendered");
+
+	let Certificate =
+		Hosted::Certificate::Parse(&Text).expect("canonical certificate");
+
+	assert_eq!(
+		Certificate.Version,
+		<super::super::Derive::TauriSurfaceDomain as Hosted::Derivation::Domain>::VERSION
+	);
+
+	let Surface =
+		Certificate.Metadata.get("Surface").expect("surface metadata");
+
+	assert_eq!(
+		Surface["ProfileCount"].as_u64(),
+		Some(Rendered.Profiles.len() as u64)
+	);
+
+	assert_eq!(
+		Surface["Profiles"].as_array().map(Vec::len),
+		Some(Rendered.Profiles.len())
+	);
+
+	assert!(
+		Rendered
+			.Files
+			.iter()
+			.any(|(Path, _)| { Path == super::GENERATED_SECURITY_PROFILES })
+	);
+
+	assert!(Rendered.Files.iter().any(|(Path, _)| {
+		Path == "Element/Mountain/permissions/profiles/production.toml"
+	}));
+}
+
+#[test]
+fn ProfileProjectionCoversResolvedProfilesAndIsSubsetOfAggregate() {
+	let Root = RepoRoot();
+
+	let Rendered = super::RenderArtifacts(&Root).expect("render artifacts");
+
+	let Resolved = super::ResolvedProfileFeatures(&Root)
+		.expect("resolve canonical profile features");
+
+	assert_eq!(Rendered.Profiles.len(), Resolved.len());
+
+	assert!(Rendered.Profiles.len() >= 96);
+
+	let Aggregate = Rendered
+		.Commands
+		.iter()
+		.map(|Each| Each.Wire.clone())
+		.collect::<BTreeSet<_>>();
+
+	for Projection in &Rendered.Profiles {
+		assert!(
+			Projection
+				.AllowedCommands
+				.iter()
+				.all(|Wire| Aggregate.contains(Wire)),
+			"profile {} grants a command outside the aggregate surface",
+			Projection.Profile
+		);
+
+		assert!(
+			Projection.AllowedCommands.len() <= Aggregate.len(),
+			"profile {} is not leaner than or equal to the aggregate",
+			Projection.Profile
+		);
+
+		for Command in &Rendered.Commands {
+			if Command.Cfg.is_empty() {
+				continue;
+			}
+
+			let Active = Command
+				.Cfg
+				.iter()
+				.any(|Feature| Projection.Features.contains(Feature));
+
+			assert_eq!(
+				Projection.AllowedCommands.contains(&Command.Wire),
+				Active,
+				"profile {} gated command {} disagrees with its feature set",
+				Projection.Profile,
+				Command.Wire
+			);
+		}
+	}
+}

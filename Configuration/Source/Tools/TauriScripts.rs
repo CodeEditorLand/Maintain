@@ -18,9 +18,9 @@
 //! ## Limits
 //!
 //! - Does not execute JavaScript. The healthy/unloading/failing/HTTPS transport
-//!   lifecycle is exercised by the minimal Node test
-//!   `Script/Test/test/tauri-ipc-transport.test.mjs`, which is the only
-//!   remaining JS harness because it genuinely runs the generated script.
+//!   lifecycle is exercised by Mountain's minimal Node test
+//!   `Element/Mountain/Test/App/TauriIpcTransport.test.mjs`, which stays in JS
+//!   because it genuinely runs the generated script.
 //! - Writes nothing and needs no cargo or WebView.
 //!
 //! Because: script-tracking and template regressions are static facts; the

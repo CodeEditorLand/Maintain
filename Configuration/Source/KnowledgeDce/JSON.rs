@@ -1,4 +1,4 @@
-//! # KnowledgeDce::Json: deterministic JSON, canonical digests and write-if-changed
+//! # KnowledgeDce::JSON: deterministic JSON, canonical digests and write-if-changed
 //!
 //! ## Contract
 //!

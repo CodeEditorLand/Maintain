@@ -7,8 +7,10 @@
 //!   `LandTestMode` is the single gate (`1`, `on`, `true` or `yes` after
 //!   trimming and ASCII lower-casing); anything else is `Contract::Disabled`.
 //!   When enabled, `LandTestRoots` is comma-separated, trimmed, de-duplicated
-//!   and defaulted to `vs/base/test/common`, and `LandTestHarness` defaults to
-//!   the `Sky/Source/Workbench/TestHarness` directory.
+//!   and defaulted to `vs/base/test/common`; the full-suite selectors `all` and
+//!   `unit` normalize to `all` exactly as Rest's `Test::Gate::Roots` accepts
+//!   them. `LandTestHarness` defaults to the `Sky/Source/Workbench/TestHarness`
+//!   directory.
 //! - `Resolve(Profile, Release, Env) -> Result<Contract, String>`: as `Read`,
 //!   and refuses an enabled axis for a production/release profile or
 //!   `NODE_ENV=production` (mechanism: `Err(String)`).
@@ -21,13 +23,24 @@
 //!   `Environment` overriding it, then applies the normalized values.
 //! - `Identity(Environment) -> Result<String, String>`: the canonical test
 //!   identity from the effective environment (`product` when disabled, a digest
-//!   over mode + roots + harness when enabled).
+//!   over mode + roots + harness path + the SHA-256 of every staged harness
+//!   asset + the SHA-256 of the workspace lockfile when enabled), so editing a
+//!   harness file or changing a test-only dependency pin invalidates every
+//!   cache keyed on the identity.
+//! - `MUST` be compile-time opt-in: the whole axis is inert unless Maintain is
+//!   built with the off-by-default `TestStage` Cargo feature. Without it `Read`
+//!   answers `Contract::Disabled` for a normal environment and refuses an
+//!   ambient `LandTestMode=1` naming the rebuild command, so a default binary
+//!   never enables test staging, never publishes `LandTestMode=1` and never
+//!   keys a cache on a test identity.
 //!
 //! ## Limits
 //!
 //! - Rest still reads its own process environment (`Test::Gate`); Maintain
 //!   enforces the axis by publishing normalized values to the Rest producer and
-//!   by keying the caches it owns. Rest is not compile-time gated.
+//!   by keying the caches it owns. Rest must also be built with its own
+//!   `TestStage` Cargo feature or it refuses `LandTestMode` instead of
+//!   producing a product tree.
 //! - The default harness path uses Maintain's compile-time manifest directory,
 //!   matching Rest's default when both are built from the same checkout; a
 //!   relocated binary needs an explicit `LandTestHarness`.
@@ -39,12 +52,33 @@
 
 use std::collections::{BTreeMap, HashMap};
 
+/// Whether this Maintain binary was compiled with the opt-in test-build axis.
+pub(crate) const ENABLED:bool = cfg!(feature = "TestStage");
+
 /// The default upstream test root, mirrored from Rest's `Test::Gate::Roots`.
 pub(crate) const DEFAULT_ROOTS:&str = "vs/base/test/common";
 
 /// The default harness directory, relative to the Land root, mirrored from
 /// Rest's `Test::Stage::Harness::Source`.
 const DEFAULT_HARNESS_REL:&str = "Sky/Source/Workbench/TestHarness";
+
+/// The harness files Rest stages, mirrored from Rest's
+/// `Test::Stage::Harness::Files`. Only these files are hashed into the test
+/// identity; a README or self-test in the harness directory is not staged and
+/// does not invalidate a build.
+pub(crate) const HARNESS_FILES:&[&str] = &[
+	"harness.html",
+	"runner.js",
+	"bridge.js",
+	"assert.js",
+	"vendor/mocha.js",
+	"vendor/mocha.css",
+	"vendor/sinon-esm.js",
+	"vendor/sinon-test-es.js",
+	"vendor/xterm.mjs",
+	"vendor/iconv-lite-umd.js",
+	"vendor/jschardet.min.js",
+];
 
 /// The identity of a product (test-disabled) build.
 pub(crate) const PRODUCT_IDENTITY:&str = "product";
@@ -89,8 +123,11 @@ impl Contract {
 				};
 
 				let Canonical = format!(
-					"enabled\nroots={}\nharness={Harness}\n",
-					Test.Roots.join(",")
+					"enabled\nroots={}\nharness={Harness}\nharness-digest={}\n\
+					 deps={}\n",
+					Test.Roots.join(","),
+					Harness_Digest(&Test.Harness),
+					Dependency_Digest()
 				);
 
 				format!(
@@ -123,6 +160,18 @@ pub(crate) fn Read(Env:&BTreeMap<String, String>) -> Result<Contract, String> {
 		.map(|Value| Value.trim().to_ascii_lowercase())
 		.unwrap_or_default();
 
+	if !ENABLED {
+		if matches!(Mode.as_str(), "1" | "on" | "true" | "yes") {
+			return Err(String::from(
+				"LandTestMode: this Maintain binary was built without the \
+				 TestStage feature; rebuild Maintain with `cargo build -p \
+				 Maintain --features TestStage` for a test build",
+			));
+		}
+
+		return Ok(Contract::Disabled);
+	}
+
 	if !matches!(Mode.as_str(), "1" | "on" | "true" | "yes") {
 		return Ok(Contract::Disabled);
 	}
@@ -137,17 +186,26 @@ pub(crate) fn Read(Env:&BTreeMap<String, String>) -> Result<Contract, String> {
 
 	let mut Roots:Vec<String> = Vec::new();
 
-	for Each in Selected.split(',') {
-		let Root = Each.trim().trim_end_matches('/');
+	let Lower = Selected.to_ascii_lowercase();
 
-		if Root.is_empty() {
-			continue;
-		}
+	if Lower == "all" || Lower == "unit" {
+		// The canonical full-suite selector: Rest expands it over every
+		// upstream test directory. Keep the normalized spelling so the
+		// identity and the published `LandTestRoots` are stable.
+		Roots.push(String::from("all"));
+	} else {
+		for Each in Selected.split(',') {
+			let Root = Each.trim().trim_end_matches('/');
 
-		Validate_Root(Root)?;
+			if Root.is_empty() {
+				continue;
+			}
 
-		if !Roots.iter().any(|Seen| Seen == Root) {
-			Roots.push(Root.to_string());
+			Validate_Root(Root)?;
+
+			if !Roots.iter().any(|Seen| Seen == Root) {
+				Roots.push(Root.to_string());
+			}
 		}
 	}
 
@@ -305,7 +363,56 @@ fn Default_Harness_Path() -> String {
 	}
 }
 
-#[cfg(test)]
+/// Content digest of the staged harness assets under `Harness`: SHA-256 over
+/// each `HARNESS_FILES` entry's bytes (a missing file contributes `missing`),
+/// so editing a runner/bridge/vendor asset changes the test identity and
+/// invalidates the Rest tree marker, frontend and bundle caches.
+fn Harness_Digest(Harness:&str) -> String {
+	let Root = std::path::Path::new(Harness);
+
+	let mut Material:Vec<u8> = Vec::new();
+
+	Material.extend_from_slice(b"land-test-harness/1\0");
+
+	for Name in HARNESS_FILES {
+		Material.extend_from_slice(Name.as_bytes());
+
+		Material.push(0);
+
+		match std::fs::read(Root.join(Name)) {
+			Ok(Bytes) => {
+				Material.extend_from_slice(
+					Hosted::Digest::Bytes::Fn(&Bytes).as_bytes(),
+				);
+			},
+
+			Err(_) => {
+				Material.extend_from_slice(b"missing");
+			},
+		}
+
+		Material.push(b'\n');
+	}
+
+	Hosted::Digest::Bytes::Fn(&Material)
+}
+
+/// SHA-256 of the workspace lockfile: the pnpm store copies of the test-only
+/// packages are chosen from it, so a changed pin (for example a new
+/// `@vscode/diff` or `jschardet` version) must invalidate a test-staged Rest
+/// tree even when no Rest or harness source changed.
+fn Dependency_Digest() -> String {
+	let At = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
+		.join("../../pnpm-lock.yaml");
+
+	match std::fs::read(&At) {
+		Ok(Bytes) => Hosted::Digest::Bytes::Fn(&Bytes),
+
+		Err(_) => String::from("missing"),
+	}
+}
+
+#[cfg(all(test, feature = "TestStage"))]
 mod Tests {
 	use super::*;
 
@@ -520,5 +627,105 @@ mod Tests {
 				"{Root}"
 			);
 		}
+	}
+
+	#[test]
+	fn Full_Suite_Selector_Normalizes_Like_Rest() {
+		for Value in ["all", " ALL ", "unit", "Unit"] {
+			let Axis =
+				Read(&Env(&[("LandTestMode", "1"), ("LandTestRoots", Value)]))
+					.expect("full selector is accepted");
+
+			let Contract::Enabled(Selected) = &Axis else {
+				panic!("expected enabled for {Value}");
+			};
+
+			assert_eq!(vec!["all".to_string()], Selected.Roots, "{Value}");
+		}
+
+		let Full =
+			Read(&Env(&[("LandTestMode", "1"), ("LandTestRoots", "all")]))
+				.expect("all");
+
+		let Unit =
+			Read(&Env(&[("LandTestMode", "1"), ("LandTestRoots", "unit")]))
+				.expect("unit");
+
+		assert_eq!(Full.Identity(), Unit.Identity());
+
+		let Default = Read(&Env(&[("LandTestMode", "1")])).expect("default");
+
+		assert_ne!(
+			Default.Identity(),
+			Full.Identity(),
+			"the full-suite selector must not share the default batch identity"
+		);
+
+		let mut Environment = HashMap::new();
+
+		Apply(&Full, &mut Environment);
+
+		assert_eq!(
+			Some("all"),
+			Environment.get("LandTestRoots").map(String::as_str)
+		);
+	}
+
+	#[test]
+	fn Harness_Content_Changes_Alter_Identity() {
+		let Unique = format!(
+			"land-test-build-harness-{}-{}",
+			std::process::id(),
+			std::time::SystemTime::now()
+				.duration_since(std::time::UNIX_EPOCH)
+				.map(|Each| Each.as_nanos())
+				.unwrap_or(0)
+		);
+
+		let Directory = std::env::temp_dir().join(Unique);
+
+		std::fs::create_dir_all(Directory.join("vendor"))
+			.expect("temp harness dir");
+
+		std::fs::write(Directory.join("runner.js"), "export const v = 1;\n")
+			.expect("runner");
+
+		let Harness = Hosted::Path::Slash::Fn(&Directory.to_string_lossy());
+
+		let Axis = Read(&Env(&[
+			("LandTestMode", "1"),
+			("LandTestHarness", Harness.as_str()),
+		]))
+		.expect("enabled");
+
+		let Before = Axis.Identity();
+
+		assert!(Before.starts_with("test-"));
+
+		// A non-staged file in the harness directory does not alter identity.
+		std::fs::write(Directory.join("README.md"), "notes\n").expect("readme");
+
+		assert_eq!(Before, Axis.Identity());
+
+		// Editing a staged asset does.
+		std::fs::write(Directory.join("runner.js"), "export const v = 2;\n")
+			.expect("runner v2");
+
+		let After = Axis.Identity();
+
+		assert_ne!(Before, After, "harness content must key the test identity");
+
+		// A vendor asset counts too.
+		std::fs::write(Directory.join("vendor/mocha.js"), "// mocha\n")
+			.expect("vendor");
+
+		assert_ne!(After, Axis.Identity());
+
+		let _ = std::fs::remove_dir_all(&Directory);
+	}
+
+	#[test]
+	fn Test_Axis_Is_Compile_Time_Gated() {
+		assert!(ENABLED, "these tests only run with --features TestStage");
 	}
 }

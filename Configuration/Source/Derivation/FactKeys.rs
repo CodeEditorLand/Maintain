@@ -66,20 +66,28 @@ impl DerivationDomain for Domain {
 	const VERSION:&'static str = crate::Derive::FactKeys::Constants::Version;
 
 	fn Fingerprint(Input:&Self::Input) -> Result<Fingerprint, Error> {
-		let mut Fp = Fingerprint::New();
+		use Hosted::Derivation::Incremental::Part;
 
-		Fp.Text(Self::ID);
-		Fp.Text(Self::VERSION);
-		Fp.Path(
-			&Input.Root.join(crate::Derive::FactKeys::Constants::ProtocolFact),
-		)?;
-		Fp.Path(
-			&Input
-				.Root
-				.join(crate::Derive::FactKeys::Constants::LanguageRouteSource),
-		)?;
+		let Parts =
+			[
+				Part::Text(Self::ID),
+				Part::Text(Self::VERSION),
+				Part::Bare(
+					Input
+						.Root
+						.join(crate::Derive::FactKeys::Constants::ProtocolFact),
+				),
+				Part::Bare(Input.Root.join(
+					crate::Derive::FactKeys::Constants::LanguageRouteSource,
+				)),
+			];
 
-		Ok(Fp)
+		Hosted::Derivation::Incremental::Fingerprint_Of(
+			Self::ID,
+			Self::VERSION,
+			&Input.Root.to_string_lossy(),
+			&Parts,
+		)
 	}
 
 	fn Derive(

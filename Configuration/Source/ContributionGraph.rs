@@ -15,6 +15,13 @@
 //! - `Compute`: pure join/reachability/orphan computation over the typed rows.
 //! - `Render`: deterministic Rust and TypeScript typed projections plus a
 //!   structured report and certificate.
+//! - `DCE`: the derived liveness plan Rest compiles in as the generated
+//!   `Element/Rest/Configuration/Generated/ContributionLiveness.rs` table; the
+//!   graph-provable keep rules (`required-entry`,
+//!   `imported-by-workbench-module`, `reachable`, `no-fact-reference`,
+//!   `extension-contributed`) classify every High workbench-module prune
+//!   candidate, and Rest's opt-in `Disable::Liveness` guard decides over the
+//!   compiled module graph.
 //! - `Derive::Domain`: the `Hosted::Derivation::Domain` adapter
 //!   (`Maintain.ContributionGraph`, version `contribution-graph/1`), callable
 //!   through `Hosted::Derivation::Machine::{Derive,Emit}`.
@@ -34,6 +41,8 @@
 //! shared derivation machine.
 
 pub mod Compute;
+
+pub mod DCE;
 
 pub mod Derive;
 

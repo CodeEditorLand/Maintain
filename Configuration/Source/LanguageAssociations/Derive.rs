@@ -56,17 +56,21 @@ impl DerivationDomain for Domain {
 	const VERSION:&'static str = "language-associations/1";
 
 	fn Fingerprint(Input:&Self::Input) -> Result<Fingerprint, Error> {
-		let mut Out = Fingerprint::New();
+		use Hosted::Derivation::Incremental::Part;
 
-		Out.Text(Self::ID);
+		let Parts = [
+			Part::Text(Self::ID),
+			Part::Text(Self::VERSION),
+			Part::Bare(Input.Root.join(Facts::Contribution_Path)),
+			Part::Bare(Input.Root.join(Facts::Supplemental_Path)),
+		];
 
-		Out.Text(Self::VERSION);
-
-		Out.Path(&Input.Root.join(Facts::Contribution_Path))?;
-
-		Out.Path(&Input.Root.join(Facts::Supplemental_Path))?;
-
-		Ok(Out)
+		Hosted::Derivation::Incremental::Fingerprint_Of(
+			Self::ID,
+			Self::VERSION,
+			&Input.Root.to_string_lossy(),
+			&Parts,
+		)
 	}
 
 	fn Derive(

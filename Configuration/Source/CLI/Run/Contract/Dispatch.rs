@@ -286,6 +286,10 @@ pub fn Fn(Verb:Option<Enum>) -> Type<()> {
 			LanguageAssociations::Fn(Check)
 		},
 
+		Some(Enum::AssetTables { Check }) => AssetTables::Fn(Check),
+
+		Some(Enum::CommandWire { Check }) => CommandWire::Fn(Check),
+
 		Some(Enum::Facts { Check }) => Facts::Fn(Check),
 
 		Some(Enum::ContributionGraph { Operation }) => {
@@ -367,7 +371,9 @@ use crate::{
 	CLI::{
 		Run::{
 			Generate::{
+				AssetTables,
 				Codegen,
+				CommandWire,
 				ContributionGraph,
 				Derivations,
 				Derive,

@@ -48,42 +48,43 @@ pub use crate::ServiceGraph::Derive::Input;
 pub struct Domain;
 
 fn Fingerprint_File(
-	Fp:&mut Fingerprint,
+	Parts:&mut Vec<Hosted::Derivation::Incremental::Part>,
 	Root:&Path,
 	Path:&Path,
-) -> Result<(), Error> {
+) {
 	let Relative = Path
 		.strip_prefix(Root)
 		.map(|Each| Each.to_string_lossy().into_owned())
 		.unwrap_or_else(|_| Path.to_string_lossy().into_owned());
 
-	Fp.Text(&Relative);
-	Fp.Path(Path)?;
-
-	Ok(())
+	Parts.push(Hosted::Derivation::Incremental::Part::Labeled(
+		Relative,
+		Path.to_path_buf(),
+	));
 }
 
 fn Fingerprint_Path(
-	Fp:&mut Fingerprint,
+	Parts:&mut Vec<Hosted::Derivation::Incremental::Part>,
 	Root:&Path,
 	Path:&Path,
-) -> Result<(), Error> {
+) {
+	use Hosted::Derivation::Incremental::Part;
+
 	if Path.is_file() {
-		return Fingerprint_File(Fp, Root, Path);
+		return Fingerprint_File(Parts, Root, Path);
 	}
 
 	if !Path.is_dir() {
-		Fp.Text("missing");
-		Fp.Text(&Path.to_string_lossy());
+		Parts.push(Part::Text("missing"));
 
-		return Ok(());
+		Parts.push(Part::Text(&Path.to_string_lossy()));
+
+		return;
 	}
 
 	for Each in Hosted::Walk::FilesAny::Fn(Path, &[]) {
-		Fingerprint_File(Fp, Root, &Each)?;
+		Fingerprint_File(Parts, Root, &Each);
 	}
-
-	Ok(())
 }
 
 impl DerivationDomain for Domain {
@@ -96,16 +97,18 @@ impl DerivationDomain for Domain {
 	const VERSION:&'static str = "1";
 
 	fn Fingerprint(Input:&Self::Input) -> Result<Fingerprint, Error> {
+		use Hosted::Derivation::Incremental::Part;
+
 		let Root = &Input.Root;
 		let Options = &Input.Options;
 
-		let mut Fp = Fingerprint::New();
+		let mut Parts:Vec<Part> = Vec::new();
 
-		Fp.Text(Self::ID);
-		Fp.Text(Self::VERSION);
-		Fp.Text(&Root.to_string_lossy());
-		Fp.Bool(Options.Witness);
-		Fp.Bool(Options.IncludeUnknown);
+		Parts.push(Part::Text(Self::ID));
+		Parts.push(Part::Text(Self::VERSION));
+		Parts.push(Part::Text(&Root.to_string_lossy()));
+		Parts.push(Part::Bool(Options.Witness));
+		Parts.push(Part::Bool(Options.IncludeUnknown));
 
 		for Each in [
 			&Options.EditorSource,
@@ -115,28 +118,28 @@ impl DerivationDomain for Domain {
 		] {
 			match Each {
 				Some(Text) => {
-					Fp.Text("some");
-					Fp.Text(Text);
+					Parts.push(Part::Text("some"));
+					Parts.push(Part::Text(Text));
 				},
 
 				None => {
-					Fp.Text("none");
+					Parts.push(Part::Text("none"));
 				},
 			}
 		}
 
 		match &Options.ReaderDirectories {
 			Some(Directories) => {
-				Fp.Text("some");
-				Fp.Usize(Directories.len());
+				Parts.push(Part::Text("some"));
+				Parts.push(Part::Usize(Directories.len()));
 
 				for Each in Directories {
-					Fp.Text(Each);
+					Parts.push(Part::Text(Each));
 				}
 			},
 
 			None => {
-				Fp.Text("none");
+				Parts.push(Part::Text("none"));
 			},
 		}
 
@@ -147,32 +150,53 @@ impl DerivationDomain for Domain {
 			"Element/Mountain/Configuration/Source",
 			"Element/Rest/Generated/Fact",
 		] {
-			Fingerprint_Path(&mut Fp, Root, &Root.join(Relative))?;
+			Fingerprint_Path(&mut Parts, Root, &Root.join(Relative));
 		}
 
 		if let Some(Relative) = &Options.EditorSource {
-			Fingerprint_Path(&mut Fp, Root, &Root.join(Relative))?;
+			Fingerprint_Path(&mut Parts, Root, &Root.join(Relative));
 		}
 
 		if let Some(Relative) = &Options.BagDeclaration {
-			Fingerprint_Path(&mut Fp, Root, &Root.join(Relative))?;
+			Fingerprint_Path(&mut Parts, Root, &Root.join(Relative));
 		}
 
 		if let Some(Relative) = &Options.AccessorSource {
-			Fingerprint_Path(&mut Fp, Root, &Root.join(Relative))?;
+			Fingerprint_Path(&mut Parts, Root, &Root.join(Relative));
 		}
 
 		if let Some(Relative) = &Options.MountainSource {
-			Fingerprint_Path(&mut Fp, Root, &Root.join(Relative))?;
+			Fingerprint_Path(&mut Parts, Root, &Root.join(Relative));
 		}
 
 		if let Some(Directories) = &Options.ReaderDirectories {
 			for Relative in Directories {
-				Fingerprint_Path(&mut Fp, Root, &Root.join(Relative))?;
+				Fingerprint_Path(&mut Parts, Root, &Root.join(Relative));
 			}
 		}
 
-		Ok(Fp)
+		// Cache addressing distinguishes every option; the key itself is the
+		// same ordered raw-byte fingerprint as the previous `Fp.Text`/
+		// `Fp.Path`/`Fp.Bool`/`Fp.Usize` construction.
+		let Descriptor = format!(
+			"{}|witness={}|unknown={}|editor={:?}|bag={:?}|accessor={:?}|\
+			 mountain={:?}|readers={:?}",
+			Root.to_string_lossy(),
+			Options.Witness,
+			Options.IncludeUnknown,
+			Options.EditorSource,
+			Options.BagDeclaration,
+			Options.AccessorSource,
+			Options.MountainSource,
+			Options.ReaderDirectories
+		);
+
+		Hosted::Derivation::Incremental::Fingerprint_Of(
+			Self::ID,
+			Self::VERSION,
+			&Descriptor,
+			&Parts,
+		)
 	}
 
 	fn Derive(

@@ -39,13 +39,30 @@ pub(crate) fn Fn(Name:&str, Environment:&HashMap<String, String>) -> Type<()> {
 		})
 		.unwrap_or_default();
 
-	let Rest_Features =
+	let mut Rest_Features =
 		crate::Build::Resolution::Route::Output::Cargo_Features::Rest_Features(
 			&Root, &Features,
 		)
 		.map_err(|Cause| {
 			Enum::Refused(format!("Rest features for profile {Name}: {Cause}"))
 		})?;
+
+	// The Rest test stage is compile-time opt-in (`TestStage`, default off).
+	// Only an explicitly enabled test axis (which itself requires this
+	// Maintain binary to be built with `TestStage`) adds the feature to the
+	// Rest build; a product build never compiles test-stage code into Rest.
+	let Test_Enabled =
+		crate::Build::Driver::CLI::Environment::Test_Build::Read(
+			&crate::Build::Driver::CLI::Environment::Test_Build::Effective(
+				Environment,
+			),
+		)
+		.map(|Axis| Axis.Is_Enabled())
+		.unwrap_or(false);
+
+	if Test_Enabled && !Rest_Features.iter().any(|Each| Each == "TestStage") {
+		Rest_Features.push(String::from("TestStage"));
+	}
 
 	Ensure_Rest(&Root, Release, &Rest_Features, Name)?;
 

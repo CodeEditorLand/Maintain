@@ -934,13 +934,23 @@
 				"Element/Rest/Configuration/Source",
 				"Element/Common/Configuration/Source",
 				"Element/Cocoon/Source",
-				"Substrate/Hosted/Source/MIME/FromExtension.rs"
+				"Substrate/Hosted/Source/MIME/FromExtension.rs",
+				".config/land/profiles.toml",
+				".config/land/generated/pairings.toml",
+				".config/land/generated/Profile_Descriptors.rs",
+				".config/land/generated/profiles",
+				"Element/Mountain/Cargo.toml",
+				"Element/Maintain/Configuration/Source/Codegen/Output/Tier/CargoFeatures.rs",
+				"Element/Maintain/Configuration/Source/Codegen/Output/Tier/Table/Capabilities.rs"
 			],
 			"Outputs": [
 				"Element/Mountain/Configuration/Generated/Tauri/Security.rs",
+				"Element/Mountain/Configuration/Generated/Tauri/SecurityProfiles.rs",
 				"Element/Mountain/Configuration/Generated/Tauri/Manifest.json",
 				"Element/Mountain/Configuration/Generated/Tauri/Certificate.json",
+				"Element/Mountain/Configuration/Generated/Tauri/Profiles",
 				"Element/Mountain/permissions/default.toml",
+				"Element/Mountain/permissions/profiles",
 				"Element/Mountain/capabilities"
 			],
 			"Regen": "cargo run -q -p Maintain -- Tools TauriSurface Generate",
@@ -1010,6 +1020,7 @@
 				"Element/Maintain/Configuration/Generated/ContributionGraph.rs",
 				"Element/Maintain/Configuration/Generated/ContributionGraph.ts",
 				"Element/Maintain/Configuration/Generated/ContributionGraphLiveness.ts",
+				"Element/Rest/Configuration/Generated/ContributionLiveness.rs",
 				".config/land/generated/contribution-graph/Report.json",
 				".config/land/generated/contribution-graph/Certificate.json"
 			],
@@ -1170,6 +1181,64 @@
 			"Policy": "CheckedIn"
 		},
 		{
+			"ID": "Maintain.AssetTables",
+			"Domain": "Maintain",
+			"Producer": "Maintain AssetTables",
+			"Source": "Element/Maintain/Configuration/Source/AssetTables/Derive.rs",
+			"Version": "asset-tables/1",
+			"Schema": "Land.Certificate/1",
+			"Certificate": "Element/Mountain/Configuration/Generated/Asset/Tables.certificate.json",
+			"Inputs": [
+				"Substrate/Hosted/Source/MIME/FromExtension.rs",
+				"Element/Rest/Generated/Fact/contributions.json",
+				"Dependency/Microsoft/Dependency/Editor/extensions/theme-abyss/package.nls.json",
+				"Dependency/Microsoft/Dependency/Editor/extensions/theme-defaults/package.nls.json",
+				"Dependency/Microsoft/Dependency/Editor/extensions/theme-kimbie-dark/package.nls.json",
+				"Dependency/Microsoft/Dependency/Editor/extensions/theme-modern-icons/package.nls.json",
+				"Dependency/Microsoft/Dependency/Editor/extensions/theme-monokai-dimmed/package.nls.json",
+				"Dependency/Microsoft/Dependency/Editor/extensions/theme-monokai/package.nls.json",
+				"Dependency/Microsoft/Dependency/Editor/extensions/theme-quietlight/package.nls.json",
+				"Dependency/Microsoft/Dependency/Editor/extensions/theme-red/package.nls.json",
+				"Dependency/Microsoft/Dependency/Editor/extensions/theme-seti/package.nls.json",
+				"Dependency/Microsoft/Dependency/Editor/extensions/theme-solarized-dark/package.nls.json",
+				"Dependency/Microsoft/Dependency/Editor/extensions/theme-solarized-light/package.nls.json",
+				"Dependency/Microsoft/Dependency/Editor/extensions/theme-tomorrow-night-blue/package.nls.json"
+			],
+			"Outputs": [
+				"Element/Mountain/Configuration/Generated/Asset/Tables.rs",
+				"Element/Sky/Source/Generated/Asset/Themes.ts",
+				"Element/Mountain/Configuration/Generated/Asset/Tables.certificate.json"
+			],
+			"Regen": "cargo run -q -p Maintain -- AssetTables",
+			"Gate": "AssetTablesGate",
+			"Policy": "CheckedIn"
+		},
+		{
+			"ID": "Maintain.CommandWire",
+			"Domain": "Maintain",
+			"Producer": "Maintain CommandWire",
+			"Source": "Element/Maintain/Configuration/Source/CommandWire/Derive.rs",
+			"Version": "command-wire/1",
+			"Schema": "Land.Certificate/1",
+			"Certificate": "Element/Mountain/Configuration/Generated/IPC/CommandWire.certificate.json",
+			"Inputs": [
+				"Element/Common/Configuration/Source/Workbench/IPC/Channel.rs",
+				"Element/Common/Configuration/Source/Workbench/IPC/Channel/Priority/Priority.rs",
+				"Element/Mountain/Configuration/Source/IPC/ReactorCommands/Command.rs",
+				"Element/Mountain/Configuration/Source/IPC/ReactorCommands/Descriptor/Rows.rs",
+				"Element/Mountain/Configuration/Source/IPC/ReactorDomainCommands/Command.rs",
+				"Element/Mountain/Configuration/Source/IPC/ReactorDomainCommands/Descriptor/Rows.rs",
+				"Substrate/Store/Source/Foundation/Vocabulary.rs"
+			],
+			"Outputs": [
+				"Element/Mountain/Configuration/Generated/IPC/CommandWire.rs",
+				"Element/Mountain/Configuration/Generated/IPC/CommandWire.certificate.json"
+			],
+			"Regen": "cargo run -q -p Maintain -- CommandWire",
+			"Gate": "CommandWireCheck",
+			"Policy": "CheckedIn"
+		},
+		{
 			"ID": "Maintain.ReactorDescriptors",
 			"Domain": "Maintain",
 			"Producer": "Maintain ReactorDescriptors",
@@ -1188,6 +1257,38 @@
 			"Regen": "cargo run -q -p Maintain -- Gate",
 			"Gate": "ReactorDescriptorsCheck",
 			"Policy": "DirectiveOnly"
+		},
+		{
+			"ID": "Maintain.TestBuildContract",
+			"Domain": "Maintain",
+			"Producer": "Maintain TestBuildContract",
+			"Source": "Element/Maintain/Configuration/Source/Derivation/TestBuild.rs",
+			"Version": "test-build-contract/1",
+			"Schema": "Land.Certificate/1",
+			"Certificate": "",
+			"Inputs": [
+				"Element/Rest/Configuration/Source/Test/Stage/Harness.rs",
+				"Element/Rest/Configuration/Source/Test/Gate/Roots.rs",
+				"Element/Maintain/Configuration/Source/Build/Driver/CLI/Environment/Test_Build.rs",
+				"package.json",
+				"Element/Rest/Test/Upstream/Applicability/land.json",
+				"Element/Sky/Source/Workbench/TestHarness",
+				"Element/Rest/Test/Upstream/Run.mjs",
+				"Element/Rest/Test/Upstream/Build.ps1",
+				"Element/Rest/Test/Upstream/ElectronOracle.mjs",
+				"Element/Mountain/Test/Run.ps1",
+				"Element/Mountain/Test/App/TauriIpcTransport.test.mjs",
+				"Element/Rest/Configuration/Test/Program.json",
+				"Element/Rest/Configuration/Source/Test/Build/Program.rs",
+				"Element/Mountain/Configuration/Test/Program.json",
+				"Element/Cocoon/Configuration/Test/Program.json"
+			],
+			"Outputs": [
+				"Target/land-test/TestBuildContract.certificate.json"
+			],
+			"Regen": "cargo run -q -p Maintain -- Derivations Emit --Only Maintain.TestBuildContract",
+			"Gate": "TestBuildContractCheck",
+			"Policy": "BuildOnly"
 		}
 	],
 	"Findings": [

@@ -111,11 +111,76 @@ pub(crate) fn Fn(
 		"bundle": { "resources": serde_json::Value::Object(Resources) },
 	});
 
+	Apply_Profile_Capability(&Cwd, Environment, &mut Config)?;
+
 	Blank_Before_Build(&mut Config);
 
 	Apply_Icons(&mut Config, Icons);
 
 	Ok(Config.to_string())
+}
+
+/// Opt-in per-profile Tauri capability selection.
+///
+/// When `LAND_TAURI_PROFILE_ACL=1` is set for the build, inline the active
+/// profile's capability (derived fresh from the canonical profile/feature,
+/// handler, descriptor and CSP sources through
+/// `Tools::TauriSurface::ProfileProjectionFor`) into
+/// `app.security.capabilities`. Tauri then resolves only that capability for
+/// the build instead of every file in `capabilities/`, so the embedded ACL
+/// grants only the commands active under this profile's features.
+///
+/// Off by default: without the opt-in flag the override does not touch
+/// `app.security.capabilities` and builds keep the aggregate
+/// `capabilities/default.json` grant. When the flag is set, a missing profile
+/// name or a projection failure refuses the build rather than silently
+/// falling back to the aggregate grant.
+fn Apply_Profile_Capability(
+	Cwd:&std::path::Path,
+	Environment:&HashMap<String, String>,
+	Config:&mut serde_json::Value,
+) -> Result<(), String> {
+	let Flag = |Value:&str| matches!(Value, "1" | "true" | "TRUE" | "True");
+
+	let Opt_In = Environment
+		.get(crate::Tools::TauriSurface::PROFILE_ACL_ENV)
+		.map(|Value| Flag(Value.as_str()))
+		.unwrap_or(false)
+		|| std::env::var(crate::Tools::TauriSurface::PROFILE_ACL_ENV)
+			.map(|Value| Flag(Value.as_str()))
+			.unwrap_or(false);
+
+	if !Opt_In {
+		return Ok(());
+	}
+
+	let Profile = Environment
+		.get("LandBundleProfile")
+		.cloned()
+		.or_else(|| std::env::var("LandBundleProfile").ok())
+		.ok_or_else(|| {
+			format!(
+				"TauriConfigOverride: {} requires LandBundleProfile in the build environment",
+				crate::Tools::TauriSurface::PROFILE_ACL_ENV
+			)
+		})?;
+
+	let Projection =
+		crate::Tools::TauriSurface::ProfileProjectionFor(Cwd, &Profile)
+			.map_err(|Cause| format!("TauriConfigOverride: {Cause}"))?;
+
+	let mut Capability:serde_json::Value =
+		serde_json::from_str(&Projection.CapabilityJson).map_err(|Cause| {
+			format!("TauriConfigOverride: profile capability: {Cause}")
+		})?;
+
+	if let Some(Object) = Capability.as_object_mut() {
+		Object.remove("$schema");
+	}
+
+	Config["app"]["security"]["capabilities"] = serde_json::json!([Capability]);
+
+	Ok(())
 }
 
 /// Blank Tauri's `beforeBuildCommand` hook.

@@ -14,6 +14,7 @@
 
 use super::{
 	Compute,
+	DCE,
 	Facts::{
 		ContributionFact,
 		InputFacts,
@@ -25,7 +26,7 @@ use super::{
 		SourceWorkbenchModule,
 	},
 	Liveness::{self, ProfileRow},
-	Model::Graph,
+	Model::{Graph, ModuleNode, PruneCandidate},
 };
 
 fn Profile(
@@ -368,4 +369,152 @@ fn compact_liveness_projection_is_small_and_profile_only() {
 	assert!(Full.contains("export const MODULES"));
 
 	assert!(Full.len() > Compact.len());
+}
+
+fn Candidate(Kind:&str, ID:&str, Confidence:&str) -> PruneCandidate {
+	PruneCandidate {
+		Kind:String::from(Kind),
+		ID:String::from(ID),
+		Reason:String::from("test"),
+		Confidence:String::from(Confidence),
+	}
+}
+
+#[test]
+fn dce_plan_keeps_graph_provable_modules_and_marks_only_unreachable_candidates()
+{
+	let Graph = Graph {
+		Digest:String::from("graph-digest"),
+		PruneCandidates:vec![
+			Candidate("WorkbenchModule", "vs/dead/orphan.ts", "High"),
+			Candidate("WorkbenchModule", "vs/dead/other.tsx", "High"),
+			Candidate(
+				"WorkbenchModule",
+				"vs/workbench/workbench.desktop.main.ts",
+				"High",
+			),
+			Candidate("WorkbenchModule", "extensions/foo/bar.ts", "High"),
+			Candidate("WorkbenchModule", "vs/workbench/imported.ts", "High"),
+			Candidate("WorkbenchModule", "vs/workbench/live.ts", "High"),
+			Candidate("Command", "dead.cmd", "Review"),
+		],
+		WorkbenchModules:vec![
+			ModuleNode {
+				Module:String::from("vs/workbench/imported.ts"),
+				ReachableIn:vec![String::from("common")],
+				ImportedBy:vec![String::from(
+					"vs/workbench/workbench.desktop.main.ts",
+				)],
+				FactRefs:2,
+				LiveProfiles:1,
+				Orphan:false,
+			},
+			ModuleNode {
+				Module:String::from("vs/workbench/live.ts"),
+				ReachableIn:vec![String::from("common")],
+				ImportedBy:Vec::new(),
+				FactRefs:1,
+				LiveProfiles:1,
+				Orphan:false,
+			},
+		],
+		..Default::default()
+	};
+
+	let Plan = DCE::Plan::Fn(&Graph);
+
+	assert_eq!(Plan.Rows.len(), 6, "Review candidates are not module rows");
+
+	assert_eq!(Plan.Candidates, 2);
+
+	assert_eq!(Plan.Kept, 4);
+
+	assert_eq!(Plan.GraphDigest, "graph-digest");
+
+	let Row = |ID:&str| {
+		Plan.Rows
+			.iter()
+			.find(|Each| Each.Module == ID)
+			.unwrap_or_else(|| panic!("missing row {ID}"))
+	};
+
+	assert_eq!(Row("vs/dead/orphan.ts").Compiled, "vs/dead/orphan.js");
+
+	assert_eq!(Row("vs/dead/orphan.ts").Disposition, "Candidate");
+
+	assert_eq!(Row("vs/dead/orphan.ts").Reason, "graph-unreachable");
+
+	assert_eq!(Row("vs/dead/other.tsx").Compiled, "vs/dead/other.js");
+
+	assert_eq!(
+		Row("vs/workbench/workbench.desktop.main.ts").Reason,
+		"required-entry"
+	);
+
+	assert_eq!(Row("extensions/foo/bar.ts").Reason, "extension-contributed");
+
+	assert_eq!(
+		Row("vs/workbench/imported.ts").Reason,
+		"imported-by-workbench-module"
+	);
+
+	assert_eq!(Row("vs/workbench/live.ts").Reason, "reachable");
+
+	assert!(DCE::Plan::Validate(&Plan).is_ok());
+
+	let Again = DCE::Plan::Fn(&Graph);
+
+	assert_eq!(Again, Plan, "the plan is deterministic");
+
+	let Rendered = DCE::Render::Rust(&Plan);
+
+	assert!(
+		Rendered
+			.contains("pub const SCHEMA:&str = \"Land.ContributionDCE/1\";")
+	);
+
+	assert!(
+		Rendered.contains(&format!(
+			"pub const PLAN_DIGEST:&str = {:?};",
+			Plan.Digest
+		))
+	);
+
+	assert!(Rendered.contains("pub const ROWS:&[Row] = &["));
+
+	assert!(Rendered.contains("\"vs/dead/orphan.js\""));
+
+	assert_eq!(Rendered.matches("\tRow { Module:").count(), 6);
+
+	assert_eq!(Rendered.matches("\t\"vs/dead/").count(), 2);
+}
+
+#[test]
+fn dce_plan_rejects_tampered_rows() {
+	let Graph = Graph {
+		PruneCandidates:vec![Candidate(
+			"WorkbenchModule",
+			"vs/dead/orphan.ts",
+			"High",
+		)],
+		..Default::default()
+	};
+
+	let Plan = DCE::Plan::Fn(&Graph);
+
+	assert!(DCE::Plan::Validate(&Plan).is_ok());
+
+	let mut Tampered = Plan.clone();
+
+	Tampered.Rows[0].Compiled = String::from("vs/dead/orphan.txt");
+
+	assert!(DCE::Plan::Validate(&Tampered).is_err());
+
+	let mut Reordered = Plan.clone();
+
+	Reordered.Rows.push(Reordered.Rows[0].clone());
+
+	Reordered.Candidates = 2;
+
+	assert!(DCE::Plan::Validate(&Reordered).is_err());
 }

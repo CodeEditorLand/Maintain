@@ -111,8 +111,11 @@ fn Catalog_Registers_All_Domains_And_Is_Valid() {
 			"Maintain.ContributionGraph",
 			"Maintain.Conformance",
 			"Maintain.LanguageAssociations",
+			"Maintain.AssetTables",
 			"Maintain.Codegen.DTO",
 			"Maintain.ReactorDescriptors",
+			"Maintain.CommandWire",
+			"Maintain.TestBuildContract",
 		]
 	);
 
@@ -369,7 +372,7 @@ fn ServiceGraph_Persistent_Cache_Roundtrips_Typed_Output() {
 fn Catalog_Rows_Expose_Emit_Check_And_Find() {
 	let Ids = Catalog::Ids();
 
-	assert_eq!(Ids.len(), 15);
+	assert_eq!(Ids.len(), 18);
 
 	for Id in &Ids {
 		let Entry = Catalog::Find(Id).unwrap_or_else(|| panic!("missing {Id}"));
@@ -1145,4 +1148,75 @@ fn Reactor_Descriptors_Derive_Canonical_Metadata_And_All_Checks_Pass() {
 	assert_eq!(Cached.Cache, Cache::Memory);
 	assert_eq!(Cached.Key, First.Key);
 	assert_eq!(Cached.Certificate, First.Certificate);
+}
+
+// --- Incremental fingerprint/digest acceleration parity (no env mutation;
+// cache stays opt-in) ---
+
+#[test]
+fn FactKeys_Fingerprint_Equals_Manual_Raw_Concatenation() {
+	use Hosted::Derivation::Domain as DerivationDomain;
+
+	let Root = root();
+
+	let Input = FactKeys::Input { Root:Root.clone() };
+
+	let Fp = <FactKeys::Domain as DerivationDomain>::Fingerprint(&Input)
+		.expect("fact-keys fingerprint");
+
+	let Protocol = std::fs::read(
+		Root.join(LibraryMaintain::Derive::FactKeys::Constants::ProtocolFact),
+	)
+	.expect("protocol fact");
+
+	let Route = std::fs::read(Root.join(
+		LibraryMaintain::Derive::FactKeys::Constants::LanguageRouteSource,
+	))
+	.expect("language route source");
+
+	let mut Expected = Hosted::Derivation::Fingerprint::New();
+
+	Expected.Text(<FactKeys::Domain as DerivationDomain>::ID);
+	Expected.Text(<FactKeys::Domain as DerivationDomain>::VERSION);
+	Expected.Bytes(&Protocol);
+	Expected.Bytes(&Route);
+
+	// Called directly (outside a Machine fingerprint scope) the domain helper
+	// always returns the raw bytes, whether or not the opt-in cache is on.
+	assert_eq!(Fp.As_Bytes(), Expected.As_Bytes());
+
+	let Machine = Machine::New();
+
+	let Key =
+		Machine.Key_Of::<FactKeys::Domain>(&Input).expect("fact-keys key");
+
+	assert_eq!(
+		Key,
+		Hosted::Derivation::Key::Of(&[
+			Hosted::Derivation::MachineVersion.as_bytes(),
+			<FactKeys::Domain as DerivationDomain>::ID.as_bytes(),
+			<FactKeys::Domain as DerivationDomain>::VERSION.as_bytes(),
+			Expected.As_Bytes(),
+		])
+	);
+}
+
+#[test]
+fn KnowledgeDce_Digests_Only_Equals_Full_Ingest() {
+	let Root = root();
+
+	let Full =
+		LibraryMaintain::KnowledgeDce::Ingest::Fn(&Root).expect("full ingest");
+
+	let Only = LibraryMaintain::KnowledgeDce::Ingest::Digests_Only(&Root)
+		.expect("digest-only ingest");
+
+	assert_eq!(Only, Full.Digests);
+
+	assert_eq!(
+		LibraryMaintain::KnowledgeDce::Contract::Fingerprint_Of(&Only)
+			.As_Bytes(),
+		LibraryMaintain::KnowledgeDce::Contract::Fingerprint_Of(&Full.Digests)
+			.As_Bytes()
+	);
 }
