@@ -479,7 +479,7 @@ fn generated_descriptors_parse_into_96_entries_with_expected_fields() {
 	);
 	assert_eq!(
 		Production.Features,
-		vec!["RouteWindow", "RouteIPC", "RouteCocoon"]
+		vec!["FeatureCore"]
 	);
 	assert_eq!(Production.DevLog, Some(false));
 
@@ -493,7 +493,7 @@ fn generated_descriptors_parse_into_96_entries_with_expected_fields() {
 	assert_eq!(Reactor.Icon.as_deref(), Some("reactor"));
 	assert_eq!(
 		Reactor.Features,
-		vec!["ReactorBackend", "RouteWindow", "RouteIPC", "RouteCocoon"]
+		vec!["FeatureCore", "ReactorBackend"]
 	);
 
 	let Rest_Reactor = Entries
@@ -505,7 +505,7 @@ fn generated_descriptors_parse_into_96_entries_with_expected_fields() {
 	assert_eq!(Rest_Reactor.Reactor, Some(true));
 	assert_eq!(
 		Rest_Reactor.Features,
-		vec!["ReactorBackend", "RouteCocoon", "RestReactorBuild", "DevLog",]
+		vec!["FeatureCore", "ReactorBackend", "RestReactorBuild", "DevLog",]
 	);
 	assert_eq!(Rest_Reactor.Route_Features, vec!["RouteCocoon"]);
 
@@ -516,7 +516,7 @@ fn generated_descriptors_parse_into_96_entries_with_expected_fields() {
 
 	assert_eq!(Electron.Shell.as_deref(), Some("Electron"));
 	assert_eq!(Electron.Variant.as_deref(), Some("Electron"));
-	assert_eq!(Electron.Features, vec!["DevLog"]);
+	assert_eq!(Electron.Features, vec!["FeatureCore", "DevLog"]);
 	assert!(
 		!Electron.Features.iter().any(|Each| Each == "RestReactorBuild"),
 		"Electron profiles build the Tauri pipeline and never select the Rest-only gate"
@@ -1404,4 +1404,496 @@ fn fcd_scan_reports_no_legacy_reference_in_the_authored_tree() {
 	let Found = Check::Shared_Framework::Fcd_Hits(&Root());
 
 	assert!(Found.is_empty(), ".fcd reintroduced:\n{}", Found.join("\n"));
+}
+
+// ---------------------------------------------------------------------------
+// Acronym naming ratchet (IDEA-NAM-01)
+// ---------------------------------------------------------------------------
+
+fn Scratch(Prefix:&str) -> std::path::PathBuf {
+	let Path = std::env::temp_dir().join(format!(
+		"land-validate-{Prefix}-{}-{}",
+		std::process::id(),
+		std::time::SystemTime::now()
+			.duration_since(std::time::UNIX_EPOCH)
+			.map(|Each| Each.as_nanos())
+			.unwrap_or(0)
+	));
+
+	let _ = std::fs::remove_dir_all(&Path);
+
+	Path
+}
+
+fn Write_Fixture(Root:&std::path::Path, Relative:&str, Content:&str) {
+	let Path = Root.join(Relative);
+
+	std::fs::create_dir_all(Path.parent().expect("parent")).expect("mkdir");
+
+	std::fs::write(&Path, Content).expect("write fixture");
+}
+
+#[test]
+fn acronym_naming_normalizes_boundary_words_and_preserves_canonical_ones() {
+	use Check::Acronym_Naming::{Find_Improper, Normalize};
+
+	assert_eq!(Find_Improper("ParseJson"), Some(("Json", "JSON")));
+	assert_eq!(Normalize("ParseJson"), "ParseJSON");
+	assert_eq!(Find_Improper("GRPCEndpoint"), Some(("GRPC", "gRPC")));
+	assert_eq!(Normalize("GRPCEndpoint"), "gRPCEndpoint");
+	assert_eq!(Find_Improper("UserId"), Some(("Id", "ID")));
+	assert_eq!(Normalize("UserId"), "UserID");
+	assert_eq!(Normalize("UserIds"), "UserIDs");
+	assert_eq!(Find_Improper("ReactorScmReplay"), Some(("Scm", "SCM")));
+	assert_eq!(Normalize("ReactorScmReplay"), "ReactorSCMReplay");
+	assert_eq!(Normalize("TauriProfileAcl"), "TauriProfileACL");
+	assert_eq!(Normalize("JsoncValue"), "JSONCValue");
+	assert_eq!(Normalize("GraphQlQuery"), "GraphQLQuery");
+	assert_eq!(Normalize("GraphQLQuery"), "GraphQLQuery");
+
+	for Canonical in [
+		"Identity",
+		"JSONResponse",
+		"UserID",
+		"IDs",
+		"URLs",
+		"DTOs",
+		"Rest",
+		"Tauri",
+		"Vine",
+		"Sky",
+		"Wind",
+		"OTelExporter",
+		"gRPCChannel",
+		"VSCodeAPI",
+		"WebSocketClient",
+		"OAuthToken",
+	] {
+		assert_eq!(Find_Improper(Canonical), None, "{Canonical}");
+		assert_eq!(Normalize(Canonical), Canonical, "{Canonical}");
+	}
+}
+
+#[test]
+fn acronym_naming_scan_skips_comments_strings_and_environment_names() {
+	use Check::Acronym_Naming::{Counts, Scan_Text};
+
+	let Source = r##"
+// BadJson in a line comment
+/* BadGrpc in a block comment */
+const Text:&str = "BadOtel";
+const Raw:&str = r#"BadHttp in raw string"#;
+const OTEL_EXPORTER_OTLP_ENDPOINT:&str = "x";
+const GITHUB_TOKEN:&str = "y";
+fn GoodUserID() { let _ = "BadWebsocket"; }
+fn ParseJson() { let _ = 1; }
+fn Identity() {}
+"##;
+
+	let mut Counts = Counts::default();
+
+	Scan_Text("Element/Example/Source/Library.rs", Source, &mut Counts);
+
+	let Words:Vec<&str> = Counts.Words.keys().map(String::as_str).collect();
+
+	assert!(Words.contains(&"ParseJson"), "{Words:?}");
+
+	for Skipped in [
+		"BadJson",
+		"BadGrpc",
+		"BadOtel",
+		"BadHttp",
+		"BadWebsocket",
+		"OTEL_EXPORTER_OTLP_ENDPOINT",
+		"GITHUB_TOKEN",
+		"GoodUserID",
+		"Identity",
+	] {
+		assert!(!Words.contains(&Skipped), "{Skipped} leaked into {Words:?}");
+	}
+
+	let mut Script = Counts::default();
+
+	Scan_Text(
+		"Element/Example/Source/App.ts",
+		"// BadJson\nconst Greeting = 'BadGrpc';\nconst Clean = \"BadOtel\";\nfunction ParseJson() {}\n",
+		&mut Script,
+	);
+
+	assert!(Script.Words.contains_key("ParseJson"));
+	assert!(!Script.Words.contains_key("BadJson"));
+	assert!(!Script.Words.contains_key("BadGrpc"));
+	assert!(!Script.Words.contains_key("BadOtel"));
+}
+
+#[test]
+fn acronym_naming_ratchet_reports_only_words_absent_from_the_baseline() {
+	use Check::Acronym_Naming::{Baseline_Relative, Run};
+
+	let Fixture = Scratch("acronym");
+
+	Write_Fixture(
+		&Fixture,
+		"Element/Example/Source/Library.rs",
+		"fn LegacyJson() {}\nfn NewGrpc() {}\n",
+	);
+
+	Write_Fixture(
+		&Fixture,
+		Baseline_Relative,
+		r#"{"Schema":1,"Words":["LegacyJson"]}"#,
+	);
+
+	let Options = Options::Struct {
+		Root:Some(Fixture.clone()),
+		..Options::Struct::default()
+	};
+
+	let Outcome = Run(&Options);
+
+	let Warnings:Vec<String> = Outcome
+		.Results
+		.iter()
+		.filter(|Each| Each.Level == Report::Level::Warning)
+		.map(|Each| format!("{} :: {}", Each.Check, Each.Detail))
+		.collect();
+
+	assert!(
+		Warnings.iter().any(|Each| Each.contains("NewGrpc")),
+		"{Warnings:?}"
+	);
+
+	assert!(
+		!Warnings.iter().any(|Each| Each.contains("LegacyJson")),
+		"{Warnings:?}"
+	);
+
+	assert_eq!(Outcome.Counts().Error, 0);
+
+	// --UpdateBaseline writes the current vocabulary and the next run is clean.
+	let Update = Options::Struct {
+		Root:Some(Fixture.clone()),
+		Update_Baseline:true,
+		..Options::Struct::default()
+	};
+
+	let Updated = Run(&Update);
+
+	assert_eq!(Updated.Counts().Error, 0);
+
+	let Second = Run(&Options);
+
+	assert_eq!(
+		Second.Counts().Warning,
+		0,
+		"{:?}",
+		Second.Results.iter().map(|Each| &Each.Check).collect::<Vec<_>>()
+	);
+
+	let _ = std::fs::remove_dir_all(&Fixture);
+}
+
+// ---------------------------------------------------------------------------
+// Dependency graph validator (IDEA-DEP-01)
+// ---------------------------------------------------------------------------
+
+#[test]
+fn dependency_graph_reports_unused_test_only_feature_workspace_and_legacy_debt() {
+	use Check::Dependency_Graph::{Baseline_Relative, Findings, Run, Scan};
+
+	let Fixture = Scratch("dependency-graph");
+
+	Write_Fixture(
+		&Fixture,
+		"Cargo.toml",
+		r#"[workspace]
+members = ["Crate"]
+[workspace.dependencies]
+Used = { path = "Crate" }
+UnusedNormal = { path = "Crate" }
+OptionalUsed = { path = "Crate" }
+TestOnly = { path = "Crate" }
+Leaky = { path = "Crate" }
+BadDefault = { path = "Crate" }
+UsedDev = { path = "Crate" }
+UnusedDev = { path = "Crate" }
+UsedBuild = { path = "Crate" }
+UnusedBuild = { path = "Crate" }
+BuildOnlyIncluded = { path = "Crate" }
+Unreferenced = { path = "Crate" }
+"#,
+	);
+
+	Write_Fixture(
+		&Fixture,
+		"Crate/Cargo.toml",
+		r#"[package]
+name = "Crate"
+version = "0.0.0"
+edition = "2021"
+build = "Configuration/Build.rs"
+
+[features]
+default = []
+Alpha = ["dep:OptionalUsed"]
+Broken = ["dep:Missing", "Ghost/Feat", "NoSuchFeature"]
+Dead = []
+Reach = ["Alpha"]
+
+[dependencies]
+Used = { workspace = true }
+UnusedNormal = { workspace = true }
+OptionalUsed = { workspace = true, optional = true }
+TestOnly = { workspace = true }
+Leaky = { workspace = true }
+MissingWs = { workspace = true }
+BadDefault = { workspace = true, default-features = false }
+sha2 = "0.10"
+oxc_parser = "0.1"
+
+[dev-dependencies]
+UsedDev = { workspace = true }
+UnusedDev = { workspace = true }
+
+[build-dependencies]
+UsedBuild = { workspace = true }
+UnusedBuild = { workspace = true }
+BuildOnlyIncluded = { workspace = true }
+
+[[test]]
+name = "Integration"
+path = "Test/Integration.rs"
+required-features = ["MissingReq"]
+"#,
+	);
+
+	Write_Fixture(
+		&Fixture,
+		"Crate/Configuration/Source/Library.rs",
+		r#"#[cfg(feature = "Alpha")]
+fn Use() {
+	let _ = Used::X;
+	let _ = BadDefault::Z;
+}
+"#,
+	);
+
+	Write_Fixture(
+		&Fixture,
+		"Crate/Test/Integration.rs",
+		r#"fn T() {
+	let _ = TestOnly::A;
+	let _ = Leaky::B;
+	let _ = UsedDev::C;
+}
+"#,
+	);
+
+	Write_Fixture(
+		&Fixture,
+		"Crate/Configuration/Build.rs",
+		r#"fn Main() {
+	let _ = UsedBuild::D;
+	#[path = "../Included.rs"]
+	mod Included;
+}
+"#,
+	);
+
+	Write_Fixture(
+		&Fixture,
+		"Crate/Included.rs",
+		"fn I() { let _ = BuildOnlyIncluded::E; }\n",
+	);
+
+	let Findings:Findings = Scan(&Fixture).expect("scan fixture");
+
+	assert!(Findings.Unused.iter().any(|Each| Each.contains("UnusedNormal")));
+	assert!(Findings.Unused.iter().any(|Each| Each.contains("UnusedDev")));
+	assert!(Findings.Unused.iter().any(|Each| Each.contains("UnusedBuild")));
+	assert!(!Findings.Unused.iter().any(|Each| Each.contains("UsedBuild")));
+	assert!(!Findings.Unused.iter().any(|Each| Each.contains("BuildOnlyIncluded")));
+
+	assert!(Findings.Test_Only.iter().any(|Each| Each.contains("TestOnly")));
+	assert!(Findings.Test_Only.iter().any(|Each| Each.contains("Leaky")));
+
+	assert!(Findings.Feature_Problems.iter().any(|Each| Each.contains("dep:Missing")));
+	assert!(Findings.Feature_Problems.iter().any(|Each| Each.contains("Ghost/Feat")));
+	assert!(Findings.Feature_Problems.iter().any(|Each| Each.contains("NoSuchFeature")));
+	assert!(Findings.Feature_Problems.iter().any(|Each| Each.contains("MissingReq")));
+
+	assert!(Findings.Workspace_Problems.iter().any(|Each| Each.contains("MissingWs")));
+	assert!(Findings.Workspace_Problems.iter().any(|Each| Each.contains("BadDefault")));
+
+	assert!(Findings.Dead_Features.iter().any(|Each| Each.contains("`Dead`")));
+	assert!(!Findings.Dead_Features.iter().any(|Each| Each.contains("`Alpha`")));
+
+	assert!(Findings.Unreferenced_Workspace.iter().any(|Each| Each == "Unreferenced"));
+	assert_eq!(Findings.Legacy_Direct, 2, "{:?}", Findings.Legacy_Samples);
+
+	let Options = Options::Struct {
+		Root:Some(Fixture.clone()),
+		..Options::Struct::default()
+	};
+
+	let First = Run(&Options);
+
+	assert_eq!(First.Counts().Error, 0);
+	assert!(First.Results.iter().any(|Each| Each.Check == "ratchet baseline"));
+
+	let Update = Options::Struct {
+		Root:Some(Fixture.clone()),
+		Update_Baseline:true,
+		..Options::Struct::default()
+	};
+
+	let _ = Run(&Update);
+
+	assert!(Fixture.join(Baseline_Relative).is_file());
+
+	let Second = Run(&Options);
+
+	assert_eq!(Second.Counts().Error, 0);
+	assert!(!Second.Results.iter().any(|Each| Each.Check.contains("regressed")));
+
+	let _ = std::fs::remove_dir_all(&Fixture);
+}
+
+// ---------------------------------------------------------------------------
+// Upstream test applicability overlay (IDEA-TEST-01)
+// ---------------------------------------------------------------------------
+
+#[test]
+fn test_applicability_accepts_the_authored_profile() {
+	use Check::Test_Applicability::{Profile_Relative, Validate_File};
+
+	let Summary = Validate_File(&Root().join(Profile_Relative))
+		.expect("authored applicability profile is valid");
+
+	assert!(Summary.Rules >= 8, "{Summary:?}");
+	assert!(Summary.Titles > 0, "{Summary:?}");
+	assert!(Summary.Conditional > 0, "{Summary:?}");
+}
+
+#[test]
+fn test_applicability_rejects_structural_violations() {
+	use Check::Test_Applicability::Validate_Profile;
+
+	let Valid = serde_json::json!({
+		"schema": "land.test.applicability.v1",
+		"rules": [{
+			"id": "good",
+			"module": "vs/example/test",
+			"class": "known-upstream-defect",
+			"reason": "why",
+			"evidence": "proof",
+			"titles": ["one"],
+			"requires": {
+				"brandProfile": "land-branded",
+				"capabilities": { "git": true },
+				"fixture": { "path": "a/b.css", "sha256": "0000000000000000000000000000000000000000000000000000000000000000" }
+			}
+		}]
+	});
+
+	assert!(Validate_Profile(&Valid).is_ok());
+
+	let Broken = serde_json::json!({
+		"schema": "wrong.schema",
+		"rules": [
+			{
+				"id": "dup",
+				"module": "vs/example/test",
+				"class": "not-a-class",
+				"reason": " ",
+				"evidence": "",
+				"titles": ["same", "same"],
+				"titlePatterns": ["("],
+				"requires": {
+					"unknownKey": true,
+					"brandProfile": [],
+					"capabilities": { "git": "yes" },
+					"fixture": { "path": "", "sha256": "xyz" }
+				}
+			},
+			{
+				"id": "dup",
+				"module": "vs/example/test",
+				"class": "intentional-variant",
+				"reason": "why",
+				"evidence": "proof"
+			}
+		]
+	});
+
+	let Problems = Validate_Profile(&Broken).expect_err("broken profile");
+
+	let Joined = Problems.join("\n");
+
+	for Expected in [
+		"schema",
+		"class must be one of",
+		"reason must be a non-empty string",
+		"evidence must be a non-empty string",
+		"duplicate title",
+		"invalid title pattern",
+		"unknown requires key",
+		"requires.brandProfile",
+		"requires.capabilities.git must be a boolean",
+		"requires.fixture.path",
+		"requires.fixture.sha256",
+		"declares no title",
+		"duplicate rule id",
+	] {
+		assert!(Joined.contains(Expected), "missing {Expected:?} in:\n{Joined}");
+	}
+}
+
+#[test]
+fn acronym_owner_fn_is_byte_identical_and_validator_mappings_match() {
+	use Check::Acronym_Naming;
+	use Store::Build::Emit::Command_Registry::Acronym;
+
+	// `Acronym::Fn` stays the generated-identifier contract: registry mappings only.
+	for (Input, Expected) in [
+		("JsonReader", "JSONReader"),
+		("GrpcChannel", "gRPCChannel"),
+		("UserId", "UserID"),
+		("UserIdList", "UserIDList"),
+		("HttpsUrl", "HTTPSURL"),
+		("MacOs", "MacOS"),
+		("Os", "OS"),
+		("MacOS", "MacOS"),
+		("Identity", "Identity"),
+		("ReactorScmReplay", "ReactorScmReplay"),
+	] {
+		assert_eq!(Acronym::Fn(Input), Expected, "Fn({Input})");
+	}
+
+	// The validator reuses the one canonical table and boundary owner.
+	assert_eq!(Acronym_Naming::Registry_Mappings.len(), Acronym::Registry_Mappings.len());
+	assert_eq!(Acronym_Naming::Internal_Mappings.len(), Acronym::Internal_Mappings.len());
+	assert_eq!(Acronym_Naming::All_Caps_Improper.len(), Acronym::All_Caps_Improper.len());
+
+	for Identifier in [
+		"ParseJson",
+		"GRPCEndpoint",
+		"UserId",
+		"UserIds",
+		"ReactorScmReplay",
+		"TauriProfileAcl",
+		"JsoncValue",
+		"GraphQlQuery",
+		"Identity",
+		"UserID",
+		"OTelExporter",
+	] {
+		assert_eq!(Acronym_Naming::Find_Improper(Identifier), Acronym::Find_Improper(Identifier));
+		assert_eq!(Acronym_Naming::Normalize(Identifier), Acronym::Normalize(Identifier));
+	}
+
+	assert_eq!(Acronym::Normalize("ReactorScmReplay"), "ReactorSCMReplay");
+	assert_eq!(Acronym::Normalize("ParseJson"), "ParseJSON");
+	assert_eq!(Acronym::Normalize("UserId"), "UserID");
+	assert_eq!(Acronym::Normalize("OTELExporter"), "OTelExporter");
 }

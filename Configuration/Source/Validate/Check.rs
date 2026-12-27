@@ -13,9 +13,13 @@
 //!
 //! - Declaration-only router; each leaf owns its checks and diagnostics.
 
+pub mod Acronym_Naming;
+
 pub mod Bundle_DCE;
 
 pub mod Defines;
+
+pub mod Dependency_Graph;
 
 pub mod Derivations;
 
@@ -40,3 +44,5 @@ pub mod Runtime_Ts;
 pub mod Shared_Framework;
 
 pub mod Tauri_Config;
+
+pub mod Test_Applicability;

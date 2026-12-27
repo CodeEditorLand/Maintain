@@ -443,7 +443,7 @@ pub(crate) fn Run_With_Probe(
 		Out.BudgetMet = Options.Budget.map(|Budget| Total <= Budget);
 	}
 
-	let Pattern = regex::Regex::new(Session_Pattern)
+	let Pattern = Hosted::Regex::Compile::Fn(Session_Pattern)
 		.expect("session pattern regex is valid");
 
 	let mut Sections:Vec<SectionReport> = Vec::new();
@@ -1099,7 +1099,7 @@ fn Scan_Incremental(
 			});
 		}
 
-		let mut Candidates:Vec<Candidate> = Vec::new();
+		let mut Stale:Vec<(String, Session)> = Vec::new();
 
 		for (Crate, mut Sessions) in Groups {
 			// Newest first; name ascending breaks equal-mtime ties
@@ -1112,36 +1112,50 @@ fn Scan_Incremental(
 			});
 
 			for Session in Sessions.into_iter().skip(Keep) {
-				let Bytes = DirBytes(&Session.Full);
-
-				Candidates.push(Candidate {
-					Kind:"incremental".to_string(),
-
-					Profile:Some(ProfileName.clone()),
-
-					Crate:Some(Crate.clone()),
-
-					Mode:Some(Session.ModeName),
-
-					Name:Session.Name.clone(),
-
-					Bytes,
-
-					MtimeMs:Session.Mtime,
-
-					Path:Session.Full.to_string_lossy().to_string(),
-
-					Selected:false,
-
-					Removed:false,
-
-					Parent:Incremental.clone(),
-
-					Full:Session.Full,
-
-					IsDirectory:true,
-				});
+				Stale.push((Crate.clone(), Session));
 			}
+		}
+
+		// Size every stale session on the shared bounded worker pool: the
+		// directory walks are independent and I/O-latency bound, and the
+		// ordered map returns one size per session in the order the sequential
+		// loop used, so candidate bytes and the sorted report are identical.
+		let Sizes = Hosted::Derivation::Incremental::Parallel_Map(
+			&Stale,
+			Hosted::Derivation::Incremental::Workers(),
+			|_Index, (_Crate, Session)| DirBytes(&Session.Full),
+		);
+
+		let mut Candidates:Vec<Candidate> = Vec::new();
+
+		for ((Crate, Session), Bytes) in Stale.into_iter().zip(Sizes) {
+			Candidates.push(Candidate {
+				Kind:"incremental".to_string(),
+
+				Profile:Some(ProfileName.clone()),
+
+				Crate:Some(Crate),
+
+				Mode:Some(Session.ModeName),
+
+				Name:Session.Name.clone(),
+
+				Bytes,
+
+				MtimeMs:Session.Mtime,
+
+				Path:Session.Full.to_string_lossy().to_string(),
+
+				Selected:false,
+
+				Removed:false,
+
+				Parent:Incremental.clone(),
+
+				Full:Session.Full,
+
+				IsDirectory:true,
+			});
 		}
 
 		if Candidates.is_empty() {
@@ -1184,7 +1198,7 @@ fn Scan_Temp(TargetDir:&Path) -> Option<SectionReport> {
 		return None;
 	};
 
-	let mut Candidates:Vec<Candidate> = Vec::new();
+	let mut Discovered:Vec<(String, PathBuf, bool, u64)> = Vec::new();
 
 	for Entry in Entries.filter_map(Result::ok) {
 		let Ok(FileType) = Entry.file_type() else {
@@ -1210,14 +1224,30 @@ fn Scan_Temp(TargetDir:&Path) -> Option<SectionReport> {
 
 		let IsDirectory = FileType.is_dir();
 
-		let Bytes = if IsDirectory {
-			DirBytes(&Full)
-		} else {
-			std::fs::symlink_metadata(&Full).map(|Each| Each.len()).unwrap_or(0)
-		};
-
 		let Mtime = Mtime_Ms(&Full);
 
+		Discovered.push((Name, Full, IsDirectory, Mtime));
+	}
+
+	let Sizes = Hosted::Derivation::Incremental::Parallel_Map(
+		&Discovered,
+		Hosted::Derivation::Incremental::Workers(),
+		|_Index, (_Name, Full, IsDirectory, _Mtime)| {
+			if *IsDirectory {
+				DirBytes(Full)
+			} else {
+				std::fs::symlink_metadata(Full)
+					.map(|Each| Each.len())
+					.unwrap_or(0)
+			}
+		},
+	);
+
+	let mut Candidates:Vec<Candidate> = Vec::new();
+
+	for ((Name, Full, IsDirectory, Mtime), Bytes) in
+		Discovered.into_iter().zip(Sizes)
+	{
 		Candidates.push(Candidate {
 			Kind:"temp".to_string(),
 

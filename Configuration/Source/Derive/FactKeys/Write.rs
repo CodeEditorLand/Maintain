@@ -3,8 +3,9 @@
 //! ## Contract
 //!
 //! - `Fn(RepoRoot) -> Result<usize, String>`: render both artifacts, compare
-//!   each with the file on disk, and write only changed files through a sibling
-//!   temporary file and rename. Returns the number of files changed.
+//!   each with the file on disk, and write only changed files through
+//!   `Hosted::File::WriteAtomic` (unique sibling temporary file and rename).
+//!   Returns the number of files changed.
 //! - `MUST` leave unchanged files untouched.
 //!
 //! ## Limits
@@ -36,27 +37,10 @@ pub fn Fn(RepoRoot:&std::path::Path) -> Result<usize, String> {
 			continue;
 		}
 
+		Hosted::File::WriteAtomic::Fn(&Absolute, Text)
+			.map_err(|Why| format!("{}: {Why}", Absolute.display()))?;
+
 		Changed += 1;
-
-		if let Some(Parent) = Absolute.parent() {
-			std::fs::create_dir_all(Parent)
-				.map_err(|Why| format!("{}: {Why}", Parent.display()))?;
-		}
-
-		let mut TemporaryName = Absolute.as_os_str().to_os_string();
-
-		TemporaryName.push(format!(".tmp-{}", std::process::id()));
-
-		let Temporary = std::path::PathBuf::from(TemporaryName);
-
-		std::fs::write(&Temporary, Text)
-			.map_err(|Why| format!("{}: {Why}", Temporary.display()))?;
-
-		if let Err(Why) = std::fs::rename(&Temporary, &Absolute) {
-			let _ = std::fs::remove_file(&Temporary);
-
-			return Err(format!("{}: {Why}", Absolute.display()));
-		}
 
 		println!("wrote {Relative}");
 	}

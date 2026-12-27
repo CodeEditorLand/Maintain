@@ -1,0 +1,264 @@
+//! # FeatureCore::Derive: derive the unified feature core and its artifacts
+//!
+//! ## Contract
+//!
+//! - `Fn(Root) -> Result<Core, String>`: the pure derivation: resolve every
+//!   generated profile through `Resolve::All`, read the owning Cargo
+//!   manifests for parity, project the registry rows to owned `FeatureDef` /
+//!   `CapabilityDef`, run `Validate::Fn`, count, digest.
+//! - `Domain` implements `Hosted::Derivation::Domain` (`Maintain.FeatureCore`,
+//!   version `feature-core/1`) so the core runs on the shared
+//!   `Hosted::Derivation::Machine`. `Artifacts` emits:
+//!   - `.config/land/generated/feature-core/FeatureCore.json`
+//!   - `.config/land/generated/feature-core/Certificate.json`
+//!   - `.config/land/generated/feature-core/profiles/<profile>.json`
+//!   - `Element/Mountain/Configuration/Generated/FeatureCore/Manifest.rs`
+//!   - `Element/Sky/Source/Generated/FeatureCore/Defines.ts`
+//! - `Derive` stays pure and records every non-fatal gap as a `Note` finding.
+//!
+//! ## Limits
+//!
+//! - Does not write files itself; the engine's `Emit` writes artifacts.
+//! - `Fingerprint` hashes the direct inputs listed in `Contract` (profile
+//!   sources, the four owning manifests and the FeatureCore source tree).
+
+use std::collections::BTreeMap;
+use std::path::{Path, PathBuf};
+
+use super::{
+	Contract,
+	Model::{
+		Capability_Def,
+		Core,
+		CountsRow,
+		Feature_Def,
+		FeatureSnapshot,
+		GapRow,
+		InvariantRow,
+	},
+	Registry,
+	Render,
+	Resolve,
+	Validate,
+};
+
+/// Input of the domain: the Land root.
+#[derive(Clone, Debug)]
+pub struct Input {
+	pub Root:PathBuf,
+}
+
+impl Input {
+	pub fn New(Root:impl Into<PathBuf>) -> Self { Input { Root:Root.into() } }
+}
+
+/// Derive the unified feature core from `Root`.
+///
+/// # Errors
+///
+/// Returns a message naming the source when a profile, manifest or
+/// configuration cannot be read or resolved.
+pub fn Fn(Root:&Path) -> Result<Core, String> {
+	let Profiles:Vec<FeatureSnapshot> = Resolve::All(Root)?;
+
+	let Manifests:BTreeMap<String, Vec<String>> =
+		Registry::Read_Manifests(Root)?;
+
+	let Features = Registry::Features();
+
+	let Capabilities = Registry::Capabilities();
+
+	let (Invariants, Gaps):(Vec<InvariantRow>, Vec<GapRow>) =
+		Validate::Fn(Features, Capabilities, &Profiles, &Manifests);
+
+	let Native_Strategies:usize = Features
+		.iter()
+		.filter(|Each| Each.Strategy.Is_Native())
+		.count()
+		+ Capabilities
+			.iter()
+			.filter(|Each| Each.Strategy.Is_Native())
+			.count();
+
+	let Upstream_Shim_Strategies:usize = Features
+		.iter()
+		.filter(|Each| Each.Strategy == super::Model::Strategy::UpstreamTypeScriptShim)
+		.count()
+		+ Capabilities
+			.iter()
+			.filter(|Each| {
+				Each.Strategy == super::Model::Strategy::UpstreamTypeScriptShim
+			})
+			.count();
+
+	let Counts = CountsRow {
+		Profiles:Profiles.len(),
+		Features:Features.len(),
+		Capabilities:Capabilities.len(),
+		ReactorProfiles:Profiles.iter().filter(|Each| Each.Reactor).count(),
+		EnabledFeatures:Profiles
+			.iter()
+			.map(|Each| {
+				Each.Features.iter().filter(|Row| Row.Enabled).count()
+			})
+			.sum(),
+		NativeStrategies:Native_Strategies,
+		UpstreamShimStrategies:Upstream_Shim_Strategies,
+	};
+
+	let mut Core = Core {
+		Schema:Contract::Schema.to_string(),
+		Version:Contract::Version.to_string(),
+		Domain:Contract::DomainID.to_string(),
+		Features:Features.iter().map(Feature_Def).collect(),
+		Capabilities:Capabilities.iter().map(Capability_Def).collect(),
+		Profiles,
+		Invariants,
+		Gaps,
+		Counts,
+		Digest:String::new(),
+	};
+
+	Core.Digest = Render::Digest_Of(&Core)?;
+
+	Ok(Core)
+}
+
+/// The domain adapter for the shared `Hosted::Derivation` engine.
+pub struct Domain;
+
+impl Hosted::Derivation::Domain for Domain {
+	type Input = Input;
+	type Output = Core;
+
+	const ID:&'static str = Contract::DomainID;
+	const VERSION:&'static str = Contract::Version;
+
+	fn Fingerprint(
+		Input:&Self::Input,
+	) -> Result<Hosted::Derivation::Fingerprint, Hosted::Derivation::Error>
+	{
+		use Hosted::Derivation::Incremental::Part;
+
+		let mut Parts:Vec<Part> = Vec::new();
+
+		Parts.push(Part::Text(Contract::DomainID));
+
+		Parts.push(Part::Text(Contract::Version));
+
+		for Relative in Contract::FingerprintFiles {
+			Parts.push(Part::Labeled(
+				*Relative,
+				Contract::Join(&Input.Root, Relative),
+			));
+		}
+
+		for Relative in Contract::FingerprintDirectories {
+			let Files = Contract::Directory_Files(&Input.Root, Relative)
+				.map_err(|Cause| {
+					Hosted::Derivation::Error::Fn(Self::ID, Cause)
+				})?;
+
+			Parts.push(Part::Text(Relative));
+
+			for Rel in Files {
+				let At = Contract::Join(&Input.Root, &Rel);
+
+				Parts.push(Part::Labeled(Rel, At));
+			}
+		}
+
+		Hosted::Derivation::Incremental::Fingerprint_Of(
+			Self::ID,
+			Self::VERSION,
+			&Input.Root.to_string_lossy(),
+			&Parts,
+		)
+	}
+
+	fn Derive(
+		Input:&Self::Input,
+		Context:&Hosted::Derivation::Context,
+	) -> Result<Self::Output, Hosted::Derivation::Error> {
+		let Core = Fn(&Input.Root)
+			.map_err(|Cause| Hosted::Derivation::Error::Fn(Self::ID, Cause))?;
+
+		for Each in &Core.Gaps {
+			Context.Finding(
+				Hosted::Derivation::Severity::Note,
+				"feature-core-gap",
+				Each.Detail.as_str(),
+				Some(Each.ID.as_str()),
+			);
+		}
+
+		Ok(Core)
+	}
+
+	fn Encode(Output:&Self::Output) -> Option<Vec<u8>> {
+		serde_json::to_vec(Output).ok()
+	}
+
+	fn Decode(Bytes:&[u8]) -> Option<Self::Output> {
+		serde_json::from_slice(Bytes).ok()
+	}
+
+	fn Provenance(
+		Input:&Self::Input,
+		Output:&Self::Output,
+		Certificate:&mut Hosted::Derivation::Certificate,
+	) {
+		Render::Stamp(Input, Output, Certificate);
+	}
+
+	fn Artifacts(
+		Input:&Self::Input,
+		Output:&Self::Output,
+	) -> Vec<Hosted::Derivation::Artifact> {
+		let Dir = Contract::Join(&Input.Root, Contract::ArtifactDirectory);
+
+		let mut Out:Vec<Hosted::Derivation::Artifact> = Vec::new();
+
+		if let Ok(Text) = Render::Core_JSON(Output) {
+			Out.push(Hosted::Derivation::Artifact {
+				Path:Dir.join("FeatureCore.json"),
+
+				Text,
+			});
+		}
+
+		if let Ok(Text) = Render::Certificate_JSON(&Input.Root, Output) {
+			Out.push(Hosted::Derivation::Artifact {
+				Path:Dir.join("Certificate.json"),
+
+				Text,
+			});
+		}
+
+		for Snapshot in &Output.Profiles {
+			if let Ok(Text) = Render::Snapshot_JSON(Snapshot) {
+				Out.push(Hosted::Derivation::Artifact {
+					Path:Dir
+						.join("profiles")
+						.join(format!("{}.json", Snapshot.Profile)),
+
+					Text,
+				});
+			}
+		}
+
+		Out.push(Hosted::Derivation::Artifact {
+			Path:Contract::Join(&Input.Root, Contract::RuntimeModule),
+
+			Text:Render::Render_Rust(Output),
+		});
+
+		Out.push(Hosted::Derivation::Artifact {
+			Path:Contract::Join(&Input.Root, Contract::DefinesModule),
+
+			Text:Render::Render_TS(Output),
+		});
+
+		Out
+	}
+}

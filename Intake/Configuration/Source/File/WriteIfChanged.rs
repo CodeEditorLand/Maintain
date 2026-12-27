@@ -3,7 +3,8 @@
 //! ## Contract
 //!
 //! - `Fn(Path:&Path, Bytes:&[u8]) -> Result<()>`: atomically write bytes unless
-//!   the file already holds them.
+//!   the file already holds them, through `Hosted::File::WriteChangedBytes::Fn`
+//!   (byte compare, parent directories, unique sibling temporary + rename).
 //!
 //! ## Limits
 //!
@@ -19,78 +20,9 @@
 /// Returns `Err` when the existing file cannot be read, the staged file
 /// cannot be created or written, or the rename fails.
 pub fn Fn(Path:&Path, Bytes:&[u8]) -> Result<()> {
-	match fs::read(Path) {
-		Ok(Old) => {
-			match Old == Bytes {
-				true => {
-					return Ok(());
-				},
-
-				false => {},
-			}
-		},
-
-		Err(Cause) => {
-			match Cause.kind() {
-				std::io::ErrorKind::NotFound => {},
-
-				_ => {
-					return Err(Cause.to_string());
-				},
-			}
-		},
-	}
-
-	static Serial:std::sync::atomic::AtomicU64 =
-		std::sync::atomic::AtomicU64::new(0);
-
-	let (Stage, mut File) = loop {
-		let Candidate = Path.with_extension(format!(
-			"stage-{}-{}",
-			std::process::id(),
-			Serial.fetch_add(1, std::sync::atomic::Ordering::Relaxed)
-		));
-
-		match fs::OpenOptions::new()
-			.write(true)
-			.create_new(true)
-			.open(&Candidate)
-		{
-			Ok(It) => {
-				break (Candidate, It);
-			},
-
-			Err(Cause) => {
-				match Cause.kind() {
-					std::io::ErrorKind::AlreadyExists => {
-						continue;
-					},
-
-					_ => {
-						return Err(Cause.to_string());
-					},
-				}
-			},
-		}
-	};
-
-	let Written = File.write_all(Bytes);
-
-	drop(File);
-
-	let Result = Written.and_then(|_| fs::rename(&Stage, Path));
-
-	match Result.is_err() {
-		true => {
-			let _ = fs::remove_file(&Stage);
-		},
-
-		false => {},
-	}
-
-	Result.map_err(|Cause| Cause.to_string())
+	Hosted::File::WriteChangedBytes::Fn(Path, Bytes).map(|_| ())
 }
 
-use std::{fs, io::Write, path::Path};
+use std::path::Path;
 
 use crate::Contract::Result::Type as Result;

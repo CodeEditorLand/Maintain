@@ -144,11 +144,38 @@ pub struct Entry {
 /// calls. It carries the `Facts::Prelude` so every catalog derivation checks
 /// and auto-regenerates Rest facts before its fingerprint; callers with custom
 /// stores or preludes construct their own `Machine`.
+///
+/// With `LAND_DERIVER_CACHE=auto` the shared machine also carries a persistent
+/// `Hosted::Derivation::FileStore` at `<cache root>/store` (the same root the
+/// incremental fingerprint and digest cache resolves from
+/// `LAND_DERIVER_CACHE_DIR`): a domain whose base key already has a stored
+/// typed output returns that value without recomputing, and `Emit`/`Check`
+/// still render and compare every artifact from it. `off` (the default) and
+/// `verify` keep the memory-only machine: `verify` recomputes the domain and
+/// audits the fingerprint/digest cache, while `off` reads no cache at all.
 pub fn Shared_Machine() -> &'static Machine {
 	static SHARED:std::sync::OnceLock<Machine> = std::sync::OnceLock::new();
 
 	SHARED.get_or_init(|| {
-		Machine::With_Prelude(std::sync::Arc::new(crate::Facts::Prelude))
+		use Hosted::Derivation::Incremental::{Mode, Policy};
+
+		let Prelude:std::sync::Arc<dyn Hosted::Derivation::Prelude> =
+			std::sync::Arc::new(crate::Facts::Prelude::Prelude);
+
+		let Policy = Policy::From_Env();
+
+		match (Policy.Mode, Policy.Root) {
+			(Mode::Auto, Some(Root)) => {
+				let Store:std::sync::Arc<dyn Hosted::Derivation::Store> =
+					std::sync::Arc::new(Hosted::Derivation::FileStore::New(
+						Root.join("store"),
+					));
+
+				Machine::With_Prelude_And_Store(Prelude, Store)
+			},
+
+			_ => Machine::With_Prelude(Prelude),
+		}
 	})
 }
 
@@ -454,6 +481,29 @@ fn Run_FeatureMatrix(
 	let Outcome = Machine.Derive::<crate::FeatureMatrix::Derive::Domain>(
 		&crate::FeatureMatrix::Derive::Input::New(Root),
 	)?;
+
+	Ok(Outcome.Certificate)
+}
+
+fn Run_FeatureCore(
+	Machine:&Machine,
+	Root:&Path,
+) -> Result<Certificate, Error> {
+	let Outcome = Machine.Derive::<crate::FeatureCore::Derive::Domain>(
+		&crate::FeatureCore::Derive::Input::New(Root),
+	)?;
+
+	Ok(Outcome.Certificate)
+}
+
+fn Run_FeatureConformance(
+	Machine:&Machine,
+	Root:&Path,
+) -> Result<Certificate, Error> {
+	let Outcome =
+		Machine.Derive::<crate::FeatureConformance::Derive::Domain>(
+			&crate::FeatureConformance::Derive::Input::New(Root),
+		)?;
 
 	Ok(Outcome.Certificate)
 }
@@ -786,6 +836,102 @@ pub fn All() -> Vec<Entry> {
 				Check_Domain::<crate::FeatureMatrix::Derive::Domain>(
 					Machine,
 					&crate::FeatureMatrix::Derive::Input::New(Root),
+				)
+			},
+		},
+		Entry {
+			ID:crate::FeatureCore::Derive::Domain::ID,
+			Version:crate::FeatureCore::Derive::Domain::VERSION,
+			Description:"Unified feature core: canonical feature/capability registry, per-profile feature snapshots and generated runtime table/defines",
+			Ledger:Ledger_Row {
+				ID:"Maintain.FeatureCore",
+				Domain:"Maintain",
+				Producer:"Maintain FeatureCore",
+				Source:"Element/Maintain/Configuration/Source/FeatureCore/Derive.rs",
+				Version:"feature-core/1",
+				Schema:"Land.Certificate/1",
+				Certificate:".config/land/generated/feature-core/Certificate.json",
+				Inputs:&[
+					".config/land/profiles.toml",
+					".config/land/generated/pairings.toml",
+					".config/land/generated/Profile_Descriptors.rs",
+					"Element/Mountain/Cargo.toml",
+					"Element/Rest/Cargo.toml",
+					"Element/Maintain/Cargo.toml",
+					"Element/Air/Cargo.toml",
+					".config/land/generated/profiles",
+					"Element/Maintain/Configuration/Source/FeatureCore",
+				],
+				Outputs:&[
+					".config/land/generated/feature-core/FeatureCore.json",
+					".config/land/generated/feature-core/Certificate.json",
+					".config/land/generated/feature-core/profiles",
+					"Element/Mountain/Configuration/Generated/FeatureCore/Manifest.rs",
+					"Element/Sky/Source/Generated/FeatureCore/Defines.ts",
+				],
+				Regen:"cargo run -q -p Maintain -- FeatureCore",
+				Policy:"CheckedIn",
+				Gate:"FeatureCoreCheck",
+			},
+			Run:Run_FeatureCore,
+			Emit:|Machine, Root| {
+				Emit_Domain::<crate::FeatureCore::Derive::Domain>(
+					Machine,
+					&crate::FeatureCore::Derive::Input::New(Root),
+				)
+			},
+			Check:|Machine, Root| {
+				Check_Domain::<crate::FeatureCore::Derive::Domain>(
+					Machine,
+					&crate::FeatureCore::Derive::Input::New(Root),
+				)
+			},
+		},
+		Entry {
+			ID:crate::FeatureConformance::Derive::Domain::ID,
+			Version:crate::FeatureConformance::Derive::Domain::VERSION,
+			Description:"Feature x strategy x flavor conformance matrix: 96 profiles across Legacy/Reactor x 8 flavors, omission policy, parity, behavior-loss baseline and fork gate",
+			Ledger:Ledger_Row {
+				ID:"Maintain.FeatureConformance",
+				Domain:"Maintain",
+				Producer:"Maintain FeatureConformance",
+				Source:"Element/Maintain/Configuration/Source/FeatureConformance/Derive.rs",
+				Version:"feature-conformance/1",
+				Schema:"Land.Certificate/1",
+				Certificate:".config/land/generated/feature-conformance/Certificate.json",
+				Inputs:&[
+					".config/land/profiles.toml",
+					".config/land/generated/pairings.toml",
+					".config/land/generated/Profile_Descriptors.rs",
+					"Element/Mountain/Cargo.toml",
+					"Element/Rest/Cargo.toml",
+					"Element/Maintain/Cargo.toml",
+					"Element/Air/Cargo.toml",
+					".config/land/generated/profiles",
+					"Element/Maintain/Configuration/Source/FeatureCore",
+					"Element/Maintain/Configuration/Source/FeatureConformance",
+					"Element/Maintain/Configuration/FeatureConformance/Baseline.json",
+				],
+				Outputs:&[
+					".config/land/generated/feature-conformance/ConformanceMatrix.json",
+					".config/land/generated/feature-conformance/Report.md",
+					".config/land/generated/feature-conformance/Certificate.json",
+				],
+				Regen:"cargo run -q -p Maintain -- FeatureConformance",
+				Policy:"CheckedIn",
+				Gate:"FeatureConformanceGate",
+			},
+			Run:Run_FeatureConformance,
+			Emit:|Machine, Root| {
+				Emit_Domain::<crate::FeatureConformance::Derive::Domain>(
+					Machine,
+					&crate::FeatureConformance::Derive::Input::New(Root),
+				)
+			},
+			Check:|Machine, Root| {
+				Check_Domain::<crate::FeatureConformance::Derive::Domain>(
+					Machine,
+					&crate::FeatureConformance::Derive::Input::New(Root),
 				)
 			},
 		},

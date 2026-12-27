@@ -58,8 +58,15 @@ fn catalog_covers_every_build_dimension() {
 
 			assert_eq!(
 				Profile.Features.first().map(String::as_str),
+				Some("FeatureCore"),
+				"{} composes the unified feature core",
+				Profile.Name
+			);
+
+			assert_eq!(
+				Profile.Features.get(1).map(String::as_str),
 				Some("ReactorBackend"),
-				"{} prepends ReactorBackend",
+				"{} adds ReactorBackend after FeatureCore",
 				Profile.Name
 			);
 
@@ -67,7 +74,8 @@ fn catalog_covers_every_build_dimension() {
 				Profile
 					.Environment
 					.get("CargoFeatures")
-					.is_some_and(|Each| Each.starts_with("ReactorBackend")),
+					.is_some_and(|Each| Each
+						.starts_with("FeatureCore,ReactorBackend")),
 				"{} publishes Reactor CargoFeatures",
 				Profile.Name
 			);

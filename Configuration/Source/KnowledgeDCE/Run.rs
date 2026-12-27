@@ -12,11 +12,11 @@
 //!   `Derivation::KnowledgeDCE::Input` uses it so `Fingerprint` and `Derive`
 //!   share one ingest); it reads only the previous `State.json` cache, never
 //!   the DCE sources, and returns the same `RunOutcome` as `Fn`.
-//! - `Write:true` stages every changed artifact to a sibling temporary file
-//!   first and renames them into place together (`State.json` last, the commit
-//!   marker); a staging failure leaves every destination untouched and a rename
-//!   failure restores the already-replaced destinations. `Write:false` writes
-//!   nothing and is a pure in-memory derivation.
+//! - `Write:true` stages every changed artifact through the shared
+//!   `Hosted::File::Transaction` primitive (sibling temporaries, journaled
+//!   all-or-nothing rename, `State.json` last as the logical commit marker); a
+//!   failure leaves every destination at its previous bytes. `Write:false`
+//!   writes nothing and is a pure in-memory derivation.
 //! - `StageKey = sha256(Canonical([MachineVersion, stage, ...inputDigests,
 //!   predecessorKey]))`; the `plan` stage digest is the SHA-256 of the compact
 //!   `Plan.json` text, and `Certificate.PlanDigest` equals it.
@@ -249,30 +249,11 @@ pub fn Digests_JSON(Digests:&BTreeMap<String, String>) -> Value {
 	super::JSON::StrMap(Digests)
 }
 
-/// Whether `Path` is missing or its bytes differ from `Text`.
-fn Differs(Path:&Path, Text:&str) -> bool {
-	match std::fs::read_to_string(Path) {
-		Ok(Existing) => Existing != Text,
-
-		Err(_) => true,
-	}
-}
-
-/// A sibling temporary path for one artifact.
-fn Temp_Path(Dest:&Path) -> PathBuf {
-	let Name = Dest
-		.file_name()
-		.map(|Each| Each.to_string_lossy().to_string())
-		.unwrap_or_else(|| "artifact".to_string());
-
-	Dest.with_file_name(format!(".{Name}.tmp-{}", std::process::id()))
-}
-
 /// Write every changed artifact together: stage all changed texts to sibling
-/// temporary files first, then rename them into place (`State.json` last, so
-/// the state file remains the commit marker). A staging failure removes the
-/// temporary files and leaves every destination untouched; a rename failure
-/// restores the already-replaced destinations from their captured bytes.
+/// temporary files through `Hosted::File::Transaction`, then rename them into
+/// place (`State.json` last, so the state file remains the logical commit
+/// marker). A failure rolls every destination back to its previous bytes and
+/// removes the staged temporaries.
 fn Write_All(Paths:&Paths, Texts:&Texts) -> Result<Written, String> {
 	let Candidates:[(&Path, &str, &str); 4] = [
 		(&Paths.Plan, &Texts.Plan, "Plan"),
@@ -281,72 +262,21 @@ fn Write_All(Paths:&Paths, Texts:&Texts) -> Result<Written, String> {
 		(&Paths.State, &Texts.State, "State"),
 	];
 
-	let mut Pending:Vec<(PathBuf, &Path, &str, &str)> = Vec::new();
+	let mut Transaction = Hosted::File::Transaction::Transaction::New();
 
-	let mut Backups:Vec<Option<Vec<u8>>> = Vec::new();
-
-	for (Dest, Text, Name) in Candidates {
-		if Differs(Dest, Text) {
-			Backups.push(std::fs::read(Dest).ok());
-
-			Pending.push((Temp_Path(Dest), Dest, Text, Name));
-		}
+	for (Dest, Text, _) in Candidates {
+		Transaction
+			.Stage_Text(Dest, Text)
+			.map_err(|Why| format!("{}: {Why}", Dest.display()))?;
 	}
+
+	let Report = Transaction.Commit().map_err(|Failure| Failure.Message)?;
 
 	let mut Written = Written::default();
 
-	if Pending.is_empty() {
-		return Ok(Written);
-	}
-
-	let mut Staged:Vec<(PathBuf, &Path, &str)> = Vec::new();
-
-	for (Temp, Dest, Text, Name) in &Pending {
-		let Staged_One = (|| -> Result<(), String> {
-			if let Some(Parent) = Dest.parent() {
-				std::fs::create_dir_all(Parent).map_err(|Cause| {
-					format!("{}: {Cause}", Parent.display())
-				})?;
-			}
-
-			std::fs::write(Temp, Text.as_bytes())
-				.map_err(|Cause| format!("{}: {Cause}", Temp.display()))
-		})();
-
-		if let Err(Error) = Staged_One {
-			for (Each, ..) in &Staged {
-				let _ = std::fs::remove_file(Each);
-			}
-
-			let _ = std::fs::remove_file(Temp);
-
-			return Err(Error);
-		}
-
-		Staged.push((Temp.clone(), *Dest, *Name));
-	}
-
-	for (Index, (Temp, Dest, Name)) in Staged.iter().enumerate() {
-		if let Err(Cause) = std::fs::rename(Temp.as_path(), *Dest) {
-			for (Each, ..) in &Staged[Index..] {
-				let _ = std::fs::remove_file(Each);
-			}
-
-			for (Earlier, (_, Earlier_Dest, _)) in
-				Staged[..Index].iter().enumerate()
-			{
-				match &Backups[Earlier] {
-					Some(Bytes) => {
-						let _ = std::fs::write(*Earlier_Dest, Bytes);
-					},
-
-					None => {
-						let _ = std::fs::remove_file(*Earlier_Dest);
-					},
-				}
-			}
-
-			return Err(format!("{}: {Cause}", Dest.display()));
+	for ((_, _, Name), Entry) in Candidates.iter().zip(Report.Entries) {
+		if Entry.State != Hosted::File::Transaction::Entry_State::Committed {
+			continue;
 		}
 
 		match *Name {

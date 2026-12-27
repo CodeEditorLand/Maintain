@@ -207,26 +207,27 @@ fn Validate_Metadata(
 								},
 
 								Ok(Cert) => {
-									if !Cert.Generator.is_empty()
-										&& Cert.Generator != Row.Producer
-									{
-										Findings.push(Finding(
-											&Row.ID,
-											"CertificateGenerator",
-											&Row.Certificate,
-											format!(
-												"certificate generator `{}` \
-											 differs from row Producer `{}`",
-												Cert.Generator, Row.Producer
-											),
-											Regen,
-										));
+									if !Cert.Generator.is_empty() {
+										if let Some(Problem) =
+											Hosted::Certificate::Check_Generator(
+												&Cert,
+												&Row.Producer,
+											)
+										{
+											Findings.push(Finding(
+												&Row.ID,
+												"CertificateGenerator",
+												&Row.Certificate,
+												Problem.Detail,
+												Regen,
+											));
+										}
 									}
 
 									for Problem in
 										Hosted::Certificate::Verify(&Cert)
 											.into_iter()
-											.chain(Hosted::Certificate::Fresh(
+											.chain(super::Digest::Fresh_Certificate(
 												&Cert, Root,
 											)) {
 										let Problem_Regen =

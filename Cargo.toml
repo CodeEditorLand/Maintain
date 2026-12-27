@@ -416,6 +416,14 @@ name = "FeatureMatrix"
 path = "Test/FeatureMatrix.rs"
 
 [[test]]
+name = "FeatureRouting"
+path = "Test/FeatureRouting.rs"
+
+[[test]]
+name = "FeatureConformance"
+path = "Test/FeatureConformance.rs"
+
+[[test]]
 name = "DerivationStatic"
 path = "Test/Derivation/Static.rs"
 

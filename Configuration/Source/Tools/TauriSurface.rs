@@ -819,10 +819,8 @@ pub fn RenderArtifacts(Root:&std::path::Path) -> Result<Artifacts, String> {
 	let mut Capabilities:std::collections::BTreeMap<String, Capability> =
 		std::collections::BTreeMap::new();
 
-	let RequiredPermissions = Required
-		.keys()
-		.cloned()
-		.collect::<std::collections::BTreeSet<_>>();
+	let RequiredPermissions =
+		Required.keys().cloned().collect::<std::collections::BTreeSet<_>>();
 
 	for (Name, Policy) in &Descriptor.Capabilities {
 		let Capability = BuildCapability(Name, Policy, &RequiredPermissions);
@@ -1114,8 +1112,8 @@ pub fn ParsePermissionReference(
 
 	Identifiers.insert(format!("{Namespace}:default"));
 
-	let Backtick =
-		regex::Regex::new(r"`([^`\n]+)`").expect("backtick regex is valid");
+	let Backtick = Hosted::Regex::Compile::Fn(r"`([^`\n]+)`")
+		.expect("backtick regex is valid");
 
 	for Capture in Backtick.captures_iter(Text) {
 		let Identifier = Capture[1].trim();
@@ -1131,7 +1129,7 @@ pub fn ParsePermissionReference(
 		None => Text,
 	};
 
-	let Bullet = regex::Regex::new(r"(?m)^\s*[-*]\s*`([^`]+)`")
+	let Bullet = Hosted::Regex::Compile::Fn(r"(?m)^\s*[-*]\s*`([^`]+)`")
 		.expect("bullet regex is valid");
 
 	let mut DefaultIncludes = Vec::new();
@@ -1416,7 +1414,7 @@ pub fn ScanWebviewSource(
 	Add:&mut dyn FnMut(String, String),
 ) -> Result<(), String> {
 	let APIImport =
-		regex::Regex::new(r#"["']@tauri-apps/api/([a-z0-9-]+)["']"#)
+		Hosted::Regex::Compile::Fn(r#"["']@tauri-apps/api/([a-z0-9-]+)["']"#)
 			.expect("api import regex is valid");
 
 	for Capture in APIImport.captures_iter(Source) {
@@ -1441,8 +1439,9 @@ pub fn ScanWebviewSource(
 					format!("{File}: @tauri-apps/api/event"),
 				);
 
-				let EmitTo = regex::Regex::new(r"\bemitTo\b|\bemit_to\b")
-					.expect("emitTo regex is valid");
+				let EmitTo =
+					Hosted::Regex::Compile::Fn(r"\bemitTo\b|\bemit_to\b")
+						.expect("emitTo regex is valid");
 
 				if EmitTo.is_match(Source) {
 					Add(
@@ -1462,8 +1461,9 @@ pub fn ScanWebviewSource(
 		}
 	}
 
-	let PluginCall = regex::Regex::new(r"plugin:([a-z0-9-]+)\|([a-z0-9_]+)")
-		.expect("plugin call regex is valid");
+	let PluginCall =
+		Hosted::Regex::Compile::Fn(r"plugin:([a-z0-9-]+)\|([a-z0-9_]+)")
+			.expect("plugin call regex is valid");
 
 	for Capture in PluginCall.captures_iter(Source) {
 		let Plugin = &Capture[1];
@@ -1731,20 +1731,20 @@ pub fn ValidateCsp(
 		return (vec![format!("{Label}: csp must be an object")], Warnings);
 	};
 
-	let Keywords = regex::Regex::new(
+	let Keywords = Hosted::Regex::Compile::Fn(
 		r"^'(?:self|none|unsafe-inline|unsafe-eval|unsafe-hashes|strict-dynamic|report-sample|wasm-unsafe-eval|unsafe-allow-redirects)'$",
 	)
 	.expect("CSP keyword regex is valid");
 
-	let HashOrNonce = regex::Regex::new(
+	let HashOrNonce = Hosted::Regex::Compile::Fn(
 		r"^'(?:nonce|sha256|sha384|sha512)-[A-Za-z0-9+/=_-]+'$",
 	)
 	.expect("CSP hash regex is valid");
 
-	let Scheme = regex::Regex::new(r"(?i)^[a-z][a-z0-9+.-]*:$")
+	let Scheme = Hosted::Regex::Compile::Fn(r"(?i)^[a-z][a-z0-9+.-]*:$")
 		.expect("CSP scheme regex is valid");
 
-	let Host = regex::Regex::new(
+	let Host = Hosted::Regex::Compile::Fn(
 		r"(?i)^(?:[a-z][a-z0-9+.-]*://)?(?:\*\.)?[a-z0-9](?:[a-z0-9.-]*[a-z0-9])?(?::(?:\*|\d{1,5}))?(?:/[^\s]*)?$",
 	)
 	.expect("CSP host regex is valid");
@@ -1850,7 +1850,7 @@ pub fn ParseMIMERows(Source:&str) -> Result<Vec<MIMERow>, String> {
 		}
 	}
 
-	let Declaration = regex::Regex::new(
+	let Declaration = Hosted::Regex::Compile::Fn(
 		r"(?s)ROWS\s*:\s*&\[\s*\(\s*&str\s*,\s*&str\s*\)\s*\]\s*=\s*&\[(.*?)\];",
 	)
 	.expect("MIME declaration regex is valid");
@@ -1859,8 +1859,9 @@ pub fn ParseMIMERows(Source:&str) -> Result<Vec<MIMERow>, String> {
 		return Err("Hosted::MIME::FromExtension::ROWS not found".to_string());
 	};
 
-	let Pair = regex::Regex::new(r#"\(\s*"([^"]+)"\s*,\s*"([^"]+)"\s*\)"#)
-		.expect("MIME pair regex is valid");
+	let Pair =
+		Hosted::Regex::Compile::Fn(r#"\(\s*"([^"]+)"\s*,\s*"([^"]+)"\s*\)"#)
+			.expect("MIME pair regex is valid");
 
 	Ok(Pair
 		.captures_iter(&Capture[1])
@@ -1925,10 +1926,10 @@ pub fn ValidateMIMERows(Rows:&[MIMERow]) -> Vec<String> {
 
 	let mut Seen = std::collections::BTreeSet::new();
 
-	let ExtensionRegex =
-		regex::Regex::new(r"^[a-z0-9]+$").expect("extension regex is valid");
+	let ExtensionRegex = Hosted::Regex::Compile::Fn(r"^[a-z0-9]+$")
+		.expect("extension regex is valid");
 
-	let MediaTypeRegex = regex::Regex::new(
+	let MediaTypeRegex = Hosted::Regex::Compile::Fn(
 		r"^[a-z0-9][a-z0-9.+-]*/[a-z0-9][a-z0-9.+-]*(?:;\s*charset=[a-z0-9-]+)?$",
 	)
 	.expect("media type regex is valid");
@@ -1976,9 +1977,10 @@ pub fn ValidateMIMERows(Rows:&[MIMERow]) -> Vec<String> {
 
 /// Whether `URL` is a loopback http(s) pattern.
 fn IsLoopbackPattern(URL:&str) -> bool {
-	let Pattern =
-		regex::Regex::new(r"^(https?)://([^/:]+)(?::(?:\*|\d+))?(?:/.*)?$")
-			.expect("loopback regex is valid");
+	let Pattern = Hosted::Regex::Compile::Fn(
+		r"^(https?)://([^/:]+)(?::(?:\*|\d+))?(?:/.*)?$",
+	)
+	.expect("loopback regex is valid");
 
 	match Pattern.captures(URL) {
 		Some(Capture) => LOOPBACK_HOSTS.contains(&&Capture[2]),
@@ -3016,16 +3018,16 @@ fn ParseGenerateHandlerFallback(
 		Segments.push(Current);
 	}
 
-	let Comment =
-		regex::Regex::new(r"//[^\n]*").expect("comment regex is valid");
+	let Comment = Hosted::Regex::Compile::Fn(r"//[^\n]*")
+		.expect("comment regex is valid");
 
-	let CfgRegex = regex::Regex::new(
+	let CfgRegex = Hosted::Regex::Compile::Fn(
 		r#"#\[\s*cfg\s*\(\s*feature\s*=\s*"([^"]+)"\s*\)\s*\]"#,
 	)
 	.expect("cfg regex is valid");
 
-	let Attribute =
-		regex::Regex::new(r"#\[[^\]]*\]").expect("attribute regex is valid");
+	let Attribute = Hosted::Regex::Compile::Fn(r"#\[[^\]]*\]")
+		.expect("attribute regex is valid");
 
 	let mut Commands = Vec::new();
 
@@ -3078,10 +3080,10 @@ pub fn IndexTauriCommands(
 		&["Generated", "Test", "Documentation", "Target"],
 	)?;
 
-	let RenameRegex = regex::Regex::new(r#"\brename\s*=\s*"([^"]+)""#)
+	let RenameRegex = Hosted::Regex::Compile::Fn(r#"\brename\s*=\s*"([^"]+)""#)
 		.expect("rename regex is valid");
 
-	let CommandRegex = regex::Regex::new(
+	let CommandRegex = Hosted::Regex::Compile::Fn(
 		r#"(?s)#\[\s*(?:tauri::)?command(?:\s*\(([^)]*)\))?\s*\]\s*(?:(?:///[^\n]*|#\[[^\]]*\])\s*)*(?:pub(?:\s*\([^)]*\))?\s+)?(?:async\s+)?fn\s+([A-Za-z_][A-Za-z0-9_]*)"#,
 	)
 	.expect("command regex is valid");
@@ -3308,6 +3310,21 @@ pub fn ResolvedProfileFeatures(
 			});
 
 		let mut Features = Profile.Features.clone();
+
+		// Unified core: `FeatureCore` implies all five route capabilities, so
+		// expand it before the `#[cfg(feature = "Route*")]` handler inclusion
+		// decision (for example `MountainChannelFrame`, gated by `RouteIPC`).
+		if Features.iter().any(|Each| {
+			Each.as_str()
+				== crate::Build::Resolution::Route::Output::Features::Core_Feature
+		}) {
+			for Gate in crate::Build::Resolution::Route::Output::Features::Core_Route_Gates
+			{
+				if !Features.iter().any(|Each| Each.as_str() == Gate) {
+					Features.push(Gate.to_string());
+				}
+			}
+		}
 
 		for Feature in &Derived {
 			if !Features.iter().any(|Each| Each == Feature) {

@@ -23,7 +23,9 @@
 /// Returns `Enum::Manifest` when a capability default is not one of its
 /// values.
 pub fn Fn(Element:&str) -> Type<String> {
-	for Each in super::Table::Capabilities::Const {
+	let Capabilities = super::Table::Capabilities::All();
+
+	for Each in &Capabilities {
 		M!(Guard(
 			Each.Values.contains(&Each.Default),
 			Enum::Manifest(format!(
@@ -51,7 +53,7 @@ pub fn Fn(Element:&str) -> Type<String> {
 
 	Sections.push(Section::Text(Head.to_string()));
 
-	for Each in super::Table::Capabilities::Const {
+	for Each in &Capabilities {
 		let Values:Vec<Value> = Each
 			.Values
 			.iter()
@@ -83,22 +85,25 @@ pub fn Fn(Element:&str) -> Type<String> {
 		Name:"Tier".to_string(),
 		Value:Value::AsConst(Box::new(Value::Object_Spaced({
 			let Eliminated:Vec<(String, Value)> =
-				super::Table::Capabilities::Const
+				Capabilities
 					.iter()
 					.map(|Each| {
 						// The third argument is the build-time define site
-						// (`import.meta.env.Tier<Capability>`). It is emitted
-						// as verbatim source so Vite/Rest define substitution
-						// replaces it with a string literal and the bundler
-						// constant-folds `Pick` (and any gate reading the
-						// property) at build time. The `typeof` guard keeps
-						// unbundled Node imports safe when `import.meta.env`
-						// is absent.
+						// (`import.meta.env["Tier<Capability>"]`). Bracket
+						// access is used because `ImportMeta.env` is typed as
+						// `Record<string, string | undefined>` and Wind enables
+						// `noPropertyAccessFromIndexSignature` (dot access on an
+						// index signature is TS4111). It is emitted as verbatim
+						// source so Vite/Rest define substitution replaces it
+						// with a string literal and the bundler constant-folds
+						// `Pick` (and any gate reading the property) at build
+						// time. The `typeof` guard keeps unbundled Node imports
+						// safe when `import.meta.env` is absent.
 						let Args = vec![
 							Value::String(Each.Name.to_string()),
 							Value::String(Each.Default.to_string()),
 							Value::Raw(format!(
-								"typeof import.meta.env === \"object\" ? import.meta.env.Tier{} : undefined",
+								"typeof import.meta.env === \"object\" ? import.meta.env[\"Tier{}\"] : undefined",
 								Each.Name
 							)),
 						];

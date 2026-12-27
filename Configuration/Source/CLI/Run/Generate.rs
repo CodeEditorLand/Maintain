@@ -33,6 +33,10 @@ pub mod FactKeys;
 
 pub mod Facts;
 
+pub mod FeatureCore;
+
+pub mod FeatureConformance;
+
 pub mod FeatureMatrix;
 
 pub mod Icon;

@@ -504,6 +504,25 @@ pub enum Enum {
 		Check:bool,
 	},
 
+	/// Derive, emit or check the unified feature core, its per-profile snapshots and generated tables.
+	#[command(name = "FeatureCore")]
+	FeatureCore {
+		/// Verify the committed core artifacts are fresh; write nothing.
+		#[arg(long = "Check", alias = "check")]
+		Check:bool,
+	},
+
+	/// Derive, emit or check the feature x strategy x flavor conformance matrix and behavior-loss baseline.
+	#[command(name = "FeatureConformance")]
+	FeatureConformance {
+		/// Verify the committed matrix, report, certificate, invariants and baseline; write nothing.
+		#[arg(long = "Check", alias = "check")]
+		Check:bool,
+		/// Explicitly accept the freshly derived matrix as the new behavior-loss baseline.
+		#[arg(long = "AcceptBaseline", alias = "accept-baseline")]
+		AcceptBaseline:bool,
+	},
+
 	/// Derive, emit or check the VS Code contribution graph projections.
 	#[command(name = "ContributionGraph")]
 	ContributionGraph {

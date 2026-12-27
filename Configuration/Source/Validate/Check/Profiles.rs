@@ -890,7 +890,7 @@ pub fn Run(Options:&Options::Struct) -> Report::Report {
 			},
 		}
 
-		// Reactor identity and feature derivation.
+		// Reactor identity and unified-core feature derivation.
 		if Descriptor.Base.as_deref() != Some(Base) {
 			Fail(format!(
 				"descriptor Base '{}' != '{Base}'",
@@ -905,11 +905,20 @@ pub fn Run(Options:&Options::Struct) -> Report::Report {
 			));
 		}
 
+		let Core_Feature =
+			crate::Build::Resolution::Route::Output::Features::Core_Feature;
+
+		if Features.first().map(String::as_str) != Some(Core_Feature) {
+			Fail(format!(
+				"every profile's features must start with the unified core `{Core_Feature}`, found [{Features_Joined}]"
+			));
+		}
+
 		if Reactor
-			&& Features.first().map(String::as_str) != Some("ReactorBackend")
+			&& Features.get(1).map(String::as_str) != Some("ReactorBackend")
 		{
 			Fail(format!(
-				"-reactor features must start with ReactorBackend, found [{Features_Joined}]"
+				"-reactor features must place ReactorBackend after {Core_Feature}, found [{Features_Joined}]"
 			));
 		}
 
@@ -923,16 +932,6 @@ pub fn Run(Options:&Options::Struct) -> Report::Report {
 				Descriptor.Features.join(",")
 			));
 		}
-
-		let Route_Features:Vec<String> = Features
-			.iter()
-			.filter(|Each| {
-				*Each != "ReactorBackend"
-					&& *Each != "DevLog"
-					&& *Each != "RestReactorBuild"
-			})
-			.cloned()
-			.collect();
 
 		let DevLog = Features.iter().any(|Each| Each == "DevLog");
 
@@ -958,13 +957,40 @@ pub fn Run(Options:&Options::Struct) -> Report::Report {
 			));
 		}
 
-		let mut Expected_Features:Vec<String> = Vec::new();
+		// The generated `Route_Features` field is the runtime flavor adapter:
+		// the route branches the preset activates, derived from its dimensions.
+		let Expected_Route_Features:Vec<String> =
+			match Descriptor.Preset.as_deref() {
+				Some(Preset_Name) => {
+					crate::Build::Resolution::Route::Output::Features::Fn(
+						&Root,
+						Some(Preset_Name),
+					)
+					.map(|Each| {
+						Each.into_iter()
+							.map(str::to_string)
+							.collect::<Vec<String>>()
+					})
+					.unwrap_or_default()
+				},
+
+				None => Vec::new(),
+			};
+
+		if Descriptor.Route_Features != Expected_Route_Features {
+			Fail(format!(
+				"descriptor Route_Features [{}] != preset-active runtime branches [{}]",
+				Descriptor.Route_Features.join(","),
+				Expected_Route_Features.join(",")
+			));
+		}
+
+		let mut Expected_Features:Vec<String> =
+			vec![Core_Feature.to_string()];
 
 		if Reactor {
 			Expected_Features.push(String::from("ReactorBackend"));
 		}
-
-		Expected_Features.extend(Route_Features.iter().cloned());
 
 		if Rest_Reactor {
 			Expected_Features.push(String::from("RestReactorBuild"));
@@ -972,14 +998,6 @@ pub fn Run(Options:&Options::Struct) -> Report::Report {
 
 		if DevLog {
 			Expected_Features.push(String::from("DevLog"));
-		}
-
-		if Descriptor.Route_Features.join(",") != Route_Features.join(",") {
-			Fail(format!(
-				"descriptor Route_Features [{}] != [{}]",
-				Descriptor.Route_Features.join(","),
-				Route_Features.join(",")
-			));
 		}
 
 		if Descriptor.DevLog != Some(DevLog) {
@@ -991,7 +1009,7 @@ pub fn Run(Options:&Options::Struct) -> Report::Report {
 
 		if Descriptor.Features.join(",") != Expected_Features.join(",") {
 			Fail(format!(
-				"descriptor Features [{}] != derived [{}]",
+				"descriptor Features [{}] != derived unified-core [{}]",
 				Descriptor.Features.join(","),
 				Expected_Features.join(",")
 			));

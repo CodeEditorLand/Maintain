@@ -2,92 +2,96 @@
 //!
 //! ## Contract
 //!
-//! - `Start(Options, Sink)` spawns one `Reactor` session that owns the
-//!   process-wide `Catalog::Shared_Machine()` (including its `Facts::Prelude`),
-//!   the in-flight table, generation, counters, bounded outcome ledger and
-//!   `Latest<Arc<Snapshot>>`. `Start_With(Options, Arc<Machine>, Sink)` is the
-//!   same session over a caller-owned machine (custom `FileStore`, prelude or
-//!   an isolated `Machine::New()` in tests).
-//! - Typed `Command::Run { ID, Root, Kind, Reply }` maps one catalog id to
-//!   `Catalog::Find(ID)` and calls the existing `Entry::{Run,Emit,Check}`; the
-//!   session never re-implements a domain. Unknown ids are a typed
-//!   `Hosted::Derivation::Error` naming `Derivation.Session`.
-//! - `Handle::{Derive,Emit,Check}` are the typed async API returning
-//!   `Certificate`, `Vec<Emitted>` and the stale-artifact list; `Check` enters
-//!   `Facts::Read_Only` on the blocking worker thread, so the shared machine's
-//!   `Facts::Prelude` verifies facts read-only and never regenerates them.
-//!   `Derive`/`Emit` keep the prelude's auto-regeneration behavior.
-//! - Single-flight: requests with the same `(Kind, ID, Root)` share one
+//! - `Start(Options, Sink)` spawns one `Reactor::Job` broker (the canonical
+//!   keyed single-flight owner) over the process-wide
+//!   `Catalog::Shared_Machine()` (including its `Facts::Prelude`);
+//!   `Start_With(Options, Arc<Machine>, Sink)` is the same session over a
+//!   caller-owned machine (custom `FileStore`, prelude or an isolated
+//!   `Machine::New()` in tests). The broker owns the in-flight table,
+//!   generation, bounded outcome ledger, cumulative counters, cooperative
+//!   cancel tokens, deadlines, cancellation and `Latest<Arc<Snapshot>>`; this
+//!   module owns only the Deriver domain work and the projection of the
+//!   broker's records and events into the session's typed public vocabulary.
+//! - The flight key is `(Kind, ID, Root)`: requests with the same key share one
 //!   in-flight operation and one reply, so two concurrent first derivations of
 //!   the same key compute once instead of racing the machine's memo. Distinct
 //!   keys, kinds or roots never share work. The request key is the exact
 //!   catalog id and root, not a guessed content key: the machine computes the
 //!   content-addressed key only after the prelude has refreshed inputs.
-//! - Each admitted request is a `Reactor::Operation::Operations` entry with a
-//!   generational `RequestKey`, a total deadline (`Options::Timeout`) and
-//!   bounded in-flight permits (`Options::Max_In_Flight`). Admission never
-//!   waits: `try_submit_timeout` refuses with `Overloaded` (counted, typed
-//!   reply) when every permit is held. Domain work runs on
-//!   `tokio::task::spawn_blocking`, never on the actor task.
+//! - Typed `Handle::{Derive,Emit,Check}` are the async API returning
+//!   `Certificate`, `Vec<Emitted>` and the stale-artifact list. The worker maps
+//!   one catalog id to `Catalog::Find(ID)` and calls the existing
+//!   `Entry::{Run,Emit,Check}`; the session never re-implements a domain.
+//!   Unknown ids are a typed `Hosted::Derivation::Error` naming
+//!   `Derivation.Session`. `Check` enters `Facts::Read_Only` on the blocking
+//!   worker thread, so the shared machine's `Facts::Prelude` verifies facts
+//!   read-only and never regenerates them. `Derive`/`Emit` keep the prelude's
+//!   auto-regeneration behavior.
+//! - Each admitted request is an operation with a generational `RequestKey`, a
+//!   total deadline (`Options::Timeout`) and bounded in-flight permits
+//!   (`Options::Max_In_Flight`). Admission never waits: the broker refuses with
+//!   `Overloaded` (counted, typed reply) when every permit is held. Domain work
+//!   runs on `tokio::task::spawn_blocking`, never on the actor task.
 //! - Cancellation: `Cancel`, `Cancel_All`, `Invalidate` and handle drop settle
 //!   live operations as `Cancelled`. A derivation is synchronous CPU/IO owned
 //!   by the domain, so cancellation stops waiting and rejects the result at the
 //!   next await boundary; it cannot preempt an in-progress `Domain::Derive`.
-//! - Stale results: `Invalidate` increments the session generation, clears the
-//!   machine's in-memory memo, removes every in-flight entry, replies to their
+//! - Stale results: `Invalidate` clears the machine's in-memory memo, bumps the
+//!   broker generation, supersedes every in-flight flight, replies to its
 //!   waiters and cancels the operations. A completion whose operation key is no
-//!   longer live, or whose entry generation differs, is recorded as `Stale` and
-//!   never applied.
+//!   longer live, or whose flight generation differs, is recorded as `Stale`
+//!   and never applied.
 //! - Outcomes are a closed vocabulary (`Record_Kind`); every settlement is
-//!   appended to a `Ring` bounded by `Options::Ledger` (evictions counted in
-//!   `Ledger_Dropped`). Counters cover submitted, coalesced, completed, failed,
-//!   cancelled, timed out, rejected, stale and invalidated; events mirror
-//!   transitions through the actor `Outbox`.
-//! - Shutdown: the last external `Handle` sends `Shutdown`; the session cancels
-//!   in-flight work, replies to waiters, drops its `Operations` handle, aborts
-//!   the forwarding proactor and releases its own mailbox clone so the actor
-//!   task drains and ends. `Drop` uses `try_current()` and never panics.
+//!   appended to a bounded ledger (evictions counted in `Ledger_Dropped`).
+//!   Counters cover submitted, coalesced, completed, failed, cancelled, timed
+//!   out, rejected, stale and invalidated; events mirror transitions through
+//!   the broker's outbox sink in order. Refused submissions count `Rejected`
+//!   and emit `Event::Rejected` without appending a ledger row, preserving the
+//!   original session ledger.
+//! - Shutdown: the last external `Handle` drops its broker handle, which sends
+//!   graceful shutdown: the broker supersedes in-flight flights with the
+//!   shutdown reason, replies to waiters, drops its `Operations` handle, aborts
+//!   the forwarding proactor and ends its session task. `Drop` uses
+//!   `try_current()` and never panics.
 //!
 //! ## Limits
 //!
-//! - `Start`/`Start_With` require a Tokio runtime context (they spawn the actor
-//!   and forwarding proactor); they panic otherwise, exactly like
-//!   `Actor::spawn`. `Snapshot()` and `is_closed()` need no runtime.
+//! - `Start`/`Start_With` require a Tokio runtime context (they spawn the
+//!   broker); they panic otherwise, exactly like `Actor::spawn`. `Snapshot()`
+//!   and `is_closed()` need no runtime.
 //! - A dropped operation's blocking task may finish its current derivation; the
-//!   `Operations` completion for it is discarded and the session never applies
-//!   it.
+//!   broker's completion for it is discarded and the session never applies it.
 //! - The bounded ledger keeps outcome summaries, not `Certificate` values;
 //!   callers that need the certificate await `Derive`.
-//! - Dropping the last `Handle` outside a Tokio runtime sends `Shutdown` with
+//! - Dropping the last `Handle` outside a Tokio runtime sends shutdown with
 //!   `try_send` (best effort); if the mailbox is full the actor drains the
 //!   queued commands and ends when the runtime is torn down.
+//! - `Invalidate` clears the machine memo immediately before asking the broker
+//!   to bump its generation; the two steps are not one atomic transaction, so a
+//!   request admitted in that window is still superseded by the broker.
 
 use std::{
-	collections::HashMap,
 	path::{Path, PathBuf},
-	sync::{Arc, Mutex},
+	sync::Arc,
 	time::Duration,
 };
 
 use ::Reactor::{
-	Actor::{
-		Outbox,
-		Proactor as ProactorTrait,
-		Reactor as ReactorTrait,
-		ReactorHandle,
-		spawn,
+	Job::{
+		self,
+		CancelToken,
+		Event as BrokerEvent,
+		Handle as BrokerHandle,
+		JobError,
+		Options as BrokerOptions,
+		Record as BrokerRecord,
+		RecordCause,
+		RecordKind as BrokerRecordKind,
+		Snapshot as BrokerSnapshot,
 	},
-	Completion,
-	Latest,
-	Operations,
-	Outcome as Operation_Outcome,
 	RequestKey,
-	Ring,
-	SubmitError,
-	spawn_operations,
 };
 use Hosted::Derivation::{Certificate, Emitted, Error, Machine};
-use tokio::sync::oneshot;
 
 /// Which catalog entry point a request runs.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
@@ -158,12 +162,24 @@ impl Options {
 
 		self
 	}
+
+	/// Translate the session bounds into the shared broker's bounds.
+	fn Broker(&self) -> BrokerOptions {
+		BrokerOptions {
+			capacity:self.Capacity,
+			completion_capacity:self.Completion_Capacity,
+			max_in_flight:self.Max_In_Flight,
+			timeout:self.Timeout,
+			ledger:self.Ledger,
+			ledger_rejected:false,
+		}
+	}
 }
 
 /// Lifecycle counters of one session, read into an immutable `Snapshot`.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub struct Counters {
-	/// Operations admitted to `Operations` (one per distinct flight key).
+	/// Operations admitted to the broker (one per distinct flight key).
 	pub Submitted:u64,
 
 	/// Duplicate requests that joined an existing in-flight operation.
@@ -303,54 +319,8 @@ pub struct Snapshot {
 	pub Runtime:Option<::Reactor::MetricsSnapshot>,
 }
 
-/// Typed commands accepted by the session actor.
-pub enum Command {
-	Run {
-		ID:String,
-		Root:PathBuf,
-		Kind:Kind,
-		Reply:oneshot::Sender<Result<Reply, Error>>,
-	},
-
-	Invalidate {
-		Reply:oneshot::Sender<u64>,
-	},
-
-	Cancel {
-		Op:RequestKey,
-		Reply:oneshot::Sender<bool>,
-	},
-
-	Cancel_All {
-		Reply:oneshot::Sender<usize>,
-	},
-
-	/// Internal completion routed from the forwarding proactor.
-	Completed(Completion<Reply, Error>),
-
-	/// Internal graceful shutdown sent by the last external handle.
-	Shutdown,
-}
-
-/// One in-flight operation plus every caller coalesced onto it.
-struct Flight {
-	Op:RequestKey,
-	Generation:u64,
-	Kind:Kind,
-	ID:String,
-	Root:PathBuf,
-	Waiters:Vec<oneshot::Sender<Result<Reply, Error>>>,
-}
-
+/// The logical single-flight key: entry point, catalog id and root.
 type Flight_Key = (Kind, String, PathBuf);
-
-type Actor_Slot = Arc<Mutex<Option<ReactorHandle<Command>>>>;
-
-fn Slot_Lock(
-	Slot:&Mutex<Option<ReactorHandle<Command>>>,
-) -> std::sync::MutexGuard<'_, Option<ReactorHandle<Command>>> {
-	Slot.lock().unwrap_or_else(|Each| Each.into_inner())
-}
 
 /// Which machine a session drives: the shared catalog machine or a caller's.
 #[derive(Clone)]
@@ -367,23 +337,6 @@ impl Engine {
 
 			Engine::Owned(Machine) => Machine.as_ref(),
 		}
-	}
-}
-
-/// Forwards `Operations` completions into the session actor's bounded mailbox.
-struct Forward;
-
-impl ProactorTrait for Forward {
-	type Completion = Completion<Reply, Error>;
-
-	type Event = Completion<Reply, Error>;
-
-	fn completed(
-		&mut self,
-		Completion:Self::Completion,
-		out:&mut Outbox<Self::Event>,
-	) {
-		out.push(Completion);
 	}
 }
 
@@ -416,471 +369,188 @@ fn Run_Work(
 	}
 }
 
-/// The single owner of derivation session state.
-struct Owner {
-	Options:Options,
+/// Map a broker record kind into the session's closed outcome vocabulary.
+fn Map_Outcome(Kind:BrokerRecordKind) -> Option<Record_Kind> {
+	match Kind {
+		BrokerRecordKind::Completed => Some(Record_Kind::Completed),
 
-	Engine:Engine,
+		BrokerRecordKind::Failed => Some(Record_Kind::Failed),
 
-	Operations:Option<Operations<Reply, Error>>,
+		BrokerRecordKind::Cancelled => Some(Record_Kind::Cancelled),
 
-	Forward_Task:Option<tokio::task::JoinHandle<()>>,
+		BrokerRecordKind::TimedOut => Some(Record_Kind::Timed_Out),
 
-	Actor_Slot:Actor_Slot,
+		BrokerRecordKind::Invalidated => Some(Record_Kind::Invalidated),
 
-	View:Latest<Arc<Snapshot>>,
+		BrokerRecordKind::Stale => Some(Record_Kind::Stale),
 
-	In_Flight:HashMap<Flight_Key, Flight>,
-
-	Generation:u64,
-
-	Ledger:Ring<Record>,
-
-	Counters:Counters,
-
-	Closed:bool,
+		// Refused submissions are counted and emitted as events, never ledgered
+		// by this session (`ledger_rejected: false`).
+		BrokerRecordKind::Rejected => None,
+	}
 }
 
-impl Owner {
-	/// Publish a fresh immutable view after every state transition.
-	fn Publish(&self) {
-		let Snapshot = Snapshot {
-			Generation:self.Generation,
-			In_Flight:self.In_Flight.len(),
-			Closed:self.Closed,
-			Max_In_Flight:self.Options.Max_In_Flight,
-			Counters:self.Counters,
-			Ledger:self.Ledger.iter().cloned().collect(),
-			Ledger_Dropped:self.Ledger.dropped(),
-			Runtime:self.Operations.as_ref().map(|Each| Each.metrics()),
-		};
+/// Format the session's ledger/event message for a broker cause and error.
+fn Message_Of(
+	Cause:RecordCause,
+	Error:Option<&Error>,
+	Timeout:Duration,
+) -> Option<String> {
+	match Cause {
+		RecordCause::Completed => None,
 
-		self.View.publish(Arc::new(Snapshot));
-	}
+		RecordCause::Failed => Error.map(|Each| Each.to_string()),
 
-	/// Append one row to the bounded outcome ledger.
-	fn Record(&mut self, Record:Record) { let _ = self.Ledger.push(Record); }
-
-	/// Remove the live flight owning `Op`, if any.
-	fn Take_Flight(&mut self, Op:RequestKey) -> Option<Flight> {
-		let Key = self
-			.In_Flight
-			.iter()
-			.find_map(|(Key, Flight)| (Flight.Op == Op).then(|| Key.clone()))?;
-
-		self.In_Flight.remove(&Key)
-	}
-
-	/// Record a completion that no live flight (or no live generation) owns.
-	fn Stale_Completion(&mut self, Op:RequestKey, out:&mut Outbox<Event>) {
-		self.Counters.Stale += 1;
-
-		self.Record(Record {
-			Op,
-			ID:String::new(),
-			Root:PathBuf::new(),
-			Kind:Kind::Derive,
-			Generation:self.Generation,
-			Outcome:Record_Kind::Stale,
-			Message:Some(String::from(
-				"completion for a stale or unknown operation",
-			)),
-		});
-
-		out.push(Event::Stale { Op });
-
-		self.Publish();
-	}
-
-	/// Settle one admitted operation: update counters, ledger, events, waiters
-	/// and the published snapshot. The state transition is never skipped when a
-	/// waiter has already gone away.
-	fn Settle(
-		&mut self,
-		Op:RequestKey,
-		Flight:Flight,
-		Outcome:Operation_Outcome<Result<Reply, Error>, Error>,
-		out:&mut Outbox<Event>,
-	) {
-		let (Kind, Reply):(Record_Kind, Result<Reply, Error>) = match Outcome {
-			Operation_Outcome::Completed(Ok(Value)) => {
-				(Record_Kind::Completed, Ok(Value))
-			},
-
-			Operation_Outcome::Completed(Err(Why))
-			| Operation_Outcome::Failed(Why)
-			| Operation_Outcome::Degraded(Why) => (Record_Kind::Failed, Err(Why)),
-
-			Operation_Outcome::Cancelled => {
-				(
-					Record_Kind::Cancelled,
-					Err(Error::Fn(
-						"Derivation.Session",
-						"derivation request was cancelled",
-					)),
-				)
-			},
-
-			Operation_Outcome::TimedOut => {
-				(
-					Record_Kind::Timed_Out,
-					Err(Error::Fn(
-						"Derivation.Session",
-						format!(
-							"derivation exceeded the {:?} deadline",
-							self.Options.Timeout
-						),
-					)),
-				)
-			},
-		};
-
-		match Kind {
-			Record_Kind::Completed => self.Counters.Completed += 1,
-
-			Record_Kind::Failed => self.Counters.Failed += 1,
-
-			Record_Kind::Cancelled => self.Counters.Cancelled += 1,
-
-			Record_Kind::Timed_Out => self.Counters.Timed_Out += 1,
-
-			_ => {},
-		}
-
-		let Message = Reply.as_ref().err().map(|Each| Each.to_string());
-
-		self.Record(Record {
-			Op,
-			ID:Flight.ID.clone(),
-			Root:Flight.Root,
-			Kind:Flight.Kind,
-			Generation:Flight.Generation,
-			Outcome:Kind,
-			Message:Message.clone(),
-		});
-
-		out.push(Event::Settled {
-			Op,
-			ID:Flight.ID,
-			Kind:Flight.Kind,
-			Outcome:Kind,
-			Message,
-		});
-
-		for Waiter in Flight.Waiters {
-			let _ = Waiter.send(Reply.clone());
-		}
-
-		self.Publish();
-	}
-
-	/// Admit one request or coalesce it onto the live flight for its key.
-	fn Run(
-		&mut self,
-		ID:String,
-		Root:PathBuf,
-		Kind:Kind,
-		Reply:oneshot::Sender<Result<Reply, Error>>,
-		out:&mut Outbox<Event>,
-	) {
-		if self.Closed {
-			let _ = Reply.send(Err(Error::Fn(
-				"Derivation.Session",
-				"session is shut down",
-			)));
-
-			return;
-		}
-
-		let Key = (Kind, ID.clone(), Root.clone());
-
-		if let Some(Flight) = self.In_Flight.get_mut(&Key) {
-			Flight.Waiters.push(Reply);
-
-			self.Counters.Coalesced += 1;
-
-			out.push(Event::Coalesced { ID, Root, Kind });
-
-			self.Publish();
-
-			return;
-		}
-
-		let Some(Operations) = self.Operations.as_ref() else {
-			self.Counters.Rejected += 1;
-
-			out.push(Event::Rejected {
-				ID:ID.clone(),
-				Root:Root.clone(),
-				Kind,
-			});
-
-			self.Publish();
-
-			let _ = Reply.send(Err(Error::Fn(
-				"Derivation.Session",
-				"session is shut down",
-			)));
-
-			return;
-		};
-
-		let Task_Engine = self.Engine.clone();
-
-		let Task_ID = ID.clone();
-
-		let Task_Root = Root.clone();
-
-		let Future = async move {
-			tokio::task::spawn_blocking(move || {
-				Run_Work(&Task_Engine, &Task_ID, &Task_Root, Kind)
-			})
-			.await
-			.map_err(|Why| {
+		RecordCause::Cancelled => {
+			Some(
 				Error::Fn(
 					"Derivation.Session",
-					format!("derivation worker failed: {Why}"),
+					"derivation request was cancelled",
 				)
-			})?
-		};
+				.to_string(),
+			)
+		},
 
-		let Handle =
-			match Operations.try_submit_timeout(Future, self.Options.Timeout) {
-				Ok(Handle) => Handle,
+		RecordCause::TimedOut => {
+			Some(
+				Error::Fn(
+					"Derivation.Session",
+					format!("derivation exceeded the {:?} deadline", Timeout),
+				)
+				.to_string(),
+			)
+		},
 
-				Err(SubmitError::Overloaded(_)) => {
-					self.Counters.Rejected += 1;
+		RecordCause::Superseded => {
+			Some(String::from("derivation request superseded by invalidation"))
+		},
 
-					out.push(Event::Rejected {
-						ID:ID.clone(),
-						Root:Root.clone(),
-						Kind,
-					});
+		RecordCause::Shutdown => {
+			Some(String::from("derivation session is shutting down"))
+		},
 
-					self.Publish();
+		RecordCause::Stale => {
+			Some(String::from("completion for a stale or unknown operation"))
+		},
 
-					let _ = Reply.send(Err(Error::Fn(
-						"Derivation.Session",
-						format!(
-							"derivation session is at capacity ({} in flight); \
-						 retry later",
-							self.Options.Max_In_Flight
-						),
-					)));
+		// Refusal causes never reach a ledger row or a `Settled` event.
+		RecordCause::Overloaded | RecordCause::Closed => None,
+	}
+}
 
-					return;
+/// Project one broker ledger row into the session's public record.
+fn Map_Record(
+	Row:BrokerRecord<Flight_Key, Error>,
+	Timeout:Duration,
+) -> Option<Record> {
+	let Outcome = Map_Outcome(Row.kind)?;
+
+	let (Kind, ID, Root) = match Row.key {
+		Some((Kind, ID, Root)) => (Kind, ID, Root),
+
+		None => (Kind::Derive, String::new(), PathBuf::new()),
+	};
+
+	let Message = Message_Of(Row.cause, Row.error.as_ref(), Timeout);
+
+	Some(Record {
+		Op:Row.op.unwrap_or_default(),
+		ID,
+		Root,
+		Kind,
+		Generation:Row.generation,
+		Outcome,
+		Message,
+	})
+}
+
+/// Project one broker snapshot into the session's public snapshot.
+fn Map_Snapshot(
+	Source:BrokerSnapshot<Flight_Key, Error>,
+	Timeout:Duration,
+) -> Snapshot {
+	Snapshot {
+		Generation:Source.generation,
+		In_Flight:Source.in_flight,
+		Closed:Source.closed,
+		Max_In_Flight:Source.max_in_flight,
+		Counters:Counters {
+			Submitted:Source.counters.submitted,
+			Coalesced:Source.counters.coalesced,
+			Completed:Source.counters.completed,
+			Failed:Source.counters.failed,
+			Cancelled:Source.counters.cancelled,
+			Timed_Out:Source.counters.timed_out,
+			Rejected:Source.counters.rejected,
+			Stale:Source.counters.stale,
+			Invalidated:Source.counters.invalidated,
+		},
+		Ledger:Source
+			.ledger
+			.into_iter()
+			.filter_map(|Row| Map_Record(Row, Timeout))
+			.collect(),
+		Ledger_Dropped:Source.ledger_dropped,
+		Runtime:Source.runtime,
+	}
+}
+
+/// Project one broker transition event into the session's public event.
+fn Map_Event(Source:BrokerEvent<Flight_Key, Error>, Timeout:Duration) -> Event {
+	match Source {
+		BrokerEvent::Started { key: (Kind, ID, Root), op, generation: _ } => {
+			Event::Started { Op:op, ID, Root, Kind }
+		},
+
+		BrokerEvent::Coalesced { key: (Kind, ID, Root), op: _ } => {
+			Event::Coalesced { ID, Root, Kind }
+		},
+
+		BrokerEvent::Settled {
+			key: (Kind, ID, _Root),
+			op,
+			kind: _,
+			cause,
+			error,
+		} => {
+			let Outcome = match cause {
+				RecordCause::Completed => Record_Kind::Completed,
+
+				RecordCause::Failed => Record_Kind::Failed,
+
+				RecordCause::Cancelled => Record_Kind::Cancelled,
+
+				RecordCause::TimedOut => Record_Kind::Timed_Out,
+
+				RecordCause::Superseded | RecordCause::Shutdown => {
+					Record_Kind::Invalidated
 				},
 
-				Err(SubmitError::Closed(_)) => {
-					self.Counters.Rejected += 1;
+				RecordCause::Stale => Record_Kind::Stale,
 
-					out.push(Event::Rejected { ID, Root, Kind });
-
-					self.Publish();
-
-					let _ = Reply.send(Err(Error::Fn(
-						"Derivation.Session",
-						"session is shut down",
-					)));
-
-					return;
+				RecordCause::Overloaded | RecordCause::Closed => {
+					Record_Kind::Failed
 				},
 			};
 
-		let Op = Handle.key();
+			let Message = Message_Of(cause, error.as_ref(), Timeout);
 
-		// The session tracks settlement by RequestKey; detaching keeps the
-		// operation running for the proactor without an armed caller handle.
-		Handle.detach();
+			Event::Settled { Op:op, ID, Kind, Outcome, Message }
+		},
 
-		self.In_Flight.insert(
-			Key,
-			Flight {
-				Op,
-				Generation:self.Generation,
-				Kind,
-				ID:ID.clone(),
-				Root:Root.clone(),
-				Waiters:vec![Reply],
-			},
-		);
+		BrokerEvent::Stale { op } => Event::Stale { Op:op },
 
-		self.Counters.Submitted += 1;
+		BrokerEvent::Rejected { key: (Kind, ID, Root), reason: _ } => {
+			Event::Rejected { ID, Root, Kind }
+		},
 
-		out.push(Event::Started { Op, ID, Root, Kind });
+		BrokerEvent::Invalidated { generation, superseded } => {
+			Event::Invalidated { Generation:generation, Superseded:superseded }
+		},
 
-		self.Publish();
-	}
-
-	/// Cancel every live flight in the runtime and reply to its waiters.
-	fn Supersede(
-		&mut self,
-		Reason:&str,
-		Outcome:Record_Kind,
-		out:&mut Outbox<Event>,
-	) -> usize {
-		let Flights:Vec<Flight> =
-			self.In_Flight.drain().map(|(_, Flight)| Flight).collect();
-
-		let Count = Flights.len();
-
-		for Flight in Flights {
-			self.Counters.Invalidated += 1;
-
-			self.Record(Record {
-				Op:Flight.Op,
-				ID:Flight.ID.clone(),
-				Root:Flight.Root,
-				Kind:Flight.Kind,
-				Generation:Flight.Generation,
-				Outcome,
-				Message:Some(Reason.to_string()),
-			});
-
-			for Waiter in Flight.Waiters {
-				let _ =
-					Waiter.send(Err(Error::Fn("Derivation.Session", Reason)));
-			}
-
-			if let Some(Operations) = self.Operations.clone() {
-				if let Ok(Runtime) = tokio::runtime::Handle::try_current() {
-					Runtime.spawn(async move {
-						let _ = Operations.cancel(Flight.Op).await;
-					});
-				}
-			}
-		}
-
-		Count
-	}
-}
-
-impl ReactorTrait for Owner {
-	type Command = Command;
-
-	type Event = Event;
-
-	fn handle(&mut self, Message:Command, out:&mut Outbox<Event>) {
-		match Message {
-			Command::Run { ID, Root, Kind, Reply } => {
-				self.Run(ID, Root, Kind, Reply, out);
-			},
-
-			Command::Completed(Completion { key: Op, outcome: Outcome }) => {
-				let Some(Flight) = self.Take_Flight(Op) else {
-					self.Stale_Completion(Op, out);
-
-					return;
-				};
-
-				if Flight.Generation != self.Generation {
-					self.Stale_Completion(Op, out);
-
-					return;
-				}
-
-				self.Settle(Op, Flight, Outcome, out);
-			},
-
-			Command::Invalidate { Reply } => {
-				self.Generation += 1;
-
-				self.Engine.Machine().Invalidate();
-
-				let Superseded = self.Supersede(
-					"derivation request superseded by invalidation",
-					Record_Kind::Invalidated,
-					out,
-				);
-
-				out.push(Event::Invalidated {
-					Generation:self.Generation,
-					Superseded,
-				});
-
-				self.Publish();
-
-				let _ = Reply.send(self.Generation);
-			},
-
-			Command::Cancel { Op, Reply } => {
-				let Some(Operations) = self.Operations.clone() else {
-					let _ = Reply.send(false);
-
-					return;
-				};
-
-				match tokio::runtime::Handle::try_current() {
-					Ok(Runtime) => {
-						Runtime.spawn(async move {
-							let Won = Operations.cancel(Op).await;
-
-							let _ = Reply.send(Won);
-						});
-					},
-
-					Err(_) => {
-						let _ = Reply.send(false);
-					},
-				}
-			},
-
-			Command::Cancel_All { Reply } => {
-				let Some(Operations) = self.Operations.clone() else {
-					let _ = Reply.send(0);
-
-					return;
-				};
-
-				match tokio::runtime::Handle::try_current() {
-					Ok(Runtime) => {
-						Runtime.spawn(async move {
-							let Count = Operations.cancel_all().await;
-
-							let _ = Reply.send(Count);
-						});
-					},
-
-					Err(_) => {
-						let _ = Reply.send(0);
-					},
-				}
-			},
-
-			Command::Shutdown => {
-				if self.Closed {
-					return;
-				}
-
-				self.Closed = true;
-
-				self.Generation += 1;
-
-				let Cancelled = self.Supersede(
-					"derivation session is shutting down",
-					Record_Kind::Invalidated,
-					out,
-				);
-
-				// Drop the runtime handle and the forwarding proactor so the
-				// completion mailbox closes and the forward task ends.
-				self.Operations.take();
-
-				if let Some(Task) = self.Forward_Task.take() {
-					Task.abort();
-				}
-
-				// Release the stored self-handle clone; the last external
-				// handle already dropped before sending Shutdown.
-				let Own = Slot_Lock(&self.Actor_Slot).take();
-
-				drop(Own);
-
-				out.push(Event::Shutdown { Cancelled });
-
-				self.Publish();
-			},
-		}
+		BrokerEvent::Shutdown { cancelled } => {
+			Event::Shutdown { Cancelled:cancelled }
+		},
 	}
 }
 
@@ -891,43 +561,87 @@ pub struct Handle {
 }
 
 struct Handle_Inner {
-	Actor:ReactorHandle<Command>,
+	/// The canonical keyed single-flight broker that owns session state.
+	Broker:BrokerHandle<Flight_Key, Reply, Error>,
 
-	View:Latest<Arc<Snapshot>>,
-}
+	/// Which machine the blocking workers drive.
+	Engine:Engine,
 
-impl Drop for Handle_Inner {
-	fn drop(&mut self) {
-		if self.Actor.is_closed() {
-			return;
-		}
+	/// Normalized total deadline used to format timeout messages.
+	Timeout:Duration,
 
-		match tokio::runtime::Handle::try_current() {
-			Ok(Runtime) => {
-				let Actor = self.Actor.clone();
-
-				Runtime.spawn(async move {
-					let _ = Actor.send(Command::Shutdown).await;
-				});
-			},
-
-			Err(_) => {
-				let _ = self.Actor.try_send(Command::Shutdown);
-			},
-		}
-	}
+	/// Normalized permit bound used to format capacity messages.
+	Max_In_Flight:usize,
 }
 
 impl Handle {
 	/// The newest published session snapshot (lock-free, never awaits).
 	pub fn Snapshot(&self) -> Snapshot {
-		let View = self.Inner.View.borrow();
-
-		(**View).clone()
+		Map_Snapshot(self.Inner.Broker.snapshot(), self.Inner.Timeout)
 	}
 
-	/// Whether the session command port refuses new requests.
-	pub fn is_closed(&self) -> bool { self.Inner.Actor.is_closed() }
+	/// Whether the session refuses new requests.
+	pub fn is_closed(&self) -> bool { self.Inner.Broker.is_closed() }
+
+	/// Map a broker failure into the session's typed domain error.
+	fn Map_Error(&self, Failure:JobError<Error>) -> Error {
+		match Failure {
+			JobError::Failed(Why) | JobError::Degraded(Why) => Why,
+
+			JobError::Cancelled => {
+				Error::Fn(
+					"Derivation.Session",
+					"derivation request was cancelled",
+				)
+			},
+
+			JobError::TimedOut => {
+				Error::Fn(
+					"Derivation.Session",
+					format!(
+						"derivation exceeded the {:?} deadline",
+						self.Inner.Timeout
+					),
+				)
+			},
+
+			JobError::Overloaded => {
+				Error::Fn(
+					"Derivation.Session",
+					format!(
+						"derivation session is at capacity ({} in flight); retry \
+						 later",
+						self.Inner.Max_In_Flight
+					),
+				)
+			},
+
+			JobError::Superseded => {
+				Error::Fn(
+					"Derivation.Session",
+					"derivation request superseded by invalidation",
+				)
+			},
+
+			JobError::Shutdown => {
+				Error::Fn(
+					"Derivation.Session",
+					"derivation session is shutting down",
+				)
+			},
+
+			JobError::Closed => {
+				Error::Fn(
+					"Derivation.Session",
+					match self.Inner.Broker.is_closed() {
+						true => "session is shut down",
+
+						false => "session is closed",
+					},
+				)
+			},
+		}
+	}
 
 	async fn Run(
 		&self,
@@ -935,19 +649,34 @@ impl Handle {
 		Root:PathBuf,
 		Kind:Kind,
 	) -> Result<Reply, Error> {
-		let (Reply_Tx, Reply_Rx) = oneshot::channel();
+		let Key:Flight_Key = (Kind, ID.clone(), Root.clone());
 
-		self.Inner
-			.Actor
-			.send(Command::Run { ID, Root, Kind, Reply:Reply_Tx })
-			.await
-			.map_err(|_| {
-				Error::Fn("Derivation.Session", "session is closed")
-			})?;
+		let Engine = self.Inner.Engine.clone();
 
-		Reply_Rx.await.map_err(|_| {
-			Error::Fn("Derivation.Session", "session dropped the request")
-		})?
+		let Task_ID = ID;
+
+		let Task_Root = Root;
+
+		let Outcome = self
+			.Inner
+			.Broker
+			.submit(Key, move |_Token:CancelToken| {
+				async move {
+					tokio::task::spawn_blocking(move || {
+						Run_Work(&Engine, &Task_ID, &Task_Root, Kind)
+					})
+					.await
+					.map_err(|Why| {
+						Error::Fn(
+							"Derivation.Session",
+							format!("derivation worker failed: {Why}"),
+						)
+					})?
+				}
+			})
+			.await;
+
+		Outcome.map_err(|Failure| self.Map_Error(Failure))
 	}
 
 	/// Derive one catalog id at `Root` and return its certificate.
@@ -1026,17 +755,13 @@ impl Handle {
 	///
 	/// Returns a closed-session message when the actor is gone.
 	pub async fn Invalidate(&self) -> Result<u64, String> {
-		let (Reply, Response) = oneshot::channel();
+		self.Inner.Engine.Machine().Invalidate();
 
 		self.Inner
-			.Actor
-			.send(Command::Invalidate { Reply })
+			.Broker
+			.invalidate()
 			.await
-			.map_err(|_| String::from("derivation session is closed"))?;
-
-		Response
-			.await
-			.map_err(|_| String::from("derivation session dropped the request"))
+			.map_err(|_| String::from("derivation session is closed"))
 	}
 
 	/// Cancel one live operation by its generational key.
@@ -1045,17 +770,11 @@ impl Handle {
 	///
 	/// Returns a closed-session message when the actor is gone.
 	pub async fn Cancel(&self, Op:RequestKey) -> Result<bool, String> {
-		let (Reply, Response) = oneshot::channel();
-
 		self.Inner
-			.Actor
-			.send(Command::Cancel { Op, Reply })
+			.Broker
+			.cancel(Op)
 			.await
-			.map_err(|_| String::from("derivation session is closed"))?;
-
-		Response
-			.await
-			.map_err(|_| String::from("derivation session dropped the request"))
+			.map_err(|_| String::from("derivation session is closed"))
 	}
 
 	/// Cancel every live operation.
@@ -1064,17 +783,11 @@ impl Handle {
 	///
 	/// Returns a closed-session message when the actor is gone.
 	pub async fn Cancel_All(&self) -> Result<usize, String> {
-		let (Reply, Response) = oneshot::channel();
-
 		self.Inner
-			.Actor
-			.send(Command::Cancel_All { Reply })
+			.Broker
+			.cancel_all()
 			.await
-			.map_err(|_| String::from("derivation session is closed"))?;
-
-		Response
-			.await
-			.map_err(|_| String::from("derivation session dropped the request"))
+			.map_err(|_| String::from("derivation session is closed"))
 	}
 }
 
@@ -1106,78 +819,22 @@ pub fn Start_With(
 fn Launch(
 	Options:Options,
 	Engine:Engine,
-	Sink:impl FnMut(Event) + Send + 'static,
+	mut Sink:impl FnMut(Event) + Send + 'static,
 ) -> Handle {
 	let Options = Options.Normalized();
 
-	let View:Latest<Arc<Snapshot>> = Latest::new(Arc::new(Snapshot {
-		Generation:0,
-		In_Flight:0,
-		Closed:false,
-		Max_In_Flight:Options.Max_In_Flight,
-		Counters:Counters::default(),
-		Ledger:Vec::new(),
-		Ledger_Dropped:0,
-		Runtime:None,
-	}));
+	let Timeout = Options.Timeout;
 
-	let Slot:Actor_Slot = Arc::new(Mutex::new(None));
+	let Max_In_Flight = Options.Max_In_Flight;
 
-	let Slot_For_Sink = Arc::clone(&Slot);
+	let (Broker, _Runner) =
+		Job::start::<Flight_Key, Reply, Error>(Options.Broker(), move |Each| {
+			Sink(Map_Event(Each, Timeout))
+		});
 
-	let (Operations, Forward_Task) = spawn_operations::<Reply, Error, Forward, _>(
-		Forward,
-		Options.Completion_Capacity,
-		Options.Max_In_Flight,
-		move |Completion| {
-			let Target = Slot_Lock(&Slot_For_Sink).clone();
-
-			let Some(Actor) = Target else {
-				return;
-			};
-
-			let Retry = Actor.clone();
-
-			match Actor.try_send(Command::Completed(Completion)) {
-				Ok(()) => {},
-
-				Err(tokio::sync::mpsc::error::TrySendError::Full(Pending)) => {
-					// At most `Max_In_Flight` completions can need this
-					// bounded fallback: each in-flight operation settles
-					// exactly once.
-					if let Ok(Runtime) = tokio::runtime::Handle::try_current() {
-						Runtime.spawn(async move {
-							let _ = Retry.send(Pending).await;
-						});
-					}
-				},
-
-				Err(tokio::sync::mpsc::error::TrySendError::Closed(_)) => {},
-			}
-		},
-	);
-
-	let (Actor, _Runner) = spawn(
-		Owner {
-			Options:Options.clone(),
-			Engine,
-			Operations:Some(Operations),
-			Forward_Task:Some(Forward_Task),
-			Actor_Slot:Arc::clone(&Slot),
-			View:View.clone(),
-			In_Flight:HashMap::new(),
-			Generation:0,
-			Ledger:Ring::new(Options.Ledger),
-			Counters:Counters::default(),
-			Closed:false,
-		},
-		Options.Capacity,
-		Sink,
-	);
-
-	*Slot_Lock(&Slot) = Some(Actor.clone());
-
-	Handle { Inner:Arc::new(Handle_Inner { Actor, View }) }
+	Handle {
+		Inner:Arc::new(Handle_Inner { Broker, Engine, Timeout, Max_In_Flight }),
+	}
 }
 
 /// Environment switch for the opt-in derivation session.
@@ -1187,12 +844,9 @@ pub const Gate_Env:&str = "LAND_REACTOR_DERIVATIONS";
 /// (`LAND_REACTOR_DERIVATIONS` truthy: `1`, `true`, `on`, `yes` or `enabled`).
 /// Off by default, so the synchronous `Catalog` helpers stay the default path.
 pub fn Requested() -> bool {
-	std::env::var(Gate_Env).ok().is_some_and(|Value| {
-		matches!(
-			Value.trim().to_ascii_lowercase().as_str(),
-			"1" | "true" | "on" | "yes" | "enabled"
-		)
-	})
+	std::env::var(Gate_Env)
+		.ok()
+		.is_some_and(|Value| Hosted::Text::Truthy::Fn(&Value))
 }
 
 #[cfg(test)]
@@ -1209,39 +863,19 @@ mod Tests {
 	async fn Coalesces_Two_Queued_Derive_Requests_For_The_Same_Key() {
 		let Handle = Owned();
 
-		let (First_Tx, First_Rx) = oneshot::channel();
+		let Root = Root();
 
-		let (Second_Tx, Second_Rx) = oneshot::channel();
+		// Both requests are queued before the session actor runs, so the actor
+		// drains them in one batch: the first admits the operation and the
+		// second joins it before the blocking task can settle.
+		let (First, Second) = tokio::join!(
+			Handle.Derive("tools.build-config", Root.clone()),
+			Handle.Derive("tools.build-config", Root.clone()),
+		);
 
-		// Both commands are queued before the actor runs, so the actor drains
-		// them in one batch: the first admits the operation and the second
-		// joins it before the blocking task can settle.
-		Handle
-			.Inner
-			.Actor
-			.try_send(Command::Run {
-				ID:String::from("tools.build-config"),
-				Root:Root(),
-				Kind:Kind::Derive,
-				Reply:First_Tx,
-			})
-			.expect("enqueue first");
+		let First = First.expect("first derive");
 
-		Handle
-			.Inner
-			.Actor
-			.try_send(Command::Run {
-				ID:String::from("tools.build-config"),
-				Root:Root(),
-				Kind:Kind::Derive,
-				Reply:Second_Tx,
-			})
-			.expect("enqueue second");
-
-		let First = First_Rx.await.expect("first reply").expect("first derive");
-
-		let Second =
-			Second_Rx.await.expect("second reply").expect("second derive");
+		let Second = Second.expect("second derive");
 
 		assert_eq!(First.Key, Second.Key, "both callers share one outcome");
 
@@ -1262,43 +896,31 @@ mod Tests {
 		assert_eq!(View.Ledger[0].Kind, Kind::Derive);
 
 		assert_eq!(View.Ledger[0].ID, "tools.build-config");
+
+		assert_eq!(View.Ledger[0].Message, None);
 	}
 
 	#[tokio::test]
 	async fn Invalidate_Supersedes_Queued_Derive_And_Late_Result_Is_Stale() {
 		let Handle = Owned();
 
-		let (Run_Tx, Run_Rx) = oneshot::channel();
+		let Root = Root();
 
-		let (Invalidate_Tx, Invalidate_Rx) = oneshot::channel();
+		// Queue the derive and the invalidation before the actor runs so the
+		// invalidation supersedes the admitted flight in the same batch.
+		let (Run, Invalidate) = tokio::join!(
+			Handle.Derive("tools.build-config", Root),
+			Handle.Invalidate(),
+		);
 
-		Handle
-			.Inner
-			.Actor
-			.try_send(Command::Run {
-				ID:String::from("tools.build-config"),
-				Root:Root(),
-				Kind:Kind::Derive,
-				Reply:Run_Tx,
-			})
-			.expect("enqueue run");
-
-		Handle
-			.Inner
-			.Actor
-			.try_send(Command::Invalidate { Reply:Invalidate_Tx })
-			.expect("enqueue invalidate");
-
-		let Refused = Run_Rx
-			.await
-			.expect("run reply")
-			.expect_err("invalidate must supersede the in-flight request");
+		let Refused =
+			Run.expect_err("invalidate must supersede the in-flight request");
 
 		assert_eq!(Refused.Domain, "Derivation.Session");
 
 		assert!(Refused.Message.contains("superseded"), "{}", Refused.Message);
 
-		assert_eq!(Invalidate_Rx.await.expect("invalidate reply"), 1);
+		assert_eq!(Invalidate.expect("invalidate reply"), 1);
 
 		// Let the already-admitted operation settle; its completion must be
 		// rejected as stale instead of being applied to the new generation.
@@ -1333,5 +955,10 @@ mod Tests {
 		assert!(
 			View.Ledger.iter().any(|Each| Each.Outcome == Record_Kind::Stale)
 		);
+
+		assert!(View.Ledger.iter().any(|Each| {
+			Each.Message.as_deref()
+				== Some("derivation request superseded by invalidation")
+		}));
 	}
 }

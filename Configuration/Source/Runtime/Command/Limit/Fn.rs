@@ -1,4 +1,22 @@
 //! # Runtime::Command::Limit::Fn: run a program under a deadline and capture its result
+//!
+//! ## Contract
+//!
+//! - Delegates spawn, concurrent bounded capture, the total deadline, tree kill
+//!   and reap to `Hosted::Process::Run::Block` with the same resolved
+//!   executable, verbatim argument list, working directory, null stdin,
+//!   optional shell `PATH` override and zero-seconds-means-no-deadline rule.
+//! - `MUST` keep the legacy result shape: `Code` is the exit code (`-1` when
+//!   the child died by signal), a non-zero exit is still `Ok`, and only spawn,
+//!   wait or timeout failures are `Enum::Command` naming the resolved program
+//!   and `timed out after <Seconds>s`.
+//! - `MUST` keep unbounded capture semantics with `OutputLimit: usize::MAX`;
+//!   invalid UTF-8 is decoded lossily instead of aborting the stream read.
+//!
+//! ## Limits
+//!
+//! - The deadline now starts before spawn (the Hosted total timeout), so a slow
+//!   spawn counts against `Seconds` instead of starting after spawn.
 
 /// Run a program under a deadline and capture its exit code and streams.
 ///
@@ -9,40 +27,61 @@
 pub fn Fn(Program:&str, Args:&[&str], CWD:&Path, Seconds:u64) -> Type<Struct> {
 	let Resolved = crate::Runtime::Command::Resolve::Fn::Fn(Program);
 
-	let mut Command = std::process::Command::new(&Resolved);
+	let mut Specification = Hosted::Process::Specification::New(&Resolved)
+		.With_Arguments(Args.iter().copied())
+		.With_WorkingDirectory(CWD)
+		.With_OutputLimit(usize::MAX);
 
-	Command
-		.args(Args)
-		.current_dir(CWD)
-		.stdin(Stdio::null())
-		.stdout(Stdio::piped())
-		.stderr(Stdio::piped());
+	Specification.Stdin = Hosted::Process::Stdin::Null;
 
 	if crate::Runtime::Shell::Resolve::Present::Fn() {
-		Command.env("PATH", crate::Runtime::Shell::Environment::Path::Fn(&[]));
+		Specification.Environment.push((
+			String::from("PATH"),
+			crate::Runtime::Shell::Environment::Path::Fn(&[]),
+		));
 	}
 
-	let mut Child = Command
-		.spawn()
-		.map_err(|Cause| Enum::Command(format!("{}: {}", Resolved, Cause)))?;
+	if Seconds > 0 {
+		Specification.Timeout = Some(std::time::Duration::from_secs(Seconds));
+	}
 
-	let OutStream = Child.stdout.take();
+	let Outcome = Hosted::Process::Run::Block(
+		&Specification,
+		&Hosted::Process::Cancellation::New(),
+	)
+	.map_err(|Why| {
+		let Message = match Why {
+			Hosted::Process::Error::Spawn { Message, .. }
+			| Hosted::Process::Error::Wait { Message }
+			| Hosted::Process::Error::Runtime { Message } => Message,
+		};
 
-	let ErrStream = Child.stderr.take();
+		Enum::Command(format!("{}: {}", Resolved, Message))
+	})?;
 
-	let Reads = [
-		std::thread::spawn(move || super::Drain::Fn(OutStream)),
-		std::thread::spawn(move || super::Drain::Fn(ErrStream)),
-	];
+	match Outcome.Status {
+		Hosted::Process::Status::Exited => {},
 
-	let Done = super::Wait::Fn(&mut Child, &Resolved, Seconds);
+		Hosted::Process::Status::TimedOut => {
+			return Err(Enum::Command(format!(
+				"{}: timed out after {}s",
+				Resolved, Seconds
+			)));
+		},
 
-	let [Stdout, Stderr] = Reads.map(|Each| M!(Each.join() |> Default));
+		Hosted::Process::Status::Cancelled => {
+			return Err(Enum::Command(format!("{}: cancelled", Resolved)));
+		},
+	}
 
-	Ok(Struct { Code:Done?, Stderr, Stdout })
+	Ok(Struct {
+		Code:Outcome.ExitCode.unwrap_or(-1),
+		Stderr:Outcome.Stderr.Text(),
+		Stdout:Outcome.Stdout.Text(),
+	})
 }
 
-use std::{path::Path, process::Stdio};
+use std::path::Path;
 
 use crate::Runtime::{
 	Command::Output::Struct,

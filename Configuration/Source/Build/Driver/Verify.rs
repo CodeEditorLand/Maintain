@@ -15,9 +15,11 @@
 //!   (`IPC/Generated/DiscardVocabulary.json`, written by
 //!   `Codegen::Sync::Vocabulary::Discard`) (mechanism: no literal field values
 //!   in this module).
-//! - `MUST` write atomically (tmp file + rename) and name the producer and the
-//!   digest of the body in the document (mechanism: `Producer` and `Digest`).
-//! - `MUST` create `Target/Verify` when absent (mechanism: `create_dir_all`).
+//! - `MUST` write atomically through `Hosted::File::WriteAtomic` (unique
+//!   sibling temporary + rename) and name the producer and the digest of the
+//!   body in the document (mechanism: `Producer` and `Digest`).
+//! - `MUST` create `Target/Verify` when absent (mechanism:
+//!   `Hosted::File::WriteAtomic` creates the parent directory).
 //!
 //! ## Limits
 //!
@@ -158,15 +160,8 @@ pub fn Fn(
 
 	let At = LandRoot.join(Destination);
 
-	if let Some(Parent) = At.parent() {
-		fs::create_dir_all(Parent)?;
-	}
-
-	let Tmp = At.with_extension("json.tmp");
-
-	fs::write(&Tmp, Text.as_bytes())?;
-
-	fs::rename(&Tmp, &At)?;
+	Hosted::File::WriteAtomic::Fn(&At, &Text)
+		.map_err(|Message| Enum::IO(std::io::Error::other(Message)))?;
 
 	Ok(())
 }
@@ -187,7 +182,7 @@ pub mod Manifest;
 
 pub mod Allow_Noop;
 
-use std::{collections::HashMap, fs, path::Path};
+use std::{collections::HashMap, path::Path};
 
 use serde::Serialize;
 

@@ -1,0 +1,330 @@
+//! # FeatureCore::Tests: opt-in unit tests for the unified feature core
+//!
+//! ## Contract
+//!
+//! - Pure tests over `Registry` (declarations, umbrella membership, default
+//!   strategy, tier mapping) and `Validate::Fn` (with synthetic manifests and
+//!   snapshots); no filesystem or repository reads.
+//! - Repository-level parity (96 profiles, Cargo manifests, emitted artifacts)
+//!   is owned by the `FeatureCoreCheck` gate and `Maintain FeatureCore --Check`.
+//!
+//! ## Limits
+//!
+//! - `#[cfg(test)]` only: a normal build never compiles or runs these tests.
+
+use std::collections::BTreeMap;
+
+use super::{
+	Model::{
+		Availability,
+		CapabilityRow,
+		FeatureRow,
+		FeatureSnapshot,
+		Policy,
+		Strategy,
+	},
+	Registry,
+	Validate,
+};
+
+fn Manifests() -> BTreeMap<String, Vec<String>> {
+	let mut Out:BTreeMap<String, Vec<String>> = BTreeMap::new();
+
+	for (Owner, _) in Registry::Owner_Manifests {
+		Out.insert(
+			(*Owner).to_string(),
+			Registry::Features()
+				.iter()
+				.filter(|Each| Each.Owner == *Owner)
+				.map(|Each| Each.ID.to_string())
+				.collect(),
+		);
+	}
+
+	Out
+}
+
+/// A minimal snapshot carrying every registry row and every capability so the
+/// pure invariants can be evaluated without the repository.
+fn Snapshot(Name:&str, Base:&str, Reactor:bool) -> FeatureSnapshot {
+	let Capabilities:BTreeMap<String, String> = Registry::Capabilities()
+		.iter()
+		.map(|Each| (Each.Name.to_string(), Each.Default.to_string()))
+		.collect();
+
+	let mut Features = Vec::new();
+
+	for Row in Registry::Features() {
+		let Enabled = Row.Policy == Policy::Default && Row.Owner == "Mountain"
+			&& Row.Domain != "Route";
+
+		let Is_Reactor = matches!(
+			Row.Policy,
+			Policy::Reactor | Policy::ReactorUmbrella
+		) || Row.Domain == "Reactor";
+
+		let Availability = match (Enabled, Is_Reactor) {
+			(true, true) => Availability::Reactor,
+
+			(true, false) => Availability::Native,
+
+			_ => Availability::Unavailable,
+		};
+
+		Features.push(super::Model::SnapshotFeature {
+			ID:Row.ID.to_string(),
+			Owner:Row.Owner.to_string(),
+			Enabled,
+			Reachable:true,
+			Strategy:Row.Strategy,
+			Availability,
+			Implementation:String::new(),
+			Reason:String::from("test"),
+		});
+	}
+
+	let Conformance:Vec<super::Model::ConformanceHook> = Registry::Features()
+		.iter()
+		.zip(Features.iter())
+		.filter(|(_, Row)| Row.Enabled)
+		.map(|(Def, Row)| super::Model::ConformanceHook {
+			Feature:Def.ID.to_string(),
+			Family:Def.TestHooks.join(","),
+			Availability:Row.Availability,
+			NonReactor:Def.NonReactor.to_string(),
+			Reactor:Def.Reactor.to_string(),
+		})
+		.collect();
+
+	FeatureSnapshot {
+		Schema:String::from("land.feature-snapshot/1"),
+		Profile:Name.to_string(),
+		Base:Base.to_string(),
+		Flavor:String::from("test"),
+		Shell:String::from("Tauri"),
+		Workbench:String::from("Bundled"),
+		ExtensionHost:String::from("CocoonNode"),
+		Transport:String::from("TauriIPC"),
+		Reactor,
+		CargoProfile:String::from("dev"),
+		CargoFeatures:match Reactor {
+			true => vec![String::from("ReactorBackend")],
+
+			false => Vec::new(),
+		},
+		ProfileFeatures:Vec::new(),
+		DerivedFeatures:Vec::new(),
+		Capabilities,
+		Defines:BTreeMap::new(),
+		Features,
+		Conformance,
+	}
+}
+
+#[test]
+fn Registry_Declares_Unique_Features_And_Capabilities() {
+	let Features = Registry::Features();
+
+	let Capabilities = Registry::Capabilities();
+
+	assert!(Features.len() >= 80, "registry has {} features", Features.len());
+
+	assert_eq!(Capabilities.len(), 33);
+
+	let mut IDs:Vec<(&str, &str)> =
+		Features.iter().map(|Each| (Each.Owner, Each.ID)).collect();
+
+	IDs.sort();
+
+	let Before = IDs.len();
+
+	IDs.dedup();
+
+	assert_eq!(
+		Before,
+		IDs.len(),
+		"duplicate (Owner, ID) keys in registry"
+	);
+
+	// Cross-owner Cargo names are distinct rows.
+	assert!(Registry::Find_Feature_Of("Mountain", "MistDNS").is_some());
+
+	assert!(Registry::Find_Feature_Of("Air", "MistDNS").is_some());
+
+	assert!(Registry::Find_Feature_Of("Rest", "TestStage").is_some());
+
+	assert!(Registry::Find_Feature_Of("Maintain", "TestStage").is_some());
+
+	assert!(Registry::Find_Feature_Of("Air", "TestStage").is_none());
+
+	let mut Names:Vec<&str> =
+		Capabilities.iter().map(|Each| Each.Name).collect();
+
+	Names.sort();
+
+	let Before = Names.len();
+
+	Names.dedup();
+
+	assert_eq!(Before, Names.len(), "duplicate capability names");
+}
+
+#[test]
+fn Registry_Defaults_To_Upstream_TypeScript_Shim() {
+	assert_eq!(Strategy::DEFAULT, Strategy::UpstreamTypeScriptShim);
+
+	let Shims = Registry::Features()
+		.iter()
+		.filter(|Each| Each.Strategy == Strategy::UpstreamTypeScriptShim)
+		.count();
+
+	assert!(Shims > 0, "no feature uses the default upstream shim strategy");
+
+	// Native Rust is reserved for the host boundary, build/control plane and
+	// performance paths: every native row names a reactor/host implementation.
+	for Row in Registry::Features() {
+		assert!(
+			!Row.NonReactor.trim().is_empty() && !Row.Reactor.trim().is_empty(),
+			"{}: missing implementation",
+			Row.ID
+		);
+	}
+}
+
+#[test]
+fn Registry_Umbebrella_Members_Are_Reactor_Rows_And_Not_Overlapping() {
+	let Members = Registry::Reactor_Umbrella_Members;
+
+	assert_eq!(Members.len(), 43);
+
+	assert_eq!(
+		Registry::Reactor_Not_Umbrella,
+		&[
+			"ReactorSCMReplay",
+			"ReactorNotificationProgress",
+			"ReactorGitProcess",
+		]
+	);
+
+	for Member in Members {
+		let Row = Registry::Find_Feature(Member)
+			.unwrap_or_else(|| panic!("missing umbrella member {Member}"));
+
+		assert_eq!(Row.Owner, "Mountain");
+
+		assert!(
+			matches!(Row.Policy, Policy::Reactor | Policy::BuildOnly),
+			"{Member} must be a Reactor*/BuildOnly row"
+		);
+
+		assert!(!Registry::Reactor_Not_Umbrella.contains(Member));
+	}
+
+	let Umbrella = Registry::Find_Feature("ReactorBackend").unwrap();
+
+	assert_eq!(Umbrella.Policy, Policy::ReactorUmbrella);
+
+	assert_eq!(Umbrella.Requires, Members);
+}
+
+#[test]
+fn Tier_Feature_Mapping_Matches_The_Canonical_Rows() {
+	let Lookup = |Key:&str| -> Option<&'static str> {
+		match Key {
+			"TierWebSocket" => Some("Mist"),
+
+			"MistDNS" => Some("1"),
+
+			_ => None,
+		}
+	};
+
+	assert_eq!(
+		Registry::Tier_Feature_Of(Lookup),
+		vec!["MistWebSocket", "MistDNS"]
+	);
+
+	assert!(Registry::Tier_Feature_Of(|_| None).is_empty());
+
+	assert_eq!(Registry::Tier_Feature_Rows().len(), 1);
+}
+
+#[test]
+fn Validate_Accepts_A_Registry_Shaped_Snapshot_And_Rejects_Drift() {
+	let Features = Registry::Features();
+
+	let Capabilities = Registry::Capabilities();
+
+	let Profiles = vec![
+		Snapshot("debug", "debug", false),
+		Snapshot("debug-reactor", "debug", true),
+	];
+
+	let Manifests = Manifests();
+
+	let (Invariants, Gaps) =
+		Validate::Fn(Features, Capabilities, &Profiles, &Manifests);
+
+	let Failing:Vec<&str> = Invariants
+		.iter()
+		.filter(|Each| !Each.Ok)
+		.map(|Each| Each.ID.as_str())
+		.collect();
+
+	assert!(Failing.is_empty(), "unexpected failing invariants: {Failing:?}");
+
+	assert!(!Gaps.is_empty(), "gaps should report opt-in/native rows");
+
+	// Removing one manifest feature must be reported by declared-features.
+	let mut Broken = Manifests.clone();
+
+	Broken.get_mut("Mountain").unwrap().remove(0);
+
+	let (Invariants, _) =
+		Validate::Fn(Features, Capabilities, &Profiles, &Broken);
+
+	let Declared = Invariants
+		.iter()
+		.find(|Each| Each.ID == "declared-features")
+		.unwrap();
+
+	assert!(!Declared.Ok);
+}
+
+#[test]
+fn Feature_Row_Builder_Keeps_Defaults_And_Overrides_Only_Named_Fields() {
+	let Row = FeatureRow::New(
+		"Example",
+		"Mountain",
+		"Feature",
+		Strategy::UpstreamTypeScriptShim,
+		Policy::OptIn,
+		"summary",
+	)
+	.Hosts(&["Tauri"])
+	.Requires(&["FeatureCore"]);
+
+	assert_eq!(Row.ID, "Example");
+
+	assert_eq!(Row.Strategy, Strategy::UpstreamTypeScriptShim);
+
+	assert_eq!(Row.Policy, Policy::OptIn);
+
+	assert_eq!(Row.Hosts, &["Tauri"]);
+
+	assert_eq!(Row.Requires, &["FeatureCore"]);
+
+	assert_eq!(Row.TestHooks, &["feature-core-conformance"]);
+
+	let Capability = CapabilityRow::New(
+		"Example",
+		"Workbench",
+		"A",
+		&["A", "B"],
+		"summary",
+	);
+
+	assert_eq!(Capability.Strategy, Strategy::UpstreamTypeScriptShim);
+
+	assert_eq!(Capability.Default, "A");
+}

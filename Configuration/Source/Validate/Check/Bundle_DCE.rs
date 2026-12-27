@@ -132,7 +132,7 @@ pub fn Run(Options:&Options::Struct) -> Report::Report {
 
 	let Regexes:Vec<Option<regex::Regex>> = Forbidden_Markers
 		.iter()
-		.map(|(_, Pattern, _)| regex::Regex::new(Pattern).ok())
+		.map(|(_, Pattern, _)| Hosted::Regex::Compile::Fn(Pattern).ok())
 		.collect();
 
 	let mut Files:Vec<(u64, String)> = Vec::new();

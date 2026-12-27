@@ -180,8 +180,9 @@ pub fn Check(Root:&Path) -> crate::Validate::Report::Report {
 
 	let IPCSource = SubstituteIPCTemplate(&IPCTemplate, &ProcessFn);
 
-	let Unresolved = regex::Regex::new(r"__(?:RAW|TEMPLATE)_[A-Za-z0-9_]+__")
-		.expect("unresolved token regex is valid");
+	let Unresolved =
+		Hosted::Regex::Compile::Fn(r"__(?:RAW|TEMPLATE)_[A-Za-z0-9_]+__")
+			.expect("unresolved token regex is valid");
 
 	Report.Check(
 		"no unresolved template tokens after substitution",

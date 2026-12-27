@@ -224,7 +224,9 @@ fn Check_Certificate_Artifact(
 
 	for Problem in Hosted::Certificate::Verify(&Certificate)
 		.into_iter()
-		.chain(Hosted::Certificate::Fresh(&Certificate, Root))
+		.chain(crate::Provenance::Digest::Fresh_Certificate(
+			&Certificate, Root,
+		))
 	{
 		Problems.push(format!(
 			"certificate {} {}: {}",

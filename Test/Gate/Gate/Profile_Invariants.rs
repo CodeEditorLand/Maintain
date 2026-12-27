@@ -183,7 +183,8 @@ fn Invalid_Combinations_Are_Refused() {
 
 	let mut Missing_Rest = Server_Node_Reactor;
 
-	Missing_Rest.Features = &["ReactorBackend", "RouteServer"];
+	Missing_Rest.Features =
+		&["FeatureCore", "ReactorBackend", "RouteServer"];
 
 	let Reasons = Invariants::Check(&Missing_Rest);
 
@@ -205,10 +206,8 @@ fn Invalid_Combinations_Are_Refused() {
 	let mut Extra_Rest = Production_Reactor;
 
 	Extra_Rest.Features = &[
+		"FeatureCore",
 		"ReactorBackend",
-		"RouteWindow",
-		"RouteIPC",
-		"RouteCocoon",
 		"RestReactorBuild",
 	];
 
@@ -227,7 +226,7 @@ fn Invalid_Combinations_Are_Refused() {
 	Missing_Embedded.Route_Features =
 		&["RouteWindow", "RouteIPC", "RouteCocoon"];
 
-	Missing_Embedded.Features = &["RouteWindow", "RouteIPC", "RouteCocoon"];
+	Missing_Embedded.Features = &["FeatureCore"];
 
 	let Reasons = Invariants::Check(&Missing_Embedded);
 
@@ -347,6 +346,23 @@ fn Mountain_Umbrella_And_Route_Gates_Are_Enforced() {
 	assert!(
 		Reasons.iter().any(|Each| {
 			Each.contains("ReactorBackend") && Each.contains("ReactorIPC")
+		}),
+		"{Reasons:?}"
+	);
+
+	// The unified core must imply every route capability; removing one from
+	// FeatureCore is refused even though the gate itself stays declared.
+	let mut Missing_Core_Gate = Features_Of("Element/Mountain/Cargo.toml");
+
+	if let Some(Core) = Missing_Core_Gate.get_mut("FeatureCore") {
+		Core.retain(|Each| Each != "RouteEmbedded");
+	}
+
+	let Reasons = Invariants::Check_Mountain_Features(&Missing_Core_Gate);
+
+	assert!(
+		Reasons.iter().any(|Each| {
+			Each.contains("FeatureCore") && Each.contains("RouteEmbedded")
 		}),
 		"{Reasons:?}"
 	);

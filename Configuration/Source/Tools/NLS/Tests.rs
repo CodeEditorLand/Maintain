@@ -43,7 +43,7 @@ fn WriteFixture(Out:&std::path::Path) {
 	.expect("write metadata");
 }
 
-fn Errors(Report:&crate::Validate::Report::Report) -> Vec<String> {
+fn Error_Messages(Report:&crate::Validate::Report::Report) -> Vec<String> {
 	Report
 		.Results
 		.iter()
@@ -86,7 +86,11 @@ fn ConsistentArtefactsPassEveryCheck() {
 
 	assert_eq!(Targets, 1);
 
-	assert!(Errors(&Report).is_empty(), "{:?}", Errors(&Report));
+	assert!(
+		Error_Messages(&Report).is_empty(),
+		"{:?}",
+		Error_Messages(&Report)
+	);
 
 	let Passed = Report
 		.Results
@@ -115,7 +119,7 @@ fn MetadataMismatchAndMissingSlotAreReported() {
 
 	let (Report, _) = ValidateTargets(&Root, None, &[Out.clone()]);
 
-	let Errors = Errors(&Report);
+	let Errors = Error_Messages(&Report);
 
 	assert!(
 		Errors
@@ -140,7 +144,7 @@ fn LocaleMissingAndUnusedTranslationsAreReported() {
 
 	let (Report, _) = ValidateTargets(&Root, Some(&Locale), &[Out.clone()]);
 
-	let Errors = Errors(&Report);
+	let Errors = Error_Messages(&Report);
 
 	assert!(
 		Errors.iter().any(|Each| Each.contains("has no missing translations"))
@@ -156,7 +160,7 @@ fn LocaleMissingAndUnusedTranslationsAreReported() {
 
 	let (Report, _) = ValidateTargets(&Root, Some(&Locale), &[Out.clone()]);
 
-	let Errors = Errors(&Report);
+	let Errors = Error_Messages(&Report);
 
 	assert!(
 		Errors.iter().any(|Each| Each.contains("has no unused translations"))

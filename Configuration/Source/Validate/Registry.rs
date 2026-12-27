@@ -89,6 +89,18 @@ pub fn All() -> Vec<Checker> {
 			Name:"oxc-facade",
 			Run:crate::Validate::Check::Oxc_Facade::Run,
 		},
+		Checker {
+			Name:"acronym-naming",
+			Run:crate::Validate::Check::Acronym_Naming::Run,
+		},
+		Checker {
+			Name:"dependency-graph",
+			Run:crate::Validate::Check::Dependency_Graph::Run,
+		},
+		Checker {
+			Name:"test-applicability",
+			Run:crate::Validate::Check::Test_Applicability::Run,
+		},
 	]
 }
 

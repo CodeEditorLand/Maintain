@@ -104,11 +104,11 @@ pub fn Fn(Profiles:&[Resolved]) -> String {
 			),
 			(
 				"Feature_Composition_Consistent",
-				"canonical ReactorBackend + Route_Features + RestReactorBuild(Rest-kind reactor only) + DevLog feature composition failed",
+				"canonical FeatureCore + ReactorBackend(reactor only) + RestReactorBuild(Rest-kind reactor only) + DevLog feature composition failed",
 			),
 			(
 				"Route_Gates_Consistent",
-				"Route_Features disagree with Shell/Workbench/ExtensionHost/Transport gate rules",
+				"Route_Features runtime adapter disagrees with Shell/Workbench/ExtensionHost/Transport route branch rules",
 			),
 			(
 				"Host_Consistent",

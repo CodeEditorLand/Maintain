@@ -46,12 +46,12 @@ pub fn Fn(
 	match Check {
 		true => {
 			crate::Facts::Ensure::Check(&Root)
-				.map_err(crate::Runtime::Error::Enum::Refused)?
+				.map_err(crate::Runtime::Error::Enum::Refused)?;
 		},
 
 		false => {
 			crate::Facts::Ensure::Auto(&Root)
-				.map_err(crate::Runtime::Error::Enum::Refused)?
+				.map_err(crate::Runtime::Error::Enum::Refused)?;
 		},
 	}
 

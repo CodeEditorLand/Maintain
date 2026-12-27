@@ -984,6 +984,66 @@
 			"Policy": "CheckedIn"
 		},
 		{
+			"ID": "Maintain.FeatureCore",
+			"Domain": "Maintain",
+			"Producer": "Maintain FeatureCore",
+			"Source": "Element/Maintain/Configuration/Source/FeatureCore/Derive.rs",
+			"Version": "feature-core/1",
+			"Schema": "Land.Certificate/1",
+			"Certificate": ".config/land/generated/feature-core/Certificate.json",
+			"Inputs": [
+				".config/land/profiles.toml",
+				".config/land/generated/pairings.toml",
+				".config/land/generated/Profile_Descriptors.rs",
+				"Element/Mountain/Cargo.toml",
+				"Element/Rest/Cargo.toml",
+				"Element/Maintain/Cargo.toml",
+				"Element/Air/Cargo.toml",
+				".config/land/generated/profiles",
+				"Element/Maintain/Configuration/Source/FeatureCore"
+			],
+			"Outputs": [
+				".config/land/generated/feature-core/FeatureCore.json",
+				".config/land/generated/feature-core/Certificate.json",
+				".config/land/generated/feature-core/profiles",
+				"Element/Mountain/Configuration/Generated/FeatureCore/Manifest.rs",
+				"Element/Sky/Source/Generated/FeatureCore/Defines.ts"
+			],
+			"Regen": "cargo run -q -p Maintain -- FeatureCore",
+			"Gate": "FeatureCoreCheck",
+			"Policy": "CheckedIn"
+		},
+		{
+			"ID": "Maintain.FeatureConformance",
+			"Domain": "Maintain",
+			"Producer": "Maintain FeatureConformance",
+			"Source": "Element/Maintain/Configuration/Source/FeatureConformance/Derive.rs",
+			"Version": "feature-conformance/1",
+			"Schema": "Land.Certificate/1",
+			"Certificate": ".config/land/generated/feature-conformance/Certificate.json",
+			"Inputs": [
+				".config/land/profiles.toml",
+				".config/land/generated/pairings.toml",
+				".config/land/generated/Profile_Descriptors.rs",
+				"Element/Mountain/Cargo.toml",
+				"Element/Rest/Cargo.toml",
+				"Element/Maintain/Cargo.toml",
+				"Element/Air/Cargo.toml",
+				".config/land/generated/profiles",
+				"Element/Maintain/Configuration/Source/FeatureCore",
+				"Element/Maintain/Configuration/Source/FeatureConformance",
+				"Element/Maintain/Configuration/FeatureConformance/Baseline.json"
+			],
+			"Outputs": [
+				".config/land/generated/feature-conformance/ConformanceMatrix.json",
+				".config/land/generated/feature-conformance/Report.md",
+				".config/land/generated/feature-conformance/Certificate.json"
+			],
+			"Regen": "cargo run -q -p Maintain -- FeatureConformance",
+			"Gate": "FeatureConformanceGate",
+			"Policy": "CheckedIn"
+		},
+		{
 			"ID": "Rest.Fact.TauriConfig",
 			"Domain": "Rest",
 			"Producer": "Rest::Fact::Upstream::TauriConfig",

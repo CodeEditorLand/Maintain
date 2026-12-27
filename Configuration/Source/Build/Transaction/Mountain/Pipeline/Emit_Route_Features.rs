@@ -2,13 +2,14 @@
 
 /// Emit the fallback route-gate cfgs for an unconfigured direct build.
 ///
-/// Route profiles now select real Cargo features: the generated aliases and
-/// `Maintain Build` pass `--features Route*` (and `DevLog` for debug profiles).
-/// This fallback keeps a plain `cargo build`/`cargo test` whole when no route
-/// feature is active: with no `LandPreset` it emits all five gates, and with a
-/// `LandPreset` it emits the subset the preset needs. When any real route
-/// feature is active, this module emits nothing so the Cargo feature set is the
-/// single authority.
+/// Every generated profile and `Maintain Build` pass `FeatureCore`, which
+/// implies all five `Route*` capabilities, so the unified core is compiled in
+/// every flavor. This fallback only keeps an explicit `--no-default-features`
+/// direct `cargo build`/`cargo test` whole when no core or route feature is
+/// active: with no `LandPreset` it emits all five gates, and with a
+/// `LandPreset` it emits the subset the preset needs. When `FeatureCore` (or
+/// any real route feature) is active, this module emits nothing so the Cargo
+/// feature set is the single authority.
 pub(crate) fn Fn(
 	Directives:&mut Build,
 

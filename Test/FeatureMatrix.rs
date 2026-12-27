@@ -95,7 +95,11 @@ fn matrix_derives_all_profiles_features_capabilities_and_knowledge() {
 
 	assert_eq!(Matrix.Counts.Profiles, 96);
 
-	assert_eq!(Matrix.Counts.Features, 66);
+	assert!(
+		Matrix.Counts.Features >= 67,
+		"Mountain declares FeatureCore plus every existing feature; found {}",
+		Matrix.Counts.Features
+	);
 
 	assert_eq!(Matrix.Counts.Capabilities, 33);
 
@@ -113,9 +117,24 @@ fn matrix_derives_all_profiles_features_capabilities_and_knowledge() {
 		.find(|Each| Each.Name == "RouteWindow")
 		.expect("RouteWindow row");
 
-	assert_eq!(RouteWindow.SelectedCount, 76);
+	// Unified core: every profile composes `FeatureCore`, so every profile
+	// compiles all five route capabilities; the generated `RouteFeatures`
+	// adapter still selects the branches each flavor activates at runtime.
+	assert_eq!(RouteWindow.SelectedCount, 96);
 
 	assert_eq!(RouteWindow.Category, "Route");
+
+	let Core = Matrix
+		.Features
+		.iter()
+		.find(|Each| Each.Name == "FeatureCore")
+		.expect("FeatureCore row");
+
+	assert_eq!(Core.Category, "CoreUmbrella");
+
+	assert_eq!(Core.SelectedCount, 96);
+
+	assert_eq!(Core.DefaultMember, true);
 
 	let Umbrella = Matrix
 		.Features

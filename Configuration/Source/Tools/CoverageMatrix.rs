@@ -253,7 +253,7 @@ pub fn Run(Root:&Path, Matrix:Option<PathBuf>, Fix:bool) -> i32 {
 	}
 
 	if let Some(Line) = Evaluation.TotalLine {
-		let TotalPattern = regex::Regex::new(r"\((\d+) operations\)")
+		let TotalPattern = Hosted::Regex::Compile::Fn(r"\((\d+) operations\)")
 			.expect("total regex is valid");
 
 		let Replaced = TotalPattern
@@ -570,7 +570,7 @@ fn Evaluate(Path:&Path) -> Evaluation {
 
 	// The prose operation count beside the summary.
 	if let Some((Start, End)) = Summary {
-		let TotalPattern = regex::Regex::new(r"\((\d+) operations\)")
+		let TotalPattern = Hosted::Regex::Compile::Fn(r"\((\d+) operations\)")
 			.expect("total regex is valid");
 
 		for Index in Start..End {

@@ -203,11 +203,12 @@ pub fn Check(Root:&Path) -> crate::Validate::Report::Report {
 
 	let ExecuteText = Configs.Execute.clone().unwrap_or_default();
 
-	let BlankCall =
-		regex::Regex::new(r"Blank_Before_Build\s*\(\s*&mut\s+Config\s*\)")
-			.expect("blank call regex is valid");
+	let BlankCall = Hosted::Regex::Compile::Fn(
+		r"Blank_Before_Build\s*\(\s*&mut\s+Config\s*\)",
+	)
+	.expect("blank call regex is valid");
 
-	let BlankAssignment = regex::Regex::new(
+	let BlankAssignment = Hosted::Regex::Compile::Fn(
 		r#"Config\["build"\]\["beforeBuildCommand"\]\s*=\s*serde_json::json!\(""\)"#,
 	)
 	.expect("blank assignment regex is valid");
@@ -219,7 +220,7 @@ pub fn Check(Root:&Path) -> crate::Validate::Report::Report {
 		"tauri-cli skips an empty HookCommand; without it the Sky turbo build runs twice per Tauri profile",
 	);
 
-	let SkyBuild = regex::Regex::new(
+	let SkyBuild = Hosted::Regex::Compile::Fn(
 		r#"(?s)"run".{0,80}"prepublishOnly".{0,120}"--filter=@codeeditorland/sky""#,
 	)
 	.expect("sky build regex is valid");

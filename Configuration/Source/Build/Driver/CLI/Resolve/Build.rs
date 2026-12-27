@@ -249,11 +249,13 @@ pub(crate) fn Fn(
 	)
 	.map_err(Enum::Refused)?;
 
-	// Publish the real Cargo feature set for this route/profile before the
-	// build child runs. Generated route profiles read their one generated
+	// Publish the Cargo feature set for this route/profile before the build
+	// child runs. Generated route profiles read their one generated
 	// descriptor; only a custom profile falls back to the source-table
-	// composer. Caller-supplied CargoFeatures follow the Reactor umbrella
-	// without duplicates, then the preset gates and `DevLog`.
+	// composer. Every profile composes the unified `FeatureCore`; caller-
+	// supplied CargoFeatures follow it without duplicates, then the
+	// `ReactorBackend` plan umbrella, `RestReactorBuild` for a Rest-kind
+	// Reactor profile, and `DevLog` for debug profiles.
 	let Profile_Descriptor =
 		crate::Build::Resolution::Profile_Descriptor::Find(Name).or_else(
 			|| crate::Build::Resolution::Profile_Descriptor::Find(&Resolved),

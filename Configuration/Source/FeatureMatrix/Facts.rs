@@ -21,6 +21,10 @@ pub struct Knowledge {
 	pub ServicesBySide:BTreeMap<String, usize>,
 	pub ChannelsBySide:BTreeMap<String, usize>,
 	pub CommandsBySide:BTreeMap<String, usize>,
+
+	/// Optional tables that were absent from the fact snapshot (recorded as
+	/// count 0 and reported as a non-fatal gap, never fabricated).
+	pub Absent:Vec<String>,
 }
 
 impl Knowledge {
@@ -64,11 +68,36 @@ pub fn Read(Root:&Path) -> Result<Knowledge, String> {
 
 	let mut Knowledge = Knowledge::default();
 
-	for Table in super::Contract::FactTables {
+	let Tables = super::Contract::FactTables
+		.iter()
+		.map(|Each| (*Each, false))
+		.chain(
+			super::Contract::OptionalFactTables
+				.iter()
+				.map(|Each| (*Each, true)),
+		);
+
+	for (Table, Optional) in Tables {
 		let At = Dir.join(format!("{Table}.json"));
 
-		let Text = std::fs::read_to_string(&At)
-			.map_err(|Cause| format!("{}: {Cause}", At.display()))?;
+		let Text = match std::fs::read_to_string(&At) {
+			Ok(Text) => Text,
+
+			Err(Cause) => {
+				if Optional && Cause.kind() == std::io::ErrorKind::NotFound
+				{
+					// Honest absence: record 0 rows and report the gap; never
+					// fabricate rows for a table plain `Rest Fact` omits.
+					Knowledge.Counts.insert(Table.to_string(), 0);
+
+					Knowledge.Absent.push(Table.to_string());
+
+					continue;
+				}
+
+				return Err(format!("{}: {Cause}", At.display()));
+			},
+		};
 
 		let Value:serde_json::Value = serde_json::from_str(&Text)
 			.map_err(|Cause| format!("{}: {Cause}", At.display()))?;
@@ -77,9 +106,9 @@ pub fn Read(Root:&Path) -> Result<Knowledge, String> {
 			format!("{}: fact table is not a JSON array", At.display())
 		})?;
 
-		Knowledge.Counts.insert((*Table).to_string(), Rows.len());
+		Knowledge.Counts.insert(Table.to_string(), Rows.len());
 
-		if !super::Contract::SidedTables.contains(Table) {
+		if !super::Contract::SidedTables.contains(&Table) {
 			continue;
 		}
 
@@ -94,7 +123,7 @@ pub fn Read(Root:&Path) -> Result<Knowledge, String> {
 			*By_Side.entry(Side.to_string()).or_insert(0) += 1;
 		}
 
-		match *Table {
+		match Table {
 			"services" => Knowledge.ServicesBySide = By_Side,
 
 			"channels" => Knowledge.ChannelsBySide = By_Side,

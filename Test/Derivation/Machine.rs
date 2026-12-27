@@ -102,6 +102,8 @@ fn Catalog_Registers_All_Domains_And_Is_Valid() {
 			"Maintain.KnowledgeDCE",
 			"Maintain.ServiceGraph",
 			"Maintain::FeatureMatrix",
+			"Maintain.FeatureCore",
+			"Maintain.FeatureConformance",
 			"Store.Freeze.Platform",
 			"tools.tauri-surface",
 			"tools.build-config",

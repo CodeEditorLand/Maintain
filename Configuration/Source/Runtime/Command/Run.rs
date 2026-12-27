@@ -5,15 +5,16 @@
 //! - `Fn(Program:&str, Args:&[&str], CWD:&Path) -> Type<Struct>`: spawn
 //!   `Program` with `Args` in `CWD`, close standard input, wait, and return the
 //!   exit code and captured stdout and stderr.
-//! - `MUST` close standard input (`Stdio::null()`) so the child cannot block on
-//!   a prompt (mechanism: `.stdin(Stdio::null())`).
-//! - `MUST` return `Err(Enum::Command)` only when the program cannot be started
-//!   or its output cannot be collected; a non-zero exit is returned as `Code`
-//!   (mechanism: `map_err` on `.output()`, `Result` and `Output::Struct`).
-//! - `MUST` decode both streams as UTF-8 lossily (mechanism:
-//!   `String::from_utf8_lossy`).
-//! - Refuses a shell: arguments are a list (mechanism:
-//!   `std::process::Command::args`).
+//! - Delegates spawn, null stdin, whole-stream capture, tree kill on drop and
+//!   reap to `Hosted::Process::Run::Block` with the resolved executable,
+//!   verbatim argument list, working directory, null stdin and optional shell
+//!   `PATH` override.
+//! - `MUST` keep the legacy result shape: `Code` is the exit code (`-1` when
+//!   the child died by signal), a non-zero exit is still `Ok`, and only spawn
+//!   or wait failures are `Enum::Command` naming the resolved program.
+//! - `MUST` keep unbounded capture semantics with `OutputLimit: usize::MAX`;
+//!   invalid UTF-8 is decoded lossily instead of aborting the stream read.
+//! - Refuses a shell: arguments are a list.
 //! - `MUST` resolve a bare `Program` with the host's executable suffixes and
 //!   give the child a `PATH` that includes the resolved POSIX shell's directory
 //!   (mechanism: `Resolve::Fn::Fn` and `Shell::Environment::Path::Fn`).
@@ -34,28 +35,44 @@
 pub fn Fn(Program:&str, Args:&[&str], CWD:&Path) -> Type<Struct> {
 	let Resolved = crate::Runtime::Command::Resolve::Fn::Fn(Program);
 
-	let mut Command = std::process::Command::new(&Resolved);
+	let mut Specification = Hosted::Process::Specification::New(&Resolved)
+		.With_Arguments(Args.iter().copied())
+		.With_WorkingDirectory(CWD)
+		.With_OutputLimit(usize::MAX);
 
-	Command.args(Args).current_dir(CWD).stdin(Stdio::null());
+	Specification.Stdin = Hosted::Process::Stdin::Null;
 
 	if crate::Runtime::Shell::Resolve::Present::Fn() {
-		Command.env("PATH", crate::Runtime::Shell::Environment::Path::Fn(&[]));
+		Specification.Environment.push((
+			String::from("PATH"),
+			crate::Runtime::Shell::Environment::Path::Fn(&[]),
+		));
 	}
 
-	let Done = Command
-		.output()
-		.map_err(|Cause| Enum::Command(format!("{}: {}", Resolved, Cause)))?;
+	let Outcome = Hosted::Process::Run::Block(
+		&Specification,
+		&Hosted::Process::Cancellation::New(),
+	)
+	.map_err(|Why| {
+		let Message = match Why {
+			Hosted::Process::Error::Spawn { Message, .. }
+			| Hosted::Process::Error::Wait { Message }
+			| Hosted::Process::Error::Runtime { Message } => Message,
+		};
+
+		Enum::Command(format!("{}: {}", Resolved, Message))
+	})?;
 
 	Ok(Struct {
-		Code:Done.status.code().unwrap_or(-1),
+		Code:Outcome.ExitCode.unwrap_or(-1),
 
-		Stderr:String::from_utf8_lossy(&Done.stderr).into_owned(),
+		Stderr:Outcome.Stderr.Text(),
 
-		Stdout:String::from_utf8_lossy(&Done.stdout).into_owned(),
+		Stdout:Outcome.Stdout.Text(),
 	})
 }
 
-use std::{path::Path, process::Stdio};
+use std::path::Path;
 
 use crate::Runtime::{
 	Command::Output::Struct,

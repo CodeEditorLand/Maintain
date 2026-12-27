@@ -435,12 +435,16 @@ fn Escape_Unescape_And_Names() {
 		"back\\slash",
 		"mix\t\n\r\\",
 	] {
-		assert_eq!(Unescape(&Escape(Value)).as_deref(), Some(Value));
+		assert_eq!(
+			Hosted::Escape::Record::Unescape(&Hosted::Escape::Record::Fn(Value))
+				.as_deref(),
+			Some(Value)
+		);
 	}
 
-	assert_eq!(Unescape("bad\\q"), None);
+	assert_eq!(Hosted::Escape::Record::Unescape("bad\\q"), None);
 
-	assert_eq!(Unescape("trailing\\"), None);
+	assert_eq!(Hosted::Escape::Record::Unescape("trailing\\"), None);
 
 	for Good in ["A.rs", "Settlement.rs", "Routes.rs", "a-b_c.1"] {
 		assert!(Valid_Name(Good), "{Good}");

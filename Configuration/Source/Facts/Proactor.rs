@@ -1123,12 +1123,9 @@ pub const Gate_Env:&str = "LAND_REACTOR_FACTS";
 /// truthy: `1`, `true`, `on`, `yes` or `enabled`). Off by default, so
 /// `Facts::Ensure::Auto` stays the default path.
 pub fn Requested() -> bool {
-	std::env::var(Gate_Env).ok().is_some_and(|Value| {
-		matches!(
-			Value.trim().to_ascii_lowercase().as_str(),
-			"1" | "true" | "on" | "yes" | "enabled"
-		)
-	})
+	std::env::var(Gate_Env)
+		.ok()
+		.is_some_and(|Value| Hosted::Text::Truthy::Fn(&Value))
 }
 
 /// Ensure facts through a fresh proactor session on a current-thread runtime,

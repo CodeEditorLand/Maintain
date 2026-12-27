@@ -17,8 +17,8 @@
         {
           "Path": "Element/Sky/Public/product.json",
           "Kind": "File",
-          "SHA256": "3c8168ff4e5ad18e2f5e621092f744ce2d2ee4e8a66863a42da07b2506699b87",
-          "Bytes": 459
+          "SHA256": "32867d4a4dffa7243fbffbee8ab5d69407e21e134e9ba5bbe2dcd9322ce0516e",
+          "Bytes": 690
         },
         {
           "Path": "Product* environment variables",
@@ -31,8 +31,8 @@
         {
           "Path": "Element/Sky/Public/product.json",
           "Kind": "File",
-          "SHA256": "3c8168ff4e5ad18e2f5e621092f744ce2d2ee4e8a66863a42da07b2506699b87",
-          "Bytes": 459,
+          "SHA256": "32867d4a4dffa7243fbffbee8ab5d69407e21e134e9ba5bbe2dcd9322ce0516e",
+          "Bytes": 690,
           "Policy": "CheckedIn"
         }
       ]
@@ -49,72 +49,72 @@
         {
           "Path": "Element/Sky/Public/product.json",
           "Kind": "File",
-          "SHA256": "3c8168ff4e5ad18e2f5e621092f744ce2d2ee4e8a66863a42da07b2506699b87",
-          "Bytes": 459
+          "SHA256": "32867d4a4dffa7243fbffbee8ab5d69407e21e134e9ba5bbe2dcd9322ce0516e",
+          "Bytes": 690
         }
       ],
       "Outputs": [
         {
           "Path": "Element/Sky/Source/Function/Generated/ProductIdentity.ts",
           "Kind": "File",
-          "SHA256": "d1f25066829c8eaedf49f730e31430659818c55a8c2ec5eb9b8e522b0c78921e",
-          "Bytes": 2235,
+          "SHA256": "c28c8bf851c61ec850f107645375757879903ff8024f9297544b6e5f2304b29f",
+          "Bytes": 2759,
           "Policy": "CheckedIn"
         },
         {
           "Path": "Element/Wind/Source/Function/Generated/ProductIdentity.ts",
           "Kind": "File",
-          "SHA256": "d1f25066829c8eaedf49f730e31430659818c55a8c2ec5eb9b8e522b0c78921e",
-          "Bytes": 2235,
+          "SHA256": "c28c8bf851c61ec850f107645375757879903ff8024f9297544b6e5f2304b29f",
+          "Bytes": 2759,
           "Policy": "CheckedIn"
         },
         {
           "Path": "Element/Cocoon/Source/Protocol/Generated/ProductIdentity.ts",
           "Kind": "File",
-          "SHA256": "d1f25066829c8eaedf49f730e31430659818c55a8c2ec5eb9b8e522b0c78921e",
-          "Bytes": 2235,
+          "SHA256": "c28c8bf851c61ec850f107645375757879903ff8024f9297544b6e5f2304b29f",
+          "Bytes": 2759,
           "Policy": "CheckedIn"
         },
         {
           "Path": "Element/Common/Configuration/Source/Generated/ProductIdentity.rs",
           "Kind": "File",
-          "SHA256": "38a606e24c36c9f87d0d4bb2c9ca8d51802441784166441c4d4dc41835d64f18",
+          "SHA256": "66bcd742461976851a82536ab7bdffd8113d538a27a24118f4888ceda88543eb",
           "Bytes": 1786,
           "Policy": "CheckedIn"
         },
         {
           "Path": "Element/Mountain/Target/release/product.json",
           "Kind": "File",
-          "SHA256": "3c8168ff4e5ad18e2f5e621092f744ce2d2ee4e8a66863a42da07b2506699b87",
-          "Bytes": 459,
+          "SHA256": "32867d4a4dffa7243fbffbee8ab5d69407e21e134e9ba5bbe2dcd9322ce0516e",
+          "Bytes": 690,
           "Policy": "BuildOnly"
         },
         {
           "Path": "Element/Mountain/Target/debug/product.json",
           "Kind": "File",
-          "SHA256": "3c8168ff4e5ad18e2f5e621092f744ce2d2ee4e8a66863a42da07b2506699b87",
-          "Bytes": 459,
+          "SHA256": "32867d4a4dffa7243fbffbee8ab5d69407e21e134e9ba5bbe2dcd9322ce0516e",
+          "Bytes": 690,
           "Policy": "BuildOnly"
         },
         {
           "Path": "Element/Sky/Target/product.json",
           "Kind": "File",
-          "SHA256": "3c8168ff4e5ad18e2f5e621092f744ce2d2ee4e8a66863a42da07b2506699b87",
-          "Bytes": 459,
+          "SHA256": "32867d4a4dffa7243fbffbee8ab5d69407e21e134e9ba5bbe2dcd9322ce0516e",
+          "Bytes": 690,
           "Policy": "BuildOnly"
         },
         {
           "Path": "Target/release/product.json",
           "Kind": "File",
-          "SHA256": "3c8168ff4e5ad18e2f5e621092f744ce2d2ee4e8a66863a42da07b2506699b87",
-          "Bytes": 459,
+          "SHA256": "32867d4a4dffa7243fbffbee8ab5d69407e21e134e9ba5bbe2dcd9322ce0516e",
+          "Bytes": 690,
           "Policy": "BuildOnly"
         },
         {
           "Path": "Target/debug/product.json",
           "Kind": "File",
-          "SHA256": "3c8168ff4e5ad18e2f5e621092f744ce2d2ee4e8a66863a42da07b2506699b87",
-          "Bytes": 459,
+          "SHA256": "32867d4a4dffa7243fbffbee8ab5d69407e21e134e9ba5bbe2dcd9322ce0516e",
+          "Bytes": 690,
           "Policy": "BuildOnly"
         }
       ]
@@ -131,13 +131,13 @@
         {
           "Path": "Element/Common/Configuration/Source/Workbench/IPC/Channel.rs",
           "Kind": "File",
-          "SHA256": "279567a04587ef220dc7a797c264bb7dafbfc425db7bc6db333c1d1a34deca22",
+          "SHA256": "41ca7a7b5da1ffb8daec5f79bd9af3320a41dd458ce334694be664267fd02272",
           "Bytes": 52477
         },
         {
           "Path": "Element/Common/Configuration/Source/Workbench/IPC/SkyEvent.rs",
           "Kind": "File",
-          "SHA256": "1baff9c540aec04691e134527300c789485ffc2120d753ddc7d2d0f8d033a450",
+          "SHA256": "b1b0a76df7a27cb38641d3fb5b81d7c53506ce40bf5b5e35f924713d5fce4926",
           "Bytes": 31409
         },
         {
@@ -155,36 +155,36 @@
         {
           "Path": "Element/Mountain/Configuration/Source/IPC/WindServiceHandlers",
           "Kind": "Directory",
-          "SHA256": "c033c2e9d4cb2d3a984f917a767608e7fcd5bebae94dc3a171c60f9a15654efa",
-          "Bytes": 2048987
+          "SHA256": "5775add0ca7820dd6828b1a05cf36cfe35d0872e85e29e75de205e0c5493f306",
+          "Bytes": 2140273
         }
       ],
       "Outputs": [
         {
           "Path": "Element/Mountain/Configuration/Source/IPC/Generated/HandlerRegistry.json",
           "Kind": "File",
-          "SHA256": "39405b71af9e4a94f1aecaa08d48264bb6f4628c471b961f65b12d2ea239a5f1",
+          "SHA256": "1a4bee2279d784ee53942ea5b940a1d4026348579db801834b73f18c7e3431eb",
           "Bytes": 72440,
           "Policy": "CheckedIn"
         },
         {
           "Path": "Element/Sky/Source/Function/Generated/SkyChannels.ts",
           "Kind": "File",
-          "SHA256": "84228708bdbbabf5aae010123edb1d70bec2d9b9a4902d83650e2493ceff791e",
-          "Bytes": 71665,
+          "SHA256": "9d1bfa46e0375f270aa42452959612f09fcb194398f57bf3585f94bcb7c2d77a",
+          "Bytes": 71666,
           "Policy": "CheckedIn"
         },
         {
           "Path": "Element/Wind/Source/IPC/SkyEvent.ts",
           "Kind": "File",
-          "SHA256": "bee4fd7c2fd2f9b224087c96f2718588371a5c4953b7329e9f72d8120b6ccfbe",
+          "SHA256": "edd4de316ba1774cad7d5de8b6d37b37498a5ba0953b348378109a484908f5eb",
           "Bytes": 9204,
           "Policy": "CheckedIn"
         },
         {
           "Path": "Element/Wind/Source/IPC/Channel.ts",
           "Kind": "File",
-          "SHA256": "be20a269d69ca7e78bdab92b61230415bbcf4e327a471ae8243a7f69219b67f0",
+          "SHA256": "d51cf2f51a4b25523217d763cd961bc812c7545f43b8d36188c049fd135b981a",
           "Bytes": 31564,
           "Policy": "CheckedIn"
         },
@@ -285,8 +285,8 @@
         {
           "Path": "Element/Wind/Source/Utility/Tier.ts",
           "Kind": "File",
-          "SHA256": "dc2dd76e7b0ce8ad9cc4874e6e4e49f8751ed693c072e4ea23f5c3be74a1c31b",
-          "Bytes": 7959,
+          "SHA256": "8d3b429491e1ee1678ce67665142d545bc7c39209d2c601859a6a4cf4dad7bb8",
+          "Bytes": 7983,
           "Policy": "CheckedIn"
         }
       ]
@@ -303,8 +303,8 @@
         {
           "Path": "Target/Knowledge.redb",
           "Kind": "File",
-          "SHA256": "c7308b8a8b015a3c953193c79db07584be32f8ca03e9ed6e3a124b53156eecb6",
-          "Bytes": 359198720
+          "SHA256": "7e589d1ae8c57d961f7fcde2e11049bff8e2d6a40b2f9d7911c81f137454b89a",
+          "Bytes": 395317248
         },
         {
           "Path": "Common::Route::Swallow",
@@ -341,23 +341,23 @@
         {
           "Path": "Element/Cocoon/Source/Protocol/Generated/ReversePolicy.ts",
           "Kind": "File",
-          "SHA256": "18a83cee274957783b170d2e7269c8adb6ce7e4a7d343e8465484432387ca5e0",
-          "Bytes": 172143
+          "SHA256": "3496572f3f89a16ef6fd4cae441e91a8b28d93669747f7d97e083cf82c5c403c",
+          "Bytes": 172918
         }
       ],
       "Outputs": [
         {
           "Path": "Element/Cocoon/Source/Protocol/Generated/ReverseRoutes.ts",
           "Kind": "File",
-          "SHA256": "15dde4240bc44ae605140bcc9cd0c896a2b728cb6f7a85f22788f19e9c77c2a5",
-          "Bytes": 194167,
+          "SHA256": "90f9be1fb6bbe4920dc62ac4101183614bb91c0b7a7ff0b35e1c5fedbcb10fd3",
+          "Bytes": 194441,
           "Policy": "CheckedIn"
         },
         {
           "Path": "Element/Cocoon/Source/Protocol/Generated/ReversePolicy.ts#RouteFacts",
           "Kind": "Section",
-          "SHA256": "18a83cee274957783b170d2e7269c8adb6ce7e4a7d343e8465484432387ca5e0",
-          "Bytes": 172143,
+          "SHA256": "3496572f3f89a16ef6fd4cae441e91a8b28d93669747f7d97e083cf82c5c403c",
+          "Bytes": 172918,
           "Policy": "CheckedIn"
         }
       ]
@@ -374,13 +374,13 @@
         {
           "Path": "Element/Sky/Model/Services.json",
           "Kind": "File",
-          "SHA256": "f6075ce307d15460b9d59399d10deda2180ade15e0906e9363cfa5dd72087980",
+          "SHA256": "594181bf6a9cfca6ce9a89165540faa4385ab154838e1aaecd477acbd00e1c21",
           "Bytes": 125682
         },
         {
           "Path": "Element/Rest/Generated/Fact/services.json",
           "Kind": "File",
-          "SHA256": "97bf1e40644d9d2f715ccc84cedf9c758276ecd5258418e943d2856ee600b5bc",
+          "SHA256": "523eb2963007f814c3c57fa8445d83450d84aa67f75ded10639cc37ccbc63d28",
           "Bytes": 481290
         },
         {
@@ -394,7 +394,7 @@
         {
           "Path": "Element/Sky/Source/Function/Sky/Bridge/Services.d.ts",
           "Kind": "File",
-          "SHA256": "059dd7d007b2454f2d1b5fbd5de49bb9b388880e6e5b268582881b0426117f09",
+          "SHA256": "f21e44a957a08b4b2980ff6d9d991c984b1ac9a080f267c4580c33461e813a00",
           "Bytes": 38825,
           "Policy": "CheckedIn"
         }
@@ -424,7 +424,7 @@
         {
           "Path": "Element/Rest/Generated/Fact/services.json",
           "Kind": "File",
-          "SHA256": "97bf1e40644d9d2f715ccc84cedf9c758276ecd5258418e943d2856ee600b5bc",
+          "SHA256": "523eb2963007f814c3c57fa8445d83450d84aa67f75ded10639cc37ccbc63d28",
           "Bytes": 481290
         },
         {
@@ -448,19 +448,19 @@
         {
           "Path": "Element/Rest/Generated/Fact/commands.json",
           "Kind": "File",
-          "SHA256": "d3d9b02d0dc5782130056e70a0dda9cffb96d30ae9992d500b092fa1e8afad42",
+          "SHA256": "2c31eecb954c211630db83a02450fe09ce9aeccba636414fe4f65f96d1999018",
           "Bytes": 870946
         },
         {
           "Path": "Element/Common/Configuration/Source/Workbench/IPC/Channel.rs",
           "Kind": "File",
-          "SHA256": "279567a04587ef220dc7a797c264bb7dafbfc425db7bc6db333c1d1a34deca22",
+          "SHA256": "41ca7a7b5da1ffb8daec5f79bd9af3320a41dd458ce334694be664267fd02272",
           "Bytes": 52477
         },
         {
           "Path": "Element/Common/Configuration/Source/Workbench/IPC/SkyEvent.rs",
           "Kind": "File",
-          "SHA256": "1baff9c540aec04691e134527300c789485ffc2120d753ddc7d2d0f8d033a450",
+          "SHA256": "b1b0a76df7a27cb38641d3fb5b81d7c53506ce40bf5b5e35f924713d5fce4926",
           "Bytes": 31409
         },
         {
@@ -478,7 +478,7 @@
         {
           "Path": "Element/Mountain/Configuration/Generated/Water/Route.rs",
           "Kind": "File",
-          "SHA256": "3df13f568a12fa2c5a8f31fdb5d1d04f8f0291a27ff7b79b4e5e13eea25590a3",
+          "SHA256": "2bbdebc48e7176e40ca5f815db1901480e120b17335d36e03c1dfbc08dfe4dbb",
           "Bytes": 89415
         },
         {
@@ -502,19 +502,19 @@
         {
           "Path": "Element/Cocoon/Source/Protocol/Generated/ReverseRoutes.ts",
           "Kind": "File",
-          "SHA256": "15dde4240bc44ae605140bcc9cd0c896a2b728cb6f7a85f22788f19e9c77c2a5",
-          "Bytes": 194167
+          "SHA256": "90f9be1fb6bbe4920dc62ac4101183614bb91c0b7a7ff0b35e1c5fedbcb10fd3",
+          "Bytes": 194441
         },
         {
           "Path": "Element/Mountain/Configuration/Source/IPC/Generated/HandlerRegistry.json",
           "Kind": "File",
-          "SHA256": "39405b71af9e4a94f1aecaa08d48264bb6f4628c471b961f65b12d2ea239a5f1",
+          "SHA256": "1a4bee2279d784ee53942ea5b940a1d4026348579db801834b73f18c7e3431eb",
           "Bytes": 72440
         },
         {
           "Path": "Element/Mountain/Configuration/Generated/Rest/EffectClaims.rs",
           "Kind": "File",
-          "SHA256": "cb88612dcda1e3e12fb2f5694c60ef73b355488327015d38319cb6ba5e2b6248",
+          "SHA256": "d2ed5bbdfe5c4fc2e33d1d6a862f8de3910c6b5698ebc31617d1a7add7fbf5ec",
           "Bytes": 122846
         },
         {
@@ -528,15 +528,15 @@
         {
           "Path": "Element/Mountain/Configuration/Generated/Transport/Manifest.rs",
           "Kind": "File",
-          "SHA256": "09613f89aba681dba98ab992daa355068a69ef457d9d5c1a1090dd42a997c9ab",
-          "Bytes": 3985200,
+          "SHA256": "2a3dcbbe798554d1732323b696d3486a220b6bc81df126412d7c98608fd85f11",
+          "Bytes": 3984473,
           "Policy": "CheckedIn"
         },
         {
           "Path": "Element/Wind/Source/Transport/Generated/Manifest.ts",
           "Kind": "File",
-          "SHA256": "a4f095a8b4ae332e3e730b0d285b7e43702f80d75e28ad54f3e3f80fd5574303",
-          "Bytes": 2120254,
+          "SHA256": "95dad9a30be2df8fe7b824bb602ee5259795fbe0a381571f008eacbe1cf62955",
+          "Bytes": 2119647,
           "Policy": "CheckedIn"
         }
       ]
@@ -567,8 +567,8 @@
         {
           "Path": "Element/Mountain/Configuration/Generated/Rest/Environment.rs",
           "Kind": "File",
-          "SHA256": "7e70cb313b24b825ff4139a63fb75d4a91af860a7abb157d49eee217045abad4",
-          "Bytes": 5119,
+          "SHA256": "39eb17f80a923278ac3091e36190d8cbaeaa51f60e6352656647300a124b4654",
+          "Bytes": 5084,
           "Policy": "CheckedIn"
         }
       ]
@@ -585,8 +585,8 @@
         {
           "Path": "Target/Knowledge.redb",
           "Kind": "File",
-          "SHA256": "c7308b8a8b015a3c953193c79db07584be32f8ca03e9ed6e3a124b53156eecb6",
-          "Bytes": 359198720
+          "SHA256": "7e589d1ae8c57d961f7fcde2e11049bff8e2d6a40b2f9d7911c81f137454b89a",
+          "Bytes": 395317248
         },
         {
           "Path": "Element/Maintain/Configuration/Source/Build/Transaction/Mountain/Model/Header/EditorModel.md",
@@ -617,8 +617,8 @@
         {
           "Path": "Element/Mountain/Configuration/Source/Track/Effect/CreateEffectForRequest",
           "Kind": "Directory",
-          "SHA256": "fdfecd1fc7b56e31ea16eff2b3aaa9be9bf2190eb6a9d81dc03007863c627009",
-          "Bytes": 1499593
+          "SHA256": "a9aabc3b358ac027e11e914db9f235a8337cbb1fa6feb09559f775a0ba973dd6",
+          "Bytes": 1530506
         },
         {
           "Path": "Element/Maintain/Configuration/Source/Build/Transaction/Mountain/Model/Header/TrackModel.md",
@@ -631,8 +631,8 @@
         {
           "Path": "Element/Mountain/Configuration/Generated/Rest/TrackModel.rs",
           "Kind": "File",
-          "SHA256": "fbff1c89077328e9bc6d7863e4f7a2e997dc1f624ecc6feb6766f9246ccdad8b",
-          "Bytes": 84192,
+          "SHA256": "c2a316efd496f16a5de63767c5b2620d85a4f231e729bf0742e7ee5552e27bbc",
+          "Bytes": 84065,
           "Policy": "CheckedIn"
         }
       ]
@@ -649,8 +649,8 @@
         {
           "Path": "Target/Knowledge.redb",
           "Kind": "File",
-          "SHA256": "c7308b8a8b015a3c953193c79db07584be32f8ca03e9ed6e3a124b53156eecb6",
-          "Bytes": 359198720
+          "SHA256": "7e589d1ae8c57d961f7fcde2e11049bff8e2d6a40b2f9d7911c81f137454b89a",
+          "Bytes": 395317248
         }
       ],
       "Outputs": []
@@ -727,7 +727,7 @@
         {
           "Path": "Element/Mountain/Configuration/Generated/Rest/TauriConfig.rs",
           "Kind": "File",
-          "SHA256": "e45fb111baef2a9e47188a5152a9963d20f48ff79cdd3c7fcced3f119526880f",
+          "SHA256": "fb04be03e0e2586380e9282426ff340f4b63249dd67bec531955ca0fa11b7562",
           "Bytes": 559,
           "Policy": "CheckedIn"
         }
@@ -771,7 +771,7 @@
         {
           "Path": "Element/Rest/Generated/Fact/effectClaims.json",
           "Kind": "File",
-          "SHA256": "bf39a26ee428a196f392a9061578f58b5c270dc27295f0db90b3246dfd08be4a",
+          "SHA256": "3eb413aeb1ae7185ab90765620eca881e707edd15dbd35da5cf28fb670c34dfe",
           "Bytes": 92611
         }
       ],
@@ -779,7 +779,7 @@
         {
           "Path": "Element/Mountain/Configuration/Generated/Rest/EffectClaims.rs",
           "Kind": "File",
-          "SHA256": "cb88612dcda1e3e12fb2f5694c60ef73b355488327015d38319cb6ba5e2b6248",
+          "SHA256": "d2ed5bbdfe5c4fc2e33d1d6a862f8de3910c6b5698ebc31617d1a7add7fbf5ec",
           "Bytes": 122846,
           "Policy": "CheckedIn"
         }
@@ -797,22 +797,22 @@
         {
           "Path": "Target/Knowledge.redb",
           "Kind": "File",
-          "SHA256": "c7308b8a8b015a3c953193c79db07584be32f8ca03e9ed6e3a124b53156eecb6",
-          "Bytes": 359198720
+          "SHA256": "7e589d1ae8c57d961f7fcde2e11049bff8e2d6a40b2f9d7911c81f137454b89a",
+          "Bytes": 395317248
         }
       ],
       "Outputs": [
         {
           "Path": "Element/Mountain/Configuration/Generated/Rest/Commands.rs",
           "Kind": "File",
-          "SHA256": "84db819c2535472793cdb9db1ea9ebe49c7d8c6887599317054a8aa0da2587d0",
-          "Bytes": 584982,
+          "SHA256": "051da31a9c17bb538b72a1de5bc2f150540418bd8c992b921f3f8d6abb87c10b",
+          "Bytes": 406372,
           "Policy": "CheckedIn"
         },
         {
           "Path": "Element/Mountain/Configuration/Generated/Rest/Terminals.rs",
           "Kind": "File",
-          "SHA256": "5bb4efbb78d0aa4add3c632739828371d73ea0249367eb16d169552d89bdc7c9",
+          "SHA256": "5ea499ba72165e69b150fedb6e6c3b8f326f3bc67a9848ecac9b2e6bb43f644c",
           "Bytes": 5883,
           "Policy": "CheckedIn"
         }
@@ -830,8 +830,8 @@
         {
           "Path": "Target/Knowledge.redb",
           "Kind": "File",
-          "SHA256": "c7308b8a8b015a3c953193c79db07584be32f8ca03e9ed6e3a124b53156eecb6",
-          "Bytes": 359198720
+          "SHA256": "7e589d1ae8c57d961f7fcde2e11049bff8e2d6a40b2f9d7911c81f137454b89a",
+          "Bytes": 395317248
         }
       ],
       "Outputs": [
@@ -856,8 +856,8 @@
         {
           "Path": "Target/Knowledge.redb",
           "Kind": "File",
-          "SHA256": "c7308b8a8b015a3c953193c79db07584be32f8ca03e9ed6e3a124b53156eecb6",
-          "Bytes": 359198720
+          "SHA256": "7e589d1ae8c57d961f7fcde2e11049bff8e2d6a40b2f9d7911c81f137454b89a",
+          "Bytes": 395317248
         }
       ],
       "Outputs": [
@@ -1032,7 +1032,7 @@
         {
           "Path": "Element/Mountain/Configuration/Generated/Rest/Freezes.rs",
           "Kind": "File",
-          "SHA256": "334d51aeecc2238c7d9a9cb31171c88fee7a0e48d35649dde254c2a12659789d",
+          "SHA256": "c63e447a620ef42c95e910ebac425d5b5d0b57a2158211b16ce2d371d2bf2865",
           "Bytes": 6308,
           "Policy": "CheckedIn"
         },
@@ -1112,8 +1112,8 @@
         {
           "Path": "Element/Mountain/Cargo.toml",
           "Kind": "File",
-          "SHA256": "2eb08f2e689aa8862efc0cc115c472578cfa3a1cacb3e9229c87af71b4c1d8a0",
-          "Bytes": 15984
+          "SHA256": "d88ec90f8f7f2a33f40f73bb8fb07d0bd34b084802b50da2789f5987f397eb06",
+          "Bytes": 18096
         },
         {
           "Path": "Element/Sky/Target/Static",
@@ -1151,8 +1151,8 @@
         {
           "Path": "Element/Rest/Generated/Fact",
           "Kind": "Directory",
-          "SHA256": "a32eb5c4c8889517ce13a620695d98ab59acaeb8b7c281e0e43cf7953befc79b",
-          "Bytes": 127222176
+          "SHA256": "ca4a430793795bc86aae84f618fac0258e1f003dd008de6a8a6fbc1b1798a216",
+          "Bytes": 127224098
         },
         {
           "Path": "Element/Mountain/Configuration/Generated/Water/Surfaces.rs",
@@ -1175,7 +1175,7 @@
         {
           "Path": "Element/Mountain/Configuration/Generated/Water/Route.rs",
           "Kind": "File",
-          "SHA256": "3df13f568a12fa2c5a8f31fdb5d1d04f8f0291a27ff7b79b4e5e13eea25590a3",
+          "SHA256": "2bbdebc48e7176e40ca5f815db1901480e120b17335d36e03c1dfbc08dfe4dbb",
           "Bytes": 89415
         },
         {
@@ -1187,51 +1187,51 @@
         {
           "Path": "Element/Mountain/Configuration/Source/IPC/Generated/HandlerRegistry.json",
           "Kind": "File",
-          "SHA256": "39405b71af9e4a94f1aecaa08d48264bb6f4628c471b961f65b12d2ea239a5f1",
+          "SHA256": "1a4bee2279d784ee53942ea5b940a1d4026348579db801834b73f18c7e3431eb",
           "Bytes": 72440
         },
         {
           "Path": "Element/Mountain/Configuration/Generated/Rest/EffectClaims.rs",
           "Kind": "File",
-          "SHA256": "cb88612dcda1e3e12fb2f5694c60ef73b355488327015d38319cb6ba5e2b6248",
+          "SHA256": "d2ed5bbdfe5c4fc2e33d1d6a862f8de3910c6b5698ebc31617d1a7add7fbf5ec",
           "Bytes": 122846
         },
         {
           "Path": "Element/Cocoon/Source/Protocol/Generated/ReverseRoutes.ts",
           "Kind": "File",
-          "SHA256": "15dde4240bc44ae605140bcc9cd0c896a2b728cb6f7a85f22788f19e9c77c2a5",
-          "Bytes": 194167
+          "SHA256": "90f9be1fb6bbe4920dc62ac4101183614bb91c0b7a7ff0b35e1c5fedbcb10fd3",
+          "Bytes": 194441
         },
         {
           "Path": "Element/Mountain/Configuration/Generated/Rest/TrackModel.rs",
           "Kind": "File",
-          "SHA256": "fbff1c89077328e9bc6d7863e4f7a2e997dc1f624ecc6feb6766f9246ccdad8b",
-          "Bytes": 84192
+          "SHA256": "c2a316efd496f16a5de63767c5b2620d85a4f231e729bf0742e7ee5552e27bbc",
+          "Bytes": 84065
         },
         {
           "Path": "Element/Common/Configuration/Source/Workbench/IPC/Channel.rs",
           "Kind": "File",
-          "SHA256": "279567a04587ef220dc7a797c264bb7dafbfc425db7bc6db333c1d1a34deca22",
+          "SHA256": "41ca7a7b5da1ffb8daec5f79bd9af3320a41dd458ce334694be664267fd02272",
           "Bytes": 52477
         },
         {
           "Path": "Element/Common/Configuration/Source/Workbench/IPC/SkyEvent.rs",
           "Kind": "File",
-          "SHA256": "1baff9c540aec04691e134527300c789485ffc2120d753ddc7d2d0f8d033a450",
+          "SHA256": "b1b0a76df7a27cb38641d3fb5b81d7c53506ce40bf5b5e35f924713d5fce4926",
           "Bytes": 31409
         },
         {
           "Path": "Element/Sky/Source/Function/Generated/SkyChannels.ts",
           "Kind": "File",
-          "SHA256": "84228708bdbbabf5aae010123edb1d70bec2d9b9a4902d83650e2493ceff791e",
-          "Bytes": 71665
+          "SHA256": "9d1bfa46e0375f270aa42452959612f09fcb194398f57bf3585f94bcb7c2d77a",
+          "Bytes": 71666
         }
       ],
       "Outputs": [
         {
           "Path": "Element/Maintain/Model/ImplementationState.json",
           "Kind": "File",
-          "SHA256": "30b5e284a8aeac541e0f939521229ab0f3096b1a620edbc5d9ab6752804a9a9c",
+          "SHA256": "f2ec635a8b124cf1b501268ce3b8f6a3b6adceab70a692f9038a91c79424c61d",
           "Bytes": 1703773,
           "Policy": "CheckedIn"
         }
@@ -1281,7 +1281,7 @@
         {
           "Path": "Element/Mountain/Configuration/Generated/Water",
           "Kind": "Directory",
-          "SHA256": "bd49d5533840f6339a8fb95e779006df6543a4bf804593aad0e95f1c2f09cfdb",
+          "SHA256": "7d19c95a14da3022bfe69921cc242b22ec7bfad6ee941f57061473a8bca5915e",
           "Bytes": 984645,
           "Policy": "CheckedIn"
         },
@@ -1523,8 +1523,8 @@
         {
           "Path": "Element/Exchange/Configuration/Generated/Catalog.json",
           "Kind": "File",
-          "SHA256": "61c55e77aeb49fa646abbb1c56964754fa7bd123e86dbff400edb4a807e4b8a5",
-          "Bytes": 17402,
+          "SHA256": "4a69e800626bfcde67a9506c89b1b36982bb65e2ae945ca4bedaeb1ca285abc9",
+          "Bytes": 17717,
           "Policy": "CheckedIn"
         }
       ]
@@ -1541,8 +1541,8 @@
         {
           "Path": "Element/Maintain/Model/Generation.json",
           "Kind": "File",
-          "SHA256": "2b06212ec49b46804b696c4a709e52e1453cc8e30293b7d6b2d5100f0b9e5477",
-          "Bytes": 47504
+          "SHA256": "3eab41c65b5c8ff94cc0b98c91fc05a0be99149b94dc4a7c0972cbd7915d8e38",
+          "Bytes": 54898
         },
         {
           "Path": "Element/*/Configuration/Source/Export.rs",
@@ -1567,8 +1567,8 @@
         {
           "Path": "Element/Exchange/Configuration/Generated/Generation.json",
           "Kind": "File",
-          "SHA256": "1881a41583bc1302d7c62fbba319a4de0d4190f41e749c8b027372d1f9259177",
-          "Bytes": 12224,
+          "SHA256": "13c285cf171026238d20fe02e0df8eec942e57d23fac97dbcfdd0fdfd805ca4d",
+          "Bytes": 12277,
           "Policy": "CheckedIn"
         }
       ]
@@ -1580,8 +1580,8 @@
       "Schema": "Land.Codegen.DTO/1",
       "Machine": "land-derivation/1",
       "Domain": "Maintain.Codegen.DTO",
-      "Input": "100631a74a676155ec22867a857d9fb79ffb3fe272c4ae45e3c06b61c691f96e",
-      "Key": "100631a74a676155ec22867a857d9fb79ffb3fe272c4ae45e3c06b61c691f96e",
+      "Input": "88dd4a204633a63f758073e42a3cc9dcc6204999407763c2badab54b87699cf7",
+      "Key": "88dd4a204633a63f758073e42a3cc9dcc6204999407763c2badab54b87699cf7",
       "Certificate": "Element/Sky/Source/Generated/DTO/Certificate.json",
       "Regen": "cargo run -q -p Maintain -- Codegen DTO",
       "Policy": "CheckedIn",
@@ -1595,8 +1595,8 @@
         {
           "Path": "Element/Common/Configuration/Source",
           "Kind": "Directory",
-          "SHA256": "cafb9998469b5fb97385e956d48a29eef2acfa46cc392058b626b0a7cb1aaf22",
-          "Bytes": 1426237
+          "SHA256": "9014f941a873e6d1a13455a26b3f488dd0b3cb4aa65e0810525bc7c7a639e441",
+          "Bytes": 1446783
         },
         {
           "Path": "Element/Mountain/Configuration/DTO.json",
@@ -1607,15 +1607,15 @@
         {
           "Path": "Element/Mountain/Configuration/Source",
           "Kind": "Directory",
-          "SHA256": "aaa56b62a8cd2eb81286ea9de6e50821c5d1baa6f58b04a7a55b2e212a5131fd",
-          "Bytes": 15958610
+          "SHA256": "74e7e2cb953cf7b06cac74dedc22427d73b143cc5e4f0416ea44bf39ea2db48d",
+          "Bytes": 16121610
         }
       ],
       "Outputs": [
         {
           "Path": "Element/Sky/Source/Generated/DTO",
           "Kind": "Directory",
-          "SHA256": "f53ba0fea3f9cbc7d341a6272211f39da4a053b10915f3f2185d359eca8070f1",
+          "SHA256": "adb834924b1ff2faab87dcfd2b144fb0acb8f5c0a4c607142b59b77726195dfd",
           "Bytes": 124593,
           "Policy": "CheckedIn"
         },
@@ -1637,8 +1637,8 @@
       "Schema": "Land.Certificate/1",
       "Machine": "land-derivation/1",
       "Domain": "Maintain.FactKeys",
-      "Input": "618843364752765d94067b85a248c5412462c4fce8c0ce41da534c552a8a2456",
-      "Key": "618843364752765d94067b85a248c5412462c4fce8c0ce41da534c552a8a2456",
+      "Input": "ee9d352f71946324ee0993c6273a86799f33fb05bf08dbd47a43afd50cdc4996",
+      "Key": "ee9d352f71946324ee0993c6273a86799f33fb05bf08dbd47a43afd50cdc4996",
       "Certificate": "Element/Mountain/Configuration/Generated/Fact/Keys.certificate.json",
       "Regen": "cargo run -q -p Maintain -- FactKeys",
       "Policy": "CheckedIn",
@@ -1652,7 +1652,7 @@
         {
           "Path": "Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/ExtensionManagement/LanguageFeatures/Routing/Route.rs",
           "Kind": "File",
-          "SHA256": "79cd41e121d4a1730fa96fcc774741e9fc254181234b7a09e9610f4ffbb9c825",
+          "SHA256": "7119413794a7935e147c74156ad5d09b357e33111ddaa3345c9b3f0ff4d110e1",
           "Bytes": 32112
         }
       ],
@@ -1660,14 +1660,14 @@
         {
           "Path": "Element/Mountain/Configuration/Generated/Fact/Keys.rs",
           "Kind": "File",
-          "SHA256": "0e96b9a93aac84452a4fa332c266c0aedcfeda6a142d5f7719fc8d05b3c84702",
+          "SHA256": "f24b6df4b3871cd02b8ec96fd4dcc8f5f3a947a50d7a52eb28cf1821a10acbb3",
           "Bytes": 4537,
           "Policy": "CheckedIn"
         },
         {
           "Path": "Element/Mountain/Configuration/Generated/Fact/Keys.certificate.json",
           "Kind": "File",
-          "SHA256": "c5e87a6aec60a933ebe37419acb3e7d1383a8b4bb5ebeead7cf8144467e3611e",
+          "SHA256": "be08ac06aba73c0f8768319005287eacd9346f3602f1abdad93c40228cb03d53",
           "Bytes": 1365,
           "Policy": "CheckedIn"
         }
@@ -1680,8 +1680,8 @@
       "Schema": "Land.Certificate/1",
       "Machine": "land-derivation/1",
       "Domain": "Maintain.KnowledgeDCE",
-      "Input": "7181a4af76ae018210e64ab747602d79b23c4fc771ff1ef3c46fd9ebb1868f93",
-      "Key": "7181a4af76ae018210e64ab747602d79b23c4fc771ff1ef3c46fd9ebb1868f93",
+      "Input": "ef0a4dac0c6a2913d4ca76aea633278df78aec8ce5547ef53c75ce1b4d7649a2",
+      "Key": "ef0a4dac0c6a2913d4ca76aea633278df78aec8ce5547ef53c75ce1b4d7649a2",
       "Certificate": ".config/land/generated/knowledge-dce/Certificate.json",
       "Regen": "cargo run -q -p Maintain -- KnowledgeDCE",
       "Policy": "CheckedIn",
@@ -1689,14 +1689,14 @@
         {
           "Path": ".config/land/generated/Profile_Descriptors.rs",
           "Kind": "File",
-          "SHA256": "a598789194c8f83aa4ec44f6cb2bde3b8e2385380ed18419806ee436bf7b6e96",
-          "Bytes": 183429
+          "SHA256": "15b5e1d06dc4f7a5333ea6bcb780c6e697749613d540af3ee3993587f91745d3",
+          "Bytes": 185293
         },
         {
           "Path": ".config/land/generated/profiles",
           "Kind": "Directory",
-          "SHA256": "736f6d12735d840ccbba94a99618edd8ec1d35f5eb8b3f4d68f90683d8fb645c",
-          "Bytes": 285441
+          "SHA256": "c3739e64ddf7f5ba7a45a010600a4821a9f12d4311da6a400c26f3cffae378e5",
+          "Bytes": 283140
         },
         {
           "Path": "Element/Common/Configuration/Source/Runtime/Build/Define/Table.rs",
@@ -1707,8 +1707,8 @@
         {
           "Path": "Element/Rest/Generated/Fact",
           "Kind": "Directory",
-          "SHA256": "a32eb5c4c8889517ce13a620695d98ab59acaeb8b7c281e0e43cf7953befc79b",
-          "Bytes": 127222176
+          "SHA256": "ca4a430793795bc86aae84f618fac0258e1f003dd008de6a8a6fbc1b1798a216",
+          "Bytes": 127224098
         },
         {
           "Path": "Element/Wind/Source/Configuration/Route/Value/Overlays.ts",
@@ -1719,7 +1719,7 @@
         {
           "Path": "Element/Wind/Source/IPC/Channel.ts",
           "Kind": "File",
-          "SHA256": "be20a269d69ca7e78bdab92b61230415bbcf4e327a471ae8243a7f69219b67f0",
+          "SHA256": "d51cf2f51a4b25523217d763cd961bc812c7545f43b8d36188c049fd135b981a",
           "Bytes": 31564
         },
         {
@@ -1743,36 +1743,36 @@
         {
           "Path": "Element/Wind/Source/Utility/Tier.ts",
           "Kind": "File",
-          "SHA256": "dc2dd76e7b0ce8ad9cc4874e6e4e49f8751ed693c072e4ea23f5c3be74a1c31b",
-          "Bytes": 7959
+          "SHA256": "8d3b429491e1ee1678ce67665142d545bc7c39209d2c601859a6a4cf4dad7bb8",
+          "Bytes": 7983
         }
       ],
       "Outputs": [
         {
           "Path": ".config/land/generated/knowledge-dce/Plan.json",
           "Kind": "File",
-          "SHA256": "13f5acdc89e5e445a35e5e7471ee17c3a54427288513559db7fe99a6f7f0cc79",
-          "Bytes": 2237506,
+          "SHA256": "59eb716a40bb545c9a5383ff38b5323185f5ad57ab3f78a7494fb0117ead084e",
+          "Bytes": 2235825,
           "Policy": "CheckedIn"
         },
         {
           "Path": ".config/land/generated/knowledge-dce/Certificate.json",
           "Kind": "File",
-          "SHA256": "50234ee3f8a899301b561ce57154279f81e1be1bd4dcaf239ddc7f320c2c66dd",
-          "Bytes": 7635,
+          "SHA256": "2ff4bb7a9c2618f0f0f55d5216bfb24550e4838e0cb102709d43cf600a95b8c7",
+          "Bytes": 7502,
           "Policy": "CheckedIn"
         },
         {
           "Path": ".config/land/generated/knowledge-dce/State.json",
           "Kind": "File",
-          "SHA256": "edc28c302b368070aa5b0855a591a0853f5fc26ed73a4bb7f3870efb06a8f9bd",
-          "Bytes": 12804,
+          "SHA256": "63ab073a40a94f8970ca146ef638fba4ab9aa75bc31627c26b21bc57832fcb53",
+          "Bytes": 12487,
           "Policy": "CheckedIn"
         },
         {
           "Path": "Element/Wind/Source/Service/TauriMainProcessService/Tier/Generated/RouteDispatch.ts",
           "Kind": "File",
-          "SHA256": "4deb2780a0a0bd15cc997a068b517bc4a54adb52ce3d4422a19012b23546d6a8",
+          "SHA256": "15e832c24257354a2fb179c154c82fab24e18b40ec0f2f566077bc83e2d4ea1c",
           "Bytes": 1618,
           "Policy": "CheckedIn"
         }
@@ -1796,37 +1796,37 @@
         {
           "Path": "Element/Maintain/Configuration/Source/Template",
           "Kind": "Directory",
-          "SHA256": "738cf7c5f839984ec1ec5fae1cfac647f7e8e518fdd78874b9c8747fc35212f6",
-          "Bytes": 79236
+          "SHA256": "7d2673a623563c9637d4973918f241bf5a7ada1588a41c63c85f9ecf22028118",
+          "Bytes": 82690
         }
       ],
       "Outputs": [
         {
           "Path": ".config/land/generated/Profile_Descriptors.rs",
           "Kind": "File",
-          "SHA256": "a598789194c8f83aa4ec44f6cb2bde3b8e2385380ed18419806ee436bf7b6e96",
-          "Bytes": 183429,
+          "SHA256": "15b5e1d06dc4f7a5333ea6bcb780c6e697749613d540af3ee3993587f91745d3",
+          "Bytes": 185293,
           "Policy": "CheckedIn"
         },
         {
           "Path": ".config/land/generated/pairings.toml",
           "Kind": "File",
-          "SHA256": "1e2c654531163b69b4cf1edd29b8ac3608593bb88a0dee8c6a0b69cfe43c7356",
-          "Bytes": 35499,
+          "SHA256": "23daafa9010d5b48f0bafbf65ed2d4ece736dbbedb10a8dd48f3272a99900848",
+          "Bytes": 32942,
           "Policy": "CheckedIn"
         },
         {
           "Path": ".config/land/generated/aliases.toml",
           "Kind": "File",
-          "SHA256": "d6d8ec9855cfb7b842608f668d2a3ff9247dfb598f8e61775e3e37c678157d8e",
-          "Bytes": 30708,
+          "SHA256": "3788d1a424d0529b5910d609d0296000e26c532f0cc8099b01aa6fc9967485c5",
+          "Bytes": 28080,
           "Policy": "CheckedIn"
         },
         {
           "Path": ".config/land/generated/profiles",
           "Kind": "Directory",
-          "SHA256": "736f6d12735d840ccbba94a99618edd8ec1d35f5eb8b3f4d68f90683d8fb645c",
-          "Bytes": 285441,
+          "SHA256": "c3739e64ddf7f5ba7a45a010600a4821a9f12d4311da6a400c26f3cffae378e5",
+          "Bytes": 283140,
           "Policy": "CheckedIn"
         },
         {
@@ -1859,8 +1859,8 @@
       "Schema": "Land.Certificate/1",
       "Machine": "land-derivation/1",
       "Domain": "tools.tauri-surface",
-      "Input": "f066d43a20d090db84402bfd95019c04cea7b4857a18e9d49ed71308806928c3",
-      "Key": "f066d43a20d090db84402bfd95019c04cea7b4857a18e9d49ed71308806928c3",
+      "Input": "9dc617b8b97c2445c0271a1d9dfe411a11bdf5edcd725a484722abc057bac40e",
+      "Key": "9dc617b8b97c2445c0271a1d9dfe411a11bdf5edcd725a484722abc057bac40e",
       "Certificate": "Element/Mountain/Configuration/Generated/Tauri/Certificate.json",
       "Regen": "cargo run -q -p Maintain -- Tools TauriSurface Generate",
       "Policy": "CheckedIn",
@@ -1874,7 +1874,7 @@
         {
           "Path": "Element/Mountain/Configuration/Source/Binary/Main/Entry/Window/Build.rs",
           "Kind": "File",
-          "SHA256": "d63b920162c3177fcbf45a11752609f99b66c1f94af2c6f65aea0dfb784f94b8",
+          "SHA256": "00b31cacfa29656c61a0fd9b56c77c3e60dbecc48ad773fb5c6647684dd2f50c",
           "Bytes": 20850
         },
         {
@@ -1886,44 +1886,86 @@
         {
           "Path": "Element/Mountain/Configuration/Source",
           "Kind": "Directory",
-          "SHA256": "aaa56b62a8cd2eb81286ea9de6e50821c5d1baa6f58b04a7a55b2e212a5131fd",
-          "Bytes": 15958610
+          "SHA256": "74e7e2cb953cf7b06cac74dedc22427d73b143cc5e4f0416ea44bf39ea2db48d",
+          "Bytes": 16121610
         },
         {
           "Path": "Element/Sky/Source",
           "Kind": "Directory",
-          "SHA256": "aa3206ebbd5448a9cda2d33730664067a7226c3f6f5489e64415ddbd2e5eabe7",
-          "Bytes": 4533752
+          "SHA256": "5696ab1bff1d71612fe669101ad927d31d08839040c0eaba255aab5852a0fd0a",
+          "Bytes": 4683556
         },
         {
           "Path": "Element/Wind/Source",
           "Kind": "Directory",
-          "SHA256": "7a6975463f1f5c611a6414e1d73a178e740cbd8bc0c3b894f5dd99a749a73186",
-          "Bytes": 2829470
+          "SHA256": "7747a76fab8736fbf71ae79f21b033fb9d52f17b218585f78c3bbb61ba962915",
+          "Bytes": 2829634
         },
         {
           "Path": "Element/Rest/Configuration/Source",
           "Kind": "Directory",
-          "SHA256": "d16e08c7382ca201e03747b55887fc9aa4d0b916e923720c8c84482d1ee588f4",
-          "Bytes": 2867261
+          "SHA256": "eb9a47e58f2d42e58f6448de793267839fa38c9a3e4cd76da3632007c448861d",
+          "Bytes": 3039737
         },
         {
           "Path": "Element/Common/Configuration/Source",
           "Kind": "Directory",
-          "SHA256": "cafb9998469b5fb97385e956d48a29eef2acfa46cc392058b626b0a7cb1aaf22",
-          "Bytes": 1426237
+          "SHA256": "9014f941a873e6d1a13455a26b3f488dd0b3cb4aa65e0810525bc7c7a639e441",
+          "Bytes": 1446783
         },
         {
           "Path": "Element/Cocoon/Source",
           "Kind": "Directory",
-          "SHA256": "d0a234ef4dc1f5ced63bb7cbef3ef79d224adf105ef0f3ee0f2bc73f85af0b65",
-          "Bytes": 1845528
+          "SHA256": "a8a6b3348ac805cf1c49018543df411156b00f84b284d4287420d2c23ea6448a",
+          "Bytes": 1867027
         },
         {
           "Path": "Substrate/Hosted/Source/MIME/FromExtension.rs",
           "Kind": "File",
           "SHA256": "a5a4f0233a38dc90ee2008c1443d7f0c8a719d77a6bef232ef29e39656973677",
           "Bytes": 2121
+        },
+        {
+          "Path": ".config/land/profiles.toml",
+          "Kind": "File",
+          "SHA256": "2c2c31f781caa4adec3d11abcc68a65d6aa96b03c10d3a7cd83938938584b837",
+          "Bytes": 3457
+        },
+        {
+          "Path": ".config/land/generated/pairings.toml",
+          "Kind": "File",
+          "SHA256": "23daafa9010d5b48f0bafbf65ed2d4ece736dbbedb10a8dd48f3272a99900848",
+          "Bytes": 32942
+        },
+        {
+          "Path": ".config/land/generated/Profile_Descriptors.rs",
+          "Kind": "File",
+          "SHA256": "15b5e1d06dc4f7a5333ea6bcb780c6e697749613d540af3ee3993587f91745d3",
+          "Bytes": 185293
+        },
+        {
+          "Path": ".config/land/generated/profiles",
+          "Kind": "Directory",
+          "SHA256": "c3739e64ddf7f5ba7a45a010600a4821a9f12d4311da6a400c26f3cffae378e5",
+          "Bytes": 283140
+        },
+        {
+          "Path": "Element/Mountain/Cargo.toml",
+          "Kind": "File",
+          "SHA256": "d88ec90f8f7f2a33f40f73bb8fb07d0bd34b084802b50da2789f5987f397eb06",
+          "Bytes": 18096
+        },
+        {
+          "Path": "Element/Maintain/Configuration/Source/Codegen/Output/Tier/CargoFeatures.rs",
+          "Kind": "File",
+          "SHA256": "664c8f07c1c40c9c7acbdfbbfde82bfe9821548fe66b88080416e2d1eec48682",
+          "Bytes": 1605
+        },
+        {
+          "Path": "Element/Maintain/Configuration/Source/Codegen/Output/Tier/Table/Capabilities.rs",
+          "Kind": "File",
+          "SHA256": "3f8ab7e9d63cb8c30ebf59ad1883a356ae31c9feac883c35cc69b7568c243159",
+          "Bytes": 923
         }
       ],
       "Outputs": [
@@ -1935,17 +1977,31 @@
           "Policy": "CheckedIn"
         },
         {
+          "Path": "Element/Mountain/Configuration/Generated/Tauri/SecurityProfiles.rs",
+          "Kind": "File",
+          "SHA256": "3fae9f2f8a47e168c34b6b37bc8683c140e6f1020181c8ba5271ae08cfcf9576",
+          "Bytes": 515026,
+          "Policy": "CheckedIn"
+        },
+        {
           "Path": "Element/Mountain/Configuration/Generated/Tauri/Manifest.json",
           "Kind": "File",
-          "SHA256": "a0d3c19c7ad036286635b2031575b4ea4cc1ed70ba5f39b8ba3fa52a0c7de868",
-          "Bytes": 1476,
+          "SHA256": "82817ed6649e3dd8d1e56a06a21acc73d965791887fade7eb862470e2d5d084d",
+          "Bytes": 69366,
           "Policy": "CheckedIn"
         },
         {
           "Path": "Element/Mountain/Configuration/Generated/Tauri/Certificate.json",
           "Kind": "File",
-          "SHA256": "6d3ffe4c29b166905e6da091b8674b3a49518dcfe1eae2606c2c882913e736f6",
-          "Bytes": 5836,
+          "SHA256": "24fc5ceffa895ed48a494632d8813ef9756141c7c46da54701cbdd2f796e7646",
+          "Bytes": 131968,
+          "Policy": "CheckedIn"
+        },
+        {
+          "Path": "Element/Mountain/Configuration/Generated/Tauri/Profiles",
+          "Kind": "Directory",
+          "SHA256": "ecf3448a0ac84fa275e0605299e67bbb87174998e3368d42045d3b2ac1c3028e",
+          "Bytes": 59020,
           "Policy": "CheckedIn"
         },
         {
@@ -1953,6 +2009,13 @@
           "Kind": "File",
           "SHA256": "945d701538e9eb2b1b988415980a229e69bf3668cd3e965191adc4697dac2159",
           "Bytes": 4471,
+          "Policy": "CheckedIn"
+        },
+        {
+          "Path": "Element/Mountain/permissions/profiles",
+          "Kind": "Directory",
+          "SHA256": "2c7b226fc8121f197433a641e9d70866d3e188909818bd52edd59c80e71ef35e",
+          "Bytes": 366114,
           "Policy": "CheckedIn"
         },
         {
@@ -1969,6 +2032,10 @@
       "Producer": "Maintain FeatureMatrix",
       "Version": "1.0.0",
       "Schema": "Land.Certificate/1",
+      "Machine": "land-derivation/1",
+      "Domain": "Maintain::FeatureMatrix",
+      "Input": "55b346faa367414e0fad3e011c089ffde56913ff45c7a7db20b2ba60de81d2f1",
+      "Key": "55b346faa367414e0fad3e011c089ffde56913ff45c7a7db20b2ba60de81d2f1",
       "Certificate": ".config/land/generated/feature-matrix/Certificate.json",
       "Regen": "cargo run -q -p Maintain -- FeatureMatrix",
       "Policy": "CheckedIn",
@@ -1982,59 +2049,269 @@
         {
           "Path": ".config/land/generated/pairings.toml",
           "Kind": "File",
-          "SHA256": "1e2c654531163b69b4cf1edd29b8ac3608593bb88a0dee8c6a0b69cfe43c7356",
-          "Bytes": 35499
+          "SHA256": "23daafa9010d5b48f0bafbf65ed2d4ece736dbbedb10a8dd48f3272a99900848",
+          "Bytes": 32942
         },
         {
           "Path": ".config/land/generated/Profile_Descriptors.rs",
           "Kind": "File",
-          "SHA256": "a598789194c8f83aa4ec44f6cb2bde3b8e2385380ed18419806ee436bf7b6e96",
-          "Bytes": 183429
+          "SHA256": "15b5e1d06dc4f7a5333ea6bcb780c6e697749613d540af3ee3993587f91745d3",
+          "Bytes": 185293
         },
         {
           "Path": "Element/Mountain/Cargo.toml",
           "Kind": "File",
-          "SHA256": "2eb08f2e689aa8862efc0cc115c472578cfa3a1cacb3e9229c87af71b4c1d8a0",
-          "Bytes": 15984
+          "SHA256": "d88ec90f8f7f2a33f40f73bb8fb07d0bd34b084802b50da2789f5987f397eb06",
+          "Bytes": 18096
         },
         {
           "Path": "Element/Maintain/Configuration/Source/Codegen/Output/Tier/Table/Capabilities.rs",
           "Kind": "File",
-          "SHA256": "8c5ae2b7860e22fa301bf2d59457eb74432c178aca48899a4cf6f4f4190a4fff",
-          "Bytes": 3335
+          "SHA256": "3f8ab7e9d63cb8c30ebf59ad1883a356ae31c9feac883c35cc69b7568c243159",
+          "Bytes": 923
         },
         {
           "Path": "Element/Maintain/Configuration/Source/Codegen/Output/Tier/CargoFeatures.rs",
           "Kind": "File",
-          "SHA256": "1117bc00b025efd43a9e093efc3d493d5c7b4aadfd469834d2b92a73fa35920c",
-          "Bytes": 2387
+          "SHA256": "664c8f07c1c40c9c7acbdfbbfde82bfe9821548fe66b88080416e2d1eec48682",
+          "Bytes": 1605
         },
         {
           "Path": ".config/land/generated/profiles",
           "Kind": "Directory",
-          "SHA256": "736f6d12735d840ccbba94a99618edd8ec1d35f5eb8b3f4d68f90683d8fb645c",
-          "Bytes": 285441
+          "SHA256": "c3739e64ddf7f5ba7a45a010600a4821a9f12d4311da6a400c26f3cffae378e5",
+          "Bytes": 283140
         },
         {
           "Path": "Element/Rest/Generated/Fact",
           "Kind": "Directory",
-          "SHA256": "a32eb5c4c8889517ce13a620695d98ab59acaeb8b7c281e0e43cf7953befc79b",
-          "Bytes": 127222176
+          "SHA256": "ca4a430793795bc86aae84f618fac0258e1f003dd008de6a8a6fbc1b1798a216",
+          "Bytes": 127224098
         }
       ],
       "Outputs": [
         {
           "Path": ".config/land/generated/feature-matrix/FeatureMatrix.json",
-          "Kind": "Missing",
-          "SHA256": "",
-          "Bytes": 0,
+          "Kind": "File",
+          "SHA256": "b2115702bd85fdcf1381afa1e35c915b734b588017caa704b71fd4362f34a21a",
+          "Bytes": 341376,
           "Policy": "CheckedIn"
         },
         {
           "Path": ".config/land/generated/feature-matrix/Certificate.json",
-          "Kind": "Missing",
-          "SHA256": "",
-          "Bytes": 0,
+          "Kind": "File",
+          "SHA256": "04a8dcf503a10ad2caa20cf61be4a2ae45da5c1bc1132042f9489c80a7a2d6c4",
+          "Bytes": 33278,
+          "Policy": "CheckedIn"
+        }
+      ]
+    },
+    {
+      "ID": "Maintain.FeatureCore",
+      "Producer": "Maintain FeatureCore",
+      "Version": "feature-core/1",
+      "Schema": "Land.Certificate/1",
+      "Machine": "land-derivation/1",
+      "Domain": "Maintain.FeatureCore",
+      "Input": "f2a464a25fa7eedc0609030d0ef93271f47d9c65f9c331603fd4a7a3ca8d55e0",
+      "Key": "f2a464a25fa7eedc0609030d0ef93271f47d9c65f9c331603fd4a7a3ca8d55e0",
+      "Certificate": ".config/land/generated/feature-core/Certificate.json",
+      "Regen": "cargo run -q -p Maintain -- FeatureCore",
+      "Policy": "CheckedIn",
+      "Inputs": [
+        {
+          "Path": ".config/land/profiles.toml",
+          "Kind": "File",
+          "SHA256": "2c2c31f781caa4adec3d11abcc68a65d6aa96b03c10d3a7cd83938938584b837",
+          "Bytes": 3457
+        },
+        {
+          "Path": ".config/land/generated/pairings.toml",
+          "Kind": "File",
+          "SHA256": "23daafa9010d5b48f0bafbf65ed2d4ece736dbbedb10a8dd48f3272a99900848",
+          "Bytes": 32942
+        },
+        {
+          "Path": ".config/land/generated/Profile_Descriptors.rs",
+          "Kind": "File",
+          "SHA256": "15b5e1d06dc4f7a5333ea6bcb780c6e697749613d540af3ee3993587f91745d3",
+          "Bytes": 185293
+        },
+        {
+          "Path": "Element/Mountain/Cargo.toml",
+          "Kind": "File",
+          "SHA256": "d88ec90f8f7f2a33f40f73bb8fb07d0bd34b084802b50da2789f5987f397eb06",
+          "Bytes": 18096
+        },
+        {
+          "Path": "Element/Rest/Cargo.toml",
+          "Kind": "File",
+          "SHA256": "0e24443c477737844330248b9ac371b7105b298b674532ccd248b48fc99d7398",
+          "Bytes": 7641
+        },
+        {
+          "Path": "Element/Maintain/Cargo.toml",
+          "Kind": "File",
+          "SHA256": "232ba8586d096ce45cd23591be811ec0650f401086211eaf6c2ba5c2aad7ea41",
+          "Bytes": 9898
+        },
+        {
+          "Path": "Element/Air/Cargo.toml",
+          "Kind": "File",
+          "SHA256": "d16cf513a9c5426492f2821cc5e1b5adbefe1c5bcbe93fd732865a8c7629cef8",
+          "Bytes": 3781
+        },
+        {
+          "Path": ".config/land/generated/profiles",
+          "Kind": "Directory",
+          "SHA256": "c3739e64ddf7f5ba7a45a010600a4821a9f12d4311da6a400c26f3cffae378e5",
+          "Bytes": 283140
+        },
+        {
+          "Path": "Element/Maintain/Configuration/Source/FeatureCore",
+          "Kind": "Directory",
+          "SHA256": "1234de2b7757d61f07c080e1a46d5ef406285cd433a5ef4296b8f59f950ac247",
+          "Bytes": 127028
+        }
+      ],
+      "Outputs": [
+        {
+          "Path": ".config/land/generated/feature-core/FeatureCore.json",
+          "Kind": "File",
+          "SHA256": "403714a30537dbd2204c5e0355388d195c928bc6ccc7a6473475796460ab1ecf",
+          "Bytes": 4097579,
+          "Policy": "CheckedIn"
+        },
+        {
+          "Path": ".config/land/generated/feature-core/Certificate.json",
+          "Kind": "File",
+          "SHA256": "c47c300e05c22b63df4ee0414b3faf2fec8f0ee65dbcfb77860a86fa4f1832d5",
+          "Bytes": 29726,
+          "Policy": "CheckedIn"
+        },
+        {
+          "Path": ".config/land/generated/feature-core/profiles",
+          "Kind": "Directory",
+          "SHA256": "c05308d4cd04a76847eee9303b098c8444e37450a8e42e410dd578645835d640",
+          "Bytes": 3557606,
+          "Policy": "CheckedIn"
+        },
+        {
+          "Path": "Element/Mountain/Configuration/Generated/FeatureCore/Manifest.rs",
+          "Kind": "File",
+          "SHA256": "9ed395b60e5c9cc51bd496c750ab61de4ab275ee4bf588ad590fcbc64fd9c79a",
+          "Bytes": 1421259,
+          "Policy": "CheckedIn"
+        },
+        {
+          "Path": "Element/Sky/Source/Generated/FeatureCore/Defines.ts",
+          "Kind": "File",
+          "SHA256": "281a3bffc4d44f4243ac089b22f956c55a48de45e13a3465a5c7b24cf6e7aece",
+          "Bytes": 132892,
+          "Policy": "CheckedIn"
+        }
+      ]
+    },
+    {
+      "ID": "Maintain.FeatureConformance",
+      "Producer": "Maintain FeatureConformance",
+      "Version": "feature-conformance/1",
+      "Schema": "Land.Certificate/1",
+      "Machine": "land-derivation/1",
+      "Domain": "Maintain.FeatureConformance",
+      "Input": "119c3a1d8ed1eb2b9fc9f1ec52d8b93855633e6438f095e9d58c94e823acc657",
+      "Key": "119c3a1d8ed1eb2b9fc9f1ec52d8b93855633e6438f095e9d58c94e823acc657",
+      "Certificate": ".config/land/generated/feature-conformance/Certificate.json",
+      "Regen": "cargo run -q -p Maintain -- FeatureConformance",
+      "Policy": "CheckedIn",
+      "Inputs": [
+        {
+          "Path": ".config/land/profiles.toml",
+          "Kind": "File",
+          "SHA256": "2c2c31f781caa4adec3d11abcc68a65d6aa96b03c10d3a7cd83938938584b837",
+          "Bytes": 3457
+        },
+        {
+          "Path": ".config/land/generated/pairings.toml",
+          "Kind": "File",
+          "SHA256": "23daafa9010d5b48f0bafbf65ed2d4ece736dbbedb10a8dd48f3272a99900848",
+          "Bytes": 32942
+        },
+        {
+          "Path": ".config/land/generated/Profile_Descriptors.rs",
+          "Kind": "File",
+          "SHA256": "15b5e1d06dc4f7a5333ea6bcb780c6e697749613d540af3ee3993587f91745d3",
+          "Bytes": 185293
+        },
+        {
+          "Path": "Element/Mountain/Cargo.toml",
+          "Kind": "File",
+          "SHA256": "d88ec90f8f7f2a33f40f73bb8fb07d0bd34b084802b50da2789f5987f397eb06",
+          "Bytes": 18096
+        },
+        {
+          "Path": "Element/Rest/Cargo.toml",
+          "Kind": "File",
+          "SHA256": "0e24443c477737844330248b9ac371b7105b298b674532ccd248b48fc99d7398",
+          "Bytes": 7641
+        },
+        {
+          "Path": "Element/Maintain/Cargo.toml",
+          "Kind": "File",
+          "SHA256": "232ba8586d096ce45cd23591be811ec0650f401086211eaf6c2ba5c2aad7ea41",
+          "Bytes": 9898
+        },
+        {
+          "Path": "Element/Air/Cargo.toml",
+          "Kind": "File",
+          "SHA256": "d16cf513a9c5426492f2821cc5e1b5adbefe1c5bcbe93fd732865a8c7629cef8",
+          "Bytes": 3781
+        },
+        {
+          "Path": ".config/land/generated/profiles",
+          "Kind": "Directory",
+          "SHA256": "c3739e64ddf7f5ba7a45a010600a4821a9f12d4311da6a400c26f3cffae378e5",
+          "Bytes": 283140
+        },
+        {
+          "Path": "Element/Maintain/Configuration/Source/FeatureCore",
+          "Kind": "Directory",
+          "SHA256": "1234de2b7757d61f07c080e1a46d5ef406285cd433a5ef4296b8f59f950ac247",
+          "Bytes": 127028
+        },
+        {
+          "Path": "Element/Maintain/Configuration/Source/FeatureConformance",
+          "Kind": "Directory",
+          "SHA256": "2dc480e26cb284eeb6ddb8e5f5722eb6cdcde3a7dcd325b4b7bf42b7bb9ba4a1",
+          "Bytes": 144402
+        },
+        {
+          "Path": "Element/Maintain/Configuration/FeatureConformance/Baseline.json",
+          "Kind": "File",
+          "SHA256": "e0a398914f14a9c164b28b3615467406501ab46aad92f81ded54147a6be156bd",
+          "Bytes": 435408
+        }
+      ],
+      "Outputs": [
+        {
+          "Path": ".config/land/generated/feature-conformance/ConformanceMatrix.json",
+          "Kind": "File",
+          "SHA256": "172df61e344c48229f5e51de515fcaa571023ed777b524d7dfca2bdc3f32cf0c",
+          "Bytes": 3230541,
+          "Policy": "CheckedIn"
+        },
+        {
+          "Path": ".config/land/generated/feature-conformance/Report.md",
+          "Kind": "File",
+          "SHA256": "317dd0e26eec6af851e44fd1586ab7d3b8ac723b17b439559e83d45c9b0699f8",
+          "Bytes": 124431,
+          "Policy": "CheckedIn"
+        },
+        {
+          "Path": ".config/land/generated/feature-conformance/Certificate.json",
+          "Kind": "File",
+          "SHA256": "9dd17eeb734f3a778e10bd06ac32c716ddf33f8079e618e2be2fbc7d522f5367",
+          "Bytes": 31456,
           "Policy": "CheckedIn"
         }
       ]
@@ -2072,8 +2349,8 @@
       "Schema": "Land.Certificate/1",
       "Machine": "land-derivation/1",
       "Domain": "Maintain.ContributionGraph",
-      "Input": "293905dc7f29c599516dff1cfdf7d74c66e5d01657fca873322171564944519f",
-      "Key": "293905dc7f29c599516dff1cfdf7d74c66e5d01657fca873322171564944519f",
+      "Input": "5e09e8e0377374c9a498e7dfc5c22178112449cfa0453700f7d08aa72668fa8c",
+      "Key": "5e09e8e0377374c9a498e7dfc5c22178112449cfa0453700f7d08aa72668fa8c",
       "Certificate": ".config/land/generated/contribution-graph/Certificate.json",
       "Regen": "cargo run -q -p Maintain -- ContributionGraph Emit",
       "Policy": "CheckedIn",
@@ -2081,14 +2358,14 @@
         {
           "Path": "Element/Rest/Generated/Fact/commands.json",
           "Kind": "File",
-          "SHA256": "d3d9b02d0dc5782130056e70a0dda9cffb96d30ae9992d500b092fa1e8afad42",
+          "SHA256": "2c31eecb954c211630db83a02450fe09ce9aeccba636414fe4f65f96d1999018",
           "Bytes": 870946
         },
         {
           "Path": "Element/Rest/Generated/Fact/contributions.json",
           "Kind": "File",
-          "SHA256": "84c43dfcbd3ed01e5983d123d2c846d8a9a23f84a2734659dabfea1a7c88eaa2",
-          "Bytes": 8077752
+          "SHA256": "b7d0b2a776da031a60b58f9324ddb2e4db0f392dd18b1c09e9dd5675076d49e4",
+          "Bytes": 8085878
         },
         {
           "Path": "Element/Rest/Generated/Fact/extensionpoints.json",
@@ -2113,36 +2390,43 @@
         {
           "Path": "Element/Maintain/Configuration/Generated/ContributionGraph.rs",
           "Kind": "File",
-          "SHA256": "1a0e7cad02ecd424e739b5b56f7588d7844f7b8bf44c2e76c7bd1057d3ced10e",
-          "Bytes": 4722446,
+          "SHA256": "8b633890a9c1db91e107eb51ec5d7a272c55b1a04d94221deba9a70152ec77b7",
+          "Bytes": 4721363,
           "Policy": "CheckedIn"
         },
         {
           "Path": "Element/Maintain/Configuration/Generated/ContributionGraph.ts",
           "Kind": "File",
-          "SHA256": "933a6c63ed39d169f5f5ee77eab07d639d34118bcaf2f2070f46ca311a56872b",
-          "Bytes": 9988484,
+          "SHA256": "20feae15d1514c4014e477c5b5ba6b12eadc032825ca9f2a92f9cfa864552776",
+          "Bytes": 9987161,
           "Policy": "CheckedIn"
         },
         {
           "Path": "Element/Maintain/Configuration/Generated/ContributionGraphLiveness.ts",
           "Kind": "File",
-          "SHA256": "da85be857aa86082641b1bb83533f799c19a7d107af16ecf69c3904e670e9101",
-          "Bytes": 62588,
+          "SHA256": "5d66a3f6fcf84f175f5629d65fbccdcf8038a1b7b957b43a967d235e8aeb5a65",
+          "Bytes": 61265,
+          "Policy": "CheckedIn"
+        },
+        {
+          "Path": "Element/Rest/Configuration/Generated/ContributionLiveness.rs",
+          "Kind": "File",
+          "SHA256": "0548af49c133b3fdec7a538bb6861ef9b9be1956713573e8bcc8bfbd8d62a73f",
+          "Bytes": 42591,
           "Policy": "CheckedIn"
         },
         {
           "Path": ".config/land/generated/contribution-graph/Report.json",
           "Kind": "File",
-          "SHA256": "1c52417908318624427c8c62958f48be02d92709516cfdeac1a6fcdc5234b85d",
-          "Bytes": 1566474,
+          "SHA256": "bfa26bafe510fe22be7cda573370318372910de18e088910282ab14fcc98837f",
+          "Bytes": 1564186,
           "Policy": "CheckedIn"
         },
         {
           "Path": ".config/land/generated/contribution-graph/Certificate.json",
           "Kind": "File",
-          "SHA256": "ab7245639b609212f2a405f53013ed3008775d784bd2fb35dcb5c3727f351035",
-          "Bytes": 4355,
+          "SHA256": "a18239ffb13d5529f74f8b8082463b0a2d79fe843d99d4cedd828bf22b73a7ac",
+          "Bytes": 4858,
           "Policy": "CheckedIn"
         }
       ]
@@ -2165,26 +2449,26 @@
         {
           "Path": "Element/Sky/Source",
           "Kind": "Directory",
-          "SHA256": "aa3206ebbd5448a9cda2d33730664067a7226c3f6f5489e64415ddbd2e5eabe7",
-          "Bytes": 4533752
+          "SHA256": "5696ab1bff1d71612fe669101ad927d31d08839040c0eaba255aab5852a0fd0a",
+          "Bytes": 4683556
         },
         {
           "Path": "Element/Wind/Source",
           "Kind": "Directory",
-          "SHA256": "7a6975463f1f5c611a6414e1d73a178e740cbd8bc0c3b894f5dd99a749a73186",
-          "Bytes": 2829470
+          "SHA256": "7747a76fab8736fbf71ae79f21b033fb9d52f17b218585f78c3bbb61ba962915",
+          "Bytes": 2829634
         },
         {
           "Path": "Element/Mountain/Configuration/Source",
           "Kind": "Directory",
-          "SHA256": "aaa56b62a8cd2eb81286ea9de6e50821c5d1baa6f58b04a7a55b2e212a5131fd",
-          "Bytes": 15958610
+          "SHA256": "74e7e2cb953cf7b06cac74dedc22427d73b143cc5e4f0416ea44bf39ea2db48d",
+          "Bytes": 16121610
         },
         {
           "Path": "Element/Rest/Generated/Fact",
           "Kind": "Directory",
-          "SHA256": "a32eb5c4c8889517ce13a620695d98ab59acaeb8b7c281e0e43cf7953befc79b",
-          "Bytes": 127222176
+          "SHA256": "ca4a430793795bc86aae84f618fac0258e1f003dd008de6a8a6fbc1b1798a216",
+          "Bytes": 127224098
         }
       ],
       "Outputs": []
@@ -2194,6 +2478,10 @@
       "Producer": "Store.Build.Freeze.Platform",
       "Version": "1",
       "Schema": "Land.Certificate/1",
+      "Machine": "land-derivation/1",
+      "Domain": "Store.Freeze.Platform",
+      "Input": "7aa8f734d5fad984a508e8f5b409d29939d5e6a2b45784333add7a4bacb8df29",
+      "Key": "7aa8f734d5fad984a508e8f5b409d29939d5e6a2b45784333add7a4bacb8df29",
       "Certificate": ".config/land/generated/platform-freeze/Certificate.json",
       "Regen": "cargo run -q -p Maintain -- Derivations Emit --Only Store.Freeze.Platform",
       "Policy": "BuildOnly",
@@ -2208,9 +2496,9 @@
       "Outputs": [
         {
           "Path": ".config/land/generated/platform-freeze/Certificate.json",
-          "Kind": "Missing",
-          "SHA256": "",
-          "Bytes": 0,
+          "Kind": "File",
+          "SHA256": "7478a1b2a5aa481543a69e9bbaaf37298fe5124d0d41275824baa258871fd32f",
+          "Bytes": 3789,
           "Policy": "BuildOnly"
         }
       ]
@@ -2245,13 +2533,13 @@
         {
           "Path": "Element/Maintain/Configuration/Source/Build/Driver/CLI/Stage/TauriConfigOverride.rs",
           "Kind": "File",
-          "SHA256": "9d07bae7dbb9dfd664f88a2acee2d2e1592364271c76ea43f0606d5e026f63b8",
-          "Bytes": 8120
+          "SHA256": "c0e3737f97845b55a474fd16f162cf8da651e5857c3f83893d27ed7926de88cf",
+          "Bytes": 10359
         },
         {
           "Path": "Element/Maintain/Configuration/Source/Build/Driver/CLI/Stage/Execute.rs",
           "Kind": "File",
-          "SHA256": "c979dfc9f3684c3ac50ad33a17e34900a537539a5dca4351e4ef966bd52b92ee",
+          "SHA256": "7d3203db800a4d84c7d114852be060e7f0f46021e01b8238bdc9820a00b94bc5",
           "Bytes": 11702
         },
         {
@@ -2274,9 +2562,9 @@
       "Inputs": [
         {
           "Path": "Element/Rest/Target/Bundle",
-          "Kind": "Directory",
-          "SHA256": "b92318ee84a2296ee82cb67bc997a3b27b5f8c2c8b1fbb978f2a88295f73b89a",
-          "Bytes": 78373859
+          "Kind": "Missing",
+          "SHA256": "",
+          "Bytes": 0
         }
       ],
       "Outputs": []
@@ -2293,14 +2581,14 @@
         {
           "Path": "Element/Maintain/Model/Generation.json",
           "Kind": "File",
-          "SHA256": "2b06212ec49b46804b696c4a709e52e1453cc8e30293b7d6b2d5100f0b9e5477",
-          "Bytes": 47504
+          "SHA256": "3eab41c65b5c8ff94cc0b98c91fc05a0be99149b94dc4a7c0972cbd7915d8e38",
+          "Bytes": 54898
         },
         {
           "Path": "Element/Maintain/Configuration/Source/Provenance",
           "Kind": "Directory",
-          "SHA256": "835c97c32b8c292d7994105af16b5315a637371b0e34c2d751e001d903ce45fc",
-          "Bytes": 44932
+          "SHA256": "7eaf02eb56346cb2d119c5144511dbe520b7ffc1f3ef1ec5312d222b0317cafb",
+          "Bytes": 43418
         }
       ],
       "Outputs": []
@@ -2317,8 +2605,8 @@
         {
           "Path": "Element/Rest/Generated/Fact/manifest.json",
           "Kind": "File",
-          "SHA256": "c78b2ec2d9bb7baefb3139a93a101c4a4ede738db5f1ee276d006299ff32ba0e",
-          "Bytes": 104928
+          "SHA256": "bcbdc610a34b985b8c1ee4b0fe343312dda6c2194cdc5ec3347935bbb6f13e14",
+          "Bytes": 105899
         }
       ],
       "Outputs": []
@@ -2339,20 +2627,20 @@
         {
           "Path": "Element/Mountain/Configuration/Source/IPC/ReactorConformance/Generated/Certificates.json",
           "Kind": "File",
-          "SHA256": "78b5ab428d0bdfac81a7ff87fc4d3702a7d11149698febbb4ff28630831b33cd",
+          "SHA256": "3a100cbf964734cb8fadeb23439ca67539f00ee35ed43947d8f3cc8c2c4081d0",
           "Bytes": 749469
         },
         {
           "Path": "Element/Mountain/Configuration/Source/IPC/ReactorConformance/*.rs",
           "Kind": "Glob",
-          "SHA256": "49b24c24a01531485dd6e7fe8b57810f02823f66a0a914589e1d2496a5a90c2c",
-          "Bytes": 199941
+          "SHA256": "8ca2a805b79c92423faee6234282b3f12d57ecd6fc882b962ff9bdee8e5aade5",
+          "Bytes": 992002
         },
         {
           "Path": "Element/Mountain/Configuration/Source/IPC/ReactorConformance/*/*.rs",
           "Kind": "Glob",
-          "SHA256": "dd48d34b087098d56e7a218c1d8887ae7d9b55186617b2eb4d49c90361e06bd0",
-          "Bytes": 792039
+          "SHA256": "a9e6f6b537f829532faa759ce11adbcad40097093e63cf5722e6e1389237bc46",
+          "Bytes": 792061
         },
         {
           "Path": "Substrate/Reactor/Source/Conformance.rs",
@@ -2371,7 +2659,7 @@
         {
           "Path": "Element/Mountain/Configuration/Source/IPC/ReactorConformance/Generated/Certificates.certificate.json",
           "Kind": "File",
-          "SHA256": "b7f2a8601417fccc17a0ffb0b34ac7a7c1edc23d3bbaeb94a8fb078db3f330fb",
+          "SHA256": "87ab3d7502a6cb40166ab8d444b11edf86855e16b2a2099e21de423401c28170",
           "Bytes": 2940,
           "Policy": "CheckedIn"
         }
@@ -2384,8 +2672,8 @@
       "Schema": "Land.Certificate/1",
       "Machine": "land-derivation/1",
       "Domain": "Maintain.LanguageAssociations",
-      "Input": "5e442e599b8eb715d499937f3b4abf33e4fc4a11697b5ae0c679dd47af5cac76",
-      "Key": "5e442e599b8eb715d499937f3b4abf33e4fc4a11697b5ae0c679dd47af5cac76",
+      "Input": "02202df7a12f6683cf00982c5c98671c91ae94ea8b028dfcd95c8e4b6b3d3ea2",
+      "Key": "02202df7a12f6683cf00982c5c98671c91ae94ea8b028dfcd95c8e4b6b3d3ea2",
       "Certificate": "Element/Mountain/Configuration/Generated/Fact/LanguageAssociations.certificate.json",
       "Regen": "cargo run -q -p Maintain -- LanguageAssociations",
       "Policy": "CheckedIn",
@@ -2393,8 +2681,8 @@
         {
           "Path": "Element/Rest/Generated/Fact/contributions.json",
           "Kind": "File",
-          "SHA256": "84c43dfcbd3ed01e5983d123d2c846d8a9a23f84a2734659dabfea1a7c88eaa2",
-          "Bytes": 8077752
+          "SHA256": "b7d0b2a776da031a60b58f9324ddb2e4db0f392dd18b1c09e9dd5675076d49e4",
+          "Bytes": 8085878
         },
         {
           "Path": "Element/Mountain/Configuration/LanguageAssociations.json",
@@ -2414,8 +2702,203 @@
         {
           "Path": "Element/Mountain/Configuration/Generated/Fact/LanguageAssociations.certificate.json",
           "Kind": "File",
-          "SHA256": "f178f3d068ce582da9ff0871dde6fab7b564fe4d90163113cd94dd5f97ef4fb0",
+          "SHA256": "07debe59f563d7175e9f05afee7b65ccc3317579a19aeaabb8d529cff1025c6f",
           "Bytes": 2108,
+          "Policy": "CheckedIn"
+        }
+      ]
+    },
+    {
+      "ID": "Maintain.AssetTables",
+      "Producer": "Maintain AssetTables",
+      "Version": "asset-tables/1",
+      "Schema": "Land.Certificate/1",
+      "Machine": "land-derivation/1",
+      "Domain": "Maintain.AssetTables",
+      "Input": "b47cd3e5081fc8e2276c6808242e3e5a738a2e990bc1fcc121875d5a75cd462e",
+      "Key": "b47cd3e5081fc8e2276c6808242e3e5a738a2e990bc1fcc121875d5a75cd462e",
+      "Certificate": "Element/Mountain/Configuration/Generated/Asset/Tables.certificate.json",
+      "Regen": "cargo run -q -p Maintain -- AssetTables",
+      "Policy": "CheckedIn",
+      "Inputs": [
+        {
+          "Path": "Substrate/Hosted/Source/MIME/FromExtension.rs",
+          "Kind": "File",
+          "SHA256": "a5a4f0233a38dc90ee2008c1443d7f0c8a719d77a6bef232ef29e39656973677",
+          "Bytes": 2121
+        },
+        {
+          "Path": "Element/Rest/Generated/Fact/contributions.json",
+          "Kind": "File",
+          "SHA256": "b7d0b2a776da031a60b58f9324ddb2e4db0f392dd18b1c09e9dd5675076d49e4",
+          "Bytes": 8085878
+        },
+        {
+          "Path": "Dependency/Microsoft/Dependency/Editor/extensions/theme-abyss/package.nls.json",
+          "Kind": "File",
+          "SHA256": "d2877692e1f970d389c50676520f30def7f07a407b9d3580ee7bbc1ed5cbaee4",
+          "Bytes": 117
+        },
+        {
+          "Path": "Dependency/Microsoft/Dependency/Editor/extensions/theme-defaults/package.nls.json",
+          "Kind": "File",
+          "SHA256": "fd3e8fbf54813ef3a18021e3c16a5490268fdf03d38f4abe4beb0bb56a22f535",
+          "Bytes": 601
+        },
+        {
+          "Path": "Dependency/Microsoft/Dependency/Editor/extensions/theme-kimbie-dark/package.nls.json",
+          "Kind": "File",
+          "SHA256": "6ed6f64ba3737df64f63cfc0a629c7396431daeacf7cfe150d4b3d19fa8e154f",
+          "Bytes": 135
+        },
+        {
+          "Path": "Dependency/Microsoft/Dependency/Editor/extensions/theme-modern-icons/package.nls.json",
+          "Kind": "File",
+          "SHA256": "446f77e81ed0c289ebfbc38a3ca230cca1acc97257c68dabd5d21aba4ed60989",
+          "Bytes": 230
+        },
+        {
+          "Path": "Dependency/Microsoft/Dependency/Editor/extensions/theme-monokai-dimmed/package.nls.json",
+          "Kind": "File",
+          "SHA256": "e86c519159c3e9cbfaefdd6d387ec4ea367611b9f1ff8346745f25db77c35b1e",
+          "Bytes": 144
+        },
+        {
+          "Path": "Dependency/Microsoft/Dependency/Editor/extensions/theme-monokai/package.nls.json",
+          "Kind": "File",
+          "SHA256": "3fba8b8f9629124d6341efa4d2400c22fc60768bddeb07bc0929fb56939c5caf",
+          "Bytes": 123
+        },
+        {
+          "Path": "Dependency/Microsoft/Dependency/Editor/extensions/theme-quietlight/package.nls.json",
+          "Kind": "File",
+          "SHA256": "21171d1f57f3047bcbba761d0f59afb123e79c5594990bf117abdeb80af5489b",
+          "Bytes": 135
+        },
+        {
+          "Path": "Dependency/Microsoft/Dependency/Editor/extensions/theme-red/package.nls.json",
+          "Kind": "File",
+          "SHA256": "90d8dc9f2db92b2643d3557bacaa539435455172414e152a4b40021a544969e1",
+          "Bytes": 111
+        },
+        {
+          "Path": "Dependency/Microsoft/Dependency/Editor/extensions/theme-seti/package.nls.json",
+          "Kind": "File",
+          "SHA256": "2885e72b635558bb93211618ba3c2e45a89f2c83dccd69aedd484de4777726b8",
+          "Bytes": 164
+        },
+        {
+          "Path": "Dependency/Microsoft/Dependency/Editor/extensions/theme-solarized-dark/package.nls.json",
+          "Kind": "File",
+          "SHA256": "ccefc5ac7995661ae09234317062c1675a9a106ab7c07261ab56a3e9b10376c4",
+          "Bytes": 144
+        },
+        {
+          "Path": "Dependency/Microsoft/Dependency/Editor/extensions/theme-solarized-light/package.nls.json",
+          "Kind": "File",
+          "SHA256": "593ba0665c67f071505bb328378a11e31c3e25499e032847c3e0e17ad9cb287c",
+          "Bytes": 147
+        },
+        {
+          "Path": "Dependency/Microsoft/Dependency/Editor/extensions/theme-tomorrow-night-blue/package.nls.json",
+          "Kind": "File",
+          "SHA256": "b5e88bb6ad3be9010c77f1ba0e0e776bbb56775aed05d0d347bd47af9472f0d4",
+          "Bytes": 159
+        }
+      ],
+      "Outputs": [
+        {
+          "Path": "Element/Mountain/Configuration/Generated/Asset/Tables.rs",
+          "Kind": "File",
+          "SHA256": "e9a0ed013a6a00645eef6272cee3517275f45bcc5cb5f66d7620d243dc867fd6",
+          "Bytes": 4158,
+          "Policy": "CheckedIn"
+        },
+        {
+          "Path": "Element/Sky/Source/Generated/Asset/Themes.ts",
+          "Kind": "File",
+          "SHA256": "2073e7b77d2f92c6a625837df90704839b2aeb7807e46a945fad4cc4fac63241",
+          "Bytes": 8283,
+          "Policy": "CheckedIn"
+        },
+        {
+          "Path": "Element/Mountain/Configuration/Generated/Asset/Tables.certificate.json",
+          "Kind": "File",
+          "SHA256": "e630cb5e4fedb84d9d869db5d1fdc0e95e6bd5b17f517ffca80c547e90839b14",
+          "Bytes": 5256,
+          "Policy": "CheckedIn"
+        }
+      ]
+    },
+    {
+      "ID": "Maintain.CommandWire",
+      "Producer": "Maintain CommandWire",
+      "Version": "command-wire/1",
+      "Schema": "Land.Certificate/1",
+      "Machine": "land-derivation/1",
+      "Domain": "Maintain.CommandWire",
+      "Input": "b01e7335a9d8a936beaea30152656b7573b64d018da92349a5d84139ad1c9edd",
+      "Key": "b01e7335a9d8a936beaea30152656b7573b64d018da92349a5d84139ad1c9edd",
+      "Certificate": "Element/Mountain/Configuration/Generated/IPC/CommandWire.certificate.json",
+      "Regen": "cargo run -q -p Maintain -- CommandWire",
+      "Policy": "CheckedIn",
+      "Inputs": [
+        {
+          "Path": "Element/Common/Configuration/Source/Workbench/IPC/Channel.rs",
+          "Kind": "File",
+          "SHA256": "41ca7a7b5da1ffb8daec5f79bd9af3320a41dd458ce334694be664267fd02272",
+          "Bytes": 52477
+        },
+        {
+          "Path": "Element/Common/Configuration/Source/Workbench/IPC/Channel/Priority/Priority.rs",
+          "Kind": "File",
+          "SHA256": "19d269931b4bbcc7db6a39d19498b496556251cd1a62e459e2260dfed5d55565",
+          "Bytes": 2502
+        },
+        {
+          "Path": "Element/Mountain/Configuration/Source/IPC/ReactorCommands/Command.rs",
+          "Kind": "File",
+          "SHA256": "4b9d8c4432cd12976880cc2c43b59b63c59bf996b3dadfbb5e93a24a87b29d4f",
+          "Bytes": 2659
+        },
+        {
+          "Path": "Element/Mountain/Configuration/Source/IPC/ReactorCommands/Descriptor/Rows.rs",
+          "Kind": "File",
+          "SHA256": "7024d65c7d8966b3c29991b8220a14b867e07d9999a4e3684e805b34b7303f80",
+          "Bytes": 6743
+        },
+        {
+          "Path": "Element/Mountain/Configuration/Source/IPC/ReactorDomainCommands/Command.rs",
+          "Kind": "File",
+          "SHA256": "8ecf2d5491e6630b7bbd960022b1a9769461e7dfe242e6f54e3fa036980329f8",
+          "Bytes": 37215
+        },
+        {
+          "Path": "Element/Mountain/Configuration/Source/IPC/ReactorDomainCommands/Descriptor/Rows.rs",
+          "Kind": "File",
+          "SHA256": "a324445b0579dfefafc2ba7f4f5adb56ab8879fbe196499c72b693e9fb0f95a2",
+          "Bytes": 76068
+        },
+        {
+          "Path": "Substrate/Store/Source/Foundation/Vocabulary.rs",
+          "Kind": "File",
+          "SHA256": "63f0435e697d3026f6f3c301fde156765b3d974df86984b2ef91a3a426d1990c",
+          "Bytes": 109544
+        }
+      ],
+      "Outputs": [
+        {
+          "Path": "Element/Mountain/Configuration/Generated/IPC/CommandWire.rs",
+          "Kind": "File",
+          "SHA256": "a4d5320d8873c982c9332ee5da927e8e21d67eb2ca782f20d036d10fe08afeb0",
+          "Bytes": 61311,
+          "Policy": "CheckedIn"
+        },
+        {
+          "Path": "Element/Mountain/Configuration/Generated/IPC/CommandWire.certificate.json",
+          "Kind": "File",
+          "SHA256": "38cd99509fc7457ea7309242cee51b8cf2f5f0a40aeb536cf653d536129f625f",
+          "Bytes": 2924,
           "Policy": "CheckedIn"
         }
       ]
@@ -2432,7 +2915,7 @@
         {
           "Path": "Element/Common/Configuration/Source/Workbench/IPC/Channel.rs",
           "Kind": "File",
-          "SHA256": "279567a04587ef220dc7a797c264bb7dafbfc425db7bc6db333c1d1a34deca22",
+          "SHA256": "41ca7a7b5da1ffb8daec5f79bd9af3320a41dd458ce334694be664267fd02272",
           "Bytes": 52477
         },
         {
@@ -2444,7 +2927,7 @@
         {
           "Path": "Substrate/Store/Source/Foundation/Vocabulary.rs",
           "Kind": "File",
-          "SHA256": "46e90297c41e2772cbc025ee7afbd39e4fefc0d3c67f62e746f801c074a1dc21",
+          "SHA256": "63f0435e697d3026f6f3c301fde156765b3d974df86984b2ef91a3a426d1990c",
           "Bytes": 109544
         },
         {
@@ -2456,11 +2939,121 @@
         {
           "Path": "Element/Mountain/Configuration/Source/IPC/ReactorDomainCommands/Descriptor/Rows.rs",
           "Kind": "File",
-          "SHA256": "d321ce2a39d5d345b2e8a51bb8e1add718cf6500694973afb4ac94386164f2ba",
+          "SHA256": "a324445b0579dfefafc2ba7f4f5adb56ab8879fbe196499c72b693e9fb0f95a2",
           "Bytes": 76068
         }
       ],
       "Outputs": []
+    },
+    {
+      "ID": "Maintain.TestBuildContract",
+      "Producer": "Maintain TestBuildContract",
+      "Version": "test-build-contract/1",
+      "Schema": "Land.Certificate/1",
+      "Certificate": "",
+      "Regen": "cargo run -q -p Maintain -- Derivations Emit --Only Maintain.TestBuildContract",
+      "Policy": "BuildOnly",
+      "Inputs": [
+        {
+          "Path": "Element/Rest/Configuration/Source/Test/Stage/Harness.rs",
+          "Kind": "File",
+          "SHA256": "c0d51a95a882e3fa48b6b8b5a04be570a49fbb73fa48028433d4d6c24d534c46",
+          "Bytes": 3163
+        },
+        {
+          "Path": "Element/Rest/Configuration/Source/Test/Gate/Roots.rs",
+          "Kind": "File",
+          "SHA256": "bbfcf59f1a510b07171c77f8f8153b131f120f42e6251f9b34538982cae56e6d",
+          "Bytes": 7023
+        },
+        {
+          "Path": "Element/Maintain/Configuration/Source/Build/Driver/CLI/Environment/Test_Build.rs",
+          "Kind": "File",
+          "SHA256": "d9dbe01bedafd788f0e38d4becaf038ed08c8940d29dce2349d796c497fe65bb",
+          "Bytes": 20616
+        },
+        {
+          "Path": "package.json",
+          "Kind": "File",
+          "SHA256": "0b27afb3ba401bc58b29223a1bcf54366f0d019a3a0efe45f1a7fb3f5e19e0f7",
+          "Bytes": 5975
+        },
+        {
+          "Path": "Element/Rest/Test/Upstream/Applicability/land.json",
+          "Kind": "File",
+          "SHA256": "b1166489a197d200214ef67a904a7008db192cb67d8f435afa62aa3ff49d58a4",
+          "Bytes": 17698
+        },
+        {
+          "Path": "Element/Sky/Source/Workbench/TestHarness",
+          "Kind": "Directory",
+          "SHA256": "540ad163c1790ff339bd5be2ac1c42a839b709078c02deeeb03f5355543a8536",
+          "Bytes": 2859793
+        },
+        {
+          "Path": "Element/Rest/Test/Upstream/Run.mjs",
+          "Kind": "File",
+          "SHA256": "9ea74ecbbbbc182c5f17918e76a1e85b52de60f22fdd668bf9e943d8d1321080",
+          "Bytes": 4738
+        },
+        {
+          "Path": "Element/Rest/Test/Upstream/Build.ps1",
+          "Kind": "File",
+          "SHA256": "018939146507802d2dff709b84fc9489194340aad23928c89bf38e9c48e5b2dc",
+          "Bytes": 6964
+        },
+        {
+          "Path": "Element/Rest/Test/Upstream/ElectronOracle.mjs",
+          "Kind": "File",
+          "SHA256": "61dbca9a3c4670d4cbc695fe14737a23f066a8bd6884211c29d595920d418504",
+          "Bytes": 65232
+        },
+        {
+          "Path": "Element/Mountain/Test/Run.ps1",
+          "Kind": "File",
+          "SHA256": "58c0edb59dd8989bca4c15bc2bfa872b0b2c3f5b9c574865bb9dcce349087a87",
+          "Bytes": 6407
+        },
+        {
+          "Path": "Element/Mountain/Test/App/TauriIPCTransport.test.mjs",
+          "Kind": "File",
+          "SHA256": "e2b84af7c8e7328fc9e4250fc1e14faf51c913a6b24cb19de8f35ed737631bff",
+          "Bytes": 8056
+        },
+        {
+          "Path": "Element/Rest/Configuration/Test/Program.json",
+          "Kind": "File",
+          "SHA256": "9e6ee560df2d259dde781edea88e4d18ea1dcd92e48c878ed6c4b7f9c88b0dc1",
+          "Bytes": 2438
+        },
+        {
+          "Path": "Element/Rest/Configuration/Source/Test/Build/Program.rs",
+          "Kind": "File",
+          "SHA256": "8dcb440ca3b0b8b42e68a7f4a8a2c0e01b3b7c1488ab3a04d1f1b8bda445ccd9",
+          "Bytes": 5730
+        },
+        {
+          "Path": "Element/Mountain/Configuration/Test/Program.json",
+          "Kind": "File",
+          "SHA256": "cd72cb1e3870395f5efd68ff64774c572641b65bf895130f9a9d5c164faf7d38",
+          "Bytes": 2976
+        },
+        {
+          "Path": "Element/Cocoon/Configuration/Test/Program.json",
+          "Kind": "File",
+          "SHA256": "5b7eabe9a3e8b16c1689aaa1bedcea9f2397138786fd0b02a390882392fd5b2f",
+          "Bytes": 2326
+        }
+      ],
+      "Outputs": [
+        {
+          "Path": "Target/land-test/TestBuildContract.certificate.json",
+          "Kind": "File",
+          "SHA256": "133b7e16c8c840df9d2429794151f0a530f726659ca34f21ea164fc5b6d9f206",
+          "Bytes": 4906,
+          "Policy": "BuildOnly"
+        }
+      ]
     }
   ]
 }

@@ -496,9 +496,12 @@ fn CommandsForFeaturesProjectsGatedHandlersByFeature() {
 		Mut("Multi", vec!["A", "B"]),
 	];
 
-	let None = BTreeSet::new();
+	let Empty:BTreeSet<String> = BTreeSet::new();
 
-	assert_eq!(super::CommandsForFeatures(&Commands, &None), vec!["Always"]);
+	assert_eq!(
+		super::CommandsForFeatures(&Commands, &Empty),
+		vec!["Always"]
+	);
 
 	let Debug =
 		["DebugREPL"].into_iter().map(String::from).collect::<BTreeSet<_>>();
@@ -632,7 +635,7 @@ fn ProfileFixtureCommands() -> Vec<RegisteredCommand> {
 	vec![
 		Mut("Always", vec![]),
 		Mut("DebugOnly", vec!["DebugREPL"]),
-		Mut("DnsOnly", vec!["MistDNS"]),
+		Mut("DNSOnly", vec!["MistDNS"]),
 		Mut("Either", vec!["DebugREPL", "MistDNS"]),
 	]
 }
@@ -713,7 +716,7 @@ fn ProfileProjectionMapsFeaturesToExactCommandsAndCsp() {
 
 	assert_eq!(
 		Research.AllowedCommands,
-		vec!["Always", "DebugOnly", "DnsOnly", "Either"]
+		vec!["Always", "DebugOnly", "DNSOnly", "Either"]
 	);
 
 	// Every projection is sorted, unique and a subset of the registered wires.
@@ -855,7 +858,7 @@ fn AggregateDefaultArtifactsStillListEveryRegisteredCommand() {
 
 	let Parsed = ParsePermissionsTOML(&TOML).expect("parse aggregate TOML");
 
-	assert_eq!(Parsed.Allow, vec!["Always", "DebugOnly", "DnsOnly", "Either"]);
+	assert_eq!(Parsed.Allow, vec!["Always", "DebugOnly", "DNSOnly", "Either"]);
 
 	assert_eq!(Parsed.Identifiers, vec!["allow-mountain-commands"]);
 

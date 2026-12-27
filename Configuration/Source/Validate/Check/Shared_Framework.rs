@@ -493,7 +493,7 @@ pub fn Run(Options:&Options::Struct) -> Report::Report {
 		Max_Bytes:None,
 	};
 
-	let Placeholder_Regex = regex::Regex::new(
+	let Placeholder_Regex = Hosted::Regex::Compile::Fn(
 		r"\b(?:TODO|FIXME|PLACEHOLDER|unimplemented!|todo!)\b",
 	)
 	.ok();
@@ -715,7 +715,9 @@ pub fn Run(Options:&Options::Struct) -> Report::Report {
 	let Rules:Vec<(&str, regex::Regex, &str)> = Ratchet_Rules
 		.iter()
 		.filter_map(|(ID, Pattern, Why)| {
-			regex::Regex::new(Pattern).ok().map(|Regex| (*ID, Regex, *Why))
+			Hosted::Regex::Compile::Fn(Pattern)
+				.ok()
+				.map(|Regex| (*ID, Regex, *Why))
 		})
 		.collect();
 

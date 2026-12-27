@@ -1,4 +1,14 @@
 //! # Template::TsconfigCheck::Text: substitute the variables into the shared source
+//!
+//! ## Contract
+//!
+//! - `Fn(Name, Model) -> Result<String, String>`: fills the shared
+//!   `Source.json.template` through `Hosted::Template::Placeholder::Fn` (one
+//!   deterministic pass, unknown or malformed placeholders refused) with
+//!   `Hosted::Template::Escape::Fn` JSON-body escaping for `RootDir`, then
+//!   validates the result as JSON and renders it through Topcoat.
+//! - `MUST` emit byte-identical output to the previous sequential `.replace`
+//!   implementation for every model.
 
 /// Substitute the variables into the shared source.
 ///
@@ -57,12 +67,24 @@ pub fn Fn(Name:&str, Model:&Model) -> Result<String, String> {
 		Include.push(Quote(*Each)?);
 	}
 
-	let Rendered = Source
-		.replace("{{DeclarationBlock}}", &Declaration)
-		.replace("{{EmitDeclarationOnlyBlock}}", &EmitDeclarationOnly)
-		.replace("\"{{RootDir}}\"", &Quote(Model.RootDir)?)
-		.replace("{{TypeBlock}}", &TypeBlock)
-		.replace("{{Include}}", &format!("[{}]", Include.join(", ")));
+	let RootDir = Hosted::Template::Escape::Fn(
+		&Hosted::Template::Mode::Enum::JSON,
+		Model.RootDir,
+	);
+
+	let IncludeText = format!("[{}]", Include.join(", "));
+
+	let Rendered = Hosted::Template::Placeholder::Fn(
+		Source,
+		&[
+			("DeclarationBlock", Declaration.as_str()),
+			("EmitDeclarationOnlyBlock", EmitDeclarationOnly.as_str()),
+			("RootDir", RootDir.as_str()),
+			("TypeBlock", TypeBlock.as_str()),
+			("Include", IncludeText.as_str()),
+		],
+	)
+	.map_err(|Cause| format!("TsconfigCheck/{Name}: {Cause}"))?;
 
 	serde_json::from_str::<serde_json::Value>(&Rendered)
 		.map_err(|Cause| format!("TsconfigCheck/{Name}: {Cause}"))?;

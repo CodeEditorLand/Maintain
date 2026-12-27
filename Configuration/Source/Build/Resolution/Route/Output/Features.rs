@@ -1,4 +1,16 @@
-//! # Build::Resolution::Route::Output::Features: the real Cargo features a route profile selects
+//! # Build::Resolution::Route::Output::Features: the unified feature core and the route branches a preset activates at runtime
+
+/// The unified feature core every generated profile compiles in both plans
+/// (non-Reactor and Reactor). Mountain's `FeatureCore` feature implies all
+/// five `Route*` capabilities; flavor differences are resolved at runtime from
+/// the generated profile/flavor/shell/transport adapters, never by omitting a
+/// core capability from a flavor.
+pub const Core_Feature:&str = "FeatureCore";
+
+/// The five route capabilities the unified core always compiles, in canonical
+/// order.
+pub const Core_Route_Gates:[&str; 5] =
+	["RouteServer", "RouteWindow", "RouteEmbedded", "RouteIPC", "RouteCocoon"];
 
 /// The Reactor/Proactor umbrella enabled by each generated `-reactor` profile
 /// variation. It is deliberately not part of `Fn`: that function feeds the
@@ -19,10 +31,14 @@ pub const Rest_Reactor_Gate:&str = "RestReactorBuild";
 /// classification every generator, gate and build branch reads.
 pub fn Is_Rest_Shell(Shell:&str) -> bool { matches!(Shell, "Browser" | "Node") }
 
-/// The real Cargo features a route preset selects.
+/// The route branches a route preset activates at runtime.
 ///
-/// `None` or an empty preset is the reference build and selects all five route
-/// gates. `DevLog` is selected separately by the route profile name so a debug
+/// `None` or an empty preset is the reference build and activates all five
+/// route branches. This list is the generated flavor/shell/transport adapter
+/// metadata (`Profile_Descriptor::Route_Features`): every flavor compiles the
+/// unified `Core_Feature` core, and the runtime `Route::Branch::Predicate`
+/// adapters execute only the branches listed here for the active route.
+/// `DevLog` is selected separately by the route profile name so a debug
 /// profile can enable it without a build-script profile-name guess.
 ///
 /// # Errors
@@ -76,6 +92,10 @@ pub fn DevLog(Profile:&str) -> bool {
 
 /// Whether a real route Cargo feature is active for the running build script.
 pub fn Active() -> bool {
+	if std::env::var("CARGO_FEATURE_FEATURECORE").is_ok() {
+		return true;
+	}
+
 	["RouteServer", "RouteWindow", "RouteEmbedded", "RouteIPC", "RouteCocoon"]
 		.iter()
 		.any(|Feature| {

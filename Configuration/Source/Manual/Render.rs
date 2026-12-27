@@ -205,7 +205,7 @@ pub fn Index(Catalog:&Catalog) -> Result<String, String> {
 		String::from("ReactorSummary"),
 
 		String::from(
-			"Every authored route profile generates two separate builds: the unchanged base profile and a `-reactor` variation that adds the `ReactorBackend` umbrella, compiling the Reactor state-ownership core and the completion-driven Proactor core together. Each Reactor variation has its own config, build/check aliases and pairing, publishes `CargoFeatures=ReactorBackend` and `IconVariant=reactor`, and resolves the **Reactor** (`reactor`) icon. The base builds keep their original icons and feature lists.",
+			"Every authored route profile generates two separate builds: the base profile and a `-reactor` variation. Both compose the same unified `FeatureCore` (every route capability and default subsystem is compiled in every flavor; the generated profile/flavor/shell/transport adapter selects the active runtime branches). The `-reactor` variation adds the `ReactorBackend` umbrella on top of the core, compiling the Reactor state-ownership core and the completion-driven Proactor core together. Each Reactor variation has its own config, build/check aliases and pairing, publishes `CargoFeatures=FeatureCore,ReactorBackend` and `IconVariant=reactor`, and resolves the **Reactor** (`reactor`) icon. The base builds keep their original icons and compile the same core without the Reactor plan.",
 		),
 	);
 
@@ -1348,7 +1348,7 @@ pub fn Reactor(Catalog:&Catalog) -> Result<String, String> {
 		String::from("Lead"),
 
 		String::from(
-			"The **Reactor** and **Proactor** cores are Land's Rust execution layer. They live in `Substrate/Reactor` and the `Reactor*`-gated Mountain integration. Every authored route profile generates two separate builds: the unchanged base profile and a `-reactor` variation that adds `ReactorBackend`. The base builds keep their original feature lists and icons; the Reactor variations compile the Reactor and Proactor cores and share one Reactor build identity and icon.",
+			"The **Reactor** and **Proactor** cores are Land's Rust execution layer. They live in `Substrate/Reactor` and the `Reactor*`-gated Mountain integration. Every authored route profile generates two separate builds: the base profile and a `-reactor` variation. Both compose the same unified `FeatureCore`; the `-reactor` variation adds `ReactorBackend` on top of the core. The base builds keep their original icons; the Reactor variations compile the Reactor and Proactor cores and share one Reactor build identity and icon.",
 		),
 	);
 
@@ -1356,7 +1356,7 @@ pub fn Reactor(Catalog:&Catalog) -> Result<String, String> {
 		String::from("Summary"),
 
 		format!(
-			"The Reactor variation resolves **{}** (`reactor`) with accent {Accent}, generated from {Source}. Each `-reactor` generated profile publishes `CargoFeatures=ReactorBackend` and `IconVariant=reactor`; its own aliases pass `ReactorBackend` first in `--features` and `pairings.toml` records the pairing. Base profiles remain non-Reactor. The {Overlay} overlay remains available for explicit flavor composition.",
+			"The Reactor variation resolves **{}** (`reactor`) with accent {Accent}, generated from {Source}. Each `-reactor` generated profile publishes `CargoFeatures=FeatureCore,ReactorBackend` and `IconVariant=reactor`; its own aliases pass `FeatureCore,ReactorBackend` in `--features` and `pairings.toml` records the pairing. Base profiles remain non-Reactor while composing the same `FeatureCore`. The {Overlay} overlay remains available for explicit flavor composition.",
 
 			Icon_Label(Catalog, "reactor"),
 		),

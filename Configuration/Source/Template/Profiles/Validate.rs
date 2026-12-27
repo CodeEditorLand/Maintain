@@ -172,12 +172,23 @@ pub fn Fn(
 			}
 		}
 
-		let Has_Umbrella = Profile.Features.first().map(String::as_str)
-			== Some("ReactorBackend");
+		if Profile.Features.first().map(String::as_str)
+			!= Some(Route_Features::Core_Feature)
+		{
+			return Err(format!(
+				"profile matrix: `{Name}` Features must start with the unified core `{}` (found {:?})",
+				Route_Features::Core_Feature, Profile.Features
+			));
+		}
+
+		let Has_Umbrella = Profile
+			.Features
+			.iter()
+			.any(|Each| Each == "ReactorBackend");
 
 		if Profile.Reactor != Has_Umbrella {
 			return Err(format!(
-				"profile matrix: `{Name}` reactor={} but ReactorBackend first={Has_Umbrella}",
+				"profile matrix: `{Name}` reactor={} but ReactorBackend present={Has_Umbrella}",
 				Profile.Reactor
 			));
 		}

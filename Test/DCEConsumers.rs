@@ -53,14 +53,32 @@ fn rest_witness_has_no_stale_update_module_and_servicegraph_projection_follows_i
 
 	assert_eq!(
 		Witness.len(),
-		5,
-		"the stale update/electron-browser selection is gone from Rest::Disable::Witness"
+		3,
+		"the SettingsSync and UpdateDelivery rows are gone from \
+		 Rest::Disable::Witness: update delivery is provided by Mountain \
+		 update handlers and the CELUpdateService substitute, and settings \
+		 sync is restored; the two retained issue rows and ProcessExplorer \
+		 remain"
 	);
 
 	assert!(Witness.iter().all(|Each| {
-		Each.Module
-			!= "workbench/contrib/update/electron-browser/update.contribution.js"
+		!Each.Module.starts_with("workbench/contrib/update/")
 	}));
+
+	assert!(Witness.iter().any(|Each| {
+		Each.Module
+			== "workbench/contrib/processExplorer/electron-browser/processExplorer.contribution.js"
+	}));
+
+	for Each in &Witness {
+		if Each.Module.contains("/issue/") {
+			assert!(
+				Rest::Disable::Retained::Fn(Each),
+				"retained issue contribution {} must not be blanked",
+				Each.Module
+			);
+		}
+	}
 
 	let Projected = LibraryMaintain::ServiceGraph::DisableWitnessModules::Fn();
 

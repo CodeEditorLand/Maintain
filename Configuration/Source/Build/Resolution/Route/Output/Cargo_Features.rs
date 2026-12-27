@@ -1,14 +1,17 @@
 //! # Build::Resolution::Route::Output::Cargo_Features: compose one route profile's real Cargo feature list
 
-/// Compose the real Cargo features for one route profile.
+/// Compose the Cargo features for one route profile.
 ///
-/// The canonical order is: the Reactor umbrella when `Reactor`, the caller or
-/// profile supplied `CargoFeatures`, the route preset's gates,
+/// Every flavor and both plans share one unified feature core. The canonical
+/// order is: `FeatureCore` always, the caller or profile supplied
+/// `CargoFeatures`, the `ReactorBackend` plan umbrella when `Reactor`,
 /// `RestReactorBuild` when a Rest-kind (`Browser`/`Node`) profile is a Reactor
 /// variation, then `DevLog` for a debug profile. Duplicates are dropped while
 /// preserving first occurrence, so a supplied feature is never repeated by the
-/// route, Rest or debug gates. Both `Maintain Build` and the generated profile
-/// matrix read this one composition.
+/// plan, Rest or debug gates. Flavor differences come from the generated
+/// profile/flavor/shell/transport adapters, not from the compiled feature list.
+/// Both `Maintain Build` and the generated profile matrix read this one
+/// composition.
 ///
 /// # Errors
 ///
@@ -24,9 +27,6 @@ pub fn Fn(
 
 	Supplied:Option<&str>,
 ) -> Result<Vec<String>, String> {
-	let Route = super::Features::Fn(LandRoot, Preset)
-		.map_err(|Cause| Cause.to_string())?;
-
 	let Rest_Kind = match Preset {
 		Some(Name) => {
 			crate::Build::Resolution::Route::Preset::Is_Server_Shell::Fn(
@@ -42,7 +42,6 @@ pub fn Fn(
 		Reactor,
 		Rest_Kind,
 		Supplied,
-		&Route,
 		super::Features::DevLog(Profile),
 	))
 }
@@ -59,7 +58,6 @@ pub fn From_Descriptor(
 		Descriptor.Reactor,
 		super::Features::Is_Rest_Shell(Descriptor.Shell),
 		Supplied,
-		Descriptor.Route_Features,
 		Descriptor.DevLog,
 	)
 }
@@ -108,15 +106,11 @@ fn Compose(
 
 	Supplied:Option<&str>,
 
-	Route:&[&str],
-
 	DevLog:bool,
 ) -> Vec<String> {
 	let mut Features:Vec<String> = Vec::new();
 
-	if Reactor {
-		Add(&mut Features, super::Features::Reactor_Umbrella);
-	}
+	Add(&mut Features, super::Features::Core_Feature);
 
 	if let Some(Supplied) = Supplied {
 		for Feature in
@@ -126,8 +120,8 @@ fn Compose(
 		}
 	}
 
-	for Feature in Route {
-		Add(&mut Features, Feature);
+	if Reactor {
+		Add(&mut Features, super::Features::Reactor_Umbrella);
 	}
 
 	if Reactor && Rest_Kind {
@@ -153,21 +147,19 @@ mod Tests {
 	use super::Compose;
 
 	#[test]
-	fn Reactor_Prepends_And_Supplied_Features_Are_Deduplicated() {
+	fn Core_Is_First_And_Supplied_Features_Are_Deduplicated() {
 		let Features = Compose(
 			true,
 			false,
-			Some(" ReactorBackend, Custom ,RouteWindow"),
-			&["RouteWindow", "RouteIPC"],
+			Some(" FeatureCore, Custom ,ReactorBackend"),
 			true,
 		);
 
 		assert_eq!(
 			vec![
-				"ReactorBackend".to_string(),
+				"FeatureCore".to_string(),
 				"Custom".to_string(),
-				"RouteWindow".to_string(),
-				"RouteIPC".to_string(),
+				"ReactorBackend".to_string(),
 				"DevLog".to_string(),
 			],
 			Features
@@ -175,26 +167,28 @@ mod Tests {
 	}
 
 	#[test]
-	fn Base_Profile_Keeps_Route_Order_And_DevLog() {
-		let Features =
-			Compose(false, false, None, &["RouteServer", "DevLog"], true);
+	fn Base_Profile_Composes_Core_And_DevLog() {
+		let Features = Compose(false, false, None, true);
 
 		assert_eq!(
-			vec!["RouteServer".to_string(), "DevLog".to_string()],
+			vec!["FeatureCore".to_string(), "DevLog".to_string()],
 			Features
 		);
 
-		assert!(Compose(false, false, None, &[], false).is_empty());
+		assert_eq!(
+			vec!["FeatureCore".to_string()],
+			Compose(false, false, None, false)
+		);
 	}
 
 	#[test]
 	fn Rest_Kind_Reactor_Adds_Rest_Gate_Before_DevLog() {
-		let Features = Compose(true, true, None, &["RouteCocoon"], true);
+		let Features = Compose(true, true, None, true);
 
 		assert_eq!(
 			vec![
+				"FeatureCore".to_string(),
 				"ReactorBackend".to_string(),
-				"RouteCocoon".to_string(),
 				"RestReactorBuild".to_string(),
 				"DevLog".to_string(),
 			],
@@ -202,13 +196,13 @@ mod Tests {
 		);
 
 		assert!(
-			!Compose(true, false, None, &["RouteCocoon"], true)
+			!Compose(true, false, None, true)
 				.contains(&"RestReactorBuild".to_string()),
 			"Tauri/Electron reactor profiles never select the Rest gate"
 		);
 
 		assert!(
-			!Compose(false, true, None, &["RouteCocoon"], true)
+			!Compose(false, true, None, true)
 				.contains(&"RestReactorBuild".to_string()),
 			"Rest base profiles stay non-Reactor"
 		);

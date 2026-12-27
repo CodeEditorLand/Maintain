@@ -6,11 +6,13 @@
 //!   `LAND_REST_BIN` wins when set; otherwise the first existing candidate
 //!   under `Element/Rest/Target/{debug,release}` and `Target/{debug,release}`.
 //! - `Run(Root) -> Result<(), String>`: runs `<binary> Fact` with working
-//!   directory `Element/Rest`, inherits stdio and refuses a non-zero exit with
-//!   the status in the message.
-//! - `Run_Cancellable(Root, Cancel) -> Result<(), String>`: the same run, but
-//!   the child is polled at a bounded interval; when `Cancel` becomes true the
-//!   child is killed and the run refuses with the cancellation message. Used by
+//!   directory `Element/Rest` through `Hosted::Process::Run::Block` with
+//!   inherited stdio and no deadline, and refuses a non-zero exit with the exit
+//!   code in the message.
+//! - `Run_Cancellable(Root, Cancel) -> Result<(), String>`: the same run
+//!   through `Hosted::Process`, with a scoped watcher that mirrors `Cancel`
+//!   into a `Hosted::Process::Cancellation`; cancellation terminates the whole
+//!   process tree and refuses with the cancellation message. Used by
 //!   `Facts::Ensure::Auto_Cancellable` (and so by `Facts::Proactor`).
 //! - Refuses a missing binary with the exact build and regeneration
 //!   instruction; it never invokes cargo or any build system itself.
@@ -25,12 +27,21 @@
 
 use std::{
 	path::{Path, PathBuf},
-	process::Command,
 	sync::atomic::{AtomicBool, Ordering},
 	time::Duration,
 };
 
-/// Interval between child liveness checks for a cancellable run.
+use Hosted::Process::{
+	Cancellation,
+	Outcome as Process_Outcome,
+	Output,
+	Run as Process_Run,
+	Specification,
+	Status,
+	Stdin,
+};
+
+/// Interval between cancellation-flag checks while a cancellable run is active.
 const Poll:Duration = Duration::from_millis(25);
 
 /// The Rest executable candidates in priority order.
@@ -59,12 +70,61 @@ pub fn Binary(Root:&Path) -> Option<PathBuf> {
 	Candidates(Root).into_iter().find(|Each| Each.is_file())
 }
 
+/// The inherited-stdio `Rest Fact` command specification.
+fn Fact_Specification(Binary:&Path, Directory:&Path) -> Specification {
+	let mut Specification = Specification::New(Binary.to_path_buf())
+		.With_Arguments(["Fact"])
+		.With_WorkingDirectory(Directory)
+		.With_Stdout(Output::Inherit)
+		.With_Stderr(Output::Inherit);
+
+	Specification.Stdin = Stdin::Inherit;
+
+	Specification
+}
+
+/// Maps a structured process outcome to the existing `Result<(), String>`.
+fn Refuse_Unsuccessful(
+	Binary:&Path,
+	Outcome:&Process_Outcome,
+) -> Result<(), String> {
+	match Outcome.Status {
+		Status::Exited if Outcome.Success => Ok(()),
+
+		Status::Exited => {
+			let Detail = match Outcome.ExitCode {
+				Some(Code) => format!("exit code {Code}"),
+
+				None => String::from("signal termination"),
+			};
+
+			Err(format!(
+				"{} Fact failed with {Detail}; fix the scan error and rerun \
+				 `Maintain Facts`",
+				Binary.display()
+			))
+		},
+
+		Status::Cancelled => {
+			Err(format!("{} Fact cancelled", Binary.display()))
+		},
+
+		Status::TimedOut => {
+			Err(format!(
+				"{} Fact timed out after {:?}",
+				Binary.display(),
+				Outcome.Elapsed
+			))
+		},
+	}
+}
+
 /// Run the existing `Rest Fact` generator from `Element/Rest`.
 ///
 /// # Errors
 ///
-/// Returns the missing-binary instruction, or the spawn or non-zero exit
-/// status with the binary path.
+/// Returns the missing-binary instruction, or the spawn, wait or non-zero
+/// exit detail with the binary path.
 pub fn Run(Root:&Path) -> Result<(), String> {
 	let Binary = Binary(Root).ok_or_else(|| {
 		format!(
@@ -81,31 +141,22 @@ pub fn Run(Root:&Path) -> Result<(), String> {
 		Directory.display()
 	);
 
-	let Status = Command::new(&Binary)
-		.arg("Fact")
-		.current_dir(&Directory)
-		.status()
-		.map_err(|Why| format!("run {} Fact: {Why}", Binary.display()))?;
+	let Outcome = Process_Run::Block(
+		&Fact_Specification(&Binary, &Directory),
+		&Cancellation::New(),
+	)
+	.map_err(|Why| format!("run {} Fact: {Why}", Binary.display()))?;
 
-	match Status.success() {
-		true => Ok(()),
-
-		false => {
-			Err(format!(
-				"{} Fact failed with {Status}; fix the scan error and rerun \
-			 `Maintain Facts`",
-				Binary.display()
-			))
-		},
-	}
+	Refuse_Unsuccessful(&Binary, &Outcome)
 }
 
-/// Run the existing `Rest Fact` generator and stop it when `Cancel` is set.
+/// Run the existing `Rest Fact` generator and stop its process tree when
+/// `Cancel` is set.
 ///
 /// # Errors
 ///
 /// Returns the missing-binary instruction, the spawn/wait error, the non-zero
-/// exit status or the cancellation message.
+/// exit detail or the cancellation message.
 pub fn Run_Cancellable(Root:&Path, Cancel:&AtomicBool) -> Result<(), String> {
 	let Binary = Binary(Root).ok_or_else(|| {
 		format!(
@@ -122,45 +173,36 @@ pub fn Run_Cancellable(Root:&Path, Cancel:&AtomicBool) -> Result<(), String> {
 		Directory.display()
 	);
 
-	let mut Child = Command::new(&Binary)
-		.arg("Fact")
-		.current_dir(&Directory)
-		.spawn()
-		.map_err(|Why| format!("run {} Fact: {Why}", Binary.display()))?;
+	let Specification = Fact_Specification(&Binary, &Directory);
 
-	loop {
-		match Child.try_wait() {
-			Ok(Some(Status)) => {
-				return match Status.success() {
-					true => Ok(()),
+	let Token = Cancellation::New();
 
-					false => {
-						Err(format!(
-							"{} Fact failed with {Status}; fix the scan error \
-							 and rerun `Maintain Facts`",
-							Binary.display()
-						))
-					},
-				};
-			},
+	let Outcome =
+		std::thread::scope(|Scope| -> Result<Process_Outcome, String> {
+			let Watcher = Token.clone();
 
-			Ok(None) => {
-				if Cancel.load(Ordering::Relaxed) {
-					let _ = Child.kill();
-					let _ = Child.wait();
+			let Watch = Scope.spawn(move || {
+				while !Watcher.Is_Cancelled() {
+					if Cancel.load(Ordering::Relaxed) {
+						Watcher.Cancel();
 
-					return Err(format!("{} Fact cancelled", Binary.display()));
+						return;
+					}
+
+					std::thread::sleep(Poll);
 				}
+			});
 
-				std::thread::sleep(Poll);
-			},
+			let Result = Process_Run::Block(&Specification, &Token);
 
-			Err(Why) => {
-				let _ = Child.kill();
-				let _ = Child.wait();
+			// Release the scoped watcher even when the run finished on its own.
+			Token.Cancel();
 
-				return Err(format!("wait {} Fact: {Why}", Binary.display()));
-			},
-		}
-	}
+			let _ = Watch.join();
+
+			Result
+				.map_err(|Why| format!("run {} Fact: {Why}", Binary.display()))
+		})?;
+
+	Refuse_Unsuccessful(&Binary, &Outcome)
 }

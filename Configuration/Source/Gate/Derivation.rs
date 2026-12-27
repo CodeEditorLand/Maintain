@@ -110,6 +110,11 @@ pub fn Fn() -> Vec<crate::Gate::Outcome::Struct> {
 	));
 
 	Out.push(crate::Gate::Outcome::Struct::New(
+		"FeatureCoreCheck",
+		Feature_Core_Check(&Root),
+	));
+
+	Out.push(crate::Gate::Outcome::Struct::New(
 		"KnowledgeDCEGate",
 		Knowledge_DCE_Gate(&Root),
 	));
@@ -122,6 +127,11 @@ pub fn Fn() -> Vec<crate::Gate::Outcome::Struct> {
 	Out.push(crate::Gate::Outcome::Struct::New(
 		"ConformanceGate",
 		Conformance_Gate(&Root),
+	));
+
+	Out.push(crate::Gate::Outcome::Struct::New(
+		"FeatureConformanceGate",
+		Feature_Conformance_Gate(&Root),
 	));
 
 	Out.push(crate::Gate::Outcome::Struct::New(
@@ -190,6 +200,16 @@ fn Ledger_Check(Root:&std::path::Path) -> Result<(), String> {
 	Err(Summarize("derivation ledger", Lines))
 }
 
+/// `Maintain.FeatureConformance`: the generated feature x strategy x flavor
+/// conformance matrix is fresh, every structural invariant holds, every
+/// unavailable cell carries an accepted omission policy, Legacy/Reactor parity
+/// holds for both plans and every flavor, no feature/capability was dropped or
+/// downgraded against the accepted baseline, and no fork or orphan Cargo
+/// feature exists. Read-only; never writes artifacts or the baseline.
+fn Feature_Conformance_Gate(Root:&std::path::Path) -> Result<(), String> {
+	crate::FeatureConformance::Gate::Check(Root)
+}
+
 /// `Maintain.ReactorDescriptors`: derive the descriptor inventory and fail on
 /// any reported problem (the domain emits no artifact).
 fn Reactor_Descriptors_Check(Root:&std::path::Path) -> Result<(), String> {
@@ -245,6 +265,20 @@ fn Feature_Matrix_Check(Root:&std::path::Path) -> Result<(), String> {
 		.collect();
 
 	Err(Summarize("feature matrix invariants", Failed))
+}
+
+/// `FeatureCore::Validate::Check`: derive the unified feature core and fail on
+/// every non-Ok invariant (registry/manifest parity, umbrella membership,
+/// 96-profile coverage, non-reactor/reactor parity, capabilities, tier
+/// features, conformance hooks).
+fn Feature_Core_Check(Root:&std::path::Path) -> Result<(), String> {
+	let Problems = crate::FeatureCore::Validate::Check(Root)?;
+
+	if Problems.is_empty() {
+		return Ok(());
+	}
+
+	Err(Summarize("feature core invariants", Problems))
 }
 
 /// `KnowledgeDCE::Run::Fn` (read-only) + `KnowledgeDCE::Check::Fn`: fresh and

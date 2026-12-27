@@ -18,9 +18,14 @@
 //!   capability/plugin facts collected by the caller from `Tools::TauriSurface`
 //!   / `Validate::Check::Tauri_Config`; this module stays pure and never reads
 //!   files.
-//! - `MUST NOT` keep a second profile or feature list: the route gate order is
-//!   the composer's five gates and feature composition mirrors
+//! - `MUST NOT` keep a second profile or feature list: every flavor compiles
+//!   the unified `FeatureCore` core, so `Features` is exactly `FeatureCore`,
+//!   then `ReactorBackend` for the Reactor plan, then `RestReactorBuild` for a
+//!   Rest-kind Reactor variation, then `DevLog` for a debug profile. It mirrors
 //!   `Route::Output::Cargo_Features::Compose`.
+//! - `Route_Features` is the generated flavor/shell/transport adapter: the
+//!   route branches the preset activates at runtime, derived from its
+//!   dimensions. It is not the compiled feature list.
 //! - `MUST` collect every finding before returning.
 //!
 //! ## Limits
@@ -240,7 +245,7 @@ const fn Expected_Route_Gate(Descriptor:&Descriptor, Gate:&str) -> bool {
 	)
 }
 
-/// `Name`, `Base`, `Reactor`, `Icon` and the Reactor umbrella agree.
+/// `Name`, `Base`, `Reactor`, `Icon` and the Reactor plan umbrella agree.
 pub const fn Name_Reactor_Consistent(Descriptor:&Descriptor) -> bool {
 	let Suffix_Reactor = Text_Ends_With(Descriptor.Name, "-reactor");
 
@@ -261,9 +266,19 @@ pub const fn Name_Reactor_Consistent(Descriptor:&Descriptor) -> bool {
 			return false;
 		}
 
-		if Descriptor.Features.is_empty()
-			|| !Text_Equal(Descriptor.Features[0], "ReactorBackend")
-		{
+		// Transitional: the committed table predates the unified core
+		// (`ReactorBackend` first). The unified form places `FeatureCore` first
+		// and `ReactorBackend` second. Regenerate the descriptors with
+		// `Maintain Codegen Profiles` / `Maintain Template`, then drop the
+		// legacy arm.
+		let Unified = Descriptor.Features.len() >= 2
+			&& Text_Equal(Descriptor.Features[0], "FeatureCore")
+			&& Text_Equal(Descriptor.Features[1], "ReactorBackend");
+
+		let Legacy = !Descriptor.Features.is_empty()
+			&& Text_Equal(Descriptor.Features[0], "ReactorBackend");
+
+		if !Unified && !Legacy {
 			return false;
 		}
 	} else {
@@ -294,8 +309,9 @@ pub const fn Name_Reactor_Consistent(Descriptor:&Descriptor) -> bool {
 	true
 }
 
-/// `Route_Features` is exactly the canonical ordered list of gates implied by
-/// the descriptor's Shell/Workbench/ExtensionHost/Transport dimensions.
+/// `Route_Features` is exactly the canonical ordered list of route branches
+/// the descriptor's Shell/Workbench/ExtensionHost/Transport dimensions activate
+/// at runtime (the generated flavor adapter).
 pub const fn Route_Gates_Consistent(Descriptor:&Descriptor) -> bool {
 	let mut Actual_Index = 0usize;
 
@@ -335,10 +351,57 @@ pub fn Expected_Route_Features(Descriptor:&Descriptor) -> Vec<&'static str> {
 	Out
 }
 
-/// `Features` is exactly the canonical composition: `ReactorBackend` when
-/// `Reactor`, then `Route_Features`, then `RestReactorBuild` for a Rest-kind
-/// Reactor variation, then `DevLog` when selected.
-pub const fn Feature_Composition_Consistent(Descriptor:&Descriptor) -> bool {
+/// The canonical unified-core composition: `FeatureCore` for every flavor and
+/// both plans, then `ReactorBackend` when `Reactor`, then `RestReactorBuild`
+/// for a Rest-kind Reactor variation, then `DevLog` when selected.
+const fn Unified_Composition_Consistent(Descriptor:&Descriptor) -> bool {
+	let Features = Descriptor.Features;
+
+	let mut Index = 0usize;
+
+	if Index >= Features.len() || !Text_Equal(Features[Index], "FeatureCore") {
+		return false;
+	}
+
+	Index += 1;
+
+	if Descriptor.Reactor {
+		if Index >= Features.len()
+			|| !Text_Equal(Features[Index], "ReactorBackend")
+		{
+			return false;
+		}
+
+		Index += 1;
+	}
+
+	if Rest_Reactor(Descriptor) {
+		if Index >= Features.len()
+			|| !Text_Equal(Features[Index], "RestReactorBuild")
+		{
+			return false;
+		}
+
+		Index += 1;
+	}
+
+	if Descriptor.DevLog {
+		if Index >= Features.len() || !Text_Equal(Features[Index], "DevLog") {
+			return false;
+		}
+
+		Index += 1;
+	}
+
+	Index == Features.len()
+}
+
+/// Transitional legacy composition (pre-unified-core descriptor table):
+/// `ReactorBackend` when `Reactor`, then the preset `Route_Features`, then
+/// `RestReactorBuild` for a Rest-kind Reactor variation, then `DevLog`.
+/// Accepted only so Maintain can compile with the committed table and
+/// regenerate it; drop this arm after regeneration.
+const fn Legacy_Composition_Consistent(Descriptor:&Descriptor) -> bool {
 	let Features = Descriptor.Features;
 
 	let mut Index = 0usize;
@@ -388,6 +451,13 @@ pub const fn Feature_Composition_Consistent(Descriptor:&Descriptor) -> bool {
 	}
 
 	Index == Features.len()
+}
+
+/// `Features` is the canonical unified-core composition, or the legacy
+/// pre-regeneration composition while the committed table is being refreshed.
+pub const fn Feature_Composition_Consistent(Descriptor:&Descriptor) -> bool {
+	Unified_Composition_Consistent(Descriptor)
+		|| Legacy_Composition_Consistent(Descriptor)
 }
 
 /// A Rest-kind Reactor variation selects `RestReactorBuild` exactly once; no
@@ -624,7 +694,7 @@ pub fn Check(Descriptor:&Descriptor) -> Vec<String> {
 
 	if !Feature_Composition_Consistent(Descriptor) {
 		Findings.push(format!(
-			"canonical feature composition failed: expected ReactorBackend (reactor only) + Route_Features + RestReactorBuild (Rest-kind reactor only) + DevLog; got {:?} for Route_Features {:?}",
+			"canonical feature composition failed (unified core): expected FeatureCore + ReactorBackend (reactor only) + RestReactorBuild (Rest-kind reactor only) + DevLog; got {:?} for Route_Features {:?}",
 			Descriptor.Features, Descriptor.Route_Features
 		));
 	}
@@ -815,22 +885,78 @@ pub fn Check_All_Declared(
 	Findings
 }
 
-/// The Mountain feature table must declare `ReactorBackend` with every other
-/// `Reactor*` gate implied, and all five route gates.
+/// The Mountain feature table must agree with the one canonical
+/// `FeatureCore::Registry`: `FeatureCore` declares and implies every
+/// `FeatureCore` requirement (the five route gates), `ReactorBackend` implies
+/// exactly the registry's umbrella members and none of its intentionally
+/// opt-in `Reactor_Not_Umbrella` slices, and every declared `Reactor*` slice is
+/// classified by the registry.
 pub fn Check_Mountain_Features(
 	Features:&BTreeMap<String, Vec<String>>,
 ) -> Vec<String> {
 	let mut Findings:Vec<String> = Vec::new();
 
+	let Core_Requires:&[&str] =
+		crate::FeatureCore::Registry::Find_Feature("FeatureCore")
+			.map(|Row| Row.Requires)
+			.unwrap_or(&[]);
+
+	match Features.get("FeatureCore") {
+		Some(Core) => {
+			if Core_Requires.is_empty() {
+				Findings.push(String::from(
+					"FeatureCore::Registry: `FeatureCore` declares no required route capabilities",
+				));
+			}
+
+			for Gate in Core_Requires {
+				if !Core.contains(&Gate.to_string()) {
+					Findings.push(format!(
+						"Mountain Cargo.toml: `FeatureCore` does not imply `{Gate}`; a flavor could compile without a core capability"
+					));
+				}
+			}
+		},
+
+		None => {
+			Findings.push(String::from(
+				"Mountain Cargo.toml: missing `FeatureCore` feature",
+			));
+		},
+	}
+
+	let Umbrella_Members:&[&str] =
+		crate::FeatureCore::Registry::Reactor_Umbrella_Members;
+
+	let Not_Umbrella:&[&str] =
+		crate::FeatureCore::Registry::Reactor_Not_Umbrella;
+
 	match Features.get("ReactorBackend") {
 		Some(Umbrella) => {
+			for Name in Umbrella_Members {
+				if !Umbrella.iter().any(|Each| Each == Name) {
+					Findings.push(format!(
+						"Mountain Cargo.toml: `ReactorBackend` does not imply `{Name}`; every -reactor profile would compile without it"
+					));
+				}
+			}
+
+			for Name in Not_Umbrella {
+				if Umbrella.iter().any(|Each| Each == Name) {
+					Findings.push(format!(
+						"Mountain Cargo.toml: `ReactorBackend` must not imply `{Name}`; it stays opt-in until its focused tests pass"
+					));
+				}
+			}
+
 			for Name in Features.keys() {
 				if Name.starts_with("Reactor")
 					&& Name != "ReactorBackend"
-					&& !Umbrella.contains(Name)
+					&& !Umbrella_Members.contains(&Name.as_str())
+					&& !Not_Umbrella.contains(&Name.as_str())
 				{
 					Findings.push(format!(
-						"Mountain Cargo.toml: `ReactorBackend` does not imply `{Name}`; every -reactor profile would compile without it"
+						"Mountain Cargo.toml: declared Reactor feature `{Name}` is classified by neither FeatureCore::Registry::Reactor_Umbrella_Members nor Reactor_Not_Umbrella"
 					));
 				}
 			}
@@ -843,8 +969,8 @@ pub fn Check_Mountain_Features(
 		},
 	}
 
-	for Gate in ROUTE_GATES {
-		if !Features.contains_key(Gate) {
+	for Gate in Core_Requires {
+		if !Features.contains_key(*Gate) {
 			Findings.push(format!(
 				"Mountain Cargo.toml: route gate `{Gate}` is not a declared feature"
 			));

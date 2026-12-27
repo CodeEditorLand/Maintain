@@ -54,6 +54,7 @@ use std::{
 use Hosted::Derivation::Machine;
 use LibraryMaintain::Derivation::Session::{
 	Counters,
+	Event,
 	Options,
 	Record_Kind,
 	Start_With,
@@ -169,4 +170,74 @@ async fn Session_Zero_Timeout_Settles_TimedOut() {
 	assert_eq!(View.Ledger[0].Outcome, Record_Kind::Timed_Out);
 
 	assert_eq!(View.Counters, Counters { Timed_Out:1, ..Counters::default() });
+}
+
+#[tokio::test]
+async fn Session_Overload_Is_Refused_And_Recovers_Without_A_Rejected_Ledger_Row()
+ {
+	let (Events, mut Seen) = tokio::sync::mpsc::unbounded_channel();
+
+	let Handle = Start_With(
+		Options {
+			Max_In_Flight:1,
+			Timeout:Duration::from_secs(30),
+			..Options::default()
+		},
+		Arc::new(Machine::New()),
+		move |Each| {
+			let _ = Events.send(Each);
+		},
+	);
+
+	// Distinct flight keys (Derive vs Check) with one permit: the first is
+	// admitted and the second is refused without waiting or running its work.
+	let (Derived, Refused) = tokio::join!(
+		Handle.Derive("tools.build-config", Root()),
+		Handle.Check("tools.build-config", Root()),
+	);
+
+	Derived.expect("first derive is admitted");
+
+	let Refused = Refused.expect_err("overload must be refused");
+
+	assert_eq!(Refused.Domain, "Derivation.Session");
+
+	assert!(Refused.Message.contains("at capacity"), "{}", Refused.Message);
+
+	let View = Handle.Snapshot();
+
+	assert_eq!(View.Counters.Submitted, 1);
+
+	assert_eq!(View.Counters.Rejected, 1);
+
+	assert_eq!(View.Counters.Completed, 1);
+
+	assert_eq!(View.Ledger.len(), 1);
+
+	assert!(
+		View.Ledger.iter().all(|Each| Each.Outcome == Record_Kind::Completed)
+	);
+
+	let mut Rejected = 0;
+
+	while let Ok(Each) = Seen.try_recv() {
+		if matches!(Each, Event::Rejected { .. }) {
+			Rejected += 1;
+		}
+	}
+
+	assert_eq!(Rejected, 1);
+
+	// The permit is returned once the first operation settles.
+	Handle.Check("tools.build-config", Root()).await.expect("permit recovered");
+
+	let View = Handle.Snapshot();
+
+	assert_eq!(View.Counters.Submitted, 2);
+
+	assert_eq!(View.Counters.Completed, 2);
+
+	assert_eq!(View.Counters.Rejected, 1);
+
+	assert_eq!(View.Ledger.len(), 2);
 }

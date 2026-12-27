@@ -83,17 +83,35 @@ pub fn Fn(Root:&Path) -> Result<Matrix, String> {
 
 	let Knowledge = super::Facts::Read(Root)?;
 
-	let Capabilities = crate::Codegen::Output::Tier::Table::Capabilities::Const;
+	// The tier capabilities and tier/flag feature mapping are owned by the one
+	// unified feature core; the matrix only projects them.
+	let Capabilities = crate::FeatureCore::Registry::Capabilities();
 
 	let mut Profiles:Vec<ProfileRow> = Vec::new();
 
 	for Profile in &Resolved {
 		let Derived:Vec<&'static str> =
-			crate::Codegen::Output::Tier::CargoFeatures::Of(|Key| {
+			crate::FeatureCore::Registry::Tier_Feature_Of(|Key| {
 				Profile.Environment.get(Key).map(String::as_str)
 			});
 
 		let mut Features = Profile.Features.clone();
+
+		// Every flavor composes the unified `FeatureCore`. Expand its route
+		// capabilities in the matrix projection so each `Route*` row records
+		// the profiles that compile it; `RouteFeatures` remains the generated
+		// runtime adapter naming the branches each flavor activates.
+		if Features.iter().any(|Each| {
+			Each.as_str()
+				== crate::Build::Resolution::Route::Output::Features::Core_Feature
+		}) {
+			for Gate in crate::Build::Resolution::Route::Output::Features::Core_Route_Gates
+			{
+				if !Features.iter().any(|Each| Each.as_str() == Gate) {
+					Features.push(Gate.to_string());
+				}
+			}
+		}
 
 		for Feature in &Derived {
 			if !Features.iter().any(|Each| Each == Feature) {
@@ -163,17 +181,40 @@ pub fn Fn(Root:&Path) -> Result<Matrix, String> {
 		});
 	}
 
+	// One effective-feature view per profile, expanded through the unified
+	// core's `Requires` closure (`FeatureCore` -> five route gates,
+	// `ReactorBackend` -> its umbrella members), so selection counts reflect
+	// what Cargo actually compiles.
+	let Effective:BTreeMap<String, Vec<String>> = Resolved
+		.iter()
+		.map(|Profile| {
+			(
+				Profile.Name.clone(),
+				crate::FeatureCore::Resolve::Effective_Features(Profile),
+			)
+		})
+		.collect();
+
 	let mut Features:Vec<FeatureRow> = Vec::new();
 
-	for (Name, Definition) in &Manifest.Features {
-		if Name == "default" {
-			continue;
-		}
+	// Mountain's feature rows come from the one canonical registry; the
+	// manifest still supplies the definition text and cfg-reference counts.
+	for Core_Feature in crate::FeatureCore::Registry::Features()
+		.iter()
+		.filter(|Each| Each.Owner == "Mountain")
+	{
+		let Name = Core_Feature.ID;
+
+		let Definition =
+			Manifest.Features.get(Name).cloned().unwrap_or_default();
 
 		let SelectedBy:Vec<String> = Profiles
 			.iter()
 			.filter(|Profile| {
-				Profile.Features.iter().any(|Feature| Feature == Name)
+				Effective
+					.get(&Profile.Name)
+					.map(|Each| Each.iter().any(|Feature| Feature == Name))
+					.unwrap_or(false)
 			})
 			.map(|Profile| Profile.Name.clone())
 			.collect();
@@ -184,26 +225,16 @@ pub fn Fn(Root:&Path) -> Result<Matrix, String> {
 
 		let UmbrellaMember = Manifest.Umbrella_Member(Name);
 
-		let Category = match true {
-			_ if Name == "ReactorBackend" => "ReactorUmbrella",
+		let Category = match Name {
+			"FeatureCore" => "CoreUmbrella",
 
-			_ if Name == "ReactorBuild" => "BuildOnly",
-
-			_ if Name.starts_with("Route") => "Route",
-
-			_ if Name == "DevLog" => "DevLog",
-
-			_ if Name.starts_with("Reactor") => "Reactor",
-
-			_ if DefaultMember => "Default",
-
-			_ => "OptIn",
+			_ => Core_Feature.Policy.Category(),
 		};
 
 		Features.push(FeatureRow {
 			Crate:"Mountain".to_string(),
-			Name:Name.clone(),
-			Definition:Definition.clone(),
+			Name:Name.to_string(),
+			Definition,
 			CfgRefs,
 			SelectedCount:SelectedBy.len(),
 			SelectedBy,
@@ -228,10 +259,10 @@ pub fn Fn(Root:&Path) -> Result<Matrix, String> {
 		let Key = format!("Tier{}", Capability.Name);
 
 		let CargoFeatures:Vec<String> =
-			crate::Codegen::Output::Tier::CargoFeatures::Const
+			crate::FeatureCore::Registry::Tier_Feature_Rows()
 				.iter()
-				.filter(|(Each, ..)| *Each == Key.as_str())
-				.map(|(_, _, Feature)| (*Feature).to_string())
+				.filter(|Row| Row.Key == Key.as_str())
+				.map(|Row| Row.Feature.to_string())
 				.collect();
 
 		CapabilityRows.push(CapabilityRow {

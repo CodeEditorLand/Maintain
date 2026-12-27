@@ -179,33 +179,29 @@ pub struct Counts {
 
 /// Scan one production Rust source and add its counts.
 pub fn Scan_Text(Relative:&str, Text:&str, Counts:&mut Counts) {
-	let Use_Regex = regex::Regex::new(
+	// Four fixed patterns compiled once through the shared bounded
+	// `Hosted::Regex::Cache` instead of recompiling per scanned file.
+	let Ok(Use_Regex) = Hosted::Regex::Cache::Fn(
 		r"^\s*(?:pub(?:\([^)]*\))?\s+)?use\s+(?:oxc_[a-z_]+|tsrs_[a-z_]+|lightningcss|oxc_sourcemap)\b",
-	)
-	.ok();
+	) else {
+		return;
+	};
 
-	let Extern_Regex = regex::Regex::new(
+	let Ok(Extern_Regex) = Hosted::Regex::Cache::Fn(
 		r"^\s*extern\s+crate\s+(?:oxc_[a-z_]+|tsrs_[a-z_]+|lightningcss|oxc_sourcemap)\b",
-	)
-	.ok();
+	) else {
+		return;
+	};
 
-	let Qualified_Regex = regex::Regex::new(
+	let Ok(Qualified_Regex) = Hosted::Regex::Cache::Fn(
 		r"\b(?:oxc_[a-z_]+|tsrs_[a-z_]+|lightningcss|oxc_sourcemap)::",
-	)
-	.ok();
+	) else {
+		return;
+	};
 
-	let Facade_Regex = regex::Regex::new(
+	let Ok(Facade_Regex) = Hosted::Regex::Cache::Fn(
 		r"Syntactic::TypeScript::(?:Oxc|Traverse|Parse|Emit|Rewrite|Bind|Validate)\b",
-	)
-	.ok();
-
-	let (
-		Some(Use_Regex),
-		Some(Extern_Regex),
-		Some(Qualified_Regex),
-		Some(Facade_Regex),
-	) = (Use_Regex, Extern_Regex, Qualified_Regex, Facade_Regex)
-	else {
+	) else {
 		return;
 	};
 

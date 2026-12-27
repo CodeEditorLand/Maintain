@@ -122,11 +122,26 @@ pub fn Fn(
 		"every Route* feature gates at least one cfg(feature) site".to_string(),
 	));
 
+	// Composition and build-script gates carry no `cfg(feature)` site in
+	// Mountain source: `FeatureCore`/`ReactorBackend` expand in Cargo and the
+	// build-only gates are read from `CARGO_FEATURE_*` by the build script.
+	let Is_Composition_Gate = |Name:&str| -> bool {
+		Name == "FeatureCore"
+			|| matches!(
+				crate::FeatureCore::Registry::Find_Feature(Name)
+					.map(|Row| Row.Policy),
+				Some(
+					crate::FeatureCore::Model::Policy::ReactorUmbrella
+						| crate::FeatureCore::Model::Policy::BuildOnly
+				)
+			)
+	};
+
 	// 4. Every declared feature (default set excluded) gates code.
 	let mut Problems:Vec<String> = Vec::new();
 
 	for Feature in Features {
-		if Feature.CfgRefs == 0 {
+		if Feature.CfgRefs == 0 && !Is_Composition_Gate(&Feature.Name) {
 			Problems.push(format!(
 				"{}: declared but gates no `cfg(feature)` site",
 				Feature.Name
@@ -137,17 +152,18 @@ pub fn Fn(
 	Invariants.push(Check(
 		"declared-features-gate-code",
 		Problems,
-		"every declared feature gates at least one cfg(feature) site"
+		"every declared feature except the FeatureCore/ReactorBackend composition gates and build-only gates gates at least one cfg(feature) site"
 			.to_string(),
 	));
 
-	// 5. Every feature a profile selects gates code or is the Reactor umbrella.
+	// 5. Every feature a profile selects gates code or is a composition/build
+	//    gate.
 	let mut Problems:Vec<String> = Vec::new();
 
 	for Feature in Features {
 		if Feature.SelectedCount > 0
 			&& Feature.CfgRefs == 0
-			&& Feature.Name != "ReactorBackend"
+			&& !Is_Composition_Gate(&Feature.Name)
 		{
 			Problems.push(format!(
 				"{}: selected by {} profile(s) but gates no code",
@@ -159,7 +175,7 @@ pub fn Fn(
 	Invariants.push(Check(
 		"selected-features-gate-code",
 		Problems,
-		"every profile-selected feature gates code (ReactorBackend is the umbrella)"
+		"every profile-selected feature gates code (FeatureCore/ReactorBackend are the composition umbrellas and ReactorBuild is the build-script gate)"
 			.to_string(),
 	));
 
@@ -174,7 +190,7 @@ pub fn Fn(
 	Invariants.push(Check(
 		"mountain-feature-table",
 		Problems,
-		"ReactorBackend implies every other Reactor* gate and all five route gates are declared"
+		"FeatureCore implies all five route gates, ReactorBackend implies every other Reactor* gate, and all five route gates are declared"
 			.to_string(),
 	));
 
@@ -246,9 +262,12 @@ pub fn Fn(
 	//    capability (or the truthy MistDNS flag handled by CargoFeatures::Of).
 	let mut Problems:Vec<String> = Vec::new();
 
-	for (Key, _, Feature) in crate::Codegen::Output::Tier::CargoFeatures::Const
-	{
-		if !Manifest.Features.contains_key(*Feature) {
+	for Row in crate::FeatureCore::Registry::Tier_Feature_Rows() {
+		let Key = Row.Key;
+
+		let Feature = Row.Feature;
+
+		if !Manifest.Features.contains_key(Feature) {
 			Problems.push(format!(
 				"derived feature `{Feature}` ({Key}) is not declared in Mountain"
 			));
@@ -315,10 +334,25 @@ pub fn Fn(
 		"facts-present",
 		Problems,
 		format!(
-			"{} fact tables are non-empty",
-			super::Contract::FactTables.len()
+			"{} required fact tables are non-empty (optional: {})",
+			super::Contract::FactTables.len(),
+			super::Contract::OptionalFactTables.join(", ")
 		),
 	));
+
+	// Optional tables absent from the fact snapshot are an honest non-fatal
+	// gap, never a failure and never fabricated rows.
+	for Table in &Knowledge.Absent {
+		Gaps.push(GapRow {
+			ID:format!("optional-fact-absent:{Table}"),
+
+			Detail:format!(
+				"`{Table}.json` is not emitted by plain `Rest Fact` (only \
+				 `Rest Service Server Fact`); recorded count 0 with no \
+				 fabricated rows"
+			),
+		});
+	}
 
 	// 12. Sided distributions sum to their table counts.
 	let mut Problems:Vec<String> = Vec::new();
@@ -408,13 +442,17 @@ pub fn Fn(
 		});
 	}
 
-	for (Key, Value, Feature) in
-		crate::Codegen::Output::Tier::CargoFeatures::Const
-	{
+	for Row in crate::FeatureCore::Registry::Tier_Feature_Rows() {
+		let Key = Row.Key;
+
+		let Value = Row.Value;
+
+		let Feature = Row.Feature;
+
 		let Profiles_With:Vec<&str> = Profiles
 			.iter()
 			.filter(|Each| {
-				Each.DerivedFeatures.iter().any(|F| F.as_str() == *Feature)
+				Each.DerivedFeatures.iter().any(|F| F.as_str() == Feature)
 			})
 			.map(|Each| Each.Name.as_str())
 			.collect();

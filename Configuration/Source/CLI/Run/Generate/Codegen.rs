@@ -26,12 +26,12 @@ pub fn Fn(
 	match Check {
 		true => {
 			crate::Facts::Ensure::Check(&LandRoot)
-				.map_err(crate::Runtime::Error::Enum::Refused)?
+				.map_err(crate::Runtime::Error::Enum::Refused)?;
 		},
 
 		false => {
 			crate::Facts::Ensure::Auto(&LandRoot)
-				.map_err(crate::Runtime::Error::Enum::Refused)?
+				.map_err(crate::Runtime::Error::Enum::Refused)?;
 		},
 	}
 

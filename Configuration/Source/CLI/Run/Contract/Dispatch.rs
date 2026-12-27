@@ -300,6 +300,12 @@ pub fn Fn(Verb:Option<Enum>) -> Type<()> {
 
 		Some(Enum::FeatureMatrix { Check }) => FeatureMatrix::Fn(Check),
 
+		Some(Enum::FeatureCore { Check }) => FeatureCore::Fn(Check),
+
+		Some(Enum::FeatureConformance { Check, AcceptBaseline }) => {
+			FeatureConformance::Fn(Check, AcceptBaseline)
+		},
+
 		Some(Enum::ServiceGraph {
 			JSON,
 			Out,
@@ -395,6 +401,8 @@ use crate::{
 				Eliminate,
 				FactKeys,
 				Facts,
+				FeatureCore,
+				FeatureConformance,
 				FeatureMatrix,
 				Format,
 				Icon,

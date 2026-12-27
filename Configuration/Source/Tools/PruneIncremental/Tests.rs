@@ -993,7 +993,7 @@ fn RemoveCandidateRejectsPathOutsideExpectedParent() {
 
 #[test]
 fn SessionPatternSplitsCrateHashAndMode() {
-	let Pattern = regex::Regex::new(Session_Pattern).expect("regex");
+	let Pattern = Hosted::Regex::Compile::Fn(Session_Pattern).expect("regex");
 
 	let Capture =
 		Pattern.captures("LibraryMountain-0123abcd-debug").expect("match");
@@ -1007,6 +1007,114 @@ fn SessionPatternSplitsCrateHashAndMode() {
 	assert!(Pattern.captures("plain-name").is_none());
 
 	let _:&Path = Path::new("Target");
+}
+
+#[test]
+fn ParallelSizeScanMatchesSequentialDirectoryBytes() {
+	let Root = TempDirectory("parallel-size");
+
+	let Target = Root.join("Target");
+
+	let Profiles = ["debug", "release"];
+
+	let Crates = ["LibraryMountain", "LibraryRest", "LibraryMaintain"];
+
+	let mut Expected:Vec<(String, u64)> = Vec::new();
+
+	let mut Sequence = 0u64;
+
+	for Profile in Profiles {
+		let Incremental = Target.join(Profile).join("incremental");
+
+		for Crate in Crates {
+			for Session in 0..3u32 {
+				let Name = format!("{Crate}-{Session:08x}-{Profile}");
+
+				let Full = Incremental.join(&Name);
+
+				std::fs::create_dir_all(Full.join("nested").join("deeper"))
+					.expect("nested session directories");
+
+				// Sizes differ per session so the byte totals are not
+				// symmetric.
+				let Root_Bytes = 1024u64 + Sequence * 97;
+
+				let Nested_Bytes = 512u64 + Sequence * 31;
+
+				let Deep_Bytes = 128u64 + Sequence * 13;
+
+				std::fs::write(
+					Full.join("session.bin"),
+					vec![0u8; Root_Bytes as usize],
+				)
+				.expect("root file");
+
+				std::fs::write(
+					Full.join("nested").join("object.o"),
+					vec![0u8; Nested_Bytes as usize],
+				)
+				.expect("nested file");
+
+				std::fs::write(
+					Full.join("nested").join("deeper").join("dep.d"),
+					vec![0u8; Deep_Bytes as usize],
+				)
+				.expect("deep file");
+
+				// The two older sessions of every crate are stale (Keep = 1).
+				if Session < 2 {
+					Expected
+						.push((Name, Root_Bytes + Nested_Bytes + Deep_Bytes));
+				}
+
+				Sequence += 1;
+
+				Tick();
+			}
+		}
+	}
+
+	let Report = Run_Quiet(&Root, &Quiet_Options(Scope::Incremental, false));
+
+	assert_eq!(Report.ExitCode, 0);
+
+	assert_eq!(Report.CandidateCount, Expected.len());
+
+	assert_eq!(Report.SelectedCount, Expected.len());
+
+	let Expected_Total:u64 = Expected.iter().map(|Each| Each.1).sum();
+
+	assert_eq!(Report.CandidateBytes, Expected_Total);
+
+	assert_eq!(Report.SelectedBytes, Expected_Total);
+
+	let Sections = &Report.Sections;
+
+	assert_eq!(Sections.len(), 2);
+
+	for Section in Sections {
+		for Candidate in &Section.Candidates {
+			let Sequential = super::DirBytes(&Candidate.Full);
+
+			assert_eq!(
+				Candidate.Bytes, Sequential,
+				"candidate {} bytes must equal the sequential directory sum",
+				Candidate.Name
+			);
+
+			let Expected_Bytes = Expected
+				.iter()
+				.find(|Each| Each.0 == Candidate.Name)
+				.map(|Each| Each.1)
+				.expect("candidate name is expected");
+
+			assert_eq!(Candidate.Bytes, Expected_Bytes);
+		}
+	}
+
+	assert_eq!(Report.Removed, 0);
+
+	let _ = std::fs::remove_dir_all(&Root);
 }
 
 #[test]

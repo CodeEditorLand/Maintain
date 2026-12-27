@@ -44,14 +44,12 @@
 //!   post-regeneration check is deep (adds schemas).
 
 use std::{
-	fs::OpenOptions,
-	io::Write as _,
-	path::{Path, PathBuf},
+	path::Path,
 	sync::{
 		Mutex,
 		atomic::{AtomicBool, Ordering},
 	},
-	time::{Duration, Instant, SystemTime, UNIX_EPOCH},
+	time::Duration,
 };
 
 /// Result of one ensure call.
@@ -73,22 +71,16 @@ const Lock_Wait:Duration = Duration::from_secs(1800);
 /// Age after which a lock file is considered abandoned.
 const Lock_Stale:Duration = Duration::from_secs(2700);
 
-/// One held cross-process lock; removed on drop.
-struct Lock {
-	Path:PathBuf,
-}
-
-impl Drop for Lock {
-	fn drop(&mut self) { let _ = std::fs::remove_file(&self.Path); }
-}
-
 /// Whether the caller asked the running ensure to stop.
 fn Cancelled(Cancel:Option<&AtomicBool>) -> bool {
 	Cancel.is_some_and(|Flag| Flag.load(Ordering::Relaxed))
 }
 
 /// Take the cross-process facts lock under `<Root>/Target`.
-fn Take_Lock(Root:&Path, Cancel:Option<&AtomicBool>) -> Result<Lock, String> {
+fn Take_Lock(
+	Root:&Path,
+	Cancel:Option<&AtomicBool>,
+) -> Result<Hosted::FactScan::Lock::Exclusive::Guard, String> {
 	let Target = Root.join("Target");
 
 	std::fs::create_dir_all(&Target)
@@ -96,61 +88,7 @@ fn Take_Lock(Root:&Path, Cancel:Option<&AtomicBool>) -> Result<Lock, String> {
 
 	let Path = Target.join("Facts.lock");
 
-	let Deadline = Instant::now() + Lock_Wait;
-
-	loop {
-		if Cancelled(Cancel) {
-			return Err(format!(
-				"facts lock wait cancelled for {}",
-				Path.display()
-			));
-		}
-
-		match OpenOptions::new().write(true).create_new(true).open(&Path) {
-			Ok(mut File) => {
-				let _ = writeln!(
-					File,
-					"pid={} at={}",
-					std::process::id(),
-					SystemTime::now()
-						.duration_since(UNIX_EPOCH)
-						.map(|Each| Each.as_secs())
-						.unwrap_or(0)
-				);
-
-				return Ok(Lock { Path });
-			},
-
-			Err(Why) if Why.kind() == std::io::ErrorKind::AlreadyExists => {
-				let Stale = std::fs::metadata(&Path)
-					.ok()
-					.and_then(|Each| Each.modified().ok())
-					.and_then(|Each| Each.elapsed().ok())
-					.is_some_and(|Elapsed| Elapsed > Lock_Stale);
-
-				if Stale {
-					let _ = std::fs::remove_file(&Path);
-
-					continue;
-				}
-
-				if Instant::now() >= Deadline {
-					return Err(format!(
-						"facts lock {} is held by another run; wait for it \
-						 to finish or remove it when no facts regeneration \
-						 is running",
-						Path.display()
-					));
-				}
-
-				std::thread::sleep(Duration::from_millis(250));
-			},
-
-			Err(Why) => {
-				return Err(format!("facts lock {}: {Why}", Path.display()));
-			},
-		}
-	}
+	Hosted::FactScan::Lock::Exclusive::Fn(&Path, Lock_Wait, Lock_Stale, Cancel)
 }
 
 /// The effective mode: `auto`, `check` or `off`.

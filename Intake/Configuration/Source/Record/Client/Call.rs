@@ -5,11 +5,17 @@
 //! - `Struct::Call(&self, Request:&Request) -> Result<Reply>`: spawn the host
 //!   tool's `Exchange` subcommand, send one JSON request on stdin and parse one
 //!   JSON reply.
+//! - Delegates spawn, `Stdin::Bytes(Bytes)` writing, inherited stderr,
+//!   whole-stdout capture and reap to `Hosted::Process::Run::Block` with the
+//!   tool path, verbatim `Exchange --Editor --Revision --Store` arguments and
+//!   `OutputLimit: usize::MAX`.
 //!
 //! ## Limits
 //!
 //! - One leaf of `Intake::Record::Client`; the parent module owns the shared
 //!   contract.
+//! - A non-zero exit is reported as its exit code (`-1` when the child died by
+//!   signal) instead of the platform `ExitStatus` display text.
 
 impl Struct {
 	/// Send one request to the host tool and return its reply.
@@ -39,94 +45,62 @@ impl Struct {
 			},
 		}
 
-		let mut Child = match Command::new(&self.Tool)
-			.arg("Exchange")
-			.arg("--Editor")
-			.arg(&self.Editor)
-			.arg("--Revision")
-			.arg(&self.Pin)
-			.arg("--Store")
-			.arg(&self.Store)
-			.stdin(Stdio::piped())
-			.stdout(Stdio::piped())
-			.stderr(Stdio::inherit())
-			.spawn()
-		{
-			Ok(It) => It,
-
-			Err(Cause) => {
-				return Err(format!(
-					"cannot start {}: {}",
-					self.Tool.display(),
-					Cause
-				));
-			},
-		};
+		let mut Specification = Hosted::Process::Specification::New(&self.Tool)
+			.With_Arguments([
+				String::from("Exchange"),
+				String::from("--Editor"),
+				self.Editor.to_string_lossy().into_owned(),
+				String::from("--Revision"),
+				self.Pin.clone(),
+				String::from("--Store"),
+				self.Store.to_string_lossy().into_owned(),
+			])
+			.With_OutputLimit(usize::MAX)
+			.With_Stderr(Hosted::Process::Output::Inherit);
 
 		// The child reads to EOF before answering. No shell, no nested Cargo
 		// and no arbitrary command ever reaches the host.
-		let Sent = match Child.stdin.take() {
-			Some(mut In) => {
-				In.write_all(&Bytes).map_err(|Cause| Cause.to_string())
-			},
+		Specification.Stdin = Hosted::Process::Stdin::Bytes(Bytes);
 
-			None => Err("missing child stdin".to_string()),
-		};
+		let Outcome = Hosted::Process::Run::Block(
+			&Specification,
+			&Hosted::Process::Cancellation::New(),
+		)
+		.map_err(|Why| {
+			match Why {
+				Hosted::Process::Error::Spawn { Message, .. } => {
+					format!("cannot start {}: {}", self.Tool.display(), Message)
+				},
 
-		match Sent {
-			Ok(_) => {},
+				Hosted::Process::Error::Wait { Message }
+				| Hosted::Process::Error::Runtime { Message } => Message,
+			}
+		})?;
 
-			Err(Cause) => {
-				let _ = Child.kill();
-
-				let _ = Child.wait();
-
-				return Err(Cause);
-			},
+		if let Some(Message) = Outcome.InputError {
+			return Err(Message);
 		}
 
-		let Output = match Child.wait_with_output() {
-			Ok(It) => It,
-
-			Err(Cause) => {
-				return Err(Cause.to_string());
-			},
-		};
-
-		match Output.status.success() {
-			true => {},
-
-			false => {
-				return Err(format!(
-					"Maintain refused the exchange: {}",
-					Output.status
-				));
-			},
+		if !Outcome.Success {
+			return Err(format!(
+				"Maintain refused the exchange: exit code {}",
+				Outcome.ExitCode.unwrap_or(-1)
+			));
 		}
 
-		match Output.stdout.len() <= Limit {
-			true => {},
+		let Stdout = &Outcome.Stdout.Bytes;
 
-			false => {
-				return Err(format!(
-					"exchange reply is {} bytes",
-					Output.stdout.len()
-				));
-			},
+		if Stdout.len() > Limit {
+			return Err(format!("exchange reply is {} bytes", Stdout.len()));
 		}
 
-		match serde_json::from_slice(&Output.stdout) {
+		match serde_json::from_slice(Stdout) {
 			Ok(It) => Ok(It),
 
 			Err(Cause) => Err(format!("malformed exchange reply: {}", Cause)),
 		}
 	}
 }
-
-use std::{
-	io::Write,
-	process::{Command, Stdio},
-};
 
 use crate::{
 	Contract::{Limit::Const as Limit, Result::Type as Result},

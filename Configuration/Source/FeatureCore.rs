@@ -1,0 +1,57 @@
+//! # FeatureCore: the one unified core of features and capabilities
+//!
+//! ## Contract
+//!
+//! - One canonical registry (`Registry`) declares every feature and tier
+//!   capability of every build/flavor once: stable ID, owner, domain,
+//!   strategy (default `UpstreamTypeScriptShim`: upstream VS Code TypeScript
+//!   compiled through Rest/Sky/Wind behind a thin shim; Rust-native only at
+//!   the host boundary, build/control plane or measured performance paths),
+//!   requirements, non-reactor and reactor implementations, host/transport/
+//!   tier availability, default/opt-in policy, conformance/test hooks,
+//!   provenance and summary.
+//! - `Resolve` maps every generated profile/flavor (all 96: base and
+//!   `-reactor`, Tauri/Electron/Browser/Node, Grove/WASM/Worker, Bundled/
+//!   Production/Shim, Rest Reactor/non-Reactor) to one `FeatureSnapshot`
+//!   carrying the resolved capabilities, defines, enabled features,
+//!   availability and conformance hooks. Non-reactor and reactor plans route
+//!   through the same core; reactor profiles differ only by the reactor rows
+//!   the snapshot enables.
+//! - `Derive::Domain` (`Maintain.FeatureCore`, version `feature-core/1`)
+//!   emits `FeatureCore.json`, per-profile `profiles/<profile>.json`
+//!   manifests, the generated Mountain runtime table
+//!   (`Generated/FeatureCore/Manifest.rs`), the generated Sky defines
+//!   (`Generated/FeatureCore/Defines.ts`) and the canonical certificate.
+//! - `Validate` owns the invariants and gaps: unique IDs, resolvable
+//!   requirements, implementations, registry/manifest parity, ReactorBackend
+//!   umbrella membership, upstream-shim default, 96-profile coverage,
+//!   non-reactor/reactor parity, capabilities, tier features and conformance
+//!   hooks.
+//!
+//! ## Limits
+//!
+//! - The registry owns declarations; the existing profile resolver
+//!   (`Template::Profiles::Resolve`) and Cargo manifests stay the build's
+//!   execution path and are checked for parity here. The compatibility
+//!   adapters `Codegen::Output::Tier::Table::Capabilities` and
+//!   `Codegen::Output::Tier::CargoFeatures` delegate to this core; per-flavor
+//!   forks are deleted only after parity tests pass.
+//! - `Maintain.FeatureCore` is a `CheckedIn` derivation: regenerate with
+//!   `cargo run -q -p Maintain -- FeatureCore`; never hand-edit its outputs.
+
+pub mod Contract;
+
+pub mod Derive;
+
+pub mod Model;
+
+pub mod Registry;
+
+pub mod Render;
+
+pub mod Resolve;
+
+pub mod Validate;
+
+#[cfg(test)]
+mod Tests;

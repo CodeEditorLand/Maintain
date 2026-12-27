@@ -80,6 +80,10 @@ pub mod Derivation;
 
 pub mod Documentation;
 
+pub mod FeatureCore;
+
+pub mod FeatureConformance;
+
 pub mod FeatureMatrix;
 
 pub mod Facts;
