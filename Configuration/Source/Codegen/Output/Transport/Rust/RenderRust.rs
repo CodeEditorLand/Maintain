@@ -7,7 +7,10 @@
 //!   derived `Project::Model` as `quote!` tokens printed through
 //!   `Hosted::Code::Pretty`: `ENTRY_COUNT`, `CHANNEL_COUNT`,
 //!   `CLASSIFIED_COUNT`, the `Classified` row struct and `CLASSIFIED` const,
-//!   `Entries()` and `Channels()` functions over the
+//!   `Entries()` and `Channels()` functions that reserve the `Vec` and fill it
+//!   through private row-chunk helper functions (never a `vec![...]` array
+//!   literal, whose whole array lives in one stack frame and overflows a 2 MiB
+//!   Tokio worker stack at the current table sizes) over the
 //!   `Common::Transport::Manifest::Entry` types, and `Catalog()`.
 //! - `MUST` reuse the `Common::Transport::Manifest::Entry` types and spellings
 //!   (`Wire::AsStr`, `Plane::AsStr`, `PriorityName`) rather than a second enum
@@ -40,6 +43,63 @@ pub fn Fn(Model:&Project::Model::Struct) -> String {
 
 	let ClassifiedCount = Model.Classified.len();
 
+	// A single array literal (or a single function holding every row
+	// temporary) puts the whole table in one debug stack frame. At 2,125
+	// entries x ~732 bytes that is ~1.5 MiB and overflows the 2 MiB Tokio
+	// worker stack when the schema is compiled lazily on first IPC. Build the
+	// rows in small chunk functions instead: each helper frame holds only
+	// CHUNK_ROWS entry temporaries, while `Entries()`/`Channels()` only hold
+	// the Vec header and the call sequence.
+	const CHUNK_ROWS:usize = 32;
+
+	let EntryChunkFunctions:Vec<TokenStream> = Entries
+		.chunks(CHUNK_ROWS)
+		.enumerate()
+		.map(|(Index, Chunk)| {
+			let Name = format_ident!("Entries_Chunk_{}", Index);
+
+			let ChunkRows = Chunk.to_vec();
+
+			quote! {
+				fn #Name(Rows:&mut Vec<Common::Transport::Manifest::Entry::Entry>) {
+					#(Rows.push(#ChunkRows);)*
+				}
+			}
+		})
+		.collect();
+
+	let EntryChunkCalls:Vec<TokenStream> = (0..EntryChunkFunctions.len())
+		.map(|Index| {
+			let Name = format_ident!("Entries_Chunk_{}", Index);
+
+			quote! { #Name(&mut Rows); }
+		})
+		.collect();
+
+	let ChannelChunkFunctions:Vec<TokenStream> = Channels
+		.chunks(CHUNK_ROWS)
+		.enumerate()
+		.map(|(Index, Chunk)| {
+			let Name = format_ident!("Channels_Chunk_{}", Index);
+
+			let ChunkRows = Chunk.to_vec();
+
+			quote! {
+				fn #Name(Rows:&mut Vec<Common::Transport::Manifest::Entry::Channel>) {
+					#(Rows.push(#ChunkRows);)*
+				}
+			}
+		})
+		.collect();
+
+	let ChannelChunkCalls:Vec<TokenStream> = (0..ChannelChunkFunctions.len())
+		.map(|Index| {
+			let Name = format_ident!("Channels_Chunk_{}", Index);
+
+			quote! { #Name(&mut Rows); }
+		})
+		.collect();
+
 	Hosted::Code::Pretty::Fn(
 		quote! {
 			/// The number of generated manifest entries.
@@ -65,14 +125,22 @@ pub fn Fn(Model:&Project::Model::Struct) -> String {
 			/// Every classified source row, sorted by source then id.
 			pub const CLASSIFIED: &[Classified] = &[#(#Classified),*];
 
+			#(#EntryChunkFunctions)*
+
 			/// Every generated manifest entry, in declaration order.
 			pub fn Entries() -> Vec<Common::Transport::Manifest::Entry::Entry> {
-				vec![#(#Entries),*]
+				let mut Rows = Vec::with_capacity(#EntryCount);
+				#(#EntryChunkCalls)*
+				Rows
 			}
+
+			#(#ChannelChunkFunctions)*
 
 			/// Every generated manifest channel, in declaration order.
 			pub fn Channels() -> Vec<Common::Transport::Manifest::Entry::Channel> {
-				vec![#(#Channels),*]
+				let mut Rows = Vec::with_capacity(#ChannelCount);
+				#(#ChannelChunkCalls)*
+				Rows
 			}
 
 			/// The validated manifest catalog.
@@ -89,6 +157,6 @@ pub fn Fn(Model:&Project::Model::Struct) -> String {
 }
 
 use proc_macro2::TokenStream;
-use quote::quote;
+use quote::{format_ident, quote};
 
 use crate::Derive::Transport::Project;

@@ -104,6 +104,34 @@ pub(crate) fn Fn(
 
 	MaintainArgs.extend(BuildArgs.iter().cloned());
 
+	// The `Legacy` child runs the build command directly, so the resolved
+	// Cargo feature set must travel on the command line: Tauri reads
+	// `--features`, not the `CargoFeatures` environment variable. Mirror
+	// `Build::Transaction::Process`: forward only for `pnpm tauri build` and
+	// leave a caller-supplied `--features`/`-f` untouched.
+	if MaintainArgs.len() >= 5
+		&& MaintainArgs[0] == "Legacy"
+		&& MaintainArgs[1] == "--"
+		&& MaintainArgs[2] == "pnpm"
+		&& MaintainArgs[3] == "tauri"
+		&& MaintainArgs[4] == "build"
+	{
+		if let Some(Features) = EnvironmentVariables
+			.get("CargoFeatures")
+			.map(|Value| Value.trim())
+			.filter(|Value| !Value.is_empty())
+		{
+			if !MaintainArgs
+				.iter()
+				.any(|Item| Item == "--features" || Item == "-f")
+			{
+				MaintainArgs.push("--features".to_string());
+
+				MaintainArgs.push(Features.to_string());
+			}
+		}
+	}
+
 	// Tauri reads `tauri.conf.json` before `Build.rs` rewrites it. Pass the
 	// effective tier-dependent shape on the command line so the bundler and
 	// the build script cannot disagree about the asset layout.

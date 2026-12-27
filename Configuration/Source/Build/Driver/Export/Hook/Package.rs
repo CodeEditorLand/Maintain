@@ -5,7 +5,17 @@
 /// installer directory on Windows and Linux) otherwise - and refuse an absent
 /// artefact by path, a non-directory or empty artefact, and a configured
 /// distribution artefact that cannot be verified on this host.
+///
+/// A Tauri profile built with `--no-bundle` produces no installer directory:
+/// its portable artefact is the host `Mountain` executable (with the copied
+/// resource map beside it) in the Cargo target directory. That branch digests
+/// the executable, still refuses configured distribution settings, and never
+/// applies to a build that did not ask Tauri to skip bundling.
 pub(crate) fn Fn(Context:&Context) -> Result<Outcome, String> {
+	if Context.Profile != "web-browser" && No_Bundle(Context) {
+		return Portable(Context);
+	}
+
 	let Path = Bundle_Path(Context);
 
 	Verify_Distribution(Context, &Path)?;
@@ -39,6 +49,85 @@ pub(crate) fn Fn(Context:&Context) -> Result<Outcome, String> {
 		Digest,
 
 		Gate:String::from("bundle present"),
+
+		Receipt:String::new(),
+	})
+}
+
+/// Whether the build asked Tauri to skip installer bundling (`--no-bundle`).
+fn No_Bundle(Context:&Context) -> bool {
+	Context.BuildArgs.iter().any(|Each| Each == "--no-bundle")
+}
+
+/// The portable application binary a `--no-bundle` Tauri build leaves in the
+/// Cargo target directory, next to the copied resource map: `Mountain` with
+/// the host executable suffix. The workspace target is preferred; a standalone
+/// crate build writes under `Element/Mountain/Target`.
+fn Portable_Path(Context:&Context) -> PathBuf {
+	let Level = Tier(Context);
+
+	let Binary = format!("Mountain{}", std::env::consts::EXE_SUFFIX);
+
+	let Candidates:Vec<PathBuf> = [
+		Context.Root.join(format!("Target/{Level}/{Binary}")),
+		Context.Root.join(format!("Element/Mountain/Target/{Level}/{Binary}")),
+	]
+	.into_iter()
+	.collect();
+
+	match Candidates.iter().find(|Each| Each.is_file()) {
+		Some(Found) => Found.clone(),
+
+		None => {
+			Candidates
+				.first()
+				.cloned()
+				.unwrap_or_else(|| Context.Root.join("Target"))
+		},
+	}
+}
+
+/// Digest the portable application a `--no-bundle` Tauri build produced: the
+/// host `Mountain` executable next to its copied resource map, not an NSIS,
+/// MSI, `.app`, deb, rpm or AppImage installer the build was told to skip.
+/// Configured distribution settings are still refused because a portable
+/// build produces no installer to verify.
+fn Portable(Context:&Context) -> Result<Outcome, String> {
+	if Distribution_Configured(Context) {
+		return Err(String::from(
+			"--no-bundle: binary distribution settings are configured but a \
+			 portable build produces no installer to verify; rebuild without \
+			 --no-bundle",
+		));
+	}
+
+	let Path = Portable_Path(Context);
+
+	M!(Guard(
+		Path.exists(),
+		format!("portable app absent: {}", Path.display())
+	));
+
+	let Metadata = std::fs::metadata(&Path).map_err(|Cause| {
+		format!("portable app unreadable: {}: {Cause}", Path.display())
+	})?;
+
+	if !Metadata.is_file() {
+		return Err(format!("portable app is not a file: {}", Path.display()));
+	}
+
+	if Metadata.len() == 0 {
+		return Err(format!("portable app is empty: {}", Path.display()));
+	}
+
+	let Digest = Store::Runtime::Publish::Digest::Fn(&Path)?;
+
+	Ok(Outcome {
+		Command:String::from("Publish::Digest"),
+
+		Digest,
+
+		Gate:String::from("portable app present (--no-bundle)"),
 
 		Receipt:String::new(),
 	})

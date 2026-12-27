@@ -24,6 +24,11 @@
 //!   `M!(Guard(...))` returns `Err`).
 //! - Refuses a `package` artefact that is not a non-empty directory (mechanism:
 //!   `metadata`/`read_dir` before the digest).
+//! - A Tauri profile built with `--no-bundle` packages its portable artefact:
+//!   the host `Mountain` executable in the Cargo target directory (next to the
+//!   copied resource map) must be a non-empty file and is digested. Configured
+//!   distribution settings are still refused because no installer was produced;
+//!   a build without `--no-bundle` keeps requiring the host bundle directory.
 //! - Verifies the pre-existing distribution artefacts a configured
 //!   `Configuration::Binary::{Sign,Notarize,Updater}` asks for on `package` and
 //!   `verify`: the platform signature (`codesign --verify`, `signtool verify`
@@ -64,7 +69,8 @@
 //!   the structural minisign key-id check before writing the manifest; Tauri
 //!   verifies the signature at install time.
 //! - Does not inspect the produced artefact beyond path existence, the
-//!   non-empty-directory check, the distribution verification and the digest.
+//!   non-empty-directory or non-empty-executable check, the distribution
+//!   verification and the digest.
 //!
 //! Cohesive mechanism: `Context`, `Outcome`, `Handler`, `Handler_For` and
 //! `Run` share the hook table and fold that drive `Store::Workflow::Procedure`.
