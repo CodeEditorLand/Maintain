@@ -219,68 +219,23 @@ pub fn Fn(Argument:&Argument) -> Type<()> {
 	if crate::Run::Lifecycle::Process::Orchestrate::Setup::Tauri_Dev::Fn(
 		&Command,
 	) {
-		// Clear Tauri's additive resource copy destination before the dev child
-		// copies the current resource map into `Target/debug/Static`.
-		let Removed = crate::Build::Transaction::Mountain::Tauri::Clear_Resource_Destination::Fn(
-			&LandRoot,
-			true,
-		)
-		.map_err(Enum::InvalidConfig)?;
-
-		for Each in Removed {
-			println!(
-				"Cleared stale Tauri resource destination: {}",
-				Each.display()
-			);
-		}
-
-		// Tauri validates `frontendDist` (`Target/frontend`) before Cargo runs
-		// Mountain's build script, which skips configuration in dev mode; build
-		// the Sky pages and materialize the embedded frontend first, exactly as
-		// the build path does.
-		crate::Build::Driver::CLI::Environment::Prepare_Embedded_Frontend::Fn(
-			&LandRoot,
-			&EnvironmentVariables,
-			true,
-		)
-		.map_err(|Cause| {
-			Enum::InvalidConfig(format!("prepare embedded frontend: {Cause}"))
-		})?;
-
-		let Icons = crate::Build::Driver::CLI::Stage::Icon::Fn(
+		let Extra = crate::Build::Driver::CLI::Stage::Prepare_Tauri_Dev::Fn(
 			&LandRoot,
 			&EnvironmentVariables,
 		)
-		.map_err(|Cause| Enum::InvalidConfig(format!("icon: {Cause}")))?;
+		.map_err(|Cause| Enum::InvalidConfig(format!("{Cause}")))?;
 
-		let Override =
-			crate::Build::Driver::CLI::Stage::TauriConfigOverride::Fn(
-				&EnvironmentVariables,
-				Icons.as_ref(),
-			)
-			.map_err(Enum::InvalidConfig)?;
-
-		Command.push("--config".to_string());
-
-		Command.push(Override);
+		Command.extend(Extra);
 
 		// `pnpm tauri dev` reads `--features` from the command line, not the
 		// `CargoFeatures` environment variable the build paths publish: forward
-		// the resolved set exactly as `Stage::Execute` and
-		// `Build::Transaction::Process` do for `pnpm tauri build`, leaving a
-		// caller-supplied `--features`/`-f` untouched.
-		if let Some(Features) = EnvironmentVariables
-			.get("CargoFeatures")
-			.map(|Value| Value.trim())
-			.filter(|Value| !Value.is_empty())
-		{
-			if !Command.iter().any(|Item| Item == "--features" || Item == "-f")
-			{
-				Command.push("--features".to_string());
-
-				Command.push(Features.to_string());
-			}
-		}
+		// the resolved set through the one command policy shared with the build
+		// paths, leaving a caller-supplied `--features`/`-f` untouched.
+		crate::Build::Driver::CLI::Stage::Tauri_Command::Forward_Cargo_Features(
+			&mut Command,
+			"dev",
+			EnvironmentVariables.get("CargoFeatures").map(String::as_str),
+		);
 	}
 
 	// The child receives `HOT_RELOAD`, `WATCH` and `LIVE_RELOAD_PORT`; Maintain

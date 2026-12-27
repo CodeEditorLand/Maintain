@@ -141,6 +141,7 @@ pub fn Fn() -> Result<(), String> {
 
 	M!((Store::Interface::Host::Declaration::Entry::Write(
 		&TempStore,
+
 		&Store::Interface::Host::Declaration::Entry::Defaults(),
 	)) |> Context("seed default Host_Entry"))?;
 
@@ -189,13 +190,17 @@ pub fn Fn() -> Result<(), String> {
 	let Settled =
 		M!((Constructive::Emit::Settle::Settle_Expanded_Registries::Fn(
 		&mut Directives,
+
 		&TempStore,
+
 		Some(&TempDir),
 	)) |> Context("expanded registries"))
 		.and_then(|_| {
 			M!((Constructive::Emit::Settle::Settle_Registries::Fn(
 			&mut Directives,
+
 			&TempStore,
+
 			Some(&TempDir),
 		)) |> Context("settle registries"))
 		});

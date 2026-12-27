@@ -31,10 +31,8 @@ pub(crate) fn Fn(
 	// The command comes from the profile (`BuildCommands`) or the kind's
 	// fallback, never a literal in this orchestrator: a profile that names a
 	// non-Tauri command runs that command instead of `pnpm tauri build`.
-	let mut MaintainArgs = vec!["Legacy".to_string(), "--".to_string()];
-
-	MaintainArgs
-		.extend(BuildCommand.split_whitespace().map(|Each| Each.to_string()));
+	let mut CommandArgs:Vec<String> =
+		BuildCommand.split_whitespace().map(|Each| Each.to_string()).collect();
 
 	let IsTauri = BuildCommand.contains("tauri");
 
@@ -105,43 +103,26 @@ pub(crate) fn Fn(
 				_ => "deb",
 			};
 
-			MaintainArgs.push("--bundles".to_string());
+			CommandArgs.push("--bundles".to_string());
 
-			MaintainArgs.push(Bundle.to_string());
+			CommandArgs.push(Bundle.to_string());
 		},
 
 		false => {},
 	}
 
-	MaintainArgs.extend(BuildArgs.iter().cloned());
+	CommandArgs.extend(BuildArgs.iter().cloned());
 
 	// The `Legacy` child runs the build command directly, so the resolved
 	// Cargo feature set must travel on the command line: Tauri reads
-	// `--features`, not the `CargoFeatures` environment variable. Mirror
-	// `Build::Transaction::Process`: forward only for `pnpm tauri build` and
-	// leave a caller-supplied `--features`/`-f` untouched.
-	if MaintainArgs.len() >= 5
-		&& MaintainArgs[0] == "Legacy"
-		&& MaintainArgs[1] == "--"
-		&& MaintainArgs[2] == "pnpm"
-		&& MaintainArgs[3] == "tauri"
-		&& MaintainArgs[4] == "build"
-	{
-		if let Some(Features) = EnvironmentVariables
-			.get("CargoFeatures")
-			.map(|Value| Value.trim())
-			.filter(|Value| !Value.is_empty())
-		{
-			if !MaintainArgs
-				.iter()
-				.any(|Item| Item == "--features" || Item == "-f")
-			{
-				MaintainArgs.push("--features".to_string());
-
-				MaintainArgs.push(Features.to_string());
-			}
-		}
-	}
+	// `--features`, not the `CargoFeatures` environment variable. The shared
+	// policy forwards only for `pnpm tauri build` and leaves a caller-supplied
+	// `--features`/`-f` untouched.
+	crate::Build::Driver::CLI::Stage::Tauri_Command::Forward_Cargo_Features(
+		&mut CommandArgs,
+		"build",
+		EnvironmentVariables.get("CargoFeatures").map(String::as_str),
+	);
 
 	// Tauri reads `tauri.conf.json` before `Build.rs` rewrites it. Pass the
 	// effective tier-dependent shape on the command line so the bundler and
@@ -161,13 +142,20 @@ pub(crate) fn Fn(
 				TauriConfigOverride(&EnvironmentVariables, Icons.as_ref())
 					.map_err(|Cause| Enum::Refused(Cause))?;
 
-			MaintainArgs.push("--config".to_string());
+			CommandArgs.push("--config".to_string());
 
-			MaintainArgs.push(Override);
+			CommandArgs.push(Override);
 		},
 
 		false => {},
 	}
+
+	// The Maintain binary expects `Legacy -- <build command> [args...]`: the
+	// passthrough is a verb now, so the legacy path is named before the `--`
+	// rather than being the root parser's only reading.
+	let mut MaintainArgs = vec!["Legacy".to_string(), "--".to_string()];
+
+	MaintainArgs.extend(CommandArgs);
 
 	println!("Executing: {}", MaintainArgs.join(" "));
 
@@ -301,18 +289,11 @@ pub(crate) fn Fn(
 	// earlier build left there; clear that copy destination so a stale
 	// `Static/extensions` cannot shadow the tree this build just placed.
 	if IsTauri {
-		let Removed = crate::Build::Transaction::Mountain::Tauri::Clear_Resource_Destination::Fn(
+		crate::Build::Transaction::Mountain::Tauri::Clear_Resource_Destination::Report(
 			&SeamCwd,
 			IsDebug,
 		)
 		.map_err(Enum::Refused)?;
-
-		for Each in Removed {
-			println!(
-				"Cleared stale Tauri resource destination: {}",
-				Each.display()
-			);
-		}
 	}
 
 	let Code = Stream::Fn(

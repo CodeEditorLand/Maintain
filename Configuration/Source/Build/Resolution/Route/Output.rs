@@ -2,6 +2,8 @@
 
 pub mod Env_Pairs;
 
+pub mod Cargo_Features;
+
 pub mod Features;
 
 pub mod Summary;

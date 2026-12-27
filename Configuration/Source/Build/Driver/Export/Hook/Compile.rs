@@ -11,8 +11,11 @@ pub(crate) fn Fn(Context:&Context) -> Result<Outcome, String> {
 
 	let Code = M!((crate::Runtime::Command::Stream::Fn(
 		&Context.Rest,
+
 		&["Server"],
+
 		&Context.Root.join("Element/Rest"),
+
 		&Pairs,
 	)) |> Context("Rest server could not run"))?;
 

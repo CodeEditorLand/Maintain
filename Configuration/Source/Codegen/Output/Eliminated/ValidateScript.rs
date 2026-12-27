@@ -25,7 +25,9 @@ pub fn Fn(At:&Path, Text:&str) -> Result<(), String> {
 
 			M!((crate::Codegen::Engine::Table::ValidateAt::Fn(
 				"Generation::Effect::Write",
+
 				At,
+
 				Text,
 			)
 			.map(|_| ())) |> Text)

@@ -2,9 +2,7 @@
 
 /// Whether the resolved command starts Tauri's development runner.
 pub(crate) fn Fn(Command:&[String]) -> bool {
-	Command.first().map(String::as_str) == Some("pnpm")
-		&& Command.get(1).map(String::as_str) == Some("tauri")
-		&& Command.get(2).map(String::as_str) == Some("dev")
+	crate::Build::Driver::CLI::Stage::Tauri_Command::Is(Command, "dev")
 }
 
 use std::{collections::HashMap, process::Stdio};

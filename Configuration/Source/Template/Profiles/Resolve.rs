@@ -137,31 +137,33 @@ fn One(
 
 	// The base profile keeps its original route features. Its `-reactor`
 	// variation prepends the Reactor/Proactor umbrella so the alias, pairings
-	// manifest and environment carry one canonical feature order.
-	let mut Features:Vec<String> = Vec::new();
+	// manifest and environment carry one canonical feature order. The shared
+	// composer is the same one `Maintain Build` reads, so the generated matrix
+	// cannot drift from the build's resolved feature list.
+	let Features =
+		crate::Build::Resolution::Route::Output::Cargo_Features::Fn(
+			LandRoot,
+			&Row.Profile,
+			Some(Row.Preset.as_str()),
+			Reactor,
+			None,
+		)
+		.map_err(|Cause| format!("profile {}: {Cause}", Row.Profile))?;
 
 	if Reactor {
-		Features.push(String::from(Route_Features::Reactor_Umbrella));
-	}
+		let Joined = Features.join(",");
 
-	Features.extend(
-		Route_Features::Fn(LandRoot, Some(Row.Preset.as_str()))
-			.map_err(|Cause| format!("profile {}: {Cause}", Row.Profile))?
-			.into_iter()
-			.map(str::to_string),
-	);
+		let IconVariant = crate::Icon::Variant::Enum::Of_Features(&Joined)
+			.unwrap_or(crate::Icon::Variant::Enum::Default);
 
-	if Route_Features::DevLog(&Row.Profile) {
-		Features.push(String::from("DevLog"));
-	}
+		Environment.insert(String::from("CargoFeatures"), Joined);
 
-	if Reactor {
-		Environment.insert(String::from("CargoFeatures"), Features.join(","));
-
-		Environment.insert(
-			String::from("IconVariant"),
-			crate::Icon::Variant::Enum::Reactor.Key().to_string(),
-		);
+		if IconVariant != crate::Icon::Variant::Enum::Default {
+			Environment.insert(
+				String::from("IconVariant"),
+				IconVariant.Key().to_string(),
+			);
+		}
 	}
 
 	Ok(Resolved {

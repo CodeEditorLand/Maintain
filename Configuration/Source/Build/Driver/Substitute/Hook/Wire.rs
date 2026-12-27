@@ -18,13 +18,17 @@
 pub(crate) fn Fn(Context:&Context) -> Result<Outcome, String> {
 	let Channels = M!((crate::Build::Contract::Fact::Read::Fn(
 		&Context.Knowledge,
+
 		"channels",
+
 		Store::Contract::Channel::Read,
 	)) |> Context("wire refused: channels unreadable"))?;
 
 	let Services = M!((crate::Build::Contract::Fact::Read::Fn(
 		&Context.Knowledge,
+
 		"services",
+
 		Store::Contract::Service::Read,
 	)) |> Context("wire refused: services unreadable"))?;
 

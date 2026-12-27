@@ -11,3 +11,7 @@ pub mod Icon;
 pub mod Stage_Sidecar;
 
 pub mod TauriConfigOverride;
+
+pub mod Tauri_Command;
+
+pub mod Prepare_Tauri_Dev;

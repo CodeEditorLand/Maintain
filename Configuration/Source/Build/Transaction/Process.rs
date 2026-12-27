@@ -462,46 +462,20 @@ pub fn Fn(Argument:&Struct) -> Result<(), Enum> {
 
 	let mut CommandArguments:Vec<String> = Argument.Command.clone();
 
-	match CommandArguments.len() >= 3
-		&& CommandArguments[0] == "pnpm"
-		&& CommandArguments[1] == "tauri"
-		&& CommandArguments[2] == "build"
+	if let Some(Features) =
+		crate::Build::Driver::CLI::Stage::Tauri_Command::Forward_Cargo_Features(
+			&mut CommandArguments,
+			"build",
+			Argument.CargoFeatures.as_deref(),
+		)
 	{
-		true => {
-			match Argument
-				.CargoFeatures
-				.as_deref()
-				.filter(|Value| !Value.is_empty())
-			{
-				Some(Features) => {
-					match CommandArguments
-						.iter()
-						.any(|Item| Item == "--features" || Item == "-f")
-					{
-						true => {},
-
-						false => {
-							Report::Detail(
-								Word::Note,
-								&[&format!(
-									"Forwarding Cargo features to `tauri \
-									 build`: {}",
-									Features
-								)],
-							);
-
-							CommandArguments.push("--features".to_string());
-
-							CommandArguments.push(Features.to_string());
-						},
-					}
-				},
-
-				None => {},
-			}
-		},
-
-		false => {},
+		Report::Detail(
+			Word::Note,
+			&[&format!(
+				"Forwarding Cargo features to `tauri build`: {}",
+				Features
+			)],
+		);
 	}
 
 	let mut ShellCommand = if cfg!(target_os = "windows") {

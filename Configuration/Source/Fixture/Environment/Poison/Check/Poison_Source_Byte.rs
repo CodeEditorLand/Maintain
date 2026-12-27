@@ -19,6 +19,7 @@ pub fn Fn(StorePath:&Path, SourceRoot:&Path) -> Result<(), String> {
 	let Some(Row) = M!((Store::Contract::Channel::Read(StorePath)) |> Context("channels read"))?
 		.into_iter()
 		.find(|Each| Each.SourceSHA256.is_some() && !Each.Module.is_empty())
+
 	else {
 		return Ok(());
 	};

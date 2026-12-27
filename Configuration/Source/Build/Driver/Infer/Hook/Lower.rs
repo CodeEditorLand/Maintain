@@ -16,12 +16,17 @@ pub(crate) fn Fn(Context:&Context) -> Result<Outcome, String> {
 
 	M!((crate::Derive::Run::Entry::Fn::Fn(
 		&Context.Root,
+
 		"Dependency/Microsoft/Dependency/Editor/src/vs/editor/common/\
 	              core/position.ts",
 		Out,
+
 		Some(&Revision),
+
 		"Position",
+
 		&[],
+
 		false,
 	)) |> Context("derive Editor plan"))?;
 
@@ -29,9 +34,13 @@ pub(crate) fn Fn(Context:&Context) -> Result<Outcome, String> {
 
 	M!((Store::Build::Plan::Ingest(
 		&Context.Knowledge,
+
 		"Editor",
+
 		&File,
+
 		"working-tree",
+
 		"maintain:derive",
 	)) |> Context("ingest Editor plan"))?;
 

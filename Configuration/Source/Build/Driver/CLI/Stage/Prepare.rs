@@ -149,9 +149,13 @@ pub(crate) fn Fn(Environment:&HashMap<String, String>) -> Type<()> {
 /// program and the explicit test-build identity.
 fn Marker_Value(
 	Product:&str,
+
 	BundleMode:&str,
+
 	WindIPCDigest:&str,
+
 	RewriteDigest:&str,
+
 	TestIdentity:&str,
 ) -> String {
 	format!(

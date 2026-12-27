@@ -228,47 +228,19 @@ pub(crate) fn Fn(
 	.map_err(Enum::Refused)?;
 
 	// Publish the real Cargo feature set for this route/profile before the
-	// build child runs. The `-reactor` variation prepends ReactorBackend;
-	// caller-supplied CargoFeatures are merged after it without duplicates.
-	// The route gates remain real Cargo features and `DevLog` is selected for
-	// debug route profiles. `Build/Transaction/Process` forwards the final
-	// `CargoFeatures` list to `tauri build --features`.
-	let mut Cargo_Features:Vec<String> = match Reactor_Variant {
-		true => {
-			vec![String::from(
-			crate::Build::Resolution::Route::Output::Features::Reactor_Umbrella,
-		)]
-		},
-
-		false => Vec::new(),
-	};
-
-	if let Some(Each) = EnvironmentVariables.get("CargoFeatures") {
-		for Feature in
-			Each.split(',').map(str::trim).filter(|Each| !Each.is_empty())
-		{
-			if !Cargo_Features.iter().any(|Known| Known == Feature) {
-				Cargo_Features.push(Feature.to_string());
-			}
-		}
-	}
-
-	for Feature in crate::Build::Resolution::Route::Output::Features::Fn(
-		&LandRoot,
-		Route.as_ref().map(|Row| Row.Preset.as_str()),
-	)
-	.map_err(|Cause| Enum::Refused(format!("route features: {Cause}")))?
-	{
-		if !Cargo_Features.iter().any(|Each| Each.as_str() == Feature) {
-			Cargo_Features.push(Feature.to_string());
-		}
-	}
-
-	if crate::Build::Resolution::Route::Output::Features::DevLog(&Resolved)
-		&& !Cargo_Features.iter().any(|Each| Each == "DevLog")
-	{
-		Cargo_Features.push(String::from("DevLog"));
-	}
+	// build child runs. The shared composer owns the order: the `-reactor`
+	// variation prepends ReactorBackend, caller-supplied CargoFeatures follow
+	// without duplicates, then the route gates and `DevLog` for debug route
+	// profiles. The generated profile matrix reads the same composer.
+	let Cargo_Features =
+		crate::Build::Resolution::Route::Output::Cargo_Features::Fn(
+			&LandRoot,
+			&Resolved,
+			Route.as_ref().map(|Row| Row.Preset.as_str()),
+			Reactor_Variant,
+			EnvironmentVariables.get("CargoFeatures").map(String::as_str),
+		)
+		.map_err(|Cause| Enum::Refused(format!("route features: {Cause}")))?;
 
 	if !Cargo_Features.is_empty() {
 		EnvironmentVariables

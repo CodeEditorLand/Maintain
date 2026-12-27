@@ -45,3 +45,21 @@ pub(crate) fn Fn(
 
 	Ok(Removed)
 }
+
+/// Clear the stale resource destinations and report each removed directory.
+pub(crate) fn Report(
+	LandRoot:&std::path::Path,
+
+	Debug:bool,
+) -> Result<(), String> {
+
+	for Each in Fn(LandRoot, Debug)? {
+		println!(
+			"Cleared stale Tauri resource destination: {}",
+
+			Each.display()
+		);
+	}
+
+	Ok(())
+}

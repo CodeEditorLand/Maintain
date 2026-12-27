@@ -175,7 +175,9 @@ pub(crate) fn Read(Env:&BTreeMap<String, String>) -> Result<Contract, String> {
 /// release/production profile or `NODE_ENV=production`.
 pub(crate) fn Resolve(
 	Profile:&str,
+
 	Release:bool,
+
 	Env:&BTreeMap<String, String>,
 ) -> Result<Contract, String> {
 	let Axis = Read(Env)?;
@@ -216,7 +218,9 @@ pub(crate) fn Apply(Axis:&Contract, Environment:&mut HashMap<String, String>) {
 /// overriding it, then publish the normalized values into `Environment`.
 pub(crate) fn Publish(
 	Profile:&str,
+
 	Release:bool,
+
 	Environment:&mut HashMap<String, String>,
 ) -> Result<Contract, String> {
 	let Axis = Resolve(Profile, Release, &Effective(Environment))?;
@@ -237,7 +241,9 @@ pub(crate) fn Identity(
 /// mirroring `Build::Contract::Decision::Resolve`.
 fn Production(
 	Profile:&str,
+
 	Release:bool,
+
 	Env:&BTreeMap<String, String>,
 ) -> bool {
 	Release

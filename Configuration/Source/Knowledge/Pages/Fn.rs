@@ -239,8 +239,11 @@ pub fn Fn(LandRoot:&Path, Store:&Path, Variant:&str) -> Result<String, String> {
 
 	let Code = M!((crate::Runtime::Command::Stream::Fn(
 		"pnpm",
+
 		&["exec", "astro", "build", "--outDir", OutDir.as_str()],
+
 		&Sky,
+
 		&Environment,
 	)) |> Context("Sky build could not run"))?;
 

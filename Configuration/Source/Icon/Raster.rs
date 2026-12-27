@@ -21,7 +21,9 @@ pub fn Tree(SVG:&str) -> Result<usvg::Tree, String> {
 
 	let Tree = M!((usvg::Tree::from_data(
 		SVG.as_bytes(),
+
 		&usvg::Options::default(),
+
 		&Resolvers,
 	)) |> Context("icon SVG parse"))?;
 
@@ -87,13 +89,18 @@ pub fn PNG(Image:&RgbaImage) -> Result<Vec<u8>, String> {
 
 	M!((PngEncoder::new_with_quality(
 		&mut Bytes,
+
 		CompressionType::Best,
+
 		FilterType::Adaptive,
 	)
 	.write_image(
 		Image.as_raw(),
+
 		Image.width(),
+
 		Image.height(),
+
 		ExtendedColorType::Rgba8,
 	)) |> Context("icon PNG encode"))?;
 
@@ -110,15 +117,21 @@ pub fn Ico(Tree:&usvg::Tree) -> Result<Vec<u8>, String> {
 		if Size == 256 {
 			Frames.push(M!((IcoFrame::with_encoded(
 					PNG(&Raster)?,
+
 					Size,
+
 					Size,
+
 					ExtendedColorType::Rgba8,
 				)) |> Context("icon ICO frame"))?);
 		} else {
 			Frames.push(M!((IcoFrame::as_png(
 					Raster.as_raw(),
+
 					Size,
+
 					Size,
+
 					ExtendedColorType::Rgba8,
 				)) |> Context("icon ICO frame"))?);
 		}
@@ -153,6 +166,7 @@ pub fn Icns(Tree:&usvg::Tree) -> Result<Vec<u8>, String> {
 		Family
 			.add_icon_with_type(
 				&M!((icns::Image::read_png(&PNG(&Image(Tree, *Size)?)?[..])) |> Context("icon ICNS image"))?,
+
 				icns::IconType::from_ostype(
 					M!((Ostype
 						.parse()) |> Context("icon ICNS type"))?,
