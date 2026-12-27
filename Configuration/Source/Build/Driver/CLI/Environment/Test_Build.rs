@@ -271,7 +271,7 @@ fn Validate_Root(Root:&str) -> Result<(), String> {
 
 /// Normalize an explicit harness path for identity and publication.
 fn Normalize_Harness(Raw:&str) -> String {
-	let Normalized = Raw.trim().replace('\\', "/");
+	let Normalized = Hosted::Path::Slash::Fn(Raw.trim());
 
 	let Trimmed = Normalized.trim_end_matches('/');
 
@@ -293,9 +293,11 @@ fn Default_Harness_Path() -> String {
 		.join(DEFAULT_HARNESS_REL);
 
 	match dunce::canonicalize(&Candidate) {
-		Ok(Canonical) => Canonical.to_string_lossy().replace('\\', "/"),
+		Ok(Canonical) => {
+			Hosted::Path::Slash::Fn(&Canonical.to_string_lossy())
+		},
 
-		Err(_) => Candidate.to_string_lossy().replace('\\', "/"),
+		Err(_) => Hosted::Path::Slash::Fn(&Candidate.to_string_lossy()),
 	}
 }
 

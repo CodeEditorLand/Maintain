@@ -86,7 +86,11 @@ pub(crate) fn Fn(
 			let Header =
 				Store::Build::Emit::Header_Asset::Fn(EditorModel_Header_Text);
 
-			Out("EditorModel.rs", &format!("{Header}{Model}\n"))
+			let mut Rendered = Hosted::Text::Builder::Struct::New();
+
+			Rendered.Text(&Header).Text(&Model).Line("");
+
+			Out("EditorModel.rs", &Rendered.Finish())
 				.map_err(|Each| Each.to_string())?;
 
 			Ok((0, true))

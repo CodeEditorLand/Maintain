@@ -22,11 +22,11 @@
 /// Returns `Enum::Manifest` when the authored `Declare` does not parse or the
 /// rendered module does not parse.
 pub fn Fn(Manifest:&Manifest) -> Type<String> {
-	let mut Head = Manifest.Header.clone();
+	let mut Head = Hosted::Text::Builder::Struct::New();
 
-	Head.push_str("\n\n");
+	Head.Text(&Manifest.Header).Text("\n\n");
 
-	let mut Sections:Vec<Section> = vec![Section::Text(Head)];
+	let mut Sections:Vec<Section> = vec![Section::Text(Head.Finish())];
 
 	for Row in &Manifest.Interfaces {
 		let Members:Vec<String> = Row

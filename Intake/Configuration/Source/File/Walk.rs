@@ -73,7 +73,7 @@ pub(crate) fn Fn(
 			};
 
 			let Name = match Name.to_str() {
-				Some(It) => It.replace('\\', "/"),
+				Some(It) => Hosted::Path::Slash::Fn(It),
 
 				None => {
 					return Err(format!(

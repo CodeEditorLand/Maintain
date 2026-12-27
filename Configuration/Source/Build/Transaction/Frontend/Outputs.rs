@@ -59,7 +59,7 @@ fn Walk(
 			continue;
 		};
 
-		let Rel = Rel.to_string_lossy().replace('\\', "/");
+		let Rel = Hosted::Path::Slash::Fn(&Rel.to_string_lossy());
 
 		if Meta.is_dir() {
 			Out.push((Rel.clone(), format!("d\0{Rel}")));

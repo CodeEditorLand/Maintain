@@ -45,7 +45,7 @@ pub(super) fn Fn(
 		super::PathAttr::Fn(Module).unwrap_or_else(|| format!("{Name}.rs"));
 
 	let Relative =
-		Directory.join(&Relative).to_string_lossy().replace('\\', "/");
+		Hosted::Path::Slash::Fn(&Directory.join(&Relative).to_string_lossy());
 
 	let Parsed = super::ParseModule::Fn(LandRoot, &Relative)?;
 

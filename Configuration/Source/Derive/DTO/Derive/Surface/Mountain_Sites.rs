@@ -48,7 +48,7 @@ pub fn Fn(LandRoot:&Path) -> Vec<(String, String)> {
 		let Relative = Entry
 			.path()
 			.strip_prefix(LandRoot)
-			.map(|Each| Each.to_string_lossy().replace('\\', "/"))
+			.map(|Each| Hosted::Path::Slash::Fn(&Each.to_string_lossy()))
 			.unwrap_or_default();
 
 		let Ok(Text) = std::fs::read_to_string(Entry.path()) else {

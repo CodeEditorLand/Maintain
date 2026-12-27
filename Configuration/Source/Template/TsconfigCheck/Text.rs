@@ -6,6 +6,11 @@
 ///
 /// Returns an error when the substituted JSON does not parse.
 pub fn Fn(Name:&str, Model:&Model) -> Result<String, String> {
+	let Quote = |Value:&str| {
+		serde_json::to_string(Value)
+			.map_err(|Cause| format!("TsconfigCheck/{Name}: {Cause}"))
+	};
+
 	let Declaration = match Model.Declaration {
 		Some(Value) => {
 			format!(
@@ -24,15 +29,21 @@ pub fn Fn(Name:&str, Model:&Model) -> Result<String, String> {
 
 	let TypeBlock = match (Model.Types, Model.TypeRoots) {
 		(Some(Types), _) => {
-			let Values:Vec<String> =
-				Types.iter().map(|Each| format!("\"{Each}\"")).collect();
+			let mut Values:Vec<String> = Vec::new();
+
+			for Each in Types {
+				Values.push(Quote(*Each)?);
+			}
 
 			format!(",\n\t\t\"types\": [{}]", Values.join(", "))
 		},
 
 		(None, Some(Roots)) => {
-			let Values:Vec<String> =
-				Roots.iter().map(|Each| format!("\t\t\t\"{Each}\"")).collect();
+			let mut Values:Vec<String> = Vec::new();
+
+			for Each in Roots {
+				Values.push(format!("\t\t\t{}", Quote(*Each)?));
+			}
 
 			format!(",\n\t\t\"typeRoots\": [\n{}\n\t\t]", Values.join(",\n"))
 		},
@@ -40,13 +51,16 @@ pub fn Fn(Name:&str, Model:&Model) -> Result<String, String> {
 		(None, None) => String::new(),
 	};
 
-	let Include:Vec<String> =
-		Model.Include.iter().map(|Each| format!("\"{Each}\"")).collect();
+	let mut Include:Vec<String> = Vec::new();
+
+	for Each in Model.Include {
+		Include.push(Quote(*Each)?);
+	}
 
 	let Rendered = Source
 		.replace("{{DeclarationBlock}}", &Declaration)
 		.replace("{{EmitDeclarationOnlyBlock}}", &EmitDeclarationOnly)
-		.replace("{{RootDir}}", Model.RootDir)
+		.replace("\"{{RootDir}}\"", &Quote(Model.RootDir)?)
 		.replace("{{TypeBlock}}", &TypeBlock)
 		.replace("{{Include}}", &format!("[{}]", Include.join(", ")));
 

@@ -32,11 +32,9 @@ pub(in crate::Verify) fn Fn(
 		if Path.is_dir() {
 			Fn(Base, &Path, Into)?;
 		} else {
-			let Relative = Path
-				.strip_prefix(Base)
-				.unwrap_or(&Path)
-				.to_string_lossy()
-				.replace('\\', "/");
+			let Relative = Hosted::Path::Slash::Fn(
+				&Path.strip_prefix(Base).unwrap_or(&Path).to_string_lossy(),
+			);
 
 			Into.insert(Relative, Path);
 		}

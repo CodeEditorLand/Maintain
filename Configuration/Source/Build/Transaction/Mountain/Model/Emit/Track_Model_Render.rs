@@ -8,7 +8,11 @@ pub(crate) fn Fn(
 ) -> String {
 	let Header = Store::Build::Emit::Header_Asset::Fn(TrackModel_Header_Text);
 
-	format!("{Header}{}\n", Model.Text)
+	let mut Out = Hosted::Text::Builder::Struct::New();
+
+	Out.Text(&Header).Text(&Model.Text).Line("");
+
+	Out.Finish()
 }
 
 use std::path::{Path, PathBuf};

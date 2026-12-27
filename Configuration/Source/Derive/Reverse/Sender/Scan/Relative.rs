@@ -19,7 +19,7 @@ pub(crate) fn Fn(Root:&Path, File:&Path) -> String {
 				.join("/")
 		},
 
-		Err(_) => File.to_string_lossy().replace('\\', "/"),
+		Err(_) => Hosted::Path::Slash::Fn(&File.to_string_lossy()),
 	}
 }
 

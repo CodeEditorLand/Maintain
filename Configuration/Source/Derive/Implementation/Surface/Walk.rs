@@ -43,7 +43,7 @@ pub(crate) fn Fn(
 			.strip_prefix(Base)
 			.map_err(|Why| format!("implementation: {}", Why))?;
 
-		let Mut = Relative.to_string_lossy().replace('\\', "/");
+		let Mut = Hosted::Path::Slash::Fn(&Relative.to_string_lossy());
 
 		let Stem = Mut.strip_suffix(".rs").unwrap_or(Mut.as_str());
 

@@ -63,7 +63,7 @@ fn Collect(Root:&std::path::Path, Dir:&std::path::Path, Out:&mut Vec<String>) {
 		if Is_Dir {
 			Collect(Root, &Path, Out);
 		} else if let Ok(Rel) = Path.strip_prefix(Root) {
-			Out.push(Rel.to_string_lossy().replace('\\', "/"));
+			Out.push(Hosted::Path::Slash::Fn(&Rel.to_string_lossy()));
 		}
 	}
 }

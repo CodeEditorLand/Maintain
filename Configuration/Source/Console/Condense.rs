@@ -81,7 +81,7 @@ pub fn Fn(Store:&Path, Element:&str, Predicate:&str) -> Result<(), String> {
 
 	for (Key, Was) in &Changed {
 		let Relative = match Key.strip_prefix(&Root) {
-			Ok(Each) => Each.to_string_lossy().replace('\\', "/"),
+			Ok(Each) => Hosted::Path::Slash::Fn(&Each.to_string_lossy()),
 
 			Err(_) => continue,
 		};

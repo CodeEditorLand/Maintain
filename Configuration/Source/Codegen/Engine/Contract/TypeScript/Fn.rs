@@ -27,17 +27,13 @@ pub fn Fn(Record:&Operation) -> Result<String, Vec<String>> {
 
 	let Wire = format!("{}:{Method}", super::WirePrefix::Const);
 
-	let mut Head = String::new();
+	let mut Head = Hosted::Text::Builder::Struct::New();
 
-	Head.push_str("// Source: ");
-
-	Head.push_str(&Record.Identity);
-
-	Head.push_str("\n\n");
+	Head.Text("// Source: ").Text(&Record.Identity).Text("\n\n");
 
 	Syntactic::TypeScript::Machine::Entry::Module::Fn(&Module {
 		Sections:vec![
-			Section::Text(Head),
+			Section::Text(Head.Finish()),
 			Section::Declaration(Patch {
 				Name:"LocalFileSystemChannel".to_string(),
 				Value:Value::AsConst(Box::new(Value::String(

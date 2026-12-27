@@ -69,17 +69,15 @@ pub fn Fn(Element:&str) -> Type<String> {
 		}));
 	}
 
-	let mut Between = String::new();
+	let mut Between = Hosted::Text::Builder::Struct::New();
 
-	Between.push(';');
+	Between
+		.Text(";")
+		.Text("\n\n")
+		.Text(super::Constants::ResolutionMarker::Const)
+		.Text(Middle);
 
-	Between.push_str("\n\n");
-
-	Between.push_str(super::Constants::ResolutionMarker::Const);
-
-	Between.push_str(Middle);
-
-	Sections.push(Section::Text(Between));
+	Sections.push(Section::Text(Between.Finish()));
 
 	Sections.push(Section::Declaration(Patch {
 		Name:"Tier".to_string(),

@@ -22,32 +22,22 @@ pub fn Render(
 		return Err(String::from("icon SVG: root element must be <svg>"));
 	}
 
-	let mut Out = String::new();
-
-	Render_Node(Root, Variant, &mut Out)?;
-
-	Ok(Out)
+	Render_Node(Root, Variant)
 }
 
 fn Render_Node(
 	Node:roxmltree::Node<'_, '_>,
 
 	Variant:crate::Icon::Variant::Enum,
-
-	Out:&mut String,
-) -> Result<(), String> {
+) -> Result<String, String> {
 	if let Some(When) = Node.attribute("data-icon-when") {
 		if !When_Matches(When, Variant) {
-			return Ok(());
+			return Ok(String::new());
 		}
 	}
 
 	match Node.node_type() {
 		roxmltree::NodeType::Element => {
-			Out.push('<');
-
-			Out.push_str(Node.tag_name().name());
-
 			let Role = Node.attribute("data-icon-role");
 
 			let Accent = Role == Some("accent");
@@ -61,6 +51,9 @@ fn Render_Node(
 			let mut Has_Opacity = false;
 
 			let mut Has_Stroke = false;
+
+			let mut Attributes:Vec<Hosted::HTML::Attribute::Struct> =
+				Vec::new();
 
 			for Attribute in Node.attributes() {
 				let Name = Attribute.name();
@@ -89,82 +82,58 @@ fn Render_Node(
 					Has_Opacity = true;
 				}
 
-				Out.push(' ');
-
-				Out.push_str(Name);
-
-				Out.push_str("=\"");
-
-				Out.push_str(&Escape_Attribute(&Value));
-
-				Out.push('"');
+				Attributes.push(Hosted::HTML::Attr::Fn(Name, &Value));
 			}
 
 			if Accent && !Has_Fill {
-				Out.push_str(" fill=\"");
-
-				Out.push_str(Variant.Accent());
-
-				Out.push('"');
+				Attributes
+					.push(Hosted::HTML::Attr::Fn("fill", Variant.Accent()));
 			}
 
 			if Accent_Stroke && !Has_Stroke {
-				Out.push_str(" stroke=\"");
-
-				Out.push_str(Variant.Accent());
-
-				Out.push('"');
+				Attributes
+					.push(Hosted::HTML::Attr::Fn("stroke", Variant.Accent()));
 			}
 
 			if Mark && !Has_Fill {
-				Out.push_str(" fill=\"");
-
-				Out.push_str(Variant.Mark_Fill());
-
-				Out.push('"');
+				Attributes
+					.push(Hosted::HTML::Attr::Fn("fill", Variant.Mark_Fill()));
 			}
 
 			if Mark && !Has_Opacity {
-				Out.push_str(" fill-opacity=\"");
-
-				Out.push_str(Variant.Mark_Opacity());
-
-				Out.push('"');
+				Attributes.push(Hosted::HTML::Attr::Fn(
+					"fill-opacity",
+					Variant.Mark_Opacity(),
+				));
 			}
 
-			if Node.children().next().is_none() {
-				Out.push_str("/>");
-			} else {
-				Out.push('>');
+			let mut Children:Vec<String> = Vec::new();
 
-				for Child in Node.children() {
-					Render_Node(Child, Variant, Out)?;
-				}
-
-				Out.push_str("</");
-
-				Out.push_str(Node.tag_name().name());
-
-				Out.push('>');
+			for Child in Node.children() {
+				Children.push(Render_Node(Child, Variant)?);
 			}
+
+			Ok(Hosted::HTML::Tag::Fn(
+				Node.tag_name().name(),
+				&Attributes,
+				&Hosted::HTML::Fragment::Fn(&Children),
+			))
 		},
 
 		roxmltree::NodeType::Text => {
-			Out.push_str(&Escape_Text(Node.text().unwrap_or("")));
+			Ok(Hosted::HTML::Text::Fn(Node.text().unwrap_or("")))
 		},
 
 		roxmltree::NodeType::Comment => {
-			Out.push_str("<!--");
+			let mut Out = Hosted::Text::Builder::Struct::New();
 
-			Out.push_str(Node.text().unwrap_or(""));
+			Out.Text("<!--").Text(Node.text().unwrap_or("")).Text("-->");
 
-			Out.push_str("-->");
+			Ok(Out.Finish())
 		},
 
-		_ => {},
+		_ => Ok(String::new()),
 	}
-
-	Ok(())
 }
 
 fn When_Matches(When:&str, Variant:crate::Icon::Variant::Enum) -> bool {
@@ -189,16 +158,4 @@ fn When_Matches(When:&str, Variant:crate::Icon::Variant::Enum) -> bool {
 	}
 
 	false
-}
-
-fn Escape_Text(Value:&str) -> String {
-	Value.replace('&', "&amp;").replace('<', "&lt;").replace('>', "&gt;")
-}
-
-fn Escape_Attribute(Value:&str) -> String {
-	Value
-		.replace('&', "&amp;")
-		.replace('"', "&quot;")
-		.replace('<', "&lt;")
-		.replace('>', "&gt;")
 }

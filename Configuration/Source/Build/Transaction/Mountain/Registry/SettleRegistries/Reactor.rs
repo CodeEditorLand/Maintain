@@ -653,7 +653,7 @@ fn Collect_Sources(Root:&Path, Dir:&Path, Out:&mut Vec<String>) {
 			Collect_Sources(Root, &Path, Out);
 		} else if Name.ends_with(".rs") {
 			if let Ok(Rel) = Path.strip_prefix(Root) {
-				Out.push(Rel.to_string_lossy().replace('\\', "/"));
+				Out.push(Hosted::Path::Slash::Fn(&Rel.to_string_lossy()));
 			}
 		}
 	}

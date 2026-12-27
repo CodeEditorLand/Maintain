@@ -335,7 +335,7 @@ fn Collect<F:Fn(&str) -> bool>(
 
 			Collect(Root, &Path, Excluded, Out);
 		} else if let Ok(Rel) = Path.strip_prefix(Root) {
-			Out.push(Rel.to_string_lossy().replace('\\', "/"));
+			Out.push(Hosted::Path::Slash::Fn(&Rel.to_string_lossy()));
 		}
 	}
 }
