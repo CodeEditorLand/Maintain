@@ -240,12 +240,11 @@ fn Production(
 	Release:bool,
 	Env:&BTreeMap<String, String>,
 ) -> bool {
-	let Lower = Profile.to_ascii_lowercase();
-
 	Release
-		|| Lower.starts_with("production")
-		|| Lower.starts_with("release")
-		|| Env.get("NODE_ENV").is_some_and(|Value| Value == "production")
+		|| crate::Configuration::Profile::Kind::Is_Release(
+			Profile,
+			Env.get("NODE_ENV").map(String::as_str),
+		)
 }
 
 /// Refuses a root that is not a relative `vs/...` directory containing a test

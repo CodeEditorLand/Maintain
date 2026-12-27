@@ -224,8 +224,7 @@ impl Trace {
 			"total"
 		);
 
-		let _ =
-			std::io::Write::write_all(&mut std::io::stderr(), Text.as_bytes());
+		Hosted::BestEffort_Stderr!("{}", Text);
 	}
 }
 

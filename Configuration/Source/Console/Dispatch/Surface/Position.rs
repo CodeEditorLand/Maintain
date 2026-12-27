@@ -89,7 +89,7 @@ pub(crate) fn Fn(
 		"  routes {} routed {} compiled capabilities {}",
 		Routes,
 		Routed,
-		Capabilities.iter().filter(|Each| Each.Compiled).count()
+		M!(Counted(Capabilities, |Each| Each.Compiled))
 	);
 
 	Ok(())

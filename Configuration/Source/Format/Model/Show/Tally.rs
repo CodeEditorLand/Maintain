@@ -11,7 +11,7 @@
 
 /// How many targets one pass has.
 pub fn Fn(Targets:&[Target::Struct], Pass:Kind::Enum) -> usize {
-	Targets.iter().filter(|Each| Each.Kind == Pass).count()
+	M!(Counted(Targets, |Each| Each.Kind == Pass))
 }
 
 use crate::Format::{Kind, Model::Report, Target};

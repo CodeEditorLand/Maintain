@@ -38,7 +38,9 @@ pub(crate) fn Fn(Knowledge:&std::path::Path) -> Result<(), String> {
 		Ok(()) => Ok(()),
 
 		Err(Cause) if Locked(&Cause) => {
-			eprintln!("note: derived refresh skipped, store locked: {Cause}");
+			Hosted::BestEffort_Stderr!(
+				"note: derived refresh skipped, store locked: {Cause}"
+			);
 
 			Ok(())
 		},

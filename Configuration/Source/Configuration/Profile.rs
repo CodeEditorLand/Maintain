@@ -6,8 +6,8 @@
 //!   `Features`, all optional.
 //! - `MUST` pin the serde keys to the shipped spellings `description`,
 //!   `workbench`, `env` and `features` (mechanism: `#[serde(rename = "...")]`).
-//! - Declares the profile relations `All`, `CLI`, `Environment`, `Feature` and
-//!   `Get`.
+//! - Declares the profile relations `All`, `CLI`, `Environment`, `Feature`,
+//!   `Get` and `Kind` (profile-name classification).
 //!
 //! ## Limits
 //!
@@ -26,6 +26,8 @@ pub mod Environment;
 pub mod Feature;
 
 pub mod Get;
+
+pub mod Kind;
 
 /// One build or run profile.
 #[derive(Debug, Deserialize, Clone)]

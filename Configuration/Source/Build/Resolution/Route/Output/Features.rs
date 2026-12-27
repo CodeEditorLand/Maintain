@@ -64,7 +64,7 @@ pub fn Fn(LandRoot:&Path, Preset_Name:Option<&str>) -> Type<Vec<&'static str>> {
 
 /// Whether a route profile name selects the `DevLog` Cargo feature.
 pub fn DevLog(Profile:&str) -> bool {
-	Profile.to_ascii_lowercase().starts_with("debug")
+	crate::Configuration::Profile::Kind::Is_Debug(Profile)
 }
 
 /// Whether a real route Cargo feature is active for the running build script.

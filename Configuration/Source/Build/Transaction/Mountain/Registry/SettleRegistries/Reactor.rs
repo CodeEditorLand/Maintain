@@ -266,7 +266,9 @@ pub(crate) fn Enabled() -> bool {
 /// Print one cache decision to stderr when the reactor build is enabled.
 fn Trace(Stage:&str, What:&str) {
 	if Enabled() {
-		eprintln!("[land-reactor-build] registry-cache {Stage}: {What}");
+		Hosted::BestEffort_Stderr!(
+			"[land-reactor-build] registry-cache {Stage}: {What}"
+		);
 	}
 }
 

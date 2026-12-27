@@ -33,7 +33,7 @@ fn Enabled() -> bool {
 /// Print one bundle-cache decision when tracing is on.
 fn Trace(What:&str) {
 	if Enabled() {
-		eprintln!("[land-reactor-build] bundle-cache {What}");
+		Hosted::BestEffort_Stderr!("[land-reactor-build] bundle-cache {What}");
 	}
 }
 

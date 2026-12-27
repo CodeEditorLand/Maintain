@@ -34,7 +34,9 @@ fn Enabled() -> bool {
 /// Print one frontend-cache decision when tracing is on.
 fn Trace(What:&str) {
 	if Enabled() {
-		eprintln!("[land-reactor-build] frontend-cache {What}");
+		Hosted::BestEffort_Stderr!(
+			"[land-reactor-build] frontend-cache {What}"
+		);
 	}
 }
 

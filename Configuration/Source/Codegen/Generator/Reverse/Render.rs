@@ -30,13 +30,11 @@
 /// Returns `Enum::Manifest` when the skeleton does not parse, a patch collides,
 /// a declaration has no initialiser or the rendered TypeScript does not parse.
 pub fn Fn(Rows:&[Route]) -> Type<String> {
-	let Notification =
-		Rows.iter().filter(|Each| Each.Kind == "Notification").count();
+	let Notification = M!(Counted(Rows, |Each| Each.Kind == "Notification"));
 
-	let Request = Rows.iter().filter(|Each| Each.Kind == "Request").count();
+	let Request = M!(Counted(Rows, |Each| Each.Kind == "Request"));
 
-	let mut Keys:Vec<&str> =
-		Rows.iter().map(|Each| Each.Key.as_str()).collect();
+	let mut Keys:Vec<&str> = M!(Mapped(Rows, |Each| Each.Key.as_str()));
 
 	Keys.sort_unstable();
 

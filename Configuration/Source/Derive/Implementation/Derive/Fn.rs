@@ -726,25 +726,23 @@ pub fn Fn(LandRoot:&Path, InFlight:&[Flight]) -> Result<Ledger, String> {
 			.unwrap_or(0)
 	};
 
-	let ReverseArtifacts = Summary
-		.get("reverse")
-		.and_then(|Each| Each.get("artifacts"))
-		.and_then(|Each| Each.as_array())
-		.map(|Each| Each.len())
-		.unwrap_or(0);
+	let ReverseArtifacts = M!(Summary
+		|> Key("reverse")
+		|> Child("artifacts")
+		|> Listed
+		|> Map(|Each| Each.len())
+		|> Or(0));
 
 	let Generation = JSONValue(LandRoot, GenerationRegistry)?;
 
-	let GenerationGenerators =
-		Generation.get("Generators").and_then(|Each| Each.as_array());
+	let GenerationGenerators = M!(Generation |> Key("Generators") |> Listed);
 
 	let GenerationCount = |Status:&str| -> usize {
 		GenerationGenerators
 			.map(|Each| {
 				Each.iter()
 					.filter(|Row| {
-						Row.get("Status").and_then(|Each| Each.as_str())
-							== Some(Status)
+						M!(Row |> Key("Status") |> Texted) == Some(Status)
 					})
 					.count()
 			})
@@ -755,22 +753,20 @@ pub fn Fn(LandRoot:&Path, InFlight:&[Flight]) -> Result<Ledger, String> {
 		.map(|Each| {
 			Each.iter()
 				.filter(|Row| {
-					Row.get("Renderer").and_then(|Each| Each.as_str())
-						== Some("tsrs")
+					M!(Row |> Key("Renderer") |> Texted) == Some("tsrs")
 				})
 				.count()
 		})
 		.unwrap_or(0);
 
 	let GenerationRows =
-		GenerationGenerators.map(|Each| Each.len()).unwrap_or(0);
+		M!(GenerationGenerators |> Map(|Each| Each.len()) |> Or(0));
 
 	let GenerationOutputs:usize = GenerationGenerators
 		.map(|Each| {
 			Each.iter()
 				.map(|Row| {
-					Row.get("Outputs")
-						.and_then(|Each| Each.as_array())
+					M!(Row |> Key("Outputs") |> Listed)
 						.map(|Each| Each.len())
 						.unwrap_or(0)
 				})
@@ -778,37 +774,34 @@ pub fn Fn(LandRoot:&Path, InFlight:&[Flight]) -> Result<Ledger, String> {
 		})
 		.unwrap_or(0);
 
-	let GenerationOwners = Generation
-		.get("Owners")
-		.and_then(|Each| Each.as_array())
-		.map(|Each| Each.len())
-		.unwrap_or(0);
+	let GenerationOwners = M!(Generation
+		|> Key("Owners")
+		|> Listed
+		|> Map(|Each| Each.len())
+		|> Or(0));
 
 	let Exchange = JSONValue(LandRoot, ExchangeGeneration)?;
 
 	let ExchangeCount = |Key:&str| -> usize {
-		Exchange
-			.get("counts")
-			.and_then(|Each| Each.get(Key))
-			.and_then(|Each| Each.as_u64())
-			.map(|Each| Each as usize)
-			.unwrap_or(0)
+		M!(Exchange
+			|> Key("counts")
+			|> Child(Key)
+			|> Numbered
+			|> Map(|Each| Each as usize)
+			|> Or(0))
 	};
 
 	let CommonDTOValue = JSONValue(LandRoot, CommonDTO)?;
 
-	let DTOFamilies =
-		CommonDTOValue.get("Families").and_then(|Each| Each.as_array());
+	let DTOFamilies = M!(CommonDTOValue |> Key("Families") |> Listed);
 
-	let DTOFamilyCount = DTOFamilies.map(|Each| Each.len()).unwrap_or(0);
+	let DTOFamilyCount = M!(DTOFamilies |> Map(|Each| Each.len()) |> Or(0));
 
 	let DTONames:usize = DTOFamilies
 		.map(|Each| {
 			Each.iter()
 				.map(|Family| {
-					Family
-						.get("Structs")
-						.and_then(|Each| Each.as_array())
+					M!(Family |> Key("Structs") |> Listed)
 						.map(|Each| Each.len())
 						.unwrap_or(0)
 				})

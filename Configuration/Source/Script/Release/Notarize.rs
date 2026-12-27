@@ -284,17 +284,12 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> Type<()> {
 				))
 			})?;
 
-		let Status =
-			Value.get("status").and_then(|Each| Each.as_str()).unwrap_or("");
+		let Status = M!(Texted(Value, "status", ""));
 
 		if Status != "Accepted" {
-			let ID =
-				Value.get("id").and_then(|Each| Each.as_str()).unwrap_or("?");
+			let ID = M!(Texted(Value, "id", "?"));
 
-			let Message = Value
-				.get("message")
-				.and_then(|Each| Each.as_str())
-				.unwrap_or("");
+			let Message = M!(Texted(Value, "message", ""));
 
 			return Err(Enum::Refused(format!(
 				"notarytool did not accept the bundle: status `{Status}` id \
@@ -302,7 +297,7 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> Type<()> {
 			)));
 		}
 
-		let ID = Value.get("id").and_then(|Each| Each.as_str()).unwrap_or("?");
+		let ID = M!(Texted(Value, "id", "?"));
 
 		println!("notarize\taccepted\t{ID}");
 	}

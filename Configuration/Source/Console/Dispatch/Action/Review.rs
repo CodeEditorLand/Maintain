@@ -26,7 +26,7 @@ pub(crate) fn Fn(
 	println!(
 		"review: {} proposed, {} admitted candidate(s)",
 		Proposed.len(),
-		Candidates.iter().filter(|Each| Each.Status == "Admitted").count()
+		M!(Counted(Candidates, |Each| Each.Status == "Admitted"))
 	);
 
 	for Each in &Proposed {

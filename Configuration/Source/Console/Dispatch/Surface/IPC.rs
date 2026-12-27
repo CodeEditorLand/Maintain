@@ -25,7 +25,7 @@ pub(crate) fn Fn(
 
 	let Routes = M!(Store::Contract::Route::Read(&Path) |> Default);
 
-	let Routed = Routes.iter().filter(|Each| Each.State == "Routed").count();
+	let Routed = M!(Counted(Routes, |Each| Each.State == "Routed"));
 
 	println!(
 		"ipc: channels {} proxies {} services {} routes {} ({} routed)",

@@ -29,9 +29,7 @@ pub fn Fn(LandRoot:&Path) -> Result<(), String> {
 		let Value:serde_json::Value = serde_json::from_str(&Text)
 			.map_err(|Cause| format!("{}: {Cause}", Package.display()))?;
 
-		let Some(Scripts) =
-			Value.get("scripts").and_then(|Each| Each.as_object())
-		else {
+		let Some(Scripts) = M!(Value |> Key("scripts") |> Objected) else {
 			continue;
 		};
 

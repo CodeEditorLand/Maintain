@@ -4,7 +4,7 @@
 pub fn Fn(Subject:&str, Record:Word, Detail:&str) {
 	super::Capture::Fn(Record, &[Subject, Detail]);
 
-	eprintln!("{}", Refused(Subject, Record, Detail));
+	Hosted::BestEffort_Stderr!("{}", Refused(Subject, Record, Detail));
 }
 
 use Evidential::Record::{Refused::Fn as Refused, Word::Enum::Enum as Word};

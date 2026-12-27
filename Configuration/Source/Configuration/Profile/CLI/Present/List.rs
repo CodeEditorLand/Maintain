@@ -31,15 +31,14 @@ pub fn Fn(
 	let mut DebugProfiles:Vec<_> = Config
 		.Profiles
 		.iter()
-		.filter(|(Key, _)| Key.starts_with("debug"))
+		.filter(|(Key, _)| crate::Configuration::Profile::Kind::Is_Debug(Key))
 		.collect();
 
 	let mut ReleaseProfiles:Vec<_> = Config
 		.Profiles
 		.iter()
 		.filter(|(Key, _)| {
-			Key.starts_with("production")
-				|| Key.starts_with("release")
+			crate::Configuration::Profile::Kind::Is_Production(Key)
 				|| Key.starts_with("web")
 		})
 		.collect();

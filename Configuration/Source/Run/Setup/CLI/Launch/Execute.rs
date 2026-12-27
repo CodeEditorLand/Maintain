@@ -24,7 +24,7 @@ pub(crate) fn Fn(
 	RunArgs:&[String],
 ) -> Type<()> {
 	// Whether the profile kind is a debug run.
-	let IsDebug = Name.starts_with("debug");
+	let IsDebug = crate::Configuration::Profile::Kind::Is_Debug(Name);
 
 	let SeamCwd = std::env::current_dir().map_err(|Cause| {
 		Enum::Refused(format!("No working directory: {}", Cause))

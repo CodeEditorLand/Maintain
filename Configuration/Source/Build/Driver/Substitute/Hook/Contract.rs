@@ -214,36 +214,26 @@ pub(crate) fn Fn(Context:&Context) -> Result<Outcome, String> {
 	let mut Types_Tokens:Vec<TokenStream> = Vec::new();
 
 	for One in &Types {
-		let Name = One.get("Name").and_then(|Each| Each.as_str()).unwrap_or("");
+		let Name = M!(Texted(One, "Name", ""));
 
 		let Struct_Name = format_ident!("{}", Name);
 
 		let mut Fields:Vec<TokenStream> = Vec::new();
 
-		for Field in M!(One
-			.get("Field")
-			.and_then(|Each| Each.as_array())
-			.cloned()
-			|> Default)
-		{
-			let Field_Name =
-				Field.get("Name").and_then(|Each| Each.as_str()).unwrap_or("");
+		for Field in M!(One |> Key("Field") |> Listed |> Clone |> Default) {
+			let Field_Name = M!(Texted(Field, "Name", ""));
 
 			let Field_Ident = format_ident!("{}", Field_Name);
 
-			let Field_Type:TokenStream = Rust_Type(
-				Field
-					.get("Type")
-					.and_then(|Each| Each.as_str())
-					.unwrap_or("String"),
-			)
-			.parse()
-			.map_err(|Cause| {
-				format!(
-					"contract refused: field type for `{Name}::{Field_Name}`: \
+			let Field_Type:TokenStream =
+				Rust_Type(M!(Texted(Field, "Type", "String")))
+					.parse()
+					.map_err(|Cause| {
+						format!(
+							"contract refused: field type for `{Name}::{Field_Name}`: \
 					 {Cause}"
-				)
-			})?;
+						)
+					})?;
 
 			Fields.push(quote! {
 				pub #Field_Ident: #Field_Type,
@@ -253,15 +243,12 @@ pub(crate) fn Fn(Context:&Context) -> Result<Outcome, String> {
 		let mut Operations:Vec<TokenStream> = Vec::new();
 
 		for Operation in M!(One
-			.get("Operation")
-			.and_then(|Each| Each.as_array())
-			.cloned()
+			|> Key("Operation")
+			|> Listed
+			|> Clone
 			|> Default)
 		{
-			let Operation_Name = Operation
-				.get("Name")
-				.and_then(|Each| Each.as_str())
-				.unwrap_or("");
+			let Operation_Name = M!(Texted(Operation, "Name", ""));
 
 			let Note = format!(" operation {Name}::{Operation_Name}");
 
@@ -304,9 +291,9 @@ fn Declares_Symbol(Text:&str, Symbol:&str) -> bool {
 		.pointer("/Module/Type")
 		.and_then(|Each| Each.as_array())
 		.map(|Types| {
-			Types.iter().any(|Each| {
-				Each.get("Name").and_then(|Name| Name.as_str()) == Some(Symbol)
-			})
+			Types
+				.iter()
+				.any(|Each| M!(Each |> Key("Name") |> Texted) == Some(Symbol))
 		})
 		.unwrap_or(false)
 }

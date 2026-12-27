@@ -12,8 +12,7 @@
 /// The build command a profile kind runs.
 pub fn Fn(Name:&str, Config:&Configuration::Struct) -> String {
 	// Determine the command from the profile kind.
-	let CommandKey = if Name.starts_with("production")
-		|| Name.starts_with("release")
+	let CommandKey = if crate::Configuration::Profile::Kind::Is_Production(Name)
 		|| Name.starts_with("web")
 	{
 		"production"
@@ -28,7 +27,7 @@ pub fn Fn(Name:&str, Config:&Configuration::Struct) -> String {
 			true => "Rest server".to_string(),
 
 			false => {
-				match Name.starts_with("production") {
+				match crate::Configuration::Profile::Kind::Is_Production(Name) {
 					true => "pnpm tauri build".to_string(),
 
 					false => "pnpm tauri build --debug".to_string(),

@@ -93,7 +93,7 @@ pub fn Fn(Store:Option<String>) -> Result<(), String> {
 	loop {
 		print!("{}", if Code_Mode { "code> " } else { "land> " });
 
-		let _ = std::io::stdout().flush();
+		let _ = Hosted::Stdio::Flush::Fn();
 
 		Line.clear();
 
@@ -212,4 +212,4 @@ pub fn Fn(Store:Option<String>) -> Result<(), String> {
 	Ok(())
 }
 
-use std::io::{BufRead, Write};
+use std::io::BufRead;

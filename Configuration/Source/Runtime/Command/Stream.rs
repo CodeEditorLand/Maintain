@@ -125,15 +125,14 @@ pub fn Supervised(
 ) -> Type<i32> {
 	let ProgramOwned = Program.to_string();
 
-	let ArgsOwned:Vec<String> =
-		Args.iter().map(|Each| Each.to_string()).collect();
+	let ArgsOwned:Vec<String> = M!(Texted_List(Args));
 
 	let CwdOwned = Cwd.to_path_buf();
 
-	let EnvironmentOwned:Vec<(String, String)> = Environment
-		.iter()
-		.map(|(Key, Value)| (Key.to_string(), Value.to_string()))
-		.collect();
+	let EnvironmentOwned:Vec<(String, String)> =
+		M!(Mapped(Environment, |(Key, Value)| {
+			(Key.to_string(), Value.to_string())
+		}));
 
 	let Resolved = crate::Runtime::Command::Resolve::Fn::Fn(Program);
 

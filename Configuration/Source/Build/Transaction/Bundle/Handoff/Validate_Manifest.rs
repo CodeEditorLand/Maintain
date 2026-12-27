@@ -23,8 +23,7 @@ pub(crate) fn Fn(
 			))
 		})?;
 
-	let Schema =
-		Value.get("schema").and_then(serde_json::Value::as_str).unwrap_or("");
+	let Schema = M!(Texted(Value, "schema", ""));
 
 	if Schema != MANIFEST_SCHEMA {
 		return Err(Enum::Refused(format!(
@@ -37,8 +36,7 @@ pub(crate) fn Fn(
 		("variant", Plan.Variant.as_str()),
 		("mode", Plan.Mode.as_str()),
 	] {
-		if let Some(Found) = Value.get(Key).and_then(serde_json::Value::as_str)
-		{
+		if let Some(Found) = M!(Value |> Key(Key) |> Texted) {
 			if Found != Expected {
 				return Err(Enum::Refused(format!(
 					"bundle manifest {Key} `{Found}` does not match plan \

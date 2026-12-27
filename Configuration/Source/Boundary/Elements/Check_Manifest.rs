@@ -50,8 +50,7 @@ pub(in crate::Boundary) fn Fn(Generated:&Path, Out:&mut Vec<String>) {
 		},
 	};
 
-	let Some(Files) = Parsed.get("files").and_then(serde_json::Value::as_array)
-	else {
+	let Some(Files) = M!(Parsed |> Key("files") |> Listed) else {
 		Out.push(format!(
 			"{}: manifest missing files array",
 			ManifestPath.display()

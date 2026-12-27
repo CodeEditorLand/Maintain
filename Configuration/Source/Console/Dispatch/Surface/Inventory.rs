@@ -34,17 +34,17 @@ pub(crate) fn Fn(
 
 	let Routes = M!(Store::Contract::Route::Read(&Path) |> Default);
 
-	let Routed = Routes.iter().filter(|Each| Each.State == "Routed").count();
+	let Routed = M!(Counted(Routes, |Each| Each.State == "Routed"));
 
-	let Stub = Routes.iter().filter(|Each| Each.State == "Stub").count();
+	let Stub = M!(Counted(Routes, |Each| Each.State == "Stub"));
 
 	let Capabilities = M!(Store::Contract::Capability::Read(&Path) |> Default);
 
-	let Compiled = Capabilities.iter().filter(|Each| Each.Compiled).count();
+	let Compiled = M!(Counted(Capabilities, |Each| Each.Compiled));
 
 	let Features = M!(Store::Contract::Feature::Read(&Path) |> Default);
 
-	let Typed = Features.iter().filter(|Each| !Each.Type.is_empty()).count();
+	let Typed = M!(Counted(Features, |Each| !Each.Type.is_empty()));
 
 	println!("inventory: what VSCode exposes -> what Land has");
 

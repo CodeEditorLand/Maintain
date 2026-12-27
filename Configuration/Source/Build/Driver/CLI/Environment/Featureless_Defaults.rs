@@ -17,14 +17,10 @@ pub(crate) fn Fn(
 		return;
 	}
 
-	let Lower = Profile.to_ascii_lowercase();
-
-	let Production = Lower.starts_with("production")
-		|| Lower.starts_with("release")
-		|| Environment
-			.get("NODE_ENV")
-			.map(|Value| Value == "production")
-			.unwrap_or(false);
+	let Production = crate::Configuration::Profile::Kind::Is_Release(
+		Profile,
+		Environment.get("NODE_ENV").map(String::as_str),
+	);
 
 	let Defaults:[(&str, &str); 4] = [
 		(

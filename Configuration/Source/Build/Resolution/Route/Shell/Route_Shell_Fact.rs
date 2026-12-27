@@ -7,7 +7,7 @@
 pub(crate) fn Fn() -> &'static [Common::RouteShell::Row::Row] {
 	ROUTE_SHELL_FACT.get_or_init(|| {
 		let Ok(Cwd) = std::env::current_dir() else {
-			eprintln!(
+			Hosted::BestEffort_Stderr!(
 				"Build::Resolution::Route: cannot read cwd; using authored shell table fallback"
 			);
 
@@ -27,7 +27,7 @@ pub(crate) fn Fn() -> &'static [Common::RouteShell::Row::Row] {
 				Ok(Rows) if !Rows.is_empty() => return Rows,
 
 				Ok(_) => {
-					eprintln!(
+					Hosted::BestEffort_Stderr!(
 						"Build::Resolution::Route: {} is empty; using authored shell table fallback",
 
 						At.display()
@@ -37,7 +37,7 @@ pub(crate) fn Fn() -> &'static [Common::RouteShell::Row::Row] {
 				},
 
 				Err(Cause) => {
-					eprintln!(
+					Hosted::BestEffort_Stderr!(
 						"Build::Resolution::Route: {} unreadable as routeShell fact ({Cause}); using authored shell table fallback",
 
 						At.display()
@@ -48,7 +48,7 @@ pub(crate) fn Fn() -> &'static [Common::RouteShell::Row::Row] {
 			}
 		}
 
-		eprintln!(
+		Hosted::BestEffort_Stderr!(
 			"Build::Resolution::Route: routeShell.json not found from {}; using authored shell table fallback",
 
 			Cwd.display()

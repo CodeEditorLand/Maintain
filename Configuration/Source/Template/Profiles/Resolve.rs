@@ -101,15 +101,12 @@ fn One(
 
 	let Profile_Environment = Dual(&Entry, Config, false, &[], Relevant);
 
-	let Lower = Row.Profile.to_ascii_lowercase();
-
 	let Base = Resolve_Map(
 		LandRoot,
-		Lower.starts_with("production")
-			|| Lower.starts_with("release")
-			|| Profile_Environment
-				.get("NODE_ENV")
-				.is_some_and(|Value| Value == "production"),
+		crate::Configuration::Profile::Kind::Is_Release(
+			&Row.Profile,
+			Profile_Environment.get("NODE_ENV").map(String::as_str),
+		),
 		|_| false,
 	)
 	.map_err(|Cause| format!("profile {}: {Cause}", Row.Profile))?;
