@@ -9,7 +9,13 @@
 //!   `Driver` (the hook-fold procedures, their drivers and the entry points)
 //!   and `Transaction` (the bundle handoff, the configuration editors, the
 //!   guard, the lock, the Mountain composition and the build process).
-//! - `MUST` this module declare only those four children; each child owns its
+//! - Declares the opt-in `Coordinator` child behind the `Reactor` Cargo
+//!   feature: the single-owner build-stage session (ordered completion-driven
+//!   stages, progress/cancel token/generation, bounded mailbox/ledger/counters,
+//!   snapshots/subscription, cancellation/timeouts/stale rejection, graceful
+//!   shutdown and the read-only `Check` mode) plus the gated wiring helpers for
+//!   the export hook plan and the legacy profile sequence.
+//! - `MUST` this module declare only those children; each child owns its
 //!   definitions and invariants.
 //!
 //! ## Limits
@@ -26,3 +32,6 @@ pub mod Resolution;
 pub mod Driver;
 
 pub mod Transaction;
+
+#[cfg(feature = "Reactor")]
+pub mod Coordinator;

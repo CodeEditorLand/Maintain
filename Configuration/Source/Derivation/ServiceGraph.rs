@@ -18,14 +18,18 @@
 //!   regeneration command, `DirectiveOnly` policy (no emitted artifact), the
 //!   `Findings` invariant (`Ok` when no error finding remains) and the typed
 //!   `Summary`/counts/options in `Metadata`.
-//! - No `Encode`/`Decode`: the result owns non-serde graph structures, so the
-//!   shared machine memoizes it in memory; a persistent cache can be added when
-//!   the ServiceGraph owner exposes a typed serializable result.
+//! - `Encode`/`Decode` persist the complete typed `Result::Struct` as compact
+//!   JSON; every reachable graph/analysis/bag/Tauri row derives
+//!   `Serialize`/`Deserialize`, so a persistent hit restores the same value and
+//!   certificate without re-running the analysis. Malformed bytes are a cache
+//!   miss (`None`), never a failure. No `VERSION` bump: the typed output and
+//!   key are unchanged; only the optional cache codec is new.
 //!
 //! ## Limits
 //!
 //! - Tree digesting reads every file on every lookup; this is the price of
 //!   correct invalidation for an analysis whose inputs are whole source trees.
+//!   A persistent hit skips the analysis but still fingerprints the trees.
 //! - Option override paths outside the default trees are digested as files or
 //!   directories when they exist.
 
@@ -191,6 +195,14 @@ impl DerivationDomain for Domain {
 		}
 
 		Ok(Output)
+	}
+
+	fn Encode(Output:&Self::Output) -> Option<Vec<u8>> {
+		serde_json::to_vec(Output).ok()
+	}
+
+	fn Decode(Bytes:&[u8]) -> Option<Self::Output> {
+		serde_json::from_slice(Bytes).ok()
 	}
 
 	fn Provenance(

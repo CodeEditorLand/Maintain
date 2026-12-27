@@ -228,9 +228,11 @@ pub fn Fn(Text:&str, Path:&str, Revision:&str) -> Result<Report, String> {
 	Ok(Report)
 }
 
-use Syntactic::TypeScript::Oxc::Allocator;
-use Syntactic::TypeScript::Oxc::Ast::ast::{Class, Statement, TSInterfaceDeclaration};
-use Syntactic::TypeScript::Oxc::GetSpan;
+use Syntactic::TypeScript::Oxc::{
+	Allocator,
+	Ast::ast::{Class, Statement, TSInterfaceDeclaration},
+	GetSpan,
+};
 
 use crate::Oracle::{
 	Build::{

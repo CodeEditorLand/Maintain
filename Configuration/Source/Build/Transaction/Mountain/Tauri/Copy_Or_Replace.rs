@@ -10,6 +10,12 @@
 /// kind (a file where the source is a directory, or a directory where the
 /// source is a file) is replaced; stale files inside a directory are pruned by
 /// the caller's expected-destination check.
+///
+/// Directory levels keep their kind-safe replacement here; every leaf file is
+/// delegated to the shared `Asset_Plan::Copy_File` (incremental skip,
+/// explicit source-mtime preservation, sibling-temporary + rename), so the
+/// recursive helper, the synchronous materializer and the opt-in
+/// `Asset_Proactor` share one per-file copy semantics.
 pub(crate) fn Fn(
 	Source:&std::path::Path,
 
@@ -17,6 +23,29 @@ pub(crate) fn Fn(
 ) -> std::io::Result<()> {
 	let Metadata = std::fs::symlink_metadata(Source)?;
 
+	if Metadata.is_dir() {
+		return Copy_Directory(Source, Dest, Dest);
+	}
+
+	// A single file destination: the tree root for stale-parent replacement is
+	// the destination's parent (created when missing).
+	let Root = Dest
+		.parent()
+		.filter(|Each| !Each.as_os_str().is_empty())
+		.unwrap_or_else(|| std::path::Path::new("."));
+
+	super::Asset_Plan::Copy_File(Source, Dest, Root).map(|_| ())
+}
+
+/// Replace one stale directory level, then recurse; leaf files go through
+/// `Asset_Plan::Copy_File` under the original destination root.
+fn Copy_Directory(
+	Source:&std::path::Path,
+
+	Dest:&std::path::Path,
+
+	Root:&std::path::Path,
+) -> std::io::Result<()> {
 	// A stale symlink at the destination is removed first: `create_dir_all`
 	// and `copy` would otherwise follow it and write through to its target.
 	if let Ok(Existing) = std::fs::symlink_metadata(Dest) {
@@ -25,44 +54,31 @@ pub(crate) fn Fn(
 		}
 	}
 
-	if Metadata.is_dir() {
-		// A stale file at the destination cannot become a directory through
-		// `create_dir_all`; remove it so the directory tree can replace it.
-		if let Ok(Existing) = std::fs::symlink_metadata(Dest) {
-			if !Existing.is_dir() {
-				std::fs::remove_file(Dest)?;
-			}
-		}
-
-		std::fs::create_dir_all(Dest)?;
-
-		for Entry in std::fs::read_dir(Source)? {
-			let Entry = Entry?;
-
-			Copy_Or_Replace(&Entry.path(), &Dest.join(Entry.file_name()))?;
-		}
-
-		return Ok(());
-	}
-
-	// A destination that exists as a directory (a stale layout) is replaced,
-	// not merged into.
+	// A stale file at the destination cannot become a directory through
+	// `create_dir_all`; remove it so the directory tree can replace it.
 	if let Ok(Existing) = std::fs::symlink_metadata(Dest) {
-		if Existing.is_dir() && !Existing.file_type().is_symlink() {
-			std::fs::remove_dir_all(Dest)?;
+		if !Existing.is_dir() {
+			std::fs::remove_file(Dest)?;
 		}
 	}
 
-	if let (Ok(Src), Ok(Dst)) =
-		(std::fs::metadata(Source), std::fs::metadata(Dest))
-	{
-		if Src.len() == Dst.len() && Src.modified().ok() == Dst.modified().ok()
-		{
-			return Ok(());
+	std::fs::create_dir_all(Dest)?;
+
+	for Entry in std::fs::read_dir(Source)? {
+		let Entry = Entry?;
+
+		let Path = Entry.path();
+
+		let Child = Dest.join(Entry.file_name());
+
+		if std::fs::symlink_metadata(&Path)?.is_dir() {
+			Copy_Directory(&Path, &Child, Root)?;
+		} else {
+			super::Asset_Plan::Copy_File(&Path, &Child, Root)?;
 		}
 	}
 
-	std::fs::copy(Source, Dest).map(|_| ())
+	Ok(())
 }
 
 #[cfg(test)]

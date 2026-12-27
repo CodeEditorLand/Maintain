@@ -7,6 +7,12 @@
 //!   - `DerivationCatalogCheck`: `Derivation::Catalog::Validate()` — every
 //!     registered domain has a non-empty id/version/description and a unique
 //!     id.
+//!   - `DerivationLedgerCheck`: `Derivation::Catalog::Ledger_Findings(Root)` —
+//!     every registered domain has exactly one ledger row (`Generators[]` or
+//!     `Artifacts[]`) in `Element/Maintain/Model/Generation.json` and every
+//!     projected column (producer, source, version, schema, certificate,
+//!     inputs, outputs, regen, policy, gate) matches the catalog. A missing,
+//!     duplicate or drifted ledger row is reported by domain id and field.
 //!   - `FeatureMatrixCheck`: `FeatureMatrix::Derive::Fn` succeeds and every
 //!     structural invariant holds (`Matrix::Ok`); non-fatal gaps stay
 //!     informational and are not failures here.
@@ -17,11 +23,26 @@
 //!   - `ServiceGraphGate`: `ServiceGraph::Validate::Fn` reports no `error`
 //!     finding (warnings stay advisory, matching the `Maintain ServiceGraph`
 //!     exit code).
+//!   - `ConformanceGate`: `Maintain.Conformance` validates the deterministic
+//!     Reactor conformance manifest (shape, counts, exactness semantics) and
+//!     confirms the checked-in canonical `Land.Certificate/1` envelope matches
+//!     a fresh derivation. It attests recorded verdicts only and never runs a
+//!     behavioural suite.
+//!   - `ReactorDescriptorsCheck`: `Maintain.ReactorDescriptors` derives the
+//!     expected ReactorCommands/ReactorDomainCommands descriptor metadata from
+//!     the Common channel table, Store vocabulary and authored row policy and
+//!     fails on any `Problems` row (no artifact is emitted).
+//!   - `LanguageAssociationsGate`: `LanguageAssociations::Gate::Check` derives
+//!     the language-association tables from the contributions fact plus the
+//!     supplemental manifest and confirms the committed Rust projection and
+//!     canonical certificate are fresh and valid (read-only).
 //!   - `ValidationHarnessCheck`: the whole `Validate::Registry::All` registry
-//!     runs through `Validate::Run` with default options and fails only on
-//!     `Error` rows, so every registered validator (derivations, provenance,
+//!     runs through `Validate::Run_Gated` with default options and fails only
+//!     on `Error` rows, so every registered validator (derivations, provenance,
 //!     Tauri tools, NLS, coverage, …) is reachable from `Maintain Gate` without
-//!     listing each one twice.
+//!     listing each one twice. `Run_Gated` is `Validate::Run` unless the opt-in
+//!     `Reactor` Cargo feature and `LAND_REACTOR_VALIDATE` route the run
+//!     through `Validate::Proactor`.
 //! - `MUST` return one named outcome per check and never stop at the first
 //!   failure (mechanism: every row is pushed before `Fn` returns).
 //! - `MUST NOT` write: every row is a read-only derivation or validation run;
@@ -62,6 +83,11 @@ pub fn Fn() -> Vec<crate::Gate::Outcome::Struct> {
 	};
 
 	Out.push(crate::Gate::Outcome::Struct::New(
+		"DerivationLedgerCheck",
+		Ledger_Check(&Root),
+	));
+
+	Out.push(crate::Gate::Outcome::Struct::New(
 		"FeatureMatrixCheck",
 		Feature_Matrix_Check(&Root),
 	));
@@ -74,6 +100,21 @@ pub fn Fn() -> Vec<crate::Gate::Outcome::Struct> {
 	Out.push(crate::Gate::Outcome::Struct::New(
 		"ServiceGraphGate",
 		Service_Graph_Gate(&Root),
+	));
+
+	Out.push(crate::Gate::Outcome::Struct::New(
+		"ConformanceGate",
+		Conformance_Gate(&Root),
+	));
+
+	Out.push(crate::Gate::Outcome::Struct::New(
+		"ReactorDescriptorsCheck",
+		Reactor_Descriptors_Check(&Root),
+	));
+
+	Out.push(crate::Gate::Outcome::Struct::New(
+		"LanguageAssociationsGate",
+		crate::LanguageAssociations::Gate::Check(&Root),
 	));
 
 	Out.push(crate::Gate::Outcome::Struct::New(
@@ -98,6 +139,43 @@ fn Catalog_Check() -> Result<(), String> {
 		.collect();
 
 	Err(Summarize("catalog", Lines))
+}
+
+/// `Catalog::Ledger_Findings`: the generation ledger's Catalog-owned artifact
+/// rows mirror the catalog projection exactly.
+fn Ledger_Check(Root:&std::path::Path) -> Result<(), String> {
+	let Findings = crate::Derivation::Catalog::Ledger_Findings(Root);
+
+	if Findings.is_empty() {
+		return Ok(());
+	}
+
+	let Lines:Vec<String> = Findings
+		.iter()
+		.map(|Each| format!("{} [{}] {}", Each.Domain, Each.Code, Each.Message))
+		.collect();
+
+	Err(Summarize("derivation ledger", Lines))
+}
+
+/// `Maintain.ReactorDescriptors`: derive the descriptor inventory and fail on
+/// any reported problem (the domain emits no artifact).
+fn Reactor_Descriptors_Check(Root:&std::path::Path) -> Result<(), String> {
+	let Machine = Hosted::Derivation::Machine::New();
+
+	let Outcome = Machine
+		.Derive::<crate::Derivation::ReactorDescriptors::Domain>(
+			&crate::Derivation::ReactorDescriptors::Input::New(
+				Root.to_path_buf(),
+			),
+		)
+		.map_err(|Why| Why.to_string())?;
+
+	if Outcome.Value.Problems.is_empty() {
+		return Ok(());
+	}
+
+	Err(Summarize("reactor descriptors", Outcome.Value.Problems))
 }
 
 /// `FeatureMatrix::Derive::Fn`: every structural invariant holds.
@@ -174,11 +252,50 @@ fn Service_Graph_Gate(Root:&std::path::Path) -> Result<(), String> {
 	Err(Summarize("service graph", Errors))
 }
 
-/// `Validate::Run`: the whole validator registry, failing only on `Error` rows.
+/// `Maintain.Conformance`: the deterministic conformance manifest is
+/// internally consistent and its checked-in canonical certificate matches a
+/// fresh derivation. Recorded verdicts are attested, never re-executed.
+fn Conformance_Gate(Root:&std::path::Path) -> Result<(), String> {
+	let Machine = Hosted::Derivation::Machine::New();
+
+	let Input =
+		crate::Derivation::Conformance::Input { Root:Root.to_path_buf() };
+
+	let Derived = Machine
+		.Derive::<crate::Derivation::Conformance::Domain>(&Input)
+		.map_err(|Why| Why.to_string())?;
+
+	let mut Problems:Vec<String> = Derived.Value.Problems.clone();
+
+	let Checked = Machine
+		.Check::<crate::Derivation::Conformance::Domain>(&Input)
+		.map_err(|Why| Why.to_string())?;
+
+	for Each in Checked {
+		if Each.Changed {
+			Problems.push(format!(
+				"stale or missing certificate {}: regenerate with `{}`",
+				Each.Path.display(),
+				crate::Derivation::Conformance::Regen_Command
+			));
+		}
+	}
+
+	if Problems.is_empty() {
+		return Ok(());
+	}
+
+	Err(Summarize("conformance", Problems))
+}
+
+/// `Validate::Run_Gated`: the whole validator registry, failing only on
+/// `Error` rows. Defaults to the synchronous `Validate::Run`; the opt-in
+/// `Validate::Proactor` owns the jobs when `Reactor` + `LAND_REACTOR_VALIDATE`
+/// are enabled.
 fn Validation_Harness_Check() -> Result<(), String> {
 	let Options = crate::Validate::Options::Struct::default();
 
-	let Report = crate::Validate::Run(&Options);
+	let Report = crate::Validate::Run_Gated(&Options);
 
 	let Errors:Vec<String> = Report
 		.Results

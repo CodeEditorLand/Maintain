@@ -40,7 +40,10 @@ impl<'a> Syntactic::TypeScript::Traverse::Visit<'a> for Struct<'a> {
 
 		Node:&Syntactic::TypeScript::Oxc::Ast::ast::StaticMemberExpression<'a>,
 	) {
-		if let Syntactic::TypeScript::Oxc::Ast::ast::Expression::Identifier(Object) = &Node.object {
+		if let Syntactic::TypeScript::Oxc::Ast::ast::Expression::Identifier(
+			Object,
+		) = &Node.object
+		{
 			if Object.name.as_str() == "SkyEvent" {
 				if let Some(Each) = self
 					.Events
@@ -56,7 +59,9 @@ impl<'a> Syntactic::TypeScript::Traverse::Visit<'a> for Struct<'a> {
 			}
 		}
 
-		Syntactic::TypeScript::Traverse::walk::walk_static_member_expression(self, Node);
+		Syntactic::TypeScript::Traverse::walk::walk_static_member_expression(
+			self, Node,
+		);
 	}
 }
 

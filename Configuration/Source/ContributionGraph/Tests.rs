@@ -15,8 +15,14 @@
 use super::{
 	Compute,
 	Facts::{
-		ContributionFact, InputFacts, ManifestExtension, ManifestMenu, SourceApiProposal,
-		SourceConfigurationKey, SourceContextKey, SourceWorkbenchModule,
+		ContributionFact,
+		InputFacts,
+		ManifestExtension,
+		ManifestMenu,
+		SourceApiProposal,
+		SourceConfigurationKey,
+		SourceContextKey,
+		SourceWorkbenchModule,
 	},
 	Liveness::{self, ProfileRow},
 	Model::Graph,
@@ -39,7 +45,11 @@ fn Profile(
 		Product:String::from("Static"),
 		Variant:String::from("test"),
 		Features:vec![String::from("RouteWindow")],
-		ReachableSides:Liveness::Reachable_Sides(Shell, Workbench, ExtensionHost),
+		ReachableSides:Liveness::Reachable_Sides(
+			Shell,
+			Workbench,
+			ExtensionHost,
+		),
 		LiveEntries:Liveness::Live_Entries(Shell, Workbench),
 	}
 }
@@ -237,12 +247,16 @@ fn join_resolves_references_and_flags_orphans() {
 	}));
 
 	assert!(Graph.PruneCandidates.iter().any(|Each| {
-		Each.Kind == "WorkbenchModule" && Each.ID == "vs/dead/orphan.ts" && Each.Confidence == "High"
+		Each.Kind == "WorkbenchModule"
+			&& Each.ID == "vs/dead/orphan.ts"
+			&& Each.Confidence == "High"
 	}));
 
-	assert!(Graph.PruneCandidates.iter().any(|Each| {
-		Each.Kind == "ContextKey" && Each.ID == "unusedKey"
-	}));
+	assert!(
+		Graph.PruneCandidates.iter().any(|Each| {
+			Each.Kind == "ContextKey" && Each.ID == "unusedKey"
+		})
+	);
 
 	assert!(!Graph.PruneCandidates.iter().any(|Each| {
 		Each.Kind == "ContextKey" && Each.ID == "editorTextFocus"
@@ -314,4 +328,44 @@ fn digest_is_deterministic_and_changes_with_input() {
 	assert_ne!(First.Digest, Third.Digest);
 }
 
-fn _Unused(_: Graph) {}
+fn _Unused(_:Graph) {}
+
+#[test]
+fn compact_liveness_projection_is_small_and_profile_only() {
+	let (Facts, Profiles) = Fixture();
+
+	let Graph = Compute::Fn(&Facts, &Profiles).Graph;
+
+	let Compact = super::Render::Liveness_TypeScript(&Graph);
+
+	assert_eq!(Compact, super::Render::Liveness_TypeScript(&Graph));
+
+	assert!(Compact.contains("export const PROFILES"));
+
+	assert!(Compact.contains("export const GATES"));
+
+	assert!(Compact.contains("export function Profile("));
+
+	assert!(Compact.contains("export function ModuleLive("));
+
+	assert!(Compact.contains("export function ExtensionLive("));
+
+	for Table in [
+		"export const COMMANDS",
+		"export const MODULES",
+		"export const EXTENSIONS",
+		"export const ORPHANS",
+		"export function IsLive(",
+	] {
+		assert!(
+			!Compact.contains(Table),
+			"compact liveness projection must not carry `{Table}`"
+		);
+	}
+
+	let Full = super::Render::TypeScript(&Graph);
+
+	assert!(Full.contains("export const MODULES"));
+
+	assert!(Full.len() > Compact.len());
+}

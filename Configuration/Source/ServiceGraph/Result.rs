@@ -4,15 +4,19 @@
 //!
 //! - `Struct`: named `Findings`, `Summary` counts, and the reusable `Graph`,
 //!   `Analysis`, `Bag` and `Tauri` structures.
+//! - `Struct` and every reachable row derive `serde::Serialize` and
+//!   `serde::Deserialize`: the complete typed value is the lossless codec
+//!   `Derivation::ServiceGraph` uses for its optional persistent cache. This
+//!   wire shape is the internal typed result, not the report projection.
 //!
 //! ## Limits
 //!
-//! - Not itself serde-serializable (the graph holds maps); use
-//!   `Report::Json::Fn` for the report shape and `Summary::Struct` for the
-//!   serializable counts.
+//! - For the human/machine report shape use `Report::Json::Fn`; the serde form
+//!   of this struct is only for exact round-trip of the typed derivation
+//!   result. `Summary::Struct` remains the serializable counts row.
 
 /// One static service-graph validation result.
-#[derive(Debug, Clone)]
+#[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
 pub struct Struct {
 	pub Findings:Vec<crate::ServiceGraph::Model::Finding>,
 

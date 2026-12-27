@@ -39,32 +39,34 @@
 use std::collections::{BTreeMap, BTreeSet};
 
 use syn::spanned::Spanned as _;
-use Syntactic::TypeScript::Oxc::Ast::ast::{
-	Argument,
-	ArrayExpressionElement,
-	AssignmentTarget,
-	BindingPattern,
-	CallExpression,
-	ComputedMemberExpression,
-	Expression,
-	ForOfStatement,
-	ImportDeclaration,
-	ImportExpression,
-	LogicalOperator,
-	ObjectExpression,
-	ObjectProperty,
-	ObjectPropertyKind,
-	PropertyKey,
-	SpreadElement,
-	Statement,
-	StaticMemberExpression,
-	TSType,
-	TSTypeAliasDeclaration,
-	TSTypeName,
-	TemplateLiteral,
-	VariableDeclarator,
+use Syntactic::TypeScript::{
+	Oxc::Ast::ast::{
+		Argument,
+		ArrayExpressionElement,
+		AssignmentTarget,
+		BindingPattern,
+		CallExpression,
+		ComputedMemberExpression,
+		Expression,
+		ForOfStatement,
+		ImportDeclaration,
+		ImportExpression,
+		LogicalOperator,
+		ObjectExpression,
+		ObjectProperty,
+		ObjectPropertyKind,
+		PropertyKey,
+		SpreadElement,
+		Statement,
+		StaticMemberExpression,
+		TSType,
+		TSTypeAliasDeclaration,
+		TSTypeName,
+		TemplateLiteral,
+		VariableDeclarator,
+	},
+	Traverse::{Visit, walk},
 };
-use Syntactic::TypeScript::Traverse::{Visit, walk};
 
 /// One row of the shared build-time define table.
 #[derive(Debug, Clone, PartialEq, Eq)]

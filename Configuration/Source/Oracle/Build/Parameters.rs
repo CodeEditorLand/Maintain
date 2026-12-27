@@ -55,8 +55,7 @@ pub(crate) fn Fn(Sheet:&Sheet, Params:&FormalParameters) -> Vec<Parameter> {
 	Out
 }
 
-use Syntactic::TypeScript::Oxc::Ast::ast::FormalParameters;
-use Syntactic::TypeScript::Oxc::GetSpan;
+use Syntactic::TypeScript::Oxc::{Ast::ast::FormalParameters, GetSpan};
 
 use crate::Oracle::{
 	Module::Sheet::Struct as Sheet,

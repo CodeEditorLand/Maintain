@@ -49,6 +49,44 @@ fn Fn() {
 		"TerminalData",
 		"the authored variant binding is carried on the derived row"
 	);
+
+	assert_eq!(Rows.len(), 19, "every authored semantic binding resolves");
+
+	assert_eq!(
+		Row("extensions", "onDidInstallExtensions").Wire,
+		"sky://extensions/installed",
+		"plural install event is derived from the generated rows"
+	);
+
+	assert_eq!(
+		Row("extensions", "onInstallExtension").Wire,
+		"sky://extensions/installed",
+		"singular install event is derived from the generated rows"
+	);
+
+	assert_eq!(
+		Row("extensions", "onUninstallExtension").Wire,
+		"sky://extensions/uninstalled",
+		"singular uninstall event is derived from the generated rows"
+	);
+
+	assert_eq!(
+		Row("file", "fileChange").Wire,
+		"sky://vfs/fileChange",
+		"file.fileChange resolves through the SkyEvent table"
+	);
+
+	assert_eq!(
+		Row("localPty", "onDidChangeProperty").Wire,
+		"sky://terminal/property-changed",
+		"terminal property change resolves through the SkyEvent table"
+	);
+
+	assert_eq!(
+		Row("storage", "onDidChangeStorage").Wire,
+		"sky://storage/changed",
+		"storage change resolves through the SkyEvent table"
+	);
 }
 
 use std::path::PathBuf;

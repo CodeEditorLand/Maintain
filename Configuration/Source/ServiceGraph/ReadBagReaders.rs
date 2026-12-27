@@ -83,12 +83,16 @@ impl<'a> Syntactic::TypeScript::Traverse::Visit<'a> for Collector<'a> {
 			}
 		}
 
-		Syntactic::TypeScript::Traverse::walk::walk_static_member_expression(self, Node);
+		Syntactic::TypeScript::Traverse::walk::walk_static_member_expression(
+			self, Node,
+		);
 	}
 
 	fn visit_computed_member_expression(
 		&mut self,
-		Node:&Syntactic::TypeScript::Oxc::Ast::ast::ComputedMemberExpression<'a>,
+		Node:&Syntactic::TypeScript::Oxc::Ast::ast::ComputedMemberExpression<
+			'a,
+		>,
 	) {
 		if IsServicesObject(&Node.object) {
 			if let Syntactic::TypeScript::Oxc::Ast::ast::Expression::StringLiteral(Text) =
@@ -104,11 +108,15 @@ impl<'a> Syntactic::TypeScript::Traverse::Visit<'a> for Collector<'a> {
 			}
 		}
 
-		Syntactic::TypeScript::Traverse::walk::walk_computed_member_expression(self, Node);
+		Syntactic::TypeScript::Traverse::walk::walk_computed_member_expression(
+			self, Node,
+		);
 	}
 }
 
-fn IsServicesObject(Object:&Syntactic::TypeScript::Oxc::Ast::ast::Expression<'_>) -> bool {
+fn IsServicesObject(
+	Object:&Syntactic::TypeScript::Oxc::Ast::ast::Expression<'_>,
+) -> bool {
 	match Object {
 		Syntactic::TypeScript::Oxc::Ast::ast::Expression::Identifier(Ident) => {
 			Ident.name.as_str() == "__CEL_SERVICES__"

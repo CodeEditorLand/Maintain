@@ -10,8 +10,8 @@
 //!
 //! ## Limits
 //!
-//! - Field names are the serialized names; the schema is versioned by
-//!   `Schema` (`Land.ContributionGraph/1`).
+//! - Field names are the serialized names; the schema is versioned by `Schema`
+//!   (`Land.ContributionGraph/1`).
 
 use serde::{Deserialize, Serialize};
 
@@ -92,7 +92,17 @@ pub struct PruneCandidate {
 }
 
 /// One graph edge.
-#[derive(Clone, Debug, Default, PartialEq, Eq, PartialOrd, Ord, Serialize, Deserialize)]
+#[derive(
+	Clone,
+	Debug,
+	Default,
+	PartialEq,
+	Eq,
+	PartialOrd,
+	Ord,
+	Serialize,
+	Deserialize,
+)]
 #[serde(default)]
 pub struct Edge {
 	pub From:String,

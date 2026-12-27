@@ -18,6 +18,10 @@ pub struct Struct {
 	/// The serialized wire name.
 	pub Wire_Name:String,
 
+	/// Deserialisation aliases (`#[serde(alias = "...")]`) accepted in
+	/// addition to the canonical wire name.
+	pub Aliases:Vec<String>,
+
 	/// The payload shape of a data-carrying variant.
 	pub Payload:Option<Ts_Shape>,
 }

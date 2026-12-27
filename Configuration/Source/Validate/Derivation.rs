@@ -30,12 +30,14 @@
 //!   `FactTable/Tree.rs`); the provider keeps the file fallback inside itself:
 //!   it derives the expected table names from the generator's `Table!` tokens
 //!   and checks the generated fact files, exactly as the file path does.
-//! - `Certificate("fact-keys")` derives through
-//!   `crate::Derivation::FactKeys::Domain` and compares the typed output with
-//!   the committed `Keys.rs` and certificate; `Certificate("knowledge-dce")`
-//!   derives through `crate::Derivation::KnowledgeDce::Domain` and checks the
-//!   typed Plan/Certificate/State, invariants, PlanDigest, plan stage digest
-//!   and direct input digests.
+//! - `Certificate(Id)` is generic and catalog-driven: the catalog row owns the
+//!   certificate path and regen command, so every domain that emits a
+//!   `Land.Certificate/1` artifact (FactKeys, KnowledgeDce, FeatureMatrix,
+//!   TauriSurface, ContributionGraph, …) is checked the same way: derive
+//!   through the registered domain, compare the committed certificate with the
+//!   fresh engine certificate, run `Hosted::Certificate::Verify`/`Fresh`, and
+//!   compare every rendered artifact with disk through the catalog's own
+//!   `Check`. There is no per-domain certificate shape or hardcoded path.
 //! - `Profile_Matrix` takes the Plan from the typed KnowledgeDce output and
 //!   reads the generated descriptor/pairings/manifest files for the matrix
 //!   parity; a typed profile/feature-matrix domain can replace that read later
@@ -48,14 +50,7 @@ use std::path::{Path, PathBuf};
 
 use crate::Validate::{
 	Parse,
-	Repository::{
-		Diff_Sets,
-		Is_File,
-		List_Directory,
-		Read_Json,
-		Read_Text,
-		Sha256_File,
-	},
+	Repository::{Diff_Sets, Is_File, List_Directory, Read_Json, Read_Text},
 };
 
 /// Typed fact-derivation inventory.
@@ -122,11 +117,12 @@ pub trait Provider {
 	/// Fact-table inventory from the shared Deriver or the file artifacts.
 	fn Facts(&self) -> Result<Fact_Inventory, String>;
 
-	/// Certificate freshness for one registered certificate id and shape.
+	/// Canonical certificate and artifact freshness for one registered catalog
+	/// domain id. `Ok(None)` means the domain emits no certificate artifact or
+	/// its certificate has not been generated yet.
 	fn Certificate(
 		&self,
 		Id:&str,
-		Shape:&str,
 	) -> Result<Option<Certificate_Report>, String>;
 
 	/// Profile/feature matrix parity.
@@ -287,254 +283,113 @@ fn Fact_Inventory_Of(Root:&Path) -> Result<Fact_Inventory, String> {
 	})
 }
 
-fn Check_Certificate_Fact_Keys(
+/// Generic canonical-certificate freshness for one catalog domain.
+///
+/// The catalog row owns the certificate path, schema and regen command, so
+/// every domain that emits a `Land.Certificate/1` artifact is covered by the
+/// same check: derive through the registered domain, compare the committed
+/// certificate with the fresh engine certificate, run the canonical
+/// `Verify`/`Fresh` checks and compare every rendered artifact with disk
+/// through the catalog's own `Check`. No certificate shape is hardcoded here.
+fn Check_Certificate_Catalog(
 	Root:&Path,
 	Machine:&Hosted::Derivation::Machine,
+	Id:&str,
 ) -> Result<Option<Certificate_Report>, String> {
-	let Certificate_Path = Root.join(
-		"Element/Mountain/Configuration/Generated/Fact/Keys.certificate.json",
-	);
+	let Some(Entry) = crate::Derivation::Catalog::Find(Id) else {
+		return Err(format!(
+			"certificate '{Id}': not a registered derivation catalog domain"
+		));
+	};
 
-	let Output_Path =
-		Root.join("Element/Mountain/Configuration/Generated/Fact/Keys.rs");
+	let Relative = Entry.Ledger.Certificate;
 
-	if !Is_File(&Certificate_Path) && !Is_File(&Output_Path) {
+	if Relative.is_empty() {
 		return Ok(None);
 	}
 
-	let Outcome = Machine
-		.Derive::<crate::Derivation::FactKeys::Domain>(
-			&crate::Derivation::FactKeys::Input { Root:Root.to_path_buf() },
-		)
-		.map_err(|Error| Error.to_string())?;
+	let Path = Root.join(Relative);
 
-	let Value = Outcome.Value;
+	if !Is_File(&Path) {
+		return Ok(None);
+	}
+
+	let Certificate = (Entry.Run)(Machine, Root)
+		.map_err(|Error| format!("certificate '{Id}': {Error}"))?;
+
+	let Regen = match Certificate.Regen.is_empty() {
+		true => Entry.Ledger.Regen.to_string(),
+
+		false => Certificate.Regen.clone(),
+	};
 
 	let mut Problems:Vec<String> = Vec::new();
 
-	match Read_Text(&Output_Path) {
-		Ok(Text) if Text == Value.Keys => {},
+	match Read_Text(&Path) {
+		Ok(Text) => {
+			match Hosted::Certificate::Parse(&Text) {
+				Ok(Committed) => {
+					if Committed != Certificate {
+						Problems.push(format!(
+							"{Relative} differs from the fresh derivation; run `{Regen}`"
+						));
+					}
+				},
 
-		Ok(_) => {
-			Problems.push(String::from(
-				"Keys.rs differs from the fresh derivation; run `Maintain FactKeys`",
-			))
+				Err(Error) => Problems.push(format!("{Relative}: {Error}")),
+			}
 		},
 
-		Err(Error) => Problems.push(format!("Keys.rs: {Error}")),
+		Err(Error) => Problems.push(format!("{Relative}: {Error}")),
 	}
 
-	match Read_Text(&Certificate_Path) {
-		Ok(Text) if Text == Value.Certificate => {},
-
-		Ok(_) => Problems.push(String::from(
-			"Keys.certificate.json differs from the fresh derivation; run `Maintain FactKeys`",
-		)),
-
-		Err(Error) => Problems.push(format!("Keys.certificate.json: {Error}")),
-	}
-
-	let Digests_Checked =
-		serde_json::from_str::<serde_json::Value>(&Value.Certificate)
-			.ok()
-			.map(|Certificate| {
-				let Inputs = Certificate
-					.get("Inputs")
-					.and_then(serde_json::Value::as_array)
-					.map(|Each| Each.len())
-					.unwrap_or(0);
-
-				let Outputs = Certificate
-					.get("Outputs")
-					.and_then(serde_json::Value::as_array)
-					.map(|Each| Each.len())
-					.unwrap_or(0);
-
-				Inputs + Outputs
-			})
-			.unwrap_or(0);
-
-	Ok(Some(Certificate_Report {
-		Problems,
-		Direct_Inputs:0,
-		Glob_Inputs:0,
-		Invariants:0,
-		Digests_Checked,
-	}))
-}
-
-fn Check_Certificate_Knowledge_Dce(
-	Root:&Path,
-	Machine:&Hosted::Derivation::Machine,
-) -> Result<Option<Certificate_Report>, String> {
-	let Directory = Root.join(".config/land/generated/knowledge-dce");
-
-	let Plan_Path = Directory.join("Plan.json");
-
-	let Certificate_Path = Directory.join("Certificate.json");
-
-	if !Is_File(&Plan_Path) && !Is_File(&Certificate_Path) {
-		return Ok(None);
-	}
-
-	let Outcome = Machine
-		.Derive::<crate::Derivation::KnowledgeDce::Domain>(
-			&crate::Derivation::KnowledgeDce::Input { Root:Root.to_path_buf() },
-		)
-		.map_err(|Error| Error.to_string())?;
-
-	let Value = Outcome.Value;
-
-	let mut Problems:Vec<String> = Vec::new();
-
-	if !Value.Ok {
-		Problems
-			.push(String::from("KnowledgeDce derivation reported Ok=false"));
-	}
-
-	for (Label, Path, Expected_Text, Optional) in [
-		("Plan.json", &Plan_Path, &Value.Texts.Plan, false),
-		(
-			"Certificate.json",
-			&Certificate_Path,
-			&Value.Texts.Certificate,
-			false,
-		),
-		("State.json", &Directory.join("State.json"), &Value.Texts.State, true),
-	] {
-		match Read_Text(Path) {
-			Ok(Text) if Text == *Expected_Text => {},
-
-			Ok(_) => {
-				Problems.push(format!(
-					"{Label} differs from the fresh derivation; run `Maintain KnowledgeDce`"
-				))
-			},
-
-			Err(_) if Optional => {},
-
-			Err(Error) => Problems.push(format!("{Label}: {Error}")),
-		}
-	}
-
-	for Invariant in &Value.Invariants {
-		if !Invariant.Ok {
-			Problems.push(format!("{}: {}", Invariant.Id, Invariant.Detail));
-		}
-	}
-
-	let Plan_Digest = Value
-		.Certificate
-		.get("Metadata")
-		.and_then(|Each| Each.get("PlanDigest"))
-		.and_then(serde_json::Value::as_str)
-		.unwrap_or("");
-
-	let Plan_Bytes_Digest =
-		Hosted::Digest::Bytes::Fn(Value.Texts.Plan.as_bytes());
-
-	if !Plan_Digest.eq_ignore_ascii_case(&Plan_Bytes_Digest) {
-		Problems.push(format!(
-			"PlanDigest certificate={Plan_Digest} actual={Plan_Bytes_Digest}"
-		));
-	}
-
-	let Plan_Stage = Value.Stages.iter().find(|Each| Each.Name == "plan");
-
-	if Plan_Stage.map(|Each| Each.Digest.as_str()) != Some(Plan_Digest) {
-		Problems
-			.push(String::from("plan stage digest differs from PlanDigest"));
-	}
-
-	if Value.Certificate.get("Version") != Value.Plan.get("Version") {
-		Problems.push(format!(
-			"Version certificate={} plan={}",
-			Show(
-				Value
-					.Certificate
-					.get("Version")
-					.and_then(serde_json::Value::as_str)
-			),
-			Show(Value.Plan.get("Version").and_then(serde_json::Value::as_str))
-		));
-	}
-
-	let Inputs = Value
-		.Certificate
-		.get("Inputs")
-		.and_then(serde_json::Value::as_array)
-		.cloned()
-		.unwrap_or_default();
-
-	let mut Direct:usize = 0;
-	let mut Glob:usize = 0;
-
-	for Row in &Inputs {
-		let Relative =
-			Row.get("Path").and_then(serde_json::Value::as_str).unwrap_or("");
-
-		let Kind =
-			Row.get("Kind").and_then(serde_json::Value::as_str).unwrap_or("");
-
-		if Kind == "Glob" || Relative.contains('*') {
-			Glob += 1;
-
-			continue;
-		}
-
-		Direct += 1;
-
-		let Path = Root.join(Relative);
-
-		if !Is_File(&Path) {
-			Problems.push(format!("Inputs {Relative}: missing"));
-
-			continue;
-		}
-
-		let Actual = Sha256_File(&Path).unwrap_or_default();
-
-		let Digest_Text = Row
-			.get("Sha256")
-			.and_then(serde_json::Value::as_str)
-			.unwrap_or("")
-			.to_string();
-
-		if Actual != Digest_Text.to_lowercase() {
-			Problems.push(format!(
-				"Inputs {Relative}: certificate {Digest_Text} != actual {Actual}"
-			));
-		}
-	}
-
-	if let Ok(Certificate) =
-		Hosted::Certificate::Parse(&Value.Texts.Certificate)
+	for Problem in Hosted::Certificate::Verify(&Certificate)
+		.into_iter()
+		.chain(Hosted::Certificate::Fresh(&Certificate, Root))
 	{
-		for Problem in Hosted::Certificate::Verify(&Certificate) {
-			Problems.push(format!(
-				"certificate {} {}: {}",
-				Problem.Code, Problem.Path, Problem.Detail
-			));
-		}
-
-		for Problem in Hosted::Certificate::Fresh(&Certificate, Root) {
-			Problems.push(format!(
-				"certificate {} {}: {}",
-				Problem.Code, Problem.Path, Problem.Detail
-			));
-		}
-	} else {
-		Problems.push(String::from(
-			"Certificate.json is not a canonical certificate",
+		Problems.push(format!(
+			"certificate {} {}: {}",
+			Problem.Code, Problem.Path, Problem.Detail
 		));
 	}
 
+	match (Entry.Check)(Machine, Root) {
+		Ok(Stale) => {
+			for Each in Stale {
+				Problems.push(format!("{Each}; run `{Regen}`"));
+			}
+		},
+
+		Err(Error) => Problems.push(format!("artifact check: {Error}")),
+	}
+
+	Problems.sort();
+
+	Problems.dedup();
+
+	let Is_Glob = |Each:&Hosted::Certificate::DigestRow| {
+		Each.Kind == "Glob" || Each.Path.contains('*')
+	};
+
+	let Direct_Inputs =
+		Certificate.Inputs.iter().filter(|Each| !Is_Glob(Each)).count();
+
+	let Glob_Inputs =
+		Certificate.Inputs.iter().filter(|Each| Is_Glob(Each)).count();
+
+	let Digests_Checked = Certificate
+		.Inputs
+		.iter()
+		.chain(Certificate.Outputs.iter())
+		.filter(|Each| matches!(Each.Kind.as_str(), "File" | "Section"))
+		.count();
+
 	Ok(Some(Certificate_Report {
 		Problems,
-		Direct_Inputs:Direct,
-		Glob_Inputs:Glob,
-		Invariants:Value.Invariants.len(),
-		Digests_Checked:Direct,
+		Direct_Inputs,
+		Glob_Inputs,
+		Invariants:Certificate.Invariants.len(),
+		Digests_Checked,
 	}))
 }
 
@@ -792,19 +647,8 @@ impl Provider for Shared_Provider {
 	fn Certificate(
 		&self,
 		Id:&str,
-		Shape:&str,
 	) -> Result<Option<Certificate_Report>, String> {
-		match Shape {
-			"FactKeys" => {
-				Check_Certificate_Fact_Keys(&self.Root, &self.Machine)
-			},
-
-			"KnowledgeDce" => {
-				Check_Certificate_Knowledge_Dce(&self.Root, &self.Machine)
-			},
-
-			_ => Err(format!("certificate '{Id}': unknown shape '{Shape}'")),
-		}
+		Check_Certificate_Catalog(&self.Root, &self.Machine, Id)
 	}
 
 	fn Profile_Matrix(&self) -> Result<Option<Matrix_Report>, String> {
@@ -817,9 +661,7 @@ impl Provider for Shared_Provider {
 		let Outcome = self
 			.Machine
 			.Derive::<crate::Derivation::KnowledgeDce::Domain>(
-				&crate::Derivation::KnowledgeDce::Input {
-					Root:self.Root.clone(),
-				},
+				&crate::Derivation::KnowledgeDce::Input::New(self.Root.clone()),
 			)
 			.map_err(|Error| Error.to_string())?;
 

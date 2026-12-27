@@ -53,6 +53,16 @@ fn Entry(
 			continue;
 		}
 
+		// The provenance manifest cannot digest itself: the bytes of
+		// `Model/Provenance.json` are the manifest being built, so a recorded
+		// digest would be stale the moment the manifest is written. The
+		// `Maintain.Provenance` row still declares the output (and its
+		// `CheckedIn` policy); `Provenance::Check` accepts the manifest as its
+		// own output and the Derivation catalog `Check` owns its freshness.
+		if Output.as_str() == super::Contract::Manifest_Relative {
+			continue;
+		}
+
 		Recorded_Outputs.push(super::Digest::Output(Root, Output));
 	}
 

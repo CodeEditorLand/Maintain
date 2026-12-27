@@ -38,9 +38,20 @@ pub fn Policy_Allowed(Policy:&str) -> bool {
 	matches!(Policy, "CheckedIn" | "BuildOnly" | "Mixed" | "DirectiveOnly")
 }
 
-/// Whether an output path lives under a build-only `Target` tree.
+/// Generated artifact families that are emitted per build target/variant and
+/// never committed, even though their paths live under `.config/land/generated`
+/// rather than a `Target` tree. `Store.Freeze.Platform` stamps its canonical
+/// certificate `BuildOnly`; the ledger row and digest classification must
+/// agree.
+const BUILD_ONLY_PREFIXES:&[&str] =
+	&[".config/land/generated/platform-freeze/"];
+
+/// Whether an output path lives under a build-only `Target` tree or is a
+/// declared per-build artifact under `.config/land/generated`.
 pub fn Is_Build_Only(Path:&str) -> bool {
-	Path.starts_with("Target/") || Path.contains("/Target/")
+	Path.starts_with("Target/")
+		|| Path.contains("/Target/")
+		|| BUILD_ONLY_PREFIXES.iter().any(|Prefix| Path.starts_with(*Prefix))
 }
 
 /// The policy a row's outputs imply.

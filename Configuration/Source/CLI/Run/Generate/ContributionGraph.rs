@@ -6,16 +6,19 @@
 //!   `Hosted::Derivation::Machine` and the `ContributionGraph::Derive::Domain`
 //!   adapter:
 //!   - `Emit` (also the default when no operation is given): ensures the Rest
-//!     fact tree is fresh, then `ContributionGraph::Derive::Emit(&Root)` emits
-//!     the generated Rust/TypeScript projections, report and certificate
-//!     write-if-changed through `Machine::Emit::<Domain>` and prints the
-//!     changed-artifact count;
+//!     fact tree is fresh, then `Catalog::Emit_One` for
+//!     `Maintain.ContributionGraph` emits the generated Rust/TypeScript
+//!     projections, report and certificate write-if-changed through
+//!     `Machine::Emit::<Domain>` and prints the changed-artifact count;
 //!   - `Check`: ensures facts read-only and runs
 //!     `ContributionGraph::Gate::Check(&Root)` (freshness and invariants);
-//!     writes nothing and exits 1 on findings.
+//!     writes nothing and exits 1 on findings. The gate is intentionally not
+//!     `Catalog::Check_One`: it also verifies the graph digest, schema, row
+//!     counts, compiled table digest and error findings, which the generic
+//!     artifact-freshness check does not own.
 //! - `MUST` keep all fact reading, joining and rendering in
 //!   `ContributionGraph::{Facts,Compute,Render}`; this handler only maps the
-//!   verb to `Derive::Emit` / `Gate::Check`.
+//!   verb to `Catalog::Emit_One` / `Gate::Check`.
 //!
 //! ## Limits
 //!
@@ -52,18 +55,33 @@ pub fn Fn(Operation:Option<Verb::Enum>) -> Type<()> {
 
 	match Operation.unwrap_or(Verb::Enum::Emit) {
 		Verb::Enum::Emit => {
-			let Emission = crate::ContributionGraph::Derive::Emit(&LandRoot)
-				.map_err(|Why| {
-					crate::Runtime::Error::Enum::Refused(Why.to_string())
-				})?;
+			let Id = <crate::ContributionGraph::Derive::Domain as Hosted::Derivation::Domain>::ID;
 
-			let Changed =
-				Emission.Emitted.iter().filter(|Each| Each.Changed).count();
+			let Emitted = crate::Derivation::Catalog::Emit_One(
+				Id,
+				crate::Derivation::Catalog::Shared_Machine(),
+				&LandRoot,
+			)
+			.ok_or_else(|| {
+				crate::Runtime::Error::Enum::Refused(format!(
+					"derivation `{Id}` is not registered"
+				))
+			})?
+			.map_err(|Why| {
+				crate::Runtime::Error::Enum::Refused(Why.to_string())
+			})?;
+
+			let Changed = Emitted.iter().filter(|Each| Each.Changed).count();
 
 			println!("contribution graph: {Changed} artifact(s) changed");
 		},
 
 		Verb::Enum::Check => {
+			// The gate derives through the shared machine; hold the facts
+			// prelude read-only so a stale fact tree refuses instead of being
+			// regenerated during a check.
+			let _Read_Only = crate::Facts::Read_Only::Enter();
+
 			crate::ContributionGraph::Gate::Check(&LandRoot)
 				.map_err(crate::Runtime::Error::Enum::Refused)?;
 

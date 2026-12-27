@@ -76,7 +76,9 @@ impl<'t, 'a> Syntactic::TypeScript::Traverse::Visit<'a> for Collector<'t, 'a> {
 		&mut self,
 		Node:&Syntactic::TypeScript::Oxc::Ast::ast::ImportDeclaration<'a>,
 	) {
-		if Node.import_kind == Syntactic::TypeScript::Oxc::Ast::ast::ImportOrExportKind::Value {
+		if Node.import_kind
+			== Syntactic::TypeScript::Oxc::Ast::ast::ImportOrExportKind::Value
+		{
 			let From =
 				Node.source.value.as_str().unwrap_or_default().to_string();
 
@@ -111,7 +113,9 @@ impl<'t, 'a> Syntactic::TypeScript::Traverse::Visit<'a> for Collector<'t, 'a> {
 			}
 		}
 
-		Syntactic::TypeScript::Traverse::walk::walk_import_declaration(self, Node);
+		Syntactic::TypeScript::Traverse::walk::walk_import_declaration(
+			self, Node,
+		);
 	}
 
 	fn visit_variable_declaration(
@@ -148,7 +152,9 @@ impl<'t, 'a> Syntactic::TypeScript::Traverse::Visit<'a> for Collector<'t, 'a> {
 			}
 		}
 
-		Syntactic::TypeScript::Traverse::walk::walk_variable_declaration(self, Node);
+		Syntactic::TypeScript::Traverse::walk::walk_variable_declaration(
+			self, Node,
+		);
 	}
 
 	fn visit_call_expression(
@@ -225,14 +231,19 @@ fn RegisterSingleton(
 		return None;
 	}
 
-	let Syntactic::TypeScript::Oxc::Ast::ast::Argument::Identifier(Symbol) = &Node.arguments[0] else {
+	let Syntactic::TypeScript::Oxc::Ast::ast::Argument::Identifier(Symbol) =
+		&Node.arguments[0]
+	else {
 		return None;
 	};
 
 	let Second = &Node.arguments[1];
 
 	let (Implementation, Mode) =
-		if let Syntactic::TypeScript::Oxc::Ast::ast::Argument::NewExpression(New) = Second {
+		if let Syntactic::TypeScript::Oxc::Ast::ast::Argument::NewExpression(
+			New,
+		) = Second
+		{
 			if let Syntactic::TypeScript::Oxc::Ast::ast::Expression::Identifier(Callee) = &New.callee {
 				if Callee.name.as_str() == "SyncDescriptor" {
 					let First = New
@@ -280,7 +291,9 @@ fn RegisterSingleton(
 	})
 }
 
-fn ModeOf(Argument:Option<&Syntactic::TypeScript::Oxc::Ast::ast::Argument<'_>>) -> String {
+fn ModeOf(
+	Argument:Option<&Syntactic::TypeScript::Oxc::Ast::ast::Argument<'_>>,
+) -> String {
 	match Argument {
 		Some(Syntactic::TypeScript::Oxc::Ast::ast::Argument::BooleanLiteral(Value)) => {
 			match Value.value {
@@ -313,7 +326,9 @@ fn ModeOf(Argument:Option<&Syntactic::TypeScript::Oxc::Ast::ast::Argument<'_>>) 
 	}
 }
 
-fn IsCollection(Object:&Syntactic::TypeScript::Oxc::Ast::ast::Expression<'_>) -> bool {
+fn IsCollection(
+	Object:&Syntactic::TypeScript::Oxc::Ast::ast::Expression<'_>,
+) -> bool {
 	let Name = match Object {
 		Syntactic::TypeScript::Oxc::Ast::ast::Expression::Identifier(Ident) => {
 			Some(Ident.name.as_str())
@@ -329,7 +344,9 @@ fn IsCollection(Object:&Syntactic::TypeScript::Oxc::Ast::ast::Expression<'_>) ->
 	matches!(Name, Some("serviceCollection" | "services" | "collection"))
 }
 
-fn ModuleName(Name:&Syntactic::TypeScript::Oxc::Ast::ast::ModuleExportName<'_>) -> String {
+fn ModuleName(
+	Name:&Syntactic::TypeScript::Oxc::Ast::ast::ModuleExportName<'_>,
+) -> String {
 	match Name {
 		Syntactic::TypeScript::Oxc::Ast::ast::ModuleExportName::IdentifierName(Ident) => {
 			Ident.name.to_string()
@@ -349,5 +366,4 @@ fn Slice<'a>(Text:&'a str, Span:Syntactic::TypeScript::Oxc::Span) -> &'a str {
 	Text.get(Span.start as usize..Span.end as usize).unwrap_or("")
 }
 
-use Syntactic::TypeScript::Traverse::Visit;
-use Syntactic::TypeScript::Oxc::GetSpan;
+use Syntactic::TypeScript::{Oxc::GetSpan, Traverse::Visit};

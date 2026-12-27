@@ -2,7 +2,12 @@
 //!
 //! ## Contract
 //!
-//! - `Input { Root }`: the Land root the DCE machine reads.
+//! - `Input::New(Root)`: the Land root the DCE machine reads plus one lazily
+//!   initialized `Ingest::Ingested` snapshot owned by that input value.
+//!   `Fingerprint` and `Derive` of the same `Machine::Derive` call share the
+//!   snapshot, so a cache miss reads and parses the DCE sources once instead of
+//!   twice. Construct a fresh `Input` for every lookup that must observe
+//!   changed sources; reusing one input value reuses its snapshot and key.
 //! - `Output`: adapter-owned typed projection of
 //!   `KnowledgeDce::Run::RunOutcome` (`Ok`, `Plan`, `Certificate`, `State`,
 //!   `Texts`, typed `Invariants`, `Stages`, `Services`), with `Plan` kept as
@@ -11,9 +16,10 @@
 //!   certificate's `Inputs`) through `KnowledgeDce::Contract::Fingerprint_Of`,
 //!   the same helper `KnowledgeDce::Derive::Fn` uses to stamp the canonical
 //!   certificate key; no absolute root enters the key.
-//! - `Derive` calls `KnowledgeDce::Run::Fn(Root, Options { Write:false,
-//!   Services:true })`; it never writes. `Artifacts` maps `Texts` to the same
-//!   four output paths for `Machine::Emit`.
+//! - `Derive` calls `KnowledgeDce::Run::Fn_Ingested(Root, Options { Write:
+//!   false, Services:true }, Ingested)` with the snapshot `Fingerprint` already
+//!   digested; it never writes and never ingests again. `Artifacts` maps
+//!   `Texts` to the same four output paths for `Machine::Emit`.
 //! - `Provenance` copies the canonical certificate fields rendered by
 //!   `KnowledgeDce::Derive::Fn` (`Generator`, `Stages`, `Inputs`, `Outputs`,
 //!   `Invariants`, `Regen`, `Policy`, `Metadata`) onto the engine certificate,
@@ -23,16 +29,19 @@
 //!
 //! ## Limits
 //!
-//! - `Fingerprint` currently calls `KnowledgeDce::Ingest::Fn` to obtain the
-//!   digest map, so a cache lookup still ingests (reads/parses) the sources;
-//!   the expensive graph/decide/services/plan stages are skipped on a hit. A
-//!   future `KnowledgeDce::Derive(&Values)` entry point can remove the
-//!   duplicate ingest without changing this adapter's public contract.
+//! - `Fingerprint` still ingests once per fresh `Input` (the digest map is the
+//!   input description), and a memory or persistent hit stops there; the
+//!   expensive graph/decide/services/plan stages run only on a miss. The
+//!   services stage itself is not part of the snapshot: on a miss it still
+//!   reads the ServiceGraph trees and the previous `State.json` cache.
 //! - `Plan`/`Certificate`/`State` stay `serde_json::Value` until the
 //!   KnowledgeDce owner exposes typed equivalents; the adapter does not
 //!   re-shape their sorted keys.
 
-use std::path::PathBuf;
+use std::{
+	path::PathBuf,
+	sync::{Arc, OnceLock},
+};
 
 use Hosted::Derivation::{
 	Artifact,
@@ -44,10 +53,62 @@ use Hosted::Derivation::{
 use serde_json::Value;
 
 /// Typed input of the KnowledgeDce derivation.
-#[derive(Debug, Clone, PartialEq, Eq)]
+#[derive(Clone)]
 pub struct Input {
 	pub Root:PathBuf,
+
+	Snapshot:
+		Arc<OnceLock<Result<crate::KnowledgeDce::Ingest::Ingested, String>>>,
 }
+
+impl Input {
+	/// Create an input for `Root`; no ingest happens until the input is first
+	/// fingerprinted or derived.
+	pub fn New(Root:impl Into<PathBuf>) -> Self {
+		Input { Root:Root.into(), Snapshot:Arc::new(OnceLock::new()) }
+	}
+
+	/// Number of ingest passes this input value has performed: `0` before its
+	/// first use, then exactly `1` for the rest of its lifetime.
+	pub fn Ingest_Count(&self) -> usize {
+		usize::from(self.Snapshot.get().is_some())
+	}
+
+	/// The one ingest shared by `Fingerprint` and `Derive`.
+	fn Ingested(
+		&self,
+	) -> Result<&crate::KnowledgeDce::Ingest::Ingested, Error> {
+		let Slot = self
+			.Snapshot
+			.get_or_init(|| crate::KnowledgeDce::Ingest::Fn(&self.Root));
+
+		match Slot {
+			Ok(Ingested) => Ok(Ingested),
+
+			Err(Why) => {
+				Err(Error::Fn(<Domain as DerivationDomain>::ID, Why.clone()))
+			},
+		}
+	}
+}
+
+impl std::fmt::Debug for Input {
+	fn fmt(&self, Formatter:&mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+		Formatter
+			.debug_struct("Input")
+			.field("Root", &self.Root)
+			.field("Ingest_Count", &self.Ingest_Count())
+			.finish()
+	}
+}
+
+impl PartialEq for Input {
+	/// Identity is the root, matching the previous `Input { Root }` contract;
+	/// the snapshot is a per-value memo, not part of equality.
+	fn eq(&self, Other:&Self) -> bool { self.Root == Other.Root }
+}
+
+impl Eq for Input {}
 
 /// One typed structural invariant row.
 #[derive(Debug, Clone, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
@@ -124,8 +185,7 @@ impl DerivationDomain for Domain {
 	const VERSION:&'static str = crate::KnowledgeDce::Contract::Domain_Version;
 
 	fn Fingerprint(Input:&Self::Input) -> Result<Fingerprint, Error> {
-		let Ingested = crate::KnowledgeDce::Ingest::Fn(&Input.Root)
-			.map_err(|Why| Error::Fn(Self::ID, Why))?;
+		let Ingested = Input.Ingested()?;
 
 		Ok(crate::KnowledgeDce::Contract::Fingerprint_Of(&Ingested.Digests))
 	}
@@ -134,9 +194,12 @@ impl DerivationDomain for Domain {
 		Input:&Self::Input,
 		_Context:&Context<'_>,
 	) -> Result<Self::Output, Error> {
-		let Outcome = crate::KnowledgeDce::Run::Fn(
+		let Ingested = Input.Ingested()?;
+
+		let Outcome = crate::KnowledgeDce::Run::Fn_Ingested(
 			&Input.Root,
 			&crate::KnowledgeDce::Run::Options { Write:false, Services:true },
+			Ingested,
 		)
 		.map_err(|Why| Error::Fn(Self::ID, Why))?;
 

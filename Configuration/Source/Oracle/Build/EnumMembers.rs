@@ -51,8 +51,10 @@ pub(crate) fn Fn(Sheet:&Sheet, Enum:&TSEnumDeclaration) -> Vec<Member> {
 	Members
 }
 
-use Syntactic::TypeScript::Oxc::Ast::ast::{TSEnumDeclaration, TSEnumMemberName};
-use Syntactic::TypeScript::Oxc::GetSpan;
+use Syntactic::TypeScript::Oxc::{
+	Ast::ast::{TSEnumDeclaration, TSEnumMemberName},
+	GetSpan,
+};
 
 use crate::Oracle::{
 	Module::Sheet::Struct as Sheet,

@@ -2,78 +2,54 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(LandRoot:&Path, DryRun:bool) -> Type<bool>`: derive the Common DTO
-//!   project through `Derive::DTO::Derive::Surface::Fn::Fn`, render every
-//!   family's Sky and Mountain output, and write each through
-//!   `Codegen::Engine::Emit::Write` only when its bytes differ and `DryRun` is
-//!   false; return whether any output changed.
+//! - `Fn(LandRoot:&Path, DryRun:bool) -> Type<bool>`: run the shared
+//!   `Derivation::DTO::Domain` through `Hosted::Derivation::Machine`. A dry run
+//!   calls `Machine::Check` (read-only) and reports whether any rendered
+//!   artifact differs from disk; a real run calls `Machine::Emit`
+//!   (write-if-changed, atomic) and reports whether any artifact changed.
 //! - `MUST` read the DTO facts from `Derive::DTO`, never from a second DTO list
-//!   (mechanism: one `Project`).
-//! - `MUST NOT` write in a dry run (mechanism: `Emit::Write` receives `DryRun`
-//!   and compares without writing).
-//! - Refuses a derivation, render, parse or write failure as `Enum::Manifest`.
+//!   (mechanism: one `Domain`, one `Project`).
+//! - `MUST NOT` write in a dry run (mechanism: `Machine::Check` never writes).
+//! - Refuses a derivation, render, parse, type-check or write failure as
+//!   `Enum::Manifest`.
 //!
 //! ## Limits
 //!
 //! - A serde-tagged data enum is declared as the union of its payload types;
 //!   the discriminant key stays with the Rust serde attribute.
+//! - Rendering is the legacy single implementation (`RenderTs` / `RenderRust`);
+//!   this module only routes it through the derivation machine.
 
 /// Emit the generated Sky DTO declarations and Mountain DTO aliases.
 ///
 /// # Errors
 ///
-/// Returns `Enum::Manifest` when the DTO project cannot be derived or
-/// rendered, or when a target cannot be compared or written.
+/// Returns `Enum::Manifest` when the DTO domain cannot be derived, rendered,
+/// type-checked, compared or written.
 pub fn Fn(LandRoot:&Path, DryRun:bool) -> Type<bool> {
-	let Project = crate::Derive::DTO::Derive::Surface::Fn::Fn(LandRoot)
-		.map_err(|Each| {
-			let mut Message = String::from("dto: ");
+	let Input = crate::Derivation::DTO::Input::New(LandRoot);
 
-			let _ = write!(Message, "{Each}");
+	let Machine = Hosted::Derivation::Machine::New();
 
-			Enum::Manifest(Message)
-		})?;
+	if DryRun {
+		let Rows = Machine
+			.Check::<crate::Derivation::DTO::Domain>(&Input)
+			.map_err(Refusal)?;
 
-	let mut Changed = false;
-
-	// Families with no cross-family imports render first, so an imported
-	// family's declaration file exists before a dependent family is
-	// type-checked.
-	let mut Order:Vec<&Family_Model> = Project.Families.iter().collect();
-
-	Order.sort_by_key(|Each| !Each.Imports.is_empty());
-
-	for Family in Order {
-		let Ts = super::RenderTs::Fn(LandRoot, Family)?;
-
-		let Ts_Path = LandRoot.join(&Family.Outputs.Sky);
-
-		let Rust = super::RenderRust::Fn(&Project, Family)?;
-
-		Changed |= crate::Codegen::Engine::Emit::Write::Fn(
-			&Ts_Path,
-			&Ts,
-			super::Constants::Producer::Const,
-			DryRun,
-			None,
-		)?
-		.Changed
-			|| crate::Codegen::Engine::Emit::Write::Fn(
-				&LandRoot.join(&Family.Outputs.Mountain),
-				&Rust,
-				super::Constants::Producer::Const,
-				DryRun,
-				None,
-			)?
-			.Changed;
+		return Ok(Rows.iter().any(|Each| Each.Changed));
 	}
 
-	Ok(Changed)
+	let Emission = Machine
+		.Emit::<crate::Derivation::DTO::Domain>(&Input)
+		.map_err(Refusal)?;
+
+	Ok(Emission.Emitted.iter().any(|Each| Each.Changed))
 }
 
-use std::{fmt::Write as _, path::Path};
+fn Refusal(Each:Hosted::Derivation::Error) -> Enum {
+	Enum::Manifest(format!("dto: {Each}"))
+}
 
-use crate::{
-	Derive::DTO::Model::Family_Model::Struct as Family_Model,
-	Runtime::Error::{Enum, Result::Type},
-};
+use std::path::Path;
+
+use crate::Runtime::Error::{Enum, Result::Type};

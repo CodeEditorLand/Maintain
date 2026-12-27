@@ -126,13 +126,10 @@ pub(crate) fn Fn(
 	}
 }
 
-use Syntactic::TypeScript::Oxc::Ast::ast::{
-	PropertyKey,
-	TSInterfaceDeclaration,
-	TSSignature,
-	TSTypeName,
+use Syntactic::TypeScript::Oxc::{
+	Ast::ast::{PropertyKey, TSInterfaceDeclaration, TSSignature, TSTypeName},
+	GetSpan,
 };
-use Syntactic::TypeScript::Oxc::GetSpan;
 
 use crate::Oracle::{
 	Build::{Parameters::Fn as Parameters, Property::Fn as Property},

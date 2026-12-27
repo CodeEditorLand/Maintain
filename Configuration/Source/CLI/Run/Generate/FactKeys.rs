@@ -2,26 +2,70 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(Check) -> Type<()>`: the `FactKeys` verb. With `--Check`, compare a
-//!   fresh derivation with the committed `Keys.rs` and certificate and write
-//!   nothing (refuse when stale); otherwise write changed artifacts atomically.
+//! - `Fn(Check) -> Type<()>`: the `FactKeys` verb over the catalog row
+//!   `Maintain.FactKeys` on `Catalog::Shared_Machine()`. With `--Check`,
+//!   `Catalog::Check_One` compares a fresh derivation with the committed
+//!   `Keys.rs` and certificate and writes nothing (refuse when stale);
+//!   otherwise `Catalog::Emit_One` writes changed artifacts atomically and
+//!   reports the changed count.
 //!
 //! ## Limits
 //!
-//! - Owns one `CLI::Verb::Enum` arm; the derivation lives in
-//!   `Derive::FactKeys`.
+//! - Owns one `CLI::Verb::Enum` arm; the derivation lives in `Derive::FactKeys`
+//!   and the catalog row is the single handler seam (the generic `Maintain
+//!   Derivations Emit|Check --Only Maintain.FactKeys` reaches the same row).
+//!   The per-file `Derive::FactKeys::{Write,Check}` helpers remain the
+//!   library/validator seam and are not called here.
 
 /// Derive or check the fact-derived key tables.
 pub fn Fn(Check:bool) -> Type<()> {
 	let LandRoot = Root::Fn::Fn()?;
+
+	let Machine = crate::Derivation::Catalog::Shared_Machine();
+
+	let Id =
+		<crate::Derivation::FactKeys::Domain as Hosted::Derivation::Domain>::ID;
+
+	let Missing = || {
+		crate::Runtime::Error::Enum::Refused(format!(
+			"derivation `{Id}` is not registered"
+		))
+	};
 
 	if Check {
 		// Read-only check: verify facts, never regenerate inside `--Check`.
 		crate::Facts::Ensure::Check(&LandRoot)
 			.map_err(crate::Runtime::Error::Enum::Refused)?;
 
-		crate::Derive::FactKeys::Check::At::Fn(&LandRoot)
-			.map_err(crate::Runtime::Error::Enum::Refused)?;
+		// Keep the shared machine's facts prelude read-only for the whole
+		// check: a fact change between the ensure above and the derivation
+		// must refuse instead of auto-regenerating during `--Check`.
+		let _Read_Only = crate::Facts::Read_Only::Enter();
+
+		let Stale =
+			crate::Derivation::Catalog::Check_One(Id, Machine, &LandRoot)
+				.ok_or_else(Missing)?
+				.map_err(|Why| {
+					crate::Runtime::Error::Enum::Refused(Why.to_string())
+				})?;
+
+		if !Stale.is_empty() {
+			let Names:Vec<String> = Stale
+				.iter()
+				.map(|Each| {
+					std::path::Path::new(Each)
+						.strip_prefix(&LandRoot)
+						.map(|Rel| Rel.display().to_string())
+						.unwrap_or_else(|_| Each.clone())
+				})
+				.collect();
+
+			return Err(crate::Runtime::Error::Enum::Refused(format!(
+				"stale: {} generated key artifact(s) differ: {}; run `Maintain FactKeys`",
+				Names.len(),
+				Names.join(", ")
+			)));
+		}
 
 		println!("fact keys: current");
 
@@ -33,8 +77,11 @@ pub fn Fn(Check:bool) -> Type<()> {
 	crate::Facts::Ensure::Auto(&LandRoot)
 		.map_err(crate::Runtime::Error::Enum::Refused)?;
 
-	let Changed = crate::Derive::FactKeys::Write::Fn(&LandRoot)
-		.map_err(crate::Runtime::Error::Enum::Refused)?;
+	let Emitted = crate::Derivation::Catalog::Emit_One(Id, Machine, &LandRoot)
+		.ok_or_else(Missing)?
+		.map_err(|Why| crate::Runtime::Error::Enum::Refused(Why.to_string()))?;
+
+	let Changed = Emitted.iter().filter(|Each| Each.Changed).count();
 
 	println!("fact keys: {Changed} artifact(s) changed");
 

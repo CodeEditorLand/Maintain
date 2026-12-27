@@ -12,14 +12,21 @@
 //!   syntax-checked with `serde::de::IgnoredAny` instead of materialised as a
 //!   `Value`. `Facts.Meta` must carry `matched` (array), `scanned` and
 //!   `skipped` (numbers).
-//! - Certificates: every `Certificates[]` entry is checked for digest freshness
-//!   by `Shape`:
-//!   - `FactKeys`: `Inputs`/`Outputs` arrays of `{Path, SHA256}` (either case)
-//!     against the files on disk;
-//!   - `KnowledgeDce`: `PlanDigest` equals the SHA-256 of `Plan` bytes and the
-//!     `plan` stage digest; every invariant is `Ok`; non-glob `Inputs` digests
-//!     match disk (glob digests are counted, owned by `Maintain KnowledgeDce
-//!     --Check`).
+//! - Catalog: the registry's `Catalog` section is metadata only (schema tag,
+//!   ledger path and domain count) and is validated against
+//!   `crate::Derivation::Catalog`; `Catalog::Ledger_Findings(Root)` enforces
+//!   that every registered domain has exactly one matching ledger row
+//!   (`Generators[]` for a scanned generator, otherwise `Artifacts[]`) in
+//!   `Element/Maintain/Model/Generation.json` (producer, source, schema,
+//!   certificate, inputs, outputs, regen, policy, gate).
+//! - Certificates: every catalog domain whose `Ledger.Certificate` is non-empty
+//!   is checked through one generic canonical path, with no per-domain shape
+//!   table: the typed provider derives through the registered domain, compares
+//!   the committed `Land.Certificate/1` document with the fresh engine
+//!   certificate, runs `Hosted::Certificate::Verify`/`Fresh` and compares every
+//!   rendered artifact with disk through the catalog's own `Check`. The
+//!   file-level fallback (no typed provider) parses the committed certificate
+//!   at the catalog path and runs the same `Verify`/`Fresh` checks.
 //! - Profile/feature matrix: compares `Plan.Profiles[*].Descriptor` with the
 //!   generated `Profile_Descriptors.rs` entries field by field, requires the
 //!   Plan profile set to equal the descriptor set, requires descriptor
@@ -35,16 +42,16 @@
 //!
 //! - A missing optional derivation is reported as info; a present but stale or
 //!   malformed derivation is an error.
-//! - The typed Deriver API (`crate::Deriver` / shared-deriver-primitive) is the
-//!   intended in-process source for these matrices; until its public API is
-//!   wired here, the validator consumes the serialized derivation artifacts
-//!   through the same `Parse` extractors the generators use.
+//! - `Run` uses the typed `Validate::Derivation::Shared` provider when the Land
+//!   root resolves; `Run_With(…, None)` is the file-level fallback. The
+//!   profile-matrix parity still reads the generated descriptor/pairings files
+//!   as data (the typed matrix report owns the same comparison).
 
 use crate::Validate::{
 	Options,
 	Parse,
 	Report,
-	Repository::{Is_File, Read_Json, Read_Text, Sample, Sha256_File},
+	Repository::{Is_File, Read_Json, Read_Text, Sample},
 };
 
 const Registry_Relative:&str =
@@ -52,26 +59,22 @@ const Registry_Relative:&str =
 
 /// Certificate checks driven from the one derivation registry
 /// (`crate::Derivation::Catalog::All`), not from a second hand-maintained list.
-/// Only the domains that expose a certificate freshness report are mapped.
-fn Catalog_Certificates() -> Vec<(String, String)> {
+/// Every domain whose catalog row declares a canonical certificate artifact is
+/// covered by the same generic check, whatever its certificate shape was
+/// before the canonical `Land.Certificate/1` unification.
+fn Catalog_Certificates() -> Vec<String> {
 	crate::Derivation::Catalog::All()
 		.into_iter()
-		.filter_map(|Each| {
-			if Each.Id.ends_with("FactKeys") {
-				Some((String::from("fact-keys"), String::from("FactKeys")))
-			} else if Each.Id.ends_with("KnowledgeDce") {
-				Some((
-					String::from("knowledge-dce"),
-					String::from("KnowledgeDce"),
-				))
-			} else {
-				None
-			}
-		})
+		.filter(|Each| !Each.Ledger.Certificate.is_empty())
+		.map(|Each| Each.Id.to_string())
 		.collect()
 }
 
-fn Report_Catalog(Report:&mut Report::Report) {
+fn Report_Catalog(
+	Root:&std::path::Path,
+	Registry:&serde_json::Value,
+	Report:&mut Report::Report,
+) {
 	let Findings = crate::Derivation::Catalog::Validate();
 
 	if Findings.is_empty() {
@@ -86,6 +89,71 @@ fn Report_Catalog(Report:&mut Report::Report) {
 		for Finding in &Findings {
 			Report.Error(
 				"derivation catalog",
+				&format!("{}: {}", Finding.Code, Finding.Message),
+			);
+		}
+	}
+
+	// `Derivations.json` carries only catalog metadata, validated against the
+	// catalog itself: schema tag, ledger path and the registered domain count
+	// are never trusted as an independent list.
+	let Some(Metadata) = Registry.get("Catalog") else {
+		Report.Error(
+			"derivation registry catalog metadata",
+			"Derivations.json has no Catalog section",
+		);
+
+		return;
+	};
+
+	let Schema = String_Field(Metadata, "Schema").unwrap_or_default();
+
+	Report.Check(
+		"derivation registry Catalog.Schema equals the derivation catalog schema",
+		Schema == crate::Derivation::Catalog::Schema,
+		&format!(
+			"expected `{}`, found `{Schema}`",
+			crate::Derivation::Catalog::Schema
+		),
+	);
+
+	let Ledger = String_Field(Metadata, "Ledger").unwrap_or_default();
+
+	Report.Check(
+		"derivation registry Catalog.Ledger equals the provenance ledger path",
+		Ledger == crate::Provenance::Contract::Ledger_Relative,
+		&format!(
+			"expected `{}`, found `{Ledger}`",
+			crate::Provenance::Contract::Ledger_Relative
+		),
+	);
+
+	let Declared = Metadata
+		.get("DomainCount")
+		.and_then(serde_json::Value::as_u64)
+		.unwrap_or(0) as usize;
+
+	let Actual = crate::Derivation::Catalog::All().len();
+
+	Report.Check(
+		"derivation registry Catalog.DomainCount equals the registered catalog domains",
+		Declared == Actual,
+		&format!("declared={Declared} catalog={Actual}"),
+	);
+
+	// The generation ledger's Catalog-owned `Artifacts[]` rows must mirror the
+	// catalog projection exactly (missing, duplicate or drifted rows fail).
+	let Ledger_Findings = crate::Derivation::Catalog::Ledger_Findings(Root);
+
+	if Ledger_Findings.is_empty() {
+		Report.Pass(
+			"generation ledger Artifacts mirrors the derivation catalog projection",
+			&format!("{Actual} catalog domain row(s) match"),
+		);
+	} else {
+		for Finding in &Ledger_Findings {
+			Report.Error(
+				"derivation catalog ledger",
 				&format!("{}: {}", Finding.Code, Finding.Message),
 			);
 		}
@@ -108,18 +176,29 @@ fn String_List(Value:&serde_json::Value, Key:&str) -> Option<Vec<String>> {
 	})
 }
 
-fn Digest_Field(Value:&serde_json::Value, Key:&str) -> Option<String> {
-	Value.get(Key).and_then(serde_json::Value::as_str).map(str::to_string)
-}
-
-fn Check_Certificate_Fact_Keys(
+/// File-level fallback when no typed provider is available: verify one
+/// committed canonical certificate and its recorded digests directly through
+/// `Hosted::Certificate`. The path comes from the catalog row, never from a
+/// per-domain table here.
+fn Check_Certificate_Artifact(
 	Root:&std::path::Path,
 	Id:&str,
-	Path:&std::path::Path,
+	Relative:&str,
 	Report:&mut Report::Report,
 ) {
-	let Value = match Read_Json(Path) {
-		Ok(Value) => Value,
+	let Path = Root.join(Relative);
+
+	if !Is_File(&Path) {
+		Report.Info(
+			&format!("certificate {Id}"),
+			&format!("{Relative} not generated yet; skipped"),
+		);
+
+		return;
+	}
+
+	let Text = match Read_Text(&Path) {
+		Ok(Text) => Text,
 
 		Err(Error) => {
 			Report.Error(&format!("certificate {Id}"), &Error);
@@ -128,197 +207,53 @@ fn Check_Certificate_Fact_Keys(
 		},
 	};
 
+	let Certificate = match Hosted::Certificate::Parse(&Text) {
+		Ok(Certificate) => Certificate,
+
+		Err(Error) => {
+			Report.Error(
+				&format!("certificate {Id}"),
+				&format!("{Relative}: {Error}"),
+			);
+
+			return;
+		},
+	};
+
 	let mut Problems:Vec<String> = Vec::new();
 
-	let mut Count:usize = 0;
-
-	for Section in ["Inputs", "Outputs"] {
-		let Entries = Value
-			.get(Section)
-			.or_else(|| Value.get(&Section.to_lowercase()))
-			.and_then(serde_json::Value::as_array);
-
-		let Some(Entries) = Entries else {
-			Problems.push(format!("{Section} must be an array"));
-
-			continue;
-		};
-
-		if Entries.is_empty() {
-			Problems.push(format!("{Section} is empty"));
-		}
-
-		for Entry in Entries {
-			let Relative = Digest_Field(Entry, "Path")
-				.or_else(|| Digest_Field(Entry, "path"));
-
-			let Digest = Digest_Field(Entry, "SHA256")
-				.or_else(|| Digest_Field(Entry, "sha256"));
-
-			let (Some(Relative), Some(Digest)) = (Relative, Digest) else {
-				Problems.push(format!("{Section} entry malformed: {Entry}"));
-
-				continue;
-			};
-
-			Count += 1;
-
-			let File = Root.join(&Relative);
-
-			if !Is_File(&File) {
-				Problems.push(format!("{Section} {Relative} does not exist"));
-
-				continue;
-			}
-
-			let Actual = Sha256_File(&File).unwrap_or_default();
-
-			if Actual != Digest.to_lowercase() {
-				Problems.push(format!(
-					"{Section} {Relative}: certificate {Digest} != actual {Actual}"
-				));
-			}
-		}
+	for Problem in Hosted::Certificate::Verify(&Certificate)
+		.into_iter()
+		.chain(Hosted::Certificate::Fresh(&Certificate, Root))
+	{
+		Problems.push(format!(
+			"certificate {} {}: {}",
+			Problem.Code, Problem.Path, Problem.Detail
+		));
 	}
+
+	let Is_Glob = |Each:&Hosted::Certificate::DigestRow| {
+		Each.Kind == "Glob" || Each.Path.contains('*')
+	};
+
+	let Direct =
+		Certificate.Inputs.iter().filter(|Each| !Is_Glob(Each)).count();
+
+	let Glob = Certificate.Inputs.iter().filter(|Each| Is_Glob(Each)).count();
 
 	Report.Check(
 		&format!(
-			"derivation certificate '{Id}' input/output digests match the files on disk"
+			"derivation certificate '{Id}' is fresh and structurally valid"
 		),
 		Problems.is_empty(),
 		&match Problems.is_empty() {
-			true => format!("{Count} digest(s) checked"),
-
-			false => Problems.join("; "),
-		},
-	);
-}
-
-fn Check_Certificate_Knowledge_Dce(
-	Root:&std::path::Path,
-	Id:&str,
-	Path:&std::path::Path,
-	Plan_Path:&std::path::Path,
-	Report:&mut Report::Report,
-) {
-	let Cert = match Read_Json(Path) {
-		Ok(Value) => Value,
-
-		Err(Error) => {
-			Report.Error(&format!("certificate {Id}"), &Error);
-
-			return;
-		},
-	};
-
-	let Plan = match Read_Json(Plan_Path) {
-		Ok(Value) => Value,
-
-		Err(Error) => {
-			Report.Error(&format!("certificate {Id} plan"), &Error);
-
-			return;
-		},
-	};
-
-	let mut Problems:Vec<String> = Vec::new();
-
-	let Plan_Digest = String_Field(&Cert, "PlanDigest");
-
-	let Plan_Bytes = Sha256_File(Plan_Path).unwrap_or_default();
-
-	if Plan_Digest.as_deref().map(str::to_lowercase).as_deref()
-		!= Some(Plan_Bytes.as_str())
-	{
-		Problems.push(format!(
-			"PlanDigest certificate={} actual={Plan_Bytes}",
-			Show(Plan_Digest.as_deref())
-		));
-	}
-
-	let Plan_Stage = Cert
-		.get("Stages")
-		.and_then(serde_json::Value::as_array)
-		.and_then(|Stages| {
-			Stages.iter().find(|Each| {
-				Each.get("Name").and_then(serde_json::Value::as_str)
-					== Some("plan")
-			})
-		});
-
-	if Plan_Stage.and_then(|Each| Each.get("Digest")) != Cert.get("PlanDigest")
-	{
-		Problems
-			.push(String::from("plan stage digest differs from PlanDigest"));
-	}
-
-	let Invariants = Cert
-		.get("Invariants")
-		.and_then(serde_json::Value::as_array)
-		.map(|Array| Array.iter().collect::<Vec<&serde_json::Value>>())
-		.unwrap_or_default();
-
-	if Invariants.is_empty()
-		|| Invariants.iter().any(|Each| {
-			Each.get("Ok").and_then(serde_json::Value::as_bool) != Some(true)
-		}) {
-		Problems.push(format!("{} invariant(s), not all Ok", Invariants.len()));
-	}
-
-	let Inputs = Cert
-		.get("Inputs")
-		.and_then(serde_json::Value::as_object)
-		.cloned()
-		.unwrap_or_default();
-
-	let mut Direct:usize = 0;
-
-	let mut Glob:usize = 0;
-
-	for (Relative, Digest) in &Inputs {
-		if Relative.contains('*') {
-			Glob += 1;
-
-			continue;
-		}
-
-		Direct += 1;
-
-		let File = Root.join(Relative);
-
-		if !Is_File(&File) {
-			Problems.push(format!("Inputs {Relative}: missing"));
-
-			continue;
-		}
-
-		let Actual = Sha256_File(&File).unwrap_or_default();
-
-		let Digest_Text = Digest
-			.as_str()
-			.map(str::to_string)
-			.unwrap_or_else(|| Digest.to_string());
-
-		if Actual != Digest_Text.to_lowercase() {
-			Problems.push(format!(
-				"Inputs {Relative}: certificate {Digest_Text} != actual {Actual}"
-			));
-		}
-	}
-
-	if Cert.get("Version") != Plan.get("Version") {
-		Problems.push(format!(
-			"Version certificate={} plan={}",
-			Show(Cert.get("Version").and_then(serde_json::Value::as_str)),
-			Show(Plan.get("Version").and_then(serde_json::Value::as_str))
-		));
-	}
-
-	Report.Check(
-		&format!("derivation certificate '{Id}' is fresh: PlanDigest, invariants and direct Inputs digests agree"),
-		Problems.is_empty(),
-		&match Problems.is_empty() {
-			true => format!("{Direct} direct input(s), {Glob} glob digest(s), {} invariant(s)", Invariants.len()),
+			true => {
+				format!(
+					"directInputs={Direct} globInputs={Glob} invariants={} digests={}",
+					Certificate.Invariants.len(),
+					Certificate.Inputs.len() + Certificate.Outputs.len()
+				)
+			},
 
 			false => Problems.join("; "),
 		},
@@ -967,7 +902,7 @@ pub fn Run_With(
 		return Report;
 	}
 
-	Report_Catalog(&mut Report);
+	Report_Catalog(&Root, &Registry, &mut Report);
 
 	// Typed path: the shared Deriver (or a test provider) answers directly;
 	// no generated file is parsed here.
@@ -1009,9 +944,9 @@ pub fn Run_With(
 			Err(Error) => Report.Error("typed facts derivation", &Error),
 		}
 
-		for (Id, Shape) in Catalog_Certificates() {
+		for Id in Catalog_Certificates() {
 			{
-				match Provider.Certificate(&Id, &Shape) {
+				match Provider.Certificate(&Id) {
 					Ok(None) => {
 						Report.Info(
 							&format!("certificate {Id}"),
@@ -1134,68 +1069,17 @@ pub fn Run_With(
 
 	Check_Facts(&Root, &Registry, &mut Report);
 
-	for (Id, Shape) in Catalog_Certificates() {
-		let (Relative, Plan_Relative) = match Shape.as_str() {
-			"FactKeys" => {
-				(
-					String::from(
-						"Element/Mountain/Configuration/Generated/Fact/Keys.certificate.json",
-					),
-					None,
-				)
-			},
-
-			"KnowledgeDce" => {
-				(
-					String::from(
-						".config/land/generated/knowledge-dce/Certificate.json",
-					),
-					Some(String::from(
-						".config/land/generated/knowledge-dce/Plan.json",
-					)),
-				)
-			},
-
-			_ => continue,
+	for Id in Catalog_Certificates() {
+		let Some(Entry) = crate::Derivation::Catalog::Find(&Id) else {
+			continue;
 		};
 
-		let Path = Root.join(&Relative);
-
-		if !Is_File(&Path) {
-			Report.Info(
-				&format!("certificate {Id}"),
-				&format!("{Relative} not generated yet; skipped"),
-			);
-
-			continue;
-		}
-
-		match Shape.as_str() {
-			"FactKeys" => {
-				Check_Certificate_Fact_Keys(&Root, &Id, &Path, &mut Report)
-			},
-
-			"KnowledgeDce" => {
-				let Plan_Path = Root.join(Plan_Relative.unwrap_or_default());
-
-				if !Is_File(&Plan_Path) {
-					Report.Error(
-						&format!("certificate {Id} plan"),
-						"Plan.json is missing",
-					);
-				} else {
-					Check_Certificate_Knowledge_Dce(
-						&Root,
-						&Id,
-						&Path,
-						&Plan_Path,
-						&mut Report,
-					);
-				}
-			},
-
-			_ => {},
-		}
+		Check_Certificate_Artifact(
+			&Root,
+			&Id,
+			Entry.Ledger.Certificate,
+			&mut Report,
+		);
 	}
 
 	Check_Profile_Matrix(&Root, &Registry, &mut Report);

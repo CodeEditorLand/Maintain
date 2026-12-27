@@ -3,10 +3,15 @@
 //! ## Contract
 //!
 //! - `Fn(Root, Options) -> Result<RunOutcome, String>`: the I/O shell of the
-//!   machine: ingest the sources, run the services stage, call the pure
+//!   machine: ingest the sources once, run the services stage, call the pure
 //!   `Derive::Fn(Ingested, Services)` for the five keyed stages, then emit
 //!   `Plan.json`, `Certificate.json`, `State.json` and the generated
 //!   `RouteDispatch.ts`.
+//! - `Fn_Ingested(Root, Options, Ingested) -> Result<RunOutcome, String>`: the
+//!   same shell over a snapshot the caller already ingested (the shared
+//!   `Derivation::KnowledgeDce::Input` uses it so `Fingerprint` and `Derive`
+//!   share one ingest); it reads only the previous `State.json` cache, never
+//!   the DCE sources, and returns the same `RunOutcome` as `Fn`.
 //! - `Write:true` stages every changed artifact to a sibling temporary file
 //!   first and renames them into place together (`State.json` last, the commit
 //!   marker); a staging failure leaves every destination untouched and a rename
@@ -137,6 +142,40 @@ pub fn Fn(Root:&Path, Options:&Options) -> Result<RunOutcome, String> {
 
 	let Ingested = super::Ingest::Fn(Root)?;
 
+	Prepared(Root, Options, Previous, &Ingested)
+}
+
+/// Run the machine over an already-ingested snapshot.
+///
+/// The caller owns the single ingest (`Ingest::Fn` or the shared
+/// `Derivation::KnowledgeDce::Input` snapshot); this shell reads only the
+/// previous `State.json` cache, runs the services stage and the pure
+/// derivation over `Ingested`, and stages/commits artifacts according to
+/// `Options.Write`. `Fn` delegates here after its one ingest, so both entry
+/// points produce the same `RunOutcome` for the same snapshot.
+///
+/// # Errors
+///
+/// Returns a message naming the source path when a fact table or profile
+/// environment cannot be parsed, or when an artifact cannot be staged or
+/// committed.
+pub fn Fn_Ingested(
+	Root:&Path,
+	Options:&Options,
+	Ingested:&Ingested,
+) -> Result<RunOutcome, String> {
+	let Previous = ReadState(Root);
+
+	Prepared(Root, Options, Previous, Ingested)
+}
+
+/// The machine body once the previous state and the ingest snapshot exist.
+fn Prepared(
+	Root:&Path,
+	Options:&Options,
+	Previous:Option<Value>,
+	Ingested:&Ingested,
+) -> Result<RunOutcome, String> {
 	let Graph = Graph::Build(&Ingested.Values);
 
 	let Decisions = DecideProfiles(&Graph, &Ingested.Values);
@@ -145,7 +184,7 @@ pub fn Fn(Root:&Path, Options:&Options) -> Result<RunOutcome, String> {
 		true => {
 			Some(super::Services::Analyze(
 				Root,
-				&Ingested,
+				Ingested,
 				&Decisions,
 				Previous.as_ref(),
 			))
@@ -154,7 +193,7 @@ pub fn Fn(Root:&Path, Options:&Options) -> Result<RunOutcome, String> {
 		false => None,
 	};
 
-	let Derived = super::Derive::Fn(Root, &Ingested, Services.as_ref())?;
+	let Derived = super::Derive::Fn(Root, Ingested, Services.as_ref())?;
 
 	let super::Derive::Derived {
 		Plan,
@@ -198,7 +237,7 @@ pub fn Fn(Root:&Path, Options:&Options) -> Result<RunOutcome, String> {
 		Services,
 		Graph,
 		Decisions,
-		Ingested,
+		Ingested:Ingested.clone(),
 	})
 }
 

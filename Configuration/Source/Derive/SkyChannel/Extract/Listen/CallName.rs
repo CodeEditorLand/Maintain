@@ -10,7 +10,9 @@
 //!   the shared contract.
 
 /// The identifier a call's callee names, when it names one.
-pub(crate) fn Fn(Callee:&Syntactic::TypeScript::Oxc::Ast::ast::Expression<'_>) -> Option<String> {
+pub(crate) fn Fn(
+	Callee:&Syntactic::TypeScript::Oxc::Ast::ast::Expression<'_>,
+) -> Option<String> {
 	match Callee {
 		Syntactic::TypeScript::Oxc::Ast::ast::Expression::Identifier(Value) => {
 			Some(Value.name.as_str().to_string())

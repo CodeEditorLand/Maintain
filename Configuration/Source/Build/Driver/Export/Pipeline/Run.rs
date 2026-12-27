@@ -1,4 +1,17 @@
 //! # Build::Driver::Export::Pipeline::Run: Fold the export plan through `Store::Workflow::Procedure::Advance::Fn`: one handler call
+//!
+//! ## Contract
+//!
+//! - `Fn(Plan, Context)`: folds the export plan in order, marking `Ran` on a
+//!   hook's `Ok`, `Refused` plus a stop on its `Err`, and refusing an unknown
+//!   hook as `unknown export hook: <hook>`.
+//! - With the opt-in `Reactor` Cargo feature and `LAND_REACTOR_BUILD_STAGES`
+//!   truthy, the fold runs through one `Build::Coordinator` session
+//!   (`Coordinator::Run_Export`): one ordered stage per plan step, each hook
+//!   body on a blocking worker thread, `Advance` applied per settlement. The
+//!   returned `(Steps, Result)` and error text are identical to the synchronous
+//!   fold. Inside a Tokio runtime or when the current-thread runtime cannot be
+//!   built, the synchronous fold below is the fallback.
 
 /// Fold the export plan through `Store::Workflow::Procedure::Advance::Fn`: one
 /// handler call per step in order, `Ran` on `Ok`, `Refused` plus a stop on
@@ -9,6 +22,17 @@ pub fn Fn(
 
 	Context:&Context,
 ) -> (Vec<Store::Workflow::Step::Type>, Result<(), String>) {
+	#[cfg(feature = "Reactor")]
+	{
+		if crate::Build::Coordinator::Requested() {
+			if let Some(Outcome) =
+				crate::Build::Coordinator::Run_Export(Plan, Context)
+			{
+				return Outcome;
+			}
+		}
+	}
+
 	crate::Build::Driver::Procedure::Run::Fn(
 		Plan,
 		Context,

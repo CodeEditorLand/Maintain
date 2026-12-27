@@ -16,6 +16,12 @@ pub(crate) struct Struct {
 
 	pub(crate) Rename_All:Option<String>,
 
+	/// Every `#[serde(alias = "...")]` accepted on deserialisation, in
+	/// declaration order. Aliases are not emitted as TypeScript members, but
+	/// the contract validator rejects an alias that collides with another
+	/// field or variant name.
+	pub(crate) Aliases:Vec<String>,
+
 	pub(crate) Skip:bool,
 
 	pub(crate) Skip_Serializing:bool,

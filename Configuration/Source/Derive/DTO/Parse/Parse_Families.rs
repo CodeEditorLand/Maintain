@@ -35,7 +35,15 @@ pub(crate) fn Fn(
 		let mut Imports:BBTreeMap<String, BBTreeMap<String, Vec<String>>> =
 			BBTreeMap::new();
 
-		Parse_File(&Family.Name, &File, &Dir, &[], &mut Items, &mut Imports, 0);
+		Parse_File(
+			&Family.Name,
+			&File,
+			&Dir,
+			&[],
+			&mut Items,
+			&mut Imports,
+			0,
+		)?;
 
 		if Items.is_empty() {
 			return Err(format!(

@@ -21,6 +21,10 @@
 //!   `Generated_DTO` tree with one `#[path]` module per family output.
 //! - `MUST` fail on a missing family, an unresolved manifest name or a stale
 //!   output (mechanism: assertions and `expect`).
+//! - `Domain`: the `Derivation::DTO::Domain` renders the same 52 artifacts,
+//!   stamps a canonical `Land.Certificate/1` equal to the engine certificate,
+//!   round-trips `Encode`/`Decode`, reuses the memory memo and reports every
+//!   committed output and the certificate fresh.
 //!
 //! ## Limits
 //!
@@ -54,6 +58,9 @@
 
 #[path = "DTOGenerator/Manifest.rs"]
 pub mod Manifest;
+
+#[path = "DTOGenerator/Domain.rs"]
+pub mod Domain;
 
 #[path = "DTOGenerator/Support.rs"]
 pub mod Support;

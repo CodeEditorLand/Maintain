@@ -2,8 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - `Schema index`: declares the public `Render` and its `Constant` and
-//!   `Pretty` helpers; owns no definition.
+//! - `Schema index`: declares the public `Render` and its `Constant`, `Pretty`
+//!   and `Rust` helpers; owns no definition.
 //!
 //! ## Limits
 //!
@@ -16,3 +16,5 @@ pub mod Constant;
 pub mod Pretty;
 
 pub mod Render;
+
+pub mod Rust;

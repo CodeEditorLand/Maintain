@@ -29,6 +29,28 @@ pub const Const:&[Binding] = &[
 		Variant:"ExtensionsUninstalled",
 	},
 	Binding {
+		Channel:"extensions",
+
+		Event:"onDidInstallExtensions",
+
+		Variant:"ExtensionsInstalled",
+	},
+	Binding {
+		Channel:"extensions",
+
+		Event:"onInstallExtension",
+
+		Variant:"ExtensionsInstalled",
+	},
+	Binding {
+		Channel:"extensions",
+
+		Event:"onUninstallExtension",
+
+		Variant:"ExtensionsUninstalled",
+	},
+	Binding { Channel:"file", Event:"fileChange", Variant:"VFSFileChange" },
+	Binding {
 		Channel:"lifecycle",
 
 		Event:"onDidChangePhase",
@@ -69,6 +91,20 @@ pub const Const:&[Binding] = &[
 		Event:"onProcessReady",
 
 		Variant:"TerminalCreate",
+	},
+	Binding {
+		Channel:"localPty",
+
+		Event:"onDidChangeProperty",
+
+		Variant:"TerminalPropertyChanged",
+	},
+	Binding {
+		Channel:"storage",
+
+		Event:"onDidChangeStorage",
+
+		Variant:"StorageChanged",
 	},
 	Binding {
 		Channel:"terminal",

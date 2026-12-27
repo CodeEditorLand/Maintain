@@ -274,11 +274,17 @@ pub fn Fn(Verb:Option<Enum>) -> Type<()> {
 
 		Some(Enum::Run { Argument }) => Run::Fn(Argument),
 
+		Some(Enum::Watch { Port, Variant }) => Watch::Fn(Port, Variant),
+
 		Some(Enum::Eliminate { Argument }) => Eliminate::Fn(Argument),
 
 		Some(Enum::Container { Operation }) => Container::Fn(Operation),
 
 		Some(Enum::FactKeys { Check }) => FactKeys::Fn(Check),
+
+		Some(Enum::LanguageAssociations { Check }) => {
+			LanguageAssociations::Fn(Check)
+		},
 
 		Some(Enum::Facts { Check }) => Facts::Fn(Check),
 
@@ -300,6 +306,28 @@ pub fn Fn(Verb:Option<Enum>) -> Type<()> {
 		}) => ServiceGraph::Fn(Json, Out, Disabled, Sides, NoWitness, Root),
 
 		Some(Enum::Tools { Operation }) => crate::Tools::Fn(Operation),
+
+		Some(Enum::Clean {
+			Operation,
+			Apply,
+			Force,
+			Keep,
+			TargetDir,
+			Profile,
+			Budget,
+			Json,
+		}) => {
+			Clean::Fn(crate::Tools::PruneIncremental::Options {
+				Scope:Operation,
+				Apply,
+				Force,
+				Keep,
+				TargetDir,
+				Profile,
+				Budget,
+				Json,
+			})
+		},
 
 		Some(Enum::Validate {
 			Only,
@@ -352,6 +380,7 @@ use crate::{
 				Icon,
 				Implementation,
 				KnowledgeDce,
+				LanguageAssociations,
 				Manual,
 				Provenance,
 				Substitute,
@@ -400,6 +429,7 @@ use crate::{
 				Test,
 				Transfer,
 				Update,
+				Watch,
 			},
 			Planning::{
 				Plan,
@@ -411,6 +441,7 @@ use crate::{
 			},
 			Workspace::{
 				Build,
+				Clean,
 				Container,
 				Debug,
 				Dev,

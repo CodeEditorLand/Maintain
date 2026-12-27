@@ -225,8 +225,10 @@ pub(crate) fn Fn(
 	}
 }
 
-use Syntactic::TypeScript::Oxc::Ast::ast::{Class, Expression, TSInterfaceDeclaration, TSTypeName};
-use Syntactic::TypeScript::Oxc::GetSpan;
+use Syntactic::TypeScript::Oxc::{
+	Ast::ast::{Class, Expression, TSInterfaceDeclaration, TSTypeName},
+	GetSpan,
+};
 
 use crate::Oracle::{
 	Build::{

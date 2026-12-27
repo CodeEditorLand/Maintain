@@ -12,7 +12,7 @@
 //!   canonical list remains `Services`.
 
 /// The workbench DI graph.
-#[derive(Debug, Clone)]
+#[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
 pub struct Struct {
 	pub Root:std::path::PathBuf,
 

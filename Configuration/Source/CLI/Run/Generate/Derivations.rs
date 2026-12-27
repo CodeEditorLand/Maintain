@@ -15,6 +15,16 @@
 //!     `Facts::Ensure::Check`, then `Catalog::Check_One` per selected domain;
 //!     names every stale or missing artifact and exits 1 when any remain;
 //!     writes nothing.
+//!   - Opt-in session: with the `Reactor` Cargo feature and
+//!     `LAND_REACTOR_DERIVATIONS` truthy, `Emit` and `Check` route each
+//!     selected id through one `Derivation::Session` handle (single-owner
+//!     `Operations` with single-flight per `(Kind, Id, Root)`, bounded
+//!     in-flight permits, timeout, cancellation and a bounded outcome ledger)
+//!     instead of the synchronous `Catalog::{Emit_One,Check_One}` loop. The
+//!     printed lines, change counts and refusal messages are unchanged; the
+//!     fact ensure/check stays in front of the session and `Check` keeps the
+//!     worker-thread `Facts::Read_Only` guard. Without the feature or env the
+//!     synchronous path below is exactly the default.
 //! - `MUST` keep every domain's input construction, derivation and artifact
 //!   projection in `Derivation::Catalog` and the owning domain module; this
 //!   handler only maps one verb onto the catalog rows, so a new catalog row is
@@ -105,7 +115,14 @@ pub fn Fn(Operation:Option<Verb::Enum>) -> Type<()> {
 			let Selected =
 				Select(&Only).map_err(crate::Runtime::Error::Enum::Refused)?;
 
-			crate::Facts::Ensure::Auto(&LandRoot)
+			#[cfg(feature = "Reactor")]
+			{
+				if crate::Derivation::Session::Requested() {
+					return Emit_Proactor(&LandRoot, &Selected);
+				}
+			}
+
+			crate::Facts::Ensure::Auto_Gated(&LandRoot)
 				.map_err(crate::Runtime::Error::Enum::Refused)?;
 
 			let Machine = crate::Derivation::Catalog::Shared_Machine();
@@ -164,6 +181,13 @@ pub fn Fn(Operation:Option<Verb::Enum>) -> Type<()> {
 			let Selected =
 				Select(&Only).map_err(crate::Runtime::Error::Enum::Refused)?;
 
+			#[cfg(feature = "Reactor")]
+			{
+				if crate::Derivation::Session::Requested() {
+					return Check_Proactor(&LandRoot, &Selected);
+				}
+			}
+
 			crate::Facts::Ensure::Check(&LandRoot)
 				.map_err(crate::Runtime::Error::Enum::Refused)?;
 
@@ -215,6 +239,145 @@ pub fn Fn(Operation:Option<Verb::Enum>) -> Type<()> {
 			Ok(())
 		},
 	}
+}
+
+/// `Emit` through one `Derivation::Session` handle on a current-thread runtime.
+///
+/// Prints the same per-id lines and returns the same refusal text as the
+/// synchronous loop above.
+#[cfg(feature = "Reactor")]
+fn Emit_Proactor(
+	LandRoot:&std::path::Path,
+	Selected:&[&'static str],
+) -> Type<()> {
+	crate::Facts::Ensure::Auto_Gated(LandRoot)
+		.map_err(crate::Runtime::Error::Enum::Refused)?;
+
+	let Runtime = match tokio::runtime::Builder::new_current_thread()
+		.enable_all()
+		.build()
+	{
+		Ok(Runtime) => Runtime,
+
+		Err(Why) => {
+			return Err(crate::Runtime::Error::Enum::Refused(format!(
+				"derivation session runtime: {Why}"
+			)));
+		},
+	};
+
+	Runtime.block_on(async {
+		let Handle = crate::Derivation::Session::Start(
+			crate::Derivation::Session::Options::default(),
+			|_| {},
+		);
+
+		let mut Failures:Vec<String> = Vec::new();
+
+		for Id in Selected {
+			match Handle.Emit(*Id, LandRoot).await {
+				Ok(Emitted) => {
+					let Changed =
+						Emitted.iter().filter(|Each| Each.Changed).count();
+
+					match Emitted.is_empty() {
+						true => println!("{Id}: no artifacts"),
+
+						false => {
+							println!(
+								"{Id}: {Changed} of {} artifact(s) changed",
+								Emitted.len()
+							)
+						},
+					}
+				},
+
+				Err(Why) => {
+					println!("{Id}: failed: {Why}");
+
+					Failures.push(format!("{Id}: {Why}"));
+				},
+			}
+		}
+
+		if !Failures.is_empty() {
+			return Err(crate::Runtime::Error::Enum::Refused(format!(
+				"derivations failed: {}",
+				Failures.join("; ")
+			)));
+		}
+
+		Ok(())
+	})
+}
+
+/// `Check` through one `Derivation::Session` handle on a current-thread
+/// runtime; every `Check` job runs read-only.
+///
+/// Prints the same per-id lines and returns the same refusal text as the
+/// synchronous loop above.
+#[cfg(feature = "Reactor")]
+fn Check_Proactor(
+	LandRoot:&std::path::Path,
+	Selected:&[&'static str],
+) -> Type<()> {
+	crate::Facts::Ensure::Check(LandRoot)
+		.map_err(crate::Runtime::Error::Enum::Refused)?;
+
+	let Runtime = match tokio::runtime::Builder::new_current_thread()
+		.enable_all()
+		.build()
+	{
+		Ok(Runtime) => Runtime,
+
+		Err(Why) => {
+			return Err(crate::Runtime::Error::Enum::Refused(format!(
+				"derivation session runtime: {Why}"
+			)));
+		},
+	};
+
+	Runtime.block_on(async {
+		let Handle = crate::Derivation::Session::Start(
+			crate::Derivation::Session::Options::default(),
+			|_| {},
+		);
+
+		let mut Stale:Vec<String> = Vec::new();
+
+		for Id in Selected {
+			match Handle.Check(*Id, LandRoot).await {
+				Ok(Problems) if Problems.is_empty() => {
+					println!("{Id}: current");
+				},
+
+				Ok(Problems) => {
+					for Problem in Problems {
+						println!("{Id}: {Problem}");
+
+						Stale.push(format!("{Id}: {Problem}"));
+					}
+				},
+
+				Err(Why) => {
+					println!("{Id}: failed: {Why}");
+
+					Stale.push(format!("{Id}: {Why}"));
+				},
+			}
+		}
+
+		if !Stale.is_empty() {
+			return Err(crate::Runtime::Error::Enum::Refused(format!(
+				"derivation artifacts are stale: {}",
+				Stale.join("; ")
+			)));
+		}
+
+		println!("derivations: current");
+
+		Ok(())
+	})
 }
 
 use crate::Runtime::{Error::Result::Type, Root};

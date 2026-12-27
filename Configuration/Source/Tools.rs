@@ -10,7 +10,9 @@
 //!   helper-module wiring), `BuildConfig` (Cargo config/profile invariants and
 //!   the single Tauri `beforeBuildCommand` owner), `Nls` (generated NLS
 //!   artefact validation), `CoverageMatrix` (derived coverage summary tables)
-//!   and `PruneIncremental` (bounded Cargo incremental session GC).
+//!   and `PruneIncremental` (the target cache cleanup engine behind the
+//!   canonical `Maintain Clean` verb and the legacy `Tools PruneIncremental`
+//!   entry point).
 //! - `Verb::Enum`: the closed set of `Maintain Tools <Name>` operations.
 //! - `Fn(<Verb>) -> Type<()>`: dispatch one operation; validators return exit
 //!   code 1 on findings, utilities keep their original exit codes.
@@ -26,8 +28,9 @@
 //! - Does not execute JavaScript. The `ipc-protocol.js` transport lifecycle
 //!   behaviour stays in a minimal Node test (`Script/Test/test/`) because it
 //!   genuinely exercises JS; every static check lives in `TauriScripts`.
-//! - `PruneIncremental` is the only writer that deletes anything, and only with
-//!   `--Apply`.
+//! - `PruneIncremental` is the single cleanup engine that deletes target
+//!   entries, and only with `--Apply`; `Maintain Clean` is its canonical CLI
+//!   and `Tools PruneIncremental` remains as a compatibility entry point.
 //!
 //! Because: static analysis, derivation, code generation and validation belong
 //! to Rust; the removed `Script/*.mjs` helpers were only ad-hoc entry points.
@@ -105,6 +108,7 @@ pub enum Verb {
 	},
 
 	/// Bound Cargo's per-feature-set incremental sessions (dry run by default).
+	/// Prefer the canonical `Maintain Clean` verb for new callers.
 	#[command(name = "PruneIncremental")]
 	PruneIncremental {
 		/// Delete the stale sessions instead of only reporting them.
@@ -133,7 +137,7 @@ pub enum Verb {
 /// operation reports a failure through the runtime error type. Validators
 /// with findings exit the process with status 1 (matching the removed
 /// scripts); `PruneIncremental` exits 2 when a build process is running and
-/// `--Force` was not passed.
+/// `--Force` was not passed. The same engine backs `Maintain Clean`.
 pub fn Fn(Operation:Verb) -> crate::Runtime::Error::Result::Type<()> {
 	let Root = crate::Runtime::Root::Fn::Fn()?;
 

@@ -1,0 +1,413 @@
+//! # LanguageAssociations::Tests: pure table, render and domain contract tests
+//!
+//! ## Contract
+//!
+//! - `Fixture`: a small synthetic contribution fact plus supplemental manifest
+//!   carrying extensions, filenames, filename patterns, aliases and a
+//!   marketplace-only language.
+//! - Tests cover canonical ordering, lowercasing, last-wins deduplication,
+//!   alias lookup data, the incomplete-fact refusal, deterministic rendering,
+//!   domain memory/persistent caching, certificate equality/verification and
+//!   `Check`/`Emit` write-if-changed behavior under an OS temp directory only.
+//!
+//! ## Limits
+//!
+//! - Never writes under the repository root; no external tools or builds are
+//!   invoked.
+
+use std::sync::Arc;
+
+use Hosted::Derivation::{Cache, Domain as _, FileStore, Machine};
+
+use super::{
+	Compute,
+	Derive::{Domain, Input},
+	Facts,
+	Gate,
+	Model::Output_Schema,
+	Render,
+};
+
+fn Fixture() -> (String, String) {
+	let Fact = serde_json::json!({
+		"Schema":"Land.VSCodeContributions/1",
+		"Scanned":2,
+		"Skipped":0,
+		"Extensions":[
+			{
+				"ID":"acme.two",
+				"Directory":"acme.two",
+				"Languages":[
+					{
+						"ID":"other",
+						"Aliases":[],
+						"Extensions":[".acme.md"],
+						"Filenames":[],
+						"FilenamePatterns":[],
+					},
+				],
+			},
+			{
+				"ID":"acme.one",
+				"Directory":"acme.one",
+				"Languages":[
+					{
+						"ID":"acme",
+						"Aliases":["Acme","acme"],
+						"Extensions":[".acme",".acme.md"],
+						"Filenames":["AcmeFile"],
+						"FilenamePatterns":["*.acme.json","**/acme/*.md"],
+					},
+					{
+						"ID":"yaml",
+						"Aliases":["YAML","yaml"],
+						"Extensions":[".yaml",".yml"],
+						"Filenames":["Makefile"],
+						"FilenamePatterns":["Makefile.*"],
+					},
+				],
+			},
+		],
+	});
+
+	let Supplemental = serde_json::json!({
+		"Schema":"Land.LanguageAssociationsSupplemental/1",
+		"Languages":[
+			{
+				"ID":"toml",
+				"Aliases":["TOML","toml"],
+				"Extensions":[".toml"],
+				"Filenames":[],
+				"FilenamePatterns":[],
+			},
+		],
+		"Aliases":[
+			{"Alias":"yml","Language":"yaml"},
+			{"Alias":"ac","Language":"acme"},
+		],
+		"AlwaysIDs":["plaintext"],
+	});
+
+	(
+		serde_json::to_string_pretty(&Fact).expect("fact json"),
+		serde_json::to_string_pretty(&Supplemental).expect("supplemental json"),
+	)
+}
+
+fn Output() -> super::Model::Output {
+	let (Fact, Supplemental) = Fixture();
+
+	let Facts = Facts::From_Text(&Fact, &Supplemental).expect("fixture facts");
+
+	Compute::Fn(&Facts).expect("fixture compute")
+}
+
+#[test]
+fn Computes_Canonical_Tables() {
+	let Computed = Output();
+
+	assert_eq!(Computed.Schema, Output_Schema);
+
+	assert_eq!(
+		Computed.Counts,
+		super::Model::Counts {
+			Extensions:6,
+			Filenames:2,
+			FilenamePatterns:3,
+			Aliases:7,
+			Languages:5,
+			Supplemental:1,
+		}
+	);
+
+	let Extensions:Vec<(&str, &str)> = Computed
+		.Extensions
+		.iter()
+		.map(|Row| (Row.Extension.as_str(), Row.Language.as_str()))
+		.collect();
+
+	assert_eq!(
+		Extensions,
+		vec![
+			(".acme", "acme"),
+			(".acme.md", "acme"),
+			(".yaml", "yaml"),
+			(".yml", "yaml"),
+			(".acme.md", "other"),
+			(".toml", "toml"),
+		]
+	);
+
+	let Filenames:Vec<(&str, &str)> = Computed
+		.Filenames
+		.iter()
+		.map(|Row| (Row.Filename.as_str(), Row.Language.as_str()))
+		.collect();
+
+	assert_eq!(Filenames, vec![("acmefile", "acme"), ("makefile", "yaml")]);
+
+	let Patterns:Vec<(&str, &str, bool)> = Computed
+		.FilenamePatterns
+		.iter()
+		.map(|Row| (Row.Pattern.as_str(), Row.Language.as_str(), Row.OnPath))
+		.collect();
+
+	assert_eq!(
+		Patterns,
+		vec![
+			("*.acme.json", "acme", false),
+			("**/acme/*.md", "acme", true),
+			("makefile.*", "yaml", false),
+		]
+	);
+
+	assert_eq!(
+		Computed.LanguageIDs,
+		vec!["acme", "other", "plaintext", "toml", "yaml"]
+	);
+
+	let Alias = |Key:&str| {
+		Computed
+			.Aliases
+			.iter()
+			.find(|Row| Row.Alias == Key)
+			.map(|Row| Row.Language.as_str())
+	};
+
+	assert_eq!(Alias("acme"), Some("acme"));
+
+	assert_eq!(Alias("ac"), Some("acme"));
+
+	assert_eq!(Alias("yml"), Some("yaml"));
+
+	assert_eq!(Alias("toml"), Some("toml"));
+
+	assert_eq!(Alias("plaintext"), Some("plaintext"));
+
+	assert!(
+		Computed
+			.Aliases
+			.windows(2)
+			.all(|Pair| Pair[0].Alias.as_str() < Pair[1].Alias.as_str()),
+		"aliases sorted"
+	);
+
+	assert_eq!(Computed.Digest.len(), 64);
+
+	assert_eq!(Computed.Digest, Compute::Digest_Of(&Computed));
+
+	assert!(Computed.Findings.is_empty(), "{:?}", Computed.Findings);
+}
+
+#[test]
+fn Refuses_Incomplete_Contribution_Fact() {
+	let (Fact, Supplemental) = Fixture();
+
+	let mut Value:serde_json::Value =
+		serde_json::from_str(&Fact).expect("fact value");
+
+	if let Some(Language) = Value
+		.pointer_mut("/Extensions/1/Languages/0")
+		.and_then(serde_json::Value::as_object_mut)
+	{
+		Language.remove("Filenames");
+	}
+
+	let Incomplete = serde_json::to_string(&Value).expect("incomplete json");
+
+	let Facts =
+		Facts::From_Text(&Incomplete, &Supplemental).expect("typed facts");
+
+	let Why = Compute::Fn(&Facts).expect_err("incomplete fact must refuse");
+
+	assert!(Why.contains("Filenames"), "{Why}");
+
+	assert!(Why.contains("Rest Fact"), "{Why}");
+}
+
+#[test]
+fn Refuses_Unknown_Supplemental_Alias_Target() {
+	let (Fact, _) = Fixture();
+
+	let Supplemental = serde_json::json!({
+		"Schema":"Land.LanguageAssociationsSupplemental/1",
+		"Languages":[],
+		"Aliases":[{"Alias":"ghost","Language":"missing"}],
+		"AlwaysIDs":[],
+	});
+
+	let Facts = Facts::From_Text(
+		&Fact,
+		&serde_json::to_string(&Supplemental).expect("json"),
+	)
+	.expect("typed facts");
+
+	let Why = Compute::Fn(&Facts).expect_err("unknown target must refuse");
+
+	assert!(Why.contains("unknown language"), "{Why}");
+}
+
+#[test]
+fn Renders_Deterministic_Rust_Projection() {
+	let Computed = Output();
+
+	let First = Render::Rust(&Computed);
+
+	let Second = Render::Rust(&Computed);
+
+	assert_eq!(First, Second);
+
+	assert!(First.starts_with(
+		"// Generated by Maintain LanguageAssociations (Land.LanguageAssociations/1); do not edit.\n"
+	));
+
+	assert!(First.ends_with('\n'));
+
+	assert!(First.contains("pub const EXTENSIONS:&[ExtensionRow] = &["));
+
+	assert!(
+		First.contains(
+			"ExtensionRow { Extension:\".toml\", Language:\"toml\" },"
+		)
+	);
+
+	assert!(First.contains(
+		"PatternRow { Pattern:\"**/acme/*.md\", Language:\"acme\", OnPath:true },"
+	));
+
+	assert!(First.contains("\t\"plaintext\",\n"));
+
+	assert!(First.contains(&format!(
+		"pub const DIGEST:&str = \"{}\";",
+		Computed.Digest
+	)));
+
+	let Invariants = Render::Invariants(&Computed);
+
+	assert!(
+		Invariants.iter().all(|Each| Each.Ok),
+		"invariants: {Invariants:?}"
+	);
+}
+
+#[test]
+fn Domain_Derives_From_Fixture_Caches_And_Verifies_Certificate() {
+	let (Fact, Supplemental) = Fixture();
+
+	let Root = std::env::temp_dir().join(format!(
+		"land-language-associations-test-{}",
+		std::process::id()
+	));
+
+	let _ = std::fs::remove_dir_all(&Root);
+
+	std::fs::create_dir_all(Root.join("Element/Rest/Generated/Fact"))
+		.expect("fact dir");
+
+	std::fs::create_dir_all(Root.join("Element/Mountain/Configuration"))
+		.expect("supplemental dir");
+
+	std::fs::write(Root.join(Facts::Contribution_Path), &Fact)
+		.expect("write fact");
+
+	std::fs::write(Root.join(Facts::Supplemental_Path), &Supplemental)
+		.expect("write supplemental");
+
+	let Input = Input::New(&Root);
+
+	let Machine = Machine::New();
+
+	let First = Machine.Derive::<Domain>(&Input).expect("first derive");
+
+	assert_eq!(First.Cache, Cache::Computed);
+
+	let Second = Machine.Derive::<Domain>(&Input).expect("second derive");
+
+	assert_eq!(Second.Cache, Cache::Memory);
+
+	assert_eq!(First.Value, Second.Value);
+
+	assert_eq!(First.Certificate, Second.Certificate);
+
+	let Encoded = <Domain as Hosted::Derivation::Domain>::Encode(&First.Value)
+		.expect("encode");
+
+	assert_eq!(
+		<Domain as Hosted::Derivation::Domain>::Decode(&Encoded)
+			.expect("decode"),
+		First.Value
+	);
+
+	let Rust_Text = Render::Rust(&First.Value);
+
+	let Certificate_Text = Render::Certificate_Text(
+		&Input,
+		&First.Value,
+		&[(Render::Language_Associations_Rust_Path, Rust_Text.as_str())],
+	);
+
+	let Parsed = Hosted::Certificate::Parse(&Certificate_Text)
+		.expect("parse certificate");
+
+	assert_eq!(Parsed, First.Certificate);
+
+	assert!(
+		Hosted::Certificate::Verify(&First.Certificate).is_empty(),
+		"{:?}",
+		Hosted::Certificate::Verify(&First.Certificate)
+	);
+
+	let Store_Root = Root.join("cache");
+
+	let Store:Arc<dyn Hosted::Derivation::Store> =
+		Arc::new(FileStore::New(&Store_Root));
+
+	let Stored = Machine::With_Store(Store)
+		.Derive::<Domain>(&Input)
+		.expect("stored derive");
+
+	assert_eq!(Stored.Cache, Cache::Computed);
+
+	let Store:Arc<dyn Hosted::Derivation::Store> =
+		Arc::new(FileStore::New(&Store_Root));
+
+	let Replayed = Machine::With_Store(Store)
+		.Derive::<Domain>(&Input)
+		.expect("replayed derive");
+
+	assert_eq!(Replayed.Cache, Cache::Persistent);
+
+	assert_eq!(Replayed.Value, First.Value);
+
+	let Emission = Machine.Emit::<Domain>(&Input).expect("emit");
+
+	assert_eq!(Emission.Emitted.len(), 2);
+
+	assert!(Emission.Emitted.iter().all(|Each| Each.Changed));
+
+	let No_Op = Machine.Emit::<Domain>(&Input).expect("no-op emit");
+
+	assert!(No_Op.Emitted.iter().all(|Each| !Each.Changed));
+
+	assert_eq!(
+		std::fs::read_to_string(
+			Root.join(Render::Language_Associations_Certificate_Path)
+		)
+		.expect("committed certificate"),
+		Certificate_Text
+	);
+
+	let Checked = Machine.Check::<Domain>(&Input).expect("check");
+
+	assert!(Checked.iter().all(|Each| !Each.Changed));
+
+	assert!(
+		Hosted::Certificate::Fresh(&First.Certificate, &Root).is_empty(),
+		"{:?}",
+		Hosted::Certificate::Fresh(&First.Certificate, &Root)
+	);
+
+	Gate::Check(&Root).expect("gate check after emit");
+
+	let _ = std::fs::remove_dir_all(&Root);
+}

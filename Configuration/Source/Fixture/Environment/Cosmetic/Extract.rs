@@ -33,8 +33,9 @@ pub fn Fn(Text:&str) -> Vec<(String, Option<u32>)> {
 }
 
 use bbtree::unsync::BBTreeMap;
-use Syntactic::TypeScript::Oxc::Allocator;
-use Syntactic::TypeScript::Traverse::Visit;
-use Syntactic::TypeScript::Oxc::SourceType;
+use Syntactic::TypeScript::{
+	Oxc::{Allocator, SourceType},
+	Traverse::Visit,
+};
 
 use super::Command_Collector::Struct as Command_Collector;

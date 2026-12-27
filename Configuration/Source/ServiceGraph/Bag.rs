@@ -12,7 +12,7 @@
 //! - Sets are ordered (`BTreeSet`) so reports are deterministic.
 
 /// The `__CEL_SERVICES__` bag graph and its findings.
-#[derive(Debug, Clone)]
+#[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
 pub struct Struct {
 	pub Declared:std::collections::BTreeSet<String>,
 

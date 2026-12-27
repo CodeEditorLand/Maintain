@@ -73,8 +73,15 @@ pub(crate) fn Fn(Attrs:&[Attribute]) -> Serde_Info {
 					}
 				},
 
-				"with" | "serialize_with" | "deserialize_with" | "alias"
-				| "content" => {
+				"alias" => {
+					if let Ok(Value) = Meta.value() {
+						if let Ok(Lit) = Value.parse::<LitStr>() {
+							Info.Aliases.push(Lit.value());
+						}
+					}
+				},
+
+				"with" | "serialize_with" | "deserialize_with" | "content" => {
 					if let Ok(Value) = Meta.value() {
 						let _ = Value.parse::<LitStr>();
 					}

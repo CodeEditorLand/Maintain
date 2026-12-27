@@ -314,7 +314,9 @@ pub(crate) fn Fn(
 		// Facts first: verify the Rest fact snapshot and regenerate stale facts
 		// through the existing Rest generator before any derivation consumes
 		// them. `LAND_FACTS_MODE=check` refuses instead of writing.
-		crate::Facts::Ensure::Auto(&LandRoot)
+		// `Auto_Gated` is `Auto` unless the opt-in `Reactor` feature +
+		// `LAND_REACTOR_FACTS` route the ensure through `Facts::Proactor`.
+		crate::Facts::Ensure::Auto_Gated(&LandRoot)
 			.map_err(crate::Runtime::Error::Enum::Refused)?;
 
 		crate::Build::Driver::Derive::Fn(&LandRoot)?;
@@ -623,6 +625,26 @@ pub(crate) fn Fn(
 	// product already exists as `Rest server`, so this branch selects it.
 	if Web_Shell || Server_Shell {
 		return Server(&Resolved, &EnvironmentVariables);
+	}
+
+	// Opt-in: run the legacy `Prepare -> Execute -> Size` sequence through the
+	// single-owner `Build::Coordinator` when this build has the `Reactor`
+	// Cargo feature and `LAND_REACTOR_BUILD_STAGES` is truthy. The synchronous
+	// sequence below stays the default and is the fallback inside a Tokio
+	// runtime or when the coordinator runtime cannot be built; a failing
+	// `Prepare`/`Execute` keeps its original typed error.
+	#[cfg(feature = "Reactor")]
+	{
+		if crate::Build::Coordinator::Requested() {
+			if let Some(Outcome) = crate::Build::Coordinator::Run_Legacy(
+				&Resolved,
+				Config,
+				&EnvironmentVariables,
+				&Argument.BuildArgs,
+			) {
+				return Outcome;
+			}
+		}
 	}
 
 	// Prepare what the build consumes before it consumes it.

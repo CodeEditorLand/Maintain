@@ -2,8 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - `Schema index`: declares `Producer`, `Head`, `Types` and `Destination`;
-//!   owns no definition.
+//! - `Schema index`: declares `Producer`, `Head`, `Types`, `Mirrors`, `Rust`
+//!   and `Destination`; owns no definition.
 //!
 //! ## Limits
 //!
@@ -15,6 +15,10 @@ pub mod Destination;
 
 pub mod Head;
 
+pub mod Mirrors;
+
 pub mod Producer;
+
+pub mod Rust;
 
 pub mod Types;

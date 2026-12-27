@@ -2,22 +2,24 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(Check) -> Type<()>`: the `FeatureMatrix` verb over the shared
-//!   `Hosted::Derivation::Machine` and the `FeatureMatrix::Derive::Domain`
-//!   adapter:
-//!   - default: `Machine::Emit::<Domain>` derives the matrix and writes
+//! - `Fn(Check) -> Type<()>`: the `FeatureMatrix` verb over the catalog row
+//!   `Maintain::FeatureMatrix` on `Catalog::Shared_Machine()`:
+//!   - default: `Catalog::Emit_One` derives the matrix and writes
 //!     `.config/land/generated/feature-matrix/{FeatureMatrix.json,Certificate.
 //!     json}` only when bytes differ, printing the changed-artifact count;
-//!   - `--Check`: `Machine::Derive::<Domain>` recomputes in memory and compares
-//!     every rendered artifact with the committed file; writes nothing and
-//!     refuses with the stale/missing paths when any differs.
+//!   - `--Check`: `Catalog::Check_One` recomputes in memory and compares every
+//!     rendered artifact with the committed file; writes nothing and refuses
+//!     with the stale/missing paths when any differs.
 //! - `MUST` keep all parsing/joining/rendering in `FeatureMatrix::Derive` and
-//!   the engine; this handler only maps the verb to `Derive`/`Emit`.
+//!   the engine, and input construction/artifact projection in
+//!   `Derivation::Catalog`; this handler only maps the verb onto the row.
 //!
 //! ## Limits
 //!
 //! - Owns one `CLI::Verb::Enum` arm; the derivation lives in
-//!   `crate::FeatureMatrix::Derive`.
+//!   `crate::FeatureMatrix::Derive` and the catalog row is the single handler
+//!   seam (the generic `Maintain Derivations Emit|Check --Only
+//!   Maintain::FeatureMatrix` reaches the same row).
 //! - Exit status is 1 on a stale `--Check` (via `Enum::Refused`).
 
 /// Derive, emit or check the feature matrix artifacts.
@@ -32,40 +34,31 @@ pub fn Fn(Check:bool) -> Type<()> {
 
 	let Machine = crate::Derivation::Catalog::Shared_Machine();
 
-	let Input = crate::FeatureMatrix::Derive::Input::New(LandRoot);
+	let Id = <crate::FeatureMatrix::Derive::Domain as Hosted::Derivation::Domain>::ID;
+
+	let Missing = || {
+		crate::Runtime::Error::Enum::Refused(format!(
+			"derivation `{Id}` is not registered"
+		))
+	};
 
 	if Check {
-		let Outcome = Machine
-			.Derive::<crate::FeatureMatrix::Derive::Domain>(&Input)
-			.map_err(|Why| {
-				crate::Runtime::Error::Enum::Refused(Why.to_string())
-			})?;
+		// Keep the shared machine's facts prelude read-only for the whole
+		// check, not just the explicit ensure above: a fact change between
+		// the two must refuse instead of auto-regenerating during `--Check`.
+		let _Read_Only = crate::Facts::Read_Only::Enter();
 
-		let Artifacts = <crate::FeatureMatrix::Derive::Domain as Hosted::Derivation::Domain>::Artifacts(
-			&Input,
-			&Outcome.Value,
-		);
+		let Stale =
+			crate::Derivation::Catalog::Check_One(Id, Machine, &LandRoot)
+				.ok_or_else(Missing)?
+				.map_err(|Why| {
+					crate::Runtime::Error::Enum::Refused(Why.to_string())
+				})?;
 
-		let mut Problems:Vec<String> = Vec::new();
-
-		for Each in Artifacts {
-			match std::fs::read_to_string(&Each.Path) {
-				Ok(Text) if Text == Each.Text => {},
-
-				Ok(_) => {
-					Problems.push(format!("{}: stale", Each.Path.display()))
-				},
-
-				Err(_) => {
-					Problems.push(format!("{}: missing", Each.Path.display()))
-				},
-			}
-		}
-
-		if !Problems.is_empty() {
+		if !Stale.is_empty() {
 			return Err(crate::Runtime::Error::Enum::Refused(format!(
 				"feature matrix artifacts are stale: {}",
-				Problems.join("; ")
+				Stale.join("; ")
 			)));
 		}
 
@@ -74,11 +67,11 @@ pub fn Fn(Check:bool) -> Type<()> {
 		return Ok(());
 	}
 
-	let Emission = Machine
-		.Emit::<crate::FeatureMatrix::Derive::Domain>(&Input)
+	let Emitted = crate::Derivation::Catalog::Emit_One(Id, Machine, &LandRoot)
+		.ok_or_else(Missing)?
 		.map_err(|Why| crate::Runtime::Error::Enum::Refused(Why.to_string()))?;
 
-	let Changed = Emission.Emitted.iter().filter(|Each| Each.Changed).count();
+	let Changed = Emitted.iter().filter(|Each| Each.Changed).count();
 
 	println!("feature matrix: {Changed} artifact(s) changed");
 

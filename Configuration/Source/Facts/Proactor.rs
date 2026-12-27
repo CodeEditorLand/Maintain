@@ -533,7 +533,7 @@ impl Session {
 				)
 			},
 
-			Operation_Outcome::Timed_Out => {
+			Operation_Outcome::TimedOut => {
 				(
 					Record_Kind::Timed_Out,
 					false,
@@ -1114,6 +1114,49 @@ pub fn Start(
 	*Slot_Lock(&Slot) = Some(Actor.clone());
 
 	Handle { Inner:Arc::new(Handle_Inner { Actor, View }) }
+}
+
+/// Environment switch for the opt-in facts proactor.
+pub const Gate_Env:&str = "LAND_REACTOR_FACTS";
+
+/// Whether the opt-in facts proactor is requested (`LAND_REACTOR_FACTS`
+/// truthy: `1`, `true`, `on`, `yes` or `enabled`). Off by default, so
+/// `Facts::Ensure::Auto` stays the default path.
+pub fn Requested() -> bool {
+	std::env::var(Gate_Env).ok().is_some_and(|Value| {
+		matches!(
+			Value.trim().to_ascii_lowercase().as_str(),
+			"1" | "true" | "on" | "yes" | "enabled"
+		)
+	})
+}
+
+/// Ensure facts through a fresh proactor session on a current-thread runtime,
+/// for synchronous callers such as the build driver
+/// (`Facts::Ensure::Auto_Gated`).
+///
+/// Falls back to `Facts::Ensure::Auto` when already inside a Tokio runtime (a
+/// blocking runtime cannot be started from inside one) or when the runtime
+/// cannot be built.
+pub fn Ensure_Sync(Root:&Path) -> Result<Report, String> {
+	if tokio::runtime::Handle::try_current().is_ok() {
+		return crate::Facts::Ensure::Auto(Root);
+	}
+
+	let Runtime = match tokio::runtime::Builder::new_current_thread()
+		.enable_all()
+		.build()
+	{
+		Ok(Runtime) => Runtime,
+
+		Err(_) => return crate::Facts::Ensure::Auto(Root),
+	};
+
+	Runtime.block_on(async {
+		let Handle = Start(Options::default(), |_| {});
+
+		Handle.Ensure(Root).await
+	})
 }
 
 #[cfg(test)]

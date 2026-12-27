@@ -4,6 +4,7 @@
 /// the two pure rows the first two hooks digest, the Land root, the Rest
 /// program, the profile environment, the loaded configuration and the build
 /// arguments.
+#[derive(Clone)]
 pub struct Struct {
 	/// The resolved profile name the plan runs for.
 	pub Profile:String,

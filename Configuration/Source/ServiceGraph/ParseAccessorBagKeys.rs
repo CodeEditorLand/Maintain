@@ -49,7 +49,9 @@ impl<'a> Syntactic::TypeScript::Traverse::Visit<'a> for Collector<'a> {
 		&mut self,
 		Node:&Syntactic::TypeScript::Oxc::Ast::ast::AssignmentExpression<'a>,
 	) {
-		if Node.operator == Syntactic::TypeScript::Oxc::Ast::ast::AssignmentOperator::Assign {
+		if Node.operator
+			== Syntactic::TypeScript::Oxc::Ast::ast::AssignmentOperator::Assign
+		{
 			if let Syntactic::TypeScript::Oxc::Ast::ast::AssignmentTarget::StaticMemberExpression(
 				Member,
 			) = &Node.left
@@ -84,11 +86,15 @@ impl<'a> Syntactic::TypeScript::Traverse::Visit<'a> for Collector<'a> {
 			}
 		}
 
-		Syntactic::TypeScript::Traverse::walk::walk_assignment_expression(self, Node);
+		Syntactic::TypeScript::Traverse::walk::walk_assignment_expression(
+			self, Node,
+		);
 	}
 }
 
-fn PropertyName(Key:&Syntactic::TypeScript::Oxc::Ast::ast::PropertyKey<'_>) -> Option<String> {
+fn PropertyName(
+	Key:&Syntactic::TypeScript::Oxc::Ast::ast::PropertyKey<'_>,
+) -> Option<String> {
 	match Key {
 		Syntactic::TypeScript::Oxc::Ast::ast::PropertyKey::StaticIdentifier(Ident) => {
 			Some(Ident.name.to_string())

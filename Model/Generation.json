@@ -72,14 +72,17 @@
 			],
 			"Outputs": [
 				"Element/Sky/Source/Function/Generated/ProductIdentity.ts",
+				"Element/Wind/Source/Function/Generated/ProductIdentity.ts",
+				"Element/Cocoon/Source/Protocol/Generated/ProductIdentity.ts",
+				"Element/Common/Configuration/Source/Generated/ProductIdentity.rs",
 				"Element/Mountain/Target/release/product.json",
 				"Element/Mountain/Target/debug/product.json",
 				"Element/Sky/Target/product.json",
 				"Target/release/product.json",
 				"Target/debug/product.json"
 			],
-			"Renderer": "tsrs",
-			"Effect": "Emit the typed identity module and fan product.json copies into the runtime targets",
+			"Renderer": "tsrs+rust",
+			"Effect": "Emit the typed identity modules (Sky, Wind, Cocoon), the Rust identity projection and fan product.json copies into the runtime targets",
 			"Gate": "CodegenCheck"
 		},
 		{
@@ -817,7 +820,7 @@
 			"Source": "Element/Maintain/Configuration/Source/Codegen/Generator/DTO/Fn.rs",
 			"Version": "1.0.0",
 			"Schema": "Land.Codegen.DTO/1",
-			"Certificate": "",
+			"Certificate": "Element/Sky/Source/Generated/DTO/Certificate.json",
 			"Regen": "cargo run -q -p Maintain -- Codegen DTO",
 			"Policy": "CheckedIn",
 			"Status": "Migrated",
@@ -1006,12 +1009,185 @@
 			"Outputs": [
 				"Element/Maintain/Configuration/Generated/ContributionGraph.rs",
 				"Element/Maintain/Configuration/Generated/ContributionGraph.ts",
+				"Element/Maintain/Configuration/Generated/ContributionGraphLiveness.ts",
 				".config/land/generated/contribution-graph/Report.json",
 				".config/land/generated/contribution-graph/Certificate.json"
 			],
 			"Regen": "cargo run -q -p Maintain -- ContributionGraph Emit",
 			"Gate": "ContributionGraphCheck",
 			"Policy": "CheckedIn"
+		},
+		{
+			"ID": "Maintain.ServiceGraph",
+			"Domain": "Maintain",
+			"Producer": "Maintain ServiceGraph",
+			"Source": "Element/Maintain/Configuration/Source/Derivation/ServiceGraph.rs",
+			"Version": "1",
+			"Schema": "Land.Certificate/1",
+			"Certificate": "",
+			"Inputs": [
+				"Dependency/Microsoft/Dependency/Editor/src",
+				"Element/Sky/Source",
+				"Element/Wind/Source",
+				"Element/Mountain/Configuration/Source",
+				"Element/Rest/Generated/Fact"
+			],
+			"Outputs": [],
+			"Regen": "cargo run -q -p Maintain -- ServiceGraph",
+			"Gate": "ServiceGraphGate",
+			"Policy": "DirectiveOnly"
+		},
+		{
+			"ID": "Store.Freeze.Platform",
+			"Domain": "Store",
+			"Producer": "Store.Build.Freeze.Platform",
+			"Source": "Substrate/Store/Source/Build/Freeze/Platform/Derivation.rs",
+			"Version": "1",
+			"Schema": "Land.Certificate/1",
+			"Certificate": ".config/land/generated/platform-freeze/Certificate.json",
+			"Inputs": [
+				"Dependency/Microsoft/Dependency/Editor/src/vs/base/common/platform.ts"
+			],
+			"Outputs": [
+				".config/land/generated/platform-freeze/Certificate.json"
+			],
+			"Regen": "cargo run -q -p Maintain -- Derivations Emit --Only Store.Freeze.Platform",
+			"Gate": "DerivationCatalogCheck",
+			"Policy": "BuildOnly"
+		},
+		{
+			"ID": "tools.build-config",
+			"Domain": "Maintain",
+			"Producer": "Maintain Tools BuildConfig",
+			"Source": "Element/Maintain/Configuration/Source/Tools/Derive.rs",
+			"Version": "1",
+			"Schema": "Land.Certificate/1",
+			"Certificate": "",
+			"Inputs": [
+				".cargo/config.toml",
+				"Cargo.toml",
+				"Element/Mountain/tauri.conf.json",
+				"Element/Maintain/Configuration/Source/Build/Driver/CLI/Stage/TauriConfigOverride.rs",
+				"Element/Maintain/Configuration/Source/Build/Driver/CLI/Stage/Execute.rs",
+				"Element/Maintain/Configuration/Source/Build/Transaction/Mountain/Tauri/Configure_Tauri.rs"
+			],
+			"Outputs": [],
+			"Regen": "cargo run -q -p Maintain -- Tools BuildConfig",
+			"Gate": "build-config",
+			"Policy": "DirectiveOnly"
+		},
+		{
+			"ID": "tools.nls",
+			"Domain": "Maintain",
+			"Producer": "Maintain Tools Nls",
+			"Source": "Element/Maintain/Configuration/Source/Tools/Derive.rs",
+			"Version": "1",
+			"Schema": "Land.Certificate/1",
+			"Certificate": "",
+			"Inputs": [
+				"Element/Rest/Target/Bundle"
+			],
+			"Outputs": [],
+			"Regen": "cargo run -q -p Maintain -- Tools Nls",
+			"Gate": "nls",
+			"Policy": "DirectiveOnly"
+		},
+		{
+			"ID": "Maintain.Provenance",
+			"Domain": "Maintain",
+			"Producer": "Maintain Provenance",
+			"Source": "Element/Maintain/Configuration/Source/Provenance/Domain.rs",
+			"Version": "1",
+			"Schema": "Land.Provenance/1",
+			"Certificate": "",
+			"Inputs": [
+				"Element/Maintain/Model/Generation.json",
+				"Element/Maintain/Configuration/Source/Provenance"
+			],
+			"Outputs": [
+				"Element/Maintain/Model/Provenance.json"
+			],
+			"Regen": "cargo run -q -p Maintain -- Provenance",
+			"Gate": "provenance",
+			"Policy": "CheckedIn"
+		},
+		{
+			"ID": "Maintain.RestFacts",
+			"Domain": "Maintain",
+			"Producer": "Maintain.RestFacts",
+			"Source": "Element/Maintain/Configuration/Source/Derivation/RestFacts.rs",
+			"Version": "1",
+			"Schema": "Land.Certificate/1",
+			"Certificate": "",
+			"Inputs": [
+				"Element/Rest/Generated/Fact/manifest.json"
+			],
+			"Outputs": [],
+			"Regen": "cargo build -p Rest --bin Rest; then run `Maintain Facts` (or `Rest.exe Fact` with working directory Element/Rest)",
+			"Gate": "facts",
+			"Policy": "DirectiveOnly"
+		},
+		{
+			"ID": "Maintain.Conformance",
+			"Domain": "Maintain",
+			"Producer": "Maintain Conformance",
+			"Source": "Element/Maintain/Configuration/Source/Derivation/Conformance.rs",
+			"Version": "conformance/1",
+			"Schema": "Land.Certificate/1",
+			"Certificate": "Element/Mountain/Configuration/Source/IPC/ReactorConformance/Generated/Certificates.certificate.json",
+			"Inputs": [
+				"Element/Mountain/Configuration/Source/IPC/ReactorConformance/Generated/Certificates.json",
+				"Element/Mountain/Configuration/Source/IPC/ReactorConformance/*.rs",
+				"Element/Mountain/Configuration/Source/IPC/ReactorConformance/*/*.rs",
+				"Substrate/Reactor/Source/Conformance.rs",
+				"Substrate/Reactor/Source/Conformance/*.rs"
+			],
+			"Outputs": [
+				"Element/Mountain/Configuration/Source/IPC/ReactorConformance/Generated/Certificates.certificate.json"
+			],
+			"Regen": "cargo run -q -p Maintain -- Derivations Emit --Only Maintain.Conformance",
+			"Gate": "ConformanceCheck",
+			"Policy": "CheckedIn"
+		},
+		{
+			"ID": "Maintain.LanguageAssociations",
+			"Domain": "Maintain",
+			"Producer": "Maintain LanguageAssociations",
+			"Source": "Element/Maintain/Configuration/Source/LanguageAssociations/Derive.rs",
+			"Version": "language-associations/1",
+			"Schema": "Land.Certificate/1",
+			"Certificate": "Element/Mountain/Configuration/Generated/Fact/LanguageAssociations.certificate.json",
+			"Inputs": [
+				"Element/Rest/Generated/Fact/contributions.json",
+				"Element/Mountain/Configuration/LanguageAssociations.json"
+			],
+			"Outputs": [
+				"Element/Mountain/Configuration/Generated/Fact/LanguageAssociations.rs",
+				"Element/Mountain/Configuration/Generated/Fact/LanguageAssociations.certificate.json"
+			],
+			"Regen": "cargo run -q -p Maintain -- LanguageAssociations",
+			"Gate": "LanguageAssociationsGate",
+			"Policy": "CheckedIn"
+		},
+		{
+			"ID": "Maintain.ReactorDescriptors",
+			"Domain": "Maintain",
+			"Producer": "Maintain ReactorDescriptors",
+			"Source": "Element/Maintain/Configuration/Source/Derivation/ReactorDescriptors.rs",
+			"Version": "1",
+			"Schema": "Land.Certificate/1",
+			"Certificate": "",
+			"Inputs": [
+				"Element/Common/Configuration/Source/Workbench/IPC/Channel.rs",
+				"Element/Common/Configuration/Source/Workbench/IPC/Channel/Priority/Priority.rs",
+				"Substrate/Store/Source/Foundation/Vocabulary.rs",
+				"Element/Mountain/Configuration/Source/IPC/ReactorCommands/Descriptor/Rows.rs",
+				"Element/Mountain/Configuration/Source/IPC/ReactorDomainCommands/Descriptor/Rows.rs"
+			],
+			"Outputs": [],
+			"Regen": "cargo run -q -p Maintain -- Gate",
+			"Gate": "ReactorDescriptorsCheck",
+			"Policy": "DirectiveOnly"
 		}
 	],
 	"Findings": [

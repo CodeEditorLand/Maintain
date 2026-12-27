@@ -47,7 +47,10 @@ impl<'a> Syntactic::TypeScript::Traverse::Visit<'a> for Collector<'a> {
 		&mut self,
 		Node:&Syntactic::TypeScript::Oxc::Ast::ast::CallExpression<'a>,
 	) {
-		if let Syntactic::TypeScript::Oxc::Ast::ast::Expression::Identifier(Callee) = &Node.callee {
+		if let Syntactic::TypeScript::Oxc::Ast::ast::Expression::Identifier(
+			Callee,
+		) = &Node.callee
+		{
 			if Callee.name.as_str() == "Resolve" && Node.arguments.len() == 2 {
 				let First = matches!(
 					&Node.arguments[0],

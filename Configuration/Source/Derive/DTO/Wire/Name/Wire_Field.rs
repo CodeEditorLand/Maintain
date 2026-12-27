@@ -12,6 +12,8 @@
 /// Apply a serde field rename rule.
 pub(crate) fn Fn(Name:&str, Rule:Option<&str>) -> String {
 	match Rule {
+		Some("lowercase") => Name.to_ascii_lowercase(),
+
 		Some("UPPERCASE") => Name.to_ascii_uppercase(),
 
 		Some("PascalCase") => Pascal_Field(Name),

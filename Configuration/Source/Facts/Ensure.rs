@@ -15,6 +15,10 @@
 //!     `Rest Fact` generator, invalidates the memo and re-verifies the deep
 //!     check. A missing Rest binary, a failed run or facts that remain stale
 //!     are refused with the problems and the exact instruction.
+//! - `Auto_Gated(Root)`: `Auto` unless this build has the `Reactor` feature and
+//!   `LAND_REACTOR_FACTS` is enabled, in which case the same ensure runs
+//!   through `Facts::Proactor::Ensure_Sync` (a current-thread session); the
+//!   build-driver call sites use this so the default path stays identical.
 //! - `Auto_With_Mode` / `Auto_Cancellable` (crate-internal): the same protocol
 //!   with the effective mode captured by the caller and, for the cancellable
 //!   form, a cooperative cancel flag. `Facts::Proactor` uses them so a request
@@ -189,6 +193,28 @@ pub fn Check(Root:&Path) -> Result<Outcome, String> {
 /// the regeneration instruction.
 pub fn Auto(Root:&Path) -> Result<Outcome, String> {
 	Auto_With_Mode(Root, &Effective_Mode())
+}
+
+/// Ensure facts, routing through the opt-in `Facts::Proactor` session when this
+/// build has the `Reactor` feature and `LAND_REACTOR_FACTS` is enabled;
+/// otherwise run `Auto` unchanged.
+///
+/// The proactor runs on a current-thread runtime for the duration of the call
+/// and falls back to `Auto` when already inside a Tokio runtime or when the
+/// runtime cannot be built.
+///
+/// # Errors
+///
+/// Returns the same freshness/regeneration refusals as `Auto`.
+pub fn Auto_Gated(Root:&Path) -> Result<Outcome, String> {
+	#[cfg(feature = "Reactor")]
+	{
+		if crate::Facts::Proactor::Requested() {
+			return crate::Facts::Proactor::Ensure_Sync(Root);
+		}
+	}
+
+	Auto(Root)
 }
 
 /// Verify/regenerate with a mode captured by the caller on its own thread.

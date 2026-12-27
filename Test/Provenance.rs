@@ -190,12 +190,29 @@ fn ManifestCoversEveryLedgerRow() {
 		"Maintain.FeatureMatrix",
 		"Rest.Fact.TauriConfig",
 		"Maintain.ContributionGraph",
+		"Maintain.ServiceGraph",
+		"Store.Freeze.Platform",
+		"tools.build-config",
+		"tools.nls",
+		"Maintain.Provenance",
+		"Maintain.RestFacts",
+		"Maintain.Conformance",
+		"Maintain.LanguageAssociations",
+		"Maintain.ReactorDescriptors",
 	] {
 		assert!(
 			Manifest.Artifacts.iter().any(|Each| Each.ID == Id),
 			"artifact family {Id} is covered"
 		);
 	}
+
+	assert!(
+		Manifest
+			.Generators
+			.iter()
+			.any(|Each| Each.ID == "Maintain.Codegen.DTO"),
+		"scanned generator Maintain.Codegen.DTO is covered by the catalog projection"
+	);
 }
 
 #[test]

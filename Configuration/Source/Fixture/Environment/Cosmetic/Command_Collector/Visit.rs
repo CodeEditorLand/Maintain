@@ -148,17 +148,19 @@ impl<'a> Visit<'a> for Struct<'a> {
 	}
 }
 
-use Syntactic::TypeScript::Oxc::Ast::ast::{
-	Argument,
-	BindingPattern,
-	CallExpression,
-	Expression,
-	NewExpression,
-	ObjectProperty,
-	PropertyDefinition,
-	PropertyKey,
-	VariableDeclarator,
+use Syntactic::TypeScript::{
+	Oxc::Ast::ast::{
+		Argument,
+		BindingPattern,
+		CallExpression,
+		Expression,
+		NewExpression,
+		ObjectProperty,
+		PropertyDefinition,
+		PropertyKey,
+		VariableDeclarator,
+	},
+	Traverse::{Visit, walk},
 };
-use Syntactic::TypeScript::Traverse::{Visit, walk};
 
 use super::Struct;

@@ -94,6 +94,8 @@ pub mod Knowledge;
 
 pub mod KnowledgeDce;
 
+pub mod LanguageAssociations;
+
 pub mod Manifest;
 
 pub mod Manual;
@@ -146,3 +148,5 @@ pub mod Validate;
 pub mod Verify;
 
 pub mod Viewer;
+
+pub mod Watch;

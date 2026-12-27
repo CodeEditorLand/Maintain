@@ -16,6 +16,8 @@ pub(crate) struct Struct {
 
 	pub(crate) Wire_Name:String,
 
+	pub(crate) Aliases:Vec<String>,
+
 	pub(crate) Optional:bool,
 
 	pub(crate) Nullable:bool,

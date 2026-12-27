@@ -19,7 +19,10 @@
 //! - `Plan`: assemble the `knowledge-dce/5` plan; `Validate`: the seventeen
 //!   structural invariants; `Render`: the generated `RouteDispatch.ts` helper.
 //! - `Run`: the five keyed stages, write-if-changed and the certificate/state
-//!   chain; `Check`: recompute in memory and report stale or missing artifacts.
+//!   chain; `Run::Fn_Ingested`: the same shell over a caller-owned `Ingested`
+//!   snapshot (used by `Derivation::KnowledgeDce::Domain` so its fingerprint
+//!   and derive share one ingest); `Check`: recompute in memory and report
+//!   stale or missing artifacts.
 //!
 //! ## Limits
 //!
@@ -35,8 +38,9 @@
 //!
 //! - Every child is `pub`, so other Rust consumers can read the same facts:
 //!   `Values`/`Graph`/`Decisions` for the cross product of profiles, overlays,
-//!   tiers and defines; `Run::Fn` + `Check::Fn` for a gate; `Decide::DecideOne`
-//!   for one profile; `Graph::Json` for a content-addressed fact view.
+//!   tiers and defines; `Run::Fn`/`Run::Fn_Ingested` + `Check::Fn` for a gate;
+//!   `Decide::DecideOne` for one profile; `Graph::Json` for a content-addressed
+//!   fact view.
 //! - The compiled-in tier table, profile descriptors, IPC route tables and
 //!   define vocabulary are the single Rust sources; no generated TS mirror is
 //!   parsed for values.

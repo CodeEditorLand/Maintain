@@ -13,6 +13,19 @@
 //!   clap `Validate` variant owns flag spelling) and returns
 //!   `Runtime::Error::Enum::Refused` when the run fails, which the binary turns
 //!   into exit code 1. Clap refuses bad flags with exit code 2.
+//! - `Proactor` (behind the `Reactor` Cargo feature): a single-owner completion
+//!   session that owns one validation job per registered validator as a typed
+//!   `Reactor::Operation::Operations` entry over bounded lanes/permits, with
+//!   typed `Report` results, single-flight per `(validator, root, options)`
+//!   within a session generation, cancellation/timeout/stale-generation
+//!   rejection, bounded mailbox/ledger/counters and `Latest<Arc<Snapshot>>`
+//!   progress observation. It wraps `Registry::Find` + `Checker::Run`; no
+//!   validator is re-implemented.
+//! - `Run_Gated`: the opt-in dispatch used by `Validate::Command` and the
+//!   `Gate::Derivation::ValidationHarnessCheck` row. It runs the selected
+//!   validators through `Proactor::Run` only when this build has the `Reactor`
+//!   feature and `LAND_REACTOR_VALIDATE` is truthy; otherwise it calls `Run`
+//!   unchanged, so the default synchronous pipeline is untouched.
 //! - `MUST` keep the ten validators read-only unless `--Update` (golden) or
 //!   `--UpdateBaseline` (ratchet baseline) is set; those two are the only
 //!   writers (mechanism: `Check::Golden` and `Check::Shared_Framework` own the
@@ -43,6 +56,9 @@ pub mod Parse;
 pub mod Registry;
 pub mod Report;
 pub mod Repository;
+
+#[cfg(feature = "Reactor")]
+pub mod Proactor;
 
 /// Run every selected validator and return one aggregated report.
 pub fn Run(Options:&Options::Struct) -> Report::Report {
@@ -117,6 +133,20 @@ pub fn Run(Options:&Options::Struct) -> Report::Report {
 	}
 
 	Report::Report { Name:format!("validate ({})", Ran.join(", ")), Results }
+}
+
+/// Run every selected validator through the opt-in validation proactor when
+/// this build has the `Reactor` feature and `LAND_REACTOR_VALIDATE` is truthy;
+/// otherwise run the synchronous `Run` unchanged.
+pub fn Run_Gated(Options:&Options::Struct) -> Report::Report {
+	#[cfg(feature = "Reactor")]
+	{
+		if Proactor::Requested() {
+			return Proactor::Run(Options);
+		}
+	}
+
+	Run(Options)
 }
 
 /// The names of every registered validator, in execution order.

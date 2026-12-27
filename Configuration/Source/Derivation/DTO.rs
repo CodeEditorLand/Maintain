@@ -1,0 +1,409 @@
+//! # Derivation::DTO: the Common DTO projection as a shared typed domain
+//!
+//! ## Contract
+//!
+//! - `Input::New(Root)`: the Land root holding the Common DTO family manifest,
+//!   the Mountain DTO classification manifest and the Rust DTO sources they
+//!   name.
+//! - `Output`: the rendered Sky `.d.ts` declarations and Mountain `.rs` alias
+//!   modules (final, provenance-stamped bytes) plus the canonical
+//!   `Land.Certificate/1` text for the derivation.
+//! - `Fingerprint` folds the canonical domain identity and every direct input
+//!   file: both DTO manifests, every family's declared `Source` file and every
+//!   file below the sibling `<stem>/` module directory the `syn` walk can
+//!   reach. Absolute roots never enter the key.
+//! - `Derive` is read-only: it calls the single `Derive::DTO` implementation
+//!   (`Derive::DTO::Derive::Surface::Fn`), renders each family through
+//!   `Codegen::Generator::DTO::RenderTs` / `RenderRust`, and forms each
+//!   artifact through `Codegen::Output::Eliminated::Fn` so the bytes carry the
+//!   same banner, inline pass and TypeScript gate as the legacy write path.
+//! - `Artifacts` maps every rendered family output plus the certificate under
+//!   `Element/Sky/Source/Generated/DTO/Certificate.json`; `Machine::Emit` owns
+//!   the write-if-changed step and `Machine::Check` the read-only freshness
+//!   comparison.
+//! - `Provenance` attaches the rendered certificate fields to the engine
+//!   certificate, so `Outcome.Certificate` and the checked-in certificate are
+//!   one document.
+//! - `Encode`/`Decode` round-trip the typed output for the optional persistent
+//!   cache; a cache hit never re-parses or re-renders.
+//!
+//! ## Limits
+//!
+//! - `Fingerprint` over-approximates inputs by hashing the whole family module
+//!   directory rather than only the files the walk visited; an unrelated edit
+//!   below that directory changes the key (a cache miss, never stale bytes).
+//! - Bump `Domain_Version` when a renderer, the serde-name rules or the
+//!   Eliminated form stage can change the emitted bytes; the engine key only
+//!   sees inputs and this version.
+
+use std::{
+	collections::BTreeSet,
+	path::{Path, PathBuf},
+};
+
+use Hosted::Derivation::{
+	Artifact,
+	Context,
+	Domain as DerivationDomain,
+	Error,
+	Fingerprint,
+};
+
+/// Stable domain id, also the generation-ledger generator id.
+pub const Domain_ID:&str = "Maintain.Codegen.DTO";
+
+/// Semantic version recorded in the certificate; bump when output can change.
+pub const Domain_Version:&str = "dto/1";
+
+/// Producer stamped into the generated banners and the certificate.
+pub const Producer:&str =
+	crate::Codegen::Generator::DTO::Constants::Producer::Const;
+
+/// Exact regeneration command recorded in the certificate.
+pub const Regen:&str = "cargo run -q -p Maintain -- Codegen DTO";
+
+/// Common DTO family manifest, repository-relative.
+pub const Common_Manifest:&str = "Element/Common/Configuration/DTO.json";
+
+/// Mountain DTO classification manifest, repository-relative.
+pub const Mountain_Manifest:&str = "Element/Mountain/Configuration/DTO.json";
+
+/// Checked-in derivation certificate, repository-relative.
+pub const Certificate_Path:&str =
+	"Element/Sky/Source/Generated/DTO/Certificate.json";
+
+/// Typed input of the DTO projection.
+#[derive(Clone, Debug, Default, PartialEq, Eq)]
+pub struct Input {
+	pub Root:PathBuf,
+}
+
+impl Input {
+	pub fn New(Root:impl Into<PathBuf>) -> Self { Input { Root:Root.into() } }
+}
+
+/// One rendered, provenance-stamped artifact with its repository-relative
+/// path.
+#[derive(Debug, Clone, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
+pub struct Rendered {
+	pub Relative:String,
+
+	pub Text:String,
+}
+
+/// Typed in-memory output of the DTO derivation.
+#[derive(Debug, Clone, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
+pub struct Output {
+	/// Number of Common DTO families rendered.
+	pub Families:usize,
+
+	/// Number of derived DTO items across every family.
+	pub Items:usize,
+
+	/// Sky declarations and Mountain alias modules in deterministic path
+	/// order.
+	pub Artifacts:Vec<Rendered>,
+
+	/// Canonical `Land.Certificate/1` document for this derivation.
+	pub Certificate:String,
+}
+
+/// The DTO projection domain registered with `Hosted::Derivation`.
+pub struct Domain;
+
+/// Every direct input file, repository-relative and sorted.
+fn Input_Files(Root:&Path) -> Result<Vec<String>, String> {
+	let Manifest = crate::Derive::DTO::Derive::Read::Read_Families::Fn(Root)?;
+
+	let mut Files:BTreeSet<String> = BTreeSet::new();
+
+	Files.insert(Common_Manifest.to_string());
+
+	Files.insert(Mountain_Manifest.to_string());
+
+	for Family in &Manifest.Families {
+		Files.insert(Family.Source.clone());
+
+		let Prefix =
+			Family.Source.strip_suffix(".rs").unwrap_or(Family.Source.as_str());
+
+		Collect_Dir(Root, Prefix, &mut Files)?;
+	}
+
+	Ok(Files.into_iter().collect())
+}
+
+/// Collect every file below `Relative` (sorted by entry name) into `Files`.
+fn Collect_Dir(
+	Root:&Path,
+	Relative:&str,
+	Files:&mut BTreeSet<String>,
+) -> Result<(), String> {
+	let Dir = Root.join(Relative);
+
+	if !Dir.is_dir() {
+		return Ok(());
+	}
+
+	let Read =
+		std::fs::read_dir(&Dir).map_err(|Why| format!("{Relative}: {Why}"))?;
+
+	let mut Entries:Vec<std::fs::DirEntry> = Vec::new();
+
+	for Each in Read {
+		Entries.push(Each.map_err(|Why| format!("{Relative}: {Why}"))?);
+	}
+
+	Entries.sort_by_key(|Each| Each.file_name());
+
+	for Entry in Entries {
+		let Name = Entry.file_name().to_string_lossy().to_string();
+
+		let Child = format!("{Relative}/{Name}");
+
+		let Path = Entry.path();
+
+		if Path.is_dir() {
+			Collect_Dir(Root, &Child, Files)?;
+		} else if Path.is_file() {
+			Files.insert(Child);
+		}
+	}
+
+	Ok(())
+}
+
+/// Fill the canonical provenance fields shared by the engine certificate and
+/// the checked-in certificate text.
+fn Stamp(
+	Root:&Path,
+	Families:usize,
+	Items:usize,
+	Artifacts:&[Rendered],
+	Certificate:&mut Hosted::Derivation::Certificate,
+) -> Result<(), String> {
+	use Hosted::Certificate::{DigestRow, Invariant};
+
+	Certificate.Generator = String::from(Producer);
+
+	Certificate.Regen = String::from(Regen);
+
+	Certificate.Policy = String::from("CheckedIn");
+
+	Certificate.Inputs = Input_Files(Root)?
+		.iter()
+		.map(|Relative| DigestRow::From_File(Root, Relative))
+		.collect::<Result<Vec<_>, String>>()?;
+
+	Certificate.Outputs = Artifacts
+		.iter()
+		.map(|Each| {
+			DigestRow::From_Text(&Each.Relative, &Each.Text)
+				.With_Policy("CheckedIn")
+		})
+		.collect();
+
+	Certificate.Invariants = vec![
+		Invariant {
+			Id:String::from("Families"),
+			Ok:Families > 0,
+			Detail:format!("{Families} Common DTO families"),
+		},
+		Invariant {
+			Id:String::from("Items"),
+			Ok:Items > 0,
+			Detail:format!("{Items} derived DTO items"),
+		},
+		Invariant {
+			Id:String::from("Artifacts"),
+			Ok:Artifacts.len() == Families * 2,
+			Detail:format!(
+				"{} rendered artifacts for {Families} families",
+				Artifacts.len()
+			),
+		},
+	];
+
+	Certificate
+		.Metadata
+		.insert("Families".to_string(), serde_json::json!(Families));
+
+	Certificate.Metadata.insert("Items".to_string(), serde_json::json!(Items));
+
+	Certificate
+		.Metadata
+		.insert("Artifacts".to_string(), serde_json::json!(Artifacts.len()));
+
+	Ok(())
+}
+
+impl DerivationDomain for Domain {
+	type Input = Input;
+
+	type Output = Output;
+
+	const ID:&'static str = Domain_ID;
+
+	const VERSION:&'static str = Domain_Version;
+
+	fn Fingerprint(Input:&Self::Input) -> Result<Fingerprint, Error> {
+		let Files = Input_Files(&Input.Root)
+			.map_err(|Why| Error::Input(Self::ID, Why))?;
+
+		let mut Fp = Fingerprint::New();
+
+		Fp.Text(Self::ID);
+
+		Fp.Text(Self::VERSION);
+
+		Fp.Text(Producer);
+
+		for Relative in &Files {
+			Fp.Text(Relative);
+
+			Fp.Path(&Input.Root.join(Relative))?;
+		}
+
+		Ok(Fp)
+	}
+
+	fn Derive(
+		Input:&Self::Input,
+		_Context:&Context<'_>,
+	) -> Result<Self::Output, Error> {
+		let Root = &Input.Root;
+
+		let Project = crate::Derive::DTO::Derive::Surface::Fn::Fn(Root)
+			.map_err(|Why| Error::Fn(Self::ID, Why))?;
+
+		let mut Order:Vec<&Family_Model> = Project.Families.iter().collect();
+
+		// Families with no cross-family imports render first so an imported
+		// declaration file is type-checked after its provider exists.
+		Order.sort_by_key(|Each| !Each.Imports.is_empty());
+
+		let Items:usize =
+			Project.Families.iter().map(|Each| Each.Items.len()).sum();
+
+		let mut Artifacts:Vec<Rendered> = Vec::new();
+
+		for Family in Order {
+			let Ts_Path = Root.join(&Family.Outputs.Sky);
+
+			let Ts_Raw =
+				crate::Codegen::Generator::DTO::RenderTs::Fn(Root, Family)
+					.map_err(|Each| Error::Fn(Self::ID, Each.to_string()))?;
+
+			let Ts_Text = crate::Codegen::Output::Eliminated::Fn::Fn(
+				&Ts_Path, &Ts_Raw, Producer,
+			)
+			.map_err(|Each| Error::Fn(Self::ID, Each.to_string()))?;
+
+			Artifacts.push(Rendered {
+				Relative:Family.Outputs.Sky.clone(),
+				Text:Ts_Text,
+			});
+
+			let Rust_Path = Root.join(&Family.Outputs.Mountain);
+
+			let Rust_Raw = crate::Codegen::Generator::DTO::RenderRust::Fn(
+				&Project, Family,
+			)
+			.map_err(|Each| Error::Fn(Self::ID, Each.to_string()))?;
+
+			let Rust_Text = crate::Codegen::Output::Eliminated::Fn::Fn(
+				&Rust_Path, &Rust_Raw, Producer,
+			)
+			.map_err(|Each| Error::Fn(Self::ID, Each.to_string()))?;
+
+			Artifacts.push(Rendered {
+				Relative:Family.Outputs.Mountain.clone(),
+				Text:Rust_Text,
+			});
+		}
+
+		Artifacts.sort_by(|Left, Right| Left.Relative.cmp(&Right.Relative));
+
+		let Key = Hosted::Derivation::Machine::New()
+			.Key_Of::<Domain>(Input)
+			.map_err(|Each| Error::Fn(Self::ID, Each.to_string()))?;
+
+		let mut Certificate = Hosted::Derivation::Certificate {
+			Schema:Hosted::Certificate::Schema.to_string(),
+			Machine:Hosted::Derivation::MachineVersion.to_string(),
+			Domain:Domain_ID.to_string(),
+			Generator:String::new(),
+			Version:Domain_Version.to_string(),
+			Input:Key.clone(),
+			Key,
+			Dependencies:Vec::new(),
+			Stages:Vec::new(),
+			Inputs:Vec::new(),
+			Outputs:Vec::new(),
+			Findings:Vec::new(),
+			Invariants:Vec::new(),
+			Regen:String::new(),
+			Policy:String::new(),
+			Metadata:std::collections::BTreeMap::new(),
+		};
+
+		Stamp(
+			Root,
+			Project.Families.len(),
+			Items,
+			&Artifacts,
+			&mut Certificate,
+		)
+		.map_err(|Why| Error::Fn(Self::ID, Why))?;
+
+		let Certificate_Text = Hosted::Certificate::JSON(&Certificate)
+			.map_err(|Why| Error::Fn(Self::ID, Why))?;
+
+		Ok(Output {
+			Families:Project.Families.len(),
+			Items,
+			Artifacts,
+			Certificate:Certificate_Text,
+		})
+	}
+
+	fn Provenance(
+		_Input:&Self::Input,
+		Output:&Self::Output,
+		Certificate:&mut Hosted::Derivation::Certificate,
+	) {
+		if let Ok(Parsed) = Hosted::Certificate::Parse(&Output.Certificate) {
+			Hosted::Certificate::Attach(Certificate, &Parsed);
+		}
+	}
+
+	fn Encode(Output:&Self::Output) -> Option<Vec<u8>> {
+		serde_json::to_vec(Output).ok()
+	}
+
+	fn Decode(Bytes:&[u8]) -> Option<Self::Output> {
+		serde_json::from_slice(Bytes).ok()
+	}
+
+	fn Artifacts(Input:&Self::Input, Output:&Self::Output) -> Vec<Artifact> {
+		let mut Rows:Vec<Artifact> = Output
+			.Artifacts
+			.iter()
+			.map(|Each| {
+				Artifact::New(
+					Input.Root.join(&Each.Relative),
+					Each.Text.clone(),
+				)
+			})
+			.collect();
+
+		Rows.push(Artifact::New(
+			Input.Root.join(Certificate_Path),
+			Output.Certificate.clone(),
+		));
+
+		Rows
+	}
+}
+
+use crate::Derive::DTO::Model::Family_Model::Struct as Family_Model;

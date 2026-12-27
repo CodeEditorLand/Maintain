@@ -5,8 +5,8 @@
 //! - `Enum`: the closed set of maintenance verbs, one variant per command
 //!   spelling (`Policy`, `Scopes`, `Repository`, `Update`, `Format`, `Codegen`,
 //!   `Script`, `Release`, `Integration`, `List`, `Test`, `Transfer`, `Debug`,
-//!   `Build`, `Run`, `Eliminate`, `Legacy`, and the remaining inspection and
-//!   knowledge verbs).
+//!   `Build`, `Run`, `Watch`, `Eliminate`, `Clean`, `Legacy`, and the remaining
+//!   inspection and knowledge verbs).
 //! - `MUST` write out every command spelling with `#[command(name = "...")]`
 //!   and every value spelling with `#[value(name = "...")]` (mechanism:
 //!   explicit attributes; no `rename_all`).
@@ -987,6 +987,21 @@ pub enum Enum {
 		Argument:crate::CLI::Run::Contract::Argument::Struct,
 	},
 
+	/// Run the Rest live provider: watch the workspace, rebuild changed owners
+	/// and reload the Tauri dev page.
+	#[command(name = "Watch")]
+	Watch {
+		/// Port of the live-reload endpoint (default `LiveReloadPort` or
+		/// 8129).
+		#[arg(long = "Port", alias = "port")]
+		Port:Option<u16>,
+
+		/// Sky shell variant the live loop builds (`Mountain` for the Tauri
+		/// app).
+		#[arg(long = "Variant", alias = "variant")]
+		Variant:Option<String>,
+	},
+
 	/// Inline single-use Rust `let` bindings across a tree.
 	#[command(name = "Eliminate")]
 	Eliminate {
@@ -1007,6 +1022,15 @@ pub enum Enum {
 	#[command(name = "FactKeys")]
 	FactKeys {
 		/// Fail when the committed key artifacts differ; write nothing.
+		#[arg(long = "Check", alias = "check")]
+		Check:bool,
+	},
+
+	/// Derive or check the generated language-association tables.
+	#[command(name = "LanguageAssociations")]
+	LanguageAssociations {
+		/// Fail when the committed language-association artifacts differ;
+		/// write nothing.
 		#[arg(long = "Check", alias = "check")]
 		Check:bool,
 	},
@@ -1055,6 +1079,45 @@ pub enum Enum {
 		/// The tool operation to run.
 		#[command(subcommand)]
 		Operation:crate::Tools::Verb,
+	},
+
+	/// Reclaim stale Cargo incremental sessions, target temp entries or
+	/// rebuildable caches (dry run by default).
+	#[command(name = "Clean")]
+	Clean {
+		/// The cleanup scope to run; defaults to `Incremental`.
+		#[arg(value_enum, default_value = "Incremental")]
+		Operation:crate::Tools::PruneIncremental::Scope,
+
+		/// Delete the selected entries instead of only reporting them.
+		#[arg(long = "Apply", alias = "apply")]
+		Apply:bool,
+
+		/// Clean even while cargo/rustc/Maintain/Rest processes are running.
+		#[arg(long = "Force", alias = "force")]
+		Force:bool,
+
+		/// Newest incremental sessions to keep per crate (at least 1).
+		#[arg(long = "Keep", alias = "keep", default_value_t = 1)]
+		Keep:usize,
+
+		/// The target directory; defaults to `Target` under the Land root.
+		#[arg(long = "TargetDir", alias = "target-dir")]
+		TargetDir:Option<std::path::PathBuf>,
+
+		/// Restrict incremental cleanup to one target profile (for example
+		/// `debug`); refused for Temp, Cache and All.
+		#[arg(long = "Profile", alias = "profile")]
+		Profile:Option<String>,
+
+		/// Whole-target footprint ceiling after cleanup: bytes or a suffix
+		/// such as `120GiB`, `500MiB`, `64KiB`.
+		#[arg(long = "Budget", alias = "budget")]
+		Budget:Option<String>,
+
+		/// Print one machine-readable JSON report (`land.maintain-clean/v1`).
+		#[arg(long = "Json", aliases = ["json", "JSON"])]
+		Json:bool,
 	},
 
 	/// Run the static validation suite over the tree.

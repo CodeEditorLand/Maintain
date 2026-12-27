@@ -5,8 +5,13 @@
 //! - `Fn(Only, Strict, Json, Quiet, Update, Update_Baseline, Dir,
 //!   Max_Total_Bytes, Max_File_Bytes, Require, Production) -> Type<()>`:
 //!   resolves the Land root, maps the parsed clap fields into
-//!   `Options::Struct`, runs `Validate::Run`, prints the aggregated report
-//!   through `Report::Print`, and returns `Ok(())` only when the run passed.
+//!   `Options::Struct`, runs `Validate::Run_Gated`, prints the aggregated
+//!   report through `Report::Print`, and returns `Ok(())` only when the run
+//!   passed.
+//! - With the opt-in `Reactor` Cargo feature and `LAND_REACTOR_VALIDATE`
+//!   enabled, `Run_Gated` routes the run through `Validate::Proactor`
+//!   (single-owner validation session); otherwise it is exactly
+//!   `Validate::Run`.
 //! - A failed run returns `Runtime::Error::Enum::Refused` with the error and
 //!   warning counts; the shared `Hosted::CLI_Main!` entry point prints it and
 //!   exits with status 1. Clap refuses an unknown flag with status 2 before
@@ -67,7 +72,7 @@ pub fn Fn(
 		Production,
 	};
 
-	let Report = crate::Validate::Run(&Options);
+	let Report = crate::Validate::Run_Gated(&Options);
 
 	let Passed = Report.Print(Json, Quiet, Strict);
 

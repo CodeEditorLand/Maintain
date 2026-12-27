@@ -11,7 +11,7 @@
 //! - Plain projection of `AnalyzeWorkbenchGraph::Fn`; no policy decision.
 
 /// Derived unused, duplicate and dynamic-only service sets.
-#[derive(Debug, Clone)]
+#[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
 pub struct Struct {
 	pub Unused:Vec<crate::ServiceGraph::Model::UnusedService>,
 

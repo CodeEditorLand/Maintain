@@ -10,6 +10,11 @@
 //!   contract.
 
 /// Parse one Rust source file into the current family item list.
+///
+/// # Errors
+///
+/// Returns the read or `syn` parse refusal naming `File`; a silently skipped
+/// source would drop DTO fields from the generated projection.
 pub(crate) fn Fn(
 	Family:&str,
 
@@ -24,18 +29,19 @@ pub(crate) fn Fn(
 	Imports:&mut BBTreeMap<String, BBTreeMap<String, Vec<String>>>,
 
 	Depth:usize,
-) {
+) -> Result<(), String> {
 	if Depth > 24 {
-		return;
+		return Err(format!(
+			"dto: {}: module nesting exceeds 24 levels",
+			File.display()
+		));
 	}
 
-	let Ok(Text) = std::fs::read_to_string(File) else {
-		return;
-	};
+	let Text = std::fs::read_to_string(File)
+		.map_err(|Why| format!("dto: {}: {Why}", File.display()))?;
 
-	let Ok(Parsed) = syn::parse_file(&Text) else {
-		return;
-	};
+	let Parsed = syn::parse_file(&Text)
+		.map_err(|Why| format!("dto: {}: {Why}", File.display()))?;
 
 	for Item in &Parsed.items {
 		match Item {
@@ -97,6 +103,7 @@ pub(crate) fn Fn(
 						Fields.push(Raw_Field {
 							Name:Rust_Name,
 							Wire_Name,
+							Aliases:Field_Serde.Aliases.clone(),
 							Optional,
 							Nullable,
 							Flatten:Field_Serde.Flatten,
@@ -153,6 +160,7 @@ pub(crate) fn Fn(
 					Variants.push(Raw_Variant {
 						Name:Rust_Name,
 						Wire_Name,
+						Aliases:Variant_Serde.Aliases.clone(),
 						Payload:match &Variant.fields {
 							Fields::Unnamed(Unnamed) => {
 								Unnamed
@@ -250,6 +258,7 @@ pub(crate) fn Fn(
 										Fields.push(Raw_Field {
 											Name:Rust_Name,
 											Wire_Name,
+											Aliases:Field_Serde.Aliases.clone(),
 											Optional,
 											Nullable,
 											Flatten:Field_Serde.Flatten,
@@ -311,6 +320,7 @@ pub(crate) fn Fn(
 									Variants.push(Raw_Variant {
 										Name:Rust_Name,
 										Wire_Name,
+										Aliases:Variant_Serde.Aliases.clone(),
 										Payload:match &Variant.fields {
 											Fields::Unnamed(Unnamed) => {
 												Unnamed.unnamed.first().map(
@@ -454,7 +464,7 @@ pub(crate) fn Fn(
 								Items,
 								Imports,
 								Depth + 1,
-							);
+							)?;
 						}
 					} else {
 						let Candidate_File = Dir.join(format!("{Name}.rs"));
@@ -472,7 +482,7 @@ pub(crate) fn Fn(
 								Items,
 								Imports,
 								Depth + 1,
-							);
+							)?;
 						} else if Candidate_Mod.is_file() {
 							Fn(
 								Family,
@@ -482,7 +492,7 @@ pub(crate) fn Fn(
 								Items,
 								Imports,
 								Depth + 1,
-							);
+							)?;
 						}
 					}
 				}
@@ -491,6 +501,8 @@ pub(crate) fn Fn(
 			_ => {},
 		}
 	}
+
+	Ok(())
 }
 
 use std::path::{Path, PathBuf};

@@ -27,9 +27,15 @@
 
 pub mod Catalog;
 
+pub mod Conformance;
+
+pub mod DTO;
+
 pub mod FactKeys;
 
 pub mod KnowledgeDce;
+
+pub mod ReactorDescriptors;
 
 pub mod RestFacts;
 

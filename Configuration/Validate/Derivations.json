@@ -1,6 +1,11 @@
 {
 	"Schema": 1,
-	"Note": "Structured derivation metadata consumed by `Maintain Validate --Only derivations`. Certificate checks are driven from the one derivation registry (`crate::Derivation::Catalog::All`), not from this file. Paths are repository-relative. Facts.Generator is parsed (syn) to derive the expected fact-table names; ProfileMatrix compares the knowledge-DCE Plan descriptors, generated Profile_Descriptors.rs and pairings.toml against Mountain's declared feature table.",
+	"Note": "Structured derivation metadata consumed by `Maintain Validate --Only derivations`. Certificate checks and the Catalog section are driven from and validated against the one derivation registry (`crate::Derivation::Catalog`), not from this file; `Catalog` carries only schema/ledger/domain-count metadata, and `Catalog::Ledger_Findings` enforces that the Catalog-owned `Generators[]`/`Artifacts[]` rows of `Element/Maintain/Model/Generation.json` mirror every catalog row. Paths are repository-relative. Facts.Generator is parsed (syn) to derive the expected fact-table names; ProfileMatrix compares the knowledge-DCE Plan descriptors, generated Profile_Descriptors.rs and pairings.toml against Mountain's declared feature table.",
+	"Catalog": {
+		"Schema": "Land.DerivationCatalog/1",
+		"Ledger": "Element/Maintain/Model/Generation.json",
+		"DomainCount": 15
+	},
 	"Facts": {
 		"Directory": "Element/Rest/Generated/Fact",
 		"Generator": "Element/Rest/Configuration/Source/CLI/Run/Inspect/Fact/FactTable/Tree.rs",

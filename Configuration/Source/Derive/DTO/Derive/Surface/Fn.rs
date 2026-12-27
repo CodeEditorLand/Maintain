@@ -104,6 +104,7 @@ pub fn Fn(LandRoot:&Path) -> Result<Project, String> {
 					Field_Model {
 						Rust_Name:Field.Name.clone(),
 						Wire_Name:Field.Wire_Name.clone(),
+						Aliases:Field.Aliases.clone(),
 						Optional:Field.Optional,
 						Nullable:Field.Nullable,
 						Flatten:Field.Flatten,
@@ -119,6 +120,7 @@ pub fn Fn(LandRoot:&Path) -> Result<Project, String> {
 					Variant_Model {
 						Rust_Name:Variant.Name.clone(),
 						Wire_Name:Variant.Wire_Name.clone(),
+						Aliases:Variant.Aliases.clone(),
 						Payload:Variant.Payload.as_ref().map(|Each| {
 							Resolve_Type(
 								Each,

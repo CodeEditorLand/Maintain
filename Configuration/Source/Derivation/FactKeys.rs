@@ -20,8 +20,10 @@
 //! ## Limits
 //!
 //! - Writes nothing in `Derive`; `Machine::Emit::<Domain>` is the write path.
-//! - Does not change `Derive::FactKeys::Write`/`Check`; those stay the CLI
-//!   entry points and now share the same `Compute::Fn` implementation.
+//! - Does not change `Derive::FactKeys::Write`/`Check`; those remain the
+//!   per-file library/validator helpers and share the same `Compute::Fn`
+//!   implementation. The `Maintain FactKeys` CLI handler routes through
+//!   `Derivation::Catalog::{Emit_One,Check_One}` for this row.
 
 use std::path::PathBuf;
 

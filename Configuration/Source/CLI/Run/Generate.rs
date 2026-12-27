@@ -37,6 +37,8 @@ pub mod Implementation;
 
 pub mod KnowledgeDce;
 
+pub mod LanguageAssociations;
+
 pub mod Manual;
 
 pub mod Provenance;

@@ -544,6 +544,16 @@ pub fn Fn(Root:&Path) -> Result<Vec<Finding>, String> {
 
 		for Path in &Spec.Outputs {
 			if !Recorded_Outputs.contains_key(Path.as_str()) {
+				// The provenance manifest is its own generator's output and
+				// cannot record a digest of itself (see `Manifest::Build`);
+				// accept the declared output without a recorded digest. Its
+				// freshness is owned by the Derivation catalog check.
+				if Spec.ID == super::Contract::Domain_ID
+					&& Path.as_str() == super::Contract::Manifest_Relative
+				{
+					continue;
+				}
+
 				Findings.push(Finding(
 					&Spec.ID,
 					"ManifestOutputMissing",

@@ -18,6 +18,10 @@ pub struct Struct {
 	/// The serialized wire name.
 	pub Wire_Name:String,
 
+	/// Deserialisation aliases (`#[serde(alias = "...")]`) that are accepted
+	/// in addition to the canonical wire name.
+	pub Aliases:Vec<String>,
+
 	/// Whether the field is omitted when absent (`skip_serializing_if`).
 	pub Optional:bool,
 

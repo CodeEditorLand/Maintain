@@ -24,6 +24,7 @@ pub(crate) fn Fn(Tokens:proc_macro2::TokenStream) -> Vec<Raw_Variant> {
 					Raw_Variant {
 						Name,
 						Wire_Name:Each.Wire.value(),
+						Aliases:Vec::new(),
 						Payload:None,
 					}
 				})

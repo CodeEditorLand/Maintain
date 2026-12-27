@@ -30,8 +30,10 @@
 /// Returns the first generator's failure, naming the operation.
 pub fn Fn(LandRoot:&Path) -> Type<()> {
 	// Every mirror below is derived from the tree; the Rest fact snapshot it
-	// reads must be current first (auto-regenerated when stale).
-	crate::Facts::Ensure::Auto(LandRoot)
+	// reads must be current first (auto-regenerated when stale). `Auto_Gated`
+	// is `Auto` unless the opt-in `Reactor` feature + `LAND_REACTOR_FACTS`
+	// route the ensure through `Facts::Proactor::Ensure_Sync`.
+	crate::Facts::Ensure::Auto_Gated(LandRoot)
 		.map_err(crate::Runtime::Error::Enum::Refused)?;
 
 	let Changed = crate::Codegen::Engine::All::Fn::Fn(LandRoot, false)?;

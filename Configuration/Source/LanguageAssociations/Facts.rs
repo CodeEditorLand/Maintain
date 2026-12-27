@@ -1,0 +1,199 @@
+//! # LanguageAssociations::Facts: read the canonical language-association inputs
+//!
+//! ## Contract
+//!
+//! - `Contribution_Path`: the Rest contribution fact
+//!   (`Element/Rest/Generated/Fact/contributions.json`), the one upstream
+//!   source of built-in `contributes.languages` rows.
+//! - `Supplemental_Path`: the authored supplemental manifest
+//!   (`Element/Mountain/Configuration/LanguageAssociations.json`) carrying
+//!   marketplace-only languages Land's lexers support and legacy aliases VS
+//!   Code manifests do not spell.
+//! - `From_Text`: parses both documents, checks their schema tags and returns
+//!   the typed rows with SHA-256 input digests; never substitutes empty tables
+//!   for malformed input.
+//! - `Fn(<LandRoot>)`: reads both files and delegates to `From_Text`.
+//! - `Filenames` and `FilenamePatterns` are `Option<Vec<String>>` so a stale
+//!   contribution fact produced before the Rest manifest projection emitted
+//!   those fields is distinguishable from a language that genuinely declares
+//!   none; `Compute` refuses the former with the `Rest Fact` instruction.
+//!
+//! ## Limits
+//!
+//! - Reads only the two fingerprinted files; it does not scan the vendored
+//!   `extensions/*/package.json` tree (Rest owns that scan).
+
+use std::path::Path;
+
+use serde::Deserialize;
+
+use super::Model::{InputDigest, Supplemental_Schema};
+
+/// Relative path of the canonical Rest contribution fact.
+pub const Contribution_Path:&str =
+	"Element/Rest/Generated/Fact/contributions.json";
+
+/// Relative path of the authored supplemental manifest.
+pub const Supplemental_Path:&str =
+	"Element/Mountain/Configuration/LanguageAssociations.json";
+
+/// One built-in language declaration from a manifest contribution row.
+#[derive(Clone, Debug, Default, Deserialize)]
+#[serde(default)]
+pub struct ManifestLanguage {
+	pub ID:String,
+
+	pub Aliases:Vec<String>,
+
+	pub Extensions:Vec<String>,
+
+	/// `None` when the fact predates the field; `Some(empty)` is a real empty
+	/// declaration.
+	pub Filenames:Option<Vec<String>>,
+
+	/// `None` when the fact predates the field; `Some(empty)` is a real empty
+	/// declaration.
+	pub FilenamePatterns:Option<Vec<String>>,
+}
+
+/// One built-in extension manifest's language contribution rows.
+#[derive(Clone, Debug, Default, Deserialize)]
+#[serde(default)]
+pub struct ManifestExtension {
+	pub ID:String,
+
+	pub Directory:String,
+
+	pub Languages:Vec<ManifestLanguage>,
+}
+
+/// The `Land.VSCodeContributions/1` fact projected to its language rows.
+#[derive(Clone, Debug, Default, Deserialize)]
+#[serde(default)]
+pub struct ContributionFact {
+	pub Schema:String,
+
+	pub Scanned:usize,
+
+	pub Skipped:usize,
+
+	pub Extensions:Vec<ManifestExtension>,
+}
+
+/// One supplemental language appended after the built-in manifests.
+#[derive(Clone, Debug, Default, Deserialize, serde::Serialize)]
+#[serde(default)]
+pub struct SupplementalLanguage {
+	pub ID:String,
+
+	pub Aliases:Vec<String>,
+
+	pub Extensions:Vec<String>,
+
+	pub Filenames:Vec<String>,
+
+	pub FilenamePatterns:Vec<String>,
+}
+
+/// One supplemental lowercased alias mapping to an existing language id.
+#[derive(Clone, Debug, Default, Deserialize, serde::Serialize)]
+#[serde(default)]
+pub struct SupplementalAlias {
+	pub Alias:String,
+
+	pub Language:String,
+}
+
+/// The authored supplemental manifest.
+#[derive(Clone, Debug, Default, Deserialize, serde::Serialize)]
+#[serde(default)]
+pub struct Supplemental {
+	pub Schema:String,
+
+	pub Languages:Vec<SupplementalLanguage>,
+
+	pub Aliases:Vec<SupplementalAlias>,
+
+	pub AlwaysIDs:Vec<String>,
+}
+
+/// Typed input facts plus the input digests recorded by the certificate.
+pub struct InputFacts {
+	pub Contributions:ContributionFact,
+
+	pub Supplemental:Supplemental,
+
+	pub Inputs:Vec<InputDigest>,
+}
+
+fn Digest_Of(Relative:&str, Text:&str) -> InputDigest {
+	InputDigest {
+		Path:Relative.to_string(),
+		SHA256:Hosted::Digest::Bytes::Fn(Text.as_bytes()),
+		Bytes:Text.len() as u64,
+	}
+}
+
+/// Parse both inputs and compute their input digests.
+pub fn From_Text(
+	Contribution_Text:&str,
+	Supplemental_Text:&str,
+) -> Result<InputFacts, String> {
+	let Contributions:ContributionFact =
+		serde_json::from_str(Contribution_Text).map_err(|Why| {
+			format!("language-association fact {Contribution_Path}: {Why}")
+		})?;
+
+	if Contributions.Schema != "Land.VSCodeContributions/1" {
+		return Err(format!(
+			"language-association fact {Contribution_Path} has schema `{}`, expected `Land.VSCodeContributions/1`; run `Rest Fact`",
+			Contributions.Schema
+		));
+	}
+
+	let Supplemental:Supplemental = serde_json::from_str(Supplemental_Text)
+		.map_err(|Why| {
+			format!(
+				"language-association supplemental {Supplemental_Path}: {Why}"
+			)
+		})?;
+
+	if Supplemental.Schema != Supplemental_Schema {
+		return Err(format!(
+			"language-association supplemental {Supplemental_Path} has schema `{}`, expected `{Supplemental_Schema}`",
+			Supplemental.Schema
+		));
+	}
+
+	let Inputs = vec![
+		Digest_Of(Contribution_Path, Contribution_Text),
+		Digest_Of(Supplemental_Path, Supplemental_Text),
+	];
+
+	Ok(InputFacts { Contributions, Supplemental, Inputs })
+}
+
+/// Read both canonical inputs under `Root`.
+pub fn Fn(Root:&Path) -> Result<InputFacts, String> {
+	let Contribution_File = Root.join(Contribution_Path);
+
+	let Contribution_Text =
+		std::fs::read_to_string(&Contribution_File).map_err(|Why| {
+			format!(
+				"language-association input {} is missing or unreadable: {Why}; run `Rest Fact` to regenerate the contribution fact",
+				Contribution_File.display()
+			)
+		})?;
+
+	let Supplemental_File = Root.join(Supplemental_Path);
+
+	let Supplemental_Text = std::fs::read_to_string(&Supplemental_File)
+		.map_err(|Why| {
+			format!(
+				"language-association input {} is missing or unreadable: {Why}",
+				Supplemental_File.display()
+			)
+		})?;
+
+	From_Text(&Contribution_Text, &Supplemental_Text)
+}

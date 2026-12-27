@@ -384,6 +384,16 @@ path = "Test/DerivationSession.rs"
 required-features = ["Reactor"]
 
 [[test]]
+name = "ValidateProactor"
+path = "Test/ValidateProactor.rs"
+required-features = ["Reactor"]
+
+[[test]]
+name = "BuildCoordinator"
+path = "Test/BuildCoordinator.rs"
+required-features = ["Reactor"]
+
+[[test]]
 name = "ServiceGraph"
 path = "Test/ServiceGraph.rs"
 

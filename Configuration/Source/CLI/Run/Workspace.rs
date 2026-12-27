@@ -2,8 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - Declares the workspace handlers: `Build`, `Container`, `Debug`, `Dev`,
-//!   `Legacy`, `List`, `Policy` and `Scopes`.
+//! - Declares the workspace handlers: `Build`, `Clean`, `Container`, `Debug`,
+//!   `Dev`, `Legacy`, `List`, `Policy` and `Scopes`.
 //!
 //! ## Limits
 //!
@@ -11,6 +11,8 @@
 //!   `CLI::Verb::Enum` arm.
 
 pub mod Build;
+
+pub mod Clean;
 
 pub mod Container;
 

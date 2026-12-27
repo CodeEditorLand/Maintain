@@ -21,47 +21,43 @@
 ///
 /// Returns an error when the Rest tree is missing `out/vs` (run `Rest server`)
 /// or when a file cannot be copied.
+///
+/// # Opt-in proactor
+///
+/// When this build has the `Reactor` Cargo feature and `LAND_REACTOR_ASSETS`
+/// is truthy, the same plan/copy/embed stages run through
+/// `Asset_Proactor::Materialize_Sync` (a current-thread proactor session).
+/// Inside an existing Tokio runtime, or when the runtime cannot be built, the
+/// synchronous loop below runs instead. With the feature or the env gate off
+/// (the build-script default) the synchronous loop runs unchanged.
 pub(crate) fn Fn(
 	Base:&std::path::Path,
 ) -> Result<(), Box<dyn std::error::Error>> {
-	// Only a host that embeds the frontend gets the private `Target/frontend`
-	// copy. The host adapter is the typed `KnowledgeDce` decision
-	// (`Build::Resolution::Host::Resolve::Host_And_Embedded_Of_Process`):
-	// `Tauri-Server` loads the workbench from its server URL and embeds
-	// nothing, so skip the copy and the asset graph for it.
-	let (Host, _EmbeddedAssets) =
-		crate::Build::Resolution::Host::Resolve::Host_And_Embedded_Of_Process();
-
-	if Host == "Tauri-Server" {
-		return Ok(());
+	#[cfg(feature = "Reactor")]
+	{
+		if super::Asset_Proactor::Requested() {
+			if let Some(Outcome) = super::Asset_Proactor::Materialize_Sync(Base)
+			{
+				return Outcome;
+			}
+		}
 	}
 
+	Fn_Sync(Base)
+}
+
+/// The synchronous materialization loop shared by the build script and the
+/// CLI default path. It reads the one `Asset_Plan` (which applies the host
+/// gate, the `Sky/Target` presence gate and the Rest `out/vs` refusal, then
+/// expands `Sources` into sorted per-file rows), copies each file through the
+/// shared atomic/incremental `Asset_Plan::Copy_File`, and finishes with
+/// `Embedded_Assets` (prune stale files, validate expected destinations,
+/// write the manifest).
+fn Fn_Sync(Base:&std::path::Path) -> Result<(), Box<dyn std::error::Error>> {
 	// `Base` is `Element/Mountain`: the build script passes `.` (its cwd), and
 	// the CLI passes the absolute directory before Tauri validates
 	// `frontendDist`. Paths are built from `Base` so both callers agree.
-	let Source = Base.join("../Sky/Target");
-
-	if !Source.is_dir() {
-		return Ok(());
-	}
-
-	let Rest = Base.join("../Rest/Target/Microsoft/VSCode");
-
-	let Vs = Rest.join("out/vs");
-
-	if !Vs.is_dir() {
-		return Err(format!(
-			"Static/Application: Rest tree incomplete at {}: run Rest server \
-			 before building Mountain",
-			Vs.display()
-		)
-		.into());
-	}
-
-	let Target = Base.join("Target/frontend");
-
-	std::fs::create_dir_all(&Target)?;
-
+	//
 	// One plan owns every source tree materialized into `Target/frontend`
 	// (Astro page shell, Rest `Static/Application/*`, the Rest `Static/*`
 	// aliases and the Worker runtime). `Embedded_Assets` validates and prunes
@@ -69,14 +65,20 @@ pub(crate) fn Fn(
 	// checked. Copies are incremental: an unchanged file keeps its mtime, and
 	// a stale file that no current source produces is pruned by
 	// `Embedded_Assets` at the end instead of wiping and recopying the tree.
-	for (Source, Destination) in Sources(Base) {
-		let Dest = Target.join(Destination);
+	let Ready = match super::Asset_Plan::Plan::Of(Base)
+		.map_err(|Why| -> Box<dyn std::error::Error> { Why.into() })?
+	{
+		super::Asset_Plan::Plan::Skipped(_) => return Ok(()),
 
-		if let Some(Parent) = Dest.parent() {
-			std::fs::create_dir_all(Parent)?;
-		}
+		super::Asset_Plan::Plan::Ready(Ready) => Ready,
+	};
 
-		Copy_Or_Replace(&std::fs::canonicalize(&Source)?, &Dest)?;
+	std::fs::create_dir_all(&Ready.Target)?;
+
+	for File in &Ready.Files {
+		let Dest = Ready.Target.join(&File.Destination);
+
+		super::Asset_Plan::Copy_File(&File.Source, &Dest, &Ready.Target)?;
 	}
 
 	// The tree is now a mirror of the current sources: prune stale assets from

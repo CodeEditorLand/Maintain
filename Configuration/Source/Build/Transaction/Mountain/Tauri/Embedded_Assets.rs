@@ -23,6 +23,10 @@
 //!      document set (`Hot`: documents, NLS, product and worker entries by
 //!      classification, plus the three Rest workbench boot entries), written
 //!      only when its bytes changed.
+//! - `Run(<Base>) -> Result<Summary, Box<dyn Error>>`: the same stages
+//!   returning `Summary { Expected, Pruned, Missing_Required, Nodes,
+//!   Total_Bytes }`; `Fn` delegates to it, so the synchronous materializer and
+//!   the opt-in `Asset_Proactor` embed stage share one implementation.
 //! - `MUST` skip silently when `Target/frontend` is not a directory or no
 //!   source produces any destination (a non-embedded or pre-frontend build).
 //! - `MUST` skip when the typed `KnowledgeDce` host decision
@@ -47,29 +51,60 @@
 //!   runtime code reads it.
 //! - Pruning removes only files; directories that still hold a file stay.
 
+/// Counts observed while pruning, validating and manifesting the embedded
+/// tree. Returned by `Run` to the synchronous materializer's caller and to
+/// the opt-in `Asset_Proactor` job report; `Fn` discards it.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub struct Summary {
+	/// Expected destination count produced by the current sources.
+	pub Expected:usize,
+
+	/// Stale files removed from the target tree.
+	pub Pruned:usize,
+
+	/// Required embedded destinations absent from the graph (warnings, not
+	/// failures).
+	pub Missing_Required:usize,
+
+	/// Nodes in the written asset graph.
+	pub Nodes:usize,
+
+	/// Total bytes of the graph nodes.
+	pub Total_Bytes:u64,
+}
+
 /// Prune, validate and manifest `Base/Target/frontend`.
 pub(crate) fn Fn(
 	Base:&std::path::Path,
 ) -> Result<(), Box<dyn std::error::Error>> {
+	Run(Base).map(|_Summary| ())
+}
+
+/// Prune, validate and manifest `Base/Target/frontend`, returning the counts
+/// observed. This is the one implementation shared by `Fn` (the synchronous
+/// materializer) and `Asset_Proactor`'s embed stage.
+pub(crate) fn Run(
+	Base:&std::path::Path,
+) -> Result<Summary, Box<dyn std::error::Error>> {
 	// The host adapter is the typed `KnowledgeDce` machine's decision, not a
 	// hand test here: `Tauri-Server` (Product=Server) embeds nothing.
 	let (Host, _EmbeddedAssets) =
 		crate::Build::Resolution::Host::Resolve::Host_And_Embedded_Of_Process();
 
 	if Host == "Tauri-Server" {
-		return Ok(());
+		return Ok(Summary::default());
 	}
 
 	let Target = Base.join("Target/frontend");
 
 	if !Target.is_dir() {
-		return Ok(());
+		return Ok(Summary::default());
 	}
 
 	let Expected = Expected_Set(Base);
 
 	if Expected.is_empty() {
-		return Ok(());
+		return Ok(Summary::default());
 	}
 
 	// 1. Duplicate destinations (ASCII case-folded, like the embedded map).
@@ -163,7 +198,17 @@ pub(crate) fn Fn(
 	)
 	.map_err(|Each| -> Box<dyn std::error::Error> { Each.into() })?;
 
-	Ok(())
+	Ok(Summary {
+		Expected:Expected.len(),
+
+		Pruned:Stale.len(),
+
+		Missing_Required:Missing_Required.len(),
+
+		Nodes:Graph.Nodes.len(),
+
+		Total_Bytes:Graph.Total_Bytes,
+	})
 }
 
 /// The exact destination set the current source trees produce.

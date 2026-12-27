@@ -521,7 +521,7 @@ impl Owner {
 				)
 			},
 
-			Operation_Outcome::Timed_Out => {
+			Operation_Outcome::TimedOut => {
 				(
 					Record_Kind::Timed_Out,
 					Err(Error::Fn(
@@ -1178,6 +1178,21 @@ fn Launch(
 	*Slot_Lock(&Slot) = Some(Actor.clone());
 
 	Handle { Inner:Arc::new(Handle_Inner { Actor, View }) }
+}
+
+/// Environment switch for the opt-in derivation session.
+pub const Gate_Env:&str = "LAND_REACTOR_DERIVATIONS";
+
+/// Whether the opt-in derivation session is requested
+/// (`LAND_REACTOR_DERIVATIONS` truthy: `1`, `true`, `on`, `yes` or `enabled`).
+/// Off by default, so the synchronous `Catalog` helpers stay the default path.
+pub fn Requested() -> bool {
+	std::env::var(Gate_Env).ok().is_some_and(|Value| {
+		matches!(
+			Value.trim().to_ascii_lowercase().as_str(),
+			"1" | "true" | "on" | "yes" | "enabled"
+		)
+	})
 }
 
 #[cfg(test)]
