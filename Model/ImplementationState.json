@@ -62281,7 +62281,7 @@
 		},
 		{
 			"Task": "gRPC client codec/bridge",
-			"Note": "Shared gRPC Codec, MountainDispatch, GrpcChannelClient and Sky RendererBridge; Tauri default preserved."
+			"Note": "Shared gRPC Codec, MountainDispatch, gRPCChannelClient and Sky RendererBridge; Tauri default preserved."
 		},
 		{
 			"Task": "VineGRPCWeb route variant",
