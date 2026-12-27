@@ -2732,7 +2732,7 @@ pub fn Fn(LandRoot:&Path, InFlight:&[Flight]) -> Result<Ledger, String> {
 			Task:String::from("gRPC client codec/bridge"),
 
 			Note:String::from(
-				"Shared gRPC Codec, MountainDispatch, GrpcChannelClient and Sky \
+				"Shared gRPC Codec, MountainDispatch, gRPCChannelClient and Sky \
 				 RendererBridge; Tauri default preserved.",
 			),
 		},

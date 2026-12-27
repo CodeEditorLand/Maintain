@@ -5,8 +5,8 @@
 // Do not edit by hand; run `Maintain Codegen Transport`.
 
 export type TransportWire =
-	| "GrpcNative"
-	| "GrpcWeb"
+	| "gRPCNative"
+	| "gRPCWeb"
 	| "TauriIPC"
 	| "TauriChannel"
 	| "TauriEvents"
