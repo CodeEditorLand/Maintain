@@ -14,7 +14,7 @@ fn RepoRoot() -> PathBuf {
 }
 
 #[test]
-fn SubstituteIpcTemplateReplacesEveryPlaceholderOnce() {
+fn SubstituteIPCTemplateReplacesEveryPlaceholderOnce() {
 	let Template = [
 		"__RAW_process_ipc_message_fn__",
 		"__TEMPLATE_invoke_key__",

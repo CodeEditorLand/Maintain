@@ -51,7 +51,7 @@ fn Fn() {
 	);
 
 	assert!(
-		Data["Ipc"]["AllowNoop"].as_array().map(|Rows| Rows.len()).unwrap_or(0)
+		Data["IPC"]["AllowNoop"].as_array().map(|Rows| Rows.len()).unwrap_or(0)
 			> 0,
 		"the discard vocabulary supplies allowNoop reasons"
 	);

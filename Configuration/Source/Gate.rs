@@ -65,7 +65,7 @@
 //!   build host, embedded-assets flag and `frontendDist` shape to equal the
 //!   typed `Decide::Decision`. `KnowledgeDceRouteCheck` requires every typed
 //!   `Decision.RouteDispatch`/`__LAND_ROUTE_DISPATCH__` define, the
-//!   `Plan::Ipc_Tiers` view and the generated Wind `RouteDispatch.ts` to agree.
+//!   `Plan::IPC_Tiers` view and the generated Wind `RouteDispatch.ts` to agree.
 //! - `MUST` fail a source-derived gate when the fact cannot be derived instead
 //!   of reusing committed bytes (mechanism: `Result`).
 //! - `Shell::Fn(<LandRoot>) -> Vec<Outcome>`: check the explicit shell

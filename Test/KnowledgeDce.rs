@@ -110,14 +110,14 @@ fn ingest_reuses_the_rust_tables_and_compiled_descriptors() {
 	// unions.
 	assert_eq!(Values.TierRows.len(), 33);
 
-	let Ipc = &Values.TierRows["IPC"];
+	let IPC = &Values.TierRows["IPC"];
 
-	assert_eq!(Ipc.Key, "IPC");
+	assert_eq!(IPC.Key, "IPC");
 
-	assert_eq!(Ipc.Default, "Mountain");
+	assert_eq!(IPC.Default, "Mountain");
 
 	assert_eq!(
-		Ipc.Allowed,
+		IPC.Allowed,
 		vec![
 			"Mountain".to_string(),
 			"Node".to_string(),
@@ -370,10 +370,10 @@ fn machine_is_deterministic_complete_and_internally_consistent() {
 
 	assert_eq!(Assets.as_object().map(|Each| Each.len()), Some(96));
 
-	let Ipc_View = &Plan["Summary"]["ProfileIpcTiers"]["production-ipc"];
+	let IPC_View = &Plan["Summary"]["ProfileIPCTiers"]["production-ipc"];
 
 	assert_eq!(
-		json_text(&Ipc_View["Prefixes"]),
+		json_text(&IPC_View["Prefixes"]),
 		json_text(&serde_json::Value::Array(
 			Production["RouteDispatch"]
 				.as_object()
@@ -384,18 +384,18 @@ fn machine_is_deterministic_complete_and_internally_consistent() {
 		))
 	);
 
-	let Ipc_Tiers = Ipc_View["Tiers"]
+	let IPC_Tiers = IPC_View["Tiers"]
 		.as_array()
 		.expect("tiers")
 		.iter()
 		.filter_map(|Each| Each.as_str())
 		.collect::<Vec<&str>>();
 
-	assert!(Ipc_Tiers.contains(&"Node"));
+	assert!(IPC_Tiers.contains(&"Node"));
 
-	assert!(Ipc_Tiers.contains(&"Mountain"));
+	assert!(IPC_Tiers.contains(&"Mountain"));
 
-	let Reachable = Ipc_View["ReachableRoutePrefixes"]
+	let Reachable = IPC_View["ReachableRoutePrefixes"]
 		.as_array()
 		.expect("reachable")
 		.iter()
@@ -408,7 +408,7 @@ fn machine_is_deterministic_complete_and_internally_consistent() {
 	assert!(!Reachable.contains(&"file"));
 
 	assert_eq!(
-		Plan["Summary"]["ProfileIpcTiers"].as_object().map(|Each| Each.len()),
+		Plan["Summary"]["ProfileIPCTiers"].as_object().map(|Each| Each.len()),
 		Some(96)
 	);
 

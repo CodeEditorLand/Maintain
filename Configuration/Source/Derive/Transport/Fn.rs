@@ -645,7 +645,7 @@ pub fn Fn(LandRoot:&Path) -> Type<Project::Model::Struct> {
 		{
 			format!("AliasPrefix:{Alias}")
 		} else {
-			format!("NoIpcChannel:{Prefix}")
+			format!("NoIPCChannel:{Prefix}")
 		};
 
 		Classified.push(ClassifiedRow {

@@ -11,7 +11,7 @@
 //!     literal of that dispatch table;
 //!   - `Decision.NodePrefixes` / `WebSocketPrefixes` are the dispatch entries
 //!     whose value is `Node`/`NodeDeferred` or `WebSocket`;
-//!   - the `Plan::Ipc_Tiers` row (`Tiers`, `Prefixes`,
+//!   - the `Plan::IPC_Tiers` row (`Tiers`, `Prefixes`,
 //!     `ReachableRoutePrefixes`) lists exactly the dispatch keys and the keys
 //!     whose tier is a host tier (`Contract::HostTiers`);
 //!   - every `ChannelPrefix` is either dispatched or a fallback prefix;
@@ -145,7 +145,7 @@ pub fn Fn() -> Result<(), String> {
 			));
 		}
 
-		let Row = crate::KnowledgeDce::Plan::Ipc_Tiers(Decision);
+		let Row = crate::KnowledgeDce::Plan::IPC_Tiers(Decision);
 
 		let Reachable:Vec<String> = Row
 			.get("ReachableRoutePrefixes")
@@ -187,7 +187,7 @@ pub fn Fn() -> Result<(), String> {
 
 		if Prefixes != Dispatch_Keys {
 			Findings.push(format!(
-				"profile `{Name}`: Ipc_Tiers.Prefixes differ from the typed \
+				"profile `{Name}`: IPC_Tiers.Prefixes differ from the typed \
 				 RouteDispatch keys"
 			));
 		}

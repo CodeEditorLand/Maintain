@@ -541,7 +541,7 @@ pub fn DecideOne(
 		Some(Compact(&Strings(&Values.ChannelPrefixes))),
 	);
 
-	let Ipc = Tiers.get("IPC").map(String::as_str);
+	let IPC = Tiers.get("IPC").map(String::as_str);
 
 	let mut DeadBranches:Vec<DeadBranch> = Vec::new();
 
@@ -571,7 +571,7 @@ pub fn DecideOne(
 		});
 	}
 
-	if Ipc == Some("Mountain") && NodePrefixes.is_empty() {
+	if IPC == Some("Mountain") && NodePrefixes.is_empty() {
 		DeadBranches.push(DeadBranch {
 			Id:"ipc:node-fallback-unreachable".to_string(),
 
@@ -579,7 +579,7 @@ pub fn DecideOne(
 		});
 	}
 
-	if Ipc == Some("Node") && WebSocketPrefixes.is_empty() {
+	if IPC == Some("Node") && WebSocketPrefixes.is_empty() {
 		DeadBranches.push(DeadBranch {
 			Id:"ipc:mountain-first-unreachable".to_string(),
 
@@ -587,7 +587,7 @@ pub fn DecideOne(
 		});
 	}
 
-	if (Ipc == Some("Node") || Ipc == Some("NodeDeferred"))
+	if (IPC == Some("Node") || IPC == Some("NodeDeferred"))
 		&& !NodePrefixes.iter().any(|Prefix| Prefix == "__ipc__")
 		&& RouteDispatch.values().all(|Value| Value.as_str() != "Node")
 	{

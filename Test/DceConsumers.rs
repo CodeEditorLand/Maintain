@@ -242,12 +242,12 @@ fn typed_route_dispatch_feeds_the_generated_wind_helper() {
 			"profile {Name}: define is the compact dispatch literal"
 		);
 
-		let Row = Plan::Ipc_Tiers(Decision);
+		let Row = Plan::IPC_Tiers(Decision);
 
 		assert_eq!(
 			Row["Prefixes"].as_array().map(|Each| Each.len()),
 			Some(Decision.RouteDispatch.len()),
-			"profile {Name}: Ipc_Tiers.Prefixes equals the dispatch keys"
+			"profile {Name}: IPC_Tiers.Prefixes equals the dispatch keys"
 		);
 
 		let Reachable:Vec<&str> = Row["ReachableRoutePrefixes"]

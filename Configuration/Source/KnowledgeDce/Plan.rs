@@ -5,7 +5,7 @@
 //! - `BuildPlan(Graph, Decisions, Services) -> Value`: the `knowledge-dce/5`
 //!   plan `{Version, Summary, Overlays, Profiles, Variants, Services}`.
 //! - `Summary.ProfileAssets[<name>]` is `{EmbeddedAssets, SchemeAssets}`;
-//!   `Summary.ProfileIpcTiers[<name>]` is `{Tiers, Prefixes,
+//!   `Summary.ProfileIPCTiers[<name>]` is `{Tiers, Prefixes,
 //!   ReachableRoutePrefixes}`.
 //! - `Variants["<profile>+<Overlay>"]` carries only the delta against the
 //!   profile: `ChangedTiers`, `Defines` (changed literals), `RouteDispatch` /
@@ -69,8 +69,8 @@ fn Branch_Counts<'a>(
 	Out
 }
 
-/// The `Summary.ProfileIpcTiers` row for one decision.
-pub fn Ipc_Tiers(Decision:&Decision) -> Value {
+/// The `Summary.ProfileIPCTiers` row for one decision.
+pub fn IPC_Tiers(Decision:&Decision) -> Value {
 	let mut Tiers:BTreeSet<String> = BTreeSet::new();
 
 	for Value in Decision.RouteDispatch.values() {
@@ -190,7 +190,7 @@ pub fn BuildPlan(
 
 	let mut ProfileAssets:Vec<(String, Value)> = Vec::new();
 
-	let mut ProfileIpcTiers:Vec<(String, Value)> = Vec::new();
+	let mut ProfileIPCTiers:Vec<(String, Value)> = Vec::new();
 
 	for (Name, Decision) in &Decisions.Profiles {
 		ProfileAssets.push((
@@ -210,7 +210,7 @@ pub fn BuildPlan(
 			]),
 		));
 
-		ProfileIpcTiers.push((Name.clone(), Ipc_Tiers(Decision)));
+		ProfileIPCTiers.push((Name.clone(), IPC_Tiers(Decision)));
 	}
 
 	let First = Graph
@@ -258,9 +258,9 @@ pub fn BuildPlan(
 			),
 		),
 		(
-			"ProfileIpcTiers",
+			"ProfileIPCTiers",
 			Object(
-				ProfileIpcTiers
+				ProfileIPCTiers
 					.iter()
 					.map(|(Name, Value)| (Name.as_str(), Value.clone()))
 					.collect(),

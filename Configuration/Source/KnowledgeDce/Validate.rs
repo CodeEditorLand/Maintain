@@ -590,15 +590,15 @@ pub fn Fn(
 		.and_then(|Each| Each.get("ProfileAssets"))
 		.and_then(Value::as_object);
 
-	let Ipc_Summary = Plan_Summary
-		.and_then(|Each| Each.get("ProfileIpcTiers"))
+	let IPC_Summary = Plan_Summary
+		.and_then(|Each| Each.get("ProfileIPCTiers"))
 		.and_then(Value::as_object);
 
 	let Asset_Keys:Vec<String> = Assets_Summary
 		.map(|Map| Map.keys().cloned().collect())
 		.unwrap_or_default();
 
-	let Ipc_Keys:Vec<String> = Ipc_Summary
+	let IPC_Keys:Vec<String> = IPC_Summary
 		.map(|Map| Map.keys().cloned().collect())
 		.unwrap_or_default();
 
@@ -606,7 +606,7 @@ pub fn Fn(
 		Summary_Issues.push("profile-assets-keys".to_string());
 	}
 
-	if Ipc_Keys != Graph.ProfileNames {
+	if IPC_Keys != Graph.ProfileNames {
 		Summary_Issues.push("profile-ipc-keys".to_string());
 	}
 
@@ -634,14 +634,14 @@ pub fn Fn(
 			Summary_Issues.push(format!("{Name}:assets"));
 		}
 
-		let Expected_Ipc = super::Plan::Ipc_Tiers(Decision);
+		let Expected_IPC = super::Plan::IPC_Tiers(Decision);
 
-		let Actual_Ipc = Ipc_Summary
+		let Actual_IPC = IPC_Summary
 			.and_then(|Map| Map.get(Name))
 			.cloned()
 			.unwrap_or(Value::Null);
 
-		if Canonical(&Actual_Ipc) != Canonical(&Expected_Ipc) {
+		if Canonical(&Actual_IPC) != Canonical(&Expected_IPC) {
 			Summary_Issues.push(format!("{Name}:ipc"));
 		}
 	}
@@ -652,7 +652,7 @@ pub fn Fn(
 		match Summary_Issues.is_empty() {
 			true => {
 				format!(
-					"Summary.ProfileAssets and Summary.ProfileIpcTiers cover all {} profiles and equal the profile decisions",
+					"Summary.ProfileAssets and Summary.ProfileIPCTiers cover all {} profiles and equal the profile decisions",
 					Graph.ProfileNames.len()
 				)
 			},
