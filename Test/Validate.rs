@@ -623,6 +623,84 @@ fn icon_keys_parse_and_derive_icon_follows_of_environment_precedence() {
 }
 
 #[test]
+fn icon_keys_visitor_descends_into_nested_method_calls() {
+	let Source = r#"fn From_Key(Key:&str) -> Option<u8> {
+	if Key.eq_ignore_ascii_case("Alpha") {
+		return Some(0);
+	}
+
+	let _ = Key.to_owned().eq_ignore_ascii_case("Beta");
+
+	None
+}
+"#;
+
+	let Keys = Parse::Extract_Icon_Keys(Source).expect("syn parses icon keys");
+
+	assert_eq!(
+		Keys.iter().cloned().collect::<Vec<String>>(),
+		vec!["alpha", "beta"]
+	);
+}
+
+#[test]
+fn runtime_rust_hits_extract_use_trees_calls_and_nested_paths() {
+	let Source = r#"use Rest::Transpile::Helper;
+use Syntactic::Parse;
+use std::collections::BTreeSet;
+
+fn Sample() {
+	Script::Bind("x");
+	let _ = Rest::Transpile("y");
+	let _ = Syntactic::Parse::Fn("z");
+	let _ = Outer(Script::Bind("nested"));
+	let _: Option<Syntactic::Parse::Node> = None;
+}
+"#;
+
+	let Hits = Parse::Extract_Runtime_Rust_Hits(Source)
+		.expect("syn parses runtime rust source");
+
+	let Observed:Vec<(String, usize)> =
+		Hits.into_iter().map(|Each| (Each.ID, Each.Line)).collect();
+
+	assert_eq!(
+		Observed,
+		vec![
+			(String::from("Rest::Transpile call"), 1),
+			(String::from("Syntactic/Style/Eliminate/oxc/tsrs call"), 2),
+			(String::from("Script::Bind call"), 6),
+			(String::from("Rest::Transpile call"), 7),
+			(String::from("Syntactic/Style/Eliminate/oxc/tsrs call"), 8),
+			(String::from("Script::Bind call"), 9),
+			(String::from("Syntactic/Style/Eliminate/oxc/tsrs call"), 10),
+		]
+	);
+}
+
+#[test]
+fn tauri_plugins_extract_expression_and_type_paths() {
+	let Source = r#"fn Sample() {
+	let _ = tauri_plugin_fs::read();
+	let _: Option<tauri_plugin_shell::Shell> = None;
+	tauri_plugin_dialog::Dialog::new();
+}
+"#;
+
+	let Plugins = Parse::Extract_Tauri_Plugins(Source)
+		.expect("syn parses tauri plugin source");
+
+	assert_eq!(
+		Plugins.into_iter().collect::<Vec<String>>(),
+		vec![
+			String::from("tauri-plugin-dialog"),
+			String::from("tauri-plugin-fs"),
+			String::from("tauri-plugin-shell"),
+		]
+	);
+}
+
+#[test]
 fn extract_import_meta_env_classifies_dot_bracket_dynamic_and_bare_reads() {
 	let Source = "import.meta.env.DEV; import.meta.env.TierIPC; import.meta.env['X']; import.meta.env[Key]; import.meta.env;";
 

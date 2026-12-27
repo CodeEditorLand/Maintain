@@ -969,7 +969,7 @@ impl<'ast> syn::visit::Visit<'ast> for Icon_Keys_Visitor {
 			}
 		}
 
-		syn::visit::Visit::visit_expr_method_call(self, Node);
+		syn::visit::visit_expr_method_call(self, Node);
 	}
 }
 
@@ -2650,7 +2650,7 @@ impl<'ast> syn::visit::Visit<'ast> for Runtime_Rust_Visitor {
 			}
 		}
 
-		syn::visit::Visit::visit_expr_call(self, Node);
+		syn::visit::visit_expr_call(self, Node);
 	}
 
 	fn visit_path(&mut self, Node:&'ast syn::Path) {
@@ -2675,7 +2675,7 @@ impl<'ast> syn::visit::Visit<'ast> for Runtime_Rust_Visitor {
 			}
 		}
 
-		syn::visit::Visit::visit_path(self, Node);
+		syn::visit::visit_path(self, Node);
 	}
 
 	fn visit_use_tree(&mut self, Node:&'ast syn::UseTree) {
@@ -2766,7 +2766,7 @@ impl<'ast> syn::visit::Visit<'ast> for Tauri_Plugin_Visitor {
 			}
 		}
 
-		syn::visit::Visit::visit_path(self, Node);
+		syn::visit::visit_path(self, Node);
 	}
 }
 

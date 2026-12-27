@@ -50,3 +50,14 @@ Thumbs.db
 # Authored Rust under Configuration/Source/Build/Target/ is source, not build
 # output (protect it from a global Target/ ignore)
 !Configuration/Source/Build/Target/
+
+# Machine-local runtime state, databases, debug symbols and notes.
+*.redb
+*.sqlite
+*.sqlite3
+*.db
+*.pdb
+*.dmp
+*.node
+.notes/
+.inspections/
