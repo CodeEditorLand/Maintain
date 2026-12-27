@@ -96,8 +96,7 @@ pub(crate) fn Fn(
 		crate::Build::Resolution::Host::Workbench_Route::Fn(&BinaryName);
 
 	let Resolution =
-		crate::Build::Resolution::Host::Resolve::Fn(&Merged, &WorkbenchRoute)
-			.map_err(|Cause| format!("TauriConfigOverride: {Cause}"))?;
+		M!((crate::Build::Resolution::Host::Resolve::Fn(&Merged, &WorkbenchRoute)) |> Context("TauriConfigOverride"))?;
 
 	let mut Resources = serde_json::Map::new();
 

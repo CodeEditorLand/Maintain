@@ -23,18 +23,16 @@ pub fn Fn(At:&Path, Text:&str) -> Result<(), String> {
 				return Ok(());
 			}
 
-			crate::Codegen::Engine::Table::ValidateAt::Fn(
+			M!((crate::Codegen::Engine::Table::ValidateAt::Fn(
 				"Generation::Effect::Write",
 				At,
 				Text,
 			)
-			.map(|_| ())
-			.map_err(|Each| format!("{Each}"))
+			.map(|_| ())) |> Text)
 		},
 
 		Some(Eliminate::Contract::Language::Enum::TSX) => {
-			crate::TypeCheck::Gate("Generation::Effect::Write", Text, At)
-				.map_err(|Each| format!("{Each}"))
+			M!((crate::TypeCheck::Gate("Generation::Effect::Write", Text, At)) |> Text)
 		},
 
 		_ => Ok(()),

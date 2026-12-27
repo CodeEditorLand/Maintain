@@ -63,8 +63,7 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> Result<bool, String> {
 			continue;
 		}
 
-		Hosted::File::WriteChanged::Fn(&Target, &Text)
-			.map_err(|Each| format!("{}: {Each}", Target.display()))?;
+		M!((Hosted::File::WriteChanged::Fn(&Target, &Text)) |> Context(Target.display()))?;
 	}
 
 	Ok(Changed)

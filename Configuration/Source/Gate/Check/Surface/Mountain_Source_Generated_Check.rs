@@ -139,11 +139,10 @@ pub fn Fn() -> Result<(), String> {
 
 	Default_Seed!(Extension);
 
-	Store::Interface::Host::Declaration::Entry::Write(
+	M!((Store::Interface::Host::Declaration::Entry::Write(
 		&TempStore,
 		&Store::Interface::Host::Declaration::Entry::Defaults(),
-	)
-	.map_err(|Cause| format!("seed default Host_Entry: {Cause}"))?;
+	)) |> Context("seed default Host_Entry"))?;
 
 	// Run the reducer cascade on the temp store so the reducer-owned tables
 	// (Rails, Views, Boundaries, Connections, ...) are derived from the facts
@@ -154,16 +153,13 @@ pub fn Fn() -> Result<(), String> {
 
 	Default_Seed!(Check);
 
-	Store::Flow::Reducer::Run::Fn(&TempStore, "Cascade::Run")
-		.map_err(|Cause| format!("temp cascade: {Cause}"))?;
+	M!((Store::Flow::Reducer::Run::Fn(&TempStore, "Cascade::Run")) |> Context("temp cascade"))?;
 
 	// Derive the boundary table the way Export's Refresh_Derived does, and run
 	// the freeze/lock/concept reducers the store CLI runs after seeding.
-	let Boundaries = Store::Interface::Boundary::Derive(&TempStore)
-		.map_err(|Cause| format!("temp boundary derive: {Cause}"))?;
+	let Boundaries = M!((Store::Interface::Boundary::Derive(&TempStore)) |> Context("temp boundary derive"))?;
 
-	Store::Interface::Boundary::Write(&TempStore, &Boundaries)
-		.map_err(|Cause| format!("temp boundary write: {Cause}"))?;
+	M!((Store::Interface::Boundary::Write(&TempStore, &Boundaries)) |> Context("temp boundary write"))?;
 
 	for ID in [
 		"Freeze::Derive",
@@ -182,8 +178,7 @@ pub fn Fn() -> Result<(), String> {
 	// which the build script sets; point it at the temp dir for the gate.
 	let OutDir = Temp.join("out");
 
-	std::fs::create_dir_all(&OutDir)
-		.map_err(|Cause| format!("mountain generated gate out dir: {Cause}"))?;
+	M!((std::fs::create_dir_all(&OutDir)) |> Context("mountain generated gate out dir"))?;
 
 	let Previous = std::env::var_os("OUT_DIR");
 
@@ -191,19 +186,17 @@ pub fn Fn() -> Result<(), String> {
 		std::env::set_var("OUT_DIR", &OutDir);
 	}
 
-	let Settled = Constructive::Emit::Settle::Settle_Expanded_Registries::Fn(
+	let Settled = M!((Constructive::Emit::Settle::Settle_Expanded_Registries::Fn(
 		&mut Directives,
 		&TempStore,
 		Some(&TempDir),
-	)
-	.map_err(|Cause| format!("expanded registries: {Cause}"))
+	)) |> Context("expanded registries"))
 	.and_then(|_| {
-		Constructive::Emit::Settle::Settle_Registries::Fn(
+		M!((Constructive::Emit::Settle::Settle_Registries::Fn(
 			&mut Directives,
 			&TempStore,
 			Some(&TempDir),
-		)
-		.map_err(|Cause| format!("settle registries: {Cause}"))
+		)) |> Context("settle registries"))
 	});
 
 	unsafe {

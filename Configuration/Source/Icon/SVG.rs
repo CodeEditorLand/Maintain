@@ -13,8 +13,7 @@ pub fn Render(
 
 	Variant:crate::Icon::Variant::Enum,
 ) -> Result<String, String> {
-	let Document = roxmltree::Document::parse(Source)
-		.map_err(|Cause| format!("icon SVG: {Cause}"))?;
+	let Document = M!((roxmltree::Document::parse(Source)) |> Context("icon SVG"))?;
 
 	let Root = Document.root_element();
 

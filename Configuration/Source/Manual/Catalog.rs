@@ -57,14 +57,12 @@ use crate::{
 /// or flavor cannot be resolved.
 pub fn Fn(LandRoot:&Path) -> Result<Catalog, String> {
 	let Tables =
-		Tables(LandRoot).map_err(|Cause| format!("route tables: {Cause}"))?;
+		M!((Tables(LandRoot)) |> Context("route tables"))?;
 
-	let Rows = All_Profiles(LandRoot)
-		.map_err(|Cause| format!("route profiles: {Cause}"))?;
+	let Rows = M!((All_Profiles(LandRoot)) |> Context("route profiles"))?;
 
 	let Config =
-		Configuration::Load::Workspace::Fn(&LandRoot.to_string_lossy())
-			.map_err(|Cause| format!("Land configuration: {Cause}"))?;
+		M!((Configuration::Load::Workspace::Fn(&LandRoot.to_string_lossy())) |> Context("Land configuration"))?;
 
 	let Pairings = Pairings(LandRoot)?;
 
@@ -206,8 +204,7 @@ pub fn Fn(LandRoot:&Path) -> Result<Catalog, String> {
 
 	let mut Flavors:Vec<Flavor> = Vec::new();
 
-	let Default_Resolution = Resolve(LandRoot, Some("Browser"), None, None)
-		.map_err(|Cause| format!("default flavor: {Cause}"))?;
+	let Default_Resolution = M!((Resolve(LandRoot, Some("Browser"), None, None)) |> Context("default flavor"))?;
 
 	Remember_Icon(&mut Icons, IconVariant::Default);
 

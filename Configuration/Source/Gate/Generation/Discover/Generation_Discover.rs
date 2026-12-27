@@ -342,8 +342,7 @@ pub fn Fn(
 	// declarations (`DIALECT` in each Element's `Export.rs`/`Export.ts`).
 	let mut Dialects = 0usize;
 
-	let Entries = std::fs::read_dir(LandRoot.join("Element"))
-		.map_err(|Each| format!("exchange dialect scan: {Each}"))?;
+	let Entries = M!((std::fs::read_dir(LandRoot.join("Element"))) |> Context("exchange dialect scan"))?;
 
 	for Entry in Entries.flatten() {
 		if !Entry.file_type().map(|Each| Each.is_dir()).unwrap_or(false) {

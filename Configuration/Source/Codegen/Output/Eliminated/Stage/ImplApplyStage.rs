@@ -26,8 +26,7 @@ impl Store::Build::Generation::Effect::Apply::Stage::Trait
 	) -> Result<bool, String> {
 		let Final = super::super::Prepare::Fn(At, Bytes, Producer)?;
 
-		Hosted::File::WriteChanged::Fn(At, &Final)
-			.map_err(|Why| format!("{}: {Why}", At.display()))
+		M!((Hosted::File::WriteChanged::Fn(At, &Final)) |> Context(At.display()))
 	}
 
 	fn Changed(

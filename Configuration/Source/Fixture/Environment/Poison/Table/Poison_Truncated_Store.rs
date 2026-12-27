@@ -16,14 +16,12 @@ pub fn Fn(StorePath:&Path, SourceRoot:&Path) -> Result<(), String> {
 	With_Scratch::Fn(StorePath, "truncated-store", |Scratch| {
 		let Before = Fixture::Fn(StorePath);
 
-		let Length = std::fs::metadata(Scratch)
-			.map_err(|Each| format!("store metadata: {Each}"))?
+		let Length = M!((std::fs::metadata(Scratch)) |> Context("store metadata"))?
 			.len();
 
-		std::fs::OpenOptions::new()
+		M!((std::fs::OpenOptions::new()
 			.write(true)
-			.open(Scratch)
-			.map_err(|Each| format!("store open: {Each}"))?
+			.open(Scratch)) |> Context("store open"))?
 			.set_len(std::cmp::min(Length / 2, 4096))
 			.map_err(|Each| format!("store truncate: {Each}"))?;
 

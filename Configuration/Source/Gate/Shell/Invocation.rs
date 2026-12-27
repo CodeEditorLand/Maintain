@@ -23,11 +23,9 @@ pub fn Fn(LandRoot:&Path) -> Result<(), String> {
 			continue;
 		}
 
-		let Text = std::fs::read_to_string(&Package)
-			.map_err(|Cause| format!("{}: {Cause}", Package.display()))?;
+		let Text = M!((std::fs::read_to_string(&Package)) |> Context(Package.display()))?;
 
-		let Value:serde_json::Value = serde_json::from_str(&Text)
-			.map_err(|Cause| format!("{}: {Cause}", Package.display()))?;
+		let Value:serde_json::Value = M!((serde_json::from_str(&Text)) |> Context(Package.display()))?;
 
 		let Some(Scripts) = M!(Value |> Key("scripts") |> Objected) else {
 			continue;

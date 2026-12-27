@@ -36,15 +36,14 @@ pub fn Fn() -> Result<(), String> {
 
 	let WaterText = WaterDir.to_string_lossy().into_owned();
 
-	let Output = std::process::Command::new(&Program)
+	let Output = M!((std::process::Command::new(&Program)
 		.arg("Emit")
 		.arg("--Mountain")
 		.arg(&MountainText)
 		.arg("--WaterDir")
 		.arg(&WaterText)
 		.arg("--Check")
-		.output()
-		.map_err(|Each| format!("water emit-check failed to start: {Each}"))?;
+		.output()) |> Context("water emit-check failed to start"))?;
 
 	if Output.status.success() {
 		return Ok(());

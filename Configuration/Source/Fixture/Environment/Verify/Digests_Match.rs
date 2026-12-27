@@ -15,8 +15,7 @@ pub fn Fn(StorePath:&Path, SourceRoot:&Path) -> Result<(), String> {
 		return Ok(());
 	}
 
-	for Each in Store::Contract::Channel::Read(StorePath)
-		.map_err(|Each| format!("channels read: {Each}"))?
+	for Each in M!((Store::Contract::Channel::Read(StorePath)) |> Context("channels read"))?
 	{
 		let Some(Digest) = &Each.SourceSHA256 else {
 			continue;

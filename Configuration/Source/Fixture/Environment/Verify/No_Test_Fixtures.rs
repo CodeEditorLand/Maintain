@@ -15,8 +15,7 @@ pub fn Fn(StorePath:&Path) -> Result<(), String> {
 		return Ok(());
 	}
 
-	for Each in Store::Contract::Channel::Read(StorePath)
-		.map_err(|Each| format!("channels read: {Each}"))?
+	for Each in M!((Store::Contract::Channel::Read(StorePath)) |> Context("channels read"))?
 	{
 		if crate::Fixture::Environment::Verify::Is_Test::Fn(&Each.Module) {
 			return Err(format!(
@@ -26,8 +25,7 @@ pub fn Fn(StorePath:&Path) -> Result<(), String> {
 		}
 	}
 
-	for Each in Store::Contract::Service::Read(StorePath)
-		.map_err(|Each| format!("services read: {Each}"))?
+	for Each in M!((Store::Contract::Service::Read(StorePath)) |> Context("services read"))?
 	{
 		if crate::Fixture::Environment::Verify::Is_Test::Fn(&Each.Module) {
 			return Err(format!(

@@ -55,8 +55,7 @@ impl super::Struct {
 			// one demand over the same module and closure is lowered once.
 			let Dependencies = self.Imported(&Demand.Scope, &Text)?;
 
-			let Encoded = serde_json::to_string(&Dependencies)
-				.map_err(|Cause| format!("import closure: {Cause}"))?;
+			let Encoded = M!((serde_json::to_string(&Dependencies)) |> Context("import closure"))?;
 
 			let Interned = SourceInput::new(
 				&self.Store,

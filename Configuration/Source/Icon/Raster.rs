@@ -19,12 +19,11 @@ pub fn Tree(SVG:&str) -> Result<usvg::Tree, String> {
 
 	let Resolvers = usvg::Resolvers { font:&Font, ..Default::default() };
 
-	let Tree = usvg::Tree::from_data(
+	let Tree = M!((usvg::Tree::from_data(
 		SVG.as_bytes(),
 		&usvg::Options::default(),
 		&Resolvers,
-	)
-	.map_err(|Cause| format!("icon SVG parse: {Cause}"))?;
+	)) |> Context("icon SVG parse"))?;
 
 	let Width = Tree.size().width();
 
@@ -86,7 +85,7 @@ pub fn Image(Tree:&usvg::Tree, Size:u32) -> Result<RgbaImage, String> {
 pub fn PNG(Image:&RgbaImage) -> Result<Vec<u8>, String> {
 	let mut Bytes = Vec::new();
 
-	PngEncoder::new_with_quality(
+	M!((PngEncoder::new_with_quality(
 		&mut Bytes,
 		CompressionType::Best,
 		FilterType::Adaptive,
@@ -96,8 +95,7 @@ pub fn PNG(Image:&RgbaImage) -> Result<Vec<u8>, String> {
 		Image.width(),
 		Image.height(),
 		ExtendedColorType::Rgba8,
-	)
-	.map_err(|Cause| format!("icon PNG encode: {Cause}"))?;
+	)) |> Context("icon PNG encode"))?;
 
 	Ok(Bytes)
 }
@@ -111,32 +109,29 @@ pub fn Ico(Tree:&usvg::Tree) -> Result<Vec<u8>, String> {
 
 		if Size == 256 {
 			Frames.push(
-				IcoFrame::with_encoded(
+				M!((IcoFrame::with_encoded(
 					PNG(&Raster)?,
 					Size,
 					Size,
 					ExtendedColorType::Rgba8,
-				)
-				.map_err(|Cause| format!("icon ICO frame: {Cause}"))?,
+				)) |> Context("icon ICO frame"))?,
 			);
 		} else {
 			Frames.push(
-				IcoFrame::as_png(
+				M!((IcoFrame::as_png(
 					Raster.as_raw(),
 					Size,
 					Size,
 					ExtendedColorType::Rgba8,
-				)
-				.map_err(|Cause| format!("icon ICO frame: {Cause}"))?,
+				)) |> Context("icon ICO frame"))?,
 			);
 		}
 	}
 
 	let mut Bytes = Vec::new();
 
-	IcoEncoder::new(Cursor::new(&mut Bytes))
-		.encode_images(&Frames)
-		.map_err(|Cause| format!("icon ICO encode: {Cause}"))?;
+	M!((IcoEncoder::new(Cursor::new(&mut Bytes))
+		.encode_images(&Frames)) |> Context("icon ICO encode"))?;
 
 	Ok(Bytes)
 }
@@ -161,12 +156,10 @@ pub fn Icns(Tree:&usvg::Tree) -> Result<Vec<u8>, String> {
 	for (Ostype, Size) in Entries {
 		Family
 			.add_icon_with_type(
-				&icns::Image::read_png(&PNG(&Image(Tree, *Size)?)?[..])
-					.map_err(|Cause| format!("icon ICNS image: {Cause}"))?,
+				&M!((icns::Image::read_png(&PNG(&Image(Tree, *Size)?)?[..])) |> Context("icon ICNS image"))?,
 				icns::IconType::from_ostype(
-					Ostype
-						.parse()
-						.map_err(|Cause| format!("icon ICNS type: {Cause}"))?,
+					M!((Ostype
+						.parse()) |> Context("icon ICNS type"))?,
 				)
 				.ok_or_else(|| format!("icon ICNS: unknown type {Ostype}"))?,
 			)
@@ -175,9 +168,8 @@ pub fn Icns(Tree:&usvg::Tree) -> Result<Vec<u8>, String> {
 
 	let mut Bytes = Vec::new();
 
-	Family
-		.write(&mut Bytes)
-		.map_err(|Cause| format!("icon ICNS encode: {Cause}"))?;
+	M!((Family
+		.write(&mut Bytes)) |> Context("icon ICNS encode"))?;
 
 	Ok(Bytes)
 }

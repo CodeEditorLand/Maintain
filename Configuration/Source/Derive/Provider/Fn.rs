@@ -20,8 +20,7 @@ pub fn Fn(
 ) -> Result<Vec<Store::Inventory::Provider::Type>, String> {
 	let At = LandRoot.join(Source);
 
-	let Text = std::fs::read_to_string(&At)
-		.map_err(|Why| format!("{}: {Why}", At.display()))?;
+	let Text = M!((std::fs::read_to_string(&At)) |> Context(At.display()))?;
 
 	let (_, _, _, Swallows) = RouteTable::Fn::Fn(LandRoot, &Text, Source)
 		.map_err(|Each| Each.join("; "))?;

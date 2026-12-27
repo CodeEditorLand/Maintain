@@ -25,8 +25,7 @@ pub fn Fn(StorePath:&Path, SourceRoot:&Path) -> Result<(), String> {
 		return Err(String::from("the store fixture is empty"));
 	}
 
-	let Channels = Store::Contract::Channel::Read(StorePath)
-		.map_err(|Each| format!("channels read: {Each}"))?;
+	let Channels = M!((Store::Contract::Channel::Read(StorePath)) |> Context("channels read"))?;
 
 	if Channels.is_empty() {
 		return Err(String::from("channels are not ingested"));
@@ -45,8 +44,7 @@ pub fn Fn(StorePath:&Path, SourceRoot:&Path) -> Result<(), String> {
 		}
 	}
 
-	let Services = Store::Contract::Service::Read(StorePath)
-		.map_err(|Each| format!("services read: {Each}"))?;
+	let Services = M!((Store::Contract::Service::Read(StorePath)) |> Context("services read"))?;
 
 	if Services.is_empty() {
 		return Err(String::from("services are not ingested"));

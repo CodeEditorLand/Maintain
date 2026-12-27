@@ -26,13 +26,11 @@ pub fn Fn(StorePath:&Path, Name:&str) -> Result<PathBuf, String> {
 
 	let _ = std::fs::remove_dir_all(&Dir);
 
-	std::fs::create_dir_all(&Dir)
-		.map_err(|Each| format!("scratch directory: {Each}"))?;
+	M!((std::fs::create_dir_all(&Dir)) |> Context("scratch directory"))?;
 
 	let At = Dir.join("Knowledge.redb");
 
-	std::fs::copy(StorePath, &At)
-		.map_err(|Each| format!("store copy: {Each}"))?;
+	M!((std::fs::copy(StorePath, &At)) |> Context("store copy"))?;
 
 	Ok(At)
 }

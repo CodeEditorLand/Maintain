@@ -237,13 +237,12 @@ pub fn Fn(LandRoot:&Path, Store:&Path, Variant:&str) -> Result<String, String> {
 		Environment.push(("MaintainBinary", SelfBinary.as_str()));
 	}
 
-	let Code = crate::Runtime::Command::Stream::Fn(
+	let Code = M!((crate::Runtime::Command::Stream::Fn(
 		"pnpm",
 		&["exec", "astro", "build", "--outDir", OutDir.as_str()],
 		&Sky,
 		&Environment,
-	)
-	.map_err(|Cause| format!("Sky build could not run: {Cause}"))?;
+	)) |> Context("Sky build could not run"))?;
 
 	if Code != 0 {
 		let _ = std::fs::remove_dir_all(&Staging);
@@ -258,8 +257,7 @@ pub fn Fn(LandRoot:&Path, Store:&Path, Variant:&str) -> Result<String, String> {
 	}
 
 	if Target.is_dir() {
-		std::fs::rename(&Target, &Previous)
-			.map_err(|Cause| format!("Sky target swap: {Cause}"))?;
+		M!((std::fs::rename(&Target, &Previous)) |> Context("Sky target swap"))?;
 	}
 
 	if let Err(Cause) = std::fs::rename(&Staging, &Target) {

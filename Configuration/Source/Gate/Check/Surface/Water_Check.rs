@@ -52,12 +52,11 @@ pub fn Fn() -> Result<(), String> {
 
 	let WaterDir = LandRoot.join("Element").join("Water").join("Target");
 
-	let Output = std::process::Command::new(&Binary)
+	let Output = M!((std::process::Command::new(&Binary)
 		.arg("Selfcheck")
 		.arg("--WaterDir")
 		.arg(&WaterDir)
-		.output()
-		.map_err(|Each| format!("Water Selfcheck failed to start: {Each}"))?;
+		.output()) |> Context("Water Selfcheck failed to start"))?;
 
 	if Output.status.success() {
 		return Ok(());

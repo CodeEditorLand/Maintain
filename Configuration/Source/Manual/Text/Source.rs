@@ -54,7 +54,7 @@ pub fn Fn(LandRoot:&Path) -> Result<BBTreeMap<String, String>, String> {
 
 		for Entry in Entries {
 			let Entry =
-				Entry.map_err(|Cause| format!("{}: {Cause}", At.display()))?;
+				M!((Entry) |> Context(At.display()))?;
 
 			let Name = Entry.file_name().to_string_lossy().to_string();
 
@@ -74,6 +74,5 @@ pub fn Fn(LandRoot:&Path) -> Result<BBTreeMap<String, String>, String> {
 }
 
 fn Read(Path:&Path) -> Result<String, String> {
-	std::fs::read_to_string(Path)
-		.map_err(|Cause| format!("{}: {Cause}", Path.display()))
+	M!((std::fs::read_to_string(Path)) |> Context(Path.display()))
 }

@@ -33,11 +33,9 @@ where
 	})?;
 
 	Ok((
-		Text[..At]
-			.parse()
-			.map_err(|Cause| format!("key parse error: {Cause}"))?,
-		Text[At + 1..]
-			.parse()
-			.map_err(|Cause| format!("value parse error: {Cause}"))?,
+		M!((Text[..At]
+			.parse()) |> Context("key parse error"))?,
+		M!((Text[At + 1..]
+			.parse()) |> Context("value parse error"))?,
 	))
 }

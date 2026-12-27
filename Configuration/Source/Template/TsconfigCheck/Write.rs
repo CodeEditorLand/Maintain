@@ -28,8 +28,7 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> Result<bool, String> {
 			continue;
 		};
 
-		let Existing = std::fs::read_to_string(&Target)
-			.map_err(|Cause| format!("{}: {Cause}", Target.display()))?;
+		let Existing = M!((std::fs::read_to_string(&Target)) |> Context(Target.display()))?;
 
 		let Text = super::Text::Fn(Name, Model)?;
 
@@ -43,8 +42,7 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> Result<bool, String> {
 			continue;
 		}
 
-		Hosted::File::WriteChanged::Fn(&Target, &Text)
-			.map_err(|Each| format!("{}: {Each}", Target.display()))?;
+		M!((Hosted::File::WriteChanged::Fn(&Target, &Text)) |> Context(Target.display()))?;
 	}
 
 	Ok(Changed)

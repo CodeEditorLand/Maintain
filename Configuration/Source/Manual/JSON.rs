@@ -131,8 +131,7 @@ pub fn Fn(Catalog:&Catalog) -> Result<String, String> {
 	});
 
 	Ok(Hosted::Line::End::Fn(
-		&serde_json::to_string_pretty(&Value)
-			.map_err(|Cause| format!("manual index JSON: {Cause}"))?,
+		&M!((serde_json::to_string_pretty(&Value)) |> Context("manual index JSON"))?,
 	))
 }
 

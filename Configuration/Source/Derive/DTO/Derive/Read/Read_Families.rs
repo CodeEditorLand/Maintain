@@ -17,11 +17,9 @@
 pub fn Fn(LandRoot:&Path) -> Result<Family_Manifest, String> {
 	let At = LandRoot.join(Family_Manifest_Path);
 
-	let Text = std::fs::read_to_string(&At)
-		.map_err(|Cause| format!("{}: {Cause}", At.display()))?;
+	let Text = M!((std::fs::read_to_string(&At)) |> Context(At.display()))?;
 
-	let Manifest:Family_Manifest = serde_json::from_str(&Text)
-		.map_err(|Cause| format!("{}: {Cause}", At.display()))?;
+	let Manifest:Family_Manifest = M!((serde_json::from_str(&Text)) |> Context(At.display()))?;
 
 	if Manifest.Schema != 1 {
 		return Err(format!(

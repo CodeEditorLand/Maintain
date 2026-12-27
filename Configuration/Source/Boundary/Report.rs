@@ -39,8 +39,7 @@ pub fn Fn(LandRoot:&Path) -> Result<Summary::Struct, String> {
 
 	let ManifestPath = Root.join("Cargo.toml");
 
-	let Manifest = std::fs::read_to_string(&ManifestPath)
-		.map_err(|Cause| format!("{}: {Cause}", ManifestPath.display()))?;
+	let Manifest = M!((std::fs::read_to_string(&ManifestPath)) |> Context(ManifestPath.display()))?;
 
 	let mut Summary = Summary::Struct {
 		Forbidden_Deps:Deps_Of::Fn(&Manifest),
@@ -81,8 +80,7 @@ pub fn Fn(LandRoot:&Path) -> Result<Summary::Struct, String> {
 				continue;
 			}
 
-			let Text = std::fs::read_to_string(&File)
-				.map_err(|Cause| format!("{}: {Cause}", File.display()))?;
+			let Text = M!((std::fs::read_to_string(&File)) |> Context(File.display()))?;
 
 			Summary.Files_Scanned += 1;
 

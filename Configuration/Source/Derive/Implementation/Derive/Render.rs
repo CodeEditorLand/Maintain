@@ -19,8 +19,7 @@
 pub fn Fn(LandRoot:&Path, InFlight:&[Flight]) -> Result<String, String> {
 	let Ledger = super::Fn::Fn(LandRoot, InFlight)?;
 
-	let Text = Tabular::Record::JSON::Encode::Tabbed::Fn(&Ledger)
-		.map_err(|Why| format!("implementation: cannot serialise: {Why}"))?;
+	let Text = M!((Tabular::Record::JSON::Encode::Tabbed::Fn(&Ledger)) |> Context("implementation: cannot serialise"))?;
 
 	Ok(Hosted::Line::End::Fn(&Text))
 }

@@ -37,43 +37,39 @@ pub fn Fn() -> Result<(), String> {
 	let Outcome = (|| -> Result<(), String> {
 		let FactDir = Temp.join("Fact");
 
-		std::fs::create_dir_all(&FactDir)
-			.map_err(|Cause| format!("effect claims gate temp dir: {Cause}"))?;
+		M!((std::fs::create_dir_all(&FactDir)) |> Context("effect claims gate temp dir"))?;
 
 		let Channel = LandRoot
 			.join(crate::Derive::Implementation::Path::Common::Channel::Const);
 
 		Rest::Fact::Upstream::EffectClaims::Contract::Write::Fn(
 			&FactDir,
-			&Rest::Fact::Upstream::EffectClaims::Fn::Fn(
+			&M!((Rest::Fact::Upstream::EffectClaims::Fn::Fn(
 				&LandRoot.join(
 					"Element/Mountain/Configuration/Source/Track/Effect/\
 			 CreateEffectForRequest",
 				),
 				&Channel,
-			)
-			.map_err(|Each| format!("effect claims fact: {Each}"))?,
+			)) |> Context("effect claims fact"))?,
 		)
 		.map_err(|Each| format!("effect claims fact write: {Each}"))?;
 
 		let Fact = FactDir.join("effectClaims.json");
 
 		let Text =
-			crate::Build::Transaction::Mountain::Fact::EffectClaims::Fn::Fn(
+			M!((crate::Build::Transaction::Mountain::Fact::EffectClaims::Fn::Fn(
 				&Fact,
-			)
-			.map_err(|Each| format!("effect claims render: {Each}"))?;
+			)) |> Context("effect claims render"))?;
 
 		let Committed = LandRoot.join(
 			"Element/Mountain/Configuration/Generated/Rest/EffectClaims.rs",
 		);
 
-		let Fresh = Eliminate::Stage::Emit::Form::Fn(
+		let Fresh = M!((Eliminate::Stage::Emit::Form::Fn(
 			&Committed,
 			&Text,
 			"Mountain Build",
-		)
-		.map_err(|Each| format!("effect claims form: {Each}"))?;
+		)) |> Context("effect claims form"))?;
 
 		let Actual = std::fs::read(&Committed).map_err(|Each| {
 			format!("effect claims committed {}: {Each}", Committed.display())

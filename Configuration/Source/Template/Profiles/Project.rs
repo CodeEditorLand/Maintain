@@ -11,8 +11,7 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> Result<bool, String> {
 	let Pairings = Source::Fn(LandRoot)?;
 
 	let Config =
-		Configuration::Load::Workspace::Fn(&LandRoot.to_string_lossy())
-			.map_err(|Cause| format!("Land configuration: {Cause}"))?;
+		M!((Configuration::Load::Workspace::Fn(&LandRoot.to_string_lossy())) |> Context("Land configuration"))?;
 
 	let Resolved = Resolve::All(LandRoot, &Config, &Pairings)?;
 
@@ -65,12 +64,10 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> Result<bool, String> {
 		return Ok(Changed);
 	}
 
-	std::fs::create_dir_all(&Profiles_Dir)
-		.map_err(|Cause| format!("{}: {Cause}", Profiles_Dir.display()))?;
+	M!((std::fs::create_dir_all(&Profiles_Dir)) |> Context(Profiles_Dir.display()))?;
 
 	for Path in Stale {
-		std::fs::remove_file(&Path)
-			.map_err(|Cause| format!("{}: {Cause}", Path.display()))?;
+		M!((std::fs::remove_file(&Path)) |> Context(Path.display()))?;
 	}
 
 	for (Path, Text) in &Outputs {
@@ -79,8 +76,7 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> Result<bool, String> {
 			continue;
 		}
 
-		std::fs::write(Path, Text)
-			.map_err(|Cause| format!("{}: {Cause}", Path.display()))?;
+		M!((std::fs::write(Path, Text)) |> Context(Path.display()))?;
 	}
 
 	Ok(Changed)

@@ -14,7 +14,7 @@ pub(crate) fn Fn(Context:&Context) -> Result<Outcome, String> {
 
 	let Revision = Upstream_Revision(&Context.Root);
 
-	crate::Derive::Run::Entry::Fn::Fn(
+	M!((crate::Derive::Run::Entry::Fn::Fn(
 		&Context.Root,
 		"Dependency/Microsoft/Dependency/Editor/src/vs/editor/common/\
 	              core/position.ts",
@@ -23,19 +23,17 @@ pub(crate) fn Fn(Context:&Context) -> Result<Outcome, String> {
 		"Position",
 		&[],
 		false,
-	)
-	.map_err(|Cause| format!("derive Editor plan: {Cause}"))?;
+	)) |> Context("derive Editor plan"))?;
 
 	let File = Context.Root.join(Out);
 
-	Store::Build::Plan::Ingest(
+	M!((Store::Build::Plan::Ingest(
 		&Context.Knowledge,
 		"Editor",
 		&File,
 		"working-tree",
 		"maintain:derive",
-	)
-	.map_err(|Cause| format!("ingest Editor plan: {Cause}"))?;
+	)) |> Context("ingest Editor plan"))?;
 
 	let Plans = Store::Build::Plan::Read(&Context.Knowledge)?;
 

@@ -16,16 +16,14 @@ pub fn Fn(StorePath:&Path, SourceRoot:&Path) -> Result<(), String> {
 		return Ok(());
 	}
 
-	let Some(Row) = Store::Contract::Channel::Read(StorePath)
-		.map_err(|Each| format!("channels read: {Each}"))?
+	let Some(Row) = M!((Store::Contract::Channel::Read(StorePath)) |> Context("channels read"))?
 		.into_iter()
 		.find(|Each| Each.SourceSHA256.is_some() && !Each.Module.is_empty())
 	else {
 		return Ok(());
 	};
 
-	let Bytes = std::fs::read(SourceRoot.join(&Row.Module))
-		.map_err(|Each| format!("module read: {Each}"))?;
+	let Bytes = M!((std::fs::read(SourceRoot.join(&Row.Module))) |> Context("module read"))?;
 
 	let Real = crate::Fixture::Environment::Verify::SHA::Fn(&Bytes);
 

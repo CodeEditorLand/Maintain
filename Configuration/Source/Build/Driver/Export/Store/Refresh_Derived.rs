@@ -18,18 +18,14 @@ pub(crate) fn Fn(Knowledge:&std::path::Path) -> Result<(), String> {
 	}
 
 	let Refresh = || -> Result<(), String> {
-		Retry(|| Store::Flow::Reducer::Run::Fn(Knowledge, "Cascade::Run"))
-			.map_err(|Cause| format!("verify cascade refresh: {Cause}"))?;
+		M!((Retry(|| Store::Flow::Reducer::Run::Fn(Knowledge, "Cascade::Run"))) |> Context("verify cascade refresh"))?;
 
-		Retry(|| Store::Flow::Reducer::Run::Fn(Knowledge, "Key::Collect"))
-			.map_err(|Cause| format!("verify keys refresh: {Cause}"))?;
+		M!((Retry(|| Store::Flow::Reducer::Run::Fn(Knowledge, "Key::Collect"))) |> Context("verify keys refresh"))?;
 
 		let Boundaries =
-			Retry(|| Store::Interface::Boundary::Derive(Knowledge))
-				.map_err(|Cause| format!("verify boundary derive: {Cause}"))?;
+			M!((Retry(|| Store::Interface::Boundary::Derive(Knowledge))) |> Context("verify boundary derive"))?;
 
-		Retry(|| Store::Interface::Boundary::Write(Knowledge, &Boundaries))
-			.map_err(|Cause| format!("verify boundary write: {Cause}"))?;
+		M!((Retry(|| Store::Interface::Boundary::Write(Knowledge, &Boundaries))) |> Context("verify boundary write"))?;
 
 		Ok(())
 	};

@@ -9,13 +9,12 @@ pub(crate) fn Fn(Context:&Context) -> Result<Outcome, String> {
 		.map(|(Key, Value)| (Key.as_str(), Value.as_str()))
 		.collect();
 
-	let Code = crate::Runtime::Command::Stream::Fn(
+	let Code = M!((crate::Runtime::Command::Stream::Fn(
 		&Context.Rest,
 		&["Server"],
 		&Context.Root.join("Element/Rest"),
 		&Pairs,
-	)
-	.map_err(|Cause| format!("Rest server could not run: {Cause}"))?;
+	)) |> Context("Rest server could not run"))?;
 
 	if Code != 0 {
 		return Err(format!("Rest server exited {Code}"));

@@ -24,11 +24,9 @@ pub fn Fn(
 ) -> Result<Mountain_Item, String> {
 	let At = LandRoot.join(Path);
 
-	let Text = std::fs::read_to_string(&At)
-		.map_err(|Cause| format!("{}: {Cause}", At.display()))?;
+	let Text = M!((std::fs::read_to_string(&At)) |> Context(At.display()))?;
 
-	let Parsed = syn::parse_file(&Text)
-		.map_err(|Cause| format!("{}: {Cause}", At.display()))?;
+	let Parsed = M!((syn::parse_file(&Text)) |> Context(At.display()))?;
 
 	for Item in &Parsed.items {
 		match Item {

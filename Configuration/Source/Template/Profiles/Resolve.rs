@@ -31,8 +31,7 @@ pub fn All(
 
 	Pairings:&BBTreeMap<String, Pairing>,
 ) -> Result<Vec<Resolved>, String> {
-	let Rows = All_Profiles(LandRoot)
-		.map_err(|Cause| format!("route profiles: {Cause}"))?;
+	let Rows = M!((All_Profiles(LandRoot)) |> Context("route profiles"))?;
 
 	let mut Out:Vec<Resolved> = Vec::new();
 

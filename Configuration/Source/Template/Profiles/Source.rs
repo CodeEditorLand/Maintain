@@ -18,11 +18,9 @@ pub struct Pairing {
 pub fn Fn(LandRoot:&Path) -> Result<BBTreeMap<String, Pairing>, String> {
 	let At = LandRoot.join(SourcePath);
 
-	let Text = std::fs::read_to_string(&At)
-		.map_err(|Cause| format!("{}: {Cause}", At.display()))?;
+	let Text = M!((std::fs::read_to_string(&At)) |> Context(At.display()))?;
 
-	let Value:toml::Value = toml::from_str(&Text)
-		.map_err(|Cause| format!("{}: {Cause}", At.display()))?;
+	let Value:toml::Value = M!((toml::from_str(&Text)) |> Context(At.display()))?;
 
 	let Version = Value
 		.get("version")

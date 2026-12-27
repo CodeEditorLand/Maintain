@@ -50,8 +50,7 @@ pub fn Fn(LandRoot:&Path) -> Result<Vec<ElementSummary::Struct>, String> {
 
 		let ReadmePath = Entry.join("README.md");
 
-		let Readme = std::fs::read_to_string(&ReadmePath)
-			.map_err(|Cause| format!("{}: {Cause}", ReadmePath.display()))?;
+		let Readme = M!((std::fs::read_to_string(&ReadmePath)) |> Context(ReadmePath.display()))?;
 
 		let Declared = Readme.contains("Plane")
 			&& (Readme.contains("Owner") || Readme.contains("Plane:"));
@@ -60,9 +59,7 @@ pub fn Fn(LandRoot:&Path) -> Result<Vec<ElementSummary::Struct>, String> {
 
 		let Forbidden_Deps = match ManifestPath.is_file() {
 			true => {
-				let Manifest = std::fs::read_to_string(&ManifestPath).map_err(
-					|Cause| format!("{}: {Cause}", ManifestPath.display()),
-				)?;
+				let Manifest = M!((std::fs::read_to_string(&ManifestPath)) |> Context(ManifestPath.display()))?;
 
 				match Name == "Water" {
 					true => Vec::new(),
@@ -147,8 +144,7 @@ pub fn Fn(LandRoot:&Path) -> Result<Vec<ElementSummary::Struct>, String> {
 				continue;
 			}
 
-			let Text = std::fs::read_to_string(&File)
-				.map_err(|Cause| format!("{}: {Cause}", File.display()))?;
+			let Text = M!((std::fs::read_to_string(&File)) |> Context(File.display()))?;
 
 			if Name != "Water" {
 				for (Line, Token) in

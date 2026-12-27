@@ -154,8 +154,7 @@ pub(crate) fn Fn(Context:&Context) -> Result<Outcome, String> {
 		});
 	}
 
-	let Plans = Store::Build::Plan::Read(&Context.Knowledge)
-		.map_err(|Cause| format!("contract refused: {Cause}"))?;
+	let Plans = M!((Store::Build::Plan::Read(&Context.Knowledge)) |> Context("contract refused"))?;
 
 	// Prefer the plan that actually declares the service symbol; fall back to
 	// the Editor plan, then to any plan carrying a Module.Type array. This
@@ -183,8 +182,7 @@ pub(crate) fn Fn(Context:&Context) -> Result<Outcome, String> {
 		},
 	};
 
-	let Value:serde_json::Value = serde_json::from_str(&Plan.Text)
-		.map_err(|Cause| format!("contract refused: plan text: {Cause}"))?;
+	let Value:serde_json::Value = M!((serde_json::from_str(&Plan.Text)) |> Context("contract refused: plan text"))?;
 
 	let Types = M!(Value
 		.pointer("/Module/Type")
