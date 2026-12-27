@@ -56,13 +56,11 @@ use crate::{
 /// Returns an error when any authority cannot be read or when a profile, shell
 /// or flavor cannot be resolved.
 pub fn Fn(LandRoot:&Path) -> Result<Catalog, String> {
-	let Tables =
-		M!((Tables(LandRoot)) |> Context("route tables"))?;
+	let Tables = M!((Tables(LandRoot)) |> Context("route tables"))?;
 
 	let Rows = M!((All_Profiles(LandRoot)) |> Context("route profiles"))?;
 
-	let Config =
-		M!((Configuration::Load::Workspace::Fn(&LandRoot.to_string_lossy())) |> Context("Land configuration"))?;
+	let Config = M!((Configuration::Load::Workspace::Fn(&LandRoot.to_string_lossy())) |> Context("Land configuration"))?;
 
 	let Pairings = Pairings(LandRoot)?;
 

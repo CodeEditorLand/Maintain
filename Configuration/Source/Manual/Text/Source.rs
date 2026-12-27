@@ -53,8 +53,7 @@ pub fn Fn(LandRoot:&Path) -> Result<BBTreeMap<String, String>, String> {
 		};
 
 		for Entry in Entries {
-			let Entry =
-				M!((Entry) |> Context(At.display()))?;
+			let Entry = M!((Entry) |> Context(At.display()))?;
 
 			let Name = Entry.file_name().to_string_lossy().to_string();
 

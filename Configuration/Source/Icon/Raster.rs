@@ -108,23 +108,19 @@ pub fn Ico(Tree:&usvg::Tree) -> Result<Vec<u8>, String> {
 		let Raster = Image(Tree, Size)?;
 
 		if Size == 256 {
-			Frames.push(
-				M!((IcoFrame::with_encoded(
+			Frames.push(M!((IcoFrame::with_encoded(
 					PNG(&Raster)?,
 					Size,
 					Size,
 					ExtendedColorType::Rgba8,
-				)) |> Context("icon ICO frame"))?,
-			);
+				)) |> Context("icon ICO frame"))?);
 		} else {
-			Frames.push(
-				M!((IcoFrame::as_png(
+			Frames.push(M!((IcoFrame::as_png(
 					Raster.as_raw(),
 					Size,
 					Size,
 					ExtendedColorType::Rgba8,
-				)) |> Context("icon ICO frame"))?,
-			);
+				)) |> Context("icon ICO frame"))?);
 		}
 	}
 

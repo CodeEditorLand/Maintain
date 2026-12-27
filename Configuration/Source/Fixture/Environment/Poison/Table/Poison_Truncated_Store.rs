@@ -16,14 +16,15 @@ pub fn Fn(StorePath:&Path, SourceRoot:&Path) -> Result<(), String> {
 	With_Scratch::Fn(StorePath, "truncated-store", |Scratch| {
 		let Before = Fixture::Fn(StorePath);
 
-		let Length = M!((std::fs::metadata(Scratch)) |> Context("store metadata"))?
-			.len();
+		let Length =
+			M!((std::fs::metadata(Scratch)) |> Context("store metadata"))?
+				.len();
 
 		M!((std::fs::OpenOptions::new()
 			.write(true)
 			.open(Scratch)) |> Context("store open"))?
-			.set_len(std::cmp::min(Length / 2, 4096))
-			.map_err(|Each| format!("store truncate: {Each}"))?;
+		.set_len(std::cmp::min(Length / 2, 4096))
+		.map_err(|Each| format!("store truncate: {Each}"))?;
 
 		// Detection is either a failed baseline check or a fixture text that
 		// differs from the unpoisoned store: a truncated store may still open

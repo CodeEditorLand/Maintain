@@ -186,18 +186,19 @@ pub fn Fn() -> Result<(), String> {
 		std::env::set_var("OUT_DIR", &OutDir);
 	}
 
-	let Settled = M!((Constructive::Emit::Settle::Settle_Expanded_Registries::Fn(
+	let Settled =
+		M!((Constructive::Emit::Settle::Settle_Expanded_Registries::Fn(
 		&mut Directives,
 		&TempStore,
 		Some(&TempDir),
 	)) |> Context("expanded registries"))
-	.and_then(|_| {
-		M!((Constructive::Emit::Settle::Settle_Registries::Fn(
+		.and_then(|_| {
+			M!((Constructive::Emit::Settle::Settle_Registries::Fn(
 			&mut Directives,
 			&TempStore,
 			Some(&TempDir),
 		)) |> Context("settle registries"))
-	});
+		});
 
 	unsafe {
 		match Previous {

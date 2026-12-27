@@ -56,8 +56,7 @@ pub fn Fn() -> Result<(), String> {
 
 		let Fact = FactDir.join("effectClaims.json");
 
-		let Text =
-			M!((crate::Build::Transaction::Mountain::Fact::EffectClaims::Fn::Fn(
+		let Text = M!((crate::Build::Transaction::Mountain::Fact::EffectClaims::Fn::Fn(
 				&Fact,
 			)) |> Context("effect claims render"))?;
 

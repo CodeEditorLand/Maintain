@@ -19,7 +19,8 @@ pub fn Fn(LandRoot:&Path) -> Result<Family_Manifest, String> {
 
 	let Text = M!((std::fs::read_to_string(&At)) |> Context(At.display()))?;
 
-	let Manifest:Family_Manifest = M!((serde_json::from_str(&Text)) |> Context(At.display()))?;
+	let Manifest:Family_Manifest =
+		M!((serde_json::from_str(&Text)) |> Context(At.display()))?;
 
 	if Manifest.Schema != 1 {
 		return Err(format!(

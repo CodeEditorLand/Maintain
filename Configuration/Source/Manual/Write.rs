@@ -171,8 +171,7 @@ fn Stale_Markdown(
 	let mut Stale:Vec<PathBuf> = Vec::new();
 
 	for Entry in Entries {
-		let Entry =
-			M!((Entry) |> Context(At.display()))?;
+		let Entry = M!((Entry) |> Context(At.display()))?;
 
 		let Path = Entry.path();
 

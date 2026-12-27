@@ -22,8 +22,7 @@ pub(crate) fn Fn(Knowledge:&std::path::Path) -> Result<(), String> {
 
 		M!((Retry(|| Store::Flow::Reducer::Run::Fn(Knowledge, "Key::Collect"))) |> Context("verify keys refresh"))?;
 
-		let Boundaries =
-			M!((Retry(|| Store::Interface::Boundary::Derive(Knowledge))) |> Context("verify boundary derive"))?;
+		let Boundaries = M!((Retry(|| Store::Interface::Boundary::Derive(Knowledge))) |> Context("verify boundary derive"))?;
 
 		M!((Retry(|| Store::Interface::Boundary::Write(Knowledge, &Boundaries))) |> Context("verify boundary write"))?;
 

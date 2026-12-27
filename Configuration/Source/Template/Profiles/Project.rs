@@ -10,8 +10,7 @@
 pub fn Fn(LandRoot:&Path, DryRun:bool) -> Result<bool, String> {
 	let Pairings = Source::Fn(LandRoot)?;
 
-	let Config =
-		M!((Configuration::Load::Workspace::Fn(&LandRoot.to_string_lossy())) |> Context("Land configuration"))?;
+	let Config = M!((Configuration::Load::Workspace::Fn(&LandRoot.to_string_lossy())) |> Context("Land configuration"))?;
 
 	let Resolved = Resolve::All(LandRoot, &Config, &Pairings)?;
 

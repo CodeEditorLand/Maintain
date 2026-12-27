@@ -20,7 +20,8 @@ pub fn Fn(LandRoot:&Path) -> Result<BBTreeMap<String, Pairing>, String> {
 
 	let Text = M!((std::fs::read_to_string(&At)) |> Context(At.display()))?;
 
-	let Value:toml::Value = M!((toml::from_str(&Text)) |> Context(At.display()))?;
+	let Value:toml::Value =
+		M!((toml::from_str(&Text)) |> Context(At.display()))?;
 
 	let Version = Value
 		.get("version")

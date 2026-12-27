@@ -15,8 +15,7 @@
 pub fn Fn(At:&Path, Bytes:&[u8], Producer:&str) -> Result<String, String> {
 	let Text = String::from_utf8_lossy(Bytes);
 
-	let Final =
-		M!((super::Fn::Fn(At, &Text, Producer)) |> Text)?;
+	let Final = M!((super::Fn::Fn(At, &Text, Producer)) |> Text)?;
 
 	super::ValidateScript::Fn(At, &Final)?;
 
