@@ -23,7 +23,7 @@ use super::{
 		ChannelRouteMapSource,
 		MountainOwnedSource,
 	},
-	Json::Literal,
+	JSON::Literal,
 	Values::Values,
 };
 

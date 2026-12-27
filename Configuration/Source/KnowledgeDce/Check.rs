@@ -17,7 +17,7 @@ use std::path::Path;
 
 use super::{
 	Contract::{ArtifactDirectory, Join, RouteDispatchGenerated},
-	Json::SHA256,
+	JSON::SHA256,
 	Run::{ReadState, RunOutcome},
 };
 

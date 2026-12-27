@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Json::Fn(Validation, Disabled, Sides) -> serde_json::Value`: the
+//! - `JSON::Fn(Validation, Disabled, Sides) -> serde_json::Value`: the
 //!   CheckServiceGraph-shaped report with keys `ok`, `summary`, `findings`,
 //!   `unused`, `dynamicOnly`, `duplicateIds`, `duplicateSymbols`,
 //!   `multiRegistrant`, `bag`, `tauri`, `disabledImpact` and `profile`.
@@ -14,8 +14,8 @@
 //! - Object key order follows `serde_json`'s map; JSON values are identical to
 //!   the retired report, whitespace is not.
 
-pub mod Json {
-	//! # ServiceGraph::Report::Json: the JSON report value
+pub mod JSON {
+	//! # ServiceGraph::Report::JSON: the JSON report value
 	//!
 	//! ## Contract
 	//!

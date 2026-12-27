@@ -2,9 +2,9 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(Json, Out, Disabled, Sides, NoWitness, Root) -> Type<()>`: the
+//! - `Fn(JSON, Out, Disabled, Sides, NoWitness, Root) -> Type<()>`: the
 //!   `ServiceGraph` verb. Runs `ServiceGraph::Validate::Fn`, prints the text
-//!   report (or JSON with `--Json`), optionally writes the JSON report to
+//!   report (or JSON with `--json`), optionally writes the JSON report to
 //!   `--Out`, and refuses when any error finding is present.
 //!
 //! ## Limits
@@ -13,7 +13,7 @@
 
 /// Print or validate the static service graph.
 pub fn Fn(
-	Json:bool,
+	JSON:bool,
 	Out:Option<std::path::PathBuf>,
 	Disabled:Vec<String>,
 	Sides:Vec<String>,
@@ -56,7 +56,7 @@ pub fn Fn(
 		.collect();
 
 	let Report =
-		crate::ServiceGraph::Report::Json::Fn(&Result, &Disabled, &Sides);
+		crate::ServiceGraph::Report::JSON::Fn(&Result, &Disabled, &Sides);
 
 	let Rendered = serde_json::to_string_pretty(&Report).map_err(|Why| {
 		crate::Runtime::Error::Enum::Refused(format!("report: {Why}"))
@@ -72,7 +72,7 @@ pub fn Fn(
 			.map_err(crate::Runtime::Error::Enum::IO)?;
 	}
 
-	if Json {
+	if JSON {
 		println!("{Rendered}");
 	} else {
 		let Summary = &Result.Summary;

@@ -5,7 +5,7 @@
 //! - `Read_Text`: reads a file as UTF-8 with lossy replacement (the JavaScript
 //!   validators' `readFileSync(..., "utf8")` behaviour) and strips a leading
 //!   byte-order mark.
-//! - `Read_Json`: strict `serde_json` parse returning `Err(message)` instead of
+//! - `Read_JSON`: strict `serde_json` parse returning `Err(message)` instead of
 //!   panicking, so one malformed manifest cannot hide the rest.
 //! - `SHA256_File`: lowercase SHA-256 hex through `Hosted::Digest::File::Fn`.
 //! - `Walk`: recursive, name-sorted file listing with extension suffixes,
@@ -15,7 +15,7 @@
 //! - `Diff_Sets`, `Sample`, `Line_At`, `Human_Bytes`, `To_Posix`,
 //!   `Relative_To`, `Resolve`: pure helpers with the same observable results as
 //!   the JavaScript `lib/Repository.mjs` functions.
-//! - `Write_Json`: deterministic tab-indented JSON with a trailing newline;
+//! - `Write_JSON`: deterministic tab-indented JSON with a trailing newline;
 //!   only the golden snapshot and the ratchet baseline are ever written, and
 //!   only under the explicit `--Update` / `--UpdateBaseline` flags.
 //! - `MUST NOT` write any other file (mechanism: every other helper is a read
@@ -76,7 +76,7 @@ pub fn Read_Text(Path:&Path) -> Result<String, String> {
 }
 
 /// Parse strict JSON from a file; `Err(message)` when unreadable or invalid.
-pub fn Read_Json(Path:&Path) -> Result<serde_json::Value, String> {
+pub fn Read_JSON(Path:&Path) -> Result<serde_json::Value, String> {
 	let Text = Read_Text(Path)?;
 
 	serde_json::from_str::<serde_json::Value>(&Text)
@@ -247,7 +247,7 @@ pub fn Line_At(Text:&str, Offset:usize) -> usize {
 }
 
 /// Write deterministic, tab-indented JSON with a trailing newline.
-pub fn Write_Json(Path:&Path, Value:&serde_json::Value) -> Result<(), String> {
+pub fn Write_JSON(Path:&Path, Value:&serde_json::Value) -> Result<(), String> {
 	let mut Buffer:Vec<u8> = Vec::new();
 
 	let Formatter = serde_json::ser::PrettyFormatter::with_indent(b"\t");

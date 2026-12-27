@@ -308,7 +308,7 @@ pub fn Run(Options:&Options::Struct) -> Report::Report {
 
 			Report.Check(
 				"ResolveDefines passes __LAND_DEFINES__ through verbatim via JSON.parse",
-				Flags.Env_Land_Defines && Flags.Json_Parse_Raw,
+				Flags.Env_Land_Defines && Flags.JSON_Parse_Raw,
 				"",
 			);
 
@@ -326,13 +326,13 @@ pub fn Run(Options:&Options::Struct) -> Report::Report {
 
 			Report.Check(
 				"ResolveDefines emits __INCREMENT__ as a JSON string literal",
-				Flags.Increment_Json,
+				Flags.Increment_JSON,
 				"",
 			);
 
 			Report.Check(
 				"ResolveDefines emits Env defines as JSON.stringify(Env[Row.Env] ?? Row.Default)",
-				Flags.Env_Json,
+				Flags.Env_JSON,
 				"",
 			);
 		}

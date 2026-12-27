@@ -22,7 +22,7 @@
 //!   footprint to the budget are selected. Keep rules still win; a budget that
 //!   cannot be met without deleting a kept session reports `budgetMet:false`.
 //! - `--Apply` performs the planned removals; `--Force` bypasses the active
-//!   build guard; `--Json` prints one machine-readable report
+//!   build guard; `--json` prints one machine-readable report
 //!   (`land.maintain-clean/v1`).
 //! - Refuses while cargo/rustc/Maintain/Rest processes are running (exit 2)
 //!   unless `--Force` is passed. The current process is excluded from the probe
@@ -69,7 +69,7 @@ use std::{
 	time::UNIX_EPOCH,
 };
 
-/// Schema tag printed by `Maintain Clean --Json`.
+/// Schema tag printed by `Maintain Clean --json`.
 pub const Schema_Tag:&str = "land.maintain-clean/v1";
 
 /// Session directory pattern: `<crate>-<hash>-<mode>`.
@@ -146,7 +146,7 @@ pub struct Options {
 
 	pub Budget:Option<u64>,
 
-	pub Json:bool,
+	pub JSON:bool,
 }
 
 impl Default for Options {
@@ -166,7 +166,7 @@ impl Default for Options {
 
 			Budget:None,
 
-			Json:false,
+			JSON:false,
 		}
 	}
 }
@@ -233,7 +233,7 @@ pub struct SectionReport {
 }
 
 /// The complete result of one `Maintain Clean` run; serialized verbatim by
-/// `--Json`.
+/// `--json`.
 #[derive(Debug, Clone, serde::Serialize)]
 #[serde(rename_all = "camelCase")]
 pub struct Report {
@@ -616,12 +616,12 @@ pub(crate) fn Run_With_Probe(
 	Out
 }
 
-/// Print the report (human text or `--Json`) and return the process exit code.
+/// Print the report (human text or `--json`) and return the process exit code.
 pub fn Execute(Root:&Path, Options:&Options) -> i32 {
 	let Report = Run_Report(Root, Options);
 
-	if Options.Json {
-		match Render_Json(&Report) {
+	if Options.JSON {
+		match Render_JSON(&Report) {
 			Ok(Text) => println!("{Text}"),
 
 			Err(Cause) => {
@@ -639,7 +639,7 @@ pub fn Execute(Root:&Path, Options:&Options) -> i32 {
 
 /// Serialize one report as deterministic pretty JSON with a trailing newline
 /// (the `println!` in `Execute` adds the newline).
-pub fn Render_Json(Report:&Report) -> Result<String, serde_json::Error> {
+pub fn Render_JSON(Report:&Report) -> Result<String, serde_json::Error> {
 	serde_json::to_string_pretty(Report)
 }
 
@@ -670,7 +670,7 @@ pub fn Run(
 
 		Budget:None,
 
-		Json:false,
+		JSON:false,
 	};
 
 	Ok(Execute(Root, &Options))
@@ -744,7 +744,7 @@ pub fn Run_Build_Gc(Root:&Path, Phase:&str) {
 
 		Budget:None,
 
-		Json:false,
+		JSON:false,
 	};
 
 	let Code = Execute(Root, &Options);
@@ -1705,7 +1705,7 @@ fn Print_Report(Report:&Report, Options:&Options) {
 
 		if Section.Candidates.len() > Shown {
 			println!(
-				"  ... and {} more (use --Json for the full list)",
+				"  ... and {} more (use --json for the full list)",
 				Section.Candidates.len() - Shown
 			);
 		}

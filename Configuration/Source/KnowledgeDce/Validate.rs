@@ -26,7 +26,7 @@ use serde_json::Value;
 use super::{
 	Decide::{Decision, Decisions},
 	Graph::Graph,
-	Json::{Canonical, Literal, Object, StrMap, Strings},
+	JSON::{Canonical, Literal, Object, StrMap, Strings},
 	Services::ServicesOutcome,
 	Values::Values,
 };
@@ -40,7 +40,7 @@ pub struct Invariant {
 }
 
 impl Invariant {
-	pub fn Json(&self) -> Value {
+	pub fn JSON(&self) -> Value {
 		Object(vec![
 			("Id", Value::String(self.Id.clone())),
 			("Ok", Value::Bool(self.Ok)),

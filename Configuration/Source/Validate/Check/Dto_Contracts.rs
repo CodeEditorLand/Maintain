@@ -37,7 +37,7 @@
 use crate::Validate::{
 	Options,
 	Report,
-	Repository::{Is_File, Read_Json, Sample},
+	Repository::{Is_File, Read_JSON, Sample},
 };
 
 const Struct_Kinds:&[&str] = &["Enum", "Struct"];
@@ -141,7 +141,7 @@ pub fn Run(Options:&Options::Struct) -> Report::Report {
 
 	let Common_Path = Root.join("Element/Common/Configuration/DTO.json");
 
-	let Common = match Read_Json(&Common_Path) {
+	let Common = match Read_JSON(&Common_Path) {
 		Ok(Value) => Ok(Value),
 
 		Err(Error) => {
@@ -325,7 +325,7 @@ pub fn Run(Options:&Options::Struct) -> Report::Report {
 
 	let Mountain_Path = Root.join("Element/Mountain/Configuration/DTO.json");
 
-	let Mountain = match Read_Json(&Mountain_Path) {
+	let Mountain = match Read_JSON(&Mountain_Path) {
 		Ok(Value) => Ok(Value),
 
 		Err(Error) => {

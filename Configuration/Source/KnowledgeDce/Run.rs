@@ -68,8 +68,8 @@ pub struct Stage {
 }
 
 impl Stage {
-	pub fn Json(&self) -> Value {
-		super::Json::Object(vec![
+	pub fn JSON(&self) -> Value {
+		super::JSON::Object(vec![
 			("Name", Value::String(self.Name.clone())),
 			("Key", Value::String(self.Key.clone())),
 			("Digest", Value::String(self.Digest.clone())),
@@ -245,8 +245,8 @@ fn Prepared(
 pub fn Artifact_Root(Root:&Path) -> PathBuf { Join(Root, ArtifactDirectory) }
 
 /// A helper for callers that want the digest map as a JSON value.
-pub fn Digests_Json(Digests:&BTreeMap<String, String>) -> Value {
-	super::Json::StrMap(Digests)
+pub fn Digests_JSON(Digests:&BTreeMap<String, String>) -> Value {
+	super::JSON::StrMap(Digests)
 }
 
 /// Whether `Path` is missing or its bytes differ from `Text`.

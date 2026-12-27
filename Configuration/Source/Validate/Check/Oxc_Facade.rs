@@ -44,12 +44,12 @@ use crate::Validate::{
 	Repository::{
 		Is_Directory,
 		Is_File,
-		Read_Json,
+		Read_JSON,
 		Read_Text,
 		Relative_To,
 		Walk,
 		Walk_Options,
-		Write_Json,
+		Write_JSON,
 	},
 };
 
@@ -427,7 +427,7 @@ pub fn Run(Options:&Options::Struct) -> Report::Report {
 			"Scopes": Scope_Counts,
 		});
 
-		match Write_Json(&Baseline_Path, &Value) {
+		match Write_JSON(&Baseline_Path, &Value) {
 			Ok(()) => Report.Info("baseline updated", Baseline_Relative),
 
 			Err(Error) => Report.Error("write ratchet baseline", &Error),
@@ -439,7 +439,7 @@ pub fn Run(Options:&Options::Struct) -> Report::Report {
 	let mut Rules:Option<serde_json::Map<String, serde_json::Value>> = None;
 
 	if Is_File(&Baseline_Path) {
-		match Read_Json(&Baseline_Path) {
+		match Read_JSON(&Baseline_Path) {
 			Ok(Value) => {
 				Rules = Some(
 					Value

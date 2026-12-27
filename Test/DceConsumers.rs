@@ -19,7 +19,7 @@ use LibraryMaintain::KnowledgeDce::{
 	Decide,
 	Graph,
 	Ingest,
-	Json,
+	JSON,
 	Plan,
 	Render,
 };
@@ -235,7 +235,7 @@ fn typed_route_dispatch_feeds_the_generated_wind_helper() {
 			.and_then(|Each| Each.as_deref())
 			.expect("__LAND_ROUTE_DISPATCH__ define");
 
-		let Expected = Json::Compact(&Json::StrMap(&Decision.RouteDispatch));
+		let Expected = JSON::Compact(&JSON::StrMap(&Decision.RouteDispatch));
 
 		assert_eq!(
 			Define, Expected,

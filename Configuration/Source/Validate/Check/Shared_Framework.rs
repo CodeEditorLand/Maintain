@@ -34,7 +34,7 @@
 //!   `Element/Maintain/Configuration/Validate/Baseline/shared-framework.json`.
 //! - `MUST` read Cargo manifests with the `toml` crate, manifests with
 //!   `serde_json`, the `Disabled` list with `syn`, and JSON manifests with
-//!   `serde_json` (mechanism: `Parse::Toml`, `Read_Json`,
+//!   `serde_json` (mechanism: `Parse::Toml`, `Read_JSON`,
 //!   `Parse::Extract_Named_Const_Strings`).
 //! - `MUST NOT` write unless `Options.Update_Baseline` is true.
 //!
@@ -63,13 +63,13 @@ use crate::Validate::{
 		Is_Directory,
 		Is_File,
 		List_Directory,
-		Read_Json,
+		Read_JSON,
 		Read_Text,
 		Relative_To,
 		Sample,
 		Walk,
 		Walk_Options,
-		Write_Json,
+		Write_JSON,
 	},
 };
 
@@ -292,7 +292,7 @@ pub fn Fcd_Hits(Root:&std::path::Path) -> Vec<String> {
 }
 
 /// Collect the authored JSON manifests that must parse as strict JSON.
-fn Collect_Json_Manifests(Root:&std::path::Path) -> Vec<std::path::PathBuf> {
+fn Collect_JSON_Manifests(Root:&std::path::Path) -> Vec<std::path::PathBuf> {
 	let mut Paths:std::collections::BTreeSet<std::path::PathBuf> =
 		std::collections::BTreeSet::new();
 
@@ -524,12 +524,12 @@ pub fn Run(Options:&Options::Struct) -> Report::Report {
 
 	// ---- 4. Authored JSON manifests parse ----------------------------------
 
-	let Manifest_Paths = Collect_Json_Manifests(&Root);
+	let Manifest_Paths = Collect_JSON_Manifests(&Root);
 
 	let mut Manifest_Errors:Vec<String> = Vec::new();
 
 	for Path in &Manifest_Paths {
-		if let Err(Error) = Read_Json(Path) {
+		if let Err(Error) = Read_JSON(Path) {
 			Manifest_Errors
 				.push(format!("{}: {Error}", Relative_To(&Root, Path)));
 		}
@@ -792,7 +792,7 @@ pub fn Run(Options:&Options::Struct) -> Report::Report {
 			"Schema": 1,
 		});
 
-		match Write_Json(&Baseline_Path, &Value) {
+		match Write_JSON(&Baseline_Path, &Value) {
 			Ok(()) => Report.Info("baseline updated", Baseline_Relative),
 
 			Err(Error) => Report.Error("write ratchet baseline", &Error),
@@ -804,7 +804,7 @@ pub fn Run(Options:&Options::Struct) -> Report::Report {
 	let mut Baseline:Option<serde_json::Map<String, serde_json::Value>> = None;
 
 	if Is_File(&Baseline_Path) {
-		match Read_Json(&Baseline_Path) {
+		match Read_JSON(&Baseline_Path) {
 			Ok(Value) => {
 				Baseline = Some(
 					Value

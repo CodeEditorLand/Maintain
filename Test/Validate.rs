@@ -14,12 +14,12 @@
 //!   keys and malformed documents are refused; seeded random documents
 //!   round-trip; repository manifests have their expected shapes.
 //! - Repository/report tests: `Diff_Sets`, `Sample`, `Line_At`, `Walk`,
-//!   `Read_Json`/`Write_Json`, severity counts, strict-mode pass/fail and
+//!   `Read_JSON`/`Write_JSON`, severity counts, strict-mode pass/fail and
 //!   unknown `--Only` names.
 //! - Validator smoke tests: every core validator reports no hard error on the
 //!   current tree and produces at least one result (warnings are tracked debt
 //!   and do not fail the test, matching the removed JavaScript suite).
-//! - `MUST NOT` write to the repository: only the `Write_Json` helper test
+//! - `MUST NOT` write to the repository: only the `Write_JSON` helper test
 //!   writes, and only inside a temporary directory.
 //!
 //! ## Limits
@@ -1208,13 +1208,13 @@ fn read_json_and_write_json_round_trip_and_report_parse_errors() {
 
 	let Value = serde_json::json!({ "A": 1, "B": ["x"] });
 
-	Repository::Write_Json(&Path, &Value).expect("write json");
+	Repository::Write_JSON(&Path, &Value).expect("write json");
 
-	assert_eq!(Repository::Read_Json(&Path).expect("read json"), Value);
+	assert_eq!(Repository::Read_JSON(&Path).expect("read json"), Value);
 
 	std::fs::write(&Path, "{ not json").expect("write invalid");
 
-	assert!(Repository::Read_Json(&Path).is_err());
+	assert!(Repository::Read_JSON(&Path).is_err());
 
 	let _ = std::fs::remove_dir_all(&Root);
 }

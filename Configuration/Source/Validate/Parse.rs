@@ -223,16 +223,16 @@ pub struct Resolve_Flags {
 	/// `Env["__LAND_DEFINES__"]` appears.
 	pub Env_Land_Defines:bool,
 	/// `JSON.parse(Raw)` appears.
-	pub Json_Parse_Raw:bool,
+	pub JSON_Parse_Raw:bool,
 	/// `for (const Row of DefineTable)` appears.
 	pub Iterates_Table:bool,
 	/// `Out[Row.Define] = String(Dev)` appears.
 	pub Dev_Bare:bool,
 	/// `Out[Row.Define] = JSON.stringify(Increment)` appears.
-	pub Increment_Json:bool,
+	pub Increment_JSON:bool,
 	/// `Out[Row.Define] = JSON.stringify(Env[Row.Env] ?? Row.Default)`
 	/// appears.
-	pub Env_Json:bool,
+	pub Env_JSON:bool,
 }
 
 /// Flags read from the `define: { ... }` object of `astro.config.ts`.
@@ -1456,7 +1456,7 @@ fn Is_Member(Expr:&Expression<'_>, Object:&str, Property:&str) -> bool {
 	}
 }
 
-fn Is_Json_Stringify(Expr:&Expression<'_>, Name:&str) -> bool {
+fn Is_JSON_Stringify(Expr:&Expression<'_>, Name:&str) -> bool {
 	match Expr {
 		Expression::CallExpression(Call) => {
 			Is_Member(&Call.callee, "JSON", "stringify")
@@ -2280,7 +2280,7 @@ impl<'a> Visit<'a> for Resolve_Visitor {
 		if Is_Member(&It.callee, "JSON", "parse") {
 			if let Some(Argument::Identifier(Ident)) = It.arguments.first() {
 				if Ident.name.as_str() == "Raw" {
-					self.Flags.Json_Parse_Raw = true;
+					self.Flags.JSON_Parse_Raw = true;
 				}
 			}
 		}
@@ -2310,7 +2310,7 @@ impl<'a> Visit<'a> for Resolve_Visitor {
 								Some(Argument::Identifier(Ident))
 									if Ident.name.as_str() == "Increment" =>
 								{
-									self.Flags.Increment_Json = true;
+									self.Flags.Increment_JSON = true;
 								},
 
 								Some(Argument::LogicalExpression(Logical)) => {
@@ -2321,7 +2321,7 @@ impl<'a> Visit<'a> for Resolve_Visitor {
 											&Logical.right,
 											"Default",
 										) {
-										self.Flags.Env_Json = true;
+										self.Flags.Env_JSON = true;
 									}
 								},
 
@@ -2378,13 +2378,13 @@ impl<'a> Visit<'a> for Define_Block_Visitor {
 
 		match Key {
 			Some("__LAND_ROUTE__")
-				if Is_Json_Stringify(&It.value, "BakedRoute") =>
+				if Is_JSON_Stringify(&It.value, "BakedRoute") =>
 			{
 				self.Flags.Land_Route = true;
 			},
 
 			Some("__LandTier_Shim__")
-				if Is_Json_Stringify(&It.value, "BakedTierShim") =>
+				if Is_JSON_Stringify(&It.value, "BakedTierShim") =>
 			{
 				self.Flags.Land_Tier_Shim = true;
 			},

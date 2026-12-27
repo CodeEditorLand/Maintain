@@ -31,7 +31,7 @@
 //!   in-flight operation and one reply. `Options_Key` is the caller-computed
 //!   fingerprint of every run-affecting option (`Strict`, `Update`,
 //!   `Update_Baseline`, `Dir`, the bundle budgets, `Require`, `Production`);
-//!   `Json`/`Quiet`/`Only` affect only printing or selection and are not part
+//!   `JSON`/`Quiet`/`Only` affect only printing or selection and are not part
 //!   of the key. Distinct names, roots, options or session generations never
 //!   share work. Only in-flight work is coalesced: a settled validator is not
 //!   cached across time, because a report is a snapshot of the tree.
@@ -520,7 +520,7 @@ fn Slot_Lock(
 
 /// The caller-computed fingerprint of every run-affecting validator option.
 ///
-/// `Json`, `Quiet` and `Only` change only printing or selection, not what a
+/// `JSON`, `Quiet` and `Only` change only printing or selection, not what a
 /// validator computes; `Root` is a separate part of the flight key.
 pub fn Fingerprint(Options:&crate::Validate::Options::Struct) -> String {
 	format!(

@@ -8,13 +8,13 @@
 //!   the summary counts and the content digest.
 //! - `Digest_Of`: SHA-256 of the compact JSON with `Digest` cleared, through
 //!   the shared `Hosted::Digest::Bytes`.
-//! - `Json`: deterministic pretty JSON artifact of the matrix.
+//! - `JSON`: deterministic pretty JSON artifact of the matrix.
 //! - `Stamp`: fills the canonical `Land.Certificate/1` provenance fields
 //!   (`Generator`, `Regen`, `Policy`, `Inputs`, `Outputs`, `Invariants`,
 //!   `Metadata`) from the typed matrix; shared by `Domain::Provenance` and the
 //!   rendered `Certificate.json` so the engine certificate and the committed
 //!   artifact are one document.
-//! - `Certificate_Json(Root, Matrix)`: deterministic canonical certificate
+//! - `Certificate_JSON(Root, Matrix)`: deterministic canonical certificate
 //!   document (`Hosted::Certificate::JSON`) keyed by the engine's
 //!   `Machine::Key_Of::<Domain>`; no legacy `feature-matrix` certificate shape
 //!   remains.
@@ -164,7 +164,7 @@ pub fn Digest_Of(Matrix:&Matrix) -> Result<String, String> {
 /// # Errors
 ///
 /// Returns a message when the matrix cannot be serialised.
-pub fn Json(Matrix:&Matrix) -> Result<String, String> {
+pub fn JSON(Matrix:&Matrix) -> Result<String, String> {
 	let Text = serde_json::to_string_pretty(Matrix)
 		.map_err(|Cause| format!("feature matrix json: {Cause}"))?;
 
@@ -230,7 +230,7 @@ pub fn Stamp(
 
 	Certificate.Inputs = Inputs;
 
-	Certificate.Outputs = match Json(Matrix) {
+	Certificate.Outputs = match JSON(Matrix) {
 		Ok(Text) => {
 			vec![
 				DigestRow::From_Text(
@@ -317,7 +317,7 @@ pub fn Stamp(
 ///
 /// Returns a message when the input key cannot be computed or the certificate
 /// cannot be serialised.
-pub fn Certificate_Json(Root:&Path, Matrix:&Matrix) -> Result<String, String> {
+pub fn Certificate_JSON(Root:&Path, Matrix:&Matrix) -> Result<String, String> {
 	let Input = super::Derive::Input::New(Root);
 
 	let Key = Hosted::Derivation::Machine::New()

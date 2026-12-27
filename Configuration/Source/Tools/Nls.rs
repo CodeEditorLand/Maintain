@@ -157,7 +157,7 @@ fn ValidateDir(
 
 	let MetadataFile = Out.join("nls.metadata.json");
 
-	let MessagesValue = match ReadJsonFile(&MessagesFile) {
+	let MessagesValue = match ReadJSONFile(&MessagesFile) {
 		Ok(Value) => Value,
 
 		Err(Cause) => {
@@ -313,7 +313,7 @@ fn ValidateDir(
 		return;
 	}
 
-	let Rows = match ReadJsonFile(&KeysFile) {
+	let Rows = match ReadJSONFile(&KeysFile) {
 		Ok(Value) => Value,
 
 		Err(Cause) => {
@@ -323,7 +323,7 @@ fn ValidateDir(
 		},
 	};
 
-	let Metadata = match ReadJsonFile(&MetadataFile) {
+	let Metadata = match ReadJSONFile(&MetadataFile) {
 		Ok(Value) => Value,
 
 		Err(Cause) => {
@@ -614,7 +614,7 @@ fn ValidateDir(
 	if let Some(LocaleFile) = Locale {
 		let LocaleLabel = RelativePosix(Root, LocaleFile);
 
-		match ReadJsonFile(LocaleFile) {
+		match ReadJSONFile(LocaleFile) {
 			Err(Cause) => {
 				Report.Error(
 					&format!("{Label}: locale {LocaleLabel} readable"),
@@ -854,7 +854,7 @@ fn JsDisplay(Value:&serde_json::Value) -> String {
 }
 
 /// Read and parse one JSON file.
-fn ReadJsonFile(Path:&Path) -> Result<serde_json::Value, String> {
+fn ReadJSONFile(Path:&Path) -> Result<serde_json::Value, String> {
 	let Text = std::fs::read_to_string(Path)
 		.map_err(|Cause| format!("{}: {Cause}", Path.display()))?;
 

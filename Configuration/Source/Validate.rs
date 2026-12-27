@@ -29,7 +29,7 @@
 //! - `MUST` keep the ten validators read-only unless `--Update` (golden) or
 //!   `--UpdateBaseline` (ratchet baseline) is set; those two are the only
 //!   writers (mechanism: `Check::Golden` and `Check::Shared_Framework` own the
-//!   only `Write_Json` calls).
+//!   only `Write_JSON` calls).
 //! - `MUST` reuse the repository's real parsers: `toml`, `serde_json`, `syn`
 //!   and the shared OXC `Syntactic::TypeScript::Parse::File` boundary; no
 //!   validator pattern-matches source text where a parser answers.

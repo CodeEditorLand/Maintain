@@ -30,7 +30,7 @@ use super::{
 	Decide::{DecideProfiles, Decisions},
 	Graph::Graph,
 	Ingest::Ingested,
-	Json::{Canonical, Compact, Object, Pretty, SHA256, Text},
+	JSON::{Canonical, Compact, Object, Pretty, SHA256, Text},
 	Plan::BuildPlan,
 	Run::{Stage, Texts},
 	Services::ServicesOutcome,
@@ -352,7 +352,7 @@ pub fn Fn(
 
 	let State = Object(vec![
 		("Version", Value::String(MachineVersion.to_string())),
-		("Stages", Value::Array(Stages.iter().map(Stage::Json).collect())),
+		("Stages", Value::Array(Stages.iter().map(Stage::JSON).collect())),
 		("PlanDigest", Value::String(PlanDigest.clone())),
 		("CertificateDigest", Value::String(CertificateDigest.clone())),
 		("Services", State_Services),

@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(Only, Strict, Json, Quiet, Update, Update_Baseline, Dir,
+//! - `Fn(Only, Strict, JSON, Quiet, Update, Update_Baseline, Dir,
 //!   Max_Total_Bytes, Max_File_Bytes, Require, Production) -> Type<()>`:
 //!   resolves the Land root, maps the parsed clap fields into
 //!   `Options::Struct`, runs `Validate::Run_Gated`, prints the aggregated
@@ -37,7 +37,7 @@ pub fn Fn(
 
 	Strict:bool,
 
-	Json:bool,
+	JSON:bool,
 
 	Quiet:bool,
 
@@ -60,7 +60,7 @@ pub fn Fn(
 	let Options = crate::Validate::Options::Struct {
 		Root:Some(LandRoot),
 		Strict,
-		Json,
+		JSON,
 		Quiet,
 		Update,
 		Update_Baseline,
@@ -74,7 +74,7 @@ pub fn Fn(
 
 	let Report = crate::Validate::Run_Gated(&Options);
 
-	let Passed = Report.Print(Json, Quiet, Strict);
+	let Passed = Report.Print(JSON, Quiet, Strict);
 
 	match Passed {
 		true => Ok(()),

@@ -27,14 +27,14 @@ use crate::Validate::{
 	Repository::{
 		Diff_Sets,
 		Is_File,
-		Read_Json,
+		Read_JSON,
 		Read_Text,
 		Relative_To,
 		Sample,
 		SHA256_File,
 		Walk,
 		Walk_Options,
-		Write_Json,
+		Write_JSON,
 	},
 };
 
@@ -114,10 +114,10 @@ pub fn Run(Options:&Options::Struct) -> Report::Report {
 	let Names:Vec<String> = Artifacts.keys().cloned().collect();
 
 	if Options.Update {
-		let mut Artifact_Json = serde_json::Map::new();
+		let mut Artifact_JSON = serde_json::Map::new();
 
 		for (Name, Artifact) in &Artifacts {
-			Artifact_Json.insert(
+			Artifact_JSON.insert(
 				Name.clone(),
 				serde_json::json!({
 					"bytes": Artifact.Bytes,
@@ -127,13 +127,13 @@ pub fn Run(Options:&Options::Struct) -> Report::Report {
 		}
 
 		let Value = serde_json::json!({
-			"Artifacts": Artifact_Json,
+			"Artifacts": Artifact_JSON,
 			"GeneratedBy": "Maintain Validate --Update",
 			"Note": "SHA-256 of every file under .config/land/generated. Regenerate only after an intentional generator/source change and review the diff.",
 			"Schema": 1,
 		});
 
-		match Write_Json(&Golden_Path, &Value) {
+		match Write_JSON(&Golden_Path, &Value) {
 			Ok(()) => {
 				Report.Info(
 					"golden updated",
@@ -161,7 +161,7 @@ pub fn Run(Options:&Options::Struct) -> Report::Report {
 		return Report;
 	}
 
-	let Parsed = match Read_Json(&Golden_Path) {
+	let Parsed = match Read_JSON(&Golden_Path) {
 		Ok(Value) => Value,
 
 		Err(Error) => {

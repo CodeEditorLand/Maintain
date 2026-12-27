@@ -50,7 +50,7 @@ use std::path::{Path, PathBuf};
 
 use crate::Validate::{
 	Parse,
-	Repository::{Diff_Sets, Is_File, List_Directory, Read_Json, Read_Text},
+	Repository::{Diff_Sets, Is_File, List_Directory, Read_JSON, Read_Text},
 };
 
 /// Typed fact-derivation inventory.
@@ -144,7 +144,7 @@ fn String_Field(Value:&serde_json::Value, Key:&str) -> Option<String> {
 fn Show<'a>(Value:Option<&'a str>) -> &'a str { Value.unwrap_or("undefined") }
 
 fn Fact_Inventory_Of(Root:&Path) -> Result<Fact_Inventory, String> {
-	let Registry = Read_Json(
+	let Registry = Read_JSON(
 		&Root.join("Element/Maintain/Configuration/Validate/Derivations.json"),
 	)?;
 
@@ -227,7 +227,7 @@ fn Fact_Inventory_Of(Root:&Path) -> Result<Fact_Inventory, String> {
 
 	let Meta_Path = Directory.join(&Meta_Name);
 
-	let (Meta_Ok, Meta_Detail) = match Read_Json(&Meta_Path) {
+	let (Meta_Ok, Meta_Detail) = match Read_JSON(&Meta_Path) {
 		Ok(Meta) => {
 			let Matched_Ok =
 				Meta.get("matched").is_some_and(serde_json::Value::is_array);

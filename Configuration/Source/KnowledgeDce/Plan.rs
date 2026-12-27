@@ -23,14 +23,14 @@ use serde_json::Value;
 
 use super::{
 	Decide::{
-		DeadBranches_Json,
+		DeadBranches_JSON,
 		Decision,
 		Decisions,
-		Defines_Json,
-		InvalidTiers_Json,
+		Defines_JSON,
+		InvalidTiers_JSON,
 	},
 	Graph::Graph,
-	Json::{Canonical, CountMap, Nullable, Object, StrMap, Strings},
+	JSON::{Canonical, CountMap, Nullable, Object, StrMap, Strings},
 	Services::ServicesOutcome,
 };
 
@@ -117,7 +117,7 @@ pub fn BuildPlan(
 	for (Name, Decision) in &Decisions.Profiles {
 		Profiles.push((
 			Name.clone(),
-			Decision.Plan_Json(Prune_Candidates(Services, Decision)),
+			Decision.Plan_JSON(Prune_Candidates(Services, Decision)),
 		));
 	}
 
@@ -156,7 +156,7 @@ pub fn BuildPlan(
 				("Overlay", Value::String(Variant.Overlay.clone())),
 				("ProductFlavor", Nullable(&Decision.ProductFlavor)),
 				("ChangedTiers", StrMap(&ChangedTiers)),
-				("Defines", Defines_Json(&ChangedDefines)),
+				("Defines", Defines_JSON(&ChangedDefines)),
 				("DynamicDefines", Strings(&Decision.DynamicDefines)),
 				(
 					"RouteDispatch",
@@ -177,8 +177,8 @@ pub fn BuildPlan(
 				("NodePrefixes", Strings(&Decision.NodePrefixes)),
 				("WebSocketPrefixes", Strings(&Decision.WebSocketPrefixes)),
 				("ReachableSides", Strings(&Decision.ReachableSides)),
-				("DeadBranches", DeadBranches_Json(&Decision.DeadBranches)),
-				("InvalidTiers", InvalidTiers_Json(&Decision.InvalidTiers)),
+				("DeadBranches", DeadBranches_JSON(&Decision.DeadBranches)),
+				("InvalidTiers", InvalidTiers_JSON(&Decision.InvalidTiers)),
 			]),
 		));
 	}
@@ -282,7 +282,7 @@ pub fn BuildPlan(
 		Graph
 			.Overlays
 			.iter()
-			.map(|(Name, Row)| (Name.clone(), Row.Json()))
+			.map(|(Name, Row)| (Name.clone(), Row.JSON()))
 			.collect(),
 	);
 

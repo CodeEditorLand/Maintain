@@ -31,7 +31,7 @@ pub struct Struct {
 	/// Fail on warnings as well as errors.
 	pub Strict:bool,
 	/// Print one JSON report.
-	pub Json:bool,
+	pub JSON:bool,
 	/// Suppress `Pass` and `Info` rows.
 	pub Quiet:bool,
 	/// Refresh the golden generated-artifact snapshot.

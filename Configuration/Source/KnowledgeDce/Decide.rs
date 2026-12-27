@@ -26,7 +26,7 @@ use serde_json::Value;
 use super::{
 	Contract::HostTiers,
 	Graph::Graph,
-	Json::{Canonical, Compact, Literal, Nullable, Object, StrMap, Strings},
+	JSON::{Canonical, Compact, Literal, Nullable, Object, StrMap, Strings},
 	Values::{DefineRow, Descriptor, Overlay, Values},
 };
 
@@ -38,7 +38,7 @@ pub struct DeadBranch {
 }
 
 impl DeadBranch {
-	pub fn Json(&self) -> Value {
+	pub fn JSON(&self) -> Value {
 		Object(vec![
 			("Id", Value::String(self.Id.clone())),
 			("Reason", Value::String(self.Reason.clone())),
@@ -55,7 +55,7 @@ pub struct InvalidTier {
 }
 
 impl InvalidTier {
-	pub fn Json(&self) -> Value {
+	pub fn JSON(&self) -> Value {
 		Object(vec![
 			("Allowed", Strings(&self.Allowed)),
 			("Capability", Value::String(self.Capability.clone())),
@@ -101,7 +101,7 @@ pub struct Decisions {
 }
 
 /// Render a defines map (`null` marks a dynamic define).
-pub fn Defines_Json(Defines:&BTreeMap<String, Option<String>>) -> Value {
+pub fn Defines_JSON(Defines:&BTreeMap<String, Option<String>>) -> Value {
 	Value::Object(
 		Defines
 			.iter()
@@ -120,72 +120,72 @@ pub fn Defines_Json(Defines:&BTreeMap<String, Option<String>>) -> Value {
 }
 
 /// Render the dead branches array.
-pub fn DeadBranches_Json(Branches:&[DeadBranch]) -> Value {
-	Value::Array(Branches.iter().map(DeadBranch::Json).collect())
+pub fn DeadBranches_JSON(Branches:&[DeadBranch]) -> Value {
+	Value::Array(Branches.iter().map(DeadBranch::JSON).collect())
 }
 
 /// Render the invalid tiers array.
-pub fn InvalidTiers_Json(Invalid:&[InvalidTier]) -> Value {
-	Value::Array(Invalid.iter().map(InvalidTier::Json).collect())
+pub fn InvalidTiers_JSON(Invalid:&[InvalidTier]) -> Value {
+	Value::Array(Invalid.iter().map(InvalidTier::JSON).collect())
 }
 
 impl Decision {
 	/// The plan's profile entry, including the service prune candidates.
-	pub fn Plan_Json(&self, PruneCandidates:Value) -> Value {
+	pub fn Plan_JSON(&self, PruneCandidates:Value) -> Value {
 		Object(vec![
-			("Descriptor", self.Descriptor.Plan_Json()),
+			("Descriptor", self.Descriptor.Plan_JSON()),
 			("Tiers", StrMap(&self.Tiers)),
 			("TierExtras", Strings(&self.TierExtras)),
 			("Host", Value::String(self.Host.clone())),
 			("EmbeddedAssets", Value::Bool(self.EmbeddedAssets)),
 			("ProductFlavor", Nullable(&self.ProductFlavor)),
-			("Defines", Defines_Json(&self.Defines)),
+			("Defines", Defines_JSON(&self.Defines)),
 			("DynamicDefines", Strings(&self.DynamicDefines)),
 			("RouteDispatch", StrMap(&self.RouteDispatch)),
 			("FallbackPrefixes", Strings(&self.FallbackPrefixes)),
 			("NodePrefixes", Strings(&self.NodePrefixes)),
 			("WebSocketPrefixes", Strings(&self.WebSocketPrefixes)),
 			("ReachableSides", Strings(&self.ReachableSides)),
-			("DeadBranches", DeadBranches_Json(&self.DeadBranches)),
-			("InvalidTiers", InvalidTiers_Json(&self.InvalidTiers)),
+			("DeadBranches", DeadBranches_JSON(&self.DeadBranches)),
+			("InvalidTiers", InvalidTiers_JSON(&self.InvalidTiers)),
 			("PruneCandidates", PruneCandidates),
 		])
 	}
 
 	/// The decide-stage view of a profile decision (the decisions digest
 	/// input).
-	pub fn Profile_View_Json(&self) -> Value {
+	pub fn Profile_View_JSON(&self) -> Value {
 		Object(vec![
 			("Tiers", StrMap(&self.Tiers)),
-			("Defines", Defines_Json(&self.Defines)),
+			("Defines", Defines_JSON(&self.Defines)),
 			("DynamicDefines", Strings(&self.DynamicDefines)),
 			("RouteDispatch", StrMap(&self.RouteDispatch)),
-			("DeadBranches", DeadBranches_Json(&self.DeadBranches)),
+			("DeadBranches", DeadBranches_JSON(&self.DeadBranches)),
 			("ReachableSides", Strings(&self.ReachableSides)),
 		])
 	}
 
 	/// The decide-stage view of a variant decision (the decisions digest
 	/// input).
-	pub fn Variant_View_Json(&self) -> Value {
+	pub fn Variant_View_JSON(&self) -> Value {
 		Object(vec![
 			("Tiers", StrMap(&self.Tiers)),
-			("Defines", Defines_Json(&self.Defines)),
+			("Defines", Defines_JSON(&self.Defines)),
 			("DynamicDefines", Strings(&self.DynamicDefines)),
 			("RouteDispatch", StrMap(&self.RouteDispatch)),
-			("DeadBranches", DeadBranches_Json(&self.DeadBranches)),
+			("DeadBranches", DeadBranches_JSON(&self.DeadBranches)),
 		])
 	}
 }
 
 impl Decisions {
 	/// The decide-stage digest view: every profile and variant decision.
-	pub fn View_Json(&self) -> Value {
+	pub fn View_JSON(&self) -> Value {
 		let Profiles:Value = Value::Object(
 			self.Profiles
 				.iter()
 				.map(|(Name, Decision)| {
-					(Name.clone(), Decision.Profile_View_Json())
+					(Name.clone(), Decision.Profile_View_JSON())
 				})
 				.collect(),
 		);
@@ -194,7 +194,7 @@ impl Decisions {
 			self.Variants
 				.iter()
 				.map(|(Name, Variant)| {
-					(Name.clone(), Variant.Decision.Variant_View_Json())
+					(Name.clone(), Variant.Decision.Variant_View_JSON())
 				})
 				.collect(),
 		);
@@ -208,7 +208,7 @@ impl Decisions {
 
 	/// SHA-256 of the canonical decide-stage view.
 	pub fn Digest(&self) -> String {
-		super::Json::SHA256(&Canonical(&self.View_Json()))
+		super::JSON::SHA256(&Canonical(&self.View_JSON()))
 	}
 }
 

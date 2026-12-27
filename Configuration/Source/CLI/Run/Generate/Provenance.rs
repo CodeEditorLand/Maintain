@@ -2,13 +2,13 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(<Root>, <Check>, <Json>) -> Type<()>`: the `Provenance` verb:
+//! - `Fn(<Root>, <Check>, <JSON>) -> Type<()>`: the `Provenance` verb:
 //!   - default: derive the manifest through `Hosted::Derivation::Machine` and
 //!     write `Element/Maintain/Model/Provenance.json` only when bytes differ;
 //!   - `--Check`: verify metadata, certificate links, headers and every
 //!     recorded input/output SHA-256 without writing; exit status 1 when any
 //!     finding remains;
-//!   - `--Json`: print `{ ok, groups, changed, findings }` instead of text.
+//!   - `--json`: print `{ ok, groups, changed, findings }` instead of text.
 //! - Every finding prints its exact regeneration command.
 //!
 //! ## Limits
@@ -16,7 +16,7 @@
 //! - Writes only the provenance manifest; each generator owns its artifacts.
 
 /// Write or verify the generated-artifact provenance manifest.
-pub fn Fn(Root:Option<std::path::PathBuf>, Check:bool, Json:bool) -> Type<()> {
+pub fn Fn(Root:Option<std::path::PathBuf>, Check:bool, JSON:bool) -> Type<()> {
 	let Root = match Root {
 		Some(Each) => {
 			if Each.is_absolute() {
@@ -34,8 +34,8 @@ pub fn Fn(Root:Option<std::path::PathBuf>, Check:bool, Json:bool) -> Type<()> {
 
 	let Groups = crate::Provenance::Run::Group_Count(&Outcome);
 
-	if Json {
-		let Value = crate::Provenance::Report::Json(
+	if JSON {
+		let Value = crate::Provenance::Report::JSON(
 			&Outcome.Findings,
 			Groups,
 			Outcome.Changed,

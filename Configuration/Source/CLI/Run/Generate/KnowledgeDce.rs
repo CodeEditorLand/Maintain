@@ -2,11 +2,11 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(<Root>, <Check>, <Json>, <Profile>, <Variant>, <NoServices>, <Out>) ->
+//! - `Fn(<Root>, <Check>, <JSON>, <Profile>, <Variant>, <NoServices>, <Out>) ->
 //!   Type<()>`: the `KnowledgeDce` verb:
 //!   - default: regenerate the artifacts if changed;
 //!   - `--Check`: verify freshness without writing anything;
-//!   - `--Json`: print the machine-readable report;
+//!   - `--json`: print the machine-readable report;
 //!   - `--Profile <name>` / `--Variant <profile>+<Overlay>`: print one
 //!     decision;
 //!   - `--NoServices`: skip the static DI service graph stage;
@@ -23,7 +23,7 @@
 pub fn Fn(
 	Root:Option<std::path::PathBuf>,
 	Check:bool,
-	Json:bool,
+	JSON:bool,
 	Profile:Option<String>,
 	Variant:Option<String>,
 	NoServices:bool,
@@ -120,7 +120,7 @@ pub fn Fn(
 
 		match Decision {
 			Some(Decision) => {
-				print!("{}", crate::KnowledgeDce::Json::Pretty(&Decision));
+				print!("{}", crate::KnowledgeDce::JSON::Pretty(&Decision));
 			},
 
 			None => {
@@ -140,11 +140,11 @@ pub fn Fn(
 		.cloned()
 		.unwrap_or(serde_json::Value::Null);
 
-	if Json {
+	if JSON {
 		let Report =
 			crate::KnowledgeDce::Report::Fn(&Result, &Freshness, Check);
 
-		print!("{}", crate::KnowledgeDce::Json::Pretty(&Report));
+		print!("{}", crate::KnowledgeDce::JSON::Pretty(&Report));
 	} else {
 		println!(
 			"knowledge-dce {} ({})",

@@ -10,7 +10,7 @@
 //!   the same detail otherwise.
 //! - `Report::Counts`: counts rows per severity; `Report::Ok(Strict)` is true
 //!   exactly when there are no errors and, under strict mode, no warnings.
-//! - `Report::Print(Json, Quiet, Strict)`: prints either the `--Json` object `{
+//! - `Report::Print(JSON, Quiet, Strict)`: prints either the `--json` object `{
 //!   name, ok, strict, counts, results }` or the line-oriented report
 //!   (`PASS`/`INFO`/`WARN`/`FAIL` rows and a summary line), and returns whether
 //!   the run passed.
@@ -154,8 +154,8 @@ impl Report {
 		Counts.Error == 0 && (!Strict || Counts.Warning == 0)
 	}
 
-	/// The `--Json` object: `{ name, ok, strict, counts, results }`.
-	pub fn To_Json(&self, Strict:bool) -> serde_json::Value {
+	/// The `--json` object: `{ name, ok, strict, counts, results }`.
+	pub fn To_JSON(&self, Strict:bool) -> serde_json::Value {
 		let Counts = self.Counts();
 
 		let Rows:Vec<serde_json::Value> = self
@@ -185,12 +185,12 @@ impl Report {
 	}
 
 	/// Print the report and return whether it passed.
-	pub fn Print(&self, Json:bool, Quiet:bool, Strict:bool) -> bool {
+	pub fn Print(&self, JSON:bool, Quiet:bool, Strict:bool) -> bool {
 		let Counts = self.Counts();
 		let Passed = self.Ok(Strict);
 
-		if Json {
-			let Text = serde_json::to_string_pretty(&self.To_Json(Strict))
+		if JSON {
+			let Text = serde_json::to_string_pretty(&self.To_JSON(Strict))
 				.unwrap_or_else(|_| String::from("{}"));
 
 			println!("{Text}");

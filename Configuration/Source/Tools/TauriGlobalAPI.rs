@@ -259,7 +259,7 @@ pub fn Check(Root:&Path) -> crate::Validate::Report::Report {
 }
 
 /// Read and parse one JSON file, returning a rendered error on failure.
-fn ReadJson(Path:&Path) -> Result<serde_json::Value, String> {
+fn ReadJSON(Path:&Path) -> Result<serde_json::Value, String> {
 	let Text = std::fs::read_to_string(Path)
 		.map_err(|Cause| format!("{}: {Cause}", Path.display()))?;
 

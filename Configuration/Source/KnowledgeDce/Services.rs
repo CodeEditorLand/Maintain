@@ -35,7 +35,7 @@ use super::{
 		ServiceGraphInputTrees,
 		ServiceGraphVersion,
 	},
-	Json::{Canonical, Normalize, Object, SHA256, Strings, Text},
+	JSON::{Canonical, Normalize, Object, SHA256, Strings, Text},
 };
 
 /// The services stage outcome.

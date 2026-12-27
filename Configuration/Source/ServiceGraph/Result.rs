@@ -11,7 +11,7 @@
 //!
 //! ## Limits
 //!
-//! - For the human/machine report shape use `Report::Json::Fn`; the serde form
+//! - For the human/machine report shape use `Report::JSON::Fn`; the serde form
 //!   of this struct is only for exact round-trip of the typed derivation
 //!   result. `Summary::Struct` remains the serializable counts row.
 

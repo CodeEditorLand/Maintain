@@ -10,7 +10,7 @@ use LibraryMaintain::KnowledgeDce::{
 	Decide,
 	Graph,
 	Ingest,
-	Json,
+	JSON,
 	Parse,
 	Plan,
 	Run,
@@ -228,7 +228,7 @@ fn machine_is_deterministic_complete_and_internally_consistent() {
 
 	assert_eq!(First.Certificate["Version"].as_str(), Some("knowledge-dce/5"));
 
-	let ExpectedDigest = Json::SHA256(&First.Texts.Plan);
+	let ExpectedDigest = JSON::SHA256(&First.Texts.Plan);
 
 	assert_eq!(
 		First.Certificate["Metadata"]["PlanDigest"].as_str(),
@@ -490,9 +490,9 @@ fn stage_keys_change_when_a_decision_changes() {
 
 	let Plan_Value = Plan::BuildPlan(&Graph, &Decisions, None);
 
-	let Before = Json::SHA256(&Json::Canonical(&Decisions.View_Json()));
+	let Before = JSON::SHA256(&JSON::Canonical(&Decisions.View_JSON()));
 
-	let Again = Json::SHA256(&Json::Canonical(&Decisions.View_Json()));
+	let Again = JSON::SHA256(&JSON::Canonical(&Decisions.View_JSON()));
 
 	assert_eq!(Before, Again, "the decision digest is stable");
 
@@ -506,7 +506,7 @@ fn stage_keys_change_when_a_decision_changes() {
 		.insert("Tasks".to_string(), "Mountain".to_string());
 
 	assert_ne!(
-		Json::SHA256(&Json::Canonical(&Tampered.View_Json())),
+		JSON::SHA256(&JSON::Canonical(&Tampered.View_JSON())),
 		Before,
 		"one changed tier literal changes the decision digest"
 	);
@@ -526,12 +526,12 @@ fn stage_keys_change_when_a_decision_changes() {
 
 #[test]
 fn canonical_and_pretty_json_are_sorted_key_deterministic() {
-	let Value = Json::Object(vec![
+	let Value = JSON::Object(vec![
 		("Zed", serde_json::Value::from(1u64)),
 		("Alpha", serde_json::Value::String("x".to_string())),
 		(
 			"Nested",
-			Json::Object(vec![
+			JSON::Object(vec![
 				("B", serde_json::Value::Null),
 				("A", serde_json::Value::Bool(true)),
 			]),
@@ -539,17 +539,17 @@ fn canonical_and_pretty_json_are_sorted_key_deterministic() {
 	]);
 
 	assert_eq!(
-		Json::Canonical(&Value),
+		JSON::Canonical(&Value),
 		"{\"Alpha\":\"x\",\"Nested\":{\"A\":true,\"B\":null},\"Zed\":1}"
 	);
 
 	assert_eq!(
-		Json::Pretty(&Value),
+		JSON::Pretty(&Value),
 		"{\n  \"Alpha\": \"x\",\n  \"Nested\": {\n    \"A\": true,\n    \"B\": null\n  },\n  \"Zed\": 1\n}\n"
 	);
 
 	assert_eq!(
-		Json::SHA256("abc"),
+		JSON::SHA256("abc"),
 		"ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad"
 	);
 }

@@ -16,7 +16,7 @@
 //!   `BuildBagGraph::Fn`, `BuildTauriStateGraph::Fn`, `DisabledImpact::Fn`,
 //!   `ProfileReachability::Fn` are independent reusable entry points over the
 //!   same structures.
-//! - `Report::Json::Fn` projects a validation result into the machine-readable
+//! - `Report::JSON::Fn` projects a validation result into the machine-readable
 //!   report shape; the CLI prints text or JSON and exits non-zero on errors.
 //!
 //! ## Graph

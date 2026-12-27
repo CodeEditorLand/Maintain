@@ -101,8 +101,8 @@ pub fn Fn() -> Result<(), String> {
 			}
 		}
 
-		let Expected_Define = crate::KnowledgeDce::Json::Compact(
-			&crate::KnowledgeDce::Json::StrMap(Dispatch),
+		let Expected_Define = crate::KnowledgeDce::JSON::Compact(
+			&crate::KnowledgeDce::JSON::StrMap(Dispatch),
 		);
 
 		let Define = Decision

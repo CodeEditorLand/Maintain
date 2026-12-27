@@ -39,7 +39,7 @@
 //! - Every child is `pub`, so other Rust consumers can read the same facts:
 //!   `Values`/`Graph`/`Decisions` for the cross product of profiles, overlays,
 //!   tiers and defines; `Run::Fn`/`Run::Fn_Ingested` + `Check::Fn` for a gate;
-//!   `Decide::DecideOne` for one profile; `Graph::Json` for a content-addressed
+//!   `Decide::DecideOne` for one profile; `Graph::JSON` for a content-addressed
 //!   fact view.
 //! - The compiled-in tier table, profile descriptors, IPC route tables and
 //!   define vocabulary are the single Rust sources; no generated TS mirror is
@@ -57,7 +57,7 @@ pub mod Graph;
 
 pub mod Ingest;
 
-pub mod Json;
+pub mod JSON;
 
 pub mod Parse;
 

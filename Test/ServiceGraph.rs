@@ -875,7 +875,7 @@ fn Validate_Land_Root_Reports_Summary() {
 		assert!(!Finding.message.is_empty());
 	}
 
-	let Report = ServiceGraph::Report::Json::Fn(
+	let Report = ServiceGraph::Report::JSON::Fn(
 		&Result,
 		&[String::from(
 			"workbench/contrib/issue/browser/issue.contribution.js",

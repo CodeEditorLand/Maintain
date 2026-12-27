@@ -31,7 +31,7 @@
 use crate::Validate::{
 	Options,
 	Report,
-	Repository::{Is_File, Read_Json, Read_Text, SHA256_File},
+	Repository::{Is_File, Read_JSON, Read_Text, SHA256_File},
 };
 
 const Base_Relative:&str = ".config/land/generated/knowledge-dce";
@@ -47,7 +47,7 @@ fn Text_At<'a>(Value:Option<&'a serde_json::Value>, Key:&str) -> &'a str {
 }
 
 /// The digest of a string value (the machine's canonical text digest).
-fn Digest(Text:&str) -> String { crate::KnowledgeDce::Json::SHA256(Text) }
+fn Digest(Text:&str) -> String { crate::KnowledgeDce::JSON::SHA256(Text) }
 
 /// Run the knowledge-DCE parity checks; returns a report.
 pub fn Run(Options:&Options::Struct) -> Report::Report {
@@ -130,7 +130,7 @@ pub fn Run(Options:&Options::Struct) -> Report::Report {
 
 	let State = match Is_File(&State_Path) {
 		true => {
-			match Read_Json(&State_Path) {
+			match Read_JSON(&State_Path) {
 				Ok(Value) => Some(Value),
 
 				Err(Error) => {
@@ -184,7 +184,7 @@ pub fn Run(Options:&Options::Struct) -> Report::Report {
 	);
 
 	let Recomputed_Invariants = serde_json::Value::Array(
-		Recomputed.Invariants.iter().map(|Each| Each.Json()).collect(),
+		Recomputed.Invariants.iter().map(|Each| Each.JSON()).collect(),
 	);
 
 	let Cert_Invariants =

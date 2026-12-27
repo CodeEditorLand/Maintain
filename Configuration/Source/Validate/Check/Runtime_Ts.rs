@@ -41,7 +41,7 @@ use crate::Validate::{
 		Is_Directory,
 		Is_File,
 		Line_At,
-		Read_Json,
+		Read_JSON,
 		Read_Text,
 		Relative_To,
 		Walk,
@@ -557,7 +557,7 @@ pub fn Run(Options:&Options::Struct) -> Report::Report {
 			continue;
 		}
 
-		let Parsed = match Read_Json(&Path) {
+		let Parsed = match Read_JSON(&Path) {
 			Ok(Value) => Value,
 
 			Err(Error) => {

@@ -1,4 +1,4 @@
-//! # KnowledgeDce::Report: the machine-readable `--Json` report
+//! # KnowledgeDce::Report: the machine-readable `--json` report
 //!
 //! ## Contract
 //!
@@ -19,7 +19,7 @@ use serde_json::Value;
 use super::{
 	Check::Freshness,
 	Contract::{ArtifactDirectory, RouteDispatchGenerated},
-	Json::Object,
+	JSON::Object,
 	Run::RunOutcome,
 };
 
@@ -79,13 +79,13 @@ pub fn Fn(RunResult:&RunOutcome, Freshness:&Freshness, Check:bool) -> Value {
 		(
 			"invariants",
 			Value::Array(
-				RunResult.Invariants.iter().map(|Each| Each.Json()).collect(),
+				RunResult.Invariants.iter().map(|Each| Each.JSON()).collect(),
 			),
 		),
 		(
 			"stages",
 			Value::Array(
-				RunResult.Stages.iter().map(|Each| Each.Json()).collect(),
+				RunResult.Stages.iter().map(|Each| Each.JSON()).collect(),
 			),
 		),
 		(

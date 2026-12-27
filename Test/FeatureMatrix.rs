@@ -15,7 +15,7 @@ use LibraryMaintain::{
 		Contract,
 		Derive::{Domain, Fn as Derive, Input},
 		Facts,
-		Matrix::{Digest_Of, Json},
+		Matrix::{Digest_Of, JSON},
 	},
 };
 
@@ -161,13 +161,13 @@ fn matrix_is_deterministic_and_artifacts_are_stable() {
 
 	assert_eq!(Digest_Of(&First).expect("digest"), First.Digest);
 
-	let Text = Json(&First).expect("matrix json");
+	let Text = JSON(&First).expect("matrix json");
 
 	assert!(Text.ends_with('\n'));
 
 	assert!(Text.contains("\"Version\": \"feature-matrix/1\""));
 
-	let Certificate = LibraryMaintain::FeatureMatrix::Matrix::Certificate_Json(
+	let Certificate = LibraryMaintain::FeatureMatrix::Matrix::Certificate_JSON(
 		&root(),
 		&First,
 	)

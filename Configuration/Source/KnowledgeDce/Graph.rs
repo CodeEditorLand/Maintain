@@ -5,7 +5,7 @@
 //! - `Build(Values) -> Graph`: join capabilities, overlays, route mirrors,
 //!   define rows, profile descriptors and Rest fact counts into the graph the
 //!   downstream stages read.
-//! - `Graph::Json`: the canonical graph shape whose sorted-key digest is the
+//! - `Graph::JSON`: the canonical graph shape whose sorted-key digest is the
 //!   `knowledge` stage digest.
 //! - `Graph::Digest`: SHA-256 of the canonical graph JSON.
 //!
@@ -19,7 +19,7 @@ use std::collections::BTreeMap;
 use serde_json::Value;
 
 use super::{
-	Json::{Canonical, Object, SHA256, StrMap, Strings},
+	JSON::{Canonical, Object, SHA256, StrMap, Strings},
 	Values::{Descriptor, Facts, Overlay, TierRow, Values},
 };
 
@@ -33,7 +33,7 @@ pub struct Capability {
 }
 
 impl Capability {
-	pub fn Json(&self) -> Value {
+	pub fn JSON(&self) -> Value {
 		Object(vec![
 			("Allowed", Strings(&self.Allowed)),
 			("Default", Value::String(self.Default.clone())),
@@ -52,9 +52,9 @@ pub struct GraphOverlay {
 }
 
 impl GraphOverlay {
-	pub fn Json(&self) -> Value {
+	pub fn JSON(&self) -> Value {
 		Object(vec![
-			("ProductFlavor", super::Json::Nullable(&self.ProductFlavor)),
+			("ProductFlavor", super::JSON::Nullable(&self.ProductFlavor)),
 			("TierChanging", Value::Bool(self.TierChanging)),
 			("Tiers", StrMap(&self.Tiers)),
 		])
@@ -73,13 +73,13 @@ pub struct GraphFacts {
 }
 
 impl GraphFacts {
-	pub fn Json(&self) -> Value {
+	pub fn JSON(&self) -> Value {
 		Object(vec![
 			("Services", Value::from(self.Services as u64)),
 			("Consumers", Value::from(self.Consumers as u64)),
 			("Channels", Value::from(self.Channels as u64)),
 			("Commands", Value::from(self.Commands as u64)),
-			("ServicesBySide", super::Json::CountMap(&self.ServicesBySide)),
+			("ServicesBySide", super::JSON::CountMap(&self.ServicesBySide)),
 			("ServiceIds", Strings(&self.ServiceIds)),
 		])
 	}
@@ -184,25 +184,25 @@ impl Graph {
 	}
 
 	/// The canonical graph shape whose digest is the `knowledge` stage digest.
-	pub fn Json(&self) -> Value {
+	pub fn JSON(&self) -> Value {
 		let Capabilities:Value = Value::Object(
 			self.Capabilities
 				.iter()
-				.map(|(Name, Row)| (Name.clone(), Row.Json()))
+				.map(|(Name, Row)| (Name.clone(), Row.JSON()))
 				.collect(),
 		);
 
 		let Overlays:Value = Value::Object(
 			self.Overlays
 				.iter()
-				.map(|(Name, Row)| (Name.clone(), Row.Json()))
+				.map(|(Name, Row)| (Name.clone(), Row.JSON()))
 				.collect(),
 		);
 
 		let Profiles:Value = Value::Object(
 			self.Profiles
 				.iter()
-				.map(|(Name, Row)| (Name.clone(), Row.Graph_Json()))
+				.map(|(Name, Row)| (Name.clone(), Row.Graph_JSON()))
 				.collect(),
 		);
 
@@ -220,17 +220,17 @@ impl Graph {
 			(
 				"DefineTable",
 				Value::Array(
-					self.DefineTable.iter().map(|Row| Row.Json()).collect(),
+					self.DefineTable.iter().map(|Row| Row.JSON()).collect(),
 				),
 			),
 			("Profiles", Profiles),
 			("ProfileNames", Strings(&self.ProfileNames)),
-			("Facts", self.Facts.Json()),
+			("Facts", self.Facts.JSON()),
 		])
 	}
 
 	/// SHA-256 of the canonical graph JSON.
-	pub fn Digest(&self) -> String { SHA256(&Canonical(&self.Json())) }
+	pub fn Digest(&self) -> String { SHA256(&Canonical(&self.JSON())) }
 }
 
 impl Graph {
@@ -246,9 +246,9 @@ pub fn Build(Values:&Values) -> Graph { Graph::From_Values(Values) }
 
 /// The graph's overlay view of one `Overlay` value (kept for symmetry with
 /// the JavaScript `Graph.Overlays` shape).
-pub fn Overlay_Json(Row:&Overlay) -> Value {
+pub fn Overlay_JSON(Row:&Overlay) -> Value {
 	Object(vec![
-		("ProductFlavor", super::Json::Nullable(&Row.ProductFlavor)),
+		("ProductFlavor", super::JSON::Nullable(&Row.ProductFlavor)),
 		("TierChanging", Value::Bool(!Row.Tiers.is_empty())),
 		("Tiers", StrMap(&Row.Tiers)),
 	])

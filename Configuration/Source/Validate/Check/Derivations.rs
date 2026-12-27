@@ -51,7 +51,7 @@ use crate::Validate::{
 	Options,
 	Parse,
 	Report,
-	Repository::{Is_File, Read_Json, Read_Text, Sample},
+	Repository::{Is_File, Read_JSON, Read_Text, Sample},
 };
 
 const Registry_Relative:&str =
@@ -387,7 +387,7 @@ fn Check_Facts(
 			&format!("{Directory_Relative}/{Meta_Name} is missing"),
 		);
 	} else {
-		match Read_Json(&Meta_Path) {
+		match Read_JSON(&Meta_Path) {
 			Ok(Meta) => {
 				let Matched_Ok = Meta
 					.get("matched")
@@ -483,7 +483,7 @@ fn Check_Profile_Matrix(
 		return;
 	}
 
-	let Plan = match Read_Json(&Plan_Path) {
+	let Plan = match Read_JSON(&Plan_Path) {
 		Ok(Value) => Value,
 
 		Err(Error) => {
@@ -877,7 +877,7 @@ pub fn Run_With(
 		return Report;
 	}
 
-	let Registry = match Read_Json(&Registry_Path) {
+	let Registry = match Read_JSON(&Registry_Path) {
 		Ok(Value) => Value,
 
 		Err(Error) => {

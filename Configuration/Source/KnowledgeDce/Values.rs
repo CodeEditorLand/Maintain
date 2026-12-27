@@ -6,7 +6,7 @@
 //!   values: the compiled-in profile descriptors, the resolved profile
 //!   environments, the Rust tier capability table, the Common IPC route tables,
 //!   the authored overlay/pin/shim facts and the Rest fact counts.
-//! - `Descriptor::Graph_Json` / `Descriptor::Plan_Json`: the raw descriptor
+//! - `Descriptor::Graph_JSON` / `Descriptor::Plan_JSON`: the raw descriptor
 //!   shape used by the knowledge graph digest, and the renamed shape the plan
 //!   publishes (`CargoProfile`, `PresetCompile`, `RouteFeatures`).
 //!
@@ -19,7 +19,7 @@ use std::collections::BTreeMap;
 
 use serde_json::Value;
 
-use super::Json::{Object, Strings};
+use super::JSON::{Object, Strings};
 
 /// One generated route profile descriptor, owned so the machine can sort and
 /// emit it as JSON.
@@ -49,7 +49,7 @@ pub struct Descriptor {
 
 impl Descriptor {
 	/// The raw descriptor shape the knowledge graph hashes.
-	pub fn Graph_Json(&self) -> Value {
+	pub fn Graph_JSON(&self) -> Value {
 		Object(vec![
 			("Name", Value::String(self.Name.clone())),
 			("Base", Value::String(self.Base.clone())),
@@ -75,7 +75,7 @@ impl Descriptor {
 	}
 
 	/// The renamed descriptor shape the plan publishes.
-	pub fn Plan_Json(&self) -> Value {
+	pub fn Plan_JSON(&self) -> Value {
 		Object(vec![
 			("Name", Value::String(self.Name.clone())),
 			("Base", Value::String(self.Base.clone())),
@@ -111,7 +111,7 @@ pub struct TierRow {
 }
 
 impl TierRow {
-	pub fn Json(&self) -> Value {
+	pub fn JSON(&self) -> Value {
 		Object(vec![
 			("Allowed", Strings(&self.Allowed)),
 			("Default", Value::String(self.Default.clone())),
@@ -131,7 +131,7 @@ pub struct DefineRow {
 }
 
 impl DefineRow {
-	pub fn Json(&self) -> Value {
+	pub fn JSON(&self) -> Value {
 		Object(vec![
 			("Default", Value::String(self.Default.clone())),
 			("Define", Value::String(self.Define.clone())),
@@ -160,13 +160,13 @@ pub struct Facts {
 }
 
 impl Facts {
-	pub fn Json(&self) -> Value {
+	pub fn JSON(&self) -> Value {
 		Object(vec![
 			("Services", Value::from(self.Services as u64)),
 			("Consumers", Value::from(self.Consumers as u64)),
 			("Channels", Value::from(self.Channels as u64)),
 			("Commands", Value::from(self.Commands as u64)),
-			("ServicesBySide", super::Json::CountMap(&self.ServicesBySide)),
+			("ServicesBySide", super::JSON::CountMap(&self.ServicesBySide)),
 			("ServiceIds", Strings(&self.ServiceIds)),
 		])
 	}

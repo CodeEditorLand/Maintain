@@ -7,7 +7,7 @@
 //! - `Fn(Input) -> Result<Result::Struct, String>`: pure compute over the Land
 //!   root and options; no file is written. A generic Deriver engine can wrap
 //!   this function as a domain (fingerprint the root path plus the options
-//!   fields, encode the typed result, and project `Report::Json::Fn` into an
+//!   fields, encode the typed result, and project `Report::JSON::Fn` into an
 //!   optional JSON artifact).
 //!
 //! ## Limits

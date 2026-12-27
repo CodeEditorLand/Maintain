@@ -16,7 +16,7 @@ use super::{
 	Candidate,
 	Options,
 	Parse_Bytes,
-	Render_Json,
+	Render_JSON,
 	Run,
 	Run_With_Probe,
 	Scope,
@@ -80,7 +80,7 @@ fn Quiet_Options(Scope:Scope, Apply:bool) -> Options {
 
 		Budget:None,
 
-		Json:false,
+		JSON:false,
 	}
 }
 
@@ -422,7 +422,7 @@ fn ActiveProcessParsingExcludesOwnPid() {
 }
 
 #[test]
-fn JsonReportIsMachineReadable() {
+fn JSONReportIsMachineReadable() {
 	let Root = TempDirectory("json");
 
 	let Incremental = Root.join("Target").join("debug").join("incremental");
@@ -436,11 +436,11 @@ fn JsonReportIsMachineReadable() {
 		Create_Session(&Incremental, "LibraryMountain-bbbbbbbb-debug", 512);
 
 	let Options =
-		Options { Json:true, ..Quiet_Options(Scope::Incremental, false) };
+		Options { JSON:true, ..Quiet_Options(Scope::Incremental, false) };
 
 	let Report = Run_Quiet(&Root, &Options);
 
-	let Text = Render_Json(&Report).expect("render json");
+	let Text = Render_JSON(&Report).expect("render json");
 
 	let Value:serde_json::Value =
 		serde_json::from_str(&Text).expect("parse json");
@@ -488,7 +488,7 @@ fn JsonReportIsMachineReadable() {
 
 	let Refused = Run_With_Probe(&Root, &Refused, &Probe);
 
-	let Text = Render_Json(&Refused).expect("render refused json");
+	let Text = Render_JSON(&Refused).expect("render refused json");
 
 	let Value:serde_json::Value =
 		serde_json::from_str(&Text).expect("parse refused json");
