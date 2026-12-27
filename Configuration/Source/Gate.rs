@@ -54,16 +54,16 @@
 //!   source vs generated descriptor coverage, shell vs build-branch
 //!   classification (`Is_Server_Shell`), Tauri capability/plugin facts consumed
 //!   from `Tools::TauriSurface` and `Validate::Check::Tauri_Config`, and
-//!   contradictory overlay declarations. `KnowledgeDceServicesCheck` runs the
+//!   contradictory overlay declarations. `KnowledgeDCEServicesCheck` runs the
 //!   typed static service graph (`ServiceGraph::Validate`) and checks Rest's
 //!   one disable witness (`Rest::Disable::Witness`) against it: no stale
 //!   witness module, every `DisabledImpact` registrant withheld by
 //!   `Rest::Disable::Retained`, every zero-dependent prune candidate a real
-//!   module outside the disabled set. `KnowledgeDceProfileCheck` resolves every
+//!   module outside the disabled set. `KnowledgeDCEProfileCheck` resolves every
 //!   generated profile through `Build::Resolution::Host::Resolve` (which
 //!   consumes the typed `KnowledgeDce::Decide::ResolveHostOf`) and requires the
 //!   build host, embedded-assets flag and `frontendDist` shape to equal the
-//!   typed `Decide::Decision`. `KnowledgeDceRouteCheck` requires every typed
+//!   typed `Decide::Decision`. `KnowledgeDCERouteCheck` requires every typed
 //!   `Decision.RouteDispatch`/`__LAND_ROUTE_DISPATCH__` define, the
 //!   `Plan::IPC_Tiers` view and the generated Wind `RouteDispatch.ts` to agree.
 //! - `MUST` fail a source-derived gate when the fact cannot be derived instead
@@ -325,17 +325,17 @@ pub fn Fn() -> Vec<crate::Gate::Outcome::Struct> {
 	));
 
 	Out.push(crate::Gate::Outcome::Struct::New(
-		"KnowledgeDceServicesCheck",
+		"KnowledgeDCEServicesCheck",
 		crate::Gate::Check::Surface::Knowledge_Dce_Services_Check::Fn(),
 	));
 
 	Out.push(crate::Gate::Outcome::Struct::New(
-		"KnowledgeDceProfileCheck",
+		"KnowledgeDCEProfileCheck",
 		crate::Gate::Check::Surface::Knowledge_Dce_Profile_Check::Fn(),
 	));
 
 	Out.push(crate::Gate::Outcome::Struct::New(
-		"KnowledgeDceRouteCheck",
+		"KnowledgeDCERouteCheck",
 		crate::Gate::Check::Surface::Knowledge_Dce_Route_Check::Fn(),
 	));
 

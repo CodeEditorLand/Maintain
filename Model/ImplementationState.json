@@ -25680,7 +25680,7 @@
 			"Task": ""
 		},
 		{
-			"ID": "Claim/MainThread/startAiSettingsSearch/Exact",
+			"ID": "Claim/MainThread/startAISettingsSearch/Exact",
 			"Kind": "Claim",
 			"State": "Derived",
 			"Stage": "Generated",
@@ -25689,7 +25689,7 @@
 			"Path": "Element/Mountain/Configuration/Generated/Rest/EffectClaims.rs",
 			"Evidence": [
 				"Domain:MainThread",
-				"Pattern:startAiSettingsSearch",
+				"Pattern:startAISettingsSearch",
 				"Kind:Exact"
 			],
 			"InFlight": false,
