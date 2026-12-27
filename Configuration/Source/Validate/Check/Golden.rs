@@ -31,7 +31,7 @@ use crate::Validate::{
 		Read_Text,
 		Relative_To,
 		Sample,
-		Sha256_File,
+		SHA256_File,
 		Walk,
 		Walk_Options,
 		Write_Json,
@@ -54,7 +54,7 @@ pub struct Artifact {
 	/// Byte length.
 	pub Bytes:u64,
 	/// Lowercase SHA-256 hex.
-	pub Sha256:String,
+	pub SHA256:String,
 }
 
 /// Collect the current artifact digest map, keyed by repository-relative
@@ -85,9 +85,9 @@ pub fn Collect_Artifacts(
 			.map_err(|Error| format!("{}: {Error}", File.display()))?
 			.len();
 
-		let Sha256 = Sha256_File(&File)?;
+		let SHA256 = SHA256_File(&File)?;
 
-		Artifacts.insert(Relative, Artifact { Bytes, Sha256 });
+		Artifacts.insert(Relative, Artifact { Bytes, SHA256 });
 	}
 
 	Ok(Artifacts)
@@ -121,7 +121,7 @@ pub fn Run(Options:&Options::Struct) -> Report::Report {
 				Name.clone(),
 				serde_json::json!({
 					"bytes": Artifact.Bytes,
-					"sha256": Artifact.Sha256,
+					"sha256": Artifact.SHA256,
 				}),
 			);
 		}
@@ -211,7 +211,7 @@ pub fn Run(Options:&Options::Struct) -> Report::Report {
 			.and_then(serde_json::Value::as_str)
 			.unwrap_or("");
 
-		if Current.Sha256 != Expected_Hash {
+		if Current.SHA256 != Expected_Hash {
 			Changed.push(Relative.clone());
 		}
 	}
@@ -234,7 +234,7 @@ pub fn Run(Options:&Options::Struct) -> Report::Report {
 
 			let Found = Artifacts
 				.get(Relative)
-				.map(|Each| Each.Sha256.as_str())
+				.map(|Each| Each.SHA256.as_str())
 				.unwrap_or("undefined");
 
 			Report.Error(

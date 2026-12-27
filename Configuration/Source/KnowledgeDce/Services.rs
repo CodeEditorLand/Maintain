@@ -35,7 +35,7 @@ use super::{
 		ServiceGraphInputTrees,
 		ServiceGraphVersion,
 	},
-	Json::{Canonical, Normalize, Object, Sha256, Strings, Text},
+	Json::{Canonical, Normalize, Object, SHA256, Strings, Text},
 };
 
 /// The services stage outcome.
@@ -117,7 +117,7 @@ fn TreeContentDigest(Root:&Path, Tree:&str) -> String {
 		Rows.push(format!("{Relative}:{}", Hosted::Digest::Bytes::Fn(&Bytes)));
 	}
 
-	Sha256(&Rows.join("\n"))
+	SHA256(&Rows.join("\n"))
 }
 
 /// A single-file content digest (`"missing"` when the file is absent).
@@ -141,7 +141,7 @@ fn Stage_Key(
 			.collect(),
 	);
 
-	Sha256(&Canonical(&Value::Array(vec![
+	SHA256(&Canonical(&Value::Array(vec![
 		Text(MachineVersion),
 		Text("services"),
 		Text(FactsDigest),

@@ -7,7 +7,7 @@
 //! - `Canonical`: compact sorted-key JSON, the input to every stage digest.
 //! - `Compact` / `Pretty`: compact or two-space pretty JSON with a trailing
 //!   newline, byte-compatible with the JavaScript machine's `JSON.stringify`.
-//! - `Sha256`: lowercase hex SHA-256 through the shared `Hosted::Digest`
+//! - `SHA256`: lowercase hex SHA-256 through the shared `Hosted::Digest`
 //!   helper.
 //! - `WriteIfChanged`: write only when the on-disk bytes differ.
 //!
@@ -86,7 +86,7 @@ pub fn Pretty(Value:&Value) -> String {
 }
 
 /// Lowercase hex SHA-256 of a UTF-8 string.
-pub fn Sha256(Text:&str) -> String {
+pub fn SHA256(Text:&str) -> String {
 	Hosted::Digest::Bytes::Fn(Text.as_bytes())
 }
 

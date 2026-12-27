@@ -17,7 +17,7 @@
 //!   arms are the authored source; the channel table is the projection.
 //! - `Render::Fn(Scm, Language) -> String`: one Rust module with
 //!   `ScmMethods::Const` and `LanguageFeatureChannels::Const`.
-//! - `Sha256::Fn(Text) -> String`: hex digest used by the certificate.
+//! - `SHA256::Fn(Text) -> String`: hex digest used by the certificate.
 //! - `MUST NOT` read any consumer file to decide a row: the facts and the
 //!   authored route source are the only inputs.
 //!
@@ -35,7 +35,7 @@
 
 pub mod Constants;
 
-pub mod Sha256;
+pub mod SHA256;
 
 pub mod ScmMethods;
 

@@ -44,10 +44,10 @@ pub fn Fn(
 
 		Some(Value) => {
 			Err(format!(
-				"{ID}: SourceSha256 `{SourceSHA256}` differs from fact `{Value}`"
+				"{ID}: SourceSHA256 `{SourceSHA256}` differs from fact `{Value}`"
 			))
 		},
 
-		None => Err(format!("{ID}: fact row has no SourceSha256")),
+		None => Err(format!("{ID}: fact row has no SourceSHA256")),
 	}
 }

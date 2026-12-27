@@ -19,7 +19,7 @@ use std::collections::BTreeMap;
 use serde_json::Value;
 
 use super::{
-	Json::{Canonical, Object, Sha256, StrMap, Strings},
+	Json::{Canonical, Object, SHA256, StrMap, Strings},
 	Values::{Descriptor, Facts, Overlay, TierRow, Values},
 };
 
@@ -230,7 +230,7 @@ impl Graph {
 	}
 
 	/// SHA-256 of the canonical graph JSON.
-	pub fn Digest(&self) -> String { Sha256(&Canonical(&self.Json())) }
+	pub fn Digest(&self) -> String { SHA256(&Canonical(&self.Json())) }
 }
 
 impl Graph {

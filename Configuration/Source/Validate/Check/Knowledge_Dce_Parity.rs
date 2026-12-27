@@ -31,7 +31,7 @@
 use crate::Validate::{
 	Options,
 	Report,
-	Repository::{Is_File, Read_Json, Read_Text, Sha256_File},
+	Repository::{Is_File, Read_Json, Read_Text, SHA256_File},
 };
 
 const Base_Relative:&str = ".config/land/generated/knowledge-dce";
@@ -47,7 +47,7 @@ fn Text_At<'a>(Value:Option<&'a serde_json::Value>, Key:&str) -> &'a str {
 }
 
 /// The digest of a string value (the machine's canonical text digest).
-fn Digest(Text:&str) -> String { crate::KnowledgeDce::Json::Sha256(Text) }
+fn Digest(Text:&str) -> String { crate::KnowledgeDce::Json::SHA256(Text) }
 
 /// Run the knowledge-DCE parity checks; returns a report.
 pub fn Run(Options:&Options::Struct) -> Report::Report {
@@ -215,9 +215,9 @@ pub fn Run(Options:&Options::Struct) -> Report::Report {
 		),
 	);
 
-	let Plan_Bytes_Digest = Sha256_File(&Plan_Path).unwrap_or_default();
+	let Plan_Bytes_Digest = SHA256_File(&Plan_Path).unwrap_or_default();
 
-	let Cert_Bytes_Digest = Sha256_File(&Certificate_Path).unwrap_or_default();
+	let Cert_Bytes_Digest = SHA256_File(&Certificate_Path).unwrap_or_default();
 
 	let Plan_Digest = Cert
 		.get("Metadata")
@@ -393,7 +393,7 @@ pub fn Run(Options:&Options::Struct) -> Report::Report {
 
 		let Expected = Text_At(Some(Row), "Sha256").to_lowercase();
 
-		match Sha256_File(&Root.join(Relative)) {
+		match SHA256_File(&Root.join(Relative)) {
 			Ok(Actual) => {
 				if Actual != Expected {
 					Stale_Inputs.push(format!(

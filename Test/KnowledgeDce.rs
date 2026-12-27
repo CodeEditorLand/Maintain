@@ -228,7 +228,7 @@ fn machine_is_deterministic_complete_and_internally_consistent() {
 
 	assert_eq!(First.Certificate["Version"].as_str(), Some("knowledge-dce/5"));
 
-	let ExpectedDigest = Json::Sha256(&First.Texts.Plan);
+	let ExpectedDigest = Json::SHA256(&First.Texts.Plan);
 
 	assert_eq!(
 		First.Certificate["Metadata"]["PlanDigest"].as_str(),
@@ -490,9 +490,9 @@ fn stage_keys_change_when_a_decision_changes() {
 
 	let Plan_Value = Plan::BuildPlan(&Graph, &Decisions, None);
 
-	let Before = Json::Sha256(&Json::Canonical(&Decisions.View_Json()));
+	let Before = Json::SHA256(&Json::Canonical(&Decisions.View_Json()));
 
-	let Again = Json::Sha256(&Json::Canonical(&Decisions.View_Json()));
+	let Again = Json::SHA256(&Json::Canonical(&Decisions.View_Json()));
 
 	assert_eq!(Before, Again, "the decision digest is stable");
 
@@ -506,7 +506,7 @@ fn stage_keys_change_when_a_decision_changes() {
 		.insert("Tasks".to_string(), "Mountain".to_string());
 
 	assert_ne!(
-		Json::Sha256(&Json::Canonical(&Tampered.View_Json())),
+		Json::SHA256(&Json::Canonical(&Tampered.View_Json())),
 		Before,
 		"one changed tier literal changes the decision digest"
 	);
@@ -549,7 +549,7 @@ fn canonical_and_pretty_json_are_sorted_key_deterministic() {
 	);
 
 	assert_eq!(
-		Json::Sha256("abc"),
+		Json::SHA256("abc"),
 		"ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad"
 	);
 }

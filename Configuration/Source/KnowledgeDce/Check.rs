@@ -17,7 +17,7 @@ use std::path::Path;
 
 use super::{
 	Contract::{ArtifactDirectory, Join, RouteDispatchGenerated},
-	Json::Sha256,
+	Json::SHA256,
 	Run::{ReadState, RunOutcome},
 };
 
@@ -46,7 +46,7 @@ pub fn Fn(Root:&Path, RunResult:&RunOutcome) -> Freshness {
 				.and_then(serde_json::Value::as_str)
 				.unwrap_or("");
 
-			if Sha256(&Text) != Expected {
+			if SHA256(&Text) != Expected {
 				Problems.push(
 					"Plan.json is stale: its digest does not match the recomputed plan"
 						.to_string(),
@@ -67,7 +67,7 @@ pub fn Fn(Root:&Path, RunResult:&RunOutcome) -> Freshness {
 				.and_then(serde_json::Value::as_str)
 				.unwrap_or("");
 
-			if Sha256(&Text) != Expected {
+			if SHA256(&Text) != Expected {
 				Problems.push(
 					"Certificate.json is stale: its digest does not match the recomputed certificate"
 						.to_string(),

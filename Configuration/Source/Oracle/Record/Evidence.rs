@@ -19,7 +19,7 @@ pub struct Struct {
 	pub Path:String,
 
 	/// SHA-256 of the whole source file.
-	#[serde(rename = "SourceSha256")]
+	#[serde(rename = "SourceSHA256")]
 	pub SourceSHA256:String,
 
 	/// Start byte offset of the declaration span.
@@ -35,7 +35,7 @@ pub struct Struct {
 	pub EndLine:u32,
 
 	/// SHA-256 of the exact bytes in the span.
-	#[serde(rename = "SpanSha256")]
+	#[serde(rename = "SpanSHA256")]
 	pub SpanSHA256:String,
 }
 

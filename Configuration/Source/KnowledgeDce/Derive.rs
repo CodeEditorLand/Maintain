@@ -30,7 +30,7 @@ use super::{
 	Decide::{DecideProfiles, Decisions},
 	Graph::Graph,
 	Ingest::Ingested,
-	Json::{Canonical, Compact, Object, Pretty, Sha256, Text},
+	Json::{Canonical, Compact, Object, Pretty, SHA256, Text},
 	Plan::BuildPlan,
 	Run::{Stage, Texts},
 	Services::ServicesOutcome,
@@ -65,9 +65,9 @@ pub fn Fn(
 			.collect(),
 	);
 
-	let IngestDigest = Sha256(&Canonical(&Digest_Value));
+	let IngestDigest = SHA256(&Canonical(&Digest_Value));
 
-	let IngestKey = Sha256(&Canonical(&Value::Array(vec![
+	let IngestKey = SHA256(&Canonical(&Value::Array(vec![
 		Text(MachineVersion),
 		Text("ingest"),
 		Text(&IngestDigest),
@@ -77,7 +77,7 @@ pub fn Fn(
 
 	let GraphDigest = Graph.Digest();
 
-	let GraphKey = Sha256(&Canonical(&Value::Array(vec![
+	let GraphKey = SHA256(&Canonical(&Value::Array(vec![
 		Text(MachineVersion),
 		Text("knowledge"),
 		Text(&IngestKey),
@@ -88,7 +88,7 @@ pub fn Fn(
 
 	let DecisionsDigest = Decisions.Digest();
 
-	let DecisionsKey = Sha256(&Canonical(&Value::Array(vec![
+	let DecisionsKey = SHA256(&Canonical(&Value::Array(vec![
 		Text(MachineVersion),
 		Text("decide"),
 		Text(&GraphKey),
@@ -105,7 +105,7 @@ pub fn Fn(
 				.map(|Each| Value::String(Each.clone()))
 				.unwrap_or(Value::Null);
 
-			Sha256(&Canonical(&Object(vec![
+			SHA256(&Canonical(&Object(vec![
 				("Result", Result),
 				("Error", Error),
 			])))
@@ -118,7 +118,7 @@ pub fn Fn(
 		Some(Outcome) => Outcome.Key.clone(),
 
 		None => {
-			Sha256(&Canonical(&Value::Array(vec![
+			SHA256(&Canonical(&Value::Array(vec![
 				Text(MachineVersion),
 				Text("services"),
 				Text("skipped"),
@@ -130,12 +130,12 @@ pub fn Fn(
 
 	let PlanText = format!("{}\n", Compact(&Plan));
 
-	let PlanDigest = Sha256(&PlanText);
+	let PlanDigest = SHA256(&PlanText);
 
 	let RouteDispatchText =
 		super::Render::RouteDispatch(&Ingested.Values, &Ingested.Digests);
 
-	let PlanKey = Sha256(&Canonical(&Value::Array(vec![
+	let PlanKey = SHA256(&Canonical(&Value::Array(vec![
 		Text(MachineVersion),
 		Text("plan"),
 		Text(&DecisionsKey),
@@ -337,7 +337,7 @@ pub fn Fn(
 	let Certificate:Value = serde_json::from_str(&CertificateText)
 		.map_err(|Why| format!("certificate value: {Why}"))?;
 
-	let CertificateDigest = Sha256(&CertificateText);
+	let CertificateDigest = SHA256(&CertificateText);
 
 	let State_Services = match Services {
 		Some(Outcome) => {

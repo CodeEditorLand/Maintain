@@ -24,6 +24,6 @@ pub struct Struct {
 	pub Line:Option<u32>,
 
 	/// The SHA-256 of the declaring file.
-	#[serde(rename = "SourceSha256")]
+	#[serde(rename = "SourceSHA256")]
 	pub SourceSHA256:String,
 }

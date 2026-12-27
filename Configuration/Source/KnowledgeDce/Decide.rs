@@ -208,7 +208,7 @@ impl Decisions {
 
 	/// SHA-256 of the canonical decide-stage view.
 	pub fn Digest(&self) -> String {
-		super::Json::Sha256(&Canonical(&self.View_Json()))
+		super::Json::SHA256(&Canonical(&self.View_Json()))
 	}
 }
 

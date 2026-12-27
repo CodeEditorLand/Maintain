@@ -7,7 +7,7 @@
 //!   byte-order mark.
 //! - `Read_Json`: strict `serde_json` parse returning `Err(message)` instead of
 //!   panicking, so one malformed manifest cannot hide the rest.
-//! - `Sha256_File`: lowercase SHA-256 hex through `Hosted::Digest::File::Fn`.
+//! - `SHA256_File`: lowercase SHA-256 hex through `Hosted::Digest::File::Fn`.
 //! - `Walk`: recursive, name-sorted file listing with extension suffixes,
 //!   ignored directory names, an optional file-name predicate and an optional
 //!   byte cap; absent directories yield no files.
@@ -84,7 +84,7 @@ pub fn Read_Json(Path:&Path) -> Result<serde_json::Value, String> {
 }
 
 /// Lowercase SHA-256 hex digest of a file's bytes.
-pub fn Sha256_File(Path:&Path) -> Result<String, String> {
+pub fn SHA256_File(Path:&Path) -> Result<String, String> {
 	Hosted::Digest::File::Fn(Path)
 }
 
