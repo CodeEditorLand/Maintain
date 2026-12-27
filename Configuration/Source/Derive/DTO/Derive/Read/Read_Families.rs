@@ -75,12 +75,14 @@ pub fn Fn(LandRoot:&Path) -> Result<Family_Manifest, String> {
 		}
 	}
 
+	drop(Names);
+
 	Ok(Manifest)
 }
 
-use bbtree::unsync::BBTreeSet;
-
 use std::path::{Path, PathBuf};
+
+use bbtree::unsync::BBTreeSet;
 
 use crate::Derive::DTO::{
 	Contract::Family_Manifest_Path::Const as Family_Manifest_Path,
