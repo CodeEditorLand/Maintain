@@ -18,11 +18,11 @@ pub const Const:&[&str] = &[
 	"Headless",
 	"Worker",
 	"Offline",
-	"VineGRPC",
-	"VineGRPCWeb",
-	"SkyVineGRPCWeb",
-	"BundledVineGRPCWeb",
-	"WorkerVineGRPCWeb",
+	"VinegRPC",
+	"VinegRPCWeb",
+	"SkyVinegRPCWeb",
+	"BundledVinegRPCWeb",
+	"WorkerVinegRPCWeb",
 ];
 
 /// Wind's route preset table, relative to the Land root.
@@ -134,7 +134,7 @@ mod Tests {
 				"\t\tShell: \"Tauri\",\n",
 				"\t},\n",
 				"\n",
-				"\tWorkerVineGRPCWeb: {\n",
+				"\tWorkerVinegRPCWeb: {\n",
 				"\t\tNested: {\n",
 				"\t\t\tInner: \"ignored\",\n",
 				"\t\t},\n",
@@ -145,7 +145,7 @@ mod Tests {
 			)),
 			Some(vec![
 				String::from("Bundled"),
-				String::from("WorkerVineGRPCWeb")
+				String::from("WorkerVinegRPCWeb")
 			])
 		);
 	}

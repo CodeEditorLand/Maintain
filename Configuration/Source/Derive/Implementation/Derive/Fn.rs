@@ -2737,10 +2737,10 @@ pub fn Fn(LandRoot:&Path, InFlight:&[Flight]) -> Result<Ledger, String> {
 			),
 		},
 		Completed {
-			Task:String::from("VineGRPCWeb route variant"),
+			Task:String::from("VinegRPCWeb route variant"),
 
 			Note:String::from(
-				"VineGRPCWeb route variant; 23 presets, 39 profiles, 80 \
+				"VinegRPCWeb route variant; 23 presets, 39 profiles, 80 \
 				 Vine/Cocoon, 25 Wind, Route 176/1175/961/1080.",
 			),
 		},

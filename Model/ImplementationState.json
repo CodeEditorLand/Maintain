@@ -62284,8 +62284,8 @@
 			"Note": "Shared gRPC Codec, MountainDispatch, gRPCChannelClient and Sky RendererBridge; Tauri default preserved."
 		},
 		{
-			"Task": "VineGRPCWeb route variant",
-			"Note": "VineGRPCWeb route variant; 23 presets, 39 profiles, 80 Vine/Cocoon, 25 Wind, Route 176/1175/961/1080."
+			"Task": "VinegRPCWeb route variant",
+			"Note": "VinegRPCWeb route variant; 23 presets, 39 profiles, 80 Vine/Cocoon, 25 Wind, Route 176/1175/961/1080."
 		},
 		{
 			"Task": "Implementation ledger refresh",

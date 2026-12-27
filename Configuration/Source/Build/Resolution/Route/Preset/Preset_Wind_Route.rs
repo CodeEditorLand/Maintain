@@ -39,15 +39,15 @@ pub fn Fn(Preset:&str) -> &'static str {
 
 		"WorkerBrowser" => "R23",
 
-		"VineGRPC" => "R3",
+		"VinegRPC" => "R3",
 
-		"VineGRPCWeb" => "R3",
+		"VinegRPCWeb" => "R3",
 
-		"SkyVineGRPCWeb" => "R25",
+		"SkyVinegRPCWeb" => "R25",
 
-		"BundledVineGRPCWeb" => "R14",
+		"BundledVinegRPCWeb" => "R14",
 
-		"WorkerVineGRPCWeb" => "R10",
+		"WorkerVinegRPCWeb" => "R10",
 
 		_ => "R3",
 	}

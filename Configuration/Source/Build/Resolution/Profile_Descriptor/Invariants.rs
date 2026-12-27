@@ -222,8 +222,8 @@ pub const fn Route_Gate_Selected(
 	} else if Text_Equal(Gate, "RouteCocoon") {
 		Text_Equal(ExtensionHost, "CocoonNode")
 			|| Text_Equal(ExtensionHost, "CocoonInProcess")
-			|| Text_Equal(Transport, "VineGRPC")
-			|| Text_Equal(Transport, "VineGRPCWeb")
+			|| Text_Equal(Transport, "VinegRPC")
+			|| Text_Equal(Transport, "VinegRPCWeb")
 	} else {
 		false
 	}
@@ -437,8 +437,8 @@ pub const fn Tauri_Consistent(Descriptor:&Descriptor) -> bool {
 			|| Text_Equal(Descriptor.Transport, "TauriChannel")
 			|| Text_Equal(Descriptor.Transport, "TauriEvents")
 			|| Text_Equal(Descriptor.Transport, "ServerWS")
-			|| Text_Equal(Descriptor.Transport, "VineGRPC")
-			|| Text_Equal(Descriptor.Transport, "VineGRPCWeb"))
+			|| Text_Equal(Descriptor.Transport, "VinegRPC")
+			|| Text_Equal(Descriptor.Transport, "VinegRPCWeb"))
 		{
 			return false;
 		}
@@ -506,7 +506,7 @@ pub const fn Host_Consistent(Descriptor:&Descriptor) -> bool {
 
 		if !(Text_Equal(Descriptor.Transport, "WebSocketDirect")
 			|| Text_Equal(Descriptor.Transport, "ServerWS")
-			|| Text_Equal(Descriptor.Transport, "VineGRPCWeb")
+			|| Text_Equal(Descriptor.Transport, "VinegRPCWeb")
 			|| Text_Equal(Descriptor.Transport, "None"))
 		{
 			return false;

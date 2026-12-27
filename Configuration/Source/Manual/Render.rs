@@ -1864,11 +1864,11 @@ fn Transport_Behavior(Transport:&str) -> String {
 			String::from("Renderer-to-backend traffic uses Electron IPC.")
 		},
 
-		"VineGRPC" => {
+		"VinegRPC" => {
 			String::from("Renderer-to-backend traffic uses Vine gRPC.")
 		},
 
-		"VineGRPCWeb" => {
+		"VinegRPCWeb" => {
 			String::from("Renderer-to-backend traffic uses Vine gRPC-Web.")
 		},
 
