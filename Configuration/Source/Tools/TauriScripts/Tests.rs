@@ -3,7 +3,7 @@
 
 use std::path::{Path, PathBuf};
 
-use super::{Check, SubstituteIpcTemplate};
+use super::{Check, SubstituteIPCTemplate};
 
 fn RepoRoot() -> PathBuf {
 	Path::new(env!("CARGO_MANIFEST_DIR"))
@@ -23,7 +23,7 @@ fn SubstituteIPCTemplateReplacesEveryPlaceholderOnce() {
 	]
 	.join("\n");
 
-	let Output = SubstituteIpcTemplate(&Template, "function process() {}");
+	let Output = SubstituteIPCTemplate(&Template, "function process() {}");
 
 	assert!(Output.contains("function process() {}"));
 

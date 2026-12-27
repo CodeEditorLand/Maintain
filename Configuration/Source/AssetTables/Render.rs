@@ -36,7 +36,7 @@ use super::{
 };
 
 /// Stable domain id of the asset-table derivation.
-pub const Asset_Tables_Domain_Id:&str = "Maintain.AssetTables";
+pub const Asset_Tables_Domain_ID:&str = "Maintain.AssetTables";
 
 /// Semantic version of the asset-table derivation.
 pub const Asset_Tables_Version:&str = "asset-tables/1";
@@ -364,17 +364,17 @@ pub fn Invariants(Output:&Output) -> Vec<Hosted::Certificate::Invariant> {
 
 	vec![
 		Invariant {
-			Id:String::from("Schema"),
+			ID:String::from("Schema"),
 			Ok:Schema_Ok,
 			Detail:Output.Schema.clone(),
 		},
 		Invariant {
-			Id:String::from("Digest"),
+			ID:String::from("Digest"),
 			Ok:Digest_Ok,
 			Detail:Output.Digest.clone(),
 		},
 		Invariant {
-			Id:String::from("Counts"),
+			ID:String::from("Counts"),
 			Ok:Counts_Ok && Counts_Themes_Ok,
 			Detail:format!(
 				"mime={} themes={} themeExtensions={} cacheable={} assetRequest={}",
@@ -386,7 +386,7 @@ pub fn Invariants(Output:&Output) -> Vec<Hosted::Certificate::Invariant> {
 			),
 		},
 		Invariant {
-			Id:String::from("Tables"),
+			ID:String::from("Tables"),
 			Ok:MIME_Ok && Themes_Ok,
 			Detail:format!(
 				"mime={} themes={} themeExtensions={} mimeValid={MIME_Ok} themesValid={Themes_Ok}",
@@ -418,7 +418,7 @@ pub fn Stamp(
 			Hosted::Certificate::DigestRow {
 				Path:Each.Path.clone(),
 				Kind:Each.Kind.clone(),
-				Sha256:Each.SHA256.clone(),
+				SHA256:Each.SHA256.clone(),
 				Bytes:Each.Bytes,
 				Policy:String::new(),
 			}
@@ -472,7 +472,7 @@ pub fn Stamp(
 			};
 
 			Hosted::Derivation::Finding::New(
-				Asset_Tables_Domain_Id,
+				Asset_Tables_Domain_ID,
 				Severity,
 				Each.Code.as_str(),
 				Each.Message.as_str(),
@@ -495,7 +495,7 @@ pub fn Certificate_Text(
 	let mut Certificate = Hosted::Derivation::Certificate {
 		Schema:Hosted::Certificate::Schema.to_string(),
 		Machine:Hosted::Derivation::MachineVersion.to_string(),
-		Domain:Asset_Tables_Domain_Id.to_string(),
+		Domain:Asset_Tables_Domain_ID.to_string(),
 		Generator:String::new(),
 		Version:Asset_Tables_Version.to_string(),
 		Input:Key.clone(),

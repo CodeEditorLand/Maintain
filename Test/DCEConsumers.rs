@@ -1,4 +1,4 @@
-//! # LibraryMaintain::Test::DceConsumers: typed KnowledgeDce decisions drive Rest's disable policy, the build host resolver and the Wind route helper
+//! # LibraryMaintain::Test::DCEConsumers: typed KnowledgeDCE decisions drive Rest's disable policy, the build host resolver and the Wind route helper
 //!
 //! These tests pin the consumer wiring:
 //! - Rest's one disable witness has no stale module and the ServiceGraph
@@ -14,7 +14,7 @@
 
 use std::path::PathBuf;
 
-use LibraryMaintain::KnowledgeDce::{
+use LibraryMaintain::KnowledgeDCE::{
 	Contract,
 	Decide,
 	Graph,
@@ -275,6 +275,6 @@ fn typed_route_dispatch_feeds_the_generated_wind_helper() {
 	assert_eq!(
 		OnDisk,
 		Render::RouteDispatch(&Ingested.Values, &Ingested.Digests),
-		"the Wind helper Sky and _ResolveTierForRoute.ts consume equals the typed render; run `Maintain KnowledgeDce` to regenerate"
+		"the Wind helper Sky and _ResolveTierForRoute.ts consume equals the typed render; run `Maintain KnowledgeDCE` to regenerate"
 	);
 }

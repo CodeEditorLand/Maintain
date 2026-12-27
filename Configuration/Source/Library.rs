@@ -96,7 +96,7 @@ pub mod Inventory;
 
 pub mod Knowledge;
 
-pub mod KnowledgeDce;
+pub mod KnowledgeDCE;
 
 pub mod LanguageAssociations;
 

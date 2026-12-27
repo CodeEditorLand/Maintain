@@ -1,4 +1,4 @@
-//! Unit tests for `Tools::Nls` on synthetic compiled output directories.
+//! Unit tests for `Tools::NLS` on synthetic compiled output directories.
 
 use std::path::PathBuf;
 

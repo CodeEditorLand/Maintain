@@ -1,13 +1,13 @@
-//! # Validate::Check::Knowledge_Dce_Parity: artifact parity for the knowledge-DCE plan
+//! # Validate::Check::Knowledge_DCE_Parity: artifact parity for the knowledge-DCE plan
 //!
 //! ## Contract
 //!
 //! - `Run(Options) -> Report`: the `knowledge-dce` validator is a thin adapter
-//!   over the one `crate::KnowledgeDce` machine; it owns no second decision
+//!   over the one `crate::KnowledgeDCE` machine; it owns no second decision
 //!   validator, no second parser and no copied invariant list.
-//! - `MUST` recompute the machine in memory (`KnowledgeDce::Run::Fn(Root,
+//! - `MUST` recompute the machine in memory (`KnowledgeDCE::Run::Fn(Root,
 //!   Options{Write:false, Services:true})`) and report the single
-//!   `KnowledgeDce::Validate::Fn` invariant set.
+//!   `KnowledgeDCE::Validate::Fn` invariant set.
 //! - `MUST` cross-check the on-disk artifacts against that recomputation:
 //!   Plan/Certificate/State/RouteDispatch bytes, the digest chain (`PlanDigest
 //!   = sha256(Plan.json)`, `State.CertificateDigest =
@@ -47,7 +47,7 @@ fn Text_At<'a>(Value:Option<&'a serde_json::Value>, Key:&str) -> &'a str {
 }
 
 /// The digest of a string value (the machine's canonical text digest).
-fn Digest(Text:&str) -> String { crate::KnowledgeDce::JSON::SHA256(Text) }
+fn Digest(Text:&str) -> String { crate::KnowledgeDCE::JSON::SHA256(Text) }
 
 /// Run the knowledge-DCE parity checks; returns a report.
 pub fn Run(Options:&Options::Struct) -> Report::Report {
@@ -153,9 +153,9 @@ pub fn Run(Options:&Options::Struct) -> Report::Report {
 
 	// ---- One machine, one validator ---------------------------------------
 
-	let Recomputed = match crate::KnowledgeDce::Run::Fn(
+	let Recomputed = match crate::KnowledgeDCE::Run::Fn(
 		&Root,
-		&crate::KnowledgeDce::Run::Options { Write:false, Services:true },
+		&crate::KnowledgeDCE::Run::Options { Write:false, Services:true },
 	) {
 		Ok(Outcome) => Outcome,
 
@@ -174,7 +174,7 @@ pub fn Run(Options:&Options::Struct) -> Report::Report {
 		.collect();
 
 	Report.Check(
-		"every recomputed KnowledgeDce invariant is Ok",
+		"every recomputed KnowledgeDCE invariant is Ok",
 		Failed.is_empty(),
 		&match Failed.is_empty() {
 			true => format!("invariants={}", Recomputed.Invariants.len()),
@@ -391,7 +391,7 @@ pub fn Run(Options:&Options::Struct) -> Report::Report {
 
 		Direct_Inputs += 1;
 
-		let Expected = Text_At(Some(Row), "Sha256").to_lowercase();
+		let Expected = Text_At(Some(Row), "SHA256").to_lowercase();
 
 		match SHA256_File(&Root.join(Relative)) {
 			Ok(Actual) => {

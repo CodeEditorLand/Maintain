@@ -19,7 +19,7 @@
 //!
 //! - Does not execute JavaScript. The healthy/unloading/failing/HTTPS transport
 //!   lifecycle is exercised by Mountain's minimal Node test
-//!   `Element/Mountain/Test/App/TauriIpcTransport.test.mjs`, which stays in JS
+//!   `Element/Mountain/Test/App/TauriIPCTransport.test.mjs`, which stays in JS
 //!   because it genuinely runs the generated script.
 //! - Writes nothing and needs no cargo or WebView.
 //!
@@ -143,11 +143,11 @@ pub fn Check(Root:&Path) -> crate::Validate::Report::Report {
 
 	let TemplatePath = ScriptsDir.join("ipc-protocol.js");
 
-	let (ProcessFn, IpcTemplate) = match (
+	let (ProcessFn, IPCTemplate) = match (
 		std::fs::read_to_string(&ProcessPath),
 		std::fs::read_to_string(&TemplatePath),
 	) {
-		(Ok(ProcessFn), Ok(IpcTemplate)) => (ProcessFn, IpcTemplate),
+		(Ok(ProcessFn), Ok(IPCTemplate)) => (ProcessFn, IPCTemplate),
 
 		(Process, Template) => {
 			if let Err(Cause) = Process {
@@ -169,7 +169,7 @@ pub fn Check(Root:&Path) -> crate::Validate::Report::Report {
 	};
 
 	for Token in PLACEHOLDERS {
-		let Count = IpcTemplate.matches(Token).count();
+		let Count = IPCTemplate.matches(Token).count();
 
 		Report.Check(
 			&format!("ipc-protocol.js placeholder {Token} appears once"),
@@ -178,18 +178,18 @@ pub fn Check(Root:&Path) -> crate::Validate::Report::Report {
 		);
 	}
 
-	let IpcSource = SubstituteIpcTemplate(&IpcTemplate, &ProcessFn);
+	let IPCSource = SubstituteIPCTemplate(&IPCTemplate, &ProcessFn);
 
 	let Unresolved = regex::Regex::new(r"__(?:RAW|TEMPLATE)_[A-Za-z0-9_]+__")
 		.expect("unresolved token regex is valid");
 
 	Report.Check(
 		"no unresolved template tokens after substitution",
-		!Unresolved.is_match(&IpcSource),
+		!Unresolved.is_match(&IPCSource),
 		"",
 	);
 
-	ParseCheck(&mut Report, "ipc-protocol.js (substituted)", &IpcSource);
+	ParseCheck(&mut Report, "ipc-protocol.js (substituted)", &IPCSource);
 
 	if let Ok(Core) = std::fs::read_to_string(ScriptsDir.join("core.js")) {
 		ParseCheck(&mut Report, "core.js", &Core);
@@ -213,7 +213,7 @@ pub fn Check(Root:&Path) -> crate::Validate::Report::Report {
 
 /// Substitute `process-ipc-message-fn.js` and the template values into the
 /// `ipc-protocol.js` template.
-pub fn SubstituteIpcTemplate(Template:&str, ProcessFn:&str) -> String {
+pub fn SubstituteIPCTemplate(Template:&str, ProcessFn:&str) -> String {
 	Template
 		.replacen("__RAW_process_ipc_message_fn__", ProcessFn, 1)
 		.replacen("__TEMPLATE_invoke_key__", "\"invoke-key\"", 1)

@@ -57,7 +57,7 @@ fn Invariants(Graph:&Graph) -> Result<(), String> {
 		("Views", Counts.Views, Graph.Views.len()),
 		("ViewContainers", Counts.ViewContainers, Graph.ViewContainers.len()),
 		("ContextKeys", Counts.ContextKeys, Graph.ContextKeys.len()),
-		("ApiProposals", Counts.ApiProposals, Graph.ApiProposals.len()),
+		("APIProposals", Counts.APIProposals, Graph.APIProposals.len()),
 		(
 			"ActivationEvents",
 			Counts.ActivationEvents,

@@ -465,8 +465,8 @@ pub enum Enum {
 	},
 
 	/// Generate, check or query the knowledge-driven DCE plan.
-	#[command(name = "KnowledgeDce")]
-	KnowledgeDce {
+	#[command(name = "KnowledgeDCE")]
+	KnowledgeDCE {
 		/// Land root (default: repository root).
 		#[arg(long = "Root", alias = "root")]
 		Root:Option<std::path::PathBuf>,
@@ -477,7 +477,7 @@ pub enum Enum {
 
 		/// Print the machine-readable report.
 		#[arg(long = "Json", alias = "json")]
-		Json:bool,
+		JSON:bool,
 
 		/// Print one profile's decision (tiers/defines/dead branches).
 		#[arg(long = "Profile", alias = "profile")]
@@ -535,7 +535,7 @@ pub enum Enum {
 
 		/// Print the machine-readable report.
 		#[arg(long = "Json", alias = "json")]
-		Json:bool,
+		JSON:bool,
 	},
 
 	/// Apply the declared build placements whose regime is active.
@@ -1066,7 +1066,7 @@ pub enum Enum {
 	ServiceGraph {
 		/// Print the machine-readable report instead of text.
 		#[arg(long = "Json", alias = "json")]
-		Json:bool,
+		JSON:bool,
 
 		/// Also write the JSON report to this file.
 		#[arg(long = "Out", alias = "out")]
@@ -1135,7 +1135,7 @@ pub enum Enum {
 
 		/// Print one machine-readable JSON report (`land.maintain-clean/v1`).
 		#[arg(long = "Json", aliases = ["json", "JSON"])]
-		Json:bool,
+		JSON:bool,
 	},
 
 	/// Run the static validation suite over the tree.
@@ -1151,7 +1151,7 @@ pub enum Enum {
 
 		/// Print the machine-readable report.
 		#[arg(long = "Json", alias = "json")]
-		Json:bool,
+		JSON:bool,
 
 		/// Print only the final summary.
 		#[arg(long = "Quiet", alias = "quiet")]

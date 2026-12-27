@@ -16,8 +16,8 @@
 //!   - `FeatureMatrixCheck`: `FeatureMatrix::Derive::Fn` succeeds and every
 //!     structural invariant holds (`Matrix::Ok`); non-fatal gaps stay
 //!     informational and are not failures here.
-//!   - `KnowledgeDceGate`: `KnowledgeDce::Run::Fn` with `Write:false` reports
-//!     `Ok`, every structural invariant holds and `KnowledgeDce::Check::Fn`
+//!   - `KnowledgeDCEGate`: `KnowledgeDCE::Run::Fn` with `Write:false` reports
+//!     `Ok`, every structural invariant holds and `KnowledgeDCE::Check::Fn`
 //!     confirms the committed Plan/Certificate/State/RouteDispatch texts are
 //!     fresh.
 //!   - `ServiceGraphGate`: `ServiceGraph::Validate::Fn` reports no `error`
@@ -110,8 +110,8 @@ pub fn Fn() -> Vec<crate::Gate::Outcome::Struct> {
 	));
 
 	Out.push(crate::Gate::Outcome::Struct::New(
-		"KnowledgeDceGate",
-		Knowledge_Dce_Gate(&Root),
+		"KnowledgeDCEGate",
+		Knowledge_DCE_Gate(&Root),
 	));
 
 	Out.push(crate::Gate::Outcome::Struct::New(
@@ -241,21 +241,21 @@ fn Feature_Matrix_Check(Root:&std::path::Path) -> Result<(), String> {
 		.Invariants
 		.iter()
 		.filter(|Each| !Each.Ok)
-		.map(|Each| format!("{}: {}", Each.Id, Each.Detail))
+		.map(|Each| format!("{}: {}", Each.ID, Each.Detail))
 		.collect();
 
 	Err(Summarize("feature matrix invariants", Failed))
 }
 
-/// `KnowledgeDce::Run::Fn` (read-only) + `KnowledgeDce::Check::Fn`: fresh and
+/// `KnowledgeDCE::Run::Fn` (read-only) + `KnowledgeDCE::Check::Fn`: fresh and
 /// every invariant holds.
-fn Knowledge_Dce_Gate(Root:&std::path::Path) -> Result<(), String> {
-	let Outcome = crate::KnowledgeDce::Run::Fn(
+fn Knowledge_DCE_Gate(Root:&std::path::Path) -> Result<(), String> {
+	let Outcome = crate::KnowledgeDCE::Run::Fn(
 		Root,
-		&crate::KnowledgeDce::Run::Options { Write:false, Services:true },
+		&crate::KnowledgeDCE::Run::Options { Write:false, Services:true },
 	)?;
 
-	let Freshness = crate::KnowledgeDce::Check::Fn(Root, &Outcome);
+	let Freshness = crate::KnowledgeDCE::Check::Fn(Root, &Outcome);
 
 	let mut Problems:Vec<String> = Vec::new();
 
@@ -265,7 +265,7 @@ fn Knowledge_Dce_Gate(Root:&std::path::Path) -> Result<(), String> {
 
 	for Each in &Outcome.Invariants {
 		if !Each.Ok {
-			Problems.push(format!("invariant {}: {}", Each.Id, Each.Detail));
+			Problems.push(format!("invariant {}: {}", Each.ID, Each.Detail));
 		}
 	}
 

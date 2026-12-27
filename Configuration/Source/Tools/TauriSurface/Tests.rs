@@ -15,10 +15,10 @@ use super::{
 	ParseGenerateHandler,
 	ParseMimeRows,
 	ParsePermissionReference,
-	ParsePermissionsToml,
+	ParsePermissionsTOML,
 	PermissionCatalog,
 	RegisteredCommand,
-	RenderPermissionsToml,
+	RenderPermissionsTOML,
 	RenderTauriSecurityRust,
 	ScanWebviewSource,
 	ValidateCapabilityPermissions,
@@ -142,17 +142,17 @@ fn PermissionsRenderIsDeterministicAndRoundTrips() {
 		Command("Alpha"),
 	];
 
-	let First = RenderPermissionsToml(&Commands);
+	let First = RenderPermissionsTOML(&Commands);
 
 	let mut Reversed = Commands.clone();
 
 	Reversed.reverse();
 
-	let Second = RenderPermissionsToml(&Reversed);
+	let Second = RenderPermissionsTOML(&Reversed);
 
 	assert_eq!(First, Second);
 
-	let Parsed = ParsePermissionsToml(&First).expect("parse rendered TOML");
+	let Parsed = ParsePermissionsTOML(&First).expect("parse rendered TOML");
 
 	assert_eq!(
 		Parsed.Allow,
@@ -534,11 +534,11 @@ fn ManifestRecordsTypedFactsAndArtefactDigests() {
 			== "Element/Mountain/Configuration/Generated/Tauri/Security.rs"
 	}));
 
-	assert!(Manifest.Artifacts.iter().all(|Each| Each.Sha256.len() == 64));
+	assert!(Manifest.Artifacts.iter().all(|Each| Each.SHA256.len() == 64));
 
-	let Json = super::ManifestJson(&Root).expect("render manifest JSON");
+	let JSON = super::ManifestJSON(&Root).expect("render manifest JSON");
 
-	assert!(Json.contains("\"Schema\": \"land.tauri-surface.manifest/1\""));
+	assert!(JSON.contains("\"Schema\": \"land.tauri-surface.manifest/1\""));
 }
 
 #[test]
@@ -801,7 +801,7 @@ fn ProfileProjectionIsDeterministicAndDeduplicatesSurfaces() {
 }
 
 #[test]
-fn ProfilePermissionTomlAndCapabilityAreProfileScoped() {
+fn ProfilePermissionTOMLAndCapabilityAreProfileScoped() {
 	let Projections = ProfileFixtureProjections();
 
 	let Production = Projections
@@ -809,7 +809,7 @@ fn ProfilePermissionTomlAndCapabilityAreProfileScoped() {
 		.find(|Each| Each.Profile == "production")
 		.expect("production row");
 
-	let Parsed = ParsePermissionsToml(&Production.PermissionToml)
+	let Parsed = ParsePermissionsTOML(&Production.PermissionTOML)
 		.expect("parse profile permission TOML");
 
 	assert_eq!(Parsed.Identifiers, vec!["allow-mountain-commands-production"]);
@@ -818,12 +818,12 @@ fn ProfilePermissionTomlAndCapabilityAreProfileScoped() {
 
 	assert!(Parsed.AggregatePermissions.is_empty());
 
-	assert!(!Production.PermissionToml.contains("[default]"));
+	assert!(!Production.PermissionTOML.contains("[default]"));
 
-	assert!(!Production.PermissionToml.contains("\"DebugOnly\""));
+	assert!(!Production.PermissionTOML.contains("\"DebugOnly\""));
 
 	let Capability:serde_json::Value =
-		serde_json::from_str(&Production.CapabilityJson)
+		serde_json::from_str(&Production.CapabilityJSON)
 			.expect("parse profile capability JSON");
 
 	assert_eq!(
@@ -851,9 +851,9 @@ fn ProfilePermissionTomlAndCapabilityAreProfileScoped() {
 fn AggregateDefaultArtifactsStillListEveryRegisteredCommand() {
 	let Commands = ProfileFixtureCommands();
 
-	let Toml = RenderPermissionsToml(&Commands);
+	let TOML = RenderPermissionsTOML(&Commands);
 
-	let Parsed = ParsePermissionsToml(&Toml).expect("parse aggregate TOML");
+	let Parsed = ParsePermissionsTOML(&TOML).expect("parse aggregate TOML");
 
 	assert_eq!(Parsed.Allow, vec!["Always", "DebugOnly", "DnsOnly", "Either"]);
 

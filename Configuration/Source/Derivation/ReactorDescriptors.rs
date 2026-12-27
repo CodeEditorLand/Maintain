@@ -100,7 +100,7 @@ pub struct Argument {
 	/// `Field { index:1, key:"recursive" }`).
 	pub Source:String,
 
-	/// Declared argument kind (`Path`, `String`, `Json`, `Bool`, `Number`,
+	/// Declared argument kind (`Path`, `String`, `JSON`, `Bool`, `Number`,
 	/// `Content`).
 	pub Kind:String,
 
@@ -127,7 +127,7 @@ pub struct Row {
 	/// Authored handler or router target.
 	pub Target:String,
 
-	/// Fixed result encoding (`Json`).
+	/// Fixed result encoding (`JSON`).
 	pub Result:String,
 
 	/// Authored human-readable result layout.
@@ -266,7 +266,7 @@ pub fn Stamp(Output:&Output, Certificate:&mut Certificate) {
 	Certificate.Policy = String::from("DirectiveOnly");
 
 	Certificate.Invariants = vec![Hosted::Certificate::Invariant {
-		Id:String::from("ReactorDescriptors"),
+		ID:String::from("ReactorDescriptors"),
 
 		Ok:Errors == 0,
 

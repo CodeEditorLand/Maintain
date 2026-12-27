@@ -201,7 +201,7 @@ fn Every_Maintain_Domain_Is_Registered() {
 	}
 
 	let Registered:BTreeSet<String> =
-		Catalog::All().iter().map(|Each| Each.Id.to_string()).collect();
+		Catalog::All().iter().map(|Each| Each.ID.to_string()).collect();
 
 	let mut Found:Vec<(String, String)> = Vec::new();
 
@@ -330,18 +330,18 @@ fn Catalog_Is_Structurally_Valid() {
 	assert!(Findings.is_empty(), "catalog findings: {Findings:?}");
 
 	for Entry in &Entries {
-		assert!(!Entry.Id.is_empty(), "catalog row with empty id");
+		assert!(!Entry.ID.is_empty(), "catalog row with empty id");
 
 		assert!(
 			!Entry.Version.is_empty(),
 			"catalog row {} has an empty version",
-			Entry.Id
+			Entry.ID
 		);
 
 		assert!(
 			!Entry.Description.is_empty(),
 			"catalog row {} has an empty description",
-			Entry.Id
+			Entry.ID
 		);
 	}
 }

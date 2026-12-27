@@ -59,7 +59,7 @@ pub fn All() -> Vec<Checker> {
 		Checker { Name:"facts", Run:crate::Validate::Check::Facts::Run },
 		Checker {
 			Name:"knowledge-dce",
-			Run:crate::Validate::Check::Knowledge_Dce_Parity::Run,
+			Run:crate::Validate::Check::Knowledge_DCE_Parity::Run,
 		},
 		Checker {
 			Name:"shared-framework",
@@ -67,7 +67,7 @@ pub fn All() -> Vec<Checker> {
 		},
 		Checker {
 			Name:"bundle-dce",
-			Run:crate::Validate::Check::Bundle_Dce::Run,
+			Run:crate::Validate::Check::Bundle_DCE::Run,
 		},
 		Checker {
 			Name:"derivations",
@@ -82,7 +82,7 @@ pub fn All() -> Vec<Checker> {
 		Checker { Name:"tauri-global-api", Run:Tool_Tauri_Global_API },
 		Checker { Name:"tauri-patch-boundary", Run:Tool_Tauri_Patch_Boundary },
 		Checker { Name:"build-config", Run:Tool_Build_Config },
-		Checker { Name:"nls", Run:Tool_Nls },
+		Checker { Name:"nls", Run:Tool_NLS },
 		Checker { Name:"coverage-matrix", Run:Tool_Coverage_Matrix },
 		Checker { Name:"service-graph", Run:Service_Graph },
 		Checker {
@@ -119,8 +119,8 @@ fn Tool_Build_Config(Options:&Options::Struct) -> Report::Report {
 	crate::Tools::BuildConfig::Check(&Options.Root_Path())
 }
 
-fn Tool_Nls(Options:&Options::Struct) -> Report::Report {
-	crate::Tools::Nls::Check(&Options.Root_Path())
+fn Tool_NLS(Options:&Options::Struct) -> Report::Report {
+	crate::Tools::NLS::Check(&Options.Root_Path())
 }
 
 fn Tool_Coverage_Matrix(Options:&Options::Struct) -> Report::Report {

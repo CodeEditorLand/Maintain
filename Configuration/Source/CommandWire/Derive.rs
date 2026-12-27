@@ -54,7 +54,7 @@ impl DerivationDomain for Domain {
 
 	type Output = Output;
 
-	const ID:&'static str = Render::Domain_Id;
+	const ID:&'static str = Render::Domain_ID;
 
 	const VERSION:&'static str = Render::Domain_Version;
 

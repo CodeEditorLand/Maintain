@@ -1,4 +1,4 @@
-//! # LibraryMaintain::Test::KnowledgeDce: the knowledge-driven DCE machine
+//! # LibraryMaintain::Test::KnowledgeDCE: the knowledge-driven DCE machine
 //!
 //! The Rust replacement for `Script/Test/test/knowledge-dce.test.mjs`: the
 //! authored-fact parsers (overlays, pins, shim levels) and the full machine
@@ -6,7 +6,7 @@
 
 use std::path::PathBuf;
 
-use LibraryMaintain::KnowledgeDce::{
+use LibraryMaintain::KnowledgeDCE::{
 	Decide,
 	Graph,
 	Ingest,
@@ -242,7 +242,7 @@ fn machine_is_deterministic_complete_and_internally_consistent() {
 
 	assert_eq!(
 		First.Certificate["Domain"].as_str(),
-		Some("Maintain.KnowledgeDce")
+		Some("Maintain.KnowledgeDCE")
 	);
 
 	assert_eq!(

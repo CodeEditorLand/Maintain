@@ -29,7 +29,7 @@
 //!   the opt-in `Asset_Proactor` embed stage share one implementation.
 //! - `MUST` skip silently when `Target/frontend` is not a directory or no
 //!   source produces any destination (a non-embedded or pre-frontend build).
-//! - `MUST` skip when the typed `KnowledgeDce` host decision
+//! - `MUST` skip when the typed `KnowledgeDCE` host decision
 //!   (`Build::Resolution::Host::Resolve::Host_And_Embedded_Of_Process`) is
 //!   `Tauri-Server`: that host loads the workbench from its server URL and
 //!   embeds no frontend, so a stale `Target/frontend` left by an earlier Tauri
@@ -86,7 +86,7 @@ pub(crate) fn Fn(
 pub(crate) fn Run(
 	Base:&std::path::Path,
 ) -> Result<Summary, Box<dyn std::error::Error>> {
-	// The host adapter is the typed `KnowledgeDce` machine's decision, not a
+	// The host adapter is the typed `KnowledgeDCE` machine's decision, not a
 	// hand test here: `Tauri-Server` (Product=Server) embeds nothing.
 	let (Host, _EmbeddedAssets) =
 		crate::Build::Resolution::Host::Resolve::Host_And_Embedded_Of_Process();

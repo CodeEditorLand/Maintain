@@ -1,9 +1,9 @@
-//! # KnowledgeDce: the knowledge-driven build-time DCE machine, in Rust
+//! # KnowledgeDCE: the knowledge-driven build-time DCE machine, in Rust
 //!
 //! ## Contract
 //!
-//! - The Rust replacement for `Script/KnowledgeDce.mjs` and
-//!   `Script/CheckKnowledgeDce.mjs`: one pipeline that ingests the facts Land
+//! - The Rust replacement for `Script/KnowledgeDCE.mjs` and
+//!   `Script/CheckKnowledgeDCE.mjs`: one pipeline that ingests the facts Land
 //!   already owns, joins them into a knowledge graph, evaluates the per-profile
 //!   and per-flavor-overlay decisions, and emits the content-addressed DCE plan
 //!   plus its certificate.
@@ -20,7 +20,7 @@
 //!   structural invariants; `Render`: the generated `RouteDispatch.ts` helper.
 //! - `Run`: the five keyed stages, write-if-changed and the certificate/state
 //!   chain; `Run::Fn_Ingested`: the same shell over a caller-owned `Ingested`
-//!   snapshot (used by `Derivation::KnowledgeDce::Domain` so its fingerprint
+//!   snapshot (used by `Derivation::KnowledgeDCE::Domain` so its fingerprint
 //!   and derive share one ingest); `Check`: recompute in memory and report
 //!   stale or missing artifacts.
 //!

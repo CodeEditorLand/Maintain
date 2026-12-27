@@ -31,7 +31,7 @@ use super::{
 };
 
 /// Stable domain id, also the generation-ledger generator id.
-pub const Domain_Id:&str = "Maintain.CommandWire";
+pub const Domain_ID:&str = "Maintain.CommandWire";
 
 /// Semantic version of the command-wire derivation.
 pub const Domain_Version:&str = "command-wire/1";
@@ -385,17 +385,17 @@ pub fn Invariants(Output:&Output) -> Vec<Hosted::Certificate::Invariant> {
 
 	vec![
 		Invariant {
-			Id:String::from("Schema"),
+			ID:String::from("Schema"),
 			Ok:Output.Schema == Output_Schema,
 			Detail:Output.Schema.clone(),
 		},
 		Invariant {
-			Id:String::from("Tables"),
+			ID:String::from("Tables"),
 			Ok:Shapes_Ok,
 			Detail:format!("tables={} rows={Rows}", Output.Tables.len()),
 		},
 		Invariant {
-			Id:String::from("Checks"),
+			ID:String::from("Checks"),
 			Ok:Errors == 0,
 			Detail:format!(
 				"pass={Pass} errors={Errors} warnings={}",
@@ -487,7 +487,7 @@ pub fn Certificate_Text(
 	let mut Certificate = Hosted::Derivation::Certificate {
 		Schema:Hosted::Certificate::Schema.to_string(),
 		Machine:Hosted::Derivation::MachineVersion.to_string(),
-		Domain:Domain_Id.to_string(),
+		Domain:Domain_ID.to_string(),
 		Generator:String::new(),
 		Version:Domain_Version.to_string(),
 		Input:Key.clone(),

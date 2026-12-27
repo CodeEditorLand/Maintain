@@ -4,7 +4,7 @@
 //!
 //! - Declares one module per validator: `Profiles`, `Golden`, `Defines`,
 //!   `Tauri_Config`, `DTO_Contracts`, `Runtime_Ts`, `Fact_Derived_Keys`,
-//!   `Knowledge_Dce_Parity`, `Shared_Framework` and `Bundle_Dce`.
+//!   `Knowledge_DCE_Parity`, `Shared_Framework` and `Bundle_DCE`.
 //! - Each module exposes `pub fn Run(&crate::Validate::Options::Struct) ->
 //!   crate::Validate::Report::Report` and is registered in
 //!   `Validate::Registry`.
@@ -13,7 +13,7 @@
 //!
 //! - Declaration-only router; each leaf owns its checks and diagnostics.
 
-pub mod Bundle_Dce;
+pub mod Bundle_DCE;
 
 pub mod Defines;
 
@@ -27,7 +27,7 @@ pub mod Facts;
 
 pub mod Golden;
 
-pub mod Knowledge_Dce_Parity;
+pub mod Knowledge_DCE_Parity;
 
 pub mod Oxc_Facade;
 

@@ -1,4 +1,4 @@
-//! # KnowledgeDce::Contract: the paths, versions and constants of the DCE machine
+//! # KnowledgeDCE::Contract: the paths, versions and constants of the DCE machine
 //!
 //! ## Contract
 //!
@@ -7,7 +7,7 @@
 //! - `MUST` hold the canonical certificate identity (`Domain_ID`,
 //!   `Domain_Version`, `Generator`, `Regen`, `Policy`, `Output_Schema`) and
 //!   `Fingerprint_Of`, the one Deriver fingerprint over the ingest digest map
-//!   shared by `Derive::Fn` and `Derivation::KnowledgeDce::Domain`.
+//!   shared by `Derive::Fn` and `Derivation::KnowledgeDCE::Domain`.
 //! - `MUST NOT` hold any parsing or decision logic; the other children own it.
 //!
 //! ## Limits
@@ -24,16 +24,16 @@ use std::path::{Path, PathBuf};
 pub const MachineVersion:&str = "knowledge-dce/5";
 
 /// Canonical certificate domain id (the shared Deriver domain id).
-pub const Domain_ID:&str = "Maintain.KnowledgeDce";
+pub const Domain_ID:&str = "Maintain.KnowledgeDCE";
 
 /// Canonical certificate domain version (equals the machine version).
 pub const Domain_Version:&str = MachineVersion;
 
 /// Generator name recorded in the canonical certificate.
-pub const Generator:&str = "Maintain KnowledgeDce";
+pub const Generator:&str = "Maintain KnowledgeDCE";
 
 /// Exact command that regenerates every output of this generator.
-pub const Regen:&str = "cargo run -q -p Maintain -- KnowledgeDce";
+pub const Regen:&str = "cargo run -q -p Maintain -- KnowledgeDCE";
 
 /// Commit policy recorded in the canonical certificate.
 pub const Policy:&str = "CheckedIn";

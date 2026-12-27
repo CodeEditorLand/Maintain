@@ -39,7 +39,7 @@ pub mod Icon;
 
 pub mod Implementation;
 
-pub mod KnowledgeDce;
+pub mod KnowledgeDCE;
 
 pub mod LanguageAssociations;
 

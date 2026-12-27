@@ -205,17 +205,17 @@ fn Stamp(
 
 	Certificate.Invariants = vec![
 		Invariant {
-			Id:String::from("Families"),
+			ID:String::from("Families"),
 			Ok:Families > 0,
 			Detail:format!("{Families} Common DTO families"),
 		},
 		Invariant {
-			Id:String::from("Items"),
+			ID:String::from("Items"),
 			Ok:Items > 0,
 			Detail:format!("{Items} derived DTO items"),
 		},
 		Invariant {
-			Id:String::from("Artifacts"),
+			ID:String::from("Artifacts"),
 			Ok:Artifacts.len() == Families * 2,
 			Detail:format!(
 				"{} rendered artifacts for {Families} families",

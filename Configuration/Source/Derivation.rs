@@ -3,11 +3,11 @@
 //! ## Contract
 //!
 //! - Declares the Maintain-owned `Hosted::Derivation::Domain` adapters:
-//!   `FactKeys`, `KnowledgeDce`, `ServiceGraph`, `RestFacts`, `Conformance`,
+//!   `FactKeys`, `KnowledgeDCE`, `ServiceGraph`, `RestFacts`, `Conformance`,
 //!   `DTO`, `ReactorDescriptors` and `TestBuild`, plus the `Catalog` of every
 //!   domain registered with the shared engine.
 //! - Every adapter is a thin typed contract over the single domain
-//!   implementation (`Derive::FactKeys::Compute`, `KnowledgeDce::Run`,
+//!   implementation (`Derive::FactKeys::Compute`, `KnowledgeDCE::Run`,
 //!   `ServiceGraph::Derive`); no adapter re-implements parsing, joining or
 //!   rendering.
 //! - `MUST` keep `Derive` pure and writes in `Artifacts`; `Machine::Emit` owns
@@ -16,7 +16,7 @@
 //!   adding a new derivation means adding its adapter and one catalog row.
 //! - `Session` (behind the `Reactor` Cargo feature) is the single-owner
 //!   completion session over the shared catalog machine: typed Derive/Emit/
-//!   Check requests, single-flight per `(Kind, Id, Root)`, bounded in-flight
+//!   Check requests, single-flight per `(Kind, ID, Root)`, bounded in-flight
 //!   permits, total timeout, cancellation, stale-generation rejection, bounded
 //!   outcome ledger and `Latest<Arc<Snapshot>>` observation.
 //!
@@ -36,7 +36,7 @@ pub mod DTO;
 
 pub mod FactKeys;
 
-pub mod KnowledgeDce;
+pub mod KnowledgeDCE;
 
 pub mod ReactorDescriptors;
 

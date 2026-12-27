@@ -21,8 +21,8 @@
 //!   `info` -> `Note`) and `Provenance` stamps generator, regeneration command,
 //!   `DirectiveOnly` policy, the `Checks` invariant (`Ok` when no error row
 //!   remains) and row counts in `Metadata`.
-//! - `NlsDomain`: input `{ Root, Locale, Directories }`; output `NlsOutput {
-//!   Checks }` mapped from `Tools::Nls::ValidateDirectories`; findings and
+//! - `NLSDomain`: input `{ Root, Locale, Directories }`; output `NLSOutput {
+//!   Checks }` mapped from `Tools::NLS::ValidateDirectories`; findings and
 //!   provenance follow the same shape as `BuildConfigDomain`.
 //! - `Fingerprint` records the root, every direct source path (descriptor,
 //!   handler registrations, webview roots, config profiles, MIME table) and
@@ -37,7 +37,7 @@
 //! - Does not wire Mountain's build or the validator registry; callers use
 //!   `Machine::Derive::<Domain>` / `Machine::Emit::<Domain>` directly.
 //! - The convenience helpers (`DeriveTauriSurface`, `EmitTauriSurface`,
-//!   `DeriveBuildConfig`, `DeriveNls`, `TauriSurface_Key`) run on
+//!   `DeriveBuildConfig`, `DeriveNLS`, `TauriSurface_Key`) run on
 //!   `Derivation::Catalog::Shared_Machine()`, so memoization and stats survive
 //!   across calls and the facts prelude keeps Rest facts fresh before keying.
 //!
@@ -334,7 +334,7 @@ impl Domain for BuildConfigDomain {
 
 /// Input of the NLS validation domain.
 #[derive(Debug, Clone)]
-pub struct NlsInput {
+pub struct NLSInput {
 	/// The Land root.
 	pub Root:PathBuf,
 
@@ -348,18 +348,18 @@ pub struct NlsInput {
 
 /// Output of the NLS validation domain.
 #[derive(Debug, Clone, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
-pub struct NlsOutput {
+pub struct NLSOutput {
 	/// Validator rows in report order.
 	pub Checks:Vec<CheckRow>,
 }
 
 /// The NLS validation derivation domain.
-pub struct NlsDomain;
+pub struct NLSDomain;
 
-impl Domain for NlsDomain {
-	type Input = NlsInput;
+impl Domain for NLSDomain {
+	type Input = NLSInput;
 
-	type Output = NlsOutput;
+	type Output = NLSOutput;
 
 	const ID:&'static str = NLS_DOMAIN_ID;
 
@@ -374,7 +374,7 @@ impl Domain for NlsDomain {
 
 		Fp.Text(&Input.Root.to_string_lossy());
 
-		AddIfExists(&mut Fp, &Input.Root.join(crate::Tools::Nls::BUNDLE_ROOT))?;
+		AddIfExists(&mut Fp, &Input.Root.join(crate::Tools::NLS::BUNDLE_ROOT))?;
 
 		if let Some(Locale) = &Input.Locale {
 			Fp.Text(&Locale.to_string_lossy());
@@ -395,13 +395,13 @@ impl Domain for NlsDomain {
 		Input:&Self::Input,
 		Context:&Context<'_>,
 	) -> Result<Self::Output, Error> {
-		let Report = crate::Tools::Nls::ValidateDirectories(
+		let Report = crate::Tools::NLS::ValidateDirectories(
 			&Input.Root,
 			Input.Locale.as_deref(),
 			&Input.Directories,
 		);
 
-		let Output = NlsOutput { Checks:CheckRow::FromReport(&Report) };
+		let Output = NLSOutput { Checks:CheckRow::FromReport(&Report) };
 
 		Record_Checks(Context, &Output.Checks);
 
@@ -423,8 +423,8 @@ impl Domain for NlsDomain {
 	) {
 		Stamp_Checks(
 			&Output.Checks,
-			"Maintain Tools Nls",
-			"cargo run -q -p Maintain -- Tools Nls",
+			"Maintain Tools NLS",
+			"cargo run -q -p Maintain -- Tools NLS",
 			Certificate,
 		);
 	}
@@ -470,7 +470,7 @@ fn Stamp_Checks(
 	Certificate.Policy = String::from("DirectiveOnly");
 
 	Certificate.Invariants = vec![Hosted::Certificate::Invariant {
-		Id:String::from("Checks"),
+		ID:String::from("Checks"),
 
 		Ok:Errors == 0,
 
@@ -602,12 +602,12 @@ pub fn DeriveBuildConfig(
 /// # Errors
 ///
 /// Returns the shared Deriver error (fingerprint, cache or domain failure).
-pub fn DeriveNls(
+pub fn DeriveNLS(
 	Root:&Path,
 	Locale:Option<PathBuf>,
 	Directories:Vec<PathBuf>,
-) -> Result<Hosted::Derivation::Outcome<NlsOutput>, Error> {
-	crate::Derivation::Catalog::Shared_Machine().Derive::<NlsDomain>(
-		&NlsInput { Root:Root.to_path_buf(), Locale, Directories },
+) -> Result<Hosted::Derivation::Outcome<NLSOutput>, Error> {
+	crate::Derivation::Catalog::Shared_Machine().Derive::<NLSDomain>(
+		&NLSInput { Root:Root.to_path_buf(), Locale, Directories },
 	)
 }

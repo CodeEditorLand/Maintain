@@ -1,4 +1,4 @@
-//! # Gate::Check::Surface::Knowledge_Dce_Services_Check: Rest's Disable policy and the derived service graph agree
+//! # Gate::Check::Surface::Knowledge_DCE_Services_Check: Rest's Disable policy and the derived service graph agree
 //!
 //! ## Contract
 //!

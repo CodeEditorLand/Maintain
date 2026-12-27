@@ -18,7 +18,7 @@
 //! - `Shared`: the machine-backed provider over the landed
 //!   `Hosted::Derivation::Machine` and the typed Maintain domains
 //!   (`crate::Derivation::FactKeys::Domain`,
-//!   `crate::Derivation::KnowledgeDce::Domain`). It resolves the root through
+//!   `crate::Derivation::KnowledgeDCE::Domain`). It resolves the root through
 //!   `Runtime::Root::Fn::Fn` and returns `None` when the root cannot be found,
 //!   so `Derivations::Run` falls back to its file readers instead of failing.
 //! - `MUST NOT` hold state or write anything (mechanism: read-only methods;
@@ -32,18 +32,18 @@
 //!   and checks the generated fact files, exactly as the file path does.
 //! - `Certificate(ID)` is generic and catalog-driven: the catalog row owns the
 //!   certificate path and regen command, so every domain that emits a
-//!   `Land.Certificate/1` artifact (FactKeys, KnowledgeDce, FeatureMatrix,
+//!   `Land.Certificate/1` artifact (FactKeys, KnowledgeDCE, FeatureMatrix,
 //!   TauriSurface, ContributionGraph, …) is checked the same way: derive
 //!   through the registered domain, compare the committed certificate with the
 //!   fresh engine certificate, run `Hosted::Certificate::Verify`/`Fresh`, and
 //!   compare every rendered artifact with disk through the catalog's own
 //!   `Check`. There is no per-domain certificate shape or hardcoded path.
-//! - `Profile_Matrix` takes the Plan from the typed KnowledgeDce output and
+//! - `Profile_Matrix` takes the Plan from the typed KnowledgeDCE output and
 //!   reads the generated descriptor/pairings/manifest files for the matrix
 //!   parity; a typed profile/feature-matrix domain can replace that read later
 //!   without changing this trait.
 //! - The typed reports mirror the file-level diagnostics; they do not replace
-//!   the independent re-derivation in `Knowledge_Dce_Parity` or the consumer
+//!   the independent re-derivation in `Knowledge_DCE_Parity` or the consumer
 //!   checks in `Fact_Derived_Keys`.
 
 use std::path::{Path, PathBuf};
@@ -130,7 +130,7 @@ pub trait Provider {
 }
 
 /// The shared-Deriver-backed provider. One `Machine` per provider so the
-/// KnowledgeDce derivation is computed once and served from the machine's
+/// KnowledgeDCE derivation is computed once and served from the machine's
 /// memory cache when both the certificate and matrix checks ask for it.
 struct Shared_Provider {
 	Root:PathBuf,
@@ -660,8 +660,8 @@ impl Provider for Shared_Provider {
 
 		let Outcome = self
 			.Machine
-			.Derive::<crate::Derivation::KnowledgeDce::Domain>(
-				&crate::Derivation::KnowledgeDce::Input::New(self.Root.clone()),
+			.Derive::<crate::Derivation::KnowledgeDCE::Domain>(
+				&crate::Derivation::KnowledgeDCE::Input::New(self.Root.clone()),
 			)
 			.map_err(|Error| Error.to_string())?;
 

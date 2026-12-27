@@ -71,7 +71,7 @@ pub mod Verb {
 /// Resolve the requested ids against the catalog, preserving catalog order.
 fn Select(Only:&[String]) -> Result<Vec<&'static str>, String> {
 	if Only.is_empty() {
-		return Ok(crate::Derivation::Catalog::Ids());
+		return Ok(crate::Derivation::Catalog::IDs());
 	}
 
 	let mut Wanted:Vec<&str> = Vec::new();
@@ -80,7 +80,7 @@ fn Select(Only:&[String]) -> Result<Vec<&'static str>, String> {
 		if crate::Derivation::Catalog::Find(ID).is_none() {
 			return Err(format!(
 				"unknown derivation id `{ID}`; registered: {}",
-				crate::Derivation::Catalog::Ids().join(", ")
+				crate::Derivation::Catalog::IDs().join(", ")
 			));
 		}
 
@@ -89,7 +89,7 @@ fn Select(Only:&[String]) -> Result<Vec<&'static str>, String> {
 		}
 	}
 
-	Ok(crate::Derivation::Catalog::Ids()
+	Ok(crate::Derivation::Catalog::IDs()
 		.into_iter()
 		.filter(|Each| Wanted.contains(Each))
 		.collect())
@@ -102,7 +102,7 @@ pub fn Fn(Operation:Option<Verb::Enum>) -> Type<()> {
 			for Entry in crate::Derivation::Catalog::All() {
 				println!(
 					"{}\t{}\t{}",
-					Entry.Id, Entry.Version, Entry.Description
+					Entry.ID, Entry.Version, Entry.Description
 				);
 			}
 

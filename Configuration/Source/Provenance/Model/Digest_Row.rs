@@ -4,7 +4,7 @@
 //!
 //! - `Struct` is a type alias of `Hosted::Certificate::DigestRow`; the
 //!   provenance manifest and every canonical `Land.Certificate/1` certificate
-//!   share one digest-row shape (`Path`, `Kind`, `Sha256`, `Bytes`, `Policy`).
+//!   share one digest-row shape (`Path`, `Kind`, `SHA256`, `Bytes`, `Policy`).
 //!
 //! ## Limits
 //!

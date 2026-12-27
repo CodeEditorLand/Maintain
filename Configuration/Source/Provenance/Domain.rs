@@ -94,7 +94,7 @@ impl Domain_Trait for Domain {
 		}
 
 		Certificate.Invariants = vec![Hosted::Certificate::Invariant {
-			Id:String::from("Entries"),
+			ID:String::from("Entries"),
 
 			Ok:!Output.Generators.is_empty() || !Output.Artifacts.is_empty(),
 

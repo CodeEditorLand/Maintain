@@ -255,7 +255,7 @@ fn TestBuildContract_Rejects_Drifted_Scratch_Tree() {
 		TestBuild::Upstream_Build_Relative,
 		TestBuild::Upstream_Oracle_Relative,
 		TestBuild::Mountain_Run_Relative,
-		TestBuild::Mountain_Ipc_Test_Relative,
+		TestBuild::Mountain_IPC_Test_Relative,
 		TestBuild::Rest_Program_Relative,
 		TestBuild::Rest_Program_Source_Relative,
 		TestBuild::Mountain_Program_Relative,
@@ -352,7 +352,7 @@ fn TestBuildContract_Rejects_Drifted_Scratch_Tree() {
 			.Certificate
 			.Invariants
 			.iter()
-			.find(|Each| Each.Id == "HarnessAssetsComplete")
+			.find(|Each| Each.ID == "HarnessAssetsComplete")
 			.is_some_and(|Each| !Each.Ok),
 		"HarnessAssetsComplete must fail"
 	);
@@ -497,7 +497,7 @@ fn TestBuildContract_Rejects_Drifted_Scratch_Tree() {
 			.Certificate
 			.Invariants
 			.iter()
-			.find(|Each| Each.Id == "DefaultsAligned")
+			.find(|Each| Each.ID == "DefaultsAligned")
 			.is_some_and(|Each| !Each.Ok),
 		"DefaultsAligned must fail"
 	);
@@ -544,7 +544,7 @@ fn TestBuildContract_Rejects_Drifted_Scratch_Tree() {
 			.Certificate
 			.Invariants
 			.iter()
-			.find(|Each| Each.Id == "TestProgramsDefaultOff")
+			.find(|Each| Each.ID == "TestProgramsDefaultOff")
 			.is_some_and(|Each| !Each.Ok),
 		"TestProgramsDefaultOff must fail"
 	);

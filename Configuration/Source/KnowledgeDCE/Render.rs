@@ -1,4 +1,4 @@
-//! # KnowledgeDce::Render: the generated static route-dispatch helper
+//! # KnowledgeDCE::Render: the generated static route-dispatch helper
 //!
 //! ## Contract
 //!

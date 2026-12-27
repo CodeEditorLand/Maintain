@@ -484,10 +484,10 @@ pub struct ProfileProjection {
 	pub Csp:Vec<(String, String)>,
 
 	/// Rendered capability document (`Profiles/<profile>.json`).
-	pub CapabilityJson:String,
+	pub CapabilityJSON:String,
 
 	/// Rendered app permission TOML (`permissions/profiles/<profile>.toml`).
-	pub PermissionToml:String,
+	pub PermissionTOML:String,
 }
 
 /// One deduplicated profile security surface: the parts of a projection that
@@ -814,7 +814,7 @@ pub fn RenderArtifacts(Root:&std::path::Path) -> Result<Artifacts, String> {
 
 	let mut Files:Vec<(String, String)> = Vec::new();
 
-	Files.push((PERMISSIONS.to_string(), RenderPermissionsToml(&Commands)));
+	Files.push((PERMISSIONS.to_string(), RenderPermissionsTOML(&Commands)));
 
 	let mut Capabilities:std::collections::BTreeMap<String, Capability> =
 		std::collections::BTreeMap::new();
@@ -822,9 +822,9 @@ pub fn RenderArtifacts(Root:&std::path::Path) -> Result<Artifacts, String> {
 	for (Name, Policy) in &Descriptor.Capabilities {
 		let Capability = BuildCapability(Name, Policy, &Required);
 
-		let Json = RenderCapabilityJson(&Capability)?;
+		let JSON = RenderCapabilityJSON(&Capability)?;
 
-		Files.push((format!("{CAPABILITIES_DIR}/{Name}.json"), Json));
+		Files.push((format!("{CAPABILITIES_DIR}/{Name}.json"), JSON));
 
 		Capabilities.insert(Name.clone(), Capability);
 	}
@@ -863,12 +863,12 @@ pub fn RenderArtifacts(Root:&std::path::Path) -> Result<Artifacts, String> {
 	for Projection in &Profiles {
 		Files.push((
 			format!("{PROFILE_CAPABILITIES_DIR}/{}.json", Projection.Profile),
-			Projection.CapabilityJson.clone(),
+			Projection.CapabilityJSON.clone(),
 		));
 
 		Files.push((
 			format!("{PROFILE_PERMISSIONS_DIR}/{}.toml", Projection.Profile),
-			Projection.PermissionToml.clone(),
+			Projection.PermissionTOML.clone(),
 		));
 	}
 
@@ -904,7 +904,7 @@ pub fn RenderArtifacts(Root:&std::path::Path) -> Result<Artifacts, String> {
 }
 
 /// Read and parse one JSON file.
-fn ReadJson(Path:&std::path::Path) -> Result<serde_json::Value, String> {
+fn ReadJSON(Path:&std::path::Path) -> Result<serde_json::Value, String> {
 	let Text = std::fs::read_to_string(Path)
 		.map_err(|Cause| format!("{}: {Cause}", Path.display()))?;
 
@@ -913,7 +913,7 @@ fn ReadJson(Path:&std::path::Path) -> Result<serde_json::Value, String> {
 }
 
 /// Render one capability as tab-indented JSON with a trailing newline.
-fn RenderCapabilityJson(Capability:&Capability) -> Result<String, String> {
+fn RenderCapabilityJSON(Capability:&Capability) -> Result<String, String> {
 	use serde::Serialize;
 
 	let mut Buffer:Vec<u8> = Vec::new();
@@ -977,7 +977,7 @@ fn RustString(Value:&str) -> String {
 }
 
 /// Render the generated app-permission TOML from the registered commands.
-pub fn RenderPermissionsToml(Commands:&[RegisteredCommand]) -> String {
+pub fn RenderPermissionsTOML(Commands:&[RegisteredCommand]) -> String {
 	let WireNames = Commands
 		.iter()
 		.map(|Each| Each.Wire.clone())
@@ -1040,7 +1040,7 @@ pub fn RenderPermissionsToml(Commands:&[RegisteredCommand]) -> String {
 /// # Errors
 ///
 /// Returns the TOML parser message when the text is not valid TOML.
-pub fn ParsePermissionsToml(Text:&str) -> Result<ParsedPermissions, String> {
+pub fn ParsePermissionsTOML(Text:&str) -> Result<ParsedPermissions, String> {
 	let Value:toml::Value =
 		toml::from_str(Text).map_err(|Cause| Cause.to_string())?;
 
@@ -1213,12 +1213,12 @@ pub fn LoadPermissionCatalog(Root:&std::path::Path) -> PermissionCatalog {
 	// Tauri discovers app permissions with the recursive `permissions/**/*`
 	// pattern, so the catalog must include the per-profile files under
 	// `permissions/profiles/` too (in deterministic path order).
-	for Path in PermissionTomlFiles(&PermissionsRoot) {
+	for Path in PermissionTOMLFiles(&PermissionsRoot) {
 		let Ok(Text) = std::fs::read_to_string(&Path) else {
 			continue;
 		};
 
-		let Ok(Parsed) = ParsePermissionsToml(&Text) else {
+		let Ok(Parsed) = ParsePermissionsTOML(&Text) else {
 			continue;
 		};
 
@@ -1236,7 +1236,7 @@ pub fn LoadPermissionCatalog(Root:&std::path::Path) -> PermissionCatalog {
 
 /// Every `.toml` file below `Directory`, sorted by path, matching Tauri's
 /// recursive `permissions/**/*` app-permission discovery.
-fn PermissionTomlFiles(Directory:&std::path::Path) -> Vec<std::path::PathBuf> {
+fn PermissionTOMLFiles(Directory:&std::path::Path) -> Vec<std::path::PathBuf> {
 	fn Visit(At:&std::path::Path, Out:&mut Vec<std::path::PathBuf>) {
 		let Ok(Entries) = std::fs::read_dir(At) else {
 			return;
@@ -1410,11 +1410,11 @@ pub fn ScanWebviewSource(
 	File:&str,
 	Add:&mut dyn FnMut(String, String),
 ) -> Result<(), String> {
-	let ApiImport =
+	let APIImport =
 		regex::Regex::new(r#"["']@tauri-apps/api/([a-z0-9-]+)["']"#)
 			.expect("api import regex is valid");
 
-	for Capture in ApiImport.captures_iter(Source) {
+	for Capture in APIImport.captures_iter(Source) {
 		let Module = &Capture[1];
 
 		match Module {
@@ -2045,7 +2045,7 @@ pub fn ValidateRepository(Root:&std::path::Path) -> Validation {
 
 	let Parsed = match &PermissionsText {
 		Some(Text) => {
-			match ParsePermissionsToml(Text) {
+			match ParsePermissionsTOML(Text) {
 				Ok(Parsed) => Some(Parsed),
 
 				Err(Cause) => {
@@ -2482,7 +2482,7 @@ pub fn ValidateRepository(Root:&std::path::Path) -> Validation {
 			}
 		}
 
-		match ParsePermissionsToml(&Projection.PermissionToml) {
+		match ParsePermissionsTOML(&Projection.PermissionTOML) {
 			Ok(Parsed) => {
 				if Parsed.Identifiers
 					!= vec![Projection.PermissionIdentifier.clone()]
@@ -2514,7 +2514,7 @@ pub fn ValidateRepository(Root:&std::path::Path) -> Validation {
 		}
 
 		match serde_json::from_str::<serde_json::Value>(
-			&Projection.CapabilityJson,
+			&Projection.CapabilityJSON,
 		) {
 			Ok(Value) => {
 				let Identifier = Value
@@ -2701,7 +2701,7 @@ pub fn ValidateRepository(Root:&std::path::Path) -> Validation {
 		let FactPath = Root.join(TAURI_CONFIG_FACT);
 
 		if FactPath.exists() {
-			match ReadJson(&FactPath) {
+			match ReadJSON(&FactPath) {
 				Ok(Fact) => {
 					if let Some(Rows) = Fact.as_array() {
 						let mut ByKey:std::collections::BTreeMap<
@@ -3341,7 +3341,7 @@ pub fn ProfilePermissionIdentifier(Profile:&str) -> String {
 /// The file defines only `[[permission]]` (no `[default]` aggregate, which
 /// remains owned by `permissions/default.toml`), so the grant is inert until
 /// the profile capability references `allow-mountain-commands-<profile>`.
-pub fn RenderProfilePermissionsToml(
+pub fn RenderProfilePermissionsTOML(
 	Profile:&str,
 	AllowedCommands:&[String],
 ) -> String {
@@ -3654,10 +3654,10 @@ pub fn ProjectProfiles(
 
 		let Capability = BuildProfileCapability(Profile, Policy, &RequiredSet);
 
-		let CapabilityJson = RenderCapabilityJson(&Capability)?;
+		let CapabilityJSON = RenderCapabilityJSON(&Capability)?;
 
-		let PermissionToml =
-			RenderProfilePermissionsToml(Profile, &AllowedCommands);
+		let PermissionTOML =
+			RenderProfilePermissionsTOML(Profile, &AllowedCommands);
 
 		Projections.push(ProfileProjection {
 			Profile:Profile.clone(),
@@ -3668,8 +3668,8 @@ pub fn ProjectProfiles(
 			Permissions:Capability.Permissions.clone(),
 			AllowedCommands,
 			Csp,
-			CapabilityJson,
-			PermissionToml,
+			CapabilityJSON,
+			PermissionTOML,
 		});
 	}
 
@@ -3720,7 +3720,7 @@ pub struct ManifestArtifact {
 	pub Path:String,
 
 	/// Lower-case hex SHA-256 of the rendered bytes.
-	pub Sha256:String,
+	pub SHA256:String,
 
 	/// Rendered byte length.
 	pub Bytes:usize,
@@ -3835,7 +3835,7 @@ pub fn ManifestFrom(
 			ManifestArtifact {
 				Path:Path.clone(),
 
-				Sha256:Hosted::Digest::Bytes::Fn(Text.as_bytes()),
+				SHA256:Hosted::Digest::Bytes::Fn(Text.as_bytes()),
 
 				Bytes:Text.len(),
 			}
@@ -3907,7 +3907,7 @@ pub fn ManifestFrom(
 /// # Errors
 ///
 /// Returns a source error from [`Manifest`] or a serialisation error.
-pub fn ManifestJson(Root:&std::path::Path) -> Result<String, String> {
+pub fn ManifestJSON(Root:&std::path::Path) -> Result<String, String> {
 	let Manifest = Manifest(Root)?;
 
 	let mut Text = serde_json::to_string_pretty(&Manifest)
@@ -4042,7 +4042,7 @@ pub fn Input_Rows(
 				Rows.push(Hosted::Certificate::DigestRow {
 					Path:Relative,
 					Kind:String::from("Directory"),
-					Sha256:Sha,
+					SHA256:Sha,
 					Bytes,
 					Policy:String::new(),
 				});

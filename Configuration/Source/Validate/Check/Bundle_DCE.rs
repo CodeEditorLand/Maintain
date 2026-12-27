@@ -1,4 +1,4 @@
-//! # Validate::Check::Bundle_Dce: post-build bundle budget and DCE marker check
+//! # Validate::Check::Bundle_DCE: post-build bundle budget and DCE marker check
 //!
 //! ## Contract
 //!

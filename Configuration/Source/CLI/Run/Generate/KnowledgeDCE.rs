@@ -1,9 +1,9 @@
-//! # CLI::Run::Generate::KnowledgeDce: generate, check or query the DCE plan.
+//! # CLI::Run::Generate::KnowledgeDCE: generate, check or query the DCE plan.
 //!
 //! ## Contract
 //!
 //! - `Fn(<Root>, <Check>, <JSON>, <Profile>, <Variant>, <NoServices>, <Out>) ->
-//!   Type<()>`: the `KnowledgeDce` verb:
+//!   Type<()>`: the `KnowledgeDCE` verb:
 //!   - default: regenerate the artifacts if changed;
 //!   - `--Check`: verify freshness without writing anything;
 //!   - `--JSON`: print the machine-readable report;
@@ -55,26 +55,26 @@ pub fn Fn(
 		},
 	}
 
-	let Options = crate::KnowledgeDce::Run::Options {
+	let Options = crate::KnowledgeDCE::Run::Options {
 		Write:!Check,
 		Services:!NoServices,
 	};
 
-	let Result = crate::KnowledgeDce::Run::Fn(&Root, &Options)
+	let Result = crate::KnowledgeDCE::Run::Fn(&Root, &Options)
 		.map_err(crate::Runtime::Error::Enum::Refused)?;
 
 	let Freshness = match Check {
-		true => crate::KnowledgeDce::Check::Fn(&Root, &Result),
+		true => crate::KnowledgeDCE::Check::Fn(&Root, &Result),
 
 		false => {
-			crate::KnowledgeDce::Check::Freshness {
+			crate::KnowledgeDCE::Check::Freshness {
 				Fresh:true,
 				Problems:Vec::new(),
 			}
 		},
 	};
 
-	let Failed:Vec<&crate::KnowledgeDce::Validate::Invariant> =
+	let Failed:Vec<&crate::KnowledgeDCE::Validate::Invariant> =
 		Result.Invariants.iter().filter(|Each| !Each.Ok).collect();
 
 	let Passed = Failed.is_empty() && Freshness.Fresh;
@@ -120,7 +120,7 @@ pub fn Fn(
 
 		match Decision {
 			Some(Decision) => {
-				print!("{}", crate::KnowledgeDce::JSON::Pretty(&Decision));
+				print!("{}", crate::KnowledgeDCE::JSON::Pretty(&Decision));
 			},
 
 			None => {
@@ -142,9 +142,9 @@ pub fn Fn(
 
 	if JSON {
 		let Report =
-			crate::KnowledgeDce::Report::Fn(&Result, &Freshness, Check);
+			crate::KnowledgeDCE::Report::Fn(&Result, &Freshness, Check);
 
-		print!("{}", crate::KnowledgeDce::JSON::Pretty(&Report));
+		print!("{}", crate::KnowledgeDCE::JSON::Pretty(&Report));
 	} else {
 		println!(
 			"knowledge-dce {} ({})",

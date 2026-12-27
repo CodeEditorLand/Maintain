@@ -4,7 +4,7 @@
 //!
 //! - `Input { Root }`: the repository root holding the parsed protocol fact and
 //!   the authored language-feature route source.
-//! - `Output { Keys, Certificate, Scm, Language }`: the typed in-memory
+//! - `Output { Keys, Certificate, SCM, Language }`: the typed in-memory
 //!   artifacts from `Derive::FactKeys::Compute::Fn`, with the same text and
 //!   counts (byte parity).
 //! - `Fingerprint` hashes exactly the two input files; `Artifacts` maps `Keys`
@@ -48,7 +48,7 @@ pub struct Output {
 
 	pub Certificate:String,
 
-	pub Scm:Vec<String>,
+	pub SCM:Vec<String>,
 
 	pub Language:Vec<String>,
 }
@@ -61,7 +61,7 @@ impl DerivationDomain for Domain {
 
 	type Output = Output;
 
-	const ID:&'static str = crate::Derive::FactKeys::Constants::Domain_Id;
+	const ID:&'static str = crate::Derive::FactKeys::Constants::Domain_ID;
 
 	const VERSION:&'static str = crate::Derive::FactKeys::Constants::Version;
 
@@ -100,7 +100,7 @@ impl DerivationDomain for Domain {
 		Ok(Output {
 			Keys:Artifacts.Keys,
 			Certificate:Artifacts.Certificate,
-			Scm:Artifacts.Scm,
+			SCM:Artifacts.SCM,
 			Language:Artifacts.Language,
 		})
 	}

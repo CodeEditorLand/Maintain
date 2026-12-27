@@ -157,14 +157,14 @@ fn Domain_Derives_Typed_Command_Wire_Tables_And_Certificate() {
 
 	assert_eq!(Configuration.Wire, "configuration:update");
 
-	let Scm =
-		Row(Domain, "ScmGetSourceControls").expect("ScmGetSourceControls row");
+	let SCM =
+		Row(Domain, "SCMGetSourceControls").expect("SCMGetSourceControls row");
 
-	assert_eq!(Scm.Channel, "SCMGetSourceControls");
+	assert_eq!(SCM.Channel, "SCMGetSourceControls");
 
-	assert_eq!(Scm.Wire, "scm:getSourceControls");
+	assert_eq!(SCM.Wire, "scm:getSourceControls");
 
-	assert!(!Scm.Has_Fields);
+	assert!(!SCM.Has_Fields);
 
 	let Workspaces =
 		Row(Domain, "WorkspacesAddFolder").expect("WorkspacesAddFolder row");
@@ -304,7 +304,7 @@ fn Render_Is_Deterministic_And_Validates_Wires() {
 		"impl crate::IPC::ReactorCommands::Command::Enum {",
 		"impl crate::IPC::ReactorDomainCommands::Command::Enum {",
 		"Self::ReadFile { .. } => FileCommand::ReadFile.As_Str(),",
-		"Self::ScmGetSourceControls => DomainCommand::ScmGetSourceControls.As_Str(),",
+		"Self::SCMGetSourceControls => DomainCommand::SCMGetSourceControls.As_Str(),",
 		"Self::StorageGet { .. } => DomainCommand::StorageGet.As_Str(),",
 	] {
 		assert!(

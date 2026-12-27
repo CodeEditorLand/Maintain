@@ -1,7 +1,7 @@
 //! # Build::Resolution::Host::Resolve: Resolve the host adapter, `frontendDist` and resource map for `Environment`.
 //!
 //! The host adapter and embedded-scheme flag come from the typed
-//! `KnowledgeDce::Decide::ResolveHostOf` machine (`Host_And_Embedded`): the
+//! `KnowledgeDCE::Decide::ResolveHostOf` machine (`Host_And_Embedded`): the
 //! build and the DCE plan read one derivation instead of two copies of the
 //! `Product` / `LandPreset` / `TierSchemeAssets` rule.
 
@@ -94,7 +94,7 @@ pub fn Fn(
 }
 
 /// The host adapter and embedded-scheme flag for one environment, derived by
-/// the typed `KnowledgeDce::Decide::ResolveHostOf` machine.
+/// the typed `KnowledgeDCE::Decide::ResolveHostOf` machine.
 ///
 /// Only the keys the adapter reads travel into the machine: `Product`,
 /// `LandPreset` and `TierSchemeAssets`. A plain cargo build without them gets
@@ -113,7 +113,7 @@ pub fn Host_And_Embedded(
 		let _ = Env.insert(String::from("Product"), Value.clone());
 	}
 
-	let Descriptor = crate::KnowledgeDce::Values::Descriptor {
+	let Descriptor = crate::KnowledgeDCE::Values::Descriptor {
 		Name:String::new(),
 
 		Base:String::new(),
@@ -165,7 +165,7 @@ pub fn Host_And_Embedded(
 			.unwrap_or_else(|| String::from("Embedded")),
 	);
 
-	crate::KnowledgeDce::Decide::ResolveHostOf(&Descriptor, &Env, &Tiers)
+	crate::KnowledgeDCE::Decide::ResolveHostOf(&Descriptor, &Env, &Tiers)
 }
 
 /// The host adapter and embedded-scheme flag for the current process

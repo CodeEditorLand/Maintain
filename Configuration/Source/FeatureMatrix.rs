@@ -27,10 +27,10 @@
 //! - Reads authored/generated sources only; never writes outside
 //!   `Derive::Artifacts` (the engine writes them).
 //! - Does not replace `Gate::Profile_Matrix_Check` (buildability) or
-//!   `KnowledgeDce` (tier/define/dispatch decisions); it consumes their sources
+//!   `KnowledgeDCE` (tier/define/dispatch decisions); it consumes their sources
 //!   and adds the feature x capability x knowledge cross-join.
 //! - Per-profile knowledge slices use the reachable sides rule mirrored from
-//!   `KnowledgeDce::Decide::ReachableSidesOf` (browser when the workbench is
+//!   `KnowledgeDCE::Decide::ReachableSidesOf` (browser when the workbench is
 //!   not `None`; node for a node extension host, a node shell or a
 //!   server/remote workbench).
 

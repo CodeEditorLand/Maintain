@@ -33,7 +33,7 @@ pub(crate) fn Fn(
 
 	Icons:Option<&crate::Icon::Set::Struct>,
 ) -> Result<String, String> {
-	let Cwd = std::env::current_dir().map_err(|Cause| {
+	let CWD = std::env::current_dir().map_err(|Cause| {
 		format!("TauriConfigOverride: no working directory: {Cause}")
 	})?;
 
@@ -50,7 +50,7 @@ pub(crate) fn Fn(
 		);
 
 	let Resolved =
-		crate::Codegen::Product::Environment::WithProduction::Fn(&Cwd, Release)
+		crate::Codegen::Product::Environment::WithProduction::Fn(&CWD, Release)
 			.map_err(|Cause| {
 				format!("TauriConfigOverride: product environment: {Cause}")
 			})?;
@@ -91,7 +91,7 @@ pub(crate) fn Fn(
 	let _ = Merged.insert(String::from("LandPreset"), LandPreset);
 
 	let BinaryName = Compositional::Environment::Manifest::Binary_Name::Fn(
-		&Cwd.join("Element/Mountain/Cargo.toml"),
+		&CWD.join("Element/Mountain/Cargo.toml"),
 	)
 	.unwrap_or_else(|| String::from("Mountain"));
 
@@ -111,7 +111,7 @@ pub(crate) fn Fn(
 		"bundle": { "resources": serde_json::Value::Object(Resources) },
 	});
 
-	Apply_Profile_Capability(&Cwd, Environment, &mut Config)?;
+	Apply_Profile_Capability(&CWD, Environment, &mut Config)?;
 
 	Blank_Before_Build(&mut Config);
 
@@ -136,7 +136,7 @@ pub(crate) fn Fn(
 /// name or a projection failure refuses the build rather than silently
 /// falling back to the aggregate grant.
 fn Apply_Profile_Capability(
-	Cwd:&std::path::Path,
+	CWD:&std::path::Path,
 	Environment:&HashMap<String, String>,
 	Config:&mut serde_json::Value,
 ) -> Result<(), String> {
@@ -166,11 +166,11 @@ fn Apply_Profile_Capability(
 		})?;
 
 	let Projection =
-		crate::Tools::TauriSurface::ProfileProjectionFor(Cwd, &Profile)
+		crate::Tools::TauriSurface::ProfileProjectionFor(CWD, &Profile)
 			.map_err(|Cause| format!("TauriConfigOverride: {Cause}"))?;
 
 	let mut Capability:serde_json::Value =
-		serde_json::from_str(&Projection.CapabilityJson).map_err(|Cause| {
+		serde_json::from_str(&Projection.CapabilityJSON).map_err(|Cause| {
 			format!("TauriConfigOverride: profile capability: {Cause}")
 		})?;
 

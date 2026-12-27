@@ -1,4 +1,4 @@
-//! # KnowledgeDce::Graph: join the ingested values into one knowledge graph
+//! # KnowledgeDCE::Graph: join the ingested values into one knowledge graph
 //!
 //! ## Contract
 //!
@@ -241,7 +241,7 @@ impl Graph {
 /// Join the ingested values into the graph.
 ///
 /// Module-level entry for consumers that path through
-/// `crate::KnowledgeDce::Graph::Build` rather than the `Graph` type.
+/// `crate::KnowledgeDCE::Graph::Build` rather than the `Graph` type.
 pub fn Build(Values:&Values) -> Graph { Graph::From_Values(Values) }
 
 /// The graph's overlay view of one `Overlay` value (kept for symmetry with

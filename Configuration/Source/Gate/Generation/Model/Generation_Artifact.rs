@@ -4,7 +4,7 @@
 //!
 //! - `Struct`: One declared generated-artifact family that is not discovered
 //!   from the Codegen/Mountain/Water/Exchange generator scans (for example
-//!   `Maintain.Derive.FactKeys`, `Maintain.KnowledgeDce`, `Maintain.Template`,
+//!   `Maintain.Derive.FactKeys`, `Maintain.KnowledgeDCE`, `Maintain.Template`,
 //!   `Maintain.Tools.TauriSurface`, `Rest.Fact.TauriConfig`).
 //! - `MUST` carry the same provenance columns as a generator row: `Version`,
 //!   `Schema`, `Certificate`, `Regen` and `Policy`.

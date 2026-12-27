@@ -13,7 +13,7 @@
 //!   upstream entry scripts (`Element/Rest/Test/Upstream/{Run.mjs,Build.ps1,
 //!   ElectronOracle.mjs}`) and the Mountain-owned test entry scripts
 //!   (`Element/Mountain/Test/Run.ps1`,
-//!   `Element/Mountain/Test/App/TauriIpcTransport.test.mjs`). The shared
+//!   `Element/Mountain/Test/App/TauriIPCTransport.test.mjs`). The shared
 //!   runtime harness under `Script/Test/{run.mjs,lib,lanes,test}` is the one
 //!   delegated implementation, not a second owner entry. It also fingerprints
 //!   the element-local test program declarations
@@ -165,8 +165,8 @@ pub const Upstream_Oracle_Relative:&str =
 pub const Mountain_Run_Relative:&str = "Element/Mountain/Test/Run.ps1";
 
 /// Mountain-owned opt-in runtime IPC transport test.
-pub const Mountain_Ipc_Test_Relative:&str =
-	"Element/Mountain/Test/App/TauriIpcTransport.test.mjs";
+pub const Mountain_IPC_Test_Relative:&str =
+	"Element/Mountain/Test/App/TauriIPCTransport.test.mjs";
 
 /// Rest-owned element-local test program declaration.
 pub const Rest_Program_Relative:&str =
@@ -215,7 +215,7 @@ pub const Inputs:&[&str] = &[
 	Upstream_Build_Relative,
 	Upstream_Oracle_Relative,
 	Mountain_Run_Relative,
-	Mountain_Ipc_Test_Relative,
+	Mountain_IPC_Test_Relative,
 	Rest_Program_Relative,
 	Rest_Program_Source_Relative,
 	Mountain_Program_Relative,
@@ -263,8 +263,8 @@ pub const TEST_SCRIPTS:&[(&str, &str)] = &[
 	("Test:Mountain", "pwsh -NoProfile -File Element/Mountain/Test/Run.ps1"),
 	("Test:Mountain:App", "node Element/Mountain/Test/App/FunctionalSmoke.mjs"),
 	(
-		"Test:Mountain:Ipc",
-		"node --test Element/Mountain/Test/App/TauriIpcTransport.test.mjs",
+		"Test:Mountain:IPC",
+		"node --test Element/Mountain/Test/App/TauriIPCTransport.test.mjs",
 	),
 	(
 		"Test:Oracle:Electron",
@@ -567,7 +567,7 @@ fn Check_Harness(
 
 /// Validate root `package.json` test pins, scripts and lifecycle isolation.
 fn Check_Package(Source:&str, Problems:&mut Vec<String>) -> (usize, usize) {
-	let Json:serde_json::Value = match serde_json::from_str(Source) {
+	let JSON:serde_json::Value = match serde_json::from_str(Source) {
 		Ok(Value) => Value,
 
 		Err(Why) => {
@@ -581,11 +581,11 @@ fn Check_Package(Source:&str, Problems:&mut Vec<String>) -> (usize, usize) {
 	};
 
 	let Dev =
-		Json.get("devDependencies").and_then(serde_json::Value::as_object);
+		JSON.get("devDependencies").and_then(serde_json::Value::as_object);
 
-	let Deps = Json.get("dependencies").and_then(serde_json::Value::as_object);
+	let Deps = JSON.get("dependencies").and_then(serde_json::Value::as_object);
 
-	let Scripts = Json.get("scripts").and_then(serde_json::Value::as_object);
+	let Scripts = JSON.get("scripts").and_then(serde_json::Value::as_object);
 
 	let mut Pinned = 0usize;
 
@@ -670,7 +670,7 @@ fn Check_Applicability(
 
 	Problems:&mut Vec<String>,
 ) -> (usize, usize) {
-	let Json:serde_json::Value = match serde_json::from_str(Source) {
+	let JSON:serde_json::Value = match serde_json::from_str(Source) {
 		Ok(Value) => Value,
 
 		Err(Why) => {
@@ -682,7 +682,7 @@ fn Check_Applicability(
 		},
 	};
 
-	match Json.get("schema").and_then(serde_json::Value::as_str) {
+	match JSON.get("schema").and_then(serde_json::Value::as_str) {
 		Some(Schema) if Schema == Applicability_Schema => {},
 
 		Some(Other) => {
@@ -700,7 +700,7 @@ fn Check_Applicability(
 	}
 
 	for Field in ["profile", "description"] {
-		if Json
+		if JSON
 			.get(Field)
 			.and_then(serde_json::Value::as_str)
 			.map(str::trim)
@@ -713,7 +713,7 @@ fn Check_Applicability(
 		}
 	}
 
-	match Json.get("generatedFrom").and_then(serde_json::Value::as_array) {
+	match JSON.get("generatedFrom").and_then(serde_json::Value::as_array) {
 		Some(Items)
 			if !Items.is_empty()
 				&& Items.iter().all(|Each| {
@@ -728,7 +728,7 @@ fn Check_Applicability(
 		},
 	}
 
-	let Rules = match Json.get("rules").and_then(serde_json::Value::as_array) {
+	let Rules = match JSON.get("rules").and_then(serde_json::Value::as_array) {
 		Some(Rules) if !Rules.is_empty() => Rules,
 
 		_ => {
@@ -740,7 +740,7 @@ fn Check_Applicability(
 		},
 	};
 
-	let mut Seen_Ids:BTreeSet<String> = BTreeSet::new();
+	let mut Seen_IDs:BTreeSet<String> = BTreeSet::new();
 
 	let mut Seen_Titles:BTreeSet<(String, String)> = BTreeSet::new();
 
@@ -753,18 +753,18 @@ fn Check_Applicability(
 			.map(str::to_string)
 			.unwrap_or_else(|| format!("rules[{Index}]"));
 
-		let Id = Rule
+		let ID = Rule
 			.get("id")
 			.and_then(serde_json::Value::as_str)
 			.unwrap_or("")
 			.trim();
 
-		if Id.is_empty() {
+		if ID.is_empty() {
 			Problems.push(format!(
 				"applicability-rule: {Label}: `id` must be a non-empty string"
 			));
-		} else if !Seen_Ids.insert(Id.to_string()) {
-			Problems.push(format!("applicability-rule: duplicate id `{Id}`"));
+		} else if !Seen_IDs.insert(ID.to_string()) {
+			Problems.push(format!("applicability-rule: duplicate id `{ID}`"));
 		}
 
 		let Module = Rule
@@ -1050,7 +1050,7 @@ fn Check_Test_Programs(Root:&Path, Problems:&mut Vec<String>) -> usize {
 		("Cocoon", Cocoon_Program_Relative),
 	];
 
-	let mut Seen_Ids:BTreeSet<String> = BTreeSet::new();
+	let mut Seen_IDs:BTreeSet<String> = BTreeSet::new();
 
 	let mut Total = 0usize;
 
@@ -1069,7 +1069,7 @@ fn Check_Test_Programs(Root:&Path, Problems:&mut Vec<String>) -> usize {
 			},
 		};
 
-		let Json:serde_json::Value = match serde_json::from_str(&Text) {
+		let JSON:serde_json::Value = match serde_json::from_str(&Text) {
 			Ok(Value) => Value,
 
 			Err(Why) => {
@@ -1081,23 +1081,23 @@ fn Check_Test_Programs(Root:&Path, Problems:&mut Vec<String>) -> usize {
 			},
 		};
 
-		if Program_String(&Json, "schema") != Test_Program_Schema {
+		if Program_String(&JSON, "schema") != Test_Program_Schema {
 			Problems.push(format!(
 				"test-program-schema: {Element} schema `{}` is not \
 				 `{Test_Program_Schema}`",
-				Program_String(&Json, "schema")
+				Program_String(&JSON, "schema")
 			));
 		}
 
-		if Program_String(&Json, "element") != Element {
+		if Program_String(&JSON, "element") != Element {
 			Problems.push(format!(
 				"test-program-element: {Element} declares element `{}`",
-				Program_String(&Json, "element")
+				Program_String(&JSON, "element")
 			));
 		}
 
 		let Programs =
-			match Json.get("programs").and_then(serde_json::Value::as_array) {
+			match JSON.get("programs").and_then(serde_json::Value::as_array) {
 				Some(Programs) if !Programs.is_empty() => Programs,
 
 				_ => {
@@ -1115,21 +1115,21 @@ fn Check_Test_Programs(Root:&Path, Problems:&mut Vec<String>) -> usize {
 		for (Index, Program) in Programs.iter().enumerate() {
 			Total += 1;
 
-			let Id = Program_String(Program, "id");
+			let ID = Program_String(Program, "id");
 
-			let Label = if Id.is_empty() {
+			let Label = if ID.is_empty() {
 				format!("{Element}.programs[{Index}]")
 			} else {
-				Id.to_string()
+				ID.to_string()
 			};
 
-			if Id.is_empty() {
+			if ID.is_empty() {
 				Problems.push(format!(
 					"test-program-id: {Label}: `id` must be a non-empty string"
 				));
-			} else if !Seen_Ids.insert(Id.to_string()) {
+			} else if !Seen_IDs.insert(ID.to_string()) {
 				Problems.push(format!(
-					"test-program-duplicate-id: `{Id}` is declared more than once"
+					"test-program-duplicate-id: `{ID}` is declared more than once"
 				));
 			}
 
@@ -1172,7 +1172,7 @@ fn Check_Test_Programs(Root:&Path, Problems:&mut Vec<String>) -> usize {
 				},
 			}
 
-			if Element == "Rest" && Id == Rest_Build_Program_ID {
+			if Element == "Rest" && ID == Rest_Build_Program_ID {
 				Rest_Build_Found = true;
 
 				if Program_String(Program, "kind") != "build" {
@@ -1428,7 +1428,7 @@ impl DerivationDomain for Domain {
 		Fp.Text(Self::VERSION);
 
 		for Row in Digest_Rows(&Input.Root) {
-			if Row.Kind == "Missing" || Row.Sha256.is_empty() {
+			if Row.Kind == "Missing" || Row.SHA256.is_empty() {
 				return Err(Error::Input(
 					Self::ID,
 					format!(
@@ -1443,7 +1443,7 @@ impl DerivationDomain for Domain {
 
 			Fp.Text(&Row.Kind);
 
-			Fp.Text(&Row.Sha256);
+			Fp.Text(&Row.SHA256);
 
 			Fp.U64(Row.Bytes);
 		}
@@ -1591,7 +1591,7 @@ pub fn Stamp(Root:&Path, Output:&Output, Certificate:&mut Certificate) {
 
 	Certificate.Invariants = vec![
 		Invariant {
-			Id:String::from("ContractConsistent"),
+			ID:String::from("ContractConsistent"),
 
 			Ok:Output.Problems.is_empty(),
 
@@ -1606,7 +1606,7 @@ pub fn Stamp(Root:&Path, Output:&Output, Certificate:&mut Certificate) {
 			),
 		},
 		Invariant {
-			Id:String::from("HarnessAssetsComplete"),
+			ID:String::from("HarnessAssetsComplete"),
 
 			Ok:Harness_Ok,
 
@@ -1618,7 +1618,7 @@ pub fn Stamp(Root:&Path, Output:&Output, Certificate:&mut Certificate) {
 			),
 		},
 		Invariant {
-			Id:String::from("TestDependenciesPinned"),
+			ID:String::from("TestDependenciesPinned"),
 
 			Ok:Dependencies_Ok,
 
@@ -1631,7 +1631,7 @@ pub fn Stamp(Root:&Path, Output:&Output, Certificate:&mut Certificate) {
 			),
 		},
 		Invariant {
-			Id:String::from("ApplicabilityOverlayValid"),
+			ID:String::from("ApplicabilityOverlayValid"),
 
 			Ok:Applicability_Ok,
 
@@ -1643,7 +1643,7 @@ pub fn Stamp(Root:&Path, Output:&Output, Certificate:&mut Certificate) {
 			),
 		},
 		Invariant {
-			Id:String::from("DefaultsAligned"),
+			ID:String::from("DefaultsAligned"),
 
 			Ok:Defaults_Ok,
 
@@ -1653,7 +1653,7 @@ pub fn Stamp(Root:&Path, Output:&Output, Certificate:&mut Certificate) {
 			),
 		},
 		Invariant {
-			Id:String::from("TestProgramsDefaultOff"),
+			ID:String::from("TestProgramsDefaultOff"),
 
 			Ok:Programs_Ok,
 

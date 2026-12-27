@@ -1,10 +1,10 @@
-//! # Derivation::KnowledgeDce: the knowledge-DCE machine as a shared typed domain
+//! # Derivation::KnowledgeDCE: the knowledge-DCE machine as a shared typed domain
 //!
 //! ## Contract
 //!
 //! - `Input::New(Root)`: the Land root the DCE machine reads plus two lazily
 //!   initialized snapshots owned by that input value: the digest map
-//!   (`KnowledgeDce::Ingest::Digests_Only`) used by `Fingerprint`, and the full
+//!   (`KnowledgeDCE::Ingest::Digests_Only`) used by `Fingerprint`, and the full
 //!   `Ingest::Ingested` (values + digests) used by `Derive`. When the opt-in
 //!   incremental cache is disabled (the default), `Fingerprint` runs the full
 //!   ingest exactly as before and `Derive` reuses that one snapshot. When it is
@@ -15,19 +15,19 @@
 //!   observe changed sources; reusing one input value reuses its snapshots and
 //!   key.
 //! - `Output`: adapter-owned typed projection of
-//!   `KnowledgeDce::Run::RunOutcome` (`Ok`, `Plan`, `Certificate`, `State`,
+//!   `KnowledgeDCE::Run::RunOutcome` (`Ok`, `Plan`, `Certificate`, `State`,
 //!   `Texts`, typed `Invariants`, `Stages`, `Services`), with `Plan` kept as
 //!   the owner's sorted-key JSON value for byte parity.
-//! - `Fingerprint` folds the exact `KnowledgeDce::Ingest::Digests` map (the
-//!   certificate's `Inputs`) through `KnowledgeDce::Contract::Fingerprint_Of`,
-//!   the same helper `KnowledgeDce::Derive::Fn` uses to stamp the canonical
+//! - `Fingerprint` folds the exact `KnowledgeDCE::Ingest::Digests` map (the
+//!   certificate's `Inputs`) through `KnowledgeDCE::Contract::Fingerprint_Of`,
+//!   the same helper `KnowledgeDCE::Derive::Fn` uses to stamp the canonical
 //!   certificate key; no absolute root enters the key.
-//! - `Derive` calls `KnowledgeDce::Run::Fn_Ingested(Root, Options { Write:
+//! - `Derive` calls `KnowledgeDCE::Run::Fn_Ingested(Root, Options { Write:
 //!   false, Services:true }, Ingested)` with the snapshot `Fingerprint` already
 //!   digested; it never writes and never ingests again. `Artifacts` maps
 //!   `Texts` to the same four output paths for `Machine::Emit`.
 //! - `Provenance` copies the canonical certificate fields rendered by
-//!   `KnowledgeDce::Derive::Fn` (`Generator`, `Stages`, `Inputs`, `Outputs`,
+//!   `KnowledgeDCE::Derive::Fn` (`Generator`, `Stages`, `Inputs`, `Outputs`,
 //!   `Invariants`, `Regen`, `Policy`, `Metadata`) onto the engine certificate,
 //!   so `Outcome.Certificate` and `Certificate.json` are one document.
 //! - `Encode`/`Decode` persist the typed output; a persistent hit returns the
@@ -41,7 +41,7 @@
 //!   snapshot: on a miss it still reads the ServiceGraph trees and the previous
 //!   `State.json` cache.
 //! - `Plan`/`Certificate`/`State` stay `serde_json::Value` until the
-//!   KnowledgeDce owner exposes typed equivalents; the adapter does not
+//!   KnowledgeDCE owner exposes typed equivalents; the adapter does not
 //!   re-shape their sorted keys.
 
 use std::{
@@ -59,13 +59,13 @@ use Hosted::Derivation::{
 };
 use serde_json::Value;
 
-/// Typed input of the KnowledgeDce derivation.
+/// Typed input of the KnowledgeDCE derivation.
 #[derive(Clone)]
 pub struct Input {
 	pub Root:PathBuf,
 
 	Snapshot:
-		Arc<OnceLock<Result<crate::KnowledgeDce::Ingest::Ingested, String>>>,
+		Arc<OnceLock<Result<crate::KnowledgeDCE::Ingest::Ingested, String>>>,
 
 	Digests:Arc<OnceLock<Result<BTreeMap<String, String>, String>>>,
 }
@@ -94,10 +94,10 @@ impl Input {
 	/// The one ingest shared by `Fingerprint` and `Derive`.
 	fn Ingested(
 		&self,
-	) -> Result<&crate::KnowledgeDce::Ingest::Ingested, Error> {
+	) -> Result<&crate::KnowledgeDCE::Ingest::Ingested, Error> {
 		let Slot = self
 			.Snapshot
-			.get_or_init(|| crate::KnowledgeDce::Ingest::Fn(&self.Root));
+			.get_or_init(|| crate::KnowledgeDCE::Ingest::Fn(&self.Root));
 
 		match Slot {
 			Ok(Ingested) => Ok(Ingested),
@@ -112,7 +112,7 @@ impl Input {
 	/// input value (only used when the incremental cache is enabled).
 	fn Digest_Map(&self) -> Result<&BTreeMap<String, String>, Error> {
 		let Slot = self.Digests.get_or_init(|| {
-			crate::KnowledgeDce::Ingest::Digests_Only(&self.Root)
+			crate::KnowledgeDCE::Ingest::Digests_Only(&self.Root)
 		});
 
 		match Slot {
@@ -146,7 +146,7 @@ impl Eq for Input {}
 /// One typed structural invariant row.
 #[derive(Debug, Clone, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
 pub struct Invariant {
-	pub Id:String,
+	pub ID:String,
 
 	pub Ok:bool,
 
@@ -185,7 +185,7 @@ pub struct Services {
 	pub Error:Option<String>,
 }
 
-/// Typed in-memory output of the KnowledgeDce derivation.
+/// Typed in-memory output of the KnowledgeDCE derivation.
 #[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
 pub struct Output {
 	pub Ok:bool,
@@ -205,7 +205,7 @@ pub struct Output {
 	pub Services:Option<Services>,
 }
 
-/// The KnowledgeDce domain registered with `Hosted::Derivation`.
+/// The KnowledgeDCE domain registered with `Hosted::Derivation`.
 pub struct Domain;
 
 impl DerivationDomain for Domain {
@@ -213,9 +213,9 @@ impl DerivationDomain for Domain {
 
 	type Output = Output;
 
-	const ID:&'static str = crate::KnowledgeDce::Contract::Domain_Id;
+	const ID:&'static str = crate::KnowledgeDCE::Contract::Domain_ID;
 
-	const VERSION:&'static str = crate::KnowledgeDce::Contract::Domain_Version;
+	const VERSION:&'static str = crate::KnowledgeDCE::Contract::Domain_Version;
 
 	fn Fingerprint(Input:&Self::Input) -> Result<Fingerprint, Error> {
 		if Hosted::Derivation::Incremental::Enabled() {
@@ -244,7 +244,7 @@ impl DerivationDomain for Domain {
 
 		let Ingested = Input.Ingested()?;
 
-		Ok(crate::KnowledgeDce::Contract::Fingerprint_Of(&Ingested.Digests))
+		Ok(crate::KnowledgeDCE::Contract::Fingerprint_Of(&Ingested.Digests))
 	}
 
 	fn Derive(
@@ -253,9 +253,9 @@ impl DerivationDomain for Domain {
 	) -> Result<Self::Output, Error> {
 		let Ingested = Input.Ingested()?;
 
-		let Outcome = crate::KnowledgeDce::Run::Fn_Ingested(
+		let Outcome = crate::KnowledgeDCE::Run::Fn_Ingested(
 			&Input.Root,
-			&crate::KnowledgeDce::Run::Options { Write:false, Services:true },
+			&crate::KnowledgeDCE::Run::Options { Write:false, Services:true },
 			Ingested,
 		)
 		.map_err(|Why| Error::Fn(Self::ID, Why))?;
@@ -268,7 +268,7 @@ impl DerivationDomain for Domain {
 			.Invariants
 			.into_iter()
 			.map(|Each| {
-				Invariant { Id:Each.Id, Ok:Each.Ok, Detail:Each.Detail }
+				Invariant { ID:Each.ID, Ok:Each.Ok, Detail:Each.Detail }
 			})
 			.collect();
 
@@ -308,7 +308,7 @@ impl DerivationDomain for Domain {
 	}
 
 	fn Artifacts(Input:&Self::Input, Output:&Self::Output) -> Vec<Artifact> {
-		let ArtifactRoot = crate::KnowledgeDce::Run::Artifact_Root(&Input.Root);
+		let ArtifactRoot = crate::KnowledgeDCE::Run::Artifact_Root(&Input.Root);
 
 		vec![
 			Artifact::New(
@@ -324,9 +324,9 @@ impl DerivationDomain for Domain {
 				Output.Texts.State.clone(),
 			),
 			Artifact::New(
-				crate::KnowledgeDce::Contract::Join(
+				crate::KnowledgeDCE::Contract::Join(
 					&Input.Root,
-					crate::KnowledgeDce::Contract::RouteDispatchGenerated,
+					crate::KnowledgeDCE::Contract::RouteDispatchGenerated,
 				),
 				Output.Texts.RouteDispatch.clone(),
 			),

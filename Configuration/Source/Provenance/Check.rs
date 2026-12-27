@@ -493,7 +493,7 @@ pub fn Fn(Root:&Path) -> Result<Vec<Finding>, String> {
 			}
 
 			if Recorded.Kind != Current.Kind
-				|| Recorded.Sha256 != Current.Sha256
+				|| Recorded.SHA256 != Current.SHA256
 			{
 				let Kind = match Current.Kind == "Missing" {
 					true => "MissingInput",
@@ -508,9 +508,9 @@ pub fn Fn(Root:&Path) -> Result<Vec<Finding>, String> {
 					format!(
 						"input `{Path}`: recorded {} {} now {} {}",
 						Recorded.Kind,
-						Show(&Recorded.Sha256),
+						Show(&Recorded.SHA256),
 						Current.Kind,
-						Show(&Current.Sha256)
+						Show(&Current.SHA256)
 					),
 					Regen,
 				));
@@ -595,7 +595,7 @@ pub fn Fn(Root:&Path) -> Result<Vec<Finding>, String> {
 					format!(
 						"output `{Path}` is missing (recorded {} {})",
 						Recorded.Kind,
-						Show(&Recorded.Sha256)
+						Show(&Recorded.SHA256)
 					),
 					Regen,
 				));
@@ -604,7 +604,7 @@ pub fn Fn(Root:&Path) -> Result<Vec<Finding>, String> {
 			}
 
 			if Recorded.Kind != Current.Kind
-				|| Recorded.Sha256 != Current.Sha256
+				|| Recorded.SHA256 != Current.SHA256
 				|| Recorded.Policy != Current.Policy
 			{
 				Findings.push(Finding(
@@ -614,9 +614,9 @@ pub fn Fn(Root:&Path) -> Result<Vec<Finding>, String> {
 					format!(
 						"output `{Path}`: recorded {} {} now {} {}",
 						Recorded.Kind,
-						Show(&Recorded.Sha256),
+						Show(&Recorded.SHA256),
 						Current.Kind,
-						Show(&Current.Sha256)
+						Show(&Current.SHA256)
 					),
 					Regen,
 				));

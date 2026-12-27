@@ -1,4 +1,4 @@
-//! # KnowledgeDce::Report: the machine-readable `--JSON` report
+//! # KnowledgeDCE::Report: the machine-readable `--JSON` report
 //!
 //! ## Contract
 //!

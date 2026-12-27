@@ -2,20 +2,20 @@
 //!
 //! ## Contract
 //!
-//! - `Entry { Id, Version, Description, Run }`: one registered domain; `Run`
+//! - `Entry { ID, Version, Description, Run }`: one registered domain; `Run`
 //!   derives it through the caller's `Machine` at a repository root and returns
 //!   its typed `Certificate` (key, predecessors and findings).
-//! - `All()`: every domain adapter wired into Maintain: FactKeys, KnowledgeDce,
+//! - `All()`: every domain adapter wired into Maintain: FactKeys, KnowledgeDCE,
 //!   ServiceGraph, FeatureMatrix, Store.Freeze.Platform, TauriSurface,
-//!   BuildConfig, Nls, Provenance, RestFacts, ContributionGraph, Conformance,
+//!   BuildConfig, NLS, Provenance, RestFacts, ContributionGraph, Conformance,
 //!   LanguageAssociations, AssetTables, DTO, ReactorDescriptors and TestBuild.
-//!   `Ids()` and `Json()` expose the canonical generator list for provenance,
+//!   `IDs()` and `JSON()` expose the canonical generator list for provenance,
 //!   generation-ledger and validator consumers.
 //! - `Entry.Ledger`: every row carries its generation-ledger projection (the
 //!   one `Artifacts[]` row in `Element/Maintain/Model/Generation.json` that
 //!   owns the domain's artifacts and provenance columns; a scanned generator
 //!   that gained a typed catalog domain projects to its existing `Generators[]`
-//!   row instead). `Ledger_Json()` renders the canonical projection;
+//!   row instead). `Ledger_JSON()` renders the canonical projection;
 //!   `Ledger_Findings(Root)` compares it with the authored ledger and reports a
 //!   missing, duplicate or drifted row per domain and field. `Gate::Derivation`
 //!   and `Maintain Validate --Only derivations` call it, so the ledger can
@@ -31,7 +31,7 @@
 //!   `Machine::Emit` (write-if-changed, atomic); `Check` derives and compares
 //!   the rendered artifacts with disk without writing. `Emit_All` / `Check_All`
 //!   run every row, `Emit_One` / `Check_One` / `Find` select by id. Domains
-//!   without artifacts (`ServiceGraph`, `BuildConfig`, `Nls`, `RestFacts`,
+//!   without artifacts (`ServiceGraph`, `BuildConfig`, `NLS`, `RestFacts`,
 //!   `ReactorDescriptors`) emit and check an empty artifact list; the
 //!   build-only `Store.Freeze.Platform` and `Maintain.TestBuildContract`
 //!   certificates are emitted on request but not expected in the repository, so
@@ -121,7 +121,7 @@ pub struct Ledger_Row {
 /// One registered derivation domain.
 #[derive(Clone, Copy)]
 pub struct Entry {
-	pub Id:&'static str,
+	pub ID:&'static str,
 
 	pub Version:&'static str,
 
@@ -153,18 +153,18 @@ pub fn Shared_Machine() -> &'static Machine {
 }
 
 /// Every registered domain id in catalog order.
-pub fn Ids() -> Vec<&'static str> { All().iter().map(|Each| Each.Id).collect() }
+pub fn IDs() -> Vec<&'static str> { All().iter().map(|Each| Each.ID).collect() }
 
 /// Machine-readable registry projection: the canonical generator list for
 /// provenance, generation-ledger and validation consumers that previously
 /// kept their own hand-maintained generator tables.
-pub fn Json() -> serde_json::Value {
+pub fn JSON() -> serde_json::Value {
 	serde_json::json!({
 		"Schema":Schema,
 		"Generators":All()
 			.iter()
 			.map(|Each| serde_json::json!({
-				"Id":Each.Id,
+				"ID":Each.ID,
 				"Version":Each.Version,
 				"Description":Each.Description,
 				"Ledger":Ledger_Value(&Each.Ledger),
@@ -202,7 +202,7 @@ pub fn Ledger_Value(Row:&Ledger_Row) -> serde_json::Value {
 /// domain in catalog order. Catalog-owned rows of
 /// `Element/Maintain/Model/Generation.json` are mirrored from this value;
 /// `Ledger_Findings` enforces the correspondence.
-pub fn Ledger_Json() -> serde_json::Value {
+pub fn Ledger_JSON() -> serde_json::Value {
 	serde_json::json!({
 		"Schema":Schema,
 		"Artifacts":All()
@@ -212,11 +212,11 @@ pub fn Ledger_Json() -> serde_json::Value {
 	})
 }
 
-fn Json_String(Value:&serde_json::Value, Key:&str) -> String {
+fn JSON_String(Value:&serde_json::Value, Key:&str) -> String {
 	Value.get(Key).and_then(serde_json::Value::as_str).unwrap_or("").to_string()
 }
 
-fn Json_Strings(Value:&serde_json::Value, Key:&str) -> Vec<String> {
+fn JSON_Strings(Value:&serde_json::Value, Key:&str) -> Vec<String> {
 	Value
 		.get(Key)
 		.and_then(serde_json::Value::as_array)
@@ -317,9 +317,9 @@ pub fn Ledger_Findings(Root:&Path) -> Vec<Finding> {
 				format!(
 					"generation ledger Generators/Artifacts has no row for \
 					 catalog domain `{}` (ledger id `{}`)",
-					Each.Id, Row.ID
+					Each.ID, Row.ID
 				),
-				Some(Each.Id),
+				Some(Each.ID),
 			));
 
 			continue;
@@ -335,9 +335,9 @@ pub fn Ledger_Findings(Root:&Path) -> Vec<Finding> {
 					 catalog domain `{}` requires exactly one row",
 					Row.ID,
 					Matches.len(),
-					Each.Id
+					Each.ID
 				),
-				Some(Each.Id),
+				Some(Each.ID),
 			));
 
 			continue;
@@ -359,16 +359,16 @@ pub fn Ledger_Findings(Root:&Path) -> Vec<Finding> {
 		] {
 			let Actual = match Field {
 				"Domain" => {
-					let Recorded_Domain = Json_String(Recorded, "Domain");
+					let Recorded_Domain = JSON_String(Recorded, "Domain");
 
 					match Recorded_Domain.is_empty() {
-						true => Json_String(Recorded, "Owner"),
+						true => JSON_String(Recorded, "Owner"),
 
 						false => Recorded_Domain,
 					}
 				},
 
-				_ => Json_String(Recorded, Field),
+				_ => JSON_String(Recorded, Field),
 			};
 
 			if Actual != Expected {
@@ -381,7 +381,7 @@ pub fn Ledger_Findings(Root:&Path) -> Vec<Finding> {
 						 != ledger `{Actual}`",
 						Row.ID
 					),
-					Some(Each.Id),
+					Some(Each.ID),
 				));
 			}
 		}
@@ -392,7 +392,7 @@ pub fn Ledger_Findings(Root:&Path) -> Vec<Finding> {
 			let Expected_Strings:Vec<String> =
 				Expected.iter().map(|Each| (*Each).to_string()).collect();
 
-			let Actual = Json_Strings(Recorded, Field);
+			let Actual = JSON_Strings(Recorded, Field);
 
 			if Actual != Expected_Strings {
 				Findings.push(Finding::New(
@@ -405,7 +405,7 @@ pub fn Ledger_Findings(Root:&Path) -> Vec<Finding> {
 						Expected_Strings.join(", "),
 						Actual.join(", ")
 					),
-					Some(Each.Id),
+					Some(Each.ID),
 				));
 			}
 		}
@@ -422,12 +422,12 @@ fn Run_FactKeys(Machine:&Machine, Root:&Path) -> Result<Certificate, Error> {
 	Ok(Outcome.Certificate)
 }
 
-fn Run_KnowledgeDce(
+fn Run_KnowledgeDCE(
 	Machine:&Machine,
 	Root:&Path,
 ) -> Result<Certificate, Error> {
-	let Outcome = Machine.Derive::<crate::Derivation::KnowledgeDce::Domain>(
-		&crate::Derivation::KnowledgeDce::Input::New(Root.to_path_buf()),
+	let Outcome = Machine.Derive::<crate::Derivation::KnowledgeDCE::Domain>(
+		&crate::Derivation::KnowledgeDCE::Input::New(Root.to_path_buf()),
 	)?;
 
 	Ok(Outcome.Certificate)
@@ -493,9 +493,9 @@ fn Run_BuildConfig(Machine:&Machine, Root:&Path) -> Result<Certificate, Error> {
 	Ok(Outcome.Certificate)
 }
 
-fn Run_Nls(Machine:&Machine, Root:&Path) -> Result<Certificate, Error> {
-	let Outcome = Machine.Derive::<crate::Tools::Derive::NlsDomain>(
-		&crate::Tools::Derive::NlsInput {
+fn Run_NLS(Machine:&Machine, Root:&Path) -> Result<Certificate, Error> {
+	let Outcome = Machine.Derive::<crate::Tools::Derive::NLSDomain>(
+		&crate::Tools::Derive::NLSInput {
 			Root:Root.to_path_buf(),
 			Locale:None,
 			Directories:Vec::new(),
@@ -606,7 +606,7 @@ fn Check_Domain<D:Hosted::Derivation::Domain>(
 pub fn All() -> Vec<Entry> {
 	vec![
 		Entry {
-			Id:crate::Derivation::FactKeys::Domain::ID,
+			ID:crate::Derivation::FactKeys::Domain::ID,
 			Version:crate::Derivation::FactKeys::Domain::VERSION,
 			Description:"Derived SCM and language-feature key tables plus certificate",
 			Ledger:Ledger_Row {
@@ -648,14 +648,14 @@ pub fn All() -> Vec<Entry> {
 			},
 		},
 		Entry {
-			Id:crate::Derivation::KnowledgeDce::Domain::ID,
-			Version:crate::Derivation::KnowledgeDce::Domain::VERSION,
+			ID:crate::Derivation::KnowledgeDCE::Domain::ID,
+			Version:crate::Derivation::KnowledgeDCE::Domain::VERSION,
 			Description:"Knowledge-driven per-profile/overlay DCE plan, certificate and dispatch helper",
 			Ledger:Ledger_Row {
-				ID:"Maintain.KnowledgeDce",
+				ID:"Maintain.KnowledgeDCE",
 				Domain:"Maintain",
-				Producer:"Maintain KnowledgeDce",
-				Source:"Element/Maintain/Configuration/Source/KnowledgeDce/Run.rs",
+				Producer:"Maintain KnowledgeDCE",
+				Source:"Element/Maintain/Configuration/Source/KnowledgeDCE/Run.rs",
 				Version:"5.0.0",
 				Schema:"Land.Certificate/1",
 				Certificate:".config/land/generated/knowledge-dce/Certificate.json",
@@ -677,30 +677,30 @@ pub fn All() -> Vec<Entry> {
 					".config/land/generated/knowledge-dce/State.json",
 					"Element/Wind/Source/Service/TauriMainProcessService/Tier/Generated/RouteDispatch.ts",
 				],
-				Regen:"cargo run -q -p Maintain -- KnowledgeDce",
+				Regen:"cargo run -q -p Maintain -- KnowledgeDCE",
 				Policy:"CheckedIn",
 				Gate:"knowledge-dce",
 			},
-			Run:Run_KnowledgeDce,
+			Run:Run_KnowledgeDCE,
 			Emit:|Machine, Root| {
-				Emit_Domain::<crate::Derivation::KnowledgeDce::Domain>(
+				Emit_Domain::<crate::Derivation::KnowledgeDCE::Domain>(
 					Machine,
-					&crate::Derivation::KnowledgeDce::Input::New(
+					&crate::Derivation::KnowledgeDCE::Input::New(
 						Root.to_path_buf(),
 					),
 				)
 			},
 			Check:|Machine, Root| {
-				Check_Domain::<crate::Derivation::KnowledgeDce::Domain>(
+				Check_Domain::<crate::Derivation::KnowledgeDCE::Domain>(
 					Machine,
-					&crate::Derivation::KnowledgeDce::Input::New(
+					&crate::Derivation::KnowledgeDCE::Input::New(
 						Root.to_path_buf(),
 					),
 				)
 			},
 		},
 		Entry {
-			Id:crate::Derivation::ServiceGraph::Domain::ID,
+			ID:crate::Derivation::ServiceGraph::Domain::ID,
 			Version:crate::Derivation::ServiceGraph::Domain::VERSION,
 			Description:"Static workbench DI, service bag and Tauri state graph",
 			Ledger:Ledger_Row {
@@ -746,7 +746,7 @@ pub fn All() -> Vec<Entry> {
 			},
 		},
 		Entry {
-			Id:crate::FeatureMatrix::Derive::Domain::ID,
+			ID:crate::FeatureMatrix::Derive::Domain::ID,
 			Version:crate::FeatureMatrix::Derive::Domain::VERSION,
 			Description:"Feature/build-flag x VS Code knowledge matrix and certificate",
 			Ledger:Ledger_Row {
@@ -790,7 +790,7 @@ pub fn All() -> Vec<Entry> {
 			},
 		},
 		Entry {
-			Id:Store::Build::Freeze::Platform::Derivation::ID,
+			ID:Store::Build::Freeze::Platform::Derivation::ID,
 			Version:Store::Build::Freeze::Platform::Derivation::VERSION,
 			Description:"Platform flag freeze for the build target and resolved environment",
 			Ledger:Ledger_Row {
@@ -827,7 +827,7 @@ pub fn All() -> Vec<Entry> {
 			Check:|_Machine, _Root| Ok(Vec::new()),
 		},
 		Entry {
-			Id:crate::Tools::Derive::TauriSurfaceDomain::ID,
+			ID:crate::Tools::Derive::TauriSurfaceDomain::ID,
 			Version:crate::Tools::Derive::TauriSurfaceDomain::VERSION,
 			Description:"Tauri command/ACL/CSP/MIME surface, aggregate default artifacts and per-profile least-privilege capability/permission/CSP projection",
 			Ledger:Ledger_Row {
@@ -890,7 +890,7 @@ pub fn All() -> Vec<Entry> {
 			},
 		},
 		Entry {
-			Id:crate::Tools::Derive::BuildConfigDomain::ID,
+			ID:crate::Tools::Derive::BuildConfigDomain::ID,
 			Version:crate::Tools::Derive::BuildConfigDomain::VERSION,
 			Description:"Build configuration validator rows",
 			Ledger:Ledger_Row {
@@ -933,28 +933,28 @@ pub fn All() -> Vec<Entry> {
 			},
 		},
 		Entry {
-			Id:crate::Tools::Derive::NlsDomain::ID,
-			Version:crate::Tools::Derive::NlsDomain::VERSION,
+			ID:crate::Tools::Derive::NLSDomain::ID,
+			Version:crate::Tools::Derive::NLSDomain::VERSION,
 			Description:"NLS artifact validation rows",
 			Ledger:Ledger_Row {
 				ID:"tools.nls",
 				Domain:"Maintain",
-				Producer:"Maintain Tools Nls",
+				Producer:"Maintain Tools NLS",
 				Source:"Element/Maintain/Configuration/Source/Tools/Derive.rs",
 				Version:"1",
 				Schema:"Land.Certificate/1",
 				Certificate:"",
 				Inputs:&["Element/Rest/Target/Bundle"],
 				Outputs:&[],
-				Regen:"cargo run -q -p Maintain -- Tools Nls",
+				Regen:"cargo run -q -p Maintain -- Tools NLS",
 				Policy:"DirectiveOnly",
 				Gate:"nls",
 			},
-			Run:Run_Nls,
+			Run:Run_NLS,
 			Emit:|Machine, Root| {
-				Emit_Domain::<crate::Tools::Derive::NlsDomain>(
+				Emit_Domain::<crate::Tools::Derive::NLSDomain>(
 					Machine,
-					&crate::Tools::Derive::NlsInput {
+					&crate::Tools::Derive::NLSInput {
 						Root:Root.to_path_buf(),
 
 						Locale:None,
@@ -964,9 +964,9 @@ pub fn All() -> Vec<Entry> {
 				)
 			},
 			Check:|Machine, Root| {
-				Check_Domain::<crate::Tools::Derive::NlsDomain>(
+				Check_Domain::<crate::Tools::Derive::NLSDomain>(
 					Machine,
-					&crate::Tools::Derive::NlsInput {
+					&crate::Tools::Derive::NLSInput {
 						Root:Root.to_path_buf(),
 
 						Locale:None,
@@ -977,7 +977,7 @@ pub fn All() -> Vec<Entry> {
 			},
 		},
 		Entry {
-			Id:<crate::Provenance::Domain::Domain as Hosted::Derivation::Domain>::ID,
+			ID:<crate::Provenance::Domain::Domain as Hosted::Derivation::Domain>::ID,
 			Version:<crate::Provenance::Domain::Domain as Hosted::Derivation::Domain>::VERSION,
 			Description:"Generated-artifact provenance manifest: versions, schemas, regeneration commands and content digests",
 			Ledger:Ledger_Row {
@@ -1016,7 +1016,7 @@ pub fn All() -> Vec<Entry> {
 			},
 		},
 		Entry {
-			Id:crate::Derivation::RestFacts::Domain::ID,
+			ID:crate::Derivation::RestFacts::Domain::ID,
 			Version:crate::Derivation::RestFacts::Domain::VERSION,
 			Description:"Rest fact snapshot derivation with freshness and auto-regeneration prelude",
 			Ledger:Ledger_Row {
@@ -1052,7 +1052,7 @@ pub fn All() -> Vec<Entry> {
 			},
 		},
 		Entry {
-			Id:crate::ContributionGraph::Derive::Domain::ID,
+			ID:crate::ContributionGraph::Derive::Domain::ID,
 			Version:crate::ContributionGraph::Derive::Domain::VERSION,
 			Description:"VS Code contribution graph with profile/feature liveness and generated tables",
 			Ledger:Ledger_Row {
@@ -1097,7 +1097,7 @@ pub fn All() -> Vec<Entry> {
 			},
 		},
 		Entry {
-			Id:crate::Derivation::Conformance::Domain_ID,
+			ID:crate::Derivation::Conformance::Domain_ID,
 			Version:crate::Derivation::Conformance::Domain_Version,
 			Description:"Canonical provenance certificate for the deterministic Reactor conformance manifest",
 			Ledger:Ledger_Row {
@@ -1141,7 +1141,7 @@ pub fn All() -> Vec<Entry> {
 			},
 		},
 		Entry {
-			Id:crate::LanguageAssociations::Derive::Domain::ID,
+			ID:crate::LanguageAssociations::Derive::Domain::ID,
 			Version:crate::LanguageAssociations::Derive::Domain::VERSION,
 			Description:"Derived VS Code language-association tables, aliases and built-in language ids",
 			Ledger:Ledger_Row {
@@ -1179,7 +1179,7 @@ pub fn All() -> Vec<Entry> {
 			},
 		},
 		Entry {
-			Id:crate::AssetTables::Derive::Domain::ID,
+			ID:crate::AssetTables::Derive::Domain::ID,
 			Version:crate::AssetTables::Derive::Domain::VERSION,
 			Description:"Derived static asset MIME rows with cache/request policy flags and localized built-in theme tables",
 			Ledger:Ledger_Row {
@@ -1230,7 +1230,7 @@ pub fn All() -> Vec<Entry> {
 			},
 		},
 		Entry {
-			Id:crate::Derivation::DTO::Domain_ID,
+			ID:crate::Derivation::DTO::Domain_ID,
 			Version:crate::Derivation::DTO::Domain_Version,
 			Description:"Common DTO Sky declarations and Mountain aliases derived from Rust DTO sources",
 			Ledger:Ledger_Row {
@@ -1276,7 +1276,7 @@ pub fn All() -> Vec<Entry> {
 			},
 		},
 		Entry {
-			Id:crate::Derivation::ReactorDescriptors::Domain_ID,
+			ID:crate::Derivation::ReactorDescriptors::Domain_ID,
 			Version:crate::Derivation::ReactorDescriptors::Domain_Version,
 			Description:"Derive and validate ReactorCommands/ReactorDomainCommands descriptor metadata from Common channel, Store vocabulary and authored row policy",
 			Ledger:Ledger_Row {
@@ -1327,7 +1327,7 @@ pub fn All() -> Vec<Entry> {
 			},
 		},
 		Entry {
-			Id:crate::Derivation::CommandWire::Domain::ID,
+			ID:crate::Derivation::CommandWire::Domain::ID,
 			Version:crate::Derivation::CommandWire::Domain::VERSION,
 			Description:"Typed Rust command-wire enums, row tables and wire() dispatch derived from Reactor descriptor rows and typed command enum declarations",
 			Ledger:Ledger_Row {
@@ -1370,7 +1370,7 @@ pub fn All() -> Vec<Entry> {
 			},
 		},
 		Entry {
-			Id:crate::Derivation::TestBuild::Domain_ID,
+			ID:crate::Derivation::TestBuild::Domain_ID,
 			Version:crate::Derivation::TestBuild::Domain_Version,
 			Description:"Static upstream test-build contract (harness assets, test pins, applicability overlay, defaults) and its build-only provenance certificate",
 			Ledger:Ledger_Row {
@@ -1392,7 +1392,7 @@ pub fn All() -> Vec<Entry> {
 					"Element/Rest/Test/Upstream/Build.ps1",
 					"Element/Rest/Test/Upstream/ElectronOracle.mjs",
 					"Element/Mountain/Test/Run.ps1",
-					"Element/Mountain/Test/App/TauriIpcTransport.test.mjs",
+					"Element/Mountain/Test/App/TauriIPCTransport.test.mjs",
 					"Element/Rest/Configuration/Test/Program.json",
 					"Element/Rest/Configuration/Source/Test/Build/Program.rs",
 					"Element/Mountain/Configuration/Test/Program.json",
@@ -1437,11 +1437,11 @@ pub fn Validate() -> Vec<Finding> {
 		std::collections::BTreeSet::new();
 
 	for Each in All() {
-		if Each.Id.is_empty() {
+		if Each.ID.is_empty() {
 			Findings.push(Finding::New(
 				"Derivation.Catalog",
 				Severity::Error,
-				"EmptyId",
+				"EmptyID",
 				"a registered derivation has an empty id",
 				None,
 			));
@@ -1452,8 +1452,8 @@ pub fn Validate() -> Vec<Finding> {
 				"Derivation.Catalog",
 				Severity::Error,
 				"EmptyVersion",
-				format!("derivation `{}` has an empty version", Each.Id),
-				Some(Each.Id),
+				format!("derivation `{}` has an empty version", Each.ID),
+				Some(Each.ID),
 			));
 		}
 
@@ -1462,37 +1462,37 @@ pub fn Validate() -> Vec<Finding> {
 				"Derivation.Catalog",
 				Severity::Error,
 				"EmptyDescription",
-				format!("derivation `{}` has an empty description", Each.Id),
-				Some(Each.Id),
+				format!("derivation `{}` has an empty description", Each.ID),
+				Some(Each.ID),
 			));
 		}
 
-		if !Seen.insert(Each.Id) {
+		if !Seen.insert(Each.ID) {
 			Findings.push(Finding::New(
 				"Derivation.Catalog",
 				Severity::Error,
-				"DuplicateId",
+				"DuplicateID",
 				format!(
 					"derivation `{}` is registered more than once",
-					Each.Id
+					Each.ID
 				),
-				Some(Each.Id),
+				Some(Each.ID),
 			));
 		}
 
-		if !Each.Id.chars().all(|Each| {
+		if !Each.ID.chars().all(|Each| {
 			Each.is_ascii_alphanumeric()
 				|| matches!(Each, '.' | '_' | '-' | ':')
 		}) {
 			Findings.push(Finding::New(
 				"Derivation.Catalog",
 				Severity::Error,
-				"InvalidId",
+				"InvalidID",
 				format!(
 					"derivation `{}` id must be ASCII letters, digits or . _ - :",
-					Each.Id
+					Each.ID
 				),
-				Some(Each.Id),
+				Some(Each.ID),
 			));
 		}
 
@@ -1516,9 +1516,9 @@ pub fn Validate() -> Vec<Finding> {
 					"EmptyLedgerField",
 					format!(
 						"derivation `{}` ledger field {Field} is empty",
-						Each.Id
+						Each.ID
 					),
-					Some(Each.Id),
+					Some(Each.ID),
 				));
 			}
 		}
@@ -1527,12 +1527,12 @@ pub fn Validate() -> Vec<Finding> {
 			Findings.push(Finding::New(
 				"Derivation.Catalog",
 				Severity::Error,
-				"DuplicateLedgerId",
+				"DuplicateLedgerID",
 				format!(
 					"derivation `{}` ledger id `{}` is projected more than once",
-					Each.Id, Row.ID
+					Each.ID, Row.ID
 				),
-				Some(Each.Id),
+				Some(Each.ID),
 			));
 		}
 
@@ -1543,9 +1543,9 @@ pub fn Validate() -> Vec<Finding> {
 				"EmptyLedgerInputs",
 				format!(
 					"derivation `{}` ledger row declares no inputs",
-					Each.Id
+					Each.ID
 				),
-				Some(Each.Id),
+				Some(Each.ID),
 			));
 		}
 
@@ -1557,9 +1557,9 @@ pub fn Validate() -> Vec<Finding> {
 				format!(
 					"derivation `{}` ledger policy `{}` is not CheckedIn, \
 					 BuildOnly, Mixed or DirectiveOnly",
-					Each.Id, Row.Policy
+					Each.ID, Row.Policy
 				),
-				Some(Each.Id),
+				Some(Each.ID),
 			));
 		} else {
 			let Outputs:Vec<String> =
@@ -1576,9 +1576,9 @@ pub fn Validate() -> Vec<Finding> {
 					format!(
 						"derivation `{}` ledger policy `{}` does not match its \
 						 outputs (expected `{Expected}`)",
-						Each.Id, Row.Policy
+						Each.ID, Row.Policy
 					),
-					Some(Each.Id),
+					Some(Each.ID),
 				));
 			}
 		}
@@ -1593,9 +1593,9 @@ pub fn Validate() -> Vec<Finding> {
 				format!(
 					"derivation `{}` certificate `{}` is not one of its declared \
 					 outputs",
-					Each.Id, Row.Certificate
+					Each.ID, Row.Certificate
 				),
-				Some(Each.Id),
+				Some(Each.ID),
 			));
 		}
 	}
@@ -1610,13 +1610,13 @@ pub fn Run_All(
 ) -> Vec<(&'static str, Result<Certificate, Error>)> {
 	All()
 		.into_iter()
-		.map(|Entry| (Entry.Id, (Entry.Run)(Machine, Root)))
+		.map(|Entry| (Entry.ID, (Entry.Run)(Machine, Root)))
 		.collect()
 }
 
 /// Look up one registered row by its stable domain id.
-pub fn Find(Id:&str) -> Option<Entry> {
-	All().into_iter().find(|Each| Each.Id == Id)
+pub fn Find(ID:&str) -> Option<Entry> {
+	All().into_iter().find(|Each| Each.ID == ID)
 }
 
 /// Derive every registered domain and write each domain's artifacts
@@ -1627,7 +1627,7 @@ pub fn Emit_All(
 ) -> Vec<(&'static str, Result<Vec<Emitted>, Error>)> {
 	All()
 		.into_iter()
-		.map(|Entry| (Entry.Id, (Entry.Emit)(Machine, Root)))
+		.map(|Entry| (Entry.ID, (Entry.Emit)(Machine, Root)))
 		.collect()
 }
 
@@ -1643,29 +1643,29 @@ pub fn Check_All(
 
 	All()
 		.into_iter()
-		.map(|Entry| (Entry.Id, (Entry.Check)(Machine, Root)))
+		.map(|Entry| (Entry.ID, (Entry.Check)(Machine, Root)))
 		.collect()
 }
 
 /// Emit one registered domain by id; `None` when the id is not registered.
 pub fn Emit_One(
-	Id:&str,
+	ID:&str,
 	Machine:&Machine,
 	Root:&Path,
 ) -> Option<Result<Vec<Emitted>, Error>> {
-	Find(Id).map(|Entry| (Entry.Emit)(Machine, Root))
+	Find(ID).map(|Entry| (Entry.Emit)(Machine, Root))
 }
 
 /// Check one registered domain by id; `None` when the id is not registered.
 pub fn Check_One(
-	Id:&str,
+	ID:&str,
 	Machine:&Machine,
 	Root:&Path,
 ) -> Option<Result<Vec<String>, Error>> {
 	// A Check is read-only: see `Check_All`.
 	let _Read_Only = crate::Facts::Read_Only::Enter();
 
-	Find(Id).map(|Entry| (Entry.Check)(Machine, Root))
+	Find(ID).map(|Entry| (Entry.Check)(Machine, Root))
 }
 
 /// Convenience root type for callers that hold a repository path.

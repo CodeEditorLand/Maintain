@@ -1,4 +1,4 @@
-//! # KnowledgeDce::Parse: the authored TypeScript facts read through OXC
+//! # KnowledgeDCE::Parse: the authored TypeScript facts read through OXC
 //!
 //! ## Contract
 //!

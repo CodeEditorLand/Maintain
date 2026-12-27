@@ -10,7 +10,7 @@
 //! ## Limits
 //!
 //! - Counts only; row-level identities stay owned by the Rest fact tables and
-//!   `KnowledgeDce`/`ServiceGraph`.
+//!   `KnowledgeDCE`/`ServiceGraph`.
 
 use std::{collections::BTreeMap, path::Path};
 

@@ -1,11 +1,11 @@
-//! # Gate::Check::Surface::Knowledge_Dce_Profile_Check: the build host resolver and every typed profile decision agree
+//! # Gate::Check::Surface::Knowledge_DCE_Profile_Check: the build host resolver and every typed profile decision agree
 //!
 //! ## Contract
 //!
-//! - `Fn`: run the typed `KnowledgeDce` machine (`Ingest::Fn` -> `Graph::Build`
+//! - `Fn`: run the typed `KnowledgeDCE` machine (`Ingest::Fn` -> `Graph::Build`
 //!   -> `Decide::DecideProfiles`) and, for every generated profile, resolve the
 //!   build host through `Build::Resolution::Host::Resolve` (which itself
-//!   consumes `KnowledgeDce::Decide::ResolveHostOf`) with that profile's
+//!   consumes `KnowledgeDCE::Decide::ResolveHostOf`) with that profile's
 //!   resolved environment:
 //!   - `Resolution.Host` must equal `Decision.Host`;
 //!   - `Resolution.EmbeddedAssets` must equal `Decision.EmbeddedAssets` and
@@ -26,7 +26,7 @@
 //! - One leaf of `Gate::Check::Surface`; the parent module owns the shared
 //!   contract.
 //! - Checks host/embedded/scheme decisions only; route dispatch is
-//!   `Knowledge_Dce_Route_Check`.
+//!   `Knowledge_DCE_Route_Check`.
 
 /// Whether every typed profile's host/embedded/scheme decision matches the
 /// build host resolver.
@@ -39,12 +39,12 @@ pub fn Fn() -> Result<(), String> {
 	let LandRoot =
 		crate::Runtime::Root::Fn::Fn().map_err(|Each| Each.to_string())?;
 
-	let Ingested = crate::KnowledgeDce::Ingest::Fn(&LandRoot)?;
+	let Ingested = crate::KnowledgeDCE::Ingest::Fn(&LandRoot)?;
 
-	let Graph = crate::KnowledgeDce::Graph::Build(&Ingested.Values);
+	let Graph = crate::KnowledgeDCE::Graph::Build(&Ingested.Values);
 
 	let Decisions =
-		crate::KnowledgeDce::Decide::DecideProfiles(&Graph, &Ingested.Values);
+		crate::KnowledgeDCE::Decide::DecideProfiles(&Graph, &Ingested.Values);
 
 	let mut Findings:Vec<String> = Vec::new();
 
@@ -52,7 +52,7 @@ pub fn Fn() -> Result<(), String> {
 		let Some(Env) = Ingested.Values.ProfileEnvs.get(Name) else {
 			Findings.push(format!(
 				"profile `{Name}` has no resolved environment in {}",
-				crate::KnowledgeDce::Contract::ProfileEnvDirectory
+				crate::KnowledgeDCE::Contract::ProfileEnvDirectory
 			));
 
 			continue;
@@ -83,7 +83,7 @@ pub fn Fn() -> Result<(), String> {
 		if Resolution.Host != Decision.Host {
 			Findings.push(format!(
 				"profile `{Name}`: Build::Resolution::Host resolves `{}` but \
-				 KnowledgeDce decided `{}`",
+				 KnowledgeDCE decided `{}`",
 				Resolution.Host, Decision.Host
 			));
 		}
@@ -91,7 +91,7 @@ pub fn Fn() -> Result<(), String> {
 		if Resolution.EmbeddedAssets != Decision.EmbeddedAssets {
 			Findings.push(format!(
 				"profile `{Name}`: host resolver reports EmbeddedAssets={} \
-				 but KnowledgeDce decided {}",
+				 but KnowledgeDCE decided {}",
 				Resolution.EmbeddedAssets, Decision.EmbeddedAssets
 			));
 		}
@@ -101,7 +101,7 @@ pub fn Fn() -> Result<(), String> {
 		if Decision.EmbeddedAssets != Embeds {
 			Findings.push(format!(
 				"profile `{Name}`: host `{}` embeds Target/frontend = \
-				 {Embeds}, but KnowledgeDce decided EmbeddedAssets={}",
+				 {Embeds}, but KnowledgeDCE decided EmbeddedAssets={}",
 				Decision.Host, Decision.EmbeddedAssets
 			));
 		}

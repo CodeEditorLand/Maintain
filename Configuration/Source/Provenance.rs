@@ -22,14 +22,14 @@
 //!   through its write-if-changed `Artifacts` projection.
 //! - `MUST NOT` invent a digest for a symbolic input (for example
 //!   `Common::Route::Swallow` or a `Product*` environment variable); those rows
-//!   are recorded as `Kind:"Symbolic"` with an empty `Sha256` and are never
+//!   are recorded as `Kind:"Symbolic"` with an empty `SHA256` and are never
 //!   compared.
 //!
 //! ## Limits
 //!
 //! - Digest freshness proves the bytes changed since the manifest was written;
 //!   semantic re-derivation stays with each generator's own certificate/check
-//!   (KnowledgeDce, FactKeys, Template, TauriSurface, Codegen, ...).
+//!   (KnowledgeDCE, FactKeys, Template, TauriSurface, Codegen, ...).
 //! - A `BuildOnly` output under `Target/` is recorded but never required to
 //!   exist.
 //!

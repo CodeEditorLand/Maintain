@@ -1,4 +1,4 @@
-//! # KnowledgeDce::Values: the normalized inputs the DCE machine joins
+//! # KnowledgeDCE::Values: the normalized inputs the DCE machine joins
 //!
 //! ## Contract
 //!

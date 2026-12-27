@@ -1,4 +1,4 @@
-//! # KnowledgeDce::Plan: assemble the DCE plan from graph, decisions and services
+//! # KnowledgeDCE::Plan: assemble the DCE plan from graph, decisions and services
 //!
 //! ## Contract
 //!

@@ -1,4 +1,4 @@
-//! # KnowledgeDce::Derive: the pure staged derivation over an already-ingested input
+//! # KnowledgeDCE::Derive: the pure staged derivation over an already-ingested input
 //!
 //! ## Contract
 //!
@@ -263,7 +263,7 @@ pub fn Fn(
 			Hosted::Certificate::DigestRow {
 				Path:Path.clone(),
 				Kind:Kind.to_string(),
-				Sha256:Digest.clone(),
+				SHA256:Digest.clone(),
 				Bytes,
 				Policy:String::new(),
 			}
@@ -321,7 +321,7 @@ pub fn Fn(
 			.iter()
 			.map(|Each| {
 				Hosted::Certificate::Invariant {
-					Id:Each.ID.clone(),
+					ID:Each.ID.clone(),
 					Ok:Each.Ok,
 					Detail:Each.Detail.clone(),
 				}

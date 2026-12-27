@@ -199,7 +199,7 @@ pub fn Stamp(
 
 			Kind:String::from("Missing"),
 
-			Sha256:String::new(),
+			SHA256:String::new(),
 
 			Bytes:0,
 
@@ -252,7 +252,7 @@ pub fn Stamp(
 		.iter()
 		.map(|Each| {
 			Invariant {
-				Id:Each.ID.clone(),
+				ID:Each.ID.clone(),
 
 				Ok:Each.Ok,
 

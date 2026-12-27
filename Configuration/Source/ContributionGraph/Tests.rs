@@ -20,7 +20,7 @@ use super::{
 		InputFacts,
 		ManifestExtension,
 		ManifestMenu,
-		SourceApiProposal,
+		SourceAPIProposal,
 		SourceConfigurationKey,
 		SourceContextKey,
 		SourceWorkbenchModule,
@@ -75,7 +75,7 @@ fn Fixture() -> (InputFacts, Vec<ProfileRow>) {
 			When:String::from("editorTextFocus"),
 			Group:String::from("navigation"),
 		}],
-		EnabledApiProposals:vec![String::from("testProposal")],
+		EnabledAPIProposals:vec![String::from("testProposal")],
 		..Default::default()
 	};
 
@@ -104,12 +104,12 @@ fn Fixture() -> (InputFacts, Vec<ProfileRow>) {
 		References:1,
 	});
 
-	Contributions.ApiProposals.push(SourceApiProposal {
+	Contributions.APIProposals.push(SourceAPIProposal {
 		ID:String::from("testProposal"),
 		Proposal:String::from("https://example.invalid/testProposal.d.ts"),
 	});
 
-	Contributions.ApiProposals.push(SourceApiProposal {
+	Contributions.APIProposals.push(SourceAPIProposal {
 		ID:String::from("unusedProposal"),
 		Proposal:String::from("https://example.invalid/unusedProposal.d.ts"),
 	});
@@ -264,7 +264,7 @@ fn join_resolves_references_and_flags_orphans() {
 	}));
 
 	assert!(Graph.PruneCandidates.iter().any(|Each| {
-		Each.Kind == "ApiProposal" && Each.ID == "unusedProposal"
+		Each.Kind == "APIProposal" && Each.ID == "unusedProposal"
 	}));
 }
 

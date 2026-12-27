@@ -1,4 +1,4 @@
-//! # KnowledgeDce::Decide: evaluate every profile and profile x overlay variant
+//! # KnowledgeDCE::Decide: evaluate every profile and profile x overlay variant
 //!
 //! ## Contract
 //!

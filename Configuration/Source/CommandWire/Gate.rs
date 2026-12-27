@@ -28,7 +28,7 @@ fn Invariants(Output:&Output) -> Result<(), String> {
 		if !Each.Ok {
 			return Err(format!(
 				"command-wire invariant {} failed: {}",
-				Each.Id, Each.Detail
+				Each.ID, Each.Detail
 			));
 		}
 	}

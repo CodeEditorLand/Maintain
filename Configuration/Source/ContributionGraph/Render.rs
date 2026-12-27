@@ -120,7 +120,7 @@ fn Const_Name(ID:&str, Used:&mut BTreeSet<String>) -> String {
 	Out
 }
 
-fn Ids_Module(Name:&str, Rows:&[(String, String)]) -> String {
+fn IDs_Module(Name:&str, Rows:&[(String, String)]) -> String {
 	let mut Out = format!("pub mod {Name} {{\n");
 
 	let mut Used:BTreeSet<String> = BTreeSet::new();
@@ -168,7 +168,7 @@ pub fn Rust(Graph:&Graph) -> String {
 		Graph.Counts.ViewContainers
 	));
 	Out.push_str(&format!("\tContextKeys:{},\n", Graph.Counts.ContextKeys));
-	Out.push_str(&format!("\tApiProposals:{},\n", Graph.Counts.ApiProposals));
+	Out.push_str(&format!("\tAPIProposals:{},\n", Graph.Counts.APIProposals));
 	Out.push_str(&format!(
 		"\tActivationEvents:{},\n",
 		Graph.Counts.ActivationEvents
@@ -205,7 +205,7 @@ pub struct Counts {
 	pub Views:usize,
 	pub ViewContainers:usize,
 	pub ContextKeys:usize,
-	pub ApiProposals:usize,
+	pub APIProposals:usize,
 	pub ActivationEvents:usize,
 	pub ExtensionDependencies:usize,
 	pub Languages:usize,
@@ -236,7 +236,7 @@ pub struct ViewContainerRow { pub ID:&'static str, pub Location:&'static str, pu
 #[derive(Clone, Copy, Debug)]
 pub struct ContextKeyRow { pub ID:&'static str, pub Module:&'static str, pub Referenced:bool, pub References:usize, pub LiveProfiles:usize, pub Orphan:bool }
 #[derive(Clone, Copy, Debug)]
-pub struct ApiProposalRow { pub ID:&'static str, pub Proposal:&'static str, pub EnabledBy:&'static str, pub LiveProfiles:usize, pub Orphan:bool }
+pub struct APIProposalRow { pub ID:&'static str, pub Proposal:&'static str, pub EnabledBy:&'static str, pub LiveProfiles:usize, pub Orphan:bool }
 #[derive(Clone, Copy, Debug)]
 pub struct ActivationEventRow { pub ID:&'static str, pub Event:&'static str, pub Extension:&'static str, pub Declared:bool, pub LiveProfiles:usize, pub Orphan:bool }
 #[derive(Clone, Copy, Debug)]
@@ -339,11 +339,11 @@ pub struct ProfileRow { pub Name:&'static str, pub Shell:&'static str, pub Workb
 		));
 	}
 
-	Out.push_str("];\n\npub const API_PROPOSALS:&[ApiProposalRow] = &[\n");
+	Out.push_str("];\n\npub const API_PROPOSALS:&[APIProposalRow] = &[\n");
 
-	for Row in &Graph.ApiProposals {
+	for Row in &Graph.APIProposals {
 		Out.push_str(&format!(
-			"\tApiProposalRow {{ ID:{}, Proposal:{}, EnabledBy:{}, LiveProfiles:{}, Orphan:{} }},\n",
+			"\tAPIProposalRow {{ ID:{}, Proposal:{}, EnabledBy:{}, LiveProfiles:{}, Orphan:{} }},\n",
 			Rust_Str(&Row.ID), Rust_Str(&Row.Proposal), Rust_Str(&Row.EnabledBy.join(",")), Row.LiveProfiles, Row.Orphan
 		));
 	}
@@ -452,7 +452,7 @@ pub struct ProfileRow { pub Name:&'static str, pub Shell:&'static str, pub Workb
 	Out.push_str("];\n\n");
 
 	Out.push_str("pub mod IDs {\n");
-	Out.push_str(&Ids_Module(
+	Out.push_str(&IDs_Module(
 		"Configurations",
 		&Graph
 			.Configurations
@@ -460,7 +460,7 @@ pub struct ProfileRow { pub Name:&'static str, pub Shell:&'static str, pub Workb
 			.map(|Each| (Each.Key.clone(), Each.Key.clone()))
 			.collect::<Vec<_>>(),
 	));
-	Out.push_str(&Ids_Module(
+	Out.push_str(&IDs_Module(
 		"ContextKeys",
 		&Graph
 			.ContextKeys
@@ -468,15 +468,15 @@ pub struct ProfileRow { pub Name:&'static str, pub Shell:&'static str, pub Workb
 			.map(|Each| (Each.ID.clone(), Each.ID.clone()))
 			.collect::<Vec<_>>(),
 	));
-	Out.push_str(&Ids_Module(
-		"ApiProposals",
+	Out.push_str(&IDs_Module(
+		"APIProposals",
 		&Graph
-			.ApiProposals
+			.APIProposals
 			.iter()
 			.map(|Each| (Each.ID.clone(), Each.ID.clone()))
 			.collect::<Vec<_>>(),
 	));
-	Out.push_str(&Ids_Module(
+	Out.push_str(&IDs_Module(
 		"Views",
 		&Graph
 			.Views
@@ -484,7 +484,7 @@ pub struct ProfileRow { pub Name:&'static str, pub Shell:&'static str, pub Workb
 			.map(|Each| (Each.ID.clone(), Each.ID.clone()))
 			.collect::<Vec<_>>(),
 	));
-	Out.push_str(&Ids_Module(
+	Out.push_str(&IDs_Module(
 		"Languages",
 		&Graph
 			.Languages
@@ -578,7 +578,7 @@ pub struct ProfileRow { pub Name:&'static str, pub Shell:&'static str, pub Workb
 			})
 	}
 
-	pub fn ApiProposal_Live(ID:&str, Profile:&str) -> bool {
+	pub fn APIProposal_Live(ID:&str, Profile:&str) -> bool {
 		API_PROPOSALS
 			.iter()
 			.find(|Row| Row.ID == ID)
@@ -610,7 +610,7 @@ pub struct ProfileRow { pub Name:&'static str, pub Shell:&'static str, pub Workb
 			"ContextKey" => ContextKey_Live(ID, Profile),
 			"Configuration" => Configuration_Live(ID, Profile),
 			"View" => View_Live(ID, Profile),
-			"ApiProposal" => ApiProposal_Live(ID, Profile),
+			"APIProposal" => APIProposal_Live(ID, Profile),
 			"Language" => Language_Live(ID, Profile),
 			"Theme" => Theme_Live(ID, Profile),
 			"Extension" => Extension_Live(ID, Profile),
@@ -639,7 +639,7 @@ pub fn TypeScript(Graph:&Graph) -> String {
 	Out.push_str("export interface ViewRow { readonly ID:string; readonly Container:string; readonly Name:string; readonly When:string; readonly Source:string; readonly Module:string; readonly Line:number; readonly ContainerKnown:boolean; readonly LiveProfiles:number; readonly Orphan:boolean }\n");
 	Out.push_str("export interface ViewContainerRow { readonly ID:string; readonly Location:string; readonly Title:string; readonly Source:string; readonly Module:string; readonly Line:number; readonly LiveProfiles:number; readonly Orphan:boolean }\n");
 	Out.push_str("export interface ContextKeyRow { readonly ID:string; readonly Module:string; readonly Line:number; readonly Referenced:boolean; readonly References:number; readonly LiveProfiles:number; readonly Orphan:boolean }\n");
-	Out.push_str("export interface ApiProposalRow { readonly ID:string; readonly Proposal:string; readonly EnabledBy:readonly string[]; readonly LiveProfiles:number; readonly Orphan:boolean }\n");
+	Out.push_str("export interface APIProposalRow { readonly ID:string; readonly Proposal:string; readonly EnabledBy:readonly string[]; readonly LiveProfiles:number; readonly Orphan:boolean }\n");
 	Out.push_str("export interface ActivationEventRow { readonly ID:string; readonly Event:string; readonly Extension:string; readonly Declared:boolean; readonly LiveProfiles:number; readonly Orphan:boolean }\n");
 	Out.push_str("export interface ExtensionDependencyRow { readonly ID:string; readonly From:string; readonly To:string; readonly Kind:string; readonly Resolved:boolean; readonly LiveProfiles:number; readonly Orphan:boolean }\n");
 	Out.push_str("export interface LanguageRow { readonly ID:string; readonly Owners:readonly string[]; readonly FileExtensions:readonly string[]; readonly LiveProfiles:number; readonly Orphan:boolean }\n");
@@ -649,7 +649,7 @@ pub fn TypeScript(Graph:&Graph) -> String {
 	Out.push_str("export interface ModuleRow { readonly Module:string; readonly ReachableIn:readonly string[]; readonly ImportedBy:readonly string[]; readonly FactRefs:number; readonly LiveProfiles:number; readonly Orphan:boolean }\n");
 	Out.push_str("export interface OrphanRow { readonly Kind:string; readonly ID:string; readonly Reason:string }\n");
 	Out.push_str("export interface PruneCandidateRow { readonly Kind:string; readonly ID:string; readonly Reason:string; readonly Confidence:string }\n");
-	Out.push_str("export interface ProfileRow { readonly Profile:string; readonly Shell:string; readonly Workbench:string; readonly ExtensionHost:string; readonly Product:string; readonly Variant:string; readonly Features:readonly string[]; readonly ReachableSides:readonly string[]; readonly LiveEntries:readonly string[]; readonly LiveCommands:number; readonly LiveMenus:number; readonly LiveKeybindings:number; readonly LiveConfigurations:number; readonly LiveViews:number; readonly LiveViewContainers:number; readonly LiveContextKeys:number; readonly LiveApiProposals:number; readonly LiveActivationEvents:number; readonly LiveExtensionDependencies:number; readonly LiveLanguages:number; readonly LiveGrammars:number; readonly LiveThemes:number; readonly LiveExtensions:number; readonly LiveModules:number; readonly LiveExtensionPoints:number }\n");
+	Out.push_str("export interface ProfileRow { readonly Profile:string; readonly Shell:string; readonly Workbench:string; readonly ExtensionHost:string; readonly Product:string; readonly Variant:string; readonly Features:readonly string[]; readonly ReachableSides:readonly string[]; readonly LiveEntries:readonly string[]; readonly LiveCommands:number; readonly LiveMenus:number; readonly LiveKeybindings:number; readonly LiveConfigurations:number; readonly LiveViews:number; readonly LiveViewContainers:number; readonly LiveContextKeys:number; readonly LiveAPIProposals:number; readonly LiveActivationEvents:number; readonly LiveExtensionDependencies:number; readonly LiveLanguages:number; readonly LiveGrammars:number; readonly LiveThemes:number; readonly LiveExtensions:number; readonly LiveModules:number; readonly LiveExtensionPoints:number }\n");
 	Out.push_str("export interface GateRow { readonly Kind:string; readonly Expression:string }\n\n");
 	Out.push_str(&format!(
 		"export const DIGEST = {} as const;\n",
@@ -698,7 +698,7 @@ pub fn TypeScript(Graph:&Graph) -> String {
 		&Graph.ViewContainers,
 	);
 	Table(&mut Out, "CONTEXT_KEYS", "ContextKeyRow", &Graph.ContextKeys);
-	Table(&mut Out, "API_PROPOSALS", "ApiProposalRow", &Graph.ApiProposals);
+	Table(&mut Out, "API_PROPOSALS", "APIProposalRow", &Graph.APIProposals);
 	Table(
 		&mut Out,
 		"ACTIVATION_EVENTS",
@@ -780,7 +780,7 @@ export function IsLive(kind: string, id: string, profile: string): boolean {
 	if (kind === "View") {
 		return VIEWS.filter(row => row.ID === id).some(row => row.Source === "source" ? ModuleLive(profile, MODULES.find(each => each.Module === row.Module)?.ReachableIn ?? []) : ExtensionLive(profile, EXTENSIONS.find(each => each.ID === row.Source)?.Main ?? "", EXTENSIONS.find(each => each.ID === row.Source)?.Browser ?? ""));
 	}
-	if (kind === "ApiProposal") {
+	if (kind === "APIProposal") {
 		const row = API_PROPOSALS.find(each => each.ID === id);
 		if (!row) return false;
 		return row.EnabledBy.some(owner => ExtensionLive(profile, EXTENSIONS.find(each => each.ID === owner)?.Main ?? "", EXTENSIONS.find(each => each.ID === owner)?.Browser ?? ""));
@@ -816,7 +816,7 @@ pub fn Liveness_TypeScript(Graph:&Graph) -> String {
 
 	Out.push_str("// Generated by Maintain ContributionGraph (Land.ContributionGraph/1); do not edit.\n");
 	Out.push_str("// Compact per-profile liveness projection: profiles, gates, digest and counts only; row tables stay in ContributionGraph.ts.\n\n");
-	Out.push_str("export interface ProfileRow { readonly Profile:string; readonly Shell:string; readonly Workbench:string; readonly ExtensionHost:string; readonly Product:string; readonly Variant:string; readonly Features:readonly string[]; readonly ReachableSides:readonly string[]; readonly LiveEntries:readonly string[]; readonly LiveCommands:number; readonly LiveMenus:number; readonly LiveKeybindings:number; readonly LiveConfigurations:number; readonly LiveViews:number; readonly LiveViewContainers:number; readonly LiveContextKeys:number; readonly LiveApiProposals:number; readonly LiveActivationEvents:number; readonly LiveExtensionDependencies:number; readonly LiveLanguages:number; readonly LiveGrammars:number; readonly LiveThemes:number; readonly LiveExtensions:number; readonly LiveModules:number; readonly LiveExtensionPoints:number }\n");
+	Out.push_str("export interface ProfileRow { readonly Profile:string; readonly Shell:string; readonly Workbench:string; readonly ExtensionHost:string; readonly Product:string; readonly Variant:string; readonly Features:readonly string[]; readonly ReachableSides:readonly string[]; readonly LiveEntries:readonly string[]; readonly LiveCommands:number; readonly LiveMenus:number; readonly LiveKeybindings:number; readonly LiveConfigurations:number; readonly LiveViews:number; readonly LiveViewContainers:number; readonly LiveContextKeys:number; readonly LiveAPIProposals:number; readonly LiveActivationEvents:number; readonly LiveExtensionDependencies:number; readonly LiveLanguages:number; readonly LiveGrammars:number; readonly LiveThemes:number; readonly LiveExtensions:number; readonly LiveModules:number; readonly LiveExtensionPoints:number }\n");
 	Out.push_str("export interface GateRow { readonly Kind:string; readonly Expression:string }\n\n");
 	Out.push_str(&format!(
 		"export const DIGEST = {} as const;\n",
@@ -911,7 +911,7 @@ pub fn Stamp(
 					DigestRow {
 						Path:Each.Path.clone(),
 						Kind:String::from("Missing"),
-						Sha256:String::new(),
+						SHA256:String::new(),
 						Bytes:0,
 						Policy:String::new(),
 					}
@@ -938,17 +938,17 @@ pub fn Stamp(
 
 	Certificate.Invariants = vec![
 		Invariant {
-			Id:String::from("Digest"),
+			ID:String::from("Digest"),
 			Ok:Digest_Ok,
 			Detail:Graph.Digest.clone(),
 		},
 		Invariant {
-			Id:String::from("Schema"),
+			ID:String::from("Schema"),
 			Ok:Schema_Ok,
 			Detail:Graph.Schema.clone(),
 		},
 		Invariant {
-			Id:String::from("Counts"),
+			ID:String::from("Counts"),
 			Ok:Counts_Ok,
 			Detail:format!(
 				"commands={} profiles={} orphans={} prune={}",

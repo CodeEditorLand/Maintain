@@ -61,7 +61,7 @@
 //!   `Rest::Disable::Retained`, every zero-dependent prune candidate a real
 //!   module outside the disabled set. `KnowledgeDCEProfileCheck` resolves every
 //!   generated profile through `Build::Resolution::Host::Resolve` (which
-//!   consumes the typed `KnowledgeDce::Decide::ResolveHostOf`) and requires the
+//!   consumes the typed `KnowledgeDCE::Decide::ResolveHostOf`) and requires the
 //!   build host, embedded-assets flag and `frontendDist` shape to equal the
 //!   typed `Decide::Decision`. `KnowledgeDCERouteCheck` requires every typed
 //!   `Decision.RouteDispatch`/`__LAND_ROUTE_DISPATCH__` define, the
@@ -326,17 +326,17 @@ pub fn Fn() -> Vec<crate::Gate::Outcome::Struct> {
 
 	Out.push(crate::Gate::Outcome::Struct::New(
 		"KnowledgeDCEServicesCheck",
-		crate::Gate::Check::Surface::Knowledge_Dce_Services_Check::Fn(),
+		crate::Gate::Check::Surface::Knowledge_DCE_Services_Check::Fn(),
 	));
 
 	Out.push(crate::Gate::Outcome::Struct::New(
 		"KnowledgeDCEProfileCheck",
-		crate::Gate::Check::Surface::Knowledge_Dce_Profile_Check::Fn(),
+		crate::Gate::Check::Surface::Knowledge_DCE_Profile_Check::Fn(),
 	));
 
 	Out.push(crate::Gate::Outcome::Struct::New(
 		"KnowledgeDCERouteCheck",
-		crate::Gate::Check::Surface::Knowledge_Dce_Route_Check::Fn(),
+		crate::Gate::Check::Surface::Knowledge_DCE_Route_Check::Fn(),
 	));
 
 	Out.push(crate::Gate::Outcome::Struct::New(

@@ -20,7 +20,7 @@
 //!   a `Note` finding through `Context::Finding`.
 //! - `Provenance` stamps the same canonical fields (`Generator`, `Regen`,
 //!   `Policy`, `Inputs`, `Outputs`, `Invariants`, `Metadata`) that
-//!   `Matrix::Certificate_Json` renders, so `Outcome.Certificate` and the
+//!   `Matrix::Certificate_JSON` renders, so `Outcome.Certificate` and the
 //!   committed certificate are one document.
 //!
 //! ## Limits
@@ -284,7 +284,7 @@ pub fn Fn(Root:&Path) -> Result<Matrix, String> {
 
 	let mut Matrix = Matrix {
 		Version:Contract::Version.to_string(),
-		Domain:Contract::DomainId.to_string(),
+		Domain:Contract::DomainID.to_string(),
 		Profiles,
 		Features,
 		Capabilities:CapabilityRows,
@@ -301,7 +301,7 @@ pub fn Fn(Root:&Path) -> Result<Matrix, String> {
 }
 
 /// Reachable knowledge sides of one profile; mirrors
-/// `KnowledgeDce::Decide::ReachableSidesOf`.
+/// `KnowledgeDCE::Decide::ReachableSidesOf`.
 fn Reachable_Sides(
 	Profile:&crate::Template::Profiles::Resolve::Resolved,
 ) -> Vec<&'static str> {
@@ -332,7 +332,7 @@ impl Hosted::Derivation::Domain for Domain {
 	type Input = Input;
 	type Output = Matrix;
 
-	const ID:&'static str = Contract::DomainId;
+	const ID:&'static str = Contract::DomainID;
 	const VERSION:&'static str = Contract::Version;
 
 	fn Fingerprint(
@@ -343,7 +343,7 @@ impl Hosted::Derivation::Domain for Domain {
 
 		let mut Parts:Vec<Part> = Vec::new();
 
-		Parts.push(Part::Text(Contract::DomainId));
+		Parts.push(Part::Text(Contract::DomainID));
 
 		Parts.push(Part::Text(Contract::Version));
 
@@ -393,7 +393,7 @@ impl Hosted::Derivation::Domain for Domain {
 				Hosted::Derivation::Severity::Note,
 				"feature-matrix-gap",
 				Each.Detail.as_str(),
-				Some(Each.Id.as_str()),
+				Some(Each.ID.as_str()),
 			);
 		}
 
@@ -424,14 +424,14 @@ impl Hosted::Derivation::Domain for Domain {
 
 		let mut Out:Vec<Hosted::Derivation::Artifact> = Vec::new();
 
-		if let Ok(Text) = super::Matrix::Json(Output) {
+		if let Ok(Text) = super::Matrix::JSON(Output) {
 			Out.push(Hosted::Derivation::Artifact {
 				Path:Dir.join("FeatureMatrix.json"),
 				Text,
 			});
 		}
 
-		if let Ok(Text) = super::Matrix::Certificate_Json(&Input.Root, Output) {
+		if let Ok(Text) = super::Matrix::Certificate_JSON(&Input.Root, Output) {
 			Out.push(Hosted::Derivation::Artifact {
 				Path:Dir.join("Certificate.json"),
 				Text,

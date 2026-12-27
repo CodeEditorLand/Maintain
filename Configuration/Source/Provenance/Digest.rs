@@ -2,11 +2,11 @@
 //!
 //! ## Contract
 //!
-//! - `File(Path) -> (Sha256, Bytes)`: SHA-256 of the raw file bytes.
-//! - `Directory(Dir) -> (Sha256, Bytes)`: SHA-256 over the sorted
+//! - `File(Path) -> (SHA256, Bytes)`: SHA-256 of the raw file bytes.
+//! - `Directory(Dir) -> (SHA256, Bytes)`: SHA-256 over the sorted
 //!   `<relative-path> NUL <file-sha256> LF` rows of every file below `Dir`;
 //!   `Bytes` is the total file-byte count.
-//! - `Glob(Root, Pattern) -> (Sha256, Bytes)`: the same canonical rows over
+//! - `Glob(Root, Pattern) -> (SHA256, Bytes)`: the same canonical rows over
 //!   every file matching `Pattern`, relative to `Root`; empty when nothing
 //!   matches.
 //! - `Input(Root, Declared)` / `Output(Root, Declared)`: classify and digest
@@ -202,7 +202,7 @@ fn Symbolic(Path:&str) -> super::Model::Digest_Row::Struct {
 	super::Model::Digest_Row::Struct {
 		Path:Path.to_string(),
 		Kind:String::from("Symbolic"),
-		Sha256:String::new(),
+		SHA256:String::new(),
 		Bytes:0,
 		Policy:String::new(),
 	}
@@ -212,7 +212,7 @@ fn Missing(Path:&str) -> super::Model::Digest_Row::Struct {
 	super::Model::Digest_Row::Struct {
 		Path:Path.to_string(),
 		Kind:String::from("Missing"),
-		Sha256:String::new(),
+		SHA256:String::new(),
 		Bytes:0,
 		Policy:String::new(),
 	}
@@ -250,7 +250,7 @@ pub fn Input(Root:&Path, Declared:&str) -> super::Model::Digest_Row::Struct {
 			return super::Model::Digest_Row::Struct {
 				Path:Path.to_string(),
 				Kind:String::from("File"),
-				Sha256:Sha,
+				SHA256:Sha,
 				Bytes,
 				Policy:String::new(),
 			};
@@ -262,7 +262,7 @@ pub fn Input(Root:&Path, Declared:&str) -> super::Model::Digest_Row::Struct {
 			return super::Model::Digest_Row::Struct {
 				Path:Path.to_string(),
 				Kind:String::from("Directory"),
-				Sha256:Sha,
+				SHA256:Sha,
 				Bytes,
 				Policy:String::new(),
 			};
@@ -274,7 +274,7 @@ pub fn Input(Root:&Path, Declared:&str) -> super::Model::Digest_Row::Struct {
 			return super::Model::Digest_Row::Struct {
 				Path:Path.to_string(),
 				Kind:String::from("Glob"),
-				Sha256:Sha,
+				SHA256:Sha,
 				Bytes,
 				Policy:String::new(),
 			};
@@ -331,7 +331,7 @@ pub fn Output(Root:&Path, Declared:&str) -> super::Model::Digest_Row::Struct {
 	super::Model::Digest_Row::Struct {
 		Path:Declared.to_string(),
 		Kind:Kind.to_string(),
-		Sha256:Sha,
+		SHA256:Sha,
 		Bytes,
 		Policy:Policy.to_string(),
 	}

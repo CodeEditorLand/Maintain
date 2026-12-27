@@ -1,4 +1,4 @@
-//! # KnowledgeDce::Check: recompute in memory and compare against disk
+//! # KnowledgeDCE::Check: recompute in memory and compare against disk
 //!
 //! ## Contract
 //!

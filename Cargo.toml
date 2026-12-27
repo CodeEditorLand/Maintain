@@ -228,8 +228,8 @@ name = "Knowledge"
 path = "Test/Knowledge/RoundTrip.rs"
 
 [[test]]
-name = "KnowledgeDce"
-path = "Test/KnowledgeDce.rs"
+name = "KnowledgeDCE"
+path = "Test/KnowledgeDCE.rs"
 
 [[test]]
 name = "Oracle"
@@ -420,8 +420,8 @@ name = "DerivationStatic"
 path = "Test/Derivation/Static.rs"
 
 [[test]]
-name = "DceConsumers"
-path = "Test/DceConsumers.rs"
+name = "DCEConsumers"
+path = "Test/DCEConsumers.rs"
 
 [[test]]
 name = "CertificateSchema"

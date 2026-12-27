@@ -862,10 +862,10 @@
 			"Policy": "CheckedIn"
 		},
 		{
-			"ID": "Maintain.KnowledgeDce",
+			"ID": "Maintain.KnowledgeDCE",
 			"Domain": "Maintain",
-			"Producer": "Maintain KnowledgeDce",
-			"Source": "Element/Maintain/Configuration/Source/KnowledgeDce/Run.rs",
+			"Producer": "Maintain KnowledgeDCE",
+			"Source": "Element/Maintain/Configuration/Source/KnowledgeDCE/Run.rs",
 			"Version": "5.0.0",
 			"Schema": "Land.Certificate/1",
 			"Certificate": ".config/land/generated/knowledge-dce/Certificate.json",
@@ -887,7 +887,7 @@
 				".config/land/generated/knowledge-dce/State.json",
 				"Element/Wind/Source/Service/TauriMainProcessService/Tier/Generated/RouteDispatch.ts"
 			],
-			"Regen": "cargo run -q -p Maintain -- KnowledgeDce",
+			"Regen": "cargo run -q -p Maintain -- KnowledgeDCE",
 			"Gate": "knowledge-dce",
 			"Policy": "CheckedIn"
 		},
@@ -1090,7 +1090,7 @@
 		{
 			"ID": "tools.nls",
 			"Domain": "Maintain",
-			"Producer": "Maintain Tools Nls",
+			"Producer": "Maintain Tools NLS",
 			"Source": "Element/Maintain/Configuration/Source/Tools/Derive.rs",
 			"Version": "1",
 			"Schema": "Land.Certificate/1",
@@ -1099,7 +1099,7 @@
 				"Element/Rest/Target/Bundle"
 			],
 			"Outputs": [],
-			"Regen": "cargo run -q -p Maintain -- Tools Nls",
+			"Regen": "cargo run -q -p Maintain -- Tools NLS",
 			"Gate": "nls",
 			"Policy": "DirectiveOnly"
 		},
@@ -1277,7 +1277,7 @@
 				"Element/Rest/Test/Upstream/Build.ps1",
 				"Element/Rest/Test/Upstream/ElectronOracle.mjs",
 				"Element/Mountain/Test/Run.ps1",
-				"Element/Mountain/Test/App/TauriIpcTransport.test.mjs",
+				"Element/Mountain/Test/App/TauriIPCTransport.test.mjs",
 				"Element/Rest/Configuration/Test/Program.json",
 				"Element/Rest/Configuration/Source/Test/Build/Program.rs",
 				"Element/Mountain/Configuration/Test/Program.json",

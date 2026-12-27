@@ -611,7 +611,7 @@ impl DerivationDomain for Domain {
 		Fp.Text(Self::VERSION);
 
 		for Row in Digest_Rows(&Input.Root) {
-			if Row.Kind == "Missing" || Row.Sha256.is_empty() {
+			if Row.Kind == "Missing" || Row.SHA256.is_empty() {
 				return Err(Error::Input(
 					Self::ID,
 					format!(
@@ -626,7 +626,7 @@ impl DerivationDomain for Domain {
 
 			Fp.Text(&Row.Kind);
 
-			Fp.Text(&Row.Sha256);
+			Fp.Text(&Row.SHA256);
 
 			Fp.U64(Row.Bytes);
 		}
@@ -785,7 +785,7 @@ pub fn Stamp(Root:&Path, Output:&Output, Certificate:&mut Certificate) {
 
 	Certificate.Invariants = vec![
 		Invariant {
-			Id:String::from("ManifestSchema"),
+			ID:String::from("ManifestSchema"),
 
 			Ok:Output.Schema_Version == Manifest_Schema_Version
 				&& Output.Manifest_Generator == Manifest_Generator,
@@ -796,7 +796,7 @@ pub fn Stamp(Root:&Path, Output:&Output, Certificate:&mut Certificate) {
 			),
 		},
 		Invariant {
-			Id:String::from("ManifestConsistent"),
+			ID:String::from("ManifestConsistent"),
 
 			Ok:Output.Problems.is_empty(),
 
@@ -811,7 +811,7 @@ pub fn Stamp(Root:&Path, Output:&Output, Certificate:&mut Certificate) {
 			),
 		},
 		Invariant {
-			Id:String::from("ExactRequiresBehavioural"),
+			ID:String::from("ExactRequiresBehavioural"),
 
 			Ok:Output.Exact_Certificates <= Output.Behavioural_Certificates
 				&& Output.Behavioural_Certificates

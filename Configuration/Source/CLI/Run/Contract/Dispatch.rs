@@ -100,22 +100,22 @@ pub fn Fn(Verb:Option<Enum>) -> Type<()> {
 			Knowledge::Fn(Ingest, Store, Show)
 		},
 
-		Some(Enum::KnowledgeDce {
+		Some(Enum::KnowledgeDCE {
 			Root,
 			Check,
-			Json,
+			JSON,
 			Profile,
 			Variant,
 			NoServices,
 			Out,
 		}) => {
-			KnowledgeDce::Fn(
-				Root, Check, Json, Profile, Variant, NoServices, Out,
+			KnowledgeDCE::Fn(
+				Root, Check, JSON, Profile, Variant, NoServices, Out,
 			)
 		},
 
-		Some(Enum::Provenance { Root, Check, Json }) => {
-			Provenance::Fn(Root, Check, Json)
+		Some(Enum::Provenance { Root, Check, JSON }) => {
+			Provenance::Fn(Root, Check, JSON)
 		},
 
 		Some(Enum::Resolve { Facts }) => Resolve::Fn(Facts),
@@ -301,13 +301,13 @@ pub fn Fn(Verb:Option<Enum>) -> Type<()> {
 		Some(Enum::FeatureMatrix { Check }) => FeatureMatrix::Fn(Check),
 
 		Some(Enum::ServiceGraph {
-			Json,
+			JSON,
 			Out,
 			Disabled,
 			Sides,
 			NoWitness,
 			Root,
-		}) => ServiceGraph::Fn(Json, Out, Disabled, Sides, NoWitness, Root),
+		}) => ServiceGraph::Fn(JSON, Out, Disabled, Sides, NoWitness, Root),
 
 		Some(Enum::Tools { Operation }) => crate::Tools::Fn(Operation),
 
@@ -319,7 +319,7 @@ pub fn Fn(Verb:Option<Enum>) -> Type<()> {
 			TargetDir,
 			Profile,
 			Budget,
-			Json,
+			JSON,
 		}) => {
 			Clean::Fn(crate::Tools::PruneIncremental::Options {
 				Scope:Operation,
@@ -329,14 +329,14 @@ pub fn Fn(Verb:Option<Enum>) -> Type<()> {
 				TargetDir,
 				Profile,
 				Budget,
-				Json,
+				JSON,
 			})
 		},
 
 		Some(Enum::Validate {
 			Only,
 			Strict,
-			Json,
+			JSON,
 			Quiet,
 			Update,
 			UpdateBaseline,
@@ -349,7 +349,7 @@ pub fn Fn(Verb:Option<Enum>) -> Type<()> {
 			crate::Validate::Command::Fn(
 				Only,
 				Strict,
-				Json,
+				JSON,
 				Quiet,
 				Update,
 				UpdateBaseline,
@@ -385,7 +385,7 @@ use crate::{
 				Format,
 				Icon,
 				Implementation,
-				KnowledgeDce,
+				KnowledgeDCE,
 				LanguageAssociations,
 				Manual,
 				Provenance,

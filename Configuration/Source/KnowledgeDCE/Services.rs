@@ -1,4 +1,4 @@
-//! # KnowledgeDce::Services: the static DI service graph stage
+//! # KnowledgeDCE::Services: the static DI service graph stage
 //!
 //! ## Contract
 //!

@@ -10,8 +10,8 @@
 //!   input key, and the second call is a memory hit.
 //! - `FactKeys_Persistent_Cache_Roundtrips_Typed_Output`: a second machine over
 //!   the same scratch `FileStore` returns the typed output from disk.
-//! - `KnowledgeDce_Domain_Matches_Run_In_Memory`: the typed adapter output
-//!   matches `KnowledgeDce::Run::Fn(Write:false)`, the engine certificate
+//! - `KnowledgeDCE_Domain_Matches_Run_In_Memory`: the typed adapter output
+//!   matches `KnowledgeDCE::Run::Fn(Write:false)`, the engine certificate
 //!   equals the parsed canonical certificate, one input value ingests the
 //!   sources exactly once across `Fingerprint` + `Derive`, the typed output
 //!   round-trips through `Encode`/`Decode`, and the second call is a memory
@@ -53,7 +53,7 @@
 //! ## Limits
 //!
 //! - No test writes repository artifacts; the persistent-cache case writes only
-//!   under the OS temp directory and removes it. The KnowledgeDce and
+//!   under the OS temp directory and removes it. The KnowledgeDCE and
 //!   ServiceGraph parity cases read the committed repository tree and are
 //!   intentionally the slow cases.
 
@@ -85,7 +85,7 @@ use Hosted::Derivation::{Cache, FileStore, Machine, Store};
 use LibraryMaintain::Derivation::{
 	Catalog,
 	FactKeys,
-	KnowledgeDce,
+	KnowledgeDCE,
 	ServiceGraph as ServiceGraphDerivation,
 };
 
@@ -93,13 +93,13 @@ fn root() -> PathBuf { Path::new(env!("CARGO_MANIFEST_DIR")).join("../..") }
 
 #[test]
 fn Catalog_Registers_All_Domains_And_Is_Valid() {
-	let Ids:Vec<&str> = Catalog::All().iter().map(|Each| Each.Id).collect();
+	let IDs:Vec<&str> = Catalog::All().iter().map(|Each| Each.ID).collect();
 
 	assert_eq!(
-		Ids,
+		IDs,
 		vec![
 			"Maintain.FactKeys",
-			"Maintain.KnowledgeDce",
+			"Maintain.KnowledgeDCE",
 			"Maintain.ServiceGraph",
 			"Maintain::FeatureMatrix",
 			"Store.Freeze.Platform",
@@ -139,7 +139,7 @@ fn FactKeys_Domain_Matches_Compute_And_Reuses() {
 	assert_eq!(First.Cache, Cache::Computed);
 	assert_eq!(First.Value.Keys, Direct.Keys);
 	assert_eq!(First.Value.Certificate, Direct.Certificate);
-	assert_eq!(First.Value.Scm, Direct.Scm);
+	assert_eq!(First.Value.SCM, Direct.SCM);
 	assert_eq!(First.Value.Language, Direct.Language);
 	assert_eq!(First.Key, First.Input);
 	assert!(First.Key.Is_Canonical());
@@ -177,19 +177,19 @@ fn FactKeys_Persistent_Cache_Roundtrips_Typed_Output() {
 	assert_eq!(Second.Key, First.Key);
 	assert_eq!(Second.Value.Keys, First.Value.Keys);
 	assert_eq!(Second.Value.Certificate, First.Value.Certificate);
-	assert_eq!(Second.Value.Scm, First.Value.Scm);
+	assert_eq!(Second.Value.SCM, First.Value.SCM);
 	assert_eq!(Second.Value.Language, First.Value.Language);
 
 	let _ = std::fs::remove_dir_all(&CacheDir);
 }
 
 #[test]
-fn KnowledgeDce_Domain_Matches_Run_In_Memory() {
+fn KnowledgeDCE_Domain_Matches_Run_In_Memory() {
 	let Root = root();
 
-	let Direct = LibraryMaintain::KnowledgeDce::Run::Fn(
+	let Direct = LibraryMaintain::KnowledgeDCE::Run::Fn(
 		&Root,
-		&LibraryMaintain::KnowledgeDce::Run::Options {
+		&LibraryMaintain::KnowledgeDCE::Run::Options {
 			Write:false,
 			Services:true,
 		},
@@ -197,12 +197,12 @@ fn KnowledgeDce_Domain_Matches_Run_In_Memory() {
 	.expect("direct run");
 
 	let Machine = Machine::New();
-	let Input = KnowledgeDce::Input::New(Root.clone());
+	let Input = KnowledgeDCE::Input::New(Root.clone());
 
 	assert_eq!(Input.Ingest_Count(), 0);
 
 	let First =
-		Machine.Derive::<KnowledgeDce::Domain>(&Input).expect("domain derive");
+		Machine.Derive::<KnowledgeDCE::Domain>(&Input).expect("domain derive");
 
 	assert_eq!(First.Cache, Cache::Computed);
 	assert_eq!(Input.Ingest_Count(), 1);
@@ -224,25 +224,25 @@ fn KnowledgeDce_Domain_Matches_Run_In_Memory() {
 	assert_eq!(Parsed, First.Certificate);
 	assert_eq!(Parsed.Key, First.Key);
 
-	let Encoded = <KnowledgeDce::Domain as Hosted::Derivation::Domain>::Encode(
+	let Encoded = <KnowledgeDCE::Domain as Hosted::Derivation::Domain>::Encode(
 		&First.Value,
 	)
 	.expect("encode typed output");
 
 	let Decoded =
-		<KnowledgeDce::Domain as Hosted::Derivation::Domain>::Decode(&Encoded)
+		<KnowledgeDCE::Domain as Hosted::Derivation::Domain>::Decode(&Encoded)
 			.expect("decode typed output");
 
 	assert_eq!(Decoded, First.Value);
 	assert!(
-		<KnowledgeDce::Domain as Hosted::Derivation::Domain>::Decode(
+		<KnowledgeDCE::Domain as Hosted::Derivation::Domain>::Decode(
 			b"not json"
 		)
 		.is_none()
 	);
 
 	let Second =
-		Machine.Derive::<KnowledgeDce::Domain>(&Input).expect("cached derive");
+		Machine.Derive::<KnowledgeDCE::Domain>(&Input).expect("cached derive");
 
 	assert_eq!(Second.Cache, Cache::Memory);
 	assert_eq!(Second.Key, First.Key);
@@ -251,12 +251,12 @@ fn KnowledgeDce_Domain_Matches_Run_In_Memory() {
 
 	// A fresh input performs its own single ingest and then reuses the
 	// machine's memo; the first input's snapshot is untouched.
-	let Fresh = KnowledgeDce::Input::New(Root.clone());
+	let Fresh = KnowledgeDCE::Input::New(Root.clone());
 
 	assert_eq!(Fresh.Ingest_Count(), 0);
 
 	let Third = Machine
-		.Derive::<KnowledgeDce::Domain>(&Fresh)
+		.Derive::<KnowledgeDCE::Domain>(&Fresh)
 		.expect("fresh input derive");
 
 	assert_eq!(Third.Cache, Cache::Memory);
@@ -297,7 +297,7 @@ fn ServiceGraph_Domain_Returns_Typed_Result_And_Reuses() {
 	assert_eq!(First.Certificate.Findings.len(), First.Value.Findings.len());
 	assert!(First.Certificate.Metadata.contains_key("Summary"));
 	assert_eq!(First.Certificate.Invariants.len(), 1);
-	assert_eq!(First.Certificate.Invariants[0].Id, "Findings");
+	assert_eq!(First.Certificate.Invariants[0].ID, "Findings");
 
 	let Encoded =
 		<ServiceGraphDerivation::Domain as Hosted::Derivation::Domain>::Encode(
@@ -370,14 +370,14 @@ fn ServiceGraph_Persistent_Cache_Roundtrips_Typed_Output() {
 
 #[test]
 fn Catalog_Rows_Expose_Emit_Check_And_Find() {
-	let Ids = Catalog::Ids();
+	let IDs = Catalog::IDs();
 
-	assert_eq!(Ids.len(), 18);
+	assert_eq!(IDs.len(), 18);
 
-	for Id in &Ids {
-		let Entry = Catalog::Find(Id).unwrap_or_else(|| panic!("missing {Id}"));
+	for ID in &IDs {
+		let Entry = Catalog::Find(ID).unwrap_or_else(|| panic!("missing {ID}"));
 
-		assert_eq!(Entry.Id, *Id);
+		assert_eq!(Entry.ID, *ID);
 		assert!(!Entry.Version.is_empty());
 		assert!(!Entry.Description.is_empty());
 	}
@@ -441,7 +441,7 @@ fn Provenance_And_Tools_Domains_Stamp_Canonical_Certificates() {
 	assert!(!Build.Certificate.Regen.is_empty());
 	assert_eq!(Build.Certificate.Findings, Build.Findings);
 	assert_eq!(Build.Certificate.Invariants.len(), 1);
-	assert_eq!(Build.Certificate.Invariants[0].Id, "Checks");
+	assert_eq!(Build.Certificate.Invariants[0].ID, "Checks");
 	assert!(Build.Certificate.Metadata.contains_key("Checks"));
 	assert!(Build.Certificate.Metadata.contains_key("Rows"));
 
@@ -452,9 +452,9 @@ fn Provenance_And_Tools_Domains_Stamp_Canonical_Certificates() {
 
 	std::fs::create_dir_all(Scratch.join("out")).expect("scratch dir");
 
-	let Nls = Machine::New()
-		.Derive::<LibraryMaintain::Tools::Derive::NlsDomain>(
-			&LibraryMaintain::Tools::Derive::NlsInput {
+	let NLS = Machine::New()
+		.Derive::<LibraryMaintain::Tools::Derive::NLSDomain>(
+			&LibraryMaintain::Tools::Derive::NLSInput {
 				Root:Scratch.clone(),
 				Locale:None,
 				Directories:vec![Scratch.join("out")],
@@ -462,14 +462,14 @@ fn Provenance_And_Tools_Domains_Stamp_Canonical_Certificates() {
 		)
 		.expect("nls derive");
 
-	assert_eq!(Nls.Certificate.Schema, "Land.Certificate/1");
-	assert_eq!(Nls.Certificate.Generator, "Maintain Tools Nls");
-	assert_eq!(Nls.Certificate.Policy, "DirectiveOnly");
-	assert!(!Nls.Certificate.Regen.is_empty());
-	assert_eq!(Nls.Certificate.Findings, Nls.Findings);
-	assert_eq!(Nls.Certificate.Invariants.len(), 1);
-	assert_eq!(Nls.Certificate.Invariants[0].Id, "Checks");
-	assert!(Nls.Certificate.Metadata.contains_key("Rows"));
+	assert_eq!(NLS.Certificate.Schema, "Land.Certificate/1");
+	assert_eq!(NLS.Certificate.Generator, "Maintain Tools NLS");
+	assert_eq!(NLS.Certificate.Policy, "DirectiveOnly");
+	assert!(!NLS.Certificate.Regen.is_empty());
+	assert_eq!(NLS.Certificate.Findings, NLS.Findings);
+	assert_eq!(NLS.Certificate.Invariants.len(), 1);
+	assert_eq!(NLS.Certificate.Invariants[0].ID, "Checks");
+	assert!(NLS.Certificate.Metadata.contains_key("Rows"));
 
 	let _ = std::fs::remove_dir_all(&Scratch);
 
@@ -503,7 +503,7 @@ fn FeatureMatrix_Provenance_Equals_Rendered_Canonical_Certificate() {
 		)
 		.expect("feature-matrix derive");
 
-	let Text = LibraryMaintain::FeatureMatrix::Matrix::Certificate_Json(
+	let Text = LibraryMaintain::FeatureMatrix::Matrix::Certificate_JSON(
 		&Root,
 		&Outcome.Value,
 	)
@@ -519,7 +519,7 @@ fn FeatureMatrix_Provenance_Equals_Rendered_Canonical_Certificate() {
 	assert_eq!(Parsed.Key, Outcome.Key);
 
 	let mut Unique:Vec<&str> =
-		Outcome.Value.Gaps.iter().map(|Each| Each.Id.as_str()).collect();
+		Outcome.Value.Gaps.iter().map(|Each| Each.ID.as_str()).collect();
 
 	Unique.sort();
 
@@ -607,7 +607,7 @@ fn Conformance_Domain_Attests_Manifest_And_Reuses() {
 
 	assert_eq!(First.Certificate.Inputs[0].Kind, "File");
 
-	assert_eq!(First.Certificate.Inputs[0].Sha256, First.Value.Manifest_Digest);
+	assert_eq!(First.Certificate.Inputs[0].SHA256, First.Value.Manifest_Digest);
 
 	assert!(First.Certificate.Outputs.is_empty());
 
@@ -996,7 +996,7 @@ fn Conformance_Rejects_Inconsistent_Manifest_In_Scratch() {
 fn Catalog_Ledger_Projection_Matches_Generation_Ledger() {
 	let Root = root();
 
-	let Projection = Catalog::Ledger_Json();
+	let Projection = Catalog::Ledger_JSON();
 
 	let Rows =
 		Projection["Artifacts"].as_array().expect("projection artifacts array");
@@ -1202,21 +1202,21 @@ fn FactKeys_Fingerprint_Equals_Manual_Raw_Concatenation() {
 }
 
 #[test]
-fn KnowledgeDce_Digests_Only_Equals_Full_Ingest() {
+fn KnowledgeDCE_Digests_Only_Equals_Full_Ingest() {
 	let Root = root();
 
 	let Full =
-		LibraryMaintain::KnowledgeDce::Ingest::Fn(&Root).expect("full ingest");
+		LibraryMaintain::KnowledgeDCE::Ingest::Fn(&Root).expect("full ingest");
 
-	let Only = LibraryMaintain::KnowledgeDce::Ingest::Digests_Only(&Root)
+	let Only = LibraryMaintain::KnowledgeDCE::Ingest::Digests_Only(&Root)
 		.expect("digest-only ingest");
 
 	assert_eq!(Only, Full.Digests);
 
 	assert_eq!(
-		LibraryMaintain::KnowledgeDce::Contract::Fingerprint_Of(&Only)
+		LibraryMaintain::KnowledgeDCE::Contract::Fingerprint_Of(&Only)
 			.As_Bytes(),
-		LibraryMaintain::KnowledgeDce::Contract::Fingerprint_Of(&Full.Digests)
+		LibraryMaintain::KnowledgeDCE::Contract::Fingerprint_Of(&Full.Digests)
 			.As_Bytes()
 	);
 }

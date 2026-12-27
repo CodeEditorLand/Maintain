@@ -1,4 +1,4 @@
-//! # KnowledgeDce::Run: run the whole knowledge-driven DCE machine
+//! # KnowledgeDCE::Run: run the whole knowledge-driven DCE machine
 //!
 //! ## Contract
 //!
@@ -9,7 +9,7 @@
 //!   `RouteDispatch.ts`.
 //! - `Fn_Ingested(Root, Options, Ingested) -> Result<RunOutcome, String>`: the
 //!   same shell over a snapshot the caller already ingested (the shared
-//!   `Derivation::KnowledgeDce::Input` uses it so `Fingerprint` and `Derive`
+//!   `Derivation::KnowledgeDCE::Input` uses it so `Fingerprint` and `Derive`
 //!   share one ingest); it reads only the previous `State.json` cache, never
 //!   the DCE sources, and returns the same `RunOutcome` as `Fn`.
 //! - `Write:true` stages every changed artifact to a sibling temporary file
@@ -148,7 +148,7 @@ pub fn Fn(Root:&Path, Options:&Options) -> Result<RunOutcome, String> {
 /// Run the machine over an already-ingested snapshot.
 ///
 /// The caller owns the single ingest (`Ingest::Fn` or the shared
-/// `Derivation::KnowledgeDce::Input` snapshot); this shell reads only the
+/// `Derivation::KnowledgeDCE::Input` snapshot); this shell reads only the
 /// previous `State.json` cache, runs the services stage and the pure
 /// derivation over `Ingested`, and stages/commits artifacts according to
 /// `Options.Write`. `Fn` delegates here after its one ingest, so both entry

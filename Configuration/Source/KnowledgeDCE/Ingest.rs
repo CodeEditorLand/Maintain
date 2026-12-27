@@ -1,4 +1,4 @@
-//! # KnowledgeDce::Ingest: read every DCE source once and digest its raw bytes
+//! # KnowledgeDCE::Ingest: read every DCE source once and digest its raw bytes
 //!
 //! ## Contract
 //!
@@ -49,7 +49,7 @@ use super::{
 		ShimLevelSource,
 		TierTableSource,
 	},
-	Json::{Object, ReadText, Sha256},
+	JSON::{Object, ReadText, SHA256},
 	Values::{DefineRow, Descriptor, Facts, Overlay, TierRow, Values},
 };
 
@@ -103,7 +103,7 @@ fn Fact_String(Value:Option<&Value>) -> String {
 
 		Some(Value::Number(Each)) => Each.to_string(),
 
-		Some(Other) => super::Json::Compact(Other),
+		Some(Other) => super::JSON::Compact(Other),
 	}
 }
 
@@ -129,11 +129,11 @@ fn Parse_Facts(Raw:&BTreeMap<String, String>) -> Result<Facts, String> {
 
 			*Out.ServicesBySide.entry(Side).or_insert(0) += 1;
 
-			Out.ServiceIds.push(Fact_String(Row.get("ID")));
+			Out.ServiceIDs.push(Fact_String(Row.get("ID")));
 		}
 	}
 
-	Out.ServiceIds.sort();
+	Out.ServiceIDs.sort();
 
 	for (Name, Target) in [
 		("consumers", &mut Out.Consumers),
@@ -290,7 +290,7 @@ fn Digest_Source(Root:&Path, Relative:&str) -> Result<String, String> {
 		Err(_) => {
 			let Text = ReadText(Root, Relative)?;
 
-			Ok(Sha256(&Text))
+			Ok(SHA256(&Text))
 		},
 	}
 }
@@ -302,7 +302,7 @@ fn Digest_Source(Root:&Path, Relative:&str) -> Result<String, String> {
 /// The eight direct sources, the five fact tables and the profile
 /// environment files are hashed with the shared metadata-validated SHA-256
 /// cache; the two composite directory digests are composed from those file
-/// digests with the same `Canonical`/`Object`/`Sha256` helpers as `Fn`, so
+/// digests with the same `Canonical`/`Object`/`SHA256` helpers as `Fn`, so
 /// the returned map is byte-for-byte identical to `Fn(Root)?.Digests`.
 ///
 /// # Errors
@@ -367,12 +367,12 @@ pub fn Digests_Only(Root:&Path) -> Result<BTreeMap<String, String>, String> {
 
 	Digests.insert(
 		format!("{FactsDirectory}/*"),
-		Sha256(&super::Json::Canonical(&Object(Fact_Hashes))),
+		SHA256(&super::JSON::Canonical(&Object(Fact_Hashes))),
 	);
 
 	Digests.insert(
 		format!("{ProfileEnvDirectory}/*"),
-		Sha256(&super::Json::Canonical(&Object(Env_Hashes))),
+		SHA256(&super::JSON::Canonical(&Object(Env_Hashes))),
 	);
 
 	Ok(Digests)
@@ -437,7 +437,7 @@ pub fn Fn(Root:&Path) -> Result<Ingested, String> {
 	let mut Digests:BTreeMap<String, String> = BTreeMap::new();
 
 	for (Source, Text) in &Raw {
-		Digests.insert(Source.clone(), Sha256(Text));
+		Digests.insert(Source.clone(), SHA256(Text));
 	}
 
 	let Fact_Hashes:Vec<(&str, Value)> = FactTables
@@ -445,7 +445,7 @@ pub fn Fn(Root:&Path) -> Result<Ingested, String> {
 		.map(|Name| {
 			(
 				*Name,
-				Value::String(Sha256(
+				Value::String(SHA256(
 					Fact_Raw.get(*Name).map(String::as_str).unwrap_or(""),
 				)),
 			)
@@ -454,17 +454,17 @@ pub fn Fn(Root:&Path) -> Result<Ingested, String> {
 
 	Digests.insert(
 		format!("{FactsDirectory}/*"),
-		Sha256(&super::Json::Canonical(&Object(Fact_Hashes))),
+		SHA256(&super::JSON::Canonical(&Object(Fact_Hashes))),
 	);
 
 	let Env_Hashes:Vec<(&str, Value)> = Env_Raw
 		.iter()
-		.map(|(Name, Text)| (Name.as_str(), Value::String(Sha256(Text))))
+		.map(|(Name, Text)| (Name.as_str(), Value::String(SHA256(Text))))
 		.collect();
 
 	Digests.insert(
 		format!("{ProfileEnvDirectory}/*"),
-		Sha256(&super::Json::Canonical(&Object(Env_Hashes))),
+		SHA256(&super::JSON::Canonical(&Object(Env_Hashes))),
 	);
 
 	let Overlays:BTreeMap<String, Overlay> = super::Parse::Overlays(

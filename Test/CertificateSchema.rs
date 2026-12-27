@@ -13,7 +13,7 @@
 //! - `Fresh_Detects_Stale_Inputs_And_Drifted_Outputs`: file rows detect
 //!   `StaleInput`, `DriftedOutput` and `MissingOutput` against a temp root.
 //! - `Committed_Domain_Certificates_Share_One_Schema`: the checked-in FactKeys,
-//!   KnowledgeDce and Tauri certificates all parse to the same canonical type
+//!   KnowledgeDCE and Tauri certificates all parse to the same canonical type
 //!   with the same schema/machine tag and verify structurally.
 //! - `Engine_Stamps_Canonical_Provenance_Across_Domains`: one `Machine` derives
 //!   a nested domain pair; each certificate is canonical, the predecessor is
@@ -24,7 +24,7 @@
 //!
 //! ## Limits
 //!
-//! - `Fresh` on KnowledgeDce/Tauri is not asserted here because those
+//! - `Fresh` on KnowledgeDCE/Tauri is not asserted here because those
 //!   certificates cover generated inputs that other generators rewrite; the
 //!   domain freshness tests own that comparison.
 //! - Builds/tests are not run in this pass; these are authored tests.
@@ -122,7 +122,7 @@ fn Sample_Certificate() -> Certificate {
 			Some("out/result.txt"),
 		)],
 		Invariants:vec![Invariant {
-			Id:String::from("sample-invariant"),
+			ID:String::from("sample-invariant"),
 			Ok:true,
 			Detail:String::from("holds"),
 		}],
@@ -253,7 +253,7 @@ fn Verify_Accepts_Folded_Key_And_Rejects_Tampering() {
 
 	let mut Bad_Digest = Cert.clone();
 
-	Bad_Digest.Outputs[0].Sha256 = String::from("not-a-digest");
+	Bad_Digest.Outputs[0].SHA256 = String::from("not-a-digest");
 
 	let Codes:Vec<String> = Hosted::Certificate::Verify(&Bad_Digest)
 		.into_iter()
@@ -357,8 +357,8 @@ fn Committed_Domain_Certificates_Share_One_Schema() {
 		),
 		(
 			".config/land/generated/knowledge-dce/Certificate.json",
-			"Maintain.KnowledgeDce",
-			"Maintain KnowledgeDce",
+			"Maintain.KnowledgeDCE",
+			"Maintain KnowledgeDCE",
 		),
 		(
 			"Element/Mountain/Configuration/Generated/Tauri/Certificate.json",

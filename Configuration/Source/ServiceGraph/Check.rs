@@ -12,7 +12,7 @@
 //!
 //! ## Limits
 //!
-//! - Uses `Witness:true` (the default); KnowledgeDce's own stage uses
+//! - Uses `Witness:true` (the default); KnowledgeDCE's own stage uses
 //!   `Witness:false`.
 //! - Registered in `Validate::Registry` by the Validate owner; this module only
 //!   supplies the adapter.

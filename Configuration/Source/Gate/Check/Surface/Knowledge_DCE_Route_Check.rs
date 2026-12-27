@@ -1,8 +1,8 @@
-//! # Gate::Check::Surface::Knowledge_Dce_Route_Check: typed route dispatch decisions agree with the generated Wind helper
+//! # Gate::Check::Surface::Knowledge_DCE_Route_Check: typed route dispatch decisions agree with the generated Wind helper
 //!
 //! ## Contract
 //!
-//! - `Fn`: run the typed `KnowledgeDce` machine and, for every profile
+//! - `Fn`: run the typed `KnowledgeDCE` machine and, for every profile
 //!   decision, check the routing facts the Wind/Sky consumers read:
 //!   - `Decision.RouteDispatch` covers exactly every `ChannelRouteTier` prefix
 //!     plus every Mountain-owned pin, with the tier each capability resolves to
@@ -17,7 +17,7 @@
 //!   - every `ChannelPrefix` is either dispatched or a fallback prefix;
 //!   - the on-disk generated `RouteDispatch.ts` (imported by Sky's define block
 //!     and `_ResolveTierForRoute.ts`) equals
-//!     `KnowledgeDce::Render::RouteDispatch(Values, Digests)`.
+//!     `KnowledgeDCE::Render::RouteDispatch(Values, Digests)`.
 //! - `MUST` consume the typed `Decide::Decision` and `Values`, never the
 //!   generated `Plan.json`.
 //! - `MUST NOT` write; a stale helper is reported with the regeneration
@@ -41,12 +41,12 @@ pub fn Fn() -> Result<(), String> {
 	let LandRoot =
 		crate::Runtime::Root::Fn::Fn().map_err(|Each| Each.to_string())?;
 
-	let Ingested = crate::KnowledgeDce::Ingest::Fn(&LandRoot)?;
+	let Ingested = crate::KnowledgeDCE::Ingest::Fn(&LandRoot)?;
 
-	let Graph = crate::KnowledgeDce::Graph::Build(&Ingested.Values);
+	let Graph = crate::KnowledgeDCE::Graph::Build(&Ingested.Values);
 
 	let Decisions =
-		crate::KnowledgeDce::Decide::DecideProfiles(&Graph, &Ingested.Values);
+		crate::KnowledgeDCE::Decide::DecideProfiles(&Graph, &Ingested.Values);
 
 	let Values = &Ingested.Values;
 
@@ -101,8 +101,8 @@ pub fn Fn() -> Result<(), String> {
 			}
 		}
 
-		let Expected_Define = crate::KnowledgeDce::JSON::Compact(
-			&crate::KnowledgeDce::JSON::StrMap(Dispatch),
+		let Expected_Define = crate::KnowledgeDCE::JSON::Compact(
+			&crate::KnowledgeDCE::JSON::StrMap(Dispatch),
 		);
 
 		let Define = Decision
@@ -145,7 +145,7 @@ pub fn Fn() -> Result<(), String> {
 			));
 		}
 
-		let Row = crate::KnowledgeDce::Plan::IPC_Tiers(Decision);
+		let Row = crate::KnowledgeDCE::Plan::IPC_Tiers(Decision);
 
 		let Reachable:Vec<String> = Row
 			.get("ReachableRoutePrefixes")
@@ -160,7 +160,7 @@ pub fn Fn() -> Result<(), String> {
 		let Expected_Reachable:Vec<String> = Dispatch
 			.iter()
 			.filter(|(_, Each)| {
-				crate::KnowledgeDce::Contract::HostTiers
+				crate::KnowledgeDCE::Contract::HostTiers
 					.contains(&Each.as_str())
 			})
 			.map(|(Prefix, _)| Prefix.clone())
@@ -207,31 +207,31 @@ pub fn Fn() -> Result<(), String> {
 		}
 	}
 
-	let Expected = crate::KnowledgeDce::Render::RouteDispatch(
+	let Expected = crate::KnowledgeDCE::Render::RouteDispatch(
 		&Ingested.Values,
 		&Ingested.Digests,
 	);
 
 	let Path =
-		LandRoot.join(crate::KnowledgeDce::Contract::RouteDispatchGenerated);
+		LandRoot.join(crate::KnowledgeDCE::Contract::RouteDispatchGenerated);
 
 	match std::fs::read_to_string(&Path) {
 		Ok(Text) if Text == Expected => {},
 
 		Ok(_) => {
 			Findings.push(format!(
-				"{} differs from KnowledgeDce::Render::RouteDispatch; run \
-				 `Maintain KnowledgeDce` to regenerate the Wind helper Sky \
+				"{} differs from KnowledgeDCE::Render::RouteDispatch; run \
+				 `Maintain KnowledgeDCE` to regenerate the Wind helper Sky \
 				 and _ResolveTierForRoute.ts consume",
-				crate::KnowledgeDce::Contract::RouteDispatchGenerated
+				crate::KnowledgeDCE::Contract::RouteDispatchGenerated
 			));
 		},
 
 		Err(Cause) => {
 			Findings.push(format!(
-				"{} cannot be read ({Cause}); run `Maintain KnowledgeDce` to \
+				"{} cannot be read ({Cause}); run `Maintain KnowledgeDCE` to \
 				 regenerate the Wind helper",
-				crate::KnowledgeDce::Contract::RouteDispatchGenerated
+				crate::KnowledgeDCE::Contract::RouteDispatchGenerated
 			));
 		},
 	}

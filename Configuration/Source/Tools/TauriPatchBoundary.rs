@@ -568,7 +568,7 @@ pub fn Check(Root:&Path) -> crate::Validate::Report::Report {
 
 	match TauriSurface::ResolveRegisteredCommands(Root, &[CommandSource]) {
 		Ok(Commands) => {
-			let Allowed = TauriSurface::ParsePermissionsToml(&Read(&format!(
+			let Allowed = TauriSurface::ParsePermissionsTOML(&Read(&format!(
 				"{MOUNTAIN}/permissions/default.toml"
 			)))
 			.map(|Parsed| Parsed.Allow)

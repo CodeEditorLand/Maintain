@@ -1,4 +1,4 @@
-//! # KnowledgeDce::Validate: every structural invariant the plan claims
+//! # KnowledgeDCE::Validate: every structural invariant the plan claims
 //!
 //! ## Contract
 //!

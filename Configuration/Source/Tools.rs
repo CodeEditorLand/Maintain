@@ -5,10 +5,10 @@
 //! - Declares one bounded context per migrated script: `TauriSurface`
 //!   (generator + validator for Mountain's Tauri ACL/CSP/MIME surface),
 //!   `TauriScripts` (embedded-script tracking, template substitution and OXC
-//!   syntax validation), `TauriGlobalApi` (lazy global API policy),
+//!   syntax validation), `TauriGlobalAPI` (lazy global API policy),
 //!   `TauriPatchBoundary` (vendored Tauri/Tao/Wry/plugin patch registry and
 //!   helper-module wiring), `BuildConfig` (Cargo config/profile invariants and
-//!   the single Tauri `beforeBuildCommand` owner), `Nls` (generated NLS
+//!   the single Tauri `beforeBuildCommand` owner), `NLS` (generated NLS
 //!   artefact validation), `CoverageMatrix` (derived coverage summary tables)
 //!   and `PruneIncremental` (the target cache cleanup engine behind the
 //!   canonical `Maintain Clean` verb and the legacy `Tools PruneIncremental`
@@ -27,7 +27,7 @@
 //!
 //! - Does not execute JavaScript. The `ipc-protocol.js` transport lifecycle
 //!   behaviour stays in Mountain's minimal Node test
-//!   (`Element/Mountain/Test/App/TauriIpcTransport.test.mjs`) because it
+//!   (`Element/Mountain/Test/App/TauriIPCTransport.test.mjs`) because it
 //!   genuinely exercises JS; every static check lives in `TauriScripts`.
 //! - `PruneIncremental` is the single cleanup engine that deletes target
 //!   entries, and only with `--Apply`; `Maintain Clean` is its canonical CLI
@@ -42,11 +42,11 @@ pub mod CoverageMatrix;
 
 pub mod Derive;
 
-pub mod Nls;
+pub mod NLS;
 
 pub mod PruneIncremental;
 
-pub mod TauriGlobalApi;
+pub mod TauriGlobalAPI;
 
 pub mod TauriPatchBoundary;
 
@@ -72,8 +72,8 @@ pub enum Verb {
 	TauriScripts,
 
 	/// Check the lazy Tauri global API policy.
-	#[command(name = "TauriGlobalApi")]
-	TauriGlobalApi,
+	#[command(name = "TauriGlobalAPI")]
+	TauriGlobalAPI,
 
 	/// Check the vendored Tauri/Tao/Wry/plugin patch boundary registry.
 	#[command(name = "TauriPatchBoundary")]
@@ -84,8 +84,8 @@ pub enum Verb {
 	BuildConfig,
 
 	/// Validate generated Rest NLS artefacts.
-	#[command(name = "Nls")]
-	Nls {
+	#[command(name = "NLS")]
+	NLS {
 		/// A translated message array to compare with the English defaults.
 		#[arg(long = "Locale", alias = "locale")]
 		Locale:Option<std::path::PathBuf>,
@@ -192,8 +192,8 @@ pub fn Fn(Operation:Verb) -> crate::Runtime::Error::Result::Type<()> {
 			Ok(())
 		},
 
-		Verb::TauriGlobalApi => {
-			let Code = crate::Tools::TauriGlobalApi::Run(&Root);
+		Verb::TauriGlobalAPI => {
+			let Code = crate::Tools::TauriGlobalAPI::Run(&Root);
 
 			if Code != 0 {
 				std::process::exit(Code);
@@ -222,8 +222,8 @@ pub fn Fn(Operation:Verb) -> crate::Runtime::Error::Result::Type<()> {
 			Ok(())
 		},
 
-		Verb::Nls { Locale, Directories } => {
-			let Code = crate::Tools::Nls::Run(&Root, Locale, Directories);
+		Verb::NLS { Locale, Directories } => {
+			let Code = crate::Tools::NLS::Run(&Root, Locale, Directories);
 
 			if Code != 0 {
 				std::process::exit(Code);

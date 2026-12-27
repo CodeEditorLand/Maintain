@@ -1,4 +1,4 @@
-//! # Tools::Nls: validate Rest's generated NLS artefacts
+//! # Tools::NLS: validate Rest's generated NLS artefacts
 //!
 //! ## Contract
 //!
@@ -877,7 +877,7 @@ pub fn ValidateDirectories(
 	ValidateTargets(Root, Locale, Directories).0
 }
 
-/// Run the `Nls` operation; returns the process exit code.
+/// Run the `NLS` operation; returns the process exit code.
 pub fn Run(
 	Root:&Path,
 	Locale:Option<PathBuf>,
@@ -930,5 +930,5 @@ pub fn Run(
 }
 
 #[cfg(test)]
-#[path = "Nls/Tests.rs"]
+#[path = "NLS/Tests.rs"]
 mod Tests;
