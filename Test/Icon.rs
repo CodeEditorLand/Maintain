@@ -225,7 +225,7 @@ fn reactor_flavours_and_features_select_the_reactor_icon() {
 		"ReactorBuild",
 		"RestReactorBuild",
 		"ReactorBackend,DebugREPL",
-		"ReactorBestEffort + ReactorRpc",
+		"ReactorBestEffort + ReactorRPC",
 		"ProactorOperations",
 	] {
 		assert_eq!(
