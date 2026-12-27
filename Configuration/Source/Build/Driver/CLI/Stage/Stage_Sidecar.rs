@@ -9,28 +9,21 @@ pub(crate) fn Fn(
 
 	Environment:&HashMap<String, String>,
 ) -> Type<()> {
-	let Version = Environment
-		.get("NODE_VERSION")
-		.map(|Each| Each.trim())
-		.filter(|Each| !Each.is_empty())
-		.ok_or_else(|| {
-			Enum::Refused(
-				"NODE_VERSION is not set; cannot stage the Node sidecar"
-					.to_string(),
-			)
-		})?;
-
 	let Triple =
 		crate::Build::Contract::Target::Detect::Fn().map_err(|Cause| {
 			Enum::Refused(format!("cannot detect target triple: {Cause}"))
 		})?;
 
-	let Source = Root
-		.join("Element/SideCar")
-		.join(&Triple)
-		.join("NODE")
-		.join(Version)
-		.join(if cfg!(windows) { "node.exe" } else { "bin/node" });
+	let Version = crate::Build::Contract::Target::Node::Resolve::Fn(
+		Root,
+		&Triple,
+		Environment.get("NODE_VERSION").map(String::as_str),
+	)
+	.map_err(Enum::Refused)?;
+
+	let Source = crate::Build::Contract::Target::Node::Executable::Fn(
+		Root, &Triple, &Version,
+	);
 
 	if !Source.is_file() {
 		return Err(Enum::Refused(format!(

@@ -20,6 +20,26 @@ pub(crate) fn Fn(Environment:&HashMap<String, String>) -> Type<()> {
 		.map(|Each| Each == "production")
 		.unwrap_or(false);
 
+	// The explicit test-build identity is part of the tree's reuse key: a
+	// product build must never reuse a test-staged tree and a test build must
+	// not silently reuse a product tree.
+	let TestIdentity =
+		crate::Build::Driver::CLI::Environment::Test_Build::Identity(
+			Environment,
+		)
+		.map_err(Enum::Refused)?;
+
+	if TestIdentity
+		!= crate::Build::Driver::CLI::Environment::Test_Build::PRODUCT_IDENTITY
+		&& Release
+	{
+		return Err(Enum::Refused(String::from(
+			"LandTestMode: refused for release/production build \
+			 (NODE_ENV=production); upstream test staging is only available \
+			 for debug/test profiles",
+		)));
+	}
+
 	let Need = Store::Runtime::Poll::Need::Struct {
 		From:"Rest",
 
@@ -46,8 +66,13 @@ pub(crate) fn Fn(Environment:&HashMap<String, String>) -> Type<()> {
 
 	let RewriteDigest = Rest_Rewrite_Digest(&Root);
 
-	let MarkerValue =
-		format!("{Product}|{BundleMode}|{WindIPCDigest}|{RewriteDigest}");
+	let MarkerValue = Marker_Value(
+		&Product,
+		&BundleMode,
+		&WindIPCDigest,
+		&RewriteDigest,
+		&TestIdentity,
+	);
 
 	let Marker = Root.join("Element/Rest/Target/.LandRestProduct");
 
@@ -56,11 +81,12 @@ pub(crate) fn Fn(Environment:&HashMap<String, String>) -> Type<()> {
 			== Some(MarkerValue.as_str())
 	{
 		println!(
-			"\nReusing: Rest/Tree for Product={} mode={} wind-ipc={} rewrite={} (marker {})",
+			"\nReusing: Rest/Tree for Product={} mode={} wind-ipc={} rewrite={} test={} (marker {})",
 			Product,
 			BundleMode,
 			WindIPCDigest,
 			RewriteDigest,
+			TestIdentity,
 			Marker.display()
 		);
 
@@ -117,6 +143,45 @@ pub(crate) fn Fn(Environment:&HashMap<String, String>) -> Type<()> {
 	}
 
 	Outcome
+}
+
+/// The `Rest/Tree` reuse key: product, bundle mode, Wind IPC tables, Rewrite
+/// program and the explicit test-build identity.
+fn Marker_Value(
+	Product:&str,
+	BundleMode:&str,
+	WindIPCDigest:&str,
+	RewriteDigest:&str,
+	TestIdentity:&str,
+) -> String {
+	format!(
+		"{Product}|{BundleMode}|{WindIPCDigest}|{RewriteDigest}|test={TestIdentity}"
+	)
+}
+
+#[cfg(test)]
+mod Tests {
+	use super::Marker_Value;
+
+	#[test]
+	fn Marker_Key_Tracks_Test_Identity() {
+		let Product =
+			Marker_Value("Full", "bundled", "wind", "rewrite", "product");
+
+		let Test =
+			Marker_Value("Full", "bundled", "wind", "rewrite", "test-abc");
+
+		assert_ne!(Product, Test);
+
+		assert_ne!(
+			Test,
+			Marker_Value("Full", "bundled", "wind", "rewrite", "test-def")
+		);
+
+		assert!(Product.ends_with("|test=product"));
+
+		assert!(Test.ends_with("|test=test-abc"));
+	}
 }
 
 use std::{collections::HashMap, path::PathBuf};

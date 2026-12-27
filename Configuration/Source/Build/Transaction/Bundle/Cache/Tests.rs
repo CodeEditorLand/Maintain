@@ -270,6 +270,72 @@ fn Fingerprint_Stable_And_Tracks_Request_Env_And_Generator() {
 	);
 }
 
+/// The explicit test-build identity changes the bundle cache key, and the
+/// default roots are stable when blank or named explicitly.
+#[test]
+fn Fingerprint_Tracks_Test_Build_Identity() {
+	let Temp = Temp::New("test-axis");
+
+	let Generator = Temp.Path("Rest.exe");
+
+	let Request = Sample_Request();
+
+	let mut Product = Sample_Env();
+
+	Product.insert("LandTestMode".to_string(), "0".to_string());
+
+	let Base = Fingerprint::Fn(&Request, OUT_REL, Some(&Generator), &Product)
+		.expect("product fingerprint");
+
+	let mut Test = Product.clone();
+
+	Test.insert("LandTestMode".to_string(), "1".to_string());
+
+	Test.insert("LandTestRoots".to_string(), String::new());
+
+	Test.insert("LandTestHarness".to_string(), String::new());
+
+	let Enabled = Fingerprint::Fn(&Request, OUT_REL, Some(&Generator), &Test)
+		.expect("test fingerprint");
+
+	assert_ne!(Base, Enabled, "test mode must invalidate the bundle");
+
+	let mut Other_Roots = Test.clone();
+
+	Other_Roots.insert(
+		"LandTestRoots".to_string(),
+		"vs/editor/test/common".to_string(),
+	);
+
+	assert_ne!(
+		Enabled,
+		Fingerprint::Fn(&Request, OUT_REL, Some(&Generator), &Other_Roots)
+			.expect("other roots")
+	);
+
+	let mut Other_Harness = Test.clone();
+
+	Other_Harness
+		.insert("LandTestHarness".to_string(), "Custom/Harness".to_string());
+
+	assert_ne!(
+		Enabled,
+		Fingerprint::Fn(&Request, OUT_REL, Some(&Generator), &Other_Harness)
+			.expect("other harness")
+	);
+
+	let mut Default_Roots = Test.clone();
+
+	Default_Roots
+		.insert("LandTestRoots".to_string(), "vs/base/test/common".to_string());
+
+	assert_eq!(
+		Enabled,
+		Fingerprint::Fn(&Request, OUT_REL, Some(&Generator), &Default_Roots)
+			.expect("default roots")
+	);
+}
+
 /// The marker round-trips escaped paths and rejects malformed, unsafe or
 /// incomplete text.
 #[test]

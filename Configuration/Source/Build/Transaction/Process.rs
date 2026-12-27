@@ -5,9 +5,11 @@
 //! - `Fn(&Argument::Struct) -> Result<(), Enum>`: validates the project
 //!   directory and configuration, guards `Cargo.toml` and the Tauri config,
 //!   derives the product name and bundle identifier from the flavours, renames
-//!   the manifest, reads the version, stages the Node.js sidecar, edits the
-//!   Tauri configuration, injects `LSEnvironment` on macOS, runs the command,
-//!   cleans the temporary sidecar directories and restores the guarded files.
+//!   the manifest, reads the version, resolves and stages the Node.js sidecar
+//!   (an explicit version wins; an unspecified one selects the highest
+//!   installed SideCar major numerically), edits the Tauri configuration,
+//!   injects `LSEnvironment` on macOS, runs the command, cleans the temporary
+//!   sidecar directories and restores the guarded files.
 //! - `MUST` each edited file has exactly one guard and is restored on drop.
 //! - `MUST` the first failure propagate and leave the guards to restore.
 //! - `MUST` forward `CargoFeatures` to a `pnpm tauri build` command only when
@@ -15,8 +17,9 @@
 //! - Refuses a missing project directory (`Enum::Missing`), a missing Tauri
 //!   configuration (`Enum::Config`), an empty command (`Enum::NoCommand`), an
 //!   existing backup (`Guard` -> `Enum::Exists`), a non-zero build
-//!   (`Enum::Shell`), an unsupported target (`Enum::Target`) and IO/parse/edit
-//!   errors (mechanism: `Result`).
+//!   (`Enum::Shell`), an unprovisioned Node sidecar (`Enum::Sidecar`), an
+//!   unsupported target (`Enum::Target`) and IO/parse/edit errors (mechanism:
+//!   `Result`).
 //!
 //! ## Limits
 //!
@@ -97,6 +100,21 @@ pub fn Fn(Argument:&Struct) -> Result<(), Enum> {
 			return Err(Enum::Config);
 		},
 	}
+
+	// Resolve the Node sidecar before naming or staging the product: an
+	// explicit `--NodeVersion`/`NODE_VERSION` wins when provisioned, an
+	// unspecified one selects the highest installed SideCar major numerically.
+	let Root = std::env::current_dir()?;
+
+	let Triple = Detect::Fn().map_err(Enum::Target)?;
+
+	let SelectedNodeVersion =
+		crate::Build::Contract::Target::Node::Resolve::Fn(
+			&Root,
+			&Triple,
+			Argument.NodeVersion.as_deref(),
+		)
+		.map_err(Enum::Sidecar)?;
 
 	// Create guards for file backup and restoration.
 	let CargoGuard = Guard::New(CargoPath.clone(), "Cargo.toml".to_string())?;
@@ -208,25 +226,12 @@ pub fn Fn(Argument:&Struct) -> Result<(), Enum> {
 		None => {},
 	}
 
-	// Include the Node.js version in the product name.
-	match &Argument.NodeVersion {
-		Some(Version) => {
-			match Version.is_empty() {
-				true => {},
+	// Include the resolved Node.js version in the product name.
+	NamePartsForProductName.push(format!("{}NodeVersion", SelectedNodeVersion));
 
-				false => {
-					NamePartsForProductName
-						.push(format!("{}NodeVersion", Version).clone());
+	NamePartsForID.push("node".to_string());
 
-					NamePartsForID.push("node".to_string());
-
-					NamePartsForID.push(Version.to_string());
-				},
-			}
-		},
-
-		None => {},
-	}
+	NamePartsForID.push(SelectedNodeVersion.clone());
 
 	// Include the build flags in the product name.
 	if Argument.Bundle.as_ref().is_some_and(|Value| Value == "true") {
@@ -352,76 +357,57 @@ pub fn Fn(Argument:&Struct) -> Result<(), Enum> {
 	let AppVersion =
 		toml::from_str::<Manifest::Struct>(&VersionText)?.Version().to_string();
 
-	// Stage the Node.js sidecar when one was selected.
-	let SidecarPath = match &Argument.NodeVersion {
-		Some(Version) => {
-			Report::Detail(
-				Word::Note,
-				&[&format!("Selected Node.js version: {}", Version)],
-			);
+	// Stage the resolved Node.js sidecar.
+	let SidecarPath = {
+		Report::Detail(
+			Word::Note,
+			&[&format!("Selected Node.js version: {}", SelectedNodeVersion)],
+		);
 
-			let Triple = Detect::Fn().map_err(Enum::Target)?;
+		let Executable = crate::Build::Contract::Target::Node::Executable::Fn(
+			&Root,
+			&Triple,
+			&SelectedNodeVersion,
+		);
 
-			let Executable = if cfg!(target_os = "windows") {
-				PathBuf::from(format!(
-					"./Element/SideCar/{}/NODE/{}/node.exe",
-					Triple, Version
-				))
-			} else {
-				PathBuf::from(format!(
-					"./Element/SideCar/{}/NODE/{}/bin/node",
-					Triple, Version
-				))
-			};
+		// A consistent, temporary directory for the staged binary.
+		let DirectorySideCarTemporary = ProjectDir.join("Binary");
 
-			// A consistent, temporary directory for the staged binary.
-			let DirectorySideCarTemporary = ProjectDir.join("Binary");
+		fs::create_dir_all(&DirectorySideCarTemporary)?;
 
-			fs::create_dir_all(&DirectorySideCarTemporary)?;
+		// The name Tauri will bundle the binary under.
+		let PathExecutableDestination = if cfg!(target_os = "windows") {
+			DirectorySideCarTemporary.join(format!("node-{}.exe", Triple))
+		} else {
+			DirectorySideCarTemporary.join(format!("node-{}", Triple))
+		};
 
-			// The name Tauri will bundle the binary under.
-			let PathExecutableDestination = if cfg!(target_os = "windows") {
-				DirectorySideCarTemporary.join(format!("node-{}.exe", Triple))
-			} else {
-				DirectorySideCarTemporary.join(format!("node-{}", Triple))
-			};
+		Report::Detail(
+			Word::Note,
+			&[&format!(
+				"Staging sidecar from {} to {}",
+				Executable.display(),
+				PathExecutableDestination.display()
+			)],
+		);
 
-			Report::Detail(
-				Word::Note,
-				&[&format!(
-					"Staging sidecar from {} to {}",
-					Executable.display(),
-					PathExecutableDestination.display()
-				)],
-			);
+		fs::copy(&Executable, &PathExecutableDestination)?;
 
-			fs::copy(&Executable, &PathExecutableDestination)?;
+		// On a Unix host, make the copied binary executable.
+		#[cfg(not(target_os = "windows"))]
+		{
+			let mut Permission =
+				fs::metadata(&PathExecutableDestination)?.permissions();
 
-			// On a Unix host, make the copied binary executable.
-			#[cfg(not(target_os = "windows"))]
-			{
-				let mut Permission =
-					fs::metadata(&PathExecutableDestination)?.permissions();
+			// rwxr-xr-x
+			Permission.set_mode(0o755);
 
-				// rwxr-xr-x
-				Permission.set_mode(0o755);
+			fs::set_permissions(&PathExecutableDestination, Permission)?;
 
-				fs::set_permissions(&PathExecutableDestination, Permission)?;
+			use std::os::unix::fs::PermissionsExt;
+		}
 
-				use std::os::unix::fs::PermissionsExt;
-			}
-
-			Some(ExternalBinNode())
-		},
-
-		None => {
-			Report::Detail(
-				Word::Note,
-				&["No Node.js flavour selected for bundling."],
-			);
-
-			None
-		},
+		Some(ExternalBinNode())
 	};
 
 	// Update the Tauri configuration and bundle the sidecar.

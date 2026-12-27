@@ -10,7 +10,8 @@
 /// Invalidates the `Rest/Tree` reuse marker after a server build: `Rest server`
 /// overwrites the shared tree in modules mode, while the marker is owned by
 /// `Prepare` for the Tauri products, so a later bundled build must not trust
-/// the old marker.
+/// the old marker. The marker key is test-aware (`Prepare`), and a server
+/// build receives the same normalized test environment from `Build`.
 pub(crate) fn Fn(Name:&str, Environment:&HashMap<String, String>) -> Type<()> {
 	let Root = std::env::current_dir().map_err(|Cause| {
 		Enum::Command(format!("current directory: {Cause}"))

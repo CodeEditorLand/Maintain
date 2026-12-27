@@ -34,9 +34,10 @@
 //!   `.turbo`, `.git`, `Test`, `Documentation`), `Element/Wind/Source`,
 //!   `Element/Worker/Target`, the compiled Rest tree (`out`, extensions,
 //!   product.json, extensions.manifest.json, node_modules.asar and
-//!   node_modules), the frontend-shaping environment variables and the
-//!   `Maintain` binary's size/mtime. A rebuild of the generator is a
-//!   conservative miss.
+//!   node_modules), the frontend-shaping environment variables and the explicit
+//!   test-build identity (`Environment::Test_Build`: mode, normalized roots and
+//!   harness), plus the `Maintain` binary's size/mtime. A rebuild of the
+//!   generator is a conservative miss.
 //! - A time-based development `Increment` (`__INCREMENT__` and `Increment`
 //!   unset with `NODE_ENV` not `production`) embeds the current time in the
 //!   pages, so the stage is uncacheable and always runs (`skip`).

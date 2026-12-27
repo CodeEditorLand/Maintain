@@ -14,10 +14,12 @@
 //!   every generated TS mirror is derived by the build itself.
 //! - `Prepare` compiles Wind first (`Compile_Wind`) and keys the `Rest/Tree`
 //!   reuse marker on
-//!   `Product|LandBundleMode|Wind_IPC_Digest|Rest_Rewrite_Digest`
-//!   (`Wind_IPC_Digest`, `Rest_Rewrite_Digest`), so the Rest tree always
-//!   bundles the current Wind channel tables and the current Rewrite
-//!   program/polyfill sources.
+//!   `Product|LandBundleMode|Wind_IPC_Digest|Rest_Rewrite_Digest|test=<identity>`
+//!   (`Wind_IPC_Digest`, `Rest_Rewrite_Digest`), where `<identity>` is the
+//!   normalized `LandTestMode`/`LandTestRoots`/`LandTestHarness` contract
+//!   (`Environment::Test_Build`), so the Rest tree always bundles the current
+//!   Wind channel tables, the current Rewrite program/polyfill sources and the
+//!   explicit test selection.
 //! - `Execute(&str, &Configuration::Struct, &HashMap<String, String>,
 //!   &[String]) -> Type<()>`: builds Cocoon (`Compile_Cocoon`) when the route
 //!   spawns the Cocoon extension host, then starts the `Maintain` binary with

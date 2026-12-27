@@ -67,6 +67,21 @@ pub(crate) fn Fn(
 	// falls back to the localhost plugin (no `devUrl`) resolves the embedded
 	// `frontendDist` and resource map instead of an empty asset map.
 	if IsDebug {
+		// Clear Tauri's additive resource copy destination before the dev child
+		// copies the current resource map into `Target/debug/Static`.
+		let Removed = crate::Build::Transaction::Mountain::Tauri::Clear_Resource_Destination::Fn(
+			&LandRoot,
+			true,
+		)
+		.map_err(Enum::Refused)?;
+
+		for Each in Removed {
+			println!(
+				"Cleared stale Tauri resource destination: {}",
+				Each.display()
+			);
+		}
+
 		// Tauri validates `frontendDist` (`Target/frontend`) before Cargo runs
 		// Mountain's build script, which skips configuration in dev mode; build
 		// the Sky pages and materialize the embedded frontend first, exactly as
@@ -92,6 +107,32 @@ pub(crate) fn Fn(
 		CommandArgs.push("--config".to_string());
 
 		CommandArgs.push(Override);
+	}
+
+	// `pnpm tauri dev` reads `--features` from the command line, not the
+	// `CargoFeatures` environment variable the build paths publish: forward the
+	// resolved set exactly as `Stage::Execute` and
+	// `Build::Transaction::Process` do for `pnpm tauri build`, leaving a
+	// caller-supplied `--features`/`-f` untouched.
+	if CommandArgs.len() >= 3
+		&& CommandArgs[0] == "pnpm"
+		&& CommandArgs[1] == "tauri"
+		&& CommandArgs[2] == "dev"
+	{
+		if let Some(Features) = EnvironmentVariables
+			.get("CargoFeatures")
+			.map(|Value| Value.trim())
+			.filter(|Value| !Value.is_empty())
+		{
+			if !CommandArgs
+				.iter()
+				.any(|Item| Item == "--features" || Item == "-f")
+			{
+				CommandArgs.push("--features".to_string());
+
+				CommandArgs.push(Features.to_string());
+			}
+		}
 	}
 
 	// The switches reach the child through its environment; Maintain also

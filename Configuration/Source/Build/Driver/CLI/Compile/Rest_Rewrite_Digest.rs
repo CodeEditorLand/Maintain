@@ -1,11 +1,14 @@
 //! # Build::Driver::CLI::Compile::Rest_Rewrite_Digest: Digest of the Rest Rewrite program and polyfill sources: the Rest tree
 
-/// Digest of the Rest build inputs that shape the Rest tree: every `.ts`
-/// under `Rewrite` plus every `.rs` under `Rest/Configuration/Source`
-/// (`Configure`, `Realize`, `Server/Product`, `Modules`, ...). The Rest tree
-/// is produced by the Rest binary, so both its embedded rewrite payloads and
-/// the Rust stages that apply them must invalidate the reuse marker; a stale
-/// marker previously reused an unflipped `editorOptions.js` after a
+/// Digest of the Rest build inputs that shape the Rest tree: every asset
+/// under `Rewrite` (`.ts`/`.cts` programs, `.css` sheets, `.html`/`.md`
+/// webview anchors and replacements) plus every `.rs` under
+/// `Rest/Configuration/Source` (`Configure`, `Realize`, `Server/Product`,
+/// `Modules`, ...) and Rest's own `package.json` (dependency pins and
+/// `landRuntimeDependencies` drive extension placement and aliases). The Rest
+/// tree is produced by the Rest binary, so both its embedded rewrite payloads
+/// and the Rust stages that apply them must invalidate the reuse marker; a
+/// stale marker previously reused an unflipped `editorOptions.js` after a
 /// `Configure` fix.
 pub(crate) fn Fn(Root:&std::path::Path) -> String {
 	let mut Hasher = std::collections::hash_map::DefaultHasher::new();
@@ -21,6 +24,14 @@ pub(crate) fn Fn(Root:&std::path::Path) -> String {
 		&Root.join("Element/Rest/Configuration/Source"),
 		&mut Paths,
 	);
+
+	// Rest's manifest is a tree input: dependency pins and the declared
+	// runtime-only edges decide what extension package placement copies.
+	let Manifest = Root.join("Element/Rest/package.json");
+
+	if Manifest.is_file() {
+		Paths.push(Manifest);
+	}
 
 	// Hash the repository-relative, slash-normalised path: an absolute path
 	// would make the marker differ per checkout root and per host separator.

@@ -5,7 +5,8 @@
 //! - `Enum`: closed `thiserror` enum of build failures: disk I/O, TOML edit and
 //!   parse, JSON and JSON5 parse, missing directory, failed command, absent
 //!   command, absent configuration file, existing backup, UTF-8 conversion,
-//!   plist parse, missing environment variable and unsupported target.
+//!   plist parse, missing environment variable, missing Node sidecar and
+//!   unsupported target.
 //! - `MUST` each variant name the layer that failed and keep its source error
 //!   where one exists.
 //! - Converts each underlying library error once through `#[from]` (mechanism:
@@ -71,6 +72,10 @@ pub enum Enum {
 	/// A required environment variable is absent.
 	#[error("Environment Variable Missing: {0}")]
 	Environment(String),
+
+	/// The Node sidecar a build requested is not provisioned for this host.
+	#[error("Node Sidecar: {0}")]
+	Sidecar(String),
 
 	/// The target triple cannot be determined for this platform.
 	#[error("Unsupported Target: {0}")]

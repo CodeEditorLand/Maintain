@@ -254,6 +254,60 @@ fn Fingerprint_Tracks_Source_And_Environment_Inputs() {
 	Differs("generator binary", &Temp, &Env);
 }
 
+/// The explicit test-build identity changes the frontend fingerprint, and the
+/// default roots are stable when blank or named explicitly.
+#[test]
+fn Fingerprint_Tracks_Test_Build_Identity() {
+	let Temp = Temp::New("test-axis");
+
+	let mut Product = Temp.Env();
+
+	Product.insert("LandTestMode".to_string(), "0".to_string());
+
+	let Base = Temp.Fingerprint(&Product).expect("product fingerprint");
+
+	let mut Test = Product.clone();
+
+	Test.insert("LandTestMode".to_string(), "1".to_string());
+
+	Test.insert("LandTestRoots".to_string(), String::new());
+
+	Test.insert("LandTestHarness".to_string(), String::new());
+
+	let Enabled = Temp.Fingerprint(&Test).expect("test fingerprint");
+
+	assert_ne!(Base, Enabled, "test mode must invalidate the frontend");
+
+	let mut Other_Roots = Test.clone();
+
+	Other_Roots.insert(
+		"LandTestRoots".to_string(),
+		"vs/editor/test/common".to_string(),
+	);
+
+	assert_ne!(Enabled, Temp.Fingerprint(&Other_Roots).expect("other roots"));
+
+	let mut Other_Harness = Test.clone();
+
+	Other_Harness
+		.insert("LandTestHarness".to_string(), "Custom/Harness".to_string());
+
+	assert_ne!(
+		Enabled,
+		Temp.Fingerprint(&Other_Harness).expect("other harness")
+	);
+
+	let mut Default_Roots = Test.clone();
+
+	Default_Roots
+		.insert("LandTestRoots".to_string(), "vs/base/test/common".to_string());
+
+	assert_eq!(
+		Enabled,
+		Temp.Fingerprint(&Default_Roots).expect("default roots")
+	);
+}
+
 /// A time-based development `Increment` and a missing Rest tree make the stage
 /// uncacheable; an explicit or production increment is stable.
 #[test]

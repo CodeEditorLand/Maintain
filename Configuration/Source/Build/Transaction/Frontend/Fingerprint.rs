@@ -1,7 +1,7 @@
 //! # Build::Transaction::Frontend::Fingerprint: content digest over the frontend stage inputs
 
 /// Format/key version tag; bump when the fingerprint material changes.
-const TAG:&str = "maintain-frontend/1";
+const TAG:&str = "maintain-frontend/2";
 
 /// Environment variables that shape the Sky pages build (defines, route
 /// selection, Rest-bundle handoff). Absolute bundle paths are excluded: the
@@ -49,11 +49,28 @@ pub(crate) fn Fn(
 		return None;
 	}
 
+	// The explicit test-build identity is part of the frontend key: a test
+	// build must not reuse a product frontend (or the embedded/Minimal
+	// materialization from a product Rest tree) and vice versa.
+	let Test = match crate::Build::Driver::CLI::Environment::Test_Build::Read(
+		&Effective,
+	) {
+		Ok(Axis) => Axis.Identity(),
+
+		Err(_) => return None,
+	};
+
 	let mut Material:Vec<u8> = Vec::new();
 
 	Material.extend_from_slice(b"land-frontend-cache-key/1\0");
 
 	Material.extend_from_slice(TAG.as_bytes());
+
+	Material.push(0);
+
+	Material.extend_from_slice(b"test\0");
+
+	Material.extend_from_slice(Test.as_bytes());
 
 	Material.push(0);
 

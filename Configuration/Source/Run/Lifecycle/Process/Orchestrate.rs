@@ -160,6 +160,16 @@ pub fn Fn(Argument:&Argument) -> Type<()> {
 		EnvironmentVariables.insert(Key.to_string(), Value);
 	}
 
+	// Publish the explicit test-build axis as `Build` does; the standalone
+	// run's profile and resolved decision decide whether test staging is
+	// allowed.
+	crate::Build::Driver::CLI::Environment::Test_Build::Publish(
+		&Argument.Profile,
+		Decision.Release,
+		&mut EnvironmentVariables,
+	)
+	.map_err(|Cause| Enum::InvalidConfig(format!("test build: {Cause}")))?;
+
 	let Config = RunConfig::New(Argument, EnvironmentVariables.clone());
 
 	crate::Run::Lifecycle::Process::Orchestrate::Setup::Header::Fn(&Config);
@@ -209,6 +219,21 @@ pub fn Fn(Argument:&Argument) -> Type<()> {
 	if crate::Run::Lifecycle::Process::Orchestrate::Setup::Tauri_Dev::Fn(
 		&Command,
 	) {
+		// Clear Tauri's additive resource copy destination before the dev child
+		// copies the current resource map into `Target/debug/Static`.
+		let Removed = crate::Build::Transaction::Mountain::Tauri::Clear_Resource_Destination::Fn(
+			&LandRoot,
+			true,
+		)
+		.map_err(Enum::InvalidConfig)?;
+
+		for Each in Removed {
+			println!(
+				"Cleared stale Tauri resource destination: {}",
+				Each.display()
+			);
+		}
+
 		// Tauri validates `frontendDist` (`Target/frontend`) before Cargo runs
 		// Mountain's build script, which skips configuration in dev mode; build
 		// the Sky pages and materialize the embedded frontend first, exactly as
@@ -238,6 +263,24 @@ pub fn Fn(Argument:&Argument) -> Type<()> {
 		Command.push("--config".to_string());
 
 		Command.push(Override);
+
+		// `pnpm tauri dev` reads `--features` from the command line, not the
+		// `CargoFeatures` environment variable the build paths publish: forward
+		// the resolved set exactly as `Stage::Execute` and
+		// `Build::Transaction::Process` do for `pnpm tauri build`, leaving a
+		// caller-supplied `--features`/`-f` untouched.
+		if let Some(Features) = EnvironmentVariables
+			.get("CargoFeatures")
+			.map(|Value| Value.trim())
+			.filter(|Value| !Value.is_empty())
+		{
+			if !Command.iter().any(|Item| Item == "--features" || Item == "-f")
+			{
+				Command.push("--features".to_string());
+
+				Command.push(Features.to_string());
+			}
+		}
 	}
 
 	// The child receives `HOT_RELOAD`, `WATCH` and `LIVE_RELOAD_PORT`; Maintain

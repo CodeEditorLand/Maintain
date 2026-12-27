@@ -521,9 +521,18 @@ fn workbench_icon_overlays_the_build_owned_copies() {
 		"Element/Mountain/Target/frontend/Static/Application/vs/workbench/browser/media",
 	);
 
+	// A non-Electron bundle variant materialized under `RestBundle/<variant>/`
+	// is refreshed too, not only the `RestBundle/electron` copy.
+	let sessions_media = sandbox.join(
+		"Element/Mountain/Target/frontend/RestBundle/sessions/vs/workbench/browser/media",
+	);
+
 	std::fs::create_dir_all(&rest_media).expect("rest media dir");
 
 	std::fs::create_dir_all(&frontend_media).expect("frontend media dir");
+
+	std::fs::create_dir_all(&sessions_media)
+		.expect("sessions bundle media dir");
 
 	std::fs::write(rest_media.join("code-icon.svg"), "<svg id=\"upstream\"/>")
 		.expect("rest upstream");
@@ -533,6 +542,12 @@ fn workbench_icon_overlays_the_build_owned_copies() {
 		"<svg id=\"upstream\"/>",
 	)
 	.expect("frontend upstream");
+
+	std::fs::write(
+		sessions_media.join("code-icon.svg"),
+		"<svg id=\"upstream\"/>",
+	)
+	.expect("sessions bundle upstream");
 
 	let expected = LibraryMaintain::Icon::Workbench::Render(
 		&sandbox,
@@ -546,7 +561,11 @@ fn workbench_icon_overlays_the_build_owned_copies() {
 	)
 	.expect("publish workbench icon");
 
-	assert_eq!(written.len(), 3, "prepared, Rest tree and frontend copies");
+	assert_eq!(
+		written.len(),
+		4,
+		"prepared, Rest tree, frontend and sessions bundle copies"
+	);
 
 	assert_eq!(
 		std::fs::read_to_string(rest_media.join("code-icon.svg"))
@@ -557,6 +576,12 @@ fn workbench_icon_overlays_the_build_owned_copies() {
 	assert_eq!(
 		std::fs::read_to_string(frontend_media.join("code-icon.svg"))
 			.expect("frontend icon readable"),
+		expected
+	);
+
+	assert_eq!(
+		std::fs::read_to_string(sessions_media.join("code-icon.svg"))
+			.expect("sessions bundle icon readable"),
 		expected
 	);
 

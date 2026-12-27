@@ -97,6 +97,16 @@ pub(crate) fn Fn(
 		EnvironmentVariables.insert(Key.to_string(), Value);
 	}
 
+	// Publish the explicit test-build axis as `Build` does, so the dev child
+	// and the frontend cache see the normalized gate/selection and production
+	// profiles cannot start with ambient test staging.
+	crate::Build::Driver::CLI::Environment::Test_Build::Publish(
+		&Resolved,
+		Decision.Release,
+		&mut EnvironmentVariables,
+	)
+	.map_err(Enum::Refused)?;
+
 	// The run-only switches are explicit CLI flags, so they are the last word
 	// on the three variables the development server reads; without this the
 	// parsed `--HotReload`, `--Watch` and `--LiveReloadPort` values never

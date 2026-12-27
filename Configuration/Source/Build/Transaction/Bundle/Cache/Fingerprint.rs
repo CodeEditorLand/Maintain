@@ -1,7 +1,7 @@
 //! # Build::Transaction::Bundle::Cache::Fingerprint: content digest over the workbench bundle stage inputs
 
 /// Format/key version tag; bump when the fingerprint material changes.
-const TAG:&str = "maintain-bundle/1";
+const TAG:&str = "maintain-bundle/2";
 
 /// Environment variables that shape the Rest workbench bundle beyond the
 /// request document itself.
@@ -44,6 +44,16 @@ pub(crate) fn Fn(
 		.ok()?
 		.as_nanos();
 
+	// The explicit test-build identity is part of the bundle cache key: a
+	// test-staged Rest tree must not reuse a product bundle (and vice versa).
+	let Test = match crate::Build::Driver::CLI::Environment::Test_Build::Read(
+		&crate::Build::Driver::CLI::Environment::Test_Build::Effective(Env),
+	) {
+		Ok(Axis) => Axis.Identity(),
+
+		Err(_) => return None,
+	};
+
 	let mut Material:Vec<u8> = Vec::new();
 
 	Material.extend_from_slice(b"land-bundle-cache-key/1\0");
@@ -51,6 +61,8 @@ pub(crate) fn Fn(
 	Material.extend_from_slice(TAG.as_bytes());
 
 	Material.push(0);
+
+	Push(&mut Material, "test", &Test);
 
 	Push(&mut Material, "schema", &Request.Schema);
 

@@ -3,7 +3,9 @@
 /// Apply the default build environment for a profile without a feature set
 /// (a route-only profile or the standalone run). `HasFeatures` is true when
 /// the profile declares its own feature map, in which case its environment is
-/// authoritative and no default is supplied.
+/// authoritative and no default is supplied. `NODE_VERSION` is deliberately
+/// not defaulted here: the build resolves it from the SideCar runtimes
+/// provisioned for this host so the newest installed major wins.
 pub(crate) fn Fn(
 	Profile:&str,
 
@@ -24,7 +26,7 @@ pub(crate) fn Fn(
 			.map(|Value| Value == "production")
 			.unwrap_or(false);
 
-	let Defaults:[(&str, &str); 5] = [
+	let Defaults:[(&str, &str); 4] = [
 		(
 			"NODE_ENV",
 			match Production {
@@ -33,7 +35,6 @@ pub(crate) fn Fn(
 				false => "development",
 			},
 		),
-		("NODE_VERSION", "22"),
 		("Bundle", "true"),
 		("Clean", "true"),
 		(

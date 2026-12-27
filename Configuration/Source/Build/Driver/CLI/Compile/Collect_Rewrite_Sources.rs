@@ -1,6 +1,8 @@
-//! # Build::Driver::CLI::Compile::Collect_Rewrite_Sources: Collects every `.ts` source under `Dir` into `Out`.
+//! # Build::Driver::CLI::Compile::Collect_Rewrite_Sources: Collects every source asset under `Dir` into `Out`.
 
-/// Collects every `.ts` source under `Dir` into `Out`.
+/// Collects every file under `Dir` into `Out`: the Rest rewrite tree embeds
+/// `.ts` and `.cts` programs, `.css` sheets, `.html`/`.md` webview anchors and
+/// replacements, so every one of them is an input to the compiled tree.
 pub(crate) fn Fn(Dir:&std::path::Path, Out:&mut Vec<std::path::PathBuf>) {
 	let Ok(Entries) = std::fs::read_dir(Dir) else {
 		return;
@@ -11,9 +13,7 @@ pub(crate) fn Fn(Dir:&std::path::Path, Out:&mut Vec<std::path::PathBuf>) {
 
 		if Path.is_dir() {
 			Collect_Rewrite_Sources(&Path, Out);
-		} else if Path.extension().and_then(|Extension| Extension.to_str())
-			== Some("ts")
-		{
+		} else if Path.is_file() {
 			Out.push(Path);
 		}
 	}

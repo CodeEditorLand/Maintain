@@ -154,6 +154,53 @@ pub(crate) fn Fn(
 		&mut EnvironmentVariables,
 	);
 
+	// A profile whose route has a non-Tauri shell (Browser, Node) builds the
+	// server tree instead of the Tauri app and stages no Node sidecar.
+	let Server_Shell = Route.as_ref().is_some_and(|Row| {
+		matches!(
+			Row.Preset.as_str(),
+			"ServerBrowser"
+				| "ServerNode"
+				| "WorkerBrowser"
+				| "GroveWeb"
+				| "Headless"
+				| "HeadlessWorker"
+		)
+	});
+
+	let Web_Shell = Web(&Resolved, &Entry);
+
+	// Select the Node runtime a Tauri build stages: an explicit
+	// NODE_VERSION/--NodeVersion wins, an unspecified one takes the highest
+	// installed SideCar major numerically. A non-Tauri build that names no
+	// installed runtime is left to the server path, which stages no sidecar.
+	let Requested_Node_Version = EnvironmentVariables
+		.get("NODE_VERSION")
+		.map(|Each| Each.trim().to_string())
+		.filter(|Each| !Each.is_empty());
+
+	let Node_Triple =
+		crate::Build::Contract::Target::Detect::Fn().map_err(|Cause| {
+			Enum::Refused(format!("cannot detect target triple: {Cause}"))
+		})?;
+
+	match crate::Build::Contract::Target::Node::Resolve::Fn(
+		&LandRoot,
+		&Node_Triple,
+		Requested_Node_Version.as_deref(),
+	) {
+		Ok(Version) => {
+			EnvironmentVariables.insert("NODE_VERSION".to_string(), Version);
+		},
+
+		Err(Cause) => {
+			if !(Web_Shell || Server_Shell) || Requested_Node_Version.is_some()
+			{
+				return Err(Enum::Refused(Cause));
+			}
+		},
+	}
+
 	// Resolve the one Rest–Sky plan row after the Route environment is merged,
 	// then publish its LandBundle* pairs for the bundle step and Sky.
 	let Decision = crate::Build::Contract::Decision::Resolve::Fn(
@@ -167,6 +214,18 @@ pub(crate) fn Fn(
 	{
 		EnvironmentVariables.insert(Key.to_string(), Value);
 	}
+
+	// Upstream-test staging is an explicit build axis: normalize and publish
+	// its gate/selection into the resolved environment (so `Rest_Producer` and
+	// every downstream stage see it) and refuse it for release/production
+	// profiles. Ambient `LandTestMode` cannot leak into a product build:
+	// `LandTestMode=0` is published explicitly.
+	crate::Build::Driver::CLI::Environment::Test_Build::Publish(
+		&Resolved,
+		Decision.Release,
+		&mut EnvironmentVariables,
+	)
+	.map_err(Enum::Refused)?;
 
 	// Publish the real Cargo feature set for this route/profile before the
 	// build child runs. The `-reactor` variation prepends ReactorBackend;
@@ -526,22 +585,9 @@ pub(crate) fn Fn(
 		None => {},
 	}
 
-	// A profile whose route has a non-Tauri shell (Browser, Node) builds the
-	// server tree instead of the Tauri app: the product already exists as
-	// `Rest server`, so this branch selects it and does not implement it.
-	let Server_Shell = Route.as_ref().is_some_and(|Row| {
-		matches!(
-			Row.Preset.as_str(),
-			"ServerBrowser"
-				| "ServerNode"
-				| "WorkerBrowser"
-				| "GroveWeb"
-				| "Headless"
-				| "HeadlessWorker"
-		)
-	});
-
-	if Web(&Resolved, &Entry) || Server_Shell {
+	// A non-Tauri profile builds the server tree instead of the Tauri app: the
+	// product already exists as `Rest server`, so this branch selects it.
+	if Web_Shell || Server_Shell {
 		return Server(&Resolved, &EnvironmentVariables);
 	}
 

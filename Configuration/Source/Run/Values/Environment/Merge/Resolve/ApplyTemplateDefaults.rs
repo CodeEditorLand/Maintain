@@ -2,7 +2,21 @@
 
 /// Populate the template defaults, the lowest-priority layer.
 pub(crate) fn Fn(Environment:&mut HashMap<String, String>) {
-	Environment.entry("NODE_VERSION".to_string()).or_insert("22".to_string());
+	// The lowest-priority Node default is the newest runtime provisioned
+	// under SideCar for this host; the shell, profile and overrides still win.
+	if !Environment.contains_key("NODE_VERSION") {
+		if let (Ok(Root), Ok(Triple)) = (
+			crate::Runtime::Root::Fn::Fn(),
+			crate::Build::Contract::Target::Detect::Fn(),
+		) {
+			if let Ok(Version) =
+				crate::Build::Contract::Target::Node::Resolve::Fn(
+					&Root, &Triple, None,
+				) {
+				Environment.insert("NODE_VERSION".to_string(), Version);
+			}
+		}
+	}
 
 	Environment
 		.entry("NODE_OPTIONS".to_string())

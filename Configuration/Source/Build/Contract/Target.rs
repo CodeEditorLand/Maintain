@@ -3,7 +3,7 @@
 //! ## Contract
 //!
 //! - Declares the children of the target platform: `Architecture`, `Current`,
-//!   `Detect` and `Supported`.
+//!   `Detect`, `Node` and `Supported`.
 //! - `MUST` each target triple is stated once and keeps Tauri's spelling.
 //!
 //! ## Limits
@@ -18,5 +18,7 @@ pub mod Architecture;
 pub mod Current;
 
 pub mod Detect;
+
+pub mod Node;
 
 pub mod Supported;

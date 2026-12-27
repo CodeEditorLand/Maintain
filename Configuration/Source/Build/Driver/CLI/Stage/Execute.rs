@@ -296,6 +296,25 @@ pub(crate) fn Fn(
 		Stage_Sidecar(&SeamCwd, &EnvironmentVariables)?;
 	}
 
+	// Tauri copies the resource map into the Cargo target directory
+	// (`Target/<tier>/Static/...`) additively and never removes files an
+	// earlier build left there; clear that copy destination so a stale
+	// `Static/extensions` cannot shadow the tree this build just placed.
+	if IsTauri {
+		let Removed = crate::Build::Transaction::Mountain::Tauri::Clear_Resource_Destination::Fn(
+			&SeamCwd,
+			IsDebug,
+		)
+		.map_err(Enum::Refused)?;
+
+		for Each in Removed {
+			println!(
+				"Cleared stale Tauri resource destination: {}",
+				Each.display()
+			);
+		}
+	}
+
 	let Code = Stream::Fn(
 		MaintainBinary.as_str(),
 		&SeamArgs,

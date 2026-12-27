@@ -93,13 +93,39 @@ pub fn Publish(
 	for Existing in [
 		"Element/Mountain/Target/frontend/Static/Application",
 		"Element/Sky/Target/Static/Application",
-		"Element/Mountain/Target/frontend/RestBundle/electron",
-		"Element/Sky/Target/RestBundle/electron",
 	] {
 		let Target = LandRoot.join(Existing).join(Relative);
 
 		if Target.is_file() {
 			Write_If_Different(&Target, &SVG, false, &mut Written)?;
+		}
+	}
+
+	// Every bundle variant (`electron`, `browser`, `workbench`, `sessions`)
+	// materializes its manifest files under `RestBundle/<variant>/`; refresh
+	// each existing copy, not only the Electron one.
+	for Existing in [
+		"Element/Mountain/Target/frontend/RestBundle",
+		"Element/Sky/Target/RestBundle",
+	] {
+		let Ok(Entries) = std::fs::read_dir(LandRoot.join(Existing)) else {
+			continue;
+		};
+
+		let mut Variants:Vec<PathBuf> = Entries
+			.flatten()
+			.map(|Each| Each.path())
+			.filter(|Each| Each.is_dir())
+			.collect();
+
+		Variants.sort();
+
+		for Variant in Variants {
+			let Target = Variant.join(Relative);
+
+			if Target.is_file() {
+				Write_If_Different(&Target, &SVG, false, &mut Written)?;
+			}
 		}
 	}
 

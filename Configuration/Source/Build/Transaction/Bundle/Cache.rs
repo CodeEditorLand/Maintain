@@ -38,8 +38,10 @@
 //! ## Limits
 //!
 //! - The fingerprint is conservative, not minimal: the request fields and cache
-//!   key, the selected bundle-shaping environment names and the Rest generator
-//!   binary's size/mtime. A rebuild of Rest is a conservative miss.
+//!   key, the selected bundle-shaping environment names, the explicit
+//!   test-build identity (`Environment::Test_Build`: mode, normalized roots and
+//!   harness) and the Rest generator binary's size/mtime. A rebuild of Rest is
+//!   a conservative miss.
 //! - The compiled Rest tree is covered by `Request.Source_Digest` (Rest's
 //!   `out`, extensions, product, manifest and asar digests), computed by the
 //!   caller before the request is written.
