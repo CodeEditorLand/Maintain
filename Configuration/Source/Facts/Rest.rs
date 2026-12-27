@@ -8,6 +8,10 @@
 //! - `Run(Root) -> Result<(), String>`: runs `<binary> Fact` with working
 //!   directory `Element/Rest`, inherits stdio and refuses a non-zero exit with
 //!   the status in the message.
+//! - `Run_Cancellable(Root, Cancel) -> Result<(), String>`: the same run, but
+//!   the child is polled at a bounded interval; when `Cancel` becomes true the
+//!   child is killed and the run refuses with the cancellation message. Used by
+//!   `Facts::Ensure::Auto_Cancellable` (and so by `Facts::Proactor`).
 //! - Refuses a missing binary with the exact build and regeneration
 //!   instruction; it never invokes cargo or any build system itself.
 //!
@@ -22,7 +26,12 @@
 use std::{
 	path::{Path, PathBuf},
 	process::Command,
+	sync::atomic::{AtomicBool, Ordering},
+	time::Duration,
 };
+
+/// Interval between child liveness checks for a cancellable run.
+const Poll:Duration = Duration::from_millis(25);
 
 /// The Rest executable candidates in priority order.
 fn Candidates(Root:&Path) -> Vec<PathBuf> {
@@ -88,5 +97,70 @@ pub fn Run(Root:&Path) -> Result<(), String> {
 				Binary.display()
 			))
 		},
+	}
+}
+
+/// Run the existing `Rest Fact` generator and stop it when `Cancel` is set.
+///
+/// # Errors
+///
+/// Returns the missing-binary instruction, the spawn/wait error, the non-zero
+/// exit status or the cancellation message.
+pub fn Run_Cancellable(Root:&Path, Cancel:&AtomicBool) -> Result<(), String> {
+	let Binary = Binary(Root).ok_or_else(|| {
+		format!(
+			"Rest binary not found (looked in Element/Rest/Target and Target); \
+			 build it first: cargo build -p Rest --bin Rest"
+		)
+	})?;
+
+	let Directory = Root.join("Element/Rest");
+
+	println!(
+		"facts: regenerating stale Rest facts via {} Fact (cwd {})",
+		Binary.display(),
+		Directory.display()
+	);
+
+	let mut Child = Command::new(&Binary)
+		.arg("Fact")
+		.current_dir(&Directory)
+		.spawn()
+		.map_err(|Why| format!("run {} Fact: {Why}", Binary.display()))?;
+
+	loop {
+		match Child.try_wait() {
+			Ok(Some(Status)) => {
+				return match Status.success() {
+					true => Ok(()),
+
+					false => {
+						Err(format!(
+							"{} Fact failed with {Status}; fix the scan error \
+							 and rerun `Maintain Facts`",
+							Binary.display()
+						))
+					},
+				};
+			},
+
+			Ok(None) => {
+				if Cancel.load(Ordering::Relaxed) {
+					let _ = Child.kill();
+					let _ = Child.wait();
+
+					return Err(format!("{} Fact cancelled", Binary.display()));
+				}
+
+				std::thread::sleep(Poll);
+			},
+
+			Err(Why) => {
+				let _ = Child.kill();
+				let _ = Child.wait();
+
+				return Err(format!("wait {} Fact: {Why}", Binary.display()));
+			},
+		}
 	}
 }

@@ -13,6 +13,11 @@
 //!   the write-if-changed step.
 //! - `Catalog::All()` is the one registry validators and generators iterate;
 //!   adding a new derivation means adding its adapter and one catalog row.
+//! - `Session` (behind the `Reactor` Cargo feature) is the single-owner
+//!   completion session over the shared catalog machine: typed Derive/Emit/
+//!   Check requests, single-flight per `(Kind, Id, Root)`, bounded in-flight
+//!   permits, total timeout, cancellation, stale-generation rejection, bounded
+//!   outcome ledger and `Latest<Arc<Snapshot>>` observation.
 //!
 //! ## Limits
 //!
@@ -27,5 +32,8 @@ pub mod FactKeys;
 pub mod KnowledgeDce;
 
 pub mod RestFacts;
+
+#[cfg(feature = "Reactor")]
+pub mod Session;
 
 pub mod ServiceGraph;

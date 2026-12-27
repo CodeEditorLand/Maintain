@@ -341,3 +341,194 @@ fn RestFacts_Domain_Key_Changes_When_Facts_Are_Regenerated() {
 		"regenerated facts must change the derivation key"
 	);
 }
+
+#[cfg(feature = "Reactor")]
+mod Proactor_Tests {
+	use std::time::Duration;
+
+	use LibraryMaintain::Facts::Proactor::{
+		Event,
+		Options,
+		Policy,
+		Record_Kind,
+		Start,
+	};
+
+	use super::*;
+
+	fn Options_For(Max_In_Flight:usize, Timeout:Duration) -> Options {
+		Options {
+			Capacity:16,
+			Completion_Capacity:16,
+			Max_In_Flight,
+			Timeout,
+			Ledger:8,
+		}
+	}
+
+	#[tokio::test]
+	async fn Proactor_Coalesces_Same_Snapshot_And_Ledgers_One_Outcome() {
+		let Root = Temp("proactor-coalesce");
+
+		let (Events, mut Seen) = tokio::sync::mpsc::unbounded_channel();
+
+		let Handle =
+			Start(Options_For(2, Duration::from_secs(30)), move |Each| {
+				let _ = Events.send(Each);
+			});
+
+		// Both requests use the same (Root, snapshot, policy) key. Policy::Off
+		// completes without touching the fact tree or spawning Rest.
+		let (First, Second) = tokio::join!(
+			Handle.Ensure_Policy(&Root, Policy::Off),
+			Handle.Ensure_Policy(&Root, Policy::Off),
+		);
+
+		assert!(First.is_ok(), "first: {:?}", First.err());
+
+		assert!(Second.is_ok(), "second: {:?}", Second.err());
+
+		let View = Handle.Snapshot();
+
+		assert_eq!(View.Counters.Submitted, 1);
+
+		assert_eq!(View.Counters.Coalesced, 1);
+
+		assert_eq!(View.Counters.Completed, 1);
+
+		assert_eq!(View.In_Flight, 0);
+
+		assert_eq!(View.Ledger.len(), 1);
+
+		assert_eq!(View.Ledger[0].Kind, Record_Kind::Completed);
+
+		assert_eq!(View.Ledger[0].Policy, Policy::Off);
+
+		let mut Started = 0;
+
+		let mut Coalesced = 0;
+
+		while let Ok(Each) = Seen.try_recv() {
+			match Each {
+				Event::Started { .. } => Started += 1,
+
+				Event::Coalesced { .. } => Coalesced += 1,
+
+				_ => {},
+			}
+		}
+
+		assert_eq!((Started, Coalesced), (1, 1));
+	}
+
+	#[tokio::test]
+	async fn Proactor_Refuses_Overload_Explicitly_And_Recovers() {
+		let Root_A = Temp("proactor-overload-a");
+
+		let Root_B = Temp("proactor-overload-b");
+
+		let Handle = Start(Options_For(1, Duration::from_secs(30)), |_| {});
+
+		// Distinct roots are distinct flight keys. The first admission holds
+		// the only permit; the second is refused without waiting.
+		let (First, Second) = tokio::join!(
+			Handle.Ensure_Policy(&Root_A, Policy::Off),
+			Handle.Ensure_Policy(&Root_B, Policy::Off),
+		);
+
+		assert!(First.is_ok(), "first: {:?}", First.err());
+
+		let Refused = Second.expect_err("overload must be refused");
+
+		assert!(Refused.contains("at capacity"), "{Refused}");
+
+		let View = Handle.Snapshot();
+
+		assert_eq!(View.Counters.Submitted, 1);
+
+		assert_eq!(View.Counters.Rejected, 1);
+
+		assert_eq!(View.Counters.Completed, 1);
+
+		// The permit is returned once the first operation settles.
+		let Third = Handle
+			.Ensure_Policy(&Root_B, Policy::Off)
+			.await
+			.expect("permit recovered");
+
+		assert!(!Third.Regenerated);
+
+		assert_eq!(Handle.Snapshot().Counters.Completed, 2);
+	}
+
+	#[tokio::test]
+	async fn Proactor_Zero_Timeout_Settles_TimedOut() {
+		let Root = Temp("proactor-timeout");
+
+		let Handle = Start(Options_For(1, Duration::ZERO), |_| {});
+
+		let Refused = Handle
+			.Ensure_Policy(&Root, Policy::Off)
+			.await
+			.expect_err("zero timeout must settle TimedOut");
+
+		assert!(Refused.contains("deadline"), "{Refused}");
+
+		let View = Handle.Snapshot();
+
+		assert_eq!(View.Counters.Timed_Out, 1);
+
+		assert_eq!(View.Counters.Completed, 0);
+
+		assert_eq!(View.Ledger.len(), 1);
+
+		assert_eq!(View.Ledger[0].Kind, Record_Kind::Timed_Out);
+	}
+
+	#[tokio::test]
+	async fn Proactor_Check_Read_Only_On_Fresh_Fixture_Completes() {
+		let Root = Temp("proactor-check");
+
+		let Original = "export const A = 1;\n";
+
+		let Source = Root.join(Facts::Source_Root).join("vs/test.ts");
+
+		std::fs::create_dir_all(Source.parent().expect("parent"))
+			.expect("source dir");
+
+		std::fs::write(&Source, Original).expect("source write");
+
+		let Hash = Hosted::Digest::Bytes::Fn(Original.as_bytes());
+
+		Fixture(
+			&Root,
+			&[Row(
+				"synthetic.command",
+				"vs/test.ts",
+				1,
+				"browser",
+				Some(Hash.as_str()),
+			)],
+		);
+
+		Facts::Check::Invalidate();
+
+		let Handle = Start(Options_For(2, Duration::from_secs(30)), |_| {});
+
+		let Report = Handle.Check(&Root).await.expect("fresh check");
+
+		assert!(Report.Report.Fresh, "{}", Report.Report.Summary());
+
+		assert!(!Report.Regenerated);
+
+		let View = Handle.Snapshot();
+
+		assert_eq!(View.Counters.Completed, 1);
+
+		assert_eq!(View.Ledger.len(), 1);
+
+		assert_eq!(View.Ledger[0].Policy, Policy::Check);
+
+		assert_eq!(View.Ledger[0].Kind, Record_Kind::Completed);
+	}
+}

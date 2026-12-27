@@ -30,6 +30,7 @@ use std::{
 use Hosted::FactSnapshot::{Freshness, Problem, Sources};
 
 /// One freshness report.
+#[derive(Clone, Debug)]
 pub struct Report {
 	/// True exactly when no problem was found.
 	pub Fresh:bool,

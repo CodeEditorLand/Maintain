@@ -17,6 +17,11 @@
 //! - `Read_Only`: the thread-local guard check-mode entry points enter so a
 //!   prelude inside a `--Check`/validate path never regenerates facts.
 //! - `Rest`: locate and run the existing Rest binary; never runs cargo.
+//! - `Proactor` (behind the `Reactor` Cargo feature): a single-owner completion
+//!   proactor around `Ensure` — typed commands, single-flight per manifest
+//!   digest, bounded in-flight permits, total timeout, cooperative cancellation
+//!   of `Rest Fact`, stale-generation rejection, bounded outcome ledger and
+//!   `Latest<Arc<Snapshot>>` observation.
 //!
 //! ## Limits
 //!
@@ -32,6 +37,9 @@ pub mod Check;
 pub mod Ensure;
 
 pub mod Prelude;
+
+#[cfg(feature = "Reactor")]
+pub mod Proactor;
 
 pub mod Read_Only;
 

@@ -42,6 +42,7 @@ path = "Configuration/Source/Main.rs"
 
 [features]
 Query = ["dep:salsa", "dep:Intake"]
+Reactor = ["dep:Reactor"]
 
 [dependencies]
 # --- Workspace crates ---
@@ -80,6 +81,8 @@ Lower = { workspace = true }
 Operational = { workspace = true }
 Projective = { workspace = true }
 Pulse = { workspace = true }
+# The shared stateful-acting substrate: opt-in facts/derivation proactors.
+Reactor = { workspace = true, optional = true }
 # The Rest Element's library: the effectClaims fact reflection the Mountain
 # EffectClaims gate re-runs from the domain sources and Channel.rs.
 Rest = { workspace = true }
@@ -374,6 +377,11 @@ path = "Test/FactKeys.rs"
 [[test]]
 name = "Facts"
 path = "Test/Facts.rs"
+
+[[test]]
+name = "DerivationSession"
+path = "Test/DerivationSession.rs"
+required-features = ["Reactor"]
 
 [[test]]
 name = "ServiceGraph"

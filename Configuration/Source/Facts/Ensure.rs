@@ -15,6 +15,11 @@
 //!     `Rest Fact` generator, invalidates the memo and re-verifies the deep
 //!     check. A missing Rest binary, a failed run or facts that remain stale
 //!     are refused with the problems and the exact instruction.
+//! - `Auto_With_Mode` / `Auto_Cancellable` (crate-internal): the same protocol
+//!   with the effective mode captured by the caller and, for the cancellable
+//!   form, a cooperative cancel flag. `Facts::Proactor` uses them so a request
+//!   admitted on an async worker keeps the caller's read-only/mode decision and
+//!   can stop a running `Rest Fact` child through `Facts::Rest`.
 //! - `Check(Root) -> Result<Outcome, String>`: read-only deep check; fails with
 //!   the instruction when stale.
 //! - `Outcome { Regenerated, Report }`: whether this call ran the generator and
@@ -38,11 +43,15 @@ use std::{
 	fs::OpenOptions,
 	io::Write as _,
 	path::{Path, PathBuf},
-	sync::Mutex,
+	sync::{
+		Mutex,
+		atomic::{AtomicBool, Ordering},
+	},
 	time::{Duration, Instant, SystemTime, UNIX_EPOCH},
 };
 
 /// Result of one ensure call.
+#[derive(Clone, Debug)]
 pub struct Outcome {
 	/// Whether this call ran the Rest fact generator.
 	pub Regenerated:bool,
@@ -69,8 +78,13 @@ impl Drop for Lock {
 	fn drop(&mut self) { let _ = std::fs::remove_file(&self.Path); }
 }
 
+/// Whether the caller asked the running ensure to stop.
+fn Cancelled(Cancel:Option<&AtomicBool>) -> bool {
+	Cancel.is_some_and(|Flag| Flag.load(Ordering::Relaxed))
+}
+
 /// Take the cross-process facts lock under `<Root>/Target`.
-fn Take_Lock(Root:&Path) -> Result<Lock, String> {
+fn Take_Lock(Root:&Path, Cancel:Option<&AtomicBool>) -> Result<Lock, String> {
 	let Target = Root.join("Target");
 
 	std::fs::create_dir_all(&Target)
@@ -81,6 +95,13 @@ fn Take_Lock(Root:&Path) -> Result<Lock, String> {
 	let Deadline = Instant::now() + Lock_Wait;
 
 	loop {
+		if Cancelled(Cancel) {
+			return Err(format!(
+				"facts lock wait cancelled for {}",
+				Path.display()
+			));
+		}
+
 		match OpenOptions::new().write(true).create_new(true).open(&Path) {
 			Ok(mut File) => {
 				let _ = writeln!(
@@ -129,7 +150,7 @@ fn Take_Lock(Root:&Path) -> Result<Lock, String> {
 }
 
 /// The effective mode: `auto`, `check` or `off`.
-fn Mode() -> String {
+pub(crate) fn Effective_Mode() -> String {
 	if crate::Facts::Read_Only::Active() {
 		return String::from("check");
 	}
@@ -167,7 +188,36 @@ pub fn Check(Root:&Path) -> Result<Outcome, String> {
 /// Returns the freshness summary, the missing-binary/failed-run message and
 /// the regeneration instruction.
 pub fn Auto(Root:&Path) -> Result<Outcome, String> {
-	match Mode().as_str() {
+	Auto_With_Mode(Root, &Effective_Mode())
+}
+
+/// Verify/regenerate with a mode captured by the caller on its own thread.
+pub(crate) fn Auto_With_Mode(
+	Root:&Path,
+	Requested_Mode:&str,
+) -> Result<Outcome, String> {
+	Auto_With_Cancel(Root, Requested_Mode, None)
+}
+
+/// Verify/regenerate with a captured mode and a cooperative cancel flag.
+///
+/// The flag is checked while waiting for the in-process mutex and the
+/// cross-process lock, before spawning `Rest Fact`, and by the cancellable
+/// generator runner while the child is alive.
+pub(crate) fn Auto_Cancellable(
+	Root:&Path,
+	Requested_Mode:&str,
+	Cancel:&AtomicBool,
+) -> Result<Outcome, String> {
+	Auto_With_Cancel(Root, Requested_Mode, Some(Cancel))
+}
+
+fn Auto_With_Cancel(
+	Root:&Path,
+	Requested_Mode:&str,
+	Cancel:Option<&AtomicBool>,
+) -> Result<Outcome, String> {
+	match Requested_Mode {
 		"off" => {
 			Ok(Outcome {
 				Regenerated:false,
@@ -181,11 +231,38 @@ pub fn Auto(Root:&Path) -> Result<Outcome, String> {
 			})
 		},
 
-		"check" => Check(Root),
+		"check" => {
+			if Cancelled(Cancel) {
+				return Err(String::from(
+					"facts verification cancelled before start",
+				));
+			}
+
+			let Outcome = Check(Root)?;
+
+			if Cancelled(Cancel) {
+				return Err(String::from("facts verification cancelled"));
+			}
+
+			Ok(Outcome)
+		},
 
 		_ => {
+			if Cancelled(Cancel) {
+				return Err(String::from(
+					"facts regeneration cancelled before start",
+				));
+			}
+
 			let _Serial =
 				SERIAL.lock().unwrap_or_else(|Each| Each.into_inner());
+
+			if Cancelled(Cancel) {
+				return Err(String::from(
+					"facts regeneration cancelled while waiting for another \
+					 in-process run",
+				));
+			}
 
 			let Report = crate::Facts::Check::Fn(Root, false);
 
@@ -195,7 +272,7 @@ pub fn Auto(Root:&Path) -> Result<Outcome, String> {
 
 			println!("facts: {}", Report.Summary());
 
-			let _Lock = Take_Lock(Root)?;
+			let _Lock = Take_Lock(Root, Cancel)?;
 
 			// Another process may have refreshed while this one waited.
 			crate::Facts::Check::Invalidate();
@@ -206,7 +283,19 @@ pub fn Auto(Root:&Path) -> Result<Outcome, String> {
 				return Ok(Outcome { Regenerated:false, Report });
 			}
 
-			crate::Facts::Rest::Run(Root).map_err(|Why| {
+			if Cancelled(Cancel) {
+				return Err(String::from(
+					"facts regeneration cancelled before running Rest Fact",
+				));
+			}
+
+			let Run = match Cancel {
+				Some(Flag) => crate::Facts::Rest::Run_Cancellable(Root, Flag),
+
+				None => crate::Facts::Rest::Run(Root),
+			};
+
+			Run.map_err(|Why| {
 				format!(
 					"Rest facts are stale: {}\n{Why}\nregenerate: {}",
 					Report.Summary(),
