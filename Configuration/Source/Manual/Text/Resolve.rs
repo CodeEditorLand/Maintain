@@ -1,6 +1,6 @@
 //! # Manual::Text::Resolve: substitute variables into an authored page source
 
-use std::collections::BTreeMap;
+use bbtree::unsync::BBTreeMap;
 
 /// Substitute every `{{Name}}` variable into an authored page source.
 ///
@@ -11,7 +11,7 @@ use std::collections::BTreeMap;
 pub fn Fn(
 	Source:&str,
 
-	Values:&BTreeMap<String, String>,
+	Values:&BBTreeMap<String, String>,
 
 	Name:&str,
 ) -> Result<String, String> {

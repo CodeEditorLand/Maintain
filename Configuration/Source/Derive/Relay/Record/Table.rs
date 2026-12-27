@@ -15,10 +15,10 @@ pub struct Struct {
 	pub Entry:Vec<Entry::Struct>,
 
 	/// The shapes whose unmapped `$method` calls use the `$scm:` prefix.
-	pub ScmSurfaces:BTreeSet<String>,
+	pub ScmSurfaces:BBTreeSet<String>,
 
 	/// The stripped method names that fall back to `<Shape>.<name>`.
-	pub Ambiguous:BTreeSet<String>,
+	pub Ambiguous:BBTreeSet<String>,
 }
 
 #[path = "Table/Extractor.rs"]
@@ -36,6 +36,6 @@ pub mod ReadSet;
 #[path = "Table/ReadTable.rs"]
 pub mod ReadTable;
 
-use std::collections::BTreeSet;
+use bbtree::unsync::BBTreeSet;
 
 use crate::Derive::Relay::Record::Entry;

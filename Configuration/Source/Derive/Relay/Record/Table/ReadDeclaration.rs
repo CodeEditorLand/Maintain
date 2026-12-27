@@ -18,9 +18,9 @@ pub(crate) fn Fn(
 
 	Entry:&mut Vec<Entry::Struct>,
 
-	ScmSurfaces:&mut BTreeSet<String>,
+	ScmSurfaces:&mut BBTreeSet<String>,
 
-	Ambiguous:&mut BTreeSet<String>,
+	Ambiguous:&mut BBTreeSet<String>,
 
 	Found:&mut bool,
 ) -> Result<(), Vec<String>> {
@@ -55,7 +55,7 @@ pub(crate) fn Fn(
 	Ok(())
 }
 
-use std::collections::BTreeSet;
+use bbtree::unsync::BBTreeSet;
 
 use oxc_ast::ast;
 

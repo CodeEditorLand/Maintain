@@ -10,8 +10,8 @@
 //!   the shared contract.
 
 /// The transport-name index effect claims resolve against.
-pub fn Fn(Entries:&[Entry], Channels:&[Channel]) -> BTreeSet<String> {
-	let mut Names:BTreeSet<String> = BTreeSet::new();
+pub fn Fn(Entries:&[Entry], Channels:&[Channel]) -> BBTreeSet<String> {
+	let mut Names:BBTreeSet<String> = BBTreeSet::new();
 
 	for Entry in Entries {
 		Add(&mut Names, &Entry.Handler.Wire);
@@ -46,7 +46,7 @@ pub fn Fn(Entries:&[Entry], Channels:&[Channel]) -> BTreeSet<String> {
 	Names
 }
 
-use std::collections::BTreeSet;
+use bbtree::unsync::BBTreeSet;
 
 use Common::Transport::Manifest::Entry::{Channel, Entry};
 

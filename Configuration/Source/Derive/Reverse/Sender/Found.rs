@@ -13,10 +13,10 @@
 /// Every sender key the extractor found, with its sender files and kinds.
 pub struct Struct {
 	/// Key to the slash-normalised sender files that witness it.
-	pub Keys:BTreeMap<String, Vec<String>>,
+	pub Keys:BBTreeMap<String, Vec<String>>,
 
 	/// Key to the sender kinds (`Notification`/`Request`) seen for it.
-	pub Kinds:BTreeMap<String, BTreeSet<String>>,
+	pub Kinds:BBTreeMap<String, BBTreeSet<String>>,
 }
 
-use std::collections::{BTreeMap, BTreeSet};
+use bbtree::unsync::{BBTreeMap, BBTreeSet};

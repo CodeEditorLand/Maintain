@@ -1,9 +1,6 @@
 //! # Manual::Catalog: project the live build authorities into one manual catalog
 
-use std::{
-	collections::{BTreeMap, HashMap},
-	path::Path,
-};
+use std::path::Path;
 
 use bbtree::unsync::BBTreeMap;
 
@@ -73,7 +70,7 @@ pub fn Fn(LandRoot:&Path) -> Result<Catalog, String> {
 
 	let Resolved = Resolve_Profiles(LandRoot, &Config, &Pairings)?;
 
-	let mut Icons:BTreeMap<String, IconVariant> = BTreeMap::new();
+	let mut Icons:BBTreeMap<String, IconVariant> = BBTreeMap::new();
 
 	let mut Profiles:Vec<Profile> = Vec::new();
 
@@ -168,7 +165,7 @@ pub fn Fn(LandRoot:&Path) -> Result<Catalog, String> {
 
 		Remember_Icon(&mut Icons, IconVariant::Of_Flavors(&Resolution.Flavor));
 
-		let Environment:BTreeMap<String, String> =
+		let Environment:BBTreeMap<String, String> =
 			Resolution.Environment.into_iter().collect();
 
 		Shells_Out.push(Shell {
@@ -225,7 +222,7 @@ pub fn Fn(LandRoot:&Path) -> Result<Catalog, String> {
 
 		IconKey:IconVariant::Default.Key().to_string(),
 
-		OverlayValues:BTreeMap::new(),
+		OverlayValues:BBTreeMap::new(),
 
 		Environment:Default_Resolution.Environment.into_iter().collect(),
 
@@ -354,7 +351,7 @@ fn Dimensions_Of(Preset:&Preset_Row) -> Dimensions {
 }
 
 fn Remember_Icon(
-	Icons:&mut BTreeMap<String, IconVariant>,
+	Icons:&mut BBTreeMap<String, IconVariant>,
 
 	Variant:IconVariant,
 ) {

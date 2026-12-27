@@ -1,6 +1,6 @@
 //! # Manual::Model: the catalog the generated build manual renders
 
-use std::collections::BTreeMap;
+use bbtree::unsync::BBTreeMap;
 
 /// Every build dimension the generated manual covers.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -15,7 +15,7 @@ pub struct Catalog {
 
 	pub Icons:Vec<IconEntry>,
 
-	pub Templates:BTreeMap<String, String>,
+	pub Templates:BBTreeMap<String, String>,
 }
 
 /// One icon variant and the recipe it was rendered with.
@@ -83,7 +83,7 @@ pub struct Profile {
 
 	pub DefaultFlavor:Vec<String>,
 
-	pub Environment:BTreeMap<String, String>,
+	pub Environment:BBTreeMap<String, String>,
 }
 
 /// One flavor overlay, or the no-overlay Default flavor.
@@ -97,9 +97,9 @@ pub struct Flavor {
 
 	pub IconKey:String,
 
-	pub OverlayValues:BTreeMap<String, String>,
+	pub OverlayValues:BBTreeMap<String, String>,
 
-	pub Environment:BTreeMap<String, String>,
+	pub Environment:BBTreeMap<String, String>,
 
 	pub DefaultForShells:Vec<String>,
 
@@ -129,7 +129,7 @@ pub struct Shell {
 
 	pub LandRoute:String,
 
-	pub Environment:BTreeMap<String, String>,
+	pub Environment:BBTreeMap<String, String>,
 
 	pub Profiles:Vec<String>,
 }

@@ -204,7 +204,7 @@ pub fn Fn() -> Vec<Obligation> {
 
 			Gate:String::from("cargo test -p Air"),
 
-			Status:String::from("Open"),
+			Status:String::from("Closed"),
 		},
 		Obligation {
 			ID:String::from("Rest::Rewrite_Transforms"),

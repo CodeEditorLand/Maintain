@@ -1,6 +1,6 @@
 //! # Manual::Render: Topcoat-rendered Markdown for every manual page
 
-use std::collections::BTreeMap;
+use bbtree::unsync::BBTreeMap;
 
 use topcoat::{
 	context::Cx,
@@ -1503,8 +1503,8 @@ pub fn Reactor(Catalog:&Catalog) -> Result<String, String> {
 	Render_Template(Catalog, "Reactor", Values)
 }
 
-fn Common(Title:&str, Icon:&str, Nav_Prefix:&str) -> BTreeMap<String, String> {
-	let mut Values:BTreeMap<String, String> = BTreeMap::new();
+fn Common(Title:&str, Icon:&str, Nav_Prefix:&str) -> BBTreeMap<String, String> {
+	let mut Values:BBTreeMap<String, String> = BBTreeMap::new();
 
 	Values.insert(String::from("Title"), Title.to_string());
 
@@ -1532,7 +1532,7 @@ fn Render_Template(
 
 	Key:&str,
 
-	Values:BTreeMap<String, String>,
+	Values:BBTreeMap<String, String>,
 ) -> Result<String, String> {
 	let Source = Catalog
 		.Templates
@@ -1985,7 +1985,7 @@ fn Launch_Profile(Profile:&Profile) -> Vec<String> {
 }
 
 fn Environment_Table(
-	Environment:&BTreeMap<String, String>,
+	Environment:&BBTreeMap<String, String>,
 
 	Keys:&[String],
 ) -> Vec<String> {
@@ -2010,11 +2010,11 @@ fn Environment_Table(
 	Table(&["Key", "Value"], Rows)
 }
 
-fn Tier_Keys(Environment:&BTreeMap<String, String>) -> Vec<String> {
+fn Tier_Keys(Environment:&BBTreeMap<String, String>) -> Vec<String> {
 	Environment.keys().filter(|Key| Key.starts_with("Tier")).cloned().collect()
 }
 
-fn Build_Switch_Keys(Environment:&BTreeMap<String, String>) -> Vec<String> {
+fn Build_Switch_Keys(Environment:&BBTreeMap<String, String>) -> Vec<String> {
 	{
 		let Eliminated:&[&str] = &[
 			"LandRoute",
@@ -2225,7 +2225,7 @@ fn Code_Or_Dash(Value:&str) -> String {
 	}
 }
 
-fn Env_Value(Environment:&BTreeMap<String, String>, Key:&str) -> String {
+fn Env_Value(Environment:&BBTreeMap<String, String>, Key:&str) -> String {
 	match Environment.get(Key) {
 		Some(Value) if !Value.is_empty() => Value.clone(),
 

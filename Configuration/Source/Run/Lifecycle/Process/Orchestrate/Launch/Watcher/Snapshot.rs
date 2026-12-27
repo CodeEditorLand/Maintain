@@ -16,7 +16,7 @@
 //!   regular file for this walk.
 
 /// The observed files of every watched path, keyed by display path.
-pub type Map = std::collections::BTreeMap<String, Stamp>;
+pub type Map = bbtree::unsync::BBTreeMap<String, Stamp>;
 
 /// Snapshot every regular file under the watched paths.
 pub fn Fn(Paths:&[String]) -> Map {

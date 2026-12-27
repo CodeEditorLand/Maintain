@@ -19,9 +19,9 @@
 /// owner. An unparseable source yields an empty table rather than an error;
 /// `Join` then refuses an ARRT module that `Override` does not pin.
 pub fn Fn(Vocabulary:&str, Channel:&str) -> Wires {
-	let mut Map:HashMap<String, String> = HashMap::new();
+	let mut Map:BBTreeMap<String, String> = BBTreeMap::new();
 
-	let mut Clashes:HashSet<String> = HashSet::new();
+	let mut Clashes:BBTreeSet<String> = BBTreeSet::new();
 
 	let mut Add = |Name:&str, Wire:&str| {
 		let Key = Normalise(Name);
@@ -83,7 +83,7 @@ pub fn Fn(Vocabulary:&str, Channel:&str) -> Wires {
 	Wires { Map }
 }
 
-use std::collections::{HashMap, HashSet};
+use bbtree::unsync::{BBTreeMap, BBTreeSet};
 
 use crate::Derive::Handler::{
 	Extract::{

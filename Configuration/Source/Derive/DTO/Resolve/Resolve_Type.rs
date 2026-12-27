@@ -17,9 +17,9 @@ pub(crate) fn Fn(
 
 	Module:&[String],
 
-	Imports:&BTreeMap<String, Vec<String>>,
+	Imports:&BBTreeMap<String, Vec<String>>,
 
-	All:&BTreeMap<(String, String), String>,
+	All:&BBTreeMap<(String, String), String>,
 ) -> Ts_Shape {
 	match Raw {
 		Raw_Type::Ref(Inner)
@@ -104,10 +104,9 @@ pub(crate) fn Fn(
 	}
 }
 
-use std::{
-	collections::{BTreeMap, BTreeSet},
-	path::{Path, PathBuf},
-};
+use bbtree::unsync::BBTreeMap;
+
+use std::path::{Path, PathBuf};
 
 use syn::{
 	Attribute,

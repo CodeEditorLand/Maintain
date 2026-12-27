@@ -131,12 +131,12 @@ pub fn Fn(LandRoot:&Path) -> Type<Project::Model::Struct> {
 
 	let mut Classified:Vec<ClassifiedRow> = Vec::new();
 
-	let HandlerByWire:BTreeMap<&str, &Extract::Record::Handler::Struct> =
+	let HandlerByWire:BBTreeMap<&str, &Extract::Record::Handler::Struct> =
 		Handlers.iter().map(|Each| (Each.WireName.as_str(), Each)).collect();
 
-	let mut PrefixMethods:BTreeMap<String, Vec<String>> = BTreeMap::new();
+	let mut PrefixMethods:BBTreeMap<String, Vec<String>> = BBTreeMap::new();
 
-	let mut IPCWires:BTreeSet<String> = BTreeSet::new();
+	let mut IPCWires:BBTreeSet<String> = BBTreeSet::new();
 
 	// --- Common IPC channels: one ChannelCall entry and one prefix channel ---
 	for Variant in Common::IPC::Channel::Enum::All() {
@@ -419,7 +419,7 @@ pub fn Fn(LandRoot:&Path) -> Type<Project::Model::Struct> {
 	}
 
 	// --- Water RPC handler shapes: one call channel per shape with methods ---
-	let mut MethodsByShape:BTreeMap<String, Vec<String>> = BTreeMap::new();
+	let mut MethodsByShape:BBTreeMap<String, Vec<String>> = BBTreeMap::new();
 
 	for Row in &Water.Methods {
 		if Row.Method.is_empty() {
@@ -432,7 +432,7 @@ pub fn Fn(LandRoot:&Path) -> Type<Project::Model::Struct> {
 			.push(Row.Method.clone());
 	}
 
-	let GapReasons:BTreeMap<String, String> = Water
+	let GapReasons:BBTreeMap<String, String> = Water
 		.Gaps
 		.iter()
 		.map(|Each| (Each.Surface.clone(), Each.Reason.clone()))
@@ -550,13 +550,13 @@ pub fn Fn(LandRoot:&Path) -> Type<Project::Model::Struct> {
 
 	// --- Vine parity: the Water RPC shape set, Vine's handler shapes and the
 	// proto rpc names are one authority ---
-	let WaterShapes:BTreeSet<String> =
+	let WaterShapes:BBTreeSet<String> =
 		Water.Handlers.iter().map(|Each| Each.Shape.clone()).collect();
 
-	let VineShapes:BTreeSet<String> =
+	let VineShapes:BBTreeSet<String> =
 		Extract::Entry::VineShapes::Fn(LandRoot)?.into_iter().collect();
 
-	let ProtoShapes:BTreeSet<String> =
+	let ProtoShapes:BBTreeSet<String> =
 		Extract::Entry::ProtoShapes::Fn(LandRoot)?.into_iter().collect();
 
 	if WaterShapes != VineShapes {
@@ -588,13 +588,13 @@ pub fn Fn(LandRoot:&Path) -> Type<Project::Model::Struct> {
 
 	// --- MainContext cross-check: every shape has a channel or is a gap and
 	// every method has a dispatch row ---
-	let DispatchSet:BTreeSet<(String, String)> = Water
+	let DispatchSet:BBTreeSet<(String, String)> = Water
 		.Dispatch
 		.iter()
 		.map(|Each| (Each.Shape.clone(), Each.Method.clone()))
 		.collect();
 
-	let ChannelIDs:BTreeSet<String> =
+	let ChannelIDs:BBTreeSet<String> =
 		Channels.iter().map(|Each| Each.ID.AsStr().to_string()).collect();
 
 	for (Shape, Methods) in &MainContext.Shapes {
@@ -627,7 +627,7 @@ pub fn Fn(LandRoot:&Path) -> Type<Project::Model::Struct> {
 
 	// --- ChannelServer: a pair is an alias of an IPC prefix channel, or is
 	// classified ---
-	let Vanilla:BTreeSet<String> =
+	let Vanilla:BBTreeSet<String> =
 		ChannelServer.iter().map(|(Name, _)| Name.clone()).collect();
 
 	for (Name, Prefix) in &ChannelServer {
@@ -697,7 +697,7 @@ pub fn Fn(LandRoot:&Path) -> Type<Project::Model::Struct> {
 	}
 
 	// --- Rest proxies without a reverse route ---
-	let ReverseShapes:BTreeSet<String> =
+	let ReverseShapes:BBTreeSet<String> =
 		ReverseRows.iter().map(|Each| Each.Shape.clone()).collect();
 
 	for Row in &RestProxies {
@@ -776,10 +776,9 @@ pub fn Fn(LandRoot:&Path) -> Type<Project::Model::Struct> {
 	Ok(Project::Model::Struct { Entries, Channels, Classified })
 }
 
-use std::{
-	collections::{BTreeMap, BTreeSet},
-	path::Path,
-};
+use bbtree::unsync::{BBTreeMap, BBTreeSet};
+
+use std::path::Path;
 
 use Common::{
 	IPC::Channel::Priority,

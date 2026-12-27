@@ -15,7 +15,7 @@ pub(crate) fn Fn(
 
 	Own:&str,
 
-	Out:&mut BTreeSet<(String, String)>,
+	Out:&mut BBTreeSet<(String, String)>,
 ) {
 	match Shape {
 		Ts_Shape::Named { Family, Name } => {
@@ -38,10 +38,9 @@ pub(crate) fn Fn(
 	}
 }
 
-use std::{
-	collections::{BTreeMap, BTreeSet},
-	path::{Path, PathBuf},
-};
+use bbtree::unsync::BBTreeSet;
+
+use std::path::{Path, PathBuf};
 
 use syn::{
 	Attribute,

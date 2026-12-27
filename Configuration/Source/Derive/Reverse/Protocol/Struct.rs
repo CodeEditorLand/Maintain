@@ -14,17 +14,17 @@
 pub struct Struct {
 	/// Every known ext-host shape name: proxy IDs plus interface names with
 	/// `Shape` removed.
-	pub Shapes:BTreeSet<String>,
+	pub Shapes:BBTreeSet<String>,
 
 	/// Proxy ID to its declared method names and signatures.
-	pub Members:BTreeMap<String, BTreeMap<String, String>>,
+	pub Members:BBTreeMap<String, BBTreeMap<String, String>>,
 
 	/// Method name to every `ExtHost*` proxy ID that declares it.
-	pub Owners:BTreeMap<String, Vec<String>>,
+	pub Owners:BBTreeMap<String, Vec<String>>,
 
 	/// Every `MainThread*Shape` method name, recorded as the opposite
 	/// direction of the protocol.
-	pub MainThread:BTreeSet<String>,
+	pub MainThread:BBTreeSet<String>,
 }
 
-use std::collections::{BTreeMap, BTreeSet};
+use bbtree::unsync::{BBTreeMap, BBTreeSet};

@@ -65,7 +65,7 @@ pub fn Fn(LandRoot:&Path) -> Type<Vec<Route::Struct::Struct>> {
 	let Sender = Sender::Collect::Fn(LandRoot)
 		.map_err(|Why| Enum::Manifest(format!("reverse: {Why}")))?;
 
-	let mut Keys:BTreeSet<String> = BTreeSet::new();
+	let mut Keys:BBTreeSet<String> = BBTreeSet::new();
 
 	for Key in Sender.Keys.keys() {
 		if Policy.IntentionalUnmapped.contains_key(Key) {
@@ -115,7 +115,8 @@ pub fn Fn(LandRoot:&Path) -> Type<Vec<Route::Struct::Struct>> {
 		}
 	}
 
-	let Legacy:BTreeSet<String> = Policy.LegacyAlias.iter().cloned().collect();
+	let Legacy:BBTreeSet<String> =
+		Policy.LegacyAlias.iter().cloned().collect();
 
 	let KeyList:Vec<String> = Keys.iter().cloned().collect();
 
@@ -124,7 +125,7 @@ pub fn Fn(LandRoot:&Path) -> Type<Vec<Route::Struct::Struct>> {
 
 	let mut Rows:Vec<Route::Struct::Struct> = Vec::new();
 
-	let mut Seen:BTreeSet<String> = BTreeSet::new();
+	let mut Seen:BBTreeSet<String> = BBTreeSet::new();
 
 	for Key in &Keys {
 		let (Shape, Proxy, Authored) =
@@ -225,7 +226,9 @@ pub fn Fn(LandRoot:&Path) -> Type<Vec<Route::Struct::Struct>> {
 	Ok(Rows)
 }
 
-use std::{collections::BTreeSet, path::Path};
+use bbtree::unsync::BBTreeSet;
+
+use std::path::Path;
 
 use crate::{
 	Derive::Reverse::{

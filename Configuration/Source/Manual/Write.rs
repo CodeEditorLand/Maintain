@@ -1,9 +1,8 @@
 //! # Manual::Write: render every page and icon set, then write or check them
 
-use std::{
-	collections::{BTreeMap, BTreeSet},
-	path::{Path, PathBuf},
-};
+use bbtree::unsync::{BBTreeMap, BBTreeSet};
+
+use std::path::{Path, PathBuf};
 
 use crate::{
 	Icon,
@@ -25,7 +24,7 @@ pub fn Fn(
 
 	Check:bool,
 ) -> Result<bool, String> {
-	let mut Files:BTreeMap<PathBuf, String> = BTreeMap::new();
+	let mut Files:BBTreeMap<PathBuf, String> = BBTreeMap::new();
 
 	Files.insert(PathBuf::from(Paths::Readme), Render::Index(Catalog)?);
 
@@ -148,13 +147,13 @@ fn Stale_Markdown(
 
 	Directory:&str,
 
-	Files:&BTreeMap<PathBuf, String>,
+	Files:&BBTreeMap<PathBuf, String>,
 ) -> Result<Vec<PathBuf>, String> {
 	let At = LandRoot.join(Paths::Root).join(Directory);
 
 	let Prefix = PathBuf::from(Paths::Root).join(Directory);
 
-	let Expected:BTreeSet<String> = Files
+	let Expected:BBTreeSet<String> = Files
 		.keys()
 		.filter(|Path| Path.starts_with(&Prefix))
 		.filter_map(|Path| Path.file_name())

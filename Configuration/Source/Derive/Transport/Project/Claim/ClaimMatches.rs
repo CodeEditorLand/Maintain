@@ -10,7 +10,7 @@
 //!   the shared contract.
 
 /// Whether one claim method resolves against the transport-name index.
-pub fn Fn(Method:&str, Names:&BTreeSet<String>) -> bool {
+pub fn Fn(Method:&str, Names:&BBTreeSet<String>) -> bool {
 	let Normal = Normalise(Method);
 
 	if Normal.is_empty() {
@@ -24,7 +24,7 @@ pub fn Fn(Method:&str, Names:&BTreeSet<String>) -> bool {
 	Names.contains(LastSegment(&Normal))
 }
 
-use std::collections::BTreeSet;
+use bbtree::unsync::BBTreeSet;
 
 use crate::Derive::Transport::Project::Name::{
 	LastSegment::Fn as LastSegment,

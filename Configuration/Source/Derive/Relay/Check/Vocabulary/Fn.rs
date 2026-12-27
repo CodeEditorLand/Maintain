@@ -11,15 +11,15 @@
 
 /// Assemble one vocabulary from its three sources.
 pub fn Fn(
-	Channel:BTreeSet<String>,
+	Channel:BBTreeSet<String>,
 
 	Claims:Vec<Claim::Struct>,
 
-	Routes:BTreeSet<String>,
+	Routes:BBTreeSet<String>,
 ) -> Struct {
 	Struct { Channel, Claims, Routes }
 }
 
-use std::collections::BTreeSet;
+use bbtree::unsync::BBTreeSet;
 
 use crate::Derive::Relay::{Check::Vocabulary::Struct, Record::Claim};

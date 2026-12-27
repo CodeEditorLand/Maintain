@@ -12,8 +12,8 @@
 
 /// Every `Store::Foundation::Vocabulary::IPC::<Name>` reference in a source
 /// text.
-pub(crate) fn Fn(Text:&str) -> BTreeSet<String> {
-	let mut Out:BTreeSet<String> = BTreeSet::new();
+pub(crate) fn Fn(Text:&str) -> BBTreeSet<String> {
+	let mut Out:BBTreeSet<String> = BBTreeSet::new();
 
 	for Part in Text.split("Store::Foundation::Vocabulary::IPC::").skip(1) {
 		let Name:String = Part
@@ -29,7 +29,6 @@ pub(crate) fn Fn(Text:&str) -> BTreeSet<String> {
 	Out
 }
 
-use std::{
-	collections::{BTreeMap, BTreeSet},
-	path::{Path, PathBuf},
-};
+use bbtree::unsync::BBTreeSet;
+
+use std::path::{Path, PathBuf};

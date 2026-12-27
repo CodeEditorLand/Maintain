@@ -1,9 +1,8 @@
 //! # Manual::Text::Source: load the authored per-build text files
 
-use std::{
-	collections::BTreeMap,
-	path::{Path, PathBuf},
-};
+use bbtree::unsync::BBTreeMap;
+
+use std::path::{Path, PathBuf};
 
 /// The authored template root, relative to the Land root.
 pub const Root:&str = "Element/Maintain/Configuration/Source/Manual/Text";
@@ -16,10 +15,10 @@ pub const Suffix:&str = ".md.template";
 /// # Errors
 ///
 /// Returns an error when a source directory or file cannot be read.
-pub fn Fn(LandRoot:&Path) -> Result<BTreeMap<String, String>, String> {
+pub fn Fn(LandRoot:&Path) -> Result<BBTreeMap<String, String>, String> {
 	let Base = LandRoot.join(Root);
 
-	let mut Out:BTreeMap<String, String> = BTreeMap::new();
+	let mut Out:BBTreeMap<String, String> = BBTreeMap::new();
 
 	for (File, Key) in [
 		("Index.md.template", "Index"),

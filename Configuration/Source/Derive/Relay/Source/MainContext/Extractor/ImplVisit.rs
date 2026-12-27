@@ -84,7 +84,8 @@ impl crate::Derive::Editor::Parse::Visit::Trait<Struct> for Extractor<'_> {
 			)]);
 		};
 
-		let mut Shapes:BTreeMap<String, BTreeSet<String>> = BTreeMap::new();
+		let mut Shapes:BBTreeMap<String, BBTreeSet<String>> =
+			BBTreeMap::new();
 
 		for Element in &ShapeRows.elements {
 			let ast::ArrayExpressionElement::ObjectExpression(Object) = Element
@@ -130,7 +131,7 @@ impl crate::Derive::Editor::Parse::Visit::Trait<Struct> for Extractor<'_> {
 	}
 }
 
-use std::collections::{BTreeMap, BTreeSet};
+use bbtree::unsync::{BBTreeMap, BBTreeSet};
 
 use oxc_ast::ast;
 

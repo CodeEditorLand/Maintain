@@ -11,8 +11,8 @@
 //!   shared contract.
 
 /// Read `pub const <Name>: &str = "<value>"` rows into a name -> value map.
-pub(crate) fn Fn(Text:&str) -> BTreeMap<String, String> {
-	let mut Out:BTreeMap<String, String> = BTreeMap::new();
+pub(crate) fn Fn(Text:&str) -> BBTreeMap<String, String> {
+	let mut Out:BBTreeMap<String, String> = BBTreeMap::new();
 
 	let mut Rest = Text;
 
@@ -53,7 +53,6 @@ pub(crate) fn Fn(Text:&str) -> BTreeMap<String, String> {
 	Out
 }
 
-use std::{
-	collections::{BTreeMap, BTreeSet},
-	path::{Path, PathBuf},
-};
+use bbtree::unsync::BBTreeMap;
+
+use std::path::{Path, PathBuf};

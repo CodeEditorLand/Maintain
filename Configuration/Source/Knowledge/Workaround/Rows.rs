@@ -337,7 +337,7 @@ pub fn Fn() -> Vec<Type> {
 
 			Target:String::from(
 				"Element/Air/Configuration/Source/HealthCheck/Manager/\
-				 HealthCheckManager/New/New/RegisterService.rs",
+				 HealthCheckManager/New/Check/CheckAuthenticationService.rs",
 			),
 
 			Mechanism:String::from("stub"),
@@ -354,10 +354,11 @@ pub fn Fn() -> Vec<Type> {
 
 			Evidence:String::from(
 				"Element/Air/Configuration/Source/HealthCheck/Manager/\
-				 HealthCheckManager/New/New/RegisterService.rs:186",
+				 HealthCheckManager/New/Check/CheckAuthenticationService.rs:12; \
+				 ProbeServiceStatus.rs:18",
 			),
 
-			Status:String::from("Open"),
+			Status:String::from("Retired"),
 
 			Derivation:String::from("maintain:workaround"),
 		},

@@ -40,15 +40,15 @@ pub fn Fn() -> Result<(), String> {
 
 	let Keys = crate::Codegen::Generator::Services::Inspect::BagKeys::Fn(&Text);
 
-	let mut Manifest_Names:std::collections::BTreeMap<&str, usize> =
-		std::collections::BTreeMap::new();
+	let mut Manifest_Names:bbtree::unsync::BBTreeMap<&str, usize> =
+		bbtree::unsync::BBTreeMap::new();
 
 	for Row in &Manifest.Interfaces {
 		*Manifest_Names.entry(Row.Name.as_str()).or_default() += 1;
 	}
 
-	let mut File_Names:std::collections::BTreeMap<&str, usize> =
-		std::collections::BTreeMap::new();
+	let mut File_Names:bbtree::unsync::BBTreeMap<&str, usize> =
+		bbtree::unsync::BBTreeMap::new();
 
 	for Name in &Declared {
 		*File_Names.entry(Name.as_str()).or_default() += 1;
@@ -90,15 +90,15 @@ pub fn Fn() -> Result<(), String> {
 		.find(|Each| Each.Kind == "Bag")
 		.ok_or_else(|| String::from("manifest has no bag row"))?;
 
-	let mut Bag_Manifest:std::collections::BTreeMap<&str, usize> =
-		std::collections::BTreeMap::new();
+	let mut Bag_Manifest:bbtree::unsync::BBTreeMap<&str, usize> =
+		bbtree::unsync::BBTreeMap::new();
 
 	for Key in &Bag.BagKeys {
 		*Bag_Manifest.entry(Key.Name.as_str()).or_default() += 1;
 	}
 
-	let mut Bag_File:std::collections::BTreeMap<&str, usize> =
-		std::collections::BTreeMap::new();
+	let mut Bag_File:bbtree::unsync::BBTreeMap<&str, usize> =
+		bbtree::unsync::BBTreeMap::new();
 
 	for Key in &Keys {
 		*Bag_File.entry(Key.as_str()).or_default() += 1;
@@ -135,7 +135,4 @@ pub fn Fn() -> Result<(), String> {
 	Ok(())
 }
 
-use std::{
-	collections::{BTreeMap, BTreeSet},
-	path::{Path, PathBuf},
-};
+use std::path::{Path, PathBuf};

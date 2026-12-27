@@ -17,7 +17,7 @@ pub(crate) fn Fn(
 
 	Module:&[String],
 
-	Out:&mut BTreeMap<String, Vec<String>>,
+	Out:&mut BBTreeMap<String, Vec<String>>,
 ) {
 	match Tree {
 		syn::UseTree::Path(Path) => {
@@ -54,10 +54,9 @@ pub(crate) fn Fn(
 	}
 }
 
-use std::{
-	collections::{BTreeMap, BTreeSet},
-	path::{Path, PathBuf},
-};
+use bbtree::unsync::BBTreeMap;
+
+use std::path::{Path, PathBuf};
 
 use syn::{
 	Attribute,

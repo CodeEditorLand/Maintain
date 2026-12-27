@@ -12,10 +12,10 @@
 
 /// Every quoted string literal directly followed by `=>` or `|`, ignoring
 /// comments.
-pub(crate) fn Fn(Text:&str) -> BTreeSet<String> {
+pub(crate) fn Fn(Text:&str) -> BBTreeSet<String> {
 	let Bytes = Text.as_bytes();
 
-	let mut Out:BTreeSet<String> = BTreeSet::new();
+	let mut Out:BBTreeSet<String> = BBTreeSet::new();
 
 	let mut At = 0usize;
 
@@ -118,7 +118,6 @@ pub(crate) fn Fn(Text:&str) -> BTreeSet<String> {
 	Out
 }
 
-use std::{
-	collections::{BTreeMap, BTreeSet},
-	path::{Path, PathBuf},
-};
+use bbtree::unsync::BBTreeSet;
+
+use std::path::{Path, PathBuf};

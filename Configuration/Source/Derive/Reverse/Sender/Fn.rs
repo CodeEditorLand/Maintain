@@ -18,7 +18,7 @@ pub fn Fn(
 	LandRoot:&Path,
 
 	Keys:&[String],
-) -> Type<BTreeMap<String, Vec<String>>> {
+) -> Type<BBTreeMap<String, Vec<String>>> {
 	let Root = LandRoot.join(Mountain);
 
 	let mut Files:Vec<PathBuf> = Vec::new();
@@ -27,7 +27,7 @@ pub fn Fn(
 
 	Files.sort();
 
-	let mut Out:BTreeMap<String, Vec<String>> = BTreeMap::new();
+	let mut Out:BBTreeMap<String, Vec<String>> = BBTreeMap::new();
 
 	for File in Files {
 		let Text = std::fs::read_to_string(&File).map_err(Enum::IO)?;
@@ -58,10 +58,9 @@ pub fn Fn(
 	Ok(Out)
 }
 
-use std::{
-	collections::BTreeMap,
-	path::{Path, PathBuf},
-};
+use bbtree::unsync::BBTreeMap;
+
+use std::path::{Path, PathBuf};
 
 use crate::{
 	Derive::Reverse::Sender::Scan::{

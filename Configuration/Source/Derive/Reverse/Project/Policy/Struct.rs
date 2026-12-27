@@ -14,33 +14,33 @@
 pub struct Struct {
 	/// Authored route keys with no Mountain/Vine sender witness, keyed by key
 	/// and valued by reason.
-	pub RouteKeys:BTreeMap<String, String>,
+	pub RouteKeys:BBTreeMap<String, String>,
 
 	/// Authored `Shape`/`Proxy` targets for keys whose target is not derivable
 	/// from the protocol method name.
-	pub RouteBindings:BTreeMap<String, Binding::Struct>,
+	pub RouteBindings:BBTreeMap<String, Binding::Struct>,
 
 	/// Authored route kind overrides for keys whose kind is not derivable from
 	/// the signature or sender scan.
-	pub RouteKinds:BTreeMap<String, Kind::Struct>,
+	pub RouteKinds:BBTreeMap<String, Kind::Struct>,
 
 	/// Every legacy-alias key (flattened from `LegacyAliasGroups`).
 	pub LegacyAlias:Vec<String>,
 
 	/// Dynamic shape targets keyed by route key.
-	pub DynamicShape:BTreeMap<String, Vec<String>>,
+	pub DynamicShape:BBTreeMap<String, Vec<String>>,
 
 	/// Dynamic proxy targets keyed by route key.
-	pub DynamicProxy:BTreeMap<String, Vec<String>>,
+	pub DynamicProxy:BBTreeMap<String, Vec<String>>,
 
 	/// Keys intentionally not mapped to a reverse route
 	/// (`IntentionalUnmappedSenders`), keyed by key and valued by reason.
-	pub IntentionalUnmapped:BTreeMap<String, String>,
+	pub IntentionalUnmapped:BBTreeMap<String, String>,
 
 	/// Dynamic sender file keys from `DynamicSenderReasons`.
 	pub DynamicSenders:Vec<String>,
 }
 
-use std::collections::BTreeMap;
+use bbtree::unsync::BBTreeMap;
 
 use crate::Derive::Reverse::Project::Policy::{Binding, Kind};

@@ -11,13 +11,13 @@
 
 /// Resolve a type path to one derived item.
 pub(crate) fn Fn(
-	All:&BTreeMap<(String, String), String>,
+	All:&BBTreeMap<(String, String), String>,
 
 	Family:&str,
 
 	Module:&[String],
 
-	Imports:&BTreeMap<String, Vec<String>>,
+	Imports:&BBTreeMap<String, Vec<String>>,
 
 	Segments:&[String],
 
@@ -152,9 +152,8 @@ pub(crate) fn Fn(
 	None
 }
 
-use std::{
-	collections::{BTreeMap, BTreeSet},
-	path::{Path, PathBuf},
-};
+use bbtree::unsync::BBTreeMap;
+
+use std::path::{Path, PathBuf};
 
 use crate::Derive::DTO::Manifest::Family::Struct as Family;

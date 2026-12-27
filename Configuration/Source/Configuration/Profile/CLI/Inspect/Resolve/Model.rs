@@ -31,13 +31,13 @@ pub struct Struct {
 	pub Workbench:Option<String>,
 
 	/// The declared environment, sorted by key.
-	pub Environment:BTreeMap<String, String>,
+	pub Environment:BBTreeMap<String, String>,
 
 	/// Whether the profile declares an `env` block.
 	pub Environment_Declared:bool,
 
 	/// The declared features, sorted by name.
-	pub Features:BTreeMap<String, bool>,
+	pub Features:BBTreeMap<String, bool>,
 
 	/// Whether the profile declares a `features` block.
 	pub Features_Declared:bool,
@@ -96,7 +96,7 @@ pub fn Fn(
 			)
 		},
 
-		None => (BTreeMap::new(), false),
+		None => (BBTreeMap::new(), false),
 	};
 
 	let (Features, Features_Declared) = match &Entry.Features {
@@ -107,7 +107,7 @@ pub fn Fn(
 			)
 		},
 
-		None => (BTreeMap::new(), false),
+		None => (BBTreeMap::new(), false),
 	};
 
 	Ok(Struct {
@@ -129,7 +129,7 @@ pub fn Fn(
 	})
 }
 
-use std::collections::BTreeMap;
+use bbtree::unsync::BBTreeMap;
 
 use crate::{
 	Configuration,

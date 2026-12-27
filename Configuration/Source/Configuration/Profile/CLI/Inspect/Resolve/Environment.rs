@@ -14,6 +14,8 @@
 //!   metadata, not environment values.
 //! - Does not print; the caller owns the stream.
 
+use bbtree::unsync::BBTreeMap;
+
 /// Render the resolved environment as sorted shell assignments.
 pub fn Fn(Model:&super::Model::Struct) -> String {
 	let mut Out = String::new();
@@ -85,7 +87,7 @@ mod Tests {
 				Workbench:None,
 
 				Environment:{
-					let mut Map = std::collections::BTreeMap::new();
+					let mut Map = BBTreeMap::new();
 
 					Map.insert(String::from("Zeta"), String::from("a b"));
 
@@ -98,7 +100,7 @@ mod Tests {
 
 				Environment_Declared:true,
 
-				Features:std::collections::BTreeMap::new(),
+				Features:BBTreeMap::new(),
 
 				Features_Declared:false,
 			}),

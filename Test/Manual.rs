@@ -2,10 +2,9 @@
 
 #![allow(non_snake_case)]
 
-use std::{
-	collections::BTreeMap,
-	path::{Path, PathBuf},
-};
+use bbtree::unsync::BBTreeMap;
+
+use std::path::{Path, PathBuf};
 
 use LibraryMaintain::Manual::{Catalog, Render, Text};
 
@@ -229,7 +228,7 @@ fn every_build_has_authored_text() {
 
 #[test]
 fn unknown_template_variable_is_refused() {
-	let Values:BTreeMap<String, String> = BTreeMap::new();
+	let Values:BBTreeMap<String, String> = BBTreeMap::new();
 
 	assert!(
 		Text::Resolve::Fn("{{Missing}}", &Values, "Test")

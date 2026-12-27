@@ -66,7 +66,7 @@ pub fn Fn(
 		format!("build mountain pipeline {}: {Each}", Pipeline.display())
 	})?;
 
-	let mut Seen_Mountain:BTreeSet<String> = BTreeSet::new();
+	let mut Seen_Mountain:BBTreeSet<String> = BBTreeSet::new();
 
 	for Line in Text.lines() {
 		let Trimmed = Line.trim();
@@ -398,7 +398,6 @@ pub fn Fn(
 	Ok(Out)
 }
 
-use std::{
-	collections::{BTreeMap, BTreeSet},
-	path::{Path, PathBuf},
-};
+use bbtree::unsync::BBTreeSet;
+
+use std::path::{Path, PathBuf};

@@ -21,10 +21,10 @@
 #[derive(Debug, Default)]
 pub struct Struct {
 	/// Normalised name to exact wire string.
-	pub(crate) Map:HashMap<String, String>,
+	pub(crate) Map:BBTreeMap<String, String>,
 }
 
 #[path = "Wires/Resolve.rs"]
 pub mod Resolve;
 
-use std::collections::{HashMap, HashSet};
+use bbtree::unsync::BBTreeMap;

@@ -10,7 +10,7 @@
 //!   shared contract.
 
 /// Index one value under its full, last-segment and `$`-tail spellings.
-pub(crate) fn Fn(Names:&mut BTreeSet<String>, Value:&str) {
+pub(crate) fn Fn(Names:&mut BBTreeSet<String>, Value:&str) {
 	let Normal = Normalise(Value);
 
 	if Normal.is_empty() {
@@ -32,7 +32,7 @@ pub(crate) fn Fn(Names:&mut BTreeSet<String>, Value:&str) {
 	}
 }
 
-use std::collections::BTreeSet;
+use bbtree::unsync::BBTreeSet;
 
 use crate::Derive::Transport::Project::Name::{
 	LastSegment::Fn as LastSegment,

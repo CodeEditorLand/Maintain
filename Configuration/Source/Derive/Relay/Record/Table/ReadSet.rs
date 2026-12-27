@@ -16,7 +16,7 @@ pub(crate) fn Fn(
 	Path:&str,
 
 	Name:&str,
-) -> Result<BTreeSet<String>, Vec<String>> {
+) -> Result<BBTreeSet<String>, Vec<String>> {
 	let Some(ast::Expression::NewExpression(New)) = &Declarator.init else {
 		return Err(vec![format!(
 			"{Path}: `{Name}` is not a `new Set(...)` declaration"
@@ -42,7 +42,7 @@ pub(crate) fn Fn(
 		)]);
 	};
 
-	let mut Out:BTreeSet<String> = BTreeSet::new();
+	let mut Out:BBTreeSet<String> = BBTreeSet::new();
 
 	for Element in &Array.elements {
 		let ast::ArrayExpressionElement::StringLiteral(Text) = Element else {
@@ -57,7 +57,7 @@ pub(crate) fn Fn(
 	Ok(Out)
 }
 
-use std::collections::BTreeSet;
+use bbtree::unsync::BBTreeSet;
 
 use oxc_ast::ast;
 

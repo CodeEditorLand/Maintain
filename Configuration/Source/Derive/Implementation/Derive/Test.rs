@@ -1,6 +1,6 @@
 //! # Derive::Implementation::Derive::Test: Unit tests for the implementation-ledger parsers.
 
-use std::collections::BTreeSet;
+use bbtree::unsync::BBTreeSet;
 
 use crate::Derive::Implementation::{
 	Parse::{ArmLiterals::Fn as ArmLiterals, UsizeConst::Fn as UsizeConst},
@@ -21,7 +21,7 @@ fn UsizeConstReadsSpacedAndTightDeclarations() {
 
 #[test]
 fn ArmLiteralsSkipsCommentsAndKeepsMultiLineArms() {
-	let Expected:BTreeSet<String> =
+	let Expected:BBTreeSet<String> =
 		["A", "B", "C"].into_iter().map(String::from).collect();
 
 	assert_eq!(

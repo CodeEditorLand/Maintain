@@ -13,7 +13,8 @@
 /// Keep only surface-root entries, dropping submodule leaves nested under a
 /// sibling `.rs` entry.
 pub(crate) fn Fn(Family:&str, All:&[String]) -> Vec<String> {
-	let Set:BTreeSet<&str> = All.iter().map(|Each| Each.as_str()).collect();
+	let Set:BBTreeSet<&str> =
+		All.iter().map(|Each| Each.as_str()).collect();
 
 	let Prefix = format!("{Family}/");
 
@@ -48,4 +49,4 @@ pub(crate) fn Fn(Family:&str, All:&[String]) -> Vec<String> {
 	Out
 }
 
-use std::collections::BTreeSet;
+use bbtree::unsync::BBTreeSet;

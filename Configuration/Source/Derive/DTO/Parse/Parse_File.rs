@@ -21,7 +21,7 @@ pub(crate) fn Fn(
 
 	Items:&mut Vec<Raw_Item>,
 
-	Imports:&mut BTreeMap<String, BTreeMap<String, Vec<String>>>,
+	Imports:&mut BBTreeMap<String, BBTreeMap<String, Vec<String>>>,
 
 	Depth:usize,
 ) {
@@ -493,10 +493,9 @@ pub(crate) fn Fn(
 	}
 }
 
-use std::{
-	collections::{BTreeMap, BTreeSet},
-	path::{Path, PathBuf},
-};
+use bbtree::unsync::BBTreeMap;
+
+use std::path::{Path, PathBuf};
 
 use syn::{
 	Attribute,

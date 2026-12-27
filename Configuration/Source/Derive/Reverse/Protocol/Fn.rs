@@ -19,8 +19,8 @@ pub fn Fn(
 
 	Schemas:&[Store::Contract::Schema::Type],
 ) -> Result<Struct, Vec<String>> {
-	let mut Interfaces:BTreeMap<&str, &Store::Contract::Schema::Type> =
-		BTreeMap::new();
+	let mut Interfaces:BBTreeMap<&str, &Store::Contract::Schema::Type> =
+		BBTreeMap::new();
 
 	for Each in Schemas {
 		if Each.Kind == "interface" {
@@ -29,13 +29,13 @@ pub fn Fn(
 	}
 
 	let mut Out = Struct {
-		Shapes:BTreeSet::new(),
+		Shapes:BBTreeSet::new(),
 
-		Members:BTreeMap::new(),
+		Members:BBTreeMap::new(),
 
-		Owners:BTreeMap::new(),
+		Owners:BBTreeMap::new(),
 
-		MainThread:BTreeSet::new(),
+		MainThread:BBTreeSet::new(),
 	};
 
 	let mut Errors:Vec<String> = Vec::new();
@@ -59,7 +59,7 @@ pub fn Fn(
 
 			Out.Shapes.insert(Each.Interface.replace("Shape", ""));
 
-			let mut Members:BTreeMap<String, String> = BTreeMap::new();
+			let mut Members:BBTreeMap<String, String> = BBTreeMap::new();
 
 			for Member in &Interface.Members {
 				if Member.Kind != "method" {
@@ -93,6 +93,6 @@ pub fn Fn(
 	if Errors.is_empty() { Ok(Out) } else { Err(Errors) }
 }
 
-use std::collections::{BTreeMap, BTreeSet};
+use bbtree::unsync::{BBTreeMap, BBTreeSet};
 
 use crate::Derive::Reverse::Protocol::Struct::Struct;

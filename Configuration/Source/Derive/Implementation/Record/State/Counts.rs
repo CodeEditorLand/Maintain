@@ -16,27 +16,26 @@ pub struct Struct {
 	pub Total:usize,
 
 	/// Rows by state.
-	pub ByState:BTreeMap<String, usize>,
+	pub ByState:BBTreeMap<String, usize>,
 
 	/// Rows by stage.
-	pub ByStage:BTreeMap<String, usize>,
+	pub ByStage:BBTreeMap<String, usize>,
 
 	/// Rows by kind.
-	pub ByKind:BTreeMap<String, usize>,
+	pub ByKind:BBTreeMap<String, usize>,
 
 	/// Rows by provider.
-	pub ByProvider:BTreeMap<String, usize>,
+	pub ByProvider:BBTreeMap<String, usize>,
 
 	/// Rows whose owning path is in an active task scope.
 	pub InFlight:usize,
 
 	/// The table pins the ledger agrees with.
-	pub Pins:BTreeMap<String, usize>,
+	pub Pins:BBTreeMap<String, usize>,
 }
 
-use std::{
-	collections::{BTreeMap, BTreeSet},
-	path::{Path, PathBuf},
-};
+use bbtree::unsync::BBTreeMap;
+
+use std::path::{Path, PathBuf};
 
 use serde::{Deserialize, Serialize};

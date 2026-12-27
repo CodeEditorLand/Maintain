@@ -56,7 +56,7 @@ pub fn Fn(LandRoot:&Path) -> Type<Record::Reconciliation::Type> {
 	// A receipt satisfies an operation only when it names this projection and
 	// its artifact still hashes to the recorded attempt; the join is over sets,
 	// so the comparison stays linear as both sides grow.
-	let mut Satisfied:HashSet<String> = HashSet::new();
+	let mut Satisfied:BBTreeSet<String> = BBTreeSet::new();
 
 	let mut Names:Vec<String> = Vec::new();
 
@@ -122,7 +122,8 @@ pub fn Fn(LandRoot:&Path) -> Type<Record::Reconciliation::Type> {
 		}
 	}
 
-	let Carried:HashSet<&String> = Identities.iter().collect();
+	let Carried:BBTreeSet<&str> =
+		Identities.iter().map(String::as_str).collect();
 
 	let Missing:Vec<String> = Identities
 		.iter()
@@ -131,13 +132,17 @@ pub fn Fn(LandRoot:&Path) -> Type<Record::Reconciliation::Type> {
 		.collect();
 
 	let Stale:Vec<String> =
-		Names.iter().filter(|Each| !Carried.contains(*Each)).cloned().collect();
+		Names
+			.iter()
+			.filter(|Each| !Carried.contains(Each.as_str()))
+			.cloned()
+			.collect();
 
 	// A failed attempt whose operation later succeeded is history, not a
 	// defect: the operation has a selected successful receipt.
 	let (Superseded, Failed):(Vec<String>, Vec<String>) = Failed
 		.into_iter()
-		.filter(|Each| Carried.contains(Each))
+		.filter(|Each| Carried.contains(Each.as_str()))
 		.partition(|Each| Satisfied.contains(Each));
 
 	Ok(Record::Reconciliation::Type {
@@ -169,7 +174,9 @@ pub fn Fn(LandRoot:&Path) -> Type<Record::Reconciliation::Type> {
 	})
 }
 
-use std::{collections::HashSet, path::Path};
+use std::path::Path;
+
+use bbtree::unsync::BBTreeSet;
 
 use Tabular::Storage::Table::Structure::Record::{
 	Operation::Const as OperationTable,

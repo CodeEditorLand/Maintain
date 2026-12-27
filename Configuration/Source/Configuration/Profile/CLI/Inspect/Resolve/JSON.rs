@@ -45,12 +45,14 @@ struct Document<'a> {
 
 	Workbench:Option<&'a str>,
 
-	Environment:&'a std::collections::BTreeMap<String, String>,
+	Environment:&'a BBTreeMap<String, String>,
 
-	Features:&'a std::collections::BTreeMap<String, bool>,
+	Features:&'a BBTreeMap<String, bool>,
 }
 
 use serde::Serialize;
+
+use bbtree::unsync::BBTreeMap;
 
 #[cfg(test)]
 mod Tests {
@@ -69,7 +71,7 @@ mod Tests {
 			Workbench:None,
 
 			Environment:{
-				let mut Map = std::collections::BTreeMap::new();
+				let mut Map = BBTreeMap::new();
 
 				Map.insert(String::from("Zeta"), String::from("last"));
 
@@ -81,7 +83,7 @@ mod Tests {
 			Environment_Declared:true,
 
 			Features:{
-				let mut Map = std::collections::BTreeMap::new();
+				let mut Map = BBTreeMap::new();
 
 				Map.insert(String::from("Second"), false);
 

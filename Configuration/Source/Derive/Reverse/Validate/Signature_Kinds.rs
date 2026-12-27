@@ -24,7 +24,7 @@ pub(crate) fn Fn(
 
 	Proxies:&[&str],
 ) -> Type<Vec<String>> {
-	let mut Kinds:BTreeSet<String> = BTreeSet::new();
+	let mut Kinds:BBTreeSet<String> = BBTreeSet::new();
 
 	for (Shape, Proxy) in Shapes.iter().zip(Proxies.iter()) {
 		let Signature =
@@ -54,7 +54,7 @@ pub(crate) fn Fn(
 	Ok(Kinds.into_iter().collect())
 }
 
-use std::collections::BTreeSet;
+use bbtree::unsync::BBTreeSet;
 
 use crate::{
 	Derive::Reverse::Protocol::Struct::Struct as Protocol,

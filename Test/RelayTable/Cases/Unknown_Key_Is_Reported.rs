@@ -13,23 +13,23 @@ fn Fn() {
 			Wire:"fs.readFile".to_string(),
 		}],
 
-		ScmSurfaces:BTreeSet::new(),
+		ScmSurfaces:BBTreeSet::new(),
 
-		Ambiguous:BTreeSet::new(),
+		Ambiguous:BBTreeSet::new(),
 	};
 
 	let Context = Relay::Source::MainContext::Struct {
 		Methods:0,
 
-		Shapes:BTreeMap::new(),
+		Shapes:BBTreeMap::new(),
 	};
 
-	let mut Routes:BTreeSet<String> = BTreeSet::new();
+	let mut Routes:BBTreeSet<String> = BBTreeSet::new();
 
 	Routes.insert("fs.readFile".to_string());
 
 	let Vocabulary = Relay::Check::Vocabulary::Struct {
-		Channel:BTreeSet::new(),
+		Channel:BBTreeSet::new(),
 
 		Claims:Vec::new(),
 
@@ -52,9 +52,8 @@ fn Fn() {
 	assert_eq!(Report.Evidence[0].1, "Route:fs.readFile".to_string());
 }
 
-use std::{
-	collections::{BTreeMap, BTreeSet},
-	path::{Path, PathBuf},
-};
+use bbtree::unsync::{BBTreeMap, BBTreeSet};
+
+use std::path::{Path, PathBuf};
 
 use LibraryMaintain::Derive::Relay;

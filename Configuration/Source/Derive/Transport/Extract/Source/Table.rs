@@ -16,7 +16,7 @@ pub(crate) fn Fn(
 	Path:&str,
 
 	Name:&str,
-) -> Result<Vec<BTreeMap<String, String>>, String> {
+) -> Result<Vec<BBTreeMap<String, String>>, String> {
 	let File = syn::parse_file(Text).map_err(|Why| format!("{Path}: {Why}"))?;
 
 	for Item in &File.items {
@@ -38,14 +38,14 @@ pub(crate) fn Fn(
 			return Err(format!("{Path}: `{Name}` is not an array"));
 		};
 
-		let mut Out:Vec<BTreeMap<String, String>> = Vec::new();
+		let mut Out:Vec<BBTreeMap<String, String>> = Vec::new();
 
 		for Element in &Array.elems {
 			let syn::Expr::Struct(Struct) = Element else {
 				continue;
 			};
 
-			let mut Row:BTreeMap<String, String> = BTreeMap::new();
+			let mut Row:BBTreeMap<String, String> = BBTreeMap::new();
 
 			for Field in &Struct.fields {
 				let Key = match &Field.member {
@@ -70,4 +70,4 @@ pub(crate) fn Fn(
 	Err(format!("{Path}: no `{Name}` const"))
 }
 
-use std::collections::BTreeMap;
+use bbtree::unsync::BBTreeMap;

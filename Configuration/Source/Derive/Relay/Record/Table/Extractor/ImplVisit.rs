@@ -14,9 +14,9 @@ impl crate::Derive::Editor::Parse::Visit::Trait<Struct> for Extractor<'_> {
 	fn Fn(&self, Program:&ast::Program<'_>) -> Result<Struct, Vec<String>> {
 		let mut Entry:Vec<Entry::Struct> = Vec::new();
 
-		let mut ScmSurfaces:BTreeSet<String> = BTreeSet::new();
+		let mut ScmSurfaces:BBTreeSet<String> = BBTreeSet::new();
 
-		let mut Ambiguous:BTreeSet<String> = BTreeSet::new();
+		let mut Ambiguous:BBTreeSet<String> = BBTreeSet::new();
 
 		let mut Found = false;
 
@@ -62,7 +62,7 @@ impl crate::Derive::Editor::Parse::Visit::Trait<Struct> for Extractor<'_> {
 	}
 }
 
-use std::collections::BTreeSet;
+use bbtree::unsync::BBTreeSet;
 
 use oxc_ast::ast;
 

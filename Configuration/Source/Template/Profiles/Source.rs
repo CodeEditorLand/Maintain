@@ -15,7 +15,7 @@ pub struct Pairing {
 ///
 /// Returns an error when the source is missing, unreadable, malformed, names
 /// an unsupported version, or a pairing has no non-empty `cargo_profile`.
-pub fn Fn(LandRoot:&Path) -> Result<BTreeMap<String, Pairing>, String> {
+pub fn Fn(LandRoot:&Path) -> Result<BBTreeMap<String, Pairing>, String> {
 	let At = LandRoot.join(SourcePath);
 
 	let Text = std::fs::read_to_string(&At)
@@ -41,7 +41,7 @@ pub fn Fn(LandRoot:&Path) -> Result<BTreeMap<String, Pairing>, String> {
 		.and_then(toml::Value::as_table)
 		.ok_or_else(|| format!("{}: missing [pair] table", At.display()))?;
 
-	let mut Out:BTreeMap<String, Pairing> = BTreeMap::new();
+	let mut Out:BBTreeMap<String, Pairing> = BBTreeMap::new();
 
 	for (Name, Entry) in Pairs {
 		let Cargo_Profile = Entry
@@ -65,4 +65,6 @@ pub fn Fn(LandRoot:&Path) -> Result<BTreeMap<String, Pairing>, String> {
 	Ok(Out)
 }
 
-use std::{collections::BTreeMap, path::Path};
+use bbtree::unsync::BBTreeMap;
+
+use std::path::Path;

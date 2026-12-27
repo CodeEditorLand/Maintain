@@ -18,13 +18,12 @@ pub(crate) struct Struct {
 
 	pub(crate) Items:Vec<Raw_Item>,
 
-	pub(crate) Imports:BTreeMap<String, BTreeMap<String, Vec<String>>>,
+	pub(crate) Imports:BBTreeMap<String, BBTreeMap<String, Vec<String>>>,
 }
 
-use std::{
-	collections::{BTreeMap, BTreeSet},
-	path::{Path, PathBuf},
-};
+use bbtree::unsync::BBTreeMap;
+
+use std::path::{Path, PathBuf};
 
 use crate::Derive::DTO::{
 	Manifest::Outputs::Struct as Outputs,

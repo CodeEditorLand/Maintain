@@ -37,7 +37,7 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> Result<bool, String> {
 		Render::Aliases::Fn(&Resolved)?,
 	));
 
-	let Expected:BTreeSet<String> =
+	let Expected:BBTreeSet<String> =
 		Resolved.iter().map(|Each| format!("{}.toml", Each.Name)).collect();
 
 	let mut Stale:Vec<PathBuf> = Vec::new();
@@ -86,10 +86,9 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> Result<bool, String> {
 	Ok(Changed)
 }
 
-use std::{
-	collections::BTreeSet,
-	path::{Path, PathBuf},
-};
+use bbtree::unsync::BBTreeSet;
+
+use std::path::{Path, PathBuf};
 
 use crate::{
 	Configuration,

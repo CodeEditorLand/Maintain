@@ -16,7 +16,7 @@
 /// Returns `Err` when a named value is missing, is not valid JSON for its
 /// expected type, or contains an empty or duplicate entry.
 pub fn Fn(Text:&str, Path:&str) -> Result<Policy::Struct::Struct, Vec<String>> {
-	let mut RouteKeys:BTreeMap<String, String> = BTreeMap::new();
+	let mut RouteKeys:BBTreeMap<String, String> = BBTreeMap::new();
 
 	let KeyGroups:Vec<KeyGroup> = Parse(Text, "RouteKeyGroups")
 		.map_err(|Each| vec![format!("{Path}: {Each}")])?;
@@ -43,8 +43,8 @@ pub fn Fn(Text:&str, Path:&str) -> Result<Policy::Struct::Struct, Vec<String>> {
 		}
 	}
 
-	let mut RouteBindings:BTreeMap<String, Policy::Binding::Struct> =
-		BTreeMap::new();
+	let mut RouteBindings:BBTreeMap<String, Policy::Binding::Struct> =
+		BBTreeMap::new();
 
 	let BindingGroups:Vec<BindingGroup> = Parse(Text, "RouteBindings")
 		.map_err(|Each| vec![format!("{Path}: {Each}")])?;
@@ -83,7 +83,8 @@ pub fn Fn(Text:&str, Path:&str) -> Result<Policy::Struct::Struct, Vec<String>> {
 		}
 	}
 
-	let mut RouteKinds:BTreeMap<String, Policy::Kind::Struct> = BTreeMap::new();
+	let mut RouteKinds:BBTreeMap<String, Policy::Kind::Struct> =
+		BBTreeMap::new();
 
 	let KindGroups:Vec<KindGroup> = Parse(Text, "RouteKindOverrides")
 		.map_err(|Each| vec![format!("{Path}: {Each}")])?;
@@ -143,19 +144,19 @@ pub fn Fn(Text:&str, Path:&str) -> Result<Policy::Struct::Struct, Vec<String>> {
 		}
 	}
 
-	let DynamicShape:BTreeMap<String, Vec<String>> =
+	let DynamicShape:BBTreeMap<String, Vec<String>> =
 		Parse(Text, "DynamicShapeTargets")
 			.map_err(|Each| vec![format!("{Path}: {Each}")])?;
 
-	let DynamicProxy:BTreeMap<String, Vec<String>> =
+	let DynamicProxy:BBTreeMap<String, Vec<String>> =
 		Parse(Text, "DynamicProxyTargets")
 			.map_err(|Each| vec![format!("{Path}: {Each}")])?;
 
-	let DynamicSenderReasons:BTreeMap<String, String> =
+	let DynamicSenderReasons:BBTreeMap<String, String> =
 		Parse(Text, "DynamicSenderReasons")
 			.map_err(|Each| vec![format!("{Path}: {Each}")])?;
 
-	let IntentionalUnmapped:BTreeMap<String, String> =
+	let IntentionalUnmapped:BBTreeMap<String, String> =
 		Parse(Text, "IntentionalUnmappedSenders")
 			.map_err(|Each| vec![format!("{Path}: {Each}")])?;
 
@@ -191,7 +192,7 @@ pub fn Fn(Text:&str, Path:&str) -> Result<Policy::Struct::Struct, Vec<String>> {
 	})
 }
 
-use std::collections::BTreeMap;
+use bbtree::unsync::BBTreeMap;
 
 use crate::Derive::Reverse::{
 	Extract::{

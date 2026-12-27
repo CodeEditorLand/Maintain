@@ -10,9 +10,9 @@
 //!   shared contract.
 
 /// Collect every string literal of one expression.
-pub(crate) struct Struct(pub(crate) BTreeSet<String>);
+pub(crate) struct Struct(pub(crate) BBTreeSet<String>);
 
 #[path = "Literals/ImplVisit.rs"]
 pub mod ImplVisit;
 
-use std::collections::BTreeSet;
+use bbtree::unsync::BBTreeSet;

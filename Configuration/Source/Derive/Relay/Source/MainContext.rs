@@ -13,7 +13,7 @@
 pub struct Struct {
 	/// Each generated shape and its declared `$` methods (empty when the
 	/// shape declares none).
-	pub Shapes:BTreeMap<String, BTreeSet<String>>,
+	pub Shapes:BBTreeMap<String, BBTreeSet<String>>,
 
 	/// The number of `MAIN_CONTEXT_METHODS` rows read.
 	pub Methods:usize,
@@ -28,4 +28,4 @@ pub mod Fn;
 #[path = "MainContext/ObjectString.rs"]
 pub mod ObjectString;
 
-use std::collections::{BTreeMap, BTreeSet};
+use bbtree::unsync::{BBTreeMap, BBTreeSet};

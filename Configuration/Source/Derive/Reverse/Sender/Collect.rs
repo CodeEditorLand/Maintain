@@ -26,7 +26,8 @@ pub fn Fn(LandRoot:&Path) -> Type<Found> {
 
 	Files.sort();
 
-	let mut Out = Found { Keys:BTreeMap::new(), Kinds:BTreeMap::new() };
+	let mut Out =
+		Found { Keys:BBTreeMap::new(), Kinds:BBTreeMap::new() };
 
 	for File in Files {
 		let Raw = std::fs::read_to_string(&File).map_err(Enum::IO)?;
@@ -171,10 +172,9 @@ pub fn Fn(LandRoot:&Path) -> Type<Found> {
 	Ok(Out)
 }
 
-use std::{
-	collections::BTreeMap,
-	path::{Path, PathBuf},
-};
+use bbtree::unsync::BBTreeMap;
+
+use std::path::{Path, PathBuf};
 
 use crate::{
 	Derive::Reverse::Sender::{

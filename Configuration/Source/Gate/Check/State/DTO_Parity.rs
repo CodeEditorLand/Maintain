@@ -50,9 +50,10 @@ pub fn Fn() -> Result<(), String> {
 		));
 	}
 
-	let mut Seen:BTreeMap<(String, String), &'static str> = BTreeMap::new();
+	let mut Seen:BBTreeMap<(String, String), &'static str> =
+		BBTreeMap::new();
 
-	let Set = |Names:&[String]| -> BTreeSet<String> {
+	let Set = |Names:&[String]| -> BBTreeSet<String> {
 		Names.iter().cloned().collect()
 	};
 
@@ -233,7 +234,7 @@ pub fn Fn() -> Result<(), String> {
 		));
 	}
 
-	let mut Site_Set:BTreeSet<(String, String)> = BTreeSet::new();
+	let mut Site_Set:BBTreeSet<(String, String)> = BBTreeSet::new();
 
 	for Site in &Sites {
 		if !Site_Set.insert(Site.clone()) {
@@ -274,7 +275,6 @@ pub fn Fn() -> Result<(), String> {
 	Ok(())
 }
 
-use std::{
-	collections::{BTreeMap, BTreeSet},
-	path::{Path, PathBuf},
-};
+use bbtree::unsync::{BBTreeMap, BBTreeSet};
+
+use std::path::{Path, PathBuf};

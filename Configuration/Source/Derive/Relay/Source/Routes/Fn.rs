@@ -14,7 +14,7 @@
 /// # Errors
 ///
 /// Returns `Err` when `Text` does not parse or no `Routes` static exists.
-pub fn Fn(Text:&str, Path:&str) -> Result<BTreeSet<String>, Vec<String>> {
+pub fn Fn(Text:&str, Path:&str) -> Result<BBTreeSet<String>, Vec<String>> {
 	let File = syn::parse_file(Text)
 		.map_err(|Cause| vec![format!("{Path}: {Cause}")])?;
 
@@ -27,7 +27,7 @@ pub fn Fn(Text:&str, Path:&str) -> Result<BTreeSet<String>, Vec<String>> {
 			continue;
 		}
 
-		let mut Visitor = Literals(BTreeSet::new());
+		let mut Visitor = Literals(BBTreeSet::new());
 
 		Visitor.visit_expr(&Static.expr);
 
@@ -37,7 +37,7 @@ pub fn Fn(Text:&str, Path:&str) -> Result<BTreeSet<String>, Vec<String>> {
 	Err(vec![format!("{Path}: no `Routes` static")])
 }
 
-use std::collections::BTreeSet;
+use bbtree::unsync::BBTreeSet;
 
 use syn::visit::{self, Visit};
 

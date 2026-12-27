@@ -82,7 +82,7 @@ impl crate::Derive::Editor::Parse::Visit::Trait<Vec<Reverse>> for Struct {
 						continue;
 					};
 
-					let mut Values:BTreeMap<String, String> = BTreeMap::new();
+					let mut Values:BBTreeMap<String, String> = BBTreeMap::new();
 
 					for Property in &Object.properties {
 						let ast::ObjectPropertyKind::ObjectProperty(Property) =
@@ -151,7 +151,7 @@ impl crate::Derive::Editor::Parse::Visit::Trait<Vec<Reverse>> for Struct {
 	}
 }
 
-use std::collections::BTreeMap;
+use bbtree::unsync::BBTreeMap;
 
 use oxc_ast::ast;
 
