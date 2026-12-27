@@ -559,18 +559,18 @@ fn Build_Matrix(
 	let Pairings_Text =
 		Read_Text(&Root.join(".config/land/generated/pairings.toml"))?;
 
-	let Pairings = Parse::Toml(&Pairings_Text, "pairings.toml")?;
+	let Pairings = Parse::TOML(&Pairings_Text, "pairings.toml")?;
 
 	let Manifest_Text = Read_Text(&Root.join("Element/Mountain/Cargo.toml"))?;
 
-	let Manifest = Parse::Toml(&Manifest_Text, "Element/Mountain/Cargo.toml")?;
+	let Manifest = Parse::TOML(&Manifest_Text, "Element/Mountain/Cargo.toml")?;
 
 	let Declared_Features = Parse::Feature_Table(&Manifest);
 
 	let Rest_Manifest_Text = Read_Text(&Root.join("Element/Rest/Cargo.toml"))?;
 
 	let Rest_Manifest =
-		Parse::Toml(&Rest_Manifest_Text, "Element/Rest/Cargo.toml")?;
+		Parse::TOML(&Rest_Manifest_Text, "Element/Rest/Cargo.toml")?;
 
 	let Declared_Rest_Features = Parse::Feature_Table(&Rest_Manifest);
 

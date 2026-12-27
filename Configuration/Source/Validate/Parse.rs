@@ -264,7 +264,7 @@ pub struct Sky_Baked_Flags {
 // ---------------------------------------------------------------------------
 
 /// Parse TOML text with the `toml` crate.
-pub fn Toml(Text:&str, Source:&str) -> Result<toml::Value, String> {
+pub fn TOML(Text:&str, Source:&str) -> Result<toml::Value, String> {
 	toml::from_str::<toml::Value>(Text)
 		.map_err(|Error| format!("{Source}: {Error}"))
 }
@@ -284,7 +284,7 @@ pub fn Get_Path<'a>(
 }
 
 /// One string value of an optional TOML entry.
-pub fn Toml_Str(Value:Option<&toml::Value>) -> Option<String> {
+pub fn TOML_Str(Value:Option<&toml::Value>) -> Option<String> {
 	Value.and_then(toml::Value::as_str).map(str::to_string)
 }
 

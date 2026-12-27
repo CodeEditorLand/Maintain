@@ -150,7 +150,7 @@ pub fn Run(Options:&Options::Struct) -> Report::Report {
 	if Is_File(&Root_Cargo_Path) {
 		match Read_Text(&Root_Cargo_Path) {
 			Ok(Text) => {
-				match Parse::Toml(&Text, "Cargo.toml") {
+				match Parse::TOML(&Text, "Cargo.toml") {
 					Ok(Value) => Root_Cargo = Some(Value),
 
 					Err(Error) => Report.Error("parse Cargo.toml", &Error),
@@ -212,7 +212,7 @@ pub fn Run(Options:&Options::Struct) -> Report::Report {
 			continue;
 		};
 
-		let Manifest = match Parse::Toml(&Text, &format!("{Member}/Cargo.toml"))
+		let Manifest = match Parse::TOML(&Text, &format!("{Member}/Cargo.toml"))
 		{
 			Ok(Value) => Value,
 

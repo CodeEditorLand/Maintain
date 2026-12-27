@@ -18,7 +18,7 @@
 //!   `Template::Profiles::Validate` (which check buildability from the Rust
 //!   side); it catches drift between the generated artifacts without a build.
 //! - `MUST` read TOML with the `toml` crate and the generated Rust tables with
-//!   `syn` (mechanism: `Parse::Toml`, `Parse::Extract_Descriptor_Entries`,
+//!   `syn` (mechanism: `Parse::TOML`, `Parse::Extract_Descriptor_Entries`,
 //!   `Parse::Extract_Preset_Rows`, `Parse::Extract_Icon_Keys`).
 //! - `MUST` collect every per-profile disagreement before failing (first 80
 //!   findings individually, then a count) and never stop at the first.
@@ -55,7 +55,7 @@ fn TStr<'a>(Value:Option<&'a toml::Value>) -> Option<&'a str> {
 	Value.and_then(toml::Value::as_str)
 }
 
-fn Read_Toml(
+fn Read_TOML(
 	Report:&mut Report::Report,
 	Label:&str,
 	Path:&std::path::Path,
@@ -79,7 +79,7 @@ fn Read_Toml(
 		},
 	};
 
-	match Parse::Toml(&Text, Label) {
+	match Parse::TOML(&Text, Label) {
 		Ok(Value) => Some(Value),
 
 		Err(Error) => {
@@ -146,19 +146,19 @@ pub fn Run(Options:&Options::Struct) -> Report::Report {
 
 	let Generated = Root.join(".config/land/generated");
 
-	let Source = Read_Toml(
+	let Source = Read_TOML(
 		&mut Report,
 		".config/land/profiles.toml",
 		&Root.join(".config/land/profiles.toml"),
 	);
 
-	let Pairings = Read_Toml(
+	let Pairings = Read_TOML(
 		&mut Report,
 		"generated/pairings.toml",
 		&Generated.join("pairings.toml"),
 	);
 
-	let Aliases = Read_Toml(
+	let Aliases = Read_TOML(
 		&mut Report,
 		"generated/aliases.toml",
 		&Generated.join("aliases.toml"),
@@ -185,9 +185,9 @@ pub fn Run(Options:&Options::Struct) -> Report::Report {
 	);
 
 	let Root_Cargo =
-		Read_Toml(&mut Report, "Cargo.toml", &Root.join("Cargo.toml"));
+		Read_TOML(&mut Report, "Cargo.toml", &Root.join("Cargo.toml"));
 
-	let Rest_Cargo = Read_Toml(
+	let Rest_Cargo = Read_TOML(
 		&mut Report,
 		"Element/Rest/Cargo.toml",
 		&Root.join("Element/Rest/Cargo.toml"),
@@ -262,7 +262,7 @@ pub fn Run(Options:&Options::Struct) -> Report::Report {
 			},
 		};
 
-		match Parse::Toml(&Text, &format!("profiles/{File}")) {
+		match Parse::TOML(&Text, &format!("profiles/{File}")) {
 			Ok(Parsed) => {
 				Profile_Texts.insert(Name, (Parsed, Text));
 			},

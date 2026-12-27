@@ -727,13 +727,13 @@ fn Check_Profile_Matrix(
 	let Pairings_Text =
 		Read_Text(&Root.join(&Pairings_Relative)).unwrap_or_default();
 
-	let Pairings = Parse::Toml(&Pairings_Text, &Pairings_Relative)
+	let Pairings = Parse::TOML(&Pairings_Text, &Pairings_Relative)
 		.unwrap_or(toml::Value::Table(toml::value::Table::new()));
 
 	let Manifest_Text =
 		Read_Text(&Root.join(&Manifest_Relative)).unwrap_or_default();
 
-	let Manifest = Parse::Toml(&Manifest_Text, &Manifest_Relative)
+	let Manifest = Parse::TOML(&Manifest_Text, &Manifest_Relative)
 		.unwrap_or(toml::Value::Table(toml::value::Table::new()));
 
 	let Declared_Features = Parse::Feature_Table(&Manifest);
@@ -744,7 +744,7 @@ fn Check_Profile_Matrix(
 		Read_Text(&Root.join(Rest_Manifest_Relative)).unwrap_or_default();
 
 	let Rest_Manifest =
-		Parse::Toml(&Rest_Manifest_Text, Rest_Manifest_Relative)
+		Parse::TOML(&Rest_Manifest_Text, Rest_Manifest_Relative)
 			.unwrap_or(toml::Value::Table(toml::value::Table::new()));
 
 	let Declared_Rest_Features = Parse::Feature_Table(&Rest_Manifest);

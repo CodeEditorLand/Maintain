@@ -34,7 +34,7 @@
 //!   `Element/Maintain/Configuration/Validate/Baseline/shared-framework.json`.
 //! - `MUST` read Cargo manifests with the `toml` crate, manifests with
 //!   `serde_json`, the `Disabled` list with `syn`, and JSON manifests with
-//!   `serde_json` (mechanism: `Parse::Toml`, `Read_JSON`,
+//!   `serde_json` (mechanism: `Parse::TOML`, `Read_JSON`,
 //!   `Parse::Extract_Named_Const_Strings`).
 //! - `MUST NOT` write unless `Options.Update_Baseline` is true.
 //!
@@ -558,7 +558,7 @@ pub fn Run(Options:&Options::Struct) -> Report::Report {
 
 	if Is_File(&Root_Cargo_Path) {
 		match Read_Text(&Root_Cargo_Path)
-			.and_then(|Text| Parse::Toml(&Text, "Cargo.toml"))
+			.and_then(|Text| Parse::TOML(&Text, "Cargo.toml"))
 		{
 			Ok(Root_Cargo) => {
 				if let Some(Dependencies) = Root_Cargo
@@ -626,7 +626,7 @@ pub fn Run(Options:&Options::Struct) -> Report::Report {
 			};
 
 			let Manifest =
-				match Parse::Toml(&Text, &Relative_To(&Root, &Manifest_Path)) {
+				match Parse::TOML(&Text, &Relative_To(&Root, &Manifest_Path)) {
 					Ok(Value) => Value,
 
 					Err(Error) => {

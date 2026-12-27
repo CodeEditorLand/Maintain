@@ -583,7 +583,7 @@ fn icon_keys_parse_and_derive_icon_follows_of_environment_precedence() {
 		]
 	);
 
-	let Base = Parse::Toml(
+	let Base = Parse::TOML(
 		"LandPreset = \"Sidecar\"\nPack = \"\"\nVariant = \"Mountain\"\n",
 		"base",
 	)
@@ -692,7 +692,7 @@ fn shared_define_tables_agree_between_rust_source_and_generated_ts_mirror() {
 
 #[test]
 fn parses_tables_dotted_keys_inline_tables_and_arrays() {
-	let Parsed = Parse::Toml(
+	let Parsed = Parse::TOML(
 		&[
 			"# comment",
 			"version = 1",
@@ -781,13 +781,13 @@ fn parses_tables_dotted_keys_inline_tables_and_arrays() {
 #[test]
 fn duplicate_keys_and_malformed_documents_are_refused() {
 	let Duplicate =
-		Parse::Toml("[alias]\nland-a = \"x\"\nland-a = \"y\"\n", "dup.toml")
+		Parse::TOML("[alias]\nland-a = \"x\"\nland-a = \"y\"\n", "dup.toml")
 			.expect_err("duplicate key refused");
 
 	assert!(Duplicate.to_lowercase().contains("duplicate key"), "{Duplicate}");
 
 	assert!(
-		Parse::Toml("[pair.a]\nx = \"1\"\n[pair.a]\nx = \"2\"\n", "dup.toml")
+		Parse::TOML("[pair.a]\nx = \"1\"\n[pair.a]\nx = \"2\"\n", "dup.toml")
 			.is_err()
 	);
 
@@ -799,7 +799,7 @@ fn duplicate_keys_and_malformed_documents_are_refused() {
 		"key = \"value\" trailing\n",
 		"key = { a = 1\n",
 	] {
-		assert!(Parse::Toml(Source, "bad.toml").is_err(), "{Source}");
+		assert!(Parse::TOML(Source, "bad.toml").is_err(), "{Source}");
 	}
 }
 
@@ -934,7 +934,7 @@ fn property_seeded_random_documents_round_trip_through_the_toml_parser() {
 
 			let Text = format!("{}\n", Lines.join("\n"));
 
-			let Parsed = Parse::Toml(&Text, &format!("seed {Seed}"))
+			let Parsed = Parse::TOML(&Text, &format!("seed {Seed}"))
 				.expect("round-trip parses");
 
 			for (Table_Name, Rows) in &Expected {
@@ -970,7 +970,7 @@ fn property_comment_stripping_never_changes_strings_containing_hash_or_bracket()
 			Escape_Basic(&Value)
 		);
 
-		let Parsed = Parse::Toml(&Text, "comment.toml").expect("valid TOML");
+		let Parsed = Parse::TOML(&Text, "comment.toml").expect("valid TOML");
 
 		assert_eq!(
 			Parsed
@@ -985,7 +985,7 @@ fn property_comment_stripping_never_changes_strings_containing_hash_or_bracket()
 #[test]
 fn repository_manifests_parse_with_the_expected_shapes() {
 	let Profiles =
-		Parse::Toml(&Read(".config/land/profiles.toml"), "profiles.toml")
+		Parse::TOML(&Read(".config/land/profiles.toml"), "profiles.toml")
 			.expect("profiles");
 
 	let Pairs = Profiles
@@ -1001,7 +1001,7 @@ fn repository_manifests_parse_with_the_expected_shapes() {
 		)
 	}));
 
-	let Pairings = Parse::Toml(
+	let Pairings = Parse::TOML(
 		&Read(".config/land/generated/pairings.toml"),
 		"pairings.toml",
 	)
@@ -1018,7 +1018,7 @@ fn repository_manifests_parse_with_the_expected_shapes() {
 		48
 	);
 
-	let Aliases = Parse::Toml(
+	let Aliases = Parse::TOML(
 		&Read(".config/land/generated/aliases.toml"),
 		"aliases.toml",
 	)
@@ -1032,7 +1032,7 @@ fn repository_manifests_parse_with_the_expected_shapes() {
 		Some(192)
 	);
 
-	let Permissions = Parse::Toml(
+	let Permissions = Parse::TOML(
 		&Read("Element/Mountain/permissions/default.toml"),
 		"permissions/default.toml",
 	)
@@ -1054,7 +1054,7 @@ fn repository_manifests_parse_with_the_expected_shapes() {
 			.any(|Each| Each == "MountainIPCInvoke")
 	);
 
-	let Mountain = Parse::Toml(
+	let Mountain = Parse::TOML(
 		&Read("Element/Mountain/Cargo.toml"),
 		"Element/Mountain/Cargo.toml",
 	)

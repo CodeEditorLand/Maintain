@@ -20,7 +20,7 @@
 //! - `MUST` read manifests with the `toml` crate, the three Tauri configs
 //!   through the shared `Tools::TauriConfig::Configs::Read` read model (the
 //!   same parser `Tools::TauriSurface`, `BuildConfig` and `TauriGlobalAPI`
-//!   use), and plugin references through `syn` (mechanism: `Parse::Toml`,
+//!   use), and plugin references through `syn` (mechanism: `Parse::TOML`,
 //!   `Tools::TauriConfig`, `Parse::Extract_Tauri_Plugins`).
 //! - `MUST NOT` write; default mode fails on hard errors and reports tracked
 //!   DCE debt as warnings (`--Strict` makes warnings fail).
@@ -63,7 +63,7 @@ const Forbidden_In_Product:&[&str] = &[
 	"rustls-tls",
 ];
 
-fn Read_Toml(
+fn Read_TOML(
 	Report:&mut Report::Report,
 	Label:&str,
 	Path:&std::path::Path,
@@ -87,7 +87,7 @@ fn Read_Toml(
 		},
 	};
 
-	match Parse::Toml(&Text, Label) {
+	match Parse::TOML(&Text, Label) {
 		Ok(Value) => Some(Value),
 
 		Err(Error) => {
@@ -111,7 +111,7 @@ pub fn Run(Options:&Options::Struct) -> Report::Report {
 
 	// ---- 1. Mountain manifest and vendored Tauri features ----------------
 
-	let Mountain_Manifest = Read_Toml(
+	let Mountain_Manifest = Read_TOML(
 		&mut Report,
 		"Element/Mountain/Cargo.toml",
 		&Mountain.join("Cargo.toml"),
@@ -144,7 +144,7 @@ pub fn Run(Options:&Options::Struct) -> Report::Report {
 		})
 		.unwrap_or_default();
 
-	let Vendored_Manifest = Read_Toml(
+	let Vendored_Manifest = Read_TOML(
 		&mut Report,
 		"Dependency/Tauri/.../crates/tauri/Cargo.toml",
 		&Tauri_Crate.join("Cargo.toml"),
@@ -325,7 +325,7 @@ pub fn Run(Options:&Options::Struct) -> Report::Report {
 
 	// Root [patch.crates-io] tauri paths exist.
 	let Root_Cargo =
-		Read_Toml(&mut Report, "Cargo.toml", &Root.join("Cargo.toml"));
+		Read_TOML(&mut Report, "Cargo.toml", &Root.join("Cargo.toml"));
 
 	let Patches = Root_Cargo
 		.as_ref()
