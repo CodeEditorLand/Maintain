@@ -473,3 +473,110 @@ fn reactor_generation_uses_the_reticle_source() {
 
 	let _ = std::fs::remove_dir_all(&wrong_source);
 }
+
+#[test]
+fn workbench_icon_uses_the_variant_recipe() {
+	let root = root();
+
+	let rust = LibraryMaintain::Icon::Workbench::Render(
+		&root,
+		Variant::Enum::RustOnly,
+	)
+	.expect("rust workbench SVG");
+
+	assert!(rust.contains("#CE422B"));
+
+	assert!(!rust.contains("data-icon-role"));
+
+	let reactor =
+		LibraryMaintain::Icon::Workbench::Render(&root, Variant::Enum::Reactor)
+			.expect("reactor workbench SVG");
+
+	assert!(reactor.contains("#06B6D4"));
+
+	assert!(reactor.contains("A720 720"));
+
+	assert!(!reactor.contains("data-icon-role"));
+}
+
+#[test]
+fn workbench_icon_overlays_the_build_owned_copies() {
+	let sandbox = std::env::temp_dir()
+		.join(format!("land-workbench-icon-{}", std::process::id()));
+
+	let _ = std::fs::remove_dir_all(&sandbox);
+
+	let mountain = sandbox.join("Element/Mountain");
+
+	std::fs::create_dir_all(&mountain).expect("mountain dir");
+
+	std::fs::copy(source(), mountain.join("app-icon.svg"))
+		.expect("copy icon source");
+
+	let rest_media = sandbox.join(
+		"Element/Rest/Target/Microsoft/VSCode/out/vs/workbench/browser/media",
+	);
+
+	let frontend_media = sandbox.join(
+		"Element/Mountain/Target/frontend/Static/Application/vs/workbench/browser/media",
+	);
+
+	std::fs::create_dir_all(&rest_media).expect("rest media dir");
+
+	std::fs::create_dir_all(&frontend_media).expect("frontend media dir");
+
+	std::fs::write(rest_media.join("code-icon.svg"), "<svg id=\"upstream\"/>")
+		.expect("rest upstream");
+
+	std::fs::write(
+		frontend_media.join("code-icon.svg"),
+		"<svg id=\"upstream\"/>",
+	)
+	.expect("frontend upstream");
+
+	let expected = LibraryMaintain::Icon::Workbench::Render(
+		&sandbox,
+		Variant::Enum::RustOnly,
+	)
+	.expect("rust workbench SVG");
+
+	let written = LibraryMaintain::Icon::Workbench::Publish(
+		&sandbox,
+		Variant::Enum::RustOnly,
+	)
+	.expect("publish workbench icon");
+
+	assert_eq!(written.len(), 3, "prepared, Rest tree and frontend copies");
+
+	assert_eq!(
+		std::fs::read_to_string(rest_media.join("code-icon.svg"))
+			.expect("rest icon readable"),
+		expected
+	);
+
+	assert_eq!(
+		std::fs::read_to_string(frontend_media.join("code-icon.svg"))
+			.expect("frontend icon readable"),
+		expected
+	);
+
+	assert_eq!(
+		std::fs::read_to_string(
+			sandbox.join("Element/Rest/Target/Icon/code-icon.svg")
+		)
+		.expect("prepared icon readable"),
+		expected
+	);
+
+	assert!(
+		LibraryMaintain::Icon::Workbench::Publish(
+			&sandbox,
+			Variant::Enum::RustOnly,
+		)
+		.expect("repeat publish")
+		.is_empty(),
+		"a repeat publish is a write-if-changed no-op"
+	);
+
+	let _ = std::fs::remove_dir_all(&sandbox);
+}

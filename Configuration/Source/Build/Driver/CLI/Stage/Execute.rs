@@ -60,6 +60,17 @@ pub(crate) fn Fn(
 	let RestBinary =
 		Constructive::Requirement::Binary::Fn("Rest", &SeamCwd, Release);
 
+	// The workbench product logo (titlebar `.window-appicon`, welcome and
+	// onboarding sheets, and the bundled CSS URLs) is the resolved variant
+	// icon, the same art the Tauri set is rendered from. Publish it before the
+	// bundle copies the Rest tree and before the frontend materializes
+	// `/Static/Application`.
+	crate::Icon::Workbench::Publish_Environment(
+		&SeamCwd,
+		&EnvironmentVariables,
+	)
+	.map_err(|Cause| Enum::Refused(format!("workbench icon: {Cause}")))?;
+
 	if Decision.Mode == "bundled" {
 		let Handoff = crate::Build::Transaction::Bundle::Handoff::Ensure::Fn(
 			&SeamCwd,

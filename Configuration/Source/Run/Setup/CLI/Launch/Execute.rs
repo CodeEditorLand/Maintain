@@ -42,6 +42,14 @@ pub(crate) fn Fn(
 		&mut EnvironmentVariables,
 	);
 
+	// The Rest tree and the materialized frontend show the same variant icon
+	// Tauri uses, including routes that do not start a Tauri child.
+	crate::Icon::Workbench::Publish_Environment(
+		&LandRoot,
+		&EnvironmentVariables,
+	)
+	.map_err(|Cause| Enum::Refused(format!("workbench icon: {Cause}")))?;
+
 	// The command a development run starts.
 	let RunCommand = match IsDebug {
 		true => "pnpm tauri dev",
@@ -69,10 +77,15 @@ pub(crate) fn Fn(
 			IsDebug,
 		)?;
 
+		let Icons = crate::Build::Driver::CLI::Stage::Icon::Fn(
+			&LandRoot,
+			&EnvironmentVariables,
+		)?;
+
 		let Override =
 			crate::Build::Driver::CLI::Stage::TauriConfigOverride::Fn(
 				&EnvironmentVariables,
-				None,
+				Icons.as_ref(),
 			)
 			.map_err(Enum::Refused)?;
 

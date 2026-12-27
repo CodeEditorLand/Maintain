@@ -194,6 +194,14 @@ pub fn Fn(Argument:&Argument) -> Type<()> {
 		&mut EnvironmentVariables,
 	);
 
+	// The Rest tree and the materialized frontend show the same variant icon
+	// Tauri uses, including routes that do not start a Tauri child.
+	crate::Icon::Workbench::Publish_Environment(
+		&LandRoot,
+		&EnvironmentVariables,
+	)
+	.map_err(|Cause| Enum::InvalidConfig(format!("workbench icon: {Cause}")))?;
+
 	// Tauri reads `tauri.conf.json` before the build script runs. Pass the
 	// same per-host `--config` override `Build` passes, so a dev route that
 	// falls back to the localhost plugin (no `devUrl`) resolves the embedded
@@ -214,10 +222,16 @@ pub fn Fn(Argument:&Argument) -> Type<()> {
 			Enum::InvalidConfig(format!("prepare embedded frontend: {Cause}"))
 		})?;
 
+		let Icons = crate::Build::Driver::CLI::Stage::Icon::Fn(
+			&LandRoot,
+			&EnvironmentVariables,
+		)
+		.map_err(|Cause| Enum::InvalidConfig(format!("icon: {Cause}")))?;
+
 		let Override =
 			crate::Build::Driver::CLI::Stage::TauriConfigOverride::Fn(
 				&EnvironmentVariables,
-				None,
+				Icons.as_ref(),
 			)
 			.map_err(Enum::InvalidConfig)?;
 

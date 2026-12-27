@@ -22,12 +22,21 @@ pub(crate) fn Fn(
 	)
 	.map_err(|Cause| Enum::Refused(format!("icon: {Cause}")))?;
 
+	// The workbench titlebar and the other product-logo consumers use the same
+	// resolved variant icon Tauri's window, bundle and tray receive.
+	let Workbench = crate::Icon::Workbench::Publish(LandRoot, Variant)
+		.map_err(|Cause| Enum::Refused(format!("icon: {Cause}")))?;
+
 	println!(
 		"Icon: {} ({}) -> {}",
 		Variant.Label(),
 		Variant.Key(),
 		Output.display()
 	);
+
+	if !Workbench.is_empty() {
+		println!("Icon: workbench overlay -> {} path(s)", Workbench.len());
+	}
 
 	Ok(Some(Report.Set))
 }

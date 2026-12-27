@@ -11,6 +11,10 @@
 //! - `Set`: owns the output names, deterministic write-if-changed publication
 //!   and the ordered `bundle.icon` / tray paths returned to the build.
 //! - `Fn`: the one entry point shared by the build driver and `Maintain Icon`.
+//! - `Workbench`: overlays the resolved variant's rendered SVG on the built
+//!   workbench product-logo asset (`vs/workbench/browser/media/code-icon.svg`)
+//!   so the titlebar `.window-appicon` and every other product-logo consumer
+//!   show the same icon Tauri uses, not upstream's VS Code logo.
 //!
 //! ## Limits
 //!
@@ -29,3 +33,5 @@ pub mod Set;
 pub mod SVG;
 
 pub mod Variant;
+
+pub mod Workbench;

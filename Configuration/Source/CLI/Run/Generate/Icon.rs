@@ -105,6 +105,19 @@ pub fn Fn(
 		},
 	}
 
+	// An explicit variant selection also publishes the workbench overlay, so
+	// `Maintain Icon --Flavor <variant>` refreshes the same titlebar/product
+	// icon the build's Tauri set uses. A bare `Maintain Icon` keeps writing the
+	// tracked default set only.
+	if Selected && Mode == crate::Icon::Set::Mode::Write {
+		let Workbench = crate::Icon::Workbench::Publish(&LandRoot, IconVariant)
+			.map_err(Enum::Refused)?;
+
+		if !Workbench.is_empty() {
+			println!("icon: workbench overlay -> {} path(s)", Workbench.len());
+		}
+	}
+
 	Ok(())
 }
 
