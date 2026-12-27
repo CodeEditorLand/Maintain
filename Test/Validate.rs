@@ -1367,7 +1367,7 @@ fn fcd_scan_flags_authored_legacy_paths_and_ignores_generated_or_validator_owned
 	);
 	Write(
 		"Element/Example/Source/Unrelated.ts",
-		"const Mime = \".fcdt\"; const Hex = \"0x1.fcd9eep+38f\";",
+		"const MIME = \".fcdt\"; const Hex = \"0x1.fcd9eep+38f\";",
 	);
 	Write("Documentation/GitHub/Guide.md", "Legacy data lives in ~/.fcd.");
 	Write("Model/Changes.md", "Old path: ~/.fcd/cache");
