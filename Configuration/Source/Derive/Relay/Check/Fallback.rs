@@ -23,7 +23,7 @@ pub fn Fn(Table:&Table::Struct, Surface:&str, Method:&str) -> String {
 		return Each.Wire.clone();
 	}
 
-	if Table.ScmSurfaces.contains(Shape) && Method.starts_with('$') {
+	if Table.SCMSurfaces.contains(Shape) && Method.starts_with('$') {
 		return format!("$scm:{}", &Method[1..]);
 	}
 

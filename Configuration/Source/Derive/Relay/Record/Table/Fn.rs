@@ -1,16 +1,16 @@
-//! # Derive::Relay::Record::Table::Fn: Read `Protocol/Relay/Value/MethodTable.ts`'s `MethodTable`, `ScmSurfaces` and
+//! # Derive::Relay::Record::Table::Fn: Read `Protocol/Relay/Value/MethodTable.ts`'s `MethodTable`, `SCMSurfaces` and
 //!
 //! ## Contract
 //!
 //! - `Fn`: Read `Protocol/Relay/Value/MethodTable.ts`'s `MethodTable`,
-//!   `ScmSurfaces` and
+//!   `SCMSurfaces` and
 //!
 //! ## Limits
 //!
 //! - One leaf of `Derive::Relay::Record::Table`; the parent module owns the
 //!   shared contract.
 
-/// Read `Protocol/Relay/Value/MethodTable.ts`'s `MethodTable`, `ScmSurfaces`
+/// Read `Protocol/Relay/Value/MethodTable.ts`'s `MethodTable`, `SCMSurfaces`
 /// and `AmbiguousNames`.
 ///
 /// # Errors

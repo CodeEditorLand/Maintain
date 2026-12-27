@@ -23,7 +23,7 @@ pub struct Artifacts {
 	pub Certificate:String,
 
 	/// Derived bare SCM methods.
-	pub Scm:Vec<String>,
+	pub SCM:Vec<String>,
 
 	/// Derived language-feature channels.
 	pub Language:Vec<String>,
@@ -51,22 +51,22 @@ pub fn Fn(RepoRoot:&std::path::Path) -> Result<Artifacts, String> {
 	let Protocol:serde_json::Value = serde_json::from_str(&ProtocolText)
 		.map_err(|Why| format!("{}: {Why}", super::Constants::ProtocolFact))?;
 
-	let Scm = super::ScmMethods::Fn(&Protocol)?;
+	let SCM = super::SCMMethods::Fn(&Protocol)?;
 
 	let Language = super::LanguageFeatureChannels::Fn(&RouteText)?;
 
-	let Keys = super::Render::Fn(&Scm, &Language);
+	let Keys = super::Render::Fn(&SCM, &Language);
 
 	let Certificate = RenderCertificate(
 		RepoRoot,
 		&ProtocolText,
 		&RouteText,
 		&Keys,
-		Scm.len(),
+		SCM.len(),
 		Language.len(),
 	)?;
 
-	Ok(Artifacts { Keys, Certificate, Scm, Language })
+	Ok(Artifacts { Keys, Certificate, SCM, Language })
 }
 
 fn RenderCertificate(
@@ -74,7 +74,7 @@ fn RenderCertificate(
 	ProtocolText:&str,
 	RouteText:&str,
 	KeysText:&str,
-	ScmCount:usize,
+	SCMCount:usize,
 	LanguageCount:usize,
 ) -> Result<String, String> {
 	let Key = crate::Derivation::FactKeys::Key_Of(RepoRoot)
@@ -85,7 +85,7 @@ fn RenderCertificate(
 	Metadata.insert(
 		String::from("Counts"),
 		serde_json::json!({
-			"ScmMethods": ScmCount,
+			"SCMMethods": SCMCount,
 			"LanguageFeatureChannels": LanguageCount,
 		}),
 	);

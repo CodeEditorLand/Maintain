@@ -143,15 +143,15 @@ fn Fn() {
 	}
 
 	// The two fallback sets the table was extracted beside.
-	assert!(Table.ScmSurfaces.contains("MainThreadSCMShape"));
+	assert!(Table.SCMSurfaces.contains("MainThreadSCMShape"));
 
-	assert!(Table.ScmSurfaces.contains("MainThreadQuickDiffShape"));
+	assert!(Table.SCMSurfaces.contains("MainThreadQuickDiffShape"));
 
 	assert_eq!(
-		Table.ScmSurfaces.len(),
+		Table.SCMSurfaces.len(),
 		2,
 		"expected two SCM surfaces, read {:?}",
-		Table.ScmSurfaces
+		Table.SCMSurfaces
 	);
 
 	let Ambiguous = [

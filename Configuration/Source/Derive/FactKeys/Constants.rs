@@ -10,7 +10,7 @@
 //! - `Generator`: the generator named in the certificate and generated banner.
 //! - `ProtocolFact`, `LanguageRouteSource`, `KeysRust`, `Certificate`: the only
 //!   inputs and outputs of the generator.
-//! - `ScmProtocolChannels`: the two protocol channels the `$scm:` Track family
+//! - `SCMProtocolChannels`: the two protocol channels the `$scm:` Track family
 //!   normalises.
 //!
 //! ## Limits
@@ -54,5 +54,5 @@ pub const Certificate:&str =
 	"Element/Mountain/Configuration/Generated/Fact/Keys.certificate.json";
 
 /// Protocol channels whose methods the `$scm:` Track family normalises.
-pub const ScmProtocolChannels:[&str; 2] =
+pub const SCMProtocolChannels:[&str; 2] =
 	["MainThreadSCM", "MainThreadQuickDiff"];

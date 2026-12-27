@@ -4,7 +4,7 @@
 //!
 //! - `Table::Fn(Text, Path) -> Result<Table::Struct, Vec<String>>`: parses
 //!   `Protocol/Relay/Value/MethodTable.ts` and reads the `MethodTable` object
-//!   literal (`<Shape>/$<method>` -> Mountain wire name), the `ScmSurfaces` set
+//!   literal (`<Shape>/$<method>` -> Mountain wire name), the `SCMSurfaces` set
 //!   and the `AmbiguousNames` set as owned records in source order.
 //! - `MUST` read every key and value from the object literal itself, never by
 //!   scanning the text (mechanism: `Editor::Parse::Fn::Fn` over
@@ -12,11 +12,11 @@
 //! - `MUST` split a key at its first `/` into `Shape` and `Method`; a key
 //!   without `/` is refused with `Err` (mechanism: `split_once`).
 //! - Refuses a `MethodTable` property whose key or value is not a string
-//!   literal, a missing `MethodTable` declaration, and a `ScmSurfaces` or
+//!   literal, a missing `MethodTable` declaration, and a `SCMSurfaces` or
 //!   `AmbiguousNames` declaration that is not `new Set(["..."])` (mechanism:
 //!   `Result` and `match`).
 //! - `Fallback(Table, Surface, Method) -> String`: mirrors `RelayMethod`: table
-//!   hit, then `$scm:` + stripped method for `ScmSurfaces`, then
+//!   hit, then `$scm:` + stripped method for `SCMSurfaces`, then
 //!   `<Shape>.<stripped>` for `AmbiguousNames`, else the stripped method.
 //! - `MainContext::Fn(Text, Path) -> Result<MainContext::Struct, Vec<String>>`:
 //!   reads `Generated/MainContext.ts` `MAIN_CONTEXT_ROWS` shape names and

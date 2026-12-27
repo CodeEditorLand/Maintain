@@ -13,7 +13,7 @@ fn Fn() {
 			Wire:"fs.readFile".to_string(),
 		}],
 
-		ScmSurfaces:BBTreeSet::new(),
+		SCMSurfaces:BBTreeSet::new(),
 
 		Ambiguous:BBTreeSet::new(),
 	};

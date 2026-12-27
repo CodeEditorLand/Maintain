@@ -93,14 +93,14 @@ fn SCM_And_QuickPick_Wire_Fields_Are_Derived() {
 	let Project = Derive::DTO::Derive::Surface::Fn::Fn(&Root)
 		.expect("derived DTO project");
 
-	let Scm = Project
+	let SCM = Project
 		.Families
 		.iter()
 		.find(|Each| Each.Name == "SourceControlManagement")
 		.expect("SourceControlManagement family");
 
 	for Item_Name in ["Provider_Struct", "Create_Struct"] {
-		let Item = Scm
+		let Item = SCM
 			.Items
 			.iter()
 			.find(|Each| Each.Name == Item_Name)

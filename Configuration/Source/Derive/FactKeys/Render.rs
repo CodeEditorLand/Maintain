@@ -2,8 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(Scm, Language) -> String`: render one Rust module with the generated
-//!   banner, `ScmMethods::Const` and `LanguageFeatureChannels::Const`, using
+//! - `Fn(SCM, Language) -> String`: render one Rust module with the generated
+//!   banner, `SCMMethods::Const` and `LanguageFeatureChannels::Const`, using
 //!   the established layout (tabs, one row per line, trailing newline).
 //! - An empty table renders `pub const Const:&[&str] = &[];`.
 //!
@@ -12,7 +12,7 @@
 //! - Pure text projection; no input is re-read or validated here.
 
 /// Render the complete generated Rust module.
-pub fn Fn(Scm:&[String], Language:&[String]) -> String {
+pub fn Fn(SCM:&[String], Language:&[String]) -> String {
 	let mut Lines:Vec<String> = Vec::new();
 
 	for Line in [
@@ -22,7 +22,7 @@ pub fn Fn(Scm:&[String], Language:&[String]) -> String {
 		"//",
 		"// ## Contract",
 		"//",
-		"// - `ScmMethods::Const`: the bare MainThread SCM protocol methods (`$`",
+		"// - `SCMMethods::Const`: the bare MainThread SCM protocol methods (`$`",
 		"//   stripped) of the `MainThreadSCM` and `MainThreadQuickDiff` channels in",
 		"//   `Element/Rest/Generated/Fact/vscode-protocol.json`, sorted and unique.",
 		"// - `LanguageFeatureChannels::Const`: the `\"language:*\"` channels routed by",
@@ -42,9 +42,9 @@ pub fn Fn(Scm:&[String], Language:&[String]) -> String {
 	Lines.push(String::new());
 
 	Lines.extend(RenderBlock(
-		"ScmMethods",
+		"SCMMethods",
 		"Bare MainThread SCM method names normalised to the `$scm:` wire family.",
-		Scm,
+		SCM,
 	));
 
 	Lines.push(String::new());

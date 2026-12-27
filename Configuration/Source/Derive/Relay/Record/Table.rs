@@ -15,7 +15,7 @@ pub struct Struct {
 	pub Entry:Vec<Entry::Struct>,
 
 	/// The shapes whose unmapped `$method` calls use the `$scm:` prefix.
-	pub ScmSurfaces:BBTreeSet<String>,
+	pub SCMSurfaces:BBTreeSet<String>,
 
 	/// The stripped method names that fall back to `<Shape>.<name>`.
 	pub Ambiguous:BBTreeSet<String>,

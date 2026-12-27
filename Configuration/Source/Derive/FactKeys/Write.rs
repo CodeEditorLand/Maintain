@@ -62,8 +62,8 @@ pub fn Fn(RepoRoot:&std::path::Path) -> Result<usize, String> {
 	}
 
 	println!(
-		"derived keys: ScmMethods={}, LanguageFeatureChannels={}",
-		Artifacts.Scm.len(),
+		"derived keys: SCMMethods={}, LanguageFeatureChannels={}",
+		Artifacts.SCM.len(),
 		Artifacts.Language.len()
 	);
 

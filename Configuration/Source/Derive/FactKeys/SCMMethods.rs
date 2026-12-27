@@ -1,4 +1,4 @@
-//! # Derive::FactKeys::ScmMethods: bare MainThread SCM protocol methods
+//! # Derive::FactKeys::SCMMethods: bare MainThread SCM protocol methods
 //!
 //! ## Contract
 //!
@@ -30,7 +30,7 @@ pub fn Fn(Protocol:&serde_json::Value) -> Result<Vec<String>, String> {
 
 	let mut Seen = std::collections::BTreeSet::<String>::new();
 
-	for Channel in super::Constants::ScmProtocolChannels {
+	for Channel in super::Constants::SCMProtocolChannels {
 		let Some(Entry) = Channels.get(Channel) else {
 			return Err(format!(
 				"protocol fact is missing channel `{Channel}`"

@@ -14,7 +14,7 @@ impl crate::Derive::Editor::Parse::Visit::Trait<Struct> for Extractor<'_> {
 	fn Fn(&self, Program:&ast::Program<'_>) -> Result<Struct, Vec<String>> {
 		let mut Entry:Vec<Entry::Struct> = Vec::new();
 
-		let mut ScmSurfaces:BBTreeSet<String> = BBTreeSet::new();
+		let mut SCMSurfaces:BBTreeSet<String> = BBTreeSet::new();
 
 		let mut Ambiguous:BBTreeSet<String> = BBTreeSet::new();
 
@@ -45,7 +45,7 @@ impl crate::Derive::Editor::Parse::Visit::Trait<Struct> for Extractor<'_> {
 				Declaration,
 				self.Path,
 				&mut Entry,
-				&mut ScmSurfaces,
+				&mut SCMSurfaces,
 				&mut Ambiguous,
 				&mut Found,
 			)?;
@@ -58,7 +58,7 @@ impl crate::Derive::Editor::Parse::Visit::Trait<Struct> for Extractor<'_> {
 			)]);
 		}
 
-		Ok(Struct { Ambiguous, Entry, ScmSurfaces })
+		Ok(Struct { Ambiguous, Entry, SCMSurfaces })
 	}
 }
 

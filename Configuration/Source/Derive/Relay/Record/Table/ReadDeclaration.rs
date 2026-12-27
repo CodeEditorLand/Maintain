@@ -1,8 +1,8 @@
-//! # Derive::Relay::Record::Table::ReadDeclaration: Read the `MethodTable`, `ScmSurfaces` and `AmbiguousNames` declarators.
+//! # Derive::Relay::Record::Table::ReadDeclaration: Read the `MethodTable`, `SCMSurfaces` and `AmbiguousNames` declarators.
 //!
 //! ## Contract
 //!
-//! - `Fn`: Read the `MethodTable`, `ScmSurfaces` and `AmbiguousNames`
+//! - `Fn`: Read the `MethodTable`, `SCMSurfaces` and `AmbiguousNames`
 //!   declarators.
 //!
 //! ## Limits
@@ -10,7 +10,7 @@
 //! - One leaf of `Derive::Relay::Record::Table`; the parent module owns the
 //!   shared contract.
 
-/// Read the `MethodTable`, `ScmSurfaces` and `AmbiguousNames` declarators.
+/// Read the `MethodTable`, `SCMSurfaces` and `AmbiguousNames` declarators.
 pub(crate) fn Fn(
 	Declaration:&ast::VariableDeclaration<'_>,
 
@@ -18,7 +18,7 @@ pub(crate) fn Fn(
 
 	Entry:&mut Vec<Entry::Struct>,
 
-	ScmSurfaces:&mut BBTreeSet<String>,
+	SCMSurfaces:&mut BBTreeSet<String>,
 
 	Ambiguous:&mut BBTreeSet<String>,
 
@@ -40,8 +40,8 @@ pub(crate) fn Fn(
 				ReadTable(Declarator, Path, Entry)?;
 			},
 
-			"ScmSurfaces" => {
-				*ScmSurfaces = ReadSet(Declarator, Path, Name)?;
+			"SCMSurfaces" => {
+				*SCMSurfaces = ReadSet(Declarator, Path, Name)?;
 			},
 
 			"AmbiguousNames" => {

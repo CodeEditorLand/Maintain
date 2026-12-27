@@ -6,7 +6,7 @@
 //!   derivation of the two Rust key tables from parsed VS Code facts and
 //!   authored routing arms:
 //!   - `Element/Mountain/Configuration/Generated/Fact/Keys.rs`
-//!     (`ScmMethods::Const`, `LanguageFeatureChannels::Const`)
+//!     (`SCMMethods::Const`, `LanguageFeatureChannels::Const`)
 //!   - `Element/Mountain/Configuration/Generated/Fact/Keys.certificate.json` `{
 //!     Generator, Schema, Inputs:[{Path,SHA256}], Outputs:[{Path,SHA256}],
 //!     Counts }`
@@ -15,7 +15,7 @@
 //!   `crate::Derive::FactKeys::Check::At::Fn(&Root)` — which recomputes both
 //!   artifacts through `Compute::Fn` and compares the committed `Keys.rs` and
 //!   certificate text (including their input/output digests, sorted/unique
-//!   `ScmMethods`, first-appearance `LanguageFeatureChannels`, and counts) —
+//!   `SCMMethods`, first-appearance `LanguageFeatureChannels`, and counts) —
 //!   and maps a refusal into one error finding. This keeps one derivation
 //!   machine for generator, `Maintain FactKeys --Check` and `Maintain
 //!   Validate`.
