@@ -48,4 +48,6 @@ pub mod Copy_Or_Replace;
 
 pub mod Ensure_Extensions_Manifest;
 
+pub mod Embedded_Assets;
+
 pub mod Clear_Resource_Destination;

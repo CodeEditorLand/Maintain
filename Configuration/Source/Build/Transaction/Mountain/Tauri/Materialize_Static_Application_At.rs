@@ -176,6 +176,11 @@ pub(crate) fn Fn(
 		Copy_Or_Replace(&std::fs::canonicalize(Source)?, &Dest)?;
 	}
 
+	// The tree is now a mirror of the current sources: prune stale assets from
+	// earlier builds, verify every expected destination landed, and emit the
+	// static asset manifest (`Target/asset-manifest.json`) beside it.
+	super::Embedded_Assets::Fn(Base)?;
+
 	Ok(())
 }
 

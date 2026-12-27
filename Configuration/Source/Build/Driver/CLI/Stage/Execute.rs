@@ -175,9 +175,11 @@ pub(crate) fn Fn(
 
 	Publish_Environment(&SeamCwd, &mut EnvironmentVariables);
 
-	// The Tauri `beforeBuildCommand` runs turbo's `prepublishOnly` for Sky
-	// only; Cocoon is not a Sky dependency, so its bootstrap bundle must be
-	// produced here before Tauri packages the `Cocoon/` resources.
+	// Cocoon is not a Sky dependency, so its bootstrap bundle must be
+	// produced here before Tauri packages the `Cocoon/` resources. Tauri's
+	// own `beforeBuildCommand` is blanked by `TauriConfigOverride` below:
+	// Maintain already runs the Sky turbo build once, and a second forced
+	// run inside `pnpm tauri build` was pure duplicated work.
 	Compile_Cocoon(&SeamCwd, &EnvironmentVariables, !IsDebug)?;
 
 	// The path to the Maintain binary: absolute, profile-ordered.
@@ -227,9 +229,9 @@ pub(crate) fn Fn(
 	// Tauri validates `frontendDist` (`Target/frontend`) before Cargo runs
 	// Mountain's build script, so the private frontend must exist before the
 	// Tauri CLI starts. Build the Sky pages first, then materialize the
-	// frontend from `Sky/Target` and the Rest tree. Tauri's own
-	// `beforeBuildCommand` rebuilds Sky/Target atomically, while this private
-	// copy remains available for validation and embedding.
+	// frontend from `Sky/Target` and the Rest tree. `TauriConfigOverride`
+	// blanks Tauri's `beforeBuildCommand`, so this is the one Sky build for
+	// the profile; Tauri validates and embeds the private copy directly.
 	if IsTauri {
 		// With `LAND_REACTOR_BUILD=1`, the frontend cache skips the Sky pages
 		// build and the materialization when the fingerprint and the recorded

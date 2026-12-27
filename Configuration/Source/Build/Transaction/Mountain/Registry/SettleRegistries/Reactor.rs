@@ -876,7 +876,9 @@ fn Parse_Record(Text:&str) -> Option<Record> {
 			"key" => {
 				let Value = Parts.next()?;
 
-				if Parts.next().is_some() || !Is_Digest(Value) || Key.is_some()
+				if Parts.next().is_some()
+					|| !Hosted::Digest::Is_Canonical::Fn(Value)
+					|| Key.is_some()
 				{
 					return None;
 				}
@@ -925,7 +927,7 @@ fn Parse_Record(Text:&str) -> Option<Record> {
 
 				if Parts.next().is_some()
 					|| !Valid_Name(Name)
-					|| !Is_Digest(Digest)
+					|| !Hosted::Digest::Is_Canonical::Fn(Digest)
 				{
 					return None;
 				}
@@ -1241,7 +1243,10 @@ fn Collect(Context:&Context, Keep:&str) {
 			let Temp =
 				Name.starts_with('.') && Name.contains(".land-registry-tmp-");
 
-			if (Is_Digest(&Name) && !Referenced.contains(&*Name)) || Temp {
+			if (Hosted::Digest::Is_Canonical::Fn(&Name)
+				&& !Referenced.contains(&*Name))
+				|| Temp
+			{
 				let _ = std::fs::remove_file(Entry.path());
 			}
 		}
@@ -1520,9 +1525,6 @@ fn Valid_Name(Name:&str) -> bool {
 		matches!(Each, '/' | '\\' | ':' | '\t' | '\n' | '\r' | '\0')
 	})
 }
-
-/// A 64-character lower-case hex SHA-256.
-fn Is_Digest(Value:&str) -> bool { Hosted::Digest::Is_Canonical::Fn(Value) }
 
 /// Distinguishes sibling temporary files written by one process.
 static NEXT:AtomicU64 = AtomicU64::new(0);

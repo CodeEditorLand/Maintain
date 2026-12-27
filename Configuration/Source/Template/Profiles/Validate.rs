@@ -55,7 +55,7 @@ pub fn Fn(
 			));
 		}
 
-		let Row = Route_Profile::For_Profile(LandRoot, &Profile.Base)
+		let Row = Route_Profile::Fn(LandRoot, &Profile.Base)
 			.map_err(|Cause| format!("profile {Name}: route table: {Cause}"))?
 			.ok_or_else(|| {
 				format!(

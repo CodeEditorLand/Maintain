@@ -1,0 +1,370 @@
+//! # Build::Transaction::Mountain::Tauri::Embedded_Assets: prune, validate and manifest the embedded frontend
+//!
+//! ## Contract
+//!
+//! - `Fn(<Base>) -> Result<(), Box<dyn Error>>`: after `Target/frontend` is
+//!   materialized, computes the exact destination set the current source trees
+//!   produce (`Sky/Target` minus `Static`, the Rest tree's
+//!   `Static/Application/*`, `Static/node_modules*`, `Static/extensions*` and
+//!   the Worker runtime), then:
+//!   1. refuses a case-folded duplicate destination (two source files that
+//!      would collide in the embedded asset map),
+//!   2. removes every file in `Target/frontend` that no current source produces
+//!      - stale/unreferenced assets left by an earlier build - and removes the
+//!      directories that become empty,
+//!   3. refuses a missing expected destination (a source file that did not land
+//!      in the embedded tree),
+//!   4. warns, without failing, for every required embedded destination the
+//!      compiled-in `Host_Entry` facts declare for host `Tauri-Embed` with mode
+//!      `Embed` that has no node in the tree (`Required`/`Missing_Required`),
+//!   5. writes `Target/asset-manifest.json` - the `land.rest.asset-graph.v1`
+//!      graph of the pruned tree with kind, bare MIME type, embedded route and
+//!      byte length for every file and the SHA-256 of the small hot shell
+//!      document set (`Hot`: documents, NLS, product and worker entries by
+//!      classification, plus the three Rest workbench boot entries), written
+//!      only when its bytes changed.
+//! - `MUST` skip silently when `Target/frontend` is not a directory or no
+//!   source produces any destination (a non-embedded or pre-frontend build).
+//! - `MUST NOT` re-hash the whole tree: the 1.6 GB embedded frontend is
+//!   validated by metadata (path, kind, length), matching
+//!   `Build::Transaction::Frontend::Outputs`; only `Hot` paths are read.
+//!
+//! ## Limits
+//!
+//! - Expected destinations mirror `Materialize_Static_Application_At`'s source
+//!   list; a new copy source added there must be added to `Expected_Set` too.
+//! - A required embedded destination absent from the tree is a warning, not an
+//!   error: the producer (Sky/Rest/Worker build) owns its presence, and
+//!   non-workbench hosts legitimately omit it. The requirement list itself is
+//!   the generated `HostEntries` facts, not a hand-maintained key list.
+//! - The manifest is a build-time validation artifact under `Target/`; it is
+//!   not embedded (it sits beside `Target/frontend`, not inside it) and no
+//!   runtime code reads it.
+//! - Pruning removes only files; directories that still hold a file stay.
+
+/// Prune, validate and manifest `Base/Target/frontend`.
+pub(crate) fn Fn(
+	Base:&std::path::Path,
+) -> Result<(), Box<dyn std::error::Error>> {
+	let Target = Base.join("Target/frontend");
+
+	if !Target.is_dir() {
+		return Ok(());
+	}
+
+	let Expected = Expected_Set(Base);
+
+	if Expected.is_empty() {
+		return Ok(());
+	}
+
+	// 1. Duplicate destinations (ASCII case-folded, like the embedded map).
+	let mut Folded:std::collections::BTreeMap<String, String> =
+		std::collections::BTreeMap::new();
+
+	for Path in &Expected {
+		let Key = Path.to_ascii_lowercase();
+
+		if let Some(Previous) = Folded.insert(Key, Path.clone()) {
+			return Err(format!(
+				"embedded frontend: duplicate destination `{Path}` collides \
+				 with `{Previous}`"
+			)
+			.into());
+		}
+	}
+
+	// 2. Prune stale/unreferenced files, then the directories left empty.
+	let mut Present:Vec<String> = Vec::new();
+
+	let mut Dirs:Vec<std::path::PathBuf> = Vec::new();
+
+	Walk_Target(&Target, &Target, &mut Present, &mut Dirs);
+
+	let Stale:Vec<String> =
+		Present.into_iter().filter(|Path| !Expected.contains(Path)).collect();
+
+	for Path in &Stale {
+		let _ = std::fs::remove_file(Target.join(Path.as_str()));
+	}
+
+	Dirs.sort_by(|Left, Right| {
+		Right.components().count().cmp(&Left.components().count())
+	});
+
+	for Dir in &Dirs {
+		let _ = std::fs::remove_dir(Dir);
+	}
+
+	if !Stale.is_empty() {
+		Note(&format!(
+			"embedded frontend: pruned {} stale asset(s) from Target/frontend \
+			 (e.g. {})",
+			Stale.len(),
+			Stale.iter().take(5).cloned().collect::<Vec<_>>().join(", ")
+		));
+	}
+
+	// 3. Every expected destination must exist after materialization.
+	let Missing:Vec<&String> = Expected
+		.iter()
+		.filter(|Path| !Target.join(Path.as_str()).is_file())
+		.collect();
+
+	if !Missing.is_empty() {
+		return Err(format!(
+			"embedded frontend: {} expected asset(s) missing from \
+			 Target/frontend (e.g. {})",
+			Missing.len(),
+			Missing
+				.iter()
+				.take(5)
+				.map(|Path| Path.as_str())
+				.collect::<Vec<_>>()
+				.join(", ")
+		)
+		.into());
+	}
+
+	// 4. Build, validate and emit the static asset manifest.
+	let Graph = Rest::Bundle::AssetGraph::Collect::Fn(&Target, Hot)
+		.map_err(|Each| -> Box<dyn std::error::Error> { Each.into() })?;
+
+	Rest::Bundle::AssetGraph::Validate::Fn(&Graph, &[])
+		.map_err(|Each| -> Box<dyn std::error::Error> { Each.into() })?;
+
+	let Missing_Required = Missing_Required(&Graph);
+
+	if !Missing_Required.is_empty() {
+		Note(&format!(
+			"embedded frontend is missing runtime entr{}: {}",
+			if Missing_Required.len() == 1 { "y" } else { "ies" },
+			Missing_Required.join(", ")
+		));
+	}
+
+	Rest::Bundle::AssetGraph::Write::Fn(
+		&Base.join("Target/asset-manifest.json"),
+		&Graph,
+	)
+	.map_err(|Each| -> Box<dyn std::error::Error> { Each.into() })?;
+
+	Ok(())
+}
+
+/// The exact destination set the current source trees produce.
+fn Expected_Set(Base:&std::path::Path) -> std::collections::BTreeSet<String> {
+	let Sky = Base.join("../Sky/Target");
+
+	let Rest = Base.join("../Rest/Target/Microsoft/VSCode");
+
+	let Worker = Base.join("../Worker/Target");
+
+	let mut Expected = std::collections::BTreeSet::new();
+
+	if let Ok(Entries) = std::fs::read_dir(&Sky) {
+		for Entry in Entries.flatten() {
+			let Name = Entry.file_name().to_string_lossy().into_owned();
+
+			// `Static` is assembled from the Rest tree, never copied from Sky.
+			if Name == "Static" {
+				continue;
+			}
+
+			Add(&mut Expected, &Entry.path(), &Name);
+		}
+	}
+
+	let Pairs:[(&std::path::Path, &str); 12] = [
+		(&Rest.join("out/vs"), "Static/Application/vs"),
+		(&Rest.join("extensions"), "Static/Application/extensions"),
+		(
+			&Rest.join("extensions.manifest.json"),
+			"Static/Application/extensions.manifest.json",
+		),
+		(
+			&Rest.join("node_modules.asar"),
+			"Static/Application/node_modules.asar",
+		),
+		(&Rest.join("product.json"), "Static/Application/product.json"),
+		(&Rest.join("node_modules"), "Static/node_modules"),
+		(&Rest.join("node_modules"), "Static/node_modules.asar"),
+		(&Rest.join("extensions"), "Static/extensions"),
+		(
+			&Rest.join("extensions.manifest.json"),
+			"Static/extensions.manifest.json",
+		),
+		(&Worker.join("Worker.js"), "Worker.js"),
+		(&Worker.join("Worker"), "Worker"),
+		(&Worker.join("Telemetry"), "Telemetry"),
+	];
+
+	for (Source, Prefix) in Pairs {
+		Add(&mut Expected, Source, Prefix);
+	}
+
+	Expected
+}
+
+/// Add the destination(s) one source path maps to under `Prefix`.
+fn Add(
+	Expected:&mut std::collections::BTreeSet<String>,
+	Source:&std::path::Path,
+	Prefix:&str,
+) {
+	let Ok(Meta) = std::fs::symlink_metadata(Source) else {
+		return;
+	};
+
+	let Prefix = Prefix.replace('\\', "/");
+
+	if Meta.is_dir() {
+		Walk_Source(Expected, Source, &Prefix);
+	} else {
+		Expected.insert(Prefix);
+	}
+}
+
+/// Add every file under `Dir` as `Prefix/<relative>`.
+fn Walk_Source(
+	Expected:&mut std::collections::BTreeSet<String>,
+	Dir:&std::path::Path,
+	Prefix:&str,
+) {
+	let Ok(Entries) = std::fs::read_dir(Dir) else {
+		return;
+	};
+
+	for Entry in Entries.flatten() {
+		let Path = Entry.path();
+
+		let Ok(Meta) = std::fs::symlink_metadata(&Path) else {
+			continue;
+		};
+
+		let Child = format!("{Prefix}/{}", Entry.file_name().to_string_lossy());
+
+		if Meta.is_dir() {
+			Walk_Source(Expected, &Path, &Child);
+		} else {
+			Expected.insert(Child);
+		}
+	}
+}
+
+/// Collect every file's root-relative path and every non-root directory.
+fn Walk_Target(
+	Root:&std::path::Path,
+	Dir:&std::path::Path,
+	Files:&mut Vec<String>,
+	Dirs:&mut Vec<std::path::PathBuf>,
+) {
+	let Ok(Entries) = std::fs::read_dir(Dir) else {
+		return;
+	};
+
+	for Entry in Entries.flatten() {
+		let Path = Entry.path();
+
+		let Ok(Meta) = std::fs::symlink_metadata(&Path) else {
+			continue;
+		};
+
+		if Meta.is_dir() {
+			if Path != Root {
+				Dirs.push(Path.clone());
+			}
+
+			Walk_Target(Root, &Path, Files, Dirs);
+		} else if let Ok(Relative) = Path.strip_prefix(Root) {
+			Files.push(Relative.to_string_lossy().replace('\\', "/"));
+		}
+	}
+}
+
+/// Facts-derived required embedded entries: every `Host_Entry` row for the
+/// embedded Tauri host whose mode is `Embed`, as destination paths relative to
+/// `Target/frontend`. The rows come from the compiled-in `HostEntries` facts
+/// (the same table `Build::Resolution::Host::Resolve` reads), not a hand list.
+fn Required() -> Vec<String> {
+	let mut Required:Vec<String> = Vec::new();
+
+	for Entry in Store::Interface::Host::Declaration::Entry::Defaults() {
+		if Entry.Host != "Tauri-Embed" || Entry.Mode != "Embed" {
+			continue;
+		}
+
+		let To = Entry.To.replace('\\', "/");
+
+		let To = To.trim_start_matches('/').trim_end_matches('/').to_string();
+
+		if !To.is_empty() {
+			Required.push(To);
+		}
+	}
+
+	Required.sort();
+
+	Required.dedup();
+
+	Required
+}
+
+/// Required destinations absent from the graph (a directory row is satisfied
+/// by any node under `<To>/`).
+fn Missing_Required(
+	Graph:&Rest::Bundle::AssetGraph::Model::Graph,
+) -> Vec<String> {
+	Required()
+		.into_iter()
+		.filter(|To| {
+			!Graph.Nodes.iter().any(|Node| {
+				if Node.Path.eq_ignore_ascii_case(To) {
+					return true;
+				}
+
+				match Node.Path.get(..To.len()) {
+					Some(Prefix) if Prefix.eq_ignore_ascii_case(To) => {
+						Node.Path.as_bytes().get(To.len()) == Some(&b'/')
+					},
+
+					_ => false,
+				}
+			})
+		})
+		.collect()
+}
+
+/// Whether a relative path's content SHA-256 is recorded in the embedded asset
+/// manifest: every document, NLS script/data file, product manifest and worker
+/// entry (classification-driven), plus the three workbench boot entries Rest
+/// declares in `Bundle::Workbench::Entries`.
+fn Hot(Relative:&str) -> bool {
+	let (Kind, ..) = Rest::Bundle::AssetGraph::Classify::Fn(Relative);
+
+	if matches!(Kind, "document" | "nls" | "product" | "worker") {
+		return true;
+	}
+
+	let Lower = Relative.to_ascii_lowercase();
+
+	[
+		Rest::Bundle::Workbench::Entries::Electron::Const,
+		Rest::Bundle::Workbench::Entries::Browser::Const,
+		Rest::Bundle::Workbench::Entries::Sessions::Const,
+	]
+	.iter()
+	.any(|Entry| {
+		Lower == format!("static/application/{Entry}").to_ascii_lowercase()
+	})
+}
+
+/// Report one build-time note as a Cargo warning inside a build script and on
+/// stderr otherwise.
+fn Note(Message:&str) {
+	if std::env::var_os("CARGO").is_some() {
+		println!("cargo:warning={Message}");
+	} else {
+		eprintln!("[land-asset-graph] {Message}");
+	}
+}

@@ -92,7 +92,7 @@ pub(crate) fn Parse(Text:&str) -> Option<Marker> {
 				let Value = Parts.next()?;
 
 				if Parts.next().is_some()
-					|| !Is_Digest(Value)
+					|| !Hosted::Digest::Is_Canonical::Fn(Value)
 					|| Fingerprint.is_some()
 				{
 					return None;
@@ -105,7 +105,7 @@ pub(crate) fn Parse(Text:&str) -> Option<Marker> {
 				let Value = Parts.next()?;
 
 				if Parts.next().is_some()
-					|| !Is_Digest(Value)
+					|| !Hosted::Digest::Is_Canonical::Fn(Value)
 					|| Manifest.is_some()
 				{
 					return None;
@@ -122,7 +122,7 @@ pub(crate) fn Parse(Text:&str) -> Option<Marker> {
 				let Path = Unescape(Parts.next()?)?;
 
 				if Parts.next().is_some()
-					|| !Is_Digest(Digest)
+					|| !Hosted::Digest::Is_Canonical::Fn(Digest)
 					|| !Valid_Path(&Path)
 					|| Files.iter().any(|Each| Each.Path == Path)
 				{
@@ -376,7 +376,9 @@ pub(crate) fn Collect(
 
 			let Name = Name.to_string_lossy();
 
-			if !Is_Digest(&Name) || Referenced.contains(&*Name) {
+			if !Hosted::Digest::Is_Canonical::Fn(&Name)
+				|| Referenced.contains(&*Name)
+			{
 				continue;
 			}
 
@@ -445,11 +447,6 @@ fn Unescape(Value:&str) -> Option<String> {
 	}
 
 	Some(Out)
-}
-
-/// A 64-character lower-case hex SHA-256.
-pub(crate) fn Is_Digest(Value:&str) -> bool {
-	Hosted::Digest::Is_Canonical::Fn(Value)
 }
 
 /// Distinguishes sibling temp files written by one process.

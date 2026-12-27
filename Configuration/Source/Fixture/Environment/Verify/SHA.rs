@@ -10,16 +10,4 @@
 //!   shared contract.
 
 /// The SHA-256 hex of one byte slice.
-pub fn Fn(Bytes:&[u8]) -> String {
-	let mut Hasher = Sha256::new();
-
-	Hasher.update(Bytes);
-
-	Hasher
-		.finalize()
-		.iter()
-		.map(|Byte| format!("{Byte:02x}"))
-		.collect::<String>()
-}
-
-use sha2::{Digest, Sha256};
+pub fn Fn(Bytes:&[u8]) -> String { Hosted::Digest::Bytes::Fn(Bytes) }

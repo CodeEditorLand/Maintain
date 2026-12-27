@@ -2,7 +2,7 @@
 
 use std::path::Path;
 
-use super::Marker::{File_Row, Is_Digest, Marker, TEMP_PREFIX};
+use super::Marker::{File_Row, Marker, TEMP_PREFIX};
 
 /// Validate and parse the manifest's `files` rows into `(path, sha256)` pairs.
 /// Rejects a missing or non-array `files`, unsafe paths, malformed digests,
@@ -20,7 +20,7 @@ pub(crate) fn Manifest_Files(Text:&str) -> Option<Vec<(String, String)>> {
 		let Digest = Each.get("sha256")?.as_str()?.to_ascii_lowercase();
 
 		if !crate::Build::Transaction::Bundle::Handoff::Safe_Relative::Fn(Path)
-			|| !Is_Digest(&Digest)
+			|| !Hosted::Digest::Is_Canonical::Fn(&Digest)
 			|| Out.iter().any(|(Known, _)| Known.as_str() == Path)
 		{
 			return None;
@@ -153,7 +153,7 @@ pub(crate) fn Restore(
 	for Each in &Marker.Files {
 		if !crate::Build::Transaction::Bundle::Handoff::Safe_Relative::Fn(
 			&Each.Path,
-		) || !Is_Digest(&Each.Digest)
+		) || !Hosted::Digest::Is_Canonical::Fn(&Each.Digest)
 		{
 			return None;
 		}

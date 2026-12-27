@@ -9,6 +9,11 @@
 /// When the caller supplies a generated icon set, the same override carries
 /// its ordered `bundle.icon` list and `app.trayIcon.iconPath`; Tauri's JSON
 /// Patch merge preserves the base tray fields.
+/// The override also blanks `build.beforeBuildCommand`: Maintain builds the
+/// Sky pages and materializes the embedded frontend before the Tauri CLI
+/// starts, so Tauri's tracked hook would run the same `--force` turbo build a
+/// second time. `tauri-cli` skips an empty hook (`helpers::run_hook`), so the
+/// blank string is a no-op rather than a failure.
 ///
 /// The override is the single effective host shape for both `Maintain Build`
 /// and `Maintain Run` (`Run::Setup::CLI::Launch::Execute::Fn` and
@@ -108,9 +113,26 @@ pub(crate) fn Fn(
 		"bundle": { "resources": serde_json::Value::Object(Resources) },
 	});
 
+	Blank_Before_Build(&mut Config);
+
 	Apply_Icons(&mut Config, Icons);
 
 	Ok(Config.to_string())
+}
+
+/// Blank Tauri's `beforeBuildCommand` hook.
+///
+/// Maintain's build driver already ran `pnpm run prepublishOnly
+/// --filter=@codeeditorland/sky --force` and materialized `Target/frontend`
+/// before starting `pnpm tauri build`. Leaving the tracked hook in place made
+/// Tauri run the same four uncached turbo tasks a second time (measured
+/// 12.3 s per Tauri profile in the 96-profile matrix) and rewrite
+/// `Sky/Target` after the frontend had been materialized. `tauri-cli`'s
+/// `helpers::run_hook` treats `HookCommand::Script("")` as no hook, so an
+/// empty string disables it without a config schema change. `tauri dev`
+/// never runs `beforeBuildCommand`, so the shared Run override is unaffected.
+fn Blank_Before_Build(Config:&mut serde_json::Value) {
+	Config["build"]["beforeBuildCommand"] = serde_json::json!("");
 }
 
 fn Apply_Icons(
@@ -131,8 +153,21 @@ fn Apply_Icons(
 mod tests {
 	use std::path::PathBuf;
 
-	use super::Apply_Icons;
+	use super::{Apply_Icons, Blank_Before_Build};
 	use crate::Icon::{Set::Struct as IconSet, Variant::Enum as IconVariant};
+
+	#[test]
+	fn before_build_hook_is_blanked_so_tauri_does_not_rebuild_sky() {
+		let mut Config = serde_json::json!({
+			"build": { "frontendDist": "Target/frontend" },
+			"bundle": { "resources": {} },
+		});
+
+		Blank_Before_Build(&mut Config);
+
+		assert_eq!(Config["build"]["beforeBuildCommand"], "");
+		assert_eq!(Config["build"]["frontendDist"], "Target/frontend");
+	}
 
 	#[test]
 	fn icon_override_carries_bundle_and_tray_paths() {

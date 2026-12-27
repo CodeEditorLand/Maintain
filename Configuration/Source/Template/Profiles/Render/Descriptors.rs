@@ -86,7 +86,7 @@ pub fn Fn(Profiles:&[Resolved]) -> String {
 
 		Out.push_str(&format!(
 			"\t\tFeatures:{},\n",
-			Str_Array(&Profile.Features)
+			Owned_Array(&Profile.Features)
 		));
 
 		Out.push_str("\t},\n");
@@ -102,16 +102,22 @@ fn Quote(Value:&str) -> String {
 	format!("\"{}\"", Value.replace('\\', "\\\\").replace('"', "\\\""))
 }
 
-/// Render a Rust slice of string literals.
-fn Str_Array<T:AsRef<str>>(Items:&[T]) -> String {
+/// Render a Rust slice of borrowed string literals.
+fn Str_Array(Items:&[&str]) -> String {
 	if Items.is_empty() {
 		return "&[]".to_string();
 	}
 
-	let Rendered:Vec<String> =
-		Items.iter().map(|Each| Quote(Each.as_ref())).collect();
+	let Rendered:Vec<String> = Items.iter().map(|Each| Quote(Each)).collect();
 
 	format!("&[{}]", Rendered.join(", "))
+}
+
+/// Render a Rust slice of owned strings as string literals.
+fn Owned_Array(Items:&[String]) -> String {
+	let Refs:Vec<&str> = Items.iter().map(String::as_str).collect();
+
+	Str_Array(&Refs)
 }
 
 use super::super::Resolve::Resolved;

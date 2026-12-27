@@ -14,21 +14,6 @@
 pub fn Fn(LandRoot:&Path) -> Vec<(String, String)> {
 	let Source_Root = LandRoot.join(Mountain_Source_Root);
 
-	let Derive =
-		Regex::new(r"(?s)#\[derive\(([^)]*)\)\]").expect("derive regex");
-
-	let Serde =
-		Regex::new(r"\b(?:Serialize|Deserialize)\b").expect("serde regex");
-
-	let Skip = Regex::new(
-		r"(?s)\A(?:\s+|//[^\n]*|/\*.*?\*/|#\[(?:[^\[\]]|\[[^\]]*\])*\])*",
-	)
-	.expect("skip regex");
-
-	let Item =
-		Regex::new(r"(?s)\A(?:pub(?:\([^)]*\))?\s+)?(struct|enum)\s+(\w+)")
-			.expect("item regex");
-
 	let mut Sites = Vec::new();
 
 	for Entry in WalkDir::new(&Source_Root) {
@@ -56,18 +41,27 @@ pub fn Fn(LandRoot:&Path) -> Vec<(String, String)> {
 		};
 
 		for Captures in Derive.captures_iter(&Text) {
-			let Full = Captures.get(0).expect("derive match");
+			let Some(Full) = Captures.get(0) else {
+				continue;
+			};
 
-			if !Serde.is_match(&Captures[1]) {
+			if !Captures
+				.get(1)
+				.is_some_and(|Capture| Serde.is_match(Capture.as_str()))
+			{
 				continue;
 			}
 
 			let Rest = &Text[Full.end()..];
 
-			let Skipped = Skip.find(Rest).expect("skip always matches");
+			let Some(Skipped) = Skip.find(Rest) else {
+				continue;
+			};
 
 			if let Some(Found) = Item.captures(&Rest[Skipped.end()..]) {
-				Sites.push((Relative.clone(), Found[2].to_string()));
+				if let Some(Name) = Found.get(2) {
+					Sites.push((Relative.clone(), Name.as_str().to_string()));
+				}
 			}
 		}
 	}
@@ -75,9 +69,31 @@ pub fn Fn(LandRoot:&Path) -> Vec<(String, String)> {
 	Sites
 }
 
+/// The four static patterns, compiled once rather than per call.
+static Derive:LazyLock<Regex> = LazyLock::new(|| {
+	Regex::new(r"(?s)#\[derive\(([^)]*)\)\]").expect("static derive regex")
+});
+
+static Serde:LazyLock<Regex> = LazyLock::new(|| {
+	Regex::new(r"\b(?:Serialize|Deserialize)\b").expect("static serde regex")
+});
+
+static Skip:LazyLock<Regex> = LazyLock::new(|| {
+	Regex::new(
+		r"(?s)\A(?:\s+|//[^\n]*|/\*.*?\*/|#\[(?:[^\[\]]|\[[^\]]*\])*\])*",
+	)
+	.expect("static skip regex")
+});
+
+static Item:LazyLock<Regex> = LazyLock::new(|| {
+	Regex::new(r"(?s)\A(?:pub(?:\([^)]*\))?\s+)?(struct|enum)\s+(\w+)")
+		.expect("static item regex")
+});
+
 use std::{
 	collections::{BTreeMap, BTreeSet},
 	path::{Path, PathBuf},
+	sync::LazyLock,
 };
 
 use regex::Regex;

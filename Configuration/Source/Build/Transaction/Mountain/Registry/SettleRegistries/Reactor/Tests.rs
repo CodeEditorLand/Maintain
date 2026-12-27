@@ -462,13 +462,13 @@ fn Escape_Unescape_And_Names() {
 		assert!(!Valid_Name(Bad), "{Bad:?}");
 	}
 
-	assert!(Is_Digest(&Digest('a')));
+	assert!(Hosted::Digest::Is_Canonical::Fn(&Digest('a')));
 
-	assert!(!Is_Digest(&"A".repeat(64)));
+	assert!(!Hosted::Digest::Is_Canonical::Fn(&"A".repeat(64)));
 
-	assert!(!Is_Digest(&"a".repeat(63)));
+	assert!(!Hosted::Digest::Is_Canonical::Fn(&"a".repeat(63)));
 
-	assert!(!Is_Digest(&"g".repeat(64)));
+	assert!(!Hosted::Digest::Is_Canonical::Fn(&"g".repeat(64)));
 }
 
 #[test]

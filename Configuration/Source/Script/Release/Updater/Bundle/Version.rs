@@ -17,9 +17,7 @@ pub(crate) fn Fn(Path:&Path) -> Type<String> {
 			))
 		})?;
 
-	Value
-		.get("version")
-		.and_then(|Each| Each.as_str())
+	Hosted::JSON::Field::Str::Fn(&Value, "version")
 		.map(|Each| Each.trim())
 		.filter(|Each| !Each.is_empty())
 		.map(|Each| Each.to_string())

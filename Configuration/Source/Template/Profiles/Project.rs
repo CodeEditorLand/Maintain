@@ -17,7 +17,7 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> Result<bool, String> {
 	let Warnings = Validate::Fn(LandRoot, &Config, &Resolved)?;
 
 	for Warning in Warnings {
-		eprintln!("profile matrix warning: {Warning}");
+		Hosted::BestEffort_Stderr!("profile matrix warning: {Warning}\n");
 	}
 
 	let Profiles_Dir = LandRoot.join(".config/land/generated/profiles");

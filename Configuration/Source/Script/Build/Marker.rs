@@ -8,8 +8,8 @@
 //!   writes the new marker when they differ.
 //! - `MUST` treat a missing or unreadable marker as an empty profile
 //!   (mechanism: the `Err(_) => String::new()` arm in `Fn`).
-//! - `MUST` also wipe `Element/Rest/Target/Microsoft` when `Electron` is `true`
-//!   and the desktop workbench file is absent.
+//! - `MUST` also wipe `Element/Rest/Target/Microsoft` when `Electron` is truthy
+//!   (`Hosted::Text::Truthy`) and the desktop workbench file is absent.
 //! - `MUST NOT` touch anything when `<DryRun>` is true: every step prints and
 //!   returns `Ok(())` (mechanism: the `match DryRun` in
 //!   `Directory::Remove::Fn`, `Directory::Create::Fn` and
@@ -63,7 +63,9 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> Type<()> {
 		)?;
 	}
 
-	if std::env::var("Electron").map(|Each| Each == "true").unwrap_or(false) {
+	if std::env::var("Electron")
+		.is_ok_and(|Each| Hosted::Text::Truthy::Fn(&Each))
+	{
 		if !LandRoot
 			.join(concat!(
 				"Element/Rest/Target/Microsoft/VSCode/out/vs/workbench/",

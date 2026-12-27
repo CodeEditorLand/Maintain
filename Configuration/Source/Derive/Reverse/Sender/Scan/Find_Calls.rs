@@ -41,7 +41,8 @@ pub(crate) fn Fn(Text:&str, Pattern:&Regex) -> Vec<Call> {
 		let mut Cursor = Open;
 
 		while Cursor < Text.len() {
-			let Some((Char, Length)) = Hosted::Text::Next_Char::Fn(Text, Cursor)
+			let Some((Char, Length)) =
+				Hosted::Text::Next_Char::Fn(Text, Cursor)
 			else {
 				break;
 			};

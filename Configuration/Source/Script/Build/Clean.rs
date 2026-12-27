@@ -2,10 +2,11 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(<LandRoot>, <DryRun>) -> Type<()>`: when `Clean` is `true`, removes
-//!   the generated TypeScript, JavaScript and compiled output trees, recreates
-//!   the Rust generated directories and bumps every `.proto` modification time.
-//! - `MUST` do nothing and print a skip when `Clean` is not `true` (mechanism:
+//! - `Fn(<LandRoot>, <DryRun>) -> Type<()>`: when `Clean` is truthy
+//!   (`Hosted::Text::Truthy`), removes the generated TypeScript, JavaScript and
+//!   compiled output trees, recreates the Rust generated directories and bumps
+//!   every `.proto` modification time.
+//! - `MUST` do nothing and print a skip when `Clean` is not truthy (mechanism:
 //!   the `Enabled` check in `Fn`).
 //! - `MUST NOT` touch anything when `<DryRun>` is true: every step prints and
 //!   returns `Ok(())` (mechanism: the `match DryRun` in `Remove`, `Create` and
@@ -38,7 +39,8 @@ pub mod Walk;
 ///
 /// Returns `Enum::IO` when a removal, creation or touch fails.
 pub fn Fn(LandRoot:&Path, DryRun:bool) -> Type<()> {
-	if !std::env::var("Clean").map(|Each| Each == "true").unwrap_or(false) {
+	if !std::env::var("Clean").is_ok_and(|Each| Hosted::Text::Truthy::Fn(&Each))
+	{
 		println!("clean\tskipped\tClean is not true");
 
 		return Ok(());

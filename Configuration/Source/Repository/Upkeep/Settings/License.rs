@@ -57,7 +57,7 @@ pub fn Fn(Root:&Path, Whole:bool, DryRun:bool) -> Type<()> {
 		print!("{Block}");
 
 		for Warning in Warnings {
-			eprintln!("{Warning}");
+			Hosted::BestEffort_Stderr!("{Warning}\n");
 		}
 
 		Moved += Renamed;
