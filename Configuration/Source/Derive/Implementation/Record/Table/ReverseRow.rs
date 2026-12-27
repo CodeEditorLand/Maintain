@@ -28,7 +28,7 @@ pub(crate) struct Struct {
 	pub(crate) Family:String,
 
 	/// The handler id.
-	#[serde(rename = "HandlerId")]
+	#[serde(rename = "HandlerID")]
 	pub(crate) HandlerID:String,
 
 	/// The evidence source.

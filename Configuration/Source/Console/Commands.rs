@@ -172,7 +172,7 @@ Grammar::Closed_Forms! {
 
 			"key" => "keys whose id contains the needle (any family)",
 
-			"eval" => "the value behind a key: Element[/family] or Family/Id",
+			"eval" => "the value behind a key: Element[/family] or Family/ID",
 
 			"holes" => "unresolved model items: type holes, stub routes, uncompiled capabilities",
 

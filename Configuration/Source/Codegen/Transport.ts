@@ -43,7 +43,7 @@ export type TransportPriority = "High" | "Normal" | "Low";
 export interface TransportShapeRef {
 	readonly Name: string;
 
-	readonly SchemaId: string;
+	readonly SchemaID: string;
 
 	readonly Source: TransportShapeSource;
 }
@@ -105,7 +105,7 @@ export interface TransportEntryRow {
 
 	readonly EffectClaim?: TransportEffectClaimRef;
 
-	readonly ChannelId?: string;
+	readonly ChannelID?: string;
 
 	readonly Cancellation: TransportCancellation;
 
@@ -121,7 +121,7 @@ export interface TransportChannelRow {
 
 	readonly Wire: TransportWire;
 
-	readonly NumericId: number;
+	readonly NumericID: number;
 
 	readonly Kind: "Call" | "Event" | "Duplex";
 

@@ -8,7 +8,7 @@ pub struct Struct {
 	pub Schema:String,
 
 	/// The deterministic plan build id.
-	#[serde(rename = "buildId")]
+	#[serde(rename = "buildID")]
 	pub Build_ID:String,
 
 	/// The resolved profile name.

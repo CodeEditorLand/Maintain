@@ -91,7 +91,7 @@ pub fn Fn(
 		println!(
 			"  facts: {} services ({} unique ids), {} consumer edges",
 			Summary.facts.services,
-			Summary.facts.uniqueServiceIds,
+			Summary.facts.uniqueServiceIDs,
 			Summary.facts.consumers
 		);
 

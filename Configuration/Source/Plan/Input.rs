@@ -12,7 +12,7 @@
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct Struct {
 	/// The input's key, pinned to the plan file's `ID` spelling.
-	#[serde(rename = "Id")]
+	#[serde(rename = "ID")]
 	pub ID:String,
 
 	/// The digest of the input bytes.

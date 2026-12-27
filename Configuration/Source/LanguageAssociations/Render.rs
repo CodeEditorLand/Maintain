@@ -39,7 +39,7 @@ use super::{
 };
 
 /// Stable domain id of the language-association derivation.
-pub const Language_Associations_Domain_Id:&str =
+pub const Language_Associations_Domain_ID:&str =
 	"Maintain.LanguageAssociations";
 
 /// Semantic version of the language-association derivation.
@@ -481,7 +481,7 @@ pub fn Stamp(
 			};
 
 			Hosted::Derivation::Finding::New(
-				Language_Associations_Domain_Id,
+				Language_Associations_Domain_ID,
 				Severity,
 				Each.Code.as_str(),
 				Each.Message.as_str(),
@@ -504,7 +504,7 @@ pub fn Certificate_Text(
 	let mut Certificate = Hosted::Derivation::Certificate {
 		Schema:Hosted::Certificate::Schema.to_string(),
 		Machine:Hosted::Derivation::MachineVersion.to_string(),
-		Domain:Language_Associations_Domain_Id.to_string(),
+		Domain:Language_Associations_Domain_ID.to_string(),
 		Generator:String::new(),
 		Version:Language_Associations_Version.to_string(),
 		Input:Key.clone(),

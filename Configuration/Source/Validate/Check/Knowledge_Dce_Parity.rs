@@ -170,7 +170,7 @@ pub fn Run(Options:&Options::Struct) -> Report::Report {
 		.Invariants
 		.iter()
 		.filter(|Each| !Each.Ok)
-		.map(|Each| format!("{}: {}", Each.Id, Each.Detail))
+		.map(|Each| format!("{}: {}", Each.ID, Each.Detail))
 		.collect();
 
 	Report.Check(

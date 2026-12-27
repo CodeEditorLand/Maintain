@@ -156,7 +156,7 @@ pub struct Facts {
 	pub Channels:usize,
 	pub Commands:usize,
 	pub ServicesBySide:BTreeMap<String, usize>,
-	pub ServiceIds:Vec<String>,
+	pub ServiceIDs:Vec<String>,
 }
 
 impl Facts {
@@ -167,7 +167,7 @@ impl Facts {
 			("Channels", Value::from(self.Channels as u64)),
 			("Commands", Value::from(self.Commands as u64)),
 			("ServicesBySide", super::JSON::CountMap(&self.ServicesBySide)),
-			("ServiceIds", Strings(&self.ServiceIds)),
+			("ServiceIDs", Strings(&self.ServiceIDs)),
 		])
 	}
 }

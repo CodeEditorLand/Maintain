@@ -47,7 +47,7 @@ pub struct Struct {
 
 	pub Registrations:Vec<crate::ServiceGraph::Model::Registration>,
 
-	pub RegistrantsById: std::collections::BTreeMap<
+	pub RegistrantsByID: std::collections::BTreeMap<
 		String,
 		Vec<crate::ServiceGraph::Model::Registration>,
 	>,

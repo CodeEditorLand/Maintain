@@ -34,7 +34,7 @@ use super::{
 /// One plan invariant result.
 #[derive(Clone, Debug)]
 pub struct Invariant {
-	pub Id:String,
+	pub ID:String,
 	pub Ok:bool,
 	pub Detail:String,
 }
@@ -42,7 +42,7 @@ pub struct Invariant {
 impl Invariant {
 	pub fn JSON(&self) -> Value {
 		Object(vec![
-			("Id", Value::String(self.Id.clone())),
+			("ID", Value::String(self.ID.clone())),
 			("Ok", Value::Bool(self.Ok)),
 			("Detail", Value::String(self.Detail.clone())),
 		])
@@ -74,8 +74,8 @@ pub fn Fn(
 ) -> Vec<Invariant> {
 	let mut Invariants:Vec<Invariant> = Vec::new();
 
-	let mut Add = |Id:&str, Passed:bool, Detail:String| {
-		Invariants.push(Invariant { Id:Id.to_string(), Ok:Passed, Detail });
+	let mut Add = |ID:&str, Passed:bool, Detail:String| {
+		Invariants.push(Invariant { ID:ID.to_string(), Ok:Passed, Detail });
 	};
 
 	let Plan_Profiles = Plan.get("Profiles").and_then(Value::as_object);
@@ -696,8 +696,8 @@ pub fn Fn(
 	);
 
 	// 15. prune-candidates-are-facts
-	let Fact_Ids:BTreeSet<String> =
-		Graph.Facts.ServiceIds.iter().cloned().collect();
+	let Fact_IDs:BTreeSet<String> =
+		Graph.Facts.ServiceIDs.iter().cloned().collect();
 
 	let mut Bad_Candidates:Vec<String> = Vec::new();
 
@@ -706,9 +706,9 @@ pub fn Fn(
 			Services_Value.get("Unused").and_then(Value::as_array)
 		{
 			for Candidate in Unused {
-				if let Some(Id) = Candidate.get("id").and_then(Value::as_str) {
-					if !Fact_Ids.contains(Id) {
-						Bad_Candidates.push(Id.to_string());
+				if let Some(ID) = Candidate.get("id").and_then(Value::as_str) {
+					if !Fact_IDs.contains(ID) {
+						Bad_Candidates.push(ID.to_string());
 					}
 				}
 			}

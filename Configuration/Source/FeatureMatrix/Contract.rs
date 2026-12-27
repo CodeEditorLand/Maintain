@@ -17,7 +17,7 @@ use std::path::{Path, PathBuf};
 pub const Version:&str = "feature-matrix/1";
 
 /// Domain ID registered with `Hosted::Derivation::Domain`.
-pub const DomainId:&str = "Maintain::FeatureMatrix";
+pub const DomainID:&str = "Maintain::FeatureMatrix";
 
 /// Generated artifact directory, relative to the Land root.
 pub const ArtifactDirectory:&str = ".config/land/generated/feature-matrix";

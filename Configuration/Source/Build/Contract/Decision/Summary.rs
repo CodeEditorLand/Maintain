@@ -3,7 +3,7 @@
 /// One-line plan summary for build output.
 pub fn Fn(Plan:&Struct) -> String {
 	format!(
-		"profile={} route={} mode={} variant={} entry={} base={} buildId={} release={}",
+		"profile={} route={} mode={} variant={} entry={} base={} buildID={} release={}",
 		Plan.Profile,
 		Plan.Route,
 		Plan.Mode,

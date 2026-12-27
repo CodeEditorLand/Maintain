@@ -12,7 +12,7 @@
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct Struct {
 	/// The subject's key, pinned to the plan file's `ID` spelling.
-	#[serde(rename = "Id")]
+	#[serde(rename = "ID")]
 	pub ID:String,
 
 	/// What is expected to be observed, or empty when nothing is expected yet.

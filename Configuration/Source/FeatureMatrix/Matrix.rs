@@ -100,7 +100,7 @@ pub struct KnowledgeRow {
 /// One structural invariant that must hold.
 #[derive(Clone, Debug, Serialize, Deserialize, PartialEq, Eq)]
 pub struct InvariantRow {
-	pub Id:String,
+	pub ID:String,
 	pub Ok:bool,
 	pub Detail:String,
 }
@@ -108,7 +108,7 @@ pub struct InvariantRow {
 /// One non-fatal gap or follow-up the matrix reports.
 #[derive(Clone, Debug, Serialize, Deserialize, PartialEq, Eq)]
 pub struct GapRow {
-	pub Id:String,
+	pub ID:String,
 	pub Detail:String,
 }
 
@@ -252,7 +252,7 @@ pub fn Stamp(
 		.iter()
 		.map(|Each| {
 			Invariant {
-				Id:Each.Id.clone(),
+				Id:Each.ID.clone(),
 
 				Ok:Each.Ok,
 
@@ -268,11 +268,11 @@ pub fn Stamp(
 
 	for Each in &Matrix.Gaps {
 		let Finding = Hosted::Derivation::Finding::New(
-			super::Contract::DomainId,
+			super::Contract::DomainID,
 			Hosted::Derivation::Severity::Note,
 			"feature-matrix-gap",
 			Each.Detail.clone(),
-			Some(Each.Id.as_str()),
+			Some(Each.ID.as_str()),
 		);
 
 		if !Findings.contains(&Finding) {
@@ -329,7 +329,7 @@ pub fn Certificate_JSON(Root:&Path, Matrix:&Matrix) -> Result<String, String> {
 
 		Machine:Hosted::Derivation::MachineVersion.to_string(),
 
-		Domain:super::Contract::DomainId.to_string(),
+		Domain:super::Contract::DomainID.to_string(),
 
 		Generator:String::new(),
 

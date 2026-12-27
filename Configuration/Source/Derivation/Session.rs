@@ -8,8 +8,8 @@
 //!   `Latest<Arc<Snapshot>>`. `Start_With(Options, Arc<Machine>, Sink)` is the
 //!   same session over a caller-owned machine (custom `FileStore`, prelude or
 //!   an isolated `Machine::New()` in tests).
-//! - Typed `Command::Run { Id, Root, Kind, Reply }` maps one catalog id to
-//!   `Catalog::Find(Id)` and calls the existing `Entry::{Run,Emit,Check}`; the
+//! - Typed `Command::Run { ID, Root, Kind, Reply }` maps one catalog id to
+//!   `Catalog::Find(ID)` and calls the existing `Entry::{Run,Emit,Check}`; the
 //!   session never re-implements a domain. Unknown ids are a typed
 //!   `Hosted::Derivation::Error` naming `Derivation.Session`.
 //! - `Handle::{Derive,Emit,Check}` are the typed async API returning
@@ -17,7 +17,7 @@
 //!   `Facts::Read_Only` on the blocking worker thread, so the shared machine's
 //!   `Facts::Prelude` verifies facts read-only and never regenerates them.
 //!   `Derive`/`Emit` keep the prelude's auto-regeneration behavior.
-//! - Single-flight: requests with the same `(Kind, Id, Root)` share one
+//! - Single-flight: requests with the same `(Kind, ID, Root)` share one
 //!   in-flight operation and one reply, so two concurrent first derivations of
 //!   the same key compute once instead of racing the machine's memo. Distinct
 //!   keys, kinds or roots never share work. The request key is the exact
@@ -220,7 +220,7 @@ pub enum Record_Kind {
 pub struct Record {
 	pub Op:RequestKey,
 
-	pub Id:String,
+	pub ID:String,
 
 	pub Root:PathBuf,
 
@@ -240,20 +240,20 @@ pub struct Record {
 pub enum Event {
 	Started {
 		Op:RequestKey,
-		Id:String,
+		ID:String,
 		Root:PathBuf,
 		Kind:Kind,
 	},
 
 	Coalesced {
-		Id:String,
+		ID:String,
 		Root:PathBuf,
 		Kind:Kind,
 	},
 
 	Settled {
 		Op:RequestKey,
-		Id:String,
+		ID:String,
 		Kind:Kind,
 		Outcome:Record_Kind,
 		Message:Option<String>,
@@ -264,7 +264,7 @@ pub enum Event {
 	},
 
 	Rejected {
-		Id:String,
+		ID:String,
 		Root:PathBuf,
 		Kind:Kind,
 	},
@@ -306,7 +306,7 @@ pub struct Snapshot {
 /// Typed commands accepted by the session actor.
 pub enum Command {
 	Run {
-		Id:String,
+		ID:String,
 		Root:PathBuf,
 		Kind:Kind,
 		Reply:oneshot::Sender<Result<Reply, Error>>,
@@ -337,7 +337,7 @@ struct Flight {
 	Op:RequestKey,
 	Generation:u64,
 	Kind:Kind,
-	Id:String,
+	ID:String,
 	Root:PathBuf,
 	Waiters:Vec<oneshot::Sender<Result<Reply, Error>>>,
 }
@@ -390,12 +390,12 @@ impl ProactorTrait for Forward {
 /// The blocking worker: resolve the catalog row and call its entry point.
 fn Run_Work(
 	Engine:&Engine,
-	Id:&str,
+	ID:&str,
 	Root:&Path,
 	Kind:Kind,
 ) -> Result<Reply, Error> {
-	let Entry = crate::Derivation::Catalog::Find(Id).ok_or_else(|| {
-		Error::Fn("Derivation.Session", format!("unknown derivation id `{Id}`"))
+	let Entry = crate::Derivation::Catalog::Find(ID).ok_or_else(|| {
+		Error::Fn("Derivation.Session", format!("unknown derivation id `{ID}`"))
 	})?;
 
 	let Machine = Engine.Machine();
@@ -477,7 +477,7 @@ impl Owner {
 
 		self.Record(Record {
 			Op,
-			Id:String::new(),
+			ID:String::new(),
 			Root:PathBuf::new(),
 			Kind:Kind::Derive,
 			Generation:self.Generation,
@@ -551,7 +551,7 @@ impl Owner {
 
 		self.Record(Record {
 			Op,
-			Id:Flight.Id.clone(),
+			ID:Flight.ID.clone(),
 			Root:Flight.Root,
 			Kind:Flight.Kind,
 			Generation:Flight.Generation,
@@ -561,7 +561,7 @@ impl Owner {
 
 		out.push(Event::Settled {
 			Op,
-			Id:Flight.Id,
+			ID:Flight.ID,
 			Kind:Flight.Kind,
 			Outcome:Kind,
 			Message,
@@ -577,7 +577,7 @@ impl Owner {
 	/// Admit one request or coalesce it onto the live flight for its key.
 	fn Run(
 		&mut self,
-		Id:String,
+		ID:String,
 		Root:PathBuf,
 		Kind:Kind,
 		Reply:oneshot::Sender<Result<Reply, Error>>,
@@ -592,14 +592,14 @@ impl Owner {
 			return;
 		}
 
-		let Key = (Kind, Id.clone(), Root.clone());
+		let Key = (Kind, ID.clone(), Root.clone());
 
 		if let Some(Flight) = self.In_Flight.get_mut(&Key) {
 			Flight.Waiters.push(Reply);
 
 			self.Counters.Coalesced += 1;
 
-			out.push(Event::Coalesced { Id, Root, Kind });
+			out.push(Event::Coalesced { ID, Root, Kind });
 
 			self.Publish();
 
@@ -610,7 +610,7 @@ impl Owner {
 			self.Counters.Rejected += 1;
 
 			out.push(Event::Rejected {
-				Id:Id.clone(),
+				ID:ID.clone(),
 				Root:Root.clone(),
 				Kind,
 			});
@@ -627,13 +627,13 @@ impl Owner {
 
 		let Task_Engine = self.Engine.clone();
 
-		let Task_Id = Id.clone();
+		let Task_ID = ID.clone();
 
 		let Task_Root = Root.clone();
 
 		let Future = async move {
 			tokio::task::spawn_blocking(move || {
-				Run_Work(&Task_Engine, &Task_Id, &Task_Root, Kind)
+				Run_Work(&Task_Engine, &Task_ID, &Task_Root, Kind)
 			})
 			.await
 			.map_err(|Why| {
@@ -652,7 +652,7 @@ impl Owner {
 					self.Counters.Rejected += 1;
 
 					out.push(Event::Rejected {
-						Id:Id.clone(),
+						ID:ID.clone(),
 						Root:Root.clone(),
 						Kind,
 					});
@@ -674,7 +674,7 @@ impl Owner {
 				Err(SubmitError::Closed(_)) => {
 					self.Counters.Rejected += 1;
 
-					out.push(Event::Rejected { Id, Root, Kind });
+					out.push(Event::Rejected { ID, Root, Kind });
 
 					self.Publish();
 
@@ -699,7 +699,7 @@ impl Owner {
 				Op,
 				Generation:self.Generation,
 				Kind,
-				Id:Id.clone(),
+				ID:ID.clone(),
 				Root:Root.clone(),
 				Waiters:vec![Reply],
 			},
@@ -707,7 +707,7 @@ impl Owner {
 
 		self.Counters.Submitted += 1;
 
-		out.push(Event::Started { Op, Id, Root, Kind });
+		out.push(Event::Started { Op, ID, Root, Kind });
 
 		self.Publish();
 	}
@@ -729,7 +729,7 @@ impl Owner {
 
 			self.Record(Record {
 				Op:Flight.Op,
-				Id:Flight.Id.clone(),
+				ID:Flight.ID.clone(),
 				Root:Flight.Root,
 				Kind:Flight.Kind,
 				Generation:Flight.Generation,
@@ -762,8 +762,8 @@ impl ReactorTrait for Owner {
 
 	fn handle(&mut self, Message:Command, out:&mut Outbox<Event>) {
 		match Message {
-			Command::Run { Id, Root, Kind, Reply } => {
-				self.Run(Id, Root, Kind, Reply, out);
+			Command::Run { ID, Root, Kind, Reply } => {
+				self.Run(ID, Root, Kind, Reply, out);
 			},
 
 			Command::Completed(Completion { key: Op, outcome: Outcome }) => {
@@ -931,7 +931,7 @@ impl Handle {
 
 	async fn Run(
 		&self,
-		Id:String,
+		ID:String,
 		Root:PathBuf,
 		Kind:Kind,
 	) -> Result<Reply, Error> {
@@ -939,7 +939,7 @@ impl Handle {
 
 		self.Inner
 			.Actor
-			.send(Command::Run { Id, Root, Kind, Reply:Reply_Tx })
+			.send(Command::Run { ID, Root, Kind, Reply:Reply_Tx })
 			.await
 			.map_err(|_| {
 				Error::Fn("Derivation.Session", "session is closed")
@@ -958,10 +958,10 @@ impl Handle {
 	/// message or a shutdown/capacity refusal.
 	pub async fn Derive(
 		&self,
-		Id:impl Into<String>,
+		ID:impl Into<String>,
 		Root:impl Into<PathBuf>,
 	) -> Result<Certificate, Error> {
-		match self.Run(Id.into(), Root.into(), Kind::Derive).await? {
+		match self.Run(ID.into(), Root.into(), Kind::Derive).await? {
 			Reply::Derived(Certificate) => Ok(Certificate),
 
 			_ => {
@@ -981,10 +981,10 @@ impl Handle {
 	/// timeout message or a shutdown/capacity refusal.
 	pub async fn Emit(
 		&self,
-		Id:impl Into<String>,
+		ID:impl Into<String>,
 		Root:impl Into<PathBuf>,
 	) -> Result<Vec<Emitted>, Error> {
-		match self.Run(Id.into(), Root.into(), Kind::Emit).await? {
+		match self.Run(ID.into(), Root.into(), Kind::Emit).await? {
 			Reply::Emitted(Emitted) => Ok(Emitted),
 
 			_ => {
@@ -1004,10 +1004,10 @@ impl Handle {
 	/// message or a shutdown/capacity refusal.
 	pub async fn Check(
 		&self,
-		Id:impl Into<String>,
+		ID:impl Into<String>,
 		Root:impl Into<PathBuf>,
 	) -> Result<Vec<String>, Error> {
-		match self.Run(Id.into(), Root.into(), Kind::Check).await? {
+		match self.Run(ID.into(), Root.into(), Kind::Check).await? {
 			Reply::Checked(Stale) => Ok(Stale),
 
 			_ => {
@@ -1220,7 +1220,7 @@ mod Tests {
 			.Inner
 			.Actor
 			.try_send(Command::Run {
-				Id:String::from("tools.build-config"),
+				ID:String::from("tools.build-config"),
 				Root:Root(),
 				Kind:Kind::Derive,
 				Reply:First_Tx,
@@ -1231,7 +1231,7 @@ mod Tests {
 			.Inner
 			.Actor
 			.try_send(Command::Run {
-				Id:String::from("tools.build-config"),
+				ID:String::from("tools.build-config"),
 				Root:Root(),
 				Kind:Kind::Derive,
 				Reply:Second_Tx,
@@ -1261,7 +1261,7 @@ mod Tests {
 
 		assert_eq!(View.Ledger[0].Kind, Kind::Derive);
 
-		assert_eq!(View.Ledger[0].Id, "tools.build-config");
+		assert_eq!(View.Ledger[0].ID, "tools.build-config");
 	}
 
 	#[tokio::test]
@@ -1276,7 +1276,7 @@ mod Tests {
 			.Inner
 			.Actor
 			.try_send(Command::Run {
-				Id:String::from("tools.build-config"),
+				ID:String::from("tools.build-config"),
 				Root:Root(),
 				Kind:Kind::Derive,
 				Reply:Run_Tx,

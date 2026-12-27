@@ -69,7 +69,7 @@ pub struct GraphFacts {
 	pub Channels:usize,
 	pub Commands:usize,
 	pub ServicesBySide:BTreeMap<String, usize>,
-	pub ServiceIds:Vec<String>,
+	pub ServiceIDs:Vec<String>,
 }
 
 impl GraphFacts {
@@ -80,7 +80,7 @@ impl GraphFacts {
 			("Channels", Value::from(self.Channels as u64)),
 			("Commands", Value::from(self.Commands as u64)),
 			("ServicesBySide", super::JSON::CountMap(&self.ServicesBySide)),
-			("ServiceIds", Strings(&self.ServiceIds)),
+			("ServiceIDs", Strings(&self.ServiceIDs)),
 		])
 	}
 }
@@ -162,7 +162,7 @@ impl Graph {
 			Channels:Values.Facts.Channels,
 			Commands:Values.Facts.Commands,
 			ServicesBySide:Values.Facts.ServicesBySide.clone(),
-			ServiceIds:Values.Facts.ServiceIds.clone(),
+			ServiceIDs:Values.Facts.ServiceIDs.clone(),
 		};
 
 		Graph {
@@ -272,6 +272,6 @@ pub fn Graph_Facts_Of(Row:&Facts) -> GraphFacts {
 		Channels:Row.Channels,
 		Commands:Row.Commands,
 		ServicesBySide:Row.ServicesBySide.clone(),
-		ServiceIds:Row.ServiceIds.clone(),
+		ServiceIDs:Row.ServiceIDs.clone(),
 	}
 }

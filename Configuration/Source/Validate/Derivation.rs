@@ -30,7 +30,7 @@
 //!   `FactTable/Tree.rs`); the provider keeps the file fallback inside itself:
 //!   it derives the expected table names from the generator's `Table!` tokens
 //!   and checks the generated fact files, exactly as the file path does.
-//! - `Certificate(Id)` is generic and catalog-driven: the catalog row owns the
+//! - `Certificate(ID)` is generic and catalog-driven: the catalog row owns the
 //!   certificate path and regen command, so every domain that emits a
 //!   `Land.Certificate/1` artifact (FactKeys, KnowledgeDce, FeatureMatrix,
 //!   TauriSurface, ContributionGraph, …) is checked the same way: derive
@@ -122,7 +122,7 @@ pub trait Provider {
 	/// its certificate has not been generated yet.
 	fn Certificate(
 		&self,
-		Id:&str,
+		ID:&str,
 	) -> Result<Option<Certificate_Report>, String>;
 
 	/// Profile/feature matrix parity.
@@ -294,11 +294,11 @@ fn Fact_Inventory_Of(Root:&Path) -> Result<Fact_Inventory, String> {
 fn Check_Certificate_Catalog(
 	Root:&Path,
 	Machine:&Hosted::Derivation::Machine,
-	Id:&str,
+	ID:&str,
 ) -> Result<Option<Certificate_Report>, String> {
-	let Some(Entry) = crate::Derivation::Catalog::Find(Id) else {
+	let Some(Entry) = crate::Derivation::Catalog::Find(ID) else {
 		return Err(format!(
-			"certificate '{Id}': not a registered derivation catalog domain"
+			"certificate '{ID}': not a registered derivation catalog domain"
 		));
 	};
 
@@ -315,7 +315,7 @@ fn Check_Certificate_Catalog(
 	}
 
 	let Certificate = (Entry.Run)(Machine, Root)
-		.map_err(|Error| format!("certificate '{Id}': {Error}"))?;
+		.map_err(|Error| format!("certificate '{ID}': {Error}"))?;
 
 	let Regen = match Certificate.Regen.is_empty() {
 		true => Entry.Ledger.Regen.to_string(),
@@ -646,9 +646,9 @@ impl Provider for Shared_Provider {
 
 	fn Certificate(
 		&self,
-		Id:&str,
+		ID:&str,
 	) -> Result<Option<Certificate_Report>, String> {
-		Check_Certificate_Catalog(&self.Root, &self.Machine, Id)
+		Check_Certificate_Catalog(&self.Root, &self.Machine, ID)
 	}
 
 	fn Profile_Matrix(&self) -> Result<Option<Matrix_Report>, String> {

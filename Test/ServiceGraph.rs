@@ -82,7 +82,7 @@ fn Make_Service(
 
 			Module:Module.to_string(),
 
-			Key:String::from("Id"),
+			Key:String::from("ID"),
 
 			Evidence:String::from("createDecorator('...')"),
 		},
@@ -111,7 +111,7 @@ fn Empty_Graph() -> ServiceGraph::Graph::Struct {
 
 		Registrations:Vec::new(),
 
-		RegistrantsById:BTreeMap::new(),
+		RegistrantsByID:BTreeMap::new(),
 
 		Unresolved:Vec::new(),
 
@@ -123,7 +123,7 @@ fn Empty_Summary() -> ServiceGraph::Summary::Struct {
 	ServiceGraph::Summary::Struct {
 		facts:ServiceGraph::Summary::FactsSummary {
 			services:0,
-			uniqueServiceIds:0,
+			uniqueServiceIDs:0,
 			consumers:0,
 		},
 
@@ -141,7 +141,7 @@ fn Empty_Summary() -> ServiceGraph::Summary::Struct {
 			unused:0,
 			unusedRegistered:0,
 			dynamicOnly:0,
-			duplicateIds:0,
+			duplicateIDs:0,
 			duplicateSymbols:0,
 			multiRegistrant:0,
 		},
@@ -511,17 +511,17 @@ fn Disabled_Impact_Reports_Service_Left_Without_Registrant() {
 		},
 	];
 
-	Graph.RegistrantsById.insert(
+	Graph.RegistrantsByID.insert(
 		String::from("workbenchIssueService"),
 		vec![Graph.Registrations[0].clone()],
 	);
 
-	Graph.RegistrantsById.insert(
+	Graph.RegistrantsByID.insert(
 		String::from("sharedService"),
 		vec![Graph.Registrations[1].clone(), Graph.Registrations[2].clone()],
 	);
 
-	Graph.RegistrantsById.insert(
+	Graph.RegistrantsByID.insert(
 		String::from("localOnlyService"),
 		vec![Graph.Registrations[3].clone()],
 	);
@@ -800,7 +800,7 @@ fn Profile_Reachability_Filters_Unused_Services_By_Side() {
 	let Analysis = ServiceGraph::Analysis::Struct {
 		Unused,
 		DynamicOnly:Vec::new(),
-		DuplicateIds:Vec::new(),
+		DuplicateIDs:Vec::new(),
 		DuplicateSymbols:Vec::new(),
 		MultiRegistrant:Vec::new(),
 	};
@@ -889,7 +889,7 @@ fn Validate_Land_Root_Reports_Summary() {
 		"findings",
 		"unused",
 		"dynamicOnly",
-		"duplicateIds",
+		"duplicateIDs",
 		"duplicateSymbols",
 		"multiRegistrant",
 		"bag",

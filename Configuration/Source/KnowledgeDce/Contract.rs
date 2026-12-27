@@ -4,7 +4,7 @@
 //!
 //! - `MUST` hold the `knowledge-dce/5` machine version, the source paths the
 //!   machine reads and the generated paths it owns, as constants.
-//! - `MUST` hold the canonical certificate identity (`Domain_Id`,
+//! - `MUST` hold the canonical certificate identity (`Domain_ID`,
 //!   `Domain_Version`, `Generator`, `Regen`, `Policy`, `Output_Schema`) and
 //!   `Fingerprint_Of`, the one Deriver fingerprint over the ingest digest map
 //!   shared by `Derive::Fn` and `Derivation::KnowledgeDce::Domain`.
@@ -24,7 +24,7 @@ use std::path::{Path, PathBuf};
 pub const MachineVersion:&str = "knowledge-dce/5";
 
 /// Canonical certificate domain id (the shared Deriver domain id).
-pub const Domain_Id:&str = "Maintain.KnowledgeDce";
+pub const Domain_ID:&str = "Maintain.KnowledgeDce";
 
 /// Canonical certificate domain version (equals the machine version).
 pub const Domain_Version:&str = MachineVersion;
@@ -51,7 +51,7 @@ pub fn Fingerprint_Of(
 ) -> Hosted::Derivation::Fingerprint {
 	let mut Fp = Hosted::Derivation::Fingerprint::New();
 
-	Fp.Text(Domain_Id);
+	Fp.Text(Domain_ID);
 
 	Fp.Text(Domain_Version);
 

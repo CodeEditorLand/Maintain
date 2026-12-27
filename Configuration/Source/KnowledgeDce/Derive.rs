@@ -235,7 +235,7 @@ pub fn Fn(
 
 	let DeriverKey = Hosted::Derivation::Key::Of(&[
 		Hosted::Derivation::MachineVersion.as_bytes(),
-		super::Contract::Domain_Id.as_bytes(),
+		super::Contract::Domain_ID.as_bytes(),
 		super::Contract::Domain_Version.as_bytes(),
 		Fp.As_Bytes(),
 	]);
@@ -285,7 +285,7 @@ pub fn Fn(
 	let Canonical = Hosted::Derivation::Certificate {
 		Schema:Hosted::Certificate::Schema.to_string(),
 		Machine:Hosted::Derivation::MachineVersion.to_string(),
-		Domain:super::Contract::Domain_Id.to_string(),
+		Domain:super::Contract::Domain_ID.to_string(),
 		Generator:super::Contract::Generator.to_string(),
 		Version:super::Contract::Domain_Version.to_string(),
 		Input:DeriverKey.clone(),
@@ -321,7 +321,7 @@ pub fn Fn(
 			.iter()
 			.map(|Each| {
 				Hosted::Certificate::Invariant {
-					Id:Each.Id.clone(),
+					Id:Each.ID.clone(),
 					Ok:Each.Ok,
 					Detail:Each.Detail.clone(),
 				}

@@ -164,7 +164,7 @@ pub fn Fn(
 		);
 	}
 
-	for Duplicate in &Analysis.DuplicateIds {
+	for Duplicate in &Analysis.DuplicateIDs {
 		Warn(
 			&mut Findings,
 			"di-duplicate-service-id",
@@ -278,7 +278,7 @@ pub fn Fn(
 		}
 	}
 
-	let UniqueServiceIds:std::collections::BTreeSet<&String> =
+	let UniqueServiceIDs:std::collections::BTreeSet<&String> =
 		Graph.Services.iter().map(|Service| &Service.ID).collect();
 
 	let ExposedRegistered =
@@ -297,7 +297,7 @@ pub fn Fn(
 		facts:crate::ServiceGraph::Summary::FactsSummary {
 			services:Graph.Services.len(),
 
-			uniqueServiceIds:UniqueServiceIds.len(),
+			uniqueServiceIDs:UniqueServiceIDs.len(),
 
 			consumers:Graph.Consumers.len(),
 		},
@@ -319,7 +319,7 @@ pub fn Fn(
 				.filter(|Registration| Registration.kind == "collection.set")
 				.count(),
 
-			distinctRegistered:Graph.RegistrantsById.len(),
+			distinctRegistered:Graph.RegistrantsByID.len(),
 
 			unresolved:Graph.Unresolved.len(),
 
@@ -341,7 +341,7 @@ pub fn Fn(
 
 			dynamicOnly:Analysis.DynamicOnly.len(),
 
-			duplicateIds:Analysis.DuplicateIds.len(),
+			duplicateIDs:Analysis.DuplicateIDs.len(),
 
 			duplicateSymbols:Analysis.DuplicateSymbols.len(),
 
@@ -405,11 +405,11 @@ fn Readers(Bag:&crate::ServiceGraph::Bag::Struct, Key:&str) -> String {
 
 fn Error(
 	Findings:&mut Vec<crate::ServiceGraph::Model::Finding>,
-	Id:&str,
+	ID:&str,
 	Message:String,
 ) {
 	Findings.push(crate::ServiceGraph::Model::Finding {
-		id:Id.to_string(),
+		id:ID.to_string(),
 
 		severity:String::from("error"),
 
@@ -419,11 +419,11 @@ fn Error(
 
 fn Warn(
 	Findings:&mut Vec<crate::ServiceGraph::Model::Finding>,
-	Id:&str,
+	ID:&str,
 	Message:String,
 ) {
 	Findings.push(crate::ServiceGraph::Model::Finding {
-		id:Id.to_string(),
+		id:ID.to_string(),
 
 		severity:String::from("warning"),
 

@@ -2,8 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - `Struct`: one observed file: `ID` (serde `Id`) and `Digest`.
-//! - `MUST` keep the persisted key spelling `Id` (mechanism: `#[serde(rename =
+//! - `Struct`: one observed file: `ID` (serde `ID`) and `Digest`.
+//! - `MUST` keep the persisted key spelling `ID` (mechanism: `#[serde(rename =
 //!   "ID")]`).
 //!
 //! ## Limits
@@ -13,9 +13,9 @@
 /// One observed file.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct Struct {
-	/// The tree-relative path; the persisted receipt key keeps the `Id`
+	/// The tree-relative path; the persisted receipt key keeps the `ID`
 	/// spelling.
-	#[serde(rename = "Id")]
+	#[serde(rename = "ID")]
 	pub ID:String,
 
 	/// The SHA-256 digest of the file's bytes.

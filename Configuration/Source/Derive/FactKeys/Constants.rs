@@ -5,7 +5,7 @@
 //! - `Schema`: the canonical freshness certificate schema tag
 //!   `Land.Certificate/1`; `Output_Schema` is the derived key module's own
 //!   schema tag recorded in the certificate `Metadata`.
-//! - `Domain_Id`, `Version`, `Regen`, `Policy`: the canonical certificate
+//! - `Domain_ID`, `Version`, `Regen`, `Policy`: the canonical certificate
 //!   identity shared with `Derivation::FactKeys::Domain`.
 //! - `Generator`: the generator named in the certificate and generated banner.
 //! - `ProtocolFact`, `LanguageRouteSource`, `KeysRust`, `Certificate`: the only
@@ -21,7 +21,7 @@
 pub const Schema:&str = Hosted::Certificate::Schema;
 
 /// Derivation domain id recorded in the canonical certificate.
-pub const Domain_Id:&str = "Maintain.FactKeys";
+pub const Domain_ID:&str = "Maintain.FactKeys";
 
 /// Derivation domain version recorded in the canonical certificate.
 pub const Version:&str = "1";

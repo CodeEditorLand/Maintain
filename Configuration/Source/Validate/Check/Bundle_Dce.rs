@@ -172,7 +172,7 @@ pub fn Run(Options:&Options::Struct) -> Report::Report {
 				Err(_) => continue,
 			};
 
-			for (Index, (Id, _, Why)) in Forbidden_Markers.iter().enumerate() {
+			for (Index, (ID, _, Why)) in Forbidden_Markers.iter().enumerate() {
 				let Some(Regex) = &Regexes[Index] else {
 					continue;
 				};
@@ -183,7 +183,7 @@ pub fn Run(Options:&Options::Struct) -> Report::Report {
 					continue;
 				}
 
-				Hits.push((Count, *Id, Relative.clone(), *Why));
+				Hits.push((Count, *ID, Relative.clone(), *Why));
 			}
 		}
 	}
@@ -282,21 +282,21 @@ pub fn Run(Options:&Options::Struct) -> Report::Report {
 	}
 
 	if Hits.is_empty() {
-		let Ids = Forbidden_Markers
+		let IDs = Forbidden_Markers
 			.iter()
-			.map(|(Id, ..)| *Id)
+			.map(|(ID, ..)| *ID)
 			.collect::<Vec<&str>>()
 			.join(", ");
 
 		Report.Pass(
 			&format!(
-				"no DCE marker ({Ids}) survives in {Scanned} built asset(s)"
+				"no DCE marker ({IDs}) survives in {Scanned} built asset(s)"
 			),
 			"",
 		);
 	} else {
-		for (Count, Id, Relative, Why) in &Hits {
-			let Message = format!("{Relative}: {Count} x {Id} — {Why}");
+		for (Count, ID, Relative, Why) in &Hits {
+			let Message = format!("{Relative}: {Count} x {ID} — {Why}");
 
 			if Strict {
 				Report.Error("DCE marker survives in bundle", &Message);

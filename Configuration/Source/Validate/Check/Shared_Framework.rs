@@ -707,15 +707,15 @@ pub fn Run(Options:&Options::Struct) -> Report::Report {
 	// ---- 6. Production anti-pattern ratchets -------------------------------
 
 	let mut Counts:std::collections::BTreeMap<&str, usize> =
-		Ratchet_Rules.iter().map(|(Id, ..)| (*Id, 0usize)).collect();
+		Ratchet_Rules.iter().map(|(ID, ..)| (*ID, 0usize)).collect();
 
 	let mut Samples:std::collections::BTreeMap<&str, Vec<String>> =
-		Ratchet_Rules.iter().map(|(Id, ..)| (*Id, Vec::new())).collect();
+		Ratchet_Rules.iter().map(|(ID, ..)| (*ID, Vec::new())).collect();
 
 	let Rules:Vec<(&str, regex::Regex, &str)> = Ratchet_Rules
 		.iter()
-		.filter_map(|(Id, Pattern, Why)| {
-			regex::Regex::new(Pattern).ok().map(|Regex| (*Id, Regex, *Why))
+		.filter_map(|(ID, Pattern, Why)| {
+			regex::Regex::new(Pattern).ok().map(|Regex| (*ID, Regex, *Why))
 		})
 		.collect();
 
@@ -745,18 +745,18 @@ pub fn Run(Options:&Options::Struct) -> Report::Report {
 			Rust_Files_Scanned += 1;
 
 			for (Index, Line) in Text.lines().enumerate() {
-				for (Id, Regex, _) in &Rules {
+				for (ID, Regex, _) in &Rules {
 					let Matches = Regex.find_iter(Line).count();
 
 					if Matches == 0 {
 						continue;
 					}
 
-					if let Some(Count) = Counts.get_mut(Id) {
+					if let Some(Count) = Counts.get_mut(ID) {
 						*Count += Matches;
 					}
 
-					if let Some(Samples) = Samples.get_mut(Id) {
+					if let Some(Samples) = Samples.get_mut(ID) {
 						if Samples.len() < 5 {
 							Samples.push(format!(
 								"{}:{}",
@@ -778,10 +778,10 @@ pub fn Run(Options:&Options::Struct) -> Report::Report {
 	if Options.Update_Baseline {
 		let mut Rule_Counts = serde_json::Map::new();
 
-		for (Id, ..) in Ratchet_Rules {
+		for (ID, ..) in Ratchet_Rules {
 			Rule_Counts.insert(
-				(*Id).to_string(),
-				serde_json::json!(Counts.get(Id).copied().unwrap_or(0)),
+				(*ID).to_string(),
+				serde_json::json!(Counts.get(ID).copied().unwrap_or(0)),
 			);
 		}
 
@@ -826,14 +826,14 @@ pub fn Run(Options:&Options::Struct) -> Report::Report {
 		);
 	}
 
-	for (Id, _, Why) in Ratchet_Rules {
-		let Count = Counts.get(Id).copied().unwrap_or(0);
+	for (ID, _, Why) in Ratchet_Rules {
+		let Count = Counts.get(ID).copied().unwrap_or(0);
 
 		let Allowed:Option<f64> = match &Baseline {
 			Some(Rules) => {
 				Some(
 					Rules
-						.get(*Id)
+						.get(*ID)
 						.map(|Value| {
 							match Value {
 								serde_json::Value::Number(Number) => {
@@ -856,7 +856,7 @@ pub fn Run(Options:&Options::Struct) -> Report::Report {
 
 		let Some(Allowed) = Allowed else {
 			Report.Warn(
-				&format!("ratchet {Id}"),
+				&format!("ratchet {ID}"),
 				&format!("{Count} occurrence(s); no baseline ({Why})"),
 			);
 
@@ -864,10 +864,10 @@ pub fn Run(Options:&Options::Struct) -> Report::Report {
 		};
 
 		if Count as f64 > Allowed {
-			let Samples = Samples.get(Id).cloned().unwrap_or_default();
+			let Samples = Samples.get(ID).cloned().unwrap_or_default();
 
 			Report.Error(
-				&format!("ratchet {Id} regressed"),
+				&format!("ratchet {ID} regressed"),
 				&format!(
 					"{Count} occurrence(s) > baseline {Allowed} (+{}); {Why}; samples: {}",
 					Count as f64 - Allowed,
@@ -876,13 +876,13 @@ pub fn Run(Options:&Options::Struct) -> Report::Report {
 			);
 		} else if (Count as f64) < Allowed {
 			Report.Info(
-				&format!("ratchet {Id}"),
+				&format!("ratchet {ID}"),
 				&format!(
 					"debt reduced: {Count} < baseline {Allowed}; run --UpdateBaseline to lock it in"
 				),
 			);
 		} else {
-			Report.Pass(&format!("ratchet {Id} unchanged ({Count})"), "");
+			Report.Pass(&format!("ratchet {ID} unchanged ({Count})"), "");
 		}
 	}
 

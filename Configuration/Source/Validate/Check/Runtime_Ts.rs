@@ -401,7 +401,7 @@ pub fn Run(Options:&Options::Struct) -> Report::Report {
 					let Is_Wrapper = Relative.ends_with("/Library/Script.rs");
 
 					Runtime_Findings.push((
-						Hit.Id,
+						Hit.ID,
 						Relative.clone(),
 						Is_Debug_Host,
 						Is_Wrapper,
@@ -426,10 +426,10 @@ pub fn Run(Options:&Options::Struct) -> Report::Report {
 			"",
 		);
 	} else {
-		for (Id, Relative, Is_Debug_Host, Is_Wrapper, _, Line) in
+		for (ID, Relative, Is_Debug_Host, Is_Wrapper, _, Line) in
 			&Runtime_Findings
 		{
-			let Where = format!("{Relative}:{Line} ({Id})");
+			let Where = format!("{Relative}:{Line} ({ID})");
 
 			if *Is_Debug_Host {
 				Report.Warn(
@@ -515,7 +515,7 @@ pub fn Run(Options:&Options::Struct) -> Report::Report {
 						Client_Violations.push(format!(
 							"{Relative}:{} {}",
 							Line_At(&Parse_Text, Hit.Index),
-							Hit.Id
+							Hit.ID
 						));
 					}
 				},

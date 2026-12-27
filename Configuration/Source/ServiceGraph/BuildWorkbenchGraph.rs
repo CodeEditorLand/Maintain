@@ -210,13 +210,13 @@ pub fn Fn(
 		}
 	}
 
-	let mut RegistrantsById:std::collections::BTreeMap<
+	let mut RegistrantsByID:std::collections::BTreeMap<
 		String,
 		Vec<crate::ServiceGraph::Model::Registration>,
 	> = std::collections::BTreeMap::new();
 
 	for Registration in &Registrations {
-		RegistrantsById
+		RegistrantsByID
 			.entry(Registration.service.clone())
 			.or_default()
 			.push(Registration.clone());
@@ -241,7 +241,7 @@ pub fn Fn(
 
 		Registrations,
 
-		RegistrantsById,
+		RegistrantsByID,
 
 		Unresolved,
 

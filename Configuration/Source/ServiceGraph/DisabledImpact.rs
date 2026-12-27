@@ -45,7 +45,7 @@ pub fn Fn(
 
 	for (Service, DisabledRegistrants) in Affected {
 		let AllRegistrants = Graph
-			.RegistrantsById
+			.RegistrantsByID
 			.get(&Service)
 			.map(|Each| Each.as_slice())
 			.unwrap_or(&[]);

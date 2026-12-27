@@ -90,7 +90,7 @@ pub(crate) fn Fn(Store:&Path, Rest:&str) -> Result<(), String> {
 	Rails.extend(Matching_Routes);
 
 	println!(
-		"proposed feature: Id={} Element={} Capability={} \
+		"proposed feature: ID={} Element={} Capability={} \
 		 Reducer=Rail::Reduce Macro={}/Macro Checks=Rails_Current Rails={}",
 		Each.Name,
 		Element,

@@ -3,7 +3,7 @@
 //! ## Contract
 //!
 //! - `Struct`: `Unused` zero-dependent services, `DynamicOnly` consumed
-//!   services with no static registrant, `DuplicateIds`, `DuplicateSymbols` and
+//!   services with no static registrant, `DuplicateIDs`, `DuplicateSymbols` and
 //!   `MultiRegistrant` groups.
 //!
 //! ## Limits
@@ -17,7 +17,7 @@ pub struct Struct {
 
 	pub DynamicOnly:Vec<crate::ServiceGraph::Model::DynamicOnlyService>,
 
-	pub DuplicateIds:Vec<crate::ServiceGraph::Model::Duplicate>,
+	pub DuplicateIDs:Vec<crate::ServiceGraph::Model::Duplicate>,
 
 	pub DuplicateSymbols:Vec<crate::ServiceGraph::Model::Duplicate>,
 

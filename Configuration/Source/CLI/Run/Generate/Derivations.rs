@@ -5,7 +5,7 @@
 //! - `Fn(Operation) -> Type<()>`: the `Derivations` verb over
 //!   `Derivation::Catalog` and the process-wide `Catalog::Shared_Machine()`
 //!   (facts prelude included):
-//!   - `List` (default): print `Id`, `Version` and `Description` for every
+//!   - `List` (default): print `ID`, `Version` and `Description` for every
 //!     registered domain; writes nothing;
 //!   - `Emit [--Only <id,...>]`: ensure facts with `Facts::Ensure::Auto`, then
 //!     `Catalog::Emit_One` per selected domain so every artifact is written
@@ -18,7 +18,7 @@
 //!   - Opt-in session: with the `Reactor` Cargo feature and
 //!     `LAND_REACTOR_DERIVATIONS` truthy, `Emit` and `Check` route each
 //!     selected id through one `Derivation::Session` handle (single-owner
-//!     `Operations` with single-flight per `(Kind, Id, Root)`, bounded
+//!     `Operations` with single-flight per `(Kind, ID, Root)`, bounded
 //!     in-flight permits, timeout, cancellation and a bounded outcome ledger)
 //!     instead of the synchronous `Catalog::{Emit_One,Check_One}` loop. The
 //!     printed lines, change counts and refusal messages are unchanged; the
@@ -76,16 +76,16 @@ fn Select(Only:&[String]) -> Result<Vec<&'static str>, String> {
 
 	let mut Wanted:Vec<&str> = Vec::new();
 
-	for Id in Only {
-		if crate::Derivation::Catalog::Find(Id).is_none() {
+	for ID in Only {
+		if crate::Derivation::Catalog::Find(ID).is_none() {
 			return Err(format!(
-				"unknown derivation id `{Id}`; registered: {}",
+				"unknown derivation id `{ID}`; registered: {}",
 				crate::Derivation::Catalog::Ids().join(", ")
 			));
 		}
 
-		if !Wanted.contains(&Id.as_str()) {
-			Wanted.push(Id.as_str());
+		if !Wanted.contains(&ID.as_str()) {
+			Wanted.push(ID.as_str());
 		}
 	}
 
@@ -129,13 +129,13 @@ pub fn Fn(Operation:Option<Verb::Enum>) -> Type<()> {
 
 			let mut Failures:Vec<String> = Vec::new();
 
-			for Id in Selected {
+			for ID in Selected {
 				let Result = crate::Derivation::Catalog::Emit_One(
-					Id, Machine, &LandRoot,
+					ID, Machine, &LandRoot,
 				)
 				.unwrap_or_else(|| {
 					Err(Hosted::Derivation::Error::Fn(
-						Id,
+						ID,
 						"registered domain disappeared from the catalog",
 					))
 				});
@@ -146,11 +146,11 @@ pub fn Fn(Operation:Option<Verb::Enum>) -> Type<()> {
 							Emitted.iter().filter(|Each| Each.Changed).count();
 
 						match Emitted.is_empty() {
-							true => println!("{Id}: no artifacts"),
+							true => println!("{ID}: no artifacts"),
 
 							false => {
 								println!(
-									"{Id}: {Changed} of {} artifact(s) changed",
+									"{ID}: {Changed} of {} artifact(s) changed",
 									Emitted.len()
 								)
 							},
@@ -158,9 +158,9 @@ pub fn Fn(Operation:Option<Verb::Enum>) -> Type<()> {
 					},
 
 					Err(Why) => {
-						println!("{Id}: failed: {Why}");
+						println!("{ID}: failed: {Why}");
 
-						Failures.push(format!("{Id}: {Why}"));
+						Failures.push(format!("{ID}: {Why}"));
 					},
 				}
 			}
@@ -195,34 +195,34 @@ pub fn Fn(Operation:Option<Verb::Enum>) -> Type<()> {
 
 			let mut Stale:Vec<String> = Vec::new();
 
-			for Id in Selected {
+			for ID in Selected {
 				let Result = crate::Derivation::Catalog::Check_One(
-					Id, Machine, &LandRoot,
+					ID, Machine, &LandRoot,
 				)
 				.unwrap_or_else(|| {
 					Err(Hosted::Derivation::Error::Fn(
-						Id,
+						ID,
 						"registered domain disappeared from the catalog",
 					))
 				});
 
 				match Result {
 					Ok(Problems) if Problems.is_empty() => {
-						println!("{Id}: current");
+						println!("{ID}: current");
 					},
 
 					Ok(Problems) => {
 						for Problem in Problems {
-							println!("{Id}: {Problem}");
+							println!("{ID}: {Problem}");
 
-							Stale.push(format!("{Id}: {Problem}"));
+							Stale.push(format!("{ID}: {Problem}"));
 						}
 					},
 
 					Err(Why) => {
-						println!("{Id}: failed: {Why}");
+						println!("{ID}: failed: {Why}");
 
-						Stale.push(format!("{Id}: {Why}"));
+						Stale.push(format!("{ID}: {Why}"));
 					},
 				}
 			}
@@ -274,18 +274,18 @@ fn Emit_Proactor(
 
 		let mut Failures:Vec<String> = Vec::new();
 
-		for Id in Selected {
-			match Handle.Emit(*Id, LandRoot).await {
+		for ID in Selected {
+			match Handle.Emit(*ID, LandRoot).await {
 				Ok(Emitted) => {
 					let Changed =
 						Emitted.iter().filter(|Each| Each.Changed).count();
 
 					match Emitted.is_empty() {
-						true => println!("{Id}: no artifacts"),
+						true => println!("{ID}: no artifacts"),
 
 						false => {
 							println!(
-								"{Id}: {Changed} of {} artifact(s) changed",
+								"{ID}: {Changed} of {} artifact(s) changed",
 								Emitted.len()
 							)
 						},
@@ -293,9 +293,9 @@ fn Emit_Proactor(
 				},
 
 				Err(Why) => {
-					println!("{Id}: failed: {Why}");
+					println!("{ID}: failed: {Why}");
 
-					Failures.push(format!("{Id}: {Why}"));
+					Failures.push(format!("{ID}: {Why}"));
 				},
 			}
 		}
@@ -345,24 +345,24 @@ fn Check_Proactor(
 
 		let mut Stale:Vec<String> = Vec::new();
 
-		for Id in Selected {
-			match Handle.Check(*Id, LandRoot).await {
+		for ID in Selected {
+			match Handle.Check(*ID, LandRoot).await {
 				Ok(Problems) if Problems.is_empty() => {
-					println!("{Id}: current");
+					println!("{ID}: current");
 				},
 
 				Ok(Problems) => {
 					for Problem in Problems {
-						println!("{Id}: {Problem}");
+						println!("{ID}: {Problem}");
 
-						Stale.push(format!("{Id}: {Problem}"));
+						Stale.push(format!("{ID}: {Problem}"));
 					}
 				},
 
 				Err(Why) => {
-					println!("{Id}: failed: {Why}");
+					println!("{ID}: failed: {Why}");
 
-					Stale.push(format!("{Id}: {Why}"));
+					Stale.push(format!("{ID}: {Why}"));
 				},
 			}
 		}

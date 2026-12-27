@@ -6,7 +6,7 @@
 //!   isolated `Machine::New()` resolves catalog rows by id, returns the typed
 //!   `Certificate` for `Derive` and the stale-artifact list for `Check` without
 //!   touching the shared machine's facts prelude.
-//! - `Session_Unknown_Id_Is_A_Typed_Domain_Error`: an unregistered id settles
+//! - `Session_Unknown_ID_Is_A_Typed_Domain_Error`: an unregistered id settles
 //!   `Failed` with a `Hosted::Derivation::Error` naming `Derivation.Session`
 //!   and the unknown id; the ledger records the refusal.
 //! - `Session_Zero_Timeout_Settles_TimedOut`: a zero deadline never polls the
@@ -102,7 +102,7 @@ async fn Session_Derive_And_Check_Through_Owned_Machine() {
 }
 
 #[tokio::test]
-async fn Session_Unknown_Id_Is_A_Typed_Domain_Error() {
+async fn Session_Unknown_ID_Is_A_Typed_Domain_Error() {
 	let Handle =
 		Start_With(Options::default(), Arc::new(Machine::New()), |_| {});
 

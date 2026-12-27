@@ -13,7 +13,7 @@
 #[derive(Debug, Deserialize)]
 pub struct Struct {
 	/// The fact's own key, pinned to the producer's `ID` spelling.
-	#[serde(rename = "Id")]
+	#[serde(rename = "ID")]
 	pub ID:String,
 
 	/// The symbol the service is exposed as; empty when absent.

@@ -14,7 +14,7 @@
 pub struct FactsSummary {
 	pub services:usize,
 
-	pub uniqueServiceIds:usize,
+	pub uniqueServiceIDs:usize,
 
 	pub consumers:usize,
 }
@@ -48,7 +48,7 @@ pub struct WorkbenchSummary {
 
 	pub dynamicOnly:usize,
 
-	pub duplicateIds:usize,
+	pub duplicateIDs:usize,
 
 	pub duplicateSymbols:usize,
 

@@ -28,7 +28,7 @@ pub struct Struct {
 	pub Family:String,
 
 	/// The handler id (`Reverse.ts#<Key>`).
-	#[serde(rename = "HandlerId")]
+	#[serde(rename = "HandlerID")]
 	pub HandlerID:String,
 
 	/// The sender or policy source.

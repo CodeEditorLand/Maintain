@@ -31,7 +31,7 @@ pub fn Fn(
 				side:Service.Side.clone(),
 
 				registrations:Graph
-					.RegistrantsById
+					.RegistrantsByID
 					.get(&Service.ID)
 					.map(|Rows| {
 						Rows.iter()
@@ -56,7 +56,7 @@ pub fn Fn(
 		.iter()
 		.filter(|Service| {
 			Service.Dependents > 0
-				&& !Graph.RegistrantsById.contains_key(&Service.ID)
+				&& !Graph.RegistrantsByID.contains_key(&Service.ID)
 		})
 		.map(|Service| {
 			crate::ServiceGraph::Model::DynamicOnlyService {
@@ -73,7 +73,7 @@ pub fn Fn(
 		})
 		.collect();
 
-	let DuplicateIds = GroupBy(&Graph.Services, |Service| Service.ID.clone());
+	let DuplicateIDs = GroupBy(&Graph.Services, |Service| Service.ID.clone());
 
 	let DuplicateSymbols =
 		GroupBy(&Graph.Services, |Service| Service.Symbol.clone());
@@ -89,7 +89,7 @@ pub fn Fn(
 			continue;
 		}
 
-		let Some(Rows) = Graph.RegistrantsById.get(&Registration.service)
+		let Some(Rows) = Graph.RegistrantsByID.get(&Registration.service)
 		else {
 			continue;
 		};
@@ -111,7 +111,7 @@ pub fn Fn(
 
 		DynamicOnly,
 
-		DuplicateIds,
+		DuplicateIDs,
 
 		DuplicateSymbols,
 

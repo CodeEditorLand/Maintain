@@ -62,7 +62,7 @@ fn Branch_Counts<'a>(
 
 	for Decision in Branches {
 		for Branch in &Decision.DeadBranches {
-			*Out.entry(Branch.Id.clone()).or_insert(0) += 1;
+			*Out.entry(Branch.ID.clone()).or_insert(0) += 1;
 		}
 	}
 

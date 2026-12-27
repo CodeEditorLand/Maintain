@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Commands_Render_Emits_Every_Fact_Id_And_Skips_Empty`: the
+//! - `Commands_Render_Emits_Every_Fact_ID_And_Skips_Empty`: the
 //!   `Mountain::Fact::Commands` renderer emits every command id from the fact
 //!   rows (deduplicated by id + side), counts them and never emits a row with
 //!   an empty id.
@@ -103,7 +103,7 @@ fn Fixture(Root:&PathBuf, Rows:&[serde_json::Value]) {
 }
 
 #[test]
-fn Commands_Render_Emits_Every_Fact_Id_And_Skips_Empty() {
+fn Commands_Render_Emits_Every_Fact_ID_And_Skips_Empty() {
 	let Root = Temp("commands");
 
 	let Fact = Root.join("commands.json");

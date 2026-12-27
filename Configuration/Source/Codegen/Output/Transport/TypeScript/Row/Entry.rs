@@ -41,7 +41,7 @@ pub fn Fn(Row:&Entry) -> Syntactic::TypeScript::Model::Value::Enum {
 
 	if let Some(ChannelID) = &Row.ChannelID {
 		Members.push((
-			String::from("ChannelId"),
+			String::from("ChannelID"),
 			Value::String(ChannelID.AsStr().to_string()),
 		));
 	}

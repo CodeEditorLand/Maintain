@@ -4,7 +4,7 @@
 //!
 //! - `JSON::Fn(Validation, Disabled, Sides) -> serde_json::Value`: the
 //!   CheckServiceGraph-shaped report with keys `ok`, `summary`, `findings`,
-//!   `unused`, `dynamicOnly`, `duplicateIds`, `duplicateSymbols`,
+//!   `unused`, `dynamicOnly`, `duplicateIDs`, `duplicateSymbols`,
 //!   `multiRegistrant`, `bag`, `tauri`, `disabledImpact` and `profile`.
 //!   `profile` is `null` when `Sides` is empty; `disabledImpact` is computed
 //!   from `Disabled`.
@@ -71,7 +71,7 @@ pub mod JSON {
 			"findings":Validation.Findings,
 			"unused":Validation.Analysis.Unused,
 			"dynamicOnly":Validation.Analysis.DynamicOnly,
-			"duplicateIds":Validation.Analysis.DuplicateIds,
+			"duplicateIDs":Validation.Analysis.DuplicateIDs,
 			"duplicateSymbols":Validation.Analysis.DuplicateSymbols,
 			"multiRegistrant":Validation.Analysis.MultiRegistrant,
 			"bag":{

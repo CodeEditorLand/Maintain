@@ -201,7 +201,7 @@ pub struct Env_Access {
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Runtime_Ts_Hit {
 	/// Pattern id, spelled like the JavaScript validator's ids.
-	pub Id:String,
+	pub ID:String,
 	/// Byte offset in the parsed text.
 	pub Index:usize,
 }
@@ -1857,7 +1857,7 @@ impl<'a> Visit<'a> for Runtime_Ts_Visitor {
 	fn visit_import_declaration(&mut self, It:&ImportDeclaration<'a>) {
 		let Source = It.source.value.as_str().unwrap_or("");
 
-		let Id = match Source {
+		let ID = match Source {
 			"typescript" => Some("typescript import"),
 
 			"@babel/parser" => Some("@babel/parser import"),
@@ -1867,9 +1867,9 @@ impl<'a> Visit<'a> for Runtime_Ts_Visitor {
 			_ => None,
 		};
 
-		if let Some(Id) = Id {
+		if let Some(ID) = ID {
 			self.Hits.push(Runtime_Ts_Hit {
-				Id:Id.to_string(),
+				ID:ID.to_string(),
 				Index:It.span.start as usize,
 			});
 		}
@@ -1881,7 +1881,7 @@ impl<'a> Visit<'a> for Runtime_Ts_Visitor {
 		if let Expression::StringLiteral(Text) = &It.source {
 			if Text.value.as_str() == Some("typescript") {
 				self.Hits.push(Runtime_Ts_Hit {
-					Id:String::from("typescript dynamic import"),
+					ID:String::from("typescript dynamic import"),
 					Index:It.span.start as usize,
 				});
 			}
@@ -1899,7 +1899,7 @@ impl<'a> Visit<'a> for Runtime_Ts_Visitor {
 			_ => None,
 		};
 
-		let Id:Option<&str> = match &It.callee {
+		let ID:Option<&str> = match &It.callee {
 			Expression::Identifier(Ident) => {
 				match Ident.name.as_str() {
 					"require"
@@ -1947,9 +1947,9 @@ impl<'a> Visit<'a> for Runtime_Ts_Visitor {
 			_ => None,
 		};
 
-		if let Some(Id) = Id {
+		if let Some(ID) = ID {
 			self.Hits.push(Runtime_Ts_Hit {
-				Id:Id.to_string(),
+				ID:ID.to_string(),
 				Index:It.span.start as usize,
 			});
 		}
@@ -2611,7 +2611,7 @@ pub fn Extract_Sky_Baked_Flags(Source:&str) -> Result<Sky_Baked_Flags, String> {
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Runtime_Rust_Hit {
 	/// Pattern id, spelled like the JavaScript validator's ids.
-	pub Id:String,
+	pub ID:String,
 	/// 1-based line number from the syn/proc-macro2 span.
 	pub Line:usize,
 }
@@ -2644,7 +2644,7 @@ impl<'ast> syn::visit::Visit<'ast> for Runtime_Rust_Visitor {
 				&& Segments[1] == "Bind"
 			{
 				self.Hits.push(Runtime_Rust_Hit {
-					Id:String::from("Script::Bind call"),
+					ID:String::from("Script::Bind call"),
 					Line:Node.func.span().start().line,
 				});
 			}
@@ -2659,7 +2659,7 @@ impl<'ast> syn::visit::Visit<'ast> for Runtime_Rust_Visitor {
 
 			if Is_Parser_Crate_Name(&Name) {
 				self.Hits.push(Runtime_Rust_Hit {
-					Id:String::from("Syntactic/Style/Eliminate/oxc/tsrs call"),
+					ID:String::from("Syntactic/Style/Eliminate/oxc/tsrs call"),
 					Line:Node.span().start().line,
 				});
 			}
@@ -2669,7 +2669,7 @@ impl<'ast> syn::visit::Visit<'ast> for Runtime_Rust_Visitor {
 				&& Node.segments[1].ident == "Transpile"
 			{
 				self.Hits.push(Runtime_Rust_Hit {
-					Id:String::from("Rest::Transpile call"),
+					ID:String::from("Rest::Transpile call"),
 					Line:Node.span().start().line,
 				});
 			}
@@ -2685,7 +2685,7 @@ impl<'ast> syn::visit::Visit<'ast> for Runtime_Rust_Visitor {
 
 				if Is_Parser_Crate_Name(&Name) {
 					self.Hits.push(Runtime_Rust_Hit {
-						Id:String::from(
+						ID:String::from(
 							"Syntactic/Style/Eliminate/oxc/tsrs call",
 						),
 						Line:Path.ident.span().start().line,
@@ -2696,7 +2696,7 @@ impl<'ast> syn::visit::Visit<'ast> for Runtime_Rust_Visitor {
 					if let syn::UseTree::Path(Inner) = &*Path.tree {
 						if Inner.ident == "Transpile" {
 							self.Hits.push(Runtime_Rust_Hit {
-								Id:String::from("Rest::Transpile call"),
+								ID:String::from("Rest::Transpile call"),
 								Line:Inner.ident.span().start().line,
 							});
 						}
@@ -2732,7 +2732,7 @@ pub fn Extract_Runtime_Rust_Hits(
 	let mut Hits = Visitor.Hits;
 
 	Hits.sort_by_key(|Each| {
-		let Priority = match Each.Id.as_str() {
+		let Priority = match Each.ID.as_str() {
 			"Syntactic/Style/Eliminate/oxc/tsrs call" => 0,
 
 			"Script::Bind call" => 1,

@@ -32,7 +32,7 @@ pub(crate) fn Fn(
 	}
 
 	for (Key, Expected) in [
-		("buildId", Plan.BuildID.as_str()),
+		("buildID", Plan.BuildID.as_str()),
 		("variant", Plan.Variant.as_str()),
 		("mode", Plan.Mode.as_str()),
 	] {

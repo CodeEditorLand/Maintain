@@ -443,7 +443,7 @@ fn machine_is_deterministic_complete_and_internally_consistent() {
 		.as_array()
 		.expect("branches")
 		.iter()
-		.filter_map(|Each| Each["Id"].as_str())
+		.filter_map(|Each| Each["ID"].as_str())
 		.collect();
 
 	assert!(Node_First_Branches.contains(&"ipc:mountain-first-unreachable"));
@@ -458,7 +458,7 @@ fn machine_is_deterministic_complete_and_internally_consistent() {
 		.as_array()
 		.expect("branches")
 		.iter()
-		.filter_map(|Each| Each["Id"].as_str())
+		.filter_map(|Each| Each["ID"].as_str())
 		.collect();
 
 	assert!(!Shim_Branches.contains(&"shim:disabled"));
@@ -518,7 +518,7 @@ fn stage_keys_change_when_a_decision_changes() {
 
 	let Projection = Invariants
 		.iter()
-		.find(|Each| Each.Id == "route-projection")
+		.find(|Each| Each.ID == "route-projection")
 		.expect("route-projection invariant");
 
 	assert!(!Projection.Ok);

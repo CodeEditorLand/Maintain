@@ -101,7 +101,7 @@ pub fn Fn(
 			match Service {
 				Some(Service) => {
 					let Registered =
-						Graph.RegistrantsById.contains_key(&Service.ID);
+						Graph.RegistrantsByID.contains_key(&Service.ID);
 
 					crate::ServiceGraph::Model::Exposed {
 						symbol:Symbol,

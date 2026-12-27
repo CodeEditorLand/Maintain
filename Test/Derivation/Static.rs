@@ -127,7 +127,7 @@ fn Collect_Consts(
 
 /// Resolve one `const ID` expression to its string value: a literal, a
 /// same-file constant, or `Module::NAME` declared in `Module.rs`.
-fn Resolve_Id(
+fn Resolve_ID(
 	Expr:&syn::Expr,
 	Same_File:&BTreeMap<(String, String), String>,
 	All:&BTreeMap<(String, String), String>,
@@ -137,7 +137,7 @@ fn Resolve_Id(
 			Some(Value.value())
 		},
 
-		syn::Expr::Group(Group) => Resolve_Id(&Group.expr, Same_File, All),
+		syn::Expr::Group(Group) => Resolve_ID(&Group.expr, Same_File, All),
 
 		syn::Expr::Path(Path) => {
 			let Segments:Vec<String> = Path
@@ -249,7 +249,7 @@ fn Every_Maintain_Domain_Is_Registered() {
 				continue;
 			}
 
-			let Has_Id = Impl.items.iter().any(
+			let Has_ID = Impl.items.iter().any(
 				|Each| matches!(Each, syn::ImplItem::Const(Const) if Const.ident == "ID"),
 			);
 
@@ -261,11 +261,11 @@ fn Every_Maintain_Domain_Is_Registered() {
 				matches!(Each, syn::ImplItem::Fn(Fn) if Fn.sig.ident == "Fingerprint")
 			});
 
-			if !(Has_Id && Has_Version && Has_Fingerprint) {
+			if !(Has_ID && Has_Version && Has_Fingerprint) {
 				continue;
 			}
 
-			let Mut_Id = Impl.items.iter().find_map(|Each| {
+			let Mut_ID = Impl.items.iter().find_map(|Each| {
 				match Each {
 					syn::ImplItem::Const(Const) if Const.ident == "ID" => {
 						Some(&*Const.expr)
@@ -277,10 +277,10 @@ fn Every_Maintain_Domain_Is_Registered() {
 
 			let Where = Relative(&Source, File);
 
-			match Mut_Id
-				.and_then(|Expr| Resolve_Id(Expr, &Same_File, &All_Consts))
+			match Mut_ID
+				.and_then(|Expr| Resolve_ID(Expr, &Same_File, &All_Consts))
 			{
-				Some(Id) => Found.push((Id, Where)),
+				Some(ID) => Found.push((ID, Where)),
 
 				None => Unresolved.push(Where),
 			}
@@ -307,8 +307,8 @@ fn Every_Maintain_Domain_Is_Registered() {
 
 	let Missing:Vec<String> = Found
 		.iter()
-		.filter(|(Id, _)| !Registered.contains(Id))
-		.map(|(Id, Where)| format!("{Id}  ({Where})"))
+		.filter(|(ID, _)| !Registered.contains(ID))
+		.map(|(ID, Where)| format!("{ID}  ({Where})"))
 		.collect();
 
 	assert!(

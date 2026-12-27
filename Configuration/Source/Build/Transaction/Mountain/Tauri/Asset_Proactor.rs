@@ -818,7 +818,7 @@ impl Flight {
 
 /// One admitted materialization job owned by the session.
 struct Job {
-	Id:u64,
+	ID:u64,
 
 	Generation:u64,
 
@@ -1046,7 +1046,7 @@ impl Owner {
 			.values()
 			.map(|Job| {
 				Job_View {
-					Job:Job.Id,
+					Job:Job.ID,
 
 					Base:Job.Base.clone(),
 
@@ -1167,12 +1167,12 @@ impl Owner {
 	}
 
 	/// Remove one live job, reply to its waiters and record its outcome.
-	fn Finalize_Job(&mut self, Job_Id:u64, out:&mut Outbox<Event>) {
-		let Some(Job) = self.Jobs.remove(&Job_Id) else {
+	fn Finalize_Job(&mut self, Job_ID:u64, out:&mut Outbox<Event>) {
+		let Some(Job) = self.Jobs.remove(&Job_ID) else {
 			return;
 		};
 
-		self.Job_Order.retain(|Each| *Each != Job_Id);
+		self.Job_Order.retain(|Each| *Each != Job_ID);
 
 		let Job_Report = Report_Of(&Job);
 
@@ -1217,7 +1217,7 @@ impl Owner {
 		};
 
 		self.Record_Job(Job_Record {
-			Job:Job.Id,
+			Job:Job.ID,
 
 			Base:Job.Base.clone(),
 
@@ -1241,7 +1241,7 @@ impl Owner {
 		});
 
 		out.push(Event::Settled {
-			Job:Job.Id,
+			Job:Job.ID,
 
 			Base:Job.Base.clone(),
 
@@ -1271,12 +1271,12 @@ impl Owner {
 	/// still in flight. The first failure recorded wins.
 	fn Abort_Job(
 		&mut self,
-		Job_Id:u64,
+		Job_ID:u64,
 		Kind:Record_Kind,
 		Message:String,
 		out:&mut Outbox<Event>,
 	) {
-		let (Pending, Remaining) = match self.Jobs.get_mut(&Job_Id) {
+		let (Pending, Remaining) = match self.Jobs.get_mut(&Job_ID) {
 			Some(Job) => {
 				if Job.First_Failure.is_none() {
 					Job.First_Failure = Some((Kind, Message));
@@ -1296,18 +1296,18 @@ impl Owner {
 
 		self.Counters.Files_Abandoned += Pending as u64;
 
-		self.Job_Order.retain(|Each| *Each != Job_Id);
+		self.Job_Order.retain(|Each| *Each != Job_ID);
 
 		if Remaining == 0 {
-			self.Finalize_Job(Job_Id, out);
+			self.Finalize_Job(Job_ID, out);
 		}
 	}
 
 	/// Move a job whose files all settled on to the embed stage or to
 	/// settlement.
-	fn Finish_Files(&mut self, Job_Id:u64, out:&mut Outbox<Event>) {
+	fn Finish_Files(&mut self, Job_ID:u64, out:&mut Outbox<Event>) {
 		let (Job_Mode, Has_Failure, In_Flight, Pending) =
-			match self.Jobs.get(&Job_Id) {
+			match self.Jobs.get(&Job_ID) {
 				Some(Job) => {
 					(
 						Job.Mode,
@@ -1325,19 +1325,19 @@ impl Owner {
 		}
 
 		if Has_Failure {
-			self.Finalize_Job(Job_Id, out);
+			self.Finalize_Job(Job_ID, out);
 
 			return;
 		}
 
 		if Job_Mode == Mode::Materialize {
-			if let Some(Job) = self.Jobs.get_mut(&Job_Id) {
+			if let Some(Job) = self.Jobs.get_mut(&Job_ID) {
 				if !Job.Stage_Submitted {
 					Job.Phase = Phase::Embedding;
 				}
 			}
 		} else {
-			self.Finalize_Job(Job_Id, out);
+			self.Finalize_Job(Job_ID, out);
 		}
 	}
 
@@ -1358,11 +1358,11 @@ impl Owner {
 				break;
 			}
 
-			let Some(Job_Id) = self.Job_Order.pop_front() else {
+			let Some(Job_ID) = self.Job_Order.pop_front() else {
 				break;
 			};
 
-			let Next = match self.Jobs.get_mut(&Job_Id) {
+			let Next = match self.Jobs.get_mut(&Job_ID) {
 				Some(Job) => {
 					if Job.First_Failure.is_some()
 						|| Job.Phase != Phase::Copying
@@ -1382,18 +1382,18 @@ impl Owner {
 				continue;
 			};
 
-			if self.Jobs.get(&Job_Id).is_some_and(|Job| !Job.Pending.is_empty())
+			if self.Jobs.get(&Job_ID).is_some_and(|Job| !Job.Pending.is_empty())
 			{
-				self.Job_Order.push_back(Job_Id);
+				self.Job_Order.push_back(Job_ID);
 			}
 
 			let Some(Operations) = self.Operations.clone() else {
-				if let Some(Job) = self.Jobs.get_mut(&Job_Id) {
+				if let Some(Job) = self.Jobs.get_mut(&Job_ID) {
 					Job.Pending.push_front((Index, File));
 				}
 
 				self.Abort_Job(
-					Job_Id,
+					Job_ID,
 					Record_Kind::Failed,
 					String::from("asset proactor is shut down"),
 					out,
@@ -1479,7 +1479,7 @@ impl Owner {
 						Op,
 						Flight {
 							Kind:Flight_Kind::Job_File {
-								Job:Job_Id,
+								Job:Job_ID,
 								Index,
 								Destination:Destination.clone(),
 								Source:Source.clone(),
@@ -1494,7 +1494,7 @@ impl Owner {
 
 					self.Counters.Files_Submitted += 1;
 
-					if let Some(Job) = self.Jobs.get_mut(&Job_Id) {
+					if let Some(Job) = self.Jobs.get_mut(&Job_ID) {
 						Job.In_Flight_Files += 1;
 					}
 
@@ -1502,14 +1502,14 @@ impl Owner {
 				},
 
 				Err(_) => {
-					if let Some(Job) = self.Jobs.get_mut(&Job_Id) {
+					if let Some(Job) = self.Jobs.get_mut(&Job_ID) {
 						Job.Pending.push_front((Index, File));
 					}
 
 					self.Counters.Rejected += 1;
 
 					self.Abort_Job(
-						Job_Id,
+						Job_ID,
 						Record_Kind::Failed,
 						String::from("asset proactor is at capacity"),
 						out,
@@ -1540,7 +1540,7 @@ impl Owner {
 
 			let mut Next:Option<(u64, PathBuf, u64)> = None;
 
-			for (Job_Id, Job) in &self.Jobs {
+			for (Job_ID, Job) in &self.Jobs {
 				if Job.Phase != Phase::Embedding
 					|| Job.Stage_Submitted
 					|| Job.First_Failure.is_some()
@@ -1549,18 +1549,18 @@ impl Owner {
 					continue;
 				}
 
-				if Next.as_ref().map_or(true, |(Id, ..)| *Job_Id < *Id) {
-					Next = Some((*Job_Id, Job.Base.clone(), Job.Generation));
+				if Next.as_ref().map_or(true, |(ID, ..)| *Job_ID < *ID) {
+					Next = Some((*Job_ID, Job.Base.clone(), Job.Generation));
 				}
 			}
 
-			let Some((Job_Id, Base, Generation)) = Next else {
+			let Some((Job_ID, Base, Generation)) = Next else {
 				break;
 			};
 
 			let Some(Operations) = self.Operations.clone() else {
 				self.Abort_Job(
-					Job_Id,
+					Job_ID,
 					Record_Kind::Failed,
 					String::from("asset proactor is shut down"),
 					out,
@@ -1592,7 +1592,7 @@ impl Owner {
 					self.Flights.insert(
 						Op,
 						Flight {
-							Kind:Flight_Kind::Job_Embed { Job:Job_Id },
+							Kind:Flight_Kind::Job_Embed { Job:Job_ID },
 
 							Generation,
 
@@ -1600,14 +1600,14 @@ impl Owner {
 						},
 					);
 
-					if let Some(Job) = self.Jobs.get_mut(&Job_Id) {
+					if let Some(Job) = self.Jobs.get_mut(&Job_ID) {
 						Job.Stage_Submitted = true;
 					}
 
 					self.Counters.Stages_Submitted += 1;
 
 					out.push(Event::Stage_Started {
-						Job:Job_Id,
+						Job:Job_ID,
 
 						Op,
 
@@ -1621,7 +1621,7 @@ impl Owner {
 					self.Counters.Rejected += 1;
 
 					self.Abort_Job(
-						Job_Id,
+						Job_ID,
 						Record_Kind::Failed,
 						String::from("asset proactor is at capacity"),
 						out,
@@ -1777,11 +1777,11 @@ impl Owner {
 				&& !Each.Cancelling
 				&& Each.First_Failure.is_none()
 		}) {
-			let Job_Id = Job.Id;
+			let Job_ID = Job.ID;
 
 			self.Counters.Coalesced += 1;
 
-			out.push(Event::Coalesced { Job:Job_Id, Base:Base.clone(), Mode });
+			out.push(Event::Coalesced { Job:Job_ID, Base:Base.clone(), Mode });
 
 			match Reply {
 				Start_Reply::Wait(Tx) => {
@@ -1789,7 +1789,7 @@ impl Owner {
 				},
 
 				Start_Reply::Detached(Tx) => {
-					let _ = Tx.send(Ok(Job_Id));
+					let _ = Tx.send(Ok(Job_ID));
 				},
 			}
 
@@ -1878,7 +1878,7 @@ impl Owner {
 
 				Handle.detach();
 
-				let Job_Id = self.Next_Job;
+				let Job_ID = self.Next_Job;
 
 				self.Next_Job += 1;
 
@@ -1889,9 +1889,9 @@ impl Owner {
 				};
 
 				self.Jobs.insert(
-					Job_Id,
+					Job_ID,
 					Job {
-						Id:Job_Id,
+						ID:Job_ID,
 
 						Generation,
 
@@ -1944,7 +1944,7 @@ impl Owner {
 				self.Flights.insert(
 					Op,
 					Flight {
-						Kind:Flight_Kind::Job_Plan { Job:Job_Id },
+						Kind:Flight_Kind::Job_Plan { Job:Job_ID },
 
 						Generation,
 
@@ -1957,7 +1957,7 @@ impl Owner {
 				self.Counters.Stages_Submitted += 1;
 
 				if let Some(Tx) = Detached {
-					let _ = Tx.send(Ok(Job_Id));
+					let _ = Tx.send(Ok(Job_ID));
 				}
 
 				self.Publish();
@@ -1982,11 +1982,11 @@ impl Owner {
 	/// `Operations` to cancel every in-flight entry of the job.
 	fn Cancel_Job(
 		&mut self,
-		Job_Id:u64,
+		Job_ID:u64,
 		Reply:oneshot::Sender<bool>,
 		out:&mut Outbox<Event>,
 	) {
-		let Some(Job) = self.Jobs.get_mut(&Job_Id) else {
+		let Some(Job) = self.Jobs.get_mut(&Job_ID) else {
 			let _ = Reply.send(false);
 
 			return;
@@ -2015,18 +2015,18 @@ impl Owner {
 
 		self.Counters.Files_Abandoned += Pending as u64;
 
-		self.Job_Order.retain(|Each| *Each != Job_Id);
+		self.Job_Order.retain(|Each| *Each != Job_ID);
 
 		let Keys:Vec<RequestKey> = self
 			.Flights
 			.iter()
-			.filter(|(_, Flight)| Flight.Job() == Some(Job_Id))
+			.filter(|(_, Flight)| Flight.Job() == Some(Job_ID))
 			.map(|(Key, _)| *Key)
 			.collect();
 
 		if Keys.is_empty() {
 			// Nothing is in flight for this job; settle it now.
-			self.Finalize_Job(Job_Id, out);
+			self.Finalize_Job(Job_ID, out);
 
 			let _ = Reply.send(true);
 
@@ -2086,7 +2086,7 @@ impl Owner {
 			};
 
 			self.Record_Job(Job_Record {
-				Job:Job.Id,
+				Job:Job.ID,
 
 				Base:Job.Base.clone(),
 
@@ -2110,7 +2110,7 @@ impl Owner {
 			});
 
 			out.push(Event::Settled {
-				Job:Job.Id,
+				Job:Job.ID,
 
 				Base:Job.Base.clone(),
 
@@ -2277,18 +2277,18 @@ impl Owner {
 	/// Fold one settled plan operation into its job.
 	fn On_Plan_Settled(
 		&mut self,
-		Job_Id:u64,
+		Job_ID:u64,
 		Op:RequestKey,
 		Outcome:Operation_Outcome<Task_Result, String>,
 		out:&mut Outbox<Event>,
 	) {
-		if !self.Jobs.contains_key(&Job_Id) {
+		if !self.Jobs.contains_key(&Job_ID) {
 			self.Stale(Op, out);
 
 			return;
 		}
 
-		let Some(Job) = self.Jobs.get(&Job_Id) else {
+		let Some(Job) = self.Jobs.get(&Job_ID) else {
 			return;
 		};
 
@@ -2306,7 +2306,7 @@ impl Owner {
 				self.Counters.Stages_Failed += 1;
 			}
 
-			self.Abort_Job(Job_Id, Kind, Message, out);
+			self.Abort_Job(Job_ID, Kind, Message, out);
 
 			return;
 		}
@@ -2317,13 +2317,13 @@ impl Owner {
 			)) => {
 				self.Counters.Stages_Completed += 1;
 
-				if let Some(Job) = self.Jobs.get_mut(&Job_Id) {
+				if let Some(Job) = self.Jobs.get_mut(&Job_ID) {
 					Job.Skipped = Some(Reason);
 
 					Job.Phase = Phase::Settled;
 				}
 
-				self.Finalize_Job(Job_Id, out);
+				self.Finalize_Job(Job_ID, out);
 			},
 
 			Operation_Outcome::Completed(Task_Result::Planned(
@@ -2333,7 +2333,7 @@ impl Owner {
 
 				if Ready.Files.len() > self.Options.Max_Files {
 					self.Abort_Job(
-						Job_Id,
+						Job_ID,
 						Record_Kind::Failed,
 						format!(
 							"asset plan has {} files, above the {} file bound",
@@ -2350,7 +2350,7 @@ impl Owner {
 
 				let Bytes = Ready.Total_Bytes;
 
-				if let Some(Job) = self.Jobs.get_mut(&Job_Id) {
+				if let Some(Job) = self.Jobs.get_mut(&Job_ID) {
 					Job.Target = Ready.Target;
 
 					Job.Total_Files = Total;
@@ -2364,16 +2364,16 @@ impl Owner {
 
 				let Some((Base, Mode)) = self
 					.Jobs
-					.get(&Job_Id)
+					.get(&Job_ID)
 					.map(|Job| (Job.Base.clone(), Job.Mode))
 				else {
 					return;
 				};
 
-				out.push(Event::Planned { Job:Job_Id, Op, Files:Total, Bytes });
+				out.push(Event::Planned { Job:Job_ID, Op, Files:Total, Bytes });
 
 				out.push(Event::Started {
-					Job:Job_Id,
+					Job:Job_ID,
 
 					Base,
 
@@ -2385,9 +2385,9 @@ impl Owner {
 				self.Publish();
 
 				if Total == 0 {
-					self.Finish_Files(Job_Id, out);
+					self.Finish_Files(Job_ID, out);
 				} else {
-					self.Job_Order.push_back(Job_Id);
+					self.Job_Order.push_back(Job_ID);
 				}
 			},
 
@@ -2395,7 +2395,7 @@ impl Owner {
 				self.Counters.Stages_Failed += 1;
 
 				self.Abort_Job(
-					Job_Id,
+					Job_ID,
 					Record_Kind::Failed,
 					String::from("asset plan returned an unexpected result"),
 					out,
@@ -2406,14 +2406,14 @@ impl Owner {
 			| Operation_Outcome::Degraded(Message) => {
 				self.Counters.Stages_Failed += 1;
 
-				self.Abort_Job(Job_Id, Record_Kind::Failed, Message, out);
+				self.Abort_Job(Job_ID, Record_Kind::Failed, Message, out);
 			},
 
 			Operation_Outcome::Cancelled => {
 				self.Counters.Stages_Failed += 1;
 
 				self.Abort_Job(
-					Job_Id,
+					Job_ID,
 					Record_Kind::Cancelled,
 					String::from("asset plan was cancelled"),
 					out,
@@ -2424,7 +2424,7 @@ impl Owner {
 				self.Counters.Stages_Failed += 1;
 
 				self.Abort_Job(
-					Job_Id,
+					Job_ID,
 					Record_Kind::Timed_Out,
 					format!(
 						"asset plan exceeded the {:?} deadline",
@@ -2439,7 +2439,7 @@ impl Owner {
 	/// Fold one settled file copy into its job and the ledgers.
 	fn On_File_Settled(
 		&mut self,
-		Job_Id:u64,
+		Job_ID:u64,
 		Op:RequestKey,
 		Index:usize,
 		Destination:String,
@@ -2486,7 +2486,7 @@ impl Owner {
 		}
 
 		self.Record_File(Record {
-			Job:Job_Id,
+			Job:Job_ID,
 
 			Generation:self.Generation,
 
@@ -2504,7 +2504,7 @@ impl Owner {
 		});
 
 		out.push(Event::File_Settled {
-			Job:Job_Id,
+			Job:Job_ID,
 
 			Destination,
 
@@ -2513,7 +2513,7 @@ impl Owner {
 			Bytes:Record.Bytes,
 		});
 
-		if !self.Jobs.contains_key(&Job_Id) {
+		if !self.Jobs.contains_key(&Job_ID) {
 			// The job was superseded while the copy settled; the completion
 			// is recorded as stale rather than applied to a newer job.
 			self.Stale(Op, out);
@@ -2521,7 +2521,7 @@ impl Owner {
 			return;
 		}
 
-		let Some(Job) = self.Jobs.get_mut(&Job_Id) else {
+		let Some(Job) = self.Jobs.get_mut(&Job_ID) else {
 			return;
 		};
 
@@ -2586,22 +2586,22 @@ impl Owner {
 
 			self.Counters.Files_Abandoned += Pending as u64;
 
-			self.Job_Order.retain(|Each| *Each != Job_Id);
+			self.Job_Order.retain(|Each| *Each != Job_ID);
 		}
 
 		self.Publish();
 
-		self.Finish_Files(Job_Id, out);
+		self.Finish_Files(Job_ID, out);
 	}
 
 	/// Fold one settled embed stage into its job.
 	fn On_Embed_Settled(
 		&mut self,
-		Job_Id:u64,
+		Job_ID:u64,
 		Outcome:Operation_Outcome<Task_Result, String>,
 		out:&mut Outbox<Event>,
 	) {
-		if !self.Jobs.contains_key(&Job_Id) {
+		if !self.Jobs.contains_key(&Job_ID) {
 			return;
 		}
 
@@ -2609,18 +2609,18 @@ impl Owner {
 			Operation_Outcome::Completed(Task_Result::Embedded(Summary)) => {
 				self.Counters.Stages_Completed += 1;
 
-				if let Some(Job) = self.Jobs.get_mut(&Job_Id) {
+				if let Some(Job) = self.Jobs.get_mut(&Job_ID) {
 					Job.Embedded = Some(Summary);
 				}
 
-				self.Finalize_Job(Job_Id, out);
+				self.Finalize_Job(Job_ID, out);
 			},
 
 			Operation_Outcome::Completed(_) => {
 				self.Counters.Stages_Failed += 1;
 
 				self.Abort_Job(
-					Job_Id,
+					Job_ID,
 					Record_Kind::Failed,
 					String::from(
 						"embedded asset stage returned an unexpected result",
@@ -2633,14 +2633,14 @@ impl Owner {
 			| Operation_Outcome::Degraded(Message) => {
 				self.Counters.Stages_Failed += 1;
 
-				self.Abort_Job(Job_Id, Record_Kind::Failed, Message, out);
+				self.Abort_Job(Job_ID, Record_Kind::Failed, Message, out);
 			},
 
 			Operation_Outcome::Cancelled => {
 				self.Counters.Stages_Failed += 1;
 
 				self.Abort_Job(
-					Job_Id,
+					Job_ID,
 					Record_Kind::Cancelled,
 					String::from("embedded asset stage was cancelled"),
 					out,
@@ -2651,7 +2651,7 @@ impl Owner {
 				self.Counters.Stages_Failed += 1;
 
 				self.Abort_Job(
-					Job_Id,
+					Job_ID,
 					Record_Kind::Timed_Out,
 					format!(
 						"embedded asset stage exceeded the {:?} deadline",

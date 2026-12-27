@@ -233,7 +233,7 @@ pub fn Fn(
 
 					false => "FAIL",
 				},
-				Invariant.Id,
+				Invariant.ID,
 				Invariant.Detail
 			);
 		}

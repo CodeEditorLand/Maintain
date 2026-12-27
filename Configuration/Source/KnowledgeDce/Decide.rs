@@ -33,14 +33,14 @@ use super::{
 /// One dead branch with its stable id and human-readable reason.
 #[derive(Clone, Debug)]
 pub struct DeadBranch {
-	pub Id:String,
+	pub ID:String,
 	pub Reason:String,
 }
 
 impl DeadBranch {
 	pub fn JSON(&self) -> Value {
 		Object(vec![
-			("Id", Value::String(self.Id.clone())),
+			("ID", Value::String(self.ID.clone())),
 			("Reason", Value::String(self.Reason.clone())),
 		])
 	}
@@ -549,7 +549,7 @@ pub fn DecideOne(
 		&& WebSocketPrefixes.is_empty()
 	{
 		DeadBranches.push(DeadBranch {
-			Id:"websocket:mist-unreachable".to_string(),
+			ID:"websocket:mist-unreachable".to_string(),
 
 			Reason:"TierWebSocket=Disabled and no route prefix dispatches to WebSocket; the Mist WS transport is never selected.".to_string(),
 		});
@@ -557,7 +557,7 @@ pub fn DecideOne(
 
 	if Tiers.get("Shim").map(String::as_str) == Some("None") {
 		DeadBranches.push(DeadBranch {
-			Id:"shim:disabled".to_string(),
+			ID:"shim:disabled".to_string(),
 
 			Reason:"TierShim=None; Shim gate IsEnabled folds to false and the Shim modules are unreachable.".to_string(),
 		});
@@ -565,7 +565,7 @@ pub fn DecideOne(
 
 	if Tiers.get("ExtensionHost").map(String::as_str) == Some("Disabled") {
 		DeadBranches.push(DeadBranch {
-			Id:"extension-host:disabled".to_string(),
+			ID:"extension-host:disabled".to_string(),
 
 			Reason:"TierExtensionHost=Disabled; extension host process code is unreachable for this profile.".to_string(),
 		});
@@ -573,7 +573,7 @@ pub fn DecideOne(
 
 	if IPC == Some("Mountain") && NodePrefixes.is_empty() {
 		DeadBranches.push(DeadBranch {
-			Id:"ipc:node-fallback-unreachable".to_string(),
+			ID:"ipc:node-fallback-unreachable".to_string(),
 
 			Reason:"TierIPC=Mountain and no route prefix dispatches to Node/NodeDeferred; the Cocoon fallback path is unreachable.".to_string(),
 		});
@@ -581,7 +581,7 @@ pub fn DecideOne(
 
 	if IPC == Some("Node") && WebSocketPrefixes.is_empty() {
 		DeadBranches.push(DeadBranch {
-			Id:"ipc:mountain-first-unreachable".to_string(),
+			ID:"ipc:mountain-first-unreachable".to_string(),
 
 			Reason:"TierIPC=Node; every non-pinned prefix goes to Cocoon and only Mountain-owned pins reach Mountain.".to_string(),
 		});
@@ -592,7 +592,7 @@ pub fn DecideOne(
 		&& RouteDispatch.values().all(|Value| Value.as_str() != "Node")
 	{
 		DeadBranches.push(DeadBranch {
-			Id:"dispatch:no-node-prefix".to_string(),
+			ID:"dispatch:no-node-prefix".to_string(),
 
 			Reason:"No route prefix resolves to Node; only the global IPC fallback can reach the Node tier.".to_string(),
 		});

@@ -3,11 +3,11 @@
 //! ## Contract
 //!
 //! - `Request`: the `land.rest.bundle.request.v1` document written to
-//!   `Element/Rest/Target/Bundle/request-<buildId>.json`.
+//!   `Element/Rest/Target/Bundle/request-<buildID>.json`.
 //! - `Ensure(LandRoot, Decision, Environment, Rest, Release) -> Type<Handoff>`:
 //!   computes the compiled Rest source digest and request cache key, writes the
 //!   request, runs `Rest WorkbenchBundle --Request <path> --Out
-//!   Element/Rest/Target/Bundle/<buildId>/<variant>`, validates the emitted
+//!   Element/Rest/Target/Bundle/<buildID>/<variant>`, validates the emitted
 //!   manifest's schema, base, files, sha256 hashes, entry and runtime root,
 //!   inserts `LAND_REST_BUNDLE_MANIFEST`, `LAND_REST_BUNDLE_DIR`,
 //!   `LAND_REST_BUNDLE_VARIANT`, `LAND_REST_BUNDLE_BASE`,

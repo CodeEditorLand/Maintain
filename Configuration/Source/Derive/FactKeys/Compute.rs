@@ -98,7 +98,7 @@ fn RenderCertificate(
 	let Certificate = Hosted::Derivation::Certificate {
 		Schema:super::Constants::Schema.to_string(),
 		Machine:Hosted::Derivation::MachineVersion.to_string(),
-		Domain:super::Constants::Domain_Id.to_string(),
+		Domain:super::Constants::Domain_ID.to_string(),
 		Generator:super::Constants::Generator.to_string(),
 		Version:super::Constants::Version.to_string(),
 		Input:Key.clone(),

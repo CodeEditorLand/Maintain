@@ -33,8 +33,8 @@ fn ArmLiteralsSkipsCommentsAndKeepsMultiLineArms() {
 }
 
 #[test]
-fn ReverseRowReadsFamilyAndHandlerId() {
-	let Row:ReverseRow = serde_json::from_str(r#"{"Key":"k","Kind":"Request","Shape":"ExtHostThing","Proxy":"$p","Family":"Thing","HandlerId":"Reverse.ts#k","Source":"HandTable"}"#).expect("reverse row");
+fn ReverseRowReadsFamilyAndHandlerID() {
+	let Row:ReverseRow = serde_json::from_str(r#"{"Key":"k","Kind":"Request","Shape":"ExtHostThing","Proxy":"$p","Family":"Thing","HandlerID":"Reverse.ts#k","Source":"HandTable"}"#).expect("reverse row");
 
 	assert_eq!(Row.Family, "Thing");
 

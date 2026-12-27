@@ -182,7 +182,7 @@ fn String_List(Value:&serde_json::Value, Key:&str) -> Option<Vec<String>> {
 /// per-domain table here.
 fn Check_Certificate_Artifact(
 	Root:&std::path::Path,
-	Id:&str,
+	ID:&str,
 	Relative:&str,
 	Report:&mut Report::Report,
 ) {
@@ -190,7 +190,7 @@ fn Check_Certificate_Artifact(
 
 	if !Is_File(&Path) {
 		Report.Info(
-			&format!("certificate {Id}"),
+			&format!("certificate {ID}"),
 			&format!("{Relative} not generated yet; skipped"),
 		);
 
@@ -201,7 +201,7 @@ fn Check_Certificate_Artifact(
 		Ok(Text) => Text,
 
 		Err(Error) => {
-			Report.Error(&format!("certificate {Id}"), &Error);
+			Report.Error(&format!("certificate {ID}"), &Error);
 
 			return;
 		},
@@ -212,7 +212,7 @@ fn Check_Certificate_Artifact(
 
 		Err(Error) => {
 			Report.Error(
-				&format!("certificate {Id}"),
+				&format!("certificate {ID}"),
 				&format!("{Relative}: {Error}"),
 			);
 
@@ -243,7 +243,7 @@ fn Check_Certificate_Artifact(
 
 	Report.Check(
 		&format!(
-			"derivation certificate '{Id}' is fresh and structurally valid"
+			"derivation certificate '{ID}' is fresh and structurally valid"
 		),
 		Problems.is_empty(),
 		&match Problems.is_empty() {
@@ -944,12 +944,12 @@ pub fn Run_With(
 			Err(Error) => Report.Error("typed facts derivation", &Error),
 		}
 
-		for Id in Catalog_Certificates() {
+		for ID in Catalog_Certificates() {
 			{
-				match Provider.Certificate(&Id) {
+				match Provider.Certificate(&ID) {
 					Ok(None) => {
 						Report.Info(
-							&format!("certificate {Id}"),
+							&format!("certificate {ID}"),
 							"not generated yet; skipped",
 						)
 					},
@@ -957,7 +957,7 @@ pub fn Run_With(
 					Ok(Some(Checked)) => {
 						Report.Check(
 							&format!(
-								"derivation certificate '{Id}' is fresh and consistent"
+								"derivation certificate '{ID}' is fresh and consistent"
 							),
 							Checked.Problems.is_empty(),
 							&match Checked.Problems.is_empty() {
@@ -977,7 +977,7 @@ pub fn Run_With(
 					},
 
 					Err(Error) => {
-						Report.Error(&format!("typed certificate {Id}"), &Error)
+						Report.Error(&format!("typed certificate {ID}"), &Error)
 					},
 				}
 			}
@@ -1069,14 +1069,14 @@ pub fn Run_With(
 
 	Check_Facts(&Root, &Registry, &mut Report);
 
-	for Id in Catalog_Certificates() {
-		let Some(Entry) = crate::Derivation::Catalog::Find(&Id) else {
+	for ID in Catalog_Certificates() {
+		let Some(Entry) = crate::Derivation::Catalog::Find(&ID) else {
 			continue;
 		};
 
 		Check_Certificate_Artifact(
 			&Root,
-			&Id,
+			&ID,
 			Entry.Ledger.Certificate,
 			&mut Report,
 		);

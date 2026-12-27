@@ -38,9 +38,9 @@ pub fn Fn(
 	let mut Gaps:Vec<GapRow> = Vec::new();
 
 	let Check =
-		|Id:&str, Problems:Vec<String>, Ok_Detail:String| -> InvariantRow {
+		|ID:&str, Problems:Vec<String>, Ok_Detail:String| -> InvariantRow {
 			InvariantRow {
-				Id:Id.to_string(),
+				ID:ID.to_string(),
 				Ok:Problems.is_empty(),
 				Detail:match Problems.is_empty() {
 					true => Ok_Detail,
@@ -54,7 +54,7 @@ pub fn Fn(
 	let Count_Ok = Profiles.len() == Expected_Profiles;
 
 	Invariants.push(InvariantRow {
-		Id:"profiles-resolved".to_string(),
+		ID:"profiles-resolved".to_string(),
 		Ok:Count_Ok,
 		Detail:format!(
 			"{} profiles resolved (expected {Expected_Profiles})",
@@ -360,7 +360,7 @@ pub fn Fn(
 
 	if !Opt_In.is_empty() {
 		Gaps.push(GapRow {
-			Id:"opt-in-features-unselected".to_string(),
+			ID:"opt-in-features-unselected".to_string(),
 			Detail:format!(
 				"{} declared feature(s) are compiled only when an explicit \
 				 `--features`/CargoFeatures opt-in names them; no generated \
@@ -383,7 +383,7 @@ pub fn Fn(
 
 	if !Default_Only.is_empty() {
 		Gaps.push(GapRow {
-			Id:"default-only-features".to_string(),
+			ID:"default-only-features".to_string(),
 			Detail:format!(
 				"selected through Cargo `default` only, never named by a \
 				 profile (so `--no-default-features` drops them): {}",
@@ -400,7 +400,7 @@ pub fn Fn(
 
 	if !Build_Only.is_empty() {
 		Gaps.push(GapRow {
-			Id:"build-only-features".to_string(),
+			ID:"build-only-features".to_string(),
 			Detail:format!(
 				"build-script-only gates (no runtime dependency): {}",
 				Build_Only.join(", ")
@@ -421,7 +421,7 @@ pub fn Fn(
 
 		if Profiles_With.is_empty() {
 			Gaps.push(GapRow {
-				Id:format!("overlay-only-tier-feature:{Feature}"),
+				ID:format!("overlay-only-tier-feature:{Feature}"),
 				Detail:format!(
 					"`{Key}={Value}` selects `{Feature}`, but 0 of {} \
 					 generated profiles resolve that value; only an overlay or \

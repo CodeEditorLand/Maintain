@@ -141,12 +141,12 @@ fn matrix_derives_all_profiles_features_capabilities_and_knowledge() {
 
 	assert!(Matrix.Profiles.iter().all(|Each| Each.Shim == "None"));
 
-	let Gap_Ids:Vec<&str> =
-		Matrix.Gaps.iter().map(|Each| Each.Id.as_str()).collect();
+	let Gap_IDs:Vec<&str> =
+		Matrix.Gaps.iter().map(|Each| Each.ID.as_str()).collect();
 
-	assert!(Gap_Ids.contains(&"opt-in-features-unselected"));
+	assert!(Gap_IDs.contains(&"opt-in-features-unselected"));
 
-	assert!(Gap_Ids.contains(&"overlay-only-tier-feature:MistWebSocket"));
+	assert!(Gap_IDs.contains(&"overlay-only-tier-feature:MistWebSocket"));
 }
 
 #[test]
