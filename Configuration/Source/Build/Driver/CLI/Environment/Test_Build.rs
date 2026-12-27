@@ -293,9 +293,7 @@ fn Default_Harness_Path() -> String {
 		.join(DEFAULT_HARNESS_REL);
 
 	match dunce::canonicalize(&Candidate) {
-		Ok(Canonical) => {
-			Hosted::Path::Slash::Fn(&Canonical.to_string_lossy())
-		},
+		Ok(Canonical) => Hosted::Path::Slash::Fn(&Canonical.to_string_lossy()),
 
 		Err(_) => Hosted::Path::Slash::Fn(&Candidate.to_string_lossy()),
 	}

@@ -130,12 +130,10 @@ pub fn Fn(Catalog:&Catalog) -> Result<String, String> {
 		],
 	});
 
-	let mut Text = serde_json::to_string_pretty(&Value)
-		.map_err(|Cause| format!("manual index JSON: {Cause}"))?;
-
-	Text.push('\n');
-
-	Ok(Text)
+	Ok(Hosted::Line::End::Fn(
+		&serde_json::to_string_pretty(&Value)
+			.map_err(|Cause| format!("manual index JSON: {Cause}"))?,
+	))
 }
 
 fn Dimensions_Value(Dimensions:&Dimensions) -> Value {

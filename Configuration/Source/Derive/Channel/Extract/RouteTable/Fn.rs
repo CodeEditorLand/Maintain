@@ -56,8 +56,9 @@ pub fn Fn(
 			let Relative =
 				PathAttr(Route).unwrap_or_else(|| String::from("Route.rs"));
 
-			let Relative =
-				Hosted::Path::Slash::Fn(&Parent.join(&Relative).to_string_lossy());
+			let Relative = Hosted::Path::Slash::Fn(
+				&Parent.join(&Relative).to_string_lossy(),
+			);
 
 			let Parsed = ParseModule(LandRoot, &Relative)?;
 

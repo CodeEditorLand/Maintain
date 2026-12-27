@@ -15,12 +15,12 @@ pub fn Fn(
 
 	Name:&str,
 ) -> Result<String, String> {
-	let mut Out = String::with_capacity(Source.len());
+	let mut Out = Hosted::Text::Builder::Struct::New();
 
 	let mut Rest = Source;
 
 	while let Some(Start) = Rest.find("{{") {
-		Out.push_str(&Rest[..Start]);
+		Out.Text(&Rest[..Start]);
 
 		let After = &Rest[Start + 2..];
 
@@ -36,12 +36,12 @@ pub fn Fn(
 			));
 		};
 
-		Out.push_str(Value);
+		Out.Text(Value);
 
 		Rest = &After[End + 2..];
 	}
 
-	Out.push_str(Rest);
+	Out.Text(Rest);
 
-	Ok(Out)
+	Ok(Out.Finish())
 }

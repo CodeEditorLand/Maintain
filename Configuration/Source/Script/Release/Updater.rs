@@ -280,7 +280,7 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> Type<()> {
 				))
 			})?;
 
-		fs::write(&ManifestPath, format!("{Text}\n"))?;
+		fs::write(&ManifestPath, Hosted::Line::End::Fn(&Text))?;
 	}
 
 	match std::env::var("LAND_UPDATER_PUBLISH_DIR")

@@ -32,7 +32,8 @@ pub fn Fn(
 
 	let NodeEnv = Environment.get("NODE_ENV").map(String::as_str).unwrap_or("");
 
-	let Production = crate::Configuration::Profile::Kind::Is_Production(Profile);
+	let Production =
+		crate::Configuration::Profile::Kind::Is_Production(Profile);
 
 	let Release = Production || NodeEnv == "production";
 

@@ -10,8 +10,8 @@
 //!
 //! ## Limits
 //!
-//! - Name prefixes only; does not inspect the profile's environment except
-//!   for `Is_Release`'s explicit `NodeEnv` argument.
+//! - Name prefixes only; does not inspect the profile's environment except for
+//!   `Is_Release`'s explicit `NodeEnv` argument.
 
 /// Whether a profile name is a production or release profile.
 pub fn Is_Production(Name:&str) -> bool {

@@ -42,9 +42,10 @@ pub fn Fn(
 
 	std::fs::write(
 		Path,
-		serde_json::to_string_pretty(&Plan)
-			.map_err(|Each| Fault::Enum::Write(format!("{Each}")))?
-			+ "\n",
+		Hosted::Line::End::Fn(
+			&serde_json::to_string_pretty(&Plan)
+				.map_err(|Each| Fault::Enum::Write(format!("{Each}")))?,
+		),
 	)
 	.map_err(|Each| {
 		Fault::Enum::Write(format!("{}: {Each}", Path.display()))
