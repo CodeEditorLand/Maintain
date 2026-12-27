@@ -1740,9 +1740,9 @@ fn ActiveProcesses() -> Vec<String> {
 }
 
 /// Parse `tasklist /FO CSV /NH` rows into watched process labels, excluding
-/// `OwnPid`. Pure so the self-exclusion rule is testable without spawning
+/// `OwnPID`. Pure so the self-exclusion rule is testable without spawning
 /// anything.
-fn Parse_Windows_Tasklist(Text:&str, OwnPid:u32) -> Vec<String> {
+fn Parse_Windows_Tasklist(Text:&str, OwnPID:u32) -> Vec<String> {
 	let Watched = ["cargo.exe", "rustc.exe", "maintain.exe", "rest.exe"];
 
 	let mut Found = Vec::new();
@@ -1762,15 +1762,15 @@ fn Parse_Windows_Tasklist(Text:&str, OwnPid:u32) -> Vec<String> {
 			continue;
 		}
 
-		let Pid =
+		let PID =
 			Columns.next().and_then(|Each| Each.trim().parse::<u32>().ok());
 
-		if Pid == Some(OwnPid) {
+		if PID == Some(OwnPID) {
 			continue;
 		}
 
-		Found.push(match Pid {
-			Some(Pid) => format!("{Name}({Pid})"),
+		Found.push(match PID {
+			Some(PID) => format!("{Name}({PID})"),
 
 			None => Name,
 		});
@@ -1782,7 +1782,7 @@ fn Parse_Windows_Tasklist(Text:&str, OwnPid:u32) -> Vec<String> {
 /// Names of running build processes this cleanup must not race.
 #[cfg(not(windows))]
 fn ActiveProcesses() -> Vec<String> {
-	let OwnPid = std::process::id();
+	let OwnPID = std::process::id();
 
 	let Ok(Output) =
 		Command::new("ps").args(["-A", "-o", "pid=,comm="]).output()
@@ -1792,13 +1792,13 @@ fn ActiveProcesses() -> Vec<String> {
 
 	let Text = String::from_utf8_lossy(&Output.stdout);
 
-	Parse_Ps(&Text, OwnPid)
+	Parse_Ps(&Text, OwnPID)
 }
 
 /// Parse `ps -A -o pid=,comm=` rows into watched process labels, excluding
-/// `OwnPid`. Pure for deterministic tests.
+/// `OwnPID`. Pure for deterministic tests.
 #[cfg(not(windows))]
-fn Parse_Ps(Text:&str, OwnPid:u32) -> Vec<String> {
+fn Parse_Ps(Text:&str, OwnPID:u32) -> Vec<String> {
 	let Watched = ["cargo", "rustc", "maintain", "rest"];
 
 	let mut Found = Vec::new();
@@ -1806,12 +1806,12 @@ fn Parse_Ps(Text:&str, OwnPid:u32) -> Vec<String> {
 	for Line in Text.lines() {
 		let mut Parts = Line.trim().splitn(2, char::is_whitespace);
 
-		let Some(Pid) = Parts.next().and_then(|Each| Each.parse::<u32>().ok())
+		let Some(PID) = Parts.next().and_then(|Each| Each.parse::<u32>().ok())
 		else {
 			continue;
 		};
 
-		if Pid == OwnPid {
+		if PID == OwnPID {
 			continue;
 		}
 
@@ -1820,7 +1820,7 @@ fn Parse_Ps(Text:&str, OwnPid:u32) -> Vec<String> {
 		let Name = Command.rsplit('/').next().unwrap_or("").to_lowercase();
 
 		if Watched.contains(&Name.as_str()) {
-			Found.push(format!("{name}({pid})", name = Name, pid = Pid));
+			Found.push(format!("{name}({pid})", name = Name, pid = PID));
 		}
 	}
 

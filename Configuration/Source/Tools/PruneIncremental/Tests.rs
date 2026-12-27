@@ -400,7 +400,7 @@ fn ActiveBuildGuardRechecksImmediatelyBeforeDeleting() {
 }
 
 #[test]
-fn ActiveProcessParsingExcludesOwnPid() {
+fn ActiveProcessParsingExcludesOwnPID() {
 	let Text = concat!(
 		"\"cargo.exe\",\"4242\",\"Console\",\"1\",\"10,000 K\"\r\n",
 		"\"maintain.exe\",\"100\",\"Console\",\"1\",\"10,000 K\"\r\n",
