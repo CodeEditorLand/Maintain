@@ -70,7 +70,7 @@ pub fn Fn(Identity:&Struct) -> Type<String> {
 
 	Sections.push(super::Constant::Fn(
 		"URL protocol scheme (e.g. \"fiddee\")",
-		"ProductUrlProtocol",
+		"ProductURLProtocol",
 		Some("string"),
 		Value::String(Identity.URLProtocol.clone()),
 	));
@@ -103,7 +103,7 @@ pub fn Fn(Identity:&Struct) -> Type<String> {
 	if let Some(License) = &Identity.LicenseURL {
 		Sections.push(super::Constant::Fn(
 			"License URL",
-			"ProductLicenseUrl",
+			"ProductLicenseURL",
 			Some("string"),
 			Value::String(License.clone()),
 		));
@@ -112,7 +112,7 @@ pub fn Fn(Identity:&Struct) -> Type<String> {
 	if let Some(Report) = &Identity.ReportIssueURL {
 		Sections.push(super::Constant::Fn(
 			"Issue reporting URL",
-			"ProductReportIssueUrl",
+			"ProductReportIssueURL",
 			Some("string"),
 			Value::String(Report.clone()),
 		));

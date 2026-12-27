@@ -4,7 +4,7 @@
 //!
 //! - `Fn(Identity:&Struct) -> String`: render the resolved product identity as
 //!   `pub const` string constants mirroring the TypeScript module names
-//!   (`ProductNameShort`, `ProductUrlProtocol`, ...). Optional fields are
+//!   (`ProductNameShort`, `ProductURLProtocol`, ...). Optional fields are
 //!   emitted only when the product document carries them, matching the
 //!   TypeScript renderer.
 //! - Deterministic: the same identity yields identical text; no timestamps.
@@ -44,7 +44,7 @@ pub fn Fn(Identity:&Struct) -> String {
 		Constant(&mut Out, "ProductQuality", Quality);
 	}
 
-	Constant(&mut Out, "ProductUrlProtocol", &Identity.URLProtocol);
+	Constant(&mut Out, "ProductURLProtocol", &Identity.URLProtocol);
 
 	Constant(
 		&mut Out,
@@ -61,11 +61,11 @@ pub fn Fn(Identity:&Struct) -> String {
 	}
 
 	if let Some(License) = &Identity.LicenseURL {
-		Constant(&mut Out, "ProductLicenseUrl", License);
+		Constant(&mut Out, "ProductLicenseURL", License);
 	}
 
 	if let Some(Report) = &Identity.ReportIssueURL {
-		Constant(&mut Out, "ProductReportIssueUrl", Report);
+		Constant(&mut Out, "ProductReportIssueURL", Report);
 	}
 
 	if let Some(Server) = &Identity.ServerDataFolderName {

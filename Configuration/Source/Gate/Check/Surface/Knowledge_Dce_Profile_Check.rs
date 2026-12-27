@@ -106,11 +106,11 @@ pub fn Fn() -> Result<(), String> {
 			));
 		}
 
-		let Url = Resolution.FrontendDist.starts_with("http://")
+		let URL = Resolution.FrontendDist.starts_with("http://")
 			|| Resolution.FrontendDist.starts_with("https://");
 
 		if Decision.Host == "Tauri-Server" {
-			if !Url {
+			if !URL {
 				Findings.push(format!(
 					"profile `{Name}`: Tauri-Server host must load a URL, but \
 					 frontendDist is `{}` (it would embed the frontend)",
@@ -124,7 +124,7 @@ pub fn Fn() -> Result<(), String> {
 					 EmbeddedAssets"
 				));
 			}
-		} else if Url {
+		} else if URL {
 			Findings.push(format!(
 				"profile `{Name}`: host `{}` must embed Target/frontend, but \
 				 frontendDist is the URL `{}`",

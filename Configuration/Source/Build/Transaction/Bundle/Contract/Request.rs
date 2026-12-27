@@ -36,7 +36,7 @@ pub struct Struct {
 	pub Out_Dir:String,
 
 	/// The URL base the manifest and Sky page use.
-	#[serde(rename = "baseUrl")]
+	#[serde(rename = "baseURL")]
 	pub Base_URL:String,
 
 	/// The Rest shims, in application order.

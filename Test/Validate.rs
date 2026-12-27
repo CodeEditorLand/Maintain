@@ -145,7 +145,7 @@ fn RandomTrickyString(Random:&mut dyn FnMut() -> f64) -> String {
 #[test]
 fn strip_comments_blanks_comments_keeps_strings_length_and_newlines() {
 	let Source = [
-		"const Url = \"http://example.test/#not-a-comment\"; // real comment",
+		"const URL = \"http://example.test/#not-a-comment\"; // real comment",
 		"/* block",
 		"   comment */ const Keep = 1;",
 		"<!-- html comment -->",

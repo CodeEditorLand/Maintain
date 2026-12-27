@@ -164,18 +164,18 @@ fn host_resolution_follows_typed_knowledge_dce_decisions() {
 			"profile {Name}: embedded-scheme flag"
 		);
 
-		let Url = FrontendDist.starts_with("http://")
+		let URL = FrontendDist.starts_with("http://")
 			|| FrontendDist.starts_with("https://");
 
 		if Decision.Host == "Tauri-Server" {
-			assert!(Url, "profile {Name}: Tauri-Server loads a URL");
+			assert!(URL, "profile {Name}: Tauri-Server loads a URL");
 			assert!(
 				!Decision.EmbeddedAssets,
 				"profile {Name}: Tauri-Server never embeds the frontend"
 			);
 		} else {
 			assert!(
-				!Url,
+				!URL,
 				"profile {Name}: host {} embeds Target/frontend",
 				Decision.Host
 			);

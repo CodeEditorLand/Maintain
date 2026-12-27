@@ -101,7 +101,7 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> Type<Emit::Struct::Struct> {
 		"urlProtocol".into(),
 		serde_json::json!(super::Pick::Fn(
 			&Values,
-			"ProductUrlProtocol",
+			"ProductURLProtocol",
 			"fiddee"
 		)),
 	);
