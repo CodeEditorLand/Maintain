@@ -770,9 +770,9 @@ pub fn Fn(Facts:&InputFacts, Profiles:&[ProfileRow]) -> Computed {
 	}
 
 	// API proposals and their enabling extensions.
-	let mut ApiProposals:Vec<ApiProposalNode> = Vec::new();
+	let mut APIProposals:Vec<APIProposalNode> = Vec::new();
 
-	for Row in &Facts.Contributions.ApiProposals {
+	for Row in &Facts.Contributions.APIProposals {
 		if Row.ID.is_empty() {
 			continue;
 		}
@@ -782,7 +782,7 @@ pub fn Fn(Facts:&InputFacts, Profiles:&[ProfileRow]) -> Computed {
 		let mut Mask = vec![false; Profiles.len()];
 
 		for Extension in &Extensions {
-			if Extension.EnabledApiProposals.iter().any(|Each| Each == &Row.ID)
+			if Extension.EnabledAPIProposals.iter().any(|Each| Each == &Row.ID)
 			{
 				Enabled.push(Extension.ID.clone());
 
@@ -808,7 +808,7 @@ pub fn Fn(Facts:&InputFacts, Profiles:&[ProfileRow]) -> Computed {
 
 		let Live = Count(&Mask);
 
-		ApiProposals.push(ApiProposalNode {
+		APIProposals.push(APIProposalNode {
 			ID:Row.ID.clone(),
 			Proposal:Row.Proposal.clone(),
 			EnabledBy:Enabled.clone(),
@@ -1223,7 +1223,7 @@ pub fn Fn(Facts:&InputFacts, Profiles:&[ProfileRow]) -> Computed {
 
 	ContextKeys.sort_by(|A, B| A.ID.cmp(&B.ID));
 
-	ApiProposals.sort_by(|A, B| A.ID.cmp(&B.ID));
+	APIProposals.sort_by(|A, B| A.ID.cmp(&B.ID));
 
 	ActivationEvents.sort_by(|A, B| A.ID.cmp(&B.ID));
 
@@ -1378,16 +1378,16 @@ pub fn Fn(Facts:&InputFacts, Profiles:&[ProfileRow]) -> Computed {
 		}
 	}
 
-	for Row in &ApiProposals {
+	for Row in &APIProposals {
 		if Row.EnabledBy.is_empty() {
 			Orphans.push(Orphan {
-				Kind:String::from("ApiProposal"),
+				Kind:String::from("APIProposal"),
 				ID:Row.ID.clone(),
 				Reason:String::from("no built-in extension enables it"),
 			});
 
 			Prune.push(PruneCandidate {
-				Kind:String::from("ApiProposal"),
+				Kind:String::from("APIProposal"),
 				ID:Row.ID.clone(),
 				Reason:String::from(
 					"no built-in enabler; external extensions may still consume the proposal",
@@ -1396,7 +1396,7 @@ pub fn Fn(Facts:&InputFacts, Profiles:&[ProfileRow]) -> Computed {
 			});
 		} else if Row.Orphan {
 			Orphans.push(Orphan {
-				Kind:String::from("ApiProposal"),
+				Kind:String::from("APIProposal"),
 				ID:Row.ID.clone(),
 				Reason:String::from(
 					"no enabling extension is live in any profile",
@@ -1675,7 +1675,7 @@ pub fn Fn(Facts:&InputFacts, Profiles:&[ProfileRow]) -> Computed {
 		Row.LiveContextKeys =
 			ContextKeys.iter().filter(|Each| Module_For(&Each.Module)).count();
 
-		Row.LiveApiProposals = ApiProposals
+		Row.LiveAPIProposals = APIProposals
 			.iter()
 			.filter(|Each| Each.EnabledBy.iter().any(|ID| Ext_For(ID)))
 			.count();
@@ -1727,7 +1727,7 @@ pub fn Fn(Facts:&InputFacts, Profiles:&[ProfileRow]) -> Computed {
 	Counts.Views = Views.len();
 	Counts.ViewContainers = ViewContainers.len();
 	Counts.ContextKeys = ContextKeys.len();
-	Counts.ApiProposals = ApiProposals.len();
+	Counts.APIProposals = APIProposals.len();
 	Counts.ActivationEvents = ActivationEvents.len();
 	Counts.ExtensionDependencies = ExtensionDependencies.len();
 	Counts.Languages = Languages.len();
@@ -1768,7 +1768,7 @@ pub fn Fn(Facts:&InputFacts, Profiles:&[ProfileRow]) -> Computed {
 		Views,
 		ViewContainers,
 		ContextKeys,
-		ApiProposals,
+		APIProposals,
 		ActivationEvents,
 		ExtensionDependencies,
 		Languages,

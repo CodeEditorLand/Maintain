@@ -35,7 +35,7 @@ pub struct ProfileLiveness {
 	pub LiveViews:usize,
 	pub LiveViewContainers:usize,
 	pub LiveContextKeys:usize,
-	pub LiveApiProposals:usize,
+	pub LiveAPIProposals:usize,
 	pub LiveActivationEvents:usize,
 	pub LiveExtensionDependencies:usize,
 	pub LiveLanguages:usize,
@@ -231,7 +231,7 @@ pub struct ContextKeyNode {
 /// One API proposal and the built-in extensions that enable it.
 #[derive(Clone, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(default)]
-pub struct ApiProposalNode {
+pub struct APIProposalNode {
 	pub ID:String,
 	pub Proposal:String,
 	pub EnabledBy:Vec<String>,
@@ -338,7 +338,7 @@ pub struct Counts {
 	pub Views:usize,
 	pub ViewContainers:usize,
 	pub ContextKeys:usize,
-	pub ApiProposals:usize,
+	pub APIProposals:usize,
 	pub ActivationEvents:usize,
 	pub ExtensionDependencies:usize,
 	pub Languages:usize,
@@ -367,7 +367,7 @@ pub struct Graph {
 	pub Views:Vec<ViewNode>,
 	pub ViewContainers:Vec<ViewContainerNode>,
 	pub ContextKeys:Vec<ContextKeyNode>,
-	pub ApiProposals:Vec<ApiProposalNode>,
+	pub APIProposals:Vec<APIProposalNode>,
 	pub ActivationEvents:Vec<ActivationEventNode>,
 	pub ExtensionDependencies:Vec<ExtensionDependencyNode>,
 	pub Languages:Vec<LanguageNode>,

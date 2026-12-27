@@ -1,4 +1,4 @@
-//! # Tools::TauriGlobalApi: the lazy Tauri global API policy
+//! # Tools::TauriGlobalAPI: the lazy Tauri global API policy
 //!
 //! ## Contract
 //!
@@ -300,7 +300,7 @@ fn Walk(Directory:&Path, Found:&mut Vec<PathBuf>) {
 	}
 }
 
-/// Print the standalone `Tools TauriGlobalApi` report and return its exit code.
+/// Print the standalone `Tools TauriGlobalAPI` report and return its exit code.
 pub fn Run(Root:&Path) -> i32 {
 	let Report = Check(Root);
 
@@ -346,5 +346,5 @@ pub fn Run(Root:&Path) -> i32 {
 }
 
 #[cfg(test)]
-#[path = "TauriGlobalApi/Tests.rs"]
+#[path = "TauriGlobalAPI/Tests.rs"]
 mod Tests;

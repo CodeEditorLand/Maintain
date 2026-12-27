@@ -19,7 +19,7 @@
 //!   4. Root `[patch.crates-io]` tauri paths exist.
 //! - `MUST` read manifests with the `toml` crate, the three Tauri configs
 //!   through the shared `Tools::TauriConfig::Configs::Read` read model (the
-//!   same parser `Tools::TauriSurface`, `BuildConfig` and `TauriGlobalApi`
+//!   same parser `Tools::TauriSurface`, `BuildConfig` and `TauriGlobalAPI`
 //!   use), and plugin references through `syn` (mechanism: `Parse::Toml`,
 //!   `Tools::TauriConfig`, `Parse::Extract_Tauri_Plugins`).
 //! - `MUST NOT` write; default mode fails on hard errors and reports tracked
@@ -371,7 +371,7 @@ pub fn Run(Options:&Options::Struct) -> Report::Report {
 
 	// One shared read model for the three Tauri configs
 	// (`Tools::TauriConfig::Configs`), the same parser
-	// `Tools::TauriSurface`, `BuildConfig` and `TauriGlobalApi` read. It reads
+	// `Tools::TauriSurface`, `BuildConfig` and `TauriGlobalAPI` read. It reads
 	// each config once and records existing-invalid-JSON errors in `Errors`;
 	// a missing file is `None` without an error.
 	let Shared_Configs = crate::Tools::TauriConfig::Configs::Read(&Root);

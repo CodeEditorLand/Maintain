@@ -11,7 +11,7 @@
 //!   `Store`, `Override`, `Execute`;
 //!   `Csp`/`BeforeBuildCommand`/`WithGlobalTauri` read only the base config.
 //! - `MUST` be the one Tauri config reader for `Tools::TauriSurface`,
-//!   `Tools::BuildConfig` and `Tools::TauriGlobalApi`; `Validate::Check::
+//!   `Tools::BuildConfig` and `Tools::TauriGlobalAPI`; `Validate::Check::
 //!   Tauri_Config` is expected to adopt it so the validators cannot drift.
 //!
 //! ## Limits

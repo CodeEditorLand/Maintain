@@ -131,7 +131,7 @@ pub struct ManifestExtension {
 	pub ActivationEvents:Vec<String>,
 	pub ExtensionDependencies:Vec<String>,
 	pub ExtensionPack:Vec<String>,
-	pub EnabledApiProposals:Vec<String>,
+	pub EnabledAPIProposals:Vec<String>,
 	pub Commands:Vec<String>,
 	pub Menus:Vec<ManifestMenu>,
 	pub Keybindings:Vec<ManifestKeybinding>,
@@ -185,7 +185,7 @@ pub struct SourceContextKey {
 /// One upstream API proposal declaration.
 #[derive(Clone, Debug, Default, Deserialize)]
 #[serde(default)]
-pub struct SourceApiProposal {
+pub struct SourceAPIProposal {
 	pub ID:String,
 	pub Proposal:String,
 }
@@ -211,7 +211,7 @@ pub struct ContributionFact {
 	pub Views:Vec<SourceView>,
 	pub ViewContainers:Vec<SourceViewContainer>,
 	pub ContextKeys:Vec<SourceContextKey>,
-	pub ApiProposals:Vec<SourceApiProposal>,
+	pub APIProposals:Vec<SourceAPIProposal>,
 	pub WorkbenchModules:Vec<SourceWorkbenchModule>,
 }
 

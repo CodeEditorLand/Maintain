@@ -1,4 +1,4 @@
-//! Unit tests for `Tools::TauriGlobalApi`.
+//! Unit tests for `Tools::TauriGlobalAPI`.
 
 use std::path::{Path, PathBuf};
 
@@ -13,7 +13,7 @@ fn RepoRoot() -> PathBuf {
 }
 
 #[test]
-fn RepositoryGlobalApiPolicyPasses() {
+fn RepositoryGlobalAPIPolicyPasses() {
 	let Report = Check(&RepoRoot());
 
 	let Failures = Report

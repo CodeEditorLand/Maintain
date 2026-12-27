@@ -79,7 +79,7 @@ pub fn All() -> Vec<Checker> {
 		},
 		Checker { Name:"tauri-surface", Run:Tool_Tauri_Surface },
 		Checker { Name:"tauri-scripts", Run:Tool_Tauri_Scripts },
-		Checker { Name:"tauri-global-api", Run:Tool_Tauri_Global_Api },
+		Checker { Name:"tauri-global-api", Run:Tool_Tauri_Global_API },
 		Checker { Name:"tauri-patch-boundary", Run:Tool_Tauri_Patch_Boundary },
 		Checker { Name:"build-config", Run:Tool_Build_Config },
 		Checker { Name:"nls", Run:Tool_Nls },
@@ -107,8 +107,8 @@ fn Tool_Tauri_Scripts(Options:&Options::Struct) -> Report::Report {
 	crate::Tools::TauriScripts::Check(&Options.Root_Path())
 }
 
-fn Tool_Tauri_Global_Api(Options:&Options::Struct) -> Report::Report {
-	crate::Tools::TauriGlobalApi::Check(&Options.Root_Path())
+fn Tool_Tauri_Global_API(Options:&Options::Struct) -> Report::Report {
+	crate::Tools::TauriGlobalAPI::Check(&Options.Root_Path())
 }
 
 fn Tool_Tauri_Patch_Boundary(Options:&Options::Struct) -> Report::Report {

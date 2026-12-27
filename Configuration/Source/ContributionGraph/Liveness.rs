@@ -215,7 +215,7 @@ pub fn Gates() -> Vec<GateDefinition> {
 			Expression:String::from("declaring module gate"),
 		},
 		GateDefinition {
-			Kind:String::from("ApiProposal"),
+			Kind:String::from("APIProposal"),
 			Expression:String::from("any enabling built-in extension is live"),
 		},
 		GateDefinition {
