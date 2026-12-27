@@ -39,9 +39,8 @@ pub(crate) fn Fn(
 			continue;
 		}
 
-		let Relative = Path
-			.strip_prefix(Base)
-			.map_err(|Why| format!("implementation: {}", Why))?;
+		let Relative = M!((Path
+			.strip_prefix(Base)) |> Context("implementation"))?;
 
 		let Mut = Hosted::Path::Slash::Fn(&Relative.to_string_lossy());
 
