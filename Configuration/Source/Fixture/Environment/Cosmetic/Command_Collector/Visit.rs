@@ -13,7 +13,7 @@ impl<'a> Visit<'a> for Struct<'a> {
 	fn visit_variable_declarator(&mut self, It:&VariableDeclarator<'a>) {
 		if let BindingPattern::BindingIdentifier(Ident) = &It.id {
 			if let Some(Init) = &It.init {
-				let Text = match Init {
+				if let Some(Text) = match Init {
 					Expression::StringLiteral(One) => {
 						One.value.as_str().map(|Each| Each.to_string())
 					},
@@ -29,9 +29,7 @@ impl<'a> Visit<'a> for Struct<'a> {
 					},
 
 					_ => None,
-				};
-
-				if let Some(Text) = Text {
+				} {
 					self.Consts.insert(Ident.name.to_string(), Text.clone());
 
 					let Name = Ident.name.as_str();
@@ -87,15 +85,13 @@ impl<'a> Visit<'a> for Struct<'a> {
 
 		if Key == Some("ID") {
 			if let Some(Value) = &It.value {
-				let Text = match Value {
+				if let Some(Text) = match Value {
 					Expression::StringLiteral(One) => {
 						One.value.as_str().map(|Each| Each.to_string())
 					},
 
 					_ => None,
-				};
-
-				if let Some(Text) = Text {
+				} {
 					if self.Looks(&Text) {
 						self.Push(&Text, It.span.start);
 					}

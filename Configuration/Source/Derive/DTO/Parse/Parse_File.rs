@@ -394,33 +394,32 @@ pub(crate) fn Fn(
 
 					let _ = Dir.join(&Name);
 				} else {
-					let Path_Attribute = Mod.attrs.iter().find_map(|Attr| {
-						if !Attr.path().is_ident("path") {
-							return None;
-						}
+					if let Some(Path_Attribute) =
+						Mod.attrs.iter().find_map(|Attr| {
+							if !Attr.path().is_ident("path") {
+								return None;
+							}
 
-						match &Attr.meta {
-							syn::Meta::NameValue(Value) => {
-								match &Value.value {
-									syn::Expr::Lit(Expr) => {
-										match &Expr.lit {
-											Lit::Str(Text) => {
-												Some(Text.value())
-											},
+							match &Attr.meta {
+								syn::Meta::NameValue(Value) => {
+									match &Value.value {
+										syn::Expr::Lit(Expr) => {
+											match &Expr.lit {
+												Lit::Str(Text) => {
+													Some(Text.value())
+												},
 
-											_ => None,
-										}
-									},
+												_ => None,
+											}
+										},
 
-									_ => None,
-								}
-							},
+										_ => None,
+									}
+								},
 
-							_ => None,
-						}
-					});
-
-					if let Some(Path_Attribute) = Path_Attribute {
+								_ => None,
+							}
+						}) {
 						let Candidate_File = File
 							.parent()
 							.unwrap_or_else(|| Path::new(""))

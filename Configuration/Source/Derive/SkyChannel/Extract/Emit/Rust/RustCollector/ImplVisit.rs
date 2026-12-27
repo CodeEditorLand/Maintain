@@ -13,15 +13,13 @@
 impl<'ast, 'a> syn::visit::Visit<'ast> for Struct<'a> {
 	/// Record a free or path call whose callee is an emitter.
 	fn visit_expr_call(&mut self, Node:&'ast syn::ExprCall) {
-		let Name = match &*Node.func {
+		if let Some(Name) = match &*Node.func {
 			syn::Expr::Path(Value) => {
 				Value.path.segments.last().map(|Each| Each.ident.to_string())
 			},
 
 			_ => None,
-		};
-
-		if let Some(Name) = Name {
+		} {
 			if Name == "LogSkyEmit" {
 				self.Record(&Node.args, 1);
 			} else if Name == "Fn" && Notify(&Node.func) {
@@ -70,7 +68,7 @@ impl<'ast, 'a> syn::visit::Visit<'ast> for Struct<'a> {
 	/// or a `format!` prefix.
 	fn visit_local(&mut self, Node:&'ast syn::Local) {
 		if let Some(Init) = &Node.init {
-			let Name = match &Node.pat {
+			if let Some(Name) = match &Node.pat {
 				syn::Pat::Ident(Ident) => Some(Ident.ident.to_string()),
 
 				// A tuple binding (`let (Channel, Payload) = Helper(...)`)
@@ -87,9 +85,7 @@ impl<'ast, 'a> syn::visit::Visit<'ast> for Struct<'a> {
 				},
 
 				_ => None,
-			};
-
-			if let Some(Name) = Name {
+			} {
 				if let Some(Wire) = self.Resolve(&Init.expr) {
 					if Wire.Sky() {
 						if let Some(Scope) = self.Scopes.last_mut() {

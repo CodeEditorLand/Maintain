@@ -52,14 +52,15 @@ pub fn Fn(LandRoot:&Path) -> Type<Found> {
 				let Prefix =
 					Resolve_Prefix(&Call.Args[1], &Text, Call.Index, &Patterns);
 
-				let Suffix = Resolve_Method_Expr(
-					&Call.Args[2],
-					&Text,
-					Call.Index,
-					&Patterns,
-				);
-
-				if let (Some(Prefix), (true, Suffix)) = (Prefix, Suffix) {
+				if let (Some(Prefix), (true, Suffix)) = (
+					Prefix,
+					Resolve_Method_Expr(
+						&Call.Args[2],
+						&Text,
+						Call.Index,
+						&Patterns,
+					),
+				) {
 					Add(
 						&mut Out,
 						&format!("{Prefix}${Suffix}"),

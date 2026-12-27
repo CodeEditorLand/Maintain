@@ -53,11 +53,12 @@ pub(crate) fn Fn(
 		.and_then(|Each| Each.TimestampServer.as_deref())
 		.filter(|Each| !Each.trim().is_empty());
 
-	let Allowed = Settings
-		.and_then(|Each| Each.TsaCanOnlyAccessURLs.as_deref())
-		.filter(|Each| !Each.is_empty());
-
-	if let (Some(Server), Some(Allowed)) = (Timestamp, Allowed) {
+	if let (Some(Server), Some(Allowed)) = (
+		Timestamp,
+		Settings
+			.and_then(|Each| Each.TsaCanOnlyAccessURLs.as_deref())
+			.filter(|Each| !Each.is_empty()),
+	) {
 		if !Allowed.iter().any(|Each| Each.as_str() == Server) {
 			return Err(Enum::Refused(format!(
 				"binary.sign.windows.timestamp_server `{Server}` is not in \
