@@ -247,6 +247,40 @@ pub fn Fn(
 			));
 		}
 
+		// Air is a separate sidecar binary: its selected Cargo features travel
+		// in the profile environment and must agree with the same pure
+		// projection the build driver uses.
+		let Expected_Air =
+			crate::Build::Resolution::Route::Output::Cargo_Features::Air_Features(
+				Profile.Reactor, Rest_Kind, None,
+			);
+
+		let Expected_Air_Joined = Expected_Air.join(",");
+
+		let Actual_Air = Profile
+			.Environment
+			.get("AirFeatures")
+			.map(String::as_str)
+			.unwrap_or("");
+
+		if Actual_Air != Expected_Air_Joined.as_str() {
+			return Err(format!(
+				"profile matrix: `{Name}` environment AirFeatures `{Actual_Air}` disagrees with the shared Air composer `{Expected_Air_Joined}`"
+			));
+		}
+
+		if !Expected_Air.is_empty()
+			&& Profile
+				.Environment
+				.get("LAND_REACTOR_INDEXING")
+				.map(String::as_str)
+				!= Some("1")
+		{
+			return Err(format!(
+				"profile matrix: `{Name}` selects Air features but does not publish LAND_REACTOR_INDEXING=1"
+			));
+		}
+
 		if Profile.Shell == "Electron" {
 			let Command =
 				crate::Configuration::Profile::CLI::Inspect::Command::Fn(

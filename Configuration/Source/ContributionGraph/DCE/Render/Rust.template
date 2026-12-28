@@ -1,0 +1,52 @@
+//! # ContributionLiveness: generated contribution liveness table for Rest's build-time DCE
+//!
+//! Regenerate: `cargo run -q -p Maintain -- ContributionGraph Emit`.
+
+/// Schema tag of the generated contribution liveness table.
+pub const SCHEMA:&str = __LAND_TEMPLATE_SCHEMA__;
+
+/// Policy version shared with Rest's compiled-tree guard.
+pub const POLICY:&str = __LAND_TEMPLATE_POLICY__;
+
+/// Digest of the contribution graph the plan was derived from.
+pub const GRAPH_DIGEST:&str = __LAND_TEMPLATE_GRAPH_DIGEST__;
+
+/// SHA-256 of the canonical plan rows.
+pub const PLAN_DIGEST:&str = __LAND_TEMPLATE_PLAN_DIGEST__;
+
+/// High-confidence workbench-module rows whose graph disposition is `Candidate`.
+pub const CANDIDATES:usize = __LAND_TEMPLATE_CANDIDATES__;
+
+/// High-confidence workbench-module rows kept by a graph-provable rule.
+pub const KEPT:usize = __LAND_TEMPLATE_KEPT__;
+
+/// One High-confidence workbench-module prune candidate and its graph disposition.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct Row {
+	/// The original module id (the `.ts` source path in the graph).
+	pub Module:&'static str,
+
+	/// The compiled `.js` locator Rest matches, or `Module` when unsupported.
+	pub Compiled:&'static str,
+
+	/// Prune-candidate kind (`WorkbenchModule`).
+	pub Kind:&'static str,
+
+	/// Prune-candidate confidence (`High`).
+	pub Confidence:&'static str,
+
+	/// `Candidate` or `Kept`.
+	pub Disposition:&'static str,
+
+	/// Stable kebab-case reason.
+	pub Reason:&'static str,
+}
+
+/// Every High-confidence workbench-module prune candidate, sorted by `Module`.
+pub const ROWS:&[Row] = &[
+__LAND_TEMPLATE_ROWS__];
+
+/// The compiled locators whose graph disposition is `Candidate`; Rest's
+/// compiled-tree importer guard makes the final keep/blank decision.
+pub const ELIGIBLE:&[&str] = &[
+__LAND_TEMPLATE_ELIGIBLE__];

@@ -326,6 +326,40 @@ pub(crate) fn Fn(
 			.insert(String::from("CargoFeatures"), Published.join(","));
 	}
 
+	// Air is a separate sidecar binary, so its selected Cargo features travel
+	// in `AirFeatures` instead of Mountain's `CargoFeatures`. Desktop
+	// `-reactor` profiles select `ReactorIndexing`; Rest-kind profiles build
+	// no Air sidecar and base profiles leave Air on its legacy path. An
+	// explicit `AirFeatures` environment override is trimmed and deduplicated
+	// through the same pure composer the profile generator reads.
+	let Reactor_Plan = Reactor_Variant
+		|| EnvironmentVariables
+			.get("CargoFeatures")
+			.map(|Each| {
+				Each.split(',').any(|Feature| {
+					Feature.trim()
+						== crate::Build::Resolution::Route::Output::Features::Reactor_Umbrella
+				})
+			})
+			.unwrap_or(false);
+
+	let Air_Features =
+		crate::Build::Resolution::Route::Output::Cargo_Features::Air_Features(
+			Reactor_Plan,
+			Server_Shell || Web_Shell,
+			EnvironmentVariables.get("AirFeatures").map(String::as_str),
+		);
+
+	if Air_Features.is_empty() {
+		EnvironmentVariables.remove("AirFeatures");
+	} else {
+		EnvironmentVariables
+			.insert(String::from("AirFeatures"), Air_Features.join(","));
+
+		EnvironmentVariables
+			.insert(String::from("LAND_REACTOR_INDEXING"), String::from("1"));
+	}
+
 	println!(
 		"Decision: {}",
 		crate::Build::Contract::Decision::Summary::Fn(&Decision)

@@ -302,6 +302,8 @@ pub fn Fn(Facts:&InputFacts) -> Result<Output, String> {
 
 		Findings,
 
+		Absent_Optional_Inputs:Facts.Absent_Optional_Inputs.clone(),
+
 		Inputs:Facts.Inputs.clone(),
 	};
 

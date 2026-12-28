@@ -17,8 +17,10 @@ pub fn Fn(
 	Graph:&crate::ServiceGraph::Graph::Struct,
 	Modules:&[String],
 ) -> Vec<crate::ServiceGraph::DisabledImpactEntry::Struct> {
-	let Disabled:std::collections::BTreeSet<String> =
-		Modules.iter().map(|Each| Normalize(Each)).collect();
+	let Disabled:std::collections::BTreeSet<String> = Modules
+		.iter()
+		.map(|Each| crate::ServiceGraph::NormalizeModule::Fn(Each))
+		.collect();
 
 	let mut Affected:Vec<(String, std::collections::BTreeSet<String>)> =
 		Vec::new();
@@ -86,22 +88,4 @@ pub fn Fn(
 	Impact.sort_by(|Left, Right| Left.service.cmp(&Right.service));
 
 	Impact
-}
-
-fn Normalize(Module:&str) -> String {
-	let mut Result = crate::ServiceGraph::NormalizePath::Fn(Module);
-
-	if Result.ends_with(".js") {
-		let Length = Result.len();
-
-		Result.truncate(Length - 3);
-
-		Result.push_str(".ts");
-	}
-
-	if !Result.starts_with("vs/") {
-		Result = format!("vs/{Result}");
-	}
-
-	Result
 }

@@ -21,8 +21,9 @@
 //! for identity, and only the original text proves whether a write changed
 //! it. Its `extensionEnabledApiProposals` field is derived by `Merge` from the
 //! shipped built-in extension manifests (upstream manifests minus Rest's
-//! `BuiltIn` exclusion family), so runtime API-proposal grants follow the
-//! extensions that actually ship.
+//! `BuiltIn` exclusion family, plus the marketplace built-ins pinned by
+//! upstream `product.json` `builtInExtensions`), so runtime API-proposal grants
+//! follow the extensions that actually ship.
 //!
 //! Schema index: `Product` declares its children and owns no definition of its
 //! own.

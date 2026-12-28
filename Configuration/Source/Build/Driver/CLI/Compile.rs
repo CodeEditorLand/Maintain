@@ -4,6 +4,8 @@ pub mod Compile_Cocoon;
 
 pub mod Compile_Wind;
 
+pub mod Compile_Air;
+
 pub mod Rest_Rewrite_Digest;
 
 pub mod Collect_Rewrite_Sources;

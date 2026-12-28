@@ -1776,7 +1776,7 @@ fn Shell_Behavior(Shell:&str) -> String {
 
 		"Electron" => {
 			String::from(
-				"The app runs inside a Tauri-built Mountain package. The `Electron` shell label is a legacy Electron-compat shim: Wind installs Electron globals over Tauri, Rest polyfills `ipcRenderer`/`process`, and Sky's Electron layout uses Tauri events. No Electron runtime is used.",
+				"The `Electron` shell label is a legacy Electron-compat label on a Tauri-built Mountain package: Wind installs Electron globals over Tauri, Rest polyfills `ipcRenderer`/`process`, and Sky's Electron layout uses Tauri events. No Electron runtime is launched, Mountain opens no window for `Shell=Electron` (`Route::Branch::Predicate::Opens_Window` is false; the runtime path is `electron-service`), and Wind/Sky construct no `ElectronIPC` renderer transport. The profile builds and packages, but it is unsupported at runtime.",
 			)
 		},
 
@@ -1864,7 +1864,7 @@ fn Transport_Behavior(Transport:&str) -> String {
 
 		"ElectronIPC" => {
 			String::from(
-				"The `ElectronIPC` label is a legacy Electron-compat mapping: renderer-to-backend traffic uses Tauri events through the Electron-shaped shim, not Electron IPC.",
+				"The `ElectronIPC` label is a legacy Electron-compat mapping. No Electron IPC and no runnable renderer transport is constructed for it: Mountain opens no window for `Shell=Electron` and Wind/Sky map the route to a non-Tauri bridge, so the profile is unsupported at runtime beyond build and package.",
 			)
 		},
 
@@ -1976,7 +1976,7 @@ fn Launch_Profile(Profile:&Profile) -> Vec<String> {
 			));
 
 			Parts.push(String::from(
-				"The `Electron` shell label is a legacy Electron-compat shim on Tauri; no Electron runtime is used.",
+				"The `Electron` shell label is a legacy Electron-compat shim on Tauri; no Electron runtime is used and Mountain opens no window for it, so the packaged profile is unsupported at runtime.",
 			));
 		},
 

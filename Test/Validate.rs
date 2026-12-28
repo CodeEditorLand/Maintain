@@ -679,6 +679,37 @@ fn Sample() {
 }
 
 #[test]
+fn runtime_rust_hits_ignore_value_bindings_named_like_parser_crates() {
+	let Source = r#"use Theme::StyleOf;
+
+struct LocalStyle { Foreground: u32 }
+
+fn Sample(Scope: u8, Style: LocalStyle) {
+	let Style = StyleOf(Scope);
+	let _ = Style.Foreground;
+	let _ = Style.FontStyle;
+	let Syntactic = LocalStyle { Foreground: 0 };
+	let _ = Syntactic.Foreground;
+	let _ = Syntactic::Parse::Fn("real parser call");
+}
+"#;
+
+	let Hits = Parse::Extract_Runtime_Rust_Hits(Source)
+		.expect("syn parses runtime rust source");
+
+	let Observed:Vec<(String, usize)> =
+		Hits.into_iter().map(|Each| (Each.ID, Each.Line)).collect();
+
+	assert_eq!(
+		Observed,
+		vec![(
+			String::from("Syntactic/Style/Eliminate/oxc/tsrs call"),
+			11
+		)]
+	);
+}
+
+#[test]
 fn tauri_plugins_extract_expression_and_type_paths() {
 	let Source = r#"fn Sample() {
 	let _ = tauri_plugin_fs::read();

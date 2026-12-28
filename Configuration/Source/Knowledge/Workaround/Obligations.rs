@@ -40,12 +40,14 @@ pub fn Fn() -> Vec<Obligation> {
 				 @vscode/extension-telemetry@0.9 (git, markdown, typescript) \
 				 and @1.0 (github) at once; per-extension dependency \
 				 resolution or per-extension bundling is needed, as upstream \
-				 does.",
+				 does. Land resolves it with per-extension scoped placement \
+				 and a github-only compatibility facade over the installed \
+				 0.9.x reporter (Extension::Packages::Compatibility).",
 			),
 
 			Gate:String::from("cargo test -p Rest --test Extension"),
 
-			Status:String::from("Open"),
+			Status:String::from("Closed"),
 		},
 		Obligation {
 			ID:String::from("Extension::Location_Authority"),

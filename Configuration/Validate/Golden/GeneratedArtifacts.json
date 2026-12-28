@@ -1,403 +1,827 @@
 {
-  "Schema": 1,
-  "Note": "SHA-256 of every file under .config/land/generated. Regenerate only after an intentional generator/source change and review the diff.",
-  "GeneratedBy": "Maintain Validate --Only golden --Update",
-  "Artifacts": {
-    ".config/land/generated/aliases.toml": {
-      "bytes": 31310,
-      "sha256": "5619c58cd8d5caf11ac97efe2ab204e4139b2ed6d7c32ebe2ff3b04643a35418"
-    },
-    ".config/land/generated/pairings.toml": {
-      "bytes": 28289,
-      "sha256": "3648b227b780c4551e19a1ebee34b4cbbf0b45abf6396841dfde1a86d4d5ffc2"
-    },
-    ".config/land/generated/Profile_Descriptors.rs": {
-      "bytes": 51505,
-      "sha256": "d6cd2de3bb240a1c48f38de055a33e1178c4c7d4f6691360cbb2a6f878e9e32e"
-    },
-    ".config/land/generated/profiles/bundler-preparation-reactor.toml": {
-      "bytes": 3143,
-      "sha256": "20c3e147a7ee309c080c603d8307bd3359df8a0a35168bdcfaa057dadc8784d3"
-    },
-    ".config/land/generated/profiles/bundler-preparation.toml": {
-      "bytes": 3045,
-      "sha256": "a5774d85a4197922adc38be9c9d7fbb84b6a39210dcd632f96073f860f9657ca"
-    },
-    ".config/land/generated/profiles/debug-browser-bundled-reactor.toml": {
-      "bytes": 2923,
-      "sha256": "bef5193229d47379b7287ead4b598cf568582c7bc4a53c07c6a565c76baefaab"
-    },
-    ".config/land/generated/profiles/debug-browser-bundled.toml": {
-      "bytes": 2851,
-      "sha256": "f6ddc00cf1998b32b56840db24688185c2567c0ec24bd56d981770cd4272ed07"
-    },
-    ".config/land/generated/profiles/debug-bundled-all-reactor.toml": {
-      "bytes": 3033,
-      "sha256": "9698f70835dc74350e1d329c477d1f1d8f2875333d3df391a15890c0b2ab2fcf"
-    },
-    ".config/land/generated/profiles/debug-bundled-all.toml": {
-      "bytes": 2928,
-      "sha256": "afd6ce53730afc1b59760ffd5aeb1f12c1ade346b3fe9eec75a58b9dc2eaa8c3"
-    },
-    ".config/land/generated/profiles/debug-bundled-reactor.toml": {
-      "bytes": 2995,
-      "sha256": "b098223a2a5b64db3b598732ded74676dae3a82ea385ebe1c2196b6c5a91cd6e"
-    },
-    ".config/land/generated/profiles/debug-bundled.toml": {
-      "bytes": 2890,
-      "sha256": "e033f5981c15cf1756c02e5af3f24bf62ce9312b7bb77ef3796ddc190d0e49af"
-    },
-    ".config/land/generated/profiles/debug-electron-bundled-reactor.toml": {
-      "bytes": 2981,
-      "sha256": "11f641ad046e7cc2e47c331ad4eca42abc56c5737efe59546726457ba4bf8759"
-    },
-    ".config/land/generated/profiles/debug-electron-bundled.toml": {
-      "bytes": 2909,
-      "sha256": "b0c217c45d896bafdad1c5426c05a93353f5c39276d39e9de5dc47cf61ab64a5"
-    },
-    ".config/land/generated/profiles/debug-electron-reactor.toml": {
-      "bytes": 3095,
-      "sha256": "d22c8f027b03e99497c35e535707f91147ba80d7da51fd49370a2195c7128f69"
-    },
-    ".config/land/generated/profiles/debug-electron.toml": {
-      "bytes": 3023,
-      "sha256": "e861c4d7c1a7c61a2bba17fbe1d8a0e355117a03aad414d37b56b270a7804b59"
-    },
-    ".config/land/generated/profiles/debug-embedded-reactor.toml": {
-      "bytes": 3014,
-      "sha256": "b151ab94811449e4977ad7cf088d8f0189b024c5cf874abc7455e5922433987e"
-    },
-    ".config/land/generated/profiles/debug-embedded.toml": {
-      "bytes": 2895,
-      "sha256": "83d75cf02abbb849e15e08ed800f94443c67678e75d1408629641adbebe0fc96"
-    },
-    ".config/land/generated/profiles/debug-grove-reactor.toml": {
-      "bytes": 2955,
-      "sha256": "ec62588ae33276f6865ffe790e48a4b7a5724650b6e5e0f878e9b691da9c4ce7"
-    },
-    ".config/land/generated/profiles/debug-grove-web-reactor.toml": {
-      "bytes": 2895,
-      "sha256": "ef44a4659cf5630d0670719dd121fca3c3755f1a6011b972b719eae60531a684"
-    },
-    ".config/land/generated/profiles/debug-grove-web.toml": {
-      "bytes": 2823,
-      "sha256": "e735c80dd563b690031e345444b9653afe7cb3e3bc5c4b9f2ecf9326d1feab0c"
-    },
-    ".config/land/generated/profiles/debug-grove.toml": {
-      "bytes": 2862,
-      "sha256": "ee4767a57e946597042ff01c6fa6ecd5b6c79ac90438e5b14e093802898ac3e4"
-    },
-    ".config/land/generated/profiles/debug-headless-reactor.toml": {
-      "bytes": 2898,
-      "sha256": "926d0c8e4f852b8ab9d5df2275cc809ae228b84734db773c72b5e1fa63300bd3"
-    },
-    ".config/land/generated/profiles/debug-headless.toml": {
-      "bytes": 2814,
-      "sha256": "c510b6c3055b97095b3a447ce9758250ffbd2fd2060e8d6d2d2454b0d8113d4e"
-    },
-    ".config/land/generated/profiles/debug-ipc-reactor.toml": {
-      "bytes": 2971,
-      "sha256": "b28f73888552b9f8f73bc09285aecac715f5aaadbe0b8caba17b699015cd46f2"
-    },
-    ".config/land/generated/profiles/debug-ipc.toml": {
-      "bytes": 2866,
-      "sha256": "f465889c51adee7235a556ea18405dbed732ba1fa266c09869026a749483af56"
-    },
-    ".config/land/generated/profiles/debug-minimal-reactor.toml": {
-      "bytes": 2997,
-      "sha256": "ad9705c9e6fbf0c51d998b9748b84d29977d68ac9a3db6343faffc9e1faa97d2"
-    },
-    ".config/land/generated/profiles/debug-minimal.toml": {
-      "bytes": 2890,
-      "sha256": "e3c7d4685393f230741c03ebc9d1a26e8c62091695f1c16a6bab6d3964a7af37"
-    },
-    ".config/land/generated/profiles/debug-mountain-reactor.toml": {
-      "bytes": 3125,
-      "sha256": "faf4087ccc3e130a2e034d96908c73cdb2e8b46401704f35454c07c4feccdf03"
-    },
-    ".config/land/generated/profiles/debug-mountain.toml": {
-      "bytes": 3020,
-      "sha256": "588820cdcc515a557bf100cf92f2f8fe8f6f417381ac411a6a13323b976e3d65"
-    },
-    ".config/land/generated/profiles/debug-reactor.toml": {
-      "bytes": 3138,
-      "sha256": "f570c9385dffe0df14d248243273db91fd73d2c6ea4793b214205af082b92383"
-    },
-    ".config/land/generated/profiles/debug-remote-reactor.toml": {
-      "bytes": 2952,
-      "sha256": "8dc44ef645dcccc532e6eec46d62fee90451ea483e7b2910bbe47c72fe32d4ea"
-    },
-    ".config/land/generated/profiles/debug-remote.toml": {
-      "bytes": 2868,
-      "sha256": "9acbd92e35250e7d65abcaffbd61607afe95381d395898121ce170aa4006df42"
-    },
-    ".config/land/generated/profiles/debug-server-node-reactor.toml": {
-      "bytes": 2904,
-      "sha256": "d6829893210ab0984a9cc63299f84435882d97c17f1b23065243f2e75b8ae6cd"
-    },
-    ".config/land/generated/profiles/debug-server-node.toml": {
-      "bytes": 2820,
-      "sha256": "0a2077f84961102340bce60fb32e350d36d0165bfe08e22c7f93ce6a4632234e"
-    },
-    ".config/land/generated/profiles/debug-server-reactor.toml": {
-      "bytes": 2963,
-      "sha256": "a0332a516d43dfcfb00b9b720a7c6e06370f9a0d0cc9f5fcd2d6d6a5862fa3ee"
-    },
-    ".config/land/generated/profiles/debug-server.toml": {
-      "bytes": 2867,
-      "sha256": "4207bf782c549696e0242579e24b38c6d146c37aae7b81f4ea0ee158bc5ea3c7"
-    },
-    ".config/land/generated/profiles/debug-sessions-bundled-reactor.toml": {
-      "bytes": 2953,
-      "sha256": "2e14b631c614783229119c5519ba04c0899ebf2420bf12ce5d15e02f4b1a7db8"
-    },
-    ".config/land/generated/profiles/debug-sessions-bundled.toml": {
-      "bytes": 2848,
-      "sha256": "322685679066f221864fd381fea1714a676eda0b0da7518ffe2cb8d960e98570"
-    },
-    ".config/land/generated/profiles/debug-sidecar-reactor.toml": {
-      "bytes": 2977,
-      "sha256": "d260b9ab85e80679fcc723b7f1474a4764ba8c839c7c4a03c4497e7b20398c4d"
-    },
-    ".config/land/generated/profiles/debug-sidecar.toml": {
-      "bytes": 2872,
-      "sha256": "98493b387ff3f9433bd4a1718e1cd4edca7a70ad76f1665651a972fc13c53126"
-    },
-    ".config/land/generated/profiles/debug-sky-reactor.toml": {
-      "bytes": 2949,
-      "sha256": "75c4219748e51bfbe31e3e91059666e6e167831d9308883acfa7c6e97b55af0d"
-    },
-    ".config/land/generated/profiles/debug-sky.toml": {
-      "bytes": 2853,
-      "sha256": "3f13da98a8f8dce7063eaef19ffd8a431b62dd550b64bd84d43311276dbdb499"
-    },
-    ".config/land/generated/profiles/debug-static-reactor.toml": {
-      "bytes": 2960,
-      "sha256": "390e5d4ccd127a22a24669ed5016ef494ce6d7c898c02659e4ed41da1fcefef8"
-    },
-    ".config/land/generated/profiles/debug-static.toml": {
-      "bytes": 2867,
-      "sha256": "22b4ef6d6a1c69b9a7f32a4883098a1d897ba349c291ecc84d83e2f07fece650"
-    },
-    ".config/land/generated/profiles/debug-vine-grpc-reactor.toml": {
-      "bytes": 2976,
-      "sha256": "c539928bb90cc8fb3b44b4110d5d357685193083f4ef8810375430ed8f58ce31"
-    },
-    ".config/land/generated/profiles/debug-vine-grpc-web-reactor.toml": {
-      "bytes": 2923,
-      "sha256": "8e60f0ed8373584a92a7189170f3589a43d8e84e612934bbb33a326220c6e274"
-    },
-    ".config/land/generated/profiles/debug-vine-grpc-web.toml": {
-      "bytes": 2827,
-      "sha256": "76f9838b95bff9bf716dd37e6318a476c0c294bb4bac22dc4dd9d50cd4613234"
-    },
-    ".config/land/generated/profiles/debug-vine-grpc.toml": {
-      "bytes": 2880,
-      "sha256": "faa452e147114394f0d8ec30e852db4e3e69f0665f969f4c354f7336041b9f7b"
-    },
-    ".config/land/generated/profiles/debug-workbench-bundled-reactor.toml": {
-      "bytes": 2958,
-      "sha256": "fb7585b921ec06cc7b095b5c718bb272791dc76d5807b7c27bb1dde36e7551f1"
-    },
-    ".config/land/generated/profiles/debug-workbench-bundled.toml": {
-      "bytes": 2853,
-      "sha256": "ce3cd720783bceb449ba4df55ed6e0e189c6b2c4e2ac843917710acea76cf875"
-    },
-    ".config/land/generated/profiles/debug-worker-reactor.toml": {
-      "bytes": 2961,
-      "sha256": "573df057ecf3b68a38d5bbb23ad4a195b9fd7743c219f4775692ad6aa90fd5b3"
-    },
-    ".config/land/generated/profiles/debug-worker.toml": {
-      "bytes": 2868,
-      "sha256": "00328895fd5cfbf0c4fff099ea04b27a1066c6210c0366bd4a6972f77ea4cc7f"
-    },
-    ".config/land/generated/profiles/debug.toml": {
-      "bytes": 3033,
-      "sha256": "a99c8d63c9589074fb2de6a88e90046ee4efa3f0d765d9a1b637a8ffebab49f0"
-    },
-    ".config/land/generated/profiles/oxc-bundle-reactor.toml": {
-      "bytes": 3194,
-      "sha256": "ae185b13db12daca8b5dd44cd25d902080dc3c383c85dc0715608e3ced4a7fcf"
-    },
-    ".config/land/generated/profiles/oxc-bundle.toml": {
-      "bytes": 3096,
-      "sha256": "0ea5687ea231b13c2ce323c51e700bf3e70c5e9a0604aef2c72837c99ff3f77c"
-    },
-    ".config/land/generated/profiles/production-bundled-reactor.toml": {
-      "bytes": 3062,
-      "sha256": "b93348957ced49d73ff2da6d5973b12fdd4e8aab107323326e5e98f0d0e00c83"
-    },
-    ".config/land/generated/profiles/production-bundled.toml": {
-      "bytes": 2964,
-      "sha256": "06f7c6e66b3e164edd8f5234a174ad2556936eefb3248e455fd840397a598996"
-    },
-    ".config/land/generated/profiles/production-embedded-reactor.toml": {
-      "bytes": 3081,
-      "sha256": "64401d580d67b0ad556bec3d847efe7beb10b2931aa96eef87d5590070266814"
-    },
-    ".config/land/generated/profiles/production-embedded.toml": {
-      "bytes": 2969,
-      "sha256": "ffec982a2155690ace69ffd73ae6982c7bfd0630f09c0df23b4628e56dccfd82"
-    },
-    ".config/land/generated/profiles/production-grove-reactor.toml": {
-      "bytes": 3022,
-      "sha256": "31e49bf62487f0518a0d533983a49ce6e6c6173dce28443a06a75fa4617585a1"
-    },
-    ".config/land/generated/profiles/production-grove-web-reactor.toml": {
-      "bytes": 2962,
-      "sha256": "e4221efc62dc9ca8666953b892367d2250ff355e9f8e41bd146720b95bfc8deb"
-    },
-    ".config/land/generated/profiles/production-grove-web.toml": {
-      "bytes": 2897,
-      "sha256": "f7f0d2ad99900940325548701d0ef6932878d9d510fb63495ecc20b1b4335f63"
-    },
-    ".config/land/generated/profiles/production-grove.toml": {
-      "bytes": 2936,
-      "sha256": "b21d7f5c775432144f61417fd0c3afcb366b6e6064150ff7dce4fef31db2a73c"
-    },
-    ".config/land/generated/profiles/production-headless-reactor.toml": {
-      "bytes": 2965,
-      "sha256": "9729ca289ffe38b8d90fb5abdb164b6982c1e5366ce7ed693f0a2fb333355e5e"
-    },
-    ".config/land/generated/profiles/production-headless.toml": {
-      "bytes": 2888,
-      "sha256": "40ad7825d70f533c95fef679f022a95c5e877cbcbcc529776365c2c7bcd5f238"
-    },
-    ".config/land/generated/profiles/production-ipc-reactor.toml": {
-      "bytes": 3038,
-      "sha256": "76161e583e12fdc62b8c32860c085e000649e8601f0a88858f0564adeae3f870"
-    },
-    ".config/land/generated/profiles/production-ipc.toml": {
-      "bytes": 2940,
-      "sha256": "19841a5f18589ef67a1a30ff1fa0ca396f14d1d4ce59132009a7b53317f50c46"
-    },
-    ".config/land/generated/profiles/production-minimal-reactor.toml": {
-      "bytes": 3064,
-      "sha256": "5573a1296a24a1a86f352abfce9b32d7fef17fdea4ceaec86985ebb03ecd08be"
-    },
-    ".config/land/generated/profiles/production-minimal.toml": {
-      "bytes": 2964,
-      "sha256": "fdb1bf376fbabae563710381fa0e61588145717b713c87ab6c278eb43df264f3"
-    },
-    ".config/land/generated/profiles/production-reactor.toml": {
-      "bytes": 3170,
-      "sha256": "95ae542dff408b227a4a711008e386f50994b7725aafe29994939d85d9721f8c"
-    },
-    ".config/land/generated/profiles/production-remote-reactor.toml": {
-      "bytes": 3019,
-      "sha256": "8f7932acbc98cd9de2bce270a2074ff451e082e09c1632ee4eb00437f841d6f7"
-    },
-    ".config/land/generated/profiles/production-remote.toml": {
-      "bytes": 2942,
-      "sha256": "7f066185471164fafc73133f6f626de8f56e987bdb1a0fa1cc1d80cb0322fec0"
-    },
-    ".config/land/generated/profiles/production-server-node-reactor.toml": {
-      "bytes": 2971,
-      "sha256": "e260ee53b00c5d7d514d3d65f933d262b0120f82bb8783fb945f94a789bc31ac"
-    },
-    ".config/land/generated/profiles/production-server-node.toml": {
-      "bytes": 2894,
-      "sha256": "ab7eb549c540bc1beb3d38cc52e48d8ff0a1435b5919916a38f235b041165229"
-    },
-    ".config/land/generated/profiles/production-server-reactor.toml": {
-      "bytes": 3030,
-      "sha256": "549838f0d42b3a64003376b1df2f55bde73208e6784788cf4c909af3097ace1e"
-    },
-    ".config/land/generated/profiles/production-server.toml": {
-      "bytes": 2941,
-      "sha256": "bfdf8298871646fa174ba280d42e18812651dd9ec55e87a88fcb5dd56a347aa0"
-    },
-    ".config/land/generated/profiles/production-sidecar-reactor.toml": {
-      "bytes": 3044,
-      "sha256": "e46c45e1dea9449119fb66bb5c452cb092d6ef5ceef9dd02ee2d9fdbb48f5145"
-    },
-    ".config/land/generated/profiles/production-sidecar.toml": {
-      "bytes": 2946,
-      "sha256": "de66f37f66653d139c8aabdcce9f9462ebca896420bac719af8a9d53d9185418"
-    },
-    ".config/land/generated/profiles/production-sky-reactor.toml": {
-      "bytes": 3016,
-      "sha256": "e1980b7ac4a5e6882b83eced2640ea3ef9fb636f16ebfb9ec37d47b69c0edf09"
-    },
-    ".config/land/generated/profiles/production-sky.toml": {
-      "bytes": 2927,
-      "sha256": "6d5d1276a0cd331508559e803afe98e1e71bffefbd7347a89d5e447f6d491841"
-    },
-    ".config/land/generated/profiles/production-worker-reactor.toml": {
-      "bytes": 3028,
-      "sha256": "84a22185db66b3af600e1804c2a82c9cea09b11df3f754a5b929d5e6356088c7"
-    },
-    ".config/land/generated/profiles/production-worker.toml": {
-      "bytes": 2942,
-      "sha256": "532e4bf5c8ac2f8e391de8bf5cabe7e6247402191b4c7d99f94ee77ea8c2162f"
-    },
-    ".config/land/generated/profiles/production.toml": {
-      "bytes": 3072,
-      "sha256": "05e0f4e4cf57a94ee8c7fba846e735eb1fdd44176f7cadb805ba3051efab38b4"
-    },
-    ".config/land/generated/profiles/release-embedded-reactor.toml": {
-      "bytes": 3072,
-      "sha256": "07adf2083941eed9e02b34b33333cdfd395cf7aeb78d54ead14e0a2cf7350ac7"
-    },
-    ".config/land/generated/profiles/release-embedded.toml": {
-      "bytes": 2960,
-      "sha256": "b175d3ce7199b18db2dc48d2950898b844d34f539260e0225972558b69e30746"
-    },
-    ".config/land/generated/profiles/release-ipc-reactor.toml": {
-      "bytes": 3029,
-      "sha256": "a6d1d857b20738b2efcabd17a3d7d4259b57e9e1cfae61e1c6faec63cdc157ad"
-    },
-    ".config/land/generated/profiles/release-ipc.toml": {
-      "bytes": 2931,
-      "sha256": "ca1bb2a0bff69fa279692d6f1163acdf133204ac027152aece8129df987523b0"
-    },
-    ".config/land/generated/profiles/release-minimal-reactor.toml": {
-      "bytes": 3055,
-      "sha256": "d4fe103120ec8afc8e74ff881c27353d601fd2d35032b82413e0d92f1694c62d"
-    },
-    ".config/land/generated/profiles/release-minimal.toml": {
-      "bytes": 2955,
-      "sha256": "b8effbed4bc7a363e3ac1e30cbd090c8cf8e707608f7890bd3a6aa4fe6639ba9"
-    },
-    ".config/land/generated/profiles/release-reactor.toml": {
-      "bytes": 3161,
-      "sha256": "e5d761de149fad5de144a10d74c7f8e3de02ed9eb8fa85ecd3789c2bb9adf28e"
-    },
-    ".config/land/generated/profiles/release-server-reactor.toml": {
-      "bytes": 3021,
-      "sha256": "c4ec5c5a4f4ebe0a2e1dee9389baaa1d05f6fece50dd640a71e0fa5d0e070107"
-    },
-    ".config/land/generated/profiles/release-server.toml": {
-      "bytes": 2932,
-      "sha256": "1888f00f76f5a178b9c381573bbe7ddfdfdee4d8cc37aa050dc1bae8089fe157"
-    },
-    ".config/land/generated/profiles/release-sidecar-reactor.toml": {
-      "bytes": 3035,
-      "sha256": "ed92d9ac1d4e8ac81242b3dddddee87f52bb13a26fd48c70e997abc8226522b7"
-    },
-    ".config/land/generated/profiles/release-sidecar.toml": {
-      "bytes": 2937,
-      "sha256": "cc767c052a32c9cc54e4f071090052473bb5bc190e9b778bddcad3132acb6171"
-    },
-    ".config/land/generated/profiles/release.toml": {
-      "bytes": 3063,
-      "sha256": "0732c49645974fb3ce1a649fdfdae62572c2c55b3668aa598f5f01028c25c8a6"
-    },
-    ".config/land/generated/profiles/swc-bundle-reactor.toml": {
-      "bytes": 3192,
-      "sha256": "aecb8e7faff5cf49f54c32048a7001da38d2040235887c3be77dbb60b29daeca"
-    },
-    ".config/land/generated/profiles/swc-bundle.toml": {
-      "bytes": 3094,
-      "sha256": "41b229ab0bc189179fa7741ed020f23d60c93ae7332c704fcb32b244f72bbde3"
-    },
-    ".config/land/generated/profiles/web-browser-reactor.toml": {
-      "bytes": 3025,
-      "sha256": "a6a9ee28390773cf3034c53fa3db6f3c66a2a0737a2881b00e4b0df963abd7f6"
-    },
-    ".config/land/generated/profiles/web-browser.toml": {
-      "bytes": 2948,
-      "sha256": "c7d61e71ab3dcc808c9927d0f90afd49f6abf4233cfef900c6deecff9c2bd202"
-    }
-  }
+	"Artifacts": {
+		".config/land/generated/Profile_Descriptors.rs": {
+			"bytes": 188269,
+			"sha256": "c1703a50765c92d1ca918659c6d5c1dc0bc1cf9e518b0af4f3d3d37251409f84"
+		},
+		".config/land/generated/aliases.toml": {
+			"bytes": 28080,
+			"sha256": "3788d1a424d0529b5910d609d0296000e26c532f0cc8099b01aa6fc9967485c5"
+		},
+		".config/land/generated/contribution-graph/Certificate.json": {
+			"bytes": 4858,
+			"sha256": "c68d46c0f33278971b1ff0dc0f91bd890c4fa0f67dba2edcdd19ed4e9a4c5951"
+		},
+		".config/land/generated/contribution-graph/Report.json": {
+			"bytes": 1564186,
+			"sha256": "bfa26bafe510fe22be7cda573370318372910de18e088910282ab14fcc98837f"
+		},
+		".config/land/generated/feature-conformance/Certificate.json": {
+			"bytes": 31776,
+			"sha256": "69b7d39619da1e7d6fbb7a92b0ad7aa43283cb7db3a3a00b34afa9d8c459cb73"
+		},
+		".config/land/generated/feature-conformance/ConformanceMatrix.json": {
+			"bytes": 3226255,
+			"sha256": "7e9a76b6080d9b4906d1f0603b026020431c9766db3462dd40923c11920a0ae7"
+		},
+		".config/land/generated/feature-conformance/Report.md": {
+			"bytes": 120435,
+			"sha256": "61787d3dce53baf5bd3f9f4062f6633cf83c7d531a93194888d21d81118003bc"
+		},
+		".config/land/generated/feature-core/Certificate.json": {
+			"bytes": 30095,
+			"sha256": "2549ad77940cb9bb4dabf2e113bdf9e5b388052115112b4cd9859b01d8d2accb"
+		},
+		".config/land/generated/feature-core/FeatureCore.json": {
+			"bytes": 4171764,
+			"sha256": "c7fc6fd2f345c86119f78d32e38e6d76ce6ca1d8982b62be0139b2cb091d5c4c"
+		},
+		".config/land/generated/feature-core/profiles/bundler-preparation-reactor.json": {
+			"bytes": 44441,
+			"sha256": "356109570b5c59b25619d597073fbf3f80ffe3c1f4cac215b60baa6c1fe6fdef"
+		},
+		".config/land/generated/feature-core/profiles/bundler-preparation.json": {
+			"bytes": 30660,
+			"sha256": "8802928ec15dc6483bac049fcb254cf167250c36b23485990d675b21b910ba86"
+		},
+		".config/land/generated/feature-core/profiles/debug-browser-bundled-reactor.json": {
+			"bytes": 44969,
+			"sha256": "5dfd5338cb7105fbc8aa500eff0bdade713648b7f26e784c329e955bc2a1da75"
+		},
+		".config/land/generated/feature-core/profiles/debug-browser-bundled.json": {
+			"bytes": 31194,
+			"sha256": "c459964e5f012777d6c133c489a2d315d8cf88b442a43d0b9c2df00346c22b33"
+		},
+		".config/land/generated/feature-core/profiles/debug-bundled-all-reactor.json": {
+			"bytes": 44734,
+			"sha256": "5b4fdfecd63acae50fee39684a0158342034a5fb410b8689980c4c4d35834603"
+		},
+		".config/land/generated/feature-core/profiles/debug-bundled-all.json": {
+			"bytes": 30953,
+			"sha256": "db3c429177677bfbba7bfccf711019cb22695409ee492e3fbf78cc6353a3d82c"
+		},
+		".config/land/generated/feature-core/profiles/debug-bundled-reactor.json": {
+			"bytes": 44726,
+			"sha256": "fa31f67f0a0966a29f3f6870c4e088e5ca4411beaebb7bb4cdfbab20fd9726b3"
+		},
+		".config/land/generated/feature-core/profiles/debug-bundled.json": {
+			"bytes": 30945,
+			"sha256": "4389f19ff1fcd6b56aff4f62e6215c100f4fd563f350302ab99453fb56613aff"
+		},
+		".config/land/generated/feature-core/profiles/debug-electron-bundled-reactor.json": {
+			"bytes": 45216,
+			"sha256": "45f4a2779c7a888d9ec12d0deed92209e9c9775faa7a3c7a94616daa2bd13640"
+		},
+		".config/land/generated/feature-core/profiles/debug-electron-bundled.json": {
+			"bytes": 31435,
+			"sha256": "e7eb50a27505754e07ec1564ebeb74db5e71f8cfbdcdbcf72c6960bd91f1e5d1"
+		},
+		".config/land/generated/feature-core/profiles/debug-electron-reactor.json": {
+			"bytes": 45200,
+			"sha256": "ad309406a5d7925e6bc5fcff313dfd5f44bc4b1c6e5a6de3f902857327a24b23"
+		},
+		".config/land/generated/feature-core/profiles/debug-electron.json": {
+			"bytes": 31419,
+			"sha256": "a35563804f23bc611ccd94276a6bfd5ae093b3a1002ce9366c82f96a482bd15a"
+		},
+		".config/land/generated/feature-core/profiles/debug-embedded-reactor.json": {
+			"bytes": 44654,
+			"sha256": "0f2e528ede20066bc16f769e3870bf50052124dec648a83998d1b08ef29a8a3c"
+		},
+		".config/land/generated/feature-core/profiles/debug-embedded.json": {
+			"bytes": 30873,
+			"sha256": "79c43cedca1d08113d06e74ee2af498ec838656f2716c6ba95a065b3fbaf3ed8"
+		},
+		".config/land/generated/feature-core/profiles/debug-grove-reactor.json": {
+			"bytes": 44795,
+			"sha256": "a6e6522dbadd9a6b1bc054bd647b5a9feeb9aa96fb27efeee44e1883022c528d"
+		},
+		".config/land/generated/feature-core/profiles/debug-grove-web-reactor.json": {
+			"bytes": 44957,
+			"sha256": "b47446754b7c3662993dc4569e36b7b94f83a9b6e4a6b460e8f1e6ebb4260cfd"
+		},
+		".config/land/generated/feature-core/profiles/debug-grove-web.json": {
+			"bytes": 31182,
+			"sha256": "f6c5ce27d76245f303c107e5452c12fd8920f5f8053c043408f43743c605008b"
+		},
+		".config/land/generated/feature-core/profiles/debug-grove.json": {
+			"bytes": 31014,
+			"sha256": "59dfdcc2dd5808534b70ddbeb076dc75a38e239a778d027e0bf15a50db0c9197"
+		},
+		".config/land/generated/feature-core/profiles/debug-headless-reactor.json": {
+			"bytes": 44875,
+			"sha256": "14fc2230a2d4cb406374f7a30aa170bb5003075fab3d159a7aa8a8cff9eb5a1c"
+		},
+		".config/land/generated/feature-core/profiles/debug-headless.json": {
+			"bytes": 31100,
+			"sha256": "68ef6be4dafe1bdf77ccbf803a08bbfb6c00405440db221fa6e5b05aedaf3807"
+		},
+		".config/land/generated/feature-core/profiles/debug-ipc-reactor.json": {
+			"bytes": 44722,
+			"sha256": "a7b752fccdeb92034144a641f14e295375eddead6eeb725b930680dd0f840f2e"
+		},
+		".config/land/generated/feature-core/profiles/debug-ipc.json": {
+			"bytes": 30941,
+			"sha256": "6b6b2756b6dfb5c5e4d7e2039d575f6f8d06165c5cd1cb08e21984c23e3af4a8"
+		},
+		".config/land/generated/feature-core/profiles/debug-minimal-reactor.json": {
+			"bytes": 44721,
+			"sha256": "9b8482fedcbc3c26f0085bb499ffffa6aabd05a948888121ee38ab709b4dab53"
+		},
+		".config/land/generated/feature-core/profiles/debug-minimal.json": {
+			"bytes": 30940,
+			"sha256": "24f7e6a60088b92d3524bfd6dfc961ff6b7e85808c04ef53d9e9ce3614d2b0c0"
+		},
+		".config/land/generated/feature-core/profiles/debug-mountain-reactor.json": {
+			"bytes": 44727,
+			"sha256": "f01b8f587f75c6cb67a0eb5e9b7a321b1e52256037abc74bcc0ec0f08b62067a"
+		},
+		".config/land/generated/feature-core/profiles/debug-mountain.json": {
+			"bytes": 30946,
+			"sha256": "99019f7feb0c2b8d623778c86abf0aa9f9e0caae599f046f838a46d50e181165"
+		},
+		".config/land/generated/feature-core/profiles/debug-reactor.json": {
+			"bytes": 44709,
+			"sha256": "c9a7cf7cec833a8898e34760c47e7b1d28782079711b77a64a69a0a6a7f028b1"
+		},
+		".config/land/generated/feature-core/profiles/debug-remote-reactor.json": {
+			"bytes": 44876,
+			"sha256": "b8ded14475b4ab3029bd68dae5a597522b9e70aac377ba1b8d7f87fb926ddda4"
+		},
+		".config/land/generated/feature-core/profiles/debug-remote.json": {
+			"bytes": 31095,
+			"sha256": "24c3ca3842af0804885d0f573ff082de4a24f5c4b785ec8260a5010df5f1b53e"
+		},
+		".config/land/generated/feature-core/profiles/debug-server-node-reactor.json": {
+			"bytes": 44876,
+			"sha256": "348c75f018b823a79240bce81e550c5ede4dfc4e4822dc19e165d07e82145cf2"
+		},
+		".config/land/generated/feature-core/profiles/debug-server-node.json": {
+			"bytes": 31101,
+			"sha256": "79f870ea409394ab1977f12621e33a1276efa85301e3784107396e443aad44a7"
+		},
+		".config/land/generated/feature-core/profiles/debug-server-reactor.json": {
+			"bytes": 44798,
+			"sha256": "9e194873fbac39213e9d9d3d71ca5fff1dff86d78aef539338a21ca25bc744dc"
+		},
+		".config/land/generated/feature-core/profiles/debug-server.json": {
+			"bytes": 31017,
+			"sha256": "c915668800a480270be157eae787d36a1b589851734a755efd9b954544ea15e1"
+		},
+		".config/land/generated/feature-core/profiles/debug-sessions-bundled-reactor.json": {
+			"bytes": 44744,
+			"sha256": "bb4db1a8beaf4173908d69cba7bd0df6b4c9b6c0b319c0f0d349f668e6881c94"
+		},
+		".config/land/generated/feature-core/profiles/debug-sessions-bundled.json": {
+			"bytes": 30963,
+			"sha256": "756ead55b2073d99e28e53b6d43bb33334581f31d7da0a1827ef740ad363f772"
+		},
+		".config/land/generated/feature-core/profiles/debug-sidecar-reactor.json": {
+			"bytes": 44725,
+			"sha256": "ad94bf3991eceb80e00c0b955cd59be358e560c29db0703f0335c7e2304cfa1d"
+		},
+		".config/land/generated/feature-core/profiles/debug-sidecar.json": {
+			"bytes": 30944,
+			"sha256": "fb3a98ff6bbcca239198bd288880ddbc6e45c7856fd2e5c68aeee495ca137a78"
+		},
+		".config/land/generated/feature-core/profiles/debug-sky-reactor.json": {
+			"bytes": 44789,
+			"sha256": "5fea303ba1297375946e61e8477afc20f8a5490a15df5409ecb27606921d8428"
+		},
+		".config/land/generated/feature-core/profiles/debug-sky.json": {
+			"bytes": 31008,
+			"sha256": "ec397682d72cc4314177e0b10ad593102f9987faa2596de2dbba90ae12bf955a"
+		},
+		".config/land/generated/feature-core/profiles/debug-static-reactor.json": {
+			"bytes": 44792,
+			"sha256": "2e06d694b80dc6f4d4c6b106aafe42e7588f93b1b52e441532e91882876e1bc4"
+		},
+		".config/land/generated/feature-core/profiles/debug-static.json": {
+			"bytes": 31011,
+			"sha256": "98df4b8fa2dca1afe07161466f898278e4b7c97ba6ae8cb324a12afaf99ef464"
+		},
+		".config/land/generated/feature-core/profiles/debug-vine-grpc-reactor.json": {
+			"bytes": 44804,
+			"sha256": "acedfba9ea95dc6a15cc71a113a0d40bceb4777fd173d07663ddf6d071b211f8"
+		},
+		".config/land/generated/feature-core/profiles/debug-vine-grpc-web-reactor.json": {
+			"bytes": 44815,
+			"sha256": "1e06b63bdaf439b7a089a40a478dba2e2b82899a00a0c7561f839ad812ea82d2"
+		},
+		".config/land/generated/feature-core/profiles/debug-vine-grpc-web.json": {
+			"bytes": 31034,
+			"sha256": "6c26c0135a8e490324af86378e3b4afbc7ab9c1efa491192b26076f67b2c7eb6"
+		},
+		".config/land/generated/feature-core/profiles/debug-vine-grpc.json": {
+			"bytes": 31023,
+			"sha256": "029d606e870b2c9ed885fb35e139de98be5428b9190507ad90e11415cd5e9d11"
+		},
+		".config/land/generated/feature-core/profiles/debug-workbench-bundled-reactor.json": {
+			"bytes": 44746,
+			"sha256": "21ddc7edca86d209ea6a4bac7c077b9044463caac7a44b45f0da1f6846f49edb"
+		},
+		".config/land/generated/feature-core/profiles/debug-workbench-bundled.json": {
+			"bytes": 30965,
+			"sha256": "7f8fbf67bb09fa3d8a4e9bb7b84f4afc4cb509a17792e58100994e9b0dfbac05"
+		},
+		".config/land/generated/feature-core/profiles/debug-worker-reactor.json": {
+			"bytes": 44797,
+			"sha256": "591c3a5157aec574e5a3521c0c3cb441383f1ba5594a531be82b94b19bd1a8b5"
+		},
+		".config/land/generated/feature-core/profiles/debug-worker.json": {
+			"bytes": 31016,
+			"sha256": "2324ad137089d0bc32c589bb7bfe78ce3cf40ca5619d5bb409654bb2e1bfa0cd"
+		},
+		".config/land/generated/feature-core/profiles/debug.json": {
+			"bytes": 30928,
+			"sha256": "839bb6d0f61a3abd24adcac9e942dc2a17336bd94c82a10d1be567605edcfe7f"
+		},
+		".config/land/generated/feature-core/profiles/oxc-bundle-reactor.json": {
+			"bytes": 44423,
+			"sha256": "f82d594ccb6538596907b1aaaa3329c54e46d88c9f591ce35f9b1e830fdc3a15"
+		},
+		".config/land/generated/feature-core/profiles/oxc-bundle.json": {
+			"bytes": 30642,
+			"sha256": "01fda4c91e5912976d14a7874b336a64128963058eea2c288fc489ccf316f387"
+		},
+		".config/land/generated/feature-core/profiles/production-bundled-reactor.json": {
+			"bytes": 44439,
+			"sha256": "8feee3d86d0b1817f91edfb2f2865d9f7d06f1b9da247a78f209f5ebde04439c"
+		},
+		".config/land/generated/feature-core/profiles/production-bundled.json": {
+			"bytes": 30658,
+			"sha256": "2c3efff26e0e6ccb46daaf614acfc3069ae16fb89d1783a48c2681a0d3b6c0f5"
+		},
+		".config/land/generated/feature-core/profiles/production-embedded-reactor.json": {
+			"bytes": 44367,
+			"sha256": "fe7079607cf184c6c79ddff28672c98eb90c714efed315c7be49f635645586a7"
+		},
+		".config/land/generated/feature-core/profiles/production-embedded.json": {
+			"bytes": 30586,
+			"sha256": "17daf4d26a29e55cbf7d6c396df745f0e62ac0045997a49676fc45a99cfdac78"
+		},
+		".config/land/generated/feature-core/profiles/production-grove-reactor.json": {
+			"bytes": 44508,
+			"sha256": "73d865301cc304d5146cfe145f15290378cefb9c2be9aa495722b44a4ce9b10e"
+		},
+		".config/land/generated/feature-core/profiles/production-grove-web-reactor.json": {
+			"bytes": 44670,
+			"sha256": "0427496c0ea8cc8ce33c143b0e420e831094d784156818c4ab769d617b00d49e"
+		},
+		".config/land/generated/feature-core/profiles/production-grove-web.json": {
+			"bytes": 30895,
+			"sha256": "40c45419a11b8a5d03329f9b89edd8fca92f40e8ec6f6edc5eddc6bc8bcf1bc9"
+		},
+		".config/land/generated/feature-core/profiles/production-grove.json": {
+			"bytes": 30727,
+			"sha256": "dd765824f4d732bb001a809c891a3d05f0654524500cc33b0fd907d33612c014"
+		},
+		".config/land/generated/feature-core/profiles/production-headless-reactor.json": {
+			"bytes": 44588,
+			"sha256": "ffd1df44a7de83a37dbc5128c501cd87be8ce3d1fedc20e2539f25207fd7be31"
+		},
+		".config/land/generated/feature-core/profiles/production-headless.json": {
+			"bytes": 30813,
+			"sha256": "ef3b34b651a41f08bd7842733b5cfb85fb95e10cae1cf84e1404a47125be16e8"
+		},
+		".config/land/generated/feature-core/profiles/production-ipc-reactor.json": {
+			"bytes": 44435,
+			"sha256": "6bc432ac67263fd3c535293f1baae64fa9ddf8ccc92dfba2d9872f6b3113398b"
+		},
+		".config/land/generated/feature-core/profiles/production-ipc.json": {
+			"bytes": 30654,
+			"sha256": "7573457a6822fe82ad0a2f8c146b1b289ed5bb3c90a1abbc4f188989cc3d1fdd"
+		},
+		".config/land/generated/feature-core/profiles/production-minimal-reactor.json": {
+			"bytes": 44434,
+			"sha256": "886a2f0f75d03384b87083646a63c770fbeaee82118476a7185f3f80327d744d"
+		},
+		".config/land/generated/feature-core/profiles/production-minimal.json": {
+			"bytes": 30653,
+			"sha256": "89fdd2e28ab8fbeee6168430053a7f5a840edf861d6cd35851f690c08de140c1"
+		},
+		".config/land/generated/feature-core/profiles/production-reactor.json": {
+			"bytes": 44422,
+			"sha256": "dfa07eaa8d096b5bf82a5eeff0e99f491b914ae11b7539245688bb4a906a33d6"
+		},
+		".config/land/generated/feature-core/profiles/production-remote-reactor.json": {
+			"bytes": 44589,
+			"sha256": "c5b520ba3fc7ae29b2b0e9b2e6070b602821a2619ff1cff85159f4efa0c8f9ed"
+		},
+		".config/land/generated/feature-core/profiles/production-remote.json": {
+			"bytes": 30808,
+			"sha256": "3cabf11ede779cd825cde5a1c6269df6b069a63323f7271200c098bd7ec05673"
+		},
+		".config/land/generated/feature-core/profiles/production-server-node-reactor.json": {
+			"bytes": 44589,
+			"sha256": "4a1ae0c8b3896826d39e95a8864ca1c6d1cf177e4c4decd2feabac3bab0df42b"
+		},
+		".config/land/generated/feature-core/profiles/production-server-node.json": {
+			"bytes": 30814,
+			"sha256": "bcb964608a57e039960db83982681b8039a14023a3e2c7bd19134b8ad282433d"
+		},
+		".config/land/generated/feature-core/profiles/production-server-reactor.json": {
+			"bytes": 44511,
+			"sha256": "f2be2e42aa2f0342fc27c8d7aacf89560b9c57d5e1fc9e71f366f3fa2856c91b"
+		},
+		".config/land/generated/feature-core/profiles/production-server.json": {
+			"bytes": 30730,
+			"sha256": "e9e8c5b25ce1a377f9e31c44c1bc95d111433595f5f0565ff46edabba6366195"
+		},
+		".config/land/generated/feature-core/profiles/production-sidecar-reactor.json": {
+			"bytes": 44438,
+			"sha256": "5f6766457cebd7592cae165bb1177bfae21a5a1f8a364c60d1ca1b315519befa"
+		},
+		".config/land/generated/feature-core/profiles/production-sidecar.json": {
+			"bytes": 30657,
+			"sha256": "425f9dd96226ef96e074a545d68eb221c456799f6f83ce0c15dcb862d9e04ef7"
+		},
+		".config/land/generated/feature-core/profiles/production-sky-reactor.json": {
+			"bytes": 44502,
+			"sha256": "e3bd1de4dffad5d7f040f0435cd475045189d947b08815f8dce7910fbdfe44fa"
+		},
+		".config/land/generated/feature-core/profiles/production-sky.json": {
+			"bytes": 30721,
+			"sha256": "a482f8fe328ba43a77b4fb55d32ab559251ccc3af94f3949f46c6a047bd67c4e"
+		},
+		".config/land/generated/feature-core/profiles/production-worker-reactor.json": {
+			"bytes": 44510,
+			"sha256": "1e4520846c1c7c7d1f2ead40907074d36d7f66d5d69bc8bc7bddcd2d67ef624e"
+		},
+		".config/land/generated/feature-core/profiles/production-worker.json": {
+			"bytes": 30729,
+			"sha256": "4bc60d431e7029cb7a0513f2c4a3de9d78a1970a962d050e68d2a4d502e620ae"
+		},
+		".config/land/generated/feature-core/profiles/production.json": {
+			"bytes": 30641,
+			"sha256": "91660ade6d063876435dc20a2147e9f97be6826b0b5dd01824c7c2a8d3e0aee1"
+		},
+		".config/land/generated/feature-core/profiles/release-embedded-reactor.json": {
+			"bytes": 44361,
+			"sha256": "596e371d8bccca607bce82142328acd539005b74278df327022fe51cb24ba704"
+		},
+		".config/land/generated/feature-core/profiles/release-embedded.json": {
+			"bytes": 30580,
+			"sha256": "d32b779938d6c0b072b80f6a31353239804563449109cd80550a29e63e416680"
+		},
+		".config/land/generated/feature-core/profiles/release-ipc-reactor.json": {
+			"bytes": 44429,
+			"sha256": "e7703bb162d9b2a39a02a89e72bc5778631be34216335d72a80856199806e9e4"
+		},
+		".config/land/generated/feature-core/profiles/release-ipc.json": {
+			"bytes": 30648,
+			"sha256": "dd267102f75dc1abe3adb8a9c1dccd881a608114c25d630db9eabbbf8ad19b49"
+		},
+		".config/land/generated/feature-core/profiles/release-minimal-reactor.json": {
+			"bytes": 44428,
+			"sha256": "0f4409ad9ab6fd393f080be9868ef6332280efa8b4f8d56ab2311698fb49e72c"
+		},
+		".config/land/generated/feature-core/profiles/release-minimal.json": {
+			"bytes": 30647,
+			"sha256": "b48df9f367d9b682b9129742377f5ebd61967db3c26d1c4f5e98c3c3cabef7b0"
+		},
+		".config/land/generated/feature-core/profiles/release-reactor.json": {
+			"bytes": 44416,
+			"sha256": "95638e4bc7493a3703f961a2205884e8905db5b07b01e94365204cf9e7ab0764"
+		},
+		".config/land/generated/feature-core/profiles/release-server-reactor.json": {
+			"bytes": 44505,
+			"sha256": "68185ae248711b67345056f61fbbfae53d03026d37769dcdda816ca3ac3182b4"
+		},
+		".config/land/generated/feature-core/profiles/release-server.json": {
+			"bytes": 30724,
+			"sha256": "4c60ca1fdce23c5c946de327f5a2d5aa0795be77081e3402b2fd8c1dd93bae5c"
+		},
+		".config/land/generated/feature-core/profiles/release-sidecar-reactor.json": {
+			"bytes": 44432,
+			"sha256": "763a36df0221f850261404af3ab499c8c7acb6899c91fc53cecc8e689cc48efc"
+		},
+		".config/land/generated/feature-core/profiles/release-sidecar.json": {
+			"bytes": 30651,
+			"sha256": "eebce3f7d0f0abf0ed6181087adbee8d226c3724a3570e0d9fa9d899630250f4"
+		},
+		".config/land/generated/feature-core/profiles/release.json": {
+			"bytes": 30635,
+			"sha256": "2dba1599596970238c5002cf12a2823aeb6b35fc41ebc785cc7d90f4207b5702"
+		},
+		".config/land/generated/feature-core/profiles/swc-bundle-reactor.json": {
+			"bytes": 44423,
+			"sha256": "c6c178cb5e5db59bd79c832930ac5f19bc3ec7724d5ace682a130435151fadb2"
+		},
+		".config/land/generated/feature-core/profiles/swc-bundle.json": {
+			"bytes": 30642,
+			"sha256": "23c4440c12543394967a4dbb9cd521a2e8eeff163b69223cebf9d0e9c41e9e33"
+		},
+		".config/land/generated/feature-core/profiles/web-browser-reactor.json": {
+			"bytes": 44570,
+			"sha256": "0f666c940003f1426bf31ee8c93fae01d9feb6004c1e8b52147a15bb407754d5"
+		},
+		".config/land/generated/feature-core/profiles/web-browser.json": {
+			"bytes": 30795,
+			"sha256": "a460e3140d5d7e538a545e3d7036dfc5f5b8dc8e78c3afdb47a3bb66cdc32b36"
+		},
+		".config/land/generated/feature-matrix/Certificate.json": {
+			"bytes": 32950,
+			"sha256": "e00e331d6c5e91cc85c47a28c6a6e4115182a8b930bbc636529bec1f1b99e7da"
+		},
+		".config/land/generated/feature-matrix/FeatureMatrix.json": {
+			"bytes": 346312,
+			"sha256": "87a4360a3d1382a6097f461320eec268c26c43e27b971b43a4824f731c272060"
+		},
+		".config/land/generated/pairings.toml": {
+			"bytes": 32942,
+			"sha256": "23daafa9010d5b48f0bafbf65ed2d4ece736dbbedb10a8dd48f3272a99900848"
+		},
+		".config/land/generated/platform-freeze/Certificate.json": {
+			"bytes": 3789,
+			"sha256": "7478a1b2a5aa481543a69e9bbaaf37298fe5124d0d41275824baa258871fd32f"
+		},
+		".config/land/generated/profiles/bundler-preparation-reactor.toml": {
+			"bytes": 3341,
+			"sha256": "69a0505044afbe06742e7aa9dd3ff86a92bd5bd023cf4a9fae991b83e2e0102a"
+		},
+		".config/land/generated/profiles/bundler-preparation.toml": {
+			"bytes": 3204,
+			"sha256": "326e708400be2fde21d9af358dc6fb27aa979f2a4489b2ce5200e895e0b6e12d"
+		},
+		".config/land/generated/profiles/debug-browser-bundled-reactor.toml": {
+			"bytes": 3127,
+			"sha256": "2cb6528c0369212cedbc33fab28e23b4a318ff1ab32dabe7b18e5df9e7cbc69d"
+		},
+		".config/land/generated/profiles/debug-browser-bundled.toml": {
+			"bytes": 3026,
+			"sha256": "7b87abd40e51295bf79072c3aa7c7f55b32aaee560cd915221d19d6d9c49ca28"
+		},
+		".config/land/generated/profiles/debug-bundled-all-reactor.toml": {
+			"bytes": 3229,
+			"sha256": "0b4bae83f72462b5a4dcb5fd78c4f482e02285e8ba29d016b891b4dd12fc1000"
+		},
+		".config/land/generated/profiles/debug-bundled-all.toml": {
+			"bytes": 3085,
+			"sha256": "0e34dfc54776d40edf0113f6d04cdda8c267f1fa47a71e588d88f19981c75850"
+		},
+		".config/land/generated/profiles/debug-bundled-reactor.toml": {
+			"bytes": 3187,
+			"sha256": "db581c2f685b20ca8997e22f0aaf550361352745b672db578e35188544810e85"
+		},
+		".config/land/generated/profiles/debug-bundled.toml": {
+			"bytes": 3043,
+			"sha256": "da504c1967acdd981a07bd65697bbbc7b897df32e106bdde9002ed90bc050aa3"
+		},
+		".config/land/generated/profiles/debug-electron-bundled-reactor.toml": {
+			"bytes": 3208,
+			"sha256": "7b57e2f8365182234ec6a9a331ec85a382ab64d3f3a9d06c1e153186ec57a036"
+		},
+		".config/land/generated/profiles/debug-electron-bundled.toml": {
+			"bytes": 3064,
+			"sha256": "cc3e44c1c5fa2694abc549f63736085b8058e86d43dba2408bca978e81c13ff6"
+		},
+		".config/land/generated/profiles/debug-electron-reactor.toml": {
+			"bytes": 3334,
+			"sha256": "f194a4ee41c6d3838ac22d353f7445363528013e1f14e248ad681a0fa313bf4c"
+		},
+		".config/land/generated/profiles/debug-electron.toml": {
+			"bytes": 3190,
+			"sha256": "456647388713092606d233e33b692c4a9b8089532f6367451b2a2dc3fc2602fa"
+		},
+		".config/land/generated/profiles/debug-embedded-reactor.toml": {
+			"bytes": 3194,
+			"sha256": "c61865dd76a2ad53de54eb7434a7b98327b26abd14758ffbf3f4de9544ee7f87"
+		},
+		".config/land/generated/profiles/debug-embedded.toml": {
+			"bytes": 3050,
+			"sha256": "089fb963118c1aa32db06d4cf8305ddb79fc589bbb90132e47e245b1f94ddd09"
+		},
+		".config/land/generated/profiles/debug-grove-reactor.toml": {
+			"bytes": 3267,
+			"sha256": "b7303c63b41fca0a5e88affa18119d6787eb6d3d146b429246f0867478956724"
+		},
+		".config/land/generated/profiles/debug-grove-web-reactor.toml": {
+			"bytes": 3199,
+			"sha256": "289b67744ff855c68f4b182bffa92cb0f521bdb6863e7ad750758727dbc929ea"
+		},
+		".config/land/generated/profiles/debug-grove-web.toml": {
+			"bytes": 3098,
+			"sha256": "a9c24ce693ee7ba1c2f43408e5fdd402559010fad15471f6401b16c9dcf8a820"
+		},
+		".config/land/generated/profiles/debug-grove.toml": {
+			"bytes": 3123,
+			"sha256": "792589812b4855fff7cf7bf48db572925879f3fb7b2c93bc969c7141c3e2665e"
+		},
+		".config/land/generated/profiles/debug-headless-reactor.toml": {
+			"bytes": 3065,
+			"sha256": "220a16534d4242785e2dd2120832caadbff9ebcba03d788bef26d73b4fc3dd24"
+		},
+		".config/land/generated/profiles/debug-headless.toml": {
+			"bytes": 2964,
+			"sha256": "547da8a165254362a76546a750d3110aa1616c61f0c07a65a2af686451d0afc7"
+		},
+		".config/land/generated/profiles/debug-ipc-reactor.toml": {
+			"bytes": 3146,
+			"sha256": "2657a8c531a91573d44641b5c2f44f5081f32decc5759ade946e9ba26792804b"
+		},
+		".config/land/generated/profiles/debug-ipc.toml": {
+			"bytes": 3002,
+			"sha256": "87fff8f8f4f878d5d146cf752cda26a63f913cc3d0e6de84007868748ec7103c"
+		},
+		".config/land/generated/profiles/debug-minimal-reactor.toml": {
+			"bytes": 3168,
+			"sha256": "fc67fc919b67278fc9e6e614f5ddf603784b9dd780fabc1b9115ec747a2f04b5"
+		},
+		".config/land/generated/profiles/debug-minimal.toml": {
+			"bytes": 3024,
+			"sha256": "ba4b304ae207a01c54ca1a25e9e40a0d9e9e0d362255cdc2873afe8d7395f190"
+		},
+		".config/land/generated/profiles/debug-mountain-reactor.toml": {
+			"bytes": 3337,
+			"sha256": "3a7703a5395c50785f234f7a3f2abc786fd66c680cbc31e90510ddf023d859ac"
+		},
+		".config/land/generated/profiles/debug-mountain.toml": {
+			"bytes": 3193,
+			"sha256": "ab27f54f4d55b6a10bf9b4e3e4ba7899c0655d613a44eac2bafb34956540c4a1"
+		},
+		".config/land/generated/profiles/debug-reactor.toml": {
+			"bytes": 3341,
+			"sha256": "db152a44dc0f469ec0b3d7b81ffc2f8aa9825d53a596fd271208ab2435c577ce"
+		},
+		".config/land/generated/profiles/debug-remote-reactor.toml": {
+			"bytes": 3152,
+			"sha256": "c2c9dd2ef4b52adf3cba740a5029b4e6e1fcce5d55055560690661fee280e709"
+		},
+		".config/land/generated/profiles/debug-remote.toml": {
+			"bytes": 3008,
+			"sha256": "fb5192e28326f4c54a181fa44e6389df28eac4593bfeabacabf1012a3a15c7cd"
+		},
+		".config/land/generated/profiles/debug-server-node-reactor.toml": {
+			"bytes": 3062,
+			"sha256": "7f74e11890d72c88e46d840b36983f201d9d5db324293a8f7e218b1b8e29438e"
+		},
+		".config/land/generated/profiles/debug-server-node.toml": {
+			"bytes": 2961,
+			"sha256": "7a6d55dc9aaafc3631c9263905d258f1bf5e37c94b7ae8dea7895c0ba66c0e4d"
+		},
+		".config/land/generated/profiles/debug-server-reactor.toml": {
+			"bytes": 3148,
+			"sha256": "f27147fb45374c6347688b71b6bb2f3a2df3449d714f963be819309aecd24bff"
+		},
+		".config/land/generated/profiles/debug-server.toml": {
+			"bytes": 3004,
+			"sha256": "f3acc7c87ac59b5bcd5c01de0713ffd4da52d1024b717dbaf6b6014cf9a20b4e"
+		},
+		".config/land/generated/profiles/debug-sessions-bundled-reactor.toml": {
+			"bytes": 3154,
+			"sha256": "f5d310f8dc7d781b0e789a6d06c4a3b21e887e4af8066b1dfa6fbb7efdcf1905"
+		},
+		".config/land/generated/profiles/debug-sessions-bundled.toml": {
+			"bytes": 3010,
+			"sha256": "1b1e4f6e23c2dd8df4bffef245586c33065718828c8865f48258d0e8b03244d1"
+		},
+		".config/land/generated/profiles/debug-sidecar-reactor.toml": {
+			"bytes": 3168,
+			"sha256": "614a1ec5f7468dab09fff8ba167717f5dea0f416f9bb87349bd951ac18c71ba4"
+		},
+		".config/land/generated/profiles/debug-sidecar.toml": {
+			"bytes": 3024,
+			"sha256": "df4a38bf82f4d731d7416f9fa299f1ac1c59d13539accdc67d39ad8f411cb9ea"
+		},
+		".config/land/generated/profiles/debug-sky-reactor.toml": {
+			"bytes": 3142,
+			"sha256": "0e7fa785291d3d7e827a9ef000909e52c4e0ce4c219cddcc37df93e0e0eb7a6a"
+		},
+		".config/land/generated/profiles/debug-sky.toml": {
+			"bytes": 2998,
+			"sha256": "a66123c9ed6389657ae9767ae525c5219b59b21bf1edbed141f4d23755b22038"
+		},
+		".config/land/generated/profiles/debug-static-reactor.toml": {
+			"bytes": 3142,
+			"sha256": "fdc0b1d2ba85aa56efccea2f926651ca74a23b034ce42063af98fa7351c07c92"
+		},
+		".config/land/generated/profiles/debug-static.toml": {
+			"bytes": 2998,
+			"sha256": "1e11070f79e9ce96f5fbd7c43b9756066e1599db65bf5d67ef12c21adf166010"
+		},
+		".config/land/generated/profiles/debug-vine-grpc-reactor.toml": {
+			"bytes": 3178,
+			"sha256": "cf7da98891cdee23d9ad6b02599364a5b5f5cb95f405fc10585f313a9e2f4075"
+		},
+		".config/land/generated/profiles/debug-vine-grpc-web-reactor.toml": {
+			"bytes": 3132,
+			"sha256": "e998bc61748652e649b4501b9b23ae961451931c4db518aaef06d20295bde54e"
+		},
+		".config/land/generated/profiles/debug-vine-grpc-web.toml": {
+			"bytes": 2988,
+			"sha256": "46e1300fc55f9b122ebedf46a90f6a85b7bd421124d76fa7b274634f483aa3c3"
+		},
+		".config/land/generated/profiles/debug-vine-grpc.toml": {
+			"bytes": 3034,
+			"sha256": "19d454bc905274c63cb26cfc9390c4a9cf428032c7365ede4fba5d4168a4f662"
+		},
+		".config/land/generated/profiles/debug-workbench-bundled-reactor.toml": {
+			"bytes": 3160,
+			"sha256": "7bdced3996f850dcd5a4dc4c7851b464887a8a5f3ae09fc68fa0938fed0922e0"
+		},
+		".config/land/generated/profiles/debug-workbench-bundled.toml": {
+			"bytes": 3016,
+			"sha256": "dcef174eb28422dd6b0d2b0fed34d390b5ba9fa4445415aa7cd82677e94d2eda"
+		},
+		".config/land/generated/profiles/debug-worker-reactor.toml": {
+			"bytes": 3168,
+			"sha256": "02c221d1caa28eaf6178b2acd22658477ff82fdc8f965654a2e0d52d47c0af2e"
+		},
+		".config/land/generated/profiles/debug-worker.toml": {
+			"bytes": 3024,
+			"sha256": "18c1a23c87d12bd1b60b48aa111d953009b8f05ffdd445f0ecba1bba1481f869"
+		},
+		".config/land/generated/profiles/debug.toml": {
+			"bytes": 3197,
+			"sha256": "159d83836ed0defc96c5ba84b71a4a254fc594e4c8485e2f768af8cec59ddde5"
+		},
+		".config/land/generated/profiles/oxc-bundle-reactor.toml": {
+			"bytes": 3383,
+			"sha256": "9a0977fd1a7c17c6cd973991ebf643a6fc2ca5f2ed3d6da74ff5003ba0fb60ec"
+		},
+		".config/land/generated/profiles/oxc-bundle.toml": {
+			"bytes": 3246,
+			"sha256": "19648cf6a1b8733f9435262b68e3f3183191b761a733be527be0429e208cddb8"
+		},
+		".config/land/generated/profiles/production-bundled-reactor.toml": {
+			"bytes": 3259,
+			"sha256": "f37e943e2ce8e7c011770ceec70d9d73cf2a80f38896109ee405f771560bc7d1"
+		},
+		".config/land/generated/profiles/production-bundled.toml": {
+			"bytes": 3122,
+			"sha256": "d57f388980ccb1411c56d545abceea3ba2a36ab47739a8fc3b9c20051e02282a"
+		},
+		".config/land/generated/profiles/production-embedded-reactor.toml": {
+			"bytes": 3266,
+			"sha256": "0f9a08868d56ee175481cfe1da23318aea40a522d65a4f1a3c9291ada768e1b7"
+		},
+		".config/land/generated/profiles/production-embedded.toml": {
+			"bytes": 3129,
+			"sha256": "2aea5bb4dca8a1d7a656728efbe9728f82c9d2affacc9582dc0a6ab8aa8a09a4"
+		},
+		".config/land/generated/profiles/production-grove-reactor.toml": {
+			"bytes": 3339,
+			"sha256": "91fd4534d4464e33ba39b3f60c7ff84705a5bbffbbd0c24a93f057c5adedadfd"
+		},
+		".config/land/generated/profiles/production-grove-web-reactor.toml": {
+			"bytes": 3271,
+			"sha256": "d29c4b4c57123951b2f0e03d10c4b3e989500d61f2644aafd1ff47aebeb67b4f"
+		},
+		".config/land/generated/profiles/production-grove-web.toml": {
+			"bytes": 3177,
+			"sha256": "93ad2e10b65c053ba9e336c4b3fba3db198919827a3c0fa14c39881f99b8f85c"
+		},
+		".config/land/generated/profiles/production-grove.toml": {
+			"bytes": 3202,
+			"sha256": "919baf184c2c452b0182b2b8d469f8cb49054dd4c0a45dff40c3b23b97db5f42"
+		},
+		".config/land/generated/profiles/production-headless-reactor.toml": {
+			"bytes": 3137,
+			"sha256": "c7ab6c17555251491604cb2add476991315fc27fab5a8a24a9453fedfec75706"
+		},
+		".config/land/generated/profiles/production-headless.toml": {
+			"bytes": 3043,
+			"sha256": "81b4aeabbea4a108bb254722bbc132dbcd0ad1ca23b96d0dcfd32c02ed00ed4d"
+		},
+		".config/land/generated/profiles/production-ipc-reactor.toml": {
+			"bytes": 3218,
+			"sha256": "2b80684e2ca9955f709b918661b3a8fe37229e4c04d46f66f98f4cf3f852bc12"
+		},
+		".config/land/generated/profiles/production-ipc.toml": {
+			"bytes": 3081,
+			"sha256": "1f5a8a23928f94c928acb4fe0d688d9e6453fa84153797b8b00188384c797c56"
+		},
+		".config/land/generated/profiles/production-minimal-reactor.toml": {
+			"bytes": 3240,
+			"sha256": "02150be56943be916a2759d076f335dbbe1b52fa51ac0a354ecfd84adcb5ccfd"
+		},
+		".config/land/generated/profiles/production-minimal.toml": {
+			"bytes": 3103,
+			"sha256": "10a14ca24b29fc2dca00bc1ad2fcd1f93c755cebfd91747875b128fc13d7032b"
+		},
+		".config/land/generated/profiles/production-reactor.toml": {
+			"bytes": 3378,
+			"sha256": "d5fe96ba336958e98caebb3954df0840427c416e8b0735bfa2c96fed11a226c1"
+		},
+		".config/land/generated/profiles/production-remote-reactor.toml": {
+			"bytes": 3224,
+			"sha256": "d95e750d80da5e39581cfea430730bbee5339a57026fab65d799721aaf5d9f97"
+		},
+		".config/land/generated/profiles/production-remote.toml": {
+			"bytes": 3087,
+			"sha256": "03466ffdb854be7870e8e5d0201451d4c2ce6907555e24b915963e0e9cfd05ac"
+		},
+		".config/land/generated/profiles/production-server-node-reactor.toml": {
+			"bytes": 3134,
+			"sha256": "b5ed067aa6c5f617ce0b156a8cca7821fb9e034ec11d9ecb29212ce1402f9000"
+		},
+		".config/land/generated/profiles/production-server-node.toml": {
+			"bytes": 3040,
+			"sha256": "30bd1727bae2d6b2646b8a60f783e2200533459395495a1d17c410d28872880d"
+		},
+		".config/land/generated/profiles/production-server-reactor.toml": {
+			"bytes": 3220,
+			"sha256": "589f0f261c2bc56f1b1202e439463ad8d6a8b6dc04b9dbcd23378bb919267873"
+		},
+		".config/land/generated/profiles/production-server.toml": {
+			"bytes": 3083,
+			"sha256": "31aff49ae51365f0f8beafc124e714a7aa1c40e4c879c08be885b3a4da9d9a51"
+		},
+		".config/land/generated/profiles/production-sidecar-reactor.toml": {
+			"bytes": 3240,
+			"sha256": "031cfe9b72e05f45e0bdf218e5e235f5a7c0a4266850587b3339327869d4b021"
+		},
+		".config/land/generated/profiles/production-sidecar.toml": {
+			"bytes": 3103,
+			"sha256": "6e6c13f8edcc125e6cc61b95bbc3f61b327c80a1463b217d69b56acb2495d369"
+		},
+		".config/land/generated/profiles/production-sky-reactor.toml": {
+			"bytes": 3214,
+			"sha256": "2f405638a28bfc89c2fe7d0a1b3e3dfc809a5c317f149dffd36af15238fed288"
+		},
+		".config/land/generated/profiles/production-sky.toml": {
+			"bytes": 3077,
+			"sha256": "6a228cb06589c94d62e1c101471d2d1c8e3bfae570dcc62ad20e011539a38a93"
+		},
+		".config/land/generated/profiles/production-worker-reactor.toml": {
+			"bytes": 3240,
+			"sha256": "61bcbc728373a86c11ed67a773f6e2fc2bcb7ccec9ef7387b9e17f15f27b729c"
+		},
+		".config/land/generated/profiles/production-worker.toml": {
+			"bytes": 3103,
+			"sha256": "3f865adcbcf4d53fc2fedf3bd13e224273810b39d80ac4b5cb2de427da2b2e4f"
+		},
+		".config/land/generated/profiles/production.toml": {
+			"bytes": 3241,
+			"sha256": "6d06d16d96098abe979b33e12caa7b569cd6262584a9dd9040c47135ccf428d1"
+		},
+		".config/land/generated/profiles/release-embedded-reactor.toml": {
+			"bytes": 3254,
+			"sha256": "b748a88bf6d908a191ecdcc2cb474da09cc7e4e57a212ad63375a5d29f2c8db8"
+		},
+		".config/land/generated/profiles/release-embedded.toml": {
+			"bytes": 3117,
+			"sha256": "e2c6bc34108c16766d7fd7cc9631714bd31830efdb311ec70b4e07e268d1bf86"
+		},
+		".config/land/generated/profiles/release-ipc-reactor.toml": {
+			"bytes": 3206,
+			"sha256": "89cf6cbe8eca3b032e1ef02e78bfbb61a341be3ebf47fa526ce4a7f304425f60"
+		},
+		".config/land/generated/profiles/release-ipc.toml": {
+			"bytes": 3069,
+			"sha256": "66a69b7a9b21b58ebc83bf8654b62faa4475e3fb4b1ee292e21406146ab4610c"
+		},
+		".config/land/generated/profiles/release-minimal-reactor.toml": {
+			"bytes": 3228,
+			"sha256": "9ba48f5c9cd5136f7609a739244771e4d648f705cc0099491c9b026a20119b4b"
+		},
+		".config/land/generated/profiles/release-minimal.toml": {
+			"bytes": 3091,
+			"sha256": "5b0178c570895d3af347ef863c87f4790d06c7a65a7467e7df3f888d281a603e"
+		},
+		".config/land/generated/profiles/release-reactor.toml": {
+			"bytes": 3366,
+			"sha256": "84cdd72a25121c8dd81afe1d0aa8a036472b76a07dc46ec15c30b2cb64454089"
+		},
+		".config/land/generated/profiles/release-server-reactor.toml": {
+			"bytes": 3208,
+			"sha256": "be76ed256b4e745490f40dcb21817e56f96fe325cbe5f88c5df9d5e20fcfce57"
+		},
+		".config/land/generated/profiles/release-server.toml": {
+			"bytes": 3071,
+			"sha256": "42ca2b1dfeea22344a71bff74cd5853b79053ab0e13c9f58b222fbdc8de3c6b3"
+		},
+		".config/land/generated/profiles/release-sidecar-reactor.toml": {
+			"bytes": 3228,
+			"sha256": "b913920752cbb5b43ddfb533d73108a01c10c7b5356dcfc52b3d5c5b8e0d6a0d"
+		},
+		".config/land/generated/profiles/release-sidecar.toml": {
+			"bytes": 3091,
+			"sha256": "1a2fa34f8b4a64c285a3c30c6afcae7ed333e913041ad12fd9d177d0744fd492"
+		},
+		".config/land/generated/profiles/release.toml": {
+			"bytes": 3229,
+			"sha256": "aab95ad1f79cf3f925726c78cf2a779b3c1b6e0eab6d2f68c9e19deac8a8fd62"
+		},
+		".config/land/generated/profiles/swc-bundle-reactor.toml": {
+			"bytes": 3381,
+			"sha256": "b535d895f0cd08bad14be118d39401241aaaf554abf761e721396663a6d14b05"
+		},
+		".config/land/generated/profiles/swc-bundle.toml": {
+			"bytes": 3244,
+			"sha256": "9defba39b835f66fa648ad9c0d16df0d6451dc47fbc8b7775e33bcf1a43b06bb"
+		},
+		".config/land/generated/profiles/web-browser-reactor.toml": {
+			"bytes": 3200,
+			"sha256": "e93dd566bf390c37ef015c99a51f5317a4cb52092fd67e4a1d0ff97ad939d2dc"
+		},
+		".config/land/generated/profiles/web-browser.toml": {
+			"bytes": 3106,
+			"sha256": "a5c183a53af42369cbe5647c46effb5a6c3e55e641aeb9ea7b6aaa792dd19228"
+		}
+	},
+	"GeneratedBy": "Maintain Validate --Update",
+	"Note": "SHA-256 of every file under .config/land/generated. Regenerate only after an intentional generator/source change and review the diff.",
+	"Schema": 1
 }

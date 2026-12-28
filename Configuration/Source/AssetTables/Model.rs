@@ -17,13 +17,13 @@
 /// Schema tag of the generated Rust and TypeScript projections.
 pub const Output_Schema:&str = "Land.AssetTables/1";
 
-/// One fingerprinted input file (or a missing optional label table).
+/// One fingerprinted input file with its SHA-256 digest.
 #[derive(Clone, Debug, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
 pub struct InputDigest {
 	pub Path:String,
 
-	/// `File` for a digested file, `Missing` for an absent optional
-	/// `package.nls.json`.
+	/// `File` for a digested file. Absent optional label tables are recorded
+	/// by path in `Output.Absent_Optional_Inputs`, never as a `Missing` row.
 	pub Kind:String,
 
 	pub SHA256:String,
@@ -134,6 +134,11 @@ pub struct Output {
 	pub Counts:Counts,
 
 	pub Findings:Vec<Finding>,
+
+	/// Sorted relative paths of optional label tables that were absent when
+	/// the tables were derived. Attested in the certificate metadata while
+	/// the fingerprint still distinguishes absence from any file content.
+	pub Absent_Optional_Inputs:Vec<String>,
 
 	pub Inputs:Vec<InputDigest>,
 }

@@ -1227,10 +1227,8 @@ fn Omission_Policy(
 
 	if Any_Reachable {
 		return match Policy {
-			// Explicit opt-in: opt-in features, build-only gates, the debug
-			// DevLog gate and reactor slices outside the ReactorBackend
-			// umbrella (ReactorSCMReplay, ReactorNotificationProgress,
-			// ReactorGitProcess) are reachable but not selected by a generated
+			// Explicit opt-in: opt-in features, build-only gates and the debug
+			// DevLog gate are reachable but not selected by a generated
 			// profile. They are accepted OptInRequired omissions.
 			"OptIn" | "BuildOnly" | "DevLog" | "Reactor" => (
 				Contract::Omission_OptInRequired.to_string(),

@@ -55,7 +55,7 @@ Exit codes: 0 all required checks passed, 1 a check failed, 2 usage/setup error.
 
 Checks: package-layout, build-metadata, health, root-html (CSP, module script,
 bundle mount), bundle-entry, worker-main, worker-closure (static relative
-imports), worker-iframe, worker-descriptor-rewrite, tree-aliases,
+imports), worker-iframe, worker-descriptor-rewrite, vs-alias, tree-aliases,
 negative-/out/vs/..., negative-/serve.js, negative-/Host/index.html,
 port-closed.`;
 
@@ -495,6 +495,14 @@ async function main() {
 			`GET ${extensionHostPath} -> HTTP ${extensionHost.status ?? 'ERR'}; ${JSON.stringify(descriptor)}${descriptorOk ? '' : ' (stale compiled tree: restage Rest server with Rewrite::Resource::Worker)'}`,
 		);
 
+		// Bare `/vs/*` alias (non-bundled Sky Browser entry and upstream modules
+		// that request `/vs/...` at the origin root) maps to the compiled tree.
+		const vsAlias = await httpGet('/vs/workbench/api/worker/extensionHostWorkerMain.js');
+		const vsAliasOk = vsAlias.status === 200
+			&& vsAlias.contentType.toLowerCase().includes('javascript')
+			&& vsAlias.buffer.length > 0;
+		addCheck('vs-alias', vsAliasOk, true, `GET /vs/workbench/api/worker/extensionHostWorkerMain.js -> HTTP ${vsAlias.status ?? 'ERR'} content-type=${vsAlias.contentType || 'none'} ${vsAlias.buffer.length} bytes`);
+
 		const seti = await httpGet('/Static/Application/extensions/theme-seti/package.json');
 		let setiName = null;
 		try { setiName = JSON.parse(seti.buffer.toString('utf8')).name ?? null; } catch { /* reported below */ }
@@ -509,7 +517,7 @@ async function main() {
 			addCheck(`negative-${negativePath}`, negative.status === 404, true, `GET ${negativePath} -> HTTP ${negative.status ?? 'ERR'} (expected 404)`);
 		}
 	} else {
-		for (const id of ['root-html', 'bundle-entry', 'worker-main', 'worker-closure', 'worker-iframe', 'worker-descriptor-rewrite', 'tree-aliases', 'negative-/out/vs/workbench/api/worker/extensionHostWorker.js', 'negative-/serve.js', 'negative-/Host/index.html']) {
+		for (const id of ['root-html', 'bundle-entry', 'worker-main', 'worker-closure', 'worker-iframe', 'worker-descriptor-rewrite', 'vs-alias', 'tree-aliases', 'negative-/out/vs/workbench/api/worker/extensionHostWorker.js', 'negative-/serve.js', 'negative-/Host/index.html']) {
 			addCheck(id, false, true, 'skipped: host did not become healthy');
 		}
 	}

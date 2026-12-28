@@ -24,24 +24,6 @@ pub static Const:LazyLock<Vec<String>> = LazyLock::new(Fn);
 pub fn Fn() -> Vec<String> {
 	Rest::Disable::Witness::Fn()
 		.into_iter()
-		.map(|Each| Normalize(&Each.Module))
+		.map(|Each| crate::ServiceGraph::NormalizeModule::Fn(&Each.Module))
 		.collect()
-}
-
-fn Normalize(Module:&str) -> String {
-	let mut Result = crate::ServiceGraph::NormalizePath::Fn(Module);
-
-	if Result.ends_with(".js") {
-		let Length = Result.len();
-
-		Result.truncate(Length - 3);
-
-		Result.push_str(".ts");
-	}
-
-	if !Result.starts_with("vs/") {
-		Result = format!("vs/{Result}");
-	}
-
-	Result
 }

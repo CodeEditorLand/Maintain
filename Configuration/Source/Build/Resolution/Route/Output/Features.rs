@@ -26,6 +26,11 @@ pub const Reactor_Suffix:&str = "-reactor";
 /// is therefore never a route gate.
 pub const Rest_Reactor_Gate:&str = "RestReactorBuild";
 
+/// The Air-side Reactor compile gate selected by a desktop `-reactor` profile.
+/// It is declared by `Element/Air/Cargo.toml`, not by Mountain or Rest, and
+/// travels to the Air sidecar build through the resolved `AirFeatures` key.
+pub const Air_Reactor_Gate:&str = "ReactorIndexing";
+
 /// Whether a preset shell builds the Rest server tree (`Browser` or `Node`)
 /// rather than the Tauri/Electron desktop path. This is the single shell
 /// classification every generator, gate and build branch reads.

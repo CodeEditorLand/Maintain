@@ -1,0 +1,1 @@
+		__LAND_TEMPLATE_FEATURE__ => cfg!(feature = __LAND_TEMPLATE_FEATURE__),

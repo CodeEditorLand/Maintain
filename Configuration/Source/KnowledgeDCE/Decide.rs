@@ -368,7 +368,13 @@ pub fn ResolveHostOf(
 		.cloned()
 		.unwrap_or_else(|| "Embedded".to_string());
 
-	let Host = if Product == "Server" {
+	// `Remote` (`Workbench=RemoteWeb`, `ExtensionHost=ServerNode`,
+	// `Transport=ServerWS`) is served by the Rest Node server that Mountain's
+	// `RemoteWeb` window launches from `serve.js` when `LandRemoteURL` is
+	// unset, so it takes the URL-loading `Tauri-Server` host and its resource
+	// map even though its Rest compile product stays `Static`. Every other
+	// non-Server product keeps the embedded/disk Tauri host.
+	let Host = if Product == "Server" || Preset == "Remote" {
 		"Tauri-Server".to_string()
 	} else if SchemeAssets == "FileSystem" && !EmbeddedPreset {
 		"Tauri".to_string()

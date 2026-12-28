@@ -9,6 +9,11 @@
 //!   certificate; compare the recorded manifest entry set and metadata with the
 //!   ledger; recompute every recorded input/output digest; check the producer
 //!   banner of every checked-in code/Markdown output.
+//! - Declared inputs are compared through `Digest::Clean`, the same
+//!   canonicalizer `Digest::Input` uses when recording manifest paths, so a
+//!   parenthetical ledger annotation such as `Target/Knowledge.redb (Editor
+//!   plan)` stays metadata and matches the recorded `Target/Knowledge.redb`
+//!   row instead of producing a missing/extra pair.
 //! - `MUST` report every finding in deterministic `(ID, Kind, Path)` order and
 //!   never stop at the first one.
 //! - `MUST NOT` write; a missing manifest is the finding `MissingManifest`, not
@@ -455,10 +460,16 @@ pub fn Fn(Root:&Path) -> Result<Vec<Finding>, String> {
 			Entry.Inputs.iter().map(|Each| (Each.Path.as_str(), Each)).collect();
 
 		let Declared_Inputs:BTreeMap<&str, ()> =
-			Spec.Inputs.iter().map(|Each| (Each.as_str(), ())).collect();
+			Spec
+				.Inputs
+				.iter()
+				.map(|Each| (super::Digest::Clean(Each), ()))
+				.collect();
 
-		for Path in &Spec.Inputs {
-			if !Recorded_Inputs.contains_key(Path.as_str()) {
+		for Declared in &Spec.Inputs {
+			let Path = super::Digest::Clean(Declared);
+
+			if !Recorded_Inputs.contains_key(Path) {
 				Findings.push(Finding(
 					&Spec.ID,
 					"ManifestInputMissing",
@@ -470,11 +481,11 @@ pub fn Fn(Root:&Path) -> Result<Vec<Finding>, String> {
 				continue;
 			}
 
-			let Some(Recorded) = Recorded_Inputs.get(Path.as_str()) else {
+			let Some(Recorded) = Recorded_Inputs.get(Path) else {
 				continue;
 			};
 
-			let Current = super::Digest::Input(Root, Path);
+			let Current = super::Digest::Input(Root, Declared);
 
 			if Recorded.Kind == "Symbolic" || Current.Kind == "Symbolic" {
 				if Recorded.Kind != Current.Kind {

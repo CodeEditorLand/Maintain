@@ -185,7 +185,7 @@ const ArrayLiteral = (text, name) => {
 	return [...match[1].matchAll(/"([^"]+)"/g)].map((each) => each[1]);
 };
 
-test("Reactor umbrella registry and Mountain manifest agree with the three opt-in actors", () => {
+test("Reactor umbrella registry and Mountain manifest agree on the 46-member umbrella with no pending opt-in actors", () => {
 	const manifest = Read("Element/Mountain/Cargo.toml");
 	const registry = Read("Element/Maintain/Configuration/Source/FeatureCore/Registry.rs");
 	const backendMatch = /^ReactorBackend\s*=\s*\[([\s\S]*?)^\]/m.exec(manifest);
@@ -195,16 +195,21 @@ test("Reactor umbrella registry and Mountain manifest agree with the three opt-i
 	const umbrella = ArrayLiteral(registry, "Reactor_Umbrella_Members");
 	const notUmbrella = ArrayLiteral(registry, "Reactor_Not_Umbrella");
 	assert.deepEqual([...backendMembers].sort(), [...umbrella].sort(), "Cargo ReactorBackend members must equal Registry Reactor_Umbrella_Members");
-	assert.deepEqual([...notUmbrella].sort(), ["ReactorGitProcess", "ReactorNotificationProgress", "ReactorSCMReplay"]);
+	assert.equal(umbrella.length, 46, "ReactorBackend carries all 46 declared Reactor* leaves");
+	assert.deepEqual([...notUmbrella].sort(), [], "no declared Reactor* actor remains outside the umbrella");
+	for (const promoted of ["ReactorGitProcess", "ReactorNotificationProgress", "ReactorSCMReplay"]) {
+		assert.ok(umbrella.includes(promoted), `${promoted} is a ReactorBackend umbrella member`);
+		assert.ok(!notUmbrella.includes(promoted), `${promoted} is no longer a pending opt-in actor`);
+	}
 	const expectedDeclared = declared.filter((name) => name !== "ReactorBackend").sort();
-	assert.deepEqual([...umbrella, ...notUmbrella].sort(), expectedDeclared, "every declared Reactor* feature is either an umbrella member or a documented opt-in");
+	assert.deepEqual([...umbrella, ...notUmbrella].sort(), expectedDeclared, "every declared Reactor* feature is an umbrella member or a documented opt-in");
 	assert.equal(new Set([...umbrella, ...notUmbrella]).size, umbrella.length + notUmbrella.length, "umbrella and opt-in lists are disjoint");
 	const defaultMatch = /^default\s*=\s*\[([\s\S]*?)^\]/m.exec(manifest);
 	assert.ok(defaultMatch, "default feature list not found");
 	assert.doesNotMatch(defaultMatch[1], /Reactor[A-Z]/, "Reactor* features stay out of default");
 });
 
-test("pending SCM replay actor keeps the fixed retained-ceiling default and regression test", () => {
+test("SCM replay actor keeps the fixed retained-ceiling default and regression test", () => {
 	const limits = Read("Element/Mountain/Configuration/Source/Track/Effect/CreateEffectForRequest/SCM/Replay/Limits.rs");
 	const tests = Read("Element/Mountain/Configuration/Source/Track/Effect/CreateEffectForRequest/SCM/Replay/Test.rs");
 	const replay = Read("Element/Mountain/Configuration/Source/Track/Effect/CreateEffectForRequest/SCM/Replay.rs");

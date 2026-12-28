@@ -4,7 +4,8 @@
 //!
 //! - `Resolve(Environment, WorkbenchRoute) -> Type<Resolution>`: selects the
 //!   host adapter through the typed `KnowledgeDCE::Decide::ResolveHostOf`
-//!   machine (`Host_And_Embedded`; `Tauri-Server` when `Product=Server`, else
+//!   machine (`Host_And_Embedded`; `Tauri-Server` when `Product=Server` or the
+//!   `Remote` preset (the URL-loading `RemoteWeb` route), else
 //!   `Tauri` when `TierSchemeAssets=FileSystem` without the
 //!   `Embedded`/`Minimal` preset, `Tauri-Embed` otherwise), reads the host row
 //!   and its `Disk` `Host_Entry` rows from the compiled-in

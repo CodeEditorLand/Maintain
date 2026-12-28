@@ -107,6 +107,8 @@ pub(crate) const Const:&[&str] = &[
 	"Shared::Sign::Validate_With",
 	"Shared::URLHandler::Create_URI",
 	"Shared::Utilities::Path::PathExtraction::PercentDecode",
+	"Shared::Utilities::Path::UserdataDir::Resolve",
+	"Shared::Utilities::Path::UserdataDir::ResolveConfiguration",
 	"Shared::Utilities::Wire::JSONValueHelpers::Flag::ArgBool",
 	"Shared::Utilities::Wire::JSONValueHelpers::Flag::ArgBoolTrue",
 	"Shared::Utilities::Wire::JSONValueHelpers::Flag::ArgVal",

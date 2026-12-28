@@ -64,8 +64,8 @@ pub(crate) struct Context {
 impl Context {
 	/// Resolve the cache context from the environment and `Root`.
 	fn Of(Root:&Path) -> Self {
-		let Workspace =
-			Workspace_Root(Root).unwrap_or_else(|| Root.to_path_buf());
+		let Workspace = Hosted::File::Workspace_Root::Fn(Root)
+			.unwrap_or_else(|| Root.to_path_buf());
 
 		let Dir = match std::env::var("LAND_REACTOR_BUNDLE_CACHE") {
 			Ok(Explicit) if !Explicit.trim().is_empty() => {
@@ -180,23 +180,6 @@ impl Counters {
 			Pruned:self.Pruned.load(Ordering::Relaxed),
 		}
 	}
-}
-
-/// The nearest ancestor of `Start` whose `Cargo.toml` declares a workspace.
-fn Workspace_Root(Start:&Path) -> Option<PathBuf> {
-	let mut Current = Some(Start);
-
-	while let Some(Dir) = Current {
-		if let Ok(Text) = std::fs::read_to_string(Dir.join("Cargo.toml")) {
-			if Text.lines().any(|Line| Line.trim() == "[workspace]") {
-				return Some(Dir.to_path_buf());
-			}
-		}
-
-		Current = Dir.parent();
-	}
-
-	None
 }
 
 /// Run the workbench bundle stage with the content-addressed skip cache.

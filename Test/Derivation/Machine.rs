@@ -991,6 +991,65 @@ fn Conformance_Rejects_Inconsistent_Manifest_In_Scratch() {
 		"changed manifest must make the certificate stale"
 	);
 
+	// Spellings that differ only in ASCII letter case are one canonical
+	// (surface, family) group; a second row for the same group is rejected.
+	let mut Case_Variant = Conformance_Manifest();
+
+	Case_Variant["certificates"]
+		.as_array_mut()
+		.expect("certificates array")
+		.push(serde_json::json!({
+			"checks": 1,
+			"exact": false,
+			"failed": 0,
+			"family": "routing",
+			"fidelity": "Unverified",
+			"gaps": 0,
+			"oracle": "Structural",
+			"passed": 1,
+			"suite": "Routing::Policy",
+			"surface": "routing::beta",
+			"unsupported": 0
+		}));
+
+	Case_Variant["counts"]["certificates"] = serde_json::json!(3);
+
+	Case_Variant["counts"]["families"] = serde_json::json!(3);
+
+	Case_Variant["families"] =
+		serde_json::json!(["Routing", "State", "routing"]);
+
+	Case_Variant["report"]["checks"] = serde_json::json!(4);
+
+	Case_Variant["report"]["passed"] = serde_json::json!(4);
+
+	Case_Variant["report"]["suites"] = serde_json::json!(3);
+
+	Write_Conformance_File(
+		&Manifest_Path,
+		&format!(
+			"{}\n",
+			serde_json::to_string_pretty(&Case_Variant)
+				.expect("case-variant manifest json")
+		),
+	);
+
+	let Case_Variant_Bad = Machine
+		.Derive::<LibraryMaintain::Derivation::Conformance::Domain>(&Input)
+		.expect("case-variant fixture derive");
+
+	assert!(!Case_Variant_Bad.Value.Ok());
+
+	assert!(
+		Case_Variant_Bad.Value.Problems.iter().any(|Each| {
+			Each.contains(
+				"certificates[2] (routing::beta / routing): duplicate (surface, family) certificate row"
+			)
+		}),
+		"problems: {:?}",
+		Case_Variant_Bad.Value.Problems
+	);
+
 	let _ = std::fs::remove_dir_all(&Scratch);
 }
 

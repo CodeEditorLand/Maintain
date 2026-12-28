@@ -14,7 +14,9 @@
 //! - `MUST` grant API proposals only to shipped built-ins and only for the
 //!   proposals they declare in `enabledApiProposals` (mechanism:
 //!   `Collect_Proposals::Collect` reads the upstream manifests minus the Rest
-//!   `BuiltIn` exclusion family and overwrites the derived map on every run).
+//!   `BuiltIn` exclusion family, adds the marketplace built-ins pinned by
+//!   upstream `product.json` `builtInExtensions`, and overwrites the derived
+//!   map on every run).
 //! - Refuses an environment resolution or JSON serialisation failure
 //!   (mechanism: `Enum::Refused` / `Enum::Manifest` via `Result`).
 //!

@@ -3,7 +3,7 @@
 //! ## Contract
 //!
 //! - `Domain` implements `Hosted::Derivation::Domain` with `ID =
-//!   "Maintain.AssetTables"` and `VERSION = "asset-tables/1"`.
+//!   "Maintain.AssetTables"` and `VERSION = "asset-tables/2"`.
 //! - `Input { Root }` is the Land root; `Fingerprint` hashes the domain id,
 //!   version, every `Hosted::MIME::FromExtension::ROWS` row, the MIME source
 //!   file, the Rest contribution fact and every theme label table (or a missing
@@ -54,7 +54,7 @@ impl DerivationDomain for Domain {
 
 	const ID:&'static str = "Maintain.AssetTables";
 
-	const VERSION:&'static str = "asset-tables/1";
+	const VERSION:&'static str = "asset-tables/2";
 
 	fn Fingerprint(Input:&Self::Input) -> Result<Fingerprint, Error> {
 		let mut Out = Fingerprint::New();

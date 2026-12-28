@@ -4,17 +4,24 @@
 //!
 //! - `Collect(LandRoot:&Path) -> Type<Value>`: read every upstream built-in
 //!   extension manifest under
-//!   `Dependency/Microsoft/Dependency/Editor/extensions/*/package.json`,
-//!   skip the directories the Rest `BuiltIn` exclusion family withholds,
-//!   and return the `extensionEnabledApiProposals` object: each shipped
-//!   built-in's `<publisher>.<name>` lowercased identifier mapped to its
-//!   declared `enabledApiProposals`, sorted and deduplicated.
+//!   `Dependency/Microsoft/Dependency/Editor/extensions/*/package.json`, skip
+//!   the directories the Rest `BuiltIn` exclusion family withholds, add every
+//!   marketplace built-in pinned by upstream `product.json`
+//!   `builtInExtensions`, and return the `extensionEnabledApiProposals` object:
+//!   each shipped built-in's `<publisher>.<name>` lowercased identifier mapped
+//!   to its declared `enabledApiProposals`, sorted and deduplicated.
 //! - `MUST` grant only proposals a shipped built-in declares: an extension
 //!   without `enabledApiProposals` gets no entry, and an excluded or
 //!   proprietary built-in gets none (mechanism: the Rest exclusion family and
 //!   the per-manifest read).
-//! - `MUST` be deterministic: directories and proposals are sorted, so the
-//!   same manifests yield identical JSON (mechanism: sorted directory list,
+//! - `MUST` cover the pinned marketplace built-ins (the js-debug trio staged by
+//!   `Rest::Extension::Builtin`) whose manifests are not in the upstream
+//!   `extensions/` tree: when the staged manifest exists at the pinned version
+//!   its declared proposals are used, otherwise the authored `PINNED_PROPOSALS`
+//!   table for that exact `name@version` supplies them (mechanism:
+//!   `Pinned_Builtins`, `Staged_Pinned_Proposals`, `Pinned_Proposals`).
+//! - `MUST` be deterministic: directories, pins and proposals are sorted, so
+//!   the same manifests yield identical JSON (mechanism: sorted directory list,
 //!   sorted proposal list and sorted map keys).
 //! - Refuses an unreadable upstream extensions directory as `Enum::Manifest`
 //!   naming the directory; a directory without a readable manifest is not an
@@ -25,9 +32,26 @@
 //!
 //! - Does not validate proposal names against `allApiProposals`; VS Code
 //!   filters unknown names when it builds its proposed-API map.
-//! - Does not read staged extension output: the upstream manifests are the
-//!   source, and the Rest `BuiltIn` family decides which ones ship.
+//! - Does not read staged output for upstream extensions: their upstream
+//!   manifests are the source and the Rest `BuiltIn` family decides which ones
+//!   ship. Staged output is consulted only for a pinned marketplace built-in,
+//!   whose verified VSIX manifest is the only manifest source; the authored pin
+//!   table keeps a clean checkout (without staged output) deterministic.
+//! - The authored pin table is keyed by exact `name@version`: a new upstream
+//!   pin version without staged output grants nothing until the table entry is
+//!   added, while a staged manifest at the new version is picked up directly.
 //! - Does not write `product.json`; `Merge::Fn` inserts the returned object.
+
+/// Proposals declared by a pinned marketplace built-in whose manifest is not in
+/// the upstream `extensions/` tree. Keyed by the exact pin `name@version` from
+/// upstream `product.json` `builtInExtensions`; a pin without a row declares no
+/// proposals. The `grants_pinned_marketplace_builtin_proposals` test checks
+/// every row against the staged manifest when one is present.
+const PINNED_PROPOSALS:&[(&str, &str, &[&str])] = &[(
+	"ms-vscode.js-debug",
+	"1.151.0",
+	&["browser", "portsAttributes", "tunnels", "workspaceTrust"],
+)];
 
 /// Collect the `extensionEnabledApiProposals` map for the shipped built-ins.
 ///
@@ -82,29 +106,29 @@ pub(super) fn Collect(LandRoot:&Path) -> Type<Value> {
 
 	Directories.sort_by(|A, B| A.0.cmp(&B.0));
 
-	let mut Grants = Map::new();
+	// The sort key is the extension directory name: upstream directories sort
+	// among themselves, and a pinned marketplace built-in sorts where its
+	// staged directory name would (`ms-vscode.js-debug` between `mermaid-*`
+	// and `npm`).
+	let mut Collected:Vec<(String, String, Vec<String>)> = Vec::new();
 
-	for (_, Directory) in Directories {
+	for (Directory_Name, Directory) in Directories {
 		let ManifestPath = Directory.join("package.json");
 
 		let Some(Text) = fs::read_to_string(&ManifestPath).ok() else {
 			continue;
 		};
 
-		let Some(Manifest) =
-			serde_json::from_str::<Value>(&Text).ok()
+		let Some(Manifest) = serde_json::from_str::<Value>(&Text).ok() else {
+			continue;
+		};
+
+		let Some(Publisher) = Manifest.get("publisher").and_then(Value::as_str)
 		else {
 			continue;
 		};
 
-		let Some(Publisher) =
-			Manifest.get("publisher").and_then(Value::as_str)
-		else {
-			continue;
-		};
-
-		let Some(Name) = Manifest.get("name").and_then(Value::as_str)
-		else {
+		let Some(Name) = Manifest.get("name").and_then(Value::as_str) else {
 			continue;
 		};
 
@@ -112,29 +136,38 @@ pub(super) fn Collect(LandRoot:&Path) -> Type<Value> {
 			continue;
 		}
 
-		let Enabled:Vec<String> = match Manifest.get("enabledApiProposals") {
-			Some(Value::Array(Items)) => Items
-				.iter()
-				.filter_map(|Each| Each.as_str().map(str::to_string))
-				.collect(),
+		let Enabled = Proposals_Of(&Manifest);
 
-			Some(Value::Object(Members)) => Members.keys().cloned().collect(),
+		if Enabled.is_empty() {
+			continue;
+		}
 
-			_ => Vec::new(),
+		let Identifier = format!("{Publisher}.{Name}").to_ascii_lowercase();
+
+		Collected.push((Directory_Name, Identifier, Enabled));
+	}
+
+	for (Name, Version) in Pinned_Builtins(LandRoot) {
+		let Staged = Staged_Pinned_Proposals(LandRoot, &Name, &Version);
+
+		let Enabled = match Staged.is_empty() {
+			true => Pinned_Proposals(&Name, &Version),
+
+			false => Staged,
 		};
 
 		if Enabled.is_empty() {
 			continue;
 		}
 
-		let mut Enabled = Enabled;
+		Collected.push((Name.clone(), Name.to_ascii_lowercase(), Enabled));
+	}
 
-		Enabled.sort();
+	Collected.sort_by(|A, B| A.0.cmp(&B.0));
 
-		Enabled.dedup();
+	let mut Grants = Map::new();
 
-		let Identifier = format!("{Publisher}.{Name}").to_ascii_lowercase();
-
+	for (_, Identifier, Enabled) in Collected {
 		Grants.insert(
 			Identifier,
 			Value::Array(Enabled.into_iter().map(Value::String).collect()),
@@ -142,6 +175,119 @@ pub(super) fn Collect(LandRoot:&Path) -> Type<Value> {
 	}
 
 	Ok(Value::Object(Grants))
+}
+
+/// The `enabledApiProposals` a manifest declares, sorted and deduplicated.
+/// Accepts the array form and the object-keys form Rest accepts elsewhere.
+fn Proposals_Of(Manifest:&Value) -> Vec<String> {
+	let mut Enabled:Vec<String> = match Manifest.get("enabledApiProposals") {
+		Some(Value::Array(Items)) => {
+			Items
+				.iter()
+				.filter_map(|Each| Each.as_str().map(str::to_string))
+				.collect()
+		},
+
+		Some(Value::Object(Members)) => Members.keys().cloned().collect(),
+
+		_ => Vec::new(),
+	};
+
+	Enabled.sort();
+
+	Enabled.dedup();
+
+	Enabled
+}
+
+/// The `name@version` pins declared by upstream `product.json`
+/// `builtInExtensions`, sorted by name and version.
+fn Pinned_Builtins(LandRoot:&Path) -> Vec<(String, String)> {
+	let ProductPath =
+		LandRoot.join(crate::Facts::Upstream_Root).join("product.json");
+
+	let Some(Text) = fs::read_to_string(&ProductPath).ok() else {
+		return Vec::new();
+	};
+
+	let Some(Product) = serde_json::from_str::<Value>(&Text).ok() else {
+		return Vec::new();
+	};
+
+	let Some(Items) =
+		Product.get("builtInExtensions").and_then(Value::as_array)
+	else {
+		return Vec::new();
+	};
+
+	let mut Pins:Vec<(String, String)> = Items
+		.iter()
+		.filter_map(|Each| {
+			let Name = Each.get("name")?.as_str()?.to_string();
+
+			let Version = Each.get("version")?.as_str()?.to_string();
+
+			match Name.is_empty() || Version.is_empty() {
+				true => None,
+
+				false => Some((Name, Version)),
+			}
+		})
+		.collect();
+
+	Pins.sort();
+
+	Pins.dedup();
+
+	Pins
+}
+
+/// The proposals declared by a staged marketplace built-in manifest when the
+/// staged directory exists at exactly the pinned version; empty otherwise.
+fn Staged_Pinned_Proposals(
+	LandRoot:&Path,
+
+	Name:&str,
+
+	Version:&str,
+) -> Vec<String> {
+	let ManifestPath = LandRoot
+		.join("Element/Rest/Target/Microsoft/VSCode/extensions")
+		.join(Name)
+		.join("package.json");
+
+	let Some(Text) = fs::read_to_string(&ManifestPath).ok() else {
+		return Vec::new();
+	};
+
+	let Some(Manifest) = serde_json::from_str::<Value>(&Text).ok() else {
+		return Vec::new();
+	};
+
+	if Manifest.get("version").and_then(Value::as_str) != Some(Version) {
+		return Vec::new();
+	}
+
+	Proposals_Of(&Manifest)
+}
+
+/// The authored proposals for one pinned `name@version`, sorted; empty when
+/// the pin declares none or is not in the table.
+fn Pinned_Proposals(Name:&str, Version:&str) -> Vec<String> {
+	for (Each_Name, Each_Version, Each_Proposals) in PINNED_PROPOSALS {
+		if *Each_Name == Name && *Each_Version == Version {
+			let mut Enabled:Vec<String> =
+				Each_Proposals.iter().map(|Each| (*Each).to_string()).collect();
+
+			Enabled.sort();
+
+			Enabled.dedup();
+
+			return Enabled;
+		}
+	}
+
+	Vec::new()
 }
 
 use std::{
@@ -157,9 +303,9 @@ use crate::Runtime::Error::{Enum, Result::Type};
 mod Tests {
 	use std::path::{Path, PathBuf};
 
-	use serde_json::json;
+	use serde_json::{Value, json};
 
-	use super::Collect;
+	use super::{Collect, Proposals_Of};
 
 	fn land_root() -> PathBuf {
 		Path::new(env!("CARGO_MANIFEST_DIR")).join("../..")
@@ -201,11 +347,122 @@ mod Tests {
 			Map.get("vscode.github-authentication")
 				.and_then(|Each| Each.as_array())
 				.is_some_and(|Each| {
-					Each.iter()
-						.any(|Proposal| Proposal.as_str() == Some("authIssuers"))
+					Each.iter().any(|Proposal| {
+						Proposal.as_str() == Some("authIssuers")
+					})
 				}),
 			"vscode.github-authentication must grant authIssuers"
 		);
+
+		assert_eq!(
+			Map.get("vscode.github"),
+			Some(&json!([
+				"canonicalUriProvider",
+				"chatSessionsProvider",
+				"contribEditSessions",
+				"contribShareMenu",
+				"contribSourceControlHistoryItemMenu",
+				"scmHistoryProvider",
+				"shareProvider"
+			])),
+			"the restored github built-in must keep every proposal it declares"
+		);
+	}
+
+	/// The marketplace-staged pins from upstream `product.json` are shipped
+	/// built-ins too: the js-debug pin declares proposed APIs in its verified
+	/// VSIX manifest, not in the upstream `extensions/` tree, so the derived
+	/// map must grant them. A pin that declares no proposals gets no entry.
+	#[test]
+	fn grants_pinned_marketplace_builtin_proposals() {
+		let Root = land_root();
+
+		let Grants = Collect(&Root).expect("collect proposals");
+
+		let Map = Grants.as_object().expect("proposal map");
+
+		assert_eq!(
+			Map.get("ms-vscode.js-debug"),
+			Some(&json!([
+				"browser",
+				"portsAttributes",
+				"tunnels",
+				"workspaceTrust"
+			]))
+		);
+
+		assert!(!Map.contains_key("ms-vscode.js-debug-companion"));
+
+		assert!(!Map.contains_key("ms-vscode.vscode-js-profile-table"));
+
+		let Product:Value = serde_json::from_str(
+			&std::fs::read_to_string(
+				Root.join(crate::Facts::Upstream_Root).join("product.json"),
+			)
+			.expect("upstream product.json readable"),
+		)
+		.expect("upstream product.json parses");
+
+		let Pins = Product
+			.get("builtInExtensions")
+			.and_then(Value::as_array)
+			.expect("upstream builtInExtensions pins");
+
+		assert_eq!(Pins.len(), 3, "upstream pins the js-debug trio");
+
+		// The authored table must agree with the staged manifest when the
+		// verified VSIX has been staged at the pinned version.
+		for Pin in Pins {
+			let Name =
+				Pin.get("name").and_then(Value::as_str).expect("pin name");
+
+			let Version = Pin
+				.get("version")
+				.and_then(Value::as_str)
+				.expect("pin version");
+
+			let Staged = Root
+				.join("Element/Rest/Target/Microsoft/VSCode/extensions")
+				.join(Name)
+				.join("package.json");
+
+			let Ok(Text) = std::fs::read_to_string(&Staged) else {
+				continue;
+			};
+
+			let Manifest:Value =
+				serde_json::from_str(&Text).expect("staged pin manifest");
+
+			if Manifest.get("version").and_then(Value::as_str) != Some(Version)
+			{
+				continue;
+			}
+
+			let Expected = Proposals_Of(&Manifest);
+
+			let Key = Name.to_ascii_lowercase();
+
+			match Expected.is_empty() {
+				true => {
+					assert!(
+						!Map.contains_key(&Key),
+						"{Name}@{Version} declares no proposals and must not be \
+					 granted"
+					)
+				},
+
+				false => {
+					assert_eq!(
+						Map.get(&Key),
+						Some(&Value::Array(
+							Expected.into_iter().map(Value::String).collect()
+						)),
+						"{Name}@{Version} must grant exactly the proposals its \
+					 staged manifest declares"
+					)
+				},
+			}
+		}
 	}
 
 	/// Excluded or proprietary upstream built-ins receive no grant, and the
@@ -222,7 +479,6 @@ mod Tests {
 
 		for Excluded in [
 			"github.copilot-chat",
-			"vscode.github",
 			"vscode.microsoft-authentication",
 			"vscode.vscode-api-tests",
 		] {

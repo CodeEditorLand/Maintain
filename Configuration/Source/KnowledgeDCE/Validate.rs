@@ -544,7 +544,7 @@ pub fn Fn(
 			.unwrap_or_else(|| "Embedded".to_string());
 
 		let Expected_Host = match () {
-			_ if Product == "Server" => "Tauri-Server",
+			_ if Product == "Server" || Preset == "Remote" => "Tauri-Server",
 
 			_ if Scheme_Assets == "FileSystem" && !Embedded_Preset => "Tauri",
 

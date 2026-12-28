@@ -230,7 +230,7 @@ impl Context {
 	pub(crate) fn Of(Generated:&Path) -> Option<Self> {
 		let CWD = std::env::current_dir().ok()?;
 
-		let Workspace = Workspace_Root(&CWD).unwrap_or(CWD);
+		let Workspace = Hosted::File::Workspace_Root::Fn(&CWD).unwrap_or(CWD);
 
 		let Dir = match std::env::var("LAND_REACTOR_REGISTRY_CACHE") {
 			Ok(Explicit) if !Explicit.trim().is_empty() => {
@@ -452,23 +452,6 @@ pub(crate) fn Run_With_Flagged(
 	}
 
 	Ok(Answer)
-}
-
-/// The nearest ancestor of `Start` whose `Cargo.toml` declares a workspace.
-fn Workspace_Root(Start:&Path) -> Option<PathBuf> {
-	let mut Current = Some(Start);
-
-	while let Some(Dir) = Current {
-		if let Ok(Text) = std::fs::read_to_string(Dir.join("Cargo.toml")) {
-			if Text.lines().any(|Line| Line.trim() == "[workspace]") {
-				return Some(Dir.to_path_buf());
-			}
-		}
-
-		Current = Dir.parent();
-	}
-
-	None
 }
 
 /// Fingerprint of the generator sources, cached per process for one workspace.

@@ -59,7 +59,10 @@ pub fn Fn() -> Vec<Type> {
 
 			Retire:String::from(
 				"per-extension dependency resolution or per-extension \
-				 bundling, as upstream does",
+				 bundling, as upstream does (landed: github stays an ESM \
+				 package and Extension::Packages writes a per-extension \
+				 telemetry compatibility facade over the installed 0.9.x \
+				 reporter)",
 			),
 
 			Witness:String::from(
@@ -67,10 +70,12 @@ pub fn Fn() -> Vec<Type> {
 			),
 
 			Evidence:String::from(
-				"Element/Rest/Configuration/Source/Exclude/Family.rs:BuiltIn",
+				"Element/Rest/Configuration/Source/Extension/Packages/\
+				 Compatibility.rs; Element/Rest/Configuration/Source/\
+				 Extension/Compile.rs:Package_Is_Module",
 			),
 
-			Status:String::from("Open"),
+			Status:String::from("Retired"),
 
 			Derivation:String::from("maintain:workaround"),
 		},

@@ -182,6 +182,12 @@ pub(crate) fn Fn(
 	// run inside `pnpm tauri build` was pure duplicated work.
 	Compile_Cocoon(&SeamCWD, &EnvironmentVariables, !IsDebug)?;
 
+	// Desktop `-reactor` profiles compile the Air sidecar with
+	// `ReactorIndexing` before Mountain is built, so the Air binary next to
+	// Mountain carries the single-owner `ReactorIndexer`. Base profiles carry
+	// no `AirFeatures` and leave Air untouched on its legacy path.
+	Compile_Air(&SeamCWD, &EnvironmentVariables, Release)?;
+
 	// The path to the Maintain binary: absolute, profile-ordered.
 	let MaintainBinary =
 		Constructive::Requirement::Binary::Fn("Maintain", &SeamCWD, !IsDebug);
@@ -332,6 +338,7 @@ use crate::{
 	Build::Driver::CLI::{
 		Compile::{
 			Collect_Rewrite_Sources::Fn as Collect_Rewrite_Sources,
+			Compile_Air::Fn as Compile_Air,
 			Compile_Cocoon::Fn as Compile_Cocoon,
 			Compile_Wind::Fn as Compile_Wind,
 			Rest_Rewrite_Digest::Fn as Rest_Rewrite_Digest,

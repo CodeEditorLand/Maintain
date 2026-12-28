@@ -1,0 +1,47 @@
+/// __LAND_TEMPLATE_LABEL__ command wire (`__LAND_TEMPLATE_TABLE_NAME__`).
+#[derive(
+	Clone, Copy, Debug, PartialEq, Eq, Hash, PartialOrd, Ord, serde::Serialize,
+	serde::Deserialize,
+)]
+pub enum __LAND_TEMPLATE_ENUM_NAME__ {
+__LAND_TEMPLATE_VARIANTS__}
+
+impl __LAND_TEMPLATE_ENUM_NAME__ {
+	/// Every __LAND_TEMPLATE_LABEL__ command wire in canonical ascending order.
+	pub const ALL:&'static [__LAND_TEMPLATE_ENUM_NAME__] = &[
+__LAND_TEMPLATE_ALL__	];
+
+	/// Number of __LAND_TEMPLATE_LABEL__ command wires.
+	pub const COUNT:usize = __LAND_TEMPLATE_COUNT__usize;
+
+	/// The canonical wire string of this command.
+	pub const fn As_Str(self) -> &'static str {
+		match self {
+__LAND_TEMPLATE_AS_STR_ARMS__		}
+	}
+
+	/// Parse one exact wire string back to its command.
+	pub fn From_Str(Wire:&str) -> Option<Self> {
+		Self::ALL.iter().copied().find(|Each| Each.As_Str() == Wire)
+	}
+}
+
+/// Descriptor rows of `__LAND_TEMPLATE_TABLE_NAME__`: `(variant, channel, wire)` in canonical
+/// ascending wire order.
+pub const __LAND_TEMPLATE_ROWS_NAME__:&[(&str, &str, &str)] = &[
+__LAND_TEMPLATE_ROWS__];
+
+const _: () = assert!(Valid(__LAND_TEMPLATE_ROWS_NAME__));
+
+const _: () = assert!(__LAND_TEMPLATE_ENUM_NAME__::ALL.len() == __LAND_TEMPLATE_ENUM_NAME__::COUNT);
+
+/// Wire mapping of the decoded __LAND_TEMPLATE_LABEL__ command enum (`__LAND_TEMPLATE_TABLE_NAME__`).
+#[cfg(feature = "__LAND_TEMPLATE_FEATURE__")]
+impl __LAND_TEMPLATE_IMPL_PATH__ {
+	/// The canonical wire string of this decoded __LAND_TEMPLATE_LABEL__ command.
+	pub fn wire(&self) -> &'static str {
+		match self {
+__LAND_TEMPLATE_WIRE_ARMS__		}
+	}
+}
+

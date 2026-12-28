@@ -104,7 +104,12 @@ fn Fixture() -> InputFacts {
 
 	NLS.insert(String::from("theme-none"), None);
 
-	InputFacts { Contributions, NLS, Inputs:Vec::new() }
+	InputFacts {
+		Contributions,
+		NLS,
+		Absent_Optional_Inputs:Vec::new(),
+		Inputs:Vec::new(),
+	}
 }
 
 fn Output() -> super::Model::Output {
@@ -399,6 +404,56 @@ fn Domain_Derives_From_Fixture_Caches_And_Verifies_Certificate() {
 	);
 
 	Gate::Check(&Root).expect("gate check after emit");
+
+	let Absent = format!(
+		"{}/theme-none/package.nls.json",
+		Facts::Editor_Extensions_Path
+	);
+
+	assert_eq!(First.Value.Absent_Optional_Inputs, vec![Absent.clone()]);
+
+	assert!(
+		First.Value.Inputs.iter().all(|Row| Row.Kind == "File"),
+		"{:?}",
+		First.Value.Inputs
+	);
+
+	assert!(
+		First.Certificate.Inputs.iter().all(|Row| Row.Kind == "File"),
+		"{:?}",
+		First.Certificate.Inputs
+	);
+
+	assert_eq!(
+		First.Certificate.Metadata.get("AbsentOptionalInputs"),
+		Some(&serde_json::json!([Absent.clone()]))
+	);
+
+	// The optional label table is still part of the fingerprint: when the
+	// pinned editor ships it, the derivation key changes and the absence
+	// marker disappears instead of the certificate silently staying current.
+	std::fs::write(
+		Root.join(Facts::Editor_Extensions_Path)
+			.join("theme-none/package.nls.json"),
+		"{\"unusedLabel\":\"Unused\"}",
+	)
+	.expect("write optional nls");
+
+	let Appeared = Machine::New().Derive::<Domain>(&Input).expect("derive after optional appears");
+
+	assert_ne!(First.Certificate.Key, Appeared.Certificate.Key);
+
+	assert!(Appeared.Value.Absent_Optional_Inputs.is_empty());
+
+	assert!(Appeared.Value.Inputs.iter().any(|Row| {
+		Row.Path == Absent && Row.Kind == "File" && !Row.SHA256.is_empty()
+	}));
+
+	assert!(
+		Hosted::Certificate::Fresh(&Appeared.Certificate, &Root).is_empty(),
+		"{:?}",
+		Hosted::Certificate::Fresh(&Appeared.Certificate, &Root)
+	);
 
 	let _ = std::fs::remove_dir_all(&Root);
 }

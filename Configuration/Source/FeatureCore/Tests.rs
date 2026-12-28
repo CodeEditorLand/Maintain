@@ -196,16 +196,18 @@ fn Registry_Defaults_To_Upstream_TypeScript_Shim() {
 fn Registry_Umbebrella_Members_Are_Reactor_Rows_And_Not_Overlapping() {
 	let Members = Registry::Reactor_Umbrella_Members;
 
-	assert_eq!(Members.len(), 43);
+	assert_eq!(Members.len(), 46);
 
-	assert_eq!(
-		Registry::Reactor_Not_Umbrella,
-		&[
-			"ReactorSCMReplay",
-			"ReactorNotificationProgress",
-			"ReactorGitProcess",
-		]
-	);
+	assert_eq!(Registry::Reactor_Not_Umbrella, &[]);
+
+	for Promoted in
+		["ReactorSCMReplay", "ReactorNotificationProgress", "ReactorGitProcess"]
+	{
+		assert!(
+			Members.contains(&Promoted),
+			"{Promoted} must be a ReactorBackend umbrella member"
+		);
+	}
 
 	for Member in Members {
 		let Row = Registry::Find_Feature(Member)

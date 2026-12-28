@@ -1,0 +1,5 @@
+/// __LAND_TEMPLATE_DOC__
+pub mod __LAND_TEMPLATE_NAME__ {
+	/// __LAND_TEMPLATE_DOC__
+	pub const Const:&[&str] = &[];
+}

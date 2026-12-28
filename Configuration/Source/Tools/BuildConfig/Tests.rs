@@ -46,3 +46,53 @@ fn RepositoryBuildConfigPasses() {
 
 	assert!(Passed >= 15, "expected the ported checks, got {Passed}");
 }
+
+#[test]
+fn ConfigProfileJobsAndLtoAreReported() {
+	let Root = std::env::temp_dir().join(format!(
+		"land-build-config-test-{}",
+		std::process::id()
+	));
+
+	let _ = std::fs::remove_dir_all(&Root);
+
+	std::fs::create_dir_all(Root.join(".cargo"))
+		.expect("cargo config directory");
+
+	std::fs::write(
+		Root.join(".cargo/config.toml"),
+		"[build]\ntarget-dir = \"Target\"\njobs = 8\n\n\
+		 [profile.dev.package.\"*\"]\nincremental = false\n\n\
+		 [profile.release]\nlto = true\n",
+	)
+	.expect("write config fixture");
+
+	std::fs::write(
+		Root.join("Cargo.toml"),
+		"[profile.release]\nlto = false\ncodegen-units = 1\npanic = \
+		 \"abort\"\nstrip = true\n",
+	)
+	.expect("write manifest fixture");
+
+	let Report = Check(&Root);
+
+	let Failed:Vec<&str> = Report
+		.Results
+		.iter()
+		.filter(|Each| Each.Level == crate::Validate::Report::Level::Error)
+		.map(|Each| Each.Check.as_str())
+		.collect();
+
+	for Expected in [
+		".cargo/config.toml defines no [profile.release] table",
+		".cargo/config.toml defines no lto setting",
+		".cargo/config.toml leaves [build] jobs unset (Cargo auto-detects logical CPUs)",
+	] {
+		assert!(
+			Failed.contains(&Expected),
+			"missing `{Expected}` in {Failed:?}"
+		);
+	}
+
+	let _ = std::fs::remove_dir_all(&Root);
+}

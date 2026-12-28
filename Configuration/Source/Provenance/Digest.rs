@@ -13,6 +13,11 @@
 //!   one ledger input/output. Inputs are `File`, `Directory`, `Glob`, `Missing`
 //!   or `Symbolic`; outputs are `File`, `Directory`, `Section`, `Missing` and
 //!   carry their `CheckedIn`/`BuildOnly` policy.
+//! - `Clean(Declared)`: the canonical declared-input path: trimmed, with a
+//!   trailing ` (annotation)` description removed. Both `Input` (which records
+//!   the cleaned path in the manifest) and `Provenance::Check` (which compares
+//!   declared inputs with recorded rows) use this one function so ledger
+//!   annotations stay metadata and never become part of the input identity.
 //! - `MUST NOT` invent a digest for a symbolic input.
 //!
 //! ## Limits
@@ -95,7 +100,7 @@ fn Missing(Path:&str) -> super::Model::Digest_Row::Struct {
 
 fn Pathish(Text:&str) -> bool { Text.contains('/') || Text.contains('.') }
 
-fn Clean(Declared:&str) -> &str {
+pub(super) fn Clean(Declared:&str) -> &str {
 	let Trimmed = Declared.trim();
 
 	match Trimmed.find(" (") {

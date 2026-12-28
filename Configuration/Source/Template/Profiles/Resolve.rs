@@ -196,6 +196,16 @@ fn One(
 		)
 		.map_err(|Cause| format!("profile {}: {Cause}", Row.Profile))?;
 
+	// The Air sidecar is a separate binary, so its feature selection cannot
+	// ride on Mountain's Cargo feature list. Publish it through the profile's
+	// resolved environment from the same pure projection the build driver
+	// reads: desktop `-reactor` profiles select `ReactorIndexing`, Rest-kind
+	// and base profiles leave Air on its legacy path.
+	let Air_Features =
+		crate::Build::Resolution::Route::Output::Cargo_Features::Air_Features(
+			Reactor, Rest_Kind, None,
+		);
+
 	let Alias_Package = match Rest_Kind {
 		true => "Rest",
 
@@ -230,6 +240,16 @@ fn One(
 		}
 	}
 
+	if !Air_Features.is_empty() {
+		Environment.insert(String::from("AirFeatures"), Air_Features.join(","));
+
+		// The Air daemon reads the same runtime gate when it is started from
+		// the generated profile environment; Mountain's sidecar spawn also
+		// publishes it from the compiled ReactorBackend plan.
+		Environment
+			.insert(String::from("LAND_REACTOR_INDEXING"), String::from("1"));
+	}
+
 	let Preset_Row = crate::Build::Resolution::Route::Preset::Preset_Row::Fn(
 		LandRoot,
 		&Row.Preset,
@@ -250,6 +270,37 @@ fn One(
 	Environment.insert(
 		String::from("LandExtensionHost"),
 		Preset_Row.ExtensionHost.clone(),
+	);
+
+	// The full route manifest travels with the profile environment so Wind's
+	// `ResolveRoute(process.env)` (and Sky's build-time `BakedRoute`) reads the
+	// preset's own dimensions instead of reconstructing them from the shared
+	// `LandRoute` id. The R-id catalog shape is lossy: R3 is both `Sidecar`
+	// (TauriIPC) and `VinegRPC`/`VinegRPCWeb`, R5 is both `Static/TauriIPC`
+	// and the `IPC` preset (`Bundled/TauriChannel`), and R33 is both
+	// `Headless` and `ServerNode`. Without these fields a `debug-vine-grpc`
+	// build resolved `Transport=TauriIPC` and never selected the gRPC
+	// renderer bridge.
+	Environment.insert(String::from("LandShell"), Preset_Row.Shell.clone());
+
+	Environment.insert(
+		String::from("LandWorkbench"),
+		Preset_Row.Workbench.clone(),
+	);
+
+	Environment.insert(
+		String::from("LandTransport"),
+		Preset_Row.Transport.clone(),
+	);
+
+	Environment.insert(
+		String::from("LandCompile"),
+		Preset_Row.Compile.clone(),
+	);
+
+	Environment.insert(
+		String::from("LandProfile"),
+		Row.Profile.clone(),
 	);
 
 	let Route_Feature_List =

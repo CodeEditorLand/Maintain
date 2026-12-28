@@ -11,7 +11,8 @@
 //!   `<Directory>/package.nls.json` label tables resolve `%key%` theme labels.
 //! - `Fn(<LandRoot>)`: parses the fact, checks its schema tag and returns the
 //!   typed rows with SHA-256 input digests; a missing optional label table is
-//!   recorded as a `Missing` digest row, never as an error or empty label.
+//!   recorded by path in `Absent_Optional_Inputs`, never as a `Missing` digest
+//!   row, error or empty label.
 //! - `NLS_Paths`: the sorted relative label-table paths for every
 //!   theme-contributing extension, shared by `Fn` and the domain fingerprint.
 //!
@@ -80,6 +81,11 @@ pub struct InputFacts {
 	/// extension ships no label table.
 	pub NLS:BTreeMap<String, Option<String>>,
 
+	/// Sorted relative `package.nls.json` paths of optional label tables that
+	/// are absent from the pinned editor. Absence is attested in the output
+	/// and certificate metadata, never as a `Missing` digest row.
+	pub Absent_Optional_Inputs:Vec<String>,
+
 	pub Inputs:Vec<InputDigest>,
 }
 
@@ -89,15 +95,6 @@ fn Digest_Of(Relative:&str, Bytes:&[u8]) -> InputDigest {
 		Kind:String::from("File"),
 		SHA256:Hosted::Digest::Bytes::Fn(Bytes),
 		Bytes:Bytes.len() as u64,
-	}
-}
-
-fn Missing_Of(Relative:&str) -> InputDigest {
-	InputDigest {
-		Path:Relative.to_string(),
-		Kind:String::from("Missing"),
-		SHA256:String::new(),
-		Bytes:0,
 	}
 }
 
@@ -184,6 +181,8 @@ pub fn Fn(Root:&Path) -> Result<InputFacts, String> {
 
 	let mut NLS:BTreeMap<String, Option<String>> = BTreeMap::new();
 
+	let mut Absent_Optional_Inputs:Vec<String> = Vec::new();
+
 	for Extension in &Contributions.Extensions {
 		if Extension.Themes.is_empty() || NLS.contains_key(&Extension.Directory)
 		{
@@ -205,7 +204,15 @@ pub fn Fn(Root:&Path) -> Result<InputFacts, String> {
 			},
 
 			Err(Why) if Why.kind() == std::io::ErrorKind::NotFound => {
-				Inputs.push(Missing_Of(&Relative));
+				// The label table is optional: an extension may ship literal
+				// labels without any package.nls.json. The fingerprint still
+				// hashes the `<missing>` marker, and the absence is attested
+				// in output/certificate metadata instead of a Missing digest
+				// row that every freshness verifier must treat as a missing
+				// required input.
+				if !Absent_Optional_Inputs.contains(&Relative) {
+					Absent_Optional_Inputs.push(Relative);
+				}
 
 				NLS.insert(Extension.Directory.clone(), None);
 			},
@@ -219,5 +226,7 @@ pub fn Fn(Root:&Path) -> Result<InputFacts, String> {
 		}
 	}
 
-	Ok(InputFacts { Contributions, NLS, Inputs })
+	Absent_Optional_Inputs.sort();
+
+	Ok(InputFacts { Contributions, NLS, Absent_Optional_Inputs, Inputs })
 }

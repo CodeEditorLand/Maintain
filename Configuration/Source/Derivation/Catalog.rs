@@ -1333,7 +1333,7 @@ pub fn All() -> Vec<Entry> {
 				Domain:"Maintain",
 				Producer:"Maintain AssetTables",
 				Source:"Element/Maintain/Configuration/Source/AssetTables/Derive.rs",
-				Version:"asset-tables/1",
+				Version:"asset-tables/2",
 				Schema:"Land.Certificate/1",
 				Certificate:"Element/Mountain/Configuration/Generated/Asset/Tables.certificate.json",
 				Inputs:&[

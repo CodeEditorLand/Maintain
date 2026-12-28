@@ -308,15 +308,41 @@ pub fn Snapshot(
 
 /// The effective Cargo features one profile compiles: the owning crate's
 /// `default` members (generated profiles never pass `--no-default-features`),
-/// every raw profile feature and tier/flag-derived feature, each expanded
-/// through the registry `Requires` closure (`FeatureCore` -> five route gates,
-/// `ReactorBackend` -> its umbrella members).
+/// every raw profile feature, tier/flag-derived feature and the Air sidecar's
+/// `AirFeatures` projection (`ReactorIndexing` for desktop `-reactor`
+/// profiles), each expanded through the registry `Requires` closure
+/// (`FeatureCore` -> five route gates, `ReactorBackend` -> its umbrella
+/// members).
 pub fn Effective_Features(
 	Profile:&crate::Template::Profiles::Resolve::Resolved,
 ) -> Vec<String> {
 	let Derived = Registry::Tier_Feature_Of(|Key| {
 		Profile.Environment.get(Key).map(String::as_str)
 	});
+
+	// Air is a separate sidecar binary, so its selected features travel in
+	// the profile's `AirFeatures` environment key rather than in Mountain's
+	// `Features` list. Read that projection when the generator published it;
+	// fall back to the same pure composer for hand-built profile snapshots.
+	let Air_Features:Vec<String> = match Profile.Environment.get("AirFeatures")
+	{
+		Some(Value) => Value
+			.split(',')
+			.map(str::trim)
+			.filter(|Each| !Each.is_empty())
+			.map(str::to_string)
+			.collect(),
+
+		None => {
+			crate::Build::Resolution::Route::Output::Cargo_Features::Air_Features(
+				Profile.Reactor,
+				crate::Build::Resolution::Route::Output::Features::Is_Rest_Shell(
+					&Profile.Shell,
+				),
+				None,
+			)
+		},
+	};
 
 	let Defaults = Registry::Features()
 		.iter()
@@ -326,7 +352,8 @@ pub fn Effective_Features(
 	Expand_Features(
 		Defaults
 			.chain(Profile.Features.iter().map(String::as_str))
-			.chain(Derived.into_iter()),
+			.chain(Derived.into_iter())
+			.chain(Air_Features.iter().map(String::as_str)),
 	)
 }
 

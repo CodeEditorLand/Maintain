@@ -449,6 +449,46 @@ fn Accessor_Bag_Keys_Skips_Nested_Literals_Strings_And_Comments() {
 }
 
 #[test]
+fn Accessor_Bag_Keys_Recognizes_Object_Literal_Getters() {
+	let Text = [
+		"globalThis.__CEL_SERVICES__ = {",
+		"\tActivity: Resolve(InstantiationService, IActivityService),",
+		"\tget MainThreadLanguages() {",
+		"\t\treturn CreateMainThreadLanguagesDelegate(InstantiationService);",
+		"\t},",
+		"\tMethod() {",
+		"\t\treturn 1;",
+		"\t},",
+		"\tset Writable(Value) {",
+		"\t\tthis._value = Value;",
+		"\t},",
+		"\t...Spread,",
+		"};",
+	]
+	.join("\n");
+
+	let mut Keys = ServiceGraph::ParseAccessorBagKeys::Fn(&Text);
+
+	Keys.sort();
+
+	assert_eq!(Keys, vec!["Activity", "MainThreadLanguages"]);
+}
+
+#[test]
+fn Accessor_Bag_Keys_Sees_The_Lazy_MainThreadLanguages_Getter() {
+	let Accessor = include_str!(
+		"../../Rest/Configuration/Source/Rewrite/Program/Payload/CELExposeAccessor.ts"
+	);
+
+	let Keys = ServiceGraph::ParseAccessorBagKeys::Fn(Accessor);
+
+	assert!(
+		Keys.iter().any(|Key| Key == "MainThreadLanguages"),
+		"CELExposeAccessor's `get MainThreadLanguages()` getter must count as a populated __CEL_SERVICES__ key"
+	);
+}
+
+#[test]
 fn Accessor_Resolves_List_Distinct_Decorators() {
 	let Text = "Resolve(InstantiationService, IFileService); Resolve( InstantiationService, IFileService ); Resolve(InstantiationService, IProductService,);";
 

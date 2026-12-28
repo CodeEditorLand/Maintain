@@ -462,6 +462,13 @@ mod Tests {
 			"base profile stays non-Reactor"
 		);
 
+		assert!(
+			!Text.contains("AirFeatures"),
+			"base profile leaves the Air sidecar on its legacy path"
+		);
+
+		assert!(!Text.contains("LAND_REACTOR_INDEXING"));
+
 		assert!(!Text.contains("IconVariant = \"reactor\""));
 
 		let Reactor_Text = Render::Profile::Fn(
@@ -481,6 +488,34 @@ mod Tests {
 		assert!(
 			Reactor_Text.contains("IconVariant = \"reactor\""),
 			"Reactor variation exports the Reactor icon identity"
+		);
+
+		assert!(
+			Reactor_Text.contains("AirFeatures = \"ReactorIndexing\""),
+			"desktop Reactor variation selects the Air ReactorIndexer feature"
+		);
+
+		assert!(
+			Reactor_Text.contains("LAND_REACTOR_INDEXING = \"1\""),
+			"desktop Reactor variation publishes the Air runtime gate"
+		);
+
+		let Rest_Reactor_Text = Render::Profile::Fn(
+			Profiles
+				.iter()
+				.find(|Each| Each.Name == "debug-headless-reactor")
+				.expect("debug-headless-reactor resolves"),
+		)
+		.expect("Rest-kind reactor profile renders");
+
+		assert!(
+			!Rest_Reactor_Text.contains("AirFeatures"),
+			"Rest-kind Reactor variation builds no Air sidecar"
+		);
+
+		assert!(
+			!Rest_Reactor_Text.contains("LAND_REACTOR_INDEXING"),
+			"Rest-kind Reactor variation publishes no Air runtime gate"
 		);
 
 		let Aliases = Render::Aliases::Fn(&Profiles).expect("aliases render");

@@ -243,28 +243,28 @@
 			"ID": "Mountain.EffectClaims",
 			"Kind": "GeneratedTable",
 			"Path": "Element/Mountain/Configuration/Generated/Rest/EffectClaims.rs",
-			"Rows": 803,
+			"Rows": 801,
 			"Role": "Generated effect claim rows (Rest effectClaims fact)."
 		},
 		{
 			"ID": "Cocoon.ReverseRoutes",
 			"Kind": "GeneratedTable",
 			"Path": "Element/Cocoon/Source/Protocol/Generated/ReverseRoutes.ts",
-			"Rows": 678,
+			"Rows": 684,
 			"Role": "Generated reverse route rows."
 		},
 		{
 			"ID": "Common.SkyEvent",
 			"Kind": "AuthoredTable",
 			"Path": "Element/Common/Configuration/Source/Workbench/IPC/SkyEvent.rs",
-			"Rows": 182,
+			"Rows": 183,
 			"Role": "Authored sky wire registry; joined to generated SkyChannels."
 		},
 		{
 			"ID": "Sky.SkyChannels",
 			"Kind": "GeneratedTable",
 			"Path": "Element/Sky/Source/Function/Generated/SkyChannels.ts",
-			"Rows": 186,
+			"Rows": 194,
 			"Role": "Generated emitter/listener mirror."
 		},
 		{
@@ -292,7 +292,7 @@
 			"ID": "Wind.SkyEvent",
 			"Kind": "GeneratedMirror",
 			"Path": "Element/Wind/Source/IPC/SkyEvent.ts",
-			"Rows": 182,
+			"Rows": 183,
 			"Role": "Generated mirror of Common.SkyEvent; not duplicated as rows."
 		},
 		{
@@ -306,14 +306,14 @@
 			"ID": "Mountain.DispatchMatch",
 			"Kind": "AuthoredTable",
 			"Path": "Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/DispatchMatch.rs",
-			"Rows": 164,
+			"Rows": 165,
 			"Role": "Authored Wind IPC dispatch arms; prefix guards and exact literals parsed for Channel coverage."
 		},
 		{
 			"ID": "Store.Vocabulary",
 			"Kind": "AuthoredTable",
 			"Path": "Substrate/Store/Source/Foundation/Vocabulary.rs",
-			"Rows": 509,
+			"Rows": 510,
 			"Role": "Store IPC wire constants resolved from DispatchMatch arms."
 		},
 		{
@@ -334,7 +334,7 @@
 			"ID": "Cocoon.ReversePolicy",
 			"Kind": "AuthoredTable",
 			"Path": "Element/Cocoon/Source/Protocol/Generated/ReversePolicy.ts",
-			"Rows": 811,
+			"Rows": 829,
 			"Role": "Authored reverse policy rows; audit-only exports UnmappedProtocolMethods and ProtocolShapeAliases."
 		},
 		{
@@ -369,8 +369,8 @@
 			"ID": "Mountain.Transport.Manifest",
 			"Kind": "GeneratedTable",
 			"Path": "Element/Mountain/Configuration/Generated/Transport/Manifest.rs",
-			"Rows": 2125,
-			"Role": "Generated transport manifest; 2125 entries, 266 channels, 3421 classified."
+			"Rows": 2132,
+			"Role": "Generated transport manifest; 2132 entries, 266 channels, 3421 classified."
 		},
 		{
 			"ID": "Water.VineRoute",
@@ -431,37 +431,37 @@
 		}
 	],
 	"Counts": {
-		"Total": 3902,
+		"Total": 3907,
 		"ByState": {
 			"Authored": 413,
-			"Derived": 1106,
+			"Derived": 1104,
 			"Discard": 108,
-			"Implemented": 1236,
+			"Implemented": 1237,
 			"Missing": 3,
 			"Native": 50,
 			"Passthrough": 203,
-			"Relay": 783
+			"Relay": 789
 		},
 		"ByStage": {
-			"Authored": 1030,
-			"Derived": 981,
-			"Generated": 1891
+			"Authored": 1031,
+			"Derived": 987,
+			"Generated": 1889
 		},
 		"ByKind": {
 			"Channel": 586,
-			"Claim": 803,
-			"Event": 182,
+			"Claim": 801,
+			"Event": 183,
 			"Fact": 133,
 			"Handler": 287,
 			"Method": 565,
 			"Proxy": 170,
 			"RelayMethod": 67,
-			"Route": 678,
+			"Route": 684,
 			"Surface": 402,
 			"TrackDomain": 29
 		},
 		"ByProvider": {
-			"Claim": 803,
+			"Claim": 801,
 			"Discard": 108,
 			"Dispatch": 565,
 			"Fact": 133,
@@ -471,8 +471,8 @@
 			"Passthrough": 203,
 			"Proxy": 170,
 			"Relay": 105,
-			"Reverse": 678,
-			"Sky": 182,
+			"Reverse": 684,
+			"Sky": 183,
 			"Track": 29
 		},
 		"InFlight": 0,
@@ -492,11 +492,11 @@
 			"DTO.Outputs": 52,
 			"DTO.Pending": 61,
 			"DTO.Sites": 109,
-			"DispatchMatch.ExactLiterals": 68,
+			"DispatchMatch.ExactLiterals": 69,
 			"DispatchMatch.Prefixes": 96,
 			"DispatchMatch.VocabularyConstants": 141,
 			"DispatchMatch.VocabularyRefs": 141,
-			"EffectClaims.Rows": 803,
+			"EffectClaims.Rows": 801,
 			"Exchange.Generation.Dialects": 5,
 			"Exchange.Generation.Generators": 31,
 			"Exchange.Generation.Legacy": 26,
@@ -524,26 +524,26 @@
 			"Rest.Proxies": 170,
 			"Rest.Services": 817,
 			"Rest.Surfaces": 133,
-			"Reverse.DistinctKeys": 674,
-			"Reverse.Notification": 345,
-			"Reverse.Request": 333,
-			"Reverse.Rows": 678,
+			"Reverse.DistinctKeys": 680,
+			"Reverse.Notification": 347,
+			"Reverse.Request": 337,
+			"Reverse.Rows": 684,
 			"ReversePolicy.LegacyAlias": 91,
 			"ReversePolicy.ProtocolShapeAliases": 1,
-			"ReversePolicy.RouteBindings": 207,
-			"ReversePolicy.RouteKeyGroups": 460,
-			"ReversePolicy.RouteKindOverrides": 53,
+			"ReversePolicy.RouteBindings": 213,
+			"ReversePolicy.RouteKeyGroups": 466,
+			"ReversePolicy.RouteKindOverrides": 59,
 			"ReversePolicy.UnmappedProtocolMethods": 3,
-			"SkyChannels.Rows": 186,
-			"SkyEvent.Wires": 182,
-			"Store.Vocabulary.Constants": 509,
+			"SkyChannels.Rows": 194,
+			"SkyEvent.Wires": 183,
+			"Store.Vocabulary.Constants": 510,
 			"Tile.ExtHostRPC.Files": 1,
 			"Tile.TILES": 51,
 			"Tile.VSCodeAPI.Files": 50,
 			"Track.Domains": 29,
 			"Transport.Manifest.Channels": 266,
 			"Transport.Manifest.Classified": 3421,
-			"Transport.Manifest.Entries": 2125,
+			"Transport.Manifest.Entries": 2132,
 			"Water.MainContext.Methods": 0,
 			"Water.MainContext.Shapes": 0,
 			"Water.RPC.Dispatch": 565,
@@ -20926,38 +20926,6 @@
 			"Task": ""
 		},
 		{
-			"ID": "Claim/Languages/computeFullSyntaxHighlighting/Exact",
-			"Kind": "Claim",
-			"State": "Derived",
-			"Stage": "Generated",
-			"Provider": "Claim",
-			"Owner": "Mountain",
-			"Path": "Element/Mountain/Configuration/Generated/Rest/EffectClaims.rs",
-			"Evidence": [
-				"Domain:Languages",
-				"Pattern:computeFullSyntaxHighlighting",
-				"Kind:Exact"
-			],
-			"InFlight": false,
-			"Task": ""
-		},
-		{
-			"ID": "Claim/Languages/tokensAtPosition/Exact",
-			"Kind": "Claim",
-			"State": "Derived",
-			"Stage": "Generated",
-			"Provider": "Claim",
-			"Owner": "Mountain",
-			"Path": "Element/Mountain/Configuration/Generated/Rest/EffectClaims.rs",
-			"Evidence": [
-				"Domain:Languages",
-				"Pattern:tokensAtPosition",
-				"Kind:Exact"
-			],
-			"InFlight": false,
-			"Task": ""
-		},
-		{
 			"ID": "Claim/MainThread/MainThreadEditorInsetsShape.postMessage/Exact",
 			"Kind": "Claim",
 			"State": "Derived",
@@ -37410,6 +37378,24 @@
 			"Task": ""
 		},
 		{
+			"ID": "Reverse/ExtHostChatAgents2$invokeAgent/Request",
+			"Kind": "Route",
+			"State": "Relay",
+			"Stage": "Derived",
+			"Provider": "Reverse",
+			"Owner": "Cocoon",
+			"Path": "Element/Cocoon/Source/Protocol/Generated/ReverseRoutes.ts",
+			"Evidence": [
+				"Shape:ExtHostChatAgents2",
+				"Proxy:$invokeAgent",
+				"Family:ChatAgents2",
+				"Handler:Reverse.ts#ExtHostChatAgents2$invokeAgent",
+				"Source:HandTable"
+			],
+			"InFlight": false,
+			"Task": ""
+		},
+		{
 			"ID": "Reverse/ExtHostChatAgents2$onDidChangeCustomAgents/Notification",
 			"Kind": "Route",
 			"State": "Relay",
@@ -37518,6 +37504,60 @@
 			"Task": ""
 		},
 		{
+			"ID": "Reverse/ExtHostChatAgents2$provideChatSummary/Request",
+			"Kind": "Route",
+			"State": "Relay",
+			"Stage": "Derived",
+			"Provider": "Reverse",
+			"Owner": "Cocoon",
+			"Path": "Element/Cocoon/Source/Protocol/Generated/ReverseRoutes.ts",
+			"Evidence": [
+				"Shape:ExtHostChatAgents2",
+				"Proxy:$provideChatSummary",
+				"Family:ChatAgents2",
+				"Handler:Reverse.ts#ExtHostChatAgents2$provideChatSummary",
+				"Source:HandTable"
+			],
+			"InFlight": false,
+			"Task": ""
+		},
+		{
+			"ID": "Reverse/ExtHostChatAgents2$provideChatTitle/Request",
+			"Kind": "Route",
+			"State": "Relay",
+			"Stage": "Derived",
+			"Provider": "Reverse",
+			"Owner": "Cocoon",
+			"Path": "Element/Cocoon/Source/Protocol/Generated/ReverseRoutes.ts",
+			"Evidence": [
+				"Shape:ExtHostChatAgents2",
+				"Proxy:$provideChatTitle",
+				"Family:ChatAgents2",
+				"Handler:Reverse.ts#ExtHostChatAgents2$provideChatTitle",
+				"Source:HandTable"
+			],
+			"InFlight": false,
+			"Task": ""
+		},
+		{
+			"ID": "Reverse/ExtHostChatAgents2$provideFollowups/Request",
+			"Kind": "Route",
+			"State": "Relay",
+			"Stage": "Derived",
+			"Provider": "Reverse",
+			"Owner": "Cocoon",
+			"Path": "Element/Cocoon/Source/Protocol/Generated/ReverseRoutes.ts",
+			"Evidence": [
+				"Shape:ExtHostChatAgents2",
+				"Proxy:$provideFollowups",
+				"Family:ChatAgents2",
+				"Handler:Reverse.ts#ExtHostChatAgents2$provideFollowups",
+				"Source:HandTable"
+			],
+			"InFlight": false,
+			"Task": ""
+		},
+		{
 			"ID": "Reverse/ExtHostChatAgents2$providePromptFiles/Request",
 			"Kind": "Route",
 			"State": "Relay",
@@ -37530,6 +37570,42 @@
 				"Proxy:$providePromptFiles",
 				"Family:ChatAgents2",
 				"Handler:Reverse.ts#ExtHostChatAgents2$providePromptFiles",
+				"Source:HandTable"
+			],
+			"InFlight": false,
+			"Task": ""
+		},
+		{
+			"ID": "Reverse/ExtHostChatAgents2$setRequestTools/Notification",
+			"Kind": "Route",
+			"State": "Relay",
+			"Stage": "Derived",
+			"Provider": "Reverse",
+			"Owner": "Cocoon",
+			"Path": "Element/Cocoon/Source/Protocol/Generated/ReverseRoutes.ts",
+			"Evidence": [
+				"Shape:ExtHostChatAgents2",
+				"Proxy:$setRequestTools",
+				"Family:ChatAgents2",
+				"Handler:Reverse.ts#ExtHostChatAgents2$setRequestTools",
+				"Source:HandTable"
+			],
+			"InFlight": false,
+			"Task": ""
+		},
+		{
+			"ID": "Reverse/ExtHostChatAgents2$setYieldRequested/Notification",
+			"Kind": "Route",
+			"State": "Relay",
+			"Stage": "Derived",
+			"Provider": "Reverse",
+			"Owner": "Cocoon",
+			"Path": "Element/Cocoon/Source/Protocol/Generated/ReverseRoutes.ts",
+			"Evidence": [
+				"Shape:ExtHostChatAgents2",
+				"Proxy:$setYieldRequested",
+				"Family:ChatAgents2",
+				"Handler:Reverse.ts#ExtHostChatAgents2$setYieldRequested",
 				"Source:HandTable"
 			],
 			"InFlight": false,
@@ -46969,6 +47045,21 @@
 			"Path": "Element/Common/Configuration/Source/Workbench/IPC/SkyEvent.rs",
 			"Evidence": [
 				"ListenedFromSky:true",
+				"Element/Sky/Source/Function/Generated/SkyChannels.ts"
+			],
+			"InFlight": false,
+			"Task": ""
+		},
+		{
+			"ID": "SkyEvent/sky://terminal/replay",
+			"Kind": "Event",
+			"State": "Implemented",
+			"Stage": "Authored",
+			"Provider": "Sky",
+			"Owner": "Common",
+			"Path": "Element/Common/Configuration/Source/Workbench/IPC/SkyEvent.rs",
+			"Evidence": [
+				"ListenedFromSky:false",
 				"Element/Sky/Source/Function/Generated/SkyChannels.ts"
 			],
 			"InFlight": false,
@@ -62538,9 +62629,9 @@
 		},
 		{
 			"ID": "ReversePolicy",
-			"Declaration": "RouteKeyGroups 460 / RouteBindings 207 / RouteKindOverrides 53 / LegacyAlias 91",
+			"Declaration": "RouteKeyGroups 466 / RouteBindings 213 / RouteKindOverrides 59 / LegacyAlias 91",
 			"Path": "Element/Cocoon/Source/Protocol/Generated/ReversePolicy.ts",
-			"Rows": 674,
+			"Rows": 680,
 			"DerivedFrom": [
 				"Element/Rest/Generated/Fact/proxies.json",
 				"Element/Rest/Generated/Fact/schemas.json",
@@ -62580,22 +62671,22 @@
 		},
 		{
 			"ID": "Common.SkyEvent",
-			"Declaration": "DefineSkyEvents! 182 wires",
+			"Declaration": "DefineSkyEvents! 183 wires",
 			"Path": "Element/Common/Configuration/Source/Workbench/IPC/SkyEvent.rs",
-			"Rows": 182,
+			"Rows": 183,
 			"DerivedFrom": [
 				"Element/Sky/Source/Function/Generated/SkyChannels.ts",
 				"Derive::SkyChannel emitter scan"
 			],
 			"Candidate": "Derive from emitter scan (Derive::SkyChannel)",
 			"Owner": "Common",
-			"Status": "Authored source; 182 wires join 186 SkyChannels rows; SkyChannels generated"
+			"Status": "Authored source; 183 wires join 194 SkyChannels rows; SkyChannels generated"
 		},
 		{
 			"ID": "Mountain.DispatchMatch",
 			"Declaration": "Wind IPC routing arms",
 			"Path": "Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/DispatchMatch.rs",
-			"Rows": 164,
+			"Rows": 165,
 			"DerivedFrom": [
 				"Element/Mountain/Configuration/Generated/Rest/EffectClaims.rs",
 				"Element/Mountain/Configuration/Source/IPC/Generated/HandlerRegistry.json",
@@ -62604,7 +62695,7 @@
 			],
 			"Candidate": "Derive arms from claims/handlers/channels",
 			"Owner": "Mountain",
-			"Status": "Candidate; still hand-authored; 96 prefix guards + 68 exact literals parsed; covers 413 non-handler Channel wires (0 unmatched)"
+			"Status": "Candidate; still hand-authored; 96 prefix guards + 69 exact literals parsed; covers 413 non-handler Channel wires (0 unmatched)"
 		},
 		{
 			"ID": "Water.Overrides",
@@ -62623,7 +62714,7 @@
 			"ID": "Maintain.Codegen.Reverse",
 			"Declaration": "RenderPolicy RouteFacts splice",
 			"Path": "Element/Maintain/Configuration/Source/Codegen/Generator/Reverse.rs",
-			"Rows": 678,
+			"Rows": 684,
 			"DerivedFrom": [
 				"Derive::Reverse rows"
 			],
@@ -62656,10 +62747,10 @@
 			"Generation registry: 31 generators, 91 outputs, 4 owners, 4 Registered / 1 Migrated / 26 Legacy; 10 rows use the tsrs renderer. Maintain.Codegen.DTO is Migrated and Maintain.Codegen.Transport is registered.",
 			"Exchange generation catalog: 31 generators, 91 outputs, 4 owners, 4 Registered / 1 Migrated / 26 Legacy.",
 			"DTO: 26 families / 207 names / 52 outputs; 22 Mapped / 61 Pending / 26 Allow = 109 sites.",
-			"Transport manifest: 2125 entries, 266 channels, 3421 classified source rows.",
+			"Transport manifest: 2132 entries, 266 channels, 3421 classified source rows.",
 			"tsrs naming: zero legacy compiler-name occurrences remain in Element, Substrate and Documentation; the renderer/gate label is tsrs.",
 			"Committed-output regeneration follow-ups: Services.d.ts and MainContext.ts still carry the pre-OXC layout; rerun Maintain Codegen Services and Water Emit before comparing committed bytes (Maintain and Water READMEs; Codegen/Generator/Services.rs and Water/Emit/Source/Protocol/Cocoon.rs Limits).",
-			"Relay MethodTable 67 entries; DispatchMatch parsed 96 prefix guards and 68 exact arm literals; 141 Store::Foundation::Vocabulary::IPC references resolve to 141 wire constants.",
+			"Relay MethodTable 67 entries; DispatchMatch parsed 96 prefix guards and 69 exact arm literals; 141 Store::Foundation::Vocabulary::IPC references resolve to 141 wire constants.",
 			"ReversePolicy RouteFacts is generated and was not used as a derivation input; audit-only exports UnmappedProtocolMethods 3 and ProtocolShapeAliases 1.",
 			"InFlight: 0 active changes; 0 rows are InFlight (0 SkyEvent / 0 Channel / 0 RelayMethod / 0 Route); Element-wide catch-all scopes are excluded from the row overlay.",
 			"Gaps: 3 RPC gaps remain Missing (ExtHostRPC/MainThreadInteractiveShape, MainThreadMeteredConnectionShape, MainThreadThemingShape); the ExtHostRPC tile is method-level (MainThreadCommandsShape/$executeCommand.rs) and does not map to a Water shape row, so 171 shape rows have no shape-level tile; Common.Channel, Common.SkyEvent, Relay.MethodTable, DispatchMatch, Tile.TILES and Water.Overrides remain authored candidates; DispatchMatch coverage is a static text scan and does not follow helper routers."

@@ -68,7 +68,7 @@ pub const TIER_FEATURES:&[TierFeatureRow] = &[TierFeatureRow {
 }];
 
 /// The `ReactorBackend` umbrella members, in canonical order: every
-/// `Reactor*` feature except the three documented not-yet members below.
+/// declared Mountain `Reactor*` feature except the umbrella itself.
 pub const Reactor_Umbrella_Members:&[&str] = &[
 	"ReactorIPC",
 	"ReactorTerminal",
@@ -112,15 +112,17 @@ pub const Reactor_Umbrella_Members:&[&str] = &[
 	"ReactorExtensionMetadata",
 	"ReactorMementos",
 	"ReactorDomainCommands",
+	"ReactorSCMReplay",
+	"ReactorNotificationProgress",
+	"ReactorGitProcess",
 	"ReactorBuild",
 ];
 
 /// Declared `Reactor*` slices that gate code but are intentionally not
-/// `ReactorBackend` members yet: they stay opt-in until their focused tests
-/// pass; only then are they appended to both `ReactorBackend` in Mountain's
-/// manifest and `Reactor_Umbrella_Members` here.
-pub const Reactor_Not_Umbrella:&[&str] =
-	&["ReactorSCMReplay", "ReactorNotificationProgress", "ReactorGitProcess"];
+/// `ReactorBackend` members yet. Empty: every declared Mountain `Reactor*`
+/// slice is an umbrella member; the list stays as the registry's explicit
+/// classification point for any future slice that must remain opt-in.
+pub const Reactor_Not_Umbrella:&[&str] = &[];
 
 /// The presentation order of Mountain features for diagnostics/reporting
 /// (`Manifest::REPORT_ORDER`, `Manifest::Reported()`): the historical DebugREPL
@@ -434,7 +436,7 @@ pub const FEATURES:&[FeatureRow] = &[
 	)
 	.Impl(
 		"Upstream VS Code file-search shim backed by Air",
-		"Same upstream shim; Air ReactorIndexer slice under ReactorIndexing",
+		"Same upstream shim; Air ReactorIndexer slice under ReactorIndexing for desktop -reactor profiles",
 	)
 	.Hooks(&["feature-gate-honesty", "air-indexing"]),
 	FeatureRow::New(
@@ -585,7 +587,7 @@ pub const FEATURES:&[FeatureRow] = &[
 		"Grove WASM extension-host tier gate (experimental/unavailable: declared only; no runnable Grove host is launched)",
 	)
 	.Impl(
-		"Unavailable: no runnable Grove host is launched; the Grove crate exposes no gRPC server or extension-host protocol client and Mountain has no Grove spawn path",
+		"Unavailable: no runnable Grove host is launched; the Grove crate has a gRPC host server adapter (Grove Host) but no compiled host binary, no extension-host protocol client and Mountain has no Grove spawn path",
 		"Unavailable: the same Grove WASM host gap under ReactorBackend",
 	)
 	.Hooks(&["feature-gate-honesty", "grove-worker"]),
@@ -1161,7 +1163,7 @@ pub const FEATURES:&[FeatureRow] = &[
 		"Reactor",
 		Strategy::RustNativeHostBoundary,
 		Policy::Reactor,
-		"Opt-in retained SCM replay log actor (not yet an umbrella member)",
+		"Retained SCM replay log actor (ReactorBackend member)",
 	)
 	.Impl(
 		"Legacy inline SCM replay emit (unchanged default)",
@@ -1174,7 +1176,7 @@ pub const FEATURES:&[FeatureRow] = &[
 		"Reactor",
 		Strategy::RustNativeHostBoundary,
 		Policy::Reactor,
-		"Opt-in notification progress actor (not yet an umbrella member)",
+		"Notification progress coalescing actor (ReactorBackend member)",
 	)
 	.Impl(
 		"Legacy inline notification progress emit (unchanged default)",
@@ -1187,7 +1189,7 @@ pub const FEATURES:&[FeatureRow] = &[
 		"Reactor",
 		Strategy::RustNativeHostBoundary,
 		Policy::Reactor,
-		"Opt-in git subprocess lifecycle actor (not yet an umbrella member)",
+		"Git subprocess lifecycle actor (ReactorBackend member)",
 	)
 	.Impl(
 		"Legacy global git PID map (unchanged default)",
@@ -1302,11 +1304,11 @@ pub const FEATURES:&[FeatureRow] = &[
 		"Reactor",
 		Strategy::RustNativeHostBoundary,
 		Policy::OptIn,
-		"Air background indexing ReactorIndexer slice",
+		"Air background indexing ReactorIndexer slice (desktop -reactor profiles select ReactorIndexing)",
 	)
 	.Impl(
-		"Legacy inline Air indexing (unchanged default)",
-		"Air ReactorIndexer single-owner indexing reactor",
+		"Legacy inline Air indexing (unchanged when ReactorIndexing is off)",
+		"Air ReactorIndexer single-owner indexing reactor under ReactorIndexing",
 	)
 	.Hooks(&["feature-gate-honesty", "air-indexing-reactor"]),
 	FeatureRow::New(

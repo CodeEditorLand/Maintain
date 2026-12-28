@@ -65,7 +65,7 @@ fn Ledger(Root:&Path) {
 			"Source":"Element/Test/Source.rs",
 			"Status":"Legacy",
 			"Model":"test model",
-			"Inputs":["Element/Test/Input.txt"],
+			"Inputs":["Element/Test/Input.txt (test annotation)"],
 			"Outputs":["Element/Test/Output.rs"],
 			"Renderer":"Raw",
 			"Effect":"test effect",
@@ -351,6 +351,56 @@ fn CheckReportsStaleDriftedMissingAndHeaderFindings() {
 		);
 
 	assert!(Gate.is_err(), "the gate fails while findings remain");
+
+	let _ = std::fs::remove_dir_all(&Root);
+}
+
+#[test]
+fn AnnotatedDeclaredInputMatchesCleanedRecordedPath() {
+	let Root = Scratch("annotated-input");
+
+	Ledger(&Root);
+
+	let Manifest =
+		Provenance::Manifest::Build(&Root).expect("provenance manifest");
+
+	let Entry = Manifest
+		.Generators
+		.iter()
+		.find(|Each| Each.ID == "Test.Generator")
+		.expect("generator entry");
+
+	assert_eq!(Entry.Inputs.len(), 1);
+
+	assert_eq!(Entry.Inputs[0].Path, "Element/Test/Input.txt");
+
+	assert_eq!(Entry.Inputs[0].Kind, "File");
+
+	assert_eq!(Entry.Inputs[0].SHA256.len(), 64);
+
+	Provenance::Manifest::Write(&Root, &Manifest).expect("write manifest");
+
+	let Fresh = Provenance::Check::Fn(&Root).expect("annotated fresh check");
+
+	assert!(
+		Fresh.is_empty(),
+		"annotated declared input matches its cleaned recorded path: {Fresh:?}"
+	);
+
+	// The annotation is metadata only: drift of the real file is still
+	// reported under the canonical path, never hidden by the annotation.
+	Write(&Root.join("Element/Test/Input.txt"), "input-v2\n");
+
+	let Stale = Provenance::Check::Fn(&Root).expect("annotated stale check");
+
+	assert!(
+		Stale.iter().any(|Each| {
+			Each.Kind == "StaleInput"
+				&& Each.ID == "Test.Generator"
+				&& Each.Path == "Element/Test/Input.txt"
+		}),
+		"annotated input drift is still a StaleInput: {Stale:?}"
+	);
 
 	let _ = std::fs::remove_dir_all(&Root);
 }

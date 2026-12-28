@@ -127,6 +127,8 @@ pub mod Reconcile;
 
 pub mod Release;
 
+pub mod Render;
+
 pub mod Repository;
 
 pub mod Resolve;

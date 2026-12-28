@@ -15,12 +15,15 @@
 //!   semantics, and returns a typed `Output`. It never writes and never runs a
 //!   behavioural suite.
 //! - Validation enforces the Reactor conformance rules on the recorded rows:
-//!   `exact` only for a `Behavioural` certificate with at least one check and
-//!   every check passed (`failed == unsupported == gaps == 0`); `fidelity` is
-//!   `Exact` only when `exact`; structural certificates are never `Exact`;
-//!   `exactSurfaces` equals the surfaces whose every certificate passed and
-//!   which have at least one behavioural certificate; `families`, `counts` and
-//!   the report totals/fidelity agree with the certificate rows.
+//!   rows are sorted by raw `(surface, family)` and at most one row exists per
+//!   ASCII case-insensitive `(surface, family)` group (duplicate spellings that
+//!   differ only in letter case are rejected); `exact` only for a `Behavioural`
+//!   certificate with at least one check and every check passed (`failed ==
+//!   unsupported == gaps == 0`); `fidelity` is `Exact` only when `exact`;
+//!   structural certificates are never `Exact`; `exactSurfaces` equals the
+//!   surfaces whose every certificate passed and which have at least one
+//!   behavioural certificate; `families`, `counts` and the report
+//!   totals/fidelity agree with the certificate rows.
 //! - `Provenance` stamps the canonical `Land.Certificate/1` fields: generator
 //!   `Maintain Conformance`, the catalog regeneration command, `CheckedIn`
 //!   policy, the manifest and source digest rows as `Inputs`, invariants and
@@ -306,6 +309,8 @@ fn Validate_Manifest(Manifest:&Manifest) -> Vec<String> {
 
 	let mut Previous:Option<(String, String)> = None;
 
+	let mut Seen_Pairs:BTreeSet<(String, String)> = BTreeSet::new();
+
 	let mut Derived_Families:BTreeSet<String> = BTreeSet::new();
 
 	let mut Surface_State:BTreeMap<String, (bool, bool)> = BTreeMap::new();
@@ -330,6 +335,15 @@ fn Validate_Manifest(Manifest:&Manifest) -> Vec<String> {
 		let Label =
 			format!("certificates[{Index}] ({} / {})", Row.Surface, Row.Family);
 
+		let Pair =
+			(Row.Surface.to_ascii_lowercase(), Row.Family.to_ascii_lowercase());
+
+		if !Seen_Pairs.insert(Pair) {
+			Problems.push(format!(
+				"{Label}: duplicate (surface, family) certificate row"
+			));
+		}
+
 		if Row.Surface.is_empty() {
 			Problems.push(format!("{Label}: empty surface"));
 		}
@@ -346,20 +360,10 @@ fn Validate_Manifest(Manifest:&Manifest) -> Vec<String> {
 			Some((Surface, Family)) => {
 				let Current = (Row.Surface.as_str(), Row.Family.as_str());
 
-				match Current.cmp(&(Surface.as_str(), Family.as_str())) {
-					std::cmp::Ordering::Less => {
-						Problems.push(format!(
-							"{Label}: certificates are not sorted by surface then family"
-						))
-					},
-
-					std::cmp::Ordering::Equal => {
-						Problems.push(format!(
-							"{Label}: duplicate (surface, family) certificate row"
-						))
-					},
-
-					std::cmp::Ordering::Greater => {},
+				if Current < (Surface.as_str(), Family.as_str()) {
+					Problems.push(format!(
+						"{Label}: certificates are not sorted by surface then family"
+					));
 				}
 			},
 

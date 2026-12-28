@@ -155,9 +155,11 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> Type<Emit::Struct::Struct> {
 	// VS Code's proposed-API gate resolves an extension's usable proposals
 	// from this map. It must list every shipped built-in that declares
 	// `enabledApiProposals` (git's `workspaceFolderLocations`, npm's
-	// `terminalQuickFixProvider`, ...), otherwise the built-in activation
-	// throws `CANNOT use API proposal`. Derive the grants from the upstream
-	// manifests minus Rest's `BuiltIn` exclusion family so excluded or
+	// `terminalQuickFixProvider`, the pinned `ms-vscode.js-debug`'s
+	// `tunnels`, ...), otherwise the built-in activation throws `CANNOT use
+	// API proposal`. Derive the grants from the upstream manifests minus
+	// Rest's `BuiltIn` exclusion family, plus the marketplace built-ins
+	// pinned by upstream `product.json` `builtInExtensions`, so excluded or
 	// proprietary extensions are never granted and upstream proposal changes
 	// arrive on the next codegen run.
 	let Proposals = super::Collect_Proposals::Collect(LandRoot)?;

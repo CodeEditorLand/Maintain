@@ -97,6 +97,8 @@ pub mod WalkFiles;
 
 pub mod NormalizePath;
 
+pub mod NormalizeModule;
+
 pub mod ParseFile;
 
 pub mod ParseImports;

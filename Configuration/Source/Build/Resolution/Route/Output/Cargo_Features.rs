@@ -13,6 +13,11 @@
 /// Both `Maintain Build` and the generated profile matrix read this one
 /// composition.
 ///
+/// Air is a separate sidecar binary, so its features are composed by
+/// `Air_Features` into the profile's `AirFeatures` environment key instead of
+/// Mountain's `CargoFeatures`: desktop `-reactor` profiles select
+/// `ReactorIndexing`; base and Rest-kind profiles select none.
+///
 /// # Errors
 ///
 /// Returns a message when the route preset cannot be read or does not exist.
@@ -98,6 +103,37 @@ pub fn Rest_Features(
 		.collect())
 }
 
+/// Compose the Air sidecar's Cargo features for one profile.
+///
+/// Desktop `-reactor` profiles (non-Rest shells) select
+/// `ReactorIndexing`; Rest-kind profiles never build or spawn Air; base
+/// profiles leave Air on its legacy path. `Supplied` is an explicit
+/// `AirFeatures` override and follows the same comma-separated,
+/// deduplicated rules as the Mountain feature list.
+pub fn Air_Features(
+	Reactor:bool,
+
+	Rest_Kind:bool,
+
+	Supplied:Option<&str>,
+) -> Vec<String> {
+	let mut Features:Vec<String> = Vec::new();
+
+	if let Some(Supplied) = Supplied {
+		for Feature in
+			Supplied.split(',').map(str::trim).filter(|Each| !Each.is_empty())
+		{
+			Add(&mut Features, Feature);
+		}
+	}
+
+	if Reactor && !Rest_Kind {
+		Add(&mut Features, super::Features::Air_Reactor_Gate);
+	}
+
+	Features
+}
+
 /// Pure composition over an already-resolved route feature list.
 fn Compose(
 	Reactor:bool,
@@ -144,7 +180,7 @@ fn Add(Features:&mut Vec<String>, Feature:&str) {
 
 #[cfg(test)]
 mod Tests {
-	use super::Compose;
+	use super::{Air_Features, Compose};
 
 	#[test]
 	fn Core_Is_First_And_Supplied_Features_Are_Deduplicated() {
@@ -205,6 +241,31 @@ mod Tests {
 			!Compose(false, true, None, true)
 				.contains(&"RestReactorBuild".to_string()),
 			"Rest base profiles stay non-Reactor"
+		);
+	}
+
+	#[test]
+	fn Desktop_Reactor_Profiles_Select_Air_Reactor_Indexing() {
+		assert_eq!(
+			vec!["ReactorIndexing".to_string()],
+			Air_Features(true, false, None),
+			"desktop -reactor profiles compile the Air ReactorIndexer"
+		);
+
+		assert!(
+			Air_Features(false, false, None).is_empty(),
+			"base profiles keep the legacy Air indexing path"
+		);
+
+		assert!(
+			Air_Features(true, true, None).is_empty(),
+			"Rest-kind -reactor profiles build no Air sidecar"
+		);
+
+		assert_eq!(
+			vec!["ReactorIndexing".to_string(), "Custom".to_string()],
+			Air_Features(true, false, Some(" ReactorIndexing, Custom ,")),
+			"explicit AirFeatures are trimmed and deduplicated"
 		);
 	}
 }

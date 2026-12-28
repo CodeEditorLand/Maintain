@@ -100,6 +100,13 @@ pub const Const:&[Binding] = &[
 		Variant:"TerminalPropertyChanged",
 	},
 	Binding {
+		Channel:"localPty",
+
+		Event:"onProcessReplay",
+
+		Variant:"TerminalReplay",
+	},
+	Binding {
 		Channel:"storage",
 
 		Event:"onDidChangeStorage",

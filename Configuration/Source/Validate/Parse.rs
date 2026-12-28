@@ -2643,6 +2643,12 @@ struct Runtime_Rust_Visitor {
 	/// crate shares names with ordinary domain types (`Style` in the syntax
 	/// highlighter), and a local binding shadows the extern crate name.
 	Local:std::collections::BTreeSet<String>,
+
+	/// Value bindings (`let`, parameters, match arms, loops, closures) that
+	/// shadow a single-segment path in expression position, such as
+	/// `Style.Foreground` after `let Style = StyleOf(Scope)`. They do not
+	/// shadow multi-segment type/module paths like `Style::From_Crate`.
+	Values:std::collections::BTreeSet<String>,
 }
 
 fn Is_Parser_Crate_Name(Name:&str) -> bool {
@@ -2700,6 +2706,8 @@ fn Collect_Use_Bindings(
 
 struct Local_Binding_Visitor {
 	Names:std::collections::BTreeSet<String>,
+
+	Values:std::collections::BTreeSet<String>,
 }
 
 impl<'ast> syn::visit::Visit<'ast> for Local_Binding_Visitor {
@@ -2762,6 +2770,12 @@ impl<'ast> syn::visit::Visit<'ast> for Local_Binding_Visitor {
 
 		syn::visit::visit_item_use(self, Node);
 	}
+
+	fn visit_pat_ident(&mut self, Node:&'ast syn::PatIdent) {
+		self.Values.insert(Node.ident.to_string());
+
+		syn::visit::visit_pat_ident(self, Node);
+	}
 }
 
 impl<'ast> syn::visit::Visit<'ast> for Runtime_Rust_Visitor {
@@ -2792,7 +2806,15 @@ impl<'ast> syn::visit::Visit<'ast> for Runtime_Rust_Visitor {
 		if let Some(First) = Node.segments.first() {
 			let Name = First.ident.to_string();
 
-			if Is_Parser_Crate_Name(&Name) && !self.Local.contains(&Name) {
+			let Shadowed = match Node.segments.len() {
+				1 => {
+					self.Local.contains(&Name) || self.Values.contains(&Name)
+				},
+
+				_ => self.Local.contains(&Name),
+			};
+
+			if Is_Parser_Crate_Name(&Name) && !Shadowed {
 				self.Hits.push(Runtime_Rust_Hit {
 					ID:String::from("Syntactic/Style/Eliminate/oxc/tsrs call"),
 					Line:Node.span().start().line,
@@ -2862,6 +2884,7 @@ pub fn Extract_Runtime_Rust_Hits(
 
 	let mut Bindings = Local_Binding_Visitor {
 		Names:std::collections::BTreeSet::new(),
+		Values:std::collections::BTreeSet::new(),
 	};
 
 	syn::visit::Visit::visit_file(&mut Bindings, &File);
@@ -2869,6 +2892,7 @@ pub fn Extract_Runtime_Rust_Hits(
 	let mut Visitor = Runtime_Rust_Visitor {
 		Hits:Vec::new(),
 		Local:Bindings.Names,
+		Values:Bindings.Values,
 	};
 
 	syn::visit::Visit::visit_file(&mut Visitor, &File);

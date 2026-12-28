@@ -5,7 +5,9 @@
 //! - `Fn(Text) -> Vec<String>`: top-level keys of the object literal assigned
 //!   to `globalThis.__CEL_SERVICES__ = { ... }`, read through the shared OXC
 //!   boundary. Strings, template literals, comments and nested object members
-//!   are not reported; method and spread properties are skipped.
+//!   are not reported. Plain properties, shorthand properties and object-literal
+//!   getters (`get Key() { ... }`) are reported; ordinary methods, setters and
+//!   spread properties are skipped.
 //!
 //! ## Limits
 //!
@@ -67,13 +69,29 @@ impl<'a> Syntactic::TypeScript::Traverse::Visit<'a> for Collector<'a> {
 						) = &Node.right
 						{
 							for Property in &Object.properties {
-								if let Syntactic::TypeScript::Oxc::Ast::ast::ObjectPropertyKind::ObjectProperty(
-									Property,
-								) = Property
-								{
-									if let Some(Name) =
-										PropertyName(&Property.key)
+								let Key = match Property {
+									Syntactic::TypeScript::Oxc::Ast::ast::ObjectPropertyKind::ObjectProperty(
+										Property,
+									) => Some(&Property.key),
+
+									// OXC classifies `get Key() { ... }` as a
+									// `MethodProperty` with `ObjectMethodKind::Get`.
+									// A getter populates the bag key on first read
+									// just like a plain property, so the ServiceGraph
+									// population check must see it.
+									Syntactic::TypeScript::Oxc::Ast::ast::ObjectPropertyKind::MethodProperty(
+										Property,
+									) if Property.kind
+										== Syntactic::TypeScript::Oxc::Ast::ast::ObjectMethodKind::Get =>
 									{
+										Some(&Property.key)
+									},
+
+									_ => None,
+								};
+
+								if let Some(Key) = Key {
+									if let Some(Name) = PropertyName(Key) {
 										if self.Seen.insert(Name.clone()) {
 											self.Keys.push(Name);
 										}

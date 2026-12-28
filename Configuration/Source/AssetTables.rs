@@ -21,7 +21,7 @@
 //!   TypeScript projection (`Element/Sky/Source/Generated/Asset/Themes.ts`)
 //!   plus the canonical `Land.Certificate/1` certificate.
 //! - `Derive::Domain`: the `Hosted::Derivation::Domain` adapter
-//!   (`Maintain.AssetTables`, version `asset-tables/1`), callable through
+//!   (`Maintain.AssetTables`, version `asset-tables/2`), callable through
 //!   `Hosted::Derivation::Machine::{Derive,Emit,Check}` and the catalog.
 //! - `Gate`: freshness and invariant check consumed by `Maintain Gate` and
 //!   `Maintain AssetTables --Check`.
