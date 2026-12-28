@@ -17,6 +17,7 @@
 /// span is the part of that warrant the producer can always supply.
 #[derive(Serialize, Deserialize, Clone, Copy, Debug, PartialEq, Eq)]
 pub struct Struct {
+
 	/// The first byte of the construct.
 	pub Start:u32,
 

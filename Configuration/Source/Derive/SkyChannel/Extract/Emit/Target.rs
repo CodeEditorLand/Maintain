@@ -12,6 +12,7 @@
 /// A channel target an expression resolves to.
 #[derive(Clone)]
 pub(crate) enum Enum {
+
 	/// One concrete `sky://` wire.
 	Wire(String),
 

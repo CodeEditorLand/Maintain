@@ -10,6 +10,7 @@
 /// Returns `Enum::Refused` when a file is unreadable or a table is missing,
 /// unclosed or malformed.
 pub fn Fn(LandRoot:&Path) -> Type<Tables> {
+
 	let Directory = LandRoot.join(RECORD);
 
 	let PresetsAt = Directory.join("Presets.rs");
@@ -22,6 +23,7 @@ pub fn Fn(LandRoot:&Path) -> Type<Tables> {
 		std::fs::read_to_string(At).map_err(|Cause| {
 			Enum::Refused(format!(
 				"Route record table {} unreadable: {Cause}",
+
 				At.display()
 			))
 		})
@@ -37,7 +39,9 @@ pub fn Fn(LandRoot:&Path) -> Type<Tables> {
 		Presets:{
 			let Eliminated:Vec<Preset> = Entries(&Strip_Comments(&Block(
 				&PresetsSource,
+
 				"Const",
+
 				&PresetsAt,
 			)?))
 			.into_iter()
@@ -47,6 +51,7 @@ pub fn Fn(LandRoot:&Path) -> Type<Tables> {
 				if Parts.len() != 6 {
 					return Err(Enum::Refused(format!(
 						"{}: PRESETS entry expects 6 strings, got {Parts:?}",
+
 						PresetsAt.display()
 					)));
 				}
@@ -72,7 +77,9 @@ pub fn Fn(LandRoot:&Path) -> Type<Tables> {
 		Profiles:{
 			let Eliminated:Vec<Profile> = Entries(&Strip_Comments(&Block(
 				&ProfilesSource,
+
 				"Const",
+
 				&ProfilesAt,
 			)?))
 			.into_iter()
@@ -82,6 +89,7 @@ pub fn Fn(LandRoot:&Path) -> Type<Tables> {
 				if Parts.len() != 2 {
 					return Err(Enum::Refused(format!(
 						"{}: PROFILES entry expects 2 strings, got {Parts:?}",
+
 						ProfilesAt.display()
 					)));
 				}
@@ -95,7 +103,9 @@ pub fn Fn(LandRoot:&Path) -> Type<Tables> {
 		Overlays:{
 			let Eliminated:Vec<Overlay> = Entries(&Strip_Comments(&Block(
 				&OverlaysSource,
+
 				"Const",
+
 				&OverlaysAt,
 			)?))
 			.into_iter()
@@ -116,6 +126,7 @@ pub fn Fn(LandRoot:&Path) -> Type<Tables> {
 					_ => {
 						Err(Enum::Refused(format!(
 							"{}: OVERLAYS entry expects 1 or 2 strings, got {Parts:?}",
+
 							OverlaysAt.display()
 						)))
 					},
@@ -181,4 +192,5 @@ use crate::{
 	},
 	Runtime::Error::{Enum, Result::Type},
 };
+
 use self::Fn as Tables;

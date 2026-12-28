@@ -22,6 +22,7 @@
 /// One code-generation operation the `Codegen` verb dispatches.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, ValueEnum)]
 pub enum Enum {
+
 	/// Merge the `Product*` variables into `product.json`.
 	#[value(name = "Product")]
 	Product,

@@ -17,6 +17,7 @@ use super::Capability::Struct;
 
 /// The declared capabilities, in registry order, as the tier mirror's rows.
 pub fn All() -> Vec<Struct> {
+
 	crate::FeatureCore::Registry::Capabilities()
 		.iter()
 		.map(|Row| {

@@ -27,6 +27,7 @@
 /// Returns `Enum::Git` when the repository cannot be opened or its remote list
 /// cannot be read.
 pub fn Fn(Target:&crate::Repository::Struct, DryRun:bool) -> Type<String> {
+
 	let Handle = crate::Repository::Read::Locate::Handle::Fn(Target)?;
 
 	let Declared = Handle.remotes().map_err(|Cause| {
@@ -52,8 +53,11 @@ pub fn Fn(Target:&crate::Repository::Struct, DryRun:bool) -> Type<String> {
 		.map(|Name| {
 			let mut Remote = M!(Take_Ok_Or(
 				Handle.find_remote(&Name),
+
 				Found,
+
 				Cause,
+
 				return format!("{}: {}", Name, Cause)
 			));
 

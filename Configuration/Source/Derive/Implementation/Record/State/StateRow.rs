@@ -12,6 +12,7 @@
 /// One state of the implementation-state machine.
 #[derive(Clone, Serialize)]
 pub struct Struct {
+
 	/// The state name.
 	pub Name:String,
 

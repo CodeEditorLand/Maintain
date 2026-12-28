@@ -27,6 +27,7 @@ pub fn Fn(
 
 	Options:&crate::ServiceGraph::Options::Struct,
 ) -> Result<crate::ServiceGraph::Tauri::Struct, String> {
+
 	let SourceRoot = Root.join(
 		Options
 			.MountainSource
@@ -38,7 +39,9 @@ pub fn Fn(
 
 	let mut Consumers:std::collections::BTreeMap<
 		String,
+
 		std::collections::BTreeSet<String>,
+
 	> = std::collections::BTreeMap::new();
 
 	let mut Providers:Vec<crate::ServiceGraph::Model::TauriProvider> =
@@ -49,7 +52,9 @@ pub fn Fn(
 
 	let mut AliasesByFile:std::collections::BTreeMap<
 		String,
+
 		std::collections::BTreeMap<String, String>,
+
 	> = std::collections::BTreeMap::new();
 
 	let mut DeclaredTypes:std::collections::BTreeSet<String> =
@@ -84,6 +89,7 @@ pub fn Fn(
 
 		AliasesByFile.insert(
 			RelativePath.clone(),
+
 			crate::ServiceGraph::ParseRustAliases::Fn(&Text),
 		);
 
@@ -169,18 +175,21 @@ pub fn Fn(
 }
 
 struct FieldInfo {
+
 	file:String,
 
 	type_:String,
 }
 
 struct FieldCollector<'a> {
+
 	RelativePath:&'a str,
 
 	Out:&'a mut std::collections::BTreeMap<String, FieldInfo>,
 }
 
 impl<'ast, 'a> syn::visit::Visit<'ast> for FieldCollector<'a> {
+
 	fn visit_field(&mut self, Node:&'ast syn::Field) {
 		if matches!(Node.vis, syn::Visibility::Public(_)) {
 			if let Some(Ident) = &Node.ident {
@@ -198,6 +207,7 @@ impl<'ast, 'a> syn::visit::Visit<'ast> for FieldCollector<'a> {
 							if !Type.is_empty() {
 								self.Out.insert(
 									Ident.to_string(),
+
 									FieldInfo {
 										file:self.RelativePath.to_string(),
 
@@ -216,13 +226,16 @@ impl<'ast, 'a> syn::visit::Visit<'ast> for FieldCollector<'a> {
 }
 
 struct TauriAnalysis<'a> {
+
 	SourceRoot:&'a std::path::Path,
 
 	Texts:&'a std::collections::BTreeMap<String, String>,
 
 	AliasesByFile: &'a std::collections::BTreeMap<
 		String,
+
 		std::collections::BTreeMap<String, String>,
+
 	>,
 
 	DeclaredTypes:&'a std::collections::BTreeSet<String>,
@@ -231,6 +244,7 @@ struct TauriAnalysis<'a> {
 }
 
 impl<'a> TauriAnalysis<'a> {
+
 	fn ResolveCratePath(&self, Path:&str) -> Option<String> {
 		let Rest = Path.strip_prefix("crate::")?;
 
@@ -276,6 +290,7 @@ impl<'a> TauriAnalysis<'a> {
 				if let syn::Item::Struct(Item) = Item {
 					if Item.ident == "Struct"
 						&& matches!(Item.vis, syn::Visibility::Public(_))
+
 					{
 						return DirSegments.last().map(|Each| Each.to_string());
 					}
@@ -367,6 +382,7 @@ impl<'a> TauriAnalysis<'a> {
 						if let Some(Name) = FirstTypeIdent(First) {
 							return Some(format!(
 								"Arc<{}>",
+
 								self.ResolveTypeIn(RelativePath, &Name)
 							));
 						}
@@ -384,6 +400,7 @@ impl<'a> TauriAnalysis<'a> {
 				if Upper
 					&& Segments.len() >= 2
 					&& (Last == Some("new") || Last == Some("Struct"))
+
 				{
 					return Some(
 						self.ResolveTypeIn(RelativePath, &Segments[0]),
@@ -426,6 +443,7 @@ impl<'a> TauriAnalysis<'a> {
 							if let Some(Name) = FirstTypeIdent(First) {
 								return Some(format!(
 									"Arc<{}>",
+
 									self.ResolveTypeIn(RelativePath, &Name)
 								));
 							}
@@ -443,6 +461,7 @@ impl<'a> TauriAnalysis<'a> {
 					if Upper
 						&& Segments.len() >= 2
 						&& (Last == Some("Struct") || Last == Some("new"))
+
 					{
 						return Some(
 							self.ResolveTypeIn(RelativePath, &Segments[0]),
@@ -455,6 +474,7 @@ impl<'a> TauriAnalysis<'a> {
 							.next()
 							.map(|Character| Character.is_ascii_uppercase())
 							.unwrap_or(false)
+
 						{
 							return Some(First.clone());
 						}
@@ -463,6 +483,7 @@ impl<'a> TauriAnalysis<'a> {
 			},
 
 			syn::Expr::MethodCall(Method)
+
 				if Method.method == "clone" && Method.args.is_empty() =>
 			{
 				match &*Method.receiver {
@@ -504,6 +525,7 @@ impl<'a> TauriAnalysis<'a> {
 						.next()
 						.map(|Character| Character.is_ascii_uppercase())
 						.unwrap_or(false)
+
 					{
 						return Some(First);
 					}
@@ -526,8 +548,10 @@ impl<'a> TauriAnalysis<'a> {
 				Index += 1;
 
 				while Index < Bytes.len()
+
 					&& (Bytes[Index].is_ascii_alphanumeric()
 						|| Bytes[Index] == b'_')
+
 				{
 					Index += 1;
 				}
@@ -553,6 +577,7 @@ impl<'a> TauriAnalysis<'a> {
 }
 
 struct LetFinder<'a> {
+
 	Source:crate::ServiceGraph::RustSource::Struct<'a>,
 
 	Variable:String,
@@ -561,6 +586,7 @@ struct LetFinder<'a> {
 }
 
 impl<'ast, 'a> syn::visit::Visit<'ast> for LetFinder<'a> {
+
 	fn visit_local(&mut self, Node:&'ast syn::Local) {
 		if self.Found.is_none() {
 			let (Pattern, Annotation) = match &Node.pat {
@@ -588,6 +614,7 @@ impl<'ast, 'a> syn::visit::Visit<'ast> for LetFinder<'a> {
 }
 
 fn FirstTypeIdent(Expression:&syn::Expr) -> Option<String> {
+
 	match Expression {
 		syn::Expr::Call(Call) => {
 			if let syn::Expr::Path(Callee) = &*Call.func {

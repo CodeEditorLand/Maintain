@@ -23,6 +23,7 @@
 
 /// POSIX relative path from one workspace directory to another target.
 pub fn Relative_Path(From_Directory:&str, Target:&str) -> String {
+
 	let From:Vec<&str> = From_Directory
 		.split('/')
 		.filter(|Each| !Each.is_empty() && *Each != ".")
@@ -59,6 +60,7 @@ pub fn Find_Member(
 
 	Path:&[&str],
 ) -> Result<Option<(usize, usize)>, String> {
+
 	if Path.is_empty() {
 		return Err(String::from(
 			"workspace topology splice: empty member path",
@@ -86,6 +88,7 @@ pub fn Replace_Member(
 
 	Value_Text:&str,
 ) -> Result<String, String> {
+
 	match Find_Member(Text, Path)? {
 		Some((Start, End)) => {
 			let mut Out = String::with_capacity(
@@ -104,6 +107,7 @@ pub fn Replace_Member(
 		None => {
 			Err(format!(
 				"workspace topology splice: JSON member `{}` not found",
+
 				Path.join(".")
 			))
 		},
@@ -122,6 +126,7 @@ pub fn Insert_Member(
 
 	Indent:usize,
 ) -> Result<String, String> {
+
 	let Bytes = Text.as_bytes();
 
 	let (Start, End) = if Object_Path.is_empty() {
@@ -141,6 +146,7 @@ pub fn Insert_Member(
 			None => {
 				return Err(format!(
 					"workspace topology splice: parent object `{}` not found",
+
 					Object_Path.join(".")
 				));
 			},
@@ -150,6 +156,7 @@ pub fn Insert_Member(
 	if Start >= End || Bytes[Start] != b'{' {
 		return Err(format!(
 			"workspace topology splice: parent `{}` is not an object",
+
 			Object_Path.join(".")
 		));
 	}
@@ -184,6 +191,7 @@ pub fn Extract_Block(
 
 	End:&str,
 ) -> Result<Option<String>, String> {
+
 	match Block_Span(Text, Begin, End)? {
 		Some((Start, Stop)) => Ok(Some(Text[Start..Stop].to_string())),
 
@@ -201,6 +209,7 @@ pub fn Replace_Block(
 
 	Block:&str,
 ) -> Result<Option<String>, String> {
+
 	match Block_Span(Text, Begin, End)? {
 		Some((Start, Stop)) => {
 			let mut Out = String::with_capacity(
@@ -227,6 +236,7 @@ fn Block_Span(
 
 	End:&str,
 ) -> Result<Option<(usize, usize)>, String> {
+
 	let mut Start:Option<usize> = None;
 
 	let mut Offset = 0usize;
@@ -261,6 +271,7 @@ fn Find_In_Object(
 
 	Path:&[&str],
 ) -> Result<Option<(usize, usize)>, String> {
+
 	let mut Index = Object_Start + 1;
 
 	loop {
@@ -332,8 +343,11 @@ fn Find_In_Object(
 }
 
 fn Skip_Whitespace(Bytes:&[u8], mut Index:usize) -> usize {
+
 	while Index < Bytes.len()
+
 		&& matches!(Bytes[Index], b' ' | b'\t' | b'\n' | b'\r')
+
 	{
 		Index += 1;
 	}
@@ -342,6 +356,7 @@ fn Skip_Whitespace(Bytes:&[u8], mut Index:usize) -> usize {
 }
 
 fn Skip_String(Bytes:&[u8], Start:usize) -> Result<usize, String> {
+
 	let mut Index = Start + 1;
 
 	while Index < Bytes.len() {
@@ -358,6 +373,7 @@ fn Skip_String(Bytes:&[u8], Start:usize) -> Result<usize, String> {
 }
 
 fn Skip_Value(Bytes:&[u8], Start:usize) -> Result<usize, String> {
+
 	let Start = Skip_Whitespace(Bytes, Start);
 
 	if Start >= Bytes.len() {
@@ -433,8 +449,10 @@ fn Skip_Value(Bytes:&[u8], Start:usize) -> Result<usize, String> {
 			let mut Index = Start;
 
 			while Index < Bytes.len()
+
 				&& !matches!(
 					Bytes[Index],
+
 					b',' | b'}' | b']' | b' ' | b'\t' | b'\n' | b'\r'
 				) {
 				Index += 1;

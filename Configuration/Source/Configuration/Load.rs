@@ -60,12 +60,14 @@ pub mod Workspace {
 /// Returns `Err` when `ConfigPath` does not exist, cannot be read, or its
 /// contents are not valid JSON5.
 pub fn Fn(ConfigPath:&Path) -> Result<crate::Configuration::Struct, String> {
+
 	match ConfigPath.exists() {
 		true => {},
 
 		false => {
 			return Err(format!(
 				"Configuration file not found: {}",
+
 				ConfigPath.display()
 			));
 		},
@@ -105,6 +107,7 @@ mod Tests {
 	fn test_load_config() {
 		let Path = Fixture(
 			"valid",
+
 			"// Land configuration\n{ \"version\": \"1\", \"profiles\": {}, }\n",
 		);
 
@@ -156,6 +159,7 @@ mod Tests {
 
 		std::fs::write(
 			VSCode.join("land-config.json"),
+
 			"{ \"version\": \"2\", \"profiles\": {} }\n",
 		)
 		.expect("write workspace config");
@@ -164,6 +168,7 @@ mod Tests {
 			Workspace::Fn(Dir.to_str().expect("utf-8 fixture path"))
 				.expect("loads workspace config")
 				.Version,
+
 			"2"
 		);
 

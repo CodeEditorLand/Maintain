@@ -11,6 +11,7 @@
 
 /// The form of the producing expression.
 pub(crate) fn Fn(Value:&ast::Expression<'_>) -> String {
+
 	match Value {
 		ast::Expression::ArrowFunctionExpression(_) => "Arrow".to_string(),
 

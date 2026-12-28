@@ -47,6 +47,7 @@ pub mod Scan;
 ///
 /// Returns `Enum::Manifest` carrying the path when the file cannot be read.
 pub fn Fn(At:&Path) -> Type<File::Struct> {
+
 	let Text = fs::read_to_string(At).map_err(|Cause| {
 		Enum::Manifest(format!("{}: {}", At.display(), Cause))
 	})?;
@@ -81,13 +82,16 @@ pub fn Fn(At:&Path) -> Type<File::Struct> {
 		}
 
 		if !crate::Manifest::Cargo::Scan::Dependency::Fn(&Section)
+
 			|| Trimmed.starts_with('#')
+
 		{
 			continue;
 		}
 
 		let Some((Name, Rest)) =
 			crate::Manifest::Cargo::Scan::Split::Fn(Trimmed)
+
 		else {
 			continue;
 		};

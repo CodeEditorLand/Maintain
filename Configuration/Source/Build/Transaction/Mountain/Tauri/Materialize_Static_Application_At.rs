@@ -33,10 +33,12 @@
 pub(crate) fn Fn(
 	Base:&std::path::Path,
 ) -> Result<(), Box<dyn std::error::Error>> {
+
 	#[cfg(feature = "Reactor")]
 	{
 		if super::Asset_Proactor::Requested() {
 			if let Some(Outcome) = super::Asset_Proactor::Materialize_Sync(Base)
+
 			{
 				return Outcome;
 			}
@@ -54,6 +56,7 @@ pub(crate) fn Fn(
 /// `Embedded_Assets` (prune stale files, validate expected destinations,
 /// write the manifest).
 fn Fn_Sync(Base:&std::path::Path) -> Result<(), Box<dyn std::error::Error>> {
+
 	// `Base` is `Element/Mountain`: the build script passes `.` (its cwd), and
 	// the CLI passes the absolute directory before Tauri validates
 	// `frontendDist`. Paths are built from `Base` so both callers agree.
@@ -99,6 +102,7 @@ fn Fn_Sync(Base:&std::path::Path) -> Result<(), Box<dyn std::error::Error>> {
 pub(crate) fn Sources(
 	Base:&std::path::Path,
 ) -> Vec<(std::path::PathBuf, String)> {
+
 	Rest::Bundle::ResourceTable::Collect::Frontend_Sources(Base)
 }
 
@@ -108,10 +112,13 @@ use std::{
 };
 
 use serde::Serialize;
+
 use serde_json::Value;
+
 use Compositional::Build::Build::Struct as Build;
 
 use self::Fn as Materialize_Static_Application_At;
+
 use crate::Build::Transaction::Mountain::{
 	Pipeline::{
 		Emit_Route_Features::Fn as Emit_Route_Features,

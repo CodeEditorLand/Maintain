@@ -21,6 +21,7 @@
 /// One file and the one pass that owns it.
 #[derive(Debug, Clone)]
 pub struct Struct {
+
 	/// The file the walk resolved.
 	pub Path:PathBuf,
 

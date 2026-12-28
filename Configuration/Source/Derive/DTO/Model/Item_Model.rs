@@ -12,6 +12,7 @@
 /// One derived Common DTO item.
 #[derive(Debug, Clone)]
 pub struct Struct {
+
 	/// Owning family.
 	pub Family:String,
 

@@ -13,6 +13,7 @@
 /// One hand-authored declaration that could be derived procedurally.
 #[derive(Clone, Serialize)]
 pub struct Struct {
+
 	/// Stable candidate identifier.
 	pub ID:String,
 

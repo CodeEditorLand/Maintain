@@ -37,6 +37,7 @@ pub fn RouteDispatch(
 
 	Digests:&BTreeMap<String, String>,
 ) -> String {
+
 	let Short = |Path:&str| -> String {
 		Digests
 			.get(Path)
@@ -58,10 +59,14 @@ pub fn RouteDispatch(
 
 	crate::Render::Template::Fill(
 		include_str!("Render/RouteDispatch.template"),
+
 		&[
 			("CHANNEL_ROUTE_MAP", ChannelRouteMap.as_str()),
+
 			("CHANNEL", Channel.as_str()),
+
 			("MOUNTAIN_OWNED_ROUTE", MountainOwned.as_str()),
+
 			("PINS", Pins.as_str()),
 		],
 	)

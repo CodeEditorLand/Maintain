@@ -17,6 +17,7 @@ pub mod ImplDisplay;
 /// Why a receipt could not be written or read.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum Enum {
+
 	/// The receipt could not be written.
 	Write(String),
 

@@ -2,6 +2,7 @@
 
 /// A unique scratch directory for one test, removed when the value drops.
 pub(crate) struct Struct {
+
 	/// The scratch root.
 	Root:PathBuf,
 }

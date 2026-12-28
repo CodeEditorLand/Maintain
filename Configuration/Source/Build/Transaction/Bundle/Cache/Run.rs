@@ -12,6 +12,7 @@ use std::{
 };
 
 use super::{Fingerprint, Marker, Outputs};
+
 use crate::Build::Transaction::Bundle::Contract::Request::Struct as Request;
 
 /// Default age after which a leftover cache temp file may be pruned.
@@ -22,9 +23,11 @@ const DEFAULT_MAX_RECORDS:usize = 8;
 
 /// Whether the reactor build cache is enabled for this process.
 fn Enabled() -> bool {
+
 	!std::env::var("LAND_REACTOR_BUILD").ok().is_some_and(|Value| {
 		matches!(
 			Value.trim().to_ascii_lowercase().as_str(),
+
 			"0" | "false" | "off" | "no" | "disabled"
 		)
 	})
@@ -32,6 +35,7 @@ fn Enabled() -> bool {
 
 /// Print one bundle-cache decision when tracing is on.
 fn Trace(What:&str) {
+
 	if Enabled() {
 		Hosted::BestEffort_Stderr!("[land-reactor-build] bundle-cache {What}");
 	}
@@ -44,6 +48,7 @@ fn Short(Digest:&str) -> &str { Digest.get(..12).unwrap_or(Digest) }
 /// this process.
 #[derive(Clone)]
 pub(crate) struct Context {
+
 	/// Cache directory holding the marker records and `blobs/`.
 	pub(crate) Dir:PathBuf,
 
@@ -62,6 +67,7 @@ pub(crate) struct Context {
 }
 
 impl Context {
+
 	/// Resolve the cache context from the environment and `Root`.
 	fn Of(Root:&Path) -> Self {
 		let Workspace = Hosted::File::Workspace_Root::Fn(Root)
@@ -107,6 +113,7 @@ impl Context {
 
 /// Process-wide counters used by contexts resolved from the environment.
 fn Global_Counters() -> Arc<Counters> {
+
 	static GLOBAL:OnceLock<Arc<Counters>> = OnceLock::new();
 
 	GLOBAL.get_or_init(|| Arc::new(Counters::default())).clone()
@@ -115,6 +122,7 @@ fn Global_Counters() -> Arc<Counters> {
 /// Fixed-size process counters: bounded memory regardless of cache size.
 #[derive(Default)]
 pub(crate) struct Counters {
+
 	Hits:AtomicU64,
 
 	Repairs:AtomicU64,
@@ -129,6 +137,7 @@ pub(crate) struct Counters {
 /// One point-in-time copy of the counters.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub(crate) struct Stats {
+
 	/// Runs skipped because the inputs, marker and bundle outputs all matched.
 	pub(crate) Hits:u64,
 
@@ -149,6 +158,7 @@ pub(crate) struct Stats {
 }
 
 impl Counters {
+
 	/// Record one verified hit.
 	fn Hit(&self) { self.Hits.fetch_add(1, Ordering::Relaxed); }
 
@@ -211,6 +221,7 @@ pub(crate) fn Fn<E>(
 
 	Validate:impl Fn() -> Result<String, E>,
 ) -> Result<String, E> {
+
 	if !Enabled() {
 		return Full();
 	}
@@ -238,7 +249,9 @@ pub(crate) fn Fn_With<E>(
 
 	Validate:impl Fn() -> Result<String, E>,
 ) -> Result<String, E> {
+
 	let Some(Fingerprint) = Fingerprint::Fn(Request, Out_Rel, Generator, Env)
+
 	else {
 		Context.Counters.Skip();
 
@@ -254,8 +267,11 @@ pub(crate) fn Fn_With<E>(
 	// a concurrent collection never evicts the entry under this run.
 	let _Lease = Marker::Lease(
 		&Context.Dir,
+
 		&Fingerprint,
+
 		Context.Temp_Grace,
+
 		Context.Max_Records,
 	);
 
@@ -268,6 +284,7 @@ pub(crate) fn Fn_With<E>(
 
 				Trace(&format!(
 					"hit: bundle manifest and outputs unchanged (key {})",
+
 					Short(&Fingerprint)
 				));
 
@@ -281,7 +298,9 @@ pub(crate) fn Fn_With<E>(
 					if Digest == Seen.Manifest {
 						let (Recorded, Temps) = Marker::Write(
 							&Context.Dir,
+
 							Seen,
+
 							Context.Temp_Grace,
 						);
 
@@ -327,8 +346,11 @@ pub(crate) fn Fn_With<E>(
 
 			let Collected = Marker::Collect(
 				&Context.Dir,
+
 				&Fingerprint,
+
 				Context.Max_Records,
+
 				Context.Temp_Grace,
 			);
 

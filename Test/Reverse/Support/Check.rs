@@ -2,6 +2,7 @@
 
 /// Assert the pinned counts and row invariants.
 pub(crate) fn Fn(Rows:&[Reverse::Project::Route::Struct::Struct]) {
+
 	let Keys:BTreeSet<&str> =
 		Rows.iter().map(|Each| Each.Key.as_str()).collect();
 
@@ -9,13 +10,17 @@ pub(crate) fn Fn(Rows:&[Reverse::Project::Route::Struct::Struct]) {
 
 	assert_eq!(
 		Rows.iter().filter(|Each| Each.Kind == "Notification").count(),
+
 		347,
+
 		"derived notification rows"
 	);
 
 	assert_eq!(
 		Rows.iter().filter(|Each| Each.Kind == "Request").count(),
+
 		341,
+
 		"derived request rows"
 	);
 
@@ -32,8 +37,11 @@ pub(crate) fn Fn(Rows:&[Reverse::Project::Route::Struct::Struct]) {
 
 		assert_eq!(
 			Each.HandlerID,
+
 			format!("Reverse.ts#{}", Each.Key),
+
 			"{} handler id",
+
 			Each.Key
 		);
 
@@ -41,7 +49,9 @@ pub(crate) fn Fn(Rows:&[Reverse::Project::Route::Struct::Struct]) {
 
 		assert!(
 			["Mountain", "Policy", "HandTable"].contains(&Family),
+
 			"{} source family `{Family}`",
+
 			Each.Key
 		);
 	}

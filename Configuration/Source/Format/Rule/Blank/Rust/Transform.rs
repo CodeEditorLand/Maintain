@@ -11,6 +11,7 @@
 
 /// The source with a blank line after every boundary that earns one.
 pub fn Fn(Source:&str) -> String {
+
 	let Lines:Vec<&str> = Source.split('\n').collect();
 
 	let mut Out:Vec<&str> = Vec::with_capacity(Lines.len() * 2);
@@ -47,6 +48,7 @@ pub fn Fn(Source:&str) -> String {
 		}
 
 		let Blank = Line.trim_end().is_empty()
+
 			&& !Scanned.String
 			&& !State.Block
 			&& !Inside;

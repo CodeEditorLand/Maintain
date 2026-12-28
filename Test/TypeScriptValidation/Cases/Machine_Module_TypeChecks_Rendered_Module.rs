@@ -2,6 +2,7 @@
 
 #[test]
 fn Fn() {
+
 	let Bad = Module {
 		Sections:vec![Section::Declaration(Patch {
 			Name:"Bad".to_string(),
@@ -25,6 +26,7 @@ fn Fn() {
 
 	assert!(
 		Error.contains("TS2322"),
+
 		"Machine::Entry::Module::Fn reports the tsrs diagnostic: {Error}"
 	);
 

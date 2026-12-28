@@ -12,6 +12,7 @@
 /// Facts counts.
 #[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
 pub struct FactsSummary {
+
 	pub services:usize,
 
 	pub uniqueServiceIDs:usize,
@@ -22,6 +23,7 @@ pub struct FactsSummary {
 /// Workbench DI counts.
 #[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
 pub struct WorkbenchSummary {
+
 	pub files:usize,
 
 	pub registrations:usize,
@@ -58,6 +60,7 @@ pub struct WorkbenchSummary {
 /// Bag counts.
 #[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
 pub struct BagSummary {
+
 	pub declared:usize,
 
 	pub populated:usize,
@@ -76,6 +79,7 @@ pub struct BagSummary {
 /// Tauri managed-state counts.
 #[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
 pub struct TauriSummary {
+
 	pub manageCalls:usize,
 
 	pub derivedManagedTypes:usize,
@@ -94,6 +98,7 @@ pub struct TauriSummary {
 /// Summary counts of one validation result.
 #[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
 pub struct Struct {
+
 	pub facts:FactsSummary,
 
 	pub workbench:WorkbenchSummary,

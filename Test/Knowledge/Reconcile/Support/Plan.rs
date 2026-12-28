@@ -2,6 +2,7 @@
 
 /// Write a Plan holding these operation identities.
 pub(crate) fn Fn(Root:&Path, Identities:&[&str]) {
+
 	let Directory = Root.join("Target/Knowledge/Plan");
 
 	std::fs::create_dir_all(&Directory).expect("the plan directory is created");
@@ -24,11 +25,15 @@ pub(crate) fn Fn(Root:&Path, Identities:&[&str]) {
 
 	let mut Entries:Vec<(
 		redb::TableDefinition<'static, &'static str, &'static [u8]>,
+
 		&str,
+
 		&[u8],
 	)> = vec![(
 		Table::Foundation::Identity::Metadata::Const,
+
 		Table::Foundation::Identity::MetadataKey::Const,
+
 		&MetadataBytes,
 	)];
 
@@ -40,7 +45,9 @@ pub(crate) fn Fn(Root:&Path, Identities:&[&str]) {
 	for (Key, Value) in &Values {
 		Entries.push((
 			Table::Structure::Record::Operation::Const,
+
 			Key.as_str(),
+
 			Value.as_slice(),
 		));
 	}
@@ -51,6 +58,7 @@ pub(crate) fn Fn(Root:&Path, Identities:&[&str]) {
 use std::path::{Path, PathBuf};
 
 use Identity::{Digest, Profile};
+
 use LibraryMaintain::Knowledge::{
 	Database,
 	Export,
@@ -59,4 +67,5 @@ use LibraryMaintain::Knowledge::{
 	Record,
 	Scope,
 };
+
 use Tabular::Storage::Table;

@@ -4,6 +4,7 @@
 /// registrar calls its contract does not classify.
 #[test]
 fn Fn() {
+
 	let Text = crate::Support::Pinned::Fn(
 		"vs/workbench/browser/actions/windowActions.ts",
 	);
@@ -18,6 +19,7 @@ fn Fn() {
 			.Registration
 			.iter()
 			.any(|Each| Each.Kind == "Command" && Each.Command == Command),
+
 		"the registration is read as a command"
 	);
 
@@ -27,11 +29,13 @@ fn Fn() {
 				&& Each.Command == Command
 				&& Each.Group.as_deref() == Some("z_ConfirmClose")
 		}),
+
 		"the menu contribution keeps its group and its command apart"
 	);
 
 	assert!(
 		Found.Contribution.iter().all(|Each| Each.Command != "z_ConfirmClose"),
+
 		"a group name is never read as a command"
 	);
 
@@ -40,6 +44,7 @@ fn Fn() {
 			.Registration
 			.iter()
 			.all(|Each| { Each.Kind == "Command" || Each.Kind == "Alias" }),
+
 		"every registration row comes from a classified registrar"
 	);
 
@@ -53,18 +58,23 @@ fn Fn() {
 			.iter()
 			.filter(|Each| {
 				Each.as_str()
+
 					== "KeybindingsRegistry.registerCommandAndKeybindingRule"
 			})
 			.count(),
+
 		2,
+
 		"both keybinding registrar calls are reported as unresolved"
 	);
 
 	assert!(
 		Found.Unresolved.iter().any(|Each| {
 			Each.contains("MenuRegistry.appendMenuItem")
+
 				&& Each.contains("no resolvable command id")
 		}),
+
 		"the submenu entry without a command is reported as unresolved"
 	);
 }

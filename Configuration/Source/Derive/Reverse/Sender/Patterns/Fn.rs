@@ -10,6 +10,7 @@
 //!   the shared contract.
 
 impl Struct {
+
 	/// Compile the scan patterns.
 	pub(crate) fn Fn() -> Type<Self> {
 		let Build = |Source:&str| -> Type<Regex> {

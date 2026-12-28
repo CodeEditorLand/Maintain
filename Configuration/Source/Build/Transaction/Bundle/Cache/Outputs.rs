@@ -8,6 +8,7 @@ use super::Marker::{File_Row, Marker, TEMP_PREFIX};
 /// Rejects a missing or non-array `files`, unsafe paths, malformed digests,
 /// duplicate paths and an empty file list.
 pub(crate) fn Manifest_Files(Text:&str) -> Option<Vec<(String, String)>> {
+
 	let Value:serde_json::Value = serde_json::from_str(Text).ok()?;
 
 	let Rows = Value.get("files")?.as_array()?;
@@ -20,8 +21,11 @@ pub(crate) fn Manifest_Files(Text:&str) -> Option<Vec<(String, String)>> {
 		let Digest = Each.get("sha256")?.as_str()?.to_ascii_lowercase();
 
 		if !crate::Build::Transaction::Bundle::Handoff::Safe_Relative::Fn(Path)
+
 			|| !Hosted::Digest::Is_Canonical::Fn(&Digest)
+
 			|| Out.iter().any(|(Known, _)| Known.as_str() == Path)
+
 		{
 			return None;
 		}
@@ -38,11 +42,13 @@ pub(crate) fn Manifest_Files(Text:&str) -> Option<Vec<(String, String)>> {
 
 /// Lowercase SHA-256 hex digest of `Bytes`.
 pub(crate) fn Digest_Of(Bytes:&[u8]) -> String {
+
 	Hosted::Digest::Bytes::Fn(Bytes)
 }
 
 /// Whether `At` is a file with exactly `Size` bytes and SHA-256 `Digest`.
 pub(crate) fn Matches(At:&Path, Size:u64, Digest:&str) -> bool {
+
 	let Ok(Meta) = std::fs::metadata(At) else {
 		return false;
 	};
@@ -60,6 +66,7 @@ pub(crate) fn Matches(At:&Path, Size:u64, Digest:&str) -> bool {
 
 /// Whether `At` is a file whose SHA-256 is `Digest`.
 fn Matches_Digest(At:&Path, Digest:&str) -> bool {
+
 	let Ok(Bytes) = std::fs::read(At) else {
 		return false;
 	};
@@ -80,6 +87,7 @@ pub(crate) fn Capture(
 
 	Manifest_Digest:&str,
 ) -> Option<Marker> {
+
 	let Text = std::fs::read_to_string(Out_Dir.join("manifest.json")).ok()?;
 
 	if Digest_Of(Text.as_bytes()) != Manifest_Digest {
@@ -132,6 +140,7 @@ pub(crate) fn Restore(
 
 	Marker:&Marker,
 ) -> Option<usize> {
+
 	std::fs::create_dir_all(Out_Dir).ok()?;
 
 	let Blobs = Dir.join("blobs");
@@ -143,6 +152,7 @@ pub(crate) fn Restore(
 	if !Matches_Digest(&Manifest_At, &Marker.Manifest) {
 		Write_Atomic(
 			&Manifest_At,
+
 			&Read_Verified(&Blobs.join(&Marker.Manifest), &Marker.Manifest)?,
 		)
 		.ok()?;
@@ -154,6 +164,7 @@ pub(crate) fn Restore(
 		if !crate::Build::Transaction::Bundle::Handoff::Safe_Relative::Fn(
 			&Each.Path,
 		) || !Hosted::Digest::Is_Canonical::Fn(&Each.Digest)
+
 		{
 			return None;
 		}
@@ -183,6 +194,7 @@ fn Blob_Matches(At:&Path, Digest:&str) -> bool { Matches_Digest(At, Digest) }
 
 /// Read `At` and verify its SHA-256 is `Digest`.
 fn Read_Verified(At:&Path, Digest:&str) -> Option<Vec<u8>> {
+
 	let Bytes = std::fs::read(At).ok()?;
 
 	if Digest_Of(&Bytes) != Digest {
@@ -196,13 +208,16 @@ fn Read_Verified(At:&Path, Digest:&str) -> Option<Vec<u8>> {
 /// name uses this cache's temp prefix so a leftover in `blobs/` is swept by
 /// the marker writer; failures remove the temp file.
 pub(crate) fn Write_Atomic(At:&Path, Bytes:&[u8]) -> std::io::Result<()> {
+
 	if let Some(Parent) = At.parent() {
 		std::fs::create_dir_all(Parent)?;
 	}
 
 	let Temp = At.with_file_name(format!(
 		"{TEMP_PREFIX}{}-{}",
+
 		std::process::id(),
+
 		NEXT.fetch_add(1, std::sync::atomic::Ordering::Relaxed)
 	));
 

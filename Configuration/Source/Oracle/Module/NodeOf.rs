@@ -11,6 +11,7 @@
 
 /// The declaration a statement carries, whether exported or not.
 pub(crate) fn Fn<'a, 'b>(Each:&'b Statement<'a>) -> Option<Node<'a, 'b>> {
+
 	match Each {
 		Statement::TSInterfaceDeclaration(It) => Some(Node::Interface(It)),
 

@@ -11,6 +11,7 @@
 
 /// Forbidden dependency names declared in a Cargo manifest.
 pub fn Fn(Manifest:&str) -> Vec<String> {
+
 	let Ok(Parsed) = toml::from_str::<Value>(Manifest) else {
 		return Vec::new();
 	};

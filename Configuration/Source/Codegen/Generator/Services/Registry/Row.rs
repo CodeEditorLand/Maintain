@@ -8,6 +8,7 @@
 /// One typed service registry row.
 #[derive(Debug, Clone)]
 pub struct Struct {
+
 	/// The exact `__CEL_SERVICES__` bag key.
 	pub Key:String,
 

@@ -2,6 +2,7 @@
 
 /// Parse one manifest as a document that keeps its comments and order.
 pub(crate) fn Fn(Text:&str, At:&Path) -> Type<DocumentMut> {
+
 	Text.parse::<DocumentMut>()
 		.map_err(|Cause| Enum::Manifest(format!("{}: {}", At.display(), Cause)))
 }

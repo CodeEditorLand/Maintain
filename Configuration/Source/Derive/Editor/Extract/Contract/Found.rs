@@ -11,6 +11,7 @@
 
 /// What one walk of the program produced.
 pub(crate) struct Struct {
+
 	/// The selected types.
 	pub(crate) Module:Module,
 

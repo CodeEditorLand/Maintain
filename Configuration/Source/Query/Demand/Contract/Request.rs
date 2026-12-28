@@ -4,6 +4,7 @@
 #[derive(Debug, Clone, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct Struct {
+
 	/// The Require document version; only `1` is accepted.
 	pub Version:u32,
 
@@ -15,6 +16,7 @@ pub struct Struct {
 }
 
 use bbtree::unsync::BBTreeMap;
+
 use serde::Deserialize;
 
 use super::Demand::Struct as Demand;

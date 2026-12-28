@@ -3,6 +3,7 @@
 /// What Maintain hands to Sky after a validated Rest bundle.
 #[derive(Debug, Clone)]
 pub struct Struct {
+
 	/// The plan build id.
 	pub Build_ID:String,
 
@@ -59,4 +60,5 @@ use crate::{
 	},
 	Runtime::Error::{Enum, Result::Type},
 };
+
 use self::Struct as Handoff;

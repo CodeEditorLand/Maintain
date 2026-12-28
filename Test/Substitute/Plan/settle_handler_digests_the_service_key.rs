@@ -4,6 +4,7 @@
 /// command and gate.
 #[test]
 fn Fn() {
+
 	let Handler = Substitute::Pipeline::Handler_For::Fn("settle")
 		.expect("settle handler");
 
@@ -12,6 +13,7 @@ fn Fn() {
 
 	assert_eq!(
 		Outcome.Digest,
+
 		Projective::File::Digest_Of::Fn(
 			"settle|terminalService@vs/terminal.ts"
 		)
@@ -25,4 +27,5 @@ fn Fn() {
 use std::path::PathBuf;
 
 use bbtree::unsync::BBTreeMap;
+
 use LibraryMaintain::Build::Driver::Substitute;

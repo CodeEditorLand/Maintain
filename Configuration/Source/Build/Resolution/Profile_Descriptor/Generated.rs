@@ -2,5 +2,6 @@
 
 include!(concat!(
 	env!("CARGO_MANIFEST_DIR"),
+
 	"/../../.config/land/generated/Profile_Descriptors.rs"
 ));

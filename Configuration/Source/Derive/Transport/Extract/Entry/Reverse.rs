@@ -16,6 +16,7 @@
 /// Returns `Enum::Manifest` when the table is unreadable, does not parse or
 /// misses a row field.
 pub fn Fn(LandRoot:&Path) -> Type<Vec<Reverse>> {
+
 	let Text = Read(LandRoot, ReversePath)?;
 
 	Parse::Fn::Fn(&Text, ReversePath, ReverseExtractor).map_err(|Errors| {

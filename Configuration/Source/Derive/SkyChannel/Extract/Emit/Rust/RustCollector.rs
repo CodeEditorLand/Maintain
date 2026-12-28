@@ -11,6 +11,7 @@
 
 /// The one selection pass over a parsed Rust module.
 pub(crate) struct Struct<'a> {
+
 	/// The repository-relative file the call sites were read from.
 	pub(crate) File:String,
 

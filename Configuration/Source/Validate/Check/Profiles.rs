@@ -44,6 +44,7 @@ use crate::Validate::{
 fn Show<'a>(Value:Option<&'a str>) -> &'a str { Value.unwrap_or("undefined") }
 
 fn Show_Bool(Value:Option<bool>) -> String {
+
 	match Value {
 		Some(Value) => Value.to_string(),
 
@@ -52,6 +53,7 @@ fn Show_Bool(Value:Option<bool>) -> String {
 }
 
 fn TStr<'a>(Value:Option<&'a toml::Value>) -> Option<&'a str> {
+
 	Value.and_then(toml::Value::as_str)
 }
 
@@ -62,9 +64,11 @@ fn Read_TOML(
 
 	Path:&std::path::Path,
 ) -> Option<toml::Value> {
+
 	if !Is_File(Path) {
 		Report.Error(
 			&format!("read {Label}"),
+
 			&format!("{} is missing", Path.display()),
 		);
 
@@ -99,9 +103,11 @@ fn Read_Source(
 
 	Path:&std::path::Path,
 ) -> Option<String> {
+
 	if !Is_File(Path) {
 		Report.Error(
 			&format!("read {Label}"),
+
 			&format!("{} is missing", Path.display()),
 		);
 
@@ -130,6 +136,7 @@ pub fn Derive_Icon(
 
 	_Keys:&std::collections::BTreeSet<String>,
 ) -> String {
+
 	let mut Shared:std::collections::HashMap<String, String> =
 		std::collections::HashMap::new();
 
@@ -145,6 +152,7 @@ pub fn Derive_Icon(
 
 /// Run the profile consistency checks; returns a report.
 pub fn Run(Options:&Options::Struct) -> Report::Report {
+
 	let Root = Options.Root_Path();
 
 	let mut Report = Report::Report::New("profiles");
@@ -153,31 +161,41 @@ pub fn Run(Options:&Options::Struct) -> Report::Report {
 
 	let Source = Read_TOML(
 		&mut Report,
+
 		".config/land/profiles.toml",
+
 		&Root.join(".config/land/profiles.toml"),
 	);
 
 	let Pairings = Read_TOML(
 		&mut Report,
+
 		"generated/pairings.toml",
+
 		&Generated.join("pairings.toml"),
 	);
 
 	let Aliases = Read_TOML(
 		&mut Report,
+
 		"generated/aliases.toml",
+
 		&Generated.join("aliases.toml"),
 	);
 
 	let Descriptor_Source = Read_Source(
 		&mut Report,
+
 		"generated/Profile_Descriptors.rs",
+
 		&Generated.join("Profile_Descriptors.rs"),
 	);
 
 	let Preset_Source = Read_Source(
 		&mut Report,
+
 		"Route/Table/Presets.rs",
+
 		&Root.join(
 			"Element/Common/Configuration/Source/Domain/Route/Presets.rs",
 		),
@@ -185,7 +203,9 @@ pub fn Run(Options:&Options::Struct) -> Report::Report {
 
 	let Variant_Source = Read_Source(
 		&mut Report,
+
 		"Icon/Variant.rs",
+
 		&Root.join("Element/Maintain/Configuration/Source/Icon/Variant.rs"),
 	);
 
@@ -194,7 +214,9 @@ pub fn Run(Options:&Options::Struct) -> Report::Report {
 
 	let Rest_Cargo = Read_TOML(
 		&mut Report,
+
 		"Element/Rest/Cargo.toml",
+
 		&Root.join("Element/Rest/Cargo.toml"),
 	);
 
@@ -232,6 +254,7 @@ pub fn Run(Options:&Options::Struct) -> Report::Report {
 	if !Is_Directory(&Profiles_Directory) {
 		Report.Error(
 			"list generated profiles",
+
 			&format!("{}: not a directory", Profiles_Directory.display()),
 		);
 	} else {
@@ -251,7 +274,9 @@ pub fn Run(Options:&Options::Struct) -> Report::Report {
 
 	let mut Profile_Texts:std::collections::BTreeMap<
 		String,
+
 		(toml::Value, String),
+
 	> = std::collections::BTreeMap::new();
 
 	for File in &Profile_Files {
@@ -294,10 +319,14 @@ pub fn Run(Options:&Options::Struct) -> Report::Report {
 
 	Report.Check(
 		"profiles directory has exactly one file per source pair (base + -reactor)",
+
 		Profile_Diff.Missing.is_empty() && Profile_Diff.Extra.is_empty(),
+
 		&format!(
 			"missing=[{}] extra=[{}]",
+
 			Profile_Diff.Missing.join(", "),
+
 			Profile_Diff.Extra.join(", ")
 		),
 	);
@@ -310,10 +339,14 @@ pub fn Run(Options:&Options::Struct) -> Report::Report {
 
 	Report.Check(
 		"pairings.toml has exactly one [pair] per generated profile",
+
 		Pairing_Diff.Missing.is_empty() && Pairing_Diff.Extra.is_empty(),
+
 		&format!(
 			"missing=[{}] extra=[{}]",
+
 			Pairing_Diff.Missing.join(", "),
+
 			Pairing_Diff.Extra.join(", ")
 		),
 	);
@@ -353,6 +386,7 @@ pub fn Run(Options:&Options::Struct) -> Report::Report {
 				Err(Error) => {
 					Report.Error(
 						"parse generated/Profile_Descriptors.rs",
+
 						&Error,
 					);
 
@@ -366,7 +400,9 @@ pub fn Run(Options:&Options::Struct) -> Report::Report {
 
 	let mut Descriptor_Map:std::collections::BTreeMap<
 		String,
+
 		Parse::Descriptor,
+
 	> = std::collections::BTreeMap::new();
 
 	let mut Duplicate_Descriptors:Vec<String> = Vec::new();
@@ -385,13 +421,18 @@ pub fn Run(Options:&Options::Struct) -> Report::Report {
 
 	Report.Check(
 		"Profile_Descriptors.rs has exactly one descriptor per generated profile",
+
 		Descriptor_Diff.Missing.is_empty()
 			&& Descriptor_Diff.Extra.is_empty()
 			&& Duplicate_Descriptors.is_empty(),
+
 		&format!(
 			"missing=[{}] extra=[{}] duplicates=[{}]",
+
 			Descriptor_Diff.Missing.join(", "),
+
 			Descriptor_Diff.Extra.join(", "),
+
 			Duplicate_Descriptors.join(", ")
 		),
 	);
@@ -445,25 +486,36 @@ pub fn Run(Options:&Options::Struct) -> Report::Report {
 
 	Report.Check(
 		"Presets.rs exposes the 23 named route presets",
+
 		Presets.len() == 23,
+
 		&format!("found {}", Presets.len()),
 	);
 
 	Report.Check(
 		"Icon/Variant.rs exposes the stable icon keys",
+
 		[
 			"bundled",
+
 			"default",
+
 			"embedded",
+
 			"full",
+
 			"nodefirst",
+
 			"reactor",
+
 			"rustonly",
 		]
 		.iter()
 		.all(|Key| Icon_Keys.contains(*Key)),
+
 		&format!(
 			"found [{}]",
+
 			Icon_Keys.iter().cloned().collect::<Vec<String>>().join(", ")
 		),
 	);
@@ -509,6 +561,7 @@ pub fn Run(Options:&Options::Struct) -> Report::Report {
 
 		let (Some(Pair), Some(Entry), Some(Descriptor)) =
 			(Pair, Entry, Descriptor)
+
 		else {
 			continue;
 		};
@@ -574,6 +627,7 @@ pub fn Run(Options:&Options::Struct) -> Report::Report {
 		if Pair_Package != Some(Expected_Package) {
 			Fail(format!(
 				"pairings package '{}' != '{Expected_Package}'",
+
 				Show(Pair_Package)
 			));
 		}
@@ -582,10 +636,12 @@ pub fn Run(Options:&Options::Struct) -> Report::Report {
 			TStr(Pair.get("alias_features")).unwrap_or("");
 
 		if Parse::Split_Csv(Pair_Alias_Features).join(",")
+
 			!= Expected_Alias_Joined
 		{
 			Fail(format!(
 				"pairings alias_features '{}' != derived '[{Expected_Alias_Joined}]'",
+
 				Pair_Alias_Features
 			));
 		}
@@ -593,7 +649,9 @@ pub fn Run(Options:&Options::Struct) -> Report::Report {
 		let First_Line = Entry.1.lines().next().unwrap_or("");
 
 		if !First_Line.contains("Generated by Maintain Template")
+
 			|| !First_Line.to_lowercase().contains("do not edit")
+
 		{
 			Fail(format!(
 				"profile file lacks the generated header marker: {First_Line}"
@@ -609,7 +667,9 @@ pub fn Run(Options:&Options::Struct) -> Report::Report {
 		if Pair_Cargo_Profile != Source_Cargo_Profile {
 			Fail(format!(
 				"pairings cargo_profile '{}' != source '{}'",
+
 				Show(Pair_Cargo_Profile),
+
 				Show(Source_Cargo_Profile)
 			));
 		}
@@ -617,7 +677,9 @@ pub fn Run(Options:&Options::Struct) -> Report::Report {
 		if Build_Profile != Pair_Cargo_Profile {
 			Fail(format!(
 				"[build].profile '{}' != pairings cargo_profile '{}'",
+
 				Show(Build_Profile),
+
 				Show(Pair_Cargo_Profile)
 			));
 		}
@@ -625,7 +687,9 @@ pub fn Run(Options:&Options::Struct) -> Report::Report {
 		if Descriptor.Cargo_Profile.as_deref() != Pair_Cargo_Profile {
 			Fail(format!(
 				"descriptor Cargo_Profile '{}' != pairings '{}'",
+
 				Show(Descriptor.Cargo_Profile.as_deref()),
+
 				Show(Pair_Cargo_Profile)
 			));
 		}
@@ -633,9 +697,11 @@ pub fn Run(Options:&Options::Struct) -> Report::Report {
 		if !Pair_Cargo_Profile
 			.map(|Each| Cargo_Profiles.contains(Each))
 			.unwrap_or(false)
+
 		{
 			Fail(format!(
 				"cargo profile '{}' is not declared in root Cargo.toml [profile.*]",
+
 				Show(Pair_Cargo_Profile)
 			));
 		}
@@ -646,6 +712,7 @@ pub fn Run(Options:&Options::Struct) -> Report::Report {
 		if Pair_Config != Some(Expected_Config.as_str()) {
 			Fail(format!(
 				"pairings config '{}' != '{Expected_Config}'",
+
 				Show(Pair_Config)
 			));
 		}
@@ -657,6 +724,7 @@ pub fn Run(Options:&Options::Struct) -> Report::Report {
 		if Pair_Alias != Some(Expected_Alias.as_str()) {
 			Fail(format!(
 				"pairings alias '{}' != '{Expected_Alias}'",
+
 				Show(Pair_Alias)
 			));
 		}
@@ -668,6 +736,7 @@ pub fn Run(Options:&Options::Struct) -> Report::Report {
 		if Pair_Check_Alias != Some(Expected_Check_Alias.as_str()) {
 			Fail(format!(
 				"pairings check_alias '{}' != '{Expected_Check_Alias}'",
+
 				Show(Pair_Check_Alias)
 			));
 		}
@@ -698,6 +767,7 @@ pub fn Run(Options:&Options::Struct) -> Report::Report {
 						if Alias.Verb != "build" {
 							Fail(format!(
 								"alias {Build_Alias_Key} verb '{}' != build",
+
 								Alias.Verb
 							));
 						}
@@ -705,6 +775,7 @@ pub fn Run(Options:&Options::Struct) -> Report::Report {
 						if Alias.Config != Expected_Config {
 							Fail(format!(
 								"alias {Build_Alias_Key} config '{}' != '{Expected_Config}'",
+
 								Alias.Config
 							));
 						}
@@ -712,6 +783,7 @@ pub fn Run(Options:&Options::Struct) -> Report::Report {
 						if Alias.Package != Expected_Package {
 							Fail(format!(
 								"alias {Build_Alias_Key} package '{}' != '{Expected_Package}'",
+
 								Alias.Package
 							));
 						}
@@ -719,6 +791,7 @@ pub fn Run(Options:&Options::Struct) -> Report::Report {
 						if Alias.Features.join(",") != Expected_Alias_Joined {
 							Fail(format!(
 								"alias {Build_Alias_Key} features [{}] != derived [{Expected_Alias_Joined}]",
+
 								Alias.Features.join(",")
 							));
 						}
@@ -742,6 +815,7 @@ pub fn Run(Options:&Options::Struct) -> Report::Report {
 						if Alias.Verb != "check" {
 							Fail(format!(
 								"alias {Check_Alias_Key} verb '{}' != check",
+
 								Alias.Verb
 							));
 						}
@@ -749,6 +823,7 @@ pub fn Run(Options:&Options::Struct) -> Report::Report {
 						if Alias.Config != Expected_Config {
 							Fail(format!(
 								"alias {Check_Alias_Key} config '{}' != '{Expected_Config}'",
+
 								Alias.Config
 							));
 						}
@@ -756,6 +831,7 @@ pub fn Run(Options:&Options::Struct) -> Report::Report {
 						if Alias.Package != Expected_Package {
 							Fail(format!(
 								"alias {Check_Alias_Key} package '{}' != '{Expected_Package}'",
+
 								Alias.Package
 							));
 						}
@@ -763,6 +839,7 @@ pub fn Run(Options:&Options::Struct) -> Report::Report {
 						if Alias.Features.join(",") != Expected_Alias_Joined {
 							Fail(format!(
 								"alias {Check_Alias_Key} features [{}] != derived [{Expected_Alias_Joined}]",
+
 								Alias.Features.join(",")
 							));
 						}
@@ -779,7 +856,9 @@ pub fn Run(Options:&Options::Struct) -> Report::Report {
 		if Pair_Preset != Env_Land_Preset {
 			Fail(format!(
 				"pairings preset '{}' != env LandPreset '{}'",
+
 				Show(Pair_Preset),
+
 				Show(Env_Land_Preset)
 			));
 		}
@@ -791,7 +870,9 @@ pub fn Run(Options:&Options::Struct) -> Report::Report {
 		if Pair_Variant != Env_Variant {
 			Fail(format!(
 				"pairings variant '{}' != env Variant '{}'",
+
 				Show(Pair_Variant),
+
 				Show(Env_Variant)
 			));
 		}
@@ -799,7 +880,9 @@ pub fn Run(Options:&Options::Struct) -> Report::Report {
 		if Descriptor.Preset.as_deref() != Pair_Preset {
 			Fail(format!(
 				"descriptor Preset '{}' != pairings '{}'",
+
 				Show(Descriptor.Preset.as_deref()),
+
 				Show(Pair_Preset)
 			));
 		}
@@ -807,7 +890,9 @@ pub fn Run(Options:&Options::Struct) -> Report::Report {
 		if Descriptor.Variant.as_deref() != Pair_Variant {
 			Fail(format!(
 				"descriptor Variant '{}' != pairings '{}'",
+
 				Show(Descriptor.Variant.as_deref()),
+
 				Show(Pair_Variant)
 			));
 		}
@@ -816,18 +901,27 @@ pub fn Run(Options:&Options::Struct) -> Report::Report {
 		let Env_Fields:&[(&str, Option<&str>, Option<&str>)] = &[
 			(
 				"LandRoute",
+
 				Descriptor.LandRoute.as_deref(),
+
 				TStr(Env.get("LandRoute")),
 			),
+
 			("Pack", Descriptor.Pack.as_deref(), TStr(Env.get("Pack"))),
+
 			(
 				"Product",
+
 				Descriptor.Product.as_deref(),
+
 				TStr(Env.get("Product")),
 			),
+
 			(
 				"Flavor",
+
 				Descriptor.Flavor.as_deref(),
+
 				TStr(Env.get("ProductFlavor")),
 			),
 		];
@@ -836,7 +930,9 @@ pub fn Run(Options:&Options::Struct) -> Report::Report {
 			if Descriptor_Value != Env_Value {
 				Fail(format!(
 					"descriptor {Field} '{}' != env '{}'",
+
 					Show(*Descriptor_Value),
+
 					Show(*Env_Value)
 				));
 			}
@@ -847,7 +943,9 @@ pub fn Run(Options:&Options::Struct) -> Report::Report {
 		if Descriptor.Boot != Some(Env_Boot == Some("true")) {
 			Fail(format!(
 				"descriptor Boot {} != env Boot '{}'",
+
 				Show_Bool(Descriptor.Boot),
+
 				Show(Env_Boot)
 			));
 		}
@@ -857,6 +955,7 @@ pub fn Run(Options:&Options::Struct) -> Report::Report {
 			None => {
 				Fail(format!(
 					"preset '{}' is not in Presets.rs",
+
 					Show(Pair_Preset)
 				))
 			},
@@ -864,24 +963,36 @@ pub fn Run(Options:&Options::Struct) -> Report::Report {
 			Some(Row) => {
 				let Preset_Fields:&[(&str, Option<&str>, &str)] = &[
 					("Shell", Descriptor.Shell.as_deref(), Row.Shell.as_str()),
+
 					(
 						"Workbench",
+
 						Descriptor.Workbench.as_deref(),
+
 						Row.Workbench.as_str(),
 					),
+
 					(
 						"ExtensionHost",
+
 						Descriptor.Extension_Host.as_deref(),
+
 						Row.Extension_Host.as_str(),
 					),
+
 					(
 						"Transport",
+
 						Descriptor.Transport.as_deref(),
+
 						Row.Transport.as_str(),
 					),
+
 					(
 						"Preset_Compile",
+
 						Descriptor.Preset_Compile.as_deref(),
+
 						Row.Preset_Compile.as_str(),
 					),
 				];
@@ -890,8 +1001,11 @@ pub fn Run(Options:&Options::Struct) -> Report::Report {
 					if *Descriptor_Value != Some(*Preset_Value) {
 						Fail(format!(
 							"descriptor {Field} '{}' != preset {} '{}'",
+
 							Show(*Descriptor_Value),
+
 							Show(Pair_Preset),
+
 							Preset_Value
 						));
 					}
@@ -903,6 +1017,7 @@ pub fn Run(Options:&Options::Struct) -> Report::Report {
 		if Descriptor.Base.as_deref() != Some(Base) {
 			Fail(format!(
 				"descriptor Base '{}' != '{Base}'",
+
 				Show(Descriptor.Base.as_deref())
 			));
 		}
@@ -910,6 +1025,7 @@ pub fn Run(Options:&Options::Struct) -> Report::Report {
 		if Descriptor.Reactor != Some(Reactor) {
 			Fail(format!(
 				"descriptor Reactor {} != name suffix {Reactor}",
+
 				Show_Bool(Descriptor.Reactor)
 			));
 		}
@@ -925,6 +1041,7 @@ pub fn Run(Options:&Options::Struct) -> Report::Report {
 
 		if Reactor
 			&& Features.get(1).map(String::as_str) != Some("ReactorBackend")
+
 		{
 			Fail(format!(
 				"-reactor features must place ReactorBackend after {Core_Feature}, found [{Features_Joined}]"
@@ -938,6 +1055,7 @@ pub fn Run(Options:&Options::Struct) -> Report::Report {
 		if Descriptor.Features.join(",") != Features_Joined {
 			Fail(format!(
 				"descriptor Features [{}] != pairings [{Features_Joined}]",
+
 				Descriptor.Features.join(",")
 			));
 		}
@@ -996,6 +1114,7 @@ pub fn Run(Options:&Options::Struct) -> Report::Report {
 		}
 
 		if Has_Rest_Gate && !Rest_Features_Declared.contains("RestReactorBuild")
+
 		{
 			Fail(String::from(
 				"RestReactorBuild is not declared in Element/Rest/Cargo.toml [features]",
@@ -1009,6 +1128,7 @@ pub fn Run(Options:&Options::Struct) -> Report::Report {
 				Some(Preset_Name) => {
 					crate::Build::Resolution::Route::Output::Features::Fn(
 						&Root,
+
 						Some(Preset_Name),
 					)
 					.map(|Each| {
@@ -1025,7 +1145,9 @@ pub fn Run(Options:&Options::Struct) -> Report::Report {
 		if Descriptor.Route_Features != Expected_Route_Features {
 			Fail(format!(
 				"descriptor Route_Features [{}] != preset-active runtime branches [{}]",
+
 				Descriptor.Route_Features.join(","),
+
 				Expected_Route_Features.join(",")
 			));
 		}
@@ -1051,6 +1173,7 @@ pub fn Run(Options:&Options::Struct) -> Report::Report {
 		if Descriptor.DevLog != Some(DevLog) {
 			Fail(format!(
 				"descriptor DevLog {} != features DevLog {DevLog}",
+
 				Show_Bool(Descriptor.DevLog)
 			));
 		}
@@ -1058,7 +1181,9 @@ pub fn Run(Options:&Options::Struct) -> Report::Report {
 		if Descriptor.Features.join(",") != Expected_Features.join(",") {
 			Fail(format!(
 				"descriptor Features [{}] != derived unified-core [{}]",
+
 				Descriptor.Features.join(","),
+
 				Expected_Features.join(",")
 			));
 		}
@@ -1068,10 +1193,12 @@ pub fn Run(Options:&Options::Struct) -> Report::Report {
 			let Env_Cargo_Features = TStr(Env.get("CargoFeatures"));
 
 			if Parse::Split_Csv(Env_Cargo_Features.unwrap_or("")).join(",")
+
 				!= Features_Joined
 			{
 				Fail(format!(
 					"env CargoFeatures '{}' != pairings features [{Features_Joined}]",
+
 					Show(Env_Cargo_Features)
 				));
 			}
@@ -1079,6 +1206,7 @@ pub fn Run(Options:&Options::Struct) -> Report::Report {
 			if TStr(Env.get("IconVariant")) != Some("reactor") {
 				Fail(format!(
 					"-reactor env IconVariant '{}' != 'reactor'",
+
 					Show(TStr(Env.get("IconVariant")))
 				));
 			}
@@ -1115,7 +1243,9 @@ pub fn Run(Options:&Options::Struct) -> Report::Report {
 			if Actual_Env != Some(Expected_Env) {
 				Fail(format!(
 					"env NODE_ENV '{}' != Cargo_Profile '{}' (expected '{Expected_Env}')",
+
 					Show(Actual_Env),
+
 					Show(Pair_Cargo_Profile)
 				));
 			}
@@ -1127,15 +1257,18 @@ pub fn Run(Options:&Options::Struct) -> Report::Report {
 		if Descriptor.Icon.as_deref() != Some(Expected_Icon.as_str()) {
 			Fail(format!(
 				"descriptor Icon '{}' != derived '{Expected_Icon}'",
+
 				Show(Descriptor.Icon.as_deref())
 			));
 		}
 
 		if !Icon_Keys
 			.contains(&Descriptor.Icon.as_deref().unwrap_or("").to_lowercase())
+
 		{
 			Fail(format!(
 				"descriptor Icon '{}' is not a known icon variant key",
+
 				Show(Descriptor.Icon.as_deref())
 			));
 		}
@@ -1148,6 +1281,7 @@ pub fn Run(Options:&Options::Struct) -> Report::Report {
 
 		Icon_Art.insert(
 			Art.to_string(),
+
 			Is_File(&Root.join("Element/Mountain").join(Art)),
 		);
 	}
@@ -1165,9 +1299,12 @@ pub fn Run(Options:&Options::Struct) -> Report::Report {
 
 	for (Label, Text) in [
 		("aliases.toml", Alias_Text),
+
 		("pairings.toml", Pairing_Text),
+
 		(
 			"Profile_Descriptors.rs",
+
 			Descriptor_Source.clone().unwrap_or_default(),
 		),
 	] {
@@ -1175,8 +1312,10 @@ pub fn Run(Options:&Options::Struct) -> Report::Report {
 
 		Report.Check(
 			&format!("{Label} carries the generated header marker"),
+
 			First_Line.contains("Generated by Maintain Template")
 				&& First_Line.to_lowercase().contains("do not edit"),
+
 			First_Line,
 		);
 	}
@@ -1184,6 +1323,7 @@ pub fn Run(Options:&Options::Struct) -> Report::Report {
 	for (Art, Present) in &Icon_Art {
 		Report.Check(
 			&format!("authored icon art Element/Mountain/{Art} exists"),
+
 			*Present,
 			"",
 		);
@@ -1191,11 +1331,16 @@ pub fn Run(Options:&Options::Struct) -> Report::Report {
 
 	Report.Info(
 		"inventory",
+
 		&format!(
 			"{} source pairs -> {} profiles; {} presets; {} icon keys",
+
 			Pair_Names.len(),
+
 			Expected.len(),
+
 			Presets.len(),
+
 			Icon_Keys.len()
 		),
 	);
@@ -1214,6 +1359,7 @@ pub fn Run(Options:&Options::Struct) -> Report::Report {
 		if Findings.len() > 80 {
 			Report.Error(
 				"profile consistency",
+
 				&format!("… +{} more finding(s)", Findings.len() - 80),
 			);
 		}
@@ -1231,8 +1377,10 @@ pub fn Run(Options:&Options::Struct) -> Report::Report {
 	if Invariant_Findings.is_empty() {
 		Report.Pass(
 			"shared profile invariants hold for every declared descriptor",
+
 			&format!(
 				"{} descriptor(s) checked",
+
 				crate::Build::Resolution::Profile_Descriptor::All().len()
 			),
 		);

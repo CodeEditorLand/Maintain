@@ -12,6 +12,7 @@
 
 /// One discovered generator: the id, producer and source the tree declares.
 pub struct Struct {
+
 	/// Stable generator id.
 	pub ID:String,
 

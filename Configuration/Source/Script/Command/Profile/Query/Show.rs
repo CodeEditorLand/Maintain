@@ -2,6 +2,7 @@
 
 /// Show one build profile.
 pub(crate) fn Fn(LandRoot:&Path, Name:Option<&str>) -> Type<()> {
+
 	let Name = M!(Take_Some_Or(Name, Name, {
 		return Err(Enum::Refused(
 			"profile name required for show".to_string(),
@@ -16,6 +17,7 @@ pub(crate) fn Fn(LandRoot:&Path, Name:Option<&str>) -> Type<()> {
 
 	crate::Script::Command::Profile::Tables::Header::Fn(&format!(
 		"Profile: {}",
+
 		Name
 	));
 

@@ -13,6 +13,7 @@
 /// One row of the poison table: a named poison, its direction, the expected
 /// outcome and the function that applies and verifies it.
 pub struct Struct {
+
 	/// Stable row name.
 	pub Name:&'static str,
 

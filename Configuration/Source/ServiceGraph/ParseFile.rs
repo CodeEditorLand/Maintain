@@ -25,9 +25,12 @@
 /// Everything extracted from one module in a single OXC pass.
 #[derive(Debug, Clone, Default)]
 pub struct Parsed {
+
 	pub Imports: std::collections::BTreeMap<
 		String,
+
 		crate::ServiceGraph::Model::ImportBinding,
+
 	>,
 
 	pub Refined:std::collections::BTreeMap<String, String>,
@@ -41,6 +44,7 @@ pub struct Parsed {
 
 /// Parse one module and collect its imports, refined decorators and calls.
 pub fn Fn(Text:&str, Path:&str) -> Parsed {
+
 	let Allocator = Syntactic::TypeScript::Oxc::Allocator::default();
 
 	let Result = Syntactic::TypeScript::Parse::File::Fn(&Allocator, Text, Path);
@@ -50,6 +54,7 @@ pub fn Fn(Text:&str, Path:&str) -> Parsed {
 
 		Parsed:Parsed {
 			HasRegistrationMarkers:Text.contains("registerSingleton")
+
 				|| Text.contains(".set("),
 
 			..Parsed::default()
@@ -64,6 +69,7 @@ pub fn Fn(Text:&str, Path:&str) -> Parsed {
 }
 
 struct Collector<'t, 'a> {
+
 	Text:&'t str,
 
 	Parsed:Parsed,
@@ -72,6 +78,7 @@ struct Collector<'t, 'a> {
 }
 
 impl<'t, 'a> Syntactic::TypeScript::Traverse::Visit<'a> for Collector<'t, 'a> {
+
 	fn visit_import_declaration(
 		&mut self,
 
@@ -237,6 +244,7 @@ fn RegisterSingleton(
 
 	Node:&Syntactic::TypeScript::Oxc::Ast::ast::CallExpression<'_>,
 ) -> Option<crate::ServiceGraph::Model::Call> {
+
 	if Node.arguments.len() < 2 {
 		return None;
 	}
@@ -290,6 +298,7 @@ fn RegisterSingleton(
 		} else {
 			(
 				Slice(Text, Second.span()).trim().to_string(),
+
 				ModeOf(Node.arguments.get(2)),
 			)
 		};
@@ -306,6 +315,7 @@ fn RegisterSingleton(
 fn ModeOf(
 	Argument:Option<&Syntactic::TypeScript::Oxc::Ast::ast::Argument<'_>>,
 ) -> String {
+
 	match Argument {
 		Some(Syntactic::TypeScript::Oxc::Ast::ast::Argument::BooleanLiteral(Value)) => {
 			match Value.value {
@@ -341,6 +351,7 @@ fn ModeOf(
 fn IsCollection(
 	Object:&Syntactic::TypeScript::Oxc::Ast::ast::Expression<'_>,
 ) -> bool {
+
 	let Name = match Object {
 		Syntactic::TypeScript::Oxc::Ast::ast::Expression::Identifier(Ident) => {
 			Some(Ident.name.as_str())
@@ -359,6 +370,7 @@ fn IsCollection(
 fn ModuleName(
 	Name:&Syntactic::TypeScript::Oxc::Ast::ast::ModuleExportName<'_>,
 ) -> String {
+
 	match Name {
 		Syntactic::TypeScript::Oxc::Ast::ast::ModuleExportName::IdentifierName(Ident) => {
 			Ident.name.to_string()
@@ -375,6 +387,7 @@ fn ModuleName(
 }
 
 fn Slice<'a>(Text:&'a str, Span:Syntactic::TypeScript::Oxc::Span) -> &'a str {
+
 	Text.get(Span.start as usize..Span.end as usize).unwrap_or("")
 }
 

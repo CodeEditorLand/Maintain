@@ -31,8 +31,10 @@ pub fn Write_Status(
 
 	Body:&[u8],
 ) -> std::io::Result<()> {
+
 	let mut Head = format!(
 		"HTTP/1.1 {Code} {Reason}\r\nConnection: close\r\nContent-Length: {}\r\n",
+
 		Body.len()
 	);
 
@@ -57,6 +59,7 @@ pub fn Write_File(
 
 	Method:&str,
 ) -> std::io::Result<()> {
+
 	let Size = std::fs::metadata(Path)?.len();
 
 	let Content_Type = super::MIME::Resolve_Media_Type_For_Path(Path);

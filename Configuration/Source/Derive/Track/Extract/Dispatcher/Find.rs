@@ -11,6 +11,7 @@
 
 /// The outer `match MethodName` of one block.
 pub(crate) fn Fn<'a>(Statements:&'a [Stmt]) -> Option<&'a syn::ExprMatch> {
+
 	for Each in Statements {
 		match Each {
 			Stmt::Expr(Expr::Match(Value), _) => {

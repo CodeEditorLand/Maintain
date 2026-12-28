@@ -12,6 +12,7 @@
 /// A declaration's position in a pinned source, and the digest of its bytes.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize)]
 pub struct Struct {
+
 	/// The source revision the bytes belong to.
 	pub Revision:String,
 

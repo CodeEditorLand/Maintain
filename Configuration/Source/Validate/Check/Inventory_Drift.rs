@@ -50,6 +50,7 @@
 
 /// Run every inventory drift check.
 pub fn Run(Options:&Options::Struct) -> Report::Report {
+
 	let Root = Options.Root_Path();
 
 	let mut Out = Report::Report::New("inventory-drift");
@@ -85,6 +86,7 @@ pub fn Run(Options:&Options::Struct) -> Report::Report {
 
 /// Canonical MainThread shapes and their methods from Rest's protocol fact.
 struct Canonical_Shape {
+
 	Shapes:BTreeMap<String, BTreeSet<String>>,
 }
 
@@ -92,6 +94,7 @@ struct Canonical_Shape {
 fn Read_Canonical(
 	Facts:&Store::Upstream::VSCodeProtocol::Fact,
 ) -> Canonical_Shape {
+
 	let mut Shapes:BTreeMap<String, BTreeSet<String>> = BTreeMap::new();
 
 	for Channel in &Facts.Channels {
@@ -118,6 +121,7 @@ fn Check_Relay(
 
 	Out:&mut Report::Report,
 ) {
+
 	let Table_Path = Root
 		.join("Element/Cocoon/Source/Protocol/Generated/MainThreadProtocol.ts");
 
@@ -133,6 +137,7 @@ fn Check_Relay(
 
 	let Table = match crate::Derive::Relay::Record::Table::Fn::Fn(
 		&Table_Text,
+
 		"MainThreadProtocol.ts",
 	) {
 		Ok(Table) => Table,
@@ -148,6 +153,7 @@ fn Check_Relay(
 
 	let Context = match crate::Derive::Relay::Source::MainContext::Fn::Fn(
 		&Table_Text,
+
 		"MainThreadProtocol.ts",
 	) {
 		Ok(Context) => Context,
@@ -393,6 +399,7 @@ fn Check_Relay(
 
 /// Validate `SCMHistoryMethodTable.ts` against generated reverse route facts.
 fn Check_SCM_History(Root:&std::path::Path, Out:&mut Report::Report) {
+
 	let Table_Path =
 		Root.join("Element/Cocoon/Source/Protocol/Reverse/SCM/History/Value/SCMHistoryMethodTable.ts");
 
@@ -402,6 +409,7 @@ fn Check_SCM_History(Root:&std::path::Path, Out:&mut Report::Report) {
 		Err(Why) => {
 			Out.Error(
 				"scm-history",
+
 				&format!("SCMHistoryMethodTable.ts: {Why}"),
 			);
 
@@ -445,9 +453,13 @@ fn Check_SCM_History(Root:&std::path::Path, Out:&mut Report::Report) {
 			Read_Between(Block, "\"Proxy\": \"", "\"").unwrap_or_default();
 
 		if !Key.is_empty()
+
 			&& !Kind.is_empty()
+
 			&& !Shape.is_empty()
+
 			&& !Proxy.is_empty()
+
 		{
 			Routes.insert(Key.to_string(), (Kind, Shape, Proxy));
 		}
@@ -471,6 +483,7 @@ fn Check_SCM_History(Root:&std::path::Path, Out:&mut Report::Report) {
 		};
 
 		if Name.is_empty()
+
 			|| !Name.chars().all(|Character| {
 				Character.is_ascii_alphanumeric() || Character == '_'
 			}) {
@@ -491,6 +504,7 @@ fn Check_SCM_History(Root:&std::path::Path, Out:&mut Report::Report) {
 	for Proxy in &Proxies {
 		let Wire = format!(
 			"scm.{}",
+
 			Proxy.strip_prefix('$').unwrap_or(Proxy.as_str())
 		);
 
@@ -534,6 +548,7 @@ fn Check_SCM_History(Root:&std::path::Path, Out:&mut Report::Report) {
 /// Validate the generated DispatchGraph swallow policy rows against Common's
 /// declaration.
 fn Check_Swallow(Root:&std::path::Path, Out:&mut Report::Report) {
+
 	let Common_Path = Root.join(
 		"Element/Common/Configuration/Source/Workbench/IPC/Channel/Route/Swallow.rs",
 	);
@@ -547,7 +562,9 @@ fn Check_Swallow(Root:&std::path::Path, Out:&mut Report::Report) {
 
 	let (Common_Text, Graph_Text, Exception_Text) = match (
 		Read_Text(&Common_Path),
+
 		Read_Text(&Graph_Path),
+
 		Read_Text(&Exception_Path),
 	) {
 		(Ok(Common), Ok(Graph), Ok(Exception)) => (Common, Graph, Exception),
@@ -585,6 +602,7 @@ fn Check_Swallow(Root:&std::path::Path, Out:&mut Report::Report) {
 
 		let (Some(Pattern), Some(Label)) = (
 			Read_Between(Trimmed, "\"Method\":\"", "\""),
+
 			Read_Between(Trimmed, "\"Swallow\":\"", "\""),
 		) else {
 			continue;
@@ -642,6 +660,7 @@ fn Check_Swallow(Root:&std::path::Path, Out:&mut Report::Report) {
 	for Missing in Expected_Set.difference(&Wind_Set) {
 		Problems.push(format!(
 			"stale DispatchGraph swallow policy: missing {} -> {}/{}",
+
 			Missing.0, Missing.1, Missing.2
 		));
 	}
@@ -649,6 +668,7 @@ fn Check_Swallow(Root:&std::path::Path, Out:&mut Report::Report) {
 	for Extra in Wind_Set.difference(&Expected_Set) {
 		Problems.push(format!(
 			"stale DispatchGraph swallow policy: extra {} -> {}/{}",
+
 			Extra.0, Extra.1, Extra.2
 		));
 	}
@@ -674,6 +694,7 @@ fn Check_Swallow(Root:&std::path::Path, Out:&mut Report::Report) {
 		.iter()
 		.filter(|(Channel, ..)| {
 			!Omitted.contains(Channel.as_str())
+
 				&& !Graph_Rows
 					.iter()
 					.any(|(Pattern, ..)| Channel.starts_with(Pattern.as_str()))
@@ -699,6 +720,7 @@ fn Check_Swallow(Root:&std::path::Path, Out:&mut Report::Report) {
 /// Validate generated Mountain effect claims and the pinned count against
 /// the typed `Store::Upstream::EffectClaim` rows.
 fn Check_Effect_Claims(Root:&std::path::Path, Out:&mut Report::Report) {
+
 	let Fact_Path = Root.join(Common::Profile::Layout::Build::StoreFile::Const);
 
 	let Generated_Path = Root
@@ -726,6 +748,7 @@ fn Check_Effect_Claims(Root:&std::path::Path, Out:&mut Report::Report) {
 			Err(Why) => {
 				Out.Error(
 					"effect-claims",
+
 					&format!("Target/Knowledge.redb: {Why}"),
 				);
 
@@ -759,17 +782,21 @@ fn Check_Effect_Claims(Root:&std::path::Path, Out:&mut Report::Report) {
 	if Fact_Rows.len() != Generated_Rows.len() {
 		Problems.push(format!(
 			"EffectClaims.rs has {} rows; the EffectClaim table has {} rows",
+
 			Generated_Rows.len(),
+
 			Fact_Rows.len()
 		));
 	}
 
 	for (Index, (Generated, Fact)) in
 		Generated_Rows.iter().zip(Fact_Rows.iter()).enumerate()
+
 	{
 		if Generated != Fact {
 			Problems.push(format!(
 				"EffectClaims.rs row {Index}: generated {}/{}/{}, fact {}/{}/{}",
+
 				Generated.0, Generated.1, Generated.2, Fact.0, Fact.1, Fact.2
 			));
 
@@ -788,6 +815,7 @@ fn Check_Effect_Claims(Root:&std::path::Path, Out:&mut Report::Report) {
 		Some(Value) => {
 			Problems.push(format!(
 				"EffectClaimCount pin is {Value}; the EffectClaim table has {} rows",
+
 				Fact_Rows.len()
 			))
 		},
@@ -817,6 +845,7 @@ fn Check_Effect_Claims(Root:&std::path::Path, Out:&mut Report::Report) {
 
 /// Validate generated asset tables against their facts.
 fn Check_Asset_Tables(Root:&std::path::Path, Out:&mut Report::Report) {
+
 	let Store_Path =
 		Root.join(Common::Profile::Layout::Build::StoreFile::Const);
 
@@ -830,7 +859,9 @@ fn Check_Asset_Tables(Root:&std::path::Path, Out:&mut Report::Report) {
 
 	let (Themes_Text, MIME_Text, Tables_Text) = match (
 		Read_Text(&Themes_Path),
+
 		Read_Text(&MIME_Source_Path),
+
 		Read_Text(&Tables_Path),
 	) {
 		(Ok(B), Ok(C), Ok(D)) => (B, C, D),
@@ -860,6 +891,7 @@ fn Check_Asset_Tables(Root:&std::path::Path, Out:&mut Report::Report) {
 		for Theme in &Extension.Themes {
 			Fact_Themes.insert(format!(
 				"{}|{}|{}|{}|{}",
+
 				Extension.ID, Theme.ID, Theme.Path, Theme.Kind, Theme.UITheme
 			));
 		}
@@ -882,9 +914,13 @@ fn Check_Asset_Tables(Root:&std::path::Path, Out:&mut Report::Report) {
 
 		Generated_Themes.insert(format!(
 			"{Extension}|{}|{}|{}|{}",
+
 			Field("ID"),
+
 			Field("Path"),
+
 			Field("Kind"),
+
 			Field("UITheme")
 		));
 	}
@@ -929,6 +965,7 @@ fn Check_Asset_Tables(Root:&std::path::Path, Out:&mut Report::Report) {
 	for Missing in Source_MIME.difference(&Generated_MIME) {
 		Problems.push(format!(
 			"Asset/Tables.rs missing MIME row {} -> {}",
+
 			Missing.0, Missing.1
 		));
 	}
@@ -936,6 +973,7 @@ fn Check_Asset_Tables(Root:&std::path::Path, Out:&mut Report::Report) {
 	for Extra in Generated_MIME.difference(&Source_MIME) {
 		Problems.push(format!(
 			"Asset/Tables.rs stale MIME row {} -> {}",
+
 			Extra.0, Extra.1
 		));
 	}
@@ -962,6 +1000,7 @@ fn Check_Asset_Tables(Root:&std::path::Path, Out:&mut Report::Report) {
 /// Compare hand-written directory fences with the shared `Runtime/Walk/Skip`
 /// owner.
 fn Check_Directory_Fence(Root:&std::path::Path, Out:&mut Report::Report) {
+
 	let Shared_Directory =
 		Root.join("Element/Maintain/Configuration/Source/Runtime/Walk/Skip");
 
@@ -978,6 +1017,7 @@ fn Check_Directory_Fence(Root:&std::path::Path, Out:&mut Report::Report) {
 			Err(Why) => {
 				Out.Error(
 					"directory-fence",
+
 					&format!("Runtime/Walk/Skip/{Leaf}: {Why}"),
 				);
 
@@ -989,18 +1029,25 @@ fn Check_Directory_Fence(Root:&std::path::Path, Out:&mut Report::Report) {
 	let Lists:[(&str, &str); 4] = [
 		(
 			"Gate/Shell/Skip.rs",
+
 			"Element/Maintain/Configuration/Source/Gate/Shell/Skip.rs",
 		),
+
 		(
 			"Launch/Watcher/Skip.rs",
+
 			"Element/Maintain/Configuration/Source/Run/Lifecycle/Process/Orchestrate/Launch/Watcher/Skip.rs",
 		),
+
 		(
 			"Exchange/Atlas/Skip.rs",
+
 			"Element/Exchange/Configuration/Source/Atlas/Skip.rs",
 		),
+
 		(
 			"Water/ResearchKeys/Boundary/Contract/Skip.rs",
+
 			"Element/Water/Research/Keys/Source/Boundary/Contract/Skip.rs",
 		),
 	];
@@ -1031,9 +1078,12 @@ fn Check_Directory_Fence(Root:&std::path::Path, Out:&mut Report::Report) {
 		if !Missing.is_empty() || !Extra.is_empty() {
 			Out.Warn(
 				"directory-fence",
+
 				&format!(
 					"{Label} drifts from Runtime/Walk/Skip: missing [{}]; extra [{}]",
+
 					Missing.join(", "),
+
 					Extra.join(", ")
 				),
 			);
@@ -1042,8 +1092,10 @@ fn Check_Directory_Fence(Root:&std::path::Path, Out:&mut Report::Report) {
 
 	Out.Pass(
 		"directory-fence-shared",
+
 		&format!(
 			"shared Runtime/Walk/Skip fence lists {} directory names",
+
 			Shared.len()
 		),
 	);
@@ -1051,6 +1103,7 @@ fn Check_Directory_Fence(Root:&std::path::Path, Out:&mut Report::Report) {
 
 /// Return the text between two delimiters, if both exist in order.
 fn Read_Between(Text:&str, Start:&str, End:&str) -> Option<String> {
+
 	let From = Text.find(Start)? + Start.len();
 
 	let Rest = &Text[From..];
@@ -1063,6 +1116,7 @@ fn Read_Between(Text:&str, Start:&str, End:&str) -> Option<String> {
 /// Return every double-quoted string literal in `Text`, honouring backslash
 /// escapes.
 fn Read_Quoted(Text:&str) -> Vec<String> {
+
 	let mut Out = Vec::new();
 
 	let mut Characters = Text.chars();

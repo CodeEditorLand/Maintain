@@ -23,6 +23,7 @@
 ///
 /// Returns a message naming the store when the rows cannot be read.
 pub(crate) fn Fn(At:&Path) -> Result<String, String> {
+
 	let Typed = Store::Upstream::PromptLocation::Read(At).map_err(|Each| {
 		let mut Message = String::new();
 
@@ -55,6 +56,7 @@ pub(crate) fn Fn(At:&Path) -> Result<String, String> {
 	for Each in &Parsed {
 		let (Create, Toggle) = Common::Agent::Directory::Policy::Create::Fn(
 			&Each.Family,
+
 			&Each.Source,
 		);
 
@@ -118,6 +120,7 @@ pub(crate) fn Fn(At:&Path) -> Result<String, String> {
 				Rows.iter().map(|Row| Row.Benign).filter(|Each| !Each.is_empty())
 			}
 		},
+
 		"// Agent and prompt directories derived by Maintain Build Mountain from \
 		 Rest's\n// promptLocations fact and Common::Agent::Directory policy.\n",
 	))
@@ -129,7 +132,9 @@ use std::{
 };
 
 use Compositional::Build::Build::Struct as Build;
+
 use proc_macro2::TokenStream;
+
 use quote::quote;
 
 use crate::Build::Transaction::Mountain::{

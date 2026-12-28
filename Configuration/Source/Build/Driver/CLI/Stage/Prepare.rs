@@ -9,6 +9,7 @@
 /// exists (mechanism: `Result` from `Store::Runtime::Junction::Close::Fn`);
 /// without a store the producer runs directly.
 pub(crate) fn Fn(Environment:&HashMap<String, String>) -> Type<()> {
+
 	let Root = std::env::current_dir().map_err(|Cause| {
 		Enum::Command(format!("current directory: {Cause}"))
 	})?;
@@ -62,25 +63,38 @@ pub(crate) fn Fn(Environment:&HashMap<String, String>) -> Type<()> {
 
 	let MarkerValue = Marker_Value(
 		&Product,
+
 		&BundleMode,
+
 		&WindIPCDigest,
+
 		&RewriteDigest,
+
 		&TestIdentity,
 	);
 
 	let Marker = crate::Build::Driver::CLI::Producer::Tree_Marker::Fn(&Root);
 
 	if Root.join("Element/Rest/Target/Microsoft/VSCode/out/vs").exists()
+
 		&& std::fs::read_to_string(&Marker).ok().as_deref()
+
 			== Some(MarkerValue.as_str())
+
 	{
 		println!(
 			"\nReusing: Rest/Tree for Product={} mode={} wind-ipc={} rewrite={} test={} (marker {})",
+
 			Product,
+
 			BundleMode,
+
 			WindIPCDigest,
+
 			RewriteDigest,
+
 			TestIdentity,
+
 			Marker.display()
 		);
 
@@ -123,6 +137,7 @@ pub(crate) fn Fn(Environment:&HashMap<String, String>) -> Type<()> {
 		if let Err(Cause) = std::fs::write(&Marker, &MarkerValue) {
 			eprintln!(
 				"warn: [Prepare] could not write Rest/Tree marker {}: {Cause}",
+
 				Marker.display()
 			);
 		}
@@ -144,6 +159,7 @@ fn Marker_Value(
 
 	TestIdentity:&str,
 ) -> String {
+
 	format!(
 		"{Product}|{BundleMode}|{WindIPCDigest}|{RewriteDigest}|test={TestIdentity}"
 	)
@@ -165,6 +181,7 @@ mod Tests {
 
 		assert_ne!(
 			Test,
+
 			Marker_Value("Full", "bundled", "wind", "rewrite", "test-def")
 		);
 
@@ -218,4 +235,5 @@ use crate::{
 		Error::{Enum, Result::Type},
 	},
 };
+
 use self::Fn as Prepare;

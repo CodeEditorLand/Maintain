@@ -28,6 +28,7 @@
 
 /// Render the generated Rust manifest module.
 pub fn Fn(Model:&Project::Model::Struct) -> String {
+
 	let Entries:Vec<TokenStream> =
 		Model.Entries.iter().map(super::Entry::Fn).collect();
 
@@ -154,11 +155,13 @@ pub fn Fn(Model:&Project::Model::Struct) -> String {
 				Common::Transport::Manifest::Lookup::Catalog::New(Entries(), Channels())
 			}
 		},
+
 		super::super::Constants::Header::Const,
 	)
 }
 
 use proc_macro2::TokenStream;
+
 use quote::{format_ident, quote};
 
 use crate::Derive::Transport::Project;

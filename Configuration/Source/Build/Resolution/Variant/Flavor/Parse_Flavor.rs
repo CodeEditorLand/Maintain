@@ -2,6 +2,7 @@
 
 /// Parse a `+` or `,` separated flavor expression into canonical names.
 pub(crate) fn Fn(Spec:&str) -> Type<Vec<String>> {
+
 	let mut Out:Vec<String> = Vec::new();
 
 	for Raw in Spec.split(['+', ',']) {
@@ -18,6 +19,7 @@ pub(crate) fn Fn(Spec:&str) -> Type<Vec<String>> {
 			.ok_or_else(|| {
 				Enum::Refused(format!(
 					"Unknown Flavor '{Name}'. Known flavors: {}",
+
 					Flavors.join(", ")
 				))
 			})?;
@@ -67,4 +69,5 @@ use crate::{
 	},
 	Runtime::Error::{Enum, Result::Type},
 };
+
 use self::Fn as Parse_Flavor;

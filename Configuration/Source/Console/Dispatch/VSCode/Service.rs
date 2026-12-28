@@ -17,6 +17,7 @@ pub(crate) fn Fn(
 
 	Watched:&mut usize,
 ) -> Result<(), String> {
+
 	if Words.len() < 2 {
 		println!("usage: service <id>");
 
@@ -25,7 +26,9 @@ pub(crate) fn Fn(
 
 	let Rows = crate::Build::Contract::Fact::Read::Fn(
 		&Path,
+
 		"services",
+
 		Store::Contract::Service::Read,
 	)?;
 
@@ -38,11 +41,17 @@ pub(crate) fn Fn(
 	for Each in Found {
 		println!(
 			"{} symbol={} side={} dependents={} at {}:{}",
+
 			Each.ID,
+
 			Each.Symbol,
+
 			Each.Side,
+
 			Each.Dependents,
+
 			Each.Module,
+
 			Each.Line.unwrap_or(0)
 		);
 	}

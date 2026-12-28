@@ -12,6 +12,7 @@
 /// Handle `machine add <machine> <from> <event> <to> <guard>`, replacing a
 /// transition with the same key.
 pub fn Fn(Path:&std::path::Path, Words:&[&str]) -> Result<(), String> {
+
 	if Words.get(1) != Some(&"add") {
 		println!("usage: machine add <machine> <from> <event> <to> <guard>");
 
@@ -44,10 +45,15 @@ pub fn Fn(Path:&std::path::Path, Words:&[&str]) -> Result<(), String> {
 
 	println!(
 		"machine added: {} --{}--> {} (guard {}) \\ {} transition(s)",
+
 		One.Machine,
+
 		One.Event,
+
 		One.To,
+
 		One.Guard,
+
 		Store::Lifecycle::Machine::Write(Path, &Rows)?
 	);
 

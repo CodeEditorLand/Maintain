@@ -3,6 +3,7 @@
 /// The `settle` hook every procedure shares: digest the settle over `Key` and
 /// name `Command` and its gate.
 pub fn Fn(Command:&str, Key:&str) -> Outcome {
+
 	Outcome {
 		Command:String::from(Command),
 
@@ -27,4 +28,5 @@ use crate::{
 	},
 	Runtime::Error::Enum,
 };
+
 use self::Fn as Settle_Outcome;

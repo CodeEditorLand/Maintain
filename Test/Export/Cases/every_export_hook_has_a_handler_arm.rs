@@ -5,6 +5,7 @@
 /// unknown hook have none.
 #[test]
 fn Fn() {
+
 	let Plan = crate::Support::Planned::Fn();
 
 	let (Fixture, Root) = crate::Support::DispatchContext::Fn();
@@ -23,6 +24,7 @@ fn Fn() {
 		if let Err(Cause) = &Outcome {
 			assert!(
 				!Cause.contains(&format!("unknown export hook: {Hook}")),
+
 				"the runner dispatches `{Hook}` to its handler, got: {Cause}"
 			);
 		}
@@ -34,13 +36,16 @@ fn Fn() {
 
 		assert!(
 			Folded.Outcome == "Ran" || Folded.Outcome == "Refused",
+
 			"the runner marks `{Hook}` Ran or Refused, got: {}",
+
 			Folded.Outcome
 		);
 	}
 
 	assert!(
 		Handler_For("retire").is_none(),
+
 		"retire is terminal and has no handler"
 	);
 

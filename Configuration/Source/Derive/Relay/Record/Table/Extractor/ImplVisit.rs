@@ -11,6 +11,7 @@
 //!   owns the shared contract.
 
 impl crate::Derive::Editor::Parse::Visit::Trait<Struct> for Extractor<'_> {
+
 	fn Fn(&self, Program:&ast::Program<'_>) -> Result<Struct, Vec<String>> {
 		let mut Entry:Vec<Entry::Struct> = Vec::new();
 
@@ -45,11 +46,17 @@ impl crate::Derive::Editor::Parse::Visit::Trait<Struct> for Extractor<'_> {
 
 			ReadDeclaration(
 				Declaration,
+
 				self.Path,
+
 				&mut Entry,
+
 				&mut Legacy,
+
 				&mut SCMSurfaces,
+
 				&mut Ambiguous,
+
 				&mut Found,
 			)?;
 		}
@@ -57,6 +64,7 @@ impl crate::Derive::Editor::Parse::Visit::Trait<Struct> for Extractor<'_> {
 		if !Found {
 			return Err(vec![format!(
 				"{}: no `MainThreadMethodTable` declaration",
+
 				self.Path
 			)]);
 		}
@@ -66,6 +74,7 @@ impl crate::Derive::Editor::Parse::Visit::Trait<Struct> for Extractor<'_> {
 }
 
 use bbtree::unsync::{BBTreeMap, BBTreeSet};
+
 use Syntactic::TypeScript::Oxc::Ast::ast;
 
 use crate::Derive::{

@@ -2,6 +2,7 @@
 
 /// What one run did, in the order the report prints it.
 pub(crate) struct Struct {
+
 	/// Submodules cloned in this run.
 	pub Cloned:usize,
 

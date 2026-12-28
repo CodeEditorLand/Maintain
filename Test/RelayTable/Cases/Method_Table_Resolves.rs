@@ -2,6 +2,7 @@
 
 #[test]
 fn Fn() {
+
 	let Base = crate::Support::Root::Fn();
 
 	let RelayText = crate::Support::Read::Fn(
@@ -22,24 +23,28 @@ fn Fn() {
 
 	let Table = Relay::Record::Table::Fn::Fn(
 		&RelayText,
+
 		"Cocoon/Source/Protocol/Generated/MainThreadProtocol.ts",
 	)
 	.expect("MainThreadProtocol.ts extracts");
 
 	let Context = Relay::Source::MainContext::Fn::Fn(
 		&RelayText,
+
 		"Cocoon/Source/Protocol/Generated/MainThreadProtocol.ts",
 	)
 	.expect("MainThreadProtocol.ts MainThreadMethodRows extracts");
 
 	let Channel = Relay::Source::Channel::Fn(
 		&ChannelText,
+
 		"Common/Configuration/Source/Workbench/IPC/Channel.rs",
 	)
 	.expect("Channel.rs wires extract");
 
 	let Claims = Relay::Source::Claims::Fn(
 		&ClaimsText,
+
 		"Mountain/Configuration/Generated/Rest/EffectClaims.rs",
 	)
 	.expect("EffectClaims.rs claims extract");
@@ -60,21 +65,32 @@ fn Fn() {
 		 dangling={} evidence={} shapes={} methods={} channel_wires={} \
 		 claims={} routes={}",
 		Table.Entry.len(),
+
 		Table.Legacy.len(),
+
 		Report.Resolved.len(),
+
 		Report.Unresolved.len(),
+
 		Report.Dangling.len(),
+
 		Report.Evidence.len(),
+
 		Context.Shapes.len(),
+
 		Context.Methods,
+
 		Vocabulary.Channel.len(),
+
 		Vocabulary.Claims.len(),
+
 		Vocabulary.Routes.len(),
 	);
 
 	if !Report.Unresolved.is_empty() {
 		println!(
 			"Unresolved legacy MainThreadProtocol keys (reported, not guessed): {:?}",
+
 			Report.Unresolved
 		);
 	}
@@ -82,6 +98,7 @@ fn Fn() {
 	if !Report.Dangling.is_empty() {
 		println!(
 			"Known Gate-domain MainThreadProtocol values outside the strict route/claim vocabulary: {:?}",
+
 			Report.Dangling
 		);
 	}
@@ -89,33 +106,45 @@ fn Fn() {
 	// Non-vacuous extraction guards.
 	assert_eq!(
 		Table.Entry.len(),
+
 		570,
+
 		"expected 570 MainThreadMethodTable entries (565 upstream + 5 legacy), read {}",
+
 		Table.Entry.len()
 	);
 
 	assert_eq!(
 		Table.Legacy.len(),
+
 		5,
+
 		"expected 5 MainThreadLegacyWireRows entries, read {}",
+
 		Table.Legacy.len()
 	);
 
 	assert_eq!(
 		Context.Shapes.len(),
+
 		86,
+
 		"expected 86 generated MainThreadProtocol shapes with methods, read {}",
+
 		Context.Shapes.len()
 	);
 
 	assert_eq!(
 		Context.Methods, 565,
+
 		"expected 565 generated MainThreadProtocol method rows, read {}",
+
 		Context.Methods
 	);
 
 	assert!(
 		!Vocabulary.Channel.is_empty(),
+
 		"no DefineChannels! wires read from Channel.rs"
 	);
 
@@ -123,27 +152,36 @@ fn Fn() {
 
 	assert!(
 		!Vocabulary.Routes.is_empty(),
+
 		"no explicit Routes keys read from Dispatcher/Routes.rs"
 	);
 
 	// Every key is either resolved or explicitly reported.
 	assert_eq!(
 		Report.Resolved.len() + Report.Unresolved.len(),
+
 		Table.Entry.len(),
+
 		"validation did not classify every MainThreadMethodTable entry"
 	);
 
 	assert_eq!(
 		Report.Resolved.len(),
+
 		565,
+
 		"expected all 565 upstream MainThread rows to resolve against MainThreadMethodRows, resolved {}",
+
 		Report.Resolved.len()
 	);
 
 	assert_eq!(
 		Report.Unresolved.len(),
+
 		5,
+
 		"expected only the 5 explicit legacy rows to be absent from MainThreadMethodRows, unresolved {:?}",
+
 		Report.Unresolved
 	);
 
@@ -152,6 +190,7 @@ fn Fn() {
 			.Resolved
 			.iter()
 			.any(|Each| Each.as_str() == "MainThreadFileSystemShape/$readFile"),
+
 		"MainThreadFileSystemShape/$readFile did not resolve"
 	);
 
@@ -159,6 +198,7 @@ fn Fn() {
 		Report.Resolved.iter().any(|Each| {
 			Each.as_str() == "MainThreadTreeViewsShape/$resolveDropFileData"
 		}),
+
 		"MainThreadTreeViewsShape/$resolveDropFileData did not resolve"
 	);
 
@@ -170,7 +210,9 @@ fn Fn() {
 
 	assert_eq!(
 		Dangling_Keys.as_slice(),
+
 		crate::Config::KnownDangling::Const,
+
 		"unexpected MainThreadMethodTable values resolve to no strict Mountain \
 		 wire vocabulary: {:?}",
 		Report.Dangling
@@ -178,14 +220,19 @@ fn Fn() {
 
 	assert_eq!(
 		Report.Evidence.len() + Report.Dangling.len(),
+
 		Table.Entry.len(),
+
 		"every table value must carry one vocabulary proof or one known Gate-domain exception"
 	);
 
 	assert_eq!(
 		Report.Evidence.len(),
+
 		570,
+
 		"expected 570 strict vocabulary proofs, read {}",
+
 		Report.Evidence.len()
 	);
 
@@ -200,8 +247,11 @@ fn Fn() {
 
 	assert!(
 		Unexpected.is_empty(),
+
 		"{} MainThreadMethodTable keys are absent from MainThreadMethodRows and not explicit legacy rows: {:?}",
+
 		Unexpected.len(),
+
 		Unexpected
 	);
 
@@ -209,16 +259,19 @@ fn Fn() {
 	// channel wire and a generated output claim.
 	assert_eq!(
 		Vocabulary.Resolve("fs.readFile"),
+
 		Some("Route:fs.readFile".to_string())
 	);
 
 	assert_eq!(
 		Vocabulary.Resolve("UserInterface.ShowOpenDialog"),
+
 		Some("Channel:UserInterface.ShowOpenDialog".to_string())
 	);
 
 	assert_eq!(
 		Vocabulary.Resolve("output.show"),
+
 		Some("Claim:WindowUI:output.show:Exact".to_string())
 	);
 
@@ -234,6 +287,7 @@ fn Fn() {
 		TreeProof
 			.map(|Proof| Proof.starts_with("Claim:TreeView:$tree:"))
 			.unwrap_or(false),
+
 		"$tree:resolveDropFileData did not resolve through the TreeView \
 		 prefix claim: {TreeProof:?}"
 	);
@@ -243,6 +297,7 @@ fn Fn() {
 		assert!(
 			Report.Unresolved.iter().any(|Each| Each.as_str() == *Key)
 				|| Report.Resolved.iter().any(|Each| Each.as_str() == *Key),
+
 			"{Key} is neither resolved nor reported unresolved"
 		);
 	}
@@ -252,6 +307,7 @@ fn Fn() {
 	for (Key, Wire) in &Table.Legacy {
 		assert!(
 			Report.Unresolved.iter().any(|Each| Each.as_str() == Key),
+
 			"legacy row {Key} unexpectedly resolved against MainThreadMethodRows"
 		);
 
@@ -260,6 +316,7 @@ fn Fn() {
 				.Entry
 				.iter()
 				.any(|Each| Each.Key == *Key && Each.Wire == *Wire),
+
 			"legacy row {Key} is missing from MainThreadMethodTable or changed wire"
 		);
 	}

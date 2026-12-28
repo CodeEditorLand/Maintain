@@ -12,6 +12,7 @@
 /// Returns an error naming the waiting artefacts when a claim is not ready;
 /// an absent store skips the check.
 pub(crate) fn Fn() -> Result<(), Box<dyn std::error::Error>> {
+
 	if !crate::Build::Contract::Fact::Legacy::Fn() {
 		println!("cargo:warning=store legacy disabled; claim check skipped");
 
@@ -29,6 +30,7 @@ use std::path::{Path, PathBuf};
 use Compositional::Build::Build::Struct as Build;
 
 use self::Fn as VerifyClaims;
+
 use crate::Build::Transaction::Mountain::{
 	Model::{
 		Emit::{

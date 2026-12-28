@@ -11,6 +11,7 @@
 //!   owns the shared contract.
 
 impl crate::Derive::Editor::Parse::Visit::Trait<Vec<Import>> for Struct {
+
 	fn Fn(
 		&self,
 

@@ -18,6 +18,7 @@
 /// Returns `Fault::Enum::Read` when the file cannot be read or parsed, and
 /// `Fault::Enum::Schema` when its schema differs from `Schema::Const`.
 pub fn Fn(Path:&Path) -> Result<Type::Struct, Fault::Enum> {
+
 	let Text = std::fs::read_to_string(Path).map_err(|Each| {
 		Fault::Enum::Read(format!("{}: {Each}", Path.display()))
 	})?;

@@ -59,6 +59,7 @@ pub mod TauriSurface;
 /// The `Maintain Tools` operations, one per migrated utility.
 #[derive(clap::Subcommand, Debug, Clone)]
 pub enum Verb {
+
 	/// Generate or validate Mountain's Tauri security surface (ACL, CSP, MIME).
 	#[command(name = "TauriSurface")]
 	TauriSurface {
@@ -140,6 +141,7 @@ pub enum Verb {
 /// scripts); `PruneIncremental` exits 2 when a build process is running and
 /// `--Force` was not passed. The same engine backs `Maintain Clean`.
 pub fn Fn(Operation:Verb) -> crate::Runtime::Error::Result::Type<()> {
+
 	let Root = crate::Runtime::Root::Fn::Fn()?;
 
 	match Operation {

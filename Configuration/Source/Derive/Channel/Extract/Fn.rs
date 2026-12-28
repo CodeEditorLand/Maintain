@@ -22,6 +22,7 @@ pub fn Fn(
 
 	Macro:&str,
 ) -> Result<Vec<Event::Struct>, Vec<String>> {
+
 	let Source = M!(Take_Ok(syn::parse_file(Text), Each, Each, {
 		return Err(vec![format!("{Path}: {Each}")]);
 	}));
@@ -33,8 +34,11 @@ pub fn Fn(
 					true => {
 						return Ok(M!(Take_Ok(
 							Value.mac.parse_body::<Table>(),
+
 							Each,
+
 							Each,
+
 							{
 								return Err(vec![format!("{Path}: {Each}")]);
 							}

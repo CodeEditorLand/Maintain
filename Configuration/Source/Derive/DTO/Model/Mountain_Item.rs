@@ -12,6 +12,7 @@
 /// One mapped Mountain serde item with its Rust and wire names.
 #[derive(Debug, Clone)]
 pub struct Struct {
+
 	/// `Struct` or `Enum`.
 	pub Kind:Item_Kind,
 

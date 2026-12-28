@@ -3,6 +3,7 @@
 /// A complete publication removes the records the previous one selected.
 #[test]
 fn Fn() {
+
 	let Root = crate::Support::Root::Fn("replace");
 
 	let _ = std::fs::remove_dir_all(&Root);
@@ -32,17 +33,24 @@ fn Fn() {
 		.Replace(
 			&[
 				Table::Structure::Record::Operation::Const,
+
 				Table::Foundation::Identity::Metadata::Const,
 			],
+
 			&[
 				(
 					Table::Foundation::Identity::Metadata::Const,
+
 					Table::Foundation::Identity::MetadataKey::Const,
+
 					MetadataBytes.as_slice(),
 				),
+
 				(
 					Table::Structure::Record::Operation::Const,
+
 					"key:A",
+
 					crate::Support::Bytes::Fn("A").as_slice(),
 				),
 			],
@@ -53,17 +61,24 @@ fn Fn() {
 		.Replace(
 			&[
 				Table::Structure::Record::Operation::Const,
+
 				Table::Foundation::Identity::Metadata::Const,
 			],
+
 			&[
 				(
 					Table::Foundation::Identity::Metadata::Const,
+
 					Table::Foundation::Identity::MetadataKey::Const,
+
 					MetadataBytes.as_slice(),
 				),
+
 				(
 					Table::Structure::Record::Operation::Const,
+
 					"key:B",
+
 					crate::Support::Bytes::Fn("B").as_slice(),
 				),
 			],
@@ -78,7 +93,9 @@ fn Fn() {
 			.Each(Table::Structure::Record::Operation::Const)
 			.expect("the table reads")
 			.len(),
+
 		1,
+
 		"the stale record is gone"
 	);
 
@@ -88,6 +105,7 @@ fn Fn() {
 use std::path::{Path, PathBuf};
 
 use Identity::{Digest, Profile};
+
 use LibraryMaintain::Knowledge::{
 	Database,
 	Export,
@@ -96,4 +114,5 @@ use LibraryMaintain::Knowledge::{
 	Record,
 	Scope,
 };
+
 use Tabular::Storage::Table;

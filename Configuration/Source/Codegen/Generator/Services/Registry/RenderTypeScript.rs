@@ -18,6 +18,7 @@
 
 /// Render the typed service registry as TypeScript.
 pub fn Fn(Rows:&[Row]) -> String {
+
 	let mut Out = String::new();
 
 	Out.push_str(

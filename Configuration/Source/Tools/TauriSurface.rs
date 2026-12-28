@@ -139,11 +139,17 @@ pub const PROFILE_ACL_ENV:&str = "LAND_TAURI_PROFILE_ACL";
 /// rows (the knowledge counts do not affect the Tauri surface).
 const PROFILE_INPUT_ROOTS:&[&str] = &[
 	".config/land/profiles.toml",
+
 	Common::Profile::Layout::Build::GeneratedPairingsFile::Const,
+
 	Common::Profile::Layout::Build::GeneratedProfileDescriptorsFile::Const,
+
 	Common::Profile::Layout::Build::GeneratedProfilesDirectory::Const,
+
 	"Element/Mountain/Cargo.toml",
+
 	"Element/Maintain/Configuration/Source/Codegen/Output/Tier/CargoFeatures.rs",
+
 	"Element/Maintain/Configuration/Source/Codegen/Output/Tier/Table/Capabilities.rs",
 ];
 
@@ -167,13 +173,21 @@ pub const REGENERATE_COMMAND:&str =
 /// Core plugin names that carry the `core:` permission prefix.
 const CORE_PLUGINS:&[&str] = &[
 	"app",
+
 	"event",
+
 	"image",
+
 	"menu",
+
 	"path",
+
 	"resources",
+
 	"tray",
+
 	"webview",
+
 	"window",
 ];
 
@@ -184,45 +198,80 @@ const SOURCE_EXTENSIONS:&[&str] =
 /// Directories skipped while scanning authored webview sources.
 const SKIP_DIRECTORIES:&[&str] = &[
 	"Generated",
+
 	"Test",
+
 	"Tests",
+
 	"Target",
+
 	"node_modules",
+
 	"Documentation",
+
 	".git",
+
 	"__snapshots__",
 ];
 
 /// CSP directives recognised by the validator.
 const CSP_DIRECTIVES:&[&str] = &[
 	"base-uri",
+
 	"block-all-mixed-content",
+
 	"child-src",
+
 	"connect-src",
+
 	"default-src",
+
 	"font-src",
+
 	"form-action",
+
 	"frame-ancestors",
+
 	"frame-src",
+
 	"img-src",
+
 	"manifest-src",
+
 	"media-src",
+
 	"navigate-to",
+
 	"object-src",
+
 	"plugin-types",
+
 	"prefetch-src",
+
 	"report-to",
+
 	"report-uri",
+
 	"require-trusted-types-for",
+
 	"sandbox",
+
 	"script-src",
+
 	"script-src-attr",
+
 	"script-src-elem",
+
 	"style-src",
+
 	"style-src-attr",
+
 	"style-src-elem",
+
 	"trusted-types",
+
 	"upgrade-insecure-requests",
+
 	"worker-src",
 ];
 
@@ -232,6 +281,7 @@ const LOOPBACK_HOSTS:&[&str] = &["localhost", "127.0.0.1", "[::1]"];
 /// One capability policy row from `TauriSecurity.json`.
 #[derive(Debug, Clone, Default, serde::Deserialize)]
 pub struct CapabilityPolicy {
+
 	/// The `$schema` value copied into the generated capability.
 	#[serde(default, rename = "schema")]
 	pub Schema:Option<String>,
@@ -1030,6 +1080,7 @@ pub fn RenderPermissionsTOML(Commands:&[RegisteredCommand]) -> String {
 ///
 /// Returns the TOML parser message when the text is not valid TOML.
 pub fn ParsePermissionsTOML(Text:&str) -> Result<ParsedPermissions, String> {
+
 	let Value:toml::Value =
 		toml::from_str(Text).map_err(|Cause| Cause.to_string())?;
 
@@ -1049,6 +1100,7 @@ pub fn ParsePermissionsTOML(Text:&str) -> Result<ParsedPermissions, String> {
 
 	if let Some(Identifier) =
 		Value.get("identifier").and_then(|Each| Each.as_str())
+
 	{
 		Parsed.Identifiers.push(Identifier.to_string());
 	}
@@ -1056,6 +1108,7 @@ pub fn ParsePermissionsTOML(Text:&str) -> Result<ParsedPermissions, String> {
 	if let Some(Default) = Value.get("default") {
 		if let Some(Permissions) =
 			Default.get("permissions").and_then(|Each| Each.as_array())
+
 		{
 			for Permission in Permissions {
 				if let Some(Text) = Permission.as_str() {
@@ -1070,8 +1123,10 @@ pub fn ParsePermissionsTOML(Text:&str) -> Result<ParsedPermissions, String> {
 
 /// Collect one `[[permission]]` / `[permission]` entry into `Parsed`.
 fn CollectPermissionEntry(Entry:&toml::Value, Parsed:&mut ParsedPermissions) {
+
 	if let Some(Identifier) =
 		Entry.get("identifier").and_then(|Each| Each.as_str())
+
 	{
 		Parsed.Identifiers.push(Identifier.to_string());
 	}
@@ -1080,6 +1135,7 @@ fn CollectPermissionEntry(Entry:&toml::Value, Parsed:&mut ParsedPermissions) {
 		.get("commands")
 		.and_then(|Each| Each.get("allow"))
 		.and_then(|Each| Each.as_array())
+
 	{
 		for Item in Allow {
 			if let Some(Text) = Item.as_str() {
@@ -1095,6 +1151,7 @@ pub fn ParsePermissionReference(
 
 	Namespace:&str,
 ) -> PermissionReference {
+
 	let mut Identifiers = std::collections::BTreeSet::new();
 
 	Identifiers.insert(format!("{Namespace}:default"));
@@ -1145,6 +1202,7 @@ pub fn ParsePermissionReference(
 /// Load the vendored core/plugin permission references plus Mountain's app
 /// permissions.
 pub fn LoadPermissionCatalog(Root:&std::path::Path) -> PermissionCatalog {
+
 	let mut Catalog = PermissionCatalog::default();
 
 	let CoreRoot = Root.join(CORE_PERMISSIONS);
@@ -1168,6 +1226,7 @@ pub fn LoadPermissionCatalog(Root:&std::path::Path) -> PermissionCatalog {
 
 				Catalog.Namespaces.insert(
 					Namespace.clone(),
+
 					ParsePermissionReference(&Text, &Namespace),
 				);
 			}
@@ -1194,6 +1253,7 @@ pub fn LoadPermissionCatalog(Root:&std::path::Path) -> PermissionCatalog {
 			if let Ok(Text) = std::fs::read_to_string(&Reference) {
 				Catalog.Namespaces.insert(
 					Entry.clone(),
+
 					ParsePermissionReference(&Text, &Entry),
 				);
 			}
@@ -1229,6 +1289,7 @@ pub fn LoadPermissionCatalog(Root:&std::path::Path) -> PermissionCatalog {
 /// Every `.toml` file below `Directory`, sorted by path, matching Tauri's
 /// recursive `permissions/**/*` app-permission discovery.
 fn PermissionTOMLFiles(Directory:&std::path::Path) -> Vec<std::path::PathBuf> {
+
 	fn Visit(At:&std::path::Path, Out:&mut Vec<std::path::PathBuf>) {
 		let Ok(Entries) = std::fs::read_dir(At) else {
 			return;
@@ -1245,8 +1306,11 @@ fn PermissionTOMLFiles(Directory:&std::path::Path) -> Vec<std::path::PathBuf> {
 			if Path.is_dir() {
 				Visit(&Path, Out);
 			} else if Path.is_file()
+
 				&& Path.extension().and_then(|Each| Each.to_str())
+
 					== Some("toml")
+
 			{
 				Out.push(Path);
 			}
@@ -1262,6 +1326,7 @@ fn PermissionTOMLFiles(Directory:&std::path::Path) -> Vec<std::path::PathBuf> {
 
 /// Split a permission identifier into its namespace and local name.
 pub fn ClassifyPermission(Permission:&str) -> Option<ClassifiedPermission> {
+
 	if Permission.starts_with("core:") {
 		let Parts = Permission.split(':').collect::<Vec<_>>();
 
@@ -1303,6 +1368,7 @@ pub fn ValidateCapabilityPermissions(
 
 	Catalog:&PermissionCatalog,
 ) -> PermissionValidation {
+
 	let mut Errors = Vec::new();
 
 	let mut Redundant = Vec::new();
@@ -1354,6 +1420,7 @@ pub fn ValidateCapabilityPermissions(
 				if Classified.Local == "default" {
 					Expanded.push((
 						Permission.clone(),
+
 						Reference
 							.DefaultIncludes
 							.iter()
@@ -1382,6 +1449,7 @@ pub fn ValidateCapabilityPermissions(
 
 /// The permission identifier for one plugin command.
 fn PermissionFor(Plugin:&str, Command:&str) -> String {
+
 	let Kebab = Command.replace('_', "-");
 
 	match CORE_PLUGINS.contains(&Plugin) {
@@ -1405,6 +1473,7 @@ pub fn ScanWebviewSource(
 
 	Add:&mut dyn FnMut(String, String),
 ) -> Result<(), String> {
+
 	let APIImport =
 		Hosted::Regex::Compile::Fn(r#"["']@tauri-apps/api/([a-z0-9-]+)["']"#)
 			.expect("api import regex is valid");
@@ -1418,16 +1487,19 @@ pub fn ScanWebviewSource(
 			"event" => {
 				Add(
 					PermissionFor("event", "listen"),
+
 					format!("{File}: @tauri-apps/api/event"),
 				);
 
 				Add(
 					PermissionFor("event", "unlisten"),
+
 					format!("{File}: @tauri-apps/api/event"),
 				);
 
 				Add(
 					PermissionFor("event", "emit"),
+
 					format!("{File}: @tauri-apps/api/event"),
 				);
 
@@ -1438,6 +1510,7 @@ pub fn ScanWebviewSource(
 				if EmitTo.is_match(Source) {
 					Add(
 						PermissionFor("event", "emit_to"),
+
 						format!("{File}: @tauri-apps/api/event emitTo"),
 					);
 				}
@@ -1468,11 +1541,13 @@ pub fn ScanWebviewSource(
 	if Source.contains("data-tauri-drag-region") {
 		Add(
 			PermissionFor("window", "start_dragging"),
+
 			format!("{File}: data-tauri-drag-region"),
 		);
 
 		Add(
 			PermissionFor("window", "internal_toggle_maximize"),
+
 			format!("{File}: data-tauri-drag-region"),
 		);
 	}
@@ -1492,11 +1567,16 @@ pub fn DeriveRequiredPermissions(
 	WebviewSources:&[String],
 ) -> Result<
 	std::collections::BTreeMap<String, std::collections::BTreeSet<String>>,
+
 	String,
+
 > {
+
 	let mut Required:std::collections::BTreeMap<
 		String,
+
 		std::collections::BTreeSet<String>,
+
 	> = std::collections::BTreeMap::new();
 
 	for SourceRelative in WebviewSources {
@@ -1525,7 +1605,9 @@ pub fn DeriveRequiredPermissions(
 
 			ScanWebviewSource(
 				&Source,
+
 				&Relative,
+
 				&mut |Permission, Reason| {
 					Required.entry(Permission).or_default().insert(Reason);
 				},
@@ -1545,6 +1627,7 @@ fn WalkFiles(
 
 	Skip:&[&str],
 ) -> Result<Vec<std::path::PathBuf>, String> {
+
 	let mut Found = Vec::new();
 
 	WalkFilesVisit(Root, Extensions, Skip, &mut Found)?;
@@ -1562,6 +1645,7 @@ fn WalkFilesVisit(
 
 	Found:&mut Vec<std::path::PathBuf>,
 ) -> Result<(), String> {
+
 	let mut Entries = std::fs::read_dir(Directory)
 		.map_err(|Cause| format!("{}: {Cause}", Directory.display()))?
 		.filter_map(|Each| Each.ok())
@@ -1619,6 +1703,7 @@ pub fn BuildCapability(
 
 	RequiredPermissions:&std::collections::BTreeSet<String>,
 ) -> Capability {
+
 	let Permissions = RequiredPermissions
 		.iter()
 		.cloned()
@@ -1649,25 +1734,38 @@ pub fn RenderTauriSecurityRust(
 
 	Csp:&[(String, String)],
 ) -> String {
+
 	let mut Lines:Vec<String> = vec![
 		"// Generated by Maintain Tools TauriSurface; do not edit.".to_string(),
+
 		"// Sources: Element/Mountain/Configuration/TauriSecurity.json,"
 			.to_string(),
+
 		"// generate_handler! registrations in Window/Build.rs, and"
 			.to_string(),
+
 		"// app.security.csp in tauri.conf.json.".to_string(),
+
 		"".to_string(),
+
 		"/// Capability identifier emitted to `capabilities/<name>.json`."
 			.to_string(),
+
 		"#[allow(dead_code)]".to_string(),
+
 		format!(
 			"pub const CAPABILITY_IDENTIFIER: &str = {};",
+
 			RustString(&Capability.Identifier)
 		),
+
 		"".to_string(),
+
 		"/// Webview plugin permissions granted by the generated capability."
 			.to_string(),
+
 		"#[allow(dead_code)]".to_string(),
+
 		"pub const PERMISSIONS: &[&str] = &[".to_string(),
 	];
 
@@ -1708,7 +1806,9 @@ pub fn RenderTauriSecurityRust(
 	for (Directive, Value) in Csp {
 		Lines.push(format!(
 			"\t({}, {}),",
+
 			RustString(Directive),
+
 			RustString(Value)
 		));
 	}
@@ -1726,6 +1826,7 @@ pub fn ValidateCsp(
 
 	Label:&str,
 ) -> (Vec<String>, Vec<String>) {
+
 	let mut Errors = Vec::new();
 
 	let mut Warnings = Vec::new();
@@ -1803,9 +1904,13 @@ pub fn ValidateCsp(
 
 		for Token in &Tokens {
 			if !Keywords.is_match(Token)
+
 				&& !HashOrNonce.is_match(Token)
+
 				&& !Scheme.is_match(Token)
+
 				&& !Host.is_match(Token)
+
 			{
 				Errors.push(format!(
 					"{Label}: {Directive} has an unrecognised source \"{Token}\""
@@ -1823,7 +1928,9 @@ pub fn ValidateCsp(
 		}
 
 		if (Directive == "connect-src" || Directive == "img-src")
+
 			&& Tokens.contains(&"https:")
+
 		{
 			Warnings
 				.push(format!("{Label}: {Directive} allows every https: host"));
@@ -1839,6 +1946,7 @@ pub fn ValidateCsp(
 ///
 /// Returns a message when the `ROWS` declaration cannot be located or parsed.
 pub fn ParseMIMERows(Source:&str) -> Result<Vec<MIMERow>, String> {
+
 	if let Ok(File) = syn::parse_file(Source) {
 		for Item in File.items {
 			if let syn::Item::Const(Constant) = Item {
@@ -1880,6 +1988,7 @@ pub fn ParseMIMERows(Source:&str) -> Result<Vec<MIMERow>, String> {
 
 /// Extract `("ext", "type")` rows from the `ROWS` expression.
 fn ExtractMIMEExpr(Expr:&syn::Expr, Rows:&mut Vec<MIMERow>) -> bool {
+
 	match Expr {
 		syn::Expr::Reference(Reference) => {
 			ExtractMIMEExpr(&Reference.expr, Rows)
@@ -1905,6 +2014,7 @@ fn ExtractMIMEExpr(Expr:&syn::Expr, Rows:&mut Vec<MIMERow>) -> bool {
 
 				let (syn::Lit::Str(Extension), syn::Lit::Str(MediaType)) =
 					(&First.lit, &Second.lit)
+
 				else {
 					return false;
 				};
@@ -1925,6 +2035,7 @@ fn ExtractMIMEExpr(Expr:&syn::Expr, Rows:&mut Vec<MIMERow>) -> bool {
 
 /// Validate the static MIME table: unique, ASCII-sorted, canonical rows.
 pub fn ValidateMIMERows(Rows:&[MIMERow]) -> Vec<String> {
+
 	let mut Errors = Vec::new();
 
 	let mut Seen = std::collections::BTreeSet::new();
@@ -1941,6 +2052,7 @@ pub fn ValidateMIMERows(Rows:&[MIMERow]) -> Vec<String> {
 		if !ExtensionRegex.is_match(&Row.Extension) {
 			Errors.push(format!(
 				"MIME extension \"{}\" must be lowercase alphanumeric",
+
 				Row.Extension
 			));
 		}
@@ -1948,6 +2060,7 @@ pub fn ValidateMIMERows(Rows:&[MIMERow]) -> Vec<String> {
 		if !Seen.insert(Row.Extension.clone()) {
 			Errors.push(format!(
 				"duplicate MIME extension \"{}\"",
+
 				Row.Extension
 			));
 		}
@@ -1955,6 +2068,7 @@ pub fn ValidateMIMERows(Rows:&[MIMERow]) -> Vec<String> {
 		if !MediaTypeRegex.is_match(&Row.MediaType) {
 			Errors.push(format!(
 				"MIME type \"{}\" for \".{}\" is not canonical",
+
 				Row.MediaType, Row.Extension
 			));
 		}
@@ -1968,6 +2082,7 @@ pub fn ValidateMIMERows(Rows:&[MIMERow]) -> Vec<String> {
 		.iter()
 		.zip(Rows.iter())
 		.any(|(Sorted, Actual)| Sorted.Extension != Actual.Extension)
+
 	{
 		Errors.push(
 			"MIME rows must be sorted by extension so lookups can binary-search"
@@ -1980,6 +2095,7 @@ pub fn ValidateMIMERows(Rows:&[MIMERow]) -> Vec<String> {
 
 /// Whether `URL` is a loopback http(s) pattern.
 fn IsLoopbackPattern(URL:&str) -> bool {
+
 	let Pattern = Hosted::Regex::Compile::Fn(
 		r"^(https?)://([^/:]+)(?::(?:\*|\d+))?(?:/.*)?$",
 	)
@@ -1995,6 +2111,7 @@ fn IsLoopbackPattern(URL:&str) -> bool {
 /// Validate the whole repository. Never panics on a malformed input; every
 /// failure is reported in `Errors` or `Warnings`.
 pub fn ValidateRepository(Root:&std::path::Path) -> Validation {
+
 	let mut Result = Validation::default();
 
 	let Rendered = match RenderArtifacts(Root) {
@@ -2025,6 +2142,7 @@ pub fn ValidateRepository(Root:&std::path::Path) -> Validation {
 
 	// --- App permission file freshness + ACL completeness ---
 	let PermissionsText = match std::fs::read_to_string(Root.join(PERMISSIONS))
+
 	{
 		Ok(Text) => Some(Text),
 
@@ -2149,7 +2267,9 @@ pub fn ValidateRepository(Root:&std::path::Path) -> Validation {
 			.unwrap_or_else(|| "undefined".to_string());
 
 		if Actual.get("identifier").and_then(|Each| Each.as_str())
+
 			!= Some(Name.as_str())
+
 		{
 			Result.Errors.push(format!(
 				"{RelativePath}: identifier \"{ActualIdentifier}\" must equal \"{Name}\""
@@ -2170,6 +2290,7 @@ pub fn ValidateRepository(Root:&std::path::Path) -> Validation {
 
 		let Some(PermissionValues) =
 			Actual.get("permissions").and_then(|Each| Each.as_array())
+
 		else {
 			Result
 				.Errors
@@ -2232,7 +2353,9 @@ pub fn ValidateRepository(Root:&std::path::Path) -> Validation {
 
 		for Permission in &Granted {
 			if Rendered.Required.contains_key(Permission)
+
 				|| AppPermissions.contains(Permission)
+
 			{
 				continue;
 			}
@@ -2244,6 +2367,7 @@ pub fn ValidateRepository(Root:&std::path::Path) -> Validation {
 
 		if let Some(URLs) =
 			Actual.pointer("/remote/urls").and_then(|Each| Each.as_array())
+
 		{
 			for URL in URLs {
 				if let Some(URL) = URL.as_str() {
@@ -2314,20 +2438,26 @@ pub fn ValidateRepository(Root:&std::path::Path) -> Validation {
 
 		if Projection.CapabilityIdentifier
 			!= ProfileCapabilityIdentifier(&Projection.Profile)
+
 		{
 			Result.Errors.push(format!(
 				"{Label}: capability identifier \"{}\" must be \"{}\"",
+
 				Projection.CapabilityIdentifier,
+
 				ProfileCapabilityIdentifier(&Projection.Profile)
 			));
 		}
 
 		if Projection.PermissionIdentifier
 			!= ProfilePermissionIdentifier(&Projection.Profile)
+
 		{
 			Result.Errors.push(format!(
 				"{Label}: permission identifier \"{}\" must be \"{}\"",
+
 				Projection.PermissionIdentifier,
+
 				ProfilePermissionIdentifier(&Projection.Profile)
 			));
 		}
@@ -2356,6 +2486,7 @@ pub fn ValidateRepository(Root:&std::path::Path) -> Validation {
 		}
 
 		if !Projection.AllowedCommands.windows(2).all(|Pair| Pair[0] < Pair[1])
+
 		{
 			Result.Errors.push(format!(
 				"{Label}: allowed commands must be sorted and unique"
@@ -2397,6 +2528,7 @@ pub fn ValidateRepository(Root:&std::path::Path) -> Validation {
 			if Active && !Listed {
 				Result.Errors.push(format!(
 					"{Label}: active gated command \"{}\" is missing from the projection",
+
 					Command.Wire
 				));
 			}
@@ -2422,6 +2554,7 @@ pub fn ValidateRepository(Root:&std::path::Path) -> Validation {
 		for Redundant in PermissionResult.Redundant {
 			Result.Errors.push(format!(
 				"{Label}: \"{}\" is already implied by \"{}\"; remove the redundant grant",
+
 				Redundant.Permission, Redundant.Aggregate
 			));
 		}
@@ -2443,6 +2576,7 @@ pub fn ValidateRepository(Root:&std::path::Path) -> Validation {
 		if !Granted.contains(&Projection.PermissionIdentifier) {
 			Result.Errors.push(format!(
 				"{Label}: missing profile command permission \"{}\"",
+
 				Projection.PermissionIdentifier
 			));
 		}
@@ -2453,7 +2587,9 @@ pub fn ValidateRepository(Root:&std::path::Path) -> Validation {
 			}
 
 			if !RequiredSet.contains(Permission)
+
 				&& !OtherAppPermissions.contains(Permission)
+
 			{
 				Result.Errors.push(format!(
 					"{Label}: unused permission \"{Permission}\" (not required by webview sources or appPermissions)"
@@ -2474,6 +2610,7 @@ pub fn ValidateRepository(Root:&std::path::Path) -> Validation {
 				{
 					Result.Errors.push(format!(
 						"{Label}: permission TOML must declare exactly \"{}\"",
+
 						Projection.PermissionIdentifier
 					));
 				}
@@ -2510,6 +2647,7 @@ pub fn ValidateRepository(Root:&std::path::Path) -> Validation {
 				if Identifier != Projection.CapabilityIdentifier {
 					Result.Errors.push(format!(
 						"{Label}: capability identifier \"{Identifier}\" must equal \"{}\"",
+
 						Projection.CapabilityIdentifier
 					));
 				}
@@ -2546,6 +2684,7 @@ pub fn ValidateRepository(Root:&std::path::Path) -> Validation {
 				if let Some(URLs) = Value
 					.pointer("/remote/urls")
 					.and_then(|Each| Each.as_array())
+
 				{
 					for URL in URLs {
 						if let Some(URL) = URL.as_str() {
@@ -2571,12 +2710,14 @@ pub fn ValidateRepository(Root:&std::path::Path) -> Validation {
 		for (Directive, Value) in &Projection.Csp {
 			CspObject.insert(
 				Directive.clone(),
+
 				serde_json::Value::String(Value.clone()),
 			);
 		}
 
 		let (CspErrors, _) = ValidateCsp(
 			&serde_json::Value::Object(CspObject),
+
 			&format!("{Label} csp"),
 		);
 
@@ -2600,6 +2741,7 @@ pub fn ValidateRepository(Root:&std::path::Path) -> Validation {
 		.map(|(Relative, Text)| {
 			Hosted::Derivation::Artifact::New(
 				std::path::PathBuf::from(Relative),
+
 				Text.clone(),
 			)
 		})
@@ -2607,7 +2749,9 @@ pub fn ValidateRepository(Root:&std::path::Path) -> Validation {
 
 	let Scopes = [
 		CAPABILITIES_DIR,
+
 		"Element/Mountain/permissions",
+
 		"Element/Mountain/Configuration/Generated/Tauri",
 	]
 	.iter()
@@ -2616,9 +2760,13 @@ pub fn ValidateRepository(Root:&std::path::Path) -> Validation {
 
 	for Finding in Hosted::Derivation::Drift::Verify_Outputs(
 		Root,
+
 		&Artifacts,
+
 		&Scopes,
+
 		"tauri-surface artifact",
+
 		REGENERATE_COMMAND,
 	) {
 		Result.Errors.push(Finding.Detail);
@@ -2626,13 +2774,17 @@ pub fn ValidateRepository(Root:&std::path::Path) -> Validation {
 
 	if let Some((_, CertificateText)) =
 		Rendered.Files.iter().find(|(Path, _)| Path == CERTIFICATE)
+
 	{
 		match Hosted::Certificate::Parse(CertificateText) {
 			Ok(Fresh) => {
 				for Finding in Hosted::Derivation::Drift::Verify_Certificate(
 					Root,
+
 					CERTIFICATE,
+
 					&Fresh,
+
 					&Certificate_Generator(),
 				) {
 					Result.Errors.push(Finding.Detail);
@@ -2694,7 +2846,9 @@ pub fn ValidateRepository(Root:&std::path::Path) -> Validation {
 		if BaseConfig
 			.pointer("/app/security/assetProtocol/enable")
 			.and_then(|Each| Each.as_bool())
+
 			== Some(true)
+
 		{
 			Result.Warnings.push(format!(
 				"{TAURI_CONFIG_BASE}: assetProtocol is enabled; confirm its scope is minimal"
@@ -2704,7 +2858,9 @@ pub fn ValidateRepository(Root:&std::path::Path) -> Validation {
 		if BaseConfig
 			.pointer("/app/security/dangerousDisableAssetCspModification")
 			.and_then(|Each| Each.as_bool())
+
 			== Some(true)
+
 		{
 			Result.Warnings.push(format!(
 				"{TAURI_CONFIG_BASE}: dangerousDisableAssetCspModification disables Tauri's CSP nonce/hash injection; CSP is static and must stay reviewed"
@@ -2718,12 +2874,15 @@ pub fn ValidateRepository(Root:&std::path::Path) -> Validation {
 				Ok(Rows) => {
 					let mut ByKey:std::collections::BTreeMap<
 						String,
+
 						serde_json::Value,
+
 					> = std::collections::BTreeMap::new();
 
 					for Row in &Rows {
 						ByKey.insert(
 							Row.Key.clone(),
+
 							serde_json::Value::String(Row.Value.clone()),
 						);
 					}
@@ -2769,6 +2928,7 @@ pub fn ValidateRepository(Root:&std::path::Path) -> Validation {
 
 					if HasDevCspRows
 						&& BaseConfig.pointer("/app/security/devCsp").is_none()
+
 					{
 						Result.Warnings.push(format!(
 								"{TAURI_CONFIG_FACT}: fact still carries app.security.devCsp rows after devCsp was removed from {TAURI_CONFIG_BASE}; refresh the Rest tauriConfig fact"
@@ -2789,6 +2949,7 @@ pub fn ValidateRepository(Root:&std::path::Path) -> Validation {
 
 	for (RelativePath, Config) in [
 		(TAURI_CONFIG_PROD, Configs.Prod.as_ref()),
+
 		(TAURI_CONFIG_STORE, Configs.Store.as_ref()),
 	] {
 		let Some(Config) = Config else {
@@ -2806,8 +2967,10 @@ pub fn ValidateRepository(Root:&std::path::Path) -> Validation {
 		Result.Warnings.extend(Warnings);
 
 		let BothObjects = BaseCsp.is_some()
+
 			&& !MissingCsp
 			&& Csp.is_object()
+
 			&& BaseCsp.as_ref().map(|Each| Each.is_object()).unwrap_or(false);
 
 		if BothObjects && BaseCsp.as_ref() != Some(Csp) {
@@ -2859,6 +3022,7 @@ pub fn ValidateRepository(Root:&std::path::Path) -> Validation {
 /// Render a JSON value the way JavaScript's `String(value)` would for the
 /// values used in diagnostics.
 fn JsDisplay(Value:&serde_json::Value) -> String {
+
 	match Value {
 		serde_json::Value::String(Text) => Text.clone(),
 
@@ -2874,6 +3038,7 @@ fn JsDisplay(Value:&serde_json::Value) -> String {
 
 /// Render a repo-relative posix path for diagnostics.
 pub fn RelativePosix(Root:&std::path::Path, Path:&std::path::Path) -> String {
+
 	Path.strip_prefix(Root).unwrap_or(Path).to_string_lossy().replace('\\', "/")
 }
 
@@ -2888,8 +3053,10 @@ pub fn RelativePosix(Root:&std::path::Path, Path:&std::path::Path) -> String {
 /// Returns a message when the macro block is missing, unclosed or holds an
 /// entry that is not a Rust function path.
 pub fn ParseGenerateHandler(Source:&str) -> Result<Vec<HandlerEntry>, String> {
+
 	if let Ok(Some(Shared)) =
 		crate::Validate::Parse::Extract_Generate_Handler(Source)
+
 	{
 		return Ok(Shared
 			.Entries
@@ -2917,6 +3084,7 @@ pub fn ParseGenerateHandler(Source:&str) -> Result<Vec<HandlerEntry>, String> {
 
 /// Whether `Name` is a plain ASCII Rust identifier.
 fn IsIdentifier(Name:&str) -> bool {
+
 	let mut Chars = Name.chars();
 
 	let Some(First) = Chars.next() else {
@@ -2934,6 +3102,7 @@ fn IsIdentifier(Name:&str) -> bool {
 fn ParseGenerateHandlerFallback(
 	Source:&str,
 ) -> Result<Vec<HandlerEntry>, String> {
+
 	let Marker = "generate_handler![";
 
 	let Some(MarkerIndex) = Source.find(Marker) else {
@@ -3061,12 +3230,15 @@ pub fn IndexTauriCommands(
 	SourceRoot:&std::path::Path,
 ) -> Result<std::collections::BTreeMap<String, Vec<CommandDefinition>>, String>
 {
+
 	let mut Index:std::collections::BTreeMap<String, Vec<CommandDefinition>> =
 		std::collections::BTreeMap::new();
 
 	let Files = WalkFiles(
 		SourceRoot,
+
 		&["rs"],
+
 		&["Generated", "Test", "Documentation", "Target"],
 	)?;
 
@@ -3163,6 +3335,7 @@ pub fn IndexTauriCommands(
 
 /// Whether an attribute is `#[command]` or `#[tauri::command(...)]`.
 fn IsCommandAttribute(Attr:&syn::Attribute) -> bool {
+
 	let Segments = &Attr.path().segments;
 
 	match Segments.len() {
@@ -3186,6 +3359,7 @@ pub fn ResolveRegisteredCommands(
 
 	CommandSources:&[String],
 ) -> Result<Vec<RegisteredCommand>, String> {
+
 	let Index = IndexTauriCommands(Root, &Root.join(MOUNTAIN_SOURCE))?;
 
 	let mut Registered = Vec::new();
@@ -3198,6 +3372,7 @@ pub fn ResolveRegisteredCommands(
 			let Some(Definitions) = Index.get(&Entry.Fn_Name) else {
 				return Err(format!(
 					"{SourceRelative}: no #[tauri::command] definition found for registered handler {}",
+
 					Entry.Fn_Name
 				));
 			};
@@ -3205,6 +3380,7 @@ pub fn ResolveRegisteredCommands(
 			if Definitions.is_empty() {
 				return Err(format!(
 					"{SourceRelative}: no #[tauri::command] definition found for registered handler {}",
+
 					Entry.Fn_Name
 				));
 			}
@@ -3217,7 +3393,9 @@ pub fn ResolveRegisteredCommands(
 			if Wires.len() != 1 {
 				return Err(format!(
 					"{SourceRelative}: handler {} resolves to conflicting wire names: {}",
+
 					Entry.Fn_Name,
+
 					Wires.into_iter().collect::<Vec<_>>().join(", ")
 				));
 			}
@@ -3250,10 +3428,12 @@ pub fn CommandsForFeatures(
 
 	EnabledFeatures:&std::collections::BTreeSet<String>,
 ) -> Vec<String> {
+
 	Commands
 		.iter()
 		.filter(|Each| {
 			Each.Cfg.is_empty()
+
 				|| Each
 					.Cfg
 					.iter()
@@ -3285,6 +3465,7 @@ pub fn CommandsForFeatures(
 pub fn ResolvedProfileFeatures(
 	Root:&std::path::Path,
 ) -> Result<Vec<(String, String, Vec<String>)>, String> {
+
 	let Snapshots = crate::FeatureCore::Resolve::All(Root)?;
 
 	let mut Out:Vec<(String, String, Vec<String>)> =
@@ -3307,11 +3488,13 @@ pub fn ResolvedProfileFeatures(
 
 /// Capability identifier of one profile-exact capability.
 pub fn ProfileCapabilityIdentifier(Profile:&str) -> String {
+
 	format!("{PROFILE_CAPABILITY_PREFIX}{Profile}")
 }
 
 /// App permission identifier of one profile-exact command aggregate.
 pub fn ProfilePermissionIdentifier(Profile:&str) -> String {
+
 	format!("{PROFILE_PERMISSION_PREFIX}{Profile}")
 }
 
@@ -3325,6 +3508,7 @@ pub fn RenderProfilePermissionsTOML(
 
 	AllowedCommands:&[String],
 ) -> String {
+
 	let Identifier = ProfilePermissionIdentifier(Profile);
 
 	let mut WireNames = AllowedCommands.to_vec();
@@ -3386,6 +3570,7 @@ pub fn BuildProfileCapability(
 
 	RequiredPermissions:&std::collections::BTreeSet<String>,
 ) -> Capability {
+
 	let PermissionIdentifier = ProfilePermissionIdentifier(Profile);
 
 	let mut Permissions = RequiredPermissions.clone();
@@ -3418,6 +3603,7 @@ pub fn BuildProfileCapability(
 pub fn DedupeProfileSurfaces(
 	Profiles:&[ProfileProjection],
 ) -> (Vec<ProfileSurface>, Vec<usize>) {
+
 	let mut Surfaces:Vec<ProfileSurface> = Vec::new();
 
 	let mut Indices:Vec<usize> = Vec::with_capacity(Profiles.len());
@@ -3455,6 +3641,7 @@ pub fn DedupeProfileSurfaces(
 /// Render the typed profile-indexed Rust table compiled into Mountain from
 /// the same profile projections as the capability/permission artifacts.
 pub fn RenderSecurityProfilesRust(Profiles:&[ProfileProjection]) -> String {
+
 	let (Surfaces, Indices) = DedupeProfileSurfaces(Profiles);
 
 	let mut Lines:Vec<String> = vec![
@@ -3557,7 +3744,9 @@ pub fn RenderSecurityProfilesRust(Profiles:&[ProfileProjection]) -> String {
 		for (Directive, Value) in &Surface.Csp {
 			Lines.push(format!(
 				"\t\t\t({}, {}),",
+
 				RustString(Directive),
+
 				RustString(Value)
 			));
 		}
@@ -3585,11 +3774,13 @@ pub fn RenderSecurityProfilesRust(Profiles:&[ProfileProjection]) -> String {
 
 		Lines.push(format!(
 			"\t\tCapabilityIdentifier: {},",
+
 			RustString(&Projection.CapabilityIdentifier)
 		));
 
 		Lines.push(format!(
 			"\t\tPermissionIdentifier: {},",
+
 			RustString(&Projection.PermissionIdentifier)
 		));
 
@@ -3670,7 +3861,9 @@ pub fn ProjectProfiles(
 
 	Required:&std::collections::BTreeMap<
 		String,
+
 		std::collections::BTreeSet<String>,
+
 	>,
 
 	Policy:&CapabilityPolicy,
@@ -3679,6 +3872,7 @@ pub fn ProjectProfiles(
 
 	ReleaseCsp:Option<&[(String, String)]>,
 ) -> Result<Vec<ProfileProjection>, String> {
+
 	let RequiredSet =
 		Required.keys().cloned().collect::<std::collections::BTreeSet<_>>();
 
@@ -3725,6 +3919,7 @@ pub fn ProjectProfiles(
 /// windows/remote/schema from: `default` when present, otherwise the first
 /// descriptor capability in key order.
 pub fn PrimaryPolicy(Descriptor:&Descriptor) -> CapabilityPolicy {
+
 	Descriptor
 		.Capabilities
 		.get("default")
@@ -3746,6 +3941,7 @@ pub fn ProfileProjectionFor(
 
 	Profile:&str,
 ) -> Result<ProfileProjection, String> {
+
 	let Rendered = RenderArtifacts(Root)?;
 
 	Rendered
@@ -3762,6 +3958,7 @@ pub fn ProfileProjectionFor(
 /// One generated artefact's digest in a [`SurfaceManifest`].
 #[derive(Debug, Clone, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
 pub struct ManifestArtifact {
+
 	/// Repo-relative artefact path.
 	pub Path:String,
 
@@ -3784,6 +3981,7 @@ pub struct ManifestArtifact {
 /// `Hosted::Derivation::Certificate`.
 #[derive(Debug, Clone, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
 pub struct SurfaceManifest {
+
 	/// Manifest schema identifier.
 	pub Schema:String,
 
@@ -3830,6 +4028,7 @@ pub struct SurfaceManifest {
 ///
 /// Returns the same source/parse errors as [`RenderArtifacts`].
 pub fn Manifest(Root:&std::path::Path) -> Result<SurfaceManifest, String> {
+
 	let Rendered = RenderArtifacts(Root)?;
 
 	ManifestFrom(Root, &Rendered)
@@ -3845,6 +4044,7 @@ pub fn ManifestFrom(
 
 	Rendered:&Artifacts,
 ) -> Result<SurfaceManifest, String> {
+
 	let BaseConfig = crate::Tools::TauriConfig::ReadBase(Root)?;
 
 	let CspDirectives = BaseConfig
@@ -3955,6 +4155,7 @@ pub fn ManifestFrom(
 ///
 /// Returns a source error from [`Manifest`] or a serialisation error.
 pub fn ManifestJSON(Root:&std::path::Path) -> Result<String, String> {
+
 	let Manifest = Manifest(Root)?;
 
 	let mut Text = serde_json::to_string_pretty(&Manifest)
@@ -3974,6 +4175,7 @@ pub fn ManifestJSON(Root:&std::path::Path) -> Result<String, String> {
 ///
 /// Returns a message when the descriptor cannot be read or parsed.
 fn Input_Roots(Root:&std::path::Path) -> Result<Vec<String>, String> {
+
 	let Text = std::fs::read_to_string(Root.join(DESCRIPTOR))
 		.map_err(|Cause| format!("{DESCRIPTOR}: {Cause}"))?;
 
@@ -3987,12 +4189,19 @@ fn Input_Roots(Root:&std::path::Path) -> Result<Vec<String>, String> {
 
 	let mut Roots:Vec<String> = vec![
 		DESCRIPTOR.to_string(),
+
 		TAURI_CONFIG_BASE.to_string(),
+
 		TAURI_CONFIG_PROD.to_string(),
+
 		TAURI_CONFIG_STORE.to_string(),
+
 		DEFAULT_MIME_TABLE.to_string(),
+
 		TAURI_CONFIG_FACT.to_string(),
+
 		MOUNTAIN_SOURCE.to_string(),
+
 		MIMERelative,
 	];
 
@@ -4004,6 +4213,7 @@ fn Input_Roots(Root:&std::path::Path) -> Result<Vec<String>, String> {
 		.Command_Sources
 		.iter()
 		.chain(Descriptor.Webview_Sources.iter())
+
 	{
 		Roots.push(Source.clone());
 	}
@@ -4023,6 +4233,7 @@ fn Input_Roots(Root:&std::path::Path) -> Result<Vec<String>, String> {
 ///
 /// Returns a message when the descriptor cannot be read or parsed.
 pub fn Fingerprint_Files(Root:&std::path::Path) -> Result<Vec<String>, String> {
+
 	let Roots:Vec<std::path::PathBuf> = Input_Roots(Root)?
 		.into_iter()
 		.map(|Relative| Root.join(Relative))
@@ -4034,7 +4245,9 @@ pub fn Fingerprint_Files(Root:&std::path::Path) -> Result<Vec<String>, String> {
 	// affects the file set or its order.
 	let Walked = Hosted::Derivation::Incremental::Walk_Files(
 		&Roots,
+
 		true,
+
 		Hosted::Derivation::Incremental::Workers(),
 	);
 
@@ -4065,6 +4278,7 @@ pub fn Fingerprint_Files(Root:&std::path::Path) -> Result<Vec<String>, String> {
 pub fn Input_Rows(
 	Root:&std::path::Path,
 ) -> Result<Vec<Hosted::Certificate::DigestRow>, String> {
+
 	let mut Rows:Vec<Hosted::Certificate::DigestRow> = Vec::new();
 
 	let mut Seen:std::collections::BTreeSet<String> =
@@ -4080,11 +4294,13 @@ pub fn Input_Rows(
 		if At.is_file() {
 			if let Ok(Row) =
 				Hosted::Certificate::DigestRow::From_File(Root, &Relative)
+
 			{
 				Rows.push(Row);
 			}
 		} else if At.is_dir() {
 			if let Ok((SHA, Bytes)) = crate::Provenance::Digest::Directory(&At)
+
 			{
 				Rows.push(Hosted::Certificate::DigestRow {
 					Path:Relative,
@@ -4105,12 +4321,16 @@ pub fn Input_Rows(
 /// output row per rendered artefact and the typed surface facts in
 /// `Metadata.Surface`.
 fn Certificate_Generator() -> Hosted::Provenance::Emit::Generator {
+
 	let Version = <crate::Tools::Derive::TauriSurfaceDomain as Hosted::Derivation::Domain>::VERSION;
 
 	Hosted::Provenance::Emit::Generator::New(
 		"Maintain Tools TauriSurface",
+
 		Version,
+
 		crate::Tools::Derive::TAURI_SURFACE_DOMAIN_ID,
+
 		REGENERATE_COMMAND,
 	)
 }
@@ -4123,6 +4343,7 @@ fn Certificate_Engine(
 
 	Manifest:&SurfaceManifest,
 ) -> Result<Hosted::Derivation::Certificate, String> {
+
 	let Key = crate::Tools::Derive::TauriSurface_Key(Root)
 		.map_err(|Why| format!("certificate key: {Why}"))?;
 
@@ -4140,11 +4361,13 @@ fn Certificate_Engine(
 
 	Metadata.insert(
 		String::from("OutputSchema"),
+
 		serde_json::Value::String(String::from("Land.TauriSurface/1")),
 	);
 
 	Metadata.insert(
 		String::from("Surface"),
+
 		serde_json::to_value(Manifest).unwrap_or(serde_json::Value::Null),
 	);
 
@@ -4172,6 +4395,7 @@ fn RenderCertificate(
 
 	Manifest:&SurfaceManifest,
 ) -> Result<String, String> {
+
 	let Certificate = Certificate_Engine(Root, Outputs, Manifest)?;
 
 	Hosted::Provenance::Emit::JSON(&Certificate)

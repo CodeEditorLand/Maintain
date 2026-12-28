@@ -11,6 +11,7 @@
 //!   parent module owns the shared contract.
 
 impl crate::Derive::Editor::Parse::Visit::Trait<Vec<Reverse>> for Struct {
+
 	fn Fn(
 		&self,
 
@@ -152,6 +153,7 @@ impl crate::Derive::Editor::Parse::Visit::Trait<Vec<Reverse>> for Struct {
 }
 
 use bbtree::unsync::BBTreeMap;
+
 use Syntactic::TypeScript::Oxc::Ast::ast;
 
 use crate::Derive::Transport::Extract::{

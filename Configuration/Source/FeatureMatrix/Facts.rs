@@ -20,6 +20,7 @@ use std::{collections::BTreeMap, path::Path};
 /// The VS Code knowledge counts the matrix publishes.
 #[derive(Clone, Debug, Default)]
 pub struct Knowledge {
+
 	pub Counts:BTreeMap<String, usize>,
 
 	pub ServicesBySide:BTreeMap<String, usize>,
@@ -34,6 +35,7 @@ pub struct Knowledge {
 }
 
 impl Knowledge {
+
 	/// Number of rows in a fact table (`0` when absent).
 	pub fn Count(&self, Table:&str) -> usize {
 		*self.Counts.get(Table).unwrap_or(&0)
@@ -56,6 +58,7 @@ impl Knowledge {
 			.iter()
 			.filter(|(Side, _)| {
 				matches!(Side.as_str(), "both" | "unknown")
+
 					|| Sides.iter().any(|Each| *Each == Side.as_str())
 			})
 			.map(|(_, Count)| *Count)
@@ -69,6 +72,7 @@ fn Store_Rows(
 
 	Table:&str,
 ) -> Option<Result<Vec<serde_json::Value>, String>> {
+
 	match Table {
 		"services" => Some(Store::Contract::Service::JSON_Rows(Store)),
 
@@ -111,6 +115,7 @@ fn Store_Rows(
 /// Returns a message naming the fact table when its store rows cannot be read
 /// or its remaining JSON file cannot be read or is not a JSON array.
 pub fn Read(Root:&Path) -> Result<Knowledge, String> {
+
 	let Dir = Root.join(super::Contract::FactsDirectory);
 
 	let Store = Root.join(Common::Profile::Layout::Build::StoreFile::Const);
@@ -127,6 +132,7 @@ pub fn Read(Root:&Path) -> Result<Knowledge, String> {
 	for (Table, Optional) in Tables {
 		let Rows:Vec<serde_json::Value> = if let Some(Result) =
 			Store_Rows(&Store, Table)
+
 		{
 			Result.map_err(|Cause| {
 				format!("{Table} in {}: {Cause}", Store.display())

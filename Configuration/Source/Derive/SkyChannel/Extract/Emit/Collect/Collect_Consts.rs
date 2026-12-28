@@ -18,6 +18,7 @@ pub(crate) fn Fn(
 
 	Events:&[Event::Struct],
 ) -> BBTreeMap<String, Target> {
+
 	struct RawCollector {
 		/// Every `const` name and initializer, in source order.
 		Raw:Vec<(String, syn::Expr)>,

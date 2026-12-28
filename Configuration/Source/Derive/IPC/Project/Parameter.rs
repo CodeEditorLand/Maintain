@@ -16,6 +16,7 @@
 /// One parameter of a protocol operation.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct Struct {
+
 	/// Its position in the argument list.
 	pub Index:u32,
 

@@ -84,22 +84,39 @@ const Extensions:&[&str] = &[".rs", ".ts", ".tsx", ".js", ".mjs", ".cjs"];
 /// code, documentation and fixtures.
 const Ignore_Dirs:&[&str] = &[
 	"Target",
+
 	"target",
+
 	"node_modules",
+
 	".git",
+
 	"dist",
+
 	"coverage",
+
 	".turbo",
+
 	".astro",
+
 	"Documentation",
+
 	"TestHarness",
+
 	"vendor",
+
 	"Dependency",
+
 	"Generated",
+
 	"generated",
+
 	"fixtures",
+
 	"doc",
+
 	".vitest-cache",
+
 	".ruff_cache",
 ];
 
@@ -114,6 +131,7 @@ const Max_Bytes:u64 = 4 * 1024 * 1024;
 /// `Store::Build::Emit::Command_Registry::Acronym` module; the validator
 /// only scans identifiers and never keeps a second copy of the table.
 pub use Store::Build::Emit::Command_Registry::Acronym::{
+
 	All_Caps_Improper,
 
 	Find_Improper,
@@ -130,6 +148,7 @@ pub use Store::Build::Emit::Command_Registry::Acronym::{
 /// One scanned candidate word: its sample locations, bounded.
 #[derive(Debug, Clone, Default)]
 pub struct Counts {
+
 	/// Number of source files scanned.
 	pub Files_Scanned:usize,
 
@@ -142,13 +161,16 @@ pub struct Counts {
 
 /// SCREAMING_SNAKE_CASE environment-variable style names are preserved.
 fn Is_Environment_Style(Identifier:&str) -> bool {
+
 	Identifier.contains('_')
+
 		&& Identifier.bytes().all(|Byte| {
 			Byte == b'_' || Byte.is_ascii_digit() || Byte.is_ascii_uppercase()
 		})
 }
 
 fn Record(Word:&str, Location:&str, Counts:&mut Counts) {
+
 	Counts.Occurrences += 1;
 
 	let Samples = Counts.Words.entry(Word.to_string()).or_default();
@@ -167,6 +189,7 @@ pub(crate) fn Visit_Identifiers(
 
 	On:&mut dyn FnMut(&str, usize),
 ) {
+
 	let Bytes = Text.as_bytes();
 
 	let Len = Bytes.len();
@@ -381,6 +404,7 @@ pub(crate) fn Visit_Identifiers(
 			while Index < Len
 				&& (Bytes[Index].is_ascii_alphanumeric()
 					|| Bytes[Index] == b'_')
+
 			{
 				Index += 1;
 			}
@@ -400,6 +424,7 @@ pub(crate) fn Visit_Identifiers(
 
 /// Scan one source file's identifiers and record non-canonical words.
 pub fn Scan_Text(Relative:&str, Text:&str, Counts:&mut Counts) {
+
 	let Script = !Relative.ends_with(".rs");
 
 	Visit_Identifiers(Text, Script, &mut |Identifier, Line| {
@@ -411,6 +436,7 @@ pub fn Scan_Text(Relative:&str, Text:&str, Counts:&mut Counts) {
 
 /// Scan every path component (directories and the file stem).
 fn Scan_Path(Relative:&str, Counts:&mut Counts) {
+
 	let Components:Vec<&str> = Relative.split('/').collect();
 
 	for (Position, Component) in Components.iter().enumerate() {
@@ -439,6 +465,7 @@ fn Scan_Path(Relative:&str, Counts:&mut Counts) {
 
 /// Scan every first-party source under `Root`.
 pub fn Scan(Root:&Path) -> Counts {
+
 	let mut Counts = Counts::default();
 
 	let Walk_Options = Walk_Options {
@@ -464,6 +491,7 @@ pub fn Scan(Root:&Path) -> Counts {
 			if Ignored_Prefixes
 				.iter()
 				.any(|Prefix| Relative.starts_with(Prefix))
+
 			{
 				continue;
 			}
@@ -483,6 +511,7 @@ pub fn Scan(Root:&Path) -> Counts {
 
 /// Run the acronym naming ratchet; returns a report.
 pub fn Run(Options:&Options::Struct) -> Report::Report {
+
 	let Root = Options.Root_Path();
 
 	let mut Report = Report::Report::New("acronym-naming");
@@ -493,10 +522,14 @@ pub fn Run(Options:&Options::Struct) -> Report::Report {
 
 	Report.Info(
 		"naming scan",
+
 		&format!(
 			"{} source file(s) scanned; {} distinct candidate word(s), {} occurrence(s)",
+
 			Counts.Files_Scanned,
+
 			Counts.Words.len(),
+
 			Counts.Occurrences
 		),
 	);
@@ -540,6 +573,7 @@ pub fn Run(Options:&Options::Struct) -> Report::Report {
 					None => {
 						Report.Error(
 							"parse ratchet baseline",
+
 							&format!(
 								"{Baseline_Relative} has no `Words` array"
 							),
@@ -579,9 +613,12 @@ pub fn Run(Options:&Options::Struct) -> Report::Report {
 
 		Report.Warn(
 			&format!("new acronym debt: {Word}"),
+
 			&format!(
 				"use `{}`; samples: {}",
+
 				Normalize(Word),
+
 				Sample(Samples, 6)
 			),
 		);
@@ -590,6 +627,7 @@ pub fn Run(Options:&Options::Struct) -> Report::Report {
 	if New_Words.is_empty() {
 		Report.Pass(
 			"no new acronym debt",
+
 			&format!(
 				"{Legacy_Present} legacy candidate word(s) remain allowed by the baseline"
 			),

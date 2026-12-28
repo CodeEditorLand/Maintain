@@ -7,6 +7,7 @@ use super::{Environment, Port, Variant, Verb};
 
 #[test]
 fn PortPrefersTheFlagThenTheEnvironmentThen8129() {
+
 	assert_eq!(Port::Fn(Some(9000), Some("8129")), 9000);
 
 	assert_eq!(Port::Fn(None, Some(" 8130 ")), 8130);
@@ -22,6 +23,7 @@ fn PortPrefersTheFlagThenTheEnvironmentThen8129() {
 
 #[test]
 fn VariantPrefersTheFlagThenTheEnvironmentThenMountain() {
+
 	assert_eq!(Variant::Fn(Some(String::from("Web")), Some("Mountain")), "Web");
 
 	assert_eq!(Variant::Fn(None, Some(" Sky ")), "Sky");
@@ -35,6 +37,7 @@ fn VariantPrefersTheFlagThenTheEnvironmentThenMountain() {
 
 #[test]
 fn EnvironmentPublishesTauriDevAndPutsNodeModulesBinFirstOnPath() {
+
 	let Root = Path::new("/Land");
 
 	let Pairs = Environment::Fn(Root, 8129, "Mountain");
@@ -61,6 +64,7 @@ fn EnvironmentPublishesTauriDevAndPutsNodeModulesBinFirstOnPath() {
 
 #[test]
 fn VerbIsTheLiveRestWatchWithTheResolvedPortAndVariant() {
+
 	match Verb::Fn(8131, "Mountain").expect("Watch --Live parses") {
 		Rest::CLI::Parser::Verb::Enum::Watch {
 			Input,

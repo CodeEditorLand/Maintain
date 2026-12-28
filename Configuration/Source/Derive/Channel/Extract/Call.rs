@@ -15,6 +15,7 @@
 ///
 /// Returns `Err` when `Text` does not parse.
 pub fn Fn(Text:&str, Path:&str) -> Result<Vec<Call::Struct>, Vec<String>> {
+
 	let Source = M!(Take_Ok(syn::parse_file(Text), Each, Each, {
 		return Err(vec![format!("{Path}: {Each}")]);
 	}));
@@ -26,7 +27,9 @@ pub fn Fn(Text:&str, Path:&str) -> Result<Vec<Call::Struct>, Vec<String>> {
 			syn::Item::Fn(Value) => {
 				crate::Derive::Channel::Extract::Call::Walk::Fn(
 					&Value.block,
+
 					&Value.sig.ident.to_string(),
+
 					&mut Calls,
 				);
 			},
@@ -39,7 +42,9 @@ pub fn Fn(Text:&str, Path:&str) -> Result<Vec<Call::Struct>, Vec<String>> {
 						syn::ImplItem::Fn(Function) => {
 							crate::Derive::Channel::Extract::Call::Walk::Fn(
 								&Function.block,
+
 								&Function.sig.ident.to_string(),
+
 								&mut Calls,
 							);
 						},

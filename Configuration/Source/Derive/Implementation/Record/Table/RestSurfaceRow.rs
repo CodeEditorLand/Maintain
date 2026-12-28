@@ -12,6 +12,7 @@
 /// The Rest surface fact row.
 #[derive(Deserialize)]
 pub(crate) struct Struct {
+
 	/// The surface id.
 	pub(crate) ID:String,
 

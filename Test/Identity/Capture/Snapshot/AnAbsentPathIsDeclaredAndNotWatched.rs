@@ -4,6 +4,7 @@
 /// `rerun-if-changed` directive.
 #[test]
 fn Fn() {
+
 	let Inventory = crate::Support::InventoryOf::Fn();
 
 	// The package has no lockfile of its own: the workspace's sits above it,
@@ -21,6 +22,7 @@ fn Fn() {
 			!Lines
 				.iter()
 				.any(|Line| Line == &format!("cargo:rerun-if-changed={Each}")),
+
 			"{Each} is absent, so watching it would rerun every build"
 		);
 	}

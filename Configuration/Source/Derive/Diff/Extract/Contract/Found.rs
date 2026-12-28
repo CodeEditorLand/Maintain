@@ -11,6 +11,7 @@
 
 /// What one pass produced.
 pub struct Struct {
+
 	/// The realizations it understood.
 	pub Records:Vec<Realization::Struct>,
 

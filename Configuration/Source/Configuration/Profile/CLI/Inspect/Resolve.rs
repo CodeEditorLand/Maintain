@@ -34,6 +34,7 @@ pub fn From_Plan(
 
 	Route:bool,
 ) -> Type<()> {
+
 	let Data = Model::From_Plan(Context, Route);
 
 	println!("\nResolved Profile:: {}", Data.Name.green());
@@ -78,6 +79,7 @@ pub fn From_Plan(
 		for (Feature, Enabled) in &Data.Features {
 			println!(
 				"{Indent}{} {Feature}",
+
 				(match *Enabled {
 					true => "[X]",
 
@@ -106,6 +108,7 @@ pub fn With_Format_From_Plan(
 
 	Format:&crate::Configuration::Output::Format::Enum,
 ) -> Type<()> {
+
 	match Format {
 		crate::Configuration::Output::Format::Enum::Table => {
 			From_Plan(Context, Indent, Route)

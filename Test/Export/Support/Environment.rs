@@ -2,6 +2,7 @@
 
 /// Restores one process environment variable when dropped.
 pub(crate) struct Struct {
+
 	Key:String,
 
 	Previous:Option<std::ffi::OsString>,

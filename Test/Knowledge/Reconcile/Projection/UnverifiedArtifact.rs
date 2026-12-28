@@ -3,6 +3,7 @@
 /// A receipt whose artifact is absent is unverified, not accepted.
 #[test]
 fn Fn() {
+
 	let Each = crate::Support::Root::Fn("unverified");
 
 	let _ = std::fs::remove_dir_all(&Each);
@@ -26,6 +27,7 @@ fn Fn() {
 use std::path::{Path, PathBuf};
 
 use Identity::{Digest, Profile};
+
 use LibraryMaintain::Knowledge::{
 	Database,
 	Export,
@@ -34,4 +36,5 @@ use LibraryMaintain::Knowledge::{
 	Record,
 	Scope,
 };
+
 use Tabular::Storage::Table;

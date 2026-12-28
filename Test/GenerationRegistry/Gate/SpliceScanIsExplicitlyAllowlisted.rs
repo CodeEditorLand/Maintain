@@ -3,6 +3,7 @@
 /// The splice scan is explicitly allowlisted per source.
 #[test]
 fn Fn() {
+
 	Gate::Generation::At::Generation_Splice_Check_At::Fn(
 		&crate::Support::RepoRoot::Fn(),
 	)

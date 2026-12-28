@@ -3,6 +3,7 @@
 /// One answered question.
 #[derive(Debug, Serialize)]
 pub struct Struct {
+
 	/// The reply schema identifier, `Land.Development.QueryReply/0`.
 	pub Schema:&'static str,
 

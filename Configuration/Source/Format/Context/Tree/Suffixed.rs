@@ -11,6 +11,7 @@
 
 /// Whether `Parts` ends with one of the generated suffixes.
 pub fn Fn(Parts:&[String]) -> bool {
+
 	for Each in crate::Format::Context::Tree::Suffix::Const {
 		if Parts.len() < Each.len() {
 			continue;
@@ -22,6 +23,7 @@ pub fn Fn(Parts:&[String]) -> bool {
 			.iter()
 			.enumerate()
 			.all(|(Index, Name)| Parts[Start + Index] == *Name)
+
 		{
 			true => return true,
 

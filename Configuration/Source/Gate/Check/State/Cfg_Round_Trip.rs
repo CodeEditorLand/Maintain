@@ -11,6 +11,7 @@
 
 /// Round-trip a cfg set through validation, text and parse.
 pub fn Fn() -> Result<(), String> {
+
 	let mut Set = Compositional::Cfg::Cfg::Struct::New();
 
 	Set.Flag("alpha").Value("mode", "fast");

@@ -21,32 +21,55 @@ fn Derive() -> Output { Fn(std::path::Path::new(".")).expect("derive policy") }
 
 const Expected:&[(&str, u64, u64)] = &[
 	("Rpc.Request", 15_000, 0),
+
 	("Rpc.Notification", 5_000, 0),
+
 	("Rpc.EditorFlow.ResolveEditorIDForURI", 4_000, 0),
+
 	("Rpc.ReactorBestEffort.Backoff", 0, 25),
+
 	("Boot.ServiceReadiness", 5_000, 0),
+
 	("Bridge.ServiceReadiness.Retry", 0, 500),
+
 	("Bridge.WiringRetry", 0, 250),
+
 	("ProblemMatcher.Ready", 1_500, 0),
+
 	("Storage.Flush", 1_500, 0),
+
 	("Search.CancelPoll", 25, 0),
+
 	("Telemetry.RetryBase", 0, 100),
+
 	("Telemetry.RetryCap", 0, 2_000),
+
 	("DebugREPL.Eval", 5_000, 0),
+
 	("DebugREPL.Call", 30_000, 0),
+
 	("DebugREPL.UI", 15_000, 0),
+
 	("DebugREPL.Snapshot", 5_000, 0),
+
 	("DebugREPL.Snapshot.Documents", 2_000, 0),
+
 	("Document.MissingRetry", 400, 80),
+
 	("Relay.Request", 5_000, 0),
+
 	("Relay.ShowMessage", 300_000, 0),
+
 	("Relay.Activation", 30_000, 0),
+
 	("Relay.RetryBase", 0, 20),
+
 	("Relay.RetryCap", 0, 200),
 ];
 
 #[test]
 fn Fn_Derives_Only_Operation_Class_Decisions() {
+
 	let Output = Derive();
 
 	assert_eq!(Output.Schema, super::Model::Schema);
@@ -63,13 +86,16 @@ fn Fn_Derives_Only_Operation_Class_Decisions() {
 			.get("OperationClass/Rpc.Request")
 			.expect("operation class row")
 			.Value,
+
 		"TimeoutMs=15000;RetryMs=0"
 	);
 
 	for Row in Output.Decisions.values() {
 		assert_eq!(
 			Row.Kind, "OperationClass",
+
 			"unexpected decision family {}",
+
 			Row.Key
 		);
 
@@ -77,7 +103,9 @@ fn Fn_Derives_Only_Operation_Class_Decisions() {
 
 		assert!(
 			!Row.Provenance.trim().is_empty(),
+
 			"empty provenance {}",
+
 			Row.Key
 		);
 	}
@@ -85,19 +113,24 @@ fn Fn_Derives_Only_Operation_Class_Decisions() {
 	assert!(
 		!Output.Decisions.keys().any(|Each| {
 			Each.starts_with("Feature/")
+
 				|| Each.starts_with("Capability/")
+
 				|| Each.starts_with("ProfileCapability/")
 		}),
+
 		"FeatureCore owns feature, capability and profile-capability defaults"
 	);
 
 	assert!(
 		!Output.Decisions.values().any(|Each| Each.Kind == "RpcOwner"),
+
 		"no RpcOwner decision rows"
 	);
 
 	assert_eq!(
 		Output.Summary.OperationClasses,
+
 		Policy::Operation_Classes.len()
 	);
 
@@ -112,6 +145,7 @@ fn Fn_Derives_Only_Operation_Class_Decisions() {
 
 #[test]
 fn Validate_Rejects_Empty_Provenance_Key_Drift_And_Summary_Drift() {
+
 	let mut Output = Derive();
 
 	Output
@@ -165,6 +199,7 @@ fn Validate_Rejects_Empty_Provenance_Key_Drift_And_Summary_Drift() {
 
 #[test]
 fn Digest_And_Render_Are_Deterministic_With_Typed_Projections_Only() {
+
 	let First = Derive();
 
 	let Second = Derive();
@@ -200,10 +235,15 @@ fn Digest_And_Render_Are_Deterministic_With_Typed_Projections_Only() {
 
 	for Forbidden in [
 		"FeatureDefaults",
+
 		"CapabilityDefaults",
+
 		"ProfileCapabilities",
+
 		"FeatureCore",
+
 		"RpcOwnership",
+
 		"RpcOwner",
 	] {
 		assert!(!TS.contains(Forbidden), "TS must not contain {Forbidden}");
@@ -221,10 +261,15 @@ fn Digest_And_Render_Are_Deterministic_With_Typed_Projections_Only() {
 
 	for Forbidden in [
 		"FEATURE_STRATEGIES",
+
 		"CAPABILITY_DEFAULTS",
+
 		"PROFILE_CAPABILITIES",
+
 		"FeatureCore",
+
 		"RPC_OWNERS",
+
 		"Rpc_Owner",
 	] {
 		assert!(!Rust.contains(Forbidden), "Rust must not contain {Forbidden}");
@@ -249,11 +294,14 @@ fn Digest_And_Render_Are_Deterministic_With_Typed_Projections_Only() {
 
 #[test]
 fn Operation_Class_Exceptions_Are_Unique_Complete_And_Shared_With_Hosted() {
+
 	assert_eq!(Policy::Operation_Classes.len(), 23);
 
 	assert_eq!(
 		Policy::Operation_Classes,
+
 		Hosted::Backoff::Policy::Operation_Classes,
+
 		"DecisionPolicy must project the single authored Hosted table"
 	);
 

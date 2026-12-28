@@ -15,14 +15,18 @@
 
 /// Print or execute the one ordered regeneration pipeline.
 pub fn Fn(DryRun:bool) -> Type<()> {
+
 	let Root = crate::Runtime::Root::Fn::Fn()?;
 
 	if DryRun {
 		for Stage in super::Stage::Enum::All() {
 			println!(
 				"regenerate: [{}/{}] {}",
+
 				Stage.Order(),
+
 				super::Stage::Enum::All().len(),
+
 				Stage.Label()
 			);
 
@@ -84,14 +88,17 @@ pub fn Fn(DryRun:bool) -> Type<()> {
 
 				for ID in
 					crate::Build::Order::Sort_Producers(&Order, &Preferred)
+
 				{
 					if let Some(Entry) =
 						Entries.iter().find(|Each| Each.ID == ID.as_str())
+
 					{
 						let Emitted =
 							(Entry.Emit)(Machine, &Root).map_err(|Why| {
 								crate::Runtime::Error::Enum::Refused(format!(
 									"{}: {Why}",
+
 									Entry.ID
 								))
 							})?;
@@ -100,7 +107,9 @@ pub fn Fn(DryRun:bool) -> Type<()> {
 							if Each.Changed {
 								println!(
 									"derived\t{}\tchanged\t{}",
+
 									Entry.ID,
+
 									Each.Path.display()
 								);
 							}
@@ -129,6 +138,7 @@ pub fn Fn(DryRun:bool) -> Type<()> {
 					if !Outcome.Passed {
 						Failed.push(format!(
 							"{}: {}",
+
 							Outcome.Name, Outcome.Detail
 						));
 					}
@@ -137,6 +147,7 @@ pub fn Fn(DryRun:bool) -> Type<()> {
 				if !Failed.is_empty() {
 					return Err(crate::Runtime::Error::Enum::Refused(format!(
 						"regenerate gate failed: {}",
+
 						Failed.join("; ")
 					)));
 				}

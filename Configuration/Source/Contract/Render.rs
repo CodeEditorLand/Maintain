@@ -43,12 +43,14 @@ pub const Rust_Path:&str =
 	"Element/Common/Configuration/Source/Generated/Contract/CrossLanguage.rs";
 
 fn Line(Out:&mut String, Text:&str) {
+
 	Out.push_str(Text);
 
 	Out.push('\n');
 }
 
 fn Ts_Type(Type:&Type_Expr) -> String {
+
 	match Type {
 		Type_Expr::Primitive(Name) => {
 			match Name.as_str() {
@@ -77,6 +79,7 @@ fn Ts_Type(Type:&Type_Expr) -> String {
 }
 
 fn Ts_Encode(Type:&Type_Expr, Accessor:&str, Path_Expr:&str) -> String {
+
 	match Type {
 		Type_Expr::Primitive(Name) => {
 			match Name.as_str() {
@@ -97,6 +100,7 @@ fn Ts_Encode(Type:&Type_Expr, Accessor:&str, Path_Expr:&str) -> String {
 
 			format!(
 				"ExpectArray({Accessor}, {Path_Expr}).map((Item, Index) => {})",
+
 				Ts_Encode(Array, "Item", &Item_Path)
 			)
 		},
@@ -104,6 +108,7 @@ fn Ts_Encode(Type:&Type_Expr, Accessor:&str, Path_Expr:&str) -> String {
 }
 
 fn Ts_Decode(Type:&Type_Expr, Accessor:&str, Path_Expr:&str) -> String {
+
 	match Type {
 		Type_Expr::Primitive(Name) => {
 			match Name.as_str() {
@@ -124,6 +129,7 @@ fn Ts_Decode(Type:&Type_Expr, Accessor:&str, Path_Expr:&str) -> String {
 
 			format!(
 				"ExpectArray({Accessor}, {Path_Expr}).map((Item, Index) => {})",
+
 				Ts_Decode(Array, "Item", &Item_Path)
 			)
 		},
@@ -131,6 +137,7 @@ fn Ts_Decode(Type:&Type_Expr, Accessor:&str, Path_Expr:&str) -> String {
 }
 
 fn Is_Json(Type:&Type_Expr) -> bool {
+
 	matches!(Type, Type_Expr::Primitive(Name) if Name == "json")
 }
 
@@ -158,6 +165,7 @@ export interface Codec<T> {
 "#;
 
 fn Contract_Names(Types:&[Type_Def]) -> Vec<String> {
+
 	let mut Names:Vec<String> = Vec::new();
 
 	for Type in Types {
@@ -171,24 +179,33 @@ fn Contract_Names(Types:&[Type_Def]) -> Vec<String> {
 
 /// Typed provenance identity of the generated cross-language contract.
 pub fn Generator() -> Hosted::Provenance::Emit::Generator {
+
 	Hosted::Provenance::Emit::Generator::New(
 		"Maintain Contract CrossLanguage",
+
 		"cross-language/1",
+
 		"Maintain.Contract.CrossLanguage",
+
 		"cargo run -q -p Maintain -- Contract",
 	)
 }
 
 /// Render the TypeScript contract module.
 pub fn TypeScript(Output:&Output) -> String {
+
 	let mut Out = Generator().Code_Preamble(
 		None,
+
 		&[
 			format!(
 				"Source: {} (sha256 {}).",
+
 				Facts::Schema_Source,
+
 				Output.Source_Digest
 			),
+
 			format!("Contracts: {}.", Contract_Names(&Output.Types).join(", ")),
 		],
 	);
@@ -216,6 +233,7 @@ pub fn TypeScript(Output:&Output) -> String {
 }
 
 fn Render_Ts_Struct(Out:&mut String, Type:&Type_Def) {
+
 	Line(Out, &format!("export interface {} {{", Type.Name));
 
 	for Field in &Type.Fields {
@@ -237,6 +255,7 @@ fn Render_Ts_Struct(Out:&mut String, Type:&Type_Def) {
 
 	Line(
 		Out,
+
 		&format!("export const {}Codec: Codec<{}> = {{", Type.Name, Type.Name),
 	);
 
@@ -259,6 +278,7 @@ fn Render_Ts_Struct(Out:&mut String, Type:&Type_Def) {
 		if Omit_Null {
 			Line(
 				Out,
+
 				&format!(
 					"\t\tif ({Accessor} !== undefined && {Accessor} !== null) {{"
 				),
@@ -296,6 +316,7 @@ fn Render_Ts_Struct(Out:&mut String, Type:&Type_Def) {
 
 	Line(
 		Out,
+
 		&format!("\t\tconst Fields = ExpectRecord(Wire, \"{}\");", Type.Name),
 	);
 
@@ -311,6 +332,7 @@ fn Render_Ts_Struct(Out:&mut String, Type:&Type_Def) {
 
 	Line(
 		Out,
+
 		&format!("\t\tconst Known = new Set<string>([{}]);", Known.join(", ")),
 	);
 
@@ -318,8 +340,10 @@ fn Render_Ts_Struct(Out:&mut String, Type:&Type_Def) {
 
 	Line(
 		Out,
+
 		&format!(
 			"\t\t\tif (!Known.has(Key)) FailBoundary(`{}.${{Key}}`, \"unknown field\", \"UnknownField\");",
+
 			Type.Name
 		),
 	);
@@ -342,6 +366,7 @@ fn Render_Ts_Struct(Out:&mut String, Type:&Type_Def) {
 		for Alias in &Field.Alias {
 			Line(
 				Out,
+
 				&format!(
 					"\t\t\tif (Raw === undefined) Raw = Fields[\"{Alias}\"];"
 				),
@@ -351,6 +376,7 @@ fn Render_Ts_Struct(Out:&mut String, Type:&Type_Def) {
 		if Field.Optional && (Field.Nullable || Is_Json(&Field.Type)) {
 			Line(
 				Out,
+
 				&format!(
 					"\t\t\tif (Raw !== undefined && Raw !== null) {Assign}{Decoded};"
 				),
@@ -358,6 +384,7 @@ fn Render_Ts_Struct(Out:&mut String, Type:&Type_Def) {
 		} else if Field.Optional {
 			Line(
 				Out,
+
 				&format!(
 					"\t\t\tif (Raw === null) FailBoundary({Path_Expr}, \"null is not allowed\", \"NullNotAllowed\");"
 				),
@@ -365,11 +392,13 @@ fn Render_Ts_Struct(Out:&mut String, Type:&Type_Def) {
 
 			Line(
 				Out,
+
 				&format!("\t\t\tif (Raw !== undefined) {Assign}{Decoded};"),
 			);
 		} else if Field.Nullable || Is_Json(&Field.Type) {
 			Line(
 				Out,
+
 				&format!(
 					"\t\t\tif (Raw === undefined) FailBoundary({Path_Expr}, \"missing required field\", \"MissingField\");"
 				),
@@ -377,8 +406,10 @@ fn Render_Ts_Struct(Out:&mut String, Type:&Type_Def) {
 
 			Line(
 				Out,
+
 				&format!(
 					"\t\t\telse if (Raw === null) Out[\"{}\"] = null;",
+
 					Field.Name
 				),
 			);
@@ -387,6 +418,7 @@ fn Render_Ts_Struct(Out:&mut String, Type:&Type_Def) {
 		} else {
 			Line(
 				Out,
+
 				&format!(
 					"\t\t\tif (Raw === undefined) FailBoundary({Path_Expr}, \"missing required field\", \"MissingField\");"
 				),
@@ -394,6 +426,7 @@ fn Render_Ts_Struct(Out:&mut String, Type:&Type_Def) {
 
 			Line(
 				Out,
+
 				&format!(
 					"\t\t\telse if (Raw === null) FailBoundary({Path_Expr}, \"null is not allowed\", \"NullNotAllowed\");"
 				),
@@ -413,6 +446,7 @@ fn Render_Ts_Struct(Out:&mut String, Type:&Type_Def) {
 }
 
 fn Render_Ts_Tuple(Out:&mut String, Type:&Type_Def) {
+
 	let Slots = Type
 		.Items
 		.iter()
@@ -424,6 +458,7 @@ fn Render_Ts_Tuple(Out:&mut String, Type:&Type_Def) {
 
 	Line(
 		Out,
+
 		&format!("export const {}Codec: Codec<{}> = {{", Type.Name, Type.Name),
 	);
 
@@ -431,15 +466,20 @@ fn Render_Ts_Tuple(Out:&mut String, Type:&Type_Def) {
 
 	Line(
 		Out,
+
 		&format!("\t\tconst Items = ExpectArray(Value, \"{}\");", Type.Name),
 	);
 
 	Line(
 		Out,
+
 		&format!(
 			"\t\tif (Items.length !== {}) FailBoundary(\"{}\", `expected {} slots, received ${{Items.length}}`);",
+
 			Type.Items.len(),
+
 			Type.Name,
+
 			Type.Items.len()
 		),
 	);
@@ -463,15 +503,20 @@ fn Render_Ts_Tuple(Out:&mut String, Type:&Type_Def) {
 
 	Line(
 		Out,
+
 		&format!("\t\tconst Items = ExpectArray(Wire, \"{}\");", Type.Name),
 	);
 
 	Line(
 		Out,
+
 		&format!(
 			"\t\tif (Items.length !== {}) FailBoundary(\"{}\", `expected {} slots, received ${{Items.length}}`);",
+
 			Type.Items.len(),
+
 			Type.Name,
+
 			Type.Items.len()
 		),
 	);
@@ -495,6 +540,7 @@ fn Render_Ts_Tuple(Out:&mut String, Type:&Type_Def) {
 }
 
 fn Rust_Type(Type:&Type_Expr) -> String {
+
 	match Type {
 		Type_Expr::Primitive(Name) => {
 			match Name.as_str() {
@@ -515,6 +561,7 @@ fn Rust_Type(Type:&Type_Expr) -> String {
 }
 
 fn Snake(Name:&str) -> String {
+
 	let Chars:Vec<char> = Name.chars().collect();
 
 	let mut Out = String::new();
@@ -535,6 +582,7 @@ fn Snake(Name:&str) -> String {
 }
 
 fn Upper_Snake(Name:&str) -> String {
+
 	let Chars:Vec<char> = Name.chars().collect();
 
 	let mut Out = String::new();
@@ -556,6 +604,7 @@ fn Upper_Snake(Name:&str) -> String {
 
 /// serde's `rename_all = "camelCase"` applied to a snake_case Rust field.
 fn Serde_Camel(Field:&str) -> String {
+
 	let mut Out = String::new();
 
 	let mut Upper = false;
@@ -580,10 +629,12 @@ fn Serde_Camel(Field:&str) -> String {
 /// Rust field identifier for a snake_case wire name; keywords use raw
 /// identifiers.
 fn Rust_Field_Identifier(Name:&str) -> String {
+
 	let Snake = Snake(Name);
 
 	let Keyword = matches!(
 		Snake.as_str(),
+
 		"abstract"
 			| "as"
 			| "async"
@@ -636,6 +687,7 @@ fn Rust_Field_Identifier(Name:&str) -> String {
 }
 
 fn Render_Rust_Struct(Out:&mut String, Type:&Type_Def) {
+
 	Line(Out, &format!("pub struct {} {{", Type.Name));
 
 	for Field in &Type.Fields {
@@ -681,8 +733,10 @@ fn Render_Rust_Struct(Out:&mut String, Type:&Type_Def) {
 
 		Line(
 			Out,
+
 			&format!(
 				"\tpub {}: {Rust_Field},",
+
 				Rust_Field_Identifier(&Field.Name)
 			),
 		);
@@ -692,6 +746,7 @@ fn Render_Rust_Struct(Out:&mut String, Type:&Type_Def) {
 }
 
 fn Render_Rust_Tuple(Out:&mut String, Type:&Type_Def) {
+
 	Line(Out, &format!("pub struct {}(", Type.Name));
 
 	for Item in &Type.Items {
@@ -701,9 +756,12 @@ fn Render_Rust_Tuple(Out:&mut String, Type:&Type_Def) {
 
 		Line(
 			Out,
+
 			&format!(
 				"\t/// Slot `{}` ({}).",
+
 				Item.Name,
+
 				Upper_Snake(&Item.Name)
 			),
 		);
@@ -797,12 +855,15 @@ mod Test {
 
 /// Render the Rust DTO module.
 pub fn Rust(Output:&Output) -> String {
+
 	let mut Out = String::new();
 
 	Line(
 		&mut Out,
+
 		&format!(
 			"//! # Generated::Contract::CrossLanguage: generated cross-language DTOs ({})",
+
 			Contract_Names(&Output.Types).join(", ")
 		),
 	);
@@ -815,40 +876,49 @@ pub fn Rust(Output:&Output) -> String {
 
 	Line(
 		&mut Out,
+
 		&format!(
 			"//! - Generated from `{}` (sha256 `{}`) by",
+
 			Facts::Schema_Source,
+
 			Output.Source_Digest
 		),
 	);
 
 	Line(
 		&mut Out,
+
 		"//!   `Maintain Contract CrossLanguage` (`Maintain.Contract.CrossLanguage`, `cross-language/1`);",
 	);
 
 	Line(
 		&mut Out,
+
 		"//!   `MUST NOT` be edited by hand. Regen: `cargo run -q -p Maintain -- Contract`.",
 	);
 
 	Line(
 		&mut Out,
+
 		"//! - Wire field names are camelCase; Rust fields are snake_case with serde `rename_all = \"camelCase\"`,",
 	);
 
 	Line(
 		&mut Out,
+
 		"//!   explicit `rename` when an acronym suffix does not round-trip (for example `parentSessionID`),",
 	);
 
 	Line(
 		&mut Out,
+
 		"//!   `skip_serializing_if = \"Option::is_none\"` for optional fields and `alias` for historical spellings.",
 	);
 
 	Line(
 		&mut Out,
+
 		"//! - Optional nullable fields normalize `null` to absent on both sides; non-optional nullable fields",
 	);
 
@@ -862,16 +932,19 @@ pub fn Rust(Output:&Output) -> String {
 
 	Line(
 		&mut Out,
+
 		"//! - `json` slots are opaque `serde_json::Value`; the shared URI codec owns their inner shape.",
 	);
 
 	Line(
 		&mut Out,
+
 		"//! - Wired as `Common::Generated::Contract::CrossLanguage`; Mountain/Vine producers construct",
 	);
 
 	Line(
 		&mut Out,
+
 		"//!   these structs directly, so any field rename is checked by the Rust compiler.",
 	);
 
@@ -888,6 +961,7 @@ pub fn Rust(Output:&Output) -> String {
 
 		Line(
 			&mut Out,
+
 			"#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]",
 		);
 
@@ -915,11 +989,13 @@ pub fn Rust(Output:&Output) -> String {
 
 /// Number of check rows at one level.
 fn Count(Output:&Output, Level:&str) -> usize {
+
 	Output.Checks.iter().filter(|Each| Each.Level == Level).count()
 }
 
 /// Computed structural invariants of the derivation.
 pub fn Invariants(Output:&Output) -> Vec<Hosted::Certificate::Invariant> {
+
 	use Hosted::Certificate::Invariant;
 
 	let Errors = Count(Output, "error");
@@ -930,9 +1006,12 @@ pub fn Invariants(Output:&Output) -> Vec<Hosted::Certificate::Invariant> {
 
 	let Types_Ok = Output.Schema == Output_Schema
 		&& !Output.Types.is_empty()
+
 		&& Output.Types.iter().all(|Each| {
 			!Each.Name.is_empty()
+
 				&& !Each.Contract.is_empty()
+
 				&& (Each.Kind == "struct" || Each.Kind == "tuple")
 		});
 
@@ -944,6 +1023,7 @@ pub fn Invariants(Output:&Output) -> Vec<Hosted::Certificate::Invariant> {
 
 			Detail:Output.Schema.clone(),
 		},
+
 		Invariant {
 			ID:String::from("Types"),
 
@@ -951,10 +1031,13 @@ pub fn Invariants(Output:&Output) -> Vec<Hosted::Certificate::Invariant> {
 
 			Detail:format!(
 				"types={} contracts={}",
+
 				Output.Types.len(),
+
 				Contracts.len()
 			),
 		},
+
 		Invariant {
 			ID:String::from("Checks"),
 
@@ -962,6 +1045,7 @@ pub fn Invariants(Output:&Output) -> Vec<Hosted::Certificate::Invariant> {
 
 			Detail:format!(
 				"pass={Pass} errors={Errors} warnings={}",
+
 				Count(Output, "warning")
 			),
 		},

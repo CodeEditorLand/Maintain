@@ -41,57 +41,109 @@
 /// family prefixes.
 pub const BUILD_KEYS:&[&str] = &[
 	"Product",
+
 	"Pack",
+
 	"Profile",
+
 	"Bundle",
+
 	"Compiler",
+
 	"Variant",
+
 	"Lean",
+
 	"NODE_ENV",
+
 	"Trace",
+
 	"Pipe",
+
 	"Capture",
+
 	"Emit",
+
 	"Increment",
+
 	"Clean",
+
 	"Electron",
+
 	"TauriDev",
+
 	"LandBundleMode",
+
 	"LandRoute",
+
 	"LandTree",
+
 	"LandPreset",
+
 	"LandTrustAllPermissions",
+
 	"LandServerPort",
+
 	"LandServerDataDir",
+
 	"LandRemoteURL",
+
 	"LandDevURL",
+
 	"LandTestMode",
+
 	"LandTestRoots",
+
 	"LandTestHarness",
+
 	"RestPayloadDir",
+
 	"LAND_REVISION",
+
 	"LAND_STORE",
+
 	"LAND_STORE_LEGACY",
+
 	"LAND_REST_BUNDLE_REQUEST",
+
 	"LAND_REACTOR_BUILD",
+
 	"LAND_QUERY_MODE",
+
 	"LAND_VINE_STREAMING",
+
 	"LAND_MIST_WS_TIMEOUT_MS",
+
 	"TAURI_ENV_DEBUG",
+
 	"ConsoleTelemetry",
+
 	"MistDNS",
+
 	"Spawn",
+
 	"WatchIgnore",
+
 	"Require",
+
 	"Pick",
+
 	"Render",
+
 	"Smoke",
+
 	"Disable",
+
 	"DisableUIFixes",
+
 	"__DEV__",
+
 	"__TRACK_DISPOSABLES__",
+
 	"__INCREMENT__",
+
 	"LAND_BUILD_TRACE",
+
 	"LAND_BUILD_IDENTITY",
 ];
 
@@ -99,6 +151,7 @@ pub const BUILD_KEYS:&[&str] = &[
 /// separators, the literal env `Key`, the exact expected `Count` in that file,
 /// and why the read must stay runtime.
 pub struct Row {
+
 	pub Path:&'static str,
 
 	pub Key:&'static str,
@@ -114,6 +167,7 @@ pub struct Row {
 /// tightening this table.
 pub const ALLOW:&[Row] = &[
 	Row {
+
 		Path:"Element/Maintain/Configuration/Source/Build/Contract/Fact/Legacy.rs",
 
 		Key:"LAND_STORE_LEGACY",
@@ -122,7 +176,9 @@ pub const ALLOW:&[Row] = &[
 
 		Reason:"Maintain build-time legacy-store toggle; the build driver supplies the resolved env per invocation.",
 	},
+
 	Row {
+
 		Path:"Element/Maintain/Configuration/Source/Build/Transaction/Bundle/Cache/Run.rs",
 
 		Key:"LAND_REACTOR_BUILD",
@@ -131,7 +187,9 @@ pub const ALLOW:&[Row] = &[
 
 		Reason:"Build-lane toggle read while Maintain runs a build; not a shipped-binary decision.",
 	},
+
 	Row {
+
 		Path:"Element/Maintain/Configuration/Source/Build/Transaction/Frontend/Run.rs",
 
 		Key:"LAND_REACTOR_BUILD",
@@ -140,7 +198,9 @@ pub const ALLOW:&[Row] = &[
 
 		Reason:"Build-lane toggle read while Maintain runs a build; not a shipped-binary decision.",
 	},
+
 	Row {
+
 		Path:"Element/Maintain/Configuration/Source/Build/Transaction/Mountain/Pipeline/Run.rs",
 
 		Key:"LAND_REACTOR_BUILD",
@@ -149,7 +209,9 @@ pub const ALLOW:&[Row] = &[
 
 		Reason:"Build-script pipeline toggle for the current build invocation.",
 	},
+
 	Row {
+
 		Path:"Element/Maintain/Configuration/Source/Build/Transaction/Mountain/Registry/SettleRegistries/Reactor.rs",
 
 		Key:"LAND_REACTOR_BUILD",
@@ -158,7 +220,9 @@ pub const ALLOW:&[Row] = &[
 
 		Reason:"Build-script registry settle toggle for the current build invocation.",
 	},
+
 	Row {
+
 		Path:"Element/Maintain/Configuration/Source/Knowledge/Pages/Fn.rs",
 
 		Key:"Increment",
@@ -167,7 +231,9 @@ pub const ALLOW:&[Row] = &[
 
 		Reason:"Maintain CLI reads the caller's Increment override per invocation (Rest Watch passes its tree digest).",
 	},
+
 	Row {
+
 		Path:"Element/Maintain/Configuration/Source/Knowledge/Pages/Fn.rs",
 
 		Key:"ProductFlavor",
@@ -176,7 +242,9 @@ pub const ALLOW:&[Row] = &[
 
 		Reason:"Maintain CLI receives the resolved ProductFlavor from the build driver per invocation; one Maintain binary serves every variant.",
 	},
+
 	Row {
+
 		Path:"Element/Maintain/Configuration/Source/Script/Build/Clean.rs",
 
 		Key:"Clean",
@@ -185,7 +253,9 @@ pub const ALLOW:&[Row] = &[
 
 		Reason:"Maintain build-script runtime flag for the current build invocation.",
 	},
+
 	Row {
+
 		Path:"Element/Maintain/Configuration/Source/Script/Build/Marker.rs",
 
 		Key:"Electron",
@@ -194,7 +264,9 @@ pub const ALLOW:&[Row] = &[
 
 		Reason:"Maintain build-script runtime flag for the current build invocation.",
 	},
+
 	Row {
+
 		Path:"Element/Mist/Configuration/Source/Function/Enabled.rs",
 
 		Key:"MistDNS",
@@ -203,7 +275,9 @@ pub const ALLOW:&[Row] = &[
 
 		Reason:"Mist library runtime override first, compile-time option_env! fallback second; Mountain bridges the baked value into the runtime env before starting DNS.",
 	},
+
 	Row {
+
 		Path:"Element/Mist/Configuration/Source/WebSocket/Timeout.rs",
 
 		Key:"LAND_MIST_WS_TIMEOUT_MS",
@@ -212,7 +286,9 @@ pub const ALLOW:&[Row] = &[
 
 		Reason:"Documented per-call runtime override for the WebSocket request deadline.",
 	},
+
 	Row {
+
 		Path:"Element/Mountain/Configuration/Source/Binary/Build/Builder/WindowBuild/Trust_All_Permissions.rs",
 
 		Key:"LandTrustAllPermissions",
@@ -221,7 +297,9 @@ pub const ALLOW:&[Row] = &[
 
 		Reason:"Runtime dev/test switch for window permission grants; not a build-profile fact.",
 	},
+
 	Row {
+
 		Path:"Element/Mountain/Configuration/Source/Binary/Host/DebugREPL/Forms/Gates.rs",
 
 		Key:"LandRoute",
@@ -230,7 +308,9 @@ pub const ALLOW:&[Row] = &[
 
 		Reason:"DebugREPL runtime gate override; diagnostics only.",
 	},
+
 	Row {
+
 		Path:"Element/Mountain/Configuration/Source/Binary/Main/Entry/Parse/Run.rs",
 
 		Key:"Bundle",
@@ -239,7 +319,9 @@ pub const ALLOW:&[Row] = &[
 
 		Reason:"Diagnostic [LandFix:Profile] startup banner deliberately reads the launcher's runtime env; baking it fingerprinted Mountain for a log line.",
 	},
+
 	Row {
+
 		Path:"Element/Mountain/Configuration/Source/Binary/Main/Entry/Parse/Run.rs",
 
 		Key:"Compiler",
@@ -248,7 +330,9 @@ pub const ALLOW:&[Row] = &[
 
 		Reason:"Diagnostic [LandFix:Profile] startup banner deliberately reads the launcher's runtime env; baking it fingerprinted Mountain for a log line.",
 	},
+
 	Row {
+
 		Path:"Element/Mountain/Configuration/Source/Binary/Main/Entry/Parse/Run.rs",
 
 		Key:"Pack",
@@ -257,7 +341,9 @@ pub const ALLOW:&[Row] = &[
 
 		Reason:"Diagnostic [LandFix:Profile] startup banner deliberately reads the launcher's runtime env; baking it split artifact reuse between Pack variants.",
 	},
+
 	Row {
+
 		Path:"Element/Mountain/Configuration/Source/Binary/Main/Entry/Parse/Run.rs",
 
 		Key:"Profile",
@@ -266,7 +352,9 @@ pub const ALLOW:&[Row] = &[
 
 		Reason:"Diagnostic [LandFix:Profile] startup banner deliberately reads the launcher's runtime env; baking it fingerprinted Mountain for a log line.",
 	},
+
 	Row {
+
 		Path:"Element/Mountain/Configuration/Source/Binary/Main/Entry/Setup.rs",
 
 		Key:"MistDNS",
@@ -275,7 +363,9 @@ pub const ALLOW:&[Row] = &[
 
 		Reason:"Presence check that exposes the baked MistDNS value to the Mist library's runtime override; not a decision read.",
 	},
+
 	Row {
+
 		Path:"Element/Mountain/Configuration/Source/Binary/Service/AirStart/Start.rs",
 
 		Key:"Spawn",
@@ -284,7 +374,9 @@ pub const ALLOW:&[Row] = &[
 
 		Reason:"Runtime test switch (Spawn=0|false disables sidecar spawn).",
 	},
+
 	Row {
+
 		Path:"Element/Mountain/Configuration/Source/Environment/Workspace/FileWatcherIgnore/IgnoreSegments.rs",
 
 		Key:"WatchIgnore",
@@ -293,7 +385,9 @@ pub const ALLOW:&[Row] = &[
 
 		Reason:"Runtime file-watcher ignore configuration.",
 	},
+
 	Row {
+
 		Path:"Element/Mountain/Configuration/Source/ProcessManagement/CocoonManagement/Lifecycle/InitializeCocoon.rs",
 
 		Key:"Spawn",
@@ -302,7 +396,9 @@ pub const ALLOW:&[Row] = &[
 
 		Reason:"Runtime test switch (Spawn=0 returns the empty-state envelope).",
 	},
+
 	Row {
+
 		Path:"Element/Mountain/Configuration/Source/ProcessManagement/NodeResolver/Probe/TryOverride.rs",
 
 		Key:"Pick",
@@ -311,7 +407,9 @@ pub const ALLOW:&[Row] = &[
 
 		Reason:"Runtime Node executable override path.",
 	},
+
 	Row {
+
 		Path:"Element/Mountain/Configuration/Source/ProcessManagement/NodeResolver/Support/CheckMinMajor.rs",
 
 		Key:"Require",
@@ -320,7 +418,9 @@ pub const ALLOW:&[Row] = &[
 
 		Reason:"Runtime minimum Node major requirement.",
 	},
+
 	Row {
+
 		Path:"Element/Mountain/Configuration/Source/ProcessManagement/ServerManagement/Endpoint/DataDir.rs",
 
 		Key:"LandServerDataDir",
@@ -329,7 +429,9 @@ pub const ALLOW:&[Row] = &[
 
 		Reason:"Documented runtime deployment override for the server data directory.",
 	},
+
 	Row {
+
 		Path:"Element/Mountain/Configuration/Source/ProcessManagement/ServerManagement/Endpoint/Port.rs",
 
 		Key:"LandServerPort",
@@ -338,7 +440,9 @@ pub const ALLOW:&[Row] = &[
 
 		Reason:"Documented runtime deployment override for the server port.",
 	},
+
 	Row {
+
 		Path:"Element/Mountain/Configuration/Source/Route/URL/Dev_URL.rs",
 
 		Key:"LandDevURL",
@@ -347,7 +451,9 @@ pub const ALLOW:&[Row] = &[
 
 		Reason:"Runtime dev-server URL override.",
 	},
+
 	Row {
+
 		Path:"Element/Mountain/Configuration/Source/Route/URL/Remote_URL.rs",
 
 		Key:"LandRemoteURL",
@@ -356,7 +462,9 @@ pub const ALLOW:&[Row] = &[
 
 		Reason:"Runtime remote server URL override.",
 	},
+
 	Row {
+
 		Path:"Element/Rest/Configuration/Build/Cache.rs",
 
 		Key:"LAND_REACTOR_BUILD",
@@ -365,7 +473,9 @@ pub const ALLOW:&[Row] = &[
 
 		Reason:"Rest build-time cache-lane toggle; Rest is invoked as the build tool.",
 	},
+
 	Row {
+
 		Path:"Element/Rest/Configuration/Source/CLI/Run/Build/Watch/Fn.rs",
 
 		Key:"Variant",
@@ -374,7 +484,9 @@ pub const ALLOW:&[Row] = &[
 
 		Reason:"Rest CLI build-watch flag supplied per invocation.",
 	},
+
 	Row {
+
 		Path:"Element/Rest/Configuration/Source/CLI/Run/Build/Watch/Pipeline/Owner/Classify.rs",
 
 		Key:"TauriDev",
@@ -383,7 +495,9 @@ pub const ALLOW:&[Row] = &[
 
 		Reason:"Rest CLI build flag supplied per invocation.",
 	},
+
 	Row {
+
 		Path:"Element/Rest/Configuration/Source/CLI/Run/Build/WorkbenchBundle/Fn.rs",
 
 		Key:"LAND_REST_BUNDLE_REQUEST",
@@ -392,7 +506,9 @@ pub const ALLOW:&[Row] = &[
 
 		Reason:"Rest CLI bundle-request flag supplied per invocation.",
 	},
+
 	Row {
+
 		Path:"Element/Rest/Configuration/Source/CLI/Run/Inspect/Model.rs",
 
 		Key:"LAND_REVISION",
@@ -401,7 +517,9 @@ pub const ALLOW:&[Row] = &[
 
 		Reason:"Rest CLI revision override supplied per invocation.",
 	},
+
 	Row {
+
 		Path:"Element/Rest/Configuration/Source/CLI/Run/Service/Server/Model.rs",
 
 		Key:"LAND_REVISION",
@@ -410,7 +528,9 @@ pub const ALLOW:&[Row] = &[
 
 		Reason:"Rest CLI revision override supplied per invocation.",
 	},
+
 	Row {
+
 		Path:"Element/Rest/Configuration/Source/CLI/Run/Service/Server/Publish.rs",
 
 		Key:"Product",
@@ -419,7 +539,9 @@ pub const ALLOW:&[Row] = &[
 
 		Reason:"Rest CLI product mode supplied per invocation.",
 	},
+
 	Row {
+
 		Path:"Element/Rest/Configuration/Source/CLI/Run/Service/Store.rs",
 
 		Key:"LAND_STORE",
@@ -428,7 +550,9 @@ pub const ALLOW:&[Row] = &[
 
 		Reason:"Rest CLI store path supplied per invocation.",
 	},
+
 	Row {
+
 		Path:"Element/Rest/Configuration/Source/Define/Variant.rs",
 
 		Key:"ProductFlavor",
@@ -437,7 +561,9 @@ pub const ALLOW:&[Row] = &[
 
 		Reason:"Rest build CLI resolves the variant per invocation; one Rest binary serves every variant and tests mutate ProductFlavor.",
 	},
+
 	Row {
+
 		Path:"Element/Rest/Configuration/Source/Model/Fact/Legacy.rs",
 
 		Key:"LAND_STORE_LEGACY",
@@ -446,7 +572,9 @@ pub const ALLOW:&[Row] = &[
 
 		Reason:"Rest CLI legacy-store switch supplied per invocation.",
 	},
+
 	Row {
+
 		Path:"Element/Rest/Configuration/Source/Rewrite/Shapes/Payload/Live/Live_Dir.rs",
 
 		Key:"RestPayloadDir",
@@ -455,7 +583,9 @@ pub const ALLOW:&[Row] = &[
 
 		Reason:"Documented live-payload override read per call; tests mutate RestPayloadDir.",
 	},
+
 	Row {
+
 		Path:"Element/Rest/Configuration/Source/Server/Gate/Product.rs",
 
 		Key:"Product",
@@ -464,7 +594,9 @@ pub const ALLOW:&[Row] = &[
 
 		Reason:"Rest server product mode supplied per invocation.",
 	},
+
 	Row {
+
 		Path:"Element/Rest/Configuration/Source/Server/Product/Fn.rs",
 
 		Key:"LandBundleMode",
@@ -473,7 +605,9 @@ pub const ALLOW:&[Row] = &[
 
 		Reason:"Rest server bundle mode supplied per invocation.",
 	},
+
 	Row {
+
 		Path:"Element/Rest/Configuration/Source/Server/Run/Fn.rs",
 
 		Key:"Lean",
@@ -482,7 +616,9 @@ pub const ALLOW:&[Row] = &[
 
 		Reason:"Rest server build flag supplied per invocation.",
 	},
+
 	Row {
+
 		Path:"Element/Rest/Configuration/Source/Server/Run/Fn.rs",
 
 		Key:"ProductFlavor",
@@ -491,7 +627,9 @@ pub const ALLOW:&[Row] = &[
 
 		Reason:"Rest server build CLI resolves the variant per invocation (producer lock digest).",
 	},
+
 	Row {
+
 		Path:"Element/SideCar/Configuration/Source/CLI/Serve/Run/Support/Directory/Tree.rs",
 
 		Key:"LandTree",
@@ -500,7 +638,9 @@ pub const ALLOW:&[Row] = &[
 
 		Reason:"SideCar CLI runtime tree path.",
 	},
+
 	Row {
+
 		Path:"Element/Vine/Configuration/Source/Client/Dispatch/StreamingEnabled.rs",
 
 		Key:"LAND_VINE_STREAMING",
@@ -509,7 +649,9 @@ pub const ALLOW:&[Row] = &[
 
 		Reason:"Process-stable once-per-process runtime feature override (cached in OnceLock); the multiplexer opens at connect time.",
 	},
+
 	Row {
+
 		Path:"Substrate/Compositional/Source/Environment/Root/Is_Production.rs",
 
 		Key:"NODE_ENV",
@@ -518,7 +660,9 @@ pub const ALLOW:&[Row] = &[
 
 		Reason:"Build-script helper reading the calling crate's build environment.",
 	},
+
 	Row {
+
 		Path:"Substrate/Compositional/Source/Environment/Root/Is_Production.rs",
 
 		Key:"Profile",
@@ -527,7 +671,9 @@ pub const ALLOW:&[Row] = &[
 
 		Reason:"Build-script helper reading the calling crate's build environment.",
 	},
+
 	Row {
+
 		Path:"Substrate/Console/Source/DevLog/Filter/EnabledTags.rs",
 
 		Key:"Trace",
@@ -536,7 +682,9 @@ pub const ALLOW:&[Row] = &[
 
 		Reason:"Runtime debug log tag filter.",
 	},
+
 	Row {
+
 		Path:"Substrate/Console/Source/Telemetry/Control/Config/Resolve_Endpoint.rs",
 
 		Key:"Pipe",
@@ -545,7 +693,9 @@ pub const ALLOW:&[Row] = &[
 
 		Reason:"Runtime OTLP endpoint configuration.",
 	},
+
 	Row {
+
 		Path:"Substrate/Console/Source/Telemetry/Control/Switch/Enabled.rs",
 
 		Key:"ConsoleTelemetry",
@@ -554,7 +704,9 @@ pub const ALLOW:&[Row] = &[
 
 		Reason:"Latched once into the telemetry switch; runtime telemetry toggle.",
 	},
+
 	Row {
+
 		Path:"Substrate/Eliminate/Source/Stage/Emit/Cache.rs",
 
 		Key:"LAND_REACTOR_BUILD",
@@ -567,15 +719,25 @@ pub const ALLOW:&[Row] = &[
 
 const SKIP_DIRS:&[&str] = &[
 	"Target",
+
 	"node_modules",
+
 	".git",
+
 	"Generated",
+
 	"Test",
+
 	"Tests",
+
 	"Dependency",
+
 	"Harness",
+
 	"Intake",
+
 	".turbo",
+
 	".cargo",
 ];
 
@@ -584,14 +746,18 @@ const SKIP_FILES:&[&str] = &["build.rs", "Build.rs", "Tests.rs", "Test.rs"];
 /// Whether `Key` is a build/profile key whose runtime read must be baked or
 /// allowlisted.
 pub fn Is_Build_Key(Key:&str) -> bool {
+
 	BUILD_KEYS.contains(&Key)
+
 		|| Key.starts_with("Tier")
+
 		|| Key.starts_with("Product")
 }
 
 /// Run the ratchet against the Land tree found from the current working
 /// directory.
 pub fn Fn() -> Result<(), String> {
+
 	let Root =
 		crate::Runtime::Root::Fn::Fn().map_err(|Each| Each.to_string())?;
 
@@ -606,6 +772,7 @@ pub fn Fn() -> Result<(), String> {
 				 runtime reads through LandFixTier::Resolve or a compile-time \
 				 const, or add/remove a justified ALLOW row:\n{}",
 				Findings.len(),
+
 				Findings.join("\n")
 			))
 		},
@@ -615,6 +782,7 @@ pub fn Fn() -> Result<(), String> {
 /// Pure scanner: returns the sorted findings for `Root` (empty means the tree
 /// matches `ALLOW` exactly).
 pub fn Check(Root:&std::path::Path) -> Vec<String> {
+
 	let mut Actual:std::collections::BTreeMap<(String, String), Vec<usize>> =
 		std::collections::BTreeMap::new();
 
@@ -630,19 +798,24 @@ pub fn Check(Root:&std::path::Path) -> Vec<String> {
 
 	let mut Allowed:std::collections::BTreeMap<
 		(String, String),
+
 		(&'static str, usize),
+
 	> = std::collections::BTreeMap::new();
 
 	for Each in ALLOW {
 		if Allowed
 			.insert(
 				(Each.Path.to_string(), Each.Key.to_string()),
+
 				(Each.Reason, Each.Count),
 			)
 			.is_some()
+
 		{
 			Findings.push(format!(
 				"duplicate ALLOW row {} {}",
+
 				Each.Path, Each.Key
 			));
 		}
@@ -700,6 +873,7 @@ fn Visit(
 
 	Out:&mut std::collections::BTreeMap<(String, String), Vec<usize>>,
 ) {
+
 	let Ok(Entries) = std::fs::read_dir(At) else {
 		return;
 	};
@@ -735,6 +909,7 @@ fn Visit(
 		// Build-script helpers (not the runtime) and this scanner's own
 		// literal table are not runtime reads.
 		if Relative.contains("Mountain/Configuration/Build/")
+
 			|| Relative
 				== "Element/Maintain/Configuration/Source/Gate/Check/Surface/\
 				    Build_Env_Read_Check.rs"
@@ -757,6 +932,7 @@ fn Scan(
 
 	Out:&mut std::collections::BTreeMap<(String, String), Vec<usize>>,
 ) {
+
 	let Bytes = Text.as_bytes();
 
 	let Needle = b"env::var";
@@ -832,6 +1008,7 @@ fn Scan(
 
 /// First occurrence of `Needle` in `Haystack`.
 fn Find(Haystack:&[u8], Needle:&[u8]) -> Option<usize> {
+
 	Haystack.windows(Needle.len()).position(|Each| Each == Needle)
 }
 
@@ -846,12 +1023,19 @@ mod Test {
 	fn build_keys_are_classified() {
 		for Key in [
 			"ProductFlavor",
+
 			"TierWebSocket",
+
 			"TierCommandEventBroadcast",
+
 			"TierIPC",
+
 			"LandBundleMode",
+
 			"MistDNS",
+
 			"NODE_ENV",
+
 			"Product",
 		] {
 			assert!(Is_Build_Key(Key), "{Key} must be a build/profile key");
@@ -859,12 +1043,19 @@ mod Test {
 
 		for Key in [
 			"HOME",
+
 			"PATH",
+
 			"APPDATA",
+
 			"RUST_LOG",
+
 			"LAND_RUNTIME_WORKERS",
+
 			"LAND_ASSET_CACHE_MAX_BYTES",
+
 			"LAND_WINDOWS_CERTIFICATE_PASSWORD",
+
 			"MountainWebSocketSecret",
 		] {
 			assert!(!Is_Build_Key(Key), "{Key} is runtime configuration");
@@ -880,15 +1071,21 @@ mod Test {
 		for Row in ALLOW {
 			assert!(
 				Seen.insert((Row.Path, Row.Key)),
+
 				"duplicate ALLOW row {} {}",
+
 				Row.Path,
+
 				Row.Key
 			);
 
 			assert!(
 				Row.Count > 0 && !Row.Reason.trim().is_empty(),
+
 				"ALLOW row {} {} needs a count and a reason",
+
 				Row.Path,
+
 				Row.Key
 			);
 		}
@@ -905,7 +1102,9 @@ mod Test {
 
 		assert!(
 			Findings.is_empty(),
+
 			"build/profile env read ratchet findings:\n{}",
+
 			Findings.join("\n")
 		);
 	}
@@ -923,27 +1122,39 @@ mod Test {
 		for (Relative, Needle) in [
 			(
 				"IPC/WindServiceHandlers/Shared/Product/ProductRouter/Frozen_Identity.rs",
+
 				"LandFixTier::Resolve(\"ProductFlavor\")",
 			),
+
 			(
 				"ProcessManagement/InitializationData/Sandbox/ConstructSandboxConfiguration.rs",
+
 				"LandFixTier::Resolve(\"ProductFlavor\")",
 			),
+
 			(
 				"IPC/WindServiceHandlers/DispatchMatch/Invoke/MountainIPCInvoke.rs",
+
 				"LandFixTier::Resolve(\"TierIPC\")",
 			),
+
 			(
 				"Binary/Main/Entry/Setup.rs",
+
 				"LandFixTier::Resolve(\"TierWebSocket\")",
 			),
+
 			("Binary/Main/Entry/Setup.rs", "LandFixTier::Resolve(\"MistDNS\")"),
+
 			(
 				"ProcessManagement/CocoonManagement/Launch/BuildCocoonEnvironment.rs",
+
 				"LandFixTier::Resolve(\"TierWebSocket\")",
 			),
+
 			(
 				"Track/Effect/CreateEffectForRequest/Commands/CreateEffect.rs",
+
 				"LandFixTier::Resolve(",
 			),
 		] {

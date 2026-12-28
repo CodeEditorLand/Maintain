@@ -37,6 +37,7 @@
 /// when a projection write fails, and `Enum::Refused` when extraction,
 /// identity or serialisation fails.
 pub fn Fn(LandRoot:&Path, DryRun:bool) -> Type<bool> {
+
 	let File = LandRoot.join(super::Constants::Source::Const);
 
 	let Text = std::fs::read_to_string(&File).map_err(Enum::IO)?;
@@ -88,7 +89,9 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> Type<bool> {
 		Some(First) => {
 			crate::Codegen::Output::Eliminated::Fn::Fn(
 				First,
+
 				&Rendered,
+
 				super::Constants::Producer::Const,
 			)?
 		},
@@ -117,9 +120,13 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> Type<bool> {
 				Ok::<bool, Enum>(
 					Any || crate::Codegen::Engine::Emit::Write::Fn(
 						Each,
+
 						&Rendered,
+
 						super::Constants::Producer::Const,
+
 						true,
+
 						None,
 					)?
 					.Changed,
@@ -136,9 +143,13 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> Type<bool> {
 				"contract\tDryRun\t{}\t{}\t{} bytes\t{} projection \
 				 bytes\tchanged={}",
 				Record.Identity,
+
 				Key,
+
 				Bytes.len(),
+
 				Projection.len(),
+
 				Changed
 			);
 
@@ -163,12 +174,17 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> Type<bool> {
 			Database::Type::Fn(&Plan)?.Publish(&[
 				(
 					Table::Foundation::Identity::Metadata::Const,
+
 					Table::Foundation::Identity::MetadataKey::Const,
+
 					MetadataBytes.as_slice(),
 				),
+
 				(
 					Table::Structure::Record::Operation::Const,
+
 					Key.as_str(),
+
 					Bytes.as_slice(),
 				),
 			])?;
@@ -176,18 +192,26 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> Type<bool> {
 			for Each in &Places {
 				crate::Codegen::Engine::Emit::Write::Fn(
 					Each,
+
 					&Rendered,
+
 					super::Constants::Producer::Const,
+
 					false,
+
 					None,
 				)?;
 			}
 
 			println!(
 				"contract	{}	{}	{} bytes	{} projection bytes",
+
 				Record.Identity,
+
 				Key,
+
 				Bytes.len(),
+
 				Projection.len()
 			);
 
@@ -201,6 +225,7 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> Type<bool> {
 use std::path::Path;
 
 use Tabular::Storage::Table;
+
 use Identity::{Digest, Profile};
 
 use crate::{

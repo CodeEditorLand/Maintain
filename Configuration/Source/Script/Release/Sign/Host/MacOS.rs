@@ -13,6 +13,7 @@ pub(crate) fn Fn(
 
 	DryRun:bool,
 ) -> Type<()> {
+
 	let SignSettings = Binary
 		.and_then(|Each| Each.Sign.as_ref())
 		.and_then(|Each| Each.MacOS.as_ref());
@@ -20,6 +21,7 @@ pub(crate) fn Fn(
 	let Entitlements = match SignSettings
 		.and_then(|Each| Each.Entitlements.as_deref())
 		.filter(|Each| !Each.trim().is_empty())
+
 	{
 		Some(Configured) => {
 			let Path = Path::new(Configured);
@@ -44,8 +46,10 @@ pub(crate) fn Fn(
 
 	M!(Guard(
 		Entitlements.is_file(),
+
 		Enum::Refused(format!(
 			"Entitlements.plist not found at {}",
+
 			Entitlements.display()
 		))
 	));
@@ -58,7 +62,9 @@ pub(crate) fn Fn(
 		Err(Cause) => {
 			return Err(Enum::Refused(format!(
 				"{} failed to parse: {}",
+
 				Entitlements.display(),
+
 				Cause
 			)));
 		},
@@ -68,7 +74,9 @@ pub(crate) fn Fn(
 
 	let App = M!(Take_Some_Or(
 		crate::Script::Release::Sign::Locate::Find::Fn(&Bundle)?,
+
 		App,
+
 		{
 			println!("sign\tskipped\tno .app in {}", Bundle.display());
 
@@ -110,10 +118,15 @@ pub(crate) fn Fn(
 
 	crate::Script::Release::Sign::Verify::Sign::Fn(
 		LandRoot,
+
 		&Entitlements,
+
 		&App,
+
 		Identity,
+
 		HardenedRuntime,
+
 		DryRun,
 	)?;
 
@@ -130,11 +143,17 @@ pub(crate) fn Fn(
 	if std::env::var("CopyToDesktop").is_ok() {
 		crate::Script::Release::Sign::Host::Desktop::Fn(
 			LandRoot,
+
 			&Entitlements,
+
 			&App,
+
 			&AppName,
+
 			Identity,
+
 			HardenedRuntime,
+
 			DryRun,
 		)?;
 	}

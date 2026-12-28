@@ -2,6 +2,7 @@
 
 /// What one hook produced: the step's digest, command, gate and receipt id.
 pub struct Struct {
+
 	/// The digest of what the hook produced.
 	pub Digest:String,
 
@@ -28,4 +29,5 @@ use crate::{
 	},
 	Runtime::Error::Enum,
 };
+
 use self::Struct as Outcome;

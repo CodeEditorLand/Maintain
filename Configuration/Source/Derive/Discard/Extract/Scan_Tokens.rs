@@ -17,6 +17,7 @@ pub(crate) fn Fn(
 
 	Found:&mut Vec<crate::Derive::Discard::Project::Record::Struct>,
 ) {
+
 	let List:Vec<proc_macro2::TokenTree> = Tokens.clone().into_iter().collect();
 
 	let mut Index = 0;
@@ -24,10 +25,12 @@ pub(crate) fn Fn(
 	while Index < List.len() {
 		match &List[Index] {
 			proc_macro2::TokenTree::Ident(Value)
+
 				if Value.to_string() == "Ack" =>
 			{
 				if let Some(proc_macro2::TokenTree::Group(Group)) =
 					List.get(Index + 1)
+
 				{
 					Scan_Ack(Group.stream(), File, Found);
 				}

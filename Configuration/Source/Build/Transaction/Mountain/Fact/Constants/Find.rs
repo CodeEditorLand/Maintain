@@ -8,6 +8,7 @@ pub(crate) fn Fn<'a>(
 
 	At:&Path,
 ) -> Result<&'a Rest::Fact::Upstream::Constants::Row::Struct, String> {
+
 	Parsed.iter().find(|Each| Each.Name == Symbol).ok_or_else(|| {
 		format!("{}: {Symbol} is not in the constants fact", At.display())
 	})
@@ -18,6 +19,7 @@ use std::path::{Path, PathBuf};
 use Compositional::Build::Build::Struct as Build;
 
 use self::Fn as Find;
+
 use crate::Build::Transaction::Mountain::{
 	Fact::Constants::{
 		EmitConstants::Fn as EmitConstants,

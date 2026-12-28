@@ -5,6 +5,7 @@ use bbtree::unsync::BBTreeMap;
 /// Every build dimension the generated manual covers.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Catalog {
+
 	pub Profiles:Vec<Profile>,
 
 	pub Flavors:Vec<Flavor>,
@@ -21,6 +22,7 @@ pub struct Catalog {
 /// One icon variant and the recipe it was rendered with.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct IconEntry {
+
 	pub Key:String,
 
 	pub Label:String,
@@ -35,6 +37,7 @@ pub struct IconEntry {
 /// The five preset dimensions that describe one route.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Dimensions {
+
 	pub Shell:String,
 
 	pub Workbench:String,
@@ -49,6 +52,7 @@ pub struct Dimensions {
 /// One named route preset and the profiles that select it.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Preset {
+
 	pub Name:String,
 
 	pub Dimensions:Dimensions,
@@ -59,6 +63,7 @@ pub struct Preset {
 /// One route profile and the conditions it selects.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Profile {
+
 	pub Name:String,
 
 	pub Preset:String,
@@ -89,6 +94,7 @@ pub struct Profile {
 /// One flavor overlay, or the no-overlay Default flavor.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Flavor {
+
 	pub Name:String,
 
 	pub Overlay:Option<String>,
@@ -109,6 +115,7 @@ pub struct Flavor {
 /// One shell variant and its default resolution.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Shell {
+
 	pub Name:String,
 
 	pub Slug:String,

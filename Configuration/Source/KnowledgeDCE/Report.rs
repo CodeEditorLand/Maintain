@@ -25,6 +25,7 @@ use super::{
 
 /// Build the machine-readable report.
 pub fn Fn(RunResult:&RunOutcome, Freshness:&Freshness, Check:bool) -> Value {
+
 	let Failed = RunResult.Invariants.iter().any(|Each| !Each.Ok);
 
 	let Passed = !Failed && Freshness.Fresh;
@@ -35,6 +36,7 @@ pub fn Fn(RunResult:&RunOutcome, Freshness:&Freshness, Check:bool) -> Value {
 		false => {
 			Object(vec![
 				("Certificate", Value::Bool(RunResult.Written.Certificate)),
+
 				("RouteDispatch", Value::Bool(RunResult.Written.RouteDispatch)),
 			])
 		},
@@ -43,27 +45,35 @@ pub fn Fn(RunResult:&RunOutcome, Freshness:&Freshness, Check:bool) -> Value {
 	let Artifacts = Object(vec![
 		(
 			"Plan",
+
 			Value::String(
 				"Target/Knowledge.redb#DerivedKnowledgeDCEPlan".to_string(),
 			),
 		),
+
 		(
 			"Certificate",
+
 			Value::String(format!("{ArtifactDirectory}/Certificate.json")),
 		),
+
 		(
 			"State",
+
 			Value::String(
 				"Target/Knowledge.redb#DerivedKnowledgeDCEState".to_string(),
 			),
 		),
+
 		("RouteDispatch", Value::String(RouteDispatchGenerated.to_string())),
 	]);
 
 	Object(vec![
 		("ok", Value::Bool(Passed)),
+
 		(
 			"mode",
+
 			Value::String(
 				match Check {
 					true => "check",
@@ -73,9 +83,12 @@ pub fn Fn(RunResult:&RunOutcome, Freshness:&Freshness, Check:bool) -> Value {
 				.to_string(),
 			),
 		),
+
 		("fresh", Value::Bool(Freshness.Fresh)),
+
 		(
 			"problems",
+
 			Value::Array(
 				Freshness
 					.Problems
@@ -84,20 +97,26 @@ pub fn Fn(RunResult:&RunOutcome, Freshness:&Freshness, Check:bool) -> Value {
 					.collect(),
 			),
 		),
+
 		(
 			"invariants",
+
 			Value::Array(
 				RunResult.Invariants.iter().map(|Each| Each.JSON()).collect(),
 			),
 		),
+
 		(
 			"stages",
+
 			Value::Array(
 				RunResult.Stages.iter().map(|Each| Each.JSON()).collect(),
 			),
 		),
+
 		(
 			"counts",
+
 			RunResult
 				.Certificate
 				.get("Metadata")
@@ -105,7 +124,9 @@ pub fn Fn(RunResult:&RunOutcome, Freshness:&Freshness, Check:bool) -> Value {
 				.cloned()
 				.unwrap_or(Value::Null),
 		),
+
 		("written", Written),
+
 		("artifacts", Artifacts),
 	])
 }

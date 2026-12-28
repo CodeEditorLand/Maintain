@@ -15,12 +15,15 @@
 
 /// Render a resolved environment for display.
 pub fn Fn(Environment:&HashMap<String, String>) -> String {
+
 	let mut Lines:Vec<String> = Environment
 		.iter()
 		.map(|(Key, Value)| {
 			format!(
 				"  {} = {}",
+
 				Key,
+
 				(match Value.is_empty() {
 					true => "(empty)".to_string(),
 

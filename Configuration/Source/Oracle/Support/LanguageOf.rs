@@ -11,6 +11,7 @@
 
 /// The source type a path's extension names, or a refusal.
 pub(crate) fn Fn(FilePath:&str) -> Result<SourceType, String> {
+
 	Syntactic::TypeScript::SourceType::Fn::Fn(Path::new(FilePath))
 		.ok_or_else(|| format!("{}: unsupported extension", FilePath))
 }

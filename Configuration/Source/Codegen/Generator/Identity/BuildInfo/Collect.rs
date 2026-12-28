@@ -12,6 +12,7 @@ pub fn Fn(
 
 	Identity:&super::super::Typed::Struct,
 ) -> Type<::Identity::BuildInfo::Struct> {
+
 	let Values = crate::Codegen::Product::Environment::Fn::Fn(LandRoot)?;
 
 	let Pick = |Key:&str| -> Option<String> {
@@ -79,6 +80,7 @@ pub fn From_Product(
 
 	Data:&serde_json::Value,
 ) -> Type<::Identity::BuildInfo::Struct> {
+
 	let Typed = super::super::Decode::Resolve::Fn(Data)?;
 
 	Fn(LandRoot, &Typed)

@@ -19,6 +19,7 @@
 /// Returns the first tsrs refusal, naming the generated output, or an error
 /// when the ledger names no TypeScript output at all.
 pub fn Fn(LandRoot:&Path) -> Result<(), String> {
+
 	let Ledger =
 		crate::Gate::Generation::Discover::Generation_Read::Fn(LandRoot)?;
 
@@ -41,8 +42,11 @@ pub fn Fn(LandRoot:&Path) -> Result<(), String> {
 			}
 
 			if Path.starts_with("Target/")
+
 				|| Path.contains("/Target/")
+
 				|| Path.contains('*')
+
 			{
 				continue;
 			}
@@ -59,7 +63,9 @@ pub fn Fn(LandRoot:&Path) -> Result<(), String> {
 
 					crate::TypeCheck::Gate(
 						&format!("Gate {}", Relative.display()),
+
 						&Text,
+
 						&File,
 					)?;
 

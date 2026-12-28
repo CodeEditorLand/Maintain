@@ -2,6 +2,7 @@
 
 #[test]
 fn Fn() {
+
 	let Scratch = Scratch::New("machine");
 
 	let At = Scratch.At("Out.txt");
@@ -23,11 +24,14 @@ fn Fn() {
 	assert!(
 		Emit::Apply::Fn(
 			&Each.Commit(false).expect("commit"),
+
 			false,
+
 			Some(&Store)
 		)
 		.expect("apply write")
 		.Changed,
+
 		"the first run writes the artifact"
 	);
 
@@ -50,12 +54,15 @@ fn Fn() {
 	assert!(
 		Emit::Apply::Fn(
 			&Again.Commit(false).expect("commit unchanged"),
+
 			false,
+
 			Some(&Store)
 		)
 		.expect("apply record")
 		.Receipt
 		.is_some(),
+
 		"an unchanged run records its receipt"
 	);
 
@@ -63,6 +70,7 @@ fn Fn() {
 }
 
 use LibraryMaintain::Codegen::Engine::Emit;
+
 use Store::{Build::Generation::Artifact, Workflow::Receipt};
 
 use crate::Support::{Echo::Struct as Echo, Scratch::Struct as Scratch};

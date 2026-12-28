@@ -16,12 +16,14 @@
 
 /// A parsed Rust source text with its line-start byte offsets.
 pub struct Struct<'a> {
+
 	pub Text:&'a str,
 
 	pub Lines:Vec<usize>,
 }
 
 impl<'a> Struct<'a> {
+
 	/// Index the line starts of `Text`.
 	pub fn New(Text:&'a str) -> Self {
 		let mut Lines = vec![0usize];

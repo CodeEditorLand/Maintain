@@ -14,6 +14,7 @@
 /// The workbench DI graph.
 #[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
 pub struct Struct {
+
 	pub Root:std::path::PathBuf,
 
 	pub VsRoot:std::path::PathBuf,
@@ -24,32 +25,44 @@ pub struct Struct {
 
 	pub ByModule: std::collections::BTreeMap<
 		String,
+
 		Vec<crate::ServiceGraph::Model::Service>,
+
 	>,
 
 	pub BySymbol: std::collections::BTreeMap<
 		String,
+
 		Vec<crate::ServiceGraph::Model::Service>,
+
 	>,
 
 	pub ImportsByModule: std::collections::BTreeMap<
 		String,
+
 		std::collections::BTreeMap<
 			String,
+
 			crate::ServiceGraph::Model::ImportBinding,
+
 		>,
+
 	>,
 
 	pub RefinedByModule: std::collections::BTreeMap<
 		String,
+
 		std::collections::BTreeMap<String, String>,
+
 	>,
 
 	pub Registrations:Vec<crate::ServiceGraph::Model::Registration>,
 
 	pub RegistrantsByID: std::collections::BTreeMap<
 		String,
+
 		Vec<crate::ServiceGraph::Model::Registration>,
+
 	>,
 
 	pub Unresolved:Vec<crate::ServiceGraph::Model::Unresolved>,

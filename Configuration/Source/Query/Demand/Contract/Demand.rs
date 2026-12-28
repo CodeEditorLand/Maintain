@@ -4,6 +4,7 @@
 #[derive(Debug, Clone, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct Struct {
+
 	/// The demand family; this pilot answers `Type.Resolve`.
 	pub Family:String,
 

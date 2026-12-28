@@ -11,6 +11,7 @@
 
 /// Every type name one projected type mentions.
 pub(crate) fn Fn(Type:&Type) -> BBTreeSet<String> {
+
 	let mut Written:Vec<String> = Vec::new();
 
 	for Each in &Type.Field {

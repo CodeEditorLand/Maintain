@@ -2,6 +2,7 @@
 
 /// One domain, complete, with a digest that is unique to its label.
 pub(crate) fn Fn(Label:&str) -> Coverage::Enum {
+
 	let mut Text =
 		Label.bytes().map(|Each| format!("{Each:02x}")).collect::<String>();
 

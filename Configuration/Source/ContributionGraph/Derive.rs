@@ -32,10 +32,12 @@ use super::{Compute, Facts, Liveness, Model::Graph, Render};
 /// Input of the contribution graph domain.
 #[derive(Clone, Debug, Default)]
 pub struct Input {
+
 	pub Root:PathBuf,
 }
 
 impl Input {
+
 	pub fn New(Root:impl Into<PathBuf>) -> Self { Input { Root:Root.into() } }
 }
 
@@ -43,6 +45,7 @@ impl Input {
 pub struct Domain;
 
 impl DeriveDomain for Domain {
+
 	type Input = Input;
 
 	type Output = Graph;
@@ -59,6 +62,7 @@ impl DeriveDomain for Domain {
 		let Profile_Bytes = serde_json::to_vec(&Profiles).map_err(|Why| {
 			Error::Fn(
 				Self::ID,
+
 				format!("contribution profile fingerprint: {Why}"),
 			)
 		})?;
@@ -81,8 +85,11 @@ impl DeriveDomain for Domain {
 
 		Hosted::Derivation::Incremental::Fingerprint_Of(
 			Self::ID,
+
 			Self::VERSION,
+
 			&Input.Root.to_string_lossy(),
+
 			&Parts,
 		)
 	}
@@ -110,8 +117,11 @@ impl DeriveDomain for Domain {
 
 			Context.Finding(
 				Severity,
+
 				Each.Code.as_str(),
+
 				Each.Message.as_str(),
+
 				Each.Subject.as_deref(),
 			);
 		}
@@ -146,6 +156,7 @@ impl DeriveDomain for Domain {
 /// artifacts. The shared machine carries the facts prelude, so Rest facts are
 /// refreshed before the key is computed and memoization survives across calls.
 pub fn Derive(Root:&Path) -> Result<Hosted::Derivation::Outcome<Graph>, Error> {
+
 	crate::Derivation::Catalog::Shared_Machine()
 		.Derive::<Domain>(&Input::New(Root))
 }
@@ -153,6 +164,7 @@ pub fn Derive(Root:&Path) -> Result<Hosted::Derivation::Outcome<Graph>, Error> {
 /// Derive the graph through the shared catalog machine and write changed
 /// artifacts write-if-changed.
 pub fn Emit(Root:&Path) -> Result<Hosted::Derivation::Emission<Graph>, Error> {
+
 	crate::Derivation::Catalog::Shared_Machine()
 		.Emit::<Domain>(&Input::New(Root))
 }

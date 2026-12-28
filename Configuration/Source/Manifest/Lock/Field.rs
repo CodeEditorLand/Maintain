@@ -10,6 +10,7 @@
 
 /// The quoted value of a `key = "..."` line.
 pub fn Fn(Line:&str, Prefix:&str) -> Option<String> {
+
 	let Rest = Line.strip_prefix(Prefix)?;
 
 	let End = Rest.rfind('"')?;

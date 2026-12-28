@@ -12,6 +12,7 @@
 /// The static verification record.
 #[derive(Clone, Serialize)]
 pub struct Struct {
+
 	/// The verification mode.
 	pub Mode:String,
 

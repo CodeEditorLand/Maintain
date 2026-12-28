@@ -3,17 +3,20 @@
 /// `Join` folds duplicate call sites from one file into a single emitter entry.
 #[test]
 fn Fn() {
+
 	let Emits = vec![
 		SkyChannel::Project::Emit::Struct {
 			Name:"sky://fixture/dedupe".to_string(),
 
 			File:"A.rs".to_string(),
 		},
+
 		SkyChannel::Project::Emit::Struct {
 			Name:"sky://fixture/dedupe".to_string(),
 
 			File:"A.rs".to_string(),
 		},
+
 		SkyChannel::Project::Emit::Struct {
 			Name:"sky://fixture/dedupe".to_string(),
 
@@ -29,6 +32,7 @@ fn Fn() {
 
 	assert_eq!(
 		Rows[0].EmittedFrom,
+
 		vec!["A.rs".to_string(), "B.rs".to_string()]
 	);
 

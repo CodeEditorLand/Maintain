@@ -27,6 +27,7 @@ use super::{Check::Finding, Model::Manifest::Struct as Manifest};
 /// One provenance run result.
 #[derive(Debug, Clone)]
 pub struct Outcome {
+
 	/// Land repository root.
 	pub Root:PathBuf,
 
@@ -56,11 +57,13 @@ pub struct Outcome {
 }
 
 fn Groups(Manifest:&Manifest) -> usize {
+
 	Manifest.Generators.len() + Manifest.Artifacts.len()
 }
 
 /// Write or check the provenance manifest.
 pub fn Fn(Root:&Path, Check:bool) -> Result<Outcome, String> {
+
 	let Machine = Hosted::Derivation::Machine::New();
 
 	let Input = super::Domain::Input { Root:Root.to_path_buf() };

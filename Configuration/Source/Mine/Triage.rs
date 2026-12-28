@@ -23,6 +23,7 @@
 /// Returns an error string when reading or writing the decisions or mined
 /// rows, or running the reducer, fails.
 pub fn Fn(Store:&Path, Why:&str) -> Result<String, String> {
+
 	let mut Mined = Store::Knowledge::Mined::Read(Store)?;
 
 	let mut Decisions = M!(Store::Workflow::Decision::Read(Store) |> Default);

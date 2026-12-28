@@ -12,6 +12,7 @@
 /// One state-machine transition.
 #[derive(Clone, Serialize)]
 pub struct Struct {
+
 	/// The source state or `Any`.
 	pub From:String,
 

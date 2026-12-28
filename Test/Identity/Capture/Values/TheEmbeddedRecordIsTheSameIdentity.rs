@@ -4,6 +4,7 @@
 /// and version projection.
 #[test]
 fn Fn() {
+
 	let Envelope:serde_json::Value =
 		serde_json::from_str(LibraryMaintain::CLI::Version::Record::Const)
 			.expect("the embedded record parses");
@@ -22,6 +23,7 @@ fn Fn() {
 
 	assert_eq!(
 		LibraryMaintain::CLI::Version::Identity::Const,
+
 		format!("{}+Build.{}", Record.Version, &Build[..12])
 	);
 }

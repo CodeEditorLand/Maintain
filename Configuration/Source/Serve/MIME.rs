@@ -25,13 +25,17 @@ pub const Fallback:&str = "application/octet-stream";
 /// Browser-host spellings that deliberately differ from the shared table.
 const Overrides:&[(&str, &str)] = &[
 	("cjs", "text/javascript; charset=utf-8"),
+
 	("js", "text/javascript; charset=utf-8"),
+
 	("mjs", "text/javascript; charset=utf-8"),
+
 	("xml", "application/xml; charset=utf-8"),
 ];
 
 /// The `Content-Type` for one file extension (with or without the leading dot).
 pub fn Resolve_Media_Type(Extension:&str) -> &'static str {
+
 	let Extension = Extension.strip_prefix('.').unwrap_or(Extension);
 
 	if Extension.is_empty() {
@@ -40,6 +44,7 @@ pub fn Resolve_Media_Type(Extension:&str) -> &'static str {
 
 	if let Some((_, Value)) =
 		Overrides.iter().find(|(Key, _)| Key.eq_ignore_ascii_case(Extension))
+
 	{
 		return Value;
 	}
@@ -49,6 +54,7 @@ pub fn Resolve_Media_Type(Extension:&str) -> &'static str {
 
 /// Media type for a filesystem path's final extension.
 pub fn Resolve_Media_Type_For_Path(Path:&std::path::Path) -> &'static str {
+
 	Path.extension()
 		.and_then(|Each| Each.to_str())
 		.map(Resolve_Media_Type)

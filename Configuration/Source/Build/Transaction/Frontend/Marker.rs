@@ -40,6 +40,7 @@ pub(crate) const TEMP_PREFIX:&str = Hosted::Cache::Manager::Temp_Prefix;
 /// content digest and the materialized frontend metadata digest.
 #[derive(Clone, Debug, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
 pub(crate) struct Marker {
+
 	pub(crate) Fingerprint:String,
 
 	pub(crate) Sky:String,
@@ -49,6 +50,7 @@ pub(crate) struct Marker {
 
 /// A marker value is `-` or a 64-character lower-case hex SHA-256.
 fn Is_Value(Value:&str) -> bool {
+
 	Value == "-"
 		|| (Value.len() == 64
 			&& Value.bytes().all(|Each| {
@@ -58,13 +60,17 @@ fn Is_Value(Value:&str) -> bool {
 
 /// Whether every recorded value has the expected shape.
 fn Valid(Marker:&Marker) -> bool {
+
 	Is_Value(&Marker.Fingerprint)
+
 		&& Is_Value(&Marker.Sky)
+
 		&& Is_Value(&Marker.Outputs)
 }
 
 /// The manager key for one input fingerprint.
 pub(crate) fn Key_Of(Fingerprint:&str) -> Option<Hosted::Cache::Key::Key> {
+
 	Hosted::Cache::Key::Key::Of(NAMESPACE, SLOT, FORMAT, Fingerprint).ok()
 }
 
@@ -74,6 +80,7 @@ pub(crate) fn Manager_Of(
 
 	Grace:std::time::Duration,
 ) -> Hosted::Cache::Manager::Manager {
+
 	let Limits = Hosted::Cache::Limits {
 		Temp_Grace:Grace,
 
@@ -88,6 +95,7 @@ pub(crate) fn Manager_Of(
 
 	Hosted::Cache::Manager::Manager::New(
 		Dir,
+
 		Hosted::Cache::Policy::Struct::Persistent().With_Limits(Limits),
 	)
 }
@@ -95,6 +103,7 @@ pub(crate) fn Manager_Of(
 /// Read the record for `Fingerprint` from `Dir`; missing, stale, malformed or
 /// wrongly typed is `None`.
 pub(crate) fn Read(Dir:&std::path::Path, Fingerprint:&str) -> Option<Marker> {
+
 	let Key = Key_Of(Fingerprint)?;
 
 	let Manager = Manager_Of(Dir, std::time::Duration::from_secs(300));
@@ -121,6 +130,7 @@ pub(crate) fn Write(
 
 	Grace:std::time::Duration,
 ) -> (bool, u64) {
+
 	let Some(Key) = Key_Of(&Marker.Fingerprint) else {
 		return (false, 0);
 	};

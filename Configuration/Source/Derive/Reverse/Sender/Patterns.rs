@@ -11,6 +11,7 @@
 
 /// The compiled patterns one sender scan reuses.
 pub(crate) struct Struct {
+
 	pub(crate) Prefilter:Regex,
 
 	pub(crate) Send:Regex,

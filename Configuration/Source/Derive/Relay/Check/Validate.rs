@@ -19,6 +19,7 @@ pub fn Fn(
 
 	Vocabulary:&Vocabulary::Struct,
 ) -> Report::Struct {
+
 	let mut Resolved:Vec<String> = Vec::new();
 
 	let mut Unresolved:Vec<String> = Vec::new();
@@ -33,6 +34,7 @@ pub fn Fn(
 			.get(&Each.Shape)
 			.map(|Methods| Methods.contains(&Each.Method))
 			.unwrap_or(false)
+
 		{
 			true => Resolved.push(Each.Key.clone()),
 

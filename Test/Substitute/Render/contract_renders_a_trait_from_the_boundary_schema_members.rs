@@ -4,6 +4,7 @@
 /// private members, deduplicating overloads and resolving modifier names.
 #[test]
 fn Fn() {
+
 	let Root = std::env::temp_dir()
 		.join(format!("maintain-substitute-schema-{}", std::process::id()));
 
@@ -19,6 +20,7 @@ fn Fn() {
 
 	Store::Interface::Boundary::Write(
 		&Knowledge,
+
 		&[Store::Interface::Boundary::Type {
 			Channels:Vec::new(),
 
@@ -35,6 +37,7 @@ fn Fn() {
 
 	Store::Contract::Schema::Write(
 		&Knowledge,
+
 		&[Store::Contract::Schema::Type {
 			Derivation:String::from("test"),
 
@@ -128,23 +131,28 @@ fn Fn() {
 
 	assert!(
 		!Written.contains("getLoggerEntry"),
+
 		"a private member is left out of the public contract"
 	);
 
 	assert!(
 		Written.contains("fn download(&self);"),
+
 		"a modifier recorded as the member name resolves to the real name in \
 		 the signature"
 	);
 
 	assert!(
 		!Written.contains("fn async(&self);"),
+
 		"the modifier word is not rendered as a method name"
 	);
 
 	assert_eq!(
 		Written.matches("fn get(&self);").count(),
+
 		1,
+
 		"overloads with the same name render once"
 	);
 
@@ -162,4 +170,5 @@ fn Fn() {
 use std::path::PathBuf;
 
 use bbtree::unsync::BBTreeMap;
+
 use LibraryMaintain::Build::Driver::Substitute;

@@ -15,6 +15,7 @@ pub(crate) fn Fn(
 
 	BuildArgs:&[String],
 ) -> Type<()> {
+
 	let mut EnvironmentVariables = EnvironmentVariables.clone();
 
 	// The command this profile kind runs.
@@ -49,7 +50,9 @@ pub(crate) fn Fn(
 
 	let Decision = crate::Build::Contract::Decision::Resolve::Fn(
 		Name,
+
 		Route.as_ref(),
+
 		&EnvironmentVariables,
 	)?;
 
@@ -65,6 +68,7 @@ pub(crate) fn Fn(
 	// `/Static/Application`.
 	crate::Icon::Workbench::Publish_Environment(
 		&SeamCWD,
+
 		&EnvironmentVariables,
 	)
 	.map_err(|Cause| Enum::Refused(format!("workbench icon: {Cause}")))?;
@@ -72,17 +76,25 @@ pub(crate) fn Fn(
 	if Decision.Mode == "bundled" {
 		let Handoff = crate::Build::Transaction::Bundle::Handoff::Ensure::Fn(
 			&SeamCWD,
+
 			&Decision,
+
 			&mut EnvironmentVariables,
+
 			&RestBinary,
+
 			Release,
 		)?;
 
 		println!(
 			"Bundle: {} mode={} variant={} manifest={}",
+
 			Handoff.Build_ID,
+
 			Handoff.Mode,
+
 			Handoff.Variant,
+
 			Handoff.Manifest.display()
 		);
 	}
@@ -120,7 +132,9 @@ pub(crate) fn Fn(
 	// `--features`/`-f` untouched.
 	crate::Build::Driver::CLI::Stage::Tauri_Command::Forward_Cargo_Features(
 		&mut CommandArgs,
+
 		"build",
+
 		EnvironmentVariables.get("CargoFeatures").map(String::as_str),
 	);
 
@@ -132,6 +146,7 @@ pub(crate) fn Fn(
 		true => {
 			let Icons = crate::Build::Driver::CLI::Stage::Icon::Fn(
 				&SeamCWD,
+
 				&EnvironmentVariables,
 			)?;
 
@@ -246,8 +261,11 @@ pub(crate) fn Fn(
 		// stage directly.
 		crate::Build::Transaction::Frontend::Run::Fn(
 			&SeamCWD,
+
 			&EnvironmentVariables,
+
 			Some(std::path::Path::new(&MaintainBinary)),
+
 			|| {
 				println!("\nPreparing Sky pages and embedded frontend...");
 
@@ -279,6 +297,7 @@ pub(crate) fn Fn(
 					Enum::Refused(format!("frontend preparation: {Cause}"))
 				})
 			},
+
 			|| {
 				crate::Build::Transaction::Mountain::Pipeline::Prepare_Frontend::Fn(
 					&SeamCWD,
@@ -307,13 +326,17 @@ pub(crate) fn Fn(
 
 	let Code = Stream::Fn(
 		MaintainBinary.as_str(),
+
 		&SeamArgs,
+
 		&SeamCWD,
+
 		&SeamEnvironment,
 	)
 	.map_err(|Cause| {
 		Enum::Command(format!(
 			"Failed to execute Maintain binary ({}): {}",
+
 			MaintainBinary, Cause
 		))
 	})?;
@@ -376,4 +399,5 @@ use crate::{
 		Error::{Enum, Result::Type},
 	},
 };
+
 use self::Fn as Execute;

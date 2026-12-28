@@ -23,6 +23,7 @@
 /// One completed HTTP GET.
 #[derive(Clone, Debug, PartialEq)]
 pub struct Fetched {
+
 	/// HTTP status code.
 	pub Status:u16,
 
@@ -42,6 +43,7 @@ pub async fn Fetch_Async(
 
 	Timeout:Duration,
 ) -> Result<Fetched, String> {
+
 	let Client = reqwest::Client::builder()
 		.timeout(Timeout)
 		.build()
@@ -67,6 +69,7 @@ pub async fn Fetch_Async(
 
 /// Fetches one URL on a private current-thread runtime.
 pub fn Fetch(URL:&str, Timeout:Duration) -> Result<Fetched, String> {
+
 	let Runtime = tokio::runtime::Builder::new_current_thread()
 		.enable_all()
 		.build()
@@ -77,6 +80,7 @@ pub fn Fetch(URL:&str, Timeout:Duration) -> Result<Fetched, String> {
 
 /// Fetches and parses one JSON document, refusing a non-2xx response.
 pub fn Fetch_JSON(URL:&str, Timeout:Duration) -> Result<Value, String> {
+
 	let Response = Fetch(URL, Timeout)?;
 
 	if !Response.OK {

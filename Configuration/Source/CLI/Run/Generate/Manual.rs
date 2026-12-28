@@ -3,6 +3,7 @@
 /// Generate or verify the build manual for every profile, flavor, shell and
 /// icon.
 pub fn Fn(DryRun:bool, Check:bool) -> Type<()> {
+
 	let Changed = crate::Manual::Run::Fn(&Root::Fn::Fn()?, DryRun, Check)
 		.map_err(crate::Runtime::Error::Enum::Refused)?;
 

@@ -34,6 +34,7 @@
 /// no rows where the source requires them, or a generated file cannot be
 /// rendered, validated or written.
 pub fn Fn(LandRoot:&Path, DryRun:bool) -> Type<bool> {
+
 	let HandlerPlan = Handler::Fn::Fn(LandRoot)?;
 
 	let SkyChannelOutput = SkyChannel::Fn::Fn(LandRoot)?;
@@ -55,73 +56,109 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> Type<bool> {
 
 	let HandlerEmit = Emit::Write::Fn(
 		&HandlerPlan.Path,
+
 		&HandlerPlan.Text,
+
 		super::Constants::Producer::Const,
+
 		DryRun,
+
 		None,
 	)?;
 
 	let SkyChannelEmit = Emit::Write::Fn(
 		&SkyChannelOutput.Plan.Path,
+
 		&SkyChannelOutput.Plan.Text,
+
 		super::Constants::Producer::Const,
+
 		DryRun,
+
 		None,
 	)?;
 
 	let SkyEventEmit = Emit::Write::Fn(
 		&SkyEventPlan.Path,
+
 		&SkyEventPlan.Text,
+
 		super::Constants::Producer::Const,
+
 		DryRun,
+
 		None,
 	)?;
 
 	let ChannelEmit = Emit::Write::Fn(
 		&ChannelPlan.Path,
+
 		&ChannelPlan.Text,
+
 		super::Constants::Producer::Const,
+
 		DryRun,
+
 		None,
 	)?;
 
 	let ChannelEventEmit = Emit::Write::Fn(
 		&ChannelEventPlan.Path,
+
 		&ChannelEventPlan.Text,
+
 		super::Constants::Producer::Const,
+
 		DryRun,
+
 		None,
 	)?;
 
 	let RouteEmit = Emit::Write::Fn(
 		&RoutePlan.Path,
+
 		&RoutePlan.Text,
+
 		super::Constants::Producer::Const,
+
 		DryRun,
+
 		None,
 	)?;
 
 	let DefineEmit = Emit::Write::Fn(
 		&DefinePlan.Path,
+
 		&DefinePlan.Text,
+
 		super::Constants::Producer::Const,
+
 		DryRun,
+
 		None,
 	)?;
 
 	let DiscardEmit = Emit::Write::Fn(
 		&DiscardPlan.Path,
+
 		&DiscardPlan.Text,
+
 		super::Constants::Producer::Const,
+
 		DryRun,
+
 		None,
 	)?;
 
 	let StubEmit = Emit::Write::Fn(
 		&StubPlan.Path,
+
 		&StubPlan.Text,
+
 		super::Constants::Producer::Const,
+
 		DryRun,
+
 		None,
 	)?;
 
@@ -163,6 +200,7 @@ use crate::{
 	Codegen::Engine::{Emit, Show},
 	Runtime::Error::Result::Type,
 };
+
 use super::super::{
 	Registry::{Channel, ChannelEvent, Route, SkyChannel, SkyEvent, Stub},
 	Vocabulary::{Define, Discard, Handler},

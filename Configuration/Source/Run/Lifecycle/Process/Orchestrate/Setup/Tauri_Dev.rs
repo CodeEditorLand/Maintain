@@ -2,6 +2,7 @@
 
 /// Whether the resolved command starts Tauri's development runner.
 pub(crate) fn Fn(Command:&[String]) -> bool {
+
 	crate::Build::Driver::CLI::Stage::Tauri_Command::Is(Command, "dev")
 }
 

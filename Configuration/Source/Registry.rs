@@ -51,6 +51,7 @@ pub const Schema:&str = "Land.GeneratorRegistry/1";
 /// Which section of the generation ledger owns a row.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Section {
+
 	Generators,
 
 	Artifacts,
@@ -60,6 +61,7 @@ pub enum Section {
 /// or the `Generators[]` row for `Maintain.Codegen.DTO`).
 #[derive(Clone, Copy)]
 pub struct Ledger_Row {
+
 	pub ID:&'static str,
 
 	pub Domain:&'static str,
@@ -90,6 +92,7 @@ pub struct Ledger_Row {
 /// One generator row in the generation ledger (`Generators[]`).
 #[derive(Clone, Copy)]
 pub struct Generator {
+
 	pub ID:&'static str,
 
 	pub Owner:&'static str,
@@ -132,6 +135,7 @@ pub struct Generator {
 /// One `Codegen` verb: enum variant, clap help, build order and dispatch.
 #[derive(Clone, Copy)]
 pub struct Codegen_Verb {
+
 	pub Enum:crate::Codegen::Engine::Verb::Enum,
 
 	pub Name:&'static str,
@@ -160,6 +164,7 @@ pub struct Codegen_Verb {
 /// One catalog derivation domain and its ledger projection.
 #[derive(Clone, Copy)]
 pub struct Derivation {
+
 	/// Stable domain id (`Hosted::Derivation::Domain::ID`).
 	pub ID:&'static str,
 
@@ -184,6 +189,7 @@ pub struct Derivation {
 /// One declared artifact family that is not a catalog derivation.
 #[derive(Clone, Copy)]
 pub struct Extra_Artifact {
+
 	pub Order:u8,
 
 	pub Ledger:Ledger_Row,
@@ -192,6 +198,7 @@ pub struct Extra_Artifact {
 /// One `Gate::Derivation` outcome.
 #[derive(Clone, Copy)]
 pub struct Gate {
+
 	pub Name:&'static str,
 
 	pub Description:&'static str,
@@ -205,6 +212,7 @@ pub struct Gate {
 /// One registered static validator.
 #[derive(Clone, Copy)]
 pub struct Validator {
+
 	pub Name:&'static str,
 
 	pub Description:&'static str,
@@ -217,6 +225,7 @@ pub struct Validator {
 /// Which CLI surface exposes a registry verb.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Cli_Kind {
+
 	Codegen,
 
 	Derivations,
@@ -227,6 +236,7 @@ pub enum Cli_Kind {
 /// One registry-backed CLI verb.
 #[derive(Clone, Copy)]
 pub struct Cli_Verb {
+
 	pub Name:&'static str,
 
 	pub Description:&'static str,
@@ -236,6 +246,7 @@ pub struct Cli_Verb {
 
 /// Every `Generators[]` row in committed ledger order.
 pub fn Generators() -> &'static [Generator] {
+
 	static ROWS:&[Generator] = &[
 		Generator {
 			ID:"Maintain.Codegen.Product",
@@ -264,6 +275,7 @@ pub fn Generators() -> &'static [Generator] {
 
 			Inputs:&[
 				"Element/Sky/Public/product.json",
+
 				"Product* environment variables",
 			],
 
@@ -277,6 +289,7 @@ pub fn Generators() -> &'static [Generator] {
 
 			Verb:"Product",
 		},
+
 		Generator {
 			ID:"Maintain.Codegen.Identity",
 
@@ -304,24 +317,39 @@ pub fn Generators() -> &'static [Generator] {
 
 			Inputs:&[
 				"Element/Sky/Public/product.json",
+
 				"LandBuildDate/LandBuildKind/LandBuildPlatform/LandBuildFeatures environment variables",
 			],
 
 			Outputs:&[
 				"Element/Common/TypeScript/Generated/ProductIdentity.ts",
+
 				"Element/Common/Configuration/Source/Generated/ProductIdentity.rs",
+
 				"Element/Common/Configuration/Source/Generated/BuildInfo.rs",
+
 				"Element/Common/TypeScript/Generated/BuildInfo.ts",
+
 				"Documentation/Generated/BuildInfo.md",
+
 				"Element/Mountain/tauri.conf.json",
+
 				"Element/Common/Configuration/Source/Generated/IdentifierVocabulary.rs",
+
 				"Element/Common/Configuration/Source/Generated/ContextKey.rs",
+
 				"Element/Common/TypeScript/Generated/ContextKey.ts",
+
 				"Target/Knowledge.redb#DerivedIdentifierVocabulary",
+
 				"Element/Mountain/Target/release/product.json",
+
 				"Element/Mountain/Target/debug/product.json",
+
 				"Element/Sky/Target/product.json",
+
 				"Target/release/product.json",
+
 				"Target/debug/product.json",
 			],
 
@@ -333,6 +361,7 @@ pub fn Generators() -> &'static [Generator] {
 
 			Verb:"Identity",
 		},
+
 		Generator {
 			ID:"Maintain.Codegen.Sync",
 
@@ -360,21 +389,33 @@ pub fn Generators() -> &'static [Generator] {
 
 			Inputs:&[
 				"Element/Common/Configuration/Source/Workbench/IPC/Channel.rs",
+
 				"Element/Common/Configuration/Source/Workbench/IPC/SkyEvent.rs",
+
 				"Element/Common/Configuration/Source/Runtime/Build/Define.rs",
+
 				"Element/Common/Configuration/Source/Workbench/IPC/ChannelStub.rs",
+
 				"Element/Mountain/Configuration/Source/IPC/WindServiceHandlers",
 			],
 
 			Outputs:&[
 				"Element/Mountain/Configuration/Source/IPC/Generated/HandlerRegistry.json",
+
 				"Element/Sky/Source/Function/Generated/SkyChannels.ts",
+
 				"Element/Wind/Source/IPC/SkyEvent.ts",
+
 				"Element/Wind/Source/IPC/Channel.ts",
+
 				"Element/Wind/Source/IPC/Generated/ChannelEvent.ts",
+
 				"Element/Wind/Source/IPC/ChannelRouteMap.ts",
+
 				"Element/Wind/Source/Configuration/Defines.ts",
+
 				"Element/Mountain/Configuration/Source/IPC/Generated/DiscardVocabulary.json",
+
 				"Element/Wind/Source/IPC/ChannelStubMap.ts",
 			],
 
@@ -386,6 +427,7 @@ pub fn Generators() -> &'static [Generator] {
 
 			Verb:"Sync",
 		},
+
 		Generator {
 			ID:"Maintain.Codegen.Contract",
 
@@ -417,7 +459,9 @@ pub fn Generators() -> &'static [Generator] {
 
 			Outputs:&[
 				"Target/Knowledge/Plan/IPC.redb",
+
 				"Target/Knowledge/Plan/IPCStat.ts",
+
 				"Element/Wind/Source/Service/Generated/IPCStat.ts",
 			],
 
@@ -429,6 +473,7 @@ pub fn Generators() -> &'static [Generator] {
 
 			Verb:"Contract",
 		},
+
 		Generator {
 			ID:"Maintain.Codegen.Tier",
 
@@ -466,6 +511,7 @@ pub fn Generators() -> &'static [Generator] {
 
 			Verb:"Tier",
 		},
+
 		Generator {
 			ID:"Maintain.Codegen.SwallowRules",
 
@@ -493,11 +539,13 @@ pub fn Generators() -> &'static [Generator] {
 
 			Inputs:&[
 				"Target/Knowledge.redb (when the legacy store is present)",
+
 				"Common::Route::Swallow",
 			],
 
 			Outputs:&[
 				"Element/Wind/Source/Generated/SwallowRules.ts",
+
 				"Element/Mountain/Configuration/Source/Shim/SwallowMap/Rules.rs",
 			],
 
@@ -509,6 +557,7 @@ pub fn Generators() -> &'static [Generator] {
 
 			Verb:"SwallowRules",
 		},
+
 		Generator {
 			ID:"Maintain.Codegen.DirectoryFence",
 
@@ -538,8 +587,11 @@ pub fn Generators() -> &'static [Generator] {
 
 			Outputs:&[
 				"Element/Maintain/Configuration/Source/Gate/Shell/Skip.rs",
+
 				"Element/Maintain/Configuration/Source/Run/Lifecycle/Process/Orchestrate/Launch/Watcher/Skip.rs",
+
 				"Element/Exchange/Configuration/Source/Atlas/Skip.rs",
+
 				"Element/Water/Research/Keys/Source/Boundary/Contract/Skip.rs",
 			],
 
@@ -551,6 +603,7 @@ pub fn Generators() -> &'static [Generator] {
 
 			Verb:"DirectoryFence",
 		},
+
 		Generator {
 			ID:"Maintain.Codegen.Reverse",
 
@@ -578,12 +631,15 @@ pub fn Generators() -> &'static [Generator] {
 
 			Inputs:&[
 				"Derive::Reverse route rows",
+
 				"Element/Cocoon/Source/Protocol/Generated/ReversePolicy.ts (authored sections)",
 			],
 
 			Outputs:&[
 				"Element/Cocoon/Source/Protocol/Generated/ReverseRoutes.ts",
+
 				"Element/Cocoon/Source/Protocol/Generated/ReversePolicy.ts#RouteFacts",
+
 				"Element/Cocoon/Source/Protocol/Generated/ReverseAdapters.ts",
 			],
 
@@ -595,6 +651,7 @@ pub fn Generators() -> &'static [Generator] {
 
 			Verb:"Reverse",
 		},
+
 		Generator {
 			ID:"Maintain.Codegen.Services",
 
@@ -622,11 +679,13 @@ pub fn Generators() -> &'static [Generator] {
 
 			Inputs:&[
 				"Element/Sky/Model/Services.json",
+
 				"Target/Knowledge.redb",
 			],
 
 			Outputs:&[
 				"Element/Sky/Source/Function/Sky/Bridge/Services.d.ts",
+
 				"Element/Common/Configuration/Source/Generated/ServiceRegistry.rs",
 			],
 
@@ -638,6 +697,7 @@ pub fn Generators() -> &'static [Generator] {
 
 			Verb:"Services",
 		},
+
 		Generator {
 			ID:"Maintain.Codegen.Transport",
 
@@ -665,24 +725,39 @@ pub fn Generators() -> &'static [Generator] {
 
 			Inputs:&[
 				"Target/Knowledge.redb",
+
 				"Element/Common/Configuration/Source/Workbench/IPC/Channel.rs",
+
 				"Element/Common/Configuration/Source/Workbench/IPC/SkyEvent.rs",
+
 				"Element/Common/Configuration/Source/Workbench/IPC/ChannelStub.rs",
+
 				"Element/Mountain/Configuration/Generated/Water/RPC.rs",
+
 				"Element/Mountain/Configuration/Generated/Water/Route.rs",
+
 				"Element/Cocoon/Configuration/Generated/MainContext.ts",
+
 				"Element/Vine/Configuration/Generated/RPC.rs",
+
 				"Element/Vine/Configuration/Generated/Water.proto",
+
 				"Element/Cocoon/Source/Protocol/Generated/ReverseRoutes.ts",
+
 				"Element/Mountain/Configuration/Source/IPC/Generated/HandlerRegistry.json",
+
 				"Element/Mountain/Configuration/Generated/Rest/EffectClaims.rs",
+
 				"Element/Mountain/Configuration/Source/IPC/ChannelServer/Registry.rs",
 			],
 
 			Outputs:&[
 				"Element/Mountain/Configuration/Generated/Transport/Manifest.rs",
+
 				"Element/Wind/Source/Transport/Generated/Manifest.ts",
+
 				"Element/Mountain/Configuration/Generated/Transport/DispatchGraph.rs",
+
 				"Element/Wind/Source/Transport/Generated/DispatchGraph.ts",
 			],
 
@@ -694,6 +769,7 @@ pub fn Generators() -> &'static [Generator] {
 
 			Verb:"Transport",
 		},
+
 		Generator {
 			ID:"Maintain.Build.Mountain.Environment",
 
@@ -721,6 +797,7 @@ pub fn Generators() -> &'static [Generator] {
 
 			Inputs:&[
 				"Resolved .env.Land* environment",
+
 				"Discovered environment keys",
 			],
 
@@ -736,6 +813,7 @@ pub fn Generators() -> &'static [Generator] {
 
 			Verb:"",
 		},
+
 		Generator {
 			ID:"Maintain.Build.Mountain.EditorModel",
 
@@ -763,6 +841,7 @@ pub fn Generators() -> &'static [Generator] {
 
 			Inputs:&[
 				"Target/Knowledge.redb (Editor plan)",
+
 				"Element/Maintain/Configuration/Source/Build/Transaction/Mountain/Model/Header/EditorModel.md",
 			],
 
@@ -778,6 +857,7 @@ pub fn Generators() -> &'static [Generator] {
 
 			Verb:"",
 		},
+
 		Generator {
 			ID:"Maintain.Build.Mountain.TrackModel",
 
@@ -805,6 +885,7 @@ pub fn Generators() -> &'static [Generator] {
 
 			Inputs:&[
 				"Element/Mountain/Configuration/Source/Track/Effect/CreateEffectForRequest",
+
 				"Element/Maintain/Configuration/Source/Build/Transaction/Mountain/Model/Header/TrackModel.md",
 			],
 
@@ -820,6 +901,7 @@ pub fn Generators() -> &'static [Generator] {
 
 			Verb:"",
 		},
+
 		Generator {
 			ID:"Maintain.Build.Mountain.Cfg",
 
@@ -857,6 +939,7 @@ pub fn Generators() -> &'static [Generator] {
 
 			Verb:"",
 		},
+
 		Generator {
 			ID:"Maintain.Build.Mountain.Agent",
 
@@ -896,6 +979,7 @@ pub fn Generators() -> &'static [Generator] {
 
 			Verb:"",
 		},
+
 		Generator {
 			ID:"Maintain.Build.Mountain.Constants",
 
@@ -935,6 +1019,7 @@ pub fn Generators() -> &'static [Generator] {
 
 			Verb:"",
 		},
+
 		Generator {
 			ID:"Maintain.Build.Mountain.TauriConfig",
 
@@ -974,6 +1059,7 @@ pub fn Generators() -> &'static [Generator] {
 
 			Verb:"",
 		},
+
 		Generator {
 			ID:"Maintain.Build.Mountain.Lifecycle",
 
@@ -1013,6 +1099,7 @@ pub fn Generators() -> &'static [Generator] {
 
 			Verb:"",
 		},
+
 		Generator {
 			ID:"Maintain.Build.Mountain.EffectClaims",
 
@@ -1052,6 +1139,7 @@ pub fn Generators() -> &'static [Generator] {
 
 			Verb:"",
 		},
+
 		Generator {
 			ID:"Maintain.Build.Mountain.MainThreadOwnership",
 
@@ -1091,6 +1179,7 @@ pub fn Generators() -> &'static [Generator] {
 
 			Verb:"",
 		},
+
 		Generator {
 			ID:"Maintain.Build.Mountain.ExpandedRegistries",
 
@@ -1120,6 +1209,7 @@ pub fn Generators() -> &'static [Generator] {
 
 			Outputs:&[
 				"Element/Mountain/Configuration/Generated/Rest/Commands.rs",
+
 				"Element/Mountain/Configuration/Generated/Rest/Terminals.rs",
 			],
 
@@ -1131,6 +1221,7 @@ pub fn Generators() -> &'static [Generator] {
 
 			Verb:"",
 		},
+
 		Generator {
 			ID:"Maintain.Build.Mountain.Registries",
 
@@ -1160,37 +1251,69 @@ pub fn Generators() -> &'static [Generator] {
 
 			Outputs:&[
 				"Element/Mountain/Configuration/Generated/Rest/Events.rs",
+
 				"Element/Mountain/Configuration/Generated/Rest/Conditions.rs",
+
 				"Element/Mountain/Configuration/Generated/Rest/Mined.rs",
+
 				"Element/Mountain/Configuration/Generated/Rest/Consumers.rs",
+
 				"Element/Mountain/Configuration/Generated/Rest/Schemas.rs",
+
 				"Element/Mountain/Configuration/Generated/Rest/Services.rs",
+
 				"Element/Mountain/Configuration/Generated/Rest/Boundaries.rs",
+
 				"Element/Mountain/Configuration/Generated/Rest/Channels.rs",
+
 				"Element/Mountain/Configuration/Generated/Rest/Proxies.rs",
+
 				"Element/Mountain/Configuration/Generated/Rest/ExtensionPoints.rs",
+
 				"Element/Mountain/Configuration/Generated/Rest/StateFamilies.rs",
+
 				"Element/Mountain/Configuration/Generated/Rest/Menus.rs",
+
 				"Element/Mountain/Configuration/Generated/Rest/Hosts.rs",
+
 				"Element/Mountain/Configuration/Generated/Rest/HostEntries.rs",
+
 				"Element/Mountain/Configuration/Generated/Rest/Capabilities.rs",
+
 				"Element/Mountain/Configuration/Generated/Rest/Extensions.rs",
+
 				"Element/Mountain/Configuration/Generated/Rest/Keybindings.rs",
+
 				"Element/Mountain/Configuration/Generated/Rest/Requirement.rs",
+
 				"Element/Mountain/Configuration/Generated/Rest/Hooks.rs",
+
 				"Element/Mountain/Configuration/Generated/Rest/Compositions.rs",
+
 				"Element/Mountain/Configuration/Generated/Rest/Selections.rs",
+
 				"Element/Mountain/Configuration/Generated/Rest/Rails.rs",
+
 				"Element/Mountain/Configuration/Generated/Rest/Subscriptions.rs",
+
 				"Element/Mountain/Configuration/Generated/Rest/Connections.rs",
+
 				"Element/Mountain/Configuration/Generated/Rest/Freezes.rs",
+
 				"Element/Mountain/Configuration/Generated/Rest/Locks.rs",
+
 				"Element/Mountain/Configuration/Generated/Rest/Views.rs",
+
 				"Element/Mountain/Configuration/Generated/Rest/Concepts.rs",
+
 				"Element/Mountain/Configuration/Generated/Rest/Columns.rs",
+
 				"Element/Mountain/Configuration/Generated/Rest/Filters.rs",
+
 				"Element/Mountain/Configuration/Generated/Rest/Listeners.rs",
+
 				"Element/Mountain/Configuration/Generated/Rest/Indexes.rs",
+
 				"Element/Mountain/Configuration/Generated/Rest/Settlement.rs",
 			],
 
@@ -1202,6 +1325,7 @@ pub fn Generators() -> &'static [Generator] {
 
 			Verb:"",
 		},
+
 		Generator {
 			ID:"Maintain.Build.Mountain.Tauri",
 
@@ -1229,13 +1353,17 @@ pub fn Generators() -> &'static [Generator] {
 
 			Inputs:&[
 				"Element/Mountain/tauri.conf.json",
+
 				"Element/Mountain/tauri.conf.json",
+
 				"Element/Mountain/Cargo.toml",
+
 				"Element/Sky/Target/Static",
 			],
 
 			Outputs:&[
 				"Element/Mountain/tauri.conf.json",
+
 				"Element/Sky/Target/Static/Application",
 			],
 
@@ -1247,6 +1375,7 @@ pub fn Generators() -> &'static [Generator] {
 
 			Verb:"",
 		},
+
 		Generator {
 			ID:"Maintain.Derive.Implementation",
 
@@ -1274,17 +1403,29 @@ pub fn Generators() -> &'static [Generator] {
 
 			Inputs:&[
 				"Target/Knowledge.redb",
+
 				"Element/Mountain/Configuration/Generated/Water/Surfaces.rs",
+
 				"Element/Mountain/Configuration/Override/Water/Surfaces.rs",
+
 				"Element/Mountain/Configuration/Generated/Water/RPC.rs",
+
 				"Element/Mountain/Configuration/Generated/Water/Route.rs",
+
 				"Element/Cocoon/Configuration/Generated/MainContext.ts",
+
 				"Element/Mountain/Configuration/Source/IPC/Generated/HandlerRegistry.json",
+
 				"Element/Mountain/Configuration/Generated/Rest/EffectClaims.rs",
+
 				"Element/Cocoon/Source/Protocol/Generated/ReverseRoutes.ts",
+
 				"Element/Mountain/Configuration/Generated/Rest/TrackModel.rs",
+
 				"Element/Common/Configuration/Source/Workbench/IPC/Channel.rs",
+
 				"Element/Common/Configuration/Source/Workbench/IPC/SkyEvent.rs",
+
 				"Element/Sky/Source/Function/Generated/SkyChannels.ts",
 			],
 
@@ -1298,6 +1439,7 @@ pub fn Generators() -> &'static [Generator] {
 
 			Verb:"",
 		},
+
 		Generator {
 			ID:"Water.Emit.Emit",
 
@@ -1325,14 +1467,19 @@ pub fn Generators() -> &'static [Generator] {
 
 			Inputs:&[
 				"Element/Water/Target/Map/Mountain.json",
+
 				"Element/Water/Target/Dictionary.json",
+
 				"Element/Water/Target/RouteState.json",
+
 				"Element/Water/Target/Shortcuts.json",
+
 				"Element/Water/Target/Protocol.json",
 			],
 
 			Outputs:&[
 				"Element/Mountain/Configuration/Generated/Water",
+
 				"Element/Mountain/Configuration/Override/Water",
 			],
 
@@ -1344,6 +1491,7 @@ pub fn Generators() -> &'static [Generator] {
 
 			Verb:"",
 		},
+
 		Generator {
 			ID:"Water.Emit.Cocoon",
 
@@ -1371,13 +1519,17 @@ pub fn Generators() -> &'static [Generator] {
 
 			Inputs:&[
 				"Element/Water/Target/Protocol.json",
+
 				"Element/Water/Target/Policy.json",
+
 				"Element/Water/Target/Harness/Events.json",
+
 				"Element/Water/Target/RouteState.json",
 			],
 
 			Outputs:&[
 				"Element/Cocoon/Configuration/Generated/MainContext.ts",
+
 				"Element/Cocoon/Configuration/Generated/.Water_Emit.json",
 			],
 
@@ -1389,6 +1541,7 @@ pub fn Generators() -> &'static [Generator] {
 
 			Verb:"",
 		},
+
 		Generator {
 			ID:"Water.Emit.Vine",
 
@@ -1416,13 +1569,17 @@ pub fn Generators() -> &'static [Generator] {
 
 			Inputs:&[
 				"Element/Water/Target/Protocol.json",
+
 				"Dependency/Microsoft/Dependency/Editor/src/vs/workbench/api/common/extHost.protocol.ts",
 			],
 
 			Outputs:&[
 				"Element/Vine/Configuration/Generated/RPC.rs",
+
 				"Element/Vine/Configuration/Generated/Module.rs",
+
 				"Element/Vine/Configuration/Generated/Water.proto",
+
 				"Element/Vine/Configuration/Generated/.Water_Emit.json",
 			],
 
@@ -1434,6 +1591,7 @@ pub fn Generators() -> &'static [Generator] {
 
 			Verb:"",
 		},
+
 		Generator {
 			ID:"Water.Emit.SurfaceTree",
 
@@ -1461,9 +1619,13 @@ pub fn Generators() -> &'static [Generator] {
 
 			Inputs:&[
 				"Element/Water/Target/SurfaceTable.json",
+
 				"Element/Water/Target/Policy.json",
+
 				"Element/Water/Target/Shortcuts.json",
+
 				"Element/Water/Target/UI.json",
+
 				"Element/Water/Target/Protocol.json",
 			],
 
@@ -1477,6 +1639,7 @@ pub fn Generators() -> &'static [Generator] {
 
 			Verb:"",
 		},
+
 		Generator {
 			ID:"Water.Emit.Summary",
 
@@ -1504,13 +1667,17 @@ pub fn Generators() -> &'static [Generator] {
 
 			Inputs:&[
 				"Element/Water/Target/RouteState.json",
+
 				"Element/Water/Reverse.json",
+
 				"Element/Water/Reverse/Mountain/Generated",
+
 				"Element/Water/Emit/Summary.json (canonical snapshot)",
 			],
 
 			Outputs:&[
 				"Element/Water/Summary.json",
+
 				"Element/Water/Target/Summary.json",
 			],
 
@@ -1522,6 +1689,7 @@ pub fn Generators() -> &'static [Generator] {
 
 			Verb:"",
 		},
+
 		Generator {
 			ID:"Exchange.Catalog",
 
@@ -1549,7 +1717,9 @@ pub fn Generators() -> &'static [Generator] {
 
 			Inputs:&[
 				"Element/*/Configuration/Source/Export.rs",
+
 				"Element/*/Source/Export.ts",
+
 				"Element/*/Configuration/Source/Assembly.rs",
 			],
 
@@ -1563,6 +1733,7 @@ pub fn Generators() -> &'static [Generator] {
 
 			Verb:"",
 		},
+
 		Generator {
 			ID:"Exchange.Generation",
 
@@ -1590,8 +1761,11 @@ pub fn Generators() -> &'static [Generator] {
 
 			Inputs:&[
 				"Element/Maintain/Model/Generation.json",
+
 				"Element/*/Configuration/Source/Export.rs",
+
 				"Element/*/Source/Export.ts",
+
 				"Element/*/Configuration/Source/Assembly.rs",
 			],
 
@@ -1607,6 +1781,7 @@ pub fn Generators() -> &'static [Generator] {
 
 			Verb:"",
 		},
+
 		Generator {
 			ID:"Maintain.Codegen.DTO",
 
@@ -1634,24 +1809,39 @@ pub fn Generators() -> &'static [Generator] {
 
 			Inputs:&[
 				"Element/Common/Configuration/DTO.json",
+
 				"Element/Common/Configuration/Source",
+
 				"Element/Mountain/Configuration/DTO.json",
+
 				"Element/Mountain/Configuration/Source",
+
 				"Element/Maintain/Configuration/Source/Contract.rs",
+
 				"Element/Maintain/Configuration/Source/Contract",
+
 				"Dependency/Microsoft/Dependency/Editor/src/vs/workbench/api/common/extHost.protocol.ts",
+
 				"Dependency/Microsoft/Dependency/Editor/src/vs/platform/accessibility/common/accessibility.ts",
+
 				"Element/Common/Configuration/Source/Services/Project/Storage/DTO/StorageEntry.rs",
+
 				"Element/Common/Configuration/Source/Services/Project/Storage/DTO/StorageChangeEvent.rs",
+
 				"Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/Dispatch/Sky/Fn.rs",
 			],
 
 			Outputs:&[
 				"Element/Sky/Source/Generated/DTO",
+
 				"Element/Mountain/Configuration/Generated/DTO",
+
 				"Element/Sky/Source/Generated/DTO/Certificate.json",
+
 				"Element/Common/TypeScript/Generated/Contract/CrossLanguage.ts",
+
 				"Element/Common/Configuration/Source/Generated/Contract/CrossLanguage.rs",
+
 				"Element/Common/Configuration/Source/Generated/Contract.rs",
 			],
 
@@ -1663,6 +1853,7 @@ pub fn Generators() -> &'static [Generator] {
 
 			Verb:"DTO",
 		},
+
 		Generator {
 			ID:"Maintain.Codegen.MainThreadProtocol",
 
@@ -1690,6 +1881,7 @@ pub fn Generators() -> &'static [Generator] {
 
 			Inputs:&[
 				"Target/Knowledge.redb#Upstream.VSCodeProtocol",
+
 				"Element/Cocoon/Configuration/Protocol/MainThreadProtocolPolicy.json",
 			],
 
@@ -1705,6 +1897,7 @@ pub fn Generators() -> &'static [Generator] {
 
 			Verb:"MainThreadProtocol",
 		},
+
 		Generator {
 			ID:"Maintain.Codegen.Endpoint",
 
@@ -1732,12 +1925,15 @@ pub fn Generators() -> &'static [Generator] {
 
 			Inputs:&[
 				"Element/Common/Configuration/Source/Endpoint/Table.rs",
+
 				"Element/Common/Configuration/Source/Endpoint/Row.rs",
+
 				"Element/Common/Configuration/Source/Endpoint/Validate.rs",
 			],
 
 			Outputs:&[
 				"Element/Common/Configuration/Source/Generated/Endpoint.rs",
+
 				"Element/Common/TypeScript/Generated/Endpoint.ts",
 			],
 
@@ -1749,6 +1945,7 @@ pub fn Generators() -> &'static [Generator] {
 
 			Verb:"Endpoint",
 		},
+
 		Generator {
 			ID:"Maintain.Codegen.SkyBridgeAdapters",
 
@@ -1776,7 +1973,9 @@ pub fn Generators() -> &'static [Generator] {
 
 			Inputs:&[
 				"Target/Knowledge.redb#Upstream.VSCodeProtocol",
+
 				"Element/Cocoon/Source/Protocol/Generated/MainThreadProtocol.ts",
+
 				"Element/Maintain/Configuration/Codegen/SkyBridgeAdaptersPolicy.json",
 			],
 
@@ -1792,6 +1991,7 @@ pub fn Generators() -> &'static [Generator] {
 
 			Verb:"SkyBridgeAdapters",
 		},
+
 		Generator {
 			ID:"Maintain.Codegen.DiagnosticRegistry",
 
@@ -1831,6 +2031,7 @@ pub fn Generators() -> &'static [Generator] {
 
 			Verb:"DiagnosticRegistry",
 		},
+
 		Generator {
 			ID:"Maintain.Codegen.EnvironmentRegistry",
 
@@ -1858,11 +2059,13 @@ pub fn Generators() -> &'static [Generator] {
 
 			Inputs:&[
 				"Substrate/Hosted/Source/Environment/Registry.rs",
+
 				"Substrate/Hosted/Source/Environment/Render.rs",
 			],
 
 			Outputs:&[
 				"Substrate/Hosted/Source/Environment/Typed.rs",
+
 				"Element/Common/TypeScript/Generated/EnvironmentRegistry.ts",
 			],
 
@@ -1874,6 +2077,7 @@ pub fn Generators() -> &'static [Generator] {
 
 			Verb:"EnvironmentRegistry",
 		},
+
 		Generator {
 			ID:"Maintain.Codegen.URISchemeRegistry",
 
@@ -1901,12 +2105,15 @@ pub fn Generators() -> &'static [Generator] {
 
 			Inputs:&[
 				"Element/Common/Configuration/Source/URI/Scheme/Table.rs",
+
 				"Element/Common/Configuration/Source/URI/Scheme/Row.rs",
+
 				"Element/Common/Configuration/Source/URI/Scheme/Validate.rs",
 			],
 
 			Outputs:&[
 				"Element/Common/Configuration/Source/Generated/URISchemeRegistry.rs",
+
 				"Element/Common/TypeScript/Generated/URISchemeRegistry.ts",
 			],
 
@@ -1918,6 +2125,7 @@ pub fn Generators() -> &'static [Generator] {
 
 			Verb:"URISchemeRegistry",
 		},
+
 		Generator {
 			ID:"Maintain.Codegen.TerminalRegistry",
 
@@ -1945,18 +2153,27 @@ pub fn Generators() -> &'static [Generator] {
 
 			Inputs:&[
 				"Element/Common/Configuration/Source/Terminal/Table.rs",
+
 				"Element/Common/Configuration/Source/Terminal/Shell.rs",
+
 				"Element/Common/Configuration/Source/Terminal/Profile.rs",
+
 				"Element/Common/Configuration/Source/Terminal/DefaultStep.rs",
+
 				"Element/Common/Configuration/Source/Terminal/Environment.rs",
+
 				"Element/Common/Configuration/Source/Terminal/Osc.rs",
+
 				"Element/Common/Configuration/Source/Terminal/Pty.rs",
+
 				"Element/Common/Configuration/Source/Terminal/Persistence.rs",
+
 				"Element/Common/Configuration/Source/Terminal/Validate.rs",
 			],
 
 			Outputs:&[
 				"Element/Common/Configuration/Source/Generated/TerminalRegistry.rs",
+
 				"Element/Common/TypeScript/Generated/TerminalRegistry.ts",
 			],
 
@@ -1968,6 +2185,7 @@ pub fn Generators() -> &'static [Generator] {
 
 			Verb:"TerminalRegistry",
 		},
+
 		Generator {
 			ID:"Maintain.Codegen.ValueConverters",
 
@@ -1995,25 +2213,41 @@ pub fn Generators() -> &'static [Generator] {
 
 			Inputs:&[
 				"Element/Common/Configuration/Source/Value/Converter/Table.rs",
+
 				"Element/Common/Configuration/Source/Value/Converter/Field.rs",
+
 				"Element/Common/Configuration/Source/Value/Converter/Row.rs",
+
 				"Element/Common/Configuration/Source/Value/Converter/Transform.rs",
+
 				"Element/Common/Configuration/Source/Value/Converter/Kind.rs",
+
 				"Element/Common/Configuration/Source/Value/Converter/Validate.rs",
+
 				"Element/Common/Configuration/DTO.json",
+
 				"Dependency/Microsoft/Dependency/Editor/src/vs/workbench/api/common/extHostTypes/position.ts",
+
 				"Dependency/Microsoft/Dependency/Editor/src/vs/workbench/api/common/extHostTypes/range.ts",
+
 				"Dependency/Microsoft/Dependency/Editor/src/vs/workbench/api/common/extHostTypes/selection.ts",
+
 				"Dependency/Microsoft/Dependency/Editor/src/vs/workbench/api/common/extHostTypes/location.ts",
+
 				"Dependency/Microsoft/Dependency/Editor/src/vs/workbench/api/common/extHostTypes/textEdit.ts",
+
 				"Dependency/Microsoft/Dependency/Editor/src/vs/workbench/api/common/extHostTypes/diagnostic.ts",
+
 				"Dependency/Microsoft/Dependency/Editor/src/vs/workbench/api/common/extHostTypes/markdownString.ts",
+
 				"Dependency/Microsoft/Dependency/Editor/src/vs/workbench/api/common/extHostTypes/notebooks.ts",
+
 				"Dependency/Microsoft/Dependency/Editor/src/vs/workbench/contrib/debug/common/debugProtocol.d.ts",
 			],
 
 			Outputs:&[
 				"Element/Common/Configuration/Source/Generated/ValueConverters.rs",
+
 				"Element/Common/TypeScript/Generated/ValueConverters.ts",
 			],
 
@@ -2032,6 +2266,7 @@ pub fn Generators() -> &'static [Generator] {
 
 /// Every catalog derivation in `Catalog::All` order.
 pub fn Derivations() -> &'static [Derivation] {
+
 	static ROWS:&[Derivation] = &[
 		Derivation {
 			ID:"Maintain.FactKeys",
@@ -2063,11 +2298,13 @@ pub fn Derivations() -> &'static [Derivation] {
 
 				Inputs:&[
 					"Target/Knowledge.redb#Upstream.VSCodeProtocol",
+
 					"Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/ExtensionManagement/LanguageFeatures/Routing/Route.rs",
 				],
 
 				Outputs:&[
 					"Element/Mountain/Configuration/Generated/Fact/Keys.rs",
+
 					"Element/Mountain/Configuration/Generated/Fact/Keys.certificate.json",
 				],
 
@@ -2080,6 +2317,7 @@ pub fn Derivations() -> &'static [Derivation] {
 				Gate:"fact-keys",
 			},
 		},
+
 		Derivation {
 			ID:"Maintain.KnowledgeDCE",
 
@@ -2110,19 +2348,29 @@ pub fn Derivations() -> &'static [Derivation] {
 
 				Inputs:&[
 					".config/land/generated/Profile_Descriptors.rs",
+
 					".config/land/generated/profiles",
+
 					"Element/Common/Configuration/Source/Runtime/Build/Define/Table.rs",
+
 					"Target/Knowledge.redb#Upstream.FactScan",
+
 					"Element/Wind/Source/Configuration/Route/Value/Overlays.ts",
+
 					"Element/Wind/Source/IPC/Channel.ts",
+
 					"Element/Wind/Source/IPC/ChannelRouteMap.ts",
+
 					"Element/Wind/Source/Service/TauriMainProcessService/Tier/_IsMountainOwnedRoute.ts",
+
 					"Element/Wind/Source/Shim/Type/ShimLevel.ts",
+
 					"Element/Wind/Source/Utility/Tier.ts",
 				],
 
 				Outputs:&[
 					".config/land/generated/knowledge-dce/Certificate.json",
+
 					"Element/Wind/Source/Service/TauriMainProcessService/Tier/Generated/RouteDispatch.ts",
 				],
 
@@ -2135,6 +2383,7 @@ pub fn Derivations() -> &'static [Derivation] {
 				Gate:"knowledge-dce",
 			},
 		},
+
 		Derivation {
 			ID:"Maintain.ServiceGraph",
 
@@ -2165,9 +2414,13 @@ pub fn Derivations() -> &'static [Derivation] {
 
 				Inputs:&[
 					"Dependency/Microsoft/Dependency/Editor/src",
+
 					"Element/Sky/Source",
+
 					"Element/Wind/Source",
+
 					"Element/Mountain/Configuration/Source",
+
 					"Target/Knowledge.redb",
 				],
 
@@ -2182,6 +2435,7 @@ pub fn Derivations() -> &'static [Derivation] {
 				Gate:"ServiceGraphGate",
 			},
 		},
+
 		Derivation {
 			ID:"Maintain::FeatureMatrix",
 
@@ -2212,13 +2466,21 @@ pub fn Derivations() -> &'static [Derivation] {
 
 				Inputs:&[
 					".config/land/profiles.toml",
+
 					".config/land/generated/pairings.toml",
+
 					".config/land/generated/Profile_Descriptors.rs",
+
 					"Element/Mountain/Cargo.toml",
+
 					".config/land/generated/profiles",
+
 					"Element/Maintain/Configuration/Source/FeatureCore",
+
 					"Element/Maintain/Configuration/Source/FeatureMatrix",
+
 					"Element/Mountain/Configuration/Source",
+
 					"Target/Knowledge.redb#Upstream.VSCodeAPI",
 				],
 
@@ -2235,6 +2497,7 @@ pub fn Derivations() -> &'static [Derivation] {
 				Gate:"FeatureMatrixCheck",
 			},
 		},
+
 		Derivation {
 			ID:"Maintain.FeatureCore",
 
@@ -2265,20 +2528,31 @@ pub fn Derivations() -> &'static [Derivation] {
 
 				Inputs:&[
 					".config/land/profiles.toml",
+
 					".config/land/generated/pairings.toml",
+
 					".config/land/generated/Profile_Descriptors.rs",
+
 					"Element/Mountain/Cargo.toml",
+
 					"Element/Rest/Cargo.toml",
+
 					"Element/Maintain/Cargo.toml",
+
 					"Element/Air/Cargo.toml",
+
 					".config/land/generated/profiles",
+
 					"Element/Maintain/Configuration/Source/FeatureCore",
 				],
 
 				Outputs:&[
 					".config/land/generated/feature-core/Certificate.json",
+
 					"Element/Mountain/Configuration/Generated/FeatureCore/Manifest.rs",
+
 					"Element/Sky/Source/Generated/FeatureCore/Defines.ts",
+
 					"Element/Common/TypeScript/Generated/FeatureCore/Runtime.ts",
 				],
 
@@ -2291,6 +2565,7 @@ pub fn Derivations() -> &'static [Derivation] {
 				Gate:"FeatureCoreCheck",
 			},
 		},
+
 		Derivation {
 			ID:"Maintain.FeatureConformance",
 
@@ -2321,20 +2596,31 @@ pub fn Derivations() -> &'static [Derivation] {
 
 				Inputs:&[
 					".config/land/profiles.toml",
+
 					".config/land/generated/pairings.toml",
+
 					".config/land/generated/Profile_Descriptors.rs",
+
 					"Element/Mountain/Cargo.toml",
+
 					"Element/Rest/Cargo.toml",
+
 					"Element/Maintain/Cargo.toml",
+
 					"Element/Air/Cargo.toml",
+
 					".config/land/generated/profiles",
+
 					"Element/Maintain/Configuration/Source/FeatureCore",
+
 					"Element/Maintain/Configuration/Source/FeatureConformance",
+
 					"Element/Maintain/Configuration/FeatureConformance/Baseline.json",
 				],
 
 				Outputs:&[
 					".config/land/generated/feature-conformance/Report.md",
+
 					".config/land/generated/feature-conformance/Certificate.json",
 				],
 
@@ -2347,6 +2633,7 @@ pub fn Derivations() -> &'static [Derivation] {
 				Gate:"FeatureConformanceGate",
 			},
 		},
+
 		Derivation {
 			ID:"Store.Freeze.Platform",
 
@@ -2392,6 +2679,7 @@ pub fn Derivations() -> &'static [Derivation] {
 				Gate:"DerivationCatalogCheck",
 			},
 		},
+
 		Derivation {
 			ID:"tools.tauri-surface",
 
@@ -2422,31 +2710,53 @@ pub fn Derivations() -> &'static [Derivation] {
 
 				Inputs:&[
 					"Element/Mountain/Configuration/TauriSecurity.json",
+
 					"Element/Mountain/Configuration/Source/Binary/Main/Entry/Window/Build.rs",
+
 					"Element/Mountain/tauri.conf.json",
+
 					"Element/Mountain/Configuration/Source",
+
 					"Element/Sky/Source",
+
 					"Element/Wind/Source",
+
 					"Element/Rest/Configuration/Source",
+
 					"Element/Common/Configuration/Source",
+
 					"Element/Cocoon/Source",
+
 					"Substrate/Hosted/Source/MIME/FromExtension.rs",
+
 					".config/land/profiles.toml",
+
 					".config/land/generated/pairings.toml",
+
 					".config/land/generated/Profile_Descriptors.rs",
+
 					".config/land/generated/profiles",
+
 					"Element/Mountain/Cargo.toml",
+
 					"Element/Maintain/Configuration/Source/Codegen/Output/Tier/CargoFeatures.rs",
+
 					"Element/Maintain/Configuration/Source/Codegen/Output/Tier/Table/Capabilities.rs",
+
 					"Element/Mountain/Configuration/Generated/Transport/Manifest.rs",
 				],
 
 				Outputs:&[
 					"Element/Mountain/Configuration/Generated/Tauri/Security.rs",
+
 					"Element/Mountain/Configuration/Generated/Tauri/SecurityProfiles.rs",
+
 					"Element/Mountain/Configuration/Generated/Tauri/Certificate.json",
+
 					"Element/Mountain/permissions/default.toml",
+
 					"Element/Mountain/permissions/profiles",
+
 					"Element/Mountain/capabilities",
 				],
 
@@ -2459,6 +2769,7 @@ pub fn Derivations() -> &'static [Derivation] {
 				Gate:"tauri-surface",
 			},
 		},
+
 		Derivation {
 			ID:"tools.build-config",
 
@@ -2489,10 +2800,15 @@ pub fn Derivations() -> &'static [Derivation] {
 
 				Inputs:&[
 					".cargo/config.toml",
+
 					"Cargo.toml",
+
 					"Element/Mountain/tauri.conf.json",
+
 					"Element/Maintain/Configuration/Source/Build/Driver/CLI/Stage/TauriConfigOverride.rs",
+
 					"Element/Maintain/Configuration/Source/Build/Driver/CLI/Stage/Execute.rs",
+
 					"Element/Maintain/Configuration/Source/Build/Transaction/Mountain/Tauri/Configure_Tauri.rs",
 				],
 
@@ -2507,6 +2823,7 @@ pub fn Derivations() -> &'static [Derivation] {
 				Gate:"build-config",
 			},
 		},
+
 		Derivation {
 			ID:"tools.nls",
 
@@ -2537,19 +2854,29 @@ pub fn Derivations() -> &'static [Derivation] {
 
 				Inputs:&[
 					"Element/Rest/Target/Bundle",
+
 					"Dependency/Microsoft/Dependency/Editor/build/lib/i18n.ts",
+
 					"Dependency/Microsoft/Dependency/Editor/extensions/*/package.nls*.json",
+
 					"Element/Maintain/Configuration/Source/Tools/NLS.rs",
+
 					"Element/Maintain/Configuration/Source/Tools/NLS/Projection.rs",
+
 					"Element/Maintain/Configuration/Source/Tools/Derive.rs",
+
 					"Element/Common/Configuration/Source/Workbench/Localization/LocaleLabels.rs",
 				],
 
 				Outputs:&[
 					"Element/Common/Configuration/Source/Generated/NLS/PackageBundles.rs",
+
 					"Element/Common/Configuration/Source/Generated/NLS/Locales.rs",
+
 					"Element/Sky/Source/Generated/NLS/PackageBundles.ts",
+
 					"Element/Sky/Source/Generated/NLS/Locales.ts",
+
 					"Element/Common/Configuration/Source/Generated/NLS.rs",
 				],
 
@@ -2562,6 +2889,7 @@ pub fn Derivations() -> &'static [Derivation] {
 				Gate:"nls",
 			},
 		},
+
 		Derivation {
 			ID:"Maintain.Provenance",
 
@@ -2592,6 +2920,7 @@ pub fn Derivations() -> &'static [Derivation] {
 
 				Inputs:&[
 					"Element/Maintain/Model/Generation.json",
+
 					"Element/Maintain/Configuration/Source/Provenance",
 				],
 
@@ -2606,6 +2935,7 @@ pub fn Derivations() -> &'static [Derivation] {
 				Gate:"provenance",
 			},
 		},
+
 		Derivation {
 			ID:"Maintain.RestFacts",
 
@@ -2647,6 +2977,7 @@ pub fn Derivations() -> &'static [Derivation] {
 				Gate:"facts",
 			},
 		},
+
 		Derivation {
 			ID:"Maintain.ContributionGraph",
 
@@ -2679,9 +3010,13 @@ pub fn Derivations() -> &'static [Derivation] {
 
 				Outputs:&[
 					"Element/Maintain/Configuration/Generated/ContributionGraph.rs",
+
 					"Element/Maintain/Configuration/Generated/ContributionGraph.ts",
+
 					"Element/Maintain/Configuration/Generated/ContributionGraphLiveness.ts",
+
 					"Element/Rest/Configuration/Generated/ContributionLiveness.rs",
+
 					".config/land/generated/contribution-graph/Certificate.json",
 				],
 
@@ -2694,6 +3029,7 @@ pub fn Derivations() -> &'static [Derivation] {
 				Gate:"ContributionGraphCheck",
 			},
 		},
+
 		Derivation {
 			ID:"Maintain.Conformance",
 
@@ -2724,9 +3060,13 @@ pub fn Derivations() -> &'static [Derivation] {
 
 				Inputs:&[
 					"Element/Mountain/Configuration/Source/IPC/ReactorConformance/Generated/Certificates.json",
+
 					"Element/Mountain/Configuration/Source/IPC/ReactorConformance/*.rs",
+
 					"Element/Mountain/Configuration/Source/IPC/ReactorConformance/*/*.rs",
+
 					"Substrate/Reactor/Source/Conformance.rs",
+
 					"Substrate/Reactor/Source/Conformance/*.rs",
 				],
 
@@ -2743,6 +3083,7 @@ pub fn Derivations() -> &'static [Derivation] {
 				Gate:"ConformanceGate",
 			},
 		},
+
 		Derivation {
 			ID:"Maintain.LanguageAssociations",
 
@@ -2773,11 +3114,13 @@ pub fn Derivations() -> &'static [Derivation] {
 
 				Inputs:&[
 					"Target/Knowledge.redb",
+
 					"Element/Mountain/Configuration/LanguageAssociations.json",
 				],
 
 				Outputs:&[
 					"Element/Mountain/Configuration/Generated/Fact/LanguageAssociations.rs",
+
 					"Element/Mountain/Configuration/Generated/Fact/LanguageAssociations.certificate.json",
 				],
 
@@ -2790,6 +3133,7 @@ pub fn Derivations() -> &'static [Derivation] {
 				Gate:"LanguageAssociationsGate",
 			},
 		},
+
 		Derivation {
 			ID:"Maintain.AssetTables",
 
@@ -2820,24 +3164,39 @@ pub fn Derivations() -> &'static [Derivation] {
 
 				Inputs:&[
 					"Substrate/Hosted/Source/MIME/FromExtension.rs",
+
 					"Target/Knowledge.redb",
+
 					"Dependency/Microsoft/Dependency/Editor/extensions/theme-abyss/package.nls.json",
+
 					"Dependency/Microsoft/Dependency/Editor/extensions/theme-defaults/package.nls.json",
+
 					"Dependency/Microsoft/Dependency/Editor/extensions/theme-kimbie-dark/package.nls.json",
+
 					"Dependency/Microsoft/Dependency/Editor/extensions/theme-modern-icons/package.nls.json",
+
 					"Dependency/Microsoft/Dependency/Editor/extensions/theme-monokai-dimmed/package.nls.json",
+
 					"Dependency/Microsoft/Dependency/Editor/extensions/theme-monokai/package.nls.json",
+
 					"Dependency/Microsoft/Dependency/Editor/extensions/theme-quietlight/package.nls.json",
+
 					"Dependency/Microsoft/Dependency/Editor/extensions/theme-red/package.nls.json",
+
 					"Dependency/Microsoft/Dependency/Editor/extensions/theme-seti/package.nls.json",
+
 					"Dependency/Microsoft/Dependency/Editor/extensions/theme-solarized-dark/package.nls.json",
+
 					"Dependency/Microsoft/Dependency/Editor/extensions/theme-solarized-light/package.nls.json",
+
 					"Dependency/Microsoft/Dependency/Editor/extensions/theme-tomorrow-night-blue/package.nls.json",
 				],
 
 				Outputs:&[
 					"Element/Mountain/Configuration/Generated/Asset/Tables.rs",
+
 					"Element/Sky/Source/Generated/Asset/Themes.ts",
+
 					"Element/Mountain/Configuration/Generated/Asset/Tables.certificate.json",
 				],
 
@@ -2850,6 +3209,7 @@ pub fn Derivations() -> &'static [Derivation] {
 				Gate:"AssetTablesGate",
 			},
 		},
+
 		Derivation {
 			ID:"Maintain.Codegen.DTO",
 
@@ -2880,23 +3240,37 @@ pub fn Derivations() -> &'static [Derivation] {
 
 				Inputs:&[
 					"Element/Common/Configuration/DTO.json",
+
 					"Element/Common/Configuration/Source",
+
 					"Element/Mountain/Configuration/DTO.json",
+
 					"Element/Mountain/Configuration/Source",
+
 					"Element/Maintain/Configuration/Source/Contract.rs",
+
 					"Element/Maintain/Configuration/Source/Contract",
+
 					"Dependency/Microsoft/Dependency/Editor/src/vs/workbench/api/common/extHost.protocol.ts",
+
 					"Dependency/Microsoft/Dependency/Editor/src/vs/platform/accessibility/common/accessibility.ts",
+
 					"Element/Common/Configuration/Source/Services/Project/Storage/DTO/StorageEntry.rs",
+
 					"Element/Common/Configuration/Source/Services/Project/Storage/DTO/StorageChangeEvent.rs",
+
 					"Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/Dispatch/Sky/Fn.rs",
 				],
 
 				Outputs:&[
 					"Element/Sky/Source/Generated/DTO",
+
 					"Element/Mountain/Configuration/Generated/DTO",
+
 					"Element/Sky/Source/Generated/DTO/Certificate.json",
+
 					"Element/Common/TypeScript/Generated/Contract/CrossLanguage.ts",
+
 					"Element/Common/Configuration/Source/Generated/Contract/CrossLanguage.rs",
 				],
 
@@ -2909,6 +3283,7 @@ pub fn Derivations() -> &'static [Derivation] {
 				Gate:"DTOParity",
 			},
 		},
+
 		Derivation {
 			ID:"Maintain.ReactorDescriptors",
 
@@ -2939,9 +3314,13 @@ pub fn Derivations() -> &'static [Derivation] {
 
 				Inputs:&[
 					"Element/Common/Configuration/Source/Workbench/IPC/Channel.rs",
+
 					"Element/Common/Configuration/Source/Workbench/IPC/Channel/Priority/Priority.rs",
+
 					"Substrate/Store/Source/Foundation/Vocabulary.rs",
+
 					"Element/Mountain/Configuration/Source/IPC/ReactorCommands/Descriptor/Rows.rs",
+
 					"Element/Mountain/Configuration/Source/IPC/ReactorDomainCommands/Descriptor/Rows.rs",
 				],
 
@@ -2956,6 +3335,7 @@ pub fn Derivations() -> &'static [Derivation] {
 				Gate:"ReactorDescriptorsCheck",
 			},
 		},
+
 		Derivation {
 			ID:"Maintain.CommandWire",
 
@@ -2986,16 +3366,23 @@ pub fn Derivations() -> &'static [Derivation] {
 
 				Inputs:&[
 					"Element/Common/Configuration/Source/Workbench/IPC/Channel.rs",
+
 					"Element/Common/Configuration/Source/Workbench/IPC/Channel/Priority/Priority.rs",
+
 					"Element/Mountain/Configuration/Source/IPC/ReactorCommands/Command.rs",
+
 					"Element/Mountain/Configuration/Source/IPC/ReactorCommands/Descriptor/Rows.rs",
+
 					"Element/Mountain/Configuration/Source/IPC/ReactorDomainCommands/Command.rs",
+
 					"Element/Mountain/Configuration/Source/IPC/ReactorDomainCommands/Descriptor/Rows.rs",
+
 					"Substrate/Store/Source/Foundation/Vocabulary.rs",
 				],
 
 				Outputs:&[
 					"Element/Mountain/Configuration/Generated/IPC/CommandWire.rs",
+
 					"Element/Mountain/Configuration/Generated/IPC/CommandWire.certificate.json",
 				],
 
@@ -3008,6 +3395,7 @@ pub fn Derivations() -> &'static [Derivation] {
 				Gate:"CommandWireCheck",
 			},
 		},
+
 		Derivation {
 			ID:"Maintain.TestBuildContract",
 
@@ -3038,19 +3426,33 @@ pub fn Derivations() -> &'static [Derivation] {
 
 				Inputs:&[
 					"Element/Rest/Configuration/Source/Test/Stage/Harness.rs",
+
 					"Element/Rest/Configuration/Source/Test/Gate/Roots.rs",
+
 					"Element/Maintain/Configuration/Source/Build/Driver/CLI/Environment/Test_Build.rs",
+
 					"package.json",
+
 					"Element/Rest/Test/Upstream/Applicability/land.json",
+
 					"Element/Sky/Source/Workbench/TestHarness",
+
 					"Element/Rest/Test/Upstream/Run.mjs",
+
 					"Element/Rest/Test/Upstream/Build.ps1",
+
 					"Element/Rest/Test/Upstream/ElectronOracle.mjs",
+
 					"Element/Mountain/Test/Run.ps1",
+
 					"Element/Mountain/Test/App/TauriIPCTransport.test.mjs",
+
 					"Element/Rest/Configuration/Test/Program.json",
+
 					"Element/Rest/Configuration/Source/Test/Build/Program.rs",
+
 					"Element/Mountain/Configuration/Test/Program.json",
+
 					"Element/Cocoon/Configuration/Test/Program.json",
 				],
 
@@ -3067,6 +3469,7 @@ pub fn Derivations() -> &'static [Derivation] {
 				Gate:"TestBuildContractCheck",
 			},
 		},
+
 		Derivation {
 			ID:"Maintain.DecisionPolicy",
 
@@ -3097,11 +3500,13 @@ pub fn Derivations() -> &'static [Derivation] {
 
 				Inputs:&[
 					"Element/Maintain/Configuration/Source/DecisionPolicy",
+
 					"Substrate/Hosted/Source/Backoff/Policy.rs",
 				],
 
 				Outputs:&[
 					"Element/Common/TypeScript/Generated/DecisionPolicy/DecisionPolicy.ts",
+
 					"Element/Mountain/Configuration/Generated/DecisionPolicy/DecisionPolicy.rs",
 				],
 
@@ -3114,6 +3519,7 @@ pub fn Derivations() -> &'static [Derivation] {
 				Gate:"DecisionPolicyCheck",
 			},
 		},
+
 		Derivation {
 			ID:"Maintain.StateAuthority",
 
@@ -3144,9 +3550,13 @@ pub fn Derivations() -> &'static [Derivation] {
 
 				Inputs:&[
 					"Element/Sky/Model/Services.json",
+
 					"Element/Cocoon/Source/Protocol/Generated/MainThreadProtocol.ts",
+
 					"Element/Sky/Source/Function/Sky/Bridge",
+
 					"Element/Sky/Source/Function/Sky/Bridge/Function/InstallSkyBridge.ts",
+
 					"Element/Wind/Source/IPC/SkyEvent.ts",
 				],
 
@@ -3163,6 +3573,7 @@ pub fn Derivations() -> &'static [Derivation] {
 				Gate:"StateAuthorityCheck",
 			},
 		},
+
 		Derivation {
 			ID:"Maintain.Ownership",
 
@@ -3193,16 +3604,23 @@ pub fn Derivations() -> &'static [Derivation] {
 
 				Inputs:&[
 					"Element/Maintain/Model/Generation.json",
+
 					"Element/Maintain/Configuration/Source/Validate/Check/JSON_Boundary.rs",
+
 					"Element/Maintain/Configuration/Source/Ownership.rs",
+
 					"Element/*/Configuration/Generated",
+
 					"Element/*/Source/Generated",
+
 					".config/land/generated",
 				],
 
 				Outputs:&[
 					"Element/Maintain/Configuration/Generated/Ownership/Ownership.rs",
+
 					"Element/Common/TypeScript/Generated/Ownership/Ownership.ts",
+
 					".config/land/generated/ownership/Ownership.toml",
 				],
 
@@ -3215,6 +3633,7 @@ pub fn Derivations() -> &'static [Derivation] {
 				Gate:"ownership",
 			},
 		},
+
 		Derivation {
 			ID:"Maintain.WorkspaceTopology",
 
@@ -3245,32 +3664,55 @@ pub fn Derivations() -> &'static [Derivation] {
 
 				Inputs:&[
 					"Element/Maintain/Configuration/Source/Build/Resolution/WorkspaceTopology",
+
 					"package.json",
+
 					"Element/Common/package.json",
+
 					"Element/Wind/package.json",
+
 					"Element/Sky/package.json",
+
 					"Element/Cocoon/package.json",
+
 					"Element/Rest/package.json",
+
 					"Element/Worker/package.json",
+
 					"Element/Echo/package.json",
+
 					"Element/Common/tsconfig.base.json",
+
 					"Element/Common/tsconfig.json",
+
 					"Element/Sky/tsconfig.json",
+
 					"Element/Wind/tsconfig.json",
+
 					"Element/Cocoon/tsconfig.json",
+
 					"Element/Echo/tsconfig.base.json",
+
 					"Element/Worker/tsconfig.base.json",
+
 					"Element/Cocoon/vitest.config.ts",
+
 					"Element/Sky/vitest.config.ts",
+
 					"Element/Wind/vitest.config.ts",
+
 					"Element/Sky/astro.config.ts",
+
 					"Cargo.toml",
+
 					"Element/*/Cargo.toml",
+
 					"Substrate/*/Cargo.toml",
 				],
 
 				Outputs:&[
 					"Element/Maintain/Configuration/Generated/WorkspaceTopology/WorkspaceTopology.rs",
+
 					"Element/Common/TypeScript/Generated/WorkspaceTopology/WorkspaceTopology.ts",
 				],
 
@@ -3290,6 +3732,7 @@ pub fn Derivations() -> &'static [Derivation] {
 
 /// Declared artifact families that are not catalog derivations.
 pub fn Other_Artifacts() -> &'static [Extra_Artifact] {
+
 	static ROWS:&[Extra_Artifact] = &[
 		Extra_Artifact {
 			Order:3,
@@ -3311,16 +3754,23 @@ pub fn Other_Artifacts() -> &'static [Extra_Artifact] {
 
 				Inputs:&[
 					".config/land/profiles.toml",
+
 					"Element/Maintain/Configuration/Source/Template",
 				],
 
 				Outputs:&[
 					".config/land/generated/Profile_Descriptors.rs",
+
 					".config/land/generated/pairings.toml",
+
 					".config/land/generated/aliases.toml",
+
 					".config/land/generated/profiles",
+
 					".npmrc",
+
 					".cargo/config.toml",
+
 					"Element/README.md",
 				],
 
@@ -3333,6 +3783,7 @@ pub fn Other_Artifacts() -> &'static [Extra_Artifact] {
 				Gate:"TemplateCheck",
 			},
 		},
+
 		Extra_Artifact {
 			Order:8,
 
@@ -3364,6 +3815,7 @@ pub fn Other_Artifacts() -> &'static [Extra_Artifact] {
 				Gate:"derivations",
 			},
 		},
+
 		Extra_Artifact {
 			Order:26,
 
@@ -3384,13 +3836,17 @@ pub fn Other_Artifacts() -> &'static [Extra_Artifact] {
 
 				Inputs:&[
 					"Substrate/Hosted/Source/ErrorTaxonomy.rs",
+
 					"Element/Common/Configuration/Source/Communication/Telemetry/Schema.rs",
 				],
 
 				Outputs:&[
 					"Element/Common/Configuration/Source/Generated/ErrorTaxonomy.rs",
+
 					"Element/Common/Configuration/Source/Generated/TelemetrySchema.rs",
+
 					"Element/Common/TypeScript/Generated/TelemetrySchema.ts",
+
 					"Element/Common/TypeScript/Function/ErrorTaxonomy.ts",
 				],
 
@@ -3403,6 +3859,7 @@ pub fn Other_Artifacts() -> &'static [Extra_Artifact] {
 				Gate:"ownership",
 			},
 		},
+
 		Extra_Artifact {
 			Order:27,
 
@@ -3425,6 +3882,7 @@ pub fn Other_Artifacts() -> &'static [Extra_Artifact] {
 
 				Outputs:&[
 					"Element/Common/Configuration/Source/Generated/Contract.rs",
+
 					"Element/Common/Configuration/Source/Generated/NLS.rs",
 				],
 
@@ -3437,6 +3895,7 @@ pub fn Other_Artifacts() -> &'static [Extra_Artifact] {
 				Gate:"ownership",
 			},
 		},
+
 		Extra_Artifact {
 			Order:28,
 
@@ -3457,6 +3916,7 @@ pub fn Other_Artifacts() -> &'static [Extra_Artifact] {
 
 				Inputs:&[
 					"Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/Shared/Utilities/Path/EnvironmentDescriptor/Schema.rs",
+
 					"Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/Shared/Utilities/Path/EnvironmentDescriptor/Resolve.rs",
 				],
 
@@ -3473,6 +3933,7 @@ pub fn Other_Artifacts() -> &'static [Extra_Artifact] {
 				Gate:"ownership",
 			},
 		},
+
 		Extra_Artifact {
 			Order:29,
 
@@ -3493,7 +3954,9 @@ pub fn Other_Artifacts() -> &'static [Extra_Artifact] {
 
 				Inputs:&[
 					"Element/Mountain/Configuration/Source/IPC/ReactorConformance.rs",
+
 					"Element/Mountain/Configuration/Source/IPC/ReactorConformance/Report.rs",
+
 					"Element/Mountain/Configuration/Source/IPC/ReactorConformance/Report/Export.rs",
 				],
 
@@ -3510,6 +3973,7 @@ pub fn Other_Artifacts() -> &'static [Extra_Artifact] {
 				Gate:"ownership",
 			},
 		},
+
 		Extra_Artifact {
 			Order:30,
 
@@ -3534,36 +3998,67 @@ pub fn Other_Artifacts() -> &'static [Extra_Artifact] {
 
 				Outputs:&[
 					"Element/Mountain/Configuration/Source/RPC/Generated/Dispatch.rs",
+
 					"Element/Mountain/Configuration/Source/RPC/Generated/Dispatch/Outcome.rs",
+
 					"Element/Mountain/Configuration/Source/RPC/Generated/Dispatch/Resolve.rs",
+
 					"Element/Mountain/Configuration/Source/RPC/Generated/Dispatch/Resolve_Handler.rs",
+
 					"Element/Mountain/Configuration/Source/RPC/Generated/Dispatch/Resolve_Method.rs",
+
 					"Element/Mountain/Configuration/Source/RPC/Generated/Family.rs",
+
 					"Element/Mountain/Configuration/Source/RPC/Generated/Family/EVIDENCE.rs",
+
 					"Element/Mountain/Configuration/Source/RPC/Generated/Family/Handle.rs",
+
 					"Element/Mountain/Configuration/Source/RPC/Generated/Family/PREFIX.rs",
+
 					"Element/Mountain/Configuration/Source/RPC/Generated/Family/Resolve.rs",
+
 					"Element/Mountain/Configuration/Source/RPC/Generated/Family/Resolve_Surface.rs",
+
 					"Element/Mountain/Configuration/Source/RPC/Generated/Family/Split.rs",
+
 					"Element/Mountain/Configuration/Source/RPC/Generated/Gate.rs",
+
 					"Element/Mountain/Configuration/Source/RPC/Generated/Gate/Contract.rs",
+
 					"Element/Mountain/Configuration/Source/RPC/Generated/Gate/Contract/ExpectedDispatch.rs",
+
 					"Element/Mountain/Configuration/Source/RPC/Generated/Gate/Contract/ExpectedGaps.rs",
+
 					"Element/Mountain/Configuration/Source/RPC/Generated/Gate/Contract/Input.rs",
+
 					"Element/Mountain/Configuration/Source/RPC/Generated/Gate/Contract/Lookup.rs",
+
 					"Element/Mountain/Configuration/Source/RPC/Generated/Gate/Contract/Summary.rs",
+
 					"Element/Mountain/Configuration/Source/RPC/Generated/Gate/Contract/Summary/Detail.rs",
+
 					"Element/Mountain/Configuration/Source/RPC/Generated/Gate/Contract/Summary/Passed.rs",
+
 					"Element/Mountain/Configuration/Source/RPC/Generated/Gate/Reporting.rs",
+
 					"Element/Mountain/Configuration/Source/RPC/Generated/Gate/Reporting/Check.rs",
+
 					"Element/Mountain/Configuration/Source/RPC/Generated/Gate/Reporting/Report.rs",
+
 					"Element/Mountain/Configuration/Source/RPC/Generated/Gate/Scanning.rs",
+
 					"Element/Mountain/Configuration/Source/RPC/Generated/Gate/Scanning/Route_Classified.rs",
+
 					"Element/Mountain/Configuration/Source/RPC/Generated/Gate/Scanning/Rust_Files.rs",
+
 					"Element/Mountain/Configuration/Source/RPC/Generated/Gate/Scanning/Scan_Tree.rs",
+
 					"Element/Mountain/Configuration/Source/RPC/Generated/Gate/Verification.rs",
+
 					"Element/Mountain/Configuration/Source/RPC/Generated/Gate/Verification/Evaluate.rs",
+
 					"Element/Mountain/Configuration/Source/RPC/Generated/Gate/Verification/Generated_Lookup.rs",
+
 					"Element/Mountain/Configuration/Source/RPC/Generated/Gate/Verification/Generated_Lookup/ImplLookup.rs",
 				],
 
@@ -3576,6 +4071,7 @@ pub fn Other_Artifacts() -> &'static [Extra_Artifact] {
 				Gate:"ownership",
 			},
 		},
+
 		Extra_Artifact {
 			Order:31,
 
@@ -3600,12 +4096,19 @@ pub fn Other_Artifacts() -> &'static [Extra_Artifact] {
 
 				Outputs:&[
 					"Element/Mountain/Configuration/Source/FactTable/Tables/Generated/Commands.rs",
+
 					"Element/Mountain/Configuration/Source/FactTable/Tables/Generated/Commands/ImplFactTable.rs",
+
 					"Element/Mountain/Configuration/Source/FactTable/Tables/Generated/Environment.rs",
+
 					"Element/Mountain/Configuration/Source/FactTable/Tables/Generated/Environment/ImplFactTable.rs",
+
 					"Element/Mountain/Configuration/Source/FactTable/Tables/Generated/Freezes.rs",
+
 					"Element/Mountain/Configuration/Source/FactTable/Tables/Generated/Freezes/ImplFactTable.rs",
+
 					"Element/Mountain/Configuration/Source/FactTable/Tables/Generated/Terminals.rs",
+
 					"Element/Mountain/Configuration/Source/FactTable/Tables/Generated/Terminals/ImplFactTable.rs",
 				],
 
@@ -3618,6 +4121,7 @@ pub fn Other_Artifacts() -> &'static [Extra_Artifact] {
 				Gate:"ownership",
 			},
 		},
+
 		Extra_Artifact {
 			Order:32,
 
@@ -3653,6 +4157,7 @@ pub fn Other_Artifacts() -> &'static [Extra_Artifact] {
 				Gate:"ownership",
 			},
 		},
+
 		Extra_Artifact {
 			Order:33,
 
@@ -3673,12 +4178,15 @@ pub fn Other_Artifacts() -> &'static [Extra_Artifact] {
 
 				Inputs:&[
 					"Target/Knowledge.redb#Upstream.Contribution",
+
 					"Element/Rest/Configuration/Source/Fact/Upstream/Contribution.rs",
 				],
 
 				Outputs:&[
 					"Element/Rest/Configuration/Generated/ConfigurationModel.rs",
+
 					"Element/Rest/Configuration/Generated/ContributionRegistry.rs",
+
 					"Element/Sky/Source/Generated/ContributionRegistry.ts",
 				],
 
@@ -3691,6 +4199,7 @@ pub fn Other_Artifacts() -> &'static [Extra_Artifact] {
 				Gate:"facts",
 			},
 		},
+
 		Extra_Artifact {
 			Order:34,
 
@@ -3713,7 +4222,9 @@ pub fn Other_Artifacts() -> &'static [Extra_Artifact] {
 
 				Outputs:&[
 					"Element/Rest/Configuration/Source/Server/Generated/Agent_Host_Crypto.rs",
+
 					"Element/Rest/Configuration/Source/Server/Generated/Serialize_Data.rs",
+
 					"Element/Rest/Configuration/Source/Server/Generated/Tabbed.rs",
 				],
 
@@ -3726,6 +4237,7 @@ pub fn Other_Artifacts() -> &'static [Extra_Artifact] {
 				Gate:"ownership",
 			},
 		},
+
 		Extra_Artifact {
 			Order:35,
 
@@ -3746,11 +4258,13 @@ pub fn Other_Artifacts() -> &'static [Extra_Artifact] {
 
 				Inputs:&[
 					"Element/Water/Surface/Source/Surface.rs",
+
 					"Element/Water/SurfaceTable.rs",
 				],
 
 				Outputs:&[
 					"Element/Water/Generated/Water/ILanguageFeaturesService.rs",
+
 					"Element/Water/Generated/Water/ILanguageFeaturesService.json",
 				],
 
@@ -3763,6 +4277,7 @@ pub fn Other_Artifacts() -> &'static [Extra_Artifact] {
 				Gate:"ownership",
 			},
 		},
+
 		Extra_Artifact {
 			Order:36,
 
@@ -3787,11 +4302,17 @@ pub fn Other_Artifacts() -> &'static [Extra_Artifact] {
 
 				Outputs:&[
 					"Element/Wind/Source/Types/Rest/Generated/base/common/charCode.d.ts",
+
 					"Element/Wind/Source/Types/Rest/Generated/base/common/marshallingIds.d.ts",
+
 					"Element/Wind/Source/Types/Rest/Generated/base/common/path.d.ts",
+
 					"Element/Wind/Source/Types/Rest/Generated/base/common/platform.d.ts",
+
 					"Element/Wind/Source/Types/Rest/Generated/base/common/process.d.ts",
+
 					"Element/Wind/Source/Types/Rest/Generated/base/common/uri.d.ts",
+
 					"Element/Wind/Source/Types/Rest/Generated/nls.d.ts",
 				],
 
@@ -3804,6 +4325,7 @@ pub fn Other_Artifacts() -> &'static [Extra_Artifact] {
 				Gate:"ownership",
 			},
 		},
+
 		Extra_Artifact {
 			Order:37,
 
@@ -3828,8 +4350,11 @@ pub fn Other_Artifacts() -> &'static [Extra_Artifact] {
 
 				Outputs:&[
 					"Element/Maintain/Configuration/Source/Format/Context/Generated/Generated.rs",
+
 					"Element/Maintain/Configuration/Source/Format/Context/Generated/Head.rs",
+
 					"Element/Maintain/Configuration/Source/Format/Context/Generated/Refusals.rs",
+
 					"Element/Maintain/Configuration/Source/Format/Context/Generated/Says.rs",
 				],
 
@@ -3842,6 +4367,7 @@ pub fn Other_Artifacts() -> &'static [Extra_Artifact] {
 				Gate:"ownership",
 			},
 		},
+
 		Extra_Artifact {
 			Order:38,
 
@@ -3862,14 +4388,23 @@ pub fn Other_Artifacts() -> &'static [Extra_Artifact] {
 
 				Inputs:&[
 					"Element/Rest/Configuration/Generated/ConfigurationModel.rs",
+
 					"Element/Mountain/Configuration/Generated/Water/Surfaces.rs",
+
 					"Element/Mountain/Configuration/Generated/Transport/Manifest.rs",
+
 					"Element/Mountain/Configuration/Generated/FeatureCore/Manifest.rs",
+
 					"Element/Mountain/Configuration/Generated/Fact/Keys.rs",
+
 					"Element/Mountain/Configuration/Generated/Fact/VSCodeAPI.rs",
+
 					"Element/Mountain/Configuration/Generated/Fact/VSCodeDts.rs",
+
 					"Element/Mountain/Configuration/Generated/Fact/LanguageAssociations.rs",
+
 					"Element/Mountain/Configuration/Generated/Asset/Tables.rs",
+
 					"Element/Mountain/Configuration/Generated/IPC/CommandWire.rs",
 				],
 
@@ -3884,6 +4419,7 @@ pub fn Other_Artifacts() -> &'static [Extra_Artifact] {
 				Gate:"ownership",
 			},
 		},
+
 		Extra_Artifact {
 			Order:39,
 
@@ -3904,6 +4440,7 @@ pub fn Other_Artifacts() -> &'static [Extra_Artifact] {
 
 				Inputs:&[
 					"Element/Rest/Configuration/Generated/ContributionRegistry.rs",
+
 					"Element/Mountain/Configuration/Generated/Rest/Commands.rs",
 				],
 
@@ -3918,6 +4455,7 @@ pub fn Other_Artifacts() -> &'static [Extra_Artifact] {
 				Gate:"ownership",
 			},
 		},
+
 		Extra_Artifact {
 			Order:40,
 
@@ -3938,6 +4476,7 @@ pub fn Other_Artifacts() -> &'static [Extra_Artifact] {
 
 				Inputs:&[
 					"Element/Mountain/Configuration/Generated/Fact/VSCodeAPI.rs",
+
 					"Element/Mountain/Configuration/Generated/Fact/VSCodeDts.rs",
 				],
 
@@ -3952,6 +4491,7 @@ pub fn Other_Artifacts() -> &'static [Extra_Artifact] {
 				Gate:"ownership",
 			},
 		},
+
 		Extra_Artifact {
 			Order:41,
 
@@ -3972,13 +4512,17 @@ pub fn Other_Artifacts() -> &'static [Extra_Artifact] {
 
 				Inputs:&[
 					"Element/Rest/Configuration/Source/Fact/Upstream/VSCodeSchema/Write.rs",
+
 					"Target/Knowledge.redb#Upstream.VSCodeAPI",
+
 					"Target/Knowledge.redb#Upstream.VSCodeDTS",
+
 					"Target/Knowledge.redb#Upstream.VSCodeDTSSurface",
 				],
 
 				Outputs:&[
 					"Element/Mountain/Configuration/Generated/Fact/VSCodeAPI.rs",
+
 					"Element/Mountain/Configuration/Generated/Fact/VSCodeDts.rs",
 				],
 
@@ -3998,6 +4542,7 @@ pub fn Other_Artifacts() -> &'static [Extra_Artifact] {
 
 /// Every `Codegen::Engine::Verb::Enum` variant in clap enum order.
 pub fn Codegen_Verbs() -> &'static [Codegen_Verb] {
+
 	static ROWS:&[Codegen_Verb] = &[
 		Codegen_Verb {
 			Enum:crate::Codegen::Engine::Verb::Enum::Product,
@@ -4016,6 +4561,7 @@ pub fn Codegen_Verbs() -> &'static [Codegen_Verb] {
 
 			Run:Run_Product,
 		},
+
 		Codegen_Verb {
 			Enum:crate::Codegen::Engine::Verb::Enum::Identity,
 
@@ -4033,6 +4579,7 @@ pub fn Codegen_Verbs() -> &'static [Codegen_Verb] {
 
 			Run:Run_Identity,
 		},
+
 		Codegen_Verb {
 			Enum:crate::Codegen::Engine::Verb::Enum::Endpoint,
 
@@ -4050,6 +4597,7 @@ pub fn Codegen_Verbs() -> &'static [Codegen_Verb] {
 
 			Run:Run_Endpoint,
 		},
+
 		Codegen_Verb {
 			Enum:crate::Codegen::Engine::Verb::Enum::Sync,
 
@@ -4067,6 +4615,7 @@ pub fn Codegen_Verbs() -> &'static [Codegen_Verb] {
 
 			Run:Run_Sync,
 		},
+
 		Codegen_Verb {
 			Enum:crate::Codegen::Engine::Verb::Enum::Contract,
 
@@ -4084,6 +4633,7 @@ pub fn Codegen_Verbs() -> &'static [Codegen_Verb] {
 
 			Run:Run_Contract,
 		},
+
 		Codegen_Verb {
 			Enum:crate::Codegen::Engine::Verb::Enum::Reconcile,
 
@@ -4101,6 +4651,7 @@ pub fn Codegen_Verbs() -> &'static [Codegen_Verb] {
 
 			Run:Run_Reconcile,
 		},
+
 		Codegen_Verb {
 			Enum:crate::Codegen::Engine::Verb::Enum::Tier,
 
@@ -4118,6 +4669,7 @@ pub fn Codegen_Verbs() -> &'static [Codegen_Verb] {
 
 			Run:Run_Tier,
 		},
+
 		Codegen_Verb {
 			Enum:crate::Codegen::Engine::Verb::Enum::SwallowRules,
 
@@ -4135,6 +4687,7 @@ pub fn Codegen_Verbs() -> &'static [Codegen_Verb] {
 
 			Run:Run_SwallowRules,
 		},
+
 		Codegen_Verb {
 			Enum:crate::Codegen::Engine::Verb::Enum::DirectoryFence,
 
@@ -4152,6 +4705,7 @@ pub fn Codegen_Verbs() -> &'static [Codegen_Verb] {
 
 			Run:Run_DirectoryFence,
 		},
+
 		Codegen_Verb {
 			Enum:crate::Codegen::Engine::Verb::Enum::Reverse,
 
@@ -4169,6 +4723,7 @@ pub fn Codegen_Verbs() -> &'static [Codegen_Verb] {
 
 			Run:Run_Reverse,
 		},
+
 		Codegen_Verb {
 			Enum:crate::Codegen::Engine::Verb::Enum::Services,
 
@@ -4186,6 +4741,7 @@ pub fn Codegen_Verbs() -> &'static [Codegen_Verb] {
 
 			Run:Run_Services,
 		},
+
 		Codegen_Verb {
 			Enum:crate::Codegen::Engine::Verb::Enum::Transport,
 
@@ -4203,6 +4759,7 @@ pub fn Codegen_Verbs() -> &'static [Codegen_Verb] {
 
 			Run:Run_Transport,
 		},
+
 		Codegen_Verb {
 			Enum:crate::Codegen::Engine::Verb::Enum::DTO,
 
@@ -4220,6 +4777,7 @@ pub fn Codegen_Verbs() -> &'static [Codegen_Verb] {
 
 			Run:Run_DTO,
 		},
+
 		Codegen_Verb {
 			Enum:crate::Codegen::Engine::Verb::Enum::Profiles,
 
@@ -4237,6 +4795,7 @@ pub fn Codegen_Verbs() -> &'static [Codegen_Verb] {
 
 			Run:Run_Profiles,
 		},
+
 		Codegen_Verb {
 			Enum:crate::Codegen::Engine::Verb::Enum::MainThreadProtocol,
 
@@ -4254,6 +4813,7 @@ pub fn Codegen_Verbs() -> &'static [Codegen_Verb] {
 
 			Run:Run_MainThreadProtocol,
 		},
+
 		Codegen_Verb {
 			Enum:crate::Codegen::Engine::Verb::Enum::SkyBridgeAdapters,
 
@@ -4271,6 +4831,7 @@ pub fn Codegen_Verbs() -> &'static [Codegen_Verb] {
 
 			Run:Run_SkyBridgeAdapters,
 		},
+
 		Codegen_Verb {
 			Enum:crate::Codegen::Engine::Verb::Enum::DiagnosticRegistry,
 
@@ -4288,6 +4849,7 @@ pub fn Codegen_Verbs() -> &'static [Codegen_Verb] {
 
 			Run:Run_DiagnosticRegistry,
 		},
+
 		Codegen_Verb {
 			Enum:crate::Codegen::Engine::Verb::Enum::EnvironmentRegistry,
 
@@ -4305,6 +4867,7 @@ pub fn Codegen_Verbs() -> &'static [Codegen_Verb] {
 
 			Run:Run_EnvironmentRegistry,
 		},
+
 		Codegen_Verb {
 			Enum:crate::Codegen::Engine::Verb::Enum::URISchemeRegistry,
 
@@ -4322,6 +4885,7 @@ pub fn Codegen_Verbs() -> &'static [Codegen_Verb] {
 
 			Run:Run_URISchemeRegistry,
 		},
+
 		Codegen_Verb {
 			Enum:crate::Codegen::Engine::Verb::Enum::TerminalRegistry,
 
@@ -4339,6 +4903,7 @@ pub fn Codegen_Verbs() -> &'static [Codegen_Verb] {
 
 			Run:Run_TerminalRegistry,
 		},
+
 		Codegen_Verb {
 			Enum:crate::Codegen::Engine::Verb::Enum::ValueConverters,
 
@@ -4363,6 +4928,7 @@ pub fn Codegen_Verbs() -> &'static [Codegen_Verb] {
 
 /// Every `Gate::Derivation` outcome in harness order.
 pub fn Derivation_Gates() -> &'static [Gate] {
+
 	static ROWS:&[Gate] = &[
 		Gate {
 			Name:"DerivationCatalogCheck",
@@ -4373,6 +4939,7 @@ pub fn Derivation_Gates() -> &'static [Gate] {
 
 			Run:crate::Gate::Derivation::Catalog_Check,
 		},
+
 		Gate {
 			Name:"DerivationLedgerCheck",
 
@@ -4382,6 +4949,7 @@ pub fn Derivation_Gates() -> &'static [Gate] {
 
 			Run:crate::Gate::Derivation::Ledger_Check,
 		},
+
 		Gate {
 			Name:"FeatureMatrixCheck",
 
@@ -4391,6 +4959,7 @@ pub fn Derivation_Gates() -> &'static [Gate] {
 
 			Run:crate::Gate::Derivation::Feature_Matrix_Check,
 		},
+
 		Gate {
 			Name:"FeatureCoreCheck",
 
@@ -4400,6 +4969,7 @@ pub fn Derivation_Gates() -> &'static [Gate] {
 
 			Run:crate::Gate::Derivation::Feature_Core_Check,
 		},
+
 		Gate {
 			Name:"KnowledgeDCEGate",
 
@@ -4409,6 +4979,7 @@ pub fn Derivation_Gates() -> &'static [Gate] {
 
 			Run:crate::Gate::Derivation::Knowledge_DCE_Gate,
 		},
+
 		Gate {
 			Name:"ServiceGraphGate",
 
@@ -4418,6 +4989,7 @@ pub fn Derivation_Gates() -> &'static [Gate] {
 
 			Run:crate::Gate::Derivation::Service_Graph_Gate,
 		},
+
 		Gate {
 			Name:"ConformanceGate",
 
@@ -4427,6 +4999,7 @@ pub fn Derivation_Gates() -> &'static [Gate] {
 
 			Run:crate::Gate::Derivation::Conformance_Gate,
 		},
+
 		Gate {
 			Name:"FeatureConformanceGate",
 
@@ -4436,6 +5009,7 @@ pub fn Derivation_Gates() -> &'static [Gate] {
 
 			Run:crate::Gate::Derivation::Feature_Conformance_Gate,
 		},
+
 		Gate {
 			Name:"ReactorDescriptorsCheck",
 
@@ -4445,6 +5019,7 @@ pub fn Derivation_Gates() -> &'static [Gate] {
 
 			Run:crate::Gate::Derivation::Reactor_Descriptors_Check,
 		},
+
 		Gate {
 			Name:"TestBuildContractCheck",
 
@@ -4454,6 +5029,7 @@ pub fn Derivation_Gates() -> &'static [Gate] {
 
 			Run:crate::Gate::Derivation::Test_Build_Contract_Check,
 		},
+
 		Gate {
 			Name:"LanguageAssociationsGate",
 
@@ -4463,6 +5039,7 @@ pub fn Derivation_Gates() -> &'static [Gate] {
 
 			Run:crate::LanguageAssociations::Gate::Check,
 		},
+
 		Gate {
 			Name:"AssetTablesGate",
 
@@ -4472,6 +5049,7 @@ pub fn Derivation_Gates() -> &'static [Gate] {
 
 			Run:crate::AssetTables::Gate::Check,
 		},
+
 		Gate {
 			Name:"CommandWireCheck",
 
@@ -4481,6 +5059,7 @@ pub fn Derivation_Gates() -> &'static [Gate] {
 
 			Run:crate::CommandWire::Gate::Check,
 		},
+
 		Gate {
 			Name:"DecisionPolicyCheck",
 
@@ -4490,6 +5069,7 @@ pub fn Derivation_Gates() -> &'static [Gate] {
 
 			Run:crate::DecisionPolicy::Gate::Check,
 		},
+
 		Gate {
 			Name:"StateAuthorityCheck",
 
@@ -4499,6 +5079,7 @@ pub fn Derivation_Gates() -> &'static [Gate] {
 
 			Run:crate::StateAuthority::Check,
 		},
+
 		Gate {
 			Name:"BuildIntegralityCheck",
 
@@ -4508,6 +5089,7 @@ pub fn Derivation_Gates() -> &'static [Gate] {
 
 			Run:crate::Build::Driver::Integrality::Fn,
 		},
+
 		Gate {
 			Name:"OwnershipMapCheck",
 
@@ -4517,6 +5099,7 @@ pub fn Derivation_Gates() -> &'static [Gate] {
 
 			Run:crate::Ownership::Check::Fn,
 		},
+
 		Gate {
 			Name:"BuildOrderCheck",
 
@@ -4526,6 +5109,7 @@ pub fn Derivation_Gates() -> &'static [Gate] {
 
 			Run:crate::Build::Order::Fn,
 		},
+
 		Gate {
 			Name:"WorkspaceTopologyCheck",
 
@@ -4535,6 +5119,7 @@ pub fn Derivation_Gates() -> &'static [Gate] {
 
 			Run:crate::Build::Resolution::WorkspaceTopology::Check::Fn,
 		},
+
 		Gate {
 			Name:"ValidationHarnessCheck",
 
@@ -4551,6 +5136,7 @@ pub fn Derivation_Gates() -> &'static [Gate] {
 
 /// Every `Validate::Registry::All` checker in execution order.
 pub fn Validators() -> &'static [Validator] {
+
 	static ROWS:&[Validator] = &[
 		Validator {
 			Name:"profiles",
@@ -4559,6 +5145,7 @@ pub fn Validators() -> &'static [Validator] {
 
 			Run:crate::Validate::Check::Profiles::Run,
 		},
+
 		Validator {
 			Name:"golden",
 
@@ -4566,6 +5153,7 @@ pub fn Validators() -> &'static [Validator] {
 
 			Run:crate::Validate::Check::Golden::Run,
 		},
+
 		Validator {
 			Name:"defines",
 
@@ -4573,6 +5161,7 @@ pub fn Validators() -> &'static [Validator] {
 
 			Run:crate::Validate::Check::Defines::Run,
 		},
+
 		Validator {
 			Name:"tauri-config",
 
@@ -4580,6 +5169,7 @@ pub fn Validators() -> &'static [Validator] {
 
 			Run:crate::Validate::Check::Tauri_Config::Run,
 		},
+
 		Validator {
 			Name:"dto-contracts",
 
@@ -4587,6 +5177,7 @@ pub fn Validators() -> &'static [Validator] {
 
 			Run:crate::Validate::Check::DTO_Contracts::Run,
 		},
+
 		Validator {
 			Name:"runtime-ts",
 
@@ -4594,6 +5185,7 @@ pub fn Validators() -> &'static [Validator] {
 
 			Run:crate::Validate::Check::Runtime_Ts::Run,
 		},
+
 		Validator {
 			Name:"fact-keys",
 
@@ -4601,6 +5193,7 @@ pub fn Validators() -> &'static [Validator] {
 
 			Run:crate::Validate::Check::Fact_Derived_Keys::Run,
 		},
+
 		Validator {
 			Name:"facts",
 
@@ -4608,6 +5201,7 @@ pub fn Validators() -> &'static [Validator] {
 
 			Run:crate::Validate::Check::Facts::Run,
 		},
+
 		Validator {
 			Name:"knowledge-dce",
 
@@ -4615,6 +5209,7 @@ pub fn Validators() -> &'static [Validator] {
 
 			Run:crate::Validate::Check::Knowledge_DCE_Parity::Run,
 		},
+
 		Validator {
 			Name:"shared-framework",
 
@@ -4622,6 +5217,7 @@ pub fn Validators() -> &'static [Validator] {
 
 			Run:crate::Validate::Check::Shared_Framework::Run,
 		},
+
 		Validator {
 			Name:"bundle-dce",
 
@@ -4629,6 +5225,7 @@ pub fn Validators() -> &'static [Validator] {
 
 			Run:crate::Validate::Check::Bundle_DCE::Run,
 		},
+
 		Validator {
 			Name:"derivations",
 
@@ -4636,6 +5233,7 @@ pub fn Validators() -> &'static [Validator] {
 
 			Run:crate::Validate::Check::Derivations::Run,
 		},
+
 		Validator {
 			Name:"provenance",
 
@@ -4643,6 +5241,7 @@ pub fn Validators() -> &'static [Validator] {
 
 			Run:crate::Validate::Check::Provenance::Run,
 		},
+
 		Validator {
 			Name:"tauri-surface",
 
@@ -4650,6 +5249,7 @@ pub fn Validators() -> &'static [Validator] {
 
 			Run:crate::Validate::Registry::Tool_Tauri_Surface,
 		},
+
 		Validator {
 			Name:"tauri-scripts",
 
@@ -4657,6 +5257,7 @@ pub fn Validators() -> &'static [Validator] {
 
 			Run:crate::Validate::Registry::Tool_Tauri_Scripts,
 		},
+
 		Validator {
 			Name:"tauri-global-api",
 
@@ -4664,6 +5265,7 @@ pub fn Validators() -> &'static [Validator] {
 
 			Run:crate::Validate::Registry::Tool_Tauri_Global_API,
 		},
+
 		Validator {
 			Name:"tauri-patch-boundary",
 
@@ -4671,6 +5273,7 @@ pub fn Validators() -> &'static [Validator] {
 
 			Run:crate::Validate::Registry::Tool_Tauri_Patch_Boundary,
 		},
+
 		Validator {
 			Name:"build-config",
 
@@ -4678,6 +5281,7 @@ pub fn Validators() -> &'static [Validator] {
 
 			Run:crate::Validate::Registry::Tool_Build_Config,
 		},
+
 		Validator {
 			Name:"nls",
 
@@ -4685,6 +5289,7 @@ pub fn Validators() -> &'static [Validator] {
 
 			Run:crate::Validate::Registry::Tool_NLS,
 		},
+
 		Validator {
 			Name:"coverage-matrix",
 
@@ -4692,6 +5297,7 @@ pub fn Validators() -> &'static [Validator] {
 
 			Run:crate::Validate::Registry::Tool_Coverage_Matrix,
 		},
+
 		Validator {
 			Name:"service-graph",
 
@@ -4699,6 +5305,7 @@ pub fn Validators() -> &'static [Validator] {
 
 			Run:crate::Validate::Registry::Service_Graph,
 		},
+
 		Validator {
 			Name:"oxc-facade",
 
@@ -4706,6 +5313,7 @@ pub fn Validators() -> &'static [Validator] {
 
 			Run:crate::Validate::Check::Oxc_Facade::Run,
 		},
+
 		Validator {
 			Name:"acronym-naming",
 
@@ -4713,6 +5321,7 @@ pub fn Validators() -> &'static [Validator] {
 
 			Run:crate::Validate::Check::Acronym_Naming::Run,
 		},
+
 		Validator {
 			Name:"dependency-graph",
 
@@ -4720,6 +5329,7 @@ pub fn Validators() -> &'static [Validator] {
 
 			Run:crate::Validate::Check::Dependency_Graph::Run,
 		},
+
 		Validator {
 			Name:"dependency-pins",
 
@@ -4727,6 +5337,7 @@ pub fn Validators() -> &'static [Validator] {
 
 			Run:crate::Validate::Check::Dependency_Pins::Run,
 		},
+
 		Validator {
 			Name:"test-applicability",
 
@@ -4734,6 +5345,7 @@ pub fn Validators() -> &'static [Validator] {
 
 			Run:crate::Validate::Check::Test_Applicability::Run,
 		},
+
 		Validator {
 			Name:"inventory-drift",
 
@@ -4741,6 +5353,7 @@ pub fn Validators() -> &'static [Validator] {
 
 			Run:crate::Validate::Check::Inventory_Drift::Run,
 		},
+
 		Validator {
 			Name:"generator-scripts",
 
@@ -4748,6 +5361,7 @@ pub fn Validators() -> &'static [Validator] {
 
 			Run:crate::Validate::Check::Generator_Scripts::Run,
 		},
+
 		Validator {
 			Name:"json-boundary",
 
@@ -4755,6 +5369,7 @@ pub fn Validators() -> &'static [Validator] {
 
 			Run:crate::Validate::Check::JSON_Boundary::Run,
 		},
+
 		Validator {
 			Name:"boundary-tokens",
 
@@ -4762,6 +5377,7 @@ pub fn Validators() -> &'static [Validator] {
 
 			Run:crate::Validate::Check::Boundary_Tokens::Run,
 		},
+
 		Validator {
 			Name:"certificate-literals",
 
@@ -4769,6 +5385,7 @@ pub fn Validators() -> &'static [Validator] {
 
 			Run:crate::Validate::Check::Certificate_Literals::Run,
 		},
+
 		Validator {
 			Name:"silent-failure",
 
@@ -4776,6 +5393,7 @@ pub fn Validators() -> &'static [Validator] {
 
 			Run:crate::Validate::Check::Silent_Failure::Run,
 		},
+
 		Validator {
 			Name:"main-thread-policy",
 
@@ -4783,6 +5401,7 @@ pub fn Validators() -> &'static [Validator] {
 
 			Run:crate::Validate::Check::MainThreadPolicy::Run,
 		},
+
 		Validator {
 			Name:"ownership",
 
@@ -4790,6 +5409,7 @@ pub fn Validators() -> &'static [Validator] {
 
 			Run:crate::Ownership::Check::Validate,
 		},
+
 		Validator {
 			Name:"build-order",
 
@@ -4797,6 +5417,7 @@ pub fn Validators() -> &'static [Validator] {
 
 			Run:crate::Build::Order::Validate,
 		},
+
 		Validator {
 			Name:"workspace-topology",
 
@@ -4804,6 +5425,7 @@ pub fn Validators() -> &'static [Validator] {
 
 			Run:crate::Build::Resolution::WorkspaceTopology::Check::Validate,
 		},
+
 		Validator {
 			Name:"environment-registry",
 
@@ -4811,6 +5433,7 @@ pub fn Validators() -> &'static [Validator] {
 
 			Run:crate::Validate::Check::Environment_Registry::Run,
 		},
+
 		Validator {
 			Name:"verification-matrix",
 
@@ -4818,6 +5441,7 @@ pub fn Validators() -> &'static [Validator] {
 
 			Run:crate::Validate::Check::Verification_Matrix::Run,
 		},
+
 		Validator {
 			Name:"object-ownership",
 
@@ -4825,6 +5449,7 @@ pub fn Validators() -> &'static [Validator] {
 
 			Run:crate::Validate::Check::Object_Ownership::Run,
 		},
+
 		Validator {
 			Name:"readiness-literals",
 
@@ -4832,6 +5457,7 @@ pub fn Validators() -> &'static [Validator] {
 
 			Run:crate::Validate::Check::Readiness_Literals::Run,
 		},
+
 		Validator {
 			Name:"port-channel-literals",
 
@@ -4839,6 +5465,7 @@ pub fn Validators() -> &'static [Validator] {
 
 			Run:crate::Validate::Check::Port_Channel_Literals::Run,
 		},
+
 		Validator {
 			Name:"duplicate-identity",
 
@@ -4846,6 +5473,7 @@ pub fn Validators() -> &'static [Validator] {
 
 			Run:crate::Validate::Check::Duplicate_Identity::Run,
 		},
+
 		Validator {
 			Name:"doc-links",
 
@@ -4853,6 +5481,7 @@ pub fn Validators() -> &'static [Validator] {
 
 			Run:crate::Validate::Check::Doc_Links::Run,
 		},
+
 		Validator {
 			Name:"session-scope",
 
@@ -4867,7 +5496,9 @@ pub fn Validators() -> &'static [Validator] {
 
 /// Codegen operations in build order as `(name, operation)` pairs.
 pub fn Codegen_Operations()
+
 -> Vec<(&'static str, crate::Codegen::Engine::Verb::Enum)> {
+
 	let mut Rows:Vec<&'static Codegen_Verb> = Codegen_Verbs()
 		.iter()
 		.filter(|Each| Each.Operation_Order.is_some())
@@ -4882,17 +5513,20 @@ pub fn Codegen_Operations()
 pub fn Find_Codegen(
 	Operation:crate::Codegen::Engine::Verb::Enum,
 ) -> Option<&'static Codegen_Verb> {
+
 	Codegen_Verbs().iter().find(|Each| Each.Enum == Operation)
 }
 
 /// Look up a catalog derivation by domain id.
 pub fn Find_Derivation(ID:&str) -> Option<&'static Derivation> {
+
 	Derivations().iter().find(|Each| Each.ID == ID)
 }
 
 /// Registry-backed CLI verbs derived from `Codegen`, `Derivations` and the
 /// `Verb` of every derivation row.
 pub fn Cli_Verbs() -> Vec<Cli_Verb> {
+
 	let mut Out:Vec<Cli_Verb> = vec![
 		Cli_Verb {
 			Name:"Codegen",
@@ -4901,6 +5535,7 @@ pub fn Cli_Verbs() -> Vec<Cli_Verb> {
 
 			Kind:Cli_Kind::Codegen,
 		},
+
 		Cli_Verb {
 			Name:"Derivations",
 
@@ -4912,7 +5547,9 @@ pub fn Cli_Verbs() -> Vec<Cli_Verb> {
 
 	for Each in Derivations() {
 		if Each.Verb.is_empty()
+
 			|| Out.iter().any(|Known| Known.Name == Each.Verb)
+
 		{
 			continue;
 		}
@@ -4930,6 +5567,7 @@ pub fn Cli_Verbs() -> Vec<Cli_Verb> {
 /// Codegen help rows: every verb spelling with its registry description in
 /// enum order. `Codegen::Engine::Verb::Enum` doc comments must equal these.
 pub fn Codegen_Help() -> Vec<(&'static str, &'static str)> {
+
 	let mut Rows:Vec<&'static Codegen_Verb> = Codegen_Verbs().iter().collect();
 
 	Rows.sort_by_key(|Each| Each.Enum_Order);
@@ -4938,6 +5576,7 @@ pub fn Codegen_Help() -> Vec<(&'static str, &'static str)> {
 }
 
 fn Strings(Values:&[&'static str]) -> Vec<serde_json::Value> {
+
 	Values
 		.iter()
 		.map(|Each| serde_json::Value::String((*Each).to_string()))
@@ -4946,6 +5585,7 @@ fn Strings(Values:&[&'static str]) -> Vec<serde_json::Value> {
 
 /// Render one `Generators[]` row.
 pub fn Generator_Value(Row:&Generator) -> serde_json::Value {
+
 	serde_json::json!({
 		"Certificate":Row.Certificate,
 		"CertificatePolicy":Row.Certificate_Policy,
@@ -4969,6 +5609,7 @@ pub fn Generator_Value(Row:&Generator) -> serde_json::Value {
 
 /// Render one `Artifacts[]` row.
 pub fn Ledger_Value(Row:&Ledger_Row) -> serde_json::Value {
+
 	serde_json::json!({
 		"Certificate":Row.Certificate,
 		"CertificatePolicy":Row.Certificate_Policy,
@@ -4988,6 +5629,7 @@ pub fn Ledger_Value(Row:&Ledger_Row) -> serde_json::Value {
 
 /// The canonical `Land.Generation/1` ledger rendered from the registry rows.
 pub fn Generation_JSON() -> serde_json::Value {
+
 	let mut Artifacts:Vec<(u8, &Ledger_Row)> = Vec::new();
 
 	for Each in Derivations() {
@@ -5024,10 +5666,12 @@ pub fn Generation_JSON() -> serde_json::Value {
 }
 
 fn JSON_String(Value:&serde_json::Value, Key:&str) -> String {
+
 	Value.get(Key).and_then(serde_json::Value::as_str).unwrap_or("").to_string()
 }
 
 fn JSON_Strings(Value:&serde_json::Value, Key:&str) -> Vec<String> {
+
 	Value
 		.get(Key)
 		.and_then(serde_json::Value::as_array)
@@ -5050,11 +5694,16 @@ fn Push(
 
 	Subject:Option<&'static str>,
 ) {
+
 	Findings.push(Finding::New(
 		"Registry",
+
 		Severity::Error,
+
 		Code,
+
 		Message,
+
 		Subject,
 	));
 }
@@ -5066,6 +5715,7 @@ fn Compare_Artifact_Projection(
 
 	Row:&Ledger_Row,
 ) {
+
 	let Domain = match JSON_String(Recorded, "Domain").is_empty() {
 		true => JSON_String(Recorded, "Owner"),
 
@@ -5074,37 +5724,57 @@ fn Compare_Artifact_Projection(
 
 	for (Field, Expected, Actual) in [
 		("ID", Row.ID.to_string(), JSON_String(Recorded, "ID")),
+
 		("Domain", Row.Domain.to_string(), Domain),
+
 		(
 			"Producer",
+
 			Row.Producer.to_string(),
+
 			JSON_String(Recorded, "Producer"),
 		),
+
 		("Source", Row.Source.to_string(), JSON_String(Recorded, "Source")),
+
 		("Version", Row.Version.to_string(), JSON_String(Recorded, "Version")),
+
 		("Schema", Row.Schema.to_string(), JSON_String(Recorded, "Schema")),
+
 		(
 			"Certificate",
+
 			Row.Certificate.to_string(),
+
 			JSON_String(Recorded, "Certificate"),
 		),
+
 		(
 			"CertificatePolicy",
+
 			Row.Certificate_Policy.to_string(),
+
 			JSON_String(Recorded, "CertificatePolicy"),
 		),
+
 		("Regen", Row.Regen.to_string(), JSON_String(Recorded, "Regen")),
+
 		("Policy", Row.Policy.to_string(), JSON_String(Recorded, "Policy")),
+
 		("Gate", Row.Gate.to_string(), JSON_String(Recorded, "Gate")),
 	] {
 		if Actual != Expected {
 			Push(
 				Findings,
+
 				"LedgerRowDrift",
+
 				format!(
 					"artifact row `{}` field `{Field}`: registry `{Expected}` != ledger `{Actual}`",
+
 					Row.ID
 				),
+
 				Some(Row.ID),
 			);
 		}
@@ -5113,31 +5783,42 @@ fn Compare_Artifact_Projection(
 	for (Field, Expected, Actual) in [
 		(
 			"Inputs",
+
 			Row.Inputs
 				.iter()
 				.map(|Each| (*Each).to_string())
 				.collect::<Vec<_>>(),
+
 			JSON_Strings(Recorded, "Inputs"),
 		),
+
 		(
 			"Outputs",
+
 			Row.Outputs
 				.iter()
 				.map(|Each| (*Each).to_string())
 				.collect::<Vec<_>>(),
+
 			JSON_Strings(Recorded, "Outputs"),
 		),
 	] {
 		if Actual != Expected {
 			Push(
 				Findings,
+
 				"LedgerRowDrift",
+
 				format!(
 					"artifact row `{}` field `{Field}`: registry [{}] != ledger [{}]",
+
 					Row.ID,
+
 					Expected.join(", "),
+
 					Actual.join(", ")
 				),
+
 				Some(Row.ID),
 			);
 		}
@@ -5153,6 +5834,7 @@ fn Compare_Row(
 
 	Row_ID:&'static str,
 ) {
+
 	let Empty = serde_json::Map::new();
 
 	let Expected_Fields = Expected.as_object().unwrap_or(&Empty);
@@ -5163,14 +5845,18 @@ fn Compare_Row(
 		if Recorded_Fields.get(Field) != Some(Value) {
 			Push(
 				Findings,
+
 				"LedgerRowDrift",
+
 				format!(
 					"row `{Row_ID}` field `{Field}`: registry `{Value}` != ledger `{}`",
+
 					Recorded_Fields
 						.get(Field)
 						.map(|Each| Each.to_string())
 						.unwrap_or_else(|| String::from("<missing>"))
 				),
+
 				Some(Row_ID),
 			);
 		}
@@ -5180,8 +5866,11 @@ fn Compare_Row(
 		if !Expected_Fields.contains_key(Field) {
 			Push(
 				Findings,
+
 				"LedgerRowDrift",
+
 				format!("row `{Row_ID}` has unexpected ledger field `{Field}`"),
+
 				Some(Row_ID),
 			);
 		}
@@ -5192,6 +5881,7 @@ fn Compare_Row(
 /// once in its ledger section with every field equal, no extra row may exist,
 /// and every non-row section must equal `Generation_JSON()`. Read-only.
 pub fn Ledger_Findings(Root:&Path) -> Vec<Finding> {
+
 	let mut Findings:Vec<Finding> = Vec::new();
 
 	let Ledger_Path = Root.join(crate::Provenance::Contract::Ledger_Relative);
@@ -5202,8 +5892,11 @@ pub fn Ledger_Findings(Root:&Path) -> Vec<Finding> {
 		Err(Why) => {
 			Push(
 				&mut Findings,
+
 				"LedgerUnreadable",
+
 				format!("{}: {Why}", Ledger_Path.display()),
+
 				None,
 			);
 
@@ -5217,8 +5910,11 @@ pub fn Ledger_Findings(Root:&Path) -> Vec<Finding> {
 		Err(Why) => {
 			Push(
 				&mut Findings,
+
 				"LedgerMalformed",
+
 				format!("{}: {Why}", Ledger_Path.display()),
+
 				None,
 			);
 
@@ -5232,10 +5928,13 @@ pub fn Ledger_Findings(Root:&Path) -> Vec<Finding> {
 		if Ledger.get(Key) != Expected.get(Key) {
 			Push(
 				&mut Findings,
+
 				"LedgerSectionDrift",
+
 				format!(
 					"generation ledger section `{Key}` differs from Registry::Generation_JSON()"
 				),
+
 				None,
 			);
 		}
@@ -5256,10 +5955,13 @@ pub fn Ledger_Findings(Root:&Path) -> Vec<Finding> {
 	if Recorded_Generators.is_empty() && Recorded_Artifacts.is_empty() {
 		Push(
 			&mut Findings,
+
 			"LedgerArtifactsMissing",
+
 			String::from(
 				"generation ledger has no Generators or Artifacts rows",
 			),
+
 			None,
 		);
 
@@ -5275,6 +5977,7 @@ pub fn Ledger_Findings(Root:&Path) -> Vec<Finding> {
 			.iter()
 			.filter(|Value| {
 				Value.get("ID").and_then(serde_json::Value::as_str)
+
 					== Some(Row.ID)
 			})
 			.collect();
@@ -5283,11 +5986,15 @@ pub fn Ledger_Findings(Root:&Path) -> Vec<Finding> {
 			0 => {
 				Push(
 					&mut Findings,
+
 					"LedgerRowMissing",
+
 					format!(
 						"generation ledger Generators has no row for registry generator `{}`",
+
 						Row.ID
 					),
+
 					Some(Row.ID),
 				)
 			},
@@ -5301,11 +6008,15 @@ pub fn Ledger_Findings(Root:&Path) -> Vec<Finding> {
 			Count => {
 				Push(
 					&mut Findings,
+
 					"LedgerRowDuplicate",
+
 					format!(
 						"generation ledger declares generator `{}` {Count} times; registry requires exactly one row",
+
 						Row.ID
 					),
+
 					Some(Row.ID),
 				)
 			},
@@ -5318,10 +6029,13 @@ pub fn Ledger_Findings(Root:&Path) -> Vec<Finding> {
 		if !Expected_Generators.iter().any(|Each| Each == &ID) {
 			Push(
 				&mut Findings,
+
 				"LedgerRowUnexpected",
+
 				format!(
 					"generation ledger Generators row `{ID}` is not declared in Registry::Generators()"
 				),
+
 				None,
 			);
 		}
@@ -5335,6 +6049,7 @@ pub fn Ledger_Findings(Root:&Path) -> Vec<Finding> {
 				.iter()
 				.filter(|Value| {
 					Value.get("ID").and_then(serde_json::Value::as_str)
+
 						== Some(Row.Ledger.ID)
 				})
 				.collect();
@@ -5343,11 +6058,15 @@ pub fn Ledger_Findings(Root:&Path) -> Vec<Finding> {
 				0 => {
 					Push(
 						&mut Findings,
+
 						"LedgerRowMissing",
+
 						format!(
 							"generation ledger Generators has no row for catalog domain `{}` (ledger id `{}`)",
+
 							Row.ID, Row.Ledger.ID
 						),
+
 						Some(Row.ID),
 					)
 				},
@@ -5355,7 +6074,9 @@ pub fn Ledger_Findings(Root:&Path) -> Vec<Finding> {
 				1 => {
 					Compare_Artifact_Projection(
 						&mut Findings,
+
 						Matches[0],
+
 						&Row.Ledger,
 					)
 				},
@@ -5363,11 +6084,15 @@ pub fn Ledger_Findings(Root:&Path) -> Vec<Finding> {
 				Count => {
 					Push(
 						&mut Findings,
+
 						"LedgerRowDuplicate",
+
 						format!(
 							"generation ledger declares `{}` {Count} times; catalog domain `{}` requires exactly one row",
+
 							Row.Ledger.ID, Row.ID
 						),
+
 						Some(Row.ID),
 					)
 				},
@@ -5382,6 +6107,7 @@ pub fn Ledger_Findings(Root:&Path) -> Vec<Finding> {
 			.iter()
 			.filter(|Value| {
 				Value.get("ID").and_then(serde_json::Value::as_str)
+
 					== Some(Row.Ledger.ID)
 			})
 			.collect();
@@ -5390,11 +6116,15 @@ pub fn Ledger_Findings(Root:&Path) -> Vec<Finding> {
 			0 => {
 				Push(
 					&mut Findings,
+
 					"LedgerRowMissing",
+
 					format!(
 						"generation ledger Artifacts has no row for catalog domain `{}` (ledger id `{}`)",
+
 						Row.ID, Row.Ledger.ID
 					),
+
 					Some(Row.ID),
 				)
 			},
@@ -5404,8 +6134,11 @@ pub fn Ledger_Findings(Root:&Path) -> Vec<Finding> {
 
 				Compare_Row(
 					&mut Findings,
+
 					Matches[0],
+
 					&Expected_Row,
+
 					Row.Ledger.ID,
 				);
 			},
@@ -5413,11 +6146,15 @@ pub fn Ledger_Findings(Root:&Path) -> Vec<Finding> {
 			Count => {
 				Push(
 					&mut Findings,
+
 					"LedgerRowDuplicate",
+
 					format!(
 						"generation ledger declares `{}` {Count} times; catalog domain `{}` requires exactly one row",
+
 						Row.Ledger.ID, Row.ID
 					),
+
 					Some(Row.ID),
 				)
 			},
@@ -5431,6 +6168,7 @@ pub fn Ledger_Findings(Root:&Path) -> Vec<Finding> {
 			.iter()
 			.filter(|Value| {
 				Value.get("ID").and_then(serde_json::Value::as_str)
+
 					== Some(Each.Ledger.ID)
 			})
 			.collect();
@@ -5439,11 +6177,15 @@ pub fn Ledger_Findings(Root:&Path) -> Vec<Finding> {
 			0 => {
 				Push(
 					&mut Findings,
+
 					"LedgerRowMissing",
+
 					format!(
 						"generation ledger Artifacts has no row for declared artifact `{}`",
+
 						Each.Ledger.ID
 					),
+
 					Some(Each.Ledger.ID),
 				)
 			},
@@ -5453,8 +6195,11 @@ pub fn Ledger_Findings(Root:&Path) -> Vec<Finding> {
 
 				Compare_Row(
 					&mut Findings,
+
 					Matches[0],
+
 					&Expected_Row,
+
 					Each.Ledger.ID,
 				);
 			},
@@ -5462,11 +6207,15 @@ pub fn Ledger_Findings(Root:&Path) -> Vec<Finding> {
 			Count => {
 				Push(
 					&mut Findings,
+
 					"LedgerRowDuplicate",
+
 					format!(
 						"generation ledger declares `{}` {Count} times; registry requires exactly one row",
+
 						Each.Ledger.ID
 					),
+
 					Some(Each.Ledger.ID),
 				)
 			},
@@ -5479,10 +6228,13 @@ pub fn Ledger_Findings(Root:&Path) -> Vec<Finding> {
 		if !Expected_Artifacts.iter().any(|Each| Each == &ID) {
 			Push(
 				&mut Findings,
+
 				"LedgerRowUnexpected",
+
 				format!(
 					"generation ledger Artifacts row `{ID}` is not declared in the registry"
 				),
+
 				None,
 			);
 		}
@@ -5493,6 +6245,7 @@ pub fn Ledger_Findings(Root:&Path) -> Vec<Finding> {
 
 /// Structural and cross-table validation of the registry.
 pub fn Validate() -> Vec<Finding> {
+
 	let mut Findings:Vec<Finding> = Vec::new();
 
 	let mut Seen_Generators:BTreeSet<&'static str> = BTreeSet::new();
@@ -5500,25 +6253,41 @@ pub fn Validate() -> Vec<Finding> {
 	for Row in Generators() {
 		for (Field, Value) in [
 			("ID", Row.ID),
+
 			("Owner", Row.Owner),
+
 			("Producer", Row.Producer),
+
 			("Source", Row.Source),
+
 			("Version", Row.Version),
+
 			("Schema", Row.Schema),
+
 			("Regen", Row.Regen),
+
 			("Policy", Row.Policy),
+
 			("Status", Row.Status),
+
 			("Model", Row.Model),
+
 			("Renderer", Row.Renderer),
+
 			("Effect", Row.Effect),
+
 			("Gate", Row.Gate),
+
 			("CertificatePolicy", Row.Certificate_Policy),
 		] {
 			if Value.is_empty() {
 				Push(
 					&mut Findings,
+
 					"EmptyGeneratorField",
+
 					format!("generator `{}` field {Field} is empty", Row.ID),
+
 					Some(Row.ID),
 				);
 			}
@@ -5527,8 +6296,11 @@ pub fn Validate() -> Vec<Finding> {
 		if Row.Inputs.is_empty() {
 			Push(
 				&mut Findings,
+
 				"EmptyGeneratorInputs",
+
 				format!("generator `{}` declares no inputs", Row.ID),
+
 				Some(Row.ID),
 			);
 		}
@@ -5538,7 +6310,9 @@ pub fn Validate() -> Vec<Finding> {
 
 		let Expected = crate::Provenance::Contract::Expected_Certificate_Policy(
 			&Outputs,
+
 			Row.Certificate,
+
 			Row.Gate,
 		);
 
@@ -5547,23 +6321,29 @@ pub fn Validate() -> Vec<Finding> {
 		) {
 			Push(
 				&mut Findings,
+
 				"UnknownCertificatePolicy",
+
 				format!(
 					"generator `{}` CertificatePolicy `{}` is not Canonical, \
 					 GateOnly or DirectiveOnly",
 					Row.ID, Row.Certificate_Policy
 				),
+
 				Some(Row.ID),
 			);
 		} else if !Expected.is_empty() && Row.Certificate_Policy != Expected {
 			Push(
 				&mut Findings,
+
 				"CertificatePolicyMismatch",
+
 				format!(
 					"generator `{}` CertificatePolicy `{}` does not match its \
 					 outputs, certificate and gate (expected `{Expected}`)",
 					Row.ID, Row.Certificate_Policy
 				),
+
 				Some(Row.ID),
 			);
 		}
@@ -5571,8 +6351,11 @@ pub fn Validate() -> Vec<Finding> {
 		if !Seen_Generators.insert(Row.ID) {
 			Push(
 				&mut Findings,
+
 				"DuplicateGeneratorID",
+
 				format!("generator `{}` is registered more than once", Row.ID),
+
 				Some(Row.ID),
 			);
 		}
@@ -5580,11 +6363,15 @@ pub fn Validate() -> Vec<Finding> {
 		if Row.ID.starts_with("Maintain.Codegen.") && Row.Verb.is_empty() {
 			Push(
 				&mut Findings,
+
 				"CodegenGeneratorWithoutVerb",
+
 				format!(
 					"codegen generator `{}` does not name its `Codegen_Verbs` spelling",
+
 					Row.ID
 				),
+
 				Some(Row.ID),
 			);
 		}
@@ -5594,11 +6381,15 @@ pub fn Validate() -> Vec<Finding> {
 				None => {
 					Push(
 						&mut Findings,
+
 						"UnknownGeneratorVerb",
+
 						format!(
 							"generator `{}` names codegen verb `{}` which is not registered",
+
 							Row.ID, Row.Verb
 						),
+
 						Some(Row.ID),
 					)
 				},
@@ -5607,11 +6398,15 @@ pub fn Validate() -> Vec<Finding> {
 					if Verb.Ledger_ID != Row.ID {
 						Push(
 							&mut Findings,
+
 							"GeneratorVerbLedgerMismatch",
+
 							format!(
 								"generator `{}` verb `{}` owns ledger id `{}`",
+
 								Row.ID, Row.Verb, Verb.Ledger_ID
 							),
+
 							Some(Row.ID),
 						);
 					}
@@ -5619,11 +6414,15 @@ pub fn Validate() -> Vec<Finding> {
 					if Verb.Operation_Order.is_none() {
 						Push(
 							&mut Findings,
+
 							"GeneratorVerbNotOperation",
+
 							format!(
 								"generator `{}` names non-operation verb `{}`",
+
 								Row.ID, Row.Verb
 							),
+
 							Some(Row.ID),
 						);
 					}
@@ -5640,8 +6439,11 @@ pub fn Validate() -> Vec<Finding> {
 		if Row.ID.is_empty() {
 			Push(
 				&mut Findings,
+
 				"EmptyID",
+
 				String::from("a registered derivation has an empty id"),
+
 				None,
 			);
 		}
@@ -5649,8 +6451,11 @@ pub fn Validate() -> Vec<Finding> {
 		if Row.Version.is_empty() {
 			Push(
 				&mut Findings,
+
 				"EmptyVersion",
+
 				format!("derivation `{}` has an empty version", Row.ID),
+
 				Some(Row.ID),
 			);
 		}
@@ -5658,8 +6463,11 @@ pub fn Validate() -> Vec<Finding> {
 		if Row.Description.is_empty() {
 			Push(
 				&mut Findings,
+
 				"EmptyDescription",
+
 				format!("derivation `{}` has an empty description", Row.ID),
+
 				Some(Row.ID),
 			);
 		}
@@ -5667,8 +6475,11 @@ pub fn Validate() -> Vec<Finding> {
 		if Row.Verb.is_empty() {
 			Push(
 				&mut Findings,
+
 				"EmptyVerb",
+
 				format!("derivation `{}` has an empty CLI verb", Row.ID),
+
 				Some(Row.ID),
 			);
 		}
@@ -5676,23 +6487,31 @@ pub fn Validate() -> Vec<Finding> {
 		if !Seen_Derivations.insert(Row.ID) {
 			Push(
 				&mut Findings,
+
 				"DuplicateID",
+
 				format!("derivation `{}` is registered more than once", Row.ID),
+
 				Some(Row.ID),
 			);
 		}
 
 		if !Row.ID.chars().all(|Each| {
 			Each.is_ascii_alphanumeric()
+
 				|| matches!(Each, '.' | '_' | '-' | ':')
 		}) {
 			Push(
 				&mut Findings,
+
 				"InvalidID",
+
 				format!(
 					"derivation `{}` id must be ASCII letters, digits or . _ - :",
+
 					Row.ID
 				),
+
 				Some(Row.ID),
 			);
 		}
@@ -5701,23 +6520,35 @@ pub fn Validate() -> Vec<Finding> {
 
 		for (Field, Value) in [
 			("ID", Ledger.ID),
+
 			("Domain", Ledger.Domain),
+
 			("Producer", Ledger.Producer),
+
 			("Source", Ledger.Source),
+
 			("Version", Ledger.Version),
+
 			("Schema", Ledger.Schema),
+
 			("Regen", Ledger.Regen),
+
 			("Policy", Ledger.Policy),
+
 			("Gate", Ledger.Gate),
 		] {
 			if Value.is_empty() {
 				Push(
 					&mut Findings,
+
 					"EmptyLedgerField",
+
 					format!(
 						"derivation `{}` ledger field {Field} is empty",
+
 						Row.ID
 					),
+
 					Some(Row.ID),
 				);
 			}
@@ -5726,11 +6557,15 @@ pub fn Validate() -> Vec<Finding> {
 		if !Seen_Ledger.insert(Ledger.ID) {
 			Push(
 				&mut Findings,
+
 				"DuplicateLedgerID",
+
 				format!(
 					"derivation `{}` ledger id `{}` is projected more than once",
+
 					Row.ID, Ledger.ID
 				),
+
 				Some(Row.ID),
 			);
 		}
@@ -5738,11 +6573,15 @@ pub fn Validate() -> Vec<Finding> {
 		if Ledger.Inputs.is_empty() {
 			Push(
 				&mut Findings,
+
 				"EmptyLedgerInputs",
+
 				format!(
 					"derivation `{}` ledger row declares no inputs",
+
 					Row.ID
 				),
+
 				Some(Row.ID),
 			);
 		}
@@ -5750,11 +6589,15 @@ pub fn Validate() -> Vec<Finding> {
 		if !crate::Provenance::Contract::Policy_Allowed(Ledger.Policy) {
 			Push(
 				&mut Findings,
+
 				"UnknownLedgerPolicy",
+
 				format!(
 					"derivation `{}` ledger policy `{}` is not CheckedIn, BuildOnly, Mixed or DirectiveOnly",
+
 					Row.ID, Ledger.Policy
 				),
+
 				Some(Row.ID),
 			);
 		} else {
@@ -5767,11 +6610,15 @@ pub fn Validate() -> Vec<Finding> {
 			if Ledger.Policy != Expected {
 				Push(
 					&mut Findings,
+
 					"LedgerPolicyMismatch",
+
 					format!(
 						"derivation `{}` ledger policy `{}` does not match its outputs (expected `{Expected}`)",
+
 						Row.ID, Ledger.Policy
 					),
+
 					Some(Row.ID),
 				);
 			}
@@ -5779,7 +6626,9 @@ pub fn Validate() -> Vec<Finding> {
 			let Expected_Certificate =
 				crate::Provenance::Contract::Expected_Certificate_Policy(
 					&Outputs,
+
 					Ledger.Certificate,
+
 					Ledger.Gate,
 				);
 
@@ -5788,41 +6637,54 @@ pub fn Validate() -> Vec<Finding> {
 			) {
 				Push(
 					&mut Findings,
+
 					"UnknownCertificatePolicy",
+
 					format!(
 						"derivation `{}` CertificatePolicy `{}` is not \
 						 Canonical, GateOnly or DirectiveOnly",
 						Row.ID, Ledger.Certificate_Policy
 					),
+
 					Some(Row.ID),
 				);
 			} else if !Expected_Certificate.is_empty()
+
 				&& Ledger.Certificate_Policy != Expected_Certificate
 			{
 				Push(
 					&mut Findings,
+
 					"CertificatePolicyMismatch",
+
 					format!(
 						"derivation `{}` CertificatePolicy `{}` does not \
 						 match its outputs, certificate and gate (expected \
 						 `{Expected_Certificate}`)",
 						Row.ID, Ledger.Certificate_Policy
 					),
+
 					Some(Row.ID),
 				);
 			}
 		}
 
 		if !Ledger.Certificate.is_empty()
+
 			&& !Ledger.Outputs.iter().any(|Each| *Each == Ledger.Certificate)
+
 		{
 			Push(
 				&mut Findings,
+
 				"LedgerCertificateNotOutput",
+
 				format!(
 					"derivation `{}` certificate `{}` is not one of its declared outputs",
+
 					Row.ID, Ledger.Certificate
 				),
+
 				Some(Row.ID),
 			);
 		}
@@ -5839,11 +6701,15 @@ pub fn Validate() -> Vec<Finding> {
 		if !Seen_Verbs.insert(Verb.Name) {
 			Push(
 				&mut Findings,
+
 				"DuplicateCodegenVerb",
+
 				format!(
 					"codegen verb `{}` is registered more than once",
+
 					Verb.Name
 				),
+
 				Some(Verb.Name),
 			);
 		}
@@ -5851,11 +6717,15 @@ pub fn Validate() -> Vec<Finding> {
 		if !Seen_Enum_Order.insert(Verb.Enum_Order) {
 			Push(
 				&mut Findings,
+
 				"DuplicateCodegenEnumOrder",
+
 				format!(
 					"codegen verb `{}` repeats enum order {}",
+
 					Verb.Name, Verb.Enum_Order
 				),
+
 				Some(Verb.Name),
 			);
 		}
@@ -5868,11 +6738,15 @@ pub fn Validate() -> Vec<Finding> {
 		if Spelling != Verb.Name {
 			Push(
 				&mut Findings,
+
 				"CodegenVerbSpellingDrift",
+
 				format!(
 					"codegen verb `{}` has enum spelling `{Spelling}`",
+
 					Verb.Name
 				),
+
 				Some(Verb.Name),
 			);
 		}
@@ -5882,11 +6756,15 @@ pub fn Validate() -> Vec<Finding> {
 				if !Seen_Operation_Order.insert(Order) {
 					Push(
 						&mut Findings,
+
 						"DuplicateCodegenOperationOrder",
+
 						format!(
 							"codegen verb `{}` repeats operation order {Order}",
+
 							Verb.Name
 						),
+
 						Some(Verb.Name),
 					);
 				}
@@ -5894,11 +6772,15 @@ pub fn Validate() -> Vec<Finding> {
 				if !Verb.Non_Operation.is_empty() {
 					Push(
 						&mut Findings,
+
 						"CodegenOperationClassified",
+
 						format!(
 							"codegen verb `{}` is both an operation and classified non-operation",
+
 							Verb.Name
 						),
+
 						Some(Verb.Name),
 					);
 				}
@@ -5908,11 +6790,15 @@ pub fn Validate() -> Vec<Finding> {
 				if Verb.Non_Operation.is_empty() {
 					Push(
 						&mut Findings,
+
 						"CodegenVerbUnclassified",
+
 						format!(
 							"codegen verb `{}` is neither an operation nor classified non-operation",
+
 							Verb.Name
 						),
+
 						Some(Verb.Name),
 					);
 				}
@@ -5920,11 +6806,15 @@ pub fn Validate() -> Vec<Finding> {
 				if !Verb.Ledger_ID.is_empty() {
 					Push(
 						&mut Findings,
+
 						"CodegenNonOperationLedger",
+
 						format!(
 							"non-operation codegen verb `{}` claims ledger id `{}`",
+
 							Verb.Name, Verb.Ledger_ID
 						),
+
 						Some(Verb.Name),
 					);
 				}
@@ -5942,11 +6832,15 @@ pub fn Validate() -> Vec<Finding> {
 			if Matches != 1 {
 				Push(
 					&mut Findings,
+
 					"CodegenLedgerLink",
+
 					format!(
 						"codegen verb `{}` ledger id `{}` has {Matches} matching generator rows, expected 1",
+
 						Verb.Name, Verb.Ledger_ID
 					),
+
 					Some(Verb.Name),
 				);
 			}
@@ -5962,10 +6856,13 @@ pub fn Validate() -> Vec<Finding> {
 		if !Codegen_Verbs().iter().any(|Each| Each.Enum == *Variant) {
 			Push(
 				&mut Findings,
+
 				"UnregisteredCodegenVariant",
+
 				format!(
 					"Verb::Enum variant `{Spelling}` has no Registry::Codegen_Verbs row"
 				),
+
 				None,
 			);
 		}
@@ -5978,12 +6875,17 @@ pub fn Validate() -> Vec<Finding> {
 	if Recorded_Operations.len() != Expected_Operations.len() {
 		Push(
 			&mut Findings,
+
 			"CodegenOperationsCount",
+
 			format!(
 				"Operations::Const has {} entries but registry declares {} operations",
+
 				Recorded_Operations.len(),
+
 				Expected_Operations.len()
 			),
+
 			None,
 		);
 	}
@@ -5991,15 +6893,19 @@ pub fn Validate() -> Vec<Finding> {
 	for (Index, (Name, Enum)) in Expected_Operations.iter().enumerate() {
 		match Recorded_Operations.get(Index) {
 			Some((Recorded_Name, Recorded_Enum))
+
 				if Recorded_Name == Name && Recorded_Enum == Enum => {},
 
 			Some((Recorded_Name, _)) => {
 				Push(
 					&mut Findings,
+
 					"CodegenOperationsDrift",
+
 					format!(
 						"Operations::Const[{Index}] is `{Recorded_Name}` but registry expects `{Name}`"
 					),
+
 					None,
 				)
 			},
@@ -6007,10 +6913,13 @@ pub fn Validate() -> Vec<Finding> {
 			None => {
 				Push(
 					&mut Findings,
+
 					"CodegenOperationsDrift",
+
 					format!(
 						"Operations::Const is missing registry operation `{Name}` at position {Index}"
 					),
+
 					None,
 				)
 			},
@@ -6024,11 +6933,15 @@ pub fn Validate() -> Vec<Finding> {
 		if Each.Name.is_empty() || !Seen_Gates.insert(Each.Name) {
 			Push(
 				&mut Findings,
+
 				"DuplicateGate",
+
 				format!(
 					"derivation gate `{}` is empty or registered more than once",
+
 					Each.Name
 				),
+
 				Some(Each.Name),
 			);
 		}
@@ -6040,11 +6953,15 @@ pub fn Validate() -> Vec<Finding> {
 		if Each.Name.is_empty() || !Seen_Validators.insert(Each.Name) {
 			Push(
 				&mut Findings,
+
 				"DuplicateValidator",
+
 				format!(
 					"validator `{}` is empty or registered more than once",
+
 					Each.Name
 				),
+
 				Some(Each.Name),
 			);
 		}
@@ -6058,19 +6975,25 @@ pub fn Validate() -> Vec<Finding> {
 		let Gate = Row.Ledger.Gate;
 
 		let Named = Gate_Source.contains(&format!("\"{Gate}\""))
+
 			|| Derivation_Gate_Source.contains(&format!("\"{Gate}\""));
 
 		if !(Seen_Gates.contains(Gate)
 			|| Seen_Validators.contains(Gate)
 			|| Named)
+
 		{
 			Push(
 				&mut Findings,
+
 				"UnresolvedGate",
+
 				format!(
 					"derivation `{}` gate `{Gate}` is neither a derivation gate, a validator nor a named Gate::Fn row",
+
 					Row.ID
 				),
+
 				Some(Row.ID),
 			);
 		}
@@ -6089,10 +7012,13 @@ pub fn Validate() -> Vec<Finding> {
 			None => {
 				Push(
 					&mut Findings,
+
 					"OrphanBehavior",
+
 					format!(
 						"catalog behavior `{Behavior_ID}` has no Registry::Derivations row"
 					),
+
 					Some(Behavior_ID),
 				)
 			},
@@ -6101,10 +7027,13 @@ pub fn Validate() -> Vec<Finding> {
 				if Row.ID != Domain_ID {
 					Push(
 						&mut Findings,
+
 						"BehaviorIDDrift",
+
 						format!(
 							"catalog behavior `{Behavior_ID}` implements domain id `{Domain_ID}`"
 						),
+
 						Some(Row.ID),
 					);
 				}
@@ -6112,11 +7041,15 @@ pub fn Validate() -> Vec<Finding> {
 				if Row.Version != Domain_Version {
 					Push(
 						&mut Findings,
+
 						"BehaviorVersionDrift",
+
 						format!(
 							"derivation `{}` registry version `{}` != implemented VERSION `{Domain_Version}`",
+
 							Row.ID, Row.Version
 						),
+
 						Some(Row.ID),
 					);
 				}
@@ -6128,11 +7061,15 @@ pub fn Validate() -> Vec<Finding> {
 		if !Seen_Behaviors.contains(Row.ID) {
 			Push(
 				&mut Findings,
+
 				"MissingBehavior",
+
 				format!(
 					"derivation `{}` has no Catalog behavior (Run/Emit/Check) registered",
+
 					Row.ID
 				),
+
 				Some(Row.ID),
 			);
 		}
@@ -6144,11 +7081,15 @@ pub fn Validate() -> Vec<Finding> {
 		if Each.Name.is_empty() || !Seen_Cli.insert(Each.Name) {
 			Push(
 				&mut Findings,
+
 				"DuplicateCliVerb",
+
 				format!(
 					"CLI verb `{}` is empty or registered more than once",
+
 					Each.Name
 				),
+
 				Some(Each.Name),
 			);
 		}
@@ -6160,6 +7101,7 @@ pub fn Validate() -> Vec<Finding> {
 /// Machine-readable registry projection for consumers that previously kept
 /// hand-maintained lists.
 pub fn JSON() -> serde_json::Value {
+
 	serde_json::json!({
 		"Cli_Verbs":Cli_Verbs()
 			.iter()
@@ -6210,94 +7152,116 @@ pub fn JSON() -> serde_json::Value {
 }
 
 fn Run_Product(Root:&Path, DryRun:bool) -> Type<bool> {
+
 	crate::Codegen::Product::Merge::Fn::Fn(Root, DryRun)
 		.map(|Each| Each.Changed)
 }
 
 fn Run_Identity(Root:&Path, DryRun:bool) -> Type<bool> {
+
 	crate::Codegen::Generator::Identity::Fn::Fn(Root, DryRun)
 }
 
 fn Run_Endpoint(Root:&Path, DryRun:bool) -> Type<bool> {
+
 	crate::Codegen::Generator::Endpoint::Fn(Root, DryRun)
 }
 
 fn Run_Sync(Root:&Path, DryRun:bool) -> Type<bool> {
+
 	crate::Codegen::Sync::Run::Fn::Fn(Root, DryRun)
 }
 
 fn Run_Contract(Root:&Path, DryRun:bool) -> Type<bool> {
+
 	crate::Codegen::Engine::Contract::Fn::Fn(Root, DryRun)
 }
 
 fn Run_Reconcile(Root:&Path, _DryRun:bool) -> Type<bool> {
+
 	crate::Codegen::Engine::Reconcile::Fn(Root)
 }
 
 fn Run_Tier(Root:&Path, DryRun:bool) -> Type<bool> {
+
 	crate::Codegen::Output::Tier::Fn::Fn(Root, DryRun)
 }
 
 fn Run_SwallowRules(Root:&Path, DryRun:bool) -> Type<bool> {
+
 	crate::Codegen::Generator::SwallowRules::Fn::Fn(Root, DryRun)
 }
 
 fn Run_DirectoryFence(Root:&Path, DryRun:bool) -> Type<bool> {
+
 	crate::Codegen::Generator::DirectoryFence::Fn::Fn(Root, DryRun)
 }
 
 fn Run_Reverse(Root:&Path, DryRun:bool) -> Type<bool> {
+
 	crate::Codegen::Generator::Reverse::Fn::Fn(Root, DryRun)
 }
 
 fn Run_MainThreadProtocol(Root:&Path, DryRun:bool) -> Type<bool> {
+
 	crate::Codegen::Generator::MainThreadProtocol::Fn(Root, DryRun)
 }
 
 fn Run_SkyBridgeAdapters(Root:&Path, DryRun:bool) -> Type<bool> {
+
 	crate::Codegen::Generator::SkyBridgeAdapters::Fn(Root, DryRun)
 }
 
 fn Run_Services(Root:&Path, DryRun:bool) -> Type<bool> {
+
 	crate::Codegen::Generator::Services::Run::Fn(Root, DryRun)
 }
 
 fn Run_Transport(Root:&Path, DryRun:bool) -> Type<bool> {
+
 	crate::Codegen::Output::Transport::Fn::Fn(Root, DryRun)
 }
 
 fn Run_DTO(Root:&Path, DryRun:bool) -> Type<bool> {
+
 	crate::Codegen::Generator::DTO::Fn::Fn(Root, DryRun)
 }
 
 fn Run_Profiles(Root:&Path, DryRun:bool) -> Type<bool> {
+
 	crate::Template::Profiles::Project::Fn(Root, DryRun)
 		.map_err(crate::Runtime::Error::Enum::Refused)
 }
 
 fn Run_DiagnosticRegistry(Root:&Path, DryRun:bool) -> Type<bool> {
+
 	crate::Codegen::Generator::DiagnosticRegistry::Fn(Root, DryRun)
 }
 
 fn Run_EnvironmentRegistry(Root:&Path, DryRun:bool) -> Type<bool> {
+
 	crate::Codegen::Generator::EnvironmentRegistry::Fn(Root, DryRun)
 }
 
 fn Run_URISchemeRegistry(Root:&Path, DryRun:bool) -> Type<bool> {
+
 	crate::Codegen::Generator::URISchemeRegistry::Fn(Root, DryRun)
 }
 
 fn Run_TerminalRegistry(Root:&Path, DryRun:bool) -> Type<bool> {
+
 	crate::Codegen::Generator::TerminalRegistry::Fn(Root, DryRun)
 }
 
 fn Run_ValueConverters(Root:&Path, DryRun:bool) -> Type<bool> {
+
 	crate::Codegen::Generator::ValueConverters::Fn(Root, DryRun)
 }
 
 use std::{collections::BTreeSet, path::Path};
 
 use clap::ValueEnum;
+
 use Hosted::Derivation::{Finding, Severity};
 
 use crate::Runtime::Error::Result::Type;

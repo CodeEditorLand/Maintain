@@ -6,15 +6,24 @@ pub(crate) fn Fn(
 
 	Target:&crate::Manifest::Struct,
 ) -> Action::Enum {
+
 	let mut Args:Vec<String> = vec![
 		"-u".to_string(),
+
 		"--packageFile".to_string(),
+
 		Target.Path.display().to_string(),
+
 		"--dep".to_string(),
+
 		Resolved.NPM.DepGroups.join(","),
+
 		"--concurrency".to_string(),
+
 		Resolved.NPM.Concurrency.to_string(),
+
 		"--target".to_string(),
+
 		Resolved.NPM.Target.clone(),
 	];
 

@@ -12,6 +12,7 @@
 
 /// Round-trip a build record through text and require equal text and digest.
 pub fn Fn() -> Result<(), String> {
+
 	let mut Build = Compositional::Build::Build::Struct::New();
 
 	Build

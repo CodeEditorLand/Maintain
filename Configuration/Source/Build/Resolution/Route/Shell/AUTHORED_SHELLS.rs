@@ -4,14 +4,23 @@
 /// `ShellTable`) used only when the reflected fact is absent/unreadable.
 pub(crate) const Const:&[&str] = &[
 	"Browser",
+
 	"BrowserProxy",
+
 	"Electron",
+
 	"Mountain",
+
 	"Node",
+
 	"Bundled/Browser",
+
 	"Bundled/Electron",
+
 	"Bundled/Sessions",
+
 	"Bundled/Workbench",
+
 	"Mountain/WebviewHost",
 ];
 
@@ -68,4 +77,5 @@ use crate::{
 	},
 	Runtime::Error::{Enum, Result::Type},
 };
+
 use self::Const as AUTHORED_SHELLS;

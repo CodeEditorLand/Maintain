@@ -22,6 +22,7 @@
 
 /// One typed Mountain exception to the Common swallow projection.
 pub(super) enum Enum {
+
 	/// Drop a Common row from the Mountain table so the shim passes it through.
 	Omit {
 		/// Common channel pattern to omit.
@@ -47,11 +48,14 @@ pub(super) enum Enum {
 /// The only justified Mountain exceptions to `Common::Route::Swallow`.
 pub(super) const Const:&[Enum] = &[
 	Enum::Omit {
+
 		Pattern:"search:",
 
 		Reason:"NativeBus ack is empty; keep SearchRouter path",
 	},
+
 	Enum::Redirect {
+
 		Pattern:"output:",
 
 		Target:"Output",

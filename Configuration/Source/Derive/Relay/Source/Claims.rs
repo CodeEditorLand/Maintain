@@ -16,6 +16,7 @@
 /// Returns `Err` when `Text` does not parse, the `Rows` const is missing,
 /// or a row is not a three-string tuple.
 pub fn Fn(Text:&str, Path:&str) -> Result<Vec<Claim::Struct>, Vec<String>> {
+
 	let File = syn::parse_file(Text)
 		.map_err(|Cause| vec![format!("{Path}: {Cause}")])?;
 
@@ -84,6 +85,7 @@ pub fn Fn(Text:&str, Path:&str) -> Result<Vec<Claim::Struct>, Vec<String>> {
 			if Parts.len() != 3 {
 				return Err(vec![format!(
 					"{Path}: a `Rows` tuple has {} elements",
+
 					Parts.len()
 				)]);
 			}

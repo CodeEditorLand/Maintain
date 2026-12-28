@@ -18,6 +18,7 @@
 /// The totals of one inlining pass.
 #[derive(Debug, Default)]
 pub struct Struct {
+
 	/// Files the walk selected and processed.
 	pub FilesProcessed:usize,
 

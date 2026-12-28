@@ -17,6 +17,7 @@
 /// One declared generated-artifact family in `Generation.json`.
 #[derive(Debug, Clone, Deserialize)]
 pub struct Struct {
+
 	/// Stable artifact-family id (`<Domain>.<Surface>.<Name>`).
 	pub ID:String,
 

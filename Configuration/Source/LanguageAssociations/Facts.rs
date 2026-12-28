@@ -40,6 +40,7 @@ pub const Supplemental_Path:&str =
 #[derive(Clone, Debug, Default, Deserialize)]
 #[serde(default)]
 pub struct ManifestLanguage {
+
 	pub ID:String,
 
 	pub Aliases:Vec<String>,
@@ -59,6 +60,7 @@ pub struct ManifestLanguage {
 #[derive(Clone, Debug, Default, Deserialize)]
 #[serde(default)]
 pub struct ManifestExtension {
+
 	pub ID:String,
 
 	pub Directory:String,
@@ -70,6 +72,7 @@ pub struct ManifestExtension {
 #[derive(Clone, Debug, Default, Deserialize)]
 #[serde(default)]
 pub struct ContributionFact {
+
 	pub Schema:String,
 
 	pub Scanned:usize,
@@ -83,6 +86,7 @@ pub struct ContributionFact {
 #[derive(Clone, Debug, Default, Deserialize, serde::Serialize)]
 #[serde(default)]
 pub struct SupplementalLanguage {
+
 	pub ID:String,
 
 	pub Aliases:Vec<String>,
@@ -98,6 +102,7 @@ pub struct SupplementalLanguage {
 #[derive(Clone, Debug, Default, Deserialize, serde::Serialize)]
 #[serde(default)]
 pub struct SupplementalAlias {
+
 	pub Alias:String,
 
 	pub Language:String,
@@ -107,6 +112,7 @@ pub struct SupplementalAlias {
 #[derive(Clone, Debug, Default, Deserialize, serde::Serialize)]
 #[serde(default)]
 pub struct Supplemental {
+
 	pub Schema:String,
 
 	pub Languages:Vec<SupplementalLanguage>,
@@ -118,6 +124,7 @@ pub struct Supplemental {
 
 /// Typed input facts plus the input digests recorded by the certificate.
 pub struct InputFacts {
+
 	pub Contributions:ContributionFact,
 
 	pub Supplemental:Supplemental,
@@ -126,6 +133,7 @@ pub struct InputFacts {
 }
 
 fn Digest_Of(Relative:&str, Bytes:&[u8]) -> InputDigest {
+
 	InputDigest {
 		Path:Relative.to_string(),
 
@@ -144,9 +152,11 @@ pub fn From_Facts(
 
 	Supplemental_Text:&str,
 ) -> Result<InputFacts, String> {
+
 	if Contributions.Schema != "Land.VSCodeContributions/1" {
 		return Err(format!(
 			"language-association fact {Contribution_Path} has schema `{}`, expected `Land.VSCodeContributions/1`; run `Rest Fact`",
+
 			Contributions.Schema
 		));
 	}
@@ -161,12 +171,14 @@ pub fn From_Facts(
 	if Supplemental.Schema != Supplemental_Schema {
 		return Err(format!(
 			"language-association supplemental {Supplemental_Path} has schema `{}`, expected `{Supplemental_Schema}`",
+
 			Supplemental.Schema
 		));
 	}
 
 	let Inputs = vec![
 		Digest_Of(Contribution_Path, Contribution_Bytes),
+
 		Digest_Of(Supplemental_Path, Supplemental_Text.as_bytes()),
 	];
 
@@ -175,6 +187,7 @@ pub fn From_Facts(
 
 /// Read both canonical inputs under `Root`.
 pub fn Fn(Root:&Path) -> Result<InputFacts, String> {
+
 	let Store_Path = Root.join(Contribution_Path);
 
 	let Fact = Store::Upstream::Contribution::Read(&Store_Path).map_err(|Why| {
@@ -240,6 +253,7 @@ pub fn Fn(Root:&Path) -> Result<InputFacts, String> {
 		.map_err(|Why| {
 			format!(
 				"language-association input {} is missing or unreadable: {Why}",
+
 				Supplemental_File.display()
 			)
 		})?;

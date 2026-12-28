@@ -8,6 +8,7 @@
 use std::{collections::BTreeMap, path::PathBuf};
 
 use Hosted::Derivation::Domain as _;
+
 use LibraryMaintain::{
 	Codegen::Output::Tier::CargoFeatures,
 	FeatureMatrix::{
@@ -20,10 +21,12 @@ use LibraryMaintain::{
 };
 
 fn root() -> PathBuf {
+
 	std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../..")
 }
 
 fn features_of(Pairs:&[(&str, &str)]) -> Vec<&'static str> {
+
 	let Map:BTreeMap<String, String> = Pairs
 		.iter()
 		.map(|(Key, Value)| ((*Key).to_string(), (*Value).to_string()))
@@ -34,8 +37,10 @@ fn features_of(Pairs:&[(&str, &str)]) -> Vec<&'static str> {
 
 #[test]
 fn cargo_features_of_maps_declared_tiers_and_flags() {
+
 	assert_eq!(
 		features_of(&[("TierWebSocket", "Mist")]),
+
 		vec!["MistWebSocket"]
 	);
 
@@ -44,7 +49,9 @@ fn cargo_features_of_maps_declared_tiers_and_flags() {
 	for Truthy in ["Enabled", "enabled", "1", "true", "On", "on"] {
 		assert_eq!(
 			features_of(&[("MistDNS", Truthy)]),
+
 			vec!["MistDNS"],
+
 			"MistDNS={Truthy} must select the MistDNS feature"
 		);
 	}
@@ -62,12 +69,14 @@ fn cargo_features_of_maps_declared_tiers_and_flags() {
 	// Both flags together keep Const order, then MistDNS, without duplicates.
 	assert_eq!(
 		features_of(&[("MistDNS", "Enabled"), ("TierWebSocket", "Mist")]),
+
 		vec!["MistWebSocket", "MistDNS"]
 	);
 }
 
 #[test]
 fn mountain_manifest_declares_reactor_umbrella_and_cfg_refs() {
+
 	let Manifest = Read(&root()).expect("Mountain manifest");
 
 	assert!(Manifest.Features.contains_key("ReactorBackend"));
@@ -89,6 +98,7 @@ fn mountain_manifest_declares_reactor_umbrella_and_cfg_refs() {
 
 #[test]
 fn matrix_derives_all_profiles_features_capabilities_and_knowledge() {
+
 	let Matrix = Derive(&root()).expect("feature matrix");
 
 	assert!(Matrix.Ok(), "invariants failed: {:?}", Matrix.Invariants);
@@ -97,7 +107,9 @@ fn matrix_derives_all_profiles_features_capabilities_and_knowledge() {
 
 	assert!(
 		Matrix.Counts.Features >= 67,
+
 		"Mountain declares FeatureCore plus every existing feature; found {}",
+
 		Matrix.Counts.Features
 	);
 
@@ -161,6 +173,7 @@ fn matrix_derives_all_profiles_features_capabilities_and_knowledge() {
 			.filter(|Each| Each.Key == "TierWebSocket")
 			.map(|Each| Each.Feature)
 			.collect::<Vec<_>>(),
+
 		vec!["MistWebSocket"]
 	);
 
@@ -176,6 +189,7 @@ fn matrix_derives_all_profiles_features_capabilities_and_knowledge() {
 
 #[test]
 fn matrix_is_deterministic_and_artifacts_are_stable() {
+
 	let First = Derive(&root()).expect("first derivation");
 
 	let Second = Derive(&root()).expect("second derivation");
@@ -188,6 +202,7 @@ fn matrix_is_deterministic_and_artifacts_are_stable() {
 
 	let Certificate = LibraryMaintain::FeatureMatrix::Matrix::Certificate_JSON(
 		&root(),
+
 		&First,
 	)
 	.expect("certificate");
@@ -199,16 +214,19 @@ fn matrix_is_deterministic_and_artifacts_are_stable() {
 
 	assert_eq!(
 		Parsed.Metadata.get("Ok").and_then(serde_json::Value::as_bool),
+
 		Some(true)
 	);
 
 	assert_eq!(
 		Parsed.Metadata.get("Digest").and_then(serde_json::Value::as_str),
+
 		Some(First.Digest.as_str())
 	);
 
 	assert!(
 		Parsed.Invariants.iter().all(|Each| Each.Ok),
+
 		"every recorded invariant holds"
 	);
 
@@ -235,6 +253,7 @@ fn matrix_is_deterministic_and_artifacts_are_stable() {
 
 #[test]
 fn domain_adapter_fingerprints_round_trips_and_renders_artifacts() {
+
 	let Input = Input::New(root());
 
 	let Fingerprint =
@@ -276,6 +295,7 @@ fn domain_adapter_fingerprints_round_trips_and_renders_artifacts() {
 
 #[test]
 fn facts_reader_reports_sides_and_slices() {
+
 	let Knowledge = Facts::Read(&root()).expect("facts");
 
 	assert_eq!(Knowledge.Count("services"), 817);
@@ -294,6 +314,7 @@ fn facts_reader_reports_sides_and_slices() {
 
 	assert_eq!(
 		Knowledge.ServicesBySide.values().sum::<usize>(),
+
 		Knowledge.Count("services")
 	);
 

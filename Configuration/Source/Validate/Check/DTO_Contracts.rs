@@ -47,6 +47,7 @@ const Struct_Kinds:&[&str] = &["Enum", "Struct"];
 const Modes:&[&str] = &["Adapt", "Alias"];
 
 fn Non_Empty(Value:Option<&serde_json::Value>) -> Option<String> {
+
 	let Text = Value?.as_str()?;
 
 	match Text.trim().is_empty() {
@@ -57,6 +58,7 @@ fn Non_Empty(Value:Option<&serde_json::Value>) -> Option<String> {
 }
 
 fn Show(Value:Option<&serde_json::Value>) -> String {
+
 	match Value {
 		Some(serde_json::Value::String(Text)) => Text.clone(),
 
@@ -67,6 +69,7 @@ fn Show(Value:Option<&serde_json::Value>) -> String {
 }
 
 fn Schema_Problem(Manifest:&serde_json::Value, Problems:&mut Vec<String>) {
+
 	let Schema = Manifest.get("Schema");
 
 	if Schema.and_then(serde_json::Value::as_i64) != Some(1) {
@@ -82,6 +85,7 @@ fn Check_Names(
 
 	Problems:&mut Vec<String>,
 ) {
+
 	let mut Canonical:std::collections::BTreeMap<String, String> =
 		std::collections::BTreeMap::new();
 
@@ -137,6 +141,7 @@ fn Check_Names(
 
 /// Run the DTO manifest checks; returns a report.
 pub fn Run(Options:&Options::Struct) -> Report::Report {
+
 	let Root = Options.Root_Path();
 
 	let mut Report = Report::Report::New("dto-contracts");
@@ -168,6 +173,7 @@ pub fn Run(Options:&Options::Struct) -> Report::Report {
 			Schema_Problem(&Manifest, &mut Problems);
 
 			match Manifest.get("Families").and_then(serde_json::Value::as_array)
+
 			{
 				None => {
 					Problems.push(String::from("Families must be an array"))
@@ -179,7 +185,9 @@ pub fn Run(Options:&Options::Struct) -> Report::Report {
 
 					let mut Seen_Outputs:std::collections::BTreeMap<
 						String,
+
 						String,
+
 					> = std::collections::BTreeMap::new();
 
 					let mut Output_Count:usize = 0;
@@ -220,6 +228,7 @@ pub fn Run(Options:&Options::Struct) -> Report::Report {
 						if !Source_Exists {
 							Problems.push(format!(
 								"{Where}: Source '{}' does not exist",
+
 								Source.unwrap_or_else(|| {
 									Show(Family.get("Source"))
 								})
@@ -229,9 +238,11 @@ pub fn Run(Options:&Options::Struct) -> Report::Report {
 						let Structs_Ok = match Family
 							.get("Structs")
 							.and_then(serde_json::Value::as_array)
+
 						{
 							Some(Structs) => {
 								!Structs.is_empty()
+
 									&& Structs.iter().all(|Each| {
 										Non_Empty(Some(Each)).is_some()
 									})
@@ -249,6 +260,7 @@ pub fn Run(Options:&Options::Struct) -> Report::Report {
 						let Some(Outputs) = Family
 							.get("Outputs")
 							.and_then(serde_json::Value::as_object)
+
 						else {
 							Problems.push(format!(
 								"{Where}: Outputs must be an object"
@@ -285,7 +297,9 @@ pub fn Run(Options:&Options::Struct) -> Report::Report {
 							let Base = Path.rsplit('/').next().unwrap_or("");
 
 							if Base != format!("{Name}.d.ts")
+
 								&& Base != format!("{Name}.rs")
+
 							{
 								Problems.push(format!(
 									"{Where}: output {Path} is not named after family '{Name}'"
@@ -304,8 +318,10 @@ pub fn Run(Options:&Options::Struct) -> Report::Report {
 
 					Report.Info(
 						"Common DTO inventory",
+
 						&format!(
 							"{} families, {Output_Count} generated outputs",
+
 							Families.len()
 						),
 					);
@@ -355,7 +371,9 @@ pub fn Run(Options:&Options::Struct) -> Report::Report {
 
 			let Sections:&[(&str, &[&str])] = &[
 				("Mapped", &["Common", "Mode"]),
+
 				("Pending", &["Family", "Missing", "Owner"]),
+
 				("Allow", &["Reason"]),
 			];
 
@@ -366,6 +384,7 @@ pub fn Run(Options:&Options::Struct) -> Report::Report {
 				let Some(Rows) = Manifest
 					.get(*Section)
 					.and_then(serde_json::Value::as_array)
+
 				else {
 					Problems.push(format!("{Section} must be an array"));
 
@@ -409,6 +428,7 @@ pub fn Run(Options:&Options::Struct) -> Report::Report {
 					if !Struct_Ok {
 						Problems.push(format!(
 							"{Where}: Struct '{}' must be Struct or Enum",
+
 							Show(Struct_Value)
 						));
 					}
@@ -431,6 +451,7 @@ pub fn Run(Options:&Options::Struct) -> Report::Report {
 						if !Mode_Ok {
 							Problems.push(format!(
 								"{Where}: Mode '{}' must be Adapt or Alias",
+
 								Show(Mode_Value)
 							));
 						}
@@ -453,6 +474,7 @@ pub fn Run(Options:&Options::Struct) -> Report::Report {
 
 				Report.Info(
 					&format!("{Section} rows"),
+
 					&format!("{} checked", Rows.len()),
 				);
 			}
@@ -471,9 +493,12 @@ pub fn Run(Options:&Options::Struct) -> Report::Report {
 				if Problems.len() > 60 {
 					Report.Error(
 						"Mountain DTO manifest",
+
 						&format!(
 							"… +{} more: {}",
+
 							Problems.len() - 60,
+
 							Sample(&Problems[60..], 8)
 						),
 					);
@@ -511,13 +536,16 @@ pub fn Run(Options:&Options::Struct) -> Report::Report {
 										if Field.Optional && Field.Nullable {
 											Problems.push(format!(
 												"{Where}.{}: optional and nullable are both set",
+
 												Field.Wire_Name
 											));
 										}
 
 										(
 											Field.Rust_Name.clone(),
+
 											Field.Wire_Name.clone(),
+
 											Field.Aliases.clone(),
 										)
 									})
@@ -535,7 +563,9 @@ pub fn Run(Options:&Options::Struct) -> Report::Report {
 									.map(|Variant| {
 										(
 											Variant.Rust_Name.clone(),
+
 											Variant.Wire_Name.clone(),
+
 											Variant.Aliases.clone(),
 										)
 									})
@@ -549,8 +579,10 @@ pub fn Run(Options:&Options::Struct) -> Report::Report {
 
 			Report.Info(
 				"Common DTO contract",
+
 				&format!(
 					"{} families, {Fields} struct fields, {Variants} enum variants",
+
 					Project.Families.len()
 				),
 			);
@@ -558,6 +590,7 @@ pub fn Run(Options:&Options::Struct) -> Report::Report {
 			if Problems.is_empty() {
 				Report.Pass(
 					"Common DTO wire names and serde aliases are unique and well-formed",
+
 					"",
 				);
 			} else {
@@ -568,9 +601,12 @@ pub fn Run(Options:&Options::Struct) -> Report::Report {
 				if Problems.len() > 60 {
 					Report.Error(
 						"Common DTO contract",
+
 						&format!(
 							"… +{} more: {}",
+
 							Problems.len() - 60,
+
 							Sample(&Problems[60..], 8)
 						),
 					);
@@ -581,10 +617,12 @@ pub fn Run(Options:&Options::Struct) -> Report::Report {
 
 			match Hosted::Derivation::Machine::New()
 				.Derive::<crate::Derivation::DTO::Domain>(&Input)
+
 			{
 				Err(Why) => {
 					Report.Error(
 						"check generated DTO freshness",
+
 						&Why.to_string(),
 					);
 				},
@@ -632,6 +670,7 @@ pub fn Run(Options:&Options::Struct) -> Report::Report {
 						for Finding in Findings {
 							Report.Error(
 								"Generated DTO output is stale or missing",
+
 								&Finding.Detail,
 							);
 						}

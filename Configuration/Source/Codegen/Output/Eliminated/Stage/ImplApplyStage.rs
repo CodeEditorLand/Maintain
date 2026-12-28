@@ -15,6 +15,7 @@
 impl Store::Build::Generation::Effect::Apply::Stage::Trait
 	for super::Contract::Struct
 {
+
 	fn Write(
 		&self,
 

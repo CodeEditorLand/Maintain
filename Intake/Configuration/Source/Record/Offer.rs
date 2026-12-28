@@ -12,6 +12,7 @@
 #[derive(Debug, Clone, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct Struct {
+
 	/// The protocol schema identity.
 	pub Schema:String,
 
@@ -32,6 +33,7 @@ pub struct Struct {
 }
 
 use serde::{Deserialize, Serialize};
+
 use serde_json::Value;
 
 use crate::Record::Context::Struct as Context;

@@ -20,6 +20,7 @@ pub mod Open;
 /// construction, where reading whatever happens to be on disk would make the
 /// observation depend on state the pin does not name.
 pub struct Struct {
+
 	Repository:git2::Repository,
 
 	Revision:String,

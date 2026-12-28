@@ -7,6 +7,7 @@
 
 /// The rendered mirror and the channel rows the warning pass prints.
 pub struct Struct {
+
 	/// The rendered `SkyChannels.ts` artefact.
 	pub Plan:Artefact::Struct,
 

@@ -1,6 +1,7 @@
 //! # Build::Transaction::Guard::Disarm: Keep the modified file and delete the backup.
 
 impl Struct {
+
 	/// Keep the modified file and delete the backup.
 	pub fn Disarm(&mut self) {
 		self.Armed = false;
@@ -29,4 +30,5 @@ use crate::{
 	},
 	Runtime::Report,
 };
+
 use super::Struct;

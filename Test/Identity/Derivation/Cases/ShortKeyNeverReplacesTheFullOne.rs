@@ -4,6 +4,7 @@
 /// form.
 #[test]
 fn Fn() {
+
 	let Identity = Record();
 
 	let Build = Fingerprint::Fn(&Identity);

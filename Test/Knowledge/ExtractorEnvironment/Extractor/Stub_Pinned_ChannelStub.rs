@@ -3,6 +3,7 @@
 /// The pinned stub table is empty and accepted.
 #[test]
 fn Fn() {
+
 	let Text = crate::Support::Land::Fn(
 		"Element/Common/Configuration/Source/Workbench/IPC/ChannelStub/Table.rs",
 	);
@@ -12,7 +13,9 @@ fn Fn() {
 
 	assert!(
 		Rows.is_empty(),
+
 		"the authored stub table is empty (got {})",
+
 		Rows.len()
 	);
 }

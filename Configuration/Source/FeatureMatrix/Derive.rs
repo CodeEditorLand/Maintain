@@ -28,10 +28,12 @@ use super::{
 /// Input of the domain: the Land root.
 #[derive(Clone, Debug)]
 pub struct Input {
+
 	pub Root:PathBuf,
 }
 
 impl Input {
+
 	pub fn New(Root:impl Into<PathBuf>) -> Self { Input { Root:Root.into() } }
 }
 
@@ -42,6 +44,7 @@ impl Input {
 /// Returns a message naming the source when the canonical core, the Mountain
 /// manifest or a fact table cannot be read.
 pub fn Fn(Root:&Path) -> Result<Matrix, String> {
+
 	let Core = crate::FeatureCore::Derive::Fn(Root)
 		.map_err(|Each| format!("FeatureCore derive: {Each}"))?;
 
@@ -138,6 +141,7 @@ pub fn Fn(Root:&Path) -> Result<Matrix, String> {
 pub struct Domain;
 
 impl Hosted::Derivation::Domain for Domain {
+
 	type Input = Input;
 
 	type Output = Matrix;
@@ -184,16 +188,27 @@ impl Hosted::Derivation::Domain for Domain {
 
 		for (Table, Family) in [
 			("services", "Service"),
+
 			("channels", "Channel"),
+
 			("commands", "Command"),
+
 			("extensionpoints", "ExtensionPoint"),
+
 			("conditions", "Condition"),
+
 			("keybindings", "Keybinding"),
+
 			("menus", "Menu"),
+
 			("surfaces", "Surface"),
+
 			("proxies", "Proxy"),
+
 			("statefamilies", "StateFamily"),
+
 			("mined", "Mined"),
+
 			("vscode-api", "VSCodeAPI"),
 		] {
 			let Digest =
@@ -201,6 +216,7 @@ impl Hosted::Derivation::Domain for Domain {
 					.map_err(|Cause| {
 						Hosted::Derivation::Error::Fn(
 							Self::ID,
+
 							format!("store table {Table}: {Cause}"),
 						)
 					})?;
@@ -212,8 +228,11 @@ impl Hosted::Derivation::Domain for Domain {
 
 		Hosted::Derivation::Incremental::Fingerprint_Of(
 			Self::ID,
+
 			Self::VERSION,
+
 			&Input.Root.to_string_lossy(),
+
 			&Parts,
 		)
 	}
@@ -229,8 +248,11 @@ impl Hosted::Derivation::Domain for Domain {
 		for Each in &Matrix.Gaps {
 			Context.Finding(
 				Hosted::Derivation::Severity::Note,
+
 				"feature-matrix-gap",
+
 				Each.Detail.as_str(),
+
 				Some(Each.ID.as_str()),
 			);
 		}

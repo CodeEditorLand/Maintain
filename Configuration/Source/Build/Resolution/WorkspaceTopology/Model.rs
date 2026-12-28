@@ -23,6 +23,7 @@
 /// One npm workspace package.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Package {
+
 	/// Stable topology key (`Root`, `Common`, `Wind`, ...).
 	pub Key:String,
 
@@ -45,6 +46,7 @@ pub struct Package {
 /// One projected `package.json` `exports` entry.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Export_Rule {
+
 	/// Package key that owns the export map.
 	pub Package:String,
 
@@ -61,6 +63,7 @@ pub struct Export_Rule {
 /// One projected internal dependency edge of an npm package.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Package_Dependency {
+
 	/// Package key that declares the edge.
 	pub Package:String,
 
@@ -77,6 +80,7 @@ pub struct Package_Dependency {
 /// One published internal package pin kept verbatim (never a workspace link).
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct External_Pin {
+
 	/// Package key that declares the pin.
 	pub Package:String,
 
@@ -93,6 +97,7 @@ pub struct External_Pin {
 /// One projected `compilerOptions.paths` entry.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Tsconfig_Path {
+
 	/// Workspace-relative `tsconfig*.json` path.
 	pub File:String,
 
@@ -106,6 +111,7 @@ pub struct Tsconfig_Path {
 /// One projected source-alias entry inside a TypeScript configuration file.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Source_Alias {
+
 	/// Workspace-relative configuration file path.
 	pub File:String,
 
@@ -128,6 +134,7 @@ pub struct Source_Alias {
 /// One discovered Cargo workspace member crate.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Crate {
+
 	/// Crate package name.
 	pub Name:String,
 
@@ -144,6 +151,7 @@ pub struct Crate {
 /// One projected internal `[workspace.dependencies]` entry.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Workspace_Dependency {
+
 	/// Dependency key used by member manifests.
 	pub Key:String,
 
@@ -157,6 +165,7 @@ pub struct Workspace_Dependency {
 /// One internal dependency edge declared by a member crate.
 #[derive(Debug, Clone, PartialEq, Eq, PartialOrd, Ord)]
 pub struct Crate_Edge {
+
 	/// Workspace-relative directory of the declaring crate.
 	pub From:String,
 
@@ -181,6 +190,7 @@ pub struct Crate_Edge {
 /// handed to the ownership map.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Ownership_Input {
+
 	/// Workspace-relative generated or exported location.
 	pub Path:String,
 
@@ -216,6 +226,7 @@ pub struct Ownership_Input {
 /// One topology drift finding.
 #[derive(Debug, Clone, PartialEq, Eq, PartialOrd, Ord)]
 pub struct Finding {
+
 	/// Finding kind from `Contract`.
 	pub Kind:String,
 
@@ -229,6 +240,7 @@ pub struct Finding {
 /// The complete derived workspace topology (`Land.WorkspaceTopology/1`).
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Map {
+
 	/// Map schema tag.
 	pub Schema:String,
 
@@ -270,6 +282,7 @@ pub struct Map {
 }
 
 impl Map {
+
 	/// The package row with the given topology key.
 	pub fn Package(&self, Key:&str) -> Option<&Package> {
 		self.Packages.iter().find(|Each| Each.Key == Key)

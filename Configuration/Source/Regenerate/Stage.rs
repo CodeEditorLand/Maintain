@@ -17,6 +17,7 @@
 /// One stage in the ordered post-hold regeneration pipeline.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Enum {
+
 	/// Run `Rest Fact` and publish the typed fact rows.
 	RestInspectFact,
 
@@ -43,16 +44,24 @@ pub enum Enum {
 }
 
 impl Enum {
+
 	/// Every stage in the one post-hold order.
 	pub const fn All() -> [Self; 8] {
 		[
 			Self::RestInspectFact,
+
 			Self::MaintainCodegen,
+
 			Self::MaintainDerivations,
+
 			Self::MaintainProvenance,
+
 			Self::MaintainGate,
+
 			Self::ExchangeGeneration,
+
 			Self::MaintainImplementation,
+
 			Self::MaintainManual,
 		]
 	}

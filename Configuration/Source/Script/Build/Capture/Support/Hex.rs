@@ -2,6 +2,7 @@
 
 /// One byte slice as lowercase hex, cut to thirty-two digits.
 pub(crate) fn Fn(Bytes:&[u8]) -> String {
+
 	let Out = Hosted::Hex::Fn(Bytes);
 
 	match Out.len() >= 32 {

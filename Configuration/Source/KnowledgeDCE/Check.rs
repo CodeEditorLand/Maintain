@@ -23,6 +23,7 @@ use std::path::Path;
 /// The freshness verdict of one `--Check` run.
 #[derive(Clone, Debug)]
 pub struct Freshness {
+
 	pub Fresh:bool,
 
 	pub Problems:Vec<String>,
@@ -33,6 +34,7 @@ pub struct Freshness {
 fn Row_Map(
 	Rows:&[Store::Derived::Row::Type],
 ) -> std::collections::BTreeMap<String, String> {
+
 	Rows.iter()
 		.map(|Row| {
 			let Text = match Store::Derived::Codec::Encode(Row) {
@@ -49,6 +51,7 @@ fn Row_Map(
 /// Compare the on-disk artifacts and stored typed rows against the recomputed
 /// result through the shared drift engine.
 pub fn Fn(Root:&Path, RunResult:&RunOutcome) -> Freshness {
+
 	let mut Problems:Vec<String> = Vec::new();
 
 	let Plan_Digest = super::JSON::SHA256(&RunResult.Texts.Plan);
@@ -69,6 +72,7 @@ pub fn Fn(Root:&Path, RunResult:&RunOutcome) -> Freshness {
 				)
 				.With_Expected(Row_Map(&super::Rows::Plan_Rows(
 					&RunResult.Plan,
+
 					&Plan_Digest,
 				)))
 				.With_Actual(Row_Map(Actual.as_deref().unwrap_or(&[]))),
@@ -90,6 +94,7 @@ pub fn Fn(Root:&Path, RunResult:&RunOutcome) -> Freshness {
 				)
 				.With_Expected(Row_Map(&super::Rows::State_Rows(
 					&RunResult.State,
+
 					&Plan_Digest,
 				)))
 				.With_Actual(Row_Map(Actual.as_deref().unwrap_or(&[]))),
@@ -99,8 +104,11 @@ pub fn Fn(Root:&Path, RunResult:&RunOutcome) -> Freshness {
 
 	let Generator = Hosted::Provenance::Emit::Generator::New(
 		super::Contract::Generator,
+
 		super::Contract::Domain_Version,
+
 		super::Contract::Domain_ID,
+
 		super::Contract::Regen,
 	);
 
@@ -110,10 +118,13 @@ pub fn Fn(Root:&Path, RunResult:&RunOutcome) -> Freshness {
 			.With_Outputs(vec![
 				Hosted::Derivation::Artifact::New(
 					RunResult.Paths.Certificate.clone(),
+
 					RunResult.Texts.Certificate.clone(),
 				),
+
 				Hosted::Derivation::Artifact::New(
 					RunResult.Paths.RouteDispatch.clone(),
+
 					RunResult.Texts.RouteDispatch.clone(),
 				),
 			])

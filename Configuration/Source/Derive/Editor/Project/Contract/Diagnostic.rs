@@ -12,6 +12,7 @@
 /// What the producer managed to do with one module.
 #[derive(Serialize, Deserialize, Clone, Debug, PartialEq)]
 pub struct Struct {
+
 	/// How many symbols the producer saw (fields, operations, variants or
 	/// one service).
 	pub Symbol:usize,

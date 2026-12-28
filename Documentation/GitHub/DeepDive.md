@@ -183,19 +183,19 @@ named arm; a new verb cannot be parsed and then forgotten.
 
 `Codegen` runs one of eleven generators:
 
-| Generator      | Output                                                                                                                                                               |
-| -------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `Product`      | Merges the resolved `Product*` variables into `product.json` when the bytes differ                                                                                   |
-| `Identity`     | Emits the typed product identity module and fans `product.json` copies into runtime targets                                                                          |
-| `Sync`         | Emits the handler registry and the IPC channel, route, define and stub mirrors                                                                                       |
-| `Contract`     | Extracts one upstream operation and writes its plan                                                                                                                  |
-| `Reconcile`    | Compares the plan against the export that claims it                                                                                                                  |
+| Generator      | Output                                                                                                                                                              |
+| -------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `Product`      | Merges the resolved `Product*` variables into `product.json` when the bytes differ                                                                                  |
+| `Identity`     | Emits the typed product identity module and fans `product.json` copies into runtime targets                                                                         |
+| `Sync`         | Emits the handler registry and the IPC channel, route, define and stub mirrors                                                                                      |
+| `Contract`     | Extracts one upstream operation and writes its plan                                                                                                                 |
+| `Reconcile`    | Compares the plan against the export that claims it                                                                                                                 |
 | `Tier`         | Emits the [Wind][Wind] 🍃 tier mirror from the capability table                                                                                                      |
 | `SwallowRules` | Emits the [Wind][Wind] 🍃 `SwallowMap` rule table from the provider rows                                                                                             |
 | `Reverse`      | Renders the [Cocoon][Cocoon] 🦋 reverse route manifest (688 rows: 347 notifications, 341 requests, 684 distinct keys) and splices the generated `RouteFacts` section |
 | `Services`     | Renders the [Sky][Sky] 🌌 bridge `Services.d.ts` from the [Sky][Sky] services manifest and [Rest][Rest] ⛱️ facts                                                     |
-| `Transport`    | Renders the Rust and TypeScript transport manifest tables (2121 entries, 266 channels, 717 classified rows)                                                          |
-| `DTO`          | Renders the 26 [Common][Common] 🧑🏻‍🏭 DTO families (207 names, 52 outputs; Mapped 22 / Pending 61 / Allow 26 = 109 serde sites)                                         |
+| `Transport`    | Renders the Rust and TypeScript transport manifest tables (2121 entries, 266 channels, 717 classified rows)                                                         |
+| `DTO`          | Renders the 26 [Common][Common] 🧑🏻‍🏭 DTO families (207 names, 52 outputs; Mapped 22 / Pending 61 / Allow 26 = 109 serde sites)                                      |
 
 - TypeScript outputs are rendered by the OXC TypeScript machine (parse, OXC
   codegen, round-trip, tsrs gate) from typed `Syntactic::TypeScript::Model`
@@ -284,14 +284,14 @@ per crate. `Catalogue` prints every Division/Operation address in the
 
 ## Integration Points 🔌
 
-| Connecting Element                                                              | Direction     | Mechanism                     | Description                      |
-| ------------------------------------------------------------------------------- | ------------- | ----------------------------- | -------------------------------- |
-| [**Mountain**][Mountain] ⛰️                                                     | Build target  | `cargo build`                 | Native host                      |
-| [**Air**][Air] 🪁                                                               | Build target  | `cargo build`                 | Background daemon                |
-| [**Echo**][Echo] 📣                                                             | Build target  | `cargo build`                 | Task scheduler                   |
-| [**Rest**][Rest] ⛱️                                                             | Build target  | `cargo build`                 | Compiler binary                  |
-| [**Exchange**][Exchange] 🔁                                                     | Build target  | `cargo build`                 | Element-agnostic export registry |
-| [**SideCar**][SideCar] 🚃                                                       | Build target  | `cargo build`                 | Node sidecar helper              |
+| Connecting Element                                                          | Direction     | Mechanism                     | Description                      |
+| --------------------------------------------------------------------------- | ------------- | ----------------------------- | -------------------------------- |
+| [**Mountain**][Mountain] ⛰️                                                 | Build target  | `cargo build`                 | Native host                      |
+| [**Air**][Air] 🪁                                                            | Build target  | `cargo build`                 | Background daemon                |
+| [**Echo**][Echo] 📣                                                          | Build target  | `cargo build`                 | Task scheduler                   |
+| [**Rest**][Rest] ⛱️                                                         | Build target  | `cargo build`                 | Compiler binary                  |
+| [**Exchange**][Exchange] 🔁                                                  | Build target  | `cargo build`                 | Element-agnostic export registry |
+| [**SideCar**][SideCar] 🚃                                                    | Build target  | `cargo build`                 | Node sidecar helper              |
 | **[Wind][Wind] 🍃 / [Sky][Sky] 🌌 / [Cocoon][Cocoon] 🦋 / [Worker][Worker] 🍩** | Build trigger | [Maintain][Maintain] 💪🏻 verbs | Frontend and host builds         |
 
 ---

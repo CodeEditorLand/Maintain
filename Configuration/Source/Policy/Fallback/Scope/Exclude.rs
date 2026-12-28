@@ -21,18 +21,32 @@
 /// only when `Dangerous::Struct::Dependents` is true.
 pub const Const:[&str; 15] = [
 	"Dependency",
+
 	"Documentation",
+
 	"node_modules",
+
 	"Target",
+
 	"target",
+
 	"dist",
+
 	"build",
+
 	"Archive",
+
 	"Generated",
+
 	".turbo",
+
 	".astro",
+
 	".next",
+
 	".swc",
+
 	".parcel-cache",
+
 	".git",
 ];

@@ -103,6 +103,7 @@ pub mod Verb {
 
 /// Dispatch one `Build Package` subcommand.
 pub fn Run(Command:&Verb::Enum) -> Type<()> {
+
 	match Command {
 		Verb::Enum::Emit { Input, Land_Root } => {
 			let Root = match Land_Root {
@@ -123,8 +124,11 @@ pub fn Run(Command:&Verb::Enum) -> Type<()> {
 
 			println!(
 				"Counts: files={}, directories={}, bytes={}",
+
 				Manifest.Counts.Files,
+
 				Manifest.Counts.Directories,
+
 				Manifest.Counts.Bytes
 			);
 
@@ -138,16 +142,19 @@ pub fn Run(Command:&Verb::Enum) -> Type<()> {
 
 			println!(
 				"Checksums: {} entries, SHA-256 {}",
+
 				Outcome.Sums_Entries, Outcome.Sums_SHA256
 			);
 
 			println!(
 				"Wrote: {}",
+
 				Path::new(&Manifest.Package_Root).join(Manifest_File).display()
 			);
 
 			println!(
 				"Wrote: {}",
+
 				Path::new(&Manifest.Package_Root).join(Sums_File).display()
 			);
 
@@ -170,6 +177,7 @@ pub fn Run(Command:&Verb::Enum) -> Type<()> {
 
 				println!(
 					"Verified: {}",
+
 					match Report.Verified {
 						true => "true",
 
@@ -190,9 +198,13 @@ pub fn Run(Command:&Verb::Enum) -> Type<()> {
 				if let Some(Counts) = &Report.Counts {
 					println!(
 						"Counts: files={} directories={} bytes={} match={}",
+
 						Counts.Actual.Files,
+
 						Counts.Actual.Directories,
+
 						Counts.Actual.Bytes,
+
 						Counts.Matched
 					);
 				}
@@ -201,9 +213,13 @@ pub fn Run(Command:&Verb::Enum) -> Type<()> {
 					"Checksums: entries={} checked={} bad={} missing={} \
 					 unlisted={}",
 					Report.Sums.Entries,
+
 					Report.Sums.Checked,
+
 					Report.Sums.Bad,
+
 					Report.Sums.Missing,
+
 					Report.Sums.Unlisted
 				);
 			}
@@ -214,7 +230,9 @@ pub fn Run(Command:&Verb::Enum) -> Type<()> {
 				false => {
 					Err(Enum::Refused(format!(
 						"package verification failed with {} error(s) for {}",
+
 						Report.Errors.len(),
+
 						Report.Package_Root
 					)))
 				},
@@ -226,12 +244,14 @@ pub fn Run(Command:&Verb::Enum) -> Type<()> {
 				std::fs::read_to_string(Verify_Report).map_err(|Why| {
 					Enum::Refused(format!(
 						"read verify report {}: {Why}",
+
 						Verify_Report.display()
 					))
 				})?;
 
 			let Outcome = crate::Build::Package::Probe::Probe_Package(
 				Package_Root,
+
 				&Text,
 			);
 
@@ -249,16 +269,19 @@ pub fn Run(Command:&Verb::Enum) -> Type<()> {
 
 				println!(
 					"Manifest SHA-256: {:?}",
+
 					Outcome.Packaged_Manifest_SHA256
 				);
 
 				println!(
 					"Reported SHA-256: {:?}",
+
 					Outcome.Reported_Manifest_SHA256
 				);
 
 				println!(
 					"Manifest digest matched: {}",
+
 					Outcome.Manifest_Digest_Matched
 				);
 
@@ -275,7 +298,9 @@ pub fn Run(Command:&Verb::Enum) -> Type<()> {
 				false => {
 					Err(Enum::Refused(format!(
 						"package probe failed with {} finding(s) for {}",
+
 						Outcome.Findings.len(),
+
 						Outcome.Package_Root
 					)))
 				},
@@ -290,6 +315,7 @@ pub fn Run(Command:&Verb::Enum) -> Type<()> {
 			if let Some(Path_Out) = Out {
 				crate::Build::Package::Ledger::Write_Ledger(
 					Path_Out,
+
 					&Projection,
 				)
 				.map_err(Enum::Refused)?;
@@ -317,9 +343,13 @@ pub fn Run(Command:&Verb::Enum) -> Type<()> {
 
 					println!(
 						"  {} profile={} verified={:?} errors={}",
+
 						Row.ID,
+
 						Profile,
+
 						Row.Verified,
+
 						Row.Errors.len()
 					);
 				}
@@ -337,4 +367,5 @@ pub fn Run(Command:&Verb::Enum) -> Type<()> {
 use std::path::{Path, PathBuf};
 
 use crate::Runtime::Error::{Enum, Result::Type};
+
 use super::Schema::{Manifest_File, Sums_File};

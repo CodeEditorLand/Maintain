@@ -43,6 +43,7 @@ pub mod Chunk;
 /// Returns `Err` when `cargo fmt` or `rustfmt` cannot be started or the pool
 /// fails; non-zero exit codes are printed, not returned.
 pub fn Fn(LandRoot:&Path, Paths:&[PathBuf]) -> Type<()> {
+
 	if Paths.is_empty() {
 		return Ok(());
 	}
@@ -68,6 +69,7 @@ pub fn Fn(LandRoot:&Path, Paths:&[PathBuf]) -> Type<()> {
 
 			Eliminated
 		},
+
 		Arc::new(move |Each:&Vec<PathBuf>| -> Type<()> {
 			let mut Args:Vec<String> = vec![
 				"--edition".to_string(),

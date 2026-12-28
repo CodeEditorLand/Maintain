@@ -3,6 +3,7 @@
 /// One Mountain route preset row.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Struct {
+
 	pub Name:String,
 
 	pub Shell:String,
@@ -69,4 +70,5 @@ use crate::{
 	},
 	Runtime::Error::{Enum, Result::Type},
 };
+
 use self::Struct as Preset;

@@ -4,6 +4,7 @@
 #[derive(Debug, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub(in crate::Query::Exchange) struct Struct {
+
 	/// The schema identifier the reconciled record carries.
 	pub Schema:String,
 
@@ -30,4 +31,5 @@ pub(in crate::Query::Exchange) struct Struct {
 }
 
 use serde::{Deserialize, Serialize};
+
 use Intake::Record::Context::Struct as Context;

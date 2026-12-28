@@ -2,6 +2,7 @@
 
 /// Remove one directory, when it is present.
 pub(crate) fn Fn(At:&Path, DryRun:bool) -> Type<()> {
+
 	if !At.exists() {
 		return Ok(());
 	}

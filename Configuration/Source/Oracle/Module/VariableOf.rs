@@ -13,6 +13,7 @@
 pub(crate) fn Fn<'a, 'b>(
 	Each:&'b Statement<'a>,
 ) -> Option<&'b VariableDeclaration<'a>> {
+
 	match Each {
 		Statement::VariableDeclaration(It) => Some(It),
 

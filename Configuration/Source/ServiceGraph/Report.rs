@@ -42,6 +42,7 @@ pub mod JSON {
 			false => {
 				crate::ServiceGraph::DisabledImpact::Fn(
 					&Validation.Graph,
+
 					Disabled,
 				)
 			},

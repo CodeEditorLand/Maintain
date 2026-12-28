@@ -10,6 +10,7 @@
 //! - Does not validate the entries; callers supply canonical bytes.
 
 impl Type {
+
 	/// Publish a **complete** record set: every table named here is emptied
 	/// before the new records are written, in the same transaction.
 	///
@@ -29,7 +30,9 @@ impl Type {
 
 		Entries:&[(
 			TableDefinition<'static, &'static str, &'static [u8]>,
+
 			&str,
+
 			&[u8],
 		)],
 	) -> Result::Type<()> {
@@ -65,4 +68,5 @@ impl Type {
 use redb::{ReadableDatabase, ReadableTable, TableDefinition};
 
 use crate::Runtime::Error::{Enum, Result};
+
 use super::Type;

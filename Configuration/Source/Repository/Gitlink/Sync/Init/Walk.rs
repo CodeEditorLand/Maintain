@@ -10,6 +10,7 @@ pub(crate) fn Fn(
 
 	Tally:&mut super::Counts::Struct,
 ) -> Type<()> {
+
 	if Depth > super::Cap::Const || !At.is_dir() {
 		return Ok(());
 	}
@@ -44,7 +45,9 @@ pub(crate) fn Fn(
 
 			Report::Warn(
 				&Where.display().to_string(),
+
 				Word::Submodule,
+
 				"declared in .gitmodules but not in the index",
 			);
 
@@ -66,6 +69,7 @@ pub(crate) fn Fn(
 			// even an empty one left behind by an interrupted run - plain
 			// `git submodule update --init` clears it, so do the same.
 			let Empty = Where.is_dir()
+
 				&& std::fs::read_dir(&Where)
 					.map(|mut Entries| Entries.next().is_none())
 					.unwrap_or(false);
@@ -86,7 +90,9 @@ pub(crate) fn Fn(
 
 					Report::Warn(
 						&Where.display().to_string(),
+
 						Word::Submodule,
+
 						&format!("clone: {}", Cause),
 					);
 				},

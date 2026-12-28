@@ -27,10 +27,12 @@ use super::{
 };
 
 fn Invariants(Output:&Output) -> Result<(), String> {
+
 	for Each in Render::Invariants(Output) {
 		if !Each.Ok {
 			return Err(format!(
 				"language-association invariant {} failed: {}",
+
 				Each.ID, Each.Detail
 			));
 		}
@@ -41,6 +43,7 @@ fn Invariants(Output:&Output) -> Result<(), String> {
 
 /// Check that the committed language-association artifacts are fresh and valid.
 pub fn Check(Root:&Path) -> Result<(), String> {
+
 	// Gate checks are read-only: construct a plain machine so no facts prelude
 	// can auto-regenerate inputs. The CLI handler verifies/refreshes facts
 	// before calling this gate.
@@ -54,8 +57,11 @@ pub fn Check(Root:&Path) -> Result<(), String> {
 
 	let Generator = Hosted::Provenance::Emit::Generator::New(
 		Render::Language_Associations_Generator,
+
 		Render::Language_Associations_Version,
+
 		Render::Language_Associations_Domain_ID,
+
 		Render::Language_Associations_Regen,
 	);
 
@@ -75,6 +81,7 @@ pub fn Check(Root:&Path) -> Result<(), String> {
 
 /// Derive and check the invariants without comparing committed files.
 pub fn Validate(Root:&Path) -> Result<Output, String> {
+
 	let Outcome = Hosted::Derivation::Machine::New()
 		.Derive::<Domain>(&Input::New(Root))
 		.map_err(|Why| Why.to_string())?;

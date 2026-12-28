@@ -36,6 +36,7 @@ pub const Regen_Command:&str = "cargo run -q -p Maintain -- Provenance";
 
 /// Whether `Policy` is one of the closed row policies.
 pub fn Policy_Allowed(Policy:&str) -> bool {
+
 	matches!(Policy, "CheckedIn" | "BuildOnly" | "Mixed" | "DirectiveOnly")
 }
 
@@ -50,13 +51,17 @@ const BUILD_ONLY_PREFIXES:&[&str] =
 /// Whether an output path lives under a build-only `Target` tree or is a
 /// declared per-build artifact under `.config/land/generated`.
 pub fn Is_Build_Only(Path:&str) -> bool {
+
 	Path.starts_with("Target/")
+
 		|| Path.contains("/Target/")
+
 		|| BUILD_ONLY_PREFIXES.iter().any(|Prefix| Path.starts_with(*Prefix))
 }
 
 /// The policy a row's outputs imply.
 pub fn Expected_Policy(Outputs:&[String]) -> &'static str {
+
 	if Outputs.is_empty() {
 		return "DirectiveOnly";
 	}
@@ -86,6 +91,7 @@ pub fn Expected_Policy(Outputs:&[String]) -> &'static str {
 
 /// Whether `CertificatePolicy` is one of the closed coverage-policy values.
 pub fn Certificate_Policy_Allowed(Policy:&str) -> bool {
+
 	matches!(Policy, "Canonical" | "GateOnly" | "DirectiveOnly")
 }
 
@@ -99,6 +105,7 @@ pub fn Expected_Certificate_Policy(
 
 	Gate:&str,
 ) -> &'static str {
+
 	if Outputs.is_empty() {
 		return "DirectiveOnly";
 	}

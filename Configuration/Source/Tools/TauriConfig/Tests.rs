@@ -5,6 +5,7 @@ use std::path::PathBuf;
 use super::{BASE, Configs, ReadBase};
 
 fn TempDirectory(Name:&str) -> PathBuf {
+
 	let Stamp = std::time::SystemTime::now()
 		.duration_since(std::time::UNIX_EPOCH)
 		.map(|Each| Each.as_nanos())
@@ -12,6 +13,7 @@ fn TempDirectory(Name:&str) -> PathBuf {
 
 	let Directory = std::env::temp_dir().join(format!(
 		"land-tauri-config-{Name}-{}-{Stamp}",
+
 		std::process::id()
 	));
 
@@ -22,6 +24,7 @@ fn TempDirectory(Name:&str) -> PathBuf {
 
 #[test]
 fn ReadBaseAndAccessorsExposeOneTypedModel() {
+
 	let Root = TempDirectory("model");
 
 	let Base = Root.join(BASE);
@@ -45,6 +48,7 @@ fn ReadBaseAndAccessorsExposeOneTypedModel() {
 
 	assert_eq!(
 		Configs.WithGlobalTauri(),
+
 		Some(&serde_json::Value::Bool(false))
 	);
 
@@ -59,6 +63,7 @@ fn ReadBaseAndAccessorsExposeOneTypedModel() {
 
 #[test]
 fn InvalidOptionalConfigIsRecordedNotDroppedSilently() {
+
 	let Root = TempDirectory("invalid");
 
 	std::fs::create_dir_all(Root.join("Element/Mountain/Configuration"))

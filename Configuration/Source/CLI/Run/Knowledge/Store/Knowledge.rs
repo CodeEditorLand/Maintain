@@ -12,6 +12,7 @@
 
 /// Fill the knowledge store from a fact, or show what it holds.
 pub fn Fn(Ingest:Option<String>, Store:Option<String>, Show:bool) -> Type<()> {
+
 	let LandRoot = Root::Fn::Fn()?;
 
 	// A stable address, not scratch: the store is derived, so it may be
@@ -42,11 +43,14 @@ pub fn Fn(Ingest:Option<String>, Store:Option<String>, Show:bool) -> Type<()> {
 
 	println!(
 		"ingested {} service record(s) into {}",
+
 		crate::Knowledge::Ingest::Fn::Fn(
 			std::path::Path::new(&Store),
+
 			std::path::Path::new(&Ingest),
 		)
 		.map_err(crate::Runtime::Error::Enum::Knowledge)?,
+
 		Store
 	);
 

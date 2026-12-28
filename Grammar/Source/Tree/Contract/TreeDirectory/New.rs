@@ -10,6 +10,7 @@
 //!   owns the shared contract.
 
 impl Struct {
+
 	/// An empty directory node.
 	pub(crate) fn New() -> Self {
 		Self {

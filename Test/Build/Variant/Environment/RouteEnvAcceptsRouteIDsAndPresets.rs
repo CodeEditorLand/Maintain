@@ -2,18 +2,22 @@
 
 #[test]
 fn Fn() {
+
 	assert_eq!(
 		Route_Env("R30").expect("R30 resolves"),
+
 		vec![("LandRoute", "R30".to_string())]
 	);
 
 	assert_eq!(
 		Route_Env("r5").expect("r5 resolves"),
+
 		vec![("LandRoute", "R5".to_string())]
 	);
 
 	assert_eq!(
 		Route_Env("sidecar").expect("sidecar resolves"),
+
 		vec![("LandRoute", "Sidecar".to_string())]
 	);
 
@@ -23,6 +27,7 @@ fn Fn() {
 }
 
 use bbtree::unsync::BBTreeMap;
+
 use LibraryMaintain::{
 	Build::Resolution::Variant::{
 		Route::{

@@ -163,31 +163,6 @@
 			"Gate": "CodegenCheck"
 		},
 		{
-			"ID": "Maintain.Codegen.SwallowRules",
-			"Owner": "Maintain",
-			"Producer": "Maintain Codegen SwallowRules",
-			"Source": "Element/Maintain/Configuration/Source/Codegen/Generator/SwallowRules/Fn.rs",
-			"Version": "1.1.0",
-			"Schema": "Land.Codegen.SwallowRules/1",
-			"Certificate": "",
-			"CertificatePolicy": "GateOnly",
-			"Regen": "cargo run -q -p Maintain -- Codegen SwallowRules",
-			"Policy": "CheckedIn",
-			"Status": "Legacy",
-			"Model": "Store::Provider::Type rows or Derive::Provider rows over Common::Route::Swallow",
-			"Inputs": [
-				"Target/Knowledge.redb (when the legacy store is present)",
-				"Common::Route::Swallow"
-			],
-			"Outputs": [
-				"Element/Wind/Source/Generated/SwallowRules.ts",
-				"Element/Mountain/Configuration/Source/Shim/SwallowMap/Rules.rs"
-			],
-			"Renderer": "tsrs",
-			"Effect": "Emit the Wind SwallowMap rule table and the Mountain SwallowMap Rules table from Common Route::Swallow, applying only the typed Mountain exceptions",
-			"Gate": "CodegenCheck"
-		},
-		{
 			"ID": "Maintain.Codegen.DirectoryFence",
 			"Owner": "Maintain",
 			"Producer": "Maintain Codegen DirectoryFence",
@@ -649,9 +624,9 @@
 				"Element/Common/Configuration/Source/Workbench/IPC/SkyEvent.rs",
 				"Element/Sky/Source/Function/Generated/SkyChannels.ts"
 			],
-			"Outputs": ["Element/Maintain/Model/ImplementationState.json"],
+			"Outputs": ["Target/Knowledge.redb#DerivedImplementationState"],
 			"Renderer": "JSON",
-			"Effect": "Write the static implementation-state snapshot through Tabular::JSON::Tabbed and Eliminate::Emit::Write",
+			"Effect": "Publish the static implementation-state snapshot as typed Derived::ImplementationState rows in Target/Knowledge.redb",
 			"Gate": "ImplementationStateCheck"
 		},
 		{
@@ -2130,7 +2105,6 @@
 		"Element/Exchange/Configuration/Source/Catalog.rs",
 		"Element/Exchange/Configuration/Source/Generation.rs",
 		"Element/Maintain/Configuration/Source/Codegen/Generator/Reverse/Fn.rs",
-		"Element/Maintain/Configuration/Source/Codegen/Generator/SwallowRules/Fn.rs",
 		"Element/Water/Emit/Source/Stage/Emit.rs"
 	]
 }

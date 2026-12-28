@@ -72,20 +72,26 @@ pub const Regen_Command:&str = "cargo run -q -p Maintain -- Gate";
 /// Canonical repository-relative inputs, in fingerprint order.
 pub const Inputs:&[&str] = &[
 	"Element/Common/Configuration/Source/Workbench/IPC/Channel.rs",
+
 	"Element/Common/Configuration/Source/Workbench/IPC/Channel/Priority/Priority.rs",
+
 	"Substrate/Store/Source/Foundation/Vocabulary.rs",
+
 	"Element/Mountain/Configuration/Source/IPC/ReactorCommands/Descriptor/Rows.rs",
+
 	"Element/Mountain/Configuration/Source/IPC/ReactorDomainCommands/Descriptor/Rows.rs",
 ];
 
 /// Input of the Reactor descriptor derivation.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Input {
+
 	/// The Land root.
 	pub Root:PathBuf,
 }
 
 impl Input {
+
 	/// Construct the input for a repository root.
 	pub fn New(Root:PathBuf) -> Self { Input { Root } }
 }
@@ -93,6 +99,7 @@ impl Input {
 /// One derived argument row.
 #[derive(Debug, Clone, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
 pub struct Argument {
+
 	/// Human-facing argument name.
 	pub Name:String,
 
@@ -112,6 +119,7 @@ pub struct Argument {
 /// expansion must produce for one authored `Rows::ROWS` row.
 #[derive(Debug, Clone, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
 pub struct Row {
+
 	/// Derived wire method string (`channel.AsStr()`).
 	pub Wire:String,
 
@@ -155,6 +163,7 @@ pub struct Row {
 /// One derived descriptor table.
 #[derive(Debug, Clone, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
 pub struct Table {
+
 	/// Table name (`ReactorCommands` or `ReactorDomainCommands`).
 	pub Name:String,
 
@@ -168,6 +177,7 @@ pub struct Table {
 /// Typed output of the Reactor descriptor derivation.
 #[derive(Debug, Clone, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
 pub struct Output {
+
 	/// Derived file table first, then the derived domain table.
 	pub Tables:Vec<Table>,
 
@@ -182,6 +192,7 @@ pub struct Output {
 pub struct Domain;
 
 impl Derivation_Domain for Domain {
+
 	type Input = Input;
 
 	type Output = Output;
@@ -205,8 +216,11 @@ impl Derivation_Domain for Domain {
 
 		Hosted::Derivation::Incremental::Fingerprint_Of(
 			Self::ID,
+
 			Self::VERSION,
+
 			&Input.Root.to_string_lossy(),
+
 			&Parts,
 		)
 	}
@@ -222,8 +236,11 @@ impl Derivation_Domain for Domain {
 		for Problem in &Output.Problems {
 			Context.Finding(
 				Severity::Error,
+
 				"reactor-descriptors",
+
 				Problem.clone(),
+
 				None,
 			);
 		}
@@ -252,6 +269,7 @@ impl Derivation_Domain for Domain {
 
 /// Fill the canonical provenance fields of one Reactor descriptor certificate.
 pub fn Stamp(Output:&Output, Certificate:&mut Certificate) {
+
 	let Count = |Level:&str| {
 		Output.Checks.iter().filter(|Each| Each.Level == Level).count()
 	};
@@ -275,7 +293,9 @@ pub fn Stamp(Output:&Output, Certificate:&mut Certificate) {
 
 		Detail:format!(
 			"tables={} rows={Rows} errors={Errors} warnings={Warnings} pass={}",
+
 			Output.Tables.len(),
+
 			Count("pass")
 		),
 	}];
@@ -293,6 +313,7 @@ pub fn Stamp(Output:&Output, Certificate:&mut Certificate) {
 
 	Metadata.insert(
 		String::from("RowCounts"),
+
 		serde_json::json!(
 			Output
 				.Tables
@@ -313,6 +334,7 @@ pub fn Stamp(Output:&Output, Certificate:&mut Certificate) {
 /// Which authored descriptor table is being derived.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 enum Table_Kind {
+
 	File,
 
 	Domain,
@@ -320,12 +342,14 @@ enum Table_Kind {
 
 /// One `Variant => "wire"` row parsed from `DefineChannels!`.
 struct Channel_Entry {
+
 	Variant:String,
 
 	Wire:String,
 }
 
 impl syn::parse::Parse for Channel_Entry {
+
 	fn parse(Input:syn::parse::ParseStream<'_>) -> syn::Result<Self> {
 		let Variant:syn::Ident = Input.parse()?;
 
@@ -339,6 +363,7 @@ impl syn::parse::Parse for Channel_Entry {
 
 /// One authored argument parsed from `Rows.rs`.
 struct Source_Arg {
+
 	Name:String,
 
 	Source:String,
@@ -350,6 +375,7 @@ struct Source_Arg {
 
 /// One authored row parsed from `Rows.rs`.
 struct Source_Row {
+
 	Channel:String,
 
 	Args:Vec<Source_Arg>,
@@ -372,6 +398,7 @@ struct Source_Row {
 /// Returns a refusal when a canonical input cannot be read or parsed or when a
 /// row references a channel absent from the Common table.
 pub fn Derive_All(Root:&Path) -> Result<Output, String> {
+
 	let Channel_Source = Read_Input(Root, Inputs[0])?;
 
 	let Priority_Source = Read_Input(Root, Inputs[1])?;
@@ -390,9 +417,11 @@ pub fn Derive_All(Root:&Path) -> Result<Output, String> {
 		if Channel_Wires
 			.insert(Each.Variant.clone(), Each.Wire.clone())
 			.is_some()
+
 		{
 			return Err(format!(
 				"Common channel table declares `{}` more than once",
+
 				Each.Variant
 			));
 		}
@@ -428,8 +457,11 @@ pub fn Derive_All(Root:&Path) -> Result<Output, String> {
 
 	let (Domain_Table, Domain_Checks) = Derive_Table(
 		"ReactorDomainCommands",
+
 		Table_Kind::Domain,
+
 		&Domain_Rows,
+
 		&Facts,
 	)?;
 
@@ -447,6 +479,7 @@ pub fn Derive_All(Root:&Path) -> Result<Output, String> {
 
 /// Canonical facts parsed once and shared by both table derivations.
 struct Table_Facts<'a> {
+
 	Channel_Wires:&'a BTreeMap<String, String>,
 
 	Lanes:&'a BTreeMap<String, String>,
@@ -458,6 +491,7 @@ struct Table_Facts<'a> {
 
 /// Read one canonical input relative to the Land root.
 fn Read_Input(Root:&Path, Relative:&str) -> Result<String, String> {
+
 	let At = Root.join(Relative);
 
 	std::fs::read_to_string(&At)
@@ -466,6 +500,7 @@ fn Read_Input(Root:&Path, Relative:&str) -> Result<String, String> {
 
 /// Parse the `DefineChannels! { Variant => "wire", ... }` table.
 fn Parse_Channels(Source:&str) -> Result<Vec<Channel_Entry>, String> {
+
 	let File =
 		syn::parse_file(Source).map_err(|Why| format!("Channel.rs: {Why}"))?;
 
@@ -510,6 +545,7 @@ fn Parse_Channels(Source:&str) -> Result<Vec<Channel_Entry>, String> {
 fn Parse_Priority(
 	Source:&str,
 ) -> Result<(BTreeMap<String, String>, String), String> {
+
 	let File =
 		syn::parse_file(Source).map_err(|Why| format!("Priority.rs: {Why}"))?;
 
@@ -571,6 +607,7 @@ fn Parse_Priority(
 
 /// Collect the `pub const <Name>: &str = "<wire>"` rows of `pub mod IPC`.
 fn Parse_Vocabulary(Source:&str) -> Result<BTreeMap<String, String>, String> {
+
 	let File = syn::parse_file(Source)
 		.map_err(|Why| format!("Vocabulary.rs: {Why}"))?;
 
@@ -615,6 +652,7 @@ fn Parse_Source_Rows(
 
 	Label:&str,
 ) -> Result<Vec<Source_Row>, String> {
+
 	let File =
 		syn::parse_file(Source).map_err(|Why| format!("{Label}: {Why}"))?;
 
@@ -714,6 +752,7 @@ fn Parse_Source_Rows(
 
 /// Parse one `args: &[ArgSpec::Struct { ... }, ...]` list.
 fn Parse_Args(Expression:&syn::Expr) -> Result<Vec<Source_Arg>, String> {
+
 	let Array = Array_Of(Expression)?;
 
 	let mut Out:Vec<Source_Arg> = Vec::new();
@@ -770,6 +809,7 @@ fn Parse_Args(Expression:&syn::Expr) -> Result<Vec<Source_Arg>, String> {
 
 /// Render one `ArgSource::Enum` expression canonically.
 fn Parse_Arg_Source(Expression:&syn::Expr) -> Result<String, String> {
+
 	match Expression {
 		syn::Expr::Call(Call) => {
 			let Some(Name) = Path_Last_Ident(&Call.func) else {
@@ -844,6 +884,7 @@ fn Derive_Table(
 
 	Facts:&Table_Facts<'_>,
 ) -> Result<(Table, Vec<crate::Tools::Derive::CheckRow>), String> {
+
 	let mut Rows:Vec<Row> = Vec::new();
 
 	let mut Checks:Vec<crate::Tools::Derive::CheckRow> = Vec::new();
@@ -876,6 +917,7 @@ fn Derive_Table(
 
 	for Source in Sources {
 		let Some(Wire) = Facts.Channel_Wires.get(&Source.Channel).cloned()
+
 		else {
 			Unknown_Channels.push(Source.Channel.clone());
 
@@ -894,6 +936,7 @@ fn Derive_Table(
 		if Source.Capability != Policy_Capability {
 			Capability_Drift.push(format!(
 				"{Wire}: authored `{}` != policy `{Policy_Capability}`",
+
 				Source.Capability
 			));
 		}
@@ -942,11 +985,15 @@ fn Derive_Table(
 
 				if ![
 					"Detached",
+
 					"Runtime",
+
 					"ApplicationHandle",
+
 					"RuntimeAndHandle",
 				]
 				.contains(&Context.as_str())
+
 				{
 					Bad_Routing
 						.push(format!("{Wire}: unknown context `{Context}`"));
@@ -954,6 +1001,7 @@ fn Derive_Table(
 
 				if !["Request", "ReadOnlyRequest", "Event", "Notification"]
 					.contains(&Contract.as_str())
+
 				{
 					Bad_Routing
 						.push(format!("{Wire}: unknown contract `{Contract}`"));
@@ -1014,71 +1062,104 @@ fn Derive_Table(
 
 	Push_Check(
 		&mut Checks,
+
 		Name,
+
 		"Channels",
+
 		&Unknown_Channels,
+
 		format!(
 			"{} row(s) reference a channel present in Common::IPC::Channel",
+
 			Rows.len()
 		),
 	);
 
 	Push_Check(
 		&mut Checks,
+
 		Name,
+
 		"Vocabulary",
+
 		&Missing_Vocabulary,
+
 		format!(
 			"{} derived wire(s) have a Store::Foundation::Vocabulary::IPC constant",
+
 			Rows.len()
 		),
 	);
 
 	Push_Check(
 		&mut Checks,
+
 		Name,
+
 		"Capabilities",
+
 		&Capability_Drift,
+
 		format!(
 			"{} authored capability id(s) follow the {Feature_Gate} naming policy",
+
 			Rows.len()
 		),
 	);
 
 	Push_Check(
 		&mut Checks,
+
 		Name,
+
 		"Order",
+
 		&Out_Of_Order,
+
 		format!("{} wire(s) are strictly ascending and unique", Rows.len()),
 	);
 
 	Push_Check(
 		&mut Checks,
+
 		Name,
+
 		"UniqueChannels",
+
 		&Duplicate_Channels,
+
 		format!("{} channel(s) are declared at most once", Rows.len()),
 	);
 
 	Push_Check(
 		&mut Checks,
+
 		Name,
+
 		"Args",
+
 		&Bad_Args,
+
 		format!(
 			"{} row(s) declare structurally valid argument specs",
+
 			Rows.len()
 		),
 	);
 
 	Push_Check(
 		&mut Checks,
+
 		Name,
+
 		"Routing",
+
 		&Bad_Routing,
+
 		format!(
 			"{} row(s) carry non-empty metadata and closed-vocabulary routing policy",
+
 			Rows.len()
 		),
 	);
@@ -1098,6 +1179,7 @@ fn Push_Check(
 
 	Pass_Detail:String,
 ) {
+
 	let Check = format!("{Table}.{Invariant}");
 
 	if Violations.is_empty() {
@@ -1119,6 +1201,7 @@ fn Push_Check(
 
 /// The canonical capability id for one channel and derived wire.
 fn Expected_Capability(Kind:Table_Kind, Channel:&str, Wire:&str) -> String {
+
 	if Kind == Table_Kind::File {
 		match Channel {
 			"FileCloneFile" => return String::from("file.clone"),
@@ -1136,6 +1219,7 @@ fn Expected_Capability(Kind:Table_Kind, Channel:&str, Wire:&str) -> String {
 
 /// Structural argument-shape problem, or `None` when the specs are valid.
 fn Args_Problem(Args:&[Source_Arg]) -> Option<String> {
+
 	let mut Optional_Seen = false;
 
 	let mut Names:BTreeSet<&str> = BTreeSet::new();
@@ -1148,6 +1232,7 @@ fn Args_Problem(Args:&[Source_Arg]) -> Option<String> {
 		if !Names.insert(Argument.Name.as_str()) {
 			return Some(format!(
 				"duplicate argument name `{}`",
+
 				Argument.Name
 			));
 		}
@@ -1155,6 +1240,7 @@ fn Args_Problem(Args:&[Source_Arg]) -> Option<String> {
 		if Argument.Kind.is_empty() {
 			return Some(format!(
 				"argument `{}` has an empty kind",
+
 				Argument.Name
 			));
 		}
@@ -1165,6 +1251,7 @@ fn Args_Problem(Args:&[Source_Arg]) -> Option<String> {
 			if Argument.Source != Expected {
 				return Some(format!(
 					"argument `{}` is {} where {Expected} is required",
+
 					Argument.Name, Argument.Source
 				));
 			}
@@ -1174,6 +1261,7 @@ fn Args_Problem(Args:&[Source_Arg]) -> Option<String> {
 			if !Argument.Source.starts_with(&Expected) {
 				return Some(format!(
 					"argument `{}` field source {} is not at its own index",
+
 					Argument.Name, Argument.Source
 				));
 			}
@@ -1181,12 +1269,14 @@ fn Args_Problem(Args:&[Source_Arg]) -> Option<String> {
 			if Argument.Source.len() <= "Named(\"\")".len() {
 				return Some(format!(
 					"argument `{}` has an empty named key",
+
 					Argument.Name
 				));
 			}
 		} else {
 			return Some(format!(
 				"argument `{}` has unsupported source {}",
+
 				Argument.Name, Argument.Source
 			));
 		}
@@ -1195,6 +1285,7 @@ fn Args_Problem(Args:&[Source_Arg]) -> Option<String> {
 			if Optional_Seen {
 				return Some(format!(
 					"required argument `{}` follows an optional argument",
+
 					Argument.Name
 				));
 			}
@@ -1208,6 +1299,7 @@ fn Args_Problem(Args:&[Source_Arg]) -> Option<String> {
 
 /// Unwrap `&` references.
 fn Unwrap_Reference(Expression:&syn::Expr) -> &syn::Expr {
+
 	match Expression {
 		syn::Expr::Reference(Value) => Unwrap_Reference(&Value.expr),
 
@@ -1217,6 +1309,7 @@ fn Unwrap_Reference(Expression:&syn::Expr) -> &syn::Expr {
 
 /// Unwrap a reference and require an array expression.
 fn Array_Of(Expression:&syn::Expr) -> Result<&syn::ExprArray, String> {
+
 	match Unwrap_Reference(Expression) {
 		syn::Expr::Array(Array) => Ok(Array),
 
@@ -1226,6 +1319,7 @@ fn Array_Of(Expression:&syn::Expr) -> Result<&syn::ExprArray, String> {
 
 /// String literal value of an expression.
 fn Str_Lit(Expression:&syn::Expr) -> Option<String> {
+
 	match Expression {
 		syn::Expr::Lit(Literal) => {
 			match &Literal.lit {
@@ -1241,6 +1335,7 @@ fn Str_Lit(Expression:&syn::Expr) -> Option<String> {
 
 /// Boolean literal value of an expression.
 fn Bool_Lit(Expression:&syn::Expr) -> Option<bool> {
+
 	match Expression {
 		syn::Expr::Lit(Literal) => {
 			match &Literal.lit {
@@ -1256,6 +1351,7 @@ fn Bool_Lit(Expression:&syn::Expr) -> Option<bool> {
 
 /// Integer literal value of an expression.
 fn Lit_Usize(Expression:&syn::Expr) -> Option<usize> {
+
 	match Expression {
 		syn::Expr::Lit(Literal) => {
 			match &Literal.lit {
@@ -1271,6 +1367,7 @@ fn Lit_Usize(Expression:&syn::Expr) -> Option<usize> {
 
 /// Last path segment identifier of a path expression.
 fn Path_Last_Ident(Expression:&syn::Expr) -> Option<String> {
+
 	match Unwrap_Reference(Expression) {
 		syn::Expr::Path(Path) => {
 			Path.path.segments.last().map(|Segment| Segment.ident.to_string())
@@ -1283,6 +1380,7 @@ fn Path_Last_Ident(Expression:&syn::Expr) -> Option<String> {
 /// Last path segment identifier of a call's callee (for example
 /// `Contract::Request()` → `Request`).
 fn Call_Last_Ident(Expression:&syn::Expr) -> Option<String> {
+
 	match Expression {
 		syn::Expr::Call(Call) => Path_Last_Ident(&Call.func),
 
@@ -1292,6 +1390,7 @@ fn Call_Last_Ident(Expression:&syn::Expr) -> Option<String> {
 
 /// Last path segment identifier of a path-bodied match arm.
 fn Expr_Last_Ident(Expression:&syn::Expr) -> Option<String> {
+
 	match Expression {
 		syn::Expr::Path(Path) => {
 			Path.path.segments.last().map(|Segment| Segment.ident.to_string())
@@ -1306,6 +1405,7 @@ fn Expr_Last_Ident(Expression:&syn::Expr) -> Option<String> {
 /// Every variant named by one match pattern (or-patterns flattened; wildcards
 /// yield no names).
 fn Pattern_Names(Pattern:&syn::Pat) -> Vec<String> {
+
 	match Pattern {
 		syn::Pat::Ident(Each) => vec![Each.ident.to_string()],
 

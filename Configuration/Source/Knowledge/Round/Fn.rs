@@ -16,6 +16,7 @@ pub fn Fn(
 
 	Facts:Option<&Path>,
 ) -> Result<super::Outcome::Struct, String> {
+
 	// The state before any round runs; each round is compared against the one
 	// before it, so "settled" means a round that produced no change - not a
 	// round that ran.
@@ -23,7 +24,9 @@ pub fn Fn(
 
 	let Result = Kernel::Fix::Run::Fn(
 		Initial,
+
 		super::Cap::Const as usize,
+
 		|Previous, Pass| {
 			let Round = Pass as u64;
 
@@ -33,7 +36,9 @@ pub fn Fn(
 					let Now = super::Input::Fn(Some(Facts))?;
 
 					if super::Recorded::Fn(Store)?.as_deref()
+
 						!= Some(Now.as_str())
+
 					{
 						Ingest::Fn::Fn(Store, Facts)?;
 					}
@@ -49,6 +54,7 @@ pub fn Fn(
 			if Now == *Previous {
 				super::Clock::Fn(
 					Store,
+
 					&Record::Clock::Type {
 						Input:super::Input::Fn(Facts)?,
 

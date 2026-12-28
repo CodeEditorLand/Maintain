@@ -24,6 +24,7 @@
 /// Returns a message naming the store when the rows cannot be read, or
 /// naming a selected symbol that the fact does not carry.
 pub(crate) fn Fn(At:&Path) -> Result<String, String> {
+
 	let Typed = Store::Upstream::Constant::Read(At).map_err(|Each| {
 		let mut Message = String::new();
 
@@ -81,7 +82,9 @@ pub(crate) fn Fn(At:&Path) -> Result<String, String> {
 
 	let _ = write!(
 		Doc,
+
 		" Basename of `{ManagedSettingsPathSymbol}` ({}).",
+
 		PathRow.Origin
 	);
 
@@ -94,6 +97,7 @@ pub(crate) fn Fn(At:&Path) -> Result<String, String> {
 
 	Ok(Hosted::Code::Pretty::Fn(
 		quote! { #(#Items)* },
+
 		"// Upstream constants derived by Maintain Build Mountain from Rest's\n\
 		 // constants fact.\n",
 	))
@@ -105,7 +109,9 @@ use std::{
 };
 
 use Compositional::Build::Build::Struct as Build;
+
 use proc_macro2::TokenStream;
+
 use quote::{format_ident, quote};
 
 use crate::Build::Transaction::Mountain::{

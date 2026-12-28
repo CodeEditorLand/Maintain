@@ -34,6 +34,7 @@
 /// is empty, the alias table is missing, or the rendered TypeScript does not
 /// parse.
 pub fn Fn(LandRoot:&Path) -> Type<super::super::super::Artefact::Struct> {
+
 	let Pairs = super::CommonAliases::Fn(LandRoot)?;
 
 	let Aliases:Vec<(&str, &str)> = Pairs
@@ -43,6 +44,7 @@ pub fn Fn(LandRoot:&Path) -> Type<super::super::super::Artefact::Struct> {
 
 	super::super::super::Mirror::Fn::Fn(
 		LandRoot,
+
 		super::super::super::Mirror::Request::Struct {
 			Aliases:&Aliases,
 

@@ -51,6 +51,7 @@ pub fn Fn<F>(
 ) -> std::io::Result<std::process::ExitStatus>
 where
 	F: FnMut() -> std::io::Result<std::process::Child>, {
+
 	let mut State =
 		Decision::Struct::New(Policy, Generation.load(Ordering::SeqCst));
 
@@ -73,6 +74,7 @@ where
 			Decision::Action::Restart => {
 				Report::Detail(
 					Word::Note,
+
 					&[
 						"Hot-reload: configuration changed; restarting the development child",
 					],
@@ -90,6 +92,7 @@ where
 							if Instant::now() >= Deadline {
 								Report::Detail(
 									Word::Note,
+
 									&[
 										"Hot-reload: child did not stop before the timeout; starting its replacement",
 									],
@@ -111,8 +114,10 @@ where
 			Decision::Action::Exhausted => {
 				Report::Detail(
 					Word::Note,
+
 					&[&format!(
 						"Hot-reload: restart limit {} reached; keeping the current child",
+
 						Policy.MaxRestarts
 					)],
 				);
@@ -127,6 +132,7 @@ where
 struct Guard(std::process::Child);
 
 impl Drop for Guard {
+
 	fn drop(&mut self) { let _ = self.0.kill(); }
 }
 

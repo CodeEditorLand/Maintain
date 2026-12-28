@@ -2,6 +2,7 @@
 
 /// The derived model, once per test.
 pub(crate) fn Fn() -> Project::Model::Struct {
+
 	static MODEL:OnceLock<Project::Model::Struct> = OnceLock::new();
 
 	MODEL
@@ -26,6 +27,7 @@ use Common::{
 		Validate,
 	},
 };
+
 use LibraryMaintain::{
 	Build::Contract::Fact,
 	Codegen::{

@@ -28,6 +28,7 @@
 /// no schema rows, a stored derivation plan (lowered types as Rust structs
 /// plus operation doc comments).
 pub(crate) fn Fn(Context:&Context) -> Result<Outcome, String> {
+
 	let Boundaries =
 		M!(Store::Interface::Boundary::Read(&Context.Knowledge) |> Default);
 
@@ -56,6 +57,7 @@ pub(crate) fn Fn(Context:&Context) -> Result<Outcome, String> {
 
 		Header.Line(&format!(
 			"// from boundary schemas: {} schema(s), {Members_Count} member(s)",
+
 			Own.len()
 		));
 
@@ -89,6 +91,7 @@ pub(crate) fn Fn(Context:&Context) -> Result<Outcome, String> {
 
 						let Note = format!(
 							" {}",
+
 							Member
 								.Signature
 								.chars()
@@ -111,7 +114,9 @@ pub(crate) fn Fn(Context:&Context) -> Result<Outcome, String> {
 
 						let Note = format!(
 							" property {}: {}",
+
 							Name,
+
 							Member
 								.Signature
 								.chars()
@@ -165,6 +170,7 @@ pub(crate) fn Fn(Context:&Context) -> Result<Outcome, String> {
 		.find(|Each| Declares_Symbol(&Each.Text, &Context.Symbol))
 		.or_else(|| Plans.iter().find(|Each| Each.ID == "Editor"))
 		.or_else(|| Plans.iter().find(|Each| Carries_Types(&Each.Text)))
+
 	{
 		Some(Plan) => Plan,
 
@@ -173,6 +179,7 @@ pub(crate) fn Fn(Context:&Context) -> Result<Outcome, String> {
 				"contract refused: no stored plan declares `{}` in Module.Type \
 				 (plans: {})",
 				Context.Symbol,
+
 				Plans
 					.iter()
 					.map(|Each| Each.ID.as_str())
@@ -193,6 +200,7 @@ pub(crate) fn Fn(Context:&Context) -> Result<Outcome, String> {
 	if Types.is_empty() {
 		return Err(format!(
 			"contract refused: plan `{}` carries no Module.Type",
+
 			Plan.ID
 		));
 	}
@@ -245,6 +253,7 @@ pub(crate) fn Fn(Context:&Context) -> Result<Outcome, String> {
 			|> Listed
 			|> Clone
 			|> Default)
+
 		{
 			let Operation_Name = M!(Texted(Operation, "Name", ""));
 
@@ -263,6 +272,7 @@ pub(crate) fn Fn(Context:&Context) -> Result<Outcome, String> {
 
 	let Out = Hosted::Code::Pretty::Fn(
 		quote! { #(#Types_Tokens)* },
+
 		&Header.Finish(),
 	);
 
@@ -281,6 +291,7 @@ pub(crate) fn Fn(Context:&Context) -> Result<Outcome, String> {
 
 /// Whether one plan's `Module.Type` array declares a type named `Symbol`.
 fn Declares_Symbol(Text:&str, Symbol:&str) -> bool {
+
 	let Ok(Value) = serde_json::from_str::<serde_json::Value>(Text) else {
 		return false;
 	};
@@ -298,6 +309,7 @@ fn Declares_Symbol(Text:&str, Symbol:&str) -> bool {
 
 /// Whether one plan carries at least one `Module.Type` entry.
 fn Carries_Types(Text:&str) -> bool {
+
 	let Ok(Value) = serde_json::from_str::<serde_json::Value>(Text) else {
 		return false;
 	};
@@ -324,6 +336,7 @@ mod Tests {
 
 		assert!(Declares_Symbol(
 			r#"{"Module":{"Type":[{"Name":"Range"},{"Name":"Position"}]}}"#,
+
 			"Range"
 		));
 
@@ -338,7 +351,9 @@ mod Tests {
 use std::path::PathBuf;
 
 use bbtree::unsync::BBTreeMap;
+
 use proc_macro2::TokenStream;
+
 use quote::{format_ident, quote};
 
 use crate::Build::Driver::{
@@ -370,4 +385,5 @@ use crate::Build::Driver::{
 		},
 	},
 };
+
 use self::Fn as Contract;

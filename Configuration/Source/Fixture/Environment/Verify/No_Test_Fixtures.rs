@@ -11,6 +11,7 @@
 
 /// No ingested row comes from a test fixture path.
 pub fn Fn(StorePath:&Path) -> Result<(), String> {
+
 	if !StorePath.exists() {
 		return Ok(());
 	}
@@ -20,6 +21,7 @@ pub fn Fn(StorePath:&Path) -> Result<(), String> {
 		if crate::Fixture::Environment::Verify::Is_Test::Fn(&Each.Module) {
 			return Err(format!(
 				"channel {} is from a test path: {}",
+
 				Each.ID, Each.Module
 			));
 		}
@@ -30,6 +32,7 @@ pub fn Fn(StorePath:&Path) -> Result<(), String> {
 		if crate::Fixture::Environment::Verify::Is_Test::Fn(&Each.Module) {
 			return Err(format!(
 				"service {} is from a test path: {}",
+
 				Each.ID, Each.Module
 			));
 		}

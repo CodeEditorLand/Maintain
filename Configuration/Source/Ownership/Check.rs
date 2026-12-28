@@ -37,6 +37,7 @@ use std::{
 
 /// Append every ownership finding to the map.
 pub fn Audit(Root:&Path, Map:&mut super::Model::Map) {
+
 	let mut Findings:Vec<super::Model::Finding> = Vec::new();
 
 	for Row in &Map.Artifacts {
@@ -107,25 +108,33 @@ pub fn Audit(Root:&Path, Map:&mut super::Model::Map) {
 			let Trimmed = Line.trim();
 
 			if Trimmed.starts_with("//")
+
 				|| Trimmed.starts_with('*')
+
 				|| Trimmed.starts_with("/*")
+
 			{
 				continue;
 			}
 
 			for Literal in Quoted_Literals(Line) {
 				if !Literal.contains("Generated/")
+
 					&& !Literal.contains(".config/land/generated")
+
 				{
 					continue;
 				}
 
 				if Output_Covers(&Producer.Outputs, &Literal)
+
 					|| Input_Covers(&Producer.Inputs, &Literal)
+
 					|| Literal_Candidates(&Literal, &Producer.Source)
 						.iter()
 						.any(|Candidate| {
 							Output_Covers(&Producer.Outputs, Candidate)
+
 								|| Input_Covers(&Producer.Inputs, Candidate)
 						}) {
 					continue;
@@ -155,6 +164,7 @@ pub fn Audit(Root:&Path, Map:&mut super::Model::Map) {
 
 	for (Artifact, Consumer, File, Line) in Read_Edges(Root, Map) {
 		let Some(Row) = Map.Artifacts.iter().find(|Each| Each.Path == Artifact)
+
 		else {
 			continue;
 		};
@@ -185,6 +195,7 @@ pub fn Audit(Root:&Path, Map:&mut super::Model::Map) {
 
 /// Return the ownership findings for one root.
 pub fn Findings(Root:&Path) -> Result<Vec<super::Model::Finding>, String> {
+
 	let Map = super::Collect::Build(Root)?;
 
 	Ok(Map.Findings)
@@ -192,6 +203,7 @@ pub fn Findings(Root:&Path) -> Result<Vec<super::Model::Finding>, String> {
 
 /// Return every ownership finding outside the accepted legacy ratchet.
 pub fn Blocking(Root:&Path) -> Result<Vec<super::Model::Finding>, String> {
+
 	Ok(Findings(Root)?
 		.into_iter()
 		.filter(|Each| !super::Ratchet::Accepts_Finding(Each))
@@ -201,6 +213,7 @@ pub fn Blocking(Root:&Path) -> Result<Vec<super::Model::Finding>, String> {
 /// Fail with every new ownership finding; accepted legacy findings stay
 /// visible in `Findings`/`Validate` as ratcheted warnings.
 pub fn Fn(Root:&Path) -> Result<(), String> {
+
 	let Findings = Blocking(Root)?;
 
 	if Findings.is_empty() {
@@ -212,6 +225,7 @@ pub fn Fn(Root:&Path) -> Result<(), String> {
 		.map(|Each| {
 			format!(
 				"[{}] {} (producer={}, consumer={}): {}",
+
 				Each.Kind, Each.Path, Each.Producer, Each.Consumer, Each.Detail
 			)
 		})
@@ -224,6 +238,7 @@ pub fn Fn(Root:&Path) -> Result<(), String> {
 pub fn Validate(
 	Options:&crate::Validate::Options::Struct,
 ) -> crate::Validate::Report::Report {
+
 	let Root = Options.Root_Path();
 
 	let mut Report = crate::Validate::Report::Report::New("ownership");
@@ -245,10 +260,13 @@ pub fn Validate(
 					Report.Warn(
 						&format!(
 							"ownership {} [{}] (ratcheted legacy)",
+
 							Finding.Path, Finding.Kind
 						),
+
 						&format!(
 							"producer={} consumer={}: {}",
+
 							Finding.Producer, Finding.Consumer, Finding.Detail
 						),
 					);
@@ -263,9 +281,13 @@ pub fn Validate(
 						"artifacts={} producers={} checked-in={} build-only={} \
 						 runtime-redb={} ratcheted-findings={Ratcheted}",
 						Map.Artifacts.len(),
+
 						Map.Producers.len(),
+
 						Map.Storage_Count(super::Contract::Storage_CheckedIn),
+
 						Map.Storage_Count(super::Contract::Storage_BuildOnly),
+
 						Map.Storage_Count(super::Contract::Storage_RuntimeRedb),
 					),
 				);
@@ -276,10 +298,13 @@ pub fn Validate(
 					Report.Error(
 						&format!(
 							"ownership {} [{}]",
+
 							Finding.Path, Finding.Kind
 						),
+
 						&format!(
 							"producer={} consumer={}: {}",
+
 							Finding.Producer, Finding.Consumer, Finding.Detail
 						),
 					);
@@ -287,6 +312,7 @@ pub fn Validate(
 
 				Report.Info(
 					"regenerate the ownership map after intentional changes",
+
 					super::Contract::Regen_Command,
 				);
 			}
@@ -297,6 +323,7 @@ pub fn Validate(
 }
 
 fn Output_Covers(Outputs:&[String], Literal:&str) -> bool {
+
 	for Raw in Outputs {
 		let Output = Raw
 			.split('#')
@@ -311,8 +338,11 @@ fn Output_Covers(Outputs:&[String], Literal:&str) -> bool {
 
 		if Literal == Output
 			|| Literal.starts_with(&format!("{Output}/"))
+
 			|| Output.starts_with(&format!("{Literal}/"))
+
 			|| Literal.contains(Output)
+
 		{
 			return true;
 		}
@@ -322,6 +352,7 @@ fn Output_Covers(Outputs:&[String], Literal:&str) -> bool {
 }
 
 fn Input_Covers(Inputs:&[String], Literal:&str) -> bool {
+
 	for Raw in Inputs {
 		let Input = Raw.trim();
 
@@ -331,8 +362,11 @@ fn Input_Covers(Inputs:&[String], Literal:&str) -> bool {
 
 		if Input == Literal
 			|| super::Collect::Input_Matches(Input, Literal)
+
 			|| Input.contains(Literal)
+
 			|| Literal.contains(Input)
+
 		{
 			return true;
 		}
@@ -346,11 +380,15 @@ fn Input_Covers(Inputs:&[String], Literal:&str) -> bool {
 /// source directory and against the host Element root (build scripts write
 /// Element-root-relative constants).
 fn Literal_Candidates(Literal:&str, Source:&str) -> Vec<String> {
+
 	let Literal = Literal.replace('\\', "/");
 
 	if Literal.starts_with("Element/")
+
 		|| Literal.starts_with(".config/")
+
 		|| Literal.starts_with("Target/")
+
 	{
 		return vec![Normalize(&Literal)];
 	}
@@ -365,12 +403,14 @@ fn Literal_Candidates(Literal:&str, Source:&str) -> Vec<String> {
 
 	vec![
 		Normalize(&format!("{Directory}/{Literal}")),
+
 		Normalize(&format!("Element/{Host}/{Literal}")),
 	]
 }
 
 /// Every non-comment quoted string literal on one line.
 fn Quoted_Literals(Line:&str) -> Vec<String> {
+
 	let Chars:Vec<char> = Line.chars().collect();
 
 	let mut Out:Vec<String> = Vec::new();
@@ -427,6 +467,7 @@ fn Quoted_Literals(Line:&str) -> Vec<String> {
 }
 
 fn Normalize(Path:&str) -> String {
+
 	let mut Stack:Vec<&str> = Vec::new();
 
 	for Segment in Path.split('/') {
@@ -445,6 +486,7 @@ fn Normalize(Path:&str) -> String {
 }
 
 fn Resolve_Literal(Literal:&str, File:&str, Host:&str) -> Option<String> {
+
 	let Literal = Literal.replace('\\', "/");
 
 	if !Literal.contains("Generated/") {
@@ -452,8 +494,11 @@ fn Resolve_Literal(Literal:&str, File:&str, Host:&str) -> Option<String> {
 	}
 
 	if Literal.starts_with("Element/")
+
 		|| Literal.starts_with(".config/")
+
 		|| Literal.starts_with("Target/")
+
 	{
 		return Some(Normalize(&Literal));
 	}
@@ -468,6 +513,7 @@ fn Resolve_Literal(Literal:&str, File:&str, Host:&str) -> Option<String> {
 }
 
 fn Match_Artifacts(Map:&super::Model::Map, Candidate:&str) -> Vec<String> {
+
 	let Exact:Vec<String> = Map
 		.Artifacts
 		.iter()
@@ -489,6 +535,7 @@ fn Match_Artifacts(Map:&super::Model::Map, Candidate:&str) -> Vec<String> {
 }
 
 fn Collect_Sources(Root:&Path) -> Vec<PathBuf> {
+
 	let mut Files:Vec<PathBuf> = Vec::new();
 
 	let Ok(Elements) = std::fs::read_dir(Root.join("Element")) else {
@@ -508,9 +555,13 @@ fn Collect_Sources(Root:&Path) -> Vec<PathBuf> {
 
 		for Sub in [
 			"Configuration/Source",
+
 			"Source",
+
 			"Lower/Configuration/Source",
+
 			"Binary",
+
 			"Configuration/Build",
 		] {
 			Walk_Sources(&Base.join(Sub), &mut Files);
@@ -521,6 +572,7 @@ fn Collect_Sources(Root:&Path) -> Vec<PathBuf> {
 }
 
 fn Walk_Sources(Directory:&Path, Out:&mut Vec<PathBuf>) {
+
 	let Ok(Entries) = std::fs::read_dir(Directory) else {
 		return;
 	};
@@ -539,6 +591,7 @@ fn Walk_Sources(Directory:&Path, Out:&mut Vec<PathBuf>) {
 
 			if matches!(
 				Name.as_ref(),
+
 				"Generated"
 					| "Test"
 					| "Tests"
@@ -564,14 +617,21 @@ fn Walk_Sources(Directory:&Path, Out:&mut Vec<PathBuf>) {
 		let Name = Name.to_string_lossy();
 
 		let Is_Source = Name.ends_with(".rs")
+
 			|| Name.ends_with(".ts")
+
 			|| Name.ends_with(".tsx")
+
 			|| Name.ends_with(".mts")
+
 			|| Name.ends_with(".cts");
 
 		let Is_Test = Name.ends_with("Tests.rs")
+
 			|| Name.ends_with("Test.rs")
+
 			|| Name.contains(".test.")
+
 			|| Name.ends_with(".spec.ts");
 
 		if Is_Source && !Is_Test {
@@ -583,16 +643,25 @@ fn Walk_Sources(Directory:&Path, Out:&mut Vec<PathBuf>) {
 /// Whether one source line is a read construct (include/path/import/require),
 /// not a registry row or metadata table that merely names artifact paths.
 fn Is_Read_Line(Line:&str) -> bool {
+
 	let Trimmed = Line.trim_start();
 
 	Line.contains("include!")
+
 		|| Line.contains("include_str!")
+
 		|| Line.contains("include_bytes!")
+
 		|| Line.contains("#[path")
+
 		|| Line.contains(" from ")
+
 		|| Trimmed.starts_with("from ")
+
 		|| Line.contains("import ")
+
 		|| Line.contains("require(")
+
 		|| (Line.contains("export ") && Line.contains(" from "))
 }
 
@@ -602,6 +671,7 @@ fn Read_Edges(
 
 	Map:&super::Model::Map,
 ) -> Vec<(String, String, String, usize)> {
+
 	let mut Edges:BTreeSet<(String, String)> = BTreeSet::new();
 
 	let mut Out:Vec<(String, String, String, usize)> = Vec::new();
@@ -623,8 +693,11 @@ fn Read_Edges(
 			let Trimmed = Line.trim();
 
 			if Trimmed.starts_with("//")
+
 				|| Trimmed.starts_with('*')
+
 				|| Trimmed.starts_with("/*")
+
 			{
 				continue;
 			}
@@ -636,6 +709,7 @@ fn Read_Edges(
 			for Literal in Quoted_Literals(Line) {
 				let Some(Candidate) =
 					Resolve_Literal(&Literal, &Relative, &Host)
+
 				else {
 					continue;
 				};
@@ -655,8 +729,11 @@ fn Read_Edges(
 
 					Out.push((
 						Artifact,
+
 						Host.clone(),
+
 						Relative.clone(),
+
 						Index + 1,
 					));
 				}

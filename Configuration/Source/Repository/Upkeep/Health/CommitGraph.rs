@@ -28,18 +28,22 @@
 /// Returns an error from `Runtime::Command::Run::Fn` when
 /// `git commit-graph write` fails.
 pub fn Fn(Target:&crate::Repository::Struct, DryRun:bool) -> Type<String> {
+
 	if DryRun {
 		return Ok("would run git commit-graph write --reachable".to_string());
 	}
 
 	let Done = crate::Runtime::Command::Run::Fn(
 		"git",
+
 		&["commit-graph", "write", "--reachable", "--changed-paths"],
+
 		&Target.Path,
 	)?;
 
 	Ok(crate::Repository::Read::Command::Outcome::Fn(
 		"commit-graph write",
+
 		&Done,
 	))
 }

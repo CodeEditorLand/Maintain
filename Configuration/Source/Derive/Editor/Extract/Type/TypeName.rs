@@ -19,6 +19,7 @@ pub(crate) fn Fn(
 
 	Known:&[Type],
 ) -> String {
+
 	let Annotated = M!(Take_Some_Or(Annotated, Each, return "Any".to_string()));
 
 	TypeOf(&Annotated.type_annotation, Selected, Site, Known)

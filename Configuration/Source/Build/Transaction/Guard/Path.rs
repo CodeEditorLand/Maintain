@@ -1,6 +1,7 @@
 //! # Build::Transaction::Guard::Path: The path of the file this guard protects.
 
 impl Struct {
+
 	/// The path of the file this guard protects.
 	pub fn Path(&self) -> &Path { &self.Path }
 }
@@ -19,4 +20,5 @@ use crate::{
 	},
 	Runtime::Report,
 };
+
 use super::Struct;

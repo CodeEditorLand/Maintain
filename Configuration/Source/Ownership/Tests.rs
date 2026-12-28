@@ -14,10 +14,12 @@
 use std::path::PathBuf;
 
 struct Fixture {
+
 	Root:PathBuf,
 }
 
 impl Fixture {
+
 	fn New(Name:&str) -> Self {
 		let Root = std::env::temp_dir()
 			.join(format!("land-ownership-{}-{Name}", std::process::id()));
@@ -42,6 +44,7 @@ impl Fixture {
 	fn Ledger(&self, Producers:&[String]) {
 		let Text = format!(
 			"{{\"Schema\":\"Land.Generation/1\",\"Owners\":[],\"Generators\":[{}],\"Artifacts\":[]}}",
+
 			Producers.join(",")
 		);
 
@@ -50,10 +53,12 @@ impl Fixture {
 }
 
 impl Drop for Fixture {
+
 	fn drop(&mut self) { let _ = std::fs::remove_dir_all(&self.Root); }
 }
 
 fn Quoted(Items:&[&str]) -> String {
+
 	let Parts:Vec<String> =
 		Items.iter().map(|Each| format!("\"{Each}\"")).collect();
 
@@ -71,32 +76,42 @@ fn Generator(
 
 	Outputs:&[&str],
 ) -> String {
+
 	format!(
 		"{{\"ID\":\"{ID}\",\"Owner\":\"{Owner}\",\"Producer\":\"Maintain Test\",\"Source\":\"{Source}\",\"Version\":\"1\",\"Schema\":\"Land.Test/1\",\"Certificate\":\"\",\"Regen\":\"cargo run -q -p Maintain -- Test\",\"Policy\":\"CheckedIn\",\"Status\":\"Registered\",\"Model\":\"test\",\"Inputs\":[{}],\"Outputs\":[{}],\"Renderer\":\"Raw\",\"Effect\":\"test\",\"Gate\":\"Test\"}}",
+
 		Quoted(Inputs),
+
 		Quoted(Outputs)
 	)
 }
 
 #[test]
 fn Build_Maps_Declared_Artifact_To_Producer_Owner_And_Consumers() {
+
 	let Fixture = Fixture::New("declared");
 
 	Fixture.Ledger(&[Generator(
 		"Maintain",
+
 		"Maintain.Test.Generator",
+
 		"Element/Maintain/Configuration/Source/Generator.rs",
+
 		&["Element/Maintain/Model/Generation.json"],
+
 		&["Element/Sky/Source/Generated/Alpha.ts"],
 	)]);
 
 	Fixture.Write(
 		"Element/Maintain/Configuration/Source/Generator.rs",
+
 		"pub fn Run() {}\n",
 	);
 
 	Fixture.Write(
 		"Element/Sky/Source/Generated/Alpha.ts",
+
 		"export const Alpha = 1;\n",
 	);
 
@@ -129,12 +144,14 @@ fn Build_Maps_Declared_Artifact_To_Producer_Owner_And_Consumers() {
 
 #[test]
 fn Check_Refuses_Artifact_Without_Producer() {
+
 	let Fixture = Fixture::New("unowned");
 
 	Fixture.Ledger(&[]);
 
 	Fixture.Write(
 		"Element/Sky/Source/Generated/Orphan.ts",
+
 		"export const Orphan = 1;\n",
 	);
 
@@ -148,23 +165,30 @@ fn Check_Refuses_Artifact_Without_Producer() {
 
 #[test]
 fn Check_Refuses_Internal_JSON() {
+
 	let Fixture = Fixture::New("json");
 
 	Fixture.Ledger(&[Generator(
 		"Maintain",
+
 		"Maintain.Test.JSON",
+
 		"Element/Maintain/Configuration/Source/Generator.rs",
+
 		&["Element/Maintain/Model/Generation.json"],
+
 		&["Element/Common/Configuration/Source/Generated/Data.json"],
 	)]);
 
 	Fixture.Write(
 		"Element/Maintain/Configuration/Source/Generator.rs",
+
 		"pub fn Run() {}\n",
 	);
 
 	Fixture.Write(
 		"Element/Common/Configuration/Source/Generated/Data.json",
+
 		"{}\n",
 	);
 
@@ -179,24 +203,31 @@ fn Check_Refuses_Internal_JSON() {
 
 #[test]
 fn Check_Refuses_Write_Outside_Owned_Path() {
+
 	let Fixture = Fixture::New("write");
 
 	Fixture.Ledger(&[Generator(
 		"Maintain",
+
 		"Maintain.Test.Writer",
+
 		"Element/Maintain/Configuration/Source/Writer.rs",
+
 		&["Element/Maintain/Model/Generation.json"],
+
 		&["Element/Sky/Source/Generated/Declared.rs"],
 	)]);
 
 	Fixture.Write(
 		"Element/Maintain/Configuration/Source/Writer.rs",
+
 		"pub fn Path() -> &'static str { \
 		 \"Element/Sky/Source/Generated/Undeclared.rs\" }\n",
 	);
 
 	Fixture.Write(
 		"Element/Sky/Source/Generated/Declared.rs",
+
 		"pub const Declared:usize = 1;\n",
 	);
 
@@ -211,28 +242,36 @@ fn Check_Refuses_Write_Outside_Owned_Path() {
 
 #[test]
 fn Check_Refuses_Consumer_Read_Undeclared() {
+
 	let Fixture = Fixture::New("consumer");
 
 	Fixture.Ledger(&[Generator(
 		"Maintain",
+
 		"Maintain.Test.Generator",
+
 		"Element/Maintain/Configuration/Source/Generator.rs",
+
 		&["Element/Maintain/Model/Generation.json"],
+
 		&["Element/Sky/Source/Generated/Shared.ts"],
 	)]);
 
 	Fixture.Write(
 		"Element/Maintain/Configuration/Source/Generator.rs",
+
 		"pub fn Run() {}\n",
 	);
 
 	Fixture.Write(
 		"Element/Sky/Source/Generated/Shared.ts",
+
 		"export const Shared = 1;\n",
 	);
 
 	Fixture.Write(
 		"Element/Mountain/Configuration/Source/Reader.rs",
+
 		"pub const Text:&str = include_str!(\
 		 \"Element/Sky/Source/Generated/Shared.ts\");\n",
 	);
@@ -248,38 +287,51 @@ fn Check_Refuses_Consumer_Read_Undeclared() {
 
 #[test]
 fn Check_Accepts_Consumer_Declared_Through_Inputs() {
+
 	let Fixture = Fixture::New("consumer-declared");
 
 	Fixture.Ledger(&[
 		Generator(
 			"Water",
+
 			"Water.Test.Generator",
+
 			"Element/Maintain/Configuration/Source/Generator.rs",
+
 			&["Element/Maintain/Model/Generation.json"],
+
 			&["Element/Sky/Source/Generated/Shared.ts"],
 		),
+
 		Generator(
 			"Maintain",
+
 			"Maintain.Test.Reader",
+
 			"Element/Maintain/Configuration/Source/Reader.rs",
+
 			&["Element/Sky/Source/Generated/Shared.ts"],
+
 			&[],
 		),
 	]);
 
 	Fixture.Write(
 		"Element/Maintain/Configuration/Source/Generator.rs",
+
 		"pub fn Run() {}\n",
 	);
 
 	Fixture.Write(
 		"Element/Maintain/Configuration/Source/Reader.rs",
+
 		"pub const Text:&str = include_str!(\
 		 \"Element/Sky/Source/Generated/Shared.ts\");\n",
 	);
 
 	Fixture.Write(
 		"Element/Sky/Source/Generated/Shared.ts",
+
 		"export const Shared = 1;\n",
 	);
 
@@ -292,23 +344,30 @@ fn Check_Accepts_Consumer_Declared_Through_Inputs() {
 
 #[test]
 fn Render_Is_Deterministic_And_Typed() {
+
 	let Fixture = Fixture::New("render");
 
 	Fixture.Ledger(&[Generator(
 		"Maintain",
+
 		"Maintain.Test.Generator",
+
 		"Element/Maintain/Configuration/Source/Generator.rs",
+
 		&["Element/Maintain/Model/Generation.json"],
+
 		&["Element/Sky/Source/Generated/Alpha.rs"],
 	)]);
 
 	Fixture.Write(
 		"Element/Maintain/Configuration/Source/Generator.rs",
+
 		"pub fn Run() {}\n",
 	);
 
 	Fixture.Write(
 		"Element/Sky/Source/Generated/Alpha.rs",
+
 		"pub const Alpha:usize = 1;\n",
 	);
 
@@ -339,23 +398,30 @@ fn Render_Is_Deterministic_And_Typed() {
 
 #[test]
 fn Emit_Writes_Only_Changed_Projections() {
+
 	let Fixture = Fixture::New("emit");
 
 	Fixture.Ledger(&[Generator(
 		"Maintain",
+
 		"Maintain.Test.Generator",
+
 		"Element/Maintain/Configuration/Source/Generator.rs",
+
 		&["Element/Maintain/Model/Generation.json"],
+
 		&["Element/Sky/Source/Generated/Alpha.rs"],
 	)]);
 
 	Fixture.Write(
 		"Element/Maintain/Configuration/Source/Generator.rs",
+
 		"pub fn Run() {}\n",
 	);
 
 	Fixture.Write(
 		"Element/Sky/Source/Generated/Alpha.rs",
+
 		"pub const Alpha:usize = 1;\n",
 	);
 
@@ -389,12 +455,14 @@ fn Emit_Writes_Only_Changed_Projections() {
 
 #[test]
 fn Check_Ratchets_Known_Legacy_Findings_And_Blocks_Only_New_Ones() {
+
 	let Fixture = Fixture::New("ratchet");
 
 	Legacy_JSON(&Fixture);
 
 	Fixture.Write(
 		"Element/Sky/Source/Generated/NewOrphan.ts",
+
 		"export const NewOrphan = 1;\n",
 	);
 
@@ -411,6 +479,7 @@ fn Check_Ratchets_Known_Legacy_Findings_And_Blocks_Only_New_Ones() {
 		!Blocking
 			.iter()
 			.any(|Each| { Each.Path == "Element/Water/Summary.json" }),
+
 		"legacy Summary.json must be ratcheted, not blocking"
 	);
 
@@ -427,6 +496,7 @@ fn Check_Ratchets_Known_Legacy_Findings_And_Blocks_Only_New_Ones() {
 
 #[test]
 fn Check_Allows_Ratcheted_Legacy_Findings_Only() {
+
 	let Fixture = Fixture::New("ratchet-only");
 
 	Legacy_JSON(&Fixture);
@@ -442,12 +512,14 @@ fn Check_Allows_Ratcheted_Legacy_Findings_Only() {
 
 #[test]
 fn Validate_Reports_Ratchet_As_Warning_And_New_As_Error() {
+
 	let Fixture = Fixture::New("ratchet-validate");
 
 	Legacy_JSON(&Fixture);
 
 	Fixture.Write(
 		"Element/Sky/Source/Generated/NewOrphan.ts",
+
 		"export const NewOrphan = 1;\n",
 	);
 
@@ -462,6 +534,7 @@ fn Validate_Reports_Ratchet_As_Warning_And_New_As_Error() {
 	assert!(Report.Results.iter().any(|Each| {
 		Each.Level == crate::Validate::Report::Level::Warning
 			&& Each.Check.contains("Summary.json")
+
 			&& Each.Check.contains("ratcheted legacy")
 	}));
 
@@ -473,23 +546,30 @@ fn Validate_Reports_Ratchet_As_Warning_And_New_As_Error() {
 
 #[test]
 fn Write_Reference_Resolves_Source_Relative_Literal_To_Declared_Output() {
+
 	let Fixture = Fixture::New("relative-write");
 
 	Fixture.Ledger(&[Generator(
 		"Maintain",
+
 		"Maintain.Test.Relative",
+
 		"Element/Maintain/Configuration/Source/Writer.rs",
+
 		&["Element/Maintain/Model/Generation.json"],
+
 		&["Element/Maintain/Configuration/Source/Generated/Alpha.rs"],
 	)]);
 
 	Fixture.Write(
 		"Element/Maintain/Configuration/Source/Writer.rs",
+
 		"pub fn Path() -> &'static str { \"Generated/Alpha.rs\" }\n",
 	);
 
 	Fixture.Write(
 		"Element/Maintain/Configuration/Source/Generated/Alpha.rs",
+
 		"pub const Alpha:usize = 1;\n",
 	);
 
@@ -499,29 +579,37 @@ fn Write_Reference_Resolves_Source_Relative_Literal_To_Declared_Output() {
 		!Findings.iter().any(|Each| {
 			Each.Kind == super::Contract::Finding_Write_Outside_Owned_Path
 		}),
+
 		"relative literal must resolve to the declared output: {Findings:?}"
 	);
 }
 
 #[test]
 fn Write_Reference_Refuses_Source_Relative_Literal_Outside_Owned_Paths() {
+
 	let Fixture = Fixture::New("relative-write-drift");
 
 	Fixture.Ledger(&[Generator(
 		"Maintain",
+
 		"Maintain.Test.Relative",
+
 		"Element/Maintain/Configuration/Source/Writer.rs",
+
 		&["Element/Maintain/Model/Generation.json"],
+
 		&["Element/Maintain/Configuration/Source/Generated/Alpha.rs"],
 	)]);
 
 	Fixture.Write(
 		"Element/Maintain/Configuration/Source/Writer.rs",
+
 		"pub fn Path() -> &'static str { \"Generated/Undeclared.rs\" }\n",
 	);
 
 	Fixture.Write(
 		"Element/Maintain/Configuration/Source/Generated/Alpha.rs",
+
 		"pub const Alpha:usize = 1;\n",
 	);
 
@@ -535,11 +623,14 @@ fn Write_Reference_Refuses_Source_Relative_Literal_Outside_Owned_Paths() {
 
 #[test]
 fn Ratchet_Is_Sorted_Unique_And_Shrink_Only() {
+
 	let Accepted = super::Ratchet::Accepted;
 
 	assert_eq!(
 		Accepted.len(),
+
 		14,
+
 		"shrink-only ratchet: update this pin when an entry is removed; \
 		 never add an entry to silence a new finding"
 	);
@@ -547,8 +638,11 @@ fn Ratchet_Is_Sorted_Unique_And_Shrink_Only() {
 	for Pair in Accepted.windows(2) {
 		assert!(
 			Pair[0] < Pair[1],
+
 			"ratchet entries must be sorted and unique: {:?} then {:?}",
+
 			Pair[0],
+
 			Pair[1]
 		);
 	}
@@ -557,16 +651,22 @@ fn Ratchet_Is_Sorted_Unique_And_Shrink_Only() {
 /// One still-accepted legacy finding fixture: a declared legacy JSON output
 /// whose producer row matches the shrink-only ratchet.
 fn Legacy_JSON(Fixture:&Fixture) {
+
 	Fixture.Ledger(&[Generator(
 		"Water",
+
 		"Water.Emit.Summary",
+
 		"Element/Maintain/Configuration/Source/Generator.rs",
+
 		&["Element/Maintain/Model/Generation.json"],
+
 		&["Element/Water/Summary.json"],
 	)]);
 
 	Fixture.Write(
 		"Element/Maintain/Configuration/Source/Generator.rs",
+
 		"pub fn Run() {}\n",
 	);
 

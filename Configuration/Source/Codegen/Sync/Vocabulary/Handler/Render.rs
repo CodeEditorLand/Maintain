@@ -9,6 +9,7 @@
 
 /// Render the handler registry as tab-indented JSON.
 pub fn Fn(Found:&[Record::Struct]) -> Type<String> {
+
 	let Document = Catalog {
 		Handlers:Found,
 
@@ -31,4 +32,5 @@ use crate::{
 	Derive::Handler::Project::Handler as Record,
 	Runtime::Error::{Enum, Result::Type},
 };
+
 use super::Catalog::Struct as Catalog;

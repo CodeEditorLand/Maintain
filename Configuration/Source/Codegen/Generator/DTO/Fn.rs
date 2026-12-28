@@ -29,6 +29,7 @@
 /// Returns `Enum::Manifest` when the DTO domain cannot be derived, rendered,
 /// type-checked, compared or written.
 pub fn Fn(LandRoot:&Path, DryRun:bool) -> Type<bool> {
+
 	let Input = crate::Derivation::DTO::Input::New(LandRoot);
 
 	let Machine = Hosted::Derivation::Machine::New();
@@ -52,6 +53,7 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> Type<bool> {
 }
 
 fn Refusal(Each:Hosted::Derivation::Error) -> Enum {
+
 	Enum::Manifest(format!("dto: {Each}"))
 }
 

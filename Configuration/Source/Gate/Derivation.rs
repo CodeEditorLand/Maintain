@@ -63,6 +63,7 @@
 /// Build the derivation-integration gate outcomes from
 /// `Registry::Derivation_Gates`.
 pub fn Fn() -> Vec<crate::Gate::Outcome::Struct> {
+
 	let mut Out:Vec<crate::Gate::Outcome::Struct> = Vec::new();
 
 	let mut Root:Option<std::path::PathBuf> = None;
@@ -71,6 +72,7 @@ pub fn Fn() -> Vec<crate::Gate::Outcome::Struct> {
 		if !Each.Needs_Root {
 			Out.push(crate::Gate::Outcome::Struct::New(
 				Each.Name,
+
 				(Each.Run)(std::path::Path::new("")),
 			));
 
@@ -84,6 +86,7 @@ pub fn Fn() -> Vec<crate::Gate::Outcome::Struct> {
 				Err(Why) => {
 					Out.push(crate::Gate::Outcome::Struct::New(
 						"DerivationRoot",
+
 						Err(Why.to_string()),
 					));
 
@@ -103,6 +106,7 @@ pub fn Fn() -> Vec<crate::Gate::Outcome::Struct> {
 /// `Derivation::Catalog::Validate`: structural and cross-table validity of the
 /// registry.
 pub(crate) fn Catalog_Check(_Root:&std::path::Path) -> Result<(), String> {
+
 	let Findings = crate::Derivation::Catalog::Validate();
 
 	if Findings.is_empty() {
@@ -120,6 +124,7 @@ pub(crate) fn Catalog_Check(_Root:&std::path::Path) -> Result<(), String> {
 /// `Catalog::Ledger_Findings`: the generation ledger mirrors the registry
 /// exactly.
 pub(crate) fn Ledger_Check(Root:&std::path::Path) -> Result<(), String> {
+
 	let Findings = crate::Derivation::Catalog::Ledger_Findings(Root);
 
 	if Findings.is_empty() {
@@ -139,6 +144,7 @@ pub(crate) fn Ledger_Check(Root:&std::path::Path) -> Result<(), String> {
 pub(crate) fn Feature_Conformance_Gate(
 	Root:&std::path::Path,
 ) -> Result<(), String> {
+
 	crate::FeatureConformance::Gate::Check(Root)
 }
 
@@ -147,6 +153,7 @@ pub(crate) fn Feature_Conformance_Gate(
 pub(crate) fn Reactor_Descriptors_Check(
 	Root:&std::path::Path,
 ) -> Result<(), String> {
+
 	let Machine = Hosted::Derivation::Machine::New();
 
 	let Outcome = Machine
@@ -169,6 +176,7 @@ pub(crate) fn Reactor_Descriptors_Check(
 pub(crate) fn Test_Build_Contract_Check(
 	Root:&std::path::Path,
 ) -> Result<(), String> {
+
 	let Machine = Hosted::Derivation::Machine::New();
 
 	let Outcome = Machine
@@ -188,6 +196,7 @@ pub(crate) fn Test_Build_Contract_Check(
 pub(crate) fn Feature_Matrix_Check(
 	Root:&std::path::Path,
 ) -> Result<(), String> {
+
 	let Matrix = crate::FeatureMatrix::Derive::Fn(Root)?;
 
 	if Matrix.Ok() {
@@ -207,6 +216,7 @@ pub(crate) fn Feature_Matrix_Check(
 /// `FeatureCore::Validate::Check`: derive the unified feature core and fail on
 /// every non-Ok invariant.
 pub(crate) fn Feature_Core_Check(Root:&std::path::Path) -> Result<(), String> {
+
 	let Problems = crate::FeatureCore::Validate::Check(Root)?;
 
 	if Problems.is_empty() {
@@ -219,8 +229,10 @@ pub(crate) fn Feature_Core_Check(Root:&std::path::Path) -> Result<(), String> {
 /// `KnowledgeDCE::Run::Fn` (read-only) + `KnowledgeDCE::Check::Fn`: fresh and
 /// every invariant holds.
 pub(crate) fn Knowledge_DCE_Gate(Root:&std::path::Path) -> Result<(), String> {
+
 	let Outcome = crate::KnowledgeDCE::Run::Fn(
 		Root,
+
 		&crate::KnowledgeDCE::Run::Options { Write:false, Services:true },
 	)?;
 
@@ -253,8 +265,10 @@ pub(crate) fn Knowledge_DCE_Gate(Root:&std::path::Path) -> Result<(), String> {
 
 /// `ServiceGraph::Validate::Fn`: no error-severity finding.
 pub(crate) fn Service_Graph_Gate(Root:&std::path::Path) -> Result<(), String> {
+
 	let Result = crate::ServiceGraph::Validate::Fn(
 		Root,
+
 		&crate::ServiceGraph::Options::Struct::default(),
 	)?;
 
@@ -276,6 +290,7 @@ pub(crate) fn Service_Graph_Gate(Root:&std::path::Path) -> Result<(), String> {
 /// internally consistent and its checked-in canonical certificate matches a
 /// fresh derivation. Recorded verdicts are attested, never re-executed.
 pub(crate) fn Conformance_Gate(Root:&std::path::Path) -> Result<(), String> {
+
 	let Machine = Hosted::Derivation::Machine::New();
 
 	let Input =
@@ -295,7 +310,9 @@ pub(crate) fn Conformance_Gate(Root:&std::path::Path) -> Result<(), String> {
 		if Each.Changed {
 			Problems.push(format!(
 				"stale or missing certificate {}: regenerate with `{}`",
+
 				Each.Path.display(),
+
 				crate::Derivation::Conformance::Regen_Command
 			));
 		}
@@ -315,6 +332,7 @@ pub(crate) fn Conformance_Gate(Root:&std::path::Path) -> Result<(), String> {
 pub(crate) fn Validation_Harness_Check(
 	_Root:&std::path::Path,
 ) -> Result<(), String> {
+
 	let Options = crate::Validate::Options::Struct::default();
 
 	let Report = crate::Validate::Run_Gated(&Options);
@@ -335,6 +353,7 @@ pub(crate) fn Validation_Harness_Check(
 
 /// Join at most eight problems, each bounded, so a gate detail stays one line.
 fn Summarize(Label:&str, Items:Vec<String>) -> String {
+
 	let Total = Items.len();
 
 	let Shown:Vec<String> = Items

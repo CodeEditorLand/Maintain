@@ -2,6 +2,7 @@
 
 /// Read both inventory files under `Require/` into one requirement.
 pub(crate) fn Fn(LandRoot:&Path) -> Type<Struct> {
+
 	let Base = LandRoot.join("Require");
 
 	let Binaries = crate::Update::Inventory::Tool::Inventory::Read::Fn(

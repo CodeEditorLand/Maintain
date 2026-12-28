@@ -15,33 +15,46 @@ pub fn Fn(
 
 	DryRun:bool,
 ) -> Type<bool> {
+
 	let Info = super::Collect::Fn(LandRoot, Identity)?;
 
 	let Producer = super::Constants::Producer::Const;
 
 	let mut Changed = Emit::Write::Fn(
 		&LandRoot.join(super::Constants::Destination::Rust),
+
 		&::Identity::BuildInfo::Render::Rust::Fn(&Info),
+
 		Producer,
+
 		DryRun,
+
 		None,
 	)?
 	.Changed;
 
 	Changed |= Emit::Write::Fn(
 		&LandRoot.join(super::Constants::Destination::TypeScript),
+
 		&::Identity::BuildInfo::Render::TypeScript::Fn(&Info),
+
 		Producer,
+
 		DryRun,
+
 		None,
 	)?
 	.Changed;
 
 	Changed |= Emit::Write::Fn(
 		&LandRoot.join(super::Constants::Destination::Docs),
+
 		&::Identity::BuildInfo::Render::Docs::Fn(&Info),
+
 		Producer,
+
 		DryRun,
+
 		None,
 	)?
 	.Changed;
@@ -58,6 +71,7 @@ fn Write_Tauri(
 
 	DryRun:bool,
 ) -> Type<bool> {
+
 	let At = LandRoot.join(super::Constants::Destination::Tauri);
 
 	let Current = fs::read_to_string(&At)?;
@@ -65,6 +79,7 @@ fn Write_Tauri(
 	let Next = Splice_Version(&Current, &Info.Version).ok_or_else(|| {
 		Enum::Manifest(format!(
 			"BuildInfo: {} has no top-level \"version\" string",
+
 			At.display()
 		))
 	})?;
@@ -75,9 +90,13 @@ fn Write_Tauri(
 
 	let Emitted = Emit::Write::Fn(
 		&At,
+
 		&Next,
+
 		super::Constants::Producer::Const,
+
 		DryRun,
+
 		None,
 	)?;
 
@@ -89,6 +108,7 @@ fn Write_Tauri(
 /// newline) unchanged. Returns `None` when the document has no `"version"`
 /// string.
 fn Splice_Version(Text:&str, Version:&str) -> Option<String> {
+
 	let Data:serde_json::Value = serde_json::from_str(Text).ok()?;
 
 	let Old = Data.get("version")?.as_str()?;
@@ -144,6 +164,7 @@ mod tests {
 
 		assert_eq!(
 			After,
+
 			"{\n\t\"productName\": \"Mountain\",\n\t\"version\": \"1.118.0\"\n}\n"
 		);
 	}
@@ -160,8 +181,10 @@ mod tests {
 		assert_eq!(
 			Splice_Version(
 				"{\n\t\"productName\": \"Mountain\"\n}\n",
+
 				"1.118.0"
 			),
+
 			None
 		);
 	}

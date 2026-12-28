@@ -31,6 +31,7 @@ use crate::Runtime::{Error::Result::Type, Root};
 
 /// Derive, emit or check the feature x strategy x flavor conformance matrix.
 pub fn Fn(Check:bool, AcceptBaseline:bool) -> Type<()> {
+
 	let LandRoot = Root::Fn::Fn()?;
 
 	let Machine = Hosted::Derivation::Machine::New();
@@ -54,6 +55,7 @@ pub fn Fn(Check:bool, AcceptBaseline:bool) -> Type<()> {
 
 		let Baseline = crate::FeatureConformance::Baseline::Write(
 			&LandRoot,
+
 			&Outcome.Value,
 		)
 		.map_err(crate::Runtime::Error::Enum::Refused)?;
@@ -69,7 +71,9 @@ pub fn Fn(Check:bool, AcceptBaseline:bool) -> Type<()> {
 
 		println!(
 			"feature conformance: baseline accepted at {} (digest {}), {Changed} artifact(s) changed",
+
 			crate::FeatureConformance::Contract::BaselinePath,
+
 			Baseline.Digest
 		);
 

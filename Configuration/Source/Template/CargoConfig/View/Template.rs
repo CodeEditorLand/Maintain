@@ -2,6 +2,7 @@
 
 /// Render the composed Cargo config through Topcoat.
 pub fn Fn(Text:String) -> impl View + use<> {
+
 	let cx = Cx::new();
 
 	view! {

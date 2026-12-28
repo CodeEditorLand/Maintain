@@ -3,6 +3,7 @@
 /// One schema-2 case as the file states it.
 #[derive(Deserialize)]
 pub(crate) struct Struct {
+
 	/// The case's name, used only in a failure message.
 	pub(crate) Name:String,
 

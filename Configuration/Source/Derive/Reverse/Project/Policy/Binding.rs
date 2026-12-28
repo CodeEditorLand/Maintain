@@ -13,6 +13,7 @@
 /// One authored `Shape`/`Proxy` target for a route key.
 #[derive(Debug, Clone)]
 pub struct Struct {
+
 	/// The ext-host proxy shape (a `|` union for a dynamic selector).
 	pub Shape:String,
 

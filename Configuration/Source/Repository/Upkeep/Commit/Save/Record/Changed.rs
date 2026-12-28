@@ -2,6 +2,7 @@
 
 /// The gitlink paths whose index entry differs from HEAD's tree.
 pub(crate) fn Fn(Handle:&git2::Repository) -> Type<Vec<String>> {
+
 	let Head = Handle.head().ok().and_then(|Each| Each.peel_to_tree().ok());
 
 	let Index = Handle
@@ -36,6 +37,7 @@ pub(crate) fn Fn(Handle:&git2::Repository) -> Type<Vec<String>> {
 use std::{env, fs, path::Path};
 
 use bbtree::unsync::BBTreeMap;
+
 use Evidential::Record::Word::Enum::Enum as Word;
 
 use crate::Runtime::{

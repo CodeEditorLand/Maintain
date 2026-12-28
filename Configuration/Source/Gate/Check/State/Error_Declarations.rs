@@ -11,6 +11,7 @@
 
 /// Parse one error declaration and require one row.
 pub fn Fn() -> Result<(), String> {
+
 	let Rows = Factory::Declaration::Errors::Fn(
 		r#"
 		Declare! { Error Gate { Code: "Land.Maintain.Gate.Pass", Message: "gate passes" } }

@@ -13,6 +13,7 @@
 /// The counts for one tree walk.
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
 pub struct Struct {
+
 	/// Number of `.rs` files read.
 	pub Files:usize,
 

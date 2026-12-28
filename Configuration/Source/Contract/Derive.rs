@@ -27,6 +27,7 @@ use super::{
 };
 
 fn Contract_Count(Types:&[super::Model::Type_Def]) -> usize {
+
 	let mut Names:Vec<&str> = Vec::new();
 
 	for Type in Types {
@@ -44,6 +45,7 @@ fn Contract_Count(Types:&[super::Model::Type_Def]) -> usize {
 ///
 /// Returns a refusal when the authored schema is structurally invalid.
 pub fn Fn(Root:&Path) -> Result<Output, String> {
+
 	let Types = Facts::Types();
 
 	let Source_Digest = Facts::Schema_Digest(&Types);
@@ -60,7 +62,9 @@ pub fn Fn(Root:&Path) -> Result<Output, String> {
 
 			Detail:format!(
 				"types={} contracts={}",
+
 				Types.len(),
+
 				Contract_Count(&Types)
 			),
 

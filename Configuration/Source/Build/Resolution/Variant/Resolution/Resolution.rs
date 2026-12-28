@@ -3,6 +3,7 @@
 /// One resolved variant, ready for the build to consume.
 #[derive(Debug, Clone)]
 pub struct Struct {
+
 	/// The canonical shell name.
 	pub Variant:String,
 
@@ -62,4 +63,5 @@ use crate::{
 	},
 	Runtime::Error::{Enum, Result::Type},
 };
+
 use self::Struct as Resolution;

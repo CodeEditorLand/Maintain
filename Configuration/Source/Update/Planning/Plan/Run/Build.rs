@@ -73,6 +73,7 @@ pub fn Fn(
 
 	Intent:Intent::Enum,
 ) -> Type<Struct> {
+
 	let mut Out = Struct {
 		Actions:Vec::new(),
 
@@ -140,8 +141,11 @@ pub fn Fn(
 
 	Out.Summary = format!(
 		"{}: {} action(s), {} refusal(s)",
+
 		Resolved.Mode,
+
 		Out.Actions.len(),
+
 		Out.Refusals.len()
 	);
 

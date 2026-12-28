@@ -20,6 +20,7 @@
 /// One parsed `[land-run]` header.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Header {
+
 	/// The first line of the log.
 	pub First_Line:String,
 
@@ -38,6 +39,7 @@ pub struct Header {
 
 /// Parses the first line of a run-scoped log.
 pub fn Parse_Line(First_Line:&str) -> Option<Header> {
+
 	let Marker = First_Line.find("[land-run]")?;
 
 	let Rest = &First_Line[Marker + "[land-run]".len()..];
@@ -95,6 +97,7 @@ pub fn Parse_Line(First_Line:&str) -> Option<Header> {
 
 /// Parses the first line of the file at `Path`.
 pub fn Parse_File(Path:&Path) -> Option<Header> {
+
 	let mut File = std::fs::File::open(Path).ok()?;
 
 	let mut Buffer = vec![0u8; 4096];

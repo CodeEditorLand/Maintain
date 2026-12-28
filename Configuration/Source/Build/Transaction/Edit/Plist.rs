@@ -32,6 +32,7 @@ pub fn Fn(
 
 	EnvironmentVariables:&BBTreeMap<String, String>,
 ) -> Result<bool, Enum> {
+
 	let Data = fs::read(File)?;
 
 	let mut Root:Value = plist::from_bytes(&Data)?;
@@ -39,6 +40,7 @@ pub fn Fn(
 	let Dict = Root.as_dictionary_mut().ok_or_else(|| {
 		Enum::IO(std::io::Error::new(
 			std::io::ErrorKind::InvalidData,
+
 			"Root plist is not a dictionary",
 		))
 	})?;
@@ -71,6 +73,7 @@ pub fn Fn(
 		true => {
 			Report::Detail(
 				Word::Changed,
+
 				&[&format!("Updated LSEnvironment in {}", File.display())],
 			);
 		},
@@ -88,7 +91,9 @@ pub mod WritePlist;
 use std::{fs, path::Path};
 
 use bbtree::unsync::BBTreeMap;
+
 use plist::{Dictionary, Value, XmlWriteOptions};
+
 use Evidential::Record::Word::Enum::Enum as Word;
 
 use crate::{

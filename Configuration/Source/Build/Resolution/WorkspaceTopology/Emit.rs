@@ -28,10 +28,13 @@
 pub fn Projection_Texts(
 	Map:&super::Model::Map,
 ) -> Result<Vec<(&'static str, String)>, String> {
+
 	Ok(vec![
 		(super::Contract::Rust_Projection_Relative, super::Render::Rust(Map)?),
+
 		(
 			super::Contract::TypeScript_Projection_Relative,
+
 			super::Render::TypeScript(Map)?,
 		),
 	])
@@ -43,6 +46,7 @@ pub fn Projected_Texts(
 
 	Map:&super::Model::Map,
 ) -> Result<Vec<(String, String)>, String> {
+
 	let mut Texts:Vec<(String, String)> = Vec::new();
 
 	for (Relative, Text) in Projection_Texts(Map)? {
@@ -67,7 +71,9 @@ pub fn Projected_Texts(
 
 				Next = super::Splice::Replace_Member(
 					&Next,
+
 					&["exports"],
+
 					&Value_Text,
 				)?;
 			}
@@ -89,15 +95,21 @@ pub fn Projected_Texts(
 			if Actual.is_some() {
 				Next = super::Splice::Replace_Member(
 					&Next,
+
 					&[Edge.Group.as_str(), Edge.Name.as_str()],
+
 					&Value_Text,
 				)?;
 			} else {
 				Next = super::Splice::Insert_Member(
 					&Next,
+
 					&[Edge.Group.as_str()],
+
 					&Edge.Name,
+
 					&Value_Text,
+
 					2,
 				)?;
 			}
@@ -143,7 +155,9 @@ pub fn Projected_Texts(
 
 		let Next = super::Splice::Replace_Member(
 			&Text,
+
 			&["compilerOptions", "paths"],
+
 			&Value_Text,
 		)?;
 
@@ -173,7 +187,9 @@ pub fn Projected_Texts(
 
 		match super::Splice::Extract_Block(
 			&Text,
+
 			super::Contract::Alias_Begin,
+
 			super::Contract::Alias_End,
 		)? {
 			Some(Actual) if Actual == Expected => {
@@ -183,8 +199,11 @@ pub fn Projected_Texts(
 			Some(_) => {
 				let Next = super::Splice::Replace_Block(
 					&Text,
+
 					super::Contract::Alias_Begin,
+
 					super::Contract::Alias_End,
+
 					&Expected,
 				)?
 				.ok_or_else(|| {
@@ -199,6 +218,7 @@ pub fn Projected_Texts(
 					"{File}: missing `{}` / `{}` marker lines around the \
 					 generated alias block",
 					super::Contract::Alias_Begin,
+
 					super::Contract::Alias_End
 				));
 			},
@@ -214,6 +234,7 @@ pub fn Projected_Texts(
 
 	Texts.push((
 		super::Contract::Cargo_Manifest_Relative.to_string(),
+
 		Cargo_Next,
 	));
 
@@ -222,6 +243,7 @@ pub fn Projected_Texts(
 
 /// Write every changed owned file; return the changed Land-relative paths.
 pub fn Fn(Root:&Path) -> Result<Vec<String>, String> {
+
 	let Map = super::Collect::Build(Root)?;
 
 	let mut Changed:Vec<String> = Vec::new();
@@ -239,6 +261,7 @@ pub fn Fn(Root:&Path) -> Result<Vec<String>, String> {
 			std::fs::create_dir_all(Parent).map_err(|Why| {
 				format!(
 					"create workspace topology projection directory {}: {Why}",
+
 					Parent.display()
 				)
 			})?;
@@ -257,6 +280,7 @@ pub fn Fn(Root:&Path) -> Result<Vec<String>, String> {
 /// Report every owned file whose expected text differs from disk, without
 /// writing.
 pub fn Check(Root:&Path) -> Result<Vec<String>, String> {
+
 	let Map = super::Collect::Build(Root)?;
 
 	let mut Stale:Vec<String> = Vec::new();
@@ -275,10 +299,12 @@ pub fn Check(Root:&Path) -> Result<Vec<String>, String> {
 }
 
 fn Read(At:&Path, Label:&str) -> Result<String, String> {
+
 	std::fs::read_to_string(At).map_err(|Why| format!("read {Label}: {Why}"))
 }
 
 fn Cargo_Update(Text:&str, Map:&super::Model::Map) -> Result<String, String> {
+
 	let Value:toml::Value = toml::from_str(Text)
 		.map_err(|Why| format!("parse Cargo.toml: {Why}"))?;
 
@@ -307,6 +333,7 @@ fn Cargo_Update(Text:&str, Map:&super::Model::Map) -> Result<String, String> {
 
 	if let Some(Dependencies) =
 		Workspace.get("dependencies").and_then(|Each| Each.as_table())
+
 	{
 		for (Key, Dependency) in Dependencies {
 			let Some(Table) = Dependency.as_table() else {
@@ -314,6 +341,7 @@ fn Cargo_Update(Text:&str, Map:&super::Model::Map) -> Result<String, String> {
 			};
 
 			let Some(Path) = Table.get("path").and_then(|Each| Each.as_str())
+
 			else {
 				continue;
 			};
@@ -367,6 +395,7 @@ fn Cargo_Update(Text:&str, Map:&super::Model::Map) -> Result<String, String> {
 
 		Workspace.insert(
 			"members",
+
 			toml_edit::Item::Value(toml_edit::Value::Array(Members)),
 		);
 
@@ -388,7 +417,9 @@ fn Cargo_Update(Text:&str, Map:&super::Model::Map) -> Result<String, String> {
 
 			if let Some(Path) = Path {
 				if super::Contract::Is_Internal_Crate_Path(Path)
+
 					&& !Expected_Internal.contains_key(Key)
+
 				{
 					Remove.push(Key.to_string());
 				}
@@ -408,6 +439,7 @@ fn Cargo_Update(Text:&str, Map:&super::Model::Map) -> Result<String, String> {
 
 			Dependencies.insert(
 				Key.as_str(),
+
 				toml_edit::Item::Value(toml_edit::Value::InlineTable(Entry)),
 			);
 		}

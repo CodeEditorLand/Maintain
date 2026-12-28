@@ -12,6 +12,7 @@
 /// One Mountain-internal serde type that stays authored.
 #[derive(Debug, Clone, Deserialize)]
 pub struct Struct {
+
 	/// Mountain source path, repo-relative.
 	pub Path:String,
 

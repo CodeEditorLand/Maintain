@@ -25,6 +25,7 @@
 #[schemars(rename = "Dangerous")]
 #[serde(rename_all = "camelCase")]
 pub struct Struct {
+
 	/// Whether a write may touch a dependent of a protected root.
 	#[serde(default)]
 	pub Dependents:bool,

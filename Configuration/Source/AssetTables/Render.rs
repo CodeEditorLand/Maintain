@@ -69,10 +69,14 @@ pub const Asset_Tables_TypeScript_Source:&str = "Source: Element/Rest/Generated/
 
 /// Typed provenance identity of the generated asset tables.
 pub fn Generator() -> Hosted::Provenance::Emit::Generator {
+
 	Hosted::Provenance::Emit::Generator::New(
 		Asset_Tables_Generator,
+
 		Asset_Tables_Version,
+
 		Asset_Tables_Domain_ID,
+
 		Asset_Tables_Regen,
 	)
 }
@@ -80,11 +84,13 @@ pub fn Generator() -> Hosted::Provenance::Emit::Generator {
 fn Rust_Str(Text:&str) -> String { format!("{:?}", Text) }
 
 fn TypeScript_Str(Text:&str) -> String {
+
 	serde_json::to_string(Text).unwrap_or_else(|_| String::from("\"\""))
 }
 
 /// Render the generated Rust MIME table.
 pub fn Rust(Output:&Output) -> String {
+
 	let mut Counts_Text = String::new();
 
 	let Counts {
@@ -129,9 +135,13 @@ pub fn Rust(Output:&Output) -> String {
 
 		let _ = writeln!(
 			Rows,
+
 			"\tMIMERow {{ Extension:{}, MediaType:{}, Bare:{}, Cacheable:{Cacheable}, AssetRequest:{AssetRequest} }},",
+
 			Rust_Str(Extension),
+
 			Rust_Str(MediaType),
+
 			Rust_Str(Bare)
 		);
 	}
@@ -141,15 +151,25 @@ pub fn Rust(Output:&Output) -> String {
 	for Row in &Output.Icons {
 		let _ = writeln!(
 			Icon_Rows,
+
 			"\tIconRow {{ Key:{}, Label:{}, Source:{}, Accent:{}, MarkFill:{}, MarkOpacity:{}, CodeIcon:{}, TitlebarDark:{}, TitlebarLight:{} }},",
+
 			Rust_Str(&Row.Key),
+
 			Rust_Str(&Row.Label),
+
 			Rust_Str(&Row.Source),
+
 			Rust_Str(&Row.Accent),
+
 			Rust_Str(&Row.MarkFill),
+
 			Rust_Str(&Row.MarkOpacity),
+
 			Rust_Str(&Row.CodeIcon),
+
 			Rust_Str(&Row.TitlebarDark),
+
 			Rust_Str(&Row.TitlebarLight)
 		);
 	}
@@ -166,12 +186,19 @@ pub fn Rust(Output:&Output) -> String {
 
 		let _ = writeln!(
 			Asset_Rows,
+
 			"\tAssetRow {{ Path:{}, Kind:{}, Bytes:{}, SHA256:{}, Present:{}, Consumers:&[{}] }},",
+
 			Rust_Str(&Row.Path),
+
 			Rust_Str(&Row.Kind),
+
 			Row.Bytes,
+
 			Rust_Str(&Row.SHA256),
+
 			Row.Present,
+
 			Consumers
 		);
 	}
@@ -181,9 +208,13 @@ pub fn Rust(Output:&Output) -> String {
 	for Row in &Output.Gallery {
 		let _ = writeln!(
 			Gallery_Rows,
+
 			"\tGalleryRow {{ Key:{}, Value:{}, Consumer:{} }},",
+
 			Rust_Str(&Row.Key),
+
 			Rust_Str(&Row.Value),
+
 			Rust_Str(&Row.Consumer)
 		);
 	}
@@ -197,14 +228,22 @@ pub fn Rust(Output:&Output) -> String {
 
 	crate::Render::Template::Fill(
 		include_str!("Render/Rust.template"),
+
 		&[
 			("HEADER", Header.as_str()),
+
 			("SCHEMA", Schema.as_str()),
+
 			("DIGEST", Digest.as_str()),
+
 			("COUNTS", Counts_Text.as_str()),
+
 			("ROWS", Rows.as_str()),
+
 			("ICONS", Icon_Rows.as_str()),
+
 			("ASSETS", Asset_Rows.as_str()),
+
 			("GALLERY", Gallery_Rows.as_str()),
 		],
 	)
@@ -212,6 +251,7 @@ pub fn Rust(Output:&Output) -> String {
 
 /// Render the generated TypeScript theme table.
 pub fn TypeScript(Output:&Output) -> String {
+
 	let mut Rows = String::new();
 
 	for Row in &Output.Themes {
@@ -219,13 +259,17 @@ pub fn TypeScript(Output:&Output) -> String {
 
 		let _ = writeln!(
 			Rows,
+
 			"\t\tExtensionID: {},",
+
 			TypeScript_Str(&Row.ExtensionID)
 		);
 
 		let _ = writeln!(
 			Rows,
+
 			"\t\tPublisher: {},",
+
 			TypeScript_Str(&Row.Publisher)
 		);
 
@@ -233,7 +277,9 @@ pub fn TypeScript(Output:&Output) -> String {
 
 		let _ = writeln!(
 			Rows,
+
 			"\t\tDirectory: {},",
+
 			TypeScript_Str(&Row.Directory)
 		);
 
@@ -265,11 +311,16 @@ pub fn TypeScript(Output:&Output) -> String {
 
 	crate::Render::Template::Fill(
 		include_str!("Render/TypeScript.template"),
+
 		&[
 			("HEADER", Header.as_str()),
+
 			("SCHEMA", Schema.as_str()),
+
 			("DIGEST", Digest.as_str()),
+
 			("COUNT", Count.as_str()),
+
 			("ROWS", Rows.as_str()),
 		],
 	)
@@ -277,6 +328,7 @@ pub fn TypeScript(Output:&Output) -> String {
 
 /// Computed structural invariants of the typed tables.
 pub fn Invariants(Output:&Output) -> Vec<Hosted::Certificate::Invariant> {
+
 	use Hosted::Certificate::Invariant;
 
 	let Digest_Ok = Compute::Digest_Of(Output) == Output.Digest;
@@ -284,33 +336,50 @@ pub fn Invariants(Output:&Output) -> Vec<Hosted::Certificate::Invariant> {
 	let Schema_Ok = Output.Schema == Output_Schema;
 
 	let Counts_Ok = Output.Counts.MIME == Output.MIME.len()
+
 		&& Output.Counts.Themes == Output.Themes.len()
+
 		&& Output.Counts.Cacheable
 			== Output.MIME.iter().filter(|Row| Row.Cacheable).count()
+
 		&& Output.Counts.AssetRequest
 			== Output.MIME.iter().filter(|Row| Row.AssetRequest).count()
+
 		&& Output.Counts.Icons == Output.Icons.len()
+
 		&& Output.Counts.Assets == Output.Assets.len()
+
 		&& Output.Counts.Gallery == Output.Gallery.len();
 
 	let MIME_Ok = !Output.MIME.is_empty()
+
 		&& Output.MIME.iter().all(|Row| {
 			!Row.Extension.is_empty()
+
 				&& Row.Extension == Row.Extension.to_ascii_lowercase()
+
 				&& !Row.MediaType.is_empty()
+
 				&& !Row.Bare.is_empty()
+
 				&& Row.MediaType.starts_with(Row.Bare.as_str())
 		});
 
 	let Themes_Ok = Output.Themes.iter().all(|Row| {
 		!Row.ExtensionID.is_empty()
+
 			&& !Row.Publisher.is_empty()
+
 			&& !Row.Name.is_empty()
+
 			&& !Row.Directory.is_empty()
+
 			&& matches!(
 				Row.Kind.as_str(),
+
 				"theme" | "iconTheme" | "productIconTheme"
 			)
+
 			&& !Row.ID.is_empty()
 	}) && Output
 		.Themes
@@ -335,28 +404,42 @@ pub fn Invariants(Output:&Output) -> Vec<Hosted::Certificate::Invariant> {
 		std::collections::BTreeSet::new();
 
 	let Icons_Ok = !Output.Icons.is_empty()
+
 		&& Output.Icons.iter().all(|Row| {
 			crate::Icon::Variant::Enum::From_Key(&Row.Key).is_some()
+
 				&& Row.Key == Row.Key.to_ascii_lowercase()
+
 				&& !Row.Label.is_empty()
+
 				&& !Row.Source.is_empty()
+
 				&& !Row.CodeIcon.is_empty()
+
 				&& !Row.TitlebarDark.is_empty()
+
 				&& !Row.TitlebarLight.is_empty()
+
 				&& Icon_Keys.insert(Row.Key.as_str())
 		});
 
 	let Assets_Ok = !Output.Assets.is_empty()
+
 		&& Output.Assets.iter().all(|Row| {
 			!Row.Path.is_empty()
+
 				&& !Row.Kind.is_empty()
+
 				&& !Row.Consumers.is_empty()
+
 				&& Row.Present
 				&& Row.SHA256.len() == 64
 		})
+
 		&& Output.Assets.windows(2).all(|Pair| Pair[0].Path < Pair[1].Path);
 
 	let Gallery_Ok = !Output.Gallery.is_empty()
+
 		&& Output
 			.Gallery
 			.iter()
@@ -372,6 +455,7 @@ pub fn Invariants(Output:&Output) -> Vec<Hosted::Certificate::Invariant> {
 
 			Detail:Output.Schema.clone(),
 		},
+
 		Invariant {
 			ID:String::from("Digest"),
 
@@ -379,6 +463,7 @@ pub fn Invariants(Output:&Output) -> Vec<Hosted::Certificate::Invariant> {
 
 			Detail:Output.Digest.clone(),
 		},
+
 		Invariant {
 			ID:String::from("Counts"),
 
@@ -386,13 +471,19 @@ pub fn Invariants(Output:&Output) -> Vec<Hosted::Certificate::Invariant> {
 
 			Detail:format!(
 				"mime={} themes={} themeExtensions={} cacheable={} assetRequest={}",
+
 				Output.Counts.MIME,
+
 				Output.Counts.Themes,
+
 				Output.Counts.ThemeExtensions,
+
 				Output.Counts.Cacheable,
+
 				Output.Counts.AssetRequest
 			),
 		},
+
 		Invariant {
 			ID:String::from("Tables"),
 
@@ -400,11 +491,15 @@ pub fn Invariants(Output:&Output) -> Vec<Hosted::Certificate::Invariant> {
 
 			Detail:format!(
 				"mime={} themes={} themeExtensions={} mimeValid={MIME_Ok} themesValid={Themes_Ok}",
+
 				Output.MIME.len(),
+
 				Output.Themes.len(),
+
 				Theme_Extensions
 			),
 		},
+
 		Invariant {
 			ID:String::from("Graph"),
 
@@ -412,8 +507,11 @@ pub fn Invariants(Output:&Output) -> Vec<Hosted::Certificate::Invariant> {
 
 			Detail:format!(
 				"icons={} assets={} gallery={} iconsValid={Icons_Ok} assetsValid={Assets_Ok} galleryValid={Gallery_Ok}",
+
 				Output.Icons.len(),
+
 				Output.Assets.len(),
+
 				Output.Gallery.len()
 			),
 		},
@@ -430,6 +528,7 @@ pub fn Stamp(
 
 	Certificate:&mut Hosted::Derivation::Certificate,
 ) {
+
 	Hosted::Provenance::Emit::Attach(&Generator(), Certificate);
 
 	Certificate.Inputs = Output
@@ -460,27 +559,32 @@ pub fn Stamp(
 
 	Metadata.insert(
 		String::from("Counts"),
+
 		serde_json::to_value(&Output.Counts).unwrap_or(serde_json::Value::Null),
 	);
 
 	Metadata.insert(
 		String::from("Digest"),
+
 		serde_json::Value::String(Output.Digest.clone()),
 	);
 
 	Metadata.insert(
 		String::from("AbsentOptionalInputs"),
+
 		serde_json::to_value(&Output.Absent_Optional_Inputs)
 			.unwrap_or(serde_json::Value::Null),
 	);
 
 	Metadata.insert(
 		String::from("Findings"),
+
 		serde_json::Value::from(Output.Findings.len() as u64),
 	);
 
 	Metadata.insert(
 		String::from("Schema"),
+
 		serde_json::Value::String(Output.Schema.clone()),
 	);
 
@@ -500,9 +604,13 @@ pub fn Stamp(
 
 			Hosted::Derivation::Finding::New(
 				Asset_Tables_Domain_ID,
+
 				Severity,
+
 				Each.Code.as_str(),
+
 				Each.Message.as_str(),
+
 				Each.Subject.as_deref(),
 			)
 		})
@@ -519,6 +627,7 @@ pub fn Certificate_Text(
 
 	Outputs:&[(&str, &str)],
 ) -> String {
+
 	let Key = Hosted::Derivation::Machine::New()
 		.Key_Of::<Domain>(Input)
 		.unwrap_or_else(|_| Hosted::Derivation::Key(String::new()));
@@ -540,17 +649,22 @@ pub fn Stamp_Provenance(
 
 	Certificate:&mut Hosted::Derivation::Certificate,
 ) {
+
 	let Rust_Text = Rust(Output);
 
 	let TypeScript_Text = TypeScript(Output);
 
 	Stamp(
 		Input,
+
 		Output,
+
 		&[
 			(Asset_Tables_Rust_Path, Rust_Text.as_str()),
+
 			(Asset_Tables_TypeScript_Path, TypeScript_Text.as_str()),
 		],
+
 		Certificate,
 	);
 }
@@ -562,15 +676,19 @@ pub fn Artifacts(
 
 	Output:&Output,
 ) -> Vec<Hosted::Derivation::Artifact> {
+
 	let Rust_Text = Rust(Output);
 
 	let TypeScript_Text = TypeScript(Output);
 
 	let Certificate_Text = Certificate_Text(
 		Input,
+
 		Output,
+
 		&[
 			(Asset_Tables_Rust_Path, Rust_Text.as_str()),
+
 			(Asset_Tables_TypeScript_Path, TypeScript_Text.as_str()),
 		],
 	);
@@ -578,14 +696,19 @@ pub fn Artifacts(
 	vec![
 		Hosted::Derivation::Artifact::New(
 			Input.Root.join(Asset_Tables_Rust_Path),
+
 			Rust_Text,
 		),
+
 		Hosted::Derivation::Artifact::New(
 			Input.Root.join(Asset_Tables_TypeScript_Path),
+
 			TypeScript_Text,
 		),
+
 		Hosted::Derivation::Artifact::New(
 			Input.Root.join(Asset_Tables_Certificate_Path),
+
 			Certificate_Text,
 		),
 	]

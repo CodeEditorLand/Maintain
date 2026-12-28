@@ -13,6 +13,7 @@
 #[derive(Serialize, Deserialize, Clone, Debug, PartialEq)]
 #[serde(tag = "Kind")]
 pub enum Enum {
+
 	/// Return one expression.
 	Return {
 		/// The returned expression.

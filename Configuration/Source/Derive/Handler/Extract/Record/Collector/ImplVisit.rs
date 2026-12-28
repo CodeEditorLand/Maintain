@@ -23,6 +23,7 @@
 //!   row.
 
 impl<'ast> syn::visit::Visit<'ast> for Struct<'_> {
+
 	/// Record one handler export item.
 	fn visit_item_fn(&mut self, Node:&'ast syn::ItemFn) {
 		let Name = Node.sig.ident.to_string();

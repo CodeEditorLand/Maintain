@@ -14,11 +14,14 @@
 /// Panics when no Tauri `Host_Entry` places `extensions.manifest.json` or when
 /// the manifest file does not exist at its resolved path.
 pub(crate) fn Fn() {
+
 	let Rows = Rest::Bundle::ResourceTable::Collect::From_Host("Tauri").Rows;
 
 	let Row = M!(Let_Some(
 		Rows.iter().find(|Each| Each.Destination == "extensions.manifest.json"),
+
 		Row,
+
 		{
 			panic!(
 				"no Tauri Host_Entry places extensions.manifest.json in the \
@@ -47,10 +50,13 @@ use std::{
 };
 
 use serde::Serialize;
+
 use serde_json::Value;
+
 use Compositional::Build::Build::Struct as Build;
 
 use self::Fn as Ensure_Extensions_Manifest;
+
 use crate::Build::Transaction::Mountain::{
 	Pipeline::{
 		Emit_Route_Features::Fn as Emit_Route_Features,

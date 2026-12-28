@@ -63,15 +63,20 @@ pub const RestManifest:&str = "Element/Rest/Cargo.toml";
 /// exception, never a silent skip.
 pub const Non_Product_Cargo_Features:&[(&str, &str)] = &[
 	("default", "Cargo default set, not a feature"),
+
 	("TestStage", "test-only build gate; product builds never enable it"),
+
 	("FactScanCacheTest", "test-only fact-scan cache gate"),
+
 	("Query", "Maintain internal query/ratchet gate; not a product feature"),
+
 	("Console", "Rest internal development/research gate"),
 ];
 
 /// First-party source roots scanned for forked feature registries.
 pub const Fork_Scan_Roots:&[&str] = &[
 	"Element/Maintain/Configuration/Source",
+
 	"Element/Mountain/Configuration/Source",
 ];
 
@@ -106,9 +111,13 @@ pub const Omission_Unclassified:&str = "Unclassified";
 /// omission may survive validation).
 pub const Accepted_Omissions:&[&str] = &[
 	Omission_NotApplicable,
+
 	Omission_ReactorOnly,
+
 	Omission_LegacyOnly,
+
 	Omission_OptInRequired,
+
 	Omission_BuildOnly,
 ];
 
@@ -166,11 +175,17 @@ pub const Regression_StrategyChanged:&str = "StrategyChanged";
 /// conformance baseline are expanded through `FingerprintDirectories`.
 pub const FingerprintFiles:&[&str] = &[
 	".config/land/profiles.toml",
+
 	".config/land/generated/pairings.toml",
+
 	".config/land/generated/Profile_Descriptors.rs",
+
 	"Element/Mountain/Cargo.toml",
+
 	"Element/Rest/Cargo.toml",
+
 	"Element/Maintain/Cargo.toml",
+
 	"Element/Air/Cargo.toml",
 ];
 
@@ -179,12 +194,15 @@ pub const FingerprintFiles:&[&str] = &[
 /// the first explicit `--AcceptBaseline`.
 pub const FingerprintDirectories:&[&str] = &[
 	".config/land/generated/profiles",
+
 	"Element/Maintain/Configuration/Source/FeatureCore",
+
 	"Element/Maintain/Configuration/Source/FeatureConformance",
 ];
 
 /// Join a repository-relative, forward-slashed path onto the Land root.
 pub fn Join(Root:&Path, Relative:&str) -> PathBuf {
+
 	let mut Out = Root.to_path_buf();
 
 	for Part in Relative.split('/') {
@@ -207,6 +225,7 @@ pub fn Directory_Files(
 
 	Relative:&str,
 ) -> Result<Vec<String>, String> {
+
 	fn Walk(At:&Path, Out:&mut Vec<PathBuf>) -> Result<(), String> {
 		let Entries = std::fs::read_dir(At)
 			.map_err(|Cause| format!("{}: {Cause}", At.display()))?;

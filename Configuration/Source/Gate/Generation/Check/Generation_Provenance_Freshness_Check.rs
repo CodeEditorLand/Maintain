@@ -13,6 +13,7 @@
 
 /// Verify provenance metadata and recorded digests.
 pub fn Fn() -> Result<(), String> {
+
 	crate::Provenance::Check::Gate(
 		&crate::Gate::Generation::Discover::Generation_Root::Fn()?,
 	)

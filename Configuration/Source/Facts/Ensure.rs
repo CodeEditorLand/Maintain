@@ -55,6 +55,7 @@ use std::{
 /// Result of one ensure call.
 #[derive(Clone, Debug)]
 pub struct Outcome {
+
 	/// Whether this call ran the Rest fact generator.
 	pub Regenerated:bool,
 
@@ -73,6 +74,7 @@ const Lock_Stale:Duration = Duration::from_secs(2700);
 
 /// Whether the caller asked the running ensure to stop.
 fn Cancelled(Cancel:Option<&AtomicBool>) -> bool {
+
 	Cancel.is_some_and(|Flag| Flag.load(Ordering::Relaxed))
 }
 
@@ -82,6 +84,7 @@ fn Take_Lock(
 
 	Cancel:Option<&AtomicBool>,
 ) -> Result<Hosted::FactScan::Lock::Exclusive::Guard, String> {
+
 	let Target = Root.join(Common::Profile::Layout::Build::TargetDirectory::Const);
 
 	std::fs::create_dir_all(&Target)
@@ -91,15 +94,20 @@ fn Take_Lock(
 
 	Hosted::FactScan::Lock::Exclusive::Fn(
 		&Path,
+
 		Lock_Wait,
+
 		Lock_Stale,
+
 		Cancel,
+
 		&Hosted::Time::System_Clock::New(),
 	)
 }
 
 /// The effective mode: `auto`, `check` or `off`.
 pub(crate) fn Effective_Mode() -> String {
+
 	if crate::Facts::Read_Only::Active() {
 		return String::from("check");
 	}
@@ -117,6 +125,7 @@ pub(crate) fn Effective_Mode() -> String {
 /// Returns the freshness summary and the regeneration instruction when any
 /// problem is present.
 pub fn Check(Root:&Path) -> Result<Outcome, String> {
+
 	let Report = crate::Facts::Check::Fn(Root, true);
 
 	if Report.Fresh {
@@ -125,7 +134,9 @@ pub fn Check(Root:&Path) -> Result<Outcome, String> {
 
 	Err(format!(
 		"Rest facts are stale: {}\nregenerate: {}",
+
 		Report.Summary(),
+
 		crate::Facts::Regen_Instruction()
 	))
 }
@@ -137,6 +148,7 @@ pub fn Check(Root:&Path) -> Result<Outcome, String> {
 /// Returns the freshness summary, the missing-binary/failed-run message and
 /// the regeneration instruction.
 pub fn Auto(Root:&Path) -> Result<Outcome, String> {
+
 	Auto_With_Mode(Root, &Effective_Mode())
 }
 
@@ -152,6 +164,7 @@ pub fn Auto(Root:&Path) -> Result<Outcome, String> {
 ///
 /// Returns the same freshness/regeneration refusals as `Auto`.
 pub fn Auto_Gated(Root:&Path) -> Result<Outcome, String> {
+
 	#[cfg(feature = "Reactor")]
 	{
 		if crate::Facts::Proactor::Requested() {
@@ -168,6 +181,7 @@ pub(crate) fn Auto_With_Mode(
 
 	Requested_Mode:&str,
 ) -> Result<Outcome, String> {
+
 	Auto_With_Cancel(Root, Requested_Mode, None)
 }
 
@@ -183,6 +197,7 @@ pub(crate) fn Auto_Cancellable(
 
 	Cancel:&AtomicBool,
 ) -> Result<Outcome, String> {
+
 	Auto_With_Cancel(Root, Requested_Mode, Some(Cancel))
 }
 
@@ -193,6 +208,7 @@ fn Auto_With_Cancel(
 
 	Cancel:Option<&AtomicBool>,
 ) -> Result<Outcome, String> {
+
 	match Requested_Mode {
 		"off" => {
 			Ok(Outcome {
@@ -274,7 +290,9 @@ fn Auto_With_Cancel(
 			Run.map_err(|Why| {
 				format!(
 					"Rest facts are stale: {}\n{Why}\nregenerate: {}",
+
 					Report.Summary(),
+
 					crate::Facts::Regen_Instruction()
 				)
 			})?;
@@ -286,7 +304,9 @@ fn Auto_With_Cancel(
 			if !Report.Fresh {
 				return Err(format!(
 					"Rest facts are still stale after `Rest Fact`: {}\nregenerate: {}",
+
 					Report.Summary(),
+
 					crate::Facts::Regen_Instruction()
 				));
 			}

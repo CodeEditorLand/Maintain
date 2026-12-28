@@ -4,6 +4,7 @@
 /// sources and known statuses and renderers.
 #[test]
 fn Fn() {
+
 	let Root = crate::Support::RepoRoot::Fn();
 
 	let Ledger = crate::Support::Ledger::Fn(&Root);
@@ -19,25 +20,33 @@ fn Fn() {
 
 		assert!(
 			Owners.insert(Owner.Name.clone()),
+
 			"duplicate owner: {}",
+
 			Owner.Name
 		);
 
 		assert_eq!(
 			Owner.Root,
+
 			format!("Element/{}", Owner.Name),
+
 			"owner root matches Element/<Name>"
 		);
 
 		assert!(
 			Root.join(&Owner.Root).is_dir(),
+
 			"owner root missing: {}",
+
 			Owner.Root
 		);
 
 		assert!(
 			!Owner.Provides.is_empty(),
+
 			"{} provides a capability",
+
 			Owner.Name
 		);
 	}
@@ -48,7 +57,9 @@ fn Fn() {
 
 	assert_eq!(
 		Ledger.Generators.len(),
+
 		LibraryMaintain::Registry::Generators().len(),
+
 		"ledger generators equal Registry::Generators()"
 	);
 
@@ -87,15 +98,21 @@ fn Fn() {
 
 		assert!(
 			Owners.contains(&Row.Owner),
+
 			"{} names unknown owner {}",
+
 			Row.ID,
+
 			Row.Owner
 		);
 
 		assert!(
 			Root.join(&Row.Source).is_file(),
+
 			"{} source missing: {}",
+
 			Row.ID,
+
 			Row.Source
 		);
 
@@ -104,20 +121,28 @@ fn Fn() {
 		assert!(
 			matches!(
 				Row.Status.as_str(),
+
 				"Registered" | "Migrated" | "Legacy" | "Retired"
 			),
+
 			"{} has unknown status {}",
+
 			Row.ID,
+
 			Row.Status
 		);
 
 		assert!(
 			matches!(
 				Row.Renderer.as_str(),
+
 				"tsrs" | "Template" | "Quote" | "Serde" | "JSON" | "Raw"
 			),
+
 			"{} has unknown renderer {}",
+
 			Row.ID,
+
 			Row.Renderer
 		);
 
@@ -130,27 +155,37 @@ fn Fn() {
 		assert!(
 			matches!(
 				Row.Policy.as_str(),
+
 				"CheckedIn" | "BuildOnly" | "Mixed" | "DirectiveOnly"
 			),
+
 			"{} has unknown Policy {}",
+
 			Row.ID,
+
 			Row.Policy
 		);
 
 		assert_eq!(
 			Row.Policy,
+
 			LibraryMaintain::Provenance::Contract::Expected_Policy(
 				&Row.Outputs
 			),
+
 			"{} Policy matches its outputs",
+
 			Row.ID
 		);
 
 		if !Row.Certificate.is_empty() {
 			assert!(
 				Root.join(&Row.Certificate).is_file(),
+
 				"{} certificate missing: {}",
+
 				Row.ID,
+
 				Row.Certificate
 			);
 		}
@@ -158,12 +193,15 @@ fn Fn() {
 
 	assert_eq!(
 		Ledger.Artifacts.len(),
+
 		41,
+
 		"ledger declares forty-one artifact families outside the generator scans"
 	);
 
 	assert_eq!(
 		Ledger.Artifacts.len(),
+
 		LibraryMaintain::Registry::Derivations()
 			.iter()
 			.filter(|Each| {
@@ -171,6 +209,7 @@ fn Fn() {
 			})
 			.count()
 			+ LibraryMaintain::Registry::Other_Artifacts().len(),
+
 		"ledger artifacts equal the registry artifact rows"
 	);
 
@@ -179,14 +218,19 @@ fn Fn() {
 
 		assert!(
 			IDs.insert(Row.ID.clone()),
+
 			"duplicate artifact id: {}",
+
 			Row.ID
 		);
 
 		assert!(
 			Root.join(&Row.Source).is_file(),
+
 			"{} source missing: {}",
+
 			Row.ID,
+
 			Row.Source
 		);
 
@@ -200,40 +244,68 @@ fn Fn() {
 
 		assert_eq!(
 			Row.Policy,
+
 			LibraryMaintain::Provenance::Contract::Expected_Policy(
 				&Row.Outputs
 			),
+
 			"{} Policy matches its outputs",
+
 			Row.ID
 		);
 	}
 
 	for ID in [
 		"Maintain.Codegen.Reverse",
+
 		"Maintain.Codegen.Services",
+
 		"Maintain.Codegen.Sync",
+
 		"Maintain.Codegen.Contract",
+
 		"Maintain.Codegen.Product",
+
 		"Maintain.Codegen.Identity",
+
 		"Maintain.Codegen.Tier",
+
 		"Maintain.Codegen.SwallowRules",
+
 		"Maintain.Codegen.DirectoryFence",
+
 		"Maintain.Codegen.Transport",
+
 		"Maintain.Codegen.DTO",
+
 		"Maintain.Build.Mountain.EffectClaims",
+
 		"Maintain.Build.Mountain.TrackModel",
+
 		"Maintain.Build.Mountain.Agent",
+
 		"Maintain.Build.Mountain.Constants",
+
 		"Maintain.Build.Mountain.Lifecycle",
+
 		"Maintain.Build.Mountain.TauriConfig",
+
 		"Maintain.Build.Mountain.EditorModel",
+
 		"Maintain.Derive.Implementation",
+
 		"Water.Emit.Emit",
+
 		"Water.Emit.Cocoon",
+
 		"Water.Emit.Vine",
+
 		"Water.Emit.SurfaceTree",
+
 		"Water.Emit.Summary",
+
 		"Exchange.Catalog",
+
 		"Exchange.Generation",
 	] {
 		assert!(IDs.contains(ID), "ledger is missing generator {ID}");
@@ -241,6 +313,7 @@ fn Fn() {
 
 	assert!(
 		Ledger.Findings.iter().all(|Each| Each.Mode == "Report"),
+
 		"findings are report-mode"
 	);
 

@@ -9,6 +9,7 @@
 pub fn Fn(
 	Scratch:&Path,
 ) -> Result<Vec<Store::Contract::Channel::Type>, String> {
+
 	M!((Store::Contract::Channel::Read(Scratch)) |> Context("channels read"))
 }
 

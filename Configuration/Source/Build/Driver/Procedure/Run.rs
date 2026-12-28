@@ -13,6 +13,7 @@ pub fn Fn<Context>(
 
 	Name:&str,
 ) -> (Vec<Store::Workflow::Step::Type>, Result<(), String>) {
+
 	let mut Steps:Vec<Store::Workflow::Step::Type> = Plan.to_vec();
 
 	for Step in Plan {
@@ -24,11 +25,17 @@ pub fn Fn<Context>(
 					Ok(One) => {
 						match Store::Workflow::Procedure::Advance::Fn(
 							&Steps,
+
 							Hook,
+
 							"Ran",
+
 							&One.Digest,
+
 							&One.Command,
+
 							&One.Gate,
+
 							&One.Receipt,
 						) {
 							Ok(Next) => Steps = Next,
@@ -83,4 +90,5 @@ use crate::{
 	},
 	Runtime::Error::Enum,
 };
+
 use self::Fn as Run;

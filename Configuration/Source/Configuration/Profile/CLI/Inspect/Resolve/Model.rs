@@ -21,6 +21,7 @@
 
 /// One profile resolution in a format-neutral shape.
 pub struct Struct {
+
 	/// The resolved profile name after alias following.
 	pub Name:String,
 
@@ -52,6 +53,7 @@ pub fn From_Plan(
 
 	Route:bool,
 ) -> Struct {
+
 	let Resolved = Context.Plan.Profile.clone();
 
 	let Entry = &Context.Entry;
@@ -75,6 +77,7 @@ pub fn From_Plan(
 				Map.iter()
 					.map(|(Key, Value)| (Key.clone(), Value.clone()))
 					.collect(),
+
 				true,
 			)
 		},
@@ -86,6 +89,7 @@ pub fn From_Plan(
 		Some(Map) => {
 			(
 				Map.iter().map(|(Key, Value)| (Key.clone(), *Value)).collect(),
+
 				true,
 			)
 		},

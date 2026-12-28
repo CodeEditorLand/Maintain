@@ -7,19 +7,26 @@
 /// Mountain's build bakes the preset into its default route so the packaged
 /// app opens the route it was built for.
 pub fn Fn(Row:&Route_Row) -> Vec<(&'static str, String)> {
+
 	vec![
 		("LandRoute", Row.LandRoute.clone()),
+
 		("LandPreset", Row.Preset.clone()),
+
 		("Variant", Row.Variant.clone()),
+
 		("Pack", Row.Pack.clone()),
+
 		(
 			"Boot",
+
 			match Row.Boot {
 				true => "true".to_string(),
 
 				false => "false".to_string(),
 			},
 		),
+
 		("Product", Row.Rest.clone()),
 	]
 }
@@ -78,4 +85,5 @@ use crate::{
 	},
 	Runtime::Error::{Enum, Result::Type},
 };
+
 use self::Fn as Env_Pairs;

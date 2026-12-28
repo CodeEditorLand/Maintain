@@ -19,6 +19,7 @@ pub fn Fn(
 
 	Schemas:&[Store::Contract::Schema::Type],
 ) -> Result<Struct, Vec<String>> {
+
 	let mut Interfaces:BBTreeMap<&str, &Store::Contract::Schema::Type> =
 		BBTreeMap::new();
 
@@ -47,6 +48,7 @@ pub fn Fn(
 			None => {
 				Errors.push(format!(
 					"proxy `{}` names interface `{}` absent from schemas.json",
+
 					Each.ID, Each.Interface
 				));
 

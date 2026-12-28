@@ -8,6 +8,7 @@ pub(crate) fn Fn(
 
 	Onto:git2::Oid,
 ) -> Result<Vec<git2::Oid>, String> {
+
 	let mut Walk = M!(Handle.revwalk() |> Context("revwalk"))?;
 
 	Walk.push(From).map_err(|Cause| format!("walk {}: {}", From, Cause))?;

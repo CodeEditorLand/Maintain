@@ -30,6 +30,7 @@
 /// Returns `Enum::Manifest` when the skeleton does not parse, a patch collides,
 /// a declaration has no initialiser or the rendered TypeScript does not parse.
 pub fn Fn(Rows:&[Route]) -> Type<String> {
+
 	let Notification = M!(Counted(Rows, |Each| Each.Kind == "Notification"));
 
 	let Request = M!(Counted(Rows, |Each| Each.Kind == "Request"));
@@ -43,6 +44,7 @@ pub fn Fn(Rows:&[Route]) -> Type<String> {
 	let Patches:[(String, Value); 5] = [
 		(
 			"ReverseRoutes".to_string(),
+
 			Value::AsConst(Box::new(Value::Array({
 				let Eliminated:Vec<Value> = Rows
 					.iter()
@@ -50,30 +52,43 @@ pub fn Fn(Rows:&[Route]) -> Type<String> {
 						Value::Object(vec![
 							(
 								"Key".to_string(),
+
 								Value::String(Each.Key.clone()),
 							),
+
 							(
 								"Kind".to_string(),
+
 								Value::String(Each.Kind.clone()),
 							),
+
 							(
 								"Shape".to_string(),
+
 								Value::String(Each.Shape.clone()),
 							),
+
 							(
 								"Proxy".to_string(),
+
 								Value::String(Each.Proxy.clone()),
 							),
+
 							(
 								"Family".to_string(),
+
 								Value::String(Each.Family.clone()),
 							),
+
 							(
 								"HandlerID".to_string(),
+
 								Value::String(Each.HandlerID.clone()),
 							),
+
 							(
 								"Source".to_string(),
+
 								Value::String(Each.Source.clone()),
 							),
 						])
@@ -83,17 +98,23 @@ pub fn Fn(Rows:&[Route]) -> Type<String> {
 				Eliminated
 			}))),
 		),
+
 		("ReverseRowCount".to_string(), Value::Number(Rows.len() as f64)),
+
 		("ReverseRouteCount".to_string(), Value::Number(Keys.len() as f64)),
+
 		(
 			"ReverseNotificationCount".to_string(),
+
 			Value::Number(Notification as f64),
 		),
+
 		("ReverseRequestCount".to_string(), Value::Number(Request as f64)),
 	];
 
 	let Rendered = Syntactic::TypeScript::Machine::Entry::Run::Fn(
 		super::Constants::Skeleton::Const,
+
 		&Patches,
 	)
 	.map_err(Enum::Manifest)?;

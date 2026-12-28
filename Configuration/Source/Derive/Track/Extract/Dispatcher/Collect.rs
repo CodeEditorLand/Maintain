@@ -19,11 +19,14 @@ pub(crate) fn Fn(
 
 	Names:&mut Vec<String>,
 ) -> Result<(), Vec<String>> {
+
 	for Each in Statements {
 		match Each {
 			Stmt::Macro(Value) => {
 				match Value.mac.path.is_ident("Try")
+
 					|| Value.mac.path.is_ident("TryDeclining")
+
 				{
 					true => {
 						match Value.mac.parse_body::<syn::Ident>() {

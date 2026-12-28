@@ -21,6 +21,7 @@
 #[derive(Debug, Clone, Deserialize, Serialize)]
 #[serde(rename_all = "camelCase")]
 pub struct Struct {
+
 	/// The name a maintainer knows the program by.
 	pub Name:String,
 
@@ -36,4 +37,5 @@ pub struct Struct {
 }
 
 use bbtree::unsync::BBTreeMap;
+
 use serde::{Deserialize, Serialize};

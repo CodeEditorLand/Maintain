@@ -26,6 +26,7 @@ use std::path::PathBuf;
 /// The shared option bag for one validation run.
 #[derive(Debug, Clone, Default)]
 pub struct Struct {
+
 	/// Repository root; `None` resolves through `Runtime::Root`.
 	pub Root:Option<PathBuf>,
 
@@ -64,6 +65,7 @@ pub struct Struct {
 }
 
 impl Struct {
+
 	/// The repository root this run reads.
 	pub fn Root_Path(&self) -> PathBuf {
 		match &self.Root {

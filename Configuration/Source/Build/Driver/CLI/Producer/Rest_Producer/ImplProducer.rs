@@ -1,6 +1,7 @@
 //! # Build::Driver::CLI::Producer::Rest_Producer::ImplProducer: the Rest server junction producer
 
 impl Store::Runtime::Junction::Producer::Trait for Struct {
+
 	fn Produce(
 		&self,
 
@@ -16,8 +17,11 @@ impl Store::Runtime::Junction::Producer::Trait for Struct {
 
 		let Code = Stream::Fn(
 			&self.Program,
+
 			&[Rest::CLI::Parser::Registry::Server],
+
 			&self.Directory,
+
 			&Pairs,
 		)
 		.map_err(|Cause| format!("Rest server could not run: {Cause}"))?;
@@ -38,4 +42,5 @@ impl Store::Runtime::Junction::Producer::Trait for Struct {
 use std::path::Path;
 
 use crate::Runtime::Command::Stream;
+
 use super::Struct;

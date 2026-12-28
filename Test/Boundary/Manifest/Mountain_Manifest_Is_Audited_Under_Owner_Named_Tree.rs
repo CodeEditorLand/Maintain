@@ -4,6 +4,7 @@
 /// bare `Configuration/Generated` root.
 #[test]
 fn Fn() {
+
 	let Root = crate::Support::Temp_Root::Fn("mountain-manifest");
 
 	let Mountain = crate::Support::Write_Element::Fn(&Root, "Mountain");
@@ -17,6 +18,7 @@ fn Fn() {
 
 	std::fs::write(
 		Generated.join(".Water_Emit.json"),
+
 		"{\"files\":[\"Extra.rs\"]}\n",
 	)
 	.expect("write manifest");
@@ -27,6 +29,7 @@ fn Fn() {
 
 	std::fs::write(
 		Mountain.join("Configuration/Generated/.Water_Emit.json"),
+
 		"{\"files\":[\"Missing.rs\"]}\n",
 	)
 	.expect("write stray manifest");
@@ -35,7 +38,9 @@ fn Fn() {
 
 	assert!(
 		Stray[0].Passed(),
+
 		"a bare Configuration/Generated manifest is not Mountain's: {}",
+
 		Stray[0].Detail()
 	);
 

@@ -13,6 +13,7 @@
 /// Derived unused, duplicate and dynamic-only service sets.
 #[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
 pub struct Struct {
+
 	pub Unused:Vec<crate::ServiceGraph::Model::UnusedService>,
 
 	pub DynamicOnly:Vec<crate::ServiceGraph::Model::DynamicOnlyService>,

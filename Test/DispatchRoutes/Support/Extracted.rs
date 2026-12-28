@@ -3,6 +3,7 @@
 /// What one dispatch parse found.
 #[derive(Default)]
 pub(crate) struct Struct {
+
 	/// Every `Store::Foundation::Vocabulary::IPC::<Name>` reference, with
 	/// occurrence count.
 	pub(crate) Consts:BTreeMap<String, usize>,

@@ -20,6 +20,7 @@
 /// The resolved configuration of one development run.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct Struct {
+
 	/// The profile name this run resolved.
 	#[serde(rename = "profile_name")]
 	pub ProfileName:String,

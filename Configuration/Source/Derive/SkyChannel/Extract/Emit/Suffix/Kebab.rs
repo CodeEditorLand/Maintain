@@ -12,6 +12,7 @@
 
 /// The kebab-case spelling of a camelCase suffix (`setHtml` -> `set-html`).
 pub(crate) fn Fn(Text:&str) -> String {
+
 	let Chars:Vec<char> = Text.chars().collect();
 
 	let mut Out = String::new();
@@ -23,7 +24,9 @@ pub(crate) fn Fn(Text:&str) -> String {
 					|| Chars
 						.get(Index + 1)
 						.is_some_and(|Next| Next.is_ascii_lowercase()))
+
 				&& !Out.ends_with('-')
+
 			{
 				Out.push('-');
 			}

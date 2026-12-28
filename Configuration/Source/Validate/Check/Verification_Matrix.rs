@@ -23,6 +23,7 @@
 pub fn Run(
 	Options:&crate::Validate::Options::Struct,
 ) -> crate::Validate::Report::Report {
+
 	let mut Report =
 		crate::Validate::Report::Report::New("verification-matrix");
 
@@ -30,6 +31,7 @@ pub fn Run(
 
 	let Matrix = crate::VerificationMatrix::Evaluate::Derive(
 		crate::VerificationMatrix::Registry::Rows(),
+
 		crate::VerificationMatrix::Registry::Gaps(),
 	);
 
@@ -54,8 +56,10 @@ pub fn Run(
 
 		Report.Info(
 			"matrix-gap",
+
 			&format!(
 				"{}: {} (module: {}; {})",
+
 				Gap.ID, Gap.Statement, Module, Gap.Reason
 			),
 		);

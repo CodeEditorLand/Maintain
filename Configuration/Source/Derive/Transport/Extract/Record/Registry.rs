@@ -12,6 +12,7 @@
 /// The HandlerRegistry document.
 #[derive(Debug, Clone, serde::Deserialize)]
 pub(crate) struct Struct {
+
 	/// The handler rows.
 	pub(crate) Handlers:Vec<Handler>,
 }

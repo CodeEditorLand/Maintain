@@ -17,6 +17,7 @@ pub(crate) fn Fn(
 
 	Calls:&mut Vec<Call::Struct>,
 ) {
+
 	for Each in &Block.stmts {
 		match Each {
 			syn::Stmt::Local(Value) => {

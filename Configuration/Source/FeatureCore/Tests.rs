@@ -35,11 +35,13 @@ use super::{
 };
 
 fn Manifests() -> BTreeMap<String, Vec<String>> {
+
 	let mut Out:BTreeMap<String, Vec<String>> = BTreeMap::new();
 
 	for (Owner, _) in Registry::Owner_Manifests {
 		Out.insert(
 			(*Owner).to_string(),
+
 			Registry::Features()
 				.iter()
 				.filter(|Each| Each.Owner == *Owner)
@@ -54,6 +56,7 @@ fn Manifests() -> BTreeMap<String, Vec<String>> {
 /// A minimal snapshot carrying every registry row and every capability so the
 /// pure invariants can be evaluated without the repository.
 fn Snapshot(Name:&str, Base:&str, Reactor:bool) -> FeatureSnapshot {
+
 	let Capabilities:BTreeMap<String, String> = Registry::Capabilities()
 		.iter()
 		.map(|Each| (Each.Name.to_string(), Each.Default.to_string()))
@@ -68,6 +71,7 @@ fn Snapshot(Name:&str, Base:&str, Reactor:bool) -> FeatureSnapshot {
 
 		let Is_Reactor =
 			matches!(Row.Policy, Policy::Reactor | Policy::ReactorUmbrella)
+
 				|| Row.Domain == "Reactor";
 
 		let Availability = match (Enabled, Is_Reactor) {
@@ -150,6 +154,7 @@ fn Snapshot(Name:&str, Base:&str, Reactor:bool) -> FeatureSnapshot {
 
 #[test]
 fn Registry_Declares_Unique_Features_And_Capabilities() {
+
 	let Features = Registry::Features();
 
 	let Capabilities = Registry::Capabilities();
@@ -194,6 +199,7 @@ fn Registry_Declares_Unique_Features_And_Capabilities() {
 
 #[test]
 fn Registry_Defaults_To_Upstream_TypeScript_Shim() {
+
 	assert_eq!(Strategy::DEFAULT, Strategy::UpstreamTypeScriptShim);
 
 	let Shims = Registry::Features()
@@ -208,7 +214,9 @@ fn Registry_Defaults_To_Upstream_TypeScript_Shim() {
 	for Row in Registry::Features() {
 		assert!(
 			!Row.NonReactor.trim().is_empty() && !Row.Reactor.trim().is_empty(),
+
 			"{}: missing implementation",
+
 			Row.ID
 		);
 	}
@@ -216,6 +224,7 @@ fn Registry_Defaults_To_Upstream_TypeScript_Shim() {
 
 #[test]
 fn Registry_Umbebrella_Members_Are_Reactor_Rows_And_Not_Overlapping() {
+
 	let Members = Registry::Reactor_Umbrella_Members;
 
 	assert_eq!(Members.len(), 45);
@@ -225,6 +234,7 @@ fn Registry_Umbebrella_Members_Are_Reactor_Rows_And_Not_Overlapping() {
 	for Promoted in ["ReactorNotificationProgress", "ReactorGitProcess"] {
 		assert!(
 			Members.contains(&Promoted),
+
 			"{Promoted} must be a ReactorBackend umbrella member"
 		);
 	}
@@ -237,6 +247,7 @@ fn Registry_Umbebrella_Members_Are_Reactor_Rows_And_Not_Overlapping() {
 
 		assert!(
 			matches!(Row.Policy, Policy::Reactor | Policy::BuildOnly),
+
 			"{Member} must be a Reactor*/BuildOnly row"
 		);
 
@@ -252,6 +263,7 @@ fn Registry_Umbebrella_Members_Are_Reactor_Rows_And_Not_Overlapping() {
 
 #[test]
 fn Tier_Feature_Mapping_Matches_The_Canonical_Rows() {
+
 	let Lookup = |Key:&str| -> Option<&'static str> {
 		match Key {
 			"TierWebSocket" => Some("Mist"),
@@ -264,6 +276,7 @@ fn Tier_Feature_Mapping_Matches_The_Canonical_Rows() {
 
 	assert_eq!(
 		Registry::Tier_Feature_Of(Lookup),
+
 		vec!["MistWebSocket", "MistDNS"]
 	);
 
@@ -274,12 +287,14 @@ fn Tier_Feature_Mapping_Matches_The_Canonical_Rows() {
 
 #[test]
 fn Validate_Accepts_A_Registry_Shaped_Snapshot_And_Rejects_Drift() {
+
 	let Features = Registry::Features();
 
 	let Capabilities = Registry::Capabilities();
 
 	let Profiles = vec![
 		Snapshot("debug", "debug", false),
+
 		Snapshot("debug-reactor", "debug", true),
 	];
 
@@ -314,12 +329,18 @@ fn Validate_Accepts_A_Registry_Shaped_Snapshot_And_Rejects_Drift() {
 
 #[test]
 fn Feature_Row_Builder_Keeps_Defaults_And_Overrides_Only_Named_Fields() {
+
 	let Row = FeatureRow::New(
 		"Example",
+
 		"Mountain",
+
 		"Feature",
+
 		Strategy::UpstreamTypeScriptShim,
+
 		Policy::OptIn,
+
 		"summary",
 	)
 	.Hosts(&["Tauri"])
@@ -347,33 +368,42 @@ fn Feature_Row_Builder_Keeps_Defaults_And_Overrides_Only_Named_Fields() {
 
 #[test]
 fn Grove_Row_Reports_Experimental_Unavailable_Host() {
+
 	let Row = Registry::Find_Feature("grove").expect("grove row registered");
 
 	assert_eq!(Row.Owner, "Mountain");
 
 	assert!(
 		Row.Summary.contains("experimental/unavailable"),
+
 		"grove summary must not claim a working Grove WASM host: {}",
+
 		Row.Summary
 	);
 
 	assert!(
 		Row.NonReactor.contains("no runnable Grove host is launched"),
+
 		"grove non-reactor implementation must state the host is not launched: {}",
+
 		Row.NonReactor
 	);
 
 	assert!(
 		Row.Reactor.contains("Unavailable"),
+
 		"grove reactor implementation must stay unavailable: {}",
+
 		Row.Reactor
 	);
 }
 
 #[test]
 fn Graph_Projects_Closure_And_Publishes_Typed_Rows() {
+
 	let Profiles = vec![
 		Snapshot("debug", "debug", false),
+
 		Snapshot("debug-reactor", "debug", true),
 	];
 
@@ -450,6 +480,7 @@ fn Graph_Projects_Closure_And_Publishes_Typed_Rows() {
 
 	let Read = Store::Derived::Read::Fn(
 		&Store_Path,
+
 		Store::Derived::Kind::Enum::FeatureGraph,
 	)
 	.expect("read graph");
@@ -461,15 +492,21 @@ fn Graph_Projects_Closure_And_Publishes_Typed_Rows() {
 
 #[test]
 fn Validate_Rejects_Unknown_Capabilities_And_Disallowed_Values() {
+
 	let mut Features = Registry::Features().to_vec();
 
 	Features.push(
 		FeatureRow::New(
 			"UnknownCapabilityRequirement",
+
 			"Mountain",
+
 			"Feature",
+
 			Strategy::UpstreamTypeScriptShim,
+
 			Policy::OptIn,
+
 			"test row naming an unknown capability",
 		)
 		.Requires(&["Tier.NotACapability"]),
@@ -478,10 +515,15 @@ fn Validate_Rejects_Unknown_Capabilities_And_Disallowed_Values() {
 	Features.push(
 		FeatureRow::New(
 			"UnknownTierRequirement",
+
 			"Mountain",
+
 			"Feature",
+
 			Strategy::UpstreamTypeScriptShim,
+
 			Policy::OptIn,
+
 			"test row naming an unknown tier capability",
 		)
 		.Tiers(&["NotACapability=On"]),
@@ -490,10 +532,15 @@ fn Validate_Rejects_Unknown_Capabilities_And_Disallowed_Values() {
 	Features.push(
 		FeatureRow::New(
 			"DisallowedTierValue",
+
 			"Mountain",
+
 			"Feature",
+
 			Strategy::UpstreamTypeScriptShim,
+
 			Policy::OptIn,
+
 			"test row naming a disallowed capability value",
 		)
 		.Tiers(&["WebSocket=NotAValue"]),
@@ -503,6 +550,7 @@ fn Validate_Rejects_Unknown_Capabilities_And_Disallowed_Values() {
 
 	let Profiles = vec![
 		Snapshot("debug", "debug", false),
+
 		Snapshot("debug-reactor", "debug", true),
 	];
 
@@ -518,19 +566,25 @@ fn Validate_Rejects_Unknown_Capabilities_And_Disallowed_Values() {
 
 	assert!(
 		Known.Detail.contains("Tier.NotACapability"),
+
 		"missing unknown `Tier.` requirement detail: {}",
+
 		Known.Detail
 	);
 
 	assert!(
 		Known.Detail.contains("NotACapability=On"),
+
 		"missing unknown tier requirement detail: {}",
+
 		Known.Detail
 	);
 
 	assert!(
 		Known.Detail.contains("WebSocket=NotAValue"),
+
 		"missing disallowed value detail: {}",
+
 		Known.Detail
 	);
 
@@ -551,15 +605,19 @@ fn Validate_Rejects_Unknown_Capabilities_And_Disallowed_Values() {
 
 	assert!(
 		!Known.Ok && Known.Detail.contains("NotACapability"),
+
 		"unknown snapshot capability must be rejected: {}",
+
 		Known.Detail
 	);
 }
 
 #[test]
 fn Render_Projects_The_Typed_Runtime_Capability_API() {
+
 	let Profiles = vec![
 		Snapshot("debug", "debug", false),
+
 		Snapshot("debug-reactor", "debug", true),
 	];
 
@@ -611,6 +669,7 @@ fn Render_Projects_The_Typed_Runtime_Capability_API() {
 	assert!(
 		Rust.contains("pub mod Feature {")
 			&& Rust.contains("pub mod Capability {"),
+
 		"missing Rust feature/capability modules"
 	);
 
@@ -619,13 +678,16 @@ fn Render_Projects_The_Typed_Runtime_Capability_API() {
 			&& Rust.contains("pub mod Kind {")
 			&& Rust.contains("pub mod Flavor {")
 			&& Rust.contains("pub mod Build {"),
+
 		"missing Rust profile/kind/flavor/build modules"
 	);
 
 	for Def in Core.Features.iter().filter(|Each| Each.Owner == "Mountain") {
 		assert!(
 			Rust.contains(&format!("cfg!(feature = \"{}\")", Def.ID)),
+
 			"missing compile-time constant for Mountain feature {}",
+
 			Def.ID
 		);
 	}
@@ -633,13 +695,16 @@ fn Render_Projects_The_Typed_Runtime_Capability_API() {
 	for Capability in Registry::Capabilities() {
 		assert!(
 			Rust.contains(&format!("\"{}\"", Capability.Name)),
+
 			"missing Rust capability name {}",
+
 			Capability.Name
 		);
 	}
 
 	assert!(
 		Rust.contains("Runtime::Feature::Compiled(CargoFeature)"),
+
 		"legacy Compiled must delegate to the typed runtime API"
 	);
 
@@ -649,6 +714,7 @@ fn Render_Projects_The_Typed_Runtime_Capability_API() {
 		TypeScript.contains("export const CapabilityName = {")
 			&& TypeScript.contains("export const CapabilityDefault:")
 			&& TypeScript.contains("export const CapabilityValues:"),
+
 		"missing TypeScript capability constants"
 	);
 
@@ -658,6 +724,7 @@ fn Render_Projects_The_Typed_Runtime_Capability_API() {
 			&& TypeScript.contains("export const ProfileFlavor:")
 			&& TypeScript.contains("export const ProfileCapabilities:")
 			&& TypeScript.contains("export function IsCapabilityName("),
+
 		"missing TypeScript profile/kind/flavor/build/capability queries"
 	);
 
@@ -665,9 +732,12 @@ fn Render_Projects_The_Typed_Runtime_Capability_API() {
 		assert!(
 			TypeScript.contains(&format!(
 				"{}: \"{}\"",
+
 				Capability.Name, Capability.Name
 			)),
+
 			"missing TypeScript capability name {}",
+
 			Capability.Name
 		);
 	}
@@ -678,6 +748,7 @@ fn Render_Projects_The_Typed_Runtime_Capability_API() {
 		Defines.contains(
 			"export * from \"@codeeditorland/common/Generated/FeatureCore/Runtime.js\";"
 		),
+
 		"Sky defines must re-export the one Common runtime API"
 	);
 }

@@ -23,10 +23,12 @@ use super::{
 };
 
 struct Temp {
+
 	Path:PathBuf,
 }
 
 impl Temp {
+
 	fn New(Name:&str) -> Self {
 		let Unique = SystemTime::now()
 			.duration_since(UNIX_EPOCH)
@@ -35,6 +37,7 @@ impl Temp {
 
 		let Path = std::env::temp_dir().join(format!(
 			"land-package-{Name}-{}-{Unique}",
+
 			std::process::id()
 		));
 
@@ -55,12 +58,14 @@ impl Temp {
 }
 
 impl Drop for Temp {
+
 	fn drop(&mut self) { let _ = std::fs::remove_dir_all(&self.Path); }
 }
 
 fn Root() -> PathBuf { Path::new(env!("CARGO_MANIFEST_DIR")).join("../..") }
 
 fn Facts(Temp:&Temp) -> Package_Facts {
+
 	Package_Facts {
 		Build_Kind:String::from("product"),
 
@@ -131,6 +136,7 @@ fn Facts(Temp:&Temp) -> Package_Facts {
 }
 
 fn Fixture(Name:&str) -> (Temp, Package_Facts, Package_Manifest) {
+
 	let Temp = Temp::New(Name);
 
 	Temp.Write("app/Mountain.exe", b"mountain-executable-fixture");
@@ -139,6 +145,7 @@ fn Fixture(Name:&str) -> (Temp, Package_Facts, Package_Manifest) {
 
 	Temp.Write(
 		"app/out/vs/workbench/workbench.js",
+
 		b"console.log('workbench');\n",
 	);
 
@@ -146,6 +153,7 @@ fn Fixture(Name:&str) -> (Temp, Package_Facts, Package_Manifest) {
 
 	Temp.Write(
 		"app/out/vs/workbench/fixtures/üm laut汉语/汉语.txt",
+
 		"汉语\n".as_bytes(),
 	);
 
@@ -164,6 +172,7 @@ fn Fixture(Name:&str) -> (Temp, Package_Facts, Package_Manifest) {
 
 #[test]
 fn Emits_Canonical_Manifest_And_Verifies() {
+
 	let (Temp, _Facts, Manifest) = Fixture("emit");
 
 	let Outcome = Emit::Write_Manifest(&Manifest).expect("write manifest");
@@ -172,6 +181,7 @@ fn Emits_Canonical_Manifest_And_Verifies() {
 
 	assert_eq!(
 		Outcome.Manifest.Counts,
+
 		Counts {
 			Files:5,
 
@@ -201,9 +211,12 @@ fn Emits_Canonical_Manifest_And_Verifies() {
 
 	assert_eq!(
 		Plan.Features,
+
 		vec![
 			String::from("FeatureCore"),
+
 			String::from("DebugREPL"),
+
 			String::from("DevLog")
 		]
 	);
@@ -302,6 +315,7 @@ fn Emits_Canonical_Manifest_And_Verifies() {
 			.as_ref()
 			.expect("ledger identity")
 			.Profile,
+
 		"debug-bundled"
 	);
 
@@ -317,6 +331,7 @@ fn Emits_Canonical_Manifest_And_Verifies() {
 
 #[test]
 fn Verify_Refuses_Tampered_Unlisted_And_Bom() {
+
 	let (Temp, _Facts, Manifest) = Fixture("tamper");
 
 	Emit::Write_Manifest(&Manifest).expect("write manifest");
@@ -362,6 +377,7 @@ fn Verify_Refuses_Tampered_Unlisted_And_Bom() {
 
 #[test]
 fn Refuses_Labels_That_Disagree_With_Plan() {
+
 	let (Temp, Input_Facts, _Manifest) = Fixture("refuse");
 
 	let Plan =
@@ -375,7 +391,9 @@ fn Refuses_Labels_That_Disagree_With_Plan() {
 	assert!(
 		Emit::Build_Manifest(
 			&Wrong_Variant,
+
 			&Plan,
+
 			"2026-12-28T18:00:00+02:00"
 		)
 		.is_err()
@@ -413,6 +431,7 @@ fn Refuses_Labels_That_Disagree_With_Plan() {
 
 #[test]
 fn Parses_Legacy_Manifest_Without_Plan() {
+
 	let Json = r#"{
 		"schema": "land.portable-package/v1",
 		"createdAt": "2026-12-28T14:45:18.9434755+02:00",
@@ -462,6 +481,7 @@ fn Parses_Legacy_Manifest_Without_Plan() {
 
 #[test]
 fn Parses_Checksum_Lines_And_Rejects_Traversal() {
+
 	let Hash = "A".repeat(64);
 
 	let Text = format!("{Hash}  BUILD.json\n{Hash}  app/a.txt\n");

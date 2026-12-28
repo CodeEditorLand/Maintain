@@ -13,6 +13,7 @@
 impl crate::Derive::Editor::Parse::Visit::Trait<Vec<Relay::Struct>>
 	for Struct<'_>
 {
+
 	fn Fn(
 		&self,
 

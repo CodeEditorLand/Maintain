@@ -38,6 +38,7 @@ pub const Row_Schema:&str = "Land.VerificationMatrix.Row/1";
 /// The class of one matrix invariant.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize)]
 pub enum Invariant_Kind {
+
 	/// An ownership-contract invariant.
 	#[serde(rename = "ownership-invariant")]
 	Ownership_Invariant,
@@ -52,6 +53,7 @@ pub enum Invariant_Kind {
 }
 
 impl Invariant_Kind {
+
 	/// The wire spelling of this invariant kind.
 	pub fn Label(&self) -> &'static str {
 		match self {
@@ -67,6 +69,7 @@ impl Invariant_Kind {
 /// Where a structural gate is registered.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize)]
 pub enum Gate_Kind {
+
 	/// A `Validate::Registry::Validators` row.
 	#[serde(rename = "validator")]
 	Validator,
@@ -77,6 +80,7 @@ pub enum Gate_Kind {
 }
 
 impl Gate_Kind {
+
 	/// The wire spelling of this gate kind.
 	pub fn Label(&self) -> &'static str {
 		match self {
@@ -90,6 +94,7 @@ impl Gate_Kind {
 /// One structural gate reference.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize)]
 pub struct Gate_Reference {
+
 	/// Whether the name is a validator or a named gate.
 	pub Kind:Gate_Kind,
 
@@ -100,6 +105,7 @@ pub struct Gate_Reference {
 /// One unit or vitest test anchor.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize)]
 pub struct Test_Reference {
+
 	/// Root-relative test file path.
 	pub Path:&'static str,
 
@@ -110,6 +116,7 @@ pub struct Test_Reference {
 /// Where a negative control is declared.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize)]
 pub enum Control_Kind {
+
 	/// A built-in scenario that must pass with `Expect = "fail"` steps.
 	#[serde(rename = "scenario")]
 	Scenario,
@@ -124,6 +131,7 @@ pub enum Control_Kind {
 }
 
 impl Control_Kind {
+
 	/// The wire spelling of this control kind.
 	pub fn Label(&self) -> &'static str {
 		match self {
@@ -139,6 +147,7 @@ impl Control_Kind {
 /// One negative control reference.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize)]
 pub struct Negative_Control {
+
 	/// Scenario or test anchor kind.
 	pub Kind:Control_Kind,
 
@@ -149,6 +158,7 @@ pub struct Negative_Control {
 /// One evidence document a row or probe produces.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize)]
 pub struct Evidence_Reference {
+
 	/// Evidence schema id (`land.verification.outcome/1`, ...).
 	pub Schema:&'static str,
 
@@ -159,6 +169,7 @@ pub struct Evidence_Reference {
 /// One packaged probe/scenario reference.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize)]
 pub struct Probe_Reference {
+
 	/// Built-in scenario id.
 	pub Scenario:&'static str,
 
@@ -175,6 +186,7 @@ pub struct Probe_Reference {
 /// One invariant/rule row of the verification matrix.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize)]
 pub struct Row {
+
 	/// Stable row id.
 	pub ID:&'static str,
 
@@ -209,6 +221,7 @@ pub struct Row {
 /// Derived coverage counts of one matrix.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize)]
 pub struct Coverage {
+
 	pub Total_Rows:usize,
 
 	pub Ownership_Invariants:usize,
@@ -245,26 +258,44 @@ pub struct Coverage {
 }
 
 impl Coverage {
+
 	/// One-line coverage summary for gate details and reports.
 	pub fn Summary(&self) -> String {
 		format!(
 			"rows={} ownership={} contract={} bug-class={} with-gate={} with-unit-test={} with-vitest={} with-probe={} with-evidence={} with-negative-control={} gates={} unit-tests={} vitest-tests={} probes={} probes-with-negative-control={} evidence={} negative-controls={}",
+
 			self.Total_Rows,
+
 			self.Ownership_Invariants,
+
 			self.Contract_Invariants,
+
 			self.Bug_Class_Rules,
+
 			self.Rows_With_Structural_Gate,
+
 			self.Rows_With_Unit_Test,
+
 			self.Rows_With_Vitest_Test,
+
 			self.Rows_With_Probe,
+
 			self.Rows_With_Evidence,
+
 			self.Rows_With_Negative_Control,
+
 			self.Total_Structural_Gates,
+
 			self.Total_Unit_Tests,
+
 			self.Total_Vitest_Tests,
+
 			self.Total_Probes,
+
 			self.Probes_With_Negative_Control,
+
 			self.Total_Evidence,
+
 			self.Total_Negative_Controls,
 		)
 	}
@@ -273,6 +304,7 @@ impl Coverage {
 /// The class of one matrix finding.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize)]
 pub enum Finding_Kind {
+
 	/// The row has no gate, unit/vitest test or packaged probe.
 	#[serde(rename = "invariant-without-check")]
 	Invariant_Without_Check,
@@ -287,6 +319,7 @@ pub enum Finding_Kind {
 }
 
 impl Finding_Kind {
+
 	/// The wire spelling of this finding kind.
 	pub fn Label(&self) -> &'static str {
 		match self {
@@ -304,6 +337,7 @@ impl Finding_Kind {
 /// One matrix failure.
 #[derive(Clone, Debug, PartialEq, Eq, Serialize)]
 pub struct Finding {
+
 	/// Finding kind.
 	pub Kind:Finding_Kind,
 
@@ -317,6 +351,7 @@ pub struct Finding {
 /// One known missing-check finding for a rule not yet in the matrix.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize)]
 pub struct Gap {
+
 	/// Rule id.
 	pub ID:&'static str,
 
@@ -333,6 +368,7 @@ pub struct Gap {
 /// The complete typed verification matrix.
 #[derive(Clone, Debug, PartialEq, Eq, Serialize)]
 pub struct Matrix {
+
 	/// Matrix schema tag.
 	pub Schema:&'static str,
 
@@ -350,6 +386,7 @@ pub struct Matrix {
 }
 
 impl Matrix {
+
 	/// Whether the matrix has no coverage failure.
 	pub fn Ok(&self) -> bool { self.Findings.is_empty() }
 }

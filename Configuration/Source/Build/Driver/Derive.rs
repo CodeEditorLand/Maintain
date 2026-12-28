@@ -65,6 +65,7 @@
 /// Returns the first generator's or catalog domain's failure, naming the
 /// operation, or `Enum::Refused` naming every failed gate outcome.
 pub fn Fn(LandRoot:&Path) -> Type<()> {
+
 	// Reject producer/stage cycles and new unowned generated inputs before any
 	// facts refresh or generated artifact is emitted.
 	let Order = crate::Build::Order::Check(LandRoot)
@@ -102,6 +103,7 @@ pub fn Fn(LandRoot:&Path) -> Type<()> {
 
 	for ID in crate::Build::Order::Sort_Producers(&Order, &Preferred) {
 		if let Some(Entry) = Entries.iter().find(|Each| Each.ID == ID.as_str())
+
 		{
 			Emit_Entry(*Entry, Machine, LandRoot)?;
 		}
@@ -136,6 +138,7 @@ pub fn Fn(LandRoot:&Path) -> Type<()> {
 	if !Failed.is_empty() {
 		return Err(crate::Runtime::Error::Enum::Refused(format!(
 			"build gate failed: {}",
+
 			Failed.join("; ")
 		)));
 	}
@@ -157,6 +160,7 @@ fn Emit_Entry(
 
 	LandRoot:&Path,
 ) -> Type<()> {
+
 	let Emitted = (Entry.Emit)(Machine, LandRoot).map_err(|Why| {
 		crate::Runtime::Error::Enum::Refused(format!("{}: {Why}", Entry.ID))
 	})?;

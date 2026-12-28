@@ -17,6 +17,7 @@
 ///
 /// Returns `Err` when the derivation fails or the store refuses the rows.
 pub fn Fn(LandRoot:&Path, InFlight:&[Flight]) -> Result<(), String> {
+
 	super::Rows::Publish(LandRoot, InFlight).map(|_| ())
 }
 

@@ -80,13 +80,21 @@ pub const Baseline_Relative:&str =
 /// Directories never descended into while scanning member sources.
 const Ignore_Dirs:&[&str] = &[
 	"Target",
+
 	"target",
+
 	"node_modules",
+
 	".git",
+
 	"dist",
+
 	"coverage",
+
 	".turbo",
+
 	".astro",
+
 	"Documentation",
 ];
 
@@ -96,6 +104,7 @@ const Max_Bytes:u64 = 4 * 1024 * 1024;
 /// One declared dependency of one member.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Dependency {
+
 	/// Dependency key as written in the manifest.
 	pub Key:String,
 
@@ -118,6 +127,7 @@ pub struct Dependency {
 /// One parsed workspace member.
 #[derive(Debug, Clone, Default)]
 pub struct Member {
+
 	/// Member directory relative to the workspace root, forward slashes.
 	pub Relative:String,
 
@@ -140,6 +150,7 @@ pub struct Member {
 /// Result of one dependency-graph scan.
 #[derive(Debug, Clone, Default)]
 pub struct Findings {
+
 	/// Members parsed.
 	pub Members:usize,
 
@@ -172,6 +183,7 @@ pub struct Findings {
 }
 
 fn String_Array(Value:Option<&toml::Value>) -> Vec<String> {
+
 	Value
 		.and_then(toml::Value::as_array)
 		.map(|Items| {
@@ -189,6 +201,7 @@ fn Dependency_Tables<'a>(
 
 	Section:&str,
 ) -> Vec<&'a toml::value::Table> {
+
 	let mut Out:Vec<&'a toml::value::Table> = Vec::new();
 
 	if let Some(Table) = Manifest.get(Section).and_then(toml::Value::as_table) {
@@ -197,10 +210,12 @@ fn Dependency_Tables<'a>(
 
 	if let Some(Targets) =
 		Manifest.get("target").and_then(toml::Value::as_table)
+
 	{
 		for (_, Target) in Targets {
 			if let Some(Table) =
 				Target.get(Section).and_then(toml::Value::as_table)
+
 			{
 				Out.push(Table);
 			}
@@ -211,13 +226,16 @@ fn Dependency_Tables<'a>(
 }
 
 fn Parse_Dependencies(Manifest:&toml::Value) -> Vec<Dependency> {
+
 	let mut Seen:BTreeSet<(String, &'static str)> = BTreeSet::new();
 
 	let mut Out:Vec<Dependency> = Vec::new();
 
 	for (Section, Kind) in [
 		("dependencies", "normal"),
+
 		("dev-dependencies", "dev"),
+
 		("build-dependencies", "build"),
 	] {
 		for Table in Dependency_Tables(Manifest, Section) {
@@ -233,9 +251,11 @@ fn Parse_Dependencies(Manifest:&toml::Value) -> Vec<Dependency> {
 								Spec.get("optional")
 									.and_then(toml::Value::as_bool)
 									.unwrap_or(false),
+
 								Spec.get("workspace")
 									.and_then(toml::Value::as_bool)
 									.unwrap_or(false),
+
 								Spec.get("default-features")
 									.and_then(toml::Value::as_bool),
 							)
@@ -260,11 +280,13 @@ fn Parse_Dependencies(Manifest:&toml::Value) -> Vec<Dependency> {
 }
 
 fn Parse_Required_Features(Manifest:&toml::Value) -> Vec<String> {
+
 	let mut Out:BTreeSet<String> = BTreeSet::new();
 
 	for Section in ["test", "bin", "bench", "example"] {
 		if let Some(Entries) =
 			Manifest.get(Section).and_then(toml::Value::as_array)
+
 		{
 			for Entry in Entries {
 				for Feature in String_Array(Entry.get("required-features")) {
@@ -282,6 +304,7 @@ fn Parse_Build_Script(
 
 	Directory:&Path,
 ) -> Option<String> {
+
 	let Declared =
 		Manifest.get("package").and_then(|Package| Package.get("build"));
 
@@ -305,6 +328,7 @@ fn Parse_Build_Script(
 }
 
 fn Is_Test_Path(Relative:&str) -> bool {
+
 	let Components:Vec<&str> = Relative.split('/').collect();
 
 	if Components.iter().any(|Component| {
@@ -323,14 +347,20 @@ fn Is_Test_Path(Relative:&str) -> bool {
 	Lower == "test.rs"
 		|| Lower == "tests.rs"
 		|| Lower.ends_with("_test.rs")
+
 		|| Lower.ends_with("_tests.rs")
+
 		|| Lower.ends_with(".test.rs")
+
 		|| Lower.ends_with(".tests.rs")
+
 		|| Lower.ends_with("-test.rs")
+
 		|| Lower.ends_with("-tests.rs")
 }
 
 fn Is_Build_Path(Relative:&str, Build_Script:Option<&str>) -> bool {
+
 	if let Some(Script) = Build_Script {
 		if Relative == Script {
 			return true;
@@ -339,12 +369,15 @@ fn Is_Build_Path(Relative:&str, Build_Script:Option<&str>) -> bool {
 
 	Relative == "build.rs"
 		|| Relative.starts_with("Configuration/Build/")
+
 		|| Relative.contains("/Configuration/Build/")
+
 		|| Relative.starts_with("build/")
 }
 
 /// Collect `feature = "Name"` references outside comments and strings.
 fn Collect_Feature_References(Text:&str, Out:&mut BTreeSet<String>) {
+
 	let Bytes = Text.as_bytes();
 
 	let Len = Bytes.len();
@@ -458,6 +491,7 @@ fn Collect_Feature_References(Text:&str, Out:&mut BTreeSet<String>) {
 }
 
 fn Find_Bytes(Haystack:&[u8], Needle:&[u8], From:usize) -> Option<usize> {
+
 	if Needle.is_empty() || From >= Haystack.len() {
 		return None;
 	}
@@ -470,6 +504,7 @@ fn Find_Bytes(Haystack:&[u8], Needle:&[u8], From:usize) -> Option<usize> {
 
 /// The byte offsets of the next `"..."` pair starting at or after `From`.
 fn Quoted_After(Text:&str, From:usize) -> Option<(usize, usize)> {
+
 	let Bytes = Text.as_bytes();
 
 	let Open = Find_Bytes(Bytes, b"\"", From)?;
@@ -480,6 +515,7 @@ fn Quoted_After(Text:&str, From:usize) -> Option<(usize, usize)> {
 }
 
 fn Build_Includes(File:&Path, Text:&str) -> Vec<PathBuf> {
+
 	let Parent = File.parent().unwrap_or_else(|| Path::new("."));
 
 	let Bytes = Text.as_bytes();
@@ -552,6 +588,7 @@ fn Visit_File(
 
 	Build_Queue:&mut Vec<(PathBuf, String)>,
 ) {
+
 	let Ok(Text) = Read_Text(File) else {
 		return;
 	};
@@ -568,7 +605,9 @@ fn Visit_File(
 
 	crate::Validate::Check::Acronym_Naming::Visit_Identifiers(
 		&Text,
+
 		false,
+
 		&mut |Identifier, _Line| {
 			Target.insert(Identifier.to_string());
 		},
@@ -584,6 +623,7 @@ fn Collect_Usage(
 
 	Build_Script:Option<&str>,
 ) -> (BTreeSet<String>, BTreeSet<String>, BTreeSet<String>, BTreeSet<String>) {
+
 	let mut Normal:BTreeSet<String> = BTreeSet::new();
 
 	let mut Test:BTreeSet<String> = BTreeSet::new();
@@ -625,11 +665,17 @@ fn Collect_Usage(
 
 		Visit_File(
 			&File,
+
 			Scope,
+
 			&mut Normal,
+
 			&mut Test,
+
 			&mut Build,
+
 			&mut Feature_Refs,
+
 			&mut Build_Queue,
 		);
 	}
@@ -657,7 +703,9 @@ fn Collect_Usage(
 
 				crate::Validate::Check::Acronym_Naming::Visit_Identifiers(
 					&Included_Text,
+
 					false,
+
 					&mut |Identifier, _Line| {
 						Build.insert(Identifier.to_string());
 					},
@@ -676,6 +724,7 @@ fn Feature_Referenced_Dep(
 
 	Key:&str,
 ) -> bool {
+
 	let Direct = format!("dep:{Key}");
 
 	let Slash = format!("{Key}/");
@@ -686,12 +735,14 @@ fn Feature_Referenced_Dep(
 		Items.iter().any(|Item| {
 			*Item == Direct
 				|| Item.starts_with(&Slash)
+
 				|| Item.starts_with(&Weak)
 		})
 	})
 }
 
 fn Parse_Member(Root:&Path, Member_Relative:&str) -> Result<Member, String> {
+
 	let Directory = Root.join(Member_Relative);
 
 	let Manifest_Path = Directory.join("Cargo.toml");
@@ -720,18 +771,23 @@ fn Parse_Member(Root:&Path, Member_Relative:&str) -> Result<Member, String> {
 }
 
 fn Legacy_Dependency_Owner(Member_Relative:&str, Key:&str) -> bool {
+
 	let Toolkit = Key.starts_with("oxc_")
+
 		|| Key.starts_with("tsrs_")
+
 		|| Key == "lightningcss";
 
 	let Hash = Key == "hex" || Key == "sha2";
 
 	(Toolkit && Member_Relative == "Substrate/Syntactic")
+
 		|| (Hash && Member_Relative == "Substrate/Hosted")
 }
 
 /// Scan the workspace rooted at `Root`.
 pub fn Scan(Root:&Path) -> Result<Findings, String> {
+
 	let Manifest_Path = Root.join("Cargo.toml");
 
 	let Text = Read_Text(&Manifest_Path)?;
@@ -761,9 +817,13 @@ pub fn Scan(Root:&Path) -> Result<Findings, String> {
 
 	let mut Parsed:Vec<(
 		Member,
+
 		BTreeSet<String>,
+
 		BTreeSet<String>,
+
 		BTreeSet<String>,
+
 		BTreeSet<String>,
 	)> = Vec::new();
 
@@ -799,6 +859,7 @@ pub fn Scan(Root:&Path) -> Result<Findings, String> {
 
 		let (Normal, Test, Build, Feature_Refs) = Collect_Usage(
 			&Root.join(&Normalized),
+
 			Member.Build_Script.as_deref(),
 		);
 
@@ -849,6 +910,7 @@ pub fn Scan(Root:&Path) -> Result<Findings, String> {
 						));
 					}
 				} else if let Some((Dep_Part, _Feature)) = Item.split_once('/')
+
 				{
 					let Dep_Key = Dep_Part.trim_end_matches('?');
 
@@ -860,10 +922,13 @@ pub fn Scan(Root:&Path) -> Result<Findings, String> {
 						));
 					}
 				} else if !Member.Features.contains_key(Item)
+
 					&& !Optional_Keys.contains(Item)
+
 				{
 					Findings.Feature_Problems.push(format!(
 						"{}: feature `{Feature}` references unknown feature `{Item}`",
+
 						Member.Relative
 					));
 				} else {
@@ -874,10 +939,13 @@ pub fn Scan(Root:&Path) -> Result<Findings, String> {
 
 		for Required in &Member.Required_Features {
 			if !Member.Features.contains_key(Required)
+
 				&& !Optional_Keys.contains(Required)
+
 			{
 				Findings.Feature_Problems.push(format!(
 					"{}: required-features names unknown feature `{Required}`",
+
 					Member.Relative
 				));
 			}
@@ -886,9 +954,13 @@ pub fn Scan(Root:&Path) -> Result<Findings, String> {
 		for (Feature, _) in &Member.Features {
 			if Feature == "default"
 				|| Feature_Refs.contains(Feature)
+
 				|| Member.Required_Features.contains(Feature)
+
 				|| Bare_Referenced.contains(Feature)
+
 				|| Cross_Referenced_Features.contains(Feature)
+
 			{
 				continue;
 			}
@@ -924,6 +996,7 @@ pub fn Scan(Root:&Path) -> Result<Findings, String> {
 						} else {
 							Findings.Unused.push(format!(
 								"{}: unused normal dependency `{}`",
+
 								Member.Relative, Dep.Key
 							));
 						}
@@ -934,6 +1007,7 @@ pub fn Scan(Root:&Path) -> Result<Findings, String> {
 					if !In_Test && !Feature_Referenced {
 						Findings.Unused.push(format!(
 							"{}: unused dev-dependency `{}` (no reference in test scope)",
+
 							Member.Relative, Dep.Key
 						));
 					}
@@ -943,6 +1017,7 @@ pub fn Scan(Root:&Path) -> Result<Findings, String> {
 					if !In_Build && !Feature_Referenced {
 						Findings.Unused.push(format!(
 							"{}: unused build-dependency `{}` (no reference in build scope)",
+
 							Member.Relative, Dep.Key
 						));
 					}
@@ -980,17 +1055,20 @@ pub fn Scan(Root:&Path) -> Result<Findings, String> {
 
 			if Dep.Kind != "dev"
 				&& !Legacy_Dependency_Owner(&Member.Relative, &Dep.Key)
+
 				&& (Dep.Key.starts_with("oxc_")
 					|| Dep.Key.starts_with("tsrs_")
 					|| Dep.Key == "lightningcss"
 					|| Dep.Key == "hex"
 					|| Dep.Key == "sha2")
+
 			{
 				Findings.Legacy_Direct += 1;
 
 				if Findings.Legacy_Samples.len() < 12 {
 					Findings.Legacy_Samples.push(format!(
 						"{}: {} `{}`",
+
 						Member.Relative, Dep.Kind, Dep.Key
 					));
 				}
@@ -1012,6 +1090,7 @@ fn Baseline_Number(
 
 	Name:&str,
 ) -> f64 {
+
 	match Rules.get(Name) {
 		Some(serde_json::Value::Number(Number)) => {
 			Number.as_f64().unwrap_or(0.0)
@@ -1027,6 +1106,7 @@ fn Baseline_Number(
 
 /// Run the dependency-graph checks; returns a report.
 pub fn Run(Options:&Options::Struct) -> Report::Report {
+
 	let Root = Options.Root_Path();
 
 	let mut Report = Report::Report::New("dependency-graph");
@@ -1107,22 +1187,31 @@ pub fn Run(Options:&Options::Struct) -> Report::Report {
 	if !Findings.Unreferenced_Workspace.is_empty() {
 		Report.Info(
 			"unreferenced workspace dependencies",
+
 			&format!(
 				"{} entr(ies): {}",
+
 				Findings.Unreferenced_Workspace.len(),
+
 				Sample(&Findings.Unreferenced_Workspace, 12)
 			),
 		);
 	}
 
 	if Findings.Unused.is_empty()
+
 		&& Findings.Test_Only.is_empty()
+
 		&& Findings.Feature_Problems.is_empty()
+
 		&& Findings.Workspace_Problems.is_empty()
+
 		&& Findings.Dead_Features.is_empty()
+
 	{
 		Report.Pass(
 			"dependency graph",
+
 			"every dependency, feature and workspace reference resolved",
 		);
 	}
@@ -1186,8 +1275,10 @@ pub fn Run(Options:&Options::Struct) -> Report::Report {
 			Report.Pass(
 				&format!(
 					"ratchet legacy_direct_deps unchanged ({})",
+
 					Findings.Legacy_Direct
 				),
+
 				"",
 			);
 		}

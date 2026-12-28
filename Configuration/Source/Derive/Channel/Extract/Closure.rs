@@ -18,6 +18,7 @@ pub fn Fn(
 
 	Calls:&[Call::Struct],
 ) -> Vec<Route::Struct> {
+
 	let mut Routes:Vec<Route::Struct> = Vec::new();
 
 	for Each in Calls {

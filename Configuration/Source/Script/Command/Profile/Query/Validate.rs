@@ -2,6 +2,7 @@
 
 /// Validate one build profile.
 pub(crate) fn Fn(LandRoot:&Path, Name:Option<&str>) -> Type<()> {
+
 	let Name = M!(Take_Some_Or(Name, Name, {
 		return Err(Enum::Refused(
 			"profile name required for validate".to_string(),
@@ -12,6 +13,7 @@ pub(crate) fn Fn(LandRoot:&Path, Name:Option<&str>) -> Type<()> {
 
 	crate::Script::Command::Profile::Tables::Header::Fn(&format!(
 		"Validating Profile: {}",
+
 		Name
 	));
 
@@ -26,6 +28,7 @@ pub(crate) fn Fn(LandRoot:&Path, Name:Option<&str>) -> Type<()> {
 
 		println!(
 			"Known profiles: {}",
+
 			Known
 				.iter()
 				.map(|Each| Each.as_str())

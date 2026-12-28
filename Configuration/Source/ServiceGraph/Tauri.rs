@@ -13,6 +13,7 @@
 /// The Tauri managed-state graph.
 #[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
 pub struct Struct {
+
 	pub Consumers:
 		std::collections::BTreeMap<String, std::collections::BTreeSet<String>>,
 

@@ -39,6 +39,7 @@ use crate::Validate::{Options, Report};
 
 /// Runs the per-object ownership validation checks.
 pub fn Run(Options:&Options::Struct) -> Report::Report {
+
 	let Root = Options.Root_Path();
 
 	let mut Out = Report::Report::New("object-ownership");
@@ -49,8 +50,10 @@ pub fn Run(Options:&Options::Struct) -> Report::Report {
 		Ok(()) => {
 			Out.Pass(
 				"contract-table",
+
 				&format!(
 					"{} per-object ownership family rows validate",
+
 					Rows.len()
 				),
 			)
@@ -65,6 +68,7 @@ pub fn Run(Options:&Options::Struct) -> Report::Report {
 		Ok(()) => {
 			Out.Pass(
 				"runtime-registries",
+
 				"every runtime registry path and symbol named by the contract exists",
 			)
 		},
@@ -75,10 +79,13 @@ pub fn Run(Options:&Options::Struct) -> Report::Report {
 	let Generated:&[(&str, String)] = &[
 		(
 			"Element/Common/Configuration/Source/Generated/ObjectOwnership.rs",
+
 			Common::ObjectOwnership::Render::Rust(),
 		),
+
 		(
 			"Element/Common/TypeScript/Generated/ObjectOwnership.ts",
+
 			Common::ObjectOwnership::Render::TypeScript(),
 		),
 	];
@@ -87,11 +94,13 @@ pub fn Run(Options:&Options::Struct) -> Report::Report {
 		match std::fs::read_to_string(Root.join(Path)) {
 			Ok(Actual) if Actual == *Expected => Out.Pass(
 				"generated-fresh",
+
 				&format!("{Path} matches the authored contract"),
 			),
 
 			Ok(_) => Out.Error(
 				"generated-fresh",
+
 				&format!(
 					"{Path} is stale; run `cargo run -q -p Maintain -- Codegen ObjectOwnership`"
 				),
@@ -99,6 +108,7 @@ pub fn Run(Options:&Options::Struct) -> Report::Report {
 
 			Err(Error) => Out.Error(
 				"generated-fresh",
+
 				&format!("{Path}: {Error}"),
 			),
 		}
@@ -113,6 +123,7 @@ pub fn Run(Options:&Options::Struct) -> Report::Report {
 
 /// Checks the generated full command catalogue for unique `(ID, Side)` pairs.
 fn Command_Catalogue(Root:&std::path::Path, Out:&mut Report::Report) {
+
 	let Path = "Element/Mountain/Configuration/Generated/Rest/Commands.rs";
 
 	let Text = match std::fs::read_to_string(Root.join(Path)) {
@@ -130,6 +141,7 @@ fn Command_Catalogue(Root:&std::path::Path, Out:&mut Report::Report) {
 	if Strings.len() % 2 != 0 {
 		Out.Error(
 			"command-catalogue",
+
 			&format!(
 				"{Path}: command row strings do not pair into (ID, Side) rows"
 			),
@@ -153,16 +165,20 @@ fn Command_Catalogue(Root:&std::path::Path, Out:&mut Report::Report) {
 	if Duplicates.is_empty() {
 		Out.Pass(
 			"command-catalogue",
+
 			&format!(
 				"{Path}: {} command rows have unique (ID, Side) pairs",
+
 				Strings.len() / 2
 			),
 		);
 	} else {
 		Out.Error(
 			"command-catalogue",
+
 			&format!(
 				"{Path}: duplicate command rows: {}",
+
 				Duplicates.join(", ")
 			),
 		);
@@ -172,8 +188,10 @@ fn Command_Catalogue(Root:&std::path::Path, Out:&mut Report::Report) {
 		if Count != Strings.len() / 2 {
 			Out.Error(
 				"command-catalogue",
+
 				&format!(
 					"{Path}: COUNT is {Count} but ALL carries {} rows",
+
 					Strings.len() / 2
 				),
 			);
@@ -183,6 +201,7 @@ fn Command_Catalogue(Root:&std::path::Path, Out:&mut Report::Report) {
 
 /// Checks the generated runtime gateway rows for unique command IDs.
 fn Gateway_Rows(Root:&std::path::Path, Out:&mut Report::Report) {
+
 	let Path = "Element/Rest/Configuration/Generated/ContributionRegistry.rs";
 
 	let Text = match std::fs::read_to_string(Root.join(Path)) {
@@ -226,13 +245,16 @@ fn Gateway_Rows(Root:&std::path::Path, Out:&mut Report::Report) {
 	if Duplicates.is_empty() {
 		Out.Pass(
 			"command-gateway",
+
 			&format!("{Path}: {Count} gateway rows have unique command IDs"),
 		);
 	} else {
 		Out.Error(
 			"command-gateway",
+
 			&format!(
 				"{Path}: duplicate gateway command IDs: {}",
+
 				Duplicates.join(", ")
 			),
 		);
@@ -241,6 +263,7 @@ fn Gateway_Rows(Root:&std::path::Path, Out:&mut Report::Report) {
 
 /// Returns the text between `pub const ALL` and the following `];`.
 fn All_Body(Text:&str) -> Option<String> {
+
 	let Start = Text.find("pub const ALL")?;
 
 	let After = &Text[Start..];
@@ -256,6 +279,7 @@ fn All_Body(Text:&str) -> Option<String> {
 
 /// Collects double-quoted string literals in order, handling backslash escapes.
 fn Quoted_Strings(Text:&str) -> Vec<String> {
+
 	let mut Output = Vec::new();
 
 	let mut Chars = Text.chars().peekable();
@@ -289,6 +313,7 @@ fn Quoted_Strings(Text:&str) -> Vec<String> {
 
 /// Reads a `pub const NAME: usize = <N>` constant.
 fn Constant_Usize(Text:&str, Prefix:&str) -> Option<usize> {
+
 	let Start = Text.find(Prefix)? + Prefix.len();
 
 	let Digits:String = Text[Start..]

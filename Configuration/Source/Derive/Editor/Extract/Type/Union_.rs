@@ -21,6 +21,7 @@ pub(crate) fn Fn(
 
 	Known:&[Type],
 ) -> String {
+
 	let mut Inner:Option<&ast::TSType<'_>> = None;
 
 	let mut Absent = false;
@@ -28,6 +29,7 @@ pub(crate) fn Fn(
 	for Each in Union.types.iter() {
 		match Each {
 			ast::TSType::TSNullKeyword(_)
+
 			| ast::TSType::TSUndefinedKeyword(_) => Absent = true,
 
 			Other => {

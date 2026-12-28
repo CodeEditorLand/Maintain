@@ -12,6 +12,7 @@
 /// One parsed family before type resolution.
 #[derive(Debug, Clone)]
 pub(crate) struct Struct {
+
 	pub(crate) Name:String,
 
 	pub(crate) Outputs:Outputs,

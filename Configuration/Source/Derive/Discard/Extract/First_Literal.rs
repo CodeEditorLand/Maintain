@@ -11,6 +11,7 @@
 
 /// The first string literal in one token stream.
 pub(crate) fn Fn(Tokens:proc_macro2::TokenStream) -> Option<String> {
+
 	for Tree in Tokens {
 		if let proc_macro2::TokenTree::Literal(Value) = Tree {
 			if let Ok(Text) =

@@ -9,6 +9,7 @@ const DEFAULT:u16 = 8129;
 /// An empty or unparseable environment value falls back to the default, so a
 /// stale shell variable cannot stop the provider from starting.
 pub fn Fn(Flag:Option<u16>, From_Env:Option<&str>) -> u16 {
+
 	Flag.or_else(|| {
 		From_Env
 			.map(str::trim)

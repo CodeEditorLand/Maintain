@@ -10,6 +10,7 @@
 //!   shared contract.
 
 impl Parse for Struct {
+
 	fn parse(Input:ParseStream) -> syn::Result<Self> {
 		let mut Forms:Vec<FormClass> = Vec::new();
 
@@ -31,4 +32,5 @@ use syn::{
 };
 
 use crate::Closed::FormClass::Struct as FormClass;
+
 use super::Struct;

@@ -16,6 +16,7 @@ pub(crate) fn Fn(
 
 	Name:&str,
 ) -> Result<Option<Store::Contract::Schema::Type>, String> {
+
 	let Rows = super::Rows::Fn(Store)?;
 
 	let Exact = Rows.iter().find(|Each| Each.Name == Name).cloned();

@@ -1,6 +1,7 @@
 //! # Query::Demand::Session::Read: read one pinned blob by its tree locator
 
 impl super::Struct {
+
 	/// Read one pinned blob by its tree locator.
 	///
 	/// # Errors
@@ -10,20 +11,28 @@ impl super::Struct {
 	/// content.
 	pub fn Read(&self, Locator:&str) -> Result<String> {
 		match Locator.is_empty()
+
 			|| Locator.contains('\\')
+
 			|| Locator.contains(':')
+
 			|| Locator.split('/').any(|Segment| {
 				Segment.is_empty() || Segment == "." || Segment == ".."
 			})
+
 			|| !Path::new(Locator)
 				.components()
 				.all(|Each| matches!(Each, Component::Normal(_)))
+
 			|| !Locator.starts_with("src/")
+
 			|| !Locator.ends_with(".ts")
+
 		{
 			true => {
 				return Err(format!(
 					"unsupported upstream locator: {}",
+
 					Locator
 				));
 			},
@@ -33,8 +42,11 @@ impl super::Struct {
 
 		let Commit = M!(Take_Ok(
 			self.Repository.find_commit(self.Revision),
+
 			It,
+
 			Cause,
+
 			{
 				return Err(Cause.to_string());
 			}
@@ -55,6 +67,7 @@ impl super::Struct {
 			Other => {
 				return Err(format!(
 					"{}: mode {:o} is not an ordinary Git blob",
+
 					Locator, Other
 				));
 			},

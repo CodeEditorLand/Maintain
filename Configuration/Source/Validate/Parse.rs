@@ -39,6 +39,7 @@
 use std::collections::{BTreeMap, BTreeSet};
 
 use syn::spanned::Spanned as _;
+
 use Syntactic::TypeScript::{
 	Oxc::Ast::ast::{
 		Argument,
@@ -71,6 +72,7 @@ use Syntactic::TypeScript::{
 /// One row of the shared build-time define table.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Define_Row {
+
 	/// Define spelling (`__DEV__`, `import.meta.env.Capture`, ...).
 	pub Define:String,
 
@@ -87,6 +89,7 @@ pub struct Define_Row {
 /// One generated profile descriptor.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Descriptor {
+
 	/// Generated profile name.
 	pub Name:String,
 
@@ -151,6 +154,7 @@ pub struct Descriptor {
 /// One named route preset row.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Preset_Row {
+
 	/// Shell dimension.
 	pub Shell:String,
 
@@ -170,6 +174,7 @@ pub struct Preset_Row {
 /// One entry of a `generate_handler![...]` command list.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Generate_Entry {
+
 	/// Command function name (last path segment).
 	pub Name:String,
 
@@ -181,6 +186,7 @@ pub struct Generate_Entry {
 /// The command list and the 1-based line where the handler block starts.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Generate_Handler {
+
 	/// Commands in declaration order.
 	pub Entries:Vec<Generate_Entry>,
 
@@ -191,6 +197,7 @@ pub struct Generate_Handler {
 /// One generated Cargo alias value.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Alias {
+
 	/// Profile TOML path.
 	pub Config:String,
 
@@ -207,6 +214,7 @@ pub struct Alias {
 /// How an `import.meta.env` access was spelled.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Env_Kind {
+
 	/// `import.meta.env` with no member access.
 	Bare,
 
@@ -223,6 +231,7 @@ pub enum Env_Kind {
 /// One `import.meta.env` access in stripped source.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Env_Access {
+
 	/// Access shape.
 	pub Kind:Env_Kind,
 
@@ -236,6 +245,7 @@ pub struct Env_Access {
 /// One runtime TypeScript parse/transpile pattern hit.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Runtime_Ts_Hit {
+
 	/// Pattern id, spelled like the JavaScript validator's ids.
 	pub ID:String,
 
@@ -246,6 +256,7 @@ pub struct Runtime_Ts_Hit {
 /// One `Pick<TierXValue>("X", "Default", ...)` row of `Tier.ts`.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Tier_Pick {
+
 	/// Default value.
 	pub Default:String,
 
@@ -259,6 +270,7 @@ pub struct Tier_Pick {
 /// Flags read from `ResolveDefines` in `Defines.ts`.
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
 pub struct Resolve_Flags {
+
 	/// `Env["__LAND_DEFINES__"]` appears.
 	pub Env_Land_Defines:bool,
 
@@ -282,6 +294,7 @@ pub struct Resolve_Flags {
 /// Flags read from the `define: { ... }` object of `astro.config.ts`.
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
 pub struct Sky_Define_Flags {
+
 	/// `...ResolveDefines(process.env)` spread appears.
 	pub Spreads_Resolve:bool,
 
@@ -301,6 +314,7 @@ pub struct Sky_Define_Flags {
 /// Flags read from the whole `astro.config.ts`.
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
 pub struct Sky_Baked_Flags {
+
 	/// `BakedRoute = ResolveRoute(process.env)` appears.
 	pub Baked_Route:bool,
 
@@ -314,6 +328,7 @@ pub struct Sky_Baked_Flags {
 
 /// Parse TOML text with the `toml` crate.
 pub fn TOML(Text:&str, Source:&str) -> Result<toml::Value, String> {
+
 	toml::from_str::<toml::Value>(Text)
 		.map_err(|Error| format!("{Source}: {Error}"))
 }
@@ -324,6 +339,7 @@ pub fn Get_Path<'a>(
 
 	Keys:&[&str],
 ) -> Option<&'a toml::Value> {
+
 	let mut Target = Value;
 
 	for Key in Keys {
@@ -335,15 +351,18 @@ pub fn Get_Path<'a>(
 
 /// One string value of an optional TOML entry.
 pub fn TOML_Str(Value:Option<&toml::Value>) -> Option<String> {
+
 	Value.and_then(toml::Value::as_str).map(str::to_string)
 }
 
 /// The `[features]` table of a parsed Cargo manifest as name → items.
 pub fn Feature_Table(Manifest:&toml::Value) -> BTreeMap<String, Vec<String>> {
+
 	let mut Out:BTreeMap<String, Vec<String>> = BTreeMap::new();
 
 	if let Some(Features) =
 		Manifest.get("features").and_then(toml::Value::as_table)
+
 	{
 		for (Name, Value) in Features {
 			let Items = match Value.as_array() {
@@ -367,6 +386,7 @@ pub fn Feature_Table(Manifest:&toml::Value) -> BTreeMap<String, Vec<String>> {
 
 /// Split a comma-separated feature string into trimmed non-empty items.
 pub fn Split_Csv(Value:&str) -> Vec<String> {
+
 	Value
 		.split(',')
 		.map(str::trim)
@@ -378,12 +398,14 @@ pub fn Split_Csv(Value:&str) -> Vec<String> {
 /// Parse one generated Cargo alias value, e.g.
 /// `--config <path> build -p Mountain|Rest --features A,B`.
 pub fn Parse_Alias(Value:&str) -> Option<Alias> {
+
 	let Tokens:Vec<&str> = Value.split_whitespace().collect();
 
 	if Tokens.len() < 5
 		|| Tokens[0] != "--config"
 		|| Tokens[3] != "-p"
 		|| !matches!(Tokens[4], "Mountain" | "Rest")
+
 	{
 		return None;
 	}
@@ -402,6 +424,7 @@ pub fn Parse_Alias(Value:&str) -> Option<Alias> {
 		let Raw = Tokens[6];
 
 		if Raw.is_empty()
+
 			|| !Raw.bytes().all(|Byte| {
 				Byte.is_ascii_alphanumeric() || Byte == b'_' || Byte == b','
 			}) {
@@ -432,6 +455,7 @@ pub fn Parse_Alias(Value:&str) -> Option<Alias> {
 /// Replace `//`, `/* */` and HTML comments with spaces, preserving byte
 /// length and newlines so offsets still map to original line numbers.
 pub fn Strip_Comments(Text:&str) -> String {
+
 	let Bytes = Text.as_bytes();
 
 	let Length = Bytes.len();
@@ -480,6 +504,7 @@ pub fn Strip_Comments(Text:&str) -> String {
 					&& !(Bytes[Index] == b'*'
 						&& Index + 1 < Length
 						&& Bytes[Index + 1] == b'/')
+
 				{
 					Index += 1;
 				}
@@ -506,6 +531,7 @@ pub fn Strip_Comments(Text:&str) -> String {
 						&& Index + 2 < Length
 						&& Bytes[Index + 1] == b'-'
 						&& Bytes[Index + 2] == b'>')
+
 				{
 					Index += 1;
 				}
@@ -559,6 +585,7 @@ pub fn Strip_Comments(Text:&str) -> String {
 /// Blank the contents of string and template literals (keeping quotes and
 /// newlines) so property-name scans cannot match text inside literals.
 pub fn Mask_Strings(Text:&str) -> String {
+
 	let Bytes = Text.as_bytes();
 
 	let Length = Bytes.len();
@@ -617,6 +644,7 @@ pub fn Mask_Strings(Text:&str) -> String {
 /// Keep only Astro frontmatter and `<script>` bodies in a same-length buffer
 /// (everything else becomes spaces; newlines are kept).
 pub fn Astro_Masked(Text:&str) -> String {
+
 	let Bytes = Text.as_bytes();
 
 	let Length = Bytes.len();
@@ -725,6 +753,7 @@ pub fn Astro_Masked(Text:&str) -> String {
 
 		while Before_Close > Start
 			&& matches!(Bytes[Before_Close - 1], b' ' | b'\t' | b'\r' | b'\n')
+
 		{
 			Before_Close -= 1;
 		}
@@ -766,6 +795,7 @@ pub fn Astro_Masked(Text:&str) -> String {
 // ---------------------------------------------------------------------------
 
 fn Str_Lit(Expr:&syn::Expr) -> Option<String> {
+
 	match Expr {
 		syn::Expr::Lit(Literal) => {
 			match &Literal.lit {
@@ -780,6 +810,7 @@ fn Str_Lit(Expr:&syn::Expr) -> Option<String> {
 }
 
 fn Bool_Lit(Expr:&syn::Expr) -> Option<bool> {
+
 	match Expr {
 		syn::Expr::Lit(Literal) => {
 			match &Literal.lit {
@@ -794,6 +825,7 @@ fn Bool_Lit(Expr:&syn::Expr) -> Option<bool> {
 }
 
 fn Unwrap_Reference<'a>(Expr:&'a syn::Expr) -> &'a syn::Expr {
+
 	match Expr {
 		syn::Expr::Reference(Value) => Unwrap_Reference(&Value.expr),
 
@@ -802,6 +834,7 @@ fn Unwrap_Reference<'a>(Expr:&'a syn::Expr) -> &'a syn::Expr {
 }
 
 fn Str_Array(Expr:&syn::Expr) -> Option<Vec<String>> {
+
 	let Array = match Unwrap_Reference(Expr) {
 		syn::Expr::Array(Value) => Value,
 
@@ -821,6 +854,7 @@ fn Str_Array(Expr:&syn::Expr) -> Option<Vec<String>> {
 pub fn Extract_Descriptor_Entries(
 	Source:&str,
 ) -> Result<Vec<Descriptor>, String> {
+
 	let File = syn::parse_file(Source)
 		.map_err(|Error| format!("Profile_Descriptors.rs: {Error}"))?;
 
@@ -983,6 +1017,7 @@ pub fn Extract_Descriptor_Entries(
 pub fn Extract_Preset_Rows(
 	Source:&str,
 ) -> Result<BTreeMap<String, Preset_Row>, String> {
+
 	let File = syn::parse_file(Source)
 		.map_err(|Error| format!("Presets.rs: {Error}"))?;
 
@@ -1020,15 +1055,22 @@ pub fn Extract_Preset_Rows(
 
 			if let [
 				Name,
+
 				Shell,
+
 				Workbench,
+
 				Extension_Host,
+
 				Transport,
+
 				Preset_Compile,
 			] = Texts.as_slice()
+
 			{
 				Rows.insert(
 					Name.clone(),
+
 					Preset_Row {
 						Shell:Shell.clone(),
 						Workbench:Workbench.clone(),
@@ -1045,10 +1087,12 @@ pub fn Extract_Preset_Rows(
 }
 
 struct Icon_Keys_Visitor {
+
 	Keys:BTreeSet<String>,
 }
 
 impl<'ast> syn::visit::Visit<'ast> for Icon_Keys_Visitor {
+
 	fn visit_expr_method_call(&mut self, Node:&'ast syn::ExprMethodCall) {
 		if Node.method == "eq_ignore_ascii_case" {
 			if let Some(syn::Expr::Lit(Literal)) = Node.args.first() {
@@ -1064,6 +1108,7 @@ impl<'ast> syn::visit::Visit<'ast> for Icon_Keys_Visitor {
 
 /// Parse the stable icon variant keys from Maintain's `Icon/Variant.rs`.
 pub fn Extract_Icon_Keys(Source:&str) -> Result<BTreeSet<String>, String> {
+
 	let File = syn::parse_file(Source)
 		.map_err(|Error| format!("Icon/Variant.rs: {Error}"))?;
 
@@ -1077,6 +1122,7 @@ pub fn Extract_Icon_Keys(Source:&str) -> Result<BTreeSet<String>, String> {
 						if Function.sig.ident == "From_Key" {
 							syn::visit::Visit::visit_block(
 								&mut Visitor,
+
 								&Function.block,
 							);
 						}
@@ -1088,6 +1134,7 @@ pub fn Extract_Icon_Keys(Source:&str) -> Result<BTreeSet<String>, String> {
 				if Function.sig.ident == "From_Key" {
 					syn::visit::Visit::visit_block(
 						&mut Visitor,
+
 						&Function.block,
 					);
 				}
@@ -1107,6 +1154,7 @@ pub fn Extract_Rust_Define_Table(
 
 	Path:&str,
 ) -> Result<Vec<Define_Row>, String> {
+
 	let Rows = crate::Derive::Define::Extract::Fn::Fn(Source, Path)
 		.map_err(|Each| Each.join("; "))?;
 
@@ -1124,6 +1172,7 @@ pub fn Extract_Rust_Define_Table(
 }
 
 fn Cfg_Text(Tokens:proc_macro2::TokenStream) -> (Option<String>, String) {
+
 	let mut Feature:Option<String> = None;
 
 	let mut Saw_Feature = false;
@@ -1151,7 +1200,9 @@ fn Cfg_Text(Tokens:proc_macro2::TokenStream) -> (Option<String>, String) {
 							let Text = Literal.to_string();
 
 							if Text.starts_with('"')
+
 								&& Text.ends_with('"')
+
 								&& Text.len() >= 2
 							{
 								Feature =
@@ -1174,6 +1225,7 @@ fn Cfg_Text(Tokens:proc_macro2::TokenStream) -> (Option<String>, String) {
 fn Parse_Handler_Tokens(
 	Tokens:proc_macro2::TokenStream,
 ) -> Vec<Generate_Entry> {
+
 	let List:Vec<proc_macro2::TokenTree> = Tokens.into_iter().collect();
 
 	let mut Entries:Vec<Generate_Entry> = Vec::new();
@@ -1203,7 +1255,9 @@ fn Parse_Handler_Tokens(
 					',' => {
 						Flush(
 							&mut Path_Segments,
+
 							&mut Pending_Cfg,
+
 							&mut Entries,
 						);
 
@@ -1217,8 +1271,10 @@ fn Parse_Handler_Tokens(
 					'#' => {
 						if let Some(proc_macro2::TokenTree::Group(Group)) =
 							List.get(Index + 1)
+
 						{
 							if Group.delimiter()
+
 								== proc_macro2::Delimiter::Bracket
 							{
 								let (Feature, Raw) = Cfg_Text(Group.stream());
@@ -1258,12 +1314,14 @@ fn Parse_Handler_Tokens(
 }
 
 struct Handler_Visitor {
+
 	Entries:Vec<Generate_Entry>,
 
 	Found:bool,
 }
 
 impl<'ast> syn::visit::Visit<'ast> for Handler_Visitor {
+
 	fn visit_macro(&mut self, Node:&'ast syn::Macro) {
 		if self.Found {
 			return;
@@ -1288,6 +1346,7 @@ impl<'ast> syn::visit::Visit<'ast> for Handler_Visitor {
 pub fn Extract_Generate_Handler(
 	Source:&str,
 ) -> Result<Option<Generate_Handler>, String> {
+
 	let File = syn::parse_file(Source)
 		.map_err(|Error| format!("generate_handler source: {Error}"))?;
 
@@ -1316,6 +1375,7 @@ fn Find_Mod_Const_Strings(
 
 	Const_Name:&str,
 ) -> Option<Vec<String>> {
+
 	for Item in Items {
 		if let syn::Item::Const(Value) = Item {
 			if Value.ident == Const_Name {
@@ -1336,6 +1396,7 @@ fn Find_Module_Const_Strings(
 
 	Const_Name:&str,
 ) -> Option<Vec<String>> {
+
 	for Item in Items {
 		if let syn::Item::Mod(Module) = Item {
 			if Module.ident == Module_Name {
@@ -1355,6 +1416,7 @@ pub fn Extract_String_Array(
 
 	Module_Name:&str,
 ) -> Result<Option<Vec<String>>, String> {
+
 	let File = syn::parse_file(Source)
 		.map_err(|Error| format!("{Module_Name}: {Error}"))?;
 
@@ -1367,6 +1429,7 @@ pub fn Extract_Named_Const_Strings(
 
 	Const_Name:&str,
 ) -> Result<Option<Vec<String>>, String> {
+
 	let File = syn::parse_file(Source)
 		.map_err(|Error| format!("{Const_Name}: {Error}"))?;
 
@@ -1382,12 +1445,14 @@ fn Find_Const_Strings_Recursive(
 
 	Const_Name:&str,
 ) -> Option<Vec<String>> {
+
 	for Item in Items {
 		match Item {
 			syn::Item::Mod(Module) => {
 				if let Some((_, Inner)) = &Module.content {
 					if let Some(Texts) =
 						Find_Const_Strings_Recursive(Inner, Const_Name)
+
 					{
 						return Some(Texts);
 					}
@@ -1410,6 +1475,7 @@ fn Find_Const_Strings_Recursive(
 }
 
 fn Count_String_Literals(Expr:&syn::Expr) -> usize {
+
 	match Expr {
 		syn::Expr::Lit(Literal) => {
 			match &Literal.lit {
@@ -1438,6 +1504,7 @@ fn Count_String_Literals(Expr:&syn::Expr) -> usize {
 }
 
 fn Find_Const_Literal_Count(Items:&[syn::Item]) -> Option<usize> {
+
 	for Item in Items {
 		match Item {
 			syn::Item::Mod(Module) => {
@@ -1469,6 +1536,7 @@ fn Find_Const_Literal_Count(Items:&[syn::Item]) -> Option<usize> {
 }
 
 fn Str_Array_Expr(Expr:&syn::Expr) -> Option<Vec<&syn::Expr>> {
+
 	let Array = match Unwrap_Reference(Expr) {
 		syn::Expr::Array(Value) => Value,
 
@@ -1481,6 +1549,7 @@ fn Str_Array_Expr(Expr:&syn::Expr) -> Option<Vec<&syn::Expr>> {
 /// Count the string literals of the first `const Const:&[&str] = &[ … ];`
 /// array in a consumer file.
 pub fn Extract_Const_Literal_Count(Source:&str) -> Result<usize, String> {
+
 	let File = syn::parse_file(Source)
 		.map_err(|Error| format!("consumer: {Error}"))?;
 
@@ -1488,12 +1557,14 @@ pub fn Extract_Const_Literal_Count(Source:&str) -> Result<usize, String> {
 }
 
 struct Language_Arms_Visitor {
+
 	Arms:Vec<String>,
 
 	Seen:BTreeSet<String>,
 }
 
 impl<'ast> syn::visit::Visit<'ast> for Language_Arms_Visitor {
+
 	fn visit_pat(&mut self, Node:&'ast syn::Pat) {
 		match Node {
 			syn::Pat::Lit(Literal) => {
@@ -1526,6 +1597,7 @@ impl<'ast> syn::visit::Visit<'ast> for Language_Arms_Visitor {
 /// Extract the `"language:*"` match-arm values of `Route.rs` in
 /// first-appearance order.
 pub fn Extract_Language_Arms(Source:&str) -> Result<Vec<String>, String> {
+
 	let File = syn::parse_file(Source)
 		.map_err(|Error| format!("Route.rs: {Error}"))?;
 
@@ -1542,13 +1614,16 @@ pub fn Extract_Language_Arms(Source:&str) -> Result<Vec<String>, String> {
 // ---------------------------------------------------------------------------
 
 fn Is_Ident(Expr:&Expression<'_>, Name:&str) -> bool {
+
 	matches!(Expr, Expression::Identifier(Ident) if Ident.name.as_str() == Name)
 }
 
 fn Is_Member(Expr:&Expression<'_>, Object:&str, Property:&str) -> bool {
+
 	match Expr {
 		Expression::StaticMemberExpression(Member) => {
 			Is_Ident(&Member.object, Object)
+
 				&& Member.property.name.as_str() == Property
 		},
 
@@ -1557,9 +1632,11 @@ fn Is_Member(Expr:&Expression<'_>, Object:&str, Property:&str) -> bool {
 }
 
 fn Is_JSON_Stringify(Expr:&Expression<'_>, Name:&str) -> bool {
+
 	match Expr {
 		Expression::CallExpression(Call) => {
 			Is_Member(&Call.callee, "JSON", "stringify")
+
 				&& matches!(Call.arguments.first(), Some(Argument::Identifier(Ident)) if Ident.name.as_str() == Name)
 		},
 
@@ -1568,6 +1645,7 @@ fn Is_JSON_Stringify(Expr:&Expression<'_>, Name:&str) -> bool {
 }
 
 fn Is_Process_Env(Expr:&Expression<'_>) -> bool {
+
 	match Expr {
 		Expression::StaticMemberExpression(Member) => {
 			Member.property.name.as_str() == "env"
@@ -1583,6 +1661,7 @@ fn Is_Process_Env(Expr:&Expression<'_>) -> bool {
 }
 
 fn Argument_Is_Process_Env(Arg:&Argument<'_>) -> bool {
+
 	match Arg {
 		Argument::StaticMemberExpression(Member) => {
 			Member.property.name.as_str() == "env"
@@ -1598,6 +1677,7 @@ fn Argument_Is_Process_Env(Arg:&Argument<'_>) -> bool {
 }
 
 fn Ends_With_Process(Expr:&Expression<'_>) -> bool {
+
 	match Expr {
 		Expression::Identifier(Ident) => Ident.name.as_str() == "process",
 
@@ -1618,12 +1698,14 @@ fn Ends_With_Process(Expr:&Expression<'_>) -> bool {
 }
 
 struct Define_Table_Visitor {
+
 	Rows:Vec<Define_Row>,
 
 	Found:bool,
 }
 
 impl<'a> Visit<'a> for Define_Table_Visitor {
+
 	fn visit_variable_declarator(&mut self, It:&VariableDeclarator<'a>) {
 		if let BindingPattern::BindingIdentifier(Ident) = &It.id {
 			if Ident.name.as_str() == "DefineTable" {
@@ -1689,10 +1771,14 @@ impl<'a> Visit<'a> for Define_Table_Visitor {
 
 						if let (
 							Some(Define),
+
 							Some(Env),
+
 							Some(Default),
+
 							Some(Kind),
 						) = (Define, Env, Default, Kind)
+
 						{
 							self.Rows.push(Define_Row {
 								Define,
@@ -1712,11 +1798,14 @@ impl<'a> Visit<'a> for Define_Table_Visitor {
 
 /// Parse the `DefineTable` entries out of Wind's generated `Defines.ts`.
 pub fn Extract_Define_Table(Source:&str) -> Result<Vec<Define_Row>, String> {
+
 	let Allocator = Syntactic::TypeScript::Oxc::Allocator::default();
 
 	let Parsed = Syntactic::TypeScript::Parse::File::Fn(
 		&Allocator,
+
 		Source,
+
 		"Defines.ts",
 	);
 
@@ -1738,6 +1827,7 @@ pub fn Extract_Define_Table(Source:&str) -> Result<Vec<Define_Row>, String> {
 }
 
 struct Env_Visitor {
+
 	Bases:Vec<usize>,
 
 	Dots:Vec<(usize, String)>,
@@ -1746,6 +1836,7 @@ struct Env_Visitor {
 }
 
 impl<'a> Visit<'a> for Env_Visitor {
+
 	fn visit_static_member_expression(
 		&mut self,
 
@@ -1753,6 +1844,7 @@ impl<'a> Visit<'a> for Env_Visitor {
 	) {
 		if It.property.name.as_str() == "env"
 			&& matches!(&It.object, Expression::ImportMeta(_))
+
 		{
 			self.Bases.push(It.span.start as usize);
 		}
@@ -1786,6 +1878,7 @@ impl<'a> Visit<'a> for Env_Visitor {
 }
 
 fn Env_Base_Start(Expr:&Expression<'_>) -> Option<usize> {
+
 	match Expr {
 		Expression::ParenthesizedExpression(Paren) => {
 			Env_Base_Start(&Paren.expression)
@@ -1794,6 +1887,7 @@ fn Env_Base_Start(Expr:&Expression<'_>) -> Option<usize> {
 		Expression::StaticMemberExpression(Member) => {
 			if Member.property.name.as_str() == "env"
 				&& matches!(&Member.object, Expression::ImportMeta(_))
+
 			{
 				Some(Member.span.start as usize)
 			} else {
@@ -1811,6 +1905,7 @@ pub fn Extract_Import_Meta_Env(
 
 	File_Path:&str,
 ) -> Result<Vec<Env_Access>, String> {
+
 	let Allocator = Syntactic::TypeScript::Oxc::Allocator::default();
 
 	let Parsed =
@@ -1832,6 +1927,7 @@ pub fn Extract_Import_Meta_Env(
 	for Start in Visitor.Bases {
 		if let Some((_, Key)) =
 			Visitor.Dots.iter().find(|(Each, _)| *Each == Start)
+
 		{
 			Accesses.push(Env_Access {
 				Kind:Env_Kind::Dot,
@@ -1844,6 +1940,7 @@ pub fn Extract_Import_Meta_Env(
 
 		if let Some((_, Key)) =
 			Visitor.Brackets.iter().find(|(Each, _)| *Each == Start)
+
 		{
 			match Key {
 				Some(Key) => {
@@ -1879,10 +1976,12 @@ pub fn Extract_Import_Meta_Env(
 }
 
 struct Process_Env_Visitor {
+
 	Offsets:Vec<usize>,
 }
 
 impl<'a> Visit<'a> for Process_Env_Visitor {
+
 	fn visit_static_member_expression(
 		&mut self,
 
@@ -1902,6 +2001,7 @@ pub fn Extract_Process_Env(
 
 	File_Path:&str,
 ) -> Result<Vec<usize>, String> {
+
 	let Allocator = Syntactic::TypeScript::Oxc::Allocator::default();
 
 	let Parsed =
@@ -1921,10 +2021,12 @@ pub fn Extract_Process_Env(
 }
 
 struct Land_Tiers_Visitor {
+
 	Offsets:Vec<usize>,
 }
 
 impl<'a> Visit<'a> for Land_Tiers_Visitor {
+
 	fn visit_static_member_expression(
 		&mut self,
 
@@ -1944,6 +2046,7 @@ pub fn Extract_Land_Tiers_Reads(
 
 	File_Path:&str,
 ) -> Result<Vec<usize>, String> {
+
 	let Allocator = Syntactic::TypeScript::Oxc::Allocator::default();
 
 	let Parsed =
@@ -1963,10 +2066,12 @@ pub fn Extract_Land_Tiers_Reads(
 }
 
 struct Runtime_Ts_Visitor {
+
 	Hits:Vec<Runtime_Ts_Hit>,
 }
 
 impl<'a> Visit<'a> for Runtime_Ts_Visitor {
+
 	fn visit_import_declaration(&mut self, It:&ImportDeclaration<'a>) {
 		let Source = It.source.value.as_str().unwrap_or("");
 
@@ -2033,16 +2138,19 @@ impl<'a> Visit<'a> for Runtime_Ts_Visitor {
 				match (&Member.object, Member.property.name.as_str()) {
 					(
 						Expression::Identifier(Object),
+
 						"transpile" | "transpileModule",
 					) if Object.name.as_str() == "ts" => Some("ts.transpile"),
 
 					(Expression::Identifier(Object), "createSourceFile")
+
 						if Object.name.as_str() == "ts" =>
 					{
 						Some("ts.createSourceFile")
 					},
 
 					(Expression::Identifier(Object), "createProgram")
+
 						if Object.name.as_str() == "ts" =>
 					{
 						Some("ts.createProgram")
@@ -2050,6 +2158,7 @@ impl<'a> Visit<'a> for Runtime_Ts_Visitor {
 
 					(
 						Expression::Identifier(Object),
+
 						"transform" | "transformSync",
 					) if Object.name.as_str() == "esbuild" => Some("esbuild.transform"),
 
@@ -2077,6 +2186,7 @@ pub fn Extract_Runtime_Ts_Hits(
 
 	File_Path:&str,
 ) -> Result<Vec<Runtime_Ts_Hit>, String> {
+
 	let Allocator = Syntactic::TypeScript::Oxc::Allocator::default();
 
 	let Parsed =
@@ -2096,10 +2206,12 @@ pub fn Extract_Runtime_Ts_Hits(
 }
 
 struct Tier_Unions_Visitor {
+
 	Unions:BTreeMap<String, BTreeSet<String>>,
 }
 
 impl<'a> Visit<'a> for Tier_Unions_Visitor {
+
 	fn visit_ts_type_alias_declaration(
 		&mut self,
 
@@ -2110,6 +2222,7 @@ impl<'a> Visit<'a> for Tier_Unions_Visitor {
 		if let Some(Middle) = Name
 			.strip_prefix("Tier")
 			.and_then(|Rest| Rest.strip_suffix("Value"))
+
 		{
 			if !Middle.is_empty() {
 				let mut Values:BTreeSet<String> = BTreeSet::new();
@@ -2146,6 +2259,7 @@ impl<'a> Visit<'a> for Tier_Unions_Visitor {
 pub fn Extract_Tier_Unions(
 	Source:&str,
 ) -> Result<BTreeMap<String, BTreeSet<String>>, String> {
+
 	let Allocator = Syntactic::TypeScript::Oxc::Allocator::default();
 
 	let Parsed =
@@ -2165,10 +2279,12 @@ pub fn Extract_Tier_Unions(
 }
 
 struct Tier_Defaults_Visitor {
+
 	Defaults:BTreeMap<String, Tier_Pick>,
 }
 
 impl<'a> Visit<'a> for Tier_Defaults_Visitor {
+
 	fn visit_object_property(&mut self, It:&ObjectProperty<'a>) {
 		if let Expression::CallExpression(Call) = &It.value {
 			if let Expression::Identifier(Callee) = &Call.callee {
@@ -2228,13 +2344,18 @@ impl<'a> Visit<'a> for Tier_Defaults_Visitor {
 
 					if let (
 						Some(Capability),
+
 						Some(Key),
+
 						Some(Default),
+
 						Some(Type_Name),
 					) = (Capability, Key, Default, Type_Name)
+
 					{
 						self.Defaults.insert(
 							Capability,
+
 							Tier_Pick { Default, Key, Type_Name },
 						);
 					}
@@ -2250,6 +2371,7 @@ impl<'a> Visit<'a> for Tier_Defaults_Visitor {
 pub fn Extract_Tier_Defaults(
 	Source:&str,
 ) -> Result<BTreeMap<String, Tier_Pick>, String> {
+
 	let Allocator = Syntactic::TypeScript::Oxc::Allocator::default();
 
 	let Parsed =
@@ -2269,10 +2391,12 @@ pub fn Extract_Tier_Defaults(
 }
 
 struct Channel_Route_Visitor {
+
 	Routes:BTreeMap<String, String>,
 }
 
 impl<'a> Visit<'a> for Channel_Route_Visitor {
+
 	fn visit_variable_declarator(&mut self, It:&VariableDeclarator<'a>) {
 		if let BindingPattern::BindingIdentifier(Ident) = &It.id {
 			if Ident.name.as_str().starts_with("ChannelRouteTier") {
@@ -2320,11 +2444,14 @@ impl<'a> Visit<'a> for Channel_Route_Visitor {
 pub fn Extract_Channel_Route_Tier(
 	Source:&str,
 ) -> Result<BTreeMap<String, String>, String> {
+
 	let Allocator = Syntactic::TypeScript::Oxc::Allocator::default();
 
 	let Parsed = Syntactic::TypeScript::Parse::File::Fn(
 		&Allocator,
+
 		Source,
+
 		"ChannelRouteMap.ts",
 	);
 
@@ -2342,13 +2469,16 @@ pub fn Extract_Channel_Route_Tier(
 }
 
 struct Resolve_Visitor {
+
 	Flags:Resolve_Flags,
 }
 
 fn Is_Out_Row_Define(Expr:&Expression<'_>) -> bool {
+
 	match Expr {
 		Expression::StaticMemberExpression(Member) => {
 			Is_Ident(&Member.object, "Row")
+
 				&& Member.property.name.as_str() == "Define"
 		},
 
@@ -2357,9 +2487,11 @@ fn Is_Out_Row_Define(Expr:&Expression<'_>) -> bool {
 }
 
 fn Is_Row_Member(Expr:&Expression<'_>, Property:&str) -> bool {
+
 	match Expr {
 		Expression::StaticMemberExpression(Member) => {
 			Is_Ident(&Member.object, "Row")
+
 				&& Member.property.name.as_str() == Property
 		},
 
@@ -2368,6 +2500,7 @@ fn Is_Row_Member(Expr:&Expression<'_>, Property:&str) -> bool {
 }
 
 impl<'a> Visit<'a> for Resolve_Visitor {
+
 	fn visit_computed_member_expression(
 		&mut self,
 
@@ -2411,12 +2544,15 @@ impl<'a> Visit<'a> for Resolve_Visitor {
 	) {
 		if let AssignmentTarget::ComputedMemberExpression(Left) = &It.left {
 			if Is_Ident(&Left.object, "Out")
+
 				&& Is_Out_Row_Define(&Left.expression)
+
 			{
 				match &It.right {
 					Expression::CallExpression(Call) => {
 						if Is_Ident(&Call.callee, "String") {
 							if matches!(Call.arguments.first(), Some(Argument::Identifier(Ident)) if Ident.name.as_str() == "Dev")
+
 							{
 								self.Flags.Dev_Bare = true;
 							}
@@ -2425,6 +2561,7 @@ impl<'a> Visit<'a> for Resolve_Visitor {
 						if Is_Member(&Call.callee, "JSON", "stringify") {
 							match Call.arguments.first() {
 								Some(Argument::Identifier(Ident))
+
 									if Ident.name.as_str() == "Increment" =>
 								{
 									self.Flags.Increment_JSON = true;
@@ -2434,8 +2571,10 @@ impl<'a> Visit<'a> for Resolve_Visitor {
 									if Logical.operator
 										== LogicalOperator::Coalesce
 										&& matches!(&Logical.left, Expression::ComputedMemberExpression(Env) if Is_Ident(&Env.object, "Env") && Is_Row_Member(&Env.expression, "Env"))
+
 										&& Is_Row_Member(
 											&Logical.right,
+
 											"Default",
 										) {
 										self.Flags.Env_JSON = true;
@@ -2458,11 +2597,14 @@ impl<'a> Visit<'a> for Resolve_Visitor {
 
 /// Read the `ResolveDefines` invariants from `Defines.ts` AST nodes.
 pub fn Extract_Resolve_Flags(Source:&str) -> Result<Resolve_Flags, String> {
+
 	let Allocator = Syntactic::TypeScript::Oxc::Allocator::default();
 
 	let Parsed = Syntactic::TypeScript::Parse::File::Fn(
 		&Allocator,
+
 		Source,
+
 		"Defines.ts",
 	);
 
@@ -2480,10 +2622,12 @@ pub fn Extract_Resolve_Flags(Source:&str) -> Result<Resolve_Flags, String> {
 }
 
 struct Define_Block_Visitor {
+
 	Flags:Sky_Define_Flags,
 }
 
 impl<'a> Visit<'a> for Define_Block_Visitor {
+
 	fn visit_object_property(&mut self, It:&ObjectProperty<'a>) {
 		let Key = match &It.key {
 			PropertyKey::StaticIdentifier(Key) => Some(Key.name.as_str()),
@@ -2495,12 +2639,14 @@ impl<'a> Visit<'a> for Define_Block_Visitor {
 
 		match Key {
 			Some("__LAND_ROUTE__")
+
 				if Is_JSON_Stringify(&It.value, "BakedRoute") =>
 			{
 				self.Flags.Land_Route = true;
 			},
 
 			Some("__LandTier_Shim__")
+
 				if Is_JSON_Stringify(&It.value, "BakedTierShim") =>
 			{
 				self.Flags.Land_Tier_Shim = true;
@@ -2517,9 +2663,11 @@ impl<'a> Visit<'a> for Define_Block_Visitor {
 			if Is_Ident(&Call.callee, "ResolveDefines") {
 				if let Some(Argument::StaticMemberExpression(Member)) =
 					Call.arguments.first()
+
 				{
 					if Member.property.name.as_str() == "env"
 						&& Is_Ident(&Member.object, "process")
+
 					{
 						self.Flags.Spreads_Resolve = true;
 					}
@@ -2534,8 +2682,10 @@ impl<'a> Visit<'a> for Define_Block_Visitor {
 		if Is_Member(&It.callee, "Object", "entries") {
 			if let Some(Argument::StaticMemberExpression(Member)) =
 				It.arguments.first()
+
 			{
 				if Is_Ident(&Member.object, "BakedRoute")
+
 					&& Member.property.name.as_str() == "Tiers"
 				{
 					self.Flags.Tier_Entries = true;
@@ -2552,6 +2702,7 @@ impl<'a> Visit<'a> for Define_Block_Visitor {
 
 		if Raw == "import.meta.env.Tier" {
 			if let Some(Expression::Identifier(Ident)) = It.expressions.first()
+
 			{
 				if Ident.name.as_str() == "Capability" {
 					self.Flags.Tier_Template = true;
@@ -2564,10 +2715,12 @@ impl<'a> Visit<'a> for Define_Block_Visitor {
 }
 
 struct Define_Block_Finder {
+
 	Flags:Option<Sky_Define_Flags>,
 }
 
 impl<'a> Visit<'a> for Define_Block_Finder {
+
 	fn visit_object_property(&mut self, It:&ObjectProperty<'a>) {
 		let Is_Define = matches!(&It.key, PropertyKey::StaticIdentifier(Key) if Key.name.as_str() == "define");
 
@@ -2594,11 +2747,14 @@ impl<'a> Visit<'a> for Define_Block_Finder {
 pub fn Extract_Sky_Define_Flags(
 	Source:&str,
 ) -> Result<Option<Sky_Define_Flags>, String> {
+
 	let Allocator = Syntactic::TypeScript::Oxc::Allocator::default();
 
 	let Parsed = Syntactic::TypeScript::Parse::File::Fn(
 		&Allocator,
+
 		Source,
+
 		"astro.config.ts",
 	);
 
@@ -2616,10 +2772,12 @@ pub fn Extract_Sky_Define_Flags(
 }
 
 struct Shim_Fallback_Visitor {
+
 	Found:bool,
 }
 
 impl<'a> Visit<'a> for Shim_Fallback_Visitor {
+
 	fn visit_logical_expression(
 		&mut self,
 
@@ -2630,6 +2788,7 @@ impl<'a> Visit<'a> for Shim_Fallback_Visitor {
 				Expression::ComputedMemberExpression(Computed) => {
 					(Is_Ident(&Computed.object, "BakedRoute")
 						|| Is_Member(&Computed.object, "BakedRoute", "Tiers"))
+
 						&& matches!(&Computed.expression, Expression::StringLiteral(Key) if Key.value.as_str() == Some("Shim"))
 				},
 
@@ -2640,6 +2799,7 @@ impl<'a> Visit<'a> for Shim_Fallback_Visitor {
 				|| match &It.left {
 					Expression::ComputedMemberExpression(Computed) => {
 						Is_Member(&Computed.object, "BakedRoute", "Tiers")
+
 							&& matches!(&Computed.expression, Expression::StringLiteral(Key) if Key.value.as_str() == Some("Shim"))
 					},
 
@@ -2658,20 +2818,24 @@ impl<'a> Visit<'a> for Shim_Fallback_Visitor {
 }
 
 struct Baked_Visitor {
+
 	Flags:Sky_Baked_Flags,
 }
 
 impl<'a> Visit<'a> for Baked_Visitor {
+
 	fn visit_variable_declarator(&mut self, It:&VariableDeclarator<'a>) {
 		if let BindingPattern::BindingIdentifier(Ident) = &It.id {
 			match Ident.name.as_str() {
 				"BakedRoute" => {
 					if let Some(Expression::CallExpression(Call)) = &It.init {
 						if Is_Ident(&Call.callee, "ResolveRoute")
+
 							&& Call
 								.arguments
 								.first()
 								.is_some_and(Argument_Is_Process_Env)
+
 						{
 							self.Flags.Baked_Route = true;
 						}
@@ -2700,11 +2864,14 @@ impl<'a> Visit<'a> for Baked_Visitor {
 
 /// Read the `BakedRoute` / `BakedTierShim` invariants from `astro.config.ts`.
 pub fn Extract_Sky_Baked_Flags(Source:&str) -> Result<Sky_Baked_Flags, String> {
+
 	let Allocator = Syntactic::TypeScript::Oxc::Allocator::default();
 
 	let Parsed = Syntactic::TypeScript::Parse::File::Fn(
 		&Allocator,
+
 		Source,
+
 		"astro.config.ts",
 	);
 
@@ -2728,6 +2895,7 @@ pub fn Extract_Sky_Baked_Flags(Source:&str) -> Result<Sky_Baked_Flags, String> {
 /// One runtime Rust call/path hit with its 1-based line.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Runtime_Rust_Hit {
+
 	/// Pattern id, spelled like the JavaScript validator's ids.
 	pub ID:String,
 
@@ -2736,6 +2904,7 @@ pub struct Runtime_Rust_Hit {
 }
 
 struct Runtime_Rust_Visitor {
+
 	Hits:Vec<Runtime_Rust_Hit>,
 
 	/// Names bound by this file's own items or non-parser imports. A parser
@@ -2751,11 +2920,13 @@ struct Runtime_Rust_Visitor {
 }
 
 fn Is_Parser_Crate_Name(Name:&str) -> bool {
+
 	Name == "Syntactic"
 		|| Name == "Style"
 		|| Name == "Eliminate"
 		|| Name == "Typecheck"
 		|| Name.starts_with("oxc_")
+
 		|| Name.starts_with("tsrs_")
 }
 
@@ -2766,6 +2937,7 @@ fn Collect_Use_Bindings(
 
 	Out:&mut std::collections::BTreeSet<String>,
 ) {
+
 	match Tree {
 		syn::UseTree::Path(Path) => {
 			let Name = Path.ident.to_string();
@@ -2806,12 +2978,14 @@ fn Collect_Use_Bindings(
 }
 
 struct Local_Binding_Visitor {
+
 	Names:std::collections::BTreeSet<String>,
 
 	Values:std::collections::BTreeSet<String>,
 }
 
 impl<'ast> syn::visit::Visit<'ast> for Local_Binding_Visitor {
+
 	fn visit_item_struct(&mut self, Node:&'ast syn::ItemStruct) {
 		self.Names.insert(Node.ident.to_string());
 
@@ -2880,6 +3054,7 @@ impl<'ast> syn::visit::Visit<'ast> for Local_Binding_Visitor {
 }
 
 impl<'ast> syn::visit::Visit<'ast> for Runtime_Rust_Visitor {
+
 	fn visit_expr_call(&mut self, Node:&'ast syn::ExprCall) {
 		if let syn::Expr::Path(Path) = &*Node.func {
 			let Segments:Vec<String> = Path
@@ -2978,6 +3153,7 @@ impl<'ast> syn::visit::Visit<'ast> for Runtime_Rust_Visitor {
 pub fn Extract_Runtime_Rust_Hits(
 	Source:&str,
 ) -> Result<Vec<Runtime_Rust_Hit>, String> {
+
 	let File = syn::parse_file(Source)
 		.map_err(|Error| format!("runtime source: {Error}"))?;
 
@@ -3022,10 +3198,12 @@ pub fn Extract_Runtime_Rust_Hits(
 }
 
 struct Tauri_Plugin_Visitor {
+
 	Plugins:BTreeSet<String>,
 }
 
 impl<'ast> syn::visit::Visit<'ast> for Tauri_Plugin_Visitor {
+
 	fn visit_path(&mut self, Node:&'ast syn::Path) {
 		if let Some(First) = Node.segments.first() {
 			let Name = First.ident.to_string();
@@ -3042,6 +3220,7 @@ impl<'ast> syn::visit::Visit<'ast> for Tauri_Plugin_Visitor {
 
 /// Collect `tauri_plugin_*` crate references from a Rust source file.
 pub fn Extract_Tauri_Plugins(Source:&str) -> Result<BTreeSet<String>, String> {
+
 	let File = syn::parse_file(Source)
 		.map_err(|Error| format!("tauri plugin source: {Error}"))?;
 
@@ -3057,6 +3236,7 @@ fn Collect_Table_Macro_Names(
 
 	Out:&mut Vec<String>,
 ) {
+
 	let List:Vec<proc_macro2::TokenTree> = Tokens.into_iter().collect();
 
 	let mut Index = 0usize;
@@ -3064,16 +3244,20 @@ fn Collect_Table_Macro_Names(
 	while Index < List.len() {
 		match &List[Index] {
 			proc_macro2::TokenTree::Ident(Ident)
+
 				if Ident.to_string() == "Table" =>
 			{
 				if let Some(proc_macro2::TokenTree::Punct(Punct)) =
 					List.get(Index + 1)
+
 				{
 					if Punct.as_char() == '!' {
 						if let Some(proc_macro2::TokenTree::Group(Group)) =
 							List.get(Index + 2)
+
 						{
 							if Group.delimiter()
+
 								== proc_macro2::Delimiter::Parenthesis
 							{
 								let Inner:Vec<proc_macro2::TokenTree> =
@@ -3082,11 +3266,14 @@ fn Collect_Table_Macro_Names(
 								if let Some(proc_macro2::TokenTree::Literal(
 									Literal,
 								)) = Inner.first()
+
 								{
 									let Text = Literal.to_string();
 
 									if Text.starts_with('"')
+
 										&& Text.ends_with('"')
+
 										&& Text.len() >= 2
 									{
 										Out.push(
@@ -3118,6 +3305,7 @@ fn Collect_Table_Macro_Names(
 /// Derive the fact-table file names emitted by Rest's `FactTable/Tree.rs` by
 /// reading its `Table!("<name>", …)` macro invocations as tokens.
 pub fn Extract_Fact_Table_Names(Source:&str) -> Result<Vec<String>, String> {
+
 	let File = syn::parse_file(Source)
 		.map_err(|Error| format!("FactTable/Tree.rs: {Error}"))?;
 
@@ -3127,6 +3315,7 @@ pub fn Extract_Fact_Table_Names(Source:&str) -> Result<Vec<String>, String> {
 	// walk the whole token tree so nested macro calls are found too.
 	Collect_Table_Macro_Names(
 		quote::ToTokens::to_token_stream(&File),
+
 		&mut Out,
 	);
 
@@ -3142,6 +3331,7 @@ pub fn Extract_Fact_Table_Names(Source:&str) -> Result<Vec<String>, String> {
 // ---------------------------------------------------------------------------
 
 fn Is_Number_Literal(Value:&str) -> bool {
+
 	let Bytes = Value.as_bytes();
 
 	let mut Index = 0usize;
@@ -3179,6 +3369,7 @@ fn Is_Number_Literal(Value:&str) -> bool {
 
 /// Whether a knowledge-DCE define value is a JSON or JavaScript literal.
 pub fn Is_Js_Literal(Value:&serde_json::Value) -> bool {
+
 	let serde_json::Value::String(Text) = Value else {
 		return false;
 	};
@@ -3188,5 +3379,6 @@ pub fn Is_Js_Literal(Value:&serde_json::Value) -> bool {
 	}
 
 	matches!(Text.as_str(), "true" | "false" | "null" | "undefined")
+
 		|| Is_Number_Literal(Text)
 }

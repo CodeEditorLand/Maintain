@@ -13,6 +13,7 @@
 ///
 /// `Vec<Position>` needs `Position` carried exactly as a bare `Position` does.
 pub(crate) fn Fn(Written:&str) -> String {
+
 	let mut Each = Written.trim();
 
 	loop {

@@ -68,6 +68,7 @@ pub mod Split {
 /// Returns an error when the repository scope cannot be resolved or when a
 /// config value cannot be written.
 pub fn Fn(Root:&Path, Whole:bool, DryRun:bool) -> Type<()> {
+
 	let Tree = crate::Repository::Read::Locate::Scope::Fn(Root, Whole)?;
 
 	Report::Line(Word::Repository, &["identity", "cache"]);
@@ -81,8 +82,11 @@ pub fn Fn(Root:&Path, Whole:bool, DryRun:bool) -> Type<()> {
 	for Target in &Tree {
 		let Handle = M!(Take_Ok_Or(
 			crate::Repository::Read::Locate::Handle::Fn(Target),
+
 			Found,
+
 			_,
+
 			continue
 		));
 
@@ -91,7 +95,9 @@ pub fn Fn(Root:&Path, Whole:bool, DryRun:bool) -> Type<()> {
 
 			Report::Warn(
 				&Target.Path.display().to_string(),
+
 				Word::Repository,
+
 				&format!("config: {}", Cause),
 			);
 
@@ -116,7 +122,9 @@ pub fn Fn(Root:&Path, Whole:bool, DryRun:bool) -> Type<()> {
 
 				Report::Warn(
 					&Target.Path.display().to_string(),
+
 					Word::Repository,
+
 					&format!("{} is not a GitHub URL: {}", Remote, URL),
 				);
 
@@ -125,12 +133,15 @@ pub fn Fn(Root:&Path, Whole:bool, DryRun:bool) -> Type<()> {
 
 			[
 				(format!("{}.Owner", Prefix), Owner),
+
 				(format!("{}.Name", Prefix), Name),
 			]
 			.into_iter()
 			.try_for_each(|(Key, Value)| {
 				match Mut.get_string(&Key).ok().as_deref()
+
 					== Some(Value.as_str())
+
 				{
 					true => {
 						Clean += 1;
@@ -145,13 +156,19 @@ pub fn Fn(Root:&Path, Whole:bool, DryRun:bool) -> Type<()> {
 
 				Report::Detail(
 					Word::Write,
+
 					&[
 						&Target.Name,
+
 						&Key,
+
 						&Value,
+
 						crate::Runtime::Report::Phase::Fn(
 							DryRun,
+
 							"would cache",
+
 							"cached",
 						),
 					],
@@ -164,6 +181,7 @@ pub fn Fn(Root:&Path, Whole:bool, DryRun:bool) -> Type<()> {
 						Mut.set_str(&Key, &Value).map_err(|Cause| {
 							Enum::Git(format!(
 								"config {} {}: {}",
+
 								Key, Target.Name, Cause
 							))
 						})
@@ -175,12 +193,18 @@ pub fn Fn(Root:&Path, Whole:bool, DryRun:bool) -> Type<()> {
 
 	Report::Detail(
 		Word::Done,
+
 		&[
 			&Written.to_string(),
+
 			crate::Runtime::Report::Phase::Fn(DryRun, "to cache", "cached"),
+
 			&Clean.to_string(),
+
 			"already",
+
 			&Unknown.to_string(),
+
 			"unresolved",
 		],
 	);

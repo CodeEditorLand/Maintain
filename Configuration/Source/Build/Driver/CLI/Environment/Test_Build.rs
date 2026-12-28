@@ -68,15 +68,25 @@ const DEFAULT_HARNESS_REL:&str = "Sky/Source/Workbench/TestHarness";
 /// does not invalidate a build.
 pub(crate) const HARNESS_FILES:&[&str] = &[
 	"harness.html",
+
 	"runner.js",
+
 	"bridge.js",
+
 	"assert.js",
+
 	"vendor/mocha.js",
+
 	"vendor/mocha.css",
+
 	"vendor/sinon-esm.js",
+
 	"vendor/sinon-test-es.js",
+
 	"vendor/xterm.mjs",
+
 	"vendor/iconv-lite-umd.js",
+
 	"vendor/jschardet.min.js",
 ];
 
@@ -86,6 +96,7 @@ pub(crate) const PRODUCT_IDENTITY:&str = "product";
 /// The resolved test-build axis.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub(crate) enum Contract {
+
 	/// Upstream test staging is off.
 	Disabled,
 
@@ -96,6 +107,7 @@ pub(crate) enum Contract {
 /// The normalized enabled selection.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub(crate) struct Descriptor {
+
 	/// Normalized upstream test roots, in selection order.
 	pub(crate) Roots:Vec<String>,
 
@@ -104,6 +116,7 @@ pub(crate) struct Descriptor {
 }
 
 impl Contract {
+
 	/// Whether test staging is enabled.
 	pub(crate) fn Is_Enabled(&self) -> bool {
 		matches!(self, Contract::Enabled(_))
@@ -126,12 +139,15 @@ impl Contract {
 					"enabled\nroots={}\nharness={Harness}\nharness-digest={}\n\
 					 deps={}\n",
 					Test.Roots.join(","),
+
 					Harness_Digest(&Test.Harness),
+
 					Dependency_Digest()
 				);
 
 				format!(
 					"test-{}",
+
 					Hosted::Digest::Bytes::Fn(Canonical.as_bytes())
 				)
 			},
@@ -144,6 +160,7 @@ impl Contract {
 pub(crate) fn Effective(
 	Environment:&HashMap<String, String>,
 ) -> BTreeMap<String, String> {
+
 	let mut Out:BTreeMap<String, String> = std::env::vars().collect();
 
 	for (Key, Value) in Environment {
@@ -155,6 +172,7 @@ pub(crate) fn Effective(
 
 /// Read and normalize the test-build contract from an effective environment.
 pub(crate) fn Read(Env:&BTreeMap<String, String>) -> Result<Contract, String> {
+
 	let Mode = Env
 		.get("LandTestMode")
 		.map(|Value| Value.trim().to_ascii_lowercase())
@@ -220,6 +238,7 @@ pub(crate) fn Read(Env:&BTreeMap<String, String>) -> Result<Contract, String> {
 		.get("LandTestHarness")
 		.map(|Value| Value.trim())
 		.filter(|Value| !Value.is_empty())
+
 	{
 		Some(Value) => Normalize_Harness(Value),
 
@@ -238,6 +257,7 @@ pub(crate) fn Resolve(
 
 	Env:&BTreeMap<String, String>,
 ) -> Result<Contract, String> {
+
 	let Axis = Read(Env)?;
 
 	if Axis.Is_Enabled() && Production(Profile, Release, Env) {
@@ -255,6 +275,7 @@ pub(crate) fn Resolve(
 /// Publish the normalized test variables into the resolved build environment,
 /// preserving explicit profile/caller values as the values normalized.
 pub(crate) fn Apply(Axis:&Contract, Environment:&mut HashMap<String, String>) {
+
 	match Axis {
 		Contract::Disabled => {
 			Environment.insert(String::from("LandTestMode"), String::from("0"));
@@ -281,6 +302,7 @@ pub(crate) fn Publish(
 
 	Environment:&mut HashMap<String, String>,
 ) -> Result<Contract, String> {
+
 	let Axis = Resolve(Profile, Release, &Effective(Environment))?;
 
 	Apply(&Axis, Environment);
@@ -292,6 +314,7 @@ pub(crate) fn Publish(
 pub(crate) fn Identity(
 	Environment:&HashMap<String, String>,
 ) -> Result<String, String> {
+
 	Ok(Read(&Effective(Environment))?.Identity())
 }
 
@@ -304,9 +327,11 @@ fn Production(
 
 	Env:&BTreeMap<String, String>,
 ) -> bool {
+
 	Release
 		|| crate::Configuration::Profile::Kind::Is_Release(
 			Profile,
+
 			Env.get("NODE_ENV").map(String::as_str),
 		)
 }
@@ -314,6 +339,7 @@ fn Production(
 /// Refuses a root that is not a relative `vs/...` directory containing a test
 /// segment, mirroring Rest's `Test::Gate::Roots::Validate`.
 fn Validate_Root(Root:&str) -> Result<(), String> {
+
 	let Segments:Vec<&str> = Root.split('/').collect();
 
 	if !(Root.starts_with("vs/")
@@ -323,6 +349,7 @@ fn Validate_Root(Root:&str) -> Result<(), String> {
 			.iter()
 			.any(|Each| Each.is_empty() || *Each == "." || *Each == "..")
 		&& Segments.iter().any(|Each| *Each == "test" || *Each == "tests"))
+
 	{
 		return Err(format!(
 			"LandTestRoots: refused root `{Root}`: expected a relative `vs/...` \
@@ -335,11 +362,13 @@ fn Validate_Root(Root:&str) -> Result<(), String> {
 
 /// Normalize an explicit harness path for identity and publication.
 fn Normalize_Harness(Raw:&str) -> String {
+
 	let Normalized = Hosted::Path::Slash::Fn(Raw.trim());
 
 	let Trimmed = Normalized.trim_end_matches('/');
 
 	let Keep = Trimmed.is_empty()
+
 		|| (Trimmed.len() == 2 && Trimmed.as_bytes()[1] == b':');
 
 	match Keep {
@@ -352,6 +381,7 @@ fn Normalize_Harness(Raw:&str) -> String {
 /// The default harness directory Rest uses, made absolute from Maintain's
 /// compile-time manifest directory and canonicalized when it exists.
 fn Default_Harness_Path() -> String {
+
 	let Candidate = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
 		.join("..")
 		.join(DEFAULT_HARNESS_REL);
@@ -368,6 +398,7 @@ fn Default_Harness_Path() -> String {
 /// so editing a runner/bridge/vendor asset changes the test identity and
 /// invalidates the Rest tree marker, frontend and bundle caches.
 fn Harness_Digest(Harness:&str) -> String {
+
 	let Root = std::path::Path::new(Harness);
 
 	let mut Material:Vec<u8> = Vec::new();
@@ -402,6 +433,7 @@ fn Harness_Digest(Harness:&str) -> String {
 /// `@vscode/diff` or `jschardet` version) must invalidate a test-staged Rest
 /// tree even when no Rest or harness source changed.
 fn Dependency_Digest() -> String {
+
 	let At = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
 		.join("../../pnpm-lock.yaml");
 
@@ -456,6 +488,7 @@ mod Tests {
 		for Value in ["", "0", "off", "false", "no", "enabled"] {
 			assert_eq!(
 				Contract::Disabled,
+
 				Read(&Env(&[("LandTestMode", Value)])).unwrap()
 			);
 		}
@@ -467,6 +500,7 @@ mod Tests {
 
 		let Roots = Read(&Env(&[
 			("LandTestMode", "1"),
+
 			("LandTestRoots", "vs/base/test/common, vs/editor/test/common/"),
 		]))
 		.unwrap();
@@ -480,13 +514,16 @@ mod Tests {
 		assert_eq!(
 			vec![
 				"vs/base/test/common".to_string(),
+
 				"vs/editor/test/common".to_string()
 			],
+
 			Selected.Roots
 		);
 
 		let Harness = Read(&Env(&[
 			("LandTestMode", "1"),
+
 			("LandTestHarness", "Custom/Harness/"),
 		]))
 		.unwrap();
@@ -506,14 +543,18 @@ mod Tests {
 
 		let Blank = Read(&Env(&[
 			("LandTestMode", "1"),
+
 			("LandTestRoots", "   "),
+
 			("LandTestHarness", " "),
 		]))
 		.unwrap();
 
 		let Explicit = Read(&Env(&[
 			("LandTestMode", "1"),
+
 			("LandTestRoots", DEFAULT_ROOTS),
+
 			("LandTestHarness", Default_Harness.as_str()),
 		]))
 		.unwrap();
@@ -542,7 +583,9 @@ mod Tests {
 		assert!(
 			Resolve(
 				"debug",
+
 				false,
+
 				&Env(&[("LandTestMode", "1"), ("NODE_ENV", "production")])
 			)
 			.is_err()
@@ -562,6 +605,7 @@ mod Tests {
 
 		assert_eq!(
 			Some("0"),
+
 			Environment.get("LandTestMode").map(String::as_str)
 		);
 
@@ -576,11 +620,13 @@ mod Tests {
 
 		Environment.insert(
 			"LandTestRoots".to_string(),
+
 			" vs/base/test/common , vs/editor/test/common/ ".to_string(),
 		);
 
 		Environment.insert(
 			"LandTestHarness".to_string(),
+
 			"Custom\\Harness\\".to_string(),
 		);
 
@@ -588,16 +634,19 @@ mod Tests {
 
 		assert_eq!(
 			Some("1"),
+
 			Environment.get("LandTestMode").map(String::as_str)
 		);
 
 		assert_eq!(
 			Some("vs/base/test/common,vs/editor/test/common"),
+
 			Environment.get("LandTestRoots").map(String::as_str)
 		);
 
 		assert_eq!(
 			Some("Custom/Harness"),
+
 			Environment.get("LandTestHarness").map(String::as_str)
 		);
 
@@ -616,14 +665,19 @@ mod Tests {
 	fn Invalid_Roots_Are_Refused() {
 		for Root in [
 			"../test",
+
 			"/vs/test",
+
 			"vs/../test",
+
 			"vs/base/common",
+
 			"vs\\base\\test",
 		] {
 			assert!(
 				Read(&Env(&[("LandTestMode", "1"), ("LandTestRoots", Root)]))
 					.is_err(),
+
 				"{Root}"
 			);
 		}
@@ -657,7 +711,9 @@ mod Tests {
 
 		assert_ne!(
 			Default.Identity(),
+
 			Full.Identity(),
+
 			"the full-suite selector must not share the default batch identity"
 		);
 
@@ -667,6 +723,7 @@ mod Tests {
 
 		assert_eq!(
 			Some("all"),
+
 			Environment.get("LandTestRoots").map(String::as_str)
 		);
 	}
@@ -675,7 +732,9 @@ mod Tests {
 	fn Harness_Content_Changes_Alter_Identity() {
 		let Unique = format!(
 			"land-test-build-harness-{}-{}",
+
 			std::process::id(),
+
 			std::time::SystemTime::now()
 				.duration_since(std::time::UNIX_EPOCH)
 				.map(|Each| Each.as_nanos())
@@ -694,6 +753,7 @@ mod Tests {
 
 		let Axis = Read(&Env(&[
 			("LandTestMode", "1"),
+
 			("LandTestHarness", Harness.as_str()),
 		]))
 		.expect("enabled");

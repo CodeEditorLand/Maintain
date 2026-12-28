@@ -2,6 +2,7 @@
 
 #[test]
 fn Fn() {
+
 	let Patches = [("RouteFacts".to_string(), Value::Array(Vec::new()))];
 
 	let Error = Run("export interface RouteFacts { readonly Key: string; }\n\nexport const Other = 1;\n", &Patches)
@@ -9,6 +10,7 @@ fn Fn() {
 
 	assert!(
 		Error.contains("symbol collision"),
+
 		"the refusal names the collision: {Error}"
 	);
 }

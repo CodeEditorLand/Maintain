@@ -12,6 +12,7 @@
 
 /// The manifest `At` declares, when its name and its directory make it one.
 pub fn Fn(LandRoot:&Path, At:&Path) -> Option<Struct> {
+
 	let Rel = crate::Policy::Scope::Discover::Support::Path::Below::Fn(
 		At.strip_prefix(LandRoot).ok()?,
 	);
@@ -25,6 +26,7 @@ pub fn Fn(LandRoot:&Path, At:&Path) -> Option<Struct> {
 	// its requirements, which is the rule the policy's Python scope states.
 	match Ecosystem == Kind::Enum::Python
 		&& !Directory.join("requirements.txt").is_file()
+
 	{
 		true => return None,
 

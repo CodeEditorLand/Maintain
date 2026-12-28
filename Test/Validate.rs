@@ -144,11 +144,16 @@ fn RandomTrickyString(Random:&mut dyn FnMut() -> f64) -> String {
 
 #[test]
 fn strip_comments_blanks_comments_keeps_strings_length_and_newlines() {
+
 	let Source = [
 		"const URL = \"http://example.test/#not-a-comment\"; // real comment",
+
 		"/* block",
+
 		"   comment */ const Keep = 1;",
+
 		"<!-- html comment -->",
+
 		"const Template = `line // not comment`;",
 	]
 	.join("\n");
@@ -174,6 +179,7 @@ fn strip_comments_blanks_comments_keeps_strings_length_and_newlines() {
 
 #[test]
 fn property_strip_comments_preserves_length_and_newline_count() {
+
 	let mut Random = Mulberry32(0x51C0DE);
 
 	for _ in 0..300 {
@@ -184,9 +190,12 @@ fn property_strip_comments_preserves_length_and_newline_count() {
 				0 => {
 					Parts.push(format!(
 						"// {}",
+
 						RandomWord(
 							&mut Random,
+
 							8,
+
 							"abcdefghijklmnopqrstuvwxyz"
 						)
 					))
@@ -195,9 +204,12 @@ fn property_strip_comments_preserves_length_and_newline_count() {
 				1 => {
 					Parts.push(format!(
 						"/* {} */",
+
 						RandomWord(
 							&mut Random,
+
 							5,
+
 							"abcdefghijklmnopqrstuvwxyz"
 						)
 					))
@@ -206,14 +218,20 @@ fn property_strip_comments_preserves_length_and_newline_count() {
 				2 => {
 					Parts.push(format!(
 						"\"{}//{}\"",
+
 						RandomWord(
 							&mut Random,
+
 							5,
+
 							"abcdefghijklmnopqrstuvwxyz"
 						),
+
 						RandomWord(
 							&mut Random,
+
 							3,
+
 							"abcdefghijklmnopqrstuvwxyz"
 						)
 					))
@@ -226,7 +244,9 @@ fn property_strip_comments_preserves_length_and_newline_count() {
 				_ => {
 					Parts.push(RandomWord(
 						&mut Random,
+
 						6,
+
 						"abcdefghijklmnopqrstuvwxyz",
 					))
 				},
@@ -241,6 +261,7 @@ fn property_strip_comments_preserves_length_and_newline_count() {
 
 		assert_eq!(
 			Stripped.matches('\n').count(),
+
 			Source.matches('\n').count()
 		);
 	}
@@ -248,6 +269,7 @@ fn property_strip_comments_preserves_length_and_newline_count() {
 
 #[test]
 fn mask_strings_blanks_string_contents_but_keeps_identifiers_and_quotes() {
+
 	let Source =
 		"globalThis.__LandTiers; const Message = \"globalThis.__LandTiers\";";
 
@@ -266,6 +288,7 @@ fn mask_strings_blanks_string_contents_but_keeps_identifiers_and_quotes() {
 
 #[test]
 fn extract_generate_handler_reads_cfg_gated_and_unconditional_commands() {
+
 	let Source = [
 		"fn Build() {",
 
@@ -307,15 +330,21 @@ fn extract_generate_handler_reads_cfg_gated_and_unconditional_commands() {
 
 	assert_eq!(
 		Pairs,
+
 		vec![
 			(String::from("SwitchTrayIcon"), None),
+
 			(String::from("MountainIPCInvoke"), None),
+
 			(
 				String::from("DebugREPLResult"),
+
 				Some(String::from("feature:DebugREPL"))
 			),
+
 			(
 				String::from("dns_get_server_info"),
+
 				Some(String::from("feature:MistDNS"))
 			),
 		]
@@ -324,6 +353,7 @@ fn extract_generate_handler_reads_cfg_gated_and_unconditional_commands() {
 
 #[test]
 fn extract_generate_handler_returns_none_without_a_handler_block() {
+
 	let Handler =
 		Parse::Extract_Generate_Handler("fn Main() {}").expect("syn parses");
 
@@ -332,6 +362,7 @@ fn extract_generate_handler_returns_none_without_a_handler_block() {
 
 #[test]
 fn property_random_blank_lines_and_comments_do_not_change_the_handler_list() {
+
 	let mut Random = Mulberry32(0x4A11D);
 
 	for _ in 0..100 {
@@ -342,6 +373,7 @@ fn property_random_blank_lines_and_comments_do_not_change_the_handler_list() {
 
 		let mut Lines:Vec<String> = vec![
 			String::from("fn Build() {"),
+
 			String::from("tauri::generate_handler!["),
 		];
 
@@ -357,6 +389,7 @@ fn property_random_blank_lines_and_comments_do_not_change_the_handler_list() {
 			if Random() > 0.7 {
 				Lines.push(format!(
 					"// {}",
+
 					RandomWord(&mut Random, 6, "abcdefghijklmnopqrstuvwxyz")
 				));
 			}
@@ -381,6 +414,7 @@ fn property_random_blank_lines_and_comments_do_not_change_the_handler_list() {
 
 #[test]
 fn parse_alias_accepts_only_the_generated_command_shape() {
+
 	let Parsed = Parse::Parse_Alias(
 		"--config .config/land/generated/profiles/production.toml build -p Mountain --features RouteWindow,RouteIPC",
 	)
@@ -388,6 +422,7 @@ fn parse_alias_accepts_only_the_generated_command_shape() {
 
 	assert_eq!(
 		Parsed.Config,
+
 		".config/land/generated/profiles/production.toml"
 	);
 
@@ -397,6 +432,7 @@ fn parse_alias_accepts_only_the_generated_command_shape() {
 
 	assert_eq!(
 		Parsed.Features,
+
 		vec![String::from("RouteWindow"), String::from("RouteIPC")]
 	);
 
@@ -420,9 +456,13 @@ fn parse_alias_accepts_only_the_generated_command_shape() {
 
 	for Bad in [
 		"",
+
 		"--config x build -p Other --features A",
+
 		"--config x test -p Mountain --features A",
+
 		"build -p Mountain",
+
 		"--config x build -p Mountain --features A B",
 	] {
 		assert!(Parse::Parse_Alias(Bad).is_none(), "{Bad}");
@@ -431,6 +471,7 @@ fn parse_alias_accepts_only_the_generated_command_shape() {
 
 #[test]
 fn property_random_feature_lists_round_trip_through_the_alias_shape() {
+
 	let mut Random = Mulberry32(0xA11A5);
 
 	for _ in 0..100 {
@@ -440,6 +481,7 @@ fn property_random_feature_lists_round_trip_through_the_alias_shape() {
 			.map(|Index| {
 				format!(
 					"{}{Index}",
+
 					RandomWord(&mut Random, 5, "ABCDEFGHIJKLMNOPQRSTUVWXYZ")
 				)
 			})
@@ -453,11 +495,13 @@ fn property_random_feature_lists_round_trip_through_the_alias_shape() {
 
 		let Config = format!(
 			".config/land/generated/profiles/{}.toml",
+
 			RandomWord(&mut Random, 8, "abcdefghijklmnopqrstuvwxyz")
 		);
 
 		let Raw = format!(
 			"--config {Config} {Verb} -p Mountain --features {}",
+
 			Features.join(",")
 		);
 
@@ -473,6 +517,7 @@ fn property_random_feature_lists_round_trip_through_the_alias_shape() {
 
 #[test]
 fn split_csv_trims_and_drops_empty_items() {
+
 	assert_eq!(Parse::Split_Csv(" A, B ,,C "), vec!["A", "B", "C"]);
 
 	assert!(Parse::Split_Csv("").is_empty());
@@ -480,6 +525,7 @@ fn split_csv_trims_and_drops_empty_items() {
 
 #[test]
 fn generated_descriptors_parse_into_96_entries_with_expected_fields() {
+
 	let Entries = Parse::Extract_Descriptor_Entries(&Read(
 		".config/land/generated/Profile_Descriptors.rs",
 	))
@@ -511,6 +557,7 @@ fn generated_descriptors_parse_into_96_entries_with_expected_fields() {
 
 	assert_eq!(
 		Production.Route_Features,
+
 		vec!["RouteWindow", "RouteIPC", "RouteCocoon"]
 	);
 
@@ -542,6 +589,7 @@ fn generated_descriptors_parse_into_96_entries_with_expected_fields() {
 
 	assert_eq!(
 		Rest_Reactor.Features,
+
 		vec!["FeatureCore", "ReactorBackend", "RestReactorBuild", "DevLog",]
 	);
 
@@ -560,17 +608,22 @@ fn generated_descriptors_parse_into_96_entries_with_expected_fields() {
 
 	assert!(
 		!Electron.Features.iter().any(|Each| Each == "RestReactorBuild"),
+
 		"Electron profiles build the Tauri pipeline and never select the Rest-only gate"
 	);
 
 	for Entry in &Entries {
 		let Rest_Reactor = Entry.Reactor == Some(true)
+
 			&& matches!(Entry.Shell.as_deref(), Some("Browser" | "Node"));
 
 		assert_eq!(
 			Entry.Features.iter().any(|Each| Each == "RestReactorBuild"),
+
 			Rest_Reactor,
+
 			"{}: RestReactorBuild is selected exactly by Rest-kind Reactor profiles",
+
 			Entry.Name
 		);
 	}
@@ -578,6 +631,7 @@ fn generated_descriptors_parse_into_96_entries_with_expected_fields() {
 
 #[test]
 fn route_presets_parse_into_23_rows() {
+
 	let Presets = Parse::Extract_Preset_Rows(&Read(
 		"Element/Common/Configuration/Source/Domain/Route/Presets.rs",
 	))
@@ -612,6 +666,7 @@ fn route_presets_parse_into_23_rows() {
 
 #[test]
 fn icon_keys_parse_and_derive_icon_follows_of_environment_precedence() {
+
 	let Keys = Parse::Extract_Icon_Keys(&Read(
 		"Element/Maintain/Configuration/Source/Icon/Variant.rs",
 	))
@@ -621,19 +676,27 @@ fn icon_keys_parse_and_derive_icon_follows_of_environment_precedence() {
 
 	assert_eq!(
 		Observed,
+
 		vec![
 			"bundled",
+
 			"default",
+
 			"embedded",
+
 			"full",
+
 			"nodefirst",
+
 			"reactor",
+
 			"rustonly"
 		]
 	);
 
 	let Base = Parse::TOML(
 		"LandPreset = \"Sidecar\"\nPack = \"\"\nVariant = \"Mountain\"\n",
+
 		"base",
 	)
 	.expect("toml")
@@ -660,6 +723,7 @@ fn icon_keys_parse_and_derive_icon_follows_of_environment_precedence() {
 
 	assert_eq!(
 		Derive(&Mutate("CargoFeatures", "ReactorBackend,RouteWindow")),
+
 		"reactor"
 	);
 
@@ -682,6 +746,7 @@ fn icon_keys_parse_and_derive_icon_follows_of_environment_precedence() {
 
 #[test]
 fn icon_keys_visitor_descends_into_nested_method_calls() {
+
 	let Source = r#"fn From_Key(Key:&str) -> Option<u8> {
 	if Key.eq_ignore_ascii_case("Alpha") {
 		return Some(0);
@@ -697,12 +762,14 @@ fn icon_keys_visitor_descends_into_nested_method_calls() {
 
 	assert_eq!(
 		Keys.iter().cloned().collect::<Vec<String>>(),
+
 		vec!["alpha", "beta"]
 	);
 }
 
 #[test]
 fn runtime_rust_hits_extract_use_trees_calls_and_nested_paths() {
+
 	let Source = r#"use Rest::Transpile::Helper;
 use Syntactic::Parse;
 use std::collections::BTreeSet;
@@ -724,13 +791,20 @@ fn Sample() {
 
 	assert_eq!(
 		Observed,
+
 		vec![
 			(String::from("Rest::Transpile call"), 1),
+
 			(String::from("Syntactic/Style/Eliminate/oxc/tsrs call"), 2),
+
 			(String::from("Script::Bind call"), 6),
+
 			(String::from("Rest::Transpile call"), 7),
+
 			(String::from("Syntactic/Style/Eliminate/oxc/tsrs call"), 8),
+
 			(String::from("Script::Bind call"), 9),
+
 			(String::from("Syntactic/Style/Eliminate/oxc/tsrs call"), 10),
 		]
 	);
@@ -738,6 +812,7 @@ fn Sample() {
 
 #[test]
 fn runtime_rust_hits_ignore_value_bindings_named_like_parser_crates() {
+
 	let Source = r#"use Theme::StyleOf;
 
 struct LocalStyle { Foreground: u32 }
@@ -760,12 +835,14 @@ fn Sample(Scope: u8, Style: LocalStyle) {
 
 	assert_eq!(
 		Observed,
+
 		vec![(String::from("Syntactic/Style/Eliminate/oxc/tsrs call"), 11)]
 	);
 }
 
 #[test]
 fn tauri_plugins_extract_expression_and_type_paths() {
+
 	let Source = r#"fn Sample() {
 	let _ = tauri_plugin_fs::read();
 	let _: Option<tauri_plugin_shell::Shell> = None;
@@ -778,9 +855,12 @@ fn tauri_plugins_extract_expression_and_type_paths() {
 
 	assert_eq!(
 		Plugins.into_iter().collect::<Vec<String>>(),
+
 		vec![
 			String::from("tauri-plugin-dialog"),
+
 			String::from("tauri-plugin-fs"),
+
 			String::from("tauri-plugin-shell"),
 		]
 	);
@@ -788,6 +868,7 @@ fn tauri_plugins_extract_expression_and_type_paths() {
 
 #[test]
 fn extract_import_meta_env_classifies_dot_bracket_dynamic_and_bare_reads() {
+
 	let Source = "import.meta.env.DEV; import.meta.env.TierIPC; import.meta.env['X']; import.meta.env[Key]; import.meta.env;";
 
 	let Accesses = Parse::Extract_Import_Meta_Env(Source, "Sample.ts")
@@ -798,11 +879,16 @@ fn extract_import_meta_env_classifies_dot_bracket_dynamic_and_bare_reads() {
 
 	assert_eq!(
 		Observed,
+
 		vec![
 			(Parse::Env_Kind::Dot, Some(String::from("DEV"))),
+
 			(Parse::Env_Kind::Dot, Some(String::from("TierIPC"))),
+
 			(Parse::Env_Kind::Bracket, Some(String::from("X"))),
+
 			(Parse::Env_Kind::Dynamic, None),
+
 			(Parse::Env_Kind::Bare, None),
 		]
 	);
@@ -810,8 +896,10 @@ fn extract_import_meta_env_classifies_dot_bracket_dynamic_and_bare_reads() {
 
 #[test]
 fn extract_process_env_finds_process_env_reads() {
+
 	let Offsets = Parse::Extract_Process_Env(
 		"process.env.A; notprocess.env; process.env;",
+
 		"Sample.ts",
 	)
 	.expect("OXC parses");
@@ -821,10 +909,12 @@ fn extract_process_env_finds_process_env_reads() {
 
 #[test]
 fn shared_define_tables_agree_between_rust_source_and_generated_ts_mirror() {
+
 	let Rust_Entries = Parse::Extract_Rust_Define_Table(
 		&Read(
 			"Element/Common/Configuration/Source/Runtime/Build/Define/Table.rs",
 		),
+
 		"Table.rs",
 	)
 	.expect("syn parses Rust table");
@@ -859,6 +949,7 @@ fn shared_define_tables_agree_between_rust_source_and_generated_ts_mirror() {
 
 #[test]
 fn parses_tables_dotted_keys_inline_tables_and_arrays() {
+
 	let Parsed = Parse::TOML(
 		&[
 			"# comment",
@@ -915,43 +1006,55 @@ fn parses_tables_dotted_keys_inline_tables_and_arrays() {
 
 	assert_eq!(
 		Parsed.get("version").and_then(toml::Value::as_integer),
+
 		Some(1)
 	);
 
 	assert_eq!(
 		Parse::Get_Path(&Parsed, &["pair", "alpha", "cargo_profile"])
 			.and_then(toml::Value::as_str),
+
 		Some("dev")
 	);
 
 	assert_eq!(
 		Parse::Get_Path(&Parsed, &["alias", "land-alpha"])
 			.and_then(toml::Value::as_str),
+
 		Some("--config x build -p Mountain --features A,B")
 	);
 
 	assert_eq!(
 		Parse::Get_Path(
 			&Parsed,
+
 			&["dependencies", "Alpha", "default-features"]
 		)
 		.and_then(toml::Value::as_bool),
+
 		Some(false)
 	);
 
 	assert_eq!(
 		Parse::Get_Path(
 			&Parsed,
+
 			&[
 				"dependencies",
+
 				"target",
+
 				"cfg(windows)",
+
 				"dependencies",
+
 				"Beta",
+
 				"path"
 			]
 		)
 		.and_then(toml::Value::as_str),
+
 		Some("../Beta")
 	);
 
@@ -974,6 +1077,7 @@ fn parses_tables_dotted_keys_inline_tables_and_arrays() {
 
 #[test]
 fn duplicate_keys_and_malformed_documents_are_refused() {
+
 	let Duplicate =
 		Parse::TOML("[alias]\nland-a = \"x\"\nland-a = \"y\"\n", "dup.toml")
 			.expect_err("duplicate key refused");
@@ -987,10 +1091,15 @@ fn duplicate_keys_and_malformed_documents_are_refused() {
 
 	for Source in [
 		"[unterminated\n",
+
 		"key = \"unterminated\n",
+
 		"key without equals\n",
+
 		"key = [1, 2\n",
+
 		"key = \"value\" trailing\n",
+
 		"key = { a = 1\n",
 	] {
 		assert!(Parse::TOML(Source, "bad.toml").is_err(), "{Source}");
@@ -998,6 +1107,7 @@ fn duplicate_keys_and_malformed_documents_are_refused() {
 }
 
 fn Escape_Basic(Value:&str) -> String {
+
 	let Escaped = Value
 		.replace('\\', "\\\\")
 		.replace('"', "\\\"")
@@ -1010,6 +1120,7 @@ fn Escape_Basic(Value:&str) -> String {
 
 #[test]
 fn property_seeded_random_documents_round_trip_through_the_toml_parser() {
+
 	for Seed in [0x1u32, 0xC0FFEE, 0x5EED, 0xDEADBEEF, 0x12345678] {
 		let mut Random = Mulberry32(Seed);
 
@@ -1033,9 +1144,12 @@ fn property_seeded_random_documents_round_trip_through_the_toml_parser() {
 				for Key_Index in 0..Key_Count {
 					let Key = format!(
 						"{}_{Key_Index}",
+
 						RandomWord(
 							&mut Random,
+
 							3,
+
 							"abcdefghijklmnopqrstuvwxyz"
 						)
 					);
@@ -1046,6 +1160,7 @@ fn property_seeded_random_documents_round_trip_through_the_toml_parser() {
 
 							Lines.push(format!(
 								"{Key} = {}",
+
 								Escape_Basic(&Text)
 							));
 
@@ -1078,6 +1193,7 @@ fn property_seeded_random_documents_round_trip_through_the_toml_parser() {
 
 							Lines.push(format!(
 								"{Key} = [{}]",
+
 								Items
 									.iter()
 									.map(|Each| Escape_Basic(Each))
@@ -1104,6 +1220,7 @@ fn property_seeded_random_documents_round_trip_through_the_toml_parser() {
 
 							Lines.push(format!(
 								"{Key} = [{}]",
+
 								Items
 									.iter()
 									.map(i64::to_string)
@@ -1140,7 +1257,9 @@ fn property_seeded_random_documents_round_trip_through_the_toml_parser() {
 				for (Key, Value) in Rows {
 					assert_eq!(
 						Table.get(Key),
+
 						Some(Value),
+
 						"{Table_Name}.{Key}\n{Text}"
 					);
 				}
@@ -1151,7 +1270,9 @@ fn property_seeded_random_documents_round_trip_through_the_toml_parser() {
 
 #[test]
 fn property_comment_stripping_never_changes_strings_containing_hash_or_bracket()
+
 {
+
 	let mut Random = Mulberry32(0xABCDEF);
 
 	for _ in 0..200 {
@@ -1161,6 +1282,7 @@ fn property_comment_stripping_never_changes_strings_containing_hash_or_bracket()
 
 		let Text = format!(
 			"# leading comment\n[table]\n{Key} = {} # trailing\n",
+
 			Escape_Basic(&Value)
 		);
 
@@ -1171,6 +1293,7 @@ fn property_comment_stripping_never_changes_strings_containing_hash_or_bracket()
 				.get("table")
 				.and_then(|Each| Each.get(&Key))
 				.and_then(toml::Value::as_str),
+
 			Some(Value.as_str())
 		);
 	}
@@ -1178,6 +1301,7 @@ fn property_comment_stripping_never_changes_strings_containing_hash_or_bracket()
 
 #[test]
 fn repository_manifests_parse_with_the_expected_shapes() {
+
 	let Profiles =
 		Parse::TOML(&Read(".config/land/profiles.toml"), "profiles.toml")
 			.expect("profiles");
@@ -1192,12 +1316,14 @@ fn repository_manifests_parse_with_the_expected_shapes() {
 	assert!(Pairs.values().all(|Each| {
 		matches!(
 			Each.get("cargo_profile").and_then(toml::Value::as_str),
+
 			Some("dev" | "release")
 		)
 	}));
 
 	let Pairings = Parse::TOML(
 		&Read(".config/land/generated/pairings.toml"),
+
 		"pairings.toml",
 	)
 	.expect("pairings");
@@ -1211,11 +1337,13 @@ fn repository_manifests_parse_with_the_expected_shapes() {
 
 	assert_eq!(
 		Pairing_Rows.keys().filter(|Each| Each.ends_with("-reactor")).count(),
+
 		48
 	);
 
 	let Aliases = Parse::TOML(
 		&Read(".config/land/generated/aliases.toml"),
+
 		"aliases.toml",
 	)
 	.expect("aliases");
@@ -1225,11 +1353,13 @@ fn repository_manifests_parse_with_the_expected_shapes() {
 			.get("alias")
 			.and_then(toml::Value::as_table)
 			.map(|Each| Each.len()),
+
 		Some(192)
 	);
 
 	let Permissions = Parse::TOML(
 		&Read("Element/Mountain/permissions/default.toml"),
+
 		"permissions/default.toml",
 	)
 	.expect("permissions");
@@ -1252,6 +1382,7 @@ fn repository_manifests_parse_with_the_expected_shapes() {
 
 	let Mountain = Parse::TOML(
 		&Read("Element/Mountain/Cargo.toml"),
+
 		"Element/Mountain/Cargo.toml",
 	)
 	.expect("mountain manifest");
@@ -1277,9 +1408,11 @@ fn repository_manifests_parse_with_the_expected_shapes() {
 	assert_eq!(
 		Parse::Get_Path(
 			&Mountain,
+
 			&["dependencies", "tauri", "default-features"]
 		)
 		.and_then(toml::Value::as_bool),
+
 		Some(false)
 	);
 
@@ -1295,6 +1428,7 @@ fn repository_manifests_parse_with_the_expected_shapes() {
 
 #[test]
 fn diff_sets_reports_sorted_missing_and_extra() {
+
 	let Expected =
 		vec![String::from("b"), String::from("a"), String::from("c")];
 
@@ -1309,10 +1443,14 @@ fn diff_sets_reports_sorted_missing_and_extra() {
 
 #[test]
 fn sample_bounds_the_number_of_shown_items() {
+
 	let Items = vec![
 		String::from("a"),
+
 		String::from("b"),
+
 		String::from("c"),
+
 		String::from("d"),
 	];
 
@@ -1323,6 +1461,7 @@ fn sample_bounds_the_number_of_shown_items() {
 
 #[test]
 fn line_at_maps_offsets_to_one_based_lines() {
+
 	let Text = "one\ntwo\nthree";
 
 	assert_eq!(Repository::Line_At(Text, 0), 1);
@@ -1334,9 +1473,12 @@ fn line_at_maps_offsets_to_one_based_lines() {
 
 #[test]
 fn walk_applies_ignore_dirs_extensions_and_ignore_predicate() {
+
 	let Root = std::env::temp_dir().join(format!(
 		"land-validate-{}-{}",
+
 		std::process::id(),
+
 		std::time::SystemTime::now()
 			.duration_since(std::time::UNIX_EPOCH)
 			.map(|Each| Each.as_nanos())
@@ -1389,8 +1531,10 @@ fn walk_applies_ignore_dirs_extensions_and_ignore_predicate() {
 
 	assert_eq!(
 		Sorted,
+
 		vec![
 			String::from("Source/Keep.rs"),
+
 			String::from("Source/Nested/Also.rs")
 		]
 	);
@@ -1398,9 +1542,12 @@ fn walk_applies_ignore_dirs_extensions_and_ignore_predicate() {
 
 #[test]
 fn read_json_and_write_json_round_trip_and_report_parse_errors() {
+
 	let Root = std::env::temp_dir().join(format!(
 		"land-validate-json-{}-{}",
+
 		std::process::id(),
+
 		std::time::SystemTime::now()
 			.duration_since(std::time::UNIX_EPOCH)
 			.map(|Each| Each.as_nanos())
@@ -1424,6 +1571,7 @@ fn read_json_and_write_json_round_trip_and_report_parse_errors() {
 
 #[test]
 fn report_severities_summarise_and_strict_mode_only_affects_passing() {
+
 	let mut Report = Report::Report::New("demo");
 
 	Report.Pass("ok", "");
@@ -1459,10 +1607,13 @@ fn report_severities_summarise_and_strict_mode_only_affects_passing() {
 
 #[test]
 fn only_names_split_trim_and_drop_empty_entries() {
+
 	let Options = Options::Struct {
 		Only:Some(vec![
 			String::from(" profiles "),
+
 			String::from("golden"),
+
 			String::new(),
 		]),
 		..Options::Struct::default()
@@ -1470,6 +1621,7 @@ fn only_names_split_trim_and_drop_empty_entries() {
 
 	assert_eq!(
 		Options.Only_Names(),
+
 		Some(vec![String::from("profiles"), String::from("golden")])
 	);
 
@@ -1478,6 +1630,7 @@ fn only_names_split_trim_and_drop_empty_entries() {
 
 #[test]
 fn run_reports_unknown_validator_names_as_errors() {
+
 	let Options = Options::Struct {
 		Root:Some(Root()),
 
@@ -1506,27 +1659,46 @@ fn run_reports_unknown_validator_names_as_errors() {
 
 #[test]
 fn every_core_validator_reports_no_hard_error_on_the_current_tree() {
+
 	let Options = Default_Options();
 
 	for Name in [
 		"profiles",
+
 		"golden",
+
 		"defines",
+
 		"tauri-config",
+
 		"dto-contracts",
+
 		"runtime-ts",
+
 		"fact-keys",
+
 		"knowledge-dce",
+
 		"shared-framework",
+
 		"silent-failure",
+
 		"bundle-dce",
+
 		"derivations",
+
 		"boundary-tokens",
+
 		"object-ownership",
+
 		"readiness-literals",
+
 		"port-channel-literals",
+
 		"duplicate-identity",
+
 		"doc-links",
+
 		"session-scope",
 	] {
 		let Checker = Registry::Find(Name).expect("registered validator");
@@ -1554,10 +1726,14 @@ fn every_core_validator_reports_no_hard_error_on_the_current_tree() {
 
 #[test]
 fn fcd_scan_flags_authored_legacy_paths_and_ignores_generated_or_validator_owned_ones()
+
  {
+
 	let Fixture = std::env::temp_dir().join(format!(
 		"land-validate-fcd-{}-{}",
+
 		std::process::id(),
+
 		std::time::SystemTime::now()
 			.duration_since(std::time::UNIX_EPOCH)
 			.map(|Each| Each.as_nanos())
@@ -1582,11 +1758,13 @@ fn fcd_scan_flags_authored_legacy_paths_and_ignores_generated_or_validator_owned
 
 	Write(
 		"Element/Example/Source/Current.rs",
+
 		"const Root:&str = \".fiddee\";",
 	);
 
 	Write(
 		"Element/Example/Source/Unrelated.ts",
+
 		"const MIME = \".fcdt\"; const Hex = \"0x1.fcd9eep+38f\";",
 	);
 
@@ -1598,11 +1776,13 @@ fn fcd_scan_flags_authored_legacy_paths_and_ignores_generated_or_validator_owned
 
 	Write(
 		"Element/Maintain/Documentation/Rust/Validate.md",
+
 		"Guard mentions .fcd",
 	);
 
 	Write(
 		"Element/Maintain/Configuration/Source/Validate/Check/Shared_Framework.rs",
+
 		"const Forbidden = \".fcd\";",
 	);
 
@@ -1618,10 +1798,14 @@ fn fcd_scan_flags_authored_legacy_paths_and_ignores_generated_or_validator_owned
 
 	assert_eq!(
 		Found,
+
 		vec![
 			String::from("Documentation/GitHub/Guide.md:1"),
+
 			String::from("Element/Example/Source/Legacy.rs:1"),
+
 			String::from("Model/Changes.md:1"),
+
 			String::from("README.md:1"),
 		]
 	);
@@ -1629,6 +1813,7 @@ fn fcd_scan_flags_authored_legacy_paths_and_ignores_generated_or_validator_owned
 
 #[test]
 fn fcd_scan_reports_no_legacy_reference_in_the_authored_tree() {
+
 	let Found = Check::Shared_Framework::Fcd_Hits(&Root());
 
 	assert!(Found.is_empty(), ".fcd reintroduced:\n{}", Found.join("\n"));
@@ -1639,9 +1824,12 @@ fn fcd_scan_reports_no_legacy_reference_in_the_authored_tree() {
 // ---------------------------------------------------------------------------
 
 fn Scratch(Prefix:&str) -> std::path::PathBuf {
+
 	let Path = std::env::temp_dir().join(format!(
 		"land-validate-{Prefix}-{}-{}",
+
 		std::process::id(),
+
 		std::time::SystemTime::now()
 			.duration_since(std::time::UNIX_EPOCH)
 			.map(|Each| Each.as_nanos())
@@ -1654,6 +1842,7 @@ fn Scratch(Prefix:&str) -> std::path::PathBuf {
 }
 
 fn Write_Fixture(Root:&std::path::Path, Relative:&str, Content:&str) {
+
 	let Path = Root.join(Relative);
 
 	std::fs::create_dir_all(Path.parent().expect("parent")).expect("mkdir");
@@ -1663,6 +1852,7 @@ fn Write_Fixture(Root:&std::path::Path, Relative:&str, Content:&str) {
 
 #[test]
 fn acronym_naming_normalizes_boundary_words_and_preserves_canonical_ones() {
+
 	use Check::Acronym_Naming::{Find_Improper, Normalize};
 
 	assert_eq!(Find_Improper("ParseJson"), Some(("Json", "JSON")));
@@ -1693,20 +1883,35 @@ fn acronym_naming_normalizes_boundary_words_and_preserves_canonical_ones() {
 
 	for Canonical in [
 		"Identity",
+
 		"JSONResponse",
+
 		"UserID",
+
 		"IDs",
+
 		"URLs",
+
 		"DTOs",
+
 		"Rest",
+
 		"Tauri",
+
 		"Vine",
+
 		"Sky",
+
 		"Wind",
+
 		"OTelExporter",
+
 		"gRPCChannel",
+
 		"VSCodeAPI",
+
 		"WebSocketClient",
+
 		"OAuthToken",
 	] {
 		assert_eq!(Find_Improper(Canonical), None, "{Canonical}");
@@ -1717,6 +1922,7 @@ fn acronym_naming_normalizes_boundary_words_and_preserves_canonical_ones() {
 
 #[test]
 fn acronym_naming_scan_skips_comments_strings_and_environment_names() {
+
 	use Check::Acronym_Naming::{Counts, Scan_Text};
 
 	let Source = r##"
@@ -1741,13 +1947,21 @@ fn Identity() {}
 
 	for Skipped in [
 		"BadJson",
+
 		"BadGrpc",
+
 		"BadOtel",
+
 		"BadHttp",
+
 		"BadWebsocket",
+
 		"OTEL_EXPORTER_OTLP_ENDPOINT",
+
 		"GITHUB_TOKEN",
+
 		"GoodUserID",
+
 		"Identity",
 	] {
 		assert!(!Words.contains(&Skipped), "{Skipped} leaked into {Words:?}");
@@ -1757,7 +1971,9 @@ fn Identity() {}
 
 	Scan_Text(
 		"Element/Example/Source/App.ts",
+
 		"// BadJson\nconst Greeting = 'BadGrpc';\nconst Clean = \"BadOtel\";\nfunction ParseJson() {}\n",
+
 		&mut Script,
 	);
 
@@ -1772,19 +1988,24 @@ fn Identity() {}
 
 #[test]
 fn acronym_naming_ratchet_reports_only_words_absent_from_the_baseline() {
+
 	use Check::Acronym_Naming::{Baseline_Relative, Run};
 
 	let Fixture = Scratch("acronym");
 
 	Write_Fixture(
 		&Fixture,
+
 		"Element/Example/Source/Library.rs",
+
 		"fn LegacyJson() {}\nfn NewGrpc() {}\n",
 	);
 
 	Write_Fixture(
 		&Fixture,
+
 		Baseline_Relative,
+
 		r#"{"Schema":1,"Words":["LegacyJson"]}"#,
 	);
 
@@ -1804,11 +2025,13 @@ fn acronym_naming_ratchet_reports_only_words_absent_from_the_baseline() {
 
 	assert!(
 		Warnings.iter().any(|Each| Each.contains("NewGrpc")),
+
 		"{Warnings:?}"
 	);
 
 	assert!(
 		!Warnings.iter().any(|Each| Each.contains("LegacyJson")),
+
 		"{Warnings:?}"
 	);
 
@@ -1830,8 +2053,11 @@ fn acronym_naming_ratchet_reports_only_words_absent_from_the_baseline() {
 
 	assert_eq!(
 		Second.Counts().Warning,
+
 		0,
+
 		"{:?}",
+
 		Second.Results.iter().map(|Each| &Each.Check).collect::<Vec<_>>()
 	);
 
@@ -1840,26 +2066,34 @@ fn acronym_naming_ratchet_reports_only_words_absent_from_the_baseline() {
 
 #[test]
 fn boundary_tokens_flags_new_raw_parses_and_ratchets_only_justified_legacy_files()
+
  {
+
 	use Check::Boundary_Tokens::Run;
 
 	let Fixture = Scratch("boundary-tokens");
 
 	Write_Fixture(
 		&Fixture,
+
 		"Element/Cocoon/Source/Protocol/Reverse/Sample.ts",
+
 		"export const Parsed = JSON.parse(Text);\n",
 	);
 
 	Write_Fixture(
 		&Fixture,
+
 		"Element/Mountain/Configuration/Source/IPC/ChannelServer/Sample.rs",
+
 		"pub fn Fn(Text:&str) -> serde_json::Value { serde_json::from_str(Text).unwrap_or_default() }\n",
 	);
 
 	Write_Fixture(
 		&Fixture,
+
 		"Element/Sky/Source/Function/Sky/Bridge/InstallWebView.ts",
+
 		"export const Legacy1 = JSON.parse(Message);\n\
 		 export const Legacy2 = JSON.parse(Message);\n\
 		 export const Legacy3 = JSON.parse(Message);\n\
@@ -1869,7 +2103,9 @@ fn boundary_tokens_flags_new_raw_parses_and_ratchets_only_justified_legacy_files
 
 	Write_Fixture(
 		&Fixture,
+
 		"Element/Cocoon/Source/Protocol/Reverse/Allowed.ts",
+
 		"// boundary-runtime intentional third-party bridge\nexport const Allowed = JSON.parse(Text);\n",
 	);
 
@@ -1893,22 +2129,27 @@ fn boundary_tokens_flags_new_raw_parses_and_ratchets_only_justified_legacy_files
 		Errors.iter().any(|Each| {
 			Each.contains("Sample.ts:1") && Each.contains("JSON.parse(")
 		}),
+
 		"{Errors:?}"
 	);
 
 	assert!(
 		Errors.iter().any(|Each| {
 			Each.contains("Sample.rs:1")
+
 				&& Each.contains("serde_json::from_str")
 		}),
+
 		"{Errors:?}"
 	);
 
 	assert!(
 		Errors.iter().any(|Each| {
 			Each.contains("InstallWebView.ts:5")
+
 				&& Each.contains("exceeds the recorded legacy ratchet")
 		}),
+
 		"{Errors:?}"
 	);
 
@@ -1920,7 +2161,9 @@ fn boundary_tokens_flags_new_raw_parses_and_ratchets_only_justified_legacy_files
 		Outcome.Results.iter().any(|Each| {
 			Each.Check == "legacy-raw-json" && Each.Level == Report::Level::Info
 		}),
+
 		"{:?}",
+
 		Outcome.Results
 	);
 
@@ -1929,7 +2172,9 @@ fn boundary_tokens_flags_new_raw_parses_and_ratchets_only_justified_legacy_files
 			Each.Check == "legacy-raw-json-stale"
 				&& Each.Level == Report::Level::Info
 		}),
+
 		"{:?}",
+
 		Outcome.Results
 	);
 
@@ -1942,14 +2187,18 @@ fn boundary_tokens_flags_new_raw_parses_and_ratchets_only_justified_legacy_files
 
 #[test]
 fn dependency_graph_reports_unused_test_only_feature_workspace_and_legacy_debt()
+
 {
+
 	use Check::Dependency_Graph::{Baseline_Relative, Findings, Run, Scan};
 
 	let Fixture = Scratch("dependency-graph");
 
 	Write_Fixture(
 		&Fixture,
+
 		"Cargo.toml",
+
 		r#"[workspace]
 members = ["Crate"]
 [workspace.dependencies]
@@ -1970,7 +2219,9 @@ Unreferenced = { path = "Crate" }
 
 	Write_Fixture(
 		&Fixture,
+
 		"Crate/Cargo.toml",
+
 		r#"[package]
 name = "Crate"
 version = "0.0.0"
@@ -2013,7 +2264,9 @@ required-features = ["MissingReq"]
 
 	Write_Fixture(
 		&Fixture,
+
 		"Crate/Configuration/Source/Library.rs",
+
 		r#"#[cfg(feature = "Alpha")]
 fn Use() {
 	let _ = Used::X;
@@ -2024,7 +2277,9 @@ fn Use() {
 
 	Write_Fixture(
 		&Fixture,
+
 		"Crate/Test/Integration.rs",
+
 		r#"fn T() {
 	let _ = TestOnly::A;
 	let _ = Leaky::B;
@@ -2035,7 +2290,9 @@ fn Use() {
 
 	Write_Fixture(
 		&Fixture,
+
 		"Crate/Configuration/Build.rs",
+
 		r#"fn Main() {
 	let _ = UsedBuild::D;
 	#[path = "../Included.rs"]
@@ -2046,7 +2303,9 @@ fn Use() {
 
 	Write_Fixture(
 		&Fixture,
+
 		"Crate/Included.rs",
+
 		"fn I() { let _ = BuildOnlyIncluded::E; }\n",
 	);
 
@@ -2164,6 +2423,7 @@ fn Use() {
 
 #[test]
 fn test_applicability_accepts_the_authored_profile() {
+
 	use Check::Test_Applicability::{Profile_Relative, Validate_File};
 
 	let Summary = Validate_File(&Root().join(Profile_Relative))
@@ -2178,6 +2438,7 @@ fn test_applicability_accepts_the_authored_profile() {
 
 #[test]
 fn test_applicability_rejects_structural_violations() {
+
 	use Check::Test_Applicability::Validate_Profile;
 
 	let Valid = serde_json::json!({
@@ -2233,21 +2494,34 @@ fn test_applicability_rejects_structural_violations() {
 
 	for Expected in [
 		"schema",
+
 		"class must be one of",
+
 		"reason must be a non-empty string",
+
 		"evidence must be a non-empty string",
+
 		"duplicate title",
+
 		"invalid title pattern",
+
 		"unknown requires key",
+
 		"requires.brandProfile",
+
 		"requires.capabilities.git must be a boolean",
+
 		"requires.fixture.path",
+
 		"requires.fixture.sha256",
+
 		"declares no title",
+
 		"duplicate rule id",
 	] {
 		assert!(
 			Joined.contains(Expected),
+
 			"missing {Expected:?} in:\n{Joined}"
 		);
 	}
@@ -2255,21 +2529,32 @@ fn test_applicability_rejects_structural_violations() {
 
 #[test]
 fn acronym_owner_fn_is_byte_identical_and_validator_mappings_match() {
+
 	use Check::Acronym_Naming;
+
 	use Store::Build::Emit::Command_Registry::Acronym;
 
 	// `Acronym::Fn` stays the generated-identifier contract: registry mappings
 	// only.
 	for (Input, Expected) in [
 		("JsonReader", "JSONReader"),
+
 		("GrpcChannel", "gRPCChannel"),
+
 		("UserId", "UserID"),
+
 		("UserIdList", "UserIDList"),
+
 		("HttpsUrl", "HTTPSURL"),
+
 		("MacOs", "MacOS"),
+
 		("Os", "OS"),
+
 		("MacOS", "MacOS"),
+
 		("Identity", "Identity"),
+
 		("ReactorScmReplay", "ReactorScmReplay"),
 	] {
 		assert_eq!(Acronym::Fn(Input), Expected, "Fn({Input})");
@@ -2278,39 +2563,54 @@ fn acronym_owner_fn_is_byte_identical_and_validator_mappings_match() {
 	// The validator reuses the one canonical table and boundary owner.
 	assert_eq!(
 		Acronym_Naming::Registry_Mappings.len(),
+
 		Acronym::Registry_Mappings.len()
 	);
 
 	assert_eq!(
 		Acronym_Naming::Internal_Mappings.len(),
+
 		Acronym::Internal_Mappings.len()
 	);
 
 	assert_eq!(
 		Acronym_Naming::All_Caps_Improper.len(),
+
 		Acronym::All_Caps_Improper.len()
 	);
 
 	for Identifier in [
 		"ParseJson",
+
 		"GRPCEndpoint",
+
 		"UserId",
+
 		"UserIds",
+
 		"ReactorScmReplay",
+
 		"TauriProfileAcl",
+
 		"JsoncValue",
+
 		"GraphQlQuery",
+
 		"Identity",
+
 		"UserID",
+
 		"OTelExporter",
 	] {
 		assert_eq!(
 			Acronym_Naming::Find_Improper(Identifier),
+
 			Acronym::Find_Improper(Identifier)
 		);
 
 		assert_eq!(
 			Acronym_Naming::Normalize(Identifier),
+
 			Acronym::Normalize(Identifier)
 		);
 	}
@@ -2326,14 +2626,18 @@ fn acronym_owner_fn_is_byte_identical_and_validator_mappings_match() {
 
 #[test]
 fn silent_failure_ratchet_flags_regressions_and_requires_an_explicit_justified_baseline()
+
  {
+
 	use Check::Silent_Failure::{Baseline_Relative, Run};
 
 	let Fixture = Scratch("silent-failure");
 
 	Write_Fixture(
 		&Fixture,
+
 		"Element/Sky/Source/Sample.ts",
+
 		"try { Run(); } catch {}\n",
 	);
 
@@ -2363,7 +2667,9 @@ fn silent_failure_ratchet_flags_regressions_and_requires_an_explicit_justified_b
 
 	Write_Fixture(
 		&Fixture,
+
 		"Element/Sky/Source/Sample.ts",
+
 		"try { Run(); } catch {}\ntry { Run(); } catch {}\n",
 	);
 

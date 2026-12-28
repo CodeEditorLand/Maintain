@@ -8,6 +8,7 @@
 /// The derivation of a row with no single upstream interface.
 #[derive(Debug, Clone, serde::Deserialize, serde::Serialize)]
 pub struct Struct {
+
 	/// The fact rows the shape is derived from.
 	pub From:Vec<FactRef>,
 

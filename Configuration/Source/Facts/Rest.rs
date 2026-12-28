@@ -46,12 +46,16 @@ const Poll:Duration = Duration::from_millis(25);
 
 /// The Rest executable candidates in priority order.
 fn Candidates(Root:&Path) -> Vec<PathBuf> {
+
 	let Suffix = std::env::consts::EXE_SUFFIX;
 
 	[
 		Root.join("Element/Rest/Target/debug").join(format!("Rest{Suffix}")),
+
 		Root.join("Element/Rest/Target/release").join(format!("Rest{Suffix}")),
+
 		Root.join("Target/debug").join(format!("Rest{Suffix}")),
+
 		Root.join("Target/release").join(format!("Rest{Suffix}")),
 	]
 	.to_vec()
@@ -59,6 +63,7 @@ fn Candidates(Root:&Path) -> Vec<PathBuf> {
 
 /// The Rest executable to run, when one exists.
 pub fn Binary(Root:&Path) -> Option<PathBuf> {
+
 	if let Some(Override) = std::env::var_os("LAND_REST_BIN") {
 		let Path = PathBuf::from(Override);
 
@@ -72,6 +77,7 @@ pub fn Binary(Root:&Path) -> Option<PathBuf> {
 
 /// The inherited-stdio `Rest Fact` command specification.
 fn Fact_Specification(Binary:&Path, Directory:&Path) -> Specification {
+
 	let mut Specification = Specification::New(Binary.to_path_buf())
 		.With_Arguments([Rest::CLI::Parser::Registry::Fact])
 		.With_WorkingDirectory(Directory)
@@ -89,6 +95,7 @@ fn Refuse_Unsuccessful(
 
 	Outcome:&Process_Outcome,
 ) -> Result<(), String> {
+
 	match Outcome.Status {
 		Status::Exited if Outcome.Success => Ok(()),
 
@@ -113,7 +120,9 @@ fn Refuse_Unsuccessful(
 		Status::TimedOut => {
 			Err(format!(
 				"{} Fact timed out after {:?}",
+
 				Binary.display(),
+
 				Outcome.Elapsed
 			))
 		},
@@ -127,6 +136,7 @@ fn Refuse_Unsuccessful(
 /// Returns the missing-binary instruction, or the spawn, wait or non-zero
 /// exit detail with the binary path.
 pub fn Run(Root:&Path) -> Result<(), String> {
+
 	let Binary = Binary(Root).ok_or_else(|| {
 		format!(
 			"Rest binary not found (looked in Element/Rest/Target and Target); \
@@ -138,12 +148,15 @@ pub fn Run(Root:&Path) -> Result<(), String> {
 
 	println!(
 		"facts: regenerating stale Rest facts via {} Fact (cwd {})",
+
 		Binary.display(),
+
 		Directory.display()
 	);
 
 	let Outcome = Process_Run::Block(
 		&Fact_Specification(&Binary, &Directory),
+
 		&Cancellation::New(),
 	)
 	.map_err(|Why| format!("run {} Fact: {Why}", Binary.display()))?;
@@ -159,6 +172,7 @@ pub fn Run(Root:&Path) -> Result<(), String> {
 /// Returns the missing-binary instruction, the spawn/wait error, the non-zero
 /// exit detail or the cancellation message.
 pub fn Run_Cancellable(Root:&Path, Cancel:&AtomicBool) -> Result<(), String> {
+
 	let Binary = Binary(Root).ok_or_else(|| {
 		format!(
 			"Rest binary not found (looked in Element/Rest/Target and Target); \
@@ -170,7 +184,9 @@ pub fn Run_Cancellable(Root:&Path, Cancel:&AtomicBool) -> Result<(), String> {
 
 	println!(
 		"facts: regenerating stale Rest facts via {} Fact (cwd {})",
+
 		Binary.display(),
+
 		Directory.display()
 	);
 

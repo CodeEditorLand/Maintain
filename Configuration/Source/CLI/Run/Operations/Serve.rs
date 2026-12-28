@@ -24,6 +24,7 @@ pub fn Fn(
 
 	Arguments:Vec<String>,
 ) -> Type<()> {
+
 	crate::Serve::Command::Fn(Root, Host, Port, Arguments)
 }
 

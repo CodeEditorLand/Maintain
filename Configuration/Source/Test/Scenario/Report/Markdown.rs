@@ -18,6 +18,7 @@
 /// One rendered step row.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Entry {
+
 	/// Step title.
 	pub Title:String,
 
@@ -37,6 +38,7 @@ pub struct Entry {
 /// The fields the Markdown renderer needs from one report.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Document {
+
 	/// Scenario title.
 	pub Title:String,
 
@@ -73,6 +75,7 @@ pub struct Document {
 
 /// Renders one scenario report as Markdown.
 pub fn Render(Value:&Document) -> String {
+
 	let mut Lines:Vec<String> = Vec::new();
 
 	Lines.push(format!("# Scenario report — {}", Value.Title));
@@ -81,6 +84,7 @@ pub fn Render(Value:&Document) -> String {
 
 	Lines.push(format!(
 		"- Scenario: `{}` (adapter: {})",
+
 		Value.ID, Value.Adapter
 	));
 
@@ -88,11 +92,17 @@ pub fn Render(Value:&Document) -> String {
 
 	Lines.push(format!(
 		"- Verdict: **{}** — {}/{} passed, {} failed, {} errored, {} skipped",
+
 		Value.Verdict,
+
 		Value.Passed,
+
 		Value.Total,
+
 		Value.Failed,
+
 		Value.Errored,
+
 		Value.Skipped
 	));
 
@@ -117,6 +127,7 @@ pub fn Render(Value:&Document) -> String {
 
 		Lines.push(format!(
 			"| {} | {} | {} | {} |",
+
 			Result.Title, Result.Status, Result.Duration_Milliseconds, Detail
 		));
 	}

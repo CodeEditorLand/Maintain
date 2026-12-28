@@ -3,6 +3,7 @@
 /// The request document Maintain writes for Rest.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct Struct {
+
 	/// `land.rest.bundle.request.v1`.
 	#[serde(rename = "schema")]
 	pub Schema:String,
@@ -92,4 +93,5 @@ use crate::{
 	},
 	Runtime::Error::{Enum, Result::Type},
 };
+
 use self::Struct as Request;

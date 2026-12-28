@@ -4,6 +4,7 @@
 /// (`Server/Target/Microsoft/VSCode/serve.js`), taken from the `Tauri-Server`
 /// host entries.
 pub fn Fn() -> String {
+
 	Rest::Bundle::ResourceTable::Collect::From_Host("Tauri-Server")
 		.Rows
 		.into_iter()
@@ -24,4 +25,5 @@ use crate::{
 	},
 	Runtime::Error::{Enum, Result::Type},
 };
+
 use self::Fn as Server_Entry;

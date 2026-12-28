@@ -7,6 +7,7 @@
 /// Propagates `Reader` errors when the Plan database is missing, unreadable, or
 /// has the wrong scope.
 pub fn Fn(LandRoot:&Path) -> Type<String> {
+
 	let PlanPath = LandRoot.join("Target/Knowledge/Plan/IPC.redb");
 
 	let Name = PlanPath
@@ -17,9 +18,12 @@ pub fn Fn(LandRoot:&Path) -> Type<String> {
 
 	Ok(format!(
 		"{}#{}",
+
 		Name,
+
 		super::Generation::Fn(
 			&Name,
+
 			&Reader::Fn::Fn(&PlanPath, Scope::Enum::Plan)?
 				.Each(OperationTable)?
 		)

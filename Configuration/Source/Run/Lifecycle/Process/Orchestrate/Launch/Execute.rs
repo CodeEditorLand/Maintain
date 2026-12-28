@@ -30,6 +30,7 @@ pub(crate) fn Fn(
 
 	Reload:Option<&Generation>,
 ) -> Type<()> {
+
 	let Some((Program, Args)) = Command.split_first() else {
 		return Err(Enum::ProcessStart("Empty command".to_string()));
 	};
@@ -72,12 +73,15 @@ pub(crate) fn Fn(
 
 			crate::Runtime::Command::Supervise::Fn(
 				&mut Spawn,
+
 				&**Generation,
+
 				&Policy,
 			)
 			.map_err(|Cause| {
 				Enum::ProcessStart(format!(
 					"Failed to start {}: {}",
+
 					Resolved, Cause
 				))
 			})?
@@ -87,6 +91,7 @@ pub(crate) fn Fn(
 			let mut Child = Spawn().map_err(|Cause| {
 				Enum::ProcessStart(format!(
 					"Failed to start {}: {}",
+
 					Resolved, Cause
 				))
 			})?;
@@ -94,6 +99,7 @@ pub(crate) fn Fn(
 			Child.wait().map_err(|Cause| {
 				Enum::ProcessStart(format!(
 					"Failed to start {}: {}",
+
 					Resolved, Cause
 				))
 			})?

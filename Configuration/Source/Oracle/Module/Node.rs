@@ -10,6 +10,7 @@
 
 /// A declaration node, however the statement wraps it.
 pub(crate) enum Enum<'a, 'b> {
+
 	Interface(&'b TSInterfaceDeclaration<'a>),
 
 	Class(&'b Class<'a>),

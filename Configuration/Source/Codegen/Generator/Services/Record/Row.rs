@@ -8,6 +8,7 @@
 /// One `Services.d.ts` interface, bag or derived row.
 #[derive(Debug, Clone, serde::Deserialize, serde::Serialize)]
 pub struct Struct {
+
 	/// The TypeScript interface name.
 	pub Name:String,
 

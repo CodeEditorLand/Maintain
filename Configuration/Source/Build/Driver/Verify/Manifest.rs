@@ -3,6 +3,7 @@
 /// The verification manifest document.
 #[derive(Debug, Serialize)]
 pub(crate) struct Struct<'a> {
+
 	/// The manifest body.
 	#[serde(flatten)]
 	pub(super) Body:Body<'a>,
@@ -28,4 +29,5 @@ use crate::{
 	},
 	Runtime::Error::{Enum, Result::Type},
 };
+
 use self::Struct as Manifest;

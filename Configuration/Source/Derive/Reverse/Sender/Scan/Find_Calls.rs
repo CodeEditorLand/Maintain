@@ -11,6 +11,7 @@
 
 /// Find calls matching `Pattern` and split their top-level arguments.
 pub(crate) fn Fn(Text:&str, Pattern:&Regex) -> Vec<Call> {
+
 	let mut Out:Vec<Call> = Vec::new();
 
 	for Found in Pattern.find_iter(Text) {
@@ -43,6 +44,7 @@ pub(crate) fn Fn(Text:&str, Pattern:&Regex) -> Vec<Call> {
 		while Cursor < Text.len() {
 			let Some((Char, Length)) =
 				Hosted::Text::Next_Char::Fn(Text, Cursor)
+
 			else {
 				break;
 			};
@@ -53,6 +55,7 @@ pub(crate) fn Fn(Text:&str, Pattern:&Regex) -> Vec<Call> {
 
 					if let Some((_, Width)) =
 						Hosted::Text::Next_Char::Fn(Text, Cursor)
+
 					{
 						Cursor += Width;
 					}

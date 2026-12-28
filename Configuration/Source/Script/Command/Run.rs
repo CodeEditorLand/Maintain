@@ -41,12 +41,16 @@ pub fn Fn(
 
 	DryRun:bool,
 ) -> Type<()> {
+
 	match Operation {
 		Verb::Enum::Profile => {
 			Profile::Fn(
 				LandRoot,
+
 				M!(Take_Some_Or(Chosen, Picked, Action::Enum::List)),
+
 				Name,
+
 				DryRun,
 			)
 		},
@@ -77,4 +81,5 @@ use crate::{
 		Release::{Notarize, Sign, Updater},
 	},
 };
+
 use super::Profile;

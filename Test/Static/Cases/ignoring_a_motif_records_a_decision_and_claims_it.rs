@@ -4,6 +4,7 @@
 /// refuses an absent motif.
 #[test]
 fn Fn() {
+
 	let Fixture = Fixture::New("ignore");
 
 	let Store = Fixture.Store();
@@ -12,7 +13,9 @@ fn Fn() {
 
 	let Text = LibraryMaintain::Mine::Ignore::Fn(
 		&Store,
+
 		"registerFoo",
+
 		"not a fact kind",
 	)
 	.expect("ignore");
@@ -38,12 +41,14 @@ fn Fn() {
 		M!(Store::Knowledge::Mined::Read(&Store) |> Default)
 			.iter()
 			.any(|Each| Each.Motif == "registerFoo" && Each.Claimed),
+
 		"the ignored motif is claimed"
 	);
 
 	assert!(
 		LibraryMaintain::Mine::Ignore::Fn(&Store, "absentMotif", "why")
 			.is_err(),
+
 		"an absent motif is refused"
 	);
 }

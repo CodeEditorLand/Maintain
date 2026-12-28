@@ -28,6 +28,7 @@
 /// Returns a refused error when facts are stale under `--Check`, the derivation
 /// refuses, or the ownership gate reports findings.
 pub fn Fn(Check:bool) -> Type<()> {
+
 	let LandRoot = Root::Fn::Fn()?;
 
 	let Machine = crate::Derivation::Catalog::Shared_Machine();

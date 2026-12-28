@@ -12,6 +12,7 @@
 /// An arithmetic operation the consumer has a lowering for.
 #[derive(Serialize, Deserialize, Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Enum {
+
 	/// `a + b` over signed or literal operands.
 	Add,
 

@@ -3,6 +3,7 @@
 /// The family manifest is structurally valid and every family source exists.
 #[test]
 fn Fn() {
+
 	let Root = crate::Support::RepoRoot::Fn();
 
 	let Manifest = DTO::Derive::Read::Read_Families::Fn(&Root)
@@ -17,7 +18,9 @@ fn Fn() {
 
 		assert!(
 			Names.insert(Family.Name.clone()),
+
 			"duplicate family name: {}",
+
 			Family.Name
 		);
 
@@ -25,8 +28,11 @@ fn Fn() {
 
 		assert!(
 			Root.join(&Family.Source).is_file(),
+
 			"{} source missing: {}",
+
 			Family.Name,
+
 			Family.Source
 		);
 
@@ -37,26 +43,34 @@ fn Fn() {
 		for Struct in &Family.Structs {
 			assert!(
 				!Struct.is_empty(),
+
 				"{} has an empty struct name",
+
 				Family.Name
 			);
 
 			assert!(
 				Structs.insert(Struct.clone()),
+
 				"duplicate struct {Struct} in {}",
+
 				Family.Name
 			);
 		}
 
 		assert!(
 			!Family.Outputs.Sky.is_empty(),
+
 			"{} has a Sky output",
+
 			Family.Name
 		);
 
 		assert!(
 			!Family.Outputs.Mountain.is_empty(),
+
 			"{} has a Mountain output",
+
 			Family.Name
 		);
 	}

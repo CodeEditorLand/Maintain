@@ -2,10 +2,14 @@
 
 /// Fetch the upstream and fast-forward to it, or report why not.
 pub(crate) fn Fn(Handle:&git2::Repository, Remote:&str, Branch:&str) {
+
 	match crate::Repository::RemoteAccess::Access::Remote::Fetch::Fn(
 		Handle,
+
 		Remote,
+
 		&[Branch],
+
 		git2::AutotagOption::Unspecified,
 	) {
 		Ok(()) => {},
@@ -13,7 +17,9 @@ pub(crate) fn Fn(Handle:&git2::Repository, Remote:&str, Branch:&str) {
 		Err(Cause) => {
 			Report::Warn(
 				&Handle.path().display().to_string(),
+
 				Word::Upstream,
+
 				&Cause,
 			);
 
@@ -39,7 +45,9 @@ pub(crate) fn Fn(Handle:&git2::Repository, Remote:&str, Branch:&str) {
 	if !Handle.graph_descendant_of(Wanted, Head.id()).unwrap_or(false) {
 		Report::Warn(
 			&Handle.path().display().to_string(),
+
 			Word::Behind,
+
 			"diverged from upstream - left alone",
 		);
 
@@ -58,7 +66,9 @@ pub(crate) fn Fn(Handle:&git2::Repository, Remote:&str, Branch:&str) {
 		Err(Cause) => {
 			Report::Warn(
 				&Handle.path().display().to_string(),
+
 				Word::Upstream,
+
 				&format!("fast-forward {}: {}", Name, Cause),
 			);
 
@@ -78,7 +88,9 @@ pub(crate) fn Fn(Handle:&git2::Repository, Remote:&str, Branch:&str) {
 		Err(Cause) => {
 			Report::Warn(
 				&Handle.path().display().to_string(),
+
 				Word::Upstream,
+
 				&format!("checkout: {} - branch moved, work tree not", Cause),
 			);
 		},
@@ -88,6 +100,7 @@ pub(crate) fn Fn(Handle:&git2::Repository, Remote:&str, Branch:&str) {
 use std::{env, fs, path::Path};
 
 use bbtree::unsync::BBTreeMap;
+
 use Evidential::Record::Word::Enum::Enum as Word;
 
 use crate::Runtime::{

@@ -11,6 +11,7 @@
 //!   contract.
 
 impl Struct {
+
 	/// Read a `Require` document and declare it as a build input.
 	///
 	/// # Errors
@@ -28,7 +29,9 @@ impl Struct {
 			Err(Cause) => {
 				return Err(format!(
 					"cannot read {}: {}",
+
 					Path.display(),
+
 					Cause
 				));
 			},
@@ -40,8 +43,11 @@ impl Struct {
 			false => {
 				Err(format!(
 					"{} is {} bytes, above the {} byte budget",
+
 					Path.display(),
+
 					Text.len(),
+
 					crate::Contract::RequireLimit::Const
 				))
 			},
@@ -52,4 +58,5 @@ impl Struct {
 use std::{fs, path::Path};
 
 use crate::Contract::Result::Type as Result;
+
 use super::Struct;

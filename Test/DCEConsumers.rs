@@ -25,12 +25,14 @@ use LibraryMaintain::KnowledgeDCE::{
 };
 
 fn root() -> PathBuf {
+
 	std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../..")
 }
 
 fn resolved(
 	Environment:&std::collections::BTreeMap<String, String>,
 ) -> (String, bool, String) {
+
 	let mut Merged:bbtree::unsync::BBTreeMap<String, String> =
 		Default::default();
 
@@ -48,12 +50,16 @@ fn resolved(
 
 #[test]
 fn rest_witness_has_no_stale_update_module_and_servicegraph_projection_follows_it()
+
  {
+
 	let Witness = Rest::Disable::Witness::Fn();
 
 	assert_eq!(
 		Witness.len(),
+
 		3,
+
 		"the SettingsSync and UpdateDelivery rows are gone from \
 		 Rest::Disable::Witness: update delivery is provided by Mountain \
 		 update handlers and the CELUpdateService substitute, and settings \
@@ -76,7 +82,9 @@ fn rest_witness_has_no_stale_update_module_and_servicegraph_projection_follows_i
 		if Each.Module.contains("/issue/") {
 			assert!(
 				Rest::Disable::Retained::Fn(Each),
+
 				"retained issue contribution {} must not be blanked",
+
 				Each.Module
 			);
 		}
@@ -86,7 +94,9 @@ fn rest_witness_has_no_stale_update_module_and_servicegraph_projection_follows_i
 
 	assert_eq!(
 		Projected.len(),
+
 		Witness.len(),
+
 		"ServiceGraph::DisableWitnessModules projects Rest::Disable::Witness one-to-one"
 	);
 
@@ -95,17 +105,21 @@ fn rest_witness_has_no_stale_update_module_and_servicegraph_projection_follows_i
 	for Each in &Witness {
 		let Source = format!(
 			"vs/{}",
+
 			Each.Module.trim_start_matches('/').replace(".js", ".ts")
 		);
 
 		assert!(
 			Projected.contains(&Source),
+
 			"projection contains {Source} for witness module {}",
+
 			Each.Module
 		);
 
 		assert!(
 			Editor.join(&Source).is_file(),
+
 			"witness module {Source} exists in the vendored editor source"
 		);
 	}
@@ -113,6 +127,7 @@ fn rest_witness_has_no_stale_update_module_and_servicegraph_projection_follows_i
 
 #[test]
 fn disabled_impact_registrants_are_withheld_by_rest_retained() {
+
 	let Options = LibraryMaintain::ServiceGraph::Options::Struct {
 		Witness:false,
 		..Default::default()
@@ -128,11 +143,13 @@ fn disabled_impact_registrants_are_withheld_by_rest_retained() {
 
 	let Impact = LibraryMaintain::ServiceGraph::DisabledImpact::Fn(
 		&Validation.Graph,
+
 		&Projected,
 	);
 
 	assert!(
 		!Impact.is_empty(),
+
 		"the issue contribution witness modules still have outside consumers"
 	);
 
@@ -140,6 +157,7 @@ fn disabled_impact_registrants_are_withheld_by_rest_retained() {
 		for Registrant in &Row.registrants {
 			let Some(Index) =
 				Projected.iter().position(|Each| Each == Registrant)
+
 			else {
 				panic!(
 					"impact registrant {Registrant} is not a projected witness module"
@@ -148,7 +166,9 @@ fn disabled_impact_registrants_are_withheld_by_rest_retained() {
 
 			assert!(
 				Rest::Disable::Retained::Fn(&Witness[Index]),
+
 				"impact registrant {Registrant} (service {}) must be withheld by Rest::Disable::Retained",
+
 				Row.service
 			);
 		}
@@ -157,6 +177,7 @@ fn disabled_impact_registrants_are_withheld_by_rest_retained() {
 
 #[test]
 fn host_resolution_follows_typed_knowledge_dce_decisions() {
+
 	let Ingested = Ingest::Fn(&root()).expect("ingest");
 
 	let Graph = Graph::Build(&Ingested.Values);
@@ -165,10 +186,15 @@ fn host_resolution_follows_typed_knowledge_dce_decisions() {
 
 	for Name in [
 		"debug-embedded",
+
 		"debug",
+
 		"production-server",
+
 		"production-ipc",
+
 		"debug-server",
+
 		"web-browser",
 	] {
 		let Decision = &Decisions.Profiles[Name];
@@ -181,10 +207,12 @@ fn host_resolution_follows_typed_knowledge_dce_decisions() {
 
 		assert_eq!(
 			EmbeddedAssets, Decision.EmbeddedAssets,
+
 			"profile {Name}: embedded-scheme flag"
 		);
 
 		let URL = FrontendDist.starts_with("http://")
+
 			|| FrontendDist.starts_with("https://");
 
 		if Decision.Host == "Tauri-Server" {
@@ -192,18 +220,23 @@ fn host_resolution_follows_typed_knowledge_dce_decisions() {
 
 			assert!(
 				!Decision.EmbeddedAssets,
+
 				"profile {Name}: Tauri-Server never embeds the frontend"
 			);
 		} else {
 			assert!(
 				!URL,
+
 				"profile {Name}: host {} embeds Target/frontend",
+
 				Decision.Host
 			);
 
 			assert!(
 				Decision.EmbeddedAssets,
+
 				"profile {Name}: host {} reports EmbeddedAssets",
+
 				Decision.Host
 			);
 		}
@@ -229,6 +262,7 @@ fn host_resolution_follows_typed_knowledge_dce_decisions() {
 
 #[test]
 fn typed_route_dispatch_feeds_the_generated_wind_helper() {
+
 	let Ingested = Ingest::Fn(&root()).expect("ingest");
 
 	let Graph = Graph::Build(&Ingested.Values);
@@ -244,9 +278,11 @@ fn typed_route_dispatch_feeds_the_generated_wind_helper() {
 			.ChannelRouteTier
 			.keys()
 			.chain(Values.MountainOwnedRoutes.iter())
+
 		{
 			assert!(
 				Decision.RouteDispatch.contains_key(Prefix),
+
 				"profile {Name}: dispatch covers {Prefix}"
 			);
 		}
@@ -261,6 +297,7 @@ fn typed_route_dispatch_feeds_the_generated_wind_helper() {
 
 		assert_eq!(
 			Define, Expected,
+
 			"profile {Name}: define is the compact dispatch literal"
 		);
 
@@ -268,7 +305,9 @@ fn typed_route_dispatch_feeds_the_generated_wind_helper() {
 
 		assert_eq!(
 			Row["Prefixes"].as_array().map(|Each| Each.len()),
+
 			Some(Decision.RouteDispatch.len()),
+
 			"profile {Name}: IPC_Tiers.Prefixes equals the dispatch keys"
 		);
 
@@ -286,6 +325,7 @@ fn typed_route_dispatch_feeds_the_generated_wind_helper() {
 
 		assert_eq!(
 			Reachable, Expected_Reachable,
+
 			"profile {Name}: ReachableRoutePrefixes are the host-tier entries"
 		);
 	}
@@ -296,7 +336,9 @@ fn typed_route_dispatch_feeds_the_generated_wind_helper() {
 
 	assert_eq!(
 		OnDisk,
+
 		Render::RouteDispatch(&Ingested.Values, &Ingested.Digests),
+
 		"the Wind helper Sky and _ResolveTierForRoute.ts consume equals the typed render; run `Maintain KnowledgeDCE` to regenerate"
 	);
 }

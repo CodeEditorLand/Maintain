@@ -12,6 +12,7 @@
 
 /// Print the resolved policy, the repositories and the manifests.
 pub fn Fn() -> Type<()> {
+
 	let LandRoot = Root::Fn::Fn()?;
 
 	crate::Debug::Fn::Fn(&LandRoot)

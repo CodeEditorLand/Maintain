@@ -18,6 +18,7 @@
 
 /// Resolve the feature flags one profile contributes.
 pub fn Fn(Config:&Struct, Name:&str) -> HashMap<String, bool> {
+
 	let mut Flags:HashMap<String, bool> = HashMap::new();
 
 	match &Config.Features {

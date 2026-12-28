@@ -43,6 +43,7 @@
 /// Returns `Runtime::Error::Enum` from the selected context, a missing
 /// required flag, or a refused gate, replay or digest check.
 pub fn Fn(Verb:Option<Enum>) -> Type<()> {
+
 	match Verb {
 		Some(Enum::Explore { Store }) => Explore::Fn(Store),
 
@@ -248,12 +249,19 @@ pub fn Fn(Verb:Option<Enum>) -> Type<()> {
 		}) => {
 			Test::Fn(
 				Check,
+
 				DryRun,
+
 				Telemetry,
+
 				Target,
+
 				Scenario,
+
 				Scenario_Schema,
+
 				Output,
+
 				Scenario_Argument,
 			)
 		},
@@ -269,11 +277,17 @@ pub fn Fn(Verb:Option<Enum>) -> Type<()> {
 		}) => {
 			Transfer::Fn(
 				Source,
+
 				Destination,
+
 				Repository,
+
 				SourceOrg,
+
 				DestinationOrg,
+
 				DryRun,
+
 				Apply,
 			)
 		},
@@ -402,15 +416,25 @@ pub fn Fn(Verb:Option<Enum>) -> Type<()> {
 		}) => {
 			crate::Validate::Command::Fn(
 				Only,
+
 				Strict,
+
 				JSON,
+
 				Quiet,
+
 				Update,
+
 				UpdateBaseline,
+
 				Dir,
+
 				MaxTotalBytes,
+
 				MaxFileBytes,
+
 				Require,
+
 				Production,
 			)
 		},

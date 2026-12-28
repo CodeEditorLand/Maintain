@@ -40,12 +40,14 @@ fn Prune_Candidates(
 
 	Decision:&Decision,
 ) -> Value {
+
 	if let Some(Services) = Services {
 		if let Some(Result) = &Services.Result {
 			if let Some(Each) = Result
 				.get("BySides")
 				.and_then(|Map| Map.get(Decision.ReachableSides.join("+")))
 				.filter(|Each| Each.is_array())
+
 			{
 				return Each.clone();
 			}
@@ -59,6 +61,7 @@ fn Prune_Candidates(
 fn Branch_Counts<'a>(
 	Branches:impl Iterator<Item = &'a Decision>,
 ) -> BTreeMap<String, usize> {
+
 	let mut Out:BTreeMap<String, usize> = BTreeMap::new();
 
 	for Decision in Branches {
@@ -72,6 +75,7 @@ fn Branch_Counts<'a>(
 
 /// The `Summary.ProfileIPCTiers` row for one decision.
 pub fn IPC_Tiers(Decision:&Decision) -> Value {
+
 	let mut Tiers:BTreeSet<String> = BTreeSet::new();
 
 	for Value in Decision.RouteDispatch.values() {
@@ -102,7 +106,9 @@ pub fn IPC_Tiers(Decision:&Decision) -> Value {
 
 	Object(vec![
 		("Tiers", Strings(&Tiers.into_iter().collect::<Vec<String>>())),
+
 		("Prefixes", Strings(&Prefixes)),
+
 		("ReachableRoutePrefixes", Strings(&Reachable)),
 	])
 }
@@ -115,11 +121,13 @@ pub fn BuildPlan(
 
 	Services:Option<&ServicesOutcome>,
 ) -> Value {
+
 	let mut Profiles:Vec<(String, Value)> = Vec::new();
 
 	for (Name, Decision) in &Decisions.Profiles {
 		Profiles.push((
 			Name.clone(),
+
 			Decision.Plan_JSON(Prune_Candidates(Services, Decision)),
 		));
 	}
@@ -150,37 +158,53 @@ pub fn BuildPlan(
 			.collect();
 
 		let DispatchChanged = Canonical(&StrMap(&Decision.RouteDispatch))
+
 			!= Canonical(&StrMap(&Base.RouteDispatch));
 
 		Variants.push((
 			Name.clone(),
+
 			Object(vec![
 				("Profile", Value::String(Variant.Profile.clone())),
+
 				("Overlay", Value::String(Variant.Overlay.clone())),
+
 				("ProductFlavor", Nullable(&Decision.ProductFlavor)),
+
 				("ChangedTiers", StrMap(&ChangedTiers)),
+
 				("Defines", Defines_JSON(&ChangedDefines)),
+
 				("DynamicDefines", Strings(&Decision.DynamicDefines)),
+
 				(
 					"RouteDispatch",
+
 					match DispatchChanged {
 						true => StrMap(&Decision.RouteDispatch),
 
 						false => Value::Null,
 					},
 				),
+
 				(
 					"FallbackPrefixes",
+
 					match DispatchChanged {
 						true => Strings(&Decision.FallbackPrefixes),
 
 						false => Value::Null,
 					},
 				),
+
 				("NodePrefixes", Strings(&Decision.NodePrefixes)),
+
 				("WebSocketPrefixes", Strings(&Decision.WebSocketPrefixes)),
+
 				("ReachableSides", Strings(&Decision.ReachableSides)),
+
 				("DeadBranches", DeadBranches_JSON(&Decision.DeadBranches)),
+
 				("InvalidTiers", InvalidTiers_JSON(&Decision.InvalidTiers)),
 			]),
 		));
@@ -198,10 +222,13 @@ pub fn BuildPlan(
 	for (Name, Decision) in &Decisions.Profiles {
 		ProfileAssets.push((
 			Name.clone(),
+
 			Object(vec![
 				("EmbeddedAssets", Value::Bool(Decision.EmbeddedAssets)),
+
 				(
 					"SchemeAssets",
+
 					Value::String(
 						Decision
 							.Tiers
@@ -228,6 +255,7 @@ pub fn BuildPlan(
 				.keys()
 				.filter(|Capability| {
 					!Graph.Capabilities.contains_key(*Capability)
+
 						&& Capability.as_str() != "Shim"
 				})
 				.cloned()
@@ -240,19 +268,32 @@ pub fn BuildPlan(
 
 	let Summary = Object(vec![
 		("Profiles", Value::from(Decisions.Profiles.len() as u64)),
+
 		("Variants", Value::from(Decisions.Variants.len() as u64)),
+
 		("Capabilities", Value::from(Graph.Capabilities.len() as u64)),
+
 		("TierExtras", Strings(&TierExtras)),
+
 		("SharedDefines", Value::from(Graph.DefineTable.len() as u64)),
+
 		("DefinesPerProfile", Value::from(DefinesPerProfile as u64)),
+
 		("RoutePrefixes", Value::from(Graph.ChannelPrefixes.len() as u64)),
+
 		("PinnedPrefixes", Value::from(Graph.MountainOwnedRoutes.len() as u64)),
+
 		("Overlays", Strings(&Graph.OverlayNames)),
+
 		("TierChangingOverlays", Strings(&Graph.TierChangingOverlays)),
+
 		("DeadBranchProfiles", CountMap(&DeadBranchProfiles)),
+
 		("DeadBranchVariants", CountMap(&DeadBranchVariants)),
+
 		(
 			"ProfileAssets",
+
 			Object(
 				ProfileAssets
 					.iter()
@@ -260,8 +301,10 @@ pub fn BuildPlan(
 					.collect(),
 			),
 		),
+
 		(
 			"ProfileIPCTiers",
+
 			Object(
 				ProfileIPCTiers
 					.iter()
@@ -269,13 +312,19 @@ pub fn BuildPlan(
 					.collect(),
 			),
 		),
+
 		(
 			"Facts",
+
 			Object(vec![
 				("Services", Value::from(Graph.Facts.Services as u64)),
+
 				("Consumers", Value::from(Graph.Facts.Consumers as u64)),
+
 				("Channels", Value::from(Graph.Facts.Channels as u64)),
+
 				("Commands", Value::from(Graph.Facts.Commands as u64)),
+
 				("ServicesBySide", CountMap(&Graph.Facts.ServicesBySide)),
 			]),
 		),
@@ -296,45 +345,58 @@ pub fn BuildPlan(
 					Object(vec![
 						(
 							"Ok",
+
 							Result.get("Ok").cloned().unwrap_or(Value::Null),
 						),
+
 						(
 							"WarningCount",
+
 							Result
 								.get("WarningCount")
 								.cloned()
 								.unwrap_or(Value::Null),
 						),
+
 						(
 							"Summary",
+
 							Result
 								.get("Summary")
 								.cloned()
 								.unwrap_or(Value::Null),
 						),
+
 						(
 							"Unused",
+
 							Result
 								.get("Unused")
 								.cloned()
 								.unwrap_or(Value::Array(Vec::new())),
 						),
+
 						(
 							"DisabledModules",
+
 							Result
 								.get("DisabledModules")
 								.cloned()
 								.unwrap_or(Value::Array(Vec::new())),
 						),
+
 						(
 							"MissingWitnessModules",
+
 							Result
 								.get("MissingWitnessModules")
 								.cloned()
 								.unwrap_or(Value::Array(Vec::new())),
 						),
+
 						(
 							"DisabledImpact",
+
 							Result
 								.get("DisabledImpact")
 								.cloned()
@@ -352,10 +414,14 @@ pub fn BuildPlan(
 
 	Object(vec![
 		("Version", Value::String(super::Contract::MachineVersion.to_string())),
+
 		("Summary", Summary),
+
 		("Overlays", Overlays),
+
 		(
 			"Profiles",
+
 			Object(
 				Profiles
 					.iter()
@@ -363,8 +429,10 @@ pub fn BuildPlan(
 					.collect(),
 			),
 		),
+
 		(
 			"Variants",
+
 			Object(
 				Variants
 					.iter()
@@ -372,6 +440,7 @@ pub fn BuildPlan(
 					.collect(),
 			),
 		),
+
 		("Services", ServicesValue),
 	])
 }

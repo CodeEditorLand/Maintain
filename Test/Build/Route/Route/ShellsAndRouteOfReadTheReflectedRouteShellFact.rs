@@ -2,6 +2,7 @@
 
 #[test]
 fn Fn() {
+
 	let Root = crate::Support::LandRoot::Fn();
 
 	let FactPath = Root.join("Target/Knowledge.redb");
@@ -28,6 +29,7 @@ fn Fn() {
 
 	assert_eq!(
 		Reflected, Variants,
+
 		"Shells() equals the typed RouteShell Variants"
 	);
 

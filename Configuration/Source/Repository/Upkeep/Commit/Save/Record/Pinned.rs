@@ -8,6 +8,7 @@
 /// fails, and `Enum::IO` when the index copy cannot be written. A push
 /// refusal is warned, not returned.
 pub(crate) fn Fn(Target:&crate::Repository::Struct) -> Type<String> {
+
 	let Handle = crate::Repository::Read::Locate::Handle::Fn(Target)?;
 
 	let Paths =
@@ -24,8 +25,11 @@ pub(crate) fn Fn(Target:&crate::Repository::Struct) -> Type<String> {
 
 			let Message = format!(
 				"pin({}): {} submodule(s)\n\n{}",
+
 				Target.Name,
+
 				Paths.len(),
+
 				Paths
 					.iter()
 					.map(|Each| format!("- {}", Each))
@@ -41,17 +45,21 @@ pub(crate) fn Fn(Target:&crate::Repository::Struct) -> Type<String> {
 
 	Ok(format!(
 		"{}{}",
+
 		(match Oid {
 			Some(Oid) => {
 				format!(
 					"committed {} ({} submodule(s)), ",
+
 					crate::Repository::Read::Walk::Short::Fn(Oid),
+
 					Paths.len()
 				)
 			},
 
 			None => "no pinned gitlink, ".to_string(),
 		}),
+
 		(match crate::Repository::RemoteAccess::Access::Upstream::Fn(&Handle) {
 			Some((Remote, Branch)) => {
 				let Pushed =
@@ -61,11 +69,14 @@ pub(crate) fn Fn(Target:&crate::Repository::Struct) -> Type<String> {
 
 				format!(
 					"{} {}/{}",
+
 					match Pushed {
 						true => "pushed",
 						false => "push failed",
 					},
+
 					Remote,
+
 					Branch
 				)
 			},
@@ -85,10 +96,12 @@ pub(crate) fn Fn(Target:&crate::Repository::Struct) -> Type<String> {
 
 								format!(
 									"{} Source/{}",
+
 									match Pushed {
 										true => "pushed",
 										false => "push failed",
 									},
+
 									Branch
 								)
 							},
@@ -96,6 +109,7 @@ pub(crate) fn Fn(Target:&crate::Repository::Struct) -> Type<String> {
 							false => {
 								Report::Detail(
 									Word::Skip,
+
 									&["no upstream and no Source - not pushed"],
 								);
 
@@ -107,6 +121,7 @@ pub(crate) fn Fn(Target:&crate::Repository::Struct) -> Type<String> {
 					None => {
 						Report::Detail(
 							Word::Skip,
+
 							&["detached HEAD - not pushed"],
 						);
 
@@ -121,6 +136,7 @@ pub(crate) fn Fn(Target:&crate::Repository::Struct) -> Type<String> {
 use std::{env, fs, path::Path};
 
 use bbtree::unsync::BBTreeMap;
+
 use Evidential::Record::Word::Enum::Enum as Word;
 
 use crate::Runtime::{

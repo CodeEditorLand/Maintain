@@ -18,6 +18,7 @@ pub(crate) fn Fn(
 
 	Watched:&mut usize,
 ) -> Result<(), String> {
+
 	let Rows = M!(Store::Workflow::Port::Read(&Path) |> Default);
 
 	println!("{} port(s)", Rows.len());
@@ -25,9 +26,13 @@ pub(crate) fn Fn(
 	for Each in Rows {
 		println!(
 			"{} hooks={} machine={} contract={}",
+
 			Each.ID,
+
 			Each.Hooks.join(","),
+
 			Each.Lifecycle,
+
 			Each.Contract
 		);
 	}

@@ -11,6 +11,7 @@
 //!   owns the shared contract.
 
 impl crate::Derive::Editor::Parse::Visit::Trait<Export> for Struct {
+
 	fn Fn(&self, Program:&ast::Program<'_>) -> Result<Export, Vec<String>> {
 		// Every top-level class or enum declared in the module, exported or
 		// not, so an out-of-line export (`class Name {}` then
@@ -96,6 +97,7 @@ impl crate::Derive::Editor::Parse::Visit::Trait<Export> for Struct {
 							let Name = Identifier.name.as_str();
 
 							if Declared.iter().any(|Each| Each.as_str() == Name)
+
 							{
 								Out.Default = Some(Name.to_string());
 							}
@@ -114,6 +116,7 @@ impl crate::Derive::Editor::Parse::Visit::Trait<Export> for Struct {
 						if !Declared
 							.iter()
 							.any(|Each| Each.as_str() == Local.as_str())
+
 						{
 							continue;
 						}
@@ -182,6 +185,7 @@ impl crate::Derive::Editor::Parse::Visit::Trait<Export> for Struct {
 
 /// The name a module export name spells.
 fn NameOf(Name:&ast::ModuleExportName<'_>) -> String {
+
 	match Name {
 		ast::ModuleExportName::IdentifierName(Identifier) => {
 			Identifier.name.as_str().to_string()
@@ -199,6 +203,7 @@ fn NameOf(Name:&ast::ModuleExportName<'_>) -> String {
 
 /// Record one exported type name once.
 fn Push(Out:&mut Export, Name:&str) {
+
 	if !Out.Class.iter().any(|Each| Each.as_str() == Name) {
 		Out.Class.push(Name.to_string());
 	}

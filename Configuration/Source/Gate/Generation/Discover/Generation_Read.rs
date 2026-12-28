@@ -13,6 +13,7 @@
 pub fn Fn(
 	LandRoot:&Path,
 ) -> Result<crate::Gate::Generation::Model::Generation_Ledger::Struct, String> {
+
 	let At = LandRoot.join("Element/Maintain/Model/Generation.json");
 
 	serde_json::from_str(&std::fs::read_to_string(&At).map_err(|Each| {

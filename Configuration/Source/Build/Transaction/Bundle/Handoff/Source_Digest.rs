@@ -2,6 +2,7 @@
 
 /// Digest the compiled Rest inputs: `out`, extensions, product and manifest.
 pub(crate) fn Fn(LandRoot:&Path) -> Type<String> {
+
 	let Rest = LandRoot.join("Element/Rest/Target/Microsoft/VSCode");
 
 	let Out = Rest.join("out");
@@ -70,4 +71,5 @@ use crate::{
 	},
 	Runtime::Error::{Enum, Result::Type},
 };
+
 use self::Fn as Source_Digest;

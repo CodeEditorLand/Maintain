@@ -10,6 +10,7 @@ use crate::Derive::Implementation::{
 
 #[test]
 fn UsizeConstReadsSpacedAndTightDeclarations() {
+
 	let Text = "pub const ENTRY_COUNT: usize = 2121usize;\n\npub const OTHER:usize = 3usize;\n";
 
 	assert_eq!(UsizeConst(Text, "ENTRY_COUNT"), 2121);
@@ -21,6 +22,7 @@ fn UsizeConstReadsSpacedAndTightDeclarations() {
 
 #[test]
 fn ArmLiteralsSkipsCommentsAndKeepsMultiLineArms() {
+
 	let Expected:BBTreeSet<String> =
 		["A", "B", "C"].into_iter().map(String::from).collect();
 
@@ -28,12 +30,14 @@ fn ArmLiteralsSkipsCommentsAndKeepsMultiLineArms() {
 		ArmLiterals(
 			"// \"Commented\" => nope\n/* \"Blocked\" | nope */\n\"A\" |\n\"B\" => 1,\n\"C\" => 2,\n"
 		),
+
 		Expected
 	);
 }
 
 #[test]
 fn ReverseRowReadsFamilyAndHandlerID() {
+
 	let Row:ReverseRow = serde_json::from_str(r#"{"Key":"k","Kind":"Request","Shape":"ExtHostThing","Proxy":"$p","Family":"Thing","HandlerID":"Reverse.ts#k","Source":"HandTable"}"#).expect("reverse row");
 
 	assert_eq!(Row.Family, "Thing");
@@ -43,11 +47,16 @@ fn ReverseRowReadsFamilyAndHandlerID() {
 
 #[test]
 fn RootsDropSubmoduleLeaves() {
+
 	let All:Vec<String> = [
 		"VSCodeAPI/commands/executeCommand",
+
 		"VSCodeAPI/commands/executeCommand/Contract",
+
 		"VSCodeAPI/commands/executeCommand/Contract/EVIDENCE",
+
 		"VSCodeAPI/env/appHost",
+
 		"VSCodeAPI/env/appHost/Effect",
 	]
 	.into_iter()

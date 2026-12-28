@@ -23,6 +23,7 @@
 
 /// Run the dependency-pin drift check.
 pub fn Run(Options:&Options::Struct) -> Report::Report {
+
 	crate::Dependency::Check::Run(&Options.Root_Path())
 }
 

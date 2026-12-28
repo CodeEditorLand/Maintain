@@ -11,6 +11,7 @@
 
 /// The serde `snake_case` variant rule.
 pub(crate) fn Fn(Text:&str) -> String {
+
 	let mut Out = String::new();
 
 	for (Index, Each) in Text.char_indices() {

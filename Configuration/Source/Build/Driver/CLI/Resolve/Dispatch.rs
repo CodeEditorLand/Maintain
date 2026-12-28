@@ -8,6 +8,7 @@ pub(crate) fn Fn(
 
 	Config:&Configuration::Struct,
 ) -> Type<()> {
+
 	match Command {
 		Verb::Build { Profile, DryRun } => {
 			Build(Argument, Profile, Config, *DryRun)
@@ -16,10 +17,14 @@ pub(crate) fn Fn(
 		Verb::ListProfiles { Verbose } => {
 			crate::Configuration::Profile::CLI::Present::List::Fn(
 				"Land Build System - Available Profiles",
+
 				Config,
+
 				*Verbose,
 				"  ",
+
 				"    ",
+
 				true,
 			)?;
 
@@ -35,9 +40,13 @@ pub(crate) fn Fn(
 
 			let Context = crate::Build::Resolution::Plan::Resolve(
 				&LandRoot,
+
 				Profile,
+
 				&Argument.EnvironmentOverride,
+
 				&[],
+
 				Config,
 			)?;
 
@@ -49,8 +58,11 @@ pub(crate) fn Fn(
 		Verb::Resolve { Profile, Format } => {
 			Route_Resolve(
 				Profile,
+
 				Config,
+
 				&Argument.EnvironmentOverride,
+
 				Format,
 			)
 		},
@@ -60,8 +72,11 @@ pub(crate) fn Fn(
 
 			let Plan = crate::Build::Resolution::Plan::With_Config(
 				&LandRoot,
+
 				Profile,
+
 				&Argument.EnvironmentOverride,
+
 				Config,
 			)?;
 
@@ -121,4 +136,5 @@ use crate::{
 		Error::{Enum, Result::Type},
 	},
 };
+
 use self::Fn as Dispatch;

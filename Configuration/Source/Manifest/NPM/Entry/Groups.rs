@@ -12,7 +12,10 @@
 /// The dependency blocks a `package.json` may declare.
 pub const Const:[&str; 4] = [
 	"dependencies",
+
 	"devDependencies",
+
 	"optionalDependencies",
+
 	"peerDependencies",
 ];

@@ -41,6 +41,7 @@ use super::{
 /// The services stage outcome.
 #[derive(Clone, Debug)]
 pub struct ServicesOutcome {
+
 	pub Key:String,
 
 	pub Result:Option<Value>,
@@ -50,10 +51,12 @@ pub struct ServicesOutcome {
 
 /// The directory and extensions `ServiceGraph` parses for one input tree.
 fn Tree_Scope(Tree:&str) -> (PathBuf, &'static [&'static str]) {
+
 	match Tree {
 		"Dependency/Microsoft/Dependency/Editor/src" => {
 			(
 				PathBuf::from("Dependency/Microsoft/Dependency/Editor/src/vs"),
+
 				&[".ts"],
 			)
 		},
@@ -68,6 +71,7 @@ fn Tree_Scope(Tree:&str) -> (PathBuf, &'static [&'static str]) {
 
 /// Recursively list files under `Directory` whose name ends with an extension.
 fn Walk_Files(Directory:&Path, Extensions:&[&str], Output:&mut Vec<PathBuf>) {
+
 	let Ok(Entries) = std::fs::read_dir(Directory) else {
 		return;
 	};
@@ -86,6 +90,7 @@ fn Walk_Files(Directory:&Path, Extensions:&[&str], Output:&mut Vec<PathBuf>) {
 			Walk_Files(&Full, Extensions, Output);
 		} else if let Some(Name) =
 			Full.file_name().and_then(|Each| Each.to_str())
+
 		{
 			if Extensions.iter().any(|Extension| Name.ends_with(Extension)) {
 				Output.push(Full);
@@ -97,6 +102,7 @@ fn Walk_Files(Directory:&Path, Extensions:&[&str], Output:&mut Vec<PathBuf>) {
 /// A content digest of one input tree, narrowed to the files the service graph
 /// actually reads (`relative:sha256(content)` rows).
 fn TreeContentDigest(Root:&Path, Tree:&str) -> String {
+
 	let (Relative_Base, Extensions) = Tree_Scope(Tree);
 
 	let mut Files:Vec<PathBuf> = Vec::new();
@@ -124,6 +130,7 @@ fn TreeContentDigest(Root:&Path, Tree:&str) -> String {
 
 /// A single-file content digest (`"missing"` when the file is absent).
 fn FileContentDigest(Root:&Path, Relative:&str) -> String {
+
 	match std::fs::read(Root.join(Relative)) {
 		Ok(Bytes) => Hosted::Digest::Bytes::Fn(&Bytes),
 
@@ -137,6 +144,7 @@ fn Stage_Key(
 
 	TreeDigests:&BTreeMap<String, String>,
 ) -> String {
+
 	let TreeValue = Value::Object(
 		TreeDigests
 			.iter()
@@ -146,9 +154,13 @@ fn Stage_Key(
 
 	SHA256(&Canonical(&Value::Array(vec![
 		Text(MachineVersion),
+
 		Text("services"),
+
 		Text(FactsDigest),
+
 		Text(ServiceGraphVersion),
+
 		TreeValue,
 	])))
 }
@@ -161,6 +173,7 @@ fn Compact(
 
 	Root:&Path,
 ) -> Value {
+
 	let Errors:Vec<Value> = Validation
 		.Findings
 		.iter()
@@ -168,6 +181,7 @@ fn Compact(
 		.map(|Finding| {
 			Object(vec![
 				("id", Text(&Finding.id)),
+
 				("message", Text(&Finding.message)),
 			])
 		})
@@ -193,7 +207,9 @@ fn Compact(
 		.map(|Each| {
 			Object(vec![
 				("id", Text(&Each.id)),
+
 				("module", Text(&Each.module)),
+
 				("side", Text(&Each.side)),
 			])
 		})
@@ -232,7 +248,9 @@ fn Compact(
 			.map(|Each| {
 				Object(vec![
 					("id", Text(&Each.id)),
+
 					("module", Text(&Each.module)),
+
 					("side", Text(&Each.side)),
 				])
 			})
@@ -269,6 +287,7 @@ fn Compact(
 
 	let Impact = crate::ServiceGraph::DisabledImpact::Fn(
 		&Validation.Graph,
+
 		&DisabledModules,
 	);
 
@@ -277,7 +296,9 @@ fn Compact(
 		.map(|Each| {
 			Object(vec![
 				("service", Text(&Each.service)),
+
 				("registrants", Strings(&Each.registrants)),
+
 				("consumersOutside", Strings(&Each.consumersOutside)),
 			])
 		})
@@ -285,13 +306,21 @@ fn Compact(
 
 	Object(vec![
 		("Ok", Value::Bool(Passed)),
+
 		("Errors", Value::Array(Errors)),
+
 		("WarningCount", Value::from(WarningCount as u64)),
+
 		("Summary", Summary),
+
 		("Unused", Value::Array(Unused)),
+
 		("BySides", BySidesValue),
+
 		("DisabledModules", Strings(&DisabledModules)),
+
 		("MissingWitnessModules", Strings(&MissingWitnessModules)),
+
 		("DisabledImpact", Value::Array(DisabledImpact)),
 	])
 }
@@ -306,6 +335,7 @@ pub fn Analyze(
 
 	Previous:Option<&Value>,
 ) -> ServicesOutcome {
+
 	let mut TreeDigests:BTreeMap<String, String> = BTreeMap::new();
 
 	for Tree in ServiceGraphInputTrees {
@@ -314,6 +344,7 @@ pub fn Analyze(
 
 	TreeDigests.insert(
 		ServiceGraphAccessorSource.to_string(),
+
 		FileContentDigest(Root, ServiceGraphAccessorSource),
 	);
 
@@ -336,6 +367,7 @@ pub fn Analyze(
 				.get("Services")
 				.and_then(|Each| Each.get("Result"))
 				.filter(|Each| Each.is_object())
+
 			{
 				return ServicesOutcome {
 					Key,

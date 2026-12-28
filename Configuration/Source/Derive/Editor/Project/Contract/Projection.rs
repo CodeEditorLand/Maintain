@@ -12,6 +12,7 @@
 /// One selected source module, projected.
 #[derive(Serialize, Deserialize, Clone, Debug, PartialEq)]
 pub struct Struct {
+
 	/// The schema this projection was written as.
 	pub Schema:String,
 

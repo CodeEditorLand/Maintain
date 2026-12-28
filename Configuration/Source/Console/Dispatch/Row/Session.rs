@@ -17,6 +17,7 @@ pub(crate) fn Fn(
 
 	Watched:&mut usize,
 ) -> Result<(), String> {
+
 	if Words.len() < 2 {
 		println!("usage: session <id>");
 
@@ -34,6 +35,7 @@ pub(crate) fn Fn(
 
 	println!(
 		"{} started={} ended={} revision={} selection={}",
+
 		One.ID, One.Started, One.Ended, One.Revision, One.Selection
 	);
 

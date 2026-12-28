@@ -11,6 +11,7 @@
 
 /// The digest of what the projection declares, with bodies excluded.
 pub(crate) fn Fn(Type:&[Type]) -> u64 {
+
 	let mut Written = Hosted::Text::Builder::Struct::New();
 
 	for Each in Type {

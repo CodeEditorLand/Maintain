@@ -13,6 +13,7 @@
 
 /// Expand one `Template!` declaration.
 pub(crate) fn Fn(Input:TokenStream) -> TokenStream {
+
 	let Declaration = match syn::parse::<TemplateDecl>(Input) {
 		Ok(Each) => Each,
 
@@ -25,6 +26,7 @@ pub(crate) fn Fn(Input:TokenStream) -> TokenStream {
 		Err(Why) => {
 			return syn::Error::new(
 				proc_macro2::Span::call_site(),
+
 				format!("CARGO_MANIFEST_DIR unavailable: {Why}"),
 			)
 			.to_compile_error()
@@ -40,6 +42,7 @@ pub(crate) fn Fn(Input:TokenStream) -> TokenStream {
 		Err(Why) => {
 			return syn::Error::new(
 				proc_macro2::Span::call_site(),
+
 				format!("cannot read {}: {Why}", Parent.display()),
 			)
 			.to_compile_error()
@@ -75,6 +78,7 @@ pub(crate) fn Fn(Input:TokenStream) -> TokenStream {
 
 				None => continue,
 			},
+
 			File,
 		));
 	}
@@ -102,6 +106,7 @@ pub(crate) fn Fn(Input:TokenStream) -> TokenStream {
 			Err(Why) => {
 				return syn::Error::new(
 					proc_macro2::Span::call_site(),
+
 					format!("cannot read {}: {Why}", File.display()),
 				)
 				.to_compile_error()
@@ -115,6 +120,7 @@ pub(crate) fn Fn(Input:TokenStream) -> TokenStream {
 			Err(Why) => {
 				return syn::Error::new(
 					proc_macro2::Span::call_site(),
+
 					format!("{}: {Why}", File.display()),
 				)
 				.to_compile_error()
@@ -128,6 +134,7 @@ pub(crate) fn Fn(Input:TokenStream) -> TokenStream {
 
 		let Path = syn::LitStr::new(
 			&File.to_string_lossy(),
+
 			proc_macro2::Span::call_site(),
 		);
 
@@ -180,6 +187,7 @@ pub(crate) fn Fn(Input:TokenStream) -> TokenStream {
 }
 
 use proc_macro::TokenStream;
+
 use quote::quote;
 
 use super::TemplateDecl::Struct as TemplateDecl;

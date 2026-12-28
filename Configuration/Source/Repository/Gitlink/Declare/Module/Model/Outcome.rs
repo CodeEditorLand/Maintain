@@ -3,6 +3,7 @@
 /// What one `.gitmodules` file's pass produced before anything is printed or
 /// written.
 pub(crate) struct Struct {
+
 	/// The `.gitmodules` path.
 	pub(crate) File:PathBuf,
 
@@ -26,6 +27,7 @@ use std::{
 };
 
 use bbtree::unsync::BBTreeSet;
+
 use Evidential::Record::Word::Enum::Enum as Word;
 
 use crate::Runtime::{

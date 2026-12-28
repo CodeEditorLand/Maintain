@@ -6,22 +6,22 @@
 	"Default_Expiry": "2027-06-30",
 	"Rules": {
 		"empty-catch": {
-			"Count": 455,
+			"Count": 454,
 			"Justification": "Legacy first-party bridge/installer catches with an empty body (comment-only bodies are empty in the AST). New debt must record through RecordDiagnostic/Hosted::Diagnostic, rethrow, or carry a swallow-policy justified disposal marker.",
 			"Expires": "2027-06-30"
 		},
 		"swallow-only-catch": {
-			"Count": 46,
+			"Count": 42,
 			"Justification": "Legacy catches whose body only swallows (return/continue/break/void/no-op statements). New debt must observe the failure or be marked as justified idempotent disposal.",
 			"Expires": "2027-06-30"
 		},
 		"promise-catch-swallow": {
-			"Count": 74,
+			"Count": 73,
 			"Justification": "Legacy `.catch(() => {})` promise handlers with an empty or swallow-only block. New handlers must record the failure or carry a justified disposal marker.",
 			"Expires": "2027-06-30"
 		},
 		"let-underscore-call": {
-			"Count": 595,
+			"Count": 461,
 			"Justification": "Legacy `let _ = <call-like>;` discards in Mountain/Hosted/Factory bridge code. Replace with propagation or Best_Effort(..., |Error| diagnostic); idempotent disposal callees and justified marker comments are excluded.",
 			"Expires": "2027-06-30"
 		},
@@ -1954,14 +1954,6 @@
 		},
 		{
 			"Rule": "empty-catch",
-			"Path": "Element/Sky/Source/Function/Sky/Bridge/InstallSCM.ts",
-			"Line": 114,
-			"Fingerprint": "2b59fa605d870f55",
-			"Justification": "Legacy allowance in Element/Sky/Source/Function/Sky/Bridge/InstallSCM.ts: Legacy first-party bridge/installer catches with an empty body (comment-only bodies are empty in the AST). New debt must record through RecordDiagnostic/Hosted::Diagnostic, rethrow, or carry a swallow-policy justified disposal marker.",
-			"Expires": "2027-06-30"
-		},
-		{
-			"Rule": "empty-catch",
 			"Path": "Element/Sky/Source/Function/Sky/Bridge/InstallSearch.ts",
 			"Line": 134,
 			"Fingerprint": "9fe76c017f88cd27",
@@ -3818,38 +3810,6 @@
 		},
 		{
 			"Rule": "swallow-only-catch",
-			"Path": "Element/Sky/Source/Function/Sky/Bridge/InstallSCM.ts",
-			"Line": 102,
-			"Fingerprint": "bf5deea32a29dd7f",
-			"Justification": "Legacy allowance in Element/Sky/Source/Function/Sky/Bridge/InstallSCM.ts: Legacy catches whose body only swallows (return/continue/break/void/no-op statements). New debt must observe the failure or be marked as justified idempotent disposal.",
-			"Expires": "2027-06-30"
-		},
-		{
-			"Rule": "swallow-only-catch",
-			"Path": "Element/Sky/Source/Function/Sky/Bridge/InstallSCM.ts",
-			"Line": 139,
-			"Fingerprint": "bf5deea32a29dd7f",
-			"Justification": "Legacy allowance in Element/Sky/Source/Function/Sky/Bridge/InstallSCM.ts: Legacy catches whose body only swallows (return/continue/break/void/no-op statements). New debt must observe the failure or be marked as justified idempotent disposal.",
-			"Expires": "2027-06-30"
-		},
-		{
-			"Rule": "swallow-only-catch",
-			"Path": "Element/Sky/Source/Function/Sky/Bridge/InstallSCM.ts",
-			"Line": 150,
-			"Fingerprint": "bf5deea32a29dd7f",
-			"Justification": "Legacy allowance in Element/Sky/Source/Function/Sky/Bridge/InstallSCM.ts: Legacy catches whose body only swallows (return/continue/break/void/no-op statements). New debt must observe the failure or be marked as justified idempotent disposal.",
-			"Expires": "2027-06-30"
-		},
-		{
-			"Rule": "swallow-only-catch",
-			"Path": "Element/Sky/Source/Function/Sky/Bridge/InstallSCM.ts",
-			"Line": 158,
-			"Fingerprint": "bf5deea32a29dd7f",
-			"Justification": "Legacy allowance in Element/Sky/Source/Function/Sky/Bridge/InstallSCM.ts: Legacy catches whose body only swallows (return/continue/break/void/no-op statements). New debt must observe the failure or be marked as justified idempotent disposal.",
-			"Expires": "2027-06-30"
-		},
-		{
-			"Rule": "swallow-only-catch",
 			"Path": "Element/Sky/Source/Function/Sky/Bridge/InstallTaskService.ts",
 			"Line": 1110,
 			"Fingerprint": "9398be905a3df580",
@@ -4458,14 +4418,6 @@
 		},
 		{
 			"Rule": "promise-catch-swallow",
-			"Path": "Element/Sky/Source/Function/Sky/Bridge/InstallSCM.ts",
-			"Line": 80,
-			"Fingerprint": "79f49a8322e18d7a",
-			"Justification": "Legacy allowance in Element/Sky/Source/Function/Sky/Bridge/InstallSCM.ts: Legacy `.catch(() => {})` promise handlers with an empty or swallow-only block. New handlers must record the failure or carry a justified disposal marker.",
-			"Expires": "2027-06-30"
-		},
-		{
-			"Rule": "promise-catch-swallow",
 			"Path": "Element/Sky/Source/Function/Sky/Bridge/InstallSearch.ts",
 			"Line": 717,
 			"Fingerprint": "329d28384e70e8eb",
@@ -4642,22 +4594,6 @@
 		},
 		{
 			"Rule": "let-underscore-call",
-			"Path": "Element/Mountain/Configuration/Source/Environment/Interface/OutputProvider/ChannelLifecycle/RegisterChannel.rs",
-			"Line": 52,
-			"Fingerprint": "cb75073b7faba0d8",
-			"Justification": "Legacy allowance in Element/Mountain/Configuration/Source/Environment/Interface/OutputProvider/ChannelLifecycle/RegisterChannel.rs: Legacy `let _ = <call-like>;` discards in Mountain/Hosted/Factory bridge code. Replace with propagation or Best_Effort(..., |Error| diagnostic); idempotent disposal callees and justified marker comments are excluded.",
-			"Expires": "2027-06-30"
-		},
-		{
-			"Rule": "let-underscore-call",
-			"Path": "Element/Mountain/Configuration/Source/Environment/Interface/OutputProvider/ChannelLifecycle/RegisterChannel.rs",
-			"Line": 85,
-			"Fingerprint": "eb11b51c24387528",
-			"Justification": "Legacy allowance in Element/Mountain/Configuration/Source/Environment/Interface/OutputProvider/ChannelLifecycle/RegisterChannel.rs: Legacy `let _ = <call-like>;` discards in Mountain/Hosted/Factory bridge code. Replace with propagation or Best_Effort(..., |Error| diagnostic); idempotent disposal callees and justified marker comments are excluded.",
-			"Expires": "2027-06-30"
-		},
-		{
-			"Rule": "let-underscore-call",
 			"Path": "Element/Mountain/Configuration/Source/Environment/Interface/OutputProvider/ChannelVisibility/Operations/RevealChannel_With.rs",
 			"Line": 26,
 			"Fingerprint": "2047e60fe5ccff2e",
@@ -4702,110 +4638,6 @@
 			"Line": 30,
 			"Fingerprint": "da8b1fddff3051a0",
 			"Justification": "Legacy allowance in Element/Mountain/Configuration/Source/Environment/Interface/WebviewProvider/Configuration/SetWebviewHTMLInner.rs: Legacy `let _ = <call-like>;` discards in Mountain/Hosted/Factory bridge code. Replace with propagation or Best_Effort(..., |Error| diagnostic); idempotent disposal callees and justified marker comments are excluded.",
-			"Expires": "2027-06-30"
-		},
-		{
-			"Rule": "let-underscore-call",
-			"Path": "Element/Mountain/Configuration/Source/Environment/Interface/WebviewProvider/Contract/ImplWebviewProvider.rs",
-			"Line": 383,
-			"Fingerprint": "05ec08f6152015e3",
-			"Justification": "Legacy allowance in Element/Mountain/Configuration/Source/Environment/Interface/WebviewProvider/Contract/ImplWebviewProvider.rs: Legacy `let _ = <call-like>;` discards in Mountain/Hosted/Factory bridge code. Replace with propagation or Best_Effort(..., |Error| diagnostic); idempotent disposal callees and justified marker comments are excluded.",
-			"Expires": "2027-06-30"
-		},
-		{
-			"Rule": "let-underscore-call",
-			"Path": "Element/Mountain/Configuration/Source/Environment/Interface/WebviewProvider/Contract/ImplWebviewProvider.rs",
-			"Line": 466,
-			"Fingerprint": "05ec08f6152015e3",
-			"Justification": "Legacy allowance in Element/Mountain/Configuration/Source/Environment/Interface/WebviewProvider/Contract/ImplWebviewProvider.rs: Legacy `let _ = <call-like>;` discards in Mountain/Hosted/Factory bridge code. Replace with propagation or Best_Effort(..., |Error| diagnostic); idempotent disposal callees and justified marker comments are excluded.",
-			"Expires": "2027-06-30"
-		},
-		{
-			"Rule": "let-underscore-call",
-			"Path": "Element/Mountain/Configuration/Source/Environment/Interface/WebviewProvider/Contract/ImplWebviewProvider.rs",
-			"Line": 527,
-			"Fingerprint": "497a439d17a02fd0",
-			"Justification": "Legacy allowance in Element/Mountain/Configuration/Source/Environment/Interface/WebviewProvider/Contract/ImplWebviewProvider.rs: Legacy `let _ = <call-like>;` discards in Mountain/Hosted/Factory bridge code. Replace with propagation or Best_Effort(..., |Error| diagnostic); idempotent disposal callees and justified marker comments are excluded.",
-			"Expires": "2027-06-30"
-		},
-		{
-			"Rule": "let-underscore-call",
-			"Path": "Element/Mountain/Configuration/Source/Environment/Interface/WebviewProvider/Contract/ImplWebviewProvider.rs",
-			"Line": 573,
-			"Fingerprint": "497a439d17a02fd0",
-			"Justification": "Legacy allowance in Element/Mountain/Configuration/Source/Environment/Interface/WebviewProvider/Contract/ImplWebviewProvider.rs: Legacy `let _ = <call-like>;` discards in Mountain/Hosted/Factory bridge code. Replace with propagation or Best_Effort(..., |Error| diagnostic); idempotent disposal callees and justified marker comments are excluded.",
-			"Expires": "2027-06-30"
-		},
-		{
-			"Rule": "let-underscore-call",
-			"Path": "Element/Mountain/Configuration/Source/Environment/Interface/WebviewProvider/Contract/ImplWebviewProvider.rs",
-			"Line": 583,
-			"Fingerprint": "497a439d17a02fd0",
-			"Justification": "Legacy allowance in Element/Mountain/Configuration/Source/Environment/Interface/WebviewProvider/Contract/ImplWebviewProvider.rs: Legacy `let _ = <call-like>;` discards in Mountain/Hosted/Factory bridge code. Replace with propagation or Best_Effort(..., |Error| diagnostic); idempotent disposal callees and justified marker comments are excluded.",
-			"Expires": "2027-06-30"
-		},
-		{
-			"Rule": "let-underscore-call",
-			"Path": "Element/Mountain/Configuration/Source/Environment/Interface/WebviewProvider/Contract/ImplWebviewProvider.rs",
-			"Line": 683,
-			"Fingerprint": "4d755f87b7ab088d",
-			"Justification": "Legacy allowance in Element/Mountain/Configuration/Source/Environment/Interface/WebviewProvider/Contract/ImplWebviewProvider.rs: Legacy `let _ = <call-like>;` discards in Mountain/Hosted/Factory bridge code. Replace with propagation or Best_Effort(..., |Error| diagnostic); idempotent disposal callees and justified marker comments are excluded.",
-			"Expires": "2027-06-30"
-		},
-		{
-			"Rule": "let-underscore-call",
-			"Path": "Element/Mountain/Configuration/Source/Environment/Interface/WebviewProvider/Contract/ImplWebviewProvider.rs",
-			"Line": 714,
-			"Fingerprint": "4d755f87b7ab088d",
-			"Justification": "Legacy allowance in Element/Mountain/Configuration/Source/Environment/Interface/WebviewProvider/Contract/ImplWebviewProvider.rs: Legacy `let _ = <call-like>;` discards in Mountain/Hosted/Factory bridge code. Replace with propagation or Best_Effort(..., |Error| diagnostic); idempotent disposal callees and justified marker comments are excluded.",
-			"Expires": "2027-06-30"
-		},
-		{
-			"Rule": "let-underscore-call",
-			"Path": "Element/Mountain/Configuration/Source/Environment/Interface/WebviewProvider/Contract/ImplWebviewProvider.rs",
-			"Line": 406,
-			"Fingerprint": "79ee56ef2455aa95",
-			"Justification": "Legacy allowance in Element/Mountain/Configuration/Source/Environment/Interface/WebviewProvider/Contract/ImplWebviewProvider.rs: Legacy `let _ = <call-like>;` discards in Mountain/Hosted/Factory bridge code. Replace with propagation or Best_Effort(..., |Error| diagnostic); idempotent disposal callees and justified marker comments are excluded.",
-			"Expires": "2027-06-30"
-		},
-		{
-			"Rule": "let-underscore-call",
-			"Path": "Element/Mountain/Configuration/Source/Environment/Interface/WebviewProvider/Contract/ImplWebviewProvider.rs",
-			"Line": 476,
-			"Fingerprint": "79ee56ef2455aa95",
-			"Justification": "Legacy allowance in Element/Mountain/Configuration/Source/Environment/Interface/WebviewProvider/Contract/ImplWebviewProvider.rs: Legacy `let _ = <call-like>;` discards in Mountain/Hosted/Factory bridge code. Replace with propagation or Best_Effort(..., |Error| diagnostic); idempotent disposal callees and justified marker comments are excluded.",
-			"Expires": "2027-06-30"
-		},
-		{
-			"Rule": "let-underscore-call",
-			"Path": "Element/Mountain/Configuration/Source/Environment/Interface/WebviewProvider/Contract/ImplWebviewProvider.rs",
-			"Line": 535,
-			"Fingerprint": "79ee56ef2455aa95",
-			"Justification": "Legacy allowance in Element/Mountain/Configuration/Source/Environment/Interface/WebviewProvider/Contract/ImplWebviewProvider.rs: Legacy `let _ = <call-like>;` discards in Mountain/Hosted/Factory bridge code. Replace with propagation or Best_Effort(..., |Error| diagnostic); idempotent disposal callees and justified marker comments are excluded.",
-			"Expires": "2027-06-30"
-		},
-		{
-			"Rule": "let-underscore-call",
-			"Path": "Element/Mountain/Configuration/Source/Environment/Interface/WebviewProvider/Contract/ImplWebviewProvider.rs",
-			"Line": 687,
-			"Fingerprint": "c2bfcf449b28309e",
-			"Justification": "Legacy allowance in Element/Mountain/Configuration/Source/Environment/Interface/WebviewProvider/Contract/ImplWebviewProvider.rs: Legacy `let _ = <call-like>;` discards in Mountain/Hosted/Factory bridge code. Replace with propagation or Best_Effort(..., |Error| diagnostic); idempotent disposal callees and justified marker comments are excluded.",
-			"Expires": "2027-06-30"
-		},
-		{
-			"Rule": "let-underscore-call",
-			"Path": "Element/Mountain/Configuration/Source/Environment/Interface/WebviewProvider/Contract/ImplWebviewProvider.rs",
-			"Line": 610,
-			"Fingerprint": "ea389344bf397109",
-			"Justification": "Legacy allowance in Element/Mountain/Configuration/Source/Environment/Interface/WebviewProvider/Contract/ImplWebviewProvider.rs: Legacy `let _ = <call-like>;` discards in Mountain/Hosted/Factory bridge code. Replace with propagation or Best_Effort(..., |Error| diagnostic); idempotent disposal callees and justified marker comments are excluded.",
-			"Expires": "2027-06-30"
-		},
-		{
-			"Rule": "let-underscore-call",
-			"Path": "Element/Mountain/Configuration/Source/Environment/Interface/WebviewProvider/Contract/ImplWebviewProvider.rs",
-			"Line": 618,
-			"Fingerprint": "f8d9b429cd87841e",
-			"Justification": "Legacy allowance in Element/Mountain/Configuration/Source/Environment/Interface/WebviewProvider/Contract/ImplWebviewProvider.rs: Legacy `let _ = <call-like>;` discards in Mountain/Hosted/Factory bridge code. Replace with propagation or Best_Effort(..., |Error| diagnostic); idempotent disposal callees and justified marker comments are excluded.",
 			"Expires": "2027-06-30"
 		},
 		{
@@ -4883,32 +4715,8 @@
 		{
 			"Rule": "let-underscore-call",
 			"Path": "Element/Mountain/Configuration/Source/Environment/Interface/WebviewProvider/Runtime/StartVisibilityMonitor.rs",
-			"Line": 77,
-			"Fingerprint": "9a80c60f64085c3b",
-			"Justification": "Legacy allowance in Element/Mountain/Configuration/Source/Environment/Interface/WebviewProvider/Runtime/StartVisibilityMonitor.rs: Legacy `let _ = <call-like>;` discards in Mountain/Hosted/Factory bridge code. Replace with propagation or Best_Effort(..., |Error| diagnostic); idempotent disposal callees and justified marker comments are excluded.",
-			"Expires": "2027-06-30"
-		},
-		{
-			"Rule": "let-underscore-call",
-			"Path": "Element/Mountain/Configuration/Source/Environment/Interface/WebviewProvider/Runtime/StartVisibilityMonitor.rs",
-			"Line": 122,
-			"Fingerprint": "9a80c60f64085c3b",
-			"Justification": "Legacy allowance in Element/Mountain/Configuration/Source/Environment/Interface/WebviewProvider/Runtime/StartVisibilityMonitor.rs: Legacy `let _ = <call-like>;` discards in Mountain/Hosted/Factory bridge code. Replace with propagation or Best_Effort(..., |Error| diagnostic); idempotent disposal callees and justified marker comments are excluded.",
-			"Expires": "2027-06-30"
-		},
-		{
-			"Rule": "let-underscore-call",
-			"Path": "Element/Mountain/Configuration/Source/Environment/Interface/WebviewProvider/Runtime/StartVisibilityMonitor.rs",
 			"Line": 40,
 			"Fingerprint": "e81cf39778155114",
-			"Justification": "Legacy allowance in Element/Mountain/Configuration/Source/Environment/Interface/WebviewProvider/Runtime/StartVisibilityMonitor.rs: Legacy `let _ = <call-like>;` discards in Mountain/Hosted/Factory bridge code. Replace with propagation or Best_Effort(..., |Error| diagnostic); idempotent disposal callees and justified marker comments are excluded.",
-			"Expires": "2027-06-30"
-		},
-		{
-			"Rule": "let-underscore-call",
-			"Path": "Element/Mountain/Configuration/Source/Environment/Interface/WebviewProvider/Runtime/StartVisibilityMonitor.rs",
-			"Line": 161,
-			"Fingerprint": "ee299a091651bf07",
 			"Justification": "Legacy allowance in Element/Mountain/Configuration/Source/Environment/Interface/WebviewProvider/Runtime/StartVisibilityMonitor.rs: Legacy `let _ = <call-like>;` discards in Mountain/Hosted/Factory bridge code. Replace with propagation or Best_Effort(..., |Error| diagnostic); idempotent disposal callees and justified marker comments are excluded.",
 			"Expires": "2027-06-30"
 		},
@@ -4970,14 +4778,6 @@
 		},
 		{
 			"Rule": "let-underscore-call",
-			"Path": "Element/Mountain/Configuration/Source/Environment/Transport/IPCProvider/ReactorBestEffort/Proactor.rs",
-			"Line": 239,
-			"Fingerprint": "17bfd6e0a49584b5",
-			"Justification": "Legacy allowance in Element/Mountain/Configuration/Source/Environment/Transport/IPCProvider/ReactorBestEffort/Proactor.rs: Legacy `let _ = <call-like>;` discards in Mountain/Hosted/Factory bridge code. Replace with propagation or Best_Effort(..., |Error| diagnostic); idempotent disposal callees and justified marker comments are excluded.",
-			"Expires": "2027-06-30"
-		},
-		{
-			"Rule": "let-underscore-call",
 			"Path": "Element/Mountain/Configuration/Source/Environment/Transport/IPCProvider/Requests/RunPriorityDispatcher.rs",
 			"Line": 56,
 			"Fingerprint": "97e47aba2aa39b60",
@@ -4990,86 +4790,6 @@
 			"Line": 68,
 			"Fingerprint": "ebfb266426f17554",
 			"Justification": "Legacy allowance in Element/Mountain/Configuration/Source/Environment/Transport/IPCProvider/Requests/SendRequestDeduplicated.rs: Legacy `let _ = <call-like>;` discards in Mountain/Hosted/Factory bridge code. Replace with propagation or Best_Effort(..., |Error| diagnostic); idempotent disposal callees and justified marker comments are excluded.",
-			"Expires": "2027-06-30"
-		},
-		{
-			"Rule": "let-underscore-call",
-			"Path": "Element/Mountain/Configuration/Source/Environment/Transport/SourceControlManagementProvider.rs",
-			"Line": 179,
-			"Fingerprint": "0264cd7ec26d88f9",
-			"Justification": "Legacy allowance in Element/Mountain/Configuration/Source/Environment/Transport/SourceControlManagementProvider.rs: Legacy `let _ = <call-like>;` discards in Mountain/Hosted/Factory bridge code. Replace with propagation or Best_Effort(..., |Error| diagnostic); idempotent disposal callees and justified marker comments are excluded.",
-			"Expires": "2027-06-30"
-		},
-		{
-			"Rule": "let-underscore-call",
-			"Path": "Element/Mountain/Configuration/Source/Environment/Transport/SourceControlManagementProvider.rs",
-			"Line": 172,
-			"Fingerprint": "7ed1b064601ef4e6",
-			"Justification": "Legacy allowance in Element/Mountain/Configuration/Source/Environment/Transport/SourceControlManagementProvider.rs: Legacy `let _ = <call-like>;` discards in Mountain/Hosted/Factory bridge code. Replace with propagation or Best_Effort(..., |Error| diagnostic); idempotent disposal callees and justified marker comments are excluded.",
-			"Expires": "2027-06-30"
-		},
-		{
-			"Rule": "let-underscore-call",
-			"Path": "Element/Mountain/Configuration/Source/Environment/Transport/SourceControlManagementProvider.rs",
-			"Line": 728,
-			"Fingerprint": "b2549f7a47768a96",
-			"Justification": "Legacy allowance in Element/Mountain/Configuration/Source/Environment/Transport/SourceControlManagementProvider.rs: Legacy `let _ = <call-like>;` discards in Mountain/Hosted/Factory bridge code. Replace with propagation or Best_Effort(..., |Error| diagnostic); idempotent disposal callees and justified marker comments are excluded.",
-			"Expires": "2027-06-30"
-		},
-		{
-			"Rule": "let-underscore-call",
-			"Path": "Element/Mountain/Configuration/Source/Environment/Transport/SourceControlManagementProvider.rs",
-			"Line": 681,
-			"Fingerprint": "b9761bfa48ca43b8",
-			"Justification": "Legacy allowance in Element/Mountain/Configuration/Source/Environment/Transport/SourceControlManagementProvider.rs: Legacy `let _ = <call-like>;` discards in Mountain/Hosted/Factory bridge code. Replace with propagation or Best_Effort(..., |Error| diagnostic); idempotent disposal callees and justified marker comments are excluded.",
-			"Expires": "2027-06-30"
-		},
-		{
-			"Rule": "let-underscore-call",
-			"Path": "Element/Mountain/Configuration/Source/Environment/Transport/SourceControlManagementProvider/UpdateInputBoxValue.rs",
-			"Line": 105,
-			"Fingerprint": "48126217ad7bfb19",
-			"Justification": "Legacy allowance in Element/Mountain/Configuration/Source/Environment/Transport/SourceControlManagementProvider/UpdateInputBoxValue.rs: Legacy `let _ = <call-like>;` discards in Mountain/Hosted/Factory bridge code. Replace with propagation or Best_Effort(..., |Error| diagnostic); idempotent disposal callees and justified marker comments are excluded.",
-			"Expires": "2027-06-30"
-		},
-		{
-			"Rule": "let-underscore-call",
-			"Path": "Element/Mountain/Configuration/Source/Environment/Transport/SourceControlManagementProvider/UpdateInputBoxValue.rs",
-			"Line": 44,
-			"Fingerprint": "dc629649b36f4c1f",
-			"Justification": "Legacy allowance in Element/Mountain/Configuration/Source/Environment/Transport/SourceControlManagementProvider/UpdateInputBoxValue.rs: Legacy `let _ = <call-like>;` discards in Mountain/Hosted/Factory bridge code. Replace with propagation or Best_Effort(..., |Error| diagnostic); idempotent disposal callees and justified marker comments are excluded.",
-			"Expires": "2027-06-30"
-		},
-		{
-			"Rule": "let-underscore-call",
-			"Path": "Element/Mountain/Configuration/Source/Environment/Transport/StorageProvider/Contract/ImplStorageProvider.rs",
-			"Line": 616,
-			"Fingerprint": "0500c2b9b33a2574",
-			"Justification": "Legacy allowance in Element/Mountain/Configuration/Source/Environment/Transport/StorageProvider/Contract/ImplStorageProvider.rs: Legacy `let _ = <call-like>;` discards in Mountain/Hosted/Factory bridge code. Replace with propagation or Best_Effort(..., |Error| diagnostic); idempotent disposal callees and justified marker comments are excluded.",
-			"Expires": "2027-06-30"
-		},
-		{
-			"Rule": "let-underscore-call",
-			"Path": "Element/Mountain/Configuration/Source/Environment/Transport/StorageProvider/Contract/ImplStorageProvider.rs",
-			"Line": 468,
-			"Fingerprint": "10c1f2d54dae398f",
-			"Justification": "Legacy allowance in Element/Mountain/Configuration/Source/Environment/Transport/StorageProvider/Contract/ImplStorageProvider.rs: Legacy `let _ = <call-like>;` discards in Mountain/Hosted/Factory bridge code. Replace with propagation or Best_Effort(..., |Error| diagnostic); idempotent disposal callees and justified marker comments are excluded.",
-			"Expires": "2027-06-30"
-		},
-		{
-			"Rule": "let-underscore-call",
-			"Path": "Element/Mountain/Configuration/Source/Environment/Transport/StorageProvider/Contract/ImplStorageProvider.rs",
-			"Line": 200,
-			"Fingerprint": "a27160df8d375a93",
-			"Justification": "Legacy allowance in Element/Mountain/Configuration/Source/Environment/Transport/StorageProvider/Contract/ImplStorageProvider.rs: Legacy `let _ = <call-like>;` discards in Mountain/Hosted/Factory bridge code. Replace with propagation or Best_Effort(..., |Error| diagnostic); idempotent disposal callees and justified marker comments are excluded.",
-			"Expires": "2027-06-30"
-		},
-		{
-			"Rule": "let-underscore-call",
-			"Path": "Element/Mountain/Configuration/Source/Environment/Transport/StorageProvider/Contract/ImplStorageProvider.rs",
-			"Line": 854,
-			"Fingerprint": "f475ad02b58aa1d1",
-			"Justification": "Legacy allowance in Element/Mountain/Configuration/Source/Environment/Transport/StorageProvider/Contract/ImplStorageProvider.rs: Legacy `let _ = <call-like>;` discards in Mountain/Hosted/Factory bridge code. Replace with propagation or Best_Effort(..., |Error| diagnostic); idempotent disposal callees and justified marker comments are excluded.",
 			"Expires": "2027-06-30"
 		},
 		{
@@ -5146,14 +4866,6 @@
 		},
 		{
 			"Rule": "let-underscore-call",
-			"Path": "Element/Mountain/Configuration/Source/Environment/Transport/StorageProvider/WatchExtensionStorage.rs",
-			"Line": 52,
-			"Fingerprint": "fad402381ea70b1d",
-			"Justification": "Legacy allowance in Element/Mountain/Configuration/Source/Environment/Transport/StorageProvider/WatchExtensionStorage.rs: Legacy `let _ = <call-like>;` discards in Mountain/Hosted/Factory bridge code. Replace with propagation or Best_Effort(..., |Error| diagnostic); idempotent disposal callees and justified marker comments are excluded.",
-			"Expires": "2027-06-30"
-		},
-		{
-			"Rule": "let-underscore-call",
 			"Path": "Element/Mountain/Configuration/Source/IPC/AdvancedFeatures/Features/PublishActiveSessions.rs",
 			"Line": 25,
 			"Fingerprint": "148c55f09777f365",
@@ -5166,22 +4878,6 @@
 			"Line": 23,
 			"Fingerprint": "5b0fddc758baa6e8",
 			"Justification": "Legacy allowance in Element/Mountain/Configuration/Source/IPC/AdvancedFeatures/Features/Sessions/CreateCollaborationSession.rs: Legacy `let _ = <call-like>;` discards in Mountain/Hosted/Factory bridge code. Replace with propagation or Best_Effort(..., |Error| diagnostic); idempotent disposal callees and justified marker comments are excluded.",
-			"Expires": "2027-06-30"
-		},
-		{
-			"Rule": "let-underscore-call",
-			"Path": "Element/Mountain/Configuration/Source/IPC/Cancellation/Admit.rs",
-			"Line": 228,
-			"Fingerprint": "58902a001622c2de",
-			"Justification": "Legacy allowance in Element/Mountain/Configuration/Source/IPC/Cancellation/Admit.rs: Legacy `let _ = <call-like>;` discards in Mountain/Hosted/Factory bridge code. Replace with propagation or Best_Effort(..., |Error| diagnostic); idempotent disposal callees and justified marker comments are excluded.",
-			"Expires": "2027-06-30"
-		},
-		{
-			"Rule": "let-underscore-call",
-			"Path": "Element/Mountain/Configuration/Source/IPC/Cancellation/Admit.rs",
-			"Line": 155,
-			"Fingerprint": "a25b3c529056f018",
-			"Justification": "Legacy allowance in Element/Mountain/Configuration/Source/IPC/Cancellation/Admit.rs: Legacy `let _ = <call-like>;` discards in Mountain/Hosted/Factory bridge code. Replace with propagation or Best_Effort(..., |Error| diagnostic); idempotent disposal callees and justified marker comments are excluded.",
 			"Expires": "2027-06-30"
 		},
 		{
@@ -5278,22 +4974,6 @@
 			"Line": 36,
 			"Fingerprint": "ae65331173ef7fe4",
 			"Justification": "Legacy allowance in Element/Mountain/Configuration/Source/IPC/DevLog/Sink/WriteToFile.rs: Legacy `let _ = <call-like>;` discards in Mountain/Hosted/Factory bridge code. Replace with propagation or Best_Effort(..., |Error| diagnostic); idempotent disposal callees and justified marker comments are excluded.",
-			"Expires": "2027-06-30"
-		},
-		{
-			"Rule": "let-underscore-call",
-			"Path": "Element/Mountain/Configuration/Source/IPC/DevLog/Sink/WriteToFile/InitFileSink.rs",
-			"Line": 33,
-			"Fingerprint": "61d3bee43fad8238",
-			"Justification": "Legacy allowance in Element/Mountain/Configuration/Source/IPC/DevLog/Sink/WriteToFile/InitFileSink.rs: Legacy `let _ = <call-like>;` discards in Mountain/Hosted/Factory bridge code. Replace with propagation or Best_Effort(..., |Error| diagnostic); idempotent disposal callees and justified marker comments are excluded.",
-			"Expires": "2027-06-30"
-		},
-		{
-			"Rule": "let-underscore-call",
-			"Path": "Element/Mountain/Configuration/Source/IPC/DevLog/Sink/WriteToFile/InitFileSink.rs",
-			"Line": 35,
-			"Fingerprint": "61d3bee43fad8238",
-			"Justification": "Legacy allowance in Element/Mountain/Configuration/Source/IPC/DevLog/Sink/WriteToFile/InitFileSink.rs: Legacy `let _ = <call-like>;` discards in Mountain/Hosted/Factory bridge code. Replace with propagation or Best_Effort(..., |Error| diagnostic); idempotent disposal callees and justified marker comments are excluded.",
 			"Expires": "2027-06-30"
 		},
 		{
@@ -5419,14 +5099,6 @@
 		{
 			"Rule": "let-underscore-call",
 			"Path": "Element/Mountain/Configuration/Source/IPC/NotificationProgress/Handle.rs",
-			"Line": 245,
-			"Fingerprint": "3dc79995ad07bd54",
-			"Justification": "Legacy allowance in Element/Mountain/Configuration/Source/IPC/NotificationProgress/Handle.rs: Legacy `let _ = <call-like>;` discards in Mountain/Hosted/Factory bridge code. Replace with propagation or Best_Effort(..., |Error| diagnostic); idempotent disposal callees and justified marker comments are excluded.",
-			"Expires": "2027-06-30"
-		},
-		{
-			"Rule": "let-underscore-call",
-			"Path": "Element/Mountain/Configuration/Source/IPC/NotificationProgress/Handle.rs",
 			"Line": 94,
 			"Fingerprint": "9f676fa815c3563b",
 			"Justification": "Legacy allowance in Element/Mountain/Configuration/Source/IPC/NotificationProgress/Handle.rs: Legacy `let _ = <call-like>;` discards in Mountain/Hosted/Factory bridge code. Replace with propagation or Best_Effort(..., |Error| diagnostic); idempotent disposal callees and justified marker comments are excluded.",
@@ -5462,46 +5134,6 @@
 			"Line": 1649,
 			"Fingerprint": "940c677b317393fc",
 			"Justification": "Legacy allowance in Element/Mountain/Configuration/Source/IPC/ReactorConformance/DomainCommands.rs: Legacy `let _ = <call-like>;` discards in Mountain/Hosted/Factory bridge code. Replace with propagation or Best_Effort(..., |Error| diagnostic); idempotent disposal callees and justified marker comments are excluded.",
-			"Expires": "2027-06-30"
-		},
-		{
-			"Rule": "let-underscore-call",
-			"Path": "Element/Mountain/Configuration/Source/IPC/ReactorConformance/RPC.rs",
-			"Line": 936,
-			"Fingerprint": "174725b751d4599c",
-			"Justification": "Legacy allowance in Element/Mountain/Configuration/Source/IPC/ReactorConformance/RPC.rs: Legacy `let _ = <call-like>;` discards in Mountain/Hosted/Factory bridge code. Replace with propagation or Best_Effort(..., |Error| diagnostic); idempotent disposal callees and justified marker comments are excluded.",
-			"Expires": "2027-06-30"
-		},
-		{
-			"Rule": "let-underscore-call",
-			"Path": "Element/Mountain/Configuration/Source/IPC/ReactorConformance/RPC.rs",
-			"Line": 997,
-			"Fingerprint": "197306afd37209dd",
-			"Justification": "Legacy allowance in Element/Mountain/Configuration/Source/IPC/ReactorConformance/RPC.rs: Legacy `let _ = <call-like>;` discards in Mountain/Hosted/Factory bridge code. Replace with propagation or Best_Effort(..., |Error| diagnostic); idempotent disposal callees and justified marker comments are excluded.",
-			"Expires": "2027-06-30"
-		},
-		{
-			"Rule": "let-underscore-call",
-			"Path": "Element/Mountain/Configuration/Source/IPC/ReactorConformance/RPC.rs",
-			"Line": 855,
-			"Fingerprint": "23b119fcaf2b5f28",
-			"Justification": "Legacy allowance in Element/Mountain/Configuration/Source/IPC/ReactorConformance/RPC.rs: Legacy `let _ = <call-like>;` discards in Mountain/Hosted/Factory bridge code. Replace with propagation or Best_Effort(..., |Error| diagnostic); idempotent disposal callees and justified marker comments are excluded.",
-			"Expires": "2027-06-30"
-		},
-		{
-			"Rule": "let-underscore-call",
-			"Path": "Element/Mountain/Configuration/Source/IPC/ReactorConformance/RPC.rs",
-			"Line": 1742,
-			"Fingerprint": "a13abfb5007b5ed2",
-			"Justification": "Legacy allowance in Element/Mountain/Configuration/Source/IPC/ReactorConformance/RPC.rs: Legacy `let _ = <call-like>;` discards in Mountain/Hosted/Factory bridge code. Replace with propagation or Best_Effort(..., |Error| diagnostic); idempotent disposal callees and justified marker comments are excluded.",
-			"Expires": "2027-06-30"
-		},
-		{
-			"Rule": "let-underscore-call",
-			"Path": "Element/Mountain/Configuration/Source/IPC/ReactorConformance/RPC.rs",
-			"Line": 1649,
-			"Fingerprint": "fe1b399888795311",
-			"Justification": "Legacy allowance in Element/Mountain/Configuration/Source/IPC/ReactorConformance/RPC.rs: Legacy `let _ = <call-like>;` discards in Mountain/Hosted/Factory bridge code. Replace with propagation or Best_Effort(..., |Error| diagnostic); idempotent disposal callees and justified marker comments are excluded.",
 			"Expires": "2027-06-30"
 		},
 		{
@@ -5770,14 +5402,6 @@
 		},
 		{
 			"Rule": "let-underscore-call",
-			"Path": "Element/Mountain/Configuration/Source/IPC/TauriIPCServer/ProcessMessageQueue.rs",
-			"Line": 69,
-			"Fingerprint": "51d9b19a4378ea1f",
-			"Justification": "Legacy allowance in Element/Mountain/Configuration/Source/IPC/TauriIPCServer/ProcessMessageQueue.rs: Legacy `let _ = <call-like>;` discards in Mountain/Hosted/Factory bridge code. Replace with propagation or Best_Effort(..., |Error| diagnostic); idempotent disposal callees and justified marker comments are excluded.",
-			"Expires": "2027-06-30"
-		},
-		{
-			"Rule": "let-underscore-call",
 			"Path": "Element/Mountain/Configuration/Source/IPC/TauriIPCServer/Security/PermissionManager/SeedDefaults.rs",
 			"Line": 14,
 			"Fingerprint": "3b3f13a90514e8fa",
@@ -5790,22 +5414,6 @@
 			"Line": 51,
 			"Fingerprint": "b9376f3d07cbe5ff",
 			"Justification": "Legacy allowance in Element/Mountain/Configuration/Source/IPC/TauriIPCServer/Security/PermissionManager/SeedDefaults.rs: Legacy `let _ = <call-like>;` discards in Mountain/Hosted/Factory bridge code. Replace with propagation or Best_Effort(..., |Error| diagnostic); idempotent disposal callees and justified marker comments are excluded.",
-			"Expires": "2027-06-30"
-		},
-		{
-			"Rule": "let-underscore-call",
-			"Path": "Element/Mountain/Configuration/Source/IPC/TauriIPCServer/Server/TauriIPCServer/Dispatch/Fanout.rs",
-			"Line": 274,
-			"Fingerprint": "42502bd6ce40ca3e",
-			"Justification": "Legacy allowance in Element/Mountain/Configuration/Source/IPC/TauriIPCServer/Server/TauriIPCServer/Dispatch/Fanout.rs: Legacy `let _ = <call-like>;` discards in Mountain/Hosted/Factory bridge code. Replace with propagation or Best_Effort(..., |Error| diagnostic); idempotent disposal callees and justified marker comments are excluded.",
-			"Expires": "2027-06-30"
-		},
-		{
-			"Rule": "let-underscore-call",
-			"Path": "Element/Mountain/Configuration/Source/IPC/TauriIPCServer/Server/TauriIPCServer/Dispatch/Fanout.rs",
-			"Line": 302,
-			"Fingerprint": "42502bd6ce40ca3e",
-			"Justification": "Legacy allowance in Element/Mountain/Configuration/Source/IPC/TauriIPCServer/Server/TauriIPCServer/Dispatch/Fanout.rs: Legacy `let _ = <call-like>;` discards in Mountain/Hosted/Factory bridge code. Replace with propagation or Best_Effort(..., |Error| diagnostic); idempotent disposal callees and justified marker comments are excluded.",
 			"Expires": "2027-06-30"
 		},
 		{
@@ -6042,34 +5650,10 @@
 		},
 		{
 			"Rule": "let-underscore-call",
-			"Path": "Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/Dispatch/Sky/Fn.rs",
-			"Line": 302,
-			"Fingerprint": "acdbfef06d1bd1eb",
-			"Justification": "Legacy allowance in Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/Dispatch/Sky/Fn.rs: Legacy `let _ = <call-like>;` discards in Mountain/Hosted/Factory bridge code. Replace with propagation or Best_Effort(..., |Error| diagnostic); idempotent disposal callees and justified marker comments are excluded.",
-			"Expires": "2027-06-30"
-		},
-		{
-			"Rule": "let-underscore-call",
-			"Path": "Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/Dispatch/Sky/ReplaySCMGroups.rs",
-			"Line": 26,
-			"Fingerprint": "a33e287f76482394",
-			"Justification": "Legacy allowance in Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/Dispatch/Sky/ReplaySCMGroups.rs: Legacy `let _ = <call-like>;` discards in Mountain/Hosted/Factory bridge code. Replace with propagation or Best_Effort(..., |Error| diagnostic); idempotent disposal callees and justified marker comments are excluded.",
-			"Expires": "2027-06-30"
-		},
-		{
-			"Rule": "let-underscore-call",
 			"Path": "Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/DispatchMatch/Invoke/ForwardToCocoon.rs",
 			"Line": 327,
 			"Fingerprint": "fa1cfcb20509d58b",
 			"Justification": "Legacy allowance in Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/DispatchMatch/Invoke/ForwardToCocoon.rs: Legacy `let _ = <call-like>;` discards in Mountain/Hosted/Factory bridge code. Replace with propagation or Best_Effort(..., |Error| diagnostic); idempotent disposal callees and justified marker comments are excluded.",
-			"Expires": "2027-06-30"
-		},
-		{
-			"Rule": "let-underscore-call",
-			"Path": "Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/DispatchMatch/Invoke/MountainIPCInvoke.rs",
-			"Line": 4446,
-			"Fingerprint": "29ecf0da87863389",
-			"Justification": "Legacy allowance in Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/DispatchMatch/Invoke/MountainIPCInvoke.rs: Legacy `let _ = <call-like>;` discards in Mountain/Hosted/Factory bridge code. Replace with propagation or Best_Effort(..., |Error| diagnostic); idempotent disposal callees and justified marker comments are excluded.",
 			"Expires": "2027-06-30"
 		},
 		{
@@ -6091,88 +5675,8 @@
 		{
 			"Rule": "let-underscore-call",
 			"Path": "Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/DispatchMatch/Invoke/MountainIPCInvoke.rs",
-			"Line": 1332,
-			"Fingerprint": "6d5da1c2cc7be347",
-			"Justification": "Legacy allowance in Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/DispatchMatch/Invoke/MountainIPCInvoke.rs: Legacy `let _ = <call-like>;` discards in Mountain/Hosted/Factory bridge code. Replace with propagation or Best_Effort(..., |Error| diagnostic); idempotent disposal callees and justified marker comments are excluded.",
-			"Expires": "2027-06-30"
-		},
-		{
-			"Rule": "let-underscore-call",
-			"Path": "Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/DispatchMatch/Invoke/MountainIPCInvoke.rs",
-			"Line": 1523,
-			"Fingerprint": "6d5da1c2cc7be347",
-			"Justification": "Legacy allowance in Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/DispatchMatch/Invoke/MountainIPCInvoke.rs: Legacy `let _ = <call-like>;` discards in Mountain/Hosted/Factory bridge code. Replace with propagation or Best_Effort(..., |Error| diagnostic); idempotent disposal callees and justified marker comments are excluded.",
-			"Expires": "2027-06-30"
-		},
-		{
-			"Rule": "let-underscore-call",
-			"Path": "Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/DispatchMatch/Invoke/MountainIPCInvoke.rs",
-			"Line": 3908,
-			"Fingerprint": "800084d478460a0c",
-			"Justification": "Legacy allowance in Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/DispatchMatch/Invoke/MountainIPCInvoke.rs: Legacy `let _ = <call-like>;` discards in Mountain/Hosted/Factory bridge code. Replace with propagation or Best_Effort(..., |Error| diagnostic); idempotent disposal callees and justified marker comments are excluded.",
-			"Expires": "2027-06-30"
-		},
-		{
-			"Rule": "let-underscore-call",
-			"Path": "Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/DispatchMatch/Invoke/MountainIPCInvoke.rs",
-			"Line": 4855,
-			"Fingerprint": "8c905a39fe0d548b",
-			"Justification": "Legacy allowance in Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/DispatchMatch/Invoke/MountainIPCInvoke.rs: Legacy `let _ = <call-like>;` discards in Mountain/Hosted/Factory bridge code. Replace with propagation or Best_Effort(..., |Error| diagnostic); idempotent disposal callees and justified marker comments are excluded.",
-			"Expires": "2027-06-30"
-		},
-		{
-			"Rule": "let-underscore-call",
-			"Path": "Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/DispatchMatch/Invoke/MountainIPCInvoke.rs",
-			"Line": 2697,
-			"Fingerprint": "9e1a2d260e577d48",
-			"Justification": "Legacy allowance in Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/DispatchMatch/Invoke/MountainIPCInvoke.rs: Legacy `let _ = <call-like>;` discards in Mountain/Hosted/Factory bridge code. Replace with propagation or Best_Effort(..., |Error| diagnostic); idempotent disposal callees and justified marker comments are excluded.",
-			"Expires": "2027-06-30"
-		},
-		{
-			"Rule": "let-underscore-call",
-			"Path": "Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/DispatchMatch/Invoke/MountainIPCInvoke.rs",
 			"Line": 412,
 			"Fingerprint": "d47af3ddadc99a06",
-			"Justification": "Legacy allowance in Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/DispatchMatch/Invoke/MountainIPCInvoke.rs: Legacy `let _ = <call-like>;` discards in Mountain/Hosted/Factory bridge code. Replace with propagation or Best_Effort(..., |Error| diagnostic); idempotent disposal callees and justified marker comments are excluded.",
-			"Expires": "2027-06-30"
-		},
-		{
-			"Rule": "let-underscore-call",
-			"Path": "Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/DispatchMatch/Invoke/MountainIPCInvoke.rs",
-			"Line": 3194,
-			"Fingerprint": "d4dbf77c615dcc23",
-			"Justification": "Legacy allowance in Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/DispatchMatch/Invoke/MountainIPCInvoke.rs: Legacy `let _ = <call-like>;` discards in Mountain/Hosted/Factory bridge code. Replace with propagation or Best_Effort(..., |Error| diagnostic); idempotent disposal callees and justified marker comments are excluded.",
-			"Expires": "2027-06-30"
-		},
-		{
-			"Rule": "let-underscore-call",
-			"Path": "Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/DispatchMatch/Invoke/MountainIPCInvoke.rs",
-			"Line": 2756,
-			"Fingerprint": "fcf232b3d1b82902",
-			"Justification": "Legacy allowance in Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/DispatchMatch/Invoke/MountainIPCInvoke.rs: Legacy `let _ = <call-like>;` discards in Mountain/Hosted/Factory bridge code. Replace with propagation or Best_Effort(..., |Error| diagnostic); idempotent disposal callees and justified marker comments are excluded.",
-			"Expires": "2027-06-30"
-		},
-		{
-			"Rule": "let-underscore-call",
-			"Path": "Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/DispatchMatch/Invoke/MountainIPCInvoke.rs",
-			"Line": 2767,
-			"Fingerprint": "fcf232b3d1b82902",
-			"Justification": "Legacy allowance in Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/DispatchMatch/Invoke/MountainIPCInvoke.rs: Legacy `let _ = <call-like>;` discards in Mountain/Hosted/Factory bridge code. Replace with propagation or Best_Effort(..., |Error| diagnostic); idempotent disposal callees and justified marker comments are excluded.",
-			"Expires": "2027-06-30"
-		},
-		{
-			"Rule": "let-underscore-call",
-			"Path": "Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/DispatchMatch/Invoke/MountainIPCInvoke.rs",
-			"Line": 2778,
-			"Fingerprint": "fcf232b3d1b82902",
-			"Justification": "Legacy allowance in Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/DispatchMatch/Invoke/MountainIPCInvoke.rs: Legacy `let _ = <call-like>;` discards in Mountain/Hosted/Factory bridge code. Replace with propagation or Best_Effort(..., |Error| diagnostic); idempotent disposal callees and justified marker comments are excluded.",
-			"Expires": "2027-06-30"
-		},
-		{
-			"Rule": "let-underscore-call",
-			"Path": "Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/DispatchMatch/Invoke/MountainIPCInvoke.rs",
-			"Line": 3552,
-			"Fingerprint": "fcf232b3d1b82902",
 			"Justification": "Legacy allowance in Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/DispatchMatch/Invoke/MountainIPCInvoke.rs: Legacy `let _ = <call-like>;` discards in Mountain/Hosted/Factory bridge code. Replace with propagation or Best_Effort(..., |Error| diagnostic); idempotent disposal callees and justified marker comments are excluded.",
 			"Expires": "2027-06-30"
 		},
@@ -6262,22 +5766,6 @@
 			"Line": 27,
 			"Fingerprint": "23aebec1ca0a2633",
 			"Justification": "Legacy allowance in Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/Editor/Output/OutputShow.rs: Legacy `let _ = <call-like>;` discards in Mountain/Hosted/Factory bridge code. Replace with propagation or Best_Effort(..., |Error| diagnostic); idempotent disposal callees and justified marker comments are excluded.",
-			"Expires": "2027-06-30"
-		},
-		{
-			"Rule": "let-underscore-call",
-			"Path": "Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/Editor/Search/FindInFiles/Fn.rs",
-			"Line": 125,
-			"Fingerprint": "aa370604ac41515b",
-			"Justification": "Legacy allowance in Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/Editor/Search/FindInFiles/Fn.rs: Legacy `let _ = <call-like>;` discards in Mountain/Hosted/Factory bridge code. Replace with propagation or Best_Effort(..., |Error| diagnostic); idempotent disposal callees and justified marker comments are excluded.",
-			"Expires": "2027-06-30"
-		},
-		{
-			"Rule": "let-underscore-call",
-			"Path": "Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/Editor/Search/FindInFiles/Fn.rs",
-			"Line": 190,
-			"Fingerprint": "aa370604ac41515b",
-			"Justification": "Legacy allowance in Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/Editor/Search/FindInFiles/Fn.rs: Legacy `let _ = <call-like>;` discards in Mountain/Hosted/Factory bridge code. Replace with propagation or Best_Effort(..., |Error| diagnostic); idempotent disposal callees and justified marker comments are excluded.",
 			"Expires": "2027-06-30"
 		},
 		{
@@ -6522,14 +6010,6 @@
 		},
 		{
 			"Rule": "let-underscore-call",
-			"Path": "Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/Editor/Workspaces/EnterWorkSpace.rs",
-			"Line": 215,
-			"Fingerprint": "f57a3bf28cd7da04",
-			"Justification": "Legacy allowance in Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/Editor/Workspaces/EnterWorkSpace.rs: Legacy `let _ = <call-like>;` discards in Mountain/Hosted/Factory bridge code. Replace with propagation or Best_Effort(..., |Error| diagnostic); idempotent disposal callees and justified marker comments are excluded.",
-			"Expires": "2027-06-30"
-		},
-		{
-			"Rule": "let-underscore-call",
 			"Path": "Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/ExtensionManagement/Cocoon/Request.rs",
 			"Line": 91,
 			"Fingerprint": "e17a195f25bd3953",
@@ -6542,14 +6022,6 @@
 			"Line": 128,
 			"Fingerprint": "f532d0de38fbca1a",
 			"Justification": "Legacy allowance in Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/ExtensionManagement/Cocoon/Request.rs: Legacy `let _ = <call-like>;` discards in Mountain/Hosted/Factory bridge code. Replace with propagation or Best_Effort(..., |Error| diagnostic); idempotent disposal callees and justified marker comments are excluded.",
-			"Expires": "2027-06-30"
-		},
-		{
-			"Rule": "let-underscore-call",
-			"Path": "Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/ExtensionManagement/Extension/ExtensionInstall/Fn.rs",
-			"Line": 572,
-			"Fingerprint": "54aaaca9ce21b021",
-			"Justification": "Legacy allowance in Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/ExtensionManagement/Extension/ExtensionInstall/Fn.rs: Legacy `let _ = <call-like>;` discards in Mountain/Hosted/Factory bridge code. Replace with propagation or Best_Effort(..., |Error| diagnostic); idempotent disposal callees and justified marker comments are excluded.",
 			"Expires": "2027-06-30"
 		},
 		{
@@ -6610,34 +6082,10 @@
 		},
 		{
 			"Rule": "let-underscore-call",
-			"Path": "Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/ExtensionManagement/ExtensionHost/DebugServiceClose/Dispatch/Fn.rs",
-			"Line": 103,
-			"Fingerprint": "30715be1156d74b2",
-			"Justification": "Legacy allowance in Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/ExtensionManagement/ExtensionHost/DebugServiceClose/Dispatch/Fn.rs: Legacy `let _ = <call-like>;` discards in Mountain/Hosted/Factory bridge code. Replace with propagation or Best_Effort(..., |Error| diagnostic); idempotent disposal callees and justified marker comments are excluded.",
-			"Expires": "2027-06-30"
-		},
-		{
-			"Rule": "let-underscore-call",
 			"Path": "Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/ExtensionManagement/ExtensionHost/DebugServiceReload/Lifecycle/WaitForNewPID.rs",
 			"Line": 13,
 			"Fingerprint": "011e553d11e591df",
 			"Justification": "Legacy allowance in Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/ExtensionManagement/ExtensionHost/DebugServiceReload/Lifecycle/WaitForNewPID.rs: Legacy `let _ = <call-like>;` discards in Mountain/Hosted/Factory bridge code. Replace with propagation or Best_Effort(..., |Error| diagnostic); idempotent disposal callees and justified marker comments are excluded.",
-			"Expires": "2027-06-30"
-		},
-		{
-			"Rule": "let-underscore-call",
-			"Path": "Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/ExtensionManagement/ExtensionHost/ExtensionHostRouter/route.rs",
-			"Line": 177,
-			"Fingerprint": "6f3655b32a525500",
-			"Justification": "Legacy allowance in Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/ExtensionManagement/ExtensionHost/ExtensionHostRouter/route.rs: Legacy `let _ = <call-like>;` discards in Mountain/Hosted/Factory bridge code. Replace with propagation or Best_Effort(..., |Error| diagnostic); idempotent disposal callees and justified marker comments are excluded.",
-			"Expires": "2027-06-30"
-		},
-		{
-			"Rule": "let-underscore-call",
-			"Path": "Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/ExtensionManagement/ExtensionHost/ExtensionHostRouter/route.rs",
-			"Line": 166,
-			"Fingerprint": "7be9e3dce4af66da",
-			"Justification": "Legacy allowance in Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/ExtensionManagement/ExtensionHost/ExtensionHostRouter/route.rs: Legacy `let _ = <call-like>;` discards in Mountain/Hosted/Factory bridge code. Replace with propagation or Best_Effort(..., |Error| diagnostic); idempotent disposal callees and justified marker comments are excluded.",
 			"Expires": "2027-06-30"
 		},
 		{
@@ -6686,62 +6134,6 @@
 			"Line": 119,
 			"Fingerprint": "3bce249476780cc0",
 			"Justification": "Legacy allowance in Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/ExtensionManagement/ExtensionLock/Table/Reactor/Runtime.rs: Legacy `let _ = <call-like>;` discards in Mountain/Hosted/Factory bridge code. Replace with propagation or Best_Effort(..., |Error| diagnostic); idempotent disposal callees and justified marker comments are excluded.",
-			"Expires": "2027-06-30"
-		},
-		{
-			"Rule": "let-underscore-call",
-			"Path": "Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/ExtensionManagement/Extensions/ExtensionsRouter/Routing/route.rs",
-			"Line": 734,
-			"Fingerprint": "0cbe12eddafe3110",
-			"Justification": "Legacy allowance in Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/ExtensionManagement/Extensions/ExtensionsRouter/Routing/route.rs: Legacy `let _ = <call-like>;` discards in Mountain/Hosted/Factory bridge code. Replace with propagation or Best_Effort(..., |Error| diagnostic); idempotent disposal callees and justified marker comments are excluded.",
-			"Expires": "2027-06-30"
-		},
-		{
-			"Rule": "let-underscore-call",
-			"Path": "Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/ExtensionManagement/Extensions/ExtensionsRouter/Routing/route.rs",
-			"Line": 1219,
-			"Fingerprint": "108ab63c4793b4fa",
-			"Justification": "Legacy allowance in Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/ExtensionManagement/Extensions/ExtensionsRouter/Routing/route.rs: Legacy `let _ = <call-like>;` discards in Mountain/Hosted/Factory bridge code. Replace with propagation or Best_Effort(..., |Error| diagnostic); idempotent disposal callees and justified marker comments are excluded.",
-			"Expires": "2027-06-30"
-		},
-		{
-			"Rule": "let-underscore-call",
-			"Path": "Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/ExtensionManagement/Extensions/ExtensionsRouter/Routing/route.rs",
-			"Line": 1226,
-			"Fingerprint": "108ab63c4793b4fa",
-			"Justification": "Legacy allowance in Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/ExtensionManagement/Extensions/ExtensionsRouter/Routing/route.rs: Legacy `let _ = <call-like>;` discards in Mountain/Hosted/Factory bridge code. Replace with propagation or Best_Effort(..., |Error| diagnostic); idempotent disposal callees and justified marker comments are excluded.",
-			"Expires": "2027-06-30"
-		},
-		{
-			"Rule": "let-underscore-call",
-			"Path": "Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/ExtensionManagement/Extensions/ExtensionsRouter/Routing/route.rs",
-			"Line": 968,
-			"Fingerprint": "1b3ac9d7e9df96af",
-			"Justification": "Legacy allowance in Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/ExtensionManagement/Extensions/ExtensionsRouter/Routing/route.rs: Legacy `let _ = <call-like>;` discards in Mountain/Hosted/Factory bridge code. Replace with propagation or Best_Effort(..., |Error| diagnostic); idempotent disposal callees and justified marker comments are excluded.",
-			"Expires": "2027-06-30"
-		},
-		{
-			"Rule": "let-underscore-call",
-			"Path": "Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/ExtensionManagement/Extensions/ExtensionsRouter/Routing/route.rs",
-			"Line": 1212,
-			"Fingerprint": "1db9b3b23b661a35",
-			"Justification": "Legacy allowance in Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/ExtensionManagement/Extensions/ExtensionsRouter/Routing/route.rs: Legacy `let _ = <call-like>;` discards in Mountain/Hosted/Factory bridge code. Replace with propagation or Best_Effort(..., |Error| diagnostic); idempotent disposal callees and justified marker comments are excluded.",
-			"Expires": "2027-06-30"
-		},
-		{
-			"Rule": "let-underscore-call",
-			"Path": "Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/ExtensionManagement/Extensions/ExtensionsRouter/Routing/route.rs",
-			"Line": 737,
-			"Fingerprint": "7f763f1fda0d5720",
-			"Justification": "Legacy allowance in Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/ExtensionManagement/Extensions/ExtensionsRouter/Routing/route.rs: Legacy `let _ = <call-like>;` discards in Mountain/Hosted/Factory bridge code. Replace with propagation or Best_Effort(..., |Error| diagnostic); idempotent disposal callees and justified marker comments are excluded.",
-			"Expires": "2027-06-30"
-		},
-		{
-			"Rule": "let-underscore-call",
-			"Path": "Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/ExtensionManagement/Extensions/ExtensionsRouter/Routing/route.rs",
-			"Line": 739,
-			"Fingerprint": "8d4d4e820c352de5",
-			"Justification": "Legacy allowance in Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/ExtensionManagement/Extensions/ExtensionsRouter/Routing/route.rs: Legacy `let _ = <call-like>;` discards in Mountain/Hosted/Factory bridge code. Replace with propagation or Best_Effort(..., |Error| diagnostic); idempotent disposal callees and justified marker comments are excluded.",
 			"Expires": "2027-06-30"
 		},
 		{
@@ -6926,30 +6318,6 @@
 			"Line": 37,
 			"Fingerprint": "80a97e129d6ddcd3",
 			"Justification": "Legacy allowance in Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/Native/NativeHost/Power/PowerSaveBlocker/Stop.rs: Legacy `let _ = <call-like>;` discards in Mountain/Hosted/Factory bridge code. Replace with propagation or Best_Effort(..., |Error| diagnostic); idempotent disposal callees and justified marker comments are excluded.",
-			"Expires": "2027-06-30"
-		},
-		{
-			"Rule": "let-underscore-call",
-			"Path": "Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/Native/NativeHost/Shell/Dialog/PickFolder.rs",
-			"Line": 141,
-			"Fingerprint": "96944a4c89369a54",
-			"Justification": "Legacy allowance in Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/Native/NativeHost/Shell/Dialog/PickFolder.rs: Legacy `let _ = <call-like>;` discards in Mountain/Hosted/Factory bridge code. Replace with propagation or Best_Effort(..., |Error| diagnostic); idempotent disposal callees and justified marker comments are excluded.",
-			"Expires": "2027-06-30"
-		},
-		{
-			"Rule": "let-underscore-call",
-			"Path": "Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/Native/NativeHost/Shell/Dialog/PickFolder.rs",
-			"Line": 145,
-			"Fingerprint": "96944a4c89369a54",
-			"Justification": "Legacy allowance in Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/Native/NativeHost/Shell/Dialog/PickFolder.rs: Legacy `let _ = <call-like>;` discards in Mountain/Hosted/Factory bridge code. Replace with propagation or Best_Effort(..., |Error| diagnostic); idempotent disposal callees and justified marker comments are excluded.",
-			"Expires": "2027-06-30"
-		},
-		{
-			"Rule": "let-underscore-call",
-			"Path": "Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/Native/NativeHost/Shell/Dialog/PickFolder.rs",
-			"Line": 203,
-			"Fingerprint": "96944a4c89369a54",
-			"Justification": "Legacy allowance in Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/Native/NativeHost/Shell/Dialog/PickFolder.rs: Legacy `let _ = <call-like>;` discards in Mountain/Hosted/Factory bridge code. Replace with propagation or Best_Effort(..., |Error| diagnostic); idempotent disposal callees and justified marker comments are excluded.",
 			"Expires": "2027-06-30"
 		},
 		{
@@ -7186,14 +6554,6 @@
 		},
 		{
 			"Rule": "let-underscore-call",
-			"Path": "Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/Native/Terminal/Session/ReviveTerminalProcesses.rs",
-			"Line": 210,
-			"Fingerprint": "7ca66e6796b45465",
-			"Justification": "Legacy allowance in Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/Native/Terminal/Session/ReviveTerminalProcesses.rs: Legacy `let _ = <call-like>;` discards in Mountain/Hosted/Factory bridge code. Replace with propagation or Best_Effort(..., |Error| diagnostic); idempotent disposal callees and justified marker comments are excluded.",
-			"Expires": "2027-06-30"
-		},
-		{
-			"Rule": "let-underscore-call",
 			"Path": "Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/Native/Terminal/TerminalRouter.rs",
 			"Line": 746,
 			"Fingerprint": "18ffbf3e195fd9f3",
@@ -7350,14 +6710,6 @@
 			"Line": 16,
 			"Fingerprint": "fb581831abcd544a",
 			"Justification": "Legacy allowance in Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/Shared/Utilities/Path/UserdataDir/Set.rs: Legacy `let _ = <call-like>;` discards in Mountain/Hosted/Factory bridge code. Replace with propagation or Best_Effort(..., |Error| diagnostic); idempotent disposal callees and justified marker comments are excluded.",
-			"Expires": "2027-06-30"
-		},
-		{
-			"Rule": "let-underscore-call",
-			"Path": "Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/SourceControl/Debug/route.rs",
-			"Line": 485,
-			"Fingerprint": "ae336833a39fb8a7",
-			"Justification": "Legacy allowance in Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/SourceControl/Debug/route.rs: Legacy `let _ = <call-like>;` discards in Mountain/Hosted/Factory bridge code. Replace with propagation or Best_Effort(..., |Error| diagnostic); idempotent disposal callees and justified marker comments are excluded.",
 			"Expires": "2027-06-30"
 		},
 		{
@@ -7691,22 +7043,6 @@
 		{
 			"Rule": "let-underscore-call",
 			"Path": "Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/UserData/UserDataProfiles.rs",
-			"Line": 195,
-			"Fingerprint": "78627c01204c2ffe",
-			"Justification": "Legacy allowance in Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/UserData/UserDataProfiles.rs: Legacy `let _ = <call-like>;` discards in Mountain/Hosted/Factory bridge code. Replace with propagation or Best_Effort(..., |Error| diagnostic); idempotent disposal callees and justified marker comments are excluded.",
-			"Expires": "2027-06-30"
-		},
-		{
-			"Rule": "let-underscore-call",
-			"Path": "Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/UserData/UserDataProfiles.rs",
-			"Line": 263,
-			"Fingerprint": "db8838e9e174bb99",
-			"Justification": "Legacy allowance in Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/UserData/UserDataProfiles.rs: Legacy `let _ = <call-like>;` discards in Mountain/Hosted/Factory bridge code. Replace with propagation or Best_Effort(..., |Error| diagnostic); idempotent disposal callees and justified marker comments are excluded.",
-			"Expires": "2027-06-30"
-		},
-		{
-			"Rule": "let-underscore-call",
-			"Path": "Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/UserData/UserDataProfiles.rs",
 			"Line": 132,
 			"Fingerprint": "f21ac95bd9e1bf5c",
 			"Justification": "Legacy allowance in Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/UserData/UserDataProfiles.rs: Legacy `let _ = <call-like>;` discards in Mountain/Hosted/Factory bridge code. Replace with propagation or Best_Effort(..., |Error| diagnostic); idempotent disposal callees and justified marker comments are excluded.",
@@ -7726,22 +7062,6 @@
 			"Line": 9,
 			"Fingerprint": "9d951fe9bd89b92a",
 			"Justification": "Legacy allowance in Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/UserData/UserDataProfiles/Registry/New.rs: Legacy `let _ = <call-like>;` discards in Mountain/Hosted/Factory bridge code. Replace with propagation or Best_Effort(..., |Error| diagnostic); idempotent disposal callees and justified marker comments are excluded.",
-			"Expires": "2027-06-30"
-		},
-		{
-			"Rule": "let-underscore-call",
-			"Path": "Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/Workspace/Lifecycle/LifecycleAdvancePhase.rs",
-			"Line": 85,
-			"Fingerprint": "9c4bef7dfedd77e3",
-			"Justification": "Legacy allowance in Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/Workspace/Lifecycle/LifecycleAdvancePhase.rs: Legacy `let _ = <call-like>;` discards in Mountain/Hosted/Factory bridge code. Replace with propagation or Best_Effort(..., |Error| diagnostic); idempotent disposal callees and justified marker comments are excluded.",
-			"Expires": "2027-06-30"
-		},
-		{
-			"Rule": "let-underscore-call",
-			"Path": "Element/Mountain/Configuration/Source/RPC/Cocoon/CocoonService/Handler/Legacy/Debug/RegisterDebugAdapter.rs",
-			"Line": 115,
-			"Fingerprint": "ecca307788ff3aa0",
-			"Justification": "Legacy allowance in Element/Mountain/Configuration/Source/RPC/Cocoon/CocoonService/Handler/Legacy/Debug/RegisterDebugAdapter.rs: Legacy `let _ = <call-like>;` discards in Mountain/Hosted/Factory bridge code. Replace with propagation or Best_Effort(..., |Error| diagnostic); idempotent disposal callees and justified marker comments are excluded.",
 			"Expires": "2027-06-30"
 		},
 		{
@@ -7790,22 +7110,6 @@
 			"Line": 36,
 			"Fingerprint": "c60e766b6aa1e8e1",
 			"Justification": "Legacy allowance in Element/Mountain/Configuration/Source/RPC/Cocoon/CocoonService/Handler/Legacy/Output/ShowOutput.rs: Legacy `let _ = <call-like>;` discards in Mountain/Hosted/Factory bridge code. Replace with propagation or Best_Effort(..., |Error| diagnostic); idempotent disposal callees and justified marker comments are excluded.",
-			"Expires": "2027-06-30"
-		},
-		{
-			"Rule": "let-underscore-call",
-			"Path": "Element/Mountain/Configuration/Source/RPC/Cocoon/CocoonService/Handler/Legacy/SCM/RegisterSCMProvider.rs",
-			"Line": 105,
-			"Fingerprint": "7c21cb7b2f4f22ce",
-			"Justification": "Legacy allowance in Element/Mountain/Configuration/Source/RPC/Cocoon/CocoonService/Handler/Legacy/SCM/RegisterSCMProvider.rs: Legacy `let _ = <call-like>;` discards in Mountain/Hosted/Factory bridge code. Replace with propagation or Best_Effort(..., |Error| diagnostic); idempotent disposal callees and justified marker comments are excluded.",
-			"Expires": "2027-06-30"
-		},
-		{
-			"Rule": "let-underscore-call",
-			"Path": "Element/Mountain/Configuration/Source/RPC/Cocoon/CocoonService/Handler/Legacy/SCM/UpdateSCMGroup.rs",
-			"Line": 60,
-			"Fingerprint": "b99849e974d9dae4",
-			"Justification": "Legacy allowance in Element/Mountain/Configuration/Source/RPC/Cocoon/CocoonService/Handler/Legacy/SCM/UpdateSCMGroup.rs: Legacy `let _ = <call-like>;` discards in Mountain/Hosted/Factory bridge code. Replace with propagation or Best_Effort(..., |Error| diagnostic); idempotent disposal callees and justified marker comments are excluded.",
 			"Expires": "2027-06-30"
 		},
 		{
@@ -7986,74 +7290,10 @@
 		},
 		{
 			"Rule": "let-underscore-call",
-			"Path": "Element/Mountain/Configuration/Source/RPC/Cocoon/CocoonService/Method/ImplCocoonService.rs",
-			"Line": 65,
-			"Fingerprint": "f86e75821ec4cf33",
-			"Justification": "Legacy allowance in Element/Mountain/Configuration/Source/RPC/Cocoon/CocoonService/Method/ImplCocoonService.rs: Legacy `let _ = <call-like>;` discards in Mountain/Hosted/Factory bridge code. Replace with propagation or Best_Effort(..., |Error| diagnostic); idempotent disposal callees and justified marker comments are excluded.",
-			"Expires": "2027-06-30"
-		},
-		{
-			"Rule": "let-underscore-call",
 			"Path": "Element/Mountain/Configuration/Source/RPC/Cocoon/CocoonService/Method/RegisterOperation.rs",
 			"Line": 12,
 			"Fingerprint": "ec866b516945fa50",
 			"Justification": "Legacy allowance in Element/Mountain/Configuration/Source/RPC/Cocoon/CocoonService/Method/RegisterOperation.rs: Legacy `let _ = <call-like>;` discards in Mountain/Hosted/Factory bridge code. Replace with propagation or Best_Effort(..., |Error| diagnostic); idempotent disposal callees and justified marker comments are excluded.",
-			"Expires": "2027-06-30"
-		},
-		{
-			"Rule": "let-underscore-call",
-			"Path": "Element/Mountain/Configuration/Source/RPC/Cocoon/CocoonService/Protocol/ChannelSession.rs",
-			"Line": 404,
-			"Fingerprint": "d5413920df91191c",
-			"Justification": "Legacy allowance in Element/Mountain/Configuration/Source/RPC/Cocoon/CocoonService/Protocol/ChannelSession.rs: Legacy `let _ = <call-like>;` discards in Mountain/Hosted/Factory bridge code. Replace with propagation or Best_Effort(..., |Error| diagnostic); idempotent disposal callees and justified marker comments are excluded.",
-			"Expires": "2027-06-30"
-		},
-		{
-			"Rule": "let-underscore-call",
-			"Path": "Element/Mountain/Configuration/Source/RPC/Cocoon/CocoonService/Protocol/GenericNotification/SCM/Helper/PersistGroupMarkers.rs",
-			"Line": 45,
-			"Fingerprint": "985a27a32e43fe0d",
-			"Justification": "Legacy allowance in Element/Mountain/Configuration/Source/RPC/Cocoon/CocoonService/Protocol/GenericNotification/SCM/Helper/PersistGroupMarkers.rs: Legacy `let _ = <call-like>;` discards in Mountain/Hosted/Factory bridge code. Replace with propagation or Best_Effort(..., |Error| diagnostic); idempotent disposal callees and justified marker comments are excluded.",
-			"Expires": "2027-06-30"
-		},
-		{
-			"Rule": "let-underscore-call",
-			"Path": "Element/Mountain/Configuration/Source/RPC/Cocoon/CocoonService/Protocol/GenericNotification/SCM/RegisterSCMProvider.rs",
-			"Line": 97,
-			"Fingerprint": "e5a53fa5a3104e8d",
-			"Justification": "Legacy allowance in Element/Mountain/Configuration/Source/RPC/Cocoon/CocoonService/Protocol/GenericNotification/SCM/RegisterSCMProvider.rs: Legacy `let _ = <call-like>;` discards in Mountain/Hosted/Factory bridge code. Replace with propagation or Best_Effort(..., |Error| diagnostic); idempotent disposal callees and justified marker comments are excluded.",
-			"Expires": "2027-06-30"
-		},
-		{
-			"Rule": "let-underscore-call",
-			"Path": "Element/Mountain/Configuration/Source/RPC/Cocoon/CocoonService/Protocol/GenericNotification/SCM/RegisterSCMProvider.rs",
-			"Line": 135,
-			"Fingerprint": "f628003310069855",
-			"Justification": "Legacy allowance in Element/Mountain/Configuration/Source/RPC/Cocoon/CocoonService/Protocol/GenericNotification/SCM/RegisterSCMProvider.rs: Legacy `let _ = <call-like>;` discards in Mountain/Hosted/Factory bridge code. Replace with propagation or Best_Effort(..., |Error| diagnostic); idempotent disposal callees and justified marker comments are excluded.",
-			"Expires": "2027-06-30"
-		},
-		{
-			"Rule": "let-underscore-call",
-			"Path": "Element/Mountain/Configuration/Source/RPC/Cocoon/CocoonService/Protocol/GenericNotification/SCM/RegisterSCMResourceGroup.rs",
-			"Line": 71,
-			"Fingerprint": "81b8adf0949806a5",
-			"Justification": "Legacy allowance in Element/Mountain/Configuration/Source/RPC/Cocoon/CocoonService/Protocol/GenericNotification/SCM/RegisterSCMResourceGroup.rs: Legacy `let _ = <call-like>;` discards in Mountain/Hosted/Factory bridge code. Replace with propagation or Best_Effort(..., |Error| diagnostic); idempotent disposal callees and justified marker comments are excluded.",
-			"Expires": "2027-06-30"
-		},
-		{
-			"Rule": "let-underscore-call",
-			"Path": "Element/Mountain/Configuration/Source/RPC/Cocoon/CocoonService/Protocol/GenericNotification/SCM/UnregisterSCMProvider.rs",
-			"Line": 72,
-			"Fingerprint": "87acb325144b7fb4",
-			"Justification": "Legacy allowance in Element/Mountain/Configuration/Source/RPC/Cocoon/CocoonService/Protocol/GenericNotification/SCM/UnregisterSCMProvider.rs: Legacy `let _ = <call-like>;` discards in Mountain/Hosted/Factory bridge code. Replace with propagation or Best_Effort(..., |Error| diagnostic); idempotent disposal callees and justified marker comments are excluded.",
-			"Expires": "2027-06-30"
-		},
-		{
-			"Rule": "let-underscore-call",
-			"Path": "Element/Mountain/Configuration/Source/RPC/Cocoon/CocoonService/Protocol/GenericNotification/SCM/UpdateSCMGroup.rs",
-			"Line": 94,
-			"Fingerprint": "956b3635bc15466c",
-			"Justification": "Legacy allowance in Element/Mountain/Configuration/Source/RPC/Cocoon/CocoonService/Protocol/GenericNotification/SCM/UpdateSCMGroup.rs: Legacy `let _ = <call-like>;` discards in Mountain/Hosted/Factory bridge code. Replace with propagation or Best_Effort(..., |Error| diagnostic); idempotent disposal callees and justified marker comments are excluded.",
 			"Expires": "2027-06-30"
 		},
 		{
@@ -8146,14 +7386,6 @@
 		},
 		{
 			"Rule": "let-underscore-call",
-			"Path": "Element/Mountain/Configuration/Source/RunTime/Shutdown/ShutdownCocoonWithRetry.rs",
-			"Line": 158,
-			"Fingerprint": "039686835aecda61",
-			"Justification": "Legacy allowance in Element/Mountain/Configuration/Source/RunTime/Shutdown/ShutdownCocoonWithRetry.rs: Legacy `let _ = <call-like>;` discards in Mountain/Hosted/Factory bridge code. Replace with propagation or Best_Effort(..., |Error| diagnostic); idempotent disposal callees and justified marker comments are excluded.",
-			"Expires": "2027-06-30"
-		},
-		{
-			"Rule": "let-underscore-call",
 			"Path": "Element/Mountain/Configuration/Source/Track/Effect/CreateEffectForRequest/Commands/Registration/EmitRegisteredCommand.rs",
 			"Line": 33,
 			"Fingerprint": "8333bc48bacad688",
@@ -8166,94 +7398,6 @@
 			"Line": 30,
 			"Fingerprint": "b74cd03daf251d55",
 			"Justification": "Legacy allowance in Element/Mountain/Configuration/Source/Track/Effect/CreateEffectForRequest/Commands/Registration/EmitUnregisteredCommand.rs: Legacy `let _ = <call-like>;` discards in Mountain/Hosted/Factory bridge code. Replace with propagation or Best_Effort(..., |Error| diagnostic); idempotent disposal callees and justified marker comments are excluded.",
-			"Expires": "2027-06-30"
-		},
-		{
-			"Rule": "let-underscore-call",
-			"Path": "Element/Mountain/Configuration/Source/Track/Effect/CreateEffectForRequest/Debug/CreateEffect.rs",
-			"Line": 438,
-			"Fingerprint": "3ca3d6fac9274549",
-			"Justification": "Legacy allowance in Element/Mountain/Configuration/Source/Track/Effect/CreateEffectForRequest/Debug/CreateEffect.rs: Legacy `let _ = <call-like>;` discards in Mountain/Hosted/Factory bridge code. Replace with propagation or Best_Effort(..., |Error| diagnostic); idempotent disposal callees and justified marker comments are excluded.",
-			"Expires": "2027-06-30"
-		},
-		{
-			"Rule": "let-underscore-call",
-			"Path": "Element/Mountain/Configuration/Source/Track/Effect/CreateEffectForRequest/Debug/CreateEffect.rs",
-			"Line": 480,
-			"Fingerprint": "3ca3d6fac9274549",
-			"Justification": "Legacy allowance in Element/Mountain/Configuration/Source/Track/Effect/CreateEffectForRequest/Debug/CreateEffect.rs: Legacy `let _ = <call-like>;` discards in Mountain/Hosted/Factory bridge code. Replace with propagation or Best_Effort(..., |Error| diagnostic); idempotent disposal callees and justified marker comments are excluded.",
-			"Expires": "2027-06-30"
-		},
-		{
-			"Rule": "let-underscore-call",
-			"Path": "Element/Mountain/Configuration/Source/Track/Effect/CreateEffectForRequest/Debug/CreateEffect.rs",
-			"Line": 905,
-			"Fingerprint": "3ca3d6fac9274549",
-			"Justification": "Legacy allowance in Element/Mountain/Configuration/Source/Track/Effect/CreateEffectForRequest/Debug/CreateEffect.rs: Legacy `let _ = <call-like>;` discards in Mountain/Hosted/Factory bridge code. Replace with propagation or Best_Effort(..., |Error| diagnostic); idempotent disposal callees and justified marker comments are excluded.",
-			"Expires": "2027-06-30"
-		},
-		{
-			"Rule": "let-underscore-call",
-			"Path": "Element/Mountain/Configuration/Source/Track/Effect/CreateEffectForRequest/Debug/CreateEffect.rs",
-			"Line": 49,
-			"Fingerprint": "4993a9abf5d07d34",
-			"Justification": "Legacy allowance in Element/Mountain/Configuration/Source/Track/Effect/CreateEffectForRequest/Debug/CreateEffect.rs: Legacy `let _ = <call-like>;` discards in Mountain/Hosted/Factory bridge code. Replace with propagation or Best_Effort(..., |Error| diagnostic); idempotent disposal callees and justified marker comments are excluded.",
-			"Expires": "2027-06-30"
-		},
-		{
-			"Rule": "let-underscore-call",
-			"Path": "Element/Mountain/Configuration/Source/Track/Effect/CreateEffectForRequest/Debug/CreateEffect.rs",
-			"Line": 74,
-			"Fingerprint": "4993a9abf5d07d34",
-			"Justification": "Legacy allowance in Element/Mountain/Configuration/Source/Track/Effect/CreateEffectForRequest/Debug/CreateEffect.rs: Legacy `let _ = <call-like>;` discards in Mountain/Hosted/Factory bridge code. Replace with propagation or Best_Effort(..., |Error| diagnostic); idempotent disposal callees and justified marker comments are excluded.",
-			"Expires": "2027-06-30"
-		},
-		{
-			"Rule": "let-underscore-call",
-			"Path": "Element/Mountain/Configuration/Source/Track/Effect/CreateEffectForRequest/Debug/CreateEffect.rs",
-			"Line": 692,
-			"Fingerprint": "4993a9abf5d07d34",
-			"Justification": "Legacy allowance in Element/Mountain/Configuration/Source/Track/Effect/CreateEffectForRequest/Debug/CreateEffect.rs: Legacy `let _ = <call-like>;` discards in Mountain/Hosted/Factory bridge code. Replace with propagation or Best_Effort(..., |Error| diagnostic); idempotent disposal callees and justified marker comments are excluded.",
-			"Expires": "2027-06-30"
-		},
-		{
-			"Rule": "let-underscore-call",
-			"Path": "Element/Mountain/Configuration/Source/Track/Effect/CreateEffectForRequest/Debug/CreateEffect.rs",
-			"Line": 857,
-			"Fingerprint": "4993a9abf5d07d34",
-			"Justification": "Legacy allowance in Element/Mountain/Configuration/Source/Track/Effect/CreateEffectForRequest/Debug/CreateEffect.rs: Legacy `let _ = <call-like>;` discards in Mountain/Hosted/Factory bridge code. Replace with propagation or Best_Effort(..., |Error| diagnostic); idempotent disposal callees and justified marker comments are excluded.",
-			"Expires": "2027-06-30"
-		},
-		{
-			"Rule": "let-underscore-call",
-			"Path": "Element/Mountain/Configuration/Source/Track/Effect/CreateEffectForRequest/Debug/CreateEffect.rs",
-			"Line": 980,
-			"Fingerprint": "d6669832b144e30b",
-			"Justification": "Legacy allowance in Element/Mountain/Configuration/Source/Track/Effect/CreateEffectForRequest/Debug/CreateEffect.rs: Legacy `let _ = <call-like>;` discards in Mountain/Hosted/Factory bridge code. Replace with propagation or Best_Effort(..., |Error| diagnostic); idempotent disposal callees and justified marker comments are excluded.",
-			"Expires": "2027-06-30"
-		},
-		{
-			"Rule": "let-underscore-call",
-			"Path": "Element/Mountain/Configuration/Source/Track/Effect/CreateEffectForRequest/FileSystem/CreateEffect.rs",
-			"Line": 347,
-			"Fingerprint": "6bcc846951c89d10",
-			"Justification": "Legacy allowance in Element/Mountain/Configuration/Source/Track/Effect/CreateEffectForRequest/FileSystem/CreateEffect.rs: Legacy `let _ = <call-like>;` discards in Mountain/Hosted/Factory bridge code. Replace with propagation or Best_Effort(..., |Error| diagnostic); idempotent disposal callees and justified marker comments are excluded.",
-			"Expires": "2027-06-30"
-		},
-		{
-			"Rule": "let-underscore-call",
-			"Path": "Element/Mountain/Configuration/Source/Track/Effect/CreateEffectForRequest/FileSystem/CreateEffect.rs",
-			"Line": 324,
-			"Fingerprint": "741405c8ec2dc68b",
-			"Justification": "Legacy allowance in Element/Mountain/Configuration/Source/Track/Effect/CreateEffectForRequest/FileSystem/CreateEffect.rs: Legacy `let _ = <call-like>;` discards in Mountain/Hosted/Factory bridge code. Replace with propagation or Best_Effort(..., |Error| diagnostic); idempotent disposal callees and justified marker comments are excluded.",
-			"Expires": "2027-06-30"
-		},
-		{
-			"Rule": "let-underscore-call",
-			"Path": "Element/Mountain/Configuration/Source/Track/Effect/CreateEffectForRequest/FileWatcher/CreateEffect.rs",
-			"Line": 260,
-			"Fingerprint": "ba65fc5349e2d434",
-			"Justification": "Legacy allowance in Element/Mountain/Configuration/Source/Track/Effect/CreateEffectForRequest/FileWatcher/CreateEffect.rs: Legacy `let _ = <call-like>;` discards in Mountain/Hosted/Factory bridge code. Replace with propagation or Best_Effort(..., |Error| diagnostic); idempotent disposal callees and justified marker comments are excluded.",
 			"Expires": "2027-06-30"
 		},
 		{
@@ -8414,22 +7558,6 @@
 			"Line": 19,
 			"Fingerprint": "e287843fd963a065",
 			"Justification": "Legacy allowance in Element/Mountain/Configuration/Source/Track/Effect/CreateEffectForRequest/MainThread/MainThreadNotebooks/Transport/EmitNotebookEditorProperties.rs: Legacy `let _ = <call-like>;` discards in Mountain/Hosted/Factory bridge code. Replace with propagation or Best_Effort(..., |Error| diagnostic); idempotent disposal callees and justified marker comments are excluded.",
-			"Expires": "2027-06-30"
-		},
-		{
-			"Rule": "let-underscore-call",
-			"Path": "Element/Mountain/Configuration/Source/Track/Effect/CreateEffectForRequest/MainThread/MainThreadServices/CreateEffect.rs",
-			"Line": 2458,
-			"Fingerprint": "ee97c38efa04f1f5",
-			"Justification": "Legacy allowance in Element/Mountain/Configuration/Source/Track/Effect/CreateEffectForRequest/MainThread/MainThreadServices/CreateEffect.rs: Legacy `let _ = <call-like>;` discards in Mountain/Hosted/Factory bridge code. Replace with propagation or Best_Effort(..., |Error| diagnostic); idempotent disposal callees and justified marker comments are excluded.",
-			"Expires": "2027-06-30"
-		},
-		{
-			"Rule": "let-underscore-call",
-			"Path": "Element/Mountain/Configuration/Source/Track/Effect/CreateEffectForRequest/MainThread/MainThreadServices/CreateEffect.rs",
-			"Line": 2480,
-			"Fingerprint": "f6679399838b0fe5",
-			"Justification": "Legacy allowance in Element/Mountain/Configuration/Source/Track/Effect/CreateEffectForRequest/MainThread/MainThreadServices/CreateEffect.rs: Legacy `let _ = <call-like>;` discards in Mountain/Hosted/Factory bridge code. Replace with propagation or Best_Effort(..., |Error| diagnostic); idempotent disposal callees and justified marker comments are excluded.",
 			"Expires": "2027-06-30"
 		},
 		{
@@ -8714,166 +7842,6 @@
 		},
 		{
 			"Rule": "let-underscore-call",
-			"Path": "Element/Mountain/Configuration/Source/Track/Effect/CreateEffectForRequest/SCM/CreateEffect.rs",
-			"Line": 750,
-			"Fingerprint": "14109cbdd4bdfa10",
-			"Justification": "Legacy allowance in Element/Mountain/Configuration/Source/Track/Effect/CreateEffectForRequest/SCM/CreateEffect.rs: Legacy `let _ = <call-like>;` discards in Mountain/Hosted/Factory bridge code. Replace with propagation or Best_Effort(..., |Error| diagnostic); idempotent disposal callees and justified marker comments are excluded.",
-			"Expires": "2027-06-30"
-		},
-		{
-			"Rule": "let-underscore-call",
-			"Path": "Element/Mountain/Configuration/Source/Track/Effect/CreateEffectForRequest/SCM/CreateEffect.rs",
-			"Line": 428,
-			"Fingerprint": "19ba5513598508af",
-			"Justification": "Legacy allowance in Element/Mountain/Configuration/Source/Track/Effect/CreateEffectForRequest/SCM/CreateEffect.rs: Legacy `let _ = <call-like>;` discards in Mountain/Hosted/Factory bridge code. Replace with propagation or Best_Effort(..., |Error| diagnostic); idempotent disposal callees and justified marker comments are excluded.",
-			"Expires": "2027-06-30"
-		},
-		{
-			"Rule": "let-underscore-call",
-			"Path": "Element/Mountain/Configuration/Source/Track/Effect/CreateEffectForRequest/SCM/CreateEffect.rs",
-			"Line": 787,
-			"Fingerprint": "540cc306cd8b88fa",
-			"Justification": "Legacy allowance in Element/Mountain/Configuration/Source/Track/Effect/CreateEffectForRequest/SCM/CreateEffect.rs: Legacy `let _ = <call-like>;` discards in Mountain/Hosted/Factory bridge code. Replace with propagation or Best_Effort(..., |Error| diagnostic); idempotent disposal callees and justified marker comments are excluded.",
-			"Expires": "2027-06-30"
-		},
-		{
-			"Rule": "let-underscore-call",
-			"Path": "Element/Mountain/Configuration/Source/Track/Effect/CreateEffectForRequest/SCM/CreateEffect.rs",
-			"Line": 352,
-			"Fingerprint": "9b1ae373d02200c3",
-			"Justification": "Legacy allowance in Element/Mountain/Configuration/Source/Track/Effect/CreateEffectForRequest/SCM/CreateEffect.rs: Legacy `let _ = <call-like>;` discards in Mountain/Hosted/Factory bridge code. Replace with propagation or Best_Effort(..., |Error| diagnostic); idempotent disposal callees and justified marker comments are excluded.",
-			"Expires": "2027-06-30"
-		},
-		{
-			"Rule": "let-underscore-call",
-			"Path": "Element/Mountain/Configuration/Source/Track/Effect/CreateEffectForRequest/SCM/CreateEffect.rs",
-			"Line": 362,
-			"Fingerprint": "d1d80fd739a1ff06",
-			"Justification": "Legacy allowance in Element/Mountain/Configuration/Source/Track/Effect/CreateEffectForRequest/SCM/CreateEffect.rs: Legacy `let _ = <call-like>;` discards in Mountain/Hosted/Factory bridge code. Replace with propagation or Best_Effort(..., |Error| diagnostic); idempotent disposal callees and justified marker comments are excluded.",
-			"Expires": "2027-06-30"
-		},
-		{
-			"Rule": "let-underscore-call",
-			"Path": "Element/Mountain/Configuration/Source/Track/Effect/CreateEffectForRequest/SCM/CreateEffect.rs",
-			"Line": 400,
-			"Fingerprint": "d1d80fd739a1ff06",
-			"Justification": "Legacy allowance in Element/Mountain/Configuration/Source/Track/Effect/CreateEffectForRequest/SCM/CreateEffect.rs: Legacy `let _ = <call-like>;` discards in Mountain/Hosted/Factory bridge code. Replace with propagation or Best_Effort(..., |Error| diagnostic); idempotent disposal callees and justified marker comments are excluded.",
-			"Expires": "2027-06-30"
-		},
-		{
-			"Rule": "let-underscore-call",
-			"Path": "Element/Mountain/Configuration/Source/Track/Effect/CreateEffectForRequest/SCM/CreateEffect.rs",
-			"Line": 438,
-			"Fingerprint": "d1d80fd739a1ff06",
-			"Justification": "Legacy allowance in Element/Mountain/Configuration/Source/Track/Effect/CreateEffectForRequest/SCM/CreateEffect.rs: Legacy `let _ = <call-like>;` discards in Mountain/Hosted/Factory bridge code. Replace with propagation or Best_Effort(..., |Error| diagnostic); idempotent disposal callees and justified marker comments are excluded.",
-			"Expires": "2027-06-30"
-		},
-		{
-			"Rule": "let-underscore-call",
-			"Path": "Element/Mountain/Configuration/Source/Track/Effect/CreateEffectForRequest/SCM/CreateEffect.rs",
-			"Line": 476,
-			"Fingerprint": "d1d80fd739a1ff06",
-			"Justification": "Legacy allowance in Element/Mountain/Configuration/Source/Track/Effect/CreateEffectForRequest/SCM/CreateEffect.rs: Legacy `let _ = <call-like>;` discards in Mountain/Hosted/Factory bridge code. Replace with propagation or Best_Effort(..., |Error| diagnostic); idempotent disposal callees and justified marker comments are excluded.",
-			"Expires": "2027-06-30"
-		},
-		{
-			"Rule": "let-underscore-call",
-			"Path": "Element/Mountain/Configuration/Source/Track/Effect/CreateEffectForRequest/SCM/CreateEffect.rs",
-			"Line": 466,
-			"Fingerprint": "f0d29485e5649e5c",
-			"Justification": "Legacy allowance in Element/Mountain/Configuration/Source/Track/Effect/CreateEffectForRequest/SCM/CreateEffect.rs: Legacy `let _ = <call-like>;` discards in Mountain/Hosted/Factory bridge code. Replace with propagation or Best_Effort(..., |Error| diagnostic); idempotent disposal callees and justified marker comments are excluded.",
-			"Expires": "2027-06-30"
-		},
-		{
-			"Rule": "let-underscore-call",
-			"Path": "Element/Mountain/Configuration/Source/Track/Effect/CreateEffectForRequest/SCM/CreateEffect.rs",
-			"Line": 390,
-			"Fingerprint": "fa0fd076ffdc5840",
-			"Justification": "Legacy allowance in Element/Mountain/Configuration/Source/Track/Effect/CreateEffectForRequest/SCM/CreateEffect.rs: Legacy `let _ = <call-like>;` discards in Mountain/Hosted/Factory bridge code. Replace with propagation or Best_Effort(..., |Error| diagnostic); idempotent disposal callees and justified marker comments are excluded.",
-			"Expires": "2027-06-30"
-		},
-		{
-			"Rule": "let-underscore-call",
-			"Path": "Element/Mountain/Configuration/Source/Track/Effect/CreateEffectForRequest/SCM/Replay/Actor.rs",
-			"Line": 209,
-			"Fingerprint": "001a86e03580a90c",
-			"Justification": "Legacy allowance in Element/Mountain/Configuration/Source/Track/Effect/CreateEffectForRequest/SCM/Replay/Actor.rs: Legacy `let _ = <call-like>;` discards in Mountain/Hosted/Factory bridge code. Replace with propagation or Best_Effort(..., |Error| diagnostic); idempotent disposal callees and justified marker comments are excluded.",
-			"Expires": "2027-06-30"
-		},
-		{
-			"Rule": "let-underscore-call",
-			"Path": "Element/Mountain/Configuration/Source/Track/Effect/CreateEffectForRequest/SCM/Replay/Actor.rs",
-			"Line": 482,
-			"Fingerprint": "3462c86eed7fbbe1",
-			"Justification": "Legacy allowance in Element/Mountain/Configuration/Source/Track/Effect/CreateEffectForRequest/SCM/Replay/Actor.rs: Legacy `let _ = <call-like>;` discards in Mountain/Hosted/Factory bridge code. Replace with propagation or Best_Effort(..., |Error| diagnostic); idempotent disposal callees and justified marker comments are excluded.",
-			"Expires": "2027-06-30"
-		},
-		{
-			"Rule": "let-underscore-call",
-			"Path": "Element/Mountain/Configuration/Source/Track/Effect/CreateEffectForRequest/SCM/Replay/Actor.rs",
-			"Line": 472,
-			"Fingerprint": "4f94354d7aa523b9",
-			"Justification": "Legacy allowance in Element/Mountain/Configuration/Source/Track/Effect/CreateEffectForRequest/SCM/Replay/Actor.rs: Legacy `let _ = <call-like>;` discards in Mountain/Hosted/Factory bridge code. Replace with propagation or Best_Effort(..., |Error| diagnostic); idempotent disposal callees and justified marker comments are excluded.",
-			"Expires": "2027-06-30"
-		},
-		{
-			"Rule": "let-underscore-call",
-			"Path": "Element/Mountain/Configuration/Source/Track/Effect/CreateEffectForRequest/SCM/Replay/Actor.rs",
-			"Line": 512,
-			"Fingerprint": "715a48cc491a6c75",
-			"Justification": "Legacy allowance in Element/Mountain/Configuration/Source/Track/Effect/CreateEffectForRequest/SCM/Replay/Actor.rs: Legacy `let _ = <call-like>;` discards in Mountain/Hosted/Factory bridge code. Replace with propagation or Best_Effort(..., |Error| diagnostic); idempotent disposal callees and justified marker comments are excluded.",
-			"Expires": "2027-06-30"
-		},
-		{
-			"Rule": "let-underscore-call",
-			"Path": "Element/Mountain/Configuration/Source/Track/Effect/CreateEffectForRequest/SCM/Replay/Actor.rs",
-			"Line": 398,
-			"Fingerprint": "7dde0ccbae864ce7",
-			"Justification": "Legacy allowance in Element/Mountain/Configuration/Source/Track/Effect/CreateEffectForRequest/SCM/Replay/Actor.rs: Legacy `let _ = <call-like>;` discards in Mountain/Hosted/Factory bridge code. Replace with propagation or Best_Effort(..., |Error| diagnostic); idempotent disposal callees and justified marker comments are excluded.",
-			"Expires": "2027-06-30"
-		},
-		{
-			"Rule": "let-underscore-call",
-			"Path": "Element/Mountain/Configuration/Source/Track/Effect/CreateEffectForRequest/SCM/Replay/Actor.rs",
-			"Line": 549,
-			"Fingerprint": "8f241954c9afe29d",
-			"Justification": "Legacy allowance in Element/Mountain/Configuration/Source/Track/Effect/CreateEffectForRequest/SCM/Replay/Actor.rs: Legacy `let _ = <call-like>;` discards in Mountain/Hosted/Factory bridge code. Replace with propagation or Best_Effort(..., |Error| diagnostic); idempotent disposal callees and justified marker comments are excluded.",
-			"Expires": "2027-06-30"
-		},
-		{
-			"Rule": "let-underscore-call",
-			"Path": "Element/Mountain/Configuration/Source/Track/Effect/CreateEffectForRequest/SCM/Replay/Actor.rs",
-			"Line": 405,
-			"Fingerprint": "94fd6d9fd2471eec",
-			"Justification": "Legacy allowance in Element/Mountain/Configuration/Source/Track/Effect/CreateEffectForRequest/SCM/Replay/Actor.rs: Legacy `let _ = <call-like>;` discards in Mountain/Hosted/Factory bridge code. Replace with propagation or Best_Effort(..., |Error| diagnostic); idempotent disposal callees and justified marker comments are excluded.",
-			"Expires": "2027-06-30"
-		},
-		{
-			"Rule": "let-underscore-call",
-			"Path": "Element/Mountain/Configuration/Source/Track/Effect/CreateEffectForRequest/SCM/Replay/Actor.rs",
-			"Line": 517,
-			"Fingerprint": "9a2da3f30c0a9ed3",
-			"Justification": "Legacy allowance in Element/Mountain/Configuration/Source/Track/Effect/CreateEffectForRequest/SCM/Replay/Actor.rs: Legacy `let _ = <call-like>;` discards in Mountain/Hosted/Factory bridge code. Replace with propagation or Best_Effort(..., |Error| diagnostic); idempotent disposal callees and justified marker comments are excluded.",
-			"Expires": "2027-06-30"
-		},
-		{
-			"Rule": "let-underscore-call",
-			"Path": "Element/Mountain/Configuration/Source/Track/Effect/CreateEffectForRequest/SCM/Replay/Actor.rs",
-			"Line": 239,
-			"Fingerprint": "a07b13032bb33cb1",
-			"Justification": "Legacy allowance in Element/Mountain/Configuration/Source/Track/Effect/CreateEffectForRequest/SCM/Replay/Actor.rs: Legacy `let _ = <call-like>;` discards in Mountain/Hosted/Factory bridge code. Replace with propagation or Best_Effort(..., |Error| diagnostic); idempotent disposal callees and justified marker comments are excluded.",
-			"Expires": "2027-06-30"
-		},
-		{
-			"Rule": "let-underscore-call",
-			"Path": "Element/Mountain/Configuration/Source/Track/Effect/CreateEffectForRequest/SCM/Replay/Actor.rs",
-			"Line": 435,
-			"Fingerprint": "a07b13032bb33cb1",
-			"Justification": "Legacy allowance in Element/Mountain/Configuration/Source/Track/Effect/CreateEffectForRequest/SCM/Replay/Actor.rs: Legacy `let _ = <call-like>;` discards in Mountain/Hosted/Factory bridge code. Replace with propagation or Best_Effort(..., |Error| diagnostic); idempotent disposal callees and justified marker comments are excluded.",
-			"Expires": "2027-06-30"
-		},
-		{
-			"Rule": "let-underscore-call",
 			"Path": "Element/Mountain/Configuration/Source/Track/Effect/CreateEffectForRequest/Search/CreateEffect.rs",
 			"Line": 161,
 			"Fingerprint": "f933c664cf514a61",
@@ -8891,64 +7859,8 @@
 		{
 			"Rule": "let-underscore-call",
 			"Path": "Element/Mountain/Configuration/Source/Track/Effect/CreateEffectForRequest/Task/Execution/SpawnLocalTask.rs",
-			"Line": 648,
-			"Fingerprint": "10c98e66d91ed89f",
-			"Justification": "Legacy allowance in Element/Mountain/Configuration/Source/Track/Effect/CreateEffectForRequest/Task/Execution/SpawnLocalTask.rs: Legacy `let _ = <call-like>;` discards in Mountain/Hosted/Factory bridge code. Replace with propagation or Best_Effort(..., |Error| diagnostic); idempotent disposal callees and justified marker comments are excluded.",
-			"Expires": "2027-06-30"
-		},
-		{
-			"Rule": "let-underscore-call",
-			"Path": "Element/Mountain/Configuration/Source/Track/Effect/CreateEffectForRequest/Task/Execution/SpawnLocalTask.rs",
-			"Line": 304,
-			"Fingerprint": "9415dbf776fceb11",
-			"Justification": "Legacy allowance in Element/Mountain/Configuration/Source/Track/Effect/CreateEffectForRequest/Task/Execution/SpawnLocalTask.rs: Legacy `let _ = <call-like>;` discards in Mountain/Hosted/Factory bridge code. Replace with propagation or Best_Effort(..., |Error| diagnostic); idempotent disposal callees and justified marker comments are excluded.",
-			"Expires": "2027-06-30"
-		},
-		{
-			"Rule": "let-underscore-call",
-			"Path": "Element/Mountain/Configuration/Source/Track/Effect/CreateEffectForRequest/Task/Execution/SpawnLocalTask.rs",
-			"Line": 769,
-			"Fingerprint": "a90b987a4d5975d9",
-			"Justification": "Legacy allowance in Element/Mountain/Configuration/Source/Track/Effect/CreateEffectForRequest/Task/Execution/SpawnLocalTask.rs: Legacy `let _ = <call-like>;` discards in Mountain/Hosted/Factory bridge code. Replace with propagation or Best_Effort(..., |Error| diagnostic); idempotent disposal callees and justified marker comments are excluded.",
-			"Expires": "2027-06-30"
-		},
-		{
-			"Rule": "let-underscore-call",
-			"Path": "Element/Mountain/Configuration/Source/Track/Effect/CreateEffectForRequest/Task/Execution/SpawnLocalTask.rs",
-			"Line": 429,
-			"Fingerprint": "e69eeae66cf24857",
-			"Justification": "Legacy allowance in Element/Mountain/Configuration/Source/Track/Effect/CreateEffectForRequest/Task/Execution/SpawnLocalTask.rs: Legacy `let _ = <call-like>;` discards in Mountain/Hosted/Factory bridge code. Replace with propagation or Best_Effort(..., |Error| diagnostic); idempotent disposal callees and justified marker comments are excluded.",
-			"Expires": "2027-06-30"
-		},
-		{
-			"Rule": "let-underscore-call",
-			"Path": "Element/Mountain/Configuration/Source/Track/Effect/CreateEffectForRequest/Task/Execution/SpawnLocalTask.rs",
-			"Line": 464,
-			"Fingerprint": "e69eeae66cf24857",
-			"Justification": "Legacy allowance in Element/Mountain/Configuration/Source/Track/Effect/CreateEffectForRequest/Task/Execution/SpawnLocalTask.rs: Legacy `let _ = <call-like>;` discards in Mountain/Hosted/Factory bridge code. Replace with propagation or Best_Effort(..., |Error| diagnostic); idempotent disposal callees and justified marker comments are excluded.",
-			"Expires": "2027-06-30"
-		},
-		{
-			"Rule": "let-underscore-call",
-			"Path": "Element/Mountain/Configuration/Source/Track/Effect/CreateEffectForRequest/Task/Execution/SpawnLocalTask.rs",
-			"Line": 678,
-			"Fingerprint": "e69eeae66cf24857",
-			"Justification": "Legacy allowance in Element/Mountain/Configuration/Source/Track/Effect/CreateEffectForRequest/Task/Execution/SpawnLocalTask.rs: Legacy `let _ = <call-like>;` discards in Mountain/Hosted/Factory bridge code. Replace with propagation or Best_Effort(..., |Error| diagnostic); idempotent disposal callees and justified marker comments are excluded.",
-			"Expires": "2027-06-30"
-		},
-		{
-			"Rule": "let-underscore-call",
-			"Path": "Element/Mountain/Configuration/Source/Track/Effect/CreateEffectForRequest/Task/Execution/SpawnLocalTask.rs",
 			"Line": 656,
 			"Fingerprint": "f0b5afb4aaac8e10",
-			"Justification": "Legacy allowance in Element/Mountain/Configuration/Source/Track/Effect/CreateEffectForRequest/Task/Execution/SpawnLocalTask.rs: Legacy `let _ = <call-like>;` discards in Mountain/Hosted/Factory bridge code. Replace with propagation or Best_Effort(..., |Error| diagnostic); idempotent disposal callees and justified marker comments are excluded.",
-			"Expires": "2027-06-30"
-		},
-		{
-			"Rule": "let-underscore-call",
-			"Path": "Element/Mountain/Configuration/Source/Track/Effect/CreateEffectForRequest/Task/Execution/SpawnLocalTask.rs",
-			"Line": 494,
-			"Fingerprint": "ff2d6d2fb32b631a",
 			"Justification": "Legacy allowance in Element/Mountain/Configuration/Source/Track/Effect/CreateEffectForRequest/Task/Execution/SpawnLocalTask.rs: Legacy `let _ = <call-like>;` discards in Mountain/Hosted/Factory bridge code. Replace with propagation or Best_Effort(..., |Error| diagnostic); idempotent disposal callees and justified marker comments are excluded.",
 			"Expires": "2027-06-30"
 		},
@@ -9006,22 +7918,6 @@
 			"Line": 271,
 			"Fingerprint": "c32c288dd1f7b713",
 			"Justification": "Legacy allowance in Element/Mountain/Configuration/Source/Track/Effect/CreateEffectForRequest/UserInterface/CreateEffect.rs: Legacy `let _ = <call-like>;` discards in Mountain/Hosted/Factory bridge code. Replace with propagation or Best_Effort(..., |Error| diagnostic); idempotent disposal callees and justified marker comments are excluded.",
-			"Expires": "2027-06-30"
-		},
-		{
-			"Rule": "let-underscore-call",
-			"Path": "Element/Mountain/Configuration/Source/Track/Effect/CreateEffectForRequest/WindowUI/CreateEffect.rs",
-			"Line": 232,
-			"Fingerprint": "04c5addcf3795e6b",
-			"Justification": "Legacy allowance in Element/Mountain/Configuration/Source/Track/Effect/CreateEffectForRequest/WindowUI/CreateEffect.rs: Legacy `let _ = <call-like>;` discards in Mountain/Hosted/Factory bridge code. Replace with propagation or Best_Effort(..., |Error| diagnostic); idempotent disposal callees and justified marker comments are excluded.",
-			"Expires": "2027-06-30"
-		},
-		{
-			"Rule": "let-underscore-call",
-			"Path": "Element/Mountain/Configuration/Source/Track/Effect/CreateEffectForRequest/WindowUI/CreateEffect.rs",
-			"Line": 440,
-			"Fingerprint": "766cee1381794d27",
-			"Justification": "Legacy allowance in Element/Mountain/Configuration/Source/Track/Effect/CreateEffectForRequest/WindowUI/CreateEffect.rs: Legacy `let _ = <call-like>;` discards in Mountain/Hosted/Factory bridge code. Replace with propagation or Best_Effort(..., |Error| diagnostic); idempotent disposal callees and justified marker comments are excluded.",
 			"Expires": "2027-06-30"
 		},
 		{
@@ -9142,22 +8038,6 @@
 			"Line": 60,
 			"Fingerprint": "bf4be5ed36f9b02c",
 			"Justification": "Legacy allowance in Substrate/Hosted/Source/FactScan/Lock/Exclusive.rs: Legacy `let _ = <call-like>;` discards in Mountain/Hosted/Factory bridge code. Replace with propagation or Best_Effort(..., |Error| diagnostic); idempotent disposal callees and justified marker comments are excluded.",
-			"Expires": "2027-06-30"
-		},
-		{
-			"Rule": "let-underscore-call",
-			"Path": "Substrate/Hosted/Source/File/Transaction.rs",
-			"Line": 969,
-			"Fingerprint": "2ded867302546213",
-			"Justification": "Legacy allowance in Substrate/Hosted/Source/File/Transaction.rs: Legacy `let _ = <call-like>;` discards in Mountain/Hosted/Factory bridge code. Replace with propagation or Best_Effort(..., |Error| diagnostic); idempotent disposal callees and justified marker comments are excluded.",
-			"Expires": "2027-06-30"
-		},
-		{
-			"Rule": "let-underscore-call",
-			"Path": "Substrate/Hosted/Source/File/Transaction.rs",
-			"Line": 596,
-			"Fingerprint": "6d3add51b14efb5a",
-			"Justification": "Legacy allowance in Substrate/Hosted/Source/File/Transaction.rs: Legacy `let _ = <call-like>;` discards in Mountain/Hosted/Factory bridge code. Replace with propagation or Best_Effort(..., |Error| diagnostic); idempotent disposal callees and justified marker comments are excluded.",
 			"Expires": "2027-06-30"
 		},
 		{

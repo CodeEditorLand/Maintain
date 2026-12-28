@@ -20,6 +20,7 @@ pub const Output_Schema:&str = "Land.AssetTables/1";
 /// One fingerprinted input file with its SHA-256 digest.
 #[derive(Clone, Debug, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
 pub struct InputDigest {
+
 	pub Path:String,
 
 	/// `File` for a digested file. Absent optional label tables are recorded
@@ -35,6 +36,7 @@ pub struct InputDigest {
 /// `Hosted::MIME::FromExtension::ROWS` table.
 #[derive(Clone, Debug, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
 pub struct MIMERow {
+
 	/// Lowercase extension without the leading dot.
 	pub Extension:String,
 
@@ -56,6 +58,7 @@ pub struct MIMERow {
 /// One built-in theme contribution with its resolved label.
 #[derive(Clone, Debug, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
 pub struct ThemeRow {
+
 	/// Extension id (`<publisher>.<name>`) the contribution belongs to.
 	pub ExtensionID:String,
 
@@ -88,6 +91,7 @@ pub struct ThemeRow {
 /// One icon variant row projected from `Icon::Variant::Enum::All`.
 #[derive(Clone, Debug, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
 pub struct IconRow {
+
 	/// Stable variant key (`default`, `rustonly`, `nodefirst`, `full`,
 	/// `bundled`, `embedded` or `reactor`).
 	pub Key:String,
@@ -120,6 +124,7 @@ pub struct IconRow {
 /// One declared asset file with its consumer edges.
 #[derive(Clone, Debug, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
 pub struct AssetRow {
+
 	/// Land-root-relative path of the declared asset.
 	pub Path:String,
 
@@ -142,6 +147,7 @@ pub struct AssetRow {
 /// One gallery configuration row from the authored product document.
 #[derive(Clone, Debug, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
 pub struct GalleryRow {
+
 	pub Key:String,
 
 	pub Value:String,

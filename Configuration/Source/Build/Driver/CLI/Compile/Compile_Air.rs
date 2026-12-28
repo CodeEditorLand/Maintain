@@ -18,6 +18,7 @@ pub(crate) fn Fn(
 
 	Release:bool,
 ) -> Type<()> {
+
 	let Features =
 		Environment.get("AirFeatures").map(|Each| Each.as_str()).unwrap_or("");
 
@@ -52,6 +53,7 @@ pub(crate) fn Fn(
 /// The Cargo argument list for one Air sidecar build; empty when the profile
 /// selects no Air features (base and Rest-kind profiles).
 fn Arguments(Features:&str, Release:bool) -> Vec<String> {
+
 	let Features = Normalize_Features(Features);
 
 	if Features.is_empty() {
@@ -76,10 +78,12 @@ fn Arguments(Features:&str, Release:bool) -> Vec<String> {
 
 /// Trim, drop empties and deduplicate a comma-separated feature list.
 fn Normalize_Features(Features:&str) -> String {
+
 	let mut Out:Vec<&str> = Vec::new();
 
 	for Feature in
 		Features.split(',').map(str::trim).filter(|Each| !Each.is_empty())
+
 	{
 		if !Out.contains(&Feature) {
 			Out.push(Feature);
@@ -105,27 +109,42 @@ mod Tests {
 		assert_eq!(
 			vec![
 				"build".to_string(),
+
 				"-p".to_string(),
+
 				"Air".to_string(),
+
 				"--bin".to_string(),
+
 				"Air".to_string(),
+
 				"--features".to_string(),
+
 				"ReactorIndexing".to_string(),
 			],
+
 			Arguments(" ReactorIndexing, ReactorIndexing ", false)
 		);
 
 		assert_eq!(
 			vec![
 				"build".to_string(),
+
 				"-p".to_string(),
+
 				"Air".to_string(),
+
 				"--bin".to_string(),
+
 				"Air".to_string(),
+
 				"--release".to_string(),
+
 				"--features".to_string(),
+
 				"ReactorIndexing".to_string(),
 			],
+
 			Arguments("ReactorIndexing", true)
 		);
 	}

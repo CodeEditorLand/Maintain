@@ -10,6 +10,7 @@
 //!   shared contract.
 
 impl Struct {
+
 	/// Whether the walk may enter one directory.
 	///
 	/// A refused directory is never opened, so this is the only place a
@@ -58,6 +59,7 @@ impl Struct {
 			.components()
 			.next()
 			.map(crate::Policy::Scope::Discover::Support::Path::IsVendor::Fn)
+
 		{
 			Some(true) => {},
 
@@ -72,6 +74,7 @@ impl Struct {
 		self.Repos.iter().any(|Repository| {
 			At == *Repository
 				|| At.starts_with(&format!("{}/", Repository))
+
 				|| Repository.starts_with(&format!("{}/", At))
 		})
 	}

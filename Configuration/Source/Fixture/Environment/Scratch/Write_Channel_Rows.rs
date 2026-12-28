@@ -11,6 +11,7 @@ pub fn Fn(
 
 	Rows:&[Store::Contract::Channel::Type],
 ) -> Result<(), String> {
+
 	M!((Store::Contract::Channel::Write(Scratch, Rows)) |> Context("poisoned write"))?;
 
 	Ok(())

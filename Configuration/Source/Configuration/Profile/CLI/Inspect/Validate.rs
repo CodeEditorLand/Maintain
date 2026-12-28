@@ -23,6 +23,7 @@ pub fn From_Plan(
 
 	Check_Workbench:bool,
 ) -> Type<()> {
+
 	let Resolved = Context.Plan.Profile.as_str();
 
 	let Entry = &Context.Entry;
@@ -57,9 +58,12 @@ pub fn From_Plan(
 										Issues.push(format!(
 											concat!(
 												"Workbench '{}' not ",
+
 												"defined in workbench ",
+
 												"configuration"
 											),
+
 											Workbench
 										));
 									},
@@ -106,6 +110,7 @@ pub fn From_Plan(
 				false => {
 					println!(
 						"\n{} Warnings:",
+
 						Warnings.len().to_string().yellow()
 					);
 

@@ -3,6 +3,7 @@
 /// The role fills and opacities one render writes into the template.
 #[derive(Debug, Clone)]
 pub struct Recipe {
+
 	pub Accent:String,
 
 	pub Accent_Opacity:Option<String>,
@@ -13,6 +14,7 @@ pub struct Recipe {
 }
 
 impl Recipe {
+
 	/// The default recipe: the variant's accent, mark fill and mark opacity.
 	pub fn Of_Variant(Variant:crate::Icon::Variant::Enum) -> Self {
 		Self {
@@ -40,6 +42,7 @@ pub fn Render(
 
 	Variant:crate::Icon::Variant::Enum,
 ) -> Result<String, String> {
+
 	Render_With(Source, Variant, &Recipe::Of_Variant(Variant))
 }
 
@@ -52,6 +55,7 @@ pub fn Render_With(
 
 	Recipe:&Recipe,
 ) -> Result<String, String> {
+
 	let Document =
 		M!((roxmltree::Document::parse(Source)) |> Context("icon SVG"))?;
 
@@ -71,6 +75,7 @@ pub fn Render_With(
 	// back on the root so the file is a real SVG document.
 	Ok(match Rendered.strip_prefix("<svg") {
 		Some(Rest)
+
 			if !Rest.starts_with(" xmlns=\"http://www.w3.org/2000/svg\"") =>
 		{
 			format!("<svg xmlns=\"http://www.w3.org/2000/svg\"{Rest}")
@@ -87,6 +92,7 @@ fn Render_Node(
 
 	Recipe:&Recipe,
 ) -> Result<String, String> {
+
 	if let Some(When) = Node.attribute("data-icon-when") {
 		if !When_Matches(When, Variant) {
 			return Ok(String::new());
@@ -172,6 +178,7 @@ fn Render_Node(
 			if Mark && !Has_Opacity {
 				Attributes.push(Hosted::HTML::Attr::Fn(
 					"fill-opacity",
+
 					&Recipe.Mark_Opacity,
 				));
 			}
@@ -184,7 +191,9 @@ fn Render_Node(
 
 			Ok(Hosted::HTML::Tag::Fn(
 				Node.tag_name().name(),
+
 				&Attributes,
+
 				&Hosted::HTML::Fragment::Fn(&Children),
 			))
 		},
@@ -206,6 +215,7 @@ fn Render_Node(
 }
 
 fn When_Matches(When:&str, Variant:crate::Icon::Variant::Enum) -> bool {
+
 	for Part in When.split(',') {
 		let Part = Part.trim();
 

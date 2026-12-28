@@ -4,6 +4,7 @@
 /// the tuple-returning helper and the test module are recorded as blind spots.
 #[test]
 fn Fn() {
+
 	let Text = crate::Support::Land::Fn(
 		"Element/Mountain/Configuration/Source/Environment/Workspace/DocumentProvider/OpenDocument.rs",
 	);
@@ -15,12 +16,15 @@ fn Fn() {
 		Calls.iter().any(|Each| {
 			Each.Function == "OpenDocument" && Each.Variant == "DocumentsOpen"
 		}),
+
 		"the open emit inside OpenDocument is read"
 	);
 
 	assert_eq!(
 		Calls.len(),
+
 		1,
+
 		"only the top-level function's direct call site is read"
 	);
 
@@ -30,6 +34,7 @@ fn Fn() {
 	// omitted from `Calls`.
 	assert!(
 		!Calls.iter().any(|Each| Each.Function == "AlreadyOpenEvent"),
+
 		"the tuple-returning helper's call is not walked"
 	);
 
@@ -39,6 +44,7 @@ fn Fn() {
 				&crate::Support::LandRoot::Fn()
 			)
 			.expect("the event table reads"),
+
 			&Calls
 		)
 		.iter()
@@ -47,6 +53,7 @@ fn Fn() {
 				&& Each.Variant == "DocumentsOpen"
 				&& Each.Wire == "sky://documents/open"
 		}),
+
 		"the variant joins to the wire the event table states"
 	);
 }

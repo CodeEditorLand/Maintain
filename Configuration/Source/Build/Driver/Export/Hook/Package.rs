@@ -12,6 +12,7 @@
 /// the executable, still refuses configured distribution settings, and never
 /// applies to a build that did not ask Tauri to skip bundling.
 pub(crate) fn Fn(Context:&Context) -> Result<Outcome, String> {
+
 	if Context.Profile != "web-browser" && No_Bundle(Context) {
 		return Portable(Context);
 	}
@@ -27,6 +28,7 @@ pub(crate) fn Fn(Context:&Context) -> Result<Outcome, String> {
 			format!("bundle unreadable: {}: {Cause}", Path.display())
 		})?
 		.is_dir()
+
 	{
 		return Err(format!("bundle is not a directory: {}", Path.display()));
 	}
@@ -36,6 +38,7 @@ pub(crate) fn Fn(Context:&Context) -> Result<Outcome, String> {
 			format!("bundle unreadable: {}: {Cause}", Path.display())
 		})?
 		.count()
+
 		== 0
 	{
 		return Err(format!("bundle directory is empty: {}", Path.display()));
@@ -56,6 +59,7 @@ pub(crate) fn Fn(Context:&Context) -> Result<Outcome, String> {
 
 /// Whether the build asked Tauri to skip installer bundling (`--no-bundle`).
 fn No_Bundle(Context:&Context) -> bool {
+
 	Context.BuildArgs.iter().any(|Each| Each == "--no-bundle")
 }
 
@@ -65,14 +69,18 @@ fn No_Bundle(Context:&Context) -> bool {
 /// workspace target; a standalone crate build writes under
 /// `Element/Mountain/Target`.
 fn Portable_Path(Context:&Context) -> PathBuf {
+
 	let Level = Tier(Context);
 
 	let Binary = format!("Mountain{}", std::env::consts::EXE_SUFFIX);
 
 	crate::Build::Driver::Export::Bundle::Target_Artifact::Fn(
 		&Context.Root,
+
 		Level,
+
 		&[Binary],
+
 		|Each| Each.is_file(),
 	)
 }
@@ -83,6 +91,7 @@ fn Portable_Path(Context:&Context) -> PathBuf {
 /// Configured distribution settings are still refused because a portable
 /// build produces no installer to verify.
 fn Portable(Context:&Context) -> Result<Outcome, String> {
+
 	if Distribution_Configured(Context) {
 		return Err(String::from(
 			"--no-bundle: binary distribution settings are configured but a \
@@ -95,6 +104,7 @@ fn Portable(Context:&Context) -> Result<Outcome, String> {
 
 	M!(Guard(
 		Path.exists(),
+
 		format!("portable app absent: {}", Path.display())
 	));
 
@@ -161,4 +171,5 @@ use crate::Build::Driver::{
 	},
 	Procedure::{Handler::Type as Handler, Outcome::Struct as Outcome},
 };
+
 use self::Fn as Package;

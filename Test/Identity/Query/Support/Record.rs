@@ -2,6 +2,7 @@
 
 /// The record this checkout produces.
 pub(crate) fn Fn() -> Identity::Struct {
+
 	let Package =
 		std::env::current_dir().expect("the test has a working directory");
 
@@ -14,8 +15,10 @@ pub(crate) fn Fn() -> Identity::Struct {
 }
 
 use salsa::Setter;
+
 use LibraryMaintain::{
 	Identity::{Capture, Fingerprint},
 	Query::{Build, Input},
 };
+
 use Store::Inventory::Query::Database;

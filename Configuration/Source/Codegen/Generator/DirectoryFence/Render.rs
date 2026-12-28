@@ -17,6 +17,7 @@
 
 /// Render one directory fence projection.
 pub fn Fn(Target:&super::Target::Struct) -> String {
+
 	let mut Names:Vec<&str> = Vec::new();
 
 	for Name in crate::Runtime::Walk::Skip::Build::Const
@@ -24,6 +25,7 @@ pub fn Fn(Target:&super::Target::Struct) -> String {
 		.chain(crate::Runtime::Walk::Skip::Dependency::Const.iter())
 		.chain(crate::Runtime::Walk::Skip::Generated::Const.iter())
 		.chain(crate::Runtime::Walk::Skip::Cache::Const.iter())
+
 	{
 		Names.push(*Name);
 	}

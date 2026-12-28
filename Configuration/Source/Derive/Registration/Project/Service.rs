@@ -23,6 +23,7 @@
 /// One service registration.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct Struct {
+
 	/// The service identifier.
 	pub Service:String,
 

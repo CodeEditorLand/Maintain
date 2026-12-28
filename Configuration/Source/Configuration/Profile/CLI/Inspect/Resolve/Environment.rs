@@ -18,6 +18,7 @@ use bbtree::unsync::BBTreeMap;
 
 /// Render the resolved environment as sorted shell assignments.
 pub fn Fn(Model:&super::Model::Struct) -> String {
+
 	let mut Out = String::new();
 
 	for (Key, Value) in &Model.Environment {
@@ -35,6 +36,7 @@ pub fn Fn(Model:&super::Model::Struct) -> String {
 
 /// Render a shell variable name bare when it is a valid identifier.
 fn Key_Word(Key:&str) -> String {
+
 	let mut Chars = Key.chars();
 
 	if match Chars.next() {
@@ -52,6 +54,7 @@ fn Key_Word(Key:&str) -> String {
 
 /// Single-quote one shell word, escaping embedded single quotes.
 fn Quote(Word:&str) -> String {
+
 	let mut Out = String::with_capacity(Word.len() + 2);
 
 	Out.push('\'');
@@ -104,6 +107,7 @@ mod Tests {
 
 				Features_Declared:false,
 			}),
+
 			"Alpha='it'\\''s'\nEmpty=''\nZeta='a b'\n"
 		);
 	}

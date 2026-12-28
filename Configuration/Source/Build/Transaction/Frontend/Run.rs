@@ -23,9 +23,11 @@ const DEFAULT_TEMP_GRACE_SECS:u64 = 300;
 
 /// Whether the reactor build cache is enabled for this process.
 fn Enabled() -> bool {
+
 	!std::env::var("LAND_REACTOR_BUILD").ok().is_some_and(|Value| {
 		matches!(
 			Value.trim().to_ascii_lowercase().as_str(),
+
 			"0" | "false" | "off" | "no" | "disabled"
 		)
 	})
@@ -33,6 +35,7 @@ fn Enabled() -> bool {
 
 /// Print one frontend-cache decision when tracing is on.
 fn Trace(What:&str) {
+
 	if Enabled() {
 		Hosted::BestEffort_Stderr!(
 			"[land-reactor-build] frontend-cache {What}"
@@ -47,6 +50,7 @@ fn Short(Digest:&str) -> &str { Digest.get(..12).unwrap_or(Digest) }
 /// process.
 #[derive(Clone)]
 pub(crate) struct Context {
+
 	/// Cache directory holding the marker file.
 	pub(crate) Dir:PathBuf,
 
@@ -61,6 +65,7 @@ pub(crate) struct Context {
 }
 
 impl Context {
+
 	/// Resolve the cache context from the environment and `Root`.
 	fn Of(Root:&Path) -> Self {
 		let Workspace = Hosted::File::Workspace_Root::Fn(Root)
@@ -101,6 +106,7 @@ impl Context {
 
 /// Process-wide counters used by contexts resolved from the environment.
 fn Global_Counters() -> Arc<Counters> {
+
 	static GLOBAL:OnceLock<Arc<Counters>> = OnceLock::new();
 
 	GLOBAL.get_or_init(|| Arc::new(Counters::default())).clone()
@@ -109,6 +115,7 @@ fn Global_Counters() -> Arc<Counters> {
 /// Fixed-size process counters: bounded memory regardless of cache size.
 #[derive(Default)]
 pub(crate) struct Counters {
+
 	Hits:AtomicU64,
 
 	Repairs:AtomicU64,
@@ -123,6 +130,7 @@ pub(crate) struct Counters {
 /// One point-in-time copy of the counters.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub(crate) struct Stats {
+
 	/// Runs skipped because the inputs, Sky pages and frontend all matched.
 	pub(crate) Hits:u64,
 
@@ -143,6 +151,7 @@ pub(crate) struct Stats {
 }
 
 impl Counters {
+
 	/// Record one verified hit.
 	fn Hit(&self) { self.Hits.fetch_add(1, Ordering::Relaxed); }
 
@@ -196,6 +205,7 @@ pub(crate) fn Fn<E>(
 
 	Materialize:impl FnOnce() -> Result<(), E>,
 ) -> Result<(), E> {
+
 	if !Enabled() {
 		return Full();
 	}
@@ -219,6 +229,7 @@ pub(crate) fn Fn_With<E>(
 
 	Materialize:impl FnOnce() -> Result<(), E>,
 ) -> Result<(), E> {
+
 	let Some(Fingerprint) = Fingerprint::Fn(Root, Env, Generator) else {
 		Context.Counters.Skip();
 
@@ -245,11 +256,13 @@ pub(crate) fn Fn_With<E>(
 
 		if Pages_Match
 			&& Current_Outputs.as_deref() == Some(Seen.Outputs.as_str())
+
 		{
 			Context.Counters.Hit();
 
 			Trace(&format!(
 				"hit: Sky pages and Target/frontend unchanged (key {})",
+
 				Short(&Fingerprint)
 			));
 

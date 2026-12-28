@@ -11,6 +11,7 @@
 
 /// Collect every `.rs` file under `Dir`, sorted per directory.
 pub(crate) fn Fn(Dir:&Path, Out:&mut Vec<PathBuf>) {
+
 	let Entries = match std::fs::read_dir(Dir) {
 		Ok(Each) => Each,
 
@@ -26,6 +27,7 @@ pub(crate) fn Fn(Dir:&Path, Out:&mut Vec<PathBuf>) {
 		if Path.is_dir() {
 			Fn(&Path, Out);
 		} else if Path.extension().and_then(|Each| Each.to_str()) == Some("rs")
+
 		{
 			Out.push(Path);
 		}

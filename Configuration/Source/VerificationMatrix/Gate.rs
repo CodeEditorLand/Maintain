@@ -31,6 +31,7 @@
 
 /// Run the verification matrix gate against the tree.
 pub fn Check(Root:&Path) -> Result<(), String> {
+
 	let Matrix = Evaluate::Derive(Registry::Rows(), Registry::Gaps());
 
 	let mut Errors:Vec<String> = Matrix
@@ -39,8 +40,11 @@ pub fn Check(Root:&Path) -> Result<(), String> {
 		.map(|Finding| {
 			format!(
 				"{}: row `{}`: {}",
+
 				Finding.Kind.Label(),
+
 				Finding.Row,
+
 				Finding.Detail
 			)
 		})
@@ -58,6 +62,7 @@ pub fn Check(Root:&Path) -> Result<(), String> {
 }
 
 fn Validate_Row(Root:&Path, Row:&Row, Errors:&mut Vec<String>) {
+
 	for Gate in Row.Structural_Gates {
 		Validate_Gate(Gate, Errors);
 	}
@@ -84,14 +89,17 @@ fn Validate_Row(Root:&Path, Row:&Row, Errors:&mut Vec<String>) {
 }
 
 fn Validate_Gate(Gate:&Gate_Reference, Errors:&mut Vec<String>) {
+
 	match Gate.Kind {
 		Gate_Kind::Validator => {
 			if !crate::Registry::Validators()
 				.iter()
 				.any(|Each| Each.Name == Gate.Name)
+
 			{
 				Errors.push(format!(
 					"validator `{}` referenced by the matrix is not registered",
+
 					Gate.Name
 				));
 			}
@@ -101,6 +109,7 @@ fn Validate_Gate(Gate:&Gate_Reference, Errors:&mut Vec<String>) {
 			let Needle = format!("\"{}\"", Gate.Name);
 
 			let Named = include_str!("../Gate.rs").contains(&Needle)
+
 				|| include_str!("../Gate/Derivation.rs").contains(&Needle);
 
 			if !Named {
@@ -121,6 +130,7 @@ fn Validate_Unit_Test(
 
 	Errors:&mut Vec<String>,
 ) {
+
 	match std::fs::read_to_string(Root.join(Test.Path)) {
 		Ok(Text) => {
 			let Needle = format!("fn {}(", Test.Name);
@@ -128,6 +138,7 @@ fn Validate_Unit_Test(
 			if !Text.contains(&Needle) {
 				Errors.push(format!(
 					"unit test anchor `{}#{}` is not present in the file",
+
 					Test.Path, Test.Name
 				));
 			}
@@ -146,11 +157,13 @@ fn Validate_Vitest_Test(
 
 	Errors:&mut Vec<String>,
 ) {
+
 	match std::fs::read_to_string(Root.join(Test.Path)) {
 		Ok(Text) => {
 			if !Text.contains(Test.Name) {
 				Errors.push(format!(
 					"vitest test anchor `{}#{}` is not present in the file",
+
 					Test.Path, Test.Name
 				));
 			}
@@ -169,6 +182,7 @@ fn Validate_Evidence(
 
 	Errors:&mut Vec<String>,
 ) {
+
 	if Evidence.Schema.is_empty() {
 		Errors
 			.push(format!("evidence `{}` has an empty schema", Evidence.Path));
@@ -207,6 +221,7 @@ fn Validate_Probe(
 
 	Errors:&mut Vec<String>,
 ) {
+
 	let Definition = crate::Test::Scenario::Builtin::Find(Probe.Scenario);
 
 	match &Definition {
@@ -214,6 +229,7 @@ fn Validate_Probe(
 			if Value.Steps.is_empty() {
 				Errors.push(format!(
 					"probe scenario `{}` on row `{}` has no steps",
+
 					Probe.Scenario, Row_ID
 				));
 			}
@@ -222,6 +238,7 @@ fn Validate_Probe(
 		None => {
 			Errors.push(format!(
 				"probe scenario `{}` on row `{}` is not a built-in scenario",
+
 				Probe.Scenario, Row_ID
 			));
 		},
@@ -233,6 +250,7 @@ fn Validate_Probe(
 				if !Text.contains(Probe.Token) {
 					Errors.push(format!(
 						"probe scenario `{}` on row `{}` does not contain token `{}`",
+
 						Probe.Scenario, Row_ID, Probe.Token
 					));
 				}
@@ -241,6 +259,7 @@ fn Validate_Probe(
 			None => {
 				Errors.push(format!(
 					"probe scenario `{}` on row `{}` has no embedded TOML text",
+
 					Probe.Scenario, Row_ID
 				));
 			},
@@ -254,6 +273,7 @@ fn Validate_Probe(
 	if Probe.Negative_Controls.is_empty() {
 		Errors.push(format!(
 			"probe `{}` on row `{}` has no negative control",
+
 			Probe.Scenario, Row_ID
 		));
 	}
@@ -272,6 +292,7 @@ fn Validate_Control(
 
 	Errors:&mut Vec<String>,
 ) {
+
 	match Control.Kind {
 		Control_Kind::Scenario => {
 			match crate::Test::Scenario::Builtin::Find(Control.Reference) {
@@ -284,6 +305,7 @@ fn Validate_Control(
 					if !Has_Failing_Step {
 						Errors.push(format!(
 							"negative-control scenario `{}` on row `{}` has no Expect=fail step",
+
 							Control.Reference, Row_ID
 						));
 					}
@@ -292,6 +314,7 @@ fn Validate_Control(
 				None => {
 					Errors.push(format!(
 						"negative-control scenario `{}` on row `{}` is not a built-in scenario",
+
 						Control.Reference, Row_ID
 					));
 				},
@@ -319,9 +342,11 @@ fn Validate_Test_Reference(
 
 	Unit:bool,
 ) {
+
 	let Some((Path, Name)) = Control.Reference.split_once('#') else {
 		Errors.push(format!(
 			"negative-control anchor `{}` on row `{}` is not `<path>#<name>`",
+
 			Control.Reference, Row_ID
 		));
 
@@ -338,6 +363,7 @@ fn Validate_Test_Reference(
 }
 
 fn Validate_Validator_Coverage(Matrix:&Matrix, Errors:&mut Vec<String>) {
+
 	let Mapped:BTreeSet<&str> = Matrix
 		.Rows
 		.iter()
@@ -350,6 +376,7 @@ fn Validate_Validator_Coverage(Matrix:&Matrix, Errors:&mut Vec<String>) {
 		if !Mapped.contains(Validator.Name) {
 			Errors.push(format!(
 				"registered validator `{}` is not mapped by any verification matrix row",
+
 				Validator.Name
 			));
 		}
@@ -357,6 +384,7 @@ fn Validate_Validator_Coverage(Matrix:&Matrix, Errors:&mut Vec<String>) {
 }
 
 fn Validate_Scenario_Coverage(Matrix:&Matrix, Errors:&mut Vec<String>) {
+
 	let Probed:BTreeSet<&str> = Matrix
 		.Rows
 		.iter()

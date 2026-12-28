@@ -11,6 +11,7 @@
 
 /// What one pass produced.
 pub struct Struct {
+
 	/// The registrations it understood.
 	pub Records:Vec<Service::Struct>,
 

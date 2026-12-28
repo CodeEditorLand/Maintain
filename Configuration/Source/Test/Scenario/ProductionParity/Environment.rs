@@ -21,19 +21,33 @@
 /// Environment keys that would make a run synthetic or isolated.
 pub const FORBIDDEN:[&str; 15] = [
 	"Smoke",
+
 	"VSCODE_SMOKE_TEST_DRIVER",
+
 	"USER_DATA_PATH",
+
 	"LAND_TAURI_DISABLE_LODGE",
+
 	"DebugREPL",
+
 	"DebugREPLPort",
+
 	"MountainSingleInstance",
+
 	"LandTestMode",
+
 	"Probe",
+
 	"DisableExtensions",
+
 	"Skip",
+
 	"Extend",
+
 	"Ship",
+
 	"VSCODE_TEST",
+
 	"ELECTRON_RUN_AS_NODE",
 ];
 
@@ -43,6 +57,7 @@ pub const ALLOWED:[&str; 2] = ["Open", "Lodge"];
 /// One validation outcome.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Gate {
+
 	/// Whether every check passed.
 	pub Pass:bool,
 
@@ -70,6 +85,7 @@ pub fn Build(
 
 	Extension_Mode:&str,
 ) -> Result<BTreeMap<String, String>, String> {
+
 	if Workspace_Path.is_empty() {
 		return Err(String::from("workspacePath is required"));
 	}
@@ -84,6 +100,7 @@ pub fn Build(
 
 	if Extension_Mode == "snapshot" {
 		let Some(Root) = Extension_Root.filter(|Value| !Value.is_empty())
+
 		else {
 			return Err(String::from(
 				"extensionRoot is required in snapshot mode",
@@ -102,6 +119,7 @@ pub fn Validate(
 
 	Extension_Mode:&str,
 ) -> Gate {
+
 	let Keys:Vec<String> = Environment.keys().cloned().collect();
 
 	let Forbidden_Present:Vec<String> = Keys
@@ -126,9 +144,13 @@ pub fn Validate(
 
 	let Override_Keys = [
 		"Smoke",
+
 		"VSCODE_SMOKE_TEST_DRIVER",
+
 		"USER_DATA_PATH",
+
 		"LAND_TAURI_DISABLE_LODGE",
+
 		"Lodge",
 	];
 
@@ -142,6 +164,7 @@ pub fn Validate(
 
 	Checks.push((
 		String::from("noSyntheticSmokeDriver"),
+
 		!Has("Smoke") && !Has("VSCODE_SMOKE_TEST_DRIVER"),
 	));
 
@@ -149,11 +172,13 @@ pub fn Validate(
 
 	Checks.push((
 		String::from("noDisabledLodgeEscapeHatch"),
+
 		!Has("LAND_TAURI_DISABLE_LODGE"),
 	));
 
 	Checks.push((
 		String::from("noDebugREPLOrTestOverrides"),
+
 		Override_Present.is_empty(),
 	));
 
@@ -166,11 +191,13 @@ pub fn Validate(
 
 	Checks.push((
 		String::from("lodgeOnlyForSnapshot"),
+
 		if Is_Snapshot { Non_Empty("Lodge") } else { !Has("Lodge") },
 	));
 
 	Checks.push((
 		String::from("lodgeIsNotForbiddenOverride"),
+
 		!Has("LAND_TAURI_DISABLE_LODGE"),
 	));
 

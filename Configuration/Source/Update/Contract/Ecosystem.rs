@@ -55,6 +55,7 @@ pub fn Fn(
 
 	Scope:Option<Kind::Enum>,
 ) -> Vec<crate::Manifest::Struct> {
+
 	let mut Out:Vec<crate::Manifest::Struct> = Vec::new();
 
 	for Target in Targets {

@@ -3,11 +3,13 @@
 /// Assert serde rejects invalid digest strings and accepts a valid one.
 #[test]
 fn Fn() {
+
 	assert!(serde_json::from_str::<Digest::Type>("\"\"").is_err());
 
 	assert!(
 		serde_json::from_str::<Digest::Type>(&format!(
 			"\"{}\"",
+
 			"a".repeat(63)
 		))
 		.is_err()

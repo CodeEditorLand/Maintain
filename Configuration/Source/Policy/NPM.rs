@@ -27,6 +27,7 @@
 #[schemars(rename = "NPM")]
 #[serde(rename_all = "camelCase")]
 pub struct Struct {
+
 	/// The dependency blocks of a `package.json` the pass visits.
 	#[serde(default)]
 	pub DepGroups:Vec<String>,

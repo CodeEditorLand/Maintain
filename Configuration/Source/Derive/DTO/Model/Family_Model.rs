@@ -12,6 +12,7 @@
 /// One derived Common DTO family.
 #[derive(Debug, Clone)]
 pub struct Struct {
+
 	/// Family module name.
 	pub Name:String,
 

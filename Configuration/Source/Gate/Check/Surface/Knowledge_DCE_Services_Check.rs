@@ -35,6 +35,7 @@
 /// Returns one joined message listing every disagreement, or the service
 /// graph's own refusal when the facts cannot be analysed.
 pub fn Fn() -> Result<(), String> {
+
 	let LandRoot =
 		crate::Runtime::Root::Fn::Fn().map_err(|Each| Each.to_string())?;
 
@@ -64,6 +65,7 @@ pub fn Fn() -> Result<(), String> {
 			 {} Rest::Disable::Witness selection(s); the projection must be \
 			 one-to-one",
 			Projected.len(),
+
 			Witness.len()
 		));
 	}
@@ -87,6 +89,7 @@ pub fn Fn() -> Result<(), String> {
 		for Registrant in &Row.registrants {
 			let Some(Index) =
 				Projected.iter().position(|Each| Each == Registrant)
+
 			else {
 				continue;
 			};
@@ -102,7 +105,9 @@ pub fn Fn() -> Result<(), String> {
 					 consumer(s) remain (e.g. {}); Rest::Disable::Retained must \
 					 withhold it or the module must leave the witness",
 					Row.service,
+
 					Row.consumersOutside.len(),
+
 					Row.consumersOutside
 						.first()
 						.map(String::as_str)
@@ -144,7 +149,9 @@ pub fn Fn() -> Result<(), String> {
 		}
 
 		if !EditorSource.join(&Normalized).exists()
+
 			&& !EditorSource.join(&Module).exists()
+
 		{
 			Findings.push(format!(
 				"prune candidate `{}` names `{}`, which is not a vendored \
@@ -159,7 +166,9 @@ pub fn Fn() -> Result<(), String> {
 	} else {
 		Err(format!(
 			"{} Disable-witness/service-graph disagreement(s): {}",
+
 			Findings.len(),
+
 			Findings.join("; ")
 		))
 	}

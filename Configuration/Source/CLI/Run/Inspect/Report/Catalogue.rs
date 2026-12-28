@@ -12,6 +12,7 @@
 
 /// Print every Division/Operation address in the Composite catalogue.
 pub fn Fn() -> Type<()> {
+
 	Composite::Vocabulary::Catalogue::Validate::Fn()
 		.map_err(crate::Runtime::Error::Enum::Refused)?;
 
@@ -20,8 +21,10 @@ pub fn Fn() -> Type<()> {
 
 	crate::Runtime::Report::Line::Fn(
 		Evidential::Record::Word::Enum::Enum::Kind,
+
 		&[
 			"Catalogue",
+
 			&Composite::Vocabulary::Catalogue::Lookup::Count::Fn().to_string(),
 		],
 	);
@@ -29,6 +32,7 @@ pub fn Fn() -> Type<()> {
 	for Each in Composite::Vocabulary::Catalogue::Division::Enum::All() {
 		crate::Runtime::Report::Line::Fn(
 			Evidential::Record::Word::Enum::Enum::Note,
+
 			&[Each.Number(), Each.Name(), &Each.Operations().len().to_string()],
 		);
 	}
@@ -36,6 +40,7 @@ pub fn Fn() -> Type<()> {
 	for Each in &Addresses {
 		crate::Runtime::Report::Line::Fn(
 			Evidential::Record::Word::Enum::Enum::Note,
+
 			&[Each],
 		);
 	}

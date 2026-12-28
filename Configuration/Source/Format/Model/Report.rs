@@ -21,6 +21,7 @@
 /// Everything one run found and everything it did.
 #[derive(Debug, Clone)]
 pub struct Struct {
+
 	/// Every file and pass the walk found, sorted by path.
 	pub Targets:Vec<crate::Format::Target::Struct>,
 

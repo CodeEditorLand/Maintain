@@ -4,8 +4,10 @@
 pub(in crate::Template::CargoConfig) fn Fn(
 	Existing:&str,
 ) -> Result<Option<String>, String> {
+
 	let ExistingDocument = super::super::Compose::Parse::Fn(
 		Existing,
+
 		"existing .cargo/config.toml",
 	)?;
 
@@ -16,6 +18,7 @@ pub(in crate::Template::CargoConfig) fn Fn(
 		.and_then(Item::as_table)
 		.and_then(|Dev| Dev.get("package"))
 		.and_then(Item::as_table)
+
 	else {
 		return Ok(None);
 	};

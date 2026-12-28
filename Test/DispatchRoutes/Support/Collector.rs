@@ -2,6 +2,7 @@
 
 /// Visit one AST and collect paths and match-arm literal patterns.
 pub(crate) struct Struct {
+
 	pub(crate) Out:crate::Support::Extracted::Struct,
 }
 

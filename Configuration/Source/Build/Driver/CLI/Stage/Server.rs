@@ -13,12 +13,14 @@
 /// the old marker. The marker key is test-aware (`Prepare`), and a server
 /// build receives the same normalized test environment from `Build`.
 pub(crate) fn Fn(Name:&str, Environment:&HashMap<String, String>) -> Type<()> {
+
 	let Root = std::env::current_dir().map_err(|Cause| {
 		Enum::Command(format!("current directory: {Cause}"))
 	})?;
 
 	let Release = crate::Build::Resolution::Profile_Descriptor::Is_Release(
 		Name,
+
 		Environment,
 	);
 
@@ -117,7 +119,9 @@ pub(crate) fn Fn(Name:&str, Environment:&HashMap<String, String>) -> Type<()> {
 	// their own `serve.js` (`out/server-main.js`) and are left untouched.
 	let Browser_Shell =
 		Environment.get("LandBundleVariant").map(String::as_str)
+
 			== Some("browser")
+
 			&& Environment.get("Product").map(String::as_str) == Some("Static");
 
 	if Browser_Shell {
@@ -128,7 +132,9 @@ pub(crate) fn Fn(Name:&str, Environment:&HashMap<String, String>) -> Type<()> {
 		// build its Pack-selected workbench instead and read the compiled Rest
 		// tree.
 		if Browser_Environment.get("LandBundleMode").map(String::as_str)
+
 			== Some("bundled")
+
 		{
 			let Route =
 				crate::Build::Resolution::Route::Profile::For_Profile::Fn(
@@ -137,24 +143,34 @@ pub(crate) fn Fn(Name:&str, Environment:&HashMap<String, String>) -> Type<()> {
 
 			let Decision = crate::Build::Contract::Decision::Resolve::Fn(
 				Name,
+
 				Route.as_ref(),
+
 				&Browser_Environment,
 			)?;
 
 			let Handoff =
 				crate::Build::Transaction::Bundle::Handoff::Ensure::Fn(
 					&Root,
+
 					&Decision,
+
 					&mut Browser_Environment,
+
 					&Program,
+
 					Release,
 				)?;
 
 			println!(
 				"Bundle: {} mode={} variant={} manifest={}",
+
 				Handoff.Build_ID,
+
 				Handoff.Mode,
+
 				Handoff.Variant,
+
 				Handoff.Manifest.display()
 			);
 		}
@@ -182,8 +198,11 @@ pub(crate) fn Fn(Name:&str, Environment:&HashMap<String, String>) -> Type<()> {
 
 		let SkyArgs = [
 			"run",
+
 			"prepublishOnly",
+
 			"--filter=@codeeditorland/sky",
+
 			"--force",
 		];
 
@@ -225,6 +244,7 @@ pub(crate) fn Fn(Name:&str, Environment:&HashMap<String, String>) -> Type<()> {
 
 		let Serve = crate::Serve::Launcher::Stage(
 			&RestTree,
+
 			Path::new(&MaintainBinary),
 		)
 		.map_err(|Cause| {
@@ -236,6 +256,7 @@ pub(crate) fn Fn(Name:&str, Environment:&HashMap<String, String>) -> Type<()> {
 
 	println!(
 		"\n{}\nThe server tree is at Element/Rest/Target/Microsoft/VSCode.",
+
 		"Build completed successfully!".green()
 	);
 
@@ -244,6 +265,7 @@ pub(crate) fn Fn(Name:&str, Environment:&HashMap<String, String>) -> Type<()> {
 
 /// Replace `To` with a copy of every file under `From`.
 fn Copy_Tree(From:&Path, To:&Path) -> std::io::Result<()> {
+
 	if To.exists() {
 		std::fs::remove_dir_all(To)?;
 	}
@@ -257,6 +279,7 @@ fn Copy_Tree(From:&Path, To:&Path) -> std::io::Result<()> {
 			Err(Cause) => {
 				return Err(std::io::Error::new(
 					std::io::ErrorKind::Other,
+
 					Cause,
 				));
 			},
@@ -292,6 +315,7 @@ fn Ensure_Rest(
 
 	Name:&str,
 ) -> Type<()> {
+
 	let mut Arguments:Vec<String> =
 		vec![String::from("build"), String::from("-p"), String::from("Rest")];
 
@@ -309,8 +333,11 @@ fn Ensure_Rest(
 
 	println!(
 		"\nEnsuring Rest binary features [{}] for profile {} ({})",
+
 		Features.join(","),
+
 		Name,
+
 		match Release {
 			true => "release",
 
@@ -380,4 +407,5 @@ use crate::{
 		Error::{Enum, Result::Type},
 	},
 };
+
 use self::Fn as Server;

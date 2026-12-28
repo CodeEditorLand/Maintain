@@ -10,5 +10,6 @@
 
 /// Whether `Part` is one or more decimal digits.
 pub fn Fn(Part:&str) -> bool {
+
 	!Part.is_empty() && Part.chars().all(|Each| Each.is_ascii_digit())
 }

@@ -25,6 +25,7 @@
 
 /// The backup of one file, restored when the guard is dropped.
 pub struct Struct {
+
 	/// The path to the file that will be modified.
 	Path:PathBuf,
 

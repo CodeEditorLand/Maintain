@@ -11,6 +11,7 @@
 
 /// Expand one `Closed_Forms!` declaration.
 pub(crate) fn Fn(Input:TokenStream) -> TokenStream {
+
 	let Decl = match syn::parse::<ClosedDecl>(Input) {
 		Ok(Each) => Each,
 
@@ -60,6 +61,7 @@ pub(crate) fn Fn(Input:TokenStream) -> TokenStream {
 				.map(|(Name, _)| {
 					let Variant = Ident::new(
 						&Pascal(Name),
+
 						proc_macro2::Span::call_site(),
 					);
 
@@ -81,6 +83,7 @@ pub(crate) fn Fn(Input:TokenStream) -> TokenStream {
 				.map(move |(Name, _)| {
 					let Variant = Ident::new(
 						&Pascal(Name),
+
 						proc_macro2::Span::call_site(),
 					);
 
@@ -100,6 +103,7 @@ pub(crate) fn Fn(Input:TokenStream) -> TokenStream {
 				.map(|(Name, _)| {
 					let Variant = Ident::new(
 						&Pascal(Name),
+
 						proc_macro2::Span::call_site(),
 					);
 
@@ -115,6 +119,7 @@ pub(crate) fn Fn(Input:TokenStream) -> TokenStream {
 		.map(|Class| {
 			let Const = Ident::new(
 				&format!("FORMS_{}", Class.Class.to_string().to_uppercase()),
+
 				proc_macro2::Span::call_site(),
 			);
 
@@ -207,7 +212,9 @@ pub(crate) fn Fn(Input:TokenStream) -> TokenStream {
 }
 
 use proc_macro::TokenStream;
+
 use quote::quote;
+
 use syn::Ident;
 
 use super::{ClosedDecl::Struct as ClosedDecl, Pascal::Fn as Pascal};

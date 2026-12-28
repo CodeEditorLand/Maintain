@@ -41,6 +41,7 @@ export type TransportPlane =
 export type TransportPriority = "High" | "Normal" | "Low";
 
 export interface TransportShapeRef {
+
 	readonly Name: string;
 
 	readonly SchemaID: string;
@@ -49,12 +50,14 @@ export interface TransportShapeRef {
 }
 
 export interface TransportProxyRef {
+
 	readonly ID: string;
 
 	readonly Interface: string;
 }
 
 export interface TransportHandlerRef {
+
 	readonly Wire: string;
 
 	readonly Module: string;
@@ -63,24 +66,28 @@ export interface TransportHandlerRef {
 }
 
 export interface TransportEffectClaimRef {
+
 	readonly Domain: string;
 
 	readonly Method: string;
 }
 
 export interface TransportCancellation {
+
 	readonly Supported: boolean;
 
 	readonly Method: string;
 }
 
 export interface TransportBackpressure {
+
 	readonly Mode: "None" | "Bounded" | "DropOldest" | "DropNewest";
 
 	readonly Capacity: number;
 }
 
 export interface TransportReconnect {
+
 	readonly Enabled: boolean;
 
 	readonly MaxAttempts: number;
@@ -89,6 +96,7 @@ export interface TransportReconnect {
 }
 
 export interface TransportEntryRow {
+
 	readonly ID: string;
 
 	readonly Kind: TransportKind;
@@ -117,6 +125,7 @@ export interface TransportEntryRow {
 }
 
 export interface TransportChannelRow {
+
 	readonly ID: string;
 
 	readonly Wire: TransportWire;
@@ -141,6 +150,7 @@ export interface TransportChannelRow {
 }
 
 export interface TransportClassifiedRow {
+
 	readonly Source: string;
 
 	readonly ID: string;

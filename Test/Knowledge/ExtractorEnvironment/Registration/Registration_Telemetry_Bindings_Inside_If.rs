@@ -7,10 +7,14 @@
 #[test]
 #[ignore = "Derive::Registration::Extract Limits: if/else bindings are not walked"]
 fn Fn() {
+
 	let Text = concat!(
 		"services.set(IFileService, fileService);\n",
+
 		"if (supportsTelemetry()) {\n",
+
 		"	services.set(IServerTelemetryService, telemetryService);\n",
+
 		"}\n",
 	);
 
@@ -19,6 +23,7 @@ fn Fn() {
 
 	assert!(
 		Bindings.iter().any(|Each| Each.Service == "IServerTelemetryService"),
+
 		"the if-block binding would be read once if/else blocks are walked"
 	);
 

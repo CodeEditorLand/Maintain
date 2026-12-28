@@ -23,6 +23,7 @@
 /// One read of appended log bytes.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Slice {
+
 	/// Log path.
 	pub Path:String,
 
@@ -50,6 +51,7 @@ pub struct Slice {
 
 /// Reads the bytes appended to `Path` since `Start_Offset`.
 pub fn Read(Path:&Path, Start_Offset:u64) -> Slice {
+
 	let Display = Path.display().to_string();
 
 	let Metadata = match std::fs::metadata(Path) {
@@ -152,6 +154,7 @@ pub fn Read(Path:&Path, Start_Offset:u64) -> Slice {
 
 	if let Err(Error) =
 		std::io::Seek::seek(&mut File, std::io::SeekFrom::Start(Start_Offset))
+
 	{
 		return Slice {
 			Path:Display,

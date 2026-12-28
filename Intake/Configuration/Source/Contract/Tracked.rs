@@ -13,9 +13,14 @@
 /// The environment variables whose change must re-run the build script.
 pub const Const:&[&str] = &[
 	"LAND_QUERY_MODE",
+
 	"LAND_MAINTAIN",
+
 	"LAND_EDITOR",
+
 	"LAND_EDITOR_PIN",
+
 	"LAND_KNOWLEDGE",
+
 	"LAND_MOUNTAIN_RECEIPT",
 ];

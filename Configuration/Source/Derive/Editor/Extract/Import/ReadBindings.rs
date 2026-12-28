@@ -17,6 +17,7 @@
 /// Returns `Err` with the parser diagnostics when `Text` does not parse, as
 /// reported by `Editor::Parse::Fn::Fn`.
 pub fn Fn(Text:&str, Path:&str) -> Result<Vec<Binding>, Vec<String>> {
+
 	crate::Derive::Editor::Parse::Fn::Fn(Text, Path, Bindings)
 }
 

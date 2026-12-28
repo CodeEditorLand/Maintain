@@ -19,8 +19,10 @@
 
 /// Every file under `Root`, never entering a build or vendor directory.
 pub fn Fn(Root:&Path) -> Vec<PathBuf> {
+
 	let mut Paths = crate::Runtime::Walk::Fn::Fn(
 		Root,
+
 		|Entry:&Entry| {
 			match Entry.Name.to_str() {
 				Some(Name) => super::Keep::Fn(Name),
@@ -28,6 +30,7 @@ pub fn Fn(Root:&Path) -> Vec<PathBuf> {
 				None => true,
 			}
 		},
+
 		|Entry:&Entry| Entry.File,
 	)
 	.Paths;

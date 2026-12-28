@@ -18,6 +18,7 @@
 /// What one apply run ran, wrote, skipped and failed on.
 #[derive(Debug, Clone)]
 pub struct Struct {
+
 	/// The commands that finished successfully, in the order they ran.
 	pub Ran:Vec<String>,
 

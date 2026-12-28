@@ -45,6 +45,7 @@ pub const ASSERTION_SCHEMA:&str = "land.verification.assertion/1";
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 #[serde(tag = "kind")]
 pub enum Assertion {
+
 	/// Exact deep JSON equality at `path` (or the root when absent).
 	#[serde(rename = "equal")]
 	Equal {
@@ -223,6 +224,7 @@ pub enum Assertion {
 }
 
 impl Assertion {
+
 	/// The wire spelling of this assertion kind.
 	pub fn Kind(&self) -> &'static str {
 		match self {
@@ -302,7 +304,9 @@ impl Assertion {
 	pub fn Validate(&self) -> Result<(), String> {
 		match self {
 			Self::Equal { .. }
+
 			| Self::ArrayEqual { .. }
+
 			| Self::MultisetEqual { .. } => Ok(()),
 
 			Self::Count { Path, .. } => Require_Path("count", Path),
@@ -341,8 +345,11 @@ impl Assertion {
 
 				let Bounds = [
 					("minimum", Minimum),
+
 					("maximum", Maximum),
+
 					("exclusiveMinimum", Exclusive_Minimum),
+
 					("exclusiveMaximum", Exclusive_Maximum),
 				];
 
@@ -379,6 +386,7 @@ impl Assertion {
 /// One assertion's evidence row.
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 pub struct Evidence {
+
 	/// Stable assertion identifier (`id` or `assertions[index]`).
 	#[serde(rename = "id")]
 	pub ID:String,
@@ -411,6 +419,7 @@ pub struct Evidence {
 /// Counts for one outcome document.
 #[derive(Clone, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
 pub struct Outcome_Summary {
+
 	/// Total assertions evaluated.
 	#[serde(rename = "total")]
 	pub Total:usize,
@@ -427,6 +436,7 @@ pub struct Outcome_Summary {
 /// One `land.verification.outcome/1` document for a single step.
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 pub struct Outcome {
+
 	/// Outcome schema identifier.
 	#[serde(rename = "schema")]
 	pub Schema:String,
@@ -1878,6 +1888,7 @@ pub fn Schema_Value() -> Value {
 
 /// Emits the JSON Schema of one `land.verification.outcome/1` document.
 pub fn Outcome_Schema_Value() -> Value {
+
 	json!({
 		"$id": OUTCOME_SCHEMA,
 		"additionalProperties": false,
@@ -1939,6 +1950,7 @@ pub fn Outcome_Schema_Value() -> Value {
 
 /// Emits the standalone outcome JSON Schema artifact.
 pub fn JSON_Schema() -> String {
+
 	let Schema = json!({
 		"$defs": {
 			"Assertion": Schema_Value(),
@@ -1962,4 +1974,5 @@ pub fn JSON_Schema() -> String {
 use std::collections::BTreeMap;
 
 use serde::{Deserialize, Serialize};
+
 use serde_json::{Value, json};

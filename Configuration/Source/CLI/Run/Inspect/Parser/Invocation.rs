@@ -12,11 +12,16 @@
 
 /// Parse an invocation file, check it and print its digest.
 pub fn Fn(Path:std::path::PathBuf) -> Type<()> {
+
 	crate::CLI::Run::Contract::ShowRecord::Fn(
 		&Path,
+
 		"invocation",
+
 		Operational::Activation::Invocation::Struct::Parse,
+
 		|Each| Each.Check(),
+
 		|Each| Each.Digest(),
 	)
 }

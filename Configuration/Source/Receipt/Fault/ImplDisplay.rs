@@ -10,6 +10,7 @@
 //! - Formats only; carries no context beyond the stored reason.
 
 impl fmt::Display for Enum {
+
 	fn fmt(&self, Form:&mut fmt::Formatter<'_>) -> fmt::Result {
 		match self {
 			Enum::Write(Why) => write!(Form, "receipt unwritable: {Why}"),
@@ -19,7 +20,9 @@ impl fmt::Display for Enum {
 			Enum::Schema(Found) => {
 				write!(
 					Form,
+
 					"receipt declares `{Found}`, not `{}`",
+
 					Schema::Const
 				)
 			},

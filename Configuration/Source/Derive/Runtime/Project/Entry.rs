@@ -18,6 +18,7 @@
 /// One acquired runtime.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct Struct {
+
 	/// The target architecture, as the cache spells it.
 	pub Arch:String,
 

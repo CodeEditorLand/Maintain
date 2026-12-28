@@ -16,6 +16,7 @@ pub fn Fn(
 
 	WorkbenchRoute:&str,
 ) -> Type<Resolution> {
+
 	let (Host, EmbeddedAssets) = Host_And_Embedded(Environment);
 
 	let HostRow = Store::Interface::Host::Defaults()
@@ -46,6 +47,7 @@ pub fn Fn(
 
 			crate::Build::Resolution::Route::Preset::Preset_Row::Fn(
 				&LandRoot,
+
 				&Preset_Name,
 			)?
 		},
@@ -62,10 +64,13 @@ pub fn Fn(
 
 		// A named variant places only its own Sky/Target entry.
 		if !Variant.is_empty()
+
 			&& matches!(
 				Destination.as_str(),
+
 				"Favicon" | "Isolation" | "Manifest.json"
 			)
+
 			&& Destination != Variant
 		{
 			continue;
@@ -106,6 +111,7 @@ pub fn Fn(
 pub fn Host_And_Embedded(
 	Environment:&BBTreeMap<String, String>,
 ) -> (String, bool) {
+
 	let mut Env:BTreeMap<String, String> = BTreeMap::new();
 
 	if let Some(Value) = Environment.get("LandPreset") {
@@ -162,6 +168,7 @@ pub fn Host_And_Embedded(
 
 	let _ = Tiers.insert(
 		String::from("SchemeAssets"),
+
 		Environment
 			.get("TierSchemeAssets")
 			.cloned()
@@ -175,6 +182,7 @@ pub fn Host_And_Embedded(
 /// environment (the Mountain build script and the CLI child both inherit the
 /// resolved `Product` / `LandPreset` / `TierSchemeAssets`).
 pub fn Host_And_Embedded_Of_Process() -> (String, bool) {
+
 	let mut Environment:BBTreeMap<String, String> = Default::default();
 
 	for Key in ["LandPreset", "Product", "TierSchemeAssets"] {
@@ -200,4 +208,5 @@ use crate::{
 	},
 	Runtime::Error::{Enum, Result::Type},
 };
+
 use self::Fn as Resolve;

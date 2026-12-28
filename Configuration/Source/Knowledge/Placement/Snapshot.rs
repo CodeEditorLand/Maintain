@@ -5,12 +5,15 @@
 pub(in crate::Knowledge::Cycle::Placement) fn Fn(
 	Store:&Path,
 ) -> Result<PathBuf, String> {
+
 	let Name = format!(
 		".{}.place-{}.snapshot",
+
 		Store
 			.file_name()
 			.map(|Each| Each.to_string_lossy().into_owned())
 			.unwrap_or_else(|| "store".to_string()),
+
 		std::process::id()
 	);
 
@@ -19,7 +22,9 @@ pub(in crate::Knowledge::Cycle::Placement) fn Fn(
 	std::fs::copy(Store, &At).map_err(|Cause| {
 		format!(
 			"placement: cannot snapshot {} to {}: {Cause}",
+
 			Store.display(),
+
 			At.display()
 		)
 	})?;

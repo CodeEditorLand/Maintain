@@ -74,6 +74,7 @@ fn Read_Only_Plan() -> Plan {
 
 #[tokio::test]
 async fn Coordinator_Runs_Ordered_Plan_With_Typed_Report_And_Snapshot() {
+
 	let Seen:Arc<Mutex<Vec<String>>> = Arc::new(Mutex::new(Vec::new()));
 
 	let Seen_Runner = Arc::clone(&Seen);
@@ -86,6 +87,7 @@ async fn Coordinator_Runs_Ordered_Plan_With_Typed_Report_And_Snapshot() {
 
 			if Invocation.Mode == Run_Mode::Check
 				&& !LibraryMaintain::Facts::Read_Only::Active()
+
 			{
 				return Err(String::from(
 					"check stage ran without the read-only facts guard",
@@ -192,6 +194,7 @@ async fn Coordinator_Runs_Ordered_Plan_With_Typed_Report_And_Snapshot() {
 					&& Each.Outcome == Record_Kind::Completed
 			})
 			.count(),
+
 		2
 	);
 
@@ -239,12 +242,18 @@ async fn Coordinator_Runs_Ordered_Plan_With_Typed_Report_And_Snapshot() {
 
 	assert_eq!(
 		Kinds,
+
 		vec![
 			"run-started",
+
 			"stage-started",
+
 			"stage-settled",
+
 			"stage-started",
+
 			"stage-settled",
+
 			"run-settled",
 		]
 	);
@@ -252,6 +261,7 @@ async fn Coordinator_Runs_Ordered_Plan_With_Typed_Report_And_Snapshot() {
 
 #[tokio::test]
 async fn Coordinator_Check_Mode_Refuses_Writing_Plan() {
+
 	let Calls:Arc<Mutex<usize>> = Arc::new(Mutex::new(0));
 
 	let Calls_Runner = Arc::clone(&Calls);
@@ -267,6 +277,7 @@ async fn Coordinator_Check_Mode_Refuses_Writing_Plan() {
 
 	let Writing = Plan::New(vec![
 		Stage_Spec::New(Stage_Kind::Resolve, "resolve"),
+
 		Stage_Spec::New(Stage_Kind::Build, "build"),
 	]);
 
@@ -306,14 +317,22 @@ async fn Coordinator_Check_Mode_Refuses_Writing_Plan() {
 
 #[test]
 fn Stage_Kind_From_Hook_And_Read_Only_Classification() {
+
 	let Hooks = [
 		("resolve", Stage_Kind::Resolve),
+
 		("derive", Stage_Kind::Derive),
+
 		("compile", Stage_Kind::Compile),
+
 		("stage", Stage_Kind::Stage),
+
 		("build", Stage_Kind::Build),
+
 		("package", Stage_Kind::Package),
+
 		("verify", Stage_Kind::Verify),
+
 		("settle", Stage_Kind::Settle),
 	];
 
@@ -355,16 +374,19 @@ fn Stage_Kind_From_Hook_And_Read_Only_Classification() {
 
 	let Plan = Plan::New(vec![
 		Stage_Spec::New(Stage_Kind::Resolve, "resolve"),
+
 		Stage_Spec::New(Stage_Kind::Build, "build"),
 	]);
 
 	assert_eq!(
 		Plan.First_Writing_Stage().map(|Each| Each.Kind.clone()),
+
 		Some(Stage_Kind::Build)
 	);
 
 	assert_eq!(
 		Read_Only_Plan().First_Writing_Stage().map(|Each| Each.Kind.clone()),
+
 		None
 	);
 }

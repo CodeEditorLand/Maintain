@@ -12,6 +12,7 @@
 /// One operation parameter.
 #[derive(Serialize, Deserialize, Clone, Debug, PartialEq)]
 pub struct Struct {
+
 	/// The parameter name, in upstream spelling.
 	pub Name:String,
 

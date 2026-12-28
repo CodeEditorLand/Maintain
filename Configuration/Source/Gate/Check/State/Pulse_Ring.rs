@@ -12,6 +12,7 @@
 
 /// Push three entries into a two-slot ring and require bound and drop count.
 pub fn Fn() -> Result<(), String> {
+
 	let mut Ring = Pulse::Capture::Ring::Struct::New(2);
 
 	Ring.Push(Evidential::Record::Word::Enum::Enum::Note, &["one"]);

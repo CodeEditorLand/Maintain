@@ -11,6 +11,7 @@
 
 /// One named function in a file.
 pub(crate) fn Fn<'a>(Source:&'a File, Name:&str) -> Option<&'a syn::ItemFn> {
+
 	for Each in &Source.items {
 		match Each {
 			Item::Fn(Value) => {

@@ -3,6 +3,7 @@
 /// A database that cannot state its schema or scope is not a Plan.
 #[test]
 fn Fn() {
+
 	let Root:PathBuf = std::env::temp_dir()
 		.join(format!("Maintain-Knowledge-Reader-{}", std::process::id()));
 
@@ -22,5 +23,7 @@ fn Fn() {
 use std::path::PathBuf;
 
 use Identity::Profile;
+
 use LibraryMaintain::Knowledge::{Database, Reader, Record, Scope};
+
 use Tabular::Storage::Table;

@@ -5,6 +5,7 @@
 /// encoded output, reuses the memory memo and reports the committed tree fresh.
 #[test]
 fn Fn() {
+
 	let Root = crate::Support::RepoRoot::Fn();
 
 	let Input = DTO::Input::New(Root.clone());
@@ -35,13 +36,17 @@ fn Fn() {
 
 	assert!(
 		Hosted::Certificate::Verify(&Parsed).is_empty(),
+
 		"DTO certificate verifies: {:?}",
+
 		Hosted::Certificate::Verify(&Parsed)
 	);
 
 	assert!(
 		Hosted::Certificate::Fresh(&Parsed, &Root).is_empty(),
+
 		"DTO certificate is fresh: {:?}",
+
 		Hosted::Certificate::Fresh(&Parsed, &Root)
 	);
 
@@ -76,6 +81,7 @@ fn Fn() {
 
 	assert!(
 		Stale.is_empty(),
+
 		"generated DTO outputs differ from a fresh derivation; run `Maintain \
 		 Codegen DTO`: {Stale:?}"
 	);
@@ -88,6 +94,7 @@ use LibraryMaintain::{Derivation::DTO, Derive};
 /// typed field model for the contract validator.
 #[test]
 fn SCM_And_QuickPick_Wire_Fields_Are_Derived() {
+
 	let Root = crate::Support::RepoRoot::Fn();
 
 	let Project = Derive::DTO::Derive::Surface::Fn::Fn(&Root)
@@ -126,6 +133,7 @@ fn SCM_And_QuickPick_Wire_Fields_Are_Derived() {
 
 		assert!(
 			Document.Aliases.iter().any(|Each| Each == "inputBoxDocumentURI"),
+
 			"{Item_Name} keeps the inputBoxDocumentURI deserialisation alias"
 		);
 	}
@@ -160,7 +168,9 @@ fn SCM_And_QuickPick_Wire_Fields_Are_Derived() {
 
 	for Needle in [
 		"parentHandle?: number;",
+
 		"iconPath?: unknown;",
+
 		"inputBoxDocumentUri?: unknown;",
 	] {
 		assert!(Sky.contains(Needle), "SCM declaration lacks `{Needle}`");

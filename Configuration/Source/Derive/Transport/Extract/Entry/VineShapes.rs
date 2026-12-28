@@ -16,6 +16,7 @@
 /// Returns `Enum::Manifest` when the file is unreadable, does not parse or
 /// the `HANDLERS` table is missing.
 pub fn Fn(LandRoot:&Path) -> Type<Vec<String>> {
+
 	let Text = Read(LandRoot, VineRPCPath)?;
 
 	let Rows = Table(&Text, VineRPCPath, "HANDLERS").map_err(Enum::Manifest)?;

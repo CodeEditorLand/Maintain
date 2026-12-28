@@ -10,6 +10,7 @@
 
 /// Whether `Text` is `major.minor.patch` with an optional release tail.
 pub fn Fn(Text:&str) -> bool {
+
 	let (Core, Tail) = match Text.split_once('-') {
 		Some((Core, Tail)) => (Core, Some(Tail)),
 
@@ -37,6 +38,7 @@ pub fn Fn(Text:&str) -> bool {
 	match Tail {
 		Some(Tail) => {
 			!Tail.is_empty()
+
 				&& Tail.chars().all(crate::Manifest::Bare::Release::Fn)
 		},
 

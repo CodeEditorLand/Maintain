@@ -62,10 +62,12 @@ pub mod Write;
 /// Returns an error when the scope cannot be resolved, or when a repository's
 /// handle, status, index, tree, commit or reference fails.
 pub fn Fn(LandRoot:&Path, Whole:bool, DryRun:bool) -> Type<()> {
+
 	let Tree = crate::Repository::Read::Locate::Scope::Fn(LandRoot, Whole)?;
 
 	Report::Line(
 		Word::Save,
+
 		&["repositories", &Tree.len().to_string(), "git2", "sparse"],
 	);
 
@@ -89,6 +91,7 @@ pub fn Fn(LandRoot:&Path, Whole:bool, DryRun:bool) -> Type<()> {
 use std::{env, fs, path::Path};
 
 use bbtree::unsync::BBTreeMap;
+
 use Evidential::Record::Word::Enum::Enum as Word;
 
 use crate::Runtime::{

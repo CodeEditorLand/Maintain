@@ -18,6 +18,7 @@
 /// One static service-graph validation result.
 #[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
 pub struct Struct {
+
 	pub Findings:Vec<crate::ServiceGraph::Model::Finding>,
 
 	pub Summary:crate::ServiceGraph::Summary::Struct,

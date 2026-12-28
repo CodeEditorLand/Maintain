@@ -26,6 +26,7 @@
 /// Returns `Err` when the current-thread runtime cannot be built or the view
 /// cannot be resolved.
 pub fn Fn(Text:&str) -> Result<String, String> {
+
 	let cx = Cx::new();
 
 	let Document = view! {

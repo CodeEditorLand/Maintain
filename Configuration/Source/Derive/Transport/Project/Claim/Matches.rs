@@ -11,6 +11,7 @@
 
 /// Whether one claim method names one transport value.
 pub(crate) fn Fn(Claim:&str, Value:&str) -> bool {
+
 	let Claim = Normalise(Claim);
 
 	let Value = Normalise(Value);
@@ -21,6 +22,7 @@ pub(crate) fn Fn(Claim:&str, Value:&str) -> bool {
 
 	Claim == Value
 		|| Claim == LastSegment(&Value)
+
 		|| LastSegment(&Claim) == Value
 }
 

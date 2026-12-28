@@ -23,15 +23,20 @@ pub fn Fn(
 ) -> Result<
 	(
 		Vec<crate::ServiceGraph::Model::Service>,
+
 		Vec<crate::ServiceGraph::Model::Consumer>,
 	),
+
 	String,
+
 > {
+
 	let StorePath = Root.join(Common::Profile::Layout::Build::StoreFile::Const);
 
 	if !StorePath.is_file() {
 		return Err(format!(
 			"{}: missing Rest fact store; run the Rest facts pass",
+
 			StorePath.display()
 		));
 	}
@@ -39,7 +44,9 @@ pub fn Fn(
 	let Services:Vec<crate::ServiceGraph::Model::Service> =
 		crate::Build::Contract::Fact::Read::Fn(
 			&StorePath,
+
 			"services",
+
 			Store::Contract::Service::Read,
 		)
 		.map_err(|Why| format!("services: {Why}"))?;
@@ -47,7 +54,9 @@ pub fn Fn(
 	let Consumers:Vec<crate::ServiceGraph::Model::Consumer> =
 		crate::Build::Contract::Fact::Read::Fn(
 			&StorePath,
+
 			"consumers",
+
 			Store::Projection::Consumer::Read,
 		)
 		.map_err(|Why| format!("consumers: {Why}"))?;

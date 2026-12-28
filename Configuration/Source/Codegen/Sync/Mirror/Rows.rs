@@ -31,6 +31,7 @@ pub fn Fn(
 
 	Kind:&str,
 ) -> Type<Vec<Event::Struct>> {
+
 	let At = LandRoot.join(Source);
 
 	let Text = super::super::Read::Fn(&At)?;
@@ -41,7 +42,9 @@ pub fn Fn(
 	if Events.is_empty() {
 		return Err(Enum::Manifest(format!(
 			"{}: no {} rows found",
+
 			At.display(),
+
 			Kind
 		)));
 	}

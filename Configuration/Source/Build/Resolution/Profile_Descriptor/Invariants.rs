@@ -56,6 +56,7 @@ const ROUTE_GATES:[&str; 5] =
 
 /// Byte-wise text equality usable in `const` evaluation.
 const fn Text_Equal(Left:&str, Right:&str) -> bool {
+
 	let A = Left.as_bytes();
 
 	let B = Right.as_bytes();
@@ -79,6 +80,7 @@ const fn Text_Equal(Left:&str, Right:&str) -> bool {
 
 /// Whether `Text` starts with `Prefix`, usable in `const` evaluation.
 const fn Text_Starts_With(Text:&str, Prefix:&str) -> bool {
+
 	let A = Text.as_bytes();
 
 	let B = Prefix.as_bytes();
@@ -102,6 +104,7 @@ const fn Text_Starts_With(Text:&str, Prefix:&str) -> bool {
 
 /// Whether `Text` ends with `Suffix`, usable in `const` evaluation.
 const fn Text_Ends_With(Text:&str, Suffix:&str) -> bool {
+
 	let A = Text.as_bytes();
 
 	let B = Suffix.as_bytes();
@@ -127,6 +130,7 @@ const fn Text_Ends_With(Text:&str, Suffix:&str) -> bool {
 
 /// Whether `Name` is exactly `Base` followed by `Suffix`.
 const fn Name_Is_Base_Plus_Suffix(Name:&str, Base:&str, Suffix:&str) -> bool {
+
 	let N = Name.as_bytes();
 
 	let B = Base.as_bytes();
@@ -162,6 +166,7 @@ const fn Name_Is_Base_Plus_Suffix(Name:&str, Base:&str, Suffix:&str) -> bool {
 
 /// Whether one feature list contains `Name`, usable in `const` evaluation.
 const fn Has_Feature(Features:&[&str], Name:&str) -> bool {
+
 	let mut Index = 0usize;
 
 	while Index < Features.len() {
@@ -178,6 +183,7 @@ const fn Has_Feature(Features:&[&str], Name:&str) -> bool {
 /// How many times one feature list names `Name`, usable in `const`
 /// evaluation.
 const fn Count_Feature(Features:&[&str], Name:&str) -> usize {
+
 	let mut Count = 0usize;
 
 	let mut Index = 0usize;
@@ -197,13 +203,16 @@ const fn Count_Feature(Features:&[&str], Name:&str) -> usize {
 /// declares no `DebugREPL` feature and compiles no DebugREPL code, so a
 /// Rest-kind descriptor never selects `DebugREPL`.
 pub const fn Rest_Kind(Descriptor:&Descriptor) -> bool {
+
 	Text_Equal(Descriptor.Shell, "Browser")
+
 		|| Text_Equal(Descriptor.Shell, "Node")
 }
 
 /// Whether a descriptor is the Reactor variation of a Rest-kind (Browser or
 /// Node shell) profile.
 pub const fn Rest_Reactor(Descriptor:&Descriptor) -> bool {
+
 	Descriptor.Reactor && Rest_Kind(Descriptor)
 }
 
@@ -224,6 +233,7 @@ pub const fn Route_Gate_Selected(
 
 	Gate:&str,
 ) -> bool {
+
 	if Text_Equal(Gate, "RouteServer") {
 		Text_Equal(Workbench, "Server")
 	} else if Text_Equal(Gate, "RouteWindow") {
@@ -233,11 +243,15 @@ pub const fn Route_Gate_Selected(
 	} else if Text_Equal(Gate, "RouteIPC") {
 		(Text_Equal(Transport, "TauriChannel")
 			|| Text_Equal(Transport, "TauriIPC"))
+
 			&& !Text_Equal(Workbench, "Sky")
 	} else if Text_Equal(Gate, "RouteCocoon") {
 		Text_Equal(ExtensionHost, "CocoonNode")
+
 			|| Text_Equal(ExtensionHost, "CocoonInProcess")
+
 			|| Text_Equal(Transport, "VinegRPC")
+
 			|| Text_Equal(Transport, "VinegRPCWeb")
 	} else {
 		false
@@ -246,17 +260,23 @@ pub const fn Route_Gate_Selected(
 
 /// Whether a route gate must be selected for the descriptor's dimensions.
 const fn Expected_Route_Gate(Descriptor:&Descriptor, Gate:&str) -> bool {
+
 	Route_Gate_Selected(
 		Descriptor.Shell,
+
 		Descriptor.Workbench,
+
 		Descriptor.ExtensionHost,
+
 		Descriptor.Transport,
+
 		Gate,
 	)
 }
 
 /// `Name`, `Base`, `Reactor`, `Icon` and the Reactor plan umbrella agree.
 pub const fn Name_Reactor_Consistent(Descriptor:&Descriptor) -> bool {
+
 	let Suffix_Reactor = Text_Ends_With(Descriptor.Name, "-reactor");
 
 	if Descriptor.Reactor != Suffix_Reactor {
@@ -266,7 +286,9 @@ pub const fn Name_Reactor_Consistent(Descriptor:&Descriptor) -> bool {
 	if Descriptor.Reactor {
 		if !Name_Is_Base_Plus_Suffix(
 			Descriptor.Name,
+
 			Descriptor.Base,
+
 			"-reactor",
 		) {
 			return false;
@@ -283,9 +305,11 @@ pub const fn Name_Reactor_Consistent(Descriptor:&Descriptor) -> bool {
 		// legacy arm.
 		let Unified = Descriptor.Features.len() >= 2
 			&& Text_Equal(Descriptor.Features[0], "FeatureCore")
+
 			&& Text_Equal(Descriptor.Features[1], "ReactorBackend");
 
 		let Legacy = !Descriptor.Features.is_empty()
+
 			&& Text_Equal(Descriptor.Features[0], "ReactorBackend");
 
 		if !Unified && !Legacy {
@@ -306,8 +330,11 @@ pub const fn Name_Reactor_Consistent(Descriptor:&Descriptor) -> bool {
 			let Feature = Descriptor.Features[Index];
 
 			if Text_Equal(Feature, "ReactorBackend")
+
 				|| Text_Starts_With(Feature, "Reactor")
+
 				|| Text_Starts_With(Feature, "Proactor")
+
 			{
 				return false;
 			}
@@ -323,6 +350,7 @@ pub const fn Name_Reactor_Consistent(Descriptor:&Descriptor) -> bool {
 /// the descriptor's Shell/Workbench/ExtensionHost/Transport dimensions activate
 /// at runtime (the generated flavor adapter).
 pub const fn Route_Gates_Consistent(Descriptor:&Descriptor) -> bool {
+
 	let mut Actual_Index = 0usize;
 
 	let mut Gate_Index = 0usize;
@@ -350,6 +378,7 @@ pub const fn Route_Gates_Consistent(Descriptor:&Descriptor) -> bool {
 
 /// The canonical route gate list implied by a descriptor's dimensions.
 pub fn Expected_Route_Features(Descriptor:&Descriptor) -> Vec<&'static str> {
+
 	let mut Out:Vec<&'static str> = Vec::new();
 
 	for Gate in ROUTE_GATES {
@@ -369,6 +398,7 @@ pub fn Expected_Route_Features(Descriptor:&Descriptor) -> Vec<&'static str> {
 /// `DebugREPL` is rejected at compile time; a Rest-kind debug descriptor that
 /// claims Mountain-only `DebugREPL` is rejected too.
 const fn Unified_Composition_Consistent(Descriptor:&Descriptor) -> bool {
+
 	let Features = Descriptor.Features;
 
 	let mut Index = 0usize;
@@ -381,7 +411,9 @@ const fn Unified_Composition_Consistent(Descriptor:&Descriptor) -> bool {
 
 	if Descriptor.Reactor {
 		if Index >= Features.len()
+
 			|| !Text_Equal(Features[Index], "ReactorBackend")
+
 		{
 			return false;
 		}
@@ -391,7 +423,9 @@ const fn Unified_Composition_Consistent(Descriptor:&Descriptor) -> bool {
 
 	if Rest_Reactor(Descriptor) {
 		if Index >= Features.len()
+
 			|| !Text_Equal(Features[Index], "RestReactorBuild")
+
 		{
 			return false;
 		}
@@ -402,7 +436,9 @@ const fn Unified_Composition_Consistent(Descriptor:&Descriptor) -> bool {
 	if Descriptor.DevLog {
 		if !Rest_Kind(Descriptor) {
 			if Index >= Features.len()
+
 				|| !Text_Equal(Features[Index], "DebugREPL")
+
 			{
 				return false;
 			}
@@ -427,13 +463,16 @@ const fn Unified_Composition_Consistent(Descriptor:&Descriptor) -> bool {
 /// Accepted only so Maintain can compile with the committed table and
 /// regenerate it; drop this arm after regeneration.
 const fn Legacy_Composition_Consistent(Descriptor:&Descriptor) -> bool {
+
 	let Features = Descriptor.Features;
 
 	let mut Index = 0usize;
 
 	if Descriptor.Reactor {
 		if Index >= Features.len()
+
 			|| !Text_Equal(Features[Index], "ReactorBackend")
+
 		{
 			return false;
 		}
@@ -445,8 +484,10 @@ const fn Legacy_Composition_Consistent(Descriptor:&Descriptor) -> bool {
 
 	while Route_Index < Descriptor.Route_Features.len() {
 		if Index >= Features.len()
+
 			|| !Text_Equal(
 				Features[Index],
+
 				Descriptor.Route_Features[Route_Index],
 			) {
 			return false;
@@ -459,7 +500,9 @@ const fn Legacy_Composition_Consistent(Descriptor:&Descriptor) -> bool {
 
 	if Rest_Reactor(Descriptor) {
 		if Index >= Features.len()
+
 			|| !Text_Equal(Features[Index], "RestReactorBuild")
+
 		{
 			return false;
 		}
@@ -470,7 +513,9 @@ const fn Legacy_Composition_Consistent(Descriptor:&Descriptor) -> bool {
 	if Descriptor.DevLog {
 		if !Rest_Kind(Descriptor) {
 			if Index >= Features.len()
+
 				|| !Text_Equal(Features[Index], "DebugREPL")
+
 			{
 				return false;
 			}
@@ -491,13 +536,16 @@ const fn Legacy_Composition_Consistent(Descriptor:&Descriptor) -> bool {
 /// `Features` is the canonical unified-core composition, or the legacy
 /// pre-regeneration composition while the committed table is being refreshed.
 pub const fn Feature_Composition_Consistent(Descriptor:&Descriptor) -> bool {
+
 	Unified_Composition_Consistent(Descriptor)
+
 		|| Legacy_Composition_Consistent(Descriptor)
 }
 
 /// A Rest-kind Reactor variation selects `RestReactorBuild` exactly once; no
 /// other profile selects it.
 pub const fn Rest_Reactor_Consistent(Descriptor:&Descriptor) -> bool {
+
 	let Count = Count_Feature(Descriptor.Features, "RestReactorBuild");
 
 	let Expected = match Rest_Reactor(Descriptor) {
@@ -515,9 +563,11 @@ pub const fn Rest_Reactor_Consistent(Descriptor:&Descriptor) -> bool {
 /// Tauri-shell profiles use a Tauri variant/pack and never Electron, Browser or
 /// Node markers; non-Tauri profiles never use a Tauri variant.
 pub const fn Tauri_Consistent(Descriptor:&Descriptor) -> bool {
+
 	let Is_Tauri = Text_Equal(Descriptor.Shell, "Tauri");
 
 	let Has_Tauri_Variant = Text_Equal(Descriptor.Variant, "Mountain")
+
 		|| Text_Equal(Descriptor.Variant, "Bundled/Workbench");
 
 	if Is_Tauri {
@@ -526,14 +576,19 @@ pub const fn Tauri_Consistent(Descriptor:&Descriptor) -> bool {
 		}
 
 		if Text_Equal(Descriptor.Workbench, "Desktop")
+
 			|| Text_Equal(Descriptor.Transport, "ElectronIPC")
+
 			|| Text_Equal(Descriptor.Product, "Desktop")
+
 		{
 			return false;
 		}
 
 		if Text_Equal(Descriptor.Pack, "browser")
+
 			|| Text_Equal(Descriptor.Pack, "electron")
+
 		{
 			return false;
 		}
@@ -544,12 +599,15 @@ pub const fn Tauri_Consistent(Descriptor:&Descriptor) -> bool {
 			|| Text_Equal(Descriptor.Transport, "ServerWS")
 			|| Text_Equal(Descriptor.Transport, "VinegRPC")
 			|| Text_Equal(Descriptor.Transport, "VinegRPCWeb"))
+
 		{
 			return false;
 		}
 
 		if Text_Equal(Descriptor.Transport, "TauriEvents")
+
 			&& !Text_Equal(Descriptor.Workbench, "Sky")
+
 		{
 			return false;
 		}
@@ -565,19 +623,28 @@ pub const fn Tauri_Consistent(Descriptor:&Descriptor) -> bool {
 /// a live Electron runtime) map to Desktop/ElectronIPC/ServerNode/Product
 /// Desktop/Variant Electron; no other profile uses an Electron-only marker.
 pub const fn Electron_Consistent(Descriptor:&Descriptor) -> bool {
+
 	let Is_Electron = Text_Equal(Descriptor.Shell, "Electron");
 
 	let Has_Electron_Marker = Text_Equal(Descriptor.Variant, "Electron")
+
 		|| Text_Equal(Descriptor.Workbench, "Desktop")
+
 		|| Text_Equal(Descriptor.Transport, "ElectronIPC")
+
 		|| Text_Equal(Descriptor.Product, "Desktop");
 
 	if Is_Electron {
 		Text_Equal(Descriptor.Variant, "Electron")
+
 			&& Text_Equal(Descriptor.Workbench, "Desktop")
+
 			&& Text_Equal(Descriptor.Transport, "ElectronIPC")
+
 			&& Text_Equal(Descriptor.Product, "Desktop")
+
 			&& Text_Equal(Descriptor.ExtensionHost, "ServerNode")
+
 			&& (Text_Equal(Descriptor.Pack, "")
 				|| Text_Equal(Descriptor.Pack, "electron"))
 	} else {
@@ -588,6 +655,7 @@ pub const fn Electron_Consistent(Descriptor:&Descriptor) -> bool {
 /// Shell, Workbench, Transport, Variant, Product, Pack and Boot form one valid
 /// host mapping across Tauri, Electron, Browser and Node.
 pub const fn Host_Consistent(Descriptor:&Descriptor) -> bool {
+
 	let Shell_Tauri = Text_Equal(Descriptor.Shell, "Tauri");
 
 	let Shell_Electron = Text_Equal(Descriptor.Shell, "Electron");
@@ -607,6 +675,7 @@ pub const fn Host_Consistent(Descriptor:&Descriptor) -> bool {
 	if Shell_Browser {
 		if !(Text_Equal(Descriptor.Variant, "Bundled/Browser")
 			|| Text_Equal(Descriptor.Variant, "Browser"))
+
 		{
 			return false;
 		}
@@ -615,6 +684,7 @@ pub const fn Host_Consistent(Descriptor:&Descriptor) -> bool {
 			|| Text_Equal(Descriptor.Transport, "ServerWS")
 			|| Text_Equal(Descriptor.Transport, "VinegRPCWeb")
 			|| Text_Equal(Descriptor.Transport, "None"))
+
 		{
 			return false;
 		}
@@ -640,12 +710,14 @@ pub const fn Host_Consistent(Descriptor:&Descriptor) -> bool {
 		if !(Text_Equal(Descriptor.Transport, "WebSocketDirect")
 			|| Text_Equal(Descriptor.Transport, "ServerWS")
 			|| Text_Equal(Descriptor.Transport, "None"))
+
 		{
 			return false;
 		}
 
 		if !(Text_Equal(Descriptor.Workbench, "None")
 			|| Text_Equal(Descriptor.Workbench, "Server"))
+
 		{
 			return false;
 		}
@@ -664,10 +736,12 @@ pub const fn Host_Consistent(Descriptor:&Descriptor) -> bool {
 	}
 
 	if Text_Equal(Descriptor.Workbench, "Embedded")
+
 		&& !(Shell_Tauri
 			&& Text_Equal(Descriptor.Product, "Static")
 			&& Text_Equal(Descriptor.Pack, "workbench")
 			&& Descriptor.Boot)
+
 	{
 		return false;
 	}
@@ -681,20 +755,26 @@ pub const fn Host_Consistent(Descriptor:&Descriptor) -> bool {
 	}
 
 	if Text_Equal(Descriptor.Product, "ExtensionHost")
+
 		&& !(Shell_Node && Text_Equal(Descriptor.Workbench, "None"))
+
 	{
 		return false;
 	}
 
 	if Text_Equal(Descriptor.Product, "IPC")
+
 		&& !(Text_Equal(Descriptor.Workbench, "Bundled")
 			&& Text_Equal(Descriptor.Transport, "TauriChannel"))
+
 	{
 		return false;
 	}
 
 	if Text_Equal(Descriptor.Product, "Server")
+
 		&& !Text_Equal(Descriptor.Workbench, "Server")
+
 	{
 		return false;
 	}
@@ -704,6 +784,7 @@ pub const fn Host_Consistent(Descriptor:&Descriptor) -> bool {
 		|| Text_Equal(Descriptor.Product, "IPC")
 		|| Text_Equal(Descriptor.Product, "Desktop")
 		|| Text_Equal(Descriptor.Product, "ExtensionHost"))
+
 	{
 		return false;
 	}
@@ -716,6 +797,7 @@ pub const fn Host_Consistent(Descriptor:&Descriptor) -> bool {
 /// Every intrinsic reason one descriptor is inconsistent; never stops at the
 /// first.
 pub fn Check(Descriptor:&Descriptor) -> Vec<String> {
+
 	let mut Findings:Vec<String> = Vec::new();
 
 	if !Name_Reactor_Consistent(Descriptor) {
@@ -836,6 +918,7 @@ pub fn Check(Descriptor:&Descriptor) -> Vec<String> {
 /// Whole-matrix coverage: unique names, a base for every `-reactor`
 /// variation and a `-reactor` variation for every base.
 pub fn Check_Coverage(Descriptors:&[Descriptor]) -> Vec<String> {
+
 	let mut Findings:Vec<String> = Vec::new();
 
 	let mut Seen:BTreeSet<&str> = BTreeSet::new();
@@ -848,6 +931,7 @@ pub fn Check_Coverage(Descriptors:&[Descriptor]) -> Vec<String> {
 		if !Seen.insert(Descriptor.Name) {
 			Findings.push(format!(
 				"profile {}: duplicate descriptor name",
+
 				Descriptor.Name
 			));
 		}
@@ -858,14 +942,17 @@ pub fn Check_Coverage(Descriptors:&[Descriptor]) -> Vec<String> {
 			if !Seen.contains(Descriptor.Base) {
 				Findings.push(format!(
 					"profile {}: -reactor variation has no base descriptor `{}`",
+
 					Descriptor.Name, Descriptor.Base
 				));
 			}
 		} else if !Seen
 			.contains(format!("{}-reactor", Descriptor.Name).as_str())
+
 		{
 			Findings.push(format!(
 				"profile {}: base profile has no generated -reactor variation",
+
 				Descriptor.Name
 			));
 		}
@@ -877,6 +964,7 @@ pub fn Check_Coverage(Descriptors:&[Descriptor]) -> Vec<String> {
 /// Every intrinsic finding across the matrix, each prefixed with its profile
 /// name, plus coverage findings.
 pub fn Check_All(Descriptors:&[Descriptor]) -> Vec<String> {
+
 	let mut Findings = Check_Coverage(Descriptors);
 
 	for Descriptor in Descriptors {
@@ -898,6 +986,7 @@ pub fn Check_Declared(
 
 	Rest:&BTreeSet<String>,
 ) -> Vec<String> {
+
 	let mut Findings:Vec<String> = Vec::new();
 
 	let Is_Rest_Reactor = Rest_Reactor(Descriptor);
@@ -946,6 +1035,7 @@ pub fn Check_All_Declared(
 
 	Rest:&BTreeSet<String>,
 ) -> Vec<String> {
+
 	let mut Findings:Vec<String> = Vec::new();
 
 	for Descriptor in Descriptors {
@@ -966,6 +1056,7 @@ pub fn Check_All_Declared(
 pub fn Check_Mountain_Features(
 	Features:&BTreeMap<String, Vec<String>>,
 ) -> Vec<String> {
+
 	let mut Findings:Vec<String> = Vec::new();
 
 	let Core_Requires:&[&str] =
@@ -1023,9 +1114,12 @@ pub fn Check_Mountain_Features(
 
 			for Name in Features.keys() {
 				if Name.starts_with("Reactor")
+
 					&& Name != "ReactorBackend"
 					&& !Umbrella_Members.contains(&Name.as_str())
+
 					&& !Not_Umbrella.contains(&Name.as_str())
+
 				{
 					Findings.push(format!(
 						"Mountain Cargo.toml: declared Reactor feature `{Name}` is classified by neither FeatureCore::Registry::Reactor_Umbrella_Members nor Reactor_Not_Umbrella"
@@ -1056,6 +1150,7 @@ pub fn Check_Mountain_Features(
 /// Tauri validators. Empty vectors mean the fact holds.
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
 pub struct Host_Facts {
+
 	/// Capability/permission errors from
 	/// `Tools::TauriSurface::ValidateRepository`.
 	pub Capability_Errors:Vec<String>,
@@ -1071,6 +1166,7 @@ pub fn Check_Host_Facts(
 
 	Facts:&Host_Facts,
 ) -> Vec<String> {
+
 	let mut Findings:Vec<String> = Vec::new();
 
 	if !Text_Equal(Descriptor.Shell, "Tauri") {
@@ -1099,6 +1195,7 @@ pub fn Check_All_Host_Facts(
 
 	Facts:&Host_Facts,
 ) -> Vec<String> {
+
 	let Names:Vec<&str> = Descriptors
 		.iter()
 		.filter(|Each| Each.Shell == "Tauri")
@@ -1106,8 +1203,10 @@ pub fn Check_All_Host_Facts(
 		.collect();
 
 	if Names.is_empty()
+
 		|| (Facts.Capability_Errors.is_empty()
 			&& Facts.Plugin_Errors.is_empty())
+
 	{
 		return Vec::new();
 	}

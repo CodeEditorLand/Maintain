@@ -3,6 +3,7 @@
 /// Every mapped Common target names a declared family and struct.
 #[test]
 fn Fn() {
+
 	let Root = crate::Support::RepoRoot::Fn();
 
 	let Families = DTO::Derive::Read::Read_Families::Fn(&Root)
@@ -22,7 +23,9 @@ fn Fn() {
 
 		assert!(
 			Root.join(&Each.Path).is_file(),
+
 			"mapped source missing: {}",
+
 			Each.Path
 		);
 
@@ -30,7 +33,9 @@ fn Fn() {
 
 		assert!(
 			Parts.len() >= 3 && Parts[1] == "DTO",
+
 			"mapped Common target must be Family::DTO::Struct: {}",
+
 			Each.Common
 		);
 
@@ -45,7 +50,9 @@ fn Fn() {
 				.Structs
 				.iter()
 				.any(|Struct| Struct == &Parts[2..].join("::")),
+
 			"mapped Common struct missing: {}",
+
 			Each.Common
 		);
 	}

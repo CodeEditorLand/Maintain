@@ -36,6 +36,7 @@ pub fn Fn(
 
 	Scenario_Argument:Vec<String>,
 ) -> Type<()> {
+
 	let LandRoot = Root::Fn::Fn()?;
 
 	if Scenario_Schema || Scenario.is_some() {
@@ -53,10 +54,15 @@ pub fn Fn(
 
 		return crate::Test::Scenario::Command::Fn(
 			&LandRoot,
+
 			Scenario.as_deref(),
+
 			Scenario_Schema,
+
 			Output.as_deref(),
+
 			DryRun,
+
 			&Overrides,
 		);
 	}

@@ -10,6 +10,7 @@
 
 /// Print one `Family Count` pair per store family on one line.
 pub fn Fn(Path:&std::path::Path) -> Result<(), String> {
+
 	let mut Parts:Vec<String> = Vec::new();
 
 	for One in Store::Foundation::Family::All::Fn() {

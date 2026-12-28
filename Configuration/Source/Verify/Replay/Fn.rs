@@ -22,6 +22,7 @@
 /// Returns `Fault::Enum::Missing` when either root is not a directory, and
 /// `Fault::Enum::Read` when a directory or file cannot be read.
 pub fn Fn(A:&Path, B:&Path) -> Result<Report::Struct, Fault::Enum> {
+
 	let Left = Collect::Fn(A)?;
 
 	let Right = Collect::Fn(B)?;
@@ -42,6 +43,7 @@ pub fn Fn(A:&Path, B:&Path) -> Result<Report::Struct, Fault::Enum> {
 	let Checked:Vec<Option<Divergence::Struct>> =
 		crate::Runtime::Pool::Ordered::Each::Fn(
 			&Ordered,
+
 			|Key:&String| -> Result<Option<Divergence::Struct>, Fault::Enum> {
 				let L = Left.get(Key);
 

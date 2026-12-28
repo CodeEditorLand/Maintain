@@ -11,6 +11,7 @@
 
 /// The relay selection pass.
 pub(crate) struct Struct<'a> {
+
 	/// The event table that turns a variant name into its wire string.
 	pub(crate) Events:&'a [Event::Struct],
 }

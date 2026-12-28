@@ -25,6 +25,7 @@
 
 /// Verify or refresh the Rest fact tree.
 pub fn Fn(Check:bool) -> Type<()> {
+
 	let LandRoot = Root::Fn::Fn()?;
 
 	#[cfg(feature = "Reactor")]
@@ -48,6 +49,7 @@ pub fn Fn(Check:bool) -> Type<()> {
 
 	println!(
 		"facts: {}",
+
 		match Outcome.Regenerated {
 			true => "regenerated",
 
@@ -62,9 +64,11 @@ pub fn Fn(Check:bool) -> Type<()> {
 /// handle on a current-thread runtime.
 #[cfg(feature = "Reactor")]
 fn Proactor_Fn(LandRoot:&std::path::Path, Check:bool) -> Type<()> {
+
 	let Runtime = match tokio::runtime::Builder::new_current_thread()
 		.enable_all()
 		.build()
+
 	{
 		Ok(Runtime) => Runtime,
 
@@ -78,6 +82,7 @@ fn Proactor_Fn(LandRoot:&std::path::Path, Check:bool) -> Type<()> {
 	Runtime.block_on(async {
 		let Handle = crate::Facts::Proactor::Start(
 			crate::Facts::Proactor::Options::default(),
+
 			|_| {},
 		);
 
@@ -99,6 +104,7 @@ fn Proactor_Fn(LandRoot:&std::path::Path, Check:bool) -> Type<()> {
 
 		println!(
 			"facts: {}",
+
 			match Outcome.Regenerated {
 				true => "regenerated",
 

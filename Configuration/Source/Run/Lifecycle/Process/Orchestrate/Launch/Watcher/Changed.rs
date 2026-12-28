@@ -12,6 +12,7 @@
 
 /// The sorted paths that differ between two snapshots.
 pub fn Fn(Previous:&Map, Next:&Map) -> Vec<String> {
+
 	let mut Out:Vec<String> = Vec::new();
 
 	for (Path, Stamp) in Next {

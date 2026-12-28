@@ -18,5 +18,6 @@
 
 /// Parse `registerSingleton` calls from TypeScript/JavaScript text.
 pub fn Fn(Text:&str) -> Vec<crate::ServiceGraph::Model::Call> {
+
 	crate::ServiceGraph::ParseFile::Fn(Text, "File.ts").Calls
 }

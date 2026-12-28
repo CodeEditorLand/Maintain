@@ -25,18 +25,23 @@ use std::path::Path;
 pub fn Texts(
 	Map:&super::Model::Map,
 ) -> Result<Vec<(&'static str, String)>, String> {
+
 	Ok(vec![
 		(super::Contract::Rust_Projection_Relative, super::Render::Rust(Map)?),
+
 		(
 			super::Contract::TypeScript_Projection_Relative,
+
 			super::Render::TypeScript(Map)?,
 		),
+
 		(super::Contract::Map_Artifact_Relative, super::Render::TOML(Map)?),
 	])
 }
 
 /// Build the map and write every changed projection; return changed paths.
 pub fn Fn(Root:&Path) -> Result<Vec<String>, String> {
+
 	crate::Build::Order::Check(Root)?;
 
 	let Map = super::Collect::Build(Root)?;
@@ -56,6 +61,7 @@ pub fn Fn(Root:&Path) -> Result<Vec<String>, String> {
 			std::fs::create_dir_all(Parent).map_err(|Why| {
 				format!(
 					"create ownership projection directory {}: {Why}",
+
 					Parent.display()
 				)
 			})?;
@@ -73,6 +79,7 @@ pub fn Fn(Root:&Path) -> Result<Vec<String>, String> {
 
 /// Return every missing or stale ownership projection path without writing.
 pub fn Check(Root:&Path) -> Result<Vec<String>, String> {
+
 	let Map = super::Collect::Build(Root)?;
 
 	let mut Stale:Vec<String> = Vec::new();

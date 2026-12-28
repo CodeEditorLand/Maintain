@@ -44,6 +44,7 @@ pub(crate) fn Fn(
 
 	Watched:&mut usize,
 ) -> Result<(), String> {
+
 	let Form =
 		M!(Take_Some_Or(crate::Console::Commands::Classify(Words[0]), Each, {
 			println!("unknown command `{}`; type `help`", Words[0]);

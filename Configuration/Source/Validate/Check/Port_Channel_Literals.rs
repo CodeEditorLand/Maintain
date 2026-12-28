@@ -53,14 +53,23 @@ const Ports:&[&str] =
 /// Canonical channel tokens owned by `Common::IPC::Channel` / `SkyEvent`.
 const Channel_Tokens:&[&str] = &[
 	"cocoon:",
+
 	"sky://chat/agent-registered",
+
 	"sky://chat/agent-updated",
+
 	"sky://chat/agent-unregistered",
+
 	"sky://chat/anchor-resolve",
+
 	"sky://chat/progress",
+
 	"sky://chat/progress-complete",
+
 	"sky://language/computeFullSyntaxHighlighting",
+
 	"sky://language/tokensAtPosition",
+
 	"sky://tunnel/provider-changed",
 ];
 
@@ -68,10 +77,15 @@ const Channel_Tokens:&[&str] = &[
 /// literals; this validator itself lists the banned tokens.
 const Owner_Files:&[&str] = &[
 	"Element/Common/Configuration/Source/Endpoint/Table.rs",
+
 	"Element/Common/Configuration/Source/Workbench/IPC/Channel.rs",
+
 	"Element/Common/Configuration/Source/Workbench/IPC/SkyEvent.rs",
+
 	"Element/Wind/Source/IPC/Channel.ts",
+
 	"Element/Wind/Source/IPC/SkyEvent.ts",
+
 	"Element/Maintain/Configuration/Source/Validate/Check/Port_Channel_Literals.rs",
 ];
 
@@ -84,21 +98,37 @@ const Extensions:&[&str] = &[".rs", ".ts", ".tsx", ".mts", ".cts"];
 /// Directory names never descended into while scanning.
 const Ignore_Dirs:&[&str] = &[
 	"Target",
+
 	"target",
+
 	"node_modules",
+
 	"Generated",
+
 	"generated",
+
 	"Documentation",
+
 	"Test",
+
 	"tests",
+
 	"dist",
+
 	"fixtures",
+
 	"fixture",
+
 	"testdata",
+
 	"vendor",
+
 	"vendored",
+
 	"third_party",
+
 	"coverage",
+
 	".git",
 ];
 
@@ -108,108 +138,168 @@ const Ignore_Dirs:&[&str] = &[
 const Legacy:&[(&str, usize, &str)] = &[
 	(
 		"Element/Air/Configuration/Source/Configuration/HotReload.rs",
+
 		1,
+
 		"inline #[cfg(test)] fixture addresses; tests are excluded from the production ban by policy",
 	),
+
 	(
 		"Element/Cocoon/Source/Debug/Server/Function/HandleRequest.ts",
+
 		1,
+
 		"Cocoon debug server diagnostic/label mentioning cocoon: request channel",
 	),
+
 	(
 		"Element/Common/Configuration/Source/Communication/Telemetry/Schema.rs",
+
 		1,
+
 		"Maintain/Common generator or telemetry-schema source text mentioning cocoon: channel names; owner-side template/schema text",
 	),
+
 	(
 		"Element/Maintain/Configuration/Source/Build/Driver/CLI/Compile/Compile_Cocoon.rs",
+
 		2,
+
 		"Maintain/Common generator or telemetry-schema source text mentioning cocoon: channel names; owner-side template/schema text",
 	),
+
 	(
 		"Element/Maintain/Configuration/Source/Derive/Transport/Project/DispatchGraph.rs",
+
 		1,
+
 		"Maintain/Common generator or telemetry-schema source text mentioning cocoon: channel names; owner-side template/schema text",
 	),
+
 	(
 		"Element/Maintain/Configuration/Source/StateAuthority.rs",
+
 		1,
+
 		"Maintain/Common generator or telemetry-schema source text mentioning cocoon: channel names; owner-side template/schema text",
 	),
+
 	(
 		"Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/ExtensionManagement/Cocoon/ExtensionHostMessage.rs",
+
 		2,
+
 		"Mountain Cocoon bridge diagnostic/log messages and inline test fixture naming the canonical cocoon: channel; not a wire value",
 	),
+
 	(
 		"Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/ExtensionManagement/Cocoon/Notify.rs",
+
 		3,
+
 		"Mountain Cocoon bridge diagnostic/log messages and inline test fixture naming the canonical cocoon: channel; not a wire value",
 	),
+
 	(
 		"Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/ExtensionManagement/Cocoon/Request.rs",
+
 		4,
+
 		"Mountain Cocoon bridge diagnostic/log messages and inline test fixture naming the canonical cocoon: channel; not a wire value",
 	),
+
 	(
 		"Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/ExtensionManagement/ExtensionHost/ExtensionHostRouter/route.rs",
+
 		1,
+
 		"Mountain Cocoon bridge diagnostic/log messages and inline test fixture naming the canonical cocoon: channel; not a wire value",
 	),
+
 	(
 		"Element/Mountain/Configuration/Source/Vine/Server/MountainVinegRPCService/MountainVinegRPCService/Impl/ImplMountainService.rs",
+
 		2,
+
 		"dynamic format!(\"cocoon:{}\", Method) log/event template; not a fixed wire literal",
 	),
+
 	(
 		"Element/Mountain/Lower/Configuration/Source/TrackTest/Protocol/Wire/ReadsTheDispatchArmsInsteadOfScanningText.rs",
+
 		1,
+
 		"Mountain Lower test-support source naming the dispatch wire; fixture assertion",
 	),
+
 	(
 		"Element/Rest/Configuration/Source/Rewrite/Program/Payload/CELExposeAccessor.ts",
+
 		1,
+
 		"Rest CELExposeAccessor producer template text; the producer owns the published bag keys, not a generated consumer",
 	),
+
 	(
 		"Element/Vine/Configuration/Source/Client/Contract/Endpoint/Endpoint.rs",
+
 		3,
+
 		"inline #[cfg(test)] fixture addresses; tests are excluded from the production ban by policy",
 	),
+
 	(
 		"Element/Vine/Configuration/Source/Server/Security/SessionInterceptor.rs",
+
 		1,
+
 		"inline #[cfg(test)] fixture addresses; tests are excluded from the production ban by policy",
 	),
+
 	(
 		"Element/Vine/Configuration/Source/Server/ValidateSocketAddress.rs",
+
 		6,
+
 		"inline #[cfg(test)] fixture addresses; tests are excluded from the production ban by policy",
 	),
+
 	(
 		"Element/Water/Shock/Source/Shock/Protocol/Parse.rs",
+
 		3,
+
 		"inline #[cfg(test)] fixture addresses; tests are excluded from the production ban by policy",
 	),
+
 	(
 		"Element/Water/Shock/Source/Shock/Protocol/Resolve.rs",
+
 		1,
+
 		"inline #[cfg(test)] fixture addresses; tests are excluded from the production ban by policy",
 	),
+
 	(
 		"Element/Wind/Source/Registry/Tiles/Value/WindTiles.ts",
+
 		1,
+
 		"Wind tile diagnostic description string mentioning cocoon:request; not a channel wire",
 	),
+
 	(
 		"Substrate/Store/Source/Foundation/Vocabulary.rs",
+
 		1,
+
 		"Store vocabulary authored source row naming the canonical cocoon channel; owner-side vocabulary",
 	),
 ];
 
 /// Report new raw port/channel literals and ratchet legacy ones.
 pub fn Run(Options:&Options::Struct) -> Report::Report {
+
 	let Root = Options.Root_Path();
 
 	let mut Out = Report::Report::New("port-channel-literals");
@@ -239,7 +329,7 @@ pub fn Run(Options:&Options::Struct) -> Report::Report {
 		};
 
 		for File in Walk(&Root.join(Base), &Walk_Options) {
-			let Relative = Relative_To(Root, &File);
+			let Relative = Relative_To(&Root, &File);
 
 			if Owner_Files.iter().any(|Each| *Each == Relative.as_str()) {
 				continue;
@@ -277,7 +367,9 @@ pub fn Run(Options:&Options::Struct) -> Report::Report {
 					} else if Hits.len() < *Max {
 						Shrink_Notes.push(format!(
 							"{Relative}: {} -> {} hit(s); lower or delete its Legacy row",
+
 							Max,
+
 							Hits.len()
 						));
 					}
@@ -333,9 +425,12 @@ pub fn Run(Options:&Options::Struct) -> Report::Report {
 	if !Shrink_Notes.is_empty() {
 		Out.Info(
 			"shrink-port-channel-baseline",
+
 			&format!(
 				"{} baseline row(s) can shrink or be deleted: {}",
+
 				Shrink_Notes.len(),
+
 				Shrink_Notes.join("; ")
 			),
 		);
@@ -346,6 +441,7 @@ pub fn Run(Options:&Options::Struct) -> Report::Report {
 
 /// Collect every raw port/channel hit as `(1-based line, token)`.
 fn Collect(Text:&str) -> Vec<(usize, String)> {
+
 	let mut Hits:Vec<(usize, String)> = Vec::new();
 
 	let mut In_Block = false;
@@ -372,6 +468,7 @@ fn Collect(Text:&str) -> Vec<(usize, String)> {
 				let Word = |Each:Option<u8>| {
 					Each.is_some_and(|Byte| {
 						Byte.is_ascii_alphanumeric()
+
 							|| Byte == b'_'
 							|| Byte == b'.'
 					})
@@ -398,6 +495,7 @@ fn Collect(Text:&str) -> Vec<(usize, String)> {
 /// Strip `//` and `/* */` comments from one line while keeping string
 /// literals, so a token inside a string counts and a comment mention does not.
 fn Code_Text(Line:&str, In_Block:&mut bool) -> String {
+
 	let Chars:Vec<char> = Line.chars().collect();
 
 	let mut Out = String::new();
@@ -477,10 +575,13 @@ fn Code_Text(Line:&str, In_Block:&mut bool) -> String {
 
 /// Whether a file name is a test module or test file (excluded by policy).
 fn Ignored_File(Name:&str) -> bool {
+
 	let Stem = Name.rsplit_once('.').map(|(Before, _)| Before).unwrap_or(Name);
 
 	matches!(Stem, "Test" | "Tests" | "tests")
+
 		|| Name.contains(".test.")
+
 		|| Name.contains(".spec.")
 }
 

@@ -18,6 +18,7 @@
 /// table has an unexpected shape, or when a generated TypeScript array cannot
 /// be decoded.
 pub fn Fn(LandRoot:&Path, InFlight:&[Flight]) -> Result<Ledger, String> {
+
 	let GeneratedText = Read(LandRoot, GeneratedSurfaces)?;
 
 	let GeneratedRows = Table(&GeneratedText, GeneratedSurfaces, "SURFACES")?;
@@ -52,12 +53,16 @@ pub fn Fn(LandRoot:&Path, InFlight:&[Flight]) -> Result<Ledger, String> {
 	for Each in &GeneratedRows {
 		if let (Some(Surface), Some(Provider)) =
 			(Each.get("Surface"), Each.get("Provider"))
+
 		{
 			Effective.insert(
 				Surface.clone(),
+
 				(
 					Provider.clone(),
+
 					String::from("Generated"),
+
 					String::from(GeneratedSurfaces),
 				),
 			);
@@ -67,12 +72,16 @@ pub fn Fn(LandRoot:&Path, InFlight:&[Flight]) -> Result<Ledger, String> {
 	for Each in &OverrideRows {
 		if let (Some(Surface), Some(Provider)) =
 			(Each.get("Surface"), Each.get("Provider"))
+
 		{
 			Effective.insert(
 				Surface.clone(),
+
 				(
 					Provider.clone(),
+
 					String::from("Authored"),
+
 					String::from(OverrideSurfaces),
 				),
 			);
@@ -356,8 +365,11 @@ pub fn Fn(LandRoot:&Path, InFlight:&[Flight]) -> Result<Ledger, String> {
 
 	let SkyWires = Wires(
 		&Read(LandRoot, SkyEvent)?,
+
 		SkyEvent,
+
 		"DefineSkyEvents",
+
 		Some("sky://"),
 	)?;
 
@@ -589,19 +601,25 @@ pub fn Fn(LandRoot:&Path, InFlight:&[Flight]) -> Result<Ledger, String> {
 
 	let VSCodeAPIFiles = SurfaceFiles(
 		LandRoot,
+
 		"Element/Mountain/Configuration/Source/VSCodeAPI",
+
 		"VSCodeAPI",
 	)?;
 
 	let ExtHostFiles = SurfaceFiles(
 		LandRoot,
+
 		"Element/Mountain/Configuration/Source/ExtHostRPC",
+
 		"ExtHostRPC",
 	)?;
 
 	let VSCodeFiles = SurfaceFiles(
 		LandRoot,
+
 		"Element/Mountain/Configuration/Source/VSCode",
+
 		"VSCode",
 	)?;
 
@@ -640,10 +658,13 @@ pub fn Fn(LandRoot:&Path, InFlight:&[Flight]) -> Result<Ledger, String> {
 				 rows and is deduplicated): {} Water rows, {} implemented, {} \
 				 missing.",
 				GenVSCode.len(),
+
 				VSCodeAPIFiles.len(),
+
 				GenVSCode.len().saturating_sub(VSCodeAPIFiles.len()),
 			),
 		},
+
 		ModuleTree {
 			Module:String::from("ExtHostRPC"),
 
@@ -661,10 +682,13 @@ pub fn Fn(LandRoot:&Path, InFlight:&[Flight]) -> Result<Ledger, String> {
 
 			Note:format!(
 				"{} unique shape rows, {} method tile file.",
+
 				GenExtHost.len(),
+
 				ExtHostFiles.len(),
 			),
 		},
+
 		ModuleTree {
 			Module:String::from("VSCode"),
 
@@ -872,7 +896,9 @@ pub fn Fn(LandRoot:&Path, InFlight:&[Flight]) -> Result<Ledger, String> {
 			Each.lines()
 				.filter(|Line| {
 					Line.starts_with('\t')
+
 						&& !Line.starts_with("\t\t")
+
 						&& Line.trim_end().ends_with('{')
 				})
 				.count()
@@ -1078,6 +1104,7 @@ pub fn Fn(LandRoot:&Path, InFlight:&[Flight]) -> Result<Ledger, String> {
 
 	Pins.insert(
 		String::from("HandlerRegistry.Handlers"),
+
 		HandlersRegistry.Handlers.len(),
 	);
 
@@ -1111,26 +1138,31 @@ pub fn Fn(LandRoot:&Path, InFlight:&[Flight]) -> Result<Ledger, String> {
 
 	Pins.insert(
 		String::from("ModuleTree.VSCodeAPI.Implemented"),
+
 		VSCodeAPIFiles.len(),
 	);
 
 	Pins.insert(
 		String::from("ModuleTree.VSCodeAPI.Missing"),
+
 		GenVSCode.len().saturating_sub(VSCodeAPIFiles.len()),
 	);
 
 	Pins.insert(
 		String::from("ModuleTree.ExtHostRPC.Implemented"),
+
 		ExtHostFiles.len(),
 	);
 
 	Pins.insert(
 		String::from("ModuleTree.ExtHostRPC.Missing"),
+
 		GenExtHost.len().saturating_sub(ExtHostFiles.len()),
 	);
 
 	Pins.insert(
 		String::from("ModuleTree.VSCode.Implemented"),
+
 		VSCodeFiles.len(),
 	);
 
@@ -1152,16 +1184,19 @@ pub fn Fn(LandRoot:&Path, InFlight:&[Flight]) -> Result<Ledger, String> {
 
 	Pins.insert(
 		String::from("ReversePolicy.UnmappedProtocolMethods"),
+
 		PolicyUnmapped,
 	);
 
 	Pins.insert(
 		String::from("ReversePolicy.ProtocolShapeAliases"),
+
 		PolicyAliasShapes,
 	);
 
 	Pins.insert(
 		String::from("Water.Surfaces.ShadowedOverrideRelay"),
+
 		ShadowedRelay,
 	);
 
@@ -1171,21 +1206,25 @@ pub fn Fn(LandRoot:&Path, InFlight:&[Flight]) -> Result<Ledger, String> {
 
 	Pins.insert(
 		String::from("Water.Surfaces.Override.Discard"),
+
 		OverrideDiscard,
 	);
 
 	Pins.insert(
 		String::from("Water.Surfaces.Override.Passthrough"),
+
 		OverridePassthrough,
 	);
 
 	Pins.insert(
 		String::from("Water.Surfaces.Generated.Native"),
+
 		GeneratedNative,
 	);
 
 	Pins.insert(
 		String::from("Water.Surfaces.Generated.Passthrough"),
+
 		GeneratedPassthrough,
 	);
 
@@ -1195,16 +1234,19 @@ pub fn Fn(LandRoot:&Path, InFlight:&[Flight]) -> Result<Ledger, String> {
 
 	Pins.insert(
 		String::from("Water.Route.Combinations"),
+
 		SummaryCount("combinations"),
 	);
 
 	Pins.insert(
 		String::from("Water.Route.CombinationsValid"),
+
 		SummaryCount("combinationsValid"),
 	);
 
 	Pins.insert(
 		String::from("Water.Route.CombinationsInvalid"),
+
 		SummaryCount("combinationsInvalid"),
 	);
 
@@ -1230,6 +1272,7 @@ pub fn Fn(LandRoot:&Path, InFlight:&[Flight]) -> Result<Ledger, String> {
 
 	Pins.insert(
 		String::from("Channel.Authored"),
+
 		ChannelPrefix + ChannelExact + ChannelConstant + ChannelEntry,
 	);
 
@@ -1237,21 +1280,25 @@ pub fn Fn(LandRoot:&Path, InFlight:&[Flight]) -> Result<Ledger, String> {
 
 	Pins.insert(
 		String::from("DispatchMatch.ExactLiterals"),
+
 		DispatchLiterals.len(),
 	);
 
 	Pins.insert(
 		String::from("DispatchMatch.VocabularyConstants"),
+
 		DispatchConstants.len(),
 	);
 
 	Pins.insert(
 		String::from("DispatchMatch.VocabularyRefs"),
+
 		VocabularyRefs(&DispatchText).len(),
 	);
 
 	Pins.insert(
 		String::from("Store.Vocabulary.Constants"),
+
 		VocabularyRows.len(),
 	);
 
@@ -1267,11 +1314,13 @@ pub fn Fn(LandRoot:&Path, InFlight:&[Flight]) -> Result<Ledger, String> {
 
 	Pins.insert(
 		String::from("Generation.Registered"),
+
 		GenerationCount("Registered"),
 	);
 
 	Pins.insert(
 		String::from("Generation.Migrated"),
+
 		GenerationCount("Migrated"),
 	);
 
@@ -1281,36 +1330,43 @@ pub fn Fn(LandRoot:&Path, InFlight:&[Flight]) -> Result<Ledger, String> {
 
 	Pins.insert(
 		String::from("Exchange.Generation.Generators"),
+
 		ExchangeCount("generators"),
 	);
 
 	Pins.insert(
 		String::from("Exchange.Generation.Outputs"),
+
 		ExchangeCount("outputs"),
 	);
 
 	Pins.insert(
 		String::from("Exchange.Generation.Owners"),
+
 		ExchangeCount("owners"),
 	);
 
 	Pins.insert(
 		String::from("Exchange.Generation.Registered"),
+
 		ExchangeCount("registered"),
 	);
 
 	Pins.insert(
 		String::from("Exchange.Generation.Migrated"),
+
 		ExchangeCount("migrated"),
 	);
 
 	Pins.insert(
 		String::from("Exchange.Generation.Legacy"),
+
 		ExchangeCount("legacy"),
 	);
 
 	Pins.insert(
 		String::from("Exchange.Generation.Dialects"),
+
 		ExchangeCount("dialects"),
 	);
 
@@ -1334,6 +1390,7 @@ pub fn Fn(LandRoot:&Path, InFlight:&[Flight]) -> Result<Ledger, String> {
 
 	Pins.insert(
 		String::from("Transport.Manifest.Classified"),
+
 		TransportClassified,
 	);
 
@@ -1359,6 +1416,7 @@ pub fn Fn(LandRoot:&Path, InFlight:&[Flight]) -> Result<Ledger, String> {
 
 			Role:String::from("Derived surface rows; recursed into Fact rows."),
 		},
+
 		Source {
 			ID:String::from("Rest.Proxies"),
 
@@ -1372,6 +1430,7 @@ pub fn Fn(LandRoot:&Path, InFlight:&[Flight]) -> Result<Ledger, String> {
 				"Derived proxy identifiers; recursed into Proxy rows.",
 			),
 		},
+
 		Source {
 			ID:String::from("Rest.Services"),
 
@@ -1383,6 +1442,7 @@ pub fn Fn(LandRoot:&Path, InFlight:&[Flight]) -> Result<Ledger, String> {
 
 			Role:String::from("Service fact count; not row-enumerated."),
 		},
+
 		Source {
 			ID:String::from("Rest.Channels"),
 
@@ -1394,6 +1454,7 @@ pub fn Fn(LandRoot:&Path, InFlight:&[Flight]) -> Result<Ledger, String> {
 
 			Role:String::from("Channel fact count; not row-enumerated."),
 		},
+
 		Source {
 			ID:String::from("Rest.Events"),
 
@@ -1405,6 +1466,7 @@ pub fn Fn(LandRoot:&Path, InFlight:&[Flight]) -> Result<Ledger, String> {
 
 			Role:String::from("Event fact count; not row-enumerated."),
 		},
+
 		Source {
 			ID:String::from("Rest.Schemas"),
 
@@ -1419,6 +1481,7 @@ pub fn Fn(LandRoot:&Path, InFlight:&[Flight]) -> Result<Ledger, String> {
 				 by this ledger.",
 			),
 		},
+
 		Source {
 			ID:String::from("Water.Surfaces.Generated"),
 
@@ -1430,9 +1493,11 @@ pub fn Fn(LandRoot:&Path, InFlight:&[Flight]) -> Result<Ledger, String> {
 
 			Role:format!(
 				"Generated product surface rows plus NATIVE handler rows ({}).",
+
 				NativeSet.len(),
 			),
 		},
+
 		Source {
 			ID:String::from("Water.Surfaces.Override"),
 
@@ -1446,6 +1511,7 @@ pub fn Fn(LandRoot:&Path, InFlight:&[Flight]) -> Result<Ledger, String> {
 				"Authored override rows merged over generated surfaces.",
 			),
 		},
+
 		Source {
 			ID:String::from("Water.RPC"),
 
@@ -1457,12 +1523,17 @@ pub fn Fn(LandRoot:&Path, InFlight:&[Flight]) -> Result<Ledger, String> {
 
 			Role:format!(
 				"{} handlers, {} methods, {} dispatch rows, {} gaps.",
+
 				Handlers.len(),
+
 				Methods.len(),
+
 				Dispatch.len(),
+
 				Gaps.len(),
 			),
 		},
+
 		Source {
 			ID:String::from("Water.Route"),
 
@@ -1474,11 +1545,15 @@ pub fn Fn(LandRoot:&Path, InFlight:&[Flight]) -> Result<Ledger, String> {
 
 			Role:format!(
 				"{} valid route rows ({} total, {} invalid).",
+
 				RouteRows,
+
 				SummaryCount("total"),
+
 				SummaryCount("invalid"),
 			),
 		},
+
 		Source {
 			ID:String::from("Water.MainContext"),
 
@@ -1490,9 +1565,11 @@ pub fn Fn(LandRoot:&Path, InFlight:&[Flight]) -> Result<Ledger, String> {
 
 			Role:format!(
 				"{} shapes, {} relay methods, 0 upstream.",
+
 				MainShapes, MainMethods,
 			),
 		},
+
 		Source {
 			ID:String::from("Mountain.HandlerRegistry"),
 
@@ -1506,6 +1583,7 @@ pub fn Fn(LandRoot:&Path, InFlight:&[Flight]) -> Result<Ledger, String> {
 				"Generated Wind IPC handler registry; each handler file checked.",
 			),
 		},
+
 		Source {
 			ID:String::from("Mountain.EffectClaims"),
 
@@ -1519,6 +1597,7 @@ pub fn Fn(LandRoot:&Path, InFlight:&[Flight]) -> Result<Ledger, String> {
 				"Generated effect claim rows (Rest effectClaims fact).",
 			),
 		},
+
 		Source {
 			ID:String::from("Cocoon.ReverseRoutes"),
 
@@ -1530,6 +1609,7 @@ pub fn Fn(LandRoot:&Path, InFlight:&[Flight]) -> Result<Ledger, String> {
 
 			Role:String::from("Generated reverse route rows."),
 		},
+
 		Source {
 			ID:String::from("Common.SkyEvent"),
 
@@ -1543,6 +1623,7 @@ pub fn Fn(LandRoot:&Path, InFlight:&[Flight]) -> Result<Ledger, String> {
 				"Authored sky wire registry; joined to generated SkyChannels.",
 			),
 		},
+
 		Source {
 			ID:String::from("Sky.SkyChannels"),
 
@@ -1554,6 +1635,7 @@ pub fn Fn(LandRoot:&Path, InFlight:&[Flight]) -> Result<Ledger, String> {
 
 			Role:String::from("Generated emitter/listener mirror."),
 		},
+
 		Source {
 			ID:String::from("Common.Channel"),
 
@@ -1565,6 +1647,7 @@ pub fn Fn(LandRoot:&Path, InFlight:&[Flight]) -> Result<Ledger, String> {
 
 			Role:String::from("Authored Wind/Mountain wire registry."),
 		},
+
 		Source {
 			ID:String::from("Mountain.TrackModel"),
 
@@ -1576,6 +1659,7 @@ pub fn Fn(LandRoot:&Path, InFlight:&[Flight]) -> Result<Ledger, String> {
 
 			Role:String::from("Generated Track domain order."),
 		},
+
 		Source {
 			ID:String::from("Cocoon.Relay"),
 
@@ -1587,6 +1671,7 @@ pub fn Fn(LandRoot:&Path, InFlight:&[Flight]) -> Result<Ledger, String> {
 
 			Role:String::from("Authored Relay MethodTable entries."),
 		},
+
 		Source {
 			ID:String::from("Wind.SkyEvent"),
 
@@ -1600,6 +1685,7 @@ pub fn Fn(LandRoot:&Path, InFlight:&[Flight]) -> Result<Ledger, String> {
 				"Generated mirror of Common.SkyEvent; not duplicated as rows.",
 			),
 		},
+
 		Source {
 			ID:String::from("Wind.Channel"),
 
@@ -1613,6 +1699,7 @@ pub fn Fn(LandRoot:&Path, InFlight:&[Flight]) -> Result<Ledger, String> {
 				"Generated mirror of Common.Channel; not duplicated as rows.",
 			),
 		},
+
 		Source {
 			ID:String::from("Mountain.DispatchMatch"),
 
@@ -1627,6 +1714,7 @@ pub fn Fn(LandRoot:&Path, InFlight:&[Flight]) -> Result<Ledger, String> {
 				 literals parsed for Channel coverage.",
 			),
 		},
+
 		Source {
 			ID:String::from("Store.Vocabulary"),
 
@@ -1640,6 +1728,7 @@ pub fn Fn(LandRoot:&Path, InFlight:&[Flight]) -> Result<Ledger, String> {
 				"Store IPC wire constants resolved from DispatchMatch arms.",
 			),
 		},
+
 		Source {
 			ID:String::from("Water.Emit.Summary"),
 
@@ -1654,6 +1743,7 @@ pub fn Fn(LandRoot:&Path, InFlight:&[Flight]) -> Result<Ledger, String> {
 				 pinned, not row-enumerated.",
 			),
 		},
+
 		Source {
 			ID:String::from("Mountain.Tile"),
 
@@ -1665,6 +1755,7 @@ pub fn Fn(LandRoot:&Path, InFlight:&[Flight]) -> Result<Ledger, String> {
 
 			Role:String::from("Manual tile registry; TILES rows counted."),
 		},
+
 		Source {
 			ID:String::from("Cocoon.ReversePolicy"),
 
@@ -1679,6 +1770,7 @@ pub fn Fn(LandRoot:&Path, InFlight:&[Flight]) -> Result<Ledger, String> {
 				 UnmappedProtocolMethods and ProtocolShapeAliases.",
 			),
 		},
+
 		Source {
 			ID:String::from("Maintain.Generation"),
 
@@ -1693,14 +1785,21 @@ pub fn Fn(LandRoot:&Path, InFlight:&[Flight]) -> Result<Ledger, String> {
 				 owners, {} tsrs renderers, {} Registered / {} Migrated / {} \
 				 Legacy.",
 				GenerationRows,
+
 				GenerationOutputs,
+
 				GenerationOwners,
+
 				GenerationTsrs,
+
 				GenerationCount("Registered"),
+
 				GenerationCount("Migrated"),
+
 				GenerationCount("Legacy"),
 			),
 		},
+
 		Source {
 			ID:String::from("Exchange.Generation"),
 
@@ -1714,13 +1813,19 @@ pub fn Fn(LandRoot:&Path, InFlight:&[Flight]) -> Result<Ledger, String> {
 				"Derived Exchange generation catalog; {} generators, {} \
 				 outputs, {} owners, {} Registered / {} Migrated / {} Legacy.",
 				ExchangeCount("generators"),
+
 				ExchangeCount("outputs"),
+
 				ExchangeCount("owners"),
+
 				ExchangeCount("registered"),
+
 				ExchangeCount("migrated"),
+
 				ExchangeCount("legacy"),
 			),
 		},
+
 		Source {
 			ID:String::from("Common.DTO"),
 
@@ -1736,6 +1841,7 @@ pub fn Fn(LandRoot:&Path, InFlight:&[Flight]) -> Result<Ledger, String> {
 				DTOFamilyCount, DTONames, DTOOutputs,
 			),
 		},
+
 		Source {
 			ID:String::from("Mountain.DTO"),
 
@@ -1751,6 +1857,7 @@ pub fn Fn(LandRoot:&Path, InFlight:&[Flight]) -> Result<Ledger, String> {
 				DTOMapped, DTOPending, DTOAllow, DTOSites,
 			),
 		},
+
 		Source {
 			ID:String::from("Mountain.Transport.Manifest"),
 
@@ -1766,6 +1873,7 @@ pub fn Fn(LandRoot:&Path, InFlight:&[Flight]) -> Result<Ledger, String> {
 				TransportEntries, TransportChannels, TransportClassified,
 			),
 		},
+
 		Source {
 			ID:String::from("Water.VineRoute"),
 
@@ -1777,6 +1885,7 @@ pub fn Fn(LandRoot:&Path, InFlight:&[Flight]) -> Result<Ledger, String> {
 
 			Role:format!("Authored Vine route table; {} routes.", VineRoutes),
 		},
+
 		Source {
 			ID:String::from("Water.CocoonRoute"),
 
@@ -1788,9 +1897,11 @@ pub fn Fn(LandRoot:&Path, InFlight:&[Flight]) -> Result<Ledger, String> {
 
 			Role:format!(
 				"Authored Cocoon route policy table; {} rows.",
+
 				CocoonPolicies,
 			),
 		},
+
 		Source {
 			ID:String::from("Water.WindRoute"),
 
@@ -1802,9 +1913,11 @@ pub fn Fn(LandRoot:&Path, InFlight:&[Flight]) -> Result<Ledger, String> {
 
 			Role:format!(
 				"Authored Wind route presets; {} presets.",
+
 				WindPresets
 			),
 		},
+
 		Source {
 			ID:String::from("Water.RouteRecord"),
 
@@ -1816,6 +1929,7 @@ pub fn Fn(LandRoot:&Path, InFlight:&[Flight]) -> Result<Ledger, String> {
 
 			Role:format!(
 				"Authored Water route matrix; {} transports.",
+
 				RouteTransports,
 			),
 		},
@@ -1835,6 +1949,7 @@ pub fn Fn(LandRoot:&Path, InFlight:&[Flight]) -> Result<Ledger, String> {
 
 			DerivedFrom:vec![
 				String::from("Element/Mountain/Configuration/Source/VSCodeAPI"),
+
 				String::from(GeneratedSurfaces),
 			],
 
@@ -1846,9 +1961,11 @@ pub fn Fn(LandRoot:&Path, InFlight:&[Flight]) -> Result<Ledger, String> {
 				"Applied (procedural ModuleTree derivation, SurfaceRows dedup); {} implemented, {} unique \
 				 missing (NATIVE duplicates excluded)",
 				VSCodeAPIFiles.len(),
+
 				GenVSCode.len().saturating_sub(VSCodeAPIFiles.len()),
 			),
 		},
+
 		Candidate {
 			ID:String::from("ModuleTree.ExtHostRPC"),
 
@@ -1864,6 +1981,7 @@ pub fn Fn(LandRoot:&Path, InFlight:&[Flight]) -> Result<Ledger, String> {
 				String::from(
 					"Element/Mountain/Configuration/Source/ExtHostRPC",
 				),
+
 				String::from(GeneratedSurfaces),
 			],
 
@@ -1873,10 +1991,13 @@ pub fn Fn(LandRoot:&Path, InFlight:&[Flight]) -> Result<Ledger, String> {
 
 			Status:format!(
 				"Applied (procedural ModuleTree derivation, SurfaceRows dedup); {} implemented, {} missing",
+
 				ExtHostFiles.len(),
+
 				GenExtHost.len().saturating_sub(ExtHostFiles.len()),
 			),
 		},
+
 		Candidate {
 			ID:String::from("ModuleTree.VSCode"),
 
@@ -1898,9 +2019,11 @@ pub fn Fn(LandRoot:&Path, InFlight:&[Flight]) -> Result<Ledger, String> {
 
 			Status:format!(
 				"Applied (procedural ModuleTree derivation, SurfaceRows dedup); {} implemented, 0 missing",
+
 				VSCodeFiles.len(),
 			),
 		},
+
 		Candidate {
 			ID:String::from("Tile.TILES"),
 
@@ -1912,10 +2035,13 @@ pub fn Fn(LandRoot:&Path, InFlight:&[Flight]) -> Result<Ledger, String> {
 
 			DerivedFrom:vec![
 				String::from("Element/Mountain/Configuration/Source/VSCodeAPI"),
+
 				String::from(
 					"Element/Mountain/Configuration/Source/ExtHostRPC",
 				),
+
 				String::from("Element/Water/Override/Water/Overrides.rs"),
+
 				String::from(GeneratedSurfaces),
 			],
 
@@ -1929,11 +2055,15 @@ pub fn Fn(LandRoot:&Path, InFlight:&[Flight]) -> Result<Ledger, String> {
 				"Candidate; still hand-authored; {} = {} VSCodeAPI files + {} \
 				 ExtHostRPC method tile; override Native rows {} are a subset",
 				Tiles,
+
 				VSCodeAPIFiles.len(),
+
 				ExtHostFiles.len(),
+
 				OverrideNative,
 			),
 		},
+
 		Candidate {
 			ID:String::from("ReversePolicy"),
 
@@ -1949,7 +2079,9 @@ pub fn Fn(LandRoot:&Path, InFlight:&[Flight]) -> Result<Ledger, String> {
 
 			DerivedFrom:vec![
 				String::from(RestProxies),
+
 				String::from("Element/Rest/Generated/Fact/schemas.json"),
+
 				String::from("Mountain/Vine sender scan"),
 			],
 
@@ -1962,6 +2094,7 @@ pub fn Fn(LandRoot:&Path, InFlight:&[Flight]) -> Result<Ledger, String> {
 
 			Status:String::from("Authored policy; partially derived"),
 		},
+
 		Candidate {
 			ID:String::from("Relay.MethodTable"),
 
@@ -1973,6 +2106,7 @@ pub fn Fn(LandRoot:&Path, InFlight:&[Flight]) -> Result<Ledger, String> {
 
 			DerivedFrom:vec![
 				String::from(MainContext),
+
 				String::from(EffectClaims),
 			],
 
@@ -1985,6 +2119,7 @@ pub fn Fn(LandRoot:&Path, InFlight:&[Flight]) -> Result<Ledger, String> {
 
 			Status:String::from("Candidate; hand-authored with allowlist"),
 		},
+
 		Candidate {
 			ID:String::from("Common.Channel"),
 
@@ -1996,8 +2131,11 @@ pub fn Fn(LandRoot:&Path, InFlight:&[Flight]) -> Result<Ledger, String> {
 
 			DerivedFrom:vec![
 				String::from(RestChannels),
+
 				String::from(HandlerRegistry),
+
 				String::from(DispatchMatch),
+
 				String::from(StoreVocabulary),
 			],
 
@@ -2013,14 +2151,21 @@ pub fn Fn(LandRoot:&Path, InFlight:&[Flight]) -> Result<Ledger, String> {
 				 dispatch-covered Authored ({} prefix / {} exact / {} constant \
 				 / {} entry); {} unmatched",
 				ChannelWithHandler,
+
 				ChannelPrefix + ChannelExact + ChannelConstant + ChannelEntry,
+
 				ChannelPrefix,
+
 				ChannelExact,
+
 				ChannelConstant,
+
 				ChannelEntry,
+
 				ChannelUnmatched,
 			),
 		},
+
 		Candidate {
 			ID:String::from("Common.SkyEvent"),
 
@@ -2032,6 +2177,7 @@ pub fn Fn(LandRoot:&Path, InFlight:&[Flight]) -> Result<Ledger, String> {
 
 			DerivedFrom:vec![
 				String::from(SkyChannels),
+
 				String::from("Derive::SkyChannel emitter scan"),
 			],
 
@@ -2045,9 +2191,11 @@ pub fn Fn(LandRoot:&Path, InFlight:&[Flight]) -> Result<Ledger, String> {
 				"Authored source; {} wires join {} SkyChannels rows; SkyChannels \
 				 generated",
 				SkyWires.len(),
+
 				SkyRows.len(),
 			),
 		},
+
 		Candidate {
 			ID:String::from("Mountain.DispatchMatch"),
 
@@ -2062,8 +2210,11 @@ pub fn Fn(LandRoot:&Path, InFlight:&[Flight]) -> Result<Ledger, String> {
 
 			DerivedFrom:vec![
 				String::from(EffectClaims),
+
 				String::from(HandlerRegistry),
+
 				String::from(Channel),
+
 				String::from(StoreVocabulary),
 			],
 
@@ -2076,16 +2227,21 @@ pub fn Fn(LandRoot:&Path, InFlight:&[Flight]) -> Result<Ledger, String> {
 				 literals parsed; covers {} non-handler Channel wires ({} \
 				 unmatched)",
 				DispatchPrefixes.len(),
+
 				DispatchLiterals.len(),
+
 				ChannelPrefix + ChannelExact + ChannelConstant + ChannelEntry,
+
 				ChannelUnmatched,
 			),
 		},
+
 		Candidate {
 			ID:String::from("Water.Overrides"),
 
 			Declaration:format!(
 				"{} authored override rows",
+
 				OverrideRows.len(),
 			),
 
@@ -2095,6 +2251,7 @@ pub fn Fn(LandRoot:&Path, InFlight:&[Flight]) -> Result<Ledger, String> {
 
 			DerivedFrom:vec![
 				String::from(RestSurfaces),
+
 				String::from("Element/Mountain/Configuration/Source/VSCodeAPI"),
 			],
 
@@ -2110,13 +2267,19 @@ pub fn Fn(LandRoot:&Path, InFlight:&[Flight]) -> Result<Ledger, String> {
 				 Passthrough; {} Relay rows shadowed by manual tiles; mirrored \
 				 to Override/Water/Surfaces.rs",
 				OverrideRows.len(),
+
 				OverrideDiscard,
+
 				OverrideNative,
+
 				OverrideRelay,
+
 				OverridePassthrough,
+
 				ShadowedRelay,
 			),
 		},
+
 		Candidate {
 			ID:String::from("Maintain.Codegen.Reverse"),
 
@@ -2150,6 +2313,7 @@ pub fn Fn(LandRoot:&Path, InFlight:&[Flight]) -> Result<Ledger, String> {
 				 registry, policy) with no derived origin.",
 			),
 		},
+
 		StateRow {
 			Name:String::from("Derived"),
 
@@ -2158,6 +2322,7 @@ pub fn Fn(LandRoot:&Path, InFlight:&[Flight]) -> Result<Ledger, String> {
 				 route) with no dispatch decision yet.",
 			),
 		},
+
 		StateRow {
 			Name:String::from("Generated"),
 
@@ -2166,6 +2331,7 @@ pub fn Fn(LandRoot:&Path, InFlight:&[Flight]) -> Result<Ledger, String> {
 				 provider.",
 			),
 		},
+
 		StateRow {
 			Name:String::from("Implemented"),
 
@@ -2173,6 +2339,7 @@ pub fn Fn(LandRoot:&Path, InFlight:&[Flight]) -> Result<Ledger, String> {
 				"A concrete handler, dispatch row, route or wire is present.",
 			),
 		},
+
 		StateRow {
 			Name:String::from("Relay"),
 
@@ -2181,6 +2348,7 @@ pub fn Fn(LandRoot:&Path, InFlight:&[Flight]) -> Result<Ledger, String> {
 				 route, Vine relay, MainThread relay).",
 			),
 		},
+
 		StateRow {
 			Name:String::from("Native"),
 
@@ -2189,6 +2357,7 @@ pub fn Fn(LandRoot:&Path, InFlight:&[Flight]) -> Result<Ledger, String> {
 				 generated Native handler).",
 			),
 		},
+
 		StateRow {
 			Name:String::from("Discard"),
 
@@ -2196,6 +2365,7 @@ pub fn Fn(LandRoot:&Path, InFlight:&[Flight]) -> Result<Ledger, String> {
 				"Intentionally acknowledged without a side effect.",
 			),
 		},
+
 		StateRow {
 			Name:String::from("Passthrough"),
 
@@ -2204,6 +2374,7 @@ pub fn Fn(LandRoot:&Path, InFlight:&[Flight]) -> Result<Ledger, String> {
 				 dedicated override.",
 			),
 		},
+
 		StateRow {
 			Name:String::from("Missing"),
 
@@ -2212,6 +2383,7 @@ pub fn Fn(LandRoot:&Path, InFlight:&[Flight]) -> Result<Ledger, String> {
 				 covers it.",
 			),
 		},
+
 		StateRow {
 			Name:String::from("InFlight"),
 
@@ -2220,6 +2392,7 @@ pub fn Fn(LandRoot:&Path, InFlight:&[Flight]) -> Result<Ledger, String> {
 				 derived state is retained.",
 			),
 		},
+
 		StateRow {
 			Name:String::from("Verified"),
 
@@ -2242,6 +2415,7 @@ pub fn Fn(LandRoot:&Path, InFlight:&[Flight]) -> Result<Ledger, String> {
 				"A generator emits a row from the authored table.",
 			),
 		},
+
 		Transition {
 			From:String::from("Derived"),
 
@@ -2251,6 +2425,7 @@ pub fn Fn(LandRoot:&Path, InFlight:&[Flight]) -> Result<Ledger, String> {
 
 			Guard:String::from("A generator emits a row from the fact."),
 		},
+
 		Transition {
 			From:String::from("Generated"),
 
@@ -2263,6 +2438,7 @@ pub fn Fn(LandRoot:&Path, InFlight:&[Flight]) -> Result<Ledger, String> {
 				 Native handler exists.",
 			),
 		},
+
 		Transition {
 			From:String::from("Generated"),
 
@@ -2272,6 +2448,7 @@ pub fn Fn(LandRoot:&Path, InFlight:&[Flight]) -> Result<Ledger, String> {
 
 			Guard:String::from("Generated or override provider is Relay."),
 		},
+
 		Transition {
 			From:String::from("Generated"),
 
@@ -2281,6 +2458,7 @@ pub fn Fn(LandRoot:&Path, InFlight:&[Flight]) -> Result<Ledger, String> {
 
 			Guard:String::from("Override provider is Discard."),
 		},
+
 		Transition {
 			From:String::from("Generated"),
 
@@ -2292,6 +2470,7 @@ pub fn Fn(LandRoot:&Path, InFlight:&[Flight]) -> Result<Ledger, String> {
 				"Generated provider is Passthrough with no override.",
 			),
 		},
+
 		Transition {
 			From:String::from("Authored"),
 
@@ -2303,6 +2482,7 @@ pub fn Fn(LandRoot:&Path, InFlight:&[Flight]) -> Result<Ledger, String> {
 				"A hand tile, handler, route or wire serves the row.",
 			),
 		},
+
 		Transition {
 			From:String::from("Derived"),
 
@@ -2314,6 +2494,7 @@ pub fn Fn(LandRoot:&Path, InFlight:&[Flight]) -> Result<Ledger, String> {
 				"A dispatch row, handler or route serves the row.",
 			),
 		},
+
 		Transition {
 			From:String::from("Implemented"),
 
@@ -2325,6 +2506,7 @@ pub fn Fn(LandRoot:&Path, InFlight:&[Flight]) -> Result<Ledger, String> {
 				"The provider table classifies the implementation mechanism.",
 			),
 		},
+
 		Transition {
 			From:String::from("Authored"),
 
@@ -2336,6 +2518,7 @@ pub fn Fn(LandRoot:&Path, InFlight:&[Flight]) -> Result<Ledger, String> {
 				"No generated row, override, tile, handler or route covers the row.",
 			),
 		},
+
 		Transition {
 			From:String::from("Derived"),
 
@@ -2347,6 +2530,7 @@ pub fn Fn(LandRoot:&Path, InFlight:&[Flight]) -> Result<Ledger, String> {
 				"No handler or dispatch row covers the row (e.g. RPC gap).",
 			),
 		},
+
 		Transition {
 			From:String::from("Generated"),
 
@@ -2358,6 +2542,7 @@ pub fn Fn(LandRoot:&Path, InFlight:&[Flight]) -> Result<Ledger, String> {
 				"No provider row covers the row (e.g. RPC gap).",
 			),
 		},
+
 		Transition {
 			From:String::from("Any"),
 
@@ -2370,6 +2555,7 @@ pub fn Fn(LandRoot:&Path, InFlight:&[Flight]) -> Result<Ledger, String> {
 				 is retained.",
 			),
 		},
+
 		Transition {
 			From:String::from("InFlight"),
 
@@ -2381,6 +2567,7 @@ pub fn Fn(LandRoot:&Path, InFlight:&[Flight]) -> Result<Ledger, String> {
 				"Owning task completes and static evidence paths/counts agree.",
 			),
 		},
+
 		Transition {
 			From:String::from("Verified"),
 
@@ -2392,6 +2579,7 @@ pub fn Fn(LandRoot:&Path, InFlight:&[Flight]) -> Result<Ledger, String> {
 				"A source table changes or evidence path disappears; re-derive.",
 			),
 		},
+
 		Transition {
 			From:String::from("Missing"),
 
@@ -2405,21 +2593,26 @@ pub fn Fn(LandRoot:&Path, InFlight:&[Flight]) -> Result<Ledger, String> {
 
 	let Invariants:Vec<String> = vec![
 		String::from("Every Row has a Path that exists in the working tree."),
+
 		String::from(
 			"Water surfaces merge by Surface: override row wins over generated \
 			 row; one effective row per surface.",
 		),
+
 		String::from(
 			"Every RPC gap is Missing until a dispatch row exists for its shape.",
 		),
+
 		String::from(
 			"InFlight is an overlay; it never hides the derived State, Provider \
 			 or Stage.",
 		),
+
 		String::from(
 			"Verified implies every evidence path exists and every pin agrees \
 			 with its source.",
 		),
+
 		String::from(
 			"No state list is duplicated in the ledger: rows are derived from \
 			 Rest/Water/Mountain/Cocoon/Common/Sky tables.",
@@ -2457,6 +2650,7 @@ pub fn Fn(LandRoot:&Path, InFlight:&[Flight]) -> Result<Ledger, String> {
 		.iter()
 		.filter(|(Surface, (Provider, ..))| {
 			Surface.starts_with("VSCodeAPI/")
+
 				&& Provider.as_str() == "Passthrough"
 		})
 		.count();
@@ -2493,6 +2687,7 @@ pub fn Fn(LandRoot:&Path, InFlight:&[Flight]) -> Result<Ledger, String> {
 
 	Pins.insert(
 		String::from("Water.Surfaces.VSCodeAPI.Rows"),
+
 		Effective
 			.keys()
 			.filter(|Surface| Surface.starts_with("VSCodeAPI/"))
@@ -2505,20 +2700,24 @@ pub fn Fn(LandRoot:&Path, InFlight:&[Flight]) -> Result<Ledger, String> {
 
 	Pins.insert(
 		String::from("Water.Surfaces.VSCodeAPI.Discard"),
+
 		VSCodeDiscard,
 	);
 
 	Pins.insert(
 		String::from("Water.Surfaces.VSCodeAPI.Passthrough"),
+
 		VSCodePassthrough,
 	);
 
 	Pins.insert(
 		String::from("Water.Surfaces.VSCodeAPI.DispatchedNative"),
+
 		Rows.iter()
 			.filter(|Each| {
 				Each.Kind == "Surface"
 					&& Each.ID.starts_with("VSCodeAPI/")
+
 					&& Each.State == "Native"
 			})
 			.count(),
@@ -2526,10 +2725,12 @@ pub fn Fn(LandRoot:&Path, InFlight:&[Flight]) -> Result<Ledger, String> {
 
 	Pins.insert(
 		String::from("Water.Surfaces.VSCodeAPI.DispatchedRelay"),
+
 		Rows.iter()
 			.filter(|Each| {
 				Each.Kind == "Surface"
 					&& Each.ID.starts_with("VSCodeAPI/")
+
 					&& Each.State == "Relay"
 			})
 			.count(),
@@ -2544,6 +2745,7 @@ pub fn Fn(LandRoot:&Path, InFlight:&[Flight]) -> Result<Ledger, String> {
 				 Relay MethodTable 67; policy audit exports 3/1.",
 			),
 		},
+
 		Completed {
 			Task:String::from("Debug/Tasks dispatch"),
 
@@ -2552,6 +2754,7 @@ pub fn Fn(LandRoot:&Path, InFlight:&[Flight]) -> Result<Ledger, String> {
 				 HandlerRegistry 287 unchanged.",
 			),
 		},
+
 		Completed {
 			Task:String::from(
 				"Chat/LM/Notebooks/Testing/Comments/Auth defaults",
@@ -2562,6 +2765,7 @@ pub fn Fn(LandRoot:&Path, InFlight:&[Flight]) -> Result<Ledger, String> {
 				 565 dispatch rows.",
 			),
 		},
+
 		Completed {
 			Task:String::from("SCM/Terminal/Search/FS/Watcher/Git"),
 
@@ -2570,6 +2774,7 @@ pub fn Fn(LandRoot:&Path, InFlight:&[Flight]) -> Result<Ledger, String> {
 				 arms updated.",
 			),
 		},
+
 		Completed {
 			Task:String::from(
 				"WindowUI/Config/Keybinding/Webview/TreeView/UI/Commands",
@@ -2580,6 +2785,7 @@ pub fn Fn(LandRoot:&Path, InFlight:&[Flight]) -> Result<Ledger, String> {
 				 coverage; overrides preserved.",
 			),
 		},
+
 		Completed {
 			Task:String::from("VSCodeAPI Passthrough conversion"),
 
@@ -2588,6 +2794,7 @@ pub fn Fn(LandRoot:&Path, InFlight:&[Flight]) -> Result<Ledger, String> {
 				 = 108/46/41; TILES 51; VSCodeAPI files 50.",
 			),
 		},
+
 		Completed {
 			Task:String::from("RendererService gRPC surface"),
 
@@ -2595,6 +2802,7 @@ pub fn Fn(LandRoot:&Path, InFlight:&[Flight]) -> Result<Ledger, String> {
 				"RendererService gRPC surface added; not a ledger row source.",
 			),
 		},
+
 		Completed {
 			Task:String::from("ModuleTree procedural derivation"),
 
@@ -2603,6 +2811,7 @@ pub fn Fn(LandRoot:&Path, InFlight:&[Flight]) -> Result<Ledger, String> {
 				 counts 50/173, 1/171, 11/0.",
 			),
 		},
+
 		Completed {
 			Task:String::from("Initial implementation ledger"),
 
@@ -2610,6 +2819,7 @@ pub fn Fn(LandRoot:&Path, InFlight:&[Flight]) -> Result<Ledger, String> {
 				"Initial ImplementationState ledger and state machine.",
 			),
 		},
+
 		Completed {
 			Task:String::from("ReverseRoutes/MainContext conversion"),
 
@@ -2618,6 +2828,7 @@ pub fn Fn(LandRoot:&Path, InFlight:&[Flight]) -> Result<Ledger, String> {
 				 shapes/565 methods preserved.",
 			),
 		},
+
 		Completed {
 			Task:String::from("isNewAppInstall Native tile"),
 
@@ -2626,6 +2837,7 @@ pub fn Fn(LandRoot:&Path, InFlight:&[Flight]) -> Result<Ledger, String> {
 				 partition 108/46/41.",
 			),
 		},
+
 		Completed {
 			Task:String::from("isNewAppInstall semantics alignment"),
 
@@ -2634,6 +2846,7 @@ pub fn Fn(LandRoot:&Path, InFlight:&[Flight]) -> Result<Ledger, String> {
 				 VSCodeAPI/env/isNewAppInstall row no longer InFlight.",
 			),
 		},
+
 		Completed {
 			Task:String::from("ModuleTree SurfaceRows dedup"),
 
@@ -2642,6 +2855,7 @@ pub fn Fn(LandRoot:&Path, InFlight:&[Flight]) -> Result<Ledger, String> {
 				 1/171, 11/0.",
 			),
 		},
+
 		Completed {
 			Task:String::from("Common Transport manifest model"),
 
@@ -2650,6 +2864,7 @@ pub fn Fn(LandRoot:&Path, InFlight:&[Flight]) -> Result<Ledger, String> {
 				 types, Validate/Lookup).",
 			),
 		},
+
 		Completed {
 			Task:String::from("Mountain transport-neutral renderer seam"),
 
@@ -2658,6 +2873,7 @@ pub fn Fn(LandRoot:&Path, InFlight:&[Flight]) -> Result<Ledger, String> {
 				 port; Tauri behavior preserved.",
 			),
 		},
+
 		Completed {
 			Task:String::from("Sync table emitters"),
 
@@ -2668,6 +2884,7 @@ pub fn Fn(LandRoot:&Path, InFlight:&[Flight]) -> Result<Ledger, String> {
 				 removal).",
 			),
 		},
+
 		Completed {
 			Task:String::from(
 				"Services/Contract/Identity/Tier/SwallowRules emitters",
@@ -2678,6 +2895,7 @@ pub fn Fn(LandRoot:&Path, InFlight:&[Flight]) -> Result<Ledger, String> {
 				 tsrs/OXC; Services.d.ts regeneration follow-up remains.",
 			),
 		},
+
 		Completed {
 			Task:String::from("Transport manifest generator"),
 
@@ -2688,6 +2906,7 @@ pub fn Fn(LandRoot:&Path, InFlight:&[Flight]) -> Result<Ledger, String> {
 				 Verb::Transport and Generation.json row.",
 			),
 		},
+
 		Completed {
 			Task:String::from("Coverage expansion sync/verify"),
 
@@ -2696,6 +2915,7 @@ pub fn Fn(LandRoot:&Path, InFlight:&[Flight]) -> Result<Ledger, String> {
 				 MainThread 565, pins unchanged.",
 			),
 		},
+
 		Completed {
 			Task:String::from("Coverage expansion gate"),
 
@@ -2704,6 +2924,7 @@ pub fn Fn(LandRoot:&Path, InFlight:&[Flight]) -> Result<Ledger, String> {
 				 isNewAppInstall and sync work.",
 			),
 		},
+
 		Completed {
 			Task:String::from("tsrs validation integration"),
 
@@ -2712,6 +2933,7 @@ pub fn Fn(LandRoot:&Path, InFlight:&[Flight]) -> Result<Ledger, String> {
 				 (Machine/Table/Eliminate/Gate TypeScriptValidity).",
 			),
 		},
+
 		Completed {
 			Task:String::from("Water Emit tables/SurfaceTree conversion"),
 
@@ -2720,6 +2942,7 @@ pub fn Fn(LandRoot:&Path, InFlight:&[Flight]) -> Result<Ledger, String> {
 				 MainContext.ts regeneration follow-up remains.",
 			),
 		},
+
 		Completed {
 			Task:String::from("OXC/tsrs audit"),
 
@@ -2728,6 +2951,7 @@ pub fn Fn(LandRoot:&Path, InFlight:&[Flight]) -> Result<Ledger, String> {
 				 for follow-up tasks.",
 			),
 		},
+
 		Completed {
 			Task:String::from("gRPC client codec/bridge"),
 
@@ -2736,6 +2960,7 @@ pub fn Fn(LandRoot:&Path, InFlight:&[Flight]) -> Result<Ledger, String> {
 				 RendererBridge; Tauri default preserved.",
 			),
 		},
+
 		Completed {
 			Task:String::from("VinegRPCWeb route variant"),
 
@@ -2744,6 +2969,7 @@ pub fn Fn(LandRoot:&Path, InFlight:&[Flight]) -> Result<Ledger, String> {
 				 Vine/Cocoon, 25 Wind, Route 176/1175/961/1080.",
 			),
 		},
+
 		Completed {
 			Task:String::from("Implementation ledger refresh"),
 
@@ -2752,6 +2978,7 @@ pub fn Fn(LandRoot:&Path, InFlight:&[Flight]) -> Result<Ledger, String> {
 				 InFlight/Completed baseline.",
 			),
 		},
+
 		Completed {
 			Task:String::from("Generation Effect interpreter"),
 
@@ -2760,6 +2987,7 @@ pub fn Fn(LandRoot:&Path, InFlight:&[Flight]) -> Result<Ledger, String> {
 				 Maintain Codegen Emit/Eliminated.",
 			),
 		},
+
 		Completed {
 			Task:String::from("Exchange generation catalog"),
 
@@ -2768,6 +2996,7 @@ pub fn Fn(LandRoot:&Path, InFlight:&[Flight]) -> Result<Ledger, String> {
 				 owners / 4 Registered / 1 Migrated / 26 Legacy.",
 			),
 		},
+
 		Completed {
 			Task:String::from("OXC output reconciliation"),
 
@@ -2776,6 +3005,7 @@ pub fn Fn(LandRoot:&Path, InFlight:&[Flight]) -> Result<Ledger, String> {
 				 and MainContext.ts regeneration follow-ups documented.",
 			),
 		},
+
 		Completed {
 			Task:String::from("Codegen DTO"),
 
@@ -2784,6 +3014,7 @@ pub fn Fn(LandRoot:&Path, InFlight:&[Flight]) -> Result<Ledger, String> {
 				 / 61 Pending / 26 Allow = 109 sites.",
 			),
 		},
+
 		Completed {
 			Task:String::from("Water Core/Extension/Store TS conversion"),
 
@@ -2792,6 +3023,7 @@ pub fn Fn(LandRoot:&Path, InFlight:&[Flight]) -> Result<Ledger, String> {
 				 Swallow_Map_Text converted to tsrs/OXC.",
 			),
 		},
+
 		Completed {
 			Task:String::from("Rest Schema fixtures/structured params"),
 
@@ -2800,6 +3032,7 @@ pub fn Fn(LandRoot:&Path, InFlight:&[Flight]) -> Result<Ledger, String> {
 				 to OXC/tsrs.",
 			),
 		},
+
 		Completed {
 			Task:String::from("Style/Blank OXC + parse boundary"),
 
@@ -2808,6 +3041,7 @@ pub fn Fn(LandRoot:&Path, InFlight:&[Flight]) -> Result<Ledger, String> {
 				 unified.",
 			),
 		},
+
 		Completed {
 			Task:String::from("tsrs naming rework"),
 
@@ -2816,6 +3050,7 @@ pub fn Fn(LandRoot:&Path, InFlight:&[Flight]) -> Result<Ledger, String> {
 				 remain in Element, Substrate and Documentation.",
 			),
 		},
+
 		Completed {
 			Task:String::from("gRPC transport sync/verify"),
 
@@ -2826,6 +3061,7 @@ pub fn Fn(LandRoot:&Path, InFlight:&[Flight]) -> Result<Ledger, String> {
 				 removal.",
 			),
 		},
+
 		Completed {
 			Task:String::from("Coverage and residuals sync/verification"),
 
@@ -2834,6 +3070,7 @@ pub fn Fn(LandRoot:&Path, InFlight:&[Flight]) -> Result<Ledger, String> {
 				 and docs/pins synced.",
 			),
 		},
+
 		Completed {
 			Task:String::from(
 				"SkyEvent/SkyChannels provenance and dead-channel removal",
@@ -2845,6 +3082,7 @@ pub fn Fn(LandRoot:&Path, InFlight:&[Flight]) -> Result<Ledger, String> {
 				 removal); dead-channel rows removed and provenance updated.",
 			),
 		},
+
 		Completed {
 			Task:String::from("Generation architecture sync/verification"),
 
@@ -2874,62 +3112,91 @@ pub fn Fn(LandRoot:&Path, InFlight:&[Flight]) -> Result<Ledger, String> {
 				 Override/Water/Surfaces.rs, RPC.rs, Route.rs, MainContext.ts \
 				 and Water/Emit/Summary.json.",
 			),
+
 			String::from(
 				"Re-read Common Channel.rs, SkyEvent.rs, SkyChannels.ts, \
 				 HandlerRegistry.json, EffectClaims.rs, ReverseRoutes.ts, \
 				 Relay.ts, ReversePolicy.ts and Tile.rs.",
 			),
+
 			String::from(
 				"Re-read Rest facts surfaces.json, proxies.json, services.json, \
 				 channels.json, events.json.",
 			),
+
 			String::from(
 				"Re-read Mountain DispatchMatch.rs, Binary/IPC/Message/InvokeCommand.rs \
 				 and Substrate/Store/Source/Foundation/Vocabulary.rs; parsed prefix guards, \
 				 exact arm literals and Store::Foundation::Vocabulary::IPC constants for \
 				 Channel coverage.",
 			),
+
 			format!(
 				"Cross-checked completed areas; no active changes; override \
 				 195 = {} Discard / {} Native / {} Relay / {} \
 				 Passthrough; TILES {}; VSCodeAPI files {}; ModuleTree 50/173, \
 				 1/171, 11/0.",
 				OverrideDiscard,
+
 				OverrideNative,
+
 				OverrideRelay,
+
 				OverridePassthrough,
+
 				Tiles,
+
 				VSCodeAPIFiles.len(),
 			),
+
 			format!(
 				"Cross-checked Route counts: {} valid rows of {} total, {} \
 				 invalid; {} combinations ({} valid / {} invalid), {} profiles, \
 				 {} overlays, {} routes, {} gate; {} reverse artifacts.",
 				RouteRows,
+
 				SummaryCount("total"),
+
 				SummaryCount("invalid"),
+
 				SummaryCount("combinations"),
+
 				SummaryCount("combinationsValid"),
+
 				SummaryCount("combinationsInvalid"),
+
 				SummaryCount("profiles"),
+
 				SummaryCount("overlays"),
+
 				SummaryCount("routes"),
+
 				SummaryCount("gate"),
+
 				ReverseArtifacts,
 			),
+
 			format!(
 				"Cross-checked Channel coverage: {} wires = {} handler-backed + \
 				 {} dispatch-covered ({} prefix / {} exact / {} constant / {} \
 				 entry); {} unmatched.",
 				ChannelWires.len(),
+
 				ChannelWithHandler,
+
 				ChannelPrefix + ChannelExact + ChannelConstant + ChannelEntry,
+
 				ChannelPrefix,
+
 				ChannelExact,
+
 				ChannelConstant,
+
 				ChannelEntry,
+
 				ChannelUnmatched,
 			),
+
 			String::from(
 				"Re-read Maintain/Model/Generation.json, \
 				 Exchange/Configuration/Generated/Generation.json, Common and \
@@ -2937,6 +3204,7 @@ pub fn Fn(LandRoot:&Path, InFlight:&[Flight]) -> Result<Ledger, String> {
 				 Mountain/Configuration/Generated/Transport/Manifest.rs and the \
 				 Vine/Cocoon/Wind route tables.",
 			),
+
 			String::from(
 				"Confirmed zero legacy compiler-name occurrences remain in \
 				 Element, Substrate and Documentation; tsrs naming is used for \
@@ -2951,6 +3219,7 @@ pub fn Fn(LandRoot:&Path, InFlight:&[Flight]) -> Result<Ledger, String> {
 				 unique Water rows, 50 implemented and 173 missing; ExtHostRPC \
 				 1 / 171; VSCode 11 / 0.",
 			),
+
 			format!(
 				"Finding 2 fixed: the three override Relay rows with manual \
 				 tiles (VSCodeAPI/workspace/applyEdit, openTextDocument, \
@@ -2961,15 +3230,24 @@ pub fn Fn(LandRoot:&Path, InFlight:&[Flight]) -> Result<Ledger, String> {
 				 rows are shadowed, so dispatched VSCodeAPI is {} Native / {} \
 				 Relay / {} Discard / {} Passthrough.",
 				VSCodeNative,
+
 				VSCodeRelay,
+
 				VSCodeDiscard,
+
 				VSCodePassthrough,
+
 				ShadowedRelay,
+
 				VSCodeNative + ShadowedRelay,
+
 				VSCodeRelay.saturating_sub(ShadowedRelay),
+
 				VSCodeDiscard,
+
 				VSCodePassthrough,
 			),
+
 			format!(
 				"Finding 3 fixed: {} Channel wires = {} HandlerRegistry-backed \
 				 Implemented + {} Authored covered by DispatchMatch ({} prefix, \
@@ -2978,14 +3256,22 @@ pub fn Fn(LandRoot:&Path, InFlight:&[Flight]) -> Result<Ledger, String> {
 				 MountainIPCInvoke is the Tauri invoke entry \
 		(Binary/IPC/Message/InvokeCommand.rs), not an unmatched wire.",
 				ChannelWires.len(),
+
 				ChannelWithHandler,
+
 				ChannelPrefix + ChannelExact + ChannelConstant + ChannelEntry,
+
 				ChannelPrefix,
+
 				ChannelExact,
+
 				ChannelConstant,
+
 				ChannelEntry,
+
 				ChannelUnmatched,
 			),
+
 			format!(
 				"Water surfaces: generated {} = {} Native / {} Passthrough; \
 				 override {} = {} Discard / {} Native / {} Relay / {} \
@@ -2993,66 +3279,107 @@ pub fn Fn(LandRoot:&Path, InFlight:&[Flight]) -> Result<Ledger, String> {
 				 {} Discard / {} Passthrough; ExtHostRPC {} Passthrough; Node 7 \
 				 Passthrough; {} RPC gaps Missing.",
 				GeneratedRows.len(),
+
 				GeneratedNative,
+
 				GeneratedPassthrough,
+
 				OverrideRows.len(),
+
 				OverrideDiscard,
+
 				OverrideNative,
+
 				OverrideRelay,
+
 				OverridePassthrough,
+
 				Effective
 					.keys()
 					.filter(|Surface| Surface.starts_with("VSCodeAPI/"))
 					.count(),
+
 				VSCodeNative,
+
 				VSCodeRelay,
+
 				VSCodeDiscard,
+
 				VSCodePassthrough,
+
 				GenExtHost.len(),
+
 				Gaps.len(),
 			),
+
 			format!(
 				"{} generated NATIVE surfaces equal the {} Native rows in \
 				 SURFACES (set equality verified).",
 				NativeSet.len(),
+
 				GeneratedNative,
 			),
+
 			format!(
 				"VSCodeAPI tiles: {} files = {} override Native + {} override \
 				 Relay (shadowed) + {} generated Native \
 				 (workspace/getConfiguration); TILES {} = {} VSCodeAPI + {} \
 				 ExtHostRPC method tile; unique tile-missing {}.",
 				VSCodeAPIFiles.len(),
+
 				VSCodeImplNative,
+
 				VSCodeImplRelay,
+
 				VSCodeAPIFiles.len().saturating_sub(VSCodeImplOverride),
+
 				Tiles,
+
 				VSCodeAPIFiles.len(),
+
 				ExtHostFiles.len(),
+
 				GenVSCode.len().saturating_sub(VSCodeAPIFiles.len()),
 			),
+
 			format!(
 				"Route counts: {} valid rows of {} total, {} invalid; {} \
 				 combinations ({} valid / {} invalid), {} presets, {} \
 				 profiles, {} overlays, {} routes, {} gate; {} Vine / {} Cocoon \
 				 routes, {} Wind presets, {} transports; {} reverse artifacts.",
 				RouteRows,
+
 				SummaryCount("total"),
+
 				SummaryCount("invalid"),
+
 				SummaryCount("combinations"),
+
 				SummaryCount("combinationsValid"),
+
 				SummaryCount("combinationsInvalid"),
+
 				RoutePresets,
+
 				SummaryCount("profiles"),
+
 				SummaryCount("overlays"),
+
 				SummaryCount("routes"),
+
 				SummaryCount("gate"),
+
 				VineRoutes,
+
 				CocoonPolicies,
+
 				WindPresets,
+
 				RouteTransports,
+
 				ReverseArtifacts,
 			),
+
 			format!(
 				"Generation registry: {} generators, {} outputs, {} owners, {} \
 				 Registered / {} Migrated / {} Legacy; {} rows use the tsrs \
@@ -3060,44 +3387,66 @@ pub fn Fn(LandRoot:&Path, InFlight:&[Flight]) -> Result<Ledger, String> {
 				 Maintain.Codegen.DTO is Migrated and \
 				 Maintain.Codegen.Transport is registered.",
 				GenerationRows,
+
 				GenerationOutputs,
+
 				GenerationOwners,
+
 				GenerationCount("Registered"),
+
 				GenerationCount("Migrated"),
+
 				GenerationCount("Legacy"),
+
 				GenerationTsrs,
 			),
+
 			format!(
 				"Exchange generation catalog: {} generators, {} outputs, {} \
 				 owners, {} Registered / {} Migrated / {} Legacy.",
 				ExchangeCount("generators"),
+
 				ExchangeCount("outputs"),
+
 				ExchangeCount("owners"),
+
 				ExchangeCount("registered"),
+
 				ExchangeCount("migrated"),
+
 				ExchangeCount("legacy"),
 			),
+
 			format!(
 				"DTO: {} families / {} names / {} outputs; {} Mapped / {} \
 				 Pending / {} Allow = {} sites.",
 				DTOFamilyCount,
+
 				DTONames,
+
 				DTOOutputs,
+
 				DTOMapped,
+
 				DTOPending,
+
 				DTOAllow,
+
 				DTOSites,
 			),
+
 			format!(
 				"Transport manifest: {} entries, {} channels, {} classified \
 				 source rows.",
 				TransportEntries, TransportChannels, TransportClassified,
 			),
+
 			String::from(
 				"tsrs naming: zero legacy compiler-name occurrences remain in \
 				 Element, Substrate and Documentation; the renderer/gate label \
 				 is tsrs.",
 			),
+
 			String::from(
 				"Committed-output regeneration follow-ups: Services.d.ts and \
 				 MainContext.ts still carry the pre-OXC layout; rerun Maintain \
@@ -3105,33 +3454,46 @@ pub fn Fn(LandRoot:&Path, InFlight:&[Flight]) -> Result<Ledger, String> {
 				 bytes (Maintain and Water READMEs; Codegen/Generator/Services.rs and \
 				 Water/Emit/Source/Protocol/Cocoon.rs Limits).",
 			),
+
 			format!(
 				"Relay MethodTable {} entries; DispatchMatch parsed {} prefix \
 				 guards and {} exact arm literals; {} Store::Foundation::Vocabulary::IPC \
 				 references resolve to {} wire constants.",
 				RelayPairs,
+
 				DispatchPrefixes.len(),
+
 				DispatchLiterals.len(),
+
 				VocabularyRefs(&DispatchText).len(),
+
 				DispatchConstants.len(),
 			),
+
 			String::from(
 				"ReversePolicy RouteFacts is generated and was not used as a \
 				 derivation input; audit-only exports UnmappedProtocolMethods \
 				 3 and ProtocolShapeAliases 1.",
 			),
+
 			format!(
 				"InFlight: {} active changes; {} rows are InFlight ({} \
 				 SkyEvent / {} Channel / {} RelayMethod / {} Route); \
 				 Element-wide catch-all scopes are excluded from the row \
 				 overlay.",
 				InFlight.len(),
+
 				InFlightCount,
+
 				InFlightSky,
+
 				InFlightChannel,
+
 				InFlightRelay,
+
 				InFlightRoute,
 			),
+
 			format!(
 				"Gaps: {} RPC gaps remain Missing \
 				 (ExtHostRPC/MainThreadInteractiveShape, \
@@ -3144,6 +3506,7 @@ pub fn Fn(LandRoot:&Path, InFlight:&[Flight]) -> Result<Ledger, String> {
 				 candidates; DispatchMatch coverage is a static text scan and \
 				 does not follow helper routers.",
 				Gaps.len(),
+
 				GenExtHost.len().saturating_sub(ExtHostFiles.len()),
 			),
 		],

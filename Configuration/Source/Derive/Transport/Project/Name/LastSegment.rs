@@ -11,5 +11,6 @@
 
 /// The last `:` or `.` segment of a normalised name.
 pub(crate) fn Fn(Value:&str) -> &str {
+
 	Value.rsplit([':', '.']).next().unwrap_or(Value)
 }

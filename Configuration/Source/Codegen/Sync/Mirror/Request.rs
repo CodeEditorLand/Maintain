@@ -14,6 +14,7 @@
 
 /// What one table mirror needs to render.
 pub struct Struct<'a> {
+
 	/// The Rust file that declares the table.
 	pub Source:&'a str,
 

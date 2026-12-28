@@ -3,6 +3,7 @@
 /// Assert the `verify` handler reports zero diagnostics without a store.
 #[test]
 fn Fn() {
+
 	let Handler =
 		Infer::Pipeline::Handler_For::Fn("verify").expect("verify handler");
 

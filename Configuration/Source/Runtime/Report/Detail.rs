@@ -2,6 +2,7 @@
 
 /// Print one indented record: a detail of the record above it.
 pub fn Fn(Record:Word, Field:&[&str]) {
+
 	super::Capture::Fn(Record, Field);
 
 	println!("{}", Nested(Record, Field));

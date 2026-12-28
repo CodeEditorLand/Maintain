@@ -77,6 +77,7 @@
 /// write, settle, receipt, junction or child build fails; `Enum::Command` when
 /// the current directory or child process cannot be resolved.
 pub fn Fn(Argument:&Struct, Subcommand:Option<Verb>) -> Type<()> {
+
 	let ConfigPath = Argument
 		.Config
 		.clone()
@@ -114,6 +115,7 @@ pub fn Fn(Argument:&Struct, Subcommand:Option<Verb>) -> Type<()> {
 		Err(Cause) => {
 			return Err(Enum::Refused(format!(
 				"Failed to load configuration: {}",
+
 				Cause
 			)));
 		},
@@ -155,6 +157,7 @@ pub fn Fn(Argument:&Struct, Subcommand:Option<Verb>) -> Type<()> {
 	Err(Enum::Refused(
 		concat!(
 			"No command specified. Use --Profile <name> to build or ",
+
 			"--help for usage."
 		)
 		.to_string(),

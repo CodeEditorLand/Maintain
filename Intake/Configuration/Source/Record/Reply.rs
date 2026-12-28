@@ -13,6 +13,7 @@
 #[derive(Debug, Serialize, Deserialize)]
 #[serde(tag = "Kind", deny_unknown_fields)]
 pub enum Enum {
+
 	/// The offer derived for a query.
 	Offered {
 		/// The content address of the reply record.

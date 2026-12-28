@@ -12,6 +12,7 @@
 
 /// Normalize one module name to the service graph's `vs/...ts` source spelling.
 pub fn Fn(Module:&str) -> String {
+
 	let mut Result = crate::ServiceGraph::NormalizePath::Fn(Module);
 
 	if Result.ends_with(".js") {

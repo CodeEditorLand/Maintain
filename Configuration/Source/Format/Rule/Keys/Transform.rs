@@ -11,6 +11,7 @@
 
 /// Sort the keys of one Rust source.
 pub fn Fn(Source:&str, _Path:&Path) -> String {
+
 	let Parsed = match syn::parse_file(Source) {
 		Ok(Each) => Each,
 
@@ -43,6 +44,7 @@ mod Tests {
 				"fn f() {\n\tlet X = json!({\n\t\t\"b\": 1,\n\t\t\"a\": \
 		              2\n\t});\n}\n"
 			),
+
 			"fn f() {\n\tlet X = json!({\n\t\t\"a\": \
 		                2,\n\t\t\"b\": 1\n\t});\n}\n"
 		);
@@ -56,6 +58,7 @@ mod Tests {
 				"fn f() { let X = json!({ \"b\": { \"y\": 1, \"x\": 2 }, \
 		              \"a\": 3 }); }\n"
 			),
+
 			"fn f() { let X = json!({ \"a\": 3, \"b\": { \"x\": 2, \
 		                \"y\": 1 } }); }\n"
 		);
@@ -86,6 +89,7 @@ mod Tests {
 			 EditorAbs.join(\"src\").to_string_lossy(),\n\t\t\t\"noEmit\": \
 			 true\n\t\t}\n\t});\n}\n"
 			),
+
 			"fn f() {\n\tlet Tsconfig = \
 		                serde_json::json!({\n\t\t\"compilerOptions\": \
 		                {\n\t\t\t\"noEmit\": true,\n\t\t\t\"rootDir\": \

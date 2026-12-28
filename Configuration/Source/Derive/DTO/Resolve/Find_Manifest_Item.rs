@@ -11,6 +11,7 @@
 
 /// Find the item index one manifest name names in one family.
 pub(crate) fn Fn(Items:&[Raw_Item], Name:&str) -> Result<usize, String> {
+
 	if let Some(Index) = Items.iter().position(|Each| Each.Key == Name) {
 		return Ok(Index);
 	}
@@ -36,7 +37,9 @@ pub(crate) fn Fn(Items:&[Raw_Item], Name:&str) -> Result<usize, String> {
 			}
 			.last()
 			.copied()
+
 				!= Some(Final)
+
 			{
 				return false;
 			}
@@ -57,6 +60,7 @@ pub(crate) fn Fn(Items:&[Raw_Item], Name:&str) -> Result<usize, String> {
 	if Matches.len() > 1 {
 		return Err(format!(
 			"manifest DTO `{Name}` is ambiguous: {}",
+
 			Matches
 				.iter()
 				.map(|Index| Items[*Index].Key.clone())

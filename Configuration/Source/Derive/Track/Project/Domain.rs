@@ -19,6 +19,7 @@
 /// One domain in the dispatcher.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct Struct {
+
 	/// The domain's module name.
 	pub Name:String,
 

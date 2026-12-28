@@ -4,20 +4,29 @@ use super::Stage::Enum as Stage;
 
 #[test]
 fn Pipeline_Order_Is_Fixed() {
+
 	let All = Stage::All();
 
 	let Labels:Vec<&str> = All.iter().map(|Each| Each.Label()).collect();
 
 	assert_eq!(
 		Labels,
+
 		vec![
 			"Rest Inspect Fact",
+
 			"Maintain Codegen",
+
 			"Maintain Derivations",
+
 			"Maintain Provenance",
+
 			"Maintain Gate",
+
 			"Exchange Generation",
+
 			"Maintain Implementation",
+
 			"Maintain Manual",
 		]
 	);
@@ -29,6 +38,7 @@ fn Pipeline_Order_Is_Fixed() {
 
 #[test]
 fn Every_Stage_Declares_Exact_Commands_And_Expected_States() {
+
 	for Each in Stage::All() {
 		assert!(!Each.Owner().is_empty());
 

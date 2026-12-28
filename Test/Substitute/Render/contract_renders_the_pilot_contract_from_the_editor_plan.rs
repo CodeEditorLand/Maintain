@@ -4,6 +4,7 @@
 /// doc comments with a matching digest.
 #[test]
 fn Fn() {
+
 	let Root = std::env::temp_dir()
 		.join(format!("maintain-substitute-contract-{}", std::process::id()));
 
@@ -17,6 +18,7 @@ fn Fn() {
 
 	Store::Build::Plan::Write(
 		&Knowledge,
+
 		&[Store::Build::Plan::Type {
 			Derivation:String::from("test"),
 
@@ -57,6 +59,7 @@ fn Fn() {
 
 	assert!(
 		Written.contains("contract for terminalService@vs/terminal.ts"),
+
 		"the contract names the service it belongs to"
 	);
 
@@ -76,4 +79,5 @@ fn Fn() {
 use std::path::PathBuf;
 
 use bbtree::unsync::BBTreeMap;
+
 use LibraryMaintain::Build::Driver::Substitute;

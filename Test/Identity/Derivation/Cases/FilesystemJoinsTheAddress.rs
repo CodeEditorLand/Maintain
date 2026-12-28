@@ -3,6 +3,7 @@
 /// Assert the filesystem projection joins the address with hyphens.
 #[test]
 fn Fn() {
+
 	let Each = Cases()
 		.into_iter()
 		.find(|Each| Each.Name == "Minimal")
@@ -11,9 +12,12 @@ fn Fn() {
 	assert_eq!(
 		Render::Fn(
 			Render::Projection::Enum::Filesystem(Address()),
+
 			&Each.Identity,
+
 			&Each.Build
 		),
+
 		"Maintain-CLI-Native-Candidate-0.0.\
 		 1-aarch64-apple-darwin-Executable-957d875d139f"
 	);

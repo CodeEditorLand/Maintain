@@ -3,6 +3,7 @@
 /// One pair of build keys.
 #[derive(Deserialize)]
 pub(crate) struct Struct {
+
 	/// The `Declared` profile's key.
 	pub(crate) Declared:Identity::Digest::Type,
 

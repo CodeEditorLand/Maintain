@@ -2,6 +2,7 @@
 
 /// Validate and normalise an explicit `LandBundleMode` override.
 pub(crate) fn Fn(Value:&str) -> Type<String> {
+
 	match Value.to_ascii_lowercase().as_str() {
 		"bundled" => Ok(String::from("bundled")),
 
@@ -28,4 +29,5 @@ use crate::{
 	},
 	Runtime::Error::{Enum, Result::Type},
 };
+
 use self::Fn as Normalize_Mode;

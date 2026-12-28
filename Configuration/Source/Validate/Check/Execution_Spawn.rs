@@ -65,53 +65,91 @@ const Extensions:&[&str] = &[".rs"];
 /// Owner home and this validator are allowed to name the raw primitives.
 const Owner_Prefixes:&[&str] = &[
 	"Substrate/Hosted/Source/",
+
 	"Element/Maintain/Configuration/Source/Validate/Check/Execution_Spawn.rs",
 ];
 
 /// Directory names never descended into while scanning.
 const Ignore_Dirs:&[&str] = &[
 	"Target",
+
 	"target",
+
 	"node_modules",
+
 	"Generated",
+
 	"generated",
+
 	"Documentation",
+
 	"Test",
+
 	"Tests",
+
 	"tests",
+
 	"test",
+
 	"fixtures",
+
 	"fixture",
+
 	"testdata",
+
 	"vendor",
+
 	"vendored",
+
 	"third_party",
+
 	"dist",
+
 	"coverage",
+
 	".git",
+
 	".turbo",
+
 	"Dependency",
 ];
 
 /// Banned qualified call paths, matched exactly after joining segments.
 const Path_Patterns:&[&str] = &[
 	"tokio::spawn",
+
 	"tokio::task::spawn",
+
 	"tokio::task::spawn_blocking",
+
 	"tokio::runtime::Builder::new_multi_thread",
+
 	"tokio::runtime::Builder::new_current_thread",
+
 	"tokio::runtime::Runtime::new",
+
 	"tokio::runtime::Handle::try_current",
+
 	"tauri::async_runtime::spawn",
+
 	"tauri::async_runtime::spawn_blocking",
+
 	"tauri::async_runtime::block_on",
+
 	"tauri::async_runtime::handle",
+
 	"std::thread::spawn",
+
 	"std::thread::Builder::new",
+
 	"thread::Builder::new",
+
 	"rayon::ThreadPoolBuilder::new",
+
 	"std::process::Command::new",
+
 	"tokio::process::Command::new",
+
 	"process::Command::new",
 ];
 
@@ -121,1308 +159,1649 @@ const Path_Patterns:&[&str] = &[
 const Legacy:&[(&str, usize, &str)] = &[
 	(
 		"Element/Air/Configuration/Source/Authentication/AuthenticationService/Save/StartBackgroundTasks.rs",
+
 		1,
+
 		"legacy raw spawn/runtime/pool/process construction; route through Hosted::Execution::Spawn/Runtime/Rayon and shrink this removal-only allowance",
 	),
+
 	(
 		"Element/Air/Configuration/Source/Binary/Support/Daemon/RunDaemon.rs",
+
 		6,
+
 		"legacy raw spawn/runtime/pool/process construction; route through Hosted::Execution::Spawn/Runtime/Rayon and shrink this removal-only allowance",
 	),
+
 	(
 		"Element/Air/Configuration/Source/Configuration/ConfigurationManager/Load.rs",
-		2,
+
+		1,
+
 		"legacy raw spawn/runtime/pool/process construction; route through Hosted::Execution::Spawn/Runtime/Rayon and shrink this removal-only allowance",
 	),
+
 	(
 		"Element/Air/Configuration/Source/Configuration/HotReload/Config/ConfigHotReload/New/EnableFileWatching.rs",
+
 		1,
+
 		"legacy raw spawn/runtime/pool/process construction; route through Hosted::Execution::Spawn/Runtime/Rayon and shrink this removal-only allowance",
 	),
+
 	(
 		"Element/Air/Configuration/Source/Configuration/HotReload/Config/ConfigHotReload/New/StartReloadProcessor.rs",
+
 		1,
+
 		"legacy raw spawn/runtime/pool/process construction; route through Hosted::Execution::Spawn/Runtime/Rayon and shrink this removal-only allowance",
 	),
+
 	(
 		"Element/Air/Configuration/Source/Daemon/DaemonManager/Generate/Generate2/InstallSystemdService.rs",
+
 		2,
+
 		"legacy raw spawn/runtime/pool/process construction; route through Hosted::Execution::Spawn/Runtime/Rayon and shrink this removal-only allowance",
 	),
+
 	(
 		"Element/Air/Configuration/Source/Daemon/DaemonManager/Install/Uninstall/UninstallLaunchdService.rs",
+
 		2,
+
 		"legacy raw spawn/runtime/pool/process construction; route through Hosted::Execution::Spawn/Runtime/Rayon and shrink this removal-only allowance",
 	),
+
 	(
 		"Element/Air/Configuration/Source/Daemon/DaemonManager/Install/Uninstall/UninstallSystemdService.rs",
+
 		6,
+
 		"legacy raw spawn/runtime/pool/process construction; route through Hosted::Execution::Spawn/Runtime/Rayon and shrink this removal-only allowance",
 	),
+
 	(
 		"Element/Air/Configuration/Source/Downloader/DownloadManager/Methods/Queue/ProcessQueue.rs",
+
 		1,
+
 		"legacy raw spawn/runtime/pool/process construction; route through Hosted::Execution::Spawn/Runtime/Rayon and shrink this removal-only allowance",
 	),
+
 	(
 		"Element/Air/Configuration/Source/Downloader/DownloadManager/Methods/Queue/StartBackgroundTasks.rs",
+
 		1,
+
 		"legacy raw spawn/runtime/pool/process construction; route through Hosted::Execution::Spawn/Runtime/Rayon and shrink this removal-only allowance",
 	),
+
 	(
 		"Element/Air/Configuration/Source/Downloader/DownloadManager/Methods/Set/DownloadFileWithChunks.rs",
+
 		1,
+
 		"legacy raw spawn/runtime/pool/process construction; route through Hosted::Execution::Spawn/Runtime/Rayon and shrink this removal-only allowance",
 	),
+
 	(
 		"Element/Air/Configuration/Source/Indexing/Background/Max/StartBackgroundTasks.rs",
+
 		1,
+
 		"legacy raw spawn/runtime/pool/process construction; route through Hosted::Execution::Spawn/Runtime/Rayon and shrink this removal-only allowance",
 	),
+
 	(
 		"Element/Air/Configuration/Source/Indexing/Background/Max/StartDebounceProcessor.rs",
+
 		1,
+
 		"legacy raw spawn/runtime/pool/process construction; route through Hosted::Execution::Spawn/Runtime/Rayon and shrink this removal-only allowance",
 	),
+
 	(
 		"Element/Air/Configuration/Source/Indexing/Background/ReactorIndexer.rs",
+
 		10,
+
 		"legacy raw spawn/runtime/pool/process construction; route through Hosted::Execution::Spawn/Runtime/Rayon and shrink this removal-only allowance",
 	),
+
 	(
 		"Element/Air/Configuration/Source/Indexing/FileIndexer/FileIndexer/New/IndexDirectory.rs",
+
 		1,
+
 		"legacy raw spawn/runtime/pool/process construction; route through Hosted::Execution::Spawn/Runtime/Rayon and shrink this removal-only allowance",
 	),
+
 	(
 		"Element/Air/Configuration/Source/Indexing/Scan/ScanDirectory/Matches/ScanDirectoriesParallel.rs",
+
 		1,
+
 		"legacy raw spawn/runtime/pool/process construction; route through Hosted::Execution::Spawn/Runtime/Rayon and shrink this removal-only allowance",
 	),
+
 	(
 		"Element/Air/Configuration/Source/Indexing/Scan/ScanDirectory/Scan/CheckDirectoryPermissions.rs",
+
 		1,
+
 		"legacy raw spawn/runtime/pool/process construction; route through Hosted::Execution::Spawn/Runtime/Rayon and shrink this removal-only allowance",
 	),
+
 	(
 		"Element/Air/Configuration/Source/Indexing/Scan/ScanDirectory/Scan/ScanDirectory.rs",
+
 		1,
+
 		"legacy raw spawn/runtime/pool/process construction; route through Hosted::Execution::Spawn/Runtime/Rayon and shrink this removal-only allowance",
 	),
+
 	(
 		"Element/Air/Configuration/Source/Indexing/Scan/ScanFile/Read/GetFileSize.rs",
+
 		1,
+
 		"legacy raw spawn/runtime/pool/process construction; route through Hosted::Execution::Spawn/Runtime/Rayon and shrink this removal-only allowance",
 	),
+
 	(
 		"Element/Air/Configuration/Source/Indexing/Scan/ScanFile/Read/ValidateFileAccess.rs",
+
 		1,
+
 		"legacy raw spawn/runtime/pool/process construction; route through Hosted::Execution::Spawn/Runtime/Rayon and shrink this removal-only allowance",
 	),
+
 	(
 		"Element/Air/Configuration/Source/Indexing/Store/UpdateIndex/Watcher/RebuildIndex.rs",
+
 		1,
+
 		"legacy raw spawn/runtime/pool/process construction; route through Hosted::Execution::Spawn/Runtime/Rayon and shrink this removal-only allowance",
 	),
+
 	(
 		"Element/Air/Configuration/Source/Plugins/Runtime/PluginLoader/CaptureStream.rs",
+
 		1,
+
 		"legacy raw spawn/runtime/pool/process construction; route through Hosted::Execution::Spawn/Runtime/Rayon and shrink this removal-only allowance",
 	),
+
 	(
 		"Element/Air/Configuration/Source/Plugins/Runtime/PluginLoader/LoadedPlugin/Spawn.rs",
-		2,
+
+		1,
+
 		"legacy raw spawn/runtime/pool/process construction; route through Hosted::Execution::Spawn/Runtime/Rayon and shrink this removal-only allowance",
 	),
+
 	(
 		"Element/Air/Configuration/Source/Plugins/Runtime/PluginSandbox/Prepare.rs",
+
 		10,
+
 		"legacy raw spawn/runtime/pool/process construction; route through Hosted::Execution::Spawn/Runtime/Rayon and shrink this removal-only allowance",
 	),
+
 	(
 		"Element/Air/Configuration/Source/Security/RateLimiter/RateLimiterStruct/Get/StartCleanupTask.rs",
+
 		1,
+
 		"legacy raw spawn/runtime/pool/process construction; route through Hosted::Execution::Spawn/Runtime/Rayon and shrink this removal-only allowance",
 	),
+
 	(
 		"Element/Air/Configuration/Source/Security/SecureStorage/SecureStorageStruct/New/New.rs",
+
 		1,
+
 		"legacy raw spawn/runtime/pool/process construction; route through Hosted::Execution::Spawn/Runtime/Rayon and shrink this removal-only allowance",
 	),
+
 	(
 		"Element/Air/Configuration/Source/Tracing/TraceGenerator/Methods/Query/CleanupOldSpans.rs",
+
 		1,
+
 		"legacy raw spawn/runtime/pool/process construction; route through Hosted::Execution::Spawn/Runtime/Rayon and shrink this removal-only allowance",
 	),
+
 	(
 		"Element/Air/Configuration/Source/Updates/Manager/UpdateManager/Methods/Live/StartBackgroundTasks.rs",
+
 		1,
+
 		"legacy raw spawn/runtime/pool/process construction; route through Hosted::Execution::Spawn/Runtime/Rayon and shrink this removal-only allowance",
 	),
+
 	(
 		"Element/Air/Configuration/Source/Updates/Manager/UpdateManager/Methods/Verify2/ApplyLinuxDebUpdate.rs",
+
 		2,
+
 		"legacy raw spawn/runtime/pool/process construction; route through Hosted::Execution::Spawn/Runtime/Rayon and shrink this removal-only allowance",
 	),
+
 	(
 		"Element/Air/Configuration/Source/Updates/Manager/UpdateManager/Methods/Verify2/ApplyLinuxRpmUpdate.rs",
+
 		2,
+
 		"legacy raw spawn/runtime/pool/process construction; route through Hosted::Execution::Spawn/Runtime/Rayon and shrink this removal-only allowance",
 	),
+
 	(
 		"Element/Air/Configuration/Source/Updates/Manager/UpdateManager/Methods/Verify2/ApplyMacOSUpdate.rs",
-		12,
+
+		10,
+
 		"legacy raw spawn/runtime/pool/process construction; route through Hosted::Execution::Spawn/Runtime/Rayon and shrink this removal-only allowance",
 	),
+
 	(
 		"Element/Air/Configuration/Source/Updates/Manager/UpdateManager/Methods/Verify2/ApplyWindowsUpdate.rs",
+
 		3,
+
 		"legacy raw spawn/runtime/pool/process construction; route through Hosted::Execution::Spawn/Runtime/Rayon and shrink this removal-only allowance",
 	),
+
 	(
 		"Element/Air/Configuration/Source/Vine/Server/AirVinegRPCService/New/ImplAirService.rs",
+
 		3,
+
 		"legacy raw spawn/runtime/pool/process construction; route through Hosted::Execution::Spawn/Runtime/Rayon and shrink this removal-only allowance",
 	),
-	(
-		"Element/Cache/Configuration/Source/PathCanon/SpawnDiagnosticLogger.rs",
-		2,
-		"legacy raw spawn/runtime/pool/process construction; route through Hosted::Execution::Spawn/Runtime/Rayon and shrink this removal-only allowance",
-	),
-	(
-		"Element/Echo/Configuration/Source/Scheduler/Builder/Build.rs",
-		2,
-		"legacy raw spawn/runtime/pool/process construction; route through Hosted::Execution::Spawn/Runtime/Rayon and shrink this removal-only allowance",
-	),
+
 	(
 		"Element/Echo/Configuration/Source/Scheduler/Methods/Create.rs",
-		3,
+
+		1,
+
 		"legacy raw spawn/runtime/pool/process construction; route through Hosted::Execution::Spawn/Runtime/Rayon and shrink this removal-only allowance",
 	),
+
 	(
 		"Element/Grove/Configuration/Source/API/VSCode/CommandSurface/CommandNamespace/Methods/Registry/Notify.rs",
+
 		2,
+
 		"legacy raw spawn/runtime/pool/process construction; route through Hosted::Execution::Spawn/Runtime/Rayon and shrink this removal-only allowance",
 	),
-	(
-		"Element/Grove/Configuration/Source/API/VSCode/CommandSurface/DebugNamespace.rs",
-		1,
-		"legacy raw spawn/runtime/pool/process construction; route through Hosted::Execution::Spawn/Runtime/Rayon and shrink this removal-only allowance",
-	),
+
 	(
 		"Element/Grove/Configuration/Source/API/VSCode/CommandSurface/DebugNamespace/Methods/Transport/Forward.rs",
+
 		2,
+
 		"legacy raw spawn/runtime/pool/process construction; route through Hosted::Execution::Spawn/Runtime/Rayon and shrink this removal-only allowance",
 	),
+
 	(
 		"Element/Grove/Configuration/Source/API/VSCode/CommandSurface/DiagnosticCollection/Fire.rs",
+
 		1,
+
 		"legacy raw spawn/runtime/pool/process construction; route through Hosted::Execution::Spawn/Runtime/Rayon and shrink this removal-only allowance",
 	),
-	(
-		"Element/Grove/Configuration/Source/API/VSCode/Contract/Registration.rs",
-		1,
-		"legacy raw spawn/runtime/pool/process construction; route through Hosted::Execution::Spawn/Runtime/Rayon and shrink this removal-only allowance",
-	),
+
 	(
 		"Element/Grove/Configuration/Source/API/VSCode/Contract/Registration/Send.rs",
+
 		2,
+
 		"legacy raw spawn/runtime/pool/process construction; route through Hosted::Execution::Spawn/Runtime/Rayon and shrink this removal-only allowance",
 	),
+
 	(
 		"Element/Grove/Configuration/Source/API/VSCode/LanguageSurface/LanguageNamespace/Methods/Languages/SetTextDocumentLanguage.rs",
+
 		2,
+
 		"legacy raw spawn/runtime/pool/process construction; route through Hosted::Execution::Spawn/Runtime/Rayon and shrink this removal-only allowance",
 	),
+
 	(
 		"Element/Grove/Configuration/Source/API/VSCode/LanguageSurface/LanguageNamespace/Methods/Registration/Register_With_Trigger.rs",
+
 		3,
+
 		"legacy raw spawn/runtime/pool/process construction; route through Hosted::Execution::Spawn/Runtime/Rayon and shrink this removal-only allowance",
 	),
+
 	(
 		"Element/Grove/Configuration/Source/API/VSCode/WindowSurface/OutputChannel/Output/Notify.rs",
+
 		1,
+
 		"legacy raw spawn/runtime/pool/process construction; route through Hosted::Execution::Spawn/Runtime/Rayon and shrink this removal-only allowance",
 	),
+
 	(
 		"Element/Grove/Configuration/Source/API/VSCode/WindowSurface/TerminalNamespace/Methods/Registration/CreateTerminal.rs",
+
 		4,
+
 		"legacy raw spawn/runtime/pool/process construction; route through Hosted::Execution::Spawn/Runtime/Rayon and shrink this removal-only allowance",
 	),
+
 	(
 		"Element/Grove/Configuration/Source/API/VSCode/WindowSurface/WebviewNamespace/Methods/Registration/CreateWebviewPanel.rs",
+
 		4,
+
 		"legacy raw spawn/runtime/pool/process construction; route through Hosted::Execution::Spawn/Runtime/Rayon and shrink this removal-only allowance",
 	),
+
 	(
 		"Element/Grove/Configuration/Source/API/VSCode/WindowSurface/Window/Methods/Core/Transport/Send.rs",
+
 		2,
+
 		"legacy raw spawn/runtime/pool/process construction; route through Hosted::Execution::Spawn/Runtime/Rayon and shrink this removal-only allowance",
 	),
+
 	(
 		"Element/Grove/Configuration/Source/API/VSCode/WorkspaceSurface/TasksNamespace/Methods/Operations/ExecuteTask.rs",
+
 		2,
+
 		"legacy raw spawn/runtime/pool/process construction; route through Hosted::Execution::Spawn/Runtime/Rayon and shrink this removal-only allowance",
 	),
+
 	(
 		"Element/Grove/Configuration/Source/API/VSCode/WorkspaceSurface/Workspace/Methods/Events/Subscribe/Notify.rs",
+
 		2,
+
 		"legacy raw spawn/runtime/pool/process construction; route through Hosted::Execution::Spawn/Runtime/Rayon and shrink this removal-only allowance",
 	),
+
 	(
 		"Element/Grove/Configuration/Source/API/VSCode/WorkspaceSurface/WorkspaceConfiguration/Methods/Transport/Update.rs",
+
 		1,
+
 		"legacy raw spawn/runtime/pool/process construction; route through Hosted::Execution::Spawn/Runtime/Rayon and shrink this removal-only allowance",
 	),
+
 	(
 		"Element/Grove/Configuration/Source/Binary/Build/ServiceRegister/Methods/StartHeartbeatLoop.rs",
+
 		1,
+
 		"legacy raw spawn/runtime/pool/process construction; route through Hosted::Execution::Spawn/Runtime/Rayon and shrink this removal-only allowance",
 	),
+
 	(
 		"Element/Grove/Configuration/Source/Host/Runtime/Activation/Engine/ActivationEngine/Methods/Activation/PerformActivation.rs",
+
 		1,
+
 		"legacy raw spawn/runtime/pool/process construction; route through Hosted::Execution::Spawn/Runtime/Rayon and shrink this removal-only allowance",
 	),
+
 	(
 		"Element/Grove/Configuration/Source/WASM/Bridge/EventDispatcher/Methods/Dispatch/DispatchEvent.rs",
+
 		1,
+
 		"legacy raw spawn/runtime/pool/process construction; route through Hosted::Execution::Spawn/Runtime/Rayon and shrink this removal-only allowance",
 	),
+
 	(
 		"Element/Grove/Configuration/Source/WASM/Bridge/EventDispatcher/Methods/Provider/CallGuest.rs",
+
 		1,
+
 		"legacy raw spawn/runtime/pool/process construction; route through Hosted::Execution::Spawn/Runtime/Rayon and shrink this removal-only allowance",
 	),
+
 	(
 		"Element/Grove/Configuration/Source/WASM/Engine/ModuleLoader/Methods/Loading/Load_With_Options.rs",
+
 		1,
+
 		"legacy raw spawn/runtime/pool/process construction; route through Hosted::Execution::Spawn/Runtime/Rayon and shrink this removal-only allowance",
 	),
+
 	(
 		"Element/Grove/Configuration/Source/WASM/Engine/Runtime/Methods/Construction/NewWithLimits.rs",
+
 		2,
+
 		"legacy raw spawn/runtime/pool/process construction; route through Hosted::Execution::Spawn/Runtime/Rayon and shrink this removal-only allowance",
 	),
+
 	(
 		"Element/Maintain/Configuration/Source/Build/Coordinator.rs",
-		24,
+
+		17,
+
 		"legacy raw spawn/runtime/pool/process construction; route through Hosted::Execution::Spawn/Runtime/Rayon and shrink this removal-only allowance",
 	),
+
 	(
 		"Element/Maintain/Configuration/Source/Build/Driver/CLI/Compile/Compile_Cocoon.rs",
+
 		2,
+
 		"legacy raw spawn/runtime/pool/process construction; route through Hosted::Execution::Spawn/Runtime/Rayon and shrink this removal-only allowance",
 	),
+
 	(
 		"Element/Maintain/Configuration/Source/Build/Driver/CLI/Compile/Compile_Wind.rs",
+
 		2,
+
 		"legacy raw spawn/runtime/pool/process construction; route through Hosted::Execution::Spawn/Runtime/Rayon and shrink this removal-only allowance",
 	),
+
 	(
 		"Element/Maintain/Configuration/Source/Build/Driver/Infer/Support/Upstream_Revision.rs",
+
 		2,
+
 		"legacy raw spawn/runtime/pool/process construction; route through Hosted::Execution::Spawn/Runtime/Rayon and shrink this removal-only allowance",
 	),
+
 	(
 		"Element/Maintain/Configuration/Source/Build/Transaction/Mountain/Tauri/Asset_Proactor.rs",
-		16,
+
+		15,
+
 		"legacy raw spawn/runtime/pool/process construction; route through Hosted::Execution::Spawn/Runtime/Rayon and shrink this removal-only allowance",
 	),
+
 	(
 		"Element/Maintain/Configuration/Source/CLI/Run/Generate/Derivations.rs",
+
 		4,
+
 		"legacy raw spawn/runtime/pool/process construction; route through Hosted::Execution::Spawn/Runtime/Rayon and shrink this removal-only allowance",
 	),
+
 	(
 		"Element/Maintain/Configuration/Source/CLI/Run/Generate/Facts.rs",
+
 		2,
+
 		"legacy raw spawn/runtime/pool/process construction; route through Hosted::Execution::Spawn/Runtime/Rayon and shrink this removal-only allowance",
 	),
+
 	(
 		"Element/Maintain/Configuration/Source/Console/Support/Rest_Reducer.rs",
+
 		2,
+
 		"legacy raw spawn/runtime/pool/process construction; route through Hosted::Execution::Spawn/Runtime/Rayon and shrink this removal-only allowance",
 	),
+
 	(
 		"Element/Maintain/Configuration/Source/Derivation/Session.rs",
-		2,
+
+		1,
+
 		"legacy raw spawn/runtime/pool/process construction; route through Hosted::Execution::Spawn/Runtime/Rayon and shrink this removal-only allowance",
 	),
+
 	(
 		"Element/Maintain/Configuration/Source/Facts/Proactor.rs",
+
 		14,
+
 		"legacy raw spawn/runtime/pool/process construction; route through Hosted::Execution::Spawn/Runtime/Rayon and shrink this removal-only allowance",
 	),
-	(
-		"Element/Maintain/Configuration/Source/Facts/Rest.rs",
-		1,
-		"legacy raw spawn/runtime/pool/process construction; route through Hosted::Execution::Spawn/Runtime/Rayon and shrink this removal-only allowance",
-	),
-	(
-		"Element/Maintain/Configuration/Source/Gate/Check/Surface/Water_Check.rs",
-		2,
-		"legacy raw spawn/runtime/pool/process construction; route through Hosted::Execution::Spawn/Runtime/Rayon and shrink this removal-only allowance",
-	),
-	(
-		"Element/Maintain/Configuration/Source/Gate/Check/Surface/Water_Emit_Check.rs",
-		2,
-		"legacy raw spawn/runtime/pool/process construction; route through Hosted::Execution::Spawn/Runtime/Rayon and shrink this removal-only allowance",
-	),
+
 	(
 		"Element/Maintain/Configuration/Source/Knowledge/Dispatch/Fn.rs",
+
 		2,
+
 		"legacy raw spawn/runtime/pool/process construction; route through Hosted::Execution::Spawn/Runtime/Rayon and shrink this removal-only allowance",
 	),
+
 	(
 		"Element/Maintain/Configuration/Source/Run/Lifecycle/Process/Orchestrate/Launch/Execute.rs",
-		3,
+
+		2,
+
 		"legacy raw spawn/runtime/pool/process construction; route through Hosted::Execution::Spawn/Runtime/Rayon and shrink this removal-only allowance",
 	),
+
 	(
 		"Element/Maintain/Configuration/Source/Run/Lifecycle/Process/Orchestrate/Launch/Watcher.rs",
+
 		3,
+
 		"legacy raw spawn/runtime/pool/process construction; route through Hosted::Execution::Spawn/Runtime/Rayon and shrink this removal-only allowance",
 	),
-	(
-		"Element/Maintain/Configuration/Source/Runtime/Command/Resolve.rs",
-		2,
-		"legacy raw spawn/runtime/pool/process construction; route through Hosted::Execution::Spawn/Runtime/Rayon and shrink this removal-only allowance",
-	),
+
 	(
 		"Element/Maintain/Configuration/Source/Runtime/Command/Stream.rs",
-		3,
+
+		2,
+
 		"legacy raw spawn/runtime/pool/process construction; route through Hosted::Execution::Spawn/Runtime/Rayon and shrink this removal-only allowance",
 	),
+
 	(
 		"Element/Maintain/Configuration/Source/Runtime/Pool/Blocking/Within.rs",
+
 		3,
+
 		"legacy raw spawn/runtime/pool/process construction; route through Hosted::Execution::Spawn/Runtime/Rayon and shrink this removal-only allowance",
 	),
-	(
-		"Element/Maintain/Configuration/Source/Runtime/Walk/Fn.rs",
-		1,
-		"legacy raw spawn/runtime/pool/process construction; route through Hosted::Execution::Spawn/Runtime/Rayon and shrink this removal-only allowance",
-	),
+
 	(
 		"Element/Maintain/Configuration/Source/Template/Render.rs",
-		2,
+
+		1,
+
 		"legacy raw spawn/runtime/pool/process construction; route through Hosted::Execution::Spawn/Runtime/Rayon and shrink this removal-only allowance",
 	),
+
 	(
 		"Element/Maintain/Configuration/Source/Validate/Proactor.rs",
-		18,
+
+		14,
+
 		"legacy raw spawn/runtime/pool/process construction; route through Hosted::Execution::Spawn/Runtime/Rayon and shrink this removal-only allowance",
 	),
+
 	(
 		"Element/Maintain/Configuration/Source/Viewer/Document.rs",
+
 		2,
+
 		"legacy raw spawn/runtime/pool/process construction; route through Hosted::Execution::Spawn/Runtime/Rayon and shrink this removal-only allowance",
 	),
+
 	(
 		"Element/Maintain/Configuration/Source/Watch/Run.rs",
+
 		2,
+
 		"legacy raw spawn/runtime/pool/process construction; route through Hosted::Execution::Spawn/Runtime/Rayon and shrink this removal-only allowance",
 	),
+
 	(
 		"Element/Mist/Configuration/Source/Function/Start.rs",
-		2,
+
+		1,
+
 		"legacy raw spawn/runtime/pool/process construction; route through Hosted::Execution::Spawn/Runtime/Rayon and shrink this removal-only allowance",
 	),
+
 	(
 		"Element/Mist/Configuration/Source/WebSocket/Client/SpawnReader.rs",
+
 		1,
+
 		"legacy raw spawn/runtime/pool/process construction; route through Hosted::Execution::Spawn/Runtime/Rayon and shrink this removal-only allowance",
 	),
+
 	(
 		"Element/Mist/Configuration/Source/WebSocket/Serve.rs",
+
 		1,
+
 		"legacy raw spawn/runtime/pool/process construction; route through Hosted::Execution::Spawn/Runtime/Rayon and shrink this removal-only allowance",
 	),
-	(
-		"Element/Mountain/Configuration/Build/Reactor/Lane.rs",
-		1,
-		"legacy raw spawn/runtime/pool/process construction; route through Hosted::Execution::Spawn/Runtime/Rayon and shrink this removal-only allowance",
-	),
+
 	(
 		"Element/Mountain/Configuration/Source/ApplicationState/Internal/ExtensionScanner/ScanAndPopulateExtensions.rs",
+
 		1,
+
 		"legacy raw spawn/runtime/pool/process construction; route through Hosted::Execution::Spawn/Runtime/Rayon and shrink this removal-only allowance",
 	),
+
 	(
 		"Element/Mountain/Configuration/Source/ApplicationState/Internal/Recovery/RecoverState/SafeStateOperationWithTimeout.rs",
+
 		1,
+
 		"legacy raw spawn/runtime/pool/process construction; route through Hosted::Execution::Spawn/Runtime/Rayon and shrink this removal-only allowance",
 	),
+
 	(
 		"Element/Mountain/Configuration/Source/ApplicationState/State/ExtensionState/ProviderRegistration/Detached.rs",
+
 		3,
+
 		"legacy raw spawn/runtime/pool/process construction; route through Hosted::Execution::Spawn/Runtime/Rayon and shrink this removal-only allowance",
 	),
+
 	(
 		"Element/Mountain/Configuration/Source/ApplicationState/State/FeatureState/Runtime/MainThreadFeatures/Core/Reactor/Handle.rs",
+
 		2,
+
 		"legacy raw spawn/runtime/pool/process construction; route through Hosted::Execution::Spawn/Runtime/Rayon and shrink this removal-only allowance",
 	),
+
 	(
 		"Element/Mountain/Configuration/Source/Binary/Build/Builder/Scheme/Entry/LandSchemeHandlerAsync.rs",
+
 		1,
+
 		"legacy raw spawn/runtime/pool/process construction; route through Hosted::Execution::Spawn/Runtime/Rayon and shrink this removal-only allowance",
 	),
+
 	(
 		"Element/Mountain/Configuration/Source/Binary/Build/Builder/Scheme/ForwardHTTPRequest.rs",
-		3,
+
+		1,
+
 		"legacy raw spawn/runtime/pool/process construction; route through Hosted::Execution::Spawn/Runtime/Rayon and shrink this removal-only allowance",
 	),
+
 	(
 		"Element/Mountain/Configuration/Source/Binary/Host/Debug/WebKitServer.rs",
+
 		1,
+
 		"legacy raw spawn/runtime/pool/process construction; route through Hosted::Execution::Spawn/Runtime/Rayon and shrink this removal-only allowance",
 	),
+
 	(
 		"Element/Mountain/Configuration/Source/Binary/Host/Debug/WebKitServer/StartServer.rs",
+
 		1,
+
 		"legacy raw spawn/runtime/pool/process construction; route through Hosted::Execution::Spawn/Runtime/Rayon and shrink this removal-only allowance",
 	),
+
 	(
 		"Element/Mountain/Configuration/Source/Binary/Host/DebugREPL/Forms/Alert.rs",
+
 		1,
+
 		"legacy raw spawn/runtime/pool/process construction; route through Hosted::Execution::Spawn/Runtime/Rayon and shrink this removal-only allowance",
 	),
+
 	(
 		"Element/Mountain/Configuration/Source/Binary/Host/DebugREPL/Forms/Call.rs",
-		2,
+
+		1,
+
 		"legacy raw spawn/runtime/pool/process construction; route through Hosted::Execution::Spawn/Runtime/Rayon and shrink this removal-only allowance",
 	),
+
 	(
 		"Element/Mountain/Configuration/Source/Binary/Host/DebugREPL/Install.rs",
+
 		2,
+
 		"legacy raw spawn/runtime/pool/process construction; route through Hosted::Execution::Spawn/Runtime/Rayon and shrink this removal-only allowance",
 	),
+
 	(
 		"Element/Mountain/Configuration/Source/Binary/Host/SingleInstance/Deliver/Start.rs",
+
 		1,
+
 		"legacy raw spawn/runtime/pool/process construction; route through Hosted::Execution::Spawn/Runtime/Rayon and shrink this removal-only allowance",
 	),
+
 	(
 		"Element/Mountain/Configuration/Source/Binary/Host/SingleInstance/Listen/Start.rs",
+
 		3,
+
 		"legacy raw spawn/runtime/pool/process construction; route through Hosted::Execution::Spawn/Runtime/Rayon and shrink this removal-only allowance",
 	),
+
 	(
 		"Element/Mountain/Configuration/Source/Binary/IPC/Workspace/VineSubscribeCommand/VineSubscribeNotifications.rs",
+
 		1,
+
 		"legacy raw spawn/runtime/pool/process construction; route through Hosted::Execution::Spawn/Runtime/Rayon and shrink this removal-only allowance",
 	),
+
 	(
 		"Element/Mountain/Configuration/Source/Binary/Main/AppLifecycle/Close/Intercept.rs",
+
 		2,
+
 		"legacy raw spawn/runtime/pool/process construction; route through Hosted::Execution::Spawn/Runtime/Rayon and shrink this removal-only allowance",
 	),
+
 	(
 		"Element/Mountain/Configuration/Source/Binary/Main/AppLifecycle/Dirs/Resolve.rs",
+
 		1,
+
 		"legacy raw spawn/runtime/pool/process construction; route through Hosted::Execution::Spawn/Runtime/Rayon and shrink this removal-only allowance",
 	),
+
 	(
 		"Element/Mountain/Configuration/Source/Binary/Main/AppLifecycle/MementoWorkSpace.rs",
+
 		2,
+
 		"legacy raw spawn/runtime/pool/process construction; route through Hosted::Execution::Spawn/Runtime/Rayon and shrink this removal-only allowance",
 	),
+
 	(
 		"Element/Mountain/Configuration/Source/Binary/Main/AppLifecycle/PostSetup.rs",
-		3,
+
+		2,
+
 		"legacy raw spawn/runtime/pool/process construction; route through Hosted::Execution::Spawn/Runtime/Rayon and shrink this removal-only allowance",
 	),
+
 	(
 		"Element/Mountain/Configuration/Source/Binary/Main/AppLifecycle/Registrations.rs",
+
 		1,
+
 		"legacy raw spawn/runtime/pool/process construction; route through Hosted::Execution::Spawn/Runtime/Rayon and shrink this removal-only allowance",
 	),
+
 	(
 		"Element/Mountain/Configuration/Source/Binary/Main/AppLifecycle/Window.rs",
+
 		4,
+
 		"legacy raw spawn/runtime/pool/process construction; route through Hosted::Execution::Spawn/Runtime/Rayon and shrink this removal-only allowance",
 	),
+
 	(
 		"Element/Mountain/Configuration/Source/Binary/Main/Entry/Boot.rs",
+
 		1,
+
 		"legacy raw spawn/runtime/pool/process construction; route through Hosted::Execution::Spawn/Runtime/Rayon and shrink this removal-only allowance",
 	),
+
 	(
 		"Element/Mountain/Configuration/Source/Binary/Main/Entry/Parse/Run.rs",
-		2,
+
+		1,
+
 		"legacy raw spawn/runtime/pool/process construction; route through Hosted::Execution::Spawn/Runtime/Rayon and shrink this removal-only allowance",
 	),
-	(
-		"Element/Mountain/Configuration/Source/Binary/Main/Entry/Parse/Run/RuntimeConfig.rs",
-		5,
-		"legacy raw spawn/runtime/pool/process construction; route through Hosted::Execution::Spawn/Runtime/Rayon and shrink this removal-only allowance",
-	),
+
 	(
 		"Element/Mountain/Configuration/Source/Binary/Main/Entry/Run.rs",
+
 		1,
+
 		"legacy raw spawn/runtime/pool/process construction; route through Hosted::Execution::Spawn/Runtime/Rayon and shrink this removal-only allowance",
 	),
+
 	(
 		"Element/Mountain/Configuration/Source/Binary/Main/Entry/Setup.rs",
+
 		2,
+
 		"legacy raw spawn/runtime/pool/process construction; route through Hosted::Execution::Spawn/Runtime/Rayon and shrink this removal-only allowance",
 	),
+
 	(
 		"Element/Mountain/Configuration/Source/Binary/Main/Entry/Window/Build.rs",
+
 		5,
+
 		"legacy raw spawn/runtime/pool/process construction; route through Hosted::Execution::Spawn/Runtime/Rayon and shrink this removal-only allowance",
 	),
-	(
-		"Element/Mountain/Configuration/Source/Environment/Core/Utility/EnhanceShellEnvironment/Launch/Begin.rs",
-		1,
-		"legacy raw spawn/runtime/pool/process construction; route through Hosted::Execution::Spawn/Runtime/Rayon and shrink this removal-only allowance",
-	),
-	(
-		"Element/Mountain/Configuration/Source/Environment/Interface/UserInterfaceProvider.rs",
-		1,
-		"legacy raw spawn/runtime/pool/process construction; route through Hosted::Execution::Spawn/Runtime/Rayon and shrink this removal-only allowance",
-	),
+
 	(
 		"Element/Mountain/Configuration/Source/Environment/Interface/UserInterfaceProvider/Dialogs/ShowOpenDialogNative.rs",
+
 		1,
+
 		"legacy raw spawn/runtime/pool/process construction; route through Hosted::Execution::Spawn/Runtime/Rayon and shrink this removal-only allowance",
 	),
+
 	(
 		"Element/Mountain/Configuration/Source/Environment/Interface/UserInterfaceProvider/Dialogs/ShowSaveDialogNative.rs",
+
 		1,
+
 		"legacy raw spawn/runtime/pool/process construction; route through Hosted::Execution::Spawn/Runtime/Rayon and shrink this removal-only allowance",
 	),
+
 	(
 		"Element/Mountain/Configuration/Source/Environment/Interface/WebviewProvider/Messaging/Listener/SetupWebviewMessageListenerImpl.rs",
+
 		2,
+
 		"legacy raw spawn/runtime/pool/process construction; route through Hosted::Execution::Spawn/Runtime/Rayon and shrink this removal-only allowance",
 	),
+
 	(
 		"Element/Mountain/Configuration/Source/Environment/Interface/WebviewProvider/Runtime/StartVisibilityMonitor.rs",
+
 		2,
+
 		"legacy raw spawn/runtime/pool/process construction; route through Hosted::Execution::Spawn/Runtime/Rayon and shrink this removal-only allowance",
 	),
-	(
-		"Element/Mountain/Configuration/Source/Environment/Language/EmbeddingProviderRefresh.rs",
-		1,
-		"legacy raw spawn/runtime/pool/process construction; route through Hosted::Execution::Spawn/Runtime/Rayon and shrink this removal-only allowance",
-	),
+
 	(
 		"Element/Mountain/Configuration/Source/Environment/Language/LanguageFeatureProvider/FeatureMethods/Dispatch/InvokeProvider/Dispatch/ForwardCancellable.rs",
+
 		1,
+
 		"legacy raw spawn/runtime/pool/process construction; route through Hosted::Execution::Spawn/Runtime/Rayon and shrink this removal-only allowance",
 	),
-	(
-		"Element/Mountain/Configuration/Source/Environment/Language/LanguageFeatureProvider/FeatureMethods/Dispatch/InvokeProviderMethod.rs",
-		2,
-		"legacy raw spawn/runtime/pool/process construction; route through Hosted::Execution::Spawn/Runtime/Rayon and shrink this removal-only allowance",
-	),
+
 	(
 		"Element/Mountain/Configuration/Source/Environment/Runtime/DebugProvider/ConnectPipeServerAdapter.rs",
+
 		2,
+
 		"legacy raw spawn/runtime/pool/process construction; route through Hosted::Execution::Spawn/Runtime/Rayon and shrink this removal-only allowance",
 	),
+
 	(
 		"Element/Mountain/Configuration/Source/Environment/Runtime/DebugProvider/ConnectServerAdapter.rs",
+
 		2,
+
 		"legacy raw spawn/runtime/pool/process construction; route through Hosted::Execution::Spawn/Runtime/Rayon and shrink this removal-only allowance",
 	),
+
 	(
 		"Element/Mountain/Configuration/Source/Environment/Runtime/DebugProvider/SpawnExecutableAdapter.rs",
-		4,
+
+		3,
+
 		"legacy raw spawn/runtime/pool/process construction; route through Hosted::Execution::Spawn/Runtime/Rayon and shrink this removal-only allowance",
 	),
+
 	(
 		"Element/Mountain/Configuration/Source/Environment/Runtime/TerminalProvider/Contract/ImplTerminalProvider.rs",
+
 		7,
+
 		"legacy raw spawn/runtime/pool/process construction; route through Hosted::Execution::Spawn/Runtime/Rayon and shrink this removal-only allowance",
 	),
-	(
-		"Element/Mountain/Configuration/Source/Environment/Runtime/TerminalProvider/Output/ReplayRouter.rs",
-		3,
-		"legacy raw spawn/runtime/pool/process construction; route through Hosted::Execution::Spawn/Runtime/Rayon and shrink this removal-only allowance",
-	),
+
 	(
 		"Element/Mountain/Configuration/Source/Environment/Transport/IPCProvider/Queue/Operations/Enqueue.rs",
+
 		1,
+
 		"legacy raw spawn/runtime/pool/process construction; route through Hosted::Execution::Spawn/Runtime/Rayon and shrink this removal-only allowance",
 	),
+
 	(
 		"Element/Mountain/Configuration/Source/Environment/Transport/IPCProvider/Queue/Operations/EnqueueBatch.rs",
+
 		1,
+
 		"legacy raw spawn/runtime/pool/process construction; route through Hosted::Execution::Spawn/Runtime/Rayon and shrink this removal-only allowance",
 	),
+
 	(
 		"Element/Mountain/Configuration/Source/Environment/Transport/IPCProvider/Requests/AcquirePrioritySlot.rs",
+
 		1,
+
 		"legacy raw spawn/runtime/pool/process construction; route through Hosted::Execution::Spawn/Runtime/Rayon and shrink this removal-only allowance",
 	),
+
 	(
 		"Element/Mountain/Configuration/Source/Environment/Transport/IPCProvider/Requests/SendRequestDeduplicated.rs",
+
 		1,
+
 		"legacy raw spawn/runtime/pool/process construction; route through Hosted::Execution::Spawn/Runtime/Rayon and shrink this removal-only allowance",
 	),
-	(
-		"Element/Mountain/Configuration/Source/Environment/Transport/StorageProvider/WatchExtensionStorage.rs",
-		2,
-		"legacy raw spawn/runtime/pool/process construction; route through Hosted::Execution::Spawn/Runtime/Rayon and shrink this removal-only allowance",
-	),
+
 	(
 		"Element/Mountain/Configuration/Source/Environment/Workspace/CustomEditorProvider/Methods/Lifecycle/ResolveCustomEditorDetailed.rs",
+
 		1,
+
 		"legacy raw spawn/runtime/pool/process construction; route through Hosted::Execution::Spawn/Runtime/Rayon and shrink this removal-only allowance",
 	),
+
 	(
 		"Element/Mountain/Configuration/Source/Environment/Workspace/FileWatcherProvider/Events/DeferWatcher.rs",
+
 		1,
+
 		"legacy raw spawn/runtime/pool/process construction; route through Hosted::Execution::Spawn/Runtime/Rayon and shrink this removal-only allowance",
 	),
+
 	(
 		"Element/Mountain/Configuration/Source/Environment/Workspace/FileWatcherProvider/State/Watchers/WatcherState/Get.rs",
+
 		1,
+
 		"legacy raw spawn/runtime/pool/process construction; route through Hosted::Execution::Spawn/Runtime/Rayon and shrink this removal-only allowance",
 	),
+
 	(
 		"Element/Mountain/Configuration/Source/Environment/Workspace/SearchProvider/Contract/ImplSearch.rs",
+
 		2,
+
 		"legacy raw spawn/runtime/pool/process construction; route through Hosted::Execution::Spawn/Runtime/Rayon and shrink this removal-only allowance",
 	),
+
 	(
 		"Element/Mountain/Configuration/Source/Environment/Workspace/SearchProvider/Contract/ImplSearch/Reactor.rs",
+
 		2,
+
 		"legacy raw spawn/runtime/pool/process construction; route through Hosted::Execution::Spawn/Runtime/Rayon and shrink this removal-only allowance",
 	),
-	(
-		"Element/Mountain/Configuration/Source/ExtensionManagement/VSIXInstaller/Install/InstallVSIX_WithPlatform.rs",
-		1,
-		"legacy raw spawn/runtime/pool/process construction; route through Hosted::Execution::Spawn/Runtime/Rayon and shrink this removal-only allowance",
-	),
+
 	(
 		"Element/Mountain/Configuration/Source/IPC/AdvancedFeatures/Features/Lifecycle/StartMonitoring.rs",
+
 		3,
+
 		"legacy raw spawn/runtime/pool/process construction; route through Hosted::Execution::Spawn/Runtime/Rayon and shrink this removal-only allowance",
 	),
+
 	(
 		"Element/Mountain/Configuration/Source/IPC/AdvancedFeatures/InitializeAdvancedFeatures.rs",
+
 		1,
+
 		"legacy raw spawn/runtime/pool/process construction; route through Hosted::Execution::Spawn/Runtime/Rayon and shrink this removal-only allowance",
 	),
+
 	(
 		"Element/Mountain/Configuration/Source/IPC/NotificationProgress/Handle.rs",
+
 		1,
+
 		"legacy raw spawn/runtime/pool/process construction; route through Hosted::Execution::Spawn/Runtime/Rayon and shrink this removal-only allowance",
 	),
+
 	(
 		"Element/Mountain/Configuration/Source/IPC/ReactorCommands/Runtime/Dispatch.rs",
+
 		1,
+
 		"legacy raw spawn/runtime/pool/process construction; route through Hosted::Execution::Spawn/Runtime/Rayon and shrink this removal-only allowance",
 	),
-	(
-		"Element/Mountain/Configuration/Source/IPC/ReactorConformance/DomainCommands.rs",
-		2,
-		"legacy raw spawn/runtime/pool/process construction; route through Hosted::Execution::Spawn/Runtime/Rayon and shrink this removal-only allowance",
-	),
+
 	(
 		"Element/Mountain/Configuration/Source/IPC/ReactorConformance/Runtime.rs",
+
 		1,
+
 		"legacy raw spawn/runtime/pool/process construction; route through Hosted::Execution::Spawn/Runtime/Rayon and shrink this removal-only allowance",
 	),
-	(
-		"Element/Mountain/Configuration/Source/IPC/ReactorConformance/State/ExtensionMetadata.rs",
-		3,
-		"legacy raw spawn/runtime/pool/process construction; route through Hosted::Execution::Spawn/Runtime/Rayon and shrink this removal-only allowance",
-	),
+
 	(
 		"Element/Mountain/Configuration/Source/IPC/ReactorConformance/State/MainThreadSupport.rs",
+
 		5,
+
 		"legacy raw spawn/runtime/pool/process construction; route through Hosted::Execution::Spawn/Runtime/Rayon and shrink this removal-only allowance",
 	),
-	(
-		"Element/Mountain/Configuration/Source/IPC/ReactorConformance/State/Mementos.rs",
-		1,
-		"legacy raw spawn/runtime/pool/process construction; route through Hosted::Execution::Spawn/Runtime/Rayon and shrink this removal-only allowance",
-	),
-	(
-		"Element/Mountain/Configuration/Source/IPC/ReactorConformance/State/ProviderRegistration.rs",
-		1,
-		"legacy raw spawn/runtime/pool/process construction; route through Hosted::Execution::Spawn/Runtime/Rayon and shrink this removal-only allowance",
-	),
-	(
-		"Element/Mountain/Configuration/Source/IPC/ReactorConformance/State/ScannedExtensions.rs",
-		1,
-		"legacy raw spawn/runtime/pool/process construction; route through Hosted::Execution::Spawn/Runtime/Rayon and shrink this removal-only allowance",
-	),
+
 	(
 		"Element/Mountain/Configuration/Source/IPC/ReactorDomainCommands/Runtime/Dispatch.rs",
+
 		1,
+
 		"legacy raw spawn/runtime/pool/process construction; route through Hosted::Execution::Spawn/Runtime/Rayon and shrink this removal-only allowance",
 	),
+
 	(
 		"Element/Mountain/Configuration/Source/IPC/SkyEmit/Coalesce.rs",
+
 		1,
+
 		"legacy raw spawn/runtime/pool/process construction; route through Hosted::Execution::Spawn/Runtime/Rayon and shrink this removal-only allowance",
 	),
-	(
-		"Element/Mountain/Configuration/Source/IPC/StatusReporter/Reporter/Emit/Alert.rs",
-		1,
-		"legacy raw spawn/runtime/pool/process construction; route through Hosted::Execution::Spawn/Runtime/Rayon and shrink this removal-only allowance",
-	),
+
 	(
 		"Element/Mountain/Configuration/Source/IPC/StatusReporter/Reporter/Start/Discovery.rs",
-		2,
+
+		1,
+
 		"legacy raw spawn/runtime/pool/process construction; route through Hosted::Execution::Spawn/Runtime/Rayon and shrink this removal-only allowance",
 	),
+
 	(
 		"Element/Mountain/Configuration/Source/IPC/StatusReporter/Reporter/Start/Report.rs",
-		2,
+
+		1,
+
 		"legacy raw spawn/runtime/pool/process construction; route through Hosted::Execution::Spawn/Runtime/Rayon and shrink this removal-only allowance",
 	),
+
 	(
 		"Element/Mountain/Configuration/Source/IPC/TauriIPCServer/StartHealthMonitoring.rs",
+
 		1,
+
 		"legacy raw spawn/runtime/pool/process construction; route through Hosted::Execution::Spawn/Runtime/Rayon and shrink this removal-only allowance",
 	),
+
 	(
 		"Element/Mountain/Configuration/Source/IPC/WindAdvancedSync/Commands/InitializeWindAdvancedSync.rs",
+
 		1,
+
 		"legacy raw spawn/runtime/pool/process construction; route through Hosted::Execution::Spawn/Runtime/Rayon and shrink this removal-only allowance",
 	),
+
 	(
 		"Element/Mountain/Configuration/Source/IPC/WindAdvancedSync/Operations/StartPerformanceMonitoring.rs",
-		3,
+
+		2,
+
 		"legacy raw spawn/runtime/pool/process construction; route through Hosted::Execution::Spawn/Runtime/Rayon and shrink this removal-only allowance",
 	),
+
 	(
 		"Element/Mountain/Configuration/Source/IPC/WindAdvancedSync/Operations/StartSyncTask.rs",
-		3,
+
+		2,
+
 		"legacy raw spawn/runtime/pool/process construction; route through Hosted::Execution::Spawn/Runtime/Rayon and shrink this removal-only allowance",
 	),
+
 	(
 		"Element/Mountain/Configuration/Source/IPC/WindAdvancedSync/UI/WindAdvancedSync/Lifecycle/StartSynchronization.rs",
+
 		3,
+
 		"legacy raw spawn/runtime/pool/process construction; route through Hosted::Execution::Spawn/Runtime/Rayon and shrink this removal-only allowance",
 	),
-	(
-		"Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/DispatchMatch/Invoke/MountainIPCInvoke.rs",
-		19,
-		"legacy raw spawn/runtime/pool/process construction; route through Hosted::Execution::Spawn/Runtime/Rayon and shrink this removal-only allowance",
-	),
+
 	(
 		"Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/Editor/Model/Document/ModelOpen.rs",
+
 		1,
+
 		"legacy raw spawn/runtime/pool/process construction; route through Hosted::Execution::Spawn/Runtime/Rayon and shrink this removal-only allowance",
 	),
+
 	(
 		"Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/Editor/Model/Document/ModelUpdateContent/Fn.rs",
+
 		1,
+
 		"legacy raw spawn/runtime/pool/process construction; route through Hosted::Execution::Spawn/Runtime/Rayon and shrink this removal-only allowance",
 	),
+
 	(
 		"Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/Editor/Model/Textfile/TextfileWrite.rs",
+
 		1,
+
 		"legacy raw spawn/runtime/pool/process construction; route through Hosted::Execution::Spawn/Runtime/Rayon and shrink this removal-only allowance",
 	),
+
 	(
 		"Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/Editor/Search/FindInFiles/Fn.rs",
+
 		1,
+
 		"legacy raw spawn/runtime/pool/process construction; route through Hosted::Execution::Spawn/Runtime/Rayon and shrink this removal-only allowance",
 	),
+
 	(
 		"Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/ExtensionManagement/Cocoon/Request.rs",
+
 		1,
+
 		"legacy raw spawn/runtime/pool/process construction; route through Hosted::Execution::Spawn/Runtime/Rayon and shrink this removal-only allowance",
 	),
+
 	(
 		"Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/ExtensionManagement/Extension/ExtensionInstall/Fn.rs",
-		2,
+
+		1,
+
 		"legacy raw spawn/runtime/pool/process construction; route through Hosted::Execution::Spawn/Runtime/Rayon and shrink this removal-only allowance",
 	),
+
 	(
 		"Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/ExtensionManagement/Extension/ExtensionUninstall.rs",
+
 		1,
+
 		"legacy raw spawn/runtime/pool/process construction; route through Hosted::Execution::Spawn/Runtime/Rayon and shrink this removal-only allowance",
 	),
+
 	(
 		"Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/ExtensionManagement/Extension/NotifyCocoonDeltaExtensions/Fn.rs",
+
 		1,
+
 		"legacy raw spawn/runtime/pool/process construction; route through Hosted::Execution::Spawn/Runtime/Rayon and shrink this removal-only allowance",
 	),
+
 	(
 		"Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/ExtensionManagement/ExtensionLock/Table/Reactor/Runtime.rs",
+
 		3,
+
 		"legacy raw spawn/runtime/pool/process construction; route through Hosted::Execution::Spawn/Runtime/Rayon and shrink this removal-only allowance",
 	),
+
 	(
 		"Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/Native/FileSystem/Native/File/FileCloneNative.rs",
+
 		1,
+
 		"legacy raw spawn/runtime/pool/process construction; route through Hosted::Execution::Spawn/Runtime/Rayon and shrink this removal-only allowance",
 	),
+
 	(
 		"Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/Native/FileSystem/Native/File/FileDeleteNative.rs",
+
 		1,
+
 		"legacy raw spawn/runtime/pool/process construction; route through Hosted::Execution::Spawn/Runtime/Rayon and shrink this removal-only allowance",
 	),
+
 	(
 		"Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/Native/FileSystem/Native/File/FileMkdirNative.rs",
+
 		1,
+
 		"legacy raw spawn/runtime/pool/process construction; route through Hosted::Execution::Spawn/Runtime/Rayon and shrink this removal-only allowance",
 	),
+
 	(
 		"Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/Native/FileSystem/Native/File/FileRenameNative.rs",
+
 		1,
+
 		"legacy raw spawn/runtime/pool/process construction; route through Hosted::Execution::Spawn/Runtime/Rayon and shrink this removal-only allowance",
 	),
+
 	(
 		"Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/Native/FileSystem/Native/File/FileWriteNative.rs",
+
 		1,
+
 		"legacy raw spawn/runtime/pool/process construction; route through Hosted::Execution::Spawn/Runtime/Rayon and shrink this removal-only allowance",
 	),
-	(
-		"Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/Native/NativeDialog/ShowOpenDialog.rs",
-		1,
-		"legacy raw spawn/runtime/pool/process construction; route through Hosted::Execution::Spawn/Runtime/Rayon and shrink this removal-only allowance",
-	),
+
 	(
 		"Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/Native/NativeHost/Power/PowerSaveBlocker/Start.rs",
-		5,
+
+		3,
+
 		"legacy raw spawn/runtime/pool/process construction; route through Hosted::Execution::Spawn/Runtime/Rayon and shrink this removal-only allowance",
 	),
+
 	(
 		"Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/Native/NativeHost/Shell/Dialog/PickFolder.rs",
+
 		2,
+
 		"legacy raw spawn/runtime/pool/process construction; route through Hosted::Execution::Spawn/Runtime/Rayon and shrink this removal-only allowance",
 	),
+
 	(
 		"Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/Native/NativeHost/Shell/Dialog/ShowMessageBox.rs",
+
 		1,
+
 		"legacy raw spawn/runtime/pool/process construction; route through Hosted::Execution::Spawn/Runtime/Rayon and shrink this removal-only allowance",
 	),
+
 	(
 		"Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/Native/NativeHost/Shell/Dialog/ShowSaveDialog.rs",
+
 		1,
+
 		"legacy raw spawn/runtime/pool/process construction; route through Hosted::Execution::Spawn/Runtime/Rayon and shrink this removal-only allowance",
 	),
+
 	(
 		"Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/Native/NativeHost/Shell/Dialog/ShowSaveDialogUI.rs",
+
 		1,
+
 		"legacy raw spawn/runtime/pool/process construction; route through Hosted::Execution::Spawn/Runtime/Rayon and shrink this removal-only allowance",
 	),
-	(
-		"Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/Shared/PlatformOpener/Open_Detached.rs",
-		3,
-		"legacy raw spawn/runtime/pool/process construction; route through Hosted::Execution::Spawn/Runtime/Rayon and shrink this removal-only allowance",
-	),
+
 	(
 		"Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/SourceControl/Git/Process/Handle.rs",
-		2,
-		"legacy raw spawn/runtime/pool/process construction; route through Hosted::Execution::Spawn/Runtime/Rayon and shrink this removal-only allowance",
-	),
-	(
-		"Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/SourceControl/Git/Shared/RunGit/Fn.rs",
+
 		1,
+
 		"legacy raw spawn/runtime/pool/process construction; route through Hosted::Execution::Spawn/Runtime/Rayon and shrink this removal-only allowance",
 	),
+
 	(
 		"Element/Mountain/Configuration/Source/ProcessManagement/CocoonManagement/Launch/LaunchAndManageCocoonSideCar.rs",
+
 		6,
+
 		"legacy raw spawn/runtime/pool/process construction; route through Hosted::Execution::Spawn/Runtime/Rayon and shrink this removal-only allowance",
 	),
+
 	(
 		"Element/Mountain/Configuration/Source/ProcessManagement/CocoonManagement/Launch/SpawnRestartHandler.rs",
+
 		5,
+
 		"legacy raw spawn/runtime/pool/process construction; route through Hosted::Execution::Spawn/Runtime/Rayon and shrink this removal-only allowance",
 	),
+
 	(
 		"Element/Mountain/Configuration/Source/ProcessManagement/CocoonManagement/Launch/SweepStaleCocoon/Fn.rs",
+
 		1,
+
 		"legacy raw spawn/runtime/pool/process construction; route through Hosted::Execution::Spawn/Runtime/Rayon and shrink this removal-only allowance",
 	),
+
 	(
 		"Element/Mountain/Configuration/Source/ProcessManagement/HiddenCommand.rs",
+
 		4,
+
 		"legacy raw spawn/runtime/pool/process construction; route through Hosted::Execution::Spawn/Runtime/Rayon and shrink this removal-only allowance",
 	),
-	(
-		"Element/Mountain/Configuration/Source/ProcessManagement/InitializationData/ExtensionHost/ConstructExtensionHostInitializationData.rs",
-		1,
-		"legacy raw spawn/runtime/pool/process construction; route through Hosted::Execution::Spawn/Runtime/Rayon and shrink this removal-only allowance",
-	),
+
 	(
 		"Element/Mountain/Configuration/Source/RPC/Cocoon/CocoonService/Handler/Legacy/TreeView/EnqueueTreeViewEmit/GetOrInitChannel.rs",
+
 		1,
+
 		"legacy raw spawn/runtime/pool/process construction; route through Hosted::Execution::Spawn/Runtime/Rayon and shrink this removal-only allowance",
 	),
-	(
-		"Element/Mountain/Configuration/Source/RPC/Cocoon/CocoonService/Protocol/ChannelSession.rs",
-		2,
-		"legacy raw spawn/runtime/pool/process construction; route through Hosted::Execution::Spawn/Runtime/Rayon and shrink this removal-only allowance",
-	),
+
 	(
 		"Element/Mountain/Configuration/Source/RPC/Cocoon/CocoonService/Protocol/GenericNotification/SkyEmit/Lifecycle/DebugLifecycle.rs",
+
 		1,
+
 		"legacy raw spawn/runtime/pool/process construction; route through Hosted::Execution::Spawn/Runtime/Rayon and shrink this removal-only allowance",
 	),
+
 	(
 		"Element/Mountain/Configuration/Source/RPC/Cocoon/CocoonService/Protocol/GenericNotification/SkyEmit/Notification/MarkersChange.rs",
-		2,
-		"legacy raw spawn/runtime/pool/process construction; route through Hosted::Execution::Spawn/Runtime/Rayon and shrink this removal-only allowance",
-	),
-	(
-		"Element/Mountain/Configuration/Source/RPC/Cocoon/CocoonService/Protocol/GenericRequest/FileSystem/Provider/UnregisterProvider.rs",
+
 		1,
+
 		"legacy raw spawn/runtime/pool/process construction; route through Hosted::Execution::Spawn/Runtime/Rayon and shrink this removal-only allowance",
 	),
+
 	(
 		"Element/Mountain/Configuration/Source/RPC/Cocoon/CocoonService/Protocol/SpawnChannelReadPump.rs",
+
 		2,
+
 		"legacy raw spawn/runtime/pool/process construction; route through Hosted::Execution::Spawn/Runtime/Rayon and shrink this removal-only allowance",
 	),
-	(
-		"Element/Mountain/Configuration/Source/RunTime/Execute/ReactorLanes/mod.rs",
-		2,
-		"legacy raw spawn/runtime/pool/process construction; route through Hosted::Execution::Spawn/Runtime/Rayon and shrink this removal-only allowance",
-	),
-	(
-		"Element/Mountain/Configuration/Source/Track/Effect/CreateEffectForRequest/Authentication/CreateEffect.rs",
-		1,
-		"legacy raw spawn/runtime/pool/process construction; route through Hosted::Execution::Spawn/Runtime/Rayon and shrink this removal-only allowance",
-	),
-	(
-		"Element/Mountain/Configuration/Source/Track/Effect/CreateEffectForRequest/Clipboard/CreateEffect.rs",
-		2,
-		"legacy raw spawn/runtime/pool/process construction; route through Hosted::Execution::Spawn/Runtime/Rayon and shrink this removal-only allowance",
-	),
-	(
-		"Element/Mountain/Configuration/Source/Track/Effect/CreateEffectForRequest/Commands/CreateEffect.rs",
-		1,
-		"legacy raw spawn/runtime/pool/process construction; route through Hosted::Execution::Spawn/Runtime/Rayon and shrink this removal-only allowance",
-	),
+
 	(
 		"Element/Mountain/Configuration/Source/Track/Effect/CreateEffectForRequest/MainThread/MainThreadServices/Support/Power/EnsurePowerMonitor.rs",
+
 		1,
+
 		"legacy raw spawn/runtime/pool/process construction; route through Hosted::Execution::Spawn/Runtime/Rayon and shrink this removal-only allowance",
 	),
-	(
-		"Element/Mountain/Configuration/Source/Track/Effect/CreateEffectForRequest/NativeHost/CreateEffect.rs",
-		1,
-		"legacy raw spawn/runtime/pool/process construction; route through Hosted::Execution::Spawn/Runtime/Rayon and shrink this removal-only allowance",
-	),
+
 	(
 		"Element/Mountain/Configuration/Source/Track/Effect/CreateEffectForRequest/Task/Execution/SpawnLocalTask.rs",
-		4,
+
+		3,
+
 		"legacy raw spawn/runtime/pool/process construction; route through Hosted::Execution::Spawn/Runtime/Rayon and shrink this removal-only allowance",
 	),
-	(
-		"Element/Mountain/Configuration/Source/Track/Effect/CreateEffectForRequest/WindowUI/CreateEffect.rs",
-		1,
-		"legacy raw spawn/runtime/pool/process construction; route through Hosted::Execution::Spawn/Runtime/Rayon and shrink this removal-only allowance",
-	),
-	(
-		"Element/Mountain/Configuration/Source/Vine/Server/MountainVinegRPCService/CocoonSession.rs",
-		2,
-		"legacy raw spawn/runtime/pool/process construction; route through Hosted::Execution::Spawn/Runtime/Rayon and shrink this removal-only allowance",
-	),
+
 	(
 		"Element/Mountain/Configuration/Source/Vine/Server/MountainVinegRPCService/MountainVinegRPCService/Impl/ImplVineHost.rs",
+
 		4,
+
 		"legacy raw spawn/runtime/pool/process construction; route through Hosted::Execution::Spawn/Runtime/Rayon and shrink this removal-only allowance",
 	),
+
 	(
 		"Element/Mountain/Configuration/Source/Vine/Server/MountainVinegRPCService/SpawnCocoonChannelReadPump.rs",
-		3,
+
+		2,
+
 		"legacy raw spawn/runtime/pool/process construction; route through Hosted::Execution::Spawn/Runtime/Rayon and shrink this removal-only allowance",
 	),
+
 	(
 		"Element/Mountain/Configuration/Source/Vine/Server/MountainVinegRPCService/VineIPCProvider/ImplIPCProvider.rs",
+
 		1,
+
 		"legacy raw spawn/runtime/pool/process construction; route through Hosted::Execution::Spawn/Runtime/Rayon and shrink this removal-only allowance",
 	),
+
 	(
 		"Element/Mountain/Configuration/Source/Vine/Server/RendererService/Service/SpawnRendererReadPump.rs",
-		3,
-		"legacy raw spawn/runtime/pool/process construction; route through Hosted::Execution::Spawn/Runtime/Rayon and shrink this removal-only allowance",
-	),
-	(
-		"Element/Mountain/Configuration/Source/Vine/Server/RendererService/Session/Controller.rs",
+
 		2,
+
 		"legacy raw spawn/runtime/pool/process construction; route through Hosted::Execution::Spawn/Runtime/Rayon and shrink this removal-only allowance",
 	),
+
 	(
 		"Element/Rest/Configuration/Source/Bundler/Run.rs",
-		3,
+
+		2,
+
 		"legacy raw spawn/runtime/pool/process construction; route through Hosted::Execution::Spawn/Runtime/Rayon and shrink this removal-only allowance",
 	),
+
 	(
 		"Element/Rest/Configuration/Source/CLI/Run/Build/Watch/Pipeline/Run/Package.rs",
+
 		1,
+
 		"legacy raw spawn/runtime/pool/process construction; route through Hosted::Execution::Spawn/Runtime/Rayon and shrink this removal-only allowance",
 	),
+
 	(
 		"Element/Rest/Configuration/Source/CLI/Run/Build/Watch/Pipeline/Run/Rest.rs",
+
 		1,
+
 		"legacy raw spawn/runtime/pool/process construction; route through Hosted::Execution::Spawn/Runtime/Rayon and shrink this removal-only allowance",
 	),
+
 	(
 		"Element/Rest/Configuration/Source/CLI/Run/Build/Watch/Pipeline/Run/Rust.rs",
+
 		1,
+
 		"legacy raw spawn/runtime/pool/process construction; route through Hosted::Execution::Spawn/Runtime/Rayon and shrink this removal-only allowance",
 	),
+
 	(
 		"Element/Rest/Configuration/Source/CLI/Run/Build/Watch/Reload/HTTP/Bind.rs",
+
 		2,
+
 		"legacy raw spawn/runtime/pool/process construction; route through Hosted::Execution::Spawn/Runtime/Rayon and shrink this removal-only allowance",
 	),
+
 	(
 		"Element/Rest/Configuration/Source/Compiler/Lifecycle/Run/Driver.rs",
+
 		1,
+
 		"legacy raw spawn/runtime/pool/process construction; route through Hosted::Execution::Spawn/Runtime/Rayon and shrink this removal-only allowance",
 	),
-	(
-		"Element/Rest/Configuration/Source/Compiler/Lifecycle/Watch.rs",
-		3,
-		"legacy raw spawn/runtime/pool/process construction; route through Hosted::Execution::Spawn/Runtime/Rayon and shrink this removal-only allowance",
-	),
+
 	(
 		"Element/Rest/Configuration/Source/Compiler/Lifecycle/Watch/Poll.rs",
+
 		1,
+
 		"legacy raw spawn/runtime/pool/process construction; route through Hosted::Execution::Spawn/Runtime/Rayon and shrink this removal-only allowance",
 	),
+
 	(
 		"Element/Rest/Configuration/Source/Extension/Browser.rs",
+
 		1,
+
 		"legacy raw spawn/runtime/pool/process construction; route through Hosted::Execution::Spawn/Runtime/Rayon and shrink this removal-only allowance",
 	),
+
 	(
 		"Element/Rest/Configuration/Source/Extension/Compile.rs",
+
 		1,
+
 		"legacy raw spawn/runtime/pool/process construction; route through Hosted::Execution::Spawn/Runtime/Rayon and shrink this removal-only allowance",
 	),
+
 	(
 		"Element/Rest/Configuration/Source/Extension/Webview.rs",
+
 		1,
+
 		"legacy raw spawn/runtime/pool/process construction; route through Hosted::Execution::Spawn/Runtime/Rayon and shrink this removal-only allowance",
 	),
+
 	(
 		"Element/Rest/Configuration/Source/Fact/Manifest.rs",
+
 		2,
+
 		"legacy raw spawn/runtime/pool/process construction; route through Hosted::Execution::Spawn/Runtime/Rayon and shrink this removal-only allowance",
 	),
-	(
-		"Element/Rest/Configuration/Source/Modules/Engines.rs",
-		2,
-		"legacy raw spawn/runtime/pool/process construction; route through Hosted::Execution::Spawn/Runtime/Rayon and shrink this removal-only allowance",
-	),
+
 	(
 		"Element/SideCar/Configuration/Source/Download.rs",
+
 		1,
+
 		"legacy raw spawn/runtime/pool/process construction; route through Hosted::Execution::Spawn/Runtime/Rayon and shrink this removal-only allowance",
 	),
+
 	(
 		"Element/Vine/Configuration/Source/Client/Dispatch/SendRequest/Cancellable.rs",
-		2,
+
+		1,
+
 		"legacy raw spawn/runtime/pool/process construction; route through Hosted::Execution::Spawn/Runtime/Rayon and shrink this removal-only allowance",
 	),
+
 	(
 		"Element/Vine/Configuration/Source/Multiplexer/Multiplexer/Lifecycle/Open.rs",
+
 		1,
+
 		"legacy raw spawn/runtime/pool/process construction; route through Hosted::Execution::Spawn/Runtime/Rayon and shrink this removal-only allowance",
 	),
+
 	(
 		"Element/Vine/Configuration/Source/Multiplexer/Support/ReadPump.rs",
+
 		1,
+
 		"legacy raw spawn/runtime/pool/process construction; route through Hosted::Execution::Spawn/Runtime/Rayon and shrink this removal-only allowance",
 	),
+
 	(
 		"Element/Vine/Configuration/Source/Multiplexer/Support/SendErrorResponse.rs",
+
 		1,
+
 		"legacy raw spawn/runtime/pool/process construction; route through Hosted::Execution::Spawn/Runtime/Rayon and shrink this removal-only allowance",
 	),
+
 	(
 		"Element/Vine/Configuration/Source/Server/Notification/Command/RegisterCommand/GetOrInitChannel.rs",
+
 		1,
+
 		"legacy raw spawn/runtime/pool/process construction; route through Hosted::Execution::Spawn/Runtime/Rayon and shrink this removal-only allowance",
 	),
-	(
-		"Element/Vine/Configuration/Source/Server/Notification/Command/RegisterCommand/State.rs",
-		1,
-		"legacy raw spawn/runtime/pool/process construction; route through Hosted::Execution::Spawn/Runtime/Rayon and shrink this removal-only allowance",
-	),
+
 	(
 		"Element/Vine/Configuration/Source/Server/Notification/Decoration/DecorationTypeLifecycle/GetOrInitChannel.rs",
+
 		1,
+
 		"legacy raw spawn/runtime/pool/process construction; route through Hosted::Execution::Spawn/Runtime/Rayon and shrink this removal-only allowance",
 	),
-	(
-		"Element/Vine/Configuration/Source/Server/Notification/Decoration/DecorationTypeLifecycle/State.rs",
-		1,
-		"legacy raw spawn/runtime/pool/process construction; route through Hosted::Execution::Spawn/Runtime/Rayon and shrink this removal-only allowance",
-	),
+
 	(
 		"Element/Vine/Configuration/Source/Server/Notification/Decoration/SetTextEditorDecorations/GetOrInitChannel.rs",
+
 		1,
+
 		"legacy raw spawn/runtime/pool/process construction; route through Hosted::Execution::Spawn/Runtime/Rayon and shrink this removal-only allowance",
 	),
+
 	(
 		"Element/Vine/Configuration/Source/Server/Notification/Misc/OpenExternal.rs",
+
 		1,
+
 		"legacy raw spawn/runtime/pool/process construction; route through Hosted::Execution::Spawn/Runtime/Rayon and shrink this removal-only allowance",
 	),
+
 	(
 		"Element/Vine/Configuration/Source/Server/Notification/Output/OutputChannelCoalesce/Drain.rs",
+
 		1,
+
 		"legacy raw spawn/runtime/pool/process construction; route through Hosted::Execution::Spawn/Runtime/Rayon and shrink this removal-only allowance",
 	),
+
 	(
 		"Element/Vine/Configuration/Source/Server/Notification/Progress/ProgressReport/GetOrInitChannel.rs",
+
 		1,
+
 		"legacy raw spawn/runtime/pool/process construction; route through Hosted::Execution::Spawn/Runtime/Rayon and shrink this removal-only allowance",
 	),
-	(
-		"Element/Vine/Configuration/Source/Server/Notification/Progress/ProgressReport/State.rs",
-		1,
-		"legacy raw spawn/runtime/pool/process construction; route through Hosted::Execution::Spawn/Runtime/Rayon and shrink this removal-only allowance",
-	),
+
 	(
 		"Element/Vine/Configuration/Source/Server/SpawnBindTask.rs",
+
 		1,
+
 		"legacy raw spawn/runtime/pool/process construction; route through Hosted::Execution::Spawn/Runtime/Rayon and shrink this removal-only allowance",
 	),
+
 	(
 		"Element/Vine/Configuration/Source/Server/SpawnBindTaskWithShutdown.rs",
+
 		1,
+
 		"legacy raw spawn/runtime/pool/process construction; route through Hosted::Execution::Spawn/Runtime/Rayon and shrink this removal-only allowance",
 	),
+
 	(
 		"Element/Water/Compile/Source/Compile.rs",
+
 		2,
+
 		"legacy raw spawn/runtime/pool/process construction; route through Hosted::Execution::Spawn/Runtime/Rayon and shrink this removal-only allowance",
 	),
+
 	(
 		"Element/Water/Configuration/Source/CLI/Run.rs",
+
 		1,
+
 		"legacy raw spawn/runtime/pool/process construction; route through Hosted::Execution::Spawn/Runtime/Rayon and shrink this removal-only allowance",
 	),
+
 	(
 		"Element/Water/Flow/Source/Flow/Pass/Harness_Fn.rs",
+
 		3,
+
 		"legacy raw spawn/runtime/pool/process construction; route through Hosted::Execution::Spawn/Runtime/Rayon and shrink this removal-only allowance",
 	),
+
 	(
 		"Element/Water/Harness/Source/Harness/ExtHost/Session/Start.rs",
+
 		1,
+
 		"legacy raw spawn/runtime/pool/process construction; route through Hosted::Execution::Spawn/Runtime/Rayon and shrink this removal-only allowance",
 	),
+
 	(
 		"Element/Water/Harness/Source/Harness/Output/Live/Start_Unix.rs",
-		2,
-		"legacy raw spawn/runtime/pool/process construction; route through Hosted::Execution::Spawn/Runtime/Rayon and shrink this removal-only allowance",
-	),
-	(
-		"Element/Water/Harness/Source/Harness/Stage/Launch/Fn.rs",
+
 		1,
+
 		"legacy raw spawn/runtime/pool/process construction; route through Hosted::Execution::Spawn/Runtime/Rayon and shrink this removal-only allowance",
 	),
-	(
-		"Element/Water/Shock/Source/Shock/Protocol/Request.rs",
-		1,
-		"legacy raw spawn/runtime/pool/process construction; route through Hosted::Execution::Spawn/Runtime/Rayon and shrink this removal-only allowance",
-	),
-	(
-		"Element/Water/Shock/Source/Shock/Protocol/Resolve.rs",
-		2,
-		"legacy raw spawn/runtime/pool/process construction; route through Hosted::Execution::Spawn/Runtime/Rayon and shrink this removal-only allowance",
-	),
-	(
-		"Element/Water/Typecheck/Source/Typecheck/Capturing/ImplSystem.rs",
-		1,
-		"legacy raw spawn/runtime/pool/process construction; route through Hosted::Execution::Spawn/Runtime/Rayon and shrink this removal-only allowance",
-	),
+
 	(
 		"Substrate/Console/Source/Telemetry/Runtime/Transport/Resolve.rs",
+
 		1,
+
 		"legacy raw spawn/runtime/pool/process construction; route through Hosted::Execution::Spawn/Runtime/Rayon and shrink this removal-only allowance",
 	),
+
 	(
 		"Substrate/Console/Source/Telemetry/Runtime/Transport/Spawn.rs",
+
 		1,
+
 		"legacy raw spawn/runtime/pool/process construction; route through Hosted::Execution::Spawn/Runtime/Rayon and shrink this removal-only allowance",
 	),
-	(
-		"Substrate/Eliminate/Source/Stage/Emit/Batch.rs",
-		1,
-		"legacy raw spawn/runtime/pool/process construction; route through Hosted::Execution::Spawn/Runtime/Rayon and shrink this removal-only allowance",
-	),
+
 	(
 		"Substrate/Identity/Source/Configuration/Read/Compiler.rs",
+
 		2,
+
 		"legacy raw spawn/runtime/pool/process construction; route through Hosted::Execution::Spawn/Runtime/Rayon and shrink this removal-only allowance",
 	),
-	(
-		"Substrate/Reactor/Source/Actor/Spawn_In.rs",
-		1,
-		"legacy raw spawn/runtime/pool/process construction; route through Hosted::Execution::Spawn/Runtime/Rayon and shrink this removal-only allowance",
-	),
-	(
-		"Substrate/Reactor/Source/Actor/Spawn_Proactor_In.rs",
-		1,
-		"legacy raw spawn/runtime/pool/process construction; route through Hosted::Execution::Spawn/Runtime/Rayon and shrink this removal-only allowance",
-	),
+
 	(
 		"Substrate/Reactor/Source/Actor/Spawn_Proactor.rs",
+
 		1,
+
 		"legacy raw spawn/runtime/pool/process construction; route through Hosted::Execution::Spawn/Runtime/Rayon and shrink this removal-only allowance",
 	),
+
 	(
 		"Substrate/Reactor/Source/Actor/Spawn.rs",
+
 		1,
+
 		"legacy raw spawn/runtime/pool/process construction; route through Hosted::Execution::Spawn/Runtime/Rayon and shrink this removal-only allowance",
 	),
+
 	(
 		"Substrate/Reactor/Source/Job/Handle.rs",
+
 		2,
+
 		"legacy raw spawn/runtime/pool/process construction; route through Hosted::Execution::Spawn/Runtime/Rayon and shrink this removal-only allowance",
 	),
+
 	(
 		"Substrate/Reactor/Source/Job/Session.rs",
+
 		6,
+
 		"legacy raw spawn/runtime/pool/process construction; route through Hosted::Execution::Spawn/Runtime/Rayon and shrink this removal-only allowance",
 	),
+
 	(
 		"Substrate/Reactor/Source/Job/Start.rs",
+
 		2,
+
 		"legacy raw spawn/runtime/pool/process construction; route through Hosted::Execution::Spawn/Runtime/Rayon and shrink this removal-only allowance",
 	),
-	(
-		"Substrate/Reactor/Source/Operation/Lock.rs",
-		1,
-		"legacy raw spawn/runtime/pool/process construction; route through Hosted::Execution::Spawn/Runtime/Rayon and shrink this removal-only allowance",
-	),
+
 	(
 		"Substrate/Reactor/Source/Operation/Operations/Admit.rs",
+
 		1,
+
 		"legacy raw spawn/runtime/pool/process construction; route through Hosted::Execution::Spawn/Runtime/Rayon and shrink this removal-only allowance",
 	),
-	(
-		"Substrate/Reactor/Source/Supervisor/Join_Next.rs",
-		1,
-		"legacy raw spawn/runtime/pool/process construction; route through Hosted::Execution::Spawn/Runtime/Rayon and shrink this removal-only allowance",
-	),
-	(
-		"Substrate/Reactor/Source/Supervisor/Spawn_Restartable.rs",
-		1,
-		"legacy raw spawn/runtime/pool/process construction; route through Hosted::Execution::Spawn/Runtime/Rayon and shrink this removal-only allowance",
-	),
-	(
-		"Substrate/Reactor/Source/Supervisor/Spawn.rs",
-		1,
-		"legacy raw spawn/runtime/pool/process construction; route through Hosted::Execution::Spawn/Runtime/Rayon and shrink this removal-only allowance",
-	),
+
 ];
 
 /// Report new raw execution construction and ratchet legacy ones.
 pub fn Run(Options:&Options::Struct) -> Report::Report {
+
 	let Root = Options.Root_Path();
 
 	let mut Out = Report::Report::New("execution-spawn");
@@ -1476,6 +1855,7 @@ pub fn Run(Options:&Options::Struct) -> Report::Report {
 
 					Out.Warn(
 						"execution-spawn-parse",
+
 						&format!(
 							"{Relative}: cannot parse Rust source ({Error}); skipped"
 						),
@@ -1509,7 +1889,9 @@ pub fn Run(Options:&Options::Struct) -> Report::Report {
 					} else if Hits.len() < *Max {
 						Shrink_Notes.push(format!(
 							"{Relative}: {} -> {} hit(s); lower or delete its Legacy row",
+
 							Max,
+
 							Hits.len()
 						));
 					}
@@ -1565,9 +1947,12 @@ pub fn Run(Options:&Options::Struct) -> Report::Report {
 	if !Shrink_Notes.is_empty() {
 		Out.Info(
 			"shrink-execution-baseline",
+
 			&format!(
 				"{} baseline row(s) can shrink or be deleted: {}",
+
 				Shrink_Notes.len(),
+
 				Shrink_Notes.join("; ")
 			),
 		);
@@ -1578,6 +1963,7 @@ pub fn Run(Options:&Options::Struct) -> Report::Report {
 
 /// Collect every raw construction hit as `(1-based line, token)`.
 fn Collect(File:&syn::File) -> Vec<(usize, String)> {
+
 	struct Visitor {
 		Hits:Vec<(usize, String)>,
 	}
@@ -1612,6 +1998,7 @@ fn Collect(File:&syn::File) -> Vec<(usize, String)> {
 				if Path_Patterns.iter().any(|Each| *Each == Joined) {
 					self.Hits.push((
 						Function.path.span().start().line,
+
 						format!("call `{Joined}`"),
 					));
 				}
@@ -1625,11 +2012,14 @@ fn Collect(File:&syn::File) -> Vec<(usize, String)> {
 
 			if matches!(
 				Method.as_str(),
+
 				"spawn" | "spawn_blocking" | "block_on"
 			) && Looks_Like_Runtime(&Node.receiver)
+
 			{
 				self.Hits.push((
 					Node.method.span().start().line,
+
 					format!("runtime method `.{Method}`"),
 				));
 			}
@@ -1651,14 +2041,19 @@ fn Collect(File:&syn::File) -> Vec<(usize, String)> {
 
 /// Whether `Name` looks like a runtime or handle binding.
 fn Runtime_Name(Name:&str) -> bool {
+
 	Name.contains("Handle")
+
 		|| Name.contains("Runtime")
+
 		|| Name.contains("RunTime")
+
 		|| matches!(Name, "handle" | "runtime" | "run_time")
 }
 
 /// Whether an expression names a runtime-like receiver.
 fn Looks_Like_Runtime(Expression:&syn::Expr) -> bool {
+
 	match Expression {
 		syn::Expr::Path(Path) => {
 			Path.path
@@ -1683,6 +2078,7 @@ fn Looks_Like_Runtime(Expression:&syn::Expr) -> bool {
 					Path.path.segments.last().is_some_and(|Segment| {
 						matches!(
 							Segment.ident.to_string().as_str(),
+
 							"try_current"
 								| "new_multi_thread"
 								| "new_current_thread"
@@ -1698,6 +2094,7 @@ fn Looks_Like_Runtime(Expression:&syn::Expr) -> bool {
 		syn::Expr::MethodCall(Call) => {
 			matches!(
 				Call.method.to_string().as_str(),
+
 				"unwrap" | "expect" | "handle" | "try_current"
 			) && Looks_Like_Runtime(&Call.receiver)
 		},
@@ -1714,6 +2111,7 @@ fn Looks_Like_Runtime(Expression:&syn::Expr) -> bool {
 
 /// Attributes of one item.
 fn Item_Attrs(Item:&syn::Item) -> &[syn::Attribute] {
+
 	match Item {
 		syn::Item::Const(Each) => &Each.attrs,
 
@@ -1751,6 +2149,7 @@ fn Item_Attrs(Item:&syn::Item) -> &[syn::Attribute] {
 
 /// Attributes of one impl item.
 fn Impl_Item_Attrs(Item:&syn::ImplItem) -> &[syn::Attribute] {
+
 	match Item {
 		syn::ImplItem::Const(Each) => &Each.attrs,
 
@@ -1766,6 +2165,7 @@ fn Impl_Item_Attrs(Item:&syn::ImplItem) -> &[syn::Attribute] {
 
 /// Whether an attribute is `#[cfg(test)]` (or an `all(...)` that requires it).
 fn Is_Cfg_Test(Attr:&syn::Attribute) -> bool {
+
 	let Tokens = Attr.meta.to_token_stream().to_string().replace(' ', "");
 
 	Tokens == "cfg(test)"
@@ -1774,14 +2174,18 @@ fn Is_Cfg_Test(Attr:&syn::Attribute) -> bool {
 
 /// Whether a file name is a test module or test file (excluded by policy).
 fn Ignored_File(Name:&str) -> bool {
+
 	let Stem = Name.rsplit_once('.').map(|(Before, _)| Before).unwrap_or(Name);
 
 	matches!(Stem, "Test" | "Tests" | "tests")
+
 		|| Name.contains(".test.")
+
 		|| Name.contains(".spec.")
 }
 
 use syn::spanned::Spanned as _;
+
 use quote::ToTokens;
 
 use crate::Validate::{

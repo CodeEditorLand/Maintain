@@ -1,6 +1,7 @@
 //! # Test::TypeScript::Support::Echo::ImplKind: A minimal artifact kind that echoes its model into a comment.
 
 impl Artifact::Kind::Trait for super::Struct {
+
 	type Input = String;
 
 	type Plan = String;

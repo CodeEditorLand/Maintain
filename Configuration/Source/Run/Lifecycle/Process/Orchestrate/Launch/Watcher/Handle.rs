@@ -16,6 +16,7 @@
 
 /// One running watcher thread and its stop flag.
 pub struct Struct {
+
 	/// The stop flag the thread polls; `None` once detached.
 	Stop:Option<Arc<AtomicBool>>,
 
@@ -24,6 +25,7 @@ pub struct Struct {
 }
 
 impl Struct {
+
 	/// Wrap a spawned watcher thread and its stop flag.
 	pub fn New(Stop:Arc<AtomicBool>, Thread:JoinHandle<()>) -> Self {
 		Self { Stop:Some(Stop), Thread:Some(Thread) }
@@ -57,6 +59,7 @@ impl Struct {
 }
 
 impl Drop for Struct {
+
 	fn drop(&mut self) { self.Stop(); }
 }
 

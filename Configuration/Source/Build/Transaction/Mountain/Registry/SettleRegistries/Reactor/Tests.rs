@@ -4,17 +4,21 @@ use super::*;
 
 /// A unique scratch directory removed on drop.
 struct Temp {
+
 	Root:PathBuf,
 }
 
 impl Temp {
+
 	/// Create an empty scratch directory for one test.
 	fn New(Name:&str) -> Self {
 		static NEXT:AtomicU64 = AtomicU64::new(0);
 
 		let Root = std::env::temp_dir().join(format!(
 			"land-registry-reactor-test-{}-{}-{Name}",
+
 			std::process::id(),
+
 			NEXT.fetch_add(1, Ordering::Relaxed)
 		));
 
@@ -51,11 +55,13 @@ impl Temp {
 
 		self.Write(
 			"ws/Element/Maintain/Cargo.toml",
+
 			"[package]\nname = \"Maintain\"\n",
 		);
 
 		self.Write(
 			"ws/Substrate/Constructive/Source/Render.rs",
+
 			"pub fn Render() -> &'static str { \"v1\" }\n",
 		);
 
@@ -70,11 +76,13 @@ impl Temp {
 }
 
 impl Drop for Temp {
+
 	fn drop(&mut self) { let _ = std::fs::remove_dir_all(&self.Root); }
 }
 
 /// A complete fixture: cache context, store file and output directories.
 fn Fixture(Temp:&Temp) -> (Context, PathBuf) {
+
 	let Workspace = Temp.Workspace();
 
 	let Generated = Temp.Path("generated");
@@ -99,16 +107,21 @@ fn Fixture(Temp:&Temp) -> (Context, PathBuf) {
 
 			Limits:Limits::default(),
 		},
+
 		Knowledge,
 	)
 }
 
 /// The four output slots used by the synthetic settle stage.
 fn Slots() -> Vec<Slot> {
+
 	vec![
 		(Place::Generated, "A.rs"),
+
 		(Place::Generated, "B.rs"),
+
 		(Place::Expanded, "A.rs"),
+
 		(Place::Expanded, "B.rs"),
 	]
 }
@@ -123,6 +136,7 @@ fn Execute<'a>(
 
 	Tag:&'static str,
 ) -> impl FnOnce(&mut Build) -> Result<usize, String> + 'a {
+
 	move |Directives| {
 		Calls.fetch_add(1, Ordering::SeqCst);
 
@@ -136,12 +150,14 @@ fn Execute<'a>(
 
 		std::fs::write(
 			Generated.join("A.rs"),
+
 			format!("// template A {Tag}\n"),
 		)
 		.map_err(|Each| Each.to_string())?;
 
 		std::fs::write(
 			Generated.join("B.rs"),
+
 			format!("// template B {Tag}\n"),
 		)
 		.map_err(|Each| Each.to_string())?;
@@ -166,6 +182,7 @@ fn Once(
 
 	Execute:impl FnOnce(&mut Build) -> Result<usize, String>,
 ) -> (Result<usize, String>, Build) {
+
 	let mut Directives = Build::New();
 
 	let Answer =
@@ -179,24 +196,29 @@ fn Digest(Ch:char) -> String { Ch.to_string().repeat(64) }
 
 #[test]
 fn Digest_Known_Vector_And_Stability() {
+
 	assert_eq!(
 		Hosted::Digest::Bytes::Fn(b"abc"),
+
 		"ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad"
 	);
 
 	assert_eq!(
 		Hosted::Digest::Bytes::Fn(b"abc"),
+
 		Hosted::Digest::Bytes::Fn(b"abc")
 	);
 
 	assert_ne!(
 		Hosted::Digest::Bytes::Fn(b"abc"),
+
 		Hosted::Digest::Bytes::Fn(b"abd")
 	);
 }
 
 #[test]
 fn Store_Fingerprint_Tracks_Size_Head_And_Tail() {
+
 	let Temp = Temp::New("store");
 
 	let At = Temp.Write("store.redb", "redb-header-0001");
@@ -241,6 +263,7 @@ fn Store_Fingerprint_Tracks_Size_Head_And_Tail() {
 
 #[test]
 fn Source_Fingerprint_Tracks_Generator_Sources_Only() {
+
 	let Temp = Temp::New("source");
 
 	let Workspace = Temp.Workspace();
@@ -255,12 +278,15 @@ fn Source_Fingerprint_Tracks_Generator_Sources_Only() {
 
 	assert_eq!(
 		First,
+
 		Source_Fingerprint(&Workspace),
+
 		"Test trees are not generator inputs"
 	);
 
 	Temp.Write(
 		"ws/Substrate/Constructive/Source/Render.rs",
+
 		"pub fn Render() -> &'static str { \"v2\" }\n",
 	);
 
@@ -275,12 +301,14 @@ fn Source_Fingerprint_Tracks_Generator_Sources_Only() {
 
 #[test]
 fn Key_Tracks_Stage_Store_Sources_And_Layout() {
+
 	let Temp = Temp::New("key");
 
 	let (Context, Knowledge) = Fixture(&Temp);
 
 	let Slots = vec![
 		(Place::Generated, "A.rs".to_string()),
+
 		(Place::Expanded, "A.rs".to_string()),
 	];
 
@@ -291,24 +319,31 @@ fn Key_Tracks_Stage_Store_Sources_And_Layout() {
 
 	assert_eq!(
 		First,
+
 		Key_Of("settle", &Knowledge, &Context.Workspace, &Slots)
 			.expect("again")
 	);
 
 	assert_ne!(
 		First,
+
 		Key_Of("route-registration", &Knowledge, &Context.Workspace, &Slots)
 			.expect("stage")
 	);
 
 	assert_ne!(
 		First,
+
 		Key_Of(
 			"settle",
+
 			&Knowledge,
+
 			&Context.Workspace,
+
 			&vec![
 				(Place::Generated, "B.rs".to_string()),
+
 				(Place::Expanded, "A.rs".to_string()),
 			]
 		)
@@ -317,12 +352,17 @@ fn Key_Tracks_Stage_Store_Sources_And_Layout() {
 
 	assert_ne!(
 		First,
+
 		Key_Of(
 			"settle",
+
 			&Knowledge,
+
 			&Context.Workspace,
+
 			&vec![
 				(Place::Expanded, "A.rs".to_string()),
+
 				(Place::Generated, "A.rs".to_string()),
 			]
 		)
@@ -333,6 +373,7 @@ fn Key_Tracks_Stage_Store_Sources_And_Layout() {
 
 	assert_ne!(
 		First,
+
 		Key_Of("settle", &Knowledge, &Context.Workspace, &Slots)
 			.expect("store")
 	);
@@ -345,6 +386,7 @@ fn Key_Tracks_Stage_Store_Sources_And_Layout() {
 
 #[test]
 fn Record_Round_Trips_And_Rejects_Malformed_Rows() {
+
 	let Record = Record {
 		Key:Digest('a'),
 
@@ -352,6 +394,7 @@ fn Record_Round_Trips_And_Rejects_Malformed_Rows() {
 
 		Rerun:vec![
 			"../../Target/Knowledge.redb".to_string(),
+
 			"odd\\path\twith\nnewline".to_string(),
 		],
 
@@ -367,6 +410,7 @@ fn Record_Round_Trips_And_Rejects_Malformed_Rows() {
 
 				Digest:Digest('b'),
 			},
+
 			Output {
 				Place:Place::Expanded,
 
@@ -389,28 +433,41 @@ fn Record_Round_Trips_And_Rejects_Malformed_Rows() {
 
 	let Mutations = [
 		"garbage\n".to_string(),
+
 		"out\tG\t../Escape.rs\t1\t".to_string() + &Digest('a') + "\n",
+
 		"out\tG\tsub/A.rs\t1\t".to_string() + &Digest('a') + "\n",
+
 		"out\tX\tA.rs\t1\t".to_string() + &Digest('a') + "\n",
+
 		"out\tG\tA.rs\tx\t".to_string() + &Digest('a') + "\n",
+
 		"out\tG\tA.rs\t1\t".to_string() + &"z".repeat(64) + "\n",
+
 		"out\tG\tA.rs\t1\t".to_string() + &Digest('a') + "\textra\n",
+
 		"rerun\tbad\\qescape\n".to_string(),
+
 		"key\t".to_string() + &Digest('a') + "\n",
+
 		"result\tnot-a-number\n".to_string(),
 	];
 
 	for Mutation in Mutations {
 		assert_eq!(
 			Parse_Record(&format!("{Good}{Mutation}")),
+
 			None,
+
 			"mutation must reject: {Mutation:?}"
 		);
 	}
 
 	assert_eq!(
 		Parse_Record(&format!("{Good}out\tG\tA.rs\t1\t{}\n", Digest('d'))),
+
 		None,
+
 		"duplicate output name"
 	);
 
@@ -418,7 +475,9 @@ fn Record_Round_Trips_And_Rejects_Malformed_Rows() {
 
 	assert_eq!(
 		Parse_Record(&format!("key\t{}\nresult\t1\n", Digest('a'))),
+
 		None,
+
 		"no outputs"
 	);
 
@@ -427,12 +486,18 @@ fn Record_Round_Trips_And_Rejects_Malformed_Rows() {
 
 #[test]
 fn Escape_Unescape_And_Names() {
+
 	for Value in [
 		"plain",
+
 		"tab\there",
+
 		"line\nbreak",
+
 		"carriage\rreturn",
+
 		"back\\slash",
+
 		"mix\t\n\r\\",
 	] {
 		assert_eq!(
@@ -440,6 +505,7 @@ fn Escape_Unescape_And_Names() {
 				Value
 			))
 			.as_deref(),
+
 			Some(Value)
 		);
 	}
@@ -454,15 +520,25 @@ fn Escape_Unescape_And_Names() {
 
 	for Bad in [
 		"",
+
 		".",
+
 		"..",
+
 		"../A.rs",
+
 		"sub/A.rs",
+
 		"sub\\A.rs",
+
 		"C:A.rs",
+
 		"a\tb",
+
 		"a\nb",
+
 		"a\rb",
+
 		"a\0b",
 	] {
 		assert!(!Valid_Name(Bad), "{Bad:?}");
@@ -479,6 +555,7 @@ fn Escape_Unescape_And_Names() {
 
 #[test]
 fn Hit_Skips_Execute_And_Replays_Directives() {
+
 	let Temp = Temp::New("hit");
 
 	let (Context, Knowledge) = Fixture(&Temp);
@@ -489,8 +566,11 @@ fn Hit_Skips_Execute_And_Replays_Directives() {
 
 	let (First, First_Directives) = Once(
 		&Context,
+
 		&Knowledge,
+
 		&Slots,
+
 		Execute(&Calls, &Context.Generated, &Context.Expanded, "v1"),
 	);
 
@@ -514,12 +594,18 @@ fn Hit_Skips_Execute_And_Replays_Directives() {
 
 	let (Second, Second_Directives) = Once(
 		&Context,
+
 		&Knowledge,
+
 		&Slots,
+
 		Execute(
 			&Calls,
+
 			&Context.Generated,
+
 			&Context.Expanded,
+
 			"SHOULD-NOT-RUN",
 		),
 	);
@@ -532,11 +618,13 @@ fn Hit_Skips_Execute_And_Replays_Directives() {
 
 	assert_eq!(
 		std::fs::read_to_string(Context.Generated.join("A.rs")).expect("A"),
+
 		"// template A v1\n"
 	);
 
 	assert_eq!(
 		std::fs::read_to_string(Context.Expanded.join("B.rs")).expect("B"),
+
 		"// expanded B v1\n"
 	);
 
@@ -548,17 +636,26 @@ fn Hit_Skips_Execute_And_Replays_Directives() {
 	assert_eq!(
 		Run_With(
 			&Context,
+
 			"settle",
+
 			&Knowledge,
+
 			&Slots,
+
 			&mut Preexisting,
+
 			Execute(
 				&Calls,
+
 				&Context.Generated,
+
 				&Context.Expanded,
+
 				"SHOULD-NOT-RUN",
 			),
 		),
+
 		Ok(2)
 	);
 
@@ -566,6 +663,7 @@ fn Hit_Skips_Execute_And_Replays_Directives() {
 
 	assert_eq!(
 		Preexisting.Rerun,
+
 		vec!["../../Target/Knowledge.redb".to_string()]
 	);
 
@@ -574,6 +672,7 @@ fn Hit_Skips_Execute_And_Replays_Directives() {
 
 #[test]
 fn Hit_Repairs_Missing_And_Tampered_Outputs_And_New_Out_Dir() {
+
 	let Temp = Temp::New("repair");
 
 	let (Context, Knowledge) = Fixture(&Temp);
@@ -584,8 +683,11 @@ fn Hit_Repairs_Missing_And_Tampered_Outputs_And_New_Out_Dir() {
 
 	let (First, _) = Once(
 		&Context,
+
 		&Knowledge,
+
 		&Slots,
+
 		Execute(&Calls, &Context.Generated, &Context.Expanded, "v1"),
 	);
 
@@ -598,12 +700,18 @@ fn Hit_Repairs_Missing_And_Tampered_Outputs_And_New_Out_Dir() {
 
 	let (Second, _) = Once(
 		&Context,
+
 		&Knowledge,
+
 		&Slots,
+
 		Execute(
 			&Calls,
+
 			&Context.Generated,
+
 			&Context.Expanded,
+
 			"SHOULD-NOT-RUN",
 		),
 	);
@@ -614,11 +722,13 @@ fn Hit_Repairs_Missing_And_Tampered_Outputs_And_New_Out_Dir() {
 
 	assert_eq!(
 		std::fs::read_to_string(Context.Generated.join("B.rs")).expect("B"),
+
 		"// template B v1\n"
 	);
 
 	assert_eq!(
 		std::fs::read_to_string(Context.Expanded.join("A.rs")).expect("A"),
+
 		"// expanded A v1\n"
 	);
 
@@ -640,12 +750,18 @@ fn Hit_Repairs_Missing_And_Tampered_Outputs_And_New_Out_Dir() {
 
 	let (Third, _) = Once(
 		&New_Context,
+
 		&Knowledge,
+
 		&Slots,
+
 		Execute(
 			&Calls,
+
 			&New_Context.Generated,
+
 			&New_Context.Expanded,
+
 			"SHOULD-NOT-RUN",
 		),
 	);
@@ -656,17 +772,20 @@ fn Hit_Repairs_Missing_And_Tampered_Outputs_And_New_Out_Dir() {
 
 	assert_eq!(
 		std::fs::read_to_string(New_Out.join("A.rs")).expect("new A"),
+
 		"// expanded A v1\n"
 	);
 
 	assert_eq!(
 		std::fs::read_to_string(New_Out.join("B.rs")).expect("new B"),
+
 		"// expanded B v1\n"
 	);
 }
 
 #[test]
 fn Corrupt_Record_Or_Missing_Blob_Falls_Back_To_Execute() {
+
 	let Temp = Temp::New("fallback");
 
 	let (Context, Knowledge) = Fixture(&Temp);
@@ -677,8 +796,11 @@ fn Corrupt_Record_Or_Missing_Blob_Falls_Back_To_Execute() {
 
 	let (First, _) = Once(
 		&Context,
+
 		&Knowledge,
+
 		&Slots,
+
 		Execute(&Calls, &Context.Generated, &Context.Expanded, "v1"),
 	);
 
@@ -695,8 +817,11 @@ fn Corrupt_Record_Or_Missing_Blob_Falls_Back_To_Execute() {
 
 	let (Second, _) = Once(
 		&Context,
+
 		&Knowledge,
+
 		&Slots,
+
 		Execute(&Calls, &Context.Generated, &Context.Expanded, "v2"),
 	);
 
@@ -706,6 +831,7 @@ fn Corrupt_Record_Or_Missing_Blob_Falls_Back_To_Execute() {
 
 	assert_eq!(
 		std::fs::read_to_string(Context.Generated.join("A.rs")).expect("A"),
+
 		"// template A v2\n"
 	);
 
@@ -732,8 +858,11 @@ fn Corrupt_Record_Or_Missing_Blob_Falls_Back_To_Execute() {
 
 	let (Third, _) = Once(
 		&Context,
+
 		&Knowledge,
+
 		&Slots,
+
 		Execute(&Calls, &Context.Generated, &Context.Expanded, "v3"),
 	);
 
@@ -743,12 +872,14 @@ fn Corrupt_Record_Or_Missing_Blob_Falls_Back_To_Execute() {
 
 	assert_eq!(
 		std::fs::read_to_string(Context.Generated.join("B.rs")).expect("B"),
+
 		"// template B v3\n"
 	);
 }
 
 #[test]
 fn Store_And_Source_Changes_Miss_And_Errors_Do_Not_Record() {
+
 	let Temp = Temp::New("invalidate");
 
 	let (Context, Knowledge) = Fixture(&Temp);
@@ -759,8 +890,11 @@ fn Store_And_Source_Changes_Miss_And_Errors_Do_Not_Record() {
 
 	let (First, _) = Once(
 		&Context,
+
 		&Knowledge,
+
 		&Slots,
+
 		Execute(&Calls, &Context.Generated, &Context.Expanded, "v1"),
 	);
 
@@ -770,8 +904,11 @@ fn Store_And_Source_Changes_Miss_And_Errors_Do_Not_Record() {
 
 	let (Second, _) = Once(
 		&Context,
+
 		&Knowledge,
+
 		&Slots,
+
 		Execute(&Calls, &Context.Generated, &Context.Expanded, "v2"),
 	);
 
@@ -781,13 +918,17 @@ fn Store_And_Source_Changes_Miss_And_Errors_Do_Not_Record() {
 
 	Temp.Write(
 		"ws/Substrate/Constructive/Source/Render.rs",
+
 		"pub fn Render() -> &'static str { \"v2\" }\n",
 	);
 
 	let (Third, _) = Once(
 		&Context,
+
 		&Knowledge,
+
 		&Slots,
+
 		Execute(&Calls, &Context.Generated, &Context.Expanded, "v3"),
 	);
 
@@ -809,13 +950,16 @@ fn Store_And_Source_Changes_Miss_And_Errors_Do_Not_Record() {
 	assert_eq!(
 		std::fs::read_to_string(Record_Path(&Context, "settle"))
 			.expect("record"),
+
 		Before,
+
 		"a failed stage must not rewrite the record"
 	);
 }
 
 #[test]
 fn Uncacheable_Directives_And_Missing_Outputs_Do_Not_Record() {
+
 	let Temp = Temp::New("nocache");
 
 	let (Context, Knowledge) = Fixture(&Temp);
@@ -858,6 +1002,7 @@ fn Uncacheable_Directives_And_Missing_Outputs_Do_Not_Record() {
 
 #[test]
 fn Unwritable_Cache_Still_Runs_And_Succeeds() {
+
 	let Temp = Temp::New("unwritable");
 
 	let (mut Context, Knowledge) = Fixture(&Temp);
@@ -873,8 +1018,11 @@ fn Unwritable_Cache_Still_Runs_And_Succeeds() {
 
 	let (Answer, Directives) = Once(
 		&Context,
+
 		&Knowledge,
+
 		&Slots,
+
 		Execute(&Calls, &Context.Generated, &Context.Expanded, "v1"),
 	);
 
@@ -886,13 +1034,17 @@ fn Unwritable_Cache_Still_Runs_And_Succeeds() {
 
 	assert_eq!(
 		std::fs::read_to_string(Context.Generated.join("A.rs")).expect("A"),
+
 		"// template A v1\n"
 	);
 
 	let (Again, _) = Once(
 		&Context,
+
 		&Knowledge,
+
 		&Slots,
+
 		Execute(&Calls, &Context.Generated, &Context.Expanded, "v2"),
 	);
 
@@ -903,6 +1055,7 @@ fn Unwritable_Cache_Still_Runs_And_Succeeds() {
 
 #[test]
 fn Layout_Mismatch_In_Record_Falls_Back() {
+
 	let Temp = Temp::New("layout");
 
 	let (Context, Knowledge) = Fixture(&Temp);
@@ -913,8 +1066,11 @@ fn Layout_Mismatch_In_Record_Falls_Back() {
 
 	let (First, _) = Once(
 		&Context,
+
 		&Knowledge,
+
 		&Slots,
+
 		Execute(&Calls, &Context.Generated, &Context.Expanded, "v1"),
 	);
 
@@ -925,14 +1081,19 @@ fn Layout_Mismatch_In_Record_Falls_Back() {
 
 	Write_Record(
 		&Context,
+
 		"settle",
+
 		&Record { Outputs:Record.Outputs[..3].to_vec(), ..Record },
 	);
 
 	let (Second, _) = Once(
 		&Context,
+
 		&Knowledge,
+
 		&Slots,
+
 		Execute(&Calls, &Context.Generated, &Context.Expanded, "v2"),
 	);
 

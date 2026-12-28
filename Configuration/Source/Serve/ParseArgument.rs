@@ -21,17 +21,20 @@
 /// The host and port selected from the launcher arguments.
 #[derive(Clone, Debug, Eq, PartialEq)]
 pub struct Options {
+
 	pub Host:String,
 
 	pub Port:u16,
 }
 
 impl Default for Options {
+
 	fn default() -> Self { Self { Host:String::from("127.0.0.1"), Port:3000 } }
 }
 
 /// Read `--host` and `--port` from the arguments, ignoring other flags.
 pub fn Fn(Arguments:&[String]) -> Options {
+
 	let mut Options = Options::default();
 
 	let mut Index = 0;
@@ -56,6 +59,7 @@ pub fn Fn(Arguments:&[String]) -> Options {
 		if Argument == "--port" || Argument == "-p" {
 			if let Some(Next) =
 				Arguments.get(Index + 1).and_then(|Each| Parse_Port(Each))
+
 			{
 				Options.Port = Next;
 
@@ -92,6 +96,7 @@ pub fn Fn(Arguments:&[String]) -> Options {
 }
 
 fn Parse_Port(Text:&str) -> Option<u16> {
+
 	let Text = Text.trim();
 
 	if Text.is_empty() || !Text.bytes().all(|Each| Each.is_ascii_digit()) {

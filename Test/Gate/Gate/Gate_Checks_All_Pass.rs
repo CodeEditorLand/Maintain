@@ -3,6 +3,7 @@
 /// Assert the gate reports a non-empty outcome list and every outcome passed.
 #[test]
 fn Fn() {
+
 	let Outcomes = Gate::Fn();
 
 	assert!(!Outcomes.is_empty());
@@ -16,6 +17,7 @@ fn Fn() {
 	{
 		assert!(
 			Outcomes.iter().any(|Each| Each.Name == Name),
+
 			"gate {Name} is not wired into Gate::Fn"
 		);
 	}

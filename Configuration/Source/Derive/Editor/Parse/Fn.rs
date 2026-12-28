@@ -21,6 +21,7 @@ pub fn Fn<Out, Visitor:Visit<Out>>(
 
 	Visitor:Visitor,
 ) -> Result<Out, Vec<String>> {
+
 	let Allocator = Allocator::default();
 
 	let Return:ParserReturn =

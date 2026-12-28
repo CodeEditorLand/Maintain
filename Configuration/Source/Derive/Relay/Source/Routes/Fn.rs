@@ -17,6 +17,7 @@
 ///
 /// Returns `Err` when `Text` does not parse or no `Const` static exists.
 pub fn Fn(Text:&str, Path:&str) -> Result<BBTreeSet<String>, Vec<String>> {
+
 	let File = syn::parse_file(Text)
 		.map_err(|Cause| vec![format!("{Path}: {Cause}")])?;
 
@@ -40,6 +41,7 @@ pub fn Fn(Text:&str, Path:&str) -> Result<BBTreeSet<String>, Vec<String>> {
 }
 
 use bbtree::unsync::BBTreeSet;
+
 use syn::visit::{self, Visit};
 
 use crate::Derive::Relay::Source::Routes::Literals::Struct as Literals;

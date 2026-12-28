@@ -23,13 +23,16 @@
 /// Returns `Enum::Manifest` when a capability default is not one of its
 /// values.
 pub fn Fn(Element:&str) -> Type<String> {
+
 	let Capabilities = super::Table::Capabilities::All();
 
 	for Each in &Capabilities {
 		M!(Guard(
 			Each.Values.contains(&Each.Default),
+
 			Enum::Manifest(format!(
 				"tier {} default `{}` is not one of its values",
+
 				Each.Name, Each.Default
 			))
 		));

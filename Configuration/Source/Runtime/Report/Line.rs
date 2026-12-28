@@ -2,6 +2,7 @@
 
 /// Print one record.
 pub fn Fn(Record:Word, Field:&[&str]) {
+
 	super::Capture::Fn(Record, Field);
 
 	println!("{}", Text(Record, Field));

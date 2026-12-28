@@ -16,12 +16,15 @@
 
 /// Print the hot-reload status line of one run.
 pub fn Fn(Enabled:bool, Port:u16) {
+
 	match Enabled {
 		true => {
 			Report::Detail(
 				Word::Note,
+
 				&[&format!(
 					"Hot-reload enabled on port {}",
+
 					Port.to_string().cyan()
 				)],
 			);
@@ -34,6 +37,7 @@ pub fn Fn(Enabled:bool, Port:u16) {
 }
 
 use colored::Colorize;
+
 use Evidential::Record::Word::Enum::Enum as Word;
 
 use crate::Runtime::Report;

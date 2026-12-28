@@ -36,6 +36,7 @@
 
 /// Read-only fact freshness validator.
 pub fn Run(Options:&Options::Struct) -> Report::Report {
+
 	let Root = Options.Root_Path();
 
 	let Report = crate::Facts::Check::Fn(&Root, true);
@@ -59,9 +60,12 @@ pub fn Run(Options:&Options::Struct) -> Report::Report {
 
 		Out.Error(
 			"regenerate",
+
 			&format!(
 				"facts are stale ({} problem(s)); regenerate: {}",
+
 				Report.Problems.len(),
+
 				crate::Facts::Regen_Instruction()
 			),
 		);
@@ -76,6 +80,7 @@ pub fn Run(Options:&Options::Struct) -> Report::Report {
 
 /// `Commands.rs` must equal a fresh emit from the current command store rows.
 fn Commands_Table(Root:&std::path::Path, Out:&mut Report::Report) {
+
 	const Relative:&str =
 		"Element/Mountain/Configuration/Generated/Rest/Commands.rs";
 
@@ -103,7 +108,9 @@ fn Commands_Table(Root:&std::path::Path, Out:&mut Report::Report) {
 
 	let Expected = match Eliminate::Stage::Emit::Form::Fn(
 		&At,
+
 		&Rendered,
+
 		crate::Build::Transaction::Mountain::Fact::Commands::Producer,
 	) {
 		Ok(Text) => Text,
@@ -111,6 +118,7 @@ fn Commands_Table(Root:&std::path::Path, Out:&mut Report::Report) {
 		Err(Why) => {
 			Out.Error(
 				"commands-table",
+
 				&format!("cannot form the fresh commands table: {Why:?}"),
 			);
 
@@ -122,6 +130,7 @@ fn Commands_Table(Root:&std::path::Path, Out:&mut Report::Report) {
 		Ok(Actual) if Actual == Expected => {
 			Out.Pass(
 				"commands-table",
+
 				"Commands.rs equals a fresh emit from the command table in Knowledge.redb",
 			)
 		},
@@ -129,6 +138,7 @@ fn Commands_Table(Root:&std::path::Path, Out:&mut Report::Report) {
 		Ok(_) => {
 			Out.Error(
 				"commands-table",
+
 				&format!(
 					"{Relative} differs from the current command facts (missing \
 				 and stale command ids); regenerate: Maintain Facts; Maintain \
@@ -147,6 +157,7 @@ fn Commands_Table(Root:&std::path::Path, Out:&mut Report::Report) {
 /// derivation from the current contribution, command, menu, keybinding and
 /// route rows in `Target/Knowledge.redb`.
 fn Check_Contribution_Registry(Root:&std::path::Path, Out:&mut Report::Report) {
+
 	const Rust_Relative:&str =
 		Rest::Fact::Upstream::Contribution::Projection::Rust_Artifact_Path;
 
@@ -166,6 +177,7 @@ fn Check_Contribution_Registry(Root:&std::path::Path, Out:&mut Report::Report) {
 		Err(Why) => {
 			Out.Error(
 				"contribution-registry",
+
 				&format!(
 					"cannot read the contribution fact from Knowledge.redb: \
 					 {Why}"
@@ -203,14 +215,19 @@ fn Check_Contribution_Registry(Root:&std::path::Path, Out:&mut Report::Report) {
 
 	match Rest::Fact::Upstream::Contribution::Projection::Check(
 		&Root.join("Element/Rest/Generated/Fact"),
+
 		&Store,
+
 		&Contributions,
+
 		&Rust_Committed,
+
 		&TypeScript_Committed,
 	) {
 		Ok(()) => {
 			Out.Pass(
 				"contribution-registry",
+
 				"ContributionRegistry.rs and ContributionRegistry.ts equal a \
 				 fresh derivation from the current contribution, command, \
 				 menu, keybinding and route rows",
@@ -224,12 +241,14 @@ fn Check_Contribution_Registry(Root:&std::path::Path, Out:&mut Report::Report) {
 #[cfg(test)]
 mod Tests {
 	use crate::Validate::Report;
+
 	use super::Check_Contribution_Registry;
 
 	#[test]
 	fn Contribution_Registry_Accepts_Fresh_Artifacts_And_Refuses_Stale() {
 		let Root = std::env::temp_dir().join(format!(
 			"land-validate-facts-contribution-{}",
+
 			std::process::id()
 		));
 
@@ -240,16 +259,16 @@ mod Tests {
 		let Store = Root.join(Common::Profile::Layout::Build::StoreFile::Const);
 
 		let Contributions = serde_json::json!({
-			"Schema": "Land.VSCodeContributions/1",
+			"APIProposals": [],
+			"ConfigurationKeys": [],
+			"ContextKeys": [],
+			"Extensions": [{ "ID": "publisher.sample" }],
 			"Scanned": 1,
+			"Schema": "Land.VSCodeContributions/1",
 			"Skipped": 0,
 			"SkippedDirectories": [],
-			"Extensions": [{ "ID": "publisher.sample" }],
-			"ConfigurationKeys": [],
-			"Views": [],
 			"ViewContainers": [],
-			"ContextKeys": [],
-			"APIProposals": [],
+			"Views": [],
 			"WorkbenchModules": []
 		});
 
@@ -258,6 +277,7 @@ mod Tests {
 
 		Store::Contract::Command::Write(
 			&Store,
+
 			&[Store::Contract::Command::Type {
 				ID:String::from("publisher.sample.run"),
 				Module:String::from("vs/sample/run.ts"),
@@ -271,6 +291,7 @@ mod Tests {
 
 		Store::Inventory::Menu::Write(
 			&Store,
+
 			&[Store::Inventory::Menu::Type {
 				Command:String::from("publisher.sample.run"),
 				Group:String::from("1_run"),
@@ -283,6 +304,7 @@ mod Tests {
 
 		Store::Inventory::Keybinding::Write(
 			&Store,
+
 			&[Store::Inventory::Keybinding::Type {
 				Command:String::from("publisher.sample.run"),
 				Key:String::from("ctrl+shift+r"),
@@ -296,9 +318,13 @@ mod Tests {
 
 		Rest::Fact::Upstream::Contribution::Projection::Write(
 			&Root.join("Element/Rest/Configuration/Generated"),
+
 			&Root.join("Element/Sky/Source/Generated"),
+
 			&Root.join("Element/Rest/Generated/Fact"),
+
 			&Store,
+
 			&Contributions,
 		)
 		.expect("write fresh contribution registry");
@@ -313,6 +339,7 @@ mod Tests {
 			Root.join(
 				Rest::Fact::Upstream::Contribution::Projection::Rust_Artifact_Path,
 			),
+
 			"stale",
 		)
 		.expect("write stale artifact");

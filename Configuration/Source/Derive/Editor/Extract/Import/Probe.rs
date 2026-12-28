@@ -11,6 +11,7 @@
 
 /// The declaration probe.
 pub(crate) struct Struct<'a> {
+
 	/// The class name to look for.
 	pub(crate) Type:&'a str,
 }

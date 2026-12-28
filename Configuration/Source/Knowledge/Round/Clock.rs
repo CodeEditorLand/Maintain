@@ -6,10 +6,14 @@ pub(in crate::Knowledge::Cycle::Round) fn Fn(
 
 	Clock:&Record::Clock::Type,
 ) -> Result<(), String> {
+
 	let Database = M!(Take_Ok_Or(
 		Database::Type::Open(Store),
+
 		Each,
+
 		_,
+
 		M!(Database::Type::Fn(Store) |> Text)?
 	));
 

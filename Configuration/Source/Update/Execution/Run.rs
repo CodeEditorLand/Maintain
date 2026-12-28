@@ -42,6 +42,7 @@ pub fn Fn(
 
 	Install:bool,
 ) -> Type<()> {
+
 	match Operation {
 		Verb::Enum::Tools => Tool::Fn(LandRoot, Install, DryRun),
 
@@ -54,8 +55,11 @@ pub fn Fn(
 		Verb::Enum::Plan => {
 			crate::Update::Execution::Run::Plan::Print::Fn(
 				LandRoot,
+
 				Resolved,
+
 				Ecosystem,
+
 				Intent::Enum::Update,
 			)
 		},
@@ -63,9 +67,13 @@ pub fn Fn(
 		Verb::Enum::Apply => {
 			crate::Update::Execution::Run::Plan::Carry::Fn(
 				LandRoot,
+
 				Resolved,
+
 				Ecosystem,
+
 				Intent::Enum::Update,
+
 				DryRun,
 			)
 		},
@@ -73,9 +81,13 @@ pub fn Fn(
 		Verb::Enum::Install => {
 			crate::Update::Execution::Run::Plan::Carry::Fn(
 				LandRoot,
+
 				Resolved,
+
 				Ecosystem,
+
 				Intent::Enum::Install,
+
 				DryRun,
 			)
 		},
@@ -83,9 +95,13 @@ pub fn Fn(
 		Verb::Enum::Pin => {
 			crate::Update::Execution::Run::Plan::Carry::Fn(
 				LandRoot,
+
 				Resolved,
+
 				Ecosystem,
+
 				Intent::Enum::Pin,
+
 				DryRun,
 			)
 		},

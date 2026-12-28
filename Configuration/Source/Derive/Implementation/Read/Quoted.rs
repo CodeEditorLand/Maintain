@@ -11,6 +11,7 @@
 
 /// Read every double-quoted string between `Start` and `End`.
 pub(crate) fn Fn(Text:&str, Start:&str, End:&str) -> Vec<String> {
+
 	let Some(Begin) = Text.find(Start) else {
 		return Vec::new();
 	};

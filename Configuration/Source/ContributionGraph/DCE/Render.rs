@@ -24,19 +24,27 @@ use super::Plan::{Candidate, Plan, Row as PlanRow};
 
 /// Render one plan row as a Rust `Row { ... }` literal.
 fn Row_Literal(Row:&PlanRow) -> String {
+
 	format!(
 		"\tRow {{ Module: {:?}, Compiled: {:?}, Kind: {:?}, Confidence: {:?}, Disposition: {:?}, Reason: {:?} }},\n",
+
 		Row.Module,
+
 		Row.Compiled,
+
 		Row.Kind,
+
 		Row.Confidence,
+
 		Row.Disposition,
+
 		Row.Reason
 	)
 }
 
 /// Render the deterministic Rust liveness table.
 pub fn Rust(Plan:&Plan) -> String {
+
 	let mut Rows = String::new();
 
 	for Row in &Plan.Rows {
@@ -67,6 +75,7 @@ pub fn Rust(Plan:&Plan) -> String {
 
 	Out.push_str(&Hosted::Provenance::Line::Versioned::Fn(
 		"Maintain ContributionGraph",
+
 		"contribution-graph/1",
 	));
 
@@ -74,14 +83,22 @@ pub fn Rust(Plan:&Plan) -> String {
 
 	Out.push_str(&crate::Render::Template::Fill(
 		include_str!("Render/Rust.template"),
+
 		&[
 			("SCHEMA", Schema.as_str()),
+
 			("POLICY", Policy.as_str()),
+
 			("GRAPH_DIGEST", GraphDigest.as_str()),
+
 			("PLAN_DIGEST", PlanDigest.as_str()),
+
 			("CANDIDATES", Candidates.as_str()),
+
 			("KEPT", Kept.as_str()),
+
 			("ROWS", Rows.as_str()),
+
 			("ELIGIBLE", Eligible.as_str()),
 		],
 	));

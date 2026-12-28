@@ -13,6 +13,7 @@
 /// One imported module carried into the tracked lowering.
 #[derive(Serialize, Deserialize, Clone, Debug, PartialEq, Eq)]
 pub(in crate::Query::Demand) struct Struct {
+
 	/// The repository-relative locator of the imported module.
 	pub Path:String,
 

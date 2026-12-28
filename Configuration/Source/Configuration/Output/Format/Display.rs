@@ -10,6 +10,7 @@
 //!   shared contract.
 
 impl std::fmt::Display for crate::Configuration::Output::Format::Enum {
+
 	fn fmt(&self, Formatter:&mut std::fmt::Formatter<'_>) -> std::fmt::Result {
 		match self {
 			crate::Configuration::Output::Format::Enum::Table => {

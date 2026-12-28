@@ -59,6 +59,7 @@ pub(crate) type Generation = Arc<AtomicU64>;
 
 /// One attached watcher: the shared change generation and its stop handle.
 pub(crate) struct Attachment {
+
 	/// The generation incremented for every detected batch.
 	pub(crate) Generation:Generation,
 
@@ -76,10 +77,12 @@ pub(crate) fn Fn(
 
 	Callback:impl Fn() + Send + 'static,
 ) -> Type<()> {
+
 	match WatchDirs.is_empty() {
 		true => {
 			Report::Detail(
 				Word::Note,
+
 				&["Hot-reload watcher: no configuration paths to watch"],
 			);
 
@@ -91,9 +94,12 @@ pub(crate) fn Fn(
 
 	Report::Detail(
 		Word::Note,
+
 		&[&format!(
 			"Hot-reload watcher watching {} path(s): {}",
+
 			WatchDirs.len(),
+
 			WatchDirs.join(", ")
 		)],
 	);
@@ -115,6 +121,7 @@ pub(crate) fn Start(
 
 	Every:std::time::Duration,
 ) -> Type<Handle::Struct> {
+
 	let Paths:Vec<String> = WatchDirs.to_vec();
 
 	let Stop = Arc::new(AtomicBool::new(false));
@@ -123,6 +130,7 @@ pub(crate) fn Start(
 
 	Ok(Handle::Struct::New(
 		Stop,
+
 		std::thread::Builder::new()
 			.name(String::from("maintain-hot-reload-watcher"))
 			.spawn(move || Loop(&Paths, Callback, Every, &Signal))
@@ -147,6 +155,7 @@ pub(crate) fn Start(
 ///
 /// Returns `Enum::ProcessStart` when the watcher thread cannot be spawned.
 pub(crate) fn Attach(Root:&std::path::Path) -> Type<Attachment> {
+
 	let Dirs = Candidates(Root);
 
 	let Signal = Root.join("Target/Run/reload.signal");
@@ -174,6 +183,7 @@ pub(crate) fn Attach(Root:&std::path::Path) -> Type<Attachment> {
 		true => {
 			Report::Detail(
 				Word::Note,
+
 				&["Hot-reload watcher: no configuration paths to watch"],
 			);
 
@@ -185,9 +195,12 @@ pub(crate) fn Attach(Root:&std::path::Path) -> Type<Attachment> {
 
 	Report::Detail(
 		Word::Note,
+
 		&[&format!(
 			"Hot-reload watcher watching {} path(s): {}",
+
 			Dirs.len(),
+
 			Dirs.join(", ")
 		)],
 	);
@@ -200,6 +213,7 @@ pub(crate) fn Attach(Root:&std::path::Path) -> Type<Attachment> {
 
 /// The configuration paths under `Root` that exist and should be watched.
 pub(crate) fn Candidates(Root:&std::path::Path) -> Vec<String> {
+
 	[Root.join(".vscode/land-config.json"), Root.join(".config/land")]
 		.into_iter()
 		.filter(|Each| Each.exists())
@@ -217,6 +231,7 @@ fn Loop(
 
 	Stop:&AtomicBool,
 ) {
+
 	let mut Previous = Snapshot::Fn(WatchDirs);
 
 	while !Stop.load(Ordering::SeqCst) {
@@ -240,8 +255,10 @@ fn Loop(
 
 		Report::Detail(
 			Word::Note,
+
 			&[&format!(
 				"Hot-reload change detected in {} file(s)",
+
 				Changed.len()
 			)],
 		);
@@ -258,6 +275,7 @@ fn Loop(
 
 /// Sleep for `Every`, waking early when the stop flag is set.
 fn Sleep(Every:std::time::Duration, Stop:&AtomicBool) {
+
 	let Deadline = Instant::now() + Every;
 
 	while !Stop.load(Ordering::SeqCst) {

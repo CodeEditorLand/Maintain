@@ -31,6 +31,7 @@
 /// One completed one-shot command.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Completed {
+
 	/// Settlement label.
 	pub Status:String,
 
@@ -62,6 +63,7 @@ pub fn Run(
 
 	Timeout:Option<Duration>,
 ) -> Result<Completed, String> {
+
 	let mut Specification = Hosted::Process::Specification::New(Program);
 
 	Specification.Arguments = Arguments.to_vec();
@@ -103,6 +105,7 @@ pub fn Run(
 
 /// One long-lived child held under a named `Hosted` lease.
 pub struct Owned {
+
 	Name:String,
 
 	PID:u32,
@@ -113,6 +116,7 @@ pub struct Owned {
 }
 
 impl Owned {
+
 	/// Launches one long-lived child and attaches it to an owned lease.
 	pub fn Spawn(
 		Name:&str,
@@ -189,7 +193,9 @@ impl Owned {
 
 		let Lease = match Hosted::Platform::Process::Lease::Attach(
 			PID,
+
 			Hosted::Platform::Process::Policy::Owned,
+
 			Grace,
 		) {
 			Ok(Lease) => Lease,
@@ -244,6 +250,7 @@ impl Owned {
 }
 
 impl Drop for Owned {
+
 	fn drop(&mut self) { self.Terminate(); }
 }
 

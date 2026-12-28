@@ -49,6 +49,7 @@ pub const Sums_File:&str = "SHA256SUMS.txt";
 /// The canonical plan projection embedded in a package manifest.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct Plan_Metadata {
+
 	/// The plan schema identifier (`land.build-plan/1`).
 	#[serde(rename = "schema")]
 	pub Schema:String,
@@ -143,6 +144,7 @@ pub struct Plan_Metadata {
 }
 
 impl Plan_Metadata {
+
 	/// Project the canonical plan resolved by `Build::Resolution::Plan::Fn`.
 	pub fn From_Plan(Plan:&crate::Build::Resolution::Plan::Struct) -> Self {
 		Self {
@@ -198,6 +200,7 @@ impl Plan_Metadata {
 /// File and directory totals under the package's `app/` root.
 #[derive(Debug, Clone, PartialEq, Eq, Default, Serialize, Deserialize)]
 pub struct Counts {
+
 	/// Regular file count.
 	#[serde(rename = "files")]
 	pub Files:u64,
@@ -214,6 +217,7 @@ pub struct Counts {
 /// The executable record embedded in a Tauri package manifest.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct Executable_Metadata {
+
 	/// The executable name under `app/`.
 	#[serde(rename = "name")]
 	pub Name:String,

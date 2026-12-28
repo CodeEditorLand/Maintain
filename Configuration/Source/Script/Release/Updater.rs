@@ -94,8 +94,10 @@ pub mod Decode;
 /// written; and `Enum::Command` when `pnpm tauri signer sign` cannot start or
 /// exits non-zero.
 pub fn Fn(LandRoot:&Path, DryRun:bool) -> Type<()> {
+
 	let Level = crate::Script::Release::Updater::Command::Setting::Fn(
 		"BundleLevel",
+
 		"debug",
 	);
 
@@ -117,6 +119,7 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> Type<()> {
 
 	M!(Guard(
 		Updater.Enabled == Some(true),
+
 		Enum::Refused(String::from(
 			"binary.updater is not enabled; set enabled: true to generate the \
 			 updater manifest"
@@ -166,6 +169,7 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> Type<()> {
 		.ok()
 		.filter(|Each| !Each.trim().is_empty())
 		.is_some()
+
 		|| std::env::var("TAURI_SIGNING_PRIVATE_KEY_PATH")
 			.ok()
 			.filter(|Each| !Each.trim().is_empty())
@@ -197,15 +201,23 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> Type<()> {
 
 			crate::Script::Release::Updater::Command::Run::Fn(
 				LandRoot,
+
 				"pnpm",
+
 				&[
 					"tauri".to_string(),
+
 					"signer".to_string(),
+
 					"sign".to_string(),
+
 					"--app-version".to_string(),
+
 					Version.clone(),
+
 					Artefact.display().to_string(),
 				],
+
 				DryRun,
 			)?;
 		}
@@ -224,6 +236,7 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> Type<()> {
 		if Signature.is_empty() && !DryRun {
 			return Err(Enum::Refused(format!(
 				"signature file is empty: {}",
+
 				SignaturePath.display()
 			)));
 		}
@@ -246,6 +259,7 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> Type<()> {
 
 		Entries.insert(
 			Target.clone(),
+
 			serde_json::json!({
 				"signature": Signature,
 				"url": format!("{}/{}", Base.trim_end_matches('/'), Artefact
@@ -286,6 +300,7 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> Type<()> {
 	match std::env::var("LAND_UPDATER_PUBLISH_DIR")
 		.ok()
 		.filter(|Each| !Each.trim().is_empty())
+
 	{
 		Some(Directory) => {
 			let Publish = PathBuf::from(Directory);
@@ -305,6 +320,7 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> Type<()> {
 								"{} has no readable .sig before publication \
 								 ({}): {Cause}",
 								Artefact.display(),
+
 								SignaturePath.display()
 							))
 						})?;
@@ -314,6 +330,7 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> Type<()> {
 					if Signature.is_empty() {
 						return Err(Enum::Refused(format!(
 							"signature file is empty: {}",
+
 							SignaturePath.display()
 						)));
 					}
@@ -338,6 +355,7 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> Type<()> {
 
 					fs::copy(
 						&SignaturePath,
+
 						Publish.join(format!("{Name}.sig")),
 					)?;
 				}

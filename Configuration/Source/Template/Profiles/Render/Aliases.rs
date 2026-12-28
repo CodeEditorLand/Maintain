@@ -6,6 +6,7 @@
 ///
 /// Returns an error when the TOML document cannot be rendered.
 pub fn Fn(Profiles:&[Resolved]) -> Result<String, String> {
+
 	let mut Document = DocumentMut::new();
 
 	let mut Aliases = Table::new();
@@ -21,6 +22,7 @@ pub fn Fn(Profiles:&[Resolved]) -> Result<String, String> {
 
 		let Build_Command = format!(
 			"--config .config/land/generated/profiles/{}.toml build -p {}{}",
+
 			Profile.Name, Profile.Alias_Package, Features
 		);
 
@@ -28,11 +30,13 @@ pub fn Fn(Profiles:&[Resolved]) -> Result<String, String> {
 
 		let Check_Command = format!(
 			"--config .config/land/generated/profiles/{}.toml check -p {}{}",
+
 			Profile.Name, Profile.Alias_Package, Features
 		);
 
 		Aliases.insert(
 			&format!("land-check-{}", Profile.Name),
+
 			value(Check_Command),
 		);
 	}

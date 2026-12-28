@@ -2,6 +2,7 @@
 
 /// The discard reasons the derived vocabulary names, sorted.
 pub(crate) fn Fn(LandRoot:&Path) -> Type<Vec<String>> {
+
 	let At = LandRoot.join(Discard);
 
 	let Text = match fs::read_to_string(&At) {
@@ -59,4 +60,5 @@ use crate::{
 	},
 	Runtime::Error::{Enum, Result::Type},
 };
+
 use self::Fn as Allow_Noop;

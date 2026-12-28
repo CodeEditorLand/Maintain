@@ -19,6 +19,7 @@
 /// Returns a message when the store file is absent or the snapshot cannot be
 /// loaded.
 pub fn Fn(Store:&Path) -> Result<Vec<Store::Workflow::Claim::Type>, String> {
+
 	M!(Guard(Store.is_file(), format!("store absent: `{}`", Store.display())));
 
 	let Snapshot = Store::Foundation::Snapshot::Load::Fn(Store)?;

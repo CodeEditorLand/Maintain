@@ -4,6 +4,7 @@
 /// `0.0.1`.
 #[test]
 fn Fn() {
+
 	let Each = crate::Support::Captured::Fn();
 
 	assert_eq!(Each.Schema, Schema::Type::Current);

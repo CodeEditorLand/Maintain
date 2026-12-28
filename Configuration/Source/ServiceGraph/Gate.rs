@@ -19,10 +19,12 @@
 /// Returns an error when the analysis cannot run or any error finding is
 /// present.
 pub fn Fn() -> Result<(), String> {
+
 	let Root = crate::Runtime::Root::Fn::Fn().map_err(|Why| Why.to_string())?;
 
 	let Result = crate::ServiceGraph::Validate::Fn(
 		&Root,
+
 		&crate::ServiceGraph::Options::Struct::default(),
 	)?;
 
@@ -38,7 +40,9 @@ pub fn Fn() -> Result<(), String> {
 		false => {
 			Err(format!(
 				"{} service-graph error(s): {}",
+
 				Errors.len(),
+
 				Errors
 					.iter()
 					.map(|Finding| Finding.message.clone())

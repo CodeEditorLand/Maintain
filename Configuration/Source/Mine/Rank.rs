@@ -15,11 +15,13 @@
 /// `define*`, `declare*`, `contribute*`, `provide*`, `appendMenu*` first,
 /// `create*` second, everything else last.
 pub fn Fn(Motif:&str) -> u8 {
+
 	let Lower = Motif.to_lowercase();
 
 	if ["register", "define", "declare", "contribute", "provide", "appendmenu"]
 		.iter()
 		.any(|Each| Lower.starts_with(Each))
+
 	{
 		0
 	} else if Lower.starts_with("create") {

@@ -3,6 +3,7 @@
 /// The classification counts and serde-site coverage are exact.
 #[test]
 fn Fn() {
+
 	let Root = crate::Support::RepoRoot::Fn();
 
 	let Manifest = Derive::DTO::Derive::Read::Read_Classification::Fn(&Root)
@@ -29,8 +30,11 @@ fn Fn() {
 
 		assert!(
 			Seen.insert((Row.Path.clone(), Row.Struct.clone())),
+
 			"duplicate mapped site: {}::{}",
+
 			Row.Path,
+
 			Row.Struct
 		);
 	}
@@ -48,8 +52,11 @@ fn Fn() {
 
 		assert!(
 			Seen.insert((Row.Path.clone(), Row.Struct.clone())),
+
 			"duplicate pending site: {}::{}",
+
 			Row.Path,
+
 			Row.Struct
 		);
 	}
@@ -63,8 +70,11 @@ fn Fn() {
 
 		assert!(
 			Seen.insert((Row.Path.clone(), Row.Struct.clone())),
+
 			"duplicate allow site: {}::{}",
+
 			Row.Path,
+
 			Row.Struct
 		);
 	}

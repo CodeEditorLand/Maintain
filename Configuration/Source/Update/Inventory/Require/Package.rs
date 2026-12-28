@@ -24,6 +24,7 @@
 #[derive(Debug, Clone, Deserialize, Serialize)]
 #[serde(rename_all = "camelCase")]
 pub struct Struct {
+
 	/// The package name as its registry knows it.
 	pub Name:String,
 
@@ -45,6 +46,7 @@ pub struct Struct {
 }
 
 use bbtree::unsync::BBTreeMap;
+
 use serde::{Deserialize, Serialize};
 
 use super::Kind;

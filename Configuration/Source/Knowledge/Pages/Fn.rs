@@ -8,6 +8,7 @@
 /// cannot run or exits non-zero, publishing fails, or the producer edge cannot
 /// be recorded.
 pub fn Fn(LandRoot:&Path, Store:&Path, Variant:&str) -> Result<String, String> {
+
 	// Sky consumes the Route record, not a raw variant name: `Route_Env` maps
 	// `--Variant` to `LandRoute` (and the canonical `Variant` for a shell
 	// name), refusing unknown values naming the known shells/routes/presets
@@ -60,9 +61,13 @@ pub fn Fn(LandRoot:&Path, Store:&Path, Variant:&str) -> Result<String, String> {
 						let Refreshed = super::Retry::Fn(|| {
 							Store::Runtime::Publish::Fn(
 								Store,
+
 								"Rest",
+
 								"Tree",
+
 								&One.At,
+
 								&One.Variant,
 							)
 							.map(|_| ())
@@ -77,8 +82,10 @@ pub fn Fn(LandRoot:&Path, Store:&Path, Variant:&str) -> Result<String, String> {
 
 					M!(Guard(
 						Readiness.Ready,
+
 						format!(
 							"Rest/Tree is not closed: {}",
+
 							Readiness.Waiting.join(", ")
 						)
 					));
@@ -93,6 +100,7 @@ pub fn Fn(LandRoot:&Path, Store:&Path, Variant:&str) -> Result<String, String> {
 				false => {
 					println!(
 						"note: pages store absent ({}); Rest/Tree readiness not checked",
+
 						Store.display()
 					);
 
@@ -118,6 +126,7 @@ pub fn Fn(LandRoot:&Path, Store:&Path, Variant:&str) -> Result<String, String> {
 	if !Rest.is_dir() {
 		return Err(format!(
 			"Rest tree incomplete at {}: run Rest server before building Sky",
+
 			Rest.display()
 		));
 	}
@@ -151,7 +160,9 @@ pub fn Fn(LandRoot:&Path, Store:&Path, Variant:&str) -> Result<String, String> {
 
 	let SelfBinary = M!(Take_Some_Or(
 		std::env::current_exe().ok().map(|Each| M!(Each |> Lossy)),
+
 		Each,
+
 		String::new()
 	));
 
@@ -162,12 +173,19 @@ pub fn Fn(LandRoot:&Path, Store:&Path, Variant:&str) -> Result<String, String> {
 	// URL base from the environment rather than inferring them from Pack/Boot.
 	let Forwarded:Vec<(String, String)> = [
 		"LAND_REST_BUNDLE_MANIFEST",
+
 		"LAND_REST_BUNDLE_DIR",
+
 		"LAND_REST_BUNDLE_VARIANT",
+
 		"LAND_REST_BUNDLE_BASE",
+
 		"LAND_REST_BUNDLE_BUILD_ID",
+
 		"LAND_REST_BUNDLE_MODE",
+
 		"LandBundleCacheKey",
+
 		"LandBundleManifestDigest",
 	]
 	.iter()
@@ -192,8 +210,11 @@ pub fn Fn(LandRoot:&Path, Store:&Path, Variant:&str) -> Result<String, String> {
 
 		(
 			Common::Build::Increment::Resolve::Fn(&Env),
+
 			Common::Build::Dev::Provider::Resolve::Fn(&Env),
+
 			Common::Build::Dev::Tracking::Track::Fn(&Env),
+
 			Common::Build::Define::JSON::Fn(&Env),
 		)
 	};
@@ -202,6 +223,7 @@ pub fn Fn(LandRoot:&Path, Store:&Path, Variant:&str) -> Result<String, String> {
 
 	Environment.push((
 		"__DEV__",
+
 		match Dev {
 			true => "true",
 
@@ -211,6 +233,7 @@ pub fn Fn(LandRoot:&Path, Store:&Path, Variant:&str) -> Result<String, String> {
 
 	Environment.push((
 		"__TRACK_DISPOSABLES__",
+
 		match Track {
 			true => "true",
 
@@ -272,6 +295,7 @@ pub fn Fn(LandRoot:&Path, Store:&Path, Variant:&str) -> Result<String, String> {
 	if crate::Build::Driver::Export::Store::Absent::Fn(Store) {
 		println!(
 			"pages	store absent ({}); Sky/Pages not published",
+
 			Store.display()
 		);
 
@@ -296,14 +320,19 @@ pub fn Fn(LandRoot:&Path, Store:&Path, Variant:&str) -> Result<String, String> {
 		false => {
 			Store::Knowledge::ProducedBy::Record::Fn(
 				Store,
+
 				"Element/Sky/Target",
+
 				"Sky build",
+
 				match cfg!(debug_assertions) {
 					true => "debug",
 
 					false => "release",
 				},
+
 				std::path::Path::new(&SelfBinary),
+
 				&Lock_Digest,
 			)
 			.map_err(|Cause| {
@@ -316,6 +345,7 @@ pub fn Fn(LandRoot:&Path, Store:&Path, Variant:&str) -> Result<String, String> {
 
 	Ok(format!(
 		"pages	{} {} {} {}",
+
 		Published.Element, Published.Kind, Published.At, Published.Digest
 	))
 }

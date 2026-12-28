@@ -1,6 +1,7 @@
 //! # Run::Setup::Config::New: build one configuration from the switches
 
 impl Struct {
+
 	/// Build one configuration from the switches and a resolved environment.
 	pub fn New(
 		Argument:&Argument,
@@ -30,4 +31,5 @@ impl Struct {
 use std::collections::HashMap;
 
 use super::Struct;
+
 use crate::Run::Setup::Argument::Struct as Argument;

@@ -33,13 +33,16 @@
 /// Returns `Enum::Manifest` when the store cannot be read, a provider fails
 /// validation, or the target cannot be written.
 pub fn Fn(LandRoot:&Path, DryRun:bool) -> Type<bool> {
+
 	let StorePath = LandRoot.join(Common::Profile::Layout::Build::StoreFile::Const);
 
 	// R17: the store is legacy-only; without it the provider rows are derived
 	// from `Common::Workbench::IPC::Channel::Route::Swallow`, the single
 	// declaration of the policy.
 	let Providers = match crate::Build::Contract::Fact::Legacy::Fn()
+
 		&& StorePath.is_file()
+
 	{
 		true => {
 			Store::Inventory::Provider::Read(&StorePath).map_err(|Why| {
@@ -70,9 +73,13 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> Type<bool> {
 
 	let Wind = crate::Codegen::Engine::Emit::Write::Fn(
 		&TargetPath,
+
 		&Text,
+
 		super::Constants::Producer::Const,
+
 		DryRun,
+
 		None,
 	)?;
 
@@ -89,9 +96,13 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> Type<bool> {
 
 	let Mountain = crate::Codegen::Engine::Emit::Write::Fn(
 		&Mountain_Path,
+
 		&Mountain_Rendered,
+
 		super::Constants::Producer::Const,
+
 		DryRun,
+
 		None,
 	)?;
 

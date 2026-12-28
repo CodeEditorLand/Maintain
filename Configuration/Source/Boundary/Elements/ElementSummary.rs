@@ -21,6 +21,7 @@ pub mod Passed;
 /// One Element's boundary summary.
 #[derive(Clone, Debug, Default)]
 pub struct Struct {
+
 	/// Element directory name.
 	pub Name:String,
 

@@ -22,15 +22,20 @@
 ///
 /// Returns `Enum::Manifest` when a target cannot be compared or written.
 pub fn Fn(LandRoot:&Path, DryRun:bool) -> Type<bool> {
+
 	let mut Emits:Vec<crate::Codegen::Engine::Emit::Struct::Struct> =
 		Vec::new();
 
 	for Target in super::Constants::Targets::Const {
 		Emits.push(crate::Codegen::Engine::Emit::Write::Fn(
 			&LandRoot.join(Target.Path),
+
 			&super::Render::Fn(Target),
+
 			super::Constants::Producer::Const,
+
 			DryRun,
+
 			None,
 		)?);
 	}

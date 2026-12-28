@@ -18,6 +18,7 @@ pub fn Fn(
 
 	Modules:&[String],
 ) -> Vec<crate::ServiceGraph::DisabledImpactEntry::Struct> {
+
 	let Disabled:std::collections::BTreeSet<String> = Modules
 		.iter()
 		.map(|Each| crate::ServiceGraph::NormalizeModule::Fn(Each))
@@ -33,6 +34,7 @@ pub fn Fn(
 
 		if let Some(Entry) =
 			Affected.iter_mut().find(|Each| Each.0 == Registration.service)
+
 		{
 			Entry.1.insert(Registration.registrant.clone());
 		} else {
@@ -67,7 +69,9 @@ pub fn Fn(
 			.iter()
 			.filter(|Consumer| {
 				Consumer.Service.split('@').next().unwrap_or("")
+
 					== Service.as_str()
+
 					&& !Disabled.contains(&Consumer.Module)
 			})
 			.map(|Consumer| Consumer.Module.clone())

@@ -14,6 +14,7 @@ pub(in crate::Integration) fn Fn(
 
 	Rev:&str,
 ) -> Option<git2::Oid> {
+
 	let Object =
 		M!(Take_Ok_Or(Handle.revparse_single(Rev), Each, _, return None));
 

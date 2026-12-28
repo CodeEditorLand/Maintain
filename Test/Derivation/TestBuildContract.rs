@@ -269,6 +269,7 @@ fn TestBuildContract_Rejects_Drifted_Scratch_Tree() {
 
 	Copy_Tree(
 		&Root.join(TestBuild::Harness_Dir_Relative),
+
 		&Scratch.join(TestBuild::Harness_Dir_Relative),
 	);
 
@@ -281,7 +282,9 @@ fn TestBuildContract_Rejects_Drifted_Scratch_Tree() {
 
 	assert!(
 		Baseline.Value.Ok(),
+
 		"scratch problems: {:?}",
+
 		Baseline.Value.Problems
 	);
 
@@ -289,6 +292,7 @@ fn TestBuildContract_Rejects_Drifted_Scratch_Tree() {
 
 	assert!(
 		Emitted.Emitted.iter().all(|Each| Each.Changed),
+
 		"first emit writes the build-only certificate"
 	);
 
@@ -317,11 +321,13 @@ fn TestBuildContract_Rejects_Drifted_Scratch_Tree() {
 
 	assert!(
 		Again.Emitted.iter().all(|Each| !Each.Changed),
+
 		"second emit is write-if-changed no-op"
 	);
 
 	assert_eq!(
 		std::fs::read_to_string(&Certificate_Path).expect("certificate bytes"),
+
 		First_Text
 	);
 
@@ -343,7 +349,9 @@ fn TestBuildContract_Rejects_Drifted_Scratch_Tree() {
 		Missing.Value.Problems.iter().any(|Problem| {
 			Problem.starts_with("harness-missing-asset: `vendor/mocha.js`")
 		}),
+
 		"problems: {:?}",
+
 		Missing.Value.Problems
 	);
 
@@ -354,6 +362,7 @@ fn TestBuildContract_Rejects_Drifted_Scratch_Tree() {
 			.iter()
 			.find(|Each| Each.ID == "HarnessAssetsComplete")
 			.is_some_and(|Each| !Each.Ok),
+
 		"HarnessAssetsComplete must fail"
 	);
 
@@ -372,8 +381,10 @@ fn TestBuildContract_Rejects_Drifted_Scratch_Tree() {
 
 	Write_File(
 		&Package_Path,
+
 		&format!(
 			"{}\n",
+
 			serde_json::to_string_pretty(&Package).expect("package pretty")
 		),
 	);
@@ -386,7 +397,9 @@ fn TestBuildContract_Rejects_Drifted_Scratch_Tree() {
 		Dependency.Value.Problems.iter().any(|Problem| {
 			Problem.starts_with("test-dependency-drift: devDependencies[mocha]")
 		}),
+
 		"problems: {:?}",
+
 		Dependency.Value.Problems
 	);
 
@@ -405,8 +418,10 @@ fn TestBuildContract_Rejects_Drifted_Scratch_Tree() {
 
 	Write_File(
 		&Overlay_Path,
+
 		&format!(
 			"{}\n",
+
 			serde_json::to_string_pretty(&Overlay).expect("overlay pretty")
 		),
 	);
@@ -418,9 +433,12 @@ fn TestBuildContract_Rejects_Drifted_Scratch_Tree() {
 	assert!(
 		Applicability.Value.Problems.iter().any(|Problem| {
 			Problem.starts_with("applicability-rule: ")
+
 				&& Problem.contains("blanket-skip")
 		}),
+
 		"problems: {:?}",
+
 		Applicability.Value.Problems
 	);
 
@@ -449,7 +467,9 @@ fn TestBuildContract_Rejects_Drifted_Scratch_Tree() {
 				"harness-required-missing: `vendor/jschardet.min.js`",
 			)
 		}),
+
 		"problems: {:?}",
+
 		Unstaged.Value.Problems
 	);
 
@@ -457,7 +477,9 @@ fn TestBuildContract_Rejects_Drifted_Scratch_Tree() {
 		Unstaged.Value.Problems.iter().any(|Problem| {
 			Problem.starts_with("harness-not-staged: `vendor/jschardet.min.js`")
 		}),
+
 		"problems: {:?}",
+
 		Unstaged.Value.Problems
 	);
 
@@ -470,7 +492,9 @@ fn TestBuildContract_Rejects_Drifted_Scratch_Tree() {
 
 	let Drifted_Axis = Original_Axis.replacen(
 		"\"vs/base/test/common\"",
+
 		"\"vs/other/test/common\"",
+
 		1,
 	);
 
@@ -488,7 +512,9 @@ fn TestBuildContract_Rejects_Drifted_Scratch_Tree() {
 			.Problems
 			.iter()
 			.any(|Problem| Problem.starts_with("default-roots-drift:")),
+
 		"problems: {:?}",
+
 		Defaults.Value.Problems
 	);
 
@@ -499,6 +525,7 @@ fn TestBuildContract_Rejects_Drifted_Scratch_Tree() {
 			.iter()
 			.find(|Each| Each.ID == "DefaultsAligned")
 			.is_some_and(|Each| !Each.Ok),
+
 		"DefaultsAligned must fail"
 	);
 
@@ -518,8 +545,10 @@ fn TestBuildContract_Rejects_Drifted_Scratch_Tree() {
 
 	Write_File(
 		&Program_Path,
+
 		&format!(
 			"{}\n",
+
 			serde_json::to_string_pretty(&Program)
 				.expect("rest program pretty")
 		),
@@ -535,7 +564,9 @@ fn TestBuildContract_Rejects_Drifted_Scratch_Tree() {
 			.Problems
 			.iter()
 			.any(|Problem| Problem.starts_with("test-program-default-on:")),
+
 		"problems: {:?}",
+
 		Default_On.Value.Problems
 	);
 
@@ -546,6 +577,7 @@ fn TestBuildContract_Rejects_Drifted_Scratch_Tree() {
 			.iter()
 			.find(|Each| Each.ID == "TestProgramsDefaultOff")
 			.is_some_and(|Each| !Each.Ok),
+
 		"TestProgramsDefaultOff must fail"
 	);
 
@@ -557,7 +589,9 @@ fn TestBuildContract_Rejects_Drifted_Scratch_Tree() {
 
 	assert!(
 		Restored.Value.Ok(),
+
 		"restored problems: {:?}",
+
 		Restored.Value.Problems
 	);
 

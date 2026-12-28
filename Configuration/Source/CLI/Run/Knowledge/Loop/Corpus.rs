@@ -20,6 +20,7 @@ pub fn Fn(
 
 	Store:Option<String>,
 ) -> Type<()> {
+
 	let LandRoot = Root::Fn::Fn()?;
 
 	let Store = Store.unwrap_or_else(|| {

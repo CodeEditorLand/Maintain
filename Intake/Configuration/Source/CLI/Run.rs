@@ -23,6 +23,7 @@
 ///
 /// Returns the cause when the verb is absent or the answer fails.
 pub fn Fn(Verb:Option<Enum>) -> Result<(), String> {
+
 	match Verb {
 		Some(Enum::Known) => {
 			for Each in crate::Feature::Contract::Known::Fn() {
@@ -47,8 +48,10 @@ pub fn Fn(Verb:Option<Enum>) -> Result<(), String> {
 
 			println!(
 				"{}",
+
 				crate::Feature::Contract::Manifest::Fn(
 					&Required,
+
 					&Path.display().to_string()
 				)?
 			);

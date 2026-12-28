@@ -31,6 +31,7 @@
 pub fn Fn(
 	Providers:&[Store::Inventory::Provider::Type],
 ) -> Result<String, String> {
+
 	let Rows = Store::Inventory::Provider::Swallow_Rules::Fn(Providers);
 
 	for Exception in super::MountainException::Const {
@@ -43,6 +44,7 @@ pub fn Fn(
 		};
 
 		if !Rows.iter().any(|(Row_Pattern, ..)| Row_Pattern.as_str() == Pattern)
+
 		{
 			return Err(format!(
 				"swallow rules: Mountain exception `{Pattern}` has no row in Common Route::Swallow"

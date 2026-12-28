@@ -6,5 +6,6 @@
 ///
 /// Returns the Topcoat render error when the view cannot be resolved.
 pub fn Fn() -> Result<String, String> {
+
 	super::super::Render::Fn(super::Template::Fn())
 }

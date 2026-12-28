@@ -17,6 +17,7 @@ pub(crate) fn Fn(
 
 	Watched:&mut usize,
 ) -> Result<(), String> {
+
 	let State = Store::Foundation::Replay::Fn(&Path)?;
 
 	for (Name, Digest) in &State.Inputs {

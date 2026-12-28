@@ -2,6 +2,7 @@
 
 /// Read both trees and record which files differ.
 pub(crate) fn Fn(Source:&Path, Destination:&Path) -> Type<Struct> {
+
 	let mut Request = Request::Fn(Source.to_path_buf());
 
 	// The transfer carries what the source tree shows of itself, so the walk

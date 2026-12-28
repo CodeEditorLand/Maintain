@@ -38,16 +38,27 @@ pub const FactsDirectory:&str = "Element/Rest/Generated/Fact";
 /// list already covered by the service graph.
 pub const FactTables:&[&str] = &[
 	"services",
+
 	"channels",
+
 	"commands",
+
 	"extensionpoints",
+
 	"vscode-api",
+
 	"conditions",
+
 	"keybindings",
+
 	"menus",
+
 	"surfaces",
+
 	"proxies",
+
 	"statefamilies",
+
 	"mined",
 ];
 
@@ -66,21 +77,28 @@ pub const SidedTables:&[&str] = &["services", "channels", "commands"];
 /// fact tables are expanded as directories).
 pub const FingerprintFiles:&[&str] = &[
 	".config/land/profiles.toml",
+
 	".config/land/generated/pairings.toml",
+
 	".config/land/generated/Profile_Descriptors.rs",
+
 	"Element/Mountain/Cargo.toml",
 ];
 
 /// Inputs hashed into the engine fingerprint as directories, in a fixed order.
 pub const FingerprintDirectories:&[&str] = &[
 	".config/land/generated/profiles",
+
 	"Element/Maintain/Configuration/Source/FeatureCore",
+
 	"Element/Maintain/Configuration/Source/FeatureMatrix",
+
 	"Element/Mountain/Configuration/Source",
 ];
 
 /// Join a repository-relative, forward-slashed path onto the Land root.
 pub fn Join(Root:&Path, Relative:&str) -> PathBuf {
+
 	let mut Out = Root.to_path_buf();
 
 	for Part in Relative.split('/') {
@@ -107,6 +125,7 @@ pub fn Directory_Files(
 
 	Relative:&str,
 ) -> Result<Vec<String>, String> {
+
 	fn Walk(At:&Path, Out:&mut Vec<PathBuf>) -> Result<(), String> {
 		let Entries = std::fs::read_dir(At)
 			.map_err(|Cause| format!("{}: {Cause}", At.display()))?;

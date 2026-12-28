@@ -5,6 +5,7 @@ use std::path::{Path, PathBuf};
 /// How `Generate` treats the target directory.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Mode {
+
 	Write,
 
 	Check,
@@ -15,6 +16,7 @@ pub enum Mode {
 /// The ordered files Tauri's effective configuration consumes.
 #[derive(Debug, Clone)]
 pub struct Struct {
+
 	pub Variant:crate::Icon::Variant::Enum,
 
 	pub Directory:PathBuf,
@@ -29,6 +31,7 @@ pub struct Struct {
 /// The outcome of one generation or check.
 #[derive(Debug, Clone)]
 pub struct Report {
+
 	pub Set:Struct,
 
 	pub Changed:Vec<String>,
@@ -46,6 +49,7 @@ pub fn Generate(
 
 	Mode:Mode,
 ) -> Result<Report, String> {
+
 	let Source_Text = std::fs::read_to_string(Source).map_err(|Cause| {
 		format!("icon source {}: {Cause}", Source.display())
 	})?;
@@ -58,23 +62,38 @@ pub fn Generate(
 
 	for (Name, Size) in [
 		("32x32.png", 32),
+
 		("64x64.png", 64),
+
 		("128x128.png", 128),
+
 		("128x128@2x.png", 256),
+
 		("icon.png", 512),
+
 		("StoreLogo.png", 50),
+
 		("Square30x30Logo.png", 30),
+
 		("Square44x44Logo.png", 44),
+
 		("Square71x71Logo.png", 71),
+
 		("Square89x89Logo.png", 89),
+
 		("Square107x107Logo.png", 107),
+
 		("Square142x142Logo.png", 142),
+
 		("Square150x150Logo.png", 150),
+
 		("Square284x284Logo.png", 284),
+
 		("Square310x310Logo.png", 310),
 	] {
 		Entries.push((
 			Name.to_string(),
+
 			crate::Icon::Raster::PNG(&crate::Icon::Raster::Image(
 				&Tree, Size,
 			)?)?,
@@ -143,6 +162,7 @@ pub fn Generate(
 }
 
 fn Prefixed(Prefix:&str, Name:&str) -> String {
+
 	let Prefix = Prefix.trim_end_matches(['/', '\\']);
 
 	if Prefix.is_empty() {

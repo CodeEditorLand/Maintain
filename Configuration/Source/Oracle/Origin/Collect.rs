@@ -19,6 +19,7 @@ pub(crate) fn Fn(
 
 	Into:&mut Vec<String>,
 ) -> Result<(), String> {
+
 	for Each in Tree.iter() {
 		let Name = M!(Take_Ok(Each.name(), It, Cause, {
 			return Err(format!("a tree entry name is not UTF-8: {}", Cause));
@@ -43,10 +44,13 @@ pub(crate) fn Fn(
 
 				crate::Oracle::Origin::Collect::Fn(
 					Repository,
+
 					&M!(Take_Ok(Inner.into_tree(), It, _, {
 						return Err(format!("{}: not a tree", Path));
 					})),
+
 					&Path,
+
 					Into,
 				)?;
 			},

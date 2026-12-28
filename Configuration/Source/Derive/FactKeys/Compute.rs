@@ -16,6 +16,7 @@
 
 /// The in-memory artifacts and derived counts.
 pub struct Artifacts {
+
 	/// Rendered `Keys.rs` text.
 	pub Keys:String,
 
@@ -35,6 +36,7 @@ pub struct Artifacts {
 ///
 /// Returns an error when an input fact is missing, malformed or unparseable.
 pub fn Fn(RepoRoot:&std::path::Path) -> Result<Artifacts, String> {
+
 	let Store = RepoRoot.join(Common::Profile::Layout::Build::StoreFile::Const);
 
 	let ProtocolText = Store::Upstream::VSCodeProtocol::Canonical_Text(&Store)
@@ -58,10 +60,15 @@ pub fn Fn(RepoRoot:&std::path::Path) -> Result<Artifacts, String> {
 
 	let Certificate = RenderCertificate(
 		RepoRoot,
+
 		&ProtocolText,
+
 		&RouteText,
+
 		&Keys,
+
 		SCM.len(),
+
 		Language.len(),
 	)?;
 
@@ -81,6 +88,7 @@ fn RenderCertificate(
 
 	LanguageCount:usize,
 ) -> Result<String, String> {
+
 	let Key = crate::Derivation::FactKeys::Key_Of(RepoRoot)
 		.map_err(|Why| format!("certificate key: {Why}"))?;
 
@@ -88,6 +96,7 @@ fn RenderCertificate(
 
 	Metadata.insert(
 		String::from("Counts"),
+
 		serde_json::json!({
 			"LanguageFeatureChannels": LanguageCount,
 			"SCMMethods": SCMCount,
@@ -96,13 +105,17 @@ fn RenderCertificate(
 
 	Metadata.insert(
 		String::from("OutputSchema"),
+
 		serde_json::Value::String(super::Constants::Output_Schema.to_string()),
 	);
 
 	let Generator = Hosted::Provenance::Emit::Generator::New(
 		super::Constants::Generator,
+
 		super::Constants::Version,
+
 		super::Constants::Domain_ID,
+
 		super::Constants::Regen,
 	)
 	.With_Policy(super::Constants::Policy);
@@ -113,12 +126,17 @@ fn RenderCertificate(
 	Certificate.Inputs = vec![
 		Hosted::Certificate::DigestRow::From_Bytes(
 			super::Constants::ProtocolFact,
+
 			"File",
+
 			ProtocolText.as_bytes(),
 		),
+
 		Hosted::Certificate::DigestRow::From_Bytes(
 			super::Constants::LanguageRouteSource,
+
 			"File",
+
 			RouteText.as_bytes(),
 		),
 	];
@@ -126,7 +144,9 @@ fn RenderCertificate(
 	Certificate.Outputs = vec![
 		Hosted::Certificate::DigestRow::From_Bytes(
 			super::Constants::KeysRust,
+
 			"File",
+
 			KeysText.as_bytes(),
 		)
 		.With_Policy(super::Constants::Policy),

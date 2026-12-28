@@ -12,6 +12,7 @@
 /// One reverse route row.
 #[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
 pub struct Struct {
+
 	/// The reverse route key.
 	pub Key:String,
 

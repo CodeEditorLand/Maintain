@@ -21,15 +21,19 @@
 
 /// Rewrite one GitHub URL into the canonical `ssh://` spelling.
 pub fn Fn(URL:&str) -> Option<String> {
+
 	let Trimmed = URL.trim();
 
 	let Body = match [
 		Trimmed.strip_prefix("git@github.com:"),
+
 		Trimmed.strip_prefix("https://github.com/"),
+
 		Trimmed.strip_prefix("ssh://git@github.com/"),
 	]
 	.iter()
 	.find_map(|Each| *Each)
+
 	{
 		Some(Found) => Found,
 
@@ -44,6 +48,7 @@ pub fn Fn(URL:&str) -> Option<String> {
 
 	Some(format!(
 		"ssh://git@github.com/{}",
+
 		(match Body.ends_with(".git") {
 			true => Body.to_string(),
 

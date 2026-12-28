@@ -55,11 +55,17 @@ const Required_Tauri_Features:&[&str] =
 /// Features that pull unused runtime weight into product builds.
 const Forbidden_In_Product:&[&str] = &[
 	"config-json5",
+
 	"config-toml",
+
 	"devtools",
+
 	"dynamic-acl",
+
 	"isolation",
+
 	"protocol-asset",
+
 	"rustls-tls",
 ];
 
@@ -70,9 +76,11 @@ fn Read_TOML(
 
 	Path:&std::path::Path,
 ) -> Option<toml::Value> {
+
 	if !Is_File(Path) {
 		Report.Error(
 			&format!("read {Label}"),
+
 			&format!("{} is missing", Path.display()),
 		);
 
@@ -102,6 +110,7 @@ fn Read_TOML(
 
 /// Run the Tauri configuration checks; returns a report.
 pub fn Run(Options:&Options::Struct) -> Report::Report {
+
 	let Root = Options.Root_Path();
 
 	let mut Report = Report::Report::New("tauri-config");
@@ -115,7 +124,9 @@ pub fn Run(Options:&Options::Struct) -> Report::Report {
 
 	let Mountain_Manifest = Read_TOML(
 		&mut Report,
+
 		"Element/Mountain/Cargo.toml",
+
 		&Mountain.join("Cargo.toml"),
 	);
 
@@ -148,7 +159,9 @@ pub fn Run(Options:&Options::Struct) -> Report::Report {
 
 	let Vendored_Manifest = Read_TOML(
 		&mut Report,
+
 		"Dependency/Tauri/.../crates/tauri/Cargo.toml",
+
 		&Tauri_Crate.join("Cargo.toml"),
 	);
 
@@ -208,6 +221,7 @@ pub fn Run(Options:&Options::Struct) -> Report::Report {
 		if Forbidden.is_empty() {
 			Report.Pass(
 				"no release-DCE-forbidden tauri features are enabled",
+
 				"",
 			);
 		} else {
@@ -232,6 +246,7 @@ pub fn Run(Options:&Options::Struct) -> Report::Report {
 				if !Vendored_Features.contains_key(Target) {
 					Report.Error(
 						"Mountain feature references unknown tauri feature",
+
 						&format!("{Feature_Name} -> {Item}"),
 					);
 				}
@@ -240,8 +255,10 @@ pub fn Run(Options:&Options::Struct) -> Report::Report {
 	} else {
 		Report.Warn(
 			"vendored tauri manifest",
+
 			&format!(
 				"{} missing or has no [features]; feature checks skipped",
+
 				Tauri_Crate.join("Cargo.toml").display()
 			),
 		);
@@ -316,6 +333,7 @@ pub fn Run(Options:&Options::Struct) -> Report::Report {
 		if !Used_Plugins.contains(Plugin) {
 			Report.Warn(
 				"declared tauri-plugin crate is not referenced in Mountain source",
+
 				Plugin,
 			);
 		}
@@ -330,9 +348,12 @@ pub fn Run(Options:&Options::Struct) -> Report::Report {
 
 	Report.Check(
 		"every used tauri-plugin crate is declared in Element/Mountain/Cargo.toml",
+
 		Used_Plugins.iter().all(|Plugin| Declared_Plugins.contains(Plugin)),
+
 		&format!(
 			"used=[{Used_List}] declared=[{}]",
+
 			Declared_Sorted.join(", ")
 		),
 	);
@@ -361,6 +382,7 @@ pub fn Run(Options:&Options::Struct) -> Report::Report {
 				if !Exists(&Root.join(Path)) {
 					Report.Error(
 						"root Cargo.toml [patch.crates-io] tauri path exists",
+
 						&format!("{Crate} -> {Path}"),
 					);
 				}
@@ -370,6 +392,7 @@ pub fn Run(Options:&Options::Struct) -> Report::Report {
 
 	Report.Info(
 		"root tauri patches",
+
 		&format!("{Patch_Checked} vendored tauri patch path(s) checked"),
 	);
 
@@ -379,7 +402,9 @@ pub fn Run(Options:&Options::Struct) -> Report::Report {
 
 	let Config_Files:&[&str] = &[
 		"tauri.conf.json",
+
 		"tauri.conf.prod.json",
+
 		"tauri.microsoftstore.conf.json",
 	];
 
@@ -404,6 +429,7 @@ pub fn Run(Options:&Options::Struct) -> Report::Report {
 		let Some(Config) = Config_Option else {
 			if let Some(Error) =
 				Shared_Configs.Errors.iter().find(|Each| Each.contains(File))
+
 			{
 				Report.Error(&format!("parse {File}"), Error);
 			} else {
@@ -418,10 +444,15 @@ pub fn Run(Options:&Options::Struct) -> Report::Report {
 		if Full_Configs.contains(File) {
 			let Missing:Vec<&str> = [
 				"app",
+
 				"build",
+
 				"bundle",
+
 				"identifier",
+
 				"productName",
+
 				"version",
 			]
 			.iter()
@@ -439,7 +470,9 @@ pub fn Run(Options:&Options::Struct) -> Report::Report {
 
 			Report.Check(
 				&format!("{File} carries the full Tauri config shape"),
+
 				Missing.is_empty(),
+
 				match Missing.is_empty() {
 					true => String::new(),
 
@@ -462,7 +495,9 @@ pub fn Run(Options:&Options::Struct) -> Report::Report {
 		for Icon in Icons {
 			Report.Check(
 				&format!("{File} icon Element/Mountain/{Icon} exists"),
+
 				Is_File(&Mountain.join(Icon)),
+
 				"",
 			);
 		}
@@ -493,18 +528,22 @@ pub fn Run(Options:&Options::Struct) -> Report::Report {
 			let Present = Siblings.iter().any(|Each| {
 				Each == Base
 					|| *Each == format!("{Base}.exe")
+
 					|| Each.starts_with(&format!("{Base}-"))
 			});
 
 			Report.Check(
 				&format!("{File} externalBin '{Entry}' has a staged binary"),
+
 				Present,
+
 				match Present {
 					true => String::new(),
 
 					false => {
 						format!(
 							"no {Base}, {Base}.exe or {Base}-* in {}",
+
 							Directory.display()
 						)
 					},
@@ -517,10 +556,13 @@ pub fn Run(Options:&Options::Struct) -> Report::Report {
 			.and_then(|Each| Each.get("licenseFile"))
 			.and_then(serde_json::Value::as_str)
 			.filter(|Each| !Each.is_empty())
+
 		{
 			Report.Check(
 				&format!("{File} licenseFile '{License}' exists"),
+
 				Is_File(&Mountain.join(License)),
+
 				"",
 			);
 		}
@@ -530,10 +572,13 @@ pub fn Run(Options:&Options::Struct) -> Report::Report {
 			.and_then(|Each| Each.get("entitlements"))
 			.and_then(serde_json::Value::as_str)
 			.filter(|Each| !Each.is_empty())
+
 		{
 			Report.Check(
 				&format!("{File} macOS entitlements '{Entitlements}' exists"),
+
 				Is_File(&Resolve(&Mountain, Entitlements)),
+
 				"",
 			);
 		}
@@ -543,19 +588,23 @@ pub fn Run(Options:&Options::Struct) -> Report::Report {
 			.and_then(|Each| Each.get("frontendDist"))
 			.and_then(serde_json::Value::as_str)
 			.filter(|Each| !Each.is_empty())
+
 		{
 			let Target = Resolve(&Mountain, Frontend_Dist);
 
 			if Is_Directory(&Target) {
 				Report.Pass(
 					&format!("{File} frontendDist exists ({Frontend_Dist})"),
+
 					"",
 				);
 			} else {
 				Report.Warn(
 					&format!("{File} frontendDist"),
+
 					&format!(
 						"{Frontend_Dist} ({}) is not built yet",
+
 						Target.display()
 					),
 				);
@@ -576,7 +625,9 @@ pub fn Run(Options:&Options::Struct) -> Report::Report {
 				&format!(
 					"{File} build.features '{Feature}' is declared in Mountain Cargo.toml"
 				),
+
 				Mountain_Features.contains_key(Feature),
+
 				"",
 			);
 		}

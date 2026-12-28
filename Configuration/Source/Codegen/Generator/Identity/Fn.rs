@@ -42,6 +42,7 @@
 /// `product.json` is not an object, a required field is missing or a write is
 /// refused.
 pub fn Fn(LandRoot:&Path, DryRun:bool) -> Type<bool> {
+
 	let Document = crate::Codegen::Product::Read::Fn(LandRoot)?;
 
 	let Resolved = super::Decode::Resolve::Fn(&Document.Data)?;
@@ -54,9 +55,13 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> Type<bool> {
 
 	let TypesEmit = Emit::Write::Fn(
 		&At,
+
 		&Content,
+
 		super::Constants::Producer::Const,
+
 		DryRun,
+
 		None,
 	)?;
 
@@ -66,9 +71,13 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> Type<bool> {
 
 	SharedEmits.push(Emit::Write::Fn(
 		&LandRoot.join(super::Constants::Rust::Const),
+
 		&RustContent,
+
 		super::Constants::Producer::Const,
+
 		DryRun,
+
 		None,
 	)?);
 

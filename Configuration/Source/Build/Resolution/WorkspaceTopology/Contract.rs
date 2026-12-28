@@ -99,6 +99,7 @@ pub const Finding_Definition_Invalid:&str = "DefinitionInvalid";
 
 /// The Element owner of a workspace-relative path.
 pub fn Host(Path:&str) -> String {
+
 	if let Some(Rest) = Path.strip_prefix("Element/") {
 		return Rest
 			.split('/')
@@ -118,5 +119,6 @@ pub fn Host(Path:&str) -> String {
 /// Whether a path is an internal workspace crate path (`Element/` or
 /// `Substrate/`).
 pub fn Is_Internal_Crate_Path(Path:&str) -> bool {
+
 	Path.starts_with("Element/") || Path.starts_with("Substrate/")
 }

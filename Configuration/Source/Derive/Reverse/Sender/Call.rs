@@ -12,6 +12,7 @@
 
 /// One parsed Rust call: callee name, byte index and top-level arguments.
 pub(crate) struct Struct {
+
 	pub(crate) Name:String,
 
 	pub(crate) Index:usize,

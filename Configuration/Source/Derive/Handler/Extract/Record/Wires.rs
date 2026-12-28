@@ -20,6 +20,7 @@
 /// ambiguous.
 #[derive(Debug, Default)]
 pub struct Struct {
+
 	/// Normalised name to exact wire string.
 	pub(crate) Map:BBTreeMap<String, String>,
 }

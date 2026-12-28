@@ -30,9 +30,11 @@
 
 /// Project every package below `Root` into typed ledger rows.
 pub fn Project_Ledger(Root:&Path, Verify:bool) -> Result<Ledger, String> {
+
 	if !Root.is_dir() {
 		return Err(format!(
 			"ledger root is not a directory: {}",
+
 			Root.display()
 		));
 	}
@@ -96,6 +98,7 @@ pub fn Project_Ledger(Root:&Path, Verify:bool) -> Result<Ledger, String> {
 						if Manifest.Schema != Schema_ID {
 							Errors.push(format!(
 								"BUILD.json schema '{}' != '{Schema_ID}'",
+
 								Manifest.Schema
 							));
 						}
@@ -148,6 +151,7 @@ pub fn Project_Ledger(Root:&Path, Verify:bool) -> Result<Ledger, String> {
 			Err(Why) => {
 				Errors.push(format!(
 					"BUILD.json unreadable at {}: {Why}",
+
 					Manifest_Path.display()
 				));
 			},
@@ -163,6 +167,7 @@ pub fn Project_Ledger(Root:&Path, Verify:bool) -> Result<Ledger, String> {
 					SHA256:crate::Build::Package::Checksum::Digest(&Bytes),
 
 					Lines:Bytes.iter().filter(|Each| **Each == b'\n').count()
+
 						as u64,
 				})
 			},
@@ -218,6 +223,7 @@ pub fn Project_Ledger(Root:&Path, Verify:bool) -> Result<Ledger, String> {
 
 /// Write one ledger projection as UTF-8 without BOM and a trailing newline.
 pub fn Write_Ledger(Out:&Path, Projection:&Ledger) -> Result<(), String> {
+
 	let mut Text = serde_json::to_string_pretty(Projection)
 		.map_err(|Why| format!("render package ledger: {Why}"))?;
 
@@ -240,6 +246,7 @@ fn Collect_Package_Roots(
 
 	Out:&mut Vec<PathBuf>,
 ) -> Result<(), String> {
+
 	if At.join(Manifest_File).is_file() {
 		Out.push(At.to_path_buf());
 
@@ -259,6 +266,7 @@ fn Collect_Package_Roots(
 			.file_type()
 			.map_err(|Why| format!("stat {}: {Why}", Entry.path().display()))?
 			.is_dir()
+
 		{
 			Paths.push(Entry.path());
 		}

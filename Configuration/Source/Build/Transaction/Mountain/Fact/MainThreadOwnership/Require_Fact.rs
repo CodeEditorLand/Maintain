@@ -7,9 +7,12 @@
 ///
 /// Returns a message naming the absent fact when `At` is not a file.
 pub fn Fn(At:&Path) -> Result<(), String> {
+
 	crate::Build::Transaction::Mountain::Pipeline::Require_Fact::Fn(
 		At,
+
 		"MainThread ownership",
+
 		File,
 	)
 }
@@ -17,4 +20,5 @@ pub fn Fn(At:&Path) -> Result<(), String> {
 use std::path::Path;
 
 use self::Fn as Require_Fact;
+
 use crate::Build::Transaction::Mountain::Fact::MainThreadOwnership::File::Const as File;

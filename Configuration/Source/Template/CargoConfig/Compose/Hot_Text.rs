@@ -2,6 +2,7 @@
 
 /// Render `Hot` as a TOML fragment without a leading blank line.
 pub(in crate::Template::CargoConfig) fn Fn(Hot:&str) -> Result<String, String> {
+
 	if Hot.trim().is_empty() {
 		return Ok(String::new());
 	}

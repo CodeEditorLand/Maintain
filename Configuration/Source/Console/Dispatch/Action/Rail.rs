@@ -17,6 +17,7 @@ pub(crate) fn Fn(
 
 	Watched:&mut usize,
 ) -> Result<(), String> {
+
 	if Words.len() < 3 {
 		println!("usage: rail <id> <On|Off>");
 
@@ -47,8 +48,11 @@ pub(crate) fn Fn(
 
 	println!(
 		"rail {} -> {} ({} row(s) written)",
+
 		Words[1],
+
 		Words[2],
+
 		Store::Flow::Rail::Write(&Path, &[Row])?
 	);
 

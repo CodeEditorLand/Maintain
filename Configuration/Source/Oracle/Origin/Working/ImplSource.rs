@@ -11,6 +11,7 @@
 //!   contract.
 
 impl Source for Struct {
+
 	fn Revision(&self) -> &str { &self.Label }
 
 	fn Origin(&self) -> String { self.Root.display().to_string() }
@@ -24,6 +25,7 @@ impl Source for Struct {
 					match Each.file_name().to_str() {
 						Some(Name) => {
 							!crate::Runtime::Walk::Skip::Build::Fn(&Name)
+
 								&& !crate::Runtime::Walk::Skip::Cache::Fn(&Name)
 						},
 
@@ -70,4 +72,5 @@ impl Source for Struct {
 use walkdir::WalkDir;
 
 use crate::Oracle::Origin::Source::Trait as Source;
+
 use super::Struct;

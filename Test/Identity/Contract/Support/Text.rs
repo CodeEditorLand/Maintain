@@ -3,6 +3,7 @@
 /// One pair of canonical byte strings.
 #[derive(Deserialize)]
 pub(crate) struct Struct {
+
 	/// The `Declared` profile's bytes.
 	pub(crate) Declared:String,
 

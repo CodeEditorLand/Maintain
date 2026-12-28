@@ -12,6 +12,7 @@
 
 /// Print the records captured by the development telemetry ring.
 pub fn Fn() -> Type<()> {
+
 	for Each in Pulse::Capture::Drain::Fn() {
 		let Field:Vec<&str> = Each.Field.iter().map(String::as_str).collect();
 

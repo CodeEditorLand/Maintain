@@ -38,6 +38,7 @@ pub fn Fn(
 
 	Arguments:&BTreeMap<String, String>,
 ) -> Type<()> {
+
 	if Scenario_Schema {
 		let Text = Schema::JSON();
 
@@ -100,14 +101,18 @@ pub fn Fn(
 	} else {
 		Err(Enum::Refused(format!(
 			"scenario {} failed: {} failed, {} errored of {} steps",
+
 			Result
 				.Report
 				.Scenario
 				.as_ref()
 				.map(|Value| Value.ID.as_str())
 				.unwrap_or(ID),
+
 			Result.Report.Summary.Failed,
+
 			Result.Report.Summary.Errored,
+
 			Result.Report.Summary.Total
 		)))
 	}
@@ -116,4 +121,5 @@ pub fn Fn(
 use std::{collections::BTreeMap, path::Path};
 
 use super::{Report, Report::Verdict, Runner, Schema};
+
 use crate::Runtime::Error::{Enum, Result::Type};

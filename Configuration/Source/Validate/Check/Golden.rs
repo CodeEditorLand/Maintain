@@ -52,6 +52,7 @@ const Excluded_Prefixes:&[&str] = &[".config/land/generated/knowledge-dce/"];
 /// One snapshotted artifact.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Artifact {
+
 	/// Byte length.
 	pub Bytes:u64,
 
@@ -64,6 +65,7 @@ pub struct Artifact {
 pub fn Collect_Artifacts(
 	Root:&std::path::Path,
 ) -> Result<std::collections::BTreeMap<String, Artifact>, String> {
+
 	let Directory = Root.join(Artifact_Relative);
 
 	let mut Artifacts:std::collections::BTreeMap<String, Artifact> =
@@ -100,6 +102,7 @@ pub fn Collect_Artifacts(
 
 /// Run the golden snapshot check; returns a report.
 pub fn Run(Options:&Options::Struct) -> Report::Report {
+
 	let Root = Options.Root_Path();
 
 	let mut Report = Report::Report::New("golden");
@@ -124,6 +127,7 @@ pub fn Run(Options:&Options::Struct) -> Report::Report {
 		for (Name, Artifact) in &Artifacts {
 			Artifact_JSON.insert(
 				Name.clone(),
+
 				serde_json::json!({
 					"bytes": Artifact.Bytes,
 					"sha256": Artifact.SHA256,
@@ -142,8 +146,10 @@ pub fn Run(Options:&Options::Struct) -> Report::Report {
 			Ok(()) => {
 				Report.Info(
 					"golden updated",
+
 					&format!(
 						"{} artifact(s) -> {Golden_Relative}",
+
 						Names.len()
 					),
 				)
@@ -196,10 +202,14 @@ pub fn Run(Options:&Options::Struct) -> Report::Report {
 
 	Report.Check(
 		"generated artifact set matches the golden snapshot",
+
 		Diff.Missing.is_empty() && Diff.Extra.is_empty(),
+
 		&format!(
 			"missing=[{}] extra=[{}]",
+
 			Sample(&Diff.Missing, 8),
+
 			Sample(&Diff.Extra, 8)
 		),
 	);
@@ -226,8 +236,10 @@ pub fn Run(Options:&Options::Struct) -> Report::Report {
 		Report.Pass(
 			&format!(
 				"all {} generated artifacts match their golden SHA-256",
+
 				Names.len()
 			),
+
 			"",
 		);
 	} else {
@@ -245,6 +257,7 @@ pub fn Run(Options:&Options::Struct) -> Report::Report {
 
 			Report.Error(
 				"generated artifact drifted from golden",
+
 				&format!("{Relative}: expected {Expected_Hash}, found {Found}"),
 			);
 		}
@@ -252,6 +265,7 @@ pub fn Run(Options:&Options::Struct) -> Report::Report {
 		if Changed.len() > 40 {
 			Report.Error(
 				"generated artifact drift",
+
 				&format!("… +{} more", Changed.len() - 40),
 			);
 		}
@@ -265,6 +279,7 @@ pub fn Run(Options:&Options::Struct) -> Report::Report {
 
 	Report.Info(
 		"inventory",
+
 		&format!("{} artifact(s) tracked in {Golden_Relative}", Names.len()),
 	);
 

@@ -18,12 +18,16 @@
 
 /// Render the typed Rust projection.
 pub fn Rust(Map:&super::Model::Map) -> Result<String, String> {
+
 	let Banner = super::Contract::Generator;
 
 	let Generator = Hosted::Provenance::Emit::Generator::New(
 		Banner,
+
 		super::Contract::Domain_Version,
+
 		super::Contract::Domain_ID,
+
 		super::Contract::Regen_Command,
 	);
 
@@ -98,11 +102,13 @@ pub fn Rust(Map:&super::Model::Map) -> Result<String, String> {
 
 	Out.push_str(&format!(
 		"/// Ownership map schema tag.\npub const Schema:&str = {};\n\n",
+
 		Rust_Quote(&Map.Schema)?
 	));
 
 	Out.push_str(&format!(
 		"/// Producer that wrote this map.\npub const Generator:&str = {};\n\n",
+
 		Rust_Quote(&Map.Generator)?
 	));
 
@@ -115,16 +121,27 @@ pub fn Rust(Map:&super::Model::Map) -> Result<String, String> {
 
 		for (Name, Value) in [
 			("ID", Producer.ID.as_str()),
+
 			("Kind", Producer.Kind.as_str()),
+
 			("Owner", Producer.Owner.as_str()),
+
 			("Crate", Producer.Crate.as_str()),
+
 			("Producer", Producer.Producer.as_str()),
+
 			("Source", Producer.Source.as_str()),
+
 			("Version", Producer.Version.as_str()),
+
 			("Schema", Producer.Schema.as_str()),
+
 			("Certificate", Producer.Certificate.as_str()),
+
 			("Gate", Producer.Gate.as_str()),
+
 			("Regen", Producer.Regen.as_str()),
+
 			("Policy", Producer.Policy.as_str()),
 		] {
 			Out.push_str(&format!("\t\t{Name}:{},\n", Rust_Quote(Value)?));
@@ -132,11 +149,13 @@ pub fn Rust(Map:&super::Model::Map) -> Result<String, String> {
 
 		Out.push_str(&format!(
 			"\t\tInputs:&{},\n",
+
 			Rust_Array(&Producer.Inputs)?
 		));
 
 		Out.push_str(&format!(
 			"\t\tOutputs:&{},\n",
+
 			Rust_Array(&Producer.Outputs)?
 		));
 
@@ -154,15 +173,25 @@ pub fn Rust(Map:&super::Model::Map) -> Result<String, String> {
 
 		for (Name, Value) in [
 			("Path", Row.Path.as_str()),
+
 			("Kind", Row.Kind.as_str()),
+
 			("Owner", Row.Owner.as_str()),
+
 			("Crate", Row.Crate.as_str()),
+
 			("Host", Row.Host.as_str()),
+
 			("Producer", Row.Producer.as_str()),
+
 			("Storage", Row.Storage.as_str()),
+
 			("Format", Row.Format.as_str()),
+
 			("Freshness", Row.Freshness.as_str()),
+
 			("Certificate", Row.Certificate.as_str()),
+
 			("Gate", Row.Gate.as_str()),
 		] {
 			Out.push_str(&format!("\t\t{Name}:{},\n", Rust_Quote(Value)?));
@@ -170,6 +199,7 @@ pub fn Rust(Map:&super::Model::Map) -> Result<String, String> {
 
 		Out.push_str(&format!(
 			"\t\tConsumers:&{},\n",
+
 			Rust_Array(&Row.Consumers)?
 		));
 
@@ -191,9 +221,13 @@ pub fn Rust(Map:&super::Model::Map) -> Result<String, String> {
 
 		for (Name, Value) in [
 			("Kind", Finding.Kind.as_str()),
+
 			("Path", Finding.Path.as_str()),
+
 			("Producer", Finding.Producer.as_str()),
+
 			("Consumer", Finding.Consumer.as_str()),
+
 			("Detail", Finding.Detail.as_str()),
 		] {
 			Out.push_str(&format!("\t\t{Name}:{},\n", Rust_Quote(Value)?));
@@ -209,10 +243,14 @@ pub fn Rust(Map:&super::Model::Map) -> Result<String, String> {
 
 /// Render the typed TypeScript projection.
 pub fn TypeScript(Map:&super::Model::Map) -> Result<String, String> {
+
 	let Generator = Hosted::Provenance::Emit::Generator::New(
 		super::Contract::Generator,
+
 		super::Contract::Domain_Version,
+
 		super::Contract::Domain_ID,
+
 		super::Contract::Regen_Command,
 	);
 
@@ -231,6 +269,7 @@ pub fn TypeScript(Map:&super::Model::Map) -> Result<String, String> {
 
 	Out.push_str(&format!(
 		"export const OwnershipSchema = {} as const;\n\n",
+
 		JSON_Quote(&Map.Schema)?
 	));
 
@@ -291,16 +330,27 @@ pub fn TypeScript(Map:&super::Model::Map) -> Result<String, String> {
 
 		for (Name, Value) in [
 			("ID", Producer.ID.as_str()),
+
 			("Kind", Producer.Kind.as_str()),
+
 			("Owner", Producer.Owner.as_str()),
+
 			("Crate", Producer.Crate.as_str()),
+
 			("Producer", Producer.Producer.as_str()),
+
 			("Source", Producer.Source.as_str()),
+
 			("Version", Producer.Version.as_str()),
+
 			("Schema", Producer.Schema.as_str()),
+
 			("Certificate", Producer.Certificate.as_str()),
+
 			("Gate", Producer.Gate.as_str()),
+
 			("Regen", Producer.Regen.as_str()),
+
 			("Policy", Producer.Policy.as_str()),
 		] {
 			Out.push_str(&format!("\t\t{Name}: {},\n", JSON_Quote(Value)?));
@@ -308,11 +358,13 @@ pub fn TypeScript(Map:&super::Model::Map) -> Result<String, String> {
 
 		Out.push_str(&format!(
 			"\t\tInputs: {},\n",
+
 			JSON_Array(&Producer.Inputs)?
 		));
 
 		Out.push_str(&format!(
 			"\t\tOutputs: {},\n",
+
 			JSON_Array(&Producer.Outputs)?
 		));
 
@@ -330,15 +382,25 @@ pub fn TypeScript(Map:&super::Model::Map) -> Result<String, String> {
 
 		for (Name, Value) in [
 			("Path", Row.Path.as_str()),
+
 			("Kind", Row.Kind.as_str()),
+
 			("Owner", Row.Owner.as_str()),
+
 			("Crate", Row.Crate.as_str()),
+
 			("Host", Row.Host.as_str()),
+
 			("Producer", Row.Producer.as_str()),
+
 			("Storage", Row.Storage.as_str()),
+
 			("Format", Row.Format.as_str()),
+
 			("Freshness", Row.Freshness.as_str()),
+
 			("Certificate", Row.Certificate.as_str()),
+
 			("Gate", Row.Gate.as_str()),
 		] {
 			Out.push_str(&format!("\t\t{Name}: {},\n", JSON_Quote(Value)?));
@@ -346,6 +408,7 @@ pub fn TypeScript(Map:&super::Model::Map) -> Result<String, String> {
 
 		Out.push_str(&format!(
 			"\t\tConsumers: {},\n",
+
 			JSON_Array(&Row.Consumers)?
 		));
 
@@ -367,9 +430,13 @@ pub fn TypeScript(Map:&super::Model::Map) -> Result<String, String> {
 
 		for (Name, Value) in [
 			("Kind", Finding.Kind.as_str()),
+
 			("Path", Finding.Path.as_str()),
+
 			("Producer", Finding.Producer.as_str()),
+
 			("Consumer", Finding.Consumer.as_str()),
+
 			("Detail", Finding.Detail.as_str()),
 		] {
 			Out.push_str(&format!("\t\t{Name}: {},\n", JSON_Quote(Value)?));
@@ -385,10 +452,14 @@ pub fn TypeScript(Map:&super::Model::Map) -> Result<String, String> {
 
 /// Render the human-readable TOML map artifact.
 pub fn TOML(Map:&super::Model::Map) -> Result<String, String> {
+
 	let Generator = Hosted::Provenance::Emit::Generator::New(
 		super::Contract::Generator,
+
 		super::Contract::Domain_Version,
+
 		super::Contract::Domain_ID,
+
 		super::Contract::Regen_Command,
 	);
 
@@ -402,7 +473,9 @@ pub fn TOML(Map:&super::Model::Map) -> Result<String, String> {
 
 	Out.push_str(&format!(
 		"Schema = {}\nGenerator = {}\n\n",
+
 		JSON_Quote(&Map.Schema)?,
+
 		JSON_Quote(&Map.Generator)?
 	));
 
@@ -411,16 +484,27 @@ pub fn TOML(Map:&super::Model::Map) -> Result<String, String> {
 
 		for (Name, Value) in [
 			("ID", Producer.ID.as_str()),
+
 			("Kind", Producer.Kind.as_str()),
+
 			("Owner", Producer.Owner.as_str()),
+
 			("Crate", Producer.Crate.as_str()),
+
 			("Producer", Producer.Producer.as_str()),
+
 			("Source", Producer.Source.as_str()),
+
 			("Version", Producer.Version.as_str()),
+
 			("Schema", Producer.Schema.as_str()),
+
 			("Certificate", Producer.Certificate.as_str()),
+
 			("Gate", Producer.Gate.as_str()),
+
 			("Regen", Producer.Regen.as_str()),
+
 			("Policy", Producer.Policy.as_str()),
 		] {
 			Out.push_str(&format!("{Name} = {}\n", JSON_Quote(Value)?));
@@ -428,7 +512,9 @@ pub fn TOML(Map:&super::Model::Map) -> Result<String, String> {
 
 		Out.push_str(&format!(
 			"Inputs = {}\nOutputs = {}\n\n",
+
 			JSON_Array(&Producer.Inputs)?,
+
 			JSON_Array(&Producer.Outputs)?
 		));
 	}
@@ -438,15 +524,25 @@ pub fn TOML(Map:&super::Model::Map) -> Result<String, String> {
 
 		for (Name, Value) in [
 			("Path", Row.Path.as_str()),
+
 			("Kind", Row.Kind.as_str()),
+
 			("Owner", Row.Owner.as_str()),
+
 			("Crate", Row.Crate.as_str()),
+
 			("Host", Row.Host.as_str()),
+
 			("Producer", Row.Producer.as_str()),
+
 			("Storage", Row.Storage.as_str()),
+
 			("Format", Row.Format.as_str()),
+
 			("Freshness", Row.Freshness.as_str()),
+
 			("Certificate", Row.Certificate.as_str()),
+
 			("Gate", Row.Gate.as_str()),
 		] {
 			Out.push_str(&format!("{Name} = {}\n", JSON_Quote(Value)?));
@@ -454,8 +550,11 @@ pub fn TOML(Map:&super::Model::Map) -> Result<String, String> {
 
 		Out.push_str(&format!(
 			"Consumers = {}\nDeclared = {}\nExists = {}\n\n",
+
 			JSON_Array(&Row.Consumers)?,
+
 			Row.Declared,
+
 			Row.Exists
 		));
 	}
@@ -465,9 +564,13 @@ pub fn TOML(Map:&super::Model::Map) -> Result<String, String> {
 
 		for (Name, Value) in [
 			("Kind", Finding.Kind.as_str()),
+
 			("Path", Finding.Path.as_str()),
+
 			("Producer", Finding.Producer.as_str()),
+
 			("Consumer", Finding.Consumer.as_str()),
+
 			("Detail", Finding.Detail.as_str()),
 		] {
 			Out.push_str(&format!("{Name} = {}\n", JSON_Quote(Value)?));
@@ -482,6 +585,7 @@ pub fn TOML(Map:&super::Model::Map) -> Result<String, String> {
 fn Rust_Quote(Text:&str) -> Result<String, String> { Ok(format!("{Text:?}")) }
 
 fn Rust_Array(Items:&[String]) -> Result<String, String> {
+
 	let mut Parts:Vec<String> = Vec::new();
 
 	for Each in Items {
@@ -492,11 +596,13 @@ fn Rust_Array(Items:&[String]) -> Result<String, String> {
 }
 
 fn JSON_Quote(Text:&str) -> Result<String, String> {
+
 	serde_json::to_string(Text)
 		.map_err(|Why| format!("ownership render: {Why}"))
 }
 
 fn JSON_Array(Items:&[String]) -> Result<String, String> {
+
 	let mut Parts:Vec<String> = Vec::new();
 
 	for Each in Items {

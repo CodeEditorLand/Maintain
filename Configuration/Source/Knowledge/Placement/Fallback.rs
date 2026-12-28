@@ -6,6 +6,7 @@
 pub(in crate::Knowledge::Cycle::Placement) fn Fn(
 	Store:&Path,
 ) -> Result<usize, String> {
+
 	let Snapshot = super::Snapshot::Fn(Store)?;
 
 	let Result = (|| {
@@ -21,8 +22,11 @@ pub(in crate::Knowledge::Cycle::Placement) fn Fn(
 
 		let _ = Store::Flow::Reduction::Append::Fn(
 			Store,
+
 			"Placement::Apply",
+
 			&Digest,
+
 			&Touched,
 		);
 

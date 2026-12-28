@@ -9,6 +9,7 @@ const TAG:&str = "land-frontend-sky/1";
 /// and lets a repair skip the Sky build when only the materialized frontend
 /// was lost.
 pub(crate) fn Fn(Sky:&std::path::Path) -> Option<String> {
+
 	if !Sky.is_dir() {
 		return None;
 	}
@@ -49,6 +50,7 @@ pub(crate) fn Fn(Sky:&std::path::Path) -> Option<String> {
 
 /// Collect file paths relative to `Root` with forward-slash separators.
 fn Collect(Root:&std::path::Path, Dir:&std::path::Path, Out:&mut Vec<String>) {
+
 	let Ok(Entries) = std::fs::read_dir(Dir) else {
 		return;
 	};

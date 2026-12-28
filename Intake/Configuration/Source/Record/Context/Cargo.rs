@@ -11,6 +11,7 @@
 //!   contract.
 
 impl Struct {
+
 	/// The context Cargo is currently building in.
 	///
 	/// # Errors
@@ -40,4 +41,5 @@ impl Struct {
 }
 
 use crate::Contract::Result::Type as Result;
+
 use super::Struct;

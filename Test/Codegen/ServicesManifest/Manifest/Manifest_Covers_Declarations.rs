@@ -4,6 +4,7 @@
 /// and bag keys exactly once.
 #[test]
 fn Fn() {
+
 	let (Root, Manifest) = crate::Support::Load::Fn();
 
 	let Text = std::fs::read_to_string(Root.join(&Manifest.Source))
@@ -17,7 +18,9 @@ fn Fn() {
 
 	assert_eq!(
 		Manifest.Interfaces.len(),
+
 		Declared.len(),
+
 		"manifest rows equal declared interfaces"
 	);
 
@@ -29,7 +32,9 @@ fn Fn() {
 
 	assert_eq!(
 		Manifest_Names.len(),
+
 		Manifest.Interfaces.len(),
+
 		"no duplicate rows"
 	);
 
@@ -37,6 +42,7 @@ fn Fn() {
 
 	assert_eq!(
 		Manifest_Names, Declared_Names,
+
 		"manifest covers every interface"
 	);
 
@@ -66,7 +72,9 @@ fn Fn() {
 
 	assert_eq!(
 		Derived,
+
 		BTreeSet::from(["CelQuickDiffRegistration", "ShowMessageRequest"]),
+
 		"derived rows"
 	);
 }

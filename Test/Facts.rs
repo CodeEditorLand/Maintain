@@ -181,12 +181,14 @@ fn Commands_Render_Emits_Every_Fact_ID_And_Skips_Empty() {
 	for Expected in ["addRootFolder", "agentPlugin.install", "Restart"] {
 		assert!(
 			Text.contains(&format!("\"{Expected}\"")),
+
 			"missing command {Expected} in:\n{Text}"
 		);
 	}
 
 	assert!(
 		!Text.contains("(\"\", "),
+
 		"empty command id must not be emitted:\n{Text}"
 	);
 
@@ -202,6 +204,7 @@ fn Commands_Render_Emits_Every_Fact_ID_And_Skips_Empty() {
 
 #[test]
 fn Fresh_Snapshot_Passes_Then_Detects_Source_And_Table_Drift() {
+
 	let Root = Temp("fresh");
 
 	let Directory = Root.join(Facts::Directory);
@@ -221,11 +224,16 @@ fn Fresh_Snapshot_Passes_Then_Detects_Source_And_Table_Drift() {
 
 	Fixture(
 		&Root,
+
 		&[Row(
 			"synthetic.command",
+
 			"vs/test.ts",
+
 			1,
+
 			"browser",
+
 			Some(Hash.as_str()),
 		)],
 	);
@@ -249,7 +257,9 @@ fn Fresh_Snapshot_Passes_Then_Detects_Source_And_Table_Drift() {
 
 	assert!(
 		Stale.Problems.iter().any(|Each| Each.Code == "source-digest"),
+
 		"expected source-digest, got {}",
+
 		Stale.Summary()
 	);
 
@@ -269,13 +279,16 @@ fn Fresh_Snapshot_Passes_Then_Detects_Source_And_Table_Drift() {
 
 	assert!(
 		Tampered.Problems.iter().any(|Each| Each.Code == "table-digest"),
+
 		"expected table-digest, got {}",
+
 		Tampered.Summary()
 	);
 }
 
 #[test]
 fn Read_Only_Ensure_Refuses_Stale_Facts_Without_Writing() {
+
 	let Root = Temp("readonly");
 
 	let Directory = Root.join(Facts::Directory);
@@ -309,17 +322,20 @@ fn Read_Only_Ensure_Refuses_Stale_Facts_Without_Writing() {
 			&Root.join("Target").join("Knowledge.redb")
 		)
 		.is_err(),
+
 		"read-only ensure must not publish a fact snapshot row"
 	);
 
 	assert!(
 		!Directory.join(".fact.lock").exists(),
+
 		"read-only check must not take a generation lock"
 	);
 }
 
 #[test]
 fn Prelude_Implements_The_Hosted_Trait() {
+
 	fn Assert_Prelude<T:Hosted::Derivation::Prelude>() {}
 
 	Assert_Prelude::<Facts::Prelude>();
@@ -327,6 +343,7 @@ fn Prelude_Implements_The_Hosted_Trait() {
 
 #[test]
 fn RestFacts_Domain_Key_Changes_When_Facts_Are_Regenerated() {
+
 	let Root = Temp("domain");
 
 	let Original = "export const A = 1;\n";
@@ -342,11 +359,16 @@ fn RestFacts_Domain_Key_Changes_When_Facts_Are_Regenerated() {
 
 	Fixture(
 		&Root,
+
 		&[Row(
 			"synthetic.command",
+
 			"vs/test.ts",
+
 			1,
+
 			"browser",
+
 			Some(Hash.as_str()),
 		)],
 	);
@@ -370,16 +392,25 @@ fn RestFacts_Domain_Key_Changes_When_Facts_Are_Regenerated() {
 	let Regenerated = vec![
 		Row(
 			"synthetic.command",
+
 			"vs/test.ts",
+
 			1,
+
 			"browser",
+
 			Some(Hash.as_str()),
 		),
+
 		Row(
 			"synthetic.command.two",
+
 			"vs/test.ts",
+
 			2,
+
 			"browser",
+
 			Some(Hash.as_str()),
 		),
 	];
@@ -398,6 +429,7 @@ fn RestFacts_Domain_Key_Changes_When_Facts_Are_Regenerated() {
 
 	assert_ne!(
 		First.Key, Second.Key,
+
 		"regenerated facts must change the derivation key"
 	);
 }
@@ -445,6 +477,7 @@ mod Proactor_Tests {
 		// completes without touching the fact tree or spawning Rest.
 		let (First, Second) = tokio::join!(
 			Handle.Ensure_Policy(&Root, Policy::Off),
+
 			Handle.Ensure_Policy(&Root, Policy::Off),
 		);
 
@@ -497,6 +530,7 @@ mod Proactor_Tests {
 		// the only permit; the second is refused without waiting.
 		let (First, Second) = tokio::join!(
 			Handle.Ensure_Policy(&Root_A, Policy::Off),
+
 			Handle.Ensure_Policy(&Root_B, Policy::Off),
 		);
 
@@ -566,11 +600,16 @@ mod Proactor_Tests {
 
 		Fixture(
 			&Root,
+
 			&[Row(
 				"synthetic.command",
+
 				"vs/test.ts",
+
 				1,
+
 				"browser",
+
 				Some(Hash.as_str()),
 			)],
 		);

@@ -11,6 +11,7 @@
 
 /// The predicate forms one `Matches` body states.
 pub(crate) fn Fn(Statements:&[Stmt]) -> Vec<Predicate::Enum> {
+
 	match Find(Statements) {
 		Some(Value) => {
 			let mut Forms:Vec<Predicate::Enum> = Vec::new();

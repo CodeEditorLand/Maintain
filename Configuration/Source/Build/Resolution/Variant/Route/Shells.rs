@@ -4,6 +4,7 @@
 /// `ShellTable` into `routeShell.json` (authored fallback when the fact is
 /// absent); owned by `Build::Resolution::Route`.
 pub fn Fn() -> &'static [String] {
+
 	crate::Build::Resolution::Route::Preset::Shells::Fn()
 }
 
@@ -44,4 +45,5 @@ use crate::{
 	},
 	Runtime::Error::{Enum, Result::Type},
 };
+
 use self::Fn as Shells;

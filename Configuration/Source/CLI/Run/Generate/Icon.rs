@@ -14,6 +14,7 @@ pub fn Fn(
 
 	Check:bool,
 ) -> Type<()> {
+
 	let LandRoot = Root::Fn::Fn()?;
 
 	// A generated route profile names its own icon in the descriptor, so
@@ -31,8 +32,11 @@ pub fn Fn(
 		let Resolution =
 			crate::Build::Resolution::Variant::Resolution::Resolve::Fn(
 				&LandRoot,
+
 				Variant.as_deref(),
+
 				Flavor.as_deref(),
+
 				Profile.as_deref(),
 			)?;
 
@@ -78,8 +82,11 @@ pub fn Fn(
 
 	println!(
 		"icon: {} ({}) -> {}",
+
 		IconVariant.Label(),
+
 		IconVariant.Key(),
+
 		Output.display()
 	);
 
@@ -91,6 +98,7 @@ pub fn Fn(
 		crate::Icon::Set::Mode::DryRun => {
 			println!(
 				"icon: dry run, {} file(s) would be generated",
+
 				Report.Set.Files.len()
 			);
 		},
@@ -99,7 +107,9 @@ pub fn Fn(
 			if !Report.Changed.is_empty() {
 				eprintln!(
 					"icon: {} file(s) differ from the rendered source: {}",
+
 					Report.Changed.len(),
+
 					Report.Changed.join(", ")
 				);
 
@@ -115,7 +125,9 @@ pub fn Fn(
 			} else {
 				println!(
 					"icon: wrote {} file(s): {}",
+
 					Report.Changed.len(),
+
 					Report.Changed.join(", ")
 				);
 			}

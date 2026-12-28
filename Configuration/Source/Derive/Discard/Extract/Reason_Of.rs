@@ -12,6 +12,7 @@
 
 /// The reason literal when one call is a `Discard::Ack(Reason::New("..."))`.
 pub(crate) fn Fn(Node:&syn::ExprCall) -> Option<String> {
+
 	let Func = match &*Node.func {
 		syn::Expr::Path(Value) => &Value.path,
 
@@ -19,6 +20,7 @@ pub(crate) fn Fn(Node:&syn::ExprCall) -> Option<String> {
 	};
 
 	if !(Path_Ends(Func, &["Discard", "Ack"]) || Path_Ends(Func, &["Ack"]))
+
 		|| Node.args.len() != 1
 	{
 		return None;

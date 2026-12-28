@@ -17,6 +17,7 @@ pub mod Scan_Object;
 
 /// The Rust AST walk: `json!` brace groups and struct literals.
 pub struct Struct<'a> {
+
 	pub(super) Source:&'a str,
 
 	pub(super) Containers:Vec<Container::Struct>,

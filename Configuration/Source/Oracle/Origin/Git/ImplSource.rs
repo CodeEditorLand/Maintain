@@ -11,6 +11,7 @@
 //!   contract.
 
 impl Source for Struct {
+
 	fn Revision(&self) -> &str { &self.Revision }
 
 	fn Origin(&self) -> String {
@@ -27,8 +28,11 @@ impl Source for Struct {
 
 		crate::Oracle::Origin::Collect::Fn(
 			&self.Repository,
+
 			&Tree,
+
 			"",
+
 			&mut Out,
 		)?;
 
@@ -45,8 +49,11 @@ impl Source for Struct {
 
 		let Entry = M!(Take_Ok(
 			Tree.get_path(std::path::Path::new(Path)),
+
 			It,
+
 			Cause,
+
 			{
 				return Err(format!("{}: {}", Path, Cause));
 			}
@@ -58,6 +65,7 @@ impl Source for Struct {
 			Other => {
 				return Err(format!(
 					"{}: mode {:o} is not an ordinary Git blob",
+
 					Path, Other
 				));
 			},
@@ -77,4 +85,5 @@ impl Source for Struct {
 }
 
 use crate::Oracle::Origin::Source::Trait as Source;
+
 use super::Struct;

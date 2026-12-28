@@ -17,6 +17,7 @@ pub(crate) fn Fn<'a>(
 
 	Pairs:&mut Vec<Relay::Struct>,
 ) {
+
 	for Each in Elements {
 		let Inner = match Each {
 			Syntactic::TypeScript::Oxc::Ast::ast::ArrayExpressionElement::ArrayExpression(Value) => {

@@ -4,6 +4,7 @@
 /// if the file already exists.
 pub(in crate::Query::Exchange) fn Fn<
 	T:Serialize + serde::de::DeserializeOwned,
+
 >(
 	Store:&Path,
 
@@ -11,6 +12,7 @@ pub(in crate::Query::Exchange) fn Fn<
 
 	Record:&T,
 ) -> Type<String> {
+
 	let Identity = Seal(Record)?;
 
 	let Path = File(Store, ScopeName.Text(), &Identity)?;
@@ -36,7 +38,9 @@ pub(in crate::Query::Exchange) fn Fn<
 	let Stage = loop {
 		let Candidate = Parent.join(format!(
 			".stage-{}-{}",
+
 			std::process::id(),
+
 			Serial.fetch_add(1, Ordering::Relaxed)
 		));
 
@@ -67,7 +71,9 @@ pub(in crate::Query::Exchange) fn Fn<
 		Database.Publish(&[
 			(
 				Metadata,
+
 				MetadataKey,
+
 				&serde_json::to_vec(&Record::Metadata::Type {
 					Derivation:Derivation.to_owned(),
 
@@ -79,6 +85,7 @@ pub(in crate::Query::Exchange) fn Fn<
 				})
 				.map_err(Error)?,
 			),
+
 			(Receipt, &Identity, &serde_json::to_vec(Record).map_err(Error)?),
 		])?;
 
@@ -113,6 +120,7 @@ pub(in crate::Query::Exchange) fn Fn<
 use std::{path::Path, sync::atomic::Ordering};
 
 use serde::Serialize;
+
 use Tabular::Storage::Table::{
 	Foundation::Identity::{
 		Metadata::Const as Metadata,
@@ -120,12 +128,14 @@ use Tabular::Storage::Table::{
 	},
 	Structure::Record::Receipt::Const as Receipt,
 };
+
 use Intake::Contract::Schema::Const as Schema;
 
 use crate::{
 	Knowledge::{Database, Record, Scope},
 	Runtime::Error::Result::Type,
 };
+
 use super::{
 	super::Contract::{Derivation::Const as Derivation, Error::Fn as Error},
 	File::Fn as File,

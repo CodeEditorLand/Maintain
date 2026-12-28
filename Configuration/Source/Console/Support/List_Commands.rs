@@ -11,6 +11,7 @@
 
 /// Print the derived commands, optionally filtered by a substring, first 24.
 pub fn Fn(Path:&std::path::Path, Filter:Option<&str>) -> Result<(), String> {
+
 	let Rows = Store::Contract::Command::Read(Path)?;
 
 	let Filtered:Vec<_> = Rows
@@ -25,9 +26,13 @@ pub fn Fn(Path:&std::path::Path, Filter:Option<&str>) -> Result<(), String> {
 	for Each in Filtered.iter().take(24) {
 		println!(
 			"  {:<48} {:<8} {}:{}",
+
 			Each.ID,
+
 			Each.Side,
+
 			Each.Module,
+
 			Each.Line.unwrap_or(0)
 		);
 	}

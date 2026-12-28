@@ -12,6 +12,7 @@
 /// One generated RPC handler, method, dispatch or gap row.
 #[derive(Debug, Clone, Default)]
 pub struct Struct {
+
 	/// The exact surface name.
 	pub Surface:String,
 

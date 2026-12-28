@@ -3,6 +3,7 @@
 /// Every generated Mountain DTO family is declared from the crate root.
 #[test]
 fn Fn() {
+
 	let Root = crate::Support::RepoRoot::Fn();
 
 	let Library = std::fs::read_to_string(
@@ -12,6 +13,7 @@ fn Fn() {
 
 	assert!(
 		Library.contains("pub mod Generated_DTO"),
+
 		"Mountain Library.rs does not declare Generated_DTO"
 	);
 
@@ -22,15 +24,20 @@ fn Fn() {
 		assert!(
 			Library.contains(&format!(
 				"#[path = \"../../Generated/DTO/{}.rs\"]",
+
 				Family.Name
 			)),
+
 			"Mountain Library.rs does not include {}",
+
 			Family.Name
 		);
 
 		assert!(
 			Root.join(&Family.Outputs.Mountain).is_file(),
+
 			"{} is missing",
+
 			Family.Outputs.Mountain
 		);
 	}

@@ -3,6 +3,7 @@
 /// Make a member name usable as a Rust identifier: drop a leading `*`, keep
 /// ASCII alphanumerics and `_`, map anything else to `_`.
 pub(crate) fn Fn(Name:&str) -> String {
+
 	let Trimmed = Name.trim_start_matches('*');
 
 	let Clean:String = Trimmed
@@ -56,4 +57,5 @@ use crate::Build::Driver::{
 		},
 	},
 };
+
 use self::Fn as Ident;

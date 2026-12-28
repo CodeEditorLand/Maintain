@@ -11,6 +11,7 @@
 
 /// Whether one path ends with the given segment tail.
 pub(crate) fn Fn(Path:&syn::Path, Tail:&[&str]) -> bool {
+
 	let Count = Path.segments.len();
 
 	if Count < Tail.len() {

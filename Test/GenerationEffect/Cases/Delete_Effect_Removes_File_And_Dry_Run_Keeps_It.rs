@@ -2,6 +2,7 @@
 
 #[test]
 fn Fn() {
+
 	let Scratch = Scratch::New("delete");
 
 	let At = Scratch.At("Out.txt");
@@ -24,11 +25,13 @@ fn Fn() {
 
 	assert!(
 		!Emit::Apply::Fn(&Effect, false, None).expect("delete again").Changed,
+
 		"a missing file reports unchanged"
 	);
 }
 
 use LibraryMaintain::Codegen::Engine::Emit;
+
 use Store::Build::Generation::Effect;
 
 use crate::Support::Scratch::Struct as Scratch;

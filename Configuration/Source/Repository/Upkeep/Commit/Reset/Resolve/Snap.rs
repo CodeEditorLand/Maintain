@@ -23,6 +23,7 @@
 
 /// Move every initialised submodule back to the pin the parent index records.
 pub fn Fn(Handle:&git2::Repository) {
+
 	let Each = M!(Take_Ok_Or(Handle.submodules(), Found, _, return));
 
 	for mut Found in Each {
@@ -46,7 +47,9 @@ pub fn Fn(Handle:&git2::Repository) {
 			Err(Cause) => {
 				Report::Warn(
 					&Handle.path().display().to_string(),
+
 					Word::Submodule,
+
 					&format!("{}: {}", Name, Cause),
 				);
 			},

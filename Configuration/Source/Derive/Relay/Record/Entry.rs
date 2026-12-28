@@ -11,6 +11,7 @@
 
 /// One table row in declaration order.
 pub struct Struct {
+
 	/// The exact object key, `<Shape>/$<method>`.
 	pub Key:String,
 

@@ -37,12 +37,14 @@ use std::{
 
 /// Convert a native path to forward slashes.
 pub fn To_Posix(Value:&Path) -> String {
+
 	Value.to_string_lossy().replace('\\', "/")
 }
 
 /// Path relative to `Root` in forward-slash form; an unrelated path is
 /// returned in full.
 pub fn Relative_To(Root:&Path, Path:&Path) -> String {
+
 	match Path.strip_prefix(Root) {
 		Ok(Relative) => To_Posix(Relative),
 
@@ -61,6 +63,7 @@ pub fn Is_Directory(Path:&Path) -> bool { Path.is_dir() }
 
 /// Read UTF-8 text with lossy replacement and a stripped leading BOM.
 pub fn Read_Text(Path:&Path) -> Result<String, String> {
+
 	let Bytes = std::fs::read(Path)
 		.map_err(|Error| format!("{}: {Error}", Path.display()))?;
 
@@ -77,6 +80,7 @@ pub fn Read_Text(Path:&Path) -> Result<String, String> {
 
 /// Parse strict JSON from a file; `Err(message)` when unreadable or invalid.
 pub fn Read_JSON(Path:&Path) -> Result<serde_json::Value, String> {
+
 	let Text = Read_Text(Path)?;
 
 	serde_json::from_str::<serde_json::Value>(&Text)
@@ -85,12 +89,14 @@ pub fn Read_JSON(Path:&Path) -> Result<serde_json::Value, String> {
 
 /// Lowercase SHA-256 hex digest of a file's bytes.
 pub fn SHA256_File(Path:&Path) -> Result<String, String> {
+
 	Hosted::Digest::File::Fn(Path)
 }
 
 /// Sorted directory entries as `(name, is_dir, is_file)`; an absent or
 /// unreadable directory yields an empty list.
 pub fn List_Directory(Directory:&Path) -> Vec<(String, bool, bool)> {
+
 	let Reader = match std::fs::read_dir(Directory) {
 		Ok(Reader) => Reader,
 
@@ -118,6 +124,7 @@ pub fn List_Directory(Directory:&Path) -> Vec<(String, bool, bool)> {
 
 /// Options for `Walk`.
 pub struct Walk_Options<'a> {
+
 	/// Keep files whose name ends with any of these suffixes (e.g. `.rs`).
 	pub Extensions:Option<&'a [&'a str]>,
 
@@ -132,6 +139,7 @@ pub struct Walk_Options<'a> {
 }
 
 impl<'a> Walk_Options<'a> {
+
 	/// The defaults: every file, the usual build/cache directories ignored.
 	pub fn Default() -> Self {
 		Self {
@@ -148,6 +156,7 @@ impl<'a> Walk_Options<'a> {
 
 /// Directory names never descended into unless a caller overrides them.
 pub fn Default_Ignore_Dirs() -> &'static [&'static str] {
+
 	&["Target", "node_modules", ".git", ".turbo", ".astro", "dist", "coverage"]
 }
 
@@ -160,6 +169,7 @@ fn Visit(
 
 	Found:&mut Vec<PathBuf>,
 ) {
+
 	let Reader = match std::fs::read_dir(Directory) {
 		Ok(Reader) => Reader,
 
@@ -231,6 +241,7 @@ fn Visit(
 
 /// Recursively list files under `Start` in name-sorted depth-first order.
 pub fn Walk(Start:&Path, Options:&Walk_Options<'_>) -> Vec<PathBuf> {
+
 	let mut Found:Vec<PathBuf> = Vec::new();
 
 	if Is_Directory(Start) {
@@ -242,6 +253,7 @@ pub fn Walk(Start:&Path, Options:&Walk_Options<'_>) -> Vec<PathBuf> {
 
 /// 1-based line number of a byte offset in `Text`.
 pub fn Line_At(Text:&str, Offset:usize) -> usize {
+
 	let End = Offset.min(Text.len());
 
 	let mut Line = 1usize;
@@ -257,6 +269,7 @@ pub fn Line_At(Text:&str, Offset:usize) -> usize {
 
 /// Write deterministic, tab-indented JSON with a trailing newline.
 pub fn Write_JSON(Path:&Path, Value:&serde_json::Value) -> Result<(), String> {
+
 	let mut Buffer:Vec<u8> = Vec::new();
 
 	let Formatter = serde_json::ser::PrettyFormatter::with_indent(b"\t");
@@ -284,6 +297,7 @@ pub fn Write_JSON(Path:&Path, Value:&serde_json::Value) -> Result<(), String> {
 /// Sorted missing and extra members between two string collections.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Diff {
+
 	/// Expected but absent.
 	pub Missing:Vec<String>,
 
@@ -293,6 +307,7 @@ pub struct Diff {
 
 /// Compare two string collections; returns sorted missing and extra lists.
 pub fn Diff_Sets(Expected:&[String], Actual:&[String]) -> Diff {
+
 	let Expected_Set:BTreeSet<String> = Expected.iter().cloned().collect();
 
 	let Actual_Set:BTreeSet<String> = Actual.iter().cloned().collect();
@@ -306,6 +321,7 @@ pub fn Diff_Sets(Expected:&[String], Actual:&[String]) -> Diff {
 
 /// Render a bounded sample list for report details.
 pub fn Sample(Items:&[String], Limit:usize) -> String {
+
 	let Shown =
 		Items.iter().take(Limit).cloned().collect::<Vec<String>>().join("; ");
 
@@ -318,6 +334,7 @@ pub fn Sample(Items:&[String], Limit:usize) -> String {
 
 /// Format a byte count the way the JavaScript validators do.
 pub fn Human_Bytes(Bytes:u64) -> String {
+
 	if Bytes < 1024 {
 		return format!("{Bytes} B");
 	}
@@ -331,6 +348,7 @@ pub fn Human_Bytes(Bytes:u64) -> String {
 
 /// Resolve `Path` against `Root` unless it is already absolute.
 pub fn Resolve(Root:&Path, Path:&str) -> PathBuf {
+
 	let Candidate = Path::new(Path);
 
 	match Candidate.is_absolute() {

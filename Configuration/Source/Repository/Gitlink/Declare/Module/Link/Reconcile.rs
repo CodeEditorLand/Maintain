@@ -7,17 +7,24 @@ pub(crate) fn Fn(
 
 	Document:&mut super::super::Model::Document::Struct,
 ) -> Type<(Vec<String>, Vec<String>)> {
+
 	let Handle = M!(Take_Ok_Or(
 		git2::Repository::open(At),
+
 		Found,
+
 		_,
+
 		return Ok((Vec::new(), Vec::new()))
 	));
 
 	let Index = M!(Take_Ok_Or(
 		Handle.index(),
+
 		Found,
+
 		_,
+
 		return Ok((Vec::new(), Vec::new()))
 	));
 
@@ -51,10 +58,13 @@ pub(crate) fn Fn(
 			crate::Repository::Gitlink::Declare::Module::Link::URL::Fn(
 				&Handle, At, &Path
 			),
+
 			URL,
+
 			{
 				Warnings.push(format!(
 					"{} has no recorded URL - section not added",
+
 					Path
 				));
 
@@ -64,7 +74,9 @@ pub(crate) fn Fn(
 
 		let mut Keys:Vec<(String, String)> = vec![
 			("path".to_string(), Path.clone()),
+
 			("url".to_string(), URL),
+
 			("ignore".to_string(), "all".to_string()),
 		];
 
@@ -99,6 +111,7 @@ use std::{
 };
 
 use bbtree::unsync::BBTreeSet;
+
 use Evidential::Record::Word::Enum::Enum as Word;
 
 use crate::Runtime::{

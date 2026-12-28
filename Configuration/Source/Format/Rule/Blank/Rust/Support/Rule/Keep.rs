@@ -11,6 +11,7 @@
 
 /// Whether the pass may rewrite `At`.
 pub fn Fn(At:&Path) -> bool {
+
 	for Each in At.components() {
 		match Each {
 			Component::Normal(Name) => {

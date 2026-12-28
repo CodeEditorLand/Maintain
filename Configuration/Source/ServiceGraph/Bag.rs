@@ -14,6 +14,7 @@
 /// The `__CEL_SERVICES__` bag graph and its findings.
 #[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
 pub struct Struct {
+
 	pub Declared:std::collections::BTreeSet<String>,
 
 	pub AccessorKeys:std::collections::BTreeSet<String>,

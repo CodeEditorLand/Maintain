@@ -2,6 +2,7 @@
 
 /// One `.gitmodules` file: its comments and its sections.
 pub(crate) struct Struct {
+
 	/// Comment lines before the first section.
 	pub(crate) Prelude:Vec<String>,
 
@@ -16,6 +17,7 @@ use std::{
 };
 
 use bbtree::unsync::BBTreeSet;
+
 use Evidential::Record::Word::Enum::Enum as Word;
 
 use crate::Runtime::{

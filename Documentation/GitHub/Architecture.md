@@ -238,14 +238,14 @@ owned by [Maintain][Maintain] 💪🏻, [Water][Water] 💧, [Exchange][Exch
 
 ## Integration Points 🔌
 
-| Connecting Element                                                              | Direction     | Mechanism                              | Description                                                            |
-| ------------------------------------------------------------------------------- | ------------- | -------------------------------------- | ---------------------------------------------------------------------- |
-| [**Mountain**][Mountain] ⛰️                                                     | Build target  | `cargo build`                          | Compiles [Mountain][Mountain] in build groups                          |
-| [**Air**][Air] 🪁                                                               | Build target  | `cargo build`                          | Compiles the daemon                                                    |
-| [**Echo**][Echo] 📣                                                             | Build target  | `cargo build`                          | Compiles the scheduler                                                 |
-| [**Rest**][Rest] ⛱️                                                             | Build target  | `cargo build`                          | Builds the [Rest][Rest] compiler binary                                |
-| [**Exchange**][Exchange] 🔁                                                     | Build target  | `cargo build`                          | Builds the Element-agnostic export registry                            |
-| [**SideCar**][SideCar] 🚃                                                       | Build target  | `cargo build`                          | Builds the Node sidecar helper                                         |
+| Connecting Element                                                          | Direction     | Mechanism                              | Description                                                            |
+| --------------------------------------------------------------------------- | ------------- | -------------------------------------- | ---------------------------------------------------------------------- |
+| [**Mountain**][Mountain] ⛰️                                                 | Build target  | `cargo build`                          | Compiles [Mountain][Mountain] in build groups                          |
+| [**Air**][Air] 🪁                                                            | Build target  | `cargo build`                          | Compiles the daemon                                                    |
+| [**Echo**][Echo] 📣                                                          | Build target  | `cargo build`                          | Compiles the scheduler                                                 |
+| [**Rest**][Rest] ⛱️                                                         | Build target  | `cargo build`                          | Builds the [Rest][Rest] compiler binary                                |
+| [**Exchange**][Exchange] 🔁                                                  | Build target  | `cargo build`                          | Builds the Element-agnostic export registry                            |
+| [**SideCar**][SideCar] 🚃                                                    | Build target  | `cargo build`                          | Builds the Node sidecar helper                                         |
 | **[Wind][Wind] 🍃 / [Sky][Sky] 🌌 / [Cocoon][Cocoon] 🦋 / [Worker][Worker] 🍩** | Build trigger | `pnpm` / [Maintain][Maintain] 💪🏻 verbs | Frontend and host packages built through [Maintain][Maintain] profiles |
 
 > [!NOTE]

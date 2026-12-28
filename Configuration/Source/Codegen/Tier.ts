@@ -6,10 +6,12 @@
 declare const __DEV__: boolean | undefined;
 
 interface LandTierGlobals {
+
 	__LandTiers?: Record<string, unknown>;
 }
 
 declare global {
+
 	interface ImportMeta {
 		readonly env: Record<string, string | undefined> & LandTierEnvironment;
 	}
@@ -22,6 +24,7 @@ const Pick = <T extends string>(
 
 	FromEnv: string | undefined,
 ): T => {
+
 	if (typeof __DEV__ !== "undefined" && __DEV__) {
 		const Injected = (globalThis as unknown as LandTierGlobals).__LandTiers;
 
@@ -42,6 +45,7 @@ const Pick = <T extends string>(
 const Tier = {} as const;
 
 if (typeof __DEV__ !== "undefined" && __DEV__) {
+
 	try {
 		console.info("[LandFix:Tier] Wind tier set resolved:", Tier);
 	} catch {

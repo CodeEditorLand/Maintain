@@ -12,6 +12,7 @@ pub(crate) fn Fn(
 
 	DryRun:bool,
 ) -> Type<bool> {
+
 	println!("\t$ {} {}", Program, Args.join(" "));
 
 	if DryRun {

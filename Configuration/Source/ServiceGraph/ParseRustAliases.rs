@@ -15,6 +15,7 @@
 
 /// Collect `use ... as Alias` bindings: Alias -> path.
 pub fn Fn(Text:&str) -> std::collections::BTreeMap<String, String> {
+
 	let Ok(File) = syn::parse_file(Text) else {
 		return std::collections::BTreeMap::new();
 	};
@@ -27,10 +28,12 @@ pub fn Fn(Text:&str) -> std::collections::BTreeMap<String, String> {
 }
 
 struct Collector {
+
 	Aliases:std::collections::BTreeMap<String, String>,
 }
 
 impl<'ast> syn::visit::Visit<'ast> for Collector {
+
 	fn visit_item_use(&mut self, Node:&'ast syn::ItemUse) {
 		CollectTree("", &Node.tree, &mut self.Aliases);
 
@@ -45,6 +48,7 @@ fn CollectTree(
 
 	Aliases:&mut std::collections::BTreeMap<String, String>,
 ) {
+
 	match Tree {
 		syn::UseTree::Path(Path) => {
 			let Next = match Prefix.is_empty() {

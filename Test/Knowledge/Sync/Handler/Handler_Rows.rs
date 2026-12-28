@@ -3,13 +3,18 @@
 /// A synthetic handler fixture yields one record with its wire name.
 #[test]
 fn Fn() {
+
 	let Found = Handler::Extract::Read::Fn::Fn(
 		concat!(
 			"pub async fn handle_file_read() {}\n",
+
 			"async fn handle_private() {}\n",
+
 			"pub fn handle_sync() {}\n",
+
 			"pub async fn handle_storage_get_items() {}\n",
 		),
+
 		"Fixture.rs",
 	)
 	.expect("the fixture parses");

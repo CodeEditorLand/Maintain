@@ -12,7 +12,9 @@
 pub fn Fn<F, V>(Root:&std::path::Path, Fence:F, Visit:V) -> Found::Struct
 where
 	F: Fn(&Entry::Struct) -> bool + Sync,
+
 	V: Fn(&Entry::Struct) -> bool + Sync, {
+
 	let Started = Instant::now();
 
 	let Injector:Injector<(PathBuf, PathBuf)> = Injector::new();

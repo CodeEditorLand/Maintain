@@ -19,6 +19,7 @@ pub fn Fn(
 
 	Profile:&crate::ServiceGraph::Profile::Struct,
 ) -> crate::ServiceGraph::ProfileResult::Struct {
+
 	let Sides:Vec<String> = Profile
 		.ReachableSides
 		.iter()
@@ -29,6 +30,7 @@ pub fn Fn(
 	let Reachable = |Side:&str| {
 		Side == "both"
 			|| Sides.iter().any(|Each| Each == Side)
+
 			|| (Side == "unknown" && Profile.IncludeUnknown)
 	};
 
@@ -56,6 +58,7 @@ pub fn Fn(
 		false => {
 			crate::ServiceGraph::DisabledImpact::Fn(
 				&Validation.Graph,
+
 				&Profile.DisabledModules,
 			)
 		},

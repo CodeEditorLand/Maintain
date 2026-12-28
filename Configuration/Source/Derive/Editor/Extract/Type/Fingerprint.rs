@@ -11,5 +11,6 @@
 
 /// Hex SHA-256 of the exact bytes that were parsed.
 pub(crate) fn Fn(Text:&str) -> String {
+
 	Hosted::Digest::Bytes::Fn(Text.as_bytes())
 }

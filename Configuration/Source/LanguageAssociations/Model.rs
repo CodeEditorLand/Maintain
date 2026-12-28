@@ -23,6 +23,7 @@ pub const Supplemental_Schema:&str = "Land.LanguageAssociationsSupplemental/1";
 /// One fingerprinted input file with its digest.
 #[derive(Clone, Debug, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
 pub struct InputDigest {
+
 	pub Path:String,
 
 	pub SHA256:String,
@@ -33,6 +34,7 @@ pub struct InputDigest {
 /// One lowercased extension suffix association in canonical registration order.
 #[derive(Clone, Debug, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
 pub struct ExtensionRow {
+
 	pub Extension:String,
 
 	pub Language:String,
@@ -41,6 +43,7 @@ pub struct ExtensionRow {
 /// One lowercased exact filename association in canonical registration order.
 #[derive(Clone, Debug, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
 pub struct FilenameRow {
+
 	pub Filename:String,
 
 	pub Language:String,
@@ -49,6 +52,7 @@ pub struct FilenameRow {
 /// One lowercased filename glob association in canonical registration order.
 #[derive(Clone, Debug, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
 pub struct PatternRow {
+
 	pub Pattern:String,
 
 	pub Language:String,
@@ -59,6 +63,7 @@ pub struct PatternRow {
 /// One lowercased language id or alias mapped to its canonical language id.
 #[derive(Clone, Debug, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
 pub struct AliasRow {
+
 	pub Alias:String,
 
 	pub Language:String,

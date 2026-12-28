@@ -33,15 +33,18 @@ use super::{
 /// One dead branch with its stable id and human-readable reason.
 #[derive(Clone, Debug)]
 pub struct DeadBranch {
+
 	pub ID:String,
 
 	pub Reason:String,
 }
 
 impl DeadBranch {
+
 	pub fn JSON(&self) -> Value {
 		Object(vec![
 			("ID", Value::String(self.ID.clone())),
+
 			("Reason", Value::String(self.Reason.clone())),
 		])
 	}
@@ -50,6 +53,7 @@ impl DeadBranch {
 /// One tier value outside its allowed union.
 #[derive(Clone, Debug)]
 pub struct InvalidTier {
+
 	pub Capability:String,
 
 	pub Value:String,
@@ -58,10 +62,13 @@ pub struct InvalidTier {
 }
 
 impl InvalidTier {
+
 	pub fn JSON(&self) -> Value {
 		Object(vec![
 			("Allowed", Strings(&self.Allowed)),
+
 			("Capability", Value::String(self.Capability.clone())),
+
 			("Value", Value::String(self.Value.clone())),
 		])
 	}
@@ -70,6 +77,7 @@ impl InvalidTier {
 /// The resolved decision for one profile or one profile x overlay variant.
 #[derive(Clone, Debug)]
 pub struct Decision {
+
 	pub Descriptor:Descriptor,
 
 	pub Tiers:BTreeMap<String, String>,
@@ -104,6 +112,7 @@ pub struct Decision {
 /// One variant decision plus the profile and overlay it was derived from.
 #[derive(Clone, Debug)]
 pub struct VariantDecision {
+
 	pub Decision:Decision,
 
 	pub Profile:String,
@@ -114,6 +123,7 @@ pub struct VariantDecision {
 /// Every profile and variant decision.
 #[derive(Clone, Debug)]
 pub struct Decisions {
+
 	pub Profiles:BTreeMap<String, Decision>,
 
 	pub Variants:BTreeMap<String, VariantDecision>,
@@ -123,12 +133,14 @@ pub struct Decisions {
 
 /// Render a defines map (`null` marks a dynamic define).
 pub fn Defines_JSON(Defines:&BTreeMap<String, Option<String>>) -> Value {
+
 	Value::Object(
 		Defines
 			.iter()
 			.map(|(Key, Entry)| {
 				(
 					Key.clone(),
+
 					match Entry {
 						Some(Each) => Value::String(Each.clone()),
 
@@ -142,33 +154,51 @@ pub fn Defines_JSON(Defines:&BTreeMap<String, Option<String>>) -> Value {
 
 /// Render the dead branches array.
 pub fn DeadBranches_JSON(Branches:&[DeadBranch]) -> Value {
+
 	Value::Array(Branches.iter().map(DeadBranch::JSON).collect())
 }
 
 /// Render the invalid tiers array.
 pub fn InvalidTiers_JSON(Invalid:&[InvalidTier]) -> Value {
+
 	Value::Array(Invalid.iter().map(InvalidTier::JSON).collect())
 }
 
 impl Decision {
+
 	/// The plan's profile entry, including the service prune candidates.
 	pub fn Plan_JSON(&self, PruneCandidates:Value) -> Value {
 		Object(vec![
 			("Descriptor", self.Descriptor.Plan_JSON()),
+
 			("Tiers", StrMap(&self.Tiers)),
+
 			("TierExtras", Strings(&self.TierExtras)),
+
 			("Host", Value::String(self.Host.clone())),
+
 			("EmbeddedAssets", Value::Bool(self.EmbeddedAssets)),
+
 			("ProductFlavor", Nullable(&self.ProductFlavor)),
+
 			("Defines", Defines_JSON(&self.Defines)),
+
 			("DynamicDefines", Strings(&self.DynamicDefines)),
+
 			("RouteDispatch", StrMap(&self.RouteDispatch)),
+
 			("FallbackPrefixes", Strings(&self.FallbackPrefixes)),
+
 			("NodePrefixes", Strings(&self.NodePrefixes)),
+
 			("WebSocketPrefixes", Strings(&self.WebSocketPrefixes)),
+
 			("ReachableSides", Strings(&self.ReachableSides)),
+
 			("DeadBranches", DeadBranches_JSON(&self.DeadBranches)),
+
 			("InvalidTiers", InvalidTiers_JSON(&self.InvalidTiers)),
+
 			("PruneCandidates", PruneCandidates),
 		])
 	}
@@ -178,10 +208,15 @@ impl Decision {
 	pub fn Profile_View_JSON(&self) -> Value {
 		Object(vec![
 			("Tiers", StrMap(&self.Tiers)),
+
 			("Defines", Defines_JSON(&self.Defines)),
+
 			("DynamicDefines", Strings(&self.DynamicDefines)),
+
 			("RouteDispatch", StrMap(&self.RouteDispatch)),
+
 			("DeadBranches", DeadBranches_JSON(&self.DeadBranches)),
+
 			("ReachableSides", Strings(&self.ReachableSides)),
 		])
 	}
@@ -191,15 +226,20 @@ impl Decision {
 	pub fn Variant_View_JSON(&self) -> Value {
 		Object(vec![
 			("Tiers", StrMap(&self.Tiers)),
+
 			("Defines", Defines_JSON(&self.Defines)),
+
 			("DynamicDefines", Strings(&self.DynamicDefines)),
+
 			("RouteDispatch", StrMap(&self.RouteDispatch)),
+
 			("DeadBranches", DeadBranches_JSON(&self.DeadBranches)),
 		])
 	}
 }
 
 impl Decisions {
+
 	/// The decide-stage digest view: every profile and variant decision.
 	pub fn View_JSON(&self) -> Value {
 		let Profiles:Value = Value::Object(
@@ -222,7 +262,9 @@ impl Decisions {
 
 		Object(vec![
 			("Profiles", Profiles),
+
 			("Variants", Variants),
+
 			("OverlayNames", Strings(&self.OverlayNames)),
 		])
 	}
@@ -243,6 +285,7 @@ pub fn ResolveSharedDefines(
 
 	Table:&[DefineRow],
 ) -> (BTreeMap<String, Option<String>>, Vec<String>) {
+
 	let DevFlag = || -> bool {
 		let Explicit = Env.get("__DEV__").map(|Each| Each.trim());
 
@@ -255,6 +298,7 @@ pub fn ResolveSharedDefines(
 		}
 
 		Env.get("NODE_ENV").map(String::as_str) != Some("production")
+
 			|| Env.get("TAURI_ENV_DEBUG").map(String::as_str) == Some("true")
 	};
 
@@ -288,20 +332,25 @@ pub fn ResolveSharedDefines(
 				let Explicit = Env.get("__INCREMENT__").map(|Each| Each.trim());
 
 				let Production = Env.get("NODE_ENV").map(String::as_str)
+
 					== Some("production");
 
 				let Supplied = Env.get("Increment").map(|Each| Each.trim());
 
 				if let Some(Explicit) = Explicit.filter(|Each| !Each.is_empty())
+
 				{
 					Out.insert(Row.Define.clone(), Some(Literal(Explicit)));
 				} else if let Some(Supplied) =
 					Supplied.filter(|Each| !Each.is_empty())
+
 				{
 					Out.insert(
 						Row.Define.clone(),
+
 						Some(Literal(&format!(
 							"{}-{Supplied}",
+
 							match Production {
 								true => "PRODUCTION",
 
@@ -312,6 +361,7 @@ pub fn ResolveSharedDefines(
 				} else if Production {
 					Out.insert(
 						Row.Define.clone(),
+
 						Some(Literal("PRODUCTION-Unversioned")),
 					);
 				} else {
@@ -339,12 +389,14 @@ pub fn ResolveSharedDefines(
 
 /// Reachable service sides for one profile descriptor.
 pub fn ReachableSidesOf(Descriptor:&Descriptor) -> Vec<String> {
+
 	let mut Sides:Vec<String> = Vec::new();
 
 	let Browser = Descriptor.Workbench != "None";
 
 	let Node = ["CocoonNode", "ServerNode"]
 		.contains(&Descriptor.ExtensionHost.as_str())
+
 		|| Descriptor.Shell == "Node"
 		|| ["Server", "RemoteWeb"].contains(&Descriptor.Workbench.as_str());
 
@@ -375,6 +427,7 @@ pub fn ResolveHostOf(
 
 	Tiers:&BTreeMap<String, String>,
 ) -> (String, bool) {
+
 	let Preset = Env
 		.get("LandPreset")
 		.cloned()
@@ -421,6 +474,7 @@ pub fn DecideOne(
 
 	Values:&Values,
 ) -> Decision {
+
 	let mut Tiers:BTreeMap<String, String> = BTreeMap::new();
 
 	let mut InvalidTiers:Vec<InvalidTier> = Vec::new();
@@ -434,6 +488,7 @@ pub fn DecideOne(
 
 		Tiers.insert(
 			Capability.clone(),
+
 			Raw.cloned().unwrap_or_else(|| Row.Default.clone()),
 		);
 	}
@@ -442,6 +497,7 @@ pub fn DecideOne(
 
 	Tiers.insert(
 		"Shim".to_string(),
+
 		ShimRaw.cloned().unwrap_or_else(|| "None".to_string()),
 	);
 
@@ -453,7 +509,9 @@ pub fn DecideOne(
 		};
 
 		if Rest.is_empty()
+
 			|| !Rest.chars().all(|Each| Each.is_ascii_alphanumeric())
+
 		{
 			continue;
 		}
@@ -500,6 +558,7 @@ pub fn DecideOne(
 	for (Prefix, Capability) in &Values.ChannelRouteTier {
 		RouteTier.insert(
 			Prefix.clone(),
+
 			Tiers
 				.get(Capability)
 				.cloned()
@@ -544,6 +603,7 @@ pub fn DecideOne(
 	for Capability in Tiers.keys() {
 		Defines.insert(
 			format!("__LandTier_{Capability}__"),
+
 			Some(Literal(
 				Tiers.get(Capability).map(String::as_str).unwrap_or(""),
 			)),
@@ -553,6 +613,7 @@ pub fn DecideOne(
 	for Capability in Tiers.keys() {
 		Defines.insert(
 			format!("import.meta.env.Tier{Capability}"),
+
 			Some(Literal(
 				Tiers.get(Capability).map(String::as_str).unwrap_or(""),
 			)),
@@ -561,16 +622,19 @@ pub fn DecideOne(
 
 	Defines.insert(
 		"__LAND_ROUTE_TIER__".to_string(),
+
 		Some(Compact(&StrMap(&RouteTier))),
 	);
 
 	Defines.insert(
 		"__LAND_ROUTE_DISPATCH__".to_string(),
+
 		Some(Compact(&StrMap(&RouteDispatch))),
 	);
 
 	Defines.insert(
 		"__LAND_ROUTE_PREFIXES__".to_string(),
+
 		Some(Compact(&Strings(&Values.ChannelPrefixes))),
 	);
 
@@ -579,7 +643,9 @@ pub fn DecideOne(
 	let mut DeadBranches:Vec<DeadBranch> = Vec::new();
 
 	if Tiers.get("WebSocket").map(String::as_str) == Some("Disabled")
+
 		&& WebSocketPrefixes.is_empty()
+
 	{
 		DeadBranches.push(DeadBranch {
 			ID:"websocket:mist-unreachable".to_string(),
@@ -621,8 +687,11 @@ pub fn DecideOne(
 	}
 
 	if (IPC == Some("Node") || IPC == Some("NodeDeferred"))
+
 		&& !NodePrefixes.iter().any(|Prefix| Prefix == "__ipc__")
+
 		&& RouteDispatch.values().all(|Value| Value.as_str() != "Node")
+
 	{
 		DeadBranches.push(DeadBranch {
 			ID:"dispatch:no-node-prefix".to_string(),
@@ -675,6 +744,7 @@ pub fn DecideOne(
 
 /// Evaluate every generated profile and every profile x tier-changing overlay.
 pub fn DecideProfiles(Graph:&Graph, Values:&Values) -> Decisions {
+
 	let mut Profiles:BTreeMap<String, Decision> = BTreeMap::new();
 
 	for Name in &Graph.ProfileNames {
@@ -709,6 +779,7 @@ pub fn DecideProfiles(Graph:&Graph, Values:&Values) -> Decisions {
 
 			Variants.insert(
 				format!("{Name}+{OverlayName}"),
+
 				VariantDecision {
 					Decision,
 					Profile:Name.clone(),

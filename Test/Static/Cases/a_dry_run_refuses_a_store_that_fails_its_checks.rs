@@ -4,6 +4,7 @@
 /// first diagnostic and writes no candidate.
 #[test]
 fn Fn() {
+
 	let Fixture = Fixture::New("dry");
 
 	let Store = Fixture.Store();
@@ -18,11 +19,13 @@ fn Fn() {
 
 	assert!(
 		Why.contains("Rails_Current"),
+
 		"the refusal names the first diagnostic: {Why}"
 	);
 
 	assert!(
 		M!(Store::Knowledge::Candidate::Read(&Store) |> Default).is_empty(),
+
 		"a dry run writes no candidate"
 	);
 }

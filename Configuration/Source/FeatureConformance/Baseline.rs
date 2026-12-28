@@ -46,6 +46,7 @@ use super::{
 ///
 /// Returns a message when the baseline cannot be serialised.
 pub fn Digest_Of(Baseline:&Baseline) -> Result<String, String> {
+
 	let mut Copy = Baseline.clone();
 
 	Copy.Digest.clear();
@@ -63,6 +64,7 @@ pub fn Digest_Of(Baseline:&Baseline) -> Result<String, String> {
 ///
 /// Returns a message when the baseline cannot be serialised.
 pub fn JSON(Baseline:&Baseline) -> Result<String, String> {
+
 	let Text = serde_json::to_string_pretty(Baseline).map_err(|Cause| {
 		format!("feature conformance baseline json: {Cause}")
 	})?;
@@ -76,6 +78,7 @@ pub fn JSON(Baseline:&Baseline) -> Result<String, String> {
 ///
 /// Returns a message when the baseline digest cannot be computed.
 pub fn Build(Matrix:&Matrix) -> Result<Baseline, String> {
+
 	let mut Cells:Vec<BaselineCell> = Vec::new();
 
 	for Row in &Matrix.Features {
@@ -110,6 +113,7 @@ pub fn Build(Matrix:&Matrix) -> Result<Baseline, String> {
 }
 
 fn Cell_Of(Kind:&str, Key:&str, Cell:&CellRow) -> BaselineCell {
+
 	BaselineCell {
 		Kind:Kind.to_string(),
 
@@ -134,6 +138,7 @@ fn Cell_Of(Kind:&str, Key:&str, Cell:&CellRow) -> BaselineCell {
 /// Returns a message naming the baseline path when it cannot be read, parsed,
 /// has the wrong schema or its digest does not match its cells.
 pub fn Read(Root:&Path) -> Result<Option<Baseline>, String> {
+
 	let At = Contract::Join(Root, Contract::BaselinePath);
 
 	let Text = match std::fs::read_to_string(&At) {
@@ -152,8 +157,11 @@ pub fn Read(Root:&Path) -> Result<Option<Baseline>, String> {
 	if Baseline.Schema != Baseline_Schema {
 		return Err(format!(
 			"{}: schema `{}` is not `{Baseline_Schema}`; regenerate with `{}`",
+
 			At.display(),
+
 			Baseline.Schema,
+
 			Contract::Accept_Baseline_Regen
 		));
 	}
@@ -161,9 +169,13 @@ pub fn Read(Root:&Path) -> Result<Option<Baseline>, String> {
 	if Baseline.Domain != Contract::DomainID {
 		return Err(format!(
 			"{}: domain `{}` is not `{}`; regenerate with `{}`",
+
 			At.display(),
+
 			Baseline.Domain,
+
 			Contract::DomainID,
+
 			Contract::Accept_Baseline_Regen
 		));
 	}
@@ -173,8 +185,11 @@ pub fn Read(Root:&Path) -> Result<Option<Baseline>, String> {
 	if Baseline.Digest != Expected {
 		return Err(format!(
 			"{}: baseline digest `{}` does not match its cells (`{Expected}`); regenerate with `{}`",
+
 			At.display(),
+
 			Baseline.Digest,
+
 			Contract::Accept_Baseline_Regen
 		));
 	}
@@ -188,6 +203,7 @@ pub fn Read(Root:&Path) -> Result<Option<Baseline>, String> {
 ///
 /// Returns a message when the baseline cannot be built or written.
 pub fn Write(Root:&Path, Matrix:&Matrix) -> Result<Baseline, String> {
+
 	let Baseline = Build(Matrix)?;
 
 	let Text = JSON(&Baseline)?;
@@ -206,15 +222,18 @@ pub fn Write(Root:&Path, Matrix:&Matrix) -> Result<Baseline, String> {
 
 /// The baseline path under `Root`.
 pub fn Path_Of(Root:&Path) -> PathBuf {
+
 	Contract::Join(Root, Contract::BaselinePath)
 }
 
 fn Available(Availability:&str) -> bool {
+
 	!matches!(Availability, "Unavailable" | "Unclassified" | "")
 }
 
 /// Compare the fresh matrix against the accepted baseline.
 pub fn Diff(Baseline:&Baseline, Matrix:&Matrix) -> Vec<RegressionRow> {
+
 	let mut Out:Vec<RegressionRow> = Vec::new();
 
 	for Old in &Baseline.Cells {
@@ -235,9 +254,13 @@ pub fn Diff(Baseline:&Baseline, Matrix:&Matrix) -> Vec<RegressionRow> {
 					Status:String::from(Contract::Regression_Dropped),
 					Reason:format!(
 						"`{}` {} is absent from the fresh matrix (was {} in {})",
+
 						Old.ID,
+
 						Old.Kind,
+
 						Old.Availability,
+
 						Old.Plan.Label()
 					),
 				});
@@ -261,12 +284,19 @@ pub fn Diff(Baseline:&Baseline, Matrix:&Matrix) -> Vec<RegressionRow> {
 				Status:String::from(Contract::Regression_Lost),
 				Reason:format!(
 					"`{}` {} was {} in {} / {} and is now {} ({})",
+
 					Old.ID,
+
 					Old.Kind,
+
 					Old.Availability,
+
 					Old.Plan.Label(),
+
 					Old.Flavor.Label(),
+
 					Current.Availability,
+
 					Current.Policy
 				),
 			});
@@ -288,10 +318,15 @@ pub fn Diff(Baseline:&Baseline, Matrix:&Matrix) -> Vec<RegressionRow> {
 					Status:String::from(Contract::Regression_DefaultLost),
 					Reason:format!(
 						"`{}` {} was on by default in {} / {} and is now {}",
+
 						Old.ID,
+
 						Old.Kind,
+
 						Old.Plan.Label(),
+
 						Old.Flavor.Label(),
+
 						Current.Selection
 					),
 				});
@@ -310,10 +345,15 @@ pub fn Diff(Baseline:&Baseline, Matrix:&Matrix) -> Vec<RegressionRow> {
 					Status:String::from(Contract::Regression_Degraded),
 					Reason:format!(
 						"`{}` {} was {} in {} / {} and is now Degraded",
+
 						Old.ID,
+
 						Old.Kind,
+
 						Old.Availability,
+
 						Old.Plan.Label(),
+
 						Old.Flavor.Label()
 					),
 				});
@@ -330,11 +370,17 @@ pub fn Diff(Baseline:&Baseline, Matrix:&Matrix) -> Vec<RegressionRow> {
 					Status:String::from(Contract::Regression_StrategyChanged),
 					Reason:format!(
 						"`{}` {} strategy in {} / {} changed from {} to {}",
+
 						Old.ID,
+
 						Old.Kind,
+
 						Old.Plan.Label(),
+
 						Old.Flavor.Label(),
+
 						Old.Strategy,
+
 						Current.Strategy
 					),
 				});
@@ -345,16 +391,24 @@ pub fn Diff(Baseline:&Baseline, Matrix:&Matrix) -> Vec<RegressionRow> {
 	Out.sort_by(|Left, Right| {
 		(
 			Left.Kind.as_str(),
+
 			Left.ID.as_str(),
+
 			Left.Plan,
+
 			Left.Flavor,
+
 			Left.Status.as_str(),
 		)
 			.cmp(&(
 				Right.Kind.as_str(),
+
 				Right.ID.as_str(),
+
 				Right.Plan,
+
 				Right.Flavor,
+
 				Right.Status.as_str(),
 			))
 	});

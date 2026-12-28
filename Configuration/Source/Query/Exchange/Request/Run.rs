@@ -8,6 +8,7 @@
 /// JSON cannot be
 /// parsed or written, or `Execute` refuses the request.
 pub fn Fn(Editor:&Path, Pin:&str, Store:&Path) -> Type<()> {
+
 	let mut Bytes:Vec<u8> = Vec::new();
 
 	std::io::stdin()
@@ -49,4 +50,5 @@ use Intake::{
 };
 
 use crate::Runtime::Error::Result::Type;
+
 use super::{super::Contract::Error::Fn as Error, Execute::Fn as Execute};

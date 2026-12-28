@@ -31,6 +31,7 @@ pub(in crate::Query::Demand) fn Fn(
 
 	Input:SourceInput,
 ) -> String {
+
 	let Text = Input.Text(Database);
 
 	let Locator = Input.Locator(Database);
@@ -97,7 +98,9 @@ pub(in crate::Query::Demand) fn Fn(
 				Err(Cause) => {
 					return Refused(format!(
 						"imported type `{Name}` from `{}`: {}",
+
 						Each.Path,
+
 						Cause.join("; ")
 					));
 				},
@@ -183,8 +186,11 @@ pub(in crate::Query::Demand) fn Fn(
 	// there is no second hashing pass here: one kernel, one identity.
 	M!(Take_Ok_Or(
 		serde_json::to_string(&Lowered::Projection(Projection)),
+
 		It,
+
 		Cause,
+
 		Refused(Cause.to_string())
 	))
 }
@@ -210,6 +216,7 @@ use crate::Derive::{
 		},
 	},
 };
+
 use super::{
 	Dependency::Struct as Dependency,
 	Lowered::Enum as Lowered,

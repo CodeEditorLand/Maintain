@@ -44,6 +44,7 @@ pub const Finding_Unowned_Artifact:&str = "UnownedArtifact";
 /// The two build-stage pipelines ordered by this owner.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Pipeline {
+
 	/// The export procedure hooks (`resolve` through `settle`).
 	Export,
 
@@ -52,6 +53,7 @@ pub enum Pipeline {
 }
 
 impl Pipeline {
+
 	/// Stable spelling used in rows, messages and dependency layers.
 	pub fn As_Str(self) -> &'static str {
 		match self {
@@ -68,6 +70,7 @@ impl Pipeline {
 /// One build-order finding.
 #[derive(Debug, Clone, PartialEq, Eq, PartialOrd, Ord)]
 pub struct Finding {
+
 	/// `DependencyCycle` or `UnownedArtifact`.
 	pub Kind:String,
 
@@ -87,6 +90,7 @@ pub struct Finding {
 /// One dependency edge: `From` must run before `To`.
 #[derive(Debug, Clone, PartialEq, Eq, PartialOrd, Ord)]
 pub struct Dependency {
+
 	/// `Producer`, `export` or `legacy`.
 	pub Layer:String,
 
@@ -103,6 +107,7 @@ pub struct Dependency {
 /// One producer node in dependency order.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Producer_Node {
+
 	/// Producer id from the generation ledger.
 	pub ID:String,
 
@@ -128,6 +133,7 @@ pub struct Producer_Node {
 /// One build stage in derived order.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Stage {
+
 	/// Stable stage id (`resolve`, `derive`, `prepare`, ...).
 	pub ID:String,
 
@@ -156,6 +162,7 @@ pub struct Stage {
 /// The complete derived build-order graph (`Land.BuildOrder/1`).
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Graph {
+
 	/// Graph schema tag.
 	pub Schema:String,
 
@@ -173,6 +180,7 @@ pub struct Graph {
 }
 
 impl Graph {
+
 	/// Topological rank of one producer id, when present.
 	pub fn Rank_Of(&self, ID:&str) -> Option<usize> {
 		self.Producers.iter().find(|Each| Each.ID == ID).map(|Each| Each.Rank)
@@ -215,6 +223,7 @@ impl Graph {
 }
 
 struct Stage_Declaration {
+
 	ID:&'static str,
 
 	Pipeline:Pipeline,
@@ -230,6 +239,7 @@ struct Stage_Declaration {
 
 const Export_Stages:&[Stage_Declaration] = &[
 	Stage_Declaration {
+
 		ID:"resolve",
 
 		Pipeline:Pipeline::Export,
@@ -242,14 +252,18 @@ const Export_Stages:&[Stage_Declaration] = &[
 
 		From_Producers:false,
 	},
+
 	Stage_Declaration {
+
 		ID:"facts",
 
 		Pipeline:Pipeline::Export,
 
 		Inputs:&[
 			"Stage/Export/resolve",
+
 			"Element/Maintain/Model/Generation.json",
+
 			"Dependency/Microsoft/Dependency/Editor/**",
 		],
 
@@ -259,7 +273,9 @@ const Export_Stages:&[Stage_Declaration] = &[
 
 		From_Producers:false,
 	},
+
 	Stage_Declaration {
+
 		ID:"derive",
 
 		Pipeline:Pipeline::Export,
@@ -272,15 +288,20 @@ const Export_Stages:&[Stage_Declaration] = &[
 
 		From_Producers:true,
 	},
+
 	Stage_Declaration {
+
 		ID:"compile",
 
 		Pipeline:Pipeline::Export,
 
 		Inputs:&[
 			"Stage/Export/derive",
+
 			"Element/**/Generated/**",
+
 			"Element/**/Source/Generated/**",
+
 			".config/land/generated/**",
 		],
 
@@ -290,7 +311,9 @@ const Export_Stages:&[Stage_Declaration] = &[
 
 		From_Producers:false,
 	},
+
 	Stage_Declaration {
+
 		ID:"stage",
 
 		Pipeline:Pipeline::Export,
@@ -303,7 +326,9 @@ const Export_Stages:&[Stage_Declaration] = &[
 
 		From_Producers:false,
 	},
+
 	Stage_Declaration {
+
 		ID:"build",
 
 		Pipeline:Pipeline::Export,
@@ -316,7 +341,9 @@ const Export_Stages:&[Stage_Declaration] = &[
 
 		From_Producers:false,
 	},
+
 	Stage_Declaration {
+
 		ID:"package",
 
 		Pipeline:Pipeline::Export,
@@ -329,7 +356,9 @@ const Export_Stages:&[Stage_Declaration] = &[
 
 		From_Producers:false,
 	},
+
 	Stage_Declaration {
+
 		ID:"verify",
 
 		Pipeline:Pipeline::Export,
@@ -342,7 +371,9 @@ const Export_Stages:&[Stage_Declaration] = &[
 
 		From_Producers:false,
 	},
+
 	Stage_Declaration {
+
 		ID:"settle",
 
 		Pipeline:Pipeline::Export,
@@ -359,6 +390,7 @@ const Export_Stages:&[Stage_Declaration] = &[
 
 const Legacy_Stages:&[Stage_Declaration] = &[
 	Stage_Declaration {
+
 		ID:"prepare",
 
 		Pipeline:Pipeline::Legacy,
@@ -371,7 +403,9 @@ const Legacy_Stages:&[Stage_Declaration] = &[
 
 		From_Producers:false,
 	},
+
 	Stage_Declaration {
+
 		ID:"execute",
 
 		Pipeline:Pipeline::Legacy,
@@ -384,7 +418,9 @@ const Legacy_Stages:&[Stage_Declaration] = &[
 
 		From_Producers:false,
 	},
+
 	Stage_Declaration {
+
 		ID:"size",
 
 		Pipeline:Pipeline::Legacy,
@@ -405,6 +441,7 @@ const Aggregate_Producers:&[&str] = &["Maintain.Provenance"];
 
 /// Derive the build-order graph for one Land root.
 pub fn Build(Root:&Path) -> Result<Graph, String> {
+
 	let Map = crate::Ownership::Collect::Build(Root)?;
 
 	Build_From(&Map)
@@ -412,6 +449,7 @@ pub fn Build(Root:&Path) -> Result<Graph, String> {
 
 /// Derive the build-order graph from one ownership map.
 pub fn Build_From(Map:&Model::Map) -> Result<Graph, String> {
+
 	let IDs:Vec<String> =
 		Map.Producers.iter().map(|Each| Each.ID.clone()).collect();
 
@@ -492,6 +530,7 @@ pub fn Build_From(Map:&Model::Map) -> Result<Graph, String> {
 
 			Detail:format!(
 				"producer dependency cycle among {}",
+
 				Cyclic.join(", ")
 			),
 
@@ -509,6 +548,7 @@ pub fn Build_From(Map:&Model::Map) -> Result<Graph, String> {
 
 	for ID in &Order {
 		if let Some(Producer) = Map.Producers.iter().find(|Each| &Each.ID == ID)
+
 		{
 			let Depends_On:Vec<String> = Depends
 				.get(ID)
@@ -637,7 +677,9 @@ pub fn Build_From(Map:&Model::Map) -> Result<Graph, String> {
 
 					Detail:format!(
 						"input `{Raw}` names unowned artifact `{}`{}",
+
 						Artifact.Path,
+
 						if Accepted { " (ratcheted legacy)" } else { "" }
 					),
 
@@ -670,6 +712,7 @@ pub fn Build_From(Map:&Model::Map) -> Result<Graph, String> {
 
 /// Build and reject every blocking ordering finding.
 pub fn Check(Root:&Path) -> Result<Graph, String> {
+
 	let Graph = Build(Root)?;
 
 	Reject_Blocking(Graph)
@@ -677,6 +720,7 @@ pub fn Check(Root:&Path) -> Result<Graph, String> {
 
 /// Build from one map and reject every blocking ordering finding.
 pub fn Check_Map(Map:&Model::Map) -> Result<Graph, String> {
+
 	let Graph = Build_From(Map)?;
 
 	Reject_Blocking(Graph)
@@ -691,6 +735,7 @@ pub fn Stages(
 
 	Map:Option<&Model::Map>,
 ) -> Result<Vec<Stage>, String> {
+
 	let (Stages, _Dependencies, Findings) = Resolve_Stages(Pipeline, Map);
 
 	let Blocking:Vec<&Finding> =
@@ -709,7 +754,9 @@ pub fn Stages(
 
 	Err(format!(
 		"build order stage {}: {}",
+
 		Pipeline.As_Str(),
+
 		Lines.join("; ")
 	))
 }
@@ -718,6 +765,7 @@ pub fn Stages(
 /// of independent producers (for example catalog order) and unknown preferred
 /// ids are appended after graph nodes.
 pub fn Sort_Producers(Graph:&Graph, Preferred:&[String]) -> Vec<String> {
+
 	let IDs:Vec<String> =
 		Graph.Producers.iter().map(|Each| Each.ID.clone()).collect();
 
@@ -727,6 +775,7 @@ pub fn Sort_Producers(Graph:&Graph, Preferred:&[String]) -> Vec<String> {
 		.map(|Each| {
 			(
 				Each.ID.clone(),
+
 				Each.Depends_On.iter().cloned().collect::<BTreeSet<_>>(),
 			)
 		})
@@ -747,6 +796,7 @@ pub fn Sort_Producers(Graph:&Graph, Preferred:&[String]) -> Vec<String> {
 pub fn Validate(
 	Options:&crate::Validate::Options::Struct,
 ) -> crate::Validate::Report::Report {
+
 	let Root = Options.Root_Path();
 
 	let mut Report = crate::Validate::Report::Report::New("build-order");
@@ -760,11 +810,13 @@ pub fn Validate(
 			for Finding in &Graph.Findings {
 				let Check = format!(
 					"build-order {} [{}]",
+
 					Finding.Subject, Finding.Kind
 				);
 
 				let Detail = format!(
 					"{} {}: {}",
+
 					Finding.Layer, Finding.Subject, Finding.Detail
 				);
 
@@ -783,8 +835,11 @@ pub fn Validate(
 						"producers={} stages={} dependencies={} \
 						 ratcheted-findings={}",
 						Graph.Producers.len(),
+
 						Graph.Stages.len(),
+
 						Graph.Dependencies.len(),
+
 						Graph.Findings.len() - Blocking.len(),
 					),
 				);
@@ -802,6 +857,7 @@ pub fn Validate(
 }
 
 fn Reject_Blocking(Graph:Graph) -> Result<Graph, String> {
+
 	let Blocking:Vec<&Finding> = Graph.Blocking();
 
 	if Blocking.is_empty() {
@@ -813,6 +869,7 @@ fn Reject_Blocking(Graph:Graph) -> Result<Graph, String> {
 		.map(|Each| {
 			format!(
 				"[{}] {} {}: {}",
+
 				Each.Kind, Each.Layer, Each.Subject, Each.Detail
 			)
 		})
@@ -820,7 +877,9 @@ fn Reject_Blocking(Graph:Graph) -> Result<Graph, String> {
 
 	Err(format!(
 		"build order: {} blocking finding(s): {}",
+
 		Blocking.len(),
+
 		Lines.join("; ")
 	))
 }
@@ -830,6 +889,7 @@ fn Resolve_Stages(
 
 	Map:Option<&Model::Map>,
 ) -> (Vec<Stage>, Vec<Dependency>, Vec<Finding>) {
+
 	let Declarations:&[Stage_Declaration] = match Pipeline {
 		Pipeline::Export => Export_Stages,
 
@@ -917,6 +977,7 @@ fn Resolve_Stages(
 		for Dep in &Depends[To_Index] {
 			if let Some(From_Index) =
 				Specs.iter().position(|Each| Each.1.ID == Dep.as_str())
+
 			{
 				if From_Index != To_Index {
 					Indegree[To_Index] += 1;
@@ -970,7 +1031,9 @@ fn Resolve_Stages(
 
 			Detail:format!(
 				"{} stage dependency cycle among {}",
+
 				Pipeline.As_Str(),
+
 				Cyclic.join(", ")
 			),
 
@@ -1049,6 +1112,7 @@ fn Topo_Producers(
 
 	Preferred:&[String],
 ) -> (Vec<String>, Vec<String>) {
+
 	let ID_Set:BTreeSet<String> = IDs.iter().cloned().collect();
 
 	let Position = |ID:&str| -> usize {
@@ -1131,6 +1195,7 @@ fn Topo_Producers(
 }
 
 fn Normalize_Input(Raw:&str) -> String {
+
 	let mut Text = Raw.trim();
 
 	if Text.ends_with(')') {
@@ -1147,12 +1212,14 @@ fn Normalize_Input(Raw:&str) -> String {
 }
 
 fn Clean_Output(Raw:&str) -> String {
+
 	let Base = Raw.split('#').next().unwrap_or(Raw).trim();
 
 	Base.trim_end_matches('/').replace('\\', "/")
 }
 
 fn Selector_Matches(Output:&str, Input:&str) -> bool {
+
 	let Output = Output.trim();
 
 	let Input = Input.trim();
@@ -1177,19 +1244,25 @@ fn Selector_Matches(Output:&str, Input:&str) -> bool {
 }
 
 fn Looks_Generated(Raw:&str) -> bool {
+
 	Raw.contains("Generated/")
+
 		|| Raw.contains("Generated\\")
+
 		|| Raw.starts_with(".config/land/generated")
+
 		|| Raw.starts_with("Target/Knowledge.redb")
 }
 
 fn Looks_File(Path:&str) -> bool {
+
 	let Name = Path.rsplit('/').next().unwrap_or(Path);
 
 	Name.contains('.')
 }
 
 fn Artifact_Matches_Input(Artifact:&Model::Artifact, Input:&str) -> bool {
+
 	let Path = Artifact.Path.as_str();
 
 	if Path == Input {
@@ -1208,15 +1281,20 @@ fn Artifact_Matches_Input(Artifact:&Model::Artifact, Input:&str) -> bool {
 }
 
 fn Ratchet_Accepts(Path:&str) -> bool {
+
 	crate::Ownership::Ratchet::Accepts(
 		crate::Ownership::Contract::Finding_Artifact_Without_Producer,
+
 		Path,
+
 		"",
+
 		"",
 	)
 }
 
 fn Producer_Stage(Producer:&Model::Producer) -> &'static str {
+
 	if Producer.Owner == "Rest" || Producer.ID == "Maintain.RestFacts" {
 		"facts"
 	} else {

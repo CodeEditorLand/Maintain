@@ -37,6 +37,7 @@ pub mod Scan;
 /// Returns `Enum::IO` when a chosen file cannot be read, and `Enum::Refused`
 /// when any scanned output contains a forbidden name.
 pub fn Fn(LandRoot:&Path, Targets:&[String], DryRun:bool) -> Type<()> {
+
 	let Chosen:Vec<String> = match Targets.is_empty() {
 		true => {
 			["mountain", "cocoon", "sky", "worker"]
@@ -67,6 +68,7 @@ pub fn Fn(LandRoot:&Path, Targets:&[String], DryRun:bool) -> Type<()> {
 					// stem so the same row scans every host.
 					let At = LandRoot.join(format!(
 						"{Relative}{}",
+
 						std::env::consts::EXE_SUFFIX
 					));
 
@@ -83,7 +85,9 @@ pub fn Fn(LandRoot:&Path, Targets:&[String], DryRun:bool) -> Type<()> {
 
 									println!(
 										"  fail\t{}\t{} symbols",
+
 										Name,
+
 										Hits.len()
 									);
 
@@ -97,7 +101,9 @@ pub fn Fn(LandRoot:&Path, Targets:&[String], DryRun:bool) -> Type<()> {
 						None => {
 							println!(
 								"  skip\t{}\tnot built\t{}",
+
 								Name,
+
 								At.display()
 							);
 						},
@@ -108,7 +114,9 @@ pub fn Fn(LandRoot:&Path, Targets:&[String], DryRun:bool) -> Type<()> {
 			"sky" | "Sky" => {
 				let (Each, Fail) = crate::Test::Telemetry::Scan::Bundle::Fn(
 					"Sky",
+
 					&LandRoot.join("Element/Sky/Target/Static"),
+
 					DryRun,
 				)?;
 
@@ -120,7 +128,9 @@ pub fn Fn(LandRoot:&Path, Targets:&[String], DryRun:bool) -> Type<()> {
 			"worker" | "Worker" => {
 				let (Each, Fail) = crate::Test::Telemetry::Scan::Bundle::Fn(
 					"Worker",
+
 					&LandRoot.join("Element/Worker/Target"),
+
 					DryRun,
 				)?;
 
@@ -141,6 +151,7 @@ pub fn Fn(LandRoot:&Path, Targets:&[String], DryRun:bool) -> Type<()> {
 		_ => {
 			Err(Enum::Refused(format!(
 				"{} output(s) contain forbidden telemetry",
+
 				Failed
 			)))
 		},

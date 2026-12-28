@@ -11,6 +11,7 @@
 //!   shared contract.
 
 impl syn::parse::Parse for Struct {
+
 	fn parse(Input:syn::parse::ParseStream) -> syn::Result<Self> {
 		Ok(Self {
 			Variant:Input.parse()?,

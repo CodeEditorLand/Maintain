@@ -17,6 +17,7 @@ pub(crate) fn Fn(
 
 	Calls:&mut Vec<Call::Struct>,
 ) {
+
 	match Expression {
 		syn::Expr::MethodCall(Value) => {
 			match Value.method.to_string().as_str() {

@@ -67,6 +67,7 @@ const Registry_Relative:&str =
 /// covered by the same generic check, whatever its certificate shape was
 /// before the canonical `Land.Certificate/1` unification.
 fn Catalog_Certificates() -> Vec<String> {
+
 	crate::Derivation::Catalog::All()
 		.into_iter()
 		.filter(|Each| !Each.Ledger.Certificate.is_empty())
@@ -81,13 +82,16 @@ fn Report_Catalog(
 
 	Report:&mut Report::Report,
 ) {
+
 	let Findings = crate::Derivation::Catalog::Validate();
 
 	if Findings.is_empty() {
 		Report.Pass(
 			"derivation catalog registry is structurally valid",
+
 			&format!(
 				"{} domain(s) registered",
+
 				crate::Derivation::Catalog::All().len()
 			),
 		);
@@ -95,6 +99,7 @@ fn Report_Catalog(
 		for Finding in &Findings {
 			Report.Error(
 				"derivation catalog",
+
 				&format!("{}: {}", Finding.Code, Finding.Message),
 			);
 		}
@@ -106,6 +111,7 @@ fn Report_Catalog(
 	let Some(Metadata) = Registry.get("Catalog") else {
 		Report.Error(
 			"derivation registry catalog metadata",
+
 			"Derivations.json has no Catalog section",
 		);
 
@@ -116,9 +122,12 @@ fn Report_Catalog(
 
 	Report.Check(
 		"derivation registry Catalog.Schema equals the derivation catalog schema",
+
 		Schema == crate::Derivation::Catalog::Schema,
+
 		&format!(
 			"expected `{}`, found `{Schema}`",
+
 			crate::Derivation::Catalog::Schema
 		),
 	);
@@ -127,9 +136,12 @@ fn Report_Catalog(
 
 	Report.Check(
 		"derivation registry Catalog.Ledger equals the provenance ledger path",
+
 		Ledger == crate::Provenance::Contract::Ledger_Relative,
+
 		&format!(
 			"expected `{}`, found `{Ledger}`",
+
 			crate::Provenance::Contract::Ledger_Relative
 		),
 	);
@@ -156,12 +168,14 @@ fn Report_Catalog(
 	if Ledger_Findings.is_empty() {
 		Report.Pass(
 			"generation ledger Artifacts mirrors the derivation catalog projection",
+
 			&format!("{Actual} catalog domain row(s) match"),
 		);
 	} else {
 		for Finding in &Ledger_Findings {
 			Report.Error(
 				"derivation catalog ledger",
+
 				&format!("{}: {}", Finding.Code, Finding.Message),
 			);
 		}
@@ -171,10 +185,12 @@ fn Report_Catalog(
 fn Show<'a>(Value:Option<&'a str>) -> &'a str { Value.unwrap_or("undefined") }
 
 fn String_Field(Value:&serde_json::Value, Key:&str) -> Option<String> {
+
 	Value.get(Key).and_then(serde_json::Value::as_str).map(str::to_string)
 }
 
 fn String_List(Value:&serde_json::Value, Key:&str) -> Option<Vec<String>> {
+
 	Value.get(Key).and_then(serde_json::Value::as_array).map(|Array| {
 		Array
 			.iter()
@@ -197,11 +213,13 @@ fn Check_Certificate_Artifact(
 
 	Report:&mut Report::Report,
 ) {
+
 	let Path = Root.join(Relative);
 
 	if !Is_File(&Path) {
 		Report.Info(
 			&format!("certificate {ID}"),
+
 			&format!("{Relative} not generated yet; skipped"),
 		);
 
@@ -224,6 +242,7 @@ fn Check_Certificate_Artifact(
 		Err(Error) => {
 			Report.Error(
 				&format!("certificate {ID}"),
+
 				&format!("{Relative}: {Error}"),
 			);
 
@@ -236,9 +255,11 @@ fn Check_Certificate_Artifact(
 	for Problem in Hosted::Certificate::Verify(&Certificate)
 		.into_iter()
 		.chain(crate::Provenance::Digest::Fresh_Certificate(&Certificate, Root))
+
 	{
 		Problems.push(format!(
 			"certificate {} {}: {}",
+
 			Problem.Code, Problem.Path, Problem.Detail
 		));
 	}
@@ -256,12 +277,16 @@ fn Check_Certificate_Artifact(
 		&format!(
 			"derivation certificate '{ID}' is fresh and structurally valid"
 		),
+
 		Problems.is_empty(),
+
 		&match Problems.is_empty() {
 			true => {
 				format!(
 					"directInputs={Direct} globInputs={Glob} invariants={} digests={}",
+
 					Certificate.Invariants.len(),
+
 					Certificate.Inputs.len() + Certificate.Outputs.len()
 				)
 			},
@@ -278,6 +303,7 @@ fn Check_Facts(
 
 	Report:&mut Report::Report,
 ) {
+
 	let Some(_Facts) = Registry.get("Facts") else {
 		return;
 	};
@@ -296,14 +322,20 @@ fn Check_Facts(
 
 	Report.Check(
 		"every fact table is published as typed store rows with a fact snapshot row",
+
 		Snapshot.is_some(),
+
 		&match &Snapshot {
 			Some(Row) => {
 				format!(
 					"tables={} inputs={} scanned={} skipped={}",
+
 					Row.Tables.len(),
+
 					Row.Inputs.len(),
+
 					Row.Scanned,
+
 					Row.Skipped
 				)
 			},
@@ -318,13 +350,18 @@ fn Check_Facts(
 
 			Report.Check(
 				"fact scan coverage row carries matched/scanned/skipped",
+
 				Row.is_some(),
+
 				&match &Row {
 					Some(Row) => {
 						format!(
 							"matched={} scanned={} skipped={}",
+
 							Row.Matched.len(),
+
 							Row.Scanned,
+
 							Row.Skipped
 						)
 					},
@@ -347,6 +384,7 @@ fn Check_Profile_Matrix(
 
 	Report:&mut Report::Report,
 ) {
+
 	let Some(Matrix) = Registry.get("ProfileMatrix") else {
 		return;
 	};
@@ -368,6 +406,7 @@ fn Check_Profile_Matrix(
 		Ok(None) => {
 			Report.Info(
 				"profile/feature matrix",
+
 				&format!("{Plan_Relative} rows not present yet; skipped"),
 			);
 
@@ -461,7 +500,9 @@ fn Check_Profile_Matrix(
 				if Plan_Value.as_deref() != Generated_Value {
 					Findings.push(format!(
 						"{Name}: {Field} plan='{}' descriptor='{}'",
+
 						Show(Plan_Value.as_deref()),
+
 						Show(Generated_Value)
 					));
 				}
@@ -469,105 +510,149 @@ fn Check_Profile_Matrix(
 
 		Compare_String(
 			"Base",
+
 			"Base",
+
 			Generated.Base.as_deref(),
+
 			&mut Descriptor_Findings,
 		);
 
 		Compare_String(
 			"CargoProfile",
+
 			"CargoProfile",
+
 			Generated.Cargo_Profile.as_deref(),
+
 			&mut Descriptor_Findings,
 		);
 
 		Compare_String(
 			"Preset",
+
 			"Preset",
+
 			Generated.Preset.as_deref(),
+
 			&mut Descriptor_Findings,
 		);
 
 		Compare_String(
 			"Shell",
+
 			"Shell",
+
 			Generated.Shell.as_deref(),
+
 			&mut Descriptor_Findings,
 		);
 
 		Compare_String(
 			"Workbench",
+
 			"Workbench",
+
 			Generated.Workbench.as_deref(),
+
 			&mut Descriptor_Findings,
 		);
 
 		Compare_String(
 			"ExtensionHost",
+
 			"ExtensionHost",
+
 			Generated.Extension_Host.as_deref(),
+
 			&mut Descriptor_Findings,
 		);
 
 		Compare_String(
 			"Transport",
+
 			"Transport",
+
 			Generated.Transport.as_deref(),
+
 			&mut Descriptor_Findings,
 		);
 
 		Compare_String(
 			"PresetCompile",
+
 			"PresetCompile",
+
 			Generated.Preset_Compile.as_deref(),
+
 			&mut Descriptor_Findings,
 		);
 
 		Compare_String(
 			"LandRoute",
+
 			"LandRoute",
+
 			Generated.LandRoute.as_deref(),
+
 			&mut Descriptor_Findings,
 		);
 
 		Compare_String(
 			"Variant",
+
 			"Variant",
+
 			Generated.Variant.as_deref(),
+
 			&mut Descriptor_Findings,
 		);
 
 		Compare_String(
 			"Pack",
+
 			"Pack",
+
 			Generated.Pack.as_deref(),
+
 			&mut Descriptor_Findings,
 		);
 
 		Compare_String(
 			"Product",
+
 			"Product",
+
 			Generated.Product.as_deref(),
+
 			&mut Descriptor_Findings,
 		);
 
 		Compare_String(
 			"Flavor",
+
 			"Flavor",
+
 			Generated.Flavor.as_deref(),
+
 			&mut Descriptor_Findings,
 		);
 
 		Compare_String(
 			"Icon",
+
 			"Icon",
+
 			Generated.Icon.as_deref(),
+
 			&mut Descriptor_Findings,
 		);
 
 		for (Field, Plan_Key, Generated_Value) in [
 			("Reactor", "Reactor", Generated.Reactor),
+
 			("Boot", "Boot", Generated.Boot),
+
 			("DevLog", "DevLog", Generated.DevLog),
 		] {
 			let Plan_Value = Plan_Descriptor
@@ -577,6 +662,7 @@ fn Check_Profile_Matrix(
 			if Plan_Value != Generated_Value {
 				Descriptor_Findings.push(format!(
 					"{Name}: {Field} plan={:?} descriptor={:?}",
+
 					Plan_Value, Generated_Value
 				));
 			}
@@ -588,7 +674,9 @@ fn Check_Profile_Matrix(
 		if Plan_Features != Generated.Features {
 			Descriptor_Findings.push(format!(
 				"{Name}: Features plan=[{}] descriptor=[{}]",
+
 				Plan_Features.join(","),
+
 				Generated.Features.join(",")
 			));
 		}
@@ -599,7 +687,9 @@ fn Check_Profile_Matrix(
 		if Plan_Route_Features != Generated.Route_Features {
 			Descriptor_Findings.push(format!(
 				"{Name}: RouteFeatures plan=[{}] descriptor=[{}]",
+
 				Plan_Route_Features.join(","),
+
 				Generated.Route_Features.join(",")
 			));
 		}
@@ -674,6 +764,7 @@ fn Check_Profile_Matrix(
 
 		let Rest_Reactor = Descriptor.is_some_and(|Each| {
 			Each.Reactor == Some(true)
+
 				&& matches!(Each.Shell.as_deref(), Some("Browser" | "Node"))
 		});
 
@@ -701,7 +792,9 @@ fn Check_Profile_Matrix(
 			if Generated.Features != Features {
 				Mismatched_Features.push(format!(
 					"{Name}: pairings=[{}] descriptor=[{}]",
+
 					Features.join(","),
+
 					Generated.Features.join(",")
 				));
 			}
@@ -728,14 +821,18 @@ fn Check_Profile_Matrix(
 
 	Report.Check(
 		"profile feature matrix: descriptor Features equal pairings features",
+
 		Mismatched_Features.is_empty(),
+
 		&match Mismatched_Features.is_empty() {
 			true => format!("{} pair(s) agree", Pairs.len()),
 
 			false => {
 				format!(
 					"{} mismatch(es): {}",
+
 					Mismatched_Features.len(),
+
 					Sample(&Mismatched_Features, 6)
 				)
 			},
@@ -762,6 +859,7 @@ fn Check_Profile_Matrix(
 /// Run the structured-derivation checks through the shared-Deriver seam when
 /// one is wired, otherwise through the serialized artifacts.
 pub fn Run(Options:&Options::Struct) -> Report::Report {
+
 	let Provider = crate::Validate::Derivation::Shared();
 
 	Run_With(Options, Provider.as_deref())
@@ -773,6 +871,7 @@ pub fn Run_With(
 
 	Provider:Option<&dyn crate::Validate::Derivation::Provider>,
 ) -> Report::Report {
+
 	let Root = Options.Root_Path();
 
 	let mut Report = Report::Report::New("derivations");
@@ -782,6 +881,7 @@ pub fn Run_With(
 	if !Is_File(&Registry_Path) {
 		Report.Error(
 			"derivation registry exists",
+
 			&format!("{Registry_Relative} is missing"),
 		);
 
@@ -801,8 +901,10 @@ pub fn Run_With(
 	if Registry.get("Schema").and_then(serde_json::Value::as_i64) != Some(1) {
 		Report.Error(
 			"derivation registry schema",
+
 			&format!(
 				"Schema must be 1, found {}",
+
 				Registry
 					.get("Schema")
 					.map(serde_json::Value::to_string)
@@ -842,16 +944,22 @@ pub fn Run_With(
 
 				Report.Check(
 					"fact scan coverage row carries matched/scanned/skipped",
+
 					Facts.Meta_Ok,
+
 					&Facts.Meta_Detail,
 				);
 
 				Report.Info(
 					"fact derivations",
+
 					&format!(
 						"{} generator table(s), {} additional fact artifact(s): {}",
+
 						Facts.Expected.len(),
+
 						Facts.Additional.len(),
+
 						Facts.Additional.join(", ")
 					),
 				);
@@ -866,6 +974,7 @@ pub fn Run_With(
 					Ok(None) => {
 						Report.Info(
 							&format!("certificate {ID}"),
+
 							"not generated yet; skipped",
 						)
 					},
@@ -877,6 +986,7 @@ pub fn Run_With(
 							.map(|Each| {
 								format!(
 									"{} {}: {}",
+
 									Each.Kind, Each.Subject, Each.Detail
 								)
 							})
@@ -886,14 +996,20 @@ pub fn Run_With(
 							&format!(
 								"derivation certificate '{ID}' is fresh and consistent"
 							),
+
 							Checked.Findings.is_empty(),
+
 							&match Checked.Findings.is_empty() {
 								true => {
 									format!(
 										"directInputs={} globInputs={} invariants={} digests={}",
+
 										Checked.Direct_Inputs,
+
 										Checked.Glob_Inputs,
+
 										Checked.Invariants,
+
 										Checked.Digests_Checked
 									)
 								},
@@ -977,14 +1093,18 @@ pub fn Run_With(
 
 				Report.Check(
 					"profile feature matrix: descriptor Features equal pairings features",
+
 					Matrix.Feature_Mismatches.is_empty(),
+
 					&match Matrix.Feature_Mismatches.is_empty() {
 						true => format!("{} pair(s) agree", Matrix.Pairings),
 
 						false => {
 							format!(
 								"{} mismatch(es): {}",
+
 								Matrix.Feature_Mismatches.len(),
+
 								Sample(&Matrix.Feature_Mismatches, 6)
 							)
 						},
@@ -1023,8 +1143,11 @@ pub fn Run_With(
 
 		Check_Certificate_Artifact(
 			&Root,
+
 			&ID,
+
 			Entry.Ledger.Certificate,
+
 			&mut Report,
 		);
 	}
