@@ -5,7 +5,10 @@
  *
  * - `MapPath(Pathname) -> Array<{ Base: "Host" | "Tree", Relative: string }>`:
  *   maps one request path to candidate files, in order. `/` maps to
- *   `Host/index.html`; `/Static/Application/vs/*` maps to `Tree/out/vs/*`;
+ *   `Host/index.html`; `/Static/Application/vs/*` and the bare `/vs/*` alias
+ *   map to `Tree/out/vs/*` (the bare alias covers the non-bundled
+ *   `Workbench/Browser.astro` entry and upstream modules that request `/vs/...`
+ *   at the origin root);
  *   `/Static/Application/{extensions,node_modules,node_modules.asar,resources}/*`
  *   and the root manifests map to `Tree/*`; every other `/Static/*` path and
  *   the Worker runtime, `RestBundle`, `_astro`, `Bundled`, `Favicon` and
@@ -18,7 +21,9 @@
  * - `CreateServer(Options?) -> http.Server`: serves only GET and HEAD from the
  *   Rest tree root (`Root` defaults to this script's directory), refuses path
  *   traversal outside the selected base and falls back to `Host/index.html`
- *   for extensionless page routes.
+ *   for extensionless page routes. Internal paths (`/serve.js`, `/Host/*`,
+ *   `/out/*`, `/rewrite/*`) are refused with 404; the compiled tree is only
+ *   reachable through `/Static/Application/vs/*` and the `/vs/*` alias.
  * - `MIME`: extension-to-content-type table used for every response.
  *
  * ## Limits
@@ -126,8 +131,30 @@ export const MapPath = (Pathname) => {
 
 	if (!Clean.startsWith("/")) Clean = `/${Clean}`;
 
+	// The host script and the internal `Host/` staging directory are never
+	// request paths: `/serve.js` would expose the host source, and `/Host/...`
+	// would bypass the `/RestBundle`/`/_astro`/`/Static/Bundled` aliases.
+	if (
+		Clean === "/serve.js" ||
+		Clean === "/Host" ||
+		Clean.startsWith("/Host/") ||
+		Clean === "/out" ||
+		Clean.startsWith("/out/") ||
+		Clean === "/rewrite" ||
+		Clean.startsWith("/rewrite/")
+	) {
+		return [];
+	}
+
 	if (Clean === "/" || Clean === "/index.html") {
 		return [{ Base: "Host", Relative: "index.html" }];
+	}
+
+	// Bare `/vs/...` is the non-bundled Sky Browser layout's entry path and the
+	// path some upstream modules request at the origin root. Serve it from the
+	// compiled Rest tree exactly like `/Static/Application/vs/...`.
+	if (Clean.startsWith("/vs/")) {
+		return [{ Base: "Tree", Relative: `out${Clean}` }];
 	}
 
 	if (Clean.startsWith("/Static/Application/")) {

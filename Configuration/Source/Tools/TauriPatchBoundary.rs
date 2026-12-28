@@ -620,12 +620,27 @@ pub fn Check(Root:&Path) -> crate::Validate::Report::Report {
 		));
 
 		for Key in ["Profile", "Pack", "Bundle", "Compiler"] {
+			// `Build.rs` names these keys in its `DIAGNOSTIC` exclusion list, so
+			// a raw quoted-literal scan flags the very code that keeps them out
+			// of the binary. Require the exclusion entry and forbid a literal
+			// `cargo:rustc-env=<Key>=` emission instead.
+			let Diagnostic_List = BuildScript
+				.split_once("const DIAGNOSTIC")
+				.and_then(|(_, Rest)| Rest.split_once("];"))
+				.map(|(List, _)| List)
+				.unwrap_or("");
+
+			let Excluded = Diagnostic_List.contains(&format!("\"{Key}\""));
+
+			let Emitted =
+				BuildScript.contains(&format!("cargo:rustc-env={Key}="));
+
 			Report.Check(
 				&format!(
 					"mountain: {Key} is not baked as a compile-time input"
 				),
-				!BuildScript.contains(&format!("\"{Key}\"")),
-				"",
+				Excluded && !Emitted,
+				&format!("excluded={Excluded} literalEmit={Emitted}"),
 			);
 
 			Report.Check(

@@ -120,7 +120,12 @@ pub(crate) fn Fn(Environment:&HashMap<String, String>) -> Type<()> {
 	.map_err(Enum::Refused);
 
 	if Outcome.is_ok() {
-		let _ = std::fs::write(&Marker, &MarkerValue);
+		if let Err(Cause) = std::fs::write(&Marker, &MarkerValue) {
+			eprintln!(
+				"warn: [Prepare] could not write Rest/Tree marker {}: {Cause}",
+				Marker.display()
+			);
+		}
 	}
 
 	Outcome

@@ -582,6 +582,10 @@ pub fn Astro_Masked(Text:&str) -> String {
 		})
 		.collect();
 
+	// `<script>` bodies are searched only after the frontmatter: a frontmatter
+	// comment or string may mention `<script>` without being a tag.
+	let mut Search = 0usize;
+
 	// Frontmatter: the first line is exactly `---` (optionally trailing
 	// spaces), ending at the next such line.
 	if Bytes.starts_with(b"---") {
@@ -630,12 +634,12 @@ pub fn Astro_Masked(Text:&str) -> String {
 			for Index in Body_Start..Body_End {
 				Out[Index] = Bytes[Index];
 			}
+
+			Search = Body_End;
 		}
 	}
 
 	// `<script ...> ... </script>` bodies.
-	let mut Search = 0usize;
-
 	while Search < Length {
 		let mut Found:Option<usize> = None;
 
@@ -663,6 +667,22 @@ pub fn Astro_Masked(Text:&str) -> String {
 
 		if Open_End >= Length {
 			break;
+		}
+
+		// A self-closing `<script ... />` tag has no body: skip it instead of
+		// copying the surrounding markup as if it were script source.
+		let mut Before_Close = Open_End;
+
+		while Before_Close > Start
+			&& matches!(Bytes[Before_Close - 1], b' ' | b'\t' | b'\r' | b'\n')
+		{
+			Before_Close -= 1;
+		}
+
+		if Before_Close > Start && Bytes[Before_Close - 1] == b'/' {
+			Search = Open_End + 1;
+
+			continue;
 		}
 
 		let Body_Start = Open_End + 1;
@@ -2618,6 +2638,11 @@ pub struct Runtime_Rust_Hit {
 
 struct Runtime_Rust_Visitor {
 	Hits:Vec<Runtime_Rust_Hit>,
+
+	/// Names bound by this file's own items or non-parser imports. A parser
+	/// crate shares names with ordinary domain types (`Style` in the syntax
+	/// highlighter), and a local binding shadows the extern crate name.
+	Local:std::collections::BTreeSet<String>,
 }
 
 fn Is_Parser_Crate_Name(Name:&str) -> bool {
@@ -2627,6 +2652,116 @@ fn Is_Parser_Crate_Name(Name:&str) -> bool {
 		|| Name == "Typecheck"
 		|| Name.starts_with("oxc_")
 		|| Name.starts_with("tsrs_")
+}
+
+fn Collect_Use_Bindings(
+	Tree:&syn::UseTree,
+	Root:Option<&str>,
+	Out:&mut std::collections::BTreeSet<String>,
+) {
+	match Tree {
+		syn::UseTree::Path(Path) => {
+			let Name = Path.ident.to_string();
+
+			let Root = match Root {
+				Some(Root) => Root.to_string(),
+
+				None => Name.clone(),
+			};
+
+			if Is_Parser_Crate_Name(&Root) {
+				return;
+			}
+
+			Collect_Use_Bindings(&Path.tree, Some(Root.as_str()), Out);
+		},
+
+		syn::UseTree::Name(Name) => {
+			if !Root.map(Is_Parser_Crate_Name).unwrap_or(false) {
+				Out.insert(Name.ident.to_string());
+			}
+		},
+
+		syn::UseTree::Rename(Rename) => {
+			if !Root.map(Is_Parser_Crate_Name).unwrap_or(false) {
+				Out.insert(Rename.rename.to_string());
+			}
+		},
+
+		syn::UseTree::Group(Group) => {
+			for Item in &Group.items {
+				Collect_Use_Bindings(Item, Root, Out);
+			}
+		},
+
+		syn::UseTree::Glob(_) => {},
+	}
+}
+
+struct Local_Binding_Visitor {
+	Names:std::collections::BTreeSet<String>,
+}
+
+impl<'ast> syn::visit::Visit<'ast> for Local_Binding_Visitor {
+	fn visit_item_struct(&mut self, Node:&'ast syn::ItemStruct) {
+		self.Names.insert(Node.ident.to_string());
+
+		syn::visit::visit_item_struct(self, Node);
+	}
+
+	fn visit_item_enum(&mut self, Node:&'ast syn::ItemEnum) {
+		self.Names.insert(Node.ident.to_string());
+
+		syn::visit::visit_item_enum(self, Node);
+	}
+
+	fn visit_item_union(&mut self, Node:&'ast syn::ItemUnion) {
+		self.Names.insert(Node.ident.to_string());
+
+		syn::visit::visit_item_union(self, Node);
+	}
+
+	fn visit_item_type(&mut self, Node:&'ast syn::ItemType) {
+		self.Names.insert(Node.ident.to_string());
+
+		syn::visit::visit_item_type(self, Node);
+	}
+
+	fn visit_item_trait(&mut self, Node:&'ast syn::ItemTrait) {
+		self.Names.insert(Node.ident.to_string());
+
+		syn::visit::visit_item_trait(self, Node);
+	}
+
+	fn visit_item_mod(&mut self, Node:&'ast syn::ItemMod) {
+		self.Names.insert(Node.ident.to_string());
+
+		syn::visit::visit_item_mod(self, Node);
+	}
+
+	fn visit_item_const(&mut self, Node:&'ast syn::ItemConst) {
+		self.Names.insert(Node.ident.to_string());
+
+		syn::visit::visit_item_const(self, Node);
+	}
+
+	fn visit_item_static(&mut self, Node:&'ast syn::ItemStatic) {
+		self.Names.insert(Node.ident.to_string());
+
+		syn::visit::visit_item_static(self, Node);
+	}
+
+	fn visit_item_fn(&mut self, Node:&'ast syn::ItemFn) {
+		self.Names.insert(Node.sig.ident.to_string());
+
+		syn::visit::visit_item_fn(self, Node);
+	}
+
+	fn visit_item_use(&mut self, Node:&'ast syn::ItemUse) {
+		Collect_Use_Bindings(&Node.tree, None, &mut self.Names);
+
+		syn::visit::visit_item_use(self, Node);
+	}
 }
 
 impl<'ast> syn::visit::Visit<'ast> for Runtime_Rust_Visitor {
@@ -2657,7 +2792,7 @@ impl<'ast> syn::visit::Visit<'ast> for Runtime_Rust_Visitor {
 		if let Some(First) = Node.segments.first() {
 			let Name = First.ident.to_string();
 
-			if Is_Parser_Crate_Name(&Name) {
+			if Is_Parser_Crate_Name(&Name) && !self.Local.contains(&Name) {
 				self.Hits.push(Runtime_Rust_Hit {
 					ID:String::from("Syntactic/Style/Eliminate/oxc/tsrs call"),
 					Line:Node.span().start().line,
@@ -2683,7 +2818,7 @@ impl<'ast> syn::visit::Visit<'ast> for Runtime_Rust_Visitor {
 			syn::UseTree::Path(Path) => {
 				let Name = Path.ident.to_string();
 
-				if Is_Parser_Crate_Name(&Name) {
+				if Is_Parser_Crate_Name(&Name) && !self.Local.contains(&Name) {
 					self.Hits.push(Runtime_Rust_Hit {
 						ID:String::from(
 							"Syntactic/Style/Eliminate/oxc/tsrs call",
@@ -2725,7 +2860,16 @@ pub fn Extract_Runtime_Rust_Hits(
 	let File = syn::parse_file(Source)
 		.map_err(|Error| format!("runtime source: {Error}"))?;
 
-	let mut Visitor = Runtime_Rust_Visitor { Hits:Vec::new() };
+	let mut Bindings = Local_Binding_Visitor {
+		Names:std::collections::BTreeSet::new(),
+	};
+
+	syn::visit::Visit::visit_file(&mut Bindings, &File);
+
+	let mut Visitor = Runtime_Rust_Visitor {
+		Hits:Vec::new(),
+		Local:Bindings.Names,
+	};
 
 	syn::visit::Visit::visit_file(&mut Visitor, &File);
 
@@ -2852,11 +2996,9 @@ pub fn Extract_Fact_Table_Names(Source:&str) -> Result<Vec<String>, String> {
 
 	let mut Out:Vec<String> = Vec::new();
 
-	for Item in &File.items {
-		if let syn::Item::Macro(Invocation) = Item {
-			Collect_Table_Macro_Names(Invocation.mac.tokens.clone(), &mut Out);
-		}
-	}
+	// The `Table!` invocations live inside `pub fn Fn`, not at file top level:
+	// walk the whole token tree so nested macro calls are found too.
+	Collect_Table_Macro_Names(quote::ToTokens::to_token_stream(&File), &mut Out);
 
 	Out.sort();
 

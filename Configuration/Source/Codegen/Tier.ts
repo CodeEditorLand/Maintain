@@ -9,7 +9,7 @@ interface LandTierGlobals {
 }
 declare global {
 	interface ImportMeta {
-		readonly env: Record<string, string | undefined>;
+		readonly env: Record<string, string | undefined> & LandTierEnvironment;
 	}
 }
 const Pick = <T extends string>(Capability: string, Fallback: T, FromEnv: string | undefined): T => {

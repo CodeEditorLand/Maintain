@@ -41,7 +41,10 @@
 //! ## Limits
 //!
 //! - The ratchet patterns are line-oriented Rust `regex` scans over production
-//!   Rust outside test files, matching the JavaScript validator's counts.
+//!   Rust: test files, items carrying `#[cfg(test)]` (parsed with `syn` for
+//!   their line ranges), comment lines and this validator's own source are
+//!   skipped so test assertions, doc snippets and the pattern table never count
+//!   as production debt.
 //! - The `.fcd` scan covers the authored trees (`Element`, `Substrate`,
 //!   `Container`, `Script`, `Documentation`, `Model`, `Require`, `.config`,
 //!   `.github`, `.vscode`, `.cargo`) plus the top-level authored files, while
@@ -72,6 +75,9 @@ use crate::Validate::{
 		Write_JSON,
 	},
 };
+
+use quote::ToTokens as _;
+use syn::spanned::Spanned as _;
 
 /// Relative path of the ratchet baseline.
 pub const Baseline_Relative:&str =
@@ -157,6 +163,84 @@ fn Is_Test_File(Name:&str) -> bool {
 		|| Lower.ends_with(".tests.rs")
 		|| Lower.ends_with("-test.rs")
 		|| Lower.ends_with("-tests.rs")
+}
+
+/// The validator's own source names every ratchet pattern in its docs and
+/// regex table; it is not production debt and never counts.
+const Ratchet_Allowed_Paths:&[&str] =
+	&["Element/Maintain/Configuration/Source/Validate/Check/Shared_Framework.rs"];
+
+/// Attributes of one syn item variant.
+fn Item_Attrs(Item:&syn::Item) -> &[syn::Attribute] {
+	match Item {
+		syn::Item::Const(Each) => &Each.attrs,
+		syn::Item::Enum(Each) => &Each.attrs,
+		syn::Item::ExternCrate(Each) => &Each.attrs,
+		syn::Item::Fn(Each) => &Each.attrs,
+		syn::Item::ForeignMod(Each) => &Each.attrs,
+		syn::Item::Impl(Each) => &Each.attrs,
+		syn::Item::Macro(Each) => &Each.attrs,
+		syn::Item::Mod(Each) => &Each.attrs,
+		syn::Item::Static(Each) => &Each.attrs,
+		syn::Item::Struct(Each) => &Each.attrs,
+		syn::Item::Trait(Each) => &Each.attrs,
+		syn::Item::TraitAlias(Each) => &Each.attrs,
+		syn::Item::Type(Each) => &Each.attrs,
+		syn::Item::Union(Each) => &Each.attrs,
+		syn::Item::Use(Each) => &Each.attrs,
+		_ => &[],
+	}
+}
+
+/// Whether an attribute is `#[cfg(test)]` (or an `all(...)` that requires it).
+fn Is_Cfg_Test(Attr:&syn::Attribute) -> bool {
+	let Tokens = Attr.meta.to_token_stream().to_string().replace(' ', "");
+
+	Tokens == "cfg(test)"
+		|| (Tokens.starts_with("cfg(all(") && Tokens.contains("test"))
+}
+
+/// 1-based inclusive line ranges of items carrying `#[cfg(test)]` in `Text`.
+fn Test_Item_Ranges(Text:&str) -> Vec<(usize, usize)> {
+	let Ok(File) = syn::parse_file(Text) else {
+		return Vec::new();
+	};
+
+	struct Collect<'a> {
+		Ranges:&'a mut Vec<(usize, usize)>,
+	}
+
+	impl<'ast> syn::visit::Visit<'ast> for Collect<'_> {
+		fn visit_item(&mut self, Item:&'ast syn::Item) {
+			let Attrs = Item_Attrs(Item);
+
+			if Attrs.iter().any(Is_Cfg_Test) {
+				let Start = Attrs
+					.iter()
+					.map(|Attr| Attr.span().start().line)
+					.min()
+					.unwrap_or_else(|| Item.span().start().line);
+
+				let End = Item.span().end().line;
+
+				self.Ranges.push((Start, End));
+
+				return;
+			}
+
+			syn::visit::visit_item(self, Item);
+		}
+	}
+
+	let mut Ranges:Vec<(usize, usize)> = Vec::new();
+
+	{
+		let mut Visitor = Collect { Ranges:&mut Ranges };
+
+		syn::visit::Visit::visit_file(&mut Visitor, &File);
+	}
+
+	Ranges
 }
 
 fn Find_Fcd(Text:&str) -> Option<usize> {
@@ -740,13 +824,34 @@ pub fn Run(Options:&Options::Struct) -> Report::Report {
 		};
 
 		for File in Walk(&Start, &Walk_Options) {
+			let Relative = Relative_To(&Root, &File);
+
+			if Ratchet_Allowed_Paths.contains(&Relative.as_str()) {
+				continue;
+			}
+
 			let Ok(Text) = Read_Text(&File) else {
 				continue;
 			};
 
 			Rust_Files_Scanned += 1;
 
+			let Test_Ranges = Test_Item_Ranges(&Text);
+
 			for (Index, Line) in Text.lines().enumerate() {
+				let Number = Index + 1;
+
+				if Line.trim_start().starts_with("//") {
+					continue;
+				}
+
+				if Test_Ranges
+					.iter()
+					.any(|(Start, End)| Number >= *Start && Number <= *End)
+				{
+					continue;
+				}
+
 				for (ID, Regex, _) in &Rules {
 					let Matches = Regex.find_iter(Line).count();
 
@@ -762,7 +867,7 @@ pub fn Run(Options:&Options::Struct) -> Report::Report {
 						if Samples.len() < 5 {
 							Samples.push(format!(
 								"{}:{}",
-								Relative_To(&Root, &File),
+								Relative,
 								Index + 1
 							));
 						}

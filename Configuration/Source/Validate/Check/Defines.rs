@@ -462,17 +462,15 @@ pub fn Run(Options:&Options::Struct) -> Report::Report {
 				},
 			};
 
-			let Stripped = Parse::Strip_Comments(&Text);
-
 			let (Parse_Text, Parse_Path) = match Is_Astro(&File) {
 				true => {
 					(
-						Parse::Astro_Masked(&Stripped),
+						Parse::Astro_Masked(&Text),
 						String::from("AstroFile.ts"),
 					)
 				},
 
-				false => (Stripped, Relative.clone()),
+				false => (Text.clone(), Relative.clone()),
 			};
 
 			Scanned_Files += 1;
@@ -621,12 +619,12 @@ pub fn Run(Options:&Options::Struct) -> Report::Report {
 			let (Parse_Text, Parse_Path) = match Is_Astro(&File) {
 				true => {
 					(
-						Parse::Astro_Masked(&Stripped),
+						Parse::Astro_Masked(&Text),
 						String::from("AstroFile.ts"),
 					)
 				},
 
-				false => (Stripped, Relative.clone()),
+				false => (Text.clone(), Relative.clone()),
 			};
 
 			match Parse::Extract_Land_Tiers_Reads(&Parse_Text, &Parse_Path) {

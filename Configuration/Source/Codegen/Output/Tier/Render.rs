@@ -79,6 +79,19 @@ pub fn Fn(Element:&str) -> Type<String> {
 		.Text(super::Constants::ResolutionMarker::Const)
 		.Text(Middle);
 
+	// Named optional properties for every tier key. `ImportMeta.env` is the
+	// intersection of the index signature with this interface, so dotted
+	// `import.meta.env.Tier<Capability>` reads are legal under Wind's
+	// `noPropertyAccessFromIndexSignature` (TS4111) while every other key keeps
+	// the index signature.
+	Between.Text("\ninterface LandTierEnvironment {\n");
+
+	for Each in &Capabilities {
+		Between.Text(&format!("\treadonly Tier{}?: string;\n", Each.Name));
+	}
+
+	Between.Text("}\n");
+
 	Sections.push(Section::Text(Between.Finish()));
 
 	Sections.push(Section::Declaration(Patch {
@@ -89,21 +102,24 @@ pub fn Fn(Element:&str) -> Type<String> {
 					.iter()
 					.map(|Each| {
 						// The third argument is the build-time define site
-						// (`import.meta.env["Tier<Capability>"]`). Bracket
-						// access is used because `ImportMeta.env` is typed as
-						// `Record<string, string | undefined>` and Wind enables
-						// `noPropertyAccessFromIndexSignature` (dot access on an
-						// index signature is TS4111). It is emitted as verbatim
-						// source so Vite/Rest define substitution replaces it
-						// with a string literal and the bundler constant-folds
-						// `Pick` (and any gate reading the property) at build
-						// time. The `typeof` guard keeps unbundled Node imports
-						// safe when `import.meta.env` is absent.
+						// (`import.meta.env.Tier<Capability>`). Dotted access is
+						// required: Vite and Rest fold only static member reads,
+						// so a bracket lookup would survive into the bundle and
+						// never see the define. `LandTierEnvironment` above adds
+						// the named optional properties so dotted access stays
+						// legal under Wind's `noPropertyAccessFromIndexSignature`
+						// (TS4111); the intersection keeps the index signature for
+						// every other key. It is emitted as verbatim source so
+						// define substitution replaces it with a string literal
+						// and the bundler constant-folds `Pick` (and any gate
+						// reading the property) at build time. The `typeof` guard
+						// keeps unbundled Node imports safe when
+						// `import.meta.env` is absent.
 						let Args = vec![
 							Value::String(Each.Name.to_string()),
 							Value::String(Each.Default.to_string()),
 							Value::Raw(format!(
-								"typeof import.meta.env === \"object\" ? import.meta.env[\"Tier{}\"] : undefined",
+								"typeof import.meta.env === \"object\" ? import.meta.env.Tier{} : undefined",
 								Each.Name
 							)),
 						];
