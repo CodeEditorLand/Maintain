@@ -74,6 +74,8 @@ pub mod ContributionGraph;
 
 pub mod Debug;
 
+pub mod DecisionPolicy;
+
 pub mod Derive;
 
 pub mod Derivation;

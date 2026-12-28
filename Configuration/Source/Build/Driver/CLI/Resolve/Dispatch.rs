@@ -47,6 +47,23 @@ pub(crate) fn Fn(
 				Profile, Config, "  ", true, Format,
 			)
 		},
+
+		Verb::Plan { Profile } => {
+			let LandRoot = crate::Runtime::Root::Fn::Fn()?;
+
+			let Plan = crate::Build::Resolution::Plan::Fn(
+				&LandRoot,
+				Profile,
+				&Argument.EnvironmentOverride,
+			)?;
+
+			let Text = crate::Build::Resolution::Plan::JSON(&Plan)
+				.map_err(Enum::Manifest)?;
+
+			println!("{Text}");
+
+			Ok(())
+		},
 	}
 }
 

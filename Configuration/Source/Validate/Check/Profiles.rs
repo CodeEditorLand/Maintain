@@ -944,6 +944,42 @@ pub fn Run(Options:&Options::Struct) -> Report::Report {
 
 		let DevLog = Features.iter().any(|Each| Each == "DevLog");
 
+		let Debug_REPL = Features.iter().any(|Each| Each == "DebugREPL");
+
+		// Runtime-probe gate: every Mountain debug profile is driven through
+		// the Rust DebugREPL control plane, so a Mountain debug profile that
+		// omits the gate is rejected here (and at compile time by the
+		// generated descriptor invariant). `DebugREPL` is Mountain-only:
+		// Element/Rest/Cargo.toml declares no DebugREPL feature and Rest
+		// compiles no DebugREPL code, so a Rest-kind (Browser/Node) debug
+		// profile must not claim it. Release profiles never carry it.
+		let Is_Debug_Profile =
+			crate::Configuration::Profile::Kind::Is_Debug(Base);
+
+		if Is_Debug_Profile && !Rest_Kind && !Debug_REPL {
+			Fail(format!(
+				"Mountain debug profile `{Profile}` must select DebugREPL so the REPL probes can drive it (found [{Features_Joined}])"
+			));
+		}
+
+		if Is_Debug_Profile && Rest_Kind && Debug_REPL {
+			Fail(format!(
+				"Rest-kind debug profile `{Profile}` must not claim Mountain-only DebugREPL; Element/Rest/Cargo.toml does not declare it (found [{Features_Joined}])"
+			));
+		}
+
+		if !Is_Debug_Profile && Debug_REPL {
+			Fail(format!(
+				"non-debug profile `{Profile}` must not select DebugREPL (found [{Features_Joined}])"
+			));
+		}
+
+		if Debug_REPL && !DevLog {
+			Fail(format!(
+				"profile `{Profile}` selects DebugREPL without DevLog; Mountain debug profiles select both"
+			));
+		}
+
 		let Has_Rest_Gate =
 			Features.iter().any(|Each| Each == "RestReactorBuild");
 
@@ -1002,6 +1038,10 @@ pub fn Run(Options:&Options::Struct) -> Report::Report {
 
 		if Rest_Reactor {
 			Expected_Features.push(String::from("RestReactorBuild"));
+		}
+
+		if Is_Debug_Profile && !Rest_Kind {
+			Expected_Features.push(String::from("DebugREPL"));
 		}
 
 		if DevLog {

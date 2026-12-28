@@ -2,8 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - `Enum`: the five subcommands `Build`, `ListProfiles`, `ShowProfile`,
-//!   `ValidateProfile` and `Resolve`.
+//! - `Enum`: the six subcommands `Build`, `ListProfiles`, `ShowProfile`,
+//!   `ValidateProfile`, `Resolve` and `Plan`.
 //! - `MUST` every long flag and command name be written out in PascalCase; no
 //!   `rename_all`.
 //! - Refuses an invalid `--Profile` when `Configuration::Parse::Profile::Fn`
@@ -61,6 +61,14 @@ pub enum Enum {
 			alias = "format"
 		)]
 		Format:Format::Enum,
+	},
+
+	/// Print the canonical JSON build plan for one generated profile.
+	#[command(name = "Plan")]
+	Plan {
+		/// The generated profile to plan.
+		#[arg(long = "Profile", short = 'p', alias = "profile")]
+		Profile:String,
 	},
 }
 

@@ -63,7 +63,9 @@ pub struct Descriptor {
 	/// The route gates selected by the preset, in canonical order.
 	pub Route_Features:&'static [&'static str],
 
-	/// Whether the debug `DevLog` feature is selected.
+	/// Whether the debug `DevLog` feature is selected. Every debug profile is
+	/// runtime-probed, so this flag also selects `DebugREPL` immediately
+	/// before `DevLog`; release profiles keep both unset.
 	pub DevLog:bool,
 
 	/// The complete canonical Cargo feature list for this profile.

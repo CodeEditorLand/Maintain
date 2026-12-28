@@ -82,6 +82,10 @@ fn Fixture() -> (InputFacts, Vec<ProfileRow>) {
 
 		Commands:vec![String::from("test.cmd")],
 
+		ImplicitActivationEvents:vec![String::from("onCommand:test.cmd")],
+
+		NormalizedActivationEvents:vec![String::from("onCommand:test.cmd")],
+
 		Menus:vec![ManifestMenu {
 			Menu:String::from("commandPalette"),
 
@@ -302,6 +306,90 @@ fn join_resolves_references_and_flags_orphans() {
 	assert!(Graph.PruneCandidates.iter().any(|Each| {
 		Each.Kind == "APIProposal" && Each.ID == "unusedProposal"
 	}));
+}
+
+#[test]
+fn joins_rest_normalized_terminal_profile_and_uri_activation_events() {
+	let (mut Facts, Profiles) = Fixture();
+
+	let Extension = &mut Facts.Contributions.Extensions[0];
+
+	Extension.ActivationEvents =
+		vec![String::from("onUri"), String::from("onDebugResolve:node")];
+
+	Extension.ImplicitActivationEvents = vec![
+		String::from("onCommand:test.cmd"),
+		String::from("onTerminalProfile:extension.js-debug.debugTerminal"),
+	];
+
+	Extension.NormalizedActivationEvents = vec![
+		String::from("onCommand:test.cmd"),
+		String::from("onDebugResolve:node"),
+		String::from("onTerminalProfile:extension.js-debug.debugTerminal"),
+		String::from("onUri:test.ext"),
+	];
+
+	let Graph = Compute::Fn(&Facts, &Profiles).Graph;
+
+	let Event = |Name:&str| {
+		Graph
+			.ActivationEvents
+			.iter()
+			.find(|Each| Each.Event == Name)
+			.unwrap_or_else(|| panic!("missing activation event {Name}"))
+	};
+
+	let Terminal = Event("onTerminalProfile:extension.js-debug.debugTerminal");
+
+	assert_eq!(Terminal.Extension, "test.ext");
+
+	assert!(!Terminal.Declared, "terminal profile event is implicit");
+
+	let Uri = Event("onUri:test.ext");
+
+	assert!(Uri.Declared, "declared `onUri` normalizes to the scoped event");
+
+	assert!(Event("onDebugResolve:node").Declared);
+
+	assert!(!Event("onCommand:test.cmd").Declared);
+}
+
+#[test]
+fn does_not_rederive_activation_events_from_contribution_projections() {
+	let (mut Facts, Profiles) = Fixture();
+
+	let Extension = &mut Facts.Contributions.Extensions[0];
+
+	Extension.Languages = vec![super::Facts::ManifestLanguage {
+		ID:String::from("lang.bare"),
+		..Default::default()
+	}];
+
+	Extension.Views = vec![super::Facts::ManifestView {
+		ID:String::from("view.a"),
+		..Default::default()
+	}];
+
+	Extension.NormalizedActivationEvents =
+		vec![String::from("onCommand:test.cmd")];
+
+	let Graph = Compute::Fn(&Facts, &Profiles).Graph;
+
+	assert!(
+		!Graph
+			.ActivationEvents
+			.iter()
+			.any(|Each| Each.Event == "onLanguage:lang.bare"),
+		"Rest omits onLanguage without a language configuration; the graph must not add it back"
+	);
+
+	assert!(
+		!Graph
+			.ActivationEvents
+			.iter()
+			.any(|Each| Each.Event == "onView:view.a"),
+		"Rest is the single owner of implicit activation-event normalization"
+	);
 }
 
 #[test]

@@ -21,8 +21,12 @@
 //! - `MUST NOT` keep a second profile or feature list: every flavor compiles
 //!   the unified `FeatureCore` core, so `Features` is exactly `FeatureCore`,
 //!   then `ReactorBackend` for the Reactor plan, then `RestReactorBuild` for a
-//!   Rest-kind Reactor variation, then `DevLog` for a debug profile. It mirrors
-//!   `Route::Output::Cargo_Features::Compose`.
+//!   Rest-kind Reactor variation, then `DebugREPL` and `DevLog` for a Mountain
+//!   debug profile. Every Mountain debug profile is runtime-probed, so a
+//!   Mountain debug descriptor without `DebugREPL` fails to compile.
+//!   `DebugREPL` is Mountain-only, so a Rest-kind (`Browser`/`Node`) debug
+//!   descriptor composes only `DevLog` and claiming `DebugREPL` fails to
+//!   compile. It mirrors `Route::Output::Cargo_Features::Compose`.
 //! - `Route_Features` is the generated flavor/shell/transport adapter: the
 //!   route branches the preset activates at runtime, derived from its
 //!   dimensions. It is not the compiled feature list.
@@ -189,12 +193,18 @@ const fn Count_Feature(Features:&[&str], Name:&str) -> usize {
 	Count
 }
 
+/// Whether a descriptor is a Rest-kind (Browser or Node shell) profile. Rest
+/// declares no `DebugREPL` feature and compiles no DebugREPL code, so a
+/// Rest-kind descriptor never selects `DebugREPL`.
+pub const fn Rest_Kind(Descriptor:&Descriptor) -> bool {
+	Text_Equal(Descriptor.Shell, "Browser")
+		|| Text_Equal(Descriptor.Shell, "Node")
+}
+
 /// Whether a descriptor is the Reactor variation of a Rest-kind (Browser or
 /// Node shell) profile.
 pub const fn Rest_Reactor(Descriptor:&Descriptor) -> bool {
-	Descriptor.Reactor
-		&& (Text_Equal(Descriptor.Shell, "Browser")
-			|| Text_Equal(Descriptor.Shell, "Node"))
+	Descriptor.Reactor && Rest_Kind(Descriptor)
 }
 
 /// Whether one route gate must be selected for the given preset dimensions.
@@ -353,7 +363,11 @@ pub fn Expected_Route_Features(Descriptor:&Descriptor) -> Vec<&'static str> {
 
 /// The canonical unified-core composition: `FeatureCore` for every flavor and
 /// both plans, then `ReactorBackend` when `Reactor`, then `RestReactorBuild`
-/// for a Rest-kind Reactor variation, then `DevLog` when selected.
+/// for a Rest-kind Reactor variation, then `DebugREPL` (Mountain debug
+/// profiles only) and `DevLog` when selected. Every Mountain debug profile is
+/// runtime-probed, so a Mountain debug descriptor (`DevLog`) that omits
+/// `DebugREPL` is rejected at compile time; a Rest-kind debug descriptor that
+/// claims Mountain-only `DebugREPL` is rejected too.
 const fn Unified_Composition_Consistent(Descriptor:&Descriptor) -> bool {
 	let Features = Descriptor.Features;
 
@@ -386,6 +400,16 @@ const fn Unified_Composition_Consistent(Descriptor:&Descriptor) -> bool {
 	}
 
 	if Descriptor.DevLog {
+		if !Rest_Kind(Descriptor) {
+			if Index >= Features.len()
+				|| !Text_Equal(Features[Index], "DebugREPL")
+			{
+				return false;
+			}
+
+			Index += 1;
+		}
+
 		if Index >= Features.len() || !Text_Equal(Features[Index], "DevLog") {
 			return false;
 		}
@@ -398,7 +422,8 @@ const fn Unified_Composition_Consistent(Descriptor:&Descriptor) -> bool {
 
 /// Transitional legacy composition (pre-unified-core descriptor table):
 /// `ReactorBackend` when `Reactor`, then the preset `Route_Features`, then
-/// `RestReactorBuild` for a Rest-kind Reactor variation, then `DevLog`.
+/// `RestReactorBuild` for a Rest-kind Reactor variation, then `DebugREPL`
+/// (Mountain profiles only) and `DevLog`.
 /// Accepted only so Maintain can compile with the committed table and
 /// regenerate it; drop this arm after regeneration.
 const fn Legacy_Composition_Consistent(Descriptor:&Descriptor) -> bool {
@@ -443,6 +468,16 @@ const fn Legacy_Composition_Consistent(Descriptor:&Descriptor) -> bool {
 	}
 
 	if Descriptor.DevLog {
+		if !Rest_Kind(Descriptor) {
+			if Index >= Features.len()
+				|| !Text_Equal(Features[Index], "DebugREPL")
+			{
+				return false;
+			}
+
+			Index += 1;
+		}
+
 		if Index >= Features.len() || !Text_Equal(Features[Index], "DevLog") {
 			return false;
 		}

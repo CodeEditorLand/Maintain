@@ -837,38 +837,24 @@ pub fn Fn(Facts:&InputFacts, Profiles:&[ProfileRow]) -> Computed {
 		});
 	}
 
-	// Activation events: declared plus implicit from contributed commands,
-	// languages and views (the three implicit generators mirrored here).
+	// Activation events: Rest normalizes declared and implicit events once
+	// (`NormalizedActivationEvents`, mirroring upstream
+	// `ImplicitActivationEvents`); the graph consumes that typed list instead
+	// of re-deriving generators from the contribution projections.
 	let mut Activations:BTreeMap<(String, String), bool> = BTreeMap::new();
 
 	for Extension in &Extensions {
-		for Event in &Extension.ActivationEvents {
+		for Event in &Extension.NormalizedActivationEvents {
 			if Event.is_empty() {
 				continue;
 			}
 
-			Activations.insert((Extension.ID.clone(), Event.clone()), true);
-		}
+			let Declared = Extension.ActivationEvents.iter().any(|Each| {
+				Each.as_str() == Event.as_str()
+					|| (Each.as_str() == "onUri" && Event.starts_with("onUri:"))
+			});
 
-		for Command in &Extension.Commands {
-			Activations
-				.entry((Extension.ID.clone(), format!("onCommand:{Command}")))
-				.or_insert(false);
-		}
-
-		for Language in &Extension.Languages {
-			Activations
-				.entry((
-					Extension.ID.clone(),
-					format!("onLanguage:{}", Language.ID),
-				))
-				.or_insert(false);
-		}
-
-		for View in &Extension.Views {
-			Activations
-				.entry((Extension.ID.clone(), format!("onView:{}", View.ID)))
-				.or_insert(false);
+			Activations.insert((Extension.ID.clone(), Event.clone()), Declared);
 		}
 	}
 
@@ -1579,12 +1565,19 @@ pub fn Fn(Facts:&InputFacts, Profiles:&[ProfileRow]) -> Computed {
 	}
 
 	if Facts.Contributions.Skipped > 0 {
+		let Skipped_Names = if Facts.Contributions.SkippedDirectories.is_empty()
+		{
+			String::new()
+		} else {
+			format!(": {}", Facts.Contributions.SkippedDirectories.join(", "))
+		};
+
 		Findings.push(ComputedFinding {
 			Severity:"Warning",
 			Code:String::from("manifest-skipped"),
 			Message:format!(
-				"{} built-in extension manifest(s) were unreadable or unparseable",
-				Facts.Contributions.Skipped
+				"{} built-in extension directory/directories carry no readable package.json manifest{Skipped_Names}",
+				Facts.Contributions.Skipped,
 			),
 			Subject:None,
 		});

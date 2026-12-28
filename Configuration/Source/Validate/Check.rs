@@ -31,6 +31,8 @@ pub mod Facts;
 
 pub mod Golden;
 
+pub mod Inventory_Drift;
+
 pub mod Knowledge_DCE_Parity;
 
 pub mod Oxc_Facade;

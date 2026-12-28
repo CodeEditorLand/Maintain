@@ -20,6 +20,7 @@ pub const Const:&[(&str, Verb::Enum)] = &[
 	("Tier", Verb::Enum::Tier),
 	("SwallowRules", Verb::Enum::SwallowRules),
 	("Reverse", Verb::Enum::Reverse),
+	("MainThreadProtocol", Verb::Enum::MainThreadProtocol),
 	("Services", Verb::Enum::Services),
 	("Transport", Verb::Enum::Transport),
 	("DTO", Verb::Enum::DTO),

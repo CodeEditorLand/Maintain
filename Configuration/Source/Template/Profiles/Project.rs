@@ -239,28 +239,35 @@ mod Tests {
 
 		// Every flavor and both plans compile the same unified core; the only
 		// compiled differences are the Reactor plan, the Rest Reactor gate and
-		// debug logging. Flavor routing lives in the generated `Route_Features`
+		// the debug gates (`DevLog` everywhere, plus Mountain-only
+		// `DebugREPL`). Rest-kind (Browser/Node) debug profiles never claim
+		// `DebugREPL`. Flavor routing lives in the generated `Route_Features`
 		// adapter (the runtime-active route branches).
 		for Profile in &Profiles {
 			let mut Expected = vec![String::from("FeatureCore")];
+
+			let Rest_Kind =
+				matches!(Profile.Shell.as_str(), "Browser" | "Node");
 
 			if Profile.Reactor {
 				Expected.push(String::from("ReactorBackend"));
 			}
 
-			if Profile.Reactor
-				&& matches!(Profile.Shell.as_str(), "Browser" | "Node")
-			{
+			if Profile.Reactor && Rest_Kind {
 				Expected.push(String::from("RestReactorBuild"));
 			}
 
 			if Profile.DevLog {
+				if !Rest_Kind {
+					Expected.push(String::from("DebugREPL"));
+				}
+
 				Expected.push(String::from("DevLog"));
 			}
 
 			assert_eq!(
 				Profile.Features, Expected,
-				"{} composes the same unified core plus its plan, Rest gate and DevLog",
+				"{} composes the same unified core plus its plan, Rest gate and debug gates (Mountain DebugREPL only)",
 				Profile.Name
 			);
 
@@ -276,8 +283,12 @@ mod Tests {
 
 		assert_eq!(
 			Features("debug-electron"),
-			vec!["FeatureCore".to_string(), "DevLog".to_string()],
-			"debug-electron compiles the unified core and DevLog, with no Reactor plan"
+			vec![
+				"FeatureCore".to_string(),
+				"DebugREPL".to_string(),
+				"DevLog".to_string(),
+			],
+			"debug-electron compiles the unified core, DebugREPL and DevLog, with no Reactor plan"
 		);
 
 		assert_eq!(
@@ -285,6 +296,7 @@ mod Tests {
 			vec![
 				"FeatureCore".to_string(),
 				"ReactorBackend".to_string(),
+				"DebugREPL".to_string(),
 				"DevLog".to_string(),
 			],
 			"debug-electron-reactor adds ReactorBackend to the same unified core"
@@ -292,8 +304,12 @@ mod Tests {
 
 		assert_eq!(
 			Features("debug-mountain"),
-			vec!["FeatureCore".to_string(), "DevLog".to_string()],
-			"debug-mountain compiles the same unified core and DevLog"
+			vec![
+				"FeatureCore".to_string(),
+				"DebugREPL".to_string(),
+				"DevLog".to_string(),
+			],
+			"debug-mountain compiles the same unified core, DebugREPL and DevLog"
 		);
 
 		for Feature in ["RouteWindow", "RouteIPC", "RouteCocoon"] {
@@ -305,8 +321,12 @@ mod Tests {
 
 		assert_eq!(
 			Features("debug-server"),
-			vec!["FeatureCore".to_string(), "DevLog".to_string()],
-			"debug-server compiles the same unified core and DevLog"
+			vec![
+				"FeatureCore".to_string(),
+				"DebugREPL".to_string(),
+				"DevLog".to_string(),
+			],
+			"debug-server compiles the same unified core, DebugREPL and DevLog"
 		);
 
 		for Feature in ["RouteServer", "RouteWindow"] {
@@ -340,6 +360,11 @@ mod Tests {
 		);
 
 		assert!(
+			!Features("production-server").contains(&"DebugREPL".to_string()),
+			"production-server has no DebugREPL research-preview gate"
+		);
+
+		assert!(
 			Route_Features("web-browser").contains(&"RouteServer"),
 			"web-browser activates the RouteServer runtime branch"
 		);
@@ -361,7 +386,7 @@ mod Tests {
 				"RestReactorBuild".to_string(),
 				"DevLog".to_string(),
 			],
-			"Rest-kind Reactor variations select RestReactorBuild before DevLog"
+			"Rest-kind Reactor variations select RestReactorBuild before DevLog and never claim Mountain-only DebugREPL"
 		);
 
 		assert_eq!(
@@ -382,8 +407,29 @@ mod Tests {
 				"RestReactorBuild".to_string(),
 				"DevLog".to_string(),
 			],
-			"a Rest-kind Reactor variation still selects the unified core, RestReactorBuild and DevLog"
+			"a Rest-kind Reactor variation still selects the unified core, RestReactorBuild and DevLog, without DebugREPL"
 		);
+
+		for Name in [
+			"debug-browser-bundled",
+			"debug-browser-bundled-reactor",
+			"debug-grove-web",
+			"debug-grove-web-reactor",
+			"debug-headless",
+			"debug-headless-reactor",
+			"debug-server-node",
+			"debug-server-node-reactor",
+		] {
+			assert!(
+				!Features(Name).contains(&"DebugREPL".to_string()),
+				"{Name} is Rest-kind and must not claim Mountain-only DebugREPL"
+			);
+
+			assert!(
+				Features(Name).contains(&"DevLog".to_string()),
+				"{Name} keeps DevLog"
+			);
+		}
 
 		for Name in [
 			"debug-electron",
@@ -478,7 +524,7 @@ mod Tests {
 
 		assert!(
 			Reactor_Text.contains(
-				"CargoFeatures = \"FeatureCore,ReactorBackend,DevLog\""
+				"CargoFeatures = \"FeatureCore,ReactorBackend,DebugREPL,DevLog\""
 			),
 			"Reactor variation exports its Cargo features"
 		);
@@ -516,28 +562,33 @@ mod Tests {
 			"Rest-kind Reactor variation publishes no Air runtime gate"
 		);
 
+		assert!(
+			!Rest_Reactor_Text.contains("DebugREPL"),
+			"Rest-kind debug Reactor profile never claims Mountain-only DebugREPL"
+		);
+
 		let Aliases = Render::Aliases::Fn(&Profiles).expect("aliases render");
 
 		assert!(
-			Aliases.contains("land-debug-electron = \"--config .config/land/generated/profiles/debug-electron.toml build -p Mountain --features FeatureCore,DevLog\""),
+			Aliases.contains("land-debug-electron = \"--config .config/land/generated/profiles/debug-electron.toml build -p Mountain --features FeatureCore,DebugREPL,DevLog\""),
 
 			"alias selects the generated config"
 		);
 
 		assert!(
-			Aliases.contains("land-check-debug-electron = \"--config .config/land/generated/profiles/debug-electron.toml check -p Mountain --features FeatureCore,DevLog\""),
+			Aliases.contains("land-check-debug-electron = \"--config .config/land/generated/profiles/debug-electron.toml check -p Mountain --features FeatureCore,DebugREPL,DevLog\""),
 
 			"check alias selects the generated config"
 		);
 
 		assert!(
-			Aliases.contains("land-debug-electron-reactor = \"--config .config/land/generated/profiles/debug-electron-reactor.toml build -p Mountain --features FeatureCore,ReactorBackend,DevLog\""),
+			Aliases.contains("land-debug-electron-reactor = \"--config .config/land/generated/profiles/debug-electron-reactor.toml build -p Mountain --features FeatureCore,ReactorBackend,DebugREPL,DevLog\""),
 
 			"Reactor variation has its own build alias"
 		);
 
 		assert!(
-			Aliases.contains("land-check-debug-electron-reactor = \"--config .config/land/generated/profiles/debug-electron-reactor.toml check -p Mountain --features FeatureCore,ReactorBackend,DevLog\""),
+			Aliases.contains("land-check-debug-electron-reactor = \"--config .config/land/generated/profiles/debug-electron-reactor.toml check -p Mountain --features FeatureCore,ReactorBackend,DebugREPL,DevLog\""),
 
 			"Reactor variation has its own check alias"
 		);
@@ -561,7 +612,7 @@ mod Tests {
 		);
 
 		assert!(
-			Aliases.contains("land-debug-electron-bundled-reactor = \"--config .config/land/generated/profiles/debug-electron-bundled-reactor.toml build -p Mountain --features FeatureCore,ReactorBackend,DevLog\""),
+			Aliases.contains("land-debug-electron-bundled-reactor = \"--config .config/land/generated/profiles/debug-electron-bundled-reactor.toml build -p Mountain --features FeatureCore,ReactorBackend,DebugREPL,DevLog\""),
 
 			"Electron profiles keep the Tauri/Mountain alias and never select RestReactorBuild"
 		);
@@ -570,8 +621,9 @@ mod Tests {
 			Render::Pairings::Fn(&Profiles).expect("pairings render");
 
 		assert!(
-			Pairings
-				.contains("features = \"FeatureCore,ReactorBackend,DevLog\""),
+			Pairings.contains(
+				"features = \"FeatureCore,ReactorBackend,DebugREPL,DevLog\""
+			),
 			"pairings manifest publishes the Reactor variation features"
 		);
 
@@ -581,7 +633,7 @@ mod Tests {
 			Pairings.contains(
 				"features = \"FeatureCore,ReactorBackend,RestReactorBuild,DevLog\""
 			),
-			"pairings manifest publishes the Rest Reactor gate in the canonical position"
+			"pairings manifest publishes the Rest Reactor gate before DevLog without Mountain-only DebugREPL"
 		);
 
 		assert!(

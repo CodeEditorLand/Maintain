@@ -158,6 +158,15 @@ pub struct ManifestExtension {
 
 	pub ActivationEvents:Vec<String>,
 
+	/// Implicit activation events derived once by the Rest contribution
+	/// generator from every `contributes.*` section that registers an
+	/// upstream `activationEventsGenerator`.
+	pub ImplicitActivationEvents:Vec<String>,
+
+	/// Sorted union of declared events (with `onUri` rewritten) and
+	/// `ImplicitActivationEvents`; the only activation input the graph joins.
+	pub NormalizedActivationEvents:Vec<String>,
+
 	pub ExtensionDependencies:Vec<String>,
 
 	pub ExtensionPack:Vec<String>,
@@ -263,6 +272,8 @@ pub struct ContributionFact {
 
 	pub Skipped:usize,
 
+	pub SkippedDirectories:Vec<String>,
+
 	pub Extensions:Vec<ManifestExtension>,
 
 	pub ConfigurationKeys:Vec<SourceConfigurationKey>,
@@ -357,6 +368,24 @@ pub fn Fn(Root:&Path) -> Result<InputFacts, String> {
 		serde_json::from_str(&Contribution_Text).map_err(|Why| {
 			format!("contribution fact {}: {Why}", Contribution_Path.display())
 		})?;
+
+	// Single-source drift guard: a fact written before Rest normalized
+	// implicit activation events would silently empty the graph's activation
+	// table. Refuse it with the exact regeneration call instead.
+	let Has_Commands =
+		Contributions.Extensions.iter().any(|Each| !Each.Commands.is_empty());
+
+	let Has_Normalized = Contributions
+		.Extensions
+		.iter()
+		.any(|Each| !Each.NormalizedActivationEvents.is_empty());
+
+	if Has_Commands && !Has_Normalized {
+		return Err(format!(
+			"contribution fact {} has no NormalizedActivationEvents; rerun the Rest facts pass (`Rest Fact`) to regenerate it before deriving the contribution graph",
+			Contribution_Path.display()
+		));
+	}
 
 	let mut Inputs:Vec<InputDigest> = Vec::new();
 

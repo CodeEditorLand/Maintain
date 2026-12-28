@@ -75,6 +75,11 @@ pub enum Enum {
 	/// Emit the per-route Cargo profile configs, pairings and aliases.
 	#[value(name = "Profiles")]
 	Profiles,
+
+	/// Emit the Cocoon MainThread wire, ownership and parameter-shape table
+	/// from Rest protocol facts and the authored policy.
+	#[value(name = "MainThreadProtocol")]
+	MainThreadProtocol,
 }
 
 use clap::ValueEnum;

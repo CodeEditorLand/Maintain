@@ -255,7 +255,7 @@ pub(crate) fn Fn(
 	// composer. Every profile composes the unified `FeatureCore`; caller-
 	// supplied CargoFeatures follow it without duplicates, then the
 	// `ReactorBackend` plan umbrella, `RestReactorBuild` for a Rest-kind
-	// Reactor profile, and `DevLog` for debug profiles.
+	// Reactor profile, and `DebugREPL` + `DevLog` for debug profiles.
 	let Profile_Descriptor =
 		crate::Build::Resolution::Profile_Descriptor::Find(Name).or_else(
 			|| crate::Build::Resolution::Profile_Descriptor::Find(&Resolved),

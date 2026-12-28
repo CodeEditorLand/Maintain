@@ -18,6 +18,8 @@ pub mod DTO;
 
 pub mod Identity;
 
+pub mod MainThreadProtocol;
+
 pub mod Reverse;
 
 pub mod Services;

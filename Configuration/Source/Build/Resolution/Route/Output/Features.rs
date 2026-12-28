@@ -43,8 +43,10 @@ pub fn Is_Rest_Shell(Shell:&str) -> bool { matches!(Shell, "Browser" | "Node") }
 /// metadata (`Profile_Descriptor::Route_Features`): every flavor compiles the
 /// unified `Core_Feature` core, and the runtime `Route::Branch::Predicate`
 /// adapters execute only the branches listed here for the active route.
-/// `DevLog` is selected separately by the route profile name so a debug
-/// profile can enable it without a build-script profile-name guess.
+/// `DebugREPL` and `DevLog` are selected separately by the route profile name
+/// so a debug profile can enable them without a build-script profile-name
+/// guess. Every debug profile is runtime-probed, so every debug profile is
+/// driven through the Rust DebugREPL control plane.
 ///
 /// # Errors
 ///
@@ -96,6 +98,17 @@ pub fn Fn(LandRoot:&Path, Preset_Name:Option<&str>) -> Type<Vec<&'static str>> {
 
 /// Whether a route profile name selects the `DevLog` Cargo feature.
 pub fn DevLog(Profile:&str) -> bool {
+	crate::Configuration::Profile::Kind::Is_Debug(Profile)
+}
+
+/// Whether a route profile name selects the `DebugREPL` Cargo feature.
+///
+/// Every debug profile is runtime-probed: the packaged debug binary (the
+/// Reactor variation included) is driven through the Rust DebugREPL control
+/// plane, so a debug build that omits this gate cannot be exercised by the
+/// REPL probes. Production, release and bundler-preparation profiles never
+/// select it. `DebugREPL` implies `ResearchPreview` in Mountain's manifest.
+pub fn Debug_REPL(Profile:&str) -> bool {
 	crate::Configuration::Profile::Kind::Is_Debug(Profile)
 }
 

@@ -115,6 +115,11 @@ pub fn All() -> Vec<Checker> {
 
 			Run:crate::Validate::Check::Test_Applicability::Run,
 		},
+		Checker {
+			Name:"inventory-drift",
+
+			Run:crate::Validate::Check::Inventory_Drift::Run,
+		},
 	]
 }
 

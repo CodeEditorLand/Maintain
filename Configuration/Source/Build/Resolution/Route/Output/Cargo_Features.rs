@@ -6,12 +6,17 @@
 /// order is: `FeatureCore` always, the caller or profile supplied
 /// `CargoFeatures`, the `ReactorBackend` plan umbrella when `Reactor`,
 /// `RestReactorBuild` when a Rest-kind (`Browser`/`Node`) profile is a Reactor
-/// variation, then `DevLog` for a debug profile. Duplicates are dropped while
-/// preserving first occurrence, so a supplied feature is never repeated by the
-/// plan, Rest or debug gates. Flavor differences come from the generated
-/// profile/flavor/shell/transport adapters, not from the compiled feature list.
-/// Both `Maintain Build` and the generated profile matrix read this one
-/// composition.
+/// variation, then `DebugREPL` and `DevLog` for a Mountain debug profile.
+/// Every Mountain debug profile is runtime-probed, so the Rust DebugREPL
+/// control plane is part of its composition. `DebugREPL` is a Mountain-only
+/// feature (`Element/Rest/Cargo.toml` does not declare it and Rest compiles no
+/// DebugREPL code), so a Rest-kind (`Browser`/`Node`) debug profile composes
+/// only `DevLog` and never claims `DebugREPL`. Release profiles select
+/// neither. Duplicates are dropped while preserving first occurrence, so a
+/// supplied feature is never repeated by the plan, Rest or debug gates. Flavor
+/// differences come from the generated profile/flavor/shell/transport
+/// adapters, not from the compiled feature list. Both `Maintain Build` and the
+/// generated profile matrix read this one composition.
 ///
 /// Air is a separate sidecar binary, so its features are composed by
 /// `Air_Features` into the profile's `AirFeatures` environment key instead of
@@ -43,7 +48,13 @@ pub fn Fn(
 		None => false,
 	};
 
-	Ok(Compose(Reactor, Rest_Kind, Supplied, super::Features::DevLog(Profile)))
+	Ok(Compose(
+		Reactor,
+		Rest_Kind,
+		Supplied,
+		super::Features::Debug_REPL(Profile),
+		super::Features::DevLog(Profile),
+	))
 }
 
 /// Compose the features for a generated descriptor without re-reading the
@@ -58,6 +69,10 @@ pub fn From_Descriptor(
 		Descriptor.Reactor,
 		super::Features::Is_Rest_Shell(Descriptor.Shell),
 		Supplied,
+		// The descriptor has no separate DebugREPL flag: every debug profile
+		// (DevLog) is runtime-probed. Compose keeps DebugREPL Mountain-only,
+		// so Rest-kind debug descriptors never claim it.
+		Descriptor.DevLog,
 		Descriptor.DevLog,
 	)
 }
@@ -137,6 +152,8 @@ fn Compose(
 
 	Supplied:Option<&str>,
 
+	Debug_REPL:bool,
+
 	DevLog:bool,
 ) -> Vec<String> {
 	let mut Features:Vec<String> = Vec::new();
@@ -157,6 +174,14 @@ fn Compose(
 
 	if Reactor && Rest_Kind {
 		Add(&mut Features, super::Features::Rest_Reactor_Gate);
+	}
+
+	// `DebugREPL` is declared only by Mountain; Rest-kind (Browser/Node)
+	// debug profiles must not claim a feature their Cargo package does not
+	// define. `Rest_Features` would strip it from the alias, but the
+	// descriptor/pairing parity list must stay truthful too.
+	if Debug_REPL && !Rest_Kind {
+		Add(&mut Features, "DebugREPL");
 	}
 
 	if DevLog {
@@ -184,6 +209,7 @@ mod Tests {
 			false,
 			Some(" FeatureCore, Custom ,ReactorBackend"),
 			true,
+			true,
 		);
 
 		assert_eq!(
@@ -191,6 +217,7 @@ mod Tests {
 				"FeatureCore".to_string(),
 				"Custom".to_string(),
 				"ReactorBackend".to_string(),
+				"DebugREPL".to_string(),
 				"DevLog".to_string(),
 			],
 			Features
@@ -198,23 +225,27 @@ mod Tests {
 	}
 
 	#[test]
-	fn Base_Profile_Composes_Core_And_DevLog() {
-		let Features = Compose(false, false, None, true);
+	fn Base_Profile_Composes_Core_DebugREPL_And_DevLog() {
+		let Features = Compose(false, false, None, true, true);
 
 		assert_eq!(
-			vec!["FeatureCore".to_string(), "DevLog".to_string()],
+			vec![
+				"FeatureCore".to_string(),
+				"DebugREPL".to_string(),
+				"DevLog".to_string(),
+			],
 			Features
 		);
 
 		assert_eq!(
 			vec!["FeatureCore".to_string()],
-			Compose(false, false, None, false)
+			Compose(false, false, None, false, false)
 		);
 	}
 
 	#[test]
 	fn Rest_Kind_Reactor_Adds_Rest_Gate_Before_DevLog() {
-		let Features = Compose(true, true, None, true);
+		let Features = Compose(true, true, None, true, true);
 
 		assert_eq!(
 			vec![
@@ -227,16 +258,106 @@ mod Tests {
 		);
 
 		assert!(
-			!Compose(true, false, None, true)
+			!Compose(true, true, None, true, true)
+				.contains(&"DebugREPL".to_string()),
+			"Rest-kind debug profiles never claim Mountain-only DebugREPL"
+		);
+
+		assert!(
+			!Compose(true, false, None, true, true)
 				.contains(&"RestReactorBuild".to_string()),
 			"Tauri/Electron reactor profiles never select the Rest gate"
 		);
 
 		assert!(
-			!Compose(false, true, None, true)
+			!Compose(false, true, None, true, true)
 				.contains(&"RestReactorBuild".to_string()),
 			"Rest base profiles stay non-Reactor"
 		);
+	}
+
+	#[test]
+	fn Debug_Profiles_Include_DebugREPL_And_Release_Profiles_Never_Do() {
+		for Profile in [
+			"debug",
+			"debug-bundled-reactor",
+			"debug-electron",
+			"debug-electron-reactor",
+		] {
+			let Debug_REPL = super::super::Features::Debug_REPL(Profile);
+
+			assert!(Debug_REPL, "{Profile} is runtime-probed");
+
+			let Features = Compose(
+				Profile.ends_with("-reactor"),
+				false,
+				None,
+				Debug_REPL,
+				super::super::Features::DevLog(Profile),
+			);
+
+			assert!(
+				Features.contains(&"DebugREPL".to_string()),
+				"{Profile} selects DebugREPL so the REPL probes can drive it"
+			);
+		}
+
+		for Profile in [
+			"debug-browser-bundled",
+			"debug-browser-bundled-reactor",
+			"debug-grove-web",
+			"debug-grove-web-reactor",
+			"debug-headless",
+			"debug-headless-reactor",
+			"debug-server-node",
+			"debug-server-node-reactor",
+		] {
+			let Rest_Kind = Profile.contains("browser-bundled")
+				|| Profile.contains("grove-web")
+				|| Profile.contains("headless")
+				|| Profile.contains("server-node");
+
+			assert!(Rest_Kind, "{Profile} is a Rest-kind debug profile");
+
+			let Features = Compose(
+				Profile.ends_with("-reactor"),
+				Rest_Kind,
+				None,
+				super::super::Features::Debug_REPL(Profile),
+				super::super::Features::DevLog(Profile),
+			);
+
+			assert!(
+				!Features.contains(&"DebugREPL".to_string()),
+				"{Profile} must not claim Mountain-only DebugREPL"
+			);
+
+			assert!(
+				Features.contains(&"DevLog".to_string()),
+				"{Profile} keeps DevLog"
+			);
+		}
+
+		for Profile in [
+			"production",
+			"production-bundled-reactor",
+			"release-electron",
+			"web-browser",
+			"oxc-bundle",
+		] {
+			let Features = Compose(
+				Profile.ends_with("-reactor"),
+				Profile.contains("web-browser"),
+				None,
+				super::super::Features::Debug_REPL(Profile),
+				super::super::Features::DevLog(Profile),
+			);
+
+			assert!(
+				!Features.contains(&"DebugREPL".to_string()),
+				"{Profile} never carries the research-preview DebugREPL gate"
+			);
+		}
 	}
 
 	#[test]

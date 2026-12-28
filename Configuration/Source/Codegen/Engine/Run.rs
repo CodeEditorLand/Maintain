@@ -50,6 +50,10 @@ pub fn Fn(LandRoot:&Path, Operation:Verb::Enum, DryRun:bool) -> Type<bool> {
 
 		Verb::Enum::Reverse => Reverse::Fn::Fn(LandRoot, DryRun),
 
+		Verb::Enum::MainThreadProtocol => {
+			MainThreadProtocol::Fn::Fn(LandRoot, DryRun)
+		},
+
 		Verb::Enum::Services => Services::Run::Fn(LandRoot, DryRun),
 
 		Verb::Enum::Transport => Transport::Fn::Fn(LandRoot, DryRun),
@@ -67,7 +71,9 @@ use std::path::Path;
 
 use crate::{
 	Codegen::{
-		Generator::{DTO, Identity, Reverse, Services, SwallowRules},
+		Generator::{
+			DTO, Identity, MainThreadProtocol, Reverse, Services, SwallowRules,
+		},
 		Output::{Tier, Transport},
 		Product,
 		Sync,

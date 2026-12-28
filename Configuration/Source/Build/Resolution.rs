@@ -16,6 +16,8 @@ pub mod Route;
 
 pub mod Profile_Descriptor;
 
+pub mod Plan;
+
 pub mod Variant;
 
 pub mod Text;
