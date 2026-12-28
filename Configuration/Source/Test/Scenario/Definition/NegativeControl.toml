@@ -346,3 +346,49 @@ Title = "A missing effect ledger fails the unique-counter invariant instead of p
 Action = "conformance-assert"
 Arguments = { actual = '{"effects":{"entries":[],"present":false}}', invariants = '[{"id":"effects.counters.unique","kind":"effect-counters-unique","observation":"effects"}]' }
 Expect = "fail"
+
+# ---------------------------------------------------------------------------
+# Post-build package probe: a verified report whose buildJson.sha256 matches
+# the packaged manifest digest passes; a mismatched digest, an unverified
+# report, bad counts or a bad checksum count must fail the same assertions.
+# These are pure inline observations so the scenario runs without a package.
+# ---------------------------------------------------------------------------
+
+[[Steps]]
+ID = "post-build-verify-report-pass"
+Area = "post-build"
+Title = "A verified package report with a matching manifest digest passes the hardened probe assertions"
+Action = "assert"
+Arguments = { actual = '{"schema":"land.package-verify/1","verified":true,"errors":[],"buildJson":{"bytes":128,"sha256":"ABCDEF0123456789ABCDEF0123456789ABCDEF0123456789ABCDEF0123456789"},"counts":{"match":true},"exe":{"match":true},"node":{"match":true},"sums":{"exists":true,"bad":0,"missing":0,"unreadable":0,"malformed":0,"duplicate":0,"unlisted":0,"extra":0,"utf8NoBom":true}}', assertions = '[{"id":"package.verified","kind":"equal","path":"verified","expected":true},{"id":"package.errors","kind":"count","path":"errors","expected":0},{"id":"package.manifest.digest","kind":"equal","path":"buildJson.sha256","expected":"ABCDEF0123456789ABCDEF0123456789ABCDEF0123456789ABCDEF0123456789"},{"id":"package.counts","kind":"equal","path":"counts.match","expected":true},{"id":"package.sums.bad","kind":"equal","path":"sums.bad","expected":0},{"id":"package.sums.unlisted","kind":"equal","path":"sums.unlisted","expected":0},{"id":"package.sums.utf8","kind":"equal","path":"sums.utf8NoBom","expected":true}]' }
+
+[[Steps]]
+ID = "post-build-verify-manifest-digest-mismatch-fails"
+Area = "post-build"
+Title = "A report whose buildJson.sha256 differs from the packaged manifest digest fails"
+Action = "assert"
+Arguments = { actual = '{"schema":"land.package-verify/1","verified":true,"errors":[],"buildJson":{"bytes":128,"sha256":"FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF"},"counts":{"match":true},"exe":{"match":true},"node":{"match":true},"sums":{"exists":true,"bad":0,"missing":0,"unreadable":0,"malformed":0,"duplicate":0,"unlisted":0,"extra":0,"utf8NoBom":true}}', assertions = '[{"id":"package.verified","kind":"equal","path":"verified","expected":true},{"id":"package.errors","kind":"count","path":"errors","expected":0},{"id":"package.manifest.digest","kind":"equal","path":"buildJson.sha256","expected":"ABCDEF0123456789ABCDEF0123456789ABCDEF0123456789ABCDEF0123456789"},{"id":"package.counts","kind":"equal","path":"counts.match","expected":true},{"id":"package.sums.bad","kind":"equal","path":"sums.bad","expected":0},{"id":"package.sums.unlisted","kind":"equal","path":"sums.unlisted","expected":0},{"id":"package.sums.utf8","kind":"equal","path":"sums.utf8NoBom","expected":true}]' }
+Expect = "fail"
+
+[[Steps]]
+ID = "post-build-verify-unverified-report-fails"
+Area = "post-build"
+Title = "A report with verified=false and errors fails the hardened probe assertions"
+Action = "assert"
+Arguments = { actual = '{"schema":"land.package-verify/1","verified":false,"errors":["manifest digest mismatch"],"buildJson":{"bytes":128,"sha256":"ABCDEF0123456789ABCDEF0123456789ABCDEF0123456789ABCDEF0123456789"},"counts":{"match":true},"exe":{"match":true},"node":{"match":true},"sums":{"exists":true,"bad":0,"missing":0,"unreadable":0,"malformed":0,"duplicate":0,"unlisted":0,"extra":0,"utf8NoBom":true}}', assertions = '[{"id":"package.verified","kind":"equal","path":"verified","expected":true},{"id":"package.errors","kind":"count","path":"errors","expected":0},{"id":"package.manifest.digest","kind":"equal","path":"buildJson.sha256","expected":"ABCDEF0123456789ABCDEF0123456789ABCDEF0123456789ABCDEF0123456789"},{"id":"package.counts","kind":"equal","path":"counts.match","expected":true},{"id":"package.sums.bad","kind":"equal","path":"sums.bad","expected":0},{"id":"package.sums.unlisted","kind":"equal","path":"sums.unlisted","expected":0},{"id":"package.sums.utf8","kind":"equal","path":"sums.utf8NoBom","expected":true}]' }
+Expect = "fail"
+
+[[Steps]]
+ID = "post-build-verify-checksum-mismatch-fails"
+Area = "post-build"
+Title = "A report with a bad checksum count fails the hardened probe assertions"
+Action = "assert"
+Arguments = { actual = '{"schema":"land.package-verify/1","verified":true,"errors":[],"buildJson":{"bytes":128,"sha256":"ABCDEF0123456789ABCDEF0123456789ABCDEF0123456789ABCDEF0123456789"},"counts":{"match":true},"exe":{"match":true},"node":{"match":true},"sums":{"exists":true,"bad":1,"missing":0,"unreadable":0,"malformed":0,"duplicate":0,"unlisted":0,"extra":0,"utf8NoBom":true}}', assertions = '[{"id":"package.verified","kind":"equal","path":"verified","expected":true},{"id":"package.errors","kind":"count","path":"errors","expected":0},{"id":"package.manifest.digest","kind":"equal","path":"buildJson.sha256","expected":"ABCDEF0123456789ABCDEF0123456789ABCDEF0123456789ABCDEF0123456789"},{"id":"package.counts","kind":"equal","path":"counts.match","expected":true},{"id":"package.sums.bad","kind":"equal","path":"sums.bad","expected":0},{"id":"package.sums.unlisted","kind":"equal","path":"sums.unlisted","expected":0},{"id":"package.sums.utf8","kind":"equal","path":"sums.utf8NoBom","expected":true}]' }
+Expect = "fail"
+
+[[Steps]]
+ID = "post-build-verify-counts-mismatch-fails"
+Area = "post-build"
+Title = "A report whose counts do not match fails the hardened probe assertions"
+Action = "assert"
+Arguments = { actual = '{"schema":"land.package-verify/1","verified":true,"errors":[],"buildJson":{"bytes":128,"sha256":"ABCDEF0123456789ABCDEF0123456789ABCDEF0123456789ABCDEF0123456789"},"counts":{"match":false},"exe":{"match":true},"node":{"match":true},"sums":{"exists":true,"bad":0,"missing":0,"unreadable":0,"malformed":0,"duplicate":0,"unlisted":0,"extra":0,"utf8NoBom":true}}', assertions = '[{"id":"package.verified","kind":"equal","path":"verified","expected":true},{"id":"package.errors","kind":"count","path":"errors","expected":0},{"id":"package.manifest.digest","kind":"equal","path":"buildJson.sha256","expected":"ABCDEF0123456789ABCDEF0123456789ABCDEF0123456789ABCDEF0123456789"},{"id":"package.counts","kind":"equal","path":"counts.match","expected":true},{"id":"package.sums.bad","kind":"equal","path":"sums.bad","expected":0},{"id":"package.sums.unlisted","kind":"equal","path":"sums.unlisted","expected":0},{"id":"package.sums.utf8","kind":"equal","path":"sums.utf8NoBom","expected":true}]' }
+Expect = "fail"

@@ -44,3 +44,5 @@ pub mod SwallowRules;
 pub mod TerminalRegistry;
 
 pub mod URISchemeRegistry;
+
+pub mod ValueConverters;

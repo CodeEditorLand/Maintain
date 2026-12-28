@@ -1,10 +1,9 @@
-//! # Validate::Check: the ten static validators
+//! # Validate::Check: the static validator modules
 //!
 //! ## Contract
 //!
-//! - Declares one module per validator: `Profiles`, `Golden`, `Defines`,
-//!   `Tauri_Config`, `DTO_Contracts`, `Runtime_Ts`, `Fact_Derived_Keys`,
-//!   `Knowledge_DCE_Parity`, `Shared_Framework` and `Bundle_DCE`.
+//! - Declares one module per validator; each leaf owns its checks and
+//!   diagnostics, and the ordered registry lives in `Registry::Validators`.
 //! - Each module exposes `pub fn Run(&crate::Validate::Options::Struct) ->
 //!   crate::Validate::Report::Report` and is registered in
 //!   `Validate::Registry`.
@@ -29,7 +28,11 @@ pub mod Dependency_Pins;
 
 pub mod Derivations;
 
+pub mod Doc_Links;
+
 pub mod DTO_Contracts;
+
+pub mod Duplicate_Identity;
 
 pub mod Environment_Registry;
 
@@ -49,13 +52,21 @@ pub mod Knowledge_DCE_Parity;
 
 pub mod MainThreadPolicy;
 
+pub mod Object_Ownership;
+
 pub mod Oxc_Facade;
+
+pub mod Port_Channel_Literals;
 
 pub mod Profiles;
 
 pub mod Provenance;
 
+pub mod Readiness_Literals;
+
 pub mod Runtime_Ts;
+
+pub mod Session_Scope;
 
 pub mod Shared_Framework;
 

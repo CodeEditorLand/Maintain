@@ -1048,6 +1048,45 @@
 			"Renderer": "Raw",
 			"Effect": "Emit the Rust and TypeScript terminal registry projections from the Common terminal table when their bytes differ",
 			"Gate": "CodegenCheck"
+		},
+		{
+			"ID": "Maintain.Codegen.ValueConverters",
+			"Owner": "Maintain",
+			"Producer": "Maintain Codegen ValueConverters",
+			"Source": "Element/Maintain/Configuration/Source/Codegen/Generator/ValueConverters.rs",
+			"Version": "1.0.0",
+			"Schema": "Land.Codegen.ValueConverters/1",
+			"Certificate": "",
+			"CertificatePolicy": "GateOnly",
+			"Regen": "cargo run -q -p Maintain -- Codegen ValueConverters",
+			"Policy": "CheckedIn",
+			"Status": "Registered",
+			"Model": "Common::Value::Converter::Table rows validated against the derived Common DTO project and the pinned upstream TypeScript declarations",
+			"Inputs": [
+				"Element/Common/Configuration/Source/Value/Converter/Table.rs",
+				"Element/Common/Configuration/Source/Value/Converter/Field.rs",
+				"Element/Common/Configuration/Source/Value/Converter/Row.rs",
+				"Element/Common/Configuration/Source/Value/Converter/Transform.rs",
+				"Element/Common/Configuration/Source/Value/Converter/Kind.rs",
+				"Element/Common/Configuration/Source/Value/Converter/Validate.rs",
+				"Element/Common/Configuration/DTO.json",
+				"Dependency/Microsoft/Dependency/Editor/src/vs/workbench/api/common/extHostTypes/position.ts",
+				"Dependency/Microsoft/Dependency/Editor/src/vs/workbench/api/common/extHostTypes/range.ts",
+				"Dependency/Microsoft/Dependency/Editor/src/vs/workbench/api/common/extHostTypes/selection.ts",
+				"Dependency/Microsoft/Dependency/Editor/src/vs/workbench/api/common/extHostTypes/location.ts",
+				"Dependency/Microsoft/Dependency/Editor/src/vs/workbench/api/common/extHostTypes/textEdit.ts",
+				"Dependency/Microsoft/Dependency/Editor/src/vs/workbench/api/common/extHostTypes/diagnostic.ts",
+				"Dependency/Microsoft/Dependency/Editor/src/vs/workbench/api/common/extHostTypes/markdownString.ts",
+				"Dependency/Microsoft/Dependency/Editor/src/vs/workbench/api/common/extHostTypes/notebooks.ts",
+				"Dependency/Microsoft/Dependency/Editor/src/vs/workbench/contrib/debug/common/debugProtocol.d.ts"
+			],
+			"Outputs": [
+				"Element/Common/Configuration/Source/Generated/ValueConverters.rs",
+				"Element/Common/TypeScript/Generated/ValueConverters.ts"
+			],
+			"Renderer": "Raw",
+			"Effect": "Emit the Rust wire converters and TypeScript upstream value converters from the Common value-type conversion table when their bytes differ",
+			"Gate": "CodegenCheck"
 		}
 	],
 	"Artifacts": [

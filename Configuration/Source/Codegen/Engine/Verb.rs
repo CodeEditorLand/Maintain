@@ -114,6 +114,11 @@ pub enum Enum {
 	/// Common terminal table.
 	#[value(name = "TerminalRegistry")]
 	TerminalRegistry,
+
+	/// Emit the Rust wire converters and TypeScript upstream converters from
+	/// the Common value-type conversion table.
+	#[value(name = "ValueConverters")]
+	ValueConverters,
 }
 
 use clap::ValueEnum;

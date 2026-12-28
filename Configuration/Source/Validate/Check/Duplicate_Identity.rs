@@ -1,0 +1,542 @@
+//! # Validate::Check::Duplicate_Identity: generated identity tables carry one row per key
+//!
+//! ## Contract
+//!
+//! - The authored provider-registration family table
+//!   (`Common::Provider::Registration::Rows`) MUST pass
+//!   `Common::Provider::Registration::Validate` (no missing/duplicate family or
+//!   name, no empty owner/storage/docs).
+//! - Generated identity tables MUST carry unique identity values:
+//!   - `Element/Common/TypeScript/Generated/ProviderRegistration/ProviderRegistration.ts`:
+//!     one row per provider `Family`;
+//!   - `Element/Common/TypeScript/Generated/ObjectOwnership.ts`: one row per
+//!     ownership `Family` and one row per `DomPrefix`;
+//!   - `Element/Sky/Source/Function/Generated/SkyChannels.ts`: one row per
+//!     channel `Name`;
+//!   - `Element/Sky/Source/Generated/Bridge/SkyBridgeAdapters.ts`: one row per
+//!     `Key`, `Channel`, `SkyEvent` and `Relay` in every `Sky*Channels` table;
+//!   - `Element/Wind/Source/IPC/Channel.ts` and
+//!     `Element/Wind/Source/IPC/SkyEvent.ts`: one row per canonical key and one
+//!     row per wire value;
+//!   - static Sky shell pages (`Element/Sky/Source/**/*.astro`): no duplicate
+//!     `id` attribute within one document.
+//! - `MUST` report every duplicate, not stop at the first.
+//! - `MUST` be read-only: it reads the authored table and generated/static
+//!   files; it never writes, builds or inspects a live DOM.
+//!
+//! ## Limits
+//!
+//! - The generated tables are parsed as line-oriented source text, not as
+//!   TypeScript modules; a row split across unusual formatting is skipped.
+//! - Runtime duplicate provider handles and live DOM ids remain covered by the
+//!   packaged conformance probes (`conformance-dom-identity`,
+//!   `conformance-language-providers`, `conformance-scm-git-changes`,
+//!   `conformance-extension-roundtrip`) and the broker's own refusal tests.
+//! - Static `.astro` ids are checked per document only; ids created by the
+//!   stock workbench at runtime are outside this lexical scan.
+
+use std::collections::BTreeMap;
+
+/// Runs the duplicate identity validation checks.
+pub fn Run(Options:&Options::Struct) -> Report::Report {
+	let Root = Options.Root_Path();
+
+	let mut Out = Report::Report::New("duplicate-identity");
+
+	match Common::Provider::Registration::Validate() {
+		Ok(()) => Out.Pass(
+			"provider-registration-table",
+
+			&format!(
+				"{} authored provider-registration family rows validate",
+				Common::Provider::Registration::Rows.len()
+			),
+		),
+
+		Err(Cause) => Out.Error("provider-registration-table", &Cause),
+	}
+
+	Check_Table(
+		&Root,
+		&mut Out,
+		"provider-registration-rows",
+		"Element/Common/TypeScript/Generated/ProviderRegistration/ProviderRegistration.ts",
+		"export const ProviderRegistrationRows",
+		&["Family"],
+	);
+
+	Check_Table(
+		&Root,
+		&mut Out,
+		"object-ownership-rows",
+		"Element/Common/TypeScript/Generated/ObjectOwnership.ts",
+		"export const ObjectOwnershipRows",
+		&["Family", "DomPrefix"],
+	);
+
+	Check_Table(
+		&Root,
+		&mut Out,
+		"sky-channels",
+		"Element/Sky/Source/Function/Generated/SkyChannels.ts",
+		"export const SkyChannels",
+		&["Name"],
+	);
+
+	Check_Bridge_Channels(&Root, &mut Out);
+
+	Check_Object_Rows(
+		&Root,
+		&mut Out,
+		"wind-channel-mirror",
+		"Element/Wind/Source/IPC/Channel.ts",
+	);
+
+	Check_Object_Rows(
+		&Root,
+		&mut Out,
+		"wind-sky-event-mirror",
+		"Element/Wind/Source/IPC/SkyEvent.ts",
+	);
+
+	Check_Shell_Ids(&Root, &mut Out);
+
+	Out
+}
+
+/// Check one generated table's field values for duplicates.
+fn Check_Table(
+	Root:&std::path::Path,
+
+	Out:&mut Report::Report,
+
+	Check:&str,
+
+	Path:&str,
+
+	Marker:&str,
+
+	Fields:&[&str],
+) {
+	let Text = match std::fs::read_to_string(Root.join(Path)) {
+		Ok(Text) => Text,
+
+		Err(Error) => {
+			Out.Error(Check, &format!("{Path}: {Error}"));
+
+			return;
+		},
+	};
+
+	let Some(Body) = Table_Body(&Text, Marker) else {
+		Out.Error(Check, &format!("{Path}: table `{Marker}` was not found"));
+
+		return;
+	};
+
+	let mut Problems:Vec<String> = Vec::new();
+
+	for Field in Fields {
+		let Values = Field_Values(Body, Field);
+
+		for Duplicate in Find_Duplicates(&Values) {
+			Problems.push(format!(
+				"{Path}: duplicate {Field} `{Duplicate}` in `{Marker}`"
+			));
+		}
+	}
+
+	if Problems.is_empty() {
+		Out.Pass(
+			Check,
+			&format!("{Path}: `{Marker}` fields are unique"),
+		);
+	} else {
+		for Problem in &Problems {
+			Out.Error(Check, Problem);
+		}
+	}
+}
+
+/// Check every `Sky*Channels` table in the generated Sky bridge adapters.
+fn Check_Bridge_Channels(Root:&std::path::Path, Out:&mut Report::Report) {
+	let Path = "Element/Sky/Source/Generated/Bridge/SkyBridgeAdapters.ts";
+
+	let Text = match std::fs::read_to_string(Root.join(Path)) {
+		Ok(Text) => Text,
+
+		Err(Error) => {
+			Out.Error("sky-bridge-channels", &format!("{Path}: {Error}"));
+
+			return;
+		},
+	};
+
+	let Lines:Vec<&str> = Text.lines().collect();
+
+	let mut Index = 0usize;
+
+	let mut Arrays = 0usize;
+
+	let mut Problems:Vec<String> = Vec::new();
+
+	while Index < Lines.len() {
+		let Line = Lines[Index].trim_start();
+
+		if Line.starts_with("export const ")
+			&& Line.contains("Channels: readonly SkyBridgeChannelRow[] = [")
+		{
+			let Name = Line["export const ".len()..]
+				.split(':')
+				.next()
+				.unwrap_or("Channels")
+				.trim();
+
+			let mut Body = String::new();
+
+			Index += 1;
+
+			while Index < Lines.len() {
+				if Lines[Index].trim_start().starts_with(']') {
+					break;
+				}
+
+				Body.push_str(Lines[Index]);
+
+				Body.push('\n');
+
+				Index += 1;
+			}
+
+			Arrays += 1;
+
+			for Field in ["Key", "Channel", "SkyEvent", "Relay"] {
+				let Values = Field_Values(&Body, Field);
+
+				for Duplicate in Find_Duplicates(&Values) {
+					Problems.push(format!(
+						"{Path}: duplicate {Field} `{Duplicate}` in `{Name}`"
+					));
+				}
+			}
+		}
+
+		Index += 1;
+	}
+
+	if Arrays == 0 {
+		Out.Error("sky-bridge-channels", &format!("{Path}: no channel tables found"));
+	} else if Problems.is_empty() {
+		Out.Pass(
+			"sky-bridge-channels",
+			&format!("{Path}: {Arrays} channel table(s) carry unique identities"),
+		);
+	} else {
+		for Problem in &Problems {
+			Out.Error("sky-bridge-channels", Problem);
+		}
+	}
+}
+
+/// Check one generated Wind object mirror's keys and wire values.
+fn Check_Object_Rows(
+	Root:&std::path::Path,
+
+	Out:&mut Report::Report,
+
+	Check:&str,
+
+	Path:&str,
+) {
+	let Text = match std::fs::read_to_string(Root.join(Path)) {
+		Ok(Text) => Text,
+
+		Err(Error) => {
+			Out.Error(Check, &format!("{Path}: {Error}"));
+
+			return;
+		},
+	};
+
+	let Some(Rows) = Parse_Object_Rows(&Text, "export default ({", "\n} as const)") else {
+		Out.Error(Check, &format!("{Path}: generated object table was not found"));
+
+		return;
+	};
+
+	let Keys:Vec<String> = Rows.iter().map(|(Key, _)| Key.clone()).collect();
+
+	let Values:Vec<String> = Rows.iter().map(|(_, Value)| Value.clone()).collect();
+
+	let mut Problems:Vec<String> = Vec::new();
+
+	for Duplicate in Find_Duplicates(&Keys) {
+		Problems.push(format!("{Path}: duplicate key `{Duplicate}`"));
+	}
+
+	for Duplicate in Find_Duplicates(&Values) {
+		Problems.push(format!("{Path}: duplicate wire value `{Duplicate}`"));
+	}
+
+	if Problems.is_empty() {
+		Out.Pass(
+			Check,
+			&format!("{Path}: {} row(s) carry unique keys and wire values", Rows.len()),
+		);
+	} else {
+		for Problem in &Problems {
+			Out.Error(Check, Problem);
+		}
+	}
+}
+
+/// Check static Sky shell pages for duplicate `id` attributes within one file.
+fn Check_Shell_Ids(Root:&std::path::Path, Out:&mut Report::Report) {
+	let Walk_Options = Walk_Options {
+		Extensions:Some(&[".astro"]),
+
+		Ignore_Dirs:&[
+			"Target",
+			"target",
+			"node_modules",
+			"Generated",
+			"generated",
+			"Documentation",
+			"Test",
+			"tests",
+			"dist",
+			".git",
+		],
+
+		Ignore_File:None,
+
+		Max_Bytes:None,
+	};
+
+	let Start = Root.join("Element/Sky/Source");
+
+	let Files = Walk(&Start, &Walk_Options);
+
+	let mut Problems:Vec<String> = Vec::new();
+
+	let mut Scanned = 0usize;
+
+	for File in Files {
+		let Relative = Relative_To(Root, &File);
+
+		let Ok(Text) = std::fs::read_to_string(&File) else {
+			continue;
+		};
+
+		Scanned += 1;
+
+		let Ids = Attribute_Values(&Text, "id");
+
+		for Duplicate in Find_Duplicates(&Ids) {
+			Problems.push(format!(
+				"{Relative}: duplicate static DOM id `{Duplicate}`"
+			));
+		}
+	}
+
+	if Problems.is_empty() {
+		Out.Pass(
+			"dom-shell-ids",
+			&format!("{Scanned} static Sky document(s) carry unique DOM ids"),
+		);
+	} else {
+		for Problem in &Problems {
+			Out.Error("dom-shell-ids", Problem);
+		}
+	}
+}
+
+/// Body of a generated `export const ... = [ ... ]` table.
+fn Table_Body<'a>(Text:&'a str, Marker:&str) -> Option<&'a str> {
+	let Start = Text.find(Marker)?;
+
+	let After = &Text[Start + Marker.len()..];
+
+	let Open = After.find("= [")?;
+
+	let Body_Start = Start + Marker.len() + Open + "= [".len();
+
+	let Rest = &Text[Body_Start..];
+
+	let End = Rest.find("\n]")?;
+
+	Some(&Rest[..End])
+}
+
+/// Values of `Field: "..."` (or `"Field": "..."`) occurrences in one table body.
+fn Field_Values(Body:&str, Field:&str) -> Vec<String> {
+	let Plain = format!("{Field}: \"");
+
+	let Quoted = format!("\"{Field}\": \"");
+
+	let mut Out:Vec<String> = Vec::new();
+
+	for Line in Body.lines() {
+		for Prefix in [&Plain, &Quoted] {
+			if let Some(At) = Line.find(Prefix.as_str()) {
+				let Rest = &Line[At + Prefix.len()..];
+
+				if let Some(End) = Rest.find('"') {
+					Out.push(Rest[..End].to_string());
+				}
+
+				break;
+			}
+		}
+	}
+
+	Out
+}
+
+/// Parse a generated `Key: "Value"` object table between two markers.
+fn Parse_Object_Rows(
+	Text:&str,
+
+	Marker:&str,
+
+	Close:&str,
+) -> Option<Vec<(String, String)>> {
+	let Start = Text.find(Marker)? + Marker.len();
+
+	let End = Text[Start..].find(Close)? + Start;
+
+	let Body = &Text[Start..End];
+
+	let mut Out:Vec<(String, String)> = Vec::new();
+
+	for Line in Body.lines() {
+		let Trim = Line.trim().trim_end_matches(',');
+
+		let Some((Key, Value)) = Trim.split_once(": \"") else {
+			continue;
+		};
+
+		let Some(Value) = Value.strip_suffix('"') else {
+			continue;
+		};
+
+		if Key.is_empty()
+			|| Key.contains(' ')
+			|| Key.contains('"')
+			|| Key.contains('/')
+		{
+			continue;
+		}
+
+		Out.push((Key.to_string(), Value.to_string()));
+	}
+
+	Some(Out)
+}
+
+/// Values of one `Attribute="..."` or `Attribute='...'` attribute in a document.
+fn Attribute_Values(Text:&str, Attribute:&str) -> Vec<String> {
+	let Double = format!("{Attribute}=\"");
+
+	let Single = format!("{Attribute}='");
+
+	let mut Out:Vec<String> = Vec::new();
+
+	for Line in Text.lines() {
+		for (Prefix, Quote) in [(&Double, '"'), (&Single, '\'')] {
+			let mut Rest = Line;
+
+			while let Some(At) = Rest.find(Prefix.as_str()) {
+				let After = &Rest[At + Prefix.len()..];
+
+				if let Some(End) = After.find(Quote) {
+					Out.push(After[..End].to_string());
+
+					Rest = &After[End + 1..];
+				} else {
+					break;
+				}
+			}
+		}
+	}
+
+	Out
+}
+
+/// Sorted duplicate values with their occurrence counts.
+fn Find_Duplicates(Values:&[String]) -> Vec<String> {
+	let mut Counts:BTreeMap<String, usize> = BTreeMap::new();
+
+	for Value in Values {
+		*Counts.entry(Value.clone()).or_insert(0) += 1;
+	}
+
+	Counts
+		.into_iter()
+		.filter(|(_, Count)| *Count > 1)
+		.map(|(Value, Count)| format!("{Value} (x{Count})"))
+		.collect()
+}
+
+#[cfg(test)]
+mod Tests {
+	use super::{Attribute_Values, Field_Values, Find_Duplicates, Parse_Object_Rows, Table_Body};
+
+	#[test]
+	fn FindDuplicatesReportsEveryRepeatedValue() {
+		let Values = vec![
+			String::from("alpha"),
+			String::from("beta"),
+			String::from("alpha"),
+			String::from("beta"),
+			String::from("gamma"),
+		];
+
+		assert_eq!(
+			Find_Duplicates(&Values),
+			vec![String::from("alpha (x2)"), String::from("beta (x2)")]
+		);
+	}
+
+	#[test]
+	fn TableBodyReadsGeneratedRows() {
+		let Text = "export const Rows: readonly Row[] = [\n\t{ Family: \"alpha\" },\n\t{ Family: \"beta\" }\n];\n";
+
+		let Body = Table_Body(Text, "export const Rows").expect("table body");
+
+		assert_eq!(
+			Field_Values(Body, "Family"),
+			vec![String::from("alpha"), String::from("beta")]
+		);
+	}
+
+	#[test]
+	fn ObjectRowsReadKeysAndWireValues() {
+		let Text = "export default ({\n\tAlpha: \"alpha:wire\",\n\tBeta: \"beta:wire\"\n} as const) satisfies Readonly<Record<string, string>>;";
+
+		let Rows = Parse_Object_Rows(Text, "export default ({", "\n} as const)")
+			.expect("object rows");
+
+		assert_eq!(Rows.len(), 2);
+
+		assert_eq!(Rows[0].0, "Alpha");
+
+		assert_eq!(Rows[0].1, "alpha:wire");
+	}
+
+	#[test]
+	fn AttributeValuesReadBothQuoteStyles() {
+		let Text = "<div id=\"alpha\"></div>\n<span id='beta'></span>";
+
+		assert_eq!(
+			Attribute_Values(Text, "id"),
+			vec![String::from("alpha"), String::from("beta")]
+		);
+	}
+}
+
+use crate::Validate::{
+	Options,
+	Report,
+	Repository::{Relative_To, Walk, Walk_Options},
+};

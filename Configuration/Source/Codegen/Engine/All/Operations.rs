@@ -38,6 +38,7 @@ pub const Const:&[(&str, Verb::Enum)] = &[
 	("EnvironmentRegistry", Verb::Enum::EnvironmentRegistry),
 	("URISchemeRegistry", Verb::Enum::URISchemeRegistry),
 	("TerminalRegistry", Verb::Enum::TerminalRegistry),
+	("ValueConverters", Verb::Enum::ValueConverters),
 ];
 
 use super::super::Verb;

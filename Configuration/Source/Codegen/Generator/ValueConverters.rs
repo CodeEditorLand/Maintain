@@ -123,7 +123,7 @@ fn Validate_DTO(LandRoot:&Path) -> Type<()> {
 			Covered.push(Field.DTO);
 		}
 
-		for (Name, _, _) in Row.Defaults {
+		for &(Name, _, _) in Row.Defaults {
 			if !Declared.contains(Name) {
 				return Err(Enum::Manifest(format!(
 					"value converter family `{}`: default `{Name}` is not a DTO field of `{}::{}`",
@@ -162,7 +162,7 @@ fn Validate_Upstream(LandRoot:&Path) -> Type<()> {
 		for Field in Row.Fields {
 			let First = Field.Upstream.split('.').next().unwrap_or("");
 
-			if !Members.iter().any(|Each| Each == First) {
+			if !Members.iter().any(|Each| Each.as_str() == First) {
 				return Err(Enum::Manifest(format!(
 					"value converter family `{}`: upstream member `{First}` not declared on `{}` in {}",
 					Row.Family, Row.Upstream, Row.Source
@@ -431,6 +431,10 @@ fn Render_Rust(Rows:&[Common::Value::Converter::Row::Struct]) -> String {
 		Rows.iter().filter(|Each| Each.Rust).count()
 	));
 
+	Out.push_str(
+		"#[cfg(test)]\nmod Test {\n\t#[test]\n\tfn PositionRoundTrips() {\n\t\tlet Wire = json!({\"lineNumber\": 2, \"column\": 3});\n\n\t\tlet DTO = super::Position_FromWire(&Wire).expect(\"position\");\n\n\t\tassert_eq!(DTO.LineNumber, 1);\n\n\t\tassert_eq!(DTO.Column, 2);\n\n\t\tassert_eq!(super::Position_ToWire(&DTO), Wire);\n\t}\n\n\t#[test]\n\tfn RangeRoundTrips() {\n\t\tlet Wire = json!({\"startLineNumber\": 1, \"startColumn\": 1, \"endLineNumber\": 4, \"endColumn\": 2});\n\n\t\tlet DTO = super::Range_FromWire(&Wire).expect(\"range\");\n\n\t\tassert_eq!(DTO.EndLineNumber, 3);\n\n\t\tassert_eq!(super::Range_ToWire(&DTO), Wire);\n\t}\n\n\t#[test]\n\tfn DiagnosticRoundTrips() {\n\t\tlet Wire = json!({\"startLineNumber\": 2, \"startColumn\": 3, \"endLineNumber\": 2, \"endColumn\": 5, \"message\": \"m\", \"severity\": 4, \"source\": \"s\", \"tags\": [1, 2]});\n\n\t\tlet DTO = super::Diagnostic_FromWire(&Wire).expect(\"diagnostic\");\n\n\t\tassert_eq!(DTO.Severity, 4);\n\n\t\tassert_eq!(DTO.Tags, Some(vec![1, 2]));\n\n\t\tassert_eq!(super::Diagnostic_ToWire(&DTO), Wire);\n\t}\n\n\t#[test]\n\tfn LocationTextEditMarkdownNotebookAndDebugRoundTrip() {\n\t\tlet Location = super::Location_FromWire(&json!({\"uri\": \"file:///a\", \"range\": {\"startLineNumber\": 1, \"startColumn\": 1, \"endLineNumber\": 1, \"endColumn\": 2}})).expect(\"location\");\n\n\t\tassert_eq!(super::Location_ToWire(&Location), json!({\"uri\": \"file:///a\", \"range\": {\"startLineNumber\": 1, \"startColumn\": 1, \"endLineNumber\": 1, \"endColumn\": 2}}));\n\n\t\tlet Edit = super::TextEdit_FromWire(&json!({\"range\": {\"startLineNumber\": 1, \"startColumn\": 1, \"endLineNumber\": 1, \"endColumn\": 2}, \"newText\": \"x\"})).expect(\"edit\");\n\n\t\tassert_eq!(Edit.NewText, \"x\");\n\n\t\tlet Markdown = super::MarkdownString_FromWire(&json!({\"value\": \"v\", \"isTrusted\": true, \"supportHtml\": true})).expect(\"markdown\");\n\n\t\tassert_eq!(Markdown.Value, \"v\");\n\n\t\tassert_eq!(Markdown.IsTrusted, Some(true));\n\n\t\tlet Notebook = super::NotebookRange_FromWire(&json!({\"start\": 1, \"end\": 3})).expect(\"notebook\");\n\n\t\tassert_eq!(Notebook.End, 3);\n\n\t\tlet Thread = super::DebugThread_FromWire(&json!({\"id\": 7, \"name\": \"main\"})).expect(\"thread\");\n\n\t\tassert_eq!(Thread.ID, 7);\n\n\t\tlet Frame = super::DebugStackFrame_FromWire(&json!({\"id\": 8, \"name\": \"f\", \"sourceUri\": \"file:///a\", \"line\": 2, \"column\": 3})).expect(\"frame\");\n\n\t\tassert_eq!(Frame.ThreadID, 0);\n\n\t\tassert_eq!(Frame.SourceURI.as_deref(), Some(\"file:///a\"));\n\t}\n\n\tuse serde_json::json;\n}\n\n",
+	);
+
 	Out.push_str("use serde_json::{Map, Value};\n\nuse url::Url;\n");
 
 	Out
@@ -603,7 +607,7 @@ fn TypeScript_From(Field:&Common::Value::Converter::Field::Struct) -> String {
 
 	let Wire = Field.Wire;
 
-	let DTO = Field.DTO;
+	let DTO = TS_Var(Field.DTO);
 
 	let Delta = Field.Transform.Delta();
 
@@ -630,7 +634,7 @@ fn TypeScript_From(Field:&Common::Value::Converter::Field::Struct) -> String {
 	if Field.Kind.Is_Optional() {
 		let Assign = match Field.Kind {
 			Kind::OptionalNumber => {
-			if Field.Wire_Transform == Transform::Severity {
+			if Field.Transform == Transform::Severity {
 					format!("if ({DTO} !== undefined) {{ const Mapped = SeverityToMarker({DTO}); if (Mapped !== undefined) Out[\"{Wire}\"] = Mapped; }}")
 				} else {
 					format!("if ({DTO} !== undefined) Out[\"{Wire}\"] = {DTO} + {Delta};")
@@ -641,6 +645,8 @@ fn TypeScript_From(Field:&Common::Value::Converter::Field::Struct) -> String {
 		};
 
 		format!("\tconst {DTO} = {Read};\n\n\t{Assign}\n\n")
+	} else if Field.Kind == Kind::Url {
+		format!("\tconst URI = ReadURI(Value, \"{Upstream}\");\n\n\tif (URI === undefined) return undefined;\n\n\tOut[\"{Wire}\"] = URI;\n\n")
 	} else {
 		let Assign = match Field.Kind {
 			Kind::Number => {
@@ -661,6 +667,16 @@ fn TypeScript_From(Field:&Common::Value::Converter::Field::Struct) -> String {
 		format!(
 			"\tconst {DTO} = {Read};\n\n\tif ({DTO} === undefined) return undefined;\n\n\t{Assign}\n\n"
 		)
+	}
+}
+
+/// The generated TypeScript local name for a DTO field: `Value` is reserved
+/// for the converter parameter.
+fn TS_Var(Name:&str) -> String {
+	match Name {
+		"Value" => String::from("Value_"),
+
+		_ => Name.to_string(),
 	}
 }
 

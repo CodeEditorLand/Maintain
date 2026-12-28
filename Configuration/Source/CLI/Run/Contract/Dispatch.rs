@@ -208,6 +208,8 @@ pub fn Fn(Verb:Option<Enum>) -> Type<()> {
 
 		Some(Enum::Manual { DryRun, Check }) => Manual::Fn(DryRun, Check),
 
+		Some(Enum::Regenerate { DryRun }) => Regenerate::Run::Fn(DryRun),
+
 		Some(Enum::Derive {
 			Source,
 			Out,
@@ -518,5 +520,6 @@ use crate::{
 		},
 		Verb::Enum,
 	},
+	Regenerate,
 	Runtime::Error::Result::Type,
 };

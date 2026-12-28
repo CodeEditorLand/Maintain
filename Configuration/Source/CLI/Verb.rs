@@ -309,6 +309,15 @@ pub enum Enum {
 		Check:bool,
 	},
 
+	/// Regenerate every derived artifact in the post-hold order and gate it.
+	#[command(name = "Regenerate")]
+	Regenerate {
+		/// Print the ordered stages, commands and expected states; change
+		/// nothing.
+		#[arg(long = "DryRun", aliases = ["dryrun", "dry-run"])]
+		DryRun:bool,
+	},
+
 	/// Project one upstream module into the behavioural IR a consumer reads.
 	#[command(name = "Derive")]
 	Derive {

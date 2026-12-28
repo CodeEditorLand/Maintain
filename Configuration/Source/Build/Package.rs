@@ -7,10 +7,11 @@
 //!   report and `land.package-ledger/1` row types), `Checksum` (deterministic
 //!   sorted SHA-256 sums), `Emit` (plan projection, counts, hashes and
 //!   `BUILD.json`/`SHA256SUMS.txt` writing), `Verify` (read-only package
-//!   verification) and `Ledger` (typed export-ledger projection).
+//!   verification), `Ledger` (typed export-ledger projection) and `Probe`
+//!   (hardened manifest-digest and fresh-verification probe).
 //! - `CLI` exposes the same owner as `Maintain Build Package
-//!   Emit|Verify|Ledger`; the `.notes` copy driver calls `Emit` instead of
-//!   hand-writing either manifest file, and external verifiers and ledger
+//!   Emit|Verify|Probe|Ledger`; the `.notes` copy driver calls `Emit` instead
+//!   of hand-writing either manifest file, and external verifiers and ledger
 //!   generators consume `Verify --JSON` and `Ledger --JSON`.
 //! - `MUST` keep plan resolution in `Build::Resolution::Plan` and the build
 //!   export driver in `Build::Driver::Export`; this child only projects their
@@ -36,6 +37,8 @@ pub mod Emit;
 pub mod Verify;
 
 pub mod Ledger;
+
+pub mod Probe;
 
 pub mod CLI;
 

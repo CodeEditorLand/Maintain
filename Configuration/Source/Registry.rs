@@ -1959,6 +1959,63 @@ pub fn Generators() -> &'static [Generator] {
 
 			Verb:"TerminalRegistry",
 		},
+		Generator {
+			ID:"Maintain.Codegen.ValueConverters",
+
+			Owner:"Maintain",
+
+			Producer:"Maintain Codegen ValueConverters",
+
+			Source:"Element/Maintain/Configuration/Source/Codegen/Generator/ValueConverters.rs",
+
+			Version:"1.0.0",
+
+			Schema:"Land.Codegen.ValueConverters/1",
+
+			Certificate:"",
+
+			Regen:"cargo run -q -p Maintain -- Codegen ValueConverters",
+
+			Policy:"CheckedIn",
+
+			Certificate_Policy:"GateOnly",
+
+			Status:"Registered",
+
+			Model:"Common::Value::Converter::Table rows validated against the derived Common DTO project and the pinned upstream TypeScript declarations",
+
+			Inputs:&[
+				"Element/Common/Configuration/Source/Value/Converter/Table.rs",
+				"Element/Common/Configuration/Source/Value/Converter/Field.rs",
+				"Element/Common/Configuration/Source/Value/Converter/Row.rs",
+				"Element/Common/Configuration/Source/Value/Converter/Transform.rs",
+				"Element/Common/Configuration/Source/Value/Converter/Kind.rs",
+				"Element/Common/Configuration/Source/Value/Converter/Validate.rs",
+				"Element/Common/Configuration/DTO.json",
+				"Dependency/Microsoft/Dependency/Editor/src/vs/workbench/api/common/extHostTypes/position.ts",
+				"Dependency/Microsoft/Dependency/Editor/src/vs/workbench/api/common/extHostTypes/range.ts",
+				"Dependency/Microsoft/Dependency/Editor/src/vs/workbench/api/common/extHostTypes/selection.ts",
+				"Dependency/Microsoft/Dependency/Editor/src/vs/workbench/api/common/extHostTypes/location.ts",
+				"Dependency/Microsoft/Dependency/Editor/src/vs/workbench/api/common/extHostTypes/textEdit.ts",
+				"Dependency/Microsoft/Dependency/Editor/src/vs/workbench/api/common/extHostTypes/diagnostic.ts",
+				"Dependency/Microsoft/Dependency/Editor/src/vs/workbench/api/common/extHostTypes/markdownString.ts",
+				"Dependency/Microsoft/Dependency/Editor/src/vs/workbench/api/common/extHostTypes/notebooks.ts",
+				"Dependency/Microsoft/Dependency/Editor/src/vs/workbench/contrib/debug/common/debugProtocol.d.ts",
+			],
+
+			Outputs:&[
+				"Element/Common/Configuration/Source/Generated/ValueConverters.rs",
+				"Element/Common/TypeScript/Generated/ValueConverters.ts",
+			],
+
+			Renderer:"Raw",
+
+			Effect:"Emit the Rust wire converters and TypeScript upstream value converters from the Common value-type conversion table when their bytes differ",
+
+			Gate:"CodegenCheck",
+
+			Verb:"ValueConverters",
+		},
 	];
 
 	ROWS
@@ -4275,6 +4332,23 @@ pub fn Codegen_Verbs() -> &'static [Codegen_Verb] {
 
 			Run:Run_TerminalRegistry,
 		},
+		Codegen_Verb {
+			Enum:crate::Codegen::Engine::Verb::Enum::ValueConverters,
+
+			Name:"ValueConverters",
+
+			Description:"Emit the Rust wire converters and TypeScript upstream converters from the Common value-type conversion table.",
+
+			Operation_Order:Some(19),
+
+			Non_Operation:"",
+
+			Ledger_ID:"Maintain.Codegen.ValueConverters",
+
+			Enum_Order:21,
+
+			Run:Run_ValueConverters,
+		},
 	];
 
 	ROWS
@@ -6166,6 +6240,10 @@ fn Run_URISchemeRegistry(Root:&Path, DryRun:bool) -> Type<bool> {
 
 fn Run_TerminalRegistry(Root:&Path, DryRun:bool) -> Type<bool> {
 	crate::Codegen::Generator::TerminalRegistry::Fn(Root, DryRun)
+}
+
+fn Run_ValueConverters(Root:&Path, DryRun:bool) -> Type<bool> {
+	crate::Codegen::Generator::ValueConverters::Fn(Root, DryRun)
 }
 
 use std::{collections::BTreeSet, path::Path};

@@ -3,8 +3,9 @@
 //! ## Contract
 //!
 //! - `Verb::Enum`: `Emit --Input <facts.json> [--LandRoot <root>]`, `Verify
-//!   --PackageRoot <dir> [--JSON]` and `Ledger --Root <built-root> [--Out
-//!   <file>] [--Verify] [--JSON]`.
+//!   --PackageRoot <dir> [--JSON]`, `Probe --PackageRoot <dir> --VerifyReport
+//!   <verify.json> [--JSON]` and `Ledger --Root <built-root> [--Out <file>]
+//!   [--Verify] [--JSON]`.
 //! - `Emit` calls `Build::Package::Emit::Emit_Package` (facts -> plan ->
 //!   manifest -> `BUILD.json` + `SHA256SUMS.txt`) and prints the measured
 //!   counts, hashes and written paths. It writes nothing when the facts, plan
@@ -12,6 +13,10 @@
 //! - `Verify` calls `Build::Package::Verify::Verify_Package`; `--JSON` prints
 //!   the typed `land.package-verify/1` report for external verifiers. A failed
 //!   verification returns `Enum::Refused` so the process exits non-zero.
+//! - `Probe` calls `Build::Package::Probe::Probe_Package` with a captured
+//!   `Verify --JSON` report, compares the packaged `BUILD.json` digest with
+//!   `buildJson.sha256` and requires both the report and a fresh verification
+//!   to pass; `--JSON` prints the typed `land.package-probe/1` report.
 //! - `Ledger` calls `Build::Package::Ledger::Project_Ledger`; `--Out` writes
 //!   the `land.package-ledger/1` projection and `--JSON` prints it. `--Verify`
 //!   re-hashes each package for verified rows.
@@ -49,6 +54,25 @@ pub mod Verb {
 			Package_Root:PathBuf,
 
 			/// Print the typed verification report as JSON.
+			#[arg(long = "JSON", alias = "json")]
+			JSON:bool,
+		},
+
+		/// Compare the packaged manifest digest with a captured Verify --JSON
+		/// report and require fresh verification.
+		#[command(name = "Probe")]
+		Probe {
+			/// The package directory holding BUILD.json, app/ and
+			/// SHA256SUMS.txt.
+			#[arg(long = "PackageRoot", alias = "packageroot")]
+			Package_Root:PathBuf,
+
+			/// The captured `Maintain Build Package Verify --JSON` report
+			/// file.
+			#[arg(long = "VerifyReport", alias = "verifyreport")]
+			Verify_Report:PathBuf,
+
+			/// Print the typed probe report as JSON.
 			#[arg(long = "JSON", alias = "json")]
 			JSON:bool,
 		},
@@ -192,6 +216,67 @@ pub fn Run(Command:&Verb::Enum) -> Type<()> {
 						"package verification failed with {} error(s) for {}",
 						Report.Errors.len(),
 						Report.Package_Root
+					)))
+				},
+			}
+		},
+
+		Verb::Enum::Probe { Package_Root, Verify_Report, JSON } => {
+			let Text =
+				std::fs::read_to_string(Verify_Report).map_err(|Why| {
+					Enum::Refused(format!(
+						"read verify report {}: {Why}",
+						Verify_Report.display()
+					))
+				})?;
+
+			let Outcome = crate::Build::Package::Probe::Probe_Package(
+				Package_Root,
+				&Text,
+			);
+
+			if *JSON {
+				let Text =
+					serde_json::to_string_pretty(&Outcome).map_err(|Why| {
+						Enum::Refused(format!("render probe report: {Why}"))
+					})?;
+
+				println!("{Text}");
+			} else {
+				println!("PackageRoot: {}", Outcome.Package_Root);
+
+				println!("Passed: {}", Outcome.Passed);
+
+				println!(
+					"Manifest SHA-256: {:?}",
+					Outcome.Packaged_Manifest_SHA256
+				);
+
+				println!(
+					"Reported SHA-256: {:?}",
+					Outcome.Reported_Manifest_SHA256
+				);
+
+				println!(
+					"Manifest digest matched: {}",
+					Outcome.Manifest_Digest_Matched
+				);
+
+				println!("Findings: {}", Outcome.Findings.len());
+
+				for Finding in &Outcome.Findings {
+					println!("  finding: {Finding}");
+				}
+			}
+
+			match Outcome.Passed {
+				true => Ok(()),
+
+				false => {
+					Err(Enum::Refused(format!(
+						"package probe failed with {} finding(s) for {}",
+						Outcome.Findings.len(),
+						Outcome.Package_Root
 					)))
 				},
 			}

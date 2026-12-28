@@ -133,6 +133,8 @@ pub mod Receipt;
 
 pub mod Reconcile;
 
+pub mod Regenerate;
+
 pub mod Registry;
 
 pub mod Release;

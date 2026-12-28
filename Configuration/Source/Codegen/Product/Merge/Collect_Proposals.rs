@@ -136,7 +136,9 @@ pub(super) fn Collect(LandRoot:&Path) -> Type<Value> {
 			continue;
 		}
 
-		let Enabled = Proposals_Of(&Manifest);
+		let Parsed = Hosted::ExtensionManifest::Parse(&Directory_Name, &Manifest);
+
+		let Enabled = Hosted::ExtensionCompatibility::Declared_Proposals(&Parsed);
 
 		if Enabled.is_empty() {
 			continue;
@@ -180,24 +182,7 @@ pub(super) fn Collect(LandRoot:&Path) -> Type<Value> {
 /// The `enabledApiProposals` a manifest declares, sorted and deduplicated.
 /// Accepts the array form and the object-keys form Rest accepts elsewhere.
 fn Proposals_Of(Manifest:&Value) -> Vec<String> {
-	let mut Enabled:Vec<String> = match Manifest.get("enabledApiProposals") {
-		Some(Value::Array(Items)) => {
-			Items
-				.iter()
-				.filter_map(|Each| Each.as_str().map(str::to_string))
-				.collect()
-		},
-
-		Some(Value::Object(Members)) => Members.keys().cloned().collect(),
-
-		_ => Vec::new(),
-	};
-
-	Enabled.sort();
-
-	Enabled.dedup();
-
-	Enabled
+	Hosted::ExtensionCompatibility::Proposals_Of(Manifest)
 }
 
 /// The `name@version` pins declared by upstream `product.json`
@@ -268,7 +253,9 @@ fn Staged_Pinned_Proposals(
 		return Vec::new();
 	}
 
-	Proposals_Of(&Manifest)
+	let Parsed = Hosted::ExtensionManifest::Parse(Name, &Manifest);
+
+	Hosted::ExtensionCompatibility::Declared_Proposals(&Parsed)
 }
 
 /// The authored proposals for one pinned `name@version`, sorted; empty when
