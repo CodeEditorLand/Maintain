@@ -57,11 +57,18 @@
 			"Regen": "cargo run -q -p Maintain -- Codegen Identity",
 			"Policy": "Mixed",
 			"Status": "Legacy",
-			"Model": "Codegen::Identity::Struct projected from product.json plus the folded LanguageID/Vocabulary enums and derived-store identifier rows",
-			"Inputs": ["Element/Sky/Public/product.json"],
+			"Model": "Codegen::Identity::Struct projected from product.json plus the folded LanguageID/Vocabulary enums, derived-store identifier rows and the BuildInfo product/version/channel/commit projections",
+			"Inputs": [
+				"Element/Sky/Public/product.json",
+				"LandBuildDate/LandBuildKind/LandBuildPlatform/LandBuildFeatures environment variables"
+			],
 			"Outputs": [
 				"Element/Common/TypeScript/Generated/ProductIdentity.ts",
 				"Element/Common/Configuration/Source/Generated/ProductIdentity.rs",
+				"Element/Common/Configuration/Source/Generated/BuildInfo.rs",
+				"Element/Common/TypeScript/Generated/BuildInfo.ts",
+				"Documentation/Generated/BuildInfo.md",
+				"Element/Mountain/tauri.conf.json",
 				"Element/Common/Configuration/Source/Generated/IdentifierVocabulary.rs",
 				"Element/Common/Configuration/Source/Generated/ContextKey.rs",
 				"Element/Common/TypeScript/Generated/ContextKey.ts",
@@ -73,7 +80,7 @@
 				"Target/debug/product.json"
 			],
 			"Renderer": "tsrs",
-			"Effect": "Emit the typed identity module (Common TypeScript + Rust) and the folded identifier-vocabulary Rust module, publish DerivedIdentifierVocabulary rows to Target/Knowledge.redb, fan product.json copies into the runtime targets and return whether any output changed",
+			"Effect": "Emit the typed identity module (Common TypeScript + Rust), the BuildInfo Rust/TS/Docs/Tauri projections and the folded identifier-vocabulary Rust module, publish DerivedIdentifierVocabulary rows to Target/Knowledge.redb, fan product.json copies into the runtime targets and return whether any output changed",
 			"Gate": "CodegenCheck"
 		},
 		{
@@ -492,6 +499,27 @@
 			"Gate": "MountainEffectClaimsCheck"
 		},
 		{
+			"ID": "Maintain.Build.Mountain.MainThreadOwnership",
+			"Owner": "Maintain",
+			"Producer": "Mountain Build",
+			"Source": "Element/Maintain/Configuration/Source/Build/Transaction/Mountain/Fact/MainThreadOwnership/Fn.rs",
+			"Version": "1.0.0",
+			"Schema": "Land.Mountain.MainThreadOwnership/1",
+			"Certificate": "",
+			"CertificatePolicy": "GateOnly",
+			"Regen": "cargo run -p Maintain -- Build --Profile debug-mountain",
+			"Policy": "CheckedIn",
+			"Status": "Legacy",
+			"Model": "Store::Derived::MainThreadProtocol rows with explicit RawRelay, MountainForward, Guard and Origin",
+			"Inputs": ["Target/Knowledge.redb#MainThreadProtocol"],
+			"Outputs": [
+				"Element/Mountain/Configuration/Generated/Rest/MainThreadOwnership.rs"
+			],
+			"Renderer": "Raw",
+			"Effect": "Write the generated MainThread ownership lookup from the derived MainThreadProtocol rows",
+			"Gate": "MountainSourceGeneratedCheck"
+		},
+		{
 			"ID": "Maintain.Build.Mountain.ExpandedRegistries",
 			"Owner": "Maintain",
 			"Producer": "Model from Knowledge.redb",
@@ -511,27 +539,6 @@
 			],
 			"Renderer": "Raw",
 			"Effect": "Write the expanded-only registry tables",
-			"Gate": "MountainSourceGeneratedCheck"
-		},
-		{
-			"ID": "Maintain.Build.Mountain.RouteRegistration",
-			"Owner": "Maintain",
-			"Producer": "Model from Knowledge.redb",
-			"Source": "Element/Maintain/Configuration/Source/Build/Transaction/Mountain/Registry.rs",
-			"Version": "1.0.0",
-			"Schema": "Land.Mountain.RouteRegistration/1",
-			"Certificate": "",
-			"CertificatePolicy": "DirectiveOnly",
-			"Regen": "cargo run -p Maintain -- Build --Profile debug-mountain",
-			"Policy": "DirectiveOnly",
-			"Status": "Legacy",
-			"Model": "Store::Emit::Route_Registration_For over routes, capabilities and rails",
-			"Inputs": [
-				"Target/Knowledge.redb (routes, capabilities and rails)"
-			],
-			"Outputs": [],
-			"Renderer": "Raw",
-			"Effect": "Write the route registration table",
 			"Gate": "MountainSourceGeneratedCheck"
 		},
 		{
@@ -1344,8 +1351,7 @@
 				"Element/Sky/Source",
 				"Element/Wind/Source",
 				"Element/Mountain/Configuration/Source",
-				"Target/Knowledge.redb",
-				"Element/Rest/Generated/Fact"
+				"Target/Knowledge.redb"
 			],
 			"Outputs": [],
 			"Regen": "cargo run -q -p Maintain -- ServiceGraph",
@@ -1911,7 +1917,6 @@
 			"CertificatePolicy": "GateOnly",
 			"Inputs": [
 				"Target/Knowledge.redb#Upstream.Contribution",
-				"Element/Rest/Generated/Fact/contributions.json",
 				"Element/Rest/Configuration/Source/Fact/Upstream/Contribution.rs"
 			],
 			"Outputs": [
@@ -2120,7 +2125,7 @@
 			]
 		}
 	],
-	"Overlaps": [],
+	"Overlaps": ["Element/Mountain/tauri.conf.json"],
 	"SpliceAllow": [
 		"Element/Exchange/Configuration/Source/Catalog.rs",
 		"Element/Exchange/Configuration/Source/Generation.rs",

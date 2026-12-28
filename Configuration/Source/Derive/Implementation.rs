@@ -11,10 +11,11 @@
 //!   `InFlight`, and return the ledger with states, transitions, invariants,
 //!   sources, module trees, counts, pins, candidates and the static
 //!   verification record.
-//! - `Write(LandRoot:&Path, InFlight:&[Flight]) -> Result<(), String>`: render
-//!   the ledger through `Tabular::Record::JSON::Encode::Tabbed::Fn`, end it
-//!   with a newline and write `Element/Maintain/Model/ImplementationState.json`
-//!   through `Eliminate::Stage::Emit::Write`.
+//! - `Rows::Fn(&Ledger) -> Vec<Store::Derived::Row::Type>`: project every
+//!   ledger section into typed `Derived::ImplementationState` rows.
+//! - `Write(LandRoot:&Path, InFlight:&[Flight]) -> Result<(), String>`: derive
+//!   the ledger and replace the typed `Derived::ImplementationState` rows in
+//!   `Target/Knowledge.redb`; no JSON artifact is written.
 //! - `MUST` derive every row from an existing table or fact; the ledger holds
 //!   no surface list of its own (mechanism: `Table`, `Claims`, `Wires`,
 //!   `JSONArray`, `JSON`).

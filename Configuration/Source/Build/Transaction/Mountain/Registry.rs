@@ -6,9 +6,6 @@
 //!   std::error::Error>>`: writes every expanded-only table (commands,
 //!   terminals, events, conditions, mined, consumers, schemas) into
 //!   `Generated()`.
-//! - `EmitRouteRegistration(<Directives>) -> Result<(), Box<dyn
-//!   std::error::Error>>`: writes the route registration table into
-//!   `Generated()`.
 //! - `SettleRegistries(<Directives>) -> Result<(), Box<dyn
 //!   std::error::Error>>`: folds, expands and folds the registry set until it
 //!   settles, then writes the final files (including `Settlement.rs`) into
@@ -31,7 +28,5 @@
 //! in `Constructive::Emit` is one line and this script does not change.
 
 pub mod SettleExpandedRegistries;
-
-pub mod EmitRouteRegistration;
 
 pub mod SettleRegistries;

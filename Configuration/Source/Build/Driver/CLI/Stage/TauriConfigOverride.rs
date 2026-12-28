@@ -109,6 +109,7 @@ pub(crate) fn Fn(
 	let mut Config = serde_json::json!({
 		"build": { "frontendDist": Resolution.FrontendDist },
 		"bundle": { "resources": serde_json::Value::Object(Resources) },
+		"version": Common::Generated::BuildInfo::Version,
 	});
 
 	Apply_Profile_Capability(&CWD, Environment, &mut Config)?;

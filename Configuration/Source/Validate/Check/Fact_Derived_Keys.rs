@@ -6,7 +6,7 @@
 //!   derivation of the two Rust key tables from parsed VS Code facts and
 //!   authored routing arms:
 //!   - `Element/Mountain/Configuration/Generated/Fact/Keys.rs`
-//!     (`SCMMethods::Const`, `LanguageFeatureChannels::Const`)
+//!     (`LanguageFeatureChannels::Const`)
 //!   - `Element/Mountain/Configuration/Generated/Fact/Keys.certificate.json` `{
 //!     Generator, Schema, Inputs:[{Path,SHA256}], Outputs:[{Path,SHA256}],
 //!     Counts }`
@@ -15,12 +15,12 @@
 //!   `crate::Derive::FactKeys::Check::At::Fn(&Root)` — which recomputes both
 //!   artifacts through `Compute::Fn` and compares the committed `Keys.rs` and
 //!   certificate text (including their input/output digests, sorted/unique
-//!   `SCMMethods`, first-appearance `LanguageFeatureChannels`, and counts) —
+//!   first-appearance `LanguageFeatureChannels` and counts) —
 //!   and maps a refusal into one error finding. This keeps one derivation
 //!   machine for generator, `Maintain FactKeys --Check` and `Maintain
 //!   Validate`.
 //! - It keeps only the consumer checks: the migrated consumers
-//!   (`Passthrough/SCM_METHODS.rs`, `Routing/Channels.rs`) no longer carry a
+//!   (`Routing/Channels.rs`) no longer carry a
 //!   string-literal key array and reference `Generated_Fact_Keys` (warning
 //!   until the migration lands).
 //! - `MUST` skip cleanly (info) while neither the generator output nor the
@@ -49,7 +49,6 @@ const Output_Relative:&str =
 	"Element/Mountain/Configuration/Generated/Fact/Keys.rs";
 
 const Consumers:&[&str] = &[
-	"Element/Mountain/Configuration/Source/RPC/Cocoon/CocoonService/Protocol/GenericRequest/Passthrough/SCM_METHODS.rs",
 	"Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/ExtensionManagement/LanguageFeatures/Routing/Channels.rs",
 ];
 

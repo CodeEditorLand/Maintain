@@ -10,7 +10,7 @@
 //! ## Limits
 //!
 //! - Does not print or write; the caller owns the newline and the stream.
-//! - Does not resolve anything; `Model::Fn` owns the values.
+//! - Does not resolve anything; `Model::From_Plan` owns the values.
 
 /// Render one resolution as one JSON object.
 ///

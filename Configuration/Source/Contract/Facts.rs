@@ -340,34 +340,6 @@ pub fn Types() -> Vec<Type_Def> {
 			],
 		},
 		Type_Def {
-			Name:String::from("SCMResourceGroupPayload"),
-
-			Contract:String::from("SourceControl"),
-
-			Kind:String::from("struct"),
-
-			Doc:String::from(
-				"sky://scm/updateGroup payload emitted by Mountain (Cocoon UpdateSCMGroup and Dispatch Sky replay). resourceStates holds legacy resource-state objects (resourceUri/decorations/...), not SCMRawResource tuples; tuple splices travel on the ext-host RPC.",
-			),
-
-			Pins:vec![Pin_Of(
-				"emit-keys",
-				"Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/Dispatch/Sky/Fn.rs",
-				"",
-				"\"groupHandle\": format!(\"{}/{}\", ProviderHandle, GroupID),",
-			)],
-
-			Fields:vec![
-				Field_("groupHandle", Primitive("string")),
-				Field_("groupId", Primitive("string")),
-				Field_("providerId", Primitive("string")),
-				Field_("resourceStates", Array_Of(Primitive("json"))),
-				Nullable_("scmHandle", Primitive("number")),
-			],
-
-			Items:Vec::new(),
-		},
-		Type_Def {
 			Name:String::from("StorageEntryDTO"),
 
 			Contract:String::from("Storage"),

@@ -5,7 +5,7 @@
 //! - `Output` holds one `BTreeMap<String, Decision>` keyed by `Kind/Key` plus
 //!   `Summary`, `Findings` and the canonical `Digest`.
 //! - Rows cover only the non-inferable `OperationClass` timeout/retry policy:
-//!   the 18 authored rows shared with `Hosted::Backoff::Policy`. Feature
+//!   the 23 authored rows shared with `Hosted::Backoff::Policy`. Feature
 //!   strategies, capability defaults and per-profile capability tiers are owned
 //!   by the existing `Maintain.FeatureCore` projections, never re-emitted here.
 //!   RPC method ownership is NOT modelled here:

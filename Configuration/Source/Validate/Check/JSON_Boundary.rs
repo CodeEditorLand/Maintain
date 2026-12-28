@@ -255,15 +255,6 @@ pub const Rules:&[Rule] = &[
 
 		Justification:"Generation ledger registry (producer/source/outputs); fold rows into typed Rust tables or redb instead of a JSON registry.",
 	},
-	Rule {
-		Pattern:"Element/Maintain/Model/ImplementationState.json",
-
-		Class:Class::Legacy,
-
-		Owner:"Maintain.Implementation",
-
-		Justification:"1.7 MB generated implementation ledger compared by Implementation_State_Check; publish rows to the redb store or emit a typed projection.",
-	},
 ];
 
 /// Roots walked for `.json` artifacts outside `Element/**/Generated/**`.

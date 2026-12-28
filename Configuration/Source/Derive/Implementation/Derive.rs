@@ -14,6 +14,9 @@ pub mod Fn;
 #[path = "Derive/Render.rs"]
 pub mod Render;
 
+#[path = "Derive/Rows.rs"]
+pub mod Rows;
+
 #[path = "Derive/Write.rs"]
 pub mod Write;
 

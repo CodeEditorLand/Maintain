@@ -14,11 +14,13 @@ impl Store::Runtime::Junction::Producer::Trait for Struct {
 			.map(|(Key, Value)| (Key.as_str(), Value.as_str()))
 			.collect();
 
-		let Code =
-			Stream::Fn(&self.Program, &["Server"], &self.Directory, &Pairs)
-				.map_err(|Cause| {
-					format!("Rest server could not run: {Cause}")
-				})?;
+		let Code = Stream::Fn(
+			&self.Program,
+			&[Rest::CLI::Parser::Registry::Server],
+			&self.Directory,
+			&Pairs,
+		)
+		.map_err(|Cause| format!("Rest server could not run: {Cause}"))?;
 
 		match Code == 0 {
 			true => Ok(()),

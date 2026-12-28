@@ -2,20 +2,22 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(Name, Config, Indent, Route) -> Type<()>`: render the profile
+//! - `From_Plan(&Plan::Context, Indent, Route) -> Type<()>`: render the profile
 //!   resolution in the default `Table` format.
-//! - `With_Format(Name, Config, Indent, Route, Format) -> Type<()>`: honour
-//!   every `Configuration::Output::Format::Enum`: `Table` keeps the human
-//!   report, `JSON` prints one JSON object, and `Environment` prints sorted
-//!   `KEY='VALUE'` shell assignments.
-//! - `Model::Fn` owns the format-neutral data; this module only renders it.
+//! - `With_Format_From_Plan(&Plan::Context, Indent, Route, Format) ->
+//!   Type<()>`: honour every `Configuration::Output::Format::Enum`: `Table`
+//!   keeps the human report, `JSON` prints one JSON object, and `Environment`
+//!   prints sorted `KEY='VALUE'` shell assignments.
+//! - `Model::From_Plan` owns the format-neutral data; this module only renders
+//!   it.
 //!
 //! ## Limits
 //!
 //! - One leaf of `Configuration::Profile::CLI::Inspect`; the parent module owns
 //!   the shared contract.
-//! - Reports the profile as the configuration file declares it; it does not
-//!   merge templates, the shell or CLI overrides.
+//! - Reports the profile entry the canonical plan resolved; it does not merge
+//!   templates, the shell or CLI overrides.
+//! - Does not resolve a profile; `Build::Resolution::Plan::Resolve` owns that.
 
 pub mod Environment;
 
@@ -23,21 +25,16 @@ pub mod JSON;
 
 pub mod Model;
 
-/// Show the environment resolution of one profile in the default table format.
-///
-/// # Errors
-///
-/// Returns `Enum::Refused` when the profile is not declared in `Config`.
-pub fn Fn(
-	Name:&str,
-
-	Config:&Configuration::Struct,
+/// Show the environment resolution of one resolved profile in the default
+/// table format.
+pub fn From_Plan(
+	Context:&crate::Build::Resolution::Plan::Context,
 
 	Indent:&str,
 
 	Route:bool,
 ) -> Type<()> {
-	let Data = Model::Fn(Name, Config, Route)?;
+	let Data = Model::From_Plan(Context, Route);
 
 	println!("\nResolved Profile:: {}", Data.Name.green());
 
@@ -95,16 +92,13 @@ pub fn Fn(
 	Ok(())
 }
 
-/// Show one profile resolution in the requested output format.
+/// Show one resolved profile resolution in the requested output format.
 ///
 /// # Errors
 ///
-/// Returns `Enum::Refused` when the profile is not declared in `Config`, and
-/// `Enum::Manifest` when the JSON document cannot be serialized.
-pub fn With_Format(
-	Name:&str,
-
-	Config:&Configuration::Struct,
+/// Returns `Enum::Manifest` when the JSON document cannot be serialized.
+pub fn With_Format_From_Plan(
+	Context:&crate::Build::Resolution::Plan::Context,
 
 	Indent:&str,
 
@@ -114,11 +108,11 @@ pub fn With_Format(
 ) -> Type<()> {
 	match Format {
 		crate::Configuration::Output::Format::Enum::Table => {
-			Fn(Name, Config, Indent, Route)
+			From_Plan(Context, Indent, Route)
 		},
 
 		crate::Configuration::Output::Format::Enum::JSON => {
-			let Data = Model::Fn(Name, Config, Route)?;
+			let Data = Model::From_Plan(Context, Route);
 
 			let Text = JSON::Fn(&Data).map_err(Enum::Manifest)?;
 
@@ -128,7 +122,7 @@ pub fn With_Format(
 		},
 
 		crate::Configuration::Output::Format::Enum::Environment => {
-			print!("{}", Environment::Fn(&Model::Fn(Name, Config, Route)?));
+			print!("{}", Environment::Fn(&Model::From_Plan(Context, Route)));
 
 			Ok(())
 		},
@@ -137,8 +131,4 @@ pub fn With_Format(
 
 use colored::Colorize;
 
-use crate::{
-	Configuration,
-	Configuration::Profile::Struct as Profile,
-	Runtime::Error::{Enum, Result::Type},
-};
+use crate::Runtime::Error::{Enum, Result::Type};

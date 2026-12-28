@@ -31,8 +31,18 @@ pub(crate) fn Fn(
 		},
 
 		Verb::ValidateProfile { Profile } => {
-			crate::Configuration::Profile::CLI::Inspect::Validate::Fn(
-				Profile, Config, "  ", true,
+			let LandRoot = crate::Runtime::Root::Fn::Fn()?;
+
+			let Context = crate::Build::Resolution::Plan::Resolve(
+				&LandRoot,
+				Profile,
+				&Argument.EnvironmentOverride,
+				&[],
+				Config,
+			)?;
+
+			crate::Configuration::Profile::CLI::Inspect::Validate::From_Plan(
+				&Context, Config, "  ", true,
 			)
 		},
 

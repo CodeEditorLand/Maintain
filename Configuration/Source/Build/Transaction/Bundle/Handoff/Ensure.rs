@@ -97,11 +97,16 @@ pub fn Fn(
 		.map(|(Key, Value)| (Key.as_str(), Value.as_str()))
 		.collect();
 
+	let Request_Flag =
+		format!("--{}", Rest::CLI::Parser::Registry::Request.Name);
+
+	let Out_Flag = format!("--{}", Rest::CLI::Parser::Registry::Out.Name);
+
 	let Args = [
-		"WorkbenchBundle",
-		"--Request",
+		Rest::CLI::Parser::Registry::WorkbenchBundle,
+		Request_Flag.as_str(),
 		Request_Rel.as_str(),
-		"--Out",
+		Out_Flag.as_str(),
 		Out_Rel.as_str(),
 	];
 

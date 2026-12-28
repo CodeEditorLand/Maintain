@@ -31,11 +31,14 @@
 //!   equals `Registry::Validators()`, every derivation gate row has a
 //!   description, every `Registry::Cli_Verbs` spelling is a real clap
 //!   subcommand, and `Registry::Validate()` reports no findings. The count pins
-//!   are 38 validators and 20 derivation gates: `boundary-tokens` sits
+//!   are 44 validators and 20 derivation gates: `boundary-tokens` sits
 //!   immediately after `json-boundary`, `certificate-literals` immediately
 //!   after `boundary-tokens`, `build-order` immediately after `ownership`,
 //!   `workspace-topology` immediately after `build-order`, and
 //!   `BuildOrderCheck` and `WorkspaceTopologyCheck` are root-needing gate rows.
+//!   `object-ownership`, `readiness-literals`, `port-channel-literals`,
+//!   `duplicate-identity`, `doc-links` and `session-scope` follow the
+//!   `verification-matrix` row.
 //! - `MUST NOT` accept an unregistered generator or domain (the asserts above).
 //!
 //! ## Limits
@@ -421,8 +424,8 @@ fn RegistryDrivesValidatorsGatesAndCliVerbs() {
 
 	assert_eq!(
 		Validators.len(),
-		38,
-		"registered validators: 31 baseline + boundary-tokens + build-order + workspace-topology + certificate-literals + environment-registry + dependency-pins + verification-matrix"
+		44,
+		"registered validators: 38 prior rows + object-ownership + readiness-literals + port-channel-literals + duplicate-identity + doc-links + session-scope"
 	);
 
 	let Boundary_Index = Validators

@@ -171,17 +171,17 @@ pub fn Fn(
 				)
 			},
 
-			"SettleExpandedRegistries" => {
+			"EmitMainThreadOwnership" => {
 				(
-					"Maintain.Build.Mountain.ExpandedRegistries",
-					"Element/Maintain/Configuration/Source/Build/Transaction/Mountain/Registry.rs",
-					"Model from Knowledge.redb",
+					"Maintain.Build.Mountain.MainThreadOwnership",
+					"Element/Maintain/Configuration/Source/Build/Transaction/Mountain/Fact/MainThreadOwnership/Fn.rs",
+					"Mountain Build",
 				)
 			},
 
-			"EmitRouteRegistration" => {
+			"SettleExpandedRegistries" => {
 				(
-					"Maintain.Build.Mountain.RouteRegistration",
+					"Maintain.Build.Mountain.ExpandedRegistries",
 					"Element/Maintain/Configuration/Source/Build/Transaction/Mountain/Registry.rs",
 					"Model from Knowledge.redb",
 				)

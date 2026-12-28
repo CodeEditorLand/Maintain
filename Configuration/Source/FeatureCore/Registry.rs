@@ -113,7 +113,6 @@ pub const Reactor_Umbrella_Members:&[&str] = &[
 	"ReactorExtensionMetadata",
 	"ReactorMementos",
 	"ReactorDomainCommands",
-	"ReactorSCMReplay",
 	"ReactorNotificationProgress",
 	"ReactorGitProcess",
 	"ReactorBuild",
@@ -195,7 +194,6 @@ pub const REPORT_ORDER:&[&str] = &[
 	"ReactorExtensionMetadata",
 	"ReactorMementos",
 	"ReactorDomainCommands",
-	"ReactorSCMReplay",
 	"ReactorNotificationProgress",
 	"ReactorGitProcess",
 	"ReactorBuild",
@@ -1615,26 +1613,6 @@ pub const FEATURES:&[FeatureRow] = &[
 	.Hooks(&["feature-gate-honesty", "reactor-conformance"]),
 
 	FeatureRow::New(
-		"ReactorSCMReplay",
-
-		"Mountain",
-
-		"Reactor",
-
-		Strategy::RustNativeHostBoundary,
-
-		Policy::Reactor,
-
-		"Retained SCM replay log actor (ReactorBackend member)",
-	)
-	.Impl(
-		"Legacy inline SCM replay emit (unchanged default)",
-
-		"ReactorSCMReplay single-owner retained replay actor",
-	)
-	.Hooks(&["feature-gate-honesty", "reactor-conformance"]),
-
-	FeatureRow::New(
 		"ReactorNotificationProgress",
 
 		"Mountain",
@@ -2228,7 +2206,7 @@ pub const CAPABILITIES:&[CapabilityRow] = &[
 	.Impl(
 		"Upstream VS Code SCM TypeScript shim over the Mountain git process host boundary",
 
-		"ReactorSCMReplay slice; upstream shim unchanged",
+		"Upstream shim unchanged; Mountain keeps only native git process commands",
 	),
 
 	CapabilityRow::New(

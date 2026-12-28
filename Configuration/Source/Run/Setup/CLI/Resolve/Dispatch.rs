@@ -27,20 +27,50 @@ pub(crate) fn Fn(
 		},
 
 		Verb::ShowProfile { Profile } => {
-			crate::Configuration::Profile::CLI::Inspect::Show::Fn(
-				Profile, Config, " ", false, false,
+			let LandRoot = crate::Runtime::Root::Fn::Fn()?;
+
+			let Context = crate::Build::Resolution::Plan::Resolve(
+				&LandRoot,
+				Profile,
+				&Argument.EnvironmentOverride,
+				&[],
+				Config,
+			)?;
+
+			crate::Configuration::Profile::CLI::Inspect::Show::From_Plan(
+				&Context, Config, " ", false, false,
 			)
 		},
 
 		Verb::ValidateProfile { Profile } => {
-			crate::Configuration::Profile::CLI::Inspect::Validate::Fn(
-				Profile, Config, " ", false,
+			let LandRoot = crate::Runtime::Root::Fn::Fn()?;
+
+			let Context = crate::Build::Resolution::Plan::Resolve(
+				&LandRoot,
+				Profile,
+				&Argument.EnvironmentOverride,
+				&[],
+				Config,
+			)?;
+
+			crate::Configuration::Profile::CLI::Inspect::Validate::From_Plan(
+				&Context, Config, " ", false,
 			)
 		},
 
 		Verb::Resolve { Profile, Format } => {
-			crate::Configuration::Profile::CLI::Inspect::Resolve::With_Format(
-				Profile, Config, " ", false, Format,
+			let LandRoot = crate::Runtime::Root::Fn::Fn()?;
+
+			let Context = crate::Build::Resolution::Plan::Resolve(
+				&LandRoot,
+				Profile,
+				&Argument.EnvironmentOverride,
+				&[],
+				Config,
+			)?;
+
+			crate::Configuration::Profile::CLI::Inspect::Resolve::With_Format_From_Plan(
+				&Context, " ", false, Format,
 			)
 		},
 	}

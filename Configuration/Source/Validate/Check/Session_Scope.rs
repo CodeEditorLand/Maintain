@@ -92,32 +92,32 @@ const Legacy_Files:&[(&str, usize, &str, &str)] = &[
 	(
 		"Element/Sky/Source/Function/Sky/Bridge/InstallComments.ts",
 		1,
-		"legacy",
-		"Controllers outlives an extension-host restart; the reset patch is reported for sky-installer-policy-adoption (clear it in bridge cleanup and dispose controllers).",
+		"reset",
+		"Controllers is unregistered from ICommentService and cleared by ResetCommentsSession, registered through RegisterCleanup (or a one-shot pagehide fallback) on bridge teardown.",
 	),
 	(
 		"Element/Sky/Source/Function/Sky/Bridge/InstallNotebooks.ts",
 		7,
-		"legacy",
-		"Notebook, kernel, selection and model-binding maps outlive an extension-host restart; the reset patch is reported for sky-installer-policy-adoption.",
+		"reset",
+		"Notebook, kernel, selection and model-binding maps are disposed and cleared by ResetNotebooksSession, registered through RegisterCleanup (or a one-shot pagehide fallback) on bridge teardown.",
 	),
 	(
 		"Element/Sky/Source/Function/Sky/Bridge/InstallTests.ts",
 		8,
-		"legacy",
-		"Test controller/adapter/run/profile/event maps outlive an extension-host restart; the reset patch is reported for sky-installer-policy-adoption.",
+		"reset",
+		"Test controller/adapter/run/profile/event maps are disposed and cleared by ResetTestsSession, which advances the poll generation fence and is registered through RegisterCleanup (or a one-shot pagehide fallback) on bridge teardown.",
 	),
 	(
 		"Element/Sky/Source/Function/Sky/Bridge/ServiceReadiness.ts",
 		1,
-		"legacy",
-		"ActiveGates retains disposed gates; DisposeServiceGates should clear it (reset patch reported for sky-installer-policy-adoption).",
+		"reset",
+		"ActiveGates is cleared by DisposeServiceGates, called from bridge cleanup and the one-shot pagehide listener, which re-arms itself after the reset.",
 	),
 	(
 		"Element/Sky/Source/Function/Sky/Bridge/Function/InstallSkyBridge.ts",
 		3,
-		"legacy",
-		"TreeViewDropFiles, RegisteredOutputChannels and OutputChannels outlive a bridge reinstall; the reset patch is reported for sky-installer-policy-adoption.",
+		"reset",
+		"TreeViewDropFiles is cleared and RegisteredOutputChannels/OutputChannels are cleared and reassigned by the bridge cleanup; InstallTests, InstallComments and InstallNotebooks receive RegisterCleanup through the same cleanup list.",
 	),
 ];
 

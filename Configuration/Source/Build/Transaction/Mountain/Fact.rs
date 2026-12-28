@@ -10,4 +10,6 @@ pub mod EffectClaims;
 
 pub mod Lifecycle;
 
+pub mod MainThreadOwnership;
+
 pub mod TauriConfig;

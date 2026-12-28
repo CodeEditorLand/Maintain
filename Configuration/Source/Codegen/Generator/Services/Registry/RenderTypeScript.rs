@@ -5,7 +5,8 @@
 //! - `Fn(Rows:&[Row]) -> String`: render one deterministic, self-contained
 //!   TypeScript module with the `CelServiceKey` const and union type, the
 //!   `CelServiceRegistry` row table, `LookupCelService` and the thin
-//!   `ReadCelService` getter over `globalThis.__CEL_SERVICES__`.
+//!   `ReadCelService` getter over `globalThis.__CEL_SERVICES__` (one typed key
+//!   or, with no key, the live services bag for multi-key readiness gates).
 //! - Deterministic: the same rows yield identical text; no timestamps.
 //! - Refers to no ambient `CelServicesProbe` type, so the shared tsrs
 //!   single-file gate validates it with `--ignoreConfig`.
@@ -63,8 +64,12 @@ export function LookupCelService(Key: CelServiceKey): CelServiceEntry | undefine
 	return CelServiceRegistry.find((Each) => Each.Key === Key);
 }
 //
+/** Read the live services bag when no key is supplied. */
+export function ReadCelService(): any;
 /** Read the workbench service published under one generated key, preferring the supplied bag; `undefined` until the accessor publishes it. */
-export function ReadCelService<Key extends CelServiceKey>(Key: Key, Bag?: any): any {
+export function ReadCelService<Key extends CelServiceKey>(Key: Key, Bag?: any): any;
+export function ReadCelService<Key extends CelServiceKey>(Key?: Key, Bag?: any): any {
+	if (Key === undefined) return Bag ?? (globalThis as any).__CEL_SERVICES__;
 	return Bag?.[Key] ?? (globalThis as any).__CEL_SERVICES__?.[Key];
 }
 "#,

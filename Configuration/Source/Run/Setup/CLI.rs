@@ -5,11 +5,16 @@
 //! - `Fn(Argument:&Struct, Subcommand:Option<Verb>) -> Type<()>`: load the
 //!   configuration, dispatch a subcommand when one is given, otherwise run
 //!   `Argument.Profile`; refuse when neither is given.
-//! - `MUST` resolve the environment once through `Dual`, then apply explicit
-//!   flag overrides through `Overrides`.
-//! - `MUST` merge the Route record's env pairs after `Overrides`, so the route
-//!   keys (`LandRoute`, `LandPreset`, `Variant`, `Pack`, `Boot`, `Product`) are
-//!   authoritative exactly as they are for `Build`.
+//! - `MUST` resolve the profile through `Build::Resolution::Plan::Resolve` for
+//!   `Run`, `ShowProfile`, `ValidateProfile` and `Resolve`: alias, generated
+//!   route, `-reactor` variation, Route row, Decision row, features, icon,
+//!   output paths and generated-artifact validation have one owner, the same
+//!   plan `Maintain Build` resolves.
+//! - `MUST` layer the run environment once through `Dual`, then apply explicit
+//!   flag overrides through `Overrides`, then publish the plan's Route/Decision
+//!   pairs through `Plan::Context::Publish`, so the route keys (`LandRoute`,
+//!   `LandPreset`, `Variant`, `Pack`, `Boot`, `Product`) are authoritative
+//!   exactly as they are for `Build`.
 //! - `MUST` default `Compiler` to `Rest`, apply the shared featureless-profile
 //!   defaults (`NODE_ENV`, `NODE_VERSION`, `Bundle`, `Clean`, `Compile`),
 //!   resolve `Build::Contract::Decision` and publish its `LandBundle*` pairs,
@@ -43,8 +48,8 @@
 //!   `Configuration::Load::Fn` fails (mechanism: `Result` mapped to
 //!   `Enum::Refused`).
 //! - Refuses an unknown profile name in `Launch::Run::Fn`, `Show`, `Validate`
-//!   and `Resolve` when `Config.Profiles.get` returns `None` (mechanism:
-//!   `match` returning `Enum::Refused`).
+//!   and `Resolve` through `Build::Resolution::Plan::Resolve` (mechanism: the
+//!   one resolver's `Enum::Refused`).
 //! - `MUST NOT` rename the printed header or the resolved-environment summary;
 //!   they are the output contract.
 //!

@@ -253,7 +253,7 @@ const ArrayLiteral = (text, name) => {
 	return [...match[1].matchAll(/"([^"]+)"/g)].map((each) => each[1]);
 };
 
-test("Reactor umbrella registry and Mountain manifest agree on the 46-member umbrella with no pending opt-in actors", () => {
+test("Reactor umbrella registry and Mountain manifest agree on the 45-member umbrella with no pending opt-in actors", () => {
 	const manifest = Read("Element/Mountain/Cargo.toml");
 	const registry = Read(
 		"Element/Maintain/Configuration/Source/FeatureCore/Registry.rs",
@@ -277,8 +277,8 @@ test("Reactor umbrella registry and Mountain manifest agree on the 46-member umb
 	);
 	assert.equal(
 		umbrella.length,
-		46,
-		"ReactorBackend carries all 46 declared Reactor* leaves",
+		45,
+		"ReactorBackend carries all 45 declared Reactor* leaves",
 	);
 	assert.deepEqual(
 		[...notUmbrella].sort(),
@@ -288,7 +288,6 @@ test("Reactor umbrella registry and Mountain manifest agree on the 46-member umb
 	for (const promoted of [
 		"ReactorGitProcess",
 		"ReactorNotificationProgress",
-		"ReactorSCMReplay",
 	]) {
 		assert.ok(
 			umbrella.includes(promoted),
@@ -321,28 +320,8 @@ test("Reactor umbrella registry and Mountain manifest agree on the 46-member umb
 	);
 });
 
-test("SCM replay actor keeps the fixed retained-ceiling default and regression test", () => {
-	const limits = Read(
-		"Element/Mountain/Configuration/Source/Track/Effect/CreateEffectForRequest/SCM/Replay/Limits.rs",
-	);
-	const tests = Read(
-		"Element/Mountain/Configuration/Source/Track/Effect/CreateEffectForRequest/SCM/Replay/Test.rs",
-	);
-	const replay = Read(
-		"Element/Mountain/Configuration/Source/Track/Effect/CreateEffectForRequest/SCM/Replay.rs",
-	);
-	assert.match(limits, /MaxRetained:super::MaxRetained,/);
-	assert.doesNotMatch(limits, /super::super::MaxRetained/);
-	assert.match(tests, /fn DefaultLimitsMatchLegacyRetainedCeiling\(\)/);
-	assert.match(tests, /Limits::default\(\)\.MaxRetained, super::MaxRetained/);
-	assert.match(replay, /pub\(super\) const MaxRetained:usize = 4096;/);
+test("notification-progress and git-process actors keep their feature gates and legacy fallbacks", () => {
 	for (const [feature, file, gateFile, fallbackFile] of [
-		[
-			"ReactorSCMReplay",
-			"Element/Mountain/Configuration/Source/Track/Effect/CreateEffectForRequest/SCM/Replay.rs",
-			"Element/Mountain/Configuration/Source/Track/Effect/CreateEffectForRequest/SCM/Replay.rs",
-			"Element/Mountain/Configuration/Source/Track/Effect/CreateEffectForRequest/SCM/Replay.rs",
-		],
 		[
 			"ReactorNotificationProgress",
 			"Element/Mountain/Configuration/Source/IPC/NotificationProgress.rs",

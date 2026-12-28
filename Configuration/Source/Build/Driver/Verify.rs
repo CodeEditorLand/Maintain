@@ -7,10 +7,10 @@
 //!   `Element/Water/Harness/Script/ App.mjs` compares (schema
 //!   `Manifest.schema.json`): `Profile`, `Preset`, `Variant`, `Product`,
 //!   `RouteBanner`, `DocumentMarker`, `Resources` (`Min`/`Required`),
-//!   `Sidecars` and `IPC.AllowNoop`.
+//!   `Sidecars`, `IPC.AllowNoop` and the typed `BuildInfo` record.
 //! - `MUST` derive every field from its owning registry: the Route row
-//!   (`Build::Resolution::Route`), the product identity
-//!   (`Codegen::Product::Read`), the host resolution
+//!   (`Build::Resolution::Route`), the typed build info
+//!   (`Codegen::Generator::Identity::BuildInfo::Collect`), the host resolution
 //!   (`Build::Resolution::Host::Resolve::Fn`) and the discard vocabulary
 //!   (`IPC/Generated/DiscardVocabulary.json`, written by
 //!   `Codegen::Sync::Vocabulary::Discard`) (mechanism: no literal field values
@@ -55,12 +55,13 @@ pub fn Fn(
 
 	let Document = crate::Codegen::Product::Read::Fn(LandRoot)?;
 
-	let Product = Document
-		.Data
-		.get("nameShort")
-		.and_then(serde_json::Value::as_str)
-		.unwrap_or_default()
-		.to_string();
+	let Build_Info =
+		crate::Codegen::Generator::Identity::BuildInfo::Collect::From_Product(
+			LandRoot,
+			&Document.Data,
+		)?;
+
+	let Product = Build_Info.Product;
 
 	let RouteBanner = format!("Route={Preset}");
 
@@ -137,6 +138,8 @@ pub fn Fn(
 		Variant,
 
 		Product:&Product,
+
+		BuildInfo:&Build_Info,
 
 		RouteBanner,
 

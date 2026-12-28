@@ -3,7 +3,7 @@
 /// The `parse` hook: run `Rest Fact` (one OXC walk over the pinned source
 /// writing the fact tables), then digest the pass over the profile.
 pub(crate) fn Fn(Context:&Context) -> Result<Outcome, String> {
-	Run_Rest(Context, &["Fact"])?;
+	Run_Rest(Context, &[Rest::CLI::Parser::Registry::Fact])?;
 
 	Ok(Outcome {
 		Command:String::from("Rest Fact"),

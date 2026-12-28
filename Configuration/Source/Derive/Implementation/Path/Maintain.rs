@@ -3,7 +3,7 @@
 //! ## Contract
 //!
 //! - `Schema index`: declares `ExchangeGeneration`, `GenerationRegistry`,
-//!   `LedgerPath`, `MountainDTO`.
+//!   `MountainDTO`.
 //!
 //! ## Limits
 //!
@@ -14,9 +14,6 @@ pub mod ExchangeGeneration;
 
 #[path = "Maintain/GenerationRegistry.rs"]
 pub mod GenerationRegistry;
-
-#[path = "Maintain/LedgerPath.rs"]
-pub mod LedgerPath;
 
 #[path = "Maintain/MountainDTO.rs"]
 pub mod MountainDTO;

@@ -45,7 +45,7 @@ fn Parses_Every_Builtin_Scenario() {
 	let All = LibraryMaintain::Test::Scenario::Builtin::All()
 		.expect("every built-in scenario parses");
 
-	assert_eq!(All.len(), 12);
+	assert_eq!(All.len(), 13);
 
 	let Identifiers:Vec<&str> =
 		All.iter().map(|Value| Value.ID.as_str()).collect();
@@ -73,6 +73,8 @@ fn Parses_Every_Builtin_Scenario() {
 	assert!(Identifiers.contains(&"conformance-terminal"));
 
 	assert!(Identifiers.contains(&"conformance-extension-host-log"));
+
+	assert!(Identifiers.contains(&"conformance-session-scope-restart"));
 
 	for Value in &All {
 		assert_eq!(
@@ -352,7 +354,7 @@ fn Exposes_The_Observer_Catalog() {
 
 	let Identifiers = Observer::Identifiers();
 
-	assert_eq!(Identifiers.len(), 10);
+	assert_eq!(Identifiers.len(), 11);
 
 	for Name in Identifiers {
 		let Expression = Observer::Expression(Name)
@@ -366,6 +368,8 @@ fn Exposes_The_Observer_Catalog() {
 	assert!(Observer::Expression("scm").is_some());
 
 	assert!(Observer::Expression("language-providers").is_some());
+
+	assert!(Observer::Expression("session-scope").is_some());
 
 	assert!(Observer::Expression("effects").is_some());
 
@@ -423,6 +427,7 @@ fn Parses_The_Conformance_Scenarios() {
 		"conformance-language-providers",
 		"conformance-dom-identity",
 		"conformance-terminal",
+		"conformance-session-scope-restart",
 	] {
 		let Definition =
 			Builtin::Find(ID).unwrap_or_else(|| panic!("{ID} parses"));
@@ -447,6 +452,27 @@ fn Parses_The_Conformance_Scenarios() {
 	assert_eq!(Log_Definition.Adapter, "packaged-log");
 
 	assert_eq!(Log_Definition.Steps.len(), 1);
+
+	let Session_Definition = Builtin::Find("conformance-session-scope-restart")
+		.expect("conformance-session-scope-restart parses");
+
+	assert_eq!(Session_Definition.Adapter, "packaged-tauri-cdp");
+
+	assert_eq!(Session_Definition.Steps.len(), 6);
+
+	assert!(
+		Session_Definition
+			.Steps
+			.iter()
+			.any(|Step| Step.ID == "restart-one-kill")
+	);
+
+	assert!(
+		Session_Definition
+			.Steps
+			.iter()
+			.any(|Step| Step.ID == "restart-two-kill")
+	);
 }
 
 #[test]

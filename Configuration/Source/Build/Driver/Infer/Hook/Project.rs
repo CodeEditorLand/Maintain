@@ -3,7 +3,7 @@
 /// The `project` hook: run `Rest Model` (re-emit the Element's projections
 /// from the store), then digest the pass over the profile.
 pub(crate) fn Fn(Context:&Context) -> Result<Outcome, String> {
-	Run_Rest(Context, &["Model"])?;
+	Run_Rest(Context, &[Rest::CLI::Parser::Registry::Model])?;
 
 	Ok(Outcome {
 		Command:String::from("Rest Model"),

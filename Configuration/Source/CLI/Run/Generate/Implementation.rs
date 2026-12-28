@@ -1,10 +1,11 @@
-//! # CLI::Run::Generate::Implementation: Refresh the implementation-state ledger.
+//! # CLI::Run::Generate::Implementation: Refresh the implementation-state rows.
 //!
 //! ## Contract
 //!
 //! - `Fn(<DryRun>, <Check>) -> Type<()>`: the `Implementation` verb: derive the
-//!   implementation-state ledger from the committed tables and facts, write it
-//!   when it differs, or compare it under `--DryRun`/`--Check`.
+//!   implementation-state ledger from the committed tables and facts, publish
+//!   the typed `Derived::ImplementationState` rows to `Target/Knowledge.redb`
+//!   when they differ, or compare them under `--DryRun`/`--Check`.
 //!
 //! ## Limits
 //!
@@ -12,21 +13,30 @@
 //!   `CLI::Run::Contract::Dispatch::Fn`.
 //! - Passes an empty in-flight scope; an active change overlay is not read.
 
-/// Refresh the implementation-state ledger from the committed tables and facts.
+/// Refresh the implementation-state rows from the committed tables and facts.
 pub fn Fn(DryRun:bool, Check:bool) -> Type<()> {
 	let LandRoot = Root::Fn::Fn()?;
 
-	let At = LandRoot
-		.join(crate::Derive::Implementation::Path::Maintain::LedgerPath::Const);
+	let Store_Path =
+		LandRoot.join(Common::Profile::Layout::Build::StoreFile::Const);
 
-	let Changed =
-		crate::Derive::Implementation::Derive::Render::Fn(&LandRoot, &[])
-			.map_err(crate::Runtime::Error::Enum::Refused)?
-			!= std::fs::read_to_string(&At).unwrap_or_default();
+	let Ledger = crate::Derive::Implementation::Derive::Fn::Fn(&LandRoot, &[])
+		.map_err(crate::Runtime::Error::Enum::Refused)?;
+
+	let Fresh = crate::Derive::Implementation::Derive::Rows::Fn(&Ledger);
+
+	let Stored = Store::Derived::Read::Fn(
+		&Store_Path,
+		Store::Derived::Kind::Enum::ImplementationState,
+	)
+	.unwrap_or_default();
+
+	let Changed = Stored != Fresh;
 
 	if Check && Changed {
 		eprintln!(
-			"implementation: the committed ledger is not what a fresh derivation writes"
+			"implementation: the stored implementation-state rows are not what \
+			 a fresh derivation publishes"
 		);
 
 		std::process::exit(1);
@@ -40,7 +50,7 @@ pub fn Fn(DryRun:bool, Check:bool) -> Type<()> {
 
 				false => "current",
 			},
-			At.display()
+			Store_Path.display()
 		);
 
 		return Ok(());
@@ -51,11 +61,11 @@ pub fn Fn(DryRun:bool, Check:bool) -> Type<()> {
 			crate::Derive::Implementation::Derive::Write::Fn(&LandRoot, &[])
 				.map_err(crate::Runtime::Error::Enum::Refused)?;
 
-			println!("implementation: updated {}", At.display());
+			println!("implementation: updated {}", Store_Path.display());
 		},
 
 		false => {
-			println!("implementation: current {}", At.display());
+			println!("implementation: current {}", Store_Path.display());
 		},
 	}
 

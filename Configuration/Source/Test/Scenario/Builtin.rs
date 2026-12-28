@@ -15,7 +15,8 @@
 //!   status bar Prettier uniqueness, SCM Git provider/rows/stage-unstage,
 //!   Prettier format-once, extension round trip (edit/toast/dialog/command once
 //!   plus the run-scoped effect ledger and the Mountain DebugREPL `effects`
-//!   snapshot), language provider uniqueness, DOM identity and terminal output.
+//!   snapshot), language provider uniqueness, DOM identity, terminal output and
+//!   two extension-host kill/restart session-scope cycles.
 //! - `Text(ID)` returns the embedded TOML source for one identifier; `Find(ID)`
 //!   parses it through `Schema::Parse`; `Identifiers()` lists the built-in
 //!   identifiers.
@@ -74,6 +75,10 @@ pub const CONFORMANCE_TERMINAL:&str =
 pub const CONFORMANCE_EXTENSION_HOST_LOG:&str =
 	include_str!("Definition/ConformanceExtensionHostLog.toml");
 
+/// Embedded packaged session-scope restart conformance scenario.
+pub const CONFORMANCE_SESSION_SCOPE_RESTART:&str =
+	include_str!("Definition/ConformanceSessionScopeRestart.toml");
+
 /// The TOML source of one built-in scenario.
 pub fn Text(ID:&str) -> Option<&'static str> {
 	match ID {
@@ -109,6 +114,10 @@ pub fn Text(ID:&str) -> Option<&'static str> {
 			Some(CONFORMANCE_EXTENSION_HOST_LOG)
 		},
 
+		"conformance-session-scope-restart" => {
+			Some(CONFORMANCE_SESSION_SCOPE_RESTART)
+		},
+
 		_ => None,
 	}
 }
@@ -128,6 +137,7 @@ pub fn Identifiers() -> Vec<&'static str> {
 		"conformance-dom-identity",
 		"conformance-terminal",
 		"conformance-extension-host-log",
+		"conformance-session-scope-restart",
 	]
 }
 

@@ -20,7 +20,9 @@
 //!   or computing `Extra`.
 //! - `Editor_Inputs` fingerprints the `Lower` generator tree that lowers the
 //!   Editor plan; `Track_Inputs` fingerprints the Track source tree, the
-//!   generated `EffectClaims.rs` read by its predicates and the `Lower` tree.
+//!   generated `EffectClaims.rs` read by its predicates, the generated
+//!   `MainThreadOwnership.rs` read by the dispatcher's ownership gate and the
+//!   `Lower` tree.
 //! - Model records (`model-editor.rec`, `model-track.rec`) and blobs share the
 //!   registry cache directory and its lock/collection, so the same eviction and
 //!   concurrency rules apply.
@@ -31,8 +33,9 @@
 //!   stages are read-only checks and stay uncached.
 //! - `Track_Inputs` hashes every non-test `.rs` file under
 //!   `Element/Mountain/Configuration/Source` plus the generated
-//!   `EffectClaims.rs`; it is broader than the derivation's declared inputs but
-//!   guarantees any source edit invalidates the key.
+//!   `EffectClaims.rs` and `MainThreadOwnership.rs`; it is broader than the
+//!   derivation's declared inputs but guarantees any source edit invalidates
+//!   the key.
 //! - Model outputs are final Eliminate-emitted bytes; a repair writes them
 //!   directly (identical bytes) and does not touch the Eliminate emit manifest.
 //!
@@ -86,7 +89,10 @@ pub(crate) fn Track_Inputs(Workspace:&Path) -> String {
 			"Element/Mountain/Lower/Configuration/Source",
 			"Element/Mountain/Configuration/Source",
 		],
-		&["Element/Mountain/Configuration/Generated/Rest/EffectClaims.rs"],
+		&[
+			"Element/Mountain/Configuration/Generated/Rest/EffectClaims.rs",
+			"Element/Mountain/Configuration/Generated/Rest/MainThreadOwnership.rs",
+		],
 	)
 }
 

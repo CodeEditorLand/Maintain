@@ -2,16 +2,21 @@
 //!
 //! ## Contract
 //!
-//! - `Fn`: Show the details of one profile.
+//! - `From_Plan(&Plan::Context, Config, Indent, Workbench_Details,
+//!   Build_Command) -> Type<()>`: show the declared details of the profile the
+//!   canonical plan resolved. The plan owns alias, route, feature and
+//!   validation resolution; this leaf only renders `Context.Entry` and
+//!   `Context.Plan`.
 //!
 //! ## Limits
 //!
 //! - One leaf of `Configuration::Profile::CLI::Inspect`; the parent module owns
 //!   the shared contract.
+//! - Does not resolve a profile; `Build::Resolution::Plan::Resolve` owns that.
 
-/// Show the details of one profile.
-pub fn Fn(
-	Name:&str,
+/// Show the details of one resolved profile.
+pub fn From_Plan(
+	Context:&crate::Build::Resolution::Plan::Context,
 
 	Config:&Configuration::Struct,
 
@@ -21,15 +26,9 @@ pub fn Fn(
 
 	Build_Command:bool,
 ) -> Type<()> {
-	let Resolved =
-		crate::Configuration::Profile::CLI::Merge::Alias::Fn(Name, Config);
+	let Resolved = Context.Plan.Profile.as_str();
 
-	let Entry = M!(Take_Some_Or(Config.Profiles.get(&Resolved), Found, {
-		return Err(Enum::Refused(format!(
-			"Profile '{}' not found.",
-			Resolved
-		)));
-	}));
+	let Entry = &Context.Entry;
 
 	println!("\nProfile:: {}", Resolved.green());
 
@@ -119,7 +118,8 @@ pub fn Fn(
 		println!(
 			"\nBuild Command: {}",
 			crate::Configuration::Profile::CLI::Inspect::Command::Fn(
-				&Resolved, Config
+				&Context.Plan.Base,
+				Config
 			)
 		);
 	}
@@ -131,8 +131,4 @@ pub fn Fn(
 
 use colored::Colorize;
 
-use crate::{
-	Configuration,
-	Configuration::Profile::Struct as Profile,
-	Runtime::Error::{Enum, Result::Type},
-};
+use crate::{Configuration, Runtime::Error::Result::Type};

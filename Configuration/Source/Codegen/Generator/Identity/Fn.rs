@@ -9,6 +9,9 @@
 //!   projection, copy the document to the five `Destination` paths, and return
 //!   whether any output changed. Consumers import the TypeScript projection
 //!   through `@codeeditorland/common/Generated/ProductIdentity.js`.
+//! - `MUST` also emit the typed build info projections through
+//!   `BuildInfo::Emit::Fn` (Common Rust, Common TypeScript, generated Markdown,
+//!   and the Tauri configuration `version` splice).
 //! - `MUST` read the one `product.json` through `Product::Read` (mechanism:
 //!   single reader call).
 //! - `MUST` write only when the bytes on disk differ from the produced bytes
@@ -90,9 +93,13 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> Type<bool> {
 
 	let VocabularyChanged = super::Vocabulary::Emit(LandRoot, DryRun)?;
 
+	let BuildInfoChanged =
+		super::BuildInfo::Emit::Fn(LandRoot, &Resolved, DryRun)?;
+
 	Ok(Show::Fn("identity-types", &SharedEmits)
 		|| Show::Fn("identity-copy", &Copies)
-		|| VocabularyChanged)
+		|| VocabularyChanged
+		|| BuildInfoChanged)
 }
 
 use std::{fs, path::Path};

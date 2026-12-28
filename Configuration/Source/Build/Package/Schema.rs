@@ -4,10 +4,11 @@
 //!
 //! - `Package_Manifest`: the `land.portable-package/v1` document written as
 //!   `BUILD.json` beside `app/`. It carries identity (`buildKind`, `source`,
-//!   `variant`, `flavor`, `profile`, `target`), the canonical
-//!   `land.build-plan/1` projection (`plan`), the feature lists, `counts`,
-//!   `exeSha256`, the node record, the resource map, timestamps and optional
-//!   test evidence.
+//!   `variant`, `flavor`, `profile`, `target`), the typed `buildInfo`
+//!   projection (schema, product, version, channel, commit, build date, build
+//!   kind, platform, features), the canonical `land.build-plan/1` projection
+//!   (`plan`), the feature lists, `counts`, `exeSha256`, the node record, the
+//!   resource map, timestamps and optional test evidence.
 //! - `Package_Facts`: the wire input the copy driver supplies to
 //!   `Build::Package::Emit`. It never carries counts, hashes, timestamps or
 //!   plan metadata: the emitter derives those from the copied tree and the
@@ -433,6 +434,14 @@ pub struct Package_Manifest {
 	/// The canonical Cargo feature list.
 	#[serde(rename = "features", default)]
 	pub Features:Vec<String>,
+
+	/// The typed build version metadata; absent on packages that predate it.
+	#[serde(
+		rename = "buildInfo",
+		default,
+		skip_serializing_if = "Option::is_none"
+	)]
+	pub Build_Info:Option<Identity::BuildInfo::Struct>,
 
 	/// The Air sidecar Cargo feature list.
 	#[serde(rename = "airFeatures", default)]

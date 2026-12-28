@@ -205,6 +205,13 @@ const PROBE_EXTENSION_HOST_CLEAN:&[Probe_Reference] = &[Probe(
 	CONFORMANCE_NEGATIVE,
 )];
 
+const PROBE_SESSION_SCOPE_RESTART:&[Probe_Reference] = &[Probe(
+	"conformance-session-scope-restart",
+	"restart-two-session-scope",
+	PROBE_EVIDENCE,
+	ASSERTION_NEGATIVE,
+)];
+
 const PROBE_TERMINAL:&[Probe_Reference] = &[Probe(
 	"conformance-terminal",
 	"terminal.marker.once",
@@ -1207,7 +1214,7 @@ pub fn Rows() -> &'static [Row] {
 
 			Source:"Element/Maintain/Configuration/Source/Test/Scenario/Conformance.rs",
 
-			Structural_Gates:&[],
+			Structural_Gates:&[Validator("duplicate-identity")],
 
 			Unit_Tests:&[
 				Test(SCENARIO_TESTS_FILE, "Evaluates_Conformance_Invariants"),
@@ -1664,16 +1671,16 @@ pub fn Rows() -> &'static [Row] {
 
 			Source:"Element/Common/tests/SessionScope.test.ts",
 
-			Structural_Gates:&[],
+			Structural_Gates:&[Validator("session-scope")],
 
-			Unit_Tests:&[],
+			Unit_Tests:SCENARIO_PARSE_TESTS,
 
 			Vitest_Tests:&[Test(
 				"Element/Common/tests/SessionScope.test.ts",
 				"two restarts leave no stale handles, providers or terminal owners",
 			)],
 
-			Packaged_Probes:&[],
+			Packaged_Probes:PROBE_SESSION_SCOPE_RESTART,
 
 			Evidence:&[],
 
@@ -1711,6 +1718,110 @@ pub fn Rows() -> &'static [Row] {
 				"Element/Maintain/Configuration/Source/VerificationMatrix/Tests.rs#Probe_Without_Negative_Control_Fails",
 			)],
 		},
+		Row {
+			ID:"bugclass.object-ownership",
+
+			Kind:Invariant_Kind::Bug_Class_Rule,
+
+			Statement:"Per-object ownership families declare unique ids, DOM prefixes and runtime registries, and generated projections and command ids stay unique.",
+
+			Source:"Element/Maintain/Configuration/Source/Validate/Check/Object_Ownership.rs",
+
+			Structural_Gates:&[Validator("object-ownership")],
+
+			Unit_Tests:&[
+				Test(
+					"Element/Common/Configuration/Source/ObjectOwnership/Test.rs",
+					"Authored_Table_Validates_And_Covers_Every_Family",
+				),
+				Test(
+					"Element/Common/Configuration/Source/ObjectOwnership/Test.rs",
+					"Duplicate_Prefix_And_Missing_Family_Are_Refused",
+				),
+			],
+
+			Vitest_Tests:&[],
+
+			Packaged_Probes:&[],
+
+			Evidence:&[],
+
+			Negative_Controls:&[Unit_Control(
+				"Element/Common/Configuration/Source/ObjectOwnership/Test.rs#Duplicate_Prefix_And_Missing_Family_Are_Refused",
+			)],
+		},
+		Row {
+			ID:"bugclass.readiness-literals",
+
+			Kind:Invariant_Kind::Bug_Class_Rule,
+
+			Statement:"Readiness timeout and retry values resolve from the authored policy owners and raw polling timers stay ratcheted.",
+
+			Source:"Element/Maintain/Configuration/Source/Validate/Check/Readiness_Literals.rs",
+
+			Structural_Gates:&[Validator("readiness-literals")],
+
+			Unit_Tests:&[],
+
+			Vitest_Tests:&[],
+
+			Packaged_Probes:&[],
+
+			Evidence:&[],
+
+			Negative_Controls:&[],
+		},
+		Row {
+			ID:"bugclass.port-channel-literals",
+
+			Kind:Invariant_Kind::Bug_Class_Rule,
+
+			Statement:"Fixed ports and canonical channel wires come from generated owners instead of raw literals.",
+
+			Source:"Element/Maintain/Configuration/Source/Validate/Check/Port_Channel_Literals.rs",
+
+			Structural_Gates:&[Validator("port-channel-literals")],
+
+			Unit_Tests:&[],
+
+			Vitest_Tests:&[],
+
+			Packaged_Probes:&[],
+
+			Evidence:&[],
+
+			Negative_Controls:&[],
+		},
+		Row {
+			ID:"bugclass.generated-doc-links",
+
+			Kind:Invariant_Kind::Bug_Class_Rule,
+
+			Statement:"Generated documentation paths and links resolve to existing owned or ledger-declared artifacts.",
+
+			Source:"Element/Maintain/Configuration/Source/Validate/Check/Doc_Links.rs",
+
+			Structural_Gates:&[Validator("doc-links")],
+
+			Unit_Tests:&[
+				Test(
+					"Element/Maintain/Configuration/Source/Validate/Check/Doc_Links.rs",
+					"GeneratedReferencesExcludeTemplatesAndUpstreamPaths",
+				),
+				Test(
+					"Element/Maintain/Configuration/Source/Validate/Check/Doc_Links.rs",
+					"NormalizeResolvesParentSegments",
+				),
+			],
+
+			Vitest_Tests:&[],
+
+			Packaged_Probes:&[],
+
+			Evidence:&[],
+
+			Negative_Controls:&[],
+		},
 	];
 
 	ROWS
@@ -1719,33 +1830,6 @@ pub fn Rows() -> &'static [Row] {
 /// Known bug-class rules with no effective registered check yet.
 pub fn Gaps() -> &'static [Gap] {
 	static GAPS:&[Gap] = &[
-		Gap {
-			ID:"bugclass.readiness-literals",
-
-			Statement:"Readiness timeout and retry literals resolve from the authored policy owners instead of raw timers.",
-
-			Module:"Element/Maintain/Configuration/Source/Validate/Check/Readiness_Literals.rs",
-
-			Reason:"Validator module exists but is not declared in Validate/Check.rs and not registered in Registry::Validators.",
-		},
-		Gap {
-			ID:"bugclass.port-channel-literals",
-
-			Statement:"Fixed ports and canonical channel wires come from generated owners instead of literals.",
-
-			Module:"Element/Maintain/Configuration/Source/Validate/Check/Port_Channel_Literals.rs",
-
-			Reason:"Validator module exists but is not declared in Validate/Check.rs and not registered in Registry::Validators.",
-		},
-		Gap {
-			ID:"bugclass.session-scope-gate",
-
-			Statement:"The session-scope validator is registered so module-level bridge and relay maps require registered session state and reset across restarts.",
-
-			Module:"Element/Maintain/Configuration/Source/Validate/Check/Session_Scope.rs",
-
-			Reason:"Validator module exists but is not registered; the Common SessionScope vitest is the only current check.",
-		},
 		Gap {
 			ID:"bugclass.execution-spawn",
 
@@ -1763,15 +1847,6 @@ pub fn Gaps() -> &'static [Gap] {
 			Module:"Element/Maintain/Configuration/Source/Validate/Check/Reload_Lifecycle.rs",
 
 			Reason:"Validator module exists but is not registered; the Mountain Lifecycle tests cover the owner, not the flow ratchet.",
-		},
-		Gap {
-			ID:"bugclass.generated-doc-links",
-
-			Statement:"Generated documentation paths and links resolve to existing owned artifacts.",
-
-			Module:"",
-
-			Reason:"No validator or unit test exists yet; tracked by the pending generated doc link/path validator task.",
 		},
 	];
 

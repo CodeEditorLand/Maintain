@@ -281,11 +281,6 @@ pub(crate) fn Expanded_Outputs() -> Vec<Slot> {
 		.collect()
 }
 
-/// The outputs of `EmitRouteRegistration`: `Routes.rs` in `Generated()`.
-pub(crate) fn Route_Outputs() -> Vec<Slot> {
-	vec![(Place::Generated, "Routes.rs")]
-}
-
 /// The outputs of `SettleRegistries`: every settled template plus
 /// `Settlement.rs` in `Generated()`, then the same names expanded under
 /// `OUT_DIR/Expanded`.
@@ -309,7 +304,7 @@ pub(crate) fn Settle_Outputs() -> Vec<Slot> {
 /// Memoize one registry settlement stage.
 ///
 /// `Outputs` lists every file `Execute` is expected to write; `Execute` is the
-/// unchanged emitter and returns its count (`0` for `EmitRouteRegistration`).
+/// unchanged emitter and returns its count.
 ///
 /// # Errors
 ///

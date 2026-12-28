@@ -11,8 +11,9 @@
 //! - Scanned roots: Common `CoordinateReadiness`, Sky boot waiters and the
 //!   bridge readiness/retry/poll installers, Cocoon missing-document,
 //!   editor-id, document-relay, storage-flush, notification, exit-gate and
-//!   telemetry retry paths, Mountain DebugREPL forms, the best-effort proactor
-//!   configuration and the search cancellation lane.
+//!   telemetry retry paths, the Relay flow-controller retry bounds and
+//!   transport timeout defaults, Mountain DebugREPL forms, the best-effort
+//!   proactor configuration and the search cancellation lane.
 //! - Two lexical families are reported per file: raw timer calls
 //!   (`setInterval(`, `setTimeout(`) in TypeScript, and numeric timeout/retry
 //!   literals (a timing/retry identifier assigned or defaulted to a non-zero
@@ -148,6 +149,15 @@ const Legacy_Files:&[Legacy_File] = &[
 		Reason:"LSP relay document-readiness default budget owned by the relay/session lane; candidate for an authored operation-class row",
 	},
 	Legacy_File {
+		Path:"Element/Cocoon/Source/Protocol/Relay/Function/Flow/Limits.ts",
+
+		Timers:&[],
+
+		Literals:&["MaxAttempts: 3,"],
+
+		Reason:"Relay flow-controller attempt ceiling; the retry base and delay ceiling now come from Relay.RetryBase/Relay.RetryCap; the authored Operation_Classes table has no attempts column, so this remains an explicit baseline exception",
+	},
+	Legacy_File {
 		Path:"Element/Cocoon/Source/Bootstrap/Implementation/Cocoon/Main.ts",
 
 		Timers:&["setTimeout(() => {", "setTimeout(() => {"],
@@ -190,6 +200,8 @@ const Readiness_Roots:&[&str] = &[
 	"Element/Cocoon/Source/Protocol/Reverse/Language/Feature/Function/RetryMissingDocument.ts",
 	"Element/Cocoon/Source/Protocol/EditorFlow/Editor/Function/ResolveEditorIDForURI.ts",
 	"Element/Cocoon/Source/Protocol/Server/Function/ExtHost/DocumentRelayReadiness.ts",
+	"Element/Cocoon/Source/Protocol/Relay/Function/Flow/Limits.ts",
+	"Element/Cocoon/Source/Protocol/Relay/Function/Transport/CreateRelay.ts",
 	"Element/Cocoon/Source/Protocol/ReverseDefaults/Function/WaitForExtensionHostStorageFlush.ts",
 	"Element/Cocoon/Source/Protocol/Server/Function/Notification/RelayNotificationToMountain.ts",
 	"Element/Cocoon/Source/Bootstrap/Implementation/Cocoon/Main.ts",

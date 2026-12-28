@@ -44,7 +44,7 @@ fn Fn() {
 
 	assert!(!Ledger.Generators.is_empty(), "ledger declares generators");
 
-	assert_eq!(Ledger.Generators.len(), 39, "ledger declares 39 generators");
+	assert_eq!(Ledger.Generators.len(), 40, "ledger declares 40 generators");
 
 	assert_eq!(
 		Ledger.Generators.len(),
@@ -55,7 +55,7 @@ fn Fn() {
 	let Outputs:usize =
 		Ledger.Generators.iter().map(|Each| Each.Outputs.len()).sum();
 
-	assert_eq!(Outputs, 115, "ledger declares 115 outputs");
+	assert_eq!(Outputs, 122, "ledger declares 122 outputs");
 
 	let Registered:usize = Ledger
 		.Generators
@@ -63,7 +63,7 @@ fn Fn() {
 		.filter(|Each| Each.Status == "Registered")
 		.count();
 
-	assert_eq!(Registered, 12, "12 Registered generators");
+	assert_eq!(Registered, 13, "13 Registered generators");
 
 	let Migrated:usize = Ledger
 		.Generators

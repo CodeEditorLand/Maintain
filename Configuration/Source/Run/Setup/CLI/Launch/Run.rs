@@ -1,6 +1,20 @@
 //! # Run::Setup::CLI::Launch::Run: Run one profile.
+//!
+//! ## Contract
+//!
+//! - `Fn(Argument, Name, Config, DryRun, HotReload) -> Type<()>`: run the
+//!   profile the canonical `Build::Resolution::Plan::Resolve` context resolved.
+//!   The plan owns alias, generated-route, feature, Decision, icon, output-path
+//!   and artifact validation; this leaf only layers the run-only environment
+//!   (shell merge, explicit flags, test axis, hot-reload/watch switches) and
+//!   launches the development child.
+//!
+//! ## Limits
+//!
+//! - Does not resolve a profile independently; a missing route, feature or
+//!   generated artifact is refused by `Build::Resolution::Plan::Resolve`.
 
-/// Run one profile.
+/// Run one profile through the canonical plan.
 pub(crate) fn Fn(
 	Argument:&Struct,
 
@@ -12,24 +26,52 @@ pub(crate) fn Fn(
 
 	HotReload:bool,
 ) -> Type<()> {
-	// Resolve the profile name, following an alias when the file has one.
-	let Resolved =
-		crate::Configuration::Profile::CLI::Merge::Alias::Fn(Name, Config);
+	let LandRoot = crate::Runtime::Root::Fn::Fn()?;
 
-	let Entry = M!(Take_Some_Or(Config.Profiles.get(&Resolved), Found, {
-		return Err(Enum::Refused(format!(
-			"Profile '{}' not found. Available profiles: {}",
-			Resolved,
-			Config.Profiles.keys().cloned().collect::<Vec<_>>().join(", ")
-		)));
-	}));
+	// The same explicit override pairs `Maintain Build` hands the canonical
+	// resolver, so a conflicting `--Env` or flag is refused by the one plan
+	// instead of silently diverging from the build.
+	let mut Plan_Overrides = Argument.EnvironmentOverride.clone();
+
+	if let Some(Value) = &Argument.Environment {
+		Plan_Overrides.push((String::from("NODE_ENV"), Value.clone()));
+	}
+
+	if let Some(Value) = &Argument.NodeVersion {
+		Plan_Overrides.push((String::from("NODE_VERSION"), Value.clone()));
+	}
+
+	if let Some(Value) = &Argument.Dependency {
+		Plan_Overrides.push((String::from("Dependency"), Value.clone()));
+	}
+
+	if let Some(Value) = &Argument.Workbench {
+		Plan_Overrides.push((Value.clone(), String::from("true")));
+	}
+
+	// `Build::Resolution::Plan` is the one resolver: it follows the profile
+	// alias, selects the `-reactor` variation, resolves the Route row, the
+	// Decision row, the canonical features, Air features, icon and output
+	// paths, and validates the generated artifacts and manual overrides.
+	let Context = crate::Build::Resolution::Plan::Resolve(
+		&LandRoot,
+		Name,
+		&Plan_Overrides,
+		&[],
+		Config,
+	)?;
+
+	let Resolved = Context.Plan.Profile.clone();
+
+	let Entry = &Context.Entry;
 
 	// Print the run header.
 	crate::Configuration::Profile::CLI::Present::Header::Fn(
 		"Run", &Resolved, Entry,
 	);
 
-	// Resolve the environment with the dual-path merge.
+	// Resolve the environment with the dual-path merge, keeping the run-only
+	// shell vocabulary and `--MergeEnv` switch.
 	let mut EnvironmentVariables =
 		crate::Configuration::Profile::CLI::Merge::Dual::Fn(
 			Entry,
@@ -55,24 +97,6 @@ pub(crate) fn Fn(
 			&Argument.Dependency,
 		);
 
-	// The Route record is authoritative for the route keys, as in `Build`:
-	// `TauriConfigOverride` selects the host from `LandPreset`/`Variant`/
-	// `Product`/`TierSchemeAssets`, so the dev child must receive the same
-	// route environment the build does.
-	let LandRoot = crate::Runtime::Root::Fn::Fn()?;
-
-	let Route = crate::Build::Resolution::Route::Profile::For_Profile::Fn(
-		&LandRoot, &Resolved,
-	)?;
-
-	if let Some(Row) = &Route {
-		for (Key, Value) in
-			crate::Build::Resolution::Route::Output::Env_Pairs::Fn(Row)
-		{
-			EnvironmentVariables.insert(Key.to_string(), Value);
-		}
-	}
-
 	// Route-only profiles (and configured profiles without a feature set) have
 	// no profile environment of their own. Give them the same build defaults
 	// `Build` supplies, without overriding a profile, template or CLI value.
@@ -82,39 +106,17 @@ pub(crate) fn Fn(
 		&mut EnvironmentVariables,
 	);
 
-	// Generated route profiles publish the same descriptor-derived Cargo
-	// features and icon key `Maintain Build` uses, so the dev child forwards
-	// the route gates and renders the same icon without re-deriving them.
-	if let Some(Descriptor) =
-		crate::Build::Resolution::Profile_Descriptor::Find(&Resolved)
-	{
-		crate::Build::Resolution::Profile_Descriptor::Apply(
-			Descriptor,
-			&mut EnvironmentVariables,
-		);
-	}
-
-	// Resolve the one Rest–Sky plan row after the Route environment is merged,
-	// then publish its LandBundle* pairs for the dev child and Sky, as `Build`
-	// does.
-	let Decision = crate::Build::Contract::Decision::Resolve::Fn(
-		&Resolved,
-		Route.as_ref(),
-		&EnvironmentVariables,
-	)?;
-
-	for (Key, Value) in
-		crate::Build::Contract::Decision::Env_Pairs::Fn(&Decision)
-	{
-		EnvironmentVariables.insert(Key.to_string(), Value);
-	}
+	// Publish the canonical Route row, LandBundle* Decision row, Cargo
+	// features, icon key and Air features from the resolved plan, so the dev
+	// child and Sky receive the same route environment the build does.
+	Context.Publish(&mut EnvironmentVariables);
 
 	// Publish the explicit test-build axis as `Build` does, so the dev child
 	// and the frontend cache see the normalized gate/selection and production
 	// profiles cannot start with ambient test staging.
 	crate::Build::Driver::CLI::Environment::Test_Build::Publish(
 		&Resolved,
-		Decision.Release,
+		Context.Plan.Release,
 		&mut EnvironmentVariables,
 	)
 	.map_err(Enum::Refused)?;

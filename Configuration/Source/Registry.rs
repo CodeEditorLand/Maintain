@@ -300,13 +300,20 @@ pub fn Generators() -> &'static [Generator] {
 
 			Status:"Legacy",
 
-			Model:"Codegen::Identity::Struct projected from product.json plus the folded LanguageID/Vocabulary enums and derived-store identifier rows",
+			Model:"Codegen::Identity::Struct projected from product.json plus the folded LanguageID/Vocabulary enums, derived-store identifier rows and the BuildInfo product/version/channel/commit projections",
 
-			Inputs:&["Element/Sky/Public/product.json"],
+			Inputs:&[
+				"Element/Sky/Public/product.json",
+				"LandBuildDate/LandBuildKind/LandBuildPlatform/LandBuildFeatures environment variables",
+			],
 
 			Outputs:&[
 				"Element/Common/TypeScript/Generated/ProductIdentity.ts",
 				"Element/Common/Configuration/Source/Generated/ProductIdentity.rs",
+				"Element/Common/Configuration/Source/Generated/BuildInfo.rs",
+				"Element/Common/TypeScript/Generated/BuildInfo.ts",
+				"Documentation/Generated/BuildInfo.md",
+				"Element/Mountain/tauri.conf.json",
 				"Element/Common/Configuration/Source/Generated/IdentifierVocabulary.rs",
 				"Element/Common/Configuration/Source/Generated/ContextKey.rs",
 				"Element/Common/TypeScript/Generated/ContextKey.ts",
@@ -320,7 +327,7 @@ pub fn Generators() -> &'static [Generator] {
 
 			Renderer:"tsrs",
 
-			Effect:"Emit the typed identity module (Common TypeScript + Rust) and the folded identifier-vocabulary Rust module, publish DerivedIdentifierVocabulary rows to Target/Knowledge.redb, fan product.json copies into the runtime targets and return whether any output changed",
+			Effect:"Emit the typed identity module (Common TypeScript + Rust), the BuildInfo Rust/TS/Docs/Tauri projections and the folded identifier-vocabulary Rust module, publish DerivedIdentifierVocabulary rows to Target/Knowledge.redb, fan product.json copies into the runtime targets and return whether any output changed",
 
 			Gate:"CodegenCheck",
 
@@ -1046,6 +1053,45 @@ pub fn Generators() -> &'static [Generator] {
 			Verb:"",
 		},
 		Generator {
+			ID:"Maintain.Build.Mountain.MainThreadOwnership",
+
+			Owner:"Maintain",
+
+			Producer:"Mountain Build",
+
+			Source:"Element/Maintain/Configuration/Source/Build/Transaction/Mountain/Fact/MainThreadOwnership/Fn.rs",
+
+			Version:"1.0.0",
+
+			Schema:"Land.Mountain.MainThreadOwnership/1",
+
+			Certificate:"",
+
+			Regen:"cargo run -p Maintain -- Build --Profile debug-mountain",
+
+			Policy:"CheckedIn",
+
+			Certificate_Policy:"GateOnly",
+
+			Status:"Legacy",
+
+			Model:"Store::Derived::MainThreadProtocol rows with explicit RawRelay, MountainForward, Guard and Origin",
+
+			Inputs:&["Target/Knowledge.redb#MainThreadProtocol"],
+
+			Outputs:&[
+				"Element/Mountain/Configuration/Generated/Rest/MainThreadOwnership.rs",
+			],
+
+			Renderer:"Raw",
+
+			Effect:"Write the generated MainThread ownership lookup from the derived MainThreadProtocol rows",
+
+			Gate:"MountainSourceGeneratedCheck",
+
+			Verb:"",
+		},
+		Generator {
 			ID:"Maintain.Build.Mountain.ExpandedRegistries",
 
 			Owner:"Maintain",
@@ -1080,43 +1126,6 @@ pub fn Generators() -> &'static [Generator] {
 			Renderer:"Raw",
 
 			Effect:"Write the expanded-only registry tables",
-
-			Gate:"MountainSourceGeneratedCheck",
-
-			Verb:"",
-		},
-		Generator {
-			ID:"Maintain.Build.Mountain.RouteRegistration",
-
-			Owner:"Maintain",
-
-			Producer:"Model from Knowledge.redb",
-
-			Source:"Element/Maintain/Configuration/Source/Build/Transaction/Mountain/Registry.rs",
-
-			Version:"1.0.0",
-
-			Schema:"Land.Mountain.RouteRegistration/1",
-
-			Certificate:"",
-
-			Regen:"cargo run -p Maintain -- Build --Profile debug-mountain",
-
-			Policy:"DirectiveOnly",
-
-			Certificate_Policy:"DirectiveOnly",
-
-			Status:"Legacy",
-
-			Model:"Store::Emit::Route_Registration_For over routes, capabilities and rails",
-
-			Inputs:&["Target/Knowledge.redb (routes, capabilities and rails)"],
-
-			Outputs:&[],
-
-			Renderer:"Raw",
-
-			Effect:"Write the route registration table",
 
 			Gate:"MountainSourceGeneratedCheck",
 
@@ -1279,11 +1288,11 @@ pub fn Generators() -> &'static [Generator] {
 				"Element/Sky/Source/Function/Generated/SkyChannels.ts",
 			],
 
-			Outputs:&["Element/Maintain/Model/ImplementationState.json"],
+			Outputs:&["Target/Knowledge.redb#DerivedImplementationState"],
 
 			Renderer:"JSON",
 
-			Effect:"Write the static implementation-state snapshot through Tabular::JSON::Tabbed and Eliminate::Emit::Write",
+			Effect:"Publish the static implementation-state snapshot as typed Derived::ImplementationState rows in Target/Knowledge.redb",
 
 			Gate:"ImplementationStateCheck",
 
@@ -2160,7 +2169,6 @@ pub fn Derivations() -> &'static [Derivation] {
 					"Element/Wind/Source",
 					"Element/Mountain/Configuration/Source",
 					"Target/Knowledge.redb",
-					"Element/Rest/Generated/Fact",
 				],
 
 				Outputs:&[],
@@ -3665,7 +3673,6 @@ pub fn Other_Artifacts() -> &'static [Extra_Artifact] {
 
 				Inputs:&[
 					"Target/Knowledge.redb#Upstream.Contribution",
-					"Element/Rest/Generated/Fact/contributions.json",
 					"Element/Rest/Configuration/Source/Fact/Upstream/Contribution.rs",
 				],
 
@@ -4811,6 +4818,48 @@ pub fn Validators() -> &'static [Validator] {
 
 			Run:crate::Validate::Check::Verification_Matrix::Run,
 		},
+		Validator {
+			Name:"object-ownership",
+
+			Description:"Per-object ownership family contract, runtime registries, generated projections and command-id uniqueness",
+
+			Run:crate::Validate::Check::Object_Ownership::Run,
+		},
+		Validator {
+			Name:"readiness-literals",
+
+			Description:"Readiness timeout/retry values come from the authored policy and raw polling timers are ratcheted",
+
+			Run:crate::Validate::Check::Readiness_Literals::Run,
+		},
+		Validator {
+			Name:"port-channel-literals",
+
+			Description:"Fixed endpoint ports and canonical channel wires come from generated owners, not raw literals",
+
+			Run:crate::Validate::Check::Port_Channel_Literals::Run,
+		},
+		Validator {
+			Name:"duplicate-identity",
+
+			Description:"Provider-registration, ownership, channel and static DOM identity tables carry one row per key",
+
+			Run:crate::Validate::Check::Duplicate_Identity::Run,
+		},
+		Validator {
+			Name:"doc-links",
+
+			Description:"Authored Markdown generated-path references resolve to existing or declared artifacts",
+
+			Run:crate::Validate::Check::Doc_Links::Run,
+		},
+		Validator {
+			Name:"session-scope",
+
+			Description:"Module-level mutable maps in bridge/relay paths are registered session state or ratcheted legacy rows",
+
+			Run:crate::Validate::Check::Session_Scope::Run,
+		},
 	];
 
 	ROWS
@@ -4962,7 +5011,7 @@ pub fn Generation_JSON() -> serde_json::Value {
 			.collect::<Vec<_>>(),
 		"Findings":[{"Detail": "Maintain Codegen and Build/Mountain write generated files under Element/*/Source/**/Generated and Element/Mountain/Configuration/Generated/Rest; Water Emit writes Element/Mountain/Configuration/Generated/Water and Element/Mountain/Configuration/Override/Water. The roots are disjoint at HEAD; the shared Element generated-tree boundary stays a report-mode finding until owner-named trees land.", "ID": "Generation.Findings.MaintainWaterTrees", "Mode": "Report", "Writers": ["Maintain.Codegen.Sync", "Water.Emit.Emit"]}, {"Detail": "Cocoon receives Maintain Codegen Reverse output under Element/Cocoon/Source/Protocol/Generated and Water Emit Cocoon output under Element/Cocoon/Configuration/Generated. Both are generated Cocoon TypeScript under distinct roots.", "ID": "Generation.Findings.CocoonGeneratedRoots", "Mode": "Report", "Writers": ["Maintain.Codegen.Reverse", "Water.Emit.Cocoon"]}, {"Detail": "Mountain receives Rest tables from Maintain Build/Mountain under Configuration/Generated/Rest, IPC tables from Maintain Codegen Sync under Configuration/Source/IPC/Generated, and Water surface tables under Configuration/Generated/Water. The three generated trees are disjoint at HEAD.", "ID": "Generation.Findings.MountainGeneratedRoots", "Mode": "Report", "Writers": ["Maintain.Build.Mountain.Registries", "Maintain.Codegen.Sync", "Water.Emit.Emit"]}],
 		"Generators":Generators().iter().map(Generator_Value).collect::<Vec<_>>(),
-		"Overlaps":[],
+		"Overlaps":["Element/Mountain/tauri.conf.json"],
 		"Owners":[
 			{"Name":"Maintain","Provides":["Codegen","Build::Transaction::Mountain"],"Root":"Element/Maintain"},
 			{"Name":"Water","Provides":["Emit"],"Root":"Element/Water"},

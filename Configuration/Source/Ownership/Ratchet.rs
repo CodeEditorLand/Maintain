@@ -5,7 +5,7 @@
 //! - `Entry`: the stable identity of one accepted finding (`Kind`, `Path`,
 //!   `Producer`, `Consumer`); the free-text `Detail` is not part of the key.
 //! - `Accepted`: the remaining legacy findings after the 2026-12-28 burndown:
-//!   twelve internal JSON artifacts owned by the redb/projection migration
+//!   eleven internal JSON artifacts owned by the redb/projection migration
 //!   lanes and the two `Maintain.DecisionPolicy` outputs that are declared but
 //!   not yet regenerated under the build hold. The ownership gate and
 //!   `Build::Order` treat these as legacy warnings, never as silent passes;
@@ -64,15 +64,6 @@ pub static Accepted:&[Entry] = &[
 		Path:"Element/Exchange/Configuration/Generated/Generation.json",
 
 		Producer:"Exchange.Generation",
-
-		Consumer:"",
-	},
-	Entry {
-		Kind:"InternalJSONArtifact",
-
-		Path:"Element/Maintain/Model/ImplementationState.json",
-
-		Producer:"Maintain.Derive.Implementation",
 
 		Consumer:"",
 	},

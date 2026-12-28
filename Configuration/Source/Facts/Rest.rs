@@ -73,7 +73,7 @@ pub fn Binary(Root:&Path) -> Option<PathBuf> {
 /// The inherited-stdio `Rest Fact` command specification.
 fn Fact_Specification(Binary:&Path, Directory:&Path) -> Specification {
 	let mut Specification = Specification::New(Binary.to_path_buf())
-		.With_Arguments(["Fact"])
+		.With_Arguments([Rest::CLI::Parser::Registry::Fact])
 		.With_WorkingDirectory(Directory)
 		.With_Stdout(Output::Inherit)
 		.With_Stderr(Output::Inherit);

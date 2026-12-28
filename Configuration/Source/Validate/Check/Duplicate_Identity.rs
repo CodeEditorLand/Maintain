@@ -7,8 +7,8 @@
 //!   `Common::Provider::Registration::Validate` (no missing/duplicate family or
 //!   name, no empty owner/storage/docs).
 //! - Generated identity tables MUST carry unique identity values:
-//!   - `Element/Common/TypeScript/Generated/ProviderRegistration/ProviderRegistration.ts`:
-//!     one row per provider `Family`;
+//!   - `Element/Common/TypeScript/Generated/ProviderRegistration/
+//!     ProviderRegistration.ts`: one row per provider `Family`;
 //!   - `Element/Common/TypeScript/Generated/ObjectOwnership.ts`: one row per
 //!     ownership `Family` and one row per `DomPrefix`;
 //!   - `Element/Sky/Source/Function/Generated/SkyChannels.ts`: one row per
@@ -44,14 +44,15 @@ pub fn Run(Options:&Options::Struct) -> Report::Report {
 	let mut Out = Report::Report::New("duplicate-identity");
 
 	match Common::Provider::Registration::Validate() {
-		Ok(()) => Out.Pass(
-			"provider-registration-table",
-
-			&format!(
-				"{} authored provider-registration family rows validate",
-				Common::Provider::Registration::Rows.len()
-			),
-		),
+		Ok(()) => {
+			Out.Pass(
+				"provider-registration-table",
+				&format!(
+					"{} authored provider-registration family rows validate",
+					Common::Provider::Registration::Rows.len()
+				),
+			)
+		},
 
 		Err(Cause) => Out.Error("provider-registration-table", &Cause),
 	}
@@ -147,10 +148,7 @@ fn Check_Table(
 	}
 
 	if Problems.is_empty() {
-		Out.Pass(
-			Check,
-			&format!("{Path}: `{Marker}` fields are unique"),
-		);
+		Out.Pass(Check, &format!("{Path}: `{Marker}` fields are unique"));
 	} else {
 		for Problem in &Problems {
 			Out.Error(Check, Problem);
@@ -225,11 +223,16 @@ fn Check_Bridge_Channels(Root:&std::path::Path, Out:&mut Report::Report) {
 	}
 
 	if Arrays == 0 {
-		Out.Error("sky-bridge-channels", &format!("{Path}: no channel tables found"));
+		Out.Error(
+			"sky-bridge-channels",
+			&format!("{Path}: no channel tables found"),
+		);
 	} else if Problems.is_empty() {
 		Out.Pass(
 			"sky-bridge-channels",
-			&format!("{Path}: {Arrays} channel table(s) carry unique identities"),
+			&format!(
+				"{Path}: {Arrays} channel table(s) carry unique identities"
+			),
 		);
 	} else {
 		for Problem in &Problems {
@@ -258,15 +261,21 @@ fn Check_Object_Rows(
 		},
 	};
 
-	let Some(Rows) = Parse_Object_Rows(&Text, "export default ({", "\n} as const)") else {
-		Out.Error(Check, &format!("{Path}: generated object table was not found"));
+	let Some(Rows) =
+		Parse_Object_Rows(&Text, "export default ({", "\n} as const)")
+	else {
+		Out.Error(
+			Check,
+			&format!("{Path}: generated object table was not found"),
+		);
 
 		return;
 	};
 
 	let Keys:Vec<String> = Rows.iter().map(|(Key, _)| Key.clone()).collect();
 
-	let Values:Vec<String> = Rows.iter().map(|(_, Value)| Value.clone()).collect();
+	let Values:Vec<String> =
+		Rows.iter().map(|(_, Value)| Value.clone()).collect();
 
 	let mut Problems:Vec<String> = Vec::new();
 
@@ -281,7 +290,10 @@ fn Check_Object_Rows(
 	if Problems.is_empty() {
 		Out.Pass(
 			Check,
-			&format!("{Path}: {} row(s) carry unique keys and wire values", Rows.len()),
+			&format!(
+				"{Path}: {} row(s) carry unique keys and wire values",
+				Rows.len()
+			),
 		);
 	} else {
 		for Problem in &Problems {
@@ -368,7 +380,8 @@ fn Table_Body<'a>(Text:&'a str, Marker:&str) -> Option<&'a str> {
 	Some(&Rest[..End])
 }
 
-/// Values of `Field: "..."` (or `"Field": "..."`) occurrences in one table body.
+/// Values of `Field: "..."` (or `"Field": "..."`) occurrences in one table
+/// body.
 fn Field_Values(Body:&str, Field:&str) -> Vec<String> {
 	let Plain = format!("{Field}: \"");
 
@@ -434,7 +447,8 @@ fn Parse_Object_Rows(
 	Some(Out)
 }
 
-/// Values of one `Attribute="..."` or `Attribute='...'` attribute in a document.
+/// Values of one `Attribute="..."` or `Attribute='...'` attribute in a
+/// document.
 fn Attribute_Values(Text:&str, Attribute:&str) -> Vec<String> {
 	let Double = format!("{Attribute}=\"");
 
@@ -444,18 +458,23 @@ fn Attribute_Values(Text:&str, Attribute:&str) -> Vec<String> {
 
 	for Line in Text.lines() {
 		for (Prefix, Quote) in [(&Double, '"'), (&Single, '\'')] {
-			let mut Rest = Line;
+			let mut Search_From = 0usize;
 
-			while let Some(At) = Rest.find(Prefix.as_str()) {
-				let After = &Rest[At + Prefix.len()..];
+			while let Some(Relative) = Line[Search_From..].find(Prefix.as_str())
+			{
+				let At = Search_From + Relative;
 
-				if let Some(End) = After.find(Quote) {
-					Out.push(After[..End].to_string());
+				let Before = Line[..At].chars().next_back();
 
-					Rest = &After[End + 1..];
-				} else {
-					break;
+				if matches!(Before, None | Some(' ') | Some('\t') | Some('<')) {
+					let After = &Line[At + Prefix.len()..];
+
+					if let Some(End) = After.find(Quote) {
+						Out.push(After[..End].to_string());
+					}
 				}
+
+				Search_From = At + Prefix.len();
 			}
 		}
 	}
@@ -480,7 +499,13 @@ fn Find_Duplicates(Values:&[String]) -> Vec<String> {
 
 #[cfg(test)]
 mod Tests {
-	use super::{Attribute_Values, Field_Values, Find_Duplicates, Parse_Object_Rows, Table_Body};
+	use super::{
+		Attribute_Values,
+		Field_Values,
+		Find_Duplicates,
+		Parse_Object_Rows,
+		Table_Body,
+	};
 
 	#[test]
 	fn FindDuplicatesReportsEveryRepeatedValue() {
@@ -514,8 +539,9 @@ mod Tests {
 	fn ObjectRowsReadKeysAndWireValues() {
 		let Text = "export default ({\n\tAlpha: \"alpha:wire\",\n\tBeta: \"beta:wire\"\n} as const) satisfies Readonly<Record<string, string>>;";
 
-		let Rows = Parse_Object_Rows(Text, "export default ({", "\n} as const)")
-			.expect("object rows");
+		let Rows =
+			Parse_Object_Rows(Text, "export default ({", "\n} as const)")
+				.expect("object rows");
 
 		assert_eq!(Rows.len(), 2);
 

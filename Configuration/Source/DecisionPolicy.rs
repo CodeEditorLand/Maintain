@@ -6,7 +6,7 @@
 //!   Provenance }` row, the `BTreeMap`-keyed `Output`, `Summary` and `Finding`,
 //!   plus the artifact paths and the `Land.DecisionPolicy/1` schema tag.
 //! - `Policy` projects only the non-inferable operation-class timeout/retry
-//!   decisions: the 18 authored rows live once in
+//!   decisions: the 23 authored rows live once in
 //!   `Hosted::Backoff::Policy::Operation_Classes` (the single shared Rust const
 //!   table also backing `Hosted::Backoff::Policy::Class_Ceilings`) and are
 //!   re-exported here as DecisionPolicy's only decision family. Feature

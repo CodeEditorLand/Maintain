@@ -42,7 +42,6 @@ use crate::Build::Transaction::Mountain::{
 		SourceGeneratedRoot::Const as SourceGeneratedRoot,
 	},
 	Registry::{
-		EmitRouteRegistration::Fn as EmitRouteRegistration,
 		SettleExpandedRegistries::Fn as SettleExpandedRegistries,
 		SettleRegistries::Fn as SettleRegistries,
 	},

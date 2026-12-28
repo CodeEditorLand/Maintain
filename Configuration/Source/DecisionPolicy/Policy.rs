@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Operation_Classes`: the only authored decision family. The 18 timeout and
+//! - `Operation_Classes`: the only authored decision family. The 23 timeout and
 //!   retry rows are authored once in
 //!   `Hosted::Backoff::Policy::Operation_Classes` (the single shared Rust const
 //!   table that also backs `Hosted::Backoff::Policy::Class_Ceilings`) and

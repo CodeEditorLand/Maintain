@@ -12,7 +12,7 @@ pub(crate) fn Fn(Context:&Context) -> Result<Outcome, String> {
 	let Code = M!((crate::Runtime::Command::Stream::Fn(
 		&Context.Rest,
 
-		&["Server"],
+		&[Rest::CLI::Parser::Registry::Server],
 
 		&Context.Root.join("Element/Rest"),
 

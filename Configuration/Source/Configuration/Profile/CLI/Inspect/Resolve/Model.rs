@@ -5,16 +5,19 @@
 //! - `Struct`: the resolved profile name, the optional Route/Variant summary,
 //!   the description, the workbench, and the profile's environment and features
 //!   as sorted maps.
-//! - `Fn(Name, Config, Route) -> Type<Struct>`: follow the configured alias,
-//!   require a declared profile, and include the Route/Variant summary when
-//!   `Route` is true and the Route record maps the profile.
+//! - `From_Plan(&Plan::Context, Route) -> Struct`: project the profile the
+//!   canonical plan resolved into the format-neutral shape, and include the
+//!   Route/Variant summary when `Route` is true and the plan resolved a Route
+//!   row.
 //!
 //! ## Limits
 //!
-//! - Does not print anything; `Resolve::Fn` and `Resolve::With_Format` render
-//!   the result.
+//! - Does not print anything; `Resolve::From_Plan` and
+//!   `Resolve::With_Format_From_Plan` render the result.
 //! - Does not merge templates, the shell or CLI overrides; it reports the
-//!   profile as the configuration file declares it.
+//!   profile entry the plan resolved (the configured entry, or the Route-record
+//!   entry synthesized for a route-only profile).
+//! - Does not resolve a profile; `Build::Resolution::Plan::Resolve` owns that.
 
 /// One profile resolution in a format-neutral shape.
 pub struct Struct {
@@ -43,44 +46,24 @@ pub struct Struct {
 	pub Features_Declared:bool,
 }
 
-/// Resolve one profile into its format-neutral shape.
-///
-/// # Errors
-///
-/// Returns `Enum::Refused` when the profile is not declared in `Config`.
-pub fn Fn(
-	Name:&str,
-
-	Config:&Configuration::Struct,
+/// Project one resolved profile into its format-neutral shape.
+pub fn From_Plan(
+	Context:&crate::Build::Resolution::Plan::Context,
 
 	Route:bool,
-) -> Type<Struct> {
-	let Resolved =
-		crate::Configuration::Profile::CLI::Merge::Alias::Fn(Name, Config);
+) -> Struct {
+	let Resolved = Context.Plan.Profile.clone();
 
-	let Entry = M!(Take_Some_Or(Config.Profiles.get(&Resolved), Found, {
-		return Err(Enum::Refused(format!(
-			"Profile '{}' not found.",
-			Resolved
-		)));
-	}));
+	let Entry = &Context.Entry;
 
-	// The Route/Variant row from the single Route record, when the profile
-	// maps. An absent root or an unmapped profile simply omits the summary.
+	// The Route/Variant summary from the plan's resolved Route row, when the
+	// caller asks for it. An unmapped profile simply omits the summary.
 	let Route_Summary = match Route {
 		true => {
-			crate::Runtime::Root::Fn::Fn()
-				.ok()
-				.and_then(|LandRoot| {
-					crate::Build::Resolution::Route::Profile::For_Profile::Fn(
-						&LandRoot, &Resolved,
-					)
-					.ok()
-					.flatten()
-				})
-				.map(|Row| {
-					crate::Build::Resolution::Route::Output::Summary::Fn(&Row)
-				})
+			Context
+				.Route
+				.as_ref()
+				.map(crate::Build::Resolution::Route::Output::Summary::Fn)
 		},
 
 		false => None,
@@ -110,7 +93,7 @@ pub fn Fn(
 		None => (BBTreeMap::new(), false),
 	};
 
-	Ok(Struct {
+	Struct {
 		Name:Resolved,
 
 		Route:Route_Summary,
@@ -126,13 +109,7 @@ pub fn Fn(
 		Features,
 
 		Features_Declared,
-	})
+	}
 }
 
 use bbtree::unsync::BBTreeMap;
-
-use crate::{
-	Configuration,
-	Configuration::Profile::Struct as Profile,
-	Runtime::Error::{Enum, Result::Type},
-};

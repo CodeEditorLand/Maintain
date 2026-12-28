@@ -1522,6 +1522,12 @@ fn every_core_validator_reports_no_hard_error_on_the_current_tree() {
 		"bundle-dce",
 		"derivations",
 		"boundary-tokens",
+		"object-ownership",
+		"readiness-literals",
+		"port-channel-literals",
+		"duplicate-identity",
+		"doc-links",
+		"session-scope",
 	] {
 		let Checker = Registry::Find(Name).expect("registered validator");
 

@@ -3,18 +3,18 @@
 //! ## Contract
 //!
 //! - `Resolve(LandRoot, Name, Overrides, Supplied, Config) -> Type<Context>`:
-//!   the sole resolver for `Maintain Build`, `ShowProfile`, `Resolve`, `Plan`,
-//!   `--DryRun` and packaging. It follows a profile alias, resolves the
-//!   `-reactor` variation of a route profile, and resolves a configured profile
-//!   that has no generated descriptor from the same tables. A generated profile
-//!   is resolved from the three generated artifacts:
-//!   `.config/land/generated/profiles/<Name>.toml` (the route environment the
-//!   cargo alias passes), `Profile_Descriptors.rs` (the route/feature
-//!   descriptor) and the typed `FeatureCore::Resolve::All` snapshots (the
-//!   expanded FeatureCore dependency closure, capabilities and defines). No
-//!   generated JSON snapshot is read. The canonical feature list is composed by
-//!   `Cargo_Features::From_Descriptor`, the same composer `Maintain Build`
-//!   publishes.
+//!   the sole resolver for `Maintain Build`, `Run`, `ShowProfile`,
+//!   `ValidateProfile`, `Resolve`, `Plan`, `--DryRun` and packaging. It follows
+//!   a profile alias, resolves the `-reactor` variation of a route profile, and
+//!   resolves a configured profile that has no generated descriptor from the
+//!   same tables. A generated profile is resolved from the three generated
+//!   artifacts: `.config/land/generated/profiles/<Name>.toml` (the route
+//!   environment the cargo alias passes), `Profile_Descriptors.rs` (the
+//!   route/feature descriptor) and the typed `FeatureCore::Resolve::All`
+//!   snapshots (the expanded FeatureCore dependency closure, capabilities and
+//!   defines). No generated JSON snapshot is read. The canonical feature list
+//!   is composed by `Cargo_Features::From_Descriptor`, the same composer
+//!   `Maintain Build` publishes.
 //! - `Context`: the plan plus the resolved profile entry, Route row, Decision
 //!   row, canonical environment and server-shell classification. Every CLI
 //!   consumer reads these fields instead of resolving the route, features,
@@ -814,13 +814,15 @@ fn Resolve_Generated(
 	let Out_Dir = match Rest_Kind {
 		true => String::from("Element/Rest/Target/Microsoft/VSCode"),
 
-		false => Common::Profile::Layout::Build::ProfileOutputDirectory(
-			match Descriptor.Cargo_Profile == "dev" {
-				true => "debug",
+		false => {
+			Common::Profile::Layout::Build::ProfileOutputDirectory(
+				match Descriptor.Cargo_Profile == "dev" {
+					true => "debug",
 
-				false => "release",
-			},
-		),
+					false => "release",
+				},
+			)
+		},
 	};
 
 	let Staging = format!("{}/{}/{}", Descriptor.Preset, Icon.Label(), Name);
@@ -1079,13 +1081,15 @@ fn Resolve_Custom(
 	let Out_Dir = match Server_Shell {
 		true => String::from("Element/Rest/Target/Microsoft/VSCode"),
 
-		false => Common::Profile::Layout::Build::ProfileOutputDirectory(
-			match Cargo_Profile.as_str() {
-				"dev" => "debug",
+		false => {
+			Common::Profile::Layout::Build::ProfileOutputDirectory(
+				match Cargo_Profile.as_str() {
+					"dev" => "debug",
 
-				_ => "release",
-			},
-		),
+					_ => "release",
+				},
+			)
+		},
 	};
 
 	let Shell = match Preset_Shell.is_empty() {
@@ -1798,7 +1802,7 @@ mod Tests {
 
 	/// The build driver, ShowProfile, Resolve and Plan delegate to the one
 	/// resolver instead of resolving aliases, routes, features or Decision rows
-	/// separately.
+	/// separately; Run and ValidateProfile do too.
 	#[test]
 	fn CliDelegatesToPlan() {
 		let Source = Root().join(
@@ -1841,6 +1845,77 @@ mod Tests {
 		assert!(!Dispatch.contains("Inspect::Show::Fn"));
 
 		assert!(!Dispatch.contains("Inspect::Resolve::With_Format"));
+
+		assert!(Dispatch.contains("Plan::Resolve"));
+
+		assert!(Dispatch.contains("Inspect::Validate::From_Plan"));
+
+		assert!(!Dispatch.contains("Inspect::Validate::Fn"));
+
+		let Run =
+			Root().join("Element/Maintain/Configuration/Source/Run/Setup/CLI");
+
+		let Launch = std::fs::read_to_string(Run.join("Launch/Run.rs"))
+			.expect("read Launch/Run.rs");
+
+		assert!(Launch.contains("Build::Resolution::Plan::Resolve"));
+
+		assert!(Launch.contains("Context.Publish"));
+
+		for Duplicate in [
+			"Merge::Alias::Fn",
+			"Profile_Descriptor::Apply",
+			"Decision::Resolve::Fn",
+			"For_Profile::Fn",
+			"Route::Output::Env_Pairs::Fn",
+			"Cargo_Features::Fn(",
+		] {
+			assert!(
+				!Launch.contains(Duplicate),
+				"Launch/Run.rs must not resolve {Duplicate} separately"
+			);
+		}
+
+		let Run_Dispatch =
+			std::fs::read_to_string(Run.join("Resolve/Dispatch.rs"))
+				.expect("read Run Resolve/Dispatch.rs");
+
+		assert!(Run_Dispatch.contains("Build::Resolution::Plan::Resolve"));
+
+		assert!(Run_Dispatch.contains("Inspect::Show::From_Plan"));
+
+		assert!(Run_Dispatch.contains("Inspect::Validate::From_Plan"));
+
+		assert!(
+			Run_Dispatch.contains("Inspect::Resolve::With_Format_From_Plan")
+		);
+
+		assert!(!Run_Dispatch.contains("Inspect::Show::Fn"));
+
+		assert!(!Run_Dispatch.contains("Inspect::Validate::Fn"));
+
+		assert!(!Run_Dispatch.contains("Inspect::Resolve::With_Format("));
+
+		for Leaf in [
+			"Configuration/Profile/CLI/Inspect/Show.rs",
+			"Configuration/Profile/CLI/Inspect/Validate.rs",
+			"Configuration/Profile/CLI/Inspect/Resolve/Model.rs",
+		] {
+			let Source = std::fs::read_to_string(
+				Root().join("Element/Maintain/Configuration/Source").join(Leaf),
+			)
+			.unwrap_or_else(|_| panic!("read {Leaf}"));
+
+			assert!(
+				!Source.contains("Merge::Alias::Fn"),
+				"{Leaf} must not resolve a profile alias separately"
+			);
+
+			assert!(
+				!Source.contains("Config.Profiles.get"),
+				"{Leaf} must not resolve a profile entry separately"
+			);
+		}
 	}
 }
 

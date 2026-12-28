@@ -67,9 +67,60 @@ pub fn Emit_Package(Input:&Path, Land_Root:&Path) -> Result<Outcome, String> {
 	let Created_At = chrono::Local::now()
 		.to_rfc3339_opts(chrono::SecondsFormat::AutoSi, false);
 
-	let Manifest = Build_Manifest(&Facts, &Plan, &Created_At)?;
+	let mut Manifest = Build_Manifest(&Facts, &Plan, &Created_At)?;
+
+	Manifest.Build_Info = Build_Info_For(Land_Root, &Facts, &Plan, &Created_At);
 
 	Write_Manifest(&Manifest)
+}
+
+/// Derive the typed build info from the product document, the package facts
+/// and the canonical plan. Returns `None` when the product document cannot be
+/// read, leaving the manifest field absent rather than guessing a version.
+fn Build_Info_For(
+	Land_Root:&Path,
+
+	Facts:&Package_Facts,
+
+	Plan:&crate::Build::Resolution::Plan::Struct,
+
+	Created_At:&str,
+) -> Option<Identity::BuildInfo::Struct> {
+	let Document = crate::Codegen::Product::Read::Fn(Land_Root).ok()?;
+
+	let Text = |Key:&str| -> Option<String> {
+		Document
+			.Data
+			.get(Key)
+			.and_then(serde_json::Value::as_str)
+			.map(str::to_string)
+	};
+
+	let Commit = if Facts.Commit.trim().is_empty() {
+		Text("commit").unwrap_or_else(|| String::from("dev"))
+	} else {
+		Facts.Commit.clone()
+	};
+
+	let Input = Identity::BuildInfo::Input::Struct {
+		Product:Text("nameShort")?,
+
+		Version:Text("version")?,
+
+		Channel:Text("quality").unwrap_or_else(|| String::from("development")),
+
+		Commit,
+
+		Build_Date:Some(Created_At.to_string()),
+
+		Build_Kind:Some(Facts.Build_Kind.clone()),
+
+		Platform:None,
+
+		Features:Plan.Features.clone(),
+	};
+
+	Identity::BuildInfo::Collect::Fn(&Input).ok()
 }
 
 /// Build one manifest from facts, the canonical plan and the copied tree.
@@ -279,6 +330,8 @@ pub fn Build_Manifest(
 		Plan:Some(Plan_Record),
 
 		Features:Plan.Features.clone(),
+
+		Build_Info:None,
 
 		Air_Features:Plan.Air_Features.clone(),
 

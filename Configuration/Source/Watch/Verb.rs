@@ -16,13 +16,13 @@ pub fn Fn(
 
 	let Parsed =
 		<Rest::CLI::Parser::Root::Struct as clap::Parser>::try_parse_from([
-			"Rest",
-			"Watch",
-			"--Live",
-			"--Port",
-			Port.as_str(),
-			"--Variant",
-			Variant,
+			String::from("Rest"),
+			String::from(Rest::CLI::Parser::Registry::Watch),
+			format!("--{}", Rest::CLI::Parser::Registry::Live.Name),
+			format!("--{}", Rest::CLI::Parser::Registry::Port.Name),
+			Port,
+			format!("--{}", Rest::CLI::Parser::Registry::Variant.Name),
+			Variant.to_string(),
 		])
 		.map_err(|Cause| Cause.to_string())?;
 

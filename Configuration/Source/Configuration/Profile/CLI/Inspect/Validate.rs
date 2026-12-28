@@ -2,16 +2,20 @@
 //!
 //! ## Contract
 //!
-//! - `Fn`: Validate one profile's configuration.
+//! - `From_Plan(&Plan::Context, Config, Indent, Check_Workbench) -> Type<()>`:
+//!   validate the declared details of the profile the canonical plan resolved.
+//!   The plan owns alias, route, feature and generated-artifact resolution and
+//!   refusal; this leaf only reports the declared entry's warnings and issues.
 //!
 //! ## Limits
 //!
 //! - One leaf of `Configuration::Profile::CLI::Inspect`; the parent module owns
 //!   the shared contract.
+//! - Does not resolve a profile; `Build::Resolution::Plan::Resolve` owns that.
 
-/// Validate one profile's configuration.
-pub fn Fn(
-	Name:&str,
+/// Validate one resolved profile's configuration.
+pub fn From_Plan(
+	Context:&crate::Build::Resolution::Plan::Context,
 
 	Config:&Configuration::Struct,
 
@@ -19,15 +23,9 @@ pub fn Fn(
 
 	Check_Workbench:bool,
 ) -> Type<()> {
-	let Resolved =
-		crate::Configuration::Profile::CLI::Merge::Alias::Fn(Name, Config);
+	let Resolved = Context.Plan.Profile.as_str();
 
-	let Entry = M!(Take_Some_Or(Config.Profiles.get(&Resolved), Found, {
-		return Err(Enum::Refused(format!(
-			"Profile '{}' not found.",
-			Resolved
-		)));
-	}));
+	let Entry = &Context.Entry;
 
 	println!("\nValidating Profile:: {}", Resolved.green());
 
@@ -138,8 +136,4 @@ pub fn Fn(
 
 use colored::Colorize;
 
-use crate::{
-	Configuration,
-	Configuration::Profile::Struct as Profile,
-	Runtime::Error::{Enum, Result::Type},
-};
+use crate::{Configuration, Runtime::Error::Result::Type};

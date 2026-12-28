@@ -36,6 +36,8 @@ mod Constants;
 
 mod Decode;
 
+pub mod BuildInfo;
+
 pub mod Fn;
 
 mod Render;

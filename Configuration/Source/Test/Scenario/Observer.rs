@@ -18,6 +18,11 @@
 //!   editorCount, models }`.
 //! - `language-providers`: `{ languageFeaturesPresent, registries: {
 //!   <registry>: { present, entries, providerKeys, selectorMethodKeys } } }`.
+//! - `session-scope`: `{ available, languageFeaturesPresent,
+//!   terminalServicePresent, providerHandles, terminalOwnerKeys,
+//!   terminalOwnerCount }` — flat provider handles across the language
+//!   registries and terminal-owner keys across the workbench terminal service
+//!   collections, used by the restart-twice session-scope conformance scenario.
 //! - `notifications`, `dialogs`, `commands`: DOM and optional
 //!   `globalThis.__LAND_CONFORMANCE__` ledger observations for the run-scoped
 //!   conformance extension fixture.
@@ -296,6 +301,84 @@ pub const LANGUAGE_PROVIDERS:&str = r#"(() => {
   return { languageFeaturesPresent: !!languageFeatures, registries };
 })()"#;
 
+/// The session-scope restart observer expression.
+pub const SESSION_SCOPE:&str = r#"(() => {
+  const services = globalThis.__CEL_SERVICES__ || {};
+  const languageFeatures = services.LanguageFeatures ?? null;
+  const providerNames = [
+    "hoverProvider",
+    "completionProvider",
+    "definitionProvider",
+    "documentSymbolProvider",
+    "inlineCompletionsProvider",
+    "renameProvider",
+    "codeActionProvider",
+    "workspaceSymbolProvider",
+  ];
+  const providerHandles = [];
+  for (const name of providerNames) {
+    const registry = languageFeatures?.[name];
+    const rawEntries = Array.isArray(registry?._entries) ? registry._entries : [];
+    for (let index = 0; index < rawEntries.length; index++) {
+      const entry = rawEntries[index];
+      const provider = entry?.provider ?? {};
+      const handle = provider?._providerHandle ?? provider?.providerHandle ?? provider?.handle ?? provider?.id ?? null;
+      providerHandles.push(handle !== null && handle !== undefined ? String(handle) : `__anonymous_provider_${index}`);
+    }
+  }
+  const terminalServices = [];
+  const seenServices = new Set();
+  for (const candidate of [services.TerminalService, services.TerminalProvider, services.Terminal]) {
+    if (!candidate || seenServices.has(candidate)) continue;
+    seenServices.add(candidate);
+    terminalServices.push(candidate);
+  }
+  const seenCollections = new Set();
+  let rawTerminals = null;
+  const terminalOwnerKeys = [];
+  const collect = (candidate) => {
+    if (!candidate || (typeof candidate !== "object" && typeof candidate !== "function")) return;
+    if (seenCollections.has(candidate)) return;
+    seenCollections.add(candidate);
+    if (rawTerminals === null) rawTerminals = candidate;
+    if (candidate instanceof Map) {
+      for (const key of candidate.keys()) terminalOwnerKeys.push(String(key));
+      return;
+    }
+    if (candidate instanceof Set) {
+      for (const value of candidate.values()) terminalOwnerKeys.push(String(value));
+      return;
+    }
+    if (Array.isArray(candidate) || typeof candidate[Symbol.iterator] === "function") {
+      let index = 0;
+      for (const instance of candidate) {
+        const key = instance?._terminalId ?? instance?.instanceId ?? instance?.id ?? instance?._id ?? instance?.handle ?? null;
+        terminalOwnerKeys.push(key !== null && key !== undefined ? String(key) : String(index));
+        index += 1;
+      }
+      return;
+    }
+    if (typeof candidate === "object") {
+      for (const key of Object.keys(candidate)) terminalOwnerKeys.push(String(key));
+    }
+  };
+  for (const service of terminalServices) {
+    for (const field of ["_terminalInstances", "_terminals", "terminals", "instances"]) {
+      let candidate = null;
+      try { candidate = service?.[field] ?? null; } catch { candidate = null; }
+      collect(candidate);
+    }
+  }
+  return {
+    available: languageFeatures !== null && rawTerminals !== null,
+    languageFeaturesPresent: !!languageFeatures,
+    terminalServicePresent: terminalServices.length > 0,
+    providerHandles,
+    terminalOwnerKeys,
+    terminalOwnerCount: terminalOwnerKeys.length,
+  };
+})()"#;
+
 /// The toast/notification observer expression.
 pub const NOTIFICATIONS:&str = r#"(() => {
   const ledger = globalThis.__LAND_CONFORMANCE__?.notifications ?? null;
@@ -379,6 +462,7 @@ pub fn Identifiers() -> Vec<&'static str> {
 		"scm",
 		"editors",
 		"language-providers",
+		"session-scope",
 		"notifications",
 		"dialogs",
 		"commands",
@@ -399,6 +483,8 @@ pub fn Expression(Name:&str) -> Option<&'static str> {
 		"editors" => Some(EDITORS),
 
 		"language-providers" => Some(LANGUAGE_PROVIDERS),
+
+		"session-scope" => Some(SESSION_SCOPE),
 
 		"notifications" => Some(NOTIFICATIONS),
 

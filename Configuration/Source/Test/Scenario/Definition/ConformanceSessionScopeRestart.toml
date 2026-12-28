@@ -1,0 +1,63 @@
+# Packaged conformance: two extension-host kill/restart cycles leave no stale session state.
+#
+# Attach-only CDP/REPL scenario: kills and relaunches Cocoon twice through the
+# DebugREPL `extensionHostStarter:kill` call, then reads the read-only
+# `session-scope` and `language-providers` observers. Provider handles and
+# terminal owners must be unique, no provider may fall back to the anonymous
+# key, and no terminal owner from either earlier session may remain.
+#   Maintain Test --Scenario conformance-session-scope-restart --Output <report.json>
+
+Schema = "land.scenario-runner.scenario/1"
+ID = "conformance-session-scope-restart"
+Title = "Two extension-host restarts leave no stale provider handles or terminal owners"
+Adapter = "packaged-tauri-cdp"
+Description = "Two kill/restart cycles leave unique language provider handles, no anonymous providers and zero stale terminal owners."
+
+[Metadata]
+lane = "conformance"
+mode = "packaged"
+profile = "production-parity"
+post_hold_command = "Maintain Test --Scenario conformance-session-scope-restart --Output <report.json>"
+
+[[Steps]]
+ID = "restart-one-kill"
+Area = "session"
+Title = "First extension-host kill restarts Cocoon"
+Action = "repl-request"
+Arguments = { payload = '{"form":"call","method":"extensionHostStarter:kill","params":["session-scope-restart-one"],"timeout_ms":45000}', name = "restart-one-kill", timeout_ms = "45000", assertions = '[{"id":"restart.kill.ok","kind":"equal","path":"ok","expected":true},{"id":"restart.kill.result-null","kind":"predicate","path":"raw","operator":"contains","operand":"\"result\":null"}]' }
+
+[[Steps]]
+ID = "restart-one-session-scope"
+Area = "session"
+Title = "No stale provider handles or terminal owners after first restart"
+Action = "observe"
+Arguments = { observer = "session-scope", name = "restart-one-session-scope", ready_path = "available", ready_timeout_ms = "30000", assertions = '[{"id":"restart.one.session.available","kind":"equal","path":"available","expected":true},{"id":"restart.one.provider-handles.unique","kind":"unique","path":"providerHandles"},{"id":"restart.one.provider-handles.no-anonymous","kind":"predicate","path":"providerHandles","operator":"none-contains","operand":"__anonymous_provider_"},{"id":"restart.one.terminal-owners.unique","kind":"unique","path":"terminalOwnerKeys"},{"id":"restart.one.terminal-owners.zero","kind":"equal","path":"terminalOwnerCount","expected":0}]' }
+
+[[Steps]]
+ID = "restart-one-language-providers"
+Area = "language"
+Title = "Language provider registries are unique after first restart"
+Action = "observe"
+Arguments = { observer = "language-providers", name = "restart-one-language-providers", ready_path = "languageFeaturesPresent", ready_timeout_ms = "30000", assertions = '[{"id":"restart.one.language.features.present","kind":"equal","path":"languageFeaturesPresent","expected":true},{"id":"restart.one.language.hover.present","kind":"equal","path":"registries.hoverProvider.present","expected":true},{"id":"restart.one.language.hover.unique-keys","kind":"unique","path":"registries.hoverProvider.providerKeys"},{"id":"restart.one.language.hover.no-anonymous","kind":"predicate","path":"registries.hoverProvider.providerKeys","operator":"none-contains","operand":"__anonymous_provider_"},{"id":"restart.one.language.completion.present","kind":"equal","path":"registries.completionProvider.present","expected":true},{"id":"restart.one.language.completion.unique-keys","kind":"unique","path":"registries.completionProvider.providerKeys"},{"id":"restart.one.language.completion.no-anonymous","kind":"predicate","path":"registries.completionProvider.providerKeys","operator":"none-contains","operand":"__anonymous_provider_"},{"id":"restart.one.language.definition.present","kind":"equal","path":"registries.definitionProvider.present","expected":true},{"id":"restart.one.language.definition.unique-keys","kind":"unique","path":"registries.definitionProvider.providerKeys"},{"id":"restart.one.language.definition.no-anonymous","kind":"predicate","path":"registries.definitionProvider.providerKeys","operator":"none-contains","operand":"__anonymous_provider_"},{"id":"restart.one.language.document-symbol.present","kind":"equal","path":"registries.documentSymbolProvider.present","expected":true},{"id":"restart.one.language.document-symbol.unique-keys","kind":"unique","path":"registries.documentSymbolProvider.providerKeys"},{"id":"restart.one.language.document-symbol.no-anonymous","kind":"predicate","path":"registries.documentSymbolProvider.providerKeys","operator":"none-contains","operand":"__anonymous_provider_"},{"id":"restart.one.language.inline-completion.present","kind":"equal","path":"registries.inlineCompletionsProvider.present","expected":true},{"id":"restart.one.language.inline-completion.unique-keys","kind":"unique","path":"registries.inlineCompletionsProvider.providerKeys"},{"id":"restart.one.language.inline-completion.no-anonymous","kind":"predicate","path":"registries.inlineCompletionsProvider.providerKeys","operator":"none-contains","operand":"__anonymous_provider_"},{"id":"restart.one.language.rename.present","kind":"equal","path":"registries.renameProvider.present","expected":true},{"id":"restart.one.language.rename.unique-keys","kind":"unique","path":"registries.renameProvider.providerKeys"},{"id":"restart.one.language.rename.no-anonymous","kind":"predicate","path":"registries.renameProvider.providerKeys","operator":"none-contains","operand":"__anonymous_provider_"},{"id":"restart.one.language.code-action.present","kind":"equal","path":"registries.codeActionProvider.present","expected":true},{"id":"restart.one.language.code-action.unique-keys","kind":"unique","path":"registries.codeActionProvider.providerKeys"},{"id":"restart.one.language.code-action.no-anonymous","kind":"predicate","path":"registries.codeActionProvider.providerKeys","operator":"none-contains","operand":"__anonymous_provider_"},{"id":"restart.one.language.workspace-symbol.present","kind":"equal","path":"registries.workspaceSymbolProvider.present","expected":true},{"id":"restart.one.language.workspace-symbol.unique-keys","kind":"unique","path":"registries.workspaceSymbolProvider.providerKeys"},{"id":"restart.one.language.workspace-symbol.no-anonymous","kind":"predicate","path":"registries.workspaceSymbolProvider.providerKeys","operator":"none-contains","operand":"__anonymous_provider_"}]' }
+
+[[Steps]]
+ID = "restart-two-kill"
+Area = "session"
+Title = "Second extension-host kill restarts Cocoon"
+Action = "repl-request"
+Arguments = { payload = '{"form":"call","method":"extensionHostStarter:kill","params":["session-scope-restart-two"],"timeout_ms":45000}', name = "restart-two-kill", timeout_ms = "45000", assertions = '[{"id":"restart.kill.ok","kind":"equal","path":"ok","expected":true},{"id":"restart.kill.result-null","kind":"predicate","path":"raw","operator":"contains","operand":"\"result\":null"}]' }
+
+[[Steps]]
+ID = "restart-two-session-scope"
+Area = "session"
+Title = "No stale provider handles or terminal owners after second restart"
+Action = "observe"
+Arguments = { observer = "session-scope", name = "restart-two-session-scope", ready_path = "available", ready_timeout_ms = "30000", assertions = '[{"id":"restart.two.session.available","kind":"equal","path":"available","expected":true},{"id":"restart.two.provider-handles.unique","kind":"unique","path":"providerHandles"},{"id":"restart.two.provider-handles.no-anonymous","kind":"predicate","path":"providerHandles","operator":"none-contains","operand":"__anonymous_provider_"},{"id":"restart.two.terminal-owners.unique","kind":"unique","path":"terminalOwnerKeys"},{"id":"restart.two.terminal-owners.zero","kind":"equal","path":"terminalOwnerCount","expected":0}]' }
+
+[[Steps]]
+ID = "restart-two-language-providers"
+Area = "language"
+Title = "Language provider registries are unique after second restart"
+Action = "observe"
+Arguments = { observer = "language-providers", name = "restart-two-language-providers", ready_path = "languageFeaturesPresent", ready_timeout_ms = "30000", assertions = '[{"id":"restart.two.language.features.present","kind":"equal","path":"languageFeaturesPresent","expected":true},{"id":"restart.two.language.hover.present","kind":"equal","path":"registries.hoverProvider.present","expected":true},{"id":"restart.two.language.hover.unique-keys","kind":"unique","path":"registries.hoverProvider.providerKeys"},{"id":"restart.two.language.hover.no-anonymous","kind":"predicate","path":"registries.hoverProvider.providerKeys","operator":"none-contains","operand":"__anonymous_provider_"},{"id":"restart.two.language.completion.present","kind":"equal","path":"registries.completionProvider.present","expected":true},{"id":"restart.two.language.completion.unique-keys","kind":"unique","path":"registries.completionProvider.providerKeys"},{"id":"restart.two.language.completion.no-anonymous","kind":"predicate","path":"registries.completionProvider.providerKeys","operator":"none-contains","operand":"__anonymous_provider_"},{"id":"restart.two.language.definition.present","kind":"equal","path":"registries.definitionProvider.present","expected":true},{"id":"restart.two.language.definition.unique-keys","kind":"unique","path":"registries.definitionProvider.providerKeys"},{"id":"restart.two.language.definition.no-anonymous","kind":"predicate","path":"registries.definitionProvider.providerKeys","operator":"none-contains","operand":"__anonymous_provider_"},{"id":"restart.two.language.document-symbol.present","kind":"equal","path":"registries.documentSymbolProvider.present","expected":true},{"id":"restart.two.language.document-symbol.unique-keys","kind":"unique","path":"registries.documentSymbolProvider.providerKeys"},{"id":"restart.two.language.document-symbol.no-anonymous","kind":"predicate","path":"registries.documentSymbolProvider.providerKeys","operator":"none-contains","operand":"__anonymous_provider_"},{"id":"restart.two.language.inline-completion.present","kind":"equal","path":"registries.inlineCompletionsProvider.present","expected":true},{"id":"restart.two.language.inline-completion.unique-keys","kind":"unique","path":"registries.inlineCompletionsProvider.providerKeys"},{"id":"restart.two.language.inline-completion.no-anonymous","kind":"predicate","path":"registries.inlineCompletionsProvider.providerKeys","operator":"none-contains","operand":"__anonymous_provider_"},{"id":"restart.two.language.rename.present","kind":"equal","path":"registries.renameProvider.present","expected":true},{"id":"restart.two.language.rename.unique-keys","kind":"unique","path":"registries.renameProvider.providerKeys"},{"id":"restart.two.language.rename.no-anonymous","kind":"predicate","path":"registries.renameProvider.providerKeys","operator":"none-contains","operand":"__anonymous_provider_"},{"id":"restart.two.language.code-action.present","kind":"equal","path":"registries.codeActionProvider.present","expected":true},{"id":"restart.two.language.code-action.unique-keys","kind":"unique","path":"registries.codeActionProvider.providerKeys"},{"id":"restart.two.language.code-action.no-anonymous","kind":"predicate","path":"registries.codeActionProvider.providerKeys","operator":"none-contains","operand":"__anonymous_provider_"},{"id":"restart.two.language.workspace-symbol.present","kind":"equal","path":"registries.workspaceSymbolProvider.present","expected":true},{"id":"restart.two.language.workspace-symbol.unique-keys","kind":"unique","path":"registries.workspaceSymbolProvider.providerKeys"},{"id":"restart.two.language.workspace-symbol.no-anonymous","kind":"predicate","path":"registries.workspaceSymbolProvider.providerKeys","operator":"none-contains","operand":"__anonymous_provider_"}]' }
+

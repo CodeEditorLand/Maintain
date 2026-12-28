@@ -78,12 +78,12 @@ pub(crate) fn Fn(IsDev:bool) -> Result<(), Box<dyn std::error::Error>> {
 		EmitEffectClaims(&mut Directives)
 	})?;
 
-	Timed(&mut Trace, "Registry::SettleExpanded", || {
-		SettleExpandedRegistries(&mut Directives)
+	Timed(&mut Trace, "Fact::MainThreadOwnership", || {
+		EmitMainThreadOwnership(&mut Directives)
 	})?;
 
-	Timed(&mut Trace, "Registry::RouteRegistration", || {
-		EmitRouteRegistration(&mut Directives)
+	Timed(&mut Trace, "Registry::SettleExpanded", || {
+		SettleExpandedRegistries(&mut Directives)
 	})?;
 
 	Timed(&mut Trace, "Registry::Settle", || {
@@ -285,6 +285,7 @@ use crate::Build::Transaction::Mountain::{
 		Constants::EmitConstants::Fn as EmitConstants,
 		EffectClaims::EmitEffectClaims::Fn as EmitEffectClaims,
 		Lifecycle::EmitLifecycle::Fn as EmitLifecycle,
+		MainThreadOwnership::EmitMainThreadOwnership::Fn as EmitMainThreadOwnership,
 		TauriConfig::EmitTauriConfig::Fn as EmitTauriConfig,
 	},
 	Model::{
@@ -307,7 +308,6 @@ use crate::Build::Transaction::Mountain::{
 		SourceGeneratedRoot::Const as SourceGeneratedRoot,
 	},
 	Registry::{
-		EmitRouteRegistration::Fn as EmitRouteRegistration,
 		SettleExpandedRegistries::Fn as SettleExpandedRegistries,
 		SettleRegistries::Fn as SettleRegistries,
 	},

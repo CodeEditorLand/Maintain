@@ -13,13 +13,18 @@
 //!   `Codegen::Engine::Table::Validate` and `Codegen::Engine::Emit::Write` only
 //!   when bytes differ and `DryRun` is false.
 //! - `MUST` derive every method row (parameters, return type, register/event
-//!   flags, wire name and owner) from the Rest facts plus the generated
-//!   MainThreadProtocol rows, never from hand-authored method lists (mechanism:
-//!   `Methods_For_Shape` joins facts with `ProtocolRows`).
+//!   flags, wire name, owner, explicit `RawRelay`/`MountainForward`/`Guard`/
+//!   `Origin`) from the Rest facts plus the generated MainThreadProtocol rows,
+//!   never from hand-authored method lists (mechanism: `Methods_For_Shape`
+//!   joins facts with `ProtocolRows`).
 //! - `MUST` refuse a policy family whose shape is absent from facts, a method
-//!   without an owner/wire row, a provider row naming an upstream register
-//!   method that does not exist, or an unknown decoder type (mechanism:
-//!   collected `Errors` return `Enum::Manifest` before rendering).
+//!   without an explicit owner/wire/RawRelay/MountainForward/Guard/Origin row,
+//!   a provider row naming an upstream register method that does not exist, or
+//!   an unknown decoder type (mechanism: collected `Errors` return
+//!   `Enum::Manifest` before rendering).
+//! - `MUST` derive `StockOwnsExtHost` from `RawRelay && !MountainForward` and
+//!   the native guard from the explicit `Guard`/`Origin` rows, never from an
+//!   `Owner` heuristic (mechanism: `Render_Family`).
 //! - `MUST NOT` write in a dry run (mechanism: `Emit::Write` receives
 //!   `DryRun`).
 //! - No JSON artifact is emitted: the policy is an authored input overlay and
@@ -93,6 +98,14 @@ struct Method_Row {
 
 	RawRelay:bool,
 
+	MountainForward:bool,
+
+	Guard:Option<(String, String)>,
+
+	Origin:String,
+
+	Provider_Minted:bool,
+
 	Register:bool,
 
 	Event:bool,
@@ -100,6 +113,25 @@ struct Method_Row {
 	Return_Type:String,
 
 	Parameters:Vec<Parameter_Row>,
+}
+
+#[derive(Clone, Default)]
+struct Protocol_Row {
+	Owner:Option<String>,
+
+	Wire:Option<String>,
+
+	RawRelay:Option<bool>,
+
+	MountainForward:Option<bool>,
+
+	/// Outer `Some` means the generated row carried an explicit `Guard` field;
+	/// inner `None` is an explicit `null`.
+	Guard:Option<Option<(String, String)>>,
+
+	Origin:Option<String>,
+
+	Provider_Minted_By:Option<String>,
 }
 
 impl Method_Row {
@@ -119,7 +151,8 @@ impl Method_Row {
 /// Returns `Enum::Manifest` when facts, protocol rows or policy cannot be
 /// read, parsed or derived, or when the rendered module or write is refused.
 pub fn Fn(LandRoot:&Path, DryRun:bool) -> Type<bool> {
-	let Store_Path = LandRoot.join(Common::Profile::Layout::Build::StoreFile::Const);
+	let Store_Path =
+		LandRoot.join(Common::Profile::Layout::Build::StoreFile::Const);
 
 	let Facts =
 		Store::Upstream::VSCodeProtocol::Read(&Store_Path).map_err(|Why| {
@@ -183,15 +216,23 @@ fn Bool(Value:&Value, Key:&str) -> bool {
 	Value.get(Key).and_then(Value::as_bool).unwrap_or(false)
 }
 
-/// Read `Owner`, `Wire` and optional `RawRelay` from each generated
+/// Read the explicit `Owner`, `Wire`, `RawRelay`, `MountainForward`, `Guard`,
+/// `Origin` and provider-minted metadata from each generated
 /// MainThreadProtocol method row.
-fn Parse_Protocol_Rows(
-	Text:&str,
-) -> BTreeMap<String, (String, String, Option<bool>)> {
-	let mut Rows:BTreeMap<String, (String, String, Option<bool>)> =
-		BTreeMap::new();
+fn Parse_Protocol_Rows(Text:&str) -> BTreeMap<String, Protocol_Row> {
+	let mut Rows:BTreeMap<String, Protocol_Row> = BTreeMap::new();
 
 	let mut Current:Option<String> = None;
+
+	let mut Guard_Open = false;
+
+	let mut Guard_Condition = String::new();
+
+	let mut Guard_Yield_To = String::new();
+
+	let mut Provider_Open = false;
+
+	let mut Provider_Minted_By = String::new();
 
 	for Raw in Text.lines() {
 		let Line = Raw.trim();
@@ -203,6 +244,12 @@ fn Parse_Protocol_Rows(
 				if Key.contains('/') {
 					Current = Some(Key.to_string());
 
+					Rows.entry(Key.to_string()).or_default();
+
+					Guard_Open = false;
+
+					Provider_Open = false;
+
 					continue;
 				}
 			}
@@ -212,19 +259,49 @@ fn Parse_Protocol_Rows(
 			continue;
 		};
 
+		let Row = Rows.entry(Key.clone()).or_default();
+
+		if Guard_Open {
+			if let Some(Rest) = Line.strip_prefix("\"Condition\": \"") {
+				Guard_Condition =
+					Rest.split('"').next().unwrap_or_default().to_string();
+			} else if let Some(Rest) = Line.strip_prefix("\"YieldTo\": \"") {
+				Guard_Yield_To =
+					Rest.split('"').next().unwrap_or_default().to_string();
+			} else if Line == "}," {
+				Row.Guard = Some(Some((
+					Guard_Condition.clone(),
+					Guard_Yield_To.clone(),
+				)));
+
+				Guard_Open = false;
+			}
+
+			continue;
+		}
+
+		if Provider_Open {
+			if let Some(Rest) = Line.strip_prefix("\"MintedBy\": \"") {
+				Provider_Minted_By =
+					Rest.split('"').next().unwrap_or_default().to_string();
+			} else if Line == "}," {
+				Row.Provider_Minted_By = Some(Provider_Minted_By.clone());
+
+				Provider_Open = false;
+			}
+
+			continue;
+		}
+
 		if let Some(Rest) = Line.strip_prefix("\"Owner\": \"") {
 			if let Some(Value) = Rest.split('"').next() {
-				Rows.entry(Key.clone())
-					.or_insert_with(|| (String::new(), String::new(), None))
-					.0 = Value.to_string();
+				Row.Owner = Some(Value.to_string());
 			}
 		}
 
 		if let Some(Rest) = Line.strip_prefix("\"Wire\": \"") {
 			if let Some(Value) = Rest.split('"').next() {
-				Rows.entry(Key.clone())
-					.or_insert_with(|| (String::new(), String::new(), None))
-					.1 = Value.to_string();
+				Row.Wire = Some(Value.to_string());
 			}
 		}
 
@@ -238,14 +315,88 @@ fn Parse_Protocol_Rows(
 			};
 
 			if let Some(RawRelay) = RawRelay {
-				Rows.entry(Key.clone())
-					.or_insert_with(|| (String::new(), String::new(), None))
-					.2 = Some(RawRelay);
+				Row.RawRelay = Some(RawRelay);
 			}
+		}
+
+		if let Some(Rest) = Line.strip_prefix("\"MountainForward\": ") {
+			if Rest.starts_with("true") {
+				Row.MountainForward = Some(true);
+			} else if Rest.starts_with("false") {
+				Row.MountainForward = Some(false);
+			}
+		}
+
+		if let Some(Rest) = Line.strip_prefix("\"Origin\": \"") {
+			if let Some(Value) = Rest.split('"').next() {
+				Row.Origin = Some(Value.to_string());
+			}
+		}
+
+		if Line.starts_with("\"Guard\": null") {
+			Row.Guard = Some(None);
+
+			continue;
+		}
+
+		if Line.starts_with("\"Guard\": {") {
+			Row.Guard = Some(None);
+
+			Guard_Open = true;
+
+			Guard_Condition.clear();
+
+			Guard_Yield_To.clear();
+
+			continue;
+		}
+
+		if Line.starts_with("\"ProviderIdOwner\": null") {
+			Row.Provider_Minted_By = None;
+
+			continue;
+		}
+
+		if Line.starts_with("\"ProviderIdOwner\": {") {
+			Provider_Open = true;
+
+			Provider_Minted_By.clear();
 		}
 	}
 
 	Rows
+}
+
+fn Render_Guard(Guard:&Option<(String, String)>, Field_Indent:&str) -> String {
+	match Guard {
+		Some((Condition, YieldTo)) => {
+			format!(
+				"{{\n{Field_Indent}\t\"Condition\": {},\n{Field_Indent}\t\"YieldTo\": {}\n{Field_Indent}}}",
+				Quote(Condition),
+				Quote(YieldTo),
+			)
+		},
+
+		None => "null".to_string(),
+	}
+}
+
+fn Provider_Minted(Row:&Protocol_Row) -> bool {
+	Row.Provider_Minted_By.as_deref() == Some("Stock")
+		&& Row.Origin.as_deref() == Some("ExtHost")
+}
+
+fn Render_Protocol_Fields(Row:&Method_Row, Indent:&str) -> String {
+	format!(
+		"{Indent}\t\"RawRelay\": {},\n\
+{Indent}\t\"MountainForward\": {},\n\
+{Indent}\t\"Guard\": {},\n\
+{Indent}\t\"Origin\": {},\n",
+		Row.RawRelay,
+		Row.MountainForward,
+		Render_Guard(&Row.Guard, &format!("{Indent}\t")),
+		Quote(&Row.Origin),
+	)
 }
 
 fn Parameters(
@@ -272,7 +423,7 @@ fn Methods_For_Shape(
 
 	Facts:&Store::Upstream::VSCodeProtocol::Fact,
 
-	ProtocolRows:&BTreeMap<String, (String, String, Option<bool>)>,
+	ProtocolRows:&BTreeMap<String, Protocol_Row>,
 
 	Errors:&mut Vec<String>,
 ) -> Vec<Method_Row> {
@@ -289,9 +440,32 @@ fn Methods_For_Shape(
 	for Fact in Facts.Shape_Methods(Shape) {
 		let Key = format!("{Shape}/{}", Fact.Method);
 
-		let Some((Owner, Wire, RawRelay)) = ProtocolRows.get(&Key) else {
+		let Some(Protocol_Row) = ProtocolRows.get(&Key) else {
 			Errors.push(format!(
 				"MainThreadProtocol rows are missing {Key}; run Maintain Codegen MainThreadProtocol first"
+			));
+
+			continue;
+		};
+
+		let (
+			Some(Owner),
+			Some(Wire),
+			Some(RawRelay),
+			Some(MountainForward),
+			Some(Guard),
+			Some(Origin),
+		) = (
+			Protocol_Row.Owner.clone(),
+			Protocol_Row.Wire.clone(),
+			Protocol_Row.RawRelay,
+			Protocol_Row.MountainForward,
+			Protocol_Row.Guard.clone(),
+			Protocol_Row.Origin.clone(),
+		)
+		else {
+			Errors.push(format!(
+				"MainThreadProtocol row {Key} lacks explicit RawRelay/MountainForward/Guard/Origin; regenerate MainThreadProtocol.ts"
 			));
 
 			continue;
@@ -310,11 +484,19 @@ fn Methods_For_Shape(
 
 			Method:Fact.Method.clone(),
 
-			Wire:Wire.clone(),
+			Wire,
 
-			Owner:Owner.clone(),
+			Owner,
 
-			RawRelay:RawRelay.unwrap_or(Owner != "Mountain"),
+			RawRelay,
+
+			MountainForward,
+
+			Guard,
+
+			Origin,
+
+			Provider_Minted:Provider_Minted(Protocol_Row),
 
 			Register:Fact.Register,
 
@@ -361,6 +543,7 @@ fn Render_Method_Row(Row:&Method_Row, Indent:&str) -> String {
 {Indent}\t\"Method\": {},\n\
 {Indent}\t\"Wire\": {},\n\
 {Indent}\t\"Owner\": {},\n\
+{}\
 {Indent}\t\"Register\": {},\n\
 {Indent}\t\"Event\": {},\n\
 {Indent}\t\"Parameters\": {},\n\
@@ -371,6 +554,7 @@ fn Render_Method_Row(Row:&Method_Row, Indent:&str) -> String {
 		Quote(&Row.Method),
 		Quote(&Row.Wire),
 		Quote(&Row.Owner),
+		Render_Protocol_Fields(Row, Indent),
 		Row.Register,
 		Row.Event,
 		Render_Parameters(&Row.Parameters, &format!("{Indent}\t")),
@@ -385,6 +569,7 @@ fn Render_Method_Item(Row:&Method_Row, Indent:&str) -> String {
 {Indent}\t\"Method\": {},\n\
 {Indent}\t\"Wire\": {},\n\
 {Indent}\t\"Owner\": {},\n\
+{}\
 {Indent}\t\"Register\": {},\n\
 {Indent}\t\"Event\": {},\n\
 {Indent}\t\"Parameters\": {},\n\
@@ -394,6 +579,7 @@ fn Render_Method_Item(Row:&Method_Row, Indent:&str) -> String {
 		Quote(&Row.Method),
 		Quote(&Row.Wire),
 		Quote(&Row.Owner),
+		Render_Protocol_Fields(Row, Indent),
 		Row.Register,
 		Row.Event,
 		Render_Parameters(&Row.Parameters, &format!("{Indent}\t")),
@@ -631,7 +817,18 @@ fn Render_Family(
 
 	let Uniform = Uniform_Owner(Rows);
 
-	let Stock_Owns = Rows.iter().all(|Row| Row.RawRelay);
+	let Stock_Owns =
+		Rows.iter().all(|Row| Row.RawRelay && !Row.MountainForward);
+
+	let Native_Yield_To_Stock = !Rows.is_empty()
+		&& Rows.iter().all(|Row| {
+			matches!(
+				&Row.Guard,
+				Some((Condition, YieldTo))
+					if Condition.as_str() == "NativeExtensionHostRPC"
+						&& YieldTo.as_str() == "Stock"
+			) && Row.Origin == "ExtHost"
+		});
 
 	let mut Out = String::new();
 
@@ -672,21 +869,16 @@ fn Render_Family(
 	));
 
 	// --- owner/origin guard ----------------------------------------------
-	if Stock_Owns {
-		Out.push_str(&format!(
-			"export const Sky{Family}ShouldProject = (Owner: string, NativeExtensionHostOwns: boolean): boolean => {{\n\
-\tif (NativeExtensionHostOwns && !Owner.startsWith(\"$\")) return false;\n\
+	Out.push_str(&format!(
+		"export const Sky{Family}NativeYieldToStock: boolean = {Native_Yield_To_Stock};\n\n\
+export const Sky{Family}ShouldProject = (Owner: string, NativeExtensionHostOwns: boolean): boolean => {{\n\
+\tif (NativeExtensionHostOwns && Sky{Family}NativeYieldToStock) {{\n\
+\t\treturn SkyBridgeProviderMintedOwnerPrefix !== null && Owner.startsWith(SkyBridgeProviderMintedOwnerPrefix);\n\
+\t}}\n\
 \n\
 \treturn true;\n\
 }};\n\n"
-		));
-	} else {
-		Out.push_str(&format!(
-			"export const Sky{Family}ShouldProject = (_Owner: string, _NativeExtensionHostOwns: boolean): boolean => {{\n\
-\treturn true;\n\
-}};\n\n"
-		));
-	}
+	));
 
 	Out.push_str(&format!(
 		"export const Sky{Family}StockOwnsExtHost: boolean = {Stock_Owns};\n\n\
@@ -738,6 +930,10 @@ export const Sky{Family}NativeExtensionHostOwns = (): boolean => Sky{Family}Stoc
 \t\t\"UpstreamRegister\": {},\n\
 \t\t\"Wire\": {},\n\
 \t\t\"Owner\": {},\n\
+\t\t\"RawRelay\": {},\n\
+\t\t\"MountainForward\": {},\n\
+\t\t\"Guard\": {},\n\
+\t\t\"Origin\": {},\n\
 \t\t\"Parameters\": {}\n\
 \t}}",
 				Quote(&Registry_Key),
@@ -745,6 +941,10 @@ export const Sky{Family}NativeExtensionHostOwns = (): boolean => Sky{Family}Stoc
 				Quote(&Upstream),
 				Quote(&Row.Wire),
 				Quote(&Row.Owner),
+				Row.RawRelay,
+				Row.MountainForward,
+				Render_Guard(&Row.Guard, "\t\t"),
+				Quote(&Row.Origin),
 				Render_Parameters(&Row.Parameters, "\t\t"),
 			));
 		}
@@ -757,6 +957,10 @@ export interface SkyLanguageFeatureProviderRow {{\n\
 \treadonly UpstreamRegister: string;\n\
 \treadonly Wire: string;\n\
 \treadonly Owner: SkyBridgeOwner;\n\
+\treadonly RawRelay: boolean;\n\
+\treadonly MountainForward: boolean;\n\
+\treadonly Guard: SkyBridgeGuard | null;\n\
+\treadonly Origin: SkyBridgeOrigin;\n\
 \treadonly Parameters: readonly SkyBridgeParameter[];\n\
 }}\n\n\
 export const SkyLanguageFeatureProviderRows: readonly SkyLanguageFeatureProviderRow[] = [\n{}\n];\n\n",
@@ -787,6 +991,9 @@ export const SkyLanguageFeatureProviderRows: readonly SkyLanguageFeatureProvider
 	Properties.push(format!(
 		"\tNativeExtensionHostOwns: Sky{Family}NativeExtensionHostOwns"
 	));
+
+	Properties
+		.push(format!("\tNativeYieldToStock: Sky{Family}NativeYieldToStock"));
 
 	Properties.push(format!("\tChannels: Sky{Family}Channels"));
 
@@ -857,7 +1064,7 @@ fn Render(
 
 	Policy:&Value,
 
-	ProtocolRows:&BTreeMap<String, (String, String, Option<bool>)>,
+	ProtocolRows:&BTreeMap<String, Protocol_Row>,
 ) -> Result<String, String> {
 	if Policy.get("Schema").and_then(Value::as_str)
 		!= Some(Constants::Policy_Schema)
@@ -945,6 +1152,13 @@ fn Render(
 		return Err(Errors.join("; "));
 	}
 
+	let Provider_Minted_Prefix =
+		if Methods.iter().any(|Row| Row.Provider_Minted) {
+			"\"$\""
+		} else {
+			"null"
+		};
+
 	let mut Out = String::new();
 
 	Out.push_str(&format!(
@@ -960,7 +1174,8 @@ fn Render(
 // Methods: {}; registration rows: {}\n\
 //\n\
 // Every method row (parameters, return type, register/event flags, wire name,\n\
-// owner) is derived from the Rest facts and the generated MainThreadProtocol\n\
+// owner, RawRelay, MountainForward, Guard and Origin) is derived from the Rest\n\
+// facts and the generated MainThreadProtocol\n\
 // rows; the authored policy only names Sky channels, DOM relays, registry keys\n\
 // and payload field paths. Do not add hand rows here.\n\n",
 		Constants::Producer,
@@ -987,6 +1202,11 @@ fn Render(
 	Out.push_str(
 		"import { IsNativeExtensionHostRPC } from \"../../Function/Sky/Bridge/NativeExtensionHostRPC.js\";\n\n\
 export type SkyBridgeOwner = \"StockRenderer\" | \"Mountain\" | \"Split\";\n\n\
+export type SkyBridgeOrigin = \"ExtHost\" | \"MountainNative\" | \"Wind\" | \"Test\" | \"Native\" | \"Any\";\n\n\
+export interface SkyBridgeGuard {\n\
+\treadonly Condition: \"NativeExtensionHostRPC\" | \"OriginExtHost\";\n\
+\treadonly YieldTo: \"Stock\" | \"Mountain\";\n\
+}\n\n\
 export interface SkyBridgeParameter {\n\
 \treadonly Name: string;\n\
 \treadonly Type: string;\n\
@@ -998,6 +1218,10 @@ export interface SkyBridgeMethodRow {\n\
 \treadonly Method: string;\n\
 \treadonly Wire: string;\n\
 \treadonly Owner: SkyBridgeOwner;\n\
+\treadonly RawRelay: boolean;\n\
+\treadonly MountainForward: boolean;\n\
+\treadonly Guard: SkyBridgeGuard | null;\n\
+\treadonly Origin: SkyBridgeOrigin;\n\
 \treadonly Register: boolean;\n\
 \treadonly Event: boolean;\n\
 \treadonly Parameters: readonly SkyBridgeParameter[];\n\
@@ -1020,6 +1244,10 @@ export interface SkyBridgeAdaptersProvenance {\n\
 \treadonly RegistrationCount: number;\n\
 }\n\n",
 	);
+
+	Out.push_str(&format!(
+		"export const SkyBridgeProviderMintedOwnerPrefix: string | null = {Provider_Minted_Prefix};\n\n"
+	));
 
 	Out.push_str(&format!(
 		"export const SkyBridgeAdaptersProvenance: SkyBridgeAdaptersProvenance = {{\n\

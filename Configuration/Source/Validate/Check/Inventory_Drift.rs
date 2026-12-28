@@ -14,16 +14,14 @@
 //!     explicit generated legacy row, and every stripped name shared by several
 //!     shapes must be classified by an explicit row or
 //!     `MainThreadAmbiguousNames`.
-//!   - `renderer-owned`: every `RendererOwnedShapes.ts` surface must name a
-//!     canonical `MainThread*Shape`.
 //!   - `scm-history`: every `SCMHistoryMethodTable.ts` payload decoder's
 //!     derived `scm.<bare>` wire/proxy pair must match a generated reverse
 //!     route fact with shape `ExtHostSCM`, kind `Request` and proxy `$<bare>`.
 //!   - `swallow-map`: the generated DispatchGraph `Swallow/<pattern>` policy
 //!     rows must equal the projection of Common's single `Route::Swallow`
 //!     declaration; Common rows absent from the policy rows are reported as
-//!     warnings unless a typed `MountainException.rs` `Omit` exception
-//!     declares the omission.
+//!     warnings unless a typed `MountainException.rs` `Omit` exception declares
+//!     the omission.
 //!   - `effect-claims`: generated Mountain `EffectClaims.rs` rows and the
 //!     `EffectClaimCount` pin must equal `effectClaims.json`.
 //!   - `asset-tables`: generated `Asset/Tables.rs` MIME rows must equal
@@ -70,8 +68,6 @@ pub fn Run(Options:&Options::Struct) -> Report::Report {
 
 	if !Canonical.Shapes.is_empty() {
 		Check_Relay(&Root, &Canonical, &mut Out);
-
-		Check_Renderer_Owned(&Root, &Canonical, &mut Out);
 	}
 
 	Check_SCM_History(&Root, &mut Out);
@@ -395,64 +391,6 @@ fn Check_Relay(
 	}
 }
 
-/// Validate `RendererOwnedShapes.ts` against canonical shapes.
-fn Check_Renderer_Owned(
-	Root:&std::path::Path,
-
-	Canonical:&Canonical_Shape,
-
-	Out:&mut Report::Report,
-) {
-	let Path = Root.join(
-		"Element/Cocoon/Source/Protocol/MainContext/Value/RendererOwnedShapes.ts",
-	);
-
-	let Text = match Read_Text(&Path) {
-		Ok(Text) => Text,
-
-		Err(Why) => {
-			Out.Error(
-				"renderer-owned",
-				&format!("RendererOwnedShapes.ts: {Why}"),
-			);
-
-			return;
-		},
-	};
-
-	let Values = Read_Quoted(&Text);
-
-	let mut Problems:Vec<String> = Vec::new();
-
-	for Value in &Values {
-		let Some(Shape) = Value.strip_prefix("ExtHostRPC/") else {
-			Problems.push(format!(
-				"renderer-owned surface {Value}: not an ExtHostRPC/<Shape> identifier"
-			));
-
-			continue;
-		};
-
-		if !Canonical.Shapes.contains_key(Shape) {
-			Problems.push(format!("stale RendererOwnedShapes entry {Value}: shape {Shape} is not in the typed protocol rows"));
-		}
-	}
-
-	if Problems.is_empty() {
-		Out.Pass(
-			"renderer-owned",
-			&format!(
-				"{} renderer-owned surface(s) resolve to canonical MainThread shapes",
-				Values.len()
-			),
-		);
-	} else {
-		for Problem in &Problems {
-			Out.Error("renderer-owned", Problem);
-		}
-	}
-}
-
 /// Validate `SCMHistoryMethodTable.ts` against generated reverse route facts.
 fn Check_SCM_History(Root:&std::path::Path, Out:&mut Report::Report) {
 	let Table_Path =
@@ -612,9 +550,7 @@ fn Check_Swallow(Root:&std::path::Path, Out:&mut Report::Report) {
 		Read_Text(&Graph_Path),
 		Read_Text(&Exception_Path),
 	) {
-		(Ok(Common), Ok(Graph), Ok(Exception)) => {
-			(Common, Graph, Exception)
-		},
+		(Ok(Common), Ok(Graph), Ok(Exception)) => (Common, Graph, Exception),
 
 		(Err(Why), ..) | (_, Err(Why), ..) | (_, _, Err(Why)) => {
 			Out.Error("swallow-map", &Why);
@@ -881,7 +817,8 @@ fn Check_Effect_Claims(Root:&std::path::Path, Out:&mut Report::Report) {
 
 /// Validate generated asset tables against their facts.
 fn Check_Asset_Tables(Root:&std::path::Path, Out:&mut Report::Report) {
-	let Store_Path = Root.join(Common::Profile::Layout::Build::StoreFile::Const);
+	let Store_Path =
+		Root.join(Common::Profile::Layout::Build::StoreFile::Const);
 
 	let Themes_Path = Root.join("Element/Sky/Source/Generated/Asset/Themes.ts");
 

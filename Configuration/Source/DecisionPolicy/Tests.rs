@@ -4,7 +4,7 @@
 //!
 //! - No fixture files: the derivation has no upstream fact input; the single
 //!   authored table is compiled into `Hosted::Backoff::Policy`.
-//! - Tests cover the only decision family (`OperationClass`), the exact 18
+//! - Tests cover the only decision family (`OperationClass`), the exact 23
 //!   timeout/retry rows, absence of Feature/Capability/ProfileCapability/RPC
 //!   ownership rows, summary counts, provenance/reason presence, validation
 //!   rejection of empty provenance/key drift/summary drift, deterministic
@@ -38,6 +38,11 @@ const Expected:&[(&str, u64, u64)] = &[
 	("DebugREPL.Snapshot", 5_000, 0),
 	("DebugREPL.Snapshot.Documents", 2_000, 0),
 	("Document.MissingRetry", 400, 80),
+	("Relay.Request", 5_000, 0),
+	("Relay.ShowMessage", 300_000, 0),
+	("Relay.Activation", 30_000, 0),
+	("Relay.RetryBase", 0, 20),
+	("Relay.RetryCap", 0, 200),
 ];
 
 #[test]
@@ -96,11 +101,11 @@ fn Fn_Derives_Only_Operation_Class_Decisions() {
 		Policy::Operation_Classes.len()
 	);
 
-	assert_eq!(Output.Summary.OperationClasses, 18);
+	assert_eq!(Output.Summary.OperationClasses, 23);
 
 	assert_eq!(Output.Summary.Total, Output.Decisions.len());
 
-	assert_eq!(Output.Summary.Total, 18);
+	assert_eq!(Output.Summary.Total, 23);
 
 	assert_eq!(Output.Findings, Vec::new());
 }
@@ -244,7 +249,7 @@ fn Digest_And_Render_Are_Deterministic_With_Typed_Projections_Only() {
 
 #[test]
 fn Operation_Class_Exceptions_Are_Unique_Complete_And_Shared_With_Hosted() {
-	assert_eq!(Policy::Operation_Classes.len(), 18);
+	assert_eq!(Policy::Operation_Classes.len(), 23);
 
 	assert_eq!(
 		Policy::Operation_Classes,

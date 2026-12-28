@@ -5,7 +5,8 @@
 //! - Authored Markdown documents (READMEs, `Documentation/**`, Element and
 //!   Substrate docs) MUST NOT reference a generated artifact path that neither
 //!   exists on disk nor is declared by the generation ledger
-//!   (`Registry::Generators`, `Registry::Derivations`, `Registry::Other_Artifacts`).
+//!   (`Registry::Generators`, `Registry::Derivations`,
+//!   `Registry::Other_Artifacts`).
 //! - Two reference forms are checked:
 //!   - inline code spans (backticks) containing `Generated/` or
 //!     `.config/land/generated`;
@@ -55,12 +56,8 @@ const Ignore_Dirs:&[&str] = &[
 ];
 
 /// File names whose generated references are historical, not current docs.
-const Ignored_Files:&[&str] = &[
-	"CHANGELOG.md",
-	"CODE_OF_CONDUCT.md",
-	"SECURITY.md",
-	"CONTRIBUTING.md",
-];
+const Ignored_Files:&[&str] =
+	&["CHANGELOG.md", "CODE_OF_CONDUCT.md", "SECURITY.md", "CONTRIBUTING.md"];
 
 /// Runs the generated documentation link validation check.
 pub fn Run(Options:&Options::Struct) -> Report::Report {
@@ -134,15 +131,15 @@ pub fn Run(Options:&Options::Struct) -> Report::Report {
 				let Candidate = if let Some(Rest) = Clean.strip_prefix('/') {
 					Normalize(Rest)
 				} else {
-					let Directory =
-						Relative.rsplit_once('/').map(|(Each, _)| Each).unwrap_or("");
+					let Directory = Relative
+						.rsplit_once('/')
+						.map(|(Each, _)| Each)
+						.unwrap_or("");
 
 					Normalize(&format!("{Directory}/{Clean}"))
 				};
 
-				if !Exists(&Root, &Candidate)
-					&& !Is_Declared(&Candidate)
-				{
+				if !Exists(&Root, &Candidate) && !Is_Declared(&Candidate) {
 					Broken.push(format!(
 						"{Relative}:{Line_Number}: link `{Clean}` resolves to `{Candidate}`, which is not an existing or declared generated artifact"
 					));
@@ -194,9 +191,8 @@ fn Clean_Token(Token:&str) -> String {
 	Without_Fragment
 		.trim()
 		.trim_end_matches(|Character| {
-			matches!(Character, ')' | ',' | '.' | ';' | ':' | '>')
+			matches!(Character, ')' | ',' | '.' | ';' | ':')
 		})
-		.trim_start_matches('<')
 		.to_string()
 }
 
@@ -205,6 +201,7 @@ fn Is_Generated_Reference(Token:&str) -> bool {
 	if Token.is_empty()
 		|| Token.contains(' ')
 		|| Token.contains('<')
+		|| Token.contains('>')
 		|| Token.contains('*')
 		|| Token.contains('{')
 		|| Token.contains('}')
@@ -222,7 +219,8 @@ fn Is_Generated_Reference(Token:&str) -> bool {
 	Token.contains("Generated/") || Token.contains(".config/land/generated")
 }
 
-/// Whether a generated path reference resolves to an existing or declared artifact.
+/// Whether a generated path reference resolves to an existing or declared
+/// artifact.
 fn Resolves(Root:&std::path::Path, Token:&str, Document:&str) -> bool {
 	for Candidate in Candidates(Token, Document, Root) {
 		if Exists(Root, &Candidate) || Is_Declared(&Candidate) {
@@ -257,7 +255,8 @@ fn Candidates(Token:&str, Document:&str, Root:&std::path::Path) -> Vec<String> {
 		Out.push(Normalize(&format!("Element/{Name}/{Token}")));
 	}
 
-	let Directory = Document.rsplit_once('/').map(|(Each, _)| Each).unwrap_or("");
+	let Directory =
+		Document.rsplit_once('/').map(|(Each, _)| Each).unwrap_or("");
 
 	Out.push(Normalize(&format!("{Directory}/{Token}")));
 
@@ -268,7 +267,8 @@ fn Candidates(Token:&str, Document:&str, Root:&std::path::Path) -> Vec<String> {
 	Out
 }
 
-/// Owning Element directory name when the document lives under `Element/<Owner>/`.
+/// Owning Element directory name when the document lives under
+/// `Element/<Owner>/`.
 fn Element_Owner(Document:&str) -> Option<&str> {
 	let Rest = Document.strip_prefix("Element/")?;
 
@@ -299,7 +299,8 @@ fn Exists(Root:&std::path::Path, Candidate:&str) -> bool {
 	!Candidate.is_empty() && Root.join(Candidate).exists()
 }
 
-/// Whether a path is declared as a ledger input/output or a directory prefix of one.
+/// Whether a path is declared as a ledger input/output or a directory prefix of
+/// one.
 fn Is_Declared(Candidate:&str) -> bool {
 	let Candidate = Candidate.trim_end_matches('/');
 
@@ -308,12 +309,8 @@ fn Is_Declared(Candidate:&str) -> bool {
 	}
 
 	let Covered = |Raw:&str| -> bool {
-		let Declared = Raw
-			.split('#')
-			.next()
-			.unwrap_or(Raw)
-			.trim()
-			.trim_end_matches('/');
+		let Declared =
+			Raw.split('#').next().unwrap_or(Raw).trim().trim_end_matches('/');
 
 		if Declared.is_empty() {
 			return false;
@@ -325,11 +322,7 @@ fn Is_Declared(Candidate:&str) -> bool {
 	};
 
 	for Each in crate::Registry::Generators() {
-		if Each
-			.Outputs
-			.iter()
-			.chain(Each.Inputs.iter())
-			.any(|Raw| Covered(Raw))
+		if Each.Outputs.iter().chain(Each.Inputs.iter()).any(|Raw| Covered(Raw))
 		{
 			return true;
 		}
@@ -450,7 +443,11 @@ fn Link_Targets(Line:&str) -> Vec<String> {
 #[cfg(test)]
 mod Tests {
 	use super::{
-		Backticked_Tokens, Clean_Token, Is_Generated_Reference, Link_Targets, Normalize,
+		Backticked_Tokens,
+		Clean_Token,
+		Is_Generated_Reference,
+		Link_Targets,
+		Normalize,
 	};
 
 	#[test]
@@ -477,32 +474,47 @@ mod Tests {
 			"Element/Mountain/Configuration/Generated/Water/<surface>.rs"
 		));
 
-		assert!(!Is_Generated_Reference("vs/platform/agentHost/generated/codexProtocol.ts"));
+		assert!(!Is_Generated_Reference(
+			"vs/platform/agentHost/generated/codexProtocol.ts"
+		));
 
-		assert!(!Is_Generated_Reference("@codeeditorland/common/Generated/ProductIdentity.js"));
+		assert!(!Is_Generated_Reference(
+			"@codeeditorland/common/Generated/ProductIdentity.js"
+		));
 	}
 
 	#[test]
 	fn CleanTokenStripsFragmentsAndPunctuation() {
 		assert_eq!(
-			Clean_Token("Element/Common/TypeScript/Generated/ProductIdentity.ts#L1"),
+			Clean_Token(
+				"Element/Common/TypeScript/Generated/ProductIdentity.ts#L1"
+			),
 			"Element/Common/TypeScript/Generated/ProductIdentity.ts"
 		);
 
-		assert_eq!(Clean_Token("<Element/Common/Generated/Foo.rs>"), "Element/Common/Generated/Foo.rs");
+		assert_eq!(
+			Clean_Token("<Element/Common/Generated/Foo.rs>"),
+			"<Element/Common/Generated/Foo.rs>"
+		);
+
+		assert!(!Is_Generated_Reference("<Element/Common/Generated/Foo.rs>"));
 	}
 
 	#[test]
 	fn NormalizeResolvesParentSegments() {
 		assert_eq!(
-			Normalize("Element/Mountain/Configuration/../Configuration/Generated/Water"),
+			Normalize(
+				"Element/Mountain/Configuration/../Configuration/Generated/Water"
+			),
 			"Element/Mountain/Configuration/Generated/Water"
 		);
 	}
 
 	#[test]
 	fn LinkTargetsReadRelativeTargets() {
-		let Targets = Link_Targets("see [`SkyChannels.ts`](../../../Element/Sky/Source/Function/Generated/SkyChannels.ts)");
+		let Targets = Link_Targets(
+			"see [`SkyChannels.ts`](../../../Element/Sky/Source/Function/Generated/SkyChannels.ts)",
+		);
 
 		assert_eq!(Targets.len(), 1);
 

@@ -18,6 +18,9 @@ pub(crate) struct Struct<'a> {
 	/// The product identity (`nameShort`).
 	pub(super) Product:&'a str,
 
+	/// The typed build version metadata.
+	pub(super) BuildInfo:&'a Identity::BuildInfo::Struct,
+
 	/// The route banner the app log must carry.
 	pub(super) RouteBanner:String,
 

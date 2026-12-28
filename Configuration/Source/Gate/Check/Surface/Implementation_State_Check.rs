@@ -1,40 +1,45 @@
-//! # Gate::Check::Surface::Implementation_State_Check: The committed implementation-state ledger equals a fresh derivation.
+//! # Gate::Check::Surface::Implementation_State_Check: The stored implementation-state rows equal a fresh derivation.
 //!
 //! ## Contract
 //!
-//! - `Fn`: The committed `Element/Maintain/Model/ImplementationState.json`
-//!   equals a fresh `Derive::Implementation::Derive::Render` derivation with an
-//!   empty in-flight scope; a difference names `Maintain Implementation`.
+//! - `Fn`: The typed `Derived::ImplementationState` rows in
+//!   `Target/Knowledge.redb` equal a fresh
+//!   `Derive::Implementation::Derive::Rows` derivation with an empty in-flight
+//!   scope; a difference names `Maintain Implementation`.
 //!
 //! ## Limits
 //!
 //! - One leaf of `Gate::Check::Surface`; the parent module owns the shared
 //!   contract.
 
-/// The committed implementation-state ledger equals a fresh derivation.
+/// The stored implementation-state rows equal a fresh derivation.
 pub fn Fn() -> Result<(), String> {
 	let LandRoot =
 		crate::Runtime::Root::Fn::Fn().map_err(|Each| Each.to_string())?;
 
-	let Rendered =
-		crate::Derive::Implementation::Derive::Render::Fn(&LandRoot, &[])?;
+	let Ledger = crate::Derive::Implementation::Derive::Fn::Fn(&LandRoot, &[])?;
 
-	let At = LandRoot
-		.join(crate::Derive::Implementation::Path::Maintain::LedgerPath::Const);
+	let Fresh = crate::Derive::Implementation::Derive::Rows::Fn(&Ledger);
 
-	let Generator = Hosted::Provenance::Emit::Generator::New(
-		"Maintain Implementation",
-		"",
-		"Maintain.Implementation",
-		"Maintain Implementation",
-	);
+	let Store_Path =
+		LandRoot.join(Common::Profile::Layout::Build::StoreFile::Const);
 
-	Hosted::Derivation::Drift::Verify(
-		&Hosted::Derivation::Drift::Declaration::New(&LandRoot, &Generator)
-			.With_Label("implementation-state artifact")
-			.With_Outputs(vec![Hosted::Derivation::Artifact::New(
-				At, Rendered,
-			)]),
+	let Stored = Store::Derived::Read::Fn(
+		&Store_Path,
+		Store::Derived::Kind::Enum::ImplementationState,
 	)
-	.Into_Result()
+	.map_err(|Why| {
+		format!("Maintain Implementation: implementation-state rows: {Why}")
+	})?;
+
+	if Stored != Fresh {
+		return Err(format!(
+			"Maintain Implementation: implementation-state rows differ from \
+			 a fresh derivation (stored {}, fresh {})",
+			Stored.len(),
+			Fresh.len()
+		));
+	}
+
+	Ok(())
 }
