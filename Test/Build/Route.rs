@@ -27,10 +27,11 @@
 //! - `For_Overlay` maps `Bundled` to the Bundled preset row and keeps the
 //!   tier-only overlays with `Preset: None`; an unknown profile/overlay is
 //!   `None`.
-//! - `Shells()` and `Route_Of` read the reflected `routeShell.json` fact when
-//!   present: `Shells()` equals the ten fact `Variant`s and
-//!   `Route_Of("Browser") == "R1"`, `Route_Of("Mountain") == "R3"`,
-//!   `Route_Of("Node") == "R33"`; the test skips when the fact is absent.
+//! - `Shells()` and `Route_Of` read the reflected `Upstream::RouteShell` rows
+//!   in `Target/Knowledge.redb` when present: `Shells()` equals the ten fact
+//!   `Variant`s and `Route_Of("Browser") == "R1"`, `Route_Of("Mountain") ==
+//!   "R3"`, `Route_Of("Node") == "R33"`; the test skips when the store table is
+//!   absent.
 //! - `MUST` fail on any violation; no silent skip.
 //!
 //! ## Limits

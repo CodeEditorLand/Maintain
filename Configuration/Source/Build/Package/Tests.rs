@@ -1,6 +1,7 @@
-//! # Build::Package::Tests: unit fixtures for the packaging manifest emitter
+//! # Build::Package::Tests: unit fixtures for the package source, copy, stage and emitter
 
 use std::{
+	collections::HashMap,
 	path::{Path, PathBuf},
 	time::{SystemTime, UNIX_EPOCH},
 };
@@ -15,10 +16,12 @@ use super::{
 		Counts,
 		Executable_Facts,
 		Node_Facts,
-		Package_Facts,
 		Package_Manifest,
+		Package_Source,
 		Schema_ID,
 	},
+	Source,
+	Stage,
 	Verify,
 };
 
@@ -44,13 +47,7 @@ impl Temp {
 	}
 
 	fn Write(&self, Relative:&str, Bytes:&[u8]) {
-		let Full = self.Path.join(Relative);
-
-		if let Some(Parent) = Full.parent() {
-			std::fs::create_dir_all(Parent).expect("create fixture parent");
-		}
-
-		std::fs::write(&Full, Bytes).expect("write fixture");
+		Write_File(&self.Path, Relative, Bytes);
 	}
 }
 
@@ -58,10 +55,62 @@ impl Drop for Temp {
 	fn drop(&mut self) { let _ = std::fs::remove_dir_all(&self.Path); }
 }
 
+fn Write_File(Base:&Path, Relative:&str, Bytes:&[u8]) {
+	let Full = Base.join(Relative);
+
+	if let Some(Parent) = Full.parent() {
+		std::fs::create_dir_all(Parent).expect("create fixture parent");
+	}
+
+	std::fs::write(&Full, Bytes).expect("write fixture");
+}
+
 fn Root() -> PathBuf { Path::new(env!("CARGO_MANIFEST_DIR")).join("../..") }
 
-fn Facts(Temp:&Temp) -> Package_Facts {
-	Package_Facts {
+fn Empty_Configuration() -> crate::Configuration::Struct {
+	crate::Configuration::Struct {
+		Binary:None,
+
+		BuildCommands:None,
+
+		CLI:None,
+
+		EnvironmentPrefixes:None,
+
+		EnvironmentVariables:None,
+
+		Features:None,
+
+		Profiles:HashMap::new(),
+
+		Templates:None,
+
+		Version:String::from("1"),
+
+		Workbench:None,
+	}
+}
+
+fn Tauri_Node_Facts() -> Node_Facts {
+	Node_Facts {
+		Name:String::from("node.exe"),
+
+		Source:String::from(
+			"Element/SideCar/x86_64-pc-windows-msvc/NODE/24/node.exe",
+		),
+
+		Source_Version_Directory:String::from(
+			"Element/SideCar/x86_64-pc-windows-msvc/NODE/24",
+		),
+
+		Version:String::from("v24.24.0"),
+	}
+}
+
+fn Facts(Temp:&Temp) -> Package_Source {
+	Package_Source {
+		Land_Root:Temp.Path.display().to_string(),
+
 		Build_Kind:String::from("product"),
 
 		Source:String::from("Tauri"),
@@ -106,19 +155,9 @@ fn Facts(Temp:&Temp) -> Package_Facts {
 			Source:None,
 		}),
 
-		Node:Node_Facts {
-			Name:String::from("node.exe"),
+		Executable_Path:None,
 
-			Source:String::from(
-				"Element/SideCar/x86_64-pc-windows-msvc/NODE/24/node.exe",
-			),
-
-			Source_Version_Directory:String::from(
-				"Element/SideCar/x86_64-pc-windows-msvc/NODE/24",
-			),
-
-			Version:String::from("v24.24.0"),
-		},
+		Node:Tauri_Node_Facts(),
 
 		HTTP_Entrypoint:None,
 
@@ -130,7 +169,7 @@ fn Facts(Temp:&Temp) -> Package_Facts {
 	}
 }
 
-fn Fixture(Name:&str) -> (Temp, Package_Facts, Package_Manifest) {
+fn Fixture(Name:&str) -> (Temp, Package_Source, Package_Manifest) {
 	let Temp = Temp::New(Name);
 
 	Temp.Write("app/Mountain.exe", b"mountain-executable-fixture");
@@ -160,6 +199,260 @@ fn Fixture(Name:&str) -> (Temp, Package_Facts, Package_Manifest) {
 			.expect("build manifest");
 
 	(Temp, Input_Facts, Manifest)
+}
+
+/// A minimal Tauri package source rooted at `<Temp>/land` with one executable,
+/// one node binary and two resource sources.
+fn Tauri_Stage_Source(Temp:&Temp, Name:&str) -> (Package_Source, crate::Build::Resolution::Plan::Struct) {
+	let Land = Temp.Path.join("land");
+
+	let Binary = format!("Mountain{}", std::env::consts::EXE_SUFFIX);
+
+	Write_File(
+		&Land,
+		&format!("Target/debug/{Binary}"),
+		b"mountain-executable-fixture",
+	);
+
+	let Triple = crate::Build::Contract::Target::Detect::Fn()
+		.expect("target triple");
+
+	let Node = crate::Build::Contract::Target::Node::Executable::Fn(
+		&Land, &Triple, "24",
+	);
+
+	Write_File(
+		&Land,
+		&Node
+			.strip_prefix(&Land)
+			.expect("node under land")
+			.display()
+			.to_string(),
+		b"node-executable-fixture",
+	);
+
+	Write_File(
+		&Land,
+		"Element/Cocoon/Target/Bootstrap/Implementation/Cocoon/index.js",
+		b"module.exports = 'cocoon';\n",
+	);
+
+	Write_File(&Land, "Element/Sky/Target/Favicon/favicon.ico", b"icon");
+
+	let Node_Name = Node
+		.file_name()
+		.expect("node file name")
+		.to_string_lossy()
+		.into_owned();
+
+	let Package_Root = Temp
+		.Path
+		.join("built")
+		.join(Source::Host_Label())
+		.join("Bundled")
+		.join("Bundled")
+		.join("debug-bundled");
+
+	let Plan =
+		crate::Build::Resolution::Plan::Fn(&Root(), "debug-bundled", &[])
+			.expect("debug-bundled plan");
+
+	let Source = Package_Source {
+		Land_Root:Land.display().to_string(),
+
+		Build_Kind:String::from("product"),
+
+		Source:String::from("Tauri"),
+
+		Variant:String::from("Bundled"),
+
+		Flavor:String::from("Bundled"),
+
+		Profile:String::from("debug-bundled"),
+
+		Target:String::from("debug"),
+
+		Commit:String::from("0123456789abcdef0123456789abcdef01234567"),
+
+		Command:String::from(
+			"Maintain Build --Profile debug-bundled -- --no-bundle",
+		),
+
+		Host:Source::Host_Label(),
+
+		Package_Root:Package_Root.display().to_string(),
+
+		App_Root:Package_Root.join("app").display().to_string(),
+
+		Target_Dir:Land.join("Target/debug").display().to_string(),
+
+		Map_Kind:String::from("tauriResources"),
+
+		Map:json!({
+			"../Cocoon/Target/Bootstrap/Implementation/Cocoon":"Cocoon/Target/Bootstrap/Implementation/Cocoon",
+			"../Sky/Target/Favicon":"Favicon"
+		}),
+
+		Destinations:vec![
+			String::from("Cocoon/Target/Bootstrap/Implementation/Cocoon"),
+			String::from("Favicon"),
+		],
+
+		Executable:Some(Executable_Facts {
+			Name:Binary.clone(),
+
+			Override:false,
+
+			Source:None,
+		}),
+
+		Executable_Path:Some(
+			Land.join("Target/debug").join(&Binary).display().to_string(),
+		),
+
+		Node:Node_Facts {
+			Name:Node_Name,
+
+			Source:Node.display().to_string(),
+
+			Source_Version_Directory:Node
+				.parent()
+				.map(|Each| Each.display().to_string())
+				.unwrap_or_default(),
+
+			Version:String::from("v24.24.0"),
+		},
+
+		HTTP_Entrypoint:None,
+
+		HTTP_Entrypoint_Present:false,
+
+		Test:None,
+
+		Notes:vec![String::from(Name)],
+	};
+
+	(Source, Plan)
+}
+
+/// A minimal Rest package source rooted at `<Temp>/land` with the Rest tree and
+/// one node binary.
+fn Rest_Stage_Source(Temp:&Temp, Name:&str) -> (Package_Source, crate::Build::Resolution::Plan::Struct) {
+	let Land = Temp.Path.join("land");
+
+	let Tree = Land.join("Element/Rest/Target/Microsoft/VSCode");
+
+	Write_File(&Tree, "serve.js", b"serve();\n");
+
+	Write_File(&Tree, "out/main.js", b"main();\n");
+
+	Write_File(
+		&Tree,
+		"extensions/git/package.json",
+		b"{\"name\":\"git\"}\n",
+	);
+
+	Write_File(&Tree, "product.json", b"{\"nameShort\":\"Land\"}\n");
+
+	let Triple = crate::Build::Contract::Target::Detect::Fn()
+		.expect("target triple");
+
+	let Node = crate::Build::Contract::Target::Node::Executable::Fn(
+		&Land, &Triple, "24",
+	);
+
+	Write_File(
+		&Land,
+		&Node
+			.strip_prefix(&Land)
+			.expect("node under land")
+			.display()
+			.to_string(),
+		b"node-executable-fixture",
+	);
+
+	let Node_Name = Node
+		.file_name()
+		.expect("node file name")
+		.to_string_lossy()
+		.into_owned();
+
+	let Plan =
+		crate::Build::Resolution::Plan::Fn(&Root(), "debug-server-node", &[])
+			.expect("debug-server-node plan");
+
+	let Segments:Vec<&str> = Plan.Staging.split('/').collect();
+
+	let Package_Root = Temp
+		.Path
+		.join("built")
+		.join(Source::Host_Label())
+		.join(&Plan.Staging);
+
+	let Source = Package_Source {
+		Land_Root:Land.display().to_string(),
+
+		Build_Kind:String::from("product"),
+
+		Source:String::from("Rest"),
+
+		Variant:Segments[0].to_string(),
+
+		Flavor:Segments[1].to_string(),
+
+		Profile:Plan.Profile.clone(),
+
+		Target:match Plan.Cargo_Profile.as_str() {
+			"dev" => String::from("debug"),
+
+			_ => String::from("release"),
+		},
+
+		Commit:String::from("0123456789abcdef0123456789abcdef01234567"),
+
+		Command:Plan.Commands.first().cloned().unwrap_or_default(),
+
+		Host:Source::Host_Label(),
+
+		Package_Root:Package_Root.display().to_string(),
+
+		App_Root:Package_Root.join("app").display().to_string(),
+
+		Target_Dir:Tree.display().to_string(),
+
+		Map_Kind:String::from("restTree"),
+
+		Map:json!({}),
+
+		Destinations:Vec::new(),
+
+		Executable:None,
+
+		Executable_Path:None,
+
+		Node:Node_Facts {
+			Name:Node_Name,
+
+			Source:Node.display().to_string(),
+
+			Source_Version_Directory:Node
+				.parent()
+				.map(|Each| Each.display().to_string())
+				.unwrap_or_default(),
+
+			Version:String::from("v24.24.0"),
+		},
+
+		HTTP_Entrypoint:Some(String::from("serve.js")),
+
+		HTTP_Entrypoint_Present:false,
+
+		Test:None,
+
+		Notes:vec![String::from(Name)],
+	};
+
+	(Source, Plan)
 }
 
 #[test]
@@ -500,4 +793,380 @@ fn Parses_Checksum_Lines_And_Rejects_Traversal() {
 	assert_eq!(Parsed.Rows.len(), 2);
 
 	assert!(!Parsed.Sorted);
+}
+
+#[test]
+fn Source_Derives_Plan_Labels_And_Node_Facts() {
+	let Temp = Temp::New("source");
+
+	let Land = Temp.Path.join("land");
+
+	std::fs::create_dir_all(&Land).expect("land root");
+
+	let Real_Root = Root();
+
+	let Context = crate::Build::Resolution::Plan::Resolve(
+		&Real_Root,
+		"debug-bundled",
+		&[],
+		&[],
+		&Empty_Configuration(),
+	)
+	.expect("resolve debug-bundled");
+
+	let Triple = crate::Build::Contract::Target::Detect::Fn()
+		.expect("target triple");
+
+	let Node = crate::Build::Contract::Target::Node::Executable::Fn(
+		&Land, &Triple, "24",
+	);
+
+	if let Some(Parent) = Node.parent() {
+		std::fs::create_dir_all(Parent).expect("node directory");
+	}
+
+	std::fs::write(&Node, b"node-fixture").expect("node executable");
+
+	Write_File(
+		&Land,
+		"Element/SideCar/Cache.json",
+		format!("{{\"Entries\":{{\"{Triple}/NODE/24\":\"v24.24.0\"}}}}")
+			.as_bytes(),
+	);
+
+	let Request = Stage::Request {
+		Requested:true,
+
+		Package_Root:None,
+
+		Built_Root:None,
+
+		Exe_Path:None,
+	};
+
+	let Derived = Source::Derive(
+		&Land,
+		&Context.Plan,
+		&Context.Environment,
+		&Request,
+	)
+	.expect("derive package source");
+
+	let Segments:Vec<&str> = Context.Plan.Staging.split('/').collect();
+
+	let Host = Source::Host_Label();
+
+	let Package_Root = Land.join("built").join(&Host).join(&Context.Plan.Staging);
+
+	assert_eq!(Derived.Variant, Segments[0]);
+
+	assert_eq!(Derived.Flavor, Segments[1]);
+
+	assert_eq!(Derived.Profile, "debug-bundled");
+
+	assert_eq!(Derived.Source, "Tauri");
+
+	assert_eq!(Derived.Target, "debug");
+
+	assert_eq!(Derived.Host, Host);
+
+	assert_eq!(
+		Derived.Package_Root,
+		Package_Root.display().to_string()
+	);
+
+	assert_eq!(
+		Derived.App_Root,
+		Package_Root.join("app").display().to_string()
+	);
+
+	assert_eq!(
+		Derived.Node.Name,
+		Node.file_name()
+			.expect("node name")
+			.to_string_lossy()
+			.to_string()
+	);
+
+	assert_eq!(Derived.Node.Version, "v24.24.0");
+
+	assert_eq!(Derived.Node.Source, Node.display().to_string());
+
+	assert_eq!(Derived.Map_Kind, "tauriResources");
+
+	assert!(Derived.Map.is_object());
+
+	assert!(!Derived.Destinations.is_empty());
+
+	let mut Sorted = Derived.Destinations.clone();
+
+	Sorted.sort();
+
+	Sorted.dedup();
+
+	assert_eq!(Derived.Destinations, Sorted);
+
+	assert_eq!(
+		Derived
+			.Executable
+			.as_ref()
+			.expect("executable record")
+			.Name,
+		format!("Mountain{}", std::env::consts::EXE_SUFFIX)
+	);
+
+	assert!(Derived.Executable_Path.is_some());
+}
+
+#[test]
+fn Stages_Tauri_Fixture_And_Cleans_Stale_App() {
+	let Temp = Temp::New("stage-tauri");
+
+	let (Source, Plan) = Tauri_Stage_Source(&Temp, "tauri");
+
+	let Package_Root = PathBuf::from(&Source.Package_Root);
+
+	let Staged = Stage::Stage_Source(&Source, &Plan).expect("stage Tauri");
+
+	assert!(Staged.Verification.Verified, "{:?}", Staged.Verification.Errors);
+
+	assert_eq!(Staged.Manifest.Source, "Tauri");
+
+	assert_eq!(Staged.Manifest.Variant, "Bundled");
+
+	assert_eq!(Staged.Manifest.Flavor, "Bundled");
+
+	assert_eq!(Staged.Manifest.Map_Kind, "tauriResources");
+
+	assert!(Staged.Manifest.Executable.is_some());
+
+	assert!(Staged.Manifest.Executable_SHA256.is_some());
+
+	assert_eq!(Staged.Verification.Sums.Entries as usize, Staged.Sums_Entries);
+
+	assert!(Package_Root.join("BUILD.json").is_file());
+
+	assert!(Package_Root.join("SHA256SUMS.txt").is_file());
+
+	let Binary = format!("Mountain{}", std::env::consts::EXE_SUFFIX);
+
+	assert!(Package_Root.join("app").join(&Binary).is_file());
+
+	assert!(Package_Root.join("app").join(&Source.Node.Name).is_file());
+
+	assert!(
+		Package_Root
+			.join("app/Cocoon/Target/Bootstrap/Implementation/Cocoon/index.js")
+			.is_file()
+	);
+
+	assert!(Package_Root.join("app/Favicon/favicon.ico").is_file());
+
+	// A stale app file and a file outside app/ survive the first stage.
+	Write_File(&Package_Root, "app/stale.txt", b"stale");
+
+	Write_File(&Package_Root, "keep.txt", b"keep");
+
+	let Again = Stage::Stage_Source(&Source, &Plan).expect("restage Tauri");
+
+	assert!(Again.Verification.Verified, "{:?}", Again.Verification.Errors);
+
+	assert!(!Package_Root.join("app/stale.txt").exists());
+
+	assert!(Package_Root.join("keep.txt").is_file());
+}
+
+#[test]
+fn Stages_Rest_Fixture_With_Serve_Entrypoint() {
+	let Temp = Temp::New("stage-rest");
+
+	let (Source, Plan) = Rest_Stage_Source(&Temp, "rest");
+
+	let Package_Root = PathBuf::from(&Source.Package_Root);
+
+	let Staged = Stage::Stage_Source(&Source, &Plan).expect("stage Rest");
+
+	assert!(Staged.Verification.Verified, "{:?}", Staged.Verification.Errors);
+
+	assert_eq!(Staged.Manifest.Source, "Rest");
+
+	assert_eq!(Staged.Manifest.Map_Kind, "restTree");
+
+	assert_eq!(Staged.Manifest.Executable, None);
+
+	assert_eq!(
+		Staged.Manifest.HTTP_Entrypoint.as_deref(),
+		Some("serve.js")
+	);
+
+	assert!(Staged.Manifest.HTTP_Entrypoint_Present);
+
+	assert!(Package_Root.join("app/serve.js").is_file());
+
+	assert!(Package_Root.join("app/out/main.js").is_file());
+
+	assert!(Package_Root.join("app/extensions/git/package.json").is_file());
+
+	assert!(Package_Root.join("app/product.json").is_file());
+
+	assert!(Package_Root.join("app").join(&Source.Node.Name).is_file());
+}
+
+#[test]
+fn Refuses_Missing_Executable_Node_Resource_And_Unsafe_Destination() {
+	let Temp = Temp::New("stage-refuse");
+
+	let (Source, Plan) = Tauri_Stage_Source(&Temp, "refuse");
+
+	let mut Missing_Exe = Source.clone();
+
+	Missing_Exe.Executable_Path = Some(
+		Temp.Path.join("land/Target/debug/absent.exe").display().to_string(),
+	);
+
+	let Cause = Stage::Stage_Source(&Missing_Exe, &Plan).unwrap_err();
+
+	assert!(Cause.contains("executable is missing"), "{Cause}");
+
+	let mut Missing_Node = Source.clone();
+
+	Missing_Node.Node.Source = Temp
+		.Path
+		.join("land/Element/SideCar/absent/node.exe")
+		.display()
+		.to_string();
+
+	let Cause = Stage::Stage_Source(&Missing_Node, &Plan).unwrap_err();
+
+	assert!(Cause.contains("node executable is missing"), "{Cause}");
+
+	let mut Missing_Resource = Source.clone();
+
+	Missing_Resource.Map = json!({
+		"../Cocoon/Target/Bootstrap/Implementation/Cocoon":"Cocoon/Target/Bootstrap/Implementation/Cocoon",
+		"../Missing/Resource":"Missing"
+	});
+
+	let Cause = Stage::Stage_Source(&Missing_Resource, &Plan).unwrap_err();
+
+	assert!(Cause.contains("package resource source"), "{Cause}");
+
+	let mut Escaping_Destination = Source.clone();
+
+	Escaping_Destination.Map = json!({
+		"../Cocoon/Target/Bootstrap/Implementation/Cocoon":"../escape.txt"
+	});
+
+	let Cause = Stage::Stage_Source(&Escaping_Destination, &Plan).unwrap_err();
+
+	assert!(Cause.contains("not a safe relative path"), "{Cause}");
+
+	assert!(
+		!PathBuf::from(&Source.Package_Root)
+			.parent()
+			.expect("package parent")
+			.join("escape.txt")
+			.exists()
+	);
+
+	let mut Absolute_Destination = Source.clone();
+
+	Absolute_Destination.Map = json!({
+		"../Cocoon/Target/Bootstrap/Implementation/Cocoon":"C:/escape.txt"
+	});
+
+	let Cause = Stage::Stage_Source(&Absolute_Destination, &Plan).unwrap_err();
+
+	assert!(Cause.contains("not a safe relative path"), "{Cause}");
+
+	let mut Wrong_App_Root = Source.clone();
+
+	Wrong_App_Root.App_Root = Temp.Path.join("elsewhere").display().to_string();
+
+	let Cause = Stage::Stage_Source(&Wrong_App_Root, &Plan).unwrap_err();
+
+	assert!(Cause.contains("is not <packageRoot>/app"), "{Cause}");
+}
+
+#[test]
+fn Dereferences_Symlinks_And_Refuses_Cycles() {
+	let Temp = Temp::New("stage-symlink");
+
+	let (Source, Plan) = Tauri_Stage_Source(&Temp, "symlink");
+
+	let Land = Temp.Path.join("land");
+
+	let Resource = Land.join(
+		"Element/Cocoon/Target/Bootstrap/Implementation/Cocoon",
+	);
+
+	let Real = Resource.join("real.txt");
+
+	std::fs::write(&Real, b"real-content").expect("real file");
+
+	let Link = Resource.join("link.txt");
+
+	if !Create_Symlink_File(&Real, &Link) {
+		return;
+	}
+
+	let Staged = Stage::Stage_Source(&Source, &Plan).expect("stage symlink");
+
+	assert!(Staged.Verification.Verified, "{:?}", Staged.Verification.Errors);
+
+	let Copied = PathBuf::from(&Source.Package_Root)
+		.join("app/Cocoon/Target/Bootstrap/Implementation/Cocoon/link.txt");
+
+	assert_eq!(
+		std::fs::read(&Copied).expect("copied symlink target"),
+		b"real-content"
+	);
+
+	let Loop = Resource.join("loop");
+
+	if !Create_Symlink_Dir(&Resource, &Loop) {
+		return;
+	}
+
+	let Cause = Stage::Stage_Source(&Source, &Plan).unwrap_err();
+
+	assert!(Cause.contains("cycle"), "{Cause}");
+}
+
+fn Create_Symlink_File(From:&Path, To:&Path) -> bool {
+	#[cfg(unix)]
+	{
+		std::os::unix::fs::symlink(From, To).is_ok()
+	}
+
+	#[cfg(windows)]
+	{
+		std::os::windows::fs::symlink_file(From, To).is_ok()
+	}
+
+	#[cfg(not(any(unix, windows)))]
+	{
+		let _ = (From, To);
+
+		false
+	}
+}
+
+fn Create_Symlink_Dir(From:&Path, To:&Path) -> bool {
+	#[cfg(unix)]
+	{
+		std::os::unix::fs::symlink(From, To).is_ok()
+	}
+
+	#[cfg(windows)]
+	{
+		std::os::windows::fs::symlink_dir(From, To).is_ok()
+	}
+
+	#[cfg(not(any(unix, windows)))]
+	{
+		let _ = (From, To);
+
+		false
+	}
 }

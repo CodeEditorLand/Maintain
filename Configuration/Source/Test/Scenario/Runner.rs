@@ -3,7 +3,7 @@
 //! ## Contract
 //!
 //! - `Context`: the run inputs shared by every step: the Land root, the notes
-//!   root (the sibling `.notes` directory), the dry-run flag and the
+//!   root (`Target/scenario` unless overridden), the dry-run flag and the
 //!   `--Scenario-Argument` overrides.
 //! - `Run(Land_Root, Scenario, DryRun, Overrides) -> Result<Run_Result,
 //!   String>`: resolves `Scenario` as a built-in identifier or a TOML file
@@ -45,7 +45,8 @@ pub struct Context {
 	/// The Land repository root.
 	pub Land_Root:PathBuf,
 
-	/// The sibling `.notes` root holding external tooling outputs.
+	/// The in-repo notes root holding scenario tooling outputs
+	/// (`Target/scenario` unless overridden).
 	pub Notes_Root:PathBuf,
 
 	/// Whether mutating and launching actions are suppressed.
@@ -67,12 +68,7 @@ impl Context {
 		let Notes_Root = Overrides
 			.get("notes_root")
 			.map(PathBuf::from)
-			.unwrap_or_else(|| {
-				Land_Root
-					.parent()
-					.map(|Parent| Parent.join(".notes"))
-					.unwrap_or_else(|| Land_Root.join(".notes"))
-			});
+			.unwrap_or_else(|| Land_Root.join("Target").join("scenario"));
 
 		Self {
 			Land_Root:Land_Root.to_path_buf(),
@@ -91,9 +87,9 @@ impl Context {
 			.get("package_directory")
 			.map(PathBuf::from)
 			.unwrap_or_else(|| {
-				self.Notes_Root
+				self.Land_Root
 					.join("built")
-					.join("win-x64")
+					.join(crate::Build::Package::Source::Host_Label())
 					.join("Bundled")
 					.join("Bundled")
 					.join("debug-bundled")
@@ -122,7 +118,6 @@ impl Context {
 		self.Overrides.get("runs_directory").map(PathBuf::from).unwrap_or_else(
 			|| {
 				self.Notes_Root
-					.join("build-matrix")
 					.join("production-parity")
 					.join("runs")
 			},
@@ -498,7 +493,7 @@ fn Is_Ready(Value:&Value) -> bool {
 	}
 }
 
-/// The run-scoped log directory under `.notes/build-matrix/scenario-runs/`,
+/// The run-scoped log directory under `<notes-root>/build-matrix/scenario-runs/`,
 /// created on first use.
 fn Log_Directory(
 	State:&mut State,

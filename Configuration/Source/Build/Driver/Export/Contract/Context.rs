@@ -32,6 +32,9 @@ pub struct Struct {
 
 	/// Arguments passed through to the build command.
 	pub BuildArgs:Vec<String>,
+
+	/// The package request carried from the build CLI to the `package` hook.
+	pub Package:crate::Build::Package::Stage::Request,
 }
 
 use std::{collections::HashMap, path::PathBuf};

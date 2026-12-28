@@ -4,7 +4,10 @@
 /// `web-browser` profile, the host's Mountain bundle (`.app` on macOS, the
 /// installer directory on Windows and Linux) otherwise - and refuse an absent
 /// artefact by path, a non-directory or empty artefact, and a configured
-/// distribution artefact that cannot be verified on this host.
+/// distribution artefact that cannot be verified on this host. When the build
+/// requested `--Package`, the hook then resolves the canonical plan and runs
+/// `Build::Package::Stage::Stage_Package` (derive -> copy -> manifest -> atomic
+/// write -> verify) and reports the verified package manifest digest.
 ///
 /// A Tauri profile built with `--no-bundle` produces no installer directory:
 /// its portable artefact is the host `Mountain` executable (with the copied
@@ -12,6 +15,44 @@
 /// the executable, still refuses configured distribution settings, and never
 /// applies to a build that did not ask Tauri to skip bundling.
 pub(crate) fn Fn(Context:&Context) -> Result<Outcome, String> {
+	let Baseline = Digest_Bundle(Context)?;
+
+	if !Context.Package.Requested {
+		return Ok(Baseline);
+	}
+
+	let Plan = crate::Build::Resolution::Plan::With_Config(
+		&Context.Root,
+		&Context.Profile,
+		&[],
+		&Context.Config,
+	)
+	.map_err(|Why| {
+		format!("package plan for {}: {Why}", Context.Profile)
+	})?;
+
+	let Staged = crate::Build::Package::Stage::Stage_Package(
+		&Context.Root,
+		&Plan,
+		&Context.Environment,
+		&Context.Package,
+	)
+	.map_err(|Why| format!("package stage for {}: {Why}", Context.Profile))?;
+
+	Ok(Outcome {
+		Command:String::from("Build::Package::Stage"),
+
+		Digest:Staged.Manifest_SHA256,
+
+		Gate:String::from("portable package verified"),
+
+		Receipt:Baseline.Receipt,
+	})
+}
+
+/// Digest the produced bundle or portable executable without materializing a
+/// package.
+fn Digest_Bundle(Context:&Context) -> Result<Outcome, String> {
 	if Context.Profile != "web-browser" && No_Bundle(Context) {
 		return Portable(Context);
 	}

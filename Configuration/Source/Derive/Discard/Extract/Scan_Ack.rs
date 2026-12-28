@@ -1,16 +1,16 @@
-//! # Derive::Discard::Extract::Scan_Ack: Walk the argument group of one `Ack` call for a `Reason::New` literal.
+//! # Derive::Discard::Extract::Scan_Ack: Walk the argument group of one `Ack` call for a reason literal.
 //!
 //! ## Contract
 //!
-//! - `Fn`: Walk the argument group of one `Ack` call for a `Reason::New`
-//!   literal.
+//! - `Fn`: Walk the argument group of one `Ack` call for a
+//!   `Reason::Struct::New` or `Reason::New` literal.
 //!
 //! ## Limits
 //!
 //! - One leaf of `Derive::Discard::Extract`; the parent module owns the shared
 //!   contract.
 
-/// Walk the argument group of one `Ack` call for a `Reason::New` literal.
+/// Walk the argument group of one `Ack` call for a reason literal.
 pub(crate) fn Fn(
 	Tokens:proc_macro2::TokenStream,
 

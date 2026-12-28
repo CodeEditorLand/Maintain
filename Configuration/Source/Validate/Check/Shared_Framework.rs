@@ -217,7 +217,10 @@ fn Is_Cfg_Test(Attr:&syn::Attribute) -> bool {
 }
 
 /// 1-based inclusive line ranges of items carrying `#[cfg(test)]` in `Text`.
-fn Test_Item_Ranges(Text:&str) -> Vec<(usize, usize)> {
+///
+/// Shared with `Port_Channel_Literals` so every production ratchet excludes
+/// inline test items the same way.
+pub(crate) fn Test_Item_Ranges(Text:&str) -> Vec<(usize, usize)> {
 	let Ok(File) = syn::parse_file(Text) else {
 		return Vec::new();
 	};

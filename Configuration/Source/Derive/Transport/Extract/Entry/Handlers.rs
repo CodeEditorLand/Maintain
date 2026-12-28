@@ -1,27 +1,38 @@
-//! # Derive::Transport::Extract::Entry::Handlers: Read the HandlerRegistry rows.
+//! # Derive::Transport::Extract::Entry::Handlers: Read the typed HandlerRegistry table rows.
 //!
 //! ## Contract
 //!
-//! - `Fn`: read the HandlerRegistry rows.
+//! - `Fn`: read the `HANDLERS` rows of the typed `HandlerRegistry.rs` table.
 //!
 //! ## Limits
 //!
 //! - One leaf of `Derive::Transport::Extract::Entry`; the parent module owns
 //!   the shared contract.
 
-/// Read the HandlerRegistry rows.
+/// Read the typed HandlerRegistry table rows.
 ///
 /// # Errors
 ///
-/// Returns `Enum::Manifest` when the registry is unreadable or malformed.
+/// Returns `Enum::Manifest` when the table is unreadable, does not parse or
+/// has no `HANDLERS` const.
 pub fn Fn(LandRoot:&Path) -> Type<Vec<Handler>> {
 	let Text = Read(LandRoot, HandlerRegistryPath)?;
 
-	let Document:Registry = serde_json::from_str(&Text).map_err(|Why| {
-		Enum::Manifest(format!("transport: {HandlerRegistryPath}: {Why}"))
-	})?;
+	let Rows = Table(&Text, HandlerRegistryPath, "HANDLERS")
+		.map_err(Enum::Manifest)?;
 
-	Ok(Document.Handlers)
+	Ok(Rows
+		.iter()
+		.map(|Row| Handler {
+			FunctionName:Cell(Row, "FunctionName"),
+
+			WireName:Cell(Row, "WireName"),
+
+			File:Cell(Row, "File"),
+
+			Module:Cell(Row, "Module"),
+		})
+		.collect())
 }
 
 use std::path::Path;
@@ -29,8 +40,12 @@ use std::path::Path;
 use crate::{
 	Derive::Transport::Extract::{
 		Path::HandlerRegistry::Const as HandlerRegistryPath,
-		Record::{Handler::Struct as Handler, Registry::Struct as Registry},
-		Source::Read::Fn as Read,
+		Record::Handler::Struct as Handler,
+		Source::{
+			Cell::Fn as Cell,
+			Read::Fn as Read,
+			Table::Fn as Table,
+		},
 	},
 	Runtime::Error::{Enum, Result::Type},
 };

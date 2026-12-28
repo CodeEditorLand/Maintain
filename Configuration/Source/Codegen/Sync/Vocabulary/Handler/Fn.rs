@@ -6,7 +6,7 @@
 //!   tree, read every handler export (`pub async fn handle_*`, and the ARRT
 //!   `pub [async] fn Fn` / `Route` exports outside the helper skip table)
 //!   through `Derive::Handler::Extract::Read::Join::Fn`, sort the rows by wire
-//!   name and render the tab-indented JSON registry.
+//!   name and render the typed Rust `HandlerRegistry.rs` table.
 //! - `MUST` derive the rows from `Derive::Handler::Extract::Read::Join::Fn`,
 //!   never from a regex over the file text (mechanism: the one extract call).
 //! - `MUST` fail on an ARRT module whose wire has no unique vocabulary/channel
@@ -31,8 +31,7 @@
 ///
 /// # Errors
 ///
-/// Returns `Enum::Manifest` when a handler file cannot be read or parsed, or
-/// when the document cannot be serialised.
+/// Returns `Enum::Manifest` when a handler file cannot be read or parsed.
 pub fn Fn(LandRoot:&Path) -> Type<super::super::super::Artefact::Struct> {
 	let Directory = LandRoot.join(super::Constants::Source::Const);
 

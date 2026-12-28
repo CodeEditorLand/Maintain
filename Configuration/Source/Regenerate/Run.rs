@@ -9,7 +9,7 @@
 //!   the returned refusal names that stage's error.
 //! - `MUST` use the existing owners: `Facts::Rest::Run`,
 //!   `Codegen::Engine::All::Fn::Fn`, `Derivation::Catalog`,
-//!   `Provenance::Run::Fn`, `Gate::Fn`, `Regenerate::Exchange::Run`,
+//!   `Provenance::Run::Fn`, `Gate::Fn`,
 //!   `Derive::Implementation::Derive::Write::Fn` and `Manual::Run::Fn`.
 //! - `MUST NOT` reimplement a generator, gate or ledger.
 
@@ -142,11 +142,6 @@ pub fn Fn(DryRun:bool) -> Type<()> {
 				}
 
 				println!("gate: all outcomes passed");
-			},
-
-			super::Stage::Enum::ExchangeGeneration => {
-				super::Exchange::Run(&Root)
-					.map_err(crate::Runtime::Error::Enum::Refused)?;
 			},
 
 			super::Stage::Enum::MaintainImplementation => {

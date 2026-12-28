@@ -2375,3 +2375,756 @@ fn silent_failure_ratchet_flags_regressions_and_requires_an_explicit_justified_b
 
 	let _ = std::fs::remove_dir_all(&Fixture);
 }
+
+// ---------------------------------------------------------------------------
+// Execution spawn validator (bugclass.execution-spawn)
+// ---------------------------------------------------------------------------
+
+#[test]
+fn execution_spawn_flags_new_raw_construction_and_ratchets_legacy_files() {
+	use Check::Execution_Spawn::Run;
+
+	let Fixture = Scratch("execution-spawn");
+
+	Write_Fixture(
+		&Fixture,
+		"Element/Sample/Source/NewSite.rs",
+		"pub fn Start() {\n\tstd::thread::spawn(|| {});\n\tlet Runtime = tokio::runtime::Runtime::new();\n}\n",
+	);
+
+	Write_Fixture(
+		&Fixture,
+		"Element/Sample/Source/RuntimeDrive.rs",
+		"pub fn Drive(Handle: tokio::runtime::Handle) {\n\tHandle.spawn(async {});\n\tPlain.spawn(async {});\n}\n",
+	);
+
+	Write_Fixture(
+		&Fixture,
+		"Element/Air/Configuration/Source/Authentication/AuthenticationService/Save/StartBackgroundTasks.rs",
+		"pub fn Legacy() {\n\tstd::thread::spawn(|| {});\n\tstd::thread::spawn(|| {});\n}\n",
+	);
+
+	let Options = Options::Struct {
+		Root:Some(Fixture.clone()),
+		..Options::Struct::default()
+	};
+
+	let Outcome = Run(&Options);
+
+	let Errors:Vec<String> = Outcome
+		.Results
+		.iter()
+		.filter(|Each| Each.Level == Report::Level::Error)
+		.map(|Each| format!("{} :: {}", Each.Check, Each.Detail))
+		.collect();
+
+	assert_eq!(Errors.len(), 4, "{Errors:?}");
+
+	assert!(
+		Errors.iter().any(|Each| {
+			Each.contains("Element/Sample/Source/NewSite.rs:2")
+				&& Each.contains("std::thread::spawn")
+		}),
+		"{Errors:?}"
+	);
+
+	assert!(
+		Errors.iter().any(|Each| {
+			Each.contains("Element/Sample/Source/NewSite.rs:3")
+				&& Each.contains("tokio::runtime::Runtime::new")
+		}),
+		"{Errors:?}"
+	);
+
+	assert!(
+		Errors.iter().any(|Each| {
+			Each.contains("Element/Sample/Source/RuntimeDrive.rs:2")
+				&& Each.contains("runtime method `.spawn`")
+		}),
+		"{Errors:?}"
+	);
+
+	assert!(
+		Errors.iter().all(|Each| !Each.contains("RuntimeDrive.rs:3")),
+		"a plain receiver is not a runtime: {Errors:?}"
+	);
+
+	assert!(
+		Errors.iter().any(|Each| {
+			Each.contains("StartBackgroundTasks.rs:3")
+				&& Each.contains("beyond the legacy allowance of 1")
+		}),
+		"{Errors:?}"
+	);
+
+	assert!(
+		Outcome
+			.Results
+			.iter()
+			.all(|Each| Each.Check != "no-raw-execution-construction"),
+		"a failing scan must not report the clean pass row: {:?}",
+		Outcome.Results
+	);
+
+	assert!(
+		Outcome.Results.iter().any(|Each| {
+			Each.Check == "legacy-execution-construction"
+				&& Each.Level == Report::Level::Info
+		}),
+		"{:?}",
+		Outcome.Results
+	);
+
+	let _ = std::fs::remove_dir_all(&Fixture);
+}
+
+#[test]
+fn execution_spawn_skips_cfg_test_owner_home_and_test_directories() {
+	use Check::Execution_Spawn::Run;
+
+	let Fixture = Scratch("execution-spawn-skip");
+
+	Write_Fixture(
+		&Fixture,
+		"Element/Sample/Source/WithTests.rs",
+		"pub fn Live() {}\n\n#[cfg(test)]\nmod Tests {\n\t#[test]\n\tfn Spawns() {\n\t\tstd::thread::spawn(|| {});\n\t}\n}\n\n#[cfg(all(test, feature = \"sample\"))]\nfn Helper() {\n\ttokio::spawn(async {});\n}\n",
+	);
+
+	Write_Fixture(
+		&Fixture,
+		"Substrate/Hosted/Source/Execution/Sample.rs",
+		"pub fn Spawn() {\n\tstd::thread::spawn(|| {});\n}\n",
+	);
+
+	Write_Fixture(
+		&Fixture,
+		"Element/Sample/Test/Helper.rs",
+		"pub fn Spawn() {\n\tstd::thread::spawn(|| {});\n}\n",
+	);
+
+	Write_Fixture(
+		&Fixture,
+		"Element/Sample/Source/Tests.rs",
+		"pub fn Spawn() {\n\tstd::thread::spawn(|| {});\n}\n",
+	);
+
+	Write_Fixture(
+		&Fixture,
+		"Element/Sample/Source/Broken.rs",
+		"pub fn Broken( {\n",
+	);
+
+	let Options = Options::Struct {
+		Root:Some(Fixture.clone()),
+		..Options::Struct::default()
+	};
+
+	let Outcome = Run(&Options);
+
+	assert_eq!(Outcome.Counts().Error, 0, "{:?}", Outcome.Results);
+
+	assert_eq!(Outcome.Counts().Warning, 1, "{:?}", Outcome.Results);
+
+	assert!(
+		Outcome.Results.iter().any(|Each| {
+			Each.Check == "execution-spawn-parse"
+				&& Each.Level == Report::Level::Warning
+				&& Each.Detail.contains("Element/Sample/Source/Broken.rs")
+		}),
+		"{:?}",
+		Outcome.Results
+	);
+
+	assert!(
+		Outcome.Results.iter().any(|Each| {
+			Each.Check == "no-raw-execution-construction"
+				&& Each.Level == Report::Level::Pass
+		}),
+		"{:?}",
+		Outcome.Results
+	);
+
+	let _ = std::fs::remove_dir_all(&Fixture);
+}
+
+// ---------------------------------------------------------------------------
+// Reload lifecycle validator (bugclass.reload-lifecycle)
+// ---------------------------------------------------------------------------
+
+fn Write_Lifecycle_Fixture(Root:&std::path::Path) {
+	let Source = "Element/Mountain/Configuration/Source";
+
+	Write_Fixture(
+		Root,
+		&format!("{Source}/RunTime/Lifecycle.rs"),
+		"pub mod Window_Reload;\npub mod Extension_Host_Restart;\npub mod Update_Restart;\npub mod Workspace_Reload;\n",
+	);
+
+	Write_Fixture(
+		Root,
+		&format!("{Source}/RunTime/Lifecycle/Phase.rs"),
+		"pub const Labels:&[&str] = &[\n\t\"quiesce\",\n\t\"save-persistence\",\n\t\"stop-process-supervisor\",\n\t\"release-session-scope\",\n\t\"start\",\n\t\"readiness\",\n\t\"restore\",\n];\n",
+	);
+
+	Write_Fixture(
+		Root,
+		&format!("{Source}/RunTime/Lifecycle/Flow.rs"),
+		"pub const Flows:&[&str] = &[\n\t\"Window_Reload\",\n\t\"Extension_Host_Restart\",\n\t\"Debug_Service_Reload\",\n\t\"Update_Restart\",\n\t\"Workspace_Reload\",\n];\n",
+	);
+
+	Write_Fixture(
+		Root,
+		&format!("{Source}/RunTime/Lifecycle/Test.rs"),
+		"fn Canonical_Order_Is_Quiesce_Through_Restore() {}\nfn Stale_Generation_Is_Rejected_After_A_New_Run_Begins() {}\nfn History_Is_Bounded_And_Sequences_Monotonic() {}\n",
+	);
+
+	Write_Fixture(
+		Root,
+		&format!(
+			"{Source}/ProcessManagement/CocoonManagement/Lifecycle/HardKillCocoonImpl.rs"
+		),
+		"pub fn Fn() {\n\tStopProcessSupervisor::Fn();\n\tReleaseSessionScope::Fn();\n}\n",
+	);
+
+	Write_Fixture(
+		Root,
+		&format!(
+			"{Source}/ProcessManagement/CocoonManagement/Launch/LaunchAndManageCocoonSideCar.rs"
+		),
+		"pub fn Fn() {\n\tReleaseSessionScope::Fn();\n}\n",
+	);
+
+	Write_Fixture(
+		Root,
+		&format!("{Source}/Command/Bootstrap/Commands/CommandReloadWindow.rs"),
+		"pub fn Fn() {\n\tRunTime::Lifecycle::Window_Reload::Fn();\n}\n",
+	);
+
+	Write_Fixture(
+		Root,
+		&format!(
+			"{Source}/IPC/WindServiceHandlers/ExtensionManagement/ExtensionHost/StarterKill.rs"
+		),
+		"pub fn Fn() {\n\tRestart_Extension_Host();\n}\n",
+	);
+
+	Write_Fixture(
+		Root,
+		&format!(
+			"{Source}/IPC/WindServiceHandlers/Native/NativeHost/Host/Process/Relaunch.rs"
+		),
+		"pub fn Fn() {\n\tUpdate_Restart::Fn();\n}\n",
+	);
+
+	Write_Fixture(
+		Root,
+		&format!(
+			"{Source}/IPC/WindServiceHandlers/Editor/Workspaces/EnterWorkSpace.rs"
+		),
+		"pub fn Fn() {\n\tWorkspace_Reload::Begin();\n}\n",
+	);
+
+	Write_Fixture(
+		Root,
+		&format!(
+			"{Source}/IPC/WindServiceHandlers/ExtensionManagement/ExtensionHost/DebugServiceReload/Dispatch/Fn.rs"
+		),
+		"pub fn Fn() {\n\tFlow::Debug_Service_Reload();\n}\n",
+	);
+}
+
+#[test]
+fn reload_lifecycle_accepts_ordered_owner_and_reports_migrated_handlers() {
+	use Check::Reload_Lifecycle::Run;
+
+	let Fixture = Scratch("reload-lifecycle-accept");
+
+	Write_Lifecycle_Fixture(&Fixture);
+
+	let Options = Options::Struct {
+		Root:Some(Fixture.clone()),
+		..Options::Struct::default()
+	};
+
+	let Outcome = Run(&Options);
+
+	assert_eq!(Outcome.Counts().Error, 0, "{:?}", Outcome.Results);
+
+	assert_eq!(Outcome.Counts().Warning, 0, "{:?}", Outcome.Results);
+
+	for Check_Name in [
+		"phase-order",
+		"state-machine-proofs",
+		"hard-kill-order",
+		"launch-release",
+		"window-reload",
+	] {
+		assert!(
+			Outcome.Results.iter().any(|Each| {
+				Each.Check == Check_Name
+					&& Each.Level == Report::Level::Pass
+			}),
+			"missing pass `{Check_Name}`: {:?}",
+			Outcome.Results
+		);
+	}
+
+	assert_eq!(
+		Outcome
+			.Results
+			.iter()
+			.filter(|Each| {
+				Each.Check == "flow-module"
+					&& Each.Level == Report::Level::Pass
+			})
+			.count(),
+		4
+	);
+
+	assert_eq!(
+		Outcome
+			.Results
+			.iter()
+			.filter(|Each| {
+				Each.Check == "flow" && Each.Level == Report::Level::Pass
+			})
+			.count(),
+		5
+	);
+
+	assert_eq!(
+		Outcome
+			.Results
+			.iter()
+			.filter(|Each| {
+				Each.Check == "handler-migration"
+					&& Each.Level == Report::Level::Pass
+			})
+			.count(),
+		4
+	);
+
+	let _ = std::fs::remove_dir_all(&Fixture);
+}
+
+#[test]
+fn reload_lifecycle_rejects_missing_owner_misordered_phases_and_bypassed_handlers()
+ {
+	use Check::Reload_Lifecycle::Run;
+
+	let Missing = Scratch("reload-lifecycle-missing");
+
+	let Options = Options::Struct {
+		Root:Some(Missing.clone()),
+		..Options::Struct::default()
+	};
+
+	let Empty = Run(&Options);
+
+	assert_eq!(Empty.Results.len(), 1, "{:?}", Empty.Results);
+
+	assert_eq!(Empty.Results[0].Level, Report::Level::Error);
+
+	assert_eq!(Empty.Results[0].Check, "lifecycle-owner");
+
+	assert!(
+		Empty.Results[0]
+			.Detail
+			.contains("RunTime/Lifecycle.rs is missing")
+	);
+
+	Write_Fixture(
+		&Missing,
+		"Element/Mountain/Configuration/Source/RunTime/Lifecycle.rs",
+		"pub mod Window_Reload;\npub mod Extension_Host_Restart;\npub mod Update_Restart;\npub mod Workspace_Reload;\n",
+	);
+
+	let Phase_Missing = Run(&Options);
+
+	assert_eq!(Phase_Missing.Results.len(), 1, "{:?}", Phase_Missing.Results);
+
+	assert_eq!(Phase_Missing.Results[0].Level, Report::Level::Error);
+
+	assert_eq!(Phase_Missing.Results[0].Check, "phase-order");
+
+	assert!(
+		Phase_Missing.Results[0]
+			.Detail
+			.contains("Phase.rs is missing")
+	);
+
+	let _ = std::fs::remove_dir_all(&Missing);
+
+	let Fixture = Scratch("reload-lifecycle-reject");
+
+	Write_Lifecycle_Fixture(&Fixture);
+
+	Write_Fixture(
+		&Fixture,
+		"Element/Mountain/Configuration/Source/RunTime/Lifecycle/Phase.rs",
+		"pub const Labels:&[&str] = &[\n\t\"quiesce\",\n\t\"save-persistence\",\n\t\"stop-process-supervisor\",\n\t\"release-session-scope\",\n\t\"readiness\",\n\t\"start\",\n\t\"restore\",\n];\n",
+	);
+
+	Write_Fixture(
+		&Fixture,
+		"Element/Mountain/Configuration/Source/RunTime/Lifecycle.rs",
+		"pub mod Window_Reload;\npub mod Extension_Host_Restart;\npub mod Update_Restart;\n",
+	);
+
+	Write_Fixture(
+		&Fixture,
+		"Element/Mountain/Configuration/Source/RunTime/Lifecycle/Flow.rs",
+		"pub const Flows:&[&str] = &[\n\t\"Window_Reload\",\n\t\"Extension_Host_Restart\",\n\t\"Update_Restart\",\n\t\"Workspace_Reload\",\n];\n",
+	);
+
+	Write_Fixture(
+		&Fixture,
+		"Element/Mountain/Configuration/Source/RunTime/Lifecycle/Test.rs",
+		"fn Canonical_Order_Is_Quiesce_Through_Restore() {}\nfn Stale_Generation_Is_Rejected_After_A_New_Run_Begins() {}\n",
+	);
+
+	Write_Fixture(
+		&Fixture,
+		"Element/Mountain/Configuration/Source/ProcessManagement/CocoonManagement/Lifecycle/HardKillCocoonImpl.rs",
+		"pub fn Fn() {\n\tReleaseSessionScope::Fn();\n\tStopProcessSupervisor::Fn();\n}\n",
+	);
+
+	Write_Fixture(
+		&Fixture,
+		"Element/Mountain/Configuration/Source/ProcessManagement/CocoonManagement/Launch/LaunchAndManageCocoonSideCar.rs",
+		"pub fn Fn() {\n\tSpawn();\n}\n",
+	);
+
+	Write_Fixture(
+		&Fixture,
+		"Element/Mountain/Configuration/Source/Command/Bootstrap/Commands/CommandReloadWindow.rs",
+		"pub fn Fn() {\n\tRunTime::Lifecycle::Window_Reload::Fn();\n\teval(\"location.reload()\");\n}\n",
+	);
+
+	let Options = Options::Struct {
+		Root:Some(Fixture.clone()),
+		..Options::Struct::default()
+	};
+
+	let Outcome = Run(&Options);
+
+	let Errors:Vec<String> = Outcome
+		.Results
+		.iter()
+		.filter(|Each| Each.Level == Report::Level::Error)
+		.map(|Each| format!("{} :: {}", Each.Check, Each.Detail))
+		.collect();
+
+	assert_eq!(Errors.len(), 7, "{Errors:?}");
+
+	assert!(
+		Errors
+			.iter()
+			.any(|Each| Each.contains("phase-order") && Each.contains("\"readiness\"")),
+		"{Errors:?}"
+	);
+
+	assert!(
+		Errors.iter().any(|Each| {
+			Each.contains("flow-module")
+				&& Each.contains("pub mod Workspace_Reload;")
+		}),
+		"{Errors:?}"
+	);
+
+	assert!(
+		Errors.iter().any(|Each| {
+			Each.contains("flow ::") && Each.contains("Debug_Service_Reload")
+		}),
+		"{Errors:?}"
+	);
+
+	assert!(
+		Errors.iter().any(|Each| Each.contains("state-machine-proofs")),
+		"{Errors:?}"
+	);
+
+	assert!(
+		Errors.iter().any(|Each| Each.contains("hard-kill-order")),
+		"{Errors:?}"
+	);
+
+	assert!(
+		Errors.iter().any(|Each| Each.contains("launch-release")),
+		"{Errors:?}"
+	);
+
+	assert!(
+		Errors.iter().any(|Each| {
+			Each.contains("window-reload")
+				&& Each.contains("location.reload()")
+		}),
+		"{Errors:?}"
+	);
+
+	assert_eq!(Outcome.Counts().Warning, 0, "{:?}", Outcome.Results);
+
+	let _ = std::fs::remove_dir_all(&Fixture);
+}
+
+#[test]
+fn reload_lifecycle_reports_pending_handler_migration_as_warning() {
+	use Check::Reload_Lifecycle::Run;
+
+	let Fixture = Scratch("reload-lifecycle-warning");
+
+	Write_Lifecycle_Fixture(&Fixture);
+
+	Write_Fixture(
+		&Fixture,
+		"Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/ExtensionManagement/ExtensionHost/StarterKill.rs",
+		"pub fn Fn() {\n\tInitializeCocoon::Fn();\n}\n",
+	);
+
+	let Options = Options::Struct {
+		Root:Some(Fixture.clone()),
+		..Options::Struct::default()
+	};
+
+	let Outcome = Run(&Options);
+
+	assert_eq!(Outcome.Counts().Error, 0, "{:?}", Outcome.Results);
+
+	assert_eq!(Outcome.Counts().Warning, 1, "{:?}", Outcome.Results);
+
+	assert!(
+		Outcome.Results.iter().any(|Each| {
+			Each.Check == "pending-patch"
+				&& Each.Level == Report::Level::Warning
+				&& Each.Detail.contains("StarterKill.rs")
+				&& Each.Detail.contains("Restart_Extension_Host")
+		}),
+		"{:?}",
+		Outcome.Results
+	);
+
+	let _ = std::fs::remove_file(Fixture.join(
+		"Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/ExtensionManagement/ExtensionHost/DebugServiceReload/Dispatch/Fn.rs",
+	))
+	.expect("remove migrated handler");
+
+	let Missing = Run(&Options);
+
+	assert_eq!(Missing.Counts().Error, 0, "{:?}", Missing.Results);
+
+	assert_eq!(Missing.Counts().Warning, 2, "{:?}", Missing.Results);
+
+	assert!(
+		Missing.Results.iter().any(|Each| {
+			Each.Check == "pending-patch"
+				&& Each.Detail.contains("handler file not found")
+		}),
+		"{:?}",
+		Missing.Results
+	);
+
+	let _ = std::fs::remove_dir_all(&Fixture);
+}
+
+// ---------------------------------------------------------------------------
+// Environment registry validator (contract.environment-registry)
+// ---------------------------------------------------------------------------
+
+fn Write_Environment_Accessors(Root:&std::path::Path) {
+	Write_Fixture(
+		Root,
+		"Substrate/Hosted/Source/Environment/Typed.rs",
+		&Hosted::Environment::Render::Rust(),
+	);
+
+	Write_Fixture(
+		Root,
+		"Element/Common/TypeScript/Generated/EnvironmentRegistry.ts",
+		&Hosted::Environment::Render::TypeScript(),
+	);
+}
+
+#[test]
+fn environment_registry_accepts_fresh_accessors_and_owner_reads() {
+	use Check::Environment_Registry::Run;
+
+	let Fixture = Scratch("environment-registry-fresh");
+
+	Write_Environment_Accessors(&Fixture);
+
+	Write_Fixture(
+		&Fixture,
+		"Substrate/Hosted/Source/Environment/Read.rs",
+		"pub fn Read() -> Option<String> {\n\tstd::env::var(\"LAND_SAMPLE\").ok()\n}\n",
+	);
+
+	let Options = Options::Struct {
+		Root:Some(Fixture.clone()),
+		..Options::Struct::default()
+	};
+
+	let Outcome = Run(&Options);
+
+	assert_eq!(Outcome.Counts().Error, 0, "{:?}", Outcome.Results);
+
+	for Check_Name in [
+		"generated-rust-fresh",
+		"generated-typescript-fresh",
+		"registry-rows",
+		"no-raw-environment-reads",
+	] {
+		assert!(
+			Outcome.Results.iter().any(|Each| {
+				Each.Check == Check_Name
+					&& Each.Level == Report::Level::Pass
+			}),
+			"missing pass `{Check_Name}`: {:?}",
+			Outcome.Results
+		);
+	}
+
+	let _ = std::fs::remove_dir_all(&Fixture);
+}
+
+#[test]
+fn environment_registry_flags_stale_accessors_and_new_raw_reads() {
+	use Check::Environment_Registry::Run;
+
+	let Fixture = Scratch("environment-registry-stale");
+
+	Write_Fixture(
+		&Fixture,
+		"Substrate/Hosted/Source/Environment/Typed.rs",
+		"// stale typed accessors\n",
+	);
+
+	Write_Fixture(
+		&Fixture,
+		"Element/Common/TypeScript/Generated/EnvironmentRegistry.ts",
+		"// stale generated accessors\n",
+	);
+
+	Write_Fixture(
+		&Fixture,
+		"Element/NewArea/Source/Sample.rs",
+		"pub fn Read() -> Option<String> {\n\tstd::env::var(\"LAND_NEW\").ok()\n}\n",
+	);
+
+	let Options = Options::Struct {
+		Root:Some(Fixture.clone()),
+		..Options::Struct::default()
+	};
+
+	let Outcome = Run(&Options);
+
+	let Errors:Vec<String> = Outcome
+		.Results
+		.iter()
+		.filter(|Each| Each.Level == Report::Level::Error)
+		.map(|Each| format!("{} :: {}", Each.Check, Each.Detail))
+		.collect();
+
+	assert_eq!(Errors.len(), 3, "{Errors:?}");
+
+	assert!(
+		Errors.iter().any(|Each| {
+			Each.contains("generated-rust-fresh")
+				&& Each.contains("is stale")
+				&& Each.contains(
+					"cargo run -q -p Maintain -- Codegen EnvironmentRegistry",
+				)
+		}),
+		"{Errors:?}"
+	);
+
+	assert!(
+		Errors.iter().any(|Each| {
+			Each.contains("generated-typescript-fresh")
+				&& Each.contains("is stale")
+				&& Each.contains(
+					"cargo run -q -p Maintain -- Codegen EnvironmentRegistry",
+				)
+		}),
+		"{Errors:?}"
+	);
+
+	assert!(
+		Errors.iter().any(|Each| {
+			Each.contains("no-raw-environment-reads")
+				&& Each.contains("Element/NewArea/Source/Sample.rs:2")
+				&& Each.contains("env::var(")
+		}),
+		"{Errors:?}"
+	);
+
+	let _ = std::fs::remove_dir_all(&Fixture);
+}
+
+#[test]
+fn environment_registry_ratchets_known_areas_below_baseline() {
+	use Check::Environment_Registry::Run;
+
+	let Fixture = Scratch("environment-registry-ratchet");
+
+	Write_Environment_Accessors(&Fixture);
+
+	Write_Fixture(
+		&Fixture,
+		"Element/Wind/Source/Sample.ts",
+		"export const First = process.env.LAND_ONE;\nexport const Second = process.env.LAND_TWO;\n",
+	);
+
+	let Options = Options::Struct {
+		Root:Some(Fixture.clone()),
+		..Options::Struct::default()
+	};
+
+	let At_Baseline = Run(&Options);
+
+	assert_eq!(At_Baseline.Counts().Error, 0, "{:?}", At_Baseline.Results);
+
+	assert!(
+		At_Baseline.Results.iter().all(|Each| {
+			!(Each.Check == "environment-raw-stale"
+				&& Each.Detail.contains("Element/Wind"))
+		}),
+		"a baselined area at its recorded count must not be reported stale: {:?}",
+		At_Baseline.Results
+	);
+
+	assert!(
+		At_Baseline.Results.iter().any(|Each| {
+			Each.Check == "environment-raw-baseline"
+				&& Each.Level == Report::Level::Info
+				&& Each.Detail.contains(
+					"2 raw environment read(s) remain in 1 ratcheted area(s)",
+				)
+		}),
+		"{:?}",
+		At_Baseline.Results
+	);
+
+	Write_Fixture(
+		&Fixture,
+		"Element/Wind/Source/Sample.ts",
+		"export const First = process.env.LAND_ONE;\n",
+	);
+
+	let Below_Baseline = Run(&Options);
+
+	assert_eq!(Below_Baseline.Counts().Error, 0, "{:?}", Below_Baseline.Results);
+
+	assert!(
+		Below_Baseline.Results.iter().any(|Each| {
+			Each.Check == "environment-raw-stale"
+				&& Each.Level == Report::Level::Info
+				&& Each.Detail.contains(
+					"Element/Wind: 1 raw environment read(s) remain, below the recorded baseline 2; lower the baseline to 1",
+				)
+		}),
+		"{:?}",
+		Below_Baseline.Results
+	);
+
+	let _ = std::fs::remove_dir_all(&Fixture);
+}

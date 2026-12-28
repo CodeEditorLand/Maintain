@@ -201,12 +201,13 @@ named arm; a new verb cannot be parsed and then forgotten.
   values or OXC-parsed authored text
 - `--DryRun` prints what the generator would write; `--Check` fails when the
   tree differs from the generated output
-- `Model/Generation.json` is the generator registry: 31 generators and 87
+- `Model/Generation.json` is the generator registry: 38 generators and 120
   outputs owned by [Maintain][Maintain] 💪🏻, [Water][Water] 💧,
   [Exchange][Exchange] 🔁 and [Common][Common] 🧑🏻‍🏭; it also records owners, three
-  report-mode findings, zero overlaps and 22 splice-allow sources
-- [Exchange][Exchange] 🔁 projects the registry into its generated
-  `Generation.json`
+  report-mode findings, zero overlaps and the splice allowlist
+- [Exchange][Exchange] 🔁 reads the registry as data through
+  `Exchange::Generation::Fn`; the typed generation summary is returned in
+  memory and no generated JSON exists
 - `Gate` runs `GenerationRegistryCheck`, `GenerationCollisionCheck`,
   `GenerationSpliceCheck`, `GenerationProvenanceCheck` and `TypeScriptValidity`
   over the registry and generated outputs

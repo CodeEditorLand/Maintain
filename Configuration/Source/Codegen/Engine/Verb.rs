@@ -65,9 +65,9 @@ pub enum Enum {
 	#[value(name = "Services")]
 	Services,
 
-	/// Emit the Rust and TypeScript transport manifest tables from the Rest
-	/// facts, Common IPC/SkyEvent registries, Water/Vine tables and Maintain
-	/// reverse, handler and effect-claim tables.
+	/// Emit the Rust transport manifest table and the Rust and TypeScript
+	/// dispatch graphs from the Rest facts, Common IPC/SkyEvent registries,
+	/// Water/Vine tables and Maintain reverse, handler and effect-claim tables.
 	#[value(name = "Transport")]
 	Transport,
 

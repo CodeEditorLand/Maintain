@@ -12,7 +12,9 @@
 /// Discover every generator the tree declares:
 /// `Codegen::Engine::All::Operations::Const` (each resolved to its concrete
 /// source file under `Codegen/`), the `Build::Transaction::Mountain` pipeline,
-/// the Water Emit module list and the Exchange custom dialect scan.
+/// and the Water Emit module list. The Exchange catalog and generation
+/// summaries are typed in-memory projections with no emitted artifact, so they
+/// have no generator row to discover.
 pub fn Fn(
 	LandRoot:&Path,
 ) -> Result<
@@ -334,62 +336,6 @@ pub fn Fn(
 				 registry"
 			));
 		}
-	}
-
-	// Exchange: the catalog generator is discovered from the custom dialect
-	// declarations (`DIALECT` in each Element's `Export.rs`/`Export.ts`).
-	let mut Dialects = 0usize;
-
-	let Entries = M!((std::fs::read_dir(LandRoot.join("Element"))) |> Context("exchange dialect scan"))?;
-
-	for Entry in Entries.flatten() {
-		if !Entry.file_type().map(|Each| Each.is_dir()).unwrap_or(false) {
-			continue;
-		}
-
-		for Relative in [
-			"Configuration/Source/Export.rs",
-			"Configuration/Source/Runtime/Export.rs",
-			"Source/Export.ts",
-			"Source/Runtime/Export.ts",
-		] {
-			if let Ok(Source) =
-				std::fs::read_to_string(Entry.path().join(Relative))
-			{
-				if Source.contains("DIALECT") {
-					Dialects += 1;
-				}
-			}
-		}
-	}
-
-	if Dialects > 0 {
-		Out.push(
-			crate::Gate::Generation::Discover::Generation_Discovered::Struct {
-				ID:String::from("Exchange.Catalog"),
-				Producer:String::from("Exchange::Catalog::Write"),
-				Source:String::from(
-					"Element/Exchange/Configuration/Source/Catalog.rs",
-				),
-			},
-		);
-	}
-
-	// Exchange also projects the Maintain generation registry into its own
-	// derived catalog; the generator exists when its source does.
-	if LandRoot
-		.join("Element/Exchange/Configuration/Source/Generation.rs")
-		.is_file()
-	{
-		Out.push(
-			crate::Gate::Generation::Discover::Generation_Discovered::Struct {
-				ID:String::from("Exchange.Generation"),
-				Producer:String::from("Exchange::Generation::Write"),
-				Source:String::from(
-					"Element/Exchange/Configuration/Source/Generation.rs",
-				),
-			},
-		);
 	}
 
 	Ok(Out)

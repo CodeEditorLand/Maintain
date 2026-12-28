@@ -11,4 +11,4 @@
 
 /// The generated Wind IPC handler registry.
 pub(crate) const Const:&str =
-	"Element/Mountain/Configuration/Source/IPC/Generated/HandlerRegistry.json";
+	"Element/Mountain/Configuration/Source/IPC/Generated/HandlerRegistry.rs";

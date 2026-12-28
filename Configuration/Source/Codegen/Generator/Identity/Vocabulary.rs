@@ -2,21 +2,22 @@
 //!
 //! ## Contract
 //!
-//! - `Emit(LandRoot:&Path, DryRun:bool) -> Type<bool>`: read the Rest facts
-//!   (`commands.json`, `menus.json`, `keybindings.json`, `contributions.json`)
-//!   and the authored language supplemental manifest, render the folded Rust
-//!   module (the `LanguageID` enum plus the typed `Vocabulary` enum and
-//!   re-exported `Entry`/`View` read model), write it under Common's generated
-//!   Rust tree through `Codegen::Engine::Emit::Write` (write-if-changed), write
+//! - `Emit(LandRoot:&Path, DryRun:bool) -> Type<bool>`: read the typed Rest
+//!   facts in `Target/Knowledge.redb` (`commands`, `menus`, `keybindings` and
+//!   `Upstream::Contribution*` rows) and the authored language supplemental
+//!   manifest, render the folded Rust module (the `LanguageID` enum plus the
+//!   typed `Vocabulary` enum and re-exported `Entry`/`View` read model), write
+//!   it under Common's generated Rust tree through
+//!   `Codegen::Engine::Emit::Write` (write-if-changed), write
 //!   the shared Rust and TypeScript `ContextKey` catalog modules (the 1,281
 //!   generated context keys) through the same write-if-changed stage, and
 //!   publish the remaining nine vocabularies as typed
 //!   `Derived::Kind::Enum::IdentifierVocabulary` rows in
 //!   `Target/Knowledge.redb` through `Publish::Fn`. Returns whether any output
 //!   changed.
-//! - `MUST` derive every identifier from the Rest generated facts (and the
+//! - `MUST` derive every identifier from the typed Rest store rows (and the
 //!   authored supplemental language manifest) with no hand-maintained list
-//!   (mechanism: `Facts::Fn` reads only those files).
+//!   (mechanism: `Facts::Fn` reads only the shared store and that manifest).
 //! - `MUST` keep compile-time enums only where they truly fold: `LanguageID`
 //!   variants are consumed as constants (`Mountain`'s syntax-highlighting
 //!   target table). Every other vocabulary is runtime data and lives in the
@@ -39,10 +40,10 @@
 //!
 //! ## Limits
 //!
-//! - Status-bar IDs are the status-bar command IDs present in the Rest
-//!   `commands.json` fact; no separate upstream status-bar-entry fact exists.
-//! - Menu groups are the static group tokens from `menus.json`; expression
-//!   groups are not identifiers and are excluded.
+//! - Status-bar IDs are the status-bar command IDs present in the store
+//!   `commands` table; no separate upstream status-bar-entry fact exists.
+//! - Menu groups are the static group tokens from the store `menus` table;
+//!   expression groups are not identifiers and are excluded.
 //! - Does not scan upstream `extensions/*/package.json`; Rest owns that scan.
 //! - Does not register a new generator row: `Maintain Codegen Identity` is the
 //!   existing registered owner that calls this module.

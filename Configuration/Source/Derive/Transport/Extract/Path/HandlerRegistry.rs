@@ -11,4 +11,4 @@
 
 /// The HandlerRegistry table relative to the Land root.
 pub(crate) const Const:&str =
-	"Element/Mountain/Configuration/Source/IPC/Generated/HandlerRegistry.json";
+	"Element/Mountain/Configuration/Source/IPC/Generated/HandlerRegistry.rs";

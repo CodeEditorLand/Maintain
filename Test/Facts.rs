@@ -322,7 +322,7 @@ fn Read_Only_Ensure_Refuses_Stale_Facts_Without_Writing() {
 fn Prelude_Implements_The_Hosted_Trait() {
 	fn Assert_Prelude<T:Hosted::Derivation::Prelude>() {}
 
-	Assert_Prelude::<Facts::Prelude>();
+	Assert_Prelude::<Facts::Prelude::Prelude>();
 }
 
 #[test]

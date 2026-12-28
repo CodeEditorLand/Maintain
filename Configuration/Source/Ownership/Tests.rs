@@ -539,7 +539,7 @@ fn Ratchet_Is_Sorted_Unique_And_Shrink_Only() {
 
 	assert_eq!(
 		Accepted.len(),
-		11,
+		9,
 		"shrink-only ratchet: update this pin when an entry is removed; \
 		 never add an entry to silence a new finding"
 	);

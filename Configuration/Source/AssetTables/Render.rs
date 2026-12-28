@@ -62,10 +62,10 @@ pub const Asset_Tables_Certificate_Path:&str =
 	"Element/Mountain/Configuration/Generated/Asset/Tables.certificate.json";
 
 /// Source note carried by the generated Rust table.
-pub const Asset_Tables_Rust_Source:&str = "Source: Substrate/Hosted/Source/MIME/FromExtension.rs + Element/Rest/Generated/Fact/contributions.json + Element/Mountain/app-icon*.svg + theme files + Element/Sky/Public/product.json";
+pub const Asset_Tables_Rust_Source:&str = "Source: Substrate/Hosted/Source/MIME/FromExtension.rs + Target/Knowledge.redb (Store::Upstream::Contribution* rows) + Element/Mountain/app-icon*.svg + theme files + Element/Sky/Public/product.json";
 
 /// Source note carried by the generated TypeScript table.
-pub const Asset_Tables_TypeScript_Source:&str = "Source: Element/Rest/Generated/Fact/contributions.json + Dependency/Microsoft/Dependency/Editor/extensions/*/package.nls.json";
+pub const Asset_Tables_TypeScript_Source:&str = "Source: Target/Knowledge.redb (Store::Upstream::Contribution* rows) + Dependency/Microsoft/Dependency/Editor/extensions/*/package.nls.json";
 
 /// Typed provenance identity of the generated asset tables.
 pub fn Generator() -> Hosted::Provenance::Emit::Generator {

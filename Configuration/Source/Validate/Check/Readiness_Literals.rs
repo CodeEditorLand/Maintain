@@ -5,7 +5,9 @@
 //! - Readiness and retry paths MUST resolve timeout and retry values from the
 //!   single authored policy (`Hosted::Backoff::Policy::Operation_Classes`,
 //!   projected to consumers by `Maintain.DecisionPolicy` as `OperationClasses`
-//!   / `ResolveOperationClass`) and MUST schedule waits through the shared
+//!   / `ResolveOperationClass`), attempt ceilings from
+//!   `Hosted::Backoff::Policy::Class_Ceilings.Max_Attempts` through
+//!   `Policy::Resolve`, and MUST schedule waits through the shared
 //!   clock/readiness owners (`Clock.ts`, `CoordinateReadiness.ts`), never a
 //!   local numeric literal or a raw `setInterval(`/`setTimeout(`.
 //! - Scanned roots: Common `CoordinateReadiness`, Sky boot waiters and the
@@ -119,7 +121,7 @@ const Legacy_Files:&[Legacy_File] = &[
 
 		Literals:&["MaxRetries: 20,"],
 
-		Reason:"Task-service bootstrap attempt ceiling; the retry interval now comes from Bridge.ServiceReadiness.Retry; the authored policy table has no attempts column for this class",
+		Reason:"Task-service bootstrap attempt ceiling of 20 exceeds every authored Hosted::Backoff::Policy::Class_Ceilings.Max_Attempts row (Interactive 2, Activation 3, Background 4, Stream 1); the retry interval now comes from Bridge.ServiceReadiness.Retry; the ceiling needs a product/owner decision",
 	},
 	Legacy_File {
 		Path:"Element/Sky/Source/Function/Sky/Bridge/Function/InstallSkyBridge.ts",
@@ -155,7 +157,7 @@ const Legacy_Files:&[Legacy_File] = &[
 
 		Literals:&["MaxAttempts: 3,"],
 
-		Reason:"Relay flow-controller attempt ceiling; the retry base and delay ceiling now come from Relay.RetryBase/Relay.RetryCap; the authored Operation_Classes table has no attempts column, so this remains an explicit baseline exception",
+		Reason:"Relay flow-controller attempt ceiling of 3 matches the authored Hosted::Backoff::Policy Activation class ceiling; the retry base and delay ceiling now come from Relay.RetryBase/Relay.RetryCap; the TypeScript consumer awaits the generated DecisionPolicy projection of Class_Ceilings.Max_Attempts",
 	},
 	Legacy_File {
 		Path:"Element/Cocoon/Source/Bootstrap/Implementation/Cocoon/Main.ts",
@@ -174,15 +176,6 @@ const Legacy_Files:&[Legacy_File] = &[
 		Literals:&["const MAX_ATTEMPTS = 4;", "timeout: 200,"],
 
 		Reason:"Telemetry exporter attempt ceiling and HTTP request timeout; the retry base/cap now come from Telemetry.RetryBase/Telemetry.RetryCap; the raw timer keeps its unref (never keep the ext host alive for telemetry) until Clock.Timer supports unref; request timeout is a candidate policy row",
-	},
-	Legacy_File {
-		Path:"Element/Mountain/Configuration/Source/Environment/Transport/IPCProvider/ReactorBestEffort/Config.rs",
-
-		Timers:&[],
-
-		Literals:&["pub const DEFAULT_MAX_ATTEMPTS:u32 = 2;"],
-
-		Reason:"Best-effort proactor attempt ceiling; the fixed backoff now comes from Rpc.ReactorBestEffort.Backoff; the authored Operation_Classes table has no attempts column for this proactor RetryPolicy",
 	},
 ];
 
@@ -329,7 +322,7 @@ pub fn Run(Options:&Options::Struct) -> Report::Report {
 				}
 
 				New_Hits.push(format!(
-					"{Relative}:{}: {Token} `{Code}` in a readiness path; read the authored Operation_Classes row through Hosted::Backoff::Policy / ResolveOperationClass",
+					"{Relative}:{}: {Token} `{Code}` in a readiness path; read the authored Operation_Classes row or Class_Ceilings.Max_Attempts through Hosted::Backoff::Policy / ResolveOperationClass",
 
 					Index + 1
 				));

@@ -2,8 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - `Schema index`: declares `Producer`, `Target`, `PolicyTarget` and
-//!   `Skeleton`; owns no definition.
+//! - `Schema index`: declares `AdaptersTarget`, `PolicyTarget`, `Producer`,
+//!   `ProtocolTarget`, `Skeleton` and `Target`; owns no definition.
 //!
 //! ## Limits
 //!
@@ -16,6 +16,8 @@ pub mod AdaptersTarget;
 pub mod PolicyTarget;
 
 pub mod Producer;
+
+pub mod ProtocolTarget;
 
 pub mod Skeleton;
 

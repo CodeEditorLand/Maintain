@@ -531,7 +531,7 @@ pub fn Generators() -> &'static [Generator] {
 
 			Status:"Legacy",
 
-			Model:"Derive::Reverse::Project::Route rows",
+			Model:"Derive::Reverse::Project::Derived rows: the route rows plus the ExtHost protocol projection selected from the Rest Store::Contract::Proxy and Store::Contract::Schema rows",
 
 			Inputs:&[
 				"Derive::Reverse route rows",
@@ -542,11 +542,12 @@ pub fn Generators() -> &'static [Generator] {
 				"Element/Cocoon/Source/Protocol/Generated/ReverseRoutes.ts",
 				"Element/Cocoon/Source/Protocol/Generated/ReversePolicy.ts#RouteFacts",
 				"Element/Cocoon/Source/Protocol/Generated/ReverseAdapters.ts",
+				"Element/Cocoon/Source/Protocol/Generated/ReverseProtocol.ts",
 			],
 
 			Renderer:"tsrs",
 
-			Effect:"Render the reverse route manifest and splice the generated RouteFacts section into the authored policy",
+			Effect:"Render the reverse route manifest, the typed reverse route adapters and the ExtHost protocol projection, and splice the generated RouteFacts section into the authored policy",
 
 			Gate:"CodegenCheck",
 
@@ -638,14 +639,13 @@ pub fn Generators() -> &'static [Generator] {
 
 			Outputs:&[
 				"Element/Mountain/Configuration/Generated/Transport/Manifest.rs",
-				"Element/Wind/Source/Transport/Generated/Manifest.ts",
 				"Element/Mountain/Configuration/Generated/Transport/DispatchGraph.rs",
 				"Element/Wind/Source/Transport/Generated/DispatchGraph.ts",
 			],
 
 			Renderer:"tsrs",
 
-			Effect:"Render the Rust and TypeScript transport manifest tables from the derived rows when their bytes differ",
+			Effect:"Render the Rust transport manifest table and the Rust and TypeScript dispatch graphs from the derived rows when their bytes differ",
 
 			Gate:"CodegenCheck",
 
@@ -1476,91 +1476,6 @@ pub fn Generators() -> &'static [Generator] {
 			Effect:"Write the Water route summary manifest beside the resolved RouteState ledger (Water/ or Water/Target/); a Water ledger, not counted in .Water_Emit.json",
 
 			Gate:"WaterEmitCheck",
-
-			Verb:"",
-		},
-		Generator {
-			ID:"Exchange.Catalog",
-
-			Owner:"Exchange",
-
-			Producer:"Exchange::Catalog::Write",
-
-			Source:"Element/Exchange/Configuration/Source/Catalog.rs",
-
-			Version:"1.0.0",
-
-			Schema:"Land.Exchange.Catalog/1",
-
-			Certificate:"",
-
-			Regen:"cargo run -q -p Exchange -- Catalog",
-
-			Policy:"CheckedIn",
-
-			Certificate_Policy:"GateOnly",
-
-			Status:"Registered",
-
-			Model:"Exchange::Catalog::Summary typed serde rows (Counts, Element_Row, Capability_Row, Custom_Row) reusing Declare::Material/Declare::Payload owner rows",
-
-			Inputs:&[
-				"Element/*/Configuration/Source/Export.rs",
-				"Element/*/Source/Export.ts",
-				"Element/*/Configuration/Source/Assembly.rs",
-			],
-
-			Outputs:&["Element/Exchange/Configuration/Generated/Catalog.json"],
-
-			Renderer:"Serde",
-
-			Effect:"Scan assemblies, custom dialects, projected exports and resolved requirements and write Catalog.json through Hosted::File::Write::Fn",
-
-			Gate:"ExchangeTest",
-
-			Verb:"",
-		},
-		Generator {
-			ID:"Exchange.Generation",
-
-			Owner:"Exchange",
-
-			Producer:"Exchange::Generation::Write",
-
-			Source:"Element/Exchange/Configuration/Source/Generation.rs",
-
-			Version:"1.0.0",
-
-			Schema:"Land.Exchange.Generation/1",
-
-			Certificate:"",
-
-			Regen:"cargo run -q -p Exchange -- Generation",
-
-			Policy:"CheckedIn",
-
-			Certificate_Policy:"GateOnly",
-
-			Status:"Registered",
-
-			Model:"Exchange::Generation::Summary projected from Element/Maintain/Model/Generation.json and the Exchange assembly/custom-dialect scan",
-
-			Inputs:&[
-				"Element/Maintain/Model/Generation.json",
-				"Element/*/Configuration/Source/Export.rs",
-				"Element/*/Source/Export.ts",
-				"Element/*/Configuration/Source/Assembly.rs",
-			],
-
-			Outputs:&[
-				"Element/Exchange/Configuration/Generated/Generation.json",
-			],
-
-			Renderer:"JSON",
-
-			Effect:"Derive the cross-Element generation catalog from the Maintain registry and the Exchange scan and write Generation.json",
-
-			Gate:"ExchangeTest",
 
 			Verb:"",
 		},
@@ -4097,7 +4012,7 @@ pub fn Codegen_Verbs() -> &'static [Codegen_Verb] {
 
 			Name:"Reverse",
 
-			Description:"Emit the Cocoon reverse route manifest from the committed policy/facts.",
+			Description:"Emit the Cocoon reverse route manifest, typed adapters and ExtHost protocol projection from the committed policy/facts.",
 
 			Operation_Order:Some(8),
 
@@ -4131,7 +4046,7 @@ pub fn Codegen_Verbs() -> &'static [Codegen_Verb] {
 
 			Name:"Transport",
 
-			Description:"Emit the Rust and TypeScript transport manifest tables from the Rest facts, Common IPC/SkyEvent registries, Water/Vine tables and Maintain reverse, handler and effect-claim tables.",
+			Description:"Emit the Rust transport manifest table and the Rust and TypeScript dispatch graphs from the Rest facts, Common IPC/SkyEvent registries, Water/Vine tables and Maintain reverse, handler and effect-claim tables.",
 
 			Operation_Order:Some(12),
 
@@ -4973,7 +4888,7 @@ pub fn Generation_JSON() -> serde_json::Value {
 			{"Name":"Common","Provides":["DTO"],"Root":"Element/Common"},
 		],
 		"Schema":"Land.Generation/1",
-		"SpliceAllow":["Element/Exchange/Configuration/Source/Catalog.rs", "Element/Exchange/Configuration/Source/Generation.rs", "Element/Maintain/Configuration/Source/Codegen/Generator/Reverse/Fn.rs", "Element/Water/Emit/Source/Stage/Emit.rs"],
+		"SpliceAllow":["Element/Maintain/Configuration/Source/Codegen/Generator/Reverse/Fn.rs", "Element/Water/Emit/Source/Stage/Emit.rs"],
 	})
 }
 

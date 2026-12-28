@@ -4,10 +4,12 @@
 //!
 //! - `Fn(Text:&str, Path:&str) -> Result<Vec<Record::Struct>, Vec<String>>`:
 //!   parses the Rust source and returns one record per
-//!   `Discard::Ack(Reason::New("..."))` call site, with the literal reason and
-//!   the file it was written in, sorted by (File, Reason) and deduplicated.
+//!   `Discard::Ack::Fn(Reason::Struct::New("..."))` or
+//!   `Discard::Ack::Fn(Reason::New("..."))` call site, with the literal reason
+//!   and the file it was written in, sorted by (File, Reason) and deduplicated.
 //! - `MUST` recognise the acknowledgement by its syntax (`syn::Expr::Call` with
-//!   a path ending in `Discard::Ack` or `Ack`, whose single argument is a
+//!   a path ending in `Discard::Ack::Fn`, `Ack::Fn`, `Discard::Ack` or `Ack`,
+//!   whose single argument is a `Reason::Struct::New`, `Struct::New` or
 //!   `Reason::New` call with a string literal first argument), never by a regex
 //!   (mechanism: `syn::visit::Visit`).
 //! - `MUST` also read call sites inside macro token streams
@@ -21,8 +23,9 @@
 //!
 //! ## Limits
 //!
-//! - Recognises only the `Ack(Reason::New("..."))` spelling. A reason built
-//!   from a constant, a `format!`, or `Ack_With` yields no row.
+//! - Recognises only the `Ack::Fn(Reason::Struct::New("..."))`,
+//!   `Ack::Fn(Reason::New("..."))` and `Ack(Reason::New("..."))` spellings. A
+//!   reason built from a constant, a `format!`, or `Ack_With` yields no row.
 //! - Token-scans macro bodies by identifier and literal position, not by
 //!   parsing the macro grammar, so a macro that reorders the path segments or
 //!   computes the reason text is missed.

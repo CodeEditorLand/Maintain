@@ -1,8 +1,9 @@
 //! # Build::Resolution::Route::Preset::Shells: The ten shell variants reflected from Sky's `Source/Shell/RouteShell.ts`
 
 /// The ten shell variants reflected from Sky's `Source/Shell/RouteShell.ts`
-/// `ShellTable` into `routeShell.json` (the mapping onto Wind's single Route
-/// manifest); authored fallback when the fact is absent/unreadable.
+/// `ShellTable` into `Target/Knowledge.redb` (`Upstream::RouteShell` rows; the
+/// mapping onto Wind's single Route manifest); authored fallback when the store
+/// table is absent/unreadable.
 pub fn Fn() -> &'static [String] {
 	SHELLS.get_or_init(|| {
 		let Fact = Route_Shell_Fact();

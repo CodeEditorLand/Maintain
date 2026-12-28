@@ -10,10 +10,6 @@ fn Fn() {
 		"../Mountain/Configuration/Source/IPC/WindServiceHandlers/DispatchMatch.rs",
 	);
 
-	let RegistryPath = Root.join(
-		"../Mountain/Configuration/Source/IPC/Generated/HandlerRegistry.json",
-	);
-
 	let ChannelPath =
 		Root.join("../Common/Configuration/Source/Workbench/IPC/Channel.rs");
 
@@ -48,14 +44,16 @@ fn Fn() {
 	let Channel = ChannelWires(&ChannelText)
 		.unwrap_or_else(|Cause| panic!("Channel.rs did not parse: {Cause}"));
 
-	let RegistryText =
-		std::fs::read_to_string(&RegistryPath).unwrap_or_else(|Cause| {
-			panic!("HandlerRegistry.json unreadable: {Cause}")
+	let HandlerRows =
+		LibraryMaintain::Derive::Transport::Extract::Entry::Handlers::Fn(
+			&Root.join("../.."),
+		)
+		.unwrap_or_else(|Cause| {
+			panic!("HandlerRegistry.rs unreadable: {Cause}")
 		});
 
-	let Registry = RegistryWires(&RegistryText).unwrap_or_else(|Cause| {
-		panic!("HandlerRegistry.json did not parse: {Cause}")
-	});
+	let Registry:BTreeSet<String> =
+		HandlerRows.iter().map(|Each| Each.WireName.clone()).collect();
 
 	// Resolve every referenced constant through the vocabulary table.
 	let mut Unresolved:Vec<String> = Vec::new();
@@ -170,7 +168,7 @@ fn Fn() {
 	assert!(
 		Dangling.is_empty(),
 		"{} dispatch constants resolve to wires in neither Channel.rs nor \
-		 HandlerRegistry.json: {Dangling:?}",
+		 HandlerRegistry.rs: {Dangling:?}",
 		Dangling.len()
 	);
 }
@@ -183,6 +181,5 @@ use crate::Support::{
 	ChannelWires::Fn as ChannelWires,
 	Collector::Struct as Collector,
 	Extracted::Struct as Extracted,
-	RegistryWires::Fn as RegistryWires,
 	Vocabulary::Fn as Vocabulary,
 };

@@ -3,13 +3,18 @@
 //! ## Contract
 //!
 //! - `Fn(Root, Deep) -> Report`: runs `Hosted::FactSnapshot::Check_Manifest`
-//!   over the typed `Store::Upstream::FactSnapshot` row (upstream identity,
-//!   side-pass input digests and the remaining staged table digests) with the
-//!   upstream source resolver rooted at
+//!   over the typed `Store::Upstream::FactSnapshot` row (schema, upstream
+//!   identity and side-pass input digests) with the upstream source resolver
+//!   rooted at
 //!   `Dependency/Microsoft/Dependency/Editor/src`. The scanned row-bearing
 //!   tables live as typed rows in `Target/Knowledge.redb`; their per-row
-//!   `SourceSHA256` is verified through the typed `Store` readers. `Deep` adds
-//!   the large `schemas` table to the per-row source digest check.
+//!   `SourceSHA256` is verified through the typed `Store` readers
+//!   (`Verify_Store_Sources`) and every scanned table's canonical digest is
+//!   compared with the digests sealed in the store metadata by `Rest Fact`
+//!   (`Verify_Store_Digests`). `Deep` adds the large `schemas` table to the
+//!   per-row source digest check. Production `Manifest.Tables` is empty and
+//!   `Sources.Tables` is empty here, so `Verify_Tables`/`Verify_Sources` are
+//!   no-ops; the store checks are authoritative.
 //! - `Report::Summary()`: one bounded line naming the problem count and the
 //!   first problems, for error messages and gate rows.
 //! - `Invalidate()`: drop the process-local memo so the next call re-reads the
@@ -18,9 +23,9 @@
 //!
 //! ## Limits
 //!
-//! - The memo is keyed by the raw manifest bytes, the store file metadata and
-//!   the `Deep` flag; an in-process source edit that leaves both untouched is
-//!   only seen after `Invalidate()`. CLI invocations are one-shot, so this is a
+//! - The memo is keyed by the store file metadata and the `Deep` flag; an
+//!   in-process source edit that leaves both untouched is only seen after
+//!   `Invalidate()`. CLI invocations are one-shot, so this is a
 //!   long-lived-process caveat.
 //! - Per-row verification reads every row-bearing table from redb and hashes
 //!   each distinct upstream module once; the deep check reads the large

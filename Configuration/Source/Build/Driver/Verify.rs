@@ -12,7 +12,7 @@
 //!   (`Build::Resolution::Route`), the typed build info
 //!   (`Codegen::Generator::Identity::BuildInfo::Collect`), the host resolution
 //!   (`Build::Resolution::Host::Resolve::Fn`) and the discard vocabulary
-//!   (`IPC/Generated/DiscardVocabulary.json`, written by
+//!   (`IPC/Generated/DiscardVocabulary.rs`, written by
 //!   `Codegen::Sync::Vocabulary::Discard`) (mechanism: no literal field values
 //!   in this module).
 //! - `MUST` write atomically through `Hosted::File::WriteAtomic` (unique

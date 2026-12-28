@@ -14,24 +14,14 @@ pub(crate) fn Fn(LandRoot:&Path) -> Type<Vec<String>> {
 		Err(Cause) => return Err(Enum::IO(Cause)),
 	};
 
-	let Data:serde_json::Value =
-		serde_json::from_str(&Text).map_err(|Cause| {
-			Enum::Manifest(format!("{}: {Cause}", At.display()))
-		})?;
+	let Rows =
+		crate::Derive::Transport::Extract::Source::Table::Fn(&Text, Discard, "REASONS")
+			.map_err(|Cause| {
+				Enum::Manifest(format!("{}: {Cause}", At.display()))
+			})?;
 
-	let mut Reasons:Vec<String> = Data
-		.get("Reasons")
-		.and_then(serde_json::Value::as_array)
-		.map(|Rows| {
-			Rows.iter()
-				.filter_map(|Each| {
-					Each.get("Reason")
-						.and_then(serde_json::Value::as_str)
-						.map(String::from)
-				})
-				.collect()
-		})
-		.unwrap_or_default();
+	let mut Reasons:Vec<String> =
+		Rows.iter().filter_map(|Each| Each.get("Reason").cloned()).collect();
 
 	Reasons.sort();
 

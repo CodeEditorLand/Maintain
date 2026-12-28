@@ -5,7 +5,7 @@
 //! - `Entry`: the stable identity of one accepted finding (`Kind`, `Path`,
 //!   `Producer`, `Consumer`); the free-text `Detail` is not part of the key.
 //! - `Accepted`: the remaining legacy findings after the 2026-12-28 burndown:
-//!   eleven internal JSON artifacts owned by the redb/projection migration
+//!   nine internal JSON artifacts owned by the redb/projection migration
 //!   lanes. The ownership gate and `Build::Order` treat these as legacy
 //!   warnings, never as silent passes; every finding outside this list blocks.
 //! - `Accepts` / `Accepts_Finding`: typed membership lookup used by
@@ -44,24 +44,6 @@ pub static Accepted:&[Entry] = &[
 		Path:"Element/Cocoon/Configuration/Generated/.Water_Emit.json",
 
 		Producer:"Water.Emit.Cocoon",
-
-		Consumer:"",
-	},
-	Entry {
-		Kind:"InternalJSONArtifact",
-
-		Path:"Element/Exchange/Configuration/Generated/Catalog.json",
-
-		Producer:"Exchange.Catalog",
-
-		Consumer:"",
-	},
-	Entry {
-		Kind:"InternalJSONArtifact",
-
-		Path:"Element/Exchange/Configuration/Generated/Generation.json",
-
-		Producer:"Exchange.Generation",
 
 		Consumer:"",
 	},

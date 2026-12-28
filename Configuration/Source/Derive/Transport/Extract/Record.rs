@@ -3,7 +3,6 @@
 //! ## Contract
 //!
 //! - `Handler`: one HandlerRegistry row.
-//! - `Registry`: the HandlerRegistry document.
 //! - `Reverse`: one reverse route row.
 //! - `RPCRow`: one generated RPC handler, method, dispatch or gap row.
 //! - `WaterRPC`: the generated Water RPC tables.
@@ -20,9 +19,6 @@
 
 #[path = "Record/Handler.rs"]
 pub mod Handler;
-
-#[path = "Record/Registry.rs"]
-pub mod Registry;
 
 #[path = "Record/Reverse.rs"]
 pub mod Reverse;

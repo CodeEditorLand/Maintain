@@ -5,8 +5,9 @@
 //! - `Struct`: clap parser for a configuration-driven build: subcommand,
 //!   profile, configuration path, global overrides (`Workbench`, `NodeVersion`,
 //!   `Environment`, `Dependency`, repeatable `Env`), `DryRun`, `Verbose`,
-//!   `MergeEnvironment`, the opt-in upstream-test axis (`Test`, `TestRoots`)
-//!   and passthrough `BuildArgs`.
+//!   `MergeEnvironment`, the opt-in upstream-test axis (`Test`, `TestRoots`),
+//!   the opt-in package axis (`Package`, `PackageRoot`, `BuiltRoot`,
+//!   `ExePath`) and passthrough `BuildArgs`.
 
 /// The argument set of one configuration-driven build.
 #[derive(Parser, Debug, Clone)]
@@ -109,6 +110,25 @@ pub struct Struct {
 	/// Arguments passed through to the build command.
 	#[arg(last = true)]
 	pub BuildArgs:Vec<String>,
+
+	/// Materialize and verify the portable package after the build stages
+	/// finish (`Build::Package::Stage::Stage_Package`).
+	#[arg(long = "Package", global = true, alias = "package")]
+	pub Package:bool,
+
+	/// The explicit package root; defaults to
+	/// `<BuiltRoot>/<Host>/<Plan.Staging>`.
+	#[arg(long = "PackageRoot", global = true, alias = "packageroot")]
+	pub PackageRoot:Option<std::path::PathBuf>,
+
+	/// The built-packages root; defaults to `<LandRoot>/built`.
+	#[arg(long = "BuiltRoot", global = true, alias = "builtroot")]
+	pub BuiltRoot:Option<std::path::PathBuf>,
+
+	/// Override the packaged executable with an explicit path; requires
+	/// `--Package`.
+	#[arg(long = "ExePath", global = true, alias = "exepath")]
+	pub ExePath:Option<std::path::PathBuf>,
 }
 
 #[cfg(test)]
@@ -140,6 +160,32 @@ mod Tests {
 		assert!(!Product.Test);
 
 		assert!(Product.TestRoots.is_none());
+
+		assert!(!Product.Package);
+
+		let Packaged = Struct::try_parse_from([
+			"maintain",
+			"--Profile",
+			"debug-bundled",
+			"--Package",
+			"--PackageRoot",
+			"built/pkg",
+			"--ExePath",
+			"Target/debug/Mountain.exe",
+		])
+		.expect("parse --Package");
+
+		assert!(Packaged.Package);
+
+		assert_eq!(
+			Packaged.PackageRoot.as_deref(),
+			Some(std::path::Path::new("built/pkg"))
+		);
+
+		assert_eq!(
+			Packaged.ExePath.as_deref(),
+			Some(std::path::Path::new("Target/debug/Mountain.exe"))
+		);
 	}
 }
 

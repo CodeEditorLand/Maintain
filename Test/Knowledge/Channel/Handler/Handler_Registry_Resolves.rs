@@ -18,21 +18,11 @@ fn Fn() {
 
 	let Wires = HandlerExtract::Record::WireTable::Fn(&Vocabulary, &Channel);
 
-	let Text = std::fs::read_to_string(Root.join(
-		"../Mountain/Configuration/Source/IPC/Generated/HandlerRegistry.json",
-	))
-	.expect("the handler registry is readable");
-
-	let Value:serde_json::Value =
-		serde_json::from_str(&Text).expect("the handler registry is JSON");
-
-	assert_eq!(
-		Value["Total"].as_u64(),
-		Some(287),
-		"the handler registry Total pin changed"
-	);
-
-	let Rows = Value["Handlers"].as_array().expect("the handler registry rows");
+	let Rows =
+		LibraryMaintain::Derive::Transport::Extract::Entry::Handlers::Fn(
+			&Root.join("../.."),
+		)
+		.expect("the handler registry is readable");
 
 	assert_eq!(Rows.len(), 287, "the handler registry row pin changed");
 
@@ -40,8 +30,8 @@ fn Fn() {
 
 	let mut Unresolved:Vec<String> = Vec::new();
 
-	for Row in Rows {
-		let Module = Row["Module"].as_str().unwrap_or("");
+	for Row in &Rows {
+		let Module = Row.Module.as_str();
 
 		if Module.is_empty() {
 			continue;
@@ -56,13 +46,13 @@ fn Fn() {
 		) {
 			Ok(Found)
 				if Found.first().map(|Each| Each.WireName.as_str())
-					== Row["WireName"].as_str() => {},
+					== Some(Row.WireName.as_str()) => {},
 
 			Ok(Found) => {
 				Unresolved.push(format!(
 					"{Module}: got {:?}, expected {:?}",
 					Found.first().map(|Each| Each.WireName.as_str()),
-					Row["WireName"].as_str()
+					Row.WireName.as_str()
 				))
 			},
 

@@ -190,7 +190,7 @@ pub fn Fn(Input:&InputFacts) -> Result<Output, String> {
 
 	if Contributions.Extensions.is_empty() {
 		return Err(String::from(
-			"language-association fact has no Extensions rows; run `Rest Fact` to regenerate Element/Rest/Generated/Fact/contributions.json",
+			"language-association fact has no Extensions rows; run `Rest Fact` to refresh the Target/Knowledge.redb contribution rows",
 		));
 	}
 
@@ -216,7 +216,7 @@ pub fn Fn(Input:&InputFacts) -> Result<Output, String> {
 
 			let Some(Filenames) = Language.Filenames.as_ref() else {
 				return Err(format!(
-					"language-association fact {} language `{ID}` has no `Filenames` field; regenerate Element/Rest/Generated/Fact/contributions.json with `Rest Fact` (the Rest contribution projection emits `Filenames` and `FilenamePatterns`)",
+					"language-association fact {} language `{ID}` has no `Filenames` field; refresh the Target/Knowledge.redb contribution rows with `Rest Fact` (the Rest contribution projection emits `Filenames` and `FilenamePatterns`)",
 					Extension.ID
 				));
 			};
@@ -224,7 +224,7 @@ pub fn Fn(Input:&InputFacts) -> Result<Output, String> {
 			let Some(FilenamePatterns) = Language.FilenamePatterns.as_ref()
 			else {
 				return Err(format!(
-					"language-association fact {} language `{ID}` has no `FilenamePatterns` field; regenerate Element/Rest/Generated/Fact/contributions.json with `Rest Fact` (the Rest contribution projection emits `Filenames` and `FilenamePatterns`)",
+					"language-association fact {} language `{ID}` has no `FilenamePatterns` field; refresh the Target/Knowledge.redb contribution rows with `Rest Fact` (the Rest contribution projection emits `Filenames` and `FilenamePatterns`)",
 					Extension.ID
 				));
 			};

@@ -4,7 +4,7 @@
 	"GeneratedBy": "Maintain Validate --Only shared-framework --UpdateBaseline",
 	"Rules": {
 		"lock_unwrap": 0,
-		"ignored_io_write": 11,
+		"ignored_io_write": 0,
 		"empty_object_fallback": 0,
 		"reqwest_client_new": 2,
 		"chars_next_unwrap": 0,

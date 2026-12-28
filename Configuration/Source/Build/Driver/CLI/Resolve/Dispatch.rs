@@ -73,7 +73,9 @@ pub(crate) fn Fn(
 			Ok(())
 		},
 
-		Verb::Package { Command } => crate::Build::Package::CLI::Run(Command),
+		Verb::Package { Command } => {
+			crate::Build::Package::CLI::Run(Command, Config)
+		},
 	}
 }
 

@@ -260,7 +260,7 @@ pub mod Rust {
 	/// Render the folded identifier enums and the typed vocabulary surface.
 	pub fn Fn(Input:&Facts::Categories) -> String {
 		let mut Out = String::from(
-			"//! # IdentifierVocabulary: generated typed identifier vocabularies for VS Code facts\n//!\n//! `LanguageID` is the only vocabulary that truly folds at compile time; its\n//! variants are consumed as constants. Every other vocabulary is published as\n//! typed `Target/Knowledge.redb` rows under\n//! `Derived::Kind::Enum::IdentifierVocabulary` and read through\n//! `Common::Generated::IdentifierVocabulary::{Entry, View}`. Projected from\n//! `Target/Knowledge.redb` (`commands`, `menus`, `keybindings`),\n//! `Element/Rest/Generated/Fact/contributions.json` and\n//! `Element/Mountain/Configuration/LanguageAssociations.json` by\n//! `Maintain Codegen Identity`. Do not edit by hand.\n\n",
+			"//! # IdentifierVocabulary: generated typed identifier vocabularies for VS Code facts\n//!\n//! `LanguageID` is the only vocabulary that truly folds at compile time; its\n//! variants are consumed as constants. Every other vocabulary is published as\n//! typed `Target/Knowledge.redb` rows under\n//! `Derived::Kind::Enum::IdentifierVocabulary` and read through\n//! `Common::Generated::IdentifierVocabulary::{Entry, View}`. Projected from\n//! `Target/Knowledge.redb` (`commands`, `menus`, `keybindings` and\n//! `Upstream::Contribution*` rows) and\n//! `Element/Mountain/Configuration/LanguageAssociations.json` by\n//! `Maintain Codegen Identity`. Do not edit by hand.\n\n",
 		);
 
 		super::Rust_Vocabulary(&mut Out, Input);

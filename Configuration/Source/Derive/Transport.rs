@@ -28,8 +28,9 @@
 //!   - `Generated/RPC.rs` and `Generated/Water.proto` of Vine through
 //!     `Extract::Entry::VineShapes::Fn`/`Extract::Entry::ProtoShapes::Fn` as
 //!     parity inputs for the Water RPC handler table;
-//!   - `HandlerRegistry.json` through `Extract::Entry::Handlers::Fn` (287 rows)
-//!     and `Generated/Rest/EffectClaims.rs` through
+//!   - the typed `HandlerRegistry.rs` table through
+//!     `Extract::Entry::Handlers::Fn` (287 rows) and
+//!     `Generated/Rest/EffectClaims.rs` through
 //!     `Derive::Relay::Source::Claims` (805 rows);
 //!   - `ChannelServer::Registry::CHANNELS` through
 //!     `Extract::Entry::ChannelServer::Fn` (76 pairs).

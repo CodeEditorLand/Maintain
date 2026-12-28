@@ -2,18 +2,12 @@
 //!
 //! ## Contract
 //!
-//! - `Schema index`: declares `HandlerEntry`, `Registry`, `RestProxyRow`,
-//!   `RestSurfaceRow`, `ReverseRow`, `SkyChannelRow`.
+//! - `Schema index`: declares `RestProxyRow`, `RestSurfaceRow`, `ReverseRow`,
+//!   `SkyChannelRow`.
 //!
 //! ## Limits
 //!
 //! - Nothing at this level: declaration file; each child owns its own contract.
-
-#[path = "Table/HandlerEntry.rs"]
-pub mod HandlerEntry;
-
-#[path = "Table/Registry.rs"]
-pub mod Registry;
 
 #[path = "Table/RestProxyRow.rs"]
 pub mod RestProxyRow;

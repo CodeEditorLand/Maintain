@@ -67,7 +67,7 @@ const Baseline:&[(&str, usize, &str)] = &[
 	),
 	(
 		"Element/Mountain",
-		113,
+		108,
 		"remaining host/runtime reads including active-lane DebugREPL, MountainIPCInvoke and Setup files await follow-up",
 	),
 	(

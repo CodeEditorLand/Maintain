@@ -9,22 +9,12 @@
 //!   `CLASSIFIED_COUNT`, the `Classified` row struct and `CLASSIFIED` const,
 //!   `Entries()` and `Channels()` functions over the
 //!   `Common::Transport::Manifest::Entry` types, and `Catalog()`.
-//! - `TypeScript::RenderTs::Fn(Model) -> Type<String>`: compose the TypeScript
-//!   manifest `Element/Wind/Source/Transport/Generated/Manifest.ts` as typed
-//!   `Syntactic::TypeScript::Model::Value::Enum` objects/arrays and patch the
-//!   authored `Transport.ts` skeleton's `ENTRY_COUNT`, `CHANNEL_COUNT`,
-//!   `CLASSIFIED_COUNT`, `CHANNELS`, `CLASSIFIED` and the typed
-//!   `ENTRIES_0..ENTRIES_7` chunk declarations through
-//!   `Syntactic::TypeScript::Machine::Entry::Run::Fn` (OXC AST build,
-//!   `oxc_codegen` render, round-trip and type-check gate), then validate the
-//!   result through `Codegen::Engine::Table::Validate`. The skeleton's
-//!   `ENTRIES` declaration spreads those typed chunks.
 //! - `Fn::Fn(LandRoot:&Path, DryRun:bool) -> Type<bool>`: derive the model
 //!   through `Derive::Transport::Fn`, validate it with
-//!   `Common::Transport::Manifest::Validate::Manifest`, render and validate
-//!   both files, and write each through `Codegen::Engine::Emit::Write` only
-//!   when its bytes differ and `DryRun` is false; return whether either file
-//!   changed.
+//!   `Common::Transport::Manifest::Validate::Manifest`, render the Rust
+//!   manifest and both dispatch-graph files, and write each through
+//!   `Codegen::Engine::Emit::Write` only when its bytes differ and `DryRun`
+//!   is false; return whether any file changed.
 //! - `MUST` derive the rows, never read the committed manifest as input
 //!   (mechanism: `Derive::Transport::Fn` reads only the source tables).
 //! - `MUST` reuse the `Common::Transport::Manifest::Entry` types and spellings
@@ -33,9 +23,6 @@
 //! - `MUST NOT` splice the generated Rust by hand: every Rust item is a
 //!   `quote!` token tree formatted by `prettyplease` (mechanism:
 //!   `Hosted::Code::Pretty::Fn`).
-//! - `MUST NOT` print or splice TypeScript by hand: every generated value is a
-//!   typed `Model::Value` rendered by the TypeScript machine (mechanism:
-//!   `Machine::Run`).
 //! - `MUST NOT` write in a dry run (mechanism: `Emit::Write` receives `DryRun`
 //!   and compares without writing).
 //! - Refuses a derivation, validation, rendering or write failure as
@@ -62,5 +49,3 @@ mod Constants;
 pub mod Fn;
 
 pub mod Rust;
-
-pub mod TypeScript;

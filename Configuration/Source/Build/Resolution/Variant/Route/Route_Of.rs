@@ -1,8 +1,8 @@
 //! # Build::Resolution::Variant::Route::Route_Of: The representative Wind route id of a shell variant, read from the
 
 /// The representative Wind route id of a shell variant, read from the
-/// reflected `routeShell.json` fact (authored fallback when absent); owned by
-/// `Build::Resolution::Route`.
+/// reflected `Upstream::RouteShell` store rows (authored fallback when
+/// absent); owned by `Build::Resolution::Route`.
 pub fn Fn(Shell:&str) -> &'static str {
 	crate::Build::Resolution::Route::Preset::Route_Of::Fn(Shell)
 }

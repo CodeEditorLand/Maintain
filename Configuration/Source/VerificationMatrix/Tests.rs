@@ -259,22 +259,101 @@ fn Every_Probe_Names_A_Negative_Control() {
 	assert!(Matrix.Coverage.Total_Probes > 0);
 }
 
+/// Synthetic open gap so the typing invariant stays exercised while the
+/// registry itself has no missing-check gaps.
+const SYNTHETIC_GAP:Gap = Gap {
+	ID:"bugclass.synthetic-gap",
+
+	Statement:"synthetic gap for the typing invariant",
+
+	Module:"Element/Maintain/Configuration/Source/VerificationMatrix/Tests.rs",
+
+	Reason:"synthetic gap proves the typing invariant without an open registry gap",
+};
+
+fn Collect_Gap_Violations(Rows:&[Row], Gaps:&[Gap]) -> Vec<String> {
+	let Row_IDs:BTreeSet<&str> = Rows.iter().map(|Row| Row.ID).collect();
+
+	let mut Violations:Vec<String> = Vec::new();
+
+	for Gap in Gaps {
+		if !Gap.ID.starts_with("bugclass.") {
+			Violations
+				.push(format!("gap id is not typed as bugclass: {}", Gap.ID));
+		}
+
+		if Gap.Reason.is_empty() {
+			Violations.push(format!("gap has an empty reason: {}", Gap.ID));
+		}
+
+		if Row_IDs.contains(Gap.ID) {
+			Violations.push(format!(
+				"gap `{}` is claimed as a covered matrix row",
+				Gap.ID
+			));
+		}
+	}
+
+	Violations
+}
+
 #[test]
 fn Gaps_Are_Typed_And_Not_Claimed_As_Rows() {
-	let Rows:BTreeSet<&str> =
-		Registry::Rows().iter().map(|Row| Row.ID).collect();
+	assert_eq!(
+		Collect_Gap_Violations(Registry::Rows(), Registry::Gaps()),
+		Vec::<String>::new(),
+		"registered gaps must be typed and unclaimed"
+	);
 
-	for Gap in Registry::Gaps() {
-		assert!(Gap.ID.starts_with("bugclass."), "gap id: {}", Gap.ID);
+	const SYNTHETIC_GAPS:&[Gap] = &[SYNTHETIC_GAP];
 
-		assert!(!Gap.Reason.is_empty(), "gap reason: {}", Gap.ID);
+	assert_eq!(
+		Collect_Gap_Violations(Registry::Rows(), SYNTHETIC_GAPS),
+		Vec::<String>::new(),
+		"the synthetic gap must be typed and unclaimed"
+	);
 
-		assert!(
-			!Rows.contains(Gap.ID),
-			"gap `{}` must not be claimed as a covered matrix row",
-			Gap.ID
-		);
-	}
+	let Claiming = [Empty_Row("bugclass.synthetic-gap")];
+
+	assert_eq!(
+		Collect_Gap_Violations(&Claiming, SYNTHETIC_GAPS),
+		vec![String::from(
+			"gap `bugclass.synthetic-gap` is claimed as a covered matrix row"
+		)],
+		"a row claiming a gap id must be reported"
+	);
+
+	const UNTYPED:&[Gap] = &[Gap {
+		ID:"synthetic-gap",
+
+		Statement:"untyped synthetic gap",
+
+		Module:"",
+
+		Reason:"",
+	}];
+
+	assert_eq!(
+		Collect_Gap_Violations(Registry::Rows(), UNTYPED),
+		vec![
+			String::from("gap id is not typed as bugclass: synthetic-gap"),
+			String::from("gap has an empty reason: synthetic-gap"),
+		],
+		"an untyped gap with an empty reason must be reported"
+	);
+
+	let Matrix = Evaluate::Derive(Registry::Rows(), SYNTHETIC_GAPS);
+
+	assert_eq!(Matrix.Gaps, SYNTHETIC_GAPS);
+
+	let Markdown = Render::Markdown(&Matrix);
+
+	assert!(
+		Markdown.contains(
+			"- `bugclass.synthetic-gap`: synthetic gap for the typing invariant (module: Element/Maintain/Configuration/Source/VerificationMatrix/Tests.rs; reason: synthetic gap proves the typing invariant without an open registry gap)"
+		),
+		"non-empty gaps must render: {Markdown}"
+	);
 }
 
 #[test]
@@ -294,6 +373,14 @@ fn Render_Markdown_Is_Deterministic() {
 	assert!(First.contains("## Missing-Check Gaps"));
 
 	assert!(First.contains("bugclass.generated-doc-links"));
+
+	let Empty = Evaluate::Derive(&[], &[]);
+
+	assert!(
+		Render::Markdown(&Empty)
+			.ends_with("## Missing-Check Gaps\n\nNone.\n"),
+		"empty gaps must render as None."
+	);
 }
 
 #[test]
@@ -316,6 +403,7 @@ use super::{
 	Model::{
 		Evidence_Reference,
 		Finding_Kind,
+		Gap,
 		Gate_Kind,
 		Gate_Reference,
 		Invariant_Kind,

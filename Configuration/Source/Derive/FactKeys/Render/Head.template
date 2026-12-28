@@ -6,7 +6,7 @@
 //
 // - `SCMMethods::Const`: the bare MainThread SCM protocol methods (`$`
 //   stripped) of the `MainThreadSCM` and `MainThreadQuickDiff` channels in
-//   `Element/Rest/Generated/Fact/vscode-protocol.json`, sorted and unique.
+//   `Target/Knowledge.redb` `Upstream.VSCodeProtocol` rows, sorted and unique.
 // - `LanguageFeatureChannels::Const`: the `"language:*"` channels routed by
 //   the language-feature bridge's `Route.rs`, in first-appearance order.
 // - `MUST NOT` be edited by hand: regenerate with
@@ -17,4 +17,3 @@
 //
 // - Only as current as the last Rest fact scan and `Maintain FactKeys`
 //   run; `Keys.certificate.json` records the input and output digests.
-

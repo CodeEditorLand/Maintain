@@ -12,26 +12,23 @@
 //!   4. `Maintain Provenance` (`Provenance::Run::Fn` writes and publishes the
 //!      provenance ledger);
 //!   5. `Maintain Gate` (`Gate::Fn`, every outcome must pass);
-//!   6. `Exchange Generation` (`Exchange.exe Generation --Root <Land>`);
-//!   7. `Maintain Implementation` (implementation-state ledger write);
-//!   8. `Maintain Manual` (build manual write).
+//!   6. `Maintain Implementation` (implementation-state ledger write);
+//!   7. `Maintain Manual` (build manual write).
 //! - `Run::Fn(DryRun)` prints the ordered plan and exact standalone commands
 //!   under `--DryRun`; without it, each stage runs in order and the first red
 //!   stage refuses the command.
-//! - `MUST NOT` reorder stages: `Implementation` reads
-//!   `Element/Exchange/Configuration/Generated/Generation.json`, so `Exchange
-//!   Generation` must precede it; `Gate` verifies the `Provenance` manifest, so
+//! - `MUST NOT` reorder stages: `Gate` verifies the `Provenance` manifest, so
 //!   `Provenance` must precede `Gate`.
-//! - `MUST NOT` run cargo or any build system; `Rest Fact` and `Exchange
-//!   Generation` require binaries already built from current sources.
+//! - `MUST NOT` run cargo or any build system; `Rest Fact` requires a binary
+//!   already built from current sources.
 //!
 //! ## Commands
 //!
-//! Post-hold precondition: build the three binaries from current sources
+//! Post-hold precondition: build the two binaries from current sources
 //! (`cargo build -p Rest --bin Rest`, `cargo build -p Maintain --bin
-//! Maintain`, `cargo build -p Exchange --bin Exchange`). Then:
+//! Maintain`). Then:
 //!
-//! - `Target/debug/Maintain.exe Regenerate` runs all eight stages in order;
+//! - `Target/debug/Maintain.exe Regenerate` runs all seven stages in order;
 //! - `Target/debug/Maintain.exe Regenerate --DryRun` prints every stage, owner,
 //!   standalone command and expected green/red state without writing.
 //!
@@ -39,9 +36,8 @@
 //! Rest.exe Fact` from `Element/Rest`; `Target/debug/Maintain.exe Codegen
 //! <Operation>` for every `Codegen::Engine::All::Operations::Const` entry;
 //! `Target/debug/Maintain.exe Derivations Emit`; `Target/debug/Maintain.exe
-//! Provenance`; `Target/debug/Maintain.exe Gate`; `Target/debug/Exchange.exe
-//! Generation --Root <Land>`; `Target/debug/Maintain.exe Implementation`;
-//! `Target/debug/Maintain.exe Manual`.
+//! Provenance`; `Target/debug/Maintain.exe Gate`; `Target/debug/Maintain.exe
+//! Implementation`; `Target/debug/Maintain.exe Manual`.
 //!
 //! After a package exists, compare its manifest digest with the verify
 //! report: `Target/debug/Maintain.exe Build Package Verify --PackageRoot
@@ -56,8 +52,6 @@
 //!   through `Build::Driver::Derive::Fn`.
 //!
 //! Schema index: `Regenerate` declares the ordered pipeline children.
-
-pub mod Exchange;
 
 pub mod Run;
 

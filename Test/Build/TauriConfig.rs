@@ -2,12 +2,12 @@
 //!
 //! ## Contract
 //!
-//! - `GeneratedTauriConfigMatchesTheFact`: every selected row of
-//!   `Element/Rest/Generated/Fact/tauriConfig.json` appears in
+//! - `GeneratedTauriConfigMatchesTheFact`: every selected row of the
+//!   `Upstream::TauriConfig` rows in `Target/Knowledge.redb` appears in
 //!   `Element/Mountain/Configuration/Generated/Rest/TauriConfig.rs` with the
 //!   same value and `Origin`.
-//! - `MUST` skip with `NotEvaluated` when the fact is absent (a fresh checkout
-//!   before `Rest Facts`), never fail on absence.
+//! - `MUST` skip with `NotEvaluated` when the store table is absent (a fresh
+//!   checkout before `Rest Facts`), never fail on absence.
 //!
 //! ## Limits
 //!

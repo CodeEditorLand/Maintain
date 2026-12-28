@@ -2,35 +2,35 @@
 //!
 //! ## Contract
 //!
-//! - `Emit_Package(Input, Land_Root) -> Result<Outcome, String>`: read the
-//!   `Package_Facts` JSON the copy driver wrote, resolve the canonical plan
-//!   with `Build::Resolution::Plan::Fn`, build the `Package_Manifest`, write
-//!   `BUILD.json` and `SHA256SUMS.txt` into the package root and return the
-//!   manifest plus its digests. Nothing is written when facts, plan labels or
-//!   the copied tree are refused.
-//! - `Build_Manifest(Facts, Plan, Created_At) -> Result<Package_Manifest,
-//!   String>`: validate the manual labels against the canonical plan (`source`
-//!   against `plan.shell`, `variant`/`flavor` against `plan.staging`, `target`
-//!   against `plan.cargoProfile`), measure `counts` from the copied `app/`
-//!   tree, hash the packaged executable and node executable, embed the full
-//!   plan projection and the feature lists, and stamp `Created_At`. The copy
-//!   driver never supplies counts, hashes or timestamps.
+//! - `Build_Manifest(Source, Plan, Created_At) -> Result<Package_Manifest,
+//!   String>`: validate the typed `Package_Source` labels against the canonical
+//!   plan (`source` against `plan.shell`, `profile` against `plan.profile`,
+//!   `variant`/`flavor` against `plan.staging`, `target` against
+//!   `plan.cargoProfile`), measure `counts` from the copied `app/` tree, hash
+//!   the packaged executable and node executable, compute the HTTP entrypoint
+//!   presence from the copied tree, embed the full plan projection, the feature
+//!   lists and the typed `buildInfo`, and stamp `Created_At`. No caller
+//!   supplies counts, hashes or timestamps.
 //! - `Write_Manifest(Manifest) -> Result<Outcome, String>`: render the manifest
-//!   as pretty JSON with a trailing newline, write it as UTF-8 without a BOM,
-//!   hash every covered file through `Checksum::Collect_Rows`, write the
-//!   canonical checksum lines as UTF-8 without a BOM, and return both file
+//!   as pretty JSON with a trailing newline, write it atomically as UTF-8
+//!   without a BOM through `Hosted::File::WriteAtomic`, hash every covered file
+//!   through `Checksum::Collect_Rows`, write the canonical checksum lines
+//!   atomically through `Hosted::File::WriteAtomic`, and return both file
 //!   digests.
 //! - `Render_Manifest(Manifest) -> Result<String, String>`: the canonical
 //!   manifest text.
+//! - `Build_Info_For(Land_Root, Source, Plan, Created_At)`: the typed build
+//!   version projection from the product document and the package source.
 //! - `MUST` refuse a package root or `app/` root that is absent, and an `app/`
 //!   root outside the package root.
 //! - `MUST` refuse an executable override fact without its source path.
 //!
 //! ## Limits
 //!
-//! - Does not copy files, parse build logs, discover node or run the build: the
-//!   caller owns those facts. It never rewrites an existing package's `app/`
-//!   tree; it only writes the two manifest files at the package root.
+//! - Does not copy files, parse build logs, discover node or run the build:
+//!   `Build::Package::Source` owns derivation and `Build::Package::Copy` owns
+//!   materialization. This module writes only the two manifest files at the
+//!   package root.
 
 /// The result of emitting and writing one package manifest.
 #[derive(Debug, Clone, PartialEq)]
@@ -48,39 +48,13 @@ pub struct Outcome {
 	pub Sums_Entries:usize,
 }
 
-/// Read the facts file, resolve the plan, build and write the package manifest.
-pub fn Emit_Package(Input:&Path, Land_Root:&Path) -> Result<Outcome, String> {
-	let Text = std::fs::read_to_string(Input).map_err(|Why| {
-		format!("read package facts {}: {Why}", Input.display())
-	})?;
-
-	let Facts:Package_Facts = serde_json::from_str(&Text).map_err(|Why| {
-		format!("parse package facts {}: {Why}", Input.display())
-	})?;
-
-	let Plan =
-		crate::Build::Resolution::Plan::Fn(Land_Root, &Facts.Profile, &[])
-			.map_err(|Why| {
-				format!("resolve build plan for '{}': {Why}", Facts.Profile)
-			})?;
-
-	let Created_At = chrono::Local::now()
-		.to_rfc3339_opts(chrono::SecondsFormat::AutoSi, false);
-
-	let mut Manifest = Build_Manifest(&Facts, &Plan, &Created_At)?;
-
-	Manifest.Build_Info = Build_Info_For(Land_Root, &Facts, &Plan, &Created_At);
-
-	Write_Manifest(&Manifest)
-}
-
-/// Derive the typed build info from the product document, the package facts
+/// Derive the typed build info from the product document, the package source
 /// and the canonical plan. Returns `None` when the product document cannot be
 /// read, leaving the manifest field absent rather than guessing a version.
-fn Build_Info_For(
+pub fn Build_Info_For(
 	Land_Root:&Path,
 
-	Facts:&Package_Facts,
+	Source:&Package_Source,
 
 	Plan:&crate::Build::Resolution::Plan::Struct,
 
@@ -96,10 +70,10 @@ fn Build_Info_For(
 			.map(str::to_string)
 	};
 
-	let Commit = if Facts.Commit.trim().is_empty() {
+	let Commit = if Source.Commit.trim().is_empty() {
 		Text("commit").unwrap_or_else(|| String::from("dev"))
 	} else {
-		Facts.Commit.clone()
+		Source.Commit.clone()
 	};
 
 	let Input = Identity::BuildInfo::Input::Struct {
@@ -113,7 +87,7 @@ fn Build_Info_For(
 
 		Build_Date:Some(Created_At.to_string()),
 
-		Build_Kind:Some(Facts.Build_Kind.clone()),
+		Build_Kind:Some(Source.Build_Kind.clone()),
 
 		Platform:None,
 
@@ -123,18 +97,19 @@ fn Build_Info_For(
 	Identity::BuildInfo::Collect::Fn(&Input).ok()
 }
 
-/// Build one manifest from facts, the canonical plan and the copied tree.
+/// Build one manifest from the typed package source, the canonical plan and the
+/// copied tree.
 pub fn Build_Manifest(
-	Facts:&Package_Facts,
+	Source:&Package_Source,
 
 	Plan:&crate::Build::Resolution::Plan::Struct,
 
 	Created_At:&str,
 ) -> Result<Package_Manifest, String> {
-	if Facts.Build_Kind != "product" && Facts.Build_Kind != "test" {
+	if Source.Build_Kind != "product" && Source.Build_Kind != "test" {
 		return Err(format!(
 			"package buildKind '{}' must be 'product' or 'test'",
-			Facts.Build_Kind
+			Source.Build_Kind
 		));
 	}
 
@@ -150,18 +125,18 @@ pub fn Build_Manifest(
 		},
 	};
 
-	if Facts.Source != Expected_Source {
+	if Source.Source != Expected_Source {
 		return Err(format!(
 			"package source '{}' disagrees with plan shell '{}' (expected \
 			 '{Expected_Source}')",
-			Facts.Source, Plan.Shell
+			Source.Source, Plan.Shell
 		));
 	}
 
-	if Facts.Profile != Plan.Profile {
+	if Source.Profile != Plan.Profile {
 		return Err(format!(
 			"package profile '{}' disagrees with canonical plan profile '{}'",
-			Facts.Profile, Plan.Profile
+			Source.Profile, Plan.Profile
 		));
 	}
 
@@ -174,19 +149,19 @@ pub fn Build_Manifest(
 		));
 	}
 
-	if Facts.Variant != Segments[0] {
+	if Source.Variant != Segments[0] {
 		return Err(format!(
 			"package variant '{}' disagrees with plan staging '{}' (expected \
 			 '{}')",
-			Facts.Variant, Plan.Staging, Segments[0]
+			Source.Variant, Plan.Staging, Segments[0]
 		));
 	}
 
-	if Facts.Flavor != Segments[1] {
+	if Source.Flavor != Segments[1] {
 		return Err(format!(
 			"package flavor '{}' disagrees with plan staging '{}' (expected \
 			 '{}')",
-			Facts.Flavor, Plan.Staging, Segments[1]
+			Source.Flavor, Plan.Staging, Segments[1]
 		));
 	}
 
@@ -196,17 +171,17 @@ pub fn Build_Manifest(
 		_ => "release",
 	};
 
-	if Facts.Target != Expected_Target {
+	if Source.Target != Expected_Target {
 		return Err(format!(
 			"package target '{}' disagrees with plan cargoProfile '{}' \
 			 (expected '{Expected_Target}')",
-			Facts.Target, Plan.Cargo_Profile
+			Source.Target, Plan.Cargo_Profile
 		));
 	}
 
-	let Package_Root = PathBuf::from(&Facts.Package_Root);
+	let Package_Root = PathBuf::from(&Source.Package_Root);
 
-	let App_Root = PathBuf::from(&Facts.App_Root);
+	let App_Root = PathBuf::from(&Source.App_Root);
 
 	if !Package_Root.is_dir() {
 		return Err(format!(
@@ -240,7 +215,7 @@ pub fn Build_Manifest(
 
 	let Measured = crate::Build::Package::Checksum::Count(&App_Root)?;
 
-	let (Executable, Executable_SHA256) = match &Facts.Executable {
+	let (Executable, Executable_SHA256) = match &Source.Executable {
 		Some(Executable) => {
 			if Executable.Name.trim().is_empty() {
 				return Err(String::from("package executable name is empty"));
@@ -252,21 +227,21 @@ pub fn Build_Manifest(
 				crate::Build::Package::Checksum::Hash_File(&Executable_Path)
 					.map_err(|Why| format!("hash executable: {Why}"))?;
 
-			let (Source, Override) = match Executable.Override {
+			let (Executable_Source, Override) = match Executable.Override {
 				true => {
-					let Some(Source) = &Executable.Source else {
+					let Some(Executable_Source) = &Executable.Source else {
 						return Err(String::from(
 							"executable override facts need a source path",
 						));
 					};
 
-					if Source.trim().is_empty() {
+					if Executable_Source.trim().is_empty() {
 						return Err(String::from(
 							"executable override facts need a source path",
 						));
 					}
 
-					(Some(Source.clone()), Some(true))
+					(Some(Executable_Source.clone()), Some(true))
 				},
 
 				false => (None, None),
@@ -276,7 +251,7 @@ pub fn Build_Manifest(
 				Some(Executable_Metadata {
 					Name:Executable.Name.clone(),
 
-					Source,
+					Source:Executable_Source,
 
 					Override,
 
@@ -289,49 +264,60 @@ pub fn Build_Manifest(
 		None => (None, None),
 	};
 
-	let Node_Path = App_Root.join(&Facts.Node.Name);
+	let Node_Path = App_Root.join(&Source.Node.Name);
 
 	let Node_SHA256 = crate::Build::Package::Checksum::Hash_File(&Node_Path)
 		.map_err(|Why| format!("hash node executable: {Why}"))?;
 
 	let Node = Node_Metadata {
-		Name:Facts.Node.Name.clone(),
+		Name:Source.Node.Name.clone(),
 
-		Source:Facts.Node.Source.clone(),
+		Source:Source.Node.Source.clone(),
 
-		Source_Version_Directory:Facts.Node.Source_Version_Directory.clone(),
+		Source_Version_Directory:Source.Node.Source_Version_Directory.clone(),
 
-		Version:Facts.Node.Version.clone(),
+		Version:Source.Node.Version.clone(),
 
 		SHA256:Node_SHA256,
 	};
 
 	let Plan_Record = Plan_Metadata::From_Plan(Plan);
 
-	let Test = Facts.Test.clone();
+	let Test = Source.Test.clone();
+
+	let HTTP_Entrypoint_Present = match &Source.HTTP_Entrypoint {
+		Some(Entry) if !Entry.trim().is_empty() => App_Root.join(Entry).is_file(),
+
+		_ => false,
+	};
 
 	Ok(Package_Manifest {
 		Schema:Schema_ID.to_string(),
 
 		Created_At:Created_At.to_string(),
 
-		Build_Kind:Facts.Build_Kind.clone(),
+		Build_Kind:Source.Build_Kind.clone(),
 
-		Source:Facts.Source.clone(),
+		Source:Source.Source.clone(),
 
-		Variant:Facts.Variant.clone(),
+		Variant:Source.Variant.clone(),
 
-		Flavor:Facts.Flavor.clone(),
+		Flavor:Source.Flavor.clone(),
 
-		Profile:Facts.Profile.clone(),
+		Profile:Source.Profile.clone(),
 
-		Target:Facts.Target.clone(),
+		Target:Source.Target.clone(),
 
 		Plan:Some(Plan_Record),
 
 		Features:Plan.Features.clone(),
 
-		Build_Info:None,
+		Build_Info:Build_Info_For(
+			Path::new(&Source.Land_Root),
+			Source,
+			Plan,
+			Created_At,
+		),
 
 		Air_Features:Plan.Air_Features.clone(),
 
@@ -349,23 +335,23 @@ pub fn Build_Manifest(
 
 		Bundle_Mode:Plan.Bundle_Mode.clone(),
 
-		Commit:Facts.Commit.clone(),
+		Commit:Source.Commit.clone(),
 
-		Command:Facts.Command.clone(),
+		Command:Source.Command.clone(),
 
-		Host:Facts.Host.clone(),
+		Host:Source.Host.clone(),
 
-		Package_Root:Facts.Package_Root.clone(),
+		Package_Root:Source.Package_Root.clone(),
 
-		App_Root:Facts.App_Root.clone(),
+		App_Root:Source.App_Root.clone(),
 
-		Target_Dir:Facts.Target_Dir.clone(),
+		Target_Dir:Source.Target_Dir.clone(),
 
-		Map_Kind:Facts.Map_Kind.clone(),
+		Map_Kind:Source.Map_Kind.clone(),
 
-		Map:Facts.Map.clone(),
+		Map:Source.Map.clone(),
 
-		Destinations:Facts.Destinations.clone(),
+		Destinations:Source.Destinations.clone(),
 
 		Counts:Measured,
 
@@ -375,19 +361,19 @@ pub fn Build_Manifest(
 
 		Node,
 
-		HTTP_Entrypoint:Facts.HTTP_Entrypoint.clone(),
+		HTTP_Entrypoint:Source.HTTP_Entrypoint.clone(),
 
-		HTTP_Entrypoint_Present:Facts.HTTP_Entrypoint_Present,
+		HTTP_Entrypoint_Present,
 
 		Test:Test.clone(),
 
 		Test_Build:Test,
 
-		Notes:Facts.Notes.clone(),
+		Notes:Source.Notes.clone(),
 	})
 }
 
-/// Write the manifest and checksum files of one built package.
+/// Write the manifest and checksum files of one built package atomically.
 pub fn Write_Manifest(Manifest:&Package_Manifest) -> Result<Outcome, String> {
 	let Package_Root = PathBuf::from(&Manifest.Package_Root);
 
@@ -395,9 +381,7 @@ pub fn Write_Manifest(Manifest:&Package_Manifest) -> Result<Outcome, String> {
 
 	let Manifest_Path = Package_Root.join(Manifest_File);
 
-	std::fs::write(&Manifest_Path, Text.as_bytes()).map_err(|Why| {
-		format!("write manifest {}: {Why}", Manifest_Path.display())
-	})?;
+	Hosted::File::WriteAtomic::Fn(&Manifest_Path, &Text)?;
 
 	let Manifest_SHA256 =
 		crate::Build::Package::Checksum::Digest(Text.as_bytes());
@@ -408,9 +392,7 @@ pub fn Write_Manifest(Manifest:&Package_Manifest) -> Result<Outcome, String> {
 
 	let Sums_Path = Package_Root.join(Sums_File);
 
-	std::fs::write(&Sums_Path, Lines.as_bytes()).map_err(|Why| {
-		format!("write checksum file {}: {Why}", Sums_Path.display())
-	})?;
+	Hosted::File::WriteAtomic::Fn(&Sums_Path, &Lines)?;
 
 	let Sums_SHA256 = crate::Build::Package::Checksum::Digest(Lines.as_bytes());
 
@@ -441,8 +423,8 @@ use super::Schema::{
 	Executable_Metadata,
 	Manifest_File,
 	Node_Metadata,
-	Package_Facts,
 	Package_Manifest,
+	Package_Source,
 	Plan_Metadata,
 	Schema_ID,
 	Sums_File,

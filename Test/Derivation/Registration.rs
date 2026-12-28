@@ -37,8 +37,8 @@
 //!   `workspace-topology` immediately after `build-order`, and
 //!   `BuildOrderCheck` and `WorkspaceTopologyCheck` are root-needing gate rows.
 //!   `object-ownership`, `readiness-literals`, `port-channel-literals`,
-//!   `duplicate-identity`, `doc-links` and `session-scope` follow the
-//!   `verification-matrix` row.
+//!   `duplicate-identity`, `doc-links`, `session-scope`, `execution-spawn` and
+//!   `reload-lifecycle` follow the `verification-matrix` row.
 //! - `MUST NOT` accept an unregistered generator or domain (the asserts above).
 //!
 //! ## Limits

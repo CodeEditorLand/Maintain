@@ -2,8 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - `Route_Of` and `Shells` read the reflected `routeShell.json` fact
-//!   (`Element/Rest/Generated/Fact/routeShell.json`), matching Sky's
+//! - `Route_Of` and `Shells` read the reflected `Upstream::RouteShell` rows in
+//!   `Target/Knowledge.redb`, matching Sky's
 //!   `Source/Shell/RouteShell.ts` `ShellTable` for all ten shell names (Browser
 //!   R1, BrowserProxy R8, Electron R7, Mountain R3, Node R33, Bundled/Browser
 //!   R40, Bundled/Electron R7, Bundled/Sessions R40, Bundled/Workbench R30,

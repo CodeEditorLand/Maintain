@@ -18,7 +18,8 @@
 //!   `Common/Workbench/IPC/Channel.rs`, `Common/Workbench/IPC/SkyEvent.rs`),
 //!   the generated Wind mirrors (`Wind/Source/IPC/{Channel,SkyEvent}.ts`) and
 //!   this validator are excluded.
-//! - Scanned roots: `Element` and `Substrate`. Tests, fixtures, generated
+//! - Scanned roots: `Element` and `Substrate`. Test trees (`Test`, `tests`,
+//!   `TrackTest`), inline `#[cfg(test)]` Rust items, fixtures, generated
 //!   output, documentation, build outputs and vendored code are excluded.
 //! - Line-oriented lexer: strips `//` line comments and `/* */` block comments
 //!   while respecting `"`, `` ` `` and `'` string quotes. Tokens inside string
@@ -42,6 +43,9 @@
 //! - Not an AST: `'` lifetimes in Rust can start a quote scan on the same line;
 //!   block comments are not nested; dynamic templates containing `{}` do not
 //!   match a literal wire token.
+//! - Inline test ranges are parsed with `syn` through
+//!   `Shared_Framework::Test_Item_Ranges`; a Rust file that does not parse has
+//!   no ranges, so its inline test hits are not skipped.
 //! - DOM `cel:`/`land:` CustomEvent relays and legacy `sky://` literals outside
 //!   the nine registered rows stay explicit and are not gated here; extend
 //!   `Channel_Tokens` only when their owner table exists.
@@ -91,6 +95,7 @@ const Ignore_Dirs:&[&str] = &[
 	"Documentation",
 	"Test",
 	"tests",
+	"TrackTest",
 	"dist",
 	"fixtures",
 	"fixture",
@@ -107,11 +112,6 @@ const Ignore_Dirs:&[&str] = &[
 /// or delete rows as files migrate; never add a row for a new site.
 const Legacy:&[(&str, usize, &str)] = &[
 	(
-		"Element/Air/Configuration/Source/Configuration/HotReload.rs",
-		1,
-		"inline #[cfg(test)] fixture addresses; tests are excluded from the production ban by policy",
-	),
-	(
 		"Element/Cocoon/Source/Debug/Server/Function/HandleRequest.ts",
 		1,
 		"Cocoon debug server diagnostic/label mentioning cocoon: request channel",
@@ -127,11 +127,6 @@ const Legacy:&[(&str, usize, &str)] = &[
 		"Maintain/Common generator or telemetry-schema source text mentioning cocoon: channel names; owner-side template/schema text",
 	),
 	(
-		"Element/Maintain/Configuration/Source/Derive/Transport/Project/DispatchGraph.rs",
-		1,
-		"Maintain/Common generator or telemetry-schema source text mentioning cocoon: channel names; owner-side template/schema text",
-	),
-	(
 		"Element/Maintain/Configuration/Source/StateAuthority.rs",
 		1,
 		"Maintain/Common generator or telemetry-schema source text mentioning cocoon: channel names; owner-side template/schema text",
@@ -139,22 +134,22 @@ const Legacy:&[(&str, usize, &str)] = &[
 	(
 		"Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/ExtensionManagement/Cocoon/ExtensionHostMessage.rs",
 		2,
-		"Mountain Cocoon bridge diagnostic/log messages and inline test fixture naming the canonical cocoon: channel; not a wire value",
+		"Mountain Cocoon bridge diagnostic/log messages naming the canonical cocoon: channel; not a wire value",
 	),
 	(
 		"Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/ExtensionManagement/Cocoon/Notify.rs",
 		3,
-		"Mountain Cocoon bridge diagnostic/log messages and inline test fixture naming the canonical cocoon: channel; not a wire value",
+		"Mountain Cocoon bridge diagnostic/log messages naming the canonical cocoon: channel; not a wire value",
 	),
 	(
 		"Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/ExtensionManagement/Cocoon/Request.rs",
-		4,
-		"Mountain Cocoon bridge diagnostic/log messages and inline test fixture naming the canonical cocoon: channel; not a wire value",
+		3,
+		"Mountain Cocoon bridge diagnostic/log messages naming the canonical cocoon: channel; not a wire value",
 	),
 	(
 		"Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/ExtensionManagement/ExtensionHost/ExtensionHostRouter/route.rs",
 		1,
-		"Mountain Cocoon bridge diagnostic/log messages and inline test fixture naming the canonical cocoon: channel; not a wire value",
+		"Mountain Cocoon bridge diagnostic/log messages naming the canonical cocoon: channel; not a wire value",
 	),
 	(
 		"Element/Mountain/Configuration/Source/Vine/Server/MountainVinegRPCService/MountainVinegRPCService/Impl/ImplMountainService.rs",
@@ -162,39 +157,9 @@ const Legacy:&[(&str, usize, &str)] = &[
 		"dynamic format!(\"cocoon:{}\", Method) log/event template; not a fixed wire literal",
 	),
 	(
-		"Element/Mountain/Lower/Configuration/Source/TrackTest/Protocol/Wire/ReadsTheDispatchArmsInsteadOfScanningText.rs",
-		1,
-		"Mountain Lower test-support source naming the dispatch wire; fixture assertion",
-	),
-	(
 		"Element/Rest/Configuration/Source/Rewrite/Program/Payload/CELExposeAccessor.ts",
 		1,
 		"Rest CELExposeAccessor producer template text; the producer owns the published bag keys, not a generated consumer",
-	),
-	(
-		"Element/Vine/Configuration/Source/Client/Contract/Endpoint/Endpoint.rs",
-		3,
-		"inline #[cfg(test)] fixture addresses; tests are excluded from the production ban by policy",
-	),
-	(
-		"Element/Vine/Configuration/Source/Server/Security/SessionInterceptor.rs",
-		1,
-		"inline #[cfg(test)] fixture addresses; tests are excluded from the production ban by policy",
-	),
-	(
-		"Element/Vine/Configuration/Source/Server/ValidateSocketAddress.rs",
-		6,
-		"inline #[cfg(test)] fixture addresses; tests are excluded from the production ban by policy",
-	),
-	(
-		"Element/Water/Shock/Source/Shock/Protocol/Parse.rs",
-		3,
-		"inline #[cfg(test)] fixture addresses; tests are excluded from the production ban by policy",
-	),
-	(
-		"Element/Water/Shock/Source/Shock/Protocol/Resolve.rs",
-		1,
-		"inline #[cfg(test)] fixture addresses; tests are excluded from the production ban by policy",
 	),
 	(
 		"Element/Wind/Source/Registry/Tiles/Value/WindTiles.ts",
@@ -253,7 +218,20 @@ pub fn Run(Options:&Options::Struct) -> Report::Report {
 
 			Scanned_Files += 1;
 
-			let Hits = Collect(&Text);
+			let mut Hits = Collect(&Text);
+
+			if Relative.ends_with(".rs") {
+				let Test_Ranges =
+					crate::Validate::Check::Shared_Framework::Test_Item_Ranges(
+						&Text,
+					);
+
+				Hits.retain(|(Line, _)| {
+					!Test_Ranges.iter().any(|(Start, End)| {
+						*Line >= *Start && *Line <= *End
+					})
+				});
+			}
 
 			if Hits.is_empty() {
 				continue;

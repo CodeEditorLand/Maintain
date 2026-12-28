@@ -1,8 +1,8 @@
 //! # Build::Resolution::Route::Preset::Route_Of: The representative Wind route id of a shell variant, read from the
 
 /// The representative Wind route id of a shell variant, read from the
-/// reflected `routeShell.json` fact (`Row.RouteID` looked up by `Variant`);
-/// authored fallback when the fact is absent/unreadable.
+/// reflected `Upstream::RouteShell` store rows (`Row.RouteID` looked up by
+/// `Variant`); authored fallback when the store table is absent/unreadable.
 pub fn Fn(Shell:&str) -> &'static str {
 	if let Some((_, Route)) =
 		Shell_Routes().iter().find(|(Variant, _)| Variant == Shell)

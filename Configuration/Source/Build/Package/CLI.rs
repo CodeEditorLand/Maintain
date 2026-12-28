@@ -2,14 +2,17 @@
 //!
 //! ## Contract
 //!
-//! - `Verb::Enum`: `Emit --Input <facts.json> [--LandRoot <root>]`, `Verify
-//!   --PackageRoot <dir> [--JSON]`, `Probe --PackageRoot <dir> --VerifyReport
-//!   <verify.json> [--JSON]` and `Ledger --Root <built-root> [--Out <file>]
-//!   [--Verify] [--JSON]`.
-//! - `Emit` calls `Build::Package::Emit::Emit_Package` (facts -> plan ->
-//!   manifest -> `BUILD.json` + `SHA256SUMS.txt`) and prints the measured
-//!   counts, hashes and written paths. It writes nothing when the facts, plan
-//!   labels or copied tree are refused.
+//! - `Verb::Enum`: `Stage --Profile <p> [--PackageRoot <dir>] [--BuiltRoot
+//!   <dir>] [--ExePath <path>] [--LandRoot <root>]`, `Verify --PackageRoot
+//!   <dir> [--JSON]`, `Probe --PackageRoot <dir> --VerifyReport <verify.json>
+//!   [--JSON]` and `Ledger --Root <built-root> [--Out <file>] [--Verify]
+//!   [--JSON]`.
+//! - `Stage` resolves the canonical plan and environment with
+//!   `Build::Resolution::Plan::Resolve`, then calls
+//!   `Build::Package::Stage::Stage_Package` (derive -> copy -> manifest ->
+//!   atomic `BUILD.json` + `SHA256SUMS.txt` -> verify) and prints the measured
+//!   counts, hashes, verification result and written paths. It writes nothing
+//!   when the plan, source, copy or verification is refused.
 //! - `Verify` calls `Build::Package::Verify::Verify_Package`; `--JSON` prints
 //!   the typed `land.package-verify/1` report for external verifiers. A failed
 //!   verification returns `Enum::Refused` so the process exits non-zero.
@@ -25,7 +28,7 @@
 //!
 //! ## Limits
 //!
-//! - Does not copy files or run a build; the copy driver supplies facts and the
+//! - Does not run a build; `Build::Package::Copy` materializes `app/` and the
 //!   caller rebuilds Maintain before invoking a newly added subcommand.
 
 /// The `Build Package` subcommands.
@@ -33,12 +36,25 @@ pub mod Verb {
 	/// One package-manifest operation.
 	#[derive(clap::Subcommand, Debug, Clone)]
 	pub enum Enum {
-		/// Emit BUILD.json and SHA256SUMS.txt for one copied package.
-		#[command(name = "Emit")]
-		Emit {
-			/// The package facts JSON written by the copy driver.
-			#[arg(long = "Input", alias = "input")]
-			Input:PathBuf,
+		/// Materialize, emit and verify one portable package for a profile.
+		#[command(name = "Stage")]
+		Stage {
+			/// The build profile to stage.
+			#[arg(long = "Profile", short = 'p', alias = "profile")]
+			Profile:String,
+
+			/// The explicit package root; defaults to
+			/// `<BuiltRoot>/<Host>/<Plan.Staging>`.
+			#[arg(long = "PackageRoot", alias = "packageroot")]
+			Package_Root:Option<PathBuf>,
+
+			/// The built-packages root; defaults to `<LandRoot>/built`.
+			#[arg(long = "BuiltRoot", alias = "builtroot")]
+			Built_Root:Option<PathBuf>,
+
+			/// Override the packaged executable with an explicit path.
+			#[arg(long = "ExePath", alias = "exepath")]
+			Exe_Path:Option<PathBuf>,
 
 			/// The Land checkout root used to resolve the canonical plan.
 			#[arg(long = "LandRoot", alias = "landroot")]
@@ -102,18 +118,47 @@ pub mod Verb {
 }
 
 /// Dispatch one `Build Package` subcommand.
-pub fn Run(Command:&Verb::Enum) -> Type<()> {
+pub fn Run(Command:&Verb::Enum, Config:&crate::Configuration::Struct) -> Type<()> {
 	match Command {
-		Verb::Enum::Emit { Input, Land_Root } => {
+		Verb::Enum::Stage {
+			Profile,
+			Package_Root,
+			Built_Root,
+			Exe_Path,
+			Land_Root,
+		} => {
 			let Root = match Land_Root {
 				Some(Root) => Root.clone(),
 
 				None => crate::Runtime::Root::Fn::Fn()?,
 			};
 
-			let Outcome =
-				crate::Build::Package::Emit::Emit_Package(Input, &Root)
-					.map_err(Enum::Refused)?;
+			let Context = crate::Build::Resolution::Plan::Resolve(
+				&Root, Profile, &[], &[], Config,
+			)
+			.map_err(|Why| {
+				Enum::Refused(format!(
+					"resolve build plan for '{Profile}': {Why}"
+				))
+			})?;
+
+			let Request = crate::Build::Package::Stage::Request {
+				Requested:true,
+
+				Package_Root:Package_Root.clone(),
+
+				Built_Root:Built_Root.clone(),
+
+				Exe_Path:Exe_Path.clone(),
+			};
+
+			let Outcome = crate::Build::Package::Stage::Stage_Package(
+				&Root,
+				&Context.Plan,
+				&Context.Environment,
+				&Request,
+			)
+			.map_err(Enum::Refused)?;
 
 			let Manifest = &Outcome.Manifest;
 
@@ -140,6 +185,8 @@ pub fn Run(Command:&Verb::Enum) -> Type<()> {
 				"Checksums: {} entries, SHA-256 {}",
 				Outcome.Sums_Entries, Outcome.Sums_SHA256
 			);
+
+			println!("Verified: {}", Outcome.Verification.Verified);
 
 			println!(
 				"Wrote: {}",

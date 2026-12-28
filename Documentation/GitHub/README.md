@@ -45,9 +45,10 @@ Refer to [Architecture.md](./Architecture.md) for the layer map and
 - **Codegen.** `Codegen` runs ten generators (`Product`, `Identity`, `Sync`,
   `Contract`, `Reconcile`, `Tier`, `Reverse`, `Services`, `Transport`, `DTO`)
   with `--DryRun` and `--Check`. `Model/Generation.json` is the generator
-  registry: 31 generators and 87 outputs owned by [Maintain][Maintain] 💪🏻,
+  registry: 38 generators and 120 outputs owned by [Maintain][Maintain] 💪🏻,
   [Water][Water] 💧, [Exchange][Exchange] 🔁 and [Common][Common] 🧑🏻‍🏭.
-  [Exchange][Exchange] 🔁 projects it into its generated `Generation.json`.
+  [Exchange][Exchange] 🔁 reads it as data through `Exchange::Generation::Fn`,
+  which returns the typed generation summary in memory with no generated JSON.
 - **Build.** `Maintain Build --Profile <name>` builds one named profile (for
   example `debug`, `debug-electron`, `debug-mountain`, `production`, `release`,
   `web-browser`, `bundler-preparation`, `oxc-bundle`, `swc-bundle` and route

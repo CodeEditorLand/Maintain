@@ -11,7 +11,7 @@ use super::Probe_Package;
 use crate::Build::Package::{
 	Checksum,
 	Emit,
-	Schema::{Executable_Facts, Node_Facts, Package_Facts, Package_Manifest},
+	Schema::{Executable_Facts, Node_Facts, Package_Manifest, Package_Source},
 	Verify,
 };
 
@@ -53,8 +53,10 @@ impl Drop for Temp {
 
 fn Root() -> PathBuf { Path::new(env!("CARGO_MANIFEST_DIR")).join("../..") }
 
-fn Facts(Temp:&Temp) -> Package_Facts {
-	Package_Facts {
+fn Facts(Temp:&Temp) -> Package_Source {
+	Package_Source {
+		Land_Root:Temp.Path.display().to_string(),
+
 		Build_Kind:String::from("product"),
 
 		Source:String::from("Tauri"),
@@ -98,6 +100,8 @@ fn Facts(Temp:&Temp) -> Package_Facts {
 
 			Source:None,
 		}),
+
+		Executable_Path:None,
 
 		Node:Node_Facts {
 			Name:String::from("node.exe"),

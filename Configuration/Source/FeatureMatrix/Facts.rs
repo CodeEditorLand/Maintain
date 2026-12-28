@@ -5,10 +5,9 @@
 //! - `Knowledge`: row counts for every table in `Contract::FactTables` and the
 //!   `Side` distribution of the sided tables (`services`, `channels`,
 //!   `commands`).
-//! - `Read(Root)`: reads every scanned fact table and the `vscode-api` side
-//!   pass as typed rows from `Target/Knowledge.redb` through the `Store` family
-//!   `JSON_Rows` helper; the optional `packages` table is read from the fact
-//!   directory when present.
+//! - `Read(Root)`: reads every scanned fact table, the `vscode-api` side pass
+//!   and the optional `packages` table as typed rows from
+//!   `Target/Knowledge.redb` through the `Store` family `JSON_Rows` helper.
 //!
 //! ## Limits
 //!
@@ -27,10 +26,6 @@ pub struct Knowledge {
 	pub ChannelsBySide:BTreeMap<String, usize>,
 
 	pub CommandsBySide:BTreeMap<String, usize>,
-
-	/// Optional tables that were absent from the fact snapshot (recorded as
-	/// count 0 and reported as a non-fatal gap, never fabricated).
-	pub Absent:Vec<String>,
 }
 
 impl Knowledge {
@@ -109,58 +104,23 @@ fn Store_Rows(
 /// # Errors
 ///
 /// Returns a message naming the fact table when its store rows cannot be read
-/// or its remaining JSON file cannot be read or is not a JSON array.
+/// or the table is not store-backed.
 pub fn Read(Root:&Path) -> Result<Knowledge, String> {
-	let Dir = Root.join(super::Contract::FactsDirectory);
-
 	let Store = Root.join(Common::Profile::Layout::Build::StoreFile::Const);
 
 	let mut Knowledge = Knowledge::default();
 
-	let Tables =
-		super::Contract::FactTables.iter().map(|Each| (*Each, false)).chain(
-			super::Contract::OptionalFactTables
-				.iter()
-				.map(|Each| (*Each, true)),
-		);
-
-	for (Table, Optional) in Tables {
-		let Rows:Vec<serde_json::Value> = if let Some(Result) =
-			Store_Rows(&Store, Table)
-		{
-			Result.map_err(|Cause| {
-				format!("{Table} in {}: {Cause}", Store.display())
-			})?
-		} else {
-			let At = Dir.join(format!("{Table}.json"));
-
-			let Text = match std::fs::read_to_string(&At) {
-				Ok(Text) => Text,
-
-				Err(Cause) => {
-					if Optional && Cause.kind() == std::io::ErrorKind::NotFound
-					{
-						// Honest absence: record 0 rows and report the gap;
-						// never fabricate rows for a table plain `Rest Fact`
-						// omits.
-						Knowledge.Counts.insert(Table.to_string(), 0);
-
-						Knowledge.Absent.push(Table.to_string());
-
-						continue;
-					}
-
-					return Err(format!("{}: {Cause}", At.display()));
-				},
-			};
-
-			let Value:serde_json::Value = serde_json::from_str(&Text)
-				.map_err(|Cause| format!("{}: {Cause}", At.display()))?;
-
-			Value.as_array().cloned().ok_or_else(|| {
-				format!("{}: fact table is not a JSON array", At.display())
-			})?
+	for Table in super::Contract::FactTables
+		.iter()
+		.chain(super::Contract::OptionalFactTables.iter())
+		.copied()
+	{
+		let Some(Result) = Store_Rows(&Store, Table) else {
+			return Err(format!("{Table}: unknown fact table"));
 		};
+
+		let Rows:Vec<serde_json::Value> = Result
+			.map_err(|Cause| format!("{Table} in {}: {Cause}", Store.display()))?;
 
 		Knowledge.Counts.insert(Table.to_string(), Rows.len());
 

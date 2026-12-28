@@ -2,25 +2,24 @@
 //!
 //! ## Contract
 //!
-//! - `Run(Options) -> Report`: checks the fact snapshot under
-//!   `Element/Rest/Generated/Fact` (the remaining side-pass facts, `meta.json`
-//!   and the commit manifest) and the scanned rows in `Target/Knowledge.redb`:
-//!   - `manifest`: `manifest.json` exists, parses and carries the current
-//!     schema;
-//!   - `table-*`: every recorded table exists and its SHA-256 matches the
-//!     manifest;
-//!   - `input-*`: every recorded side-pass input digest matches its file;
-//!   - `upstream-commit`: the recorded upstream git HEAD matches the current
-//!     checkout when both are known;
-//!   - `source-*`: every row's `SourceSHA256` in the store-backed row-bearing
-//!     tables (services, commands, channels, conditions, proxies, schemas)
-//!     matches the current upstream source file.
+//! - `Run(Options) -> Report`: checks the typed fact snapshot row
+//!   (`Store::Upstream::FactSnapshot`) and the scanned rows in
+//!   `Target/Knowledge.redb` through `Facts::Check::Fn`, then byte-compares the
+//!   derived artifacts:
+//!   - `freshness`: `Facts::Check::Fn` reports the fact snapshot schema,
+//!     upstream identity, side-pass input digests, every row's `SourceSHA256`
+//!     in the store-backed row-bearing tables (services, commands, channels,
+//!     conditions, proxies, and schemas in the deep check) and the sealed
+//!     store-table digests;
 //!   - `commands-table`: `Commands.rs` equals a fresh emit from the command
 //!     rows in `Target/Knowledge.redb`.
 //!   - `contribution-registry`: `ContributionRegistry.rs` and
 //!     `ContributionRegistry.ts` equal a fresh
 //!     `Rest::Fact::Upstream::Contribution::Projection` derivation from the
 //!     current contribution, command, menu, keybinding and route rows.
+//!   - `configuration-model`: `ConfigurationModel.rs` equals a fresh
+//!     `Rest::Fact::Upstream::Contribution::ConfigurationModel` derivation
+//!     from the current contribution rows.
 //!   - Emits one `Error` row per problem plus one `regenerate` row with the
 //!     exact regeneration instruction; emits a single `Pass` row when fresh.
 //! - `MUST` be read-only: never writes, never runs Rest and never invokes the
@@ -28,9 +27,9 @@
 //!
 //! ## Limits
 //!
-//! - It checks the fact-derived `Commands.rs` and contribution gateway
-//!   artifacts owned by the `facts` gate; other derived tables (`Keys.rs`, DCE
-//!   certificates) have their own gates.
+//! - It checks the fact-derived `Commands.rs`, contribution gateway artifacts
+//!   and configuration model owned by the `facts` gate; other derived tables
+//!   (`Keys.rs`, DCE certificates) have their own gates.
 //! - Upstream commit drift is skipped when git cannot answer (not a checkout);
 //!   per-row source hashes remain authoritative.
 
@@ -70,6 +69,8 @@ pub fn Run(Options:&Options::Struct) -> Report::Report {
 	Commands_Table(&Root, &mut Out);
 
 	Check_Contribution_Registry(&Root, &mut Out);
+
+	Check_Configuration_Model(&Root, &mut Out);
 
 	Out
 }
@@ -202,7 +203,6 @@ fn Check_Contribution_Registry(Root:&std::path::Path, Out:&mut Report::Report) {
 	};
 
 	match Rest::Fact::Upstream::Contribution::Projection::Check(
-		&Root.join("Element/Rest/Generated/Fact"),
 		&Store,
 		&Contributions,
 		&Rust_Committed,
@@ -221,10 +221,65 @@ fn Check_Contribution_Registry(Root:&std::path::Path, Out:&mut Report::Report) {
 	}
 }
 
+/// `ConfigurationModel.rs` must equal a fresh derivation from the current
+/// contribution rows in `Target/Knowledge.redb`.
+fn Check_Configuration_Model(Root:&std::path::Path, Out:&mut Report::Report) {
+	const Relative:&str =
+		"Element/Rest/Configuration/Generated/ConfigurationModel.rs";
+
+	let Store = Root.join(Common::Profile::Layout::Build::StoreFile::Const);
+
+	if !Store.is_file() {
+		// The freshness rows above already name the missing store.
+		return;
+	}
+
+	let Contributions = match Store::Upstream::Contribution::Value(&Store) {
+		Ok(Value) => Value,
+
+		Err(Why) => {
+			Out.Error(
+				"configuration-model",
+				&format!(
+					"cannot read the contribution fact from Knowledge.redb: \
+					 {Why}"
+				),
+			);
+
+			return;
+		},
+	};
+
+	let Committed = match std::fs::read_to_string(Root.join(Relative)) {
+		Ok(Text) => Text,
+
+		Err(Why) => {
+			Out.Error("configuration-model", &format!("{Relative}: {Why}"));
+
+			return;
+		},
+	};
+
+	match Rest::Fact::Upstream::Contribution::ConfigurationModel::Check(
+		&Contributions,
+		&Committed,
+	) {
+		Ok(()) => {
+			Out.Pass(
+				"configuration-model",
+				"ConfigurationModel.rs equals a fresh derivation from the \
+				 current contribution rows",
+			)
+		},
+
+		Err(Why) => Out.Error("configuration-model", &Why),
+	}
+}
+
 #[cfg(test)]
 mod Tests {
 	use crate::Validate::Report;
-	use super::Check_Contribution_Registry;
+	use super::{Check_Configuration_Model, Check_Contribution_Registry};
 
 	#[test]
 	fn Contribution_Registry_Accepts_Fresh_Artifacts_And_Refuses_Stale() {
@@ -297,15 +352,23 @@ mod Tests {
 		Rest::Fact::Upstream::Contribution::Projection::Write(
 			&Root.join("Element/Rest/Configuration/Generated"),
 			&Root.join("Element/Sky/Source/Generated"),
-			&Root.join("Element/Rest/Generated/Fact"),
 			&Store,
 			&Contributions,
 		)
 		.expect("write fresh contribution registry");
 
+		Rest::Fact::Upstream::Contribution::ConfigurationModel::Write(
+			&Root.join("Element/Rest/Configuration/Generated"),
+			&Store,
+			&Contributions,
+		)
+		.expect("write fresh configuration model");
+
 		let mut Fresh = Report::Report::New("facts");
 
 		Check_Contribution_Registry(&Root, &mut Fresh);
+
+		Check_Configuration_Model(&Root, &mut Fresh);
 
 		assert!(Fresh.Ok(false), "{:?}", Fresh.Results);
 
@@ -327,6 +390,26 @@ mod Tests {
 		assert!(Stale.Results.iter().any(|Each| {
 			Each.Level == Report::Level::Error
 				&& Each.Check == "contribution-registry"
+		}));
+
+		std::fs::write(
+			Root.join("Element/Rest/Configuration/Generated/ConfigurationModel.rs"),
+			"stale",
+		)
+		.expect("write stale configuration model");
+
+		let mut Stale_Model = Report::Report::New("facts");
+
+		Check_Configuration_Model(&Root, &mut Stale_Model);
+
+		assert!(
+			!Stale_Model.Ok(false),
+			"a stale configuration model must fail the gate"
+		);
+
+		assert!(Stale_Model.Results.iter().any(|Each| {
+			Each.Level == Report::Level::Error
+				&& Each.Check == "configuration-model"
 		}));
 
 		let _ = std::fs::remove_dir_all(&Root);

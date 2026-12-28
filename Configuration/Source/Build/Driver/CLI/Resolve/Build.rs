@@ -32,6 +32,26 @@ pub(crate) fn With_Supplied_Environment(
 	// paths, and validates the generated artifacts and manual overrides.
 	let LandRoot = crate::Runtime::Root::Fn::Fn()?;
 
+	if !Argument.Package
+		&& (Argument.PackageRoot.is_some()
+			|| Argument.BuiltRoot.is_some()
+			|| Argument.ExePath.is_some())
+	{
+		return Err(Enum::Refused(String::from(
+			"--PackageRoot, --BuiltRoot and --ExePath require --Package",
+		)));
+	}
+
+	let Package_Request = crate::Build::Package::Stage::Request {
+		Requested:Argument.Package,
+
+		Package_Root:Argument.PackageRoot.clone(),
+
+		Built_Root:Argument.BuiltRoot.clone(),
+
+		Exe_Path:Argument.ExePath.clone(),
+	};
+
 	let mut Plan_Overrides = Argument.EnvironmentOverride.clone();
 
 	if let Some(Value) = &Argument.Environment {
@@ -514,6 +534,8 @@ pub(crate) fn With_Supplied_Environment(
 
 					Profile:Resolved.clone(),
 
+					Package:Package_Request.clone(),
+
 					Rest:Constructive::Requirement::Binary::Fn(
 						"Rest", &Root, Release,
 					),
@@ -557,7 +579,19 @@ pub(crate) fn With_Supplied_Environment(
 	// A non-Tauri profile builds the server tree instead of the Tauri app: the
 	// product already exists as `Rest server`, so this branch selects it.
 	if Web_Shell || Server_Shell {
-		return Server(&Resolved, &EnvironmentVariables);
+		Server(&Resolved, &EnvironmentVariables)?;
+
+		if Package_Request.Requested {
+			crate::Build::Package::Stage::Stage_Package(
+				&LandRoot,
+				&Context.Plan,
+				&EnvironmentVariables,
+				&Package_Request,
+			)
+			.map_err(Enum::Refused)?;
+		}
+
+		return Ok(());
 	}
 
 	// Opt-in: run the legacy `Prepare -> Execute -> Size` sequence through the
@@ -570,10 +604,13 @@ pub(crate) fn With_Supplied_Environment(
 	{
 		if crate::Build::Coordinator::Requested() {
 			if let Some(Outcome) = crate::Build::Coordinator::Run_Legacy(
+				&LandRoot,
+				&Context.Plan,
 				&Resolved,
 				Config,
 				&EnvironmentVariables,
 				&Argument.BuildArgs,
+				&Package_Request,
 			) {
 				return Outcome;
 			}
@@ -604,6 +641,18 @@ pub(crate) fn With_Supplied_Environment(
 			},
 
 			"size" => Size(&Resolved, &EnvironmentVariables),
+
+			"package" => {
+				if Package_Request.Requested {
+					crate::Build::Package::Stage::Stage_Package(
+						&LandRoot,
+						&Context.Plan,
+						&EnvironmentVariables,
+						&Package_Request,
+					)
+					.map_err(Enum::Refused)?;
+				}
+			},
 
 			Other => {
 				return Err(Enum::Refused(format!(

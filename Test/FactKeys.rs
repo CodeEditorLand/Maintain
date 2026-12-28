@@ -4,8 +4,8 @@
 //!
 //! - `SCM_Methods_Strip_Merge_Sort_Dedupe`: both protocol channels contribute,
 //!   `$` is stripped, names are sorted and deduplicated.
-//! - `SCM_Methods_Refuse_Missing_Protocol_Or_Channel`: a missing
-//!   `protocol.channels` object or channel is refused, never skipped.
+//! - `SCM_Methods_Refuse_Missing_Protocol_Or_Channel`: a missing protocol
+//!   channel is refused, never skipped.
 //! - `Language_Feature_Channels_Keep_First_Appearance_Order`: comments, block
 //!   comments and doc attributes do not contribute; duplicates keep the first
 //!   position.
@@ -46,28 +46,70 @@
 )]
 
 use LibraryMaintain::Derive::FactKeys;
-use serde_json::json;
+
+/// A typed protocol fact carrying only the given channels.
+fn Protocol_Fact(
+	Channels:Vec<Store::Upstream::VSCodeProtocolChannel::Type>,
+) -> Store::Upstream::VSCodeProtocol::Fact {
+	Store::Upstream::VSCodeProtocol::Fact {
+		Channels,
+
+		Shapes:Vec::new(),
+
+		Methods:Vec::new(),
+
+		Aliases:Vec::new(),
+
+		ProxyOrder:Vec::new(),
+
+		Proxies:Vec::new(),
+
+		Inventory:Store::Upstream::VSCodeProtocolInventory::Type {
+			Key:"protocol".to_string(),
+
+			Shapes:0,
+
+			ShapeNames:Vec::new(),
+
+			ShapeMethods:std::collections::BTreeMap::new(),
+
+			DollarMethods:0,
+
+			RegisterMethods:0,
+
+			ProxyIdentifiers:0,
+		},
+	}
+}
 
 #[test]
 fn SCM_Methods_Strip_Merge_Sort_Dedupe() {
-	let Protocol = json!({
-		"protocol": {
-			"channels": {
-				"MainThreadQuickDiff": {
-					"methods": {
-						"$registerQuickDiffProvider": {},
-						"$updateGroup": {}
-					}
-				},
-				"MainThreadSCM": {
-					"methods": {
-						"$registerSourceControl": {},
-						"$updateGroup": {}
-					}
-				}
-			}
-		}
-	});
+	let Protocol = Protocol_Fact(vec![
+		Store::Upstream::VSCodeProtocolChannel::Type {
+			Name:"MainThreadQuickDiff".to_string(),
+
+			ContextKey:"MainThreadQuickDiff".to_string(),
+
+			Shape:"MainThreadQuickDiffShape".to_string(),
+
+			Methods:vec![
+				"$registerQuickDiffProvider".to_string(),
+				"$updateGroup".to_string(),
+			],
+		},
+		Store::Upstream::VSCodeProtocolChannel::Type {
+			Name:"MainThreadSCM".to_string(),
+
+			ContextKey:"MainThreadSCM".to_string(),
+
+			Shape:"MainThreadSCMShape".to_string(),
+
+			Methods:vec![
+				"$registerSourceControl".to_string(),
+				"$updateGroup".to_string(),
+			],
+		},
+	]);
 
 	let Methods =
 		FactKeys::SCMMethods::Fn(&Protocol).expect("collects both channels");
@@ -84,14 +126,25 @@ fn SCM_Methods_Strip_Merge_Sort_Dedupe() {
 
 #[test]
 fn SCM_Methods_Refuse_Missing_Protocol_Or_Channel() {
-	let MissingProtocol = FactKeys::SCMMethods::Fn(&json!({}))
-		.expect_err("missing protocol.channels is refused");
+	let MissingProtocol = FactKeys::SCMMethods::Fn(&Protocol_Fact(Vec::new()))
+		.expect_err("missing protocol channels are refused");
 
-	assert!(MissingProtocol.contains("protocol.channels"));
+	assert!(
+		MissingProtocol.contains("protocol fact is missing channel `MainThreadSCM`"),
+		"{MissingProtocol}"
+	);
 
-	let MissingChannel = FactKeys::SCMMethods::Fn(&json!({
-		"protocol": { "channels": { "MainThreadSCM": { "methods": {} } } }
-	}))
+	let MissingChannel = FactKeys::SCMMethods::Fn(&Protocol_Fact(vec![
+		Store::Upstream::VSCodeProtocolChannel::Type {
+			Name:"MainThreadSCM".to_string(),
+
+			ContextKey:"MainThreadSCM".to_string(),
+
+			Shape:"MainThreadSCMShape".to_string(),
+
+			Methods:Vec::new(),
+		},
+	]))
 	.expect_err("missing MainThreadQuickDiff is refused");
 
 	assert!(MissingChannel.contains("MainThreadQuickDiff"));

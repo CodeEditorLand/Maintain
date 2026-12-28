@@ -228,15 +228,6 @@ pub const Rules:&[Rule] = &[
 		Justification:"Reactor conformance certificate manifest and certificate; publish rows to redb or emit typed projections.",
 	},
 	Rule {
-		Pattern:"Element/Exchange/Configuration/Generated/*.json",
-
-		Class:Class::Legacy,
-
-		Owner:"Exchange.Catalog",
-
-		Justification:"Exchange catalog summary and generation summary; the typed Rust Catalog model already exists, so emit a typed projection or redb rows.",
-	},
-	Rule {
 		Pattern:"Element/Sky/Source/Generated/**/*.json",
 
 		Class:Class::Legacy,

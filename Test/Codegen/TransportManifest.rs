@@ -33,11 +33,11 @@
 //!   aliases, 39 classified), 170 proxy rows (62 reverse-referenced, 108
 //!   classified), 136 surface rows and 196 command rows are each covered or
 //!   classified exactly once.
-//! - `Generated_Files_Carry_Manifest`: the committed Rust and TypeScript
-//!   manifests carry the producer banner, the pinned counts, parse as Rust and
-//!   declare the exported tables.
+//! - `Generated_Files_Carry_Manifest`: the committed Rust manifest carries the
+//!   producer banner, the pinned counts, parses as Rust and declares the
+//!   exported tables.
 //! - `Codegen_DryRun_Unchanged`: `Codegen::Output::Transport::Fn::Fn(root,
-//!   true)` reports no change and leaves both files byte-identical; the
+//!   true)` reports no change and leaves the Rust manifest byte-identical; the
 //!   generator is wired into `Codegen::Engine::All::Operations::Const` and
 //!   `Codegen::Engine::Run::Fn`.
 //! - `NoHandBuiltRustText`: the Rust transport renderer and its helpers build
@@ -49,8 +49,8 @@
 //! ## Limits
 //!
 //! - Reads the committed tree; it does not write or regenerate any file.
-//! - Static source/fact inspection only; the generated TypeScript is checked by
-//!   the generator's own parser gate, not compiled here.
+//! - Static source/fact inspection only; the generated TypeScript dispatch graph
+//!   is checked by the generator's own parser gate, not compiled here.
 //!
 //! Because: the manifest is one projection of the tables that own the
 //! transport facts, so coverage is a join of the source tables against the

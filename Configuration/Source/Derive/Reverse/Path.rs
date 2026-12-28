@@ -3,6 +3,8 @@
 //! ## Contract
 //!
 //! - `PolicyPath`: the authored policy table and generated route-fact section.
+//! - `ProtocolModule`: the ext-host protocol module the ExtHost projection
+//!   selects its interfaces from.
 //! - `ProxiesName`: the Rest protocol proxy facts read through
 //!   `Build::Contract::Fact::Read::Fn`.
 //! - `SchemasName`: the Rest protocol schema facts read through
@@ -19,6 +21,9 @@
 
 #[path = "Path/PolicyPath.rs"]
 pub mod PolicyPath;
+
+#[path = "Path/ProtocolModule.rs"]
+pub mod ProtocolModule;
 
 #[path = "Path/ProxiesName.rs"]
 pub mod ProxiesName;

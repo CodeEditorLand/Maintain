@@ -22,8 +22,9 @@
 //! - Reports a raw `location.reload()` or `.restart()` bypass in a migrated
 //!   handler as an `Error`; a missing lifecycle module or phase is an `Error`.
 //! - `MUST` be read-only: never writes, builds or runs anything.
-//! - Registration (`Validate/Check.rs`, `Registry::Validators`) is reported by
-//!   the owning lane; this module only exposes `Run`.
+//! - Registered as `reload-lifecycle`: the module is declared in
+//!   `Validate/Check.rs`, the `Registry::Validators` row owns name, description
+//!   and `Run`, and the verification matrix maps `bugclass.reload-lifecycle`.
 //!
 //! ## Limits
 //!

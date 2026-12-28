@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Enum`: the eight stages in execution order. `All()` returns that order
+//! - `Enum`: the seven stages in execution order. `All()` returns that order
 //!   once; no second list exists.
 //! - `Label`, `Owner`, `Command`, `Green`, `Red`: the exact command and
 //!   expected green/red states for one stage, used by `Regenerate --DryRun` and
@@ -32,9 +32,6 @@ pub enum Enum {
 	/// Run the shared-model, generation and derivation gate harness.
 	MaintainGate,
 
-	/// Refresh `Element/Exchange/Configuration/Generated/Generation.json`.
-	ExchangeGeneration,
-
 	/// Refresh the implementation-state ledger.
 	MaintainImplementation,
 
@@ -44,14 +41,13 @@ pub enum Enum {
 
 impl Enum {
 	/// Every stage in the one post-hold order.
-	pub const fn All() -> [Self; 8] {
+	pub const fn All() -> [Self; 7] {
 		[
 			Self::RestInspectFact,
 			Self::MaintainCodegen,
 			Self::MaintainDerivations,
 			Self::MaintainProvenance,
 			Self::MaintainGate,
-			Self::ExchangeGeneration,
 			Self::MaintainImplementation,
 			Self::MaintainManual,
 		]
@@ -70,11 +66,9 @@ impl Enum {
 
 			Self::MaintainGate => 5,
 
-			Self::ExchangeGeneration => 6,
+			Self::MaintainImplementation => 6,
 
-			Self::MaintainImplementation => 7,
-
-			Self::MaintainManual => 8,
+			Self::MaintainManual => 7,
 		}
 	}
 
@@ -90,8 +84,6 @@ impl Enum {
 			Self::MaintainProvenance => "Maintain Provenance",
 
 			Self::MaintainGate => "Maintain Gate",
-
-			Self::ExchangeGeneration => "Exchange Generation",
 
 			Self::MaintainImplementation => "Maintain Implementation",
 
@@ -120,10 +112,6 @@ impl Enum {
 
 			Self::MaintainGate => {
 				"Element/Maintain/Configuration/Source/Gate.rs"
-			},
-
-			Self::ExchangeGeneration => {
-				"Element/Exchange/Configuration/Source/Generation.rs"
 			},
 
 			Self::MaintainImplementation => {
@@ -155,10 +143,6 @@ impl Enum {
 
 			Self::MaintainGate => "Target/debug/Maintain.exe Gate",
 
-			Self::ExchangeGeneration => {
-				"Target/debug/Exchange.exe Generation --Root <Land>"
-			},
-
 			Self::MaintainImplementation => {
 				"Target/debug/Maintain.exe Implementation"
 			},
@@ -187,10 +171,6 @@ impl Enum {
 			},
 
 			Self::MaintainGate => "every Gate::Fn outcome has Passed=true",
-
-			Self::ExchangeGeneration => {
-				"exit 0; Element/Exchange/Configuration/Generated/Generation.json equals Exchange::Generation::Write"
-			},
 
 			Self::MaintainImplementation => {
 				"exit 0; the implementation ledger is written and Implementation --Check reports current"
@@ -223,10 +203,6 @@ impl Enum {
 
 			Self::MaintainGate => {
 				"any failed Gate outcome; the refusal names every failed outcome"
-			},
-
-			Self::ExchangeGeneration => {
-				"missing Exchange binary or non-zero Exchange Generation exit"
 			},
 
 			Self::MaintainImplementation => {

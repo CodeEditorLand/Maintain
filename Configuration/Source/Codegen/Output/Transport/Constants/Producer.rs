@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Const`: the provenance producer stamped on the generated manifest files.
+//! - `Const`: the provenance producer stamped on the generated transport files.
 
-/// The provenance producer stamped on the generated manifest files.
+/// The provenance producer stamped on the generated transport files.
 pub const Const:&str = "Maintain Codegen Transport";

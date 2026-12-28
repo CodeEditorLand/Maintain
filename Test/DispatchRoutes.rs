@@ -13,11 +13,11 @@
 //! - `MUST` resolve every referenced `Store::Foundation::Vocabulary::IPC`
 //!   constant through `Substrate/Store/Source/Foundation/Vocabulary.rs` to a
 //!   wire string, and every wire MUST appear in `Common::IPC::Channel`'s
-//!   `DefineChannels!` table or in a `HandlerRegistry.json` row (mechanism: syn
-//!   parse of both tables and `serde_json` read of the registry; no text/regex
-//!   scan of the dispatch arms).
+//!   `DefineChannels!` table or in a `HandlerRegistry.rs` row (mechanism: syn
+//!   parse of both tables and the typed `Extract::Entry::Handlers` reader; no
+//!   text/regex scan of the dispatch arms).
 //! - `MUST` report coverage: wires in the dispatch arms missing from
-//!   `HandlerRegistry.json`, and registry wires absent from the dispatch arms.
+//!   `HandlerRegistry.rs`, and registry wires absent from the dispatch arms.
 //! - `MUST` see at least 100 distinct constants and 200 registry rows (guards
 //!   against a vacuous pass).
 //!
@@ -39,7 +39,7 @@
 //! registry.
 //!
 //! Test harness: the test functions share the `Extracted` and `Collector`
-//! visitors and the `Vocabulary`, `ChannelWires` and `RegistryWires` readers.
+//! visitors and the `Vocabulary` and `ChannelWires` readers.
 
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 #![allow(

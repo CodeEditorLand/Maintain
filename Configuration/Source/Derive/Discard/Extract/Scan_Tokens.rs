@@ -26,10 +26,30 @@ pub(crate) fn Fn(
 			proc_macro2::TokenTree::Ident(Value)
 				if Value.to_string() == "Ack" =>
 			{
-				if let Some(proc_macro2::TokenTree::Group(Group)) =
-					List.get(Index + 1)
-				{
-					Scan_Ack(Group.stream(), File, Found);
+				let mut Cursor = Index + 1;
+
+				while Cursor < List.len() {
+					match &List[Cursor] {
+						proc_macro2::TokenTree::Punct(Value)
+							if Value.as_char() == ':' =>
+						{
+							Cursor += 1;
+						},
+
+						proc_macro2::TokenTree::Ident(Value)
+							if Value.to_string() == "Fn" =>
+						{
+							Cursor += 1;
+						},
+
+						proc_macro2::TokenTree::Group(Group) => {
+							Scan_Ack(Group.stream(), File, Found);
+
+							break;
+						},
+
+						_ => break,
+					}
 				}
 			},
 

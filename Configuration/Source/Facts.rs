@@ -2,11 +2,11 @@
 //!
 //! ## Contract
 //!
-//! - `Check`: read-only freshness report over the remaining generated fact tree
-//!   (`Element/Rest/Generated/Fact/manifest.json`: side-pass table SHA-256,
-//!   upstream commit, side-pass input digests) and over the scanned rows
-//!   published as typed tables in `Target/Knowledge.redb` (per-row
-//!   `SourceSHA256` against the current upstream source).
+//! - `Check`: read-only freshness report over the typed
+//!   `Store::Upstream::FactSnapshot` row in `Target/Knowledge.redb` (schema,
+//!   upstream identity and side-pass input digests) and over the scanned rows
+//!   published as typed tables in the same store (per-row `SourceSHA256`
+//!   against the current upstream source and the sealed store-table digests).
 //! - `Ensure`: `Auto` verifies and, when stale, runs the existing Rest
 //!   generator (`Rest.exe Fact`, cwd `Element/Rest`) under a lock and
 //!   re-verifies; `Check` never writes and fails with the exact regeneration
@@ -46,7 +46,8 @@ pub mod Read_Only;
 
 pub mod Rest;
 
-/// Fact tree relative to the Land root.
+/// Staged fact directory relative to the Land root (side-pass metadata; also
+/// the synthetic test fixture root).
 pub const Directory:&str = "Element/Rest/Generated/Fact";
 
 /// Upstream source root relative to the Land root.

@@ -206,11 +206,11 @@ cannot be added to the parser and forgotten.
     families (207 names, 52 outputs: 26 [Sky][Sky] 🌌 `.d.ts` and 26
     [Mountain][Mountain] ⛰️ `.rs`; classification Mapped 22 / Pending 61 / Allow
     26 = 109 [Mountain][Mountain] ⛰️ serde derive sites). The generator registry
-    is `Model/Generation.json` (31 generators, 87 outputs owned by
+    is `Model/Generation.json` (38 generators, 120 outputs owned by
     [Maintain][Maintain] 💪🏻, [Water][Water] 💧, [Exchange][Exchange] 🔁 and
-    [Common][Common] 🧑🏻‍🏭); [Exchange][Exchange] 🔁 projects it into
-    `Element/Exchange/Configuration/Generated/Generation.json`. It supports
-    `--DryRun` and `--Check`.
+    [Common][Common] 🧑🏻‍🏭); [Exchange][Exchange] 🔁 reads it as data through
+    `Exchange::Generation::Fn`, which returns the typed generation summary in
+    memory with no generated JSON. It supports `--DryRun` and `--Check`.
 
 - **Template Rendering.**
 

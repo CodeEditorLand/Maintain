@@ -1,22 +1,28 @@
-//! # Derive::Reverse::Fn: Derive the reverse route rows from the protocol facts, senders and policy.
+//! # Derive::Reverse::Fn: Derive the reverse route rows and ExtHost protocol projection from the protocol facts, senders and policy.
 //!
 //! ## Contract
 //!
-//! - `Fn`: Derive the reverse route rows from the protocol facts, senders and
-//!   policy.
+//! - `Derive(LandRoot:&Path) -> Type<Project::Derived::Struct::Struct>`:
+//!   derive the reverse route rows and select the ExtHost protocol projection
+//!   (`ExtHost*` proxy rows and `ExtHost*` interface `$` method rows) from the
+//!   one redb read of the Rest `Store::Contract::Proxy` and
+//!   `Store::Contract::Schema` rows.
+//! - `Fn(LandRoot:&Path) -> Type<Vec<Route::Struct::Struct>>`: the existing
+//!   row-only entry point, returning `Derive(LandRoot)?.Rows`.
 //!
 //! ## Limits
 //!
 //! - One leaf of `Derive::Reverse`; the parent module owns the shared contract.
 
-/// Derive the reverse route rows from the protocol facts, senders and policy.
+/// Derive the reverse route rows and the ExtHost protocol projection from the
+/// protocol facts, senders and policy.
 ///
 /// # Errors
 ///
 /// Returns `Enum::Manifest` when the policy or Rest facts cannot be read or
 /// parsed, when a fact table is empty, when a route key has no derivable
 /// target or kind, or when a validation fails.
-pub fn Fn(LandRoot:&Path) -> Type<Vec<Route::Struct::Struct>> {
+pub fn Derive(LandRoot:&Path) -> Type<Derived::Struct::Struct> {
 	let PolicyFile = LandRoot.join(PolicyPath);
 
 	let Text = std::fs::read_to_string(&PolicyFile).map_err(|Why| {
@@ -57,6 +63,8 @@ pub fn Fn(LandRoot:&Path) -> Type<Vec<Route::Struct::Struct>> {
 			"reverse: no `{SchemasName}` rows in the Rest fact tree"
 		)));
 	}
+
+	let Projected = Projection::Fn::Fn(&Proxies, &Schemas);
 
 	let Facts = Protocol::Fn::Fn(&Proxies, &Schemas).map_err(|Errors| {
 		Enum::Manifest(format!("reverse: {}", Errors.join("; ")))
@@ -151,7 +159,7 @@ pub fn Fn(LandRoot:&Path) -> Type<Vec<Route::Struct::Struct>> {
 		for One in &Shapes {
 			if !Facts.Shapes.contains(*One) {
 				return Err(Enum::Manifest(format!(
-					"reverse: `{Key}` shape `{One}` is not an ExtHost proxy shape in proxies.json"
+					"reverse: `{Key}` shape `{One}` is not an ExtHost proxy shape in the Store::Contract::Proxy rows"
 				)));
 			}
 		}
@@ -236,7 +244,16 @@ pub fn Fn(LandRoot:&Path) -> Type<Vec<Route::Struct::Struct>> {
 		Left.Key.cmp(&Right.Key).then(Left.Kind.cmp(&Right.Kind))
 	});
 
-	Ok(Rows)
+	Ok(Derived::Struct::Struct { Rows, Protocol:Projected })
+}
+
+/// Derive the reverse route rows from the protocol facts, senders and policy.
+///
+/// # Errors
+///
+/// Returns `Enum::Manifest` when `Derive` refuses.
+pub fn Fn(LandRoot:&Path) -> Type<Vec<Route::Struct::Struct>> {
+	Ok(Derive(LandRoot)?.Rows)
 }
 
 /// Read the parameter names and DTO codecs from one Rest protocol signature.
@@ -362,7 +379,7 @@ use crate::{
 			SchemasName::Const as SchemasName,
 			StorePath::Const as StorePath,
 		},
-		Project::{Policy, Route},
+		Project::{Derived, Policy, Protocol as Projection, Route},
 		Protocol,
 		Sender,
 		Validate,

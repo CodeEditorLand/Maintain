@@ -7,16 +7,16 @@
 //!   "Land.Generation/1"`, declares unique owners whose root is
 //!   `Element/<Name>` and exists, and declares unique generator rows with a
 //!   known owner, an existing `Source`, non-empty `Inputs`, a known `Status`
-//!   and a known `Renderer`; the ledger holds 32 generators over 94 outputs (5
+//!   and a known `Renderer`; the ledger holds 38 generators over 120 outputs (11
 //!   `Registered`, 1 `Migrated`, 26 `Legacy`) and 23 artifact rows, and the
-//!   seeded Maintain Codegen, Build/Mountain, Water Emit, Exchange and
+//!   seeded Maintain Codegen, Build/Mountain, Water Emit and
 //!   `Maintain.Codegen.DTO` rows are present (DTO now also owns the folded
 //!   cross-language contract codecs).
 //! - `DiscoveredGeneratorsAreRegisteredOnce`: the registry check passes, so
 //!   every generator discovered from `Codegen::Engine::All::Operations::Const`,
 //!   the `Build::Transaction::Mountain` pipeline, the Water Emit module list
-//!   and the Exchange custom dialect scan appears exactly once with a matching
-//!   source and producer, and no row is stale.
+//!   appears exactly once with a matching source and producer, and no row is
+//!   stale.
 //! - `OutputPathsHaveOneProducer`: the collision check passes, so no output
 //!   path or `path#Section` has two producers; the report-mode findings are
 //!   valid.

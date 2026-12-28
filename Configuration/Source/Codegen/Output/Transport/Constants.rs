@@ -1,9 +1,9 @@
-//! # Codegen::Output::Transport::Constants: the Transport manifest path, template and producer constants
+//! # Codegen::Output::Transport::Constants: the Transport manifest path and producer constants
 //!
 //! ## Contract
 //!
-//! - `Schema index`: declares `Producer`, `RustTarget`, `TsTarget`,
-//!   `TemplateSource`, `Template` and `Header`; owns no definition.
+//! - `Schema index`: declares `Header`, `Producer` and `RustTarget`; owns no
+//!   definition.
 //!
 //! ## Limits
 //!
@@ -16,9 +16,3 @@ pub mod Header;
 pub mod Producer;
 
 pub mod RustTarget;
-
-pub mod Template;
-
-pub mod TemplateSource;
-
-pub mod TsTarget;

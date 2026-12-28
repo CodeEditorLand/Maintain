@@ -40,12 +40,6 @@ fn Fn() {
 	let Rust_Path = Root
 		.join("Element/Mountain/Configuration/Generated/Transport/Manifest.rs");
 
-	let Ts_Path =
-		Root.join("Element/Wind/Source/Transport/Generated/Manifest.ts");
-
-
-
-
 	assert!(
 		!Run::Fn(&Root, Verb::Enum::Transport, true).expect("transport dry run"),
 		"transport manifest is out of date; run `Maintain Codegen Transport`"
@@ -56,13 +50,6 @@ fn Fn() {
 		std::fs::read(&Rust_Path).expect("Rust manifest bytes after"),
 		"dry run leaves the Rust manifest unchanged"
 	);
-
-	assert_eq!(
-		std::fs::read(&Ts_Path).expect("TS manifest bytes"),
-		std::fs::read(&Ts_Path).expect("TS manifest bytes after"),
-		"dry run leaves the TS manifest unchanged"
-	);
-
 
 	assert!(!TransportCodegen::Fn::Fn(&Root, true).expect("transport dry run"), "Codegen::Output::Transport::Fn::Fn reports no change");
 }

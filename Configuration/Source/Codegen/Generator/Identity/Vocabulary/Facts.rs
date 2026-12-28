@@ -5,9 +5,10 @@
 //! - `Fn(Root:&Path) -> Result<Categories, String>`: read the store-backed Rest
 //!   facts (`commands`, `menus`, `keybindings` from `Target/Knowledge.redb`
 //!   through `Store::Contract::Command::Read`, `Store::Inventory::Menu::Read`
-//!   and `Store::Inventory::Keybinding::Read`), the Rest contribution fact
-//!   (`Element/Rest/Generated/Fact/contributions.json`) and the authored
-//!   supplemental language manifest
+//!   and `Store::Inventory::Keybinding::Read`), the typed Rest contribution
+//!   rows (`Store::Upstream::Contribution::Read` over the same
+//!   `Target/Knowledge.redb` store) and the authored supplemental language
+//!   manifest
 //!   (`Element/Mountain/Configuration/LanguageAssociations.json`), validate the
 //!   contribution schema tags, and return sorted, de-duplicated identifier
 //!   strings per vocabulary.
@@ -34,8 +35,8 @@
 //!
 //! ## Limits
 //!
-//! - Reads only the shared store and the two JSON facts; Rest owns the upstream
-//!   scan.
+//! - Reads only the shared store and the authored supplemental language
+//!   manifest; Rest owns the upstream scan.
 //! - Does not extract identifiers from upstream TypeScript sources directly.
 
 /// Relative path of the knowledge store holding the typed contribution rows.

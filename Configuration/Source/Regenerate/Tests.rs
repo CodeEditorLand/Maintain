@@ -16,7 +16,6 @@ fn Pipeline_Order_Is_Fixed() {
 			"Maintain Derivations",
 			"Maintain Provenance",
 			"Maintain Gate",
-			"Exchange Generation",
 			"Maintain Implementation",
 			"Maintain Manual",
 		]
@@ -54,12 +53,6 @@ fn Every_Stage_Declares_Exact_Commands_And_Expected_States() {
 	assert!(Stage::MaintainProvenance.Command().contains("Provenance"));
 
 	assert!(Stage::MaintainGate.Command().contains("Gate"));
-
-	assert!(
-		Stage::ExchangeGeneration
-			.Command()
-			.contains("Exchange.exe Generation --Root")
-	);
 
 	assert!(Stage::MaintainImplementation.Command().contains("Implementation"));
 

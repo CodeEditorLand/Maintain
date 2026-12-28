@@ -2,8 +2,6 @@
 //!
 //! ## Contract
 //!
-//! - `DefaultFactsDirectory`: generated Rest fact tree relative to the Land
-//!   root.
 //! - `DefaultEditorSource`: vendored VS Code source root relative to the root.
 //! - `DefaultAccessorSource`: Rest payload module that builds
 //!   `__CEL_SERVICES__`.
@@ -18,9 +16,6 @@
 //! ## Limits
 //!
 //! - Constants only; no logic.
-
-/// Generated Rest fact tree relative to the Land root.
-pub const DefaultFactsDirectory:&str = "Element/Rest/Generated/Fact";
 
 /// Vendored VS Code source root relative to the Land root.
 pub const DefaultEditorSource:&str =

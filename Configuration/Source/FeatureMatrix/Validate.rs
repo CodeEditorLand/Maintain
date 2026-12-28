@@ -372,20 +372,6 @@ pub fn Fn(
 		),
 	));
 
-	// Optional tables absent from the fact snapshot are an honest non-fatal
-	// gap, never a failure and never fabricated rows.
-	for Table in &Knowledge.Absent {
-		Gaps.push(GapRow {
-			ID:format!("optional-fact-absent:{Table}"),
-
-			Detail:format!(
-				"`{Table}.json` is not emitted by plain `Rest Fact` (only \
-				 `Rest Service Server Fact`); recorded count 0 with no \
-				 fabricated rows"
-			),
-		});
-	}
-
 	// 12. Sided distributions sum to their table counts.
 	let mut Problems:Vec<String> = Vec::new();
 

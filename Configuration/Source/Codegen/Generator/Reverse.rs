@@ -18,15 +18,23 @@
 //!   constructs the `RouteFacts` initialiser AST, renders it through
 //!   `oxc_codegen`, round-trips it and replaces only that initialiser span,
 //!   leaving the authored policy sections unchanged.
-//! - `Fn::Fn(LandRoot:&Path, DryRun:bool) -> Type<bool>`: derive the rows
-//!   through `Derive::Reverse::Fn::Fn`, render both outputs, validate the
-//!   TypeScript through `Codegen::Engine::Table::Validate`, write
-//!   `Element/Cocoon/Source/Protocol/Generated/ReverseRoutes.ts` through
+//! - `RenderProtocol::Fn(Protocol:&Project::Protocol::Struct) -> Type<String>`:
+//!   render the typed `ReverseProtocol` projection (`ReverseProtocolProxies`
+//!   and `ReverseProtocolShapes`) from the ExtHost protocol projection selected
+//!   from the same Rest fact rows and validate the TypeScript through
+//!   `Codegen::Engine::Table::Validate`.
+//! - `Fn::Fn(LandRoot:&Path, DryRun:bool) -> Type<bool>`: derive the rows and
+//!   the ExtHost protocol projection through `Derive::Reverse::Fn::Derive`,
+//!   render every output, validate the TypeScript through
+//!   `Codegen::Engine::Table::Validate`, write
+//!   `Element/Cocoon/Source/Protocol/Generated/ReverseRoutes.ts`,
+//!   `Element/Cocoon/Source/Protocol/Generated/ReverseAdapters.ts` and
+//!   `Element/Cocoon/Source/Protocol/Generated/ReverseProtocol.ts` through
 //!   `Codegen::Engine::Emit::Write`, and write the `RouteFacts` section of
 //!   `Element/Cocoon/Source/Protocol/Generated/ReversePolicy.ts` only when
 //!   their bytes differ and `DryRun` is false.
 //! - `MUST` derive the facts, never read the committed `RouteFacts` as input
-//!   (mechanism: `Derive::Reverse::Fn::Fn` ignores the generated section).
+//!   (mechanism: `Derive::Reverse::Fn::Derive` ignores the generated section).
 //! - `MUST` count distinct keys (`ReverseRouteCount`), notification rows,
 //!   request rows and all rows from the same row list (mechanism: one pass over
 //!   `Rows`).
@@ -68,3 +76,5 @@ pub mod Render;
 pub mod RenderAdapters;
 
 pub mod RenderPolicy;
+
+pub mod RenderProtocol;

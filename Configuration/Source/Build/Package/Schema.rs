@@ -9,10 +9,11 @@
 //!   kind, platform, features), the canonical `land.build-plan/1` projection
 //!   (`plan`), the feature lists, `counts`, `exeSha256`, the node record, the
 //!   resource map, timestamps and optional test evidence.
-//! - `Package_Facts`: the wire input the copy driver supplies to
-//!   `Build::Package::Emit`. It never carries counts, hashes, timestamps or
-//!   plan metadata: the emitter derives those from the copied tree and the
-//!   canonical plan.
+//! - `Package_Source`: the typed source `Build::Package::Source::Derive`
+//!   resolves from the canonical plan, the resolved build environment and the
+//!   caller request. It never carries counts, hashes or timestamps: the emitter
+//!   derives those from the copied tree and the canonical plan, and
+//!   `Build::Package::Copy` materializes exactly this source.
 //! - `Verify_Report`: the `land.package-verify/1` result of
 //!   `Build::Package::Verify`, mirroring the manifest, hash, coverage and count
 //!   checks consumers need.
@@ -28,8 +29,8 @@
 //! - Schema only: no file I/O, hashing, path walking or plan resolution. Those
 //!   live in the sibling `Checksum`, `Emit`, `Verify` and `Ledger` children.
 //! - JSON stays an external boundary: `BUILD.json` is the portable package wire
-//!   document and the ledger is a `.notes` report projection. Internal derived
-//!   knowledge stays in typed rows.
+//!   document and the ledger is a human-readable report projection. Internal
+//!   derived knowledge stays in typed rows.
 
 /// The portable package manifest schema identifier.
 pub const Schema_ID:&str = "land.portable-package/v1";
@@ -239,7 +240,7 @@ pub struct Executable_Metadata {
 	pub SHA256:String,
 }
 
-/// The executable facts the copy driver supplies before hashing.
+/// The executable facts the package source records before hashing.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct Executable_Facts {
 	/// The executable name under `app/`.
@@ -279,7 +280,7 @@ pub struct Node_Metadata {
 	pub SHA256:String,
 }
 
-/// The node facts the copy driver supplies before hashing.
+/// The node facts the package source records before hashing.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct Node_Facts {
 	/// The node executable name under `app/`.
@@ -475,7 +476,7 @@ pub struct Package_Manifest {
 	#[serde(rename = "bundleMode", default)]
 	pub Bundle_Mode:String,
 
-	/// The source commit recorded by the copy driver.
+	/// The source commit recorded by the package source.
 	#[serde(rename = "commit")]
 	pub Commit:String,
 
@@ -548,91 +549,78 @@ pub struct Package_Manifest {
 	pub Notes:Vec<String>,
 }
 
-/// The wire input the copy driver supplies to `Build::Package::Emit`.
-#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
-pub struct Package_Facts {
+/// The typed package source `Build::Package::Source::Derive` resolves and
+/// `Build::Package::Copy` materializes.
+#[derive(Debug, Clone, PartialEq)]
+pub struct Package_Source {
+	/// The Land root the source was derived from.
+	pub Land_Root:String,
+
 	/// The build kind (`product` or `test`).
-	#[serde(rename = "buildKind")]
 	pub Build_Kind:String,
 
 	/// The package source (`Tauri` or `Rest`).
-	#[serde(rename = "source")]
 	pub Source:String,
 
 	/// The package variant label.
-	#[serde(rename = "variant")]
 	pub Variant:String,
 
 	/// The package flavor label.
-	#[serde(rename = "flavor")]
 	pub Flavor:String,
 
 	/// The generated build profile name.
-	#[serde(rename = "profile")]
 	pub Profile:String,
 
 	/// The target label (`debug` or `release`).
-	#[serde(rename = "target")]
 	pub Target:String,
 
 	/// The source commit.
-	#[serde(rename = "commit")]
 	pub Commit:String,
 
 	/// The build command line.
-	#[serde(rename = "command")]
 	pub Command:String,
 
 	/// The host label.
-	#[serde(rename = "host")]
 	pub Host:String,
 
 	/// The absolute package root.
-	#[serde(rename = "packageRoot")]
 	pub Package_Root:String,
 
 	/// The absolute `app/` root.
-	#[serde(rename = "appRoot")]
 	pub App_Root:String,
 
 	/// The absolute build target directory.
-	#[serde(rename = "targetDir")]
 	pub Target_Dir:String,
 
 	/// The resource map kind.
-	#[serde(rename = "mapKind")]
 	pub Map_Kind:String,
 
 	/// The resource map object.
-	#[serde(rename = "map")]
 	pub Map:Value,
 
 	/// The selected destination paths.
-	#[serde(rename = "destinations", default)]
 	pub Destinations:Vec<String>,
 
 	/// The executable facts for Tauri packages; null for Rest packages.
-	#[serde(rename = "exe", default)]
 	pub Executable:Option<Executable_Facts>,
 
+	/// The absolute executable path to copy for Tauri packages; null for Rest
+	/// packages.
+	pub Executable_Path:Option<String>,
+
 	/// The node facts.
-	#[serde(rename = "node")]
 	pub Node:Node_Facts,
 
 	/// The HTTP entrypoint name when present.
-	#[serde(rename = "httpEntrypoint", default)]
 	pub HTTP_Entrypoint:Option<String>,
 
 	/// Whether the HTTP entrypoint is present.
-	#[serde(rename = "httpEntrypointPresent", default)]
 	pub HTTP_Entrypoint_Present:bool,
 
 	/// Test evidence for a test build.
-	#[serde(rename = "test", default)]
 	pub Test:Option<Test_Metadata>,
 
 	/// Packaging notes.
-	#[serde(rename = "notes", default)]
 	pub Notes:Vec<String>,
 }
 

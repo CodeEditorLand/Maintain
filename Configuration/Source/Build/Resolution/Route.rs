@@ -25,18 +25,18 @@
 //!   `ServerBrowser` R1, `ServerNode` R33, `Sidecar` R3, `Sky` R25, `Static`
 //!   R4, `Worker` R10, `WorkerBrowser` R23, `HeadlessWorker` R34; unknown names
 //!   fall back to R3).
-//! - `Shells()`/`Route_Of(Shell)`: read the reflected `routeShell.json` fact
-//!   (`Element/Rest/Generated/Fact/routeShell.json`, rows of
-//!   `Common::RouteShell::Row::Row` with `Origin`) at runtime, locating it from
-//!   the cwd (`Rest/Generated/Fact/routeShell.json`,
-//!   `Element/Rest/Generated/Fact/routeShell.json`,
-//!   `../Rest/Generated/Fact/routeShell.json`) through a `OnceLock` cache.
-//!   `Shells()` returns the ten fact `Variant`s; `Route_Of(Shell)` looks up the
-//!   row by `Variant` and returns its `RouteID` (e.g. Browser R1, Mountain R3,
-//!   Node R33). The authored lists below are fallback only: when the fact is
-//!   absent, unreadable or empty the authored shell list and mapping are used
-//!   and one warning is printed. `Build::Resolution::Variant` re-exposes these
-//!   names and declares none of its own.
+//! - `Shells()`/`Route_Of(Shell)`: read the reflected route shell rows
+//!   (`Store::Upstream::RouteShell`, rows of `Common::RouteShell::Row::Row`
+//!   with `Origin`) from the typed `Target/Knowledge.redb` store at runtime,
+//!   locating the store from the cwd (`../Target/Knowledge.redb`,
+//!   `Target/Knowledge.redb`, `../../Target/Knowledge.redb`) through a
+//!   `OnceLock` cache. No JSON fact file is read. `Shells()` returns the ten
+//!   fact `Variant`s; `Route_Of(Shell)` looks up the row by `Variant` and
+//!   returns its `RouteID` (e.g. Browser R1, Mountain R3, Node R33). The
+//!   authored lists below are fallback only: when the store is absent,
+//!   unreadable or the table is empty the authored shell list and mapping are
+//!   used and one warning is printed. `Build::Resolution::Variant` re-exposes
+//!   these names and declares none of its own.
 //! - `Presets::List()`: the Wind route preset names are read from Wind's
 //!   `RoutePresets.ts` (`Element/Wind/Source/Configuration/Route/Value/
 //!   RoutePresets.ts`), which carries presets Mountain's `PRESETS` omits

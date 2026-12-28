@@ -215,10 +215,11 @@ facts. `Transport` renders the Rust and TypeScript transport manifest tables
 [Common][Common] 🧑🏻‍🏭 DTO families (207 names, 52 outputs; classification Mapped
 22 / Pending 61 / Allow 26 = 109 serde sites).
 
-`Model/Generation.json` is the generator registry: 31 generators and 87 outputs,
+`Model/Generation.json` is the generator registry: 38 generators and 120 outputs,
 owned by [Maintain][Maintain] 💪🏻, [Water][Water] 💧, [Exchange][Exchange] 🔁 and
-[Common][Common] 🧑🏻‍🏭. [Exchange][Exchange] 🔁 projects it into its generated
-`Generation.json`.
+[Common][Common] 🧑🏻‍🏭. [Exchange][Exchange] 🔁 reads it as data through
+`Exchange::Generation::Fn`, which returns the typed generation summary in
+memory with no generated JSON.
 
 ### Template, Documentation and Derive 📚
 

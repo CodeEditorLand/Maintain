@@ -2,22 +2,31 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(LandRoot:&Path) -> Type<Vec<Route::Struct::Struct>>`: derive one row
-//!   per reverse route from four inputs:
+//! - `Derive(LandRoot:&Path) -> Type<Project::Derived::Struct::Struct>`:
+//!   derive one row per reverse route from four inputs and select the ExtHost
+//!   protocol projection from the same Rest fact rows:
 //!   - the authored policy in
 //!     `Element/Cocoon/Source/Protocol/Generated/ReversePolicy.ts`
 //!     (`RouteKeyGroups`, `RouteBindings`, `RouteKindOverrides`,
 //!     `LegacyAliasGroups`, `DynamicShapeTargets`, `DynamicProxyTargets`,
 //!     `IntentionalUnmappedSenders`);
-//!   - the Rest protocol facts `proxies.json` and `schemas.json` read through
+//!   - the Rest protocol fact rows `Store::Contract::Proxy` and
+//!     `Store::Contract::Schema` read from `Target/Knowledge.redb` through
 //!     `Build::Contract::Fact::Read::Fn` (`ExtHost*Shape` and
 //!     `MainThread*Shape` methods);
 //!   - the Mountain/Vine sender scan in `Sender::Collect::Fn` (the keys
 //!     Mountain actually sends and their kinds);
 //!   - the literal witness scan in `Sender::Fn::Fn` for `Source`.
-//!   It returns `Key`, `Kind`, `Shape`, `Proxy`, `Family`, `HandlerID` and
-//!   `Source`, sorted by `Key` then `Kind`. The current table derives 688 rows
-//!   (347 notifications, 341 requests) over 684 distinct keys.
+//!   `Rows` carries `Key`, `Kind`, `Shape`, `Proxy`, `Family`, `HandlerID`,
+//!   `Parameters`, `Codecs` and `Source`, sorted by `Key` then `Kind`.
+//!   `Protocol` carries the `ExtHost*` proxy rows (`ID`, `Interface`) and the
+//!   `ExtHost*` interface shape rows (`Name`, unique `$` method names) of
+//!   `vs/workbench/api/common/extHost.protocol.ts`, sorted deterministically
+//!   with no inheritance resolution. The current table derives 688 rows (347
+//!   notifications, 341 requests) over 684 distinct keys.
+//! - `Fn(LandRoot:&Path) -> Type<Vec<Route::Struct::Struct>>`: the existing
+//!   row-only entry point; returns `Derive(LandRoot)?.Rows` so Maintain tests
+//!   keep one redb read and no duplicate loader.
 //! - `MUST` keep `RouteFacts` out of the derivation input: the committed
 //!   `RouteFacts` export is a generated parity output, not a source.
 //! - `MUST` derive a target from the protocol index when the key is an

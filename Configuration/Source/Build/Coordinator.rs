@@ -70,7 +70,7 @@
 //!   `compile`, `stage`, `build`, `package`, `verify`, `settle`) through one
 //!   session and folds each hook through `Store::Workflow::Procedure::Advance`
 //!   exactly like `Build::Driver::Procedure::Run`; `Run_Legacy` runs the real
-//!   legacy profile sequence `Prepare -> Execute -> Size`. Both return `None`
+//!   legacy profile sequence `Prepare -> Execute -> Size -> Package`. Both return `None`
 //!   when already inside a Tokio runtime or when the current-thread runtime
 //!   cannot be built, so the caller falls back to the synchronous path.
 //! - Shutdown: the last external `Handle` sends `Shutdown`; the owner
@@ -2708,8 +2708,9 @@ pub fn Run_Export(
 	Some((Steps, Result))
 }
 
-/// Run the real legacy profile sequence `Prepare -> Execute -> Size` through a
-/// fresh coordinator session.
+/// Run the real legacy profile sequence `Prepare -> Execute -> Size ->
+/// Package` through a fresh coordinator session. The package stage is a no-op
+/// unless `Request.Requested` is true.
 ///
 /// Returns `None` when already inside a Tokio runtime or when the
 /// current-thread runtime cannot be built, so the caller falls back to the
@@ -2717,6 +2718,10 @@ pub fn Run_Export(
 /// failing `Prepare`/`Execute` is preserved; coordinator-generated refusals
 /// surface as `Enum::Refused`.
 pub fn Run_Legacy(
+	Root:&std::path::Path,
+
+	Plan_Value:&crate::Build::Resolution::Plan::Struct,
+
 	Profile:&str,
 
 	Config:&crate::Configuration::Struct,
@@ -2724,6 +2729,8 @@ pub fn Run_Legacy(
 	Environment:&std::collections::HashMap<String, String>,
 
 	BuildArgs:&[String],
+
+	Request:&crate::Build::Package::Stage::Request,
 ) -> Option<crate::Runtime::Error::Result::Type<()>> {
 	if tokio::runtime::Handle::try_current().is_ok() {
 		return None;
@@ -2765,6 +2772,8 @@ pub fn Run_Legacy(
 
 					"size" => Stage_Kind::Size,
 
+					"package" => Stage_Kind::Package,
+
 					Other => Stage_Kind::Named(Other.to_string()),
 				};
 
@@ -2780,6 +2789,12 @@ pub fn Run_Legacy(
 	let Environment = Environment.clone();
 
 	let BuildArgs = BuildArgs.to_vec();
+
+	let Root = Root.to_path_buf();
+
+	let Plan_Value = Plan_Value.clone();
+
+	let Request = Request.clone();
 
 	let Slot:Arc<Mutex<Option<crate::Runtime::Error::Enum>>> =
 		Arc::new(Mutex::new(None));
@@ -2836,6 +2851,26 @@ pub fn Run_Legacy(
 				);
 
 				Ok(String::from("sizes reported"))
+			},
+
+			Stage_Kind::Package => {
+				if !Request.Requested {
+					Ok(String::from("package not requested"))
+				} else {
+					match crate::Build::Package::Stage::Stage_Package(
+						&Root,
+						&Plan_Value,
+						&Environment,
+						&Request,
+					) {
+						Ok(Outcome) => Ok(format!(
+							"portable package verified: {}",
+							Outcome.Manifest_SHA256
+						)),
+
+						Err(Cause) => Err(Cause),
+					}
+				}
 			},
 
 			Other => {

@@ -47,7 +47,7 @@ pub enum Pipeline {
 	/// The export procedure hooks (`resolve` through `settle`).
 	Export,
 
-	/// The legacy profile sequence (`prepare`, `execute`, `size`).
+	/// The legacy profile sequence (`prepare`, `execute`, `size`, `package`).
 	Legacy,
 }
 
@@ -394,6 +394,19 @@ const Legacy_Stages:&[Stage_Declaration] = &[
 		Outputs:&["Stage/Legacy/size"],
 
 		Read_Only:true,
+
+		From_Producers:false,
+	},
+	Stage_Declaration {
+		ID:"package",
+
+		Pipeline:Pipeline::Legacy,
+
+		Inputs:&["Stage/Legacy/execute"],
+
+		Outputs:&["Stage/Legacy/package"],
+
+		Read_Only:false,
 
 		From_Producers:false,
 	},

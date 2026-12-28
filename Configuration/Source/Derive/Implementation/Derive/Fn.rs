@@ -177,22 +177,29 @@ pub fn Fn(LandRoot:&Path, InFlight:&[Flight]) -> Result<Ledger, String> {
 
 	let RegistryText = Read(LandRoot, HandlerRegistry)?;
 
-	let HandlersRegistry:Registry = serde_json::from_str(&RegistryText)
-		.map_err(|Why| format!("implementation: {HandlerRegistry}: {Why}"))?;
+	let HandlersRegistry = Table(&RegistryText, HandlerRegistry, "HANDLERS")?;
 
 	let mut HandlerWires:BBTreeSet<String> = BBTreeSet::new();
 
-	for Each in &HandlersRegistry.Handlers {
-		HandlerWires.insert(Each.WireName.clone());
+	for Each in &HandlersRegistry {
+		let FunctionName = Each.get("FunctionName").cloned().unwrap_or_default();
 
-		let State = match LandRoot.join(&Each.File).is_file() {
+		let WireName = Each.get("WireName").cloned().unwrap_or_default();
+
+		let File = Each.get("File").cloned().unwrap_or_default();
+
+		let Module = Each.get("Module").cloned().unwrap_or_default();
+
+		HandlerWires.insert(WireName.clone());
+
+		let State = match LandRoot.join(&File).is_file() {
 			true => String::from("Implemented"),
 
 			false => String::from("Missing"),
 		};
 
 		Rows.push(Row {
-			ID:format!("Handler/{}", Each.WireName),
+			ID:format!("Handler/{WireName}"),
 
 			Kind:String::from("Handler"),
 
@@ -204,12 +211,12 @@ pub fn Fn(LandRoot:&Path, InFlight:&[Flight]) -> Result<Ledger, String> {
 
 			Owner:String::from("Mountain"),
 
-			Path:Each.File.clone(),
+			Path:File,
 
 			Evidence:vec![
 				String::from(HandlerRegistry),
-				format!("Module:{}", Each.Module),
-				format!("Function:{}", Each.FunctionName),
+				format!("Module:{Module}"),
+				format!("Function:{FunctionName}"),
 			],
 
 			InFlight:false,
@@ -780,17 +787,6 @@ pub fn Fn(LandRoot:&Path, InFlight:&[Flight]) -> Result<Ledger, String> {
 		|> Map(|Each| Each.len())
 		|> Or(0));
 
-	let Exchange = JSONValue(LandRoot, ExchangeGeneration)?;
-
-	let ExchangeCount = |Key:&str| -> usize {
-		M!(Exchange
-			|> Key("counts")
-			|> Child(Key)
-			|> Numbered
-			|> Map(|Each| Each as usize)
-			|> Or(0))
-	};
-
 	let CommonDTOValue = JSONValue(LandRoot, CommonDTO)?;
 
 	let DTOFamilies = M!(CommonDTOValue |> Key("Families") |> Listed);
@@ -1078,7 +1074,7 @@ pub fn Fn(LandRoot:&Path, InFlight:&[Flight]) -> Result<Ledger, String> {
 
 	Pins.insert(
 		String::from("HandlerRegistry.Handlers"),
-		HandlersRegistry.Handlers.len(),
+		HandlersRegistry.len(),
 	);
 
 	Pins.insert(String::from("EffectClaims.Rows"), ClaimRows.len());
@@ -1279,41 +1275,6 @@ pub fn Fn(LandRoot:&Path, InFlight:&[Flight]) -> Result<Ledger, String> {
 
 	Pins.insert(String::from("Generation.Renderer.Tsrs"), GenerationTsrs);
 
-	Pins.insert(
-		String::from("Exchange.Generation.Generators"),
-		ExchangeCount("generators"),
-	);
-
-	Pins.insert(
-		String::from("Exchange.Generation.Outputs"),
-		ExchangeCount("outputs"),
-	);
-
-	Pins.insert(
-		String::from("Exchange.Generation.Owners"),
-		ExchangeCount("owners"),
-	);
-
-	Pins.insert(
-		String::from("Exchange.Generation.Registered"),
-		ExchangeCount("registered"),
-	);
-
-	Pins.insert(
-		String::from("Exchange.Generation.Migrated"),
-		ExchangeCount("migrated"),
-	);
-
-	Pins.insert(
-		String::from("Exchange.Generation.Legacy"),
-		ExchangeCount("legacy"),
-	);
-
-	Pins.insert(
-		String::from("Exchange.Generation.Dialects"),
-		ExchangeCount("dialects"),
-	);
-
 	Pins.insert(String::from("DTO.Families"), DTOFamilyCount);
 
 	Pins.insert(String::from("DTO.Names"), DTONames);
@@ -1500,7 +1461,7 @@ pub fn Fn(LandRoot:&Path, InFlight:&[Flight]) -> Result<Ledger, String> {
 
 			Path:String::from(HandlerRegistry),
 
-			Rows:HandlersRegistry.Handlers.len(),
+			Rows:HandlersRegistry.len(),
 
 			Role:String::from(
 				"Generated Wind IPC handler registry; each handler file checked.",
@@ -1699,26 +1660,6 @@ pub fn Fn(LandRoot:&Path, InFlight:&[Flight]) -> Result<Ledger, String> {
 				GenerationCount("Registered"),
 				GenerationCount("Migrated"),
 				GenerationCount("Legacy"),
-			),
-		},
-		Source {
-			ID:String::from("Exchange.Generation"),
-
-			Kind:String::from("GeneratedCatalog"),
-
-			Path:String::from(ExchangeGeneration),
-
-			Rows:ExchangeCount("generators"),
-
-			Role:format!(
-				"Derived Exchange generation catalog; {} generators, {} \
-				 outputs, {} owners, {} Registered / {} Migrated / {} Legacy.",
-				ExchangeCount("generators"),
-				ExchangeCount("outputs"),
-				ExchangeCount("owners"),
-				ExchangeCount("registered"),
-				ExchangeCount("migrated"),
-				ExchangeCount("legacy"),
 			),
 		},
 		Source {
@@ -2876,7 +2817,7 @@ pub fn Fn(LandRoot:&Path, InFlight:&[Flight]) -> Result<Ledger, String> {
 			),
 			String::from(
 				"Re-read Common Channel.rs, SkyEvent.rs, SkyChannels.ts, \
-				 HandlerRegistry.json, EffectClaims.rs, ReverseRoutes.ts, \
+				 HandlerRegistry.rs, EffectClaims.rs, ReverseRoutes.ts, \
 				 Relay.ts, ReversePolicy.ts and Tile.rs.",
 			),
 			String::from(
@@ -2932,8 +2873,7 @@ pub fn Fn(LandRoot:&Path, InFlight:&[Flight]) -> Result<Ledger, String> {
 			),
 			String::from(
 				"Re-read Maintain/Model/Generation.json, \
-				 Exchange/Configuration/Generated/Generation.json, Common and \
-				 Mountain DTO manifests, \
+				 Common and Mountain DTO manifests, \
 				 Mountain/Configuration/Generated/Transport/Manifest.rs and the \
 				 Vine/Cocoon/Wind route tables.",
 			),
@@ -3066,16 +3006,6 @@ pub fn Fn(LandRoot:&Path, InFlight:&[Flight]) -> Result<Ledger, String> {
 				GenerationCount("Migrated"),
 				GenerationCount("Legacy"),
 				GenerationTsrs,
-			),
-			format!(
-				"Exchange generation catalog: {} generators, {} outputs, {} \
-				 owners, {} Registered / {} Migrated / {} Legacy.",
-				ExchangeCount("generators"),
-				ExchangeCount("outputs"),
-				ExchangeCount("owners"),
-				ExchangeCount("registered"),
-				ExchangeCount("migrated"),
-				ExchangeCount("legacy"),
 			),
 			format!(
 				"DTO: {} families / {} names / {} outputs; {} Mapped / {} \
@@ -3232,7 +3162,6 @@ use crate::Derive::Implementation::{
 			StoreVocabulary::Const as StoreVocabulary,
 		},
 		Maintain::{
-			ExchangeGeneration::Const as ExchangeGeneration,
 			GenerationRegistry::Const as GenerationRegistry,
 			MountainDTO::Const as MountainDTO,
 		},
@@ -3295,7 +3224,6 @@ use crate::Derive::Implementation::{
 			Verification::Struct as Verification,
 		},
 		Table::{
-			Registry::Struct as Registry,
 			RestProxyRow::Struct as RestProxyRow,
 			RestSurfaceRow::Struct as RestSurfaceRow,
 			ReverseRow::Struct as ReverseRow,

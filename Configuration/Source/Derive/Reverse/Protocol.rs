@@ -4,13 +4,15 @@
 //!
 //! - `Fn(Proxies:&[Store::Contract::Proxy::Type],
 //!   Schemas:&[Store::Contract::Schema::Type]) -> Result<Struct, Vec<String>>`:
-//!   read the Rest `proxies.json` and `schemas.json` rows into an index of the
-//!   `ExtHost*` proxy shapes, their `ExtHost*Shape` interface methods and
-//!   signatures, the method owners (method name to the proxy IDs that declare
-//!   it), the known shape names (proxy ID and interface name with `Shape`
-//!   removed) and the `MainThread*Shape` method names.
+//!   read the Rest `Store::Contract::Proxy` and `Store::Contract::Schema` rows
+//!   from `Target/Knowledge.redb` into an index of the `ExtHost*` proxy
+//!   shapes, their `ExtHost*Shape` interface methods and signatures, the
+//!   method owners (method name to the proxy IDs that declare it), the known
+//!   shape names (proxy ID and interface name with `Shape` removed) and the
+//!   `MainThread*Shape` method names.
 //! - `MUST` refuse a proxy row whose named interface is absent from
-//!   `schemas.json` as `Err(Vec<String>)` (mechanism: interface lookup).
+//!   the `Store::Contract::Schema` rows as `Err(Vec<String>)` (mechanism:
+//!   interface lookup).
 //! - `MUST` collect both `ExtHost*Shape` and `MainThread*Shape` methods:
 //!   `ExtHost*` proxies are the reverse targets and `MainThread*` shapes are
 //!   recorded separately so a reverse target is never confused with a

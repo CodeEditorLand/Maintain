@@ -29,9 +29,6 @@ pub const MountainManifest:&str = "Element/Mountain/Cargo.toml";
 /// live.
 pub const MountainSource:&str = "Element/Mountain/Configuration/Source";
 
-/// Generated Rest fact tree (the parsed VS Code knowledge).
-pub const FactsDirectory:&str = "Element/Rest/Generated/Fact";
-
 /// Fact tables joined into the matrix counts, required in every fact snapshot.
 /// `schemas.json` (105 MB) and `consumers.json` are deliberately excluded from
 /// the count map: the former is a payload schema corpus, the latter an edge
@@ -52,10 +49,10 @@ pub const FactTables:&[&str] = &[
 ];
 
 /// Fact tables that plain `Rest Fact` does not emit (only `Rest Service Server
-/// Fact` does). When absent the matrix records a count of 0 and reports a
-/// non-fatal `optional-fact-absent:<table>` gap — no rows are fabricated. When
-/// present the table is parsed and counted exactly like a required table; a
-/// malformed optional table is still an error.
+/// Fact` does). When absent the store reader yields zero rows and the matrix
+/// records a count of 0 — no rows are fabricated. When present the table is
+/// counted exactly like a required table; a malformed optional table is still
+/// an error.
 pub const OptionalFactTables:&[&str] = &["packages"];
 
 /// Fact tables whose rows carry a `Side` (`browser`/`node`/`both`/`unknown`).

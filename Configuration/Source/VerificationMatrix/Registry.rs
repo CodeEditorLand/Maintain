@@ -506,7 +506,16 @@ pub fn Rows() -> &'static [Row] {
 
 			Structural_Gates:&[Validator("service-graph")],
 
-			Unit_Tests:&[],
+			Unit_Tests:&[
+				Test(
+					"Element/Maintain/Test/ServiceGraph.rs",
+					"Disabled_Impact_Reports_Service_Left_Without_Registrant",
+				),
+				Test(
+					"Element/Maintain/Test/ServiceGraph.rs",
+					"Validate_Land_Root_Reports_Summary",
+				),
+			],
 
 			Vitest_Tests:&[],
 
@@ -514,7 +523,9 @@ pub fn Rows() -> &'static [Row] {
 
 			Evidence:&[],
 
-			Negative_Controls:&[],
+			Negative_Controls:&[Unit_Control(
+				"Element/Maintain/Test/ServiceGraph.rs#Disabled_Impact_Reports_Service_Left_Without_Registrant",
+			)],
 		},
 		Row {
 			ID:"ownership.dependency-graph",
@@ -626,7 +637,32 @@ pub fn Rows() -> &'static [Row] {
 				Validator("tauri-patch-boundary"),
 			],
 
-			Unit_Tests:&[],
+			Unit_Tests:&[
+				Test(
+					"Element/Maintain/Configuration/Source/Tools/TauriSurface/Tests.rs",
+					"CapabilityPermissionsRejectUnknownAndRedundantGrants",
+				),
+				Test(
+					"Element/Maintain/Configuration/Source/Tools/TauriSurface/Tests.rs",
+					"ValidateCspRejectsUnknownDirectivesAndMalformedSources",
+				),
+				Test(
+					"Element/Maintain/Configuration/Source/Tools/TauriSurface/Tests.rs",
+					"ValidateMIMERowsRequiresUniqueSortedCanonicalRows",
+				),
+				Test(
+					"Element/Maintain/Configuration/Source/Tools/TauriSurface/Tests.rs",
+					"TheRepositoryTauriSecuritySurfaceIsFreshAndValid",
+				),
+				Test(
+					"Element/Maintain/Configuration/Source/Tools/TauriSurface/Tests.rs",
+					"ProfileProjectionMapsFeaturesToExactCommandsAndCsp",
+				),
+				Test(
+					"Element/Maintain/Configuration/Source/Tools/TauriSurface/Tests.rs",
+					"AggregateDefaultArtifactsStillListEveryRegisteredCommand",
+				),
+			],
 
 			Vitest_Tests:&[],
 
@@ -634,7 +670,17 @@ pub fn Rows() -> &'static [Row] {
 
 			Evidence:&[],
 
-			Negative_Controls:&[],
+			Negative_Controls:&[
+				Unit_Control(
+					"Element/Maintain/Configuration/Source/Tools/TauriSurface/Tests.rs#CapabilityPermissionsRejectUnknownAndRedundantGrants",
+				),
+				Unit_Control(
+					"Element/Maintain/Configuration/Source/Tools/TauriSurface/Tests.rs#ValidateCspRejectsUnknownDirectivesAndMalformedSources",
+				),
+				Unit_Control(
+					"Element/Maintain/Configuration/Source/Tools/TauriSurface/Tests.rs#ValidateMIMERowsRequiresUniqueSortedCanonicalRows",
+				),
+			],
 		},
 		Row {
 			ID:"contract.build-config",
@@ -647,7 +693,16 @@ pub fn Rows() -> &'static [Row] {
 
 			Structural_Gates:&[Validator("build-config")],
 
-			Unit_Tests:&[],
+			Unit_Tests:&[
+				Test(
+					"Element/Maintain/Configuration/Source/Tools/BuildConfig/Tests.rs",
+					"RepositoryBuildConfigPasses",
+				),
+				Test(
+					"Element/Maintain/Configuration/Source/Tools/BuildConfig/Tests.rs",
+					"ConfigProfileJobsAndLtoAreReported",
+				),
+			],
 
 			Vitest_Tests:&[],
 
@@ -655,7 +710,9 @@ pub fn Rows() -> &'static [Row] {
 
 			Evidence:&[],
 
-			Negative_Controls:&[],
+			Negative_Controls:&[Unit_Control(
+				"Element/Maintain/Configuration/Source/Tools/BuildConfig/Tests.rs#ConfigProfileJobsAndLtoAreReported",
+			)],
 		},
 		Row {
 			ID:"contract.facts",
@@ -668,7 +725,10 @@ pub fn Rows() -> &'static [Row] {
 
 			Structural_Gates:&[Validator("facts"), Validator("fact-keys")],
 
-			Unit_Tests:&[],
+			Unit_Tests:&[Test(
+				"Element/Maintain/Configuration/Source/Validate/Check/Facts.rs",
+				"Contribution_Registry_Accepts_Fresh_Artifacts_And_Refuses_Stale",
+			)],
 
 			Vitest_Tests:&[],
 
@@ -676,7 +736,9 @@ pub fn Rows() -> &'static [Row] {
 
 			Evidence:&[],
 
-			Negative_Controls:&[],
+			Negative_Controls:&[Unit_Control(
+				"Element/Maintain/Configuration/Source/Validate/Check/Facts.rs#Contribution_Registry_Accepts_Fresh_Artifacts_And_Refuses_Stale",
+			)],
 		},
 		Row {
 			ID:"contract.knowledge-dce",
@@ -830,7 +892,28 @@ pub fn Rows() -> &'static [Row] {
 
 			Structural_Gates:&[Validator("nls")],
 
-			Unit_Tests:&[],
+			Unit_Tests:&[
+				Test(
+					"Element/Maintain/Configuration/Source/Tools/NLS/Tests.rs",
+					"ConsistentArtefactsPassEveryCheck",
+				),
+				Test(
+					"Element/Maintain/Configuration/Source/Tools/NLS/Tests.rs",
+					"MetadataMismatchAndMissingSlotAreReported",
+				),
+				Test(
+					"Element/Maintain/Configuration/Source/Tools/NLS/Tests.rs",
+					"LocaleMissingAndUnusedTranslationsAreReported",
+				),
+				Test(
+					"Element/Maintain/Configuration/Source/Tools/NLS/Tests.rs",
+					"ProjectionDriftReportsMissingAndStaleFilesWithoutWriting",
+				),
+				Test(
+					"Element/Maintain/Configuration/Source/Tools/NLS/Tests.rs",
+					"ProjectionRefusesMalformedUpstreamInputs",
+				),
+			],
 
 			Vitest_Tests:&[],
 
@@ -838,7 +921,20 @@ pub fn Rows() -> &'static [Row] {
 
 			Evidence:&[],
 
-			Negative_Controls:&[],
+			Negative_Controls:&[
+				Unit_Control(
+					"Element/Maintain/Configuration/Source/Tools/NLS/Tests.rs#MetadataMismatchAndMissingSlotAreReported",
+				),
+				Unit_Control(
+					"Element/Maintain/Configuration/Source/Tools/NLS/Tests.rs#LocaleMissingAndUnusedTranslationsAreReported",
+				),
+				Unit_Control(
+					"Element/Maintain/Configuration/Source/Tools/NLS/Tests.rs#ProjectionDriftReportsMissingAndStaleFilesWithoutWriting",
+				),
+				Unit_Control(
+					"Element/Maintain/Configuration/Source/Tools/NLS/Tests.rs#ProjectionRefusesMalformedUpstreamInputs",
+				),
+			],
 		},
 		Row {
 			ID:"contract.coverage-matrix",
@@ -851,10 +947,24 @@ pub fn Rows() -> &'static [Row] {
 
 			Structural_Gates:&[Validator("coverage-matrix")],
 
-			Unit_Tests:&[Test(
-				"Element/Maintain/Configuration/Source/Tools/CoverageMatrix/Tests.rs",
-				"RepositoryCoverageMatrixIsConsistent",
-			)],
+			Unit_Tests:&[
+				Test(
+					"Element/Maintain/Configuration/Source/Tools/CoverageMatrix/Tests.rs",
+					"ConsistentFixtureHasNoErrorsOrDrifts",
+				),
+				Test(
+					"Element/Maintain/Configuration/Source/Tools/CoverageMatrix/Tests.rs",
+					"DriftIsDetectedAndFixedOnlyInDerivedTables",
+				),
+				Test(
+					"Element/Maintain/Configuration/Source/Tools/CoverageMatrix/Tests.rs",
+					"DuplicateOperationIsAStructuralError",
+				),
+				Test(
+					"Element/Maintain/Configuration/Source/Tools/CoverageMatrix/Tests.rs",
+					"RepositoryCoverageMatrixIsConsistent",
+				),
+			],
 
 			Vitest_Tests:&[],
 
@@ -862,7 +972,14 @@ pub fn Rows() -> &'static [Row] {
 
 			Evidence:&[],
 
-			Negative_Controls:&[],
+			Negative_Controls:&[
+				Unit_Control(
+					"Element/Maintain/Configuration/Source/Tools/CoverageMatrix/Tests.rs#DriftIsDetectedAndFixedOnlyInDerivedTables",
+				),
+				Unit_Control(
+					"Element/Maintain/Configuration/Source/Tools/CoverageMatrix/Tests.rs#DuplicateOperationIsAStructuralError",
+				),
+			],
 		},
 		Row {
 			ID:"contract.oxc-facade",
@@ -875,7 +992,20 @@ pub fn Rows() -> &'static [Row] {
 
 			Structural_Gates:&[Validator("oxc-facade")],
 
-			Unit_Tests:&[],
+			Unit_Tests:&[
+				Test(
+					"Element/Maintain/Test/OxcFacade.rs",
+					"scan_text_counts_direct_imports_ast_visit_and_qualified_paths",
+				),
+				Test(
+					"Element/Maintain/Test/OxcFacade.rs",
+					"scan_text_accepts_facade_paths_and_ignores_comments",
+				),
+				Test(
+					"Element/Maintain/Test/OxcFacade.rs",
+					"live_tree_has_no_direct_upstream_imports_outside_syntactic",
+				),
+			],
 
 			Vitest_Tests:&[],
 
@@ -883,7 +1013,14 @@ pub fn Rows() -> &'static [Row] {
 
 			Evidence:&[],
 
-			Negative_Controls:&[],
+			Negative_Controls:&[
+				Unit_Control(
+					"Element/Maintain/Test/OxcFacade.rs#scan_text_counts_direct_imports_ast_visit_and_qualified_paths",
+				),
+				Unit_Control(
+					"Element/Maintain/Test/OxcFacade.rs#scan_text_accepts_facade_paths_and_ignores_comments",
+				),
+			],
 		},
 		Row {
 			ID:"contract.acronym-naming",
@@ -1042,7 +1179,20 @@ pub fn Rows() -> &'static [Row] {
 
 			Structural_Gates:&[Validator("environment-registry")],
 
-			Unit_Tests:&[],
+			Unit_Tests:&[
+				Test(
+					VALIDATE_TESTS,
+					"environment_registry_accepts_fresh_accessors_and_owner_reads",
+				),
+				Test(
+					VALIDATE_TESTS,
+					"environment_registry_flags_stale_accessors_and_new_raw_reads",
+				),
+				Test(
+					VALIDATE_TESTS,
+					"environment_registry_ratchets_known_areas_below_baseline",
+				),
+			],
 
 			Vitest_Tests:&[],
 
@@ -1050,7 +1200,14 @@ pub fn Rows() -> &'static [Row] {
 
 			Evidence:&[],
 
-			Negative_Controls:&[],
+			Negative_Controls:&[
+				Unit_Control(
+					"Element/Maintain/Test/Validate.rs#environment_registry_flags_stale_accessors_and_new_raw_reads",
+				),
+				Unit_Control(
+					"Element/Maintain/Test/Validate.rs#environment_registry_ratchets_known_areas_below_baseline",
+				),
+			],
 		},
 		Row {
 			ID:"contract.dependency-pins",
@@ -1761,7 +1918,52 @@ pub fn Rows() -> &'static [Row] {
 
 			Structural_Gates:&[Validator("readiness-literals")],
 
-			Unit_Tests:&[],
+			Unit_Tests:&[
+				Test(
+					"Substrate/Hosted/Test/Policy.rs",
+					"Retries_Transient_Failure_With_Bounded_Backoff",
+				),
+				Test(
+					"Substrate/Hosted/Test/Policy.rs",
+					"Budget_Exhaustion_Bounds_Hanging_Attempts",
+				),
+				Test(
+					"Substrate/Hosted/Test/Policy.rs",
+					"Nested_Retry_Clamped_To_One_Attempt_And_Parent_Deadline",
+				),
+				Test(
+					"Substrate/Hosted/Test/Policy.rs",
+					"Cancellation_Stops_Attempts_And_Waits",
+				),
+				Test(
+					"Substrate/Hosted/Test/Policy.rs",
+					"Resolve_Classes_Have_Bounded_Defaults_And_Narrow_Clamps",
+				),
+				Test(
+					"Substrate/Hosted/Test/Policy.rs",
+					"Authored_Operation_Classes_Back_Class_Ceilings",
+				),
+				Test(
+					"Substrate/Hosted/Test/Policy.rs",
+					"Manual_Clock_Drives_Governor_Deadline_And_Wall_Jump_Does_Not_Extend_It",
+				),
+				Test(
+					"Substrate/Hosted/Test/Policy.rs",
+					"One_Policy_Per_Class_And_All_Actions_Represented",
+				),
+				Test(
+					"Substrate/Hosted/Test/Policy.rs",
+					"Idempotent_Retry_Uses_Shared_Backoff_And_Budget",
+				),
+				Test(
+					"Substrate/Hosted/Test/Policy.rs",
+					"Non_Idempotent_Class_Only_Retries_Not_Committed_Failures",
+				),
+				Test(
+					"Substrate/Hosted/Test/Policy.rs",
+					"Budget_Exhaustion_And_Remaining_Budget_Take_Exhausted_Action",
+				),
+			],
 
 			Vitest_Tests:&[],
 
@@ -1769,7 +1971,23 @@ pub fn Rows() -> &'static [Row] {
 
 			Evidence:&[],
 
-			Negative_Controls:&[],
+			Negative_Controls:&[
+				Unit_Control(
+					"Substrate/Hosted/Test/Policy.rs#Authored_Operation_Classes_Back_Class_Ceilings",
+				),
+				Unit_Control(
+					"Substrate/Hosted/Test/Policy.rs#Resolve_Classes_Have_Bounded_Defaults_And_Narrow_Clamps",
+				),
+				Unit_Control(
+					"Substrate/Hosted/Test/Policy.rs#Cancellation_Stops_Attempts_And_Waits",
+				),
+				Unit_Control(
+					"Substrate/Hosted/Test/Policy.rs#Non_Idempotent_Class_Only_Retries_Not_Committed_Failures",
+				),
+				Unit_Control(
+					"Substrate/Hosted/Test/Policy.rs#Budget_Exhaustion_And_Remaining_Budget_Take_Exhausted_Action",
+				),
+			],
 		},
 		Row {
 			ID:"bugclass.port-channel-literals",
@@ -1820,7 +2038,9 @@ pub fn Rows() -> &'static [Row] {
 
 			Evidence:&[],
 
-			Negative_Controls:&[],
+			Negative_Controls:&[Unit_Control(
+				"Element/Maintain/Configuration/Source/Validate/Check/Doc_Links.rs#GeneratedReferencesExcludeTemplatesAndUpstreamPaths",
+			)],
 		},
 		Row {
 			ID:"bugclass.execution-spawn",
@@ -1833,7 +2053,56 @@ pub fn Rows() -> &'static [Row] {
 
 			Structural_Gates:&[Validator("execution-spawn")],
 
-			Unit_Tests:&[],
+			Unit_Tests:&[
+				Test(
+					VALIDATE_TESTS,
+					"execution_spawn_flags_new_raw_construction_and_ratchets_legacy_files",
+				),
+				Test(
+					VALIDATE_TESTS,
+					"execution_spawn_skips_cfg_test_owner_home_and_test_directories",
+				),
+				Test(
+					"Substrate/Hosted/Test/Process.rs",
+					"Captures_Stdout_And_Exit_Code",
+				),
+				Test(
+					"Substrate/Hosted/Test/Process.rs",
+					"Reports_Nonzero_Exit_As_Structured_Outcome",
+				),
+				Test(
+					"Substrate/Hosted/Test/Process.rs",
+					"Bounds_Captured_Output_And_Keeps_Draining",
+				),
+				Test(
+					"Substrate/Hosted/Test/Process.rs",
+					"Applies_Environment_And_WorkingDirectory",
+				),
+				Test(
+					"Substrate/Hosted/Test/Process.rs",
+					"Spawn_Failure_Is_An_Error",
+				),
+				Test(
+					"Substrate/Hosted/Test/Process.rs",
+					"Pre_Cancelled_Token_Wins_And_Is_Not_Success",
+				),
+				Test(
+					"Substrate/Hosted/Test/Process.rs",
+					"Times_Out_And_Kills_Grandchild",
+				),
+				Test(
+					"Substrate/Hosted/Test/Process.rs",
+					"Cancels_Running_Tree_And_Kills_Grandchild",
+				),
+				Test(
+					"Substrate/Hosted/Test/Process.rs",
+					"Dropping_Run_Future_Kills_Grandchild",
+				),
+				Test(
+					"Substrate/Hosted/Test/Process.rs",
+					"Zero_Timeout_Settles_TimedOut",
+				),
+			],
 
 			Vitest_Tests:&[],
 
@@ -1841,7 +2110,35 @@ pub fn Rows() -> &'static [Row] {
 
 			Evidence:&[],
 
-			Negative_Controls:&[],
+			Negative_Controls:&[
+				Unit_Control(
+					"Element/Maintain/Test/Validate.rs#execution_spawn_flags_new_raw_construction_and_ratchets_legacy_files",
+				),
+				Unit_Control(
+					"Element/Maintain/Test/Validate.rs#execution_spawn_skips_cfg_test_owner_home_and_test_directories",
+				),
+				Unit_Control(
+					"Substrate/Hosted/Test/Process.rs#Reports_Nonzero_Exit_As_Structured_Outcome",
+				),
+				Unit_Control(
+					"Substrate/Hosted/Test/Process.rs#Spawn_Failure_Is_An_Error",
+				),
+				Unit_Control(
+					"Substrate/Hosted/Test/Process.rs#Pre_Cancelled_Token_Wins_And_Is_Not_Success",
+				),
+				Unit_Control(
+					"Substrate/Hosted/Test/Process.rs#Times_Out_And_Kills_Grandchild",
+				),
+				Unit_Control(
+					"Substrate/Hosted/Test/Process.rs#Cancels_Running_Tree_And_Kills_Grandchild",
+				),
+				Unit_Control(
+					"Substrate/Hosted/Test/Process.rs#Dropping_Run_Future_Kills_Grandchild",
+				),
+				Unit_Control(
+					"Substrate/Hosted/Test/Process.rs#Zero_Timeout_Settles_TimedOut",
+				),
+			],
 		},
 		Row {
 			ID:"bugclass.reload-lifecycle",
@@ -1854,7 +2151,52 @@ pub fn Rows() -> &'static [Row] {
 
 			Structural_Gates:&[Validator("reload-lifecycle")],
 
-			Unit_Tests:&[],
+			Unit_Tests:&[
+				Test(
+					VALIDATE_TESTS,
+					"reload_lifecycle_accepts_ordered_owner_and_reports_migrated_handlers",
+				),
+				Test(
+					VALIDATE_TESTS,
+					"reload_lifecycle_rejects_missing_owner_misordered_phases_and_bypassed_handlers",
+				),
+				Test(
+					VALIDATE_TESTS,
+					"reload_lifecycle_reports_pending_handler_migration_as_warning",
+				),
+				Test(
+					"Element/Mountain/Configuration/Source/RunTime/Lifecycle/Test.rs",
+					"Canonical_Order_Is_Quiesce_Through_Restore",
+				),
+				Test(
+					"Element/Mountain/Configuration/Source/RunTime/Lifecycle/Test.rs",
+					"Every_Flow_Plan_Is_A_Strict_Subsequence_Of_The_Canonical_Order",
+				),
+				Test(
+					"Element/Mountain/Configuration/Source/RunTime/Lifecycle/Test.rs",
+					"Restart_Flows_Include_Supervisor_Stop_And_Session_Release",
+				),
+				Test(
+					"Element/Mountain/Configuration/Source/RunTime/Lifecycle/Test.rs",
+					"Begin_Completes_And_Refuses_Skipped_Or_Out_Of_Order_Phases",
+				),
+				Test(
+					"Element/Mountain/Configuration/Source/RunTime/Lifecycle/Test.rs",
+					"Stale_Generation_Is_Rejected_After_A_New_Run_Begins",
+				),
+				Test(
+					"Element/Mountain/Configuration/Source/RunTime/Lifecycle/Test.rs",
+					"Failure_Is_Terminal_And_A_New_Generation_Resets_Completed",
+				),
+				Test(
+					"Element/Mountain/Configuration/Source/RunTime/Lifecycle/Test.rs",
+					"Apply_Dispatches_Typed_Events",
+				),
+				Test(
+					"Element/Mountain/Configuration/Source/RunTime/Lifecycle/Test.rs",
+					"History_Is_Bounded_And_Sequences_Monotonic",
+				),
+			],
 
 			Vitest_Tests:&[],
 
@@ -1862,7 +2204,23 @@ pub fn Rows() -> &'static [Row] {
 
 			Evidence:&[],
 
-			Negative_Controls:&[],
+			Negative_Controls:&[
+				Unit_Control(
+					"Element/Maintain/Test/Validate.rs#reload_lifecycle_rejects_missing_owner_misordered_phases_and_bypassed_handlers",
+				),
+				Unit_Control(
+					"Element/Mountain/Configuration/Source/RunTime/Lifecycle/Test.rs#Every_Flow_Plan_Is_A_Strict_Subsequence_Of_The_Canonical_Order",
+				),
+				Unit_Control(
+					"Element/Mountain/Configuration/Source/RunTime/Lifecycle/Test.rs#Begin_Completes_And_Refuses_Skipped_Or_Out_Of_Order_Phases",
+				),
+				Unit_Control(
+					"Element/Mountain/Configuration/Source/RunTime/Lifecycle/Test.rs#Stale_Generation_Is_Rejected_After_A_New_Run_Begins",
+				),
+				Unit_Control(
+					"Element/Mountain/Configuration/Source/RunTime/Lifecycle/Test.rs#Failure_Is_Terminal_And_A_New_Generation_Resets_Completed",
+				),
+			],
 		},
 	];
 

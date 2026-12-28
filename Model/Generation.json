@@ -764,57 +764,6 @@
 			"Gate": "WaterEmitCheck"
 		},
 		{
-			"ID": "Exchange.Catalog",
-			"Owner": "Exchange",
-			"Producer": "Exchange::Catalog::Write",
-			"Source": "Element/Exchange/Configuration/Source/Catalog.rs",
-			"Version": "1.0.0",
-			"Schema": "Land.Exchange.Catalog/1",
-			"Certificate": "",
-			"CertificatePolicy": "GateOnly",
-			"Regen": "cargo run -q -p Exchange -- Catalog",
-			"Policy": "CheckedIn",
-			"Status": "Registered",
-			"Model": "Exchange::Catalog::Summary typed serde rows (Counts, Element_Row, Capability_Row, Custom_Row) reusing Declare::Material/Declare::Payload owner rows",
-			"Inputs": [
-				"Element/*/Configuration/Source/Export.rs",
-				"Element/*/Source/Export.ts",
-				"Element/*/Configuration/Source/Assembly.rs"
-			],
-			"Outputs": [
-				"Element/Exchange/Configuration/Generated/Catalog.json"
-			],
-			"Renderer": "Serde",
-			"Effect": "Scan assemblies, custom dialects, projected exports and resolved requirements and write Catalog.json through Hosted::File::Write::Fn",
-			"Gate": "ExchangeTest"
-		},
-		{
-			"ID": "Exchange.Generation",
-			"Owner": "Exchange",
-			"Producer": "Exchange::Generation::Write",
-			"Source": "Element/Exchange/Configuration/Source/Generation.rs",
-			"Version": "1.0.0",
-			"Schema": "Land.Exchange.Generation/1",
-			"Certificate": "",
-			"CertificatePolicy": "GateOnly",
-			"Regen": "cargo run -q -p Exchange -- Generation",
-			"Policy": "CheckedIn",
-			"Status": "Registered",
-			"Model": "Exchange::Generation::Summary projected from Element/Maintain/Model/Generation.json and the Exchange assembly/custom-dialect scan",
-			"Inputs": [
-				"Element/Maintain/Model/Generation.json",
-				"Element/*/Configuration/Source/Export.rs",
-				"Element/*/Source/Export.ts",
-				"Element/*/Configuration/Source/Assembly.rs"
-			],
-			"Outputs": [
-				"Element/Exchange/Configuration/Generated/Generation.json"
-			],
-			"Renderer": "JSON",
-			"Effect": "Derive the cross-Element generation catalog from the Maintain registry and the Exchange scan and write Generation.json",
-			"Gate": "ExchangeTest"
-		},
-		{
 			"ID": "Maintain.Codegen.DTO",
 			"Owner": "Maintain",
 			"Producer": "Maintain Codegen DTO",
@@ -2102,8 +2051,6 @@
 	],
 	"Overlaps": ["Element/Mountain/tauri.conf.json"],
 	"SpliceAllow": [
-		"Element/Exchange/Configuration/Source/Catalog.rs",
-		"Element/Exchange/Configuration/Source/Generation.rs",
 		"Element/Maintain/Configuration/Source/Codegen/Generator/Reverse/Fn.rs",
 		"Element/Water/Emit/Source/Stage/Emit.rs"
 	]

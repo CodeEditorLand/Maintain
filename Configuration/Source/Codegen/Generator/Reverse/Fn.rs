@@ -2,15 +2,18 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(LandRoot:&Path, DryRun:bool) -> Type<bool>`: derive the rows through
-//!   `Derive::Reverse::Fn::Fn`, render both outputs, validate the TypeScript
-//!   through `Codegen::Engine::Table::Validate`, write
-//!   `Element/Cocoon/Source/Protocol/Generated/ReverseRoutes.ts` through
+//! - `Fn(LandRoot:&Path, DryRun:bool) -> Type<bool>`: derive the rows and the
+//!   ExtHost protocol projection through `Derive::Reverse::Fn::Derive`, render
+//!   every output, validate the TypeScript through
+//!   `Codegen::Engine::Table::Validate`, write
+//!   `Element/Cocoon/Source/Protocol/Generated/ReverseRoutes.ts`,
+//!   `Element/Cocoon/Source/Protocol/Generated/ReverseAdapters.ts` and
+//!   `Element/Cocoon/Source/Protocol/Generated/ReverseProtocol.ts` through
 //!   `Codegen::Engine::Emit::Write`, and write the `RouteFacts` section of
 //!   `Element/Cocoon/Source/Protocol/Generated/ReversePolicy.ts` only when
 //!   their bytes differ and `DryRun` is false.
 //! - `MUST` derive the facts, never read the committed `RouteFacts` as input
-//!   (mechanism: `Derive::Reverse::Fn::Fn` ignores the generated section).
+//!   (mechanism: `Derive::Reverse::Fn::Derive` ignores the generated section).
 //! - `MUST NOT` write in a dry run (mechanism: `Emit::Write` receives `DryRun`
 //!   and the policy write follows the `if DryRun` early return).
 //! - Refuses a derivation, rendering, validation or write failure as
@@ -36,9 +39,11 @@
 /// validated, or the route cannot be written, and `Enum::IO` when the authored
 /// policy cannot be written.
 pub fn Fn(LandRoot:&Path, DryRun:bool) -> Type<bool> {
-	let Rows = crate::Derive::Reverse::Fn::Fn(LandRoot)?;
+	let Derived = crate::Derive::Reverse::Fn::Derive(LandRoot)?;
 
-	let Text = super::Render::Fn(&Rows)?;
+	let Rows = &Derived.Rows;
+
+	let Text = super::Render::Fn(Rows)?;
 
 	let TargetPath = LandRoot.join(super::Constants::Target::Const);
 
@@ -51,16 +56,21 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> Type<bool> {
 		))
 	})?;
 
-	let PolicyText = super::RenderPolicy::Fn(&Rows, &Current)?;
+	let PolicyText = super::RenderPolicy::Fn(Rows, &Current)?;
 
 	let PolicyText = crate::Codegen::Engine::Table::Validate::Fn(
 		"ReversePolicy",
 		&PolicyText,
 	)?;
 
-	let AdaptersText = super::RenderAdapters::Fn(&Rows)?;
+	let AdaptersText = super::RenderAdapters::Fn(Rows)?;
 
 	let AdaptersPath = LandRoot.join(super::Constants::AdaptersTarget::Const);
+
+	let ProtocolText = super::RenderProtocol::Fn(&Derived.Protocol)?;
+
+	let ProtocolPath =
+		LandRoot.join(super::Constants::ProtocolTarget::Const);
 
 	let PolicyChanged = PolicyText != Current;
 
@@ -84,15 +94,27 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> Type<bool> {
 
 	let AdaptersChanged = AdaptersEmit.Changed;
 
+	let ProtocolEmit = crate::Codegen::Engine::Emit::Write::Fn(
+		&ProtocolPath,
+		&ProtocolText,
+		super::Constants::Producer::Const,
+		DryRun,
+		None,
+	)?;
+
+	let ProtocolChanged = ProtocolEmit.Changed;
+
 	if DryRun {
-		return Ok(RouteChanged || PolicyChanged || AdaptersChanged);
+		return Ok(
+			RouteChanged || PolicyChanged || AdaptersChanged || ProtocolChanged,
+		);
 	}
 
 	if PolicyChanged {
 		std::fs::write(&PolicyPath, &PolicyText).map_err(Enum::IO)?;
 	}
 
-	Ok(RouteChanged || PolicyChanged || AdaptersChanged)
+	Ok(RouteChanged || PolicyChanged || AdaptersChanged || ProtocolChanged)
 }
 
 use std::path::Path;
