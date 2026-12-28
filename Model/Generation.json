@@ -833,7 +833,8 @@
 			],
 			"Outputs": [
 				"Element/Sky/Source/Generated/DTO",
-				"Element/Mountain/Configuration/Generated/DTO"
+				"Element/Mountain/Configuration/Generated/DTO",
+				"Element/Sky/Source/Generated/DTO/Certificate.json"
 			],
 			"Renderer": "tsrs",
 			"Effect": "Emit the Sky TypeScript DTO declarations from typed model rows and Mountain Rust DTO aliases when their bytes differ",

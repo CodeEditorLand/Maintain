@@ -1635,7 +1635,7 @@ impl Owner {
 			};
 
 		match Outcome {
-			Operation_Outcome::Completed(Ok(Detail)) => {
+			Operation_Outcome::Completed(Detail) => {
 				if let Some(Active) = self.Active.as_mut() {
 					Active.Stages[Index] = Stage_State::Completed;
 
@@ -1683,8 +1683,7 @@ impl Owner {
 				self.Start_Current(out);
 			},
 
-			Operation_Outcome::Completed(Err(Why))
-			| Operation_Outcome::Failed(Why)
+			Operation_Outcome::Failed(Why)
 			| Operation_Outcome::Degraded(Why) => {
 				let Skipped = self.Fail_Stage(
 					Index,
@@ -2661,7 +2660,7 @@ pub fn Run_Legacy(
 	let Slot_For_Runner = Arc::clone(&Slot);
 
 	let Runner:Runner = Arc::new(move |Invocation:&Invocation| {
-		match Invocation.Stage.Kind {
+		match &Invocation.Stage.Kind {
 			Stage_Kind::Prepare => {
 				match crate::Build::Driver::CLI::Stage::Prepare::Fn(
 					&Environment,
@@ -2704,7 +2703,7 @@ pub fn Run_Legacy(
 			},
 
 			Stage_Kind::Size => {
-				crate::Build::Driver::CLI::Stage::Size::Size::Fn(
+				crate::Build::Driver::CLI::Size::Size::Fn(
 					&Profile,
 					&Environment,
 				);

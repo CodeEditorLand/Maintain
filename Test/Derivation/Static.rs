@@ -239,7 +239,7 @@ fn Every_Maintain_Domain_Is_Registered() {
 			};
 
 			let Last = Trait
-				.path
+				.0
 				.segments
 				.last()
 				.map(|Each| Each.ident.to_string())
@@ -268,7 +268,7 @@ fn Every_Maintain_Domain_Is_Registered() {
 			let Mut_ID = Impl.items.iter().find_map(|Each| {
 				match Each {
 					syn::ImplItem::Const(Const) if Const.ident == "ID" => {
-						Some(&*Const.expr)
+						Some(&Const.expr)
 					},
 
 					_ => None,

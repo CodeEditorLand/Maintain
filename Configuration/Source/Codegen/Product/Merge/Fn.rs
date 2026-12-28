@@ -4,12 +4,17 @@
 //!
 //! - `Fn(LandRoot:&Path, DryRun:bool) -> Type<Emit::Struct>`: read
 //!   `product.json`, overlay the resolved `Product*` variables onto its parsed
-//!   object, render tab-indented JSON and hand it to
+//!   object, insert `extensionEnabledApiProposals` derived from the shipped
+//!   built-in extension manifests, render tab-indented JSON and hand it to
 //!   `Codegen::Engine::Emit::Write`, which compares and writes unless `DryRun`.
 //! - `MUST` write only when the merged text differs and `DryRun` is false
 //!   (mechanism: `Emit::Write` byte comparison and `DryRun` flag).
 //! - `MUST` preserve every key the existing document holds when its text parses
 //!   as a JSON object (mechanism: mutation of the parsed `Data`).
+//! - `MUST` overwrite `extensionEnabledApiProposals` with the map derived from
+//!   shipped built-in manifests on every run, so a grant cannot outlive its
+//!   shipped extension or lag its declared proposals (mechanism:
+//!   `Collect_Proposals::Collect` and the unconditional `Object::insert`).
 //! - Refuses an environment resolution or JSON serialisation failure
 //!   (mechanism: `Enum::Refused` / `Enum::Manifest` via `Result`).
 //!
@@ -146,6 +151,18 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> Type<Emit::Struct::Struct> {
 			"development"
 		)),
 	);
+
+	// VS Code's proposed-API gate resolves an extension's usable proposals
+	// from this map. It must list every shipped built-in that declares
+	// `enabledApiProposals` (git's `workspaceFolderLocations`, npm's
+	// `terminalQuickFixProvider`, ...), otherwise the built-in activation
+	// throws `CANNOT use API proposal`. Derive the grants from the upstream
+	// manifests minus Rest's `BuiltIn` exclusion family so excluded or
+	// proprietary extensions are never granted and upstream proposal changes
+	// arrive on the next codegen run.
+	let Proposals = super::Collect_Proposals::Collect(LandRoot)?;
+
+	Object.insert("extensionEnabledApiProposals".into(), Proposals);
 
 	let Next = super::Render::Fn(&Data)?;
 

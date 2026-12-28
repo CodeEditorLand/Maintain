@@ -169,7 +169,10 @@ async fn Session_Zero_Timeout_Settles_TimedOut() {
 
 	assert_eq!(View.Ledger[0].Outcome, Record_Kind::Timed_Out);
 
-	assert_eq!(View.Counters, Counters { Timed_Out:1, ..Counters::default() });
+	assert_eq!(
+		View.Counters,
+		Counters { Submitted:1, Timed_Out:1, ..Counters::default() }
+	);
 }
 
 #[tokio::test]

@@ -498,10 +498,7 @@ fn CommandsForFeaturesProjectsGatedHandlersByFeature() {
 
 	let Empty:BTreeSet<String> = BTreeSet::new();
 
-	assert_eq!(
-		super::CommandsForFeatures(&Commands, &Empty),
-		vec!["Always"]
-	);
+	assert_eq!(super::CommandsForFeatures(&Commands, &Empty), vec!["Always"]);
 
 	let Debug =
 		["DebugREPL"].into_iter().map(String::from).collect::<BTreeSet<_>>();
@@ -716,7 +713,7 @@ fn ProfileProjectionMapsFeaturesToExactCommandsAndCsp() {
 
 	assert_eq!(
 		Research.AllowedCommands,
-		vec!["Always", "DebugOnly", "DNSOnly", "Either"]
+		vec!["Always", "DNSOnly", "DebugOnly", "Either"]
 	);
 
 	// Every projection is sorted, unique and a subset of the registered wires.
@@ -780,13 +777,60 @@ fn ProfileProjectionIsDeterministicAndDeduplicatesSurfaces() {
 
 	assert_eq!(Indices.len(), First.len());
 
-	// production and production-reactor share one surface; debug and research
-	// each differ.
+	// debug differs from production; production and production-reactor share
+	// one surface; research differs from both.
+	let ProductionIndex = First
+		.iter()
+		.position(|Each| Each.Profile == "production")
+		.expect("production projection index");
+
+	let ReactorIndex = First
+		.iter()
+		.position(|Each| Each.Profile == "production-reactor")
+		.expect("production-reactor projection index");
+
 	assert_eq!(Surfaces.len(), 3);
 
-	assert_eq!(Indices[0], Indices[1]);
+	assert_ne!(Indices[0], Indices[ProductionIndex]);
 
-	assert_ne!(Indices[0], Indices[2]);
+	assert_eq!(Indices[ProductionIndex], Indices[ReactorIndex]);
+
+	assert_ne!(Indices[0], Indices[ReactorIndex]);
+
+	// The profile-scoped command permission stays on the projection (and in
+	// the capability/TOML) but is excluded from the deduplicated surface
+	// equality; the shared surface carries only the required permissions.
+	for Surface in &Surfaces {
+		assert!(
+			Surface.Permissions.iter().all(|Permission| {
+				!Permission.starts_with(super::PROFILE_PERMISSION_PREFIX)
+			}),
+			"shared surface must not carry a profile-scoped permission: {:?}",
+			Surface.Permissions
+		);
+
+		assert_eq!(
+			Surface.Permissions,
+			vec!["core:event:allow-listen".to_string()]
+		);
+	}
+
+	let Production = First
+		.iter()
+		.find(|Each| Each.Profile == "production")
+		.expect("production projection");
+
+	assert!(
+		Production
+			.Permissions
+			.contains(&"allow-mountain-commands-production".to_string())
+	);
+
+	assert!(
+		!Surfaces[Indices[ProductionIndex]]
+			.Permissions
+			.contains(&"allow-mountain-commands-production".to_string())
+	);
 
 	let Rust = super::RenderSecurityProfilesRust(&First);
 
@@ -858,7 +902,7 @@ fn AggregateDefaultArtifactsStillListEveryRegisteredCommand() {
 
 	let Parsed = ParsePermissionsTOML(&TOML).expect("parse aggregate TOML");
 
-	assert_eq!(Parsed.Allow, vec!["Always", "DebugOnly", "DNSOnly", "Either"]);
+	assert_eq!(Parsed.Allow, vec!["Always", "DNSOnly", "DebugOnly", "Either"]);
 
 	assert_eq!(Parsed.Identifiers, vec!["allow-mountain-commands"]);
 

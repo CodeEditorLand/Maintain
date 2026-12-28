@@ -602,7 +602,14 @@ fn Baseline_Detects_Dropped_Feature_And_Availability_Loss() {
 	let mut Lost = Facts.clone();
 
 	for Snapshot in &mut Lost.Snapshots {
-		if !Snapshot.Reactor && Snapshot.Shell == "Tauri" {
+		// Only the Tauri flavor (Static workbench + CocoonNode host); the
+		// other Tauri-shell shapes (Embedded, Minimal, GroveWASMWorker) are
+		// different flavors and must keep their RouteWindow cells.
+		if !Snapshot.Reactor
+			&& Snapshot.Shell == "Tauri"
+			&& Snapshot.Workbench == "Static"
+			&& Snapshot.ExtensionHost == "CocoonNode"
+		{
 			for Row in &mut Snapshot.Features {
 				if Row.ID == "RouteWindow" {
 					Row.Enabled = false;
@@ -646,11 +653,14 @@ fn Unclassified_Omission_Fails_And_Is_Reported() {
 
 	Row.Policy = String::from("Mystery");
 
+	let Owner = Row.Owner.clone();
+
 	Facts.Features.push(Row);
 
 	for Snapshot in &mut Facts.Snapshots {
 		Snapshot.Features.push(Facts::SnapshotFeature {
 			ID:String::from("MysteryFeature"),
+			Owner:Owner.clone(),
 			Enabled:false,
 			Reachable:false,
 			Strategy:String::from("upstream-typescript-shim"),
@@ -729,14 +739,20 @@ fn Reactor_Parity_Drop_Fails() {
 fn Declared_Unavailable_Default_Feature_Fails() {
 	let Facts = Fixture();
 
-	// DevLog is reachable everywhere in Legacy Tauri but no Legacy Tauri
-	// profile selects it.
+	// ExtensionHostCocoon is a Default-policy feature: reachable in the Legacy
+	// Tauri profiles, but this mutation makes no Legacy Tauri profile select
+	// it. A reachable Default-policy feature selected by zero profiles is a
+	// behavior-loss error (DeclaredUnavailable), not an accepted opt-in.
 	let mut Broken = Facts.clone();
 
 	for Snapshot in &mut Broken.Snapshots {
-		if !Snapshot.Reactor && Snapshot.Shell == "Tauri" {
+		if !Snapshot.Reactor
+			&& Snapshot.Shell == "Tauri"
+			&& Snapshot.Workbench == "Static"
+			&& Snapshot.ExtensionHost == "CocoonNode"
+		{
 			for Row in &mut Snapshot.Features {
-				if Row.ID == "DevLog" {
+				if Row.ID == "ExtensionHostCocoon" {
 					Row.Enabled = false;
 
 					Row.Reachable = true;
@@ -747,7 +763,7 @@ fn Declared_Unavailable_Default_Feature_Fails() {
 				}
 			}
 
-			Snapshot.Hooks.retain(|Each| Each.Feature != "DevLog");
+			Snapshot.Hooks.retain(|Each| Each.Feature != "ExtensionHostCocoon");
 		}
 	}
 
@@ -756,7 +772,7 @@ fn Declared_Unavailable_Default_Feature_Fails() {
 	let Omission = Matrix
 		.Omissions
 		.iter()
-		.find(|Each| Each.ID == "DevLog" && Each.Plan == Plan::Legacy && Each.Flavor == FlavorEnum::Tauri)
+		.find(|Each| Each.ID == "ExtensionHostCocoon" && Each.Plan == Plan::Legacy && Each.Flavor == FlavorEnum::Tauri)
 		.expect("omission");
 
 	assert_eq!(Omission.Policy, Contract::Omission_DeclaredUnavailable);
@@ -856,9 +872,14 @@ fn Fork_Scan_Reports_Parallel_Registry_And_Skips_Canonical_And_Scanner() {
 
 	let Findings = Fork::Registry_Forks(&Temp).expect("fork scan");
 
-	assert_eq!(Findings.len(), 1, "{Findings:?}");
+	// One finding per signature: the constructor call and the const slice.
+	assert_eq!(Findings.len(), 2, "{Findings:?}");
 
-	assert!(Findings[0].Subject.contains("Forked/Table.rs"));
+	assert!(Findings.iter().all(|Each| Each.Subject.contains("Forked/Table.rs")));
+
+	assert!(Findings.iter().any(|Each| Each.Message.contains("FeatureRow::New(")));
+
+	assert!(Findings.iter().any(|Each| Each.Message.contains(":&[FeatureRow]")));
 
 	assert!(!Findings.iter().any(|Each| Each.Subject.contains("FeatureCore")));
 

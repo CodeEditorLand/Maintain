@@ -678,17 +678,16 @@ impl Owner {
 		&mut self,
 		Op:RequestKey,
 		Flight:Flight,
-		Outcome:Operation_Outcome<Result<Report, String>, String>,
+		Outcome:Operation_Outcome<Report, String>,
 		out:&mut Outbox<Event>,
 	) {
 		let (Kind, Reply):(Record_Kind, Result<Report, String>) = match Outcome
 		{
-			Operation_Outcome::Completed(Ok(Value)) => {
+			Operation_Outcome::Completed(Value) => {
 				(Record_Kind::Completed, Ok(Value))
 			},
 
-			Operation_Outcome::Completed(Err(Why))
-			| Operation_Outcome::Failed(Why)
+			Operation_Outcome::Failed(Why)
 			| Operation_Outcome::Degraded(Why) => (Record_Kind::Failed, Err(Why)),
 
 			Operation_Outcome::Cancelled => {

@@ -187,8 +187,8 @@ impl Output {
 }
 
 #[derive(Debug, Clone, serde::Deserialize)]
+#[serde(rename_all = "camelCase")]
 struct Manifest {
-	#[serde(rename = "schemaVersion")]
 	Schema_Version:u32,
 
 	Generator:String,
@@ -199,13 +199,13 @@ struct Manifest {
 
 	Families:Vec<String>,
 
-	#[serde(rename = "exactSurfaces")]
 	Exact_Surfaces:Vec<String>,
 
 	Certificates:Vec<Certificate_Row>,
 }
 
 #[derive(Debug, Clone, serde::Deserialize)]
+#[serde(rename_all = "camelCase")]
 struct Report_Summary {
 	Checks:usize,
 
@@ -225,19 +225,19 @@ struct Report_Summary {
 }
 
 #[derive(Debug, Clone, serde::Deserialize)]
+#[serde(rename_all = "camelCase")]
 struct Counts {
 	Certificates:usize,
 
-	#[serde(rename = "exactCertificates")]
 	Exact_Certificates:usize,
 
-	#[serde(rename = "exactSurfaces")]
 	Exact_Surfaces:usize,
 
 	Families:usize,
 }
 
 #[derive(Debug, Clone, serde::Deserialize)]
+#[serde(rename_all = "camelCase")]
 struct Certificate_Row {
 	Checks:usize,
 

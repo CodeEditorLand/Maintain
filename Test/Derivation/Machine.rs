@@ -374,7 +374,7 @@ fn ServiceGraph_Persistent_Cache_Roundtrips_Typed_Output() {
 fn Catalog_Rows_Expose_Emit_Check_And_Find() {
 	let IDs = Catalog::IDs();
 
-	assert_eq!(IDs.len(), 18);
+	assert_eq!(IDs.len(), 20);
 
 	for ID in &IDs {
 		let Entry = Catalog::Find(ID).unwrap_or_else(|| panic!("missing {ID}"));

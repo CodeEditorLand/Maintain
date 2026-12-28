@@ -7,7 +7,7 @@
 //!   "Land.Generation/1"`, declares unique owners whose root is
 //!   `Element/<Name>` and exists, and declares unique generator rows with a
 //!   known owner, an existing `Source`, non-empty `Inputs`, a known `Status`
-//!   and a known `Renderer`; the ledger holds 31 generators over 87 outputs (4
+//!   and a known `Renderer`; the ledger holds 31 generators over 91 outputs (4
 //!   `Registered`, 1 `Migrated`, 26 `Legacy`), and the seeded Maintain Codegen,
 //!   Build/Mountain, Water Emit, Exchange and `Maintain.Codegen.DTO` rows are
 //!   present.

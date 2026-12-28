@@ -509,18 +509,17 @@ impl Session {
 		&mut self,
 		Op:RequestKey,
 		Flight:Flight,
-		Outcome:Operation_Outcome<Result<Report, String>, String>,
+		Outcome:Operation_Outcome<Report, String>,
 		out:&mut Outbox<Event>,
 	) {
 		let (Kind, Regenerated, Reply) = match Outcome {
-			Operation_Outcome::Completed(Ok(Value)) => {
+			Operation_Outcome::Completed(Value) => {
 				let Regenerated = Value.Regenerated;
 
 				(Record_Kind::Completed, Regenerated, Ok(Value))
 			},
 
-			Operation_Outcome::Completed(Err(Message))
-			| Operation_Outcome::Failed(Message)
+			Operation_Outcome::Failed(Message)
 			| Operation_Outcome::Degraded(Message) => {
 				(Record_Kind::Failed, false, Err(Message))
 			},

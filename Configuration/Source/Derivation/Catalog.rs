@@ -1396,6 +1396,7 @@ pub fn All() -> Vec<Entry> {
 				Outputs:&[
 					"Element/Sky/Source/Generated/DTO",
 					"Element/Mountain/Configuration/Generated/DTO",
+					"Element/Sky/Source/Generated/DTO/Certificate.json",
 				],
 				Regen:"cargo run -q -p Maintain -- Codegen DTO",
 				Policy:"CheckedIn",

@@ -492,6 +492,14 @@ pub struct ProfileProjection {
 
 /// One deduplicated profile security surface: the parts of a projection that
 /// are shared by every profile with identical grants.
+///
+/// `Permissions` holds only the shared permission identifiers (required
+/// webview/plugin permissions and non-`default` `appPermissions`). The
+/// profile-scoped command permission (`allow-mountain-commands-<profile>`) is
+/// intentionally excluded from the equality key: every profile has a distinct
+/// identifier, so including it would prevent any surfaces from collapsing.
+/// The effective capability permissions of a profile are `Permissions` plus
+/// the profile row's `PermissionIdentifier`.
 #[derive(
 	Debug,
 	Clone,
@@ -503,7 +511,8 @@ pub struct ProfileProjection {
 	serde::Deserialize,
 )]
 pub struct ProfileSurface {
-	/// Sorted unique granted permission identifiers.
+	/// Sorted unique shared permission identifiers; the profile-scoped command
+	/// permission is carried by `ProfileSecurity::PermissionIdentifier`.
 	pub Permissions:Vec<String>,
 
 	/// Sorted unique allowed application command wire names.
@@ -3451,7 +3460,12 @@ pub fn DedupeProfileSurfaces(
 
 	for Projection in Profiles {
 		let Surface = ProfileSurface {
-			Permissions:Projection.Permissions.clone(),
+			Permissions:Projection
+				.Permissions
+				.iter()
+				.filter(|Each| **Each != Projection.PermissionIdentifier)
+				.cloned()
+				.collect(),
 			AllowedCommands:Projection.AllowedCommands.clone(),
 			Csp:Projection.Csp.clone(),
 		};
@@ -3487,7 +3501,9 @@ pub fn RenderSecurityProfilesRust(Profiles:&[ProfileProjection]) -> String {
 		"// whose resolved feature set enables its #[cfg(feature = \"...\")] gate.".to_string(),
 		"".to_string(),
 		"/// One profile-exact Tauri security surface, shared by every profile".to_string(),
-		"/// with identical grants.".to_string(),
+		"/// with identical shared grants and command allow-list.".to_string(),
+		"/// `Permissions` excludes the profile-scoped command permission; the".to_string(),
+		"/// effective capability permissions add the row's `PermissionIdentifier`.".to_string(),
 		"#[derive(Debug, Clone, Copy, PartialEq, Eq)]".to_string(),
 		"pub struct SecuritySurface {".to_string(),
 		"\tpub Permissions: &'static [&'static str],".to_string(),

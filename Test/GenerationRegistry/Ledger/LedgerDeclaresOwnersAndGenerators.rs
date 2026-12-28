@@ -49,7 +49,7 @@ fn Fn() {
 	let Outputs:usize =
 		Ledger.Generators.iter().map(|Each| Each.Outputs.len()).sum();
 
-	assert_eq!(Outputs, 87, "ledger declares 87 outputs");
+	assert_eq!(Outputs, 91, "ledger declares 91 outputs");
 
 	let Registered:usize = Ledger
 		.Generators

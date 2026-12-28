@@ -19,7 +19,10 @@
 //!
 //! Because: `Element/Sky/Public/product.json` is the single source of truth
 //! for identity, and only the original text proves whether a write changed
-//! it.
+//! it. Its `extensionEnabledApiProposals` field is derived by `Merge` from the
+//! shipped built-in extension manifests (upstream manifests minus Rest's
+//! `BuiltIn` exclusion family), so runtime API-proposal grants follow the
+//! extensions that actually ship.
 //!
 //! Schema index: `Product` declares its children and owns no definition of its
 //! own.

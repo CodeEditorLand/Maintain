@@ -11,7 +11,7 @@ use Hosted::Derivation::Domain as _;
 use LibraryMaintain::{
 	Codegen::Output::Tier::CargoFeatures,
 	FeatureMatrix::{
-		Cargo::Manifest,
+		Cargo::{Manifest, Read},
 		Contract,
 		Derive::{Domain, Fn as Derive, Input},
 		Facts,
@@ -68,7 +68,7 @@ fn cargo_features_of_maps_declared_tiers_and_flags() {
 
 #[test]
 fn mountain_manifest_declares_reactor_umbrella_and_cfg_refs() {
-	let Manifest = Manifest::Read(&root()).expect("Mountain manifest");
+	let Manifest = Read(&root()).expect("Mountain manifest");
 
 	assert!(Manifest.Features.contains_key("ReactorBackend"));
 
@@ -103,11 +103,11 @@ fn matrix_derives_all_profiles_features_capabilities_and_knowledge() {
 
 	assert_eq!(Matrix.Counts.Capabilities, 33);
 
-	assert_eq!(Matrix.Knowledge.Counts.get("services"), Some(&815));
+	assert_eq!(Matrix.Knowledge.Counts.get("services"), Some(&817));
 
 	assert_eq!(Matrix.Knowledge.Counts.get("channels"), Some(&99));
 
-	assert_eq!(Matrix.Knowledge.Counts.get("commands"), Some(&2892));
+	assert_eq!(Matrix.Knowledge.Counts.get("commands"), Some(&2891));
 
 	assert_eq!(Matrix.Knowledge.Counts.get("extensionpoints"), Some(&57));
 
@@ -262,11 +262,11 @@ fn domain_adapter_fingerprints_round_trips_and_renders_artifacts() {
 fn facts_reader_reports_sides_and_slices() {
 	let Knowledge = Facts::Read(&root()).expect("facts");
 
-	assert_eq!(Knowledge.Count("services"), 815);
+	assert_eq!(Knowledge.Count("services"), 817);
 
 	let All = Knowledge.Slice("services", &["browser", "node"]);
 
-	assert_eq!(All, 815);
+	assert_eq!(All, 817);
 
 	let Browser = Knowledge.Slice("services", &["browser"]);
 
