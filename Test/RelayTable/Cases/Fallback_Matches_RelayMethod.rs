@@ -4,14 +4,14 @@
 fn Fn() {
 	let RelayText = crate::Support::Read::Fn(
 		&crate::Support::Root::Fn()
-			.join("../Cocoon/Source/Protocol/Relay/Value/MethodTable.ts"),
+			.join("../Cocoon/Source/Protocol/Generated/MainThreadProtocol.ts"),
 	);
 
 	let Table = Relay::Record::Table::Fn::Fn(
 		&RelayText,
-		"Cocoon/Source/Protocol/Relay/Value/MethodTable.ts",
+		"Cocoon/Source/Protocol/Generated/MainThreadProtocol.ts",
 	)
-	.expect("MethodTable.ts extracts");
+	.expect("MainThreadProtocol.ts extracts");
 
 	// Every mapped entry returns its wire with both surface spellings.
 	for Each in &Table.Entry {

@@ -31,6 +31,8 @@
 //! - `Provenance_And_Tools_Domains_Stamp_Canonical_Certificates`: the
 //!   `tools.build-config`, `tools.nls` and `Maintain.Provenance` domains stamp
 //!   generator, regeneration command, policy, invariant and metadata fields.
+//!   `tools.nls` is `CheckedIn` because it emits the four typed NLS projections
+//!   owned by its generation-ledger row; the other two stay `DirectiveOnly`.
 //! - `FeatureMatrix_Provenance_Equals_Rendered_Canonical_Certificate`: the
 //!   rendered `Certificate.json` parses to exactly `Outcome.Certificate` and
 //!   passes `Hosted::Certificate::Verify`.
@@ -122,6 +124,7 @@ fn Catalog_Registers_All_Domains_And_Is_Valid() {
 			"Maintain.TestBuildContract",
 			"Maintain.DecisionPolicy",
 			"Maintain.StateAuthority",
+			"Maintain.Ownership",
 		]
 	);
 
@@ -441,7 +444,9 @@ fn ServiceGraph_Persistent_Cache_Roundtrips_Typed_Output() {
 fn Catalog_Rows_Expose_Emit_Check_And_Find() {
 	let IDs = Catalog::IDs();
 
-	assert_eq!(IDs.len(), 22);
+	assert_eq!(IDs.len(), 23);
+
+	assert_eq!(IDs.len(), LibraryMaintain::Registry::Derivations().len());
 
 	for ID in &IDs {
 		let Entry = Catalog::Find(ID).unwrap_or_else(|| panic!("missing {ID}"));
@@ -546,7 +551,7 @@ fn Provenance_And_Tools_Domains_Stamp_Canonical_Certificates() {
 
 	assert_eq!(NLS.Certificate.Generator, "Maintain Tools NLS");
 
-	assert_eq!(NLS.Certificate.Policy, "DirectiveOnly");
+	assert_eq!(NLS.Certificate.Policy, "CheckedIn");
 
 	assert!(!NLS.Certificate.Regen.is_empty());
 
@@ -570,18 +575,11 @@ fn Provenance_And_Tools_Domains_Stamp_Canonical_Certificates() {
 
 	assert_eq!(Manifest.Certificate.Generator, "Maintain Provenance");
 
-	assert_eq!(Manifest.Certificate.Policy, "CheckedIn");
+	assert_eq!(Manifest.Certificate.Policy, "DirectiveOnly");
 
 	assert!(!Manifest.Certificate.Regen.is_empty());
 
-	assert_eq!(Manifest.Certificate.Outputs.len(), 1);
-
-	assert_eq!(
-		Manifest.Certificate.Outputs[0].Path,
-		"Element/Maintain/Model/Provenance.json"
-	);
-
-	assert_eq!(Manifest.Certificate.Outputs[0].Policy, "CheckedIn");
+	assert_eq!(Manifest.Certificate.Outputs.len(), 0);
 
 	assert_eq!(Manifest.Certificate.Invariants.len(), 1);
 
@@ -1204,13 +1202,29 @@ fn Catalog_Ledger_Projection_Matches_Generation_Ledger() {
 
 	let Missing = Catalog::Ledger_Findings(&Scratch);
 
+	let Missing_Rows =
+		Missing.iter().filter(|Each| Each.Code == "LedgerRowMissing").count();
+
+	let Expected_Missing_Rows = LibraryMaintain::Registry::Generators().len()
+		+ LibraryMaintain::Registry::Derivations().len()
+		+ LibraryMaintain::Registry::Other_Artifacts().len()
+		- 1;
+
 	assert_eq!(
-		Missing.len(),
-		Catalog::All().len(),
+		Missing_Rows, Expected_Missing_Rows,
+		"every registry generator, derivation and other artifact except the \
+		 one present row is reported missing from the scratch ledger"
+	);
+
+	assert!(
+		Missing_Rows >= Catalog::All().len(),
 		"every catalog domain is reported missing from the scratch ledger"
 	);
 
-	assert!(Missing.iter().all(|Each| Each.Code == "LedgerRowMissing"));
+	assert!(
+		Missing.iter().any(|Each| Each.Code == "LedgerSectionDrift"),
+		"missing ledger sections are reported as drift"
+	);
 
 	let _ = std::fs::remove_dir_all(&Scratch);
 }

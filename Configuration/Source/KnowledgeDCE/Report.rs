@@ -34,21 +34,25 @@ pub fn Fn(RunResult:&RunOutcome, Freshness:&Freshness, Check:bool) -> Value {
 
 		false => {
 			Object(vec![
-				("Plan", Value::Bool(RunResult.Written.Plan)),
 				("Certificate", Value::Bool(RunResult.Written.Certificate)),
-				("State", Value::Bool(RunResult.Written.State)),
 				("RouteDispatch", Value::Bool(RunResult.Written.RouteDispatch)),
 			])
 		},
 	};
 
 	let Artifacts = Object(vec![
-		("Plan", Value::String(format!("{ArtifactDirectory}/Plan.json"))),
+		(
+			"Plan",
+			Value::String("Target/Knowledge.redb#DerivedKnowledgeDCEPlan".to_string()),
+		),
 		(
 			"Certificate",
 			Value::String(format!("{ArtifactDirectory}/Certificate.json")),
 		),
-		("State", Value::String(format!("{ArtifactDirectory}/State.json"))),
+		(
+			"State",
+			Value::String("Target/Knowledge.redb#DerivedKnowledgeDCEState".to_string()),
+		),
 		("RouteDispatch", Value::String(RouteDispatchGenerated.to_string())),
 	]);
 

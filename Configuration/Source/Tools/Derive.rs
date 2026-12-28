@@ -8,13 +8,14 @@
 //!   under `Root` so `Machine::Emit` writes them through the shared
 //!   write-if-changed path. `RenderArtifacts` emits both the historical
 //!   aggregate `default` artifacts and the additive per-profile projection
-//!   (`SecurityProfiles.rs`, `Profiles/<profile>.json`,
-//!   `permissions/profiles/<profile>.toml`) derived from the canonical
-//!   profile/feature inputs. `Fingerprint` delegates to
-//!   `TauriSurface_Fingerprint` (relative paths + bytes only, no absolute root,
-//!   including the profile inputs); `Provenance` copies the canonical
-//!   `Land.Certificate/1` fields rendered into
-//!   `Generated/Tauri/Certificate.json`.
+//!   (`SecurityProfiles.rs`, `permissions/profiles/<profile>.toml`) derived
+//!   from the canonical profile/feature inputs; the profile-exact capability
+//!   document stays in memory on `ProfileProjection.CapabilityJSON` for the
+//!   opt-in build override, and no per-profile JSON or `Manifest.json` file is
+//!   emitted. `Fingerprint` delegates to `TauriSurface_Fingerprint` (relative
+//!   paths + bytes only, no absolute root, including the profile inputs);
+//!   `Provenance` copies the canonical `Land.Certificate/1` fields rendered
+//!   into `Generated/Tauri/Certificate.json`.
 //! - `BuildConfigDomain`: input `{ Root }`; output `BuildConfigOutput { Checks
 //!   }` mapped from `Tools::BuildConfig::Check`; `Derive` records every
 //!   non-pass row as a finding (`error` -> `Error`, `warning` -> `Warning`,
@@ -22,7 +23,12 @@
 //!   `DirectiveOnly` policy, the `Checks` invariant (`Ok` when no error row
 //!   remains) and row counts in `Metadata`.
 //! - `NLSDomain`: input `{ Root, Locale, Directories }`; output `NLSOutput {
-//!   Checks }` mapped from `Tools::NLS::ValidateDirectories`; findings and
+//!   Checks, Files, Digest }`: `Checks` mapped from
+//!   `Tools::NLS::ValidateDirectories`, plus the typed extension-manifest NLS
+//!   and locale-registry projections rendered by `Tools::NLS::Projection`
+//!   (`Files`, `Digest`). `Artifacts` maps those rendered texts to absolute
+//!   paths under `Root`, so `Machine::Emit` writes them write-if-changed and
+//!   `Maintain Build` regenerates them before consumers compile; findings and
 //!   provenance follow the same shape as `BuildConfigDomain`.
 //! - `Fingerprint` records the root, every direct source path (descriptor,
 //!   handler registrations, webview roots, config profiles, MIME table) and
@@ -357,6 +363,12 @@ pub struct NLSInput {
 pub struct NLSOutput {
 	/// Validator rows in report order.
 	pub Checks:Vec<CheckRow>,
+
+	/// Rendered typed NLS projections emitted by the domain.
+	pub Files:Vec<RenderedFile>,
+
+	/// SHA-256 of the canonical typed projection rows.
+	pub Digest:String,
 }
 
 /// The NLS validation derivation domain.
@@ -369,7 +381,7 @@ impl Domain for NLSDomain {
 
 	const ID:&'static str = NLS_DOMAIN_ID;
 
-	const VERSION:&'static str = "1";
+	const VERSION:&'static str = "2";
 
 	fn Fingerprint(Input:&Self::Input) -> Result<Fingerprint, Error> {
 		let mut Fp = Fingerprint::New();
@@ -394,6 +406,28 @@ impl Domain for NLSDomain {
 			AddIfExists(&mut Fp, Directory)?;
 		}
 
+		match crate::Tools::NLS::Projection::Input_Files(&Input.Root) {
+			Ok(Files) => {
+				for Relative in Files {
+					AddIfExists(&mut Fp, &Input.Root.join(Relative))?;
+				}
+			},
+
+			Err(Cause) => {
+				Fp.Text("nls-upstream-inputs-missing");
+
+				Fp.Text(&Cause);
+			},
+		}
+
+		for Relative in [
+			"Element/Maintain/Configuration/Source/Tools/NLS.rs",
+			"Element/Maintain/Configuration/Source/Tools/NLS/Projection.rs",
+			"Element/Common/Configuration/Source/Workbench/Localization/LocaleLabels.rs",
+		] {
+			AddIfExists(&mut Fp, &Input.Root.join(Relative))?;
+		}
+
 		Ok(Fp)
 	}
 
@@ -408,11 +442,59 @@ impl Domain for NLSDomain {
 			&Input.Directories,
 		);
 
-		let Output = NLSOutput { Checks:CheckRow::FromReport(&Report) };
+		let mut Checks = CheckRow::FromReport(&Report);
+
+		let mut Files = Vec::new();
+
+		let mut Digest = String::new();
+
+		match crate::Tools::NLS::Projection::Derive(&Input.Root) {
+			Ok(Derived) => {
+				Digest = Derived.Digest.clone();
+
+				Files = Derived
+					.Files
+					.iter()
+					.map(|File| {
+						RenderedFile {
+							Path:File.Path.clone(),
+
+							Text:File.Text.clone(),
+						}
+					})
+					.collect();
+			},
+
+			Err(Cause) => {
+				Checks.push(CheckRow {
+					Check:String::from("NLS typed projection derivation"),
+
+					Detail:Cause,
+
+					Level:String::from("error"),
+				});
+			},
+		}
+
+		let Output = NLSOutput { Checks, Files, Digest };
 
 		Record_Checks(Context, &Output.Checks);
 
 		Ok(Output)
+	}
+
+	fn Artifacts(Input:&Self::Input, Output:&Self::Output) -> Vec<Artifact> {
+		Output
+			.Files
+			.iter()
+			.map(|File| {
+				Artifact {
+					Path:Input.Root.join(&File.Path),
+
+					Text:File.Text.clone(),
+				}
+			})
+			.collect()
 	}
 
 	fn Encode(Output:&Self::Output) -> Option<Vec<u8>> {
@@ -435,6 +517,22 @@ impl Domain for NLSDomain {
 			"Maintain Tools NLS",
 			"cargo run -q -p Maintain -- Tools NLS",
 			Certificate,
+		);
+
+		// The NLS domain emits four typed projection files (Rust + TypeScript)
+		// owned by the generation ledger row `tools.nls`, so its certificate
+		// policy is CheckedIn, not the DirectiveOnly policy of a validator-only
+		// row.
+		Certificate.Policy = String::from("CheckedIn");
+
+		Certificate.Metadata.insert(
+			String::from("ProjectionDigest"),
+			serde_json::json!(Output.Digest),
+		);
+
+		Certificate.Metadata.insert(
+			String::from("ProjectionFiles"),
+			serde_json::json!(Output.Files.len()),
 		);
 	}
 }

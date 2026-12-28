@@ -1,37 +1,35 @@
-//! # FeatureMatrix::Validate: the structural invariants and gaps of the matrix
+//! # FeatureMatrix::Validate: gate and knowledge invariants of the thin view
 //!
 //! ## Contract
 //!
-//! - `Fn(Profiles, Features, Capabilities, Manifest, Knowledge, Expected)`:
-//!   evaluate every invariant (declared features, feature-gated code, Reactor
-//!   umbrella, allowed capability values, fact tables) and every non-fatal gap
-//!   (opt-in features selected by no profile, overlay-only tier features,
-//!   default-only and build-only features).
+//! - `Fn(Core, Features, Manifest, Knowledge)`: evaluates the gate and fact
+//!   invariants over the canonical `FeatureCore::Model::Core` view: declared
+//!   feature gates, route gates, composition/build gates, Mountain feature
+//!   table, profile descriptors, capability values, tier/derived features and
+//!   fact-table consistency. Identity, dependency closure, profile coverage and
+//!   capability resolution stay owned by `FeatureCore::Validate` and the
+//!   `graph-complete` invariant.
 //! - `MUST` collect every finding before returning; nothing is short-circuited.
 //!
 //! ## Limits
 //!
-//! - Pure over the matrix rows; no file reads.
+//! - Pure over the view rows and typed core; no file reads.
 
 use super::{
 	Cargo::Manifest,
 	Facts::Knowledge,
-	Matrix::{CapabilityRow, FeatureRow, GapRow, InvariantRow, ProfileRow},
+	Matrix::{FeatureGateRow, GapRow, InvariantRow},
 };
 
-/// Evaluate the invariants and gaps of one derived matrix.
+/// Evaluate the invariants and gaps of one derived view.
 pub fn Fn(
-	Profiles:&[ProfileRow],
+	Core:&crate::FeatureCore::Model::Core,
 
-	Features:&[FeatureRow],
-
-	Capabilities:&[CapabilityRow],
+	Features:&[FeatureGateRow],
 
 	Manifest:&Manifest,
 
 	Knowledge:&Knowledge,
-
-	Expected_Profiles:usize,
 ) -> (Vec<InvariantRow>, Vec<GapRow>) {
 	let mut Invariants:Vec<InvariantRow> = Vec::new();
 
@@ -52,26 +50,34 @@ pub fn Fn(
 			}
 		};
 
-	// 1. Every generated profile resolved (base + -reactor variation).
-	let Count_Ok = Profiles.len() == Expected_Profiles;
+	// 1. The canonical core resolved every generated profile.
+	let mut Problems:Vec<String> = Vec::new();
 
-	Invariants.push(InvariantRow {
-		ID:"profiles-resolved".to_string(),
-		Ok:Count_Ok,
-		Detail:format!(
-			"{} profiles resolved (expected {Expected_Profiles})",
-			Profiles.len()
-		),
-	});
+	if Core.Profiles.len() != Core.Counts.Profiles {
+		Problems.push(format!(
+			"{} profile snapshots for {} counted profiles",
+			Core.Profiles.len(),
+			Core.Counts.Profiles
+		));
+	}
+
+	if Core.Profiles.is_empty() {
+		Problems.push(String::from("no profile snapshots resolved"));
+	}
+
+	Invariants.push(Check(
+		"profiles-resolved",
+		Problems,
+		format!("{} profiles resolved", Core.Profiles.len()),
+	));
 
 	// 2. Every feature a profile publishes is declared by its owning crate:
 	//    `RestReactorBuild` by Rest (only for Rest-kind Browser/Node -reactor
-	//    profiles), every other feature by Mountain. Mirrors the ownership rule
-	//    of `Build::Resolution::Profile_Descriptor::Invariants::Check_Declared`.
+	//    profiles), every other feature by Mountain.
 	let mut Problems:Vec<String> = Vec::new();
 
-	for Profile in Profiles {
-		for Feature in &Profile.Features {
+	for Profile in &Core.Profiles {
+		for Feature in &Profile.ProfileFeatures {
 			if Feature == "RestReactorBuild" {
 				let Rest_Kind = Profile.Reactor
 					&& matches!(Profile.Shell.as_str(), "Browser" | "Node");
@@ -81,7 +87,7 @@ pub fn Fn(
 						"{}: `RestReactorBuild` is selected by a non-Rest \
 						 profile (Shell={}, Reactor={}); only Browser/Node \
 						 -reactor profiles may select it",
-						Profile.Name, Profile.Shell, Profile.Reactor
+						Profile.Profile, Profile.Shell, Profile.Reactor
 					));
 				}
 
@@ -91,7 +97,7 @@ pub fn Fn(
 			if !Manifest.Features.contains_key(Feature) {
 				Problems.push(format!(
 					"{}: feature `{Feature}` is not declared in {}",
-					Profile.Name,
+					Profile.Profile,
 					super::Contract::MountainManifest
 				));
 			}
@@ -187,9 +193,8 @@ pub fn Fn(
 			.to_string(),
 	));
 
-	// 6. Mountain feature-table invariants (ReactorBackend umbrella + the five
-	//    route gates) are owned by Profile_Descriptor::Invariants; call the
-	//    shared pure predicate instead of re-deriving the check here.
+	// 6. Mountain feature-table invariants are owned by
+	//    Profile_Descriptor::Invariants; call the shared pure predicate.
 	let Problems =
 		crate::Build::Resolution::Profile_Descriptor::Invariants::Check_Mountain_Features(
 			&Manifest.Features,
@@ -226,19 +231,31 @@ pub fn Fn(
 	// 7. Every resolved capability value is one of the capability's values.
 	let mut Problems:Vec<String> = Vec::new();
 
-	for Profile in Profiles {
-		for Capability in Capabilities {
-			if let Some(Value) = Profile.Tiers.get(&Capability.Name) {
-				if !Capability.Values.iter().any(|Each| *Each == Value.as_str())
-				{
+	for Profile in &Core.Profiles {
+		for (Name, Value) in &Profile.Capabilities {
+			match crate::FeatureCore::Registry::Find_Capability(Name) {
+				Some(Capability) => {
+					if !Capability
+						.Values
+						.iter()
+						.any(|Each| *Each == Value.as_str())
+					{
+						Problems.push(format!(
+							"{}: {}={} not in [{}]",
+							Profile.Profile,
+							Name,
+							Value,
+							Capability.Values.join(",")
+						));
+					}
+				},
+
+				None => {
 					Problems.push(format!(
-						"{}: {}={} not in [{}]",
-						Profile.Name,
-						Capability.Name,
-						Value,
-						Capability.Values.join(",")
-					));
-				}
+						"{}: capability `{Name}` is not in the registry",
+						Profile.Profile
+					))
+				},
 			}
 		}
 	}
@@ -253,7 +270,7 @@ pub fn Fn(
 	// 8. Every capability default is one of its values.
 	let mut Problems:Vec<String> = Vec::new();
 
-	for Capability in Capabilities {
+	for Capability in crate::FeatureCore::Registry::Capabilities() {
 		if !Capability.Values.iter().any(|Each| *Each == Capability.Default) {
 			Problems.push(format!(
 				"{}: default `{}` not in allowed values",
@@ -285,7 +302,9 @@ pub fn Fn(
 
 		match Key.strip_prefix("Tier") {
 			Some(Capability) => {
-				if !Capabilities.iter().any(|Each| Each.Name == Capability) {
+				if crate::FeatureCore::Registry::Find_Capability(Capability)
+					.is_none()
+				{
 					Problems.push(format!(
 						"derived row key `{Key}` names no capability"
 					));
@@ -312,12 +331,12 @@ pub fn Fn(
 	// 10. Every derived feature is merged into the profile that selects it.
 	let mut Problems:Vec<String> = Vec::new();
 
-	for Profile in Profiles {
+	for Profile in &Core.Profiles {
 		for Feature in &Profile.DerivedFeatures {
-			if !Profile.Features.iter().any(|Each| Each == Feature) {
+			if !Profile.CargoFeatures.iter().any(|Each| Each == Feature) {
 				Problems.push(format!(
-					"{}: derived feature `{Feature}` missing from Features",
-					Profile.Name
+					"{}: derived feature `{Feature}` missing from CargoFeatures",
+					Profile.Profile
 				));
 			}
 		}
@@ -326,7 +345,7 @@ pub fn Fn(
 	Invariants.push(Check(
 		"derived-features-merged",
 		Problems,
-		"every tier/flag-derived feature is merged into its profile's Features"
+		"every tier/flag-derived feature is merged into its profile's CargoFeatures"
 			.to_string(),
 	));
 
@@ -336,7 +355,7 @@ pub fn Fn(
 	for Table in super::Contract::FactTables {
 		if Knowledge.Count(Table) == 0 {
 			Problems.push(format!(
-				"{Table}: fact table missing or empty under {}",
+				"{Table}: fact table missing or empty in Target/Knowledge.redb or {}",
 				super::Contract::FactsDirectory
 			));
 		}
@@ -461,12 +480,13 @@ pub fn Fn(
 
 		let Feature = Row.Feature;
 
-		let Profiles_With:Vec<&str> = Profiles
+		let Profiles_With:Vec<&str> = Core
+			.Profiles
 			.iter()
 			.filter(|Each| {
 				Each.DerivedFeatures.iter().any(|F| F.as_str() == Feature)
 			})
-			.map(|Each| Each.Name.as_str())
+			.map(|Each| Each.Profile.as_str())
 			.collect();
 
 		if Profiles_With.is_empty() {
@@ -477,7 +497,7 @@ pub fn Fn(
 					 generated profiles resolve that value; only an overlay or \
 					 `--Variant` build that sets it does (the build publisher \
 					 merges the feature from the resolved environment)",
-					Profiles.len()
+					Core.Profiles.len()
 				),
 			});
 		}

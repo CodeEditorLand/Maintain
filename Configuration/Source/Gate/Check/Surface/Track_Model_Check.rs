@@ -29,21 +29,19 @@ pub fn Fn() -> Result<(), String> {
 
 	let Fresh = M!((Eliminate::Stage::Emit::Form::Fn(&Committed, &Text, "Mountain Build")) |> Context("track model form"))?;
 
-	let Actual = std::fs::read(&Committed).map_err(|Each| {
-		format!("track model committed {}: {Each}", Committed.display())
-	})?;
+	let Generator = Hosted::Provenance::Emit::Generator::New(
+		"Maintain Build Mountain",
+		"",
+		"Maintain.Build.Mountain",
+		"Maintain Build Mountain",
+	);
 
-	match Actual.as_slice() == Fresh.as_bytes() {
-		true => Ok(()),
-
-		false => {
-			Err(format!(
-				"Mountain Configuration/Generated/Rest/TrackModel.rs differs from \
-			 the fresh Track derivation ({} committed bytes, {} fresh bytes); \
-			 run `Maintain Build Mountain`",
-				Actual.len(),
-				Fresh.len()
-			))
-		},
-	}
+	Hosted::Derivation::Drift::Verify(
+		&Hosted::Derivation::Drift::Declaration::New(&LandRoot, &Generator)
+			.With_Label("track model artifact")
+			.With_Outputs(vec![Hosted::Derivation::Artifact::New(
+				Committed, Fresh,
+			)]),
+	)
+	.Into_Result()
 }

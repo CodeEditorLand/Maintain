@@ -1,12 +1,19 @@
-//! # Codegen::Generator::Services::Run: emit the Sky bridge Services declarations
+//! # Codegen::Generator::Services::Run: emit the Sky bridge Services declarations and the typed service registry
 //!
 //! ## Contract
 //!
 //! - `Fn(LandRoot:&Path, DryRun:bool) -> Type<bool>`: read the manifest and
 //!   facts, validate, render, validate the TypeScript, write
-//!   `Element/Sky/Source/Function/Sky/Bridge/Services.d.ts` through
-//!   `Codegen::Engine::Emit::Write` only when its bytes differ and `DryRun` is
-//!   false, and return whether it changed.
+//!   `Element/Sky/Source/Function/Sky/Bridge/Services.d.ts`, the typed
+//!   TypeScript registry
+//!   `Element/Sky/Source/Function/Sky/Bridge/Services.Registry.ts` and the
+//!   typed Rust registry
+//!   `Element/Common/Configuration/Source/Generated/ServiceRegistry.rs` through
+//!   `Codegen::Engine::Emit::Write` only when their bytes differ and `DryRun`
+//!   is false, and return whether any changed.
+//! - `MUST` project every registry row from the same manifest bag keys that
+//!   `Check::Validate::Fn` resolves against the Rest facts (mechanism:
+//!   `Registry::Rows::Fn`).
 //! - `MUST NOT` write in a dry run (mechanism: `Emit::Write` receives `DryRun`
 //!   and compares without writing).
 //! - Refuses an unreadable manifest, an unresolved fact, an absent fact member
@@ -45,6 +52,19 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> Type<bool> {
 	let Text =
 		crate::Codegen::Engine::Table::Validate::Fn("Services", &Rendered)?;
 
+	let RegistryRows =
+		super::Registry::Rows::Fn(&Manifest).map_err(Enum::Manifest)?;
+
+	let RegistryTypeScript =
+		super::Registry::RenderTypeScript::Fn(&RegistryRows);
+
+	let RegistryTypeScriptText = crate::Codegen::Engine::Table::Validate::Fn(
+		"ServicesRegistry",
+		&RegistryTypeScript,
+	)?;
+
+	let RegistryRust = super::Registry::RenderRust::Fn(&RegistryRows);
+
 	let TargetPath = LandRoot.join(super::Constants::Target::Const);
 
 	let Emitted = crate::Codegen::Engine::Emit::Write::Fn(
@@ -55,7 +75,25 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> Type<bool> {
 		None,
 	)?;
 
-	Ok(Emitted.Changed)
+	let RegistryTypeScriptEmitted = crate::Codegen::Engine::Emit::Write::Fn(
+		&LandRoot.join(super::Constants::RegistryTypeScript::Const),
+		&RegistryTypeScriptText,
+		super::Constants::Producer::Const,
+		DryRun,
+		None,
+	)?;
+
+	let RegistryRustEmitted = crate::Codegen::Engine::Emit::Write::Fn(
+		&LandRoot.join(super::Constants::RegistryRust::Const),
+		&RegistryRust,
+		super::Constants::Producer::Const,
+		DryRun,
+		None,
+	)?;
+
+	Ok(Emitted.Changed
+		|| RegistryTypeScriptEmitted.Changed
+		|| RegistryRustEmitted.Changed)
 }
 
 use std::path::Path;

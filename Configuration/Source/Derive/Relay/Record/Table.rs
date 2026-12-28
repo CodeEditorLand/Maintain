@@ -11,8 +11,11 @@
 
 /// The extracted table and fallback sets.
 pub struct Struct {
-	/// Every `MethodTable` row in declaration order.
+	/// Every `MainThreadMethodTable` row in declaration order.
 	pub Entry:Vec<Entry::Struct>,
+
+	/// The explicit generated legacy wire rows (`MainThreadLegacyWireRows`).
+	pub Legacy:BBTreeMap<String, String>,
 
 	/// The shapes whose unmapped `$method` calls use the `$scm:` prefix.
 	pub SCMSurfaces:BBTreeSet<String>,
@@ -36,6 +39,6 @@ pub mod ReadSet;
 #[path = "Table/ReadTable.rs"]
 pub mod ReadTable;
 
-use bbtree::unsync::BBTreeSet;
+use bbtree::unsync::{BBTreeMap, BBTreeSet};
 
 use crate::Derive::Relay::Record::Entry;

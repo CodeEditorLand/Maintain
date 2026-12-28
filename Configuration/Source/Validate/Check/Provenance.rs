@@ -4,7 +4,11 @@
 //!
 //! - `Run`: call `Provenance::Check::Fn(&Root)` and report every provenance
 //!   finding as an `Error` with its exact regeneration command; report one
-//!   `Pass` when no finding remains.
+//!   `Pass` when no finding remains. Findings carry a typed
+//!   `Provenance::Check::Kind` (stale, drifted, missing, extra, unknown,
+//!   invalid, metadata, header, coverage). One `Info` row reports
+//!   `Provenance::Check::Coverage`: certificate-covered, gate-covered,
+//!   directive-only and uncovered ledger rows.
 //! - `MUST NOT` write; `Maintain Provenance` owns the manifest write and
 //!   `Maintain Provenance --Check` owns the standalone exit status.
 //!
@@ -47,6 +51,24 @@ pub fn Run(Options:&Options::Struct) -> Report::Report {
 				);
 			}
 		},
+	}
+
+	match crate::Provenance::Check::Coverage(&Root) {
+		Ok(Coverage) => {
+			Report.Info(
+				"generated artifact coverage",
+				&format!(
+					"{} certificate-covered, {} gate-covered, {} \
+					 directive-only, {} uncovered",
+					Coverage.Certificate,
+					Coverage.Gate,
+					Coverage.Directive,
+					Coverage.Uncovered.len()
+				),
+			);
+		},
+
+		Err(Error) => Report.Error("read artifact coverage", &Error),
 	}
 
 	Report

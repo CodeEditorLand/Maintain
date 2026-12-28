@@ -8,8 +8,9 @@
 //! - `Output { Fresh, Tables, Rows, Files, Problems }`: the read-only freshness
 //!   report from `Facts::Check::Fn(Root, false)`, so a consumer can key on
 //!   whether the facts it reads are current.
-//! - `Fingerprint` hashes the raw manifest bytes: any regenerated fact table
-//!   changes the manifest, which changes the derivation key.
+//! - `Fingerprint` hashes the raw manifest bytes and the canonical redb table
+//!   digests of the store-backed scanned facts: any regenerated side-pass table
+//!   or store fact changes the derivation key.
 //! - `Derive` never writes; the auto-regeneration happens before the key in
 //!   `Facts::Prelude` (or through `Facts::Ensure::Auto` at the caller).
 //!
@@ -89,6 +90,41 @@ impl DerivationDomain for Domain {
 				),
 			)
 		})?;
+
+		let Store = Input.Root.join("Target").join("Knowledge.redb");
+
+		for Name in [
+			"Service",
+			"Consumer",
+			"Channel",
+			"Schema",
+			"Proxy",
+			"Condition",
+			"Command",
+			"Keybinding",
+			"ExtensionPoint",
+			"Menu",
+			"StateFamily",
+			"Event",
+			"Surface",
+			"Mined",
+		] {
+			let Digest =
+				Store::Foundation::Family::Table_Digest::Fn(&Store, Name)
+					.map_err(|Why| {
+						Error::Input(
+							Self::ID,
+							format!(
+								"store table {Name}: {Why} (regenerate: {})",
+								crate::Facts::Regen_Instruction()
+							),
+						)
+					})?;
+
+			Fp.Text(Name);
+
+			Fp.Text(&Digest);
+		}
 
 		Ok(Fp)
 	}

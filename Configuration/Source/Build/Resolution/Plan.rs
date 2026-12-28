@@ -1,15 +1,30 @@
-//! # Build::Resolution::Plan: one canonical JSON build plan for a generated route profile
+//! # Build::Resolution::Plan: the one canonical build plan and resolver
 //!
 //! ## Contract
 //!
-//! - `Fn(LandRoot, Name, Overrides) -> Type<Struct>`: resolve the single build
-//!   plan for one generated profile from the three generated artifacts:
+//! - `Resolve(LandRoot, Name, Overrides, Supplied, Config) -> Type<Context>`:
+//!   the sole resolver for `Maintain Build`, `ShowProfile`, `Resolve`, `Plan`,
+//!   `--DryRun` and packaging. It follows a profile alias, resolves the
+//!   `-reactor` variation of a route profile, and resolves a configured profile
+//!   that has no generated descriptor from the same tables. A generated profile
+//!   is resolved from the three generated artifacts:
 //!   `.config/land/generated/profiles/<Name>.toml` (the route environment the
 //!   cargo alias passes), `Profile_Descriptors.rs` (the route/feature
-//!   descriptor) and `feature-core/profiles/<Name>.json` (the expanded
-//!   FeatureCore dependency closure). The canonical feature list is composed by
+//!   descriptor) and the typed `FeatureCore::Resolve::All` snapshots (the
+//!   expanded FeatureCore dependency closure, capabilities and defines). No
+//!   generated JSON snapshot is read. The canonical feature list is composed by
 //!   `Cargo_Features::From_Descriptor`, the same composer `Maintain Build`
 //!   publishes.
+//! - `Context`: the plan plus the resolved profile entry, Route row, Decision
+//!   row, canonical environment and server-shell classification. Every CLI
+//!   consumer reads these fields instead of resolving the route, features,
+//!   icon, Air features, bundle row or output paths again.
+//! - `Publish(&Context, &mut Environment)`: publish the resolved Route row,
+//!   Decision row, Cargo features, icon key and Air features into one build
+//!   environment.
+//! - `Fn(LandRoot, Name, Overrides) -> Type<Struct>` / `With_Config(...)`: the
+//!   plan-only projections for scripts, `Maintain Build Plan` and the package
+//!   emitter.
 //! - `JSON(&Struct) -> Result<String, String>`: render the plan as one
 //!   pretty-printed JSON object with the keys `schema`, `profile`, `base`,
 //!   `reactor`, `features`, `airFeatures`, `route`, `landRoute`, `variant`,
@@ -26,8 +41,10 @@
 //!
 //! ## Limits
 //!
-//! - Generated route profiles only. A custom profile without a descriptor keeps
-//!   the existing `Build::Driver::CLI::Resolve::Build` fallback.
+//! - A configured profile without a generated descriptor is resolved from its
+//!   configured entry, the Route record and the shared feature composer; its
+//!   compiler profile follows the resolved `Release` flag because it has no
+//!   generated pairing row.
 //! - `outDir` is the compiled artifact directory (`Target/<debug|release>` for
 //!   desktop shells, `Element/Rest/Target/Microsoft/VSCode` for Rest-kind
 //!   Browser/Node shells). `staging` is the package staging path relative to
@@ -135,7 +152,178 @@ pub struct Struct {
 	pub Build_ID:String,
 }
 
-/// Resolve the canonical build plan for one generated route profile.
+/// The resolved build context: the canonical plan plus the pieces the build
+/// driver and CLI presenters consume without resolving anything again.
+pub struct Context {
+	/// The canonical build plan for the requested profile.
+	pub Plan:Struct,
+
+	/// The configured profile entry, or the Route-record entry synthesized for
+	/// a generated route profile.
+	pub Entry:Profile::Struct,
+
+	/// The resolved Route/Variant row, when the profile maps onto the Route
+	/// record.
+	pub Route:Option<Route_Row>,
+
+	/// The resolved `LandBundle*` Decision row for the base profile.
+	pub Decision:Decision_Row,
+
+	/// The canonical resolved environment before shell merging, Node runtime
+	/// selection, upstream-test flags and environment-derived tier features.
+	pub Environment:HashMap<String, String>,
+
+	/// Whether the profile builds the Rest server tree (`Browser`/`Node`
+	/// shells, or a configured web-shaped profile).
+	pub Server_Shell:bool,
+}
+
+impl Context {
+	/// Publish the resolved Route row, Decision row, Cargo features, icon key
+	/// and Air features into one build environment. Caller-owned layers (the
+	/// shell environment, `--Env`, Node runtime selection, test flags and
+	/// environment-derived tier features) stay outside this canonical set.
+	pub fn Publish(&self, Environment:&mut HashMap<String, String>) {
+		if let Some(Row) = &self.Route {
+			for (Key, Value) in
+				crate::Build::Resolution::Route::Output::Env_Pairs::Fn(Row)
+			{
+				Environment.insert(Key.to_string(), Value);
+			}
+		}
+
+		for (Key, Value) in
+			crate::Build::Contract::Decision::Env_Pairs::Fn(&self.Decision)
+		{
+			Environment.insert(Key.to_string(), Value);
+		}
+
+		if !self.Plan.Features.is_empty() {
+			Environment.insert(
+				String::from("CargoFeatures"),
+				self.Plan.Features.join(","),
+			);
+		}
+
+		Environment.insert(String::from("IconVariant"), self.Plan.Icon.clone());
+
+		if self.Plan.Air_Features.is_empty() {
+			Environment.remove("AirFeatures");
+		} else {
+			Environment.insert(
+				String::from("AirFeatures"),
+				self.Plan.Air_Features.join(","),
+			);
+
+			Environment.insert(
+				String::from("LAND_REACTOR_INDEXING"),
+				String::from("1"),
+			);
+		}
+	}
+}
+
+/// Resolve the canonical plan for one profile from the workspace configuration.
+///
+/// # Errors
+///
+/// Returns `Enum::Refused` when the profile is unknown or the resolved
+/// artifacts disagree with each other.
+pub fn Fn(
+	LandRoot:&Path,
+
+	Name:&str,
+
+	Overrides:&[(String, String)],
+) -> Type<Struct> {
+	let Config = Workspace_Configuration(LandRoot)?;
+
+	Ok(Resolve(LandRoot, Name, Overrides, &[], &Config)?.Plan)
+}
+
+/// Resolve the canonical plan for one profile against an already loaded
+/// configuration (the `--Config` path and the build CLI use this entry).
+///
+/// # Errors
+///
+/// Returns `Enum::Refused` when the profile is unknown or the resolved
+/// artifacts disagree with each other.
+pub fn With_Config(
+	LandRoot:&Path,
+
+	Name:&str,
+
+	Overrides:&[(String, String)],
+
+	Config:&Configuration::Struct,
+) -> Type<Struct> {
+	Ok(Resolve(LandRoot, Name, Overrides, &[], Config)?.Plan)
+}
+
+/// Resolve the one canonical build context for a requested profile name.
+///
+/// `Overrides` are explicit caller overrides (the `--Env` pairs and the
+/// flag-derived pairs the build CLI applies). `Supplied` is the variant shell
+/// environment `Maintain Build --Variant/--Flavor` supplies; it may extend the
+/// composed Cargo features and Air features but never relaxes the generated
+/// artifact validation.
+///
+/// # Errors
+///
+/// Returns `Enum::Refused` when the profile is unknown, a generated artifact is
+/// absent or disagrees with the canonical resolver, a required gate is missing
+/// from the FeatureCore closure, or a manual override conflicts with the plan.
+pub fn Resolve(
+	LandRoot:&Path,
+
+	Name:&str,
+
+	Overrides:&[(String, String)],
+
+	Supplied:&[(String, String)],
+
+	Config:&Configuration::Struct,
+) -> Type<Context> {
+	let Suffix =
+		crate::Build::Resolution::Route::Output::Features::Reactor_Suffix;
+
+	let Requested_Reactor = Name.ends_with(Suffix);
+
+	let Lookup = match Requested_Reactor {
+		true => Name.trim_end_matches(Suffix),
+
+		false => Name,
+	};
+
+	let Resolved_Base =
+		crate::Configuration::Profile::CLI::Merge::Alias::Fn(Lookup, Config);
+
+	let Effective = match Requested_Reactor {
+		true => format!("{Resolved_Base}{Suffix}"),
+
+		false => Resolved_Base.clone(),
+	};
+
+	if let Some(Descriptor) =
+		crate::Build::Resolution::Profile_Descriptor::Find(&Effective)
+	{
+		return Resolve_Generated(
+			LandRoot, &Effective, Descriptor, Overrides, Supplied, Config,
+		);
+	}
+
+	Resolve_Custom(
+		LandRoot,
+		&Effective,
+		&Resolved_Base,
+		Requested_Reactor,
+		Overrides,
+		Supplied,
+		Config,
+	)
+}
+
+/// Resolve the canonical build context for one generated route profile.
 ///
 /// `Overrides` are explicit `--Env KEY=VALUE` pairs from the caller. Only the
 /// plan-critical keys are checked; an override that disagrees with the
@@ -144,25 +332,23 @@ pub struct Struct {
 ///
 /// # Errors
 ///
-/// Returns `Enum::Refused` when the profile has no generated descriptor or
-/// generated artifacts, when the artifacts disagree with each other or with
-/// the route/decision resolvers, when a required gate is missing from the
-/// FeatureCore closure, or when a manual override conflicts with the plan.
-pub fn Fn(
+/// Returns `Enum::Refused` when a generated artifact is absent, when the
+/// artifacts disagree with each other or with the route/decision resolvers,
+/// when a required gate is missing from the FeatureCore closure, or when a
+/// manual override conflicts with the plan.
+fn Resolve_Generated(
 	LandRoot:&Path,
 
 	Name:&str,
 
-	Overrides:&[(String, String)],
-) -> Type<Struct> {
-	let Descriptor = crate::Build::Resolution::Profile_Descriptor::Find(Name)
-		.ok_or_else(|| {
-		Enum::Refused(format!(
-			"build plan: profile '{Name}' has no generated descriptor \
-					 (only generated route profiles have a canonical plan)"
-		))
-	})?;
+	Descriptor:&'static crate::Build::Resolution::Profile_Descriptor::Descriptor,
 
+	Overrides:&[(String, String)],
+
+	Supplied:&[(String, String)],
+
+	Config:&Configuration::Struct,
+) -> Type<Context> {
 	let Toml_Path = LandRoot
 		.join(".config/land/generated/profiles")
 		.join(format!("{Name}.toml"));
@@ -209,36 +395,23 @@ pub fn Fn(
 		Env_Table.get(Key).and_then(toml::Value::as_str).map(str::to_string)
 	};
 
-	let Feature_Path = LandRoot
-		.join(".config/land/generated/feature-core/profiles")
-		.join(format!("{Name}.json"));
-
-	let Feature_Text =
-		std::fs::read_to_string(&Feature_Path).map_err(|Cause| {
+	let Snapshots =
+		crate::FeatureCore::Resolve::All(LandRoot).map_err(|Cause| {
 			Enum::Refused(format!(
-				"build plan: read {}: {Cause}",
-				Feature_Path.display()
+				"build plan: {Name}: FeatureCore snapshots: {Cause}"
 			))
 		})?;
 
-	let Feature_Value:serde_json::Value = serde_json::from_str(&Feature_Text)
-		.map_err(|Cause| {
-		Enum::Refused(format!(
-			"build plan: parse {}: {Cause}",
-			Feature_Path.display()
-		))
-	})?;
+	let Snapshot = Snapshots
+		.iter()
+		.find(|Each| Each.Profile == Name)
+		.ok_or_else(|| {
+			Enum::Refused(format!(
+				"build plan: {Name}: FeatureCore has no profile snapshot"
+			))
+		})?;
 
-	let Closure:Vec<String> = Feature_Value
-		.get("CargoFeatures")
-		.and_then(serde_json::Value::as_array)
-		.map(|Rows| {
-			Rows.iter()
-				.filter_map(serde_json::Value::as_str)
-				.map(str::to_string)
-				.collect()
-		})
-		.unwrap_or_default();
+	let Closure:Vec<String> = Snapshot.CargoFeatures.clone();
 
 	if Closure.is_empty() {
 		return Err(Enum::Refused(format!(
@@ -247,26 +420,18 @@ pub fn Fn(
 		)));
 	}
 
-	let Snapshot_Text = |Key:&str| -> String {
-		Feature_Value
-			.get(Key)
-			.and_then(serde_json::Value::as_str)
-			.unwrap_or("")
-			.to_string()
-	};
-
 	let Snapshot_Identity = [
-		("Profile", Name, Snapshot_Text("Profile")),
-		("Base", Descriptor.Base, Snapshot_Text("Base")),
+		("Profile", Name, Snapshot.Profile.as_str()),
+		("Base", Descriptor.Base, Snapshot.Base.as_str()),
 		(
 			"CargoProfile",
 			Descriptor.Cargo_Profile,
-			Snapshot_Text("CargoProfile"),
+			Snapshot.CargoProfile.as_str(),
 		),
 	];
 
 	for (Key, Expected, Actual) in &Snapshot_Identity {
-		if *Expected != Actual.as_str() {
+		if *Expected != *Actual {
 			return Err(Enum::Refused(format!(
 				"build plan: {Name}: FeatureCore snapshot {Key} '{Actual}' != \
 				 descriptor '{Expected}'"
@@ -274,9 +439,7 @@ pub fn Fn(
 		}
 	}
 
-	if Feature_Value.get("Reactor").and_then(serde_json::Value::as_bool)
-		!= Some(Descriptor.Reactor)
-	{
+	if Snapshot.Reactor != Descriptor.Reactor {
 		return Err(Enum::Refused(format!(
 			"build plan: {Name}: FeatureCore snapshot Reactor flag disagrees \
 			 with descriptor"
@@ -284,8 +447,8 @@ pub fn Fn(
 	}
 
 	// The one canonical feature composer; `Maintain Build` publishes the same
-	// list through `Profile_Descriptor::Apply`.
-	let Features =
+	// list from the resolved plan.
+	let Canonical_Features =
 		crate::Build::Resolution::Route::Output::Cargo_Features::From_Descriptor(
 			Descriptor,
 
@@ -295,10 +458,10 @@ pub fn Fn(
 	let Descriptor_Features:Vec<String> =
 		Descriptor.Features.iter().map(|Each| Each.to_string()).collect();
 
-	if Descriptor_Features != Features {
+	if Descriptor_Features != Canonical_Features {
 		return Err(Enum::Refused(format!(
 			"build plan: {Name}: descriptor Features {Descriptor_Features:?} != \
-			 canonical composer {Features:?}"
+			 canonical composer {Canonical_Features:?}"
 		)));
 	}
 
@@ -310,27 +473,30 @@ pub fn Fn(
 		.map(str::to_string)
 		.collect();
 
-	if !Toml_Features.is_empty() && Toml_Features != Features {
+	if !Toml_Features.is_empty() && Toml_Features != Canonical_Features {
 		return Err(Enum::Refused(format!(
 			"build plan: {Name}: generated TOML CargoFeatures {Toml_Features:?} \
-			 != canonical composer {Features:?}"
+			 != canonical composer {Canonical_Features:?}"
 		)));
 	}
 
-	if Features.first().map(String::as_str) != Some("FeatureCore")
-		|| Features.iter().filter(|Each| Each.as_str() == "FeatureCore").count()
+	if Canonical_Features.first().map(String::as_str) != Some("FeatureCore")
+		|| Canonical_Features
+			.iter()
+			.filter(|Each| Each.as_str() == "FeatureCore")
+			.count()
 			!= 1
 	{
 		return Err(Enum::Refused(format!(
 			"build plan: {Name}: FeatureCore must be first and unique in \
-			 {Features:?}"
+			 {Canonical_Features:?}"
 		)));
 	}
 
 	let Closure_Set:std::collections::BTreeSet<&str> =
 		Closure.iter().map(String::as_str).collect();
 
-	for Feature in &Features {
+	for Feature in &Canonical_Features {
 		// DebugREPL is declared only by Mountain and is absent from the
 		// FeatureCore registry closure; every other feature must be implied.
 		if Feature.as_str() != "DebugREPL"
@@ -358,7 +524,7 @@ pub fn Fn(
 		);
 
 	let Has = |Feature:&str| -> bool {
-		Features.iter().any(|Each| Each.as_str() == Feature)
+		Canonical_Features.iter().any(|Each| Each.as_str() == Feature)
 	};
 
 	if Descriptor.Reactor
@@ -418,7 +584,22 @@ pub fn Fn(
 		)));
 	}
 
-	let Air_Features:Vec<String> = Get("AirFeatures")
+	// A variant shell environment (`--Variant/--Flavor`) may extend the
+	// canonical Cargo features and Air features through the same composer; the
+	// generated artifacts above are still validated against the canonical
+	// composition.
+	let Features = match Supplied_Value(Supplied, "CargoFeatures") {
+		Some(Supplied_Cargo) => {
+			crate::Build::Resolution::Route::Output::Cargo_Features::From_Descriptor(
+				Descriptor,
+				Some(Supplied_Cargo),
+			)
+		},
+
+		None => Canonical_Features.clone(),
+	};
+
+	let Toml_Air_Features:Vec<String> = Get("AirFeatures")
 		.unwrap_or_default()
 		.split(',')
 		.map(str::trim)
@@ -433,53 +614,59 @@ pub fn Fn(
 			None,
 		);
 
-	if Air_Features != Expected_Air {
+	if Toml_Air_Features != Expected_Air {
 		return Err(Enum::Refused(format!(
-			"build plan: {Name}: generated TOML AirFeatures {Air_Features:?} != \
+			"build plan: {Name}: generated TOML AirFeatures {Toml_Air_Features:?} != \
 			 canonical composer {Expected_Air:?}"
 		)));
 	}
 
-	let mut Air_Rows:Vec<String> = Feature_Value
-		.get("Features")
-		.and_then(serde_json::Value::as_array)
-		.map(|Rows| {
-			Rows.iter()
-				.filter(|Row| {
-					Row.get("Enabled").and_then(serde_json::Value::as_bool)
-						== Some(true)
-						&& Row.get("Owner").and_then(serde_json::Value::as_str)
-							== Some("Air")
-				})
-				.filter_map(|Row| {
-					Row.get("ID").and_then(serde_json::Value::as_str)
-				})
-				.map(str::to_string)
-				.collect()
-		})
-		.unwrap_or_default();
+	let mut Air_Rows:Vec<String> = Snapshot
+		.Features
+		.iter()
+		.filter(|Row| Row.Enabled && Row.Owner == "Air")
+		.map(|Row| Row.ID.clone())
+		.collect();
 
 	Air_Rows.sort();
 
-	let mut Expected_Air_Sorted = Air_Features.clone();
+	let mut Expected_Air_Sorted = Toml_Air_Features.clone();
 
 	Expected_Air_Sorted.sort();
 
 	if Air_Rows != Expected_Air_Sorted {
 		return Err(Enum::Refused(format!(
-			"build plan: {Name}: AirFeatures {Air_Features:?} != FeatureCore \
+			"build plan: {Name}: AirFeatures {Toml_Air_Features:?} != FeatureCore \
 			 enabled Air rows {Air_Rows:?}"
 		)));
 	}
 
 	let Reactor_Indexing = Get("LAND_REACTOR_INDEXING").as_deref() == Some("1");
 
-	if Reactor_Indexing != !Air_Features.is_empty() {
+	if Reactor_Indexing != !Toml_Air_Features.is_empty() {
 		return Err(Enum::Refused(format!(
 			"build plan: {Name}: LAND_REACTOR_INDEXING does not match \
-			 AirFeatures {Air_Features:?}"
+			 AirFeatures {Toml_Air_Features:?}"
 		)));
 	}
+
+	let Reactor_Plan = Descriptor.Reactor
+		|| Features.iter().any(|Each| {
+			Each.as_str()
+				== crate::Build::Resolution::Route::Output::Features::Reactor_Umbrella
+		});
+
+	let Supplied_Air = Supplied_Value(Supplied, "AirFeatures");
+
+	let Air_Features = match (Reactor_Plan == Descriptor.Reactor, Supplied_Air) {
+		(true, None) => Toml_Air_Features.clone(),
+
+		_ => crate::Build::Resolution::Route::Output::Cargo_Features::Air_Features(
+			Reactor_Plan,
+			Rest_Kind,
+			Supplied_Air,
+		),
+	};
 
 	let Identity_Pairs:[(&str, String); 13] = [
 		("LandPreset", Descriptor.Preset.to_string()),
@@ -556,12 +743,12 @@ pub fn Fn(
 	// Manual overrides may not silently change the canonical plan.
 	let Expected_For = |Key:&str| -> Option<String> {
 		match Key {
-			"CargoFeatures" => Some(Features.join(",")),
+			"CargoFeatures" => Some(Canonical_Features.join(",")),
 
-			"AirFeatures" => Some(Air_Features.join(",")),
+			"AirFeatures" => Some(Toml_Air_Features.join(",")),
 
 			"LAND_REACTOR_INDEXING" => {
-				Some(match Air_Features.is_empty() {
+				Some(match Toml_Air_Features.is_empty() {
 					true => String::new(),
 
 					false => String::from("1"),
@@ -641,9 +828,10 @@ pub fn Fn(
 		},
 	};
 
-	let Requires_Debug_REPL = Has("DebugREPL");
+	let Requires_Debug_REPL =
+		Features.iter().any(|Each| Each.as_str() == "DebugREPL");
 
-	Ok(Struct {
+	let Plan = Struct {
 		Schema:String::from(Schema_ID),
 
 		Profile:Name.to_string(),
@@ -689,7 +877,498 @@ pub fn Fn(
 		Package_Path:Staging,
 
 		Build_ID:Decision.BuildID.clone(),
+	};
+
+	let Entry = Entry_For(LandRoot, Config, Descriptor.Base, &Route_Row)?;
+
+	let Environment = Canonical_Environment(
+		&Entry,
+		Config,
+		Descriptor.Base,
+		&Route_Row,
+		Overrides,
+		Supplied,
+		&Decision,
+		&Plan.Features,
+		&Plan.Icon,
+		&Plan.Air_Features,
+	);
+
+	Ok(Context {
+		Plan,
+
+		Entry,
+
+		Route:Route_Row,
+
+		Decision,
+
+		Environment,
+
+		Server_Shell:Rest_Kind,
 	})
+}
+
+/// Resolve the canonical build context for a configured profile that has no
+/// generated descriptor. The configured entry, Route record, Decision row and
+/// shared feature composer remain the owners; this path only unifies them into
+/// the same plan shape as a generated profile.
+fn Resolve_Custom(
+	LandRoot:&Path,
+
+	Effective:&str,
+
+	Resolved_Base:&str,
+
+	Requested_Reactor:bool,
+
+	Overrides:&[(String, String)],
+
+	Supplied:&[(String, String)],
+
+	Config:&Configuration::Struct,
+) -> Type<Context> {
+	let Route_Row = crate::Build::Resolution::Route::Profile::For_Profile::Fn(
+		LandRoot,
+		Resolved_Base,
+	)?;
+
+	let Entry = Entry_For(LandRoot, Config, Resolved_Base, &Route_Row)?;
+
+	let Web_Shell =
+		crate::Build::Driver::CLI::Environment::Web::Fn(Resolved_Base, &Entry);
+
+	let Preset_Shell = match &Route_Row {
+		Some(Row) => {
+			crate::Build::Resolution::Route::Preset::Preset_Row::Fn(
+				LandRoot,
+				&Row.Preset,
+			)?
+			.map(|Each| Each.Shell)
+			.unwrap_or_default()
+		},
+
+		None => String::new(),
+	};
+
+	let Route_Server = match &Route_Row {
+		Some(Row) => {
+			crate::Build::Resolution::Route::Preset::Is_Server_Shell::Fn(
+				LandRoot,
+				&Row.Preset,
+			)?
+		},
+
+		None => false,
+	};
+
+	let Server_Shell = Route_Server || Web_Shell;
+
+	let mut Environment = crate::Configuration::Profile::CLI::Merge::Dual::Fn(
+		&Entry,
+		Config,
+		false,
+		&[],
+		crate::Build::Driver::CLI::Environment::Relevant::Fn,
+	);
+
+	for (Key, Value) in Supplied {
+		Environment.insert(Key.clone(), Value.clone());
+	}
+
+	for (Key, Value) in Overrides {
+		Environment.insert(Key.clone(), Value.clone());
+	}
+
+	Environment
+		.entry(String::from("Compiler"))
+		.or_insert_with(|| String::from("Rest"));
+
+	if let Some(Row) = &Route_Row {
+		for (Key, Value) in
+			crate::Build::Resolution::Route::Output::Env_Pairs::Fn(Row)
+		{
+			Environment.insert(Key.to_string(), Value);
+		}
+	}
+
+	crate::Build::Driver::CLI::Environment::Featureless_Defaults::Fn(
+		Resolved_Base,
+		Entry.Features.is_some(),
+		&mut Environment,
+	);
+
+	let Decision = crate::Build::Contract::Decision::Resolve::Fn(
+		Resolved_Base,
+		Route_Row.as_ref(),
+		&Environment,
+	)?;
+
+	for (Key, Value) in
+		crate::Build::Contract::Decision::Env_Pairs::Fn(&Decision)
+	{
+		Environment.insert(Key.to_string(), Value);
+	}
+
+	let Supplied_Cargo = Environment.get("CargoFeatures").cloned();
+
+	let Features = crate::Build::Resolution::Route::Output::Cargo_Features::Fn(
+		LandRoot,
+		Resolved_Base,
+		Route_Row.as_ref().map(|Row| Row.Preset.as_str()),
+		Requested_Reactor,
+		Supplied_Cargo.as_deref(),
+	)
+	.map_err(|Cause| Enum::Refused(format!("route features: {Cause}")))?;
+
+	if !Features.is_empty() {
+		Environment.insert(String::from("CargoFeatures"), Features.join(","));
+	}
+
+	let Reactor_Plan = Requested_Reactor
+		|| Features.iter().any(|Each| {
+			Each.as_str()
+				== crate::Build::Resolution::Route::Output::Features::Reactor_Umbrella
+		});
+
+	let Supplied_Air = Environment.get("AirFeatures").map(String::as_str);
+
+	let Air_Features =
+		crate::Build::Resolution::Route::Output::Cargo_Features::Air_Features(
+			Reactor_Plan,
+			Server_Shell,
+			Supplied_Air,
+		);
+
+	if Air_Features.is_empty() {
+		Environment.remove("AirFeatures");
+	} else {
+		Environment.insert(String::from("AirFeatures"), Air_Features.join(","));
+
+		Environment
+			.insert(String::from("LAND_REACTOR_INDEXING"), String::from("1"));
+	}
+
+	let Icon_Key = crate::Icon::Variant::Enum::Of_Environment(&Environment)
+		.Key()
+		.to_string();
+
+	let Icon =
+		crate::Icon::Variant::Enum::From_Key(&Icon_Key).ok_or_else(|| {
+			Enum::Refused(format!(
+				"build plan: {Effective}: unknown icon key '{Icon_Key}'"
+			))
+		})?;
+
+	Environment.insert(String::from("IconVariant"), Icon_Key.clone());
+
+	let Cargo_Profile = match Decision.Release {
+		true => String::from("release"),
+
+		false => String::from("dev"),
+	};
+
+	let Out_Dir = match Server_Shell {
+		true => String::from("Element/Rest/Target/Microsoft/VSCode"),
+
+		false => {
+			format!(
+				"Target/{}",
+				match Cargo_Profile.as_str() {
+					"dev" => "debug",
+
+					_ => "release",
+				}
+			)
+		},
+	};
+
+	let Shell = match Preset_Shell.is_empty() {
+		true => {
+			match Web_Shell {
+				true => String::from("Browser"),
+
+				false => String::from("Tauri"),
+			}
+		},
+
+		false => Preset_Shell,
+	};
+
+	let Route_Name = Decision.Route.clone();
+
+	let Staging = format!("{}/{}/{}", Route_Name, Icon.Label(), Effective);
+
+	let Commands = match Server_Shell {
+		true => vec![format!("Maintain Build --Profile {Effective}")],
+
+		false => {
+			vec![format!("Maintain Build --Profile {Effective} -- --no-bundle")]
+		},
+	};
+
+	let Flavor = Environment.get("ProductFlavor").cloned().unwrap_or_default();
+
+	let Variant =
+		Route_Row.as_ref().map(|Row| Row.Variant.clone()).unwrap_or_default();
+
+	let Requires_Debug_REPL =
+		Features.iter().any(|Each| Each.as_str() == "DebugREPL");
+
+	let Plan = Struct {
+		Schema:String::from(Schema_ID),
+
+		Profile:Effective.to_string(),
+
+		Base:Resolved_Base.to_string(),
+
+		Reactor:Requested_Reactor,
+
+		Features:Features.clone(),
+
+		Air_Features:Air_Features.clone(),
+
+		Route:Route_Name.clone(),
+
+		Land_Route:Decision.LandRoute.clone(),
+
+		Variant,
+
+		Bundle_Variant:Decision.Variant.clone(),
+
+		Flavor,
+
+		Icon:Icon_Key,
+
+		Out_Dir,
+
+		Staging:Staging.clone(),
+
+		Requires_Debug_REPL,
+
+		Bundle_Mode:Decision.Mode.clone(),
+
+		Commands,
+
+		Cargo_Profile,
+
+		Release:Decision.Release,
+
+		Shell,
+
+		Preset:Route_Name.clone(),
+
+		Package_Path:Staging,
+
+		Build_ID:Decision.BuildID.clone(),
+	};
+
+	Ok(Context {
+		Plan,
+
+		Entry,
+
+		Route:Route_Row,
+
+		Decision,
+
+		Environment,
+
+		Server_Shell,
+	})
+}
+
+/// Load the workspace configuration, or the empty configuration the build CLI
+/// uses when no default configuration file exists.
+fn Workspace_Configuration(LandRoot:&Path) -> Type<Configuration::Struct> {
+	let At = LandRoot.join(".vscode/land-config.json");
+
+	match crate::Configuration::Load::Workspace::Fn(&LandRoot.to_string_lossy())
+	{
+		Ok(Config) => Ok(Config),
+
+		Err(Cause) if !At.exists() => {
+			Ok(Configuration::Struct {
+				Version:String::new(),
+
+				Workbench:None,
+
+				Features:None,
+
+				Binary:None,
+
+				Profiles:HashMap::new(),
+
+				Templates:None,
+
+				EnvironmentPrefixes:None,
+
+				BuildCommands:None,
+
+				EnvironmentVariables:None,
+
+				CLI:None,
+			})
+		},
+
+		Err(Cause) => {
+			Err(Enum::Refused(format!(
+				"build plan: Land configuration: {Cause}"
+			)))
+		},
+	}
+}
+
+/// Resolve the profile entry a build prints and merges: the configured entry
+/// when the file declares it, otherwise the Route-record entry synthesized for
+/// a route-only profile.
+fn Entry_For(
+	LandRoot:&Path,
+
+	Config:&Configuration::Struct,
+
+	Resolved:&str,
+
+	Route:&Option<Route_Row>,
+) -> Type<Profile::Struct> {
+	match (Config.Profiles.get(Resolved).cloned(), Route) {
+		(Some(Found), _) => Ok(Found),
+
+		(None, Some(Row)) => {
+			let mut Environment:HashMap<String, String> = HashMap::new();
+
+			for (Key, Value) in
+				crate::Build::Resolution::Route::Output::Env_Pairs::Fn(Row)
+			{
+				Environment.insert(Key.to_string(), Value);
+			}
+
+			Ok(Profile::Struct {
+				Description:Some(format!(
+					"Route profile for preset {} (single Route record)",
+					Row.Preset
+				)),
+
+				Workbench:Some(Row.Variant.clone()),
+
+				Environment:Some(Environment),
+
+				Features:None,
+			})
+		},
+
+		(None, None) => {
+			Err(Enum::Refused(format!(
+				"Profile '{Resolved}' not found. Available profiles: {}; route \
+			 profiles: {}",
+				Config.Profiles.keys().cloned().collect::<Vec<_>>().join(", "),
+				match crate::Build::Resolution::Route::Profile::All_Profiles::Fn(
+					LandRoot
+				) {
+					Ok(Rows) =>
+						Rows.iter()
+							.map(|Each| Each.Profile.clone())
+							.collect::<Vec<_>>()
+							.join(", "),
+
+					Err(_) => String::new(),
+				}
+			)))
+		},
+	}
+}
+
+/// Compose the canonical resolved environment from the plan's resolved pieces.
+fn Canonical_Environment(
+	Entry:&Profile::Struct,
+
+	Config:&Configuration::Struct,
+
+	Base:&str,
+
+	Route:&Option<Route_Row>,
+
+	Overrides:&[(String, String)],
+
+	Supplied:&[(String, String)],
+
+	Decision:&Decision_Row,
+
+	Features:&[String],
+
+	Icon:&str,
+
+	Air_Features:&[String],
+) -> HashMap<String, String> {
+	let mut Environment = crate::Configuration::Profile::CLI::Merge::Dual::Fn(
+		Entry,
+		Config,
+		false,
+		&[],
+		crate::Build::Driver::CLI::Environment::Relevant::Fn,
+	);
+
+	for (Key, Value) in Supplied {
+		Environment.insert(Key.clone(), Value.clone());
+	}
+
+	for (Key, Value) in Overrides {
+		Environment.insert(Key.clone(), Value.clone());
+	}
+
+	Environment
+		.entry(String::from("Compiler"))
+		.or_insert_with(|| String::from("Rest"));
+
+	if let Some(Row) = Route {
+		for (Key, Value) in
+			crate::Build::Resolution::Route::Output::Env_Pairs::Fn(Row)
+		{
+			Environment.insert(Key.to_string(), Value);
+		}
+	}
+
+	crate::Build::Driver::CLI::Environment::Featureless_Defaults::Fn(
+		Base,
+		Entry.Features.is_some(),
+		&mut Environment,
+	);
+
+	for (Key, Value) in
+		crate::Build::Contract::Decision::Env_Pairs::Fn(Decision)
+	{
+		Environment.insert(Key.to_string(), Value);
+	}
+
+	if !Features.is_empty() {
+		Environment.insert(String::from("CargoFeatures"), Features.join(","));
+	}
+
+	Environment.insert(String::from("IconVariant"), Icon.to_string());
+
+	if Air_Features.is_empty() {
+		Environment.remove("AirFeatures");
+	} else {
+		Environment.insert(String::from("AirFeatures"), Air_Features.join(","));
+
+		Environment
+			.insert(String::from("LAND_REACTOR_INDEXING"), String::from("1"));
+	}
+
+	Environment
+}
+
+/// The last value one supplied variant environment sets for `Key`.
+fn Supplied_Value<'a>(
+	Supplied:&'a [(String, String)],
+
+	Key:&str,
+) -> Option<&'a str> {
+	Supplied
+		.iter()
+		.rev()
+		.find(|(Name, _)| Name == Key)
+		.map(|(_, Value)| Value.as_str())
 }
 
 /// Render one plan as one pretty-printed JSON object.
@@ -763,7 +1442,7 @@ const Critical_Keys:&[&str] = &[
 mod Tests {
 	use std::path::{Path, PathBuf};
 
-	use super::{Fn, JSON};
+	use super::{Fn, JSON, Resolve};
 
 	fn Root() -> PathBuf { Path::new(env!("CARGO_MANIFEST_DIR")).join("../..") }
 
@@ -956,10 +1635,217 @@ mod Tests {
 
 		assert_eq!(Value["features"][0], "FeatureCore");
 	}
+
+	/// Generated `-reactor` variations and configured aliases resolve through
+	/// the same canonical plan instead of the declared-profile table.
+	#[test]
+	fn ResolvesGeneratedVariationsAndAliases() {
+		let Root = Root();
+
+		let Variation =
+			Fn(&Root, "debug-reactor", &[]).expect("debug-reactor plan");
+
+		assert_eq!(Variation.Profile, "debug-reactor");
+
+		assert_eq!(Variation.Base, "debug");
+
+		assert!(Variation.Reactor);
+
+		assert_eq!(
+			Variation.Features,
+			vec![
+				"FeatureCore".to_string(),
+				"ReactorBackend".to_string(),
+				"DebugREPL".to_string(),
+				"DevLog".to_string(),
+			]
+		);
+
+		assert_eq!(Variation.Air_Features, vec!["ReactorIndexing".to_string()]);
+
+		assert_eq!(Variation.Icon, "reactor");
+
+		assert_eq!(Variation.Staging, "Sidecar/Reactor/debug-reactor");
+
+		assert_eq!(Variation.Route, "Sidecar");
+
+		let Alias = Fn(&Root, "dm", &[]).expect("dm alias plan");
+
+		assert_eq!(Alias.Profile, "debug-mountain");
+
+		assert_eq!(Alias.Base, "debug-mountain");
+
+		assert_eq!(Alias.Icon, "rustonly");
+	}
+
+	/// The resolved context carries the profile entry, Route row, Decision row
+	/// and canonical environment the build driver publishes without resolving
+	/// them again.
+	#[test]
+	fn ResolveReturnsContextForGeneratedVariation() {
+		let Root = Root();
+
+		let Config =
+			crate::Configuration::Load::Workspace::Fn(&Root.to_string_lossy())
+				.expect("workspace configuration");
+
+		let Context =
+			Resolve(&Root, "debug-bundled-reactor", &[], &[], &Config)
+				.expect("debug-bundled-reactor context");
+
+		assert_eq!(Context.Plan.Profile, "debug-bundled-reactor");
+
+		assert_eq!(
+			Context.Entry.Workbench.as_deref(),
+			Some("Bundled/Workbench")
+		);
+
+		assert!(Context.Route.is_some());
+
+		assert_eq!(Context.Decision.BuildID, Context.Plan.Build_ID);
+
+		assert_eq!(
+			Context.Environment.get("CargoFeatures").map(String::as_str),
+			Some("FeatureCore,ReactorBackend,DebugREPL,DevLog")
+		);
+
+		assert_eq!(
+			Context.Environment.get("IconVariant").map(String::as_str),
+			Some("reactor")
+		);
+
+		assert_eq!(
+			Context.Environment.get("AirFeatures").map(String::as_str),
+			Some("ReactorIndexing")
+		);
+
+		assert_eq!(
+			Context.Environment.get("LandBundleMode").map(String::as_str),
+			Some("bundled")
+		);
+
+		assert!(!Context.Server_Shell);
+	}
+
+	/// A configured profile without a generated descriptor resolves through
+	/// the same plan shape from the configured entry and shared composer.
+	#[test]
+	fn ResolvesCustomConfiguredProfile() {
+		let Root = Root();
+
+		let mut Config =
+			crate::Configuration::Load::Workspace::Fn(&Root.to_string_lossy())
+				.expect("workspace configuration");
+
+		Config.Profiles.insert(
+			String::from("custom-plan-profile"),
+			crate::Configuration::Profile::Struct {
+				Description:Some(String::from("custom profile")),
+
+				Workbench:Some(String::from("Mountain")),
+
+				Environment:Some(std::collections::HashMap::new()),
+
+				Features:None,
+			},
+		);
+
+		let Context = Resolve(&Root, "custom-plan-profile", &[], &[], &Config)
+			.expect("custom profile plan");
+
+		assert_eq!(Context.Plan.Profile, "custom-plan-profile");
+
+		assert_eq!(Context.Plan.Base, "custom-plan-profile");
+
+		assert!(!Context.Plan.Reactor);
+
+		assert_eq!(Context.Plan.Features, vec!["FeatureCore".to_string()]);
+
+		assert_eq!(Context.Plan.Out_Dir, "Target/debug");
+
+		assert_eq!(Context.Plan.Shell, "Tauri");
+
+		assert_eq!(Context.Plan.Route, "custom-plan-profile");
+
+		assert_eq!(
+			Context.Plan.Staging,
+			"custom-plan-profile/Default/custom-plan-profile"
+		);
+	}
+
+	/// An unknown profile is refused with the build CLI's available-profile
+	/// message.
+	#[test]
+	fn RefusesUnknownProfileWithBuildMessage() {
+		let Error = Fn(&Root(), "no-such-profile", &[])
+			.expect_err("unknown profile must be refused");
+
+		let Text = Error.to_string();
+
+		assert!(
+			Text.contains("Profile 'no-such-profile' not found."),
+			"{Text}"
+		);
+	}
+
+	/// The build driver, ShowProfile, Resolve and Plan delegate to the one
+	/// resolver instead of resolving aliases, routes, features or Decision rows
+	/// separately.
+	#[test]
+	fn CliDelegatesToPlan() {
+		let Source = Root().join(
+			"Element/Maintain/Configuration/Source/Build/Driver/CLI/Resolve",
+		);
+
+		let Build = std::fs::read_to_string(Source.join("Build.rs"))
+			.expect("read Build.rs");
+
+		assert!(Build.contains("Build::Resolution::Plan::Resolve"));
+
+		for Duplicate in [
+			"Profile_Descriptor::Apply",
+			"Cargo_Features::Fn(",
+			"Cargo_Features::Air_Features",
+			"Decision::Resolve::Fn",
+			"For_Profile::Fn",
+			"Route::Output::Env_Pairs::Fn",
+		] {
+			assert!(
+				!Build.contains(Duplicate),
+				"Build.rs must not resolve {Duplicate} separately"
+			);
+		}
+
+		let Show = std::fs::read_to_string(Source.join("Route_Show.rs"))
+			.expect("read Route_Show.rs");
+
+		assert!(Show.contains("Build::Resolution::Plan::Resolve"));
+
+		assert!(!Show.contains("Inspect::Show::Fn"));
+
+		let Dispatch = std::fs::read_to_string(Source.join("Dispatch.rs"))
+			.expect("read Dispatch.rs");
+
+		assert!(Dispatch.contains("Route_Show(Profile, Config"));
+
+		assert!(Dispatch.contains("Route_Resolve("));
+
+		assert!(!Dispatch.contains("Inspect::Show::Fn"));
+
+		assert!(!Dispatch.contains("Inspect::Resolve::With_Format"));
+	}
 }
 
-use std::path::Path;
+use std::{collections::HashMap, path::Path};
 
 use serde::Serialize;
 
-use crate::Runtime::Error::{Enum, Result::Type};
+use crate::{
+	Build::{
+		Contract::Decision::Struct as Decision_Row,
+		Resolution::Route::Table::Route_Row::Struct as Route_Row,
+	},
+	Configuration,
+	Configuration::Profile::Struct as Profile,
+	Runtime::Error::{Enum, Result::Type},
+};

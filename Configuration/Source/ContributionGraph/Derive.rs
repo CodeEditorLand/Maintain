@@ -63,11 +63,18 @@ impl DeriveDomain for Domain {
 			)
 		})?;
 
-		let mut Parts:Vec<Part> =
-			Vec::with_capacity(Facts::FactPaths.len() + 1);
+		let mut Parts:Vec<Part> = Vec::with_capacity(
+			Facts::FactPaths.len() + Facts::Store_Tables.len() + 1,
+		);
 
 		for (_, Relative) in Facts::FactPaths {
 			Parts.push(Part::Bare(Input.Root.join(Relative)));
+		}
+
+		for (_, Bytes) in Facts::Store_Rows(&Input.Root)
+			.map_err(|Why| Error::Fn(Self::ID, Why))?
+		{
+			Parts.push(Part::Bytes(Bytes));
 		}
 
 		Parts.push(Part::Bytes(Profile_Bytes));

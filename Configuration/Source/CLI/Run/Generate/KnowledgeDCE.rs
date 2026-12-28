@@ -252,10 +252,8 @@ pub fn Fn(
 			}
 		} else {
 			let Changed:Vec<&str> = [
-				("Plan", Result.Written.Plan),
 				("Certificate", Result.Written.Certificate),
 				("RouteDispatch", Result.Written.RouteDispatch),
-				("State", Result.Written.State),
 			]
 			.into_iter()
 			.filter(|(_, Written)| *Written)

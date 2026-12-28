@@ -2,24 +2,24 @@
 //!
 //! ## Contract
 //!
-//! - `EmitCommands(Directives)`: reads `../Rest/Generated/Fact/commands.json`
-//!   through `Fn`, renders the command registry through
-//!   `Store::Build::Emit::Command_Registry::Fn` (every current command id,
-//!   sorted and deduplicated by id + side) and writes
+//! - `EmitCommands(Directives)`: reads the typed `Command` rows of the shared
+//!   `Target/Knowledge.redb` store through `Fn`, renders the command registry
+//!   through `Store::Build::Emit::Command_Registry::Fn` (every current command
+//!   id, sorted and deduplicated by id + side) and writes
 //!   `Generated/Rest/Commands.rs` through `Out` (provenance +
 //!   write-if-changed).
-//! - `MUST` derive from the fact tree, not from the optional legacy
-//!   `Knowledge.redb` store, so every command id the current facts carry is
-//!   emitted and a stale store cannot overwrite the table.
-//! - `MUST` refuse a missing fact (`Require_Fact`) and a fact file that cannot
-//!   be read or parsed.
-//! - `MUST NOT` hand-write ids: the rows come from `commands.json` and the
+//! - `MUST` derive from the store's typed `Command` table, never from a
+//!   generated JSON table, so every command id the current facts carry is
+//!   emitted.
+//! - `MUST` refuse a missing store (`Require_Fact`) and a table that cannot be
+//!   read.
+//! - `MUST NOT` hand-write ids: the rows come from the `Command` table and the
 //!   rendering from `Store::Build::Emit::Command_Registry`.
 //!
 //! ## Limits
 //!
 //! - It does not regenerate facts; `Facts::Ensure::Auto` runs before the
-//!   Mountain pipeline stages so the fact file is current.
+//!   Mountain pipeline stages so the store rows are current.
 //! - Rows with an empty id are not commands and are dropped by the emitter.
 
 pub mod EmitCommands;

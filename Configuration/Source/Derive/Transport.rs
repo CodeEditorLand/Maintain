@@ -21,9 +21,10 @@
 //!   - `Generated/Water/RPC.rs` through `Extract::Entry::WaterRPC::Fn` (172
 //!     handlers, 1037 methods, 565 dispatch rows, 3 gaps),
 //!     `Generated/Water/Route.rs` through `Extract::Entry::WaterRoute::Fn`
-//!     (every `ROUTES` row; 176 at HEAD) and the generated `MainContext.ts`
-//!     through `Derive::Relay::Source::MainContext` (89 shapes, 565 methods) as
-//!     the coverage cross-check;
+//!     (every `ROUTES` row; 176 at HEAD) and the generated
+//!     `MainThreadProtocol.ts` `MainThreadMethodRows` through
+//!     `Derive::Relay::Source::MainContext` (86 shapes with methods, 565
+//!     methods) as the coverage cross-check;
 //!   - `Generated/RPC.rs` and `Generated/Water.proto` of Vine through
 //!     `Extract::Entry::VineShapes::Fn`/`Extract::Entry::ProtoShapes::Fn` as
 //!     parity inputs for the Water RPC handler table;
@@ -60,10 +61,12 @@
 //!
 //! ## Limits
 //!
-//! - `MainContext.ts` is read through `Derive::Relay::Source::MainContext`; its
-//!   shape/method rows are a cross-check, so the ExtHostRPC channel methods
-//!   come from `Water/RPC.rs` `METHODS` only and are not duplicated from the
-//!   MainContext table.
+//! - `MainThreadProtocol.ts` `MainThreadMethodRows` is read through
+//!   `Derive::Relay::Source::MainContext`; its shape/method rows are a
+//!   cross-check, so the ExtHostRPC channel methods come from `Water/RPC.rs`
+//!   `METHODS` only and are not duplicated from the MainThreadProtocol table.
+//!   The three Water metadata-only shapes with no methods are handled by the
+//!   Water RPC empty-shape classification, not by this cross-check.
 //! - `Vine/Generated/RPC.rs` and `Vine/Generated/Water.proto` are parity
 //!   inputs, not a second row source; the manifest's ExtHostRPC rows come from
 //!   the Water RPC tables they mirror.

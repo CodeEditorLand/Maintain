@@ -1,0 +1,45 @@
+# Attach-only runtime probe scenario.
+#
+# Connects to an already running Mountain: DebugREPL on repl_port (default
+# 5052), CDP on cdp_port (default 9229) and the extension-host log located
+# through the pointer-first reader. It never launches, reloads or stops a
+# process. Override endpoints with --Scenario-Argument repl_port=...,
+# cdp_port=..., logs_directory=... or explicit_path=...
+
+Schema = "land.scenario-runner.scenario/1"
+ID = "runtime-probe-attach"
+Title = "Attach-only runtime probe (DebugREPL, CDP, extension-host log)"
+Adapter = "runtime-probe"
+Description = "Attach-only probe: DebugREPL readiness, workbench mount, CDP page evaluation and extension-host log analysis."
+
+[Metadata]
+lane = "runtime-probes"
+mode = "attach"
+
+[[Steps]]
+ID = "repl-ready"
+Area = "repl"
+Title = "DebugREPL reports ready"
+Action = "repl-request"
+Arguments = { payload = "state", expect = "ready=true", timeout_ms = "5000" }
+
+[[Steps]]
+ID = "workbench-mounted"
+Area = "repl"
+Title = "Workbench is mounted and the services facade exists"
+Action = "repl-evaluate"
+Arguments = { javascript = "({ mounted: !!document.querySelector('.monaco-workbench'), services: typeof globalThis.__CEL_SERVICES__ === 'object' })", expect = '"mounted":true', timeout_ms = "10000" }
+
+[[Steps]]
+ID = "cdp-title"
+Area = "cdp"
+Title = "CDP page target evaluates document.title"
+Action = "cdp-evaluate"
+Arguments = { expression = "document.title", timeout_ms = "20000" }
+
+[[Steps]]
+ID = "extension-host-log"
+Area = "log"
+Title = "Extension-host log is present and analyzed"
+Action = "log-analyze"
+Arguments = { expect_present = "true" }

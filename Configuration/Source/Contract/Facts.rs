@@ -110,7 +110,7 @@ fn Upstream_Tuple_Pin(Name:&str) -> Pin {
 
 /// The authored cross-language schema, in render order.
 pub fn Types() -> Vec<Type_Def> {
-	vec![
+	let mut Types = vec![
 		Type_Def {
 			Name:String::from("AccessibilityInformation"),
 			Contract:String::from("StatusBar"),
@@ -343,7 +343,11 @@ pub fn Types() -> Vec<Type_Def> {
 			],
 			Items:Vec::new(),
 		},
-	]
+	];
+
+	super::Families::Fold::Fold(&mut Types);
+
+	Types
 }
 
 /// Read one canonical input relative to the Land root.

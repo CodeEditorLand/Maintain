@@ -32,8 +32,18 @@
 use std::collections::BTreeSet;
 
 use super::{
-	Facts::{InputFacts, ManifestExtension},
-	Model::{Counts, Finding, MIMERow, Output, Output_Schema, ThemeRow},
+	Facts::{Editor_Extensions_Path, InputFacts, ManifestExtension},
+	Model::{
+		AssetRow,
+		Counts,
+		Finding,
+		GalleryRow,
+		IconRow,
+		MIMERow,
+		Output,
+		Output_Schema,
+		ThemeRow,
+	},
 };
 
 /// Extensions whose responses the `land://` static-asset cache may retain.
@@ -106,6 +116,46 @@ pub fn Digest_Of(Output:&Output) -> String {
 				Row.Path,
 				Row.UITheme
 			),
+		);
+	}
+
+	for Row in &Output.Icons {
+		Push_Part(
+			&mut Buffer,
+			&format!(
+				"I\t{}\t{}\t{}\t{}\t{}\t{}\t{}\t{}\t{}",
+				Row.Key,
+				Row.Label,
+				Row.Source,
+				Row.Accent,
+				Row.MarkFill,
+				Row.MarkOpacity,
+				Row.CodeIcon,
+				Row.TitlebarDark,
+				Row.TitlebarLight
+			),
+		);
+	}
+
+	for Row in &Output.Assets {
+		Push_Part(
+			&mut Buffer,
+			&format!(
+				"A\t{}\t{}\t{}\t{}\t{}\t{}",
+				Row.Path,
+				Row.Kind,
+				Row.Bytes,
+				Row.SHA256,
+				Bool_Text(Row.Present),
+				Row.Consumers.join(",")
+			),
+		);
+	}
+
+	for Row in &Output.Gallery {
+		Push_Part(
+			&mut Buffer,
+			&format!("G\t{}\t{}\t{}", Row.Key, Row.Value, Row.Consumer),
 		);
 	}
 
@@ -280,6 +330,140 @@ pub fn Fn(Facts:&InputFacts) -> Result<Output, String> {
 		}
 	}
 
+	let mut Icons:Vec<IconRow> = Vec::new();
+
+	for Variant in crate::Icon::Variant::Enum::All {
+		Icons.push(IconRow {
+			Key:Variant.Key().to_string(),
+
+			Label:Variant.Label().to_string(),
+
+			Source:format!(
+				"{}/{}",
+				super::Facts::Icon_Source_Directory,
+				Variant.Source_File()
+			),
+
+			Accent:Variant.Accent().to_string(),
+
+			MarkFill:Variant.Mark_Fill().to_string(),
+
+			MarkOpacity:Variant.Mark_Opacity().to_string(),
+
+			CodeIcon:crate::Icon::Workbench::Code_Icon_File.to_string(),
+
+			TitlebarDark:crate::Icon::Workbench::Titlebar_Dark_File.to_string(),
+
+			TitlebarLight:crate::Icon::Workbench::Titlebar_Light_File
+				.to_string(),
+		});
+	}
+
+	let Assets:Vec<AssetRow> = Facts.Assets.clone();
+
+	let Gallery:Vec<GalleryRow> = Facts.Gallery.clone();
+
+	// Drift check: every declared asset must exist and have at least one
+	// consumer; every icon variant and theme row must resolve to a declared
+	// asset that exists.
+	for Asset in &Assets {
+		if !Asset.Present {
+			Findings.push(Finding {
+				Severity:String::from("Error"),
+				Code:String::from("MissingAsset"),
+				Message:format!(
+					"declared asset `{}` ({}) does not exist",
+					Asset.Path, Asset.Kind
+				),
+				Subject:Some(Asset.Path.clone()),
+			});
+		}
+
+		if Asset.Consumers.is_empty() {
+			Findings.push(Finding {
+				Severity:String::from("Error"),
+				Code:String::from("UnconsumedAsset"),
+				Message:format!(
+					"declared asset `{}` ({}) has no consumer",
+					Asset.Path, Asset.Kind
+				),
+				Subject:Some(Asset.Path.clone()),
+			});
+		}
+	}
+
+	for Icon in &Icons {
+		if crate::Icon::Variant::Enum::From_Key(&Icon.Key).is_none() {
+			Findings.push(Finding {
+				Severity:String::from("Error"),
+				Code:String::from("UnknownVariant"),
+				Message:format!(
+					"icon variant `{}` is not resolvable",
+					Icon.Key
+				),
+				Subject:Some(Icon.Key.clone()),
+			});
+		}
+
+		let Declared = Assets.iter().any(|Asset| {
+			Asset.Path == Icon.Source
+				&& Asset.Kind == "icon-source"
+				&& Asset.Present
+		});
+
+		if !Declared {
+			Findings.push(Finding {
+				Severity:String::from("Error"),
+				Code:String::from("MissingVariantSource"),
+				Message:format!(
+					"icon variant `{}` references missing art source `{}`",
+					Icon.Key, Icon.Source
+				),
+				Subject:Some(Icon.Source.clone()),
+			});
+		}
+	}
+
+	for Theme in &Themes {
+		let Expected = format!(
+			"{}/{}/{}",
+			Editor_Extensions_Path,
+			Theme.Directory,
+			Theme.Path.trim_start_matches("./")
+		);
+
+		let Declared = Assets.iter().any(|Asset| {
+			Asset.Path == Expected
+				&& Asset.Kind == "theme-file"
+				&& Asset.Present
+		});
+
+		if !Declared {
+			Findings.push(Finding {
+				Severity:String::from("Error"),
+				Code:String::from("MissingThemeAsset"),
+				Message:format!(
+					"theme `{}` references missing file `{}`",
+					Theme.ID, Expected
+				),
+				Subject:Some(Expected),
+			});
+		}
+	}
+
+	if Gallery.len() < super::Facts::Gallery_Keys.len()
+		|| Gallery.iter().any(|Row| Row.Value.trim().is_empty())
+	{
+		Findings.push(Finding {
+			Severity:String::from("Error"),
+			Code:String::from("MissingGallery"),
+			Message:String::from(
+				"product document is missing a non-empty extensionsGallery row",
+			),
+			Subject:Some(String::from(super::Facts::Gallery_Product_Path)),
+		});
+	}
+
 	let Counts = Counts {
 		MIME:MIME.len(),
 
@@ -290,6 +474,12 @@ pub fn Fn(Facts:&InputFacts) -> Result<Output, String> {
 		Cacheable:MIME.iter().filter(|Row| Row.Cacheable).count(),
 
 		AssetRequest:MIME.iter().filter(|Row| Row.AssetRequest).count(),
+
+		Icons:Icons.len(),
+
+		Assets:Assets.len(),
+
+		Gallery:Gallery.len(),
 	};
 
 	let mut Output = Output {
@@ -300,6 +490,12 @@ pub fn Fn(Facts:&InputFacts) -> Result<Output, String> {
 		MIME,
 
 		Themes,
+
+		Icons,
+
+		Assets,
+
+		Gallery,
 
 		Counts,
 

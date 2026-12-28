@@ -579,7 +579,7 @@ fn generated_descriptors_parse_into_96_entries_with_expected_fields() {
 #[test]
 fn route_presets_parse_into_23_rows() {
 	let Presets = Parse::Extract_Preset_Rows(&Read(
-		"Element/Mountain/Configuration/Source/Route/Table/Presets.rs",
+		"Element/Common/Configuration/Source/Domain/Route/Presets.rs",
 	))
 	.expect("syn parses presets");
 
@@ -1518,6 +1518,7 @@ fn every_core_validator_reports_no_hard_error_on_the_current_tree() {
 		"fact-keys",
 		"knowledge-dce",
 		"shared-framework",
+		"silent-failure",
 		"bundle-dce",
 		"derivations",
 	] {
@@ -2216,4 +2217,53 @@ fn acronym_owner_fn_is_byte_identical_and_validator_mappings_match() {
 	assert_eq!(Acronym::Normalize("UserId"), "UserID");
 
 	assert_eq!(Acronym::Normalize("OTELExporter"), "OTelExporter");
+}
+
+#[test]
+fn silent_failure_ratchet_flags_regressions_and_requires_an_explicit_justified_baseline() {
+	use Check::Silent_Failure::{Baseline_Relative, Run};
+
+	let Fixture = Scratch("silent-failure");
+
+	Write_Fixture(
+		&Fixture,
+		"Element/Sky/Source/Sample.ts",
+		"try { Run(); } catch {}\n",
+	);
+
+	let Options = Options::Struct {
+		Root:Some(Fixture.clone()),
+		..Options::Struct::default()
+	};
+
+	let Missing = Run(&Options);
+
+	assert!(Missing.Counts().Error > 0, "a missing baseline must fail");
+
+	let Update = Options::Struct {
+		Root:Some(Fixture.clone()),
+
+		Update_Baseline:true,
+		..Options::Struct::default()
+	};
+
+	let _ = Run(&Update);
+
+	assert!(Fixture.join(Baseline_Relative).is_file());
+
+	let Seeded = Run(&Options);
+
+	assert_eq!(Seeded.Counts().Error, 0, "{:?}", Seeded.Results);
+
+	Write_Fixture(
+		&Fixture,
+		"Element/Sky/Source/Sample.ts",
+		"try { Run(); } catch {}\ntry { Run(); } catch {}\n",
+	);
+
+	let Regressed = Run(&Options);
+
+	assert!(Regressed.Counts().Error > 0, "new silent debt must fail");
+
+	let _ = std::fs::remove_dir_all(&Fixture);
 }

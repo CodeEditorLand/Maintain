@@ -227,11 +227,7 @@ fn conformance_matrix_is_green_for_all_profiles_plans_and_flavors() {
 		Hosted::Certificate::Fresh(&Certificate, &Root)
 	);
 
-	// The report and JSON render deterministically from the same matrix.
-	let JSON = Render::Matrix_JSON(Matrix).expect("matrix json");
-
-	assert!(JSON.ends_with("\n"));
-
+	// The report renders deterministically from the same typed view.
 	assert!(Render::Report(Matrix).contains("# Feature conformance matrix"));
 }
 

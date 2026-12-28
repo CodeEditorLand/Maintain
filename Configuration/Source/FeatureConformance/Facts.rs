@@ -7,10 +7,13 @@
 //!   behavior-loss baseline (when present) and the findings projected from the
 //!   canonical core (its failed invariants and non-fatal gaps) plus the
 //!   parallel-registry fork scan.
-//! - `Fn(Root)`: calls the one canonical derivation `FeatureCore::Derive::Fn`
-//!   exactly once and projects its typed `Core` output; the conformance layer
+//! - `From_Core(&Core, Root)`: projects the already-derived canonical
+//!   `FeatureCore::Model::Core` output (the `Domain::Derive` adapter obtains it
+//!   through `Context::Derive::<FeatureCore::Derive::Domain>`, so the
+//!   dependency is folded into the conformance key); the conformance layer
 //!   never re-resolves profiles, re-reads Cargo manifests or keeps its own
-//!   registry. Registry/manifest parity, unique IDs, requirement closure,
+//!   registry. `Fn(Root)` is the standalone convenience wrapper that derives
+//!   the core first. Registry/manifest parity, unique IDs, requirement closure,
 //!   umbrella membership and profile coverage are owned by
 //!   `FeatureCore::Validate`; their failures arrive here as `FeatureCore`
 //!   findings instead of being re-implemented.
@@ -154,6 +157,20 @@ pub fn Fn(Root:&Path) -> Result<Struct, String> {
 	let Core = crate::FeatureCore::Derive::Fn(Root)
 		.map_err(|Cause| format!("FeatureCore derive: {Cause}"))?;
 
+	From_Core(&Core, Root)
+}
+
+/// Project the canonical core (already derived by the caller) into the
+/// normalized conformance facts plus the baseline and fork scan.
+///
+/// # Errors
+///
+/// Returns a message naming the source when the baseline cannot be read, a
+/// snapshot row disagrees with the registry or the fork scan fails.
+pub fn From_Core(
+	Core:&crate::FeatureCore::Model::Core,
+	Root:&Path,
+) -> Result<Struct, String> {
 	let Features:Vec<Feature> = Core
 		.Features
 		.iter()

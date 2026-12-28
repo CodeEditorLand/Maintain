@@ -1,0 +1,311 @@
+//! # Test::Scenario::Model: the typed declarative scenario document
+//!
+//! ## Contract
+//!
+//! - `Definition`: the closed scenario document a TOML file or a built-in
+//!   definition parses into: `Schema` (`land.scenario-runner.scenario/1`),
+//!   `ID`, `Title`, `Adapter`, `Description`, `Metadata` and at least one
+//!   `Step`.
+//! - `Step`: one declared step with a unique `ID`, optional `Area`/`Title`, a
+//!   typed `Action` and the string `Arguments` the action consumes.
+//! - `Action`: the closed set of runner actions. Every action is executed by
+//!   `Test::Scenario::Runner`; a scenario cannot smuggle an arbitrary command
+//!   through the schema.
+//! - `Status`: the report status vocabulary `PASS`, `FAIL`, `WARN`, `SKIP`,
+//!   `ERROR` shared with the external Node report schema.
+//! - `Normalize`: fills `Title` from `ID` when absent so reports never carry an
+//!   empty title.
+//! - `MUST` keep the wire spelling of every status and schema identifier equal
+//!   to the external `land.scenario-runner.report/1` contract.
+//!
+//! ## Limits
+//!
+//! - Holds no executable payload: a scenario is data only; the runner owns
+//!   every side effect and every adapter.
+
+/// Schema identifier of one scenario document.
+pub const SCENARIO_SCHEMA:&str = "land.scenario-runner.scenario/1";
+
+/// Schema identifier of one scenario report.
+pub const REPORT_SCHEMA:&str = "land.scenario-runner.report/1";
+
+/// Version of the runner recorded in every report.
+pub const RUNNER_VERSION:&str = "1.0.0";
+
+/// Schema identifier of the emitted scenario JSON Schema artifact.
+pub const SCHEMA_ARTIFACT:&str = "land.scenario-runner.schema/1";
+
+/// Report status vocabulary.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
+pub enum Status {
+	/// The step met its expectation.
+	#[serde(rename = "PASS")]
+	Pass,
+
+	/// The step ran and did not meet its expectation.
+	#[serde(rename = "FAIL")]
+	Fail,
+
+	/// The step ran and reported an advisory finding.
+	#[serde(rename = "WARN")]
+	Warn,
+
+	/// The step was not applicable and did not run.
+	#[serde(rename = "SKIP")]
+	Skip,
+
+	/// The step could not run because an adapter or the environment failed.
+	#[serde(rename = "ERROR")]
+	Error,
+}
+
+impl Status {
+	/// The report spelling of this status.
+	pub fn Label(&self) -> &'static str {
+		match self {
+			Self::Pass => "PASS",
+
+			Self::Fail => "FAIL",
+
+			Self::Warn => "WARN",
+
+			Self::Skip => "SKIP",
+
+			Self::Error => "ERROR",
+		}
+	}
+
+	/// Parses a report status spelling; unknown text is refused.
+	pub fn Parse(Text:&str) -> Option<Self> {
+		match Text {
+			"PASS" => Some(Self::Pass),
+
+			"FAIL" => Some(Self::Fail),
+
+			"WARN" => Some(Self::Warn),
+
+			"SKIP" => Some(Self::Skip),
+
+			"ERROR" => Some(Self::Error),
+
+			_ => None,
+		}
+	}
+}
+
+/// One typed runner action.
+#[derive(
+	Clone, Copy, Debug, Default, PartialEq, Eq, Serialize, Deserialize,
+)]
+pub enum Action {
+	/// Record the `Text` argument as the step detail.
+	#[default]
+	#[serde(rename = "note")]
+	Note,
+
+	/// Compare `Left` and `Right` arguments; pass when equal.
+	#[serde(rename = "assert-equal")]
+	AssertEqual,
+
+	/// Send one raw payload to the DebugREPL and expect `Expect` in the raw
+	/// reply.
+	#[serde(rename = "repl-request")]
+	ReplRequest,
+
+	/// Evaluate `JavaScript` through the DebugREPL eval form.
+	#[serde(rename = "repl-evaluate")]
+	ReplEvaluate,
+
+	/// Evaluate `Expression` over CDP `Runtime.evaluate`.
+	#[serde(rename = "cdp-evaluate")]
+	CDPEvaluate,
+
+	/// Fetch `URL` over HTTP and record status and a bounded body sample.
+	#[serde(rename = "http-get")]
+	HTTPGet,
+
+	/// Locate the current extension-host log through the run pointer.
+	#[serde(rename = "log-locate")]
+	LogLocate,
+
+	/// Parse and analyze the extension-host log, optionally asserting the
+	/// error and failure counts.
+	#[serde(rename = "log-analyze")]
+	LogAnalyze,
+
+	/// Run one bounded one-shot command through `Hosted::Process`.
+	#[serde(rename = "process-run")]
+	ProcessRun,
+
+	/// Launch one owned long-lived process under a
+	/// `Hosted::Platform::Process` lease.
+	#[serde(rename = "process-launch")]
+	ProcessLaunch,
+
+	/// Create one isolated workspace fixture and register it for cleanup.
+	#[serde(rename = "fixture-workspace")]
+	FixtureWorkspace,
+
+	/// Build and validate the production-parity launch environment.
+	#[serde(rename = "parity-environment")]
+	ParityEnvironment,
+
+	/// Inspect one packaged app directory for the production-parity plan.
+	#[serde(rename = "parity-package")]
+	ParityPackage,
+
+	/// Read the extension-directory evidence for the production-parity plan.
+	#[serde(rename = "parity-extension")]
+	ParityExtension,
+
+	/// Compute the production-parity planned run paths.
+	#[serde(rename = "parity-plan")]
+	ParityPlan,
+
+	/// Assemble and optionally write the `land.production-parity.report/1`
+	/// plan report from the artifacts earlier steps recorded.
+	#[serde(rename = "parity-report")]
+	ParityReport,
+}
+
+impl Action {
+	/// The wire spelling of this action.
+	pub fn Label(&self) -> &'static str {
+		match self {
+			Self::Note => "note",
+
+			Self::AssertEqual => "assert-equal",
+
+			Self::ReplRequest => "repl-request",
+
+			Self::ReplEvaluate => "repl-evaluate",
+
+			Self::CDPEvaluate => "cdp-evaluate",
+
+			Self::HTTPGet => "http-get",
+
+			Self::LogLocate => "log-locate",
+
+			Self::LogAnalyze => "log-analyze",
+
+			Self::ProcessRun => "process-run",
+
+			Self::ProcessLaunch => "process-launch",
+
+			Self::FixtureWorkspace => "fixture-workspace",
+
+			Self::ParityEnvironment => "parity-environment",
+
+			Self::ParityPackage => "parity-package",
+
+			Self::ParityExtension => "parity-extension",
+
+			Self::ParityPlan => "parity-plan",
+
+			Self::ParityReport => "parity-report",
+		}
+	}
+}
+
+/// One declared scenario step.
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
+pub struct Step {
+	/// Unique step identifier inside the scenario.
+	#[serde(rename = "ID")]
+	pub ID:String,
+
+	/// Optional reporting area.
+	#[serde(rename = "Area", default)]
+	pub Area:Option<String>,
+
+	/// Human-readable title; defaults to `ID`.
+	#[serde(rename = "Title", default)]
+	pub Title:Option<String>,
+
+	/// The typed action the runner executes.
+	#[serde(rename = "Action", default)]
+	pub Action:Action,
+
+	/// String arguments consumed by the action.
+	#[serde(rename = "Arguments", default)]
+	pub Arguments:BTreeMap<String, String>,
+
+	/// Optional expectation: `pass` (default), `fail` or `skip`.
+	#[serde(rename = "Expect", default)]
+	pub Expect:Option<String>,
+}
+
+impl Step {
+	/// Reads one argument by its wire key.
+	pub fn Argument(&self, Key:&str) -> Option<&str> {
+		self.Arguments.get(Key).map(String::as_str)
+	}
+}
+
+/// One declarative scenario document.
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
+pub struct Definition {
+	/// Scenario schema identifier.
+	#[serde(rename = "Schema", default = "Default_Schema")]
+	pub Schema:String,
+
+	/// Stable scenario identifier.
+	#[serde(rename = "ID")]
+	pub ID:String,
+
+	/// Human-readable scenario title; defaults to `ID`.
+	#[serde(rename = "Title", default)]
+	pub Title:Option<String>,
+
+	/// Adapter family the scenario targets (`plan`, `runtime-probe`,
+	/// `selftest`, ...).
+	#[serde(rename = "Adapter", default = "Default_Adapter")]
+	pub Adapter:String,
+
+	/// Optional scenario description.
+	#[serde(rename = "Description", default)]
+	pub Description:Option<String>,
+
+	/// Report metadata recorded verbatim in the generated report.
+	#[serde(rename = "Metadata", default)]
+	pub Metadata:BTreeMap<String, String>,
+
+	/// Declared steps, in execution order.
+	#[serde(rename = "Steps", default)]
+	pub Steps:Vec<Step>,
+}
+
+impl Definition {
+	/// The report title, falling back to the scenario identifier.
+	pub fn Report_Title(&self) -> String {
+		self.Title
+			.clone()
+			.filter(|Value| !Value.trim().is_empty())
+			.unwrap_or_else(|| self.ID.clone())
+	}
+}
+
+/// Fills titles from identifiers so reports never carry an empty title.
+pub fn Normalize(mut Value:Definition) -> Definition {
+	if Value.Title.as_deref().map(str::trim).unwrap_or("").is_empty() {
+		Value.Title = Some(Value.ID.clone());
+	}
+
+	for Step in &mut Value.Steps {
+		if Step.Title.as_deref().map(str::trim).unwrap_or("").is_empty() {
+			Step.Title = Some(Step.ID.clone());
+		}
+	}
+
+	Value
+}
+
+/// Default scenario schema identifier.
+pub fn Default_Schema() -> String { String::from(SCENARIO_SCHEMA) }
+
+/// Default adapter family.
+pub fn Default_Adapter() -> String { String::from("custom") }
+
+use std::collections::BTreeMap;
+
+use serde::{Deserialize, Serialize};

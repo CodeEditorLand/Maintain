@@ -1,13 +1,14 @@
-//! # DecisionPolicy::Model: typed non-duplicated decision rows
+//! # DecisionPolicy::Model: typed operation-class decision rows
 //!
 //! ## Contract
 //!
 //! - `Output` holds one `BTreeMap<String, Decision>` keyed by `Kind/Key` plus
 //!   `Summary`, `Findings` and the canonical `Digest`.
-//! - Rows cover only decisions with no other generated owner: `Feature`,
-//!   `Capability` and `ProfileCapability` defaults derived from the existing
-//!   `Maintain.FeatureCore` projection, and `OperationClass` timeout/retry
-//!   policy authored in `Policy.rs`. RPC method ownership is NOT modelled here:
+//! - Rows cover only the non-inferable `OperationClass` timeout/retry policy:
+//!   the 17 authored rows shared with `Hosted::Backoff::Policy`. Feature
+//!   strategies, capability defaults and per-profile capability tiers are owned
+//!   by the existing `Maintain.FeatureCore` projections, never re-emitted here.
+//!   RPC method ownership is NOT modelled here:
 //!   `Element/Cocoon/Source/Protocol/Generated/MainThreadProtocol.ts`
 //!   (`MainThreadMethodRows`, generated from `MainThreadProtocolPolicy.json`)
 //!   is the single ownership artifact.
@@ -29,40 +30,35 @@ pub const Schema:&str = "Land.DecisionPolicy/1";
 pub const Domain:&str = "Maintain.DecisionPolicy";
 
 /// Bump when a semantic change alters the emitted decisions or certificate.
-pub const Version:&str = "decision-policy/2";
+pub const Version:&str = "decision-policy/3";
 
-/// Generated TypeScript projection consumed by Sky/Wind.
+/// Generated TypeScript projection under Common's generated package tree,
+/// consumed through `@codeeditorland/common/Generated/DecisionPolicy/DecisionPolicy.js`.
 pub const TypeScript_Artifact:&str =
-	"Element/Sky/Source/Generated/DecisionPolicy/DecisionPolicy.ts";
+	"Element/Common/TypeScript/Generated/DecisionPolicy/DecisionPolicy.ts";
 
 /// Generated Rust projection consumed by Mountain.
 pub const Rust_Artifact:&str =
 	"Element/Mountain/Configuration/Generated/DecisionPolicy/DecisionPolicy.rs";
-
-/// Existing FeatureCore projection (profiles, features, capabilities).
-pub const FeatureCore_Fact:&str =
-	".config/land/generated/feature-core/FeatureCore.json";
 
 /// One typed decision with its provenance and reason.
 #[derive(
 	Clone, Debug, Default, PartialEq, Eq, serde::Serialize, serde::Deserialize,
 )]
 pub struct Decision {
-	/// Decision family: `OperationClass`, `Feature`, `Capability` or
-	/// `ProfileCapability`.
+	/// Decision family: `OperationClass`.
 	pub Kind:String,
 
 	/// Stable lookup key within the family.
 	pub Key:String,
 
-	/// Decided value: `TimeoutMs=..;RetryMs=..`, a feature strategy, a
-	/// capability default or a profile capability tier.
+	/// Decided value: `TimeoutMs=..;RetryMs=..`.
 	pub Value:String,
 
 	/// Human-readable reason the decision holds.
 	pub Reason:String,
 
-	/// Upstream fact or authored policy row the decision was derived from.
+	/// Authored policy row the decision was derived from.
 	pub Provenance:String,
 }
 
@@ -79,12 +75,6 @@ pub struct Decision {
 )]
 pub struct Summary {
 	pub OperationClasses:usize,
-
-	pub Features:usize,
-
-	pub Capabilities:usize,
-
-	pub ProfileCapabilities:usize,
 
 	pub Total:usize,
 }

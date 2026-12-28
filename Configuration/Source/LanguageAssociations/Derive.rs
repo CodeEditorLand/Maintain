@@ -58,10 +58,18 @@ impl DerivationDomain for Domain {
 	fn Fingerprint(Input:&Self::Input) -> Result<Fingerprint, Error> {
 		use Hosted::Derivation::Incremental::Part;
 
+		let Contribution_Value = Store::Upstream::Contribution::Value(
+			&Input.Root.join(Facts::Contribution_Path),
+		)
+		.map_err(|Why| Error::Input(Self::ID, Why))?;
+
+		let Contribution_Text = serde_json::to_string(&Contribution_Value)
+			.map_err(|Why| Error::Input(Self::ID, Why.to_string()))?;
+
 		let Parts = [
 			Part::Text(Self::ID),
 			Part::Text(Self::VERSION),
-			Part::Bare(Input.Root.join(Facts::Contribution_Path)),
+			Part::Text(&Contribution_Text),
 			Part::Bare(Input.Root.join(Facts::Supplemental_Path)),
 		];
 

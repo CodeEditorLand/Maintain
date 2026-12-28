@@ -27,13 +27,7 @@ pub(crate) fn Fn(
 		},
 
 		Verb::ShowProfile { Profile } => {
-			match crate::Configuration::Profile::CLI::Inspect::Show::Fn(
-				Profile, Config, "  ", true, true,
-			) {
-				Ok(()) => Ok(()),
-
-				Err(Cause) => Route_Show(Profile, &Cause),
-			}
+			Route_Show(Profile, Config, &Argument.EnvironmentOverride)
 		},
 
 		Verb::ValidateProfile { Profile } => {
@@ -43,18 +37,22 @@ pub(crate) fn Fn(
 		},
 
 		Verb::Resolve { Profile, Format } => {
-			crate::Configuration::Profile::CLI::Inspect::Resolve::With_Format(
-				Profile, Config, "  ", true, Format,
+			Route_Resolve(
+				Profile,
+				Config,
+				&Argument.EnvironmentOverride,
+				Format,
 			)
 		},
 
 		Verb::Plan { Profile } => {
 			let LandRoot = crate::Runtime::Root::Fn::Fn()?;
 
-			let Plan = crate::Build::Resolution::Plan::Fn(
+			let Plan = crate::Build::Resolution::Plan::With_Config(
 				&LandRoot,
 				Profile,
 				&Argument.EnvironmentOverride,
+				Config,
 			)?;
 
 			let Text = crate::Build::Resolution::Plan::JSON(&Plan)
@@ -64,6 +62,8 @@ pub(crate) fn Fn(
 
 			Ok(())
 		},
+
+		Verb::Package { Command } => crate::Build::Package::CLI::Run(Command),
 	}
 }
 
@@ -91,7 +91,7 @@ use crate::{
 		Resolve::{
 			Build::Fn as Build,
 			Route_Profiles::Fn as Route_Profiles,
-			Route_Show::Fn as Route_Show,
+			Route_Show::{Fn as Route_Show, Resolve as Route_Resolve},
 			VariantBuild::Fn as VariantBuild,
 		},
 		Size::{Dir_Bytes::Fn as Dir_Bytes, Size::Fn as Size},

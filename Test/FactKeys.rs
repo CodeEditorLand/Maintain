@@ -180,22 +180,39 @@ fn Committed_Keys_And_Certificate_Are_Fresh() {
 
 	assert_eq!(Certificate, Artifacts.Certificate);
 
-	assert!(Certificate.contains("\"Generator\": \"Maintain FactKeys\""));
-
-	assert!(Certificate.contains("\"Schema\": \"Land.Certificate/1\""));
-
-	assert!(Certificate.contains("\"Domain\": \"Maintain.FactKeys\""));
-
-	assert!(Certificate.contains("\"Machine\": \"land-derivation/1\""));
-
-	assert!(Certificate.contains("\"OutputSchema\": \"Land.FactKeys/1\""));
-
-	assert!(Certificate.contains("\"SCMMethods\": 21"));
-
-	assert!(Certificate.contains("\"LanguageFeatureChannels\": 71"));
-
 	let Parsed = Hosted::Certificate::Parse(&Certificate)
 		.expect("certificate is canonical JSON");
+
+	assert_eq!(Parsed.Generator, FactKeys::Constants::Generator);
+
+	assert_eq!(Parsed.Schema, FactKeys::Constants::Schema);
+
+	assert_eq!(Parsed.Domain, FactKeys::Constants::Domain_ID);
+
+	assert_eq!(Parsed.Machine, Hosted::Derivation::MachineVersion);
+
+	assert_eq!(
+		Parsed.Metadata.get("OutputSchema").and_then(serde_json::Value::as_str),
+		Some(FactKeys::Constants::Output_Schema)
+	);
+
+	assert_eq!(
+		Parsed
+			.Metadata
+			.get("Counts")
+			.and_then(|Each| Each.get("SCMMethods"))
+			.and_then(serde_json::Value::as_u64),
+		Some(21)
+	);
+
+	assert_eq!(
+		Parsed
+			.Metadata
+			.get("Counts")
+			.and_then(|Each| Each.get("LanguageFeatureChannels"))
+			.and_then(serde_json::Value::as_u64),
+		Some(71)
+	);
 
 	assert_eq!(Parsed.Key, Parsed.Input);
 
@@ -281,11 +298,19 @@ fn Write_Is_If_Changed_And_Check_Detects_Stale() {
 		std::fs::read_to_string(Root.join(FactKeys::Constants::Certificate))
 			.expect("certificate exists");
 
-	assert!(Certificate.contains("\"Generator\": \"Maintain FactKeys\""));
+	let Parsed = Hosted::Certificate::Parse(&Certificate)
+		.expect("certificate is canonical JSON");
 
-	assert!(Certificate.contains("\"Schema\": \"Land.Certificate/1\""));
+	assert_eq!(Parsed.Generator, FactKeys::Constants::Generator);
 
-	assert!(Certificate.contains("\"Domain\": \"Maintain.FactKeys\""));
+	assert_eq!(Parsed.Schema, FactKeys::Constants::Schema);
+
+	assert_eq!(Parsed.Domain, FactKeys::Constants::Domain_ID);
+
+	assert!(
+		Hosted::Certificate::Verify(&Parsed).is_empty(),
+		"canonical certificate verifies"
+	);
 
 	std::fs::write(&KeysPath, format!("{Text}// stale\n"))
 		.expect("tampers Keys.rs");

@@ -1,4 +1,4 @@
-//! # Derive::Relay::Check::Validate: Validate every table key against `MainContext` and every value against the
+//! # Derive::Relay::Check::Validate: Validate every table key against the generated `MainThreadProtocol` inventory and every value against the
 //!
 //! ## Contract
 //!
@@ -10,8 +10,8 @@
 //! - One leaf of `Derive::Relay::Check`; the parent module owns the shared
 //!   contract.
 
-/// Validate every table key against `MainContext` and every value against the
-/// wire vocabulary.
+/// Validate every table key against the generated `MainThreadProtocol`
+/// inventory and every value against the wire vocabulary.
 pub fn Fn(
 	Table:&Table::Struct,
 

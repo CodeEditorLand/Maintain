@@ -4,15 +4,9 @@
 fn Fn() {
 	let Root = crate::Support::LandRoot::Fn();
 
-	let FactPath = Root.join("Element/Rest/Generated/Fact/routeShell.json");
+	let FactPath = Root.join("Target/Knowledge.redb");
 
-	let Ok(Text) = std::fs::read_to_string(&FactPath) else {
-		return;
-	};
-
-	let Ok(Rows) =
-		serde_json::from_str::<Vec<Common::RouteShell::Row::Row>>(&Text)
-	else {
+	let Ok(Rows) = Store::Upstream::RouteShell::Read(&FactPath) else {
 		return;
 	};
 
@@ -34,7 +28,7 @@ fn Fn() {
 
 	assert_eq!(
 		Reflected, Variants,
-		"Shells() equals the routeShell.json Variants"
+		"Shells() equals the typed RouteShell Variants"
 	);
 
 	assert_eq!(Reflected.len(), 10, "ten reflected shells");

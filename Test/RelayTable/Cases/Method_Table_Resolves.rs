@@ -5,11 +5,7 @@ fn Fn() {
 	let Base = crate::Support::Root::Fn();
 
 	let RelayText = crate::Support::Read::Fn(
-		&Base.join("../Cocoon/Source/Protocol/Relay/Value/MethodTable.ts"),
-	);
-
-	let ContextText = crate::Support::Read::Fn(
-		&Base.join("../Cocoon/Configuration/Generated/MainContext.ts"),
+		&Base.join("../Cocoon/Source/Protocol/Generated/MainThreadProtocol.ts"),
 	);
 
 	let ChannelText = crate::Support::Read::Fn(
@@ -21,20 +17,20 @@ fn Fn() {
 	);
 
 	let RoutesText = crate::Support::Read::Fn(&Base.join(
-		"../Mountain/Configuration/Source/RPC/Cocoon/CocoonService/Protocol/GenericRequest/Dispatcher.rs",
+		"../Mountain/Configuration/Source/RPC/Cocoon/CocoonService/Protocol/GenericRequest/Dispatcher/Routes.rs",
 	));
 
 	let Table = Relay::Record::Table::Fn::Fn(
 		&RelayText,
-		"Cocoon/Source/Protocol/Relay/Value/MethodTable.ts",
+		"Cocoon/Source/Protocol/Generated/MainThreadProtocol.ts",
 	)
-	.expect("MethodTable.ts extracts");
+	.expect("MainThreadProtocol.ts extracts");
 
 	let Context = Relay::Source::MainContext::Fn::Fn(
-		&ContextText,
-		"Cocoon/Configuration/Generated/MainContext.ts",
+		&RelayText,
+		"Cocoon/Source/Protocol/Generated/MainThreadProtocol.ts",
 	)
-	.expect("MainContext.ts extracts");
+	.expect("MainThreadProtocol.ts MainThreadMethodRows extracts");
 
 	let Channel = Relay::Source::Channel::Fn(
 		&ChannelText,
@@ -51,21 +47,24 @@ fn Fn() {
 	let Routes = Relay::Source::Routes::Fn::Fn(
 		&RoutesText,
 
-		"Mountain/Configuration/Source/RPC/Cocoon/CocoonService/Protocol/GenericRequest/Dispatcher.rs",
+		"Mountain/Configuration/Source/RPC/Cocoon/CocoonService/Protocol/GenericRequest/Dispatcher/Routes.rs",
 	)
-	.expect("Dispatcher.rs routes extract");
+	.expect("Dispatcher/Routes.rs routes extract");
 
 	let Vocabulary = Relay::Check::Vocabulary::Fn::Fn(Channel, Claims, Routes);
 
 	let Report = Relay::Check::Validate::Fn(&Table, &Context, &Vocabulary);
 
 	println!(
-		"relay_entries={} resolved={} unresolved={} dangling={} shapes={} \
-		 methods={} channel_wires={} claims={} routes={}",
+		"relay_entries={} legacy_entries={} resolved={} unresolved={} \
+		 dangling={} evidence={} shapes={} methods={} channel_wires={} \
+		 claims={} routes={}",
 		Table.Entry.len(),
+		Table.Legacy.len(),
 		Report.Resolved.len(),
 		Report.Unresolved.len(),
 		Report.Dangling.len(),
+		Report.Evidence.len(),
 		Context.Shapes.len(),
 		Context.Methods,
 		Vocabulary.Channel.len(),
@@ -75,29 +74,43 @@ fn Fn() {
 
 	if !Report.Unresolved.is_empty() {
 		println!(
-			"Unresolved MethodTable keys (reported, not guessed): {:?}",
+			"Unresolved legacy MainThreadProtocol keys (reported, not guessed): {:?}",
 			Report.Unresolved
+		);
+	}
+
+	if !Report.Dangling.is_empty() {
+		println!(
+			"Known Gate-domain MainThreadProtocol values outside the strict route/claim vocabulary: {:?}",
+			Report.Dangling
 		);
 	}
 
 	// Non-vacuous extraction guards.
 	assert_eq!(
 		Table.Entry.len(),
-		67,
-		"expected 67 MethodTable entries, read {}",
+		570,
+		"expected 570 MainThreadMethodTable entries (565 upstream + 5 legacy), read {}",
 		Table.Entry.len()
 	);
 
 	assert_eq!(
+		Table.Legacy.len(),
+		5,
+		"expected 5 MainThreadLegacyWireRows entries, read {}",
+		Table.Legacy.len()
+	);
+
+	assert_eq!(
 		Context.Shapes.len(),
-		89,
-		"expected 89 MainContext shapes, read {}",
+		86,
+		"expected 86 generated MainThreadProtocol shapes with methods, read {}",
 		Context.Shapes.len()
 	);
 
 	assert_eq!(
 		Context.Methods, 565,
-		"expected 565 MainContext method rows, read {}",
+		"expected 565 generated MainThreadProtocol method rows, read {}",
 		Context.Methods
 	);
 
@@ -110,21 +123,28 @@ fn Fn() {
 
 	assert!(
 		!Vocabulary.Routes.is_empty(),
-		"no explicit Routes keys read from Dispatcher.rs"
+		"no explicit Routes keys read from Dispatcher/Routes.rs"
 	);
 
 	// Every key is either resolved or explicitly reported.
 	assert_eq!(
 		Report.Resolved.len() + Report.Unresolved.len(),
 		Table.Entry.len(),
-		"validation did not classify every MethodTable entry"
+		"validation did not classify every MainThreadMethodTable entry"
 	);
 
-	assert!(
-		Report.Resolved.len() >= 62,
-		"only {} MethodTable keys resolve against MainContext (at least 62 \
-		 expected)",
+	assert_eq!(
+		Report.Resolved.len(),
+		565,
+		"expected all 565 upstream MainThread rows to resolve against MainThreadMethodRows, resolved {}",
 		Report.Resolved.len()
+	);
+
+	assert_eq!(
+		Report.Unresolved.len(),
+		5,
+		"expected only the 5 explicit legacy rows to be absent from MainThreadMethodRows, unresolved {:?}",
+		Report.Unresolved
 	);
 
 	assert!(
@@ -142,21 +162,34 @@ fn Fn() {
 		"MainThreadTreeViewsShape/$resolveDropFileData did not resolve"
 	);
 
-	// Every value resolves against the Mountain wire vocabulary.
-	assert!(
-		Report.Dangling.is_empty(),
-		"{} MethodTable values resolve to no Mountain wire vocabulary: {:?}",
-		Report.Dangling.len(),
+	// Every wire resolves against the strict Mountain wire vocabulary except
+	// the two Diagnostics Gate-domain wires; both are routed by Mountain's
+	// `Track::Effect::CreateEffectForRequest::Diagnostics::CreateEffect`.
+	let Dangling_Keys:Vec<&str> =
+		Report.Dangling.iter().map(|(Key, _)| Key.as_str()).collect();
+
+	assert_eq!(
+		Dangling_Keys.as_slice(),
+		crate::Config::KnownDangling::Const,
+		"unexpected MainThreadMethodTable values resolve to no strict Mountain \
+		 wire vocabulary: {:?}",
 		Report.Dangling
 	);
 
 	assert_eq!(
-		Report.Evidence.len(),
+		Report.Evidence.len() + Report.Dangling.len(),
 		Table.Entry.len(),
-		"every table value must carry one vocabulary proof"
+		"every table value must carry one vocabulary proof or one known Gate-domain exception"
 	);
 
-	// No new unresolved key may appear beyond the known hand-authored list.
+	assert_eq!(
+		Report.Evidence.len(),
+		568,
+		"expected 568 strict vocabulary proofs (570 rows minus 2 Gate-domain diagnostics wires), read {}",
+		Report.Evidence.len()
+	);
+
+	// No new unresolved key may appear beyond the explicit legacy list.
 	let Unexpected:Vec<&String> = Report
 		.Unresolved
 		.iter()
@@ -167,8 +200,7 @@ fn Fn() {
 
 	assert!(
 		Unexpected.is_empty(),
-		"{} MethodTable keys are absent from MainContext and not on the known \
-		 hand-authored list: {:?}",
+		"{} MainThreadMethodTable keys are absent from MainThreadMethodRows and not explicit legacy rows: {:?}",
 		Unexpected.len(),
 		Unexpected
 	);
@@ -206,12 +238,29 @@ fn Fn() {
 		 prefix claim: {TreeProof:?}"
 	);
 
-	// The unresolved set, if present, is the known hand-authored set.
+	// The unresolved set, if present, is the explicit legacy set.
 	for Key in crate::Config::KnownUnresolved::Const {
 		assert!(
 			Report.Unresolved.iter().any(|Each| Each.as_str() == *Key)
 				|| Report.Resolved.iter().any(|Each| Each.as_str() == *Key),
 			"{Key} is neither resolved nor reported unresolved"
+		);
+	}
+
+	// Every explicit legacy row is unresolved against MainThreadMethodRows and
+	// keeps its declared wire in the generated table.
+	for (Key, Wire) in &Table.Legacy {
+		assert!(
+			Report.Unresolved.iter().any(|Each| Each.as_str() == Key),
+			"legacy row {Key} unexpectedly resolved against MainThreadMethodRows"
+		);
+
+		assert!(
+			Table
+				.Entry
+				.iter()
+				.any(|Each| Each.Key == *Key && Each.Wire == *Wire),
+			"legacy row {Key} is missing from MainThreadMethodTable or changed wire"
 		);
 	}
 }

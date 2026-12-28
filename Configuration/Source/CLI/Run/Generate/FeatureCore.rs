@@ -5,9 +5,10 @@
 //! - `Fn(Check) -> Type<()>`: the `FeatureCore` verb over the catalog row
 //!   `Maintain.FeatureCore` on `Catalog::Shared_Machine()`:
 //!   - default: `Catalog::Emit_One` derives the core and writes
-//!     `.config/land/generated/feature-core/{FeatureCore.json,Certificate.json,
-//!     profiles/<profile>.json}` plus the generated runtime table and
-//!     TypeScript defines only when bytes differ, printing the changed-artifact
+//!     `.config/land/generated/feature-core/Certificate.json` plus the
+//!     generated runtime table and TypeScript defines only when bytes differ,
+//!     publishing the typed graph rows to
+//!     `LibraryStore::Derived::FeatureGraph`, and printing the changed-artifact
 //!     count;
 //!   - `--Check`: `Catalog::Check_One` recomputes in memory and compares every
 //!     rendered artifact with the committed file; writes nothing and refuses

@@ -1,0 +1,44 @@
+# No-launch runner selftest scenario.
+#
+# Exercises the declarative executor, expectation inversion and skip handling
+# without opening a socket, spawning a child or reading a log.
+
+Schema = "land.scenario-runner.scenario/1"
+ID = "runner-selftest"
+Title = "Scenario runner selftest (no launch)"
+Adapter = "selftest"
+Description = "No-launch selftest of the declarative scenario executor."
+
+[Metadata]
+lane = "scenario-runner"
+mode = "selftest"
+
+[[Steps]]
+ID = "note"
+Area = "runner"
+Title = "Note records its text"
+Action = "note"
+Arguments = { text = "hello" }
+
+[[Steps]]
+ID = "equal"
+Area = "runner"
+Title = "Equal arguments pass"
+Action = "assert-equal"
+Arguments = { left = "a", right = "a" }
+
+[[Steps]]
+ID = "unequal"
+Area = "runner"
+Title = "Unequal arguments fail and Expect=fail inverts"
+Action = "assert-equal"
+Arguments = { left = "a", right = "b" }
+Expect = "fail"
+
+[[Steps]]
+ID = "skipped"
+Area = "runner"
+Title = "Expect=skip records SKIP without executing"
+Action = "process-run"
+Arguments = { program = "land-scenario-never-launched" }
+Expect = "skip"

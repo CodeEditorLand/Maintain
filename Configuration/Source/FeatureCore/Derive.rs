@@ -7,13 +7,14 @@
 //!   for parity, project the registry rows to owned `FeatureDef` /
 //!   `CapabilityDef`, run `Validate::Fn`, count, digest.
 //! - `Domain` implements `Hosted::Derivation::Domain` (`Maintain.FeatureCore`,
-//!   version `feature-core/1`) so the core runs on the shared
+//!   version `feature-core/2`) so the core runs on the shared
 //!   `Hosted::Derivation::Machine`. `Artifacts` emits:
-//!   - `.config/land/generated/feature-core/FeatureCore.json`
 //!   - `.config/land/generated/feature-core/Certificate.json`
-//!   - `.config/land/generated/feature-core/profiles/<profile>.json`
 //!   - `Element/Mountain/Configuration/Generated/FeatureCore/Manifest.rs`
 //!   - `Element/Sky/Source/Generated/FeatureCore/Defines.ts`
+//! - `Graph::Rows` projects the canonical rows into typed `FeatureGraph` redb
+//!   rows (published by `Graph::Publish` at the emit/build boundary); no
+//!   internal JSON matrix or per-profile JSON snapshot is written.
 //! - `Derive` stays pure and records every non-fatal gap as a `Note` finding.
 //!
 //! ## Limits
@@ -135,6 +136,8 @@ pub fn Fn(Root:&Path) -> Result<Core, String> {
 		Digest:String::new(),
 	};
 
+	Core.Invariants.push(super::Graph::Invariant(&Core));
+
 	Core.Digest = Render::Digest_Of(&Core)?;
 
 	Ok(Core)
@@ -241,34 +244,6 @@ impl Hosted::Derivation::Domain for Domain {
 
 		let mut Out:Vec<Hosted::Derivation::Artifact> = Vec::new();
 
-		if let Ok(Text) = Render::Core_JSON(Output) {
-			Out.push(Hosted::Derivation::Artifact {
-				Path:Dir.join("FeatureCore.json"),
-
-				Text,
-			});
-		}
-
-		if let Ok(Text) = Render::Certificate_JSON(&Input.Root, Output) {
-			Out.push(Hosted::Derivation::Artifact {
-				Path:Dir.join("Certificate.json"),
-
-				Text,
-			});
-		}
-
-		for Snapshot in &Output.Profiles {
-			if let Ok(Text) = Render::Snapshot_JSON(Snapshot) {
-				Out.push(Hosted::Derivation::Artifact {
-					Path:Dir
-						.join("profiles")
-						.join(format!("{}.json", Snapshot.Profile)),
-
-					Text,
-				});
-			}
-		}
-
 		Out.push(Hosted::Derivation::Artifact {
 			Path:Contract::Join(&Input.Root, Contract::RuntimeModule),
 
@@ -280,6 +255,14 @@ impl Hosted::Derivation::Domain for Domain {
 
 			Text:Render::Render_TS(Output),
 		});
+
+		if let Ok(Text) = Render::Certificate_JSON(&Input.Root, Output) {
+			Out.push(Hosted::Derivation::Artifact {
+				Path:Dir.join("Certificate.json"),
+
+				Text,
+			});
+		}
 
 		Out
 	}

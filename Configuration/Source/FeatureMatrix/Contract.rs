@@ -13,8 +13,8 @@
 
 use std::path::{Path, PathBuf};
 
-/// Bump when a semantic change alters the emitted matrix or certificate.
-pub const Version:&str = "feature-matrix/1";
+/// Bump when a semantic change alters the view or certificate.
+pub const Version:&str = "feature-matrix/2";
 
 /// Domain ID registered with `Hosted::Derivation::Domain`.
 pub const DomainID:&str = "Maintain::FeatureMatrix";
@@ -69,13 +69,16 @@ pub const FingerprintFiles:&[&str] = &[
 	".config/land/generated/pairings.toml",
 	".config/land/generated/Profile_Descriptors.rs",
 	"Element/Mountain/Cargo.toml",
-	"Element/Maintain/Configuration/Source/Codegen/Output/Tier/Table/Capabilities.rs",
-	"Element/Maintain/Configuration/Source/Codegen/Output/Tier/CargoFeatures.rs",
 ];
 
 /// Inputs hashed into the engine fingerprint as directories, in a fixed order.
-pub const FingerprintDirectories:&[&str] =
-	&[".config/land/generated/profiles", "Element/Rest/Generated/Fact"];
+pub const FingerprintDirectories:&[&str] = &[
+	".config/land/generated/profiles",
+	"Element/Maintain/Configuration/Source/FeatureCore",
+	"Element/Maintain/Configuration/Source/FeatureMatrix",
+	"Element/Mountain/Configuration/Source",
+	"Element/Rest/Generated/Fact",
+];
 
 /// Join a repository-relative, forward-slashed path onto the Land root.
 pub fn Join(Root:&Path, Relative:&str) -> PathBuf {

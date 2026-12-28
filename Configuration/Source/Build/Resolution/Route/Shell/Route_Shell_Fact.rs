@@ -1,9 +1,10 @@
-//! # Build::Resolution::Route::Shell::Route_Shell_Fact: Load the reflected `routeShell.json` fact from the Land root once.
+//! # Build::Resolution::Route::Shell::Route_Shell_Fact: Load the reflected route shell rows from the knowledge store once.
 
-/// Load the reflected `routeShell.json` fact from the Land root once.
+/// Load the reflected route shell rows from the knowledge store once.
 ///
-/// An absent, unreadable, empty or malformed fact yields an empty slice so the
-/// callers fall back to the authored lists; a single warning is printed.
+/// An absent or unreadable store or an empty `Upstream::RouteShell` table
+/// yields an empty slice so the callers fall back to the authored lists; a
+/// single warning is printed. No JSON fact file is read.
 pub(crate) fn Fn() -> &'static [Common::RouteShell::Row::Row] {
 	ROUTE_SHELL_FACT.get_or_init(|| {
 		let Ok(CWD) = std::env::current_dir() else {
@@ -17,18 +18,37 @@ pub(crate) fn Fn() -> &'static [Common::RouteShell::Row::Row] {
 		for Relative in ROUTE_SHELL_FACT_PATHS {
 			let At = CWD.join(Relative);
 
-			let Ok(Text) = std::fs::read_to_string(&At) else {
+			if !At.is_file() {
 				continue;
-			};
+			}
 
-			match serde_json::from_str::<Vec<Common::RouteShell::Row::Row>>(
-				&Text,
-			) {
-				Ok(Rows) if !Rows.is_empty() => return Rows,
+			match Store::Upstream::RouteShell::Read(&At) {
+				Ok(Rows) if !Rows.is_empty() => {
+					return Rows
+						.into_iter()
+						.map(|Each| Common::RouteShell::Row::Row {
+							Variant:Each.Variant,
+
+							Page:Each.Page,
+
+							RouteID:Each.RouteID,
+
+							Routes:Each.Routes,
+
+							Boot:Each.Boot,
+
+							PackName:Each.PackName,
+
+							Desktop:Each.Desktop,
+
+							Origin:Each.Origin,
+						})
+						.collect();
+				},
 
 				Ok(_) => {
 					Hosted::BestEffort_Stderr!(
-						"Build::Resolution::Route: {} is empty; using authored shell table fallback",
+						"Build::Resolution::Route: {} route shell table is empty; using authored shell table fallback",
 
 						At.display()
 					);
@@ -38,7 +58,7 @@ pub(crate) fn Fn() -> &'static [Common::RouteShell::Row::Row] {
 
 				Err(Cause) => {
 					Hosted::BestEffort_Stderr!(
-						"Build::Resolution::Route: {} unreadable as routeShell fact ({Cause}); using authored shell table fallback",
+						"Build::Resolution::Route: {} unreadable as route shell rows ({Cause}); using authored shell table fallback",
 
 						At.display()
 					);
@@ -49,7 +69,7 @@ pub(crate) fn Fn() -> &'static [Common::RouteShell::Row::Row] {
 		}
 
 		Hosted::BestEffort_Stderr!(
-			"Build::Resolution::Route: routeShell.json not found from {}; using authored shell table fallback",
+			"Build::Resolution::Route: knowledge store with route shell rows not found from {}; using authored shell table fallback",
 
 			CWD.display()
 		);

@@ -39,7 +39,9 @@
 				"Element/Sky/Public/product.json",
 				"Product* environment variables"
 			],
-			"Outputs": ["Element/Sky/Public/product.json"],
+			"Outputs": [
+				"Element/Sky/Public/product.json"
+			],
 			"Renderer": "JSON",
 			"Effect": "Merge the resolved Product* variables into product.json when the bytes differ",
 			"Gate": "CodegenCheck"
@@ -55,21 +57,23 @@
 			"Regen": "cargo run -q -p Maintain -- Codegen Identity",
 			"Policy": "Mixed",
 			"Status": "Legacy",
-			"Model": "Codegen::Identity::Struct projected from product.json",
-			"Inputs": ["Element/Sky/Public/product.json"],
+			"Model": "Codegen::Identity::Struct projected from product.json plus the folded LanguageID/Vocabulary enums and derived-store identifier rows",
+			"Inputs": [
+				"Element/Sky/Public/product.json"
+			],
 			"Outputs": [
-				"Element/Sky/Source/Function/Generated/ProductIdentity.ts",
-				"Element/Wind/Source/Function/Generated/ProductIdentity.ts",
-				"Element/Cocoon/Source/Protocol/Generated/ProductIdentity.ts",
+				"Element/Common/TypeScript/Generated/ProductIdentity.ts",
 				"Element/Common/Configuration/Source/Generated/ProductIdentity.rs",
+				"Element/Common/Configuration/Source/Generated/IdentifierVocabulary.rs",
+				"Target/Knowledge.redb#DerivedIdentifierVocabulary",
 				"Element/Mountain/Target/release/product.json",
 				"Element/Mountain/Target/debug/product.json",
 				"Element/Sky/Target/product.json",
 				"Target/release/product.json",
 				"Target/debug/product.json"
 			],
-			"Renderer": "tsrs+rust",
-			"Effect": "Emit the typed identity modules (Sky, Wind, Cocoon), the Rust identity projection and fan product.json copies into the runtime targets",
+			"Renderer": "tsrs",
+			"Effect": "Emit the typed identity module (Common TypeScript + Rust) and the folded identifier-vocabulary Rust module, publish DerivedIdentifierVocabulary rows to Target/Knowledge.redb, fan product.json copies into the runtime targets and return whether any output changed",
 			"Gate": "CodegenCheck"
 		},
 		{
@@ -142,8 +146,12 @@
 			"Policy": "CheckedIn",
 			"Status": "Legacy",
 			"Model": "Codegen::Output::Tier::Capability rows (name, allowed values, default)",
-			"Inputs": ["Element/Maintain/Configuration/Source/Codegen/Tier.ts"],
-			"Outputs": ["Element/Wind/Source/Utility/Tier.ts"],
+			"Inputs": [
+				"Element/Maintain/Configuration/Source/Codegen/Tier.ts"
+			],
+			"Outputs": [
+				"Element/Wind/Source/Utility/Tier.ts"
+			],
 			"Renderer": "tsrs",
 			"Effect": "Emit the Wind tier mirror from the capability table",
 			"Gate": "CodegenCheck"
@@ -153,7 +161,7 @@
 			"Owner": "Maintain",
 			"Producer": "Maintain Codegen SwallowRules",
 			"Source": "Element/Maintain/Configuration/Source/Codegen/Generator/SwallowRules/Fn.rs",
-			"Version": "1.0.0",
+			"Version": "1.1.0",
 			"Schema": "Land.Codegen.SwallowRules/1",
 			"Certificate": "",
 			"Regen": "cargo run -q -p Maintain -- Codegen SwallowRules",
@@ -164,9 +172,37 @@
 				"Target/Knowledge.redb (when the legacy store is present)",
 				"Common::Route::Swallow"
 			],
-			"Outputs": ["Element/Wind/Source/Generated/SwallowRules.ts"],
+			"Outputs": [
+				"Element/Wind/Source/Generated/SwallowRules.ts",
+				"Element/Mountain/Configuration/Source/Shim/SwallowMap/Rules.rs"
+			],
 			"Renderer": "tsrs",
-			"Effect": "Emit the Wind SwallowMap rule table",
+			"Effect": "Emit the Wind SwallowMap rule table and the Mountain SwallowMap Rules table from Common Route::Swallow, applying only the typed Mountain exceptions",
+			"Gate": "CodegenCheck"
+		},
+		{
+			"ID": "Maintain.Codegen.DirectoryFence",
+			"Owner": "Maintain",
+			"Producer": "Maintain Codegen DirectoryFence",
+			"Source": "Element/Maintain/Configuration/Source/Codegen/Generator/DirectoryFence/Fn.rs",
+			"Version": "1.0.0",
+			"Schema": "Land.Codegen.DirectoryFence/1",
+			"Certificate": "",
+			"Regen": "cargo run -q -p Maintain -- Codegen DirectoryFence",
+			"Policy": "CheckedIn",
+			"Status": "Registered",
+			"Model": "Runtime::Walk::Skip::Build::Const, Dependency::Const, Generated::Const and Cache::Const",
+			"Inputs": [
+				"Element/Maintain/Configuration/Source/Runtime/Walk/Skip"
+			],
+			"Outputs": [
+				"Element/Maintain/Configuration/Source/Gate/Shell/Skip.rs",
+				"Element/Maintain/Configuration/Source/Run/Lifecycle/Process/Orchestrate/Launch/Watcher/Skip.rs",
+				"Element/Exchange/Configuration/Source/Atlas/Skip.rs",
+				"Element/Water/Research/Keys/Source/Boundary/Contract/Skip.rs"
+			],
+			"Renderer": "Raw",
+			"Effect": "Project the four per-owner directory fences from the one shared Runtime::Walk::Skip owner",
 			"Gate": "CodegenCheck"
 		},
 		{
@@ -207,10 +243,11 @@
 			"Model": "Element/Sky/Model/Services.json manifest plus Rest service and schema facts",
 			"Inputs": [
 				"Element/Sky/Model/Services.json",
-				"Element/Rest/Generated/Fact/services.json",
-				"Element/Rest/Generated/Fact/schemas.json"
+				"Target/Knowledge.redb"
 			],
-			"Outputs": ["Element/Sky/Source/Function/Sky/Bridge/Services.d.ts"],
+			"Outputs": [
+				"Element/Sky/Source/Function/Sky/Bridge/Services.d.ts"
+			],
 			"Renderer": "tsrs",
 			"Effect": "Render the Sky bridge service-bag declarations from the manifest and facts",
 			"Gate": "CodegenCheck"
@@ -228,13 +265,7 @@
 			"Status": "Legacy",
 			"Model": "Common::Transport::Manifest::Entry rows derived by Derive::Transport from the Rest facts, Common IPC/SkyEvent registries, Water RPC/Route/MainContext tables, Vine RPC/proto, Maintain ReverseRoutes, HandlerRegistry, EffectClaims and ChannelServer CHANNELS",
 			"Inputs": [
-				"Element/Rest/Generated/Fact/channels.json",
-				"Element/Rest/Generated/Fact/proxies.json",
-				"Element/Rest/Generated/Fact/services.json",
-				"Element/Rest/Generated/Fact/schemas.json",
-				"Element/Rest/Generated/Fact/surfaces.json",
-				"Element/Rest/Generated/Fact/events.json",
-				"Element/Rest/Generated/Fact/commands.json",
+				"Target/Knowledge.redb",
 				"Element/Common/Configuration/Source/Workbench/IPC/Channel.rs",
 				"Element/Common/Configuration/Source/Workbench/IPC/SkyEvent.rs",
 				"Element/Common/Configuration/Source/Workbench/IPC/ChannelStub.rs",
@@ -337,8 +368,11 @@
 			"Policy": "DirectiveOnly",
 			"Status": "Legacy",
 			"Model": "Constructive::Emit::Emit_Cfg_Flags over the active rails in Knowledge.redb",
-			"Inputs": ["Target/Knowledge.redb (rails and capabilities)"],
-			"Outputs": [],
+			"Inputs": [
+				"Target/Knowledge.redb (rails and capabilities)"
+			],
+			"Outputs": [
+			],
 			"Renderer": "Raw",
 			"Effect": "Fold the cfg and check-cfg directives into the build record",
 			"Gate": "MountainSourceGeneratedCheck"
@@ -355,7 +389,9 @@
 			"Policy": "CheckedIn",
 			"Status": "Legacy",
 			"Model": "Common::Agent::Directory::Row joined with Common::Agent::Directory policy",
-			"Inputs": ["Element/Rest/Generated/Fact/promptLocations.json"],
+			"Inputs": [
+				"Target/Knowledge.redb"
+			],
 			"Outputs": [
 				"Element/Mountain/Configuration/Generated/Rest/AgentDirectories.rs"
 			],
@@ -375,7 +411,9 @@
 			"Policy": "CheckedIn",
 			"Status": "Legacy",
 			"Model": "Rest::Fact::Constants::Row projected to the selected Rust consts",
-			"Inputs": ["Element/Rest/Generated/Fact/constants.json"],
+			"Inputs": [
+				"Target/Knowledge.redb"
+			],
 			"Outputs": [
 				"Element/Mountain/Configuration/Generated/Rest/Constants.rs"
 			],
@@ -395,7 +433,9 @@
 			"Policy": "CheckedIn",
 			"Status": "Legacy",
 			"Model": "Common::TauriConfig::Row projected to the selected Rust consts",
-			"Inputs": ["Element/Rest/Generated/Fact/tauriConfig.json"],
+			"Inputs": [
+				"Target/Knowledge.redb"
+			],
 			"Outputs": [
 				"Element/Mountain/Configuration/Generated/Rest/TauriConfig.rs"
 			],
@@ -415,7 +455,9 @@
 			"Policy": "CheckedIn",
 			"Status": "Legacy",
 			"Model": "Common::LifecyclePhase::Row projected to u8 consts",
-			"Inputs": ["Element/Rest/Generated/Fact/lifecyclePhase.json"],
+			"Inputs": [
+				"Target/Knowledge.redb"
+			],
 			"Outputs": [
 				"Element/Mountain/Configuration/Generated/Rest/Lifecycle.rs"
 			],
@@ -435,7 +477,9 @@
 			"Policy": "CheckedIn",
 			"Status": "Legacy",
 			"Model": "Rest::Fact::EffectClaims::Row rows",
-			"Inputs": ["Element/Rest/Generated/Fact/effectClaims.json"],
+			"Inputs": [
+				"Target/Knowledge.redb"
+			],
 			"Outputs": [
 				"Element/Mountain/Configuration/Generated/Rest/EffectClaims.rs"
 			],
@@ -455,7 +499,9 @@
 			"Policy": "CheckedIn",
 			"Status": "Legacy",
 			"Model": "Constructive::Emit::Expanded_Registries (Command and Terminal tables)",
-			"Inputs": ["Target/Knowledge.redb (commands and terminals)"],
+			"Inputs": [
+				"Target/Knowledge.redb (commands and terminals)"
+			],
 			"Outputs": [
 				"Element/Mountain/Configuration/Generated/Rest/Commands.rs",
 				"Element/Mountain/Configuration/Generated/Rest/Terminals.rs"
@@ -498,7 +544,9 @@
 			"Policy": "CheckedIn",
 			"Status": "Legacy",
 			"Model": "Constructive::Emit::Registries settled registry set",
-			"Inputs": ["Target/Knowledge.redb (all registry families)"],
+			"Inputs": [
+				"Target/Knowledge.redb (all registry families)"
+			],
 			"Outputs": [
 				"Element/Mountain/Configuration/Generated/Rest/Events.rs",
 				"Element/Mountain/Configuration/Generated/Rest/Conditions.rs",
@@ -591,7 +639,9 @@
 				"Element/Common/Configuration/Source/Workbench/IPC/SkyEvent.rs",
 				"Element/Sky/Source/Function/Generated/SkyChannels.ts"
 			],
-			"Outputs": ["Element/Maintain/Model/ImplementationState.json"],
+			"Outputs": [
+				"Element/Maintain/Model/ImplementationState.json"
+			],
 			"Renderer": "JSON",
 			"Effect": "Write the static implementation-state snapshot through Tabular::JSON::Tabbed and Eliminate::Emit::Write",
 			"Gate": "ImplementationStateCheck"
@@ -694,7 +744,8 @@
 				"Element/Water/Target/UI.json",
 				"Element/Water/Target/Protocol.json"
 			],
-			"Outputs": [],
+			"Outputs": [
+			],
 			"Renderer": "tsrs",
 			"Effect": "Write per-Element typed surface tables through Write_Element when an Element is declared; Elements() is empty at HEAD, so no outputs are registered",
 			"Gate": "WaterEmitCheck"
@@ -785,20 +836,29 @@
 			"Regen": "cargo run -q -p Maintain -- Codegen DTO",
 			"Policy": "CheckedIn",
 			"Status": "Migrated",
-			"Model": "Derive::DTO::Project projected to Syntactic::TypeScript::Model::{Type_Decl,Import_Decl} and quote! aliases over Element/Common/Configuration/DTO.json and Element/Mountain/Configuration/DTO.json",
+			"Model": "Derive::DTO::Project projected to Syntactic::TypeScript::Model::{Type_Decl,Import_Decl} and quote! aliases over Element/Common/Configuration/DTO.json and Element/Mountain/Configuration/DTO.json, folded with Contract::{Derive,Render} (typed schema in Contract/Facts.rs) for the cross-language contract codecs",
 			"Inputs": [
 				"Element/Common/Configuration/DTO.json",
 				"Element/Common/Configuration/Source",
 				"Element/Mountain/Configuration/DTO.json",
-				"Element/Mountain/Configuration/Source"
+				"Element/Mountain/Configuration/Source",
+				"Element/Maintain/Configuration/Source/Contract.rs",
+				"Element/Maintain/Configuration/Source/Contract",
+				"Dependency/Microsoft/Dependency/Editor/src/vs/workbench/api/common/extHost.protocol.ts",
+				"Dependency/Microsoft/Dependency/Editor/src/vs/platform/accessibility/common/accessibility.ts",
+				"Element/Common/Configuration/Source/Services/Project/Storage/DTO/StorageEntry.rs",
+				"Element/Common/Configuration/Source/Services/Project/Storage/DTO/StorageChangeEvent.rs",
+				"Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/Dispatch/Sky/Fn.rs"
 			],
 			"Outputs": [
 				"Element/Sky/Source/Generated/DTO",
 				"Element/Mountain/Configuration/Generated/DTO",
-				"Element/Sky/Source/Generated/DTO/Certificate.json"
+				"Element/Sky/Source/Generated/DTO/Certificate.json",
+				"Element/Common/TypeScript/Generated/Contract/CrossLanguage.ts",
+				"Element/Common/Configuration/Source/Generated/Contract/CrossLanguage.rs"
 			],
 			"Renderer": "tsrs",
-			"Effect": "Emit the Sky TypeScript DTO declarations from typed model rows and Mountain Rust DTO aliases when their bytes differ",
+			"Effect": "Emit the Sky TypeScript DTO declarations and Mountain Rust DTO aliases plus the folded cross-language contract codecs when their bytes differ, certify the combined domain in one DTO certificate, and publish typed CrossLanguage rows to Target/Knowledge.redb",
 			"Gate": "DTOParity"
 		},
 		{
@@ -822,6 +882,55 @@
 			],
 			"Renderer": "tsrs",
 			"Effect": "Emit the Cocoon MainThread wire, ownership and parameter-shape table from Rest protocol facts and authored policy when bytes differ",
+			"Gate": "CodegenCheck"
+		},
+		{
+			"ID": "Maintain.Codegen.Endpoint",
+			"Owner": "Maintain",
+			"Producer": "Maintain Codegen Endpoint",
+			"Source": "Element/Maintain/Configuration/Source/Codegen/Generator/Endpoint.rs",
+			"Version": "1.0.0",
+			"Schema": "Land.Codegen.Endpoint/1",
+			"Certificate": "",
+			"Regen": "cargo run -q -p Maintain -- Codegen Endpoint",
+			"Policy": "CheckedIn",
+			"Status": "Registered",
+			"Model": "Common::Endpoint::Table::Rows validated by Common::Endpoint::Validate::Fn",
+			"Inputs": [
+				"Element/Common/Configuration/Source/Endpoint/Table.rs",
+				"Element/Common/Configuration/Source/Endpoint/Row.rs",
+				"Element/Common/Configuration/Source/Endpoint/Validate.rs"
+			],
+			"Outputs": [
+				"Element/Common/Configuration/Source/Generated/Endpoint.rs",
+				"Element/Common/TypeScript/Generated/Endpoint.ts"
+			],
+			"Renderer": "Raw",
+			"Effect": "Emit the Rust and TypeScript fixed-endpoint constants from the Common endpoint table when their bytes differ",
+			"Gate": "CodegenCheck"
+		},
+		{
+			"ID": "Maintain.Codegen.SkyBridgeAdapters",
+			"Owner": "Maintain",
+			"Producer": "Maintain Codegen SkyBridgeAdapters",
+			"Source": "Element/Maintain/Configuration/Source/Codegen/Generator/SkyBridgeAdapters.rs",
+			"Version": "1.0.0",
+			"Schema": "Land.SkyBridgeAdapters/1",
+			"Certificate": "",
+			"Regen": "cargo run -q -p Maintain -- Codegen SkyBridgeAdapters",
+			"Policy": "CheckedIn",
+			"Status": "Registered",
+			"Model": "Rest vscode-protocol facts joined with MainThreadProtocol rows and the authored SkyBridgeAdaptersPolicy manifest",
+			"Inputs": [
+				"Element/Rest/Generated/Fact/vscode-protocol.json",
+				"Element/Cocoon/Source/Protocol/Generated/MainThreadProtocol.ts",
+				"Element/Maintain/Configuration/Codegen/SkyBridgeAdaptersPolicy.json"
+			],
+			"Outputs": [
+				"Element/Sky/Source/Generated/Bridge/SkyBridgeAdapters.ts"
+			],
+			"Renderer": "tsrs",
+			"Effect": "Render the typed Sky bridge adapter module (registration tables, DTO decoders, handle map and owner/origin guards) from facts, protocol rows and policy when bytes differ",
 			"Gate": "CodegenCheck"
 		}
 	],
@@ -867,9 +976,7 @@
 				"Element/Wind/Source/Utility/Tier.ts"
 			],
 			"Outputs": [
-				".config/land/generated/knowledge-dce/Plan.json",
 				".config/land/generated/knowledge-dce/Certificate.json",
-				".config/land/generated/knowledge-dce/State.json",
 				"Element/Wind/Source/Service/TauriMainProcessService/Tier/Generated/RouteDispatch.ts"
 			],
 			"Regen": "cargo run -q -p Maintain -- KnowledgeDCE",
@@ -931,9 +1038,7 @@
 			"Outputs": [
 				"Element/Mountain/Configuration/Generated/Tauri/Security.rs",
 				"Element/Mountain/Configuration/Generated/Tauri/SecurityProfiles.rs",
-				"Element/Mountain/Configuration/Generated/Tauri/Manifest.json",
 				"Element/Mountain/Configuration/Generated/Tauri/Certificate.json",
-				"Element/Mountain/Configuration/Generated/Tauri/Profiles",
 				"Element/Mountain/permissions/default.toml",
 				"Element/Mountain/permissions/profiles",
 				"Element/Mountain/capabilities"
@@ -947,7 +1052,7 @@
 			"Domain": "Maintain",
 			"Producer": "Maintain FeatureMatrix",
 			"Source": "Element/Maintain/Configuration/Source/FeatureMatrix/Derive.rs",
-			"Version": "1.0.0",
+			"Version": "feature-matrix/2",
 			"Schema": "Land.Certificate/1",
 			"Certificate": ".config/land/generated/feature-matrix/Certificate.json",
 			"Inputs": [
@@ -955,13 +1060,13 @@
 				".config/land/generated/pairings.toml",
 				".config/land/generated/Profile_Descriptors.rs",
 				"Element/Mountain/Cargo.toml",
-				"Element/Maintain/Configuration/Source/Codegen/Output/Tier/Table/Capabilities.rs",
-				"Element/Maintain/Configuration/Source/Codegen/Output/Tier/CargoFeatures.rs",
 				".config/land/generated/profiles",
+				"Element/Maintain/Configuration/Source/FeatureCore",
+				"Element/Maintain/Configuration/Source/FeatureMatrix",
+				"Element/Mountain/Configuration/Source",
 				"Element/Rest/Generated/Fact"
 			],
 			"Outputs": [
-				".config/land/generated/feature-matrix/FeatureMatrix.json",
 				".config/land/generated/feature-matrix/Certificate.json"
 			],
 			"Regen": "cargo run -q -p Maintain -- FeatureMatrix",
@@ -973,7 +1078,7 @@
 			"Domain": "Maintain",
 			"Producer": "Maintain FeatureCore",
 			"Source": "Element/Maintain/Configuration/Source/FeatureCore/Derive.rs",
-			"Version": "feature-core/1",
+			"Version": "feature-core/2",
 			"Schema": "Land.Certificate/1",
 			"Certificate": ".config/land/generated/feature-core/Certificate.json",
 			"Inputs": [
@@ -988,9 +1093,7 @@
 				"Element/Maintain/Configuration/Source/FeatureCore"
 			],
 			"Outputs": [
-				".config/land/generated/feature-core/FeatureCore.json",
 				".config/land/generated/feature-core/Certificate.json",
-				".config/land/generated/feature-core/profiles",
 				"Element/Mountain/Configuration/Generated/FeatureCore/Manifest.rs",
 				"Element/Sky/Source/Generated/FeatureCore/Defines.ts"
 			],
@@ -1003,7 +1106,7 @@
 			"Domain": "Maintain",
 			"Producer": "Maintain FeatureConformance",
 			"Source": "Element/Maintain/Configuration/Source/FeatureConformance/Derive.rs",
-			"Version": "feature-conformance/1",
+			"Version": "feature-conformance/2",
 			"Schema": "Land.Certificate/1",
 			"Certificate": ".config/land/generated/feature-conformance/Certificate.json",
 			"Inputs": [
@@ -1020,7 +1123,6 @@
 				"Element/Maintain/Configuration/FeatureConformance/Baseline.json"
 			],
 			"Outputs": [
-				".config/land/generated/feature-conformance/ConformanceMatrix.json",
 				".config/land/generated/feature-conformance/Report.md",
 				".config/land/generated/feature-conformance/Certificate.json"
 			],
@@ -1036,11 +1138,15 @@
 			"Version": "1.0.0",
 			"Schema": "Rest.Fact.TauriConfig/1",
 			"Certificate": "",
-			"Inputs": ["Element/Mountain/tauri.conf.json"],
-			"Outputs": ["Element/Rest/Generated/Fact/tauriConfig.json"],
+			"Inputs": [
+				"Element/Mountain/tauri.conf.json"
+			],
+			"Outputs": [
+				"Target/Knowledge.redb"
+			],
 			"Regen": "cargo run -q -p Maintain -- Facts",
 			"Gate": "derivations",
-			"Policy": "CheckedIn"
+			"Policy": "BuildOnly"
 		},
 		{
 			"ID": "Maintain.ContributionGraph",
@@ -1051,18 +1157,13 @@
 			"Schema": "Land.Certificate/1",
 			"Certificate": ".config/land/generated/contribution-graph/Certificate.json",
 			"Inputs": [
-				"Element/Rest/Generated/Fact/commands.json",
-				"Element/Rest/Generated/Fact/contributions.json",
-				"Element/Rest/Generated/Fact/extensionpoints.json",
-				"Element/Rest/Generated/Fact/keybindings.json",
-				"Element/Rest/Generated/Fact/menus.json"
+				"Target/Knowledge.redb"
 			],
 			"Outputs": [
 				"Element/Maintain/Configuration/Generated/ContributionGraph.rs",
 				"Element/Maintain/Configuration/Generated/ContributionGraph.ts",
 				"Element/Maintain/Configuration/Generated/ContributionGraphLiveness.ts",
 				"Element/Rest/Configuration/Generated/ContributionLiveness.rs",
-				".config/land/generated/contribution-graph/Report.json",
 				".config/land/generated/contribution-graph/Certificate.json"
 			],
 			"Regen": "cargo run -q -p Maintain -- ContributionGraph Emit",
@@ -1133,14 +1234,27 @@
 			"Domain": "Maintain",
 			"Producer": "Maintain Tools NLS",
 			"Source": "Element/Maintain/Configuration/Source/Tools/Derive.rs",
-			"Version": "1",
+			"Version": "2",
 			"Schema": "Land.Certificate/1",
 			"Certificate": "",
-			"Inputs": ["Element/Rest/Target/Bundle"],
-			"Outputs": [],
-			"Regen": "cargo run -q -p Maintain -- Tools NLS",
+			"Inputs": [
+				"Element/Rest/Target/Bundle",
+				"Dependency/Microsoft/Dependency/Editor/build/lib/i18n.ts",
+				"Dependency/Microsoft/Dependency/Editor/extensions/*/package.nls*.json",
+				"Element/Maintain/Configuration/Source/Tools/NLS.rs",
+				"Element/Maintain/Configuration/Source/Tools/NLS/Projection.rs",
+				"Element/Maintain/Configuration/Source/Tools/Derive.rs",
+				"Element/Common/Configuration/Source/Workbench/Localization/LocaleLabels.rs"
+			],
+			"Outputs": [
+				"Element/Common/Configuration/Source/Generated/NLS/PackageBundles.rs",
+				"Element/Common/Configuration/Source/Generated/NLS/Locales.rs",
+				"Element/Sky/Source/Generated/NLS/PackageBundles.ts",
+				"Element/Sky/Source/Generated/NLS/Locales.ts"
+			],
+			"Regen": "cargo run -q -p Maintain -- Derivations Emit --Only tools.nls",
 			"Gate": "nls",
-			"Policy": "DirectiveOnly"
+			"Policy": "CheckedIn"
 		},
 		{
 			"ID": "Maintain.Provenance",
@@ -1154,10 +1268,10 @@
 				"Element/Maintain/Model/Generation.json",
 				"Element/Maintain/Configuration/Source/Provenance"
 			],
-			"Outputs": ["Element/Maintain/Model/Provenance.json"],
+			"Outputs": [],
 			"Regen": "cargo run -q -p Maintain -- Provenance",
 			"Gate": "provenance",
-			"Policy": "CheckedIn"
+			"Policy": "DirectiveOnly"
 		},
 		{
 			"ID": "Maintain.RestFacts",
@@ -1204,7 +1318,7 @@
 			"Schema": "Land.Certificate/1",
 			"Certificate": "Element/Mountain/Configuration/Generated/Fact/LanguageAssociations.certificate.json",
 			"Inputs": [
-				"Element/Rest/Generated/Fact/contributions.json",
+				"Target/Knowledge.redb",
 				"Element/Mountain/Configuration/LanguageAssociations.json"
 			],
 			"Outputs": [
@@ -1225,7 +1339,7 @@
 			"Certificate": "Element/Mountain/Configuration/Generated/Asset/Tables.certificate.json",
 			"Inputs": [
 				"Substrate/Hosted/Source/MIME/FromExtension.rs",
-				"Element/Rest/Generated/Fact/contributions.json",
+				"Target/Knowledge.redb",
 				"Dependency/Microsoft/Dependency/Editor/extensions/theme-abyss/package.nls.json",
 				"Dependency/Microsoft/Dependency/Editor/extensions/theme-defaults/package.nls.json",
 				"Dependency/Microsoft/Dependency/Editor/extensions/theme-kimbie-dark/package.nls.json",
@@ -1328,15 +1442,15 @@
 			"Domain": "Maintain",
 			"Producer": "Maintain DecisionPolicy",
 			"Source": "Element/Maintain/Configuration/Source/DecisionPolicy/Derive.rs",
-			"Version": "decision-policy/2",
+			"Version": "decision-policy/3",
 			"Schema": "Land.DecisionPolicy/1",
 			"Certificate": "",
 			"Inputs": [
-				".config/land/generated/feature-core/FeatureCore.json",
-				"Element/Maintain/Configuration/Source/DecisionPolicy"
+				"Element/Maintain/Configuration/Source/DecisionPolicy",
+				"Substrate/Hosted/Source/Backoff/Policy.rs"
 			],
 			"Outputs": [
-				"Element/Sky/Source/Generated/DecisionPolicy/DecisionPolicy.ts",
+				"Element/Common/TypeScript/Generated/DecisionPolicy/DecisionPolicy.ts",
 				"Element/Mountain/Configuration/Generated/DecisionPolicy/DecisionPolicy.rs"
 			],
 			"Regen": "cargo run -q -p Maintain -- DecisionPolicy",
@@ -1359,10 +1473,35 @@
 				"Element/Wind/Source/IPC/SkyEvent.ts"
 			],
 			"Outputs": [
-				"Element/Sky/Source/Generated/StateAuthority/StateAuthority.ts"
+				"Element/Common/TypeScript/Generated/StateAuthority/StateAuthority.ts"
 			],
 			"Regen": "cargo run -q -p Maintain -- StateAuthority",
 			"Gate": "StateAuthorityCheck",
+			"Policy": "CheckedIn"
+		},
+		{
+			"ID": "Maintain.Ownership",
+			"Domain": "Maintain",
+			"Producer": "Maintain Ownership",
+			"Source": "Element/Maintain/Configuration/Source/Ownership.rs",
+			"Version": "ownership/1",
+			"Schema": "Land.Ownership/1",
+			"Certificate": "",
+			"Inputs": [
+				"Element/Maintain/Model/Generation.json",
+				"Element/Maintain/Configuration/Source/Validate/Check/JSON_Boundary.rs",
+				"Element/Maintain/Configuration/Source/Ownership.rs",
+				"Element/*/Configuration/Generated",
+				"Element/*/Source/Generated",
+				".config/land/generated"
+			],
+			"Outputs": [
+				"Element/Maintain/Configuration/Generated/Ownership/Ownership.rs",
+				"Element/Common/TypeScript/Generated/Ownership/Ownership.ts",
+				".config/land/generated/ownership/Ownership.toml"
+			],
+			"Regen": "cargo run -q -p Maintain -- Ownership",
+			"Gate": "ownership",
 			"Policy": "CheckedIn"
 		}
 	],

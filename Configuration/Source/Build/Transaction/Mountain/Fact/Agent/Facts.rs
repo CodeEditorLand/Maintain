@@ -1,7 +1,8 @@
-//! # Build::Transaction::Mountain::Fact::Agent::Facts: The upstream fact Rest writes for the prompt and agent paths.
+//! # Build::Transaction::Mountain::Fact::Agent::Facts: The knowledge store holding Rest's prompt location rows.
 
-/// The upstream fact Rest writes for the prompt and agent paths.
-pub(crate) const Const:&str = "../Rest/Generated/Fact/promptLocations.json";
+/// The knowledge store holding the typed `Store::Upstream::PromptLocation`
+/// rows.
+pub(crate) const Const:&str = "../../Target/Knowledge.redb";
 
 use std::path::{Path, PathBuf};
 

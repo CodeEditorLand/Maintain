@@ -5,8 +5,8 @@
 //! - `Fn(Paths) -> Map`: returns the stamp of every regular file under each
 //!   watched path, keyed by the path's display string.
 //! - `MUST` accept both a directory and a single file as a watched path.
-//! - `MUST` skip `.git`, `node_modules`, `Target`, `target`, `.turbo` and
-//!   `.next` directories (`Watcher::Skip`).
+//! - `MUST` skip every directory of the shared `Runtime::Walk::Skip` fence
+//!   through the generated `Watcher::Skip` projection.
 //! - Refuses nothing: an unreadable path or entry is left out rather than
 //!   aborting the watch loop.
 //!

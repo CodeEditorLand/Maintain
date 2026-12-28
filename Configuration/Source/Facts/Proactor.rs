@@ -415,19 +415,42 @@ impl ProactorTrait for Forward {
 	}
 }
 
-/// Cheap snapshot digest used as the single-flight key: the manifest bytes or
-/// `missing`. Read in the caller's task (never in the actor loop); the manifest
-/// is small, and the key stays advisory because the facts lock still
-/// serializes regeneration.
+/// Cheap snapshot digest used as the single-flight key: the manifest bytes and
+/// the store file metadata, or `missing`. Read in the caller's task (never in
+/// the actor loop); the manifest is small, and the key stays advisory because
+/// the facts lock still serializes regeneration.
 fn Snapshot_Digest(Root:&Path) -> String {
 	let Path = Root
 		.join(crate::Facts::Directory)
 		.join(Hosted::FactSnapshot::File_Name);
 
-	match std::fs::read(&Path) {
-		Ok(Bytes) => Hosted::Digest::Bytes::Fn(&Bytes),
+	let Store = Root.join("Target").join("Knowledge.redb");
 
-		Err(_) => String::from("missing"),
+	let Store_Key = match std::fs::metadata(&Store) {
+		Ok(Metadata) => {
+			format!(
+				"{}:{}",
+				Metadata.len(),
+				Metadata
+					.modified()
+					.ok()
+					.and_then(|Each| {
+						Each.duration_since(std::time::UNIX_EPOCH).ok()
+					})
+					.map(|Each| Each.as_nanos())
+					.unwrap_or(0)
+			)
+		},
+
+		Err(_) => String::from("absent"),
+	};
+
+	match std::fs::read(&Path) {
+		Ok(Bytes) => {
+			format!("{}|{Store_Key}", Hosted::Digest::Bytes::Fn(&Bytes))
+		},
+
+		Err(_) => format!("missing|{Store_Key}"),
 	}
 }
 

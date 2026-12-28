@@ -1,7 +1,7 @@
-//! # Build::Transaction::Mountain::Fact::EffectClaims::Facts: The upstream fact Rest writes for the effect claim table.
+//! # Build::Transaction::Mountain::Fact::EffectClaims::Facts: The knowledge store holding Rest's effect claim rows.
 
-/// The upstream fact Rest writes for the effect claim table.
-pub(crate) const Const:&str = "../Rest/Generated/Fact/effectClaims.json";
+/// The knowledge store holding the typed `Store::Upstream::EffectClaim` rows.
+pub(crate) const Const:&str = "../../Target/Knowledge.redb";
 
 use std::{
 	collections::BTreeMap,

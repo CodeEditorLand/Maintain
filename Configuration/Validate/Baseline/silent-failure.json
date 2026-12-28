@@ -1,0 +1,27 @@
+{
+	"GeneratedBy": "Maintain Validate --Only silent-failure --UpdateBaseline",
+	"Note": "Per-rule counts for the silent-failure ratchet. Each entry carries an explicit justification; a count above baseline fails, a lower count is progress and --UpdateBaseline locks it in.",
+	"Schema": 1,
+	"Rules": {
+		"empty-catch": {
+			"Count": 529,
+			"Justification": "Legacy first-party bridge/installer catches with an empty body (comment-only bodies are empty in the AST). New debt must record through RecordDiagnostic/Hosted::Diagnostic, rethrow, or carry a swallow-policy justified disposal marker."
+		},
+		"swallow-only-catch": {
+			"Count": 62,
+			"Justification": "Legacy catches whose body only swallows (return/continue/break/void/no-op statements). New debt must observe the failure or be marked as justified idempotent disposal."
+		},
+		"promise-catch-swallow": {
+			"Count": 79,
+			"Justification": "Legacy `.catch(() => {})` promise handlers with an empty or swallow-only block. New handlers must record the failure or carry a justified disposal marker."
+		},
+		"let-underscore-call": {
+			"Count": 576,
+			"Justification": "Legacy `let _ = <call-like>;` discards in Mountain/Hosted/Factory bridge code. Replace with propagation or Best_Effort(..., |Error| diagnostic); idempotent disposal callees and justified marker comments are excluded."
+		},
+		"best-effort-silent": {
+			"Count": 0,
+			"Justification": "Legacy Best_Effort handlers with no diagnostic/logging sink. New Best_Effort calls must pass a handler that records the failure through Hosted::Diagnostic or dev_log/tracing."
+		}
+	}
+}

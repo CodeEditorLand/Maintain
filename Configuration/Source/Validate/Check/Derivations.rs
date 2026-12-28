@@ -23,10 +23,14 @@
 //!   is checked through one generic canonical path, with no per-domain shape
 //!   table: the typed provider derives through the registered domain, compares
 //!   the committed `Land.Certificate/1` document with the fresh engine
-//!   certificate, runs `Hosted::Certificate::Verify`/`Fresh` and compares every
-//!   rendered artifact with disk through the catalog's own `Check`. The
-//!   file-level fallback (no typed provider) parses the committed certificate
-//!   at the catalog path and runs the same `Verify`/`Fresh` checks.
+//!   certificate through `Hosted::Derivation::Drift::Verify_Certificate_With`
+//!   (structural `Verify`, `Fresh_With`, authority and canonical
+//!   `Hosted::Provenance::Emit::JSON` equality) and compares every rendered
+//!   artifact with disk through the catalog's own `Check`. Findings are typed
+//!   `Drift::Finding` rows (`CertificateDrift`, `CertificateProblem`,
+//!   `StaleOutput`, `MissingOutput`, `FindingError`). The file-level fallback
+//!   (no typed provider) parses the committed certificate at the catalog path
+//!   and runs the same typed `Hosted::Certificate::Verify`/`Fresh` checks.
 //! - Profile/feature matrix: compares `Plan.Profiles[*].Descriptor` with the
 //!   generated `Profile_Descriptors.rs` entries field by field, requires the
 //!   Plan profile set to equal the descriptor set, requires descriptor
@@ -488,22 +492,20 @@ fn Check_Profile_Matrix(
 	let Manifest_Relative =
 		String_Field(Matrix, "MountainManifest").unwrap_or_default();
 
-	let Plan_Path = Root.join(&Plan_Relative);
+	let Plan = match crate::KnowledgeDCE::Rows::Read_Plan(Root) {
+		Ok(Some(Value)) => Value,
 
-	if !Is_File(&Plan_Path) {
-		Report.Info(
-			"profile/feature matrix",
-			&format!("{Plan_Relative} not present yet; skipped"),
-		);
+		Ok(None) => {
+			Report.Info(
+				"profile/feature matrix",
+				&format!("{Plan_Relative} rows not present yet; skipped"),
+			);
 
-		return;
-	}
-
-	let Plan = match Read_JSON(&Plan_Path) {
-		Ok(Value) => Value,
+			return;
+		},
 
 		Err(Error) => {
-			Report.Error("parse profile matrix Plan", &Error);
+			Report.Error("read Derived::KnowledgeDCEPlan rows", &Error);
 
 			return;
 		},
@@ -994,12 +996,23 @@ pub fn Run_With(
 					},
 
 					Ok(Some(Checked)) => {
+						let Messages:Vec<String> = Checked
+							.Findings
+							.iter()
+							.map(|Each| {
+								format!(
+									"{} {}: {}",
+									Each.Kind, Each.Subject, Each.Detail
+								)
+							})
+							.collect();
+
 						Report.Check(
 							&format!(
 								"derivation certificate '{ID}' is fresh and consistent"
 							),
-							Checked.Problems.is_empty(),
-							&match Checked.Problems.is_empty() {
+							Checked.Findings.is_empty(),
+							&match Checked.Findings.is_empty() {
 								true => {
 									format!(
 										"directInputs={} globInputs={} invariants={} digests={}",
@@ -1010,7 +1023,7 @@ pub fn Run_With(
 									)
 								},
 
-								false => Checked.Problems.join("; "),
+								false => Messages.join("; "),
 							},
 						)
 					},

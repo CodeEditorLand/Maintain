@@ -1,12 +1,12 @@
-//! # Build::Resolution::Route::Shell::ROUTE_SHELL_FACT_PATHS: Candidate locations of the reflected `routeShell.json` fact relative to the
+//! # Build::Resolution::Route::Shell::ROUTE_SHELL_FACT_PATHS: Candidate locations of the knowledge store holding the reflected route shell rows
 
-/// Candidate locations of the reflected `routeShell.json` fact relative to the
-/// process cwd (the Maintain binary runs at the Land root or
-/// `Element/Maintain`).
+/// Candidate locations of the knowledge store holding the typed
+/// `Store::Upstream::RouteShell` rows relative to the process cwd (the
+/// Maintain binary runs at the Land root or `Element/Maintain`).
 pub(crate) const Const:[&str; 3] = [
-	"Rest/Generated/Fact/routeShell.json",
-	"Element/Rest/Generated/Fact/routeShell.json",
-	"../Rest/Generated/Fact/routeShell.json",
+	"../Target/Knowledge.redb",
+	"Target/Knowledge.redb",
+	"../../Target/Knowledge.redb",
 ];
 
 use std::{path::Path, sync::OnceLock};

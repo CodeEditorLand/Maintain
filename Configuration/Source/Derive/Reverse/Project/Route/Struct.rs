@@ -34,6 +34,12 @@ pub struct Struct {
 	/// The derivation source: `Mountain:<file>`, `Policy:LegacyAlias` or
 	/// `HandTable`.
 	pub Source:String,
+
+	/// The ext-host method parameter names decoded from the Rest protocol
+	/// signature, in declaration order. Empty when the signature is
+	/// unavailable or the route binds a dynamic shape/proxy union.
+	#[serde(default)]
+	pub Parameters:Vec<String>,
 }
 
 use serde::{Deserialize, Serialize};

@@ -85,6 +85,70 @@ pub struct ThemeRow {
 	pub UITheme:String,
 }
 
+/// One icon variant row projected from `Icon::Variant::Enum::All`.
+#[derive(Clone, Debug, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
+pub struct IconRow {
+	/// Stable variant key (`default`, `rustonly`, `nodefirst`, `full`,
+	/// `bundled`, `embedded` or `reactor`).
+	pub Key:String,
+
+	/// Display label used in reports.
+	pub Label:String,
+
+	/// Land-root-relative SVG art source (`Element/Mountain/app-icon*.svg`).
+	pub Source:String,
+
+	/// Accent written into the SVG's `data-icon-role="accent"` slots.
+	pub Accent:String,
+
+	/// Fill of the icon's second (mark) rectangle.
+	pub MarkFill:String,
+
+	/// Fill-opacity of the icon's second (mark) rectangle.
+	pub MarkOpacity:String,
+
+	/// Compiled-tree-relative generic product-logo asset.
+	pub CodeIcon:String,
+
+	/// Compiled-tree-relative dark-theme titlebar asset.
+	pub TitlebarDark:String,
+
+	/// Compiled-tree-relative light-theme titlebar asset.
+	pub TitlebarLight:String,
+}
+
+/// One declared asset file with its consumer edges.
+#[derive(Clone, Debug, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
+pub struct AssetRow {
+	/// Land-root-relative path of the declared asset.
+	pub Path:String,
+
+	/// `icon-source`, `theme-file`, `codicon-definition` or `gallery-product`.
+	pub Kind:String,
+
+	/// File byte length (`0` when the declared asset is missing).
+	pub Bytes:u64,
+
+	/// Lowercase SHA-256 hex of the file (`""` when missing).
+	pub SHA256:String,
+
+	/// Whether the declared file exists on disk.
+	pub Present:bool,
+
+	/// Consumer identifiers that read or emit this asset.
+	pub Consumers:Vec<String>,
+}
+
+/// One gallery configuration row from the authored product document.
+#[derive(Clone, Debug, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
+pub struct GalleryRow {
+	pub Key:String,
+
+	pub Value:String,
+
+	pub Consumer:String,
+}
+
 /// Row counts of the typed tables.
 #[derive(
 	Clone,
@@ -106,6 +170,12 @@ pub struct Counts {
 	pub Cacheable:usize,
 
 	pub AssetRequest:usize,
+
+	pub Icons:usize,
+
+	pub Assets:usize,
+
+	pub Gallery:usize,
 }
 
 /// One non-fatal derivation finding.
@@ -130,6 +200,12 @@ pub struct Output {
 	pub MIME:Vec<MIMERow>,
 
 	pub Themes:Vec<ThemeRow>,
+
+	pub Icons:Vec<IconRow>,
+
+	pub Assets:Vec<AssetRow>,
+
+	pub Gallery:Vec<GalleryRow>,
 
 	pub Counts:Counts,
 

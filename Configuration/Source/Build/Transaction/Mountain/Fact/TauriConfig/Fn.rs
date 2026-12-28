@@ -1,10 +1,11 @@
-//! # Build::Transaction::Mountain::Fact::TauriConfig::Fn: Render the generated module from the fact file.
+//! # Build::Transaction::Mountain::Fact::TauriConfig::Fn: Render the generated module from the typed store rows.
 //!
 //! ## Contract
 //!
 //! - `Fn(At:&Path) -> Result<String, String>`: render
-//!   `Configuration/Generated/Rest/TauriConfig.rs` from the `tauriConfig` fact
-//!   as `quote!` tokens printed through `Hosted::Code::Pretty`.
+//!   `Configuration/Generated/Rest/TauriConfig.rs` from the typed
+//!   `Store::Upstream::TauriConfig` rows of `At` (`Target/Knowledge.redb`) as
+//!   `quote!` tokens printed through `Hosted::Code::Pretty`.
 //! - `MUST` sort the parsed rows by `Key` then `Origin` before selecting, emit
 //!   the selected string rows in declaration order, and refuse a selected key
 //!   whose kind is not `string`.
@@ -16,15 +17,15 @@
 //! - Does not write the file; `EmitTauriConfig` owns the path and write.
 //! - The leading file comments are passed as the header string, not as tokens.
 
-/// Render the generated module from the fact file.
+/// Render the generated module from the typed store rows.
 ///
 /// # Errors
 ///
-/// Returns a message naming the file when it cannot be read or parsed, or
+/// Returns a message naming the store when the rows cannot be read, or
 /// naming a selected key that the fact does not carry or that is not a
 /// string.
 pub(crate) fn Fn(At:&Path) -> Result<String, String> {
-	let Text = std::fs::read_to_string(At).map_err(|Each| {
+	let Typed = Store::Upstream::TauriConfig::Read(At).map_err(|Each| {
 		let mut Message = String::new();
 
 		let _ = write!(Message, "{}: {Each}", At.display());
@@ -32,14 +33,20 @@ pub(crate) fn Fn(At:&Path) -> Result<String, String> {
 		Message
 	})?;
 
-	let mut Parsed:Vec<Common::TauriConfig::Row::Row> =
-		serde_json::from_str(&Text).map_err(|Each| {
-			let mut Message = String::new();
+	let mut Parsed:Vec<Common::TauriConfig::Row::Row> = Typed
+		.into_iter()
+		.map(|Each| {
+			Common::TauriConfig::Row::Row {
+				Key:Each.Key,
 
-			let _ = write!(Message, "{}: {Each}", At.display());
+				Value:Each.Value,
 
-			Message
-		})?;
+				Kind:Each.Kind,
+
+				Origin:Each.Origin,
+			}
+		})
+		.collect();
 
 	// Rest walks the config in document order; sort so a duplicated key
 	// always resolves to the same row.

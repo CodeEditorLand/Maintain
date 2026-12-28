@@ -17,11 +17,15 @@
 //!   availability and conformance hooks. Non-reactor and reactor plans route
 //!   through the same core; reactor profiles differ only by the reactor rows
 //!   the snapshot enables.
-//! - `Derive::Domain` (`Maintain.FeatureCore`, version `feature-core/1`) emits
-//!   `FeatureCore.json`, per-profile `profiles/<profile>.json` manifests, the
-//!   generated Mountain runtime table (`Generated/FeatureCore/Manifest.rs`),
-//!   the generated Sky defines (`Generated/FeatureCore/Defines.ts`) and the
-//!   canonical certificate.
+//! - `Graph` projects the canonical rows into the typed feature graph (feature
+//!   -> dependencies -> profiles -> capabilities -> gates -> projections) and
+//!   publishes it to `LibraryStore::Derived::FeatureGraph`
+//!   (`DerivedFeatureGraph` in `Target/Knowledge.redb`); no internal JSON
+//!   hand-off is emitted.
+//! - `Derive::Domain` (`Maintain.FeatureCore`, version `feature-core/2`) emits
+//!   the generated Mountain runtime table
+//!   (`Generated/FeatureCore/Manifest.rs`), the generated Sky defines
+//!   (`Generated/FeatureCore/Defines.ts`) and the canonical certificate.
 //! - `Validate` owns the invariants and gaps: unique IDs, resolvable
 //!   requirements, implementations, registry/manifest parity, ReactorBackend
 //!   umbrella membership, upstream-shim default, 96-profile coverage,
@@ -42,6 +46,8 @@
 pub mod Contract;
 
 pub mod Derive;
+
+pub mod Graph;
 
 pub mod Model;
 

@@ -19,6 +19,17 @@ pub enum Enum {
 }
 
 impl Enum {
+	/// Every exposed icon variant, in report order.
+	pub const All:&[Self] = &[
+		Self::Default,
+		Self::RustOnly,
+		Self::NodeFirst,
+		Self::Full,
+		Self::Bundled,
+		Self::Embedded,
+		Self::Reactor,
+	];
+
 	/// Resolve the icon variant from the selected flavour overlays.
 	pub fn Of_Flavors(Flavor:&[String]) -> Self {
 		if Flavor.iter().any(|Each| Each.eq_ignore_ascii_case("Reactor")) {

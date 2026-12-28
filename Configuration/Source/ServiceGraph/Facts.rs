@@ -1,26 +1,23 @@
-//! # ServiceGraph::Facts: read the generated Rest service facts
+//! # ServiceGraph::Facts: read the Rest service facts from the store
 //!
 //! ## Contract
 //!
 //! - `Fn(Root) -> Result<(Vec<Service>, Vec<Consumer>), String>`: read the
-//!   `services` and `consumers` tables through the canonical
+//!   typed `services` and `consumers` store rows through the canonical
 //!   `Build::Contract::Fact::Read` reader with the Store contract/projection
 //!   row types (`Store::Contract::Service::Read` and
-//!   `Store::Projection::Consumer::Read`); the generated fact tree is read
-//!   unless the legacy store path is enabled.
-//! - Refuses a missing fact tree/store so callers never silently analyze an
-//!   empty graph.
+//!   `Store::Projection::Consumer::Read`) from `Target/Knowledge.redb`.
+//! - Refuses a missing store so callers never silently analyze an empty graph.
 //!
 //! ## Limits
 //!
 //! - Reads only the two tables the graph uses; no other fact table is loaded.
-//! - The legacy store path is selected by `Build::Contract::Fact::Read` itself.
 
-/// Read the generated Rest fact tables used by the graph.
+/// Read the Rest fact tables used by the graph from the shared store.
 ///
 /// # Errors
 ///
-/// Returns an error when either fact file is missing or malformed.
+/// Returns an error when the store is missing or either table cannot be read.
 pub fn Fn(
 	Root:&std::path::Path,
 ) -> Result<
@@ -30,22 +27,12 @@ pub fn Fn(
 	),
 	String,
 > {
-	let Directory =
-		Root.join(crate::ServiceGraph::Constants::DefaultFactsDirectory);
-
 	let StorePath = Root.join("Target").join("Knowledge.redb");
 
-	if !Directory.join("services.json").is_file() && !StorePath.is_file() {
+	if !StorePath.is_file() {
 		return Err(format!(
-			"services.json: missing under {}",
-			Directory.display()
-		));
-	}
-
-	if !Directory.join("consumers.json").is_file() && !StorePath.is_file() {
-		return Err(format!(
-			"consumers.json: missing under {}",
-			Directory.display()
+			"{}: missing Rest fact store; run the Rest facts pass",
+			StorePath.display()
 		));
 	}
 

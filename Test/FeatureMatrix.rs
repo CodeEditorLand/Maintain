@@ -15,7 +15,7 @@ use LibraryMaintain::{
 		Contract,
 		Derive::{Domain, Fn as Derive, Input},
 		Facts,
-		Matrix::{Digest_Of, JSON},
+		Matrix::Digest_Of,
 	},
 };
 
@@ -146,19 +146,25 @@ fn matrix_derives_all_profiles_features_capabilities_and_knowledge() {
 
 	assert_eq!(Umbrella.SelectedCount, 48);
 
-	let WebSocket = Matrix
-		.Capabilities
-		.iter()
-		.find(|Each| Each.Name == "WebSocket")
-		.expect("WebSocket capability");
+	let Core = LibraryMaintain::FeatureCore::Derive::Fn(&root())
+		.expect("canonical feature core");
+
+	let WebSocket =
+		LibraryMaintain::FeatureCore::Registry::Find_Capability("WebSocket")
+			.expect("WebSocket capability");
 
 	assert_eq!(WebSocket.Default, "Disabled");
 
-	assert_eq!(WebSocket.CargoFeatures, vec!["MistWebSocket".to_string()]);
+	assert_eq!(
+		LibraryMaintain::FeatureCore::Registry::Tier_Feature_Rows()
+			.iter()
+			.filter(|Each| Each.Key == "TierWebSocket")
+			.map(|Each| Each.Feature)
+			.collect::<Vec<_>>(),
+		vec!["MistWebSocket"]
+	);
 
-	assert!(Matrix.Profiles.iter().all(|Each| Each.Tiers.len() == 33));
-
-	assert!(Matrix.Profiles.iter().all(|Each| Each.Shim == "None"));
+	assert!(Core.Profiles.iter().all(|Each| Each.Capabilities.len() == 33));
 
 	let Gap_IDs:Vec<&str> =
 		Matrix.Gaps.iter().map(|Each| Each.ID.as_str()).collect();
@@ -180,26 +186,31 @@ fn matrix_is_deterministic_and_artifacts_are_stable() {
 
 	assert_eq!(Digest_Of(&First).expect("digest"), First.Digest);
 
-	let Text = JSON(&First).expect("matrix json");
-
-	assert!(Text.ends_with('\n'));
-
-	assert!(Text.contains("\"Version\": \"feature-matrix/1\""));
-
 	let Certificate = LibraryMaintain::FeatureMatrix::Matrix::Certificate_JSON(
 		&root(),
 		&First,
 	)
 	.expect("certificate");
 
-	assert!(Certificate.contains("\"Schema\": \"Land.Certificate/1\""));
-
-	assert!(Certificate.contains("\"Ok\": true"));
-
-	assert!(Certificate.contains(&First.Digest));
-
 	let Parsed = Hosted::Certificate::Parse(&Certificate)
 		.expect("canonical certificate");
+
+	assert_eq!(Parsed.Schema, Hosted::Certificate::Schema);
+
+	assert_eq!(
+		Parsed.Metadata.get("Ok").and_then(serde_json::Value::as_bool),
+		Some(true)
+	);
+
+	assert_eq!(
+		Parsed.Metadata.get("Digest").and_then(serde_json::Value::as_str),
+		Some(First.Digest.as_str())
+	);
+
+	assert!(
+		Parsed.Invariants.iter().all(|Each| Each.Ok),
+		"every recorded invariant holds"
+	);
 
 	assert_eq!(Parsed.Domain, "Maintain::FeatureMatrix");
 
@@ -213,7 +224,7 @@ fn matrix_is_deterministic_and_artifacts_are_stable() {
 
 	assert!(!Parsed.Inputs.is_empty());
 
-	assert_eq!(Parsed.Outputs.len(), 1);
+	assert!(Parsed.Outputs.is_empty());
 
 	assert_eq!(Parsed.Invariants.len(), First.Invariants.len());
 
@@ -245,7 +256,7 @@ fn domain_adapter_fingerprints_round_trips_and_renders_artifacts() {
 	let Artifacts =
 		<Domain as Hosted::Derivation::Domain>::Artifacts(&Input, &Matrix);
 
-	assert_eq!(Artifacts.len(), 2);
+	assert_eq!(Artifacts.len(), 1);
 
 	let Names:Vec<String> = Artifacts
 		.iter()
@@ -257,8 +268,6 @@ fn domain_adapter_fingerprints_round_trips_and_renders_artifacts() {
 				.to_string()
 		})
 		.collect();
-
-	assert!(Names.contains(&"FeatureMatrix.json".to_string()));
 
 	assert!(Names.contains(&"Certificate.json".to_string()));
 

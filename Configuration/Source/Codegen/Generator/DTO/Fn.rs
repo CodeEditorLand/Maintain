@@ -6,7 +6,9 @@
 //!   `Derivation::DTO::Domain` through `Hosted::Derivation::Machine`. A dry run
 //!   calls `Machine::Check` (read-only) and reports whether any rendered
 //!   artifact differs from disk; a real run calls `Machine::Emit`
-//!   (write-if-changed, atomic) and reports whether any artifact changed.
+//!   (write-if-changed, atomic), publishes the typed `CrossLanguage` rows to
+//!   `Target/Knowledge.redb` through `Contract::Derived::Publish`, and reports
+//!   whether any artifact changed.
 //! - `MUST` read the DTO facts from `Derive::DTO`, never from a second DTO list
 //!   (mechanism: one `Domain`, one `Project`).
 //! - `MUST NOT` write in a dry run (mechanism: `Machine::Check` never writes).
@@ -42,6 +44,9 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> Type<bool> {
 	let Emission = Machine
 		.Emit::<crate::Derivation::DTO::Domain>(&Input)
 		.map_err(Refusal)?;
+
+	crate::Contract::Derived::Publish(LandRoot)
+		.map_err(|Why| Enum::Manifest(format!("dto derived store: {Why}")))?;
 
 	Ok(Emission.Emitted.iter().any(|Each| Each.Changed))
 }

@@ -1,27 +1,32 @@
-//! # Derive::Relay: Cocoon Relay's hand-authored method table read as data
+//! # Derive::Relay: Cocoon's generated MainThread protocol table read as data
 //!
 //! ## Contract
 //!
 //! - `Table::Fn(Text, Path) -> Result<Table::Struct, Vec<String>>`: parses
-//!   `Protocol/Relay/Value/MethodTable.ts` and reads the `MethodTable` object
-//!   literal (`<Shape>/$<method>` -> Mountain wire name), the `SCMSurfaces` set
-//!   and the `AmbiguousNames` set as owned records in source order.
+//!   `Protocol/Generated/MainThreadProtocol.ts` and reads the
+//!   `MainThreadMethodTable` object literal (`<Shape>/$<method>` -> Mountain
+//!   wire name), the explicit `MainThreadLegacyWireRows` object literal, the
+//!   `MainThreadSCMSurfaces` array and the `MainThreadAmbiguousNames` array as
+//!   owned records in source order.
 //! - `MUST` read every key and value from the object literal itself, never by
 //!   scanning the text (mechanism: `Editor::Parse::Fn::Fn` over
 //!   `Program.body`).
 //! - `MUST` split a key at its first `/` into `Shape` and `Method`; a key
 //!   without `/` is refused with `Err` (mechanism: `split_once`).
-//! - Refuses a `MethodTable` property whose key or value is not a string
-//!   literal, a missing `MethodTable` declaration, and a `SCMSurfaces` or
-//!   `AmbiguousNames` declaration that is not `new Set(["..."])` (mechanism:
-//!   `Result` and `match`).
+//! - Refuses a table property whose key or value is not a string literal, a
+//!   missing `MainThreadMethodTable` declaration, and a `MainThreadSCMSurfaces`
+//!   or `MainThreadAmbiguousNames` declaration that is not an array literal
+//!   (mechanism: `Result` and `match`).
 //! - `Fallback(Table, Surface, Method) -> String`: mirrors `RelayMethod`: table
 //!   hit, then `$scm:` + stripped method for `SCMSurfaces`, then
 //!   `<Shape>.<stripped>` for `AmbiguousNames`, else the stripped method.
 //! - `MainContext::Fn(Text, Path) -> Result<MainContext::Struct, Vec<String>>`:
-//!   reads `Generated/MainContext.ts` `MAIN_CONTEXT_ROWS` shape names and
-//!   `MAIN_CONTEXT_METHODS` rows into `Shape -> {Method}` and the method-row
-//!   count, so an empty shape still counts as a declared shape.
+//!   projects the generated `MainThreadProtocol.ts` table read by
+//!   `Record::Table` into `Shape -> {Method}` and the declared method-row count,
+//!   excluding the explicit `MainThreadLegacyWireRows` fallback rows. This is
+//!   the sole method/ownership/wire inventory; Water's generated
+//!   `MainContext.ts` now carries only shape metadata, observed keys and the
+//!   digest.
 //! - `Channel::Fn`, `Claims::Fn`, `Routes::Fn`: read Common's `DefineChannels!`
 //!   wires, Mountain's generated `EffectClaims::Rows` and Mountain's explicit
 //!   `Routes` static literal keys.
@@ -32,9 +37,10 @@
 //!   evidence (`Channel:<wire>`, `Claim:<Domain>:<Pattern>:<Kind>`,
 //!   `Route:<wire>`).
 //! - `Validate(Table, Context, Vocabulary) -> Report::Struct`: resolves every
-//!   table key against `MainContext` and every table value against the wire
-//!   vocabulary; a key absent from `MainContext` is reported in `Unresolved`
-//!   and a value absent from the vocabulary in `Dangling`, never guessed.
+//!   table key against the generated `MainThreadMethodRows` inventory and every
+//!   table value against the wire vocabulary; a key absent from the inventory
+//!   is reported in `Unresolved` and a value absent from the vocabulary in
+//!   `Dangling`, never guessed.
 //! - `MUST` preserve the table's declaration order in `Table::Struct::Entry`
 //!   and in `Report::Struct::Resolved`/`Unresolved` (mechanism: `Vec` push
 //!   order).
@@ -45,9 +51,10 @@
 //!
 //! - Does not execute `RelayMethod` or `RelayParameters`; `Fallback` mirrors
 //!   only the method-name fallback and does not read `RelayParameters`.
-//! - `MainContext` reads the shape names from `MAIN_CONTEXT_ROWS` and the
-//!   method rows from `MAIN_CONTEXT_METHODS`; the other shape metadata is not
-//!   carried.
+//! - `MainContext` projects only the non-legacy `MainThreadMethodTable` rows of
+//!   `MainThreadProtocol.ts`; shapes with zero methods (the three Water
+//!   metadata-only shapes) are not present in that inventory and are not
+//!   carried by this index.
 //! - `Channel` reads only top-level string literals of the first
 //!   `DefineChannels!` invocation; macro-generated wires are invisible.
 //! - `Claims` reads only the `Rows` const of `EffectClaims.rs`; `Claims`,
@@ -56,14 +63,17 @@
 //!   `Store::Foundation::Vocabulary::IPC::<Name>` path key is not resolved to
 //!   its wire.
 //! - Does not validate a key against Rest's protocol facts beyond the generated
-//!   `MainContext` table; an absent key is reported, never inferred. The five
-//!   legacy keys `MainThreadOutputServiceShape/$show`,
+//!   `MainThreadMethodRows` inventory; an absent key is reported, never
+//!   inferred. The five generated legacy keys
+//!   `MainThreadOutputServiceShape/$show`,
 //!   `MainThreadQuickOpenShape/$showInputBox`,
 //!   `MainThreadTerminalServiceShape/$resize`,
 //!   `MainThreadTextEditorsShape/$showTextDocument` and
-//!   `MainThreadWorkspaceShape/$saveAs` are absent from Rest's
-//!   `proxies.json`/`schemas.json`, so they are reported unresolved while their
-//!   wire values still resolve against Mountain's vocabulary.
+//!   `MainThreadWorkspaceShape/$saveAs` (`MainThreadLegacyWireRows`) are
+//!   explicit legacy policy rows absent from Rest's
+//!   `proxies.json`/`schemas.json`, so they are reported unresolved against the
+//!   inventory while their wire values still resolve against Mountain's
+//!   vocabulary.
 //!
 //! Cohesive mechanism: `Table`, `MainContext`, `Channel`, `Claims`, `Routes`,
 //! `Vocabulary` and `Validate` are one derivation and its gate; `Fallback` is

@@ -1,22 +1,20 @@
-//! # FeatureMatrix: feature/build-flag x VS Code knowledge derivation domain
+//! # FeatureMatrix: thin feature-gate x VS Code knowledge view over FeatureCore
 //!
 //! ## Contract
 //!
-//! - One typed derivation that joins the existing profile, capability, Cargo
-//!   feature and VS Code fact sources into the matrix the build flags select:
-//!   - profiles and their canonical Cargo features come from
-//!     `Template::Profiles::Resolve::All` (the same derivation
-//!     `Gate::Profile_Matrix_Check` and the profile generator read);
-//!   - capability rows and defaults come from
-//!     `Codegen::Output::Tier::Table::Capabilities`; the tier/flag -> Cargo
-//!     feature rows come from `Codegen::Output::Tier::CargoFeatures`;
-//!   - the Rest fact tables under `Element/Rest/Generated/Fact` supply the VS
-//!     Code knowledge counts (services, channels, commands, extension points,
-//!     packages, conditions, menus, keybindings, ...).
+//! - One typed view over the canonical `FeatureCore` graph: features,
+//!   dependencies, capabilities and profiles come from
+//!   `FeatureCore::Derive::Fn` (never re-resolved here); only Mountain's Cargo
+//!   `cfg(feature)` gate counts (`Cargo::Read`) and the VS Code knowledge
+//!   counts from the Rest fact tables under `Element/Rest/Generated/Fact` are
+//!   joined in. The view carries no second feature/capability/profile row
+//!   table.
 //! - `Derive::Domain` adapts the pure `Derive::Fn` to the shared
 //!   `Hosted::Derivation::Domain` trait so every Element calls the same
-//!   derivation machine; `Derive::Artifacts` renders the JSON matrix and its
-//!   certificate under `.config/land/generated/feature-matrix/`.
+//!   derivation machine; `Derive::Artifacts` renders only the canonical
+//!   certificate under `.config/land/generated/feature-matrix/` (no JSON
+//!   matrix; canonical rows are `Maintain.FeatureCore` and
+//!   `LibraryStore::Derived::FeatureGraph`).
 //! - `Validate::Fn` owns the structural invariants (declared features,
 //!   feature-gated code, Reactor umbrella, allowed capability values, fact
 //!   tables) and reports the non-fatal gaps (opt-in features selected by no
@@ -29,10 +27,8 @@
 //! - Does not replace `Gate::Profile_Matrix_Check` (buildability) or
 //!   `KnowledgeDCE` (tier/define/dispatch decisions); it consumes their sources
 //!   and adds the feature x capability x knowledge cross-join.
-//! - Per-profile knowledge slices use the reachable sides rule mirrored from
-//!   `KnowledgeDCE::Decide::ReachableSidesOf` (browser when the workbench is
-//!   not `None`; node for a node extension host, a node shell or a
-//!   server/remote workbench).
+//! - Knowledge counts are aggregate only; row-level identity and per-profile
+//!   slices stay in `KnowledgeDCE`/`ServiceGraph` and the FeatureCore graph.
 
 pub mod Cargo;
 

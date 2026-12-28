@@ -443,6 +443,23 @@ pub enum Enum {
 		#[arg(long = "Target", alias = "target")]
 		Target:Vec<String>,
 
+		/// Run one declarative scenario by built-in ID or TOML file path.
+		#[arg(long = "Scenario", alias = "scenario")]
+		Scenario:Option<String>,
+
+		/// Emit the typed scenario JSON Schema artifact and run nothing.
+		#[arg(long = "Scenario-Schema", alias = "scenario-schema")]
+		Scenario_Schema:bool,
+
+		/// Write the scenario report (and a produced plan report) to this
+		/// path.
+		#[arg(long = "Output", alias = "output")]
+		Output:Option<std::path::PathBuf>,
+
+		/// One scenario context override as `Key=Value`; repeatable.
+		#[arg(long = "Scenario-Argument", alias = "scenario-argument")]
+		Scenario_Argument:Vec<String>,
+
 		/// Print the command and run nothing.
 		#[arg(long = "DryRun", aliases = ["dryrun", "dry-run"])]
 		DryRun:bool,
@@ -1072,6 +1089,15 @@ pub enum Enum {
 	CommandWire {
 		/// Fail when the committed command-wire artifacts differ; write
 		/// nothing.
+		#[arg(long = "Check", alias = "check")]
+		Check:bool,
+	},
+
+	/// Derive or check the generated artifact ownership map.
+	#[command(name = "Ownership")]
+	Ownership {
+		/// Fail when the committed ownership map or its projections differ;
+		/// write nothing.
 		#[arg(long = "Check", alias = "check")]
 		Check:bool,
 	},

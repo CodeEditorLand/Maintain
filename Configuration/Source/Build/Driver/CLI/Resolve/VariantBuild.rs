@@ -43,11 +43,22 @@ pub(crate) fn Fn(Argument:&Struct, Config:&Configuration::Struct) -> Type<()> {
 
 	Effective.Profile = Some(ProfileName.clone());
 
-	for (Key, Value) in &Shell.Environment {
-		Effective.EnvironmentOverride.push((Key.clone(), Value.clone()));
-	}
+	// The resolved variant shell environment is supplied beside the canonical
+	// plan (it may extend the composed Cargo/Air features); the plan remains
+	// the one resolver and the explicit `--Env` pairs stay validated overrides.
+	let Supplied:Vec<(String, String)> = Shell
+		.Environment
+		.iter()
+		.map(|(Key, Value)| (Key.clone(), Value.clone()))
+		.collect();
 
-	Build(&Effective, &ProfileName, Config, false)
+	crate::Build::Driver::CLI::Resolve::Build::With_Supplied_Environment(
+		&Effective,
+		&ProfileName,
+		Config,
+		false,
+		&Supplied,
+	)
 }
 
 use std::{collections::HashMap, path::PathBuf};

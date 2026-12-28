@@ -1,15 +1,15 @@
-//! # Derive::Relay::Record::Table::ReadSet: Read one `new Set(["..."])` declaration.
+//! # Derive::Relay::Record::Table::ReadSet: Read one generated string-array declaration.
 //!
 //! ## Contract
 //!
-//! - `Fn`: Read one `new Set(["..."])` declaration.
+//! - `Fn`: Read one generated string-array declaration.
 //!
 //! ## Limits
 //!
 //! - One leaf of `Derive::Relay::Record::Table`; the parent module owns the
 //!   shared contract.
 
-/// Read one `new Set(["..."])` declaration.
+/// Read one generated string-array declaration.
 pub(crate) fn Fn(
 	Declarator:&ast::VariableDeclarator<'_>,
 
@@ -17,29 +17,12 @@ pub(crate) fn Fn(
 
 	Name:&str,
 ) -> Result<BBTreeSet<String>, Vec<String>> {
-	let Some(ast::Expression::NewExpression(New)) = &Declarator.init else {
-		return Err(vec![format!(
-			"{Path}: `{Name}` is not a `new Set(...)` declaration"
-		)]);
+	let Some(Init) = &Declarator.init else {
+		return Err(vec![format!("{Path}: `{Name}` is not an array literal")]);
 	};
 
-	let ast::Expression::Identifier(Callee) = &New.callee else {
-		return Err(vec![format!(
-			"{Path}: `{Name}` is not constructed by `Set`"
-		)]);
-	};
-
-	if Callee.name.as_str() != "Set" {
-		return Err(vec![format!(
-			"{Path}: `{Name}` is not constructed by `Set`"
-		)]);
-	}
-
-	let Some(ast::Argument::ArrayExpression(Array)) = New.arguments.first()
-	else {
-		return Err(vec![format!(
-			"{Path}: `{Name}` has no array literal argument"
-		)]);
+	let ast::Expression::ArrayExpression(Array) = Unwrap(Init) else {
+		return Err(vec![format!("{Path}: `{Name}` is not an array literal")]);
 	};
 
 	let mut Out:BBTreeSet<String> = BBTreeSet::new();
@@ -60,4 +43,4 @@ pub(crate) fn Fn(
 use bbtree::unsync::BBTreeSet;
 use Syntactic::TypeScript::Oxc::Ast::ast;
 
-use crate::Derive::Relay::Record::Table::Struct;
+use crate::Derive::Relay::Record::Unwrap::Fn as Unwrap;

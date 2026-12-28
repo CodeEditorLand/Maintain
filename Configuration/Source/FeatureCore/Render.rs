@@ -1,9 +1,7 @@
-//! # FeatureCore::Render: deterministic JSON, Rust and TypeScript projections
+//! # FeatureCore::Render: deterministic Rust and TypeScript projections
 //!
 //! ## Contract
 //!
-//! - `Core_JSON` / `Snapshot_JSON`: deterministic pretty JSON, newline
-//!   terminated, of the core and one per-profile snapshot.
 //! - `Render_Rust`: the generated runtime table
 //!   (`Element/Mountain/Configuration/Generated/FeatureCore/Manifest.rs`):
 //!   `SCHEMA`, `SnapshotFeature`, `FeatureDef`, `CapabilityDef`,
@@ -25,7 +23,7 @@ use std::{collections::BTreeMap, path::Path};
 
 use super::{
 	Contract,
-	Model::{Core, FeatureDef, FeatureRow, FeatureSnapshot, Policy},
+	Model::{Core, FeatureDef, FeatureRow, Policy},
 	Resolve,
 };
 
@@ -43,30 +41,6 @@ pub fn Digest_Of(Core:&Core) -> Result<String, String> {
 		.map_err(|Cause| format!("feature core digest: {Cause}"))?;
 
 	Ok(Hosted::Digest::Bytes::Fn(Text.as_bytes()))
-}
-
-/// Pretty JSON of the core, newline-terminated.
-///
-/// # Errors
-///
-/// Returns a message when the core cannot be serialised.
-pub fn Core_JSON(Core:&Core) -> Result<String, String> {
-	let Text = serde_json::to_string_pretty(Core)
-		.map_err(|Cause| format!("feature core json: {Cause}"))?;
-
-	Ok(format!("{Text}\n"))
-}
-
-/// Pretty JSON of one profile snapshot, newline-terminated.
-///
-/// # Errors
-///
-/// Returns a message when the snapshot cannot be serialised.
-pub fn Snapshot_JSON(Snapshot:&FeatureSnapshot) -> Result<String, String> {
-	let Text = serde_json::to_string_pretty(Snapshot)
-		.map_err(|Cause| format!("feature snapshot json: {Cause}"))?;
-
-	Ok(format!("{Text}\n"))
 }
 
 /// A Rust string literal for deterministic generated text.
@@ -384,11 +358,14 @@ pub fn Stamp(
 ) {
 	use Hosted::Certificate::{DigestRow, Invariant};
 
-	Certificate.Generator = String::from("Maintain FeatureCore");
+	let Generator = Hosted::Provenance::Emit::Generator::New(
+		"Maintain FeatureCore",
+		Contract::Version,
+		Contract::DomainID,
+		"cargo run -q -p Maintain -- FeatureCore",
+	);
 
-	Certificate.Regen = String::from("cargo run -q -p Maintain -- FeatureCore");
-
-	Certificate.Policy = String::from("CheckedIn");
+	Hosted::Provenance::Emit::Attach(&Generator, Certificate);
 
 	let Missing = |Path:&str| {
 		DigestRow {
@@ -428,16 +405,6 @@ pub fn Stamp(
 	Certificate.Inputs = Inputs;
 
 	let mut Outputs:Vec<DigestRow> = Vec::new();
-
-	if let Ok(Text) = Core_JSON(Core) {
-		Outputs.push(
-			DigestRow::From_Text(
-				&format!("{}/FeatureCore.json", Contract::ArtifactDirectory),
-				&Text,
-			)
-			.With_Policy("CheckedIn"),
-		);
-	}
 
 	Outputs.push(
 		DigestRow::From_Text(Contract::RuntimeModule, &Render_Rust(Core))
@@ -513,6 +480,8 @@ pub fn Stamp(
 	);
 
 	Certificate.Metadata = Metadata;
+
+	Hosted::Certificate::Canonicalize(Certificate);
 }
 
 /// The canonical `Land.Certificate/1` certificate artifact for one derived
@@ -529,43 +498,19 @@ pub fn Certificate_JSON(Root:&Path, Core:&Core) -> Result<String, String> {
 		.Key_Of::<super::Derive::Domain>(&Input)
 		.map_err(|Why| format!("feature core certificate key: {Why}"))?;
 
-	let mut Certificate = Hosted::Derivation::Certificate {
-		Schema:Hosted::Certificate::Schema.to_string(),
+	let Generator = Hosted::Provenance::Emit::Generator::New(
+		"Maintain FeatureCore",
+		Contract::Version,
+		Contract::DomainID,
+		"cargo run -q -p Maintain -- FeatureCore",
+	);
 
-		Machine:Hosted::Derivation::MachineVersion.to_string(),
-
-		Domain:Contract::DomainID.to_string(),
-
-		Generator:String::new(),
-
-		Version:Contract::Version.to_string(),
-
-		Input:Key.clone(),
-
-		Key,
-
-		Dependencies:Vec::new(),
-
-		Stages:Vec::new(),
-
-		Inputs:Vec::new(),
-
-		Outputs:Vec::new(),
-
-		Findings:Vec::new(),
-
-		Invariants:Vec::new(),
-
-		Regen:String::new(),
-
-		Policy:String::new(),
-
-		Metadata:BTreeMap::new(),
-	};
+	let mut Certificate =
+		Hosted::Provenance::Emit::Draft(&Generator, &Key, &[]);
 
 	Stamp(&Input, Core, &mut Certificate);
 
-	Hosted::Certificate::JSON(&Certificate)
+	Hosted::Provenance::Emit::JSON(&Certificate)
 		.map_err(|Cause| format!("feature core certificate: {Cause}"))
 }
 

@@ -331,12 +331,6 @@ pub fn Fn(
 
 		Outputs:vec![
 			Hosted::Certificate::DigestRow::From_Bytes(
-				".config/land/generated/knowledge-dce/Plan.json",
-				"File",
-				PlanText.as_bytes(),
-			)
-			.With_Policy(super::Contract::Policy),
-			Hosted::Certificate::DigestRow::From_Bytes(
 				super::Contract::RouteDispatchGenerated,
 				"File",
 				RouteDispatchText.as_bytes(),

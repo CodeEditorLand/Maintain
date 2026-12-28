@@ -1,31 +1,25 @@
-//! # Derive::Relay::Source::MainContext: The generated MainContext method index.
+//! # Derive::Relay::Source::MainContext: The generated MainThreadProtocol method index.
 //!
 //! ## Contract
 //!
-//! - `Struct`: The generated MainContext method index.
+//! - `Struct`: The generated MainThreadProtocol method index.
 //!
 //! ## Limits
 //!
 //! - One leaf of `Derive::Relay::Source`; the parent module owns the shared
 //!   contract.
 
-/// The generated MainContext method index.
+/// The generated MainThreadProtocol method index.
 pub struct Struct {
-	/// Each generated shape and its declared `$` methods (empty when the
-	/// shape declares none).
+	/// Each generated shape that declares `$` methods and its declared `$`
+	/// methods.
 	pub Shapes:BBTreeMap<String, BBTreeSet<String>>,
 
-	/// The number of `MAIN_CONTEXT_METHODS` rows read.
+	/// The number of non-legacy `MainThreadMethodTable` rows read.
 	pub Methods:usize,
 }
 
-#[path = "MainContext/Extractor.rs"]
-pub mod Extractor;
-
 #[path = "MainContext/Fn.rs"]
 pub mod Fn;
-
-#[path = "MainContext/ObjectString.rs"]
-pub mod ObjectString;
 
 use bbtree::unsync::{BBTreeMap, BBTreeSet};

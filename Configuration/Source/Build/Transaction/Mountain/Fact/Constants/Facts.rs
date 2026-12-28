@@ -1,7 +1,7 @@
-//! # Build::Transaction::Mountain::Fact::Constants::Facts: The upstream fact Rest writes for the mirrored constants.
+//! # Build::Transaction::Mountain::Fact::Constants::Facts: The knowledge store holding Rest's reflected constant rows.
 
-/// The upstream fact Rest writes for the mirrored constants.
-pub(crate) const Const:&str = "../Rest/Generated/Fact/constants.json";
+/// The knowledge store holding the typed `Store::Upstream::Constant` rows.
+pub(crate) const Const:&str = "../../Target/Knowledge.redb";
 
 use std::path::{Path, PathBuf};
 

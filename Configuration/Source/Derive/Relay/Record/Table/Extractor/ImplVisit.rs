@@ -14,6 +14,8 @@ impl crate::Derive::Editor::Parse::Visit::Trait<Struct> for Extractor<'_> {
 	fn Fn(&self, Program:&ast::Program<'_>) -> Result<Struct, Vec<String>> {
 		let mut Entry:Vec<Entry::Struct> = Vec::new();
 
+		let mut Legacy:BBTreeMap<String, String> = BBTreeMap::new();
+
 		let mut SCMSurfaces:BBTreeSet<String> = BBTreeSet::new();
 
 		let mut Ambiguous:BBTreeSet<String> = BBTreeSet::new();
@@ -45,6 +47,7 @@ impl crate::Derive::Editor::Parse::Visit::Trait<Struct> for Extractor<'_> {
 				Declaration,
 				self.Path,
 				&mut Entry,
+				&mut Legacy,
 				&mut SCMSurfaces,
 				&mut Ambiguous,
 				&mut Found,
@@ -53,16 +56,16 @@ impl crate::Derive::Editor::Parse::Visit::Trait<Struct> for Extractor<'_> {
 
 		if !Found {
 			return Err(vec![format!(
-				"{}: no `MethodTable` declaration",
+				"{}: no `MainThreadMethodTable` declaration",
 				self.Path
 			)]);
 		}
 
-		Ok(Struct { Ambiguous, Entry, SCMSurfaces })
+		Ok(Struct { Ambiguous, Entry, Legacy, SCMSurfaces })
 	}
 }
 
-use bbtree::unsync::BBTreeSet;
+use bbtree::unsync::{BBTreeMap, BBTreeSet};
 use Syntactic::TypeScript::Oxc::Ast::ast;
 
 use crate::Derive::{

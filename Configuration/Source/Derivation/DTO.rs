@@ -1,26 +1,39 @@
-//! # Derivation::DTO: the Common DTO projection as a shared typed domain
+//! # Derivation::DTO: the one DTO/contract codec projection as a shared typed domain
 //!
 //! ## Contract
 //!
 //! - `Input::New(Root)`: the Land root holding the Common DTO family manifest,
 //!   the Mountain DTO classification manifest and the Rust DTO sources they
-//!   name.
+//!   name, plus the typed cross-language contract schema (`Contract/Facts.rs`)
+//!   and its pinned authoritative sources.
 //! - `Output`: the rendered Sky `.d.ts` declarations and Mountain `.rs` alias
-//!   modules (final, provenance-stamped bytes) plus the canonical
-//!   `Land.Certificate/1` text for the derivation.
+//!   modules, the cross-language TypeScript codec module and Rust DTO module
+//!   (final, provenance-stamped bytes) plus the canonical `Land.Certificate/1`
+//!   text for the derivation. The separate `Maintain.Contract.CrossLanguage`
+//!   domain/certificate is retired: the DTO domain is the one owner of DTO and
+//!   contract codecs and its certificate is the one checked-in certificate
+//!   (`DTO/Certificate.json`).
 //! - `Fingerprint` folds the canonical domain identity and every direct input
 //!   file: both DTO manifests, every family's declared `Source` file and every
 //!   file below the sibling `<stem>/` module directory the `syn` walk can
-//!   reach. Absolute roots never enter the key.
+//!   reach, the `Contract/**` typed schema/renderer sources, the
+//!   `Contract::Facts::Inputs` and `Contract::Families::Definition::Inputs`
+//!   pinned upstream/Rust/Mountain sources. Absolute roots never enter the key.
 //! - `Derive` is read-only: it calls the single `Derive::DTO` implementation
 //!   (`Derive::DTO::Derive::Surface::Fn`), renders each family through
 //!   `Codegen::Generator::DTO::RenderTs` / `RenderRust`, and forms each
 //!   artifact through `Codegen::Output::Eliminated::Fn` so the bytes carry the
-//!   same banner, inline pass and TypeScript gate as the legacy write path.
+//!   same banner, inline pass and TypeScript gate as the legacy write path. It
+//!   then calls `Contract::Derive::Fn(Root)` (typed schema validation + drift
+//!   pins; any error problem refuses the derive) and renders the cross-language
+//!   TS/Rust modules through `Contract::Render::{TypeScript, Rust}`; the
+//!   contract invariants are attached to the one DTO certificate.
 //! - `Artifacts` maps every rendered family output plus the certificate under
-//!   `Element/Sky/Source/Generated/DTO/Certificate.json`; `Machine::Emit` owns
-//!   the write-if-changed step and `Machine::Check` the read-only freshness
-//!   comparison.
+//!   `Element/Sky/Source/Generated/DTO/Certificate.json`, and the two
+//!   cross-language artifacts; `Machine::Emit` owns the write-if-changed step
+//!   and `Machine::Check` the read-only freshness comparison. The redb
+//!   `Derived::Kind::CrossLanguage` rows are published by
+//!   `Contract::Derived::Publish(Root)` at the DTO emit boundary.
 //! - `Provenance` attaches the rendered certificate fields to the engine
 //!   certificate, so `Outcome.Certificate` and the checked-in certificate are
 //!   one document.
@@ -32,9 +45,9 @@
 //! - `Fingerprint` over-approximates inputs by hashing the whole family module
 //!   directory rather than only the files the walk visited; an unrelated edit
 //!   below that directory changes the key (a cache miss, never stale bytes).
-//! - Bump `Domain_Version` when a renderer, the serde-name rules or the
-//!   Eliminated form stage can change the emitted bytes; the engine key only
-//!   sees inputs and this version.
+//! - Bump `Domain_Version` when a renderer, the serde-name rules, the
+//!   Eliminated form stage or the folded contract schema/renderer can change
+//!   the emitted bytes; the engine key only sees inputs and this version.
 
 use std::{
 	collections::BTreeSet,
@@ -53,7 +66,7 @@ use Hosted::Derivation::{
 pub const Domain_ID:&str = "Maintain.Codegen.DTO";
 
 /// Semantic version recorded in the certificate; bump when output can change.
-pub const Domain_Version:&str = "dto/1";
+pub const Domain_Version:&str = "dto/3";
 
 /// Producer stamped into the generated banners and the certificate.
 pub const Producer:&str =
@@ -67,6 +80,15 @@ pub const Common_Manifest:&str = "Element/Common/Configuration/DTO.json";
 
 /// Mountain DTO classification manifest, repository-relative.
 pub const Mountain_Manifest:&str = "Element/Mountain/Configuration/DTO.json";
+
+/// Folded cross-language contract schema/renderer directory,
+/// repository-relative.
+pub const Contract_Source_Directory:&str =
+	"Element/Maintain/Configuration/Source/Contract";
+
+/// Folded cross-language contract module declaration, repository-relative.
+pub const Contract_Source_Root:&str =
+	"Element/Maintain/Configuration/Source/Contract.rs";
 
 /// Checked-in derivation certificate, repository-relative.
 pub const Certificate_Path:&str =
@@ -100,8 +122,20 @@ pub struct Output {
 	/// Number of derived DTO items across every family.
 	pub Items:usize,
 
-	/// Sky declarations and Mountain alias modules in deterministic path
-	/// order.
+	/// Number of authored cross-language contract types.
+	#[serde(default)]
+	pub Contract_Types:usize,
+
+	/// Number of cross-language contracts in the folded schema.
+	#[serde(default)]
+	pub Contract_Contracts:usize,
+
+	/// Number of passing cross-language schema/pin checks.
+	#[serde(default)]
+	pub Contract_Checks:usize,
+
+	/// Sky declarations, Mountain alias modules and the cross-language TS/Rust
+	/// modules in deterministic path order.
 	pub Artifacts:Vec<Rendered>,
 
 	/// Canonical `Land.Certificate/1` document for this derivation.
@@ -128,6 +162,18 @@ fn Input_Files(Root:&Path) -> Result<Vec<String>, String> {
 			Family.Source.strip_suffix(".rs").unwrap_or(Family.Source.as_str());
 
 		Collect_Dir(Root, Prefix, &mut Files)?;
+	}
+
+	Files.insert(String::from(Contract_Source_Root));
+
+	Collect_Dir(Root, Contract_Source_Directory, &mut Files)?;
+
+	for &Relative in crate::Contract::Facts::Inputs {
+		Files.insert(Relative.to_string());
+	}
+
+	for &Relative in crate::Contract::Families::Definition::Inputs {
+		Files.insert(Relative.to_string());
 	}
 
 	Ok(Files.into_iter().collect())
@@ -184,6 +230,8 @@ fn Stamp(
 
 	Items:usize,
 
+	Contract:&crate::Contract::Model::Output,
+
 	Artifacts:&[Rendered],
 
 	Certificate:&mut Hosted::Derivation::Certificate,
@@ -227,14 +275,19 @@ fn Stamp(
 		Invariant {
 			ID:String::from("Artifacts"),
 
-			Ok:Artifacts.len() == Families * 2,
+			Ok:Artifacts.len() == Families * 2 + 2,
 
 			Detail:format!(
-				"{} rendered artifacts for {Families} families",
+				"{} rendered artifacts for {Families} families plus the \
+				 cross-language TypeScript/Rust modules",
 				Artifacts.len()
 			),
 		},
 	];
+
+	Certificate
+		.Invariants
+		.extend(crate::Contract::Render::Invariants(Contract));
 
 	Certificate
 		.Metadata
@@ -245,6 +298,32 @@ fn Stamp(
 	Certificate
 		.Metadata
 		.insert("Artifacts".to_string(), serde_json::json!(Artifacts.len()));
+
+	let Contract_Names:std::collections::BTreeSet<&str> =
+		Contract.Types.iter().map(|Each| Each.Contract.as_str()).collect();
+
+	let Contract_Checks:usize =
+		Contract.Checks.iter().filter(|Each| Each.Level == "pass").count();
+
+	Certificate.Metadata.insert(
+		"ContractTypes".to_string(),
+		serde_json::json!(Contract.Types.len()),
+	);
+
+	Certificate.Metadata.insert(
+		"ContractContracts".to_string(),
+		serde_json::json!(Contract_Names.len()),
+	);
+
+	Certificate.Metadata.insert(
+		"ContractChecks".to_string(),
+		serde_json::json!(Contract_Checks),
+	);
+
+	Certificate.Metadata.insert(
+		"ContractErrors".to_string(),
+		serde_json::json!(Contract.Problems.len()),
+	);
 
 	Ok(())
 }
@@ -345,6 +424,36 @@ impl DerivationDomain for Domain {
 
 		Artifacts.sort_by(|Left, Right| Left.Relative.cmp(&Right.Relative));
 
+		let Contract = crate::Contract::Derive::Fn(Root)
+			.map_err(|Why| Error::Fn(Self::ID, format!("contract: {Why}")))?;
+
+		if !Contract.Problems.is_empty() {
+			return Err(Error::Fn(
+				Self::ID,
+				format!("contract: {}", Contract.Problems.join("; ")),
+			));
+		}
+
+		Artifacts.push(Rendered {
+			Relative:String::from(crate::Contract::Render::TypeScript_Path),
+
+			Text:crate::Contract::Render::TypeScript(&Contract),
+		});
+
+		Artifacts.push(Rendered {
+			Relative:String::from(crate::Contract::Render::Rust_Path),
+
+			Text:crate::Contract::Render::Rust(&Contract),
+		});
+
+		Artifacts.sort_by(|Left, Right| Left.Relative.cmp(&Right.Relative));
+
+		let Contract_Names:std::collections::BTreeSet<&str> =
+			Contract.Types.iter().map(|Each| Each.Contract.as_str()).collect();
+
+		let Contract_Checks:usize =
+			Contract.Checks.iter().filter(|Each| Each.Level == "pass").count();
+
 		let Key = Hosted::Derivation::Machine::New()
 			.Key_Of::<Domain>(Input)
 			.map_err(|Each| Error::Fn(Self::ID, Each.to_string()))?;
@@ -387,6 +496,7 @@ impl DerivationDomain for Domain {
 			Root,
 			Project.Families.len(),
 			Items,
+			&Contract,
 			&Artifacts,
 			&mut Certificate,
 		)
@@ -398,6 +508,9 @@ impl DerivationDomain for Domain {
 		Ok(Output {
 			Families:Project.Families.len(),
 			Items,
+			Contract_Types:Contract.Types.len(),
+			Contract_Contracts:Contract_Names.len(),
+			Contract_Checks,
 			Artifacts,
 			Certificate:Certificate_Text,
 		})

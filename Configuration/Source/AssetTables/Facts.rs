@@ -25,11 +25,26 @@ use std::{collections::BTreeMap, path::Path};
 
 use serde::Deserialize;
 
-use super::Model::InputDigest;
+use super::Model::{AssetRow, GalleryRow, InputDigest};
 
-/// Relative path of the canonical Rest contribution fact.
-pub const Contribution_Path:&str =
-	"Element/Rest/Generated/Fact/contributions.json";
+/// Land-root-relative directory holding the Land-local icon art sources.
+pub const Icon_Source_Directory:&str = "Element/Mountain";
+
+/// Upstream codicon library declaration file.
+pub const Codicon_Library_Path:&str = "Dependency/Microsoft/Dependency/Editor/src/vs/base/common/codiconsLibrary.ts";
+
+/// Upstream codicon metadata declaration file.
+pub const Codicon_Metadata_Path:&str = "Dependency/Microsoft/Dependency/Editor/src/vs/base/common/codiconsMetadata.ts";
+
+/// Authored product document carrying the extension gallery configuration.
+pub const Gallery_Product_Path:&str = "Element/Sky/Public/product.json";
+
+/// Gallery keys projected into typed rows.
+pub const Gallery_Keys:&[&str] =
+	&["serviceUrl", "itemUrl", "resourceUrlTemplate"];
+
+/// Relative path of the knowledge store holding the typed contribution rows.
+pub const Contribution_Path:&str = "Target/Knowledge.redb";
 
 /// Relative path of the single authored MIME extension table.
 pub const MIME_Path:&str = "Substrate/Hosted/Source/MIME/FromExtension.rs";
@@ -86,7 +101,95 @@ pub struct InputFacts {
 	/// and certificate metadata, never as a `Missing` digest row.
 	pub Absent_Optional_Inputs:Vec<String>,
 
+	/// Declared asset files (icon art, theme files, codicon declarations,
+	/// gallery product), sorted by path.
+	pub Assets:Vec<AssetRow>,
+
+	/// Extension gallery configuration rows from the product document.
+	pub Gallery:Vec<GalleryRow>,
+
 	pub Inputs:Vec<InputDigest>,
+}
+
+/// Declare one asset file, merging consumer edges for a shared path.
+fn Push_Asset(
+	Assets:&mut Vec<AssetRow>,
+
+	Root:&Path,
+
+	Relative:&str,
+
+	Kind:&str,
+
+	Consumers:&[&str],
+) {
+	if let Some(Existing) = Assets.iter_mut().find(|Each| Each.Path == Relative)
+	{
+		for Consumer in Consumers {
+			if !Existing.Consumers.iter().any(|Each| Each == Consumer) {
+				Existing.Consumers.push((*Consumer).to_string());
+			}
+		}
+
+		return;
+	}
+
+	let Bytes = std::fs::read(Root.join(Relative)).ok();
+
+	let Present = Bytes.is_some();
+
+	let Bytes = Bytes.unwrap_or_default();
+
+	Assets.push(AssetRow {
+		Path:Relative.to_string(),
+
+		Kind:Kind.to_string(),
+
+		Bytes:Bytes.len() as u64,
+
+		SHA256:if Present {
+			Hosted::Digest::Bytes::Fn(&Bytes)
+		} else {
+			String::new()
+		},
+
+		Present,
+
+		Consumers:Consumers.iter().map(|Each| (*Each).to_string()).collect(),
+	});
+}
+
+/// Read the authored product gallery rows.
+fn Read_Gallery(Root:&Path) -> Vec<GalleryRow> {
+	let Ok(Text) = std::fs::read_to_string(Root.join(Gallery_Product_Path))
+	else {
+		return Vec::new();
+	};
+
+	let Ok(Product) = serde_json::from_str::<serde_json::Value>(&Text) else {
+		return Vec::new();
+	};
+
+	let Some(Gallery) = Product.get("extensionsGallery") else {
+		return Vec::new();
+	};
+
+	Gallery_Keys
+		.iter()
+		.filter_map(|Key| {
+			Gallery.get(*Key).and_then(|Each| Each.as_str()).map(|Value| {
+				GalleryRow {
+					Key:(*Key).to_string(),
+
+					Value:Value.to_string(),
+
+					Consumer:String::from(
+						"Rest::Extension::Builtin::Gallery::Configured",
+					),
+				}
+			})
+		})
+		.collect()
 }
 
 fn Digest_Of(Relative:&str, Bytes:&[u8]) -> InputDigest {
@@ -101,37 +204,60 @@ fn Digest_Of(Relative:&str, Bytes:&[u8]) -> InputDigest {
 	}
 }
 
-fn Parse_Fact(Text:&str) -> Result<ContributionFact, String> {
-	let Contributions:ContributionFact =
-		serde_json::from_str(Text).map_err(|Why| {
-			format!("asset-table fact {Contribution_Path}: {Why}")
+fn Read_Fact(Root:&Path) -> Result<ContributionFact, String> {
+	let Fact = Store::Upstream::Contribution::Read(&Root.join(Contribution_Path))
+		.map_err(|Why| {
+			format!(
+				"asset-table fact {Contribution_Path}: {Why}; run `Rest Fact` to publish the contribution rows"
+			)
 		})?;
 
-	if Contributions.Schema != "Land.VSCodeContributions/1" {
+	if Fact.Schema != "Land.VSCodeContributions/1" {
 		return Err(format!(
 			"asset-table fact {Contribution_Path} has schema `{}`, expected `Land.VSCodeContributions/1`; run `Rest Fact`",
-			Contributions.Schema
+			Fact.Schema
 		));
 	}
 
-	Ok(Contributions)
+	Ok(ContributionFact {
+		Schema:Fact.Schema,
+
+		Extensions:Fact
+			.Extensions
+			.into_iter()
+			.map(|Each| {
+				ManifestExtension {
+					ID:Each.ID,
+
+					Directory:Each.Directory,
+
+					Themes:Each
+						.Themes
+						.into_iter()
+						.map(|Theme| {
+							ThemeContribution {
+								ID:Theme.ID,
+
+								Kind:Theme.Kind,
+
+								Label:Theme.Label,
+
+								UITheme:Theme.UITheme,
+
+								Path:Theme.Path,
+							}
+						})
+						.collect(),
+				}
+			})
+			.collect(),
+	})
 }
 
 /// Sorted relative `package.nls.json` paths for every theme-contributing
 /// extension.
 pub fn NLS_Paths(Root:&Path) -> Result<Vec<String>, String> {
-	let Contribution_File = Root.join(Contribution_Path);
-
-	let Contribution_Text = std::fs::read_to_string(&Contribution_File)
-		.map_err(|Why| {
-			format!(
-				"asset-table input {} is missing or unreadable: {Why}; run `Rest Fact` to regenerate the contribution fact",
-
-				Contribution_File.display()
-			)
-		})?;
-
-	let Contributions = Parse_Fact(&Contribution_Text)?;
+	let Contributions = Read_Fact(Root)?;
 
 	let mut Paths:Vec<String> = Vec::new();
 
@@ -166,22 +292,22 @@ pub fn Fn(Root:&Path) -> Result<InputFacts, String> {
 		)
 	})?;
 
-	let Contribution_File = Root.join(Contribution_Path);
+	let Contributions = Read_Fact(Root)?;
 
-	let Contribution_Text = std::fs::read_to_string(&Contribution_File)
-		.map_err(|Why| {
-			format!(
-				"asset-table input {} is missing or unreadable: {Why}; run `Rest Fact` to regenerate the contribution fact",
+	let Contribution_Value =
+		Store::Upstream::Contribution::Value(&Root.join(Contribution_Path))
+			.map_err(|Why| {
+				format!("asset-table fact {Contribution_Path}: {Why}")
+			})?;
 
-				Contribution_File.display()
-			)
+	let Contribution_Bytes =
+		serde_json::to_vec(&Contribution_Value).map_err(|Why| {
+			format!("asset-table fact {Contribution_Path}: {Why}")
 		})?;
-
-	let Contributions = Parse_Fact(&Contribution_Text)?;
 
 	let mut Inputs = vec![
 		Digest_Of(MIME_Path, &MIME_Bytes),
-		Digest_Of(Contribution_Path, Contribution_Text.as_bytes()),
+		Digest_Of(Contribution_Path, &Contribution_Bytes),
 	];
 
 	let mut NLS:BTreeMap<String, Option<String>> = BTreeMap::new();
@@ -233,5 +359,77 @@ pub fn Fn(Root:&Path) -> Result<InputFacts, String> {
 
 	Absent_Optional_Inputs.sort();
 
-	Ok(InputFacts { Contributions, NLS, Absent_Optional_Inputs, Inputs })
+	let mut Assets:Vec<AssetRow> = Vec::new();
+
+	// Icon art sources: one declared asset per distinct variant source file.
+	for Variant in crate::Icon::Variant::Enum::All {
+		Push_Asset(
+			&mut Assets,
+			Root,
+			&format!("{Icon_Source_Directory}/{}", Variant.Source_File()),
+			"icon-source",
+			&["Icon::Variant::Source_File", "Icon::Workbench::Render"],
+		);
+	}
+
+	// Theme files: one declared asset per contributed theme or icon theme.
+	for Extension in &Contributions.Extensions {
+		for Theme in &Extension.Themes {
+			let Relative = format!(
+				"{Editor_Extensions_Path}/{}/{}",
+				Extension.Directory,
+				Theme.Path.trim_start_matches("./")
+			);
+
+			Push_Asset(
+				&mut Assets,
+				Root,
+				&Relative,
+				"theme-file",
+				&["Sky::Bridge::InstallIconThemes"],
+			);
+		}
+	}
+
+	// Codicon declaration facts and the authored gallery product document.
+	Push_Asset(
+		&mut Assets,
+		Root,
+		Codicon_Library_Path,
+		"codicon-definition",
+		&["Sky::Bridge::InstallUIRequests"],
+	);
+
+	Push_Asset(
+		&mut Assets,
+		Root,
+		Codicon_Metadata_Path,
+		"codicon-definition",
+		&["Mountain::DebugREPL::Snapshot::Icons"],
+	);
+
+	Push_Asset(
+		&mut Assets,
+		Root,
+		Gallery_Product_Path,
+		"gallery-product",
+		&[
+			"Rest::Extension::Builtin::Gallery::Configured",
+			"Rest::Build::Emit_Gallery_Program",
+			"Sky::Generated::ProductIdentity",
+		],
+	);
+
+	Assets.sort_by(|Left, Right| Left.Path.cmp(&Right.Path));
+
+	let Gallery = Read_Gallery(Root);
+
+	Ok(InputFacts {
+		Contributions,
+		NLS,
+		Absent_Optional_Inputs,
+		Assets,
+		Gallery,
+		Inputs,
+	})
 }

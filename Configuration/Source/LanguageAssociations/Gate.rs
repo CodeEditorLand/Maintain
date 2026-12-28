@@ -4,10 +4,11 @@
 //!
 //! - `Check(<LandRoot>) -> Result<(), String>`: derives the tables fresh
 //!   through a plain read-only machine, verifies the computed
-//!   schema/digest/count/ table/sort invariants, rejects error-severity
-//!   findings, then byte-compares every generated artifact with its committed
-//!   file. Refuses stale or missing artifacts with a message naming the path
-//!   and the regeneration command.
+//!   schema/digest/count/ table/sort invariants, then hands one
+//!   `Hosted::Derivation::Drift::Declaration` to the shared drift engine: the
+//!   generated artifacts, owned output scope, derivation error findings and the
+//!   certificate check through `Hosted::Provenance::Emit` are verified in one
+//!   place.
 //! - `Validate(<LandRoot>) -> Result<Output, String>`: derives and checks the
 //!   invariants without comparing committed files.
 //!
@@ -49,37 +50,27 @@ pub fn Check(Root:&Path) -> Result<(), String> {
 
 	Invariants(&Outcome.Value)?;
 
-	for Each in &Outcome.Findings {
-		if Each.Severity == Hosted::Derivation::Severity::Error {
-			return Err(format!(
-				"language-association finding {}: {}",
-				Each.Code, Each.Message
-			));
-		}
-	}
-
 	let Input = Input::New(Root);
 
-	for Artifact in Render::Artifacts(&Input, &Outcome.Value) {
-		let Existing = std::fs::read(&Artifact.Path).map_err(|Why| {
-			format!(
-				"language-association artifact {} is missing ({Why}); run `Maintain LanguageAssociations` or `Hosted::Derivation::Machine::Emit::<LanguageAssociations::Derive::Domain>`",
+	let Generator = Hosted::Provenance::Emit::Generator::New(
+		Render::Language_Associations_Generator,
+		Render::Language_Associations_Version,
+		Render::Language_Associations_Domain_ID,
+		Render::Language_Associations_Regen,
+	);
 
-				Artifact.Path.display()
-			)
-		})?;
-
-		if Existing.as_slice() != Artifact.Text.as_bytes() {
-			return Err(format!(
-				"language-association artifact {} is stale ({} committed bytes, {} fresh bytes); run `Maintain LanguageAssociations` or `Hosted::Derivation::Machine::Emit::<LanguageAssociations::Derive::Domain>`",
-				Artifact.Path.display(),
-				Existing.len(),
-				Artifact.Text.len()
-			));
-		}
-	}
-
-	Ok(())
+	Hosted::Derivation::Drift::Verify(
+		&Hosted::Derivation::Drift::Declaration::New(Root, &Generator)
+			.With_Label("language-association artifact")
+			.With_Outputs(Render::Artifacts(&Input, &Outcome.Value))
+			.With_Scopes(&[
+				"Element/Mountain/Configuration/Generated/Fact/LanguageAssociations*",
+			])
+			.With_Findings(&Outcome.Findings)
+			.With_Certificate(Render::Language_Associations_Certificate_Path)
+			.With_Fresh_Certificate(Outcome.Certificate.clone()),
+	)
+	.Into_Result()
 }
 
 /// Derive and check the invariants without comparing committed files.

@@ -1,11 +1,11 @@
-//! # Build::Transaction::Mountain::Fact::Agent::Fn: Render the generated module from the fact file.
+//! # Build::Transaction::Mountain::Fact::Agent::Fn: Render the generated module from the typed store rows.
 //!
 //! ## Contract
 //!
 //! - `Fn(At:&Path) -> Result<String, String>`: render
-//!   `Configuration/Generated/Rest/AgentDirectories.rs` from the
-//!   `promptLocations` fact as `quote!` tokens printed through
-//!   `Hosted::Code::Pretty`.
+//!   `Configuration/Generated/Rest/AgentDirectories.rs` from the typed
+//!   `Store::Upstream::PromptLocation` rows of `At` (`Target/Knowledge.redb`)
+//!   as `quote!` tokens printed through `Hosted::Code::Pretty`.
 //! - `MUST` keep the fact rows followed by
 //!   `Common::Agent::Directory::Table::Extras`, deriving `Create`, `Toggle` and
 //!   `Benign` through the shared `Common::Agent::Directory` policy.
@@ -17,13 +17,13 @@
 //! - Does not write the file; `EmitAgentDirectories` owns the path and write.
 //! - The leading file comments are passed as the header string, not as tokens.
 
-/// Render the generated module from the fact file.
+/// Render the generated module from the typed store rows.
 ///
 /// # Errors
 ///
-/// Returns a message naming the file when it cannot be read or parsed.
+/// Returns a message naming the store when the rows cannot be read.
 pub(crate) fn Fn(At:&Path) -> Result<String, String> {
-	let Text = std::fs::read_to_string(At).map_err(|Each| {
+	let Typed = Store::Upstream::PromptLocation::Read(At).map_err(|Each| {
 		let mut Message = String::new();
 
 		let _ = write!(Message, "{}: {Each}", At.display());
@@ -31,14 +31,24 @@ pub(crate) fn Fn(At:&Path) -> Result<String, String> {
 		Message
 	})?;
 
-	let Parsed:Vec<Common::Agent::Directory::Type::Row::Struct> =
-		serde_json::from_str(&Text).map_err(|Each| {
-			let mut Message = String::new();
+	let Parsed:Vec<Common::Agent::Directory::Type::Row::Struct> = Typed
+		.into_iter()
+		.map(|Each| {
+			Common::Agent::Directory::Type::Row::Struct {
+				Family:Each.Family,
 
-			let _ = write!(Message, "{}: {Each}", At.display());
+				Name:Each.Name,
 
-			Message
-		})?;
+				Path:Each.Path,
+
+				Source:Each.Source,
+
+				Storage:Each.Storage,
+
+				Origin:Each.Origin,
+			}
+		})
+		.collect();
 
 	let mut Rows:Vec<TokenStream> = Vec::new();
 

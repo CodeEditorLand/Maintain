@@ -4,7 +4,7 @@
 	"Catalog": {
 		"Schema": "Land.DerivationCatalog/1",
 		"Ledger": "Element/Maintain/Model/Generation.json",
-		"DomainCount": 22
+		"DomainCount": 23
 	},
 	"Facts": {
 		"Directory": "Element/Rest/Generated/Fact",
@@ -13,7 +13,7 @@
 		"MaxValueBytes": 8388608
 	},
 	"ProfileMatrix": {
-		"Plan": ".config/land/generated/knowledge-dce/Plan.json",
+		"Plan": "Target/Knowledge.redb#DerivedKnowledgeDCEPlan",
 		"Descriptors": ".config/land/generated/Profile_Descriptors.rs",
 		"Pairings": ".config/land/generated/pairings.toml",
 		"MountainManifest": "Element/Mountain/Cargo.toml"

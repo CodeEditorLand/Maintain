@@ -1,27 +1,49 @@
-//! # Derive::Relay::Source::MainContext::Fn: Read the `MAIN_CONTEXT_ROWS` shape names and the `MAIN_CONTEXT_METHODS`
+//! # Derive::Relay::Source::MainContext::Fn: Project the generated `MainThreadProtocol.ts` table into the method index
 //!
 //! ## Contract
 //!
-//! - `Fn`: Read the `MAIN_CONTEXT_ROWS` shape names and the
-//!   `MAIN_CONTEXT_METHODS`
+//! - `Fn(Text, Path) -> Result<Struct, Vec<String>>`: reads the generated
+//!   `MainThreadProtocol.ts` through `Derive::Relay::Record::Table` and
+//!   projects every non-legacy `MainThreadMethodTable` row into `Shape ->
+//!   {Method}` and the method-row count. The explicit
+//!   `MainThreadLegacyWireRows` rows are fallback policy, not declared protocol
+//!   methods, and are excluded.
 //!
 //! ## Limits
 //!
 //! - One leaf of `Derive::Relay::Source::MainContext`; the parent module owns
 //!   the shared contract.
 
-/// Read the `MAIN_CONTEXT_ROWS` shape names and the `MAIN_CONTEXT_METHODS`
-/// rows of `Generated/MainContext.ts`.
+/// Project the generated `MainThreadProtocol.ts` table into `Shape -> {Method}`
+/// and the declared method-row count (565 at HEAD).
 ///
 /// # Errors
 ///
-/// Returns `Err` when `Text` does not parse, either array is missing, or a
-/// method row has no string `Shape` or `Method`.
+/// Returns the `Record::Table` parse errors when `Text` does not parse or the
+/// generated table declarations are missing or malformed.
 pub fn Fn(Text:&str, Path:&str) -> Result<Struct, Vec<String>> {
-	crate::Derive::Editor::Parse::Fn::Fn(Text, Path, Extractor { Path })
+	let Table = crate::Derive::Relay::Record::Table::Fn::Fn(Text, Path)?;
+
+	let mut Shapes:BBTreeMap<String, BBTreeSet<String>> = BBTreeMap::new();
+
+	let mut Methods = 0usize;
+
+	for Entry in &Table.Entry {
+		if Table.Legacy.contains_key(&Entry.Key) {
+			continue;
+		}
+
+		Shapes
+			.entry(Entry.Shape.clone())
+			.or_default()
+			.insert(Entry.Method.clone());
+
+		Methods += 1;
+	}
+
+	Ok(Struct { Methods, Shapes })
 }
 
-use crate::Derive::{
-	Editor::Parse,
-	Relay::Source::MainContext::{Extractor::Struct as Extractor, Struct},
-};
+use bbtree::unsync::{BBTreeMap, BBTreeSet};
+
+use crate::Derive::Relay::Source::MainContext::Struct;

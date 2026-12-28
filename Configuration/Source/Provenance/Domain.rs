@@ -3,12 +3,15 @@
 //! ## Contract
 //!
 //! - `Domain` implements `Hosted::Derivation::Domain` with `ID =
-//!   "Maintain.Provenance"`, `Output = Model::Manifest::Struct` and one
-//!   `Artifacts` projection: `Element/Maintain/Model/Provenance.json`.
+//!   "Maintain.Provenance"` and `Output = Model::Manifest::Struct`. It projects
+//!   no file artifact: the manifest is published as typed
+//!   `Derived::ProvenanceLedger` rows in `Target/Knowledge.redb`
+//!   (`Manifest::Rows` / `Manifest::Publish`).
 //! - `Fingerprint` folds the canonical manifest text (every input and output
 //!   digest), so the shared machine's `Key` changes when any covered byte
 //!   changes; `Derive` recomputes the typed manifest without writing.
-//! - `Machine::Emit::<Domain>` writes the manifest only when its bytes differ.
+//! - `Machine::Emit::<Domain>` writes no file; `Provenance::Run::Fn` publishes
+//!   the typed rows only when they differ.
 //! - `Provenance` stamps the canonical `Land.Certificate/1` fields: generator
 //!   `Maintain Provenance`, the contract regeneration command, `CheckedIn`
 //!   policy, one `File` output row for the rendered manifest and entry counts
@@ -86,15 +89,7 @@ impl Domain_Trait for Domain {
 
 		Certificate.Policy = String::from("CheckedIn");
 
-		if let Ok(Text) = super::Manifest::JSON(Output) {
-			Certificate.Outputs = vec![
-				Hosted::Certificate::DigestRow::From_Text(
-					super::Contract::Manifest_Relative,
-					&Text,
-				)
-				.With_Policy("CheckedIn"),
-			];
-		}
+		Certificate.Outputs = Vec::new();
 
 		Certificate.Invariants = vec![Hosted::Certificate::Invariant {
 			ID:String::from("Entries"),
@@ -129,15 +124,8 @@ impl Domain_Trait for Domain {
 	}
 
 	fn Artifacts(Input:&Input, Output:&Self::Output) -> Vec<Artifact> {
-		match super::Manifest::JSON(Output) {
-			Ok(Text) => {
-				vec![Artifact::New(
-					Input.Root.join(super::Contract::Manifest_Relative),
-					Text,
-				)]
-			},
+		let _ = (Input, Output);
 
-			Err(_) => Vec::new(),
-		}
+		Vec::new()
 	}
 }

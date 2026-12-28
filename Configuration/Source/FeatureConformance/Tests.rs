@@ -693,14 +693,12 @@ fn Accepted_Baseline_Makes_The_Matrix_Green_And_Roundtrips() {
 
 	assert_eq!(Baseline.Cells.len(), Rows);
 
-	// Deterministic JSON.
-	let First = Render::Matrix_JSON(&Matrix).expect("json");
-
+	// Deterministic typed view and report.
 	let Second = Compute::Fn(&Facts).expect("recompute");
 
 	assert_eq!(Matrix.Digest, Second.Digest);
 
-	assert_eq!(First, Render::Matrix_JSON(&Second).expect("json 2"));
+	assert_eq!(Matrix, Second);
 
 	let Report = Render::Report(&Matrix);
 

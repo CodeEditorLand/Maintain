@@ -4,11 +4,11 @@
 //!
 //! - `Fn(Root, Check) -> Result<Outcome, String>`: derive the provenance
 //!   manifest through `Hosted::Derivation::Machine`:
-//!   - `Check == false`: `Machine::Emit::<Domain>` writes
-//!     `Element/Maintain/Model/Provenance.json` only when its bytes differ;
+//!   - `Check == false`: publishes the typed `Derived::ProvenanceLedger` rows
+//!     to `Target/Knowledge.redb` only when they differ;
 //!   - `Check == true`: `Machine::Derive::<Domain>` computes the fresh manifest
-//!     without writing, then `Check::Fn` compares it with disk and adds
-//!     `ManifestStale` when the on-disk manifest bytes differ from the fresh
+//!     without writing, then `Check::Fn` compares it with the stored rows and
+//!     adds `ManifestStale` when the stored manifest differs from the fresh
 //!     derivation.
 //! - `Outcome` exposes the typed manifest, its rendered text, the shared
 //!   Deriver's `Key`, `Input_Key` and `Certificate` so callers never parse a
@@ -16,7 +16,7 @@
 //!
 //! ## Limits
 //!
-//! - Writes only the provenance manifest; each generator owns its artifacts.
+//! - Writes only the typed provenance rows; each generator owns its artifacts.
 
 use std::path::{Path, PathBuf};
 
@@ -76,18 +76,17 @@ pub fn Fn(Root:&Path, Check:bool) -> Result<Outcome, String> {
 
 		let mut Findings = super::Check::Fn(Root)?;
 
-		let At = Root.join(super::Contract::Manifest_Relative);
-
-		if let Ok(On_Disk) = std::fs::read_to_string(&At) {
-			if On_Disk != Text
-				&& !Findings.iter().any(|Each| Each.Kind == "MissingManifest")
-			{
+		if let Ok(Stored) = super::Manifest::Read(Root) {
+			if Stored != Manifest
+				&& !Findings.iter().any(|Each| {
+					Each.Kind == super::Check::Kind::MissingManifest
+				}) {
 				Findings.push(Finding {
 					ID:String::from("Manifest"),
-					Kind:String::from("ManifestStale"),
+					Kind:super::Check::Kind::ManifestStale,
 					Path:super::Contract::Manifest_Relative.to_string(),
 					Detail:String::from(
-						"manifest bytes differ from a fresh derivation",
+						"stored manifest rows differ from a fresh derivation",
 					),
 					Regen:super::Contract::Regen_Command.to_string(),
 				});
@@ -116,7 +115,7 @@ pub fn Fn(Root:&Path, Check:bool) -> Result<Outcome, String> {
 			.Emit::<super::Domain::Domain>(&Input)
 			.map_err(|Why| Why.to_string())?;
 
-		let Changed = Emitted.Emitted.iter().any(|Each| Each.Changed);
+		let Changed = super::Manifest::Write(Root, &Emitted.Value)?;
 
 		let Text = super::Manifest::JSON(&Emitted.Value)?;
 

@@ -18,7 +18,11 @@ use std::collections::BTreeMap;
 use super::{
 	Model::{
 		Availability,
+		Capability_Def,
 		CapabilityRow,
+		Core,
+		CountsRow,
+		Feature_Def,
 		FeatureRow,
 		FeatureSnapshot,
 		Policy,
@@ -364,4 +368,87 @@ fn Grove_Row_Reports_Experimental_Unavailable_Host() {
 		"grove reactor implementation must stay unavailable: {}",
 		Row.Reactor
 	);
+}
+
+#[test]
+fn Graph_Projects_Closure_And_Publishes_Typed_Rows() {
+	let Profiles = vec![
+		Snapshot("debug", "debug", false),
+		Snapshot("debug-reactor", "debug", true),
+	];
+
+	let Core = Core {
+		Schema:String::from("land.feature-core/1"),
+
+		Version:String::from("feature-core/2"),
+
+		Domain:String::from("Maintain.FeatureCore"),
+
+		Classification:String::new(),
+
+		Features:Registry::Features().iter().map(Feature_Def).collect(),
+
+		Capabilities:Registry::Capabilities()
+			.iter()
+			.map(Capability_Def)
+			.collect(),
+
+		Profiles,
+
+		Invariants:Vec::new(),
+
+		Gaps:Vec::new(),
+
+		Counts:CountsRow {
+			Profiles:2,
+			Features:Registry::Features().len(),
+			Capabilities:Registry::Capabilities().len(),
+			ReactorProfiles:1,
+			EnabledFeatures:0,
+			NativeStrategies:0,
+			UpstreamShimStrategies:0,
+		},
+
+		Digest:"a".repeat(64),
+	};
+
+	let Invariant = super::Graph::Invariant(&Core);
+
+	assert!(Invariant.Ok, "graph invariant failed: {}", Invariant.Detail);
+
+	let Rows = super::Graph::Rows(&Core);
+
+	assert!(Rows.iter().all(|Each| {
+		Each.Kind == Store::Derived::Kind::Enum::FeatureGraph
+			&& Each.Source_Digest == Core.Digest
+	}));
+
+	assert!(Rows.iter().any(|Each| {
+		Each.Key
+			== "Edge/Requires/Feature/Mountain::FeatureCore->Feature/Mountain::RouteWindow"
+	}));
+
+	assert!(Rows.iter().any(|Each| {
+		Each.Key == "Projection/Mountain.FeatureCore.Manifest"
+	}));
+
+	let Store_Path = std::env::temp_dir()
+		.join(format!("land-feature-graph-{}.redb", std::process::id()));
+
+	let _ = std::fs::remove_file(&Store_Path);
+
+	let Published =
+		super::Graph::Publish_To(&Store_Path, &Core).expect("publish graph");
+
+	assert_eq!(Published, Rows.len());
+
+	let Read = Store::Derived::Read::Fn(
+		&Store_Path,
+		Store::Derived::Kind::Enum::FeatureGraph,
+	)
+	.expect("read graph");
+
+	assert_eq!(Read.len(), Rows.len());
+
+	let _ = std::fs::remove_file(&Store_Path);
 }

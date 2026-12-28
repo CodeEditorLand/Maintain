@@ -11,7 +11,9 @@
 //!   `Table!` calls plus which of them are present, fully parsed, missing or
 //!   malformed.
 //! - `Certificate_Report`: one derivation certificate's freshness result:
-//!   problems, direct/glob input counts and invariant count.
+//!   typed `Hosted::Derivation::Drift::Finding` rows (certificate drift or
+//!   problem, stale/missing artifact output), direct/glob input counts and
+//!   invariant count.
 //! - `Matrix_Report`: the profile/feature matrix parity result: profile and
 //!   descriptor counts, descriptor findings, undeclared features and feature
 //!   mismatches.
@@ -84,8 +86,9 @@ pub struct Fact_Inventory {
 /// Typed certificate freshness report.
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
 pub struct Certificate_Report {
-	/// Freshness or invariant problems; empty when fresh.
-	pub Problems:Vec<String>,
+	/// Typed drift findings from `Hosted::Derivation::Drift`: certificate
+	/// drift/problem, stale/missing artifact outputs; empty when fresh.
+	pub Findings:Vec<Hosted::Derivation::Drift::Finding>,
 
 	/// Direct inputs checked.
 	pub Direct_Inputs:usize,
@@ -351,49 +354,63 @@ fn Check_Certificate_Catalog(
 		false => Certificate.Regen.clone(),
 	};
 
-	let mut Problems:Vec<String> = Vec::new();
+	// One authority row derived from the fresh engine certificate: the
+	// committed certificate must name the same generator and domain, pass
+	// `Hosted::Certificate::{Verify, Fresh}` and render to the same canonical
+	// bytes through `Hosted::Provenance::Emit::JSON`.
+	let Generator = Hosted::Provenance::Emit::Generator {
+		ID:Certificate.Generator.clone(),
+		Version:Certificate.Version.clone(),
+		Domain:Certificate.Domain.clone(),
+		Schema:Certificate.Schema.clone(),
+		Regen:Regen.clone(),
+		Policy:Certificate.Policy.clone(),
+	};
 
-	match Read_Text(&Path) {
-		Ok(Text) => {
-			match Hosted::Certificate::Parse(&Text) {
-				Ok(Committed) => {
-					if Committed != Certificate {
-						Problems.push(format!(
-							"{Relative} differs from the fresh derivation; run `{Regen}`"
-						));
-					}
-				},
-
-				Err(Error) => Problems.push(format!("{Relative}: {Error}")),
-			}
-		},
-
-		Err(Error) => Problems.push(format!("{Relative}: {Error}")),
-	}
-
-	for Problem in Hosted::Certificate::Verify(&Certificate)
-		.into_iter()
-		.chain(crate::Provenance::Digest::Fresh_Certificate(&Certificate, Root))
-	{
-		Problems.push(format!(
-			"certificate {} {}: {}",
-			Problem.Code, Problem.Path, Problem.Detail
-		));
-	}
+	let mut Findings = Hosted::Derivation::Drift::Verify_Certificate_With(
+		Root,
+		Relative,
+		&Certificate,
+		&Generator,
+		crate::Provenance::Digest::Resolve_Certificate_Row(&Certificate, Root),
+	);
 
 	match (Entry.Check)(Machine, Root) {
 		Ok(Stale) => {
 			for Each in Stale {
-				Problems.push(format!("{Each}; run `{Regen}`"));
+				let Subject = Each
+					.split_once(": ")
+					.map(|(Path, _)| Path.to_string())
+					.unwrap_or_else(|| Each.clone());
+
+				let Kind = match Root.join(&Subject).is_file() {
+					true => Hosted::Derivation::Drift::Kind::StaleOutput,
+
+					false => Hosted::Derivation::Drift::Kind::MissingOutput,
+				};
+
+				Findings.push(Hosted::Derivation::Drift::Finding::New(
+					Kind,
+					Subject,
+					format!("{Each}; run `{Regen}`"),
+					&Regen,
+				));
 			}
 		},
 
-		Err(Error) => Problems.push(format!("artifact check: {Error}")),
+		Err(Error) => {
+			Findings.push(Hosted::Derivation::Drift::Finding::New(
+				Hosted::Derivation::Drift::Kind::CertificateProblem,
+				Relative,
+				format!("artifact check: {Error}; run `{Regen}`"),
+				&Regen,
+			))
+		},
 	}
 
-	Problems.sort();
+	Findings.sort();
 
-	Problems.dedup();
+	Findings.dedup();
 
 	let Is_Glob = |Each:&Hosted::Certificate::DigestRow| {
 		Each.Kind == "Glob" || Each.Path.contains('*')
@@ -413,7 +430,7 @@ fn Check_Certificate_Catalog(
 		.count();
 
 	Ok(Some(Certificate_Report {
-		Problems,
+		Findings,
 		Direct_Inputs,
 		Glob_Inputs,
 		Invariants:Certificate.Invariants.len(),
@@ -683,20 +700,13 @@ impl Provider for Shared_Provider {
 	}
 
 	fn Profile_Matrix(&self) -> Result<Option<Matrix_Report>, String> {
-		if !Is_File(
-			&self.Root.join(".config/land/generated/knowledge-dce/Plan.json"),
-		) {
-			return Ok(None);
-		}
+		let Plan = match crate::KnowledgeDCE::Rows::Read_Plan(&self.Root)? {
+			Some(Plan) => Plan,
 
-		let Outcome = self
-			.Machine
-			.Derive::<crate::Derivation::KnowledgeDCE::Domain>(
-				&crate::Derivation::KnowledgeDCE::Input::New(self.Root.clone()),
-			)
-			.map_err(|Error| Error.to_string())?;
+			None => return Ok(None),
+		};
 
-		Ok(Some(Build_Matrix(&self.Root, &Outcome.Value.Plan)?))
+		Ok(Some(Build_Matrix(&self.Root, &Plan)?))
 	}
 }
 

@@ -5,12 +5,13 @@
 //! - `Fn(Check, AcceptBaseline) -> Type<()>`: the `FeatureConformance` verb
 //!   over the catalog row `Maintain.FeatureConformance`:
 //!   - default: derives and emits `.config/land/generated/feature-conformance/
-//!     {ConformanceMatrix.json,Report.md,Certificate.json}` write-if-changed
-//!     through `Catalog::Emit_One` on a plain machine (the derivation reads no
-//!     Rest facts); never touches the behavior-loss baseline.
+//!     {Report.md,Certificate.json}` write-if-changed through
+//!     `Catalog::Emit_One` on a plain machine (the derivation reads no Rest
+//!     facts and the matrix is a typed view over the canonical FeatureCore
+//!     graph); never touches the behavior-loss baseline.
 //!   - `--Check`: runs `FeatureConformance::Gate::Check` (fresh derivation,
 //!     every invariant, zero error findings, baseline regressions and byte
-//!     comparison of the three artifacts); writes nothing and refuses stale or
+//!     comparison of the two artifacts); writes nothing and refuses stale or
 //!     missing artifacts with the exact regeneration command.
 //!   - `--AcceptBaseline`: the only baseline writer. Derives the fresh matrix,
 //!     writes the baseline through `FeatureConformance::Baseline::Write`

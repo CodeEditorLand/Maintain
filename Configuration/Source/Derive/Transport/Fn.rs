@@ -78,19 +78,19 @@ pub fn Fn(LandRoot:&Path) -> Type<Project::Model::Struct> {
 
 	let ChannelServer = Extract::Entry::ChannelServer::Fn(LandRoot)?;
 
-	let MainContextText = std::fs::read_to_string(
-		LandRoot.join(Transport_Path::MainContextPath::Const),
+	let MethodInventoryText = std::fs::read_to_string(
+		LandRoot.join(Transport_Path::MainThreadProtocolPath::Const),
 	)
 	.map_err(|Why| {
 		Enum::Manifest(format!(
 			"transport: cannot read `{}`: {Why}",
-			Transport_Path::MainContextPath::Const
+			Transport_Path::MainThreadProtocolPath::Const
 		))
 	})?;
 
-	let MainContext = crate::Derive::Relay::Source::MainContext::Fn::Fn(
-		&MainContextText,
-		Transport_Path::MainContextPath::Const,
+	let MethodInventory = crate::Derive::Relay::Source::MainContext::Fn::Fn(
+		&MethodInventoryText,
+		Transport_Path::MainThreadProtocolPath::Const,
 	)
 	.map_err(|Errors| {
 		Enum::Manifest(format!("transport: {}", Errors.join("; ")))
@@ -586,8 +586,8 @@ pub fn Fn(LandRoot:&Path) -> Type<Project::Model::Struct> {
 		});
 	}
 
-	// --- MainContext cross-check: every shape has a channel or is a gap and
-	// every method has a dispatch row ---
+	// --- MainThreadProtocol inventory cross-check: every shape with methods
+	// has a channel or is a gap and every method has a dispatch row ---
 	let DispatchSet:BBTreeSet<(String, String)> = Water
 		.Dispatch
 		.iter()
@@ -597,7 +597,7 @@ pub fn Fn(LandRoot:&Path) -> Type<Project::Model::Struct> {
 	let ChannelIDs:BBTreeSet<String> =
 		Channels.iter().map(|Each| Each.ID.AsStr().to_string()).collect();
 
-	for (Shape, Methods) in &MainContext.Shapes {
+	for (Shape, Methods) in &MethodInventory.Shapes {
 		let ID = format!("ExtHostRPC/{Shape}");
 
 		if !ChannelIDs.contains(&ID) {

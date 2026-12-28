@@ -1,22 +1,26 @@
-//! # Derive::Relay::Record::Table::ReadDeclaration: Read the `MethodTable`, `SCMSurfaces` and `AmbiguousNames` declarators.
+//! # Derive::Relay::Record::Table::ReadDeclaration: Read the generated `MainThreadMethodTable`, `MainThreadLegacyWireRows`, `MainThreadSCMSurfaces` and `MainThreadAmbiguousNames` declarators.
 //!
 //! ## Contract
 //!
-//! - `Fn`: Read the `MethodTable`, `SCMSurfaces` and `AmbiguousNames`
-//!   declarators.
+//! - `Fn`: Read the generated `MainThreadMethodTable`,
+//!   `MainThreadLegacyWireRows`, `MainThreadSCMSurfaces` and
+//!   `MainThreadAmbiguousNames` declarators.
 //!
 //! ## Limits
 //!
 //! - One leaf of `Derive::Relay::Record::Table`; the parent module owns the
 //!   shared contract.
 
-/// Read the `MethodTable`, `SCMSurfaces` and `AmbiguousNames` declarators.
+/// Read the generated `MainThreadMethodTable`, `MainThreadLegacyWireRows`,
+/// `MainThreadSCMSurfaces` and `MainThreadAmbiguousNames` declarators.
 pub(crate) fn Fn(
 	Declaration:&ast::VariableDeclaration<'_>,
 
 	Path:&str,
 
 	Entry:&mut Vec<Entry::Struct>,
+
+	Legacy:&mut BBTreeMap<String, String>,
 
 	SCMSurfaces:&mut BBTreeSet<String>,
 
@@ -34,17 +38,27 @@ pub(crate) fn Fn(
 		};
 
 		match Name {
-			"MethodTable" => {
+			"MainThreadMethodTable" => {
 				*Found = true;
 
-				ReadTable(Declarator, Path, Entry)?;
+				ReadTable(Declarator, Path, Name, Entry)?;
 			},
 
-			"SCMSurfaces" => {
+			"MainThreadLegacyWireRows" => {
+				let mut Rows:Vec<Entry::Struct> = Vec::new();
+
+				ReadTable(Declarator, Path, Name, &mut Rows)?;
+
+				for Row in Rows {
+					Legacy.insert(Row.Key, Row.Wire);
+				}
+			},
+
+			"MainThreadSCMSurfaces" => {
 				*SCMSurfaces = ReadSet(Declarator, Path, Name)?;
 			},
 
-			"AmbiguousNames" => {
+			"MainThreadAmbiguousNames" => {
 				*Ambiguous = ReadSet(Declarator, Path, Name)?;
 			},
 
@@ -55,7 +69,7 @@ pub(crate) fn Fn(
 	Ok(())
 }
 
-use bbtree::unsync::BBTreeSet;
+use bbtree::unsync::{BBTreeMap, BBTreeSet};
 use Syntactic::TypeScript::Oxc::Ast::ast;
 
 use crate::Derive::Relay::Record::{

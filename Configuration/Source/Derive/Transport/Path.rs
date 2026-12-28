@@ -3,7 +3,8 @@
 //! ## Contract
 //!
 //! - `StorePath`: the store path used to locate the generated fact tree.
-//! - `MainContextPath`: the generated MainContext table.
+//! - `MainThreadProtocolPath`: the generated MainThread protocol method
+//!   inventory (sole method/ownership/wire inventory).
 //! - `EffectClaimsPath`: the generated Mountain effect claim table.
 //!
 //! ## Limits
@@ -16,8 +17,8 @@
 #[path = "Path/EffectClaimsPath.rs"]
 pub mod EffectClaimsPath;
 
-#[path = "Path/MainContextPath.rs"]
-pub mod MainContextPath;
+#[path = "Path/MainThreadProtocolPath.rs"]
+pub mod MainThreadProtocolPath;
 
 #[path = "Path/StorePath.rs"]
 pub mod StorePath;

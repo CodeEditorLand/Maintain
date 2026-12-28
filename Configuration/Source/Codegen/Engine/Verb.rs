@@ -2,9 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - `Enum`: the closed set of twelve codegen operations: `Product`,
-//!   `Identity`, `Sync`, `Contract`, `Reconcile`, `Tier`, `SwallowRules`,
-//!   `Reverse`, `Services`, `Transport`, `DTO` and `Profiles`.
+//! - `Enum`: the closed set of codegen operations, including `SwallowRules` and
+//!   `DirectoryFence`; each variant is a selectable CLI operation.
 //! - `MUST` each variant state its `#[value(name = "...")]` spelling
 //!   (mechanism: explicit attribute per variant).
 //! - Refuses a free-form operation name when clap parses the argument
@@ -31,6 +30,11 @@ pub enum Enum {
 	#[value(name = "Identity")]
 	Identity,
 
+	/// Emit the Rust and TypeScript fixed-endpoint constants from the Common
+	/// endpoint table.
+	#[value(name = "Endpoint")]
+	Endpoint,
+
 	/// Emit the handler registry and the IPC channel, route, define and stub
 	/// mirrors.
 	#[value(name = "Sync")]
@@ -51,6 +55,10 @@ pub enum Enum {
 	/// Emit the Wind SwallowMap rule table from the Provider rows.
 	#[value(name = "SwallowRules")]
 	SwallowRules,
+
+	/// Emit the four per-owner directory fences from `Runtime::Walk::Skip`.
+	#[value(name = "DirectoryFence")]
+	DirectoryFence,
 
 	/// Emit the Cocoon reverse route manifest from the committed policy/facts.
 	#[value(name = "Reverse")]
@@ -80,6 +88,12 @@ pub enum Enum {
 	/// from Rest protocol facts and the authored policy.
 	#[value(name = "MainThreadProtocol")]
 	MainThreadProtocol,
+
+	/// Emit the typed Sky bridge adapter module (registration tables, DTO
+	/// decoders, handle map and owner guards) from Rest protocol facts, the
+	/// generated MainThreadProtocol rows and the authored bridge policy.
+	#[value(name = "SkyBridgeAdapters")]
+	SkyBridgeAdapters,
 }
 
 use clap::ValueEnum;

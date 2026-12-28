@@ -536,9 +536,61 @@ fn ManifestRecordsTypedFactsAndArtefactDigests() {
 
 	assert!(Manifest.Artifacts.iter().all(|Each| Each.SHA256.len() == 64));
 
+	assert!(Manifest.Artifacts.iter().all(|Each| {
+		Each.Path
+			!= "Element/Mountain/Configuration/Generated/Tauri/Manifest.json"
+			&& !Each.Path.starts_with(
+				"Element/Mountain/Configuration/Generated/Tauri/Profiles/",
+			)
+	}));
+
 	let JSON = super::ManifestJSON(&Root).expect("render manifest JSON");
 
 	assert!(JSON.contains("\"Schema\": \"land.tauri-surface.manifest/1\""));
+}
+
+#[test]
+fn RenderArtifactsOmitsDuplicateProfileJSONAndManifest() {
+	let Root = RepoRoot();
+
+	let Rendered = super::RenderArtifacts(&Root).expect("render artifacts");
+
+	let ManifestPath =
+		"Element/Mountain/Configuration/Generated/Tauri/Manifest.json";
+
+	let ProfilePrefix =
+		"Element/Mountain/Configuration/Generated/Tauri/Profiles/";
+
+	assert!(Rendered.Files.iter().all(|(Path, _)| {
+		Path != ManifestPath && !Path.starts_with(ProfilePrefix)
+	}));
+
+	assert!(Rendered.Files.iter().any(|(Path, _)| {
+		Path == "Element/Mountain/Configuration/Generated/Tauri/Security.rs"
+	}));
+
+	assert!(
+		Rendered
+			.Files
+			.iter()
+			.any(|(Path, _)| Path == super::GENERATED_SECURITY_PROFILES)
+	);
+
+	assert!(Rendered.Files.iter().any(|(Path, _)| {
+		Path == "Element/Mountain/permissions/profiles/production.toml"
+	}));
+
+	assert!(Rendered.Files.iter().any(|(Path, _)| Path == super::CERTIFICATE));
+
+	assert!(!Rendered.Profiles.is_empty());
+
+	for Projection in &Rendered.Profiles {
+		assert!(
+			!Projection.CapabilityJSON.is_empty(),
+			"profile {} keeps its in-memory capability document",
+			Projection.Profile
+		);
+	}
 }
 
 #[test]
@@ -578,6 +630,14 @@ fn CertificateIsCanonicalAndFresh() {
 	);
 
 	assert!(Certificate.Metadata.contains_key("Surface"));
+
+	assert!(Certificate.Outputs.iter().all(|Each| {
+		Each.Path
+			!= "Element/Mountain/Configuration/Generated/Tauri/Manifest.json"
+			&& !Each.Path.starts_with(
+				"Element/Mountain/Configuration/Generated/Tauri/Profiles/",
+			)
+	}));
 
 	let On_Disk = std::fs::read_to_string(Root.join(super::CERTIFICATE))
 		.expect("committed certificate exists");

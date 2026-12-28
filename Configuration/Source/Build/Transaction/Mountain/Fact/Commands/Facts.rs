@@ -1,7 +1,8 @@
-//! # Build::Transaction::Mountain::Fact::Commands::Facts: The command fact Rest writes.
+//! # Build::Transaction::Mountain::Fact::Commands::Facts: The shared store holding the command fact Rest publishes.
 
-/// The command fact Rest writes, relative to the Mountain root.
-pub(crate) const Const:&str = "../Rest/Generated/Fact/commands.json";
+/// The shared store holding the command fact Rest publishes, relative to the
+/// Mountain root.
+pub(crate) const Const:&str = "../../Target/Knowledge.redb";
 
 use std::path::{Path, PathBuf};
 

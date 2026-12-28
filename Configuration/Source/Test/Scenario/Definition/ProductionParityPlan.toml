@@ -1,0 +1,52 @@
+# Production-parity plan scenario (migrated from the external Node launcher).
+#
+# Plan only: reads the packaged app directory, the extension directory, the
+# launch environment and the extension-host log pointer. Launches nothing,
+# stops nothing and evaluates no live gate (gate.pass stays null).
+
+Schema = "land.scenario-runner.scenario/1"
+ID = "production-parity-plan"
+Title = "Production-parity plan (no launch)"
+Adapter = "plan"
+Description = "Migrated production-parity plan: launch environment, package evidence, extension directory evidence, planned run paths and extension-host log pointer."
+
+[Metadata]
+lane = "production-parity"
+mode = "plan"
+
+[[Steps]]
+ID = "environment"
+Area = "environment"
+Title = "Build and validate the launch environment"
+Action = "parity-environment"
+Arguments = { extension_mode = "snapshot" }
+
+[[Steps]]
+ID = "package"
+Area = "package"
+Title = "Inspect the packaged app directory"
+Action = "parity-package"
+
+[[Steps]]
+ID = "extensions"
+Area = "extensions"
+Title = "Read the extension directory evidence"
+Action = "parity-extension"
+
+[[Steps]]
+ID = "planned-run"
+Area = "plan"
+Title = "Compute the planned run paths"
+Action = "parity-plan"
+
+[[Steps]]
+ID = "extension-host-log"
+Area = "log"
+Title = "Locate the current extension-host log"
+Action = "log-locate"
+
+[[Steps]]
+ID = "report"
+Area = "report"
+Title = "Assemble the production-parity plan report"
+Action = "parity-report"

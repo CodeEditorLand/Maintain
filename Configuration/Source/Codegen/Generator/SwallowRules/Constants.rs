@@ -2,8 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - `Schema index`: declares `Producer`, `Target` and `Skeleton`; owns no
-//!   definition.
+//! - `Schema index`: declares `MountainTarget`, `Producer`, `Target` and
+//!   `Skeleton`; owns no definition.
 //!
 //! ## Limits
 //!
@@ -16,3 +16,5 @@ pub mod Producer;
 pub mod Skeleton;
 
 pub mod Target;
+
+pub mod MountainTarget;

@@ -1,7 +1,7 @@
-//! # Build::Transaction::Mountain::Fact::TauriConfig::Facts: The upstream fact Rest writes for Mountain's Tauri configuration.
+//! # Build::Transaction::Mountain::Fact::TauriConfig::Facts: The knowledge store holding Rest's Tauri configuration rows.
 
-/// The upstream fact Rest writes for Mountain's Tauri configuration.
-pub(crate) const Const:&str = "../Rest/Generated/Fact/tauriConfig.json";
+/// The knowledge store holding the typed `Store::Upstream::TauriConfig` rows.
+pub(crate) const Const:&str = "../../Target/Knowledge.redb";
 
 use std::path::{Path, PathBuf};
 

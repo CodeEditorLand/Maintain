@@ -1,50 +1,35 @@
-//! # Build::Contract::Fact::Read: Read a fact table from the store when the legacy store path is enabled and
+//! # Build::Contract::Fact::Read: read one typed Rest fact table from the store
+//!
+//! ## Contract
+//!
+//! - `Fn(Store, Name, From_Store)`: reads the rows through `From_Store` (the
+//!   typed `Store` family reader) from the shared `Knowledge.redb` store.
+//! - `MUST` never read a generated JSON table: the scanned Rest facts live only
+//!   as typed redb rows (`Target/Knowledge.redb`), written by `Rest Inspect
+//!   Fact` (`FactTable::Product` / `FactTable::Mine`).
+//! - Refuses the store reader's error with the table name in the message
+//!   (mechanism: `Result`).
+//!
+//! ## Limits
+//!
+//! - A missing store is an error from the reader; callers that choose a default
+//!   collapse it to an empty row set themselves (`|> Default`).
+//! - The store must be populated before the read; `Facts::Prelude` /
+//!   `Facts::Ensure::Auto` verify and regenerate it through `Rest Fact`.
 
-/// Read a fact table from the store when the legacy store path is enabled and
-/// the store exists, else from Rest's generated
-/// `Element/Rest/Generated/Fact/<Name>.json` tree.
+/// Read one typed fact table from the shared redb store.
 ///
 /// # Errors
 ///
-/// Returns the store reader's error, or a message naming the table when the
-/// generated file cannot be parsed.
+/// Returns a message naming the table when the store reader refuses.
 pub fn Fn<T>(
 	Store:&Path,
 
 	Name:&str,
 
 	From_Store:fn(&Path) -> Result<Vec<T>, String>,
-) -> Result<Vec<T>, String>
-where
-	T: serde::de::DeserializeOwned, {
-	if Legacy() && Store.is_file() {
-		return From_Store(Store);
-	}
-
-	let Root = match Store
-		.parent()
-		.and_then(|Each| Each.parent())
-		.map(|Each| Each.to_path_buf())
-	{
-		Some(Root) => Root,
-
-		None => return Ok(Vec::new()),
-	};
-
-	let Path =
-		Root.join("Element/Rest/Generated/Fact").join(format!("{Name}.json"));
-
-	match std::fs::read_to_string(&Path) {
-		Ok(Text) => {
-			serde_json::from_str(&Text)
-				.map_err(|Cause| format!("fact tree {Name}: {Cause}"))
-		},
-
-		Err(_) => Ok(Vec::new()),
-	}
+) -> Result<Vec<T>, String> {
+	From_Store(Store).map_err(|Why| format!("fact table {Name}: {Why}"))
 }
 
 use std::path::Path;
-
-use self::Fn as Read;
-use crate::Build::Contract::Fact::Legacy::Fn as Legacy;

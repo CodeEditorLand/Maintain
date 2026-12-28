@@ -44,12 +44,18 @@ fn Fn() {
 
 	assert!(!Ledger.Generators.is_empty(), "ledger declares generators");
 
-	assert_eq!(Ledger.Generators.len(), 32, "ledger declares 32 generators");
+	assert_eq!(Ledger.Generators.len(), 35, "ledger declares 35 generators");
+
+	assert_eq!(
+		Ledger.Generators.len(),
+		LibraryMaintain::Registry::Generators().len(),
+		"ledger generators equal Registry::Generators()"
+	);
 
 	let Outputs:usize =
 		Ledger.Generators.iter().map(|Each| Each.Outputs.len()).sum();
 
-	assert_eq!(Outputs, 92, "ledger declares 92 outputs");
+	assert_eq!(Outputs, 102, "ledger declares 102 outputs");
 
 	let Registered:usize = Ledger
 		.Generators
@@ -57,7 +63,7 @@ fn Fn() {
 		.filter(|Each| Each.Status == "Registered")
 		.count();
 
-	assert_eq!(Registered, 5, "5 Registered generators");
+	assert_eq!(Registered, 8, "8 Registered generators");
 
 	let Migrated:usize = Ledger
 		.Generators
@@ -152,8 +158,20 @@ fn Fn() {
 
 	assert_eq!(
 		Ledger.Artifacts.len(),
-		23,
-		"ledger declares twenty-three artifact families outside the generator scans"
+		24,
+		"ledger declares twenty-four artifact families outside the generator scans"
+	);
+
+	assert_eq!(
+		Ledger.Artifacts.len(),
+		LibraryMaintain::Registry::Derivations()
+			.iter()
+			.filter(|Each| {
+				Each.Section == LibraryMaintain::Registry::Section::Artifacts
+			})
+			.count()
+			+ LibraryMaintain::Registry::Other_Artifacts().len(),
+		"ledger artifacts equal the registry artifact rows"
 	);
 
 	for Row in &Ledger.Artifacts {
@@ -199,6 +217,7 @@ fn Fn() {
 		"Maintain.Codegen.Identity",
 		"Maintain.Codegen.Tier",
 		"Maintain.Codegen.SwallowRules",
+		"Maintain.Codegen.DirectoryFence",
 		"Maintain.Codegen.Transport",
 		"Maintain.Codegen.DTO",
 		"Maintain.Build.Mountain.EffectClaims",

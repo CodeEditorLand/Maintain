@@ -7,9 +7,11 @@
 //!   invariant (including the accepted baseline and zero regressions), rejects
 //!   every error-severity finding (unclassified omissions, declared-unavailable
 //!   omissions, parity drops, fork drift, orphan Cargo features, missing hooks,
-//!   requirement gaps), and byte-compares the generated matrix, report and
-//!   certificate with the committed files. Refuses stale or missing artifacts
-//!   with the exact regeneration command.
+//!   requirement gaps), then hands one `Hosted::Derivation::Drift::Declaration`
+//!   to the shared drift engine: the generated report and certificate, the
+//!   owned output directory and the certificate check through
+//!   `Hosted::Provenance::Emit` are verified in one place with the exact
+//!   regeneration command.
 //! - `Validate(<LandRoot>) -> Result<Matrix, String>`: derives and checks the
 //!   invariants without comparing committed files.
 //!
@@ -108,35 +110,23 @@ pub fn Check(Root:&Path) -> Result<(), String> {
 
 	let Input = Input::New(Root);
 
-	for Artifact in Render::Artifacts(&Input, Matrix) {
-		let Existing = match std::fs::read(&Artifact.Path) {
-			Ok(Bytes) => Bytes,
+	let Generator = Hosted::Provenance::Emit::Generator::New(
+		Contract::Generator,
+		Contract::Version,
+		Contract::DomainID,
+		Contract::Regen,
+	);
 
-			Err(Why) => {
-				Found.push(format!(
-					"artifact {} is missing ({Why}); regenerate with `{}`",
-					Artifact.Path.display(),
-					Contract::Regen
-				));
+	let Drifted = Hosted::Derivation::Drift::Verify(
+		&Hosted::Derivation::Drift::Declaration::New(Root, &Generator)
+			.With_Label("conformance artifact")
+			.With_Outputs(Render::Artifacts(&Input, Matrix))
+			.With_Scopes(&[Contract::ArtifactDirectory])
+			.With_Certificate(Contract::CertificatePath)
+			.With_Fresh_Certificate(Outcome.Certificate.clone()),
+	);
 
-				continue;
-			},
-		};
-
-		if Existing.as_slice() != Artifact.Text.as_bytes() {
-			Found.push(format!(
-				"artifact {} is stale ({} committed bytes, {} fresh bytes); regenerate with `{}`",
-
-				Artifact.Path.display(),
-
-				Existing.len(),
-
-				Artifact.Text.len(),
-
-				Contract::Regen
-			));
-		}
-	}
+	Found.extend(Drifted.Messages());
 
 	if Found.is_empty() {
 		return Ok(());

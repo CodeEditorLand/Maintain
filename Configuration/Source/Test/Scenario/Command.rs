@@ -1,0 +1,102 @@
+//! # Test::Scenario::Command: the `Maintain Test --Scenario` entry point
+//!
+//! ## Contract
+//!
+//! - `Fn(Land_Root, Scenario, Scenario_Schema, Output, DryRun, Arguments) ->
+//!   Type<()>`:
+//!   - `Scenario_Schema = true`: prints the typed scenario JSON Schema artifact
+//!     (`land.scenario-runner.schema/1`) to stdout and, when `Output` is given,
+//!     writes it there too.
+//!   - `Scenario = Some(<built-in id | TOML path>)`: runs the scenario through
+//!     `Runner::Run`, prints the Markdown report and, when `Output` is given,
+//!     writes the `land.scenario-runner.report/1` JSON report there. A scenario
+//!     that produced a `parity_report` artifact also writes that artifact to
+//!     the sibling `<Output stem>.parity.json` unless `parity_output` already
+//!     named its destination.
+//!   - A non-`PASS` verdict is refused with the failed and errored counts.
+//! - `MUST` return `Runtime::Error::Enum::Refused` for every failure; the CLI
+//!   already prints it and exits non-zero.
+//!
+//! ## Limits
+//!
+//! - One scenario per invocation; the CLI is the loop for several scenarios.
+
+/// Runs one scenario command.
+pub fn Fn(
+	Land_Root:&Path,
+
+	Scenario:Option<&str>,
+
+	Scenario_Schema:bool,
+
+	Output:Option<&Path>,
+
+	DryRun:bool,
+
+	Arguments:&BTreeMap<String, String>,
+) -> Type<()> {
+	if Scenario_Schema {
+		let Text = Schema::JSON();
+
+		if let Some(At) = Output {
+			Hosted::File::WriteAtomic::Fn(At, &Text).map_err(Enum::Refused)?;
+		}
+
+		print!("{Text}");
+
+		return Ok(());
+	}
+
+	let Some(ID) = Scenario else {
+		return Err(Enum::Refused(String::from(
+			"Test --Scenario needs a built-in scenario ID or a TOML scenario path",
+		)));
+	};
+
+	let Result =
+		Runner::Run(Land_Root, ID, DryRun, Arguments).map_err(Enum::Refused)?;
+
+	print!("{}", Report::Markdown(&Result.Report));
+
+	if let Some(At) = Output {
+		Report::Write(&Result.Report, At).map_err(Enum::Refused)?;
+
+		if let Some(Parity) = Result.Artifacts.get("parity_report") {
+			if !Arguments.contains_key("parity_output") {
+				let Parity_Path = At.with_extension("parity.json");
+
+				let mut Text =
+					serde_json::to_string_pretty(Parity).map_err(|Error| {
+						Enum::Refused(format!("parity report JSON: {Error}"))
+					})?;
+
+				Text.push('\n');
+
+				Hosted::File::WriteAtomic::Fn(&Parity_Path, &Text)
+					.map_err(Enum::Refused)?;
+			}
+		}
+	}
+
+	if Result.Report.Verdict == Verdict::Pass {
+		Ok(())
+	} else {
+		Err(Enum::Refused(format!(
+			"scenario {} failed: {} failed, {} errored of {} steps",
+			Result
+				.Report
+				.Scenario
+				.as_ref()
+				.map(|Value| Value.ID.as_str())
+				.unwrap_or(ID),
+			Result.Report.Summary.Failed,
+			Result.Report.Summary.Errored,
+			Result.Report.Summary.Total
+		)))
+	}
+}
+
+use std::{collections::BTreeMap, path::Path};
+
+use super::{Report, Report::Verdict, Runner, Schema};
+use crate::Runtime::Error::{Enum, Result::Type};

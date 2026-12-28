@@ -3,19 +3,22 @@
 //! ## Contract
 //!
 //! - `Domain` implements `Hosted::Derivation::Domain` with `ID =
-//!   "Maintain.FeatureConformance"` and `VERSION = "feature-conformance/1"`.
+//!   "Maintain.FeatureConformance"` and `VERSION = "feature-conformance/2"`.
 //! - `Input { Root }` is the Land root; `Fingerprint` hashes the domain id,
 //!   version, the owning manifests, the profile sources, the FeatureCore and
 //!   FeatureConformance source trees and the committed baseline bytes (or a
 //!   missing marker before the first explicit acceptance).
-//! - `Derive` is pure: `Facts::Fn` reads FeatureCore (registry, resolved
-//!   snapshots, manifests, baseline, fork scan), `Compute::Fn` joins and
+//! - `Derive` is pure: it obtains the canonical `FeatureCore::Model::Core`
+//!   through `Context.Derive::<FeatureCore::Derive::Domain>` (recording the
+//!   graph as a predecessor and folding its key), projects the normalized facts
+//!   (`Facts::From_Core`, baseline, fork scan), `Compute::Fn` joins and
 //!   classifies, and every matrix finding is recorded through
 //!   `Context::Finding` with its severity, code, message and subject.
 //! - `Provenance` stamps the same canonical fields as the committed
 //!   certificate; `Encode`/`Decode` persist the typed matrix for the machine's
-//!   cache; `Artifacts` renders `ConformanceMatrix.json`, `Report.md` and
-//!   `Certificate.json`.
+//!   cache; `Artifacts` renders the human-readable `Report.md` and the
+//!   canonical `Certificate.json` (the matrix itself is a typed in-memory view
+//!   over the canonical FeatureCore graph; no JSON matrix is emitted).
 //!
 //! ## Limits
 //!
@@ -109,8 +112,14 @@ impl DerivationDomain for Domain {
 
 		Context:&Context<'_>,
 	) -> Result<Self::Output, Error> {
-		let Facts =
-			Facts::Fn(&Input.Root).map_err(|Why| Error::Fn(Self::ID, Why))?;
+		let Upstream = Context
+			.Derive::<crate::FeatureCore::Derive::Domain>(
+				&crate::FeatureCore::Derive::Input::New(Input.Root.clone()),
+			)
+			.map_err(|Why| Error::Fn(Self::ID, Why.to_string()))?;
+
+		let Facts = Facts::From_Core(&Upstream.Value, &Input.Root)
+			.map_err(|Why| Error::Fn(Self::ID, Why))?;
 
 		let Matrix =
 			Compute::Fn(&Facts).map_err(|Why| Error::Fn(Self::ID, Why))?;

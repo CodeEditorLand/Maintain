@@ -11,6 +11,8 @@
 //!
 //! Schema index: `Constants` declares the Reverse constants.
 
+pub mod AdaptersTarget;
+
 pub mod PolicyTarget;
 
 pub mod Producer;

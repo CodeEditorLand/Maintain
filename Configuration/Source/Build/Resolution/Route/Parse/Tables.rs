@@ -1,8 +1,9 @@
 //! # Build::Resolution::Route::Parse::Tables: Parse the Route record tables from
 
 /// Parse the Route record tables from the authored table files under
-/// `Element/Mountain/Configuration/Source/Route/Table/` (`Presets.rs`,
-/// `Profiles.rs`, `Overlays.rs`).
+/// `Element/Common/Configuration/Source/Domain/Route/` (`Presets.rs`,
+/// `Profiles.rs`, `Overlays.rs`), the one owner Mountain, Vine and Water
+/// re-export.
 ///
 /// # Errors
 ///

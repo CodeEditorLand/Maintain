@@ -1,9 +1,7 @@
-//! # FeatureConformance::Render: deterministic matrix, report and certificate
+//! # FeatureConformance::Render: deterministic report and certificate
 //!
 //! ## Contract
 //!
-//! - `Matrix_JSON(&Matrix)`: pretty newline-terminated JSON of the typed
-//!   matrix.
 //! - `Report(&Matrix)`: deterministic Markdown report: summary counts, flavor
 //!   coverage, the feature/capability availability table (Legacy and Reactor
 //!   columns per flavor), omission policy counts, parity counts, regressions
@@ -14,8 +12,9 @@
 //!   `Outcome.Certificate` equals the committed certificate.
 //! - `Certificate_JSON(Root, Matrix)` / `Artifacts(Input, Output)`: the
 //!   canonical certificate document keyed by the engine's `Key_Of::<Domain>`
-//!   and the three generated artifacts (`ConformanceMatrix.json`, `Report.md`,
-//!   `Certificate.json`).
+//!   and the two generated artifacts (`Report.md`, `Certificate.json`). The
+//!   conformance matrix is a typed in-memory view over the canonical
+//!   FeatureCore graph; no JSON matrix is emitted.
 //!
 //! ## Limits
 //!
@@ -29,18 +28,6 @@ use super::{
 	Contract,
 	Model::{CellRow, Flavor, Matrix, Plan},
 };
-
-/// Pretty JSON of the matrix, newline-terminated.
-///
-/// # Errors
-///
-/// Returns a message when the matrix cannot be serialised.
-pub fn Matrix_JSON(Matrix:&Matrix) -> Result<String, String> {
-	let Text = serde_json::to_string_pretty(Matrix)
-		.map_err(|Cause| format!("feature conformance matrix json: {Cause}"))?;
-
-	Ok(format!("{Text}\n"))
-}
 
 fn Mark(Cell:&CellRow) -> &'static str {
 	if Cell.Profiles == 0 {
@@ -58,18 +45,14 @@ fn Mark(Cell:&CellRow) -> &'static str {
 pub fn Report(Matrix:&Matrix) -> String {
 	let mut Out = String::new();
 
-	let _ = writeln!(
-		Out,
-		"{}",
-		Hosted::Provenance::Markdown::Versioned::Fn(
-			Contract::Generator,
-			Contract::Version
-		)
+	let Generator = Hosted::Provenance::Emit::Generator::New(
+		Contract::Generator,
+		Contract::Version,
+		Contract::DomainID,
+		Contract::Regen,
 	);
 
-	let _ = writeln!(Out, "<!-- Regenerate: {} -->", Contract::Regen);
-
-	let _ = writeln!(Out);
+	Out.push_str(&Generator.Markdown_Preamble());
 
 	let _ = writeln!(Out, "# Feature conformance matrix");
 
@@ -474,7 +457,8 @@ pub fn Report(Matrix:&Matrix) -> String {
 
 	let _ = writeln!(Out);
 
-	// The full per-profile matrix lives in the JSON artifact.
+	// Per-profile assignments stay in the typed in-memory matrix and the
+	// canonical FeatureCore graph; only this human-readable report is emitted.
 	Out
 }
 
@@ -504,11 +488,14 @@ pub fn Stamp(
 ) {
 	use Hosted::Certificate::{DigestRow, Invariant};
 
-	Certificate.Generator = String::from(Contract::Generator);
+	let Generator = Hosted::Provenance::Emit::Generator::New(
+		Contract::Generator,
+		Contract::Version,
+		Contract::DomainID,
+		Contract::Regen,
+	);
 
-	Certificate.Regen = String::from(Contract::Regen);
-
-	Certificate.Policy = String::from("CheckedIn");
+	Hosted::Provenance::Emit::Attach(&Generator, Certificate);
 
 	let mut Inputs:Vec<DigestRow> = Vec::new();
 
@@ -601,6 +588,8 @@ pub fn Stamp(
 	);
 
 	Certificate.Metadata = Metadata;
+
+	Hosted::Certificate::Canonicalize(Certificate);
 }
 
 /// Render the canonical `Land.Certificate/1` document for one derived matrix.
@@ -612,63 +601,17 @@ pub fn Stamp(
 pub fn Certificate_JSON(
 	Root:&std::path::Path,
 
-	Matrix:&Matrix,
+	_Matrix:&Matrix,
 ) -> Result<String, String> {
-	let Input = super::Derive::Input::New(Root);
+	// The conformance domain nests `Maintain.FeatureCore` through
+	// `Context::Derive`, so the engine folds that predecessor key and records
+	// its dependency row. Render the certificate from the same fresh engine
+	// outcome instead of rebuilding a predecessor-less key by hand.
+	let Outcome = Hosted::Derivation::Machine::New()
+		.Derive::<super::Derive::Domain>(&super::Derive::Input::New(Root))
+		.map_err(|Why| format!("feature conformance certificate: {Why}"))?;
 
-	let Key = Hosted::Derivation::Machine::New()
-		.Key_Of::<super::Derive::Domain>(&Input)
-		.map_err(|Why| format!("feature conformance certificate key: {Why}"))?;
-
-	let Matrix_Text = Matrix_JSON(Matrix)?;
-
-	let Report_Text = Report(Matrix);
-
-	let mut Certificate = Hosted::Derivation::Certificate {
-		Schema:Hosted::Certificate::Schema.to_string(),
-
-		Machine:Hosted::Derivation::MachineVersion.to_string(),
-
-		Domain:Contract::DomainID.to_string(),
-
-		Generator:String::new(),
-
-		Version:Contract::Version.to_string(),
-
-		Input:Key.clone(),
-
-		Key,
-
-		Dependencies:Vec::new(),
-
-		Stages:Vec::new(),
-
-		Inputs:Vec::new(),
-
-		Outputs:Vec::new(),
-
-		Findings:Vec::new(),
-
-		Invariants:Vec::new(),
-
-		Regen:String::new(),
-
-		Policy:String::new(),
-
-		Metadata:BTreeMap::new(),
-	};
-
-	Stamp(
-		&Input,
-		Matrix,
-		&[
-			(Contract::MatrixPath, Matrix_Text.as_str()),
-			(Contract::ReportPath, Report_Text.as_str()),
-		],
-		&mut Certificate,
-	);
-
-	Hosted::Certificate::JSON(&Certificate)
+	Hosted::Provenance::Emit::JSON(&Outcome.Certificate)
 		.map_err(|Cause| format!("feature conformance certificate: {Cause}"))
 }
 
@@ -680,40 +623,28 @@ pub fn Stamp_Provenance(
 
 	Certificate:&mut Hosted::Derivation::Certificate,
 ) {
-	let Matrix_Text = Matrix_JSON(Matrix).unwrap_or_default();
-
 	let Report_Text = Report(Matrix);
 
 	Stamp(
 		Input,
 		Matrix,
-		&[
-			(Contract::MatrixPath, Matrix_Text.as_str()),
-			(Contract::ReportPath, Report_Text.as_str()),
-		],
+		&[(Contract::ReportPath, Report_Text.as_str())],
 		Certificate,
 	);
 }
 
-/// Build the generated matrix, report and certificate under `Input.Root`.
+/// Build the generated report and certificate under `Input.Root`.
 pub fn Artifacts(
 	Input:&super::Derive::Input,
 
 	Output:&Matrix,
 ) -> Vec<Hosted::Derivation::Artifact> {
-	let Matrix_Text =
-		Matrix_JSON(Output).unwrap_or_else(|_| String::from("{}\n"));
-
 	let Report_Text = Report(Output);
 
 	let Certificate_Text = Certificate_JSON(&Input.Root, Output)
 		.unwrap_or_else(|_| String::from("{}\n"));
 
 	vec![
-		Hosted::Derivation::Artifact::New(
-			Input.Root.join(Contract::MatrixPath),
-			Matrix_Text,
-		),
 		Hosted::Derivation::Artifact::New(
 			Input.Root.join(Contract::ReportPath),
 			Report_Text,

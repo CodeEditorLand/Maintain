@@ -3,7 +3,8 @@
 //! ## Contract
 //!
 //! - `Run(Options) -> Report`: checks the fact snapshot under
-//!   `Element/Rest/Generated/Fact`:
+//!   `Element/Rest/Generated/Fact` (the remaining side-pass facts, `meta.json`
+//!   and the commit manifest) and the scanned rows in `Target/Knowledge.redb`:
 //!   - `manifest`: `manifest.json` exists, parses and carries the current
 //!     schema;
 //!   - `table-*`: every recorded table exists and its SHA-256 matches the
@@ -11,10 +12,9 @@
 //!   - `input-*`: every recorded side-pass input digest matches its file;
 //!   - `upstream-commit`: the recorded upstream git HEAD matches the current
 //!     checkout when both are known;
-//!   - `source-*` / `table-rows`: every row's `SourceSHA256` in the row-bearing
+//!   - `source-*`: every row's `SourceSHA256` in the store-backed row-bearing
 //!     tables (services, commands, channels, conditions, proxies, schemas)
-//!     matches the current upstream source file, and the row count matches the
-//!     manifest.
+//!     matches the current upstream source file.
 //!   - Emits one `Error` row per problem plus one `regenerate` row with the
 //!     exact regeneration instruction; emits a single `Pass` row when fresh.
 //! - `MUST` be read-only: never writes, never runs Rest and never invokes the
@@ -68,15 +68,15 @@ pub fn Run(Options:&Options::Struct) -> Report::Report {
 	Out
 }
 
-/// `Commands.rs` must equal a fresh emit from the current command facts.
+/// `Commands.rs` must equal a fresh emit from the current command store rows.
 fn Commands_Table(Root:&std::path::Path, Out:&mut Report::Report) {
 	const Relative:&str =
 		"Element/Mountain/Configuration/Generated/Rest/Commands.rs";
 
-	let Facts = Root.join(crate::Facts::Directory).join("commands.json");
+	let Facts = Root.join("Target").join("Knowledge.redb");
 
 	if !Facts.is_file() {
-		// The freshness rows above already name the missing fact table.
+		// The freshness rows above already name the missing store.
 		return;
 	}
 
@@ -116,7 +116,7 @@ fn Commands_Table(Root:&std::path::Path, Out:&mut Report::Report) {
 		Ok(Actual) if Actual == Expected => {
 			Out.Pass(
 				"commands-table",
-				"Commands.rs equals a fresh emit from commands.json",
+				"Commands.rs equals a fresh emit from the command table in Knowledge.redb",
 			)
 		},
 

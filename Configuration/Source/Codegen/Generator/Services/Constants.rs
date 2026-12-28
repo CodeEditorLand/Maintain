@@ -15,4 +15,8 @@ pub mod ManifestPath;
 
 pub mod Producer;
 
+pub mod RegistryRust;
+
+pub mod RegistryTypeScript;
+
 pub mod Target;

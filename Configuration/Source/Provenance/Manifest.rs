@@ -6,10 +6,14 @@
 //!   entry from the current bytes on disk; retired generator rows are skipped.
 //! - `JSON::Fn(&Manifest) -> String`: deterministic pretty JSON with a trailing
 //!   newline, field order owned by the model structs.
-//! - `Read::Fn(Root) -> Manifest`: parse the checked-in manifest, naming the
-//!   regeneration command when it is missing or malformed.
-//! - `Write::Fn(Root, &Manifest) -> bool`: write the manifest through
-//!   `Hosted::File::WriteChanged` and answer whether it changed.
+//! - `Rows(&Manifest) -> Vec<Row::Type>` projects the manifest header and
+//!   every entry into typed `Derived::ProvenanceLedger` rows.
+//! - `Read::Fn(Root) -> Manifest`: read and rebuild the manifest from the
+//!   typed rows in `Target/Knowledge.redb`, naming the regeneration command
+//!   when the rows are missing or malformed.
+//! - `Write::Fn(Root, &Manifest) -> bool`: publish the typed rows through
+//!   `Store::Derived::Publish::Fn` and answer whether they changed.
+//! - `Publish::Fn(Root) -> usize`: build the manifest and publish its rows.
 //!
 //! ## Limits
 //!
@@ -83,27 +87,15 @@ fn Entry(
 		(String::new(), String::new(), String::new(), String::new());
 
 	if !Certificate.is_empty() {
-		if let Ok(Text) = std::fs::read_to_string(Root.join(Certificate)) {
-			let Canonical = serde_json::from_str::<serde_json::Value>(&Text)
-				.ok()
-				.and_then(|Value| {
-					Value
-						.get("Schema")
-						.and_then(serde_json::Value::as_str)
-						.map(|Schema| Schema == Hosted::Certificate::Schema)
-				})
-				.unwrap_or(false);
+		if let Ok(Cert) = Hosted::Certificate::Read(Root, Certificate) {
+			if Cert.Schema == Hosted::Certificate::Schema {
+				Machine = Cert.Machine;
 
-			if Canonical {
-				if let Ok(Cert) = Hosted::Certificate::Parse(&Text) {
-					Machine = Cert.Machine;
+				Domain = Cert.Domain;
 
-					Domain = Cert.Domain;
+				Input = Cert.Input.0;
 
-					Input = Cert.Input.0;
-
-					Key = Cert.Key.0;
-				}
+				Key = Cert.Key.0;
 			}
 		}
 	}
@@ -190,7 +182,7 @@ pub fn Build(Root:&Path) -> Result<Manifest, String> {
 	})
 }
 
-/// Render the manifest as deterministic pretty JSON with a trailing newline.
+/// Render the manifest as deterministic pretty text for in-memory digests.
 pub fn JSON(Manifest:&Manifest) -> Result<String, String> {
 	let mut Text = serde_json::to_string_pretty(Manifest)
 		.map_err(|Why| format!("provenance manifest: {Why}"))?;
@@ -200,33 +192,302 @@ pub fn JSON(Manifest:&Manifest) -> Result<String, String> {
 	Ok(Text)
 }
 
-/// Read the checked-in manifest below `Root`.
+fn Column(
+	Name:&str,
+	Value:Store::Derived::Value::Enum,
+) -> Store::Derived::Column::Type {
+	Store::Derived::Column::Type { Name:Name.to_string(), Value }
+}
+
+fn Text_Column(Name:&str, Value:&str) -> Store::Derived::Column::Type {
+	Column(Name, Store::Derived::Value::Enum::Text(Value.to_string()))
+}
+
+fn Unsigned_Column(Name:&str, Value:usize) -> Store::Derived::Column::Type {
+	Column(Name, Store::Derived::Value::Enum::Unsigned(Value as u64))
+}
+
+fn Encode_Digest_Row(Row:&super::Model::Digest_Row::Struct) -> String {
+	format!(
+		"{}\t{}\t{}\t{}\t{}",
+		Row.Path, Row.Kind, Row.SHA256, Row.Bytes, Row.Policy
+	)
+}
+
+fn Decode_Digest_Row(Text:&str) -> Option<super::Model::Digest_Row::Struct> {
+	let Parts:Vec<&str> = Text.split('\t').collect();
+
+	if Parts.len() != 5 {
+		return None;
+	}
+
+	Some(super::Model::Digest_Row::Struct {
+		Path:Parts[0].to_string(),
+		Kind:Parts[1].to_string(),
+		SHA256:Parts[2].to_string(),
+		Bytes:Parts[3].parse().ok()?,
+		Policy:Parts[4].to_string(),
+	})
+}
+
+fn Entry_Row(
+	Section:&str,
+	Order:usize,
+	Entry:&super::Model::Entry::Struct,
+) -> Store::Derived::Row::Type {
+	Store::Derived::Row::Type {
+		Kind:Store::Derived::Kind::Enum::ProvenanceLedger,
+		Key:format!("{Section}/{}", Entry.ID),
+		Values:vec![
+			Text_Column("Kind", Section),
+			Unsigned_Column("Order", Order),
+			Text_Column("ID", &Entry.ID),
+			Text_Column("Producer", &Entry.Producer),
+			Text_Column("Version", &Entry.Version),
+			Text_Column("Schema", &Entry.Schema),
+			Text_Column("Machine", &Entry.Machine),
+			Text_Column("Domain", &Entry.Domain),
+			Text_Column("Input", &Entry.Input),
+			Text_Column("Key", &Entry.Key),
+			Text_Column("Certificate", &Entry.Certificate),
+			Text_Column("Regen", &Entry.Regen),
+			Text_Column("Policy", &Entry.Policy),
+			Column(
+				"Inputs",
+				Store::Derived::Value::Enum::TextList(
+					Entry.Inputs.iter().map(Encode_Digest_Row).collect(),
+				),
+			),
+			Column(
+				"Outputs",
+				Store::Derived::Value::Enum::TextList(
+					Entry.Outputs.iter().map(Encode_Digest_Row).collect(),
+				),
+			),
+		],
+		Provenance:String::from("Maintain.Provenance@Land.Provenance/1"),
+		Source_Digest:String::new(),
+	}
+}
+
+/// Build the typed `Derived::ProvenanceLedger` rows for one manifest.
+pub fn Rows(Manifest:&Manifest) -> Vec<Store::Derived::Row::Type> {
+	let mut Out:Vec<Store::Derived::Row::Type> = vec![Store::Derived::Row::Type {
+		Kind:Store::Derived::Kind::Enum::ProvenanceLedger,
+		Key:String::from("Manifest"),
+		Values:vec![
+			Text_Column("Kind", "Manifest"),
+			Text_Column("Schema", &Manifest.Schema),
+			Text_Column("Digest", &Manifest.Digest),
+			Text_Column("Generator", &Manifest.Generator),
+			Text_Column("Machine", &Manifest.Machine),
+			Text_Column("Ledger", &Manifest.Ledger),
+		],
+		Provenance:String::from("Maintain.Provenance@Land.Provenance/1"),
+		Source_Digest:String::new(),
+	}];
+
+	for (Order, Entry) in Manifest.Generators.iter().enumerate() {
+		Out.push(Entry_Row("Generator", Order, Entry));
+	}
+
+	for (Order, Entry) in Manifest.Artifacts.iter().enumerate() {
+		Out.push(Entry_Row("Artifact", Order, Entry));
+	}
+
+	Out
+}
+
+fn Column_Text(Row:&Store::Derived::Row::Type, Name:&str) -> String {
+	Row.Values
+		.iter()
+		.find(|Each| Each.Name == Name)
+		.and_then(|Each| {
+			match &Each.Value {
+				Store::Derived::Value::Enum::Text(Text) => Some(Text.clone()),
+
+				_ => None,
+			}
+		})
+		.unwrap_or_default()
+}
+
+fn Column_Unsigned(Row:&Store::Derived::Row::Type, Name:&str) -> usize {
+	Row.Values
+		.iter()
+		.find(|Each| Each.Name == Name)
+		.and_then(|Each| {
+			match &Each.Value {
+				Store::Derived::Value::Enum::Unsigned(Number) => {
+					Some(*Number as usize)
+				},
+
+				_ => None,
+			}
+		})
+		.unwrap_or_default()
+}
+
+fn Column_List(Row:&Store::Derived::Row::Type, Name:&str) -> Vec<String> {
+	Row.Values
+		.iter()
+		.find(|Each| Each.Name == Name)
+		.and_then(|Each| {
+			match &Each.Value {
+				Store::Derived::Value::Enum::TextList(Items) => {
+					Some(Items.clone())
+				},
+
+				_ => None,
+			}
+		})
+		.unwrap_or_default()
+}
+
+fn Entry_From_Row(
+	Row:&Store::Derived::Row::Type,
+) -> Option<super::Model::Entry::Struct> {
+	let Decode = |Name:&str| -> Option<Vec<super::Model::Digest_Row::Struct>> {
+		Column_List(Row, Name)
+			.iter()
+			.map(|Each| Decode_Digest_Row(Each))
+			.collect()
+	};
+
+	Some(super::Model::Entry::Struct {
+		ID:Column_Text(Row, "ID"),
+		Producer:Column_Text(Row, "Producer"),
+		Version:Column_Text(Row, "Version"),
+		Schema:Column_Text(Row, "Schema"),
+		Machine:Column_Text(Row, "Machine"),
+		Domain:Column_Text(Row, "Domain"),
+		Input:Column_Text(Row, "Input"),
+		Key:Column_Text(Row, "Key"),
+		Certificate:Column_Text(Row, "Certificate"),
+		Regen:Column_Text(Row, "Regen"),
+		Policy:Column_Text(Row, "Policy"),
+		Inputs:Decode("Inputs")?,
+		Outputs:Decode("Outputs")?,
+	})
+}
+
+/// Rebuild a manifest from its typed rows.
+pub fn From_Rows(Rows:&[Store::Derived::Row::Type]) -> Option<Manifest> {
+	let mut Header:Option<Store::Derived::Row::Type> = None;
+
+	let mut Generators:Vec<(usize, super::Model::Entry::Struct)> = Vec::new();
+
+	let mut Artifacts:Vec<(usize, super::Model::Entry::Struct)> = Vec::new();
+
+	for Row in Rows {
+		match Column_Text(Row, "Kind").as_str() {
+			"Manifest" => Header = Some(Row.clone()),
+
+			"Generator" => Generators
+				.push((Column_Unsigned(Row, "Order"), Entry_From_Row(Row)?)),
+
+			"Artifact" => Artifacts
+				.push((Column_Unsigned(Row, "Order"), Entry_From_Row(Row)?)),
+
+			_ => {},
+		}
+	}
+
+	let Header = Header?;
+
+	Generators.sort_by_key(|(Order, _)| *Order);
+
+	Artifacts.sort_by_key(|(Order, _)| *Order);
+
+	Some(Manifest {
+		Schema:Column_Text(&Header, "Schema"),
+		Digest:Column_Text(&Header, "Digest"),
+		Generator:Column_Text(&Header, "Generator"),
+		Machine:Column_Text(&Header, "Machine"),
+		Ledger:Column_Text(&Header, "Ledger"),
+		Generators:Generators.into_iter().map(|(_, Each)| Each).collect(),
+		Artifacts:Artifacts.into_iter().map(|(_, Each)| Each).collect(),
+	})
+}
+
+/// Read the typed manifest rows from `Target/Knowledge.redb`.
 pub fn Read(Root:&Path) -> Result<Manifest, String> {
-	let At = Root.join(super::Contract::Manifest_Relative);
+	let Store_Path = Root.join("Target").join("Knowledge.redb");
 
-	let Text = std::fs::read_to_string(&At).map_err(|Why| {
-		format!(
-			"provenance manifest {}: {Why}; regenerate with: {}",
-			At.display(),
-			super::Contract::Regen_Command
+	let Rows = match Store_Path.is_file() {
+		true => Store::Derived::Read::Fn(
+			&Store_Path,
+			Store::Derived::Kind::Enum::ProvenanceLedger,
 		)
-	})?;
+		.map_err(|Why| {
+			format!(
+				"provenance manifest {}: {Why}; regenerate with: {}",
+				super::Contract::Manifest_Relative,
+				super::Contract::Regen_Command
+			)
+		})?,
 
-	serde_json::from_str(&Text).map_err(|Why| {
+		false => Vec::new(),
+	};
+
+	if Rows.is_empty() {
+		return Err(format!(
+			"provenance manifest {} is missing; regenerate with: {}",
+			super::Contract::Manifest_Relative,
+			super::Contract::Regen_Command
+		));
+	}
+
+	From_Rows(&Rows).ok_or_else(|| {
 		format!(
-			"provenance manifest {}: {Why}; regenerate with: {}",
-			At.display(),
+			"provenance manifest {}: malformed derived rows; regenerate with: {}",
+			super::Contract::Manifest_Relative,
 			super::Contract::Regen_Command
 		)
 	})
 }
 
-/// Write the manifest through `Hosted::File::WriteChanged`; answer whether
-/// the bytes changed.
+/// Publish the typed manifest rows to `Target/Knowledge.redb`; answer whether
+/// they changed.
 pub fn Write(Root:&Path, Manifest:&Manifest) -> Result<bool, String> {
-	let At = Root.join(super::Contract::Manifest_Relative);
+	let Store_Path = Root.join("Target").join("Knowledge.redb");
 
-	let Text = JSON(Manifest)?;
+	let New = Rows(Manifest);
 
-	Hosted::File::WriteChanged::Fn(&At, &Text)
+	let Previous = match Store_Path.is_file() {
+		true => Store::Derived::Read::Fn(
+			&Store_Path,
+			Store::Derived::Kind::Enum::ProvenanceLedger,
+		)
+		.ok(),
+
+		false => None,
+	};
+
+	let Changed = Previous.as_deref() != Some(New.as_slice());
+
+	if let Some(Parent) = Store_Path.parent() {
+		std::fs::create_dir_all(Parent).map_err(|Why| {
+			format!("create derived store directory {}: {Why}", Parent.display())
+		})?;
+	}
+
+	Store::Derived::Publish::Fn(&Store_Path, &New)?;
+
+	Ok(Changed)
+}
+
+/// Build the fresh manifest and publish its typed rows.
+pub fn Publish(Root:&Path) -> Result<usize, String> {
+	let Manifest = Build(Root)?;
+
+	let Store_Path = Root.join("Target").join("Knowledge.redb");
+
+	if let Some(Parent) = Store_Path.parent() {
+		std::fs::create_dir_all(Parent).map_err(|Why| {
+			format!("create derived store directory {}: {Why}", Parent.display())
+		})?;
+	}
+
+	Store::Derived::Publish::Fn(&Store_Path, &Rows(&Manifest))
 }

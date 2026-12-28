@@ -13,18 +13,21 @@
 //! - Derives `Element/Mountain/permissions/default.toml`,
 //!   `Element/Mountain/capabilities/<name>.json` and
 //!   `Element/Mountain/Configuration/Generated/Tauri/Security.rs`.
-//! - Also derives the additive per-profile projection from the canonical
-//!   profile/feature inputs (the same `Template::Profiles::Resolve::All` +
-//!   `Codegen::Output::Tier::CargoFeatures::Of` join `FeatureMatrix` uses):
+//! - Also derives the additive per-profile projection from the one
+//!   feature/capability graph (`FeatureCore::Resolve::All`, whose typed
+//!   `FeatureSnapshot.CargoFeatures` already expands default members,
+//!   `FeatureCore` route gates, tier-derived features and the Air sidecar
+//!   projection through the registry `Requires` closure):
 //!   `Element/Mountain/Configuration/Generated/Tauri/SecurityProfiles.rs`
-//!   (typed profile-indexed table with deduplicated surfaces),
-//!   `Element/Mountain/Configuration/Generated/Tauri/Profiles/<profile>.json`
-//!   (profile-exact capability documents inlined by the opt-in build override)
-//!   and `Element/Mountain/permissions/profiles/<profile>.toml` (profile-exact
-//!   app permission aggregates). The aggregate `default` artifacts keep their
-//!   historical bytes; the profile projection uses `CommandsForFeatures` so
-//!   gated handlers are granted only by profiles that enable their
-//!   `#[cfg(feature = "...")]` gate.
+//!   (typed profile-indexed table with deduplicated surfaces) and
+//!   `Element/Mountain/permissions/profiles/<profile>.toml` (profile-exact app
+//!   permission aggregates). The profile-exact capability document stays in
+//!   memory on `ProfileProjection.CapabilityJSON` for the opt-in build override
+//!   (`TauriConfigOverride` derives it fresh through `ProfileProjectionFor`);
+//!   no per-profile JSON or `Manifest.json` file is emitted. The aggregate
+//!   `default` artifacts keep their historical bytes; the profile projection
+//!   uses `CommandsForFeatures` so gated handlers are granted only by profiles
+//!   that enable their `#[cfg(feature = "...")]` gate.
 //! - `Verb::Enum::Generate { Check }`: write-if-changed (through
 //!   `Runtime::Project::Fn`); `--Check` fails when any artefact would change.
 //! - `Verb::Enum::Verify`: read-only validation of freshness, ACL completeness,
@@ -115,12 +118,6 @@ pub const GENERATED_SECURITY:&str =
 pub const GENERATED_SECURITY_PROFILES:&str =
 	"Element/Mountain/Configuration/Generated/Tauri/SecurityProfiles.rs";
 
-/// Per-profile capability documents. They live outside `capabilities/` so
-/// Tauri never enables them implicitly; the opt-in build override inlines the
-/// active profile's document into `app.security.capabilities`.
-pub const PROFILE_CAPABILITIES_DIR:&str =
-	"Element/Mountain/Configuration/Generated/Tauri/Profiles";
-
 /// Per-profile app permission files, discovered by Tauri's recursive
 /// `permissions/**/*` scan. They only define identifiers; nothing is granted
 /// until a capability references the profile-scoped identifier.
@@ -150,12 +147,6 @@ const PROFILE_INPUT_ROOTS:&[&str] = &[
 	"Element/Maintain/Configuration/Source/Codegen/Output/Tier/Table/Capabilities.rs",
 ];
 
-/// The generated surface manifest (typed facts + artefact digests). The one
-/// provenance certificate shape is `Hosted::Derivation::Certificate`, emitted
-/// by `Tools TauriSurface Certificate` / `Machine::Derive`.
-pub const MANIFEST:&str =
-	"Element/Mountain/Configuration/Generated/Tauri/Manifest.json";
-
 /// The canonical `Land.Certificate/1` provenance certificate for this
 /// generator (one `Hosted::Derivation::Certificate`: Deriver key, input and
 /// output digest rows, typed surface facts in `Metadata`).
@@ -166,9 +157,8 @@ pub const CERTIFICATE:&str =
 pub const DEFAULT_MIME_TABLE:&str =
 	"Substrate/Hosted/Source/MIME/FromExtension.rs";
 
-/// The Rest-reflected tauri config fact, when present.
-pub const TAURI_CONFIG_FACT:&str =
-	"Element/Rest/Generated/Fact/tauriConfig.json";
+/// The knowledge store holding the typed `Store::Upstream::TauriConfig` rows.
+pub const TAURI_CONFIG_FACT:&str = "Target/Knowledge.redb";
 
 /// The one command that regenerates every artefact.
 pub const REGENERATE_COMMAND:&str =
@@ -483,7 +473,8 @@ pub struct ProfileProjection {
 	/// CSP directive/value pairs for the profile's Tauri config.
 	pub Csp:Vec<(String, String)>,
 
-	/// Rendered capability document (`Profiles/<profile>.json`).
+	/// Rendered capability document for the opt-in build override; it stays
+	/// in memory and is never written to a file.
 	pub CapabilityJSON:String,
 
 	/// Rendered app permission TOML (`permissions/profiles/<profile>.toml`).
@@ -874,11 +865,6 @@ pub fn RenderArtifacts(Root:&std::path::Path) -> Result<Artifacts, String> {
 
 	for Projection in &Profiles {
 		Files.push((
-			format!("{PROFILE_CAPABILITIES_DIR}/{}.json", Projection.Profile),
-			Projection.CapabilityJSON.clone(),
-		));
-
-		Files.push((
 			format!("{PROFILE_PERMISSIONS_DIR}/{}.toml", Projection.Profile),
 			Projection.PermissionTOML.clone(),
 		));
@@ -893,14 +879,7 @@ pub fn RenderArtifacts(Root:&std::path::Path) -> Result<Artifacts, String> {
 
 	let Manifest = ManifestFrom(Root, &Base)?;
 
-	let mut ManifestText = serde_json::to_string_pretty(&Manifest)
-		.map_err(|Cause| format!("manifest serialisation: {Cause}"))?;
-
-	ManifestText.push('\n');
-
-	let mut Files = Base.Files.clone();
-
-	Files.push((MANIFEST.to_string(), ManifestText));
+	let mut Files = Base.Files;
 
 	let CertificateText = RenderCertificate(Root, &Files, &Manifest)?;
 
@@ -2738,90 +2717,73 @@ pub fn ValidateRepository(Root:&std::path::Path) -> Validation {
 		let FactPath = Root.join(TAURI_CONFIG_FACT);
 
 		if FactPath.exists() {
-			match ReadJSON(&FactPath) {
-				Ok(Fact) => {
-					if let Some(Rows) = Fact.as_array() {
-						let mut ByKey:std::collections::BTreeMap<
-							String,
-							serde_json::Value,
-						> = std::collections::BTreeMap::new();
+			match Store::Upstream::TauriConfig::Read(&FactPath) {
+				Ok(Rows) => {
+					let mut ByKey:std::collections::BTreeMap<
+						String,
+						serde_json::Value,
+					> = std::collections::BTreeMap::new();
 
-						for Row in Rows {
-							let Key = Row
-								.get("Key")
-								.and_then(|Each| Each.as_str())
-								.unwrap_or("")
-								.to_string();
+					for Row in &Rows {
+						ByKey.insert(
+							Row.Key.clone(),
+							serde_json::Value::String(Row.Value.clone()),
+						);
+					}
 
-							let Value = Row
-								.get("Value")
-								.cloned()
-								.unwrap_or(serde_json::Value::Null);
-
-							ByKey.insert(Key, Value);
-						}
-
-						if let Some(Object) = BaseCsp.as_object() {
-							for (Directive, RawValue) in Object {
-								let ExpectedValue = match RawValue {
-									serde_json::Value::Array(Items) => {
-										serde_json::Value::String(
-											Items
-												.iter()
-												.map(|Each| {
-													match Each {
+					if let Some(Object) = BaseCsp.as_object() {
+						for (Directive, RawValue) in Object {
+							let ExpectedValue = match RawValue {
+								serde_json::Value::Array(Items) => {
+									serde_json::Value::String(
+										Items
+											.iter()
+											.map(|Each| {
+												match Each {
 													serde_json::Value::String(Text) => {
 														Text.clone()
 													},
 
 													Other => Other.to_string(),
 												}
-												})
-												.collect::<Vec<_>>()
-												.join(" "),
-										)
-									},
+											})
+											.collect::<Vec<_>>()
+											.join(" "),
+									)
+								},
 
-									Other => Other.clone(),
-								};
+								Other => Other.clone(),
+							};
 
-								let FactKey =
-									format!("app.security.csp.{Directive}");
+							let FactKey =
+								format!("app.security.csp.{Directive}");
 
-								if ByKey.get(&FactKey) != Some(&ExpectedValue) {
-									Result.Warnings.push(format!(
+							if ByKey.get(&FactKey) != Some(&ExpectedValue) {
+								Result.Warnings.push(format!(
 										"{TAURI_CONFIG_FACT}: CSP fact \"{FactKey}\" disagrees with {TAURI_CONFIG_BASE}; refresh the Rest tauriConfig fact"
 									));
-								}
 							}
 						}
+					}
 
-						let HasDevCspRows = Rows.iter().any(|Row| {
-							Row.get("Key")
-								.and_then(|Each| Each.as_str())
-								.map(|Key| {
-									Key.starts_with("app.security.devCsp")
-								})
-								.unwrap_or(false)
-						});
+					let HasDevCspRows = Rows
+						.iter()
+						.any(|Row| Row.Key.starts_with("app.security.devCsp"));
 
-						if HasDevCspRows
-							&& BaseConfig
-								.pointer("/app/security/devCsp")
-								.is_none()
-						{
-							Result.Warnings.push(format!(
+					if HasDevCspRows
+						&& BaseConfig.pointer("/app/security/devCsp").is_none()
+					{
+						Result.Warnings.push(format!(
 								"{TAURI_CONFIG_FACT}: fact still carries app.security.devCsp rows after devCsp was removed from {TAURI_CONFIG_BASE}; refresh the Rest tauriConfig fact"
 							));
-						}
-
-						Result.TauriConfigFactRows = Some(Rows.len());
 					}
+
+					Result.TauriConfigFactRows = Some(Rows.len());
 				},
 
 				Err(Cause) => {
 					Result.Warnings.push(format!(
-						"{TAURI_CONFIG_FACT}: cannot cross-check CSP fact ({Cause})"
+						"{TAURI_CONFIG_FACT}: cannot cross-check CSP rows ({Cause})"
 					));
 				},
 			}
@@ -3309,72 +3271,36 @@ pub fn CommandsForFeatures(
 /// Canonical resolved feature set of every Land profile, in profile-name
 /// order: `(profile name, Cargo profile, sorted unique Mountain features)`.
 ///
-/// Uses the same two canonical calls `FeatureMatrix::Derive::Fn` composes for
-/// its profile rows: `Template::Profiles::Resolve::All` and
-/// `Codegen::Output::Tier::CargoFeatures::Of`. The VS Code knowledge counts
-/// are intentionally not joined here because they do not affect the Tauri
-/// capability, permission or CSP projection.
+/// Consumes the one feature/capability graph
+/// `crate::FeatureCore::Resolve::All(Root)`: each typed `FeatureSnapshot`
+/// already carries the effective `CargoFeatures` (Cargo default members,
+/// raw profile features, tier-derived features and the Air sidecar projection,
+/// expanded through the registry `Requires` closure — `FeatureCore` implies
+/// the five route gates, so `#[cfg(feature = "Route*")]` handlers such as
+/// `MountainChannelFrame` are included exactly when Cargo compiles them).
+/// This module never re-joins `Template::Profiles::Resolve` with
+/// `Codegen::Output::Tier::CargoFeatures` and keeps no second profile table.
 ///
 /// # Errors
 ///
-/// Returns a message naming the source when the workspace configuration,
-/// route pairings or a profile environment cannot be resolved.
+/// Returns a message naming the source when the FeatureCore graph cannot be
+/// resolved (workspace configuration, route pairings or a profile environment).
 pub fn ResolvedProfileFeatures(
 	Root:&std::path::Path,
 ) -> Result<Vec<(String, String, Vec<String>)>, String> {
-	let Config =
-		crate::Configuration::Load::Workspace::Fn(&Root.to_string_lossy())
-			.map_err(|Each| format!("Land configuration: {Each}"))?;
-
-	let Pairings = crate::Template::Profiles::Source::Fn(Root)
-		.map_err(|Each| format!("route pairings: {Each}"))?;
-
-	let Resolved =
-		crate::Template::Profiles::Resolve::All(Root, &Config, &Pairings)
-			.map_err(|Each| format!("route profiles: {Each}"))?;
+	let Snapshots = crate::FeatureCore::Resolve::All(Root)?;
 
 	let mut Out:Vec<(String, String, Vec<String>)> =
-		Vec::with_capacity(Resolved.len());
+		Vec::with_capacity(Snapshots.len());
 
-	for Profile in &Resolved {
-		let Derived:Vec<&'static str> =
-			crate::Codegen::Output::Tier::CargoFeatures::Of(|Key| {
-				Profile.Environment.get(Key).map(String::as_str)
-			});
-
-		let mut Features = Profile.Features.clone();
-
-		// Unified core: `FeatureCore` implies all five route capabilities, so
-		// expand it before the `#[cfg(feature = "Route*")]` handler inclusion
-		// decision (for example `MountainChannelFrame`, gated by `RouteIPC`).
-		if Features.iter().any(|Each| {
-			Each.as_str()
-
-				== crate::Build::Resolution::Route::Output::Features::Core_Feature
-		}) {
-			for Gate in crate::Build::Resolution::Route::Output::Features::Core_Route_Gates
-			{
-				if !Features.iter().any(|Each| Each.as_str() == Gate) {
-					Features.push(Gate.to_string());
-				}
-			}
-		}
-
-		for Feature in &Derived {
-			if !Features.iter().any(|Each| Each == Feature) {
-				Features.push((*Feature).to_string());
-			}
-		}
+	for Snapshot in Snapshots {
+		let mut Features = Snapshot.CargoFeatures;
 
 		Features.sort();
 
 		Features.dedup();
 
-		Out.push((
-			Profile.Name.clone(),
-			Profile.Cargo_Profile.clone(),
-			Features,
-		));
+		Out.push((Snapshot.Profile, Snapshot.CargoProfile, Features));
 	}
 
 	Out.sort_by(|Left, Right| Left.0.cmp(&Right.0));
@@ -3855,8 +3781,10 @@ pub struct ManifestArtifact {
 /// facts derived from the parsed handler registrations, capability descriptor,
 /// authored webview sources, CSP and MIME table, plus the SHA-256 of every
 /// artefact the generator would write. A build can compare its own derivation
-/// with this manifest without reading generated projections. The one
-/// provenance *certificate* shape is `Hosted::Derivation::Certificate`.
+/// with this manifest without reading generated projections. It is carried in
+/// memory and embedded in the canonical certificate's `Metadata.Surface`; no
+/// `Manifest.json` file is emitted. The one provenance *certificate* shape is
+/// `Hosted::Derivation::Certificate`.
 #[derive(Debug, Clone, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
 pub struct SurfaceManifest {
 	/// Manifest schema identifier.
@@ -3952,9 +3880,7 @@ pub fn ManifestFrom(
 	let Artifacts = Rendered
 		.Files
 		.iter()
-		.filter(|(Path, _)| {
-			Path.as_str() != MANIFEST && Path.as_str() != CERTIFICATE
-		})
+		.filter(|(Path, _)| Path.as_str() != CERTIFICATE)
 		.map(|(Path, Text)| {
 			ManifestArtifact {
 				Path:Path.clone(),
@@ -4026,7 +3952,7 @@ pub fn ManifestFrom(
 }
 
 /// Render the typed Tauri surface manifest as pretty JSON with a trailing
-/// newline.
+/// newline for in-memory inspection and tests; no file is written.
 ///
 /// # Errors
 ///

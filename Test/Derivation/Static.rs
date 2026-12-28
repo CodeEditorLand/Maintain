@@ -126,18 +126,25 @@ fn Collect_Consts(
 }
 
 /// Resolve one `const ID` expression to its string value: a literal, a
-/// same-file constant, or `Module::NAME` declared in `Module.rs`.
+/// same-file constant, or a module-path constant resolved against the
+/// declaring file's own module directory (so same-named `Contract.rs`/
+/// `Render.rs` modules in different domains never collide), falling back to
+/// the stem-keyed table for legacy `crate::` paths.
 fn Resolve_ID(
 	Expr:&syn::Expr,
 	Same_File:&BTreeMap<(String, String), String>,
 	All:&BTreeMap<(String, String), String>,
+	Dir:&str,
+	By_Path:&BTreeMap<(String, String), String>,
 ) -> Option<String> {
 	match Expr {
 		syn::Expr::Lit(syn::ExprLit { lit: syn::Lit::Str(Value), .. }) => {
 			Some(Value.value())
 		},
 
-		syn::Expr::Group(Group) => Resolve_ID(&Group.expr, Same_File, All),
+		syn::Expr::Group(Group) => {
+			Resolve_ID(&Group.expr, Same_File, All, Dir, By_Path)
+		},
 
 		syn::Expr::Path(Path) => {
 			let Segments:Vec<String> = Path
@@ -156,7 +163,57 @@ fn Resolve_ID(
 				},
 
 				[.., Module, Name] => {
-					All.get(&(Module.clone(), Name.clone())).cloned()
+					let Module_Path:Vec<String> = Segments
+						[..Segments.len() - 1]
+						.iter()
+						.filter(|Each| Each.as_str() != "crate")
+						.cloned()
+						.collect();
+
+					let mut Base:Vec<String> =
+						match Segments.first().map(String::as_str) {
+							Some("super") => {
+								let mut Parts:Vec<String> = Dir
+									.split('/')
+									.filter(|Each| !Each.is_empty())
+									.map(str::to_string)
+									.collect();
+
+								Parts.pop();
+
+								Parts
+							},
+
+							Some("self") => {
+								Dir.split('/')
+									.filter(|Each| !Each.is_empty())
+									.map(str::to_string)
+									.collect()
+							},
+
+							Some("crate") => Vec::new(),
+
+							_ => {
+								Dir.split('/')
+									.filter(|Each| !Each.is_empty())
+									.map(str::to_string)
+									.collect()
+							},
+						};
+
+					for Part in &Module_Path {
+						if Part == "super" {
+							Base.pop();
+						} else if Part != "self" {
+							Base.push(Part.clone());
+						}
+					}
+
+					let Candidate = Base.join("/");
+
+					By_Path.get(&(Candidate, Name.clone())).cloned().or_else(
+						|| All.get(&(Module.clone(), Name.clone())).cloned(),
+					)
 				},
 
 				_ => None,
@@ -200,6 +257,18 @@ fn Every_Maintain_Domain_Is_Registered() {
 		Collect_Consts(Stem, Text, &mut All_Consts);
 	}
 
+	// Path-keyed constants (relative module path without `.rs`, e.g.
+	// `Ownership/Contract`) so `super::Contract::Domain_ID` resolves to the
+	// owning module instead of whichever same-stem file sorted last.
+	let mut By_Path:BTreeMap<(String, String), String> = BTreeMap::new();
+
+	for (_, File, Text) in &Texts {
+		let Key =
+			Relative(&Source, File).trim_end_matches(".rs").replace('\\', "/");
+
+		Collect_Consts(&Key, Text, &mut By_Path);
+	}
+
 	let Registered:BTreeSet<String> =
 		Catalog::All().iter().map(|Each| Each.ID.to_string()).collect();
 
@@ -228,6 +297,12 @@ fn Every_Maintain_Domain_Is_Registered() {
 		let mut Same_File:BTreeMap<(String, String), String> = BTreeMap::new();
 
 		Collect_Consts(Stem, Text, &mut Same_File);
+
+		let Dir = Relative(&Source, File)
+			.trim_end_matches(".rs")
+			.rsplit_once('/')
+			.map(|(Parent, _)| Parent.to_string())
+			.unwrap_or_default();
 
 		for Item in &Ast.items {
 			let syn::Item::Impl(Impl) = Item else {
@@ -277,9 +352,9 @@ fn Every_Maintain_Domain_Is_Registered() {
 
 			let Where = Relative(&Source, File);
 
-			match Mut_ID
-				.and_then(|Expr| Resolve_ID(Expr, &Same_File, &All_Consts))
-			{
+			match Mut_ID.and_then(|Expr| {
+				Resolve_ID(Expr, &Same_File, &All_Consts, &Dir, &By_Path)
+			}) {
 				Some(ID) => Found.push((ID, Where)),
 
 				None => Unresolved.push(Where),

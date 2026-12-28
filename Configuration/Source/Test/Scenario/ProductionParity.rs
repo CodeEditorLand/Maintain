@@ -1,0 +1,456 @@
+//! # Test::Scenario::ProductionParity: the migrated production-parity plan
+//!
+//! ## Contract
+//!
+//! - `SCHEMA` (`land.production-parity.report/1`) and `LANE`
+//!   (`production-parity`): the external report identifiers preserved verbatim.
+//! - `Package::Inspect(Directory) -> Value`: the packaged-app evidence the Node
+//!   `inspectPackage` produced: resolved directory, app directory,
+//!   `Mountain.exe` path and stats, builtin Git presence and the `BUILD.json`
+//!   summary.
+//! - `Extension::Evidence(Directory) -> Value`: the extension-directory
+//!   evidence (`exists`, sorted extension directories, Prettier extension
+//!   presence and directory).
+//! - `Plan::Build(&Options, &Locate::Environment) -> Result<Value, String>`:
+//!   the `mode: "plan"` report with `launchExecuted: false`, the planned run
+//!   paths, the launch environment and its validation, the located
+//!   extension-host log and `gate.pass: null` (plan only, no gate was
+//!   evaluated).
+//! - `Environment`: re-exported pure launch-environment build/validate.
+//! - `MUST` not launch, stop or modify a product process; the plan is a pure
+//!   read of the package, the extension directory and the log pointer.
+//!
+//! ## Limits
+//!
+//! - Migrates the plan half of the production-parity lane; the live launch,
+//!   attach and UI gate evaluators remain in the external Node harness until
+//!   their CDP scenarios move onto `Test::Scenario::Adapter::CDP`.
+//! - Per-check `detail` objects are advisory; `pass` and `failed` are the gate
+//!   contract.
+
+pub mod Environment;
+
+/// Report schema of the production-parity lane.
+pub const SCHEMA:&str = "land.production-parity.report/1";
+
+/// Lane identifier.
+pub const LANE:&str = "production-parity";
+
+/// Default CDP port of the lane.
+pub const DEFAULT_CDP_PORT:u16 = 9333;
+
+/// Prettier extension identifier.
+pub const PRETTIER_EXTENSION_ID:&str = "esbenp.prettier-vscode";
+
+/// Git extension identifier.
+pub const GIT_EXTENSION_ID:&str = "vscode.git";
+
+/// Options for one plan report.
+#[derive(Clone, Debug)]
+pub struct Options {
+	/// Packaged app directory to inspect.
+	pub Package_Directory:PathBuf,
+
+	/// Extension directory the run would use.
+	pub Extension_Source:PathBuf,
+
+	/// `snapshot` or `live`.
+	pub Extension_Mode:String,
+
+	/// Root under which `plan-<timestamp>` run directories are planned.
+	pub Runs_Directory:PathBuf,
+
+	/// Generated timestamp (UTC RFC 3339 milliseconds).
+	pub Generated_At:String,
+
+	/// Log locate options (explicit path or logs directory override).
+	pub Log_Options:super::Log::Locate::Options,
+}
+
+/// Reads one JSON file, returning `None` when absent or malformed.
+fn Read_JSON(Path:&Path) -> Option<Value> {
+	let Text = std::fs::read_to_string(Path).ok()?;
+
+	serde_json::from_str::<Value>(&Text).ok()
+}
+
+/// Reads one optional JSON field, preferring the first present spelling.
+fn Pick<'A>(Document:&'A Value, Keys:&[&str]) -> Option<&'A Value> {
+	for Key in Keys {
+		if let Some(Value) = Document.get(*Key) {
+			if !Value.is_null() {
+				return Some(Value);
+			}
+		}
+	}
+
+	None
+}
+
+/// Turns an optional JSON value into a JSON null when absent.
+fn Or_Null(Value:Option<&Value>) -> Value {
+	Value.cloned().unwrap_or(Value::Null)
+}
+
+/// Formats one epoch-millisecond stamp as UTC RFC 3339 milliseconds.
+fn Iso_Millis(Milliseconds:u128) -> String {
+	chrono::DateTime::<chrono::Utc>::from_timestamp_millis(
+		Milliseconds.min(i64::MAX as u128) as i64,
+	)
+	.map(|Value| Value.to_rfc3339_opts(chrono::SecondsFormat::Millis, true))
+	.unwrap_or_default()
+}
+
+/// Formats a generated timestamp for a run directory name.
+pub fn Timestamp_For_File(Generated_At:&str) -> String {
+	Generated_At.replace([':', '.'], "-")
+}
+
+/// Reads the packaged-app evidence of one directory.
+pub fn Inspect_Package(Package_Directory:&Path) -> Value {
+	let Resolved = std::path::absolute(Package_Directory)
+		.unwrap_or_else(|_| Package_Directory.to_path_buf());
+
+	let App_Directory = Resolved.join("app");
+
+	let Executable_Path = App_Directory.join("Mountain.exe");
+
+	let Build_File = Resolved.join("BUILD.json");
+
+	let Build_Exists = Build_File.exists();
+
+	let Build_Document =
+		if Build_Exists { Read_JSON(&Build_File) } else { None };
+
+	let Executable_Exists = Executable_Path.exists();
+
+	let Executable_Stats = if Executable_Exists {
+		let Metadata = std::fs::metadata(&Executable_Path).ok();
+
+		match Metadata {
+			Some(Metadata) => {
+				let Milliseconds = Metadata
+					.modified()
+					.ok()
+					.and_then(|Time| {
+						Time.duration_since(std::time::UNIX_EPOCH).ok()
+					})
+					.map(|Duration| Duration.as_millis())
+					.unwrap_or(0);
+
+				serde_json::json!({
+					"size": Metadata.len(),
+					"modifiedAt": Iso_Millis(Milliseconds),
+				})
+			},
+
+			None => Value::Null,
+		}
+	} else {
+		Value::Null
+	};
+
+	let Builtin_Git_Candidates = [
+		App_Directory
+			.join("Static")
+			.join("extensions")
+			.join("git")
+			.join("package.json"),
+		App_Directory
+			.join("Static")
+			.join("Application")
+			.join("extensions")
+			.join("git")
+			.join("package.json"),
+		App_Directory
+			.join("Resources")
+			.join("extensions")
+			.join("git")
+			.join("package.json"),
+	];
+
+	let Builtin_Git_Present =
+		Builtin_Git_Candidates.iter().any(|Candidate| Candidate.exists());
+
+	let Build = if Build_Exists {
+		let Keys:Vec<String> = Build_Document
+			.as_ref()
+			.and_then(Value::as_object)
+			.map(|Object| Object.keys().take(40).cloned().collect())
+			.unwrap_or_default();
+
+		let Document = Build_Document.as_ref();
+
+		serde_json::json!({
+			"path": Build_File.display().to_string(),
+			"declaredExecutableSHA256": Document.and_then(|Value| Pick(Value, &["exeSha256"])).cloned().unwrap_or(Value::Null),
+			"profile": Document.and_then(|Value| Pick(Value, &["profile", "Profile"])).cloned().unwrap_or(Value::Null),
+			"buildKind": Document.and_then(|Value| Pick(Value, &["buildKind"])).cloned().unwrap_or(Value::Null),
+			"features": Document.and_then(|Value| Pick(Value, &["features", "cargoFeatures"])).cloned().unwrap_or(Value::Null),
+			"builtAt": Document.and_then(|Value| Pick(Value, &["builtAt", "generatedAt"])).cloned().unwrap_or(Value::Null),
+			"keys": Keys,
+		})
+	} else {
+		serde_json::json!({
+			"path": Build_File.display().to_string(),
+			"exists": false,
+			"error": Value::Null,
+		})
+	};
+
+	serde_json::json!({
+		"directory": Resolved.display().to_string(),
+		"appDirectory": App_Directory.display().to_string(),
+		"executablePath": Executable_Path.display().to_string(),
+		"executableExists": Executable_Exists,
+		"executableStats": Executable_Stats,
+		"builtinGitPresent": Builtin_Git_Present,
+		"build": Build,
+	})
+}
+
+/// Reads the extension-directory evidence of one directory.
+pub fn Read_Extension_Directory(Extensions_Directory:&Path) -> Value {
+	let Directory = Extensions_Directory.display().to_string();
+
+	let Exists = Extensions_Directory.exists();
+
+	let mut Extension_Directories:Vec<String> = Vec::new();
+
+	let mut Prettier_Present = false;
+
+	let mut Prettier_Directory:Option<String> = None;
+
+	if Exists {
+		if let Ok(Entries) = std::fs::read_dir(Extensions_Directory) {
+			for Entry in Entries.flatten() {
+				let Is_Directory = Entry
+					.file_type()
+					.map(|Kind| Kind.is_dir())
+					.unwrap_or(false);
+
+				if !Is_Directory {
+					continue;
+				}
+
+				let Name = Entry.file_name().to_string_lossy().into_owned();
+
+				Extension_Directories.push(Name.clone());
+
+				let Prefix = format!("{PRETTIER_EXTENSION_ID}-");
+
+				if Name.to_ascii_lowercase().starts_with(Prefix.as_str()) {
+					let Package = Entry.path().join("package.json");
+
+					if Package.exists() {
+						Prettier_Present = true;
+
+						Prettier_Directory =
+							Some(Entry.path().display().to_string());
+					}
+				}
+			}
+		}
+	}
+
+	Extension_Directories.sort();
+
+	serde_json::json!({
+		"directory": Directory,
+		"exists": Exists,
+		"extensionDirectories": Extension_Directories,
+		"prettierExtensionPresent": Prettier_Present,
+		"prettierExtensionDirectory": Prettier_Directory,
+	})
+}
+
+/// The limitations list recorded in every plan report.
+pub fn Limitations() -> Vec<String> {
+	vec![
+		String::from(
+			"Requires a secondary monitor for the canonical no-focus launcher; the launcher refuses to activate/focus the app on the primary display.",
+		),
+		String::from(
+			"Launch mode opens the real packaged app against the real default user-data profile (%APPDATA%/%LOCALAPPDATA% fiddee.editor.binary); it appends exthost.log and may update recent-workspace/window state. Extension mode snapshot copies ~/.fiddee/extensions into the run directory and passes Lodge=<snapshot> so the real user extension directory is not modified.",
+		),
+		String::from(
+			"CDP attachment uses the debug build's CdpPort env (an automation-only port); it does not set Smoke=1, USER_DATA_PATH, LAND_TAURI_DISABLE_LODGE or DebugREPL.",
+		),
+		String::from(
+			"Attach mode is diagnostic: it cannot guarantee the exthost.log tail belongs to the inspected process and does not supply the fresh workspace expected-file assertions unless --workspace/--expected-changed-file are given.",
+		),
+		String::from(
+			"Prettier verification is activation + statusbar-item identity/uniqueness (prettier.status, text Prettier); this lane does not yet execute formatDocument or click the item.",
+		),
+		String::from(
+			"Global [id] uniqueness is gated on the final .monaco-workbench snapshot plus statusbar/part observer records; the observer starts after CDP attach and cannot see duplicates that existed and vanished before attach.",
+		),
+		String::from(
+			"Statusbar duplicate aria-label/title/text lists are collected as advisory evidence and are not hard gate checks.",
+		),
+		String::from(
+			"No product build or source change is performed by this lane.",
+		),
+	]
+}
+
+/// Builds the validation JSON block from the pure gate.
+pub fn Validation_JSON(
+	Gate:&Environment::Gate,
+
+	Launch_Environment:&BTreeMap<String, String>,
+
+	Extension_Mode:&str,
+) -> Value {
+	let mut Checks = serde_json::Map::new();
+
+	for (Name, Pass) in &Gate.Checks {
+		let Detail = match Name.as_str() {
+			"noForbiddenKeys" | "noDebugREPLOrTestOverrides" => {
+				serde_json::json!({
+					"present": Gate.Forbidden_Keys_Present,
+				})
+			},
+
+			"noUnexpectedKeys" => {
+				serde_json::json!({
+					"unexpected": Gate.Unexpected_Keys,
+				})
+			},
+
+			"workspaceOpenPresent" => {
+				serde_json::json!({
+					"value": Launch_Environment.get("Open"),
+				})
+			},
+
+			"lodgeOnlyForSnapshot" | "lodgeIsNotForbiddenOverride" => {
+				serde_json::json!({
+					"extensionMode": Extension_Mode,
+					"lodge": Launch_Environment.get("Lodge"),
+				})
+			},
+
+			_ => {
+				serde_json::json!({
+					"present": Gate.Forbidden_Keys_Present,
+				})
+			},
+		};
+
+		Checks.insert(
+			Name.clone(),
+			serde_json::json!({
+				"pass": Pass,
+				"detail": Detail,
+			}),
+		);
+	}
+
+	serde_json::json!({
+		"pass": Gate.Pass,
+		"failed": Gate.Failed,
+		"checks": Value::Object(Checks),
+		"environment": Launch_Environment,
+		"keys": Gate.Keys,
+		"forbiddenKeysPresent": Gate.Forbidden_Keys_Present,
+	})
+}
+
+/// Builds the complete `land.production-parity.report/1` plan report.
+pub fn Build_Plan(
+	Options:&Options,
+
+	Log_Environment:&super::Log::Locate::Environment,
+) -> Result<Value, String> {
+	let Generated_At = Options.Generated_At.clone();
+
+	let Run_Directory = Options
+		.Runs_Directory
+		.join(format!("plan-{}", Timestamp_For_File(&Generated_At)));
+
+	let Workspace_Path = Run_Directory.join("workspace");
+
+	let Snapshot = Options.Extension_Mode == "snapshot";
+
+	let Effective_Extension_Root = if Snapshot {
+		Run_Directory.join("profile-snapshot").join("extensions")
+	} else {
+		Options.Extension_Source.clone()
+	};
+
+	let Workspace_Text = Workspace_Path.display().to_string();
+
+	let Extension_Text = Effective_Extension_Root.display().to_string();
+
+	let Launch_Environment = Environment::Build(
+		&Workspace_Text,
+		if Snapshot { Some(Extension_Text.as_str()) } else { None },
+		&Options.Extension_Mode,
+	)?;
+
+	let Gate =
+		Environment::Validate(&Launch_Environment, &Options.Extension_Mode);
+
+	let Package_Info = Inspect_Package(&Options.Package_Directory);
+
+	let Extension_Evidence =
+		Read_Extension_Directory(&Options.Extension_Source);
+
+	let Located = super::Log::Locate::Fn(&Options.Log_Options, Log_Environment);
+
+	let Extension_Host_Log = match &Located.Selected {
+		Some(Entry) => {
+			serde_json::to_value(Entry)
+				.map_err(|Cause| format!("log entry JSON: {Cause}"))?
+		},
+
+		None => {
+			serde_json::json!({
+				"path": Located.Candidates.first(),
+				"exists": false,
+			})
+		},
+	};
+
+	let Active_File = Workspace_Path.join("src").join("app.js");
+
+	let Validation =
+		Validation_JSON(&Gate, &Launch_Environment, &Options.Extension_Mode);
+
+	Ok(serde_json::json!({
+		"schema": SCHEMA,
+		"lane": LANE,
+		"mode": "plan",
+		"generatedAt": Generated_At,
+		"launchExecuted": false,
+		"package": Package_Info,
+		"extensionSource": Extension_Evidence,
+		"plannedRun": {
+			"runDirectory": Run_Directory.display().to_string(),
+			"workspacePath": Workspace_Text,
+			"activeFilePath": Active_File.display().to_string(),
+			"modifiedFile": "src/app.js",
+			"untrackedFile": "notes/untracked-note.txt",
+			"expectedChangedFiles": ["app.js", "untracked-note.txt"],
+			"effectiveExtensionRoot": Extension_Text,
+			"extensionMode": Options.Extension_Mode,
+			"extensionSnapshotRequired": Snapshot,
+		},
+		"launchEnvironment": Launch_Environment,
+		"launchEnvironmentValidation": Validation,
+		"extensionHostLog": Extension_Host_Log,
+		"gate": {
+			"pass": Value::Null,
+			"note": "Plan only: no Mountain.exe was launched, no user state was touched, and no gate was evaluated. Run --launch for a real gate report.",
+		},
+		"limitations": Limitations(),
+	}))
+}
+
+use std::{
+	collections::BTreeMap,
+	path::{Path, PathBuf},
+};
+
+use serde_json::Value;

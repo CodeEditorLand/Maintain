@@ -2,13 +2,14 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(Directives)`: watches the fact, refuses a missing fact with
-//!   `Require_Fact`, renders through `Commands::Fn` and writes through
-//!   `Out(File, &Text)` (provenance banner + write-if-changed) into
+//! - `Fn(Directives)`: watches the shared `Knowledge.redb` store, refuses a
+//!   missing store with `Require_Fact`, renders the command registry from its
+//!   typed `Command` rows through `Commands::Fn` and writes through `Out(File,
+//!   &Text)` (provenance banner + write-if-changed) into
 //!   `Generated/Rest/Commands.rs`.
 //! - `MUST` run after the legacy registry settlement so the fact-derived table
 //!   is the final writer of `Commands.rs`.
-//! - Refuses a missing fact, a parse/render failure or a write failure.
+//! - Refuses a missing store, a table read/render failure or a write failure.
 //!
 //! ## Limits
 //!

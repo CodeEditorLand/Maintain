@@ -3,13 +3,14 @@
 //! ## Contract
 //!
 //! - `Commands_Render_Emits_Every_Fact_ID_And_Skips_Empty`: the
-//!   `Mountain::Fact::Commands` renderer emits every command id from the fact
-//!   rows (deduplicated by id + side), counts them and never emits a row with
-//!   an empty id.
-//! - `Fresh_Snapshot_Passes_Then_Detects_Source_And_Table_Drift`: a fact tree
-//!   with a matching manifest passes `Facts::Check`; editing an upstream source
-//!   file reports `source-digest`; editing a table without updating the
-//!   manifest reports `table-digest`.
+//!   `Mountain::Fact::Commands` renderer emits every command id from the
+//!   store's typed `Command` rows (deduplicated by id + side) and counts them;
+//!   the store contract refuses an empty id so none reaches the renderer.
+//! - `Fresh_Snapshot_Passes_Then_Detects_Source_And_Table_Drift`: a store with
+//!   matching source digests plus a fact tree with a matching manifest passes
+//!   `Facts::Check`; editing an upstream source file reports `source-digest`;
+//!   editing a staged side-pass table without updating the manifest reports
+//!   `table-digest`.
 //! - `Read_Only_Ensure_Refuses_Stale_Facts_Without_Writing`: `Ensure::Check`
 //!   and `Ensure::Auto` under `Facts::Read_Only` fail with the regeneration
 //!   instruction and leave the fact tree (including a missing manifest)
@@ -84,20 +85,51 @@ fn Row(
 	})
 }
 
-/// Write a command fact table and its manifest into `Root`.
+/// Write a command table into `Root/Target/Knowledge.redb` and a staged
+/// side-pass metadata table plus its manifest into `Root`.
 fn Fixture(Root:&PathBuf, Rows:&[serde_json::Value]) {
 	let Directory = Root.join(Facts::Directory);
 
 	std::fs::create_dir_all(&Directory).expect("fact dir");
 
-	let Bytes = serde_json::to_vec_pretty(Rows).expect("fact json");
+	std::fs::create_dir_all(Root.join("Target")).expect("target dir");
 
-	std::fs::write(Directory.join("commands.json"), &Bytes)
-		.expect("fact write");
+	let Store_Path = Root.join("Target").join("Knowledge.redb");
+
+	let Typed:Vec<Store::Contract::Command::Type> = Rows
+		.iter()
+		.filter(|Each| Each["ID"].as_str().is_some_and(|ID| !ID.is_empty()))
+		.map(|Each| serde_json::from_value(Each.clone()).expect("command row"))
+		.collect();
+
+	Store::Contract::Command::Write(&Store_Path, &Typed)
+		.expect("command store write");
+
+	let Command_Digest =
+		Store::Foundation::Family::Table_Digest::Fn(&Store_Path, "Command")
+			.expect("command digest");
+
+	let mut Digests = serde_json::Map::new();
+
+	Digests.insert(
+		String::from("Command"),
+		serde_json::Value::String(Command_Digest),
+	);
+
+	Store::Foundation::Family::Write_Metadata::Fn(
+		&Store_Path,
+		"Metadata/Rest.Fact/StoreTables",
+		&serde_json::Value::Object(Digests),
+	)
+	.expect("store digest metadata");
+
+	let Bytes = b"{\"matched\":[],\"scanned\":0,\"skipped\":0}";
+
+	std::fs::write(Directory.join("meta.json"), Bytes).expect("meta write");
 
 	let mut Manifest = Manifest::New("test", "1");
 
-	Manifest.Add_Table("commands.json", Rows.len(), &Bytes);
+	Manifest.Add_Table("meta.json", 0, Bytes);
 
 	Manifest.Write(&Directory).expect("manifest write");
 }
@@ -106,7 +138,7 @@ fn Fixture(Root:&PathBuf, Rows:&[serde_json::Value]) {
 fn Commands_Render_Emits_Every_Fact_ID_And_Skips_Empty() {
 	let Root = Temp("commands");
 
-	let Fact = Root.join("commands.json");
+	let Store_Path = Root.join("Knowledge.redb");
 
 	let Rows = vec![
 		Row("addRootFolder", "vs/a.ts", 1, "browser", None),
@@ -116,12 +148,18 @@ fn Commands_Render_Emits_Every_Fact_ID_And_Skips_Empty() {
 		Row("", "vs/d.ts", 5, "browser", None),
 	];
 
-	std::fs::write(&Fact, serde_json::to_string_pretty(&Rows).expect("json"))
-		.expect("write fact");
+	let Typed:Vec<Store::Contract::Command::Type> = Rows
+		.iter()
+		.filter(|Each| Each["ID"].as_str().is_some_and(|ID| !ID.is_empty()))
+		.map(|Each| serde_json::from_value(Each.clone()).expect("command row"))
+		.collect();
+
+	Store::Contract::Command::Write(&Store_Path, &Typed)
+		.expect("write commands");
 
 	let Text =
 		LibraryMaintain::Build::Transaction::Mountain::Fact::Commands::Fn::Fn(
-			&Fact,
+			&Store_Path,
 		)
 		.expect("render commands");
 
@@ -200,12 +238,13 @@ fn Fresh_Snapshot_Passes_Then_Detects_Source_And_Table_Drift() {
 		Stale.Summary()
 	);
 
-	// Table drift: editing the table without committing a new manifest.
-	let Path = Directory.join("commands.json");
+	// Table drift: editing the staged side-pass table without committing a new
+	// manifest.
+	let Path = Directory.join("meta.json");
 
 	let Mutated = std::fs::read_to_string(&Path)
 		.expect("read")
-		.replace("synthetic.command", "synthetic.command.tampered");
+		.replace("\"scanned\":0", "\"scanned\":1");
 
 	std::fs::write(&Path, Mutated).expect("tamper");
 

@@ -157,8 +157,9 @@ named arm; a new verb cannot be parsed and then forgotten.
 - `Default_Profile` maps `Browser`, `BrowserProxy` and `Node` to `debug`,
   `Electron` to `debug-electron`, and everything else to `debug-mountain`
 - `Build::Driver::CLI::Fn` dispatches the subcommands `Build`, `ListProfiles`,
-  `ShowProfile`, `ValidateProfile` and `Resolve`, then handles `--Variant` or
-  `--Flavor` before `--Profile`
+  `ShowProfile`, `ValidateProfile`, `Resolve` and `Plan`, then handles
+  `--Variant` or `--Flavor` before `--Profile`; `Build`, `ShowProfile`,
+  `Resolve` and `Plan` resolve through `Build::Resolution::Plan`
 - A real build takes the advisory lock at `Target/Build.lock`; a second live
   build is refused with the owner pid, and a stale lock is recovered when the OS
   releases it

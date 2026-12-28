@@ -22,20 +22,19 @@ pub fn Fn() -> Result<(), String> {
 	let At = LandRoot
 		.join(crate::Derive::Implementation::Path::Maintain::LedgerPath::Const);
 
-	let Current = std::fs::read_to_string(&At).map_err(|Each| {
-		format!("implementation ledger {}: {Each}", At.display())
-	})?;
+	let Generator = Hosted::Provenance::Emit::Generator::New(
+		"Maintain Implementation",
+		"",
+		"Maintain.Implementation",
+		"Maintain Implementation",
+	);
 
-	match Current == Rendered {
-		true => Ok(()),
-
-		false => {
-			Err(format!(
-				"ImplementationState.json differs from a fresh derivation ({} \
-			 committed bytes, {} fresh bytes); run `Maintain Implementation`",
-				Current.len(),
-				Rendered.len()
-			))
-		},
-	}
+	Hosted::Derivation::Drift::Verify(
+		&Hosted::Derivation::Drift::Declaration::New(&LandRoot, &Generator)
+			.With_Label("implementation-state artifact")
+			.With_Outputs(vec![Hosted::Derivation::Artifact::New(
+				At, Rendered,
+			)]),
+	)
+	.Into_Result()
 }

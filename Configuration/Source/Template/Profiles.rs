@@ -25,6 +25,20 @@
 //!
 //! Schema index: `Profiles` declares `Project`, `Render`, `Resolve`, `Source`.
 
+/// Provenance producer named by the generated profile artifacts.
+pub const Generator_ID:&str = "Maintain Template";
+
+/// Domain id recorded for the generated profile artifacts.
+pub const Domain_ID:&str = "Maintain.Template.Profiles";
+
+/// Exact regeneration command for the generated profile artifacts.
+pub const Regen:&str = "cargo run -q -p Maintain -- Codegen Profiles";
+
+/// Typed provenance identity shared by every generated profile artifact.
+pub fn Provenance() -> Hosted::Provenance::Emit::Generator {
+	Hosted::Provenance::Emit::Generator::New(Generator_ID, "", Domain_ID, Regen)
+}
+
 pub mod Project;
 
 pub mod Render;

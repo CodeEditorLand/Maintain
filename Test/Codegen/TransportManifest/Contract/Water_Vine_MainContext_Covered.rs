@@ -97,17 +97,18 @@ fn Fn() {
 
 	assert_eq!(Kinds.get("Overlay"), Some(&13), "overlay rows");
 
-	let Main_Path = "Element/Cocoon/Configuration/Generated/MainContext.ts";
+	let Main_Path =
+		"Element/Cocoon/Source/Protocol/Generated/MainThreadProtocol.ts";
 
 	let Main = Relay::Source::MainContext::Fn::Fn(
 		&crate::Support::Read::Fn(&crate::Support::Root::Fn().join(Main_Path)),
 		Main_Path,
 	)
-	.expect("main context");
+	.expect("main thread protocol inventory");
 
-	assert_eq!(Main.Shapes.len(), 89, "MainContext shapes");
+	assert_eq!(Main.Shapes.len(), 86, "MainThreadProtocol shapes with methods");
 
-	assert_eq!(Main.Methods, 565, "MainContext methods");
+	assert_eq!(Main.Methods, 565, "MainThreadProtocol methods");
 
 	let Dispatch:BTreeSet<(String, String)> = Water
 		.Dispatch
@@ -124,14 +125,14 @@ fn Fn() {
 					.Classified
 					.iter()
 					.any(|Each| Each.Source == "MainContext" && Each.ID == ID),
-				"MainContext shape {Shape} is neither a channel nor classified"
+				"MainThreadProtocol shape {Shape} is neither a channel nor classified"
 			);
 		}
 
 		for Method in Methods {
 			assert!(
 				Dispatch.contains(&(Shape.clone(), Method.clone())),
-				"MainContext method {Shape}/{Method} has no dispatch row"
+				"MainThreadProtocol method {Shape}/{Method} has no dispatch row"
 			);
 		}
 	}

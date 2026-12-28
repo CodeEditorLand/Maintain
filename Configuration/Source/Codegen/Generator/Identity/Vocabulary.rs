@@ -1,0 +1,122 @@
+//! # Codegen::Generator::Identity::Vocabulary: folded identifier enums and redb vocabulary rows
+//!
+//! ## Contract
+//!
+//! - `Emit(LandRoot:&Path, DryRun:bool) -> Type<bool>`: read the Rest facts
+//!   (`commands.json`, `menus.json`, `keybindings.json`, `contributions.json`)
+//!   and the authored language supplemental manifest, render the folded Rust
+//!   module (the `LanguageID` enum plus the typed `Vocabulary` enum and
+//!   re-exported `Entry`/`View` read model), write it under Common's generated
+//!   Rust tree through `Codegen::Engine::Emit::Write` (write-if-changed), and
+//!   publish the remaining nine vocabularies as typed
+//!   `Derived::Kind::Enum::IdentifierVocabulary` rows in
+//!   `Target/Knowledge.redb` through `Publish::Fn`. Returns whether any output
+//!   changed.
+//! - `MUST` derive every identifier from the Rest generated facts (and the
+//!   authored supplemental language manifest) with no hand-maintained list
+//!   (mechanism: `Facts::Fn` reads only those files).
+//! - `MUST` keep compile-time enums only where they truly fold: `LanguageID`
+//!   variants are consumed as constants (`Mountain`'s syntax-highlighting
+//!   target table). Every other vocabulary is runtime data and lives in the
+//!   typed redb rows, read through
+//!   `Common::Generated::IdentifierVocabulary::View` (mechanism:
+//!   `Render::Folded` / `Render::Stored` / `Render::Rows`).
+//! - `MUST` refuse raw identifier literals in migrated consumer files
+//!   (mechanism: `Banned::Fn` scans each declared consumer for the exact quoted
+//!   vocabulary strings).
+//! - `MUST NOT` write in `DryRun`: the Rust write goes through
+//!   `Codegen::Engine::Emit::Write`, which compares without writing when
+//!   `DryRun` is true; `Publish::Fn` compares the stored rows and never writes
+//!   when `DryRun` is true.
+//! - `MUST NOT` emit a TypeScript vocabulary module: the identifiers are
+//!   consumed through the typed Rust/store surface only (mechanism: no
+//!   `Render::TypeScript`, no `Constants::TypeScript`).
+//!
+//! ## Limits
+//!
+//! - Status-bar IDs are the status-bar command IDs present in the Rest
+//!   `commands.json` fact; no separate upstream status-bar-entry fact exists.
+//! - Menu groups are the static group tokens from `menus.json`; expression
+//!   groups are not identifiers and are excluded.
+//! - Does not scan upstream `extensions/*/package.json`; Rest owns that scan.
+//! - Does not register a new generator row: `Maintain Codegen Identity` is the
+//!   existing registered owner that calls this module.
+
+pub mod Constants;
+
+pub mod Facts;
+
+pub mod Publish;
+
+pub mod Render;
+
+/// Emit the folded Rust module and publish the store-backed vocabulary rows.
+///
+/// # Errors
+///
+/// Returns `Enum::Manifest` when an input fact is missing or malformed, when a
+/// rendered module is refused by the write stage, when the redb publication is
+/// refused, or when a migrated consumer still contains a raw vocabulary
+/// literal.
+pub fn Emit(LandRoot:&Path, DryRun:bool) -> Type<bool> {
+	let Categories = Facts::Fn(LandRoot).map_err(Enum::Manifest)?;
+
+	Banned::Fn(LandRoot, &Categories).map_err(Enum::Manifest)?;
+
+	let Rust = Render::Rust::Fn(&Categories);
+
+	let mut Emits:Vec<Emit::Struct::Struct> = Vec::new();
+
+	Emits.push(Emit::Write::Fn(
+		&LandRoot.join(Constants::Rust),
+		&Rust,
+		Constants::Producer,
+		DryRun,
+		None,
+	)?);
+
+	let Store_Changed =
+		Publish::Fn(LandRoot, &Categories, DryRun).map_err(Enum::Manifest)?;
+
+	Ok(Show::Fn("identity-vocabulary", &Emits) || Store_Changed)
+}
+
+/// Refuse a migrated consumer that still spells a generated identifier raw.
+fn Banned(LandRoot:&Path, Categories:&Facts::Categories) -> Result<(), String> {
+	let Consumers:[(&str, &[String]); 1] = [(
+		"Element/Mountain/Configuration/Source/Environment/Language/LanguageFeatureProvider/SyntaxHighlighting/Languages.rs",
+		&Categories.LanguageID[..],
+	)];
+
+	let mut Found:Vec<String> = Vec::new();
+
+	for (Relative, IDs) in Consumers {
+		let Source = std::fs::read_to_string(LandRoot.join(Relative)).map_err(
+			|Why| format!("identifier-vocabulary consumer {Relative}: {Why}"),
+		)?;
+
+		for ID in IDs {
+			let Literal = format!("\"{ID}\"");
+
+			if Source.contains(Literal.as_str()) {
+				Found.push(format!("{Relative}: {Literal}"));
+			}
+		}
+	}
+
+	if Found.is_empty() {
+		Ok(())
+	} else {
+		Err(format!(
+			"raw identifier literal(s) remain; consume the generated IdentifierVocabulary constants instead: {}",
+			Found.join(", ")
+		))
+	}
+}
+
+use std::path::Path;
+
+use crate::{
+	Codegen::Engine::{Emit, Show},
+	Runtime::Error::{Enum, Result::Type},
+};

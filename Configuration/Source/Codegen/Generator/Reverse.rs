@@ -65,4 +65,6 @@ pub mod Fn;
 
 pub mod Render;
 
+pub mod RenderAdapters;
+
 pub mod RenderPolicy;

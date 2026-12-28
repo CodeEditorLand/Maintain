@@ -10,15 +10,9 @@ pub(crate) fn Fn() -> String {
 		return Fallback;
 	};
 
-	let At = Root.join("Element/Rest/Generated/Fact/tauriConfig.json");
+	let At = Root.join("Target").join("Knowledge.redb");
 
-	let Ok(Text) = std::fs::read_to_string(&At) else {
-		return Fallback;
-	};
-
-	let Ok(Rows) =
-		serde_json::from_str::<Vec<Common::TauriConfig::Row::Row>>(&Text)
-	else {
+	let Ok(Rows) = Store::Upstream::TauriConfig::Read(&At) else {
 		return Fallback;
 	};
 

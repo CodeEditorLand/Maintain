@@ -1,14 +1,14 @@
-//! # Derive::Implementation::Path::Cocoon::Relay: The authored Cocoon Relay method table.
+//! # Derive::Implementation::Path::Cocoon::Relay: The generated Cocoon MainThread protocol table.
 //!
 //! ## Contract
 //!
-//! - `Const`: The authored Cocoon Relay method table.
+//! - `Const`: The generated Cocoon MainThread protocol table.
 //!
 //! ## Limits
 //!
 //! - One leaf of `Derive::Implementation::Path::Cocoon`; the parent module owns
 //!   the shared contract.
 
-/// The authored Cocoon Relay method table.
+/// The generated Cocoon MainThread protocol table.
 pub(crate) const Const:&str =
-	"Element/Cocoon/Source/Protocol/Relay/Value/MethodTable.ts";
+	"Element/Cocoon/Source/Protocol/Generated/MainThreadProtocol.ts";

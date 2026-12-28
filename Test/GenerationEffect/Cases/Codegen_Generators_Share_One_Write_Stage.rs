@@ -9,6 +9,7 @@ fn Fn() {
 	for Name in [
 		"Engine/Contract.rs",
 		"Generator/DTO.rs",
+		"Generator/DirectoryFence.rs",
 		"Generator/Identity.rs",
 		"Product/Merge.rs",
 		"Generator/Reverse.rs",

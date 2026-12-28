@@ -4,7 +4,8 @@
 //!
 //! - `Fn(<Root>, <Check>, <JSON>) -> Type<()>`: the `Provenance` verb:
 //!   - default: derive the manifest through `Hosted::Derivation::Machine` and
-//!     write `Element/Maintain/Model/Provenance.json` only when bytes differ;
+//!     publish the typed `Derived::ProvenanceLedger` rows to
+//!     `Target/Knowledge.redb` only when they differ;
 //!   - `--Check`: verify metadata, certificate links, headers and every
 //!     recorded input/output SHA-256 without writing; exit status 1 when any
 //!     finding remains;

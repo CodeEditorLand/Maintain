@@ -3,9 +3,12 @@
 //! ## Contract
 //!
 //! - `Fn(Root) -> Result<Ingested, String>`: read the eight direct sources, the
-//!   generated profile environments and the five Rest fact tables; build the
-//!   normalized `Values` and the `Digests` map keyed by repo-relative path (the
-//!   fact tree and the profile-env directory fold into one digest each).
+//!   generated profile environments and the five Rest fact tables; the four row
+//!   tables (`services`, `consumers`, `channels`, `commands`) come from the
+//!   typed `Target/Knowledge.redb` tables and `meta` from the remaining staged
+//!   `Element/Rest/Generated/Fact/meta.json`; build the normalized `Values` and
+//!   the `Digests` map keyed by repo-relative path (the fact inputs and the
+//!   profile-env directory fold into one digest each).
 //! - `Digests_Only(Root) -> Result<BTreeMap<String, String>, String>`: the
 //!   exact `Digests` map of `Fn` without parsing or reading unchanged files
 //!   when the opt-in `Hosted::Derivation::Incremental` digest cache is enabled;
@@ -150,6 +153,40 @@ fn Parse_Facts(Raw:&BTreeMap<String, String>) -> Result<Facts, String> {
 	}
 
 	Ok(Out)
+}
+
+/// Canonical JSON text of one ingested Rest fact: the four row tables come
+/// from the shared `Knowledge.redb` store; `meta` is the remaining staged
+/// coverage metadata file.
+fn Fact_Text(Root:&Path, Name:&str) -> Result<String, String> {
+	if Name == "meta" {
+		return ReadText(Root, &format!("{FactsDirectory}/meta.json"));
+	}
+
+	let Store = Root.join("Target").join("Knowledge.redb");
+
+	let Rows:Result<Vec<Value>, String> = match Name {
+		"services" => Store::Contract::Service::JSON_Rows(&Store),
+
+		"consumers" => Store::Projection::Consumer::JSON_Rows(&Store),
+
+		"channels" => Store::Contract::Channel::JSON_Rows(&Store),
+
+		"commands" => Store::Contract::Command::JSON_Rows(&Store),
+
+		Other => {
+			return Err(format!(
+				"{FactsDirectory}/{Other}.json: unknown Rest fact table"
+			));
+		},
+	};
+
+	let Rows = Rows.map_err(|Cause| {
+		format!("Rest fact table {Name} in {}: {Cause}", Store.display())
+	})?;
+
+	serde_json::to_string(&Rows)
+		.map_err(|Cause| format!("Rest fact table {Name}: {Cause}"))
 }
 
 /// Snapshot the compiled-in profile descriptors in name order.
@@ -357,13 +394,8 @@ pub fn Digests_Only(Root:&Path) -> Result<BTreeMap<String, String>, String> {
 		Vec::with_capacity(FactTables.len());
 
 	for Name in FactTables {
-		Fact_Hashes.push((
-			*Name,
-			Value::String(Digest_Source(
-				Root,
-				&format!("{FactsDirectory}/{Name}.json"),
-			)?),
-		));
+		Fact_Hashes
+			.push((*Name, Value::String(SHA256(&Fact_Text(Root, Name)?))));
 	}
 
 	Digests.insert(
@@ -429,10 +461,7 @@ pub fn Fn(Root:&Path) -> Result<Ingested, String> {
 	let mut Fact_Raw:BTreeMap<String, String> = BTreeMap::new();
 
 	for Name in FactTables {
-		Fact_Raw.insert(
-			(*Name).to_string(),
-			ReadText(Root, &format!("{FactsDirectory}/{Name}.json"))?,
-		);
+		Fact_Raw.insert((*Name).to_string(), Fact_Text(Root, Name)?);
 	}
 
 	let mut Digests:BTreeMap<String, String> = BTreeMap::new();

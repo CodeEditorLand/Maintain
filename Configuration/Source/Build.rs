@@ -8,7 +8,10 @@
 //!   (the host, the Route record, the variant and the name transforms),
 //!   `Driver` (the hook-fold procedures, their drivers and the entry points)
 //!   and `Transaction` (the bundle handoff, the configuration editors, the
-//!   guard, the lock, the Mountain composition and the build process).
+//!   guard, the lock, the Mountain composition and the build process), plus
+//!   `Package` (the one typed portable-package manifest, deterministic checksum
+//!   emitter, verifier and export-ledger projection used by the `Maintain Build
+//!   Package` subcommands).
 //! - Declares the opt-in `Coordinator` child behind the `Reactor` Cargo
 //!   feature: the single-owner build-stage session (ordered completion-driven
 //!   stages, progress/cancel token/generation, bounded mailbox/ledger/counters,
@@ -32,6 +35,8 @@ pub mod Resolution;
 pub mod Driver;
 
 pub mod Transaction;
+
+pub mod Package;
 
 #[cfg(feature = "Reactor")]
 pub mod Coordinator;

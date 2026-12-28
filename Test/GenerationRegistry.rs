@@ -7,10 +7,11 @@
 //!   "Land.Generation/1"`, declares unique owners whose root is
 //!   `Element/<Name>` and exists, and declares unique generator rows with a
 //!   known owner, an existing `Source`, non-empty `Inputs`, a known `Status`
-//!   and a known `Renderer`; the ledger holds 32 generators over 92 outputs (5
+//!   and a known `Renderer`; the ledger holds 32 generators over 94 outputs (5
 //!   `Registered`, 1 `Migrated`, 26 `Legacy`) and 23 artifact rows, and the
 //!   seeded Maintain Codegen, Build/Mountain, Water Emit, Exchange and
-//!   `Maintain.Codegen.DTO` rows are present.
+//!   `Maintain.Codegen.DTO` rows are present (DTO now also owns the folded
+//!   cross-language contract codecs).
 //! - `DiscoveredGeneratorsAreRegisteredOnce`: the registry check passes, so
 //!   every generator discovered from `Codegen::Engine::All::Operations::Const`,
 //!   the `Build::Transaction::Mountain` pipeline, the Water Emit module list

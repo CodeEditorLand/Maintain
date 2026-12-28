@@ -1,4 +1,4 @@
-//! # Validate::Check::Knowledge_DCE_Parity: artifact parity for the knowledge-DCE plan
+//! # Validate::Check::Knowledge_DCE_Parity: typed parity for the knowledge-DCE plan
 //!
 //! ## Contract
 //!
@@ -8,30 +8,30 @@
 //! - `MUST` recompute the machine in memory (`KnowledgeDCE::Run::Fn(Root,
 //!   Options{Write:false, Services:true})`) and report the single
 //!   `KnowledgeDCE::Validate::Fn` invariant set.
-//! - `MUST` cross-check the on-disk artifacts against that recomputation:
-//!   Plan/Certificate/State/RouteDispatch bytes, the digest chain (`PlanDigest
-//!   = sha256(Plan.json)`, `State.CertificateDigest =
-//!   sha256(Certificate.json)`, stage keys), `Certificate.Inputs` direct
-//!   SHA-256 values against the files on disk, and `Certificate.Counts`.
-//! - `MUST NOT` write; the knowledge-DCE machine is the only writer.
-//! - Skips cleanly (info) when both machine artifacts are absent.
+//! - `MUST` cross-check the stored typed rows against that recomputation:
+//!   `Derived::KnowledgeDCEPlan` / `Derived::KnowledgeDCEState` rows in
+//!   `Target/Knowledge.redb`, the certificate `Land.Certificate/1` bytes, the
+//!   digest chain (`Certificate.PlanDigest = sha256(recomputed plan text)`,
+//!   `State.CertificateDigest = sha256(Certificate.json)`, stage keys),
+//!   `Certificate.Inputs` direct SHA-256 values against the files on disk, and
+//!   `Certificate.Counts`.
+//! - `MUST NOT` write; the knowledge-DCE machine is the only writer and the
+//!   store rows are its only plan/state artifact.
+//! - Skips cleanly (info) when both the certificate and the stored plan rows
+//!   are absent.
 //!
 //! ## Limits
 //!
-//! - The recomputation reuses the `State.json` services cache when its
+//! - The recomputation reuses the stored state services cache when its
 //!   content-addressed key matches; otherwise it runs the Rust service graph.
 //! - Glob/directory digests in `Certificate.Inputs` are covered by comparing
 //!   the whole `Certificate.json` with the recomputed certificate, not by
 //!   re-walking the trees here.
-//!
-//! Because: the machine already derives every profile/variant decision and the
-//! seventeen invariants; a second implementation in the validator would drift
-//! from the generator it is meant to check.
 
 use crate::Validate::{
 	Options,
 	Report,
-	Repository::{Is_File, Read_JSON, Read_Text, SHA256_File},
+	Repository::{Is_File, Read_Text, SHA256_File},
 };
 
 const Base_Relative:&str = ".config/land/generated/knowledge-dce";
@@ -57,57 +57,47 @@ pub fn Run(Options:&Options::Struct) -> Report::Report {
 
 	let Directory = Root.join(Base_Relative);
 
-	let Plan_Path = Directory.join("Plan.json");
-
 	let Certificate_Path = Directory.join("Certificate.json");
 
-	if !Is_File(&Plan_Path) && !Is_File(&Certificate_Path) {
-		Report.Info(
-			"knowledge-DCE artifacts",
-			&format!(
-				"{Base_Relative}/{{Plan,Certificate}}.json not present yet; skipped"
-			),
-		);
-
-		return Report;
-	}
-
-	if !Is_File(&Plan_Path) || !Is_File(&Certificate_Path) {
-		Report.Error(
-			"knowledge-DCE artifacts complete",
-			&format!(
-				"{Base_Relative}: Plan.json and Certificate.json must both exist"
-			),
-		);
-
-		return Report;
-	}
-
-	let Plan_Text = match Read_Text(&Plan_Path) {
-		Ok(Text) => Text,
+	let Plan_Rows = match crate::KnowledgeDCE::Rows::Read_Plan_Rows(&Root) {
+		Ok(Rows) => Rows,
 
 		Err(Error) => {
-			Report.Error("read knowledge-dce/Plan.json", &Error);
+			Report.Error("read Derived::KnowledgeDCEPlan rows", &Error);
 
 			return Report;
 		},
 	};
+
+	if !Is_File(&Certificate_Path) && Plan_Rows.is_none() {
+		Report.Info(
+			"knowledge-DCE artifacts",
+			&format!(
+				"{Base_Relative}/Certificate.json and Target/Knowledge.redb DerivedKnowledgeDCEPlan rows not present yet; skipped"
+			),
+		);
+
+		return Report;
+	}
+
+	if !Is_File(&Certificate_Path) || Plan_Rows.is_none() {
+		Report.Error(
+			"knowledge-DCE artifacts complete",
+			&format!(
+				"{Base_Relative}/Certificate.json and Derived::KnowledgeDCEPlan rows must both exist"
+			),
+		);
+
+		return Report;
+	}
+
+	let Plan_Rows = Plan_Rows.unwrap_or_default();
 
 	let Cert_Text = match Read_Text(&Certificate_Path) {
 		Ok(Text) => Text,
 
 		Err(Error) => {
 			Report.Error("read knowledge-dce/Certificate.json", &Error);
-
-			return Report;
-		},
-	};
-
-	let Plan = match serde_json::from_str::<serde_json::Value>(&Plan_Text) {
-		Ok(Value) => Value,
-
-		Err(Error) => {
-			Report.Error("parse knowledge-dce/Plan.json", &Error.to_string());
 
 			return Report;
 		},
@@ -126,30 +116,30 @@ pub fn Run(Options:&Options::Struct) -> Report::Report {
 		},
 	};
 
-	let State_Path = Directory.join("State.json");
+	let State_Rows = match crate::KnowledgeDCE::Rows::Read_State_Rows(&Root) {
+		Ok(Some(Rows)) => Some(Rows),
 
-	let State = match Is_File(&State_Path) {
-		true => {
-			match Read_JSON(&State_Path) {
-				Ok(Value) => Some(Value),
-
-				Err(Error) => {
-					Report.Error("parse knowledge-dce/State.json", &Error);
-
-					None
-				},
-			}
-		},
-
-		false => {
+		Ok(None) => {
 			Report.Info(
-				"knowledge-dce/State.json",
+				"Derived::KnowledgeDCEState rows",
 				"not present; cache metadata check skipped",
 			);
 
 			None
 		},
+
+		Err(Error) => {
+			Report.Error("read Derived::KnowledgeDCEState rows", &Error);
+
+			None
+		},
 	};
+
+	let Plan = crate::KnowledgeDCE::Rows::Value_From_Rows(&Plan_Rows);
+
+	let State = State_Rows
+		.as_ref()
+		.and_then(|Rows| crate::KnowledgeDCE::Rows::Value_From_Rows(Rows));
 
 	// ---- One machine, one validator ---------------------------------------
 
@@ -203,7 +193,8 @@ pub fn Run(Options:&Options::Struct) -> Report::Report {
 
 	let Version = Text_At(Some(&Recomputed.Certificate), "Version").to_string();
 
-	let Plan_Version = Text_At(Some(&Plan), "Version");
+	let Plan_Version =
+		Plan.as_ref().map(|Each| Text_At(Some(Each), "Version")).unwrap_or("");
 
 	let Cert_Version = Text_At(Some(&Cert), "Version");
 
@@ -214,8 +205,6 @@ pub fn Run(Options:&Options::Struct) -> Report::Report {
 			"plan='{Plan_Version}' certificate='{Cert_Version}' machine='{Version}'"
 		),
 	);
-
-	let Plan_Bytes_Digest = SHA256_File(&Plan_Path).unwrap_or_default();
 
 	let Cert_Bytes_Digest = SHA256_File(&Certificate_Path).unwrap_or_default();
 
@@ -235,10 +224,14 @@ pub fn Run(Options:&Options::Struct) -> Report::Report {
 		.map(|Each| Text_At(Some(Each), "Digest").to_string())
 		.unwrap_or_default();
 
+	let Recomputed_Plan_Digest = Digest(&Recomputed.Texts.Plan);
+
 	Report.Check(
-		"Certificate.PlanDigest equals sha256 of Plan.json bytes",
-		Plan_Digest == Plan_Bytes_Digest,
-		&format!("certificate={Plan_Digest} actual={Plan_Bytes_Digest}"),
+		"Certificate.PlanDigest equals sha256 of the recomputed plan text",
+		Plan_Digest == Recomputed_Plan_Digest,
+		&format!(
+			"certificate={Plan_Digest} recomputed={Recomputed_Plan_Digest}"
+		),
 	);
 
 	Report.Check(
@@ -247,19 +240,24 @@ pub fn Run(Options:&Options::Struct) -> Report::Report {
 		&format!("planDigest={Plan_Digest} stage={Plan_Stage_Digest}"),
 	);
 
-	// ---- Artifact parity against the recomputation ------------------------
+	// ---- Typed artifact parity against the recomputation -------------------
 
-	let Recomputed_Plan_Digest = Digest(&Recomputed.Texts.Plan);
-
-	let Recomputed_Cert_Digest = Digest(&Recomputed.Texts.Certificate);
+	let Expected_Plan_Rows = crate::KnowledgeDCE::Rows::Plan_Rows(
+		&Recomputed.Plan,
+		&Recomputed_Plan_Digest,
+	);
 
 	Report.Check(
-		"Plan.json equals the recomputed plan",
-		Plan_Text == Recomputed.Texts.Plan,
+		"Derived::KnowledgeDCEPlan rows equal the recomputed plan",
+		Plan_Rows == Expected_Plan_Rows,
 		&format!(
-			"on-disk={Plan_Bytes_Digest} recomputed={Recomputed_Plan_Digest}"
+			"stored={} rows recomputed={} rows",
+			Plan_Rows.len(),
+			Expected_Plan_Rows.len()
 		),
 	);
+
+	let Recomputed_Cert_Digest = Digest(&Recomputed.Texts.Certificate);
 
 	Report.Check(
 		"Certificate.json equals the recomputed certificate",
@@ -269,76 +267,55 @@ pub fn Run(Options:&Options::Struct) -> Report::Report {
 		),
 	);
 
-	if let Some(State) = &State {
-		let State_Text = Read_Text(&State_Path).unwrap_or_default();
+	if let Some(State_Rows) = &State_Rows {
+		let Expected_State_Rows = crate::KnowledgeDCE::Rows::State_Rows(
+			&Recomputed.State,
+			&Recomputed_Plan_Digest,
+		);
+
+		let State = State.clone().unwrap_or(serde_json::Value::Null);
 
 		let State_Problems = [
 			(
-				Text_At(Some(State), "PlanDigest") != Plan_Digest.as_str(),
+				Text_At(Some(&State), "PlanDigest") != Plan_Digest.as_str(),
 				format!(
 					"PlanDigest state={} certificate={Plan_Digest}",
-					Text_At(Some(State), "PlanDigest")
+					Text_At(Some(&State), "PlanDigest")
 				),
 			),
 			(
-				Text_At(Some(State), "CertificateDigest")
+				Text_At(Some(&State), "CertificateDigest")
 					!= Cert_Bytes_Digest.as_str(),
 				format!(
 					"CertificateDigest state={} actual={Cert_Bytes_Digest}",
-					Text_At(Some(State), "CertificateDigest")
+					Text_At(Some(&State), "CertificateDigest")
 				),
 			),
 			(
-				Text_At(Some(State), "Version") != Cert_Version,
+				Text_At(Some(&State), "Version") != Cert_Version,
 				format!(
 					"Version state={} certificate={Cert_Version}",
-					Text_At(Some(State), "Version")
+					Text_At(Some(&State), "Version")
 				),
 			),
 			(
-				State_Text != Recomputed.Texts.State,
+				State_Rows != &Expected_State_Rows,
 				format!(
-					"State.json bytes differ from the recomputed state (on-disk={} recomputed={})",
-					Digest(&State_Text),
-					Digest(&Recomputed.Texts.State)
+					"DerivedKnowledgeDCEState rows differ from the recomputed state (stored={} recomputed={})",
+					State_Rows.len(),
+					Expected_State_Rows.len()
 				),
 			),
 		];
 
-		let mut Stage_Problems:Vec<String> = Vec::new();
-
-		let Recorded = State
-			.get("Stages")
-			.and_then(serde_json::Value::as_array)
-			.cloned()
-			.unwrap_or_default();
-
-		for Stage in &Recomputed.Stages {
-			let Key = Recorded
-				.iter()
-				.find(|Each| Text_At(Some(Each), "Name") == Stage.Name.as_str())
-				.map(|Each| Text_At(Some(Each), "Key").to_string());
-
-			if Key.as_deref() != Some(Stage.Key.as_str()) {
-				Stage_Problems.push(format!(
-					"stage '{}' recorded {} != recomputed {}",
-					Stage.Name,
-					Key.as_deref().unwrap_or("<none>"),
-					Stage.Key
-				));
-			}
-		}
-
-		let mut Problems:Vec<String> = State_Problems
+		let Problems:Vec<String> = State_Problems
 			.into_iter()
 			.filter(|(Bad, _)| *Bad)
 			.map(|(_, Text)| Text)
 			.collect();
 
-		Problems.extend(Stage_Problems);
-
 		Report.Check(
-			"State.json cache metadata agrees with Certificate.json and the recomputed stages",
+			"DerivedKnowledgeDCEState rows agree with Certificate.json and the recomputed stages",
 
 			Problems.is_empty(),
 

@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Artifacts(&Input, &Graph) -> Vec<Artifact>`: six deterministic
+//! - `Artifacts(&Input, &Graph) -> Vec<Artifact>`: five deterministic
 //!   write-if-changed artifacts:
 //!   `Element/Maintain/Configuration/Generated/ContributionGraph.rs` (typed row
 //!   tables, ID constants, profile gates),
@@ -13,10 +13,13 @@
 //!   consumable without importing the full row tables),
 //!   `Element/Rest/Configuration/Generated/ContributionLiveness.rs` (the typed
 //!   High workbench-module liveness table compiled into Rest's opt-in
-//!   `Disable::Liveness` guard; see `DCE`),
-//!   `.config/land/generated/contribution-graph/Report.json` (structured
-//!   report) and `.config/land/generated/contribution-graph/Certificate.json`
+//!   `Disable::Liveness` guard; see `DCE`) and
+//!   `.config/land/generated/contribution-graph/Certificate.json`
 //!   (input/output SHA-256 provenance).
+//! - `Rows(&Graph) -> Vec<Row::Type>` projects the structured report into
+//!   typed `Derived::ContributionGraphReport` rows; `Publish_To` /
+//!   `Publish` store them in `Target/Knowledge.redb`. No JSON report is
+//!   emitted.
 //! - `MUST` emit identical text for identical `Graph` values; tables are
 //!   already sorted by `Compute` (mechanism: deterministic rendering).
 //! - Refuses nothing: an empty table renders `&[]` / `[]`; a serialization
@@ -27,8 +30,8 @@
 //! - The Rust projection is data + gate functions; it does not embed the
 //!   free-form report.
 //! - Output hashes in the certificate cover the sibling generated artifacts
-//!   (Rust, TypeScript, compact liveness TypeScript, Rest liveness table and
-//!   report), not the certificate itself (no self-reference).
+//!   (Rust, TypeScript, compact liveness TypeScript and Rest liveness table),
+//!   not the certificate itself (no self-reference).
 
 use std::{collections::BTreeSet, fmt::Write as _};
 
@@ -57,10 +60,6 @@ pub const Liveness_TypeScript_Path:&str =
 /// Land root.
 pub const DCE_Rust_Path:&str =
 	"Element/Rest/Configuration/Generated/ContributionLiveness.rs";
-
-/// Generated report path, relative to the Land root.
-pub const Report_Path:&str =
-	".config/land/generated/contribution-graph/Report.json";
 
 /// Generated certificate path, relative to the Land root.
 pub const Certificate_Path:&str =
@@ -667,21 +666,196 @@ pub fn Liveness_TypeScript(Graph:&Graph) -> String {
 	)
 }
 
-/// Render the structured report.
-pub fn Report(Graph:&Graph) -> String {
-	let Value = serde_json::json!({
-		"Counts": Graph.Counts,
-		"Digest": Graph.Digest,
-		"Findings": Graph.Findings,
-		"Gates": Graph.Gates,
-		"Inputs": Graph.Inputs,
-		"Liveness": Graph.Liveness,
-		"Orphans": Graph.Orphans,
-		"PruneCandidates": Graph.PruneCandidates,
-		"Schema": "Land.ContributionGraph.Report/1",
-	});
+fn Column(
+	Name:&str,
+	Value:Store::Derived::Value::Enum,
+) -> Store::Derived::Column::Type {
+	Store::Derived::Column::Type { Name:Name.to_string(), Value }
+}
 
-	serde_json::to_string_pretty(&Value).unwrap_or_else(|_| String::from("{}"))
+fn Text(Name:&str, Value:&str) -> Store::Derived::Column::Type {
+	Column(Name, Store::Derived::Value::Enum::Text(Value.to_string()))
+}
+
+fn Unsigned(Name:&str, Value:usize) -> Store::Derived::Column::Type {
+	Column(Name, Store::Derived::Value::Enum::Unsigned(Value as u64))
+}
+
+fn Strings(Name:&str, Value:&[String]) -> Store::Derived::Column::Type {
+	Column(Name, Store::Derived::Value::Enum::TextList(Value.to_vec()))
+}
+
+/// Build the typed `Derived::ContributionGraphReport` rows for the store.
+///
+/// One `Report` row carries the schema, digest and counts; every liveness,
+/// orphan, prune-candidate, gate, finding and input row is keyed by its stable
+/// section identity. No JSON is emitted.
+pub fn Rows(Graph:&Graph) -> Vec<Store::Derived::Row::Type> {
+	let Provenance = "Maintain.ContributionGraph@contribution-graph/1";
+
+	let Source_Digest = Graph.Digest.as_str();
+
+	let Row = |Key:String, Values:Vec<Store::Derived::Column::Type>| {
+		Store::Derived::Row::Type {
+			Kind:Store::Derived::Kind::Enum::ContributionGraphReport,
+			Key,
+			Values,
+			Provenance:Provenance.to_string(),
+			Source_Digest:Source_Digest.to_string(),
+		}
+	};
+
+	let Counts = &Graph.Counts;
+
+	let mut Out:Vec<Store::Derived::Row::Type> = vec![Row(
+		String::from("Report"),
+		vec![
+			Text("Schema", "Land.ContributionGraph.Report/1"),
+			Text("Digest", &Graph.Digest),
+			Unsigned("Commands", Counts.Commands),
+			Unsigned("Menus", Counts.Menus),
+			Unsigned("Keybindings", Counts.Keybindings),
+			Unsigned("ExtensionPoints", Counts.ExtensionPoints),
+			Unsigned("Configurations", Counts.Configurations),
+			Unsigned("Views", Counts.Views),
+			Unsigned("ViewContainers", Counts.ViewContainers),
+			Unsigned("ContextKeys", Counts.ContextKeys),
+			Unsigned("APIProposals", Counts.APIProposals),
+			Unsigned("ActivationEvents", Counts.ActivationEvents),
+			Unsigned("ExtensionDependencies", Counts.ExtensionDependencies),
+			Unsigned("Languages", Counts.Languages),
+			Unsigned("Grammars", Counts.Grammars),
+			Unsigned("Themes", Counts.Themes),
+			Unsigned("Extensions", Counts.Extensions),
+			Unsigned("WorkbenchModules", Counts.WorkbenchModules),
+			Unsigned("Edges", Counts.Edges),
+			Unsigned("Orphans", Counts.Orphans),
+			Unsigned("PruneCandidates", Counts.PruneCandidates),
+			Unsigned("Profiles", Counts.Profiles),
+			Unsigned("Findings", Graph.Findings.len()),
+			Unsigned("Gates", Graph.Gates.len()),
+			Unsigned("Inputs", Graph.Inputs.len()),
+			Unsigned("Liveness", Graph.Liveness.len()),
+		],
+	)];
+
+	for Each in &Graph.Liveness {
+		Out.push(Row(
+			format!("Liveness/{}", Each.Profile),
+			vec![
+				Text("Profile", &Each.Profile),
+				Text("Shell", &Each.Shell),
+				Text("Workbench", &Each.Workbench),
+				Text("ExtensionHost", &Each.ExtensionHost),
+				Text("Product", &Each.Product),
+				Text("Variant", &Each.Variant),
+				Strings("Features", &Each.Features),
+				Strings("ReachableSides", &Each.ReachableSides),
+				Strings("LiveEntries", &Each.LiveEntries),
+				Unsigned("LiveCommands", Each.LiveCommands),
+				Unsigned("LiveMenus", Each.LiveMenus),
+				Unsigned("LiveKeybindings", Each.LiveKeybindings),
+				Unsigned("LiveConfigurations", Each.LiveConfigurations),
+				Unsigned("LiveViews", Each.LiveViews),
+				Unsigned("LiveViewContainers", Each.LiveViewContainers),
+				Unsigned("LiveContextKeys", Each.LiveContextKeys),
+				Unsigned("LiveAPIProposals", Each.LiveAPIProposals),
+				Unsigned("LiveActivationEvents", Each.LiveActivationEvents),
+				Unsigned(
+					"LiveExtensionDependencies",
+					Each.LiveExtensionDependencies,
+				),
+				Unsigned("LiveLanguages", Each.LiveLanguages),
+				Unsigned("LiveGrammars", Each.LiveGrammars),
+				Unsigned("LiveThemes", Each.LiveThemes),
+				Unsigned("LiveExtensions", Each.LiveExtensions),
+				Unsigned("LiveModules", Each.LiveModules),
+				Unsigned("LiveExtensionPoints", Each.LiveExtensionPoints),
+			],
+		));
+	}
+
+	for (Index, Each) in Graph.Orphans.iter().enumerate() {
+		Out.push(Row(
+			format!("Orphan/{Index:05}"),
+			vec![
+				Text("Kind", &Each.Kind),
+				Text("ID", &Each.ID),
+				Text("Reason", &Each.Reason),
+			],
+		));
+	}
+
+	for Each in &Graph.PruneCandidates {
+		Out.push(Row(
+			format!("PruneCandidate/{}/{}", Each.Kind, Each.ID),
+			vec![
+				Text("Kind", &Each.Kind),
+				Text("ID", &Each.ID),
+				Text("Reason", &Each.Reason),
+				Text("Confidence", &Each.Confidence),
+			],
+		));
+	}
+
+	for Each in &Graph.Gates {
+		Out.push(Row(
+			format!("Gate/{}", Each.Kind),
+			vec![
+				Text("Kind", &Each.Kind),
+				Text("Expression", &Each.Expression),
+			],
+		));
+	}
+
+	for (Index, Each) in Graph.Findings.iter().enumerate() {
+		Out.push(Row(
+			format!("Finding/{Index:05}"),
+			vec![
+				Text("Severity", &Each.Severity),
+				Text("Code", &Each.Code),
+				Text("Message", &Each.Message),
+				Text("Subject", Each.Subject.as_deref().unwrap_or("")),
+			],
+		));
+	}
+
+	for Each in &Graph.Inputs {
+		Out.push(Row(
+			format!("Input/{}", Each.Path),
+			vec![
+				Text("Path", &Each.Path),
+				Text("SHA256", &Each.SHA256),
+			],
+		));
+	}
+
+	Out
+}
+
+/// Publish the typed contribution graph report rows into one store path.
+pub fn Publish_To(
+	Store_Path:&Path,
+	Graph:&Graph,
+) -> Result<usize, String> {
+	if let Some(Parent) = Store_Path.parent() {
+		std::fs::create_dir_all(Parent).map_err(|Why| {
+			format!("create derived store directory {}: {Why}", Parent.display())
+		})?;
+	}
+
+	Store::Derived::Publish::Fn(Store_Path, &Rows(Graph))
+}
+
+/// Publish the typed contribution graph report rows into
+/// `Target/Knowledge.redb` below `Root`.
+pub fn Publish(Root:&Path) -> Result<usize, String> {
+	let Outcome = super::Derive::Derive(Root).map_err(|Why| Why.to_string())?;
+
+	Publish_To(
+		&Root.join("Target").join("Knowledge.redb"),
+		&Outcome.Value,
+	)
 }
 
 /// Fill the canonical certificate provenance fields from the typed graph.
@@ -885,8 +1059,6 @@ pub fn Stamp_Provenance(
 
 	let DCE_Text = super::DCE::Render::Rust(&super::DCE::Plan::Fn(Graph));
 
-	let Report_Text = Report(Graph);
-
 	Stamp(
 		Input,
 		Graph,
@@ -895,7 +1067,6 @@ pub fn Stamp_Provenance(
 			(TypeScript_Path, Ts_Text.as_str()),
 			(Liveness_TypeScript_Path, Liveness_Text.as_str()),
 			(DCE_Rust_Path, DCE_Text.as_str()),
-			(Report_Path, Report_Text.as_str()),
 		],
 		Certificate,
 	);
@@ -915,8 +1086,6 @@ pub fn Artifacts(
 
 	let DCE_Text = super::DCE::Render::Rust(&super::DCE::Plan::Fn(Graph));
 
-	let Report_Text = Report(Graph);
-
 	let Certificate_Text = Certificate(
 		Input,
 		Graph,
@@ -925,7 +1094,6 @@ pub fn Artifacts(
 			(TypeScript_Path, Ts_Text.as_str()),
 			(Liveness_TypeScript_Path, Liveness_Text.as_str()),
 			(DCE_Rust_Path, DCE_Text.as_str()),
-			(Report_Path, Report_Text.as_str()),
 		],
 	);
 
@@ -945,10 +1113,6 @@ pub fn Artifacts(
 		Hosted::Derivation::Artifact::New(
 			Input.Root.join(DCE_Rust_Path),
 			DCE_Text,
-		),
-		Hosted::Derivation::Artifact::New(
-			Input.Root.join(Report_Path),
-			Report_Text,
 		),
 		Hosted::Derivation::Artifact::New(
 			Input.Root.join(Certificate_Path),

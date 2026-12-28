@@ -13,21 +13,47 @@ pub(crate) fn Fn(Config:&Configuration::Struct) -> Type<()> {
 		.filter(|Each| !Config.Profiles.contains_key(&Each.Profile))
 		.collect();
 
-	if Extra.is_empty() {
+	let Generated:Vec<_> = crate::Build::Resolution::Profile_Descriptor::All()
+		.iter()
+		.filter(|Each| {
+			Each.Reactor
+				&& !Config.Profiles.contains_key(Each.Name)
+				&& !Rows.iter().any(|Row| Row.Profile.as_str() == Each.Name)
+		})
+		.collect();
+
+	if Extra.is_empty() && Generated.is_empty() {
 		return Ok(());
 	}
 
-	println!(
-		"\nRoute Profiles (single Route record, not in .vscode/land-config.json):"
-	);
-
-	println!();
-
-	for Row in Extra {
+	if !Extra.is_empty() {
 		println!(
-			"  {:<24} - preset {} (route {}, variant {})",
-			Row.Profile, Row.Preset, Row.LandRoute, Row.Variant
+			"\nRoute Profiles (single Route record, not in .vscode/land-config.json):"
 		);
+
+		println!();
+
+		for Row in Extra {
+			println!(
+				"  {:<24} - preset {} (route {}, variant {})",
+				Row.Profile, Row.Preset, Row.LandRoute, Row.Variant
+			);
+		}
+	}
+
+	if !Generated.is_empty() {
+		println!(
+			"\nGenerated Reactor Variations (not in .vscode/land-config.json):"
+		);
+
+		println!();
+
+		for Each in Generated {
+			println!(
+				"  {:<32} - base {} (preset {}, icon {})",
+				Each.Name, Each.Base, Each.Preset, Each.Icon
+			);
+		}
 	}
 
 	Ok(())

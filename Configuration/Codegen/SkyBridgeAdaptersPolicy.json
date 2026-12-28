@@ -1,0 +1,185 @@
+{
+	"Schema": "Land.SkyBridgeAdaptersPolicy/1",
+	"Families": {
+		"Diagnostics": {
+			"Shape": "MainThreadDiagnosticsShape",
+			"Channels": [
+				{
+					"Key": "Changed",
+					"Channel": "sky://diagnostics/changed",
+					"SkyEvent": "DiagnosticsChanged",
+					"Relay": "cel:diagnostics:changed",
+					"RoundTrip": false
+				}
+			],
+			"Payloads": [
+				{
+					"Name": "Changed",
+					"Decoder": "DecodeChanged",
+					"Fields": [
+						{
+							"Name": "Owner",
+							"Type": "string",
+							"Paths": [["owner"], ["Owner"]],
+							"Fallback": "\"\""
+						},
+						{
+							"Name": "ChangedURIs",
+							"Type": "array",
+							"Paths": [["changedURIs"]],
+							"Fallback": "[]"
+						}
+					]
+				}
+			]
+		},
+		"SCM": {
+			"Shape": "MainThreadSCMShape",
+			"HandleKeys": ["handle", "scmHandle", "sourceControlHandle"],
+			"Channels": [
+				{
+					"Key": "Register",
+					"Channel": "sky://scm/register",
+					"SkyEvent": "SCMRegister",
+					"Relay": "cel:scm:register",
+					"RoundTrip": true
+				},
+				{
+					"Key": "RegisterGroup",
+					"Channel": "sky://scm/registerGroup",
+					"SkyEvent": "SCMRegisterGroup",
+					"Relay": "cel:scm:registerGroup",
+					"RoundTrip": true
+				},
+				{
+					"Key": "Unregister",
+					"Channel": "sky://scm/unregister",
+					"SkyEvent": "SCMUnregister",
+					"Relay": "cel:scm:unregister",
+					"RoundTrip": true
+				},
+				{
+					"Key": "UpdateGroup",
+					"Channel": "sky://scm/updateGroup",
+					"SkyEvent": "SCMUpdateGroup",
+					"Relay": "cel:scm:updateGroup",
+					"RoundTrip": true
+				},
+				{
+					"Key": "Command",
+					"Channel": "sky://scm/command",
+					"SkyEvent": "SCMCommand",
+					"Relay": "cel:scm:command",
+					"RoundTrip": true
+				},
+				{
+					"Key": "ProviderChanged",
+					"Channel": "sky://scm/provider/changed",
+					"SkyEvent": "SCMProviderChanged",
+					"Relay": "cel:scm:provider:changed",
+					"RoundTrip": true
+				}
+			],
+			"Payloads": [
+				{
+					"Name": "ProviderChanged",
+					"Decoder": "DecodeProviderChanged",
+					"Fields": [
+						{
+							"Name": "Handle",
+							"Type": "number",
+							"Paths": [["handle"]],
+							"Fallback": "undefined"
+						},
+						{
+							"Name": "InputBoxValue",
+							"Type": "string",
+							"Paths": [["provider", "inputBox", "value"]],
+							"Fallback": "undefined"
+						},
+						{
+							"Name": "Visible",
+							"Type": "boolean",
+							"Paths": [["provider", "inputBox", "visible"]],
+							"Fallback": "undefined"
+						},
+						{
+							"Name": "Enabled",
+							"Type": "boolean",
+							"Paths": [["provider", "inputBox", "enabled"]],
+							"Fallback": "undefined"
+						},
+						{
+							"Name": "CommitTemplate",
+							"Type": "string",
+							"Paths": [["provider", "commitTemplate"], ["commitTemplate"]],
+							"Fallback": "undefined"
+						},
+						{
+							"Name": "Count",
+							"Type": "number|null",
+							"Paths": [["provider", "count"], ["count"]],
+							"Fallback": "undefined"
+						},
+						{
+							"Name": "Active",
+							"Type": "boolean",
+							"Paths": [["active"]],
+							"Fallback": "false"
+						}
+					]
+				}
+			]
+		},
+		"LanguageFeatures": {
+			"Shape": "MainThreadLanguageFeaturesShape",
+			"Channels": [
+				{
+					"Key": "CancelRequest",
+					"Channel": "language:cancelRequest",
+					"RoundTrip": false
+				},
+				{
+					"Key": "GetRegistrationMetadata",
+					"Channel": "language:getRegistrationMetadata",
+					"RoundTrip": false
+				}
+			],
+			"Providers": [
+				{ "RegistryKey": "hoverProvider", "Provide": "language:provideHover", "UpstreamRegister": "$registerHoverProvider" },
+				{ "RegistryKey": "completionProvider", "Provide": "language:provideCompletions", "UpstreamRegister": "$registerCompletionsProvider" },
+				{ "RegistryKey": "definitionProvider", "Provide": "language:provideDefinition", "UpstreamRegister": "$registerDefinitionSupport" },
+				{ "RegistryKey": "typeDefinitionProvider", "Provide": "language:provideTypeDefinition", "UpstreamRegister": "$registerTypeDefinitionSupport" },
+				{ "RegistryKey": "declarationProvider", "Provide": "language:provideDeclaration", "UpstreamRegister": "$registerDeclarationSupport" },
+				{ "RegistryKey": "implementationProvider", "Provide": "language:provideImplementation", "UpstreamRegister": "$registerImplementationSupport" },
+				{ "RegistryKey": "referenceProvider", "Provide": "language:provideReferences", "UpstreamRegister": "$registerReferenceSupport" },
+				{ "RegistryKey": "documentSymbolProvider", "Provide": "language:provideDocumentSymbols", "UpstreamRegister": "$registerDocumentSymbolProvider" },
+				{ "RegistryKey": "codeActionProvider", "Provide": "language:provideCodeActions", "UpstreamRegister": "$registerCodeActionSupport" },
+				{ "RegistryKey": "codeLensProvider", "Provide": "language:provideCodeLenses", "UpstreamRegister": "$registerCodeLensSupport" },
+				{ "RegistryKey": "documentFormattingEditProvider", "Provide": "language:provideDocumentFormattingEdits", "UpstreamRegister": "$registerDocumentFormattingSupport" },
+				{ "RegistryKey": "documentRangeFormattingEditProvider", "Provide": "language:provideDocumentRangeFormattingEdits", "UpstreamRegister": "$registerRangeFormattingSupport" },
+				{ "RegistryKey": "onTypeFormattingEditProvider", "Provide": "language:provideOnTypeFormattingEdits", "UpstreamRegister": "$registerOnTypeFormattingSupport" },
+				{ "RegistryKey": "renameProvider", "Provide": "language:provideRenameEdits", "UpstreamRegister": "$registerRenameSupport" },
+				{ "RegistryKey": "inlayHintsProvider", "Provide": "language:provideInlayHints", "UpstreamRegister": "$registerInlayHintsProvider" },
+				{ "RegistryKey": "foldingRangeProvider", "Provide": "language:provideFoldingRanges", "UpstreamRegister": "$registerFoldingRangeProvider" },
+				{ "RegistryKey": "documentSemanticTokensProvider", "Provide": "language:provideSemanticTokens", "UpstreamRegister": "$registerDocumentSemanticTokensProvider" },
+				{ "RegistryKey": "documentRangeSemanticTokensProvider", "Provide": "language:provideDocumentRangeSemanticTokens", "UpstreamRegister": "$registerDocumentRangeSemanticTokensProvider" },
+				{ "RegistryKey": "signatureHelpProvider", "Provide": "language:provideSignatureHelp", "UpstreamRegister": "$registerSignatureHelpProvider" },
+				{ "RegistryKey": "selectionRangeProvider", "Provide": "language:provideSelectionRanges", "UpstreamRegister": "$registerSelectionRangeProvider" },
+				{ "RegistryKey": "linkedEditingRangeProvider", "Provide": "language:provideLinkedEditingRanges", "UpstreamRegister": "$registerLinkedEditingRangeProvider" },
+				{ "RegistryKey": "documentHighlightProvider", "Provide": "language:provideDocumentHighlights", "UpstreamRegister": "$registerDocumentHighlightProvider" },
+				{ "RegistryKey": "multiDocumentHighlightProvider", "Provide": "language:provideMultiDocumentHighlights", "UpstreamRegister": "$registerMultiDocumentHighlightProvider" },
+				{ "RegistryKey": "linkProvider", "Provide": "language:provideDocumentLinks", "UpstreamRegister": "$registerDocumentLinkProvider" },
+				{ "RegistryKey": "colorProvider", "Provide": "language:provideDocumentColors", "UpstreamRegister": "$registerDocumentColorProvider" },
+				{ "RegistryKey": "documentDropEditProvider", "Provide": "language:provideDocumentOnDropEdits", "UpstreamRegister": "$registerDocumentOnDropEditProvider" },
+				{ "RegistryKey": "documentPasteEditProvider", "Provide": "language:providePasteEdits", "UpstreamRegister": "$registerPasteEditProvider" },
+				{ "RegistryKey": "inlineValuesProvider", "Provide": "language:provideInlineValues", "UpstreamRegister": "$registerInlineValuesProvider" },
+				{ "RegistryKey": "evaluatableExpressionProvider", "Provide": "language:provideEvaluatableExpression", "UpstreamRegister": "$registerEvaluatableExpressionProvider" },
+				{ "RegistryKey": "newSymbolNamesProvider", "Provide": "language:provideNewSymbolNames", "UpstreamRegister": "$registerNewSymbolNamesProvider" },
+				{ "RegistryKey": "structuralDiffProvider", "Provide": "language:provideStructuralDiff", "UpstreamRegister": "$registerStructuralDiffProvider" },
+				{ "RegistryKey": "callHierarchyProvider", "Provide": "language:prepareCallHierarchy", "UpstreamRegister": "$registerCallHierarchyProvider" },
+				{ "RegistryKey": "typeHierarchyProvider", "Provide": "language:prepareTypeHierarchy", "UpstreamRegister": "$registerTypeHierarchyProvider" }
+			]
+		}
+	}
+}

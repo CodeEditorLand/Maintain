@@ -11,10 +11,10 @@
 //!   contract.
 
 /// Mountain's store-derived `Configuration/Generated/Rest` mirrors (R22/R17):
-/// seed a temp store from `Element/Rest/Generated/Fact` (facts families) plus
-/// the compiled-in defaults (authored families, including `Route`), run the
-/// registry emits into a temp `Generated/` dir and compare the emitted files
-/// with the committed tree.
+/// seed a temp store from the live `Target/Knowledge.redb` (facts families)
+/// plus the compiled-in defaults (authored families, including `Route`), run
+/// the registry emits into a temp `Generated/` dir and compare the emitted
+/// files with the committed tree.
 ///
 /// The committed tree is emitted from the live `Target/Knowledge.redb`, so the
 /// live store must be seeded the same way (`store Defaults` + `Cascade::Run` +
@@ -40,21 +40,14 @@ pub fn Fn() -> Result<(), String> {
 		format!("mountain generated gate temp dir: {Cause}")
 	})?;
 
-	let Facts = LandRoot.join("Element/Rest/Generated/Fact");
+	let LiveStore = LandRoot.join("Target").join("Knowledge.redb");
 
 	macro_rules! Facts_Seed {
 		($Family:ident, $Name:expr) => {{
-			let Path = Facts.join(format!("{}.json", $Name));
-
-			let Rows:Vec<$Family::Type> = match std::fs::read_to_string(&Path) {
-				Ok(Text) => {
-					serde_json::from_str(&Text).map_err(|Cause| {
-						format!("fact tree {}: {Cause}", $Name)
-					})?
-				},
-
-				Err(_) => Vec::new(),
-			};
+			let Rows:Vec<$Family::Type> =
+				$Family::Read(&LiveStore).map_err(|Cause| {
+					format!("seed {} from store: {Cause}", $Name)
+				})?;
 
 			$Family::Write(&TempStore, &Rows)
 				.map_err(|Cause| format!("seed {}: {Cause}", $Name))?;

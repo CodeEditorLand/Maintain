@@ -1,7 +1,8 @@
-//! # Build::Transaction::Mountain::Fact::Lifecycle::Facts: The upstream fact Rest writes for VS Code's lifecycle phases.
+//! # Build::Transaction::Mountain::Fact::Lifecycle::Facts: The knowledge store holding Rest's lifecycle phase rows.
 
-/// The upstream fact Rest writes for VS Code's lifecycle phases.
-pub(crate) const Const:&str = "../Rest/Generated/Fact/lifecyclePhase.json";
+/// The knowledge store holding the typed `Store::Upstream::LifecyclePhase`
+/// rows.
+pub(crate) const Const:&str = "../../Target/Knowledge.redb";
 
 use std::path::{Path, PathBuf};
 

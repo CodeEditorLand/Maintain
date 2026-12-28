@@ -1,9 +1,10 @@
-//! # Build::Transaction::Mountain::Fact::Lifecycle::Fn: Render the generated module from the fact file.
+//! # Build::Transaction::Mountain::Fact::Lifecycle::Fn: Render the generated module from the typed store rows.
 //!
 //! ## Contract
 //!
 //! - `Fn(At:&Path) -> Result<String, String>`: render
-//!   `Configuration/Generated/Rest/Lifecycle.rs` from the `lifecyclePhase` fact
+//!   `Configuration/Generated/Rest/Lifecycle.rs` from the typed
+//!   `Store::Upstream::LifecyclePhase` rows of `At` (`Target/Knowledge.redb`)
 //!   as `quote!` tokens printed through `Hosted::Code::Pretty`.
 //! - `MUST` emit the selected phases in declaration order as `u8` consts and
 //!   refuse a value that does not fit `u8`.
@@ -15,15 +16,15 @@
 //! - Does not write the file; `EmitLifecycle` owns the path and write.
 //! - The leading file comments are passed as the header string, not as tokens.
 
-/// Render the generated module from the fact file.
+/// Render the generated module from the typed store rows.
 ///
 /// # Errors
 ///
-/// Returns a message naming the file when it cannot be read or parsed, or
+/// Returns a message naming the store when the rows cannot be read, or
 /// naming a selected symbol that the fact does not carry or a value that does
 /// not fit `u8`.
 pub(crate) fn Fn(At:&Path) -> Result<String, String> {
-	let Text = std::fs::read_to_string(At).map_err(|Each| {
+	let Typed = Store::Upstream::LifecyclePhase::Read(At).map_err(|Each| {
 		let mut Message = String::new();
 
 		let _ = write!(Message, "{}: {Each}", At.display());
@@ -31,14 +32,18 @@ pub(crate) fn Fn(At:&Path) -> Result<String, String> {
 		Message
 	})?;
 
-	let Parsed:Vec<Common::LifecyclePhase::Row::Row> =
-		serde_json::from_str(&Text).map_err(|Each| {
-			let mut Message = String::new();
+	let Parsed:Vec<Common::LifecyclePhase::Row::Row> = Typed
+		.into_iter()
+		.map(|Each| {
+			Common::LifecyclePhase::Row::Row {
+				Name:Each.Name,
 
-			let _ = write!(Message, "{}: {Each}", At.display());
+				Value:Each.Value,
 
-			Message
-		})?;
+				Origin:Each.Origin,
+			}
+		})
+		.collect();
 
 	let mut Items:Vec<TokenStream> = Vec::new();
 

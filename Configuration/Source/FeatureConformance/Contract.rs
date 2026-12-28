@@ -17,7 +17,7 @@ use std::path::{Path, PathBuf};
 
 /// Bump when a semantic change alters the emitted conformance matrix,
 /// report, certificate or baseline projection.
-pub const Version:&str = "feature-conformance/1";
+pub const Version:&str = "feature-conformance/2";
 
 /// Domain ID registered with `Hosted::Derivation::Domain`.
 pub const DomainID:&str = "Maintain.FeatureConformance";
@@ -35,10 +35,6 @@ pub const Accept_Baseline_Regen:&str =
 
 /// Generated artifact directory, relative to the Land root.
 pub const ArtifactDirectory:&str = ".config/land/generated/feature-conformance";
-
-/// Repository-relative path of the generated matrix artifact.
-pub const MatrixPath:&str =
-	".config/land/generated/feature-conformance/ConformanceMatrix.json";
 
 /// Repository-relative path of the generated human-readable report.
 pub const ReportPath:&str =

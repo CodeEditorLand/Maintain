@@ -18,6 +18,10 @@
 //! - Duplicate keys inside one module are legal and only counted.
 //! - `Check(Root) -> Validate::Report::Report` (registered as `nls`) validates
 //!   discovered outputs; with no build output it reports an `info` skip.
+//! - The same `nls` check verifies the committed typed projections emitted by
+//!   `Tools::NLS::Projection` (extension manifest NLS bundles and the locale
+//!   registry) against the pinned upstream inputs and reports stale or missing
+//!   files with the exact regeneration command.
 //!
 //! ## Limits
 //!
@@ -26,8 +30,14 @@
 //!
 //! Because: the runtime looks a message up by array index, so the flat array,
 //! per-module messages and key lists must describe exactly the same slots.
+//! The typed projections are rendered from the same upstream inputs by the
+//! `tools.nls` derivation domain, which `Maintain Build` emits before
+//! consumers compile.
 
 use std::path::{Path, PathBuf};
+
+/// Typed NLS projection generator and drift check.
+pub mod Projection;
 
 /// The compiled bundle root under Rest.
 pub const BUNDLE_ROOT:&str = "Element/Rest/Target/Bundle";
@@ -36,9 +46,34 @@ pub const BUNDLE_ROOT:&str = "Element/Rest/Target/Bundle";
 ///
 /// Registered as `nls` by `Validate::Registry`.
 pub fn Check(Root:&Path) -> crate::Validate::Report::Report {
-	let (Report, _) = ValidateTargets(Root, None, &[]);
+	let (mut Report, _) = ValidateTargets(Root, None, &[]);
+
+	Check_Projection(Root, &mut Report);
 
 	Report
+}
+
+/// Check the committed typed NLS projections against the pinned upstream
+/// inputs; never writes.
+fn Check_Projection(Root:&Path, Report:&mut crate::Validate::Report::Report) {
+	match Projection::Drift(Root) {
+		Ok(Drift) if Drift.is_empty() => {
+			Report.Check("NLS typed projections are current", true, "");
+		},
+
+		Ok(Drift) => {
+			for Each in Drift {
+				Report.Error(
+					&format!("NLS typed projection drift: {Each}"),
+					&format!("run `{}`", Projection::REGEN),
+				);
+			}
+		},
+
+		Err(Cause) => {
+			Report.Error("NLS typed projection derivation failed", &Cause);
+		},
+	}
 }
 
 /// Validate the given (or discovered) output directories; returns the report
@@ -900,8 +935,12 @@ pub fn Run(
 
 	Directories:Vec<PathBuf>,
 ) -> i32 {
-	let (Report, Targets) =
+	let (mut Report, Targets) =
 		ValidateTargets(Root, Locale.as_deref(), &Directories);
+
+	if Directories.is_empty() {
+		Check_Projection(Root, &mut Report);
+	}
 
 	if Targets == 0 {
 		eprintln!(

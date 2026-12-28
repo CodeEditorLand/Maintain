@@ -234,8 +234,26 @@ pub fn Fn(Verb:Option<Enum>) -> Type<()> {
 
 		Some(Enum::List { Fork, Org, DryRun }) => List::Fn(Fork, Org, DryRun),
 
-		Some(Enum::Test { Check, DryRun, Telemetry, Target }) => {
-			Test::Fn(Check, DryRun, Telemetry, Target)
+		Some(Enum::Test {
+			Check,
+			DryRun,
+			Telemetry,
+			Target,
+			Scenario,
+			Scenario_Schema,
+			Output,
+			Scenario_Argument,
+		}) => {
+			Test::Fn(
+				Check,
+				DryRun,
+				Telemetry,
+				Target,
+				Scenario,
+				Scenario_Schema,
+				Output,
+				Scenario_Argument,
+			)
 		},
 
 		Some(Enum::Transfer {
@@ -289,6 +307,8 @@ pub fn Fn(Verb:Option<Enum>) -> Type<()> {
 		Some(Enum::AssetTables { Check }) => AssetTables::Fn(Check),
 
 		Some(Enum::CommandWire { Check }) => CommandWire::Fn(Check),
+
+		Some(Enum::Ownership { Check }) => Ownership::Fn(Check),
 
 		Some(Enum::DecisionPolicy { Check }) => DecisionPolicy::Fn(Check),
 
@@ -417,6 +437,7 @@ use crate::{
 				KnowledgeDCE,
 				LanguageAssociations,
 				Manual,
+				Ownership,
 				Provenance,
 				StateAuthority,
 				Substitute,

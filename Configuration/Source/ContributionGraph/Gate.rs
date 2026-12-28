@@ -3,10 +3,12 @@
 //! ## Contract
 //!
 //! - `Check(<LandRoot>) -> Result<(), String>`: derives the graph fresh through
-//!   the shared machine, verifies the digest, schema, table counts and absence
-//!   of error findings, then byte-compares every generated artifact with its
-//!   committed file. Refuses stale or missing artifacts with a message naming
-//!   the path and the regeneration call.
+//!   the shared machine, verifies the digest, schema, table counts and the
+//!   compiled table agreement, then hands one
+//!   `Hosted::Derivation::Drift::Declaration` to the shared drift engine: the
+//!   generated artifacts, owned output scopes, derivation error findings and
+//!   the certificate check through `Hosted::Provenance::Emit` are verified in
+//!   one place with the exact regeneration call.
 //! - Refuses a graph whose `Counts` disagree with its table lengths (mechanism:
 //!   explicit comparisons).
 //!
@@ -143,37 +145,29 @@ pub fn Check(Root:&Path) -> Result<(), String> {
 		));
 	}
 
-	for Each in &Outcome.Findings {
-		if Each.Severity == Hosted::Derivation::Severity::Error {
-			return Err(format!(
-				"contribution graph finding {}: {}",
-				Each.Code, Each.Message
-			));
-		}
-	}
-
 	let Input = Input::New(Root);
 
-	for Artifact in Render::Artifacts(&Input, &Outcome.Value) {
-		let Existing = std::fs::read(&Artifact.Path).map_err(|Why| {
-			format!(
-				"contribution graph artifact {} is missing ({Why}); run `Maintain ContributionGraph Emit` or `Hosted::Derivation::Machine::Emit::<ContributionGraph::Derive::Domain>`",
+	let Generator = Hosted::Provenance::Emit::Generator::New(
+		"Maintain ContributionGraph",
+		Render::Domain_Version,
+		Render::Domain_ID,
+		"cargo run -q -p Maintain -- ContributionGraph Emit",
+	);
 
-				Artifact.Path.display()
-			)
-		})?;
-
-		if Existing.as_slice() != Artifact.Text.as_bytes() {
-			return Err(format!(
-				"contribution graph artifact {} is stale ({} committed bytes, {} fresh bytes); run `Maintain ContributionGraph Emit` or `Hosted::Derivation::Machine::Emit::<ContributionGraph::Derive::Domain>`",
-				Artifact.Path.display(),
-				Existing.len(),
-				Artifact.Text.len()
-			));
-		}
-	}
-
-	Ok(())
+	Hosted::Derivation::Drift::Verify(
+		&Hosted::Derivation::Drift::Declaration::New(Root, &Generator)
+			.With_Label("contribution graph artifact")
+			.With_Outputs(Render::Artifacts(&Input, &Outcome.Value))
+			.With_Scopes(&[
+				"Element/Maintain/Configuration/Generated/ContributionGraph*",
+				"Element/Rest/Configuration/Generated/ContributionLiveness.*",
+				".config/land/generated/contribution-graph",
+			])
+			.With_Findings(&Outcome.Findings)
+			.With_Certificate(Render::Certificate_Path)
+			.With_Fresh_Certificate(Outcome.Certificate.clone()),
+	)
+	.Into_Result()
 }
 
 /// Derive and check the invariants without comparing committed files.

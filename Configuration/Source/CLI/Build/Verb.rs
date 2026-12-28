@@ -3,7 +3,7 @@
 //! ## Contract
 //!
 //! - `Enum`: the six subcommands `Build`, `ListProfiles`, `ShowProfile`,
-//!   `ValidateProfile`, `Resolve` and `Plan`.
+//!   `ValidateProfile`, `Resolve`, `Plan` and `Package`.
 //! - `MUST` every long flag and command name be written out in PascalCase; no
 //!   `rename_all`.
 //! - Refuses an invalid `--Profile` when `Configuration::Parse::Profile::Fn`
@@ -69,6 +69,14 @@ pub enum Enum {
 		/// The generated profile to plan.
 		#[arg(long = "Profile", short = 'p', alias = "profile")]
 		Profile:String,
+	},
+
+	/// Emit, verify or project a portable package manifest.
+	#[command(name = "Package")]
+	Package {
+		/// The package-manifest operation.
+		#[command(subcommand)]
+		Command:crate::Build::Package::CLI::Verb::Enum,
 	},
 }
 

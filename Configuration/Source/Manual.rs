@@ -26,6 +26,20 @@
 //! - Template variables are plain text blocks; authored sources are expanded
 //!   once and are not recursively evaluated.
 
+/// Provenance producer named by the generated build manual.
+pub const Generator_ID:&str = "Maintain Manual";
+
+/// Domain id recorded for the generated build manual.
+pub const Domain_ID:&str = "Maintain.Manual";
+
+/// Exact regeneration command for the generated build manual.
+pub const Regen:&str = "cargo run -q -p Maintain -- Manual";
+
+/// Typed provenance identity shared by every generated manual page.
+pub fn Provenance() -> Hosted::Provenance::Emit::Generator {
+	Hosted::Provenance::Emit::Generator::New(Generator_ID, "", Domain_ID, Regen)
+}
+
 pub mod Catalog;
 
 pub mod JSON;

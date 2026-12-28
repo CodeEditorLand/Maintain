@@ -1,8 +1,9 @@
 //! # Build::Resolution::Route::Parse::RECORD: The Route record table directory, relative to the Land root.
 
-/// The Route record table directory, relative to the Land root. The authored
-/// tables live in `Presets.rs`, `Profiles.rs`, and `Overlays.rs` under it.
-pub const Const:&str = "Element/Mountain/Configuration/Source/Route/Table";
+/// The Route record table directory, relative to the Land root. The one
+/// authored tables live in `Presets.rs`, `Profiles.rs`, and `Overlays.rs` under
+/// Common's `Domain::Route`; Mountain, Vine and Water re-export them.
+pub const Const:&str = "Element/Common/Configuration/Source/Domain/Route";
 
 use std::{path::Path, sync::OnceLock};
 

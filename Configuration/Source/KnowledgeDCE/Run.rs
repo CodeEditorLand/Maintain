@@ -5,23 +5,25 @@
 //! - `Fn(Root, Options) -> Result<RunOutcome, String>`: the I/O shell of the
 //!   machine: ingest the sources once, run the services stage, call the pure
 //!   `Derive::Fn(Ingested, Services)` for the five keyed stages, then emit
-//!   `Plan.json`, `Certificate.json`, `State.json` and the generated
-//!   `RouteDispatch.ts`.
+//!   `Certificate.json` and the generated `RouteDispatch.ts`, and publish the
+//!   typed plan/state rows to `Target/Knowledge.redb`
+//!   (`Rows::Publish_Derived`). No `Plan.json`/`State.json` artifact exists.
 //! - `Fn_Ingested(Root, Options, Ingested) -> Result<RunOutcome, String>`: the
 //!   same shell over a snapshot the caller already ingested (the shared
 //!   `Derivation::KnowledgeDCE::Input` uses it so `Fingerprint` and `Derive`
-//!   share one ingest); it reads only the previous `State.json` cache, never
-//!   the DCE sources, and returns the same `RunOutcome` as `Fn`.
+//!   share one ingest); it reads only the previous `Derived::KnowledgeDCEState`
+//!   rows, never the DCE sources, and returns the same `RunOutcome` as `Fn`.
 //! - `Write:true` stages every changed artifact through the shared
 //!   `Hosted::File::Transaction` primitive (sibling temporaries, journaled
-//!   all-or-nothing rename, `State.json` last as the logical commit marker); a
-//!   failure leaves every destination at its previous bytes. `Write:false`
-//!   writes nothing and is a pure in-memory derivation.
+//!   all-or-nothing rename) and publishes the typed plan/state rows; a failure
+//!   leaves every destination at its previous bytes. `Write:false` writes
+//!   nothing and is a pure in-memory derivation.
 //! - `StageKey = sha256(Canonical([MachineVersion, stage, ...inputDigests,
 //!   predecessorKey]))`; the `plan` stage digest is the SHA-256 of the compact
 //!   `Plan.json` text, and `Certificate.PlanDigest` equals it.
-//! - `State.json` carries the stage keys, the plan/certificate digests and the
-//!   content-addressed service-graph cache (`Services: {Key, Result}` or null).
+//! - The typed state rows carry the stage keys, the plan/certificate digests
+//!   and the content-addressed service-graph cache (`Services: {Key, Result}`
+//!   or null).
 //!
 //! ## Limits
 //!
@@ -95,11 +97,7 @@ pub struct Texts {
 /// The absolute path of every artifact.
 #[derive(Clone, Debug)]
 pub struct Paths {
-	pub Plan:PathBuf,
-
 	pub Certificate:PathBuf,
-
-	pub State:PathBuf,
 
 	pub RouteDispatch:PathBuf,
 }
@@ -107,11 +105,7 @@ pub struct Paths {
 /// Whether each artifact was written on this run.
 #[derive(Clone, Debug, Default)]
 pub struct Written {
-	pub Plan:bool,
-
 	pub Certificate:bool,
-
-	pub State:bool,
 
 	pub RouteDispatch:bool,
 }
@@ -149,11 +143,7 @@ pub struct RunOutcome {
 
 /// Read the previous content-addressed state, if any.
 pub fn ReadState(Root:&Path) -> Option<Value> {
-	let Path = Join(Root, &format!("{ArtifactDirectory}/State.json"));
-
-	let Text = std::fs::read_to_string(Path).ok()?;
-
-	serde_json::from_str(&Text).ok()
+	super::Rows::Read_State(Root).ok().flatten()
 }
 
 /// Run the whole machine.
@@ -246,11 +236,7 @@ fn Prepared(
 	let ArtifactRoot = Join(Root, ArtifactDirectory);
 
 	let Paths = Paths {
-		Plan:ArtifactRoot.join("Plan.json"),
-
 		Certificate:ArtifactRoot.join("Certificate.json"),
-
-		State:ArtifactRoot.join("State.json"),
 
 		RouteDispatch:Join(Root, RouteDispatchGenerated),
 	};
@@ -260,6 +246,12 @@ fn Prepared(
 
 		false => Written::default(),
 	};
+
+	if Options.Write {
+		let Plan_Digest = super::JSON::SHA256(&Texts.Plan);
+
+		super::Rows::Publish_Derived(Root, &Plan, &State, &Plan_Digest)?;
+	}
 
 	let Passed = Invariants.iter().all(|Each| Each.Ok);
 
@@ -291,15 +283,12 @@ pub fn Digests_JSON(Digests:&BTreeMap<String, String>) -> Value {
 
 /// Write every changed artifact together: stage all changed texts to sibling
 /// temporary files through `Hosted::File::Transaction`, then rename them into
-/// place (`State.json` last, so the state file remains the logical commit
-/// marker). A failure rolls every destination back to its previous bytes and
+/// place. A failure rolls every destination back to its previous bytes and
 /// removes the staged temporaries.
 fn Write_All(Paths:&Paths, Texts:&Texts) -> Result<Written, String> {
-	let Candidates:[(&Path, &str, &str); 4] = [
-		(&Paths.Plan, &Texts.Plan, "Plan"),
+	let Candidates:[(&Path, &str, &str); 2] = [
 		(&Paths.Certificate, &Texts.Certificate, "Certificate"),
 		(&Paths.RouteDispatch, &Texts.RouteDispatch, "RouteDispatch"),
-		(&Paths.State, &Texts.State, "State"),
 	];
 
 	let mut Transaction = Hosted::File::Transaction::Transaction::New();
@@ -320,13 +309,9 @@ fn Write_All(Paths:&Paths, Texts:&Texts) -> Result<Written, String> {
 		}
 
 		match *Name {
-			"Plan" => Written.Plan = true,
-
 			"Certificate" => Written.Certificate = true,
 
 			"RouteDispatch" => Written.RouteDispatch = true,
-
-			"State" => Written.State = true,
 
 			_ => {},
 		}

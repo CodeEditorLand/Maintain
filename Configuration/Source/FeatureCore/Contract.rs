@@ -14,13 +14,16 @@
 use std::path::{Path, PathBuf};
 
 /// Bump when a semantic change alters the emitted core or certificate.
-pub const Version:&str = "feature-core/1";
+pub const Version:&str = "feature-core/2";
 
 /// Domain ID registered with `Hosted::Derivation::Domain`.
 pub const DomainID:&str = "Maintain.FeatureCore";
 
-/// Schema tag of the core JSON artifact.
+/// Schema tag of the canonical core row set (typed projections/certificate).
 pub const Schema:&str = "land.feature-core/1";
+
+/// Schema tag of the canonical feature graph projection.
+pub const GraphSchema:&str = "land.feature-graph/1";
 
 /// Schema tag of one per-profile feature snapshot manifest.
 pub const SnapshotSchema:&str = "land.feature-snapshot/1";
@@ -35,6 +38,45 @@ pub const RuntimeModule:&str =
 /// Generated TypeScript defines projection consumed by Sky/Wind.
 pub const DefinesModule:&str =
 	"Element/Sky/Source/Generated/FeatureCore/Defines.ts";
+
+/// Generated profile descriptor projection consumed by Maintain's build
+/// resolver (`Template::Profiles::Project` owns the writer; the graph lists it
+/// so every consumer projection is declared once).
+pub const ProfileDescriptorsModule:&str =
+	".config/land/generated/Profile_Descriptors.rs";
+
+/// Every consumer projection generated from (or reading) the canonical
+/// feature graph: `(Key, Path, Consumer, Format, Producer)`.
+pub const Projections:&[(&str, &str, &str, &str, &str)] = &[
+	(
+		"Mountain.FeatureCore.Manifest",
+		RuntimeModule,
+		"Mountain",
+		"Rust",
+		"Maintain.FeatureCore",
+	),
+	(
+		"Sky.FeatureCore.Defines",
+		DefinesModule,
+		"Sky",
+		"TypeScript",
+		"Maintain.FeatureCore",
+	),
+	(
+		"Maintain.ProfileDescriptors",
+		ProfileDescriptorsModule,
+		"Maintain",
+		"Rust",
+		"Maintain.Template.Profiles",
+	),
+	(
+		"Store.FeatureGraph",
+		"Target/Knowledge.redb",
+		"LibraryStore::Derived::FeatureGraph",
+		"DerivedRows",
+		"Maintain.FeatureCore",
+	),
+];
 
 /// Inputs hashed into the engine fingerprint, in a fixed order.
 pub const FingerprintFiles:&[&str] = &[
@@ -111,9 +153,4 @@ pub fn Directory_Files(
 				.replace('\\', "/")
 		})
 		.collect())
-}
-
-/// The repository-relative artifact path of one profile's snapshot manifest.
-pub fn Snapshot_Path(Profile:&str) -> String {
-	format!("{ArtifactDirectory}/profiles/{Profile}.json")
 }

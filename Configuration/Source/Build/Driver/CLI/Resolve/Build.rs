@@ -10,106 +10,80 @@ pub(crate) fn Fn(
 
 	DryRun:bool,
 ) -> Type<()> {
-	// Resolve the profile name, following an alias when the file has one. A
-	// `-reactor` suffix selects the Reactor variation of the same base profile:
-	// identical route and compiler profile, with ReactorBackend prepended to
-	// the Cargo feature list and the Reactor icon selected.
-	let Reactor_Variant = Name.ends_with(
-		crate::Build::Resolution::Route::Output::Features::Reactor_Suffix,
-	);
+	With_Supplied_Environment(Argument, Name, Config, DryRun, &[])
+}
 
-	let Resolved =
-		crate::Configuration::Profile::CLI::Merge::Alias::Fn(match Reactor_Variant {
-		true => Name.trim_end_matches(
-			crate::Build::Resolution::Route::Output::Features::Reactor_Suffix,
-		),
+/// Build one profile with an explicit variant shell environment
+/// (`--Variant/--Flavor`) supplied by the shell-variant resolver.
+pub(crate) fn With_Supplied_Environment(
+	Argument:&Struct,
 
-		false => Name,
-	}, Config);
+	Name:&str,
 
-	// Map the profile onto the single Route record
-	// (`Element/Mountain/.../Route.rs`): every configured profile and every
-	// route profile resolves to a Route/Variant row
-	// (LandRoute/Variant/Pack/Boot/Product). A route profile not declared in
-	// `land-config.json` is synthesised from its row.
+	Config:&Configuration::Struct,
+
+	DryRun:bool,
+
+	Supplied:&[(String, String)],
+) -> Type<()> {
+	// `Build::Resolution::Plan` is the one resolver: it follows the profile
+	// alias, selects the `-reactor` variation, resolves the Route row, the
+	// Decision row, the canonical features, Air features, icon and output
+	// paths, and validates the generated artifacts and manual overrides.
 	let LandRoot = crate::Runtime::Root::Fn::Fn()?;
 
-	let Route = crate::Build::Resolution::Route::Profile::For_Profile::Fn(
-		&LandRoot, &Resolved,
+	let mut Plan_Overrides = Argument.EnvironmentOverride.clone();
+
+	if let Some(Value) = &Argument.Environment {
+		Plan_Overrides.push((String::from("NODE_ENV"), Value.clone()));
+	}
+
+	if let Some(Value) = &Argument.NodeVersion {
+		Plan_Overrides.push((String::from("NODE_VERSION"), Value.clone()));
+	}
+
+	if let Some(Value) = &Argument.Dependency {
+		Plan_Overrides.push((String::from("Dependency"), Value.clone()));
+	}
+
+	if let Some(Value) = &Argument.Workbench {
+		Plan_Overrides.push((Value.clone(), String::from("true")));
+	}
+
+	let Context = crate::Build::Resolution::Plan::Resolve(
+		&LandRoot,
+		Name,
+		&Plan_Overrides,
+		Supplied,
+		Config,
 	)?;
 
-	let Entry:Profile = match (Config.Profiles.get(&Resolved).cloned(), &Route)
-	{
-		(Some(Found), _) => Found,
+	let Plan = &Context.Plan;
 
-		(None, Some(Row)) => {
-			let mut Environment:HashMap<String, String> = HashMap::new();
+	let Entry = &Context.Entry;
 
-			for (Key, Value) in
-				crate::Build::Resolution::Route::Output::Env_Pairs::Fn(Row)
-			{
-				Environment.insert(Key.to_string(), Value);
-			}
+	let Resolved = Plan.Base.clone();
 
-			Profile {
-				Description:Some(format!(
-					"Route profile for preset {} (single Route record)",
-					Row.Preset
-				)),
-
-				Workbench:Some(Row.Variant.clone()),
-
-				Environment:Some(Environment),
-
-				Features:None,
-			}
-		},
-
-		(None, None) => {
-			return Err(Enum::Refused(format!(
-				"Profile '{}' not found. Available profiles: {}; route profiles: {}",
-				Resolved,
-				Config.Profiles.keys().cloned().collect::<Vec<_>>().join(", "),
-				match crate::Build::Resolution::Route::Profile::All_Profiles::Fn(
-					&LandRoot
-				) {
-					Ok(Rows) =>
-						Rows.iter()
-							.map(|Each| Each.Profile.clone())
-							.collect::<Vec<_>>()
-							.join(", "),
-
-					Err(_) => String::new(),
-				}
-			)));
-		},
-	};
-
-	// Print the build header and the Route row. The Reactor variation prints
-	// the requested suffixed name; the base profile keeps its resolved name.
-	let Display_Name = match Reactor_Variant {
-		true => Name,
-
-		false => Resolved.as_str(),
-	};
-
+	// Print the build header and the Route row.
 	crate::Configuration::Profile::CLI::Present::Header::Fn(
 		"Build",
-		Display_Name,
-		&Entry,
+		&Plan.Profile,
+		Entry,
 	);
 
-	if let Some(Row) = &Route {
+	if let Some(Row) = &Context.Route {
 		println!(
 			"Route: {}",
 			crate::Build::Resolution::Route::Output::Summary::Fn(Row)
 		);
 	}
 
-	// Resolve the environment with the dual-path merge.
+	// Resolve the environment with the dual-path merge. The canonical route,
+	// Decision, feature, icon and Air values are published from the resolved
+	// plan below.
 	let mut EnvironmentVariables =
 		crate::Configuration::Profile::CLI::Merge::Dual::Fn(
-			&Entry,
+			Entry,
 			Config,
 			Argument.MergeEnvironment,
 			&Argument.EnvironmentOverride,
@@ -124,6 +98,10 @@ pub(crate) fn Fn(
 		.entry("Compiler".to_string())
 		.or_insert_with(|| "Rest".to_string());
 
+	for (Key, Value) in Supplied {
+		EnvironmentVariables.insert(Key.clone(), Value.clone());
+	}
+
 	// Apply the explicit flag overrides.
 	let mut EnvironmentVariables =
 		crate::Configuration::Profile::CLI::Merge::Overrides::Fn(
@@ -133,16 +111,6 @@ pub(crate) fn Fn(
 			&Argument.Environment,
 			&Argument.Dependency,
 		);
-
-	// The Route record is authoritative for the route keys; profile env keeps
-	// its own keys (Bundle/Clean/Compile/tiers).
-	if let Some(Row) = &Route {
-		for (Key, Value) in
-			crate::Build::Resolution::Route::Output::Env_Pairs::Fn(Row)
-		{
-			EnvironmentVariables.insert(Key.to_string(), Value);
-		}
-	}
 
 	// Route-only profiles (and configured profiles without a feature set) have
 	// no profile environment of their own. Give them the shared build defaults
@@ -155,19 +123,11 @@ pub(crate) fn Fn(
 	);
 
 	// A profile whose route has a non-Tauri shell (Browser, Node) builds the
-	// server tree instead of the Tauri app and stages no Node sidecar.
-	let Server_Shell = match Route.as_ref() {
-		Some(Row) => {
-			crate::Build::Resolution::Route::Preset::Is_Server_Shell::Fn(
-				&LandRoot,
-				&Row.Preset,
-			)?
-		},
+	// server tree instead of the Tauri app and stages no Node sidecar. The
+	// plan resolved the shell classification once.
+	let Server_Shell = Context.Server_Shell;
 
-		None => false,
-	};
-
-	let Web_Shell = Web(&Resolved, &Entry);
+	let Web_Shell = Server_Shell;
 
 	// Select the Node runtime a Tauri build stages: an explicit
 	// NODE_VERSION/--NodeVersion wins, an unspecified one takes the highest
@@ -200,19 +160,9 @@ pub(crate) fn Fn(
 		},
 	}
 
-	// Resolve the one Rest–Sky plan row after the Route environment is merged,
-	// then publish its LandBundle* pairs for the bundle step and Sky.
-	let Decision = crate::Build::Contract::Decision::Resolve::Fn(
-		&Resolved,
-		Route.as_ref(),
-		&EnvironmentVariables,
-	)?;
-
-	for (Key, Value) in
-		crate::Build::Contract::Decision::Env_Pairs::Fn(&Decision)
-	{
-		EnvironmentVariables.insert(Key.to_string(), Value);
-	}
+	// Publish the canonical Route row, LandBundle* Decision row, Cargo
+	// features, icon key and Air features from the resolved plan.
+	Context.Publish(&mut EnvironmentVariables);
 
 	// Upstream-test staging is an explicit build axis: normalize and publish
 	// its gate/selection into the resolved environment (so `Rest_Producer` and
@@ -244,54 +194,10 @@ pub(crate) fn Fn(
 
 	crate::Build::Driver::CLI::Environment::Test_Build::Publish(
 		&Resolved,
-		Decision.Release,
+		Plan.Release,
 		&mut EnvironmentVariables,
 	)
 	.map_err(Enum::Refused)?;
-
-	// Publish the Cargo feature set for this route/profile before the build
-	// child runs. Generated route profiles read their one generated
-	// descriptor; only a custom profile falls back to the source-table
-	// composer. Every profile composes the unified `FeatureCore`; caller-
-	// supplied CargoFeatures follow it without duplicates, then the
-	// `ReactorBackend` plan umbrella, `RestReactorBuild` for a Rest-kind
-	// Reactor profile, and `DebugREPL` + `DevLog` for debug profiles.
-	let Profile_Descriptor =
-		crate::Build::Resolution::Profile_Descriptor::Find(Name).or_else(
-			|| crate::Build::Resolution::Profile_Descriptor::Find(&Resolved),
-		);
-
-	match Profile_Descriptor {
-		Some(Descriptor) => {
-			crate::Build::Resolution::Profile_Descriptor::Apply(
-				Descriptor,
-				&mut EnvironmentVariables,
-			);
-		},
-
-		None => {
-			let Cargo_Features =
-				crate::Build::Resolution::Route::Output::Cargo_Features::Fn(
-					&LandRoot,
-					&Resolved,
-					Route.as_ref().map(|Row| Row.Preset.as_str()),
-					Reactor_Variant,
-					EnvironmentVariables
-						.get("CargoFeatures")
-						.map(String::as_str),
-				)
-				.map_err(|Cause| {
-					Enum::Refused(format!("route features: {Cause}"))
-				})?;
-
-			if !Cargo_Features.is_empty() {
-				EnvironmentVariables.insert(
-					String::from("CargoFeatures"),
-					Cargo_Features.join(","),
-				);
-			}
-		},
-	}
 
 	// A capability tier or build flag can select code that is compiled only
 	// behind a Cargo feature (`TierWebSocket=Mist` -> `MistWebSocket`,
@@ -326,44 +232,9 @@ pub(crate) fn Fn(
 			.insert(String::from("CargoFeatures"), Published.join(","));
 	}
 
-	// Air is a separate sidecar binary, so its selected Cargo features travel
-	// in `AirFeatures` instead of Mountain's `CargoFeatures`. Desktop
-	// `-reactor` profiles select `ReactorIndexing`; Rest-kind profiles build
-	// no Air sidecar and base profiles leave Air on its legacy path. An
-	// explicit `AirFeatures` environment override is trimmed and deduplicated
-	// through the same pure composer the profile generator reads.
-	let Reactor_Plan = Reactor_Variant
-		|| EnvironmentVariables
-			.get("CargoFeatures")
-			.map(|Each| {
-				Each.split(',').any(|Feature| {
-					Feature.trim()
-
-						== crate::Build::Resolution::Route::Output::Features::Reactor_Umbrella
-				})
-			})
-			.unwrap_or(false);
-
-	let Air_Features =
-		crate::Build::Resolution::Route::Output::Cargo_Features::Air_Features(
-			Reactor_Plan,
-			Server_Shell || Web_Shell,
-			EnvironmentVariables.get("AirFeatures").map(String::as_str),
-		);
-
-	if Air_Features.is_empty() {
-		EnvironmentVariables.remove("AirFeatures");
-	} else {
-		EnvironmentVariables
-			.insert(String::from("AirFeatures"), Air_Features.join(","));
-
-		EnvironmentVariables
-			.insert(String::from("LAND_REACTOR_INDEXING"), String::from("1"));
-	}
-
 	println!(
 		"Decision: {}",
-		crate::Build::Contract::Decision::Summary::Fn(&Decision)
+		crate::Build::Contract::Decision::Summary::Fn(&Context.Decision)
 	);
 
 	// Derive every generated mirror from its source registry before the build
@@ -385,7 +256,7 @@ pub(crate) fn Fn(
 		// compares against; derive it from the Route row, product identity,
 		// host resolution and discard vocabulary before the build consumes
 		// them.
-		if let Some(Row) = &Route {
+		if let Some(Row) = &Context.Route {
 			crate::Build::Driver::Verify::Fn(
 				&LandRoot,
 				&Resolved,
@@ -556,6 +427,10 @@ pub(crate) fn Fn(
 
 	// Print the resolved configuration.
 	if Argument.Verbose || DryRun {
+		crate::Build::Driver::CLI::Resolve::Route_Show::Print_Plan(
+			&Context, "  ",
+		);
+
 		crate::Configuration::Profile::CLI::Present::Print::Fn(
 			&EnvironmentVariables,
 			"  ",
@@ -621,11 +496,7 @@ pub(crate) fn Fn(
 				Enum::Refused(format!("export {Resolved}: {Cause}"))
 			})?;
 
-			let Release =
-				crate::Build::Resolution::Profile_Descriptor::Is_Release(
-					&Resolved,
-					&EnvironmentVariables,
-				);
+			let Release = Context.Plan.Release;
 
 			let Context =
 				crate::Build::Driver::Export::Contract::Context::Struct {

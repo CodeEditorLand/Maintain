@@ -1,18 +1,22 @@
-//! # LibraryMaintain::Test::RelayTable: Cocoon Relay's hand-authored table resolves
+//! # LibraryMaintain::Test::RelayTable: Cocoon Relay's generated MainThread protocol table resolves
 //!
 //! ## Contract
 //!
-//! - `Method_Table_Resolves`: reads
-//!   `Cocoon/Source/Protocol/Relay/Value/MethodTable.ts`'s `MethodTable` (67
-//!   entries) and validates every key against
-//!   `Cocoon/Configuration/Generated/MainContext.ts` (89 shapes / 565 methods)
+//! - `Method_Table_Resolves`: reads generated
+//!   `Cocoon/Source/Protocol/Generated/MainThreadProtocol.ts`'s
+//!   `MainThreadMethodTable` (570 entries: 565 upstream + 5 explicit legacy
+//!   rows) and validates every key against the same file's generated
+//!   `MainThreadMethodRows` inventory (86 shapes with methods / 565 methods)
 //!   and every value against Common's `DefineChannels!` wires, Mountain's
-//!   generated `EffectClaims::Rows` and Mountain's explicit `Routes` static.
-//! - `MUST` assert all 67 entries are read, every value resolves (`Dangling`
-//!   empty), and every unresolved key is one of the hand-authored keys the
-//!   generated MainContext does not declare yet (`$showInputBox`, `$show`,
-//!   `$resize`, `$showTextDocument`, `$saveAs`); the unresolved list is
-//!   printed, never hidden.
+//!   generated `EffectClaims::Rows` and Mountain's explicit `Routes.rs` static
+//!   `Const`.
+//! - `MUST` assert all 570 entries and 5 legacy rows are read, 565 upstream
+//!   keys resolve against `MainThreadMethodRows`, every unresolved key is one
+//!   of the generated legacy rows the inventory does not declare yet
+//!   (`$showInputBox`, `$show`, `$resize`, `$showTextDocument`, `$saveAs`), and
+//!   every value resolves against the strict vocabulary except the two
+//!   Diagnostics Gate-domain wires listed in `Config::KnownDangling`; the
+//!   unresolved and dangling lists are printed, never hidden.
 //! - The five unresolved keys are verified legacy/upstream-only spellings:
 //!   Rest's `proxies.json`/`schemas.json` (`extHost.protocol.ts`) do not
 //!   declare `MainThreadOutputServiceShape.$show`,
@@ -21,31 +25,37 @@
 //!   `MainThreadTextEditorsShape.$showTextDocument` or
 //!   `MainThreadWorkspaceShape.$saveAs`, and the compiled Rest ext-host
 //!   protocol has no such methods, so they cannot resolve against the generated
-//!   `MainContext`; their wire values still resolve against Mountain's
-//!   route/claim vocabulary, so the table keeps them as forward mappings
-//!   instead of deleting them.
-//! - `MUST` assert `Resolved + Unresolved == 67`, at least 62 keys resolve, and
-//!   the generated table is non-vacuous (89 shapes, 565 methods).
+//!   `MainThreadMethodRows` inventory; their wire values still resolve against
+//!   Mountain's route/claim vocabulary, so the table keeps them as forward
+//!   mappings instead of deleting them.
+//! - `MUST` assert `Resolved + Unresolved == 570`, `Resolved == 565`,
+//!   `Unresolved == 5`, `Evidence + Dangling == 570`, and the generated table
+//!   is non-vacuous (86 shapes with methods, 565 methods).
 //! - `Fallback_Matches_RelayMethod`: for every table entry, `Fallback` returns
 //!   the mapped wire with and without the `ExtHostRPC/` prefix; the `$scm:`,
 //!   `<Shape>.<name>` and stripped fallbacks match the cases
 //!   `Cocoon/Test/Relay.test.ts` asserts.
-//! - `Unknown_Key_Is_Reported`: a synthetic entry absent from `MainContext` is
-//!   reported in `Unresolved`, not resolved.
-//! - `MUST` fail when Relay.ts, MainContext.ts, Channel.rs, EffectClaims.rs or
-//!   Dispatcher.rs cannot be read or parsed; no silent skip.
+//! - `Unknown_Key_Is_Reported`: a synthetic entry absent from
+//!   `MainThreadMethodRows` is reported in `Unresolved`, not resolved.
+//! - `MUST` fail when MainThreadProtocol.ts, Channel.rs, EffectClaims.rs,
+//!   Dispatcher/Routes.rs or the Relay source cannot be read or parsed; no
+//!   silent skip.
 //!
 //! ## Limits
 //!
 //! - Reads source at test time; does not execute `RelayMethod` or
 //!   `RelayParameters`.
 //! - Does not read Rest's `Target/Protocol.json` or Water's `Target`; the
-//!   generated `MainContext.ts` is the only protocol fact read.
-//! - Does not validate `MethodTable` keys against Rest facts beyond the
-//!   generated table at test time, so the five hand-authored keys are still
-//!   reported rather than proven absent here; they were checked statically
-//!   against Rest's `proxies.json`/`schemas.json` and the compiled ext-host
-//!   protocol when the table was audited.
+//!   generated `MainThreadProtocol.ts` is the only protocol fact read.
+//! - Does not validate `MainThreadMethodTable` keys against Rest facts beyond
+//!   the generated table at test time, so the five explicit legacy keys are
+//!   still reported rather than proven absent here; they were checked
+//!   statically against Rest's `proxies.json`/`schemas.json` and the compiled
+//!   ext-host protocol when the table was audited.
+//! - `Vocabulary::Resolve` handles only `Exact`, `Prefix` and `Suffix` claims;
+//!   the two Diagnostics wires claimed by the `("Diagnostics", "*", "Gate")`
+//!   domain row are asserted as the exact `KnownDangling` set instead of being
+//!   treated as resolved by a wildcard Gate.
 
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 #![allow(

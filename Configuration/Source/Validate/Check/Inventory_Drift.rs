@@ -4,23 +4,27 @@
 //!
 //! - `Run(Options) -> Report`: read-only drift gate for first-party tables that
 //!   restate canonical facts:
-//!   - `relay-facts`: `MethodTable.ts`, `SCMSurfaces` and `AmbiguousNames`
-//!     against `Element/Rest/Generated/Fact/vscode-protocol.json` and the
-//!     generated `MainContext.ts`; every canonical shape/method must have an
-//!     ownership row, every table row must resolve, and every stripped name
-//!     shared by several shapes must be classified by an explicit row or
-//!     `AmbiguousNames`.
+//!   - `relay-facts`: generated `MainThreadProtocol.ts` rows
+//!     (`MainThreadMethodTable`, `MainThreadLegacyWireRows`,
+//!     `MainThreadSCMSurfaces` and `MainThreadAmbiguousNames`) against
+//!     `Element/Rest/Generated/Fact/vscode-protocol.json` and the generated
+//!     `MainThreadProtocol.ts` inventory (`MainThreadMethodRows`); every
+//!     canonical shape/method with methods must have an ownership row and an
+//!     explicit generated wire row, every non-canonical table row must be an
+//!     explicit generated legacy row, and every stripped name shared by several
+//!     shapes must be classified by an explicit row or
+//!     `MainThreadAmbiguousNames`.
 //!   - `renderer-owned`: every `RendererOwnedShapes.ts` surface must name a
-//!     canonical `MainThread*Shape` and must not also be mapped by
-//!     `MethodTable.ts`.
-//!   - `scm-history`: every `SCMHistoryMethodTable.ts` wire/proxy pair must
-//!     match a generated reverse route fact with shape `ExtHostSCM`.
+//!     canonical `MainThread*Shape`.
+//!   - `scm-history`: every `SCMHistoryMethodTable.ts` payload decoder's
+//!     derived `scm.<bare>` wire/proxy pair must match a generated reverse
+//!     route fact with shape `ExtHostSCM`, kind `Request` and proxy `$<bare>`.
 //!   - `swallow-map`: every Mountain `SwallowMap/Rules.rs` rule must name a row
 //!     of Common's single `Route::Swallow` declaration with a compatible
 //!     action; the generated Wind `SwallowRules.ts` must equal the projection
 //!     of that declaration; Common rows absent from Mountain's Rust shim are
-//!     reported as warnings (documented intentional exceptions such as
-//!     `search:` and `output:`).
+//!     reported as warnings unless a typed `MountainException.rs` `Omit`
+//!     exception declares the omission.
 //!   - `effect-claims`: generated Mountain `EffectClaims.rs` rows and the
 //!     `EffectClaimCount` pin must equal `effectClaims.json`.
 //!   - `asset-tables`: generated `Asset/Tables.rs` MIME rows must equal
@@ -31,8 +35,8 @@
 //!     the shared `Runtime/Walk/Skip` fence; drift is a warning so the
 //!     duplicate lists can be retired in favour of the shared owner.
 //! - `MUST` be read-only and reuse the existing OXC table readers
-//!   (`Derive::Relay::Record::Table::Fn`,
-//!   `Derive::Relay::Source::MainContext::Fn`) and `Validate::Repository`
+//!   (`Derive::Relay::Record::Table::Fn::Fn`,
+//!   `Derive::Relay::Source::MainContext::Fn::Fn`) and `Validate::Repository`
 //!   readers; never write or regenerate facts.
 //! - Unclassified canonical surfaces and stale table rows are `Error` rows;
 //!   redundant allowlist entries and duplicate directory fences are `Warning`
@@ -115,8 +119,8 @@ fn Read_Canonical(Facts:&serde_json::Value) -> Canonical_Shape {
 	Canonical_Shape { Shapes }
 }
 
-/// Validate `MethodTable.ts`, `SCMSurfaces`, `AmbiguousNames` and generated
-/// `MainContext.ts`.
+/// Validate generated `MainThreadProtocol.ts` rows, legacy rows, fallback
+/// lists and its `MainThreadMethodRows` inventory.
 fn Check_Relay(
 	Root:&std::path::Path,
 
@@ -124,22 +128,22 @@ fn Check_Relay(
 
 	Out:&mut Report::Report,
 ) {
-	let Table_Path =
-		Root.join("Element/Cocoon/Source/Protocol/Relay/Value/MethodTable.ts");
+	let Table_Path = Root
+		.join("Element/Cocoon/Source/Protocol/Generated/MainThreadProtocol.ts");
 
 	let Table_Text = match Read_Text(&Table_Path) {
 		Ok(Text) => Text,
 
 		Err(Why) => {
-			Out.Error("relay-facts", &format!("MethodTable.ts: {Why}"));
+			Out.Error("relay-facts", &format!("MainThreadProtocol.ts: {Why}"));
 
 			return;
 		},
 	};
 
-	let Table = match crate::Derive::Relay::Record::Table::Fn(
+	let Table = match crate::Derive::Relay::Record::Table::Fn::Fn(
 		&Table_Text,
-		"MethodTable.ts",
+		"MainThreadProtocol.ts",
 	) {
 		Ok(Table) => Table,
 
@@ -152,17 +156,10 @@ fn Check_Relay(
 		},
 	};
 
-	let Context_Path =
-		Root.join("Element/Cocoon/Configuration/Generated/MainContext.ts");
-
-	let Context = match Read_Text(&Context_Path)
-		.map_err(|Why| vec![format!("MainContext.ts: {Why}")])
-		.and_then(|Text| {
-			crate::Derive::Relay::Source::MainContext::Fn(
-				&Text,
-				"MainContext.ts",
-			)
-		}) {
+	let Context = match crate::Derive::Relay::Source::MainContext::Fn::Fn(
+		&Table_Text,
+		"MainThreadProtocol.ts",
+	) {
 		Ok(Context) => Context,
 
 		Err(Problems) => {
@@ -176,12 +173,18 @@ fn Check_Relay(
 
 	let mut Problems:Vec<String> = Vec::new();
 
-	// 1. Canonical shapes/methods with no generated ownership row.
+	// 1. Canonical shapes/methods with no generated ownership row. The
+	//    generated MainThreadMethodRows inventory contains only shapes with
+	//    methods, so canonical zero-method shapes are skipped here.
 	for (Shape, Methods) in &Canonical.Shapes {
+		if Methods.is_empty() {
+			continue;
+		}
+
 		match Context.Shapes.get(Shape) {
 			None => {
 				Problems.push(format!(
-					"unclassified shape {Shape}: no MainContext row"
+					"unclassified shape {Shape}: no MainThreadMethodRows row"
 				))
 			},
 
@@ -189,7 +192,7 @@ fn Check_Relay(
 				for Method in Methods {
 					if !Owned.contains(Method) {
 						Problems.push(format!(
-							"unclassified method {Shape}/{Method}: no MainContext row"
+							"unclassified method {Shape}/{Method}: no MainThreadMethodRows row"
 						));
 					}
 				}
@@ -202,7 +205,7 @@ fn Check_Relay(
 		match Canonical.Shapes.get(Shape) {
 			None => {
 				Problems.push(format!(
-					"stale MainContext shape {Shape}: not in vscode-protocol.json"
+					"stale MainThreadMethodRows shape {Shape}: not in vscode-protocol.json"
 				))
 			},
 
@@ -210,7 +213,7 @@ fn Check_Relay(
 				for Method in Methods {
 					if !Canonical_Methods.contains(Method) {
 						Problems.push(format!(
-							"stale MainContext method {Shape}/{Method}: not in vscode-protocol.json"
+							"stale MainThreadMethodRows method {Shape}/{Method}: not in vscode-protocol.json"
 						));
 					}
 				}
@@ -218,7 +221,11 @@ fn Check_Relay(
 		}
 	}
 
-	// 3. MethodTable rows must exist in canonical facts.
+	// 3. Generated table rows are either canonical facts or explicit legacy
+	//    rows; every canonical method must have an explicit generated row.
+	let Explicit:BTreeSet<String> =
+		Table.Entry.iter().map(|Each| Each.Key.clone()).collect();
+
 	for Entry in &Table.Entry {
 		let Known = Canonical
 			.Shapes
@@ -226,16 +233,61 @@ fn Check_Relay(
 			.map(|Methods| Methods.contains(&Entry.Method))
 			.unwrap_or(false);
 
-		if !Known {
-			Problems.push(format!(
-				"stale MethodTable row {}: {} is not in vscode-protocol.json",
+		if Known {
+			if Table.Legacy.contains_key(&Entry.Key) {
+				Problems.push(format!(
+					"stale legacy MainThreadProtocol row {}: the method is now declared in vscode-protocol.json; remove it from the legacy policy",
+					Entry.Key
+				));
+			}
+
+			continue;
+		}
+
+		match Table.Legacy.get(&Entry.Key) {
+			Some(Wire) if *Wire == Entry.Wire => {},
+
+			Some(Wire) => Problems.push(format!(
+				"legacy MainThreadProtocol row {}: wire {} disagrees with MainThreadLegacyWireRows {Wire}",
+				Entry.Key, Entry.Wire
+			)),
+
+			None => Problems.push(format!(
+				"stale MainThreadProtocol row {}: {} is not in vscode-protocol.json and is not an explicit MainThreadLegacyWireRows row",
 				Entry.Key,
 				if Canonical.Shapes.contains_key(&Entry.Shape) {
 					"method"
 				} else {
 					"shape"
 				}
-			));
+			)),
+		}
+	}
+
+	for (Key, Wire) in &Table.Legacy {
+		match Table.Entry.iter().find(|Each| Each.Key == *Key) {
+			None => Problems.push(format!(
+				"stale MainThreadLegacyWireRows row {Key}: no MainThreadMethodTable row"
+			)),
+
+			Some(Entry) if Entry.Wire != *Wire => Problems.push(format!(
+				"legacy wire mismatch {Key}: MainThreadLegacyWireRows {Wire}, MainThreadMethodTable {}",
+				Entry.Wire
+			)),
+
+			Some(_) => {},
+		}
+	}
+
+	for (Shape, Methods) in &Canonical.Shapes {
+		for Method in Methods {
+			let Key = format!("{Shape}/{Method}");
+
+			if !Explicit.contains(&Key) {
+				Problems.push(format!(
+					"unclassified method {Key}: no MainThreadProtocol row"
+				));
+			}
 		}
 	}
 
@@ -259,12 +311,6 @@ fn Check_Relay(
 			Stripped.entry(Bare.to_string()).or_default().insert(Shape.clone());
 		}
 	}
-
-	let Explicit:BTreeSet<String> = Table
-		.Entry
-		.iter()
-		.map(|Entry| format!("{}/{}", Entry.Shape, Entry.Method))
-		.collect();
 
 	let mut Uncovered:Vec<String> = Vec::new();
 
@@ -292,7 +338,7 @@ fn Check_Relay(
 
 	if !Uncovered.is_empty() {
 		Problems.push(format!(
-			"unclassified ambiguous methods (shared stripped name, no explicit MethodTable row, not in AmbiguousNames): {}",
+			"unclassified ambiguous methods (shared stripped name, no explicit MainThreadMethodTable row, not in MainThreadAmbiguousNames): {}",
 			Uncovered.join(", ")
 		));
 	}
@@ -302,11 +348,13 @@ fn Check_Relay(
 			"relay-facts",
 
 			&format!(
-				"{} canonical shapes / {} methods match MainContext ({} method rows); {} MethodTable rows, {} SCMSurfaces and {} ambiguous names resolve",
+				"{} canonical shapes / {} methods match the generated MainThreadProtocol inventory ({} shapes with methods, {} method rows); {} MainThreadMethodTable rows ({} explicit legacy), {} SCMSurfaces and {} ambiguous names resolve",
 				Canonical.Shapes.len(),
 				Canonical.Shapes.values().map(|Methods| Methods.len()).sum::<usize>(),
+				Context.Shapes.len(),
 				Context.Methods,
 				Table.Entry.len(),
+				Table.Legacy.len(),
 				Table.SCMSurfaces.len(),
 				Table.Ambiguous.len()
 			),
@@ -327,19 +375,18 @@ fn Check_Relay(
 	Stale_Ambiguous.sort();
 
 	if !Stale_Ambiguous.is_empty() {
-		Out.Warn(
-			"ambiguous-names-stale",
+		Out.Info(
+			"ambiguous-names-fallback",
 
 			&format!(
-				"AmbiguousNames entries whose stripped name is not shared by two canonical shapes: {}",
+				"MainThreadAmbiguousNames entries not shared by two canonical shapes (retained as explicit fallback policy for undeclared methods; every canonical method has an explicit generated row): {}",
 				Stale_Ambiguous.join(", ")
 			),
 		);
 	}
 }
 
-/// Validate `RendererOwnedShapes.ts` against canonical shapes and
-/// `MethodTable.ts`.
+/// Validate `RendererOwnedShapes.ts` against canonical shapes.
 fn Check_Renderer_Owned(
 	Root:&std::path::Path,
 
@@ -428,7 +475,7 @@ fn Check_SCM_History(Root:&std::path::Path, Out:&mut Report::Report) {
 		},
 	};
 
-	let mut Routes:BTreeMap<String, (String, String)> = BTreeMap::new();
+	let mut Routes:BTreeMap<String, (String, String, String)> = BTreeMap::new();
 
 	let After_Facts = Policy_Text
 		.split("export const RouteFacts")
@@ -441,59 +488,79 @@ fn Check_SCM_History(Root:&std::path::Path, Out:&mut Report::Report) {
 	for Block in Facts_Block.split("\"Key\": \"").skip(1) {
 		let Key = Block.split('"').next().unwrap_or("");
 
+		let Kind =
+			Read_Between(Block, "\"Kind\": \"", "\"").unwrap_or_default();
+
 		let Shape =
 			Read_Between(Block, "\"Shape\": \"", "\"").unwrap_or_default();
 
 		let Proxy =
 			Read_Between(Block, "\"Proxy\": \"", "\"").unwrap_or_default();
 
-		if !Key.is_empty() && !Shape.is_empty() && !Proxy.is_empty() {
-			Routes.insert(Key.to_string(), (Shape, Proxy));
+		if !Key.is_empty()
+			&& !Kind.is_empty()
+			&& !Shape.is_empty()
+			&& !Proxy.is_empty()
+		{
+			Routes.insert(Key.to_string(), (Kind, Shape, Proxy));
 		}
 	}
-
-	let mut Wires:Vec<String> = Vec::new();
 
 	let mut Proxies:Vec<String> = Vec::new();
 
 	for Line in Table_Text.lines() {
 		let Trimmed = Line.trim();
 
-		if let Some(Rest) = Trimmed.strip_prefix("Proxy: ") {
-			if let Some(Value) = Read_Quoted(Rest).first() {
-				Proxies.push(Value.clone());
-			}
+		if !Trimmed.contains("(Payload, Method)") {
+			continue;
 		}
 
-		if let Some(Rest) = Trimmed.strip_prefix("Wire: ") {
-			if let Some(Value) = Read_Quoted(Rest).first() {
-				Wires.push(Value.clone());
-			}
+		let Some(Rest) = Trimmed.strip_prefix('$') else {
+			continue;
+		};
+
+		let Some((Name, _)) = Rest.split_once(':') else {
+			continue;
+		};
+
+		if Name.is_empty()
+			|| !Name.chars().all(|Character| {
+				Character.is_ascii_alphanumeric() || Character == '_'
+			}) {
+			continue;
 		}
+
+		Proxies.push(format!("${Name}"));
 	}
 
 	let mut Problems:Vec<String> = Vec::new();
 
-	if Wires.len() != Proxies.len() || Wires.is_empty() {
+	if Proxies.is_empty() {
 		Problems.push(format!(
-			"SCMHistoryMethodTable.ts: {} Wire rows and {} Proxy rows do not pair",
-			Wires.len(),
-			Proxies.len()
+			"SCMHistoryMethodTable.ts: no `(Payload, Method)` payload decoders found"
 		));
 	}
 
-	for (Wire, Proxy) in Wires.iter().zip(Proxies.iter()) {
-		match Routes.get(Wire) {
+	for Proxy in &Proxies {
+		let Wire = format!(
+			"scm.{}",
+			Proxy.strip_prefix('$').unwrap_or(Proxy.as_str())
+		);
+
+		match Routes.get(&Wire) {
 			None => {
 				Problems.push(format!(
 					"stale SCM history wire {Wire}: no generated reverse route fact"
 				))
 			},
 
-			Some((Shape, Route_Proxy)) => {
-				if Shape != "ExtHostSCM" || Route_Proxy != Proxy {
+			Some((Kind, Shape, Route_Proxy)) => {
+				if Kind != "Request"
+					|| Shape != "ExtHostSCM"
+					|| Route_Proxy != Proxy
+				{
 					Problems.push(format!(
-						"SCM history route {Wire}: table proxy {Proxy}, generated {Shape}/{Route_Proxy}"
+						"SCM history route {Wire}: decoder proxy {Proxy}, generated {Kind}/{Shape}/{Route_Proxy}"
 					));
 				}
 			},
@@ -504,8 +571,8 @@ fn Check_SCM_History(Root:&std::path::Path, Out:&mut Report::Report) {
 		Out.Pass(
 			"scm-history",
 			&format!(
-				"{} SCM history wires/proxies match generated reverse route facts",
-				Wires.len()
+				"{} SCM history payload decoders derive wires/proxies that match generated ExtHostSCM request route facts",
+				Proxies.len()
 			),
 		);
 	} else {
@@ -527,14 +594,24 @@ fn Check_Swallow(Root:&std::path::Path, Out:&mut Report::Report) {
 
 	let Wind_Path = Root.join("Element/Wind/Source/Generated/SwallowRules.ts");
 
-	let (Common_Text, Mountain_Text, Wind_Text) = match (
+	let Exception_Path = Root.join(
+		"Element/Maintain/Configuration/Source/Codegen/Generator/SwallowRules/MountainException.rs",
+	);
+
+	let (Common_Text, Mountain_Text, Wind_Text, Exception_Text) = match (
 		Read_Text(&Common_Path),
 		Read_Text(&Mountain_Path),
 		Read_Text(&Wind_Path),
+		Read_Text(&Exception_Path),
 	) {
-		(Ok(Common), Ok(Mountain), Ok(Wind)) => (Common, Mountain, Wind),
+		(Ok(Common), Ok(Mountain), Ok(Wind), Ok(Exception)) => {
+			(Common, Mountain, Wind, Exception)
+		},
 
-		(Err(Why), ..) | (_, Err(Why), _) | (_, _, Err(Why)) => {
+		(Err(Why), ..)
+		| (_, Err(Why), ..)
+		| (_, _, Err(Why), _)
+		| (_, _, _, Err(Why)) => {
 			Out.Error("swallow-map", &Why);
 
 			return;
@@ -586,6 +663,18 @@ fn Check_Swallow(Root:&std::path::Path, Out:&mut Report::Report) {
 	for Chunk in Wind_Values.chunks(3) {
 		if let [Pattern, Action, Redirect] = Chunk {
 			Wind_Rows.push((Pattern.clone(), Action.clone(), Redirect.clone()));
+		}
+	}
+
+	// Typed Mountain `Omit` exceptions justify absent Common rows.
+	let Exception_Tail =
+		Exception_Text.split("const Const").nth(1).unwrap_or(&Exception_Text);
+
+	let mut Omitted:BTreeSet<String> = BTreeSet::new();
+
+	for Block in Exception_Tail.split("Enum::Omit").skip(1) {
+		if let Some(Pattern) = Read_Between(Block, "Pattern:\"", "\"") {
+			Omitted.insert(Pattern);
 		}
 	}
 
@@ -673,9 +762,10 @@ fn Check_Swallow(Root:&std::path::Path, Out:&mut Report::Report) {
 	let mut Uncovered:Vec<String> = Common_Rows
 		.iter()
 		.filter(|(Channel, ..)| {
-			!Mountain_Rules
-				.iter()
-				.any(|(Pattern, ..)| Channel.starts_with(Pattern.as_str()))
+			!Omitted.contains(Channel.as_str())
+				&& !Mountain_Rules
+					.iter()
+					.any(|(Pattern, ..)| Channel.starts_with(Pattern.as_str()))
 		})
 		.map(|(Channel, Kind, Owner)| format!("{Channel} ({Kind}/{Owner})"))
 		.collect();
@@ -687,7 +777,7 @@ fn Check_Swallow(Root:&std::path::Path, Out:&mut Report::Report) {
 			"swallow-map-divergence",
 
 			&format!(
-				"Common Route::Swallow rows not covered by Mountain Shim::SwallowMap::Rules: {}; document each intentional exception (for example search:) or generate the Rust table from the single declaration",
+				"Common Route::Swallow rows not covered by Mountain Shim::SwallowMap::Rules or a typed MountainException::Enum::Omit: {}; declare each intentional omission as a typed exception with a reason or generate the Rust table from the single declaration",
 				Uncovered.join(", ")
 			),
 		);
@@ -695,9 +785,9 @@ fn Check_Swallow(Root:&std::path::Path, Out:&mut Report::Report) {
 }
 
 /// Validate generated Mountain effect claims and the pinned count against
-/// `effectClaims.json`.
+/// the typed `Store::Upstream::EffectClaim` rows.
 fn Check_Effect_Claims(Root:&std::path::Path, Out:&mut Report::Report) {
-	let Fact_Path = Root.join("Element/Rest/Generated/Fact/effectClaims.json");
+	let Fact_Path = Root.join("Target/Knowledge.redb");
 
 	let Generated_Path = Root
 		.join("Element/Mountain/Configuration/Generated/Rest/EffectClaims.rs");
@@ -706,41 +796,35 @@ fn Check_Effect_Claims(Root:&std::path::Path, Out:&mut Report::Report) {
 		"Element/Maintain/Configuration/Source/Derive/Transport/Policy/Pin/EffectClaimCount.rs",
 	);
 
-	let (Fact_Text, Generated_Text, Pin_Text) = match (
-		Read_Text(&Fact_Path),
-		Read_Text(&Generated_Path),
-		Read_Text(&Pin_Path),
-	) {
-		(Ok(Fact), Ok(Generated), Ok(Pin)) => (Fact, Generated, Pin),
+	let (Generated_Text, Pin_Text) =
+		match (Read_Text(&Generated_Path), Read_Text(&Pin_Path)) {
+			(Ok(Generated), Ok(Pin)) => (Generated, Pin),
 
-		(Err(Why), ..) | (_, Err(Why), _) | (_, _, Err(Why)) => {
-			Out.Error("effect-claims", &Why);
+			(Err(Why), _) | (_, Err(Why)) => {
+				Out.Error("effect-claims", &Why);
 
-			return;
-		},
-	};
+				return;
+			},
+		};
 
-	let Fact_Value:serde_json::Value = match serde_json::from_str(&Fact_Text) {
-		Ok(Value) => Value,
+	let Fact:Vec<Store::Upstream::EffectClaim::Type> =
+		match Store::Upstream::EffectClaim::Read(&Fact_Path) {
+			Ok(Rows) => Rows,
 
-		Err(Why) => {
-			Out.Error("effect-claims", &format!("effectClaims.json: {Why}"));
+			Err(Why) => {
+				Out.Error(
+					"effect-claims",
+					&format!("Target/Knowledge.redb: {Why}"),
+				);
 
-			return;
-		},
-	};
+				return;
+			},
+		};
 
-	let mut Fact_Rows:Vec<(String, String, String)> = Vec::new();
-
-	if let Some(Rows) = Fact_Value.as_array() {
-		for Row in Rows {
-			Fact_Rows.push((
-				Row["Domain"].as_str().unwrap_or("").to_string(),
-				Row["Method"].as_str().unwrap_or("").to_string(),
-				Row["Kind"].as_str().unwrap_or("").to_string(),
-			));
-		}
-	}
+	let Fact_Rows:Vec<(String, String, String)> = Fact
+		.into_iter()
+		.map(|Row| (Row.Domain, Row.Method, Row.Kind))
+		.collect();
 
 	let mut Generated_Rows:Vec<(String, String, String)> = Vec::new();
 
@@ -762,7 +846,7 @@ fn Check_Effect_Claims(Root:&std::path::Path, Out:&mut Report::Report) {
 
 	if Fact_Rows.len() != Generated_Rows.len() {
 		Problems.push(format!(
-			"EffectClaims.rs has {} rows; effectClaims.json has {} rows",
+			"EffectClaims.rs has {} rows; the EffectClaim table has {} rows",
 			Generated_Rows.len(),
 			Fact_Rows.len()
 		));
@@ -791,7 +875,7 @@ fn Check_Effect_Claims(Root:&std::path::Path, Out:&mut Report::Report) {
 
 		Some(Value) => {
 			Problems.push(format!(
-				"EffectClaimCount pin is {Value}; effectClaims.json has {} rows",
+				"EffectClaimCount pin is {Value}; the EffectClaim table has {} rows",
 				Fact_Rows.len()
 			))
 		},
@@ -807,7 +891,7 @@ fn Check_Effect_Claims(Root:&std::path::Path, Out:&mut Report::Report) {
 			"effect-claims",
 
 			&format!(
-				"generated EffectClaims.rs and EffectClaimCount pin match all {} effectClaims.json rows",
+				"generated EffectClaims.rs and EffectClaimCount pin match all {} EffectClaim rows",
 				Fact_Rows.len()
 			),
 		);
@@ -820,8 +904,7 @@ fn Check_Effect_Claims(Root:&std::path::Path, Out:&mut Report::Report) {
 
 /// Validate generated asset tables against their facts.
 fn Check_Asset_Tables(Root:&std::path::Path, Out:&mut Report::Report) {
-	let Contributions_Path =
-		Root.join("Element/Rest/Generated/Fact/contributions.json");
+	let Store_Path = Root.join("Target/Knowledge.redb");
 
 	let Themes_Path = Root.join("Element/Sky/Source/Generated/Asset/Themes.ts");
 
@@ -831,18 +914,14 @@ fn Check_Asset_Tables(Root:&std::path::Path, Out:&mut Report::Report) {
 	let Tables_Path =
 		Root.join("Element/Mountain/Configuration/Generated/Asset/Tables.rs");
 
-	let (Contributions_Text, Themes_Text, MIME_Text, Tables_Text) = match (
-		Read_Text(&Contributions_Path),
+	let (Themes_Text, MIME_Text, Tables_Text) = match (
 		Read_Text(&Themes_Path),
 		Read_Text(&MIME_Source_Path),
 		Read_Text(&Tables_Path),
 	) {
-		(Ok(A), Ok(B), Ok(C), Ok(D)) => (A, B, C, D),
+		(Ok(B), Ok(C), Ok(D)) => (B, C, D),
 
-		(Err(Why), ..)
-		| (_, Err(Why), ..)
-		| (_, _, Err(Why), _)
-		| (_, _, _, Err(Why)) => {
+		(Err(Why), ..) | (_, Err(Why), _) | (_, _, Err(Why)) => {
 			Out.Error("asset-tables", &Why);
 
 			return;
@@ -851,37 +930,24 @@ fn Check_Asset_Tables(Root:&std::path::Path, Out:&mut Report::Report) {
 
 	let mut Problems:Vec<String> = Vec::new();
 
-	let Contributions:serde_json::Value =
-		match serde_json::from_str(&Contributions_Text) {
-			Ok(Value) => Value,
+	let Contributions = match Store::Upstream::Contribution::Read(&Store_Path) {
+		Ok(Fact) => Fact,
 
-			Err(Why) => {
-				Out.Error(
-					"asset-tables",
-					&format!("contributions.json: {Why}"),
-				);
+		Err(Why) => {
+			Out.Error("asset-tables", &format!("contributions store: {Why}"));
 
-				return;
-			},
-		};
+			return;
+		},
+	};
 
 	let mut Fact_Themes:BTreeSet<String> = BTreeSet::new();
 
-	if let Some(Extensions) = Contributions["Extensions"].as_array() {
-		for Extension in Extensions {
-			let ID = Extension["ID"].as_str().unwrap_or("");
-
-			if let Some(Themes) = Extension["Themes"].as_array() {
-				for Theme in Themes {
-					Fact_Themes.insert(format!(
-						"{ID}|{}|{}|{}|{}",
-						Theme["ID"].as_str().unwrap_or(""),
-						Theme["Path"].as_str().unwrap_or(""),
-						Theme["Kind"].as_str().unwrap_or(""),
-						Theme["UITheme"].as_str().unwrap_or("")
-					));
-				}
-			}
+	for Extension in &Contributions.Extensions {
+		for Theme in &Extension.Themes {
+			Fact_Themes.insert(format!(
+				"{}|{}|{}|{}|{}",
+				Extension.ID, Theme.ID, Theme.Path, Theme.Kind, Theme.UITheme
+			));
 		}
 	}
 

@@ -6,8 +6,8 @@
 //!   subcommand, profile, configuration path, global overrides (`Workbench`,
 //!   `NodeVersion`, `Environment`, `Dependency`, repeatable `Env`), `DryRun`,
 //!   `Verbose`, `MergeEnvironment` and passthrough `BuildArgs`.
-//! - `Verb::Enum`: the five subcommands `Build`, `ListProfiles`, `ShowProfile`,
-//!   `ValidateProfile` and `Resolve`.
+//! - `Verb::Enum`: the six subcommands `Build`, `ListProfiles`, `ShowProfile`,
+//!   `ValidateProfile`, `Resolve` and `Plan`.
 //! - `MUST` every long flag and command name be written out in PascalCase; no
 //!   `rename_all`.
 //! - Refuses an invalid `--Profile` when `Configuration::Parse::Profile::Fn`

@@ -7,9 +7,10 @@
 //!   graph, analysis, bag and Tauri state).
 //! - `Fingerprint` records the root, every option and a conservative digest of
 //!   every source tree/file the analysis reads: the default editor, Sky, Wind
-//!   and Mountain source trees, the Rest facts directory, the bag declaration,
-//!   the accessor source and any option overrides. Every file's relative path
-//!   and bytes are folded in sorted order.
+//!   and Mountain source trees, the remaining Rest side-pass facts directory,
+//!   the store-backed `Service` and `Consumer` table digests, the bag
+//!   declaration, the accessor source and any option overrides. Every file's
+//!   relative path and bytes are folded in sorted order.
 //! - `Derive` calls `ServiceGraph::Derive::Fn` only; no file is written.
 //! - `Derive` records every typed finding through `Context::Finding` (error ->
 //!   `Error`, warning -> `Warning`, anything else -> `Note`) so
@@ -162,6 +163,25 @@ impl DerivationDomain for Domain {
 			"Element/Rest/Generated/Fact",
 		] {
 			Fingerprint_Path(&mut Parts, Root, &Root.join(Relative));
+		}
+
+		let Store = Root.join("Target").join("Knowledge.redb");
+
+		for (Table, Family) in
+			[("services", "Service"), ("consumers", "Consumer")]
+		{
+			let Digest =
+				Store::Foundation::Family::Table_Digest::Fn(&Store, Family)
+					.map_err(|Cause| {
+						Error::Fn(
+							Self::ID,
+							format!("store table {Table}: {Cause}"),
+						)
+					})?;
+
+			Parts.push(Part::Text(Table));
+
+			Parts.push(Part::Text(&Digest));
 		}
 
 		if let Some(Relative) = &Options.EditorSource {

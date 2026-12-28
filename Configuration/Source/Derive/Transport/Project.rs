@@ -2,6 +2,10 @@
 //!
 //! ## Contract
 //!
+//! - `DispatchGraph`: one typed dispatch row per manifest entry (`Key`,
+//!   `Channel`, `Method`, `Origins`, `Owner`, `Request`, `Response`, `Handler`,
+//!   `Swallow`, `Timeout`), projected from the same model and refusing an entry
+//!   whose route family is unclassified.
 //! - `Model`: the derived manifest (`Entries`, `Channels`) and the classified
 //!   source rows (`Classified`) that are not manifest rows; every row reuses
 //!   the `Common::Transport::Manifest::Entry` types, never a parallel row type.
@@ -32,6 +36,9 @@ pub mod Claim;
 
 #[path = "Project/Classified.rs"]
 pub mod Classified;
+
+#[path = "Project/DispatchGraph.rs"]
+pub mod DispatchGraph;
 
 #[path = "Project/Model.rs"]
 pub mod Model;

@@ -56,7 +56,6 @@ const Vite_Builtins:&[&str] = &["BASE_URL", "DEV", "MODE", "PROD", "SSR"];
 
 /// Build-time Node modules in Sky allowed to read `process.env`.
 const Sky_Build_Time_Prefixes:&[&str] = &[
-	"Source/Function/BuildWithMemory.js",
 	"Source/Function/Debug/",
 	"Source/Function/Shared/",
 	"Source/Function/RestBundle/",

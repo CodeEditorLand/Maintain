@@ -73,7 +73,18 @@ impl DerivationDomain for Domain {
 
 		Out.Path(&Input.Root.join(Facts::MIME_Path))?;
 
-		Out.Path(&Input.Root.join(Facts::Contribution_Path))?;
+		// Fingerprint the typed contribution rows, not the whole knowledge
+		// store: every other fact table may change without affecting the
+		// asset tables.
+		let Contribution_Value = Store::Upstream::Contribution::Value(
+			&Input.Root.join(Facts::Contribution_Path),
+		)
+		.map_err(|Why| Error::Input(Self::ID, Why))?;
+
+		Out.Bytes(
+			&serde_json::to_vec(&Contribution_Value)
+				.map_err(|Why| Error::Input(Self::ID, Why.to_string()))?,
+		);
 
 		let Paths = Facts::NLS_Paths(&Input.Root)
 			.map_err(|Why| Error::Input(Self::ID, Why))?;
@@ -99,6 +110,30 @@ impl DerivationDomain for Domain {
 					));
 				},
 			}
+		}
+
+		// Declared asset files (icon art, theme files, codicon declarations and
+		// the gallery product) are fingerprinted through their path, digest,
+		// length and presence, and the gallery rows through their values.
+		let Assets = Facts::Fn(&Input.Root)
+			.map_err(|Why| Error::Input(Self::ID, Why))?;
+
+		for Asset in &Assets.Assets {
+			Out.Text(&Asset.Path);
+
+			Out.Text(&Asset.Kind);
+
+			Out.Text(&Asset.SHA256);
+
+			Out.U64(Asset.Bytes);
+
+			Out.Bool(Asset.Present);
+		}
+
+		for Row in &Assets.Gallery {
+			Out.Text(&Row.Key);
+
+			Out.Text(&Row.Value);
 		}
 
 		Ok(Out)

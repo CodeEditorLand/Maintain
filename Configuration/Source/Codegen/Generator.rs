@@ -3,7 +3,8 @@
 //! ## Contract
 //!
 //! - `Schema index`: declares the generator children `DTO`, `Identity`,
-//!   `Reverse`, `Services` and `SwallowRules`; owns no definition.
+//!   `DirectoryFence`, `Reverse`, `Services` and `SwallowRules`; owns no
+//!   definition.
 //!
 //! ## Limits
 //!
@@ -16,12 +17,20 @@
 
 pub mod DTO;
 
+pub mod Endpoint;
+
+pub mod DirectoryFence;
+
 pub mod Identity;
 
 pub mod MainThreadProtocol;
 
+pub mod MainThreadProtocolInference;
+
 pub mod Reverse;
 
 pub mod Services;
+
+pub mod SkyBridgeAdapters;
 
 pub mod SwallowRules;

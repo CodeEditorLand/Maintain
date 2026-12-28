@@ -1,0 +1,446 @@
+//! # Codegen::Generator::Identity::Vocabulary::Render: render folded enums and redb rows
+//!
+//! ## Contract
+//!
+//! - `Variant(Raw) -> String`: deterministic PascalCase member name from one
+//!   exact identifier string (non-alphanumerics split segments, a leading digit
+//!   gets an `ID` prefix, `Self` gets an `ID` suffix).
+//! - `Names(Raw_Ids) -> Vec<(String, String)>`: `(member, exact)` rows in
+//!   sorted exact-string order; colliding members get a deterministic numeric
+//!   suffix (`Name2`, `Name3`, ...).
+//! - `Folded` / `Folds` / `Folded_Categories` / `Stored`: split the
+//!   vocabularies into the ones that truly fold at compile time (`LanguageID`,
+//!   consumed as constants) and the runtime-data vocabularies published into
+//!   redb.
+//! - `Rows(Input) -> Vec<Store::Derived::Row::Type>`: one typed
+//!   `IdentifierVocabulary` row per stored identifier, keyed
+//!   `<Vocabulary>/<ExactIdentifier>`, with `Vocabulary`, `Identifier`,
+//!   `Member` and `Ordinal` columns, provenance and the canonical input digest,
+//!   sorted by key so the rows compare equal to a store read.
+//! - `Digest(Input) -> String`: SHA-256 over the canonical identifier input.
+//! - `Rust::Fn(Input) -> String`: one Rust module with the typed `Vocabulary`
+//!   enum, the re-exported `Entry`/`View` read model and one folded enum with
+//!   `All`, `As_Str` and `Parse` (`LanguageID`); no file-level `use` block.
+//! - Deterministic: the same categories yield identical text and rows; no
+//!   timestamps.
+//!
+//! ## Limits
+//!
+//! - Does not write the module or the store; `Vocabulary::Emit` owns both
+//!   through `Codegen::Engine::Emit::Write` and `Publish::Fn`.
+//! - Emits no TypeScript: the identifiers are consumed through the typed
+//!   Rust/store surface only.
+
+/// One vocabulary passed to the renderers.
+pub struct Category {
+	pub Type_Name:&'static str,
+
+	pub Label:&'static str,
+
+	pub Rows:&'static [String],
+}
+
+/// Every vocabulary in generated order.
+pub fn Categories(Input:&Facts::Categories) -> Vec<Category> {
+	vec![
+		Category {
+			Type_Name:"CommandID",
+			Label:"command",
+			Rows:&Input.CommandID,
+		},
+		Category {
+			Type_Name:"MenuCommandID",
+			Label:"menu command",
+			Rows:&Input.MenuCommandID,
+		},
+		Category {
+			Type_Name:"MenuGroupID",
+			Label:"menu group",
+			Rows:&Input.MenuGroupID,
+		},
+		Category {
+			Type_Name:"KeybindingCommandID",
+			Label:"keybinding command",
+			Rows:&Input.KeybindingCommandID,
+		},
+		Category { Type_Name:"ViewID", Label:"view", Rows:&Input.ViewID },
+		Category {
+			Type_Name:"ViewContainerID",
+			Label:"view container",
+			Rows:&Input.ViewContainerID,
+		},
+		Category {
+			Type_Name:"LanguageID",
+			Label:"language",
+			Rows:&Input.LanguageID,
+		},
+		Category {
+			Type_Name:"ConfigurationKey",
+			Label:"configuration key",
+			Rows:&Input.ConfigurationKey,
+		},
+		Category {
+			Type_Name:"ContextKey",
+			Label:"context key",
+			Rows:&Input.ContextKey,
+		},
+		Category {
+			Type_Name:"StatusBarCommandID",
+			Label:"status-bar command",
+			Rows:&Input.StatusBarCommandID,
+		},
+	]
+}
+
+/// The vocabularies that truly fold at compile time: their variants are
+/// consumed as constants in `const` context, so they stay generated enums.
+pub const Folded:&[&str] = &["LanguageID"];
+
+/// True when one vocabulary name stays a compile-time enum.
+pub fn Folds(Type_Name:&str) -> bool { Folded.contains(&Type_Name) }
+
+/// The compile-time folded vocabularies in generated order.
+pub fn Folded_Categories(Input:&Facts::Categories) -> Vec<Category> {
+	Categories(Input).into_iter().filter(|Each| Folds(Each.Type_Name)).collect()
+}
+
+/// The store-backed vocabularies in generated order.
+pub fn Stored(Input:&Facts::Categories) -> Vec<Category> {
+	Categories(Input)
+		.into_iter()
+		.filter(|Each| !Folds(Each.Type_Name))
+		.collect()
+}
+
+/// Deterministic member name from one exact identifier string.
+pub fn Variant(Raw:&str) -> String {
+	let mut Name = String::new();
+
+	for Segment in Raw.split(|Ch:char| !Ch.is_ascii_alphanumeric()) {
+		if Segment.is_empty() {
+			continue;
+		}
+
+		let mut Chars = Segment.chars();
+
+		if let Some(First) = Chars.next() {
+			Name.push(First.to_ascii_uppercase());
+
+			for Rest in Chars {
+				Name.push(Rest);
+			}
+		}
+	}
+
+	if Name.is_empty() {
+		return String::from("Unnamed");
+	}
+
+	if Name.as_bytes()[0].is_ascii_digit() {
+		Name.insert_str(0, "ID");
+	}
+
+	if Name == "Self" {
+		Name.push_str("ID");
+	}
+
+	Name
+}
+
+/// `(member, exact)` rows with deterministic collision suffixes.
+pub fn Names(Raw_Ids:&[String]) -> Vec<(String, String)> {
+	let mut Used:BTreeSet<String> = BTreeSet::new();
+
+	let mut Out:Vec<(String, String)> = Vec::new();
+
+	for Raw in Raw_Ids {
+		let Base = Variant(Raw);
+
+		let mut Name = Base.clone();
+
+		let mut Suffix = 2usize;
+
+		while Used.contains(&Name) {
+			Name = format!("{Base}{Suffix}");
+
+			Suffix += 1;
+		}
+
+		Used.insert(Name.clone());
+
+		Out.push((Name, Raw.clone()));
+	}
+
+	Out
+}
+
+/// Canonical, length-prefixed text of every identifier input.
+pub fn Canonical(Input:&Facts::Categories) -> String {
+	let mut Out = String::new();
+
+	for Each in Categories(Input) {
+		Out.push_str(Each.Type_Name);
+		Out.push('\n');
+		Out.push_str(&Each.Rows.len().to_string());
+		Out.push('\n');
+
+		for Raw in Each.Rows {
+			Out.push_str(&Raw.len().to_string());
+			Out.push(':');
+			Out.push_str(Raw);
+			Out.push('\n');
+		}
+	}
+
+	Out
+}
+
+/// SHA-256 digest of the canonical identifier input.
+pub fn Digest(Input:&Facts::Categories) -> String {
+	Hosted::Digest::Bytes::Fn(Canonical(Input).as_bytes())
+}
+
+fn Column(
+	Name:&str,
+	Value:Store::Derived::Value::Enum,
+) -> Store::Derived::Column::Type {
+	Store::Derived::Column::Type { Name:Name.to_string(), Value }
+}
+
+fn Text(Name:&str, Value:&str) -> Store::Derived::Column::Type {
+	Column(Name, Store::Derived::Value::Enum::Text(Value.to_string()))
+}
+
+fn Unsigned(Name:&str, Value:usize) -> Store::Derived::Column::Type {
+	Column(Name, Store::Derived::Value::Enum::Unsigned(Value as u64))
+}
+
+/// Build the typed store-backed identifier rows, sorted by row key.
+pub fn Rows(Input:&Facts::Categories) -> Vec<Store::Derived::Row::Type> {
+	let Source_Digest = Digest(Input);
+
+	let mut Out:Vec<Store::Derived::Row::Type> = Vec::new();
+
+	for Each in Stored(Input) {
+		for (Ordinal, (Member, Raw)) in Names(Each.Rows).into_iter().enumerate()
+		{
+			Out.push(Store::Derived::Row::Type {
+				Kind:Store::Derived::Kind::Enum::IdentifierVocabulary,
+
+				Key:format!("{}/{}", Each.Type_Name, Raw),
+
+				Values:vec![
+					Text("Vocabulary", Each.Type_Name),
+					Text("Identifier", &Raw),
+					Text("Member", &Member),
+					Unsigned("Ordinal", Ordinal),
+				],
+
+				Provenance:Constants::Provenance.to_string(),
+
+				Source_Digest:Source_Digest.clone(),
+			});
+		}
+	}
+
+	Out.sort_by(|A, B| A.Key.cmp(&B.Key));
+
+	Out
+}
+
+/// Rust module rendering.
+pub mod Rust {
+	/// Render the folded identifier enums and the typed vocabulary surface.
+	pub fn Fn(Input:&Facts::Categories) -> String {
+		let mut Out = String::from(
+			"//! # IdentifierVocabulary: generated typed identifier vocabularies for VS Code facts\n//!\n//! `LanguageID` is the only vocabulary that truly folds at compile time; its\n//! variants are consumed as constants. Every other vocabulary is published as\n//! typed `Target/Knowledge.redb` rows under\n//! `Derived::Kind::Enum::IdentifierVocabulary` and read through\n//! `Common::Generated::IdentifierVocabulary::{Entry, View}`. Projected from\n//! `Target/Knowledge.redb` (`commands`, `menus`, `keybindings`),\n//! `Element/Rest/Generated/Fact/contributions.json` and\n//! `Element/Mountain/Configuration/LanguageAssociations.json` by\n//! `Maintain Codegen Identity`. Do not edit by hand.\n\n",
+		);
+
+		super::Rust_Vocabulary(&mut Out, Input);
+
+		for Each in super::Folded_Categories(Input) {
+			super::Rust_Section(&mut Out, &Each);
+		}
+
+		Out.push_str("/// One typed identifier row and the BTreeMap read model over the stored\n/// rows.\npub use crate::Vocabulary::{Entry::Entry, View::View};\n");
+
+		Out
+	}
+
+	use super::super::Facts;
+}
+
+/// The typed `Vocabulary` enum, its accessors and the read-model re-export.
+fn Rust_Vocabulary(Out:&mut String, Input:&Facts::Categories) {
+	let Stored = super::Stored(Input);
+
+	Out.push_str("/// One store-backed identifier vocabulary whose rows live in redb.\n#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash)]\npub enum Vocabulary {\n");
+
+	for Each in &Stored {
+		Out.push_str(&format!(
+			"\t/// `{}`: {} identifiers.\n\t{},\n",
+			Each.Type_Name, Each.Label, Each.Type_Name
+		));
+	}
+
+	Out.push_str("}\n\nimpl Vocabulary {\n\t/// Every store-backed vocabulary, in generated order.\n\tpub const All:&[Vocabulary] = &[\n");
+
+	for Each in &Stored {
+		Out.push_str(&format!("\t\tVocabulary::{},\n", Each.Type_Name));
+	}
+
+	Out.push_str("\t];\n\n\t/// The vocabulary's stable name and redb row-key prefix.\n\tpub const fn Name(self) -> &'static str {\n\t\tmatch self {\n");
+
+	for Each in &Stored {
+		Out.push_str(&format!(
+			"\t\t\tVocabulary::{} => \"{}\",\n",
+			Each.Type_Name, Each.Type_Name
+		));
+	}
+
+	Out.push_str("\t\t}\n\t}\n\n\t/// The vocabulary's human-readable label.\n\tpub const fn Label(self) -> &'static str {\n\t\tmatch self {\n");
+
+	for Each in &Stored {
+		Out.push_str(&format!(
+			"\t\t\tVocabulary::{} => \"{}\",\n",
+			Each.Type_Name, Each.Label
+		));
+	}
+
+	Out.push_str("\t\t}\n\t}\n\n\t/// Resolve a vocabulary by its stable name; `None` when unknown.\n\tpub fn Parse(Value:&str) -> Option<Vocabulary> {\n\t\tSelf::All.iter().copied().find(|Each| Each.Name() == Value)\n\t}\n}\n\n");
+}
+
+/// One folded Rust enum, its `All` table and exact-string accessors.
+fn Rust_Section(Out:&mut String, Each:&Category) {
+	let Type_Name = Each.Type_Name;
+
+	let Label = Each.Label;
+
+	Out.push_str(&format!(
+		"/// One typed {Label} identifier from the generated vocabulary.\n#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash)]\npub enum {Type_Name} {{\n"
+	));
+
+	for (Name, Raw) in Names(Each.Rows) {
+		Out.push_str(&format!("\t/// `{Raw}`\n\t{Name},\n"));
+	}
+
+	Out.push_str("}\n\nimpl ");
+	Out.push_str(Type_Name);
+	Out.push_str(" {\n\t/// Every generated ");
+	Out.push_str(Label);
+	Out.push_str(
+		" identifier, sorted by its exact string.\n\tpub const All:&[",
+	);
+	Out.push_str(Type_Name);
+	Out.push_str("] = &[\n");
+
+	for (Name, _) in Names(Each.Rows) {
+		Out.push_str(&format!("\t\t{Type_Name}::{Name},\n"));
+	}
+
+	Out.push_str("\t];\n\n\t/// The exact ");
+	Out.push_str(Label);
+	Out.push_str(" identifier string.\n\tpub const fn As_Str(self) -> &'static str {\n\t\tmatch self {\n");
+
+	for (Name, Raw) in Names(Each.Rows) {
+		Out.push_str(&format!("\t\t\t{Type_Name}::{Name} => {Raw:?},\n"));
+	}
+
+	Out.push_str("\t\t}\n\t}\n\n\t/// Resolve an exact ");
+	Out.push_str(Label);
+	Out.push_str(" identifier string; `None` when unknown.\n\tpub fn Parse(Value:&str) -> Option<");
+	Out.push_str(Type_Name);
+	Out.push_str("> {\n\t\tSelf::All\n\t\t\t.binary_search_by(|Each| Each.As_Str().cmp(Value))\n\t\t\t.ok()\n\t\t\t.map(|Index| Self::All[Index])\n\t}\n}\n\n");
+}
+
+#[cfg(test)]
+mod Test {
+	use super::*;
+
+	#[test]
+	fn Folded_And_Stored_Partition() {
+		let Input = Facts::Categories {
+			LanguageID:vec!["json".to_string(), "rust".to_string()],
+
+			CommandID:vec!["editor.action.format".to_string()],
+
+			..Facts::Categories::default()
+		};
+
+		let Folded = Folded_Categories(&Input);
+
+		assert_eq!(Folded.len(), 1);
+
+		assert_eq!(Folded[0].Type_Name, "LanguageID");
+
+		let Stored = Stored(&Input);
+
+		assert_eq!(Stored.len(), 9);
+
+		assert!(Stored.iter().all(|Each| Each.Type_Name != "LanguageID"));
+	}
+
+	#[test]
+	fn Rows_Are_Typed_Sorted_And_Unique() {
+		let Input = Facts::Categories {
+			CommandID:vec![
+				"workbench.action.openSettings".to_string(),
+				"editor.action.format".to_string(),
+			],
+
+			LanguageID:vec!["rust".to_string()],
+
+			..Facts::Categories::default()
+		};
+
+		let Rows = Rows(&Input);
+
+		assert_eq!(Rows.len(), 2);
+
+		assert!(Rows[0].Key < Rows[1].Key);
+
+		assert!(Rows.iter().all(|Each| {
+			Each.Kind == Store::Derived::Kind::Enum::IdentifierVocabulary
+		}));
+
+		assert!(
+			Rows.iter().all(|Each| Each.Provenance == Constants::Provenance)
+		);
+
+		assert!(Rows.iter().all(|Each| Each.Source_Digest.len() == 64));
+
+		assert!(Rows.iter().all(|Each| Each.Validate().is_ok()));
+
+		let Keys:BTreeSet<&str> =
+			Rows.iter().map(|Each| Each.Key.as_str()).collect();
+
+		assert_eq!(Keys.len(), Rows.len());
+	}
+
+	#[test]
+	fn Rust_Keeps_Only_Folded_Enum_And_Vocabulary_Surface() {
+		let Input = Facts::Categories {
+			CommandID:vec!["editor.action.format".to_string()],
+
+			LanguageID:vec!["rust".to_string()],
+
+			..Facts::Categories::default()
+		};
+
+		let Text = Rust::Fn(&Input);
+
+		assert!(Text.contains("pub enum LanguageID {"));
+
+		assert!(Text.contains("pub enum Vocabulary {"));
+
+		assert!(!Text.contains("pub enum CommandID {"));
+
+		assert!(Text.ends_with(
+			"pub use crate::Vocabulary::{Entry::Entry, View::View};\n"
+		));
+	}
+}
+
+use std::collections::BTreeSet;
+
+use super::{Constants, Facts};

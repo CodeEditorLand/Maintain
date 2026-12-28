@@ -1,19 +1,21 @@
-//! # Derive::Relay::Source::Routes::Fn: Read every string literal inside the `Routes` static initialiser.
+//! # Derive::Relay::Source::Routes::Fn: Read every string literal inside the Mountain `Routes.rs` `Const` static initialiser.
 //!
 //! ## Contract
 //!
-//! - `Fn`: Read every string literal inside the `Routes` static initialiser.
+//! - `Fn`: Read every string literal inside the Mountain `Routes.rs` `Const`
+//!   static initialiser.
 //!
 //! ## Limits
 //!
 //! - One leaf of `Derive::Relay::Source::Routes`; the parent module owns the
 //!   shared contract.
 
-/// Read every string literal inside the `Routes` static initialiser.
+/// Read every string literal inside the Mountain `Routes.rs` `Const` static
+/// initialiser.
 ///
 /// # Errors
 ///
-/// Returns `Err` when `Text` does not parse or no `Routes` static exists.
+/// Returns `Err` when `Text` does not parse or no `Const` static exists.
 pub fn Fn(Text:&str, Path:&str) -> Result<BBTreeSet<String>, Vec<String>> {
 	let File = syn::parse_file(Text)
 		.map_err(|Cause| vec![format!("{Path}: {Cause}")])?;
@@ -23,7 +25,7 @@ pub fn Fn(Text:&str, Path:&str) -> Result<BBTreeSet<String>, Vec<String>> {
 			continue;
 		};
 
-		if Static.ident != "Routes" {
+		if Static.ident != "Const" {
 			continue;
 		}
 
@@ -34,7 +36,7 @@ pub fn Fn(Text:&str, Path:&str) -> Result<BBTreeSet<String>, Vec<String>> {
 		return Ok(Visitor.0);
 	}
 
-	Err(vec![format!("{Path}: no `Routes` static")])
+	Err(vec![format!("{Path}: no `Const` static")])
 }
 
 use bbtree::unsync::BBTreeSet;

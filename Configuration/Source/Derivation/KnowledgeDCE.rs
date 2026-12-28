@@ -25,7 +25,11 @@
 //! - `Derive` calls `KnowledgeDCE::Run::Fn_Ingested(Root, Options { Write:
 //!   false, Services:true }, Ingested)` with the snapshot `Fingerprint` already
 //!   digested; it never writes and never ingests again. `Artifacts` maps
-//!   `Texts` to the same four output paths for `Machine::Emit`.
+//!   `Texts` to the two output paths (`Certificate.json` and the generated
+//!   `RouteDispatch.ts`) for `Machine::Emit`; the plan/state are published as
+//!   typed `Derived::KnowledgeDCEPlan` / `Derived::KnowledgeDCEState` rows to
+//!   `Target/Knowledge.redb` by `KnowledgeDCE::Rows::Publish`, never as JSON
+//!   artifacts.
 //! - `Provenance` copies the canonical certificate fields rendered by
 //!   `KnowledgeDCE::Derive::Fn` (`Generator`, `Stages`, `Inputs`, `Outputs`,
 //!   `Invariants`, `Regen`, `Policy`, `Metadata`) onto the engine certificate,
@@ -39,7 +43,7 @@
 //!   without parsing; the expensive ingest parse, graph/decide/services/ plan
 //!   stages run only on a miss. The services stage itself is not part of the
 //!   snapshot: on a miss it still reads the ServiceGraph trees and the previous
-//!   `State.json` cache.
+//!   typed state rows.
 //! - `Plan`/`Certificate`/`State` stay `serde_json::Value` until the
 //!   KnowledgeDCE owner exposes typed equivalents; the adapter does not
 //!   re-shape their sorted keys.
@@ -318,16 +322,8 @@ impl DerivationDomain for Domain {
 
 		vec![
 			Artifact::New(
-				ArtifactRoot.join("Plan.json"),
-				Output.Texts.Plan.clone(),
-			),
-			Artifact::New(
 				ArtifactRoot.join("Certificate.json"),
 				Output.Texts.Certificate.clone(),
-			),
-			Artifact::New(
-				ArtifactRoot.join("State.json"),
-				Output.Texts.State.clone(),
 			),
 			Artifact::New(
 				crate::KnowledgeDCE::Contract::Join(

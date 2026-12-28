@@ -97,9 +97,21 @@ fn Fixture() -> (String, String) {
 fn Output() -> super::Model::Output {
 	let (Fact, Supplemental) = Fixture();
 
-	let Facts = Facts::From_Text(&Fact, &Supplemental).expect("fixture facts");
+	let Facts = Facts_Of(&Fact, &Supplemental).expect("fixture facts");
 
 	Compute::Fn(&Facts).expect("fixture compute")
+}
+
+/// Decode the fixture's typed contribution rows and join them with the
+/// supplemental text the way `Facts::Fn` joins the stored rows.
+fn Facts_Of(Fact:&str, Supplemental:&str) -> Result<Facts::InputFacts, String> {
+	let Value:serde_json::Value =
+		serde_json::from_str(Fact).map_err(|Why| Why.to_string())?;
+
+	let Contributions:Facts::ContributionFact =
+		serde_json::from_value(Value).map_err(|Why| Why.to_string())?;
+
+	Facts::From_Facts(Contributions, Fact.as_bytes(), Supplemental)
 }
 
 #[test]
@@ -215,8 +227,7 @@ fn Refuses_Incomplete_Contribution_Fact() {
 
 	let Incomplete = serde_json::to_string(&Value).expect("incomplete json");
 
-	let Facts =
-		Facts::From_Text(&Incomplete, &Supplemental).expect("typed facts");
+	let Facts = Facts_Of(&Incomplete, &Supplemental).expect("typed facts");
 
 	let Why = Compute::Fn(&Facts).expect_err("incomplete fact must refuse");
 
@@ -236,11 +247,9 @@ fn Refuses_Unknown_Supplemental_Alias_Target() {
 		"AlwaysIDs":[],
 	});
 
-	let Facts = Facts::From_Text(
-		&Fact,
-		&serde_json::to_string(&Supplemental).expect("json"),
-	)
-	.expect("typed facts");
+	let Facts =
+		Facts_Of(&Fact, &serde_json::to_string(&Supplemental).expect("json"))
+			.expect("typed facts");
 
 	let Why = Compute::Fn(&Facts).expect_err("unknown target must refuse");
 
@@ -301,14 +310,19 @@ fn Domain_Derives_From_Fixture_Caches_And_Verifies_Certificate() {
 
 	let _ = std::fs::remove_dir_all(&Root);
 
-	std::fs::create_dir_all(Root.join("Element/Rest/Generated/Fact"))
-		.expect("fact dir");
+	std::fs::create_dir_all(Root.join("Target")).expect("store dir");
 
 	std::fs::create_dir_all(Root.join("Element/Mountain/Configuration"))
 		.expect("supplemental dir");
 
-	std::fs::write(Root.join(Facts::Contribution_Path), &Fact)
-		.expect("write fact");
+	let Value:serde_json::Value =
+		serde_json::from_str(&Fact).expect("fact value");
+
+	Rest::Fact::Upstream::Contribution::Write::Fn(
+		&Root.join(Facts::Contribution_Path),
+		&Value,
+	)
+	.expect("publish contribution rows");
 
 	std::fs::write(Root.join(Facts::Supplemental_Path), &Supplemental)
 		.expect("write supplemental");

@@ -1,0 +1,481 @@
+//! # KnowledgeDCE::Rows: typed derived rows for the DCE plan and state
+//!
+//! ## Contract
+//!
+//! - `Plan_Rows(&Plan, PlanDigest)` flattens the derived plan tree into flat
+//!   `Derived::KnowledgeDCEPlan` rows: one row per container and one row per
+//!   scalar leaf, keyed by its JSON-pointer path (`$`, `$/Summary/Profiles`,
+//!   `$/Profiles/<name>/Tiers/<capability>`). Columns are `Section`, `Kind` and
+//!   one typed value column (`Text`, `Number` or `Flag`); no JSON text blob is
+//!   stored.
+//! - `State_Rows(&State, PlanDigest)` projects the state (`Version`, `Stages`,
+//!   `PlanDigest`, `CertificateDigest`, `Services`) into
+//!   `Derived::KnowledgeDCEState` rows the same way.
+//! - `Publish_Derived` replaces both kinds in `Target/Knowledge.redb` through
+//!   `Store::Derived::Publish::Fn`; `Publish(Root)` derives read-only and
+//!   publishes.
+//! - `Read_Plan` / `Read_State` rebuild the typed `serde_json::Value` from the
+//!   stored rows (containers, arrays in index order, object keys unescaped);
+//!   an absent store or absent kind yields `None`.
+//! - `Value_From_Rows` is pure and shared by both readers and by the parity
+//!   checks.
+//!
+//! ## Limits
+//!
+//! - Object keys are escaped with JSON Pointer (`~0` for `~`, `~1` for `/`);
+//!   array items are keyed by a zero-padded index so redb key order is array
+//!   order.
+//! - The plan stays `serde_json::Value` in memory inside the machine (digest
+//!   parity); only the store projection is typed rows.
+
+use std::{
+	collections::BTreeMap,
+	path::{Path, PathBuf},
+};
+
+use serde_json::{Map, Number, Value};
+
+/// The store path below `Root`.
+pub fn Store_Path(Root:&Path) -> PathBuf {
+	Root.join("Target").join("Knowledge.redb")
+}
+
+fn Column(
+	Name:&str,
+	Value:Store::Derived::Value::Enum,
+) -> Store::Derived::Column::Type {
+	Store::Derived::Column::Type { Name:Name.to_string(), Value }
+}
+
+fn Text_Column(Name:&str, Value:&str) -> Store::Derived::Column::Type {
+	Column(Name, Store::Derived::Value::Enum::Text(Value.to_string()))
+}
+
+fn Escape(Segment:&str) -> String {
+	Segment.replace('~', "~0").replace('/', "~1")
+}
+
+fn Unescape(Segment:&str) -> String {
+	Segment.replace("~1", "/").replace("~0", "~")
+}
+
+fn Flatten(
+	Kind:Store::Derived::Kind::Enum,
+	Provenance:&str,
+	Source_Digest:&str,
+	Section:&str,
+	Path:&str,
+	Value:&Value,
+	Out:&mut Vec<Store::Derived::Row::Type>,
+) {
+	let Row = |Values:Vec<Store::Derived::Column::Type>| {
+		Store::Derived::Row::Type {
+			Kind,
+			Key:Path.to_string(),
+			Values,
+			Provenance:Provenance.to_string(),
+			Source_Digest:Source_Digest.to_string(),
+		}
+	};
+
+	let Base = || {
+		vec![Text_Column("Section", Section), Text_Column("Path", Path)]
+	};
+
+	match Value {
+		Value::Object(Map_Value) => {
+			let mut Values = Base();
+
+			Values.push(Text_Column("Kind", "Object"));
+
+			Out.push(Row(Values));
+
+			for (Key, Child) in Map_Value {
+				let Child_Path = format!("{Path}/{}", Escape(Key));
+
+				Flatten(
+					Kind,
+					Provenance,
+					Source_Digest,
+					Section,
+					&Child_Path,
+					Child,
+					Out,
+				);
+			}
+		},
+
+		Value::Array(Items) => {
+			let mut Values = Base();
+
+			Values.push(Text_Column("Kind", "Array"));
+
+			Out.push(Row(Values));
+
+			for (Index, Child) in Items.iter().enumerate() {
+				let Child_Path = format!("{Path}/{Index:08}");
+
+				Flatten(
+					Kind,
+					Provenance,
+					Source_Digest,
+					Section,
+					&Child_Path,
+					Child,
+					Out,
+				);
+			}
+		},
+
+		Value::String(Text) => {
+			let mut Values = Base();
+
+			Values.push(Text_Column("Kind", "Text"));
+
+			Values.push(Text_Column("Text", Text));
+
+			Out.push(Row(Values));
+		},
+
+		Value::Bool(Flag) => {
+			let mut Values = Base();
+
+			Values.push(Text_Column("Kind", "Flag"));
+
+			Values.push(Column("Flag", Store::Derived::Value::Enum::Flag(*Flag)));
+
+			Out.push(Row(Values));
+		},
+
+		Value::Number(Number_Value) => {
+			let mut Values = Base();
+
+			match Number_Value.as_u64() {
+				Some(Unsigned) => {
+					Values.push(Text_Column("Kind", "Number"));
+
+					Values.push(Column(
+						"Number",
+						Store::Derived::Value::Enum::Unsigned(Unsigned),
+					));
+				},
+
+				None => {
+					Values.push(Text_Column("Kind", "NumberText"));
+
+					Values.push(Text_Column("Text", &Number_Value.to_string()));
+				},
+			}
+
+			Out.push(Row(Values));
+		},
+
+		Value::Null => {
+			let mut Values = Base();
+
+			Values.push(Text_Column("Kind", "Null"));
+
+			Out.push(Row(Values));
+		},
+	}
+}
+
+fn Rows_Of(
+	Kind:Store::Derived::Kind::Enum,
+	Provenance:&str,
+	Source_Digest:&str,
+	Root_Value:&Value,
+) -> Vec<Store::Derived::Row::Type> {
+	let mut Out:Vec<Store::Derived::Row::Type> = Vec::new();
+
+	Flatten(
+		Kind,
+		Provenance,
+		Source_Digest,
+		"Root",
+		"$",
+		Root_Value,
+		&mut Out,
+	);
+
+	Out
+}
+
+/// Typed rows of the derived DCE plan.
+pub fn Plan_Rows(
+	Plan:&Value,
+	Plan_Digest:&str,
+) -> Vec<Store::Derived::Row::Type> {
+	Rows_Of(
+		Store::Derived::Kind::Enum::KnowledgeDCEPlan,
+		"Maintain.KnowledgeDCE@knowledge-dce/5",
+		Plan_Digest,
+		Plan,
+	)
+}
+
+/// Typed rows of the derived DCE state.
+pub fn State_Rows(
+	State:&Value,
+	Plan_Digest:&str,
+) -> Vec<Store::Derived::Row::Type> {
+	Rows_Of(
+		Store::Derived::Kind::Enum::KnowledgeDCEState,
+		"Maintain.KnowledgeDCE@knowledge-dce/5",
+		Plan_Digest,
+		State,
+	)
+}
+
+fn Value_Of(Row:&Store::Derived::Row::Type) -> Option<Value> {
+	let Get = |Name:&str| -> Option<&Store::Derived::Value::Enum> {
+		Row.Values
+			.iter()
+			.find(|Each| Each.Name == Name)
+			.map(|Each| &Each.Value)
+	};
+
+	let Kind = match Get("Kind") {
+		Some(Store::Derived::Value::Enum::Text(Kind)) => Kind.as_str(),
+
+		_ => return None,
+	};
+
+	match Kind {
+		"Text" => match Get("Text") {
+			Some(Store::Derived::Value::Enum::Text(Text)) => {
+				Some(Value::String(Text.clone()))
+			},
+
+			_ => None,
+		},
+
+		"Flag" => match Get("Flag") {
+			Some(Store::Derived::Value::Enum::Flag(Flag)) => {
+				Some(Value::Bool(*Flag))
+			},
+
+			_ => None,
+		},
+
+		"Number" => match Get("Number") {
+			Some(Store::Derived::Value::Enum::Unsigned(Number_Value)) => {
+				Some(Value::Number(Number::from(*Number_Value)))
+			},
+
+			_ => None,
+		},
+
+		"NumberText" => match Get("Text") {
+			Some(Store::Derived::Value::Enum::Text(Text)) => {
+				Text.parse::<i64>()
+					.ok()
+					.map(|Number_Value| Value::Number(Number::from(Number_Value)))
+					.or_else(|| {
+						Text.parse::<f64>().ok().and_then(|Float| {
+							Number::from_f64(Float).map(Value::Number)
+						})
+					})
+			},
+
+			_ => None,
+		},
+
+		"Null" => Some(Value::Null),
+
+		_ => None,
+	}
+}
+
+/// Rebuild one typed `serde_json::Value` from flattened rows.
+pub fn Value_From_Rows(Rows:&[Store::Derived::Row::Type]) -> Option<Value> {
+	enum Node {
+		Object(BTreeMap<String, String>),
+
+		Array(Vec<String>),
+
+		Leaf(Value),
+	}
+
+	let mut Nodes:BTreeMap<String, Node> = BTreeMap::new();
+
+	for Row in Rows {
+		let Kind = Row
+			.Values
+			.iter()
+			.find(|Each| Each.Name == "Kind")
+			.and_then(|Each| {
+				match &Each.Value {
+					Store::Derived::Value::Enum::Text(Text) => Some(Text.as_str()),
+
+					_ => None,
+				}
+			})?;
+
+		let Node_Value = match Kind {
+			"Object" => Node::Object(BTreeMap::new()),
+
+			"Array" => Node::Array(Vec::new()),
+
+			_ => Node::Leaf(Value_Of(Row)?),
+		};
+
+		Nodes.insert(Row.Key.clone(), Node_Value);
+	}
+
+	let mut Children:BTreeMap<String, Vec<(String, String)>> = BTreeMap::new();
+
+	for Key in Nodes.keys() {
+		if Key == "$" {
+			continue;
+		}
+
+		let (Parent, Segment) = match Key.rsplit_once('/') {
+			Some((Parent, Segment)) => (Parent.to_string(), Segment.to_string()),
+
+			None => continue,
+		};
+
+		Children.entry(Parent).or_default().push((Segment, Key.clone()));
+	}
+
+	for List in Children.values_mut() {
+		List.sort_by(|Left, Right| Left.0.cmp(&Right.0));
+	}
+
+	fn Build(
+		Path:&str,
+		Nodes:&BTreeMap<String, Node>,
+		Children:&BTreeMap<String, Vec<(String, String)>>,
+	) -> Option<Value> {
+		let Children_Of = |At:&str| -> Vec<(String, String)> {
+			Children.get(At).cloned().unwrap_or_default()
+		};
+
+		match Nodes.get(Path)? {
+			Node::Leaf(Value) => Some(Value.clone()),
+
+			Node::Array(_) => {
+				let mut Items:Vec<Value> = Vec::new();
+
+				for (_, Child_Path) in Children_Of(Path) {
+					Items.push(Build(&Child_Path, Nodes, Children)?);
+				}
+
+				Some(Value::Array(Items))
+			},
+
+			Node::Object(_) => {
+				let mut Map_Value = Map::new();
+
+				for (Segment, Child_Path) in Children_Of(Path) {
+					let Key = Unescape(&Segment);
+
+					Map_Value.insert(
+						Key,
+						Build(&Child_Path, Nodes, Children)?,
+					);
+				}
+
+				Some(Value::Object(Map_Value))
+			},
+		}
+	}
+
+	Build("$", &Nodes, &Children)
+}
+
+/// Read one derived kind from `Target/Knowledge.redb`; `None` when the store
+/// or the kind is absent.
+pub fn Read_Kind(
+	Root:&Path,
+	Kind:Store::Derived::Kind::Enum,
+) -> Result<Option<Vec<Store::Derived::Row::Type>>, String> {
+	let Store_Path = Store_Path(Root);
+
+	if !Store_Path.is_file() {
+		return Ok(None);
+	}
+
+	let Rows = Store::Derived::Read::Fn(&Store_Path, Kind)?;
+
+	if Rows.is_empty() {
+		return Ok(None);
+	}
+
+	Ok(Some(Rows))
+}
+
+/// Read the stored plan rows.
+pub fn Read_Plan_Rows(
+	Root:&Path,
+) -> Result<Option<Vec<Store::Derived::Row::Type>>, String> {
+	Read_Kind(Root, Store::Derived::Kind::Enum::KnowledgeDCEPlan)
+}
+
+/// Read the stored state rows.
+pub fn Read_State_Rows(
+	Root:&Path,
+) -> Result<Option<Vec<Store::Derived::Row::Type>>, String> {
+	Read_Kind(Root, Store::Derived::Kind::Enum::KnowledgeDCEState)
+}
+
+/// Read and rebuild the stored DCE plan; `None` when absent.
+pub fn Read_Plan(Root:&Path) -> Result<Option<Value>, String> {
+	match Read_Plan_Rows(Root)? {
+		Some(Rows) => Ok(Value_From_Rows(&Rows)),
+
+		None => Ok(None),
+	}
+}
+
+/// Read and rebuild the stored DCE state; `None` when absent.
+pub fn Read_State(Root:&Path) -> Result<Option<Value>, String> {
+	match Read_State_Rows(Root)? {
+		Some(Rows) => Ok(Value_From_Rows(&Rows)),
+
+		None => Ok(None),
+	}
+}
+
+/// Publish plan and state rows into one store path.
+pub fn Publish_To(
+	Store_Path:&Path,
+	Plan:&Value,
+	State:&Value,
+	Plan_Digest:&str,
+) -> Result<usize, String> {
+	let mut Rows = Plan_Rows(Plan, Plan_Digest);
+
+	Rows.extend(State_Rows(State, Plan_Digest));
+
+	if let Some(Parent) = Store_Path.parent() {
+		std::fs::create_dir_all(Parent).map_err(|Why| {
+			format!("create derived store directory {}: {Why}", Parent.display())
+		})?;
+	}
+
+	Store::Derived::Publish::Fn(Store_Path, &Rows)
+}
+
+/// Publish plan and state rows into `Target/Knowledge.redb` below `Root`.
+pub fn Publish_Derived(
+	Root:&Path,
+	Plan:&Value,
+	State:&Value,
+	Plan_Digest:&str,
+) -> Result<usize, String> {
+	Publish_To(&Store_Path(Root), Plan, State, Plan_Digest)
+}
+
+/// Derive read-only and publish the plan/state rows to `Target/Knowledge.redb`.
+pub fn Publish(Root:&Path) -> Result<usize, String> {
+	let Outcome = super::Run::Fn(
+		Root,
+		&super::Run::Options { Write:false, Services:true },
+	)?;
+
+	let Plan_Digest = super::JSON::SHA256(&Outcome.Texts.Plan);
+
+	Publish_Derived(Root, &Outcome.Plan, &Outcome.State, &Plan_Digest)
+}

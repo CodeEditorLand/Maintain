@@ -1,9 +1,10 @@
-//! # Build::Transaction::Mountain::Fact::Constants::Fn: Render the generated module from the fact file.
+//! # Build::Transaction::Mountain::Fact::Constants::Fn: Render the generated module from the typed store rows.
 //!
 //! ## Contract
 //!
 //! - `Fn(At:&Path) -> Result<String, String>`: render
-//!   `Configuration/Generated/Rest/Constants.rs` from the `constants` fact as
+//!   `Configuration/Generated/Rest/Constants.rs` from the typed
+//!   `Store::Upstream::Constant` rows of `At` (`Target/Knowledge.redb`) as
 //!   `quote!` tokens printed through `Hosted::Code::Pretty`.
 //! - `MUST` sort the parsed rows by `Name` then `Origin` before selecting, so a
 //!   duplicated symbol resolves to the same row, and emit the managed-settings
@@ -16,14 +17,14 @@
 //! - Does not write the file; `EmitConstants` owns the path and write.
 //! - The leading file comments are passed as the header string, not as tokens.
 
-/// Render the generated module from the fact file.
+/// Render the generated module from the typed store rows.
 ///
 /// # Errors
 ///
-/// Returns a message naming the file when it cannot be read or parsed, or
+/// Returns a message naming the store when the rows cannot be read, or
 /// naming a selected symbol that the fact does not carry.
 pub(crate) fn Fn(At:&Path) -> Result<String, String> {
-	let Text = std::fs::read_to_string(At).map_err(|Each| {
+	let Typed = Store::Upstream::Constant::Read(At).map_err(|Each| {
 		let mut Message = String::new();
 
 		let _ = write!(Message, "{}: {Each}", At.display());
@@ -31,14 +32,20 @@ pub(crate) fn Fn(At:&Path) -> Result<String, String> {
 		Message
 	})?;
 
-	let mut Parsed:Vec<Rest::Fact::Upstream::Constants::Row::Struct> =
-		serde_json::from_str(&Text).map_err(|Each| {
-			let mut Message = String::new();
+	let mut Parsed:Vec<Rest::Fact::Upstream::Constants::Row::Struct> = Typed
+		.into_iter()
+		.map(|Each| {
+			Rest::Fact::Upstream::Constants::Row::Struct {
+				Name:Each.Name,
 
-			let _ = write!(Message, "{}: {Each}", At.display());
+				Value:Each.Value,
 
-			Message
-		})?;
+				Family:Each.Family,
+
+				Origin:Each.Origin,
+			}
+		})
+		.collect();
 
 	// Rest merges per-file scans in walk order; sort so a duplicated symbol
 	// (e.g. FOLDER_SETTINGS_PATH in configuration.ts and preferences.ts)

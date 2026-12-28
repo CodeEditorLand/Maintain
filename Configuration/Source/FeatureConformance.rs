@@ -24,10 +24,10 @@
 //!   capabilities, baseline, zero error findings).
 //! - `Baseline`: the behavior-loss ratchet: `Build`/`Diff`/`Read` and the
 //!   explicit `Write` used only by `--AcceptBaseline`.
-//! - `Render`: deterministic `ConformanceMatrix.json`, `Report.md` and the
-//!   canonical `Land.Certificate/1` certificate with provenance.
+//! - `Render`: deterministic `Report.md` and the canonical `Land.Certificate/1`
+//!   certificate with provenance.
 //! - `Derive::Domain`: the `Hosted::Derivation::Domain` adapter
-//!   (`Maintain.FeatureConformance`, version `feature-conformance/1`),
+//!   (`Maintain.FeatureConformance`, version `feature-conformance/2`),
 //!   registered in `Derivation::Catalog` and callable through
 //!   `Hosted::Derivation::Machine::{Derive,Emit,Check}` and the `Maintain
 //!   FeatureConformance [--Check] [--AcceptBaseline]` verb.
@@ -41,9 +41,9 @@
 //!   this module owns conformance classification, omission policy, parity and
 //!   regression decisions.
 //! - Generated outputs are `.config/land/generated/feature-conformance/
-//!   {ConformanceMatrix.json,Report.md,Certificate.json}`; the accepted
-//!   baseline is `Element/Maintain/Configuration/FeatureConformance/
-//!   Baseline.json` and changes only through `--AcceptBaseline`.
+//!   {Report.md,Certificate.json}`; the accepted baseline is
+//!   `Element/Maintain/Configuration/FeatureConformance/ Baseline.json` and
+//!   changes only through `--AcceptBaseline`.
 //! - `Machine::Emit` never writes the baseline; `Gate::Check` never writes.
 
 pub mod Baseline;

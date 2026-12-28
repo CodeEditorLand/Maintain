@@ -12,8 +12,9 @@
 /// Authored generation ledger, relative to the Land root.
 pub const Ledger_Relative:&str = "Element/Maintain/Model/Generation.json";
 
-/// Computed provenance manifest, relative to the Land root.
-pub const Manifest_Relative:&str = "Element/Maintain/Model/Provenance.json";
+/// Computed provenance manifest rows in the derived store.
+pub const Manifest_Relative:&str =
+	"Target/Knowledge.redb#DerivedProvenanceLedger";
 
 /// Manifest schema tag.
 pub const Manifest_Schema:&str = "Land.Provenance/1";

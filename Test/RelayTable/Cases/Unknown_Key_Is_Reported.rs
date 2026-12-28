@@ -13,6 +13,8 @@ fn Fn() {
 			Wire:"fs.readFile".to_string(),
 		}],
 
+		Legacy:BBTreeMap::new(),
+
 		SCMSurfaces:BBTreeSet::new(),
 
 		Ambiguous:BBTreeSet::new(),

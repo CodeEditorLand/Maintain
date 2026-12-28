@@ -13,8 +13,8 @@
 /// The committed `Configuration/Generated/Rest/EffectClaims.rs` equals a fresh
 /// reflection of the effect claim domains: run
 /// `Rest::Fact::Upstream::EffectClaims::Fn::Fn`
-/// over the `CreateEffectForRequest` domains and `Channel.rs`, write the fact
-/// into a temp dir, render it through
+/// over the `CreateEffectForRequest` domains and `Channel.rs`, publish the
+/// typed rows into a temp knowledge store, render them through
 /// `Build::Transaction::Mountain::Fact::EffectClaims::Fn::Fn`, run the shared
 /// `Eliminate::Stage::Emit::Form::Fn` form stage and byte-compare the result
 /// with the committed file. An absent or underivable fact fails the check
@@ -35,15 +35,13 @@ pub fn Fn() -> Result<(), String> {
 	let _ = std::fs::remove_dir_all(&Temp);
 
 	let Outcome = (|| -> Result<(), String> {
-		let FactDir = Temp.join("Fact");
-
-		M!((std::fs::create_dir_all(&FactDir)) |> Context("effect claims gate temp dir"))?;
+		let Store = Temp.join("Knowledge.redb");
 
 		let Channel = LandRoot
 			.join(crate::Derive::Implementation::Path::Common::Channel::Const);
 
 		Rest::Fact::Upstream::EffectClaims::Contract::Write::Fn(
-			&FactDir,
+			&Store,
 			&M!((Rest::Fact::Upstream::EffectClaims::Fn::Fn(
 				&LandRoot.join(
 					"Element/Mountain/Configuration/Source/Track/Effect/\
@@ -55,7 +53,7 @@ pub fn Fn() -> Result<(), String> {
 		)
 		.map_err(|Each| format!("effect claims fact write: {Each}"))?;
 
-		let Fact = FactDir.join("effectClaims.json");
+		let Fact = Store;
 
 		let Text = M!((crate::Build::Transaction::Mountain::Fact::EffectClaims::Fn::Fn(
 				&Fact,

@@ -191,6 +191,8 @@ pub fn Fn(
 		));
 	}
 
+	super::super::Registry::Rows::Fn(Manifest)?;
+
 	Ok(())
 }
 

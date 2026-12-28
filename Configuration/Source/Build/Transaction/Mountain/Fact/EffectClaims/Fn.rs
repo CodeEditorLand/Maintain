@@ -1,10 +1,11 @@
-//! # Build::Transaction::Mountain::Fact::EffectClaims::Fn: Render the generated module from the fact file.
+//! # Build::Transaction::Mountain::Fact::EffectClaims::Fn: Render the generated module from the typed store rows.
 //!
 //! ## Contract
 //!
 //! - `Fn(At:&Path) -> Result<String, String>`: render
-//!   `Configuration/Generated/Rest/EffectClaims.rs` from the `effectClaims`
-//!   fact as `quote!` tokens printed through `Hosted::Code::Pretty`.
+//!   `Configuration/Generated/Rest/EffectClaims.rs` from the typed
+//!   `Store::Upstream::EffectClaim` rows of `At` (`Target/Knowledge.redb`) as
+//!   `quote!` tokens printed through `Hosted::Code::Pretty`.
 //! - `MUST` emit every fact row in fact order as `(domain, method, kind)`,
 //!   group the exact methods and the `(method, kind)` rows per domain in sorted
 //!   `BTreeMap` order, and keep the `Matches`, `Claimed` and `Domain` lookups.
@@ -16,28 +17,19 @@
 //! - Does not write the file; `EmitEffectClaims` owns the path and write.
 //! - The leading file comments are passed as the header string, not as tokens.
 
-/// Render the generated module from the fact file.
+/// Render the generated module from the typed store rows.
 ///
 /// # Errors
 ///
-/// Returns a message naming the file when it cannot be read or parsed.
+/// Returns a message naming the store when the rows cannot be read.
 pub fn Fn(At:&Path) -> Result<String, String> {
-	let Text = std::fs::read_to_string(At).map_err(|Each| {
+	let Parsed = Store::Upstream::EffectClaim::Read(At).map_err(|Each| {
 		let mut Message = String::new();
 
 		let _ = write!(Message, "{}: {Each}", At.display());
 
 		Message
 	})?;
-
-	let Parsed:Vec<Rest::Fact::Upstream::EffectClaims::Contract::Row::Struct> =
-		serde_json::from_str(&Text).map_err(|Each| {
-			let mut Message = String::new();
-
-			let _ = write!(Message, "{}: {Each}", At.display());
-
-			Message
-		})?;
 
 	let mut Exact:BTreeMap<&str, Vec<&str>> = BTreeMap::new();
 

@@ -171,9 +171,6 @@ pub fn Fn() -> Result<(), String> {
 			Error.starts_with(crate::Tools::TauriSurface::CAPABILITIES_DIR)
 				|| Error.starts_with(crate::Tools::TauriSurface::PERMISSIONS)
 				|| Error.starts_with(
-					crate::Tools::TauriSurface::PROFILE_CAPABILITIES_DIR,
-				)
-				|| Error.starts_with(
 					crate::Tools::TauriSurface::PROFILE_PERMISSIONS_DIR,
 				)
 		})

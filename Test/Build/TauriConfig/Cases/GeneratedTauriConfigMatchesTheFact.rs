@@ -5,23 +5,20 @@
 fn Fn() {
 	let Root = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../..");
 
-	let FactAt = Root.join("Element/Rest/Generated/Fact/tauriConfig.json");
+	let FactAt = Root.join("Target/Knowledge.redb");
 
 	let GenAt = Root
 		.join("Element/Mountain/Configuration/Generated/Rest/TauriConfig.rs");
 
-	let Text = match std::fs::read_to_string(&FactAt) {
-		Ok(Text) => Text,
+	let Rows = match Store::Upstream::TauriConfig::Read(&FactAt) {
+		Ok(Rows) => Rows,
 
-		Err(_) => {
-			println!("NotEvaluated: {} missing", FactAt.display());
+		Err(Why) => {
+			println!("NotEvaluated: {} unreadable ({Why})", FactAt.display());
 
 			return;
 		},
 	};
-
-	let Rows:Vec<Common::TauriConfig::Row::Row> =
-		serde_json::from_str(&Text).expect("the fact parses");
 
 	assert!(!Rows.is_empty(), "the fact carries rows");
 

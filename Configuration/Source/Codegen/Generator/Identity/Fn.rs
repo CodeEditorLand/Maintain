@@ -4,10 +4,11 @@
 //!
 //! - `Fn(LandRoot:&Path, DryRun:bool) -> Type<bool>`: read `product.json`,
 //!   render the one TypeScript identity module through the TypeScript machine
-//!   over the authored `ProductIdentity.ts` head, write it to Sky's module and
-//!   the shared `Mirrors` copies (Wind, Cocoon), render and write the Rust
-//!   identity projection, copy the document to the five `Destination` paths,
-//!   and return whether any output changed.
+//!   over the authored `ProductIdentity.ts` head, write it once to Common's
+//!   generated TypeScript module, render and write the Rust identity
+//!   projection, copy the document to the five `Destination` paths, and return
+//!   whether any output changed. Consumers import the TypeScript projection
+//!   through `@codeeditorland/common/Generated/ProductIdentity.js`.
 //! - `MUST` read the one `product.json` through `Product::Read` (mechanism:
 //!   single reader call).
 //! - `MUST` write only when the bytes on disk differ from the produced bytes
@@ -58,16 +59,6 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> Type<bool> {
 
 	let mut SharedEmits:Vec<Emit::Struct::Struct> = vec![TypesEmit];
 
-	for Each in super::Constants::Mirrors::Const {
-		SharedEmits.push(Emit::Write::Fn(
-			&LandRoot.join(Each),
-			&Content,
-			super::Constants::Producer::Const,
-			DryRun,
-			None,
-		)?);
-	}
-
 	let RustContent = super::Render::Rust::Fn(&Resolved);
 
 	SharedEmits.push(Emit::Write::Fn(
@@ -97,8 +88,11 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> Type<bool> {
 		});
 	}
 
+	let VocabularyChanged = super::Vocabulary::Emit(LandRoot, DryRun)?;
+
 	Ok(Show::Fn("identity-types", &SharedEmits)
-		|| Show::Fn("identity-copy", &Copies))
+		|| Show::Fn("identity-copy", &Copies)
+		|| VocabularyChanged)
 }
 
 use std::{fs, path::Path};

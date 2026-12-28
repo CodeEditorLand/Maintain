@@ -11,6 +11,20 @@
 //!   `Element/Cocoon/Source/Protocol/Generated/MainThreadProtocol.ts` through
 //!   `Codegen::Engine::Emit::Write` only when bytes differ and `DryRun` is
 //!   false.
+//! - `Fn` also publishes the same derived rows into the shared redb
+//!   derived-knowledge store (`<LandRoot>/Target/Knowledge.redb`,
+//!   `Kind::MainThreadProtocol`) through `Store::Derived::Publish::Fn` after a
+//!   real emit (`DryRun` false). One row per protocol method id
+//!   (`Shape/Method`) carries `Direction`, `Request`, `Response`,
+//!   `ParameterShape` (text list), `Owner`, `Policy`, `Async` (flag),
+//!   `Channels` (text list) plus `Shape`, `Method`, `Wire`, `TypeNames`,
+//!   `ReturnVoid`, `Event`, `Register` and `Payload`; provenance is
+//!   `Maintain.Codegen.MainThreadProtocol` and the source digest is the SHA-256
+//!   of the protocol facts and authored policy bytes. A dry run never writes
+//!   the store.
+//! - No JSON artifact is emitted for the protocol table: the Rest protocol
+//!   facts and the authored Cocoon policy are inputs only, and the typed
+//!   TypeScript projection stays the compile-time consumer surface.
 //! - `MUST` refuse an unreviewed MainThread shape, a stale wire override or
 //!   legacy row, a payload mapping whose argument index is out of range without
 //!   an explicit `AllowOutOfRangeArguments` drift flag, and an ambiguous
@@ -27,6 +41,8 @@
 //!   `RelayMethod`/`RelayParameters` to the generated module.
 //! - Does not compile-check the rendered TypeScript beyond the shared table
 //!   validator.
+//! - The derived rows carry the ownership/wire/payload decisions already
+//!   derived here; they do not replace the typed TypeScript projection.
 //! - Not yet compiled or registered in a built Maintain binary in this lane;
 //!   registration is in `Generator.rs`, `Engine/Verb.rs`, `Engine/Run.rs` and
 //!   `Engine/All/Operations.rs`.
@@ -41,6 +57,10 @@ mod Constants {
 		"Element/Cocoon/Source/Protocol/Generated/MainThreadProtocol.ts";
 
 	pub const Producer:&str = "Maintain Codegen MainThreadProtocol";
+
+	pub const Provenance:&str = "Maintain.Codegen.MainThreadProtocol";
+
+	pub const Direction:&str = "ExtHostToMainThread";
 
 	pub const StockRoot:&str =
 		"Dependency/Microsoft/Dependency/Editor/src/vs/workbench/api/browser";
@@ -79,7 +99,15 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> Type<bool> {
 		))
 	})?;
 
-	let Rendered = Render(LandRoot, &Facts, &Policy).map_err(Enum::Manifest)?;
+	let mut Digest_Input = FactsText.into_bytes();
+
+	Digest_Input.extend_from_slice(PolicyText.as_bytes());
+
+	let Source_Digest = Hosted::Digest::Bytes::Fn(&Digest_Input);
+
+	let (Rendered, Derived_Rows) =
+		Render(LandRoot, &Facts, &Policy, &Source_Digest)
+			.map_err(Enum::Manifest)?;
 
 	let Text = crate::Codegen::Engine::Table::Validate::Fn(
 		"MainThreadProtocol",
@@ -93,6 +121,15 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> Type<bool> {
 		DryRun,
 		None,
 	)?;
+
+	if !DryRun {
+		Publish(&LandRoot.join("Target").join("Knowledge.redb"), &Derived_Rows)
+			.map_err(|Why| {
+				Enum::Manifest(format!(
+					"main-thread protocol derived store: {Why}"
+				))
+			})?;
+	}
 
 	Ok(Emitted.Changed)
 }
@@ -227,7 +264,8 @@ fn Render(
 	LandRoot:&Path,
 	Facts:&Value,
 	Policy:&Value,
-) -> Result<String, String> {
+	Source_Digest:&str,
+) -> Result<(String, Vec<Store::Derived::Row::Type>), String> {
 	let mut Errors:Vec<String> = Vec::new();
 
 	if Policy.get("Schema").and_then(Value::as_str)
@@ -484,6 +522,8 @@ fn Render(
 
 	let mut ParameterShapes:BTreeMap<String, Value> = BTreeMap::new();
 
+	let mut Derived_Rows:Vec<Store::Derived::Row::Type> = Vec::new();
+
 	for (Key, (Shape, Method, Fact)) in &Upstream {
 		let Customer = StockCustomers.get(Shape).and_then(|Customers| {
 			Customers.iter().find(|Customer| Customer.Methods.contains(Method))
@@ -556,12 +596,27 @@ fn Render(
 
 		ParameterShapes.insert(Key.clone(), json!(Parameters));
 
+		let Wire = MethodTable.get(Key).cloned().unwrap_or_default();
+
+		Derived_Rows.push(Derived_Row(
+			Key,
+			Shape,
+			Method,
+			Fact,
+			&Wire,
+			&Owner,
+			&Reason,
+			&Parameters,
+			&Payload,
+			Source_Digest,
+		));
+
 		Rows.insert(
 			Key.clone(),
 			json!({
 				"Shape": Shape,
 				"Method": Method,
-				"Wire": MethodTable.get(Key).cloned().unwrap_or_default(),
+				"Wire": Wire,
 				"Owner": Owner,
 				"Reason": Reason,
 				"Parameters": Parameters,
@@ -731,7 +786,210 @@ fn Render(
 		"",
 	];
 
-	Ok(Header.join("\n"))
+	Ok((Header.join("\n"), Derived_Rows))
+}
+
+fn Column(
+	Name:&str,
+	Value:Store::Derived::Value::Enum,
+) -> Store::Derived::Column::Type {
+	Store::Derived::Column::Type { Name:Name.to_string(), Value }
+}
+
+fn Parameter_Text(Name:&str, Type:&str, Optional:bool, Rest:bool) -> String {
+	let mut Text = String::new();
+
+	if Rest {
+		Text.push_str("...");
+	}
+
+	Text.push_str(Name);
+
+	Text.push(':');
+
+	Text.push_str(Type);
+
+	if Optional {
+		Text.push('?');
+	}
+
+	Text
+}
+
+fn Is_Async(ReturnType:&str, ReturnOptionalThenable:bool) -> bool {
+	ReturnOptionalThenable
+		|| ReturnType.starts_with("Promise")
+		|| ReturnType.starts_with("Thenable")
+}
+
+fn Payload_Text(Payload:&Value) -> String {
+	let Kind = Str(Payload, "Kind");
+
+	match Kind.as_str() {
+		"Object" => {
+			let mut Entries:Vec<String> = Payload
+				.get("Fields")
+				.and_then(Value::as_object)
+				.map(|Fields| {
+					Fields
+						.iter()
+						.map(|(Field, Index)| {
+							format!(
+								"{Field}={}",
+								Index.as_u64().unwrap_or(u64::MAX)
+							)
+						})
+						.collect()
+				})
+				.unwrap_or_default();
+
+			Entries.sort();
+
+			format!("Object:{}", Entries.join(","))
+		},
+
+		"ChatBuffers" => {
+			format!(
+				"ChatBuffers:{}",
+				Payload
+					.get("ArgumentIndex")
+					.and_then(Value::as_u64)
+					.unwrap_or(u64::MAX)
+			)
+		},
+
+		Other => Other.to_string(),
+	}
+}
+
+/// Build one typed `Derived::MainThreadProtocol` row for a derived method.
+pub fn Derived_Row(
+	Key:&str,
+	Shape:&str,
+	Method:&str,
+	Fact:&Value,
+	Wire:&str,
+	Owner:&str,
+	Reason:&str,
+	Parameters:&[Value],
+	Payload:&Value,
+	Source_Digest:&str,
+) -> Store::Derived::Row::Type {
+	let ParameterShape:Vec<String> = Parameters
+		.iter()
+		.map(|Parameter| {
+			Parameter_Text(
+				&Str(Parameter, "Name"),
+				&Str(Parameter, "Type"),
+				Parameter
+					.get("Optional")
+					.and_then(Value::as_bool)
+					.unwrap_or(false),
+				Parameter.get("Rest").and_then(Value::as_bool).unwrap_or(false),
+			)
+		})
+		.collect();
+
+	let ReturnType =
+		Fact.get("return").and_then(Value::as_str).unwrap_or("unknown");
+
+	let ReturnOptionalThenable = Fact
+		.get("returnOptionalThenable")
+		.and_then(Value::as_bool)
+		.unwrap_or(false);
+
+	let Channel = Fact.get("channel").and_then(Value::as_str).unwrap_or("");
+
+	let Channels = if Channel.is_empty() {
+		vec![Shape.to_string()]
+	} else {
+		vec![Channel.to_string()]
+	};
+
+	let Values = vec![
+		Column(
+			"Direction",
+			Store::Derived::Value::Enum::Text(Constants::Direction.to_string()),
+		),
+		Column("Request", Store::Derived::Value::Enum::Text(Wire.to_string())),
+		Column(
+			"Response",
+			Store::Derived::Value::Enum::Text(ReturnType.to_string()),
+		),
+		Column(
+			"ParameterShape",
+			Store::Derived::Value::Enum::TextList(ParameterShape),
+		),
+		Column("Owner", Store::Derived::Value::Enum::Text(Owner.to_string())),
+		Column("Policy", Store::Derived::Value::Enum::Text(Reason.to_string())),
+		Column(
+			"Async",
+			Store::Derived::Value::Enum::Flag(Is_Async(
+				ReturnType,
+				ReturnOptionalThenable,
+			)),
+		),
+		Column("Channels", Store::Derived::Value::Enum::TextList(Channels)),
+		Column("Shape", Store::Derived::Value::Enum::Text(Shape.to_string())),
+		Column("Method", Store::Derived::Value::Enum::Text(Method.to_string())),
+		Column("Wire", Store::Derived::Value::Enum::Text(Wire.to_string())),
+		Column(
+			"TypeNames",
+			Store::Derived::Value::Enum::TextList(List(Fact.get("paramTypes"))),
+		),
+		Column(
+			"ReturnVoid",
+			Store::Derived::Value::Enum::Flag(
+				Fact.get("returnVoid")
+					.and_then(Value::as_bool)
+					.unwrap_or(false),
+			),
+		),
+		Column(
+			"Event",
+			Store::Derived::Value::Enum::Flag(
+				Fact.get("event").and_then(Value::as_bool).unwrap_or(false),
+			),
+		),
+		Column(
+			"Register",
+			Store::Derived::Value::Enum::Flag(
+				Fact.get("register").and_then(Value::as_bool).unwrap_or(false),
+			),
+		),
+		Column(
+			"Payload",
+			Store::Derived::Value::Enum::Text(Payload_Text(Payload)),
+		),
+	];
+
+	Store::Derived::Row::Type {
+		Kind:Store::Derived::Kind::Enum::MainThreadProtocol,
+
+		Key:Key.to_string(),
+
+		Values,
+
+		Provenance:Constants::Provenance.to_string(),
+
+		Source_Digest:Source_Digest.to_string(),
+	}
+}
+
+/// Publish typed MainThreadProtocol rows to an explicit store path.
+pub fn Publish_To(
+	StorePath:&Path,
+	Rows:&[Store::Derived::Row::Type],
+) -> Result<usize, String> {
+	Store::Derived::Publish::Fn(StorePath, Rows)
+}
+
+/// Publish typed MainThreadProtocol rows to the shared derived store.
+pub fn Publish(
+	StorePath:&Path,
+	Rows:&[Store::Derived::Row::Type],
+) -> Result<usize, String> {
+	Publish_To(StorePath, Rows)
 }
 
 #[derive(Clone, Debug)]
@@ -947,6 +1205,188 @@ fn Json(Value:&Value) -> String {
 	}
 
 	String::from_utf8(Bytes).unwrap_or_default()
+}
+
+#[cfg(test)]
+mod Tests {
+	use super::*;
+
+	fn Sample_Fact() -> Value {
+		json!({
+			"channel": "MainThreadSample",
+			"method": "$sample",
+			"params": [
+				{"name": "values", "type": "string[]", "optional": false, "rest": true},
+				{"name": "count", "type": "number", "optional": true, "rest": false}
+			],
+			"paramTypes": ["SampleType"],
+			"return": "Promise<number>",
+			"returnVoid": false,
+			"returnOptionalThenable": true,
+			"event": false,
+			"register": false
+		})
+	}
+
+	#[test]
+	fn Parameter_Shape_Flattens_Optional_And_Rest() {
+		assert_eq!(
+			Parameter_Text("values", "string[]", false, true),
+			"...values:string[]"
+		);
+
+		assert_eq!(
+			Parameter_Text("count", "number", true, false),
+			"count:number?"
+		);
+	}
+
+	#[test]
+	fn Async_Flag_Tracks_Promise_Thenable_And_Optional_Thenable() {
+		assert!(Is_Async("Promise<number>", false));
+
+		assert!(Is_Async("Thenable<string>", false));
+
+		assert!(Is_Async("number", true));
+
+		assert!(!Is_Async("void", false));
+	}
+
+	#[test]
+	fn Payload_Flatten_Is_Deterministic() {
+		assert_eq!(Payload_Text(&json!({"Kind": "Positional"})), "Positional");
+
+		assert_eq!(
+			Payload_Text(&json!({"Kind": "ChatBuffers", "ArgumentIndex": 2})),
+			"ChatBuffers:2"
+		);
+
+		assert_eq!(
+			Payload_Text(&json!({
+				"Kind": "Object",
+				"Fields": {"Second": 1, "First": 0}
+			})),
+			"Object:First=0,Second=1"
+		);
+	}
+
+	#[test]
+	fn Derived_Row_Validates_And_Round_Trips_Through_Codec() {
+		let Fact = Sample_Fact();
+
+		let Parameters = Params(&Fact);
+
+		let Row = Derived_Row(
+			"MainThreadSampleShape/$sample",
+			"MainThreadSampleShape",
+			"$sample",
+			&Fact,
+			"sample",
+			"Split",
+			"returns Promise<number>",
+			&Parameters,
+			&json!({"Kind": "Object", "Fields": {"Count": 1}}),
+			"0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef",
+		);
+
+		Row.Validate().expect("valid MainThreadProtocol row");
+
+		assert_eq!(Row.Kind, Store::Derived::Kind::Enum::MainThreadProtocol);
+
+		assert_eq!(Row.Key, "MainThreadSampleShape/$sample");
+
+		assert_eq!(Row.Provenance, "Maintain.Codegen.MainThreadProtocol");
+
+		let Column = |Name:&str| {
+			Row.Values
+				.iter()
+				.find(|Each| Each.Name == Name)
+				.map(|Each| Each.Value.clone())
+		};
+
+		assert_eq!(
+			Column("Direction"),
+			Some(Store::Derived::Value::Enum::Text(
+				"ExtHostToMainThread".into()
+			))
+		);
+
+		assert_eq!(
+			Column("Request"),
+			Some(Store::Derived::Value::Enum::Text("sample".into()))
+		);
+
+		assert_eq!(
+			Column("Response"),
+			Some(Store::Derived::Value::Enum::Text("Promise<number>".into()))
+		);
+
+		assert_eq!(
+			Column("ParameterShape"),
+			Some(Store::Derived::Value::Enum::TextList(vec![
+				"...values:string[]".into(),
+				"count:number?".into(),
+			]))
+		);
+
+		assert_eq!(
+			Column("Owner"),
+			Some(Store::Derived::Value::Enum::Text("Split".into()))
+		);
+
+		assert_eq!(
+			Column("Async"),
+			Some(Store::Derived::Value::Enum::Flag(true))
+		);
+
+		assert_eq!(
+			Column("Channels"),
+			Some(Store::Derived::Value::Enum::TextList(vec![
+				"MainThreadSample".into()
+			]))
+		);
+
+		assert_eq!(
+			Column("Payload"),
+			Some(Store::Derived::Value::Enum::Text("Object:Count=1".into()))
+		);
+
+		let Bytes = Store::Derived::Codec::Encode(&Row).expect("encode row");
+
+		let Decoded =
+			Store::Derived::Codec::Decode(&Bytes).expect("decode row");
+
+		assert_eq!(Decoded, Row);
+	}
+
+	#[test]
+	fn Generator_Publishes_Rows_To_Store_At_Emit_Boundary() {
+		let Own = include_str!("MainThreadProtocol.rs");
+
+		assert!(Own.contains(concat!(
+			"Store::Derived::Publish::Fn(",
+			"StorePath, Rows)"
+		)));
+
+		assert!(Own.contains(concat!(
+			"Kind:Store::Derived::Kind::Enum::",
+			"MainThreadProtocol"
+		)));
+
+		assert!(Own.contains(concat!("if ", "!DryRun {")));
+
+		assert!(!Own.contains(concat!("MainThreadProtocol", ".json")));
+
+		let Run = include_str!("../Engine/Run.rs");
+
+		assert!(Run.contains("MainThreadProtocol::Fn::Fn(LandRoot, DryRun)"));
+
+		let Derive = include_str!("../../Build/Driver/Derive.rs");
+
+		assert!(
+			Derive.contains("Codegen::Engine::All::Fn::Fn(LandRoot, false)")
+		);
+	}
 }
 
 use std::{

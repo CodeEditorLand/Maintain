@@ -22,6 +22,15 @@
 //! - `DedicatedDomainVerbsAreRegisteredInCli`: clap's command tree exposes
 //!   `Codegen`, `Derivations` and the dedicated domain verbs `DecisionPolicy`
 //!   and `StateAuthority`.
+//! - `CodegenRegistryMatchesEnumOperationsAndHelp`: the hand-declared
+//!   `Codegen::Engine::Verb::Enum` variants, their `#[value(name)]` spellings
+//!   and doc-comment help equal `Registry::Codegen_Verbs()` in order, and
+//!   `Codegen::Engine::All::Operations::Const` equals
+//!   `Registry::Codegen_Operations()`.
+//! - `RegistryDrivesValidatorsGatesAndCliVerbs`: `Validate::Registry::All`
+//!   equals `Registry::Validators()`, every derivation gate row has a
+//!   description, every `Registry::Cli_Verbs` spelling is a real clap
+//!   subcommand, and `Registry::Validate()` reports no findings.
 //! - `MUST NOT` accept an unregistered generator or domain (the asserts above).
 //!
 //! ## Limits
@@ -43,6 +52,7 @@ use LibraryMaintain::{
 	CLI::Root::Struct as CliRoot,
 	Codegen::Engine::{All::Operations, Verb::Enum as CodegenVerb},
 	Derivation::Catalog,
+	Registry as GeneratorRegistry,
 	Validate::Registry,
 };
 
@@ -127,15 +137,12 @@ fn EveryCodegenVerbIsRegisteredInOperationsCliAndLedger() {
 	let Operation_Names:BTreeSet<&str> =
 		Operations::Const.iter().map(|(Name, _)| *Name).collect();
 
-	// Explicit non-operation verbs: neither is a discovered generator pass.
-	let Non_Operations:&[(&str, &str)] = &[
-		("Reconcile", "compares a Plan with an Export and generates nothing"),
-		(
-			"Profiles",
-			"profile configs, pairings, aliases and descriptors are owned by \
-			 the Maintain.Template ledger row",
-		),
-	];
+	// Classified non-operation verbs come from the registry rows themselves.
+	let Non_Operations:Vec<&str> = GeneratorRegistry::Codegen_Verbs()
+		.iter()
+		.filter(|Each| Each.Operation_Order.is_none())
+		.map(|Each| Each.Name)
+		.collect();
 
 	let Variants:Vec<String> = CodegenVerb::value_variants()
 		.iter()
@@ -154,8 +161,7 @@ fn EveryCodegenVerbIsRegisteredInOperationsCliAndLedger() {
 
 		let In_Operations = Operation_Names.contains(Name);
 
-		let Is_Non_Operation =
-			Non_Operations.iter().any(|(Each, _)| *Each == Name);
+		let Is_Non_Operation = Non_Operations.contains(&Name);
 
 		assert!(
 			In_Operations ^ Is_Non_Operation,
@@ -256,12 +262,183 @@ fn DedicatedDomainVerbsAreRegisteredInCli() {
 		.map(|Each| Each.get_name().to_string())
 		.collect();
 
-	for Expected in
-		["Codegen", "Derivations", "DecisionPolicy", "StateAuthority"]
-	{
+	for Expected in [
+		"Codegen",
+		"Derivations",
+		"DecisionPolicy",
+		"StateAuthority",
+		"Ownership",
+	] {
 		assert!(
 			Names.contains(Expected),
 			"Maintain CLI has no `{Expected}` verb; registered verbs: {Names:?}"
 		);
 	}
+}
+
+/// Parse the hand-declared `Verb::Enum` from source: `(variant, clap name,
+/// help)`.
+fn Verb_Source_Variants() -> Vec<(String, String, String)> {
+	let Text =
+		include_str!("../../Configuration/Source/Codegen/Engine/Verb.rs");
+
+	let Ast = syn::parse_file(Text).expect("Verb.rs parses");
+
+	let mut Out:Vec<(String, String, String)> = Vec::new();
+
+	for Item in Ast.items {
+		let syn::Item::Enum(Enum) = Item else {
+			continue;
+		};
+
+		if Enum.ident != "Enum" {
+			continue;
+		}
+
+		for Variant in Enum.variants {
+			let Ident = Variant.ident.to_string();
+
+			let mut Name = String::new();
+
+			let mut Docs:Vec<String> = Vec::new();
+
+			for Attr in &Variant.attrs {
+				if Attr.path().is_ident("value") {
+					let _ = Attr.parse_nested_meta(|Meta| {
+						if Meta.path.is_ident("name") {
+							let Literal:syn::LitStr = Meta.value()?.parse()?;
+
+							Name = Literal.value();
+						}
+
+						Ok(())
+					});
+				}
+
+				if Attr.path().is_ident("doc") {
+					if let syn::Meta::NameValue(Pair) = &Attr.meta {
+						if let syn::Expr::Lit(syn::ExprLit {
+							lit: syn::Lit::Str(Value),
+							..
+						}) = &Pair.value
+						{
+							Docs.push(Value.value());
+						}
+					}
+				}
+			}
+
+			let Description = Docs
+				.iter()
+				.map(|Each| Each.trim())
+				.filter(|Each| !Each.is_empty())
+				.collect::<Vec<_>>()
+				.join(" ");
+
+			Out.push((Ident, Name, Description));
+		}
+	}
+
+	Out
+}
+
+#[test]
+fn CodegenRegistryMatchesEnumOperationsAndHelp() {
+	let Variants = Verb_Source_Variants();
+
+	let Rows = GeneratorRegistry::Codegen_Verbs();
+
+	assert_eq!(
+		Variants.len(),
+		Rows.len(),
+		"Verb::Enum variants and Registry::Codegen_Verbs rows differ"
+	);
+
+	for (Index, ((Ident, Name, Description), Row)) in
+		Variants.iter().zip(Rows.iter()).enumerate()
+	{
+		assert_eq!(
+			Row.Enum_Order as usize,
+			Index + 1,
+			"{} enum order",
+			Row.Name
+		);
+
+		assert_eq!(Row.Name, Name.as_str(), "{} clap spelling", Ident);
+
+		assert_eq!(
+			Row.Description,
+			Description.as_str(),
+			"{} help description",
+			Ident
+		);
+	}
+
+	let Expected = GeneratorRegistry::Codegen_Operations();
+
+	let Recorded:Vec<(&str, CodegenVerb)> =
+		Operations::Const.iter().map(|(Name, Enum)| (*Name, *Enum)).collect();
+
+	assert_eq!(
+		Recorded.len(),
+		Expected.len(),
+		"Operations::Const and Registry::Codegen_Operations differ in length"
+	);
+
+	for (
+		Index,
+		((Recorded_Name, Recorded_Enum), (Expected_Name, Expected_Enum)),
+	) in Recorded.iter().zip(Expected.iter()).enumerate()
+	{
+		assert_eq!(Recorded_Name, Expected_Name, "operation order at {Index}");
+
+		assert_eq!(Recorded_Enum, Expected_Enum, "operation enum at {Index}");
+	}
+
+	let Findings = GeneratorRegistry::Validate();
+
+	assert!(Findings.is_empty(), "registry findings: {Findings:?}");
+}
+
+#[test]
+fn RegistryDrivesValidatorsGatesAndCliVerbs() {
+	let Validators:Vec<&str> =
+		GeneratorRegistry::Validators().iter().map(|Each| Each.Name).collect();
+
+	let Recorded:Vec<&str> =
+		Registry::All().into_iter().map(|Each| Each.Name).collect();
+
+	assert_eq!(
+		Validators, Recorded,
+		"Validate::Registry::All vs Registry::Validators"
+	);
+
+	let Gates = GeneratorRegistry::Derivation_Gates();
+
+	assert!(!Gates.is_empty(), "no derivation gates registered");
+
+	for Gate in Gates {
+		assert!(!Gate.Name.is_empty(), "derivation gate with empty name");
+
+		assert!(!Gate.Description.is_empty(), "{} gate description", Gate.Name);
+	}
+
+	let Command = CliRoot::command();
+
+	let Names:BTreeSet<String> = Command
+		.get_subcommands()
+		.map(|Each| Each.get_name().to_string())
+		.collect();
+
+	for Verb in GeneratorRegistry::Cli_Verbs() {
+		assert!(
+			Names.contains(Verb.Name),
+			"registry CLI verb `{}` is not a Maintain subcommand; registered: {Names:?}",
+			Verb.Name
+		);
+	}
+
+	let Findings = GeneratorRegistry::Validate();
+
+	assert!(Findings.is_empty(), "registry findings: {Findings:?}");
 }

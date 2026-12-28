@@ -1,25 +1,24 @@
-//! # KnowledgeDCE::Check: recompute in memory and compare against disk
+//! # KnowledgeDCE::Check: recompute in memory and compare against the store
 //!
 //! ## Contract
 //!
-//! - `Fn(Root, RunResult) -> Freshness`: compare `Plan.json`,
-//!   `Certificate.json`, `State.json` (plan/certificate digests and every stage
-//!   key) and the generated `RouteDispatch.ts` against the recomputed machine
-//!   result; report one problem string per stale or missing artifact.
+//! - `Fn(Root, RunResult) -> Freshness`: hand one
+//!   `Hosted::Derivation::Drift::Declaration` to the shared drift engine: the
+//!   `Certificate.json` and `RouteDispatch.ts` artifacts, their owned output
+//!   directory and the typed `DerivedKnowledgeDCEPlan` /
+//!   `DerivedKnowledgeDCEState` rows read from `Target/Knowledge.redb` are
+//!   compared against the recomputed machine result. The engine reports one
+//!   problem string per stale, missing or extra artifact or row.
 //! - `MUST NOT` write anything.
 //!
 //! ## Limits
 //!
-//! - Reads the artifacts from disk again rather than trusting the run's own
+//! - Reads the store and the files again rather than trusting the run's own
 //!   write flags, so `--Check` works without a prior write pass.
+//! - An unreadable store row set is reported as a problem instead of being
+//!   treated as an empty table.
 
 use std::path::Path;
-
-use super::{
-	Contract::{ArtifactDirectory, Join, RouteDispatchGenerated},
-	JSON::SHA256,
-	Run::{ReadState, RunOutcome},
-};
 
 /// The freshness verdict of one `--Check` run.
 #[derive(Clone, Debug)]
@@ -29,133 +28,102 @@ pub struct Freshness {
 	pub Problems:Vec<String>,
 }
 
-/// Compare the on-disk artifacts against the recomputed result.
+/// Canonical row map for one typed derived row set: row key -> encoded row
+/// bytes as lowercase hex (`Store::Derived::Codec::Encode`).
+fn Row_Map(
+	Rows:&[Store::Derived::Row::Type],
+) -> std::collections::BTreeMap<String, String> {
+	Rows.iter()
+		.map(|Row| {
+			let Text = match Store::Derived::Codec::Encode(Row) {
+				Ok(Bytes) => Hosted::Hex::Fn(&Bytes),
+
+				Err(Why) => format!("<invalid-row:{Why}>"),
+			};
+
+			(Row.Key.clone(), Text)
+		})
+		.collect()
+}
+
+/// Compare the on-disk artifacts and stored typed rows against the recomputed
+/// result through the shared drift engine.
 pub fn Fn(Root:&Path, RunResult:&RunOutcome) -> Freshness {
 	let mut Problems:Vec<String> = Vec::new();
 
-	let ArtifactRoot = Join(Root, ArtifactDirectory);
+	let Plan_Digest = super::JSON::SHA256(&RunResult.Texts.Plan);
 
-	let Plan_Path = ArtifactRoot.join("Plan.json");
+	let mut Row_Sets:Vec<Hosted::Derivation::Drift::RowSet> = Vec::new();
 
-	match std::fs::read_to_string(&Plan_Path) {
-		Err(_) => Problems.push("Plan.json is missing".to_string()),
+	match super::Rows::Read_Plan_Rows(Root) {
+		Err(Why) => {
+			Problems.push(format!(
+				"DerivedKnowledgeDCEPlan rows are unreadable: {Why}"
+			))
+		},
 
-		Ok(Text) => {
-			let Expected = RunResult
-				.State
-				.get("PlanDigest")
-				.and_then(serde_json::Value::as_str)
-				.unwrap_or("");
-
-			if SHA256(&Text) != Expected {
-				Problems.push(
-					"Plan.json is stale: its digest does not match the recomputed plan"
-						.to_string(),
-				);
-			}
+		Ok(Actual) => {
+			Row_Sets.push(
+				Hosted::Derivation::Drift::RowSet::New(
+					"DerivedKnowledgeDCEPlan",
+				)
+				.With_Expected(Row_Map(&super::Rows::Plan_Rows(
+					&RunResult.Plan,
+					&Plan_Digest,
+				)))
+				.With_Actual(Row_Map(Actual.as_deref().unwrap_or(&[]))),
+			)
 		},
 	}
 
-	let Certificate_Path = ArtifactRoot.join("Certificate.json");
+	match super::Rows::Read_State_Rows(Root) {
+		Err(Why) => {
+			Problems.push(format!(
+				"DerivedKnowledgeDCEState rows are unreadable: {Why}"
+			))
+		},
 
-	match std::fs::read_to_string(&Certificate_Path) {
-		Err(_) => Problems.push("Certificate.json is missing".to_string()),
-
-		Ok(Text) => {
-			let Expected = RunResult
-				.State
-				.get("CertificateDigest")
-				.and_then(serde_json::Value::as_str)
-				.unwrap_or("");
-
-			if SHA256(&Text) != Expected {
-				Problems.push(
-					"Certificate.json is stale: its digest does not match the recomputed certificate"
-						.to_string(),
-				);
-			}
+		Ok(Actual) => {
+			Row_Sets.push(
+				Hosted::Derivation::Drift::RowSet::New(
+					"DerivedKnowledgeDCEState",
+				)
+				.With_Expected(Row_Map(&super::Rows::State_Rows(
+					&RunResult.State,
+					&Plan_Digest,
+				)))
+				.With_Actual(Row_Map(Actual.as_deref().unwrap_or(&[]))),
+			)
 		},
 	}
 
-	match ReadState(Root) {
-		None => {
-			Problems.push("State.json is missing or unreadable".to_string())
-		},
+	let Generator = Hosted::Provenance::Emit::Generator::New(
+		super::Contract::Generator,
+		super::Contract::Domain_Version,
+		super::Contract::Domain_ID,
+		super::Contract::Regen,
+	);
 
-		Some(State) => {
-			let Expected_Plan = RunResult
-				.State
-				.get("PlanDigest")
-				.and_then(serde_json::Value::as_str)
-				.unwrap_or("");
+	let Report = Hosted::Derivation::Drift::Verify(
+		&Hosted::Derivation::Drift::Declaration::New(Root, &Generator)
+			.With_Label("knowledge-dce artifact")
+			.With_Outputs(vec![
+				Hosted::Derivation::Artifact::New(
+					RunResult.Paths.Certificate.clone(),
+					RunResult.Texts.Certificate.clone(),
+				),
+				Hosted::Derivation::Artifact::New(
+					RunResult.Paths.RouteDispatch.clone(),
+					RunResult.Texts.RouteDispatch.clone(),
+				),
+			])
+			.With_Scopes(&[super::Contract::ArtifactDirectory])
+			.With_Rows(Row_Sets),
+	);
 
-			if State.get("PlanDigest").and_then(serde_json::Value::as_str)
-				!= Some(Expected_Plan)
-			{
-				Problems.push(
-					"State.json PlanDigest does not match the recomputed plan"
-						.to_string(),
-				);
-			}
-
-			let Expected_Certificate = RunResult
-				.State
-				.get("CertificateDigest")
-				.and_then(serde_json::Value::as_str)
-				.unwrap_or("");
-
-			if State
-				.get("CertificateDigest")
-				.and_then(serde_json::Value::as_str)
-				!= Some(Expected_Certificate)
-			{
-				Problems.push(
-					"State.json CertificateDigest does not match the recomputed certificate"
-						.to_string(),
-				);
-			}
-
-			let Recorded_Stages = State
-				.get("Stages")
-				.and_then(serde_json::Value::as_array)
-				.cloned()
-				.unwrap_or_default();
-
-			for Stage in &RunResult.Stages {
-				let Recorded = Recorded_Stages.iter().find(|Each| {
-					Each.get("Name").and_then(serde_json::Value::as_str)
-						== Some(Stage.Name.as_str())
-				});
-
-				let Recorded_Key = Recorded
-					.and_then(|Each| Each.get("Key"))
-					.and_then(serde_json::Value::as_str);
-
-				if Recorded_Key != Some(Stage.Key.as_str()) {
-					Problems.push(format!(
-						"stage '{}' is stale: recorded key {} != recomputed {}",
-						Stage.Name,
-						Recorded_Key.unwrap_or("<none>"),
-						Stage.Key
-					));
-				}
-			}
-		},
-	}
-
-	let Route_Path = Join(Root, RouteDispatchGenerated);
-
-	match std::fs::read_to_string(&Route_Path) {
-		Err(_) => Problems.push(format!("{RouteDispatchGenerated} is missing")),
-
-		Ok(Text) => {
-			if Text != RunResult.Texts.RouteDispatch {
-				Problems.push(format!(
-					"{RouteDispatchGenerated} is stale: it does not match the generated helper"
-				));
-			}
-		},
-	}
+	Problems.extend(Report.Messages());
 
 	Freshness { Fresh:Problems.is_empty(), Problems }
 }
+
+use super::Run::RunOutcome;

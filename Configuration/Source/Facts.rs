@@ -2,10 +2,11 @@
 //!
 //! ## Contract
 //!
-//! - `Check`: read-only freshness report over
-//!   `Element/Rest/Generated/Fact/manifest.json` (table SHA-256, upstream
-//!   commit, side-pass input digests, per-row `SourceSHA256` against the
-//!   current upstream source).
+//! - `Check`: read-only freshness report over the remaining generated fact tree
+//!   (`Element/Rest/Generated/Fact/manifest.json`: side-pass table SHA-256,
+//!   upstream commit, side-pass input digests) and over the scanned rows
+//!   published as typed tables in `Target/Knowledge.redb` (per-row
+//!   `SourceSHA256` against the current upstream source).
 //! - `Ensure`: `Auto` verifies and, when stale, runs the existing Rest
 //!   generator (`Rest.exe Fact`, cwd `Element/Rest`) under a lock and
 //!   re-verifies; `Check` never writes and fails with the exact regeneration
@@ -28,9 +29,9 @@
 //! - Auto-regeneration needs a built Rest binary; when it is absent the call
 //!   fails with the exact build and regeneration instructions instead of
 //!   building anything itself.
-//! - The shallow check covers `services`, `commands`, `channels`, `conditions`
-//!   and `proxies` row digests; `schemas` (the large table) is only row-checked
-//!   by the deep check used by the `facts` validator.
+//! - The shallow check covers the `services`, `commands`, `channels`,
+//!   `conditions` and `proxies` store rows; `schemas` (the large table) is only
+//!   row-checked by the deep check used by the `facts` validator.
 
 pub mod Check;
 
@@ -54,11 +55,12 @@ pub const Upstream_Root:&str = "Dependency/Microsoft/Dependency/Editor";
 /// Upstream TypeScript source root relative to the Land root.
 pub const Source_Root:&str = "Dependency/Microsoft/Dependency/Editor/src";
 
-/// Fact tables whose rows carry `Module` + `SourceSHA256`, shallow check.
+/// Store-backed fact tables whose rows carry `Module` + `SourceSHA256`,
+/// shallow check.
 pub const Source_Tables:&[&str] =
 	&["services", "commands", "channels", "conditions", "proxies"];
 
-/// Fact tables checked only by the deep check (large table).
+/// Store-backed fact table checked only by the deep check (large table).
 pub const Deep_Tables:&[&str] = &["schemas"];
 
 /// The exact command to regenerate facts with the existing Rest generator.

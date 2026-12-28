@@ -121,7 +121,7 @@ pub fn Fn(Catalog:&Catalog) -> Result<String, String> {
 		"schema": "land.build-manual/v1",
 		"shells": Shells,
 		"sources": [
-			"Element/Mountain/Configuration/Source/Route/Table",
+			"Element/Common/Configuration/Source/Domain/Route",
 			".vscode/land-config.json",
 			".config/land/profiles.toml",
 			".env.Land*",

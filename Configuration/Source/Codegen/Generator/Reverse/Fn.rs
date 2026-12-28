@@ -58,6 +58,10 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> Type<bool> {
 		&PolicyText,
 	)?;
 
+	let AdaptersText = super::RenderAdapters::Fn(&Rows)?;
+
+	let AdaptersPath = LandRoot.join(super::Constants::AdaptersTarget::Const);
+
 	let PolicyChanged = PolicyText != Current;
 
 	let RouteEmit = crate::Codegen::Engine::Emit::Write::Fn(
@@ -70,15 +74,25 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> Type<bool> {
 
 	let RouteChanged = RouteEmit.Changed;
 
+	let AdaptersEmit = crate::Codegen::Engine::Emit::Write::Fn(
+		&AdaptersPath,
+		&AdaptersText,
+		super::Constants::Producer::Const,
+		DryRun,
+		None,
+	)?;
+
+	let AdaptersChanged = AdaptersEmit.Changed;
+
 	if DryRun {
-		return Ok(RouteChanged || PolicyChanged);
+		return Ok(RouteChanged || PolicyChanged || AdaptersChanged);
 	}
 
 	if PolicyChanged {
 		std::fs::write(&PolicyPath, &PolicyText).map_err(Enum::IO)?;
 	}
 
-	Ok(RouteChanged || PolicyChanged)
+	Ok(RouteChanged || PolicyChanged || AdaptersChanged)
 }
 
 use std::path::Path;

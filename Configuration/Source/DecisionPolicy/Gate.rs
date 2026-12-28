@@ -1,12 +1,14 @@
-//! # DecisionPolicy::Gate: classification and freshness gate
+//! # DecisionPolicy::Gate: validation and freshness gate
 //!
 //! ## Contract
 //!
-//! - `Check(Root)`: derives the decision policy through `Derive::Fn`, runs
-//!   `Validate_Fn(&Output)` and rejects any `Error` finding (empty reason or
-//!   provenance, map-key drift, summary drift). Then compares both rendered
-//!   typed projections with the bytes on disk and refuses missing or stale
-//!   files with the exact regeneration command.
+//! - `Check(Root)`: derives the decision policy through the shared machine
+//!   (`Derive::Domain`), which runs `Validate_Fn` and records every `Error`
+//!   finding (empty reason or provenance, map-key drift, summary drift), then
+//!   hands one `Hosted::Derivation::Drift::Declaration` to the shared drift
+//!   engine: the two rendered typed operation-class projections, their owned
+//!   output scopes and the derivation error findings are verified in one place
+//!   with the exact regeneration command.
 //! - Read-only: never writes an artifact or a fact.
 //!
 //! ## Limits
@@ -21,48 +23,34 @@ use std::path::Path;
 /// Regeneration command named by every stale or missing artifact refusal.
 pub const Regen:&str = "cargo run -q -p Maintain -- DecisionPolicy";
 
-/// Run the classification gate and artifact freshness check.
+/// Run the validation gate and artifact freshness check.
 ///
 /// # Errors
 ///
 /// Returns the joined error findings and stale/missing artifact paths.
 pub fn Check(Root:&Path) -> Result<(), String> {
-	let Output = super::Derive::Fn(Root)?;
+	let Outcome = Hosted::Derivation::Machine::New()
+		.Derive::<super::Derive::Domain>(&super::Derive::Input::New(Root))
+		.map_err(|Why| Why.to_string())?;
 
-	let Findings:Vec<super::Model::Finding> =
-		super::Derive::Validate_Fn(&Output)
-			.into_iter()
-			.filter(|Each| Each.Severity == "Error")
-			.collect();
+	let Generator = Hosted::Provenance::Emit::Generator::New(
+		"Maintain DecisionPolicy",
+		super::Model::Version,
+		super::Model::Domain,
+		Regen,
+	);
 
-	if !Findings.is_empty() {
-		let Joined = Findings
-			.iter()
-			.map(|Each| format!("{}: {}", Each.Code, Each.Message))
-			.collect::<Vec<String>>()
-			.join("; ");
+	let Input = super::Derive::Input::New(Root);
 
-		return Err(format!("decision policy rejected: {Joined}"));
-	}
-
-	let mut Stale:Vec<String> = Vec::new();
-
-	for Each in
-		super::Render::Artifacts(&super::Derive::Input::New(Root), &Output)
-	{
-		let OnDisk = std::fs::read_to_string(&Each.Path).ok();
-
-		if OnDisk.as_deref() != Some(Each.Text.as_str()) {
-			Stale.push(Each.Path.display().to_string());
-		}
-	}
-
-	if !Stale.is_empty() {
-		return Err(format!(
-			"decision policy artifacts stale or missing ({}); regenerate with: {Regen}",
-			Stale.join(", ")
-		));
-	}
-
-	Ok(())
+	Hosted::Derivation::Drift::Verify(
+		&Hosted::Derivation::Drift::Declaration::New(Root, &Generator)
+			.With_Label("decision policy artifact")
+			.With_Outputs(super::Render::Artifacts(&Input, &Outcome.Value))
+			.With_Scopes(&[
+				"Element/Mountain/Configuration/Generated/DecisionPolicy",
+				"Element/Common/TypeScript/Generated/DecisionPolicy",
+			])
+			.With_Findings(&Outcome.Findings),
+	)
+	.Into_Result()
 }

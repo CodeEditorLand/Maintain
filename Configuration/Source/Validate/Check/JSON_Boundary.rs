@@ -94,46 +94,34 @@ pub const Rules:&[Rule] = &[
 		Justification:"Upstream/package manifest input: an external wire boundary.",
 	},
 	Rule {
-		Pattern:".config/land/generated/feature-core/profiles/*.json",
-		Class:Class::Legacy,
-		Owner:"Maintain.FeatureCore",
-		Justification:"96 per-profile feature projections; emit typed Rust/TS projections or LibraryStore::Derived rows instead of JSON.",
-	},
-	Rule {
-		Pattern:".config/land/generated/feature-core/FeatureCore.json",
-		Class:Class::Legacy,
-		Owner:"Maintain.FeatureCore",
-		Justification:"4 MB feature-core matrix; publish rows to the redb store or emit a typed projection, then delete the JSON writer, reader and file.",
-	},
-	Rule {
 		Pattern:".config/land/generated/feature-core/Certificate.json",
 		Class:Class::Legacy,
 		Owner:"Maintain.FeatureCore",
-		Justification:"Derivation certificate for a JSON artifact that is itself being migrated; keep provenance with the typed output.",
+		Justification:"Canonical Land.Certificate/1 provenance document only; the feature/capability/profile rows are typed Rust/TS projections (Mountain Manifest.rs, Sky Defines.ts, Maintain Profile_Descriptors.rs) and LibraryStore::Derived::FeatureGraph rows, no JSON matrix or per-profile snapshots are emitted.",
 	},
 	Rule {
-		Pattern:".config/land/generated/feature-matrix/*.json",
+		Pattern:".config/land/generated/feature-matrix/Certificate.json",
 		Class:Class::Legacy,
 		Owner:"Maintain.FeatureMatrix",
-		Justification:"Feature matrix and certificate; emit a typed projection or redb rows.",
+		Justification:"Canonical Land.Certificate/1 provenance document only; the feature-gate/knowledge view is a typed in-memory view over the FeatureCore graph, no JSON matrix is emitted.",
 	},
 	Rule {
-		Pattern:".config/land/generated/feature-conformance/*.json",
+		Pattern:".config/land/generated/feature-conformance/Certificate.json",
 		Class:Class::Legacy,
 		Owner:"Maintain.FeatureConformance",
-		Justification:"Conformance matrix and certificate; emit a typed projection or redb rows.",
+		Justification:"Canonical Land.Certificate/1 provenance document only; the conformance matrix is a typed view over the FeatureCore graph with a human-readable Report.md, no JSON matrix is emitted.",
 	},
 	Rule {
-		Pattern:".config/land/generated/knowledge-dce/*.json",
+		Pattern:".config/land/generated/knowledge-dce/Certificate.json",
 		Class:Class::Legacy,
 		Owner:"Maintain.KnowledgeDCE",
-		Justification:"Knowledge-DCE plan, state and certificate; store derived rows in redb and emit typed projections.",
+		Justification:"Canonical Land.Certificate/1 provenance document only; the plan and state are typed Derived::KnowledgeDCEPlan and Derived::KnowledgeDCEState rows in Target/Knowledge.redb (KnowledgeDCE::Rows), no JSON plan/state artifact is emitted.",
 	},
 	Rule {
-		Pattern:".config/land/generated/contribution-graph/*.json",
+		Pattern:".config/land/generated/contribution-graph/Certificate.json",
 		Class:Class::Legacy,
 		Owner:"Maintain.ContributionGraph",
-		Justification:"Contribution graph report and certificate; migrate to redb rows or a typed projection.",
+		Justification:"Canonical Land.Certificate/1 provenance document only; the contribution graph report is typed Derived::ContributionGraphReport rows in Target/Knowledge.redb (Render::Rows/Publish), no JSON report is emitted.",
 	},
 	Rule {
 		Pattern:".config/land/generated/platform-freeze/*.json",
@@ -142,10 +130,22 @@ pub const Rules:&[Rule] = &[
 		Justification:"Platform-freeze certificate; keep provenance with the typed output.",
 	},
 	Rule {
-		Pattern:"Element/Rest/Generated/Fact/*.json",
+		Pattern:"Element/Rest/Generated/Fact/vscode-*.json",
+		Class:Class::Legacy,
+		Owner:"Rest.Fact.Upstream.VSCodeSchema",
+		Justification:"Upstream VS Code schema/API/protocol/types/dts side-pass facts (about 2.8 MB, mostly vscode-protocol.json); MainThreadProtocol, Derive FactKeys, Inventory_Drift and ReactorSchema read them. Publish typed redb rows and delete the JSON writers and readers.",
+	},
+	Rule {
+		Pattern:"Element/Rest/Generated/Fact/meta.json",
 		Class:Class::Legacy,
 		Owner:"Rest.Fact",
-		Justification:"29 upstream-derived fact tables (about 127 MB, including schemas.json); move rows into Target/Knowledge.redb / LibraryStore tables and emit typed projections for consumers.",
+		Justification:"Scan coverage metadata of the staged fact generation (matched/scanned/skipped); keep it with the commit manifest in redb metadata when the manifest moves.",
+	},
+	Rule {
+		Pattern:"Element/Rest/Generated/Fact/manifest.json",
+		Class:Class::Legacy,
+		Owner:"Rest.Fact",
+		Justification:"Commit marker of the remaining side-pass fact tree read by Hosted::FactSnapshot, Facts::Check and RestFacts; move the snapshot into redb metadata and delete the JSON manifest.",
 	},
 	Rule {
 		Pattern:"Element/Cocoon/Configuration/Generated/*.json",
@@ -170,18 +170,6 @@ pub const Rules:&[Rule] = &[
 		Class:Class::Legacy,
 		Owner:"Water.Emit",
 		Justification:"Generated language-feature surface lookup; emit a typed Rust/TS table instead of JSON.",
-	},
-	Rule {
-		Pattern:"Element/Mountain/Configuration/Generated/Tauri/Profiles/*.json",
-		Class:Class::Legacy,
-		Owner:"Maintain.Tools.TauriSurface",
-		Justification:"Per-profile Tauri capability projections (96 files) duplicated from the generated typed Rust tables.",
-	},
-	Rule {
-		Pattern:"Element/Mountain/Configuration/Generated/Tauri/Manifest.json",
-		Class:Class::Legacy,
-		Owner:"Maintain.Tools.TauriSurface",
-		Justification:"Generated Tauri surface manifest; emit a typed projection or store rows for the build consumer.",
 	},
 	Rule {
 		Pattern:"Element/Mountain/Configuration/Generated/Tauri/Certificate.json",
@@ -230,12 +218,6 @@ pub const Rules:&[Rule] = &[
 		Class:Class::Legacy,
 		Owner:"Maintain.Implementation",
 		Justification:"1.7 MB generated implementation ledger compared by Implementation_State_Check; publish rows to the redb store or emit a typed projection.",
-	},
-	Rule {
-		Pattern:"Element/Maintain/Model/Provenance.json",
-		Class:Class::Legacy,
-		Owner:"Maintain.Provenance",
-		Justification:"Generated provenance manifest; keep provenance with typed outputs or in redb metadata.",
 	},
 ];
 

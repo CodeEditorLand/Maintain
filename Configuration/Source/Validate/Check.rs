@@ -39,6 +39,8 @@ pub mod JSON_Boundary;
 
 pub mod Knowledge_DCE_Parity;
 
+pub mod MainThreadPolicy;
+
 pub mod Oxc_Facade;
 
 pub mod Profiles;
@@ -48,6 +50,8 @@ pub mod Provenance;
 pub mod Runtime_Ts;
 
 pub mod Shared_Framework;
+
+pub mod Silent_Failure;
 
 pub mod Tauri_Config;
 

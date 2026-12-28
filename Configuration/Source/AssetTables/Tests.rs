@@ -104,6 +104,62 @@ fn Fixture() -> InputFacts {
 
 	NLS.insert(String::from("theme-none"), None);
 
+	let mut Assets = vec![
+		Asset(
+			"Element/Mountain/app-icon.svg",
+			"icon-source",
+			&["Icon::Variant::Source_File", "Icon::Workbench::Render"],
+		),
+		Asset(
+			"Element/Mountain/app-icon-reactor.svg",
+			"icon-source",
+			&["Icon::Variant::Source_File", "Icon::Workbench::Render"],
+		),
+		Asset(
+			Facts::Codicon_Library_Path,
+			"codicon-definition",
+			&["Sky::Bridge::InstallUIRequests"],
+		),
+		Asset(
+			Facts::Codicon_Metadata_Path,
+			"codicon-definition",
+			&["Mountain::DebugREPL::Snapshot::Icons"],
+		),
+		Asset(
+			Facts::Gallery_Product_Path,
+			"gallery-product",
+			&["Rest::Extension::Builtin::Gallery::Configured"],
+		),
+	];
+
+	for Relative in [
+		"theme-acme/themes/dark.json",
+		"theme-acme/icons/acme.json",
+		"theme-acme/producticons/acme.json",
+		"theme-none/icons/plain.json",
+	] {
+		Assets.push(Asset(
+			&format!("{}/{Relative}", Facts::Editor_Extensions_Path),
+			"theme-file",
+			&["Sky::Bridge::InstallIconThemes"],
+		));
+	}
+
+	Assets.sort_by(|Left, Right| Left.Path.cmp(&Right.Path));
+
+	let Gallery = Facts::Gallery_Keys
+		.iter()
+		.map(|Key| {
+			super::Model::GalleryRow {
+				Key:(*Key).to_string(),
+				Value:String::from("https://example.invalid/gallery"),
+				Consumer:String::from(
+					"Rest::Extension::Builtin::Gallery::Configured",
+				),
+			}
+		})
+		.collect();
+
 	InputFacts {
 		Contributions,
 
@@ -111,7 +167,27 @@ fn Fixture() -> InputFacts {
 
 		Absent_Optional_Inputs:Vec::new(),
 
+		Assets,
+
+		Gallery,
+
 		Inputs:Vec::new(),
+	}
+}
+
+fn Asset(Path:&str, Kind:&str, Consumers:&[&str]) -> super::Model::AssetRow {
+	super::Model::AssetRow {
+		Path:Path.to_string(),
+
+		Kind:Kind.to_string(),
+
+		Bytes:1,
+
+		SHA256:"0".repeat(64),
+
+		Present:true,
+
+		Consumers:Consumers.iter().map(|Each| (*Each).to_string()).collect(),
 	}
 }
 
@@ -272,6 +348,109 @@ fn Renders_Deterministic_Rust_And_TypeScript_Tables() {
 }
 
 #[test]
+fn Projects_Icon_Variants_And_Asset_Graph() {
+	let Computed = Output();
+
+	assert_eq!(Computed.Icons.len(), crate::Icon::Variant::Enum::All.len());
+
+	assert_eq!(Computed.Counts.Icons, Computed.Icons.len());
+
+	assert_eq!(Computed.Counts.Assets, Computed.Assets.len());
+
+	assert_eq!(Computed.Counts.Gallery, Computed.Gallery.len());
+
+	for Variant in crate::Icon::Variant::Enum::All {
+		let Row = Computed
+			.Icons
+			.iter()
+			.find(|Each| Each.Key == Variant.Key())
+			.expect("icon row");
+
+		assert_eq!(Row.Label, Variant.Label());
+
+		assert_eq!(Row.Accent, Variant.Accent());
+
+		assert_eq!(
+			Row.Source,
+			format!("Element/Mountain/{}", Variant.Source_File())
+		);
+
+		assert_eq!(Row.CodeIcon, crate::Icon::Workbench::Code_Icon_File);
+	}
+
+	assert!(Computed.Findings.is_empty(), "{:?}", Computed.Findings);
+
+	assert!(
+		Computed
+			.Assets
+			.iter()
+			.all(|Row| Row.Present && !Row.Consumers.is_empty())
+	);
+
+	let Rust_Text = Render::Rust(&Computed);
+
+	assert!(Rust_Text.contains("pub const ICON_ROWS:&[IconRow] = &["));
+
+	assert!(Rust_Text.contains(
+		"IconRow { Key:\"reactor\", Label:\"Reactor\", Source:\"Element/Mountain/app-icon-reactor.svg\", Accent:\"#06B6D4\""
+	));
+
+	assert!(Rust_Text.contains("pub const ASSET_ROWS:&[AssetRow] = &["));
+
+	assert!(Rust_Text.contains(
+		"AssetRow { Path:\"Element/Mountain/app-icon.svg\", Kind:\"icon-source\""
+	));
+
+	assert!(Rust_Text.contains("pub const GALLERY_ROWS:&[GalleryRow] = &["));
+
+	assert!(Rust_Text.contains("GalleryRow { Key:\"serviceUrl\""));
+}
+
+#[test]
+fn Detects_Missing_And_Unconsumed_Assets() {
+	let Mutated = Fixture();
+
+	let mut Changed = InputFacts {
+		Contributions:Mutated.Contributions,
+		NLS:Mutated.NLS,
+		Absent_Optional_Inputs:Mutated.Absent_Optional_Inputs,
+		Assets:Mutated.Assets,
+		Gallery:Mutated.Gallery,
+		Inputs:Vec::new(),
+	};
+
+	for Asset in &mut Changed.Assets {
+		if Asset.Path == "Element/Mountain/app-icon.svg" {
+			Asset.Present = false;
+
+			Asset.SHA256 = String::new();
+		}
+
+		if Asset.Path == Facts::Codicon_Metadata_Path {
+			Asset.Consumers.clear();
+		}
+	}
+
+	let Computed = Compute::Fn(&Changed).expect("mutated compute");
+
+	assert!(Computed.Findings.iter().any(|Each| {
+		Each.Severity == "Error" && Each.Code == "MissingAsset"
+	}));
+
+	assert!(Computed.Findings.iter().any(|Each| {
+		Each.Severity == "Error" && Each.Code == "UnconsumedAsset"
+	}));
+
+	assert!(Computed.Findings.iter().any(|Each| {
+		Each.Severity == "Error" && Each.Code == "MissingVariantSource"
+	}));
+
+	let Invariants = Render::Invariants(&Computed);
+
+	assert!(Invariants.iter().any(|Each| Each.ID == "Graph" && !Each.Ok));
+}
+
+#[test]
 fn Domain_Derives_From_Fixture_Caches_And_Verifies_Certificate() {
 	let Root = std::env::temp_dir()
 		.join(format!("land-asset-tables-test-{}", std::process::id()));
@@ -294,11 +473,56 @@ fn Domain_Derives_From_Fixture_Caches_And_Verifies_Certificate() {
 	)
 	.expect("empty nls dir");
 
+	for Relative in [
+		"Element/Mountain/app-icon.svg",
+		"Element/Mountain/app-icon-reactor.svg",
+		"Element/Sky/Public/product.json",
+		Facts::Codicon_Library_Path,
+		Facts::Codicon_Metadata_Path,
+		"theme-acme/themes/dark.json",
+		"theme-acme/icons/acme.json",
+		"theme-acme/producticons/acme.json",
+		"theme-none/icons/plain.json",
+	] {
+		let Target = if Relative.starts_with("theme-") {
+			Root.join(Facts::Editor_Extensions_Path).join(Relative)
+		} else {
+			Root.join(Relative)
+		};
+
+		if let Some(Parent) = Target.parent() {
+			std::fs::create_dir_all(Parent).expect("asset dir");
+		}
+
+		let Text = if Relative == Facts::Gallery_Product_Path {
+			serde_json::json!({
+				"extensionsGallery": {
+					"serviceUrl":"https://example.invalid/gallery",
+					"itemUrl":"https://example.invalid/item",
+					"resourceUrlTemplate":"https://example.invalid/file",
+				}
+			})
+			.to_string()
+		} else {
+			String::from("// fixture asset\n")
+		};
+
+		std::fs::write(Target, Text).expect("write fixture asset");
+	}
+
 	std::fs::write(Root.join(Facts::MIME_Path), "// fixture MIME table\n")
 		.expect("write mime source");
 
-	std::fs::write(Root.join(Facts::Contribution_Path), Fact_Text())
-		.expect("write fact");
+	std::fs::create_dir_all(Root.join("Target")).expect("store dir");
+
+	let Contribution_Value:serde_json::Value =
+		serde_json::from_str(&Fact_Text()).expect("fixture fact value");
+
+	Rest::Fact::Upstream::Contribution::Write::Fn(
+		&Root.join(Facts::Contribution_Path),
+		&Contribution_Value,
+	)
+	.expect("publish fact");
 
 	std::fs::write(
 		Root.join(Facts::Editor_Extensions_Path)

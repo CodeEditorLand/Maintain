@@ -2,104 +2,54 @@
 //!
 //! ## Contract
 //!
-//! - `Fixture()` writes the FeatureCore projection into an OS temp directory
-//!   only; no test writes under the repository root or invokes an external
-//!   tool.
-//! - Tests cover the non-duplicated families (operation classes, features,
-//!   capabilities, profile capabilities), absence of RPC ownership rows,
-//!   summary counts, provenance/reason presence, validation rejection of empty
-//!   provenance/key drift/summary drift, deterministic digest and the generated
-//!   TypeScript/Rust projections with no JSON artifact.
+//! - No fixture files: the derivation has no upstream fact input; the single
+//!   authored table is compiled into `Hosted::Backoff::Policy`.
+//! - Tests cover the only decision family (`OperationClass`), the exact 17
+//!   timeout/retry rows, absence of Feature/Capability/ProfileCapability/RPC
+//!   ownership rows, summary counts, provenance/reason presence, validation
+//!   rejection of empty provenance/key drift/summary drift, deterministic
+//!   digest and the generated TypeScript/Rust projections with no JSON
+//!   artifact.
 //!
 //! ## Limits
 //!
-//! - The real FeatureCore derivation (96 profiles / 83 features / 33
-//!   capabilities) is exercised by the catalog gate after rebuild (`Maintain
-//!   DecisionPolicy --Check`), not here.
+//! - The catalog gate (`Maintain DecisionPolicy --Check`) checks artifact
+//!   freshness against the generated files; these tests exercise the pure
+//!   functions only.
 
-use super::{
-	Derive::{Digest_Of, Fn, Validate_Fn},
-	Model::Output,
-	Policy,
-	Render,
-};
+fn Derive() -> Output { Fn(std::path::Path::new(".")).expect("derive policy") }
 
-fn Fixture() -> std::path::PathBuf {
-	let Dir = std::env::temp_dir()
-		.join(format!("land-decision-policy-test-{}", std::process::id()));
-
-	std::fs::create_dir_all(Dir.join(".config/land/generated/feature-core"))
-		.expect("create feature-core directory");
-
-	let FeatureCore = serde_json::json!({
-		"Features":[
-			{
-				"ID":"FeatureCore",
-				"Strategy":"UpstreamTypeScriptShim",
-				"Summary":"Unified feature-core umbrella"
-			}
-		],
-		"Capabilities":[
-			{
-				"ID":"Tier.IPC",
-				"Default":"Mountain",
-				"Summary":"IPC transport tier"
-			}
-		],
-		"Profiles":[
-			{
-				"Profile":"debug-bundled",
-				"Capabilities":{
-					"Tier.IPC":"Mountain",
-					"Auth":"Node"
-				}
-			}
-		]
-	});
-
-	std::fs::write(
-		Dir.join(".config/land/generated/feature-core/FeatureCore.json"),
-		serde_json::to_string(&FeatureCore).expect("serialize feature core"),
-	)
-	.expect("write feature core");
-
-	Dir
-}
-
-fn Cleanup(Dir:&std::path::Path) { let _ = std::fs::remove_dir_all(Dir); }
+const Expected:&[(&str, u64, u64)] = &[
+	("Rpc.Request", 15_000, 0),
+	("Rpc.Notification", 5_000, 0),
+	("Rpc.EditorFlow.ResolveEditorIDForURI", 4_000, 0),
+	("Rpc.ReactorBestEffort.Backoff", 0, 25),
+	("Boot.ServiceReadiness", 5_000, 0),
+	("Bridge.ServiceReadiness.Retry", 0, 500),
+	("Bridge.WiringRetry", 0, 250),
+	("ProblemMatcher.Ready", 1_500, 0),
+	("Storage.Flush", 1_500, 0),
+	("Search.CancelPoll", 25, 0),
+	("Telemetry.RetryBase", 0, 100),
+	("Telemetry.RetryCap", 0, 2_000),
+	("DebugREPL.Eval", 5_000, 0),
+	("DebugREPL.Call", 30_000, 0),
+	("DebugREPL.UI", 15_000, 0),
+	("DebugREPL.Snapshot", 5_000, 0),
+	("DebugREPL.Snapshot.Documents", 2_000, 0),
+];
 
 #[test]
-fn Fn_Derives_Only_Non_Duplicated_Families() {
-	let Dir = Fixture();
-
-	let Output = Fn(&Dir).expect("derive fixture");
+fn Fn_Derives_Only_Operation_Class_Decisions() {
+	let Output = Derive();
 
 	assert_eq!(Output.Schema, super::Model::Schema);
 
 	assert_eq!(Output.Domain, super::Model::Domain);
 
-	assert_eq!(
-		Output.Decisions.get("Feature/FeatureCore").expect("feature row").Value,
-		"UpstreamTypeScriptShim"
-	);
+	assert_eq!(Output.Version, super::Model::Version);
 
-	assert_eq!(
-		Output
-			.Decisions
-			.get("Capability/Tier.IPC")
-			.expect("capability row")
-			.Value,
-		"Mountain"
-	);
-
-	assert_eq!(
-		Output
-			.Decisions
-			.get("ProfileCapability/debug-bundled.Auth")
-			.expect("profile capability row")
-			.Value,
-		"Node"
-	);
+	assert_eq!(Output.Version, "decision-policy/3");
 
 	assert_eq!(
 		Output
@@ -110,17 +60,13 @@ fn Fn_Derives_Only_Non_Duplicated_Families() {
 		"TimeoutMs=15000;RetryMs=0"
 	);
 
-	assert!(
-		!Output.Decisions.keys().any(|Each| Each.contains("RpcOwner")),
-		"RPC ownership must not be duplicated here; MainThreadProtocol.ts owns it"
-	);
-
-	assert!(
-		!Output.Decisions.values().any(|Each| Each.Kind == "RpcOwner"),
-		"no RpcOwner decision rows"
-	);
-
 	for Row in Output.Decisions.values() {
+		assert_eq!(
+			Row.Kind, "OperationClass",
+			"unexpected decision family {}",
+			Row.Key
+		);
+
 		assert!(!Row.Reason.trim().is_empty(), "empty reason {}", Row.Key);
 
 		assert!(
@@ -130,34 +76,42 @@ fn Fn_Derives_Only_Non_Duplicated_Families() {
 		);
 	}
 
+	assert!(
+		!Output.Decisions.keys().any(|Each| {
+			Each.starts_with("Feature/")
+				|| Each.starts_with("Capability/")
+				|| Each.starts_with("ProfileCapability/")
+		}),
+		"FeatureCore owns feature, capability and profile-capability defaults"
+	);
+
+	assert!(
+		!Output.Decisions.values().any(|Each| Each.Kind == "RpcOwner"),
+		"no RpcOwner decision rows"
+	);
+
 	assert_eq!(
 		Output.Summary.OperationClasses,
 		Policy::Operation_Classes.len()
 	);
 
-	assert_eq!(Output.Summary.Features, 1);
-
-	assert_eq!(Output.Summary.Capabilities, 1);
-
-	assert_eq!(Output.Summary.ProfileCapabilities, 2);
+	assert_eq!(Output.Summary.OperationClasses, 17);
 
 	assert_eq!(Output.Summary.Total, Output.Decisions.len());
 
-	assert_eq!(Output.Findings, Vec::new());
+	assert_eq!(Output.Summary.Total, 17);
 
-	Cleanup(&Dir);
+	assert_eq!(Output.Findings, Vec::new());
 }
 
 #[test]
 fn Validate_Rejects_Empty_Provenance_Key_Drift_And_Summary_Drift() {
-	let Dir = Fixture();
-
-	let mut Output = Fn(&Dir).expect("derive fixture");
+	let mut Output = Derive();
 
 	Output
 		.Decisions
-		.get_mut("Feature/FeatureCore")
-		.expect("feature row")
+		.get_mut("OperationClass/Rpc.Request")
+		.expect("operation class row")
 		.Provenance
 		.clear();
 
@@ -167,7 +121,7 @@ fn Validate_Rejects_Empty_Provenance_Key_Drift_And_Summary_Drift() {
 		Each.Code == "decision-empty-provenance" && Each.Severity == "Error"
 	}));
 
-	let mut Output = Fn(&Dir).expect("derive fixture");
+	let mut Output = Derive();
 
 	Output.Summary.Total += 1;
 
@@ -177,29 +131,37 @@ fn Validate_Rejects_Empty_Provenance_Key_Drift_And_Summary_Drift() {
 		Each.Code == "decision-summary-drift" && Each.Severity == "Error"
 	}));
 
-	let mut Output = Fn(&Dir).expect("derive fixture");
+	let mut Output = Derive();
 
-	let Row =
-		Output.Decisions.remove("Feature/FeatureCore").expect("feature row");
+	Output.Summary.OperationClasses += 1;
 
-	Output.Decisions.insert(String::from("Feature/WrongKey"), Row);
+	let Findings = Validate_Fn(&Output);
+
+	assert!(Findings.iter().any(|Each| {
+		Each.Code == "decision-summary-drift" && Each.Severity == "Error"
+	}));
+
+	let mut Output = Derive();
+
+	let Row = Output
+		.Decisions
+		.remove("OperationClass/Rpc.Request")
+		.expect("operation class row");
+
+	Output.Decisions.insert(String::from("OperationClass/WrongKey"), Row);
 
 	let Findings = Validate_Fn(&Output);
 
 	assert!(Findings.iter().any(|Each| {
 		Each.Code == "decision-key-drift" && Each.Severity == "Error"
 	}));
-
-	Cleanup(&Dir);
 }
 
 #[test]
 fn Digest_And_Render_Are_Deterministic_With_Typed_Projections_Only() {
-	let Dir = Fixture();
+	let First = Derive();
 
-	let First = Fn(&Dir).expect("derive fixture");
-
-	let Second = Fn(&Dir).expect("derive fixture");
+	let Second = Derive();
 
 	assert_eq!(First.Digest, Second.Digest);
 
@@ -220,7 +182,7 @@ fn Digest_And_Render_Are_Deterministic_With_Typed_Projections_Only() {
 
 	assert!(TS.contains("Generated by Maintain DecisionPolicy"));
 
-	assert!(TS.contains("decision-policy/2"));
+	assert!(TS.contains("decision-policy/3"));
 
 	assert!(TS.contains("LookupOperationClass"));
 
@@ -228,15 +190,16 @@ fn Digest_And_Render_Are_Deterministic_With_Typed_Projections_Only() {
 		"\"Rpc.Request\": { TimeoutMilliseconds: 15000, RetryMilliseconds: 0"
 	));
 
-	assert!(TS.contains("FeatureDefaults"));
-
-	assert!(TS.contains("CapabilityDefaults"));
-
-	assert!(TS.contains("ProfileCapabilities"));
-
-	assert!(!TS.contains("RpcOwnership"));
-
-	assert!(!TS.contains("RpcOwner"));
+	for Forbidden in [
+		"FeatureDefaults",
+		"CapabilityDefaults",
+		"ProfileCapabilities",
+		"FeatureCore",
+		"RpcOwnership",
+		"RpcOwner",
+	] {
+		assert!(!TS.contains(Forbidden), "TS must not contain {Forbidden}");
+	}
 
 	let Rust = Render::Rust(&First);
 
@@ -248,18 +211,18 @@ fn Digest_And_Render_Are_Deterministic_With_Typed_Projections_Only() {
 
 	assert!(Rust.contains("(\"Rpc.Request\", 15000, 0,"));
 
-	assert!(Rust.contains("FEATURE_STRATEGIES"));
+	for Forbidden in [
+		"FEATURE_STRATEGIES",
+		"CAPABILITY_DEFAULTS",
+		"PROFILE_CAPABILITIES",
+		"FeatureCore",
+		"RPC_OWNERS",
+		"Rpc_Owner",
+	] {
+		assert!(!Rust.contains(Forbidden), "Rust must not contain {Forbidden}");
+	}
 
-	assert!(Rust.contains("CAPABILITY_DEFAULTS"));
-
-	assert!(Rust.contains("PROFILE_CAPABILITIES"));
-
-	assert!(!Rust.contains("RPC_OWNERS"));
-
-	assert!(!Rust.contains("Rpc_Owner"));
-
-	let Artifacts =
-		Render::Artifacts(&super::Derive::Input::New(Dir.clone()), &First);
+	let Artifacts = Render::Artifacts(&super::Derive::Input::New("."), &First);
 
 	assert_eq!(Artifacts.len(), 2);
 
@@ -274,13 +237,17 @@ fn Digest_And_Render_Are_Deterministic_With_Typed_Projections_Only() {
 	assert_eq!(Render::TypeScript(&Second), TS);
 
 	assert_eq!(Render::Rust(&Second), Rust);
-
-	Cleanup(&Dir);
 }
 
 #[test]
-fn Operation_Class_Exceptions_Are_Unique_And_Complete() {
+fn Operation_Class_Exceptions_Are_Unique_Complete_And_Shared_With_Hosted() {
 	assert_eq!(Policy::Operation_Classes.len(), 17);
+
+	assert_eq!(
+		Policy::Operation_Classes,
+		Hosted::Backoff::Policy::Operation_Classes,
+		"DecisionPolicy must project the single authored Hosted table"
+	);
 
 	let mut Classes:Vec<&str> =
 		Policy::Operation_Classes.iter().map(|Each| Each.Class).collect();
@@ -302,4 +269,20 @@ fn Operation_Class_Exceptions_Are_Unique_And_Complete() {
 	let Rows = Policy::Operation_Class_Decisions();
 
 	assert_eq!(Rows.len(), Policy::Operation_Classes.len());
+
+	let Actual:Vec<(&str, u64, u64)> = Policy::Operation_Classes
+		.iter()
+		.map(|Each| {
+			(Each.Class, Each.Timeout_Milliseconds, Each.Retry_Milliseconds)
+		})
+		.collect();
+
+	assert_eq!(Actual, Expected, "timeout/retry budgets must stay unchanged");
 }
+
+use super::{
+	Derive::{Digest_Of, Fn, Validate_Fn},
+	Model::Output,
+	Policy,
+	Render,
+};

@@ -200,6 +200,16 @@ pub fn Fn(LandRoot:&Path) -> Type<Vec<Route::Struct::Struct>> {
 				},
 			};
 
+			let Parameters = match Facts
+				.Members
+				.get(Shape.as_str())
+				.and_then(|Each| Each.get(Proxy.as_str()))
+			{
+				Some(Signature) => Parameter_Names(Signature),
+
+				None => Vec::new(),
+			};
+
 			Rows.push(Route::Struct::Struct {
 				Key:Key.clone(),
 
@@ -214,6 +224,8 @@ pub fn Fn(LandRoot:&Path) -> Type<Vec<Route::Struct::Struct>> {
 				HandlerID,
 
 				Source,
+
+				Parameters,
 			});
 		}
 	}
@@ -223,6 +235,73 @@ pub fn Fn(LandRoot:&Path) -> Type<Vec<Route::Struct::Struct>> {
 	});
 
 	Ok(Rows)
+}
+
+/// Read the parameter names from one Rest protocol method signature.
+fn Parameter_Names(Signature:&str) -> Vec<String> {
+	let Start = match Signature.find('(') {
+		Some(Index) => Index,
+
+		None => return Vec::new(),
+	};
+
+	let Chars:Vec<char> = Signature[Start + 1..].chars().collect();
+
+	let mut Names:Vec<String> = Vec::new();
+
+	let mut Current = String::new();
+
+	let mut Depth:i32 = 0;
+
+	for Char in Chars {
+		match Char {
+			'(' | '<' | '[' | '{' => {
+				Depth += 1;
+
+				Current.push(Char);
+			},
+
+			')' if Depth == 0 => break,
+
+			')' | '>' | ']' | '}' => {
+				Depth = (Depth - 1).max(0);
+
+				Current.push(Char);
+			},
+
+			',' if Depth == 0 => {
+				Push_Parameter(&Current, &mut Names);
+
+				Current.clear();
+			},
+
+			_ => Current.push(Char),
+		}
+	}
+
+	Push_Parameter(&Current, &mut Names);
+
+	Names
+}
+
+/// Push one parameter name when the segment names a real argument.
+fn Push_Parameter(Text:&str, Names:&mut Vec<String>) {
+	let Trimmed = Text.trim();
+
+	if Trimmed.is_empty() || Trimmed.starts_with("...") {
+		return;
+	}
+
+	let Name:String = Trimmed
+		.chars()
+		.take_while(|Each| {
+			Each.is_ascii_alphanumeric() || *Each == '_' || *Each == '$'
+		})
+		.collect();
+
+	if !Name.is_empty() {
+		Names.push(Name);
+	}
 }
 
 use std::path::Path;

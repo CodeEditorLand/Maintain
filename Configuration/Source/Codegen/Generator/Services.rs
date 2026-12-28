@@ -74,6 +74,8 @@ pub mod Read;
 
 pub mod Record;
 
+pub mod Registry;
+
 pub mod Render;
 
 pub mod Run;

@@ -1,11 +1,14 @@
-//! # Facts::Check: read-only freshness of the generated Rest fact tree
+//! # Facts::Check: read-only freshness of the Rest fact tree and store rows
 //!
 //! ## Contract
 //!
 //! - `Fn(Root, Deep) -> Report`: runs `Hosted::FactSnapshot::Check` over
-//!   `Element/Rest/Generated/Fact` with the upstream source resolver rooted at
-//!   `Dependency/Microsoft/Dependency/Editor/src`; `Deep` adds `schemas` to the
-//!   per-row source digest check.
+//!   `Element/Rest/Generated/Fact` (the remaining side-pass facts, `meta.json`
+//!   and the commit manifest) with the upstream source resolver rooted at
+//!   `Dependency/Microsoft/Dependency/Editor/src`. The scanned row-bearing
+//!   tables live as typed rows in `Target/Knowledge.redb`; their per-row
+//!   `SourceSHA256` is verified through the typed `Store` readers. `Deep` adds
+//!   the large `schemas` table to the per-row source digest check.
 //! - `Report::Summary()`: one bounded line naming the problem count and the
 //!   first problems, for error messages and gate rows.
 //! - `Invalidate()`: drop the process-local memo so the next call re-reads the
@@ -14,15 +17,16 @@
 //!
 //! ## Limits
 //!
-//! - The memo is keyed by the raw manifest bytes and the `Deep` flag; an
-//!   in-process source edit that leaves the manifest untouched is only seen
-//!   after `Invalidate()`. CLI invocations are one-shot, so this is a
+//! - The memo is keyed by the raw manifest bytes, the store file metadata and
+//!   the `Deep` flag; an in-process source edit that leaves both untouched is
+//!   only seen after `Invalidate()`. CLI invocations are one-shot, so this is a
 //!   long-lived-process caveat.
-//! - Per-row verification reads every row-bearing table and hashes each
-//!   distinct upstream module once; the deep check parses the large
-//!   `schemas.json` and is reserved for the validator.
+//! - Per-row verification reads every row-bearing table from redb and hashes
+//!   each distinct upstream module once; the deep check reads the large
+//!   `schemas` table and is reserved for the validator.
 
 use std::{
+	collections::{BTreeSet, HashMap},
 	path::{Path, PathBuf},
 	sync::Mutex,
 };
@@ -105,21 +109,282 @@ fn Digest(Path:&Path) -> Result<String, String> {
 	Hosted::Digest::File::Fn(Path)
 }
 
+/// Check every row's `SourceSHA256` in the store-backed row-bearing tables
+/// against the current upstream source file. Returns `(problems, rows, files)`.
+fn Verify_Store_Sources(
+	Store:&Path,
+
+	Source:&Path,
+
+	Deep:bool,
+) -> (Vec<Problem>, usize, usize) {
+	let mut Problems:Vec<Problem> = Vec::new();
+
+	let mut Tables:Vec<(&str, Vec<(String, Option<String>)>)> = Vec::new();
+
+	macro_rules! Load {
+		($Name:expr, $Read:expr) => {
+			match $Read {
+				Ok(Rows) => {
+					let Pairs:Vec<(String, Option<String>)> = Rows
+						.into_iter()
+						.map(|Each| (Each.Module, Each.SourceSHA256))
+						.collect();
+
+					Tables.push(($Name, Pairs));
+				},
+
+				Err(Why) => {
+					Problems.push(Problem::New(
+						"store-table",
+						format!("{}: {Why}", $Name),
+					));
+				},
+			}
+		};
+	}
+
+	for Name in crate::Facts::Source_Tables
+		.iter()
+		.chain(crate::Facts::Deep_Tables.iter().filter(|_| Deep))
+	{
+		match *Name {
+			"services" => {
+				Load!("services", Store::Contract::Service::Read(Store))
+			},
+
+			"commands" => {
+				Load!("commands", Store::Contract::Command::Read(Store))
+			},
+
+			"channels" => {
+				Load!("channels", Store::Contract::Channel::Read(Store))
+			},
+
+			"conditions" => {
+				Load!("conditions", Store::Contract::Condition::Read(Store))
+			},
+
+			"proxies" => {
+				Load!("proxies", Store::Contract::Proxy::Read(Store))
+			},
+
+			"schemas" => {
+				Load!("schemas", Store::Contract::Schema::Read(Store))
+			},
+
+			Other => {
+				Problems.push(Problem::New(
+					"store-table",
+					format!("{Other}: unknown store-backed fact table"),
+				))
+			},
+		}
+	}
+
+	let mut Rows_Checked = 0usize;
+
+	let mut Cache:HashMap<String, Option<String>> = HashMap::new();
+
+	for (Name, Rows) in &Tables {
+		let mut Reported:BTreeSet<String> = BTreeSet::new();
+
+		for (Module, Recorded) in Rows {
+			let Some(Recorded) = Recorded.as_deref() else {
+				continue;
+			};
+
+			Rows_Checked += 1;
+
+			if Module.is_empty() {
+				Problems.push(Problem::New(
+					"source-module-missing",
+					format!("{Name}: a row with SourceSHA256 has no Module"),
+				));
+
+				continue;
+			}
+
+			let Observed = match Cache.get(Module.as_str()) {
+				Some(Value) => Value.clone(),
+
+				None => {
+					let Value = match Resolve(Source, Module) {
+						Some(Path) => {
+							match Digest(&Path) {
+								Ok(Text) => Some(Text.to_ascii_lowercase()),
+
+								Err(_) => None,
+							}
+						},
+
+						None => None,
+					};
+
+					Cache.insert(Module.clone(), Value.clone());
+
+					Value
+				},
+			};
+
+			match Observed {
+				None => {
+					let Key = format!("missing:{Module}");
+
+					if Reported.insert(Key) {
+						Problems.push(Problem::New(
+							"source-missing",
+							format!("{Name}: {Module} is missing"),
+						));
+					}
+				},
+
+				Some(Actual) => {
+					if !Actual.eq_ignore_ascii_case(Recorded) {
+						let Key = format!("digest:{Module}");
+
+						if Reported.insert(Key) {
+							Problems.push(Problem::New(
+								"source-digest",
+								format!(
+									"{Name}: {Module} recorded={Recorded} actual={Actual}"
+								),
+							));
+						}
+					}
+				},
+			}
+		}
+	}
+
+	let Files = Cache.values().filter(|Each| Each.is_some()).count();
+
+	(Problems, Rows_Checked, Files)
+}
+
+/// Compare every store-backed scanned table's canonical digest with the
+/// digests sealed in the store metadata by `Rest Fact`.
+fn Verify_Store_Digests(Store:&Path) -> Vec<Problem> {
+	let Key = "Metadata/Rest.Fact/StoreTables";
+
+	let mut Problems:Vec<Problem> = Vec::new();
+
+	let Expected =
+		match Store::Foundation::Family::Read_Metadata::Fn(Store, Key) {
+			Ok(Some(Bytes)) => {
+				match serde_json::from_slice::<serde_json::Value>(&Bytes) {
+					Ok(Value) => Value,
+
+					Err(Why) => {
+						Problems.push(Problem::New(
+							"store-table-manifest",
+							format!("{Key}: {Why}"),
+						));
+
+						return Problems;
+					},
+				}
+			},
+
+			Ok(None) => {
+				Problems.push(Problem::New(
+					"store-table-manifest",
+					format!("{Key}: missing; run Rest Fact"),
+				));
+
+				return Problems;
+			},
+
+			Err(Why) => {
+				Problems.push(Problem::New(
+					"store-table-manifest",
+					format!("{Key}: {Why}"),
+				));
+
+				return Problems;
+			},
+		};
+
+	for Family in [
+		"Service",
+		"Consumer",
+		"Channel",
+		"Schema",
+		"Proxy",
+		"Condition",
+		"Command",
+		"Keybinding",
+		"ExtensionPoint",
+		"Menu",
+		"StateFamily",
+		"Event",
+		"Surface",
+		"Mined",
+	] {
+		let Recorded = Expected
+			.get(Family)
+			.and_then(serde_json::Value::as_str)
+			.unwrap_or("");
+
+		match Store::Foundation::Family::Table_Digest::Fn(Store, Family) {
+			Ok(Actual) => {
+				if !Actual.eq_ignore_ascii_case(Recorded) {
+					Problems.push(Problem::New(
+						"store-table-digest",
+						format!("{Family}: sealed={Recorded} actual={Actual}"),
+					));
+				}
+			},
+
+			Err(Why) => {
+				Problems.push(Problem::New(
+					"store-table-digest",
+					format!("{Family}: {Why}"),
+				));
+			},
+		}
+	}
+
+	Problems
+}
+
 /// Read-only freshness check of the generated fact tree.
 pub fn Fn(Root:&Path, Deep:bool) -> Report {
 	let Directory = Root.join(crate::Facts::Directory);
+
+	let Store = Root.join("Target").join("Knowledge.redb");
+
+	let Store_Key = match std::fs::metadata(&Store) {
+		Ok(Metadata) => {
+			format!(
+				"{}:{}",
+				Metadata.len(),
+				Metadata
+					.modified()
+					.ok()
+					.and_then(|Each| {
+						Each.duration_since(std::time::UNIX_EPOCH).ok()
+					})
+					.map(|Each| Each.as_nanos())
+					.unwrap_or(0)
+			)
+		},
+
+		Err(_) => String::from("absent"),
+	};
 
 	let Key =
 		match std::fs::read(Directory.join(Hosted::FactSnapshot::File_Name)) {
 			Ok(Bytes) => {
 				format!(
-					"{}|{}",
+					"{}|{}|{}",
 					Hosted::Digest::Bytes::Fn(&Bytes),
 					match Deep {
 						true => "deep",
 
 						false => "shallow",
-					}
+					},
+					Store_Key,
 				)
 			},
 
@@ -150,38 +415,37 @@ pub fn Fn(Root:&Path, Deep:bool) -> Report {
 
 	let Source = Root.join(crate::Facts::Source_Root);
 
-	let Tables:Vec<&str> = match Deep {
-		true => {
-			crate::Facts::Source_Tables
-				.iter()
-				.chain(crate::Facts::Deep_Tables.iter())
-				.copied()
-				.collect()
-		},
-
-		false => crate::Facts::Source_Tables.to_vec(),
-	};
-
 	let Resolve_Fn = |Module:&str| Resolve(&Source, Module);
 
 	let Digest_Fn = |Path:&Path| Digest(Path);
 
 	let Sources =
-		Sources { Tables:&Tables, Resolve:&Resolve_Fn, Digest:&Digest_Fn };
+		Sources { Tables:&[], Resolve:&Resolve_Fn, Digest:&Digest_Fn };
 
 	let Freshness:Freshness =
 		Hosted::FactSnapshot::Check(&Directory, Root, &Sources);
 
-	let Report = Report {
-		Fresh:Freshness.Fresh,
+	let (Store_Problems, Store_Rows, Store_Files) =
+		Verify_Store_Sources(&Store, &Source, Deep);
 
-		Problems:Freshness.Problems,
+	let mut Problems = Freshness.Problems;
+
+	Problems.extend(Store_Problems);
+
+	if Store.is_file() {
+		Problems.extend(Verify_Store_Digests(&Store));
+	}
+
+	let Report = Report {
+		Fresh:Problems.is_empty(),
+
+		Problems,
 
 		Tables:Freshness.Tables,
 
-		Rows:Freshness.Rows,
+		Rows:Freshness.Rows + Store_Rows,
 
-		Files:Freshness.Files,
+		Files:Freshness.Files + Store_Files,
 	};
 
 	if !Key.is_empty() {

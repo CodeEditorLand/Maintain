@@ -29,9 +29,8 @@ use serde::Deserialize;
 
 use super::Model::{InputDigest, Supplemental_Schema};
 
-/// Relative path of the canonical Rest contribution fact.
-pub const Contribution_Path:&str =
-	"Element/Rest/Generated/Fact/contributions.json";
+/// Relative path of the knowledge store holding the typed contribution rows.
+pub const Contribution_Path:&str = "Target/Knowledge.redb";
 
 /// Relative path of the authored supplemental manifest.
 pub const Supplemental_Path:&str =
@@ -126,27 +125,25 @@ pub struct InputFacts {
 	pub Inputs:Vec<InputDigest>,
 }
 
-fn Digest_Of(Relative:&str, Text:&str) -> InputDigest {
+fn Digest_Of(Relative:&str, Bytes:&[u8]) -> InputDigest {
 	InputDigest {
 		Path:Relative.to_string(),
 
-		SHA256:Hosted::Digest::Bytes::Fn(Text.as_bytes()),
+		SHA256:Hosted::Digest::Bytes::Fn(Bytes),
 
-		Bytes:Text.len() as u64,
+		Bytes:Bytes.len() as u64,
 	}
 }
 
-/// Parse both inputs and compute their input digests.
-pub fn From_Text(
-	Contribution_Text:&str,
+/// Join the typed contribution rows with the supplemental manifest text and
+/// compute their input digests.
+pub fn From_Facts(
+	Contributions:ContributionFact,
+
+	Contribution_Bytes:&[u8],
 
 	Supplemental_Text:&str,
 ) -> Result<InputFacts, String> {
-	let Contributions:ContributionFact =
-		serde_json::from_str(Contribution_Text).map_err(|Why| {
-			format!("language-association fact {Contribution_Path}: {Why}")
-		})?;
-
 	if Contributions.Schema != "Land.VSCodeContributions/1" {
 		return Err(format!(
 			"language-association fact {Contribution_Path} has schema `{}`, expected `Land.VSCodeContributions/1`; run `Rest Fact`",
@@ -169,8 +166,8 @@ pub fn From_Text(
 	}
 
 	let Inputs = vec![
-		Digest_Of(Contribution_Path, Contribution_Text),
-		Digest_Of(Supplemental_Path, Supplemental_Text),
+		Digest_Of(Contribution_Path, Contribution_Bytes),
+		Digest_Of(Supplemental_Path, Supplemental_Text.as_bytes()),
 	];
 
 	Ok(InputFacts { Contributions, Supplemental, Inputs })
@@ -178,16 +175,63 @@ pub fn From_Text(
 
 /// Read both canonical inputs under `Root`.
 pub fn Fn(Root:&Path) -> Result<InputFacts, String> {
-	let Contribution_File = Root.join(Contribution_Path);
+	let Store_Path = Root.join(Contribution_Path);
 
-	let Contribution_Text =
-		std::fs::read_to_string(&Contribution_File).map_err(|Why| {
-			format!(
-				"language-association input {} is missing or unreadable: {Why}; run `Rest Fact` to regenerate the contribution fact",
+	let Fact = Store::Upstream::Contribution::Read(&Store_Path).map_err(|Why| {
+		format!(
+			"language-association input {} is missing or unreadable: {Why}; run `Rest Fact` to publish the contribution rows",
+			Store_Path.display()
+		)
+	})?;
 
-				Contribution_File.display()
-			)
+	let Contributions = ContributionFact {
+		Schema:Fact.Schema,
+
+		Scanned:Fact.Scanned as usize,
+
+		Skipped:Fact.Skipped as usize,
+
+		Extensions:Fact
+			.Extensions
+			.into_iter()
+			.map(|Each| {
+				ManifestExtension {
+					ID:Each.ID,
+
+					Directory:Each.Directory,
+
+					Languages:Each
+						.Languages
+						.into_iter()
+						.map(|Language| {
+							ManifestLanguage {
+								ID:Language.ID,
+
+								Aliases:Language.Aliases.unwrap_or_default(),
+
+								Extensions:Language
+									.Extensions
+									.unwrap_or_default(),
+
+								Filenames:Language.Filenames,
+
+								FilenamePatterns:Language.FilenamePatterns,
+							}
+						})
+						.collect(),
+				}
+			})
+			.collect(),
+	};
+
+	let Value =
+		Store::Upstream::Contribution::Value(&Store_Path).map_err(|Why| {
+			format!("language-association fact {Contribution_Path}: {Why}")
 		})?;
+
+	let Bytes = serde_json::to_vec(&Value).map_err(|Why| {
+		format!("language-association fact {Contribution_Path}: {Why}")
+	})?;
 
 	let Supplemental_File = Root.join(Supplemental_Path);
 
@@ -199,5 +243,5 @@ pub fn Fn(Root:&Path) -> Result<InputFacts, String> {
 			)
 		})?;
 
-	From_Text(&Contribution_Text, &Supplemental_Text)
+	From_Facts(Contributions, &Bytes, &Supplemental_Text)
 }

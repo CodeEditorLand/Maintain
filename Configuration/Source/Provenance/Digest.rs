@@ -58,17 +58,42 @@ pub fn Fresh_Certificate(
 
 	Root:&Path,
 ) -> Vec<Hosted::Certificate::Problem> {
+	Hosted::Certificate::Fresh_With(
+		Certificate,
+		Root,
+		Resolve_Certificate_Row(Certificate, Root),
+	)
+}
+
+/// The owning generator's digest resolver for certificate rows that are not
+/// canonical tree digests: KnowledgeDCE's `Glob` rows are composite JSON
+/// digests resolved from the KnowledgeDCE ingest map; every other row returns
+/// `None` so the canonical `Hosted::Digest::Tree` verifier handles it.
+///
+/// Shared by `Fresh_Certificate` and `Hosted::Derivation::Drift::
+/// Verify_Certificate_With` so gates and the provenance manifest use one
+/// resolver.
+pub fn Resolve_Certificate_Row(
+	Certificate:&Hosted::Derivation::Certificate,
+
+	Root:&Path,
+) -> impl Fn(
+	&Hosted::Certificate::DigestRow,
+	&Path,
+) -> Option<Result<(String, u64), String>>
++ Sync
++ 'static {
 	let Uses_Composite_Glob = Certificate.Domain
 		== crate::KnowledgeDCE::Contract::Domain_ID
 		&& Certificate.Inputs.iter().any(|Row| Row.Kind == "Glob");
 
-	if !Uses_Composite_Glob {
-		return Hosted::Certificate::Fresh(Certificate, Root);
-	}
+	let Digests = match Uses_Composite_Glob {
+		true => crate::KnowledgeDCE::Ingest::Digests_Only(Root).ok(),
 
-	let Digests = crate::KnowledgeDCE::Ingest::Digests_Only(Root).ok();
+		false => None,
+	};
 
-	Hosted::Certificate::Fresh_With(Certificate, Root, |Row, _| {
+	move |Row, _| {
 		if Row.Kind != "Glob" {
 			return None;
 		}
@@ -76,7 +101,7 @@ pub fn Fresh_Certificate(
 		let Digests = Digests.as_ref()?;
 
 		Digests.get(&Row.Path).map(|SHA| Ok((SHA.clone(), 0)))
-	})
+	}
 }
 
 fn Symbolic(Path:&str) -> super::Model::Digest_Row::Struct {

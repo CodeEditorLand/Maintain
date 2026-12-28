@@ -20,4 +20,6 @@
 
 pub mod Run;
 
+pub mod Scenario;
+
 pub mod Telemetry;

@@ -22,7 +22,8 @@
 //! - Does not inspect shell scripts outside `Element/` and `Substrate/`.
 //! - Does not validate script bodies beyond the shebang and package invocation
 //!   decision.
-//! - Skips `Target`, `node_modules`, `.git` and `Dependency` while walking.
+//! - Skips the shared `Runtime::Walk::Skip` directory fence while walking; the
+//!   `Skip` leaf is a generated projection of that owner.
 
 mod Allowed;
 

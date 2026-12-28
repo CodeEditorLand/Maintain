@@ -4,9 +4,10 @@
 //!
 //! - `Fn(Check) -> Type<()>`: the `FeatureMatrix` verb over the catalog row
 //!   `Maintain::FeatureMatrix` on `Catalog::Shared_Machine()`:
-//!   - default: `Catalog::Emit_One` derives the matrix and writes
-//!     `.config/land/generated/feature-matrix/{FeatureMatrix.json,Certificate.
-//!     json}` only when bytes differ, printing the changed-artifact count;
+//!   - default: `Catalog::Emit_One` derives the thin view and writes
+//!     `.config/land/generated/feature-matrix/Certificate.json` only when bytes
+//!     differ, printing the changed-artifact count (the view is typed in memory
+//!     over the canonical FeatureCore graph);
 //!   - `--Check`: `Catalog::Check_One` recomputes in memory and compares every
 //!     rendered artifact with the committed file; writes nothing and refuses
 //!     with the stale/missing paths when any differs.

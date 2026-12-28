@@ -297,13 +297,13 @@ fn TestBuildContract_Rejects_Drifted_Scratch_Tree() {
 	let First_Text = std::fs::read_to_string(&Certificate_Path)
 		.expect("emitted certificate");
 
-	assert!(First_Text.contains("Land.Certificate/1"));
-
-	assert!(First_Text.contains("\"Policy\": \"BuildOnly\""));
-
 	let Parsed =
 		Hosted::Certificate::Read(&Scratch, TestBuild::Certificate_Relative)
 			.expect("read emitted certificate");
+
+	assert_eq!(Parsed.Schema, Hosted::Certificate::Schema);
+
+	assert_eq!(Parsed.Policy, "BuildOnly");
 
 	let Problems = Hosted::Certificate::Verify(&Parsed);
 

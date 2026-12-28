@@ -67,6 +67,8 @@ pub mod Render;
 
 pub mod Report;
 
+pub mod Rows;
+
 pub mod Run;
 
 pub mod Services;

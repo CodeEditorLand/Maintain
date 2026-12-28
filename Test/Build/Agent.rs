@@ -2,9 +2,9 @@
 //!
 //! ## Contract
 //!
-//! - `GeneratedAgentDirectoriesMatchTheFact`: every row of
-//!   `Element/Rest/Generated/Fact/promptLocations.json` appears in
-//!   `Element/Mountain/Configuration/Generated/Rest/AgentDirectories.rs`
+//! - `GeneratedAgentDirectoriesMatchTheFact`: every row of the typed
+//!   `Store::Upstream::PromptLocation` rows of `Target/Knowledge.redb` appear
+//!   in `Element/Mountain/Configuration/Generated/Rest/AgentDirectories.rs`
 //!   (home-relative `Path` and its `Origin`), and the two personal agent
 //!   directories are `Create:true`.
 //! - `MUST` skip with `NotEvaluated` when the fact is absent (a fresh checkout
@@ -42,24 +42,21 @@
 fn GeneratedAgentDirectoriesMatchTheFact() {
 	let Root = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../..");
 
-	let FactAt = Root.join("Element/Rest/Generated/Fact/promptLocations.json");
+	let FactAt = Root.join("Target/Knowledge.redb");
 
 	let GenAt = Root.join(
 		"Element/Mountain/Configuration/Generated/Rest/AgentDirectories.rs",
 	);
 
-	let Text = match std::fs::read_to_string(&FactAt) {
-		Ok(Text) => Text,
+	let Rows = match Store::Upstream::PromptLocation::Read(&FactAt) {
+		Ok(Rows) => Rows,
 
-		Err(_) => {
-			println!("NotEvaluated: {} missing", FactAt.display());
+		Err(Why) => {
+			println!("NotEvaluated: {} unreadable ({Why})", FactAt.display());
 
 			return;
 		},
 	};
-
-	let Rows:Vec<Common::Agent::Directory::Type::Row::Struct> =
-		serde_json::from_str(&Text).expect("the fact parses");
 
 	assert!(!Rows.is_empty(), "the fact carries rows");
 

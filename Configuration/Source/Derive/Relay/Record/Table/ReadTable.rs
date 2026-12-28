@@ -1,32 +1,32 @@
-//! # Derive::Relay::Record::Table::ReadTable: Read the `MethodTable` object literal one declarator binds.
+//! # Derive::Relay::Record::Table::ReadTable: Read the generated `MainThreadMethodTable` object literal one declarator binds.
 //!
 //! ## Contract
 //!
-//! - `Fn`: Read the `MethodTable` object literal one declarator binds.
+//! - `Fn`: Read the generated `MainThreadMethodTable` object literal one
+//!   declarator binds.
 //!
 //! ## Limits
 //!
 //! - One leaf of `Derive::Relay::Record::Table`; the parent module owns the
 //!   shared contract.
 
-/// Read the `MethodTable` object literal one declarator binds.
+/// Read the generated `MainThreadMethodTable` object literal one declarator
+/// binds.
 pub(crate) fn Fn(
 	Declarator:&ast::VariableDeclarator<'_>,
 
 	Path:&str,
 
+	Name:&str,
+
 	Entry:&mut Vec<Entry::Struct>,
 ) -> Result<(), Vec<String>> {
 	let Some(Init) = &Declarator.init else {
-		return Err(vec![format!(
-			"{Path}: `MethodTable` is not an object literal"
-		)]);
+		return Err(vec![format!("{Path}: `{Name}` is not an object literal")]);
 	};
 
 	let ast::Expression::ObjectExpression(Object) = Unwrap(Init) else {
-		return Err(vec![format!(
-			"{Path}: `MethodTable` is not an object literal"
-		)]);
+		return Err(vec![format!("{Path}: `{Name}` is not an object literal")]);
 	};
 
 	for Property in &Object.properties {
@@ -48,7 +48,7 @@ pub(crate) fn Fn(
 
 		let Some(Key) = Key else {
 			return Err(vec![format!(
-				"{Path}: a `MethodTable` key is not a string literal"
+				"{Path}: a `{Name}` key is not a string literal"
 			)]);
 		};
 
@@ -62,7 +62,7 @@ pub(crate) fn Fn(
 
 		let Some(Wire) = Wire else {
 			return Err(vec![format!(
-				"{Path}: `{Key}` is not mapped to a string literal"
+				"{Path}: `{Key}` is not mapped to a string literal in `{Name}`"
 			)]);
 		};
 

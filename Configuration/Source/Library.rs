@@ -116,6 +116,8 @@ pub mod Mine;
 
 pub mod Oracle;
 
+pub mod Ownership;
+
 pub mod Plan;
 
 pub mod Policy;
@@ -128,6 +130,8 @@ pub mod Query;
 pub mod Receipt;
 
 pub mod Reconcile;
+
+pub mod Registry;
 
 pub mod Release;
 
