@@ -162,10 +162,18 @@ pub(crate) fn Fn(Name:&str, Environment:&HashMap<String, String>) -> Type<()> {
 		let MaintainBinary =
 			Constructive::Requirement::Binary::Fn("Maintain", &Root, Release);
 
+		let StoreBinary =
+			Constructive::Requirement::Binary::Fn("Store", &Root, Release);
+
 		Browser_Environment
 			.insert(String::from("MaintainBinary"), MaintainBinary);
 
+		Browser_Environment.insert(String::from("StoreBinary"), StoreBinary);
+
 		Browser_Environment.insert(String::from("RestBinary"), Program.clone());
+
+		Browser_Environment
+			.insert(String::from("MAINTAIN_CLI_MERGED"), String::from("true"));
 
 		let SkyPairs:Vec<(&str, &str)> = Browser_Environment
 			.iter()

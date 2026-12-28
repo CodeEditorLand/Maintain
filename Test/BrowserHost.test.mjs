@@ -80,6 +80,14 @@ test("maps RestBundle, bundled Static assets, Worker runtime and Rest aliases", 
 	assert.deepEqual(MapPath("/Static/Application/product.json"), [
 		{ Base: "Tree", Relative: "product.json" },
 	]);
+
+	assert.deepEqual(MapPath("/Static/node_modules/@xterm/xterm/package.json"), [
+		{ Base: "Tree", Relative: "node_modules/@xterm/xterm/package.json" },
+	]);
+
+	assert.deepEqual(MapPath("/Static/extensions/git/package.json"), [
+		{ Base: "Tree", Relative: "extensions/git/package.json" },
+	]);
 });
 
 test("parses host and port and ignores Rest server smoke flags", () => {

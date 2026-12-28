@@ -9,7 +9,9 @@
  *   `/Static/Application/{extensions,node_modules,node_modules.asar,resources}/*`
  *   and the root manifests map to `Tree/*`; every other `/Static/*` path and
  *   the Worker runtime, `RestBundle`, `_astro`, `Bundled`, `Favicon` and
- *   `Isolation` assets map to `Host/*`; other paths try `Host/*` then `Tree/*`.
+ *   `Isolation` assets map to `Host/*`, except `/Static/node_modules*`,
+ *   `/Static/extensions/*` and `/Static/extensions.manifest.json`, which map
+ *   to `Tree/*`; other paths try `Host/*` then `Tree/*`.
  * - `ParseArguments(Arguments) -> { Host, Port }`: reads `--host` and `--port`
  *   (space or `=` form) and ignores the Rest server flags a package smoke
  *   passes, so one entry runs under the package launcher and a static smoke.
@@ -148,6 +150,22 @@ export const MapPath = (Pathname) => {
 		}
 
 		return [{ Base: "Tree", Relative: `out/${Rest}` }];
+	}
+
+	if (Clean.startsWith("/Static/node_modules/")) {
+		return [{ Base: "Tree", Relative: Clean.slice("/Static/".length) }];
+	}
+
+	if (Clean.startsWith("/Static/node_modules.asar/")) {
+		return [{ Base: "Tree", Relative: Clean.slice("/Static/".length) }];
+	}
+
+	if (Clean.startsWith("/Static/extensions/")) {
+		return [{ Base: "Tree", Relative: Clean.slice("/Static/".length) }];
+	}
+
+	if (Clean === "/Static/extensions.manifest.json") {
+		return [{ Base: "Tree", Relative: "extensions.manifest.json" }];
 	}
 
 	if (Clean.startsWith("/Static/")) {

@@ -228,7 +228,7 @@ pub fn Publish(
 	let Prepared_Dir = LandRoot.join(Prepared_Directory);
 
 	for (Name, SVG) in &Assets {
-		Write_If_Different(&Prepared_Dir.join(Name), SVG, true, &mut Written)?;
+		Write_If_Different(&Prepared_Dir.join(*Name), SVG, true, &mut Written)?;
 	}
 
 	let RestOut = LandRoot.join("Element/Rest/Target/Microsoft/VSCode/out");
@@ -237,7 +237,7 @@ pub fn Publish(
 		let Media = RestOut.join("vs/workbench/browser/media");
 
 		for (Name, SVG) in &Assets {
-			Write_If_Different(&Media.join(Name), SVG, true, &mut Written)?;
+			Write_If_Different(&Media.join(*Name), SVG, true, &mut Written)?;
 		}
 	}
 
@@ -297,7 +297,7 @@ fn Refresh_Existing(
 	}
 
 	for (Name, SVG) in Assets {
-		Write_If_Different(&Media.join(Name), SVG, false, Written)?;
+		Write_If_Different(&Media.join(*Name), SVG, false, Written)?;
 	}
 
 	Ok(())
