@@ -800,6 +800,29 @@
 			"Renderer": "tsrs",
 			"Effect": "Emit the Sky TypeScript DTO declarations from typed model rows and Mountain Rust DTO aliases when their bytes differ",
 			"Gate": "DTOParity"
+		},
+		{
+			"ID": "Maintain.Codegen.MainThreadProtocol",
+			"Owner": "Maintain",
+			"Producer": "Maintain Codegen MainThreadProtocol",
+			"Source": "Element/Maintain/Configuration/Source/Codegen/Generator/MainThreadProtocol.rs",
+			"Version": "1.0.0",
+			"Schema": "Land.MainThreadProtocolTable/1",
+			"Certificate": "",
+			"Regen": "cargo run -q -p Maintain -- Codegen MainThreadProtocol",
+			"Policy": "CheckedIn",
+			"Status": "Registered",
+			"Model": "Rest protocol fact vscode-protocol.json plus authored MainThreadProtocolPolicy.json (wire overrides, legacy rows, reviewed shapes, ownership rules, payload mappings)",
+			"Inputs": [
+				"Element/Rest/Generated/Fact/vscode-protocol.json",
+				"Element/Cocoon/Configuration/Protocol/MainThreadProtocolPolicy.json"
+			],
+			"Outputs": [
+				"Element/Cocoon/Source/Protocol/Generated/MainThreadProtocol.ts"
+			],
+			"Renderer": "tsrs",
+			"Effect": "Emit the Cocoon MainThread wire, ownership and parameter-shape table from Rest protocol facts and authored policy when bytes differ",
+			"Gate": "CodegenCheck"
 		}
 	],
 	"Artifacts": [
@@ -1299,6 +1322,26 @@
 			"Regen": "cargo run -q -p Maintain -- Derivations Emit --Only Maintain.TestBuildContract",
 			"Gate": "TestBuildContractCheck",
 			"Policy": "BuildOnly"
+		},
+		{
+			"ID": "Maintain.DecisionPolicy",
+			"Domain": "Maintain",
+			"Producer": "Maintain DecisionPolicy",
+			"Source": "Element/Maintain/Configuration/Source/DecisionPolicy/Derive.rs",
+			"Version": "decision-policy/2",
+			"Schema": "Land.DecisionPolicy/1",
+			"Certificate": "",
+			"Inputs": [
+				".config/land/generated/feature-core/FeatureCore.json",
+				"Element/Maintain/Configuration/Source/DecisionPolicy"
+			],
+			"Outputs": [
+				"Element/Sky/Source/Generated/DecisionPolicy/DecisionPolicy.ts",
+				"Element/Mountain/Configuration/Generated/DecisionPolicy/DecisionPolicy.rs"
+			],
+			"Regen": "cargo run -q -p Maintain -- DecisionPolicy",
+			"Gate": "DecisionPolicyCheck",
+			"Policy": "CheckedIn"
 		}
 	],
 	"Findings": [

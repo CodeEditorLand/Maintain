@@ -72,6 +72,8 @@ pub mod Configuration;
 
 pub mod ContributionGraph;
 
+pub mod Contract;
+
 pub mod Debug;
 
 pub mod DecisionPolicy;

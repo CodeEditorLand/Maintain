@@ -3,13 +3,14 @@
 //! ## Contract
 //!
 //! - `Fn(LandRoot:&Path, DryRun:bool) -> Type<bool>`: read the Rest protocol
-//!   facts (`Element/Rest/Generated/Fact/vscode-protocol.json`) and the authored
-//!   `Element/Cocoon/Configuration/Protocol/MainThreadProtocolPolicy.json`,
-//!   derive one row for every upstream `MainThread*Shape` method (wire name,
-//!   ownership, parameter shape, payload mapping), render the TypeScript module
-//!   through `Codegen::Engine::Table::Validate`, and write
+//!   facts (`Element/Rest/Generated/Fact/vscode-protocol.json`) and the
+//!   authored `Element/Cocoon/Configuration/Protocol/MainThreadProtocolPolicy.
+//!   json`, derive one row for every upstream `MainThread*Shape` method (wire
+//!   name, ownership, parameter shape, payload mapping), render the TypeScript
+//!   module through `Codegen::Engine::Table::Validate`, and write
 //!   `Element/Cocoon/Source/Protocol/Generated/MainThreadProtocol.ts` through
-//!   `Codegen::Engine::Emit::Write` only when bytes differ and `DryRun` is false.
+//!   `Codegen::Engine::Emit::Write` only when bytes differ and `DryRun` is
+//!   false.
 //! - `MUST` refuse an unreviewed MainThread shape, a stale wire override or
 //!   legacy row, a payload mapping whose argument index is out of range without
 //!   an explicit `AllowOutOfRangeArguments` drift flag, and an ambiguous
@@ -17,7 +18,8 @@
 //!   `Enum::Manifest` before rendering).
 //! - `MUST` derive every row from facts plus authored policy, never from the
 //!   committed generated module (mechanism: only facts and policy are read).
-//! - `MUST NOT` write in a dry run (mechanism: `Emit::Write` receives `DryRun`).
+//! - `MUST NOT` write in a dry run (mechanism: `Emit::Write` receives
+//!   `DryRun`).
 //!
 //! ## Limits
 //!
@@ -39,6 +41,9 @@ mod Constants {
 		"Element/Cocoon/Source/Protocol/Generated/MainThreadProtocol.ts";
 
 	pub const Producer:&str = "Maintain Codegen MainThreadProtocol";
+
+	pub const StockRoot:&str =
+		"Dependency/Microsoft/Dependency/Editor/src/vs/workbench/api/browser";
 }
 
 /// Emit the generated MainThread protocol table.
@@ -50,26 +55,36 @@ mod Constants {
 pub fn Fn(LandRoot:&Path, DryRun:bool) -> Type<bool> {
 	let FactsText = std::fs::read_to_string(LandRoot.join(Constants::Facts))
 		.map_err(|Why| {
-			Enum::Manifest(format!("main-thread protocol: facts not read: {Why}"))
+			Enum::Manifest(format!(
+				"main-thread protocol: facts not read: {Why}"
+			))
 		})?;
 
 	let Facts:Value = serde_json::from_str(&FactsText).map_err(|Why| {
-		Enum::Manifest(format!("main-thread protocol: facts invalid JSON: {Why}"))
+		Enum::Manifest(format!(
+			"main-thread protocol: facts invalid JSON: {Why}"
+		))
 	})?;
 
 	let PolicyText = std::fs::read_to_string(LandRoot.join(Constants::Policy))
 		.map_err(|Why| {
-			Enum::Manifest(format!("main-thread protocol: policy not read: {Why}"))
+			Enum::Manifest(format!(
+				"main-thread protocol: policy not read: {Why}"
+			))
 		})?;
 
 	let Policy:Value = serde_json::from_str(&PolicyText).map_err(|Why| {
-		Enum::Manifest(format!("main-thread protocol: policy invalid JSON: {Why}"))
+		Enum::Manifest(format!(
+			"main-thread protocol: policy invalid JSON: {Why}"
+		))
 	})?;
 
-	let Rendered = Render(&Facts, &Policy).map_err(Enum::Manifest)?;
+	let Rendered = Render(LandRoot, &Facts, &Policy).map_err(Enum::Manifest)?;
 
-	let Text =
-		crate::Codegen::Engine::Table::Validate::Fn("MainThreadProtocol", &Rendered)?;
+	let Text = crate::Codegen::Engine::Table::Validate::Fn(
+		"MainThreadProtocol",
+		&Rendered,
+	)?;
 
 	let Emitted = crate::Codegen::Engine::Emit::Write::Fn(
 		&LandRoot.join(Constants::Target),
@@ -83,10 +98,7 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> Type<bool> {
 }
 
 fn Str(Value:&Value, Key:&str) -> String {
-	Value.get(Key)
-		.and_then(Value::as_str)
-		.unwrap_or_default()
-		.to_string()
+	Value.get(Key).and_then(Value::as_str).unwrap_or_default().to_string()
 }
 
 fn Strings(Value:Option<&Value>) -> BTreeSet<String> {
@@ -150,14 +162,17 @@ fn ValidatePayload(
 		"Object" => {
 			let mut Fields = Map::new();
 
-			if let Some(Source) = Mapping.get("Fields").and_then(Value::as_object) {
+			if let Some(Source) =
+				Mapping.get("Fields").and_then(Value::as_object)
+			{
 				for (Field, RawIndex) in Source {
 					let Parsed = RawIndex.as_u64();
 
 					let Index = Parsed.unwrap_or(u64::MAX);
 
 					if Parsed.is_none()
-						|| (Index as usize >= Parameters.len() && !AllowOutOfRange)
+						|| (Index as usize >= Parameters.len()
+							&& !AllowOutOfRange)
 					{
 						Errors.push(format!(
 							"PayloadShapes.{Key}: field {Field} references argument {Index}, but upstream has {} parameter(s); fix the mapping or set AllowOutOfRangeArguments with a documented reason",
@@ -208,31 +223,35 @@ fn ValidatePayload(
 	}
 }
 
-fn Render(Facts:&Value, Policy:&Value) -> Result<String, String> {
+fn Render(LandRoot:&Path, Facts:&Value, Policy:&Value) -> Result<String, String> {
 	let mut Errors:Vec<String> = Vec::new();
 
 	if Policy.get("Schema").and_then(Value::as_str)
 		!= Some("Land.MainThreadProtocolPolicy/1")
 	{
-		return Err(
-			"policy: expected Schema Land.MainThreadProtocolPolicy/1".to_string(),
-		);
+		return Err("policy: expected Schema Land.MainThreadProtocolPolicy/1"
+			.to_string());
 	}
 
 	let Shapes = Facts
 		.get("protocol")
 		.and_then(|Protocol| Protocol.get("shapes"))
 		.and_then(Value::as_object)
-		.ok_or_else(|| "protocol facts: missing `protocol.shapes`".to_string())?;
+		.ok_or_else(|| {
+			"protocol facts: missing `protocol.shapes`".to_string()
+		})?;
 
-	let mut Upstream:BTreeMap<String, (String, String, Value)> = BTreeMap::new();
+	let mut Upstream:BTreeMap<String, (String, String, Value)> =
+		BTreeMap::new();
 
 	for (Shape, ShapeFact) in Shapes {
 		if !Shape.starts_with("MainThread") {
 			continue;
 		}
 
-		if let Some(Methods) = ShapeFact.get("methods").and_then(Value::as_object) {
+		if let Some(Methods) =
+			ShapeFact.get("methods").and_then(Value::as_object)
+		{
 			for (Method, MethodFact) in Methods {
 				Upstream.insert(
 					format!("{Shape}/{Method}"),
@@ -324,74 +343,15 @@ fn Render(Facts:&Value, Policy:&Value) -> Result<String, String> {
 		}
 	}
 
-	// --- ownership -------------------------------------------------------
-	let Ownership = Policy.get("Ownership").cloned().unwrap_or(Value::Null);
-
-	let ReviewedShapes = Strings(Ownership.get("ReviewedShapes"));
-
-	let DefaultOwner = Str(&Ownership, "DefaultOwner");
-
-	let DefaultReason = Str(&Ownership, "DefaultReason");
-
-	if !IsOwner(&DefaultOwner) {
-		Errors.push(format!(
-			"Ownership.DefaultOwner: expected StockRenderer, Mountain or Split, got {DefaultOwner}"
-		));
+	// --- ownership (inferred from stock MainThread customers) ------------
+	if Policy.get("Ownership").is_some() {
+		return Err(
+			"policy: Ownership is inferred from stock MainThread customers; remove the authored Ownership section"
+				.to_string(),
+		);
 	}
 
-	let ShapeRules = Ownership.get("ShapeRules").and_then(Value::as_object);
-
-	let mut ShapeMethods:BTreeMap<String, BTreeSet<String>> = BTreeMap::new();
-
-	for (Shape, Method, _) in Upstream.values() {
-		ShapeMethods
-			.entry(Shape.clone())
-			.or_default()
-			.insert(Method.strip_prefix('$').unwrap_or(Method).to_string());
-	}
-
-	if let Some(RulesByShape) = ShapeRules {
-		for (Shape, Rules) in RulesByShape {
-			if !ReviewedShapes.contains(Shape) {
-				Errors.push(format!(
-					"Ownership.ShapeRules.{Shape}: shape is not in Ownership.ReviewedShapes"
-				));
-			}
-
-			let Some(Rules) = Rules.as_array() else {
-				Errors.push(format!(
-					"Ownership.ShapeRules.{Shape}: expected an array of rules"
-				));
-
-				continue;
-			};
-
-			for Rule in Rules {
-				let Owner = Str(Rule, "Owner");
-
-				if !IsOwner(&Owner) {
-					Errors.push(format!(
-						"Ownership.ShapeRules.{Shape}: invalid Owner {Owner}"
-					));
-				}
-
-				if let Some(Methods) = Rule.get("Methods").and_then(Value::as_array) {
-					for Method in Methods.iter().filter_map(Value::as_str) {
-						let Declared = ShapeMethods
-							.get(Shape)
-							.map(|Set| Set.contains(Method))
-							.unwrap_or(false);
-
-						if !Declared {
-							Errors.push(format!(
-								"Ownership.ShapeRules.{Shape}: stale Methods entry {Method} is not declared upstream"
-							));
-						}
-					}
-				}
-			}
-		}
-	}
+	let StockCustomers = InferStockCustomers(LandRoot, &Upstream)?;
 
 	// --- payload mappings ------------------------------------------------
 	let PayloadPolicy = Policy.get("PayloadShapes").and_then(Value::as_object);
@@ -415,7 +375,8 @@ fn Render(Facts:&Value, Policy:&Value) -> Result<String, String> {
 					continue;
 				};
 
-				let MethodKey = Key.rsplit('/').next().unwrap_or(Key).to_string();
+				let MethodKey =
+					Key.rsplit('/').next().unwrap_or(Key).to_string();
 
 				if PayloadByMethod.contains_key(&MethodKey)
 					|| LegacyPayloadByMethod.contains_key(&MethodKey)
@@ -430,7 +391,8 @@ fn Render(Facts:&Value, Policy:&Value) -> Result<String, String> {
 				if let Some(Clean) =
 					ValidatePayload(Key, Mapping, &Params(Fact), &mut Errors)
 				{
-					LegacyPayloadByMethod.insert(MethodKey.clone(), Clean.clone());
+					LegacyPayloadByMethod
+						.insert(MethodKey.clone(), Clean.clone());
 
 					PayloadByMethod.insert(MethodKey, Clean);
 				}
@@ -519,58 +481,44 @@ fn Render(Facts:&Value, Policy:&Value) -> Result<String, String> {
 	let mut ParameterShapes:BTreeMap<String, Value> = BTreeMap::new();
 
 	for (Key, (Shape, Method, Fact)) in &Upstream {
-		if !ReviewedShapes.contains(Shape) {
-			Errors.push(format!(
-				"unreviewed MainThread shape {Shape} (method {Method}): add it to Ownership.ReviewedShapes and classify its methods"
-			));
+		let Customer = StockCustomers.get(Shape).and_then(|Customers| {
+			Customers.iter().find(|Customer| Customer.Methods.contains(Method))
+		});
 
-			continue;
-		}
+		let ReturnType = Fact
+			.get("return")
+			.and_then(Value::as_str)
+			.unwrap_or("unknown");
 
-		let Bare = Method.strip_prefix('$').unwrap_or(Method);
+		let (Owner, Reason) = match Customer {
+			None => (
+				"Mountain".to_string(),
+				format!(
+					"no stock MainThread customer under {} implements {Shape}",
+					Constants::StockRoot
+				),
+			),
 
-		let mut Owner = DefaultOwner.clone();
+			Some(Customer) if ReturnType == "void" => (
+				"StockRenderer".to_string(),
+				format!(
+					"stock customer {}#{} implements {Method} with synchronous void return",
+					Customer.File, Customer.Class
+				),
+			),
 
-		let mut Reason = DefaultReason.clone();
-
-		if let Some(Rules) = ShapeRules
-			.and_then(|Rows| Rows.get(Shape))
-			.and_then(Value::as_array)
-		{
-			for Rule in Rules {
-				let ByMethod = Rule
-					.get("Methods")
-					.and_then(Value::as_array)
-					.map(|Rows| {
-						Rows.iter().any(|Each| Each.as_str() == Some(Bare))
-					})
-					.unwrap_or(false);
-
-				let ByPrefix = Rule
-					.get("Prefixes")
-					.and_then(Value::as_array)
-					.map(|Rows| {
-						Rows.iter().any(|Each| {
-							Each.as_str()
-								.map(|Prefix| Bare.starts_with(Prefix))
-								.unwrap_or(false)
-						})
-					})
-					.unwrap_or(false);
-
-				if ByMethod || ByPrefix {
-					Owner = Str(Rule, "Owner");
-
-					Reason = Str(Rule, "Reason");
-
-					break;
-				}
-			}
-		}
+			Some(Customer) => (
+				"Split".to_string(),
+				format!(
+					"stock customer {}#{} exists, but {Method} returns {ReturnType}; renderer-reply-only wait is not implemented, so raw relay and Mountain forwarding stay split",
+					Customer.File, Customer.Class
+				),
+			),
+		};
 
 		if !IsOwner(&Owner) {
 			Errors.push(format!(
-				"ownership for {Key}: derived invalid owner {Owner} (shape must be explicitly classified)"
+				"ownership for {Key}: derived invalid owner {Owner} (stock-customer inference failed)"
 			));
 
 			continue;
@@ -688,12 +636,29 @@ fn Render(Facts:&Value, Policy:&Value) -> Result<String, String> {
 		))
 	);
 
+	let mut StockCount = 0usize;
+	let mut MountainCount = 0usize;
+	let mut SplitCount = 0usize;
+	for Row in Rows.values() {
+		match Row.get("Owner").and_then(Value::as_str) {
+			Some("StockRenderer") => StockCount += 1,
+			Some("Mountain") => MountainCount += 1,
+			Some("Split") => SplitCount += 1,
+			_ => {},
+		}
+	}
+	let OwnershipCounts = format!(
+		"// Ownership counts: StockRenderer={StockCount} Mountain={MountainCount} Split={SplitCount}"
+	);
+
 	let Header = [
 		"// Run: Maintain Codegen MainThreadProtocol",
 		"// Check: Maintain Codegen MainThreadProtocol --Check",
 		"//",
 		"// Source facts: Element/Rest/Generated/Fact/vscode-protocol.json (parsed extHost.protocol.ts)",
-		"// Authored policy: Element/Cocoon/Configuration/Protocol/MainThreadProtocolPolicy.json",
+		"// Ownership inferred from stock MainThread customers under Dependency/Microsoft/Dependency/Editor/src/vs/workbench/api/browser/mainThread*.ts",
+		"// Authored policy: Element/Cocoon/Configuration/Protocol/MainThreadProtocolPolicy.json (wire and payload mappings only; no ownership rows)",
+		OwnershipCounts.as_str(),
 		"//",
 		"// Every upstream MainThread*Shape method has one row here: wire name, ownership",
 		"// decision, parameter shape and declarative payload mapping. Do not add hand",
@@ -761,12 +726,212 @@ fn Render(Facts:&Value, Policy:&Value) -> Result<String, String> {
 	Ok(Header.join("\n"))
 }
 
+#[derive(Clone, Debug)]
+struct StockCustomer {
+	File: String,
+	Class: String,
+	Methods: BTreeSet<String>,
+}
+
+fn MatchBrace(Text: &str, Start: usize) -> Option<usize> {
+	let mut Depth = 0usize;
+	for (Offset, Character) in Text[Start..].char_indices() {
+		if Character == '{' {
+			Depth += 1;
+		} else if Character == '}' {
+			Depth -= 1;
+			if Depth == 0 {
+				return Some(Start + Offset);
+			}
+		}
+	}
+	None
+}
+
+fn ExtractClassMethods(Body: &str) -> BTreeSet<String> {
+	let mut Methods = BTreeSet::new();
+	for RawLine in Body.lines() {
+		let mut Line = RawLine.trim_start();
+		loop {
+			let mut Stripped = false;
+			for Modifier in [
+				"public",
+				"private",
+				"protected",
+				"static",
+				"async",
+				"override",
+				"readonly",
+				"get",
+				"set",
+			] {
+				if let Some(Rest) = Line.strip_prefix(Modifier) {
+					if Rest
+						.chars()
+						.next()
+						.map(|Character| Character.is_whitespace())
+						.unwrap_or(false)
+					{
+						Line = Rest.trim_start();
+						Stripped = true;
+						break;
+					}
+				}
+			}
+			if !Stripped {
+				break;
+			}
+		}
+		if !Line.starts_with('$') {
+			continue;
+		}
+		let End = Line
+			.find(|Character: char| {
+				!(Character.is_alphanumeric() || Character == '_' || Character == '$')
+			})
+			.unwrap_or(Line.len());
+		let Name = &Line[..End];
+		let Rest = Line[End..].trim_start();
+		if Rest.starts_with('(') || Rest.starts_with('<') {
+			Methods.insert(Name.to_string());
+		}
+	}
+	Methods
+}
+
+fn InferStockCustomers(
+	LandRoot: &Path,
+	Upstream: &BTreeMap<String, (String, String, Value)>,
+) -> Result<BTreeMap<String, Vec<StockCustomer>>, String> {
+	let Directory = LandRoot.join(Constants::StockRoot);
+	let Entries = std::fs::read_dir(&Directory).map_err(|Why| {
+		format!(
+			"main-thread protocol: stock customer directory {} not readable: {Why}",
+			Constants::StockRoot
+		)
+	})?;
+	let mut Files: Vec<std::path::PathBuf> = Vec::new();
+	for Entry in Entries {
+		let Path = Entry
+			.map_err(|Why| format!("main-thread protocol: stock entry error: {Why}"))?
+			.path();
+		let Name = Path
+			.file_name()
+			.and_then(|Name| Name.to_str())
+			.unwrap_or("");
+		if Name.starts_with("mainThread") && Name.ends_with(".ts") {
+			Files.push(Path);
+		}
+	}
+	Files.sort();
+	let mut ByShape: BTreeMap<String, Vec<StockCustomer>> = BTreeMap::new();
+	for Path in Files {
+		let Text = std::fs::read_to_string(&Path).map_err(|Why| {
+			format!(
+				"main-thread protocol: stock customer {} not readable: {Why}",
+				Path.display()
+			)
+		})?;
+		let File = Path
+			.file_name()
+			.and_then(|Name| Name.to_str())
+			.unwrap_or("")
+			.to_string();
+		let mut Search = 0usize;
+		while let Some(Relative) = Text[Search..].find("class ") {
+			let Start = Search + Relative + "class ".len();
+			let Rest = &Text[Start..];
+			let ClassLength = Rest
+				.char_indices()
+				.take_while(|(_, Character)| {
+					Character.is_alphanumeric() || *Character == '_' || *Character == '$'
+				})
+				.map(|(Index, Character)| Index + Character.len_utf8())
+				.last()
+				.unwrap_or(0);
+			if ClassLength == 0 {
+				Search = Start;
+				continue;
+			}
+			let Class = Rest[..ClassLength].to_string();
+			let After = Start + ClassLength;
+			let Some(BraceRelative) = Text[After..].find('{') else {
+				break;
+			};
+			let Declaration = &Text[After..After + BraceRelative];
+			let Brace = After + BraceRelative;
+			let Some(End) = MatchBrace(&Text, Brace) else {
+				break;
+			};
+			if let Some(ImplementsPosition) = Declaration.find("implements") {
+				let Implements =
+					&Declaration[ImplementsPosition + "implements".len()..];
+				let mut ShapeTokens: Vec<String> = Vec::new();
+				for Part in Implements.split(',') {
+					let Trimmed = Part.trim();
+					let Token = Trimmed.rsplit('.').next().unwrap_or(Trimmed).trim();
+					if Token.starts_with("MainThread")
+						&& Token.contains("Shape")
+						&& Token.chars().all(|Character| {
+							Character.is_alphanumeric() || Character == '_'
+						})
+					{
+						ShapeTokens.push(Token.to_string());
+					}
+				}
+				if !ShapeTokens.is_empty() {
+					let Methods = ExtractClassMethods(&Text[Brace + 1..End]);
+					for Shape in ShapeTokens {
+						ByShape.entry(Shape).or_default().push(StockCustomer {
+							File: File.clone(),
+							Class: Class.clone(),
+							Methods: Methods.clone(),
+						});
+					}
+				}
+			}
+			Search = End + 1;
+		}
+	}
+
+	let mut ShapeMethods: BTreeMap<String, BTreeSet<String>> = BTreeMap::new();
+	for (Shape, Method, _) in Upstream.values() {
+		ShapeMethods
+			.entry(Shape.clone())
+			.or_default()
+			.insert(Method.clone());
+	}
+	for (Shape, Methods) in ShapeMethods {
+		if let Some(Customers) = ByShape.get(&Shape) {
+			for Method in Methods {
+				if !Customers
+					.iter()
+					.any(|Customer| Customer.Methods.contains(&Method))
+				{
+					let Found = Customers
+						.iter()
+						.map(|Customer| {
+							format!("{}#{}", Customer.File, Customer.Class)
+						})
+						.collect::<Vec<String>>()
+						.join(", ");
+					return Err(format!(
+						"main-thread protocol: stock customer for {Shape} found ({Found}) but method {Method} was not found; parser drift or inherited method"
+					));
+				}
+			}
+		}
+	}
+	Ok(ByShape)
+}
+
 fn Json(Value:&Value) -> String {
 	let mut Bytes:Vec<u8> = Vec::new();
 
 	let Formatter = serde_json::ser::PrettyFormatter::with_indent(b"\t");
 
-	let mut Serializer = serde_json::Serializer::with_formatter(&mut Bytes, Formatter);
+	let mut Serializer =
+		serde_json::Serializer::with_formatter(&mut Bytes, Formatter);
 
 	if Value.serialize(&mut Serializer).is_err() {
 		return String::new();
@@ -775,12 +940,12 @@ fn Json(Value:&Value) -> String {
 	String::from_utf8(Bytes).unwrap_or_default()
 }
 
-use std::collections::{BTreeMap, BTreeSet};
-
-use std::path::Path;
+use std::{
+	collections::{BTreeMap, BTreeSet},
+	path::Path,
+};
 
 use serde::Serialize;
-
 use serde_json::{Map, Value, json};
 
 use crate::Runtime::Error::{Enum, Result::Type};

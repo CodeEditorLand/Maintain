@@ -1,50 +1,45 @@
-//! # DecisionPolicy::Model: typed decision rows with provenance and reason
+//! # DecisionPolicy::Model: typed non-duplicated decision rows
 //!
 //! ## Contract
 //!
-//! - `Output` is the typed in-memory result of the derivation: one sorted
-//!   `Decision` row per key, a `Summary` of counts, the non-fatal `Findings`
-//!   and the canonical `Digest`.
-//! - Every row carries `Kind`, `Key`, `Value`, `Reason`, `Provenance` and
-//!   `Classified`. A row with an empty `Reason` or `Provenance`, a duplicate
-//!   `(Kind, Key)` or `Classified = false` is rejected by the strict gate.
-//! - `Schema` tags the generated artifact; `Domain` and `Version` match the
-//!   `Hosted::Derivation::Domain` constants of `Derive::Domain`.
+//! - `Output` holds one `BTreeMap<String, Decision>` keyed by `Kind/Key` plus
+//!   `Summary`, `Findings` and the canonical `Digest`.
+//! - Rows cover only decisions with no other generated owner: `Feature`,
+//!   `Capability` and `ProfileCapability` defaults derived from the existing
+//!   `Maintain.FeatureCore` projection, and `OperationClass` timeout/retry
+//!   policy authored in `Policy.rs`. RPC method ownership is NOT modelled here:
+//!   `Element/Cocoon/Source/Protocol/Generated/MainThreadProtocol.ts`
+//!   (`MainThreadMethodRows`, generated from `MainThreadProtocolPolicy.json`)
+//!   is the single ownership artifact.
+//! - No JSON artifact is emitted. Consumers read the generated typed TypeScript
+//!   and Rust projections only; `Output` itself is the in-memory typed value
+//!   carried by the derivation machine (and its cache codec).
 //!
 //! ## Limits
 //!
-//! - Data only: lookups over the generated tables live in the consuming Element
-//!   (Sky/Mountain), never here.
+//! - Data only: lookups over the generated tables live in the consuming
+//!   Element, never here.
 
-/// Schema tag of the generated decision-policy artifact.
+use std::collections::BTreeMap;
+
+/// Schema tag of the in-memory decision-policy output.
 pub const Schema:&str = "Land.DecisionPolicy/1";
 
 /// Domain id registered with `Hosted::Derivation::Domain`.
 pub const Domain:&str = "Maintain.DecisionPolicy";
 
 /// Bump when a semantic change alters the emitted decisions or certificate.
-pub const Version:&str = "decision-policy/1";
-
-/// Generated JSON artifact, relative to the Land root.
-pub const JSON_Artifact:&str =
-	".config/land/generated/decision-policy/DecisionPolicy.json";
+pub const Version:&str = "decision-policy/2";
 
 /// Generated TypeScript projection consumed by Sky/Wind.
-pub const TS_Artifact:&str =
+pub const TypeScript_Artifact:&str =
 	"Element/Sky/Source/Generated/DecisionPolicy/DecisionPolicy.ts";
 
 /// Generated Rust projection consumed by Mountain.
 pub const Rust_Artifact:&str =
 	"Element/Mountain/Configuration/Generated/DecisionPolicy/DecisionPolicy.rs";
 
-/// Rest protocol fact table (89 MainThread channels, 565 methods).
-pub const Protocol_Fact:&str =
-	"Element/Rest/Generated/Fact/vscode-protocol.json";
-
-/// Rest channel fact table (wire channel ids).
-pub const Channel_Fact:&str = "Element/Rest/Generated/Fact/channels.json";
-
-/// Generated FeatureCore projection (profiles, features, capabilities).
+/// Existing FeatureCore projection (profiles, features, capabilities).
 pub const FeatureCore_Fact:&str =
 	".config/land/generated/feature-core/FeatureCore.json";
 
@@ -53,15 +48,15 @@ pub const FeatureCore_Fact:&str =
 	Clone, Debug, Default, PartialEq, Eq, serde::Serialize, serde::Deserialize,
 )]
 pub struct Decision {
-	/// Decision family: `RpcOwner`, `OperationClass`, `Feature`, `Capability`
-	/// or `ProfileCapability`.
+	/// Decision family: `OperationClass`, `Feature`, `Capability` or
+	/// `ProfileCapability`.
 	pub Kind:String,
 
 	/// Stable lookup key within the family.
 	pub Key:String,
 
-	/// Decided value (`StockRenderer|Mountain|Split|Unclassified`, a strategy
-	/// or default, `TimeoutMs=..;RetryMs=..`, a profile capability tier).
+	/// Decided value: `TimeoutMs=..;RetryMs=..`, a feature strategy, a
+	/// capability default or a profile capability tier.
 	pub Value:String,
 
 	/// Human-readable reason the decision holds.
@@ -69,13 +64,9 @@ pub struct Decision {
 
 	/// Upstream fact or authored policy row the decision was derived from.
 	pub Provenance:String,
-
-	/// False when the row is a transitional default awaiting an explicit rule;
-	/// the strict gate rejects any unclassified row.
-	pub Classified:bool,
 }
 
-/// Row counts of the typed decision table.
+/// Row counts of the typed decision map.
 #[derive(
 	Clone,
 	Copy,
@@ -87,16 +78,6 @@ pub struct Decision {
 	serde::Deserialize,
 )]
 pub struct Summary {
-	pub RpcMethods:usize,
-
-	pub RpcStockRenderer:usize,
-
-	pub RpcMountain:usize,
-
-	pub RpcSplit:usize,
-
-	pub RpcUnclassified:usize,
-
 	pub OperationClasses:usize,
 
 	pub Features:usize,
@@ -106,8 +87,6 @@ pub struct Summary {
 	pub ProfileCapabilities:usize,
 
 	pub Total:usize,
-
-	pub Unclassified:usize,
 }
 
 /// One non-fatal derivation or validation finding.
@@ -118,7 +97,7 @@ pub struct Finding {
 	/// `Error`, `Warning` or `Note`.
 	pub Severity:String,
 
-	/// Stable finding code, e.g. `decision-unclassified`.
+	/// Stable finding code, e.g. `decision-duplicate`.
 	pub Code:String,
 
 	pub Message:String,
@@ -137,7 +116,8 @@ pub struct Output {
 
 	pub Version:String,
 
-	pub Decisions:Vec<Decision>,
+	/// Decisions keyed by `Kind/Key`; `BTreeMap` gives deterministic order.
+	pub Decisions:BTreeMap<String, Decision>,
 
 	pub Summary:Summary,
 

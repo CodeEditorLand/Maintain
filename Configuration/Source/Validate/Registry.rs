@@ -120,6 +120,11 @@ pub fn All() -> Vec<Checker> {
 
 			Run:crate::Validate::Check::Inventory_Drift::Run,
 		},
+		Checker {
+			Name:"generator-scripts",
+
+			Run:crate::Validate::Check::Generator_Scripts::Run,
+		},
 	]
 }
 

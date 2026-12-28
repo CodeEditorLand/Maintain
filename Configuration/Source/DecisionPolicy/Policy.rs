@@ -1,47 +1,28 @@
-//! # DecisionPolicy::Policy: the one authored Land decision overlay
+//! # DecisionPolicy::Policy: the non-inferable Land exceptions only
 //!
 //! ## Contract
 //!
-//! - `Stock_Channels`: MainThread channels whose registration/unregistration
-//!   and change methods the stock renderer owns. Everything else is derived by
-//!   `Classify_Rpc_Owner` from the upstream method name and channel; no method
-//!   list is copied here.
-//! - `Split_Methods`: explicit transitional dual-path methods (request/result
-//!   or awaited registration) that must stay `Split` until a renderer-reply
-//!   wait exists. A method not matched by any rule is `Unclassified` with
-//!   `Classified = false`; the strict gate rejects it.
-//! - `Operation_Classes`: Land operation-class timeout/retry policy, replacing
-//!   scattered per-site literals. `Timeout_Milliseconds` is 0 when the class
-//!   has no timeout and only a retry interval; `Retry_Milliseconds` is 0 when
-//!   the class has no retry interval.
+//! - `Operation_Classes`: the only authored table in this domain. Timeout and
+//!   retry intervals are Land operation-class policy, not derivable from
+//!   upstream VS Code facts or FeatureCore, so each row is an explicit
+//!   exception carrying the class, timeout/retry milliseconds and the literal
+//!   sites it replaces. `Timeout_Milliseconds` is 0 when the class has no
+//!   timeout and only a retry interval; `Retry_Milliseconds` is 0 when the
+//!   class has no retry interval.
+//! - RPC ownership, feature/capability/profile defaults and channel strings are
+//!   NOT authored here: they have generated owners (`MainThreadProtocol.ts`,
+//!   `FeatureCore.json`, `channels.json`). Do not add a method list, channel
+//!   list, feature table or ownership boolean to this file.
 //!
 //! ## Limits
 //!
-//! - This file is the only authored decision table; the artifact is derived
-//!   from it plus the Rest protocol facts and FeatureCore. Do not add a second
-//!   copy of a method name, channel list or timeout literal in a consumer.
+//! - Adding a row here is a product-policy decision; a consumer that needs a
+//!   new timeout must extend this table and read it through the generated
+//!   lookup, never keep a local literal.
 
 use super::Model::Decision;
 
-/// MainThread channels whose registration/unregistration/change methods are
-/// owned by the stock renderer (first audited batch).
-pub const Stock_Channels:&[&str] = &[
-	"MainThreadLanguageFeatures",
-	"MainThreadDiagnostics",
-	"MainThreadDecorations",
-];
-
-/// Explicit transitional `Split` methods (base name without the leading `$`).
-pub const Split_Methods:&[&str] = &[
-	"executeCommand",
-	"tryApplyEdits",
-	"register",
-	"update",
-	"setLanguageConfiguration",
-	"resolvePasteFileData",
-];
-
-/// One authored operation-class timeout/retry policy row.
+/// One authored operation-class timeout/retry policy exception.
 #[derive(Clone, Copy, Debug)]
 pub struct Operation_Class {
 	/// Operation class key, e.g. `Rpc.Request`.
@@ -164,80 +145,6 @@ pub const Operation_Classes:&[Operation_Class] = &[
 	},
 ];
 
-/// Strip one leading `$` from an ext-host wire method name.
-pub fn Base_Method(Method:&str) -> &str {
-	Method.strip_prefix('$').unwrap_or(Method)
-}
-
-/// Classify one MainThread RPC method into a typed ownership decision.
-///
-/// Returns `(Owner, Reason, Rule, Classified)`. `Rule` names the policy rule
-/// that fired so the provenance can name it.
-pub fn Classify_Rpc_Owner(
-	Channel:&str,
-
-	Method:&str,
-) -> (&'static str, String, &'static str, bool) {
-	let Base = Base_Method(Method);
-
-	let Is_Registration = Base.starts_with("register")
-		|| Base.starts_with("unregister")
-		|| matches!(Base, "changeMany" | "clear" | "onDidChange");
-
-	if Stock_Channels.contains(&Channel) && Is_Registration {
-		return (
-			"StockRenderer",
-			String::from(
-				"stock renderer owns this registration/change method on an audited stock channel",
-			),
-			"StockRendererChannelRule",
-			true,
-		);
-	}
-
-	if Base.starts_with("provide") || Base.starts_with("prepare") {
-		return (
-			"Mountain",
-			String::from(
-				"provider invocation method is Mountain-owned and never relays raw",
-			),
-			"ProviderInvocationRule",
-			true,
-		);
-	}
-
-	if Base.starts_with("emit") {
-		return (
-			"Split",
-			String::from(
-				"event wire stays transitional dual path until event ownership is migrated",
-			),
-			"EventWireSplitRule",
-			true,
-		);
-	}
-
-	if Split_Methods.contains(&Base) {
-		return (
-			"Split",
-			String::from(
-				"explicit transitional dual path: request/result or awaited registration",
-			),
-			"ExplicitSplitRule",
-			true,
-		);
-	}
-
-	(
-		"Unclassified",
-		String::from(
-			"unclassified: no owner rule matched; preserve dual path and audit before classifying",
-		),
-		"UnclassifiedDefault",
-		false,
-	)
-}
-
 /// Build the authored operation-class decision rows.
 pub fn Operation_Class_Decisions() -> Vec<Decision> {
 	let mut Out:Vec<Decision> = Vec::new();
@@ -258,8 +165,6 @@ pub fn Operation_Class_Decisions() -> Vec<Decision> {
 			Provenance:String::from(
 				"Maintain.DecisionPolicy.Policy#Operation_Classes",
 			),
-
-			Classified:true,
 		});
 	}
 

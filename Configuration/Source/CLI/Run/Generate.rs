@@ -19,6 +19,8 @@ pub mod CommandWire;
 
 pub mod ContributionGraph;
 
+pub mod DecisionPolicy;
+
 pub mod Derive;
 
 pub mod Derivations;

@@ -1,26 +1,27 @@
-//! # DecisionPolicy::Gate: strict classification and freshness gate
+//! # DecisionPolicy::Gate: classification and freshness gate
 //!
 //! ## Contract
 //!
 //! - `Check(Root)`: derives the decision policy through `Derive::Fn`, runs
-//!   `Validate_Fn(&Output, true)` and rejects any `Error` finding (including
-//!   unclassified RPC methods, duplicate keys, empty provenance and summary
-//!   drift). Then compares every rendered artifact with the bytes on disk and
-//!   refuses missing or stale files with the exact regeneration command.
+//!   `Validate_Fn(&Output)` and rejects any `Error` finding (empty reason or
+//!   provenance, map-key drift, summary drift). Then compares both rendered
+//!   typed projections with the bytes on disk and refuses missing or stale
+//!   files with the exact regeneration command.
 //! - Read-only: never writes an artifact or a fact.
 //!
 //! ## Limits
 //!
 //! - Wired as `Gate::Derivation::DecisionPolicyCheck` and as the catalog row's
-//!   `Gate` when the domain is registered; until then it is callable from
-//!   `Maintain DecisionPolicy --Check` once that verb is added.
+//!   `Gate`; `Maintain DecisionPolicy --Check` and plain `Maintain
+//!   DecisionPolicy` call it through the catalog registration owned by
+//!   maintain-codegen-unification.
 
 use std::path::Path;
 
 /// Regeneration command named by every stale or missing artifact refusal.
 pub const Regen:&str = "cargo run -q -p Maintain -- DecisionPolicy";
 
-/// Run the strict classification gate and artifact freshness check.
+/// Run the classification gate and artifact freshness check.
 ///
 /// # Errors
 ///
@@ -29,7 +30,7 @@ pub fn Check(Root:&Path) -> Result<(), String> {
 	let Output = super::Derive::Fn(Root)?;
 
 	let Findings:Vec<super::Model::Finding> =
-		super::Derive::Validate_Fn(&Output, true)
+		super::Derive::Validate_Fn(&Output)
 			.into_iter()
 			.filter(|Each| Each.Severity == "Error")
 			.collect();

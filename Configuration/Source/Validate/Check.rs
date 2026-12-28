@@ -29,6 +29,8 @@ pub mod Fact_Derived_Keys;
 
 pub mod Facts;
 
+pub mod Generator_Scripts;
+
 pub mod Golden;
 
 pub mod Inventory_Drift;

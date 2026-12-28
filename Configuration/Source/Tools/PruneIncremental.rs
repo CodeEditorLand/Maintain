@@ -522,7 +522,7 @@ pub(crate) fn Run_With_Probe(
 		let RunDir = TrashRoot.join(format!(
 			"run-{}-{}",
 			std::process::id(),
-			Now_Nanos()
+			Hosted::Time::Now_Nanos::Fn()
 		));
 
 		if let Err(Cause) = std::fs::create_dir_all(&RunDir) {
@@ -1493,14 +1493,6 @@ fn Is_Real_Dir(Path:&Path) -> bool {
 	std::fs::symlink_metadata(Path)
 		.map(|Each| Each.file_type().is_dir() && !Each.file_type().is_symlink())
 		.unwrap_or(false)
-}
-
-/// Nanoseconds since the Unix epoch for the unique trash run directory name.
-fn Now_Nanos() -> u128 {
-	std::time::SystemTime::now()
-		.duration_since(UNIX_EPOCH)
-		.map(|Each| Each.as_nanos())
-		.unwrap_or(0)
 }
 
 /// Modification time in milliseconds since the Unix epoch (0 when unknown).

@@ -1,23 +1,25 @@
-//! # DecisionPolicy::Tests: pure classification, derivation and render tests
+//! # DecisionPolicy::Tests: pure derivation, validation and render tests
 //!
 //! ## Contract
 //!
-//! - `Fixture()` writes the three upstream inputs (protocol fact, channel fact,
-//!   FeatureCore projection) into an OS temp directory only; no test writes
-//!   under the repository root or invokes an external tool.
-//! - Tests cover the classification rules, total row coverage, summary counts,
-//!   provenance/reason presence, strict-vs-non-strict validation, duplicate and
-//!   empty-provenance rejection, deterministic digest and the generated
-//!   TypeScript/Rust/JSON renderings.
+//! - `Fixture()` writes the FeatureCore projection into an OS temp directory
+//!   only; no test writes under the repository root or invokes an external
+//!   tool.
+//! - Tests cover the non-duplicated families (operation classes, features,
+//!   capabilities, profile capabilities), absence of RPC ownership rows,
+//!   summary counts, provenance/reason presence, validation rejection of empty
+//!   provenance/key drift/summary drift, deterministic digest and the generated
+//!   TypeScript/Rust projections with no JSON artifact.
 //!
 //! ## Limits
 //!
-//! - The real 89-channel / 565-method derivation is exercised by the catalog
-//!   gate after rebuild (`Maintain DecisionPolicy --Check`), not here.
+//! - The real FeatureCore derivation (96 profiles / 83 features / 33
+//!   capabilities) is exercised by the catalog gate after rebuild (`Maintain
+//!   DecisionPolicy --Check`), not here.
 
 use super::{
 	Derive::{Digest_Of, Fn, Validate_Fn},
-	Model::{Decision, Output},
+	Model::Output,
 	Policy,
 	Render,
 };
@@ -26,33 +28,8 @@ fn Fixture() -> std::path::PathBuf {
 	let Dir = std::env::temp_dir()
 		.join(format!("land-decision-policy-test-{}", std::process::id()));
 
-	let Fact = Dir.join("Element/Rest/Generated/Fact");
-
-	std::fs::create_dir_all(&Fact).expect("create fact directory");
-
 	std::fs::create_dir_all(Dir.join(".config/land/generated/feature-core"))
 		.expect("create feature-core directory");
-
-	let Protocol = serde_json::json!({
-		"protocol":{
-			"channels":{
-				"MainThreadLanguageFeatures":{
-					"methods":{
-						"$registerHoverProvider":{},
-						"$unregister":{},
-						"$emitCodeLensEvent":{},
-						"$provideHover":{}
-					}
-				},
-				"MainThreadStatusBar":{
-					"methods":{
-						"$setEntry":{},
-						"$disposeEntry":{}
-					}
-				}
-			}
-		}
-	});
 
 	let FeatureCore = serde_json::json!({
 		"Features":[
@@ -81,15 +58,6 @@ fn Fixture() -> std::path::PathBuf {
 	});
 
 	std::fs::write(
-		Fact.join("vscode-protocol.json"),
-		serde_json::to_string(&Protocol).expect("serialize protocol"),
-	)
-	.expect("write protocol fact");
-
-	std::fs::write(Fact.join("channels.json"), "[]")
-		.expect("write channel fact");
-
-	std::fs::write(
 		Dir.join(".config/land/generated/feature-core/FeatureCore.json"),
 		serde_json::to_string(&FeatureCore).expect("serialize feature core"),
 	)
@@ -100,69 +68,8 @@ fn Fixture() -> std::path::PathBuf {
 
 fn Cleanup(Dir:&std::path::Path) { let _ = std::fs::remove_dir_all(Dir); }
 
-fn Find<'A>(Output:&'A Output, Kind:&str, Key:&str) -> &'A Decision {
-	Output
-		.Decisions
-		.iter()
-		.find(|Each| Each.Kind == Kind && Each.Key == Key)
-		.unwrap_or_else(|| panic!("missing decision {Kind} {Key}"))
-}
-
 #[test]
-fn Classify_Total_For_Stock_Provider_Event_And_Unclassified() {
-	assert_eq!(
-		Policy::Classify_Rpc_Owner(
-			"MainThreadLanguageFeatures",
-			"$registerHoverProvider"
-		)
-		.0,
-		"StockRenderer"
-	);
-
-	assert_eq!(
-		Policy::Classify_Rpc_Owner("MainThreadLanguageFeatures", "$unregister")
-			.0,
-		"StockRenderer"
-	);
-
-	assert_eq!(
-		Policy::Classify_Rpc_Owner(
-			"MainThreadLanguageFeatures",
-			"$emitCodeLensEvent"
-		)
-		.0,
-		"Split"
-	);
-
-	assert_eq!(
-		Policy::Classify_Rpc_Owner(
-			"MainThreadLanguageFeatures",
-			"$provideHover"
-		)
-		.0,
-		"Mountain"
-	);
-
-	assert_eq!(
-		Policy::Classify_Rpc_Owner("MainThreadDiagnostics", "$changeMany").0,
-		"StockRenderer"
-	);
-
-	assert_eq!(
-		Policy::Classify_Rpc_Owner("MainThreadDecorations", "$onDidChange").0,
-		"StockRenderer"
-	);
-
-	let Unclassified =
-		Policy::Classify_Rpc_Owner("MainThreadStatusBar", "$setEntry");
-
-	assert_eq!(Unclassified.0, "Unclassified");
-
-	assert!(!Unclassified.3);
-}
-
-#[test]
-fn Fn_Derives_Every_Family_With_Provenance_And_Reason() {
+fn Fn_Derives_Only_Non_Duplicated_Families() {
 	let Dir = Fixture();
 
 	let Output = Fn(&Dir).expect("derive fixture");
@@ -172,68 +79,48 @@ fn Fn_Derives_Every_Family_With_Provenance_And_Reason() {
 	assert_eq!(Output.Domain, super::Model::Domain);
 
 	assert_eq!(
-		Find(
-			&Output,
-			"RpcOwner",
-			"MainThreadLanguageFeatures.registerHoverProvider"
-		)
-		.Value,
-		"StockRenderer"
-	);
-
-	assert!(
-		Find(
-			&Output,
-			"RpcOwner",
-			"MainThreadLanguageFeatures.registerHoverProvider"
-		)
-		.Classified
+		Output.Decisions.get("Feature/FeatureCore").expect("feature row").Value,
+		"UpstreamTypeScriptShim"
 	);
 
 	assert_eq!(
-		Find(
-			&Output,
-			"RpcOwner",
-			"MainThreadLanguageFeatures.emitCodeLensEvent"
-		)
-		.Value,
-		"Split"
-	);
-
-	assert_eq!(
-		Find(&Output, "RpcOwner", "MainThreadLanguageFeatures.provideHover")
+		Output
+			.Decisions
+			.get("Capability/Tier.IPC")
+			.expect("capability row")
 			.Value,
 		"Mountain"
 	);
 
-	let Statusbar = Find(&Output, "RpcOwner", "MainThreadStatusBar.setEntry");
-
-	assert_eq!(Statusbar.Value, "Unclassified");
-
-	assert!(!Statusbar.Classified);
-
-	assert!(Statusbar.Provenance.contains(
-		"vscode-protocol.json#protocol.channels.MainThreadStatusBar.methods.$setEntry"
-	));
-
 	assert_eq!(
-		Find(&Output, "Feature", "FeatureCore").Value,
-		"UpstreamTypeScriptShim"
-	);
-
-	assert_eq!(Find(&Output, "Capability", "Tier.IPC").Value, "Mountain");
-
-	assert_eq!(
-		Find(&Output, "ProfileCapability", "debug-bundled.Auth").Value,
+		Output
+			.Decisions
+			.get("ProfileCapability/debug-bundled.Auth")
+			.expect("profile capability row")
+			.Value,
 		"Node"
 	);
 
 	assert_eq!(
-		Find(&Output, "OperationClass", "Rpc.Request").Value,
+		Output
+			.Decisions
+			.get("OperationClass/Rpc.Request")
+			.expect("operation class row")
+			.Value,
 		"TimeoutMs=15000;RetryMs=0"
 	);
 
-	for Row in &Output.Decisions {
+	assert!(
+		!Output.Decisions.keys().any(|Each| Each.contains("RpcOwner")),
+		"RPC ownership must not be duplicated here; MainThreadProtocol.ts owns it"
+	);
+
+	assert!(
+		!Output.Decisions.values().any(|Each| Each.Kind == "RpcOwner"),
+		"no RpcOwner decision rows"
+	);
+
+	for Row in Output.Decisions.values() {
 		assert!(!Row.Reason.trim().is_empty(), "empty reason {}", Row.Key);
 
 		assert!(
@@ -242,16 +129,6 @@ fn Fn_Derives_Every_Family_With_Provenance_And_Reason() {
 			Row.Key
 		);
 	}
-
-	assert_eq!(Output.Summary.RpcMethods, 6);
-
-	assert_eq!(Output.Summary.RpcStockRenderer, 2);
-
-	assert_eq!(Output.Summary.RpcMountain, 1);
-
-	assert_eq!(Output.Summary.RpcSplit, 1);
-
-	assert_eq!(Output.Summary.RpcUnclassified, 2);
 
 	assert_eq!(
 		Output.Summary.OperationClasses,
@@ -266,69 +143,58 @@ fn Fn_Derives_Every_Family_With_Provenance_And_Reason() {
 
 	assert_eq!(Output.Summary.Total, Output.Decisions.len());
 
-	assert_eq!(Output.Summary.Unclassified, 2);
+	assert_eq!(Output.Findings, Vec::new());
 
 	Cleanup(&Dir);
 }
 
 #[test]
-fn Validate_Rejects_Unclassified_Only_When_Strict() {
-	let Dir = Fixture();
-
-	let Output = Fn(&Dir).expect("derive fixture");
-
-	let Non_Strict = Validate_Fn(&Output, false);
-
-	assert!(Non_Strict.iter().any(|Each| {
-		Each.Code == "decision-unclassified" && Each.Severity == "Note"
-	}));
-
-	assert!(!Non_Strict.iter().any(|Each| Each.Severity == "Error"));
-
-	let Strict = Validate_Fn(&Output, true);
-
-	assert!(Strict.iter().any(|Each| {
-		Each.Code == "decision-unclassified" && Each.Severity == "Error"
-	}));
-
-	Cleanup(&Dir);
-}
-
-#[test]
-fn Validate_Rejects_Duplicate_And_Empty_Provenance() {
+fn Validate_Rejects_Empty_Provenance_Key_Drift_And_Summary_Drift() {
 	let Dir = Fixture();
 
 	let mut Output = Fn(&Dir).expect("derive fixture");
 
-	let Duplicate = Output.Decisions[0].clone();
+	Output
+		.Decisions
+		.get_mut("Feature/FeatureCore")
+		.expect("feature row")
+		.Provenance
+		.clear();
 
-	Output.Decisions.push(Duplicate);
-
-	let Findings = Validate_Fn(&Output, false);
-
-	assert!(Findings.iter().any(|Each| {
-		Each.Code == "decision-duplicate" && Each.Severity == "Error"
-	}));
-
-	assert!(Findings.iter().any(|Each| {
-		Each.Code == "decision-summary-drift" && Each.Severity == "Error"
-	}));
-
-	Output.Decisions.pop();
-
-	Output.Decisions[0].Provenance.clear();
-
-	let Findings = Validate_Fn(&Output, false);
+	let Findings = Validate_Fn(&Output);
 
 	assert!(Findings.iter().any(|Each| {
 		Each.Code == "decision-empty-provenance" && Each.Severity == "Error"
 	}));
 
+	let mut Output = Fn(&Dir).expect("derive fixture");
+
+	Output.Summary.Total += 1;
+
+	let Findings = Validate_Fn(&Output);
+
+	assert!(Findings.iter().any(|Each| {
+		Each.Code == "decision-summary-drift" && Each.Severity == "Error"
+	}));
+
+	let mut Output = Fn(&Dir).expect("derive fixture");
+
+	let Row =
+		Output.Decisions.remove("Feature/FeatureCore").expect("feature row");
+
+	Output.Decisions.insert(String::from("Feature/WrongKey"), Row);
+
+	let Findings = Validate_Fn(&Output);
+
+	assert!(Findings.iter().any(|Each| {
+		Each.Code == "decision-key-drift" && Each.Severity == "Error"
+	}));
+
 	Cleanup(&Dir);
 }
 
 #[test]
-fn Digest_And_Render_Are_Deterministic() {
+fn Digest_And_Render_Are_Deterministic_With_Typed_Projections_Only() {
 	let Dir = Fixture();
 
 	let First = Fn(&Dir).expect("derive fixture");
@@ -343,11 +209,10 @@ fn Digest_And_Render_Are_Deterministic() {
 
 	assert_eq!(First.Decisions, Second.Decisions);
 
-	let JSON = Render::JSON(&First);
-
-	assert!(JSON.ends_with('\n'));
-
-	let Round:Output = serde_json::from_str(&JSON).expect("round-trip JSON");
+	let Round:Output = serde_json::from_str(
+		&serde_json::to_string(&First).expect("encode cache"),
+	)
+	.expect("decode cache");
 
 	assert_eq!(Round, First);
 
@@ -355,34 +220,86 @@ fn Digest_And_Render_Are_Deterministic() {
 
 	assert!(TS.contains("Generated by Maintain DecisionPolicy"));
 
-	assert!(TS.contains("LookupRpcOwnership"));
+	assert!(TS.contains("decision-policy/2"));
 
-	assert!(
-		TS.contains("\"MainThreadLanguageFeatures.registerHoverProvider\"")
-	);
+	assert!(TS.contains("LookupOperationClass"));
 
 	assert!(TS.contains(
 		"\"Rpc.Request\": { TimeoutMilliseconds: 15000, RetryMilliseconds: 0"
 	));
 
+	assert!(TS.contains("FeatureDefaults"));
+
+	assert!(TS.contains("CapabilityDefaults"));
+
+	assert!(TS.contains("ProfileCapabilities"));
+
+	assert!(!TS.contains("RpcOwnership"));
+
+	assert!(!TS.contains("RpcOwner"));
+
 	let Rust = Render::Rust(&First);
 
 	assert!(Rust.contains("Generated by Maintain DecisionPolicy"));
 
-	assert!(
-		Rust.contains("pub fn Rpc_Owner(Key:&str) -> Option<&'static str>")
-	);
-
 	assert!(Rust.contains("pub fn Operation_Timeout_Milliseconds"));
 
+	assert!(Rust.contains("pub fn Operation_Retry_Milliseconds"));
+
 	assert!(Rust.contains("(\"Rpc.Request\", 15000, 0,"));
+
+	assert!(Rust.contains("FEATURE_STRATEGIES"));
+
+	assert!(Rust.contains("CAPABILITY_DEFAULTS"));
+
+	assert!(Rust.contains("PROFILE_CAPABILITIES"));
+
+	assert!(!Rust.contains("RPC_OWNERS"));
+
+	assert!(!Rust.contains("Rpc_Owner"));
 
 	let Artifacts =
 		Render::Artifacts(&super::Derive::Input::New(Dir.clone()), &First);
 
-	assert_eq!(Artifacts.len(), 3);
+	assert_eq!(Artifacts.len(), 2);
 
-	assert_eq!(Render::JSON(&Second), JSON);
+	assert!(Artifacts.iter().all(|Each| {
+		!Each.Path.extension().is_some_and(|Extension| Extension == "json")
+	}));
+
+	assert!(Artifacts[0].Path.ends_with("DecisionPolicy.ts"));
+
+	assert!(Artifacts[1].Path.ends_with("DecisionPolicy.rs"));
+
+	assert_eq!(Render::TypeScript(&Second), TS);
+
+	assert_eq!(Render::Rust(&Second), Rust);
 
 	Cleanup(&Dir);
+}
+
+#[test]
+fn Operation_Class_Exceptions_Are_Unique_And_Complete() {
+	assert_eq!(Policy::Operation_Classes.len(), 17);
+
+	let mut Classes:Vec<&str> =
+		Policy::Operation_Classes.iter().map(|Each| Each.Class).collect();
+
+	Classes.sort_unstable();
+
+	let Before = Classes.len();
+
+	Classes.dedup();
+
+	assert_eq!(Classes.len(), Before, "duplicate operation class");
+
+	for Each in Policy::Operation_Classes {
+		assert!(Each.Timeout_Milliseconds > 0 || Each.Retry_Milliseconds > 0);
+
+		assert!(!Each.Reason.trim().is_empty());
+	}
+
+	let Rows = Policy::Operation_Class_Decisions();
+
+	assert_eq!(Rows.len(), Policy::Operation_Classes.len());
 }

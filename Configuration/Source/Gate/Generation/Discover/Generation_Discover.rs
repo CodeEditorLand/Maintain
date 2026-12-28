@@ -10,9 +10,9 @@
 //!   shared contract.
 
 /// Discover every generator the tree declares:
-/// `Codegen::Engine::All::Operations::Const`, the
-/// `Build::Transaction::Mountain` pipeline, the Water Emit module list and the
-/// Exchange custom dialect scan.
+/// `Codegen::Engine::All::Operations::Const` (each resolved to its concrete
+/// source file under `Codegen/`), the `Build::Transaction::Mountain` pipeline,
+/// the Water Emit module list and the Exchange custom dialect scan.
 pub fn Fn(
 	LandRoot:&Path,
 ) -> Result<
@@ -35,9 +35,7 @@ pub fn Fn(
 			crate::Gate::Generation::Discover::Generation_Discovered::Struct {
 				ID:format!("Maintain.Codegen.{Name}"),
 				Producer,
-				Source:format!(
-					"Element/Maintain/Configuration/Source/Codegen/{Name}.rs"
-				),
+				Source:Codegen_Source(LandRoot, Name)?,
 			},
 		);
 	}
@@ -395,6 +393,35 @@ pub fn Fn(
 	}
 
 	Ok(Out)
+}
+
+/// Resolve the actual source file of one `Codegen::Engine::All::Operations`
+/// generator. The ledger records the concrete leaf that owns the generator
+/// (a `Generator/<Name>.rs`, `Generator/<Name>/Fn.rs`, `Output/<Name>.rs`,
+/// `Engine/<Name>.rs` or `Codegen/<Name>.rs`); discovery must name that same
+/// file, never a path that does not exist.
+fn Codegen_Source(LandRoot:&Path, Name:&str) -> Result<String, String> {
+	let Base = "Element/Maintain/Configuration/Source/Codegen";
+
+	for Relative in [
+		format!("Generator/{Name}/Fn.rs"),
+		format!("Generator/{Name}/Run.rs"),
+		format!("Generator/{Name}.rs"),
+		format!("Output/{Name}.rs"),
+		format!("Output/{Name}/Fn.rs"),
+		format!("Engine/{Name}.rs"),
+		format!("{Name}.rs"),
+	] {
+		let Candidate = format!("{Base}/{Relative}");
+
+		if LandRoot.join(&Candidate).is_file() {
+			return Ok(Candidate);
+		}
+	}
+
+	Err(format!(
+		"codegen generator `{Name}` has no source file under `{Base}`"
+	))
 }
 
 use std::path::{Path, PathBuf};

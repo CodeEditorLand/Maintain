@@ -1,0 +1,1419 @@
+//! # StateAuthority: the one Rust-owned state-authority matrix derivation
+//!
+//! ## Contract
+//!
+//! - `Fn(Root) -> Result<Output, String>` reads the same source facts the
+//!   retired `.mjs` pair read: `Element/Sky/Model/Services.json` upstream
+//!   service facts, the generated ownership policy
+//!   `Element/Cocoon/Source/Protocol/Generated/MainThreadProtocol.ts`, Sky
+//!   bridge gates/channels in `Element/Sky/Source/Function/Sky/Bridge/`,
+//!   `InstallSkyBridge.ts` `DOMMirrorChannels` and Wind's `SkyEvent.ts`.
+//! - `Output` is the typed `Land.StateAuthority/1` matrix: nine domain rows,
+//!   summary counts, per-source SHA-256 digests, generator provenance and a
+//!   canonical digest. `TypeScript(Output)` emits the typed projection
+//!   `Element/Sky/Source/Generated/StateAuthority/StateAuthority.ts` (`export
+//!   const StateAuthorityMatrix = {...} as const`); no internal JSON artifact
+//!   is emitted.
+//! - `Domain` implements `Hosted::Derivation::Domain`
+//!   (`Maintain.StateAuthority`, `state-authority/1`); `Check(Root)` is the
+//!   read-only drift gate that derives fresh bytes and rejects a stale or
+//!   missing StateAuthority.ts projection.
+//! - Generator: `cargo run -q -p Maintain -- StateAuthority`; gate: `cargo run
+//!   -q -p Maintain -- StateAuthority --Check`.
+//!
+//! ## Limits
+//!
+//! - Static source inspection only; it never runs the workbench, Mountain or
+//!   Cocoon. Report-only rows name duplicated caches/registries whose authority
+//!   split is not yet settled by a single source fact.
+//! - `Machine::Emit::<Domain>` is the only write path; `Fn` and `Check` never
+//!   write artifacts.
+
+/// Schema tag of the generated state-authority matrix.
+pub const Schema:&str = "Land.StateAuthority/1";
+
+/// Domain id registered with `Hosted::Derivation::Domain`.
+pub const Domain_ID:&str = "Maintain.StateAuthority";
+
+/// Bump when a semantic change alters the emitted matrix or digest.
+pub const Version:&str = "state-authority/1";
+
+/// Provenance producer named by the generated artifact.
+pub const Generator:&str = "Maintain StateAuthority";
+
+/// Exact regeneration command recorded in the artifact.
+pub const Regen:&str = "cargo run -q -p Maintain -- StateAuthority";
+
+/// Generated typed TypeScript projection consumed by Sky's static test.
+pub const TS_Artifact:&str =
+	"Element/Sky/Source/Generated/StateAuthority/StateAuthority.ts";
+
+const ServicesPath:&str = "Element/Sky/Model/Services.json";
+
+const CocoonPolicyPath:&str =
+	"Element/Cocoon/Source/Protocol/Generated/MainThreadProtocol.ts";
+
+const BridgeDirectory:&str = "Element/Sky/Source/Function/Sky/Bridge";
+
+const SkyBridgePath:&str =
+	"Element/Sky/Source/Function/Sky/Bridge/Function/InstallSkyBridge.ts";
+
+const SkyEventPath:&str = "Element/Wind/Source/IPC/SkyEvent.ts";
+
+/// Input of the state-authority derivation: the Land root.
+#[derive(Clone, Debug, Default)]
+pub struct Input {
+	pub Root:std::path::PathBuf,
+}
+
+impl Input {
+	pub fn New(Root:impl Into<std::path::PathBuf>) -> Self {
+		Input { Root:Root.into() }
+	}
+}
+
+/// Upstream VS Code service fact carried by `Services.json`.
+#[derive(
+	Clone, Debug, Default, PartialEq, Eq, serde::Serialize, serde::Deserialize,
+)]
+pub struct ServiceUpstream {
+	pub Table:String,
+
+	pub ID:String,
+
+	pub Symbol:String,
+
+	pub Module:String,
+
+	pub Line:u64,
+
+	pub SourceSHA256:String,
+}
+
+/// One `__CEL_SERVICES__` bag key and its upstream service fact.
+#[derive(
+	Clone, Debug, Default, PartialEq, Eq, serde::Serialize, serde::Deserialize,
+)]
+pub struct ServiceFact {
+	pub BagKey:String,
+
+	pub Present:bool,
+
+	pub Upstream:Option<ServiceUpstream>,
+}
+
+/// One derived Sky gate constant (`const <Symbol> = <Expression>;`).
+#[derive(
+	Clone, Debug, Default, PartialEq, Eq, serde::Serialize, serde::Deserialize,
+)]
+pub struct GateFact {
+	pub Symbol:String,
+
+	pub Expression:Option<String>,
+
+	pub Present:bool,
+
+	pub NativeRPC:bool,
+}
+
+/// One Sky projection row of a state domain.
+#[derive(
+	Clone, Debug, Default, PartialEq, Eq, serde::Serialize, serde::Deserialize,
+)]
+pub struct Projection {
+	pub Component:String,
+
+	pub Path:String,
+
+	pub Role:String,
+
+	pub Gate:GateFact,
+
+	pub TaskOwnerPredicate:Option<String>,
+}
+
+/// Generated Cocoon MainThread ownership fact for one shape.
+#[derive(
+	Clone, Debug, Default, PartialEq, Eq, serde::Serialize, serde::Deserialize,
+)]
+pub struct CocoonOwnership {
+	pub Source:String,
+
+	pub Set:String,
+
+	pub Methods:usize,
+
+	pub MethodNames:Vec<String>,
+
+	pub Present:bool,
+}
+
+/// One mirror verdict (deleted, gated, pending or report-only).
+#[derive(
+	Clone, Debug, Default, PartialEq, Eq, serde::Serialize, serde::Deserialize,
+)]
+pub struct Mirror {
+	pub Path:String,
+
+	pub Symbol:String,
+
+	pub Status:String,
+}
+
+/// One `sky://` channel and its `cel:*` DOM diagnostic mirror.
+#[derive(
+	Clone, Debug, Default, PartialEq, Eq, serde::Serialize, serde::Deserialize,
+)]
+pub struct DomMirror {
+	pub Channel:String,
+
+	pub DomEvent:Option<String>,
+}
+
+/// One removed symbol checked absent from the status-bar installer.
+#[derive(
+	Clone, Debug, Default, PartialEq, Eq, serde::Serialize, serde::Deserialize,
+)]
+pub struct RemovedSymbol {
+	pub Symbol:String,
+
+	pub Absent:bool,
+}
+
+/// One wildcard language-provider install site and its gate state.
+#[derive(
+	Clone, Debug, Default, PartialEq, Eq, serde::Serialize, serde::Deserialize,
+)]
+pub struct InstallSite {
+	pub Path:String,
+
+	pub Symbol:String,
+
+	pub NativeGatePresent:bool,
+}
+
+/// One domain row of the state-authority matrix.
+#[derive(
+	Clone, Debug, Default, PartialEq, Eq, serde::Serialize, serde::Deserialize,
+)]
+pub struct DomainRow {
+	pub Domain:String,
+
+	pub Authority:String,
+
+	pub Services:Vec<ServiceFact>,
+
+	pub CocoonOwnership:Option<CocoonOwnership>,
+
+	pub Projections:Vec<Projection>,
+
+	pub Channels:Vec<String>,
+
+	pub DomMirrors:Vec<DomMirror>,
+
+	pub RemovedSymbols:Vec<RemovedSymbol>,
+
+	pub Mirrors:Vec<Mirror>,
+
+	pub InstallSites:Vec<InstallSite>,
+}
+
+/// Source paths the matrix is derived from.
+#[derive(
+	Clone, Debug, Default, PartialEq, Eq, serde::Serialize, serde::Deserialize,
+)]
+pub struct DerivedFrom {
+	pub UpstreamServices:String,
+
+	pub CocoonOwnershipPolicy:String,
+
+	pub SkyBridgeDirectory:String,
+}
+
+/// Row counts of the matrix.
+#[derive(
+	Clone, Debug, Default, PartialEq, Eq, serde::Serialize, serde::Deserialize,
+)]
+pub struct Summary {
+	pub Domains:usize,
+
+	pub Deleted:usize,
+
+	pub Gated:usize,
+
+	pub Pending:usize,
+
+	pub ReportOnly:usize,
+
+	pub UpstreamLanguageMethods:usize,
+
+	pub UpstreamDiagnosticsMethods:usize,
+
+	pub UpstreamDecorationMethods:usize,
+}
+
+/// Typed output of the state-authority derivation.
+#[derive(
+	Clone, Debug, Default, PartialEq, Eq, serde::Serialize, serde::Deserialize,
+)]
+pub struct Output {
+	pub Schema:String,
+
+	pub Domain:String,
+
+	pub Version:String,
+
+	pub GeneratedBy:String,
+
+	pub Regen:String,
+
+	pub DerivedFrom:DerivedFrom,
+
+	pub Summary:Summary,
+
+	pub SourceDigests:std::collections::BTreeMap<String, String>,
+
+	pub Domains:Vec<DomainRow>,
+
+	pub Digest:String,
+}
+
+/// Read one repository-relative source, retrying transient Windows locks.
+fn Read(Root:&std::path::Path, Relative:&str) -> Result<String, String> {
+	let At = Root.join(Relative);
+
+	for Attempt in 0..5 {
+		match std::fs::read_to_string(&At) {
+			Ok(Text) => return Ok(Text),
+
+			Err(Cause) => {
+				let Busy = matches!(Cause.raw_os_error(), Some(32) | Some(33));
+
+				if Busy && Attempt < 4 {
+					std::thread::sleep(std::time::Duration::from_millis(100));
+
+					continue;
+				}
+
+				return Err(format!(
+					"state-authority: {}: {Cause}",
+					At.display()
+				));
+			},
+		}
+	}
+
+	Err(format!("state-authority: source stayed locked {}", At.display()))
+}
+
+/// Lowercase SHA-256 hex digest of text.
+fn Sha256(Text:&str) -> String { Hosted::Digest::Bytes::Fn(Text.as_bytes()) }
+
+/// Derive `const <Symbol> = <Expression>;` from one source, or None.
+fn DeriveConstant(Source:&str, Symbol:&str) -> Option<String> {
+	let Marker = format!("const {Symbol}");
+
+	let Start = Source.find(&Marker)?;
+
+	let After = &Source[Start + Marker.len()..];
+
+	let Eq = After.find('=')?;
+
+	let Rest = &After[Eq + 1..];
+
+	let End = Rest.find(';')?;
+
+	Some(Rest[..End].trim().to_string())
+}
+
+/// Read one identifier (`[A-Za-z0-9_]`) starting at `At`.
+fn IdentifierAt(Text:&str, At:usize) -> String {
+	let Bytes = Text.as_bytes();
+
+	let mut End = At;
+
+	while End < Bytes.len() {
+		let Byte = Bytes[End];
+
+		if Byte.is_ascii_alphanumeric() || Byte == b'_' {
+			End += 1;
+		} else {
+			break;
+		}
+	}
+
+	Text[At..End].to_string()
+}
+
+/// Scan every `Register(...)` / `GatedRegister(...)` call as
+/// `(raw token, normalized channel, handler)`.
+fn ScanRegistrations(Source:&str) -> Vec<(String, String, String)> {
+	let mut Out = Vec::new();
+
+	let mut Index = 0usize;
+
+	while let Some(Relative) = Source[Index..].find("Register(") {
+		let mut Pos = Index + Relative + "Register(".len();
+
+		while Pos < Source.len() && Source.as_bytes()[Pos].is_ascii_whitespace()
+		{
+			Pos += 1;
+		}
+
+		let Rest = &Source[Pos..];
+
+		let (Token, Length) = if Rest.starts_with('"') {
+			let Some(End) = Rest[1..].find('"') else {
+				break;
+			};
+
+			(Rest[1..1 + End].to_string(), End + 2)
+		} else if Rest.starts_with("SkyEvent.") {
+			let Name = IdentifierAt(Rest, "SkyEvent.".len());
+
+			(format!("SkyEvent.{Name}"), "SkyEvent.".len() + Name.len())
+		} else {
+			Index = Pos + 1;
+
+			continue;
+		};
+
+		let mut Tail = Pos + Length;
+
+		while Tail < Source.len()
+			&& Source.as_bytes()[Tail].is_ascii_whitespace()
+		{
+			Tail += 1;
+		}
+
+		let Handler = if Tail < Source.len() && Source.as_bytes()[Tail] == b','
+		{
+			Tail += 1;
+
+			while Tail < Source.len()
+				&& Source.as_bytes()[Tail].is_ascii_whitespace()
+			{
+				Tail += 1;
+			}
+
+			IdentifierAt(Source, Tail)
+		} else {
+			String::new()
+		};
+
+		Out.push((Token, String::new(), Handler));
+
+		Index = Tail.max(Pos + 1);
+	}
+
+	Out
+}
+
+/// Normalize raw channel tokens (`"sky://x"` or `SkyEvent.Name`) to channel
+/// strings using Wind's generated SkyEvent table.
+fn NormalizeChannels(
+	Raw:Vec<(String, String, String)>,
+	EventByChannel:&std::collections::BTreeMap<String, String>,
+) -> Vec<(String, String, String)> {
+	Raw.into_iter()
+		.map(|(Token, _, Handler)| {
+			let Channel = if let Some(Name) = Token.strip_prefix("SkyEvent.") {
+				EventByChannel
+					.iter()
+					.find(|(_, EventName)| EventName.as_str() == Name)
+					.map(|(Channel, _)| Channel.clone())
+					.unwrap_or_else(|| Token.clone())
+			} else {
+				Token.clone()
+			};
+
+			(Token, Channel, Handler)
+		})
+		.collect()
+}
+
+/// Whether `Source` registers `Channel` with `Handler`.
+fn HasRegistration(
+	Registrations:&[(String, String, String)],
+	Channel:&str,
+	Handler:&str,
+) -> bool {
+	Registrations
+		.iter()
+		.any(|(_, Found, Name)| Found == Channel && Name == Handler)
+}
+
+/// Derive channel tokens in source order.
+fn DeriveChannels(Registrations:&[(String, String, String)]) -> Vec<String> {
+	Registrations.iter().map(|(Token, ..)| Token.clone()).collect()
+}
+
+/// Derive the `SkyEvent.Name -> sky://...` map from Wind's generated table.
+fn ParseEventNames(Source:&str) -> std::collections::BTreeMap<String, String> {
+	let mut Out = std::collections::BTreeMap::new();
+
+	for Line in Source.lines() {
+		let Trim = Line.trim();
+
+		let Some((Name, Value)) = Trim.split_once(": \"sky://") else {
+			continue;
+		};
+
+		if !Name.chars().all(|Ch| Ch.is_ascii_alphanumeric() || Ch == '_') {
+			continue;
+		}
+
+		let Value =
+			Value.trim_end().trim_end_matches(',').trim_end_matches('"');
+
+		Out.insert(format!("sky://{Value}"), Name.to_string());
+	}
+
+	Out
+}
+
+/// Derive the `DOMMirrorChannels` `SkyEvent.Name -> "cel:*"` table.
+fn DeriveDomMirrorTable(Source:&str) -> Vec<(String, String)> {
+	let Some(Start) = Source.find("const DOMMirrorChannels") else {
+		return Vec::new();
+	};
+
+	let Some(Open) = Source[Start..].find('{').map(|At| Start + At) else {
+		return Vec::new();
+	};
+
+	let Some(Close) = Source[Open..].find("};").map(|At| Open + At) else {
+		return Vec::new();
+	};
+
+	let Block = &Source[Open..Close];
+
+	let mut Out = Vec::new();
+
+	let mut Index = 0usize;
+
+	while let Some(Relative) = Block[Index..].find("[SkyEvent.") {
+		let NameStart = Index + Relative + "[SkyEvent.".len();
+
+		let Name = IdentifierAt(Block, NameStart);
+
+		let AfterName = NameStart + Name.len();
+
+		let Some(Colon) = Block[AfterName..].find(':').map(|At| AfterName + At)
+		else {
+			break;
+		};
+
+		let Rest = Block[Colon + 1..].trim_start();
+
+		let Some(Rest) = Rest.strip_prefix('"') else {
+			Index = Colon + 1;
+
+			continue;
+		};
+
+		let Some(End) = Rest.find('"') else {
+			break;
+		};
+
+		Out.push((Name, Rest[..End].to_string()));
+
+		Index = Colon + 1 + (Block[Colon + 1..].len() - Rest.len()) + End + 1;
+	}
+
+	Out
+}
+
+/// Resolve one channel token to its `cel:*` DOM mirror, if any.
+fn DomMirrorFor(
+	Channel:&str,
+	EventByChannel:&std::collections::BTreeMap<String, String>,
+	Mirrors:&[(String, String)],
+) -> Option<String> {
+	let Name = Channel
+		.strip_prefix("SkyEvent.")
+		.map(str::to_string)
+		.or_else(|| EventByChannel.get(Channel).cloned())?;
+
+	Mirrors.iter().find(|(Key, _)| Key == &Name).map(|(_, Value)| Value.clone())
+}
+
+fn DomMirrorsFor(
+	Channels:&[String],
+	EventByChannel:&std::collections::BTreeMap<String, String>,
+	Mirrors:&[(String, String)],
+) -> Vec<DomMirror> {
+	Channels
+		.iter()
+		.map(|Channel| {
+			DomMirror {
+				Channel:Channel.clone(),
+
+				DomEvent:DomMirrorFor(Channel, EventByChannel, Mirrors),
+			}
+		})
+		.collect()
+}
+
+/// Derive upstream service facts for the named `__CEL_SERVICES__` bag keys.
+fn ServiceFacts(Services:&serde_json::Value, Keys:&[&str]) -> Vec<ServiceFact> {
+	let Bag = Services
+		.get("Interfaces")
+		.and_then(serde_json::Value::as_array)
+		.and_then(|Rows| {
+			Rows.iter().find(|Row| {
+				Row.get("Kind").and_then(serde_json::Value::as_str)
+					== Some("Bag")
+			})
+		});
+
+	let BagKeys = Bag
+		.and_then(|Row| Row.get("BagKeys"))
+		.and_then(serde_json::Value::as_array);
+
+	Keys.iter()
+		.map(|Key| {
+			let Entry = BagKeys.and_then(|Rows| {
+				Rows.iter().find(|Row| {
+					Row.get("Name").and_then(serde_json::Value::as_str)
+						== Some(*Key)
+				})
+			});
+
+			let Upstream =
+				Entry.and_then(|Row| Row.get("Fact")).and_then(|Fact| {
+					Some(ServiceUpstream {
+						Table:Text(Fact, "Table"),
+
+						ID:Text(Fact, "ID"),
+
+						Symbol:Text(Fact, "Symbol"),
+
+						Module:Text(Fact, "Module"),
+
+						Line:Fact
+							.get("Line")
+							.and_then(serde_json::Value::as_u64)
+							.unwrap_or(0),
+
+						SourceSHA256:Text(Fact, "SourceSHA256"),
+					})
+				});
+
+			ServiceFact {
+				BagKey:(*Key).to_string(),
+
+				Present:Entry.is_some(),
+
+				Upstream,
+			}
+		})
+		.collect()
+}
+
+fn Text(Value:&serde_json::Value, Key:&str) -> String {
+	Value
+		.get(Key)
+		.and_then(serde_json::Value::as_str)
+		.unwrap_or_default()
+		.to_string()
+}
+
+/// Derive the StockRenderer method list of one shape from the generated
+/// `MainThreadMethodRows` rows in `MainThreadProtocol.ts`.
+fn StockMethods(Source:&str, Shape:&str) -> Vec<String> {
+	let mut Out:Vec<String> = Vec::new();
+
+	let mut InShape = false;
+
+	let mut Method = String::new();
+
+	for Line in Source.lines() {
+		let Trim = Line.trim();
+
+		if Trim.starts_with("\"MainThread") && Trim.ends_with("\": {") {
+			let Key = &Trim[1..Trim.len() - 4];
+
+			if let Some((FoundShape, Rest)) = Key.split_once('/') {
+				InShape = FoundShape == Shape;
+
+				Method = Rest.trim_start_matches('$').to_string();
+			} else {
+				InShape = false;
+			}
+		} else if InShape && Trim.starts_with("\"Owner\":") {
+			let Owner = Trim
+				.trim_start_matches("\"Owner\":")
+				.trim()
+				.trim_matches(|Character| Character == ',' || Character == '"');
+
+			if Owner == "StockRenderer" && !Out.contains(&Method) {
+				Out.push(Method.clone());
+			}
+
+			InShape = false;
+		}
+	}
+
+	Out
+}
+
+/// Build the Cocoon ownership fact for one generated shape.
+fn CocoonFact(
+	Shape:&str,
+	SetName:&str,
+	Methods:Vec<String>,
+) -> CocoonOwnership {
+	CocoonOwnership {
+		Source:CocoonPolicyPath.to_string(),
+
+		Set:SetName.to_string(),
+
+		Methods:Methods.len(),
+
+		MethodNames:Methods,
+
+		Present:!Methods.is_empty(),
+	}
+}
+
+/// Build a gate fact from one source constant.
+fn GateFactOf(Source:&str, Symbol:&str) -> GateFact {
+	let Expression = DeriveConstant(Source, Symbol);
+
+	let NativeRPC = matches!(
+		Expression.as_deref(),
+		Some("IsNativeExtensionHostRPC()") | Some("true")
+	);
+
+	GateFact {
+		Symbol:Symbol.to_string(),
+
+		Expression,
+
+		Present:DeriveConstant(Source, Symbol).is_some(),
+
+		NativeRPC,
+	}
+}
+
+fn Mirror(Path:&str, Symbol:&str, Status:&str) -> Mirror {
+	Mirror {
+		Path:Path.to_string(),
+
+		Symbol:Symbol.to_string(),
+
+		Status:Status.to_string(),
+	}
+}
+
+/// Derive the state-authority matrix from `Root`.
+///
+/// # Errors
+///
+/// Returns a message naming the source when a required fact or file is
+/// missing, unparsable or carries no StockRenderer ownership methods.
+pub fn Fn(Root:&std::path::Path) -> Result<Output, String> {
+	let ServicesText = Read(Root, ServicesPath)?;
+
+	let PolicyText = Read(Root, CocoonPolicyPath)?;
+
+	let SkyBridge = Read(Root, SkyBridgePath)?;
+
+	let SkyEventSource = Read(Root, SkyEventPath)?;
+
+	let Statusbar =
+		Read(Root, &format!("{BridgeDirectory}/InstallStatusbar.ts"))?;
+
+	let Diagnostics =
+		Read(Root, &format!("{BridgeDirectory}/InstallDiagnostics.ts"))?;
+
+	let Scm = Read(Root, &format!("{BridgeDirectory}/InstallSCM.ts"))?;
+
+	let Decorations = Read(
+		Root,
+		&format!("{BridgeDirectory}/InstallTasksAndDecorations.ts"),
+	)?;
+
+	let Terminal = Read(
+		Root,
+		&format!("{BridgeDirectory}/InstallProgressTerminalWorkSpace.ts"),
+	)?;
+
+	let LanguageFeatures =
+		Read(Root, &format!("{BridgeDirectory}/InstallLanguageFeatures.ts"))?;
+
+	let InlineCompletions =
+		Read(Root, &format!("{BridgeDirectory}/InstallInlineCompletions.ts"))?;
+
+	let Services:serde_json::Value = serde_json::from_str(&ServicesText)
+		.map_err(|Cause| format!("{ServicesPath}: {Cause}"))?;
+
+	let EventByChannel = ParseEventNames(&SkyEventSource);
+
+	let DomMirrors = DeriveDomMirrorTable(&SkyBridge);
+
+	let StatusbarRegistrations =
+		NormalizeChannels(ScanRegistrations(&Statusbar), &EventByChannel);
+
+	let DiagnosticsRegistrations =
+		NormalizeChannels(ScanRegistrations(&Diagnostics), &EventByChannel);
+
+	let ScmRegistrations =
+		NormalizeChannels(ScanRegistrations(&Scm), &EventByChannel);
+
+	let StatusbarChannels = DeriveChannels(&StatusbarRegistrations);
+
+	let DiagnosticsChannels = DeriveChannels(&DiagnosticsRegistrations);
+
+	let ScmChannels = DeriveChannels(&ScmRegistrations);
+
+	let StatusbarEntryChannels = [
+		"sky://statusbar/update",
+		"sky://statusbar/set-entry",
+		"sky://statusbar/dispose",
+		"sky://statusbar/dispose-entry",
+	];
+
+	let StatusbarNoOp = StatusbarEntryChannels.iter().all(|Channel| {
+		HasRegistration(&StatusbarRegistrations, Channel, "IgnoreOwnedEntry")
+	});
+
+	let RemovedSymbols = [
+		"StatusbarAccessors",
+		"StatusbarGate",
+		"ApplyEntry",
+		"BuildEntry",
+		"NormalizeColor",
+		"AlignmentToNumber",
+		"SetOrUpdateEntry =",
+	]
+	.iter()
+	.map(|Symbol| {
+		RemovedSymbol {
+			Symbol:(*Symbol).to_string(),
+
+			Absent:!Statusbar.contains(*Symbol),
+		}
+	})
+	.collect::<Vec<RemovedSymbol>>();
+
+	let LanguageMethods =
+		StockMethods(&PolicyText, "MainThreadLanguageFeaturesShape");
+
+	let DiagnosticsMethods =
+		StockMethods(&PolicyText, "MainThreadDiagnosticsShape");
+
+	let DecorationMethods =
+		StockMethods(&PolicyText, "MainThreadDecorationsShape");
+
+	if LanguageMethods.is_empty()
+		|| DiagnosticsMethods.is_empty()
+		|| DecorationMethods.is_empty()
+	{
+		return Err(format!(
+			"state-authority: {CocoonPolicyPath} has no StockRenderer rows for a required shape"
+		));
+	}
+
+	let DiagnosticGate =
+		GateFactOf(&Diagnostics, "NativeExtensionHostOwnsDiagnostics");
+
+	let DiagnosticTaskOwner =
+		DeriveConstant(&Diagnostics, "IsMountainTaskOwner");
+
+	let StatusbarGate = GateFact {
+		Symbol:"IgnoreOwnedEntry".to_string(),
+
+		Expression:Some("no-op".to_string()),
+
+		Present:StatusbarNoOp,
+
+		NativeRPC:true,
+	};
+
+	let LanguageGate =
+		GateFactOf(&SkyBridge, "NativeExtensionHostOwnsLanguageFeatures");
+
+	let InlineGate =
+		GateFactOf(&SkyBridge, "NativeExtensionHostOwnsInlineCompletions");
+
+	let mut Domains:Vec<DomainRow> = Vec::new();
+
+	Domains.push(DomainRow {
+		Domain:"statusbar.entries".to_string(),
+
+		Authority:"stock-renderer:MainThreadStatusBar (native RPC)".to_string(),
+
+		Services:ServiceFacts(&Services, &["Statusbar"]),
+
+		CocoonOwnership:None,
+
+		Projections:vec![Projection {
+			Component:"Sky".to_string(),
+
+			Path:format!("{BridgeDirectory}/InstallStatusbar.ts"),
+
+			Role:"message-only IStatusbarService projection plus no-op entry handlers for the cel:statusbar:* DOM diagnostic relay".to_string(),
+
+			Gate:StatusbarGate,
+
+			TaskOwnerPredicate:None,
+		}],
+
+		Channels:StatusbarChannels.clone(),
+
+		DomMirrors:DomMirrorsFor(&StatusbarChannels, &EventByChannel, &DomMirrors),
+
+		RemovedSymbols,
+
+		Mirrors:vec![
+			Mirror(&format!("{BridgeDirectory}/InstallStatusbar.ts"), "StatusbarAccessors map", "deleted"),
+
+			Mirror(&format!("{BridgeDirectory}/InstallStatusbar.ts"), "StatusbarGate readiness gate", "deleted"),
+
+			Mirror(&format!("{BridgeDirectory}/InstallStatusbar.ts"), "BuildEntry/NormalizeColor/AlignmentToNumber/ApplyEntry/DisposeEntry", "deleted"),
+
+			Mirror(&format!("{BridgeDirectory}/InstallStatusbar.ts"), "SetOrUpdateEntry entry write", "deleted (explicit no-op)"),
+		],
+
+		InstallSites:Vec::new(),
+	});
+
+	Domains.push(DomainRow {
+		Domain:"scm.repositories".to_string(),
+
+		Authority:"stock-renderer:MainThreadSCM (native RPC)".to_string(),
+
+		Services:ServiceFacts(&Services, &["SCM"]),
+
+		CocoonOwnership:None,
+
+		Projections:vec![Projection {
+			Component:"Sky".to_string(),
+
+			Path:format!("{BridgeDirectory}/InstallSCM.ts"),
+
+			Role:"diagnostic cel:scm:* DOM relay only; ISCMService provider registration is disabled".to_string(),
+
+			Gate:GateFactOf(&Scm, "NativeSCMProviderOwnsRepository"),
+
+			TaskOwnerPredicate:None,
+		}],
+
+		Channels:ScmChannels.clone(),
+
+		DomMirrors:DomMirrorsFor(&ScmChannels, &EventByChannel, &DomMirrors),
+
+		RemovedSymbols:Vec::new(),
+
+		Mirrors:vec![
+			Mirror(&format!("{BridgeDirectory}/InstallSCM.ts"), "ISCMService.registerSCMProvider shim", "disabled (NativeSCMProviderOwnsRepository = true; dead body retained)"),
+
+			Mirror(&format!("{BridgeDirectory}/InstallSCM.ts"), "SCMShimRegistry/SCMShimByHandle/SCMShimByRepository maps", "unreachable while gate is true; candidate for later deletion"),
+		],
+
+		InstallSites:Vec::new(),
+	});
+
+	Domains.push(DomainRow {
+		Domain:"scm.quickDiff".to_string(),
+
+		Authority:"stock-renderer:MainThreadQuickDiff (native RPC)".to_string(),
+
+		Services:ServiceFacts(&Services, &["QuickDiff"]),
+
+		CocoonOwnership:None,
+
+		Projections:vec![Projection {
+			Component:"Sky".to_string(),
+
+			Path:format!("{BridgeDirectory}/InstallSCM.ts"),
+
+			Role:"cel:scm:quickDiff:* DOM relay; IQuickDiffService registration skipped under native RPC".to_string(),
+
+			Gate:GateFactOf(&Scm, "NativeExtensionHostOwnsQuickDiff"),
+
+			TaskOwnerPredicate:None,
+		}],
+
+		Channels:Vec::new(),
+
+		DomMirrors:Vec::new(),
+
+		RemovedSymbols:Vec::new(),
+
+		Mirrors:vec![Mirror(&format!("{BridgeDirectory}/InstallSCM.ts"), "IQuickDiffService.addQuickDiffProvider registration (primary/secondary/contributed)", "gated by NativeExtensionHostOwnsQuickDiff")],
+
+		InstallSites:Vec::new(),
+	});
+
+	Domains.push(DomainRow {
+		Domain:"diagnostics.markers".to_string(),
+
+		Authority:"stock-renderer:MainThreadDiagnostics for ext-host owners (native RPC); Mountain-native task owners ($) retained".to_string(),
+
+		Services:ServiceFacts(&Services, &["Markers"]),
+
+		CocoonOwnership:Some(CocoonFact(
+			"MainThreadDiagnosticsShape",
+			"StockRendererDiagnosticsMethods",
+			DiagnosticsMethods.clone(),
+		)),
+
+		Projections:vec![Projection {
+			Component:"Sky".to_string(),
+
+			Path:format!("{BridgeDirectory}/InstallDiagnostics.ts"),
+
+			Role:"Mountain-origin IMarkerService projection; ext-host-shaped owners skipped under native RPC; $-prefixed task owners still mirrored".to_string(),
+
+			Gate:DiagnosticGate,
+
+			TaskOwnerPredicate:DiagnosticTaskOwner,
+		}],
+
+		Channels:DiagnosticsChannels.clone(),
+
+		DomMirrors:DomMirrorsFor(&DiagnosticsChannels, &EventByChannel, &DomMirrors),
+
+		RemovedSymbols:Vec::new(),
+
+		Mirrors:vec![Mirror(&format!("{BridgeDirectory}/InstallDiagnostics.ts"), "Markers.changeOne mirror for ext-host owners", "disabled when NativeExtensionHostOwnsDiagnostics and owner is not $-prefixed")],
+
+		InstallSites:Vec::new(),
+	});
+
+	Domains.push(DomainRow {
+		Domain:"decorations.providers".to_string(),
+
+		Authority:"stock-renderer:MainThreadDecorations (native RPC)".to_string(),
+
+		Services:ServiceFacts(&Services, &["Decorations"]),
+
+		CocoonOwnership:Some(CocoonFact(
+			"MainThreadDecorationsShape",
+			"StockRendererDecorationsMethods",
+			DecorationMethods.clone(),
+		)),
+
+		Projections:vec![Projection {
+			Component:"Sky".to_string(),
+
+			Path:format!("{BridgeDirectory}/InstallTasksAndDecorations.ts"),
+
+			Role:"task/decoration/output DOM relays; IDecorationsService provider registration skipped under native RPC".to_string(),
+
+			Gate:GateFactOf(&Decorations, "NativeExtensionHostOwnsDecorations"),
+
+			TaskOwnerPredicate:None,
+		}],
+
+		Channels:Vec::new(),
+
+		DomMirrors:Vec::new(),
+
+		RemovedSymbols:Vec::new(),
+
+		Mirrors:vec![Mirror(&format!("{BridgeDirectory}/InstallTasksAndDecorations.ts"), "IDecorationsService.registerDecorationsProvider provider", "gated by NativeExtensionHostOwnsDecorations (yielded by earlier Sky lane)")],
+
+		InstallSites:Vec::new(),
+	});
+
+	Domains.push(DomainRow {
+		Domain:"language.providers".to_string(),
+
+		Authority:"stock-renderer:MainThreadLanguageFeatures (native RPC)".to_string(),
+
+		Services:ServiceFacts(&Services, &["LanguageFeatures"]),
+
+		CocoonOwnership:Some(CocoonFact(
+			"MainThreadLanguageFeaturesShape",
+			"StockRendererLanguageMethods",
+			LanguageMethods.clone(),
+		)),
+
+		Projections:vec![
+			Projection {
+				Component:"Sky".to_string(),
+
+				Path:format!("{BridgeDirectory}/InstallLanguageFeatures.ts"),
+
+				Role:"wildcard Monaco language-feature providers; no native-ownership gate yet".to_string(),
+
+				Gate:LanguageGate,
+
+				TaskOwnerPredicate:None,
+			},
+
+			Projection {
+				Component:"Sky".to_string(),
+
+				Path:format!("{BridgeDirectory}/InstallInlineCompletions.ts"),
+
+				Role:"wildcard inline-completions provider; no native-ownership gate yet".to_string(),
+
+				Gate:InlineGate,
+
+				TaskOwnerPredicate:None,
+			},
+		],
+
+		Channels:Vec::new(),
+
+		DomMirrors:Vec::new(),
+
+		RemovedSymbols:Vec::new(),
+
+		Mirrors:vec![
+			Mirror(&format!("{BridgeDirectory}/InstallLanguageFeatures.ts"), "wildcard ILanguageFeaturesService provider registrations", "pending native-RPC gate"),
+
+			Mirror(&format!("{BridgeDirectory}/InstallInlineCompletions.ts"), "wildcard inline-completions provider registration", "pending native-RPC gate"),
+		],
+
+		InstallSites:vec![
+			InstallSite {
+				Path:format!("{BridgeDirectory}/InstallLanguageFeatures.ts"),
+
+				Symbol:"InstallLanguageFeatures".to_string(),
+
+				NativeGatePresent:LanguageFeatures.contains("IsNativeExtensionHostRPC"),
+			},
+
+			InstallSite {
+				Path:format!("{BridgeDirectory}/InstallInlineCompletions.ts"),
+
+				Symbol:"InstallInlineCompletions".to_string(),
+
+				NativeGatePresent:InlineCompletions.contains("IsNativeExtensionHostRPC"),
+			},
+		],
+	});
+
+	Domains.push(DomainRow {
+		Domain:"terminal.state".to_string(),
+
+		Authority:"stock-renderer:MainThreadTerminalService (native RPC)".to_string(),
+
+		Services:ServiceFacts(&Services, &["Terminal"]),
+
+		CocoonOwnership:None,
+
+		Projections:vec![Projection {
+			Component:"Sky".to_string(),
+
+			Path:format!("{BridgeDirectory}/InstallProgressTerminalWorkSpace.ts"),
+
+			Role:"DOM terminal relays; ext-host terminal ownership yielded to stock terminal bridge".to_string(),
+
+			Gate:GateFactOf(&Terminal, "NativeTerminalStockOwnsExtHost"),
+
+			TaskOwnerPredicate:None,
+		}],
+
+		Channels:Vec::new(),
+
+		DomMirrors:Vec::new(),
+
+		RemovedSymbols:Vec::new(),
+
+		Mirrors:vec![Mirror(&format!("{BridgeDirectory}/InstallProgressTerminalWorkSpace.ts"), "ext-host terminal state mirror", "gated by NativeTerminalStockOwnsExtHost (yielded by earlier Sky lane)")],
+
+		InstallSites:Vec::new(),
+	});
+
+	Domains.push(DomainRow {
+		Domain:"configuration.caches".to_string(),
+
+		Authority:"stock-renderer:ConfigurationService read model plus Mountain configuration store for process-side consumers".to_string(),
+
+		Services:ServiceFacts(&Services, &["Configuration"]),
+
+		CocoonOwnership:None,
+
+		Projections:Vec::new(),
+
+		Channels:Vec::new(),
+
+		DomMirrors:Vec::new(),
+
+		RemovedSymbols:Vec::new(),
+
+		Mirrors:vec![Mirror("Element/Mountain/Configuration", "Mountain configuration cache/store", "report-only: no Sky gate; ownership split is by consumer (renderer read model vs process host)")],
+
+		InstallSites:Vec::new(),
+	});
+
+	Domains.push(DomainRow {
+		Domain:"extension.registries".to_string(),
+
+		Authority:"cocoon:Context.ExtensionRegistry for extension contributions; stock renderer ExtensionService/ExtensionGalleryService read model; Mountain registry for native command dispatch".to_string(),
+
+		Services:ServiceFacts(&Services, &["Extension"]),
+
+		CocoonOwnership:None,
+
+		Projections:Vec::new(),
+
+		Channels:Vec::new(),
+
+		DomMirrors:Vec::new(),
+
+		RemovedSymbols:Vec::new(),
+
+		Mirrors:vec![
+			Mirror("Element/Cocoon", "Context.ExtensionRegistry", "report-only: authoritative for ext-host contributions; Mountain and renderer registries are read models"),
+
+			Mirror("Element/Mountain", "extension registry/cache", "report-only: native command dispatch projection"),
+		],
+
+		InstallSites:Vec::new(),
+	});
+
+	let mut Paths:Vec<String> = vec![
+		ServicesPath.to_string(),
+		CocoonPolicyPath.to_string(),
+		SkyBridgePath.to_string(),
+		SkyEventPath.to_string(),
+		format!("{BridgeDirectory}/InstallStatusbar.ts"),
+		format!("{BridgeDirectory}/InstallDiagnostics.ts"),
+		format!("{BridgeDirectory}/InstallSCM.ts"),
+		format!("{BridgeDirectory}/InstallTasksAndDecorations.ts"),
+		format!("{BridgeDirectory}/InstallProgressTerminalWorkSpace.ts"),
+		format!("{BridgeDirectory}/InstallLanguageFeatures.ts"),
+		format!("{BridgeDirectory}/InstallInlineCompletions.ts"),
+		format!("{BridgeDirectory}/InstallDeadChannelListeners.ts"),
+	];
+
+	Paths.sort();
+
+	Paths.dedup();
+
+	let mut SourceDigests = std::collections::BTreeMap::new();
+
+	for Path in &Paths {
+		SourceDigests.insert(Path.clone(), Sha256(&Read(Root, Path)?));
+	}
+
+	let AllMirrors:Vec<&Mirror> =
+		Domains.iter().flat_map(|Row| Row.Mirrors.iter()).collect();
+
+	let Summary = Summary {
+		Domains:Domains.len(),
+
+		Deleted:AllMirrors
+			.iter()
+			.filter(|Row| Row.Status.starts_with("deleted"))
+			.count(),
+
+		Gated:AllMirrors
+			.iter()
+			.filter(|Row| {
+				Row.Status.starts_with("gated")
+					|| Row.Status.starts_with("disabled")
+					|| Row.Status.starts_with("unreachable")
+			})
+			.count(),
+
+		Pending:AllMirrors
+			.iter()
+			.filter(|Row| Row.Status.starts_with("pending"))
+			.count(),
+
+		ReportOnly:AllMirrors
+			.iter()
+			.filter(|Row| Row.Status.starts_with("report-only"))
+			.count(),
+
+		UpstreamLanguageMethods:LanguageMethods.len(),
+
+		UpstreamDiagnosticsMethods:DiagnosticsMethods.len(),
+
+		UpstreamDecorationMethods:DecorationMethods.len(),
+	};
+
+	let mut Output = Output {
+		Schema:Schema.to_string(),
+
+		Domain:Domain_ID.to_string(),
+
+		Version:Version.to_string(),
+
+		GeneratedBy:Generator.to_string(),
+
+		Regen:Regen.to_string(),
+
+		DerivedFrom:DerivedFrom {
+			UpstreamServices:ServicesPath.to_string(),
+
+			CocoonOwnershipPolicy:CocoonPolicyPath.to_string(),
+
+			SkyBridgeDirectory:BridgeDirectory.to_string(),
+		},
+
+		Summary,
+
+		SourceDigests,
+
+		Domains,
+
+		Digest:String::new(),
+	};
+
+	let Bytes = serde_json::to_vec(&Output)
+		.map_err(|Cause| format!("state-authority: digest encode: {Cause}"))?;
+
+	Output.Digest = Hosted::Digest::Bytes::Fn(&Bytes);
+
+	Ok(Output)
+}
+
+/// Render the typed TypeScript projection consumed by Sky's static test.
+pub fn TypeScript(Output:&Output) -> String {
+	let mut Text = String::new();
+
+	Text.push_str(
+		"// Generated by Maintain StateAuthority (Maintain.StateAuthority, state-authority/1). Do not edit.\n",
+	);
+
+	Text.push_str(&format!("// Regen: {Regen}\n"));
+
+	Text.push_str(&format!("// Digest: {}\n\n", Output.Digest));
+
+	Text.push_str("export const StateAuthorityMatrix = ");
+
+	Text.push_str(
+		&serde_json::to_string_pretty(Output)
+			.unwrap_or_else(|_| String::from("{}")),
+	);
+
+	Text.push_str(" as const;\n\n");
+
+	Text.push_str(
+		"export type StateAuthorityMatrixShape =\n\ttypeof StateAuthorityMatrix;\n",
+	);
+
+	Text
+}
+
+/// Build the generated artifact under `Input.Root`.
+pub fn Artifacts(
+	Input:&Input,
+	Output:&Output,
+) -> Vec<Hosted::Derivation::Artifact> {
+	vec![Hosted::Derivation::Artifact::New(
+		Input.Root.join(TS_Artifact),
+		TypeScript(Output),
+	)]
+}
+
+/// The state-authority derivation domain.
+pub struct Domain;
+
+impl Hosted::Derivation::Domain for Domain {
+	type Input = Input;
+
+	type Output = Output;
+
+	const ID:&'static str = Domain_ID;
+
+	const VERSION:&'static str = Version;
+
+	fn Fingerprint(
+		Input:&Self::Input,
+	) -> Result<Hosted::Derivation::Fingerprint, Hosted::Derivation::Error>
+	{
+		let mut Fingerprint = Hosted::Derivation::Fingerprint::New();
+
+		Fingerprint.Text(Self::ID);
+
+		Fingerprint.Text(Self::VERSION);
+
+		Fingerprint.Text(Generator);
+
+		for Relative in [
+			ServicesPath,
+			CocoonPolicyPath,
+			SkyBridgePath,
+			SkyEventPath,
+			"Element/Sky/Source/Function/Sky/Bridge/InstallStatusbar.ts",
+			"Element/Sky/Source/Function/Sky/Bridge/InstallDiagnostics.ts",
+			"Element/Sky/Source/Function/Sky/Bridge/InstallSCM.ts",
+			"Element/Sky/Source/Function/Sky/Bridge/InstallTasksAndDecorations.ts",
+			"Element/Sky/Source/Function/Sky/Bridge/InstallProgressTerminalWorkSpace.ts",
+			"Element/Sky/Source/Function/Sky/Bridge/InstallLanguageFeatures.ts",
+			"Element/Sky/Source/Function/Sky/Bridge/InstallInlineCompletions.ts",
+			"Element/Sky/Source/Function/Sky/Bridge/InstallDeadChannelListeners.ts",
+		] {
+			Fingerprint.Text(Relative);
+
+			Fingerprint.Path(&Input.Root.join(Relative))?;
+		}
+
+		Ok(Fingerprint)
+	}
+
+	fn Derive(
+		Input:&Self::Input,
+
+		_Context:&Hosted::Derivation::Context<'_>,
+	) -> Result<Self::Output, Hosted::Derivation::Error> {
+		Fn(&Input.Root)
+			.map_err(|Why| Hosted::Derivation::Error::Fn(Self::ID, Why))
+	}
+
+	fn Encode(Output:&Self::Output) -> Option<Vec<u8>> {
+		serde_json::to_vec(Output).ok()
+	}
+
+	fn Decode(Bytes:&[u8]) -> Option<Self::Output> {
+		serde_json::from_slice(Bytes).ok()
+	}
+
+	fn Artifacts(
+		Input:&Self::Input,
+		Output:&Self::Output,
+	) -> Vec<Hosted::Derivation::Artifact> {
+		Artifacts(Input, Output)
+	}
+}
+
+/// Check that the committed StateAuthority.ts projection is fresh and valid.
+///
+/// # Errors
+///
+/// Returns a message naming the finding or stale/missing artifact.
+pub fn Check(Root:&std::path::Path) -> Result<(), String> {
+	let Outcome = Hosted::Derivation::Machine::New()
+		.Derive::<Domain>(&Input::New(Root))
+		.map_err(|Why| Why.to_string())?;
+
+	for Finding in &Outcome.Findings {
+		if Finding.Severity == Hosted::Derivation::Severity::Error {
+			return Err(format!(
+				"state-authority finding {}: {}",
+				Finding.Code, Finding.Message
+			));
+		}
+	}
+
+	for Artifact in Artifacts(&Input::New(Root), &Outcome.Value) {
+		let Existing = std::fs::read(&Artifact.Path).map_err(|Why| {
+			format!(
+				"state-authority artifact {} is missing ({Why}); run `{Regen}`",
+				Artifact.Path.display()
+			)
+		})?;
+
+		if Existing.as_slice() != Artifact.Text.as_bytes() {
+			return Err(format!(
+				"state-authority artifact {} is stale ({} committed bytes, {} fresh bytes); run `{Regen}`",
+				Artifact.Path.display(),
+				Existing.len(),
+				Artifact.Text.len()
+			));
+		}
+	}
+
+	Ok(())
+}

@@ -290,6 +290,8 @@ pub fn Fn(Verb:Option<Enum>) -> Type<()> {
 
 		Some(Enum::CommandWire { Check }) => CommandWire::Fn(Check),
 
+		Some(Enum::DecisionPolicy { Check }) => DecisionPolicy::Fn(Check),
+
 		Some(Enum::Facts { Check }) => Facts::Fn(Check),
 
 		Some(Enum::ContributionGraph { Operation }) => {
@@ -397,6 +399,7 @@ use crate::{
 				Codegen,
 				CommandWire,
 				ContributionGraph,
+				DecisionPolicy,
 				Derivations,
 				Derive,
 				Documentation,

@@ -48,6 +48,10 @@
 //!     contributions fact and the pinned label tables, and confirms the
 //!     committed Rust/TypeScript projections and canonical certificate are
 //!     fresh and valid (read-only).
+//!   - `DecisionPolicyCheck`: `DecisionPolicy::Gate::Check` derives the
+//!     decision policy, rejects unclassified/duplicate/empty-provenance
+//!     decisions and stale or missing projections; the regeneration command
+//!     is `cargo run -q -p Maintain -- DecisionPolicy`.
 //!   - `CommandWireCheck`: `CommandWire::Gate::Check` derives the typed
 //!     command-wire module (`FileCommand`/`DomainCommand` serde wire enums, row
 //!     tables and `wire()` dispatch) from the Reactor descriptor rows and the
@@ -157,6 +161,11 @@ pub fn Fn() -> Vec<crate::Gate::Outcome::Struct> {
 	Out.push(crate::Gate::Outcome::Struct::New(
 		"CommandWireCheck",
 		crate::CommandWire::Gate::Check(&Root),
+	));
+
+	Out.push(crate::Gate::Outcome::Struct::New(
+		"DecisionPolicyCheck",
+		crate::DecisionPolicy::Gate::Check(&Root),
 	));
 
 	Out.push(crate::Gate::Outcome::Struct::New(

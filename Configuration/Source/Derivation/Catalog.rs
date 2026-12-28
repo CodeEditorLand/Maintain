@@ -8,7 +8,9 @@
 //! - `All()`: every domain adapter wired into Maintain: FactKeys, KnowledgeDCE,
 //!   ServiceGraph, FeatureMatrix, Store.Freeze.Platform, TauriSurface,
 //!   BuildConfig, NLS, Provenance, RestFacts, ContributionGraph, Conformance,
-//!   LanguageAssociations, AssetTables, DTO, ReactorDescriptors and TestBuild.
+//!   LanguageAssociations, AssetTables, DTO, ReactorDescriptors, TestBuild and
+//!   DecisionPolicy (plus every later registered domain; the test in
+//!   `Test/Derivation/Registration.rs` pins CLI/ledger/gate registration).
 //!   `IDs()` and `JSON()` expose the canonical generator list for provenance,
 //!   generation-ledger and validator consumers.
 //! - `Entry.Ledger`: every row carries its generation-ledger projection (the
@@ -617,6 +619,17 @@ fn Run_CommandWire(Machine:&Machine, Root:&Path) -> Result<Certificate, Error> {
 fn Run_Conformance(Machine:&Machine, Root:&Path) -> Result<Certificate, Error> {
 	let Outcome = Machine.Derive::<crate::Derivation::Conformance::Domain>(
 		&crate::Derivation::Conformance::Input { Root:Root.to_path_buf() },
+	)?;
+
+	Ok(Outcome.Certificate)
+}
+
+fn Run_DecisionPolicy(
+	Machine:&Machine,
+	Root:&Path,
+) -> Result<Certificate, Error> {
+	let Outcome = Machine.Derive::<crate::DecisionPolicy::Derive::Domain>(
+		&crate::DecisionPolicy::Derive::Input::New(Root),
 	)?;
 
 	Ok(Outcome.Certificate)
@@ -2107,6 +2120,66 @@ pub fn All() -> Vec<Entry> {
 			// repository freshness check has nothing committed to compare
 			// against. `Machine::Check` still works for a concrete input.
 			Check:|_Machine, _Root| Ok(Vec::new()),
+		},
+
+		Entry {
+			ID:crate::DecisionPolicy::Derive::Domain::ID,
+
+			Version:crate::DecisionPolicy::Derive::Domain::VERSION,
+
+			Description:"Generated decision policy: feature, capability, profile-capability and operation-class decisions with provenance",
+
+			Ledger:Ledger_Row {
+				ID:"Maintain.DecisionPolicy",
+
+				Domain:"Maintain",
+
+				Producer:"Maintain DecisionPolicy",
+
+				Source:"Element/Maintain/Configuration/Source/DecisionPolicy/Derive.rs",
+
+				Version:"decision-policy/2",
+
+				Schema:"Land.DecisionPolicy/1",
+
+				Certificate:"",
+
+				Inputs:&[
+					".config/land/generated/feature-core/FeatureCore.json",
+
+					"Element/Maintain/Configuration/Source/DecisionPolicy",
+				],
+
+				Outputs:&[
+					"Element/Sky/Source/Generated/DecisionPolicy/DecisionPolicy.ts",
+
+					"Element/Mountain/Configuration/Generated/DecisionPolicy/DecisionPolicy.rs",
+				],
+
+				Regen:"cargo run -q -p Maintain -- DecisionPolicy",
+
+				Policy:"CheckedIn",
+
+				Gate:"DecisionPolicyCheck",
+			},
+
+			Run:Run_DecisionPolicy,
+
+			Emit:|Machine, Root| {
+				Emit_Domain::<crate::DecisionPolicy::Derive::Domain>(
+					Machine,
+
+					&crate::DecisionPolicy::Derive::Input::New(Root),
+				)
+			},
+
+			Check:|Machine, Root| {
+				Check_Domain::<crate::DecisionPolicy::Derive::Domain>(
+					Machine,
+
+					&crate::DecisionPolicy::Derive::Input::New(Root),
+				)
+			},
 		},
 	]
 }

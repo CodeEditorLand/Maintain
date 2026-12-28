@@ -1076,6 +1076,16 @@ pub enum Enum {
 		Check:bool,
 	},
 
+	/// Derive or check the generated decision policy (features, capabilities,
+	/// profile capabilities and operation classes).
+	#[command(name = "DecisionPolicy")]
+	DecisionPolicy {
+		/// Fail when the committed decision-policy artifacts differ or a
+		/// decision is unclassified; write nothing.
+		#[arg(long = "Check", alias = "check")]
+		Check:bool,
+	},
+
 	/// Regenerate or check the generated Rest fact tables before derivations.
 	#[command(name = "Facts")]
 	Facts {

@@ -1,0 +1,1048 @@
+//! # Contract::Render: deterministic TypeScript codecs, Rust DTOs and certificate
+//!
+//! ## Contract
+//!
+//! - `TypeScript(&Output)`: renders
+//!   `Element/Sky/Source/Generated/Contract/CrossLanguage.ts` — the generated
+//!   interfaces/tuple types plus strict runtime `encode`/`decode` codecs for
+//!   every authored type.
+//! - `Rust(&Output)`: renders
+//!   `Element/Common/Configuration/Source/Generated/Contract/CrossLanguage.rs`
+//!   — serde structs/tuple structs with camelCase wire names, snake_case Rust
+//!   fields, `alias`, `skip_serializing_if`, a `#[cfg(test)] mod Test` and the
+//!   file-level `use` block at the end.
+//! - Both banners carry the generator identity and the canonical schema digest;
+//!   output is deterministic (schema order, no timestamps, trailing newline).
+//! - `Invariants`/`Stamp`/`Certificate_Text`/`Stamp_Provenance`: build the
+//!   canonical `Land.Certificate/1` document (`CheckedIn`) with the engine base
+//!   key, one input row per pinned source, two output rows and the computed
+//!   invariants.
+//! - `Artifacts`: the generated TS module, the generated Rust module and the
+//!   checked-in certificate.
+//!
+//! ## Limits
+//!
+//! - Rendering only; writes happen through `Hosted::Derivation::Machine::Emit`.
+//! - The generated Rust test module is authored by this renderer but runs only
+//!   when the artifact is compiled into a test target.
+
+use std::collections::BTreeMap;
+
+use super::{
+	Derive::Domain,
+	Facts,
+	Model::{Output, Output_Schema, Type_Def, Type_Expr},
+};
+
+/// Stable domain id, also the generation-ledger generator id.
+pub const Domain_ID:&str = "Maintain.Contract.CrossLanguage";
+
+/// Semantic version of the cross-language contract derivation.
+pub const Domain_Version:&str = "cross-language/1";
+
+/// Producer stamped into the generated banners and the certificate.
+pub const Generator:&str = "Maintain Contract CrossLanguage";
+
+/// Exact regeneration command recorded in the certificate and ledger.
+pub const Regen:&str = "cargo run -q -p Maintain -- Contract";
+
+/// Repository-relative path of the generated TypeScript module.
+pub const TypeScript_Path:&str =
+	"Element/Sky/Source/Generated/Contract/CrossLanguage.ts";
+
+/// Repository-relative path of the generated Rust module.
+pub const Rust_Path:&str =
+	"Element/Common/Configuration/Source/Generated/Contract/CrossLanguage.rs";
+
+/// Repository-relative path of the generated certificate.
+pub const Certificate_Path:&str =
+	"Element/Sky/Source/Generated/Contract/CrossLanguage.certificate.json";
+
+fn Line(Out:&mut String, Text:&str) {
+	Out.push_str(Text);
+
+	Out.push('\n');
+}
+
+fn Ts_Type(Type:&Type_Expr) -> String {
+	match Type {
+		Type_Expr::Primitive(Name) => {
+			match Name.as_str() {
+				"string" => String::from("string"),
+
+				"number" => String::from("number"),
+
+				"boolean" => String::from("boolean"),
+
+				_ => String::from("JsonValue"),
+			}
+		},
+
+		Type_Expr::Ref { Ref } => Ref.clone(),
+
+		Type_Expr::Array { Array } => {
+			let Inner = Ts_Type(Array);
+
+			if Inner.contains('|') || Inner.contains('&') {
+				format!("({Inner})[]")
+			} else {
+				format!("{Inner}[]")
+			}
+		},
+	}
+}
+
+fn Ts_Encode(Type:&Type_Expr, Accessor:&str, Path_Expr:&str) -> String {
+	match Type {
+		Type_Expr::Primitive(Name) => {
+			match Name.as_str() {
+				"string" => format!("ExpectString({Accessor}, {Path_Expr})"),
+
+				"number" => format!("ExpectNumber({Accessor}, {Path_Expr})"),
+
+				"boolean" => format!("ExpectBoolean({Accessor}, {Path_Expr})"),
+
+				_ => format!("ExpectJSON({Accessor}, {Path_Expr})"),
+			}
+		},
+
+		Type_Expr::Ref { Ref } => format!("{Ref}Codec.encode({Accessor})"),
+
+		Type_Expr::Array { Array } => {
+			let Item_Path = format!("`${{{}}}[${{Index}}]`", Path_Expr);
+
+			format!(
+				"ExpectArray({Accessor}, {Path_Expr}).map((Item, Index) => {})",
+				Ts_Encode(Array, "Item", &Item_Path)
+			)
+		},
+	}
+}
+
+fn Ts_Decode(Type:&Type_Expr, Accessor:&str, Path_Expr:&str) -> String {
+	match Type {
+		Type_Expr::Primitive(Name) => {
+			match Name.as_str() {
+				"string" => format!("ExpectString({Accessor}, {Path_Expr})"),
+
+				"number" => format!("ExpectNumber({Accessor}, {Path_Expr})"),
+
+				"boolean" => format!("ExpectBoolean({Accessor}, {Path_Expr})"),
+
+				_ => format!("ExpectJSON({Accessor}, {Path_Expr})"),
+			}
+		},
+
+		Type_Expr::Ref { Ref } => format!("{Ref}Codec.decode({Accessor})"),
+
+		Type_Expr::Array { Array } => {
+			let Item_Path = format!("`${{{}}}[${{Index}}]`", Path_Expr);
+
+			format!(
+				"ExpectArray({Accessor}, {Path_Expr}).map((Item, Index) => {})",
+				Ts_Decode(Array, "Item", &Item_Path)
+			)
+		},
+	}
+}
+
+fn Is_Json(Type:&Type_Expr) -> bool {
+	matches!(Type, Type_Expr::Primitive(Name) if Name == "json")
+}
+
+/// Shared runtime helpers emitted once at the top of the TS module.
+const TypeScript_Runtime:&str = r#"/** Any JSON wire value (opaque to these contracts). */
+export type JsonValue = null | boolean | number | string | JsonValue[] | { [Key: string]: JsonValue };
+
+/** Runtime codec: encode validates and emits canonical wire JSON; decode validates and rejects drift. */
+export interface Codec<T> {
+	encode(Value: T): JsonValue;
+	decode(Wire: unknown): T;
+}
+
+function Fail(Path: string, Message: string): never {
+	throw new Error(`${Path}: ${Message}`);
+}
+
+function IsRecord(Value: unknown): Value is Record<string, unknown> {
+	return typeof Value === "object" && Value !== null && !Array.isArray(Value);
+}
+
+function ExpectRecord(Value: unknown, Path: string): Record<string, unknown> {
+	if (!IsRecord(Value)) Fail(Path, "expected an object");
+	return Value;
+}
+
+function ExpectArray(Value: unknown, Path: string): unknown[] {
+	if (!Array.isArray(Value)) Fail(Path, "expected an array");
+	return Value;
+}
+
+function ExpectString(Value: unknown, Path: string): string {
+	if (typeof Value !== "string") Fail(Path, "expected a string");
+	return Value;
+}
+
+function ExpectNumber(Value: unknown, Path: string): number {
+	if (typeof Value !== "number" || !Number.isFinite(Value)) Fail(Path, "expected a finite number");
+	return Value;
+}
+
+function ExpectBoolean(Value: unknown, Path: string): boolean {
+	if (typeof Value !== "boolean") Fail(Path, "expected a boolean");
+	return Value;
+}
+
+function ExpectJSON(Value: unknown, Path: string): JsonValue {
+	if (Value === null || typeof Value === "string" || typeof Value === "boolean") return Value;
+	if (typeof Value === "number") {
+		if (!Number.isFinite(Value)) Fail(Path, "expected a finite JSON number");
+		return Value;
+	}
+	if (Array.isArray(Value)) return Value.map((Item, Index) => ExpectJSON(Item, `${Path}[${Index}]`));
+	if (IsRecord(Value)) {
+		const Out: Record<string, JsonValue> = {};
+		for (const [Key, Item] of Object.entries(Value)) {
+			if (Item === undefined) Fail(`${Path}.${Key}`, "undefined is not a JSON value");
+			Out[Key] = ExpectJSON(Item, `${Path}.${Key}`);
+		}
+		return Out;
+	}
+	return Fail(Path, "expected a JSON value");
+}
+"#;
+
+fn Contract_Names(Types:&[Type_Def]) -> Vec<String> {
+	let mut Names:Vec<String> = Vec::new();
+
+	for Type in Types {
+		if !Names.contains(&Type.Contract) {
+			Names.push(Type.Contract.clone());
+		}
+	}
+
+	Names
+}
+
+/// Render the TypeScript contract module.
+pub fn TypeScript(Output:&Output) -> String {
+	let mut Out = String::new();
+
+	Line(
+		&mut Out,
+		"// Generated by Maintain Contract CrossLanguage (Maintain.Contract.CrossLanguage, cross-language/1). Do not edit.",
+	);
+
+	Line(&mut Out, "// Regen: cargo run -q -p Maintain -- Contract");
+
+	Line(
+		&mut Out,
+		&format!(
+			"// Source: {} (sha256 {}).",
+			Facts::Schema_Source,
+			Output.Source_Digest
+		),
+	);
+
+	Line(
+		&mut Out,
+		&format!(
+			"// Contracts: {}.\n",
+			Contract_Names(&Output.Types).join(", ")
+		),
+	);
+
+	Out.push_str(TypeScript_Runtime);
+
+	for Type in &Output.Types {
+		if !Type.Doc.is_empty() {
+			Line(&mut Out, &format!("/** {} */", Type.Doc));
+		}
+
+		if Type.Kind == "struct" {
+			Render_Ts_Struct(&mut Out, Type);
+		} else if Type.Kind == "tuple" {
+			Render_Ts_Tuple(&mut Out, Type);
+		}
+	}
+
+	Out
+}
+
+fn Render_Ts_Struct(Out:&mut String, Type:&Type_Def) {
+	Line(Out, &format!("export interface {} {{", Type.Name));
+
+	for Field in &Type.Fields {
+		let Base = Ts_Type(&Field.Type);
+
+		let With_Null =
+			if Field.Nullable { format!("{Base} | null") } else { Base };
+
+		let Mark = if Field.Optional { "?" } else { "" };
+
+		if !Field.Doc.is_empty() {
+			Line(Out, &format!("\t/** {} */", Field.Doc));
+		}
+
+		Line(Out, &format!("\t{}{}: {};", Field.Name, Mark, With_Null));
+	}
+
+	Line(Out, "}\n");
+
+	Line(
+		Out,
+		&format!("export const {}Codec: Codec<{}> = {{", Type.Name, Type.Name),
+	);
+
+	Line(Out, &format!("\tencode(Value: {}): JsonValue {{", Type.Name));
+
+	Line(Out, "\t\tconst Wire: Record<string, JsonValue> = {};");
+
+	for Field in &Type.Fields {
+		let Accessor = format!("Value.{}", Field.Name);
+
+		let Path_Expr = format!("\"{}.{}\"", Type.Name, Field.Name);
+
+		let Key = format!("\"{}\"", Field.Name);
+
+		let Encoded = Ts_Encode(&Field.Type, &Accessor, &Path_Expr);
+
+		let Omit_Null =
+			Field.Optional && (Field.Nullable || Is_Json(&Field.Type));
+
+		if Omit_Null {
+			Line(
+				Out,
+				&format!(
+					"\t\tif ({Accessor} !== undefined && {Accessor} !== null) {{"
+				),
+			);
+
+			Line(Out, &format!("\t\t\tWire[{Key}] = {Encoded};"));
+
+			Line(Out, "\t\t}");
+		} else if Field.Optional {
+			Line(Out, &format!("\t\tif ({Accessor} !== undefined) {{"));
+
+			Line(Out, &format!("\t\t\tWire[{Key}] = {Encoded};"));
+
+			Line(Out, "\t\t}");
+		} else if Field.Nullable {
+			Line(Out, &format!("\t\tif ({Accessor} === null) {{"));
+
+			Line(Out, &format!("\t\t\tWire[{Key}] = null;"));
+
+			Line(Out, "\t\t} else {");
+
+			Line(Out, &format!("\t\t\tWire[{Key}] = {Encoded};"));
+
+			Line(Out, "\t\t}");
+		} else {
+			Line(Out, &format!("\t\tWire[{Key}] = {Encoded};"));
+		}
+	}
+
+	Line(Out, "\t\treturn Wire;");
+
+	Line(Out, "\t},");
+
+	Line(Out, &format!("\tdecode(Wire: unknown): {} {{", Type.Name));
+
+	Line(
+		Out,
+		&format!("\t\tconst Fields = ExpectRecord(Wire, \"{}\");", Type.Name),
+	);
+
+	let mut Known:Vec<String> = Vec::new();
+
+	for Field in &Type.Fields {
+		Known.push(format!("\"{}\"", Field.Name));
+
+		for Alias in &Field.Alias {
+			Known.push(format!("\"{Alias}\""));
+		}
+	}
+
+	Line(
+		Out,
+		&format!("\t\tconst Known = new Set<string>([{}]);", Known.join(", ")),
+	);
+
+	Line(Out, "\t\tfor (const Key of Object.keys(Fields)) {");
+
+	Line(
+		Out,
+		&format!(
+			"\t\t\tif (!Known.has(Key)) Fail(`{}.${{Key}}`, \"unknown field\");",
+			Type.Name
+		),
+	);
+
+	Line(Out, "\t\t}");
+
+	Line(Out, "\t\tconst Out: Record<string, unknown> = {};");
+
+	for Field in &Type.Fields {
+		let Path_Expr = format!("\"{}.{}\"", Type.Name, Field.Name);
+
+		let Decoded = Ts_Decode(&Field.Type, "Raw", &Path_Expr);
+
+		let Assign = format!("Out[\"{}\"] = ", Field.Name);
+
+		Line(Out, "\t\t{");
+
+		Line(Out, &format!("\t\t\tlet Raw = Fields[\"{}\"];", Field.Name));
+
+		for Alias in &Field.Alias {
+			Line(
+				Out,
+				&format!(
+					"\t\t\tif (Raw === undefined) Raw = Fields[\"{Alias}\"];"
+				),
+			);
+		}
+
+		if Field.Optional && (Field.Nullable || Is_Json(&Field.Type)) {
+			Line(
+				Out,
+				&format!(
+					"\t\t\tif (Raw !== undefined && Raw !== null) {Assign}{Decoded};"
+				),
+			);
+		} else if Field.Optional {
+			Line(
+				Out,
+				&format!(
+					"\t\t\tif (Raw === null) Fail({Path_Expr}, \"null is not allowed\");"
+				),
+			);
+
+			Line(
+				Out,
+				&format!("\t\t\tif (Raw !== undefined) {Assign}{Decoded};"),
+			);
+		} else if Field.Nullable || Is_Json(&Field.Type) {
+			Line(
+				Out,
+				&format!(
+					"\t\t\tif (Raw === undefined) Fail({Path_Expr}, \"missing required field\");"
+				),
+			);
+
+			Line(
+				Out,
+				&format!(
+					"\t\t\telse if (Raw === null) Out[\"{}\"] = null;",
+					Field.Name
+				),
+			);
+
+			Line(Out, &format!("\t\t\telse {Assign}{Decoded};"));
+		} else {
+			Line(
+				Out,
+				&format!(
+					"\t\t\tif (Raw === undefined) Fail({Path_Expr}, \"missing required field\");"
+				),
+			);
+
+			Line(
+				Out,
+				&format!(
+					"\t\t\telse if (Raw === null) Fail({Path_Expr}, \"null is not allowed\");"
+				),
+			);
+
+			Line(Out, &format!("\t\t\telse {Assign}{Decoded};"));
+		}
+
+		Line(Out, "\t\t}");
+	}
+
+	Line(Out, &format!("\t\treturn Out as unknown as {};", Type.Name));
+
+	Line(Out, "\t},");
+
+	Line(Out, "};\n");
+}
+
+fn Render_Ts_Tuple(Out:&mut String, Type:&Type_Def) {
+	let Slots = Type
+		.Items
+		.iter()
+		.map(|Item| format!("{}: {}", Item.Name, Ts_Type(&Item.Type)))
+		.collect::<Vec<_>>()
+		.join(", ");
+
+	Line(Out, &format!("export type {} = [{Slots}];\n", Type.Name));
+
+	Line(
+		Out,
+		&format!("export const {}Codec: Codec<{}> = {{", Type.Name, Type.Name),
+	);
+
+	Line(Out, &format!("\tencode(Value: {}): JsonValue {{", Type.Name));
+
+	Line(
+		Out,
+		&format!("\t\tconst Items = ExpectArray(Value, \"{}\");", Type.Name),
+	);
+
+	Line(
+		Out,
+		&format!(
+			"\t\tif (Items.length !== {}) Fail(\"{}\", `expected {} slots, received ${{Items.length}}`);",
+			Type.Items.len(),
+			Type.Name,
+			Type.Items.len()
+		),
+	);
+
+	Line(Out, "\t\treturn [");
+
+	for (Index, Item) in Type.Items.iter().enumerate() {
+		let Path_Expr = format!("\"{}[{Index}]\"", Type.Name);
+
+		let Encoded =
+			Ts_Encode(&Item.Type, &format!("Items[{Index}]"), &Path_Expr);
+
+		Line(Out, &format!("\t\t\t{Encoded},"));
+	}
+
+	Line(Out, "\t\t];");
+
+	Line(Out, "\t},");
+
+	Line(Out, &format!("\tdecode(Wire: unknown): {} {{", Type.Name));
+
+	Line(
+		Out,
+		&format!("\t\tconst Items = ExpectArray(Wire, \"{}\");", Type.Name),
+	);
+
+	Line(
+		Out,
+		&format!(
+			"\t\tif (Items.length !== {}) Fail(\"{}\", `expected {} slots, received ${{Items.length}}`);",
+			Type.Items.len(),
+			Type.Name,
+			Type.Items.len()
+		),
+	);
+
+	Line(Out, "\t\treturn [");
+
+	for (Index, Item) in Type.Items.iter().enumerate() {
+		let Path_Expr = format!("\"{}[{Index}]\"", Type.Name);
+
+		let Decoded =
+			Ts_Decode(&Item.Type, &format!("Items[{Index}]"), &Path_Expr);
+
+		Line(Out, &format!("\t\t\t{Decoded},"));
+	}
+
+	Line(Out, &format!("\t\t] as {};", Type.Name));
+
+	Line(Out, "\t},");
+
+	Line(Out, "};\n");
+}
+
+fn Rust_Type(Type:&Type_Expr) -> String {
+	match Type {
+		Type_Expr::Primitive(Name) => {
+			match Name.as_str() {
+				"string" => String::from("String"),
+
+				"number" => String::from("f64"),
+
+				"boolean" => String::from("bool"),
+
+				_ => String::from("Value"),
+			}
+		},
+
+		Type_Expr::Ref { Ref } => Ref.clone(),
+
+		Type_Expr::Array { Array } => format!("Vec<{}>", Rust_Type(Array)),
+	}
+}
+
+fn Snake(Name:&str) -> String {
+	let Chars:Vec<char> = Name.chars().collect();
+
+	let mut Out = String::new();
+
+	for (Index, Char) in Chars.iter().enumerate() {
+		if Index > 0 && Char.is_ascii_uppercase() {
+			let Previous = Chars[Index - 1];
+
+			if Previous.is_ascii_lowercase() || Previous.is_ascii_digit() {
+				Out.push('_');
+			}
+		}
+
+		Out.push(Char.to_ascii_lowercase());
+	}
+
+	Out
+}
+
+fn Upper_Snake(Name:&str) -> String {
+	let Chars:Vec<char> = Name.chars().collect();
+
+	let mut Out = String::new();
+
+	for (Index, Char) in Chars.iter().enumerate() {
+		if Index > 0 && Char.is_ascii_uppercase() {
+			let Previous = Chars[Index - 1];
+
+			if Previous.is_ascii_lowercase() || Previous.is_ascii_digit() {
+				Out.push('_');
+			}
+		}
+
+		Out.push(Char.to_ascii_uppercase());
+	}
+
+	Out
+}
+
+fn Render_Rust_Struct(Out:&mut String, Type:&Type_Def) {
+	Line(Out, &format!("pub struct {} {{", Type.Name));
+
+	for Field in &Type.Fields {
+		if !Field.Doc.is_empty() {
+			Line(Out, &format!("\t/// {}", Field.Doc));
+		}
+
+		if !Field.Alias.is_empty() {
+			let Aliases = Field
+				.Alias
+				.iter()
+				.map(|Alias| format!("alias = \"{Alias}\""))
+				.collect::<Vec<_>>()
+				.join(", ");
+
+			Line(Out, &format!("\t#[serde({Aliases})]"));
+		}
+
+		if Field.Optional {
+			Line(
+				Out,
+				"\t#[serde(default, skip_serializing_if = \"Option::is_none\")]",
+			);
+		} else if Field.Nullable {
+			Line(Out, "\t#[serde(default)]");
+		}
+
+		let Base = Rust_Type(&Field.Type);
+
+		let Rust_Field = if Field.Optional || Field.Nullable {
+			format!("Option<{Base}>")
+		} else {
+			Base
+		};
+
+		Line(Out, &format!("\tpub {}: {Rust_Field},", Snake(&Field.Name)));
+	}
+
+	Line(Out, "}");
+}
+
+fn Render_Rust_Tuple(Out:&mut String, Type:&Type_Def) {
+	Line(Out, &format!("pub struct {}(", Type.Name));
+
+	for Item in &Type.Items {
+		if !Item.Doc.is_empty() {
+			Line(Out, &format!("\t/// {}", Item.Doc));
+		}
+
+		Line(
+			Out,
+			&format!(
+				"\t/// Slot `{}` ({}).",
+				Item.Name,
+				Upper_Snake(&Item.Name)
+			),
+		);
+
+		Line(Out, &format!("\tpub {},", Rust_Type(&Item.Type)));
+	}
+
+	Line(Out, ");");
+}
+
+/// Authored round-trip tests emitted into the generated Rust module.
+const Rust_Tests:&str = r#"#[cfg(test)]
+mod Test {
+	use super::*;
+	use serde_json::json;
+
+	#[test]
+	fn Round_Trips_StatusBar_Entry_Payload() {
+		let Wire = json!({ "id": "entry-1", "text": "$(check) Ready", "alignment": 0, "priority": 7.0 });
+		let Parsed: StatusBarEntryPayload = serde_json::from_value(Wire.clone()).expect("decode");
+		assert_eq!(Parsed.id, "entry-1");
+		assert_eq!(Parsed.text, "$(check) Ready");
+		assert_eq!(serde_json::to_value(&Parsed).expect("encode"), Wire);
+	}
+
+	#[test]
+	fn Decodes_StatusBar_Alias_Spelling() {
+		let Parsed: StatusBarEntryPayload = serde_json::from_value(json!({ "handle": "entry-2", "text": "Ready" })).expect("decode");
+		assert_eq!(Parsed.id, "entry-2");
+	}
+
+	#[test]
+	fn Round_Trips_SCM_Raw_Resource_Tuple() {
+		let Wire = json!([1.0, { "scheme": "file", "path": "/a.ts" }, [{ "id": "diff-modified" }, null], "tooltip", true, false, "modified", null, null, null]);
+		let Parsed: SCMRawResource = serde_json::from_value(Wire.clone()).expect("decode");
+		assert_eq!(Parsed.0, 1.0);
+		assert_eq!(serde_json::to_value(&Parsed).expect("encode"), Wire);
+	}
+
+	#[test]
+	fn Round_Trips_Storage_Entry() {
+		let Wire = json!({ "key": "workbench.panel", "value": { "open": true, "width": 420 } });
+		let Parsed: StorageEntryDTO = serde_json::from_value(Wire.clone()).expect("decode");
+		assert_eq!(Parsed.key, "workbench.panel");
+		assert_eq!(serde_json::to_value(&Parsed).expect("encode"), Wire);
+	}
+}
+"#;
+
+/// Render the Rust DTO module.
+pub fn Rust(Output:&Output) -> String {
+	let mut Out = String::new();
+
+	Line(
+		&mut Out,
+		"//! # Generated::Contract::CrossLanguage: generated cross-language DTOs (StatusBar, SourceControl, Storage)",
+	);
+
+	Line(&mut Out, "//!");
+
+	Line(&mut Out, "//! ## Contract");
+
+	Line(&mut Out, "//!");
+
+	Line(
+		&mut Out,
+		&format!(
+			"//! - Generated from `{}` (sha256 `{}`) by",
+			Facts::Schema_Source,
+			Output.Source_Digest
+		),
+	);
+
+	Line(
+		&mut Out,
+		"//!   `Maintain Contract CrossLanguage` (`Maintain.Contract.CrossLanguage`, `cross-language/1`);",
+	);
+
+	Line(
+		&mut Out,
+		"//!   `MUST NOT` be edited by hand. Regen: `cargo run -q -p Maintain -- Contract`.",
+	);
+
+	Line(
+		&mut Out,
+		"//! - Wire field names are camelCase; Rust fields are snake_case with serde `rename_all = \"camelCase\"`,",
+	);
+
+	Line(
+		&mut Out,
+		"//!   `skip_serializing_if = \"Option::is_none\"` for optional fields and `alias` for historical spellings.",
+	);
+
+	Line(
+		&mut Out,
+		"//! - Optional nullable fields normalize `null` to absent on both sides; non-optional nullable fields",
+	);
+
+	Line(&mut Out, "//!   serialize `None` as `null`.");
+
+	Line(&mut Out, "//!");
+
+	Line(&mut Out, "//! ## Limits");
+
+	Line(&mut Out, "//!");
+
+	Line(
+		&mut Out,
+		"//! - `json` slots are opaque `serde_json::Value`; the shared URI codec owns their inner shape.",
+	);
+
+	Line(
+		&mut Out,
+		"//! - Not wired into a module tree yet; adoption deletes the hand mirrors listed in the lane report.",
+	);
+
+	Line(&mut Out, "");
+
+	Line(
+		&mut Out,
+		"// Generated by Maintain Contract CrossLanguage (Maintain.Contract.CrossLanguage, cross-language/1). Do not edit.",
+	);
+
+	Line(&mut Out, "");
+
+	for Type in &Output.Types {
+		if !Type.Doc.is_empty() {
+			Line(&mut Out, &format!("/// {}", Type.Doc));
+		}
+
+		Line(
+			&mut Out,
+			"#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]",
+		);
+
+		if Type.Kind == "struct" {
+			Line(&mut Out, "#[serde(rename_all = \"camelCase\")]");
+
+			Render_Rust_Struct(&mut Out, Type);
+		} else if Type.Kind == "tuple" {
+			Render_Rust_Tuple(&mut Out, Type);
+		}
+
+		Line(&mut Out, "");
+	}
+
+	Out.push_str(Rust_Tests);
+
+	Line(&mut Out, "");
+
+	Line(&mut Out, "use serde::{Deserialize, Serialize};");
+
+	Line(&mut Out, "use serde_json::Value;");
+
+	Out
+}
+
+/// Number of check rows at one level.
+fn Count(Output:&Output, Level:&str) -> usize {
+	Output.Checks.iter().filter(|Each| Each.Level == Level).count()
+}
+
+/// Computed structural invariants of the derivation.
+pub fn Invariants(Output:&Output) -> Vec<Hosted::Certificate::Invariant> {
+	use Hosted::Certificate::Invariant;
+
+	let Errors = Count(Output, "error");
+
+	let Pass = Count(Output, "pass");
+
+	let Contracts = Contract_Names(&Output.Types);
+
+	let Types_Ok = Output.Schema == Output_Schema
+		&& !Output.Types.is_empty()
+		&& Output.Types.iter().all(|Each| {
+			!Each.Name.is_empty()
+				&& !Each.Contract.is_empty()
+				&& (Each.Kind == "struct" || Each.Kind == "tuple")
+		});
+
+	vec![
+		Invariant {
+			ID:String::from("Schema"),
+
+			Ok:Output.Schema == Output_Schema,
+
+			Detail:Output.Schema.clone(),
+		},
+		Invariant {
+			ID:String::from("Types"),
+
+			Ok:Types_Ok,
+
+			Detail:format!(
+				"types={} contracts={}",
+				Output.Types.len(),
+				Contracts.len()
+			),
+		},
+		Invariant {
+			ID:String::from("Checks"),
+
+			Ok:Errors == 0,
+
+			Detail:format!(
+				"pass={Pass} errors={Errors} warnings={}",
+				Count(Output, "warning")
+			),
+		},
+	]
+}
+
+/// Fill the canonical provenance fields from the typed output.
+pub fn Stamp(
+	Input:&super::Derive::Input,
+
+	Output:&Output,
+
+	TypeScript_Text:&str,
+
+	Rust_Text:&str,
+
+	Certificate:&mut Hosted::Derivation::Certificate,
+) {
+	Certificate.Generator = String::from(Generator);
+
+	Certificate.Regen = String::from(Regen);
+
+	Certificate.Policy = String::from("CheckedIn");
+
+	Certificate.Inputs = Facts::Inputs
+		.iter()
+		.map(|&Relative| {
+			Hosted::Certificate::DigestRow::From_File(&Input.Root, Relative)
+		})
+		.collect::<Result<Vec<_>, String>>()
+		.unwrap_or_default();
+
+	Certificate.Outputs = vec![
+		Hosted::Certificate::DigestRow::From_Text(
+			TypeScript_Path,
+			TypeScript_Text,
+		)
+		.With_Policy("CheckedIn"),
+		Hosted::Certificate::DigestRow::From_Text(Rust_Path, Rust_Text)
+			.With_Policy("CheckedIn"),
+	];
+
+	Certificate.Invariants = Invariants(Output);
+
+	let mut Metadata:BTreeMap<String, serde_json::Value> = BTreeMap::new();
+
+	Metadata.insert(
+		String::from("Checks"),
+		serde_json::json!(Count(Output, "pass")),
+	);
+
+	Metadata.insert(
+		String::from("Contracts"),
+		serde_json::json!(Contract_Names(&Output.Types).len()),
+	);
+
+	Metadata.insert(
+		String::from("Errors"),
+		serde_json::json!(Count(Output, "error")),
+	);
+
+	Metadata.insert(
+		String::from("Pins"),
+		serde_json::json!(
+			Output.Types.iter().map(|Each| Each.Pins.len()).sum::<usize>()
+		),
+	);
+
+	Metadata.insert(
+		String::from("Schema"),
+		serde_json::Value::String(Output.Schema.clone()),
+	);
+
+	Metadata
+		.insert(String::from("Types"), serde_json::json!(Output.Types.len()));
+
+	Certificate.Metadata = Metadata;
+}
+
+/// Render the canonical `Land.Certificate/1` provenance document.
+pub fn Certificate_Text(
+	Input:&super::Derive::Input,
+
+	Output:&Output,
+
+	TypeScript_Text:&str,
+
+	Rust_Text:&str,
+) -> String {
+	let Key = Hosted::Derivation::Machine::New()
+		.Key_Of::<Domain>(Input)
+		.unwrap_or_else(|_| Hosted::Derivation::Key(String::new()));
+
+	let mut Certificate = Hosted::Derivation::Certificate {
+		Schema:Hosted::Certificate::Schema.to_string(),
+
+		Machine:Hosted::Derivation::MachineVersion.to_string(),
+
+		Domain:Domain_ID.to_string(),
+
+		Generator:String::new(),
+
+		Version:Domain_Version.to_string(),
+
+		Input:Key.clone(),
+
+		Key,
+
+		Dependencies:Vec::new(),
+
+		Stages:Vec::new(),
+
+		Inputs:Vec::new(),
+
+		Outputs:Vec::new(),
+
+		Findings:Vec::new(),
+
+		Invariants:Vec::new(),
+
+		Regen:String::new(),
+
+		Policy:String::new(),
+
+		Metadata:BTreeMap::new(),
+	};
+
+	Stamp(Input, Output, TypeScript_Text, Rust_Text, &mut Certificate);
+
+	Hosted::Certificate::JSON(&Certificate)
+		.unwrap_or_else(|_| String::from("{}\n"))
+}
+
+/// Fill the engine certificate with the same fields as the committed one.
+pub fn Stamp_Provenance(
+	Input:&super::Derive::Input,
+
+	Output:&Output,
+
+	Certificate:&mut Hosted::Derivation::Certificate,
+) {
+	let TypeScript_Text = TypeScript(Output);
+
+	let Rust_Text = Rust(Output);
+
+	Stamp(Input, Output, &TypeScript_Text, &Rust_Text, Certificate);
+}
+
+/// Build the generated TypeScript module, generated Rust module and
+/// certificate.
+pub fn Artifacts(
+	Input:&super::Derive::Input,
+
+	Output:&Output,
+) -> Vec<Hosted::Derivation::Artifact> {
+	let TypeScript_Text = TypeScript(Output);
+
+	let Rust_Text = Rust(Output);
+
+	let Certificate_Text =
+		Certificate_Text(Input, Output, &TypeScript_Text, &Rust_Text);
+
+	vec![
+		Hosted::Derivation::Artifact::New(
+			Input.Root.join(TypeScript_Path),
+			TypeScript_Text,
+		),
+		Hosted::Derivation::Artifact::New(
+			Input.Root.join(Rust_Path),
+			Rust_Text,
+		),
+		Hosted::Derivation::Artifact::New(
+			Input.Root.join(Certificate_Path),
+			Certificate_Text,
+		),
+	]
+}
