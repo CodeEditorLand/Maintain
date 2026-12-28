@@ -35,6 +35,8 @@ pub mod Golden;
 
 pub mod Inventory_Drift;
 
+pub mod JSON_Boundary;
+
 pub mod Knowledge_DCE_Parity;
 
 pub mod Oxc_Facade;

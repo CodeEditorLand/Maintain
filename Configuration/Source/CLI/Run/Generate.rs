@@ -53,6 +53,8 @@ pub mod Manual;
 
 pub mod Provenance;
 
+pub mod StateAuthority;
+
 pub mod Substitute;
 
 pub mod Template;

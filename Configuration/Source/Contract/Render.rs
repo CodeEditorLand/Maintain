@@ -210,6 +210,7 @@ function ExpectJSON(Value: unknown, Path: string): JsonValue {
 	}
 	return Fail(Path, "expected a JSON value");
 }
+
 "#;
 
 fn Contract_Names(Types:&[Type_Def]) -> Vec<String> {
@@ -264,6 +265,11 @@ pub fn TypeScript(Output:&Output) -> String {
 		} else if Type.Kind == "tuple" {
 			Render_Ts_Tuple(&mut Out, Type);
 		}
+	}
+
+	// One trailing newline; no trailing blank line (mirrors the goldens).
+	while Out.ends_with("\n\n") {
+		Out.pop();
 	}
 
 	Out
@@ -616,24 +622,24 @@ fn Render_Rust_Struct(Out:&mut String, Type:&Type_Def) {
 			Line(Out, &format!("\t/// {}", Field.Doc));
 		}
 
-		if !Field.Alias.is_empty() {
-			let Aliases = Field
-				.Alias
-				.iter()
-				.map(|Alias| format!("alias = \"{Alias}\""))
-				.collect::<Vec<_>>()
-				.join(", ");
-
-			Line(Out, &format!("\t#[serde({Aliases})]"));
-		}
+		let mut Attrs:Vec<String> = Field
+			.Alias
+			.iter()
+			.map(|Alias| format!("alias = \"{Alias}\""))
+			.collect();
 
 		if Field.Optional {
-			Line(
-				Out,
-				"\t#[serde(default, skip_serializing_if = \"Option::is_none\")]",
-			);
+			Attrs.push(String::from("default"));
+
+			Attrs.push(String::from(
+				"skip_serializing_if = \"Option::is_none\"",
+			));
 		} else if Field.Nullable {
-			Line(Out, "\t#[serde(default)]");
+			Attrs.push(String::from("default"));
+		}
+
+		if !Attrs.is_empty() {
+			Line(Out, &format!("\t#[serde({})]", Attrs.join(", ")));
 		}
 
 		let Base = Rust_Type(&Field.Type);

@@ -2,8 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - `Run(Options) -> Report`: read-only drift gate for first-party tables
-//!   that restate canonical facts:
+//! - `Run(Options) -> Report`: read-only drift gate for first-party tables that
+//!   restate canonical facts:
 //!   - `relay-facts`: `MethodTable.ts`, `SCMSurfaces` and `AmbiguousNames`
 //!     against `Element/Rest/Generated/Fact/vscode-protocol.json` and the
 //!     generated `MainContext.ts`; every canonical shape/method must have an
@@ -15,8 +15,8 @@
 //!     `MethodTable.ts`.
 //!   - `scm-history`: every `SCMHistoryMethodTable.ts` wire/proxy pair must
 //!     match a generated reverse route fact with shape `ExtHostSCM`.
-//!   - `swallow-map`: every Mountain `SwallowMap/Rules.rs` rule must name a
-//!     row of Common's single `Route::Swallow` declaration with a compatible
+//!   - `swallow-map`: every Mountain `SwallowMap/Rules.rs` rule must name a row
+//!     of Common's single `Route::Swallow` declaration with a compatible
 //!     action; the generated Wind `SwallowRules.ts` must equal the projection
 //!     of that declaration; Common rows absent from Mountain's Rust shim are
 //!     reported as warnings (documented intentional exceptions such as
@@ -35,16 +35,16 @@
 //!   `Derive::Relay::Source::MainContext::Fn`) and `Validate::Repository`
 //!   readers; never write or regenerate facts.
 //! - Unclassified canonical surfaces and stale table rows are `Error` rows;
-//!   redundant allowlist entries and duplicate directory fences are
-//!   `Warning` rows. The process fails when any `Error` remains.
+//!   redundant allowlist entries and duplicate directory fences are `Warning`
+//!   rows. The process fails when any `Error` remains.
 //!
 //! ## Limits
 //!
 //! - `schemas.json` is not parsed whole (105 MB); SCM history proxies are
 //!   checked against the generated reverse route facts derived from it.
 //! - Generated table digests are not recomputed; row sets are compared.
-//! - The handler helper allowlist `Derive::Handler::Extract::Contract::Skip`
-//!   is an authored decomposition list, not a fact projection, and is not
+//! - The handler helper allowlist `Derive::Handler::Extract::Contract::Skip` is
+//!   an authored decomposition list, not a fact projection, and is not
 //!   classified here.
 
 /// Run every inventory drift check.
@@ -53,7 +53,8 @@ pub fn Run(Options:&Options::Struct) -> Report::Report {
 
 	let mut Out = Report::Report::New("inventory-drift");
 
-	let Facts_Path = Root.join("Element/Rest/Generated/Fact/vscode-protocol.json");
+	let Facts_Path =
+		Root.join("Element/Rest/Generated/Fact/vscode-protocol.json");
 
 	let Facts = match Read_JSON(&Facts_Path) {
 		Ok(Value) => Value,
@@ -114,7 +115,8 @@ fn Read_Canonical(Facts:&serde_json::Value) -> Canonical_Shape {
 	Canonical_Shape { Shapes }
 }
 
-/// Validate `MethodTable.ts`, `SCMSurfaces`, `AmbiguousNames` and generated `MainContext.ts`.
+/// Validate `MethodTable.ts`, `SCMSurfaces`, `AmbiguousNames` and generated
+/// `MainContext.ts`.
 fn Check_Relay(
 	Root:&std::path::Path,
 
@@ -150,12 +152,16 @@ fn Check_Relay(
 		},
 	};
 
-	let Context_Path = Root.join("Element/Cocoon/Configuration/Generated/MainContext.ts");
+	let Context_Path =
+		Root.join("Element/Cocoon/Configuration/Generated/MainContext.ts");
 
 	let Context = match Read_Text(&Context_Path)
 		.map_err(|Why| vec![format!("MainContext.ts: {Why}")])
 		.and_then(|Text| {
-			crate::Derive::Relay::Source::MainContext::Fn(&Text, "MainContext.ts")
+			crate::Derive::Relay::Source::MainContext::Fn(
+				&Text,
+				"MainContext.ts",
+			)
 		}) {
 		Ok(Context) => Context,
 
@@ -173,7 +179,11 @@ fn Check_Relay(
 	// 1. Canonical shapes/methods with no generated ownership row.
 	for (Shape, Methods) in &Canonical.Shapes {
 		match Context.Shapes.get(Shape) {
-			None => Problems.push(format!("unclassified shape {Shape}: no MainContext row")),
+			None => {
+				Problems.push(format!(
+					"unclassified shape {Shape}: no MainContext row"
+				))
+			},
 
 			Some(Owned) => {
 				for Method in Methods {
@@ -190,7 +200,11 @@ fn Check_Relay(
 	// 2. Generated ownership rows absent from canonical facts.
 	for (Shape, Methods) in &Context.Shapes {
 		match Canonical.Shapes.get(Shape) {
-			None => Problems.push(format!("stale MainContext shape {Shape}: not in vscode-protocol.json")),
+			None => {
+				Problems.push(format!(
+					"stale MainContext shape {Shape}: not in vscode-protocol.json"
+				))
+			},
 
 			Some(Canonical_Methods) => {
 				for Method in Methods {
@@ -228,11 +242,14 @@ fn Check_Relay(
 	// 4. SCMSurfaces must name canonical shapes.
 	for Shape in &Table.SCMSurfaces {
 		if !Canonical.Shapes.contains_key(Shape) {
-			Problems.push(format!("stale SCMSurfaces shape {Shape}: not in vscode-protocol.json"));
+			Problems.push(format!(
+				"stale SCMSurfaces shape {Shape}: not in vscode-protocol.json"
+			));
 		}
 	}
 
-	// 5. Stripped names shared by several shapes need an explicit row per shape or AmbiguousNames.
+	// 5. Stripped names shared by several shapes need an explicit row per shape
+	//    or AmbiguousNames.
 	let mut Stripped:BTreeMap<String, BTreeSet<String>> = BTreeMap::new();
 
 	for (Shape, Methods) in &Canonical.Shapes {
@@ -321,7 +338,8 @@ fn Check_Relay(
 	}
 }
 
-/// Validate `RendererOwnedShapes.ts` against canonical shapes and `MethodTable.ts`.
+/// Validate `RendererOwnedShapes.ts` against canonical shapes and
+/// `MethodTable.ts`.
 fn Check_Renderer_Owned(
 	Root:&std::path::Path,
 
@@ -337,7 +355,10 @@ fn Check_Renderer_Owned(
 		Ok(Text) => Text,
 
 		Err(Why) => {
-			Out.Error("renderer-owned", &format!("RendererOwnedShapes.ts: {Why}"));
+			Out.Error(
+				"renderer-owned",
+				&format!("RendererOwnedShapes.ts: {Why}"),
+			);
 
 			return;
 		},
@@ -349,7 +370,9 @@ fn Check_Renderer_Owned(
 
 	for Value in &Values {
 		let Some(Shape) = Value.strip_prefix("ExtHostRPC/") else {
-			Problems.push(format!("renderer-owned surface {Value}: not an ExtHostRPC/<Shape> identifier"));
+			Problems.push(format!(
+				"renderer-owned surface {Value}: not an ExtHostRPC/<Shape> identifier"
+			));
 
 			continue;
 		};
@@ -362,8 +385,10 @@ fn Check_Renderer_Owned(
 	if Problems.is_empty() {
 		Out.Pass(
 			"renderer-owned",
-
-			&format!("{} renderer-owned surface(s) resolve to canonical MainThread shapes", Values.len()),
+			&format!(
+				"{} renderer-owned surface(s) resolve to canonical MainThread shapes",
+				Values.len()
+			),
 		);
 	} else {
 		for Problem in &Problems {
@@ -381,13 +406,17 @@ fn Check_SCM_History(Root:&std::path::Path, Out:&mut Report::Report) {
 		Ok(Text) => Text,
 
 		Err(Why) => {
-			Out.Error("scm-history", &format!("SCMHistoryMethodTable.ts: {Why}"));
+			Out.Error(
+				"scm-history",
+				&format!("SCMHistoryMethodTable.ts: {Why}"),
+			);
 
 			return;
 		},
 	};
 
-	let Policy_Path = Root.join("Element/Cocoon/Source/Protocol/Generated/ReversePolicy.ts");
+	let Policy_Path =
+		Root.join("Element/Cocoon/Source/Protocol/Generated/ReversePolicy.ts");
 
 	let Policy_Text = match Read_Text(&Policy_Path) {
 		Ok(Text) => Text,
@@ -406,17 +435,17 @@ fn Check_SCM_History(Root:&std::path::Path, Out:&mut Report::Report) {
 		.nth(1)
 		.unwrap_or(&Policy_Text);
 
-	let Facts_Block = After_Facts
-		.split("\nexport const ")
-		.next()
-		.unwrap_or(After_Facts);
+	let Facts_Block =
+		After_Facts.split("\nexport const ").next().unwrap_or(After_Facts);
 
 	for Block in Facts_Block.split("\"Key\": \"").skip(1) {
 		let Key = Block.split('"').next().unwrap_or("");
 
-		let Shape = Read_Between(Block, "\"Shape\": \"", "\"").unwrap_or_default();
+		let Shape =
+			Read_Between(Block, "\"Shape\": \"", "\"").unwrap_or_default();
 
-		let Proxy = Read_Between(Block, "\"Proxy\": \"", "\"").unwrap_or_default();
+		let Proxy =
+			Read_Between(Block, "\"Proxy\": \"", "\"").unwrap_or_default();
 
 		if !Key.is_empty() && !Shape.is_empty() && !Proxy.is_empty() {
 			Routes.insert(Key.to_string(), (Shape, Proxy));
@@ -455,7 +484,11 @@ fn Check_SCM_History(Root:&std::path::Path, Out:&mut Report::Report) {
 
 	for (Wire, Proxy) in Wires.iter().zip(Proxies.iter()) {
 		match Routes.get(Wire) {
-			None => Problems.push(format!("stale SCM history wire {Wire}: no generated reverse route fact")),
+			None => {
+				Problems.push(format!(
+					"stale SCM history wire {Wire}: no generated reverse route fact"
+				))
+			},
 
 			Some((Shape, Route_Proxy)) => {
 				if Shape != "ExtHostSCM" || Route_Proxy != Proxy {
@@ -470,8 +503,10 @@ fn Check_SCM_History(Root:&std::path::Path, Out:&mut Report::Report) {
 	if Problems.is_empty() {
 		Out.Pass(
 			"scm-history",
-
-			&format!("{} SCM history wires/proxies match generated reverse route facts", Wires.len()),
+			&format!(
+				"{} SCM history wires/proxies match generated reverse route facts",
+				Wires.len()
+			),
 		);
 	} else {
 		for Problem in &Problems {
@@ -480,15 +515,15 @@ fn Check_SCM_History(Root:&std::path::Path, Out:&mut Report::Report) {
 	}
 }
 
-/// Validate Mountain's swallow rules and generated Wind rules against Common's declaration.
+/// Validate Mountain's swallow rules and generated Wind rules against Common's
+/// declaration.
 fn Check_Swallow(Root:&std::path::Path, Out:&mut Report::Report) {
 	let Common_Path = Root.join(
 		"Element/Common/Configuration/Source/Workbench/IPC/Channel/Route/Swallow.rs",
 	);
 
-	let Mountain_Path = Root.join(
-		"Element/Mountain/Configuration/Source/Shim/SwallowMap/Rules.rs",
-	);
+	let Mountain_Path = Root
+		.join("Element/Mountain/Configuration/Source/Shim/SwallowMap/Rules.rs");
 
 	let Wind_Path = Root.join("Element/Wind/Source/Generated/SwallowRules.ts");
 
@@ -499,7 +534,7 @@ fn Check_Swallow(Root:&std::path::Path, Out:&mut Report::Report) {
 	) {
 		(Ok(Common), Ok(Mountain), Ok(Wind)) => (Common, Mountain, Wind),
 
-		(Err(Why), _, _) | (_, Err(Why), _) | (_, _, Err(Why)) => {
+		(Err(Why), ..) | (_, Err(Why), _) | (_, _, Err(Why)) => {
 			Out.Error("swallow-map", &Why);
 
 			return;
@@ -507,10 +542,8 @@ fn Check_Swallow(Root:&std::path::Path, Out:&mut Report::Report) {
 	};
 
 	// Common rows: (Channel, Kind, Owner).
-	let Common_Tail = Common_Text
-		.split("pub const Const")
-		.nth(1)
-		.unwrap_or(&Common_Text);
+	let Common_Tail =
+		Common_Text.split("pub const Const").nth(1).unwrap_or(&Common_Text);
 
 	let Common_Values = Read_Quoted(Common_Tail);
 
@@ -523,10 +556,8 @@ fn Check_Swallow(Root:&std::path::Path, Out:&mut Report::Report) {
 	}
 
 	// Mountain rules: (Pattern, Action, Target).
-	let Mountain_Tail = Mountain_Text
-		.split("static Const")
-		.nth(1)
-		.unwrap_or(&Mountain_Text);
+	let Mountain_Tail =
+		Mountain_Text.split("static Const").nth(1).unwrap_or(&Mountain_Text);
 
 	let mut Mountain_Rules:Vec<(String, String, String)> = Vec::new();
 
@@ -537,16 +568,16 @@ fn Check_Swallow(Root:&std::path::Path, Out:&mut Report::Report) {
 
 		let Target = Read_Between(Block, "Target:RedirectTarget::Enum::", ",");
 
-		if let (Some(Action), Some(Pattern), Some(Target)) = (Action, Pattern, Target) {
+		if let (Some(Action), Some(Pattern), Some(Target)) =
+			(Action, Pattern, Target)
+		{
 			Mountain_Rules.push((Pattern, Action, Target));
 		}
 	}
 
 	// Wind generated rows: (pattern, action, redirectTo).
-	let Wind_Tail = Wind_Text
-		.split("export const Rules")
-		.nth(1)
-		.unwrap_or(&Wind_Text);
+	let Wind_Tail =
+		Wind_Text.split("export const Rules").nth(1).unwrap_or(&Wind_Text);
 
 	let Wind_Values = Read_Quoted(Wind_Tail);
 
@@ -594,15 +625,18 @@ fn Check_Swallow(Root:&std::path::Path, Out:&mut Report::Report) {
 		.map(|(Channel, Kind, Owner)| {
 			let Action = if Kind == "Discard" { "DISCARD" } else { "SWALLOW" };
 
-			let Redirect = if Kind == "Discard" { "None" } else { Owner.as_str() };
+			let Redirect =
+				if Kind == "Discard" { "None" } else { Owner.as_str() };
 
 			(Channel.clone(), Action.to_string(), Redirect.to_string())
 		})
 		.collect();
 
-	let Wind_Set:BTreeSet<(String, String, String)> = Wind_Rows.iter().cloned().collect();
+	let Wind_Set:BTreeSet<(String, String, String)> =
+		Wind_Rows.iter().cloned().collect();
 
-	let Expected_Set:BTreeSet<(String, String, String)> = Expected_Wind.iter().cloned().collect();
+	let Expected_Set:BTreeSet<(String, String, String)> =
+		Expected_Wind.iter().cloned().collect();
 
 	for Missing in Expected_Set.difference(&Wind_Set) {
 		Problems.push(format!(
@@ -634,13 +668,14 @@ fn Check_Swallow(Root:&std::path::Path, Out:&mut Report::Report) {
 		}
 	}
 
-	// Common rows Mountain's Rust shim does not cover (prefix rules cover their family).
+	// Common rows Mountain's Rust shim does not cover (prefix rules cover their
+	// family).
 	let mut Uncovered:Vec<String> = Common_Rows
 		.iter()
-		.filter(|(Channel, _, _)| {
+		.filter(|(Channel, ..)| {
 			!Mountain_Rules
 				.iter()
-				.any(|(Pattern, _, _)| Channel.starts_with(Pattern.as_str()))
+				.any(|(Pattern, ..)| Channel.starts_with(Pattern.as_str()))
 		})
 		.map(|(Channel, Kind, Owner)| format!("{Channel} ({Kind}/{Owner})"))
 		.collect();
@@ -659,12 +694,13 @@ fn Check_Swallow(Root:&std::path::Path, Out:&mut Report::Report) {
 	}
 }
 
-/// Validate generated Mountain effect claims and the pinned count against `effectClaims.json`.
+/// Validate generated Mountain effect claims and the pinned count against
+/// `effectClaims.json`.
 fn Check_Effect_Claims(Root:&std::path::Path, Out:&mut Report::Report) {
 	let Fact_Path = Root.join("Element/Rest/Generated/Fact/effectClaims.json");
 
-	let Generated_Path =
-		Root.join("Element/Mountain/Configuration/Generated/Rest/EffectClaims.rs");
+	let Generated_Path = Root
+		.join("Element/Mountain/Configuration/Generated/Rest/EffectClaims.rs");
 
 	let Pin_Path = Root.join(
 		"Element/Maintain/Configuration/Source/Derive/Transport/Policy/Pin/EffectClaimCount.rs",
@@ -677,7 +713,7 @@ fn Check_Effect_Claims(Root:&std::path::Path, Out:&mut Report::Report) {
 	) {
 		(Ok(Fact), Ok(Generated), Ok(Pin)) => (Fact, Generated, Pin),
 
-		(Err(Why), _, _) | (_, Err(Why), _) | (_, _, Err(Why)) => {
+		(Err(Why), ..) | (_, Err(Why), _) | (_, _, Err(Why)) => {
 			Out.Error("effect-claims", &Why);
 
 			return;
@@ -700,9 +736,7 @@ fn Check_Effect_Claims(Root:&std::path::Path, Out:&mut Report::Report) {
 		for Row in Rows {
 			Fact_Rows.push((
 				Row["Domain"].as_str().unwrap_or("").to_string(),
-
 				Row["Method"].as_str().unwrap_or("").to_string(),
-
 				Row["Kind"].as_str().unwrap_or("").to_string(),
 			));
 		}
@@ -755,12 +789,17 @@ fn Check_Effect_Claims(Root:&std::path::Path, Out:&mut Report::Report) {
 	match Pin_Value {
 		Some(Value) if Value == Fact_Rows.len() => {},
 
-		Some(Value) => Problems.push(format!(
-			"EffectClaimCount pin is {Value}; effectClaims.json has {} rows",
-			Fact_Rows.len()
-		)),
+		Some(Value) => {
+			Problems.push(format!(
+				"EffectClaimCount pin is {Value}; effectClaims.json has {} rows",
+				Fact_Rows.len()
+			))
+		},
 
-		None => Problems.push("EffectClaimCount pin is not a usize literal".to_string()),
+		None => {
+			Problems
+				.push("EffectClaimCount pin is not a usize literal".to_string())
+		},
 	}
 
 	if Problems.is_empty() {
@@ -800,7 +839,10 @@ fn Check_Asset_Tables(Root:&std::path::Path, Out:&mut Report::Report) {
 	) {
 		(Ok(A), Ok(B), Ok(C), Ok(D)) => (A, B, C, D),
 
-		(Err(Why), _, _, _) | (_, Err(Why), _, _) | (_, _, Err(Why), _) | (_, _, _, Err(Why)) => {
+		(Err(Why), ..)
+		| (_, Err(Why), ..)
+		| (_, _, Err(Why), _)
+		| (_, _, _, Err(Why)) => {
 			Out.Error("asset-tables", &Why);
 
 			return;
@@ -809,15 +851,19 @@ fn Check_Asset_Tables(Root:&std::path::Path, Out:&mut Report::Report) {
 
 	let mut Problems:Vec<String> = Vec::new();
 
-	let Contributions:serde_json::Value = match serde_json::from_str(&Contributions_Text) {
-		Ok(Value) => Value,
+	let Contributions:serde_json::Value =
+		match serde_json::from_str(&Contributions_Text) {
+			Ok(Value) => Value,
 
-		Err(Why) => {
-			Out.Error("asset-tables", &format!("contributions.json: {Why}"));
+			Err(Why) => {
+				Out.Error(
+					"asset-tables",
+					&format!("contributions.json: {Why}"),
+				);
 
-			return;
-		},
-	};
+				return;
+			},
+		};
 
 	let mut Fact_Themes:BTreeSet<String> = BTreeSet::new();
 
@@ -871,10 +917,8 @@ fn Check_Asset_Tables(Root:&std::path::Path, Out:&mut Report::Report) {
 		Problems.push(format!("Themes.ts stale theme row {Extra}"));
 	}
 
-	let MIME_Tail = MIME_Text
-		.split("pub const ROWS")
-		.nth(1)
-		.unwrap_or(&MIME_Text);
+	let MIME_Tail =
+		MIME_Text.split("pub const ROWS").nth(1).unwrap_or(&MIME_Text);
 
 	let MIME_Values = Read_Quoted(MIME_Tail);
 
@@ -933,9 +977,11 @@ fn Check_Asset_Tables(Root:&std::path::Path, Out:&mut Report::Report) {
 	}
 }
 
-/// Compare hand-written directory fences with the shared `Runtime/Walk/Skip` owner.
+/// Compare hand-written directory fences with the shared `Runtime/Walk/Skip`
+/// owner.
 fn Check_Directory_Fence(Root:&std::path::Path, Out:&mut Report::Report) {
-	let Shared_Directory = Root.join("Element/Maintain/Configuration/Source/Runtime/Walk/Skip");
+	let Shared_Directory =
+		Root.join("Element/Maintain/Configuration/Source/Runtime/Walk/Skip");
 
 	let mut Shared:BTreeSet<String> = BTreeSet::new();
 
@@ -948,7 +994,10 @@ fn Check_Directory_Fence(Root:&std::path::Path, Out:&mut Report::Report) {
 			},
 
 			Err(Why) => {
-				Out.Error("directory-fence", &format!("Runtime/Walk/Skip/{Leaf}: {Why}"));
+				Out.Error(
+					"directory-fence",
+					&format!("Runtime/Walk/Skip/{Leaf}: {Why}"),
+				);
 
 				return;
 			},
@@ -958,22 +1007,18 @@ fn Check_Directory_Fence(Root:&std::path::Path, Out:&mut Report::Report) {
 	let Lists:[(&str, &str); 4] = [
 		(
 			"Gate/Shell/Skip.rs",
-
 			"Element/Maintain/Configuration/Source/Gate/Shell/Skip.rs",
 		),
 		(
 			"Launch/Watcher/Skip.rs",
-
 			"Element/Maintain/Configuration/Source/Run/Lifecycle/Process/Orchestrate/Launch/Watcher/Skip.rs",
 		),
 		(
 			"Exchange/Atlas/Skip.rs",
-
 			"Element/Exchange/Configuration/Source/Atlas/Skip.rs",
 		),
 		(
 			"Water/ResearchKeys/Boundary/Contract/Skip.rs",
-
 			"Element/Water/Research/Keys/Source/Boundary/Contract/Skip.rs",
 		),
 	];
@@ -1004,7 +1049,6 @@ fn Check_Directory_Fence(Root:&std::path::Path, Out:&mut Report::Report) {
 		if !Missing.is_empty() || !Extra.is_empty() {
 			Out.Warn(
 				"directory-fence",
-
 				&format!(
 					"{Label} drifts from Runtime/Walk/Skip: missing [{}]; extra [{}]",
 					Missing.join(", "),
@@ -1016,8 +1060,10 @@ fn Check_Directory_Fence(Root:&std::path::Path, Out:&mut Report::Report) {
 
 	Out.Pass(
 		"directory-fence-shared",
-
-		&format!("shared Runtime/Walk/Skip fence lists {} directory names", Shared.len()),
+		&format!(
+			"shared Runtime/Walk/Skip fence lists {} directory names",
+			Shared.len()
+		),
 	);
 }
 
@@ -1032,7 +1078,8 @@ fn Read_Between(Text:&str, Start:&str, End:&str) -> Option<String> {
 	Some(Rest[..To].to_string())
 }
 
-/// Return every double-quoted string literal in `Text`, honouring backslash escapes.
+/// Return every double-quoted string literal in `Text`, honouring backslash
+/// escapes.
 fn Read_Quoted(Text:&str) -> Vec<String> {
 	let mut Out = Vec::new();
 

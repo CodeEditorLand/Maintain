@@ -223,7 +223,11 @@ fn ValidatePayload(
 	}
 }
 
-fn Render(LandRoot:&Path, Facts:&Value, Policy:&Value) -> Result<String, String> {
+fn Render(
+	LandRoot:&Path,
+	Facts:&Value,
+	Policy:&Value,
+) -> Result<String, String> {
 	let mut Errors:Vec<String> = Vec::new();
 
 	if Policy.get("Schema").and_then(Value::as_str)
@@ -485,35 +489,39 @@ fn Render(LandRoot:&Path, Facts:&Value, Policy:&Value) -> Result<String, String>
 			Customers.iter().find(|Customer| Customer.Methods.contains(Method))
 		});
 
-		let ReturnType = Fact
-			.get("return")
-			.and_then(Value::as_str)
-			.unwrap_or("unknown");
+		let ReturnType =
+			Fact.get("return").and_then(Value::as_str).unwrap_or("unknown");
 
 		let (Owner, Reason) = match Customer {
-			None => (
-				"Mountain".to_string(),
-				format!(
-					"no stock MainThread customer under {} implements {Shape}",
-					Constants::StockRoot
-				),
-			),
+			None => {
+				(
+					"Mountain".to_string(),
+					format!(
+						"no stock MainThread customer under {} implements {Shape}",
+						Constants::StockRoot
+					),
+				)
+			},
 
-			Some(Customer) if ReturnType == "void" => (
-				"StockRenderer".to_string(),
-				format!(
-					"stock customer {}#{} implements {Method} with synchronous void return",
-					Customer.File, Customer.Class
-				),
-			),
+			Some(Customer) if ReturnType == "void" => {
+				(
+					"StockRenderer".to_string(),
+					format!(
+						"stock customer {}#{} implements {Method} with synchronous void return",
+						Customer.File, Customer.Class
+					),
+				)
+			},
 
-			Some(Customer) => (
-				"Split".to_string(),
-				format!(
-					"stock customer {}#{} exists, but {Method} returns {ReturnType}; renderer-reply-only wait is not implemented, so raw relay and Mountain forwarding stay split",
-					Customer.File, Customer.Class
-				),
-			),
+			Some(Customer) => {
+				(
+					"Split".to_string(),
+					format!(
+						"stock customer {}#{} exists, but {Method} returns {ReturnType}; renderer-reply-only wait is not implemented, so raw relay and Mountain forwarding stay split",
+						Customer.File, Customer.Class
+					),
+				)
+			},
 		};
 
 		if !IsOwner(&Owner) {
@@ -728,12 +736,12 @@ fn Render(LandRoot:&Path, Facts:&Value, Policy:&Value) -> Result<String, String>
 
 #[derive(Clone, Debug)]
 struct StockCustomer {
-	File: String,
-	Class: String,
-	Methods: BTreeSet<String>,
+	File:String,
+	Class:String,
+	Methods:BTreeSet<String>,
 }
 
-fn MatchBrace(Text: &str, Start: usize) -> Option<usize> {
+fn MatchBrace(Text:&str, Start:usize) -> Option<usize> {
 	let mut Depth = 0usize;
 	for (Offset, Character) in Text[Start..].char_indices() {
 		if Character == '{' {
@@ -748,7 +756,7 @@ fn MatchBrace(Text: &str, Start: usize) -> Option<usize> {
 	None
 }
 
-fn ExtractClassMethods(Body: &str) -> BTreeSet<String> {
+fn ExtractClassMethods(Body:&str) -> BTreeSet<String> {
 	let mut Methods = BTreeSet::new();
 	for RawLine in Body.lines() {
 		let mut Line = RawLine.trim_start();
@@ -786,8 +794,10 @@ fn ExtractClassMethods(Body: &str) -> BTreeSet<String> {
 			continue;
 		}
 		let End = Line
-			.find(|Character: char| {
-				!(Character.is_alphanumeric() || Character == '_' || Character == '$')
+			.find(|Character:char| {
+				!(Character.is_alphanumeric()
+					|| Character == '_'
+					|| Character == '$')
 			})
 			.unwrap_or(Line.len());
 		let Name = &Line[..End];
@@ -800,8 +810,8 @@ fn ExtractClassMethods(Body: &str) -> BTreeSet<String> {
 }
 
 fn InferStockCustomers(
-	LandRoot: &Path,
-	Upstream: &BTreeMap<String, (String, String, Value)>,
+	LandRoot:&Path,
+	Upstream:&BTreeMap<String, (String, String, Value)>,
 ) -> Result<BTreeMap<String, Vec<StockCustomer>>, String> {
 	let Directory = LandRoot.join(Constants::StockRoot);
 	let Entries = std::fs::read_dir(&Directory).map_err(|Why| {
@@ -810,21 +820,21 @@ fn InferStockCustomers(
 			Constants::StockRoot
 		)
 	})?;
-	let mut Files: Vec<std::path::PathBuf> = Vec::new();
+	let mut Files:Vec<std::path::PathBuf> = Vec::new();
 	for Entry in Entries {
 		let Path = Entry
-			.map_err(|Why| format!("main-thread protocol: stock entry error: {Why}"))?
+			.map_err(|Why| {
+				format!("main-thread protocol: stock entry error: {Why}")
+			})?
 			.path();
-		let Name = Path
-			.file_name()
-			.and_then(|Name| Name.to_str())
-			.unwrap_or("");
+		let Name =
+			Path.file_name().and_then(|Name| Name.to_str()).unwrap_or("");
 		if Name.starts_with("mainThread") && Name.ends_with(".ts") {
 			Files.push(Path);
 		}
 	}
 	Files.sort();
-	let mut ByShape: BTreeMap<String, Vec<StockCustomer>> = BTreeMap::new();
+	let mut ByShape:BTreeMap<String, Vec<StockCustomer>> = BTreeMap::new();
 	for Path in Files {
 		let Text = std::fs::read_to_string(&Path).map_err(|Why| {
 			format!(
@@ -844,7 +854,9 @@ fn InferStockCustomers(
 			let ClassLength = Rest
 				.char_indices()
 				.take_while(|(_, Character)| {
-					Character.is_alphanumeric() || *Character == '_' || *Character == '$'
+					Character.is_alphanumeric()
+						|| *Character == '_'
+						|| *Character == '$'
 				})
 				.map(|(Index, Character)| Index + Character.len_utf8())
 				.last()
@@ -866,16 +878,16 @@ fn InferStockCustomers(
 			if let Some(ImplementsPosition) = Declaration.find("implements") {
 				let Implements =
 					&Declaration[ImplementsPosition + "implements".len()..];
-				let mut ShapeTokens: Vec<String> = Vec::new();
+				let mut ShapeTokens:Vec<String> = Vec::new();
 				for Part in Implements.split(',') {
 					let Trimmed = Part.trim();
-					let Token = Trimmed.rsplit('.').next().unwrap_or(Trimmed).trim();
+					let Token =
+						Trimmed.rsplit('.').next().unwrap_or(Trimmed).trim();
 					if Token.starts_with("MainThread")
 						&& Token.contains("Shape")
 						&& Token.chars().all(|Character| {
 							Character.is_alphanumeric() || Character == '_'
-						})
-					{
+						}) {
 						ShapeTokens.push(Token.to_string());
 					}
 				}
@@ -883,9 +895,9 @@ fn InferStockCustomers(
 					let Methods = ExtractClassMethods(&Text[Brace + 1..End]);
 					for Shape in ShapeTokens {
 						ByShape.entry(Shape).or_default().push(StockCustomer {
-							File: File.clone(),
-							Class: Class.clone(),
-							Methods: Methods.clone(),
+							File:File.clone(),
+							Class:Class.clone(),
+							Methods:Methods.clone(),
 						});
 					}
 				}
@@ -894,12 +906,9 @@ fn InferStockCustomers(
 		}
 	}
 
-	let mut ShapeMethods: BTreeMap<String, BTreeSet<String>> = BTreeMap::new();
+	let mut ShapeMethods:BTreeMap<String, BTreeSet<String>> = BTreeMap::new();
 	for (Shape, Method, _) in Upstream.values() {
-		ShapeMethods
-			.entry(Shape.clone())
-			.or_default()
-			.insert(Method.clone());
+		ShapeMethods.entry(Shape.clone()).or_default().insert(Method.clone());
 	}
 	for (Shape, Methods) in ShapeMethods {
 		if let Some(Customers) = ByShape.get(&Shape) {

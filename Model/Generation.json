@@ -1342,6 +1342,28 @@
 			"Regen": "cargo run -q -p Maintain -- DecisionPolicy",
 			"Gate": "DecisionPolicyCheck",
 			"Policy": "CheckedIn"
+		},
+		{
+			"ID": "Maintain.StateAuthority",
+			"Domain": "Maintain",
+			"Producer": "Maintain StateAuthority",
+			"Source": "Element/Maintain/Configuration/Source/StateAuthority.rs",
+			"Version": "state-authority/1",
+			"Schema": "Land.StateAuthority/1",
+			"Certificate": "",
+			"Inputs": [
+				"Element/Sky/Model/Services.json",
+				"Element/Cocoon/Source/Protocol/Generated/MainThreadProtocol.ts",
+				"Element/Sky/Source/Function/Sky/Bridge",
+				"Element/Sky/Source/Function/Sky/Bridge/Function/InstallSkyBridge.ts",
+				"Element/Wind/Source/IPC/SkyEvent.ts"
+			],
+			"Outputs": [
+				"Element/Sky/Source/Generated/StateAuthority/StateAuthority.ts"
+			],
+			"Regen": "cargo run -q -p Maintain -- StateAuthority",
+			"Gate": "StateAuthorityCheck",
+			"Policy": "CheckedIn"
 		}
 	],
 	"Findings": [

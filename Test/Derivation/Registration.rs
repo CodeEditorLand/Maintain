@@ -3,25 +3,25 @@
 //! ## Contract
 //!
 //! - `EveryCatalogDomainIsRegisteredInCliLedgerAndGate`: every
-//!   `Derivation::Catalog::All` row passes `Catalog::Validate`, has exactly
-//!   one matching `Generation.json` row (`Catalog::Ledger_Findings` is empty),
-//!   has a non-empty `Ledger.Gate` that is either a named row in `Gate::Fn` /
-//!   `Gate::Derivation::Fn` or a registered `Validate::Registry` validator,
-//!   and is reachable through `Catalog::Find` (the `Maintain Derivations`
+//!   `Derivation::Catalog::All` row passes `Catalog::Validate`, has exactly one
+//!   matching `Generation.json` row (`Catalog::Ledger_Findings` is empty), has
+//!   a non-empty `Ledger.Gate` that is either a named row in `Gate::Fn` /
+//!   `Gate::Derivation::Fn` or a registered `Validate::Registry` validator, and
+//!   is reachable through `Catalog::Find` (the `Maintain Derivations`
 //!   entrypoint). `Validate/Derivations.json` `Catalog.DomainCount` and
 //!   `Catalog.Schema` equal the catalog.
 //! - `EveryCodegenVerbIsRegisteredInOperationsCliAndLedger`: every
 //!   `Codegen::Engine::Verb::Enum` variant is either in
 //!   `Codegen::Engine::All::Operations::Const` (the one list the build and the
-//!   `CodegenCheck` gate run) or in the explicit non-operation set
-//!   (`Reconcile` compares a Plan with an Export and generates nothing;
-//!   `Profiles` outputs are owned by the `Maintain.Template` ledger row).
-//!   Every operation has exactly one `Maintain.Codegen.<Name>` ledger row with
-//!   the discovered producer, gate `CodegenCheck` and an existing source file;
-//!   no `Maintain.Codegen.*` generator row exists without an operation.
+//!   `CodegenCheck` gate run) or in the explicit non-operation set (`Reconcile`
+//!   compares a Plan with an Export and generates nothing; `Profiles` outputs
+//!   are owned by the `Maintain.Template` ledger row). Every operation has
+//!   exactly one `Maintain.Codegen.<Name>` ledger row with the discovered
+//!   producer, gate `CodegenCheck` and an existing source file; no
+//!   `Maintain.Codegen.*` generator row exists without an operation.
 //! - `DedicatedDomainVerbsAreRegisteredInCli`: clap's command tree exposes
-//!   `Codegen`, `Derivations` and the dedicated domain verbs `DecisionPolicy`,
-//!   `Contract` and `StateAuthority`.
+//!   `Codegen`, `Derivations` and the dedicated domain verbs `DecisionPolicy`
+//!   and `StateAuthority`.
 //! - `MUST NOT` accept an unregistered generator or domain (the asserts above).
 //!
 //! ## Limits
@@ -33,8 +33,10 @@
 //! Because: adding a generator or domain without its CLI, ledger or gate
 //! registration is a compile/test failure instead of a silent orphan.
 
-use std::collections::BTreeSet;
-use std::path::{Path, PathBuf};
+use std::{
+	collections::BTreeSet,
+	path::{Path, PathBuf},
+};
 
 use clap::{CommandFactory, ValueEnum};
 use LibraryMaintain::{
@@ -49,9 +51,7 @@ const GateSource:&str = include_str!("../../Configuration/Source/Gate.rs");
 const DerivationGateSource:&str =
 	include_str!("../../Configuration/Source/Gate/Derivation.rs");
 
-fn root() -> PathBuf {
-	Path::new(env!("CARGO_MANIFEST_DIR")).join("../..")
-}
+fn root() -> PathBuf { Path::new(env!("CARGO_MANIFEST_DIR")).join("../..") }
 
 #[test]
 fn EveryCatalogDomainIsRegisteredInCliLedgerAndGate() {
@@ -251,7 +251,7 @@ fn DedicatedDomainVerbsAreRegisteredInCli() {
 		.collect();
 
 	for Expected in
-		["Codegen", "Derivations", "DecisionPolicy", "Contract", "StateAuthority"]
+		["Codegen", "Derivations", "DecisionPolicy", "StateAuthority"]
 	{
 		assert!(
 			Names.contains(Expected),

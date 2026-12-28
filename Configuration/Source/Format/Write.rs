@@ -5,10 +5,10 @@
 //! - `Fn(Path, Bytes)` delegates to `Hosted::Platform::Retry_Lock::Write`,
 //!   which writes the complete bytes and returns the final I/O error if the
 //!   file cannot be written.
-//! - Transient sharing/mapping errors (Windows `1224`, `32`, `5`; Unix
-//!   `EBUSY`, `ETXTBSY`; `Interrupted`/`WouldBlock` on any target) are retried
-//!   with bounded backoff so a formatter or indexer that briefly maps a source
-//!   file cannot abort the whole Format run.
+//! - Transient sharing/mapping errors (Windows `1224`, `32`, `5`; Unix `EBUSY`,
+//!   `ETXTBSY`; `Interrupted`/`WouldBlock` on any target) are retried with
+//!   bounded backoff so a formatter or indexer that briefly maps a source file
+//!   cannot abort the whole Format run.
 //! - Every other I/O error, and the final retry failure, is returned unchanged.
 //!
 //! ## Limits

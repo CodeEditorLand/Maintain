@@ -145,6 +145,8 @@ pub mod Script;
 
 pub mod ServiceGraph;
 
+pub mod StateAuthority;
+
 pub mod Template;
 
 pub mod Tools;

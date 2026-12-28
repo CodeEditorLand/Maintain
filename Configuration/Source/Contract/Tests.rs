@@ -250,7 +250,7 @@ fn Sample_Types() -> Vec<Type_Def> {
 			Pins:vec![Pin_Kind(
 				"upstream-type",
 				"Upstream.ts",
-				"SampleDto",
+				"SampleDTO",
 				"",
 			)],
 
@@ -428,7 +428,7 @@ fn Sample_Types() -> Vec<Type_Def> {
 	]
 }
 
-const Upstream_Sample:&str = "export interface SampleDto {\n\treadonly id: string;\n\tcount?: number;\n}\n\nexport type SampleTuple = [\n\tnumber /*handle*/,\n\tSampleDto[] /*items*/,\n];\n";
+const Upstream_Sample:&str = "export interface SampleDTO {\n\treadonly id: string;\n\tcount?: number;\n}\n\nexport type SampleTuple = [\n\tnumber /*handle*/,\n\tSampleDTO[] /*items*/,\n];\n";
 
 const Mountain_Sample:&str = "let _ = Emit(\n\t\"sample/event\",\n\tserde_json::json!({\n\t\t\"count\": &Count,\n\t\t\"id\": &ID,\n\t}),\n);\n";
 

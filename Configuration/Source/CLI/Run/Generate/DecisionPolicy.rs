@@ -13,8 +13,8 @@
 //!     `Catalog::Emit_One` (write-if-changed through `Machine::Emit`), and
 //!     prints the changed-artifact count.
 //! - `MUST` keep all input reading, classification and rendering in
-//!   `DecisionPolicy::{Model,Policy,Derive,Render}`; this handler only maps
-//!   the verb to the catalog row / gate.
+//!   `DecisionPolicy::{Model,Policy,Derive,Render}`; this handler only maps the
+//!   verb to the catalog row / gate.
 //!
 //! ## Limits
 //!

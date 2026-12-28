@@ -152,8 +152,8 @@ fn Fn() {
 
 	assert_eq!(
 		Ledger.Artifacts.len(),
-		22,
-		"ledger declares twenty-two artifact families outside the generator scans"
+		23,
+		"ledger declares twenty-three artifact families outside the generator scans"
 	);
 
 	for Row in &Ledger.Artifacts {

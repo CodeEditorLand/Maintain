@@ -121,6 +121,7 @@ fn Catalog_Registers_All_Domains_And_Is_Valid() {
 			"Maintain.CommandWire",
 			"Maintain.TestBuildContract",
 			"Maintain.DecisionPolicy",
+			"Maintain.StateAuthority",
 		]
 	);
 
@@ -440,7 +441,7 @@ fn ServiceGraph_Persistent_Cache_Roundtrips_Typed_Output() {
 fn Catalog_Rows_Expose_Emit_Check_And_Find() {
 	let IDs = Catalog::IDs();
 
-	assert_eq!(IDs.len(), 21);
+	assert_eq!(IDs.len(), 22);
 
 	for ID in &IDs {
 		let Entry = Catalog::Find(ID).unwrap_or_else(|| panic!("missing {ID}"));

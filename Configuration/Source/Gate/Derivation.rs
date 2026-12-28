@@ -50,8 +50,17 @@
 //!     fresh and valid (read-only).
 //!   - `DecisionPolicyCheck`: `DecisionPolicy::Gate::Check` derives the
 //!     decision policy, rejects unclassified/duplicate/empty-provenance
-//!     decisions and stale or missing projections; the regeneration command
-//!     is `cargo run -q -p Maintain -- DecisionPolicy`.
+//!     decisions and stale or missing projections; the regeneration command is
+//!     `cargo run -q -p Maintain -- DecisionPolicy`.
+//!   - `StateAuthorityCheck`: `StateAuthority::Check` derives the
+//!     single-authority state matrix and byte-compares the generated typed
+//!     TypeScript projection; the regeneration command is `cargo run -q -p
+//!     Maintain -- StateAuthority`.
+//!   - `BuildIntegralityCheck`: `Build::Driver::Integrality::Fn` proves the
+//!     normal build graph (`Build::Driver::Derive::Fn`) still reaches every
+//!     registered Codegen operation, catalog domain emit, gate harness and
+//!     Validate registry, and that every Codegen verb is in
+//!     `All::Operations::Const` or explicitly classified.
 //!   - `CommandWireCheck`: `CommandWire::Gate::Check` derives the typed
 //!     command-wire module (`FileCommand`/`DomainCommand` serde wire enums, row
 //!     tables and `wire()` dispatch) from the Reactor descriptor rows and the
@@ -166,6 +175,16 @@ pub fn Fn() -> Vec<crate::Gate::Outcome::Struct> {
 	Out.push(crate::Gate::Outcome::Struct::New(
 		"DecisionPolicyCheck",
 		crate::DecisionPolicy::Gate::Check(&Root),
+	));
+
+	Out.push(crate::Gate::Outcome::Struct::New(
+		"StateAuthorityCheck",
+		crate::StateAuthority::Check(&Root),
+	));
+
+	Out.push(crate::Gate::Outcome::Struct::New(
+		"BuildIntegralityCheck",
+		crate::Build::Driver::Integrality::Fn(&Root),
 	));
 
 	Out.push(crate::Gate::Outcome::Struct::New(

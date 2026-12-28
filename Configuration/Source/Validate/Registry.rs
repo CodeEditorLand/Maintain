@@ -125,6 +125,11 @@ pub fn All() -> Vec<Checker> {
 
 			Run:crate::Validate::Check::Generator_Scripts::Run,
 		},
+		Checker {
+			Name:"json-boundary",
+
+			Run:crate::Validate::Check::JSON_Boundary::Run,
+		},
 	]
 }
 

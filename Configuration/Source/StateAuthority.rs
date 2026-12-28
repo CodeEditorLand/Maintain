@@ -18,6 +18,12 @@
 //!   (`Maintain.StateAuthority`, `state-authority/1`); `Check(Root)` is the
 //!   read-only drift gate that derives fresh bytes and rejects a stale or
 //!   missing StateAuthority.ts projection.
+//! - `Rows(Output)` maps each domain to one typed `Derived::StateAuthority`
+//!   redb row (Authority, UpstreamServices, Projections, Channels, DomMirrors,
+//!   RemovedSymbols, Mirrors, InstallSites, per-status counts and
+//!   SourceDigests). `Publish(Root)` derives and publishes them through
+//!   `Store::Derived::Publish::Fn` to `Target/Knowledge.redb`;
+//!   `Publish_To(StorePath, Output)` takes an explicit store path.
 //! - Generator: `cargo run -q -p Maintain -- StateAuthority`; gate: `cargo run
 //!   -q -p Maintain -- StateAuthority --Check`.
 //!
@@ -1307,8 +1313,211 @@ pub fn Artifacts(
 	)]
 }
 
+/// One typed column for a derived StateAuthority row.
+fn Column(
+	Name:&str,
+	Value:Store::Derived::Value::Enum,
+) -> Store::Derived::Column::Type {
+	Store::Derived::Column::Type { Name:Name.to_string(), Value }
+}
+
+/// Build the typed `Derived::StateAuthority` rows for the redb store.
+pub fn Rows(Output:&Output) -> Vec<Store::Derived::Row::Type> {
+	let SourceDigests:Vec<String> = Output
+		.SourceDigests
+		.iter()
+		.map(|(Path, Digest)| format!("{Path}={Digest}"))
+		.collect();
+
+	Output
+		.Domains
+		.iter()
+		.map(|Domain| {
+			let Mirrors:Vec<&Mirror> = Domain.Mirrors.iter().collect();
+
+			let Count = |Prefix:&str| -> u64 {
+				Mirrors
+					.iter()
+					.filter(|Row| Row.Status.starts_with(Prefix))
+					.count() as u64
+			};
+
+			let Gated = Mirrors
+				.iter()
+				.filter(|Row| {
+					Row.Status.starts_with("gated")
+						|| Row.Status.starts_with("disabled")
+						|| Row.Status.starts_with("unreachable")
+				})
+				.count() as u64;
+
+			let Values = vec![
+				Column(
+					"Authority",
+					Store::Derived::Value::Enum::Text(Domain.Authority.clone()),
+				),
+				Column(
+					"UpstreamServices",
+					Store::Derived::Value::Enum::TextList(
+						Domain
+							.Services
+							.iter()
+							.filter_map(|Service| {
+								Service.Upstream.as_ref().map(|Upstream| {
+									format!(
+										"{}={}",
+										Service.BagKey, Upstream.Symbol
+									)
+								})
+							})
+							.collect(),
+					),
+				),
+				Column(
+					"Projections",
+					Store::Derived::Value::Enum::TextList(
+						Domain
+							.Projections
+							.iter()
+							.map(|Projection| {
+								format!(
+									"{}:{}:{}={}:{}",
+									Projection.Component,
+									Projection.Path,
+									Projection.Gate.Symbol,
+									Projection
+										.Gate
+										.Expression
+										.clone()
+										.unwrap_or_default(),
+									Projection.Gate.Present
+								)
+							})
+							.collect(),
+					),
+				),
+				Column(
+					"Channels",
+					Store::Derived::Value::Enum::TextList(
+						Domain.Channels.clone(),
+					),
+				),
+				Column(
+					"DomMirrors",
+					Store::Derived::Value::Enum::TextList(
+						Domain
+							.DomMirrors
+							.iter()
+							.filter_map(|Mirror| {
+								Mirror.DomEvent.as_ref().map(|Event| {
+									format!("{}={Event}", Mirror.Channel)
+								})
+							})
+							.collect(),
+					),
+				),
+				Column(
+					"RemovedSymbols",
+					Store::Derived::Value::Enum::TextList(
+						Domain
+							.RemovedSymbols
+							.iter()
+							.map(|Symbol| Symbol.Symbol.clone())
+							.collect(),
+					),
+				),
+				Column(
+					"Mirrors",
+					Store::Derived::Value::Enum::TextList(
+						Domain
+							.Mirrors
+							.iter()
+							.map(|Mirror| {
+								format!("{}={}", Mirror.Symbol, Mirror.Status)
+							})
+							.collect(),
+					),
+				),
+				Column(
+					"InstallSites",
+					Store::Derived::Value::Enum::TextList(
+						Domain
+							.InstallSites
+							.iter()
+							.map(|Site| {
+								format!(
+									"{}:{}:{}",
+									Site.Symbol,
+									Site.Path,
+									Site.NativeGatePresent
+								)
+							})
+							.collect(),
+					),
+				),
+				Column(
+					"Deleted",
+					Store::Derived::Value::Enum::Unsigned(Count("deleted")),
+				),
+				Column("Gated", Store::Derived::Value::Enum::Unsigned(Gated)),
+				Column(
+					"Pending",
+					Store::Derived::Value::Enum::Unsigned(Count("pending")),
+				),
+				Column(
+					"ReportOnly",
+					Store::Derived::Value::Enum::Unsigned(Count("report-only")),
+				),
+				Column(
+					"SourceDigests",
+					Store::Derived::Value::Enum::TextList(
+						SourceDigests.clone(),
+					),
+				),
+			];
+
+			Store::Derived::Row::Type {
+				Kind:Store::Derived::Kind::Enum::StateAuthority,
+
+				Key:Domain.Domain.clone(),
+
+				Values,
+
+				Provenance:format!("{Generator}@{Version}"),
+
+				Source_Digest:Output.Digest.clone(),
+			}
+		})
+		.collect()
+}
+
+/// Publish typed StateAuthority rows to an explicit store path.
+pub fn Publish_To(
+	StorePath:&std::path::Path,
+	Output:&Output,
+) -> Result<usize, String> {
+	let Rows = Rows(Output);
+
+	Store::Derived::Publish::Fn(StorePath, &Rows)
+}
+
+/// Derive and publish the typed StateAuthority rows to `Target/Knowledge.redb`.
+pub fn Publish(Root:&std::path::Path) -> Result<usize, String> {
+	let Output = Fn(Root)?;
+
+	Publish_To(&Root.join("Target").join("Knowledge.redb"), &Output)
+}
+
 /// The state-authority derivation domain.
 pub struct Domain;
+
+impl Domain {
+	/// Stable domain id (inherent mirror of the trait constant).
+	pub const ID:&'static str = Domain_ID;
+
+	/// Semantic version (inherent mirror of the trait constant).
+	pub const VERSION:&'static str = Version;
+}
 
 impl Hosted::Derivation::Domain for Domain {
 	type Input = Input;

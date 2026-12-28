@@ -292,6 +292,8 @@ pub fn Fn(Verb:Option<Enum>) -> Type<()> {
 
 		Some(Enum::DecisionPolicy { Check }) => DecisionPolicy::Fn(Check),
 
+		Some(Enum::StateAuthority { Check }) => StateAuthority::Fn(Check),
+
 		Some(Enum::Facts { Check }) => Facts::Fn(Check),
 
 		Some(Enum::ContributionGraph { Operation }) => {
@@ -416,6 +418,7 @@ use crate::{
 				LanguageAssociations,
 				Manual,
 				Provenance,
+				StateAuthority,
 				Substitute,
 				Template,
 				TypeCheck,

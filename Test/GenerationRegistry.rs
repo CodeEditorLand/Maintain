@@ -8,10 +8,9 @@
 //!   `Element/<Name>` and exists, and declares unique generator rows with a
 //!   known owner, an existing `Source`, non-empty `Inputs`, a known `Status`
 //!   and a known `Renderer`; the ledger holds 32 generators over 92 outputs (5
-//!   `Registered`, 1 `Migrated`, 26 `Legacy`) and 22 artifact rows, and the
-//!   seeded Maintain Codegen,
-//!   Build/Mountain, Water Emit, Exchange and `Maintain.Codegen.DTO` rows are
-//!   present.
+//!   `Registered`, 1 `Migrated`, 26 `Legacy`) and 23 artifact rows, and the
+//!   seeded Maintain Codegen, Build/Mountain, Water Emit, Exchange and
+//!   `Maintain.Codegen.DTO` rows are present.
 //! - `DiscoveredGeneratorsAreRegisteredOnce`: the registry check passes, so
 //!   every generator discovered from `Codegen::Engine::All::Operations::Const`,
 //!   the `Build::Transaction::Mountain` pipeline, the Water Emit module list

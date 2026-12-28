@@ -72,7 +72,12 @@ use std::path::Path;
 use crate::{
 	Codegen::{
 		Generator::{
-			DTO, Identity, MainThreadProtocol, Reverse, Services, SwallowRules,
+			DTO,
+			Identity,
+			MainThreadProtocol,
+			Reverse,
+			Services,
+			SwallowRules,
 		},
 		Output::{Tier, Transport},
 		Product,

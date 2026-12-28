@@ -1,0 +1,234 @@
+//! # Build::Driver::Integrality: every registered generator, domain, gate and validator is reachable from the normal build
+//!
+//! ## Contract
+//!
+//! - `Fn(&Path) -> Result<(), String>`: static, read-only check run inside
+//!   `Build::Driver::Derive::Fn` (so every non-dry-run `Maintain Build` runs
+//!   it) that fails when a registered producer or gate is no longer reachable
+//!   from the normal build graph. It reads the build driver and gate sources at
+//!   compile time (`include_str!`), so the check is a ratchet on the wiring
+//!   itself, not a second registry.
+//! - `MUST` verify each link of the graph:
+//!   - `Build::Driver::Derive::Fn` still calls `Facts::Ensure::Auto_Gated`,
+//!     `Codegen::Engine::All::Fn::Fn`, `Derivation::Catalog::All()` +
+//!     `(Entry.Emit)`, `Build::Driver::Integrality::Fn` and `Gate::Fn()`;
+//!   - every `Codegen::Engine::Verb::Enum` spelling (`Verb.rs`) is either in
+//!     `Codegen::Engine::All::Operations::Const` or one of the two classified
+//!     non-`All` verbs: `Reconcile` (compares a Plan with an Export, emits
+//!     nothing) and `Profiles` (emitted by `Template::Profiles::Project`,
+//!     freshness-gated by `TemplateCheck` in `Gate::Fn`); every operation in
+//!     `Operations::Const` names a declared verb and no name repeats;
+//!   - `Gate::Fn` still calls `Codegen_Check::Fn`, `Template_Check::Fn` and
+//!     `Gate::Derivation::Fn`;
+//!   - `Gate::Derivation::Fn` still calls `Catalog::Validate`,
+//!     `Catalog::Ledger_Findings` and `Validation_Harness_Check`, and
+//!     `Validation_Harness_Check` still runs `Validate::Run_Gated`;
+//!   - `Validate::Run_Gated` / `Validate::Run` still iterate
+//!     `Validate::Registry::All()`, and the registry still exposes `All()`.
+//! - `MUST` name every missing link in the error (mechanism: `Problems` is
+//!   collected and joined, never short-circuited).
+//! - `MUST NOT` write or derive any artifact; the gate harness owns semantic
+//!   freshness, this owns reachability.
+//!
+//! ## Limits
+//!
+//! - Source-text reachability, not a call-graph proof: a call guarded by a
+//!   false constant still counts as present. Semantic correctness stays with
+//!   the gate rows and validators the hook runs.
+//! - Because: a generator, derivation or gate that exists in a registry but is
+//!   not reached by the ordinary build is a manual step in disguise.
+
+/// Verify the normal build graph reaches every registered producer and gate.
+///
+/// # Errors
+///
+/// Returns one line per missing reachability link.
+pub fn Fn(_LandRoot:&Path) -> Result<(), String> {
+	let mut Problems:Vec<String> = Vec::new();
+
+	// 1. The one build hook (`Build::Driver::Derive::Fn`) reaches each stage.
+	let Hook = include_str!("Derive.rs");
+
+	for (Needle, Missing) in [
+		(
+			"Facts::Ensure::Auto_Gated(",
+			"the Rest fact snapshot is not ensured before derivation",
+		),
+		(
+			"Codegen::Engine::All::Fn::Fn(",
+			"`Codegen::Engine::All` generators are not reached from the build",
+		),
+		(
+			"Catalog::All()",
+			"`Derivation::Catalog::All` domains are not reached from the build",
+		),
+		("(Entry.Emit)(", "catalog domains are not emitted by the build"),
+		(
+			"Integrality::Fn(",
+			"the build-integrality check itself is not reached from the build",
+		),
+		(
+			"crate::Gate::Fn()",
+			"the gate harness and `Validate` registry are not reached from the build",
+		),
+	] {
+		if !Hook.contains(Needle) {
+			Problems.push(format!(
+				"Build::Driver::Derive::Fn no longer reaches `{Needle}`: {Missing}"
+			));
+		}
+	}
+
+	// 2. Every codegen verb is in `All::Operations::Const` or classified.
+	let Verb_Source = include_str!("../../Codegen/Engine/Verb.rs");
+
+	let mut Verbs:Vec<String> = Vec::new();
+
+	for Line in Verb_Source.lines() {
+		// Only the attribute lines count; the module doc comment spells the
+		// attribute shape too and must not be read as a verb.
+		let Some(After) = Line.trim().strip_prefix("#[value(name = \"") else {
+			continue;
+		};
+
+		if let Some(End) = After.find('"') {
+			Verbs.push(After[..End].to_string());
+		}
+	}
+
+	let Operations = include_str!("../../Codegen/Engine/All/Operations.rs");
+
+	let mut Covered:Vec<String> = Vec::new();
+
+	let mut Rest = Operations;
+
+	while let Some(Start) = Rest.find("Verb::Enum::") {
+		let After = &Rest[Start + "Verb::Enum::".len()..];
+
+		let End = After
+			.find(|Each:char| !(Each.is_ascii_alphanumeric() || Each == '_'))
+			.unwrap_or(After.len());
+
+		if End > 0 {
+			Covered.push(After[..End].to_string());
+		}
+
+		Rest = &After[End..];
+	}
+
+	// Deliberate non-`All` verbs, each with its owner.
+	const Classified:&[(&str, &str)] = &[
+		("Reconcile", "compares a Plan with an Export and emits nothing"),
+		(
+			"Profiles",
+			"emitted by Template::Profiles::Project and gated by TemplateCheck",
+		),
+	];
+
+	for Verb in &Verbs {
+		if Covered.iter().any(|Each| Each == Verb) {
+			continue;
+		}
+
+		match Classified.iter().find(|(Name, _)| Name == Verb) {
+			Some((_, Why)) => {
+				let _ = Why;
+			},
+
+			None => Problems.push(format!(
+				"codegen verb `{Verb}` is registered in Verb.rs but absent from Codegen::Engine::All::Operations::Const, so no build runs it"
+			)),
+		}
+	}
+
+	for Name in &Covered {
+		if !Verbs.iter().any(|Each| Each == Name) {
+			Problems.push(format!(
+				"Codegen::Engine::All::Operations::Const names `{Name}`, which is not a Verb::Enum spelling"
+			));
+		}
+
+		if Covered.iter().filter(|Each| *Each == Name).count() > 1 {
+			Problems.push(format!(
+				"Codegen::Engine::All::Operations::Const lists `{Name}` more than once"
+			));
+		}
+	}
+
+	// 3. The gate harness reaches the codegen check, the template check and the
+	// derivation rows.
+	let Gate_Source = include_str!("../../Gate.rs");
+
+	for (Needle, Missing) in [
+		(
+			"Codegen_Check::Fn()",
+			"codegen freshness (`Maintain Codegen --Check`) is not gated",
+		),
+		(
+			"Template_Check::Fn()",
+			"template/profile freshness (including the `Profiles` codegen verb) is not gated",
+		),
+		(
+			"Gate::Derivation::Fn()",
+			"the derivation catalog, generation ledger and `Validate` harness are not gated",
+		),
+	] {
+		if !Gate_Source.contains(Needle) {
+			Problems.push(format!(
+				"Gate::Fn no longer reaches `{Needle}`: {Missing}"
+			));
+		}
+	}
+
+	// 4. The derivation rows reach the catalog ledger and the validator
+	//    harness.
+	let Derivation_Gate = include_str!("../../Gate/Derivation.rs");
+
+	for (Needle, Missing) in [
+		("Catalog::Validate()", "catalog structural validation is not gated"),
+		(
+			"Catalog::Ledger_Findings(",
+			"generation-ledger correspondence is not gated",
+		),
+		("Validation_Harness_Check", "the `Validate` registry is not gated"),
+		(
+			"crate::Validate::Run_Gated(",
+			"the `Validate` registry is not run through its gated entry",
+		),
+	] {
+		if !Derivation_Gate.contains(Needle) {
+			Problems.push(format!(
+				"Gate::Derivation::Fn no longer reaches `{Needle}`: {Missing}"
+			));
+		}
+	}
+
+	// 5. The gated entry iterates the one validator registry.
+	let Validate_Source = include_str!("../../Validate.rs");
+
+	if !Validate_Source.contains("Registry::All()") {
+		Problems.push(String::from(
+			"Validate::Run no longer iterates Validate::Registry::All(), so registered validators are not reached by the build gate",
+		));
+	}
+
+	let Registry_Source = include_str!("../../Validate/Registry.rs");
+
+	if !Registry_Source.contains("pub fn All()") {
+		Problems.push(String::from(
+			"Validate::Registry no longer exposes All(), so the validator registry is not reachable",
+		));
+	}
+
+	if Problems.is_empty() {
+		return Ok(());
+	}
+
+	Err(format!(
+		"build integrality: {} problem(s): {}",
+		Problems.len(),
+		Problems.join("; ")
+	))
+}
+
+use std::path::Path;

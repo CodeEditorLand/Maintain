@@ -1086,6 +1086,15 @@ pub enum Enum {
 		Check:bool,
 	},
 
+	/// Derive or check the generated single-authority state matrix.
+	#[command(name = "StateAuthority")]
+	StateAuthority {
+		/// Fail when the committed state-authority projection differs; write
+		/// nothing.
+		#[arg(long = "Check", alias = "check")]
+		Check:bool,
+	},
+
 	/// Regenerate or check the generated Rest fact tables before derivations.
 	#[command(name = "Facts")]
 	Facts {

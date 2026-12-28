@@ -419,9 +419,7 @@ fn Codegen_Source(LandRoot:&Path, Name:&str) -> Result<String, String> {
 		}
 	}
 
-	Err(format!(
-		"codegen generator `{Name}` has no source file under `{Base}`"
-	))
+	Err(format!("codegen generator `{Name}` has no source file under `{Base}`"))
 }
 
 use std::path::{Path, PathBuf};

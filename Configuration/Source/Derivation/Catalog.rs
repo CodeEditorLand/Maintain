@@ -635,6 +635,17 @@ fn Run_DecisionPolicy(
 	Ok(Outcome.Certificate)
 }
 
+fn Run_StateAuthority(
+	Machine:&Machine,
+	Root:&Path,
+) -> Result<Certificate, Error> {
+	let Outcome = Machine.Derive::<crate::StateAuthority::Domain>(
+		&crate::StateAuthority::Input::New(Root),
+	)?;
+
+	Ok(Outcome.Certificate)
+}
+
 fn Run_TestBuildContract(
 	Machine:&Machine,
 
@@ -2178,6 +2189,70 @@ pub fn All() -> Vec<Entry> {
 					Machine,
 
 					&crate::DecisionPolicy::Derive::Input::New(Root),
+				)
+			},
+		},
+
+		Entry {
+			ID:crate::StateAuthority::Domain::ID,
+
+			Version:crate::StateAuthority::Domain::VERSION,
+
+			Description:"Generated single-authority state matrix: per-domain owner, upstream service fact, Sky projection/gate and mirror verdict",
+
+			Ledger:Ledger_Row {
+				ID:"Maintain.StateAuthority",
+
+				Domain:"Maintain",
+
+				Producer:"Maintain StateAuthority",
+
+				Source:"Element/Maintain/Configuration/Source/StateAuthority.rs",
+
+				Version:"state-authority/1",
+
+				Schema:"Land.StateAuthority/1",
+
+				Certificate:"",
+
+				Inputs:&[
+					"Element/Sky/Model/Services.json",
+
+					"Element/Cocoon/Source/Protocol/Generated/MainThreadProtocol.ts",
+
+					"Element/Sky/Source/Function/Sky/Bridge",
+
+					"Element/Sky/Source/Function/Sky/Bridge/Function/InstallSkyBridge.ts",
+
+					"Element/Wind/Source/IPC/SkyEvent.ts",
+				],
+
+				Outputs:&[
+					"Element/Sky/Source/Generated/StateAuthority/StateAuthority.ts",
+				],
+
+				Regen:"cargo run -q -p Maintain -- StateAuthority",
+
+				Policy:"CheckedIn",
+
+				Gate:"StateAuthorityCheck",
+			},
+
+			Run:Run_StateAuthority,
+
+			Emit:|Machine, Root| {
+				Emit_Domain::<crate::StateAuthority::Domain>(
+					Machine,
+
+					&crate::StateAuthority::Input::New(Root),
+				)
+			},
+
+			Check:|Machine, Root| {
+				Check_Domain::<crate::StateAuthority::Domain>(
+					Machine,
+
+					&crate::StateAuthority::Input::New(Root),
 				)
 			},
 		},
