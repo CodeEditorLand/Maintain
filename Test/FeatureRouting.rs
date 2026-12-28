@@ -2,17 +2,17 @@
 //!
 //! ## Contract
 //!
-//! - `composes_unified_core_for_every_profile`: all 96 resolved profiles
-//!   (48 base + 48 `-reactor`, every shell/flavor) compose exactly
-//!   `FeatureCore`, then `ReactorBackend` for the Reactor plan, then
-//!   `RestReactorBuild` for a Rest-kind Reactor profile, then `DevLog` for a
-//!   debug profile. No flavor omits a core capability at compile time.
+//! - `composes_unified_core_for_every_profile`: all 96 resolved profiles (48
+//!   base + 48 `-reactor`, every shell/flavor) compose exactly `FeatureCore`,
+//!   then `ReactorBackend` for the Reactor plan, then `RestReactorBuild` for a
+//!   Rest-kind Reactor profile, then `DevLog` for a debug profile. No flavor
+//!   omits a core capability at compile time.
 //! - `keeps_descriptors_and_composer_in_agreement`: the generated descriptor
 //!   `Features` and the shared composer agree for every profile, with and
 //!   without a supplied feature list.
 //! - `uses_unified_layout_in_committed_descriptors`: the committed generated
-//!   table uses the unified layout (requires `Maintain Template` /
-//!   `Maintain Codegen Profiles` after the composer change).
+//!   table uses the unified layout (requires `Maintain Template` / `Maintain
+//!   Codegen Profiles` after the composer change).
 //! - `declares_unified_core_in_mountain_default`: Mountain's manifest declares
 //!   `FeatureCore` with all five route capabilities and includes it in
 //!   `default`.
@@ -27,14 +27,16 @@
 //! Run with `cargo test -p Maintain --test FeatureRouting` (opt-in test target;
 //! a normal build never compiles or runs it). The test never writes.
 
-use std::collections::BTreeSet;
-use std::path::{Path, PathBuf};
-
-use LibraryMaintain::Build::Resolution::{
-	Profile_Descriptor::{self, Invariants},
-	Route::Output::{Cargo_Features, Features as Route_Features},
+use std::{
+	collections::BTreeSet,
+	path::{Path, PathBuf},
 };
+
 use LibraryMaintain::{
+	Build::Resolution::{
+		Profile_Descriptor::{self, Invariants},
+		Route::Output::{Cargo_Features, Features as Route_Features},
+	},
 	Configuration,
 	Template::Profiles::{Render, Resolve, Source},
 };
@@ -44,13 +46,13 @@ fn root() -> PathBuf { Path::new(env!("CARGO_MANIFEST_DIR")).join("../..") }
 fn resolved() -> Vec<Resolve::Resolved> {
 	let Root = root();
 
-	let Config =
-		Configuration::Load::Workspace::Fn(&Root.to_string_lossy())
-			.expect("land configuration parses");
+	let Config = Configuration::Load::Workspace::Fn(&Root.to_string_lossy())
+		.expect("land configuration parses");
 
 	let Pairings = Source::Fn(&Root).expect("pairing source parses");
 
-	Resolve::All(&Root, &Config, &Pairings).expect("every route profile resolves")
+	Resolve::All(&Root, &Config, &Pairings)
+		.expect("every route profile resolves")
 }
 
 #[test]
@@ -99,8 +101,11 @@ fn keeps_descriptors_and_composer_in_agreement() {
 	);
 
 	for Descriptor in Descriptors {
-		let Expected:Vec<String> =
-			Descriptor.Features.iter().map(|Each| (*Each).to_string()).collect();
+		let Expected:Vec<String> = Descriptor
+			.Features
+			.iter()
+			.map(|Each| (*Each).to_string())
+			.collect();
 
 		assert_eq!(
 			Cargo_Features::From_Descriptor(Descriptor, None),
@@ -112,7 +117,10 @@ fn keeps_descriptors_and_composer_in_agreement() {
 		let Supplied = Descriptor.Features.join(",");
 
 		assert_eq!(
-			Cargo_Features::From_Descriptor(Descriptor, Some(Supplied.as_str())),
+			Cargo_Features::From_Descriptor(
+				Descriptor,
+				Some(Supplied.as_str())
+			),
 			Expected,
 			"{}: composer with the generated CargoFeatures list stays deduplicated",
 			Descriptor.Name
@@ -149,10 +157,12 @@ fn uses_unified_layout_in_committed_descriptors() {
 
 #[test]
 fn declares_unified_core_in_mountain_default() {
-	let Text = std::fs::read_to_string(root().join("Element/Mountain/Cargo.toml"))
-		.expect("Mountain manifest");
+	let Text =
+		std::fs::read_to_string(root().join("Element/Mountain/Cargo.toml"))
+			.expect("Mountain manifest");
 
-	let Value:toml::Value = toml::from_str(&Text).expect("Mountain manifest parses");
+	let Value:toml::Value =
+		toml::from_str(&Text).expect("Mountain manifest parses");
 
 	let Features = Value
 		.get("features")
@@ -192,7 +202,10 @@ fn shares_core_across_both_plans() {
 			.iter()
 			.copied()
 			.filter(|Feature| {
-				!matches!(*Feature, "ReactorBackend" | "RestReactorBuild" | "DevLog")
+				!matches!(
+					*Feature,
+					"ReactorBackend" | "RestReactorBuild" | "DevLog"
+				)
 			})
 			.map(str::to_string)
 			.collect()
@@ -201,8 +214,10 @@ fn shares_core_across_both_plans() {
 	for Base in Profile_Descriptor::All().iter().filter(|Each| !Each.Reactor) {
 		let Reactor_Name = format!("{}-reactor", Base.Name);
 
-		let Reactor = Profile_Descriptor::Find(&Reactor_Name)
-			.unwrap_or_else(|| panic!("{}: missing -reactor variation", Base.Name));
+		let Reactor =
+			Profile_Descriptor::Find(&Reactor_Name).unwrap_or_else(|| {
+				panic!("{}: missing -reactor variation", Base.Name)
+			});
 
 		assert_eq!(
 			Core_Of(Base.Features),

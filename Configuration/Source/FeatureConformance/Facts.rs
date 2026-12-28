@@ -2,11 +2,11 @@
 //!
 //! ## Contract
 //!
-//! - `Struct`: the normalized, owned conformance facts: the FeatureCore
-//!   derived features and capabilities, the resolved profile snapshots, the
-//!   committed behavior-loss baseline (when present) and the findings
-//!   projected from the canonical core (its failed invariants and non-fatal
-//!   gaps) plus the parallel-registry fork scan.
+//! - `Struct`: the normalized, owned conformance facts: the FeatureCore derived
+//!   features and capabilities, the resolved profile snapshots, the committed
+//!   behavior-loss baseline (when present) and the findings projected from the
+//!   canonical core (its failed invariants and non-fatal gaps) plus the
+//!   parallel-registry fork scan.
 //! - `Fn(Root)`: calls the one canonical derivation `FeatureCore::Derive::Fn`
 //!   exactly once and projects its typed `Core` output; the conformance layer
 //!   never re-resolves profiles, re-reads Cargo manifests or keeps its own
@@ -28,8 +28,7 @@
 //!   never silently paired.
 //! - Reads only; no writes and no environment mutation.
 
-use std::collections::BTreeMap;
-use std::path::Path;
+use std::{collections::BTreeMap, path::Path};
 
 use super::{Contract, Fork, Model::Baseline as BaselineModel};
 
@@ -37,11 +36,17 @@ use super::{Contract, Fork, Model::Baseline as BaselineModel};
 #[derive(Clone, Debug)]
 pub struct Feature {
 	pub ID:String,
+
 	pub Owner:String,
+
 	pub Domain:String,
+
 	pub Strategy:String,
+
 	pub Requires:Vec<String>,
+
 	pub Policy:String,
+
 	pub TestHooks:Vec<String>,
 }
 
@@ -49,10 +54,15 @@ pub struct Feature {
 #[derive(Clone, Debug)]
 pub struct Capability {
 	pub ID:String,
+
 	pub Name:String,
+
 	pub Default:String,
+
 	pub Values:Vec<String>,
+
 	pub Strategy:String,
+
 	pub TestHooks:Vec<String>,
 }
 
@@ -60,11 +70,17 @@ pub struct Capability {
 #[derive(Clone, Debug)]
 pub struct SnapshotFeature {
 	pub ID:String,
+
 	pub Owner:String,
+
 	pub Enabled:bool,
+
 	pub Reachable:bool,
+
 	pub Strategy:String,
+
 	pub Availability:String,
+
 	pub Reason:String,
 }
 
@@ -72,7 +88,9 @@ pub struct SnapshotFeature {
 #[derive(Clone, Debug)]
 pub struct Hook {
 	pub Feature:String,
+
 	pub Family:String,
+
 	pub Availability:String,
 }
 
@@ -80,16 +98,27 @@ pub struct Hook {
 #[derive(Clone, Debug)]
 pub struct Snapshot {
 	pub Profile:String,
+
 	pub Base:String,
+
 	pub Shell:String,
+
 	pub Workbench:String,
+
 	pub ExtensionHost:String,
+
 	pub Transport:String,
+
 	pub Reactor:bool,
+
 	pub CargoProfile:String,
+
 	pub CargoFeatures:Vec<String>,
+
 	pub Capabilities:BTreeMap<String, String>,
+
 	pub Features:Vec<SnapshotFeature>,
+
 	pub Hooks:Vec<Hook>,
 }
 
@@ -97,20 +126,20 @@ pub struct Snapshot {
 #[derive(Clone, Debug)]
 pub struct Struct {
 	pub Features:Vec<Feature>,
+
 	pub Capabilities:Vec<Capability>,
+
 	pub Snapshots:Vec<Snapshot>,
+
 	pub Baseline:Option<BaselineModel>,
+
 	pub ForkFindings:Vec<Fork::Finding>,
 }
 
 /// The canonical conformance key for one feature: `ID` when globally unique,
 /// `Owner::ID` when two owners declare the same Cargo feature name.
 pub fn Feature_Key(Owner:&str, ID:&str, Duplicated:bool) -> String {
-	if Duplicated {
-		format!("{Owner}::{ID}")
-	} else {
-		ID.to_string()
-	}
+	if Duplicated { format!("{Owner}::{ID}") } else { ID.to_string() }
 }
 
 fn Strings(Values:&[String]) -> Vec<String> { Values.to_vec() }
@@ -128,27 +157,31 @@ pub fn Fn(Root:&Path) -> Result<Struct, String> {
 	let Features:Vec<Feature> = Core
 		.Features
 		.iter()
-		.map(|Owned| Feature {
-			ID:Owned.ID.clone(),
-			Owner:Owned.Owner.clone(),
-			Domain:Owned.Domain.clone(),
-			Strategy:Owned.Strategy.Key().to_string(),
-			Requires:Owned.Requires.clone(),
-			Policy:Owned.Policy.Key().to_string(),
-			TestHooks:Owned.TestHooks.clone(),
+		.map(|Owned| {
+			Feature {
+				ID:Owned.ID.clone(),
+				Owner:Owned.Owner.clone(),
+				Domain:Owned.Domain.clone(),
+				Strategy:Owned.Strategy.Key().to_string(),
+				Requires:Owned.Requires.clone(),
+				Policy:Owned.Policy.Key().to_string(),
+				TestHooks:Owned.TestHooks.clone(),
+			}
 		})
 		.collect();
 
 	let Capabilities:Vec<Capability> = Core
 		.Capabilities
 		.iter()
-		.map(|Owned| Capability {
-			ID:Owned.ID.clone(),
-			Name:Owned.Name.clone(),
-			Default:Owned.Default.clone(),
-			Values:Owned.Values.clone(),
-			Strategy:Owned.Strategy.Key().to_string(),
-			TestHooks:Owned.TestHooks.clone(),
+		.map(|Owned| {
+			Capability {
+				ID:Owned.ID.clone(),
+				Name:Owned.Name.clone(),
+				Default:Owned.Default.clone(),
+				Values:Owned.Values.clone(),
+				Strategy:Owned.Strategy.Key().to_string(),
+				TestHooks:Owned.TestHooks.clone(),
+			}
 		})
 		.collect();
 
@@ -164,7 +197,10 @@ pub fn Fn(Root:&Path) -> Result<Struct, String> {
 			ForkFindings.push(Fork::Finding {
 				Severity:String::from("Note"),
 				Code:String::from("feature-core-context"),
-				Message:format!("FeatureCore invariant `{}` fails (owned by FeatureCoreCheck): {}", Each.ID, Each.Detail),
+				Message:format!(
+					"FeatureCore invariant `{}` fails (owned by FeatureCoreCheck): {}",
+					Each.ID, Each.Detail
+				),
 				Subject:format!("FeatureCore:{}", Each.ID),
 			});
 		}
@@ -203,7 +239,11 @@ pub fn Fn(Root:&Path) -> Result<Struct, String> {
 			if Row.ID != Expected.ID || Row.Owner != Expected.Owner {
 				return Err(format!(
 					"FeatureCore snapshot `{}`: row {Index} is `{}::{}` but registry row is `{}::{}`; snapshots must stay aligned with the core feature rows",
-					Snapshot.Profile, Row.Owner, Row.ID, Expected.Owner, Expected.ID
+					Snapshot.Profile,
+					Row.Owner,
+					Row.ID,
+					Expected.Owner,
+					Expected.ID
 				));
 			}
 
@@ -221,10 +261,12 @@ pub fn Fn(Root:&Path) -> Result<Struct, String> {
 		let Hooks:Vec<Hook> = Snapshot
 			.Conformance
 			.iter()
-			.map(|Each| Hook {
-				Feature:Each.Feature.clone(),
-				Family:Each.Family.clone(),
-				Availability:Each.Availability.Key().to_string(),
+			.map(|Each| {
+				Hook {
+					Feature:Each.Feature.clone(),
+					Family:Each.Family.clone(),
+					Availability:Each.Availability.Key().to_string(),
+				}
 			})
 			.collect();
 

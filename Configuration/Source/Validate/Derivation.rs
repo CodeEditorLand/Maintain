@@ -58,18 +58,25 @@ use crate::Validate::{
 pub struct Fact_Inventory {
 	/// Table names derived from the generator source.
 	pub Expected:Vec<String>,
+
 	/// Table files present on disk or in the derivation result.
 	pub Present:usize,
+
 	/// Table files parsed into a full `Value`.
 	pub Fully_Parsed:usize,
+
 	/// Expected table files that are absent.
 	pub Missing:Vec<String>,
+
 	/// Present table files that are malformed.
 	pub Malformed:Vec<String>,
+
 	/// Whether the meta document carries `matched`, `scanned` and `skipped`.
 	pub Meta_Ok:bool,
+
 	/// Human-readable meta summary.
 	pub Meta_Detail:String,
+
 	/// Additional fact artifacts owned by other derivations.
 	pub Additional:Vec<String>,
 }
@@ -79,12 +86,16 @@ pub struct Fact_Inventory {
 pub struct Certificate_Report {
 	/// Freshness or invariant problems; empty when fresh.
 	pub Problems:Vec<String>,
+
 	/// Direct inputs checked.
 	pub Direct_Inputs:usize,
+
 	/// Glob/directory inputs owned elsewhere.
 	pub Glob_Inputs:usize,
+
 	/// Certificate invariants observed.
 	pub Invariants:usize,
+
 	/// Digest entries checked (FactKeys shape).
 	pub Digests_Checked:usize,
 }
@@ -94,20 +105,28 @@ pub struct Certificate_Report {
 pub struct Matrix_Report {
 	/// Plan profiles observed.
 	pub Plan_Profiles:usize,
+
 	/// Generated descriptors observed.
 	pub Descriptors:usize,
+
 	/// Pairing rows observed.
 	pub Pairings:usize,
+
 	/// Mountain `[features]` declarations observed.
 	pub Declared_Features:usize,
+
 	/// Profile-set differences between Plan and descriptors.
 	pub Missing_Profiles:Vec<String>,
+
 	/// Profiles present in descriptors but absent from the Plan.
 	pub Extra_Profiles:Vec<String>,
+
 	/// Field-by-field descriptor disagreements.
 	pub Descriptor_Findings:Vec<String>,
+
 	/// Pairings features not declared by Mountain.
 	pub Undeclared_Features:Vec<String>,
+
 	/// Descriptor/pairings feature disagreements.
 	pub Feature_Mismatches:Vec<String>,
 }
@@ -122,6 +141,7 @@ pub trait Provider {
 	/// its certificate has not been generated yet.
 	fn Certificate(
 		&self,
+
 		ID:&str,
 	) -> Result<Option<Certificate_Report>, String>;
 
@@ -134,6 +154,7 @@ pub trait Provider {
 /// memory cache when both the certificate and matrix checks ask for it.
 struct Shared_Provider {
 	Root:PathBuf,
+
 	Machine:Hosted::Derivation::Machine,
 }
 
@@ -177,8 +198,11 @@ fn Fact_Inventory_Of(Root:&Path) -> Result<Fact_Inventory, String> {
 	let Expected = Parse::Extract_Fact_Table_Names(&Generator_Text)?;
 
 	let mut Missing:Vec<String> = Vec::new();
+
 	let mut Malformed:Vec<String> = Vec::new();
+
 	let mut Present:usize = 0;
+
 	let mut Fully_Parsed:usize = 0;
 
 	for Name in &Expected {
@@ -231,8 +255,10 @@ fn Fact_Inventory_Of(Root:&Path) -> Result<Fact_Inventory, String> {
 		Ok(Meta) => {
 			let Matched_Ok =
 				Meta.get("matched").is_some_and(serde_json::Value::is_array);
+
 			let Scanned_Ok =
 				Meta.get("scanned").is_some_and(serde_json::Value::is_number);
+
 			let Skipped_Ok =
 				Meta.get("skipped").is_some_and(serde_json::Value::is_number);
 
@@ -293,7 +319,9 @@ fn Fact_Inventory_Of(Root:&Path) -> Result<Fact_Inventory, String> {
 /// through the catalog's own `Check`. No certificate shape is hardcoded here.
 fn Check_Certificate_Catalog(
 	Root:&Path,
+
 	Machine:&Hosted::Derivation::Machine,
+
 	ID:&str,
 ) -> Result<Option<Certificate_Report>, String> {
 	let Some(Entry) = crate::Derivation::Catalog::Find(ID) else {
@@ -345,9 +373,7 @@ fn Check_Certificate_Catalog(
 
 	for Problem in Hosted::Certificate::Verify(&Certificate)
 		.into_iter()
-		.chain(crate::Provenance::Digest::Fresh_Certificate(
-			&Certificate, Root,
-		))
+		.chain(crate::Provenance::Digest::Fresh_Certificate(&Certificate, Root))
 	{
 		Problems.push(format!(
 			"certificate {} {}: {}",
@@ -397,6 +423,7 @@ fn Check_Certificate_Catalog(
 
 fn Build_Matrix(
 	Root:&Path,
+
 	Plan:&serde_json::Value,
 ) -> Result<Matrix_Report, String> {
 	let Empty = serde_json::Map::new();
@@ -583,6 +610,7 @@ fn Build_Matrix(
 		.unwrap_or_default();
 
 	let mut Undeclared_Features:Vec<String> = Vec::new();
+
 	let mut Feature_Mismatches:Vec<String> = Vec::new();
 
 	for (Name, Row) in &Pairs {
@@ -648,6 +676,7 @@ impl Provider for Shared_Provider {
 
 	fn Certificate(
 		&self,
+
 		ID:&str,
 	) -> Result<Option<Certificate_Report>, String> {
 		Check_Certificate_Catalog(&self.Root, &self.Machine, ID)

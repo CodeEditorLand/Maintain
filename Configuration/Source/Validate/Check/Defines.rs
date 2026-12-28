@@ -74,24 +74,32 @@ const Build_Only_Tier_Readers:&[&str] = &[
 /// Client source trees scanned for env access.
 struct Client_Tree {
 	Directory:&'static str,
+
 	Extensions:&'static [&'static str],
+
 	Forbid_Process_Env:bool,
 }
 
 const Client_Trees:&[Client_Tree] = &[
 	Client_Tree {
 		Directory:"Element/Sky/Source",
+
 		Extensions:&[".ts", ".tsx", ".js", ".jsx", ".mjs", ".astro"],
+
 		Forbid_Process_Env:true,
 	},
 	Client_Tree {
 		Directory:"Element/Wind/Source",
+
 		Extensions:&[".ts", ".tsx", ".js", ".jsx", ".mjs"],
+
 		Forbid_Process_Env:false,
 	},
 	Client_Tree {
 		Directory:"Element/Worker/Source",
+
 		Extensions:&[".ts", ".tsx", ".js", ".jsx", ".mjs"],
+
 		Forbid_Process_Env:false,
 	},
 ];
@@ -282,14 +290,19 @@ pub fn Run(Options:&Options::Struct) -> Report::Report {
 
 			Report.Check(
 				"Wind's generated DefineTable mirrors Build::Define::Table (same keys, env, default, kind)",
+
 				Missing.is_empty()
 					&& Extra.is_empty()
 					&& Mismatched.is_empty()
 					&& Rust_Entries.len() == Ts_Entries.len(),
+
 				&format!(
 					"missing=[{}] extra=[{}] mismatched=[{}]",
+
 					Missing.join(", "),
+
 					Extra.join(", "),
+
 					Mismatched.join("; ")
 				),
 			);
@@ -332,7 +345,9 @@ pub fn Run(Options:&Options::Struct) -> Report::Report {
 
 			Report.Check(
 				"ResolveDefines emits Env defines as JSON.stringify(Env[Row.Env] ?? Row.Default)",
+
 				Flags.Env_JSON,
+
 				"",
 			);
 		}
@@ -379,13 +394,17 @@ pub fn Run(Options:&Options::Struct) -> Report::Report {
 
 				Report.Check(
 					"Sky define block emits __LandTier_Shim__ as JSON.stringify(BakedTierShim)",
+
 					Flags.Land_Tier_Shim,
+
 					"",
 				);
 
 				Report.Check(
 					"Sky define block maps every BakedRoute.Tiers key to import.meta.env.Tier<Capability>",
+
 					Flags.Tier_Entries && Flags.Tier_Template,
+
 					"",
 				);
 			},
@@ -403,7 +422,9 @@ pub fn Run(Options:&Options::Struct) -> Report::Report {
 
 				Report.Check(
 					"BakedTierShim falls back to 'None' so a missing shim folds IsEnabled to false",
+
 					Flags.Tier_Shim_Fallback,
+
 					"",
 				);
 			},
@@ -434,6 +455,7 @@ pub fn Run(Options:&Options::Struct) -> Report::Report {
 
 		let Walk_Options = Walk_Options {
 			Extensions:Some(Tree.Extensions),
+
 			Ignore_Dirs:&[
 				"Target",
 				"node_modules",
@@ -442,7 +464,9 @@ pub fn Run(Options:&Options::Struct) -> Report::Report {
 				"TestHarness",
 				"dist",
 			],
+
 			Ignore_File:Some(&Ignore),
+
 			Max_Bytes:None,
 		};
 
@@ -464,10 +488,7 @@ pub fn Run(Options:&Options::Struct) -> Report::Report {
 
 			let (Parse_Text, Parse_Path) = match Is_Astro(&File) {
 				true => {
-					(
-						Parse::Astro_Masked(&Text),
-						String::from("AstroFile.ts"),
-					)
+					(Parse::Astro_Masked(&Text), String::from("AstroFile.ts"))
 				},
 
 				false => (Text.clone(), Relative.clone()),
@@ -516,6 +537,7 @@ pub fn Run(Options:&Options::Struct) -> Report::Report {
 						match Access.Kind {
 							Parse::Env_Kind::Bracket => Violations.push(format!(
 								"{Where} bracket import.meta.env[\"{}\"] is forbidden; use a dotted define key",
+
 								Access.Key.unwrap_or_default()
 							)),
 
@@ -557,6 +579,7 @@ pub fn Run(Options:&Options::Struct) -> Report::Report {
 	if Violations.is_empty() {
 		Report.Pass(
 			"no forbidden process.env or dynamic/bracket import.meta.env reads in client runtime modules",
+
 			"",
 		);
 	} else {
@@ -585,6 +608,7 @@ pub fn Run(Options:&Options::Struct) -> Report::Report {
 
 		let Walk_Options = Walk_Options {
 			Extensions:Some(Tree.Extensions),
+
 			Ignore_Dirs:&[
 				"Target",
 				"node_modules",
@@ -593,7 +617,9 @@ pub fn Run(Options:&Options::Struct) -> Report::Report {
 				"TestHarness",
 				"dist",
 			],
+
 			Ignore_File:Some(&Ignore),
+
 			Max_Bytes:None,
 		};
 
@@ -618,10 +644,7 @@ pub fn Run(Options:&Options::Struct) -> Report::Report {
 
 			let (Parse_Text, Parse_Path) = match Is_Astro(&File) {
 				true => {
-					(
-						Parse::Astro_Masked(&Text),
-						String::from("AstroFile.ts"),
-					)
+					(Parse::Astro_Masked(&Text), String::from("AstroFile.ts"))
 				},
 
 				false => (Text.clone(), Relative.clone()),
@@ -644,6 +667,7 @@ pub fn Run(Options:&Options::Struct) -> Report::Report {
 						if !Guarded {
 							Gating_Violations.push(format!(
 								"{Relative}:{} reads globalThis.__LandTiers without a __DEV__ guard in the preceding 500 characters",
+
 								Line_At(&Masked, Offset)
 							));
 						}
@@ -665,6 +689,7 @@ pub fn Run(Options:&Options::Struct) -> Report::Report {
 			&format!(
 				"all {Tier_Reads} runtime __LandTiers read(s) are inside a __DEV__ guard (build-time resolvers excluded)"
 			),
+
 			"",
 		);
 	} else {
@@ -675,9 +700,12 @@ pub fn Run(Options:&Options::Struct) -> Report::Report {
 
 	Report.Info(
 		"define inventory",
+
 		&format!(
 			"{} shared define(s), {} allowed env key(s), {Scanned_Files} client file(s) scanned",
+
 			Ts_Entries.len(),
+
 			Env_Keys.len()
 		),
 	);

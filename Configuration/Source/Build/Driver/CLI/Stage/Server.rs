@@ -112,21 +112,19 @@ pub(crate) fn Fn(Name:&str, Environment:&HashMap<String, String>) -> Type<()> {
 	// `/`, `/RestBundle/<variant>/`, `/Static/Bundled/...` and the compiled
 	// `/Static/Application/` aliases. Server-product profiles keep their own
 	// `serve.js` (`out/server-main.js`) and are left untouched.
-	let Browser_Shell = Environment
-		.get("LandBundleVariant")
-		.map(String::as_str)
-		== Some("browser")
-		&& Environment.get("Product").map(String::as_str) == Some("Static");
+	let Browser_Shell =
+		Environment.get("LandBundleVariant").map(String::as_str)
+			== Some("browser")
+			&& Environment.get("Product").map(String::as_str) == Some("Static");
 
 	if Browser_Shell {
 		let mut Browser_Environment = Environment.clone();
 
 		// Bundled browser profiles need the Rest workbench bundle before Sky
-		// reads `LAND_REST_BUNDLE_MANIFEST`; modules-mode profiles let Sky build
-		// its Pack-selected workbench instead and read the compiled Rest tree.
-		if Browser_Environment
-			.get("LandBundleMode")
-			.map(String::as_str)
+		// reads `LAND_REST_BUNDLE_MANIFEST`; modules-mode profiles let Sky
+		// build its Pack-selected workbench instead and read the compiled Rest
+		// tree.
+		if Browser_Environment.get("LandBundleMode").map(String::as_str)
 			== Some("bundled")
 		{
 			let Route =
@@ -134,12 +132,11 @@ pub(crate) fn Fn(Name:&str, Environment:&HashMap<String, String>) -> Type<()> {
 					&Root, Name,
 				)?;
 
-			let Decision =
-				crate::Build::Contract::Decision::Resolve::Fn(
-					Name,
-					Route.as_ref(),
-					&Browser_Environment,
-				)?;
+			let Decision = crate::Build::Contract::Decision::Resolve::Fn(
+				Name,
+				Route.as_ref(),
+				&Browser_Environment,
+			)?;
 
 			let Handoff =
 				crate::Build::Transaction::Bundle::Handoff::Ensure::Fn(
@@ -187,12 +184,13 @@ pub(crate) fn Fn(Name:&str, Environment:&HashMap<String, String>) -> Type<()> {
 			"--force",
 		];
 
-		let SkyCode = Stream::Fn("pnpm", &SkyArgs, &Root, &SkyPairs)
-			.map_err(|Cause| {
+		let SkyCode = Stream::Fn("pnpm", &SkyArgs, &Root, &SkyPairs).map_err(
+			|Cause| {
 				Enum::Command(format!(
 					"Failed to build Sky pages for {Name}: {Cause}"
 				))
-			})?;
+			},
+		)?;
 
 		if SkyCode != 0 {
 			return Err(Enum::Command(format!(
@@ -217,6 +215,7 @@ pub(crate) fn Fn(Name:&str, Environment:&HashMap<String, String>) -> Type<()> {
 
 			match Source.is_dir() {
 				true => Copy_Tree(&Source, &Destination)?,
+
 				false => std::fs::copy(&Source, &Destination).map(|_| ())?,
 			}
 		}
@@ -247,6 +246,7 @@ fn Copy_Tree(From:&Path, To:&Path) -> std::io::Result<()> {
 
 		let Relative = match Entry.path().strip_prefix(From) {
 			Ok(Each) => Each,
+
 			Err(Cause) => {
 				return Err(std::io::Error::new(
 					std::io::ErrorKind::Other,
@@ -326,7 +326,10 @@ fn Ensure_Rest(
 	Ok(())
 }
 
-use std::{collections::HashMap, path::{Path, PathBuf}};
+use std::{
+	collections::HashMap,
+	path::{Path, PathBuf},
+};
 
 use colored::Colorize;
 

@@ -79,6 +79,7 @@ fn Cancelled(Cancel:Option<&AtomicBool>) -> bool {
 /// Take the cross-process facts lock under `<Root>/Target`.
 fn Take_Lock(
 	Root:&Path,
+
 	Cancel:Option<&AtomicBool>,
 ) -> Result<Hosted::FactScan::Lock::Exclusive::Guard, String> {
 	let Target = Root.join("Target");
@@ -158,6 +159,7 @@ pub fn Auto_Gated(Root:&Path) -> Result<Outcome, String> {
 /// Verify/regenerate with a mode captured by the caller on its own thread.
 pub(crate) fn Auto_With_Mode(
 	Root:&Path,
+
 	Requested_Mode:&str,
 ) -> Result<Outcome, String> {
 	Auto_With_Cancel(Root, Requested_Mode, None)
@@ -170,7 +172,9 @@ pub(crate) fn Auto_With_Mode(
 /// generator runner while the child is alive.
 pub(crate) fn Auto_Cancellable(
 	Root:&Path,
+
 	Requested_Mode:&str,
+
 	Cancel:&AtomicBool,
 ) -> Result<Outcome, String> {
 	Auto_With_Cancel(Root, Requested_Mode, Some(Cancel))
@@ -178,7 +182,9 @@ pub(crate) fn Auto_Cancellable(
 
 fn Auto_With_Cancel(
 	Root:&Path,
+
 	Requested_Mode:&str,
+
 	Cancel:Option<&AtomicBool>,
 ) -> Result<Outcome, String> {
 	match Requested_Mode {

@@ -148,6 +148,7 @@ pub fn CountMap(Map:&BTreeMap<String, usize>) -> Value {
 pub fn Nullable(Value:&Option<String>) -> Value {
 	match Value {
 		Some(Each) => Value::String(Each.clone()),
+
 		None => Value::Null,
 	}
 }

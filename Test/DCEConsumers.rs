@@ -61,9 +61,11 @@ fn rest_witness_has_no_stale_update_module_and_servicegraph_projection_follows_i
 		 remain"
 	);
 
-	assert!(Witness.iter().all(|Each| {
-		!Each.Module.starts_with("workbench/contrib/update/")
-	}));
+	assert!(
+		Witness.iter().all(|Each| {
+			!Each.Module.starts_with("workbench/contrib/update/")
+		})
+	);
 
 	assert!(Witness.iter().any(|Each| {
 		Each.Module
@@ -187,6 +189,7 @@ fn host_resolution_follows_typed_knowledge_dce_decisions() {
 
 		if Decision.Host == "Tauri-Server" {
 			assert!(URL, "profile {Name}: Tauri-Server loads a URL");
+
 			assert!(
 				!Decision.EmbeddedAssets,
 				"profile {Name}: Tauri-Server never embeds the frontend"
@@ -197,6 +200,7 @@ fn host_resolution_follows_typed_knowledge_dce_decisions() {
 				"profile {Name}: host {} embeds Target/frontend",
 				Decision.Host
 			);
+
 			assert!(
 				Decision.EmbeddedAssets,
 				"profile {Name}: host {} reports EmbeddedAssets",

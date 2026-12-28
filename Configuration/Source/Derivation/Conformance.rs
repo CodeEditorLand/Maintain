@@ -640,6 +640,7 @@ impl DerivationDomain for Domain {
 
 	fn Derive(
 		Input:&Self::Input,
+
 		Context:&Context<'_>,
 	) -> Result<Self::Output, Error> {
 		let At = Input.Root.join(Manifest_Relative);
@@ -736,7 +737,9 @@ impl DerivationDomain for Domain {
 
 	fn Provenance(
 		Input:&Self::Input,
+
 		Output:&Self::Output,
+
 		Certificate:&mut Certificate,
 	) {
 		Stamp(&Input.Root, Output, Certificate);

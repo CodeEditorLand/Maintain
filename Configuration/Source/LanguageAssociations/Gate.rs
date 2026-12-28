@@ -64,6 +64,7 @@ pub fn Check(Root:&Path) -> Result<(), String> {
 		let Existing = std::fs::read(&Artifact.Path).map_err(|Why| {
 			format!(
 				"language-association artifact {} is missing ({Why}); run `Maintain LanguageAssociations` or `Hosted::Derivation::Machine::Emit::<LanguageAssociations::Derive::Domain>`",
+
 				Artifact.Path.display()
 			)
 		})?;

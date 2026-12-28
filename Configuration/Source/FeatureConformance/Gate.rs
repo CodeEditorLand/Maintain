@@ -2,8 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - `Check(<LandRoot>) -> Result<(), String>`: derives the conformance
-//!   matrix fresh through a plain read-only machine, verifies every structural
+//! - `Check(<LandRoot>) -> Result<(), String>`: derives the conformance matrix
+//!   fresh through a plain read-only machine, verifies every structural
 //!   invariant (including the accepted baseline and zero regressions), rejects
 //!   every error-severity finding (unclassified omissions, declared-unavailable
 //!   omissions, parity drops, fork drift, orphan Cargo features, missing hooks,
@@ -18,8 +18,8 @@
 //! - Reads only; never writes generated files or the baseline.
 //! - Strategy-change regressions are advisory warnings; availability loss,
 //!   default loss, degradation, dropped rows and every error finding fail.
-//! - A missing baseline is a failure naming the explicit
-//!   `FeatureConformance --AcceptBaseline` command.
+//! - A missing baseline is a failure naming the explicit `FeatureConformance
+//!   --AcceptBaseline` command.
 
 use std::path::Path;
 
@@ -49,7 +49,11 @@ fn Summarize(Label:&str, Items:&[String]) -> String {
 		.collect();
 
 	if Total > 8 {
-		format!("{Label}: {Total} problem(s): {}; …(+{} more)", Shown.join("; "), Total - 8)
+		format!(
+			"{Label}: {Total} problem(s): {}; …(+{} more)",
+			Shown.join("; "),
+			Total - 8
+		)
 	} else {
 		format!("{Label}: {Total} problem(s): {}", Shown.join("; "))
 	}
@@ -122,9 +126,13 @@ pub fn Check(Root:&Path) -> Result<(), String> {
 		if Existing.as_slice() != Artifact.Text.as_bytes() {
 			Found.push(format!(
 				"artifact {} is stale ({} committed bytes, {} fresh bytes); regenerate with `{}`",
+
 				Artifact.Path.display(),
+
 				Existing.len(),
+
 				Artifact.Text.len(),
+
 				Contract::Regen
 			));
 		}

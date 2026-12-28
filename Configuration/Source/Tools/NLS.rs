@@ -45,7 +45,9 @@ pub fn Check(Root:&Path) -> crate::Validate::Report::Report {
 /// and the number of targets considered.
 fn ValidateTargets(
 	Root:&Path,
+
 	Locale:Option<&Path>,
+
 	Directories:&[PathBuf],
 ) -> (crate::Validate::Report::Report, usize) {
 	use crate::Validate::Report::Report;
@@ -74,6 +76,7 @@ fn ValidateTargets(
 	if Targets.is_empty() {
 		Report.Info(
 			"no compiled NLS output directory found; build a bundle first or pass <out-dir>",
+
 			"",
 		);
 
@@ -143,8 +146,11 @@ fn Discover(Root:&Path) -> Vec<PathBuf> {
 /// Validate one compiled output directory.
 fn ValidateDir(
 	Root:&Path,
+
 	Out:&Path,
+
 	Locale:Option<&Path>,
+
 	Report:&mut crate::Validate::Report::Report,
 ) {
 	let Label = RelativePosix(Root, Out);
@@ -508,7 +514,9 @@ fn ValidateDir(
 					&format!(
 						"{Label}: metadata message {ModuleID}[{Index}] has a slot in nls.messages.json"
 					),
+
 					false,
+
 					&format!("flat index {FlatIndex} beyond {}", Messages.len()),
 				);
 			} else if FirstMismatch.is_none()
@@ -698,9 +706,12 @@ fn ValidateDir(
 	Report.Info(
 		&format!(
 			"validated\t{Label}\t{} message(s), {} module(s), {KeysCount} key(s), {DuplicateKeys} repeated key(s)",
+
 			Messages.len(),
+
 			SeenModules.len()
 		),
+
 		"",
 	);
 
@@ -712,6 +723,7 @@ fn ValidateDir(
 			&format!(
 				"\tmodules missing from metadata={MissingModules}, key order mismatches={KeyOrderMismatches}, message count mismatches={MessageCountMismatches}"
 			),
+
 			"",
 		);
 	}
@@ -771,6 +783,7 @@ pub fn ParseScriptMessages(Source:&str) -> Result<Option<Vec<String>>, String> {
 
 		let IsGlobal = matches!(
 			&Member.object,
+
 			Expression::Identifier(Identifier)
 				if Identifier.name.as_str() == "globalThis"
 		);
@@ -871,7 +884,9 @@ fn RelativePosix(Root:&Path, Path:&Path) -> String {
 /// report. Reusable by the shared Deriver/gates without the CLI exit path.
 pub fn ValidateDirectories(
 	Root:&Path,
+
 	Locale:Option<&Path>,
+
 	Directories:&[PathBuf],
 ) -> crate::Validate::Report::Report {
 	ValidateTargets(Root, Locale, Directories).0
@@ -880,7 +895,9 @@ pub fn ValidateDirectories(
 /// Run the `NLS` operation; returns the process exit code.
 pub fn Run(
 	Root:&Path,
+
 	Locale:Option<PathBuf>,
+
 	Directories:Vec<PathBuf>,
 ) -> i32 {
 	let (Report, Targets) =

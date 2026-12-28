@@ -338,6 +338,7 @@ fn Facts_Parse_Variants_Refuses_Undocumented_Variant() {
 
 	let Parsed = CommandWire::Facts::Parse_Variants(
 		"pub enum Enum {\n\t/// `x:y` - documented\n\tDocumented { field:String },\n\t/// `x:z` - unit\n\tUnit,\n}\n",
+
 		"fixture",
 	)
 	.expect("documented variants parse");

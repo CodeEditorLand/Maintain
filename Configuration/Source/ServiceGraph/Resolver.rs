@@ -45,7 +45,9 @@ impl<'a> Struct<'a> {
 	/// Resolve `Symbol` as referenced from `Module`.
 	pub fn ResolveIn(
 		&self,
+
 		Module:&str,
+
 		Symbol:&str,
 	) -> Option<crate::ServiceGraph::Model::Service> {
 		self.ResolveAt(Module, Symbol, 0)
@@ -53,8 +55,11 @@ impl<'a> Struct<'a> {
 
 	fn ResolveAt(
 		&self,
+
 		Module:&str,
+
 		Symbol:&str,
+
 		Depth:u8,
 	) -> Option<crate::ServiceGraph::Model::Service> {
 		if Depth > 4 {

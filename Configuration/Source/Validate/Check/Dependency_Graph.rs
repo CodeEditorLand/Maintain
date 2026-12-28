@@ -8,8 +8,8 @@
 //!   - test scope: any path component `Test`, `Tests`, `tests`, `TestHarness`
 //!     or a test-shaped file name;
 //!   - build scope: the declared `package.build` script, `build.rs`,
-//!     `Configuration/Build/**`, `build/**`, plus files reached through
-//!     `#[path = "..."]` or `include!("...")` from a build-scope file;
+//!     `Configuration/Build/**`, `build/**`, plus files reached through `#[path
+//!     = "..."]` or `include!("...")` from a build-scope file;
 //!   - normal scope: everything else (including generated Rust compiled into
 //!     the crate).
 //! - Dependency usage is a token-aware identifier scan (comments and strings
@@ -24,15 +24,15 @@
 //!   - feature integrity: `dep:`, `dep/feature`, `dep?/feature` and bare
 //!     feature items resolve; `required-features` resolve;
 //!   - workspace consistency: `workspace = true` resolves in
-//!     `[workspace.dependencies]`; a member `default-features = false` that
-//!     the workspace entry overrides is reported; unreferenced workspace
+//!     `[workspace.dependencies]`; a member `default-features = false` that the
+//!     workspace entry overrides is reported; unreferenced workspace
 //!     dependencies are `Info`;
-//!   - dead features: a declared non-`default` feature never named by
-//!     `feature = "..."` in its own source, never in its own
-//!     `required-features`, never named by another feature's bare item and
-//!     never named as a cross-member `dep/Feature`.
-//! - Ratchet: `legacy_direct_deps` counts non-dev direct `oxc_*`, `tsrs_*`
-//!   and `lightningcss` dependencies outside `Substrate/Syntactic` and `hex` /
+//!   - dead features: a declared non-`default` feature never named by `feature
+//!     = "..."` in its own source, never in its own `required-features`, never
+//!     named by another feature's bare item and never named as a cross-member
+//!     `dep/Feature`.
+//! - Ratchet: `legacy_direct_deps` counts non-dev direct `oxc_*`, `tsrs_*` and
+//!   `lightningcss` dependencies outside `Substrate/Syntactic` and `hex` /
 //!   `sha2` outside `Substrate/Hosted`. A count above the checked-in baseline
 //!   is a `Warning`; below it is `Info` progress.
 //! - Baseline update: `Maintain Validate --Only dependency-graph
@@ -41,9 +41,9 @@
 //!
 //! ## Limits
 //!
-//! - Macro-generated references, `CARGO_FEATURE_*` reads, and dependencies
-//!   used only through a derive macro without naming the crate are not
-//!   modelled; the checks are report-only until the baseline is clean.
+//! - Macro-generated references, `CARGO_FEATURE_*` reads, and dependencies used
+//!   only through a derive macro without naming the crate are not modelled; the
+//!   checks are report-only until the baseline is clean.
 //! - Inline `#[cfg(test)] mod ...` blocks inside normal files count as normal
 //!   scope, so a test-only dependency used only inside such a block is not
 //!   reported.
@@ -98,14 +98,19 @@ const Max_Bytes:u64 = 4 * 1024 * 1024;
 pub struct Dependency {
 	/// Dependency key as written in the manifest.
 	pub Key:String,
+
 	/// Crate-root identifier used in source (`-` → `_`).
 	pub Identifier:String,
+
 	/// `normal`, `dev` or `build`.
 	pub Kind:&'static str,
+
 	/// `optional = true`.
 	pub Optional:bool,
+
 	/// `workspace = true`.
 	pub Workspace:bool,
+
 	/// Explicit `default-features` value when present.
 	pub Default_Features:Option<bool>,
 }
@@ -115,14 +120,19 @@ pub struct Dependency {
 pub struct Member {
 	/// Member directory relative to the workspace root, forward slashes.
 	pub Relative:String,
+
 	/// `[package].name`.
 	pub Package:String,
+
 	/// Declared build script path relative to the member directory.
 	pub Build_Script:Option<String>,
+
 	/// Declared dependencies in manifest order.
 	pub Dependencies:Vec<Dependency>,
+
 	/// `[features]` name → items.
 	pub Features:BTreeMap<String, Vec<String>>,
+
 	/// `required-features` of tests, bins, benches and examples.
 	pub Required_Features:Vec<String>,
 }
@@ -132,22 +142,31 @@ pub struct Member {
 pub struct Findings {
 	/// Members parsed.
 	pub Members:usize,
+
 	/// Dependency declarations examined.
 	pub Dependencies:usize,
+
 	/// Normal dependencies with no normal-scope reference.
 	pub Unused:Vec<String>,
+
 	/// Normal dependencies referenced only from test scope.
 	pub Test_Only:Vec<String>,
+
 	/// Feature and `required-features` resolution problems.
 	pub Feature_Problems:Vec<String>,
+
 	/// `workspace = true` / `default-features` consistency problems.
 	pub Workspace_Problems:Vec<String>,
+
 	/// Declared features never referenced.
 	pub Dead_Features:Vec<String>,
+
 	/// Unreferenced `[workspace.dependencies]` keys.
 	pub Unreferenced_Workspace:Vec<String>,
+
 	/// Non-dev direct legacy toolkit dependency declarations outside owners.
 	pub Legacy_Direct:usize,
+
 	/// Sample `member: kind key` rows for the legacy ratchet.
 	pub Legacy_Samples:Vec<String>,
 }
@@ -167,13 +186,12 @@ fn String_Array(Value:Option<&toml::Value>) -> Vec<String> {
 
 fn Dependency_Tables<'a>(
 	Manifest:&'a toml::Value,
+
 	Section:&str,
 ) -> Vec<&'a toml::value::Table> {
 	let mut Out:Vec<&'a toml::value::Table> = Vec::new();
 
-	if let Some(Table) =
-		Manifest.get(Section).and_then(toml::Value::as_table)
-	{
+	if let Some(Table) = Manifest.get(Section).and_then(toml::Value::as_table) {
 		Out.push(Table);
 	}
 
@@ -181,7 +199,8 @@ fn Dependency_Tables<'a>(
 		Manifest.get("target").and_then(toml::Value::as_table)
 	{
 		for (_, Target) in Targets {
-			if let Some(Table) = Target.get(Section).and_then(toml::Value::as_table)
+			if let Some(Table) =
+				Target.get(Section).and_then(toml::Value::as_table)
 			{
 				Out.push(Table);
 			}
@@ -207,20 +226,23 @@ fn Parse_Dependencies(Manifest:&toml::Value) -> Vec<Dependency> {
 					continue;
 				}
 
-				let (Optional, Workspace, Default_Features) = match Value.as_table()
-				{
-					Some(Spec) => (
-						Spec.get("optional")
-							.and_then(toml::Value::as_bool)
-							.unwrap_or(false),
-						Spec.get("workspace")
-							.and_then(toml::Value::as_bool)
-							.unwrap_or(false),
-						Spec.get("default-features").and_then(toml::Value::as_bool),
-					),
+				let (Optional, Workspace, Default_Features) =
+					match Value.as_table() {
+						Some(Spec) => {
+							(
+								Spec.get("optional")
+									.and_then(toml::Value::as_bool)
+									.unwrap_or(false),
+								Spec.get("workspace")
+									.and_then(toml::Value::as_bool)
+									.unwrap_or(false),
+								Spec.get("default-features")
+									.and_then(toml::Value::as_bool),
+							)
+						},
 
-					None => (false, false, None),
-				};
+						None => (false, false, None),
+					};
 
 				Out.push(Dependency {
 					Key:Key.clone(),
@@ -245,9 +267,7 @@ fn Parse_Required_Features(Manifest:&toml::Value) -> Vec<String> {
 			Manifest.get(Section).and_then(toml::Value::as_array)
 		{
 			for Entry in Entries {
-				for Feature in
-					String_Array(Entry.get("required-features"))
-				{
+				for Feature in String_Array(Entry.get("required-features")) {
 					Out.insert(Feature);
 				}
 			}
@@ -257,10 +277,13 @@ fn Parse_Required_Features(Manifest:&toml::Value) -> Vec<String> {
 	Out.into_iter().collect()
 }
 
-fn Parse_Build_Script(Manifest:&toml::Value, Directory:&Path) -> Option<String> {
-	let Declared = Manifest
-		.get("package")
-		.and_then(|Package| Package.get("build"));
+fn Parse_Build_Script(
+	Manifest:&toml::Value,
+
+	Directory:&Path,
+) -> Option<String> {
+	let Declared =
+		Manifest.get("package").and_then(|Package| Package.get("build"));
 
 	let Relative = match Declared {
 		Some(toml::Value::String(Path)) => Some(Path.clone()),
@@ -269,10 +292,12 @@ fn Parse_Build_Script(Manifest:&toml::Value, Directory:&Path) -> Option<String> 
 
 		Some(toml::Value::Boolean(true)) => Some(String::from("build.rs")),
 
-		_ => match Is_File(&Directory.join("build.rs")) {
-			true => Some(String::from("build.rs")),
+		_ => {
+			match Is_File(&Directory.join("build.rs")) {
+				true => Some(String::from("build.rs")),
 
-			false => None,
+				false => None,
+			}
 		},
 	}?;
 
@@ -403,8 +428,7 @@ fn Collect_Feature_References(Text:&str, Out:&mut BTreeSet<String>) {
 				if Cursor < Len && Bytes[Cursor] == b'=' {
 					Cursor += 1;
 
-					while Cursor < Len && Bytes[Cursor].is_ascii_whitespace()
-					{
+					while Cursor < Len && Bytes[Cursor].is_ascii_whitespace() {
 						Cursor += 1;
 					}
 
@@ -515,11 +539,17 @@ fn Build_Includes(File:&Path, Text:&str) -> Vec<PathBuf> {
 
 fn Visit_File(
 	File:&Path,
+
 	Scope:&str,
+
 	Normal:&mut BTreeSet<String>,
+
 	Test:&mut BTreeSet<String>,
+
 	Build:&mut BTreeSet<String>,
+
 	Feature_Refs:&mut BTreeSet<String>,
+
 	Build_Queue:&mut Vec<(PathBuf, String)>,
 ) {
 	let Ok(Text) = Read_Text(File) else {
@@ -551,13 +581,9 @@ fn Visit_File(
 
 fn Collect_Usage(
 	Member_Directory:&Path,
+
 	Build_Script:Option<&str>,
-) -> (
-	BTreeSet<String>,
-	BTreeSet<String>,
-	BTreeSet<String>,
-	BTreeSet<String>,
-) {
+) -> (BTreeSet<String>, BTreeSet<String>, BTreeSet<String>, BTreeSet<String>) {
 	let mut Normal:BTreeSet<String> = BTreeSet::new();
 
 	let mut Test:BTreeSet<String> = BTreeSet::new();
@@ -570,8 +596,11 @@ fn Collect_Usage(
 
 	let Walk_Options = Walk_Options {
 		Extensions:Some(&[".rs"]),
+
 		Ignore_Dirs,
+
 		Ignore_File:None,
+
 		Max_Bytes:Some(Max_Bytes),
 	};
 
@@ -585,10 +614,12 @@ fn Collect_Usage(
 		let Scope = match Is_Test_Path(&Relative) {
 			true => "test",
 
-			false => match Is_Build_Path(&Relative, Build_Script) {
-				true => "build",
+			false => {
+				match Is_Build_Path(&Relative, Build_Script) {
+					true => "build",
 
-				false => "normal",
+					false => "normal",
+				}
 			},
 		};
 
@@ -603,10 +634,8 @@ fn Collect_Usage(
 		);
 	}
 
-	let mut Visited:BTreeSet<PathBuf> = Build_Queue
-		.iter()
-		.map(|(File, _)| File.clone())
-		.collect();
+	let mut Visited:BTreeSet<PathBuf> =
+		Build_Queue.iter().map(|(File, _)| File.clone()).collect();
 
 	let mut Position = 0usize;
 
@@ -616,9 +645,8 @@ fn Collect_Usage(
 		Position += 1;
 
 		for Included in Build_Includes(&File, &Text) {
-			let Canonical = Included
-				.canonicalize()
-				.unwrap_or_else(|_| Included.clone());
+			let Canonical =
+				Included.canonicalize().unwrap_or_else(|_| Included.clone());
 
 			if !Canonical.is_file() || !Visited.insert(Canonical.clone()) {
 				continue;
@@ -645,6 +673,7 @@ fn Collect_Usage(
 
 fn Feature_Referenced_Dep(
 	Features:&BTreeMap<String, Vec<String>>,
+
 	Key:&str,
 ) -> bool {
 	let Direct = format!("dep:{Key}");
@@ -662,10 +691,7 @@ fn Feature_Referenced_Dep(
 	})
 }
 
-fn Parse_Member(
-	Root:&Path,
-	Member_Relative:&str,
-) -> Result<Member, String> {
+fn Parse_Member(Root:&Path, Member_Relative:&str) -> Result<Member, String> {
 	let Directory = Root.join(Member_Relative);
 
 	let Manifest_Path = Directory.join("Cargo.toml");
@@ -720,7 +746,7 @@ pub fn Scan(Root:&Path) -> Result<Findings, String> {
 
 	let Excluded = String_Array(Workspace.get("exclude"));
 
-	let Workspace_Dependencies: BTreeMap<String, toml::Value> = Workspace
+	let Workspace_Dependencies:BTreeMap<String, toml::Value> = Workspace
 		.get("dependencies")
 		.and_then(toml::Value::as_table)
 		.map(|Table| {
@@ -752,9 +778,9 @@ pub fn Scan(Root:&Path) -> Result<Findings, String> {
 		}
 
 		if !Root.join(&Normalized).is_dir() {
-			Findings
-				.Workspace_Problems
-				.push(format!("workspace member `{Normalized}` has no directory"));
+			Findings.Workspace_Problems.push(format!(
+				"workspace member `{Normalized}` has no directory"
+			));
 
 			continue;
 		}
@@ -771,15 +797,17 @@ pub fn Scan(Root:&Path) -> Result<Findings, String> {
 			},
 		};
 
-		let (Normal, Test, Build, Feature_Refs) =
-			Collect_Usage(&Root.join(&Normalized), Member.Build_Script.as_deref());
+		let (Normal, Test, Build, Feature_Refs) = Collect_Usage(
+			&Root.join(&Normalized),
+			Member.Build_Script.as_deref(),
+		);
 
 		Parsed.push((Member, Feature_Refs, Normal, Test, Build));
 	}
 
 	let mut Cross_Referenced_Features:BTreeSet<String> = BTreeSet::new();
 
-	for (Member, _, _, _, _) in &Parsed {
+	for (Member, ..) in &Parsed {
 		for Items in Member.Features.values() {
 			for Item in Items {
 				if let Some((_Dep, Feature)) = Item.split_once('/') {
@@ -816,15 +844,18 @@ pub fn Scan(Root:&Path) -> Result<Findings, String> {
 					if !Optional_Keys.contains(Dep_Key) {
 						Findings.Feature_Problems.push(format!(
 							"{}: feature `{Feature}` uses `dep:{Dep_Key}` but `{Dep_Key}` is not an optional dependency",
+
 							Member.Relative
 						));
 					}
-				} else if let Some((Dep_Part, _Feature)) = Item.split_once('/') {
+				} else if let Some((Dep_Part, _Feature)) = Item.split_once('/')
+				{
 					let Dep_Key = Dep_Part.trim_end_matches('?');
 
 					if !All_Keys.contains(Dep_Key) {
 						Findings.Feature_Problems.push(format!(
 							"{}: feature `{Feature}` references `{Item}` but dependency `{Dep_Key}` is not declared",
+
 							Member.Relative
 						));
 					}
@@ -864,6 +895,7 @@ pub fn Scan(Root:&Path) -> Result<Findings, String> {
 
 			Findings.Dead_Features.push(format!(
 				"{}: feature `{Feature}` is never referenced by source, required-features or another feature",
+
 				Member.Relative
 			));
 		}
@@ -886,6 +918,7 @@ pub fn Scan(Root:&Path) -> Result<Findings, String> {
 						if In_Test {
 							Findings.Test_Only.push(format!(
 								"{}: normal dependency `{}` is referenced only from test scope; move it to [dev-dependencies]",
+
 								Member.Relative, Dep.Key
 							));
 						} else {
@@ -924,6 +957,7 @@ pub fn Scan(Root:&Path) -> Result<Findings, String> {
 				if !Workspace_Dependencies.contains_key(&Dep.Key) {
 					Findings.Workspace_Problems.push(format!(
 						"{}: dependency `{}` sets workspace = true but has no [workspace.dependencies] entry",
+
 						Member.Relative, Dep.Key
 					));
 				} else if Dep.Default_Features == Some(false) {
@@ -937,6 +971,7 @@ pub fn Scan(Root:&Path) -> Result<Findings, String> {
 					if Workspace_Default {
 						Findings.Workspace_Problems.push(format!(
 							"{}: dependency `{}` sets default-features = false with workspace = true but the workspace entry keeps default features; set it on the workspace entry",
+
 							Member.Relative, Dep.Key
 						));
 					}
@@ -974,6 +1009,7 @@ pub fn Scan(Root:&Path) -> Result<Findings, String> {
 
 fn Baseline_Number(
 	Rules:&serde_json::Map<String, serde_json::Value>,
+
 	Name:&str,
 ) -> f64 {
 	match Rules.get(Name) {
@@ -1009,26 +1045,34 @@ pub fn Run(Options:&Options::Struct) -> Report::Report {
 
 	Report.Info(
 		"workspace scan",
+
 		&format!(
 			"{} member(s), {} dependency declaration(s); {} unused, {} test-only, {} feature problem(s), {} workspace problem(s), {} dead feature(s)",
+
 			Findings.Members,
+
 			Findings.Dependencies,
+
 			Findings.Unused.len(),
+
 			Findings.Test_Only.len(),
+
 			Findings.Feature_Problems.len(),
+
 			Findings.Workspace_Problems.len(),
+
 			Findings.Dead_Features.len()
 		),
 	);
 
 	if Options.Update_Baseline {
 		let Value = serde_json::json!({
-			"Schema": 1,
-			"Note": "Ratchet for non-dev direct oxc_*/tsrs_*/lightningcss/hex/sha2 dependency declarations outside their allowed owners (Syntactic for OXC/tsrs/lightningcss, Hosted for hex/sha2). Lowering the count is progress; re-run --UpdateBaseline to lock it in.",
 			"GeneratedBy": "Maintain Validate --Only dependency-graph --UpdateBaseline",
+			"Note": "Ratchet for non-dev direct oxc_*/tsrs_*/lightningcss/hex/sha2 dependency declarations outside their allowed owners (Syntactic for OXC/tsrs/lightningcss, Hosted for hex/sha2). Lowering the count is progress; re-run --UpdateBaseline to lock it in.",
 			"Rules": {
 				"legacy_direct_deps": Findings.Legacy_Direct,
 			},
+			"Schema": 1,
 		});
 
 		match Write_JSON(&Baseline_Path, &Value) {
@@ -1102,6 +1146,7 @@ pub fn Run(Options:&Options::Struct) -> Report::Report {
 	} else {
 		Report.Warn(
 			"ratchet baseline",
+
 			&format!(
 				"{Baseline_Relative} is missing; run `Maintain Validate --Only dependency-graph --UpdateBaseline`"
 			),
@@ -1116,24 +1161,33 @@ pub fn Run(Options:&Options::Struct) -> Report::Report {
 		if Count > Allowed {
 			Report.Warn(
 				"ratchet legacy_direct_deps regressed",
+
 				&format!(
 					"{} > baseline {Allowed} (+{}); route toolkit dependencies through Syntactic/Hosted; samples: {}",
+
 					Findings.Legacy_Direct,
+
 					Count - Allowed,
+
 					Sample(&Findings.Legacy_Samples, 12)
 				),
 			);
 		} else if Count < Allowed {
 			Report.Info(
 				"ratchet legacy_direct_deps",
+
 				&format!(
 					"debt reduced: {} < baseline {Allowed}; run --UpdateBaseline to lock it in",
+
 					Findings.Legacy_Direct
 				),
 			);
 		} else {
 			Report.Pass(
-				&format!("ratchet legacy_direct_deps unchanged ({})", Findings.Legacy_Direct),
+				&format!(
+					"ratchet legacy_direct_deps unchanged ({})",
+					Findings.Legacy_Direct
+				),
 				"",
 			);
 		}

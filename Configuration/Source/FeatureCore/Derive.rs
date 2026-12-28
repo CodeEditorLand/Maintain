@@ -3,8 +3,8 @@
 //! ## Contract
 //!
 //! - `Fn(Root) -> Result<Core, String>`: the pure derivation: resolve every
-//!   generated profile through `Resolve::All`, read the owning Cargo
-//!   manifests for parity, project the registry rows to owned `FeatureDef` /
+//!   generated profile through `Resolve::All`, read the owning Cargo manifests
+//!   for parity, project the registry rows to owned `FeatureDef` /
 //!   `CapabilityDef`, run `Validate::Fn`, count, digest.
 //! - `Domain` implements `Hosted::Derivation::Domain` (`Maintain.FeatureCore`,
 //!   version `feature-core/1`) so the core runs on the shared
@@ -22,8 +22,10 @@
 //! - `Fingerprint` hashes the direct inputs listed in `Contract` (profile
 //!   sources, the four owning manifests and the FeatureCore source tree).
 
-use std::collections::BTreeMap;
-use std::path::{Path, PathBuf};
+use std::{
+	collections::BTreeMap,
+	path::{Path, PathBuf},
+};
 
 use super::{
 	Contract,
@@ -75,14 +77,13 @@ pub fn Fn(Root:&Path) -> Result<Core, String> {
 		.iter()
 		.filter(|Each| Each.Strategy.Is_Native())
 		.count()
-		+ Capabilities
-			.iter()
-			.filter(|Each| Each.Strategy.Is_Native())
-			.count();
+		+ Capabilities.iter().filter(|Each| Each.Strategy.Is_Native()).count();
 
 	let Upstream_Shim_Strategies:usize = Features
 		.iter()
-		.filter(|Each| Each.Strategy == super::Model::Strategy::UpstreamTypeScriptShim)
+		.filter(|Each| {
+			Each.Strategy == super::Model::Strategy::UpstreamTypeScriptShim
+		})
 		.count()
 		+ Capabilities
 			.iter()
@@ -93,30 +94,44 @@ pub fn Fn(Root:&Path) -> Result<Core, String> {
 
 	let Counts = CountsRow {
 		Profiles:Profiles.len(),
+
 		Features:Features.len(),
+
 		Capabilities:Capabilities.len(),
+
 		ReactorProfiles:Profiles.iter().filter(|Each| Each.Reactor).count(),
+
 		EnabledFeatures:Profiles
 			.iter()
-			.map(|Each| {
-				Each.Features.iter().filter(|Row| Row.Enabled).count()
-			})
+			.map(|Each| Each.Features.iter().filter(|Row| Row.Enabled).count())
 			.sum(),
+
 		NativeStrategies:Native_Strategies,
+
 		UpstreamShimStrategies:Upstream_Shim_Strategies,
 	};
 
 	let mut Core = Core {
 		Schema:Contract::Schema.to_string(),
+
 		Version:Contract::Version.to_string(),
+
 		Domain:Contract::DomainID.to_string(),
+
 		Classification:super::Model::Runtime_Classification.to_string(),
+
 		Features:Features.iter().map(Feature_Def).collect(),
+
 		Capabilities:Capabilities.iter().map(Capability_Def).collect(),
+
 		Profiles,
+
 		Invariants,
+
 		Gaps,
+
 		Counts,
+
 		Digest:String::new(),
 	};
 
@@ -130,9 +145,11 @@ pub struct Domain;
 
 impl Hosted::Derivation::Domain for Domain {
 	type Input = Input;
+
 	type Output = Core;
 
 	const ID:&'static str = Contract::DomainID;
+
 	const VERSION:&'static str = Contract::Version;
 
 	fn Fingerprint(
@@ -179,6 +196,7 @@ impl Hosted::Derivation::Domain for Domain {
 
 	fn Derive(
 		Input:&Self::Input,
+
 		Context:&Hosted::Derivation::Context,
 	) -> Result<Self::Output, Hosted::Derivation::Error> {
 		let Core = Fn(&Input.Root)
@@ -206,7 +224,9 @@ impl Hosted::Derivation::Domain for Domain {
 
 	fn Provenance(
 		Input:&Self::Input,
+
 		Output:&Self::Output,
+
 		Certificate:&mut Hosted::Derivation::Certificate,
 	) {
 		Render::Stamp(Input, Output, Certificate);
@@ -214,6 +234,7 @@ impl Hosted::Derivation::Domain for Domain {
 
 	fn Artifacts(
 		Input:&Self::Input,
+
 		Output:&Self::Output,
 	) -> Vec<Hosted::Derivation::Artifact> {
 		let Dir = Contract::Join(&Input.Root, Contract::ArtifactDirectory);

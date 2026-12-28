@@ -129,7 +129,9 @@ pub struct InputFacts {
 fn Digest_Of(Relative:&str, Text:&str) -> InputDigest {
 	InputDigest {
 		Path:Relative.to_string(),
+
 		SHA256:Hosted::Digest::Bytes::Fn(Text.as_bytes()),
+
 		Bytes:Text.len() as u64,
 	}
 }
@@ -137,6 +139,7 @@ fn Digest_Of(Relative:&str, Text:&str) -> InputDigest {
 /// Parse both inputs and compute their input digests.
 pub fn From_Text(
 	Contribution_Text:&str,
+
 	Supplemental_Text:&str,
 ) -> Result<InputFacts, String> {
 	let Contributions:ContributionFact =
@@ -181,6 +184,7 @@ pub fn Fn(Root:&Path) -> Result<InputFacts, String> {
 		std::fs::read_to_string(&Contribution_File).map_err(|Why| {
 			format!(
 				"language-association input {} is missing or unreadable: {Why}; run `Rest Fact` to regenerate the contribution fact",
+
 				Contribution_File.display()
 			)
 		})?;

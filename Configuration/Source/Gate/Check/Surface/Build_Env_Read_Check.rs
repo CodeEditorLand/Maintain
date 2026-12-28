@@ -100,8 +100,11 @@ pub const BUILD_KEYS:&[&str] = &[
 /// and why the read must stay runtime.
 pub struct Row {
 	pub Path:&'static str,
+
 	pub Key:&'static str,
+
 	pub Count:usize,
+
 	pub Reason:&'static str,
 }
 
@@ -112,302 +115,452 @@ pub struct Row {
 pub const ALLOW:&[Row] = &[
 	Row {
 		Path:"Element/Maintain/Configuration/Source/Build/Contract/Fact/Legacy.rs",
+
 		Key:"LAND_STORE_LEGACY",
+
 		Count:1,
+
 		Reason:"Maintain build-time legacy-store toggle; the build driver supplies the resolved env per invocation.",
 	},
 	Row {
 		Path:"Element/Maintain/Configuration/Source/Build/Transaction/Bundle/Cache/Run.rs",
+
 		Key:"LAND_REACTOR_BUILD",
+
 		Count:1,
+
 		Reason:"Build-lane toggle read while Maintain runs a build; not a shipped-binary decision.",
 	},
 	Row {
 		Path:"Element/Maintain/Configuration/Source/Build/Transaction/Frontend/Run.rs",
+
 		Key:"LAND_REACTOR_BUILD",
+
 		Count:1,
+
 		Reason:"Build-lane toggle read while Maintain runs a build; not a shipped-binary decision.",
 	},
 	Row {
 		Path:"Element/Maintain/Configuration/Source/Build/Transaction/Mountain/Pipeline/Run.rs",
+
 		Key:"LAND_REACTOR_BUILD",
+
 		Count:1,
+
 		Reason:"Build-script pipeline toggle for the current build invocation.",
 	},
 	Row {
 		Path:"Element/Maintain/Configuration/Source/Build/Transaction/Mountain/Registry/SettleRegistries/Reactor.rs",
+
 		Key:"LAND_REACTOR_BUILD",
+
 		Count:1,
+
 		Reason:"Build-script registry settle toggle for the current build invocation.",
 	},
 	Row {
 		Path:"Element/Maintain/Configuration/Source/Knowledge/Pages/Fn.rs",
+
 		Key:"Increment",
+
 		Count:1,
+
 		Reason:"Maintain CLI reads the caller's Increment override per invocation (Rest Watch passes its tree digest).",
 	},
 	Row {
 		Path:"Element/Maintain/Configuration/Source/Knowledge/Pages/Fn.rs",
+
 		Key:"ProductFlavor",
+
 		Count:1,
+
 		Reason:"Maintain CLI receives the resolved ProductFlavor from the build driver per invocation; one Maintain binary serves every variant.",
 	},
 	Row {
 		Path:"Element/Maintain/Configuration/Source/Script/Build/Clean.rs",
+
 		Key:"Clean",
+
 		Count:1,
+
 		Reason:"Maintain build-script runtime flag for the current build invocation.",
 	},
 	Row {
 		Path:"Element/Maintain/Configuration/Source/Script/Build/Marker.rs",
+
 		Key:"Electron",
+
 		Count:1,
+
 		Reason:"Maintain build-script runtime flag for the current build invocation.",
 	},
 	Row {
 		Path:"Element/Mist/Configuration/Source/Function/Enabled.rs",
+
 		Key:"MistDNS",
+
 		Count:1,
+
 		Reason:"Mist library runtime override first, compile-time option_env! fallback second; Mountain bridges the baked value into the runtime env before starting DNS.",
 	},
 	Row {
 		Path:"Element/Mist/Configuration/Source/WebSocket/Timeout.rs",
+
 		Key:"LAND_MIST_WS_TIMEOUT_MS",
+
 		Count:1,
+
 		Reason:"Documented per-call runtime override for the WebSocket request deadline.",
 	},
 	Row {
 		Path:"Element/Mountain/Configuration/Source/Binary/Build/Builder/WindowBuild/Trust_All_Permissions.rs",
+
 		Key:"LandTrustAllPermissions",
+
 		Count:1,
+
 		Reason:"Runtime dev/test switch for window permission grants; not a build-profile fact.",
 	},
 	Row {
 		Path:"Element/Mountain/Configuration/Source/Binary/Host/DebugREPL/Forms/Gates.rs",
+
 		Key:"LandRoute",
+
 		Count:1,
+
 		Reason:"DebugREPL runtime gate override; diagnostics only.",
 	},
 	Row {
 		Path:"Element/Mountain/Configuration/Source/Binary/Main/Entry/Parse/Run.rs",
+
 		Key:"Bundle",
+
 		Count:1,
+
 		Reason:"Diagnostic [LandFix:Profile] startup banner deliberately reads the launcher's runtime env; baking it fingerprinted Mountain for a log line.",
 	},
 	Row {
 		Path:"Element/Mountain/Configuration/Source/Binary/Main/Entry/Parse/Run.rs",
+
 		Key:"Compiler",
+
 		Count:1,
+
 		Reason:"Diagnostic [LandFix:Profile] startup banner deliberately reads the launcher's runtime env; baking it fingerprinted Mountain for a log line.",
 	},
 	Row {
 		Path:"Element/Mountain/Configuration/Source/Binary/Main/Entry/Parse/Run.rs",
+
 		Key:"Pack",
+
 		Count:1,
+
 		Reason:"Diagnostic [LandFix:Profile] startup banner deliberately reads the launcher's runtime env; baking it split artifact reuse between Pack variants.",
 	},
 	Row {
 		Path:"Element/Mountain/Configuration/Source/Binary/Main/Entry/Parse/Run.rs",
+
 		Key:"Profile",
+
 		Count:1,
+
 		Reason:"Diagnostic [LandFix:Profile] startup banner deliberately reads the launcher's runtime env; baking it fingerprinted Mountain for a log line.",
 	},
 	Row {
 		Path:"Element/Mountain/Configuration/Source/Binary/Main/Entry/Setup.rs",
+
 		Key:"MistDNS",
+
 		Count:1,
+
 		Reason:"Presence check that exposes the baked MistDNS value to the Mist library's runtime override; not a decision read.",
 	},
 	Row {
 		Path:"Element/Mountain/Configuration/Source/Binary/Service/AirStart/Start.rs",
+
 		Key:"Spawn",
+
 		Count:1,
+
 		Reason:"Runtime test switch (Spawn=0|false disables sidecar spawn).",
 	},
 	Row {
 		Path:"Element/Mountain/Configuration/Source/Environment/Workspace/FileWatcherIgnore/IgnoreSegments.rs",
+
 		Key:"WatchIgnore",
+
 		Count:1,
+
 		Reason:"Runtime file-watcher ignore configuration.",
 	},
 	Row {
 		Path:"Element/Mountain/Configuration/Source/ProcessManagement/CocoonManagement/Lifecycle/InitializeCocoon.rs",
+
 		Key:"Spawn",
+
 		Count:1,
+
 		Reason:"Runtime test switch (Spawn=0 returns the empty-state envelope).",
 	},
 	Row {
 		Path:"Element/Mountain/Configuration/Source/ProcessManagement/NodeResolver/Probe/TryOverride.rs",
+
 		Key:"Pick",
+
 		Count:1,
+
 		Reason:"Runtime Node executable override path.",
 	},
 	Row {
 		Path:"Element/Mountain/Configuration/Source/ProcessManagement/NodeResolver/Support/CheckMinMajor.rs",
+
 		Key:"Require",
+
 		Count:1,
+
 		Reason:"Runtime minimum Node major requirement.",
 	},
 	Row {
 		Path:"Element/Mountain/Configuration/Source/ProcessManagement/ServerManagement/Endpoint/DataDir.rs",
+
 		Key:"LandServerDataDir",
+
 		Count:1,
+
 		Reason:"Documented runtime deployment override for the server data directory.",
 	},
 	Row {
 		Path:"Element/Mountain/Configuration/Source/ProcessManagement/ServerManagement/Endpoint/Port.rs",
+
 		Key:"LandServerPort",
+
 		Count:1,
+
 		Reason:"Documented runtime deployment override for the server port.",
 	},
 	Row {
 		Path:"Element/Mountain/Configuration/Source/Route/URL/Dev_URL.rs",
+
 		Key:"LandDevURL",
+
 		Count:1,
+
 		Reason:"Runtime dev-server URL override.",
 	},
 	Row {
 		Path:"Element/Mountain/Configuration/Source/Route/URL/Remote_URL.rs",
+
 		Key:"LandRemoteURL",
+
 		Count:1,
+
 		Reason:"Runtime remote server URL override.",
 	},
 	Row {
 		Path:"Element/Rest/Configuration/Build/Cache.rs",
+
 		Key:"LAND_REACTOR_BUILD",
+
 		Count:1,
+
 		Reason:"Rest build-time cache-lane toggle; Rest is invoked as the build tool.",
 	},
 	Row {
 		Path:"Element/Rest/Configuration/Source/CLI/Run/Build/Watch/Fn.rs",
+
 		Key:"Variant",
+
 		Count:1,
+
 		Reason:"Rest CLI build-watch flag supplied per invocation.",
 	},
 	Row {
 		Path:"Element/Rest/Configuration/Source/CLI/Run/Build/Watch/Pipeline/Owner/Classify.rs",
+
 		Key:"TauriDev",
+
 		Count:1,
+
 		Reason:"Rest CLI build flag supplied per invocation.",
 	},
 	Row {
 		Path:"Element/Rest/Configuration/Source/CLI/Run/Build/WorkbenchBundle/Fn.rs",
+
 		Key:"LAND_REST_BUNDLE_REQUEST",
+
 		Count:1,
+
 		Reason:"Rest CLI bundle-request flag supplied per invocation.",
 	},
 	Row {
 		Path:"Element/Rest/Configuration/Source/CLI/Run/Inspect/Model.rs",
+
 		Key:"LAND_REVISION",
+
 		Count:1,
+
 		Reason:"Rest CLI revision override supplied per invocation.",
 	},
 	Row {
 		Path:"Element/Rest/Configuration/Source/CLI/Run/Service/Server/Model.rs",
+
 		Key:"LAND_REVISION",
+
 		Count:1,
+
 		Reason:"Rest CLI revision override supplied per invocation.",
 	},
 	Row {
 		Path:"Element/Rest/Configuration/Source/CLI/Run/Service/Server/Publish.rs",
+
 		Key:"Product",
+
 		Count:1,
+
 		Reason:"Rest CLI product mode supplied per invocation.",
 	},
 	Row {
 		Path:"Element/Rest/Configuration/Source/CLI/Run/Service/Store.rs",
+
 		Key:"LAND_STORE",
+
 		Count:1,
+
 		Reason:"Rest CLI store path supplied per invocation.",
 	},
 	Row {
 		Path:"Element/Rest/Configuration/Source/Define/Variant.rs",
+
 		Key:"ProductFlavor",
+
 		Count:1,
+
 		Reason:"Rest build CLI resolves the variant per invocation; one Rest binary serves every variant and tests mutate ProductFlavor.",
 	},
 	Row {
 		Path:"Element/Rest/Configuration/Source/Model/Fact/Legacy.rs",
+
 		Key:"LAND_STORE_LEGACY",
+
 		Count:1,
+
 		Reason:"Rest CLI legacy-store switch supplied per invocation.",
 	},
 	Row {
 		Path:"Element/Rest/Configuration/Source/Rewrite/Shapes/Payload/Live/Live_Dir.rs",
+
 		Key:"RestPayloadDir",
+
 		Count:1,
+
 		Reason:"Documented live-payload override read per call; tests mutate RestPayloadDir.",
 	},
 	Row {
 		Path:"Element/Rest/Configuration/Source/Server/Gate/Product.rs",
+
 		Key:"Product",
+
 		Count:1,
+
 		Reason:"Rest server product mode supplied per invocation.",
 	},
 	Row {
 		Path:"Element/Rest/Configuration/Source/Server/Product/Fn.rs",
+
 		Key:"LandBundleMode",
+
 		Count:1,
+
 		Reason:"Rest server bundle mode supplied per invocation.",
 	},
 	Row {
 		Path:"Element/Rest/Configuration/Source/Server/Run/Fn.rs",
+
 		Key:"Lean",
+
 		Count:1,
+
 		Reason:"Rest server build flag supplied per invocation.",
 	},
 	Row {
 		Path:"Element/Rest/Configuration/Source/Server/Run/Fn.rs",
+
 		Key:"ProductFlavor",
+
 		Count:1,
+
 		Reason:"Rest server build CLI resolves the variant per invocation (producer lock digest).",
 	},
 	Row {
 		Path:"Element/SideCar/Configuration/Source/CLI/Serve/Run/Support/Directory/Tree.rs",
+
 		Key:"LandTree",
+
 		Count:1,
+
 		Reason:"SideCar CLI runtime tree path.",
 	},
 	Row {
 		Path:"Element/Vine/Configuration/Source/Client/Dispatch/StreamingEnabled.rs",
+
 		Key:"LAND_VINE_STREAMING",
+
 		Count:1,
+
 		Reason:"Process-stable once-per-process runtime feature override (cached in OnceLock); the multiplexer opens at connect time.",
 	},
 	Row {
 		Path:"Substrate/Compositional/Source/Environment/Root/Is_Production.rs",
+
 		Key:"NODE_ENV",
+
 		Count:1,
+
 		Reason:"Build-script helper reading the calling crate's build environment.",
 	},
 	Row {
 		Path:"Substrate/Compositional/Source/Environment/Root/Is_Production.rs",
+
 		Key:"Profile",
+
 		Count:1,
+
 		Reason:"Build-script helper reading the calling crate's build environment.",
 	},
 	Row {
 		Path:"Substrate/Console/Source/DevLog/Filter/EnabledTags.rs",
+
 		Key:"Trace",
+
 		Count:1,
+
 		Reason:"Runtime debug log tag filter.",
 	},
 	Row {
 		Path:"Substrate/Console/Source/Telemetry/Control/Config/Resolve_Endpoint.rs",
+
 		Key:"Pipe",
+
 		Count:1,
+
 		Reason:"Runtime OTLP endpoint configuration.",
 	},
 	Row {
 		Path:"Substrate/Console/Source/Telemetry/Control/Switch/Enabled.rs",
+
 		Key:"ConsoleTelemetry",
+
 		Count:1,
+
 		Reason:"Latched once into the telemetry switch; runtime telemetry toggle.",
 	},
 	Row {
 		Path:"Substrate/Eliminate/Source/Stage/Emit/Cache.rs",
+
 		Key:"LAND_REACTOR_BUILD",
+
 		Count:1,
+
 		Reason:"Build-time emit-cache lane toggle.",
 	},
 ];
@@ -542,7 +695,9 @@ pub fn Check(Root:&std::path::Path) -> Vec<String> {
 
 fn Visit(
 	At:&std::path::Path,
+
 	Root:&std::path::Path,
+
 	Out:&mut std::collections::BTreeMap<(String, String), Vec<usize>>,
 ) {
 	let Ok(Entries) = std::fs::read_dir(At) else {
@@ -597,7 +752,9 @@ fn Visit(
 
 fn Scan(
 	Relative:&str,
+
 	Text:&str,
+
 	Out:&mut std::collections::BTreeMap<(String, String), Vec<usize>>,
 ) {
 	let Bytes = Text.as_bytes();

@@ -135,9 +135,13 @@ pub fn Fn(Root:&Path, Deep:bool) -> Report {
 			if Cached_Key == &Key {
 				return Report {
 					Fresh:Cached.Fresh,
+
 					Problems:Cached.Problems.clone(),
+
 					Tables:Cached.Tables,
+
 					Rows:Cached.Rows,
+
 					Files:Cached.Files,
 				};
 			}
@@ -170,9 +174,13 @@ pub fn Fn(Root:&Path, Deep:bool) -> Report {
 
 	let Report = Report {
 		Fresh:Freshness.Fresh,
+
 		Problems:Freshness.Problems,
+
 		Tables:Freshness.Tables,
+
 		Rows:Freshness.Rows,
+
 		Files:Freshness.Files,
 	};
 

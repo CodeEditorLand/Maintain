@@ -146,8 +146,11 @@ pub fn Run(Options:&Options::Struct) -> Report::Report {
 	for Directory in &Directories {
 		let Walk_Options = Walk_Options {
 			Extensions:Some(&[".js", ".mjs", ".html"]),
+
 			Ignore_Dirs:&["node_modules", "Target", "assets/maps"],
+
 			Ignore_File:None,
+
 			Max_Bytes:Some(40 * 1024 * 1024),
 		};
 
@@ -311,6 +314,7 @@ pub fn Run(Options:&Options::Struct) -> Report::Report {
 
 	Report.Info(
 		"scan cap",
+
 		"assets above 40 MiB are counted in the directory walk but not marker-scanned",
 	);
 

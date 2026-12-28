@@ -350,6 +350,7 @@ fn Refined_Decorators_Resolve_Across_Modules() {
 
 	ImportsByModule.insert(
 		CommonModule.to_string(),
+
 		ServiceGraph::ParseImports::Fn(
 			"import { IThemeService } from \"../../../../platform/theme/common/themeService.js\";",
 		),
@@ -357,6 +358,7 @@ fn Refined_Decorators_Resolve_Across_Modules() {
 
 	ImportsByModule.insert(
 		BrowserModule.to_string(),
+
 		ServiceGraph::ParseImports::Fn(
 			"import { IWorkbenchThemeService } from \"../common/workbenchThemeService.js\";",
 		),
@@ -505,48 +507,76 @@ fn Disabled_Impact_Reports_Service_Left_Without_Registrant() {
 	Graph.Registrations = vec![
 		ServiceGraph::Model::Registration {
 			kind:String::from("registerSingleton"),
+
 			service:String::from("workbenchIssueService"),
+
 			symbol:String::from("IWorkbenchIssueService"),
+
 			module:String::from("issue.ts"),
+
 			side:String::from("browser"),
+
 			registrant:String::from(
 				"vs/workbench/contrib/issue/browser/issue.contribution.ts",
 			),
+
 			implementation:String::from("WorkbenchIssueService"),
+
 			mode:String::from("Delayed"),
 		},
 		ServiceGraph::Model::Registration {
 			kind:String::from("registerSingleton"),
+
 			service:String::from("sharedService"),
+
 			symbol:String::from("ISharedService"),
+
 			module:String::from("shared.ts"),
+
 			side:String::from("both"),
+
 			registrant:String::from(
 				"vs/workbench/contrib/issue/browser/issue.contribution.ts",
 			),
+
 			implementation:String::from("SharedService"),
+
 			mode:String::from("Delayed"),
 		},
 		ServiceGraph::Model::Registration {
 			kind:String::from("registerSingleton"),
+
 			service:String::from("sharedService"),
+
 			symbol:String::from("ISharedService"),
+
 			module:String::from("shared.ts"),
+
 			side:String::from("both"),
+
 			registrant:String::from("vs/workbench/services/shared.ts"),
+
 			implementation:String::from("SharedService"),
+
 			mode:String::from("Delayed"),
 		},
 		ServiceGraph::Model::Registration {
 			kind:String::from("registerSingleton"),
+
 			service:String::from("localOnlyService"),
+
 			symbol:String::from("ILocalOnlyService"),
+
 			module:String::from("update.ts"),
+
 			side:String::from("browser"),
+
 			registrant:String::from(
 				"vs/workbench/contrib/update/browser/update.contribution.ts",
 			),
+
 			implementation:String::from("LocalOnlyService"),
+
 			mode:String::from("Delayed"),
 		},
 	];
@@ -571,30 +601,39 @@ fn Disabled_Impact_Reports_Service_Left_Without_Registrant() {
 			Service:String::from(
 				"workbenchIssueService@vs/workbench/contrib/issue/common/issue.ts",
 			),
+
 			Symbol:String::from("IWorkbenchIssueService"),
+
 			Module:String::from(
 				"vs/workbench/contrib/extensions/browser/extensionsActions.ts",
 			),
+
 			Context:String::from("browser/common"),
 		},
 		ServiceGraph::Model::Consumer {
 			Service:String::from(
 				"workbenchIssueService@vs/workbench/contrib/issue/common/issue.ts",
 			),
+
 			Symbol:String::from("IWorkbenchIssueService"),
+
 			Module:String::from(
 				"vs/workbench/contrib/issue/browser/issue.contribution.ts",
 			),
+
 			Context:String::from("browser/common"),
 		},
 		ServiceGraph::Model::Consumer {
 			Service:String::from(
 				"localOnlyService@vs/workbench/contrib/update/browser/update.ts",
 			),
+
 			Symbol:String::from("ILocalOnlyService"),
+
 			Module:String::from(
 				"vs/workbench/contrib/update/browser/update.contribution.ts",
 			),
+
 			Context:String::from("browser/common"),
 		},
 	];
@@ -708,7 +747,9 @@ fn Rust_Aliases_And_Type_Names() {
 	let Names = ServiceGraph::ParseRustTypeNames::Fn(&Text);
 
 	assert!(Names.contains("Prepared"));
+
 	assert!(Names.contains("Mode"));
+
 	assert!(Names.contains("Shared"));
 }
 
@@ -756,9 +797,12 @@ fn Tauri_Managed_State_Types_Derived_From_Rust_Source() {
 
 	std::fs::write(
 		Root.join("cmd.rs"),
+
 		[
 			"pub struct ApplicationState {}",
+
 			"fn ok(runtime: State<'_, Arc<ApplicationRunTime>>, state: State<'_, Arc<ApplicationState>>, dns: State<'_, DNSPort>) {}",
+
 			"fn bad(ghost: State<'_, GhostState>) {}",
 		]
 		.join("\n"),
@@ -805,43 +849,65 @@ fn Profile_Reachability_Filters_Unused_Services_By_Side() {
 	let Unused = vec![
 		ServiceGraph::Model::UnusedService {
 			id:String::from("browserOnly"),
+
 			symbol:String::from("IBrowserOnly"),
+
 			module:String::from("m1"),
+
 			side:String::from("browser"),
+
 			registrations:vec![ServiceGraph::Model::UnusedRegistration {
 				registrant:String::from("r1"),
+
 				mode:String::from("Delayed"),
+
 				kind:String::from("registerSingleton"),
 			}],
 		},
 		ServiceGraph::Model::UnusedService {
 			id:String::from("nodeOnly"),
+
 			symbol:String::from("INodeOnly"),
+
 			module:String::from("m2"),
+
 			side:String::from("node"),
+
 			registrations:Vec::new(),
 		},
 		ServiceGraph::Model::UnusedService {
 			id:String::from("bothSides"),
+
 			symbol:String::from("IBothSides"),
+
 			module:String::from("m3"),
+
 			side:String::from("both"),
+
 			registrations:Vec::new(),
 		},
 		ServiceGraph::Model::UnusedService {
 			id:String::from("unknownSide"),
+
 			symbol:String::from("IUnknownSide"),
+
 			module:String::from("m4"),
+
 			side:String::from("unknown"),
+
 			registrations:Vec::new(),
 		},
 	];
 
 	let Analysis = ServiceGraph::Analysis::Struct {
 		Unused,
+
 		DynamicOnly:Vec::new(),
+
 		DuplicateIDs:Vec::new(),
+
 		DuplicateSymbols:Vec::new(),
+
 		MultiRegistrant:Vec::new(),
 	};
 
@@ -897,11 +963,17 @@ fn Validate_Land_Root_Reports_Summary() {
 		.expect("static service-graph analysis runs");
 
 	assert!(Result.Summary.facts.services > 0);
+
 	assert!(Result.Summary.facts.consumers > 0);
+
 	assert!(Result.Summary.workbench.files > 0);
+
 	assert!(Result.Summary.workbench.registrations > 0);
+
 	assert!(Result.Summary.bag.declared > 0);
+
 	assert!(Result.Summary.bag.populated > 0);
+
 	assert!(Result.Summary.tauri.manageCalls > 0);
 
 	for Finding in &Result.Findings {
@@ -911,7 +983,9 @@ fn Validate_Land_Root_Reports_Summary() {
 			Finding.severity,
 			Finding.id
 		);
+
 		assert!(!Finding.id.is_empty());
+
 		assert!(!Finding.message.is_empty());
 	}
 
@@ -941,5 +1015,6 @@ fn Validate_Land_Root_Reports_Summary() {
 	}
 
 	assert!(Report["profile"].is_object());
+
 	assert!(Report["disabledImpact"].is_array());
 }

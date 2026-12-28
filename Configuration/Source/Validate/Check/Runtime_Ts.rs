@@ -335,6 +335,7 @@ pub fn Run(Options:&Options::Struct) -> Report::Report {
 		if Parser_Hits.is_empty() {
 			Report.Pass(
 				"Mountain's normal dependency closure contains no TypeScript parser/compiler crate",
+
 				"",
 			);
 		} else {
@@ -343,8 +344,10 @@ pub fn Run(Options:&Options::Struct) -> Report::Report {
 			for (Name, Chain) in &Parser_Hits {
 				Report.Warn(
 					"TypeScript parser crate in Mountain runtime dependency closure",
+
 					&format!(
 						"{Name} <- {}; move the use to [build-dependencies] or a build-time precompile so product binaries do not link it",
+
 						Chain.join(" -> ")
 					),
 				);
@@ -371,6 +374,7 @@ pub fn Run(Options:&Options::Struct) -> Report::Report {
 
 	let Walk_Options = Walk_Options {
 		Extensions:Some(&[".rs"]),
+
 		Ignore_Dirs:&[
 			"Target",
 			"node_modules",
@@ -380,7 +384,9 @@ pub fn Run(Options:&Options::Struct) -> Report::Report {
 			"tests",
 			"Documentation",
 		],
+
 		Ignore_File:Some(&Ignore_Test),
+
 		Max_Bytes:None,
 	};
 
@@ -441,6 +447,7 @@ pub fn Run(Options:&Options::Struct) -> Report::Report {
 			} else if *Is_Wrapper {
 				Report.Warn(
 					"runtime TypeScript bind wrapper",
+
 					&format!(
 						"{Where}: exposes OXC parse/bind/emit to runtime callers; prefer build-time binding (Build/Scripts.rs)"
 					),
@@ -466,6 +473,7 @@ pub fn Run(Options:&Options::Struct) -> Report::Report {
 		Extensions:Some(&[
 			".ts", ".tsx", ".js", ".jsx", ".mjs", ".cjs", ".astro",
 		]),
+
 		Ignore_Dirs:&[
 			"Target",
 			"node_modules",
@@ -476,7 +484,9 @@ pub fn Run(Options:&Options::Struct) -> Report::Report {
 			"dist",
 			"Documentation",
 		],
+
 		Ignore_File:Some(&Ignore_Client),
+
 		Max_Bytes:None,
 	};
 
@@ -496,10 +506,7 @@ pub fn Run(Options:&Options::Struct) -> Report::Report {
 
 			let (Parse_Text, Parse_Path) = match Is_Astro(&File) {
 				true => {
-					(
-						Parse::Astro_Masked(&Text),
-						String::from("AstroFile.ts"),
-					)
+					(Parse::Astro_Masked(&Text), String::from("AstroFile.ts"))
 				},
 
 				false => (Text.clone(), Relative.clone()),
@@ -537,6 +544,7 @@ pub fn Run(Options:&Options::Struct) -> Report::Report {
 	if Client_Violations.is_empty() {
 		Report.Pass(
 			"no client runtime module imports typescript/@babel/parser/@swc/core or calls a transpile API",
+
 			"",
 		);
 	} else {
@@ -584,12 +592,14 @@ pub fn Run(Options:&Options::Struct) -> Report::Report {
 				&format!(
 					"{Relative} runtime dependencies do not ship a TypeScript parser/transpiler"
 				),
+
 				"",
 			);
 		} else {
 			for Offender in Offenders {
 				Report.Warn(
 					"TypeScript parser/transpiler in runtime dependencies",
+
 					&format!(
 						"{Relative}: '{Offender}' is a runtime dependency; move it to devDependencies or precompile"
 					),

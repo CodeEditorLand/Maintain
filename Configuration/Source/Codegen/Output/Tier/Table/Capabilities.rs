@@ -19,12 +19,8 @@ use super::Capability::Struct;
 pub fn All() -> Vec<Struct> {
 	crate::FeatureCore::Registry::Capabilities()
 		.iter()
-		.map(|Row| Struct {
-			Default:Row.Default,
-
-			Name:Row.Name,
-
-			Values:Row.Values,
+		.map(|Row| {
+			Struct { Default:Row.Default, Name:Row.Name, Values:Row.Values }
 		})
 		.collect()
 }

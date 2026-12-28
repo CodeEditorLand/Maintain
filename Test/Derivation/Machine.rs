@@ -129,7 +129,9 @@ fn Catalog_Registers_All_Domains_And_Is_Valid() {
 #[test]
 fn FactKeys_Domain_Matches_Compute_And_Reuses() {
 	let Root = root();
+
 	let Machine = Machine::New();
+
 	let Input = FactKeys::Input { Root:Root.clone() };
 
 	let Direct = LibraryMaintain::Derive::FactKeys::Compute::Fn(&Root)
@@ -139,31 +141,42 @@ fn FactKeys_Domain_Matches_Compute_And_Reuses() {
 		Machine.Derive::<FactKeys::Domain>(&Input).expect("domain derive");
 
 	assert_eq!(First.Cache, Cache::Computed);
+
 	assert_eq!(First.Value.Keys, Direct.Keys);
+
 	assert_eq!(First.Value.Certificate, Direct.Certificate);
+
 	assert_eq!(First.Value.SCM, Direct.SCM);
+
 	assert_eq!(First.Value.Language, Direct.Language);
+
 	assert_eq!(First.Key, First.Input);
+
 	assert!(First.Key.Is_Canonical());
 
 	let Second =
 		Machine.Derive::<FactKeys::Domain>(&Input).expect("cached derive");
 
 	assert_eq!(Second.Cache, Cache::Memory);
+
 	assert_eq!(Second.Key, First.Key);
+
 	assert_eq!(Second.Value.Keys, First.Value.Keys);
+
 	assert_eq!(Machine.Stats().MemoryHits, 1);
 }
 
 #[test]
 fn FactKeys_Persistent_Cache_Roundtrips_Typed_Output() {
 	let Root = root();
+
 	let CacheDir = std::env::temp_dir()
 		.join(format!("maintain-derivation-{}", std::process::id()));
 
 	let _ = std::fs::remove_dir_all(&CacheDir);
 
 	let Store:Arc<dyn Store> = Arc::new(FileStore::New(CacheDir.clone()));
+
 	let Input = FactKeys::Input { Root };
 
 	let First = Machine::With_Store(Store.clone())
@@ -175,11 +188,17 @@ fn FactKeys_Persistent_Cache_Roundtrips_Typed_Output() {
 		.expect("persistent derive");
 
 	assert_eq!(First.Cache, Cache::Computed);
+
 	assert_eq!(Second.Cache, Cache::Persistent);
+
 	assert_eq!(Second.Key, First.Key);
+
 	assert_eq!(Second.Value.Keys, First.Value.Keys);
+
 	assert_eq!(Second.Value.Certificate, First.Value.Certificate);
+
 	assert_eq!(Second.Value.SCM, First.Value.SCM);
+
 	assert_eq!(Second.Value.Language, First.Value.Language);
 
 	let _ = std::fs::remove_dir_all(&CacheDir);
@@ -199,6 +218,7 @@ fn KnowledgeDCE_Domain_Matches_Run_In_Memory() {
 	.expect("direct run");
 
 	let Machine = Machine::New();
+
 	let Input = KnowledgeDCE::Input::New(Root.clone());
 
 	assert_eq!(Input.Ingest_Count(), 0);
@@ -207,23 +227,36 @@ fn KnowledgeDCE_Domain_Matches_Run_In_Memory() {
 		Machine.Derive::<KnowledgeDCE::Domain>(&Input).expect("domain derive");
 
 	assert_eq!(First.Cache, Cache::Computed);
+
 	assert_eq!(Input.Ingest_Count(), 1);
+
 	assert_eq!(First.Value.Ok, Direct.Ok);
+
 	assert_eq!(First.Value.Plan, Direct.Plan);
+
 	assert_eq!(First.Value.Certificate, Direct.Certificate);
+
 	assert_eq!(First.Value.State, Direct.State);
+
 	assert_eq!(First.Value.Texts.Plan, Direct.Texts.Plan);
+
 	assert_eq!(First.Value.Texts.Certificate, Direct.Texts.Certificate);
+
 	assert_eq!(First.Value.Texts.State, Direct.Texts.State);
+
 	assert_eq!(First.Value.Texts.RouteDispatch, Direct.Texts.RouteDispatch);
+
 	assert_eq!(First.Value.Invariants.len(), Direct.Invariants.len());
+
 	assert_eq!(First.Value.Stages.len(), Direct.Stages.len());
+
 	assert!(First.Key.Is_Canonical());
 
 	let Parsed = Hosted::Certificate::Parse(&First.Value.Texts.Certificate)
 		.expect("canonical certificate");
 
 	assert_eq!(Parsed, First.Certificate);
+
 	assert_eq!(Parsed.Key, First.Key);
 
 	let Encoded = <KnowledgeDCE::Domain as Hosted::Derivation::Domain>::Encode(
@@ -236,6 +269,7 @@ fn KnowledgeDCE_Domain_Matches_Run_In_Memory() {
 			.expect("decode typed output");
 
 	assert_eq!(Decoded, First.Value);
+
 	assert!(
 		<KnowledgeDCE::Domain as Hosted::Derivation::Domain>::Decode(
 			b"not json"
@@ -247,8 +281,11 @@ fn KnowledgeDCE_Domain_Matches_Run_In_Memory() {
 		Machine.Derive::<KnowledgeDCE::Domain>(&Input).expect("cached derive");
 
 	assert_eq!(Second.Cache, Cache::Memory);
+
 	assert_eq!(Second.Key, First.Key);
+
 	assert_eq!(Second.Value.Plan, First.Value.Plan);
+
 	assert_eq!(Input.Ingest_Count(), 1);
 
 	// A fresh input performs its own single ingest and then reuses the
@@ -262,16 +299,21 @@ fn KnowledgeDCE_Domain_Matches_Run_In_Memory() {
 		.expect("fresh input derive");
 
 	assert_eq!(Third.Cache, Cache::Memory);
+
 	assert_eq!(Third.Key, First.Key);
+
 	assert_eq!(Fresh.Ingest_Count(), 1);
+
 	assert_eq!(Input.Ingest_Count(), 1);
 }
 
 #[test]
 fn ServiceGraph_Domain_Returns_Typed_Result_And_Reuses() {
 	let Root = root();
+
 	let Input = ServiceGraphDerivation::Input {
 		Root:Root.clone(),
+
 		Options:LibraryMaintain::ServiceGraph::Options::Struct::default(),
 	};
 
@@ -288,17 +330,29 @@ fn ServiceGraph_Domain_Returns_Typed_Result_And_Reuses() {
 		serde_json::to_value(&First.Value.Summary).expect("summary json"),
 		serde_json::to_value(&Direct.Summary).expect("direct summary json")
 	);
+
 	assert_eq!(First.Value.Findings.len(), Direct.Findings.len());
+
 	assert_eq!(First.Key, First.Input);
+
 	assert!(First.Key.Is_Canonical());
+
 	assert_eq!(First.Certificate.Schema, "Land.Certificate/1");
+
 	assert_eq!(First.Certificate.Generator, "Maintain ServiceGraph");
+
 	assert_eq!(First.Certificate.Policy, "DirectiveOnly");
+
 	assert!(!First.Certificate.Regen.is_empty());
+
 	assert_eq!(First.Certificate.Findings, First.Findings);
+
 	assert_eq!(First.Certificate.Findings.len(), First.Value.Findings.len());
+
 	assert!(First.Certificate.Metadata.contains_key("Summary"));
+
 	assert_eq!(First.Certificate.Invariants.len(), 1);
+
 	assert_eq!(First.Certificate.Invariants[0].ID, "Findings");
 
 	let Encoded =
@@ -317,6 +371,7 @@ fn ServiceGraph_Domain_Returns_Typed_Result_And_Reuses() {
 		serde_json::to_value(&Decoded).expect("decoded json"),
 		serde_json::to_value(&Direct).expect("direct json")
 	);
+
 	assert!(
 		<ServiceGraphDerivation::Domain as Hosted::Derivation::Domain>::Decode(
 			b"{"
@@ -329,16 +384,20 @@ fn ServiceGraph_Domain_Returns_Typed_Result_And_Reuses() {
 		.expect("cached derive");
 
 	assert_eq!(Second.Cache, Cache::Memory);
+
 	assert_eq!(Second.Key, First.Key);
 }
 
 #[test]
 fn ServiceGraph_Persistent_Cache_Roundtrips_Typed_Output() {
 	let Root = root();
+
 	let Input = ServiceGraphDerivation::Input {
 		Root:Root.clone(),
+
 		Options:LibraryMaintain::ServiceGraph::Options::Struct::default(),
 	};
+
 	let CacheDir = std::env::temp_dir().join(format!(
 		"maintain-servicegraph-derivation-{}",
 		std::process::id()
@@ -359,9 +418,13 @@ fn ServiceGraph_Persistent_Cache_Roundtrips_Typed_Output() {
 		.expect("persistent derive");
 
 	assert_eq!(Second.Cache, Cache::Persistent);
+
 	assert_eq!(Second.Key, First.Key);
+
 	assert_eq!(Second.Input, First.Input);
+
 	assert_eq!(Second.Certificate, First.Certificate);
+
 	assert_eq!(
 		serde_json::to_value(&Second.Value).expect("cached json"),
 		serde_json::to_value(&First.Value).expect("first json")
@@ -380,7 +443,9 @@ fn Catalog_Rows_Expose_Emit_Check_And_Find() {
 		let Entry = Catalog::Find(ID).unwrap_or_else(|| panic!("missing {ID}"));
 
 		assert_eq!(Entry.ID, *ID);
+
 		assert!(!Entry.Version.is_empty());
+
 		assert!(!Entry.Description.is_empty());
 	}
 
@@ -401,6 +466,7 @@ fn Catalog_Rows_Expose_Emit_Check_And_Find() {
 #[test]
 fn Catalog_Emit_And_Check_Validator_Domain_Has_No_Artifacts() {
 	let Root = root();
+
 	let Machine = Machine::New();
 
 	let Emitted = Catalog::Emit_One("tools.build-config", &Machine, &Root)
@@ -438,13 +504,21 @@ fn Provenance_And_Tools_Domains_Stamp_Canonical_Certificates() {
 		.expect("build-config derive");
 
 	assert_eq!(Build.Certificate.Schema, "Land.Certificate/1");
+
 	assert_eq!(Build.Certificate.Generator, "Maintain Tools BuildConfig");
+
 	assert_eq!(Build.Certificate.Policy, "DirectiveOnly");
+
 	assert!(!Build.Certificate.Regen.is_empty());
+
 	assert_eq!(Build.Certificate.Findings, Build.Findings);
+
 	assert_eq!(Build.Certificate.Invariants.len(), 1);
+
 	assert_eq!(Build.Certificate.Invariants[0].ID, "Checks");
+
 	assert!(Build.Certificate.Metadata.contains_key("Checks"));
+
 	assert!(Build.Certificate.Metadata.contains_key("Rows"));
 
 	let Scratch = std::env::temp_dir()
@@ -465,12 +539,19 @@ fn Provenance_And_Tools_Domains_Stamp_Canonical_Certificates() {
 		.expect("nls derive");
 
 	assert_eq!(NLS.Certificate.Schema, "Land.Certificate/1");
+
 	assert_eq!(NLS.Certificate.Generator, "Maintain Tools NLS");
+
 	assert_eq!(NLS.Certificate.Policy, "DirectiveOnly");
+
 	assert!(!NLS.Certificate.Regen.is_empty());
+
 	assert_eq!(NLS.Certificate.Findings, NLS.Findings);
+
 	assert_eq!(NLS.Certificate.Invariants.len(), 1);
+
 	assert_eq!(NLS.Certificate.Invariants[0].ID, "Checks");
+
 	assert!(NLS.Certificate.Metadata.contains_key("Rows"));
 
 	let _ = std::fs::remove_dir_all(&Scratch);
@@ -482,16 +563,24 @@ fn Provenance_And_Tools_Domains_Stamp_Canonical_Certificates() {
 		.expect("provenance derive");
 
 	assert_eq!(Manifest.Certificate.Schema, "Land.Certificate/1");
+
 	assert_eq!(Manifest.Certificate.Generator, "Maintain Provenance");
+
 	assert_eq!(Manifest.Certificate.Policy, "CheckedIn");
+
 	assert!(!Manifest.Certificate.Regen.is_empty());
+
 	assert_eq!(Manifest.Certificate.Outputs.len(), 1);
+
 	assert_eq!(
 		Manifest.Certificate.Outputs[0].Path,
 		"Element/Maintain/Model/Provenance.json"
 	);
+
 	assert_eq!(Manifest.Certificate.Outputs[0].Policy, "CheckedIn");
+
 	assert_eq!(Manifest.Certificate.Invariants.len(), 1);
+
 	assert!(Manifest.Certificate.Invariants[0].Ok);
 }
 
@@ -515,9 +604,13 @@ fn FeatureMatrix_Provenance_Equals_Rendered_Canonical_Certificate() {
 		Hosted::Certificate::Parse(&Text).expect("canonical certificate");
 
 	assert_eq!(Parsed, Outcome.Certificate);
+
 	assert_eq!(Parsed.Schema, "Land.Certificate/1");
+
 	assert_eq!(Parsed.Generator, "Maintain FeatureMatrix");
+
 	assert_eq!(Parsed.Policy, "CheckedIn");
+
 	assert_eq!(Parsed.Key, Outcome.Key);
 
 	let mut Unique:Vec<&str> =
@@ -1046,7 +1139,9 @@ fn Conformance_Rejects_Inconsistent_Manifest_In_Scratch() {
 				"certificates[2] (routing::beta / routing): duplicate (surface, family) certificate row"
 			)
 		}),
+
 		"problems: {:?}",
+
 		Case_Variant_Bad.Value.Problems
 	);
 
@@ -1098,6 +1193,7 @@ fn Catalog_Ledger_Projection_Matches_Generation_Ledger() {
 
 	std::fs::write(
 		Model.join("Generation.json"),
+
 		"{\"Schema\":\"Land.Generation/1\",\"Generators\":[],\"Artifacts\":[{\"ID\":\"Maintain.Template\"}]}\n",
 	)
 	.expect("scratch ledger");
@@ -1130,17 +1226,25 @@ fn Reactor_Descriptors_Derive_Canonical_Metadata_And_All_Checks_Pass() {
 		.expect("reactor descriptors derive");
 
 	assert_eq!(First.Cache, Cache::Computed);
+
 	assert!(First.Key.Is_Canonical());
+
 	assert_eq!(First.Certificate.Domain, ReactorDescriptors::Domain_ID);
+
 	assert_eq!(First.Certificate.Generator, ReactorDescriptors::Generator);
+
 	assert_eq!(First.Certificate.Policy, "DirectiveOnly");
+
 	assert!(First.Findings.is_empty(), "findings: {:?}", First.Findings);
+
 	assert!(
 		First.Value.Problems.is_empty(),
 		"problems: {:?}",
 		First.Value.Problems
 	);
+
 	assert_eq!(First.Value.Checks.len(), 14);
+
 	assert!(
 		First.Value.Checks.iter().all(|Each| Each.Level == "pass"),
 		"checks: {:?}",
@@ -1150,11 +1254,17 @@ fn Reactor_Descriptors_Derive_Canonical_Metadata_And_All_Checks_Pass() {
 	let Tables = &First.Value.Tables;
 
 	assert_eq!(Tables.len(), 2);
+
 	assert_eq!(Tables[0].Name, "ReactorCommands");
+
 	assert_eq!(Tables[0].Row_Count, 12);
+
 	assert_eq!(Tables[0].Rows.len(), 12);
+
 	assert_eq!(Tables[1].Name, "ReactorDomainCommands");
+
 	assert_eq!(Tables[1].Row_Count, 161);
+
 	assert_eq!(Tables[1].Rows.len(), 161);
 
 	// Derived columns come from the canonical channel table and naming policy,
@@ -1166,15 +1276,25 @@ fn Reactor_Descriptors_Derive_Canonical_Metadata_And_All_Checks_Pass() {
 		.expect("commands:execute derived");
 
 	assert_eq!(Commands.Channel, "CommandsExecute");
+
 	assert_eq!(Commands.Lane, "High");
+
 	assert_eq!(Commands.Capability, "commands.execute");
+
 	assert_eq!(Commands.Feature_Gate, "ReactorDomainCommands");
+
 	assert_eq!(Commands.Fallback, "Legacy");
+
 	assert_eq!(Commands.Result, "JSON");
+
 	assert_eq!(Commands.Cancel, "None");
+
 	assert_eq!(Commands.Context, "Runtime");
+
 	assert_eq!(Commands.Contract, "Request");
+
 	assert_eq!(Commands.Args.len(), 1);
+
 	assert_eq!(Commands.Args[0].Source, "Positional(0)");
 
 	let Read = Tables[0]
@@ -1184,10 +1304,15 @@ fn Reactor_Descriptors_Derive_Canonical_Metadata_And_All_Checks_Pass() {
 		.expect("file:readFile derived");
 
 	assert_eq!(Read.Channel, "FileReadFile");
+
 	assert_eq!(Read.Lane, "High");
+
 	assert_eq!(Read.Capability, "file.read");
+
 	assert_eq!(Read.Feature_Gate, "ReactorCommands");
+
 	assert_eq!(Read.Context, "");
+
 	assert_eq!(Read.Contract, "");
 
 	let Clone = Tables[0]
@@ -1197,6 +1322,7 @@ fn Reactor_Descriptors_Derive_Canonical_Metadata_And_All_Checks_Pass() {
 		.expect("file:cloneFile derived");
 
 	assert_eq!(Clone.Capability, "file.clone");
+
 	assert_eq!(Clone.Lane, "Normal");
 
 	// A second derive is a memory hit with the same key and certificate.
@@ -1207,7 +1333,9 @@ fn Reactor_Descriptors_Derive_Canonical_Metadata_And_All_Checks_Pass() {
 		.expect("cached derive");
 
 	assert_eq!(Cached.Cache, Cache::Memory);
+
 	assert_eq!(Cached.Key, First.Key);
+
 	assert_eq!(Cached.Certificate, First.Certificate);
 }
 
@@ -1238,8 +1366,11 @@ fn FactKeys_Fingerprint_Equals_Manual_Raw_Concatenation() {
 	let mut Expected = Hosted::Derivation::Fingerprint::New();
 
 	Expected.Text(<FactKeys::Domain as DerivationDomain>::ID);
+
 	Expected.Text(<FactKeys::Domain as DerivationDomain>::VERSION);
+
 	Expected.Bytes(&Protocol);
+
 	Expected.Bytes(&Route);
 
 	// Called directly (outside a Machine fingerprint scope) the domain helper

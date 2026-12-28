@@ -36,7 +36,8 @@ fn conformance_matrix_is_green_for_all_profiles_plans_and_flavors() {
 
 	let Matrix = &Outcome.Value;
 
-	let Registry_Features = LibraryMaintain::FeatureCore::Registry::Features().len();
+	let Registry_Features =
+		LibraryMaintain::FeatureCore::Registry::Features().len();
 
 	let Registry_Capabilities =
 		LibraryMaintain::FeatureCore::Registry::Capabilities().len();
@@ -51,25 +52,32 @@ fn conformance_matrix_is_green_for_all_profiles_plans_and_flavors() {
 
 	assert_eq!(Matrix.Counts.Capabilities, Registry_Capabilities);
 
-	assert_eq!(Matrix.Counts.Cells, 16 * (Registry_Features + Registry_Capabilities));
+	assert_eq!(
+		Matrix.Counts.Cells,
+		16 * (Registry_Features + Registry_Capabilities)
+	);
 
 	assert_eq!(
 		Matrix.Counts.Assignments,
 		96 * (Registry_Features + Registry_Capabilities)
 	);
 
-	assert_eq!(Matrix.Counts.Unclassified, 0, "every omission must be classified");
+	assert_eq!(
+		Matrix.Counts.Unclassified, 0,
+		"every omission must be classified"
+	);
 
-	assert_eq!(Matrix.Counts.Errors, 0, "error findings: {:?}", Matrix.Errors());
+	assert_eq!(
+		Matrix.Counts.Errors,
+		0,
+		"error findings: {:?}",
+		Matrix.Errors()
+	);
 
 	assert!(
 		Matrix.Ok(),
 		"conformance invariants failed: {:?}",
-		Matrix
-			.Invariants
-			.iter()
-			.filter(|Each| !Each.Ok)
-			.collect::<Vec<_>>()
+		Matrix.Invariants.iter().filter(|Each| !Each.Ok).collect::<Vec<_>>()
 	);
 
 	for Plan in Plan::All() {
@@ -80,7 +88,12 @@ fn conformance_matrix_is_green_for_all_profiles_plans_and_flavors() {
 				.filter(|Each| Each.Plan == Plan && Each.Flavor == Flavor)
 				.count();
 
-			assert!(Count > 0, "no profiles for {} / {}", Plan.Label(), Flavor.Label());
+			assert!(
+				Count > 0,
+				"no profiles for {} / {}",
+				Plan.Label(),
+				Flavor.Label()
+			);
 		}
 	}
 
@@ -107,7 +120,8 @@ fn conformance_matrix_is_green_for_all_profiles_plans_and_flavors() {
 					});
 
 					assert!(
-						Contract::Accepted_Omissions.contains(&Omission.Policy.as_str()),
+						Contract::Accepted_Omissions
+							.contains(&Omission.Policy.as_str()),
 						"feature `{}` {} / {} omission policy `{}` is not accepted",
 						Row.Key,
 						Cell.Plan.Label(),
@@ -116,13 +130,15 @@ fn conformance_matrix_is_green_for_all_profiles_plans_and_flavors() {
 					);
 				},
 
-				_ => assert!(
-					Omission.is_none(),
-					"available feature `{}` {} / {} carries an omission row",
-					Row.Key,
-					Cell.Plan.Label(),
-					Cell.Flavor.Label()
-				),
+				_ => {
+					assert!(
+						Omission.is_none(),
+						"available feature `{}` {} / {} carries an omission row",
+						Row.Key,
+						Cell.Plan.Label(),
+						Cell.Flavor.Label()
+					)
+				},
 			}
 		}
 	}
@@ -163,7 +179,10 @@ fn conformance_matrix_is_green_for_all_profiles_plans_and_flavors() {
 
 	// No behavior-loss regression against the accepted baseline.
 	assert!(
-		Matrix.Regressions.iter().all(|Each| Each.Status == Contract::Regression_StrategyChanged),
+		Matrix
+			.Regressions
+			.iter()
+			.all(|Each| Each.Status == Contract::Regression_StrategyChanged),
 		"behavior-loss regressions: {:?}",
 		Matrix
 			.Regressions
@@ -173,7 +192,8 @@ fn conformance_matrix_is_green_for_all_profiles_plans_and_flavors() {
 	);
 
 	// Generated artifacts are fresh and the certificate verifies.
-	let Checked = Machine.Check::<Domain>(&Input::New(&Root)).expect("check artifacts");
+	let Checked =
+		Machine.Check::<Domain>(&Input::New(&Root)).expect("check artifacts");
 
 	let Stale:Vec<String> = Checked
 		.iter()
@@ -186,10 +206,14 @@ fn conformance_matrix_is_green_for_all_profiles_plans_and_flavors() {
 		"stale or missing conformance artifacts (run `Maintain FeatureConformance`): {Stale:?}"
 	);
 
-	let Certificate = Hosted::Certificate::Read(&Root, Contract::CertificatePath)
-		.expect("committed conformance certificate");
+	let Certificate =
+		Hosted::Certificate::Read(&Root, Contract::CertificatePath)
+			.expect("committed conformance certificate");
 
-	assert_eq!(Certificate, Outcome.Certificate, "committed certificate equals the engine certificate");
+	assert_eq!(
+		Certificate, Outcome.Certificate,
+		"committed certificate equals the engine certificate"
+	);
 
 	assert!(
 		Hosted::Certificate::Verify(&Certificate).is_empty(),

@@ -71,11 +71,9 @@ fn catalog_covers_every_build_dimension() {
 			);
 
 			assert!(
-				Profile
-					.Environment
-					.get("CargoFeatures")
-					.is_some_and(|Each| Each
-						.starts_with("FeatureCore,ReactorBackend")),
+				Profile.Environment.get("CargoFeatures").is_some_and(|Each| {
+					Each.starts_with("FeatureCore,ReactorBackend")
+				}),
 				"{} publishes Reactor CargoFeatures",
 				Profile.Name
 			);

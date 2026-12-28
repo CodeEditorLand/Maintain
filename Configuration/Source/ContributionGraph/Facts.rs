@@ -38,8 +38,11 @@ pub const FactPaths:&[(&str, &str)] = &[
 #[serde(default)]
 pub struct ManifestMenu {
 	pub Menu:String,
+
 	pub Command:String,
+
 	pub When:String,
+
 	pub Group:String,
 }
 
@@ -48,8 +51,11 @@ pub struct ManifestMenu {
 #[serde(default)]
 pub struct ManifestKeybinding {
 	pub Command:String,
+
 	pub Key:String,
+
 	pub When:String,
+
 	pub Platform:String,
 }
 
@@ -58,6 +64,7 @@ pub struct ManifestKeybinding {
 #[serde(default)]
 pub struct ManifestConfiguration {
 	pub Key:String,
+
 	pub Type:String,
 }
 
@@ -66,8 +73,11 @@ pub struct ManifestConfiguration {
 #[serde(default)]
 pub struct ManifestView {
 	pub ID:String,
+
 	pub Container:String,
+
 	pub Name:String,
+
 	pub When:String,
 }
 
@@ -76,7 +86,9 @@ pub struct ManifestView {
 #[serde(default)]
 pub struct ManifestViewContainer {
 	pub ID:String,
+
 	pub Location:String,
+
 	pub Title:String,
 }
 
@@ -85,9 +97,13 @@ pub struct ManifestViewContainer {
 #[serde(default)]
 pub struct ManifestLanguage {
 	pub ID:String,
+
 	pub Aliases:Vec<String>,
+
 	pub Extensions:Vec<String>,
+
 	pub Filenames:Vec<String>,
+
 	pub FilenamePatterns:Vec<String>,
 }
 
@@ -96,7 +112,9 @@ pub struct ManifestLanguage {
 #[serde(default)]
 pub struct ManifestGrammar {
 	pub Language:String,
+
 	pub ScopeName:String,
+
 	pub Path:String,
 }
 
@@ -105,9 +123,13 @@ pub struct ManifestGrammar {
 #[serde(default)]
 pub struct ManifestTheme {
 	pub ID:String,
+
 	pub Kind:String,
+
 	pub Label:String,
+
 	pub UITheme:String,
+
 	pub Path:String,
 }
 
@@ -116,6 +138,7 @@ pub struct ManifestTheme {
 #[serde(default)]
 pub struct ManifestSection {
 	pub Name:String,
+
 	pub Count:usize,
 }
 
@@ -124,23 +147,41 @@ pub struct ManifestSection {
 #[serde(default)]
 pub struct ManifestExtension {
 	pub ID:String,
+
 	pub Directory:String,
+
 	pub Version:String,
+
 	pub Main:String,
+
 	pub Browser:String,
+
 	pub ActivationEvents:Vec<String>,
+
 	pub ExtensionDependencies:Vec<String>,
+
 	pub ExtensionPack:Vec<String>,
+
 	pub EnabledAPIProposals:Vec<String>,
+
 	pub Commands:Vec<String>,
+
 	pub Menus:Vec<ManifestMenu>,
+
 	pub Keybindings:Vec<ManifestKeybinding>,
+
 	pub Configurations:Vec<ManifestConfiguration>,
+
 	pub Views:Vec<ManifestView>,
+
 	pub ViewContainers:Vec<ManifestViewContainer>,
+
 	pub Languages:Vec<ManifestLanguage>,
+
 	pub Grammars:Vec<ManifestGrammar>,
+
 	pub Themes:Vec<ManifestTheme>,
+
 	pub Sections:Vec<ManifestSection>,
 }
 
@@ -149,8 +190,11 @@ pub struct ManifestExtension {
 #[serde(default)]
 pub struct SourceConfigurationKey {
 	pub Key:String,
+
 	pub Type:String,
+
 	pub Module:String,
+
 	pub Line:u64,
 }
 
@@ -159,7 +203,9 @@ pub struct SourceConfigurationKey {
 #[serde(default)]
 pub struct SourceView {
 	pub ID:String,
+
 	pub Module:String,
+
 	pub Line:u64,
 }
 
@@ -168,7 +214,9 @@ pub struct SourceView {
 #[serde(default)]
 pub struct SourceViewContainer {
 	pub ID:String,
+
 	pub Module:String,
+
 	pub Line:u64,
 }
 
@@ -177,8 +225,11 @@ pub struct SourceViewContainer {
 #[serde(default)]
 pub struct SourceContextKey {
 	pub ID:String,
+
 	pub Module:String,
+
 	pub Line:u64,
+
 	pub References:usize,
 }
 
@@ -187,6 +238,7 @@ pub struct SourceContextKey {
 #[serde(default)]
 pub struct SourceAPIProposal {
 	pub ID:String,
+
 	pub Proposal:String,
 }
 
@@ -195,7 +247,9 @@ pub struct SourceAPIProposal {
 #[serde(default)]
 pub struct SourceWorkbenchModule {
 	pub Module:String,
+
 	pub ReachableIn:Vec<String>,
+
 	pub ImportedBy:Vec<String>,
 }
 
@@ -204,24 +258,38 @@ pub struct SourceWorkbenchModule {
 #[serde(default)]
 pub struct ContributionFact {
 	pub Schema:String,
+
 	pub Scanned:usize,
+
 	pub Skipped:usize,
+
 	pub Extensions:Vec<ManifestExtension>,
+
 	pub ConfigurationKeys:Vec<SourceConfigurationKey>,
+
 	pub Views:Vec<SourceView>,
+
 	pub ViewContainers:Vec<SourceViewContainer>,
+
 	pub ContextKeys:Vec<SourceContextKey>,
+
 	pub APIProposals:Vec<SourceAPIProposal>,
+
 	pub WorkbenchModules:Vec<SourceWorkbenchModule>,
 }
 
 /// Every canonical input row plus its digest.
 pub struct InputFacts {
 	pub Commands:Vec<Store::Contract::Command::Type>,
+
 	pub Menus:Vec<Store::Inventory::Menu::Type>,
+
 	pub Keybindings:Vec<Store::Inventory::Keybinding::Type>,
+
 	pub ExtensionPoints:Vec<Store::Interface::ExtensionPoint::Type>,
+
 	pub Contributions:ContributionFact,
+
 	pub Inputs:Vec<InputDigest>,
 }
 

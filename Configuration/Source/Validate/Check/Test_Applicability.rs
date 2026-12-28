@@ -20,8 +20,8 @@
 //!   - rule ids are unique across the profile;
 //!   - `requires` (optional) only uses `brandProfile`, `variant`,
 //!     `capabilities` and `fixture`; `brandProfile`/`variant` are a non-empty
-//!     string or non-empty string array; `capabilities` maps names to
-//!     booleans; `fixture` is `{ path: non-empty string, sha256: 64 hex }`.
+//!     string or non-empty string array; `capabilities` maps names to booleans;
+//!     `fixture` is `{ path: non-empty string, sha256: 64 hex }`.
 //! - `MUST` report every violation, not stop at the first (mechanism: one
 //!   `Vec<String>` of problems, one `Error` row per problem).
 //! - `MUST NOT` write anything or execute any test (mechanism: read-only
@@ -29,23 +29,19 @@
 //!
 //! ## Limits
 //!
-//! - This is a static contract check, not test execution: it proves the
-//!   overlay is well-formed and consistent, never that a listed title matches
-//!   a failing upstream test. The runtime reader stays the authority for
-//!   applicability decisions.
+//! - This is a static contract check, not test execution: it proves the overlay
+//!   is well-formed and consistent, never that a listed title matches a failing
+//!   upstream test. The runtime reader stays the authority for applicability
+//!   decisions.
 //! - Regular-expression syntax is checked with Rust `regex`; a JavaScript-only
 //!   construct would be rejected here even if `new RegExp` accepted it. The
 //!   authored profile uses no such construct.
-//! - `generatedFrom`, `profile` and `description` are informational metadata
-//!   in the reader and are not required by this check.
+//! - `generatedFrom`, `profile` and `description` are informational metadata in
+//!   the reader and are not required by this check.
 
 use std::path::Path;
 
-use crate::Validate::{
-	Options,
-	Report,
-	Repository::Read_JSON,
-};
+use crate::Validate::{Options, Report, Repository::Read_JSON};
 
 /// Relative path of the authored upstream-test applicability profile.
 pub const Profile_Relative:&str =
@@ -71,10 +67,13 @@ const Requires_Keys:&[&str] =
 pub struct Summary {
 	/// Number of rules.
 	pub Rules:usize,
+
 	/// Exact titles declared across rules.
 	pub Titles:usize,
+
 	/// Title patterns declared across rules.
 	pub Patterns:usize,
+
 	/// Rules carrying a non-empty `requires` block.
 	pub Conditional:usize,
 }
@@ -98,7 +97,8 @@ fn String_Or_List(Value:&serde_json::Value) -> bool {
 		serde_json::Value::String(Text) => !Text.is_empty(),
 
 		serde_json::Value::Array(Items) => {
-			!Items.is_empty() && Items.iter().all(|Each| Non_Empty_String(Some(Each)))
+			!Items.is_empty()
+				&& Items.iter().all(|Each| Non_Empty_String(Some(Each)))
 		},
 
 		_ => false,
@@ -107,7 +107,9 @@ fn String_Or_List(Value:&serde_json::Value) -> bool {
 
 fn Validate_Requires(
 	Requires:&serde_json::Value,
+
 	Label:&str,
+
 	Problems:&mut Vec<String>,
 ) -> bool {
 	match Requires {
@@ -179,9 +181,11 @@ fn Validate_Requires(
 						}
 					},
 
-					_ => Problems.push(format!(
-						"applicability rule {Label}: requires.fixture must be {{ path, sha256 }}"
-					)),
+					_ => {
+						Problems.push(format!(
+							"applicability rule {Label}: requires.fixture must be {{ path, sha256 }}"
+						))
+					},
 				}
 			}
 
@@ -200,8 +204,11 @@ fn Validate_Requires(
 
 fn Validate_Rule(
 	Rule:&serde_json::Value,
+
 	Index:usize,
+
 	Problems:&mut Vec<String>,
+
 	Summary:&mut Summary,
 ) -> Option<String> {
 	let Table = match Rule.as_object() {
@@ -264,8 +271,11 @@ fn Validate_Rule(
 	let mut Patterns:Vec<String> = Vec::new();
 
 	let mut Add_Title = |Title:Option<&serde_json::Value>,
+
 	                     Titles:&mut Vec<String>,
-	                     Problems:&mut Vec<String>| match Title {
+
+	                     Problems:&mut Vec<String>| {
+		match Title {
 		Some(serde_json::Value::String(Text)) if !Text.is_empty() => {
 			if Titles.contains(Text) {
 				Problems.push(format!(
@@ -279,6 +289,7 @@ fn Validate_Rule(
 		_ => Problems.push(format!(
 			"applicability rule {Label}: every declared title must be a non-empty string"
 		)),
+	}
 	};
 
 	if let Some(Title) = Table.get("title") {
@@ -293,15 +304,21 @@ fn Validate_Rule(
 				}
 			},
 
-			None => Problems.push(format!(
-				"applicability rule {Label}: titles must be an array of exact test titles"
-			)),
+			None => {
+				Problems.push(format!(
+					"applicability rule {Label}: titles must be an array of exact test titles"
+				))
+			},
 		}
 	}
 
-	let mut Add_Pattern = |Pattern:Option<&serde_json::Value>,
-	                       Patterns:&mut Vec<String>,
-	                       Problems:&mut Vec<String>| match Pattern {
+	let mut Add_Pattern =
+		|Pattern:Option<&serde_json::Value>,
+
+		 Patterns:&mut Vec<String>,
+
+		 Problems:&mut Vec<String>| {
+			match Pattern {
 		Some(serde_json::Value::String(Text)) if !Text.is_empty() => {
 			if Patterns.contains(Text) {
 				Problems.push(format!(
@@ -315,7 +332,8 @@ fn Validate_Rule(
 		_ => Problems.push(format!(
 			"applicability rule {Label}: every title pattern must be a non-empty regex source"
 		)),
-	};
+	}
+		};
 
 	if let Some(Pattern) = Table.get("titleRegex") {
 		Add_Pattern(Some(Pattern), &mut Patterns, Problems);
@@ -350,9 +368,7 @@ fn Validate_Rule(
 	}
 
 	let Conditional = match Table.get("requires") {
-		Some(Requires) => {
-			Validate_Requires(Requires, &Label, Problems)
-		},
+		Some(Requires) => Validate_Requires(Requires, &Label, Problems),
 
 		None => false,
 	};
@@ -391,11 +407,13 @@ pub fn Validate_Profile(
 	match Table.get("schema").and_then(serde_json::Value::as_str) {
 		Some(Schema_Value) if Schema_Value == Schema => {},
 
-		Other => Problems.push(format!(
-			"applicability profile has schema {:?}; expected {:?}",
-			Other.unwrap_or("<missing>"),
-			Schema
-		)),
+		Other => {
+			Problems.push(format!(
+				"applicability profile has schema {:?}; expected {:?}",
+				Other.unwrap_or("<missing>"),
+				Schema
+			))
+		},
 	}
 
 	let Rules = match Table.get("rules").and_then(serde_json::Value::as_array) {
@@ -413,7 +431,8 @@ pub fn Validate_Profile(
 	let mut IDs:Vec<String> = Vec::new();
 
 	for (Index, Rule) in Rules.iter().enumerate() {
-		if let Some(ID) = Validate_Rule(Rule, Index, &mut Problems, &mut Summary)
+		if let Some(ID) =
+			Validate_Rule(Rule, Index, &mut Problems, &mut Summary)
 		{
 			if IDs.contains(&ID) {
 				Problems.push(format!(
@@ -451,11 +470,16 @@ pub fn Run(Options:&Options::Struct) -> Report::Report {
 		Ok(Summary) => {
 			Report.Pass(
 				"applicability profile",
+
 				&format!(
 					"{} rule(s), {} exact title(s), {} title pattern(s), {} conditional rule(s)",
+
 					Summary.Rules,
+
 					Summary.Titles,
+
 					Summary.Patterns,
+
 					Summary.Conditional
 				),
 			);

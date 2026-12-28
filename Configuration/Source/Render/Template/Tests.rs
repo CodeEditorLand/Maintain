@@ -33,7 +33,9 @@ fn Fn_Keeps_Unknown_Slots_Verbatim() {
 #[test]
 fn Fn_Handles_Empty_And_Unterminated_Text() {
 	assert_eq!(Fill("", &[]), "");
+
 	assert_eq!(Fill("plain text", &[("A", "x")]), "plain text");
+
 	assert_eq!(
 		Fill("before __LAND_TEMPLATE_OPEN", &[("A", "x")]),
 		"before __LAND_TEMPLATE_OPEN"

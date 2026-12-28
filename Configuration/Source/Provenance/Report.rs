@@ -15,8 +15,11 @@ use super::Check::Finding;
 /// Render the line-oriented report.
 pub fn Text(
 	Findings:&[Finding],
+
 	Groups:usize,
+
 	Changed:bool,
+
 	Check:bool,
 ) -> String {
 	let mut Out = String::new();
@@ -49,13 +52,15 @@ pub fn Text(
 /// Render the `--JSON` report.
 pub fn JSON(
 	Findings:&[Finding],
+
 	Groups:usize,
+
 	Changed:bool,
 ) -> serde_json::Value {
 	serde_json::json!({
-		"ok": Findings.is_empty(),
-		"groups": Groups,
 		"changed": Changed,
 		"findings": Findings,
+		"groups": Groups,
+		"ok": Findings.is_empty(),
 	})
 }

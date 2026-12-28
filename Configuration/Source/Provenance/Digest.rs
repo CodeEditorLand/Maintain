@@ -55,6 +55,7 @@ pub fn Glob(Root:&Path, Pattern:&str) -> Result<(String, u64), String> {
 /// `Hosted::Certificate::Fresh` directly.
 pub fn Fresh_Certificate(
 	Certificate:&Hosted::Derivation::Certificate,
+
 	Root:&Path,
 ) -> Vec<Hosted::Certificate::Problem> {
 	let Uses_Composite_Glob = Certificate.Domain
@@ -81,9 +82,13 @@ pub fn Fresh_Certificate(
 fn Symbolic(Path:&str) -> super::Model::Digest_Row::Struct {
 	super::Model::Digest_Row::Struct {
 		Path:Path.to_string(),
+
 		Kind:String::from("Symbolic"),
+
 		SHA256:String::new(),
+
 		Bytes:0,
+
 		Policy:String::new(),
 	}
 }
@@ -91,9 +96,13 @@ fn Symbolic(Path:&str) -> super::Model::Digest_Row::Struct {
 fn Missing(Path:&str) -> super::Model::Digest_Row::Struct {
 	super::Model::Digest_Row::Struct {
 		Path:Path.to_string(),
+
 		Kind:String::from("Missing"),
+
 		SHA256:String::new(),
+
 		Bytes:0,
+
 		Policy:String::new(),
 	}
 }
@@ -129,9 +138,13 @@ pub fn Input(Root:&Path, Declared:&str) -> super::Model::Digest_Row::Struct {
 		if let Ok((SHA, Bytes)) = File(&Full) {
 			return super::Model::Digest_Row::Struct {
 				Path:Path.to_string(),
+
 				Kind:String::from("File"),
+
 				SHA256:SHA,
+
 				Bytes,
+
 				Policy:String::new(),
 			};
 		}
@@ -141,9 +154,13 @@ pub fn Input(Root:&Path, Declared:&str) -> super::Model::Digest_Row::Struct {
 		if let Ok((SHA, Bytes)) = Directory(&Full) {
 			return super::Model::Digest_Row::Struct {
 				Path:Path.to_string(),
+
 				Kind:String::from("Directory"),
+
 				SHA256:SHA,
+
 				Bytes,
+
 				Policy:String::new(),
 			};
 		}
@@ -153,9 +170,13 @@ pub fn Input(Root:&Path, Declared:&str) -> super::Model::Digest_Row::Struct {
 		if let Ok((SHA, Bytes)) = Glob(Root, Path) {
 			return super::Model::Digest_Row::Struct {
 				Path:Path.to_string(),
+
 				Kind:String::from("Glob"),
+
 				SHA256:SHA,
+
 				Bytes,
+
 				Policy:String::new(),
 			};
 		}
@@ -210,9 +231,13 @@ pub fn Output(Root:&Path, Declared:&str) -> super::Model::Digest_Row::Struct {
 
 	super::Model::Digest_Row::Struct {
 		Path:Declared.to_string(),
+
 		Kind:Kind.to_string(),
+
 		SHA256:SHA,
+
 		Bytes,
+
 		Policy:Policy.to_string(),
 	}
 }

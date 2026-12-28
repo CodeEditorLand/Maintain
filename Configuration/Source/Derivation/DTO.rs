@@ -136,7 +136,9 @@ fn Input_Files(Root:&Path) -> Result<Vec<String>, String> {
 /// Collect every file below `Relative` (sorted by entry name) into `Files`.
 fn Collect_Dir(
 	Root:&Path,
+
 	Relative:&str,
+
 	Files:&mut BTreeSet<String>,
 ) -> Result<(), String> {
 	let Dir = Root.join(Relative);
@@ -177,9 +179,13 @@ fn Collect_Dir(
 /// the checked-in certificate text.
 fn Stamp(
 	Root:&Path,
+
 	Families:usize,
+
 	Items:usize,
+
 	Artifacts:&[Rendered],
+
 	Certificate:&mut Hosted::Derivation::Certificate,
 ) -> Result<(), String> {
 	use Hosted::Certificate::{DigestRow, Invariant};
@@ -206,17 +212,23 @@ fn Stamp(
 	Certificate.Invariants = vec![
 		Invariant {
 			ID:String::from("Families"),
+
 			Ok:Families > 0,
+
 			Detail:format!("{Families} Common DTO families"),
 		},
 		Invariant {
 			ID:String::from("Items"),
+
 			Ok:Items > 0,
+
 			Detail:format!("{Items} derived DTO items"),
 		},
 		Invariant {
 			ID:String::from("Artifacts"),
+
 			Ok:Artifacts.len() == Families * 2,
+
 			Detail:format!(
 				"{} rendered artifacts for {Families} families",
 				Artifacts.len()
@@ -277,6 +289,7 @@ impl DerivationDomain for Domain {
 
 	fn Derive(
 		Input:&Self::Input,
+
 		_Context:&Context<'_>,
 	) -> Result<Self::Output, Error> {
 		let Root = &Input.Root;
@@ -338,20 +351,35 @@ impl DerivationDomain for Domain {
 
 		let mut Certificate = Hosted::Derivation::Certificate {
 			Schema:Hosted::Certificate::Schema.to_string(),
+
 			Machine:Hosted::Derivation::MachineVersion.to_string(),
+
 			Domain:Domain_ID.to_string(),
+
 			Generator:String::new(),
+
 			Version:Domain_Version.to_string(),
+
 			Input:Key.clone(),
+
 			Key,
+
 			Dependencies:Vec::new(),
+
 			Stages:Vec::new(),
+
 			Inputs:Vec::new(),
+
 			Outputs:Vec::new(),
+
 			Findings:Vec::new(),
+
 			Invariants:Vec::new(),
+
 			Regen:String::new(),
+
 			Policy:String::new(),
+
 			Metadata:std::collections::BTreeMap::new(),
 		};
 
@@ -377,7 +405,9 @@ impl DerivationDomain for Domain {
 
 	fn Provenance(
 		_Input:&Self::Input,
+
 		Output:&Self::Output,
+
 		Certificate:&mut Hosted::Derivation::Certificate,
 	) {
 		if let Ok(Parsed) = Hosted::Certificate::Parse(&Output.Certificate) {

@@ -12,9 +12,9 @@
 //!   TypeScript compiled through Rest/Sky/Wind behind a thin shim is the
 //!   default implementation; Rust-native strategies are reserved for the host
 //!   boundary and measured performance paths.
-//! - `Availability` is the one runtime/diagnostic vocabulary:
-//!   `Native`, `Reactor`, `Legacy`, `Echo`, `UpstreamShim`, `Extension`,
-//!   `Cocoon`, `Unavailable`, `Degraded`.
+//! - `Availability` is the one runtime/diagnostic vocabulary: `Native`,
+//!   `Reactor`, `Legacy`, `Echo`, `UpstreamShim`, `Extension`, `Cocoon`,
+//!   `Unavailable`, `Degraded`.
 //! - `Shell`, `Workbench`, `Transport` and `Variant` are profile descriptor
 //!   labels copied from the route tables. `Shell="Electron"`,
 //!   `Workbench="Desktop"`, `Transport="ElectronIPC"` and `Variant="Electron"`
@@ -39,8 +39,7 @@ use serde::{Deserialize, Serialize};
 
 /// The default non-reactor implementation: upstream VS Code TypeScript
 /// compiled through Rest/Sky/Wind behind a thin shim.
-pub const Shim_Non_Reactor:&str =
-	"Upstream VS Code TypeScript compiled through Rest/Sky/Wind behind a thin shim";
+pub const Shim_Non_Reactor:&str = "Upstream VS Code TypeScript compiled through Rest/Sky/Wind behind a thin shim";
 
 /// The default reactor implementation when no dedicated reactor slice exists:
 /// the same upstream TypeScript shim.
@@ -54,21 +53,18 @@ pub const Host_Non_Reactor:&str =
 /// Reactor implementation of a host-boundary feature: the reactor slice
 /// replaces the legacy Rust host path; the upstream TypeScript shim is
 /// unchanged.
-pub const Host_Reactor:&str =
-	"Rust-native reactor slice at the host boundary; upstream TypeScript shim unchanged";
+pub const Host_Reactor:&str = "Rust-native reactor slice at the host boundary; upstream TypeScript shim unchanged";
 
 /// Classification of the legacy Electron-compat profiles: `Electron` shell,
 /// `Desktop` workbench, `ElectronIPC` transport and `Electron` variant are
 /// compatibility labels for a Tauri-built Mountain package, not a live
 /// Electron runtime.
-pub const Electron_Compatibility:&str =
-	"legacy Electron-compat shim on Tauri: Tauri-built Mountain package with Electron-shaped shims (Wind installs Electron globals over Tauri, Rest polyfills ipcRenderer/process, Sky Electron layout uses Tauri events); no Electron runtime is used";
+pub const Electron_Compatibility:&str = "legacy Electron-compat shim on Tauri: Tauri-built Mountain package with Electron-shaped shims (Wind installs Electron globals over Tauri, Rest polyfills ipcRenderer/process, Sky Electron layout uses Tauri events); no Electron runtime is used";
 
 /// Runtime classification of the whole feature core: every generated profile
 /// is a Tauri, Rest or headless build; the Electron-named descriptor labels
 /// are legacy compatibility labels on Tauri and never a live Electron runtime.
-pub const Runtime_Classification:&str =
-	"All 96 profiles are Tauri, Rest or headless builds; Shell=Electron, Workbench=Desktop, Transport=ElectronIPC and Variant=Electron are legacy Electron-compat shim labels on Tauri (Tauri-built Mountain package with Electron-shaped shims); no profile runs Electron";
+pub const Runtime_Classification:&str = "All 96 profiles are Tauri, Rest or headless builds; Shell=Electron, Workbench=Desktop, Transport=ElectronIPC and Variant=Electron are legacy Electron-compat shim labels on Tauri (Tauri-built Mountain package with Electron-shaped shims); no profile runs Electron";
 
 /// The implementation strategy of one feature or capability.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
@@ -200,19 +196,20 @@ impl Policy {
 
 /// The canonical availability vocabulary shared by snapshots, generated
 /// runtime tables, diagnostics and conformance. One enum only: the typed
-/// vocabulary lives in `Common::Domain::FeatureAvailability` so Maintain and
-/// Mountain share it.
+/// vocabulary lives in `Common::Domain::FeatureAvailability` so Maintain
+/// and Mountain share it.
 pub use Common::Domain::FeatureAvailability::Availability::Availability;
 
 /// Serialize `Availability` as its canonical `Key()` spelling (the Common enum
 /// carries no serde derive so the shared vocabulary stays dependency-light).
 mod Availability_Serde {
-	use super::Availability;
-
 	use serde::{Deserialize, Deserializer, Serializer};
+
+	use super::Availability;
 
 	pub fn serialize<S:Serializer>(
 		Value:&Availability,
+
 		Serializer:S,
 	) -> Result<S::Ok, S::Error> {
 		Serializer.serialize_str(Value.Key())
@@ -296,108 +293,164 @@ impl FeatureRow {
 	/// strategy; the `New` constructor fills the identity fields.
 	pub const DEFAULT:Self = FeatureRow {
 		ID:"",
+
 		Owner:"Mountain",
+
 		Domain:"Feature",
+
 		Strategy:Strategy::UpstreamTypeScriptShim,
+
 		Requires:&[],
+
 		NonReactor:Shim_Non_Reactor,
+
 		Reactor:Shim_Reactor,
+
 		Hosts:&[],
+
 		Workbenches:&[],
+
 		ExtensionHosts:&[],
+
 		Transports:&[],
+
 		Tiers:&[],
+
 		Profiles:&[],
+
 		Flavors:&[],
+
 		Policy:Policy::OptIn,
+
 		TestHooks:&["feature-core-conformance"],
+
 		Provenance:"FeatureCore.Registry",
+
 		Summary:"",
 	};
 
 	/// Construct a feature row with the default upstream TS shim strategy.
 	pub const fn New(
 		ID:&'static str,
+
 		Owner:&'static str,
+
 		Domain:&'static str,
+
 		Strategy:Strategy,
+
 		Policy:Policy,
+
 		Summary:&'static str,
 	) -> Self {
 		FeatureRow {
 			ID,
+
 			Owner,
+
 			Domain,
+
 			Strategy,
+
 			Requires:&[],
+
 			NonReactor:Shim_Non_Reactor,
+
 			Reactor:Shim_Reactor,
+
 			Hosts:&[],
+
 			Workbenches:&[],
+
 			ExtensionHosts:&[],
+
 			Transports:&[],
+
 			Tiers:&[],
+
 			Profiles:&[],
+
 			Flavors:&[],
+
 			Policy,
+
 			TestHooks:&["feature-core-conformance"],
+
 			Provenance:"FeatureCore.Registry",
+
 			Summary,
 		}
 	}
 
 	pub const fn Requires(mut self, Value:&'static [&'static str]) -> Self {
 		self.Requires = Value;
+
 		self
 	}
 
 	pub const fn Impl(
 		mut self,
+
 		Non_Reactor:&'static str,
+
 		Reactor:&'static str,
 	) -> Self {
 		self.NonReactor = Non_Reactor;
+
 		self.Reactor = Reactor;
+
 		self
 	}
 
 	pub const fn Hosts(mut self, Value:&'static [&'static str]) -> Self {
 		self.Hosts = Value;
+
 		self
 	}
 
 	pub const fn Workbenches(mut self, Value:&'static [&'static str]) -> Self {
 		self.Workbenches = Value;
+
 		self
 	}
 
-	pub const fn ExtensionHosts(mut self, Value:&'static [&'static str]) -> Self {
+	pub const fn ExtensionHosts(
+		mut self,
+
+		Value:&'static [&'static str],
+	) -> Self {
 		self.ExtensionHosts = Value;
+
 		self
 	}
 
 	pub const fn Transports(mut self, Value:&'static [&'static str]) -> Self {
 		self.Transports = Value;
+
 		self
 	}
 
 	pub const fn Tiers(mut self, Value:&'static [&'static str]) -> Self {
 		self.Tiers = Value;
+
 		self
 	}
 
 	pub const fn Profiles(mut self, Value:&'static [&'static str]) -> Self {
 		self.Profiles = Value;
+
 		self
 	}
 
 	pub const fn Flavors(mut self, Value:&'static [&'static str]) -> Self {
 		self.Flavors = Value;
+
 		self
 	}
 
 	pub const fn Hooks(mut self, Value:&'static [&'static str]) -> Self {
 		self.TestHooks = Value;
+
 		self
 	}
 }
@@ -438,54 +491,80 @@ impl CapabilityRow {
 	/// An empty capability row with the default upstream TS shim strategy.
 	pub const DEFAULT:Self = CapabilityRow {
 		Name:"",
+
 		Domain:"Workbench",
+
 		Default:"",
+
 		Values:&[],
+
 		Strategy:Strategy::UpstreamTypeScriptShim,
+
 		NonReactor:Shim_Non_Reactor,
+
 		Reactor:Shim_Reactor,
+
 		TestHooks:&["feature-core-conformance"],
+
 		Summary:"",
 	};
 
 	/// Construct a capability row with the default upstream TS shim strategy.
 	pub const fn New(
 		Name:&'static str,
+
 		Domain:&'static str,
+
 		Default:&'static str,
+
 		Values:&'static [&'static str],
+
 		Summary:&'static str,
 	) -> Self {
 		CapabilityRow {
 			Name,
+
 			Domain,
+
 			Default,
+
 			Values,
+
 			Strategy:Strategy::UpstreamTypeScriptShim,
+
 			NonReactor:Shim_Non_Reactor,
+
 			Reactor:Shim_Reactor,
+
 			TestHooks:&["feature-core-conformance"],
+
 			Summary,
 		}
 	}
 
 	pub const fn Strategy(mut self, Value:Strategy) -> Self {
 		self.Strategy = Value;
+
 		self
 	}
 
 	pub const fn Impl(
 		mut self,
+
 		Non_Reactor:&'static str,
+
 		Reactor:&'static str,
 	) -> Self {
 		self.NonReactor = Non_Reactor;
+
 		self.Reactor = Reactor;
+
 		self
 	}
 
 	pub const fn Hooks(mut self, Value:&'static [&'static str]) -> Self {
 		self.TestHooks = Value;
+
 		self
 	}
 }
@@ -495,32 +574,46 @@ pub fn Capability_ID(Name:&str) -> String { format!("Tier.{Name}") }
 
 /// The build-time defines of one capability row, in canonical order.
 pub fn Capability_Defines(Name:&str) -> Vec<String> {
-	vec![
-		format!("__LandTier_{Name}__"),
-		format!("import.meta.env.Tier{Name}"),
-	]
+	vec![format!("__LandTier_{Name}__"), format!("import.meta.env.Tier{Name}")]
 }
 
 /// The serializable owned projection of one `FeatureRow`.
 #[derive(Clone, Debug, Serialize, Deserialize, PartialEq, Eq)]
 pub struct FeatureDef {
 	pub ID:String,
+
 	pub Owner:String,
+
 	pub Domain:String,
+
 	pub Strategy:Strategy,
+
 	pub Requires:Vec<String>,
+
 	pub NonReactor:String,
+
 	pub Reactor:String,
+
 	pub Hosts:Vec<String>,
+
 	pub Workbenches:Vec<String>,
+
 	pub ExtensionHosts:Vec<String>,
+
 	pub Transports:Vec<String>,
+
 	pub Tiers:Vec<String>,
+
 	pub Profiles:Vec<String>,
+
 	pub Flavors:Vec<String>,
+
 	pub Policy:Policy,
+
 	pub TestHooks:Vec<String>,
+
 	pub Provenance:String,
+
 	pub Summary:String,
 }
 
@@ -528,15 +621,25 @@ pub struct FeatureDef {
 #[derive(Clone, Debug, Serialize, Deserialize, PartialEq, Eq)]
 pub struct CapabilityDef {
 	pub ID:String,
+
 	pub Name:String,
+
 	pub Domain:String,
+
 	pub Default:String,
+
 	pub Values:Vec<String>,
+
 	pub Defines:Vec<String>,
+
 	pub Strategy:Strategy,
+
 	pub NonReactor:String,
+
 	pub Reactor:String,
+
 	pub TestHooks:Vec<String>,
+
 	pub Summary:String,
 }
 
@@ -544,17 +647,24 @@ pub struct CapabilityDef {
 #[derive(Clone, Debug, Serialize, Deserialize, PartialEq, Eq)]
 pub struct SnapshotFeature {
 	pub ID:String,
+
 	pub Owner:String,
+
 	pub Enabled:bool,
+
 	/// Whether the feature is reachable (available) in this profile/flavor;
 	/// an enabled feature is always reachable. Distinguishes a reachable
 	/// opt-in that was not selected from a feature that does not apply to the
 	/// flavor.
 	pub Reachable:bool,
+
 	pub Strategy:Strategy,
+
 	#[serde(with = "Availability_Serde")]
 	pub Availability:Availability,
+
 	pub Implementation:String,
+
 	pub Reason:String,
 }
 
@@ -562,10 +672,14 @@ pub struct SnapshotFeature {
 #[derive(Clone, Debug, Serialize, Deserialize, PartialEq, Eq)]
 pub struct ConformanceHook {
 	pub Feature:String,
+
 	pub Family:String,
+
 	#[serde(with = "Availability_Serde")]
 	pub Availability:Availability,
+
 	pub NonReactor:String,
+
 	pub Reactor:String,
 }
 
@@ -573,31 +687,48 @@ pub struct ConformanceHook {
 #[derive(Clone, Debug, Serialize, Deserialize, PartialEq, Eq)]
 pub struct FeatureSnapshot {
 	pub Schema:String,
+
 	pub Profile:String,
+
 	pub Base:String,
+
 	pub Flavor:String,
+
 	/// Shell label from the profile preset. `Electron` is the legacy
 	/// Electron-compat label on Tauri, not a live Electron runtime.
 	pub Shell:String,
+
 	/// Workbench label from the profile preset. `Desktop` pairs with the
 	/// legacy Electron-compat shell.
 	pub Workbench:String,
+
 	pub ExtensionHost:String,
+
 	/// Transport label from the profile preset. `ElectronIPC` is an
 	/// Electron-shaped shim over Tauri events, not Electron IPC.
 	pub Transport:String,
+
 	/// Runtime classification note. Populated with `Electron_Compatibility`
 	/// for the legacy Electron-compat profiles; empty when the descriptor
 	/// labels are already literal.
 	pub Classification:String,
+
 	pub Reactor:bool,
+
 	pub CargoProfile:String,
+
 	pub CargoFeatures:Vec<String>,
+
 	pub ProfileFeatures:Vec<String>,
+
 	pub DerivedFeatures:Vec<String>,
+
 	pub Capabilities:BTreeMap<String, String>,
+
 	pub Defines:BTreeMap<String, String>,
+
 	pub Features:Vec<SnapshotFeature>,
+
 	pub Conformance:Vec<ConformanceHook>,
 }
 
@@ -605,7 +736,9 @@ pub struct FeatureSnapshot {
 #[derive(Clone, Debug, Serialize, Deserialize, PartialEq, Eq)]
 pub struct InvariantRow {
 	pub ID:String,
+
 	pub Ok:bool,
+
 	pub Detail:String,
 }
 
@@ -613,6 +746,7 @@ pub struct InvariantRow {
 #[derive(Clone, Debug, Serialize, Deserialize, PartialEq, Eq)]
 pub struct GapRow {
 	pub ID:String,
+
 	pub Detail:String,
 }
 
@@ -620,11 +754,17 @@ pub struct GapRow {
 #[derive(Clone, Debug, Serialize, Deserialize, PartialEq, Eq)]
 pub struct CountsRow {
 	pub Profiles:usize,
+
 	pub Features:usize,
+
 	pub Capabilities:usize,
+
 	pub ReactorProfiles:usize,
+
 	pub EnabledFeatures:usize,
+
 	pub NativeStrategies:usize,
+
 	pub UpstreamShimStrategies:usize,
 }
 
@@ -633,16 +773,27 @@ pub struct CountsRow {
 #[derive(Clone, Debug, Serialize, Deserialize, PartialEq, Eq)]
 pub struct Core {
 	pub Schema:String,
+
 	pub Version:String,
+
 	pub Domain:String,
-	/// Runtime classification note for the whole core (`Runtime_Classification`).
+
+	/// Runtime classification note for the whole core
+	/// (`Runtime_Classification`).
 	pub Classification:String,
+
 	pub Features:Vec<FeatureDef>,
+
 	pub Capabilities:Vec<CapabilityDef>,
+
 	pub Profiles:Vec<FeatureSnapshot>,
+
 	pub Invariants:Vec<InvariantRow>,
+
 	pub Gaps:Vec<GapRow>,
+
 	pub Counts:CountsRow,
+
 	pub Digest:String,
 }
 
@@ -659,22 +810,39 @@ pub fn Feature_Def(Row:&FeatureRow) -> FeatureDef {
 
 	FeatureDef {
 		ID:Row.ID.to_string(),
+
 		Owner:Row.Owner.to_string(),
+
 		Domain:Row.Domain.to_string(),
+
 		Strategy:Row.Strategy,
+
 		Requires:Strings(Row.Requires),
+
 		NonReactor:Row.NonReactor.to_string(),
+
 		Reactor:Row.Reactor.to_string(),
+
 		Hosts:Strings(Row.Hosts),
+
 		Workbenches:Strings(Row.Workbenches),
+
 		ExtensionHosts:Strings(Row.ExtensionHosts),
+
 		Transports:Strings(Row.Transports),
+
 		Tiers:Strings(Row.Tiers),
+
 		Profiles:Strings(Row.Profiles),
+
 		Flavors:Strings(Row.Flavors),
+
 		Policy:Row.Policy,
+
 		TestHooks:Strings(Row.TestHooks),
+
 		Provenance:Row.Provenance.to_string(),
+
 		Summary:Row.Summary.to_string(),
 	}
 }
@@ -683,23 +851,29 @@ pub fn Feature_Def(Row:&FeatureRow) -> FeatureDef {
 pub fn Capability_Def(Row:&CapabilityRow) -> CapabilityDef {
 	CapabilityDef {
 		ID:Capability_ID(Row.Name),
+
 		Name:Row.Name.to_string(),
+
 		Domain:Row.Domain.to_string(),
+
 		Default:Row.Default.to_string(),
-		Values:Row
-			.Values
-			.iter()
-			.map(|Each| (*Each).to_string())
-			.collect(),
+
+		Values:Row.Values.iter().map(|Each| (*Each).to_string()).collect(),
+
 		Defines:Capability_Defines(Row.Name),
+
 		Strategy:Row.Strategy,
+
 		NonReactor:Row.NonReactor.to_string(),
+
 		Reactor:Row.Reactor.to_string(),
+
 		TestHooks:Row
 			.TestHooks
 			.iter()
 			.map(|Each| (*Each).to_string())
 			.collect(),
+
 		Summary:Row.Summary.to_string(),
 	}
 }

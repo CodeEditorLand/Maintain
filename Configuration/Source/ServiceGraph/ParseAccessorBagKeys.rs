@@ -5,9 +5,9 @@
 //! - `Fn(Text) -> Vec<String>`: top-level keys of the object literal assigned
 //!   to `globalThis.__CEL_SERVICES__ = { ... }`, read through the shared OXC
 //!   boundary. Strings, template literals, comments and nested object members
-//!   are not reported. Plain properties, shorthand properties and object-literal
-//!   getters (`get Key() { ... }`) are reported; ordinary methods, setters and
-//!   spread properties are skipped.
+//!   are not reported. Plain properties, shorthand properties and
+//!   object-literal getters (`get Key() { ... }`) are reported; ordinary
+//!   methods, setters and spread properties are skipped.
 //!
 //! ## Limits
 //!
@@ -49,6 +49,7 @@ struct Collector<'a> {
 impl<'a> Syntactic::TypeScript::Traverse::Visit<'a> for Collector<'a> {
 	fn visit_assignment_expression(
 		&mut self,
+
 		Node:&Syntactic::TypeScript::Oxc::Ast::ast::AssignmentExpression<'a>,
 	) {
 		if Node.operator

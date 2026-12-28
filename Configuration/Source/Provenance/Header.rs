@@ -30,8 +30,11 @@ pub fn Applies(Path:&str) -> bool {
 /// Require the producer banner on one generated output.
 pub fn Fn(
 	Root:&Path,
+
 	Path:&str,
+
 	Producer:&str,
+
 	Version:&str,
 ) -> Result<(), String> {
 	if !Applies(Path) {

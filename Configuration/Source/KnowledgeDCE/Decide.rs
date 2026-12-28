@@ -34,6 +34,7 @@ use super::{
 #[derive(Clone, Debug)]
 pub struct DeadBranch {
 	pub ID:String,
+
 	pub Reason:String,
 }
 
@@ -50,7 +51,9 @@ impl DeadBranch {
 #[derive(Clone, Debug)]
 pub struct InvalidTier {
 	pub Capability:String,
+
 	pub Value:String,
+
 	pub Allowed:Vec<String>,
 }
 
@@ -68,19 +71,33 @@ impl InvalidTier {
 #[derive(Clone, Debug)]
 pub struct Decision {
 	pub Descriptor:Descriptor,
+
 	pub Tiers:BTreeMap<String, String>,
+
 	pub TierExtras:Vec<String>,
+
 	pub Host:String,
+
 	pub EmbeddedAssets:bool,
+
 	pub ProductFlavor:Option<String>,
+
 	pub Defines:BTreeMap<String, Option<String>>,
+
 	pub DynamicDefines:Vec<String>,
+
 	pub RouteDispatch:BTreeMap<String, String>,
+
 	pub FallbackPrefixes:Vec<String>,
+
 	pub NodePrefixes:Vec<String>,
+
 	pub WebSocketPrefixes:Vec<String>,
+
 	pub ReachableSides:Vec<String>,
+
 	pub DeadBranches:Vec<DeadBranch>,
+
 	pub InvalidTiers:Vec<InvalidTier>,
 }
 
@@ -88,7 +105,9 @@ pub struct Decision {
 #[derive(Clone, Debug)]
 pub struct VariantDecision {
 	pub Decision:Decision,
+
 	pub Profile:String,
+
 	pub Overlay:String,
 }
 
@@ -96,7 +115,9 @@ pub struct VariantDecision {
 #[derive(Clone, Debug)]
 pub struct Decisions {
 	pub Profiles:BTreeMap<String, Decision>,
+
 	pub Variants:BTreeMap<String, VariantDecision>,
+
 	pub OverlayNames:Vec<String>,
 }
 
@@ -219,6 +240,7 @@ impl Decisions {
 /// dynamic define names.
 pub fn ResolveSharedDefines(
 	Env:&BTreeMap<String, String>,
+
 	Table:&[DefineRow],
 ) -> (BTreeMap<String, Option<String>>, Vec<String>) {
 	let DevFlag = || -> bool {
@@ -348,7 +370,9 @@ pub fn ReachableSidesOf(Descriptor:&Descriptor) -> Vec<String> {
 /// embedded for every host except `Tauri-Server`.
 pub fn ResolveHostOf(
 	Descriptor:&Descriptor,
+
 	Env:&BTreeMap<String, String>,
+
 	Tiers:&BTreeMap<String, String>,
 ) -> (String, bool) {
 	let Preset = Env
@@ -390,8 +414,11 @@ pub fn ResolveHostOf(
 /// Decide one profile (optionally under one flavor overlay's tier delta).
 pub fn DecideOne(
 	Descriptor:&Descriptor,
+
 	Env:&BTreeMap<String, String>,
+
 	Overlay:Option<&Overlay>,
+
 	Values:&Values,
 ) -> Decision {
 	let mut Tiers:BTreeMap<String, String> = BTreeMap::new();
@@ -615,19 +642,33 @@ pub fn DecideOne(
 
 	Decision {
 		Descriptor:Descriptor.clone(),
+
 		Tiers,
+
 		TierExtras,
+
 		Host,
+
 		EmbeddedAssets,
+
 		ProductFlavor,
+
 		Defines,
+
 		DynamicDefines,
+
 		RouteDispatch,
+
 		FallbackPrefixes,
+
 		NodePrefixes,
+
 		WebSocketPrefixes,
+
 		ReachableSides,
+
 		DeadBranches,
+
 		InvalidTiers,
 	}
 }
@@ -679,7 +720,9 @@ pub fn DecideProfiles(Graph:&Graph, Values:&Values) -> Decisions {
 
 	Decisions {
 		Profiles,
+
 		Variants,
+
 		OverlayNames:Graph.TierChangingOverlays.clone(),
 	}
 }

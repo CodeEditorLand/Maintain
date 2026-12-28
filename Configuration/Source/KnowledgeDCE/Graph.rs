@@ -27,8 +27,11 @@ use super::{
 #[derive(Clone, Debug)]
 pub struct Capability {
 	pub Allowed:Vec<String>,
+
 	pub Default:String,
+
 	pub Key:String,
+
 	pub TypeCapability:String,
 }
 
@@ -47,7 +50,9 @@ impl Capability {
 #[derive(Clone, Debug)]
 pub struct GraphOverlay {
 	pub Tiers:BTreeMap<String, String>,
+
 	pub ProductFlavor:Option<String>,
+
 	pub TierChanging:bool,
 }
 
@@ -65,10 +70,15 @@ impl GraphOverlay {
 #[derive(Clone, Debug)]
 pub struct GraphFacts {
 	pub Services:usize,
+
 	pub Consumers:usize,
+
 	pub Channels:usize,
+
 	pub Commands:usize,
+
 	pub ServicesBySide:BTreeMap<String, usize>,
+
 	pub ServiceIDs:Vec<String>,
 }
 
@@ -89,18 +99,31 @@ impl GraphFacts {
 #[derive(Clone, Debug)]
 pub struct Graph {
 	pub Capabilities:BTreeMap<String, Capability>,
+
 	pub ShimLevels:Vec<String>,
+
 	pub Overlays:BTreeMap<String, GraphOverlay>,
+
 	pub OverlayNames:Vec<String>,
+
 	pub TierChangingOverlays:Vec<String>,
+
 	pub ChannelRouteTier:BTreeMap<String, String>,
+
 	pub ChannelRouteAlias:BTreeMap<String, String>,
+
 	pub RoutePredicatePrefixes:Vec<String>,
+
 	pub ChannelPrefixes:Vec<String>,
+
 	pub MountainOwnedRoutes:Vec<String>,
+
 	pub DefineTable:Vec<super::Values::DefineRow>,
+
 	pub Profiles:BTreeMap<String, Descriptor>,
+
 	pub ProfileNames:Vec<String>,
+
 	pub Facts:GraphFacts,
 }
 
@@ -158,27 +181,45 @@ impl Graph {
 
 		let Facts = GraphFacts {
 			Services:Values.Facts.Services,
+
 			Consumers:Values.Facts.Consumers,
+
 			Channels:Values.Facts.Channels,
+
 			Commands:Values.Facts.Commands,
+
 			ServicesBySide:Values.Facts.ServicesBySide.clone(),
+
 			ServiceIDs:Values.Facts.ServiceIDs.clone(),
 		};
 
 		Graph {
 			Capabilities,
+
 			ShimLevels:Values.ShimLevels.clone(),
+
 			Overlays,
+
 			OverlayNames,
+
 			TierChangingOverlays,
+
 			ChannelRouteTier:Values.ChannelRouteTier.clone(),
+
 			ChannelRouteAlias:Values.ChannelRouteAlias.clone(),
+
 			RoutePredicatePrefixes:Values.RoutePredicatePrefixes.clone(),
+
 			ChannelPrefixes:Values.ChannelPrefixes.clone(),
+
 			MountainOwnedRoutes:Values.MountainOwnedRoutes.clone(),
+
 			DefineTable:Values.DefineTable.clone(),
+
 			Profiles,
+
 			ProfileNames,
+
 			Facts,
 		}
 	}
@@ -258,8 +299,11 @@ pub fn Overlay_JSON(Row:&Overlay) -> Value {
 pub fn Capability_Of(Row:&TierRow) -> Capability {
 	Capability {
 		Allowed:Row.Allowed.clone(),
+
 		Default:Row.Default.clone(),
+
 		Key:Row.Key.clone(),
+
 		TypeCapability:Row.TypeCapability.clone(),
 	}
 }
@@ -268,10 +312,15 @@ pub fn Capability_Of(Row:&TierRow) -> Capability {
 pub fn Graph_Facts_Of(Row:&Facts) -> GraphFacts {
 	GraphFacts {
 		Services:Row.Services,
+
 		Consumers:Row.Consumers,
+
 		Channels:Row.Channels,
+
 		Commands:Row.Commands,
+
 		ServicesBySide:Row.ServicesBySide.clone(),
+
 		ServiceIDs:Row.ServiceIDs.clone(),
 	}
 }

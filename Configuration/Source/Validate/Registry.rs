@@ -30,6 +30,7 @@ use crate::Validate::{Options, Report};
 pub struct Checker {
 	/// Validator name as spelled in `--Only`.
 	pub Name:&'static str,
+
 	/// The validator entry point.
 	pub Run:fn(&Options::Struct) -> Report::Report,
 }
@@ -42,39 +43,48 @@ pub fn All() -> Vec<Checker> {
 		Checker { Name:"defines", Run:crate::Validate::Check::Defines::Run },
 		Checker {
 			Name:"tauri-config",
+
 			Run:crate::Validate::Check::Tauri_Config::Run,
 		},
 		Checker {
 			Name:"dto-contracts",
+
 			Run:crate::Validate::Check::DTO_Contracts::Run,
 		},
 		Checker {
 			Name:"runtime-ts",
+
 			Run:crate::Validate::Check::Runtime_Ts::Run,
 		},
 		Checker {
 			Name:"fact-keys",
+
 			Run:crate::Validate::Check::Fact_Derived_Keys::Run,
 		},
 		Checker { Name:"facts", Run:crate::Validate::Check::Facts::Run },
 		Checker {
 			Name:"knowledge-dce",
+
 			Run:crate::Validate::Check::Knowledge_DCE_Parity::Run,
 		},
 		Checker {
 			Name:"shared-framework",
+
 			Run:crate::Validate::Check::Shared_Framework::Run,
 		},
 		Checker {
 			Name:"bundle-dce",
+
 			Run:crate::Validate::Check::Bundle_DCE::Run,
 		},
 		Checker {
 			Name:"derivations",
+
 			Run:crate::Validate::Check::Derivations::Run,
 		},
 		Checker {
 			Name:"provenance",
+
 			Run:crate::Validate::Check::Provenance::Run,
 		},
 		Checker { Name:"tauri-surface", Run:Tool_Tauri_Surface },
@@ -87,18 +97,22 @@ pub fn All() -> Vec<Checker> {
 		Checker { Name:"service-graph", Run:Service_Graph },
 		Checker {
 			Name:"oxc-facade",
+
 			Run:crate::Validate::Check::Oxc_Facade::Run,
 		},
 		Checker {
 			Name:"acronym-naming",
+
 			Run:crate::Validate::Check::Acronym_Naming::Run,
 		},
 		Checker {
 			Name:"dependency-graph",
+
 			Run:crate::Validate::Check::Dependency_Graph::Run,
 		},
 		Checker {
 			Name:"test-applicability",
+
 			Run:crate::Validate::Check::Test_Applicability::Run,
 		},
 	]

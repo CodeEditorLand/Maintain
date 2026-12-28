@@ -96,7 +96,9 @@ pub fn Fn() -> Result<(), String> {
 	Findings.extend(
 		crate::Build::Resolution::Profile_Descriptor::Invariants::Check_All_Declared(
 			Descriptors,
+
 			&Mountain_Names,
+
 			&Rest_Names,
 		),
 	);
@@ -199,12 +201,14 @@ pub fn Fn() -> Result<(), String> {
 	let Host_Facts =
 		crate::Build::Resolution::Profile_Descriptor::Invariants::Host_Facts {
 			Capability_Errors,
+
 			Plugin_Errors,
 		};
 
 	Findings.extend(
 		crate::Build::Resolution::Profile_Descriptor::Invariants::Check_All_Host_Facts(
 			Descriptors,
+
 			&Host_Facts,
 		),
 	);

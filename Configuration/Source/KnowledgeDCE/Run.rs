@@ -52,6 +52,7 @@ use super::{
 #[derive(Clone, Debug)]
 pub struct Options {
 	pub Write:bool,
+
 	pub Services:bool,
 }
 
@@ -63,7 +64,9 @@ impl Default for Options {
 #[derive(Clone, Debug)]
 pub struct Stage {
 	pub Name:String,
+
 	pub Key:String,
+
 	pub Digest:String,
 }
 
@@ -81,8 +84,11 @@ impl Stage {
 #[derive(Clone, Debug)]
 pub struct Texts {
 	pub Plan:String,
+
 	pub Certificate:String,
+
 	pub State:String,
+
 	pub RouteDispatch:String,
 }
 
@@ -90,8 +96,11 @@ pub struct Texts {
 #[derive(Clone, Debug)]
 pub struct Paths {
 	pub Plan:PathBuf,
+
 	pub Certificate:PathBuf,
+
 	pub State:PathBuf,
+
 	pub RouteDispatch:PathBuf,
 }
 
@@ -99,26 +108,42 @@ pub struct Paths {
 #[derive(Clone, Debug, Default)]
 pub struct Written {
 	pub Plan:bool,
+
 	pub Certificate:bool,
+
 	pub State:bool,
+
 	pub RouteDispatch:bool,
 }
 
 /// The complete result of one machine run.
 pub struct RunOutcome {
 	pub Root:PathBuf,
+
 	pub Ok:bool,
+
 	pub Plan:Value,
+
 	pub Certificate:Value,
+
 	pub State:Value,
+
 	pub Texts:Texts,
+
 	pub Paths:Paths,
+
 	pub Written:Written,
+
 	pub Invariants:Vec<Invariant>,
+
 	pub Stages:Vec<Stage>,
+
 	pub Services:Option<ServicesOutcome>,
+
 	pub Graph:Graph,
+
 	pub Decisions:Decisions,
+
 	pub Ingested:Ingested,
 }
 
@@ -161,7 +186,9 @@ pub fn Fn(Root:&Path, Options:&Options) -> Result<RunOutcome, String> {
 /// committed.
 pub fn Fn_Ingested(
 	Root:&Path,
+
 	Options:&Options,
+
 	Ingested:&Ingested,
 ) -> Result<RunOutcome, String> {
 	let Previous = ReadState(Root);
@@ -172,8 +199,11 @@ pub fn Fn_Ingested(
 /// The machine body once the previous state and the ingest snapshot exist.
 fn Prepared(
 	Root:&Path,
+
 	Options:&Options,
+
 	Previous:Option<Value>,
+
 	Ingested:&Ingested,
 ) -> Result<RunOutcome, String> {
 	let Graph = Graph::Build(&Ingested.Values);
@@ -197,12 +227,19 @@ fn Prepared(
 
 	let super::Derive::Derived {
 		Plan,
+
 		Certificate,
+
 		State,
+
 		Texts,
+
 		Invariants,
+
 		Stages,
+
 		Graph,
+
 		Decisions,
 	} = Derived;
 
@@ -210,8 +247,11 @@ fn Prepared(
 
 	let Paths = Paths {
 		Plan:ArtifactRoot.join("Plan.json"),
+
 		Certificate:ArtifactRoot.join("Certificate.json"),
+
 		State:ArtifactRoot.join("State.json"),
+
 		RouteDispatch:Join(Root, RouteDispatchGenerated),
 	};
 

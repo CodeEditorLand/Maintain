@@ -1115,6 +1115,7 @@ fn CollectPermissionEntry(Entry:&toml::Value, Parsed:&mut ParsedPermissions) {
 /// Parse one vendored Tauri permission `reference.md` for a namespace.
 pub fn ParsePermissionReference(
 	Text:&str,
+
 	Namespace:&str,
 ) -> PermissionReference {
 	let mut Identifiers = std::collections::BTreeSet::new();
@@ -1157,7 +1158,9 @@ pub fn ParsePermissionReference(
 
 	PermissionReference {
 		Namespace:Namespace.to_string(),
+
 		Identifiers,
+
 		DefaultIncludes,
 	}
 }
@@ -1320,6 +1323,7 @@ pub fn ClassifyPermission(Permission:&str) -> Option<ClassifiedPermission> {
 /// Validate one capability permission list against the catalog.
 pub fn ValidateCapabilityPermissions(
 	Permissions:&[String],
+
 	Catalog:&PermissionCatalog,
 ) -> PermissionValidation {
 	let mut Errors = Vec::new();
@@ -1419,7 +1423,9 @@ fn PermissionFor(Plugin:&str, Command:&str) -> String {
 /// classify, so new usage is reviewed instead of silently under-granted.
 pub fn ScanWebviewSource(
 	Source:&str,
+
 	File:&str,
+
 	Add:&mut dyn FnMut(String, String),
 ) -> Result<(), String> {
 	let APIImport =
@@ -1505,6 +1511,7 @@ pub fn ScanWebviewSource(
 /// unclassified Tauri API import.
 pub fn DeriveRequiredPermissions(
 	Root:&std::path::Path,
+
 	WebviewSources:&[String],
 ) -> Result<
 	std::collections::BTreeMap<String, std::collections::BTreeSet<String>>,
@@ -1556,7 +1563,9 @@ pub fn DeriveRequiredPermissions(
 /// `Skip` directory names and `.test.`/`.spec.` files, in deterministic order.
 fn WalkFiles(
 	Root:&std::path::Path,
+
 	Extensions:&[&str],
+
 	Skip:&[&str],
 ) -> Result<Vec<std::path::PathBuf>, String> {
 	let mut Found = Vec::new();
@@ -1569,8 +1578,11 @@ fn WalkFiles(
 /// Recursive worker for `WalkFiles`.
 fn WalkFilesVisit(
 	Directory:&std::path::Path,
+
 	Extensions:&[&str],
+
 	Skip:&[&str],
+
 	Found:&mut Vec<std::path::PathBuf>,
 ) -> Result<(), String> {
 	let mut Entries = std::fs::read_dir(Directory)
@@ -1625,7 +1637,9 @@ fn WalkFilesVisit(
 /// webview permissions.
 pub fn BuildCapability(
 	Name:&str,
+
 	Policy:&CapabilityPolicy,
+
 	RequiredPermissions:&std::collections::BTreeSet<String>,
 ) -> Capability {
 	let Permissions = RequiredPermissions
@@ -1653,7 +1667,9 @@ pub fn BuildCapability(
 /// the generated TOML/JSON artefacts.
 pub fn RenderTauriSecurityRust(
 	Capability:&Capability,
+
 	AllowedCommands:&[String],
+
 	Csp:&[(String, String)],
 ) -> String {
 	let mut Lines:Vec<String> = vec![
@@ -1730,6 +1746,7 @@ pub fn RenderTauriSecurityRust(
 /// Validate one CSP object (directive -> source list or trusted-types names).
 pub fn ValidateCsp(
 	Csp:&serde_json::Value,
+
 	Label:&str,
 ) -> (Vec<String>, Vec<String>) {
 	let mut Errors = Vec::new();
@@ -2234,6 +2251,7 @@ pub fn ValidateRepository(Root:&std::path::Path) -> Validation {
 		for Redundant in PermissionResult.Redundant {
 			Result.Errors.push(format!(
 				"{RelativePath}: \"{}\" is already implied by \"{}\"; remove the redundant grant",
+
 				Redundant.Permission, Redundant.Aggregate
 			));
 		}
@@ -2415,6 +2433,7 @@ pub fn ValidateRepository(Root:&std::path::Path) -> Validation {
 				if !Projection.AllowedCommands.contains(&Command.Wire) {
 					Result.Errors.push(format!(
 						"{Label}: ungated registered command \"{}\" is missing from the projection",
+
 						Command.Wire
 					));
 				}
@@ -2437,7 +2456,9 @@ pub fn ValidateRepository(Root:&std::path::Path) -> Validation {
 			if !Active && Listed {
 				Result.Errors.push(format!(
 					"{Label}: gated command \"{}\" is allowed without enabling any of its features ({})",
+
 					Command.Wire,
+
 					Command.Cfg.join(", ")
 				));
 			}
@@ -3077,6 +3098,7 @@ fn ParseGenerateHandlerFallback(
 /// Rust function name.
 pub fn IndexTauriCommands(
 	Root:&std::path::Path,
+
 	SourceRoot:&std::path::Path,
 ) -> Result<std::collections::BTreeMap<String, Vec<CommandDefinition>>, String>
 {
@@ -3202,6 +3224,7 @@ fn IsCommandAttribute(Attr:&syn::Attribute) -> bool {
 /// wire names.
 pub fn ResolveRegisteredCommands(
 	Root:&std::path::Path,
+
 	CommandSources:&[String],
 ) -> Result<Vec<RegisteredCommand>, String> {
 	let Index = IndexTauriCommands(Root, &Root.join(MOUNTAIN_SOURCE))?;
@@ -3265,6 +3288,7 @@ pub fn ResolveRegisteredCommands(
 /// re-parsing the registration block.
 pub fn CommandsForFeatures(
 	Commands:&[RegisteredCommand],
+
 	EnabledFeatures:&std::collections::BTreeSet<String>,
 ) -> Vec<String> {
 	Commands
@@ -3325,6 +3349,7 @@ pub fn ResolvedProfileFeatures(
 		// decision (for example `MountainChannelFrame`, gated by `RouteIPC`).
 		if Features.iter().any(|Each| {
 			Each.as_str()
+
 				== crate::Build::Resolution::Route::Output::Features::Core_Feature
 		}) {
 			for Gate in crate::Build::Resolution::Route::Output::Features::Core_Route_Gates
@@ -3374,6 +3399,7 @@ pub fn ProfilePermissionIdentifier(Profile:&str) -> String {
 /// the profile capability references `allow-mountain-commands-<profile>`.
 pub fn RenderProfilePermissionsTOML(
 	Profile:&str,
+
 	AllowedCommands:&[String],
 ) -> String {
 	let Identifier = ProfilePermissionIdentifier(Profile);
@@ -3386,20 +3412,33 @@ pub fn RenderProfilePermissionsTOML(
 
 	let mut Lines:Vec<String> = vec![
 		format!("# Mountain app-level Tauri command permissions for profile `{Profile}`."),
+
 		"#".to_string(),
+
 		"# GENERATED FILE - do not edit by hand. Regenerate with:".to_string(),
+
 		format!("#   {REGENERATE_COMMAND}"),
+
 		"#".to_string(),
+
 		"# Profile-exact projection: only application commands registered by".to_string(),
+
 		"# `generate_handler!` and active under this profile's resolved Cargo".to_string(),
+
 		"# features are listed. The opt-in profile capability references this".to_string(),
+
 		"# identifier directly; the aggregate `default` permission is unchanged.".to_string(),
+
 		"".to_string(),
+
 		"[[permission]]".to_string(),
+
 		format!("identifier = \"{Identifier}\""),
+
 		format!(
 			"description = \"Profile-exact allow-list for #[tauri::command] handlers active under the `{Profile}` Mountain feature set; generated from Configuration/Source/Binary/Main/Entry/Window/Build.rs.\""
 		),
+
 		"commands.allow = [".to_string(),
 	];
 
@@ -3419,7 +3458,9 @@ pub fn RenderProfilePermissionsTOML(
 /// permissions and the profile-scoped command aggregate.
 pub fn BuildProfileCapability(
 	Profile:&str,
+
 	Policy:&CapabilityPolicy,
+
 	RequiredPermissions:&std::collections::BTreeSet<String>,
 ) -> Capability {
 	let PermissionIdentifier = ProfilePermissionIdentifier(Profile);
@@ -3466,7 +3507,9 @@ pub fn DedupeProfileSurfaces(
 				.filter(|Each| **Each != Projection.PermissionIdentifier)
 				.cloned()
 				.collect(),
+
 			AllowedCommands:Projection.AllowedCommands.clone(),
+
 			Csp:Projection.Csp.clone(),
 		};
 
@@ -3493,41 +3536,77 @@ pub fn RenderSecurityProfilesRust(Profiles:&[ProfileProjection]) -> String {
 
 	let mut Lines:Vec<String> = vec![
 		"// Generated by Maintain Tools TauriSurface; do not edit.".to_string(),
+
 		"// Sources: resolved Land profile features (FeatureMatrix inputs),".to_string(),
+
 		"// generate_handler! registrations in Window/Build.rs and".to_string(),
+
 		"// app.security.csp in tauri.conf.json.".to_string(),
+
 		"//".to_string(),
+
 		"// Profile-exact projection: a gated handler is listed only for profiles".to_string(),
+
 		"// whose resolved feature set enables its #[cfg(feature = \"...\")] gate.".to_string(),
+
 		"".to_string(),
+
 		"/// One profile-exact Tauri security surface, shared by every profile".to_string(),
+
 		"/// with identical shared grants and command allow-list.".to_string(),
+
 		"/// `Permissions` excludes the profile-scoped command permission; the".to_string(),
+
 		"/// effective capability permissions add the row's `PermissionIdentifier`.".to_string(),
+
 		"#[derive(Debug, Clone, Copy, PartialEq, Eq)]".to_string(),
+
 		"pub struct SecuritySurface {".to_string(),
+
 		"\tpub Permissions: &'static [&'static str],".to_string(),
+
 		"\tpub AllowedCommands: &'static [&'static str],".to_string(),
+
 		"\tpub Csp: &'static [(&'static str, &'static str)],".to_string(),
+
 		"}".to_string(),
+
 		"".to_string(),
+
 		"/// One resolved Land profile: its exact capability/permission identifiers".to_string(),
+
 		"/// and the index of its surface in `SURFACES`.".to_string(),
+
 		"#[derive(Debug, Clone, Copy, PartialEq, Eq)]".to_string(),
+
 		"pub struct ProfileSecurity {".to_string(),
+
 		"\tpub Profile: &'static str,".to_string(),
+
 		"\tpub CapabilityIdentifier: &'static str,".to_string(),
+
 		"\tpub PermissionIdentifier: &'static str,".to_string(),
+
 		"\tpub Surface: usize,".to_string(),
+
 		"}".to_string(),
+
 		"".to_string(),
+
 		format!("/// Number of resolved Land profiles: {}.", Profiles.len()),
+
 		format!("pub const PROFILE_COUNT: usize = {};", Profiles.len()),
+
 		"".to_string(),
+
 		format!("/// Distinct profile surfaces: {}.", Surfaces.len()),
+
 		format!("pub const SURFACE_COUNT: usize = {};", Surfaces.len()),
+
 		"".to_string(),
+
 		"/// Deduplicated profile surfaces, in first-profile order.".to_string(),
+
 		"pub const SURFACES: &[SecuritySurface] = &[".to_string(),
 	];
 
@@ -3663,13 +3742,18 @@ pub fn RenderSecurityProfilesRust(Profiles:&[ProfileProjection]) -> String {
 /// from the caller-selected profile config pairs.
 pub fn ProjectProfiles(
 	Resolved:&[(String, String, Vec<String>)],
+
 	Commands:&[RegisteredCommand],
+
 	Required:&std::collections::BTreeMap<
 		String,
 		std::collections::BTreeSet<String>,
 	>,
+
 	Policy:&CapabilityPolicy,
+
 	BaseCsp:&[(String, String)],
+
 	ReleaseCsp:Option<&[(String, String)]>,
 ) -> Result<Vec<ProfileProjection>, String> {
 	let RequiredSet =
@@ -3736,6 +3820,7 @@ pub fn PrimaryPolicy(Descriptor:&Descriptor) -> CapabilityPolicy {
 /// not a resolved Land profile.
 pub fn ProfileProjectionFor(
 	Root:&std::path::Path,
+
 	Profile:&str,
 ) -> Result<ProfileProjection, String> {
 	let Rendered = RenderArtifacts(Root)?;
@@ -3832,6 +3917,7 @@ pub fn Manifest(Root:&std::path::Path) -> Result<SurfaceManifest, String> {
 /// Returns a read/parse error for the base Tauri config.
 pub fn ManifestFrom(
 	Root:&std::path::Path,
+
 	Rendered:&Artifacts,
 ) -> Result<SurfaceManifest, String> {
 	let BaseConfig = crate::Tools::TauriConfig::ReadBase(Root)?;
@@ -4097,7 +4183,9 @@ pub fn Input_Rows(
 /// `Metadata.Surface`.
 fn RenderCertificate(
 	Root:&std::path::Path,
+
 	Outputs:&[(String, String)],
+
 	Manifest:&SurfaceManifest,
 ) -> Result<String, String> {
 	let Key = crate::Tools::Derive::TauriSurface_Key(Root)
@@ -4127,21 +4215,36 @@ fn RenderCertificate(
 
 	let Certificate = Hosted::Derivation::Certificate {
 		Schema:Hosted::Certificate::Schema.to_string(),
+
 		Machine:Hosted::Derivation::MachineVersion.to_string(),
+
 		Domain:crate::Tools::Derive::TAURI_SURFACE_DOMAIN_ID.to_string(),
+
 		Generator:String::from("Maintain Tools TauriSurface"),
+
 		Version:<crate::Tools::Derive::TauriSurfaceDomain as Hosted::Derivation::Domain>::VERSION
 			.to_string(),
+
 		Input:Key.clone(),
+
 		Key,
+
 		Dependencies:Vec::new(),
+
 		Stages:Vec::new(),
+
 		Inputs,
+
 		Outputs,
+
 		Findings:Vec::new(),
+
 		Invariants:Vec::new(),
+
 		Regen:REGENERATE_COMMAND.to_string(),
+
 		Policy:String::from("CheckedIn"),
+
 		Metadata,
 	};
 

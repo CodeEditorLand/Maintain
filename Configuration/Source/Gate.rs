@@ -301,6 +301,7 @@ pub fn Fn() -> Vec<crate::Gate::Outcome::Struct> {
 
 	Out.push(crate::Gate::Outcome::Struct::New(
 		"GenerationProvenanceFreshnessCheck",
+
 		crate::Gate::Generation::Check::Generation_Provenance_Freshness_Check::Fn(),
 	));
 

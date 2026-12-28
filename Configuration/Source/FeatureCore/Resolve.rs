@@ -2,18 +2,18 @@
 //!
 //! ## Contract
 //!
-//! - `Snapshot(&Template::Profiles::Resolve::Resolved) -> FeatureSnapshot`:
-//!   the pure resolution of one generated profile/flavor: every capability
-//!   value (environment `Tier<Name>` or the registry default), the derived
-//!   tier/flag features, the merged Cargo feature list, the build-time defines,
-//!   one `SnapshotFeature` row per registry feature (enabled, availability,
+//! - `Snapshot(&Template::Profiles::Resolve::Resolved) -> FeatureSnapshot`: the
+//!   pure resolution of one generated profile/flavor: every capability value
+//!   (environment `Tier<Name>` or the registry default), the derived tier/flag
+//!   features, the merged Cargo feature list, the build-time defines, one
+//!   `SnapshotFeature` row per registry feature (enabled, availability,
 //!   strategy, implementation, reason) and one `ConformanceHook` per enabled
 //!   feature.
 //! - Descriptor labels (`Shell`, `Workbench`, `Transport`, `Variant`) are
 //!   copied from the profile preset unchanged for compatibility. The four
 //!   Electron-labeled profiles are Tauri-built legacy Electron-compat shims;
-//!   their snapshots carry `Model::Electron_Compatibility` in
-//!   `Classification`, and no profile runs Electron.
+//!   their snapshots carry `Model::Electron_Compatibility` in `Classification`,
+//!   and no profile runs Electron.
 //! - `All(Root) -> Result<Vec<FeatureSnapshot>, String>`: loads the same
 //!   authored profile sources `Template::Profiles::Resolve::All` uses and maps
 //!   every resolved profile through `Snapshot`, so all 96 profiles (base and
@@ -27,8 +27,7 @@
 //! - Does not read files itself; `All` delegates to the existing profile
 //!   resolver and never keeps a second profile table.
 
-use std::collections::BTreeMap;
-use std::path::Path;
+use std::{collections::BTreeMap, path::Path};
 
 use super::{
 	Model::{
@@ -68,7 +67,9 @@ pub fn All(Root:&Path) -> Result<Vec<FeatureSnapshot>, String> {
 /// Whether one registry feature row is available in one profile/flavor.
 pub fn Available(
 	Row:&FeatureRow,
+
 	Profile:&crate::Template::Profiles::Resolve::Resolved,
+
 	Capabilities:&BTreeMap<String, String>,
 ) -> bool {
 	if matches!(Row.Policy, Policy::Reactor | Policy::ReactorUmbrella)
@@ -200,10 +201,9 @@ pub fn Snapshot(
 		// never compile-time omission (all five gates compile under
 		// `FeatureCore`).
 		let Active = match Row.Policy {
-			Policy::Route => Profile
-				.Route_Features
-				.iter()
-				.any(|Each| *Each == Row.ID),
+			Policy::Route => {
+				Profile.Route_Features.iter().any(|Each| *Each == Row.ID)
+			},
 
 			_ => Available(Row, Profile, &Capabilities),
 		};
@@ -219,12 +219,14 @@ pub fn Snapshot(
 				(Availability, String::from("enabled"))
 			},
 
-			(true, false) => (
-				Availability::Unavailable,
-				String::from(
-					"enabled under FeatureCore; route branch inactive for this profile flavor",
-				),
-			),
+			(true, false) => {
+				(
+					Availability::Unavailable,
+					String::from(
+						"enabled under FeatureCore; route branch inactive for this profile flavor",
+					),
+				)
+			},
 
 			(false, true) => {
 				let Reason = match Row.Policy {
@@ -234,25 +236,31 @@ pub fn Snapshot(
 						)
 					},
 
-					_ => String::from(
-						"available opt-in; not selected by this profile",
-					),
+					_ => {
+						String::from(
+							"available opt-in; not selected by this profile",
+						)
+					},
 				};
 
 				(Availability::Unavailable, Reason)
 			},
 
-			(false, false) => (
-				Availability::Unavailable,
-				String::from("not available for this profile/flavor"),
-			),
+			(false, false) => {
+				(
+					Availability::Unavailable,
+					String::from("not available for this profile/flavor"),
+				)
+			},
 		};
 
 		let Implementation = match Enabled {
-			true => match Availability {
-				Availability::Reactor => Row.Reactor.to_string(),
+			true => {
+				match Availability {
+					Availability::Reactor => Row.Reactor.to_string(),
 
-				_ => Row.NonReactor.to_string(),
+					_ => Row.NonReactor.to_string(),
+				}
 			},
 
 			false => String::new(),
@@ -282,26 +290,43 @@ pub fn Snapshot(
 
 	FeatureSnapshot {
 		Schema:super::Contract::SnapshotSchema.to_string(),
+
 		Profile:Profile.Name.clone(),
+
 		Base:Profile.Base.clone(),
+
 		Flavor:Profile.Flavor.clone(),
+
 		Shell:Profile.Shell.clone(),
+
 		Workbench:Profile.Workbench.clone(),
+
 		ExtensionHost:Profile.ExtensionHost.clone(),
+
 		Transport:Profile.Transport.clone(),
+
 		Classification:match Profile.Shell.as_str() {
 			"Electron" => Model::Electron_Compatibility.to_string(),
 
 			_ => String::new(),
 		},
+
 		Reactor:Profile.Reactor,
+
 		CargoProfile:Profile.Cargo_Profile.clone(),
+
 		CargoFeatures,
+
 		ProfileFeatures:Profile.Features.clone(),
+
 		DerivedFeatures:Derived,
+
 		Capabilities,
+
 		Defines,
+
 		Features,
+
 		Conformance,
 	}
 }
@@ -325,6 +350,7 @@ pub fn Effective_Features(
 	// `Features` list. Read that projection when the generator published it;
 	// fall back to the same pure composer for hand-built profile snapshots.
 	let Air_Features:Vec<String> = match Profile.Environment.get("AirFeatures")
+
 	{
 		Some(Value) => Value
 			.split(',')
@@ -336,9 +362,11 @@ pub fn Effective_Features(
 		None => {
 			crate::Build::Resolution::Route::Output::Cargo_Features::Air_Features(
 				Profile.Reactor,
+
 				crate::Build::Resolution::Route::Output::Features::Is_Rest_Shell(
 					&Profile.Shell,
 				),
+
 				None,
 			)
 		},

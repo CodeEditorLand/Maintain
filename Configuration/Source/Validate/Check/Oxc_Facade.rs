@@ -155,24 +155,34 @@ fn Is_Allowed(Relative:&str) -> bool {
 pub struct Counts {
 	/// Files with at least one direct `use`/`extern crate` line.
 	pub Direct_Import_Files:usize,
+
 	/// Direct `use`/`extern crate` lines.
 	pub Direct_Import_Lines:usize,
+
 	/// Files that still name `oxc_ast_visit` directly.
 	pub Ast_Visit_Files:usize,
+
 	/// Non-import code lines with an inline upstream crate path.
 	pub Qualified_Path_Lines:usize,
+
 	/// Production files that use the facade (`Oxc`/`Traverse`).
 	pub Facade_Files:usize,
+
 	/// Production Rust files scanned.
 	pub Files_Scanned:usize,
+
 	/// Files skipped by the allowlist.
 	pub Files_Allowed:usize,
+
 	/// Per-scope direct-import file counts.
 	pub Scopes:std::collections::BTreeMap<String, usize>,
+
 	/// Sample paths for files with direct imports.
 	pub Direct_Samples:Vec<String>,
+
 	/// Sample `path:line` entries for inline qualified paths.
 	pub Qualified_Samples:Vec<String>,
+
 	/// Sample paths for direct `oxc_ast_visit` files.
 	pub Ast_Visit_Samples:Vec<String>,
 }
@@ -311,8 +321,11 @@ pub fn Scan(Root:&std::path::Path) -> Counts {
 
 	let Walk_Options = Walk_Options {
 		Extensions:Some(&[".rs"]),
+
 		Ignore_Dirs,
+
 		Ignore_File:Some(&Ignore),
+
 		Max_Bytes:None,
 	};
 
@@ -361,6 +374,7 @@ fn Rule_Value(Counts:&Counts, Name:&str) -> usize {
 
 fn Baseline_Number(
 	Rules:&serde_json::Map<String, serde_json::Value>,
+
 	Name:&str,
 ) -> f64 {
 	match Rules.get(Name) {
@@ -388,8 +402,10 @@ pub fn Run(Options:&Options::Struct) -> Report::Report {
 
 	Report.Info(
 		"rust scan",
+
 		&format!(
 			"{} production Rust file(s) scanned; {} file(s) already use the Syntactic facade; {} file(s) skipped by the facade/build-script allowlist",
+
 			Counts.Files_Scanned, Counts.Facade_Files, Counts.Files_Allowed
 		),
 	);
@@ -416,10 +432,10 @@ pub fn Run(Options:&Options::Struct) -> Report::Report {
 		}
 
 		let Value = serde_json::json!({
-			"Schema": 1,
-			"Note": "Ratchet for direct oxc_*/tsrs_*/lightningcss/oxc_sourcemap imports outside Substrate/Syntactic. Lowering a count is progress; re-run --UpdateBaseline to lock it in. Tests, generated/build output and allowlisted build scripts are excluded.",
 			"GeneratedBy": "Maintain Validate --Only oxc-facade --UpdateBaseline",
+			"Note": "Ratchet for direct oxc_*/tsrs_*/lightningcss/oxc_sourcemap imports outside Substrate/Syntactic. Lowering a count is progress; re-run --UpdateBaseline to lock it in. Tests, generated/build output and allowlisted build scripts are excluded.",
 			"Rules": Rule_Counts,
+			"Schema": 1,
 			"Scopes": Scope_Counts,
 		});
 
@@ -451,6 +467,7 @@ pub fn Run(Options:&Options::Struct) -> Report::Report {
 	} else {
 		Report.Error(
 			"ratchet baseline",
+
 			&format!(
 				"{Baseline_Relative} is missing; run `Maintain Validate --Only oxc-facade --UpdateBaseline`"
 			),
@@ -479,15 +496,19 @@ pub fn Run(Options:&Options::Struct) -> Report::Report {
 
 			Report.Error(
 				&format!("ratchet {Name} regressed"),
+
 				&format!(
 					"{Count} > baseline {Allowed} (+{}); import raw toolkits only through `Syntactic::TypeScript::{{Oxc, Traverse}}`; samples: {}",
+
 					Count as f64 - Allowed,
+
 					crate::Validate::Repository::Sample(Samples, 12)
 				),
 			);
 		} else if (Count as f64) < Allowed {
 			Report.Info(
 				&format!("ratchet {Name}"),
+
 				&format!(
 					"debt reduced: {Count} < baseline {Allowed}; run --UpdateBaseline to lock it in"
 				),
@@ -500,10 +521,13 @@ pub fn Run(Options:&Options::Struct) -> Report::Report {
 	if Counts.Ast_Visit_Files > 0 {
 		Report.Error(
 			"direct oxc_ast_visit imports remain",
+
 			&format!(
 				"use `Syntactic::TypeScript::Traverse::{{Visit, VisitMut, walk, walk_mut}}`; files: {}",
+
 				crate::Validate::Repository::Sample(
 					&Counts.Ast_Visit_Samples,
+
 					12
 				)
 			),

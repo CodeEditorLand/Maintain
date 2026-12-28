@@ -71,10 +71,15 @@ pub fn Fn(RepoRoot:&std::path::Path) -> Result<Artifacts, String> {
 
 fn RenderCertificate(
 	RepoRoot:&std::path::Path,
+
 	ProtocolText:&str,
+
 	RouteText:&str,
+
 	KeysText:&str,
+
 	SCMCount:usize,
+
 	LanguageCount:usize,
 ) -> Result<String, String> {
 	let Key = crate::Derivation::FactKeys::Key_Of(RepoRoot)
@@ -85,8 +90,8 @@ fn RenderCertificate(
 	Metadata.insert(
 		String::from("Counts"),
 		serde_json::json!({
-			"SCMMethods": SCMCount,
 			"LanguageFeatureChannels": LanguageCount,
+			"SCMMethods": SCMCount,
 		}),
 	);
 
@@ -97,14 +102,23 @@ fn RenderCertificate(
 
 	let Certificate = Hosted::Derivation::Certificate {
 		Schema:super::Constants::Schema.to_string(),
+
 		Machine:Hosted::Derivation::MachineVersion.to_string(),
+
 		Domain:super::Constants::Domain_ID.to_string(),
+
 		Generator:super::Constants::Generator.to_string(),
+
 		Version:super::Constants::Version.to_string(),
+
 		Input:Key.clone(),
+
 		Key,
+
 		Dependencies:Vec::new(),
+
 		Stages:Vec::new(),
+
 		Inputs:vec![
 			Hosted::Certificate::DigestRow::From_Bytes(
 				super::Constants::ProtocolFact,
@@ -117,6 +131,7 @@ fn RenderCertificate(
 				RouteText.as_bytes(),
 			),
 		],
+
 		Outputs:vec![
 			Hosted::Certificate::DigestRow::From_Bytes(
 				super::Constants::KeysRust,
@@ -125,10 +140,15 @@ fn RenderCertificate(
 			)
 			.With_Policy(super::Constants::Policy),
 		],
+
 		Findings:Vec::new(),
+
 		Invariants:Vec::new(),
+
 		Regen:super::Constants::Regen.to_string(),
+
 		Policy:super::Constants::Policy.to_string(),
+
 		Metadata,
 	};
 

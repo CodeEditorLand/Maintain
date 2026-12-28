@@ -12,8 +12,9 @@
 //!   - `--Check`: `Catalog::Check_One` recomputes in memory and compares every
 //!     rendered artifact with the committed file; writes nothing and refuses
 //!     with the stale/missing paths when any differs.
-//! - `MUST` keep all parsing/joining/rendering in `FeatureCore::Derive`/`Render`
-//!   and the engine; this handler only maps the verb onto the catalog row.
+//! - `MUST` keep all parsing/joining/rendering in
+//!   `FeatureCore::Derive`/`Render` and the engine; this handler only maps the
+//!   verb onto the catalog row.
 //!
 //! ## Limits
 //!
@@ -27,6 +28,7 @@ pub fn Fn(Check:bool) -> Type<()> {
 
 	match Check {
 		true => crate::Facts::Ensure::Check(&LandRoot),
+
 		false => crate::Facts::Ensure::Auto(&LandRoot),
 	}
 	.map_err(crate::Runtime::Error::Enum::Refused)?;

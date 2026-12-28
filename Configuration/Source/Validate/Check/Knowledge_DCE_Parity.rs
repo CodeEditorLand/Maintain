@@ -339,7 +339,9 @@ pub fn Run(Options:&Options::Struct) -> Report::Report {
 
 		Report.Check(
 			"State.json cache metadata agrees with Certificate.json and the recomputed stages",
+
 			Problems.is_empty(),
+
 			&Problems.join("; "),
 		);
 	}
@@ -448,12 +450,18 @@ pub fn Run(Options:&Options::Struct) -> Report::Report {
 
 	Report.Info(
 		"inventory",
+
 		&format!(
 			"{} profiles, {} variants, {} tier capabilities, {} routed prefixes, {} shared defines",
+
 			Count("Profiles"),
+
 			Count("Variants"),
+
 			Count("Capabilities"),
+
 			Count("RoutePrefixes"),
+
 			Count("SharedDefines")
 		),
 	);

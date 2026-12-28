@@ -103,6 +103,7 @@ pub fn Fn(Root:&Path) -> Result<Matrix, String> {
 		// runtime adapter naming the branches each flavor activates.
 		if Features.iter().any(|Each| {
 			Each.as_str()
+
 				== crate::Build::Resolution::Route::Output::Features::Core_Feature
 		}) {
 			for Gate in crate::Build::Resolution::Route::Output::Features::Core_Route_Gates
@@ -137,7 +138,9 @@ pub fn Fn(Root:&Path) -> Result<Matrix, String> {
 
 		let Slice = SliceRow {
 			Services:Knowledge.Slice("services", &Sides),
+
 			Channels:Knowledge.Slice("channels", &Sides),
+
 			Commands:Knowledge.Slice("commands", &Sides),
 		};
 
@@ -293,36 +296,53 @@ pub fn Fn(Root:&Path) -> Result<Matrix, String> {
 
 	let KnowledgeRow = KnowledgeRow {
 		Counts:Knowledge.Counts.clone(),
+
 		ServicesBySide:Knowledge.ServicesBySide.clone(),
+
 		ChannelsBySide:Knowledge.ChannelsBySide.clone(),
+
 		CommandsBySide:Knowledge.CommandsBySide.clone(),
 	};
 
 	let Counts = CountsRow {
 		Profiles:Profiles.len(),
+
 		Features:Features.len(),
+
 		FeaturesSelected:Features
 			.iter()
 			.filter(|Each| Each.SelectedCount > 0)
 			.count(),
+
 		FeaturesOptIn:Features
 			.iter()
 			.filter(|Each| Each.Category == "OptIn")
 			.count(),
+
 		Capabilities:CapabilityRows.len(),
+
 		KnowledgeRows:Knowledge.Counts.values().sum(),
 	};
 
 	let mut Matrix = Matrix {
 		Version:Contract::Version.to_string(),
+
 		Domain:Contract::DomainID.to_string(),
+
 		Profiles,
+
 		Features,
+
 		Capabilities:CapabilityRows,
+
 		Knowledge:KnowledgeRow,
+
 		Invariants,
+
 		Gaps,
+
 		Counts,
+
 		Digest:String::new(),
 	};
 
@@ -361,9 +381,11 @@ pub struct Domain;
 
 impl Hosted::Derivation::Domain for Domain {
 	type Input = Input;
+
 	type Output = Matrix;
 
 	const ID:&'static str = Contract::DomainID;
+
 	const VERSION:&'static str = Contract::Version;
 
 	fn Fingerprint(
@@ -414,6 +436,7 @@ impl Hosted::Derivation::Domain for Domain {
 
 	fn Derive(
 		Input:&Self::Input,
+
 		Context:&Hosted::Derivation::Context,
 	) -> Result<Self::Output, Hosted::Derivation::Error> {
 		let Matrix = Fn(&Input.Root)
@@ -441,7 +464,9 @@ impl Hosted::Derivation::Domain for Domain {
 
 	fn Provenance(
 		Input:&Self::Input,
+
 		Output:&Self::Output,
+
 		Certificate:&mut Hosted::Derivation::Certificate,
 	) {
 		super::Matrix::Stamp(Input, Output, Certificate);
@@ -449,6 +474,7 @@ impl Hosted::Derivation::Domain for Domain {
 
 	fn Artifacts(
 		Input:&Self::Input,
+
 		Output:&Self::Output,
 	) -> Vec<Hosted::Derivation::Artifact> {
 		let Dir = Contract::Join(&Input.Root, Contract::ArtifactDirectory);

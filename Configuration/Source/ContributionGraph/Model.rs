@@ -20,29 +20,53 @@ use serde::{Deserialize, Serialize};
 #[serde(default)]
 pub struct ProfileLiveness {
 	pub Profile:String,
+
 	pub Shell:String,
+
 	pub Workbench:String,
+
 	pub ExtensionHost:String,
+
 	pub Product:String,
+
 	pub Variant:String,
+
 	pub Features:Vec<String>,
+
 	pub ReachableSides:Vec<String>,
+
 	pub LiveEntries:Vec<String>,
+
 	pub LiveCommands:usize,
+
 	pub LiveMenus:usize,
+
 	pub LiveKeybindings:usize,
+
 	pub LiveConfigurations:usize,
+
 	pub LiveViews:usize,
+
 	pub LiveViewContainers:usize,
+
 	pub LiveContextKeys:usize,
+
 	pub LiveAPIProposals:usize,
+
 	pub LiveActivationEvents:usize,
+
 	pub LiveExtensionDependencies:usize,
+
 	pub LiveLanguages:usize,
+
 	pub LiveGrammars:usize,
+
 	pub LiveThemes:usize,
+
 	pub LiveExtensions:usize,
+
 	pub LiveModules:usize,
+
 	pub LiveExtensionPoints:usize,
 }
 
@@ -51,8 +75,11 @@ pub struct ProfileLiveness {
 #[serde(default)]
 pub struct GraphFinding {
 	pub Severity:String,
+
 	pub Code:String,
+
 	pub Message:String,
+
 	pub Subject:Option<String>,
 }
 
@@ -61,6 +88,7 @@ pub struct GraphFinding {
 #[serde(default)]
 pub struct GateDefinition {
 	pub Kind:String,
+
 	pub Expression:String,
 }
 
@@ -69,6 +97,7 @@ pub struct GateDefinition {
 #[serde(default)]
 pub struct InputDigest {
 	pub Path:String,
+
 	pub SHA256:String,
 }
 
@@ -77,7 +106,9 @@ pub struct InputDigest {
 #[serde(default)]
 pub struct Orphan {
 	pub Kind:String,
+
 	pub ID:String,
+
 	pub Reason:String,
 }
 
@@ -86,8 +117,11 @@ pub struct Orphan {
 #[serde(default)]
 pub struct PruneCandidate {
 	pub Kind:String,
+
 	pub ID:String,
+
 	pub Reason:String,
+
 	pub Confidence:String,
 }
 

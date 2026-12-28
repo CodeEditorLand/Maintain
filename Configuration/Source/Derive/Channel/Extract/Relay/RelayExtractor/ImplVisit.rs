@@ -32,7 +32,9 @@ impl crate::Derive::Editor::Parse::Visit::Trait<Vec<Relay::Struct>>
 							) => {
 								Collect(
 									&Array.elements,
+
 									self.Events,
+
 									&mut Pairs,
 								)
 							},

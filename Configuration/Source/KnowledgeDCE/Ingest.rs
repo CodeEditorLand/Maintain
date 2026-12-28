@@ -57,6 +57,7 @@ use super::{
 #[derive(Clone, Debug)]
 pub struct Ingested {
 	pub Values:Values,
+
 	pub Digests:BTreeMap<String, String>,
 }
 
@@ -473,26 +474,37 @@ pub fn Fn(Root:&Path) -> Result<Ingested, String> {
 
 	let Values = Values {
 		ProfileDescriptors:Profile_Descriptors(),
+
 		ProfileEnvs:Env_Raw
 			.iter()
 			.map(|(Name, Text)| (Name.clone(), Parse_Env(Text)))
 			.collect(),
+
 		TierRows:Tier_Rows(),
+
 		ChannelRouteTier:Route_Tier(),
+
 		ChannelRouteAlias:Route_Alias(),
+
 		RoutePredicatePrefixes:Common::IPC::Channel::Route::Predicate
 			.iter()
 			.map(|Each| (*Each).to_string())
 			.collect(),
+
 		ChannelPrefixes:Channel_Prefixes(),
+
 		MountainOwnedRoutes:super::Parse::Pins(
 			Raw.get(MountainOwnedSource).map(String::as_str).unwrap_or(""),
 		),
+
 		ShimLevels:super::Parse::ShimLevels(
 			Raw.get(ShimLevelSource).map(String::as_str).unwrap_or(""),
 		),
+
 		Overlays,
+
 		DefineTable:Define_Rows(),
+
 		Facts:Parse_Facts(&Fact_Raw)?,
 	};
 

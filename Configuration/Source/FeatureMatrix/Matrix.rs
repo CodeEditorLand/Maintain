@@ -32,26 +32,47 @@ use serde::{Deserialize, Serialize};
 #[derive(Clone, Debug, Serialize, Deserialize, PartialEq, Eq)]
 pub struct ProfileRow {
 	pub Name:String,
+
 	pub Base:String,
+
 	pub Preset:String,
+
 	pub Shell:String,
+
 	pub Workbench:String,
+
 	pub ExtensionHost:String,
+
 	pub Transport:String,
+
 	pub LandRoute:String,
+
 	pub Variant:String,
+
 	pub Product:String,
+
 	pub Flavor:String,
+
 	pub CargoProfile:String,
+
 	pub Reactor:bool,
+
 	pub DevLog:bool,
+
 	pub Icon:String,
+
 	pub Features:Vec<String>,
+
 	pub RouteFeatures:Vec<String>,
+
 	pub DerivedFeatures:Vec<String>,
+
 	pub Tiers:BTreeMap<String, String>,
+
 	pub Shim:String,
+
 	pub ReachableSides:Vec<String>,
+
 	pub Knowledge:SliceRow,
 }
 
@@ -59,7 +80,9 @@ pub struct ProfileRow {
 #[derive(Clone, Debug, Serialize, Deserialize, PartialEq, Eq)]
 pub struct SliceRow {
 	pub Services:usize,
+
 	pub Channels:usize,
+
 	pub Commands:usize,
 }
 
@@ -67,13 +90,21 @@ pub struct SliceRow {
 #[derive(Clone, Debug, Serialize, Deserialize, PartialEq, Eq)]
 pub struct FeatureRow {
 	pub Crate:String,
+
 	pub Name:String,
+
 	pub Definition:Vec<String>,
+
 	pub CfgRefs:usize,
+
 	pub SelectedBy:Vec<String>,
+
 	pub SelectedCount:usize,
+
 	pub DefaultMember:bool,
+
 	pub UmbrellaMember:bool,
+
 	pub Category:String,
 }
 
@@ -81,10 +112,15 @@ pub struct FeatureRow {
 #[derive(Clone, Debug, Serialize, Deserialize, PartialEq, Eq)]
 pub struct CapabilityRow {
 	pub Name:String,
+
 	pub Default:String,
+
 	pub Values:Vec<String>,
+
 	pub ProfilesNonDefault:Vec<String>,
+
 	pub Defines:Vec<String>,
+
 	pub CargoFeatures:Vec<String>,
 }
 
@@ -92,8 +128,11 @@ pub struct CapabilityRow {
 #[derive(Clone, Debug, Serialize, Deserialize, PartialEq, Eq)]
 pub struct KnowledgeRow {
 	pub Counts:BTreeMap<String, usize>,
+
 	pub ServicesBySide:BTreeMap<String, usize>,
+
 	pub ChannelsBySide:BTreeMap<String, usize>,
+
 	pub CommandsBySide:BTreeMap<String, usize>,
 }
 
@@ -101,7 +140,9 @@ pub struct KnowledgeRow {
 #[derive(Clone, Debug, Serialize, Deserialize, PartialEq, Eq)]
 pub struct InvariantRow {
 	pub ID:String,
+
 	pub Ok:bool,
+
 	pub Detail:String,
 }
 
@@ -109,6 +150,7 @@ pub struct InvariantRow {
 #[derive(Clone, Debug, Serialize, Deserialize, PartialEq, Eq)]
 pub struct GapRow {
 	pub ID:String,
+
 	pub Detail:String,
 }
 
@@ -116,10 +158,15 @@ pub struct GapRow {
 #[derive(Clone, Debug, Serialize, Deserialize, PartialEq, Eq)]
 pub struct CountsRow {
 	pub Profiles:usize,
+
 	pub Features:usize,
+
 	pub FeaturesSelected:usize,
+
 	pub FeaturesOptIn:usize,
+
 	pub Capabilities:usize,
+
 	pub KnowledgeRows:usize,
 }
 
@@ -127,14 +174,23 @@ pub struct CountsRow {
 #[derive(Clone, Debug, Serialize, Deserialize, PartialEq, Eq)]
 pub struct Matrix {
 	pub Version:String,
+
 	pub Domain:String,
+
 	pub Profiles:Vec<ProfileRow>,
+
 	pub Features:Vec<FeatureRow>,
+
 	pub Capabilities:Vec<CapabilityRow>,
+
 	pub Knowledge:KnowledgeRow,
+
 	pub Invariants:Vec<InvariantRow>,
+
 	pub Gaps:Vec<GapRow>,
+
 	pub Counts:CountsRow,
+
 	pub Digest:String,
 }
 
@@ -181,7 +237,9 @@ pub fn JSON(Matrix:&Matrix) -> Result<String, String> {
 /// digest, summary counts, gaps and output schema.
 pub fn Stamp(
 	Input:&super::Derive::Input,
+
 	Matrix:&Matrix,
+
 	Certificate:&mut Hosted::Derivation::Certificate,
 ) {
 	use Hosted::Certificate::{DigestRow, Invariant};

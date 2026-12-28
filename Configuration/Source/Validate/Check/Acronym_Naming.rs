@@ -6,8 +6,9 @@
 //!   acronym casing: `JSON`, `HTTP`, `ID`/`IDs`, `URL`, `URI`, `API`, `DTO`,
 //!   `SCM`, `NLS`, `DCE`, `PID`, `CWD`, `ACL`, `gRPC`, `OTel`, `VSCode`,
 //!   `GitHub`, `WebSocket`, `OAuth`, `GraphQL` (and the rest of the registry
-//!   baseline in `Substrate/Store/Source/Build/Emit/Command_Registry/Acronym.rs`
-//!   plus the internal tokens listed below).
+//!   baseline in
+//!   `Substrate/Store/Source/Build/Emit/Command_Registry/Acronym.rs` plus the
+//!   internal tokens listed below).
 //! - Boundary rules mirror `Command_Registry::Acronym::Valid`: a mixed-case
 //!   token matches at the end of an identifier or before `_`, `.`, an ASCII
 //!   digit or an ASCII uppercase letter; a plural `s` is accepted only before a
@@ -24,9 +25,9 @@
 //! - Only identifiers outside comments and string literals are scanned, so
 //!   upstream wire strings, documentation prose and test fixture text cannot
 //!   create findings. Upstream-ported trees (`Element/Mountain/Configuration/
-//!   Source/VSCode/**`), generated directories (`Generated`, `.config`),
-//!   build output (`Target`, `dist`, `node_modules`), vendored code
-//!   (`TestHarness`, `vendor`, `Dependency`) and docs are not scanned.
+//!   Source/VSCode/**`), generated directories (`Generated`, `.config`), build
+//!   output (`Target`, `dist`, `node_modules`), vendored code (`TestHarness`,
+//!   `vendor`, `Dependency`) and docs are not scanned.
 //! - Baseline update: `Maintain Validate --Only acronym-naming
 //!   --UpdateBaseline` writes `Element/Maintain/Configuration/Validate/
 //!   Baseline/acronym-naming.json`. The validator is read-only otherwise.
@@ -41,8 +42,8 @@
 //! - Files larger than 4 MiB are skipped as generated or vendored.
 //! - The baseline is vocabulary-based: once a legacy word is allowed, a new
 //!   occurrence of that same legacy word is not counted as new debt. The
-//!   validator never rewrites legacy debt; fixing a legacy word is progress
-//!   and `--UpdateBaseline` locks the smaller vocabulary in.
+//!   validator never rewrites legacy debt; fixing a legacy word is progress and
+//!   `--UpdateBaseline` locks the smaller vocabulary in.
 //! - A brand-new external identifier whose acronym segment was never seen in
 //!   the tree before is reported once as a warning; review its provenance and
 //!   either rename the wrapper or refresh the baseline with evidence.
@@ -73,11 +74,11 @@ pub const Baseline_Relative:&str =
 	"Element/Maintain/Configuration/Validate/Baseline/acronym-naming.json";
 
 /// First-party roots scanned by the naming ratchet.
-const Roots:&[&str] = &["Element", "Substrate", "Container", "Script", "Require"];
+const Roots:&[&str] =
+	&["Element", "Substrate", "Container", "Script", "Require"];
 
 /// Source suffixes whose identifiers are scanned.
-const Extensions:&[&str] =
-	&[".rs", ".ts", ".tsx", ".js", ".mjs", ".cjs"];
+const Extensions:&[&str] = &[".rs", ".ts", ".tsx", ".js", ".mjs", ".cjs"];
 
 /// Directories never descended into: build output, generated code, vendored
 /// code, documentation and fixtures.
@@ -109,16 +110,20 @@ const Ignored_Prefixes:&[&str] =
 /// Maximum source file size scanned; larger files are generated or vendored.
 const Max_Bytes:u64 = 4 * 1024 * 1024;
 
-
 /// Acronym mappings and the boundary rule are owned by the canonical
-/// `Store::Build::Emit::Command_Registry::Acronym` module; the validator only
-/// scans identifiers and never keeps a second copy of the table.
+/// `Store::Build::Emit::Command_Registry::Acronym` module; the validator
+/// only scans identifiers and never keeps a second copy of the table.
 pub use Store::Build::Emit::Command_Registry::Acronym::{
 	All_Caps_Improper,
+
 	Find_Improper,
+
 	Internal_Mappings,
+
 	Normalize,
+
 	Registry_Mappings,
+
 	Valid,
 };
 
@@ -127,8 +132,10 @@ pub use Store::Build::Emit::Command_Registry::Acronym::{
 pub struct Counts {
 	/// Number of source files scanned.
 	pub Files_Scanned:usize,
+
 	/// Candidate word to up to eight `file:line` samples.
 	pub Words:BTreeMap<String, Vec<String>>,
+
 	/// Total candidate occurrences (words may repeat).
 	pub Occurrences:usize,
 }
@@ -137,9 +144,7 @@ pub struct Counts {
 fn Is_Environment_Style(Identifier:&str) -> bool {
 	Identifier.contains('_')
 		&& Identifier.bytes().all(|Byte| {
-			Byte == b'_'
-				|| Byte.is_ascii_digit()
-				|| Byte.is_ascii_uppercase()
+			Byte == b'_' || Byte.is_ascii_digit() || Byte.is_ascii_uppercase()
 		})
 }
 
@@ -157,7 +162,9 @@ fn Record(Word:&str, Location:&str, Counts:&mut Counts) {
 /// the dependency-graph validator so both use the same source lexer.
 pub(crate) fn Visit_Identifiers(
 	Text:&str,
+
 	Script:bool,
+
 	On:&mut dyn FnMut(&str, usize),
 ) {
 	let Bytes = Text.as_bytes();
@@ -306,9 +313,7 @@ pub(crate) fn Visit_Identifiers(
 					continue;
 				}
 
-				if Index + 2 < Len
-					&& Bytes[Index + 2] == b'\''
-					&& Next != b'\n'
+				if Index + 2 < Len && Bytes[Index + 2] == b'\'' && Next != b'\n'
 				{
 					Index += 3;
 
@@ -412,10 +417,12 @@ fn Scan_Path(Relative:&str, Counts:&mut Counts) {
 		let Last = Position + 1 == Components.len();
 
 		let Stem = match Last {
-			true => Component
-				.rsplit_once('.')
-				.map(|(Stem, _)| Stem)
-				.unwrap_or(Component),
+			true => {
+				Component
+					.rsplit_once('.')
+					.map(|(Stem, _)| Stem)
+					.unwrap_or(Component)
+			},
 
 			false => *Component,
 		};
@@ -436,8 +443,11 @@ pub fn Scan(Root:&Path) -> Counts {
 
 	let Walk_Options = Walk_Options {
 		Extensions:Some(Extensions),
+
 		Ignore_Dirs,
+
 		Ignore_File:None,
+
 		Max_Bytes:Some(Max_Bytes),
 	};
 
@@ -495,9 +505,9 @@ pub fn Run(Options:&Options::Struct) -> Report::Report {
 		let Words:Vec<&String> = Counts.Words.keys().collect();
 
 		let Value = serde_json::json!({
-			"Schema": 1,
-			"Note": "Legacy non-canonical acronym words allowed by the naming ratchet. New words are reported as warnings; fix the producer instead of adding a word here unless its provenance is external or upstream.",
 			"GeneratedBy": "Maintain Validate --Only acronym-naming --UpdateBaseline",
+			"Note": "Legacy non-canonical acronym words allowed by the naming ratchet. New words are reported as warnings; fix the producer instead of adding a word here unless its provenance is external or upstream.",
+			"Schema": 1,
 			"Words": Words,
 		});
 
@@ -520,21 +530,21 @@ pub fn Run(Options:&Options::Struct) -> Report::Report {
 					.and_then(serde_json::Value::as_array)
 					.map(|Rows| {
 						Rows.iter()
-							.filter_map(|Row| {
-								Row.as_str().map(str::to_string)
-							})
+							.filter_map(|Row| Row.as_str().map(str::to_string))
 							.collect::<BTreeSet<String>>()
 					});
 
 				match Words {
 					Some(Words) => Allowed = Some(Words),
 
-					None => Report.Error(
-						"parse ratchet baseline",
-						&format!(
-							"{Baseline_Relative} has no `Words` array"
-						),
-					),
+					None => {
+						Report.Error(
+							"parse ratchet baseline",
+							&format!(
+								"{Baseline_Relative} has no `Words` array"
+							),
+						)
+					},
 				}
 			},
 
@@ -543,6 +553,7 @@ pub fn Run(Options:&Options::Struct) -> Report::Report {
 	} else {
 		Report.Error(
 			"ratchet baseline",
+
 			&format!(
 				"{Baseline_Relative} is missing; run `Maintain Validate --Only acronym-naming --UpdateBaseline`"
 			),
@@ -586,8 +597,10 @@ pub fn Run(Options:&Options::Struct) -> Report::Report {
 	} else {
 		Report.Info(
 			"new acronym debt",
+
 			&format!(
 				"{} word(s) absent from the baseline; rename the producer or review external/upstream provenance",
+
 				New_Words.len()
 			),
 		);

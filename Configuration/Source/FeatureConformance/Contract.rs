@@ -34,8 +34,7 @@ pub const Accept_Baseline_Regen:&str =
 	"cargo run -q -p Maintain -- FeatureConformance --AcceptBaseline";
 
 /// Generated artifact directory, relative to the Land root.
-pub const ArtifactDirectory:&str =
-	".config/land/generated/feature-conformance";
+pub const ArtifactDirectory:&str = ".config/land/generated/feature-conformance";
 
 /// Repository-relative path of the generated matrix artifact.
 pub const MatrixPath:&str =
@@ -94,11 +93,17 @@ pub const Scanner_Directory:&str =
 /// `ReactorOnly`, `LegacyOnly`, `OptInRequired` and `BuildOnly` are acceptable
 /// omissions; `DeclaredUnavailable` and `Unclassified` fail the gate.
 pub const Omission_NotApplicable:&str = "NotApplicable";
+
 pub const Omission_ReactorOnly:&str = "ReactorOnly";
+
 pub const Omission_LegacyOnly:&str = "LegacyOnly";
+
 pub const Omission_OptInRequired:&str = "OptInRequired";
+
 pub const Omission_BuildOnly:&str = "BuildOnly";
+
 pub const Omission_DeclaredUnavailable:&str = "DeclaredUnavailable";
+
 pub const Omission_Unclassified:&str = "Unclassified";
 
 /// The acceptable omission policies (no unclassified or declared-unavailable
@@ -113,32 +118,50 @@ pub const Accepted_Omissions:&[&str] = &[
 
 /// Selection labels: whether a cell is on by default or only when opted in.
 pub const Selection_Default:&str = "Default";
+
 pub const Selection_OptIn:&str = "OptIn";
+
 pub const Selection_Mixed:&str = "Mixed";
+
 pub const Selection_Unavailable:&str = "Unavailable";
+
 pub const Selection_Unclassified:&str = "Unclassified";
 
 /// Availability label used when no classification exists.
 pub const Availability_Unavailable:&str = "Unavailable";
+
 pub const Availability_Unclassified:&str = "Unclassified";
+
 pub const Availability_Degraded:&str = "Degraded";
 
 /// Parity status vocabulary across the Legacy and Reactor plans.
 pub const Parity_Both:&str = "BothAvailable";
+
 pub const Parity_ReactorOnly:&str = "ReactorOnly";
+
 pub const Parity_LegacyOnly:&str = "LegacyOnly";
+
 pub const Parity_OptIn:&str = "OptInOnly";
+
 pub const Parity_NotApplicable:&str = "NotApplicable";
+
 pub const Parity_ReactorDropped:&str = "ReactorDropped";
+
 pub const Parity_LegacyDropped:&str = "LegacyDropped";
+
 pub const Parity_DeclaredUnavailable:&str = "DeclaredUnavailable";
+
 pub const Parity_Unclassified:&str = "Unclassified";
 
 /// Regression status vocabulary against the behavior-loss baseline.
 pub const Regression_Dropped:&str = "Dropped";
+
 pub const Regression_Lost:&str = "Lost";
+
 pub const Regression_DefaultLost:&str = "DefaultLost";
+
 pub const Regression_Degraded:&str = "Degraded";
+
 pub const Regression_StrategyChanged:&str = "StrategyChanged";
 
 /// Inputs hashed into the engine fingerprint as files, in a fixed order. Every
@@ -185,6 +208,7 @@ pub fn Join(Root:&Path, Relative:&str) -> PathBuf {
 /// Returns a message naming the directory when it cannot be read.
 pub fn Directory_Files(
 	Root:&Path,
+
 	Relative:&str,
 ) -> Result<Vec<String>, String> {
 	fn Walk(At:&Path, Out:&mut Vec<PathBuf>) -> Result<(), String> {

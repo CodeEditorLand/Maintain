@@ -9,8 +9,9 @@
 //!   `Tiers[Capability] ?? "Mountain"`, then forces every pinned prefix to
 //!   `"Mountain"`.
 //! - `MUST` name the short input digests in the header so the generated helper
-//!   states which mirror it came from (mechanism: `Render/RouteDispatch.template`
-//!   real template asset filled through `crate::Render::Template::Fill`).
+//!   states which mirror it came from (mechanism:
+//!   `Render/RouteDispatch.template` real template asset filled through
+//!   `crate::Render::Template::Fill`).
 //! - `MUST` emit the static TypeScript helper from the real template asset, not
 //!   from Rust string literals.
 //!
@@ -33,6 +34,7 @@ use super::{
 /// The generated static dispatch helper for Wind/Sky.
 pub fn RouteDispatch(
 	Values:&Values,
+
 	Digests:&BTreeMap<String, String>,
 ) -> String {
 	let Short = |Path:&str| -> String {

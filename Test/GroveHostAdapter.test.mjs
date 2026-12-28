@@ -59,10 +59,7 @@ const RPC_METHODS = [
 
 test("Grove gRPC host adapter source files exist and are gated on grpc + wasm", () => {
 	for (const Relative of SERVER_FILES) {
-		assert.ok(
-			Exists(`${GROVE_SOURCE}/${Relative}`),
-			`${Relative} exists`,
-		);
+		assert.ok(Exists(`${GROVE_SOURCE}/${Relative}`), `${Relative} exists`);
 	}
 	const Host = GroveRead("Host.rs");
 	assert.match(
@@ -312,7 +309,13 @@ test("GroveEventStream streams filtered events from adapter broadcasts", () => {
 		/self\.server\.events\.subscribe\(\)/,
 		"subscribe_events creates a broadcast receiver",
 	);
-	for (const Kind of ["Activated", "Deactivated", "Error", "ApiCall", "ConfigurationChanged"]) {
+	for (const Kind of [
+		"Activated",
+		"Deactivated",
+		"Error",
+		"ApiCall",
+		"ConfigurationChanged",
+	]) {
 		assert.match(
 			GroveRead("Host/Server/Methods/Service.rs") +
 				GroveRead("Host/Server/Methods/API.rs"),
@@ -345,7 +348,9 @@ test("Host CLI verb is wired from parser to server", () => {
 	]) {
 		assert.match(
 			Verb,
-			new RegExp(`${Field}:(?:String|bool|u64|Vec<String>|Option<PathBuf>)`),
+			new RegExp(
+				`${Field}:(?:String|bool|u64|Vec<String>|Option<PathBuf>)`,
+			),
 			`Host verb carries ${Field}`,
 		);
 	}
@@ -390,7 +395,10 @@ test("profiles and Mountain stay honestly unavailable until a binary is built an
 		false,
 		"no Element/Grove build tree",
 	);
-	for (const Binary of ["Target/debug/Grove.exe", "Target/release/Grove.exe"]) {
+	for (const Binary of [
+		"Target/debug/Grove.exe",
+		"Target/release/Grove.exe",
+	]) {
 		assert.equal(Exists(Binary), false, `no built ${Binary}`);
 	}
 	assert.doesNotMatch(
@@ -406,7 +414,9 @@ test("profiles and Mountain stay honestly unavailable until a binary is built an
 		"GroveWASM stays unavailable in Mountain",
 	);
 	assert.match(
-		Read("Element/Mountain/Configuration/Source/Binary/Main/AppLifecycle/PostSetup.rs"),
+		Read(
+			"Element/Mountain/Configuration/Source/Binary/Main/AppLifecycle/PostSetup.rs",
+		),
 		/ExtensionHost=GroveWASM is experimental\/unavailable: no runnable Grove host is launched/,
 		"PostSetup still warns honestly",
 	);
@@ -429,6 +439,14 @@ test("profiles and Mountain stay honestly unavailable until a binary is built an
 	const WasmStart = Hosting.indexOf("WASM: {");
 	const WebWorkerStart = Hosting.indexOf("WebWorker: {", WasmStart);
 	const WasmRow = Hosting.slice(WasmStart, WebWorkerStart);
-	assert.match(WasmRow, /Mode: "Unsupported"/, "Cocoon WASM row still refuses");
-	assert.match(WasmRow, /Supported: false/, "Cocoon WASM row stays unsupported");
+	assert.match(
+		WasmRow,
+		/Mode: "Unsupported"/,
+		"Cocoon WASM row still refuses",
+	);
+	assert.match(
+		WasmRow,
+		/Supported: false/,
+		"Cocoon WASM row stays unsupported",
+	);
 });

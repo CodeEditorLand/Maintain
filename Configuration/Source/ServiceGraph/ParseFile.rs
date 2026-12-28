@@ -74,6 +74,7 @@ struct Collector<'t, 'a> {
 impl<'t, 'a> Syntactic::TypeScript::Traverse::Visit<'a> for Collector<'t, 'a> {
 	fn visit_import_declaration(
 		&mut self,
+
 		Node:&Syntactic::TypeScript::Oxc::Ast::ast::ImportDeclaration<'a>,
 	) {
 		if Node.import_kind
@@ -101,6 +102,7 @@ impl<'t, 'a> Syntactic::TypeScript::Traverse::Visit<'a> for Collector<'t, 'a> {
 						if !Imported.is_empty() && !Local.is_empty() {
 							self.Parsed.Imports.insert(
 								Local,
+
 								crate::ServiceGraph::Model::ImportBinding {
 									imported:Imported,
 
@@ -120,6 +122,7 @@ impl<'t, 'a> Syntactic::TypeScript::Traverse::Visit<'a> for Collector<'t, 'a> {
 
 	fn visit_variable_declaration(
 		&mut self,
+
 		Node:&Syntactic::TypeScript::Oxc::Ast::ast::VariableDeclaration<'a>,
 	) {
 		if Node.kind == Syntactic::TypeScript::Oxc::Ast::ast::VariableDeclarationKind::Const {
@@ -139,9 +142,11 @@ impl<'t, 'a> Syntactic::TypeScript::Traverse::Visit<'a> for Collector<'t, 'a> {
 								if let Some(
 									Syntactic::TypeScript::Oxc::Ast::ast::Argument::Identifier(Base),
 								) = Call.arguments.first()
+
 								{
 									self.Parsed.Refined.insert(
 										Ident.name.to_string(),
+
 										Base.name.to_string(),
 									);
 								}
@@ -159,6 +164,7 @@ impl<'t, 'a> Syntactic::TypeScript::Traverse::Visit<'a> for Collector<'t, 'a> {
 
 	fn visit_call_expression(
 		&mut self,
+
 		Node:&Syntactic::TypeScript::Oxc::Ast::ast::CallExpression<'a>,
 	) {
 		let CalleeName = match &Node.callee {
@@ -181,6 +187,7 @@ impl<'t, 'a> Syntactic::TypeScript::Traverse::Visit<'a> for Collector<'t, 'a> {
 			if Node.arguments.len() >= 2 {
 				if let Some(Syntactic::TypeScript::Oxc::Ast::ast::Argument::Identifier(Ident)) =
 					Node.arguments.first()
+
 				{
 					self.Parsed.Sets.push(
 						crate::ServiceGraph::Model::CollectionCall {
@@ -196,10 +203,12 @@ impl<'t, 'a> Syntactic::TypeScript::Traverse::Visit<'a> for Collector<'t, 'a> {
 		{
 			if Member.property.name.as_str() == "set"
 				&& IsCollection(&Member.object)
+
 				&& Node.arguments.len() >= 2
 			{
 				if let Some(Syntactic::TypeScript::Oxc::Ast::ast::Argument::Identifier(Ident)) =
 					Node.arguments.first()
+
 				{
 					let Raw = Slice(self.Text, Node.arguments[1].span());
 
@@ -225,6 +234,7 @@ impl<'t, 'a> Syntactic::TypeScript::Traverse::Visit<'a> for Collector<'t, 'a> {
 
 fn RegisterSingleton(
 	Text:&str,
+
 	Node:&Syntactic::TypeScript::Oxc::Ast::ast::CallExpression<'_>,
 ) -> Option<crate::ServiceGraph::Model::Call> {
 	if Node.arguments.len() < 2 {
@@ -266,12 +276,14 @@ fn RegisterSingleton(
 				} else {
 					(
 						Slice(Text, Second.span()).trim().to_string(),
+
 						ModeOf(Node.arguments.get(2)),
 					)
 				}
 			} else {
 				(
 					Slice(Text, Second.span()).trim().to_string(),
+
 					ModeOf(Node.arguments.get(2)),
 				)
 			}

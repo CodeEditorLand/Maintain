@@ -146,9 +146,13 @@ impl Default for Options {
 	fn default() -> Self {
 		Options {
 			Capacity:64,
+
 			Completion_Capacity:64,
+
 			Max_In_Flight:2,
+
 			Timeout:Duration::from_secs(3600),
+
 			Ledger:32,
 		}
 	}
@@ -253,21 +257,29 @@ pub struct Record {
 pub enum Event {
 	Started {
 		Op:RequestKey,
+
 		Root:PathBuf,
+
 		Snapshot:String,
+
 		Policy:Policy,
 	},
 
 	Coalesced {
 		Root:PathBuf,
+
 		Snapshot:String,
+
 		Policy:Policy,
 	},
 
 	Settled {
 		Op:RequestKey,
+
 		Kind:Record_Kind,
+
 		Regenerated:bool,
+
 		Message:Option<String>,
 	},
 
@@ -277,12 +289,15 @@ pub enum Event {
 
 	Rejected {
 		Root:PathBuf,
+
 		Snapshot:String,
+
 		Policy:Policy,
 	},
 
 	Invalidated {
 		Generation:u64,
+
 		Superseded:usize,
 	},
 
@@ -319,8 +334,11 @@ pub struct Snapshot {
 pub enum Command {
 	Ensure {
 		Root:PathBuf,
+
 		Snapshot:String,
+
 		Policy:Policy,
+
 		Reply:oneshot::Sender<Result<Report, String>>,
 	},
 
@@ -330,6 +348,7 @@ pub enum Command {
 
 	Cancel {
 		Op:RequestKey,
+
 		Reply:oneshot::Sender<bool>,
 	},
 
@@ -347,10 +366,15 @@ pub enum Command {
 /// One in-flight operation plus every caller coalesced onto it.
 struct Flight {
 	Op:RequestKey,
+
 	Generation:u64,
+
 	Policy:Policy,
+
 	Root:PathBuf,
+
 	Snapshot:String,
+
 	Waiters:Vec<oneshot::Sender<Result<Report, String>>>,
 }
 
@@ -382,7 +406,9 @@ impl ProactorTrait for Forward {
 
 	fn completed(
 		&mut self,
+
 		Completion:Self::Completion,
+
 		out:&mut Outbox<Self::Event>,
 	) {
 		out.push(Completion);
@@ -409,7 +435,9 @@ fn Snapshot_Digest(Root:&Path) -> String {
 /// and the cooperative cancel flag.
 fn Run_Work(
 	Root:&Path,
+
 	Policy:Policy,
+
 	Cancel:&AtomicBool,
 ) -> Result<Report, String> {
 	match Policy {
@@ -453,12 +481,19 @@ impl Session {
 	fn Publish(&self) {
 		let Snapshot = Snapshot {
 			Generation:self.Generation,
+
 			In_Flight:self.In_Flight.len(),
+
 			Closed:self.Closed,
+
 			Max_In_Flight:self.Options.Max_In_Flight,
+
 			Counters:self.Counters,
+
 			Ledger:self.Ledger.iter().cloned().collect(),
+
 			Ledger_Dropped:self.Ledger.dropped(),
+
 			Runtime:self.Operations.as_ref().map(|Each| Each.metrics()),
 		};
 
@@ -507,9 +542,13 @@ impl Session {
 	/// waiter has already gone away.
 	fn Settle(
 		&mut self,
+
 		Op:RequestKey,
+
 		Flight:Flight,
+
 		Outcome:Operation_Outcome<Report, String>,
+
 		out:&mut Outbox<Event>,
 	) {
 		let (Kind, Regenerated, Reply) = match Outcome {
@@ -581,10 +620,15 @@ impl Session {
 	/// Admit one request or coalesce it onto the live flight for its key.
 	fn Ensure(
 		&mut self,
+
 		Root:PathBuf,
+
 		Snapshot:String,
+
 		Policy:Policy,
+
 		Reply:oneshot::Sender<Result<Report, String>>,
+
 		out:&mut Outbox<Event>,
 	) {
 		if self.Closed {
@@ -705,8 +749,11 @@ impl Session {
 	/// Cancel every live flight in the runtime and reply to its waiters.
 	fn Supersede(
 		&mut self,
+
 		Reason:&str,
+
 		Kind:Record_Kind,
+
 		out:&mut Outbox<Event>,
 	) -> usize {
 		let Flights:Vec<Flight> =
@@ -927,6 +974,7 @@ impl Handle {
 	/// message, or a shutdown/capacity refusal.
 	pub async fn Ensure(
 		&self,
+
 		Root:impl Into<PathBuf>,
 	) -> Result<Report, String> {
 		self.Ensure_Policy(Root, Policy::Current()).await
@@ -940,6 +988,7 @@ impl Handle {
 	/// a shutdown/capacity refusal.
 	pub async fn Check(
 		&self,
+
 		Root:impl Into<PathBuf>,
 	) -> Result<Report, String> {
 		self.Ensure_Policy(Root, Policy::Check).await
@@ -953,7 +1002,9 @@ impl Handle {
 	/// shutdown/capacity refusal.
 	pub async fn Ensure_Policy(
 		&self,
+
 		Root:impl Into<PathBuf>,
+
 		Policy:Policy,
 	) -> Result<Report, String> {
 		let Root = Root.into();
@@ -1037,6 +1088,7 @@ impl Handle {
 /// `Sink` receives typed transition events in outbox order.
 pub fn Start(
 	Options:Options,
+
 	Sink:impl FnMut(Event) + Send + 'static,
 ) -> Handle {
 	let Options = Options.Normalized();

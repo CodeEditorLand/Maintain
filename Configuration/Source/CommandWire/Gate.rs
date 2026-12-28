@@ -63,6 +63,7 @@ pub fn Check(Root:&Path) -> Result<(), String> {
 		let Existing = std::fs::read(&Artifact.Path).map_err(|Why| {
 			format!(
 				"command-wire artifact {} is missing ({Why}); run `Maintain CommandWire` or `Hosted::Derivation::Machine::Emit::<CommandWire::Derive::Domain>`",
+
 				Artifact.Path.display()
 			)
 		})?;

@@ -12,8 +12,8 @@
 //! - Declared inputs are compared through `Digest::Clean`, the same
 //!   canonicalizer `Digest::Input` uses when recording manifest paths, so a
 //!   parenthetical ledger annotation such as `Target/Knowledge.redb (Editor
-//!   plan)` stays metadata and matches the recorded `Target/Knowledge.redb`
-//!   row instead of producing a missing/extra pair.
+//!   plan)` stays metadata and matches the recorded `Target/Knowledge.redb` row
+//!   instead of producing a missing/extra pair.
 //! - `MUST` report every finding in deterministic `(ID, Kind, Path)` order and
 //!   never stop at the first one.
 //! - `MUST NOT` write; a missing manifest is the finding `MissingManifest`, not
@@ -49,29 +49,45 @@ pub struct Finding {
 
 fn Finding(
 	ID:&str,
+
 	Kind:&str,
+
 	Path:&str,
+
 	Detail:String,
+
 	Regen:&str,
 ) -> Finding {
 	Finding {
 		ID:ID.to_string(),
+
 		Kind:Kind.to_string(),
+
 		Path:Path.to_string(),
+
 		Detail,
+
 		Regen:Regen.to_string(),
 	}
 }
 
 struct Spec {
 	ID:String,
+
 	Producer:String,
+
 	Version:String,
+
 	Schema:String,
+
 	Certificate:String,
+
 	Regen:String,
+
 	Policy:String,
+
 	Inputs:Vec<String>,
+
 	Outputs:Vec<String>,
 }
 
@@ -85,8 +101,11 @@ fn Show(SHA:&str) -> &str {
 
 fn Validate_Metadata(
 	Root:&Path,
+
 	Row:&Spec,
+
 	Source:&str,
+
 	Findings:&mut Vec<Finding>,
 ) {
 	let Regen = match Row.Regen.is_empty() {
@@ -217,8 +236,7 @@ fn Validate_Metadata(
 											Hosted::Certificate::Check_Generator(
 												&Cert,
 												&Row.Producer,
-											)
-										{
+											) {
 											Findings.push(Finding(
 												&Row.ID,
 												"CertificateGenerator",
@@ -229,12 +247,13 @@ fn Validate_Metadata(
 										}
 									}
 
-									for Problem in
-										Hosted::Certificate::Verify(&Cert)
-											.into_iter()
-											.chain(super::Digest::Fresh_Certificate(
-												&Cert, Root,
-											)) {
+									for Problem in Hosted::Certificate::Verify(
+										&Cert,
+									)
+									.into_iter()
+									.chain(super::Digest::Fresh_Certificate(
+										&Cert, Root,
+									)) {
 										let Problem_Regen =
 											match Problem.Regen.is_empty() {
 												true => Regen.to_string(),
@@ -308,13 +327,21 @@ pub fn Fn(Root:&Path) -> Result<Vec<Finding>, String> {
 
 		let Spec = Spec {
 			ID:Row.ID.clone(),
+
 			Producer:Row.Producer.clone(),
+
 			Version:Row.Version.clone(),
+
 			Schema:Row.Schema.clone(),
+
 			Certificate:Row.Certificate.clone(),
+
 			Regen:Row.Regen.clone(),
+
 			Policy:Row.Policy.clone(),
+
 			Inputs:Row.Inputs.clone(),
+
 			Outputs:Row.Outputs.clone(),
 		};
 
@@ -336,13 +363,21 @@ pub fn Fn(Root:&Path) -> Result<Vec<Finding>, String> {
 
 		let Spec = Spec {
 			ID:Row.ID.clone(),
+
 			Producer:Row.Producer.clone(),
+
 			Version:Row.Version.clone(),
+
 			Schema:Row.Schema.clone(),
+
 			Certificate:Row.Certificate.clone(),
+
 			Regen:Row.Regen.clone(),
+
 			Policy:Row.Policy.clone(),
+
 			Inputs:Row.Inputs.clone(),
+
 			Outputs:Row.Outputs.clone(),
 		};
 
@@ -459,12 +494,11 @@ pub fn Fn(Root:&Path) -> Result<Vec<Finding>, String> {
 		let Recorded_Inputs:BTreeMap<&str, &super::Model::Digest_Row::Struct> =
 			Entry.Inputs.iter().map(|Each| (Each.Path.as_str(), Each)).collect();
 
-		let Declared_Inputs:BTreeMap<&str, ()> =
-			Spec
-				.Inputs
-				.iter()
-				.map(|Each| (super::Digest::Clean(Each), ()))
-				.collect();
+		let Declared_Inputs:BTreeMap<&str, ()> = Spec
+			.Inputs
+			.iter()
+			.map(|Each| (super::Digest::Clean(Each), ()))
+			.collect();
 
 		for Declared in &Spec.Inputs {
 			let Path = super::Digest::Clean(Declared);

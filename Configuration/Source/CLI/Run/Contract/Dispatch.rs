@@ -328,14 +328,16 @@ pub fn Fn(Verb:Option<Enum>) -> Type<()> {
 			JSON,
 		}) => {
 			let Budget = match Budget {
-				Some(Text) => match crate::Tools::PruneIncremental::Parse_Bytes(&Text) {
-					Ok(Bytes) => Some(Bytes),
+				Some(Text) => {
+					match crate::Tools::PruneIncremental::Parse_Bytes(&Text) {
+						Ok(Bytes) => Some(Bytes),
 
-					Err(Cause) => {
-						eprintln!("error: {Cause}");
+						Err(Cause) => {
+							eprintln!("error: {Cause}");
 
-						std::process::exit(1);
-					},
+							std::process::exit(1);
+						},
+					}
 				},
 
 				None => None,
@@ -401,8 +403,8 @@ use crate::{
 				Eliminate,
 				FactKeys,
 				Facts,
-				FeatureCore,
 				FeatureConformance,
+				FeatureCore,
 				FeatureMatrix,
 				Format,
 				Icon,

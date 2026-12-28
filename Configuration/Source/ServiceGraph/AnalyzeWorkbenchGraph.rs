@@ -121,6 +121,7 @@ pub fn Fn(
 
 fn GroupBy<Pick:Fn(&crate::ServiceGraph::Model::Service) -> String>(
 	Services:&[crate::ServiceGraph::Model::Service],
+
 	Key:Pick,
 ) -> Vec<crate::ServiceGraph::Model::Duplicate> {
 	let mut Groups:Vec<(String, Vec<&crate::ServiceGraph::Model::Service>)> =

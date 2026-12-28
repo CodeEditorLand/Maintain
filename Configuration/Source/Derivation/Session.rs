@@ -141,9 +141,13 @@ impl Default for Options {
 	fn default() -> Self {
 		Options {
 			Capacity:64,
+
 			Completion_Capacity:64,
+
 			Max_In_Flight:4,
+
 			Timeout:Duration::from_secs(3600),
+
 			Ledger:64,
 		}
 	}
@@ -167,10 +171,15 @@ impl Options {
 	fn Broker(&self) -> BrokerOptions {
 		BrokerOptions {
 			capacity:self.Capacity,
+
 			completion_capacity:self.Completion_Capacity,
+
 			max_in_flight:self.Max_In_Flight,
+
 			timeout:self.Timeout,
+
 			ledger:self.Ledger,
+
 			ledger_rejected:false,
 		}
 	}
@@ -256,22 +265,31 @@ pub struct Record {
 pub enum Event {
 	Started {
 		Op:RequestKey,
+
 		ID:String,
+
 		Root:PathBuf,
+
 		Kind:Kind,
 	},
 
 	Coalesced {
 		ID:String,
+
 		Root:PathBuf,
+
 		Kind:Kind,
 	},
 
 	Settled {
 		Op:RequestKey,
+
 		ID:String,
+
 		Kind:Kind,
+
 		Outcome:Record_Kind,
+
 		Message:Option<String>,
 	},
 
@@ -281,12 +299,15 @@ pub enum Event {
 
 	Rejected {
 		ID:String,
+
 		Root:PathBuf,
+
 		Kind:Kind,
 	},
 
 	Invalidated {
 		Generation:u64,
+
 		Superseded:usize,
 	},
 
@@ -343,8 +364,11 @@ impl Engine {
 /// The blocking worker: resolve the catalog row and call its entry point.
 fn Run_Work(
 	Engine:&Engine,
+
 	ID:&str,
+
 	Root:&Path,
+
 	Kind:Kind,
 ) -> Result<Reply, Error> {
 	let Entry = crate::Derivation::Catalog::Find(ID).ok_or_else(|| {
@@ -393,7 +417,9 @@ fn Map_Outcome(Kind:BrokerRecordKind) -> Option<Record_Kind> {
 /// Format the session's ledger/event message for a broker cause and error.
 fn Message_Of(
 	Cause:RecordCause,
+
 	Error:Option<&Error>,
+
 	Timeout:Duration,
 ) -> Option<String> {
 	match Cause {
@@ -441,6 +467,7 @@ fn Message_Of(
 /// Project one broker ledger row into the session's public record.
 fn Map_Record(
 	Row:BrokerRecord<Flight_Key, Error>,
+
 	Timeout:Duration,
 ) -> Option<Record> {
 	let Outcome = Map_Outcome(Row.kind)?;
@@ -467,30 +494,46 @@ fn Map_Record(
 /// Project one broker snapshot into the session's public snapshot.
 fn Map_Snapshot(
 	Source:BrokerSnapshot<Flight_Key, Error>,
+
 	Timeout:Duration,
 ) -> Snapshot {
 	Snapshot {
 		Generation:Source.generation,
+
 		In_Flight:Source.in_flight,
+
 		Closed:Source.closed,
+
 		Max_In_Flight:Source.max_in_flight,
+
 		Counters:Counters {
 			Submitted:Source.counters.submitted,
+
 			Coalesced:Source.counters.coalesced,
+
 			Completed:Source.counters.completed,
+
 			Failed:Source.counters.failed,
+
 			Cancelled:Source.counters.cancelled,
+
 			Timed_Out:Source.counters.timed_out,
+
 			Rejected:Source.counters.rejected,
+
 			Stale:Source.counters.stale,
+
 			Invalidated:Source.counters.invalidated,
 		},
+
 		Ledger:Source
 			.ledger
 			.into_iter()
 			.filter_map(|Row| Map_Record(Row, Timeout))
 			.collect(),
+
 		Ledger_Dropped:Source.ledger_dropped,
+
 		Runtime:Source.runtime,
 	}
 }
@@ -508,9 +551,13 @@ fn Map_Event(Source:BrokerEvent<Flight_Key, Error>, Timeout:Duration) -> Event {
 
 		BrokerEvent::Settled {
 			key: (Kind, ID, _Root),
+
 			op,
+
 			kind: _,
+
 			cause,
+
 			error,
 		} => {
 			let Outcome = match cause {
@@ -645,8 +692,11 @@ impl Handle {
 
 	async fn Run(
 		&self,
+
 		ID:String,
+
 		Root:PathBuf,
+
 		Kind:Kind,
 	) -> Result<Reply, Error> {
 		let Key:Flight_Key = (Kind, ID.clone(), Root.clone());
@@ -687,7 +737,9 @@ impl Handle {
 	/// message or a shutdown/capacity refusal.
 	pub async fn Derive(
 		&self,
+
 		ID:impl Into<String>,
+
 		Root:impl Into<PathBuf>,
 	) -> Result<Certificate, Error> {
 		match self.Run(ID.into(), Root.into(), Kind::Derive).await? {
@@ -710,7 +762,9 @@ impl Handle {
 	/// timeout message or a shutdown/capacity refusal.
 	pub async fn Emit(
 		&self,
+
 		ID:impl Into<String>,
+
 		Root:impl Into<PathBuf>,
 	) -> Result<Vec<Emitted>, Error> {
 		match self.Run(ID.into(), Root.into(), Kind::Emit).await? {
@@ -733,7 +787,9 @@ impl Handle {
 	/// message or a shutdown/capacity refusal.
 	pub async fn Check(
 		&self,
+
 		ID:impl Into<String>,
+
 		Root:impl Into<PathBuf>,
 	) -> Result<Vec<String>, Error> {
 		match self.Run(ID.into(), Root.into(), Kind::Check).await? {
@@ -796,6 +852,7 @@ impl Handle {
 /// `Sink` receives typed transition events in outbox order.
 pub fn Start(
 	Options:Options,
+
 	Sink:impl FnMut(Event) + Send + 'static,
 ) -> Handle {
 	Launch(
@@ -810,7 +867,9 @@ pub fn Start(
 /// `Sink` receives typed transition events in outbox order.
 pub fn Start_With(
 	Options:Options,
+
 	Machine:Arc<Machine>,
+
 	Sink:impl FnMut(Event) + Send + 'static,
 ) -> Handle {
 	Launch(Options, Engine::Owned(Machine), Sink)
@@ -818,7 +877,9 @@ pub fn Start_With(
 
 fn Launch(
 	Options:Options,
+
 	Engine:Engine,
+
 	mut Sink:impl FnMut(Event) + Send + 'static,
 ) -> Handle {
 	let Options = Options.Normalized();

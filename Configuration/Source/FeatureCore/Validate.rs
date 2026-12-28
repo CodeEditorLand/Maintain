@@ -5,9 +5,9 @@
 //! - `Fn(Features, Capabilities, Profiles, Manifests)` evaluates every
 //!   invariant over the registry, the owning Cargo manifests and every profile
 //!   snapshot: unique IDs, resolvable requirements, non-empty non-reactor and
-//!   reactor implementations, registry/manifest parity, ReactorBackend
-//!   umbrella membership, upstream-shim default strategy, 96-profile coverage
-//!   (base + `-reactor`), non-reactor/reactor parity, resolved capabilities,
+//!   reactor implementations, registry/manifest parity, ReactorBackend umbrella
+//!   membership, upstream-shim default strategy, 96-profile coverage (base +
+//!   `-reactor`), non-reactor/reactor parity, resolved capabilities,
 //!   tier-feature mapping and conformance hooks.
 //! - `Check(Root)`: derive the core and return every failing invariant as a
 //!   problem string (used by the `FeatureCoreCheck` gate row).
@@ -33,14 +33,12 @@ use super::{
 	Registry,
 };
 
-fn Checked(
-	ID:&str,
-	Problems:Vec<String>,
-	Ok_Detail:String,
-) -> InvariantRow {
+fn Checked(ID:&str, Problems:Vec<String>, Ok_Detail:String) -> InvariantRow {
 	InvariantRow {
 		ID:ID.to_string(),
+
 		Ok:Problems.is_empty(),
+
 		Detail:match Problems.is_empty() {
 			true => Ok_Detail,
 
@@ -52,8 +50,11 @@ fn Checked(
 /// Evaluate every invariant and gap of the unified feature core.
 pub fn Fn(
 	Features:&[FeatureRow],
+
 	Capabilities:&[CapabilityRow],
+
 	Profiles:&[FeatureSnapshot],
+
 	Manifests:&BTreeMap<String, Vec<String>>,
 ) -> (Vec<InvariantRow>, Vec<GapRow>) {
 	let mut Invariants:Vec<InvariantRow> = Vec::new();
@@ -66,10 +67,10 @@ pub fn Fn(
 	let Capability_Names:BTreeSet<&str> =
 		Capabilities.iter().map(|Each| Each.Name).collect();
 
-	// 1. Unique, non-empty IDs per owning crate. A Cargo feature name is
-	//    scoped to its crate, so `MistDNS` (Mountain + Air) and `TestStage`
-	//    (Rest + Maintain) are distinct rows keyed `Owner::ID`; within one
-	//    owner an ID is unique.
+	// 1. Unique, non-empty IDs per owning crate. A Cargo feature name is scoped
+	//    to its crate, so `MistDNS` (Mountain + Air) and `TestStage` (Rest +
+	//    Maintain) are distinct rows keyed `Owner::ID`; within one owner an ID
+	//    is unique.
 	let mut Problems:Vec<String> = Vec::new();
 
 	let mut Seen:BTreeSet<(&str, &str)> = BTreeSet::new();
@@ -108,10 +109,14 @@ pub fn Fn(
 
 	Invariants.push(Checked(
 		"unique-ids",
+
 		Problems,
+
 		format!(
 			"{} feature rows have unique (Owner, ID) keys (Cargo names are crate-scoped; duplicates across owners are keyed Owner::ID) and {} capability rows have unique names",
+
 			Features.len(),
+
 			Capabilities.len()
 		),
 	));
@@ -144,7 +149,8 @@ pub fn Fn(
 
 	for Row in Features {
 		if Row.NonReactor.trim().is_empty() {
-			Problems.push(format!("{}: empty non-reactor implementation", Row.ID));
+			Problems
+				.push(format!("{}: empty non-reactor implementation", Row.ID));
 		}
 
 		if Row.Reactor.trim().is_empty() {
@@ -158,11 +164,15 @@ pub fn Fn(
 
 	for Row in Capabilities {
 		if Row.NonReactor.trim().is_empty() {
-			Problems.push(format!("{}: empty non-reactor implementation", Row.Name));
+			Problems.push(format!(
+				"{}: empty non-reactor implementation",
+				Row.Name
+			));
 		}
 
 		if Row.Reactor.trim().is_empty() {
-			Problems.push(format!("{}: empty reactor implementation", Row.Name));
+			Problems
+				.push(format!("{}: empty reactor implementation", Row.Name));
 		}
 
 		if !Row.Values.contains(&Row.Default) {
@@ -175,13 +185,15 @@ pub fn Fn(
 
 	Invariants.push(Checked(
 		"implementations-present",
+
 		Problems,
+
 		"every feature and capability has non-reactor and reactor implementations and a valid default"
 			.to_string(),
 	));
 
-	// 4. Registry/manifest parity: every registry row is declared in its
-	//    owning crate's [features] table and every declared feature is in the
+	// 4. Registry/manifest parity: every registry row is declared in its owning
+	//    crate's [features] table and every declared feature is in the
 	//    registry.
 	let mut Problems:Vec<String> = Vec::new();
 
@@ -190,9 +202,8 @@ pub fn Fn(
 			Some(Declared) => Declared,
 
 			None => {
-				Problems.push(format!(
-					"{Owner}: manifest {Relative} was not read"
-				));
+				Problems
+					.push(format!("{Owner}: manifest {Relative} was not read"));
 
 				continue;
 			},
@@ -209,8 +220,7 @@ pub fn Fn(
 
 		for Declared_Feature in Declared {
 			if !Features.iter().any(|Each| {
-				Each.Owner == *Owner
-					&& Each.ID == Declared_Feature.as_str()
+				Each.Owner == *Owner && Each.ID == Declared_Feature.as_str()
 			}) {
 				Problems.push(format!(
 					"{Owner}: {Relative} declares `{Declared_Feature}` but the registry does not"
@@ -228,8 +238,8 @@ pub fn Fn(
 		),
 	));
 
-	// 5. ReactorBackend umbrella membership is owned by the registry and
-	//    agrees with the Reactor* rows.
+	// 5. ReactorBackend umbrella membership is owned by the registry and agrees
+	//    with the Reactor* rows.
 	let mut Problems:Vec<String> = Vec::new();
 
 	match Registry::Find_Feature("ReactorBackend") {
@@ -247,26 +257,32 @@ pub fn Fn(
 			}
 		},
 
-		None => Problems.push(String::from(
-			"registry has no ReactorBackend umbrella row",
-		)),
+		None => {
+			Problems.push(String::from(
+				"registry has no ReactorBackend umbrella row",
+			))
+		},
 	}
 
 	for Member in Registry::Reactor_Umbrella_Members {
 		match Registry::Find_Feature(Member) {
 			Some(Row) => {
 				if Row.Owner != "Mountain"
-					|| !matches!(Row.Policy, Policy::Reactor | Policy::BuildOnly)
-				{
+					|| !matches!(
+						Row.Policy,
+						Policy::Reactor | Policy::BuildOnly
+					) {
 					Problems.push(format!(
 						"umbrella member `{Member}` must be a Mountain Reactor*/BuildOnly row"
 					));
 				}
 			},
 
-			None => Problems.push(format!(
-				"umbrella member `{Member}` is not a registered feature"
-			)),
+			None => {
+				Problems.push(format!(
+					"umbrella member `{Member}` is not a registered feature"
+				))
+			},
 		}
 
 		if Registry::Reactor_Not_Umbrella.contains(Member) {
@@ -284,6 +300,7 @@ pub fn Fn(
 		{
 			Problems.push(format!(
 				"{}: Reactor* slice is neither an umbrella member nor a documented not-yet member",
+
 				Row.ID
 			));
 		}
@@ -299,18 +316,24 @@ pub fn Fn(
 				}
 			},
 
-			None => Problems.push(format!(
-				"not-yet-umbrella `{Name}` is not a registered feature"
-			)),
+			None => {
+				Problems.push(format!(
+					"not-yet-umbrella `{Name}` is not a registered feature"
+				))
+			},
 		}
 	}
 
 	Invariants.push(Checked(
 		"reactor-umbrella",
+
 		Problems,
+
 		format!(
 			"ReactorBackend composes {} members; {} documented slices stay outside until their tests pass",
+
 			Registry::Reactor_Umbrella_Members.len(),
+
 			Registry::Reactor_Not_Umbrella.len()
 		),
 	));
@@ -334,6 +357,7 @@ pub fn Fn(
 		{
 			Problems.push(format!(
 				"{}: Rust-native strategy needs a documented host-boundary/reactor implementation",
+
 				Row.ID
 			));
 		}
@@ -341,8 +365,7 @@ pub fn Fn(
 
 	for Row in Capabilities {
 		if Row.Strategy.Is_Native()
-			&& (Row.Summary.trim().is_empty()
-				|| Row.Reactor.trim().is_empty())
+			&& (Row.Summary.trim().is_empty() || Row.Reactor.trim().is_empty())
 		{
 			Problems.push(format!(
 				"{}: Rust-native capability needs a documented implementation",
@@ -364,10 +387,7 @@ pub fn Fn(
 		.iter()
 		.filter(|Each| Each.Strategy.Is_Native())
 		.count()
-		+ Capabilities
-			.iter()
-			.filter(|Each| Each.Strategy.Is_Native())
-			.count();
+		+ Capabilities.iter().filter(|Each| Each.Strategy.Is_Native()).count();
 
 	if Upstream == 0 {
 		Problems.push(String::from(
@@ -377,7 +397,9 @@ pub fn Fn(
 
 	Invariants.push(Checked(
 		"upstream-shim-default",
+
 		Problems,
+
 		format!(
 			"upstream TypeScript shim is the default strategy ({Upstream} rows); {Native} Rust-native rows are host-boundary/build/performance only"
 		),
@@ -398,9 +420,7 @@ pub fn Fn(
 			));
 		}
 
-		if !Names
-			.contains(format!("{}-reactor", Snapshot.Base).as_str())
-		{
+		if !Names.contains(format!("{}-reactor", Snapshot.Base).as_str()) {
 			Problems.push(format!(
 				"{}: base `{}` has no -reactor snapshot",
 				Snapshot.Profile, Snapshot.Base
@@ -436,10 +456,7 @@ pub fn Fn(
 		}
 
 		for Cargo_Feature in &Snapshot.CargoFeatures {
-			if !Features
-				.iter()
-				.any(|Each| Each.ID == Cargo_Feature.as_str())
-			{
+			if !Features.iter().any(|Each| Each.ID == Cargo_Feature.as_str()) {
 				Problems.push(format!(
 					"{}: Cargo feature `{Cargo_Feature}` is not in the registry",
 					Snapshot.Profile
@@ -454,9 +471,12 @@ pub fn Fn(
 
 	Invariants.push(Checked(
 		"profiles-complete",
+
 		Problems,
+
 		format!(
 			"{} profiles resolve every registry row; every base has its -reactor variation",
+
 			Profiles.len()
 		),
 	));
@@ -530,7 +550,9 @@ pub fn Fn(
 
 	Invariants.push(Checked(
 		"reactor-parity",
+
 		Problems,
+
 		"reactor profiles select ReactorBackend and reactor slices; base profiles never select a Reactor* feature"
 			.to_string(),
 	));
@@ -542,7 +564,10 @@ pub fn Fn(
 		for Capability in Capabilities {
 			match Snapshot.Capabilities.get(Capability.Name) {
 				Some(Value) => {
-					if !Capability.Values.iter().any(|Each| *Each == Value.as_str())
+					if !Capability
+						.Values
+						.iter()
+						.any(|Each| *Each == Value.as_str())
 					{
 						Problems.push(format!(
 							"{}: {}={Value} not in [{}]",
@@ -553,10 +578,12 @@ pub fn Fn(
 					}
 				},
 
-				None => Problems.push(format!(
-					"{}: capability {} unresolved",
-					Snapshot.Profile, Capability.Name
-				)),
+				None => {
+					Problems.push(format!(
+						"{}: capability {} unresolved",
+						Snapshot.Profile, Capability.Name
+					))
+				},
 			}
 		}
 	}
@@ -595,16 +622,20 @@ pub fn Fn(
 				}
 			},
 
-			None => Problems.push(format!(
-				"derived row key `{}` is not a Tier<Capability> key",
-				Row.Key
-			)),
+			None => {
+				Problems.push(format!(
+					"derived row key `{}` is not a Tier<Capability> key",
+					Row.Key
+				))
+			},
 		}
 	}
 
 	Invariants.push(Checked(
 		"tier-features-declared",
+
 		Problems,
+
 		"every tier/flag-derived Cargo feature is registered and keyed by a declared capability"
 			.to_string(),
 	));
@@ -640,13 +671,15 @@ pub fn Fn(
 
 	Invariants.push(Checked(
 		"conformance-hooks",
+
 		Problems,
+
 		"every registry row declares a conformance/test hook and every snapshot carries one hook per enabled feature"
 			.to_string(),
 	));
 
-	// 12. Report order: the diagnostics presentation order names every
-	//     Mountain feature exactly once (DebugREPL-first wire order preserved).
+	// 12. Report order: the diagnostics presentation order names every Mountain
+	//     feature exactly once (DebugREPL-first wire order preserved).
 	let mut Problems:Vec<String> = Vec::new();
 
 	let mut Seen_Report:BTreeSet<&str> = BTreeSet::new();
@@ -680,10 +713,7 @@ pub fn Fn(
 		Problems,
 		format!(
 			"the diagnostics report order names all {} Mountain features exactly once",
-			Features
-				.iter()
-				.filter(|Each| Each.Owner == "Mountain")
-				.count()
+			Features.iter().filter(|Each| Each.Owner == "Mountain").count()
 		),
 	));
 
@@ -693,15 +723,13 @@ pub fn Fn(
 		.iter()
 		.filter(|Each| {
 			Each.Policy == Policy::OptIn
-				&& !Profiles
-					.iter()
-					.any(|Profile| {
-						Profile.Features.iter().any(|Row| {
-							Row.Enabled
-								&& Row.ID.as_str() == Each.ID
-								&& Row.Owner.as_str() == Each.Owner
-						})
+				&& !Profiles.iter().any(|Profile| {
+					Profile.Features.iter().any(|Row| {
+						Row.Enabled
+							&& Row.ID.as_str() == Each.ID
+							&& Row.Owner.as_str() == Each.Owner
 					})
+				})
 		})
 		.map(|Each| format!("{}::{}", Each.Owner, Each.ID))
 		.collect();

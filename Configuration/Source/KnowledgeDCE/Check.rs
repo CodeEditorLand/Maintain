@@ -25,6 +25,7 @@ use super::{
 #[derive(Clone, Debug)]
 pub struct Freshness {
 	pub Fresh:bool,
+
 	pub Problems:Vec<String>,
 }
 

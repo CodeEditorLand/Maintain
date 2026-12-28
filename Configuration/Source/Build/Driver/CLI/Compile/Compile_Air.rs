@@ -96,6 +96,7 @@ mod Tests {
 	#[test]
 	fn Base_Profile_Builds_No_Air_Sidecar() {
 		assert!(Arguments("", false).is_empty());
+
 		assert!(Arguments(" , ", true).is_empty());
 	}
 

@@ -40,17 +40,25 @@ fn Profile(
 ) -> ProfileRow {
 	ProfileRow {
 		Name:Name.to_string(),
+
 		Shell:Shell.to_string(),
+
 		Workbench:Workbench.to_string(),
+
 		ExtensionHost:ExtensionHost.to_string(),
+
 		Product:String::from("Static"),
+
 		Variant:String::from("test"),
+
 		Features:vec![String::from("RouteWindow")],
+
 		ReachableSides:Liveness::Reachable_Sides(
 			Shell,
 			Workbench,
 			ExtensionHost,
 		),
+
 		LiveEntries:Liveness::Live_Entries(Shell, Workbench),
 	}
 }
@@ -65,16 +73,25 @@ fn Empty_Contributions() -> ContributionFact {
 fn Fixture() -> (InputFacts, Vec<ProfileRow>) {
 	let Extension = ManifestExtension {
 		ID:String::from("test.ext"),
+
 		Directory:String::from("ext"),
+
 		Version:String::from("1.0.0"),
+
 		Main:String::from("./out/main.js"),
+
 		Commands:vec![String::from("test.cmd")],
+
 		Menus:vec![ManifestMenu {
 			Menu:String::from("commandPalette"),
+
 			Command:String::from("test.cmd"),
+
 			When:String::from("editorTextFocus"),
+
 			Group:String::from("navigation"),
 		}],
+
 		EnabledAPIProposals:vec![String::from("testProposal")],
 		..Default::default()
 	};
@@ -124,31 +141,50 @@ fn Fixture() -> (InputFacts, Vec<ProfileRow>) {
 		Commands:vec![
 			Store::Contract::Command::Type {
 				ID:String::from("test.cmd"),
+
 				Module:String::from("vs/workbench/foo.ts"),
+
 				Line:Some(1),
+
 				SourceSHA256:None,
+
 				Side:String::from("browser"),
+
 				Derivation:String::from("test"),
 			},
 			Store::Contract::Command::Type {
 				ID:String::from("dead.cmd"),
+
 				Module:String::from("vs/dead/orphan.ts"),
+
 				Line:Some(2),
+
 				SourceSHA256:None,
+
 				Side:String::from("browser"),
+
 				Derivation:String::from("test"),
 			},
 		],
+
 		Menus:vec![Store::Inventory::Menu::Type {
 			Command:String::from("missing.cmd"),
+
 			Group:String::new(),
+
 			When:String::new(),
+
 			Module:String::from("vs/workbench/foo.ts"),
+
 			Line:Some(3),
 		}],
+
 		Keybindings:Vec::new(),
+
 		ExtensionPoints:Vec::new(),
+
 		Contributions,
+
 		Inputs:Vec::new(),
 	};
 
@@ -374,8 +410,11 @@ fn compact_liveness_projection_is_small_and_profile_only() {
 fn Candidate(Kind:&str, ID:&str, Confidence:&str) -> PruneCandidate {
 	PruneCandidate {
 		Kind:String::from(Kind),
+
 		ID:String::from(ID),
+
 		Reason:String::from("test"),
+
 		Confidence:String::from(Confidence),
 	}
 }
@@ -385,6 +424,7 @@ fn dce_plan_keeps_graph_provable_modules_and_marks_only_unreachable_candidates()
 {
 	let Graph = Graph {
 		Digest:String::from("graph-digest"),
+
 		PruneCandidates:vec![
 			Candidate("WorkbenchModule", "vs/dead/orphan.ts", "High"),
 			Candidate("WorkbenchModule", "vs/dead/other.tsx", "High"),
@@ -398,23 +438,34 @@ fn dce_plan_keeps_graph_provable_modules_and_marks_only_unreachable_candidates()
 			Candidate("WorkbenchModule", "vs/workbench/live.ts", "High"),
 			Candidate("Command", "dead.cmd", "Review"),
 		],
+
 		WorkbenchModules:vec![
 			ModuleNode {
 				Module:String::from("vs/workbench/imported.ts"),
+
 				ReachableIn:vec![String::from("common")],
+
 				ImportedBy:vec![String::from(
 					"vs/workbench/workbench.desktop.main.ts",
 				)],
+
 				FactRefs:2,
+
 				LiveProfiles:1,
+
 				Orphan:false,
 			},
 			ModuleNode {
 				Module:String::from("vs/workbench/live.ts"),
+
 				ReachableIn:vec![String::from("common")],
+
 				ImportedBy:Vec::new(),
+
 				FactRefs:1,
+
 				LiveProfiles:1,
+
 				Orphan:false,
 			},
 		],

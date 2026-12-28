@@ -31,31 +31,43 @@ use super::{
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct ComputedFinding {
 	pub Severity:&'static str,
+
 	pub Code:String,
+
 	pub Message:String,
+
 	pub Subject:Option<String>,
 }
 
 /// The graph plus its findings.
 pub struct Computed {
 	pub Graph:Graph,
+
 	pub Findings:Vec<ComputedFinding>,
 }
 
 #[derive(Default)]
 struct CommandAccum {
 	Side:String,
+
 	Modules:BTreeSet<String>,
+
 	Owners:BTreeSet<String>,
+
 	MenuRefs:usize,
+
 	KeybindingRefs:usize,
+
 	ActivationRefs:usize,
+
 	ExtensionRefs:usize,
 }
 
 fn Module_Mask(
 	Module:&str,
+
 	Profiles:&[ProfileRow],
+
 	Modules:&HashMap<String, SourceModule>,
 ) -> Vec<bool> {
 	let Some(Info) = Modules.get(Module) else {
@@ -70,8 +82,11 @@ fn Module_Mask(
 
 fn Ext_Mask(
 	ID:&str,
+
 	Profiles:&[ProfileRow],
+
 	Extensions:&HashMap<String, usize>,
+
 	Masks:&[Vec<bool>],
 ) -> Vec<bool> {
 	Extensions
@@ -121,6 +136,7 @@ fn Tokens(Text:&str, Out:&mut BTreeSet<String>) {
 
 struct SourceModule {
 	ReachableIn:Vec<String>,
+
 	ImportedBy:Vec<String>,
 }
 
@@ -456,9 +472,13 @@ pub fn Fn(Facts:&InputFacts, Profiles:&[ProfileRow]) -> Computed {
 	// Configuration keys: merge by key across manifest and source rows.
 	struct ConfigAccum {
 		Type:String,
+
 		Source:String,
+
 		Module:String,
+
 		Line:u64,
+
 		Mask:Vec<bool>,
 	}
 
@@ -1590,13 +1610,21 @@ pub fn Fn(Facts:&InputFacts, Profiles:&[ProfileRow]) -> Computed {
 
 		let mut Row = ProfileLiveness {
 			Profile:Profile.Name.clone(),
+
 			Shell:Profile.Shell.clone(),
+
 			Workbench:Profile.Workbench.clone(),
+
 			ExtensionHost:Profile.ExtensionHost.clone(),
+
 			Product:Profile.Product.clone(),
+
 			Variant:Profile.Variant.clone(),
+
 			Features:Profile.Features.clone(),
+
 			ReachableSides:Profile.ReachableSides.clone(),
+
 			LiveEntries:Profile.LiveEntries.clone(),
 			..Default::default()
 		};
@@ -1720,24 +1748,43 @@ pub fn Fn(Facts:&InputFacts, Profiles:&[ProfileRow]) -> Computed {
 	let mut Counts = Counts::default();
 
 	Counts.Commands = Commands.len();
+
 	Counts.Menus = Menus.len();
+
 	Counts.Keybindings = Keybindings.len();
+
 	Counts.ExtensionPoints = ExtensionPoints.len();
+
 	Counts.Configurations = Configurations.len();
+
 	Counts.Views = Views.len();
+
 	Counts.ViewContainers = ViewContainers.len();
+
 	Counts.ContextKeys = ContextKeys.len();
+
 	Counts.APIProposals = APIProposals.len();
+
 	Counts.ActivationEvents = ActivationEvents.len();
+
 	Counts.ExtensionDependencies = ExtensionDependencies.len();
+
 	Counts.Languages = Languages.len();
+
 	Counts.Grammars = Grammars.len();
+
 	Counts.Themes = Themes.len();
+
 	Counts.Extensions = Extensions_Nodes.len();
+
 	Counts.WorkbenchModules = WorkbenchModules.len();
+
 	Counts.Edges = Edges.len();
+
 	Counts.Orphans = Orphans.len();
+
 	Counts.PruneCandidates = Prune.len();
+
 	Counts.Profiles = Profiles.len();
 
 	Orphans.sort_by(|A, B| A.Kind.cmp(&B.Kind).then(A.ID.cmp(&B.ID)));
@@ -1758,30 +1805,55 @@ pub fn Fn(Facts:&InputFacts, Profiles:&[ProfileRow]) -> Computed {
 
 	let mut Graph = Graph {
 		Schema:String::from("Land.ContributionGraph/1"),
+
 		Digest:String::new(),
+
 		Counts,
+
 		Commands,
+
 		Menus,
+
 		Keybindings,
+
 		ExtensionPoints,
+
 		Configurations,
+
 		Views,
+
 		ViewContainers,
+
 		ContextKeys,
+
 		APIProposals,
+
 		ActivationEvents,
+
 		ExtensionDependencies,
+
 		Languages,
+
 		Grammars,
+
 		Themes,
+
 		Extensions:Extensions_Nodes,
+
 		WorkbenchModules,
+
 		Edges:Edges.into_iter().collect(),
+
 		Orphans,
+
 		PruneCandidates:Prune,
+
 		Liveness:Profile_Liveness,
+
 		Gates:Liveness::Gates(),
+
 		Findings:Graph_Findings,
+
 		Inputs:Facts.Inputs.clone(),
 	};
 

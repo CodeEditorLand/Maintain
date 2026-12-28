@@ -26,24 +26,43 @@ use super::JSON::{Object, Strings};
 #[derive(Clone, Debug)]
 pub struct Descriptor {
 	pub Name:String,
+
 	pub Base:String,
+
 	pub Reactor:bool,
+
 	pub Cargo_Profile:String,
+
 	pub Preset:String,
+
 	pub Shell:String,
+
 	pub Workbench:String,
+
 	pub ExtensionHost:String,
+
 	pub Transport:String,
+
 	pub Preset_Compile:String,
+
 	pub LandRoute:String,
+
 	pub Variant:String,
+
 	pub Pack:String,
+
 	pub Boot:bool,
+
 	pub Product:String,
+
 	pub Flavor:String,
+
 	pub Icon:String,
+
 	pub Route_Features:Vec<String>,
+
 	pub DevLog:bool,
+
 	pub Features:Vec<String>,
 }
 
@@ -105,8 +124,11 @@ impl Descriptor {
 #[derive(Clone, Debug)]
 pub struct TierRow {
 	pub Allowed:Vec<String>,
+
 	pub Default:String,
+
 	pub Key:String,
+
 	pub TypeCapability:String,
 }
 
@@ -125,8 +147,11 @@ impl TierRow {
 #[derive(Clone, Debug)]
 pub struct DefineRow {
 	pub Define:String,
+
 	pub Env:String,
+
 	pub Default:String,
+
 	pub Kind:String,
 }
 
@@ -145,6 +170,7 @@ impl DefineRow {
 #[derive(Clone, Debug, Default)]
 pub struct Overlay {
 	pub Tiers:BTreeMap<String, String>,
+
 	pub ProductFlavor:Option<String>,
 }
 
@@ -152,10 +178,15 @@ pub struct Overlay {
 #[derive(Clone, Debug, Default)]
 pub struct Facts {
 	pub Services:usize,
+
 	pub Consumers:usize,
+
 	pub Channels:usize,
+
 	pub Commands:usize,
+
 	pub ServicesBySide:BTreeMap<String, usize>,
+
 	pub ServiceIDs:Vec<String>,
 }
 
@@ -176,15 +207,26 @@ impl Facts {
 #[derive(Clone, Debug)]
 pub struct Values {
 	pub ProfileDescriptors:Vec<Descriptor>,
+
 	pub ProfileEnvs:BTreeMap<String, BTreeMap<String, String>>,
+
 	pub TierRows:BTreeMap<String, TierRow>,
+
 	pub ChannelRouteTier:BTreeMap<String, String>,
+
 	pub ChannelRouteAlias:BTreeMap<String, String>,
+
 	pub RoutePredicatePrefixes:Vec<String>,
+
 	pub ChannelPrefixes:Vec<String>,
+
 	pub MountainOwnedRoutes:Vec<String>,
+
 	pub ShimLevels:Vec<String>,
+
 	pub Overlays:BTreeMap<String, Overlay>,
+
 	pub DefineTable:Vec<DefineRow>,
+
 	pub Facts:Facts,
 }

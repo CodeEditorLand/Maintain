@@ -30,8 +30,8 @@ use crate::Validate::{
 		Read_JSON,
 		Read_Text,
 		Relative_To,
-		Sample,
 		SHA256_File,
+		Sample,
 		Walk,
 		Walk_Options,
 		Write_JSON,
@@ -53,6 +53,7 @@ const Excluded_Prefixes:&[&str] = &[".config/land/generated/knowledge-dce/"];
 pub struct Artifact {
 	/// Byte length.
 	pub Bytes:u64,
+
 	/// Lowercase SHA-256 hex.
 	pub SHA256:String,
 }
@@ -69,8 +70,11 @@ pub fn Collect_Artifacts(
 
 	let Options = Walk_Options {
 		Extensions:None,
+
 		Ignore_Dirs:&[],
+
 		Ignore_File:None,
+
 		Max_Bytes:None,
 	};
 
@@ -153,6 +157,7 @@ pub fn Run(Options:&Options::Struct) -> Report::Report {
 	if !Is_File(&Golden_Path) {
 		Report.Error(
 			"golden snapshot exists",
+
 			&format!(
 				"{Golden_Relative} is missing; run: Maintain Validate --Only golden --Update"
 			),
@@ -252,6 +257,7 @@ pub fn Run(Options:&Options::Struct) -> Report::Report {
 
 		Report.Info(
 			"update mechanism",
+
 			"after an intentional regeneration run: Maintain Validate --Only golden --Update",
 		);
 	}

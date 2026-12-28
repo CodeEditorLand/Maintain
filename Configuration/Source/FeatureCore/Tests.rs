@@ -6,7 +6,8 @@
 //!   strategy, tier mapping) and `Validate::Fn` (with synthetic manifests and
 //!   snapshots); no filesystem or repository reads.
 //! - Repository-level parity (96 profiles, Cargo manifests, emitted artifacts)
-//!   is owned by the `FeatureCoreCheck` gate and `Maintain FeatureCore --Check`.
+//!   is owned by the `FeatureCoreCheck` gate and `Maintain FeatureCore
+//!   --Check`.
 //!
 //! ## Limits
 //!
@@ -55,13 +56,13 @@ fn Snapshot(Name:&str, Base:&str, Reactor:bool) -> FeatureSnapshot {
 	let mut Features = Vec::new();
 
 	for Row in Registry::Features() {
-		let Enabled = Row.Policy == Policy::Default && Row.Owner == "Mountain"
+		let Enabled = Row.Policy == Policy::Default
+			&& Row.Owner == "Mountain"
 			&& Row.Domain != "Route";
 
-		let Is_Reactor = matches!(
-			Row.Policy,
-			Policy::Reactor | Policy::ReactorUmbrella
-		) || Row.Domain == "Reactor";
+		let Is_Reactor =
+			matches!(Row.Policy, Policy::Reactor | Policy::ReactorUmbrella)
+				|| Row.Domain == "Reactor";
 
 		let Availability = match (Enabled, Is_Reactor) {
 			(true, true) => Availability::Reactor,
@@ -87,37 +88,56 @@ fn Snapshot(Name:&str, Base:&str, Reactor:bool) -> FeatureSnapshot {
 		.iter()
 		.zip(Features.iter())
 		.filter(|(_, Row)| Row.Enabled)
-		.map(|(Def, Row)| super::Model::ConformanceHook {
-			Feature:Def.ID.to_string(),
-			Family:Def.TestHooks.join(","),
-			Availability:Row.Availability,
-			NonReactor:Def.NonReactor.to_string(),
-			Reactor:Def.Reactor.to_string(),
+		.map(|(Def, Row)| {
+			super::Model::ConformanceHook {
+				Feature:Def.ID.to_string(),
+				Family:Def.TestHooks.join(","),
+				Availability:Row.Availability,
+				NonReactor:Def.NonReactor.to_string(),
+				Reactor:Def.Reactor.to_string(),
+			}
 		})
 		.collect();
 
 	FeatureSnapshot {
 		Schema:String::from("land.feature-snapshot/1"),
+
 		Profile:Name.to_string(),
+
 		Base:Base.to_string(),
+
 		Flavor:String::from("test"),
+
 		Shell:String::from("Tauri"),
+
 		Workbench:String::from("Bundled"),
+
 		ExtensionHost:String::from("CocoonNode"),
+
 		Transport:String::from("TauriIPC"),
+
 		Classification:String::new(),
+
 		Reactor,
+
 		CargoProfile:String::from("dev"),
+
 		CargoFeatures:match Reactor {
 			true => vec![String::from("ReactorBackend")],
 
 			false => Vec::new(),
 		},
+
 		ProfileFeatures:Vec::new(),
+
 		DerivedFeatures:Vec::new(),
+
 		Capabilities,
+
 		Defines:BTreeMap::new(),
+
 		Features,
+
 		Conformance,
 	}
 }
@@ -141,11 +161,7 @@ fn Registry_Declares_Unique_Features_And_Capabilities() {
 
 	IDs.dedup();
 
-	assert_eq!(
-		Before,
-		IDs.len(),
-		"duplicate (Owner, ID) keys in registry"
-	);
+	assert_eq!(Before, IDs.len(), "duplicate (Owner, ID) keys in registry");
 
 	// Cross-owner Cargo names are distinct rows.
 	assert!(Registry::Find_Feature_Of("Mountain", "MistDNS").is_some());
@@ -286,10 +302,8 @@ fn Validate_Accepts_A_Registry_Shaped_Snapshot_And_Rejects_Drift() {
 	let (Invariants, _) =
 		Validate::Fn(Features, Capabilities, &Profiles, &Broken);
 
-	let Declared = Invariants
-		.iter()
-		.find(|Each| Each.ID == "declared-features")
-		.unwrap();
+	let Declared =
+		Invariants.iter().find(|Each| Each.ID == "declared-features").unwrap();
 
 	assert!(!Declared.Ok);
 }
@@ -319,13 +333,8 @@ fn Feature_Row_Builder_Keeps_Defaults_And_Overrides_Only_Named_Fields() {
 
 	assert_eq!(Row.TestHooks, &["feature-core-conformance"]);
 
-	let Capability = CapabilityRow::New(
-		"Example",
-		"Workbench",
-		"A",
-		&["A", "B"],
-		"summary",
-	);
+	let Capability =
+		CapabilityRow::New("Example", "Workbench", "A", &["A", "B"], "summary");
 
 	assert_eq!(Capability.Strategy, Strategy::UpstreamTypeScriptShim);
 

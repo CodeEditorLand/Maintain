@@ -6,19 +6,19 @@
 //!   `FeatureCore::Validate` does not own: no first-party source file outside
 //!   the canonical `FeatureCore/` registry directory may declare a parallel
 //!   feature or capability row table (`FeatureRow::New(` /
-//!   `CapabilityRow::New(` constructor calls, or a `const`/`static` slice
-//!   typed `&[FeatureRow]` / `&[CapabilityRow]`). Such a file is a fork of the
+//!   `CapabilityRow::New(` constructor calls, or a `const`/`static` slice typed
+//!   `&[FeatureRow]` / `&[CapabilityRow]`). Such a file is a fork of the
 //!   canonical registry and is reported by path.
 //! - Registry/manifest parity, unique IDs, requirement closure, umbrella
 //!   membership and profile coverage are owned by `FeatureCore::Validate`;
-//!   their failures are projected from the canonical `Core` output by
-//!   `Facts`, never re-implemented here.
+//!   their failures are projected from the canonical `Core` output by `Facts`,
+//!   never re-implemented here.
 //!
 //! ## Limits
 //!
 //! - The source scan is lexical over `.rs` files; it looks for the registry
-//!   constructor/type spelling, not arbitrary lookalike tables. It never
-//!   edits files.
+//!   constructor/type spelling, not arbitrary lookalike tables. It never edits
+//!   files.
 //! - The fork scanner's own directory (`FeatureConformance/`) holds the
 //!   signature literals it searches for and is skipped.
 
@@ -30,8 +30,11 @@ use super::Contract;
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Finding {
 	pub Severity:String,
+
 	pub Code:String,
+
 	pub Message:String,
+
 	pub Subject:String,
 }
 
@@ -43,7 +46,8 @@ pub struct Finding {
 pub fn Registry_Forks(Root:&Path) -> Result<Vec<Finding>, String> {
 	let mut Out:Vec<Finding> = Vec::new();
 
-	let Canonical = Contract::Join(Root, Contract::Canonical_Registry_Directory);
+	let Canonical =
+		Contract::Join(Root, Contract::Canonical_Registry_Directory);
 
 	let Scanner = Contract::Join(Root, Contract::Scanner_Directory);
 
@@ -60,7 +64,9 @@ pub fn Registry_Forks(Root:&Path) -> Result<Vec<Finding>, String> {
 				let Path = Entry.path();
 
 				if Path.is_dir() {
-					if Path.starts_with(&Canonical) || Path.starts_with(&Scanner) {
+					if Path.starts_with(&Canonical)
+						|| Path.starts_with(&Scanner)
+					{
 						continue;
 					}
 

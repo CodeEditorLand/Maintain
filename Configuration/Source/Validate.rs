@@ -49,12 +49,19 @@
 //!   Tauri tooling checks, not by `tauri-config`.
 
 pub mod Check;
+
 pub mod Command;
+
 pub mod Derivation;
+
 pub mod Options;
+
 pub mod Parse;
+
 pub mod Registry;
+
 pub mod Report;
+
 pub mod Repository;
 
 #[cfg(feature = "Reactor")]

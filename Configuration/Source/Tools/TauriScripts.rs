@@ -230,7 +230,9 @@ pub fn SubstituteIPCTemplate(Template:&str, ProcessFn:&str) -> String {
 /// `parses: <Name>` check.
 fn ParseCheck(
 	Report:&mut crate::Validate::Report::Report,
+
 	Name:&str,
+
 	Source:&str,
 ) {
 	let Allocator = Syntactic::TypeScript::Oxc::Allocator::default();

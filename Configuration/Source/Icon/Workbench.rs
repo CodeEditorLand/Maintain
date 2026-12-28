@@ -5,14 +5,14 @@
 //! - `Relative`: `vs/workbench/browser/media/code-icon.svg`, the generic
 //!   product-logo asset the welcome/onboarding/update/banner sheets resolve.
 //! - `Titlebar_Dark_Relative` / `Titlebar_Light_Relative`: the two titlebar
-//!   icons the workbench theme switches between. The dark editor theme gets
-//!   the variant's Land logo on a rounded white plate; the light editor theme
-//!   gets the same logo on a rounded black plate. Both are square `64x64`
-//!   viewBox SVGs with 12 units of padding around the logo so the plate stays
-//!   visible at the titlebar's `16px` background size.
-//! - `Render(LandRoot, Variant) -> Result<String, String>`: renders the
-//!   generic product logo with `Icon::SVG::Render`, the same art, accent and
-//!   mark recipe the raster Tauri set uses.
+//!   icons the workbench theme switches between. The dark editor theme gets the
+//!   variant's Land logo on a rounded white plate; the light editor theme gets
+//!   the same logo on a rounded black plate. Both are square `64x64` viewBox
+//!   SVGs with 12 units of padding around the logo so the plate stays visible
+//!   at the titlebar's `16px` background size.
+//! - `Render(LandRoot, Variant) -> Result<String, String>`: renders the generic
+//!   product logo with `Icon::SVG::Render`, the same art, accent and mark
+//!   recipe the raster Tauri set uses.
 //! - `Render_Titlebar(LandRoot, Variant, Theme) -> Result<String, String>`:
 //!   renders one theme variant with opaque role fills and the rounded plate.
 //! - `Publish(LandRoot, Variant) -> Result<Vec<PathBuf>, String>`: overlays
@@ -98,7 +98,9 @@ pub fn Render(LandRoot:&Path, Variant:Variant) -> Result<String, String> {
 /// plate, opaque so it stays legible at the titlebar's `16px` size.
 pub fn Render_Titlebar(
 	LandRoot:&Path,
+
 	Variant:Variant,
+
 	Theme:Theme,
 ) -> Result<String, String> {
 	let Source =
@@ -116,14 +118,16 @@ pub fn Render_Titlebar(
 			(String::from(Variant.Accent()), String::from("#151515"))
 		},
 
-		Theme::Light => (
-			match Variant {
-				Variant::Default => String::from("#FFFFFF"),
+		Theme::Light => {
+			(
+				match Variant {
+					Variant::Default => String::from("#FFFFFF"),
 
-				_ => String::from(Variant.Accent()),
-			},
-			String::from("#FFFFFF"),
-		),
+					_ => String::from(Variant.Accent()),
+				},
+				String::from("#FFFFFF"),
+			)
+		},
 	};
 
 	let Recipe = crate::Icon::SVG::Recipe {
@@ -142,7 +146,9 @@ pub fn Render_Titlebar(
 		.strip_prefix("<svg")
 		.and_then(|Rest| Rest.find('>').map(|At| &Rest[At + 1..]))
 		.and_then(|Rest| Rest.strip_suffix("</svg>"))
-		.ok_or_else(|| String::from("titlebar icon: rendered SVG has no root"))?;
+		.ok_or_else(|| {
+			String::from("titlebar icon: rendered SVG has no root")
+		})?;
 
 	let Plate = match Theme {
 		Theme::Dark => "#FFFFFF",
@@ -176,14 +182,12 @@ pub fn Render_Titlebar(
 /// Render every workbench icon asset for one variant.
 pub fn Assets(
 	LandRoot:&Path,
+
 	Variant:Variant,
 ) -> Result<Vec<(&'static str, String)>, String> {
 	Ok(vec![
 		(Code_Icon_File, Render(LandRoot, Variant)?),
-		(
-			Titlebar_Dark_File,
-			Render_Titlebar(LandRoot, Variant, Theme::Dark)?,
-		),
+		(Titlebar_Dark_File, Render_Titlebar(LandRoot, Variant, Theme::Dark)?),
 		(
 			Titlebar_Light_File,
 			Render_Titlebar(LandRoot, Variant, Theme::Light)?,
@@ -289,7 +293,9 @@ pub fn Publish(
 /// Refresh every asset in one existing media directory; never create a tree.
 fn Refresh_Existing(
 	Media:&Path,
+
 	Assets:&[(&'static str, String)],
+
 	Written:&mut Vec<PathBuf>,
 ) -> Result<(), String> {
 	if !Media.is_dir() {

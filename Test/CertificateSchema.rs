@@ -114,6 +114,7 @@ fn Sample_Certificate() -> Certificate {
 			DigestRow::From_Bytes("out/result.txt", "File", b"result")
 				.With_Policy("CheckedIn"),
 		],
+
 		Findings:vec![Hosted::Derivation::Finding::New(
 			"Sample.Domain",
 			Severity::Note,
@@ -121,13 +122,19 @@ fn Sample_Certificate() -> Certificate {
 			"sample finding",
 			Some("out/result.txt"),
 		)],
+
 		Invariants:vec![Invariant {
 			ID:String::from("sample-invariant"),
+
 			Ok:true,
+
 			Detail:String::from("holds"),
 		}],
+
 		Regen:String::from("cargo run -q -p Maintain -- Sample"),
+
 		Policy:String::from("CheckedIn"),
+
 		Metadata,
 	}
 }
@@ -271,8 +278,11 @@ fn Fresh_Detects_Stale_Inputs_And_Drifted_Outputs() {
 	let _ = std::fs::remove_dir_all(&Dir);
 
 	std::fs::create_dir_all(Dir.join("src")).expect("creates src");
+
 	std::fs::create_dir_all(Dir.join("out")).expect("creates out");
+
 	std::fs::write(Dir.join("src/input.txt"), "input").expect("writes input");
+
 	std::fs::write(Dir.join("out/result.txt"), "result")
 		.expect("writes output");
 
@@ -287,20 +297,35 @@ fn Fresh_Detects_Stale_Inputs_And_Drifted_Outputs() {
 
 	let Cert = Certificate {
 		Schema:Hosted::Certificate::Schema.to_string(),
+
 		Machine:Hosted::Derivation::MachineVersion.to_string(),
+
 		Domain:String::from("Sample.Fresh"),
+
 		Generator:String::from("Sample Fresh"),
+
 		Version:String::from("1"),
+
 		Input:Base.clone(),
+
 		Key:Base,
+
 		Dependencies:Vec::new(),
+
 		Stages:Vec::new(),
+
 		Inputs:vec![Input_Row],
+
 		Outputs:vec![Output_Row],
+
 		Findings:Vec::new(),
+
 		Invariants:Vec::new(),
+
 		Regen:String::from("cargo run -q -p Maintain -- Sample"),
+
 		Policy:String::from("CheckedIn"),
+
 		Metadata:BTreeMap::new(),
 	};
 
@@ -323,6 +348,7 @@ fn Fresh_Detects_Stale_Inputs_And_Drifted_Outputs() {
 	assert_eq!(Codes, vec![String::from("StaleInput")]);
 
 	std::fs::write(Dir.join("src/input.txt"), "input").expect("restores input");
+
 	std::fs::write(Dir.join("out/result.txt"), "drifted result")
 		.expect("tampers output");
 
@@ -374,14 +400,20 @@ fn Committed_Domain_Certificates_Share_One_Schema() {
 			.unwrap_or_else(|Why| panic!("{Relative}: {Why}"));
 
 		assert_eq!(Cert.Schema, Hosted::Certificate::Schema);
+
 		assert_eq!(Cert.Machine, Hosted::Derivation::MachineVersion);
+
 		assert_eq!(Cert.Domain, Domain);
+
 		assert_eq!(Cert.Generator, Generator);
+
 		assert!(Cert.Key.Is_Canonical(), "{Relative}: key is canonical");
+
 		assert!(
 			Cert.Input.Is_Canonical(),
 			"{Relative}: input key is canonical"
 		);
+
 		assert!(
 			Hosted::Certificate::Verify(&Cert).is_empty(),
 			"{Relative}: {:?}",
@@ -392,6 +424,7 @@ fn Committed_Domain_Certificates_Share_One_Schema() {
 	}
 
 	Domains.sort();
+
 	Domains.dedup();
 
 	assert_eq!(Domains.len(), 3, "three distinct domains share the schema");
@@ -413,9 +446,11 @@ struct Leaf;
 
 impl Domain for Leaf {
 	type Input = ();
+
 	type Output = String;
 
 	const ID:&'static str = "Test.Certificate.Leaf";
+
 	const VERSION:&'static str = "1";
 
 	fn Fingerprint(_Input:&()) -> Result<Fingerprint, Error> {
@@ -432,8 +467,11 @@ impl Domain for Leaf {
 
 	fn Provenance(_Input:&(), Output:&String, Certificate:&mut Certificate) {
 		Certificate.Generator = String::from("Test Leaf");
+
 		Certificate.Regen = String::from("test leaf");
+
 		Certificate.Policy = String::from("CheckedIn");
+
 		Certificate.Outputs = vec![
 			DigestRow::From_Text("leaf.txt", Output).With_Policy("CheckedIn"),
 		];
@@ -444,9 +482,11 @@ struct Upper;
 
 impl Domain for Upper {
 	type Input = ();
+
 	type Output = String;
 
 	const ID:&'static str = "Test.Certificate.Upper";
+
 	const VERSION:&'static str = "1";
 
 	fn Fingerprint(_Input:&()) -> Result<Fingerprint, Error> {
@@ -465,8 +505,11 @@ impl Domain for Upper {
 
 	fn Provenance(_Input:&(), Output:&String, Certificate:&mut Certificate) {
 		Certificate.Generator = String::from("Test Upper");
+
 		Certificate.Regen = String::from("test upper");
+
 		Certificate.Policy = String::from("CheckedIn");
+
 		Certificate.Outputs = vec![
 			DigestRow::From_Text("upper.txt", Output).With_Policy("CheckedIn"),
 		];
@@ -483,9 +526,13 @@ fn Engine_Stamps_Canonical_Provenance_Across_Domains() {
 
 	for Outcome in [&Upper_Outcome.Certificate, &Leaf_Outcome.Certificate] {
 		assert_eq!(Outcome.Schema, Hosted::Certificate::Schema);
+
 		assert_eq!(Outcome.Machine, Hosted::Derivation::MachineVersion);
+
 		assert_eq!(Outcome.Policy, "CheckedIn");
+
 		assert!(!Outcome.Generator.is_empty());
+
 		assert!(
 			Hosted::Certificate::Verify(Outcome).is_empty(),
 			"engine certificate verifies: {:?}",
@@ -494,8 +541,11 @@ fn Engine_Stamps_Canonical_Provenance_Across_Domains() {
 	}
 
 	assert_eq!(Upper_Outcome.Value, "leaf:upper");
+
 	assert_eq!(Upper_Outcome.Certificate.Dependencies.len(), 1);
+
 	assert_eq!(Upper_Outcome.Certificate.Dependencies[0].Domain, Leaf::ID);
+
 	assert_eq!(
 		Upper_Outcome.Certificate.Key,
 		Machine::Fold_Key(
@@ -503,6 +553,7 @@ fn Engine_Stamps_Canonical_Provenance_Across_Domains() {
 			&Upper_Outcome.Certificate.Dependencies
 		)
 	);
+
 	assert_ne!(
 		Upper_Outcome.Certificate.Key, Upper_Outcome.Certificate.Input,
 		"predecessor key is folded into the caller key"

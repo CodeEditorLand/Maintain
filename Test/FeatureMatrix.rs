@@ -202,12 +202,19 @@ fn matrix_is_deterministic_and_artifacts_are_stable() {
 		.expect("canonical certificate");
 
 	assert_eq!(Parsed.Domain, "Maintain::FeatureMatrix");
+
 	assert_eq!(Parsed.Generator, "Maintain FeatureMatrix");
+
 	assert_eq!(Parsed.Policy, "CheckedIn");
+
 	assert!(Parsed.Key.Is_Canonical());
+
 	assert_eq!(Parsed.Key, Parsed.Input);
+
 	assert!(!Parsed.Inputs.is_empty());
+
 	assert_eq!(Parsed.Outputs.len(), 1);
+
 	assert_eq!(Parsed.Invariants.len(), First.Invariants.len());
 
 	let Problems = Hosted::Certificate::Verify(&Parsed);

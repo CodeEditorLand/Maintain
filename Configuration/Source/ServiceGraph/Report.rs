@@ -25,7 +25,9 @@ pub mod JSON {
 	/// Build the machine-readable report from a validation result.
 	pub fn Fn(
 		Validation:&crate::ServiceGraph::Result::Struct,
+
 		Disabled:&[String],
+
 		Sides:&[String],
 	) -> serde_json::Value {
 		let Errors = Validation
@@ -66,29 +68,29 @@ pub mod JSON {
 		};
 
 		serde_json::json!({
-			"ok":Errors == 0,
-			"summary":Validation.Summary,
-			"findings":Validation.Findings,
-			"unused":Validation.Analysis.Unused,
-			"dynamicOnly":Validation.Analysis.DynamicOnly,
-			"duplicateIDs":Validation.Analysis.DuplicateIDs,
-			"duplicateSymbols":Validation.Analysis.DuplicateSymbols,
-			"multiRegistrant":Validation.Analysis.MultiRegistrant,
 			"bag":{
+				"declaredNotPopulated":Validation.Bag.DeclaredNotPopulated,
+				"exposed":Validation.Bag.Exposed,
 				"undeclaredReads":Validation.Bag.UndeclaredReads,
 				"unpopulatedReads":Validation.Bag.UnpopulatedReads,
-				"declaredNotPopulated":Validation.Bag.DeclaredNotPopulated,
 				"unreadAccessorKeys":Validation.Bag.UnreadAccessorKeys,
-				"exposed":Validation.Bag.Exposed,
-			},
-			"tauri":{
-				"providers":Validation.Tauri.Providers,
-				"missingProviders":Validation.Tauri.MissingProviders,
-				"unresolvedProviders":Validation.Tauri.UnresolvedProviders,
-				"managedWithoutConsumers":Validation.Tauri.ManagedWithoutConsumers,
 			},
 			"disabledImpact":DisabledImpact,
+			"duplicateIDs":Validation.Analysis.DuplicateIDs,
+			"duplicateSymbols":Validation.Analysis.DuplicateSymbols,
+			"dynamicOnly":Validation.Analysis.DynamicOnly,
+			"findings":Validation.Findings,
+			"multiRegistrant":Validation.Analysis.MultiRegistrant,
+			"ok":Errors == 0,
 			"profile":Profile,
+			"summary":Validation.Summary,
+			"tauri":{
+				"managedWithoutConsumers":Validation.Tauri.ManagedWithoutConsumers,
+				"missingProviders":Validation.Tauri.MissingProviders,
+				"providers":Validation.Tauri.Providers,
+				"unresolvedProviders":Validation.Tauri.UnresolvedProviders,
+			},
+			"unused":Validation.Analysis.Unused,
 		})
 	}
 }

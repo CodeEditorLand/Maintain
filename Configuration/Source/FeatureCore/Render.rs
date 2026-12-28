@@ -13,26 +13,19 @@
 //! - `Render_TS`: the generated per-profile defines projection
 //!   (`Element/Sky/Source/Generated/FeatureCore/Defines.ts`).
 //! - `Stamp` / `Certificate_JSON`: canonical `Land.Certificate/1` provenance
-//!   (generator, regen, policy, input digests, output digests, invariants,
-//!   gaps as findings, metadata) so the engine certificate and the committed
+//!   (generator, regen, policy, input digests, output digests, invariants, gaps
+//!   as findings, metadata) so the engine certificate and the committed
 //!   artifact are one document.
 //!
 //! ## Limits
 //!
 //! - Text only; writes nothing. The engine writes artifacts.
 
-use std::collections::BTreeMap;
-use std::path::Path;
+use std::{collections::BTreeMap, path::Path};
 
 use super::{
 	Contract,
-	Model::{
-		Core,
-		FeatureDef,
-		FeatureRow,
-		FeatureSnapshot,
-		Policy,
-	},
+	Model::{Core, FeatureDef, FeatureRow, FeatureSnapshot, Policy},
 	Resolve,
 };
 
@@ -101,11 +94,7 @@ fn Pairs(Values:&BTreeMap<String, String>) -> String {
 /// The `ReactorFeature` / `NonReactorFeature` Cargo-feature selectors of one
 /// registry row.
 fn Selectors(Row:&FeatureRow) -> (&'static str, &'static str) {
-	if Resolve::Is_Reactor_Feature(Row) {
-		(Row.ID, "")
-	} else {
-		("", Row.ID)
-	}
+	if Resolve::Is_Reactor_Feature(Row) { (Row.ID, "") } else { ("", Row.ID) }
 }
 
 /// Render the generated runtime Rust table.
@@ -113,31 +102,38 @@ pub fn Render_Rust(Core:&Core) -> String {
 	let mut Features = String::new();
 
 	for Def in &Core.Features {
-		let (Reactor_Feature, Non_Reactor_Feature) = match Registry_Row(&Def.ID) {
+		let (Reactor_Feature, Non_Reactor_Feature) = match Registry_Row(&Def.ID)
+		{
 			Some(Row) => Selectors(Row),
 
 			None => ("", ""),
 		};
 
 		Features.push_str("\tFeatureDef {\n");
+
 		Features.push_str(&format!("\t\tID:{},\n", R(&Def.ID)));
+
 		Features.push_str(&format!("\t\tOwner:{},\n", R(&Def.Owner)));
+
 		Features.push_str(&format!("\t\tDomain:{},\n", R(&Def.Domain)));
-		Features.push_str(&format!(
-			"\t\tStrategy:{},\n",
-			R(Def.Strategy.Key())
-		));
-		Features.push_str(&format!(
-			"\t\tReactorFeature:{},\n",
-			R(Reactor_Feature)
-		));
+
+		Features
+			.push_str(&format!("\t\tStrategy:{},\n", R(Def.Strategy.Key())));
+
+		Features
+			.push_str(&format!("\t\tReactorFeature:{},\n", R(Reactor_Feature)));
+
 		Features.push_str(&format!(
 			"\t\tNonReactorFeature:{},\n",
 			R(Non_Reactor_Feature)
 		));
+
 		Features.push_str(&format!("\t\tProfiles:{},\n", Array(&Def.Profiles)));
+
 		Features.push_str(&format!("\t\tFlavors:{},\n", Array(&Def.Flavors)));
+
 		Features.push_str(&format!("\t\tSummary:{},\n", R(&Def.Summary)));
+
 		Features.push_str("\t},\n");
 	}
 
@@ -145,15 +141,20 @@ pub fn Render_Rust(Core:&Core) -> String {
 
 	for Def in &Core.Capabilities {
 		Capabilities.push_str("\tCapabilityDef {\n");
+
 		Capabilities.push_str(&format!("\t\tID:{},\n", R(&Def.ID)));
+
 		Capabilities.push_str(&format!("\t\tName:{},\n", R(&Def.Name)));
+
 		Capabilities.push_str(&format!("\t\tDomain:{},\n", R(&Def.Domain)));
+
 		Capabilities.push_str(&format!("\t\tDefault:{},\n", R(&Def.Default)));
+
 		Capabilities.push_str(&format!("\t\tValues:{},\n", Array(&Def.Values)));
-		Capabilities.push_str(&format!(
-			"\t\tStrategy:{},\n",
-			R(Def.Strategy.Key())
-		));
+
+		Capabilities
+			.push_str(&format!("\t\tStrategy:{},\n", R(Def.Strategy.Key())));
+
 		Capabilities.push_str("\t},\n");
 	}
 
@@ -161,23 +162,28 @@ pub fn Render_Rust(Core:&Core) -> String {
 
 	for Snapshot in &Core.Profiles {
 		Profiles.push_str("\tProfileSnapshot {\n");
+
 		Profiles.push_str(&format!("\t\tName:{},\n", R(&Snapshot.Profile)));
+
 		Profiles.push_str(&format!("\t\tBase:{},\n", R(&Snapshot.Base)));
+
 		Profiles.push_str(&format!("\t\tFlavor:{},\n", R(&Snapshot.Flavor)));
+
 		Profiles.push_str(&format!("\t\tShell:{},\n", R(&Snapshot.Shell)));
-		Profiles.push_str(&format!(
-			"\t\tWorkbench:{},\n",
-			R(&Snapshot.Workbench)
-		));
+
+		Profiles
+			.push_str(&format!("\t\tWorkbench:{},\n", R(&Snapshot.Workbench)));
+
 		Profiles.push_str(&format!(
 			"\t\tExtensionHost:{},\n",
 			R(&Snapshot.ExtensionHost)
 		));
-		Profiles.push_str(&format!(
-			"\t\tTransport:{},\n",
-			R(&Snapshot.Transport)
-		));
+
+		Profiles
+			.push_str(&format!("\t\tTransport:{},\n", R(&Snapshot.Transport)));
+
 		Profiles.push_str(&format!("\t\tReactor:{},\n", Snapshot.Reactor));
+
 		Profiles.push_str(&format!(
 			"\t\tCargoProfile:{},\n",
 			R(&Snapshot.CargoProfile)
@@ -194,60 +200,68 @@ pub fn Render_Rust(Core:&Core) -> String {
 				};
 
 			Profiles.push_str("\t\t\tSnapshotFeature {\n");
+
 			Profiles.push_str(&format!("\t\t\t\tID:{},\n", R(&Feature.ID)));
-			Profiles.push_str(&format!(
-				"\t\t\t\tOwner:{},\n",
-				R(&Feature.Owner)
-			));
+
+			Profiles
+				.push_str(&format!("\t\t\t\tOwner:{},\n", R(&Feature.Owner)));
+
 			Profiles.push_str("\t\t\t\tEnabled:true,\n");
+
 			Profiles.push_str("\t\t\t\tReachable:true,\n");
+
 			Profiles.push_str(&format!(
 				"\t\t\t\tStrategy:{},\n",
 				R(Feature.Strategy.Key())
 			));
+
 			Profiles.push_str(&format!(
 				"\t\t\t\tAvailability:{},\n",
 				R(Feature.Availability.Key())
 			));
+
 			Profiles.push_str(&format!(
 				"\t\t\t\tImplementation:{},\n",
 				R(&Feature.Implementation)
 			));
-			Profiles.push_str(&format!(
-				"\t\t\t\tReason:{},\n",
-				R(&Feature.Reason)
-			));
+
+			Profiles
+				.push_str(&format!("\t\t\t\tReason:{},\n", R(&Feature.Reason)));
+
 			Profiles.push_str(&format!(
 				"\t\t\t\tReactorFeature:{},\n",
 				R(Reactor_Feature)
 			));
+
 			Profiles.push_str(&format!(
 				"\t\t\t\tNonReactorFeature:{},\n",
 				R(Non_Reactor_Feature)
 			));
+
 			Profiles.push_str("\t\t\t},\n");
 		}
 
 		Profiles.push_str("\t\t],\n");
+
 		Profiles.push_str(&format!(
 			"\t\tCapabilities:{},\n",
 			Pairs(&Snapshot.Capabilities)
 		));
-		Profiles.push_str(&format!(
-			"\t\tDefines:{},\n",
-			Pairs(&Snapshot.Defines)
-		));
+
+		Profiles
+			.push_str(&format!("\t\tDefines:{},\n", Pairs(&Snapshot.Defines)));
+
 		Profiles.push_str(&format!(
 			"\t\tCargoFeatures:{},\n",
 			Array(&Snapshot.CargoFeatures)
 		));
+
 		Profiles.push_str("\t},\n");
 	}
 
 	let mut Compiled_Arms = String::new();
 
-	for Def in Core.Features.iter().filter(|Each| Each.Owner == "Mountain")
-	{
+	for Def in Core.Features.iter().filter(|Each| Each.Owner == "Mountain") {
 		let Feature = R(&Def.ID);
 
 		Compiled_Arms.push_str(&crate::Render::Template::Fill(
@@ -363,28 +377,31 @@ pub fn Render_TS(Core:&Core) -> String {
 /// Fill the canonical `Land.Certificate/1` provenance fields from the core.
 pub fn Stamp(
 	Input:&super::Derive::Input,
+
 	Core:&Core,
+
 	Certificate:&mut Hosted::Derivation::Certificate,
 ) {
 	use Hosted::Certificate::{DigestRow, Invariant};
 
 	Certificate.Generator = String::from("Maintain FeatureCore");
 
-	Certificate.Regen =
-		String::from("cargo run -q -p Maintain -- FeatureCore");
+	Certificate.Regen = String::from("cargo run -q -p Maintain -- FeatureCore");
 
 	Certificate.Policy = String::from("CheckedIn");
 
-	let Missing = |Path:&str| DigestRow {
-		Path:Path.to_string(),
+	let Missing = |Path:&str| {
+		DigestRow {
+			Path:Path.to_string(),
 
-		Kind:String::from("Missing"),
+			Kind:String::from("Missing"),
 
-		SHA256:String::new(),
+			SHA256:String::new(),
 
-		Bytes:0,
+			Bytes:0,
 
-		Policy:String::new(),
+			Policy:String::new(),
+		}
 	};
 
 	let mut Inputs:Vec<DigestRow> = Vec::new();
@@ -437,12 +454,14 @@ pub fn Stamp(
 	Certificate.Invariants = Core
 		.Invariants
 		.iter()
-		.map(|Each| Invariant {
-			ID:Each.ID.clone(),
+		.map(|Each| {
+			Invariant {
+				ID:Each.ID.clone(),
 
-			Ok:Each.Ok,
+				Ok:Each.Ok,
 
-			Detail:Each.Detail.clone(),
+				Detail:Each.Detail.clone(),
+			}
 		})
 		.collect();
 

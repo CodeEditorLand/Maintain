@@ -1842,9 +1842,11 @@ fn ExtensionHost_Behavior(ExtensionHost:&str) -> String {
 
 		"WebWorker" => String::from("Extensions run in a Web Worker host."),
 
-		"GroveWASM" => String::from(
-			"No runnable Grove host is launched: GroveWASM profiles are experimental/unavailable and extensions are disabled.",
-		),
+		"GroveWASM" => {
+			String::from(
+				"No runnable Grove host is launched: GroveWASM profiles are experimental/unavailable and extensions are disabled.",
+			)
+		},
 
 		"None" => String::from("No extension host is started."),
 

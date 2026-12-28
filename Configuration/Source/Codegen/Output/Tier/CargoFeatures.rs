@@ -6,19 +6,18 @@
 //!   the shape the FeatureMatrix reads, derived from the one canonical owner
 //!   `FeatureCore::Registry::Tier_Feature_Rows()`.
 //! - `Of(Lookup)`: the one derivation from a resolved environment to the Cargo
-//!   features it selects, delegated to
-//!   `FeatureCore::Registry::Tier_Feature_Of` (the mapping rows plus the
-//!   truthy `MistDNS` flag). Both `Features::Fn` (the printed build
-//!   environment) and the build driver's `CargoFeatures` publication read
-//!   `Of`, so a flavor overlay that declares a tier cannot compile its
-//!   implementation out.
+//!   features it selects, delegated to `FeatureCore::Registry::Tier_Feature_Of`
+//!   (the mapping rows plus the truthy `MistDNS` flag). Both `Features::Fn`
+//!   (the printed build environment) and the build driver's `CargoFeatures`
+//!   publication read `Of`, so a flavor overlay that declares a tier cannot
+//!   compile its implementation out.
 //!
 //! ## Limits
 //!
-//! - The mapping and the truthy-flag rule are owned by
-//!   `FeatureCore::Registry`; this module keeps only the historical call shape.
-//! - `ReactorBackend` and `DevLog` are selected by the profile composer, not
-//!   by this adapter.
+//! - The mapping and the truthy-flag rule are owned by `FeatureCore::Registry`;
+//!   this module keeps only the historical call shape.
+//! - `ReactorBackend` and `DevLog` are selected by the profile composer, not by
+//!   this adapter.
 
 /// The flag-to-Cargo-feature mapping rows: `(Key, Value, Feature)`.
 pub fn Rows() -> Vec<(&'static str, &'static str, &'static str)> {

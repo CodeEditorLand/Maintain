@@ -32,6 +32,7 @@
 /// or parsed.
 pub fn Fn(
 	Root:&std::path::Path,
+
 	Options:&crate::ServiceGraph::Options::Struct,
 ) -> Result<crate::ServiceGraph::Result::Struct, String> {
 	let Graph = crate::ServiceGraph::BuildWorkbenchGraph::Fn(Root, Options)?;
@@ -405,7 +406,9 @@ fn Readers(Bag:&crate::ServiceGraph::Bag::Struct, Key:&str) -> String {
 
 fn Error(
 	Findings:&mut Vec<crate::ServiceGraph::Model::Finding>,
+
 	ID:&str,
+
 	Message:String,
 ) {
 	Findings.push(crate::ServiceGraph::Model::Finding {
@@ -419,7 +422,9 @@ fn Error(
 
 fn Warn(
 	Findings:&mut Vec<crate::ServiceGraph::Model::Finding>,
+
 	ID:&str,
+
 	Message:String,
 ) {
 	Findings.push(crate::ServiceGraph::Model::Finding {

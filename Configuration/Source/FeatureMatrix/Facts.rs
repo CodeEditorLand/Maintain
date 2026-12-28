@@ -18,8 +18,11 @@ use std::{collections::BTreeMap, path::Path};
 #[derive(Clone, Debug, Default)]
 pub struct Knowledge {
 	pub Counts:BTreeMap<String, usize>,
+
 	pub ServicesBySide:BTreeMap<String, usize>,
+
 	pub ChannelsBySide:BTreeMap<String, usize>,
+
 	pub CommandsBySide:BTreeMap<String, usize>,
 
 	/// Optional tables that were absent from the fact snapshot (recorded as
@@ -68,10 +71,8 @@ pub fn Read(Root:&Path) -> Result<Knowledge, String> {
 
 	let mut Knowledge = Knowledge::default();
 
-	let Tables = super::Contract::FactTables
-		.iter()
-		.map(|Each| (*Each, false))
-		.chain(
+	let Tables =
+		super::Contract::FactTables.iter().map(|Each| (*Each, false)).chain(
 			super::Contract::OptionalFactTables
 				.iter()
 				.map(|Each| (*Each, true)),
@@ -84,8 +85,7 @@ pub fn Read(Root:&Path) -> Result<Knowledge, String> {
 			Ok(Text) => Text,
 
 			Err(Cause) => {
-				if Optional && Cause.kind() == std::io::ErrorKind::NotFound
-				{
+				if Optional && Cause.kind() == std::io::ErrorKind::NotFound {
 					// Honest absence: record 0 rows and report the gap; never
 					// fabricate rows for a table plain `Rest Fact` omits.
 					Knowledge.Counts.insert(Table.to_string(), 0);

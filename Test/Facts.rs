@@ -75,12 +75,12 @@ fn Row(
 	Source:Option<&str>,
 ) -> serde_json::Value {
 	serde_json::json!({
-		"ID":ID,
-		"Module":Module,
-		"Line":Line,
-		"SourceSHA256":Source,
-		"Side":Side,
 		"Derivation":"oxc:registerCommand",
+		"ID":ID,
+		"Line":Line,
+		"Module":Module,
+		"Side":Side,
+		"SourceSHA256":Source,
 	})
 }
 
@@ -359,9 +359,13 @@ mod Proactor_Tests {
 	fn Options_For(Max_In_Flight:usize, Timeout:Duration) -> Options {
 		Options {
 			Capacity:16,
+
 			Completion_Capacity:16,
+
 			Max_In_Flight,
+
 			Timeout,
+
 			Ledger:8,
 		}
 	}

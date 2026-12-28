@@ -22,7 +22,9 @@ use std::{collections::BTreeMap, path::Path};
 #[derive(Clone, Debug)]
 pub struct Manifest {
 	pub Features:BTreeMap<String, Vec<String>>,
+
 	pub Default:Vec<String>,
+
 	pub CfgRefs:BTreeMap<String, usize>,
 }
 

@@ -22,11 +22,17 @@
 /// Generate, check or query the knowledge-driven DCE plan.
 pub fn Fn(
 	Root:Option<std::path::PathBuf>,
+
 	Check:bool,
+
 	JSON:bool,
+
 	Profile:Option<String>,
+
 	Variant:Option<String>,
+
 	NoServices:bool,
+
 	Out:Option<std::path::PathBuf>,
 ) -> Type<()> {
 	let Root = match Root {
@@ -57,6 +63,7 @@ pub fn Fn(
 
 	let Options = crate::KnowledgeDCE::Run::Options {
 		Write:!Check,
+
 		Services:!NoServices,
 	};
 
@@ -69,6 +76,7 @@ pub fn Fn(
 		false => {
 			crate::KnowledgeDCE::Check::Freshness {
 				Fresh:true,
+
 				Problems:Vec::new(),
 			}
 		},

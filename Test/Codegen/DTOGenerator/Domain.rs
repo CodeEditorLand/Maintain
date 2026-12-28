@@ -172,5 +172,6 @@ fn SCM_And_QuickPick_Wire_Fields_Are_Derived() {
 	.expect("generated Window declaration");
 
 	assert!(Window_Sky.contains("valueSelection?: [number, number];"));
+
 	assert!(Window_Sky.contains("busy?: boolean;"));
 }

@@ -53,10 +53,15 @@ pub const Certificate_Path:&str =
 /// Static description of one rendered command table.
 struct Table_Spec {
 	Name:&'static str,
+
 	Enum_Name:&'static str,
+
 	Rows_Name:&'static str,
+
 	Impl_Path:&'static str,
+
 	Feature:&'static str,
+
 	Label:&'static str,
 }
 
@@ -64,18 +69,28 @@ struct Table_Spec {
 const Specs:[Table_Spec; 2] = [
 	Table_Spec {
 		Name:"ReactorCommands",
+
 		Enum_Name:"FileCommand",
+
 		Rows_Name:"FILE_ROWS",
+
 		Impl_Path:"crate::IPC::ReactorCommands::Command::Enum",
+
 		Feature:"ReactorCommands",
+
 		Label:"file",
 	},
 	Table_Spec {
 		Name:"ReactorDomainCommands",
+
 		Enum_Name:"DomainCommand",
+
 		Rows_Name:"DOMAIN_ROWS",
+
 		Impl_Path:"crate::IPC::ReactorDomainCommands::Command::Enum",
+
 		Feature:"ReactorDomainCommands",
+
 		Label:"non-file domain",
 	},
 ];
@@ -227,17 +242,23 @@ pub fn Invariants(Output:&Output) -> Vec<Hosted::Certificate::Invariant> {
 	vec![
 		Invariant {
 			ID:String::from("Schema"),
+
 			Ok:Output.Schema == Output_Schema,
+
 			Detail:Output.Schema.clone(),
 		},
 		Invariant {
 			ID:String::from("Tables"),
+
 			Ok:Shapes_Ok,
+
 			Detail:format!("tables={} rows={Rows}", Output.Tables.len()),
 		},
 		Invariant {
 			ID:String::from("Checks"),
+
 			Ok:Errors == 0,
+
 			Detail:format!(
 				"pass={Pass} errors={Errors} warnings={}",
 				Count(Output, "warning")
@@ -249,8 +270,11 @@ pub fn Invariants(Output:&Output) -> Vec<Hosted::Certificate::Invariant> {
 /// Fill the canonical provenance fields from the typed output.
 pub fn Stamp(
 	Input:&super::Derive::Input,
+
 	Output:&Output,
+
 	Rust_Text:&str,
+
 	Certificate:&mut Hosted::Derivation::Certificate,
 ) {
 	Certificate.Generator = String::from(Generator);
@@ -294,8 +318,8 @@ pub fn Stamp(
 				.iter()
 				.map(|Each| {
 					serde_json::json!({
-						"Table":Each.Name,
 						"Rows":Each.Row_Count,
+						"Table":Each.Name,
 					})
 				})
 				.collect::<Vec<_>>()
@@ -318,7 +342,9 @@ pub fn Stamp(
 /// Render the canonical `Land.Certificate/1` provenance document.
 pub fn Certificate_Text(
 	Input:&super::Derive::Input,
+
 	Output:&Output,
+
 	Rust_Text:&str,
 ) -> String {
 	let Key = Hosted::Derivation::Machine::New()
@@ -327,20 +353,35 @@ pub fn Certificate_Text(
 
 	let mut Certificate = Hosted::Derivation::Certificate {
 		Schema:Hosted::Certificate::Schema.to_string(),
+
 		Machine:Hosted::Derivation::MachineVersion.to_string(),
+
 		Domain:Domain_ID.to_string(),
+
 		Generator:String::new(),
+
 		Version:Domain_Version.to_string(),
+
 		Input:Key.clone(),
+
 		Key,
+
 		Dependencies:Vec::new(),
+
 		Stages:Vec::new(),
+
 		Inputs:Vec::new(),
+
 		Outputs:Vec::new(),
+
 		Findings:Vec::new(),
+
 		Invariants:Vec::new(),
+
 		Regen:String::new(),
+
 		Policy:String::new(),
+
 		Metadata:BTreeMap::new(),
 	};
 
@@ -353,7 +394,9 @@ pub fn Certificate_Text(
 /// Fill the engine certificate with the same fields as the committed one.
 pub fn Stamp_Provenance(
 	Input:&super::Derive::Input,
+
 	Output:&Output,
+
 	Certificate:&mut Hosted::Derivation::Certificate,
 ) {
 	let Rust_Text = Rust(Output);
@@ -364,6 +407,7 @@ pub fn Stamp_Provenance(
 /// Build the generated Rust module and certificate under `Input.Root`.
 pub fn Artifacts(
 	Input:&super::Derive::Input,
+
 	Output:&Output,
 ) -> Vec<Hosted::Derivation::Artifact> {
 	let Rust_Text = Rust(Output);

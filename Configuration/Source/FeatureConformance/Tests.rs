@@ -34,19 +34,30 @@ use super::{
 
 fn Feature(
 	ID:&str,
+
 	Owner:&str,
+
 	Domain:&str,
+
 	Strategy:&str,
+
 	Policy:&str,
+
 	TestHooks:&[&str],
 ) -> Facts::Feature {
 	Facts::Feature {
 		ID:ID.to_string(),
+
 		Owner:Owner.to_string(),
+
 		Domain:Domain.to_string(),
+
 		Strategy:Strategy.to_string(),
+
 		Requires:Vec::new(),
+
 		Policy:Policy.to_string(),
+
 		TestHooks:TestHooks.iter().map(|Each| (*Each).to_string()).collect(),
 	}
 }
@@ -108,18 +119,28 @@ fn Capabilities() -> Vec<Facts::Capability> {
 	vec![
 		Facts::Capability {
 			ID:String::from("Tier.IPC"),
+
 			Name:String::from("IPC"),
+
 			Default:String::from("Mountain"),
+
 			Values:vec![String::from("Mountain"), String::from("Tauri")],
+
 			Strategy:String::from("rust-native-host-boundary"),
+
 			TestHooks:vec![String::from("ipc-tier")],
 		},
 		Facts::Capability {
 			ID:String::from("Tier.SchemeAssets"),
+
 			Name:String::from("SchemeAssets"),
+
 			Default:String::from("FileSystem"),
+
 			Values:vec![String::from("FileSystem"), String::from("Embedded")],
+
 			Strategy:String::from("upstream-typescript-shim"),
+
 			TestHooks:vec![String::from("scheme-assets-tier")],
 		},
 	]
@@ -142,9 +163,13 @@ fn Shapes() -> [(&'static str, &'static str, &'static str, &'static str); 8] {
 
 fn Feature_State(
 	Row:&Facts::Feature,
+
 	Shell:&str,
+
 	Workbench:&str,
+
 	ExtensionHost:&str,
+
 	Reactor:bool,
 ) -> (bool, bool, String, String) {
 	let Enabled = match Row.ID.as_str() {
@@ -165,11 +190,7 @@ fn Feature_State(
 		_ => false,
 	};
 
-	let Reachable = if Row.ID == "Telemetry" {
-		true
-	} else {
-		Enabled
-	};
+	let Reachable = if Row.ID == "Telemetry" { true } else { Enabled };
 
 	let Availability = if Enabled {
 		match Row.ID.as_str() {
@@ -194,6 +215,7 @@ fn Feature_State(
 
 fn Snapshots(
 	Features:&[Facts::Feature],
+
 	Capabilities:&[Facts::Capability],
 ) -> Vec<Facts::Snapshot> {
 	let mut Out:Vec<Facts::Snapshot> = Vec::new();
@@ -217,7 +239,13 @@ fn Snapshots(
 
 				for Row in Features {
 					let (Enabled, Reachable, Availability, Reason) =
-						Feature_State(Row, Shell, Workbench, ExtensionHost, Reactor);
+						Feature_State(
+							Row,
+							Shell,
+							Workbench,
+							ExtensionHost,
+							Reactor,
+						);
 
 					if Enabled {
 						Cargo.push(Row.ID.clone());
@@ -243,7 +271,10 @@ fn Snapshots(
 				let mut Tiers:BTreeMap<String, String> = BTreeMap::new();
 
 				for Capability in Capabilities {
-					Tiers.insert(Capability.Name.clone(), Capability.Default.clone());
+					Tiers.insert(
+						Capability.Name.clone(),
+						Capability.Default.clone(),
+					);
 				}
 
 				Out.push(Facts::Snapshot {
@@ -274,9 +305,13 @@ fn Fixture() -> Facts::Struct {
 
 	Facts::Struct {
 		Snapshots:Snapshots(&Features, &Capabilities),
+
 		Features,
+
 		Capabilities,
+
 		Baseline:None,
+
 		ForkFindings:Vec::new(),
 	}
 }
@@ -288,7 +323,8 @@ fn Accepted(Facts:&mut Facts::Struct) -> Matrix {
 
 	let Text = Baseline::JSON(&Ratchet).expect("baseline json");
 
-	let Parsed:BaselineModel = serde_json::from_str(&Text).expect("baseline parse");
+	let Parsed:BaselineModel =
+		serde_json::from_str(&Text).expect("baseline parse");
 
 	assert_eq!(Parsed, Ratchet);
 
@@ -341,7 +377,10 @@ fn Flavor_Classifies_All_Eight_Shapes_And_Rejects_Unknown() {
 
 	assert!(Flavor::Classify("Tauri", "Static", "UnknownHost").is_err());
 
-	assert_eq!(Flavor::Parse("GroveWASMWorker"), Ok(FlavorEnum::GroveWASMWorker));
+	assert_eq!(
+		Flavor::Parse("GroveWASMWorker"),
+		Ok(FlavorEnum::GroveWASMWorker)
+	);
 
 	assert!(Flavor::Parse("Grove").is_err());
 }
@@ -354,7 +393,12 @@ fn Fixture_Derives_Green_Matrix_With_Explicit_Omissions() {
 
 	let Failed = Failed_Invariants(&Matrix);
 
-	assert_eq!(Failed, vec![String::from("Baseline")], "only the missing baseline fails: {:?}", Matrix.Invariants);
+	assert_eq!(
+		Failed,
+		vec![String::from("Baseline")],
+		"only the missing baseline fails: {:?}",
+		Matrix.Invariants
+	);
 
 	assert_eq!(Matrix.Counts.Profiles, 96);
 
@@ -370,9 +414,14 @@ fn Fixture_Derives_Green_Matrix_With_Explicit_Omissions() {
 
 	assert_eq!(Matrix.Counts.Errors, 0);
 
-	let Legacy = Matrix.Profiles.iter().filter(|Each| Each.Plan == Plan::Legacy).count();
+	let Legacy =
+		Matrix.Profiles.iter().filter(|Each| Each.Plan == Plan::Legacy).count();
 
-	let Reactor = Matrix.Profiles.iter().filter(|Each| Each.Plan == Plan::Reactor).count();
+	let Reactor = Matrix
+		.Profiles
+		.iter()
+		.filter(|Each| Each.Plan == Plan::Reactor)
+		.count();
 
 	assert_eq!((Legacy, Reactor), (48, 48));
 
@@ -396,15 +445,30 @@ fn Fixture_Derives_Green_Matrix_With_Explicit_Omissions() {
 			let Found = Matrix
 				.Omissions
 				.iter()
-				.filter(|Each| Each.Kind == "Feature" && Each.ID == Row.Key && Each.Plan == Cell.Plan && Each.Flavor == Cell.Flavor)
+				.filter(|Each| {
+					Each.Kind == "Feature"
+						&& Each.ID == Row.Key
+						&& Each.Plan == Cell.Plan
+						&& Each.Flavor == Cell.Flavor
+				})
 				.count();
 
 			if Cell.Available == 0 {
 				Unavailable += 1;
 
-				assert_eq!(Found, 1, "{} {}/{}", Row.Key, Cell.Plan.Label(), Cell.Flavor.Label());
+				assert_eq!(
+					Found,
+					1,
+					"{} {}/{}",
+					Row.Key,
+					Cell.Plan.Label(),
+					Cell.Flavor.Label()
+				);
 
-				assert!(Contract::Accepted_Omissions.contains(&Cell.Policy.as_str()));
+				assert!(
+					Contract::Accepted_Omissions
+						.contains(&Cell.Policy.as_str())
+				);
 			} else {
 				assert_eq!(Found, 0);
 			}
@@ -425,39 +489,81 @@ fn Fixture_Derives_Green_Matrix_With_Explicit_Omissions() {
 		Matrix
 			.Omissions
 			.iter()
-			.find(|Each| Each.ID == ID && Each.Plan == Plan && Each.Flavor == Flavor)
+			.find(|Each| {
+				Each.ID == ID && Each.Plan == Plan && Each.Flavor == Flavor
+			})
 			.map(|Each| Each.Policy.clone())
 			.expect("omission row")
 	};
 
 	// RouteWindow: only Tauri profiles carry the window route.
-	assert_eq!(Omission("RouteWindow", Plan::Legacy, FlavorEnum::Electron), Contract::Omission_NotApplicable);
+	assert_eq!(
+		Omission("RouteWindow", Plan::Legacy, FlavorEnum::Electron),
+		Contract::Omission_NotApplicable
+	);
 
-	assert!(!Matrix.Omissions.iter().any(|Each| Each.ID == "RouteWindow" && Each.Plan == Plan::Reactor && Each.Flavor == FlavorEnum::Tauri), "available cell has no omission row");
+	assert!(
+		!Matrix.Omissions.iter().any(|Each| {
+			Each.ID == "RouteWindow"
+				&& Each.Plan == Plan::Reactor
+				&& Each.Flavor == FlavorEnum::Tauri
+		}),
+		"available cell has no omission row"
+	);
 
 	// ReactorIPC: Reactor-only in the Legacy plan.
-	assert_eq!(Omission("ReactorIPC", Plan::Legacy, FlavorEnum::Tauri), Contract::Omission_ReactorOnly);
+	assert_eq!(
+		Omission("ReactorIPC", Plan::Legacy, FlavorEnum::Tauri),
+		Contract::Omission_ReactorOnly
+	);
 
-	assert_eq!(Omission("ReactorIPC", Plan::Legacy, FlavorEnum::Minimal), Contract::Omission_ReactorOnly);
+	assert_eq!(
+		Omission("ReactorIPC", Plan::Legacy, FlavorEnum::Minimal),
+		Contract::Omission_ReactorOnly
+	);
 
 	// ExtensionHostCocoon: only Tauri and Embedded carry CocoonNode.
-	assert!(!Matrix.Omissions.iter().any(|Each| Each.ID == "ExtensionHostCocoon" && Each.Plan == Plan::Legacy && Each.Flavor == FlavorEnum::Tauri));
+	assert!(!Matrix.Omissions.iter().any(|Each| {
+		Each.ID == "ExtensionHostCocoon"
+			&& Each.Plan == Plan::Legacy
+			&& Each.Flavor == FlavorEnum::Tauri
+	}));
 
-	assert_eq!(Omission("ExtensionHostCocoon", Plan::Legacy, FlavorEnum::Minimal), Contract::Omission_NotApplicable);
+	assert_eq!(
+		Omission("ExtensionHostCocoon", Plan::Legacy, FlavorEnum::Minimal),
+		Contract::Omission_NotApplicable
+	);
 
-	assert!(!Matrix.Omissions.iter().any(|Each| Each.ID == "ExtensionHostCocoon" && Each.Plan == Plan::Reactor && Each.Flavor == FlavorEnum::Embedded));
+	assert!(!Matrix.Omissions.iter().any(|Each| {
+		Each.ID == "ExtensionHostCocoon"
+			&& Each.Plan == Plan::Reactor
+			&& Each.Flavor == FlavorEnum::Embedded
+	}));
 
-	assert_eq!(Omission("ExtensionHostCocoon", Plan::Reactor, FlavorEnum::GroveWASMWorker), Contract::Omission_NotApplicable);
+	assert_eq!(
+		Omission(
+			"ExtensionHostCocoon",
+			Plan::Reactor,
+			FlavorEnum::GroveWASMWorker
+		),
+		Contract::Omission_NotApplicable
+	);
 
 	// Telemetry: reachable opt-in everywhere, selected nowhere.
 	for Plan in Plan::All() {
 		for Flavor in FlavorEnum::All() {
-			assert_eq!(Omission("Telemetry", Plan, Flavor), Contract::Omission_OptInRequired);
+			assert_eq!(
+				Omission("Telemetry", Plan, Flavor),
+				Contract::Omission_OptInRequired
+			);
 		}
 	}
 
 	// BuildGate: build-only gate compiled only by Reactor profiles.
-	assert_eq!(Omission("BuildGate", Plan::Legacy, FlavorEnum::Tauri), Contract::Omission_ReactorOnly);
+	assert_eq!(
+		Omission("BuildGate", Plan::Legacy, FlavorEnum::Tauri),
+		Contract::Omission_ReactorOnly
+	);
 
 	// DevLog: enabled everywhere in the fixture, so no omission row exists.
 	assert!(!Matrix.Omissions.iter().any(|Each| Each.ID == "DevLog"));
@@ -474,39 +580,81 @@ fn Fixture_Derives_Green_Matrix_With_Explicit_Omissions() {
 
 	assert_eq!(Parity("RouteWindow", FlavorEnum::Tauri), Contract::Parity_Both);
 
-	assert_eq!(Parity("RouteWindow", FlavorEnum::Electron), Contract::Parity_NotApplicable);
+	assert_eq!(
+		Parity("RouteWindow", FlavorEnum::Electron),
+		Contract::Parity_NotApplicable
+	);
 
-	assert_eq!(Parity("ReactorIPC", FlavorEnum::Tauri), Contract::Parity_ReactorOnly);
+	assert_eq!(
+		Parity("ReactorIPC", FlavorEnum::Tauri),
+		Contract::Parity_ReactorOnly
+	);
 
 	assert_eq!(Parity("Telemetry", FlavorEnum::Tauri), Contract::Parity_OptIn);
 
-	assert_eq!(Parity("BuildGate", FlavorEnum::Tauri), Contract::Parity_ReactorOnly);
+	assert_eq!(
+		Parity("BuildGate", FlavorEnum::Tauri),
+		Contract::Parity_ReactorOnly
+	);
 
-	assert_eq!(Parity("ExtensionHostCocoon", FlavorEnum::Embedded), Contract::Parity_Both);
+	assert_eq!(
+		Parity("ExtensionHostCocoon", FlavorEnum::Embedded),
+		Contract::Parity_Both
+	);
 
 	// Selection: Reactor profiles keep default-policy features on; opt-in
 	// features never report Default.
-	assert_eq!(Cell(&Matrix, "RouteWindow", Plan::Legacy, FlavorEnum::Tauri).Selection, Contract::Selection_Default);
+	assert_eq!(
+		Cell(&Matrix, "RouteWindow", Plan::Legacy, FlavorEnum::Tauri).Selection,
+		Contract::Selection_Default
+	);
 
-	assert_eq!(Cell(&Matrix, "RouteWindow", Plan::Legacy, FlavorEnum::Tauri).Availability, "Native");
+	assert_eq!(
+		Cell(&Matrix, "RouteWindow", Plan::Legacy, FlavorEnum::Tauri)
+			.Availability,
+		"Native"
+	);
 
-	assert_eq!(Cell(&Matrix, "RouteWindow", Plan::Legacy, FlavorEnum::Tauri).Strategy, "rust-native-host-boundary");
+	assert_eq!(
+		Cell(&Matrix, "RouteWindow", Plan::Legacy, FlavorEnum::Tauri).Strategy,
+		"rust-native-host-boundary"
+	);
 
-	assert_eq!(Cell(&Matrix, "ReactorIPC", Plan::Reactor, FlavorEnum::Tauri).Availability, "Reactor");
+	assert_eq!(
+		Cell(&Matrix, "ReactorIPC", Plan::Reactor, FlavorEnum::Tauri)
+			.Availability,
+		"Reactor"
+	);
 
-	assert_eq!(Cell(&Matrix, "ReactorIPC", Plan::Reactor, FlavorEnum::Tauri).Selection, Contract::Selection_Default);
+	assert_eq!(
+		Cell(&Matrix, "ReactorIPC", Plan::Reactor, FlavorEnum::Tauri).Selection,
+		Contract::Selection_Default
+	);
 
-	assert_eq!(Cell(&Matrix, "DevLog", Plan::Reactor, FlavorEnum::Electron).Availability, "UpstreamShim");
+	assert_eq!(
+		Cell(&Matrix, "DevLog", Plan::Reactor, FlavorEnum::Electron)
+			.Availability,
+		"UpstreamShim"
+	);
 
-	assert_eq!(Cell(&Matrix, "BuildGate", Plan::Reactor, FlavorEnum::Tauri).Selection, Contract::Selection_OptIn);
+	assert_eq!(
+		Cell(&Matrix, "BuildGate", Plan::Reactor, FlavorEnum::Tauri).Selection,
+		Contract::Selection_OptIn
+	);
 
-	assert_eq!(Cell(&Matrix, "Telemetry", Plan::Reactor, FlavorEnum::Tauri).Selection, Contract::Selection_Unavailable);
+	assert_eq!(
+		Cell(&Matrix, "Telemetry", Plan::Reactor, FlavorEnum::Tauri).Selection,
+		Contract::Selection_Unavailable
+	);
 }
 
 fn Cell<'Matrix>(
 	Matrix:&'Matrix Matrix,
+
 	ID:&str,
+
 	Plan:Plan,
+
 	Flavor:FlavorEnum,
 ) -> &'Matrix super::Model::CellRow {
 	Matrix
@@ -587,7 +735,9 @@ fn Baseline_Detects_Dropped_Feature_And_Availability_Loss() {
 	let Dropped_Rows:Vec<&super::Model::RegressionRow> = Matrix
 		.Regressions
 		.iter()
-		.filter(|Each| Each.ID == "DevLog" && Each.Status == Contract::Regression_Dropped)
+		.filter(|Each| {
+			Each.ID == "DevLog" && Each.Status == Contract::Regression_Dropped
+		})
 		.collect();
 
 	assert_eq!(Dropped_Rows.len(), 16, "one dropped row per plan x flavor");
@@ -629,7 +779,9 @@ fn Baseline_Detects_Dropped_Feature_And_Availability_Loss() {
 	let Lost_Rows:Vec<&super::Model::RegressionRow> = Matrix
 		.Regressions
 		.iter()
-		.filter(|Each| Each.ID == "RouteWindow" && Each.Status == Contract::Regression_Lost)
+		.filter(|Each| {
+			Each.ID == "RouteWindow" && Each.Status == Contract::Regression_Lost
+		})
 		.collect();
 
 	assert_eq!(Lost_Rows.len(), 1);
@@ -681,7 +833,12 @@ fn Unclassified_Omission_Fails_And_Is_Reported() {
 
 	assert!(Codes(&Matrix).iter().any(|Each| Each == "unclassified-omission"));
 
-	assert!(Matrix.Omissions.iter().any(|Each| Each.Policy == Contract::Omission_Unclassified));
+	assert!(
+		Matrix
+			.Omissions
+			.iter()
+			.any(|Each| Each.Policy == Contract::Omission_Unclassified)
+	);
 }
 
 #[test]
@@ -710,19 +867,26 @@ fn Reactor_Parity_Drop_Fails() {
 
 	let Matrix = Compute::Fn(&Facts).expect("derive");
 
-	let Row = Matrix.Features.iter().find(|Each| Each.Key == "DevLog").expect("row");
+	let Row =
+		Matrix.Features.iter().find(|Each| Each.Key == "DevLog").expect("row");
 
-	assert!(Row.Cells.iter().filter(|Each| Each.Plan == Plan::Reactor).all(|Each| Each.Available == 0));
+	assert!(
+		Row.Cells
+			.iter()
+			.filter(|Each| Each.Plan == Plan::Reactor)
+			.all(|Each| Each.Available == 0)
+	);
 
-	let Parity:Vec<&super::Model::ParityRow> = Matrix
-		.Parity
-		.iter()
-		.filter(|Each| Each.ID == "DevLog")
-		.collect();
+	let Parity:Vec<&super::Model::ParityRow> =
+		Matrix.Parity.iter().filter(|Each| Each.ID == "DevLog").collect();
 
 	assert_eq!(Parity.len(), 8);
 
-	assert!(Parity.iter().all(|Each| Each.Status == Contract::Parity_ReactorDropped));
+	assert!(
+		Parity
+			.iter()
+			.all(|Each| Each.Status == Contract::Parity_ReactorDropped)
+	);
 
 	let Failed = Failed_Invariants(&Matrix);
 
@@ -759,7 +923,9 @@ fn Declared_Unavailable_Default_Feature_Fails() {
 
 					Row.Availability = String::from("Unavailable");
 
-					Row.Reason = String::from("available opt-in; not selected by this profile");
+					Row.Reason = String::from(
+						"available opt-in; not selected by this profile",
+					);
 				}
 			}
 
@@ -772,7 +938,11 @@ fn Declared_Unavailable_Default_Feature_Fails() {
 	let Omission = Matrix
 		.Omissions
 		.iter()
-		.find(|Each| Each.ID == "ExtensionHostCocoon" && Each.Plan == Plan::Legacy && Each.Flavor == FlavorEnum::Tauri)
+		.find(|Each| {
+			Each.ID == "ExtensionHostCocoon"
+				&& Each.Plan == Plan::Legacy
+				&& Each.Flavor == FlavorEnum::Tauri
+		})
 		.expect("omission");
 
 	assert_eq!(Omission.Policy, Contract::Omission_DeclaredUnavailable);
@@ -792,17 +962,28 @@ fn Orphan_Cargo_Feature_Missing_Hook_And_Bad_Capability_Fail() {
 
 	Facts.Snapshots[1].Hooks.clear();
 
-	Facts.Snapshots[2].Capabilities.insert(String::from("IPC"), String::from("Bogus"));
+	Facts.Snapshots[2]
+		.Capabilities
+		.insert(String::from("IPC"), String::from("Bogus"));
 
 	let Matrix = Compute::Fn(&Facts).expect("derive");
 
 	let Codes = Codes(&Matrix);
 
-	assert!(Codes.iter().any(|Each| Each == "orphan-cargo-feature"), "{Codes:?}");
+	assert!(
+		Codes.iter().any(|Each| Each == "orphan-cargo-feature"),
+		"{Codes:?}"
+	);
 
-	assert!(Codes.iter().any(|Each| Each == "conformance-hook-missing"), "{Codes:?}");
+	assert!(
+		Codes.iter().any(|Each| Each == "conformance-hook-missing"),
+		"{Codes:?}"
+	);
 
-	assert!(Codes.iter().any(|Each| Each == "invalid-capability-value"), "{Codes:?}");
+	assert!(
+		Codes.iter().any(|Each| Each == "invalid-capability-value"),
+		"{Codes:?}"
+	);
 
 	let Failed = Failed_Invariants(&Matrix);
 
@@ -817,10 +998,8 @@ fn Orphan_Cargo_Feature_Missing_Hook_And_Bad_Capability_Fail() {
 
 #[test]
 fn Fork_Scan_Reports_Parallel_Registry_And_Skips_Canonical_And_Scanner() {
-	let Temp = std::env::temp_dir().join(format!(
-		"land-feature-conformance-fork-{}",
-		std::process::id()
-	));
+	let Temp = std::env::temp_dir()
+		.join(format!("land-feature-conformance-fork-{}", std::process::id()));
 
 	let _ = std::fs::remove_dir_all(&Temp);
 
@@ -828,13 +1007,12 @@ fn Fork_Scan_Reports_Parallel_Registry_And_Skips_Canonical_And_Scanner() {
 
 	std::fs::create_dir_all(&Source).expect("temp source");
 
-	std::fs::create_dir_all(
-		Temp.join("Element/Mountain/Configuration/Source"),
-	)
-	.expect("temp mountain source");
+	std::fs::create_dir_all(Temp.join("Element/Mountain/Configuration/Source"))
+		.expect("temp mountain source");
 
 	std::fs::write(
 		Source.join("Table.rs"),
+
 		"pub const ROWS:&[FeatureRow] = &[FeatureRow::New(\"Forked\", \"Mountain\", \"X\")];\n",
 	)
 	.expect("temp file");
@@ -842,7 +1020,10 @@ fn Fork_Scan_Reports_Parallel_Registry_And_Skips_Canonical_And_Scanner() {
 	let Findings = Fork::Registry_Forks(&Temp).expect("fork scan");
 
 	assert!(
-		Findings.iter().any(|Each| Each.Code == "fork-feature-registry" && Each.Subject.contains("Forked/Table.rs")),
+		Findings.iter().any(|Each| {
+			Each.Code == "fork-feature-registry"
+				&& Each.Subject.contains("Forked/Table.rs")
+		}),
 		"{Findings:?}"
 	);
 
@@ -854,7 +1035,9 @@ fn Fork_Scan_Reports_Parallel_Registry_And_Skips_Canonical_And_Scanner() {
 	.expect("canonical dir");
 
 	std::fs::write(
-		Temp.join("Element/Maintain/Configuration/Source/FeatureCore/Registry.rs"),
+		Temp.join(
+			"Element/Maintain/Configuration/Source/FeatureCore/Registry.rs",
+		),
 		"pub const FEATURES:&[FeatureRow] = &[FeatureRow::New(\"X\")];\n",
 	)
 	.expect("canonical file");
@@ -865,7 +1048,9 @@ fn Fork_Scan_Reports_Parallel_Registry_And_Skips_Canonical_And_Scanner() {
 	.expect("scanner dir");
 
 	std::fs::write(
-		Temp.join("Element/Maintain/Configuration/Source/FeatureConformance/Fork.rs"),
+		Temp.join(
+			"Element/Maintain/Configuration/Source/FeatureConformance/Fork.rs",
+		),
 		"let Signature = \"FeatureRow::New(\";\n",
 	)
 	.expect("scanner file");
@@ -875,15 +1060,25 @@ fn Fork_Scan_Reports_Parallel_Registry_And_Skips_Canonical_And_Scanner() {
 	// One finding per signature: the constructor call and the const slice.
 	assert_eq!(Findings.len(), 2, "{Findings:?}");
 
-	assert!(Findings.iter().all(|Each| Each.Subject.contains("Forked/Table.rs")));
+	assert!(
+		Findings.iter().all(|Each| Each.Subject.contains("Forked/Table.rs"))
+	);
 
-	assert!(Findings.iter().any(|Each| Each.Message.contains("FeatureRow::New(")));
+	assert!(
+		Findings.iter().any(|Each| Each.Message.contains("FeatureRow::New("))
+	);
 
-	assert!(Findings.iter().any(|Each| Each.Message.contains(":&[FeatureRow]")));
+	assert!(
+		Findings.iter().any(|Each| Each.Message.contains(":&[FeatureRow]"))
+	);
 
 	assert!(!Findings.iter().any(|Each| Each.Subject.contains("FeatureCore")));
 
-	assert!(!Findings.iter().any(|Each| Each.Subject.contains("FeatureConformance")));
+	assert!(
+		!Findings
+			.iter()
+			.any(|Each| Each.Subject.contains("FeatureConformance"))
+	);
 
 	let _ = std::fs::remove_dir_all(&Temp);
 }

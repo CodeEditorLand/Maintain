@@ -29,7 +29,15 @@ use std::path::{Path, PathBuf};
 
 use super::{
 	Contract,
-	Model::{Baseline, BaselineCell, Baseline_Schema, CellRow, Find_Cell, Matrix, RegressionRow},
+	Model::{
+		Baseline,
+		Baseline_Schema,
+		BaselineCell,
+		CellRow,
+		Find_Cell,
+		Matrix,
+		RegressionRow,
+	},
 };
 
 /// SHA-256 of the compact baseline JSON with `Digest` cleared.
@@ -42,8 +50,9 @@ pub fn Digest_Of(Baseline:&Baseline) -> Result<String, String> {
 
 	Copy.Digest.clear();
 
-	let Text = serde_json::to_string(&Copy)
-		.map_err(|Cause| format!("feature conformance baseline digest: {Cause}"))?;
+	let Text = serde_json::to_string(&Copy).map_err(|Cause| {
+		format!("feature conformance baseline digest: {Cause}")
+	})?;
 
 	Ok(Hosted::Digest::Bytes::Fn(Text.as_bytes()))
 }
@@ -54,8 +63,9 @@ pub fn Digest_Of(Baseline:&Baseline) -> Result<String, String> {
 ///
 /// Returns a message when the baseline cannot be serialised.
 pub fn JSON(Baseline:&Baseline) -> Result<String, String> {
-	let Text = serde_json::to_string_pretty(Baseline)
-		.map_err(|Cause| format!("feature conformance baseline json: {Cause}"))?;
+	let Text = serde_json::to_string_pretty(Baseline).map_err(|Cause| {
+		format!("feature conformance baseline json: {Cause}")
+	})?;
 
 	Ok(format!("{Text}\n"))
 }
@@ -84,9 +94,13 @@ pub fn Build(Matrix:&Matrix) -> Result<Baseline, String> {
 
 	let mut Baseline = Baseline {
 		Schema:Baseline_Schema.to_string(),
+
 		Domain:Contract::DomainID.to_string(),
+
 		Version:Contract::Version.to_string(),
+
 		Cells,
+
 		Digest:String::new(),
 	};
 
@@ -98,11 +112,17 @@ pub fn Build(Matrix:&Matrix) -> Result<Baseline, String> {
 fn Cell_Of(Kind:&str, Key:&str, Cell:&CellRow) -> BaselineCell {
 	BaselineCell {
 		Kind:Kind.to_string(),
+
 		ID:Key.to_string(),
+
 		Plan:Cell.Plan,
+
 		Flavor:Cell.Flavor,
+
 		Availability:Cell.Availability.clone(),
+
 		Strategy:Cell.Strategy.clone(),
+
 		Selection:Cell.Selection.clone(),
 	}
 }
@@ -185,7 +205,9 @@ pub fn Write(Root:&Path, Matrix:&Matrix) -> Result<Baseline, String> {
 }
 
 /// The baseline path under `Root`.
-pub fn Path_Of(Root:&Path) -> PathBuf { Contract::Join(Root, Contract::BaselinePath) }
+pub fn Path_Of(Root:&Path) -> PathBuf {
+	Contract::Join(Root, Contract::BaselinePath)
+}
 
 fn Available(Availability:&str) -> bool {
 	!matches!(Availability, "Unavailable" | "Unclassified" | "")
@@ -321,7 +343,13 @@ pub fn Diff(Baseline:&Baseline, Matrix:&Matrix) -> Vec<RegressionRow> {
 	}
 
 	Out.sort_by(|Left, Right| {
-		(Left.Kind.as_str(), Left.ID.as_str(), Left.Plan, Left.Flavor, Left.Status.as_str())
+		(
+			Left.Kind.as_str(),
+			Left.ID.as_str(),
+			Left.Plan,
+			Left.Flavor,
+			Left.Status.as_str(),
+		)
 			.cmp(&(
 				Right.Kind.as_str(),
 				Right.ID.as_str(),

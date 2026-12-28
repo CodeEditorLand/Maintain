@@ -243,11 +243,17 @@ pub fn Fn(Graph:&Graph) -> Plan {
 
 	Plan {
 		Schema:Schema.to_string(),
+
 		Policy:Policy.to_string(),
+
 		GraphDigest:Graph.Digest.clone(),
+
 		Rows,
+
 		Candidates,
+
 		Kept:Kept_Count,
+
 		Digest,
 	}
 }

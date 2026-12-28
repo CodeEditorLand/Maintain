@@ -133,7 +133,9 @@ fn Extension_Parts(ID:&str, Directory:&str) -> (String, String) {
 /// Resolve one manifest label exactly like the Sky theme fallback.
 pub fn Localize_Label(
 	Raw:&str,
+
 	ID:&str,
+
 	NLS:Option<&serde_json::Value>,
 ) -> String {
 	let Placeholder = Raw.len() > 2
@@ -246,6 +248,7 @@ pub fn Fn(Facts:&InputFacts) -> Result<Output, String> {
 				Code:String::from("MissingNLS"),
 				Message:format!(
 					"theme extension `{}` ships no readable package.nls.json; placeholder labels fall back to theme ids",
+
 					Extension.Directory
 				),
 				Subject:Some(Extension.Directory.clone()),

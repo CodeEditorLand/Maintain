@@ -3,12 +3,12 @@
 //! ## Contract
 //!
 //! - `Fill(Text, Values) -> String`: copy `Text` while replacing every
-//!   `__LAND_TEMPLATE_<Name>__` slot whose `<Name>` matches a `Values` key
-//!   with that value (mechanism: one left-to-right scan).
+//!   `__LAND_TEMPLATE_<Name>__` slot whose `<Name>` matches a `Values` key with
+//!   that value (mechanism: one left-to-right scan).
 //! - `MUST` never rescan an inserted value, so generated code or data that
 //!   happens to contain a slot spelling is emitted unchanged.
-//! - `MUST` keep an unknown slot verbatim so a missing value is visible in
-//!   the rendered artifact.
+//! - `MUST` keep an unknown slot verbatim so a missing value is visible in the
+//!   rendered artifact.
 //!
 //! ## Limits
 //!
@@ -54,7 +54,7 @@ pub fn Fill(Text:&str, Values:&[(&str, &str)]) -> String {
 				Out.push_str(Name);
 
 				Out.push_str(Close);
-			}
+			},
 		}
 
 		Rest = &After[End + Close.len()..];

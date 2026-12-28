@@ -75,7 +75,9 @@ fn Schema_Problem(Manifest:&serde_json::Value, Problems:&mut Vec<String>) {
 /// Check one item's canonical wire names and deserialisation aliases.
 fn Check_Names(
 	Where:&str,
+
 	Entries:&[(String, String, Vec<String>)],
+
 	Problems:&mut Vec<String>,
 ) {
 	let mut Canonical:std::collections::BTreeMap<String, String> =
@@ -311,6 +313,7 @@ pub fn Run(Options:&Options::Struct) -> Report::Report {
 			if Problems.is_empty() {
 				Report.Pass(
 					"Element/Common/Configuration/DTO.json is structurally valid and every generated output exists",
+
 					"",
 				);
 			} else {
@@ -455,6 +458,7 @@ pub fn Run(Options:&Options::Struct) -> Report::Report {
 			if Problems.is_empty() {
 				Report.Pass(
 					"Element/Mountain/Configuration/DTO.json sections are valid, disjoint and every source path exists",
+
 					"",
 				);
 			} else {
@@ -600,6 +604,7 @@ pub fn Run(Options:&Options::Struct) -> Report::Report {
 					if Stale.is_empty() {
 						Report.Pass(
 							"Generated Sky DTO declarations, Mountain aliases and certificate match the canonical Rust DTO contract",
+
 							"",
 						);
 					} else {

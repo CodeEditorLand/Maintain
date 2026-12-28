@@ -522,6 +522,7 @@ fn Evaluate(Path:&Path) -> Evaluation {
 			for (Status, Count) in &Expected.Unrepresentable {
 				Evaluation.Errors.push(format!(
 					"{}: {Count} row(s) with status `{Status}` have no column in the namespace table",
+
 					Group.Key
 				));
 			}
@@ -653,6 +654,7 @@ fn Clean(Cell:&str) -> String { Cell.replace('`', "").trim().to_string() }
 /// Find a `##` section from its heading line to the next `## ` heading.
 fn FindSection<F:Fn(&str) -> bool>(
 	Lines:&[String],
+
 	Pattern:F,
 ) -> Option<(usize, usize)> {
 	let Start = Lines.iter().position(|Line| Pattern(Line))?;
@@ -725,6 +727,7 @@ fn Legend(Lines:&[String]) -> Option<Vec<String>> {
 /// group.
 fn Operations(
 	Lines:&[String],
+
 	Vocabulary:&[String],
 ) -> (Vec<Group>, Vec<String>) {
 	let mut Errors = Vec::new();
@@ -875,6 +878,7 @@ fn ZeroCounts(Vocabulary:&[String]) -> BTreeMap<String, usize> {
 /// Status totals across every group.
 fn StatusCounts(
 	Groups:&[Group],
+
 	Vocabulary:&[String],
 ) -> BTreeMap<String, usize> {
 	let mut Counts = ZeroCounts(Vocabulary);

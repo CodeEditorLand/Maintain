@@ -16,6 +16,7 @@
 /// Per-profile reachability over a validation result.
 pub fn Fn(
 	Validation:&crate::ServiceGraph::Result::Struct,
+
 	Profile:&crate::ServiceGraph::Profile::Struct,
 ) -> crate::ServiceGraph::ProfileResult::Struct {
 	let Sides:Vec<String> = Profile

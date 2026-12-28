@@ -42,7 +42,9 @@ use super::{
 #[derive(Clone, Debug)]
 pub struct ServicesOutcome {
 	pub Key:String,
+
 	pub Result:Option<Value>,
+
 	pub Error:Option<String>,
 }
 
@@ -132,6 +134,7 @@ fn FileContentDigest(Root:&Path, Relative:&str) -> String {
 /// The content-addressed services-stage key.
 fn Stage_Key(
 	FactsDigest:&str,
+
 	TreeDigests:&BTreeMap<String, String>,
 ) -> String {
 	let TreeValue = Value::Object(
@@ -153,7 +156,9 @@ fn Stage_Key(
 /// The compact per-sides prune view of one validated service graph.
 fn Compact(
 	Validation:&crate::ServiceGraph::Result::Struct,
+
 	Decisions:&super::Decide::Decisions,
+
 	Root:&Path,
 ) -> Value {
 	let Errors:Vec<Value> = Validation
@@ -294,8 +299,11 @@ fn Compact(
 /// Run the services stage, reusing a previous cached result when fresh.
 pub fn Analyze(
 	Root:&Path,
+
 	Ingested:&super::Ingest::Ingested,
+
 	Decisions:&super::Decide::Decisions,
+
 	Previous:Option<&Value>,
 ) -> ServicesOutcome {
 	let mut TreeDigests:BTreeMap<String, String> = BTreeMap::new();
@@ -331,7 +339,9 @@ pub fn Analyze(
 			{
 				return ServicesOutcome {
 					Key,
+
 					Result:Some(Normalize(Result.clone())),
+
 					Error:None,
 				};
 			}
@@ -347,7 +357,9 @@ pub fn Analyze(
 		Ok(Validation) => {
 			ServicesOutcome {
 				Key,
+
 				Result:Some(Compact(&Validation, Decisions, Root)),
+
 				Error:None,
 			}
 		},

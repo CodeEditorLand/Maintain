@@ -64,11 +64,17 @@ fn VerbIsTheLiveRestWatchWithTheResolvedPortAndVariant() {
 	match Verb::Fn(8131, "Mountain").expect("Watch --Live parses") {
 		Rest::CLI::Parser::Verb::Enum::Watch {
 			Input,
+
 			Output,
+
 			Live,
+
 			Port,
+
 			Variant,
+
 			Target,
+
 			Module,
 			..
 		} => {

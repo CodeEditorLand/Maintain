@@ -17,6 +17,7 @@
 /// Keys read from `__CEL_SERVICES__` by shell sources.
 pub fn Fn(
 	Root:&std::path::Path,
+
 	Directories:&[String],
 ) -> std::collections::BTreeMap<String, std::collections::BTreeSet<String>> {
 	let mut Readers:std::collections::BTreeMap<
@@ -73,6 +74,7 @@ struct Collector<'a> {
 impl<'a> Syntactic::TypeScript::Traverse::Visit<'a> for Collector<'a> {
 	fn visit_static_member_expression(
 		&mut self,
+
 		Node:&Syntactic::TypeScript::Oxc::Ast::ast::StaticMemberExpression<'a>,
 	) {
 		if IsServicesObject(&Node.object) {
@@ -90,6 +92,7 @@ impl<'a> Syntactic::TypeScript::Traverse::Visit<'a> for Collector<'a> {
 
 	fn visit_computed_member_expression(
 		&mut self,
+
 		Node:&Syntactic::TypeScript::Oxc::Ast::ast::ComputedMemberExpression<
 			'a,
 		>,

@@ -168,6 +168,7 @@ pub fn Registry_Runner() -> Runner { Arc::new(Run_Registry) }
 /// facts guard is entered by the session worker around every job body.
 pub fn Run_Registry(
 	Name:&str,
+
 	Options:&crate::Validate::Options::Struct,
 ) -> Result<Report, String> {
 	let Checker = crate::Validate::Registry::Find(Name)
@@ -234,12 +235,19 @@ impl Default for Options {
 	fn default() -> Self {
 		Options {
 			Capacity:64,
+
 			Completion_Capacity:64,
+
 			Max_In_Flight:4,
+
 			Interactive_Capacity:2,
+
 			Normal_Capacity:2,
+
 			Background_Capacity:1,
+
 			Timeout:Duration::from_secs(3600),
+
 			Ledger:64,
 		}
 	}
@@ -368,23 +376,33 @@ pub struct Record {
 pub enum Event {
 	Started {
 		Op:RequestKey,
+
 		Name:String,
+
 		Root:PathBuf,
+
 		Lane:Lane,
 	},
 
 	Coalesced {
 		Name:String,
+
 		Root:PathBuf,
+
 		Lane:Lane,
 	},
 
 	Settled {
 		Op:RequestKey,
+
 		Name:String,
+
 		Lane:Lane,
+
 		Outcome:Record_Kind,
+
 		Passed:Option<bool>,
+
 		Message:Option<String>,
 	},
 
@@ -394,12 +412,15 @@ pub enum Event {
 
 	Rejected {
 		Name:String,
+
 		Root:PathBuf,
+
 		Lane:Lane,
 	},
 
 	Invalidated {
 		Generation:u64,
+
 		Superseded:usize,
 	},
 
@@ -470,10 +491,15 @@ pub struct Snapshot {
 pub enum Command {
 	Job {
 		Name:String,
+
 		Root:PathBuf,
+
 		Options:crate::Validate::Options::Struct,
+
 		Options_Key:String,
+
 		Lane:Lane,
+
 		Reply:oneshot::Sender<Result<Report, String>>,
 	},
 
@@ -483,6 +509,7 @@ pub enum Command {
 
 	Cancel {
 		Op:RequestKey,
+
 		Reply:oneshot::Sender<bool>,
 	},
 
@@ -500,11 +527,17 @@ pub enum Command {
 /// One in-flight operation plus every caller coalesced onto it.
 struct Flight {
 	Op:RequestKey,
+
 	Generation:u64,
+
 	Lane:Lane,
+
 	Name:String,
+
 	Root:PathBuf,
+
 	Options_Key:String,
+
 	Waiters:Vec<oneshot::Sender<Result<Report, String>>>,
 }
 
@@ -546,7 +579,9 @@ impl ProactorTrait for Forward {
 
 	fn completed(
 		&mut self,
+
 		Completion:Self::Completion,
+
 		out:&mut Outbox<Self::Event>,
 	) {
 		out.push(Completion);
@@ -620,14 +655,23 @@ impl Owner {
 
 		let Snapshot = Snapshot {
 			Generation:self.Generation,
+
 			In_Flight:self.In_Flight.len(),
+
 			Closed:self.Closed,
+
 			Max_In_Flight:self.Options.Max_In_Flight,
+
 			In_Flight_By_Lane:Lanes,
+
 			Progress,
+
 			Counters:self.Counters,
+
 			Ledger:self.Ledger.iter().cloned().collect(),
+
 			Ledger_Dropped:self.Ledger.dropped(),
+
 			Runtime:self.Operations.as_ref().map(|Each| Each.metrics()),
 		};
 
@@ -676,9 +720,13 @@ impl Owner {
 	/// waiter has already gone away.
 	fn Settle(
 		&mut self,
+
 		Op:RequestKey,
+
 		Flight:Flight,
+
 		Outcome:Operation_Outcome<Report, String>,
+
 		out:&mut Outbox<Event>,
 	) {
 		let (Kind, Reply):(Record_Kind, Result<Report, String>) = match Outcome
@@ -761,12 +809,19 @@ impl Owner {
 	/// or refuse it explicitly when its lane or the permit pool is full.
 	fn Run(
 		&mut self,
+
 		Name:String,
+
 		Root:PathBuf,
+
 		Options:crate::Validate::Options::Struct,
+
 		Options_Key:String,
+
 		Lane:Lane,
+
 		Reply:oneshot::Sender<Result<Report, String>>,
+
 		out:&mut Outbox<Event>,
 	) {
 		if self.Closed {
@@ -916,8 +971,11 @@ impl Owner {
 	/// Cancel every live flight in the runtime and reply to its waiters.
 	fn Supersede(
 		&mut self,
+
 		Reason:&str,
+
 		Outcome:Record_Kind,
+
 		out:&mut Outbox<Event>,
 	) -> usize {
 		let Flights:Vec<Flight> =
@@ -1144,7 +1202,9 @@ impl Handle {
 	/// refusal.
 	pub async fn Validator(
 		&self,
+
 		Name:impl Into<String>,
+
 		Options:&crate::Validate::Options::Struct,
 	) -> Result<Report, String> {
 		self.Validator_In(Lane::Normal, Name, Options).await
@@ -1159,8 +1219,11 @@ impl Handle {
 	/// capacity refusal.
 	pub async fn Validator_In(
 		&self,
+
 		Lane:Lane,
+
 		Name:impl Into<String>,
+
 		Options:&crate::Validate::Options::Struct,
 	) -> Result<Report, String> {
 		let Name = Name.into();
@@ -1195,6 +1258,7 @@ impl Handle {
 	/// aggregated report `Validate::Run` produces.
 	pub async fn Run(
 		&self,
+
 		Options:&crate::Validate::Options::Struct,
 	) -> Report {
 		self.Run_In(Lane::Normal, Options).await
@@ -1203,7 +1267,9 @@ impl Handle {
 	/// Run every selected validator in `Registry::All` order on one lane.
 	pub async fn Run_In(
 		&self,
+
 		Lane:Lane,
+
 		Options:&crate::Validate::Options::Struct,
 	) -> Report {
 		let Only = Options.Only_Names();
@@ -1279,6 +1345,7 @@ impl Handle {
 
 		Report_Model::Report {
 			Name:format!("validate ({})", Ran.join(", ")),
+
 			Results,
 		}
 	}
@@ -1385,6 +1452,7 @@ pub fn Run(Bag:&crate::Validate::Options::Struct) -> Report {
 /// `Sink` receives typed transition events in outbox order.
 pub fn Start(
 	Options:Options,
+
 	Sink:impl FnMut(Event) + Send + 'static,
 ) -> Handle {
 	Launch(Options, Registry_Runner(), Sink)
@@ -1395,7 +1463,9 @@ pub fn Start(
 /// `Sink` receives typed transition events in outbox order.
 pub fn Start_With(
 	Options:Options,
+
 	Runner:Runner,
+
 	Sink:impl FnMut(Event) + Send + 'static,
 ) -> Handle {
 	Launch(Options, Runner, Sink)
@@ -1403,7 +1473,9 @@ pub fn Start_With(
 
 fn Launch(
 	Options:Options,
+
 	Runner:Runner,
+
 	Sink:impl FnMut(Event) + Send + 'static,
 ) -> Handle {
 	let Options = Options.Normalized();
@@ -1512,6 +1584,7 @@ mod Tests {
 	fn Pass_Runner() -> Runner {
 		Arc::new(
 			|Name:&str,
+
 			 _Options:&Validator_Options::Struct|
 			 -> Result<Report, String> { Ok(Pass_Report(Name)) },
 		)
@@ -1713,6 +1786,7 @@ mod Tests {
 
 		let Runner:Runner = Arc::new(
 			move |Name:&str,
+
 			      _Options:&Validator_Options::Struct|
 			      -> Result<Report, String> {
 				if Name == "slow" {
@@ -1808,6 +1882,7 @@ mod Tests {
 
 		let Runner:Runner = Arc::new(
 			move |Name:&str,
+
 			      _Options:&Validator_Options::Struct|
 			      -> Result<Report, String> {
 				if Name == "slow" {
@@ -1922,6 +1997,7 @@ mod Tests {
 
 		let Runner:Runner = Arc::new(
 			move |Name:&str,
+
 			      _Options:&Validator_Options::Struct|
 			      -> Result<Report, String> {
 				Held.Wait();
@@ -2016,6 +2092,7 @@ mod Tests {
 	async fn Read_Only_Facts_Guard_Is_Entered_On_The_Worker_Thread() {
 		let Runner:Runner = Arc::new(
 			|Name:&str,
+
 			 _Options:&Validator_Options::Struct|
 			 -> Result<Report, String> {
 				if !crate::Facts::Read_Only::Active() {
@@ -2046,6 +2123,7 @@ mod Tests {
 	async fn Suite_Preserves_Registry_Order_And_Prefixes_Rows() {
 		let Runner:Runner = Arc::new(
 			|Name:&str,
+
 			 _Options:&Validator_Options::Struct|
 			 -> Result<Report, String> {
 				let mut Report = Report_Model::Report::New(Name);
@@ -2101,6 +2179,7 @@ mod Tests {
 			Root:Some(
 				std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../.."),
 			),
+
 			Only:Some(vec![
 				String::from("profiles"),
 				String::from("does-not-exist"),

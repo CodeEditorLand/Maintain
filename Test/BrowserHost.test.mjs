@@ -39,7 +39,8 @@ test("maps the root and the compiled worker host to their staged trees", () => {
 		[
 			{
 				Base: "Tree",
-				Relative: "out/vs/workbench/api/worker/extensionHostWorkerMain.js",
+				Relative:
+					"out/vs/workbench/api/worker/extensionHostWorkerMain.js",
 			},
 		],
 	);
@@ -64,38 +65,45 @@ test("maps RestBundle, bundled Static assets, Worker runtime and Rest aliases", 
 		{ Base: "Host", Relative: "RestBundle/browser/workbench.entry.js" },
 	]);
 
-	assert.deepEqual(
-		MapPath("/Static/Bundled/browser/workbench-abc.js"),
-		[{ Base: "Host", Relative: "Static/Bundled/browser/workbench-abc.js" }],
-	);
+	assert.deepEqual(MapPath("/Static/Bundled/browser/workbench-abc.js"), [
+		{ Base: "Host", Relative: "Static/Bundled/browser/workbench-abc.js" },
+	]);
 
 	assert.deepEqual(MapPath("/Worker.js"), [
 		{ Base: "Host", Relative: "Worker.js" },
 	]);
 
 	assert.deepEqual(MapPath("/vs/code/browser/workbench/workbench.js"), [
-		{ Base: "Tree", Relative: "out/vs/code/browser/workbench/workbench.js" },
+		{
+			Base: "Tree",
+			Relative: "out/vs/code/browser/workbench/workbench.js",
+		},
 	]);
 
 	assert.deepEqual(MapPath("/serve.js"), []);
 
 	assert.deepEqual(MapPath("/Host/index.html"), []);
 
-	assert.deepEqual(MapPath("/out/vs/workbench/api/worker/extensionHostWorker.js"), []);
+	assert.deepEqual(
+		MapPath("/out/vs/workbench/api/worker/extensionHostWorker.js"),
+		[],
+	);
 
 	assert.deepEqual(MapPath("/rewrite/anything.json"), []);
 
-	assert.deepEqual(MapPath("/Static/Application/extensions/git/package.json"), [
-		{ Base: "Tree", Relative: "extensions/git/package.json" },
-	]);
+	assert.deepEqual(
+		MapPath("/Static/Application/extensions/git/package.json"),
+		[{ Base: "Tree", Relative: "extensions/git/package.json" }],
+	);
 
 	assert.deepEqual(MapPath("/Static/Application/product.json"), [
 		{ Base: "Tree", Relative: "product.json" },
 	]);
 
-	assert.deepEqual(MapPath("/Static/node_modules/@xterm/xterm/package.json"), [
-		{ Base: "Tree", Relative: "node_modules/@xterm/xterm/package.json" },
-	]);
+	assert.deepEqual(
+		MapPath("/Static/node_modules/@xterm/xterm/package.json"),
+		[{ Base: "Tree", Relative: "node_modules/@xterm/xterm/package.json" }],
+	);
 
 	assert.deepEqual(MapPath("/Static/extensions/git/package.json"), [
 		{ Base: "Tree", Relative: "extensions/git/package.json" },

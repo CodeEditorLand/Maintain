@@ -686,10 +686,15 @@ pub fn Check(Descriptor:&Descriptor) -> Vec<String> {
 	if !Name_Reactor_Consistent(Descriptor) {
 		Findings.push(format!(
 			"name/base/reactor/icon/ReactorBackend invariant failed (Name={}, Base={}, Reactor={}, Icon={}, Features={:?})",
+
 			Descriptor.Name,
+
 			Descriptor.Base,
+
 			Descriptor.Reactor,
+
 			Descriptor.Icon,
+
 			Descriptor.Features
 		));
 	}
@@ -697,6 +702,7 @@ pub fn Check(Descriptor:&Descriptor) -> Vec<String> {
 	if !Feature_Composition_Consistent(Descriptor) {
 		Findings.push(format!(
 			"canonical feature composition failed (unified core): expected FeatureCore + ReactorBackend (reactor only) + RestReactorBuild (Rest-kind reactor only) + DevLog; got {:?} for Route_Features {:?}",
+
 			Descriptor.Features, Descriptor.Route_Features
 		));
 	}
@@ -706,11 +712,17 @@ pub fn Check(Descriptor:&Descriptor) -> Vec<String> {
 
 		Findings.push(format!(
 			"Route_Features {:?} disagree with Shell={} Workbench={} ExtensionHost={} Transport={}; expected {:?}",
+
 			Descriptor.Route_Features,
+
 			Descriptor.Shell,
+
 			Descriptor.Workbench,
+
 			Descriptor.ExtensionHost,
+
 			Descriptor.Transport,
+
 			Expected
 		));
 	}
@@ -718,13 +730,21 @@ pub fn Check(Descriptor:&Descriptor) -> Vec<String> {
 	if !Host_Consistent(Descriptor) {
 		Findings.push(format!(
 			"host mapping failed: Shell={} Workbench={} Transport={} Variant={} Product={} Pack={:?} Boot={} ExtensionHost={}",
+
 			Descriptor.Shell,
+
 			Descriptor.Workbench,
+
 			Descriptor.Transport,
+
 			Descriptor.Variant,
+
 			Descriptor.Product,
+
 			Descriptor.Pack,
+
 			Descriptor.Boot,
+
 			Descriptor.ExtensionHost
 		));
 	}
@@ -732,11 +752,17 @@ pub fn Check(Descriptor:&Descriptor) -> Vec<String> {
 	if !Tauri_Consistent(Descriptor) {
 		Findings.push(format!(
 			"Tauri-shell mapping failed: Shell={} Variant={} Pack={:?} Workbench={} Transport={} Product={}",
+
 			Descriptor.Shell,
+
 			Descriptor.Variant,
+
 			Descriptor.Pack,
+
 			Descriptor.Workbench,
+
 			Descriptor.Transport,
+
 			Descriptor.Product
 		));
 	}
@@ -744,12 +770,19 @@ pub fn Check(Descriptor:&Descriptor) -> Vec<String> {
 	if !Electron_Consistent(Descriptor) {
 		Findings.push(format!(
 			"Electron-shell mapping failed: Shell={} Variant={} Workbench={} Transport={} Product={} ExtensionHost={} Pack={:?}",
+
 			Descriptor.Shell,
+
 			Descriptor.Variant,
+
 			Descriptor.Workbench,
+
 			Descriptor.Transport,
+
 			Descriptor.Product,
+
 			Descriptor.ExtensionHost,
+
 			Descriptor.Pack
 		));
 	}
@@ -757,6 +790,7 @@ pub fn Check(Descriptor:&Descriptor) -> Vec<String> {
 	if !Rest_Reactor_Consistent(Descriptor) {
 		Findings.push(format!(
 			"Rest-kind Reactor variation invariant failed: Shell={} Reactor={} must select RestReactorBuild exactly once in Features (got {:?}); Route_Features must not carry it",
+
 			Descriptor.Shell, Descriptor.Reactor, Descriptor.Features
 		));
 	}
@@ -840,6 +874,7 @@ pub fn Check_Declared(
 			if !Is_Rest_Reactor {
 				Findings.push(format!(
 					"feature `RestReactorBuild` is selected by a non-Rest profile (Shell={}, Reactor={}); only Browser/Node -reactor profiles may select it",
+
 					Descriptor.Shell, Descriptor.Reactor
 				));
 			} else if !Rest.contains(Feature) {

@@ -82,7 +82,15 @@ impl<'a> Struct<'a> {
 				self.Source,
 			) {
 				Some((Start, End)) => {
-					Entries.push(Entry::Struct { End, Key, Start })
+					Entries.push(Entry::Struct {
+						Comment:None,
+
+						End,
+
+						Key,
+
+						Start,
+					})
 				},
 
 				None => return,

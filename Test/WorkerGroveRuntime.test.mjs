@@ -10,12 +10,7 @@
  */
 
 import assert from "node:assert/strict";
-import {
-	existsSync,
-	readFileSync,
-	readdirSync,
-	statSync,
-} from "node:fs";
+import { existsSync, readFileSync, readdirSync, statSync } from "node:fs";
 import path from "node:path";
 import test from "node:test";
 import { fileURLToPath } from "node:url";
@@ -43,9 +38,7 @@ const ParseProfile = (Name) => {
 };
 
 const GeneratedProfileNames = () =>
-	readdirSync(
-		path.join(RepositoryRoot, ".config/land/generated/profiles"),
-	)
+	readdirSync(path.join(RepositoryRoot, ".config/land/generated/profiles"))
 		.filter((Name) => Name.endsWith(".toml"))
 		.map((Name) => Name.slice(0, -".toml".length))
 		.sort();
@@ -88,7 +81,11 @@ test("generated WebWorker profiles declare their host and carry no Grove note", 
 	);
 	for (const { Name, Text, Values } of WebWorker) {
 		assert.equal(Values.Product, "Static", `${Name}: Product`);
-		assert.equal(Values.TierExtensionHost, "Process", `${Name}: TierExtensionHost`);
+		assert.equal(
+			Values.TierExtensionHost,
+			"Process",
+			`${Name}: TierExtensionHost`,
+		);
 		assert.doesNotMatch(
 			Text,
 			/experimental\/unavailable/,
@@ -100,12 +97,24 @@ test("generated WebWorker profiles declare their host and carry no Grove note", 
 			`${Name}: no Cargo grove feature`,
 		);
 		if (Values.LandPreset === "WorkerBrowser") {
-			assert.equal(Values.LandBundleVariant, "browser", `${Name}: bundle variant`);
-			assert.equal(Values.LandBundleMode, "bundled", `${Name}: bundle mode`);
+			assert.equal(
+				Values.LandBundleVariant,
+				"browser",
+				`${Name}: bundle variant`,
+			);
+			assert.equal(
+				Values.LandBundleMode,
+				"bundled",
+				`${Name}: bundle mode`,
+			);
 			assert.equal(Values.Variant, "Bundled/Browser", `${Name}: variant`);
 		} else {
 			assert.equal(Values.LandPreset, "Worker", `${Name}: preset`);
-			assert.equal(Values.LandBundleVariant, "electron", `${Name}: bundle variant`);
+			assert.equal(
+				Values.LandBundleVariant,
+				"electron",
+				`${Name}: bundle variant`,
+			);
 			assert.equal(Values.Variant, "Mountain", `${Name}: variant`);
 		}
 	}
@@ -128,7 +137,10 @@ test("generated GroveWASM profiles stay explicitly experimental/unavailable", ()
 		assert.equal(Values.Product, "Static", `${Name}: Product`);
 		assert.match(
 			Text,
-			new RegExp(`^${GROVE_HOST_NOTE.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}$`, "m"),
+			new RegExp(
+				`^${GROVE_HOST_NOTE.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}$`,
+				"m",
+			),
 			`${Name}: honest header`,
 		);
 		assert.ok(
@@ -162,8 +174,16 @@ test("Mountain marks only GroveWASM unavailable and keeps WebWorker on worker-wi
 	const PostSetup = Read(
 		"Element/Mountain/Configuration/Source/Binary/Main/AppLifecycle/PostSetup.rs",
 	);
-	assert.match(PostSetup, /Extension_Host_Available::Fn/, "PostSetup consults the predicate");
-	assert.match(PostSetup, /Fallback::Observe\(\s*"grove"/, "PostSetup records the grove fallback");
+	assert.match(
+		PostSetup,
+		/Extension_Host_Available::Fn/,
+		"PostSetup consults the predicate",
+	);
+	assert.match(
+		PostSetup,
+		/Fallback::Observe\(\s*"grove"/,
+		"PostSetup records the grove fallback",
+	);
 	assert.match(
 		PostSetup,
 		/ExtensionHost=GroveWASM is experimental\/unavailable: no runnable Grove host is launched/,
@@ -193,26 +213,41 @@ test("Mountain marks only GroveWASM unavailable and keeps WebWorker on worker-wi
 	const SpawnsCocoon = Read(
 		"Element/Mountain/Configuration/Source/Route/Branch/Predicate/Spawns_Cocoon.rs",
 	);
-	const SpawnMatch = /matches!\(\s*Route\.ExtensionHost,([\s\S]*?)\)\s*\}/.exec(
-		SpawnsCocoon,
-	);
+	const SpawnMatch =
+		/matches!\(\s*Route\.ExtensionHost,([\s\S]*?)\)\s*\}/.exec(
+			SpawnsCocoon,
+		);
 	assert.ok(SpawnMatch, "Spawns_Cocoon match arms found");
-	assert.match(SpawnMatch[1], /CocoonNode/, "Spawns_Cocoon covers CocoonNode");
-	assert.match(SpawnMatch[1], /CocoonInProcess/, "Spawns_Cocoon covers CocoonInProcess");
+	assert.match(
+		SpawnMatch[1],
+		/CocoonNode/,
+		"Spawns_Cocoon covers CocoonNode",
+	);
+	assert.match(
+		SpawnMatch[1],
+		/CocoonInProcess/,
+		"Spawns_Cocoon covers CocoonInProcess",
+	);
 	assert.doesNotMatch(
 		SpawnMatch[1],
 		/WebWorker|GroveWASM/,
 		"Spawns_Cocoon never spawns for WebWorker or GroveWASM",
 	);
 	const Cargo = Read("Element/Mountain/Cargo.toml");
-	assert.match(Cargo, /^grove\s*=\s*\[\]\s*$/m, "Mountain grove feature stays empty");
+	assert.match(
+		Cargo,
+		/^grove\s*=\s*\[\]\s*$/m,
+		"Mountain grove feature stays empty",
+	);
 	assert.doesNotMatch(
 		Cargo,
 		/\bGrove\s*=\s*\{/,
 		"Mountain has no Grove crate dependency/spawn path",
 	);
 	assert.ok(
-		Exists("Element/Mountain/Test/Route/Branches/GroveWASM_Extension_Host_Is_Unavailable.rs"),
+		Exists(
+			"Element/Mountain/Test/Route/Branches/GroveWASM_Extension_Host_Is_Unavailable.rs",
+		),
 		"Mountain route test for the honest GroveWASM status exists",
 	);
 });
@@ -280,7 +315,10 @@ test("Grove crate has a gRPC host adapter but no built binary or Mountain launch
 		false,
 		"no built Grove binary target exists",
 	);
-	for (const Binary of ["Target/debug/Grove.exe", "Target/release/Grove.exe"]) {
+	for (const Binary of [
+		"Target/debug/Grove.exe",
+		"Target/release/Grove.exe",
+	]) {
 		assert.equal(
 			existsSync(path.join(RepositoryRoot, Binary)),
 			false,
@@ -350,9 +388,9 @@ test("Maintain never claims a runnable Grove host and emits the preset host", ()
 	);
 	assert.ok(
 		Exists("Element/Maintain/Configuration/Source/FeatureCore/Tests.rs") &&
-			Read("Element/Maintain/Configuration/Source/FeatureCore/Tests.rs").includes(
-				"fn Grove_Row_Reports_Experimental_Unavailable_Host()",
-			),
+			Read(
+				"Element/Maintain/Configuration/Source/FeatureCore/Tests.rs",
+			).includes("fn Grove_Row_Reports_Experimental_Unavailable_Host()"),
 		"registry honesty test exists",
 	);
 });
@@ -363,11 +401,22 @@ test("Cocoon refuses GroveWASM and its browser worker host transfers ArrayBuffer
 	);
 	const WasmStart = Hosting.indexOf("WASM: {");
 	const WebWorkerStart = Hosting.indexOf("WebWorker: {", WasmStart);
-	assert.ok(WasmStart >= 0 && WebWorkerStart > WasmStart, "hosting rows found");
+	assert.ok(
+		WasmStart >= 0 && WebWorkerStart > WasmStart,
+		"hosting rows found",
+	);
 	const WasmRow = Hosting.slice(WasmStart, WebWorkerStart);
 	assert.match(WasmRow, /Entry: "None"/, "WASM row entry is None");
-	assert.match(WasmRow, /ExtensionHost: \["GroveWASM"\]/, "WASM row maps GroveWASM");
-	assert.match(WasmRow, /Mode: "Unsupported"/, "WASM row mode is Unsupported");
+	assert.match(
+		WasmRow,
+		/ExtensionHost: \["GroveWASM"\]/,
+		"WASM row maps GroveWASM",
+	);
+	assert.match(
+		WasmRow,
+		/Mode: "Unsupported"/,
+		"WASM row mode is Unsupported",
+	);
 	assert.match(WasmRow, /Supported: false/, "WASM row is not supported");
 	assert.match(
 		WasmRow,
@@ -375,10 +424,16 @@ test("Cocoon refuses GroveWASM and its browser worker host transfers ArrayBuffer
 		"WASM row refuses explicitly",
 	);
 	const WebWorkerRow = Hosting.slice(WebWorkerStart, WebWorkerStart + 1400);
-	assert.match(WebWorkerRow, /Mode: "Worker"/, "WebWorker row mode is Worker");
+	assert.match(
+		WebWorkerRow,
+		/Mode: "Worker"/,
+		"WebWorker row mode is Worker",
+	);
 	assert.match(WebWorkerRow, /Supported: true/, "WebWorker row is supported");
 	assert.match(
-		Read("Element/Cocoon/Source/Configuration/Variants/Function/HostingFor.ts"),
+		Read(
+			"Element/Cocoon/Source/Configuration/Variants/Function/HostingFor.ts",
+		),
 		/case "GroveWASM":[\s\S]{0,120}HostingVariants\["WASM"\]/,
 		"HostingFor maps GroveWASM to WASM",
 	);
@@ -492,21 +547,39 @@ test("compiled and staged Static/Application trees carry a complete rewritten wo
 			[],
 			`${RelativeRoot}: worker closure imports resolve`,
 		);
-		assert.ok(Closure.Files >= 8, `${RelativeRoot}: worker closure file count`);
-		assert.ok(Closure.Imports >= 50, `${RelativeRoot}: worker closure import count`);
+		assert.ok(
+			Closure.Files >= 8,
+			`${RelativeRoot}: worker closure file count`,
+		);
+		assert.ok(
+			Closure.Imports >= 50,
+			`${RelativeRoot}: worker closure import count`,
+		);
 		const Host = readFileSync(
-			path.join(VsRoot, "workbench/services/extensions/browser/webWorkerExtensionHost.js"),
+			path.join(
+				VsRoot,
+				"workbench/services/extensions/browser/webWorkerExtensionHost.js",
+			),
 			"utf8",
 		);
 		assert.ok(
 			Host.includes("__LAND_WORKER_URLS_REWRITTEN__"),
 			`${RelativeRoot}: worker URL rewrite marker`,
 		);
-		assert.ok(Host.includes(WORKER_MAIN_URL), `${RelativeRoot}: worker main URL`);
-		assert.ok(Host.includes(WORKER_IFRAME_URL), `${RelativeRoot}: worker iframe URL`);
+		assert.ok(
+			Host.includes(WORKER_MAIN_URL),
+			`${RelativeRoot}: worker main URL`,
+		);
+		assert.ok(
+			Host.includes(WORKER_IFRAME_URL),
+			`${RelativeRoot}: worker iframe URL`,
+		);
 		for (const Descriptor of WORKER_DESCRIPTOR_FILES) {
 			const File = path.join(VsRoot, ...Descriptor.split("/"));
-			assert.ok(existsSync(File), `${RelativeRoot}: ${Descriptor} exists`);
+			assert.ok(
+				existsSync(File),
+				`${RelativeRoot}: ${Descriptor} exists`,
+			);
 			const Text = readFileSync(File, "utf8");
 			assert.ok(
 				Text.includes("__LAND_WORKER_URLS_REWRITTEN__"),
@@ -533,7 +606,8 @@ test("compiled and staged Static/Application trees carry a complete rewritten wo
 			`${RelativeRoot}: worker iframe exists`,
 		);
 	}
-	if (Checked === 0) Context.diagnostic("no compiled/staged Static tree present; skipped");
+	if (Checked === 0)
+		Context.diagnostic("no compiled/staged Static tree present; skipped");
 });
 
 test("bundled workbench chunks resolve workers through the rewritten Static/Application URLs", (Context) => {
@@ -548,14 +622,13 @@ test("bundled workbench chunks resolve workers through the rewritten Static/Appl
 			continue;
 		}
 		const AbsoluteRoot = path.join(RepositoryRoot, RelativeRoot);
-		const Variants =
-			RelativeRoot.endsWith("/Bundle")
-				? readdirSync(AbsoluteRoot)
-						.map((Name) => path.join(AbsoluteRoot, Name, "electron"))
-						.filter((Directory) => existsSync(Directory))
-				: [path.join(AbsoluteRoot, "electron")].filter((Directory) =>
-						existsSync(Directory),
-					);
+		const Variants = RelativeRoot.endsWith("/Bundle")
+			? readdirSync(AbsoluteRoot)
+					.map((Name) => path.join(AbsoluteRoot, Name, "electron"))
+					.filter((Directory) => existsSync(Directory))
+			: [path.join(AbsoluteRoot, "electron")].filter((Directory) =>
+					existsSync(Directory),
+				);
 		for (const Directory of Variants) {
 			const Chunks = readdirSync(Directory).filter(
 				(Name) => Name.endsWith(".js") && !Name.startsWith("nls."),
@@ -573,9 +646,19 @@ test("bundled workbench chunks resolve workers through the rewritten Static/Appl
 					) ?? []
 				).length;
 			}
-			assert.ok(WorkerUrls >= 1, `${Directory}: bundled worker main URL present`);
-			assert.ok(IframeUrls >= 1, `${Directory}: bundled worker iframe URL present`);
-			assert.equal(RawDescriptors, 0, `${Directory}: no raw worker descriptor remains`);
+			assert.ok(
+				WorkerUrls >= 1,
+				`${Directory}: bundled worker main URL present`,
+			);
+			assert.ok(
+				IframeUrls >= 1,
+				`${Directory}: bundled worker iframe URL present`,
+			);
+			assert.equal(
+				RawDescriptors,
+				0,
+				`${Directory}: no raw worker descriptor remains`,
+			);
 			Checked += 1;
 		}
 	}
@@ -590,7 +673,10 @@ test("browser host smoke pins the worker closure and rewrite checks", () => {
 		"worker-iframe",
 		"worker-descriptor-rewrite",
 	]) {
-		assert.ok(Smoke.includes(Token), `BrowserHostSmoke.mjs includes ${Token}`);
+		assert.ok(
+			Smoke.includes(Token),
+			`BrowserHostSmoke.mjs includes ${Token}`,
+		);
 	}
 	const Serve = Read(
 		"Element/Maintain/Configuration/Source/Build/Driver/CLI/Stage/Browser/Serve.mjs",

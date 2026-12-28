@@ -28,6 +28,7 @@ pub fn Fn(Check:bool) -> Type<()> {
 
 	match Check {
 		true => crate::Facts::Ensure::Check(&LandRoot),
+
 		false => crate::Facts::Ensure::Auto(&LandRoot),
 	}
 	.map_err(crate::Runtime::Error::Enum::Refused)?;

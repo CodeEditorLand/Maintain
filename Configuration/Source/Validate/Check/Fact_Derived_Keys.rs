@@ -80,6 +80,7 @@ pub fn Run(Options:&Options::Struct) -> Report::Report {
 	match crate::Derive::FactKeys::Check::At::Fn(&Root) {
 		Ok(()) => Report.Pass(
 			"Keys.rs and Keys.certificate.json equal a fresh derivation from parsed VS Code facts and Route.rs match arms",
+
 			"",
 		),
 
@@ -122,6 +123,7 @@ pub fn Run(Options:&Options::Struct) -> Report::Report {
 				if Literal_Count > 1 {
 					Report.Warn(
 						"consumer still carries a hand-maintained key array",
+
 						&format!(
 							"{Relative}: {Literal_Count} string literal(s); replace with a re-export of crate::Generated_Fact_Keys (derive-keys-from-facts migration pending)"
 						),
@@ -145,8 +147,10 @@ pub fn Run(Options:&Options::Struct) -> Report::Report {
 
 	Report.Info(
 		"inventory",
+
 		&format!(
 			"{} consumer re-export(s) checked; derivation freshness/parity owned by Derive::FactKeys::Check::At::Fn",
+
 			Consumers.len()
 		),
 	);

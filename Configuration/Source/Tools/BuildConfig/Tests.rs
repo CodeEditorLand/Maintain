@@ -49,10 +49,8 @@ fn RepositoryBuildConfigPasses() {
 
 #[test]
 fn ConfigProfileJobsAndLtoAreReported() {
-	let Root = std::env::temp_dir().join(format!(
-		"land-build-config-test-{}",
-		std::process::id()
-	));
+	let Root = std::env::temp_dir()
+		.join(format!("land-build-config-test-{}", std::process::id()));
 
 	let _ = std::fs::remove_dir_all(&Root);
 

@@ -45,6 +45,7 @@ struct Collector<'a> {
 impl<'a> Syntactic::TypeScript::Traverse::Visit<'a> for Collector<'a> {
 	fn visit_call_expression(
 		&mut self,
+
 		Node:&Syntactic::TypeScript::Oxc::Ast::ast::CallExpression<'a>,
 	) {
 		if let Syntactic::TypeScript::Oxc::Ast::ast::Expression::Identifier(

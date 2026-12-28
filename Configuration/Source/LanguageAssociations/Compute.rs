@@ -113,8 +113,11 @@ fn Dedup_Last<T>(Rows:Vec<T>, Key:impl Fn(&T) -> String) -> Vec<T> {
 
 fn Insert_Alias(
 	Aliases:&mut BTreeMap<String, String>,
+
 	Conflicts:&mut BTreeMap<String, BTreeSet<String>>,
+
 	Key:String,
+
 	Target:String,
 ) {
 	if Key.is_empty() || Target.is_empty() {
@@ -148,8 +151,11 @@ fn Language_Rows<'a>(
 
 fn Collect_Collisions(
 	Findings:&mut Vec<Finding>,
+
 	Code:&str,
+
 	Subject:&str,
+
 	Rows:Vec<(String, String)>,
 ) {
 	let mut Languages:BTreeMap<String, BTreeSet<String>> = BTreeMap::new();
@@ -165,7 +171,9 @@ fn Collect_Collisions(
 				Code:String::from(Code),
 				Message:format!(
 					"{Subject} `{Key}` is contributed by {} languages ({}); the last canonical row wins",
+
 					Owners.len(),
+
 					Owners.into_iter().collect::<Vec<_>>().join(", ")
 				),
 				Subject:Some(Key),
@@ -296,7 +304,12 @@ pub fn Fn(Input:&InputFacts) -> Result<Output, String> {
 
 		Language_IDs.push(Target.clone());
 
-		Insert_Alias(&mut Aliases, &mut Conflicts, Alias_Key(ID), Target.clone());
+		Insert_Alias(
+			&mut Aliases,
+			&mut Conflicts,
+			Alias_Key(ID),
+			Target.clone(),
+		);
 
 		for Alias in &Language.Aliases {
 			Insert_Alias(
@@ -441,7 +454,9 @@ pub fn Fn(Input:&InputFacts) -> Result<Output, String> {
 				Code:String::from("alias-collision"),
 				Message:format!(
 					"alias `{Alias}` maps to {} languages ({}); the last canonical mapping wins",
+
 					Owners.len(),
+
 					Owners.into_iter().collect::<Vec<_>>().join(", ")
 				),
 				Subject:Some(Alias),
@@ -456,23 +471,37 @@ pub fn Fn(Input:&InputFacts) -> Result<Output, String> {
 
 	let Counts = Counts {
 		Extensions:Extensions.len(),
+
 		Filenames:Filenames.len(),
+
 		FilenamePatterns:FilenamePatterns.len(),
+
 		Aliases:Aliases.len(),
+
 		Languages:Language_IDs.len(),
+
 		Supplemental:Supplemental.Languages.len(),
 	};
 
 	let mut Output = Output {
 		Schema:Output_Schema.to_string(),
+
 		Digest:String::new(),
+
 		Extensions,
+
 		Filenames,
+
 		FilenamePatterns,
+
 		Aliases,
+
 		LanguageIDs:Language_IDs,
+
 		Counts,
+
 		Findings,
+
 		Inputs:Input.Inputs.clone(),
 	};
 

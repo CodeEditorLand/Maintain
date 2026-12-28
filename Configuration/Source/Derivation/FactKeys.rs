@@ -92,6 +92,7 @@ impl DerivationDomain for Domain {
 
 	fn Derive(
 		Input:&Self::Input,
+
 		_Context:&Context<'_>,
 	) -> Result<Self::Output, Error> {
 		let Artifacts = crate::Derive::FactKeys::Compute::Fn(&Input.Root)
@@ -130,7 +131,9 @@ impl DerivationDomain for Domain {
 
 	fn Provenance(
 		_Input:&Self::Input,
+
 		Output:&Self::Output,
+
 		Certificate:&mut Hosted::Derivation::Certificate,
 	) {
 		if let Ok(Parsed) = Hosted::Certificate::Parse(&Output.Certificate) {

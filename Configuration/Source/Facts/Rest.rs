@@ -86,6 +86,7 @@ fn Fact_Specification(Binary:&Path, Directory:&Path) -> Specification {
 /// Maps a structured process outcome to the existing `Result<(), String>`.
 fn Refuse_Unsuccessful(
 	Binary:&Path,
+
 	Outcome:&Process_Outcome,
 ) -> Result<(), String> {
 	match Outcome.Status {

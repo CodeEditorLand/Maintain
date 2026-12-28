@@ -49,7 +49,9 @@ pub struct Domain;
 
 fn Fingerprint_File(
 	Parts:&mut Vec<Hosted::Derivation::Incremental::Part>,
+
 	Root:&Path,
+
 	Path:&Path,
 ) {
 	let Relative = Path
@@ -65,7 +67,9 @@ fn Fingerprint_File(
 
 fn Fingerprint_Path(
 	Parts:&mut Vec<Hosted::Derivation::Incremental::Part>,
+
 	Root:&Path,
+
 	Path:&Path,
 ) {
 	use Hosted::Derivation::Incremental::Part;
@@ -100,14 +104,19 @@ impl DerivationDomain for Domain {
 		use Hosted::Derivation::Incremental::Part;
 
 		let Root = &Input.Root;
+
 		let Options = &Input.Options;
 
 		let mut Parts:Vec<Part> = Vec::new();
 
 		Parts.push(Part::Text(Self::ID));
+
 		Parts.push(Part::Text(Self::VERSION));
+
 		Parts.push(Part::Text(&Root.to_string_lossy()));
+
 		Parts.push(Part::Bool(Options.Witness));
+
 		Parts.push(Part::Bool(Options.IncludeUnknown));
 
 		for Each in [
@@ -119,6 +128,7 @@ impl DerivationDomain for Domain {
 			match Each {
 				Some(Text) => {
 					Parts.push(Part::Text("some"));
+
 					Parts.push(Part::Text(Text));
 				},
 
@@ -131,6 +141,7 @@ impl DerivationDomain for Domain {
 		match &Options.ReaderDirectories {
 			Some(Directories) => {
 				Parts.push(Part::Text("some"));
+
 				Parts.push(Part::Usize(Directories.len()));
 
 				for Each in Directories {
@@ -201,6 +212,7 @@ impl DerivationDomain for Domain {
 
 	fn Derive(
 		Input:&Self::Input,
+
 		Context:&Context<'_>,
 	) -> Result<Self::Output, Error> {
 		let Output = crate::ServiceGraph::Derive::Fn(Input)
@@ -231,7 +243,9 @@ impl DerivationDomain for Domain {
 
 	fn Provenance(
 		Input:&Self::Input,
+
 		Output:&Self::Output,
+
 		Certificate:&mut Hosted::Derivation::Certificate,
 	) {
 		use Hosted::Certificate::Invariant;

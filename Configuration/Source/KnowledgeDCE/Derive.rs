@@ -41,12 +41,19 @@ use super::{
 #[derive(Clone, Debug)]
 pub struct Derived {
 	pub Plan:Value,
+
 	pub Certificate:Value,
+
 	pub State:Value,
+
 	pub Texts:Texts,
+
 	pub Invariants:Vec<Invariant>,
+
 	pub Stages:Vec<Stage>,
+
 	pub Graph:Graph,
+
 	pub Decisions:Decisions,
 }
 
@@ -54,7 +61,9 @@ pub struct Derived {
 /// input.
 pub fn Fn(
 	Root:&std::path::Path,
+
 	Ingested:&Ingested,
+
 	Services:Option<&ServicesOutcome>,
 ) -> Result<Derived, String> {
 	let Digest_Value = Value::Object(
@@ -150,22 +159,30 @@ pub fn Fn(
 		Stage { Name:"ingest".to_string(), Key:IngestKey, Digest:IngestDigest },
 		Stage {
 			Name:"knowledge".to_string(),
+
 			Key:GraphKey,
+
 			Digest:GraphDigest,
 		},
 		Stage {
 			Name:"decide".to_string(),
+
 			Key:DecisionsKey,
+
 			Digest:DecisionsDigest,
 		},
 		Stage {
 			Name:"services".to_string(),
+
 			Key:ServicesKey,
+
 			Digest:ServicesDigest,
 		},
 		Stage {
 			Name:"plan".to_string(),
+
 			Key:PlanKey,
+
 			Digest:PlanDigest.clone(),
 		},
 	];
@@ -284,13 +301,21 @@ pub fn Fn(
 
 	let Canonical = Hosted::Derivation::Certificate {
 		Schema:Hosted::Certificate::Schema.to_string(),
+
 		Machine:Hosted::Derivation::MachineVersion.to_string(),
+
 		Domain:super::Contract::Domain_ID.to_string(),
+
 		Generator:super::Contract::Generator.to_string(),
+
 		Version:super::Contract::Domain_Version.to_string(),
+
 		Input:DeriverKey.clone(),
+
 		Key:DeriverKey,
+
 		Dependencies:Vec::new(),
+
 		Stages:Stages
 			.iter()
 			.map(|Each| {
@@ -301,7 +326,9 @@ pub fn Fn(
 				}
 			})
 			.collect(),
+
 		Inputs,
+
 		Outputs:vec![
 			Hosted::Certificate::DigestRow::From_Bytes(
 				".config/land/generated/knowledge-dce/Plan.json",
@@ -316,7 +343,9 @@ pub fn Fn(
 			)
 			.With_Policy(super::Contract::Policy),
 		],
+
 		Findings:Vec::new(),
+
 		Invariants:Invariants
 			.iter()
 			.map(|Each| {
@@ -327,8 +356,11 @@ pub fn Fn(
 				}
 			})
 			.collect(),
+
 		Regen:super::Contract::Regen.to_string(),
+
 		Policy:super::Contract::Policy.to_string(),
+
 		Metadata,
 	};
 
@@ -362,8 +394,11 @@ pub fn Fn(
 
 	let Texts = Texts {
 		Plan:PlanText,
+
 		Certificate:CertificateText,
+
 		State:StateText,
+
 		RouteDispatch:RouteDispatchText,
 	};
 

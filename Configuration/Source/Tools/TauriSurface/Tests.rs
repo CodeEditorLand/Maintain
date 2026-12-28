@@ -354,8 +354,8 @@ fn RenderTauriSecurityRustEmitsTypedConstsWithEscapedStrings() {
 fn ValidateCspRejectsUnknownDirectivesAndMalformedSources() {
 	let Valid = serde_json::json!({
 		"block-all-mixed-content": "",
-		"default-src": "'self' land:",
 		"connect-src": "'self' ipc: http://ipc.localhost https://tauri.localhost ws://127.0.0.1:* https:",
+		"default-src": "'self' land:",
 		"trusted-types": "dompurify WorkerApplication",
 	});
 
@@ -366,8 +366,8 @@ fn ValidateCspRejectsUnknownDirectivesAndMalformedSources() {
 	assert!(Warnings.iter().any(|Each| Each.contains("https:")));
 
 	let Invalid = serde_json::json!({
-		"script-src": "'self' not a valid source!",
 		"made-up-src": "'self'",
+		"script-src": "'self' not a valid source!",
 	});
 
 	let (Errors, _) = ValidateCsp(&Invalid, "fixture");
@@ -934,6 +934,7 @@ fn RenderedCertificateCarriesProfileFactsAndDomainVersion() {
 
 	assert_eq!(
 		Certificate.Version,
+
 		<super::super::Derive::TauriSurfaceDomain as Hosted::Derivation::Domain>::VERSION
 	);
 

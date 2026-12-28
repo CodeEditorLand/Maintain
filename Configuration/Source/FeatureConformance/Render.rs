@@ -23,8 +23,7 @@
 //!   (or the explicit `--AcceptBaseline` baseline writer).
 //! - No timestamps or absolute paths in any artifact.
 
-use std::collections::BTreeMap;
-use std::fmt::Write as _;
+use std::{collections::BTreeMap, fmt::Write as _};
 
 use super::{
 	Contract,
@@ -96,6 +95,7 @@ pub fn Report(Matrix:&Matrix) -> String {
 	let _ = writeln!(Out);
 
 	let _ = writeln!(Out, "| Measure | Count |");
+
 	let _ = writeln!(Out, "|---|---:|");
 
 	for (Label, Value) in [
@@ -124,6 +124,7 @@ pub fn Report(Matrix:&Matrix) -> String {
 	let _ = writeln!(Out);
 
 	let _ = writeln!(Out, "| Invariant | Ok | Detail |");
+
 	let _ = writeln!(Out, "|---|:---:|---|");
 
 	for Each in &Matrix.Invariants {
@@ -163,9 +164,11 @@ pub fn Report(Matrix:&Matrix) -> String {
 				.Features
 				.iter()
 				.filter(|Row| {
-					Row.Cells
-						.iter()
-						.any(|Cell| Cell.Plan == Plan && Cell.Flavor == Flavor && Cell.Available > 0)
+					Row.Cells.iter().any(|Cell| {
+						Cell.Plan == Plan
+							&& Cell.Flavor == Flavor
+							&& Cell.Available > 0
+					})
 				})
 				.count()
 		};
@@ -175,9 +178,11 @@ pub fn Report(Matrix:&Matrix) -> String {
 				.Capabilities
 				.iter()
 				.filter(|Row| {
-					Row.Cells
-						.iter()
-						.any(|Cell| Cell.Plan == Plan && Cell.Flavor == Flavor && Cell.Available > 0)
+					Row.Cells.iter().any(|Cell| {
+						Cell.Plan == Plan
+							&& Cell.Flavor == Flavor
+							&& Cell.Available > 0
+					})
 				})
 				.count()
 		};
@@ -227,7 +232,9 @@ pub fn Report(Matrix:&Matrix) -> String {
 				.map(|Flavor| {
 					Row.Cells
 						.iter()
-						.find(|Cell| Cell.Plan == Plan && Cell.Flavor == *Flavor)
+						.find(|Cell| {
+							Cell.Plan == Plan && Cell.Flavor == *Flavor
+						})
 						.map(Mark)
 						.unwrap_or("?")
 				})
@@ -254,10 +261,8 @@ pub fn Report(Matrix:&Matrix) -> String {
 
 	let _ = writeln!(Out);
 
-	let _ = writeln!(
-		Out,
-		"| Capability | Strategy | Default | Legacy | Reactor |"
-	);
+	let _ =
+		writeln!(Out, "| Capability | Strategy | Default | Legacy | Reactor |");
 
 	let _ = writeln!(Out, "|---|---|---|---|---|");
 
@@ -268,7 +273,9 @@ pub fn Report(Matrix:&Matrix) -> String {
 				.map(|Flavor| {
 					Row.Cells
 						.iter()
-						.find(|Cell| Cell.Plan == Plan && Cell.Flavor == *Flavor)
+						.find(|Cell| {
+							Cell.Plan == Plan && Cell.Flavor == *Flavor
+						})
 						.map(Mark)
 						.unwrap_or("?")
 				})
@@ -300,6 +307,7 @@ pub fn Report(Matrix:&Matrix) -> String {
 	}
 
 	let _ = writeln!(Out, "| Omission policy | Cells |");
+
 	let _ = writeln!(Out, "|---|---:|");
 
 	for (Policy, Count) in &Policy_Counts {
@@ -350,6 +358,7 @@ pub fn Report(Matrix:&Matrix) -> String {
 	}
 
 	let _ = writeln!(Out, "| Parity status | Rows |");
+
 	let _ = writeln!(Out, "|---|---:|");
 
 	for (Status, Count) in &Status_Counts {
@@ -445,6 +454,7 @@ pub fn Report(Matrix:&Matrix) -> String {
 		}
 
 		let _ = writeln!(Out, "| Severity | Code | Count |");
+
 		let _ = writeln!(Out, "|---|---|---:|");
 
 		for ((Severity, Code), Count) in &Codes {
@@ -471,9 +481,13 @@ pub fn Report(Matrix:&Matrix) -> String {
 fn Missing(Path:&str) -> Hosted::Certificate::DigestRow {
 	Hosted::Certificate::DigestRow {
 		Path:Path.to_string(),
+
 		Kind:String::from("Missing"),
+
 		SHA256:String::new(),
+
 		Bytes:0,
+
 		Policy:String::new(),
 	}
 }
@@ -481,8 +495,11 @@ fn Missing(Path:&str) -> Hosted::Certificate::DigestRow {
 /// Fill the canonical `Land.Certificate/1` provenance fields from the matrix.
 pub fn Stamp(
 	Input:&super::Derive::Input,
+
 	Matrix:&Matrix,
+
 	Outputs:&[(&str, &str)],
+
 	Certificate:&mut Hosted::Derivation::Certificate,
 ) {
 	use Hosted::Certificate::{DigestRow, Invariant};
@@ -526,10 +543,12 @@ pub fn Stamp(
 	Certificate.Invariants = Matrix
 		.Invariants
 		.iter()
-		.map(|Each| Invariant {
-			ID:Each.ID.clone(),
-			Ok:Each.Ok,
-			Detail:Each.Detail.clone(),
+		.map(|Each| {
+			Invariant {
+				ID:Each.ID.clone(),
+				Ok:Each.Ok,
+				Detail:Each.Detail.clone(),
+			}
 		})
 		.collect();
 
@@ -577,11 +596,7 @@ pub fn Stamp(
 	Metadata.insert(
 		String::from("InvariantFailures"),
 		serde_json::Value::from(
-			Matrix
-				.Invariants
-				.iter()
-				.filter(|Each| !Each.Ok)
-				.count() as u64,
+			Matrix.Invariants.iter().filter(|Each| !Each.Ok).count() as u64,
 		),
 	);
 
@@ -594,7 +609,11 @@ pub fn Stamp(
 ///
 /// Returns a message when the input key cannot be computed or the certificate
 /// cannot be serialised.
-pub fn Certificate_JSON(Root:&std::path::Path, Matrix:&Matrix) -> Result<String, String> {
+pub fn Certificate_JSON(
+	Root:&std::path::Path,
+
+	Matrix:&Matrix,
+) -> Result<String, String> {
 	let Input = super::Derive::Input::New(Root);
 
 	let Key = Hosted::Derivation::Machine::New()
@@ -607,20 +626,35 @@ pub fn Certificate_JSON(Root:&std::path::Path, Matrix:&Matrix) -> Result<String,
 
 	let mut Certificate = Hosted::Derivation::Certificate {
 		Schema:Hosted::Certificate::Schema.to_string(),
+
 		Machine:Hosted::Derivation::MachineVersion.to_string(),
+
 		Domain:Contract::DomainID.to_string(),
+
 		Generator:String::new(),
+
 		Version:Contract::Version.to_string(),
+
 		Input:Key.clone(),
+
 		Key,
+
 		Dependencies:Vec::new(),
+
 		Stages:Vec::new(),
+
 		Inputs:Vec::new(),
+
 		Outputs:Vec::new(),
+
 		Findings:Vec::new(),
+
 		Invariants:Vec::new(),
+
 		Regen:String::new(),
+
 		Policy:String::new(),
+
 		Metadata:BTreeMap::new(),
 	};
 
@@ -641,7 +675,9 @@ pub fn Certificate_JSON(Root:&std::path::Path, Matrix:&Matrix) -> Result<String,
 /// Fill the engine certificate with the same fields as the committed one.
 pub fn Stamp_Provenance(
 	Input:&super::Derive::Input,
+
 	Matrix:&Matrix,
+
 	Certificate:&mut Hosted::Derivation::Certificate,
 ) {
 	let Matrix_Text = Matrix_JSON(Matrix).unwrap_or_default();
@@ -662,14 +698,16 @@ pub fn Stamp_Provenance(
 /// Build the generated matrix, report and certificate under `Input.Root`.
 pub fn Artifacts(
 	Input:&super::Derive::Input,
+
 	Output:&Matrix,
 ) -> Vec<Hosted::Derivation::Artifact> {
-	let Matrix_Text = Matrix_JSON(Output).unwrap_or_else(|_| String::from("{}\n"));
+	let Matrix_Text =
+		Matrix_JSON(Output).unwrap_or_else(|_| String::from("{}\n"));
 
 	let Report_Text = Report(Output);
 
-	let Certificate_Text =
-		Certificate_JSON(&Input.Root, Output).unwrap_or_else(|_| String::from("{}\n"));
+	let Certificate_Text = Certificate_JSON(&Input.Root, Output)
+		.unwrap_or_else(|_| String::from("{}\n"));
 
 	vec![
 		Hosted::Derivation::Artifact::New(

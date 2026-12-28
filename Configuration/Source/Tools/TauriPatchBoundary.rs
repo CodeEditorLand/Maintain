@@ -139,6 +139,7 @@ pub fn Check(Root:&Path) -> crate::Validate::Report::Report {
 					&format!(
 						"{Fork}: upstream branch '{UpstreamBranch}' is not present; skipped boundary diff."
 					),
+
 					"",
 				);
 
@@ -211,8 +212,10 @@ pub fn Check(Root:&Path) -> crate::Validate::Report::Report {
 				Report.Warn(
 					&format!(
 						"{Fork}: pending patch files are now present; fold them into 'patched' in Element/Maintain/Configuration/Data/TauriPatchBoundary.json: {}",
+
 						PendingTouched.join(", ")
 					),
+
 					"",
 				);
 			}
@@ -542,6 +545,7 @@ pub fn Check(Root:&Path) -> crate::Validate::Report::Report {
 				&format!(
 					"mountain: capability grants at least one {Plugin}:* permission for the registered plugin"
 				),
+
 				"no authored webview source requires this plugin; no grant is needed",
 			);
 
@@ -556,7 +560,9 @@ pub fn Check(Root:&Path) -> crate::Validate::Report::Report {
 			&format!(
 				"mountain: capability grants at least one {Plugin}:* permission for the registered plugin"
 			),
+
 			Granted,
+
 			"",
 		);
 	}
@@ -620,10 +626,10 @@ pub fn Check(Root:&Path) -> crate::Validate::Report::Report {
 		));
 
 		for Key in ["Profile", "Pack", "Bundle", "Compiler"] {
-			// `Build.rs` names these keys in its `DIAGNOSTIC` exclusion list, so
-			// a raw quoted-literal scan flags the very code that keeps them out
-			// of the binary. Require the exclusion entry and forbid a literal
-			// `cargo:rustc-env=<Key>=` emission instead.
+			// `Build.rs` names these keys in its `DIAGNOSTIC` exclusion list,
+			// so a raw quoted-literal scan flags the very code that keeps them
+			// out of the binary. Require the exclusion entry and forbid a
+			// literal `cargo:rustc-env=<Key>=` emission instead.
 			let Diagnostic_List = BuildScript
 				.split_once("const DIAGNOSTIC")
 				.and_then(|(_, Rest)| Rest.split_once("];"))

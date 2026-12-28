@@ -177,14 +177,13 @@ pub fn Fn(
 		{
 			return Err(format!(
 				"profile matrix: `{Name}` Features must start with the unified core `{}` (found {:?})",
-				Route_Features::Core_Feature, Profile.Features
+				Route_Features::Core_Feature,
+				Profile.Features
 			));
 		}
 
-		let Has_Umbrella = Profile
-			.Features
-			.iter()
-			.any(|Each| Each == "ReactorBackend");
+		let Has_Umbrella =
+			Profile.Features.iter().any(|Each| Each == "ReactorBackend");
 
 		if Profile.Reactor != Has_Umbrella {
 			return Err(format!(

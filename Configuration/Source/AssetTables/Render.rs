@@ -127,13 +127,19 @@ pub fn TypeScript(Output:&Output) -> String {
 			TypeScript_Str(&Row.ExtensionID)
 		);
 
-		let _ =
-			writeln!(Rows, "\t\tPublisher: {},", TypeScript_Str(&Row.Publisher));
+		let _ = writeln!(
+			Rows,
+			"\t\tPublisher: {},",
+			TypeScript_Str(&Row.Publisher)
+		);
 
 		let _ = writeln!(Rows, "\t\tName: {},", TypeScript_Str(&Row.Name));
 
-		let _ =
-			writeln!(Rows, "\t\tDirectory: {},", TypeScript_Str(&Row.Directory));
+		let _ = writeln!(
+			Rows,
+			"\t\tDirectory: {},",
+			TypeScript_Str(&Row.Directory)
+		);
 
 		let _ = writeln!(Rows, "\t\tKind: {},", TypeScript_Str(&Row.Kind));
 
@@ -146,7 +152,8 @@ pub fn TypeScript(Output:&Output) -> String {
 
 		let _ = writeln!(Rows, "\t\tPath: {},", TypeScript_Str(&Row.Path));
 
-		let _ = writeln!(Rows, "\t\tUITheme: {},", TypeScript_Str(&Row.UITheme));
+		let _ =
+			writeln!(Rows, "\t\tUITheme: {},", TypeScript_Str(&Row.UITheme));
 
 		let _ = writeln!(Rows, "\t}},");
 	}
@@ -224,17 +231,23 @@ pub fn Invariants(Output:&Output) -> Vec<Hosted::Certificate::Invariant> {
 	vec![
 		Invariant {
 			ID:String::from("Schema"),
+
 			Ok:Schema_Ok,
+
 			Detail:Output.Schema.clone(),
 		},
 		Invariant {
 			ID:String::from("Digest"),
+
 			Ok:Digest_Ok,
+
 			Detail:Output.Digest.clone(),
 		},
 		Invariant {
 			ID:String::from("Counts"),
+
 			Ok:Counts_Ok && Counts_Themes_Ok,
+
 			Detail:format!(
 				"mime={} themes={} themeExtensions={} cacheable={} assetRequest={}",
 				Output.Counts.MIME,
@@ -246,7 +259,9 @@ pub fn Invariants(Output:&Output) -> Vec<Hosted::Certificate::Invariant> {
 		},
 		Invariant {
 			ID:String::from("Tables"),
+
 			Ok:MIME_Ok && Themes_Ok,
+
 			Detail:format!(
 				"mime={} themes={} themeExtensions={} mimeValid={MIME_Ok} themesValid={Themes_Ok}",
 				Output.MIME.len(),
@@ -260,8 +275,11 @@ pub fn Invariants(Output:&Output) -> Vec<Hosted::Certificate::Invariant> {
 /// Fill the canonical provenance fields from the typed output.
 pub fn Stamp(
 	_Input:&super::Derive::Input,
+
 	Output:&Output,
+
 	Outputs:&[(&str, &str)],
+
 	Certificate:&mut Hosted::Derivation::Certificate,
 ) {
 	Certificate.Generator = String::from(Asset_Tables_Generator);
@@ -350,7 +368,9 @@ pub fn Stamp(
 /// Render the canonical `Land.Certificate/1` provenance document.
 pub fn Certificate_Text(
 	Input:&super::Derive::Input,
+
 	Output:&Output,
+
 	Outputs:&[(&str, &str)],
 ) -> String {
 	let Key = Hosted::Derivation::Machine::New()
@@ -359,20 +379,35 @@ pub fn Certificate_Text(
 
 	let mut Certificate = Hosted::Derivation::Certificate {
 		Schema:Hosted::Certificate::Schema.to_string(),
+
 		Machine:Hosted::Derivation::MachineVersion.to_string(),
+
 		Domain:Asset_Tables_Domain_ID.to_string(),
+
 		Generator:String::new(),
+
 		Version:Asset_Tables_Version.to_string(),
+
 		Input:Key.clone(),
+
 		Key,
+
 		Dependencies:Vec::new(),
+
 		Stages:Vec::new(),
+
 		Inputs:Vec::new(),
+
 		Outputs:Vec::new(),
+
 		Findings:Vec::new(),
+
 		Invariants:Vec::new(),
+
 		Regen:String::new(),
+
 		Policy:String::new(),
+
 		Metadata:std::collections::BTreeMap::new(),
 	};
 
@@ -385,7 +420,9 @@ pub fn Certificate_Text(
 /// Fill the engine certificate with the same fields as the committed one.
 pub fn Stamp_Provenance(
 	Input:&super::Derive::Input,
+
 	Output:&Output,
+
 	Certificate:&mut Hosted::Derivation::Certificate,
 ) {
 	let Rust_Text = Rust(Output);
@@ -407,6 +444,7 @@ pub fn Stamp_Provenance(
 /// `Input.Root`.
 pub fn Artifacts(
 	Input:&super::Derive::Input,
+
 	Output:&Output,
 ) -> Vec<Hosted::Derivation::Artifact> {
 	let Rust_Text = Rust(Output);

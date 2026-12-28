@@ -213,6 +213,7 @@ impl Derivation_Domain for Domain {
 
 	fn Derive(
 		Input:&Self::Input,
+
 		Context:&Context<'_>,
 	) -> Result<Self::Output, Error> {
 		let Output =
@@ -240,7 +241,9 @@ impl Derivation_Domain for Domain {
 
 	fn Provenance(
 		_Input:&Self::Input,
+
 		Output:&Self::Output,
+
 		Certificate:&mut Certificate,
 	) {
 		Stamp(Output, Certificate);
@@ -296,8 +299,8 @@ pub fn Stamp(Output:&Output, Certificate:&mut Certificate) {
 				.iter()
 				.map(|Each| {
 					serde_json::json!({
-						"Table":Each.Name,
 						"Rows":Each.Row_Count,
+						"Table":Each.Name,
 					})
 				})
 				.collect::<Vec<_>>()
@@ -311,12 +314,14 @@ pub fn Stamp(Output:&Output, Certificate:&mut Certificate) {
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 enum Table_Kind {
 	File,
+
 	Domain,
 }
 
 /// One `Variant => "wire"` row parsed from `DefineChannels!`.
 struct Channel_Entry {
 	Variant:String,
+
 	Wire:String,
 }
 
@@ -335,19 +340,28 @@ impl syn::parse::Parse for Channel_Entry {
 /// One authored argument parsed from `Rows.rs`.
 struct Source_Arg {
 	Name:String,
+
 	Source:String,
+
 	Kind:String,
+
 	Required:bool,
 }
 
 /// One authored row parsed from `Rows.rs`.
 struct Source_Row {
 	Channel:String,
+
 	Args:Vec<Source_Arg>,
+
 	Result_Layout:String,
+
 	Target:String,
+
 	Capability:String,
+
 	Context:Option<String>,
+
 	Contract:Option<String>,
 }
 
@@ -434,8 +448,11 @@ pub fn Derive_All(Root:&Path) -> Result<Output, String> {
 /// Canonical facts parsed once and shared by both table derivations.
 struct Table_Facts<'a> {
 	Channel_Wires:&'a BTreeMap<String, String>,
+
 	Lanes:&'a BTreeMap<String, String>,
+
 	Default_Lane:&'a str,
+
 	Vocabulary_By_Wire:&'a BTreeMap<String, String>,
 }
 
@@ -470,7 +487,9 @@ fn Parse_Channels(Source:&str) -> Result<Vec<Channel_Entry>, String> {
 
 		let Parser = syn::punctuated::Punctuated::<
 			Channel_Entry,
+
 			syn::Token![,],
+
 		>::parse_terminated;
 
 		let Entries =
@@ -593,6 +612,7 @@ fn Parse_Vocabulary(Source:&str) -> Result<BTreeMap<String, String>, String> {
 /// Parse the compact `pub const ROWS: &[Row::Struct] = &[...]` table.
 fn Parse_Source_Rows(
 	Source:&str,
+
 	Label:&str,
 ) -> Result<Vec<Source_Row>, String> {
 	let File =
@@ -817,8 +837,11 @@ fn Parse_Arg_Source(Expression:&syn::Expr) -> Result<String, String> {
 /// Derive one table's typed rows and its invariant checks.
 fn Derive_Table(
 	Name:&str,
+
 	Kind:Table_Kind,
+
 	Sources:&[Source_Row],
+
 	Facts:&Table_Facts<'_>,
 ) -> Result<(Table, Vec<crate::Tools::Derive::CheckRow>), String> {
 	let mut Rows:Vec<Row> = Vec::new();
@@ -1066,9 +1089,13 @@ fn Derive_Table(
 /// Record one pass/error check row for a table invariant.
 fn Push_Check(
 	Checks:&mut Vec<crate::Tools::Derive::CheckRow>,
+
 	Table:&str,
+
 	Invariant:&str,
+
 	Violations:&[String],
+
 	Pass_Detail:String,
 ) {
 	let Check = format!("{Table}.{Invariant}");

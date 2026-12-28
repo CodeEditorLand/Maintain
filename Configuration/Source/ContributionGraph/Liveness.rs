@@ -34,13 +34,21 @@ use super::Model::GateDefinition;
 #[serde(default)]
 pub struct ProfileRow {
 	pub Name:String,
+
 	pub Shell:String,
+
 	pub Workbench:String,
+
 	pub ExtensionHost:String,
+
 	pub Product:String,
+
 	pub Variant:String,
+
 	pub Features:Vec<String>,
+
 	pub ReachableSides:Vec<String>,
+
 	pub LiveEntries:Vec<String>,
 }
 
@@ -170,84 +178,100 @@ pub fn Gates() -> Vec<GateDefinition> {
 	vec![
 		GateDefinition {
 			Kind:String::from("WorkbenchModule"),
+
 			Expression:String::from(
 				"ReachableIn intersects LiveEntries, where LiveEntries = common + (desktop when Shell in [Tauri,Electron] and Workbench in [Bundled,Static,Desktop,Embedded], else web) and is empty when Workbench = None",
 			),
 		},
 		GateDefinition {
 			Kind:String::from("Command"),
+
 			Expression:String::from(
 				"module in reachable workbench graph -> module gate; otherwise Side browser = Workbench != None, Side node = node in ReachableSides, both/unknown = either",
 			),
 		},
 		GateDefinition {
 			Kind:String::from("Menu"),
+
 			Expression:String::from(
 				"source row -> module gate; manifest row -> owning extension gate",
 			),
 		},
 		GateDefinition {
 			Kind:String::from("Keybinding"),
+
 			Expression:String::from(
 				"source row -> module gate; manifest row -> owning extension gate",
 			),
 		},
 		GateDefinition {
 			Kind:String::from("Configuration"),
+
 			Expression:String::from(
 				"source key -> module gate; manifest key -> owning extension gate",
 			),
 		},
 		GateDefinition {
 			Kind:String::from("View"),
+
 			Expression:String::from(
 				"source view -> module gate; manifest view -> owning extension gate",
 			),
 		},
 		GateDefinition {
 			Kind:String::from("ViewContainer"),
+
 			Expression:String::from(
 				"source container -> module gate; manifest container -> owning extension gate",
 			),
 		},
 		GateDefinition {
 			Kind:String::from("ContextKey"),
+
 			Expression:String::from("declaring module gate"),
 		},
 		GateDefinition {
 			Kind:String::from("APIProposal"),
+
 			Expression:String::from("any enabling built-in extension is live"),
 		},
 		GateDefinition {
 			Kind:String::from("ActivationEvent"),
+
 			Expression:String::from("owning extension gate"),
 		},
 		GateDefinition {
 			Kind:String::from("ExtensionDependency"),
+
 			Expression:String::from("from-extension gate"),
 		},
 		GateDefinition {
 			Kind:String::from("Language"),
+
 			Expression:String::from("any owning extension is live"),
 		},
 		GateDefinition {
 			Kind:String::from("Grammar"),
+
 			Expression:String::from("owning extension gate"),
 		},
 		GateDefinition {
 			Kind:String::from("Theme"),
+
 			Expression:String::from(
 				"owning extension gate; a theme needs a workbench renderer",
 			),
 		},
 		GateDefinition {
 			Kind:String::from("Extension"),
+
 			Expression:String::from(
 				"(Main non-empty and node in ReachableSides) or (Browser non-empty and Workbench != None) or (neither and (Workbench != None or node in ReachableSides))",
 			),
 		},
 		GateDefinition {
 			Kind:String::from("ExtensionPoint"),
+
 			Expression:String::from("declaring module gate"),
 		},
 	]

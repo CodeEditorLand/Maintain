@@ -436,8 +436,10 @@ fn Escape_Unescape_And_Names() {
 		"mix\t\n\r\\",
 	] {
 		assert_eq!(
-			Hosted::Escape::Record::Unescape(&Hosted::Escape::Record::Fn(Value))
-				.as_deref(),
+			Hosted::Escape::Record::Unescape(&Hosted::Escape::Record::Fn(
+				Value
+			))
+			.as_deref(),
 			Some(Value)
 		);
 	}

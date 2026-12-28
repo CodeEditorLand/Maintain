@@ -92,8 +92,11 @@ pub struct InputFacts {
 fn Digest_Of(Relative:&str, Bytes:&[u8]) -> InputDigest {
 	InputDigest {
 		Path:Relative.to_string(),
+
 		Kind:String::from("File"),
+
 		SHA256:Hosted::Digest::Bytes::Fn(Bytes),
+
 		Bytes:Bytes.len() as u64,
 	}
 }
@@ -123,6 +126,7 @@ pub fn NLS_Paths(Root:&Path) -> Result<Vec<String>, String> {
 		.map_err(|Why| {
 			format!(
 				"asset-table input {} is missing or unreadable: {Why}; run `Rest Fact` to regenerate the contribution fact",
+
 				Contribution_File.display()
 			)
 		})?;
@@ -168,6 +172,7 @@ pub fn Fn(Root:&Path) -> Result<InputFacts, String> {
 		.map_err(|Why| {
 			format!(
 				"asset-table input {} is missing or unreadable: {Why}; run `Rest Fact` to regenerate the contribution fact",
+
 				Contribution_File.display()
 			)
 		})?;

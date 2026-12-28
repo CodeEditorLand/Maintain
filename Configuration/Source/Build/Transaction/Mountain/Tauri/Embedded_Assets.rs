@@ -223,6 +223,7 @@ fn Expected_Set(Base:&std::path::Path) -> std::collections::BTreeSet<String> {
 		crate::Build::Transaction::Mountain::Tauri::Materialize_Static_Application_At::Sources(
 			Base,
 		)
+
 	{
 		Add(&mut Expected, &Source, &Prefix);
 	}
@@ -233,7 +234,9 @@ fn Expected_Set(Base:&std::path::Path) -> std::collections::BTreeSet<String> {
 /// Add the destination(s) one source path maps to under `Prefix`.
 fn Add(
 	Expected:&mut std::collections::BTreeSet<String>,
+
 	Source:&std::path::Path,
+
 	Prefix:&str,
 ) {
 	let Ok(Meta) = std::fs::symlink_metadata(Source) else {
@@ -252,7 +255,9 @@ fn Add(
 /// Add every file under `Dir` as `Prefix/<relative>`.
 fn Walk_Source(
 	Expected:&mut std::collections::BTreeSet<String>,
+
 	Dir:&std::path::Path,
+
 	Prefix:&str,
 ) {
 	let Ok(Entries) = std::fs::read_dir(Dir) else {
@@ -279,8 +284,11 @@ fn Walk_Source(
 /// Collect every file's root-relative path and every non-root directory.
 fn Walk_Target(
 	Root:&std::path::Path,
+
 	Dir:&std::path::Path,
+
 	Files:&mut Vec<String>,
+
 	Dirs:&mut Vec<std::path::PathBuf>,
 ) {
 	let Ok(Entries) = std::fs::read_dir(Dir) else {

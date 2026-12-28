@@ -137,6 +137,7 @@ impl Domain for TauriSurfaceDomain {
 
 	fn Derive(
 		Input:&Self::Input,
+
 		_Context:&Context<'_>,
 	) -> Result<Self::Output, Error> {
 		use crate::Tools::TauriSurface;
@@ -182,7 +183,9 @@ impl Domain for TauriSurfaceDomain {
 
 	fn Provenance(
 		_Input:&Self::Input,
+
 		Output:&Self::Output,
+
 		Certificate:&mut Hosted::Derivation::Certificate,
 	) {
 		let Rendered = Output
@@ -299,6 +302,7 @@ impl Domain for BuildConfigDomain {
 
 	fn Derive(
 		Input:&Self::Input,
+
 		Context:&Context<'_>,
 	) -> Result<Self::Output, Error> {
 		let Report = crate::Tools::BuildConfig::Check(&Input.Root);
@@ -320,7 +324,9 @@ impl Domain for BuildConfigDomain {
 
 	fn Provenance(
 		_Input:&Self::Input,
+
 		Output:&Self::Output,
+
 		Certificate:&mut Hosted::Derivation::Certificate,
 	) {
 		Stamp_Checks(
@@ -393,6 +399,7 @@ impl Domain for NLSDomain {
 
 	fn Derive(
 		Input:&Self::Input,
+
 		Context:&Context<'_>,
 	) -> Result<Self::Output, Error> {
 		let Report = crate::Tools::NLS::ValidateDirectories(
@@ -418,7 +425,9 @@ impl Domain for NLSDomain {
 
 	fn Provenance(
 		_Input:&Self::Input,
+
 		Output:&Self::Output,
+
 		Certificate:&mut Hosted::Derivation::Certificate,
 	) {
 		Stamp_Checks(
@@ -452,8 +461,11 @@ fn Record_Checks(Context:&Context<'_>, Checks:&[CheckRow]) {
 /// artifact), the `Checks` invariant and row counts/rows in `Metadata`.
 fn Stamp_Checks(
 	Checks:&[CheckRow],
+
 	Generator:&str,
+
 	Regen:&str,
+
 	Certificate:&mut Hosted::Derivation::Certificate,
 ) {
 	let Count =
@@ -521,7 +533,9 @@ fn AddIfExists(Fp:&mut Fingerprint, Path:&Path) -> Result<(), Error> {
 /// before its digest.
 fn AddDirectory(
 	Fp:&mut Fingerprint,
+
 	Root:&Path,
+
 	Directory:&Path,
 ) -> Result<(), Error> {
 	let mut Entries = std::fs::read_dir(Directory)
@@ -604,7 +618,9 @@ pub fn DeriveBuildConfig(
 /// Returns the shared Deriver error (fingerprint, cache or domain failure).
 pub fn DeriveNLS(
 	Root:&Path,
+
 	Locale:Option<PathBuf>,
+
 	Directories:Vec<PathBuf>,
 ) -> Result<Hosted::Derivation::Outcome<NLSOutput>, Error> {
 	crate::Derivation::Catalog::Shared_Machine().Derive::<NLSDomain>(

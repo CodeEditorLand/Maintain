@@ -31,10 +31,13 @@
 pub enum Level {
 	/// Fails the run.
 	Error,
+
 	/// Fails only under `--Strict`.
 	Warning,
+
 	/// Never fails; a skip or an inventory note.
 	Info,
+
 	/// Printed when not quiet.
 	Pass,
 }
@@ -44,8 +47,11 @@ impl Level {
 	pub fn As_Str(self) -> &'static str {
 		match self {
 			Level::Error => "error",
+
 			Level::Warning => "warning",
+
 			Level::Info => "info",
+
 			Level::Pass => "pass",
 		}
 	}
@@ -56,8 +62,10 @@ impl Level {
 pub struct Result {
 	/// Short check name.
 	pub Check:String,
+
 	/// Detail text, empty when there is none.
 	pub Detail:String,
+
 	/// Severity.
 	pub Level:Level,
 }
@@ -67,10 +75,13 @@ pub struct Result {
 pub struct Counts {
 	/// Number of `Error` rows.
 	pub Error:usize,
+
 	/// Number of `Warning` rows.
 	pub Warning:usize,
+
 	/// Number of `Info` rows.
 	pub Info:usize,
+
 	/// Number of `Pass` rows.
 	pub Pass:usize,
 }
@@ -80,6 +91,7 @@ pub struct Counts {
 pub struct Report {
 	/// Short validator name used in the summary line.
 	pub Name:String,
+
 	/// Ordered result rows.
 	pub Results:Vec<Result>,
 }
@@ -102,6 +114,7 @@ impl Report {
 	pub fn Check(&mut self, Check:&str, Condition:bool, Detail:&str) {
 		match Condition {
 			true => self.Push(Level::Pass, Check, Detail),
+
 			false => self.Push(Level::Error, Check, Detail),
 		}
 	}
@@ -138,8 +151,11 @@ impl Report {
 		for Each in &self.Results {
 			match Each.Level {
 				Level::Error => Out.Error += 1,
+
 				Level::Warning => Out.Warning += 1,
+
 				Level::Info => Out.Info += 1,
+
 				Level::Pass => Out.Pass += 1,
 			}
 		}
@@ -187,6 +203,7 @@ impl Report {
 	/// Print the report and return whether it passed.
 	pub fn Print(&self, JSON:bool, Quiet:bool, Strict:bool) -> bool {
 		let Counts = self.Counts();
+
 		let Passed = self.Ok(Strict);
 
 		if JSON {
@@ -201,6 +218,7 @@ impl Report {
 		for Each in &self.Results {
 			let Suffix = match Each.Detail.is_empty() {
 				true => String::new(),
+
 				false => format!(" :: {}", Each.Detail),
 			};
 
@@ -229,11 +247,13 @@ impl Report {
 
 		let Warnings = match Counts.Warning > 0 {
 			true => format!(", {} warning(s)", Counts.Warning),
+
 			false => String::new(),
 		};
 
 		let Strict_Mark = match Strict {
 			true => " [strict]",
+
 			false => "",
 		};
 

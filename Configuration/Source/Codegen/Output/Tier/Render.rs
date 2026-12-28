@@ -120,12 +120,14 @@ pub fn Fn(Element:&str) -> Type<String> {
 							Value::String(Each.Default.to_string()),
 							Value::Raw(format!(
 								"typeof import.meta.env === \"object\" ? import.meta.env.Tier{} : undefined",
+
 								Each.Name
 							)),
 						];
 
 						(
 							Each.Name.to_string(),
+
 							Value::Call {
 								Name:"Pick".to_string(),
 								Generic:vec![format!("Tier{}Value", Each.Name)],

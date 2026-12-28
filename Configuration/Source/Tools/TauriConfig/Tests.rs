@@ -30,6 +30,7 @@ fn ReadBaseAndAccessorsExposeOneTypedModel() {
 
 	std::fs::write(
 		&Base,
+
 		r#"{"app":{"withGlobalTauri":false,"security":{"csp":{"default-src":"'self'"}}},"build":{"beforeBuildCommand":"pnpm build"}}"#,
 	)
 	.expect("write base");

@@ -66,6 +66,7 @@ impl Domain_Trait for Domain {
 
 	fn Derive(
 		Input:&Input,
+
 		_Context:&Context<'_>,
 	) -> Result<Self::Output, Error> {
 		super::Manifest::Build(&Input.Root)
@@ -74,7 +75,9 @@ impl Domain_Trait for Domain {
 
 	fn Provenance(
 		_Input:&Input,
+
 		Output:&Self::Output,
+
 		Certificate:&mut Hosted::Derivation::Certificate,
 	) {
 		Certificate.Generator = super::Contract::Generator.to_string();

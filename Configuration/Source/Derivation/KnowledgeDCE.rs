@@ -76,7 +76,9 @@ impl Input {
 	pub fn New(Root:impl Into<PathBuf>) -> Self {
 		Input {
 			Root:Root.into(),
+
 			Snapshot:Arc::new(OnceLock::new()),
+
 			Digests:Arc::new(OnceLock::new()),
 		}
 	}
@@ -249,6 +251,7 @@ impl DerivationDomain for Domain {
 
 	fn Derive(
 		Input:&Self::Input,
+
 		_Context:&Context<'_>,
 	) -> Result<Self::Output, Error> {
 		let Ingested = Input.Ingested()?;
@@ -282,8 +285,11 @@ impl DerivationDomain for Domain {
 
 		let Texts = Texts {
 			Plan:Outcome.Texts.Plan,
+
 			Certificate:Outcome.Texts.Certificate,
+
 			State:Outcome.Texts.State,
+
 			RouteDispatch:Outcome.Texts.RouteDispatch,
 		};
 
@@ -335,7 +341,9 @@ impl DerivationDomain for Domain {
 
 	fn Provenance(
 		_Input:&Self::Input,
+
 		Output:&Self::Output,
+
 		Certificate:&mut Hosted::Derivation::Certificate,
 	) {
 		if let Ok(Parsed) =

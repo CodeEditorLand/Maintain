@@ -37,6 +37,7 @@ use super::{
 /// The service prune candidates for one decision's reachable sides.
 fn Prune_Candidates(
 	Services:Option<&ServicesOutcome>,
+
 	Decision:&Decision,
 ) -> Value {
 	if let Some(Services) = Services {
@@ -109,7 +110,9 @@ pub fn IPC_Tiers(Decision:&Decision) -> Value {
 /// Assemble the DCE plan.
 pub fn BuildPlan(
 	Graph:&Graph,
+
 	Decisions:&Decisions,
+
 	Services:Option<&ServicesOutcome>,
 ) -> Value {
 	let mut Profiles:Vec<(String, Value)> = Vec::new();

@@ -2,20 +2,20 @@
 //!
 //! ## Contract
 //!
-//! - `Classify(Shell, Workbench, ExtensionHost) -> Result<Flavor, String>`:
-//!   the one deterministic mapping from a resolved profile's shell, workbench
-//!   and extension host to the eight conformance flavors.
+//! - `Classify(Shell, Workbench, ExtensionHost) -> Result<Flavor, String>`: the
+//!   one deterministic mapping from a resolved profile's shell, workbench and
+//!   extension host to the eight conformance flavors.
 //!   - `Workbench == "None"` -> `Headless` (no workbench renderer; the Node
 //!     headless server profiles included).
 //!   - `Electron` shell -> `Electron` (the legacy Electron-compat shim flavor
-//!     on Tauri: a Tauri-built Mountain package whose Electron-shaped shims
-//!     run on Tauri events; no Electron runtime is used).
+//!     on Tauri: a Tauri-built Mountain package whose Electron-shaped shims run
+//!     on Tauri events; no Electron runtime is used).
 //!   - `Node` shell -> `RestNode` (Rest server tree, no Tauri binary).
-//!   - `Browser` shell -> `RestBrowser` (Rest browser tree, any extension
-//!     host: server, worker or Grove WASM).
+//!   - `Browser` shell -> `RestBrowser` (Rest browser tree, any extension host:
+//!     server, worker or Grove WASM).
 //!   - `Tauri` shell:
-//!     - `GroveWASM` or `WebWorker` extension host -> `GroveWASMWorker`
-//!       (Grove WASM and Web Worker profiles share the no-Cocoon worker shape).
+//!     - `GroveWASM` or `WebWorker` extension host -> `GroveWASMWorker` (Grove
+//!       WASM and Web Worker profiles share the no-Cocoon worker shape).
 //!     - `ExtensionHost == "None"` -> `Minimal` (no extension host).
 //!     - `Workbench == "Embedded"` -> `Embedded`.
 //!     - otherwise -> `Tauri` (Tauri-hosted workbench with Cocoon or the
@@ -37,7 +37,9 @@ use super::Model::Flavor;
 /// Returns a message when the shell or extension host is unknown.
 pub fn Classify(
 	Shell:&str,
+
 	Workbench:&str,
+
 	ExtensionHost:&str,
 ) -> Result<Flavor, String> {
 	if Workbench == "None" {
@@ -45,29 +47,34 @@ pub fn Classify(
 	}
 
 	match Shell {
-		// Legacy Electron-compat shim label on Tauri, not a live Electron runtime.
+		// Legacy Electron-compat shim label on Tauri, not a live Electron
+		// runtime.
 		"Electron" => Ok(Flavor::Electron),
 
 		"Node" => Ok(Flavor::RestNode),
 
 		"Browser" => Ok(Flavor::RestBrowser),
 
-		"Tauri" => match ExtensionHost {
-			"GroveWASM" | "WebWorker" => Ok(Flavor::GroveWASMWorker),
+		"Tauri" => {
+			match ExtensionHost {
+				"GroveWASM" | "WebWorker" => Ok(Flavor::GroveWASMWorker),
 
-			"None" => Ok(Flavor::Minimal),
+				"None" => Ok(Flavor::Minimal),
 
-			"CocoonNode" | "ServerNode" => {
-				if Workbench == "Embedded" {
-					return Ok(Flavor::Embedded);
-				}
+				"CocoonNode" | "ServerNode" => {
+					if Workbench == "Embedded" {
+						return Ok(Flavor::Embedded);
+					}
 
-				Ok(Flavor::Tauri)
-			},
+					Ok(Flavor::Tauri)
+				},
 
-			Other => Err(format!(
-				"unknown extension host `{Other}` for Tauri profile"
-			)),
+				Other => {
+					Err(format!(
+						"unknown extension host `{Other}` for Tauri profile"
+					))
+				},
+			}
 		},
 
 		Other => Err(format!("unknown shell `{Other}`")),

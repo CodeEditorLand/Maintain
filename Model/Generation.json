@@ -4,31 +4,22 @@
 		{
 			"Name": "Maintain",
 			"Root": "Element/Maintain",
-			"Provides": [
-				"Codegen",
-				"Build::Transaction::Mountain"
-			]
+			"Provides": ["Codegen", "Build::Transaction::Mountain"]
 		},
 		{
 			"Name": "Water",
 			"Root": "Element/Water",
-			"Provides": [
-				"Emit"
-			]
+			"Provides": ["Emit"]
 		},
 		{
 			"Name": "Exchange",
 			"Root": "Element/Exchange",
-			"Provides": [
-				"Catalog"
-			]
+			"Provides": ["Catalog"]
 		},
 		{
 			"Name": "Common",
 			"Root": "Element/Common",
-			"Provides": [
-				"DTO"
-			]
+			"Provides": ["DTO"]
 		}
 	],
 	"Generators": [
@@ -48,9 +39,7 @@
 				"Element/Sky/Public/product.json",
 				"Product* environment variables"
 			],
-			"Outputs": [
-				"Element/Sky/Public/product.json"
-			],
+			"Outputs": ["Element/Sky/Public/product.json"],
 			"Renderer": "JSON",
 			"Effect": "Merge the resolved Product* variables into product.json when the bytes differ",
 			"Gate": "CodegenCheck"
@@ -67,9 +56,7 @@
 			"Policy": "Mixed",
 			"Status": "Legacy",
 			"Model": "Codegen::Identity::Struct projected from product.json",
-			"Inputs": [
-				"Element/Sky/Public/product.json"
-			],
+			"Inputs": ["Element/Sky/Public/product.json"],
 			"Outputs": [
 				"Element/Sky/Source/Function/Generated/ProductIdentity.ts",
 				"Element/Wind/Source/Function/Generated/ProductIdentity.ts",
@@ -155,12 +142,8 @@
 			"Policy": "CheckedIn",
 			"Status": "Legacy",
 			"Model": "Codegen::Output::Tier::Capability rows (name, allowed values, default)",
-			"Inputs": [
-				"Element/Maintain/Configuration/Source/Codegen/Tier.ts"
-			],
-			"Outputs": [
-				"Element/Wind/Source/Utility/Tier.ts"
-			],
+			"Inputs": ["Element/Maintain/Configuration/Source/Codegen/Tier.ts"],
+			"Outputs": ["Element/Wind/Source/Utility/Tier.ts"],
 			"Renderer": "tsrs",
 			"Effect": "Emit the Wind tier mirror from the capability table",
 			"Gate": "CodegenCheck"
@@ -181,9 +164,7 @@
 				"Target/Knowledge.redb (when the legacy store is present)",
 				"Common::Route::Swallow"
 			],
-			"Outputs": [
-				"Element/Wind/Source/Generated/SwallowRules.ts"
-			],
+			"Outputs": ["Element/Wind/Source/Generated/SwallowRules.ts"],
 			"Renderer": "tsrs",
 			"Effect": "Emit the Wind SwallowMap rule table",
 			"Gate": "CodegenCheck"
@@ -229,9 +210,7 @@
 				"Element/Rest/Generated/Fact/services.json",
 				"Element/Rest/Generated/Fact/schemas.json"
 			],
-			"Outputs": [
-				"Element/Sky/Source/Function/Sky/Bridge/Services.d.ts"
-			],
+			"Outputs": ["Element/Sky/Source/Function/Sky/Bridge/Services.d.ts"],
 			"Renderer": "tsrs",
 			"Effect": "Render the Sky bridge service-bag declarations from the manifest and facts",
 			"Gate": "CodegenCheck"
@@ -358,9 +337,7 @@
 			"Policy": "DirectiveOnly",
 			"Status": "Legacy",
 			"Model": "Constructive::Emit::Emit_Cfg_Flags over the active rails in Knowledge.redb",
-			"Inputs": [
-				"Target/Knowledge.redb (rails and capabilities)"
-			],
+			"Inputs": ["Target/Knowledge.redb (rails and capabilities)"],
 			"Outputs": [],
 			"Renderer": "Raw",
 			"Effect": "Fold the cfg and check-cfg directives into the build record",
@@ -378,9 +355,7 @@
 			"Policy": "CheckedIn",
 			"Status": "Legacy",
 			"Model": "Common::Agent::Directory::Row joined with Common::Agent::Directory policy",
-			"Inputs": [
-				"Element/Rest/Generated/Fact/promptLocations.json"
-			],
+			"Inputs": ["Element/Rest/Generated/Fact/promptLocations.json"],
 			"Outputs": [
 				"Element/Mountain/Configuration/Generated/Rest/AgentDirectories.rs"
 			],
@@ -400,9 +375,7 @@
 			"Policy": "CheckedIn",
 			"Status": "Legacy",
 			"Model": "Rest::Fact::Constants::Row projected to the selected Rust consts",
-			"Inputs": [
-				"Element/Rest/Generated/Fact/constants.json"
-			],
+			"Inputs": ["Element/Rest/Generated/Fact/constants.json"],
 			"Outputs": [
 				"Element/Mountain/Configuration/Generated/Rest/Constants.rs"
 			],
@@ -422,9 +395,7 @@
 			"Policy": "CheckedIn",
 			"Status": "Legacy",
 			"Model": "Common::TauriConfig::Row projected to the selected Rust consts",
-			"Inputs": [
-				"Element/Rest/Generated/Fact/tauriConfig.json"
-			],
+			"Inputs": ["Element/Rest/Generated/Fact/tauriConfig.json"],
 			"Outputs": [
 				"Element/Mountain/Configuration/Generated/Rest/TauriConfig.rs"
 			],
@@ -444,9 +415,7 @@
 			"Policy": "CheckedIn",
 			"Status": "Legacy",
 			"Model": "Common::LifecyclePhase::Row projected to u8 consts",
-			"Inputs": [
-				"Element/Rest/Generated/Fact/lifecyclePhase.json"
-			],
+			"Inputs": ["Element/Rest/Generated/Fact/lifecyclePhase.json"],
 			"Outputs": [
 				"Element/Mountain/Configuration/Generated/Rest/Lifecycle.rs"
 			],
@@ -466,9 +435,7 @@
 			"Policy": "CheckedIn",
 			"Status": "Legacy",
 			"Model": "Rest::Fact::EffectClaims::Row rows",
-			"Inputs": [
-				"Element/Rest/Generated/Fact/effectClaims.json"
-			],
+			"Inputs": ["Element/Rest/Generated/Fact/effectClaims.json"],
 			"Outputs": [
 				"Element/Mountain/Configuration/Generated/Rest/EffectClaims.rs"
 			],
@@ -488,9 +455,7 @@
 			"Policy": "CheckedIn",
 			"Status": "Legacy",
 			"Model": "Constructive::Emit::Expanded_Registries (Command and Terminal tables)",
-			"Inputs": [
-				"Target/Knowledge.redb (commands and terminals)"
-			],
+			"Inputs": ["Target/Knowledge.redb (commands and terminals)"],
 			"Outputs": [
 				"Element/Mountain/Configuration/Generated/Rest/Commands.rs",
 				"Element/Mountain/Configuration/Generated/Rest/Terminals.rs"
@@ -533,9 +498,7 @@
 			"Policy": "CheckedIn",
 			"Status": "Legacy",
 			"Model": "Constructive::Emit::Registries settled registry set",
-			"Inputs": [
-				"Target/Knowledge.redb (all registry families)"
-			],
+			"Inputs": ["Target/Knowledge.redb (all registry families)"],
 			"Outputs": [
 				"Element/Mountain/Configuration/Generated/Rest/Events.rs",
 				"Element/Mountain/Configuration/Generated/Rest/Conditions.rs",
@@ -628,9 +591,7 @@
 				"Element/Common/Configuration/Source/Workbench/IPC/SkyEvent.rs",
 				"Element/Sky/Source/Function/Generated/SkyChannels.ts"
 			],
-			"Outputs": [
-				"Element/Maintain/Model/ImplementationState.json"
-			],
+			"Outputs": ["Element/Maintain/Model/ImplementationState.json"],
 			"Renderer": "JSON",
 			"Effect": "Write the static implementation-state snapshot through Tabular::JSON::Tabbed and Eliminate::Emit::Write",
 			"Gate": "ImplementationStateCheck"
@@ -1052,12 +1013,8 @@
 			"Version": "1.0.0",
 			"Schema": "Rest.Fact.TauriConfig/1",
 			"Certificate": "",
-			"Inputs": [
-				"Element/Mountain/tauri.conf.json"
-			],
-			"Outputs": [
-				"Element/Rest/Generated/Fact/tauriConfig.json"
-			],
+			"Inputs": ["Element/Mountain/tauri.conf.json"],
+			"Outputs": ["Element/Rest/Generated/Fact/tauriConfig.json"],
 			"Regen": "cargo run -q -p Maintain -- Facts",
 			"Gate": "derivations",
 			"Policy": "CheckedIn"
@@ -1156,9 +1113,7 @@
 			"Version": "1",
 			"Schema": "Land.Certificate/1",
 			"Certificate": "",
-			"Inputs": [
-				"Element/Rest/Target/Bundle"
-			],
+			"Inputs": ["Element/Rest/Target/Bundle"],
 			"Outputs": [],
 			"Regen": "cargo run -q -p Maintain -- Tools NLS",
 			"Gate": "nls",
@@ -1176,9 +1131,7 @@
 				"Element/Maintain/Model/Generation.json",
 				"Element/Maintain/Configuration/Source/Provenance"
 			],
-			"Outputs": [
-				"Element/Maintain/Model/Provenance.json"
-			],
+			"Outputs": ["Element/Maintain/Model/Provenance.json"],
 			"Regen": "cargo run -q -p Maintain -- Provenance",
 			"Gate": "provenance",
 			"Policy": "CheckedIn"
@@ -1191,9 +1144,7 @@
 			"Version": "1",
 			"Schema": "Land.Certificate/1",
 			"Certificate": "",
-			"Inputs": [
-				"Element/Rest/Generated/Fact/manifest.json"
-			],
+			"Inputs": ["Element/Rest/Generated/Fact/manifest.json"],
 			"Outputs": [],
 			"Regen": "cargo build -p Rest --bin Rest; then run `Maintain Facts` (or `Rest.exe Fact` with working directory Element/Rest)",
 			"Gate": "facts",
@@ -1344,9 +1295,7 @@
 				"Element/Mountain/Configuration/Test/Program.json",
 				"Element/Cocoon/Configuration/Test/Program.json"
 			],
-			"Outputs": [
-				"Target/land-test/TestBuildContract.certificate.json"
-			],
+			"Outputs": ["Target/land-test/TestBuildContract.certificate.json"],
 			"Regen": "cargo run -q -p Maintain -- Derivations Emit --Only Maintain.TestBuildContract",
 			"Gate": "TestBuildContractCheck",
 			"Policy": "BuildOnly"
@@ -1357,19 +1306,13 @@
 			"ID": "Generation.Findings.MaintainWaterTrees",
 			"Mode": "Report",
 			"Detail": "Maintain Codegen and Build/Mountain write generated files under Element/*/Source/**/Generated and Element/Mountain/Configuration/Generated/Rest; Water Emit writes Element/Mountain/Configuration/Generated/Water and Element/Mountain/Configuration/Override/Water. The roots are disjoint at HEAD; the shared Element generated-tree boundary stays a report-mode finding until owner-named trees land.",
-			"Writers": [
-				"Maintain.Codegen.Sync",
-				"Water.Emit.Emit"
-			]
+			"Writers": ["Maintain.Codegen.Sync", "Water.Emit.Emit"]
 		},
 		{
 			"ID": "Generation.Findings.CocoonGeneratedRoots",
 			"Mode": "Report",
 			"Detail": "Cocoon receives Maintain Codegen Reverse output under Element/Cocoon/Source/Protocol/Generated and Water Emit Cocoon output under Element/Cocoon/Configuration/Generated. Both are generated Cocoon TypeScript under distinct roots.",
-			"Writers": [
-				"Maintain.Codegen.Reverse",
-				"Water.Emit.Cocoon"
-			]
+			"Writers": ["Maintain.Codegen.Reverse", "Water.Emit.Cocoon"]
 		},
 		{
 			"ID": "Generation.Findings.MountainGeneratedRoots",

@@ -58,6 +58,9 @@
 //!   `Hosted::File::WriteAtomic::Fn`, `Hosted::Text::Next_Char::Fn`) are the
 //!   intended replacements; these ratchets only keep the debt moving down.
 
+use quote::ToTokens as _;
+use syn::spanned::Spanned as _;
+
 use crate::Validate::{
 	Options,
 	Parse,
@@ -75,9 +78,6 @@ use crate::Validate::{
 		Write_JSON,
 	},
 };
-
-use quote::ToTokens as _;
-use syn::spanned::Spanned as _;
 
 /// Relative path of the ratchet baseline.
 pub const Baseline_Relative:&str =
@@ -167,27 +167,43 @@ fn Is_Test_File(Name:&str) -> bool {
 
 /// The validator's own source names every ratchet pattern in its docs and
 /// regex table; it is not production debt and never counts.
-const Ratchet_Allowed_Paths:&[&str] =
-	&["Element/Maintain/Configuration/Source/Validate/Check/Shared_Framework.rs"];
+const Ratchet_Allowed_Paths:&[&str] = &[
+	"Element/Maintain/Configuration/Source/Validate/Check/Shared_Framework.rs",
+];
 
 /// Attributes of one syn item variant.
 fn Item_Attrs(Item:&syn::Item) -> &[syn::Attribute] {
 	match Item {
 		syn::Item::Const(Each) => &Each.attrs,
+
 		syn::Item::Enum(Each) => &Each.attrs,
+
 		syn::Item::ExternCrate(Each) => &Each.attrs,
+
 		syn::Item::Fn(Each) => &Each.attrs,
+
 		syn::Item::ForeignMod(Each) => &Each.attrs,
+
 		syn::Item::Impl(Each) => &Each.attrs,
+
 		syn::Item::Macro(Each) => &Each.attrs,
+
 		syn::Item::Mod(Each) => &Each.attrs,
+
 		syn::Item::Static(Each) => &Each.attrs,
+
 		syn::Item::Struct(Each) => &Each.attrs,
+
 		syn::Item::Trait(Each) => &Each.attrs,
+
 		syn::Item::TraitAlias(Each) => &Each.attrs,
+
 		syn::Item::Type(Each) => &Each.attrs,
+
 		syn::Item::Union(Each) => &Each.attrs,
+
 		syn::Item::Use(Each) => &Each.attrs,
+
 		_ => &[],
 	}
 }
@@ -301,7 +317,9 @@ const Fcd_Allowed_Prefixes:&[&str] = &[
 
 fn Scan_Fcd_File(
 	Root:&std::path::Path,
+
 	File:&std::path::Path,
+
 	Hits:&mut Vec<String>,
 ) {
 	let Relative = Relative_To(Root, File);
@@ -337,8 +355,11 @@ pub fn Fcd_Hits(Root:&std::path::Path) -> Vec<String> {
 
 	let Walk_Options = Walk_Options {
 		Extensions:None,
+
 		Ignore_Dirs:Fcd_Ignore_Dirs,
+
 		Ignore_File:None,
+
 		Max_Bytes:Some(2 * 1024 * 1024),
 	};
 
@@ -527,8 +548,11 @@ pub fn Run(Options:&Options::Struct) -> Report::Report {
 
 		let Walk_Options = Walk_Options {
 			Extensions:Some(&[".js", ".mjs", ".html", ".css"]),
+
 			Ignore_Dirs:&["node_modules", "Target"],
+
 			Ignore_File:None,
+
 			Max_Bytes:Some(30 * 1024 * 1024),
 		};
 
@@ -572,8 +596,11 @@ pub fn Run(Options:&Options::Struct) -> Report::Report {
 
 	let Generated_Walk_Options = Walk_Options {
 		Extensions:None,
+
 		Ignore_Dirs:&[],
+
 		Ignore_File:None,
+
 		Max_Bytes:None,
 	};
 
@@ -686,6 +713,7 @@ pub fn Run(Options:&Options::Struct) -> Report::Report {
 
 		let Walk_Options = Walk_Options {
 			Extensions:Some(&["Cargo.toml"]),
+
 			Ignore_Dirs:&[
 				"Target",
 				"node_modules",
@@ -693,7 +721,9 @@ pub fn Run(Options:&Options::Struct) -> Report::Report {
 				"Tests",
 				"Generated",
 			],
+
 			Ignore_File:Some(&Ignore_Cargo),
+
 			Max_Bytes:None,
 		};
 
@@ -818,8 +848,11 @@ pub fn Run(Options:&Options::Struct) -> Report::Report {
 
 		let Walk_Options = Walk_Options {
 			Extensions:Some(&[".rs"]),
+
 			Ignore_Dirs:Rust_Ignore_Dirs,
+
 			Ignore_File:Some(&Ignore_Rust),
+
 			Max_Bytes:None,
 		};
 
@@ -865,11 +898,7 @@ pub fn Run(Options:&Options::Struct) -> Report::Report {
 
 					if let Some(Samples) = Samples.get_mut(ID) {
 						if Samples.len() < 5 {
-							Samples.push(format!(
-								"{}:{}",
-								Relative,
-								Index + 1
-							));
+							Samples.push(format!("{}:{}", Relative, Index + 1));
 						}
 					}
 				}
@@ -984,6 +1013,7 @@ pub fn Run(Options:&Options::Struct) -> Report::Report {
 		} else if (Count as f64) < Allowed {
 			Report.Info(
 				&format!("ratchet {ID}"),
+
 				&format!(
 					"debt reduced: {Count} < baseline {Allowed}; run --UpdateBaseline to lock it in"
 				),

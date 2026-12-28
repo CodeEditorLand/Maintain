@@ -156,12 +156,19 @@ fn strip_comments_blanks_comments_keeps_strings_length_and_newlines() {
 	let Stripped = Parse::Strip_Comments(&Source);
 
 	assert_eq!(Stripped.len(), Source.len());
+
 	assert_eq!(Stripped.matches('\n').count(), Source.matches('\n').count());
+
 	assert!(Stripped.contains("http://example.test/#not-a-comment"));
+
 	assert!(Stripped.contains("`line // not comment`"));
+
 	assert!(!Stripped.contains("real comment"));
+
 	assert!(!Stripped.contains("block"));
+
 	assert!(!Stripped.contains("html comment"));
+
 	assert!(Stripped.contains("const Keep = 1;"));
 }
 
@@ -231,6 +238,7 @@ fn property_strip_comments_preserves_length_and_newline_count() {
 		let Stripped = Parse::Strip_Comments(&Source);
 
 		assert_eq!(Stripped.len(), Source.len());
+
 		assert_eq!(
 			Stripped.matches('\n').count(),
 			Source.matches('\n').count()
@@ -246,7 +254,9 @@ fn mask_strings_blanks_string_contents_but_keeps_identifiers_and_quotes() {
 	let Masked = Parse::Mask_Strings(Source);
 
 	assert_eq!(Masked.len(), Source.len());
+
 	assert_eq!(Masked.matches("__LandTiers").count(), 1);
+
 	assert!(Masked.starts_with("globalThis.__LandTiers"));
 }
 
@@ -258,17 +268,29 @@ fn mask_strings_blanks_string_contents_but_keeps_identifiers_and_quotes() {
 fn extract_generate_handler_reads_cfg_gated_and_unconditional_commands() {
 	let Source = [
 		"fn Build() {",
+
 		"\tlet _ = tauri::generate_handler![",
+
 		"\t\tcrate::Binary::Host::Tray::SwitchTrayIcon::SwitchTrayIcon,",
+
 		"",
+
 		"\t\tcrate::Binary::IPC::Message::InvokeCommand::MountainIPCInvoke,",
+
 		"",
+
 		"\t\t#[cfg(feature = \"DebugREPL\")]",
+
 		"\t\tcrate::Binary::Host::DebugREPL::ResultCommand::DebugREPLResult,",
+
 		"",
+
 		"\t\t#[cfg(feature = \"MistDNS\")]",
+
 		"\t\tcrate::Binary::Build::Support::DNSCommands::Command::Server::dns_get_server_info,",
+
 		"\t];",
+
 		"}",
 	]
 	.join("\n");
@@ -343,6 +365,7 @@ fn property_random_blank_lines_and_comments_do_not_change_the_handler_list() {
 		}
 
 		Lines.push(String::from("];"));
+
 		Lines.push(String::from("}"));
 
 		let Handler = Parse::Extract_Generate_Handler(&Lines.join("\n"))
@@ -367,8 +390,11 @@ fn parse_alias_accepts_only_the_generated_command_shape() {
 		Parsed.Config,
 		".config/land/generated/profiles/production.toml"
 	);
+
 	assert_eq!(Parsed.Verb, "build");
+
 	assert_eq!(Parsed.Package, "Mountain");
+
 	assert_eq!(
 		Parsed.Features,
 		vec![String::from("RouteWindow"), String::from("RouteIPC")]
@@ -380,6 +406,7 @@ fn parse_alias_accepts_only_the_generated_command_shape() {
 	.expect("valid check alias");
 
 	assert_eq!(Checked.Verb, "check");
+
 	assert_eq!(Checked.Features, vec![String::from("RouteWindow")]);
 
 	let Rest = Parse::Parse_Alias(
@@ -388,6 +415,7 @@ fn parse_alias_accepts_only_the_generated_command_shape() {
 	.expect("valid Rest alias");
 
 	assert_eq!(Rest.Package, "Rest");
+
 	assert_eq!(Rest.Features, vec![String::from("RestReactorBuild")]);
 
 	for Bad in [
@@ -436,7 +464,9 @@ fn property_random_feature_lists_round_trip_through_the_alias_shape() {
 		let Parsed = Parse::Parse_Alias(&Raw).expect("valid alias");
 
 		assert_eq!(Parsed.Config, Config);
+
 		assert_eq!(Parsed.Verb, Verb);
+
 		assert_eq!(Parsed.Features, Features);
 	}
 }
@@ -468,19 +498,24 @@ fn generated_descriptors_parse_into_96_entries_with_expected_fields() {
 		.expect("production");
 
 	assert_eq!(Production.Base.as_deref(), Some("production"));
+
 	assert_eq!(Production.Reactor, Some(false));
+
 	assert_eq!(Production.Cargo_Profile.as_deref(), Some("release"));
+
 	assert_eq!(Production.Preset.as_deref(), Some("Sidecar"));
+
 	assert_eq!(Production.Shell.as_deref(), Some("Tauri"));
+
 	assert_eq!(Production.Icon.as_deref(), Some("rustonly"));
+
 	assert_eq!(
 		Production.Route_Features,
 		vec!["RouteWindow", "RouteIPC", "RouteCocoon"]
 	);
-	assert_eq!(
-		Production.Features,
-		vec!["FeatureCore"]
-	);
+
+	assert_eq!(Production.Features, vec!["FeatureCore"]);
+
 	assert_eq!(Production.DevLog, Some(false));
 
 	let Reactor = Entries
@@ -489,12 +524,12 @@ fn generated_descriptors_parse_into_96_entries_with_expected_fields() {
 		.expect("production-reactor");
 
 	assert_eq!(Reactor.Base.as_deref(), Some("production"));
+
 	assert_eq!(Reactor.Reactor, Some(true));
+
 	assert_eq!(Reactor.Icon.as_deref(), Some("reactor"));
-	assert_eq!(
-		Reactor.Features,
-		vec!["FeatureCore", "ReactorBackend"]
-	);
+
+	assert_eq!(Reactor.Features, vec!["FeatureCore", "ReactorBackend"]);
 
 	let Rest_Reactor = Entries
 		.iter()
@@ -502,11 +537,14 @@ fn generated_descriptors_parse_into_96_entries_with_expected_fields() {
 		.expect("debug-headless-reactor");
 
 	assert_eq!(Rest_Reactor.Shell.as_deref(), Some("Node"));
+
 	assert_eq!(Rest_Reactor.Reactor, Some(true));
+
 	assert_eq!(
 		Rest_Reactor.Features,
 		vec!["FeatureCore", "ReactorBackend", "RestReactorBuild", "DevLog",]
 	);
+
 	assert_eq!(Rest_Reactor.Route_Features, vec!["RouteCocoon"]);
 
 	let Electron = Entries
@@ -515,8 +553,11 @@ fn generated_descriptors_parse_into_96_entries_with_expected_fields() {
 		.expect("debug-electron");
 
 	assert_eq!(Electron.Shell.as_deref(), Some("Electron"));
+
 	assert_eq!(Electron.Variant.as_deref(), Some("Electron"));
+
 	assert_eq!(Electron.Features, vec!["FeatureCore", "DevLog"]);
+
 	assert!(
 		!Electron.Features.iter().any(|Each| Each == "RestReactorBuild"),
 		"Electron profiles build the Tauri pipeline and never select the Rest-only gate"
@@ -547,17 +588,25 @@ fn route_presets_parse_into_23_rows() {
 	let Sidecar = Presets.get("Sidecar").expect("Sidecar");
 
 	assert_eq!(Sidecar.Extension_Host, "CocoonNode");
+
 	assert_eq!(Sidecar.Preset_Compile, "Static,ExtensionHost");
+
 	assert_eq!(Sidecar.Shell, "Tauri");
+
 	assert_eq!(Sidecar.Transport, "TauriIPC");
+
 	assert_eq!(Sidecar.Workbench, "Static");
 
 	let Server_Browser = Presets.get("ServerBrowser").expect("ServerBrowser");
 
 	assert_eq!(Server_Browser.Extension_Host, "ServerNode");
+
 	assert_eq!(Server_Browser.Preset_Compile, "Server");
+
 	assert_eq!(Server_Browser.Shell, "Browser");
+
 	assert_eq!(Server_Browser.Transport, "ServerWS");
+
 	assert_eq!(Server_Browser.Workbench, "Server");
 }
 
@@ -608,17 +657,26 @@ fn icon_keys_parse_and_derive_icon_follows_of_environment_precedence() {
 	};
 
 	assert_eq!(Derive(&Mutate("IconVariant", "reactor")), "reactor");
+
 	assert_eq!(
 		Derive(&Mutate("CargoFeatures", "ReactorBackend,RouteWindow")),
 		"reactor"
 	);
+
 	assert_eq!(Derive(&Mutate("CargoFeatures", "RestReactorBuild")), "reactor");
+
 	assert_eq!(Derive(&Mutate("LandPreset", "Minimal")), "embedded");
+
 	assert_eq!(Derive(&Mutate("LandPreset", "Embedded")), "embedded");
+
 	assert_eq!(Derive(&Mutate("Pack", "workbench")), "bundled");
+
 	assert_eq!(Derive(&Mutate("Variant", "Bundled/Sessions")), "bundled");
+
 	assert_eq!(Derive(&Mutate("Variant", "Node")), "nodefirst");
+
 	assert_eq!(Derive(&Mutate("Variant", "Electron")), "full");
+
 	assert_eq!(Derive(&Mutate("Variant", "Other")), "default");
 }
 
@@ -702,10 +760,7 @@ fn Sample(Scope: u8, Style: LocalStyle) {
 
 	assert_eq!(
 		Observed,
-		vec![(
-			String::from("Syntactic/Style/Eliminate/oxc/tsrs call"),
-			11
-		)]
+		vec![(String::from("Syntactic/Style/Eliminate/oxc/tsrs call"), 11)]
 	);
 }
 
@@ -780,6 +835,7 @@ fn shared_define_tables_agree_between_rust_source_and_generated_ts_mirror() {
 	.expect("OXC parses Defines.ts");
 
 	assert_eq!(Rust_Entries.len(), 11);
+
 	assert_eq!(Ts_Entries.len(), 11);
 
 	let Rust_Map:std::collections::BTreeMap<&str, &Parse::Define_Row> =
@@ -790,7 +846,9 @@ fn shared_define_tables_agree_between_rust_source_and_generated_ts_mirror() {
 			Rust_Map.get(Entry.Define.as_str()).expect("define present");
 
 		assert_eq!(Rust_Row.Env, Entry.Env, "{}", Entry.Define);
+
 		assert_eq!(Rust_Row.Default, Entry.Default, "{}", Entry.Define);
+
 		assert_eq!(Rust_Row.Kind, Entry.Kind, "{}", Entry.Define);
 	}
 }
@@ -804,30 +862,53 @@ fn parses_tables_dotted_keys_inline_tables_and_arrays() {
 	let Parsed = Parse::TOML(
 		&[
 			"# comment",
+
 			"version = 1",
+
 			"",
+
 			"[pair.alpha]",
+
 			"cargo_profile = \"dev\"",
+
 			"",
+
 			"[alias]",
+
 			"land-alpha = \"--config x build -p Mountain --features A,B\"",
+
 			"",
+
 			"[dependencies]",
+
 			"Alpha = { workspace = true, features = [\"A\", \"B\"], default-features = false }",
+
 			"target.'cfg(windows)'.dependencies = { Beta = { path = \"../Beta\" } }",
+
 			"",
+
 			"[[permission]]",
+
 			"identifier = \"allow-x\"",
+
 			"commands.allow = [",
+
 			"\t\"One\", # trailing comment",
+
 			"\t\"Two\",",
+
 			"]",
+
 			"",
+
 			"[[permission]]",
+
 			"identifier = \"allow-y\"",
+
 			"commands.allow = [\"Three\"]",
 		]
 		.join("\n"),
+
 		"sample.toml",
 	)
 	.expect("valid TOML");
@@ -836,16 +917,19 @@ fn parses_tables_dotted_keys_inline_tables_and_arrays() {
 		Parsed.get("version").and_then(toml::Value::as_integer),
 		Some(1)
 	);
+
 	assert_eq!(
 		Parse::Get_Path(&Parsed, &["pair", "alpha", "cargo_profile"])
 			.and_then(toml::Value::as_str),
 		Some("dev")
 	);
+
 	assert_eq!(
 		Parse::Get_Path(&Parsed, &["alias", "land-alpha"])
 			.and_then(toml::Value::as_str),
 		Some("--config x build -p Mountain --features A,B")
 	);
+
 	assert_eq!(
 		Parse::Get_Path(
 			&Parsed,
@@ -854,6 +938,7 @@ fn parses_tables_dotted_keys_inline_tables_and_arrays() {
 		.and_then(toml::Value::as_bool),
 		Some(false)
 	);
+
 	assert_eq!(
 		Parse::Get_Path(
 			&Parsed,
@@ -1103,6 +1188,7 @@ fn repository_manifests_parse_with_the_expected_shapes() {
 		.expect("pair table");
 
 	assert_eq!(Pairs.len(), 48);
+
 	assert!(Pairs.values().all(|Each| {
 		matches!(
 			Each.get("cargo_profile").and_then(toml::Value::as_str),
@@ -1122,6 +1208,7 @@ fn repository_manifests_parse_with_the_expected_shapes() {
 		.expect("pair table");
 
 	assert_eq!(Pairing_Rows.len(), 96);
+
 	assert_eq!(
 		Pairing_Rows.keys().filter(|Each| Each.ends_with("-reactor")).count(),
 		48
@@ -1216,6 +1303,7 @@ fn diff_sets_reports_sorted_missing_and_extra() {
 	let Diff = Repository::Diff_Sets(&Expected, &Actual);
 
 	assert_eq!(Diff.Missing, vec![String::from("a"), String::from("b")]);
+
 	assert_eq!(Diff.Extra, vec![String::from("d")]);
 }
 
@@ -1229,6 +1317,7 @@ fn sample_bounds_the_number_of_shown_items() {
 	];
 
 	assert_eq!(Repository::Sample(&Items, 2), "a; b; … (+2 more)");
+
 	assert_eq!(Repository::Sample(&Items[..1], 2), "a");
 }
 
@@ -1237,7 +1326,9 @@ fn line_at_maps_offsets_to_one_based_lines() {
 	let Text = "one\ntwo\nthree";
 
 	assert_eq!(Repository::Line_At(Text, 0), 1);
+
 	assert_eq!(Repository::Line_At(Text, 4), 2);
+
 	assert_eq!(Repository::Line_At(Text, Text.len()), 3);
 }
 
@@ -1276,8 +1367,11 @@ fn walk_applies_ignore_dirs_extensions_and_ignore_predicate() {
 
 	let Walk_Options = Repository::Walk_Options {
 		Extensions:Some(&[".rs"]),
+
 		Ignore_Dirs:&["Target"],
+
 		Ignore_File:Some(&Ignore),
+
 		Max_Bytes:None,
 	};
 
@@ -1341,10 +1435,15 @@ fn report_severities_summarise_and_strict_mode_only_affects_passing() {
 	let Counts = Report.Counts();
 
 	assert_eq!(Counts.Error, 1);
+
 	assert_eq!(Counts.Pass, 1);
+
 	assert_eq!(Counts.Warning, 1);
+
 	assert_eq!(Counts.Info, 0);
+
 	assert!(!Report.Ok(false));
+
 	assert!(!Report.Ok(true));
 
 	let mut Clean = Report::Report::New("clean");
@@ -1354,6 +1453,7 @@ fn report_severities_summarise_and_strict_mode_only_affects_passing() {
 	Clean.Warn("debt", "");
 
 	assert!(Clean.Ok(false));
+
 	assert!(!Clean.Ok(true));
 }
 
@@ -1380,6 +1480,7 @@ fn only_names_split_trim_and_drop_empty_entries() {
 fn run_reports_unknown_validator_names_as_errors() {
 	let Options = Options::Struct {
 		Root:Some(Root()),
+
 		Only:Some(vec![String::from("does-not-exist")]),
 		..Options::Struct::default()
 	};
@@ -1470,27 +1571,37 @@ fn fcd_scan_flags_authored_legacy_paths_and_ignores_generated_or_validator_owned
 	};
 
 	Write("Element/Example/Source/Legacy.rs", "const Root:&str = \".fcd\";");
+
 	Write(
 		"Element/Example/Source/Current.rs",
 		"const Root:&str = \".fiddee\";",
 	);
+
 	Write(
 		"Element/Example/Source/Unrelated.ts",
 		"const MIME = \".fcdt\"; const Hex = \"0x1.fcd9eep+38f\";",
 	);
+
 	Write("Documentation/GitHub/Guide.md", "Legacy data lives in ~/.fcd.");
+
 	Write("Model/Changes.md", "Old path: ~/.fcd/cache");
+
 	Write("README.md", "Old path: ~/.fcd");
+
 	Write(
 		"Element/Maintain/Documentation/Rust/Validate.md",
 		"Guard mentions .fcd",
 	);
+
 	Write(
 		"Element/Maintain/Configuration/Source/Validate/Check/Shared_Framework.rs",
 		"const Forbidden = \".fcd\";",
 	);
+
 	Write("Element/Maintain/Test/Validate.rs", "const Forbidden = \".fcd\";");
+
 	Write("Documentation/Rust/doc/generated.html", "<p>~/.fcd</p>");
+
 	Write("Element/Example/Target/Generated.rs", "const Old = \".fcd\";");
 
 	let Found = Check::Shared_Framework::Fcd_Hits(&Fixture);
@@ -1547,17 +1658,29 @@ fn acronym_naming_normalizes_boundary_words_and_preserves_canonical_ones() {
 	use Check::Acronym_Naming::{Find_Improper, Normalize};
 
 	assert_eq!(Find_Improper("ParseJson"), Some(("Json", "JSON")));
+
 	assert_eq!(Normalize("ParseJson"), "ParseJSON");
+
 	assert_eq!(Find_Improper("GRPCEndpoint"), Some(("GRPC", "gRPC")));
+
 	assert_eq!(Normalize("GRPCEndpoint"), "gRPCEndpoint");
+
 	assert_eq!(Find_Improper("UserId"), Some(("Id", "ID")));
+
 	assert_eq!(Normalize("UserId"), "UserID");
+
 	assert_eq!(Normalize("UserIds"), "UserIDs");
+
 	assert_eq!(Find_Improper("ReactorScmReplay"), Some(("Scm", "SCM")));
+
 	assert_eq!(Normalize("ReactorScmReplay"), "ReactorSCMReplay");
+
 	assert_eq!(Normalize("TauriProfileAcl"), "TauriProfileACL");
+
 	assert_eq!(Normalize("JsoncValue"), "JSONCValue");
+
 	assert_eq!(Normalize("GraphQlQuery"), "GraphQLQuery");
+
 	assert_eq!(Normalize("GraphQLQuery"), "GraphQLQuery");
 
 	for Canonical in [
@@ -1579,6 +1702,7 @@ fn acronym_naming_normalizes_boundary_words_and_preserves_canonical_ones() {
 		"OAuthToken",
 	] {
 		assert_eq!(Find_Improper(Canonical), None, "{Canonical}");
+
 		assert_eq!(Normalize(Canonical), Canonical, "{Canonical}");
 	}
 }
@@ -1630,8 +1754,11 @@ fn Identity() {}
 	);
 
 	assert!(Script.Words.contains_key("ParseJson"));
+
 	assert!(!Script.Words.contains_key("BadJson"));
+
 	assert!(!Script.Words.contains_key("BadGrpc"));
+
 	assert!(!Script.Words.contains_key("BadOtel"));
 }
 
@@ -1682,6 +1809,7 @@ fn acronym_naming_ratchet_reports_only_words_absent_from_the_baseline() {
 	// --UpdateBaseline writes the current vocabulary and the next run is clean.
 	let Update = Options::Struct {
 		Root:Some(Fixture.clone()),
+
 		Update_Baseline:true,
 		..Options::Struct::default()
 	};
@@ -1707,7 +1835,8 @@ fn acronym_naming_ratchet_reports_only_words_absent_from_the_baseline() {
 // ---------------------------------------------------------------------------
 
 #[test]
-fn dependency_graph_reports_unused_test_only_feature_workspace_and_legacy_debt() {
+fn dependency_graph_reports_unused_test_only_feature_workspace_and_legacy_debt()
+{
 	use Check::Dependency_Graph::{Baseline_Relative, Findings, Run, Scan};
 
 	let Fixture = Scratch("dependency-graph");
@@ -1818,26 +1947,76 @@ fn Use() {
 	let Findings:Findings = Scan(&Fixture).expect("scan fixture");
 
 	assert!(Findings.Unused.iter().any(|Each| Each.contains("UnusedNormal")));
+
 	assert!(Findings.Unused.iter().any(|Each| Each.contains("UnusedDev")));
+
 	assert!(Findings.Unused.iter().any(|Each| Each.contains("UnusedBuild")));
+
 	assert!(!Findings.Unused.iter().any(|Each| Each.contains("UsedBuild")));
-	assert!(!Findings.Unused.iter().any(|Each| Each.contains("BuildOnlyIncluded")));
+
+	assert!(
+		!Findings.Unused.iter().any(|Each| Each.contains("BuildOnlyIncluded"))
+	);
 
 	assert!(Findings.Test_Only.iter().any(|Each| Each.contains("TestOnly")));
+
 	assert!(Findings.Test_Only.iter().any(|Each| Each.contains("Leaky")));
 
-	assert!(Findings.Feature_Problems.iter().any(|Each| Each.contains("dep:Missing")));
-	assert!(Findings.Feature_Problems.iter().any(|Each| Each.contains("Ghost/Feat")));
-	assert!(Findings.Feature_Problems.iter().any(|Each| Each.contains("NoSuchFeature")));
-	assert!(Findings.Feature_Problems.iter().any(|Each| Each.contains("MissingReq")));
+	assert!(
+		Findings
+			.Feature_Problems
+			.iter()
+			.any(|Each| Each.contains("dep:Missing"))
+	);
 
-	assert!(Findings.Workspace_Problems.iter().any(|Each| Each.contains("MissingWs")));
-	assert!(Findings.Workspace_Problems.iter().any(|Each| Each.contains("BadDefault")));
+	assert!(
+		Findings
+			.Feature_Problems
+			.iter()
+			.any(|Each| Each.contains("Ghost/Feat"))
+	);
+
+	assert!(
+		Findings
+			.Feature_Problems
+			.iter()
+			.any(|Each| Each.contains("NoSuchFeature"))
+	);
+
+	assert!(
+		Findings
+			.Feature_Problems
+			.iter()
+			.any(|Each| Each.contains("MissingReq"))
+	);
+
+	assert!(
+		Findings
+			.Workspace_Problems
+			.iter()
+			.any(|Each| Each.contains("MissingWs"))
+	);
+
+	assert!(
+		Findings
+			.Workspace_Problems
+			.iter()
+			.any(|Each| Each.contains("BadDefault"))
+	);
 
 	assert!(Findings.Dead_Features.iter().any(|Each| Each.contains("`Dead`")));
-	assert!(!Findings.Dead_Features.iter().any(|Each| Each.contains("`Alpha`")));
 
-	assert!(Findings.Unreferenced_Workspace.iter().any(|Each| Each == "Unreferenced"));
+	assert!(
+		!Findings.Dead_Features.iter().any(|Each| Each.contains("`Alpha`"))
+	);
+
+	assert!(
+		Findings
+			.Unreferenced_Workspace
+			.iter()
+			.any(|Each| Each == "Unreferenced")
+	);
+
 	assert_eq!(Findings.Legacy_Direct, 2, "{:?}", Findings.Legacy_Samples);
 
 	let Options = Options::Struct {
@@ -1848,10 +2027,12 @@ fn Use() {
 	let First = Run(&Options);
 
 	assert_eq!(First.Counts().Error, 0);
+
 	assert!(First.Results.iter().any(|Each| Each.Check == "ratchet baseline"));
 
 	let Update = Options::Struct {
 		Root:Some(Fixture.clone()),
+
 		Update_Baseline:true,
 		..Options::Struct::default()
 	};
@@ -1863,7 +2044,10 @@ fn Use() {
 	let Second = Run(&Options);
 
 	assert_eq!(Second.Counts().Error, 0);
-	assert!(!Second.Results.iter().any(|Each| Each.Check.contains("regressed")));
+
+	assert!(
+		!Second.Results.iter().any(|Each| Each.Check.contains("regressed"))
+	);
 
 	let _ = std::fs::remove_dir_all(&Fixture);
 }
@@ -1880,7 +2064,9 @@ fn test_applicability_accepts_the_authored_profile() {
 		.expect("authored applicability profile is valid");
 
 	assert!(Summary.Rules >= 8, "{Summary:?}");
+
 	assert!(Summary.Titles > 0, "{Summary:?}");
+
 	assert!(Summary.Conditional > 0, "{Summary:?}");
 }
 
@@ -1889,50 +2075,50 @@ fn test_applicability_rejects_structural_violations() {
 	use Check::Test_Applicability::Validate_Profile;
 
 	let Valid = serde_json::json!({
-		"schema": "land.test.applicability.v1",
 		"rules": [{
+			"class": "known-upstream-defect",
+			"evidence": "proof",
 			"id": "good",
 			"module": "vs/example/test",
-			"class": "known-upstream-defect",
 			"reason": "why",
-			"evidence": "proof",
-			"titles": ["one"],
 			"requires": {
 				"brandProfile": "land-branded",
 				"capabilities": { "git": true },
 				"fixture": { "path": "a/b.css", "sha256": "0000000000000000000000000000000000000000000000000000000000000000" }
-			}
-		}]
+			},
+			"titles": ["one"]
+		}],
+		"schema": "land.test.applicability.v1"
 	});
 
 	assert!(Validate_Profile(&Valid).is_ok());
 
 	let Broken = serde_json::json!({
-		"schema": "wrong.schema",
 		"rules": [
 			{
+				"class": "not-a-class",
+				"evidence": "",
 				"id": "dup",
 				"module": "vs/example/test",
-				"class": "not-a-class",
 				"reason": " ",
-				"evidence": "",
-				"titles": ["same", "same"],
-				"titlePatterns": ["("],
 				"requires": {
-					"unknownKey": true,
 					"brandProfile": [],
 					"capabilities": { "git": "yes" },
-					"fixture": { "path": "", "sha256": "xyz" }
-				}
+					"fixture": { "path": "", "sha256": "xyz" },
+					"unknownKey": true
+				},
+				"titlePatterns": ["("],
+				"titles": ["same", "same"]
 			},
 			{
+				"class": "intentional-variant",
+				"evidence": "proof",
 				"id": "dup",
 				"module": "vs/example/test",
-				"class": "intentional-variant",
-				"reason": "why",
-				"evidence": "proof"
+				"reason": "why"
 			}
-		]
+		],
+		"schema": "wrong.schema"
 	});
 
 	let Problems = Validate_Profile(&Broken).expect_err("broken profile");
@@ -1954,7 +2140,10 @@ fn test_applicability_rejects_structural_violations() {
 		"declares no title",
 		"duplicate rule id",
 	] {
-		assert!(Joined.contains(Expected), "missing {Expected:?} in:\n{Joined}");
+		assert!(
+			Joined.contains(Expected),
+			"missing {Expected:?} in:\n{Joined}"
+		);
 	}
 }
 
@@ -1963,7 +2152,8 @@ fn acronym_owner_fn_is_byte_identical_and_validator_mappings_match() {
 	use Check::Acronym_Naming;
 	use Store::Build::Emit::Command_Registry::Acronym;
 
-	// `Acronym::Fn` stays the generated-identifier contract: registry mappings only.
+	// `Acronym::Fn` stays the generated-identifier contract: registry mappings
+	// only.
 	for (Input, Expected) in [
 		("JsonReader", "JSONReader"),
 		("GrpcChannel", "gRPCChannel"),
@@ -1980,9 +2170,20 @@ fn acronym_owner_fn_is_byte_identical_and_validator_mappings_match() {
 	}
 
 	// The validator reuses the one canonical table and boundary owner.
-	assert_eq!(Acronym_Naming::Registry_Mappings.len(), Acronym::Registry_Mappings.len());
-	assert_eq!(Acronym_Naming::Internal_Mappings.len(), Acronym::Internal_Mappings.len());
-	assert_eq!(Acronym_Naming::All_Caps_Improper.len(), Acronym::All_Caps_Improper.len());
+	assert_eq!(
+		Acronym_Naming::Registry_Mappings.len(),
+		Acronym::Registry_Mappings.len()
+	);
+
+	assert_eq!(
+		Acronym_Naming::Internal_Mappings.len(),
+		Acronym::Internal_Mappings.len()
+	);
+
+	assert_eq!(
+		Acronym_Naming::All_Caps_Improper.len(),
+		Acronym::All_Caps_Improper.len()
+	);
 
 	for Identifier in [
 		"ParseJson",
@@ -1997,12 +2198,22 @@ fn acronym_owner_fn_is_byte_identical_and_validator_mappings_match() {
 		"UserID",
 		"OTelExporter",
 	] {
-		assert_eq!(Acronym_Naming::Find_Improper(Identifier), Acronym::Find_Improper(Identifier));
-		assert_eq!(Acronym_Naming::Normalize(Identifier), Acronym::Normalize(Identifier));
+		assert_eq!(
+			Acronym_Naming::Find_Improper(Identifier),
+			Acronym::Find_Improper(Identifier)
+		);
+
+		assert_eq!(
+			Acronym_Naming::Normalize(Identifier),
+			Acronym::Normalize(Identifier)
+		);
 	}
 
 	assert_eq!(Acronym::Normalize("ReactorScmReplay"), "ReactorSCMReplay");
+
 	assert_eq!(Acronym::Normalize("ParseJson"), "ParseJSON");
+
 	assert_eq!(Acronym::Normalize("UserId"), "UserID");
+
 	assert_eq!(Acronym::Normalize("OTELExporter"), "OTelExporter");
 }

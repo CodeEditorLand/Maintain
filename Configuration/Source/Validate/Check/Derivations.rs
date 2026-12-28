@@ -72,7 +72,9 @@ fn Catalog_Certificates() -> Vec<String> {
 
 fn Report_Catalog(
 	Root:&std::path::Path,
+
 	Registry:&serde_json::Value,
+
 	Report:&mut Report::Report,
 ) {
 	let Findings = crate::Derivation::Catalog::Validate();
@@ -137,7 +139,9 @@ fn Report_Catalog(
 
 	Report.Check(
 		"derivation registry Catalog.DomainCount equals the registered catalog domains",
+
 		Declared == Actual,
+
 		&format!("declared={Declared} catalog={Actual}"),
 	);
 
@@ -182,8 +186,11 @@ fn String_List(Value:&serde_json::Value, Key:&str) -> Option<Vec<String>> {
 /// per-domain table here.
 fn Check_Certificate_Artifact(
 	Root:&std::path::Path,
+
 	ID:&str,
+
 	Relative:&str,
+
 	Report:&mut Report::Report,
 ) {
 	let Path = Root.join(Relative);
@@ -224,9 +231,7 @@ fn Check_Certificate_Artifact(
 
 	for Problem in Hosted::Certificate::Verify(&Certificate)
 		.into_iter()
-		.chain(crate::Provenance::Digest::Fresh_Certificate(
-			&Certificate, Root,
-		))
+		.chain(crate::Provenance::Digest::Fresh_Certificate(&Certificate, Root))
 	{
 		Problems.push(format!(
 			"certificate {} {}: {}",
@@ -264,7 +269,9 @@ fn Check_Certificate_Artifact(
 
 fn Check_Facts(
 	Root:&std::path::Path,
+
 	Registry:&serde_json::Value,
+
 	Report:&mut Report::Report,
 ) {
 	let Some(Facts) = Registry.get("Facts") else {
@@ -372,11 +379,16 @@ fn Check_Facts(
 
 	Report.Check(
 		"every fact table emitted by the fact generator exists and parses as JSON",
+
 		Missing.is_empty() && Malformed.is_empty() && !Expected.is_empty(),
+
 		&format!(
 			"expected={} present={Present} fullyParsed={Fully_Parsed} missing=[{}] malformed=[{}]",
+
 			Expected.len(),
+
 			Sample(&Missing, 8),
+
 			Sample(&Malformed, 4)
 		),
 	);
@@ -456,7 +468,9 @@ fn Check_Facts(
 
 fn Check_Profile_Matrix(
 	Root:&std::path::Path,
+
 	Registry:&serde_json::Value,
+
 	Report:&mut Report::Report,
 ) {
 	let Some(Matrix) = Registry.get("ProfileMatrix") else {
@@ -530,12 +544,18 @@ fn Check_Profile_Matrix(
 
 	Report.Check(
 		"profile matrix: Plan.Profiles covers exactly the generated Profile_Descriptors.rs entries",
+
 		Diff.Missing.is_empty() && Diff.Extra.is_empty(),
+
 		&format!(
 			"plan={} descriptors={} missing=[{}] extra=[{}]",
+
 			Plan_Names.len(),
+
 			Descriptor_Names.len(),
+
 			Sample(&Diff.Missing, 8),
+
 			Sample(&Diff.Extra, 8)
 		),
 	);
@@ -558,8 +578,11 @@ fn Check_Profile_Matrix(
 
 		let Compare_String =
 			|Field:&str,
+
 			 Plan_Key:&str,
+
 			 Generated_Value:Option<&str>,
+
 			 Findings:&mut Vec<String>| {
 				let Plan_Value = String_Field(Plan_Descriptor, Plan_Key);
 
@@ -712,13 +735,17 @@ fn Check_Profile_Matrix(
 
 	Report.Check(
 		"profile matrix: Plan descriptors equal generated Profile_Descriptors.rs entries",
+
 		Descriptor_Findings.is_empty(),
+
 		&match Descriptor_Findings.is_empty() {
 			true => format!("{} descriptor(s) compared", Profiles.len()),
 
 			false => format!(
 				"{} finding(s): {}",
+
 				Descriptor_Findings.len(),
+
 				Sample(&Descriptor_Findings, 6)
 			),
 		},
@@ -811,13 +838,17 @@ fn Check_Profile_Matrix(
 
 	Report.Check(
 		"profile feature matrix: every pairings feature is declared by its owning crate (Mountain, or Rest for Rest-kind Reactor variations)",
+
 		Undeclared.is_empty(),
+
 		&match Undeclared.is_empty() {
 			true => format!("{} pair(s), {} declared feature(s)", Pairs.len(), Declared_Features.len()),
 
 			false => format!(
 				"{} undeclared: {}",
+
 				Undeclared.len(),
+
 				Sample(&Undeclared, 8)
 			),
 		},
@@ -841,11 +872,16 @@ fn Check_Profile_Matrix(
 
 	Report.Info(
 		"profile matrix",
+
 		&format!(
 			"{} Plan profile(s), {} descriptor(s), {} pairing(s), {} declared Mountain feature(s)",
+
 			Profiles.len(),
+
 			Descriptors.len(),
+
 			Pairs.len(),
+
 			Declared_Features.len()
 		),
 	);
@@ -862,6 +898,7 @@ pub fn Run(Options:&Options::Struct) -> Report::Report {
 /// Run the structured-derivation checks with an explicit typed provider.
 pub fn Run_With(
 	Options:&Options::Struct,
+
 	Provider:Option<&dyn crate::Validate::Derivation::Provider>,
 ) -> Report::Report {
 	let Root = Options.Root_Path();
@@ -994,25 +1031,35 @@ pub fn Run_With(
 			Ok(Some(Matrix)) => {
 				Report.Check(
 					"profile matrix: Plan.Profiles covers exactly the generated Profile_Descriptors.rs entries",
+
 					Matrix.Missing_Profiles.is_empty() && Matrix.Extra_Profiles.is_empty(),
+
 					&format!(
 						"plan={} descriptors={} missing=[{}] extra=[{}]",
+
 						Matrix.Plan_Profiles,
+
 						Matrix.Descriptors,
+
 						Sample(&Matrix.Missing_Profiles, 8),
+
 						Sample(&Matrix.Extra_Profiles, 8)
 					),
 				);
 
 				Report.Check(
 					"profile matrix: Plan descriptors equal generated Profile_Descriptors.rs entries",
+
 					Matrix.Descriptor_Findings.is_empty(),
+
 					&match Matrix.Descriptor_Findings.is_empty() {
 						true => format!("{} descriptor(s) compared", Matrix.Descriptors),
 
 						false => format!(
 							"{} finding(s): {}",
+
 							Matrix.Descriptor_Findings.len(),
+
 							Sample(&Matrix.Descriptor_Findings, 6)
 						),
 					},
@@ -1020,16 +1067,21 @@ pub fn Run_With(
 
 				Report.Check(
 					"profile feature matrix: every pairings feature is declared by its owning crate (Mountain, or Rest for Rest-kind Reactor variations)",
+
 					Matrix.Undeclared_Features.is_empty(),
+
 					&match Matrix.Undeclared_Features.is_empty() {
 						true => format!(
 							"{} pair(s), {} declared feature(s)",
+
 							Matrix.Pairings, Matrix.Declared_Features
 						),
 
 						false => format!(
 							"{} undeclared: {}",
+
 							Matrix.Undeclared_Features.len(),
+
 							Sample(&Matrix.Undeclared_Features, 8)
 						),
 					},
@@ -1053,11 +1105,16 @@ pub fn Run_With(
 
 				Report.Info(
 					"profile matrix",
+
 					&format!(
 						"{} Plan profile(s), {} descriptor(s), {} pairing(s), {} declared Mountain feature(s)",
+
 						Matrix.Plan_Profiles,
+
 						Matrix.Descriptors,
+
 						Matrix.Pairings,
+
 						Matrix.Declared_Features
 					),
 				);

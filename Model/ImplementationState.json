@@ -7722,10 +7722,7 @@
 			"Provider": "Dispatch",
 			"Owner": "Mountain",
 			"Path": "Element/Mountain/Configuration/Generated/Water/RPC.rs",
-			"Evidence": [
-				"Shape:MainThreadChatStatusShape",
-				"Method:$setEntry"
-			],
+			"Evidence": ["Shape:MainThreadChatStatusShape", "Method:$setEntry"],
 			"InFlight": false,
 			"Task": ""
 		},
@@ -7737,10 +7734,7 @@
 			"Provider": "Dispatch",
 			"Owner": "Mountain",
 			"Path": "Element/Mountain/Configuration/Generated/Water/RPC.rs",
-			"Evidence": [
-				"Shape:MainThreadClipboardShape",
-				"Method:$readText"
-			],
+			"Evidence": ["Shape:MainThreadClipboardShape", "Method:$readText"],
 			"InFlight": false,
 			"Task": ""
 		},
@@ -7752,10 +7746,7 @@
 			"Provider": "Dispatch",
 			"Owner": "Mountain",
 			"Path": "Element/Mountain/Configuration/Generated/Water/RPC.rs",
-			"Evidence": [
-				"Shape:MainThreadClipboardShape",
-				"Method:$writeText"
-			],
+			"Evidence": ["Shape:MainThreadClipboardShape", "Method:$writeText"],
 			"InFlight": false,
 			"Task": ""
 		},
@@ -8712,10 +8703,7 @@
 			"Provider": "Dispatch",
 			"Owner": "Mountain",
 			"Path": "Element/Mountain/Configuration/Generated/Water/RPC.rs",
-			"Evidence": [
-				"Shape:MainThreadDiagnosticsShape",
-				"Method:$clear"
-			],
+			"Evidence": ["Shape:MainThreadDiagnosticsShape", "Method:$clear"],
 			"InFlight": false,
 			"Task": ""
 		},
@@ -8937,10 +8925,7 @@
 			"Provider": "Dispatch",
 			"Owner": "Mountain",
 			"Path": "Element/Mountain/Configuration/Generated/Water/RPC.rs",
-			"Evidence": [
-				"Shape:MainThreadEditorTabsShape",
-				"Method:$closeTab"
-			],
+			"Evidence": ["Shape:MainThreadEditorTabsShape", "Method:$closeTab"],
 			"InFlight": false,
 			"Task": ""
 		},
@@ -8952,10 +8937,7 @@
 			"Provider": "Dispatch",
 			"Owner": "Mountain",
 			"Path": "Element/Mountain/Configuration/Generated/Water/RPC.rs",
-			"Evidence": [
-				"Shape:MainThreadEditorTabsShape",
-				"Method:$moveTab"
-			],
+			"Evidence": ["Shape:MainThreadEditorTabsShape", "Method:$moveTab"],
 			"InFlight": false,
 			"Task": ""
 		},
@@ -9207,10 +9189,7 @@
 			"Provider": "Dispatch",
 			"Owner": "Mountain",
 			"Path": "Element/Mountain/Configuration/Generated/Water/RPC.rs",
-			"Evidence": [
-				"Shape:MainThreadFileSystemShape",
-				"Method:$copy"
-			],
+			"Evidence": ["Shape:MainThreadFileSystemShape", "Method:$copy"],
 			"InFlight": false,
 			"Task": ""
 		},
@@ -9222,10 +9201,7 @@
 			"Provider": "Dispatch",
 			"Owner": "Mountain",
 			"Path": "Element/Mountain/Configuration/Generated/Water/RPC.rs",
-			"Evidence": [
-				"Shape:MainThreadFileSystemShape",
-				"Method:$delete"
-			],
+			"Evidence": ["Shape:MainThreadFileSystemShape", "Method:$delete"],
 			"InFlight": false,
 			"Task": ""
 		},
@@ -9252,10 +9228,7 @@
 			"Provider": "Dispatch",
 			"Owner": "Mountain",
 			"Path": "Element/Mountain/Configuration/Generated/Water/RPC.rs",
-			"Evidence": [
-				"Shape:MainThreadFileSystemShape",
-				"Method:$mkdir"
-			],
+			"Evidence": ["Shape:MainThreadFileSystemShape", "Method:$mkdir"],
 			"InFlight": false,
 			"Task": ""
 		},
@@ -9282,10 +9255,7 @@
 			"Provider": "Dispatch",
 			"Owner": "Mountain",
 			"Path": "Element/Mountain/Configuration/Generated/Water/RPC.rs",
-			"Evidence": [
-				"Shape:MainThreadFileSystemShape",
-				"Method:$readFile"
-			],
+			"Evidence": ["Shape:MainThreadFileSystemShape", "Method:$readFile"],
 			"InFlight": false,
 			"Task": ""
 		},
@@ -9297,10 +9267,7 @@
 			"Provider": "Dispatch",
 			"Owner": "Mountain",
 			"Path": "Element/Mountain/Configuration/Generated/Water/RPC.rs",
-			"Evidence": [
-				"Shape:MainThreadFileSystemShape",
-				"Method:$readdir"
-			],
+			"Evidence": ["Shape:MainThreadFileSystemShape", "Method:$readdir"],
 			"InFlight": false,
 			"Task": ""
 		},
@@ -9327,10 +9294,7 @@
 			"Provider": "Dispatch",
 			"Owner": "Mountain",
 			"Path": "Element/Mountain/Configuration/Generated/Water/RPC.rs",
-			"Evidence": [
-				"Shape:MainThreadFileSystemShape",
-				"Method:$rename"
-			],
+			"Evidence": ["Shape:MainThreadFileSystemShape", "Method:$rename"],
 			"InFlight": false,
 			"Task": ""
 		},
@@ -9342,10 +9306,7 @@
 			"Provider": "Dispatch",
 			"Owner": "Mountain",
 			"Path": "Element/Mountain/Configuration/Generated/Water/RPC.rs",
-			"Evidence": [
-				"Shape:MainThreadFileSystemShape",
-				"Method:$stat"
-			],
+			"Evidence": ["Shape:MainThreadFileSystemShape", "Method:$stat"],
 			"InFlight": false,
 			"Task": ""
 		},
@@ -9387,10 +9348,7 @@
 			"Provider": "Dispatch",
 			"Owner": "Mountain",
 			"Path": "Element/Mountain/Configuration/Generated/Water/RPC.rs",
-			"Evidence": [
-				"Shape:MainThreadGitHubShape",
-				"Method:$createGist"
-			],
+			"Evidence": ["Shape:MainThreadGitHubShape", "Method:$createGist"],
 			"InFlight": false,
 			"Task": ""
 		},
@@ -9462,10 +9420,7 @@
 			"Provider": "Dispatch",
 			"Owner": "Mountain",
 			"Path": "Element/Mountain/Configuration/Generated/Water/RPC.rs",
-			"Evidence": [
-				"Shape:MainThreadGitHubShape",
-				"Method:$getClient"
-			],
+			"Evidence": ["Shape:MainThreadGitHubShape", "Method:$getClient"],
 			"InFlight": false,
 			"Task": ""
 		},
@@ -9477,10 +9432,7 @@
 			"Provider": "Dispatch",
 			"Owner": "Mountain",
 			"Path": "Element/Mountain/Configuration/Generated/Water/RPC.rs",
-			"Evidence": [
-				"Shape:MainThreadGitHubShape",
-				"Method:$getGist"
-			],
+			"Evidence": ["Shape:MainThreadGitHubShape", "Method:$getGist"],
 			"InFlight": false,
 			"Task": ""
 		},
@@ -10797,10 +10749,7 @@
 			"Provider": "Dispatch",
 			"Owner": "Mountain",
 			"Path": "Element/Mountain/Configuration/Generated/Water/RPC.rs",
-			"Evidence": [
-				"Shape:MainThreadLoggerShape",
-				"Method:$createLogger"
-			],
+			"Evidence": ["Shape:MainThreadLoggerShape", "Method:$createLogger"],
 			"InFlight": false,
 			"Task": ""
 		},
@@ -10827,10 +10776,7 @@
 			"Provider": "Dispatch",
 			"Owner": "Mountain",
 			"Path": "Element/Mountain/Configuration/Generated/Water/RPC.rs",
-			"Evidence": [
-				"Shape:MainThreadLoggerShape",
-				"Method:$flush"
-			],
+			"Evidence": ["Shape:MainThreadLoggerShape", "Method:$flush"],
 			"InFlight": false,
 			"Task": ""
 		},
@@ -10842,10 +10788,7 @@
 			"Provider": "Dispatch",
 			"Owner": "Mountain",
 			"Path": "Element/Mountain/Configuration/Generated/Water/RPC.rs",
-			"Evidence": [
-				"Shape:MainThreadLoggerShape",
-				"Method:$log"
-			],
+			"Evidence": ["Shape:MainThreadLoggerShape", "Method:$log"],
 			"InFlight": false,
 			"Task": ""
 		},
@@ -11022,10 +10965,7 @@
 			"Provider": "Dispatch",
 			"Owner": "Mountain",
 			"Path": "Element/Mountain/Configuration/Generated/Water/RPC.rs",
-			"Evidence": [
-				"Shape:MainThreadMcpShape",
-				"Method:$logMcpAuthSetup"
-			],
+			"Evidence": ["Shape:MainThreadMcpShape", "Method:$logMcpAuthSetup"],
 			"InFlight": false,
 			"Task": ""
 		},
@@ -11052,10 +10992,7 @@
 			"Provider": "Dispatch",
 			"Owner": "Mountain",
 			"Path": "Element/Mountain/Configuration/Generated/Water/RPC.rs",
-			"Evidence": [
-				"Shape:MainThreadMcpShape",
-				"Method:$onDidPublishLog"
-			],
+			"Evidence": ["Shape:MainThreadMcpShape", "Method:$onDidPublishLog"],
 			"InFlight": false,
 			"Task": ""
 		},
@@ -11562,10 +11499,7 @@
 			"Provider": "Dispatch",
 			"Owner": "Mountain",
 			"Path": "Element/Mountain/Configuration/Generated/Water/RPC.rs",
-			"Evidence": [
-				"Shape:MainThreadOutputServiceShape",
-				"Method:$close"
-			],
+			"Evidence": ["Shape:MainThreadOutputServiceShape", "Method:$close"],
 			"InFlight": false,
 			"Task": ""
 		},
@@ -11892,10 +11826,7 @@
 			"Provider": "Dispatch",
 			"Owner": "Mountain",
 			"Path": "Element/Mountain/Configuration/Generated/Water/RPC.rs",
-			"Evidence": [
-				"Shape:MainThreadQuickOpenShape",
-				"Method:$dispose"
-			],
+			"Evidence": ["Shape:MainThreadQuickOpenShape", "Method:$dispose"],
 			"InFlight": false,
 			"Task": ""
 		},
@@ -11907,10 +11838,7 @@
 			"Provider": "Dispatch",
 			"Owner": "Mountain",
 			"Path": "Element/Mountain/Configuration/Generated/Water/RPC.rs",
-			"Evidence": [
-				"Shape:MainThreadQuickOpenShape",
-				"Method:$input"
-			],
+			"Evidence": ["Shape:MainThreadQuickOpenShape", "Method:$input"],
 			"InFlight": false,
 			"Task": ""
 		},
@@ -11922,10 +11850,7 @@
 			"Provider": "Dispatch",
 			"Owner": "Mountain",
 			"Path": "Element/Mountain/Configuration/Generated/Water/RPC.rs",
-			"Evidence": [
-				"Shape:MainThreadQuickOpenShape",
-				"Method:$setError"
-			],
+			"Evidence": ["Shape:MainThreadQuickOpenShape", "Method:$setError"],
 			"InFlight": false,
 			"Task": ""
 		},
@@ -11937,10 +11862,7 @@
 			"Provider": "Dispatch",
 			"Owner": "Mountain",
 			"Path": "Element/Mountain/Configuration/Generated/Water/RPC.rs",
-			"Evidence": [
-				"Shape:MainThreadQuickOpenShape",
-				"Method:$setItems"
-			],
+			"Evidence": ["Shape:MainThreadQuickOpenShape", "Method:$setItems"],
 			"InFlight": false,
 			"Task": ""
 		},
@@ -11952,10 +11874,7 @@
 			"Provider": "Dispatch",
 			"Owner": "Mountain",
 			"Path": "Element/Mountain/Configuration/Generated/Water/RPC.rs",
-			"Evidence": [
-				"Shape:MainThreadQuickOpenShape",
-				"Method:$show"
-			],
+			"Evidence": ["Shape:MainThreadQuickOpenShape", "Method:$show"],
 			"InFlight": false,
 			"Task": ""
 		},
@@ -12042,10 +11961,7 @@
 			"Provider": "Dispatch",
 			"Owner": "Mountain",
 			"Path": "Element/Mountain/Configuration/Generated/Water/RPC.rs",
-			"Evidence": [
-				"Shape:MainThreadSCMShape",
-				"Method:$registerGroups"
-			],
+			"Evidence": ["Shape:MainThreadSCMShape", "Method:$registerGroups"],
 			"InFlight": false,
 			"Task": ""
 		},
@@ -12177,10 +12093,7 @@
 			"Provider": "Dispatch",
 			"Owner": "Mountain",
 			"Path": "Element/Mountain/Configuration/Generated/Water/RPC.rs",
-			"Evidence": [
-				"Shape:MainThreadSCMShape",
-				"Method:$unregisterGroup"
-			],
+			"Evidence": ["Shape:MainThreadSCMShape", "Method:$unregisterGroup"],
 			"InFlight": false,
 			"Task": ""
 		},
@@ -12207,10 +12120,7 @@
 			"Provider": "Dispatch",
 			"Owner": "Mountain",
 			"Path": "Element/Mountain/Configuration/Generated/Water/RPC.rs",
-			"Evidence": [
-				"Shape:MainThreadSCMShape",
-				"Method:$updateGroup"
-			],
+			"Evidence": ["Shape:MainThreadSCMShape", "Method:$updateGroup"],
 			"InFlight": false,
 			"Task": ""
 		},
@@ -12387,10 +12297,7 @@
 			"Provider": "Dispatch",
 			"Owner": "Mountain",
 			"Path": "Element/Mountain/Configuration/Generated/Water/RPC.rs",
-			"Evidence": [
-				"Shape:MainThreadSecretStateShape",
-				"Method:$getKeys"
-			],
+			"Evidence": ["Shape:MainThreadSecretStateShape", "Method:$getKeys"],
 			"InFlight": false,
 			"Task": ""
 		},
@@ -12567,10 +12474,7 @@
 			"Provider": "Dispatch",
 			"Owner": "Mountain",
 			"Path": "Element/Mountain/Configuration/Generated/Water/RPC.rs",
-			"Evidence": [
-				"Shape:MainThreadStatusBarShape",
-				"Method:$setEntry"
-			],
+			"Evidence": ["Shape:MainThreadStatusBarShape", "Method:$setEntry"],
 			"InFlight": false,
 			"Task": ""
 		},
@@ -12612,10 +12516,7 @@
 			"Provider": "Dispatch",
 			"Owner": "Mountain",
 			"Path": "Element/Mountain/Configuration/Generated/Water/RPC.rs",
-			"Evidence": [
-				"Shape:MainThreadStorageShape",
-				"Method:$setValue"
-			],
+			"Evidence": ["Shape:MainThreadStorageShape", "Method:$setValue"],
 			"InFlight": false,
 			"Task": ""
 		},
@@ -12627,10 +12528,7 @@
 			"Provider": "Dispatch",
 			"Owner": "Mountain",
 			"Path": "Element/Mountain/Configuration/Generated/Water/RPC.rs",
-			"Evidence": [
-				"Shape:MainThreadTaskShape",
-				"Method:$createTaskId"
-			],
+			"Evidence": ["Shape:MainThreadTaskShape", "Method:$createTaskId"],
 			"InFlight": false,
 			"Task": ""
 		},
@@ -12657,10 +12555,7 @@
 			"Provider": "Dispatch",
 			"Owner": "Mountain",
 			"Path": "Element/Mountain/Configuration/Generated/Water/RPC.rs",
-			"Evidence": [
-				"Shape:MainThreadTaskShape",
-				"Method:$executeTask"
-			],
+			"Evidence": ["Shape:MainThreadTaskShape", "Method:$executeTask"],
 			"InFlight": false,
 			"Task": ""
 		},
@@ -12672,10 +12567,7 @@
 			"Provider": "Dispatch",
 			"Owner": "Mountain",
 			"Path": "Element/Mountain/Configuration/Generated/Water/RPC.rs",
-			"Evidence": [
-				"Shape:MainThreadTaskShape",
-				"Method:$fetchTasks"
-			],
+			"Evidence": ["Shape:MainThreadTaskShape", "Method:$fetchTasks"],
 			"InFlight": false,
 			"Task": ""
 		},
@@ -12747,10 +12639,7 @@
 			"Provider": "Dispatch",
 			"Owner": "Mountain",
 			"Path": "Element/Mountain/Configuration/Generated/Water/RPC.rs",
-			"Evidence": [
-				"Shape:MainThreadTaskShape",
-				"Method:$terminateTask"
-			],
+			"Evidence": ["Shape:MainThreadTaskShape", "Method:$terminateTask"],
 			"InFlight": false,
 			"Task": ""
 		},
@@ -12777,10 +12666,7 @@
 			"Provider": "Dispatch",
 			"Owner": "Mountain",
 			"Path": "Element/Mountain/Configuration/Generated/Water/RPC.rs",
-			"Evidence": [
-				"Shape:MainThreadTelemetryShape",
-				"Method:$publicLog"
-			],
+			"Evidence": ["Shape:MainThreadTelemetryShape", "Method:$publicLog"],
 			"InFlight": false,
 			"Task": ""
 		},
@@ -13302,10 +13188,7 @@
 			"Provider": "Dispatch",
 			"Owner": "Mountain",
 			"Path": "Element/Mountain/Configuration/Generated/Water/RPC.rs",
-			"Evidence": [
-				"Shape:MainThreadTestingShape",
-				"Method:$publishDiff"
-			],
+			"Evidence": ["Shape:MainThreadTestingShape", "Method:$publishDiff"],
 			"InFlight": false,
 			"Task": ""
 		},
@@ -13362,10 +13245,7 @@
 			"Provider": "Dispatch",
 			"Owner": "Mountain",
 			"Path": "Element/Mountain/Configuration/Generated/Water/RPC.rs",
-			"Evidence": [
-				"Shape:MainThreadTestingShape",
-				"Method:$runTests"
-			],
+			"Evidence": ["Shape:MainThreadTestingShape", "Method:$runTests"],
 			"InFlight": false,
 			"Task": ""
 		},
@@ -13812,10 +13692,7 @@
 			"Provider": "Dispatch",
 			"Owner": "Mountain",
 			"Path": "Element/Mountain/Configuration/Generated/Water/RPC.rs",
-			"Evidence": [
-				"Shape:MainThreadTreeViewsShape",
-				"Method:$refresh"
-			],
+			"Evidence": ["Shape:MainThreadTreeViewsShape", "Method:$refresh"],
 			"InFlight": false,
 			"Task": ""
 		},
@@ -13857,10 +13734,7 @@
 			"Provider": "Dispatch",
 			"Owner": "Mountain",
 			"Path": "Element/Mountain/Configuration/Generated/Water/RPC.rs",
-			"Evidence": [
-				"Shape:MainThreadTreeViewsShape",
-				"Method:$reveal"
-			],
+			"Evidence": ["Shape:MainThreadTreeViewsShape", "Method:$reveal"],
 			"InFlight": false,
 			"Task": ""
 		},
@@ -13872,10 +13746,7 @@
 			"Provider": "Dispatch",
 			"Owner": "Mountain",
 			"Path": "Element/Mountain/Configuration/Generated/Water/RPC.rs",
-			"Evidence": [
-				"Shape:MainThreadTreeViewsShape",
-				"Method:$setBadge"
-			],
+			"Evidence": ["Shape:MainThreadTreeViewsShape", "Method:$setBadge"],
 			"InFlight": false,
 			"Task": ""
 		},
@@ -13902,10 +13773,7 @@
 			"Provider": "Dispatch",
 			"Owner": "Mountain",
 			"Path": "Element/Mountain/Configuration/Generated/Water/RPC.rs",
-			"Evidence": [
-				"Shape:MainThreadTreeViewsShape",
-				"Method:$setTitle"
-			],
+			"Evidence": ["Shape:MainThreadTreeViewsShape", "Method:$setTitle"],
 			"InFlight": false,
 			"Task": ""
 		},
@@ -14112,10 +13980,7 @@
 			"Provider": "Dispatch",
 			"Owner": "Mountain",
 			"Path": "Element/Mountain/Configuration/Generated/Water/RPC.rs",
-			"Evidence": [
-				"Shape:MainThreadUrlsShape",
-				"Method:$createAppUri"
-			],
+			"Evidence": ["Shape:MainThreadUrlsShape", "Method:$createAppUri"],
 			"InFlight": false,
 			"Task": ""
 		},
@@ -14322,10 +14187,7 @@
 			"Provider": "Dispatch",
 			"Owner": "Mountain",
 			"Path": "Element/Mountain/Configuration/Generated/Water/RPC.rs",
-			"Evidence": [
-				"Shape:MainThreadWebviewViewsShape",
-				"Method:$show"
-			],
+			"Evidence": ["Shape:MainThreadWebviewViewsShape", "Method:$show"],
 			"InFlight": false,
 			"Task": ""
 		},
@@ -14367,10 +14229,7 @@
 			"Provider": "Dispatch",
 			"Owner": "Mountain",
 			"Path": "Element/Mountain/Configuration/Generated/Water/RPC.rs",
-			"Evidence": [
-				"Shape:MainThreadWebviewsShape",
-				"Method:$setHtml"
-			],
+			"Evidence": ["Shape:MainThreadWebviewsShape", "Method:$setHtml"],
 			"InFlight": false,
 			"Task": ""
 		},
@@ -14382,10 +14241,7 @@
 			"Provider": "Dispatch",
 			"Owner": "Mountain",
 			"Path": "Element/Mountain/Configuration/Generated/Water/RPC.rs",
-			"Evidence": [
-				"Shape:MainThreadWebviewsShape",
-				"Method:$setOptions"
-			],
+			"Evidence": ["Shape:MainThreadWebviewsShape", "Method:$setOptions"],
 			"InFlight": false,
 			"Task": ""
 		},
@@ -14427,10 +14283,7 @@
 			"Provider": "Dispatch",
 			"Owner": "Mountain",
 			"Path": "Element/Mountain/Configuration/Generated/Water/RPC.rs",
-			"Evidence": [
-				"Shape:MainThreadWindowShape",
-				"Method:$openUri"
-			],
+			"Evidence": ["Shape:MainThreadWindowShape", "Method:$openUri"],
 			"InFlight": false,
 			"Task": ""
 		},
@@ -14637,10 +14490,7 @@
 			"Provider": "Dispatch",
 			"Owner": "Mountain",
 			"Path": "Element/Mountain/Configuration/Generated/Water/RPC.rs",
-			"Evidence": [
-				"Shape:MainThreadWorkspaceShape",
-				"Method:$save"
-			],
+			"Evidence": ["Shape:MainThreadWorkspaceShape", "Method:$save"],
 			"InFlight": false,
 			"Task": ""
 		},
@@ -14652,10 +14502,7 @@
 			"Provider": "Dispatch",
 			"Owner": "Mountain",
 			"Path": "Element/Mountain/Configuration/Generated/Water/RPC.rs",
-			"Evidence": [
-				"Shape:MainThreadWorkspaceShape",
-				"Method:$saveAll"
-			],
+			"Evidence": ["Shape:MainThreadWorkspaceShape", "Method:$saveAll"],
 			"InFlight": false,
 			"Task": ""
 		},
@@ -19669,11 +19516,7 @@
 			"Provider": "Claim",
 			"Owner": "Mountain",
 			"Path": "Element/Mountain/Configuration/Generated/Rest/EffectClaims.rs",
-			"Evidence": [
-				"Domain:Clipboard",
-				"Pattern:readText",
-				"Kind:Exact"
-			],
+			"Evidence": ["Domain:Clipboard", "Pattern:readText", "Kind:Exact"],
 			"InFlight": false,
 			"Task": ""
 		},
@@ -19701,11 +19544,7 @@
 			"Provider": "Claim",
 			"Owner": "Mountain",
 			"Path": "Element/Mountain/Configuration/Generated/Rest/EffectClaims.rs",
-			"Evidence": [
-				"Domain:Clipboard",
-				"Pattern:writeText",
-				"Kind:Exact"
-			],
+			"Evidence": ["Domain:Clipboard", "Pattern:writeText", "Kind:Exact"],
 			"InFlight": false,
 			"Task": ""
 		},
@@ -19973,11 +19812,7 @@
 			"Provider": "Claim",
 			"Owner": "Mountain",
 			"Path": "Element/Mountain/Configuration/Generated/Rest/EffectClaims.rs",
-			"Evidence": [
-				"Domain:Debug",
-				"Pattern:Debug.Start",
-				"Kind:Exact"
-			],
+			"Evidence": ["Domain:Debug", "Pattern:Debug.Start", "Kind:Exact"],
 			"InFlight": false,
 			"Task": ""
 		},
@@ -20005,11 +19840,7 @@
 			"Provider": "Claim",
 			"Owner": "Mountain",
 			"Path": "Element/Mountain/Configuration/Generated/Rest/EffectClaims.rs",
-			"Evidence": [
-				"Domain:Debug",
-				"Pattern:Debug.Stop",
-				"Kind:Exact"
-			],
+			"Evidence": ["Domain:Debug", "Pattern:Debug.Stop", "Kind:Exact"],
 			"InFlight": false,
 			"Task": ""
 		},
@@ -20069,11 +19900,7 @@
 			"Provider": "Claim",
 			"Owner": "Mountain",
 			"Path": "Element/Mountain/Configuration/Generated/Rest/EffectClaims.rs",
-			"Evidence": [
-				"Domain:Debug",
-				"Pattern:stopDebugging",
-				"Kind:Exact"
-			],
+			"Evidence": ["Domain:Debug", "Pattern:stopDebugging", "Kind:Exact"],
 			"InFlight": false,
 			"Task": ""
 		},
@@ -20181,11 +20008,7 @@
 			"Provider": "Claim",
 			"Owner": "Mountain",
 			"Path": "Element/Mountain/Configuration/Generated/Rest/EffectClaims.rs",
-			"Evidence": [
-				"Domain:Debug",
-				"Pattern:acceptDAError",
-				"Kind:Exact"
-			],
+			"Evidence": ["Domain:Debug", "Pattern:acceptDAError", "Kind:Exact"],
 			"InFlight": false,
 			"Task": ""
 		},
@@ -20197,11 +20020,7 @@
 			"Provider": "Claim",
 			"Owner": "Mountain",
 			"Path": "Element/Mountain/Configuration/Generated/Rest/EffectClaims.rs",
-			"Evidence": [
-				"Domain:Debug",
-				"Pattern:acceptDAExit",
-				"Kind:Exact"
-			],
+			"Evidence": ["Domain:Debug", "Pattern:acceptDAExit", "Kind:Exact"],
 			"InFlight": false,
 			"Task": ""
 		},
@@ -20229,11 +20048,7 @@
 			"Provider": "Claim",
 			"Owner": "Mountain",
 			"Path": "Element/Mountain/Configuration/Generated/Rest/EffectClaims.rs",
-			"Evidence": [
-				"Domain:Debug",
-				"Pattern:sessionCached",
-				"Kind:Exact"
-			],
+			"Evidence": ["Domain:Debug", "Pattern:sessionCached", "Kind:Exact"],
 			"InFlight": false,
 			"Task": ""
 		},
@@ -20357,11 +20172,7 @@
 			"Provider": "Claim",
 			"Owner": "Mountain",
 			"Path": "Element/Mountain/Configuration/Generated/Rest/EffectClaims.rs",
-			"Evidence": [
-				"Domain:Diagnostics",
-				"Pattern:*",
-				"Kind:Gate"
-			],
+			"Evidence": ["Domain:Diagnostics", "Pattern:*", "Kind:Gate"],
 			"InFlight": false,
 			"Task": ""
 		},
@@ -20469,11 +20280,7 @@
 			"Provider": "Claim",
 			"Owner": "Mountain",
 			"Path": "Element/Mountain/Configuration/Generated/Rest/EffectClaims.rs",
-			"Evidence": [
-				"Domain:FileSystem",
-				"Pattern:readFile",
-				"Kind:Exact"
-			],
+			"Evidence": ["Domain:FileSystem", "Pattern:readFile", "Kind:Exact"],
 			"InFlight": false,
 			"Task": ""
 		},
@@ -20533,11 +20340,7 @@
 			"Provider": "Claim",
 			"Owner": "Mountain",
 			"Path": "Element/Mountain/Configuration/Generated/Rest/EffectClaims.rs",
-			"Evidence": [
-				"Domain:FileSystem",
-				"Pattern:stat",
-				"Kind:Exact"
-			],
+			"Evidence": ["Domain:FileSystem", "Pattern:stat", "Kind:Exact"],
 			"InFlight": false,
 			"Task": ""
 		},
@@ -20741,11 +20544,7 @@
 			"Provider": "Claim",
 			"Owner": "Mountain",
 			"Path": "Element/Mountain/Configuration/Generated/Rest/EffectClaims.rs",
-			"Evidence": [
-				"Domain:FileWatcher",
-				"Pattern:watch",
-				"Kind:Exact"
-			],
+			"Evidence": ["Domain:FileWatcher", "Pattern:watch", "Kind:Exact"],
 			"InFlight": false,
 			"Task": ""
 		},
@@ -20757,11 +20556,7 @@
 			"Provider": "Claim",
 			"Owner": "Mountain",
 			"Path": "Element/Mountain/Configuration/Generated/Rest/EffectClaims.rs",
-			"Evidence": [
-				"Domain:FileWatcher",
-				"Pattern:unwatch",
-				"Kind:Exact"
-			],
+			"Evidence": ["Domain:FileWatcher", "Pattern:unwatch", "Kind:Exact"],
 			"InFlight": false,
 			"Task": ""
 		},
@@ -20773,11 +20568,7 @@
 			"Provider": "Claim",
 			"Owner": "Mountain",
 			"Path": "Element/Mountain/Configuration/Generated/Rest/EffectClaims.rs",
-			"Evidence": [
-				"Domain:Git",
-				"Pattern:$gitExec",
-				"Kind:Exact"
-			],
+			"Evidence": ["Domain:Git", "Pattern:$gitExec", "Kind:Exact"],
 			"InFlight": false,
 			"Task": ""
 		},
@@ -20789,11 +20580,7 @@
 			"Provider": "Claim",
 			"Owner": "Mountain",
 			"Path": "Element/Mountain/Configuration/Generated/Rest/EffectClaims.rs",
-			"Evidence": [
-				"Domain:Grove",
-				"Pattern:grove:",
-				"Kind:Prefix"
-			],
+			"Evidence": ["Domain:Grove", "Pattern:grove:", "Kind:Prefix"],
 			"InFlight": false,
 			"Task": ""
 		},
@@ -21381,11 +21168,7 @@
 			"Provider": "Claim",
 			"Owner": "Mountain",
 			"Path": "Element/Mountain/Configuration/Generated/Rest/EffectClaims.rs",
-			"Evidence": [
-				"Domain:MainThread",
-				"Pattern:closeTab",
-				"Kind:Exact"
-			],
+			"Evidence": ["Domain:MainThread", "Pattern:closeTab", "Kind:Exact"],
 			"InFlight": false,
 			"Task": ""
 		},
@@ -21829,11 +21612,7 @@
 			"Provider": "Claim",
 			"Owner": "Mountain",
 			"Path": "Element/Mountain/Configuration/Generated/Rest/EffectClaims.rs",
-			"Evidence": [
-				"Domain:MainThread",
-				"Pattern:download",
-				"Kind:Exact"
-			],
+			"Evidence": ["Domain:MainThread", "Pattern:download", "Kind:Exact"],
 			"InFlight": false,
 			"Task": ""
 		},
@@ -22213,11 +21992,7 @@
 			"Provider": "Claim",
 			"Owner": "Mountain",
 			"Path": "Element/Mountain/Configuration/Generated/Rest/EffectClaims.rs",
-			"Evidence": [
-				"Domain:MainThread",
-				"Pattern:flush",
-				"Kind:Exact"
-			],
+			"Evidence": ["Domain:MainThread", "Pattern:flush", "Kind:Exact"],
 			"InFlight": false,
 			"Task": ""
 		},
@@ -22357,11 +22132,7 @@
 			"Provider": "Claim",
 			"Owner": "Mountain",
 			"Path": "Element/Mountain/Configuration/Generated/Rest/EffectClaims.rs",
-			"Evidence": [
-				"Domain:MainThread",
-				"Pattern:getGist",
-				"Kind:Exact"
-			],
+			"Evidence": ["Domain:MainThread", "Pattern:getGist", "Kind:Exact"],
 			"InFlight": false,
 			"Task": ""
 		},
@@ -22501,11 +22272,7 @@
 			"Provider": "Claim",
 			"Owner": "Mountain",
 			"Path": "Element/Mountain/Configuration/Generated/Rest/EffectClaims.rs",
-			"Evidence": [
-				"Domain:MainThread",
-				"Pattern:getTools",
-				"Kind:Exact"
-			],
+			"Evidence": ["Domain:MainThread", "Pattern:getTools", "Kind:Exact"],
 			"InFlight": false,
 			"Task": ""
 		},
@@ -22773,11 +22540,7 @@
 			"Provider": "Claim",
 			"Owner": "Mountain",
 			"Path": "Element/Mountain/Configuration/Generated/Rest/EffectClaims.rs",
-			"Evidence": [
-				"Domain:MainThread",
-				"Pattern:log",
-				"Kind:Exact"
-			],
+			"Evidence": ["Domain:MainThread", "Pattern:log", "Kind:Exact"],
 			"InFlight": false,
 			"Task": ""
 		},
@@ -22837,11 +22600,7 @@
 			"Provider": "Claim",
 			"Owner": "Mountain",
 			"Path": "Element/Mountain/Configuration/Generated/Rest/EffectClaims.rs",
-			"Evidence": [
-				"Domain:MainThread",
-				"Pattern:moveTab",
-				"Kind:Exact"
-			],
+			"Evidence": ["Domain:MainThread", "Pattern:moveTab", "Kind:Exact"],
 			"InFlight": false,
 			"Task": ""
 		},
@@ -25685,11 +25444,7 @@
 			"Provider": "Claim",
 			"Owner": "Mountain",
 			"Path": "Element/Mountain/Configuration/Generated/Rest/EffectClaims.rs",
-			"Evidence": [
-				"Domain:MainThread",
-				"Pattern:runTests",
-				"Kind:Exact"
-			],
+			"Evidence": ["Domain:MainThread", "Pattern:runTests", "Kind:Exact"],
 			"InFlight": false,
 			"Task": ""
 		},
@@ -25781,11 +25536,7 @@
 			"Provider": "Claim",
 			"Owner": "Mountain",
 			"Path": "Element/Mountain/Configuration/Generated/Rest/EffectClaims.rs",
-			"Evidence": [
-				"Domain:MainThread",
-				"Pattern:setEntry",
-				"Kind:Exact"
-			],
+			"Evidence": ["Domain:MainThread", "Pattern:setEntry", "Kind:Exact"],
 			"InFlight": false,
 			"Task": ""
 		},
@@ -27573,11 +27324,7 @@
 			"Provider": "Claim",
 			"Owner": "Mountain",
 			"Path": "Element/Mountain/Configuration/Generated/Rest/EffectClaims.rs",
-			"Evidence": [
-				"Domain:SCM",
-				"Pattern:vscode.diff",
-				"Kind:Exact"
-			],
+			"Evidence": ["Domain:SCM", "Pattern:vscode.diff", "Kind:Exact"],
 			"InFlight": false,
 			"Task": ""
 		},
@@ -27589,11 +27336,7 @@
 			"Provider": "Claim",
 			"Owner": "Mountain",
 			"Path": "Element/Mountain/Configuration/Generated/Rest/EffectClaims.rs",
-			"Evidence": [
-				"Domain:SCM",
-				"Pattern:$scm:openDiff",
-				"Kind:Exact"
-			],
+			"Evidence": ["Domain:SCM", "Pattern:$scm:openDiff", "Kind:Exact"],
 			"InFlight": false,
 			"Task": ""
 		},
@@ -27605,11 +27348,7 @@
 			"Provider": "Claim",
 			"Owner": "Mountain",
 			"Path": "Element/Mountain/Configuration/Generated/Rest/EffectClaims.rs",
-			"Evidence": [
-				"Domain:SCM",
-				"Pattern:git.openChange",
-				"Kind:Exact"
-			],
+			"Evidence": ["Domain:SCM", "Pattern:git.openChange", "Kind:Exact"],
 			"InFlight": false,
 			"Task": ""
 		},
@@ -27621,11 +27360,7 @@
 			"Provider": "Claim",
 			"Owner": "Mountain",
 			"Path": "Element/Mountain/Configuration/Generated/Rest/EffectClaims.rs",
-			"Evidence": [
-				"Domain:SCM",
-				"Pattern:git.openFile",
-				"Kind:Exact"
-			],
+			"Evidence": ["Domain:SCM", "Pattern:git.openFile", "Kind:Exact"],
 			"InFlight": false,
 			"Task": ""
 		},
@@ -27637,11 +27372,7 @@
 			"Provider": "Claim",
 			"Owner": "Mountain",
 			"Path": "Element/Mountain/Configuration/Generated/Rest/EffectClaims.rs",
-			"Evidence": [
-				"Domain:Search",
-				"Pattern:findFiles",
-				"Kind:Exact"
-			],
+			"Evidence": ["Domain:Search", "Pattern:findFiles", "Kind:Exact"],
 			"InFlight": false,
 			"Task": ""
 		},
@@ -27797,11 +27528,7 @@
 			"Provider": "Claim",
 			"Owner": "Mountain",
 			"Path": "Element/Mountain/Configuration/Generated/Rest/EffectClaims.rs",
-			"Evidence": [
-				"Domain:Secrets",
-				"Pattern:secrets.get",
-				"Kind:Exact"
-			],
+			"Evidence": ["Domain:Secrets", "Pattern:secrets.get", "Kind:Exact"],
 			"InFlight": false,
 			"Task": ""
 		},
@@ -27845,11 +27572,7 @@
 			"Provider": "Claim",
 			"Owner": "Mountain",
 			"Path": "Element/Mountain/Configuration/Generated/Rest/EffectClaims.rs",
-			"Evidence": [
-				"Domain:Secrets",
-				"Pattern:getPassword",
-				"Kind:Exact"
-			],
+			"Evidence": ["Domain:Secrets", "Pattern:getPassword", "Kind:Exact"],
 			"InFlight": false,
 			"Task": ""
 		},
@@ -27861,11 +27584,7 @@
 			"Provider": "Claim",
 			"Owner": "Mountain",
 			"Path": "Element/Mountain/Configuration/Generated/Rest/EffectClaims.rs",
-			"Evidence": [
-				"Domain:Secrets",
-				"Pattern:setPassword",
-				"Kind:Exact"
-			],
+			"Evidence": ["Domain:Secrets", "Pattern:setPassword", "Kind:Exact"],
 			"InFlight": false,
 			"Task": ""
 		},
@@ -27893,11 +27612,7 @@
 			"Provider": "Claim",
 			"Owner": "Mountain",
 			"Path": "Element/Mountain/Configuration/Generated/Rest/EffectClaims.rs",
-			"Evidence": [
-				"Domain:Secrets",
-				"Pattern:getKeys",
-				"Kind:Exact"
-			],
+			"Evidence": ["Domain:Secrets", "Pattern:getKeys", "Kind:Exact"],
 			"InFlight": false,
 			"Task": ""
 		},
@@ -27909,11 +27624,7 @@
 			"Provider": "Claim",
 			"Owner": "Mountain",
 			"Path": "Element/Mountain/Configuration/Generated/Rest/EffectClaims.rs",
-			"Evidence": [
-				"Domain:Shim",
-				"Pattern:*",
-				"Kind:Gate"
-			],
+			"Evidence": ["Domain:Shim", "Pattern:*", "Kind:Gate"],
 			"InFlight": false,
 			"Task": ""
 		},
@@ -28101,11 +27812,7 @@
 			"Provider": "Claim",
 			"Owner": "Mountain",
 			"Path": "Element/Mountain/Configuration/Generated/Rest/EffectClaims.rs",
-			"Evidence": [
-				"Domain:Storage",
-				"Pattern:Storage.Get",
-				"Kind:Exact"
-			],
+			"Evidence": ["Domain:Storage", "Pattern:Storage.Get", "Kind:Exact"],
 			"InFlight": false,
 			"Task": ""
 		},
@@ -28117,11 +27824,7 @@
 			"Provider": "Claim",
 			"Owner": "Mountain",
 			"Path": "Element/Mountain/Configuration/Generated/Rest/EffectClaims.rs",
-			"Evidence": [
-				"Domain:Storage",
-				"Pattern:Storage.Set",
-				"Kind:Exact"
-			],
+			"Evidence": ["Domain:Storage", "Pattern:Storage.Set", "Kind:Exact"],
 			"InFlight": false,
 			"Task": ""
 		},
@@ -28165,11 +27868,7 @@
 			"Provider": "Claim",
 			"Owner": "Mountain",
 			"Path": "Element/Mountain/Configuration/Generated/Rest/EffectClaims.rs",
-			"Evidence": [
-				"Domain:Storage",
-				"Pattern:setValue",
-				"Kind:Exact"
-			],
+			"Evidence": ["Domain:Storage", "Pattern:setValue", "Kind:Exact"],
 			"InFlight": false,
 			"Task": ""
 		},
@@ -28197,11 +27896,7 @@
 			"Provider": "Claim",
 			"Owner": "Mountain",
 			"Path": "Element/Mountain/Configuration/Generated/Rest/EffectClaims.rs",
-			"Evidence": [
-				"Domain:Task",
-				"Pattern:Task.Fetch",
-				"Kind:Exact"
-			],
+			"Evidence": ["Domain:Task", "Pattern:Task.Fetch", "Kind:Exact"],
 			"InFlight": false,
 			"Task": ""
 		},
@@ -28213,11 +27908,7 @@
 			"Provider": "Claim",
 			"Owner": "Mountain",
 			"Path": "Element/Mountain/Configuration/Generated/Rest/EffectClaims.rs",
-			"Evidence": [
-				"Domain:Task",
-				"Pattern:fetchTasks",
-				"Kind:Exact"
-			],
+			"Evidence": ["Domain:Task", "Pattern:fetchTasks", "Kind:Exact"],
 			"InFlight": false,
 			"Task": ""
 		},
@@ -28229,11 +27920,7 @@
 			"Provider": "Claim",
 			"Owner": "Mountain",
 			"Path": "Element/Mountain/Configuration/Generated/Rest/EffectClaims.rs",
-			"Evidence": [
-				"Domain:Task",
-				"Pattern:Task.Execute",
-				"Kind:Exact"
-			],
+			"Evidence": ["Domain:Task", "Pattern:Task.Execute", "Kind:Exact"],
 			"InFlight": false,
 			"Task": ""
 		},
@@ -28245,11 +27932,7 @@
 			"Provider": "Claim",
 			"Owner": "Mountain",
 			"Path": "Element/Mountain/Configuration/Generated/Rest/EffectClaims.rs",
-			"Evidence": [
-				"Domain:Task",
-				"Pattern:executeTask",
-				"Kind:Exact"
-			],
+			"Evidence": ["Domain:Task", "Pattern:executeTask", "Kind:Exact"],
 			"InFlight": false,
 			"Task": ""
 		},
@@ -28261,11 +27944,7 @@
 			"Provider": "Claim",
 			"Owner": "Mountain",
 			"Path": "Element/Mountain/Configuration/Generated/Rest/EffectClaims.rs",
-			"Evidence": [
-				"Domain:Task",
-				"Pattern:terminate_task",
-				"Kind:Exact"
-			],
+			"Evidence": ["Domain:Task", "Pattern:terminate_task", "Kind:Exact"],
 			"InFlight": false,
 			"Task": ""
 		},
@@ -28277,11 +27956,7 @@
 			"Provider": "Claim",
 			"Owner": "Mountain",
 			"Path": "Element/Mountain/Configuration/Generated/Rest/EffectClaims.rs",
-			"Evidence": [
-				"Domain:Task",
-				"Pattern:Task.Terminate",
-				"Kind:Exact"
-			],
+			"Evidence": ["Domain:Task", "Pattern:Task.Terminate", "Kind:Exact"],
 			"InFlight": false,
 			"Task": ""
 		},
@@ -28293,11 +27968,7 @@
 			"Provider": "Claim",
 			"Owner": "Mountain",
 			"Path": "Element/Mountain/Configuration/Generated/Rest/EffectClaims.rs",
-			"Evidence": [
-				"Domain:Task",
-				"Pattern:terminateTask",
-				"Kind:Exact"
-			],
+			"Evidence": ["Domain:Task", "Pattern:terminateTask", "Kind:Exact"],
 			"InFlight": false,
 			"Task": ""
 		},
@@ -28309,11 +27980,7 @@
 			"Provider": "Claim",
 			"Owner": "Mountain",
 			"Path": "Element/Mountain/Configuration/Generated/Rest/EffectClaims.rs",
-			"Evidence": [
-				"Domain:Task",
-				"Pattern:createTaskId",
-				"Kind:Exact"
-			],
+			"Evidence": ["Domain:Task", "Pattern:createTaskId", "Kind:Exact"],
 			"InFlight": false,
 			"Task": ""
 		},
@@ -30677,11 +30344,7 @@
 			"Provider": "Claim",
 			"Owner": "Mountain",
 			"Path": "Element/Mountain/Configuration/Generated/Rest/EffectClaims.rs",
-			"Evidence": [
-				"Domain:Webview",
-				"Pattern:$reveal",
-				"Kind:Exact"
-			],
+			"Evidence": ["Domain:Webview", "Pattern:$reveal", "Kind:Exact"],
 			"InFlight": false,
 			"Task": ""
 		},
@@ -30693,11 +30356,7 @@
 			"Provider": "Claim",
 			"Owner": "Mountain",
 			"Path": "Element/Mountain/Configuration/Generated/Rest/EffectClaims.rs",
-			"Evidence": [
-				"Domain:Webview",
-				"Pattern:reveal",
-				"Kind:Exact"
-			],
+			"Evidence": ["Domain:Webview", "Pattern:reveal", "Kind:Exact"],
 			"InFlight": false,
 			"Task": ""
 		},
@@ -30709,11 +30368,7 @@
 			"Provider": "Claim",
 			"Owner": "Mountain",
 			"Path": "Element/Mountain/Configuration/Generated/Rest/EffectClaims.rs",
-			"Evidence": [
-				"Domain:Webview",
-				"Pattern:$setTitle",
-				"Kind:Exact"
-			],
+			"Evidence": ["Domain:Webview", "Pattern:$setTitle", "Kind:Exact"],
 			"InFlight": false,
 			"Task": ""
 		},
@@ -30725,11 +30380,7 @@
 			"Provider": "Claim",
 			"Owner": "Mountain",
 			"Path": "Element/Mountain/Configuration/Generated/Rest/EffectClaims.rs",
-			"Evidence": [
-				"Domain:Webview",
-				"Pattern:setTitle",
-				"Kind:Exact"
-			],
+			"Evidence": ["Domain:Webview", "Pattern:setTitle", "Kind:Exact"],
 			"InFlight": false,
 			"Task": ""
 		},
@@ -30757,11 +30408,7 @@
 			"Provider": "Claim",
 			"Owner": "Mountain",
 			"Path": "Element/Mountain/Configuration/Generated/Rest/EffectClaims.rs",
-			"Evidence": [
-				"Domain:Webview",
-				"Pattern:setIconPath",
-				"Kind:Exact"
-			],
+			"Evidence": ["Domain:Webview", "Pattern:setIconPath", "Kind:Exact"],
 			"InFlight": false,
 			"Task": ""
 		},
@@ -30773,11 +30420,7 @@
 			"Provider": "Claim",
 			"Owner": "Mountain",
 			"Path": "Element/Mountain/Configuration/Generated/Rest/EffectClaims.rs",
-			"Evidence": [
-				"Domain:Webview",
-				"Pattern:$setHtml",
-				"Kind:Exact"
-			],
+			"Evidence": ["Domain:Webview", "Pattern:$setHtml", "Kind:Exact"],
 			"InFlight": false,
 			"Task": ""
 		},
@@ -30789,11 +30432,7 @@
 			"Provider": "Claim",
 			"Owner": "Mountain",
 			"Path": "Element/Mountain/Configuration/Generated/Rest/EffectClaims.rs",
-			"Evidence": [
-				"Domain:Webview",
-				"Pattern:setHtml",
-				"Kind:Exact"
-			],
+			"Evidence": ["Domain:Webview", "Pattern:setHtml", "Kind:Exact"],
 			"InFlight": false,
 			"Task": ""
 		},
@@ -30805,11 +30444,7 @@
 			"Provider": "Claim",
 			"Owner": "Mountain",
 			"Path": "Element/Mountain/Configuration/Generated/Rest/EffectClaims.rs",
-			"Evidence": [
-				"Domain:Webview",
-				"Pattern:$setOptions",
-				"Kind:Exact"
-			],
+			"Evidence": ["Domain:Webview", "Pattern:$setOptions", "Kind:Exact"],
 			"InFlight": false,
 			"Task": ""
 		},
@@ -30821,11 +30456,7 @@
 			"Provider": "Claim",
 			"Owner": "Mountain",
 			"Path": "Element/Mountain/Configuration/Generated/Rest/EffectClaims.rs",
-			"Evidence": [
-				"Domain:Webview",
-				"Pattern:setOptions",
-				"Kind:Exact"
-			],
+			"Evidence": ["Domain:Webview", "Pattern:setOptions", "Kind:Exact"],
 			"InFlight": false,
 			"Task": ""
 		},
@@ -30853,11 +30484,7 @@
 			"Provider": "Claim",
 			"Owner": "Mountain",
 			"Path": "Element/Mountain/Configuration/Generated/Rest/EffectClaims.rs",
-			"Evidence": [
-				"Domain:Webview",
-				"Pattern:postMessage",
-				"Kind:Exact"
-			],
+			"Evidence": ["Domain:Webview", "Pattern:postMessage", "Kind:Exact"],
 			"InFlight": false,
 			"Task": ""
 		},
@@ -31029,11 +30656,7 @@
 			"Provider": "Claim",
 			"Owner": "Mountain",
 			"Path": "Element/Mountain/Configuration/Generated/Rest/EffectClaims.rs",
-			"Evidence": [
-				"Domain:Webview",
-				"Pattern:$show",
-				"Kind:Exact"
-			],
+			"Evidence": ["Domain:Webview", "Pattern:$show", "Kind:Exact"],
 			"InFlight": false,
 			"Task": ""
 		},
@@ -31045,11 +30668,7 @@
 			"Provider": "Claim",
 			"Owner": "Mountain",
 			"Path": "Element/Mountain/Configuration/Generated/Rest/EffectClaims.rs",
-			"Evidence": [
-				"Domain:Webview",
-				"Pattern:show",
-				"Kind:Exact"
-			],
+			"Evidence": ["Domain:Webview", "Pattern:show", "Kind:Exact"],
 			"InFlight": false,
 			"Task": ""
 		},
@@ -31269,11 +30888,7 @@
 			"Provider": "Claim",
 			"Owner": "Mountain",
 			"Path": "Element/Mountain/Configuration/Generated/Rest/EffectClaims.rs",
-			"Evidence": [
-				"Domain:WindowUI",
-				"Pattern:openUri",
-				"Kind:Exact"
-			],
+			"Evidence": ["Domain:WindowUI", "Pattern:openUri", "Kind:Exact"],
 			"InFlight": false,
 			"Task": ""
 		},
@@ -31541,11 +31156,7 @@
 			"Provider": "Claim",
 			"Owner": "Mountain",
 			"Path": "Element/Mountain/Configuration/Generated/Rest/EffectClaims.rs",
-			"Evidence": [
-				"Domain:WindowUI",
-				"Pattern:setItems",
-				"Kind:Exact"
-			],
+			"Evidence": ["Domain:WindowUI", "Pattern:setItems", "Kind:Exact"],
 			"InFlight": false,
 			"Task": ""
 		},
@@ -31557,11 +31168,7 @@
 			"Provider": "Claim",
 			"Owner": "Mountain",
 			"Path": "Element/Mountain/Configuration/Generated/Rest/EffectClaims.rs",
-			"Evidence": [
-				"Domain:WindowUI",
-				"Pattern:setError",
-				"Kind:Exact"
-			],
+			"Evidence": ["Domain:WindowUI", "Pattern:setError", "Kind:Exact"],
 			"InFlight": false,
 			"Task": ""
 		},
@@ -31589,11 +31196,7 @@
 			"Provider": "Claim",
 			"Owner": "Mountain",
 			"Path": "Element/Mountain/Configuration/Generated/Rest/EffectClaims.rs",
-			"Evidence": [
-				"Domain:WindowUI",
-				"Pattern:dispose",
-				"Kind:Exact"
-			],
+			"Evidence": ["Domain:WindowUI", "Pattern:dispose", "Kind:Exact"],
 			"InFlight": false,
 			"Task": ""
 		},
@@ -31621,11 +31224,7 @@
 			"Provider": "Claim",
 			"Owner": "Mountain",
 			"Path": "Element/Mountain/Configuration/Generated/Rest/EffectClaims.rs",
-			"Evidence": [
-				"Domain:WindowUI",
-				"Pattern:show",
-				"Kind:Exact"
-			],
+			"Evidence": ["Domain:WindowUI", "Pattern:show", "Kind:Exact"],
 			"InFlight": false,
 			"Task": ""
 		},
@@ -31637,11 +31236,7 @@
 			"Provider": "Claim",
 			"Owner": "Mountain",
 			"Path": "Element/Mountain/Configuration/Generated/Rest/EffectClaims.rs",
-			"Evidence": [
-				"Domain:WindowUI",
-				"Pattern:input",
-				"Kind:Exact"
-			],
+			"Evidence": ["Domain:WindowUI", "Pattern:input", "Kind:Exact"],
 			"InFlight": false,
 			"Task": ""
 		},
@@ -31653,11 +31248,7 @@
 			"Provider": "Claim",
 			"Owner": "Mountain",
 			"Path": "Element/Mountain/Configuration/Generated/Rest/EffectClaims.rs",
-			"Evidence": [
-				"Domain:Workspace",
-				"Pattern:applyEdit",
-				"Kind:Exact"
-			],
+			"Evidence": ["Domain:Workspace", "Pattern:applyEdit", "Kind:Exact"],
 			"InFlight": false,
 			"Task": ""
 		},
@@ -31909,11 +31500,7 @@
 			"Provider": "Claim",
 			"Owner": "Mountain",
 			"Path": "Element/Mountain/Configuration/Generated/Rest/EffectClaims.rs",
-			"Evidence": [
-				"Domain:Workspace",
-				"Pattern:save",
-				"Kind:Exact"
-			],
+			"Evidence": ["Domain:Workspace", "Pattern:save", "Kind:Exact"],
 			"InFlight": false,
 			"Task": ""
 		},
@@ -31941,11 +31528,7 @@
 			"Provider": "Claim",
 			"Owner": "Mountain",
 			"Path": "Element/Mountain/Configuration/Generated/Rest/EffectClaims.rs",
-			"Evidence": [
-				"Domain:Workspace",
-				"Pattern:saveAll",
-				"Kind:Exact"
-			],
+			"Evidence": ["Domain:Workspace", "Pattern:saveAll", "Kind:Exact"],
 			"InFlight": false,
 			"Task": ""
 		},
@@ -44477,9 +44060,7 @@
 			"Provider": "Track",
 			"Owner": "Mountain",
 			"Path": "Element/Mountain/Configuration/Generated/Rest/TrackModel.rs",
-			"Evidence": [
-				"Domain:Shim"
-			],
+			"Evidence": ["Domain:Shim"],
 			"InFlight": false,
 			"Task": ""
 		},
@@ -44491,9 +44072,7 @@
 			"Provider": "Track",
 			"Owner": "Mountain",
 			"Path": "Element/Mountain/Configuration/Generated/Rest/TrackModel.rs",
-			"Evidence": [
-				"Domain:FileSystem"
-			],
+			"Evidence": ["Domain:FileSystem"],
 			"InFlight": false,
 			"Task": ""
 		},
@@ -44505,9 +44084,7 @@
 			"Provider": "Track",
 			"Owner": "Mountain",
 			"Path": "Element/Mountain/Configuration/Generated/Rest/TrackModel.rs",
-			"Evidence": [
-				"Domain:Configuration"
-			],
+			"Evidence": ["Domain:Configuration"],
 			"InFlight": false,
 			"Task": ""
 		},
@@ -44519,9 +44096,7 @@
 			"Provider": "Track",
 			"Owner": "Mountain",
 			"Path": "Element/Mountain/Configuration/Generated/Rest/TrackModel.rs",
-			"Evidence": [
-				"Domain:TreeView"
-			],
+			"Evidence": ["Domain:TreeView"],
 			"InFlight": false,
 			"Task": ""
 		},
@@ -44533,9 +44108,7 @@
 			"Provider": "Track",
 			"Owner": "Mountain",
 			"Path": "Element/Mountain/Configuration/Generated/Rest/TrackModel.rs",
-			"Evidence": [
-				"Domain:Commands"
-			],
+			"Evidence": ["Domain:Commands"],
 			"InFlight": false,
 			"Task": ""
 		},
@@ -44547,9 +44120,7 @@
 			"Provider": "Track",
 			"Owner": "Mountain",
 			"Path": "Element/Mountain/Configuration/Generated/Rest/TrackModel.rs",
-			"Evidence": [
-				"Domain:Terminal"
-			],
+			"Evidence": ["Domain:Terminal"],
 			"InFlight": false,
 			"Task": ""
 		},
@@ -44561,9 +44132,7 @@
 			"Provider": "Track",
 			"Owner": "Mountain",
 			"Path": "Element/Mountain/Configuration/Generated/Rest/TrackModel.rs",
-			"Evidence": [
-				"Domain:Diagnostics"
-			],
+			"Evidence": ["Domain:Diagnostics"],
 			"InFlight": false,
 			"Task": ""
 		},
@@ -44575,9 +44144,7 @@
 			"Provider": "Track",
 			"Owner": "Mountain",
 			"Path": "Element/Mountain/Configuration/Generated/Rest/TrackModel.rs",
-			"Evidence": [
-				"Domain:Documents"
-			],
+			"Evidence": ["Domain:Documents"],
 			"InFlight": false,
 			"Task": ""
 		},
@@ -44589,9 +44156,7 @@
 			"Provider": "Track",
 			"Owner": "Mountain",
 			"Path": "Element/Mountain/Configuration/Generated/Rest/TrackModel.rs",
-			"Evidence": [
-				"Domain:FileWatcher"
-			],
+			"Evidence": ["Domain:FileWatcher"],
 			"InFlight": false,
 			"Task": ""
 		},
@@ -44603,9 +44168,7 @@
 			"Provider": "Track",
 			"Owner": "Mountain",
 			"Path": "Element/Mountain/Configuration/Generated/Rest/TrackModel.rs",
-			"Evidence": [
-				"Domain:Keybinding"
-			],
+			"Evidence": ["Domain:Keybinding"],
 			"InFlight": false,
 			"Task": ""
 		},
@@ -44617,9 +44180,7 @@
 			"Provider": "Track",
 			"Owner": "Mountain",
 			"Path": "Element/Mountain/Configuration/Generated/Rest/TrackModel.rs",
-			"Evidence": [
-				"Domain:LanguageFeatures"
-			],
+			"Evidence": ["Domain:LanguageFeatures"],
 			"InFlight": false,
 			"Task": ""
 		},
@@ -44631,9 +44192,7 @@
 			"Provider": "Track",
 			"Owner": "Mountain",
 			"Path": "Element/Mountain/Configuration/Generated/Rest/TrackModel.rs",
-			"Evidence": [
-				"Domain:Languages"
-			],
+			"Evidence": ["Domain:Languages"],
 			"InFlight": false,
 			"Task": ""
 		},
@@ -44645,9 +44204,7 @@
 			"Provider": "Track",
 			"Owner": "Mountain",
 			"Path": "Element/Mountain/Configuration/Generated/Rest/TrackModel.rs",
-			"Evidence": [
-				"Domain:Search"
-			],
+			"Evidence": ["Domain:Search"],
 			"InFlight": false,
 			"Task": ""
 		},
@@ -44659,9 +44216,7 @@
 			"Provider": "Track",
 			"Owner": "Mountain",
 			"Path": "Element/Mountain/Configuration/Generated/Rest/TrackModel.rs",
-			"Evidence": [
-				"Domain:Storage"
-			],
+			"Evidence": ["Domain:Storage"],
 			"InFlight": false,
 			"Task": ""
 		},
@@ -44673,9 +44228,7 @@
 			"Provider": "Track",
 			"Owner": "Mountain",
 			"Path": "Element/Mountain/Configuration/Generated/Rest/TrackModel.rs",
-			"Evidence": [
-				"Domain:StatusBar"
-			],
+			"Evidence": ["Domain:StatusBar"],
 			"InFlight": false,
 			"Task": ""
 		},
@@ -44687,9 +44240,7 @@
 			"Provider": "Track",
 			"Owner": "Mountain",
 			"Path": "Element/Mountain/Configuration/Generated/Rest/TrackModel.rs",
-			"Evidence": [
-				"Domain:UserInterface"
-			],
+			"Evidence": ["Domain:UserInterface"],
 			"InFlight": false,
 			"Task": ""
 		},
@@ -44701,9 +44252,7 @@
 			"Provider": "Track",
 			"Owner": "Mountain",
 			"Path": "Element/Mountain/Configuration/Generated/Rest/TrackModel.rs",
-			"Evidence": [
-				"Domain:WindowUI"
-			],
+			"Evidence": ["Domain:WindowUI"],
 			"InFlight": false,
 			"Task": ""
 		},
@@ -44715,9 +44264,7 @@
 			"Provider": "Track",
 			"Owner": "Mountain",
 			"Path": "Element/Mountain/Configuration/Generated/Rest/TrackModel.rs",
-			"Evidence": [
-				"Domain:Webview"
-			],
+			"Evidence": ["Domain:Webview"],
 			"InFlight": false,
 			"Task": ""
 		},
@@ -44729,9 +44276,7 @@
 			"Provider": "Track",
 			"Owner": "Mountain",
 			"Path": "Element/Mountain/Configuration/Generated/Rest/TrackModel.rs",
-			"Evidence": [
-				"Domain:Debug"
-			],
+			"Evidence": ["Domain:Debug"],
 			"InFlight": false,
 			"Task": ""
 		},
@@ -44743,9 +44288,7 @@
 			"Provider": "Track",
 			"Owner": "Mountain",
 			"Path": "Element/Mountain/Configuration/Generated/Rest/TrackModel.rs",
-			"Evidence": [
-				"Domain:SCM"
-			],
+			"Evidence": ["Domain:SCM"],
 			"InFlight": false,
 			"Task": ""
 		},
@@ -44757,9 +44300,7 @@
 			"Provider": "Track",
 			"Owner": "Mountain",
 			"Path": "Element/Mountain/Configuration/Generated/Rest/TrackModel.rs",
-			"Evidence": [
-				"Domain:Workspace"
-			],
+			"Evidence": ["Domain:Workspace"],
 			"InFlight": false,
 			"Task": ""
 		},
@@ -44771,9 +44312,7 @@
 			"Provider": "Track",
 			"Owner": "Mountain",
 			"Path": "Element/Mountain/Configuration/Generated/Rest/TrackModel.rs",
-			"Evidence": [
-				"Domain:Secrets"
-			],
+			"Evidence": ["Domain:Secrets"],
 			"InFlight": false,
 			"Task": ""
 		},
@@ -44785,9 +44324,7 @@
 			"Provider": "Track",
 			"Owner": "Mountain",
 			"Path": "Element/Mountain/Configuration/Generated/Rest/TrackModel.rs",
-			"Evidence": [
-				"Domain:Clipboard"
-			],
+			"Evidence": ["Domain:Clipboard"],
 			"InFlight": false,
 			"Task": ""
 		},
@@ -44799,9 +44336,7 @@
 			"Provider": "Track",
 			"Owner": "Mountain",
 			"Path": "Element/Mountain/Configuration/Generated/Rest/TrackModel.rs",
-			"Evidence": [
-				"Domain:NativeHost"
-			],
+			"Evidence": ["Domain:NativeHost"],
 			"InFlight": false,
 			"Task": ""
 		},
@@ -44813,9 +44348,7 @@
 			"Provider": "Track",
 			"Owner": "Mountain",
 			"Path": "Element/Mountain/Configuration/Generated/Rest/TrackModel.rs",
-			"Evidence": [
-				"Domain:Grove"
-			],
+			"Evidence": ["Domain:Grove"],
 			"InFlight": false,
 			"Task": ""
 		},
@@ -44827,9 +44360,7 @@
 			"Provider": "Track",
 			"Owner": "Mountain",
 			"Path": "Element/Mountain/Configuration/Generated/Rest/TrackModel.rs",
-			"Evidence": [
-				"Domain:Git"
-			],
+			"Evidence": ["Domain:Git"],
 			"InFlight": false,
 			"Task": ""
 		},
@@ -44841,9 +44372,7 @@
 			"Provider": "Track",
 			"Owner": "Mountain",
 			"Path": "Element/Mountain/Configuration/Generated/Rest/TrackModel.rs",
-			"Evidence": [
-				"Domain:Task"
-			],
+			"Evidence": ["Domain:Task"],
 			"InFlight": false,
 			"Task": ""
 		},
@@ -44855,9 +44384,7 @@
 			"Provider": "Track",
 			"Owner": "Mountain",
 			"Path": "Element/Mountain/Configuration/Generated/Rest/TrackModel.rs",
-			"Evidence": [
-				"Domain:Authentication"
-			],
+			"Evidence": ["Domain:Authentication"],
 			"InFlight": false,
 			"Task": ""
 		},
@@ -44869,9 +44396,7 @@
 			"Provider": "Track",
 			"Owner": "Mountain",
 			"Path": "Element/Mountain/Configuration/Generated/Rest/TrackModel.rs",
-			"Evidence": [
-				"Domain:MainThread"
-			],
+			"Evidence": ["Domain:MainThread"],
 			"InFlight": false,
 			"Task": ""
 		},
@@ -45003,10 +44528,7 @@
 			"Provider": "Relay",
 			"Owner": "Cocoon",
 			"Path": "Element/Cocoon/Source/Protocol/Relay/Value/MethodTable.ts",
-			"Evidence": [
-				"Key:MainThreadFileSystemShape/$copy",
-				"Wire:fs.copy"
-			],
+			"Evidence": ["Key:MainThreadFileSystemShape/$copy", "Wire:fs.copy"],
 			"InFlight": false,
 			"Task": ""
 		},
@@ -45093,10 +44615,7 @@
 			"Provider": "Relay",
 			"Owner": "Cocoon",
 			"Path": "Element/Cocoon/Source/Protocol/Relay/Value/MethodTable.ts",
-			"Evidence": [
-				"Key:MainThreadFileSystemShape/$stat",
-				"Wire:fs.stat"
-			],
+			"Evidence": ["Key:MainThreadFileSystemShape/$stat", "Wire:fs.stat"],
 			"InFlight": false,
 			"Task": ""
 		},
@@ -48648,10 +48167,7 @@
 			"Provider": "IPC",
 			"Owner": "Common",
 			"Path": "Element/Common/Configuration/Source/Workbench/IPC/Channel.rs",
-			"Evidence": [
-				"Wire:cocoon:notify",
-				"HandlerRegistry:cocoon:notify"
-			],
+			"Evidence": ["Wire:cocoon:notify", "HandlerRegistry:cocoon:notify"],
 			"InFlight": false,
 			"Task": ""
 		},
@@ -49323,10 +48839,7 @@
 			"Provider": "IPC",
 			"Owner": "Common",
 			"Path": "Element/Common/Configuration/Source/Workbench/IPC/Channel.rs",
-			"Evidence": [
-				"Wire:extension:zIP",
-				"HandlerRegistry:extension:zIP"
-			],
+			"Evidence": ["Wire:extension:zIP", "HandlerRegistry:extension:zIP"],
 			"InFlight": false,
 			"Task": ""
 		},
@@ -49338,10 +48851,7 @@
 			"Provider": "IPC",
 			"Owner": "Common",
 			"Path": "Element/Common/Configuration/Source/Workbench/IPC/Channel.rs",
-			"Evidence": [
-				"Wire:file:cloneFile",
-				"DispatchMatch:prefix:file:"
-			],
+			"Evidence": ["Wire:file:cloneFile", "DispatchMatch:prefix:file:"],
 			"InFlight": false,
 			"Task": ""
 		},
@@ -49353,10 +48863,7 @@
 			"Provider": "IPC",
 			"Owner": "Common",
 			"Path": "Element/Common/Configuration/Source/Workbench/IPC/Channel.rs",
-			"Evidence": [
-				"Wire:file:close",
-				"DispatchMatch:prefix:file:"
-			],
+			"Evidence": ["Wire:file:close", "DispatchMatch:prefix:file:"],
 			"InFlight": false,
 			"Task": ""
 		},
@@ -49368,10 +48875,7 @@
 			"Provider": "IPC",
 			"Owner": "Common",
 			"Path": "Element/Common/Configuration/Source/Workbench/IPC/Channel.rs",
-			"Evidence": [
-				"Wire:file:copy",
-				"HandlerRegistry:file:copy"
-			],
+			"Evidence": ["Wire:file:copy", "HandlerRegistry:file:copy"],
 			"InFlight": false,
 			"Task": ""
 		},
@@ -49383,10 +48887,7 @@
 			"Provider": "IPC",
 			"Owner": "Common",
 			"Path": "Element/Common/Configuration/Source/Workbench/IPC/Channel.rs",
-			"Evidence": [
-				"Wire:file:delete",
-				"HandlerRegistry:file:delete"
-			],
+			"Evidence": ["Wire:file:delete", "HandlerRegistry:file:delete"],
 			"InFlight": false,
 			"Task": ""
 		},
@@ -49398,10 +48899,7 @@
 			"Provider": "IPC",
 			"Owner": "Common",
 			"Path": "Element/Common/Configuration/Source/Workbench/IPC/Channel.rs",
-			"Evidence": [
-				"Wire:file:exists",
-				"HandlerRegistry:file:exists"
-			],
+			"Evidence": ["Wire:file:exists", "HandlerRegistry:file:exists"],
 			"InFlight": false,
 			"Task": ""
 		},
@@ -49413,10 +48911,7 @@
 			"Provider": "IPC",
 			"Owner": "Common",
 			"Path": "Element/Common/Configuration/Source/Workbench/IPC/Channel.rs",
-			"Evidence": [
-				"Wire:file:mkdir",
-				"HandlerRegistry:file:mkdir"
-			],
+			"Evidence": ["Wire:file:mkdir", "HandlerRegistry:file:mkdir"],
 			"InFlight": false,
 			"Task": ""
 		},
@@ -49428,10 +48923,7 @@
 			"Provider": "IPC",
 			"Owner": "Common",
 			"Path": "Element/Common/Configuration/Source/Workbench/IPC/Channel.rs",
-			"Evidence": [
-				"Wire:file:move",
-				"HandlerRegistry:file:move"
-			],
+			"Evidence": ["Wire:file:move", "HandlerRegistry:file:move"],
 			"InFlight": false,
 			"Task": ""
 		},
@@ -49443,10 +48935,7 @@
 			"Provider": "IPC",
 			"Owner": "Common",
 			"Path": "Element/Common/Configuration/Source/Workbench/IPC/Channel.rs",
-			"Evidence": [
-				"Wire:file:open",
-				"DispatchMatch:prefix:file:"
-			],
+			"Evidence": ["Wire:file:open", "DispatchMatch:prefix:file:"],
 			"InFlight": false,
 			"Task": ""
 		},
@@ -49458,10 +48947,7 @@
 			"Provider": "IPC",
 			"Owner": "Common",
 			"Path": "Element/Common/Configuration/Source/Workbench/IPC/Channel.rs",
-			"Evidence": [
-				"Wire:file:read",
-				"HandlerRegistry:file:read"
-			],
+			"Evidence": ["Wire:file:read", "HandlerRegistry:file:read"],
 			"InFlight": false,
 			"Task": ""
 		},
@@ -49488,10 +48974,7 @@
 			"Provider": "IPC",
 			"Owner": "Common",
 			"Path": "Element/Common/Configuration/Source/Workbench/IPC/Channel.rs",
-			"Evidence": [
-				"Wire:file:readdir",
-				"HandlerRegistry:file:readdir"
-			],
+			"Evidence": ["Wire:file:readdir", "HandlerRegistry:file:readdir"],
 			"InFlight": false,
 			"Task": ""
 		},
@@ -49503,10 +48986,7 @@
 			"Provider": "IPC",
 			"Owner": "Common",
 			"Path": "Element/Common/Configuration/Source/Workbench/IPC/Channel.rs",
-			"Evidence": [
-				"Wire:file:readFile",
-				"DispatchMatch:prefix:file:"
-			],
+			"Evidence": ["Wire:file:readFile", "DispatchMatch:prefix:file:"],
 			"InFlight": false,
 			"Task": ""
 		},
@@ -49518,10 +48998,7 @@
 			"Provider": "IPC",
 			"Owner": "Common",
 			"Path": "Element/Common/Configuration/Source/Workbench/IPC/Channel.rs",
-			"Evidence": [
-				"Wire:file:realpath",
-				"HandlerRegistry:file:realpath"
-			],
+			"Evidence": ["Wire:file:realpath", "HandlerRegistry:file:realpath"],
 			"InFlight": false,
 			"Task": ""
 		},
@@ -49533,10 +49010,7 @@
 			"Provider": "IPC",
 			"Owner": "Common",
 			"Path": "Element/Common/Configuration/Source/Workbench/IPC/Channel.rs",
-			"Evidence": [
-				"Wire:file:rename",
-				"DispatchMatch:prefix:file:"
-			],
+			"Evidence": ["Wire:file:rename", "DispatchMatch:prefix:file:"],
 			"InFlight": false,
 			"Task": ""
 		},
@@ -49548,10 +49022,7 @@
 			"Provider": "IPC",
 			"Owner": "Common",
 			"Path": "Element/Common/Configuration/Source/Workbench/IPC/Channel.rs",
-			"Evidence": [
-				"Wire:file:stat",
-				"HandlerRegistry:file:stat"
-			],
+			"Evidence": ["Wire:file:stat", "HandlerRegistry:file:stat"],
 			"InFlight": false,
 			"Task": ""
 		},
@@ -49563,10 +49034,7 @@
 			"Provider": "IPC",
 			"Owner": "Common",
 			"Path": "Element/Common/Configuration/Source/Workbench/IPC/Channel.rs",
-			"Evidence": [
-				"Wire:file:unwatch",
-				"HandlerRegistry:file:unwatch"
-			],
+			"Evidence": ["Wire:file:unwatch", "HandlerRegistry:file:unwatch"],
 			"InFlight": false,
 			"Task": ""
 		},
@@ -49578,10 +49046,7 @@
 			"Provider": "IPC",
 			"Owner": "Common",
 			"Path": "Element/Common/Configuration/Source/Workbench/IPC/Channel.rs",
-			"Evidence": [
-				"Wire:file:watch",
-				"HandlerRegistry:file:watch"
-			],
+			"Evidence": ["Wire:file:watch", "HandlerRegistry:file:watch"],
 			"InFlight": false,
 			"Task": ""
 		},
@@ -49593,10 +49058,7 @@
 			"Provider": "IPC",
 			"Owner": "Common",
 			"Path": "Element/Common/Configuration/Source/Workbench/IPC/Channel.rs",
-			"Evidence": [
-				"Wire:file:write",
-				"HandlerRegistry:file:write"
-			],
+			"Evidence": ["Wire:file:write", "HandlerRegistry:file:write"],
 			"InFlight": false,
 			"Task": ""
 		},
@@ -49623,10 +49085,7 @@
 			"Provider": "IPC",
 			"Owner": "Common",
 			"Path": "Element/Common/Configuration/Source/Workbench/IPC/Channel.rs",
-			"Evidence": [
-				"Wire:file:writeFile",
-				"DispatchMatch:prefix:file:"
-			],
+			"Evidence": ["Wire:file:writeFile", "DispatchMatch:prefix:file:"],
 			"InFlight": false,
 			"Task": ""
 		},
@@ -49668,10 +49127,7 @@
 			"Provider": "IPC",
 			"Owner": "Common",
 			"Path": "Element/Common/Configuration/Source/Workbench/IPC/Channel.rs",
-			"Evidence": [
-				"Wire:git:cancel",
-				"DispatchMatch:prefix:git:"
-			],
+			"Evidence": ["Wire:git:cancel", "DispatchMatch:prefix:git:"],
 			"InFlight": false,
 			"Task": ""
 		},
@@ -49683,10 +49139,7 @@
 			"Provider": "IPC",
 			"Owner": "Common",
 			"Path": "Element/Common/Configuration/Source/Workbench/IPC/Channel.rs",
-			"Evidence": [
-				"Wire:git:checkout",
-				"DispatchMatch:prefix:git:"
-			],
+			"Evidence": ["Wire:git:checkout", "DispatchMatch:prefix:git:"],
 			"InFlight": false,
 			"Task": ""
 		},
@@ -49698,10 +49151,7 @@
 			"Provider": "IPC",
 			"Owner": "Common",
 			"Path": "Element/Common/Configuration/Source/Workbench/IPC/Channel.rs",
-			"Evidence": [
-				"Wire:git:clone",
-				"DispatchMatch:prefix:git:"
-			],
+			"Evidence": ["Wire:git:clone", "DispatchMatch:prefix:git:"],
 			"InFlight": false,
 			"Task": ""
 		},
@@ -49713,10 +49163,7 @@
 			"Provider": "IPC",
 			"Owner": "Common",
 			"Path": "Element/Common/Configuration/Source/Workbench/IPC/Channel.rs",
-			"Evidence": [
-				"Wire:git:exec",
-				"DispatchMatch:prefix:git:"
-			],
+			"Evidence": ["Wire:git:exec", "DispatchMatch:prefix:git:"],
 			"InFlight": false,
 			"Task": ""
 		},
@@ -49728,10 +49175,7 @@
 			"Provider": "IPC",
 			"Owner": "Common",
 			"Path": "Element/Common/Configuration/Source/Workbench/IPC/Channel.rs",
-			"Evidence": [
-				"Wire:git:fetch",
-				"DispatchMatch:prefix:git:"
-			],
+			"Evidence": ["Wire:git:fetch", "DispatchMatch:prefix:git:"],
 			"InFlight": false,
 			"Task": ""
 		},
@@ -49743,10 +49187,7 @@
 			"Provider": "IPC",
 			"Owner": "Common",
 			"Path": "Element/Common/Configuration/Source/Workbench/IPC/Channel.rs",
-			"Evidence": [
-				"Wire:git:isAvailable",
-				"DispatchMatch:prefix:git:"
-			],
+			"Evidence": ["Wire:git:isAvailable", "DispatchMatch:prefix:git:"],
 			"InFlight": false,
 			"Task": ""
 		},
@@ -49758,10 +49199,7 @@
 			"Provider": "IPC",
 			"Owner": "Common",
 			"Path": "Element/Common/Configuration/Source/Workbench/IPC/Channel.rs",
-			"Evidence": [
-				"Wire:git:pull",
-				"DispatchMatch:prefix:git:"
-			],
+			"Evidence": ["Wire:git:pull", "DispatchMatch:prefix:git:"],
 			"InFlight": false,
 			"Task": ""
 		},
@@ -49773,10 +49211,7 @@
 			"Provider": "IPC",
 			"Owner": "Common",
 			"Path": "Element/Common/Configuration/Source/Workbench/IPC/Channel.rs",
-			"Evidence": [
-				"Wire:git:push",
-				"DispatchMatch:prefix:git:"
-			],
+			"Evidence": ["Wire:git:push", "DispatchMatch:prefix:git:"],
 			"InFlight": false,
 			"Task": ""
 		},
@@ -49788,10 +49223,7 @@
 			"Provider": "IPC",
 			"Owner": "Common",
 			"Path": "Element/Common/Configuration/Source/Workbench/IPC/Channel.rs",
-			"Evidence": [
-				"Wire:git:revListCount",
-				"DispatchMatch:prefix:git:"
-			],
+			"Evidence": ["Wire:git:revListCount", "DispatchMatch:prefix:git:"],
 			"InFlight": false,
 			"Task": ""
 		},
@@ -49803,10 +49235,7 @@
 			"Provider": "IPC",
 			"Owner": "Common",
 			"Path": "Element/Common/Configuration/Source/Workbench/IPC/Channel.rs",
-			"Evidence": [
-				"Wire:git:revParse",
-				"DispatchMatch:prefix:git:"
-			],
+			"Evidence": ["Wire:git:revParse", "DispatchMatch:prefix:git:"],
 			"InFlight": false,
 			"Task": ""
 		},
@@ -49848,10 +49277,7 @@
 			"Provider": "IPC",
 			"Owner": "Common",
 			"Path": "Element/Common/Configuration/Source/Workbench/IPC/Channel.rs",
-			"Evidence": [
-				"Wire:history:clear",
-				"HandlerRegistry:history:clear"
-			],
+			"Evidence": ["Wire:history:clear", "HandlerRegistry:history:clear"],
 			"InFlight": false,
 			"Task": ""
 		},
@@ -49908,10 +49334,7 @@
 			"Provider": "IPC",
 			"Owner": "Common",
 			"Path": "Element/Common/Configuration/Source/Workbench/IPC/Channel.rs",
-			"Evidence": [
-				"Wire:history:push",
-				"HandlerRegistry:history:push"
-			],
+			"Evidence": ["Wire:history:push", "HandlerRegistry:history:push"],
 			"InFlight": false,
 			"Task": ""
 		},
@@ -50013,10 +49436,7 @@
 			"Provider": "IPC",
 			"Owner": "Common",
 			"Path": "Element/Common/Configuration/Source/Workbench/IPC/Channel.rs",
-			"Evidence": [
-				"Wire:label:getBase",
-				"HandlerRegistry:label:getBase"
-			],
+			"Evidence": ["Wire:label:getBase", "HandlerRegistry:label:getBase"],
 			"InFlight": false,
 			"Task": ""
 		},
@@ -50028,10 +49448,7 @@
 			"Provider": "IPC",
 			"Owner": "Common",
 			"Path": "Element/Common/Configuration/Source/Workbench/IPC/Channel.rs",
-			"Evidence": [
-				"Wire:label:getUri",
-				"HandlerRegistry:label:getUri"
-			],
+			"Evidence": ["Wire:label:getUri", "HandlerRegistry:label:getUri"],
 			"InFlight": false,
 			"Task": ""
 		},
@@ -50403,10 +49820,7 @@
 			"Provider": "IPC",
 			"Owner": "Common",
 			"Path": "Element/Common/Configuration/Source/Workbench/IPC/Channel.rs",
-			"Evidence": [
-				"Wire:model:close",
-				"HandlerRegistry:model:close"
-			],
+			"Evidence": ["Wire:model:close", "HandlerRegistry:model:close"],
 			"InFlight": false,
 			"Task": ""
 		},
@@ -50418,10 +49832,7 @@
 			"Provider": "IPC",
 			"Owner": "Common",
 			"Path": "Element/Common/Configuration/Source/Workbench/IPC/Channel.rs",
-			"Evidence": [
-				"Wire:model:get",
-				"HandlerRegistry:model:get"
-			],
+			"Evidence": ["Wire:model:get", "HandlerRegistry:model:get"],
 			"InFlight": false,
 			"Task": ""
 		},
@@ -50433,10 +49844,7 @@
 			"Provider": "IPC",
 			"Owner": "Common",
 			"Path": "Element/Common/Configuration/Source/Workbench/IPC/Channel.rs",
-			"Evidence": [
-				"Wire:model:getAll",
-				"HandlerRegistry:model:getAll"
-			],
+			"Evidence": ["Wire:model:getAll", "HandlerRegistry:model:getAll"],
 			"InFlight": false,
 			"Task": ""
 		},
@@ -50448,10 +49856,7 @@
 			"Provider": "IPC",
 			"Owner": "Common",
 			"Path": "Element/Common/Configuration/Source/Workbench/IPC/Channel.rs",
-			"Evidence": [
-				"Wire:model:open",
-				"HandlerRegistry:model:open"
-			],
+			"Evidence": ["Wire:model:open", "HandlerRegistry:model:open"],
 			"InFlight": false,
 			"Task": ""
 		},
@@ -50463,10 +49868,7 @@
 			"Provider": "IPC",
 			"Owner": "Common",
 			"Path": "Element/Common/Configuration/Source/Workbench/IPC/Channel.rs",
-			"Evidence": [
-				"Wire:model:revert",
-				"HandlerRegistry:model:revert"
-			],
+			"Evidence": ["Wire:model:revert", "HandlerRegistry:model:revert"],
 			"InFlight": false,
 			"Task": ""
 		},
@@ -50688,10 +50090,7 @@
 			"Provider": "IPC",
 			"Owner": "Common",
 			"Path": "Element/Common/Configuration/Source/Workbench/IPC/Channel.rs",
-			"Evidence": [
-				"Wire:output:append",
-				"HandlerRegistry:output:append"
-			],
+			"Evidence": ["Wire:output:append", "HandlerRegistry:output:append"],
 			"InFlight": false,
 			"Task": ""
 		},
@@ -50718,10 +50117,7 @@
 			"Provider": "IPC",
 			"Owner": "Common",
 			"Path": "Element/Common/Configuration/Source/Workbench/IPC/Channel.rs",
-			"Evidence": [
-				"Wire:output:clear",
-				"HandlerRegistry:output:clear"
-			],
+			"Evidence": ["Wire:output:clear", "HandlerRegistry:output:clear"],
 			"InFlight": false,
 			"Task": ""
 		},
@@ -50733,10 +50129,7 @@
 			"Provider": "IPC",
 			"Owner": "Common",
 			"Path": "Element/Common/Configuration/Source/Workbench/IPC/Channel.rs",
-			"Evidence": [
-				"Wire:output:create",
-				"HandlerRegistry:output:create"
-			],
+			"Evidence": ["Wire:output:create", "HandlerRegistry:output:create"],
 			"InFlight": false,
 			"Task": ""
 		},
@@ -50778,10 +50171,7 @@
 			"Provider": "IPC",
 			"Owner": "Common",
 			"Path": "Element/Common/Configuration/Source/Workbench/IPC/Channel.rs",
-			"Evidence": [
-				"Wire:output:show",
-				"HandlerRegistry:output:show"
-			],
+			"Evidence": ["Wire:output:show", "HandlerRegistry:output:show"],
 			"InFlight": false,
 			"Task": ""
 		},
@@ -50868,10 +50258,7 @@
 			"Provider": "IPC",
 			"Owner": "Common",
 			"Path": "Element/Common/Configuration/Source/Workbench/IPC/Channel.rs",
-			"Evidence": [
-				"Wire:progress:end",
-				"HandlerRegistry:progress:end"
-			],
+			"Evidence": ["Wire:progress:end", "HandlerRegistry:progress:end"],
 			"InFlight": false,
 			"Task": ""
 		},
@@ -50928,10 +50315,7 @@
 			"Provider": "IPC",
 			"Owner": "Common",
 			"Path": "Element/Common/Configuration/Source/Workbench/IPC/Channel.rs",
-			"Evidence": [
-				"Wire:search:cancel",
-				"DispatchMatch:prefix:search:"
-			],
+			"Evidence": ["Wire:search:cancel", "DispatchMatch:prefix:search:"],
 			"InFlight": false,
 			"Task": ""
 		},
@@ -50958,10 +50342,7 @@
 			"Provider": "IPC",
 			"Owner": "Common",
 			"Path": "Element/Common/Configuration/Source/Workbench/IPC/Channel.rs",
-			"Evidence": [
-				"Wire:storage:close",
-				"DispatchMatch:prefix:storage:"
-			],
+			"Evidence": ["Wire:storage:close", "DispatchMatch:prefix:storage:"],
 			"InFlight": false,
 			"Task": ""
 		},
@@ -50988,10 +50369,7 @@
 			"Provider": "IPC",
 			"Owner": "Common",
 			"Path": "Element/Common/Configuration/Source/Workbench/IPC/Channel.rs",
-			"Evidence": [
-				"Wire:storage:get",
-				"HandlerRegistry:storage:get"
-			],
+			"Evidence": ["Wire:storage:get", "HandlerRegistry:storage:get"],
 			"InFlight": false,
 			"Task": ""
 		},
@@ -51033,10 +50411,7 @@
 			"Provider": "IPC",
 			"Owner": "Common",
 			"Path": "Element/Common/Configuration/Source/Workbench/IPC/Channel.rs",
-			"Evidence": [
-				"Wire:storage:keys",
-				"HandlerRegistry:storage:keys"
-			],
+			"Evidence": ["Wire:storage:keys", "HandlerRegistry:storage:keys"],
 			"InFlight": false,
 			"Task": ""
 		},
@@ -51063,10 +50438,7 @@
 			"Provider": "IPC",
 			"Owner": "Common",
 			"Path": "Element/Common/Configuration/Source/Workbench/IPC/Channel.rs",
-			"Evidence": [
-				"Wire:storage:set",
-				"HandlerRegistry:storage:set"
-			],
+			"Evidence": ["Wire:storage:set", "HandlerRegistry:storage:set"],
 			"InFlight": false,
 			"Task": ""
 		},
@@ -51168,10 +50540,7 @@
 			"Provider": "IPC",
 			"Owner": "Common",
 			"Path": "Element/Common/Configuration/Source/Workbench/IPC/Channel.rs",
-			"Evidence": [
-				"Wire:textFile:read",
-				"HandlerRegistry:textFile:read"
-			],
+			"Evidence": ["Wire:textFile:read", "HandlerRegistry:textFile:read"],
 			"InFlight": false,
 			"Task": ""
 		},
@@ -51198,10 +50567,7 @@
 			"Provider": "IPC",
 			"Owner": "Common",
 			"Path": "Element/Common/Configuration/Source/Workbench/IPC/Channel.rs",
-			"Evidence": [
-				"Wire:textFile:save",
-				"HandlerRegistry:textFile:save"
-			],
+			"Evidence": ["Wire:textFile:save", "HandlerRegistry:textFile:save"],
 			"InFlight": false,
 			"Task": ""
 		},
@@ -51303,10 +50669,7 @@
 			"Provider": "IPC",
 			"Owner": "Common",
 			"Path": "Element/Common/Configuration/Source/Workbench/IPC/Channel.rs",
-			"Evidence": [
-				"Wire:terminal:hide",
-				"HandlerRegistry:terminal:hide"
-			],
+			"Evidence": ["Wire:terminal:hide", "HandlerRegistry:terminal:hide"],
 			"InFlight": false,
 			"Task": ""
 		},
@@ -51333,10 +50696,7 @@
 			"Provider": "IPC",
 			"Owner": "Common",
 			"Path": "Element/Common/Configuration/Source/Workbench/IPC/Channel.rs",
-			"Evidence": [
-				"Wire:terminal:show",
-				"HandlerRegistry:terminal:show"
-			],
+			"Evidence": ["Wire:terminal:show", "HandlerRegistry:terminal:show"],
 			"InFlight": false,
 			"Task": ""
 		},
@@ -51468,10 +50828,7 @@
 			"Provider": "IPC",
 			"Owner": "Common",
 			"Path": "Element/Common/Configuration/Source/Workbench/IPC/Channel.rs",
-			"Evidence": [
-				"Wire:themes:list",
-				"HandlerRegistry:themes:list"
-			],
+			"Evidence": ["Wire:themes:list", "HandlerRegistry:themes:list"],
 			"InFlight": false,
 			"Task": ""
 		},
@@ -51483,10 +50840,7 @@
 			"Provider": "IPC",
 			"Owner": "Common",
 			"Path": "Element/Common/Configuration/Source/Workbench/IPC/Channel.rs",
-			"Evidence": [
-				"Wire:themes:set",
-				"HandlerRegistry:themes:set"
-			],
+			"Evidence": ["Wire:themes:set", "HandlerRegistry:themes:set"],
 			"InFlight": false,
 			"Task": ""
 		},
@@ -51903,10 +51257,7 @@
 			"Provider": "IPC",
 			"Owner": "Common",
 			"Path": "Element/Common/Configuration/Source/Workbench/IPC/Channel.rs",
-			"Evidence": [
-				"Wire:workspace:find",
-				"DispatchMatch:exact"
-			],
+			"Evidence": ["Wire:workspace:find", "DispatchMatch:exact"],
 			"InFlight": false,
 			"Task": ""
 		},
@@ -51918,10 +51269,7 @@
 			"Provider": "IPC",
 			"Owner": "Common",
 			"Path": "Element/Common/Configuration/Source/Workbench/IPC/Channel.rs",
-			"Evidence": [
-				"Wire:workspace:findFiles",
-				"DispatchMatch:exact"
-			],
+			"Evidence": ["Wire:workspace:findFiles", "DispatchMatch:exact"],
 			"InFlight": false,
 			"Task": ""
 		},
@@ -51993,10 +51341,7 @@
 			"Provider": "IPC",
 			"Owner": "Common",
 			"Path": "Element/Common/Configuration/Source/Workbench/IPC/Channel.rs",
-			"Evidence": [
-				"Wire:tree:getChildren",
-				"DispatchMatch:prefix:tree:"
-			],
+			"Evidence": ["Wire:tree:getChildren", "DispatchMatch:prefix:tree:"],
 			"InFlight": false,
 			"Task": ""
 		},
@@ -52008,10 +51353,7 @@
 			"Provider": "IPC",
 			"Owner": "Common",
 			"Path": "Element/Common/Configuration/Source/Workbench/IPC/Channel.rs",
-			"Evidence": [
-				"Wire:tree:reveal",
-				"DispatchMatch:prefix:tree:"
-			],
+			"Evidence": ["Wire:tree:reveal", "DispatchMatch:prefix:tree:"],
 			"InFlight": false,
 			"Task": ""
 		},
@@ -52098,10 +51440,7 @@
 			"Provider": "IPC",
 			"Owner": "Common",
 			"Path": "Element/Common/Configuration/Source/Workbench/IPC/Channel.rs",
-			"Evidence": [
-				"Wire:tree:hasResolve",
-				"DispatchMatch:prefix:tree:"
-			],
+			"Evidence": ["Wire:tree:hasResolve", "DispatchMatch:prefix:tree:"],
 			"InFlight": false,
 			"Task": ""
 		},
@@ -52278,10 +51617,7 @@
 			"Provider": "IPC",
 			"Owner": "Common",
 			"Path": "Element/Common/Configuration/Source/Workbench/IPC/Channel.rs",
-			"Evidence": [
-				"Wire:tasks:getTasks",
-				"DispatchMatch:prefix:tasks:"
-			],
+			"Evidence": ["Wire:tasks:getTasks", "DispatchMatch:prefix:tasks:"],
 			"InFlight": false,
 			"Task": ""
 		},
@@ -52308,10 +51644,7 @@
 			"Provider": "IPC",
 			"Owner": "Common",
 			"Path": "Element/Common/Configuration/Source/Workbench/IPC/Channel.rs",
-			"Evidence": [
-				"Wire:auth:getSessions",
-				"DispatchMatch:prefix:auth:"
-			],
+			"Evidence": ["Wire:auth:getSessions", "DispatchMatch:prefix:auth:"],
 			"InFlight": false,
 			"Task": ""
 		},
@@ -52368,10 +51701,7 @@
 			"Provider": "IPC",
 			"Owner": "Common",
 			"Path": "Element/Common/Configuration/Source/Workbench/IPC/Channel.rs",
-			"Evidence": [
-				"Wire:mountain_get_status",
-				"DispatchMatch:exact"
-			],
+			"Evidence": ["Wire:mountain_get_status", "DispatchMatch:exact"],
 			"InFlight": false,
 			"Task": ""
 		},
@@ -52413,10 +51743,7 @@
 			"Provider": "IPC",
 			"Owner": "Common",
 			"Path": "Element/Common/Configuration/Source/Workbench/IPC/Channel.rs",
-			"Evidence": [
-				"Wire:dialog:showOpenDialog",
-				"DispatchMatch:exact"
-			],
+			"Evidence": ["Wire:dialog:showOpenDialog", "DispatchMatch:exact"],
 			"InFlight": false,
 			"Task": ""
 		},
@@ -52428,10 +51755,7 @@
 			"Provider": "IPC",
 			"Owner": "Common",
 			"Path": "Element/Common/Configuration/Source/Workbench/IPC/Channel.rs",
-			"Evidence": [
-				"Wire:dialog:showSaveDialog",
-				"DispatchMatch:exact"
-			],
+			"Evidence": ["Wire:dialog:showSaveDialog", "DispatchMatch:exact"],
 			"InFlight": false,
 			"Task": ""
 		},
@@ -53898,10 +53222,7 @@
 			"Provider": "IPC",
 			"Owner": "Common",
 			"Path": "Element/Common/Configuration/Source/Workbench/IPC/Channel.rs",
-			"Evidence": [
-				"Wire:logger:setLogLevel",
-				"DispatchMatch:exact"
-			],
+			"Evidence": ["Wire:logger:setLogLevel", "DispatchMatch:exact"],
 			"InFlight": false,
 			"Task": ""
 		},
@@ -54018,10 +53339,7 @@
 			"Provider": "IPC",
 			"Owner": "Common",
 			"Path": "Element/Common/Configuration/Source/Workbench/IPC/Channel.rs",
-			"Evidence": [
-				"Wire:update:setInternalOrg",
-				"DispatchMatch:exact"
-			],
+			"Evidence": ["Wire:update:setInternalOrg", "DispatchMatch:exact"],
 			"InFlight": false,
 			"Task": ""
 		},
@@ -54048,10 +53366,7 @@
 			"Provider": "IPC",
 			"Owner": "Common",
 			"Path": "Element/Common/Configuration/Source/Workbench/IPC/Channel.rs",
-			"Evidence": [
-				"Wire:window:getZoom",
-				"DispatchMatch:prefix:window:"
-			],
+			"Evidence": ["Wire:window:getZoom", "DispatchMatch:prefix:window:"],
 			"InFlight": false,
 			"Task": ""
 		},
@@ -54093,10 +53408,7 @@
 			"Provider": "IPC",
 			"Owner": "Common",
 			"Path": "Element/Common/Configuration/Source/Workbench/IPC/Channel.rs",
-			"Evidence": [
-				"Wire:window:setZoom",
-				"DispatchMatch:prefix:window:"
-			],
+			"Evidence": ["Wire:window:setZoom", "DispatchMatch:prefix:window:"],
 			"InFlight": false,
 			"Task": ""
 		},
@@ -54153,10 +53465,7 @@
 			"Provider": "IPC",
 			"Owner": "Common",
 			"Path": "Element/Common/Configuration/Source/Workbench/IPC/Channel.rs",
-			"Evidence": [
-				"Wire:sign:sign",
-				"DispatchMatch:prefix:sign:"
-			],
+			"Evidence": ["Wire:sign:sign", "DispatchMatch:prefix:sign:"],
 			"InFlight": false,
 			"Task": ""
 		},
@@ -54183,10 +53492,7 @@
 			"Provider": "IPC",
 			"Owner": "Common",
 			"Path": "Element/Common/Configuration/Source/Workbench/IPC/Channel.rs",
-			"Evidence": [
-				"Wire:sign:validate",
-				"DispatchMatch:prefix:sign:"
-			],
+			"Evidence": ["Wire:sign:validate", "DispatchMatch:prefix:sign:"],
 			"InFlight": false,
 			"Task": ""
 		},
@@ -54603,10 +53909,7 @@
 			"Provider": "IPC",
 			"Owner": "Common",
 			"Path": "Element/Common/Configuration/Source/Workbench/IPC/Channel.rs",
-			"Evidence": [
-				"Wire:test:getResults",
-				"DispatchMatch:prefix:test:"
-			],
+			"Evidence": ["Wire:test:getResults", "DispatchMatch:prefix:test:"],
 			"InFlight": false,
 			"Task": ""
 		},
@@ -54618,10 +53921,7 @@
 			"Provider": "IPC",
 			"Owner": "Common",
 			"Path": "Element/Common/Configuration/Source/Workbench/IPC/Channel.rs",
-			"Evidence": [
-				"Wire:test:addResult",
-				"DispatchMatch:prefix:test:"
-			],
+			"Evidence": ["Wire:test:addResult", "DispatchMatch:prefix:test:"],
 			"InFlight": false,
 			"Task": ""
 		},
@@ -57393,10 +56693,7 @@
 			"Provider": "IPC",
 			"Owner": "Common",
 			"Path": "Element/Common/Configuration/Source/Workbench/IPC/Channel.rs",
-			"Evidence": [
-				"Wire:text:open",
-				"DispatchMatch:prefix:text:"
-			],
+			"Evidence": ["Wire:text:open", "DispatchMatch:prefix:text:"],
 			"InFlight": false,
 			"Task": ""
 		},
@@ -57408,10 +56705,7 @@
 			"Provider": "IPC",
 			"Owner": "Common",
 			"Path": "Element/Common/Configuration/Source/Workbench/IPC/Channel.rs",
-			"Evidence": [
-				"Wire:url:openExternal",
-				"DispatchMatch:prefix:url:"
-			],
+			"Evidence": ["Wire:url:openExternal", "DispatchMatch:prefix:url:"],
 			"InFlight": false,
 			"Task": ""
 		},
@@ -62605,9 +61899,7 @@
 			"Declaration": "VSCode module tree",
 			"Path": "Element/Mountain/Configuration/Source/VSCode.rs",
 			"Rows": 13,
-			"DerivedFrom": [
-				"Element/Mountain/Configuration/Source/VSCode"
-			],
+			"DerivedFrom": ["Element/Mountain/Configuration/Source/VSCode"],
 			"Candidate": "Grammar::ModuleTree!",
 			"Owner": "Maintain",
 			"Status": "Applied (procedural ModuleTree derivation, SurfaceRows dedup); 13 implemented, 0 missing"
@@ -62715,9 +62007,7 @@
 			"Declaration": "RenderPolicy RouteFacts splice",
 			"Path": "Element/Maintain/Configuration/Source/Codegen/Generator/Reverse.rs",
 			"Rows": 684,
-			"DerivedFrom": [
-				"Derive::Reverse rows"
-			],
+			"DerivedFrom": ["Derive::Reverse rows"],
 			"Candidate": "tsrs render path",
 			"Owner": "Cocoon",
 			"Status": "Completed; splice replaced by tsrs pipeline; ReverseRoutes 688 rows preserved"

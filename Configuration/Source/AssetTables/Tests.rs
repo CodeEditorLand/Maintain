@@ -31,56 +31,56 @@ use super::{
 
 fn Fact_Text() -> String {
 	let Fact = serde_json::json!({
-		"Schema":"Land.VSCodeContributions/1",
-		"Scanned":3,
-		"Skipped":0,
 		"Extensions":[
 			{
-				"ID":"acme.two",
 				"Directory":"theme-none",
+				"ID":"acme.two",
 				"Themes":[
 					{
 						"ID":"Plain Icons",
 						"Kind":"iconTheme",
 						"Label":"Plain Icons",
-						"UITheme":"",
 						"Path":"./icons/plain.json",
+						"UITheme":"",
 					},
 				],
 			},
 			{
-				"ID":"acme.one",
 				"Directory":"theme-acme",
+				"ID":"acme.one",
 				"Themes":[
 					{
 						"ID":"Acme Dark",
 						"Kind":"theme",
 						"Label":"%darkLabel%",
-						"UITheme":"vs-dark",
 						"Path":"./themes/dark.json",
+						"UITheme":"vs-dark",
 					},
 					{
 						"ID":"acme-icons",
 						"Kind":"iconTheme",
 						"Label":"%iconsLabel%",
-						"UITheme":"",
 						"Path":"./icons/acme.json",
+						"UITheme":"",
 					},
 					{
 						"ID":"acme-product",
 						"Kind":"productIconTheme",
 						"Label":"%missingLabel%",
-						"UITheme":"",
 						"Path":"./producticons/acme.json",
+						"UITheme":"",
 					},
 				],
 			},
 			{
-				"ID":"acme.empty",
 				"Directory":"no-themes",
+				"ID":"acme.empty",
 				"Themes":[],
 			},
 		],
+		"Scanned":3,
+		"Schema":"Land.VSCodeContributions/1",
+		"Skipped":0,
 	});
 
 	serde_json::to_string_pretty(&Fact).expect("fact json")
@@ -106,8 +106,11 @@ fn Fixture() -> InputFacts {
 
 	InputFacts {
 		Contributions,
+
 		NLS,
+
 		Absent_Optional_Inputs:Vec::new(),
+
 		Inputs:Vec::new(),
 	}
 }
@@ -439,7 +442,9 @@ fn Domain_Derives_From_Fixture_Caches_And_Verifies_Certificate() {
 	)
 	.expect("write optional nls");
 
-	let Appeared = Machine::New().Derive::<Domain>(&Input).expect("derive after optional appears");
+	let Appeared = Machine::New()
+		.Derive::<Domain>(&Input)
+		.expect("derive after optional appears");
 
 	assert_ne!(First.Certificate.Key, Appeared.Certificate.Key);
 

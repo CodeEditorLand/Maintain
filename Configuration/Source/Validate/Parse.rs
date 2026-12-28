@@ -73,10 +73,13 @@ use Syntactic::TypeScript::{
 pub struct Define_Row {
 	/// Define spelling (`__DEV__`, `import.meta.env.Capture`, ...).
 	pub Define:String,
+
 	/// Environment variable the define reads.
 	pub Env:String,
+
 	/// Default value when the environment variable is absent.
 	pub Default:String,
+
 	/// Kind (`Dev`, `Build`, `Env`).
 	pub Kind:String,
 }
@@ -86,42 +89,61 @@ pub struct Define_Row {
 pub struct Descriptor {
 	/// Generated profile name.
 	pub Name:String,
+
 	/// Base pair name.
 	pub Base:Option<String>,
+
 	/// Whether this is the `-reactor` variation.
 	pub Reactor:Option<bool>,
+
 	/// Cargo profile (`dev`, `release`, ...).
 	pub Cargo_Profile:Option<String>,
+
 	/// Route preset name.
 	pub Preset:Option<String>,
+
 	/// Shell dimension.
 	pub Shell:Option<String>,
+
 	/// Workbench dimension.
 	pub Workbench:Option<String>,
+
 	/// Extension-host dimension.
 	pub Extension_Host:Option<String>,
+
 	/// Transport dimension.
 	pub Transport:Option<String>,
+
 	/// Preset compile set.
 	pub Preset_Compile:Option<String>,
+
 	/// Land route id.
 	pub LandRoute:Option<String>,
+
 	/// Variant dimension.
 	pub Variant:Option<String>,
+
 	/// Pack dimension.
 	pub Pack:Option<String>,
+
 	/// Boot flag.
 	pub Boot:Option<bool>,
+
 	/// Product dimension.
 	pub Product:Option<String>,
+
 	/// Product flavor.
 	pub Flavor:Option<String>,
+
 	/// Icon variant key.
 	pub Icon:Option<String>,
+
 	/// Route features.
 	pub Route_Features:Vec<String>,
+
 	/// DevLog flag.
 	pub DevLog:Option<bool>,
+
 	/// Full feature list.
 	pub Features:Vec<String>,
 }
@@ -131,12 +153,16 @@ pub struct Descriptor {
 pub struct Preset_Row {
 	/// Shell dimension.
 	pub Shell:String,
+
 	/// Workbench dimension.
 	pub Workbench:String,
+
 	/// Extension-host dimension.
 	pub Extension_Host:String,
+
 	/// Transport dimension.
 	pub Transport:String,
+
 	/// Preset compile set.
 	pub Preset_Compile:String,
 }
@@ -146,6 +172,7 @@ pub struct Preset_Row {
 pub struct Generate_Entry {
 	/// Command function name (last path segment).
 	pub Name:String,
+
 	/// `feature:<name>` when the entry is `#[cfg(feature = "...")]`-gated, the
 	/// raw cfg predicate otherwise, `None` when unconditional.
 	pub Cfg:Option<String>,
@@ -156,6 +183,7 @@ pub struct Generate_Entry {
 pub struct Generate_Handler {
 	/// Commands in declaration order.
 	pub Entries:Vec<Generate_Entry>,
+
 	/// 1-based line of the `generate_handler` macro.
 	pub Start_Line:usize,
 }
@@ -165,10 +193,13 @@ pub struct Generate_Handler {
 pub struct Alias {
 	/// Profile TOML path.
 	pub Config:String,
+
 	/// `build` or `check`.
 	pub Verb:String,
+
 	/// Cargo package the alias targets (`Mountain` or `Rest`).
 	pub Package:String,
+
 	/// Features after `--features`.
 	pub Features:Vec<String>,
 }
@@ -178,10 +209,13 @@ pub struct Alias {
 pub enum Env_Kind {
 	/// `import.meta.env` with no member access.
 	Bare,
+
 	/// `import.meta.env.KEY`.
 	Dot,
+
 	/// `import.meta.env["KEY"]`.
 	Bracket,
+
 	/// `import.meta.env[expr]`.
 	Dynamic,
 }
@@ -191,8 +225,10 @@ pub enum Env_Kind {
 pub struct Env_Access {
 	/// Access shape.
 	pub Kind:Env_Kind,
+
 	/// Key for dotted and bracketed-literal accesses.
 	pub Key:Option<String>,
+
 	/// Byte offset of `import.meta.env` in the parsed text.
 	pub Index:usize,
 }
@@ -202,6 +238,7 @@ pub struct Env_Access {
 pub struct Runtime_Ts_Hit {
 	/// Pattern id, spelled like the JavaScript validator's ids.
 	pub ID:String,
+
 	/// Byte offset in the parsed text.
 	pub Index:usize,
 }
@@ -211,8 +248,10 @@ pub struct Runtime_Ts_Hit {
 pub struct Tier_Pick {
 	/// Default value.
 	pub Default:String,
+
 	/// Capability key passed as the first argument.
 	pub Key:String,
+
 	/// Union name without the `Tier` prefix and `Value` suffix.
 	pub Type_Name:String,
 }
@@ -222,14 +261,19 @@ pub struct Tier_Pick {
 pub struct Resolve_Flags {
 	/// `Env["__LAND_DEFINES__"]` appears.
 	pub Env_Land_Defines:bool,
+
 	/// `JSON.parse(Raw)` appears.
 	pub JSON_Parse_Raw:bool,
+
 	/// `for (const Row of DefineTable)` appears.
 	pub Iterates_Table:bool,
+
 	/// `Out[Row.Define] = String(Dev)` appears.
 	pub Dev_Bare:bool,
+
 	/// `Out[Row.Define] = JSON.stringify(Increment)` appears.
 	pub Increment_JSON:bool,
+
 	/// `Out[Row.Define] = JSON.stringify(Env[Row.Env] ?? Row.Default)`
 	/// appears.
 	pub Env_JSON:bool,
@@ -240,12 +284,16 @@ pub struct Resolve_Flags {
 pub struct Sky_Define_Flags {
 	/// `...ResolveDefines(process.env)` spread appears.
 	pub Spreads_Resolve:bool,
+
 	/// `__LAND_ROUTE__: JSON.stringify(BakedRoute)` appears.
 	pub Land_Route:bool,
+
 	/// `__LandTier_Shim__: JSON.stringify(BakedTierShim)` appears.
 	pub Land_Tier_Shim:bool,
+
 	/// `Object.entries(BakedRoute.Tiers)` appears.
 	pub Tier_Entries:bool,
+
 	/// `` `import.meta.env.Tier${Capability}` `` appears.
 	pub Tier_Template:bool,
 }
@@ -255,6 +303,7 @@ pub struct Sky_Define_Flags {
 pub struct Sky_Baked_Flags {
 	/// `BakedRoute = ResolveRoute(process.env)` appears.
 	pub Baked_Route:bool,
+
 	/// `BakedRoute.Tiers["Shim"] ?? "None"` appears in the shim initialiser.
 	pub Tier_Shim_Fallback:bool,
 }
@@ -272,6 +321,7 @@ pub fn TOML(Text:&str, Source:&str) -> Result<toml::Value, String> {
 /// Read a dotted path from parsed TOML.
 pub fn Get_Path<'a>(
 	Value:&'a toml::Value,
+
 	Keys:&[&str],
 ) -> Option<&'a toml::Value> {
 	let mut Target = Value;
@@ -805,24 +855,43 @@ pub fn Extract_Descriptor_Entries(
 			}
 
 			let mut Name:Option<String> = None;
+
 			let mut Base:Option<String> = None;
+
 			let mut Reactor:Option<bool> = None;
+
 			let mut Cargo_Profile:Option<String> = None;
+
 			let mut Preset:Option<String> = None;
+
 			let mut Shell:Option<String> = None;
+
 			let mut Workbench:Option<String> = None;
+
 			let mut Extension_Host:Option<String> = None;
+
 			let mut Transport:Option<String> = None;
+
 			let mut Preset_Compile:Option<String> = None;
+
 			let mut LandRoute:Option<String> = None;
+
 			let mut Variant:Option<String> = None;
+
 			let mut Pack:Option<String> = None;
+
 			let mut Boot:Option<bool> = None;
+
 			let mut Product:Option<String> = None;
+
 			let mut Flavor:Option<String> = None;
+
 			let mut Icon:Option<String> = None;
+
 			let mut Route_Features:Vec<String> = Vec::new();
+
 			let mut DevLog:Option<bool> = None;
+
 			let mut Features:Vec<String> = Vec::new();
 
 			for Field in &Structure.fields {
@@ -1035,6 +1104,7 @@ pub fn Extract_Icon_Keys(Source:&str) -> Result<BTreeSet<String>, String> {
 /// existing `Derive::Define::Extract` syn extractor.
 pub fn Extract_Rust_Define_Table(
 	Source:&str,
+
 	Path:&str,
 ) -> Result<Vec<Define_Row>, String> {
 	let Rows = crate::Derive::Define::Extract::Fn::Fn(Source, Path)
@@ -1115,7 +1185,9 @@ fn Parse_Handler_Tokens(
 	let mut Index = 0usize;
 
 	let Flush = |Path_Segments:&mut Vec<String>,
+
 	             Pending_Cfg:&mut Option<String>,
+
 	             Entries:&mut Vec<Generate_Entry>| {
 		if let Some(Last) = Path_Segments.pop() {
 			Entries.push(Generate_Entry { Name:Last, Cfg:Pending_Cfg.take() });
@@ -1187,6 +1259,7 @@ fn Parse_Handler_Tokens(
 
 struct Handler_Visitor {
 	Entries:Vec<Generate_Entry>,
+
 	Found:bool,
 }
 
@@ -1240,6 +1313,7 @@ pub fn Extract_Generate_Handler(
 
 fn Find_Mod_Const_Strings(
 	Items:&[syn::Item],
+
 	Const_Name:&str,
 ) -> Option<Vec<String>> {
 	for Item in Items {
@@ -1257,7 +1331,9 @@ fn Find_Mod_Const_Strings(
 
 fn Find_Module_Const_Strings(
 	Items:&[syn::Item],
+
 	Module_Name:&str,
+
 	Const_Name:&str,
 ) -> Option<Vec<String>> {
 	for Item in Items {
@@ -1276,6 +1352,7 @@ fn Find_Module_Const_Strings(
 /// Parse one `pub mod Name { pub const Const:&[&str] = &[ … ]; }` table.
 pub fn Extract_String_Array(
 	Source:&str,
+
 	Module_Name:&str,
 ) -> Result<Option<Vec<String>>, String> {
 	let File = syn::parse_file(Source)
@@ -1287,6 +1364,7 @@ pub fn Extract_String_Array(
 /// Find a named constant array of strings anywhere in a Rust file.
 pub fn Extract_Named_Const_Strings(
 	Source:&str,
+
 	Const_Name:&str,
 ) -> Result<Option<Vec<String>>, String> {
 	let File = syn::parse_file(Source)
@@ -1301,6 +1379,7 @@ pub fn Extract_Named_Const_Strings(
 
 fn Find_Const_Strings_Recursive(
 	Items:&[syn::Item],
+
 	Const_Name:&str,
 ) -> Option<Vec<String>> {
 	for Item in Items {
@@ -1410,6 +1489,7 @@ pub fn Extract_Const_Literal_Count(Source:&str) -> Result<usize, String> {
 
 struct Language_Arms_Visitor {
 	Arms:Vec<String>,
+
 	Seen:BTreeSet<String>,
 }
 
@@ -1539,6 +1619,7 @@ fn Ends_With_Process(Expr:&Expression<'_>) -> bool {
 
 struct Define_Table_Visitor {
 	Rows:Vec<Define_Row>,
+
 	Found:bool,
 }
 
@@ -1559,8 +1640,11 @@ impl<'a> Visit<'a> for Define_Table_Visitor {
 						};
 
 						let mut Define:Option<String> = None;
+
 						let mut Env:Option<String> = None;
+
 						let mut Default:Option<String> = None;
+
 						let mut Kind:Option<String> = None;
 
 						for Property in &Object.properties {
@@ -1655,13 +1739,16 @@ pub fn Extract_Define_Table(Source:&str) -> Result<Vec<Define_Row>, String> {
 
 struct Env_Visitor {
 	Bases:Vec<usize>,
+
 	Dots:Vec<(usize, String)>,
+
 	Brackets:Vec<(usize, Option<String>)>,
 }
 
 impl<'a> Visit<'a> for Env_Visitor {
 	fn visit_static_member_expression(
 		&mut self,
+
 		It:&StaticMemberExpression<'a>,
 	) {
 		if It.property.name.as_str() == "env"
@@ -1679,6 +1766,7 @@ impl<'a> Visit<'a> for Env_Visitor {
 
 	fn visit_computed_member_expression(
 		&mut self,
+
 		It:&ComputedMemberExpression<'a>,
 	) {
 		if let Some(Start) = Env_Base_Start(&It.object) {
@@ -1720,6 +1808,7 @@ fn Env_Base_Start(Expr:&Expression<'_>) -> Option<usize> {
 /// Find every `import.meta.env` access in parsed TypeScript/JavaScript.
 pub fn Extract_Import_Meta_Env(
 	Source:&str,
+
 	File_Path:&str,
 ) -> Result<Vec<Env_Access>, String> {
 	let Allocator = Syntactic::TypeScript::Oxc::Allocator::default();
@@ -1796,6 +1885,7 @@ struct Process_Env_Visitor {
 impl<'a> Visit<'a> for Process_Env_Visitor {
 	fn visit_static_member_expression(
 		&mut self,
+
 		It:&StaticMemberExpression<'a>,
 	) {
 		if It.property.name.as_str() == "env" && Ends_With_Process(&It.object) {
@@ -1809,6 +1899,7 @@ impl<'a> Visit<'a> for Process_Env_Visitor {
 /// Find every `process.env` access in parsed TypeScript/JavaScript.
 pub fn Extract_Process_Env(
 	Source:&str,
+
 	File_Path:&str,
 ) -> Result<Vec<usize>, String> {
 	let Allocator = Syntactic::TypeScript::Oxc::Allocator::default();
@@ -1836,6 +1927,7 @@ struct Land_Tiers_Visitor {
 impl<'a> Visit<'a> for Land_Tiers_Visitor {
 	fn visit_static_member_expression(
 		&mut self,
+
 		It:&StaticMemberExpression<'a>,
 	) {
 		if It.property.name.as_str() == "__LandTiers" {
@@ -1849,6 +1941,7 @@ impl<'a> Visit<'a> for Land_Tiers_Visitor {
 /// Find every dotted `__LandTiers` member read in parsed TypeScript/JavaScript.
 pub fn Extract_Land_Tiers_Reads(
 	Source:&str,
+
 	File_Path:&str,
 ) -> Result<Vec<usize>, String> {
 	let Allocator = Syntactic::TypeScript::Oxc::Allocator::default();
@@ -1981,6 +2074,7 @@ impl<'a> Visit<'a> for Runtime_Ts_Visitor {
 /// Find runtime TypeScript parse/transpile API usage in parsed source.
 pub fn Extract_Runtime_Ts_Hits(
 	Source:&str,
+
 	File_Path:&str,
 ) -> Result<Vec<Runtime_Ts_Hit>, String> {
 	let Allocator = Syntactic::TypeScript::Oxc::Allocator::default();
@@ -2008,6 +2102,7 @@ struct Tier_Unions_Visitor {
 impl<'a> Visit<'a> for Tier_Unions_Visitor {
 	fn visit_ts_type_alias_declaration(
 		&mut self,
+
 		It:&TSTypeAliasDeclaration<'a>,
 	) {
 		let Name = It.id.name.as_str();
@@ -2275,6 +2370,7 @@ fn Is_Row_Member(Expr:&Expression<'_>, Property:&str) -> bool {
 impl<'a> Visit<'a> for Resolve_Visitor {
 	fn visit_computed_member_expression(
 		&mut self,
+
 		It:&ComputedMemberExpression<'a>,
 	) {
 		if Is_Ident(&It.object, "Env") {
@@ -2310,6 +2406,7 @@ impl<'a> Visit<'a> for Resolve_Visitor {
 
 	fn visit_assignment_expression(
 		&mut self,
+
 		It:&Syntactic::TypeScript::Oxc::Ast::ast::AssignmentExpression<'a>,
 	) {
 		if let AssignmentTarget::ComputedMemberExpression(Left) = &It.left {
@@ -2525,6 +2622,7 @@ struct Shim_Fallback_Visitor {
 impl<'a> Visit<'a> for Shim_Fallback_Visitor {
 	fn visit_logical_expression(
 		&mut self,
+
 		It:&Syntactic::TypeScript::Oxc::Ast::ast::LogicalExpression<'a>,
 	) {
 		if It.operator == LogicalOperator::Coalesce {
@@ -2632,6 +2730,7 @@ pub fn Extract_Sky_Baked_Flags(Source:&str) -> Result<Sky_Baked_Flags, String> {
 pub struct Runtime_Rust_Hit {
 	/// Pattern id, spelled like the JavaScript validator's ids.
 	pub ID:String,
+
 	/// 1-based line number from the syn/proc-macro2 span.
 	pub Line:usize,
 }
@@ -2662,7 +2761,9 @@ fn Is_Parser_Crate_Name(Name:&str) -> bool {
 
 fn Collect_Use_Bindings(
 	Tree:&syn::UseTree,
+
 	Root:Option<&str>,
+
 	Out:&mut std::collections::BTreeSet<String>,
 ) {
 	match Tree {
@@ -2807,9 +2908,7 @@ impl<'ast> syn::visit::Visit<'ast> for Runtime_Rust_Visitor {
 			let Name = First.ident.to_string();
 
 			let Shadowed = match Node.segments.len() {
-				1 => {
-					self.Local.contains(&Name) || self.Values.contains(&Name)
-				},
+				1 => self.Local.contains(&Name) || self.Values.contains(&Name),
 
 				_ => self.Local.contains(&Name),
 			};
@@ -2884,6 +2983,7 @@ pub fn Extract_Runtime_Rust_Hits(
 
 	let mut Bindings = Local_Binding_Visitor {
 		Names:std::collections::BTreeSet::new(),
+
 		Values:std::collections::BTreeSet::new(),
 	};
 
@@ -2891,7 +2991,9 @@ pub fn Extract_Runtime_Rust_Hits(
 
 	let mut Visitor = Runtime_Rust_Visitor {
 		Hits:Vec::new(),
+
 		Local:Bindings.Names,
+
 		Values:Bindings.Values,
 	};
 
@@ -2952,6 +3054,7 @@ pub fn Extract_Tauri_Plugins(Source:&str) -> Result<BTreeSet<String>, String> {
 
 fn Collect_Table_Macro_Names(
 	Tokens:proc_macro2::TokenStream,
+
 	Out:&mut Vec<String>,
 ) {
 	let List:Vec<proc_macro2::TokenTree> = Tokens.into_iter().collect();
@@ -3022,7 +3125,10 @@ pub fn Extract_Fact_Table_Names(Source:&str) -> Result<Vec<String>, String> {
 
 	// The `Table!` invocations live inside `pub fn Fn`, not at file top level:
 	// walk the whole token tree so nested macro calls are found too.
-	Collect_Table_Macro_Names(quote::ToTokens::to_token_stream(&File), &mut Out);
+	Collect_Table_Macro_Names(
+		quote::ToTokens::to_token_stream(&File),
+		&mut Out,
+	);
 
 	Out.sort();
 

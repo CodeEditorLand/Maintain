@@ -6,10 +6,10 @@
 //!   registry feature and capability gets one assignment per profile and 16
 //!   aggregated cells (2 plans x 8 flavors); every unavailable cell gets an
 //!   explicit omission policy; every feature/capability x flavor gets a
-//!   Legacy/Reactor parity row; the fresh matrix is diffed against the
-//!   accepted baseline; fork findings, hook coverage, requirement closure and
-//!   capability validity become typed findings; `Validate::Invariants`
-//!   computes the invariant rows.
+//!   Legacy/Reactor parity row; the fresh matrix is diffed against the accepted
+//!   baseline; fork findings, hook coverage, requirement closure and capability
+//!   validity become typed findings; `Validate::Invariants` computes the
+//!   invariant rows.
 //! - `Digest_Of(&Matrix)`: SHA-256 of the compact JSON with `Digest` cleared
 //!   through `Hosted::Digest::Bytes`.
 //!
@@ -17,8 +17,8 @@
 //!
 //! - Pure over the facts; no file reads and no writes.
 //! - The only classification decisions are the omission policy, the parity
-//!   status and the baseline diff; availability, strategy and reachability
-//!   come from FeatureCore snapshots unchanged.
+//!   status and the baseline diff; availability, strategy and reachability come
+//!   from FeatureCore snapshots unchanged.
 
 use std::collections::{BTreeMap, BTreeSet};
 
@@ -88,9 +88,13 @@ pub fn Strategy_Availability(Strategy:&str) -> String {
 
 fn Finding(
 	Out:&mut Vec<FindingRow>,
+
 	Severity:&str,
+
 	Code:&str,
+
 	Message:String,
+
 	Subject:String,
 ) {
 	Out.push(FindingRow {
@@ -108,7 +112,9 @@ fn Join(Distinct:&BTreeSet<String>) -> String {
 /// Per-profile feature availability inputs for one profile.
 struct FeatureState {
 	Assignment:AssignmentRow,
+
 	Reachable:bool,
+
 	Enabled:bool,
 }
 
@@ -163,11 +169,8 @@ pub fn Fn(Source:&Facts::Struct) -> Result<Matrix, String> {
 		}
 	}
 
-	let CapabilityKeys:Vec<String> = Source
-		.Capabilities
-		.iter()
-		.map(|Row| Row.ID.clone())
-		.collect();
+	let CapabilityKeys:Vec<String> =
+		Source.Capabilities.iter().map(|Row| Row.ID.clone()).collect();
 
 	let mut Seen_Capabilities:BTreeSet<&str> = BTreeSet::new();
 
@@ -213,7 +216,10 @@ pub fn Fn(Source:&Facts::Struct) -> Result<Matrix, String> {
 				&mut Findings,
 				"Error",
 				"test-hook-missing",
-				format!("capability `{}` declares no conformance test hook", Row.Name),
+				format!(
+					"capability `{}` declares no conformance test hook",
+					Row.Name
+				),
 				Row.ID.clone(),
 			);
 		}
@@ -235,7 +241,10 @@ pub fn Fn(Source:&Facts::Struct) -> Result<Matrix, String> {
 				&mut Findings,
 				"Error",
 				"test-hook-missing",
-				format!("feature `{}` declares no conformance test hook", Row.ID),
+				format!(
+					"feature `{}` declares no conformance test hook",
+					Row.ID
+				),
 				FeatureKeys[Index].clone(),
 			);
 		}
@@ -264,7 +273,10 @@ pub fn Fn(Source:&Facts::Struct) -> Result<Matrix, String> {
 				&mut Findings,
 				"Error",
 				"duplicate-profile",
-				format!("profile `{}` is resolved more than once", Snapshot.Profile),
+				format!(
+					"profile `{}` is resolved more than once",
+					Snapshot.Profile
+				),
 				Snapshot.Profile.clone(),
 			);
 		}
@@ -320,7 +332,9 @@ pub fn Fn(Source:&Facts::Struct) -> Result<Matrix, String> {
 
 			let Assignment = AssignmentRow {
 				Availability:Availability.clone(),
+
 				Strategy:Row.Strategy.clone(),
+
 				Selection:Selection.to_string(),
 			};
 
@@ -362,8 +376,7 @@ pub fn Fn(Source:&Facts::Struct) -> Result<Matrix, String> {
 			);
 		}
 
-		let mut CapabilityMap:BTreeMap<String, AssignmentRow> =
-			BTreeMap::new();
+		let mut CapabilityMap:BTreeMap<String, AssignmentRow> = BTreeMap::new();
 
 		for Capability in &Source.Capabilities {
 			let Key = Capability.ID.clone();
@@ -395,20 +408,25 @@ pub fn Fn(Source:&Facts::Struct) -> Result<Matrix, String> {
 			let Assignment = if Valid {
 				AssignmentRow {
 					Availability:Strategy_Availability(&Capability.Strategy),
+
 					Strategy:Capability.Strategy.clone(),
+
 					Selection:Contract::Selection_Default.to_string(),
 				}
 			} else {
 				AssignmentRow {
 					Availability:Contract::Availability_Unavailable.to_string(),
+
 					Strategy:Capability.Strategy.clone(),
+
 					Selection:Contract::Selection_Unavailable.to_string(),
 				}
 			};
 
 			CapabilityMap.insert(Key.clone(), Assignment.clone());
 
-			CapabilityStates.insert((Snapshot.Profile.clone(), Key), Assignment);
+			CapabilityStates
+				.insert((Snapshot.Profile.clone(), Key), Assignment);
 		}
 
 		// Orphan Cargo features: a profile composes a Cargo feature the
@@ -439,19 +457,22 @@ pub fn Fn(Source:&Facts::Struct) -> Result<Matrix, String> {
 
 			let Registry = &Source.Features[Index];
 
-			let Hook = Snapshot.Hooks.iter().find(|Each| Each.Feature == Registry.ID);
+			let Hook =
+				Snapshot.Hooks.iter().find(|Each| Each.Feature == Registry.ID);
 
 			match Hook {
-				None => Finding(
-					&mut Findings,
-					"Error",
-					"conformance-hook-missing",
-					format!(
-						"profile `{}` enables `{}` without a conformance hook",
-						Snapshot.Profile, Registry.ID
-					),
-					format!("{}:{}", Snapshot.Profile, Registry.ID),
-				),
+				None => {
+					Finding(
+						&mut Findings,
+						"Error",
+						"conformance-hook-missing",
+						format!(
+							"profile `{}` enables `{}` without a conformance hook",
+							Snapshot.Profile, Registry.ID
+						),
+						format!("{}:{}", Snapshot.Profile, Registry.ID),
+					)
+				},
 
 				Some(Hook) => {
 					if Hook.Family.is_empty() {
@@ -486,8 +507,10 @@ pub fn Fn(Source:&Facts::Struct) -> Result<Matrix, String> {
 			}
 		}
 
-		let AvailableFeatures =
-			FeatureMap.values().filter(|Each| Is_Available(&Each.Availability)).count();
+		let AvailableFeatures = FeatureMap
+			.values()
+			.filter(|Each| Is_Available(&Each.Availability))
+			.count();
 
 		let AvailableCapabilities = CapabilityMap
 			.values()
@@ -522,7 +545,8 @@ pub fn Fn(Source:&Facts::Struct) -> Result<Matrix, String> {
 	}
 
 	// --- Requirement closure ------------------------------------------------
-	let mut Requirement_Features:BTreeMap<String, Vec<String>> = BTreeMap::new();
+	let mut Requirement_Features:BTreeMap<String, Vec<String>> =
+		BTreeMap::new();
 
 	for (Index, Row) in Source.Features.iter().enumerate() {
 		let Key = FeatureKeys[Index].clone();
@@ -593,7 +617,9 @@ pub fn Fn(Source:&Facts::Struct) -> Result<Matrix, String> {
 							.get(&(Snapshot.Profile.clone(), Key.clone()))
 							.map(|State| {
 								State.Enabled
-									|| Is_Available(&State.Assignment.Availability)
+									|| Is_Available(
+										&State.Assignment.Availability,
+									)
 							})
 							.unwrap_or(false)
 					}));
@@ -617,7 +643,10 @@ pub fn Fn(Source:&Facts::Struct) -> Result<Matrix, String> {
 							"profile `{}` enables `{}` but required `{Requirement}` is unavailable",
 							Snapshot.Profile, Registry.ID
 						),
-						format!("{}:{}->{Requirement}", Snapshot.Profile, FeatureKeys[Index]),
+						format!(
+							"{}:{}->{Requirement}",
+							Snapshot.Profile, FeatureKeys[Index]
+						),
 					);
 				}
 			}
@@ -653,7 +682,8 @@ pub fn Fn(Source:&Facts::Struct) -> Result<Matrix, String> {
 				let mut Any_Reachable = false;
 
 				for Name in &Members {
-					match FeatureStates.get(&((*Name).to_string(), Key.clone())) {
+					match FeatureStates.get(&((*Name).to_string(), Key.clone()))
+					{
 						Some(State) => {
 							if Is_Available(&State.Assignment.Availability) {
 								Available.push(&State.Assignment);
@@ -679,43 +709,43 @@ pub fn Fn(Source:&Facts::Struct) -> Result<Matrix, String> {
 
 				let Available_Count = Available.len();
 
-				let (Availability, Strategy, Selection) = if Available_Count == 0
-				{
-					(
-						Contract::Availability_Unavailable.to_string(),
-						Registry.Strategy.clone(),
-						Contract::Selection_Unavailable.to_string(),
-					)
-				} else {
-					let Availabilities:BTreeSet<String> = Available
-						.iter()
-						.map(|Each| Each.Availability.clone())
-						.collect();
-
-					let Strategies:BTreeSet<String> = Available
-						.iter()
-						.map(|Each| Each.Strategy.clone())
-						.collect();
-
-					let Selections:BTreeSet<String> = Available
-						.iter()
-						.map(|Each| Each.Selection.clone())
-						.collect();
-
-					let Selection = if Selections.len() == 1
-						&& Selections.contains(Contract::Selection_Default)
-					{
-						Contract::Selection_Default.to_string()
-					} else if Selections.len() == 1
-						&& Selections.contains(Contract::Selection_OptIn)
-					{
-						Contract::Selection_OptIn.to_string()
+				let (Availability, Strategy, Selection) =
+					if Available_Count == 0 {
+						(
+							Contract::Availability_Unavailable.to_string(),
+							Registry.Strategy.clone(),
+							Contract::Selection_Unavailable.to_string(),
+						)
 					} else {
-						Contract::Selection_Mixed.to_string()
-					};
+						let Availabilities:BTreeSet<String> = Available
+							.iter()
+							.map(|Each| Each.Availability.clone())
+							.collect();
 
-					(Join(&Availabilities), Join(&Strategies), Selection)
-				};
+						let Strategies:BTreeSet<String> = Available
+							.iter()
+							.map(|Each| Each.Strategy.clone())
+							.collect();
+
+						let Selections:BTreeSet<String> = Available
+							.iter()
+							.map(|Each| Each.Selection.clone())
+							.collect();
+
+						let Selection = if Selections.len() == 1
+							&& Selections.contains(Contract::Selection_Default)
+						{
+							Contract::Selection_Default.to_string()
+						} else if Selections.len() == 1
+							&& Selections.contains(Contract::Selection_OptIn)
+						{
+							Contract::Selection_OptIn.to_string()
+						} else {
+							Contract::Selection_Mixed.to_string()
+						};
+
+						(Join(&Availabilities), Join(&Strategies), Selection)
+					};
 
 				let (Policy, Reason) = if Available_Count > 0 {
 					(
@@ -734,14 +764,23 @@ pub fn Fn(Source:&Facts::Struct) -> Result<Matrix, String> {
 
 				let Cell = CellRow {
 					Plan,
+
 					Flavor,
+
 					Availability,
+
 					Strategy,
+
 					Selection,
+
 					Policy:Policy.clone(),
+
 					Reason:Reason.clone(),
+
 					Profiles:Total,
+
 					Available:Available_Count,
+
 					MissingProfiles:if Available_Count == 0 {
 						Vec::new()
 					} else {
@@ -761,29 +800,41 @@ pub fn Fn(Source:&Facts::Struct) -> Result<Matrix, String> {
 					});
 
 					match Policy.as_str() {
-						Contract::Omission_DeclaredUnavailable => Finding(
-							&mut Findings,
-							"Error",
-							"declared-unavailable",
-							format!(
-								"feature `{Key}` is {Policy} in {} / {}: {Reason}",
-								Plan.Label(),
-								Flavor.Label()
-							),
-							format!("Feature:{Key}:{}:{}", Plan.Label(), Flavor.Label()),
-						),
+						Contract::Omission_DeclaredUnavailable => {
+							Finding(
+								&mut Findings,
+								"Error",
+								"declared-unavailable",
+								format!(
+									"feature `{Key}` is {Policy} in {} / {}: {Reason}",
+									Plan.Label(),
+									Flavor.Label()
+								),
+								format!(
+									"Feature:{Key}:{}:{}",
+									Plan.Label(),
+									Flavor.Label()
+								),
+							)
+						},
 
-						Contract::Omission_Unclassified => Finding(
-							&mut Findings,
-							"Error",
-							"unclassified-omission",
-							format!(
-								"feature `{Key}` has no omission classification in {} / {}: {Reason}",
-								Plan.Label(),
-								Flavor.Label()
-							),
-							format!("Feature:{Key}:{}:{}", Plan.Label(), Flavor.Label()),
-						),
+						Contract::Omission_Unclassified => {
+							Finding(
+								&mut Findings,
+								"Error",
+								"unclassified-omission",
+								format!(
+									"feature `{Key}` has no omission classification in {} / {}: {Reason}",
+									Plan.Label(),
+									Flavor.Label()
+								),
+								format!(
+									"Feature:{Key}:{}:{}",
+									Plan.Label(),
+									Flavor.Label()
+								),
+							)
+						},
 
 						Other => {
 							if !Contract::Accepted_Omissions.contains(&Other) {
@@ -796,7 +847,11 @@ pub fn Fn(Source:&Facts::Struct) -> Result<Matrix, String> {
 										Plan.Label(),
 										Flavor.Label()
 									),
-									format!("Feature:{Key}:{}:{}", Plan.Label(), Flavor.Label()),
+									format!(
+										"Feature:{Key}:{}:{}",
+										Plan.Label(),
+										Flavor.Label()
+									),
 								);
 							}
 						},
@@ -817,12 +872,21 @@ pub fn Fn(Source:&Facts::Struct) -> Result<Matrix, String> {
 		let Reactor = |Flavor:Flavor| -> &CellRow {
 			Cells
 				.iter()
-				.find(|Each| Each.Plan == Plan::Reactor && Each.Flavor == Flavor)
+				.find(|Each| {
+					Each.Plan == Plan::Reactor && Each.Flavor == Flavor
+				})
 				.expect("every feature has 16 cells")
 		};
 
 		for Flavor in Flavor::All() {
-			let Parity_Row = Parity_Of("Feature", &Key, Flavor, Legacy(Flavor), Reactor(Flavor), &Registry.Policy);
+			let Parity_Row = Parity_Of(
+				"Feature",
+				&Key,
+				Flavor,
+				Legacy(Flavor),
+				Reactor(Flavor),
+				&Registry.Policy,
+			);
 
 			Parity.push(Parity_Row);
 		}
@@ -878,31 +942,37 @@ pub fn Fn(Source:&Facts::Struct) -> Result<Matrix, String> {
 
 				let Available_Count = Available.len();
 
-				let (Availability, Strategy, Selection) = if Available_Count == 0
-				{
-					(
-						Contract::Availability_Unavailable.to_string(),
-						Registry.Strategy.clone(),
-						Contract::Selection_Unavailable.to_string(),
-					)
-				} else {
-					let Availabilities:BTreeSet<String> = Available
-						.iter()
-						.map(|Each| Each.Availability.clone())
-						.collect();
+				let (Availability, Strategy, Selection) =
+					if Available_Count == 0 {
+						(
+							Contract::Availability_Unavailable.to_string(),
+							Registry.Strategy.clone(),
+							Contract::Selection_Unavailable.to_string(),
+						)
+					} else {
+						let Availabilities:BTreeSet<String> = Available
+							.iter()
+							.map(|Each| Each.Availability.clone())
+							.collect();
 
-					let Strategies:BTreeSet<String> = Available
-						.iter()
-						.map(|Each| Each.Strategy.clone())
-						.collect();
+						let Strategies:BTreeSet<String> = Available
+							.iter()
+							.map(|Each| Each.Strategy.clone())
+							.collect();
 
-					(Join(&Availabilities), Join(&Strategies), Contract::Selection_Default.to_string())
-				};
+						(
+							Join(&Availabilities),
+							Join(&Strategies),
+							Contract::Selection_Default.to_string(),
+						)
+					};
 
 				let (Policy, Reason) = if Available_Count > 0 {
 					(
 						String::from("Default"),
-						format!("{Available_Count}/{Total} profiles configured"),
+						format!(
+							"{Available_Count}/{Total} profiles configured"
+						),
 					)
 				} else if Total == 0 {
 					(
@@ -939,7 +1009,11 @@ pub fn Fn(Source:&Facts::Struct) -> Result<Matrix, String> {
 								Plan.Label(),
 								Flavor.Label()
 							),
-							format!("Capability:{Key}:{}:{}", Plan.Label(), Flavor.Label()),
+							format!(
+								"Capability:{Key}:{}:{}",
+								Plan.Label(),
+								Flavor.Label()
+							),
 						);
 					}
 				}
@@ -971,10 +1045,19 @@ pub fn Fn(Source:&Facts::Struct) -> Result<Matrix, String> {
 
 			let Reactor = Cells
 				.iter()
-				.find(|Each| Each.Plan == Plan::Reactor && Each.Flavor == Flavor)
+				.find(|Each| {
+					Each.Plan == Plan::Reactor && Each.Flavor == Flavor
+				})
 				.expect("every capability has 16 cells");
 
-			Parity.push(Parity_Of("Capability", &Key, Flavor, Legacy, Reactor, "Default"));
+			Parity.push(Parity_Of(
+				"Capability",
+				&Key,
+				Flavor,
+				Legacy,
+				Reactor,
+				"Default",
+			));
 		}
 
 		Capabilities.push(CapabilityRow {
@@ -995,7 +1078,9 @@ pub fn Fn(Source:&Facts::Struct) -> Result<Matrix, String> {
 
 			Contract::Parity_LegacyDropped => Some("parity-legacy-dropped"),
 
-			Contract::Parity_DeclaredUnavailable => Some("parity-declared-unavailable"),
+			Contract::Parity_DeclaredUnavailable => {
+				Some("parity-declared-unavailable")
+			},
 
 			Contract::Parity_Unclassified => Some("parity-unclassified"),
 
@@ -1025,33 +1110,59 @@ pub fn Fn(Source:&Facts::Struct) -> Result<Matrix, String> {
 	// --- Baseline diff ------------------------------------------------------
 	let mut Matrix = Matrix {
 		Schema:Schema.to_string(),
+
 		Domain:Contract::DomainID.to_string(),
+
 		Version:Contract::Version.to_string(),
+
 		Profiles,
+
 		Features,
+
 		Capabilities,
+
 		Assignments,
+
 		Omissions,
+
 		Parity,
+
 		Regressions:Vec::new(),
+
 		Invariants:Vec::new(),
+
 		Findings:Vec::new(),
+
 		Counts:CountsRow {
 			Profiles:0,
+
 			Features:0,
+
 			Capabilities:0,
+
 			Cells:0,
+
 			Assignments:0,
+
 			Available:0,
+
 			Unavailable:0,
+
 			Default:0,
+
 			OptIn:0,
+
 			Omissions:0,
+
 			Unclassified:0,
+
 			Regressions:0,
+
 			Errors:0,
+
 			Warnings:0,
 		},
+
 		Digest:String::new(),
 	};
 
@@ -1099,12 +1210,14 @@ pub fn Fn(Source:&Facts::Struct) -> Result<Matrix, String> {
 
 	// Sort and deduplicate findings deterministically.
 	Findings.sort_by(|Left, Right| {
-		let Rank = |Severity:&str| match Severity {
-			"Error" => 0u8,
+		let Rank = |Severity:&str| {
+			match Severity {
+				"Error" => 0u8,
 
-			"Warning" => 1,
+				"Warning" => 1,
 
-			_ => 2,
+				_ => 2,
+			}
 		};
 
 		(
@@ -1125,7 +1238,8 @@ pub fn Fn(Source:&Facts::Struct) -> Result<Matrix, String> {
 
 	Matrix.Findings = Findings;
 
-	Matrix.Invariants = Validate::Invariants(&Matrix, Source.Baseline.is_some());
+	Matrix.Invariants =
+		Validate::Invariants(&Matrix, Source.Baseline.is_some());
 
 	// --- Counts -------------------------------------------------------------
 	let mut Available_Assignments = 0usize;
@@ -1135,7 +1249,8 @@ pub fn Fn(Source:&Facts::Struct) -> Result<Matrix, String> {
 	let mut OptIn_Assignments = 0usize;
 
 	for Assignment in &Matrix.Assignments {
-		for Row in Assignment.Features.values().chain(Assignment.Capabilities.values())
+		for Row in
+			Assignment.Features.values().chain(Assignment.Capabilities.values())
 		{
 			if Is_Available(&Row.Availability) {
 				Available_Assignments += 1;
@@ -1151,16 +1266,13 @@ pub fn Fn(Source:&Facts::Struct) -> Result<Matrix, String> {
 		}
 	}
 
-	let Cells = Matrix
-		.Features
-		.iter()
-		.map(|Each| Each.Cells.len())
-		.sum::<usize>()
-		+ Matrix
-			.Capabilities
-			.iter()
-			.map(|Each| Each.Cells.len())
-			.sum::<usize>();
+	let Cells =
+		Matrix.Features.iter().map(|Each| Each.Cells.len()).sum::<usize>()
+			+ Matrix
+				.Capabilities
+				.iter()
+				.map(|Each| Each.Cells.len())
+				.sum::<usize>();
 
 	let Assignments_Count:usize = Matrix
 		.Assignments
@@ -1168,11 +1280,8 @@ pub fn Fn(Source:&Facts::Struct) -> Result<Matrix, String> {
 		.map(|Each| Each.Features.len() + Each.Capabilities.len())
 		.sum();
 
-	let Errors = Matrix
-		.Findings
-		.iter()
-		.filter(|Each| Each.Severity == "Error")
-		.count();
+	let Errors =
+		Matrix.Findings.iter().filter(|Each| Each.Severity == "Error").count();
 
 	let Warnings = Matrix
 		.Findings
@@ -1188,18 +1297,31 @@ pub fn Fn(Source:&Facts::Struct) -> Result<Matrix, String> {
 
 	Matrix.Counts = CountsRow {
 		Profiles:Matrix.Profiles.len(),
+
 		Features:Matrix.Features.len(),
+
 		Capabilities:Matrix.Capabilities.len(),
+
 		Cells,
+
 		Assignments:Assignments_Count,
+
 		Available:Available_Assignments,
+
 		Unavailable:Assignments_Count.saturating_sub(Available_Assignments),
+
 		Default:Default_Assignments,
+
 		OptIn:OptIn_Assignments,
+
 		Omissions:Matrix.Omissions.len(),
+
 		Unclassified,
+
 		Regressions:Matrix.Regressions.len(),
+
 		Errors,
+
 		Warnings,
 	};
 
@@ -1211,9 +1333,13 @@ pub fn Fn(Source:&Facts::Struct) -> Result<Matrix, String> {
 /// Classify an unavailable feature cell into an omission policy.
 fn Omission_Policy(
 	Registry:&Facts::Feature,
+
 	Plan:Plan,
+
 	Total:usize,
+
 	Any_Reachable:bool,
+
 	_Key:&str,
 ) -> (String, String) {
 	if Total == 0 {
@@ -1230,77 +1356,102 @@ fn Omission_Policy(
 			// Explicit opt-in: opt-in features, build-only gates and the debug
 			// DevLog gate are reachable but not selected by a generated
 			// profile. They are accepted OptInRequired omissions.
-			"OptIn" | "BuildOnly" | "DevLog" | "Reactor" => (
-				Contract::Omission_OptInRequired.to_string(),
-				format!(
-					"reachable opt-in; 0 of {Total} profiles in this plan/flavor select it"
-				),
-			),
+			"OptIn" | "BuildOnly" | "DevLog" | "Reactor" => {
+				(
+					Contract::Omission_OptInRequired.to_string(),
+					format!(
+						"reachable opt-in; 0 of {Total} profiles in this plan/flavor select it"
+					),
+				)
+			},
 
-			"Default" | "Route" | "ReactorUmbrella" => (
-				Contract::Omission_DeclaredUnavailable.to_string(),
-				format!(
-					"policy {Policy} but reachable and selected by 0 of {Total} profiles in this plan/flavor"
-				),
-			),
+			"Default" | "Route" | "ReactorUmbrella" => {
+				(
+					Contract::Omission_DeclaredUnavailable.to_string(),
+					format!(
+						"policy {Policy} but reachable and selected by 0 of {Total} profiles in this plan/flavor"
+					),
+				)
+			},
 
-			_ => (
-				Contract::Omission_Unclassified.to_string(),
-				format!("unknown feature policy `{Policy}`"),
-			),
+			_ => {
+				(
+					Contract::Omission_Unclassified.to_string(),
+					format!("unknown feature policy `{Policy}`"),
+				)
+			},
 		};
 	}
 
 	match Policy {
 		// A route gate compiled under FeatureCore whose preset-derived branch
 		// is inactive for this flavor: compiled but not applicable here.
-		"Route" => (
-			Contract::Omission_NotApplicable.to_string(),
-			String::from(
-				"route gate compiled under FeatureCore; route branch inactive for this profile/flavor",
-			),
-		),
+		"Route" => {
+			(
+				Contract::Omission_NotApplicable.to_string(),
+				String::from(
+					"route gate compiled under FeatureCore; route branch inactive for this profile/flavor",
+				),
+			)
+		},
 
-		"Reactor" | "ReactorUmbrella" if Plan == Plan::Legacy => (
-			Contract::Omission_ReactorOnly.to_string(),
-			String::from(
-				"reactor slice compiled only under ReactorBackend / -reactor profiles",
-			),
-		),
+		"Reactor" | "ReactorUmbrella" if Plan == Plan::Legacy => {
+			(
+				Contract::Omission_ReactorOnly.to_string(),
+				String::from(
+					"reactor slice compiled only under ReactorBackend / -reactor profiles",
+				),
+			)
+		},
 
-		"BuildOnly" if Plan == Plan::Legacy => (
-			Contract::Omission_ReactorOnly.to_string(),
-			String::from("build-only gate selected only by Reactor profiles"),
-		),
+		"BuildOnly" if Plan == Plan::Legacy => {
+			(
+				Contract::Omission_ReactorOnly.to_string(),
+				String::from(
+					"build-only gate selected only by Reactor profiles",
+				),
+			)
+		},
 
-		"OptIn" | "BuildOnly" => (
-			Contract::Omission_NotApplicable.to_string(),
-			String::from(
-				"not available for any profile in this plan/flavor",
-			),
-		),
+		"OptIn" | "BuildOnly" => {
+			(
+				Contract::Omission_NotApplicable.to_string(),
+				String::from(
+					"not available for any profile in this plan/flavor",
+				),
+			)
+		},
 
-		"Default" | "Reactor" | "ReactorUmbrella" | "DevLog" => (
-			Contract::Omission_NotApplicable.to_string(),
-			String::from(
-				"declared constraints exclude every profile in this plan/flavor",
-			),
-		),
+		"Default" | "Reactor" | "ReactorUmbrella" | "DevLog" => {
+			(
+				Contract::Omission_NotApplicable.to_string(),
+				String::from(
+					"declared constraints exclude every profile in this plan/flavor",
+				),
+			)
+		},
 
-		_ => (
-			Contract::Omission_Unclassified.to_string(),
-			format!("unknown feature policy `{Policy}`"),
-		),
+		_ => {
+			(
+				Contract::Omission_Unclassified.to_string(),
+				format!("unknown feature policy `{Policy}`"),
+			)
+		},
 	}
 }
 
 /// The Legacy/Reactor parity status of one feature/capability x flavor.
 fn Parity_Of(
 	Kind:&str,
+
 	Key:&str,
+
 	Flavor:Flavor,
+
 	Legacy:&CellRow,
+
 	Reactor:&CellRow,
+
 	Policy:&str,
 ) -> ParityRow {
 	let Legacy_Available = Is_Available(&Legacy.Availability);
@@ -1310,26 +1461,30 @@ fn Parity_Of(
 	let Status = match (Legacy_Available, Reactor_Available) {
 		(true, true) => Contract::Parity_Both,
 
-		(false, true) => match Legacy.Policy.as_str() {
-			Contract::Omission_ReactorOnly => Contract::Parity_ReactorOnly,
+		(false, true) => {
+			match Legacy.Policy.as_str() {
+				Contract::Omission_ReactorOnly => Contract::Parity_ReactorOnly,
 
-			Contract::Omission_OptInRequired => "LegacyOptIn",
+				Contract::Omission_OptInRequired => "LegacyOptIn",
 
-			Contract::Omission_DeclaredUnavailable
-			| Contract::Omission_Unclassified => Contract::Parity_LegacyDropped,
+				Contract::Omission_DeclaredUnavailable
+				| Contract::Omission_Unclassified => Contract::Parity_LegacyDropped,
 
-			_ => Contract::Parity_LegacyDropped,
+				_ => Contract::Parity_LegacyDropped,
+			}
 		},
 
-		(true, false) => match Reactor.Policy.as_str() {
-			Contract::Omission_LegacyOnly => Contract::Parity_LegacyOnly,
+		(true, false) => {
+			match Reactor.Policy.as_str() {
+				Contract::Omission_LegacyOnly => Contract::Parity_LegacyOnly,
 
-			Contract::Omission_OptInRequired => "ReactorOptIn",
+				Contract::Omission_OptInRequired => "ReactorOptIn",
 
-			Contract::Omission_DeclaredUnavailable
-			| Contract::Omission_Unclassified => Contract::Parity_ReactorDropped,
+				Contract::Omission_DeclaredUnavailable
+				| Contract::Omission_Unclassified => Contract::Parity_ReactorDropped,
 
-			_ => Contract::Parity_ReactorDropped,
+				_ => Contract::Parity_ReactorDropped,
+			}
 		},
 
 		(false, false) => {
@@ -1343,10 +1498,12 @@ fn Parity_Of(
 				Contract::Parity_Unclassified
 			} else if matches!(
 				Legacy.Policy.as_str(),
-				Contract::Omission_NotApplicable | Contract::Omission_ReactorOnly
+				Contract::Omission_NotApplicable
+					| Contract::Omission_ReactorOnly
 			) && matches!(
 				Reactor.Policy.as_str(),
-				Contract::Omission_NotApplicable | Contract::Omission_LegacyOnly
+				Contract::Omission_NotApplicable
+					| Contract::Omission_LegacyOnly
 			) {
 				Contract::Parity_NotApplicable
 			} else if Legacy.Policy == Contract::Omission_OptInRequired
@@ -1361,11 +1518,17 @@ fn Parity_Of(
 
 	ParityRow {
 		Kind:Kind.to_string(),
+
 		ID:Key.to_string(),
+
 		Flavor,
+
 		Legacy:Legacy.Availability.clone(),
+
 		Reactor:Reactor.Availability.clone(),
+
 		Status:Status.to_string(),
+
 		Policy:Policy.to_string(),
 	}
 }

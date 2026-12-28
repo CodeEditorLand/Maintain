@@ -59,16 +59,27 @@ pub fn Fn(
 
 	let Options = crate::Validate::Options::Struct {
 		Root:Some(LandRoot),
+
 		Strict,
+
 		JSON,
+
 		Quiet,
+
 		Update,
+
 		Update_Baseline,
+
 		Only,
+
 		Dir,
+
 		Max_Total_Bytes,
+
 		Max_File_Bytes,
+
 		Require,
+
 		Production,
 	};
 

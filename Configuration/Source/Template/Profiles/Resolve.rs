@@ -283,25 +283,15 @@ fn One(
 	// renderer bridge.
 	Environment.insert(String::from("LandShell"), Preset_Row.Shell.clone());
 
-	Environment.insert(
-		String::from("LandWorkbench"),
-		Preset_Row.Workbench.clone(),
-	);
+	Environment
+		.insert(String::from("LandWorkbench"), Preset_Row.Workbench.clone());
 
-	Environment.insert(
-		String::from("LandTransport"),
-		Preset_Row.Transport.clone(),
-	);
+	Environment
+		.insert(String::from("LandTransport"), Preset_Row.Transport.clone());
 
-	Environment.insert(
-		String::from("LandCompile"),
-		Preset_Row.Compile.clone(),
-	);
+	Environment.insert(String::from("LandCompile"), Preset_Row.Compile.clone());
 
-	Environment.insert(
-		String::from("LandProfile"),
-		Row.Profile.clone(),
-	);
+	Environment.insert(String::from("LandProfile"), Row.Profile.clone());
 
 	let Route_Feature_List =
 		Route_Features::Fn(LandRoot, Some(Row.Preset.as_str()))

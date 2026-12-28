@@ -23,7 +23,9 @@ pub fn Writable(Text:&str) -> Vec<String> { Collect(Text, false, false) }
 
 fn Collect(
 	Text:&str,
+
 	IncludeReadonly:bool,
+
 	IncludeMethods:bool,
 ) -> Vec<String> {
 	let Allocator = Syntactic::TypeScript::Oxc::Allocator::default();

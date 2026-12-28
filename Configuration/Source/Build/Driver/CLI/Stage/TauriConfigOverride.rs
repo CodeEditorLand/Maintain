@@ -137,7 +137,9 @@ pub(crate) fn Fn(
 /// falling back to the aggregate grant.
 fn Apply_Profile_Capability(
 	CWD:&std::path::Path,
+
 	Environment:&HashMap<String, String>,
+
 	Config:&mut serde_json::Value,
 ) -> Result<(), String> {
 	let Flag = |Value:&str| matches!(Value, "1" | "true" | "TRUE" | "True");
@@ -161,6 +163,7 @@ fn Apply_Profile_Capability(
 		.ok_or_else(|| {
 			format!(
 				"TauriConfigOverride: {} requires LandBundleProfile in the build environment",
+
 				crate::Tools::TauriSurface::PROFILE_ACL_ENV
 			)
 		})?;
@@ -229,6 +232,7 @@ mod tests {
 		Blank_Before_Build(&mut Config);
 
 		assert_eq!(Config["build"]["beforeBuildCommand"], "");
+
 		assert_eq!(Config["build"]["frontendDist"], "Target/frontend");
 	}
 

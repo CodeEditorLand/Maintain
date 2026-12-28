@@ -49,6 +49,7 @@ pub fn Fn(Operation:Option<Verb::Enum>) -> Type<()> {
 
 	match Check {
 		true => crate::Facts::Ensure::Check(&LandRoot),
+
 		false => crate::Facts::Ensure::Auto(&LandRoot),
 	}
 	.map_err(crate::Runtime::Error::Enum::Refused)?;

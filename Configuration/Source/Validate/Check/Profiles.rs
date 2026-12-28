@@ -57,7 +57,9 @@ fn TStr<'a>(Value:Option<&'a toml::Value>) -> Option<&'a str> {
 
 fn Read_TOML(
 	Report:&mut Report::Report,
+
 	Label:&str,
+
 	Path:&std::path::Path,
 ) -> Option<toml::Value> {
 	if !Is_File(Path) {
@@ -92,7 +94,9 @@ fn Read_TOML(
 
 fn Read_Source(
 	Report:&mut Report::Report,
+
 	Label:&str,
+
 	Path:&std::path::Path,
 ) -> Option<String> {
 	if !Is_File(Path) {
@@ -123,6 +127,7 @@ fn Read_Source(
 /// key set; `Of_Environment::From_Key` is the same membership test.
 pub fn Derive_Icon(
 	Environment:&toml::value::Table,
+
 	_Keys:&std::collections::BTreeSet<String>,
 ) -> String {
 	let mut Shared:std::collections::HashMap<String, String> =
@@ -326,10 +331,14 @@ pub fn Run(Options:&Options::Struct) -> Report::Report {
 
 	Report.Check(
 		"aliases.toml has land-<name> build and land-check-<name> check for every profile",
+
 		Alias_Diff.Missing.is_empty() && Alias_Diff.Extra.is_empty(),
+
 		&format!(
 			"missing=[{}] extra=[{}]",
+
 			Alias_Diff.Missing.join(", "),
+
 			Alias_Diff.Extra.join(", ")
 		),
 	);
@@ -985,8 +994,7 @@ pub fn Run(Options:&Options::Struct) -> Report::Report {
 			));
 		}
 
-		let mut Expected_Features:Vec<String> =
-			vec![Core_Feature.to_string()];
+		let mut Expected_Features:Vec<String> = vec![Core_Feature.to_string()];
 
 		if Reactor {
 			Expected_Features.push(String::from("ReactorBackend"));
@@ -1155,6 +1163,7 @@ pub fn Run(Options:&Options::Struct) -> Report::Report {
 	if Findings.is_empty() {
 		Report.Pass(
 			"every generated profile agrees with its source pair, aliases, pairings, preset and descriptor",
+
 			"",
 		);
 	} else {

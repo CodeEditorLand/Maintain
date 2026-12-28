@@ -30,8 +30,7 @@
 //!   (Rust, TypeScript, compact liveness TypeScript, Rest liveness table and
 //!   report), not the certificate itself (no self-reference).
 
-use std::collections::BTreeSet;
-use std::fmt::Write as _;
+use std::{collections::BTreeSet, fmt::Write as _};
 
 use super::{Derive::Input, Model::*};
 
@@ -180,11 +179,7 @@ pub fn Rust(Graph:&Graph) -> String {
 
 	let _ = writeln!(Counts, "\tExtensions:{},", Each.Extensions);
 
-	let _ = writeln!(
-		Counts,
-		"\tWorkbenchModules:{},",
-		Each.WorkbenchModules
-	);
+	let _ = writeln!(Counts, "\tWorkbenchModules:{},", Each.WorkbenchModules);
 
 	let _ = writeln!(Counts, "\tEdges:{},", Each.Edges);
 
@@ -200,8 +195,15 @@ pub fn Rust(Graph:&Graph) -> String {
 		let _ = writeln!(
 			Commands,
 			"\tCommandRow {{ ID:{}, Side:{}, Modules:{}, Owners:{}, MenuRefs:{}, KeybindingRefs:{}, ActivationRefs:{}, LiveProfiles:{}, Orphan:{} }},",
-			Rust_Str(&Row.ID), Rust_Str(&Row.Side), Rust_Str(&Row.Modules.join(",")), Rust_Str(&Row.Owners.join(",")),
-			Row.MenuRefs, Row.KeybindingRefs, Row.ActivationRefs, Row.LiveProfiles, Row.Orphan
+			Rust_Str(&Row.ID),
+			Rust_Str(&Row.Side),
+			Rust_Str(&Row.Modules.join(",")),
+			Rust_Str(&Row.Owners.join(",")),
+			Row.MenuRefs,
+			Row.KeybindingRefs,
+			Row.ActivationRefs,
+			Row.LiveProfiles,
+			Row.Orphan
 		);
 	}
 
@@ -211,8 +213,16 @@ pub fn Rust(Graph:&Graph) -> String {
 		let _ = writeln!(
 			Menus,
 			"\tMenuRow {{ ID:{}, Command:{}, Menu:{}, When:{}, Group:{}, Module:{}, Source:{}, CommandKnown:{}, LiveProfiles:{}, Orphan:{} }},",
-			Rust_Str(&Row.ID), Rust_Str(&Row.Command), Rust_Str(&Row.Menu), Rust_Str(&Row.When), Rust_Str(&Row.Group),
-			Rust_Str(&Row.Module), Rust_Str(&Row.Source), Row.CommandKnown, Row.LiveProfiles, Row.Orphan
+			Rust_Str(&Row.ID),
+			Rust_Str(&Row.Command),
+			Rust_Str(&Row.Menu),
+			Rust_Str(&Row.When),
+			Rust_Str(&Row.Group),
+			Rust_Str(&Row.Module),
+			Rust_Str(&Row.Source),
+			Row.CommandKnown,
+			Row.LiveProfiles,
+			Row.Orphan
 		);
 	}
 
@@ -222,8 +232,16 @@ pub fn Rust(Graph:&Graph) -> String {
 		let _ = writeln!(
 			Keybindings,
 			"\tKeybindingRow {{ ID:{}, Command:{}, Key:{}, When:{}, Platform:{}, Module:{}, Source:{}, CommandKnown:{}, LiveProfiles:{}, Orphan:{} }},",
-			Rust_Str(&Row.ID), Rust_Str(&Row.Command), Rust_Str(&Row.Key), Rust_Str(&Row.When), Rust_Str(&Row.Platform),
-			Rust_Str(&Row.Module), Rust_Str(&Row.Source), Row.CommandKnown, Row.LiveProfiles, Row.Orphan
+			Rust_Str(&Row.ID),
+			Rust_Str(&Row.Command),
+			Rust_Str(&Row.Key),
+			Rust_Str(&Row.When),
+			Rust_Str(&Row.Platform),
+			Rust_Str(&Row.Module),
+			Rust_Str(&Row.Source),
+			Row.CommandKnown,
+			Row.LiveProfiles,
+			Row.Orphan
 		);
 	}
 
@@ -233,7 +251,11 @@ pub fn Rust(Graph:&Graph) -> String {
 		let _ = writeln!(
 			Extension_Points,
 			"\tExtensionPointRow {{ ID:{}, Owner:{}, Module:{}, LiveProfiles:{}, Orphan:{} }},",
-			Rust_Str(&Row.ID), Rust_Str(&Row.Owner), Rust_Str(&Row.Module), Row.LiveProfiles, Row.Orphan
+			Rust_Str(&Row.ID),
+			Rust_Str(&Row.Owner),
+			Rust_Str(&Row.Module),
+			Row.LiveProfiles,
+			Row.Orphan
 		);
 	}
 
@@ -243,7 +265,12 @@ pub fn Rust(Graph:&Graph) -> String {
 		let _ = writeln!(
 			Configurations,
 			"\tConfigurationRow {{ Key:{}, Type:{}, Source:{}, Module:{}, LiveProfiles:{}, Orphan:{} }},",
-			Rust_Str(&Row.Key), Rust_Str(&Row.Type), Rust_Str(&Row.Source), Rust_Str(&Row.Module), Row.LiveProfiles, Row.Orphan
+			Rust_Str(&Row.Key),
+			Rust_Str(&Row.Type),
+			Rust_Str(&Row.Source),
+			Rust_Str(&Row.Module),
+			Row.LiveProfiles,
+			Row.Orphan
 		);
 	}
 
@@ -253,8 +280,15 @@ pub fn Rust(Graph:&Graph) -> String {
 		let _ = writeln!(
 			Views,
 			"\tViewRow {{ ID:{}, Container:{}, Name:{}, When:{}, Source:{}, Module:{}, ContainerKnown:{}, LiveProfiles:{}, Orphan:{} }},",
-			Rust_Str(&Row.ID), Rust_Str(&Row.Container), Rust_Str(&Row.Name), Rust_Str(&Row.When), Rust_Str(&Row.Source),
-			Rust_Str(&Row.Module), Row.ContainerKnown, Row.LiveProfiles, Row.Orphan
+			Rust_Str(&Row.ID),
+			Rust_Str(&Row.Container),
+			Rust_Str(&Row.Name),
+			Rust_Str(&Row.When),
+			Rust_Str(&Row.Source),
+			Rust_Str(&Row.Module),
+			Row.ContainerKnown,
+			Row.LiveProfiles,
+			Row.Orphan
 		);
 	}
 
@@ -264,7 +298,13 @@ pub fn Rust(Graph:&Graph) -> String {
 		let _ = writeln!(
 			View_Containers,
 			"\tViewContainerRow {{ ID:{}, Location:{}, Title:{}, Source:{}, Module:{}, LiveProfiles:{}, Orphan:{} }},",
-			Rust_Str(&Row.ID), Rust_Str(&Row.Location), Rust_Str(&Row.Title), Rust_Str(&Row.Source), Rust_Str(&Row.Module), Row.LiveProfiles, Row.Orphan
+			Rust_Str(&Row.ID),
+			Rust_Str(&Row.Location),
+			Rust_Str(&Row.Title),
+			Rust_Str(&Row.Source),
+			Rust_Str(&Row.Module),
+			Row.LiveProfiles,
+			Row.Orphan
 		);
 	}
 
@@ -274,7 +314,12 @@ pub fn Rust(Graph:&Graph) -> String {
 		let _ = writeln!(
 			Context_Keys,
 			"\tContextKeyRow {{ ID:{}, Module:{}, Referenced:{}, References:{}, LiveProfiles:{}, Orphan:{} }},",
-			Rust_Str(&Row.ID), Rust_Str(&Row.Module), Row.Referenced, Row.References, Row.LiveProfiles, Row.Orphan
+			Rust_Str(&Row.ID),
+			Rust_Str(&Row.Module),
+			Row.Referenced,
+			Row.References,
+			Row.LiveProfiles,
+			Row.Orphan
 		);
 	}
 
@@ -284,7 +329,11 @@ pub fn Rust(Graph:&Graph) -> String {
 		let _ = writeln!(
 			API_Proposals,
 			"\tAPIProposalRow {{ ID:{}, Proposal:{}, EnabledBy:{}, LiveProfiles:{}, Orphan:{} }},",
-			Rust_Str(&Row.ID), Rust_Str(&Row.Proposal), Rust_Str(&Row.EnabledBy.join(",")), Row.LiveProfiles, Row.Orphan
+			Rust_Str(&Row.ID),
+			Rust_Str(&Row.Proposal),
+			Rust_Str(&Row.EnabledBy.join(",")),
+			Row.LiveProfiles,
+			Row.Orphan
 		);
 	}
 
@@ -294,7 +343,12 @@ pub fn Rust(Graph:&Graph) -> String {
 		let _ = writeln!(
 			Activation_Events,
 			"\tActivationEventRow {{ ID:{}, Event:{}, Extension:{}, Declared:{}, LiveProfiles:{}, Orphan:{} }},",
-			Rust_Str(&Row.ID), Rust_Str(&Row.Event), Rust_Str(&Row.Extension), Row.Declared, Row.LiveProfiles, Row.Orphan
+			Rust_Str(&Row.ID),
+			Rust_Str(&Row.Event),
+			Rust_Str(&Row.Extension),
+			Row.Declared,
+			Row.LiveProfiles,
+			Row.Orphan
 		);
 	}
 
@@ -304,7 +358,13 @@ pub fn Rust(Graph:&Graph) -> String {
 		let _ = writeln!(
 			Extension_Dependencies,
 			"\tExtensionDependencyRow {{ ID:{}, From:{}, To:{}, Kind:{}, Resolved:{}, LiveProfiles:{}, Orphan:{} }},",
-			Rust_Str(&Row.ID), Rust_Str(&Row.From), Rust_Str(&Row.To), Rust_Str(&Row.Kind), Row.Resolved, Row.LiveProfiles, Row.Orphan
+			Rust_Str(&Row.ID),
+			Rust_Str(&Row.From),
+			Rust_Str(&Row.To),
+			Rust_Str(&Row.Kind),
+			Row.Resolved,
+			Row.LiveProfiles,
+			Row.Orphan
 		);
 	}
 
@@ -314,7 +374,11 @@ pub fn Rust(Graph:&Graph) -> String {
 		let _ = writeln!(
 			Languages,
 			"\tLanguageRow {{ ID:{}, Owners:{}, FileExtensions:{}, LiveProfiles:{}, Orphan:{} }},",
-			Rust_Str(&Row.ID), Rust_Str(&Row.Owners.join(",")), Rust_Str(&Row.FileExtensions.join(",")), Row.LiveProfiles, Row.Orphan
+			Rust_Str(&Row.ID),
+			Rust_Str(&Row.Owners.join(",")),
+			Rust_Str(&Row.FileExtensions.join(",")),
+			Row.LiveProfiles,
+			Row.Orphan
 		);
 	}
 
@@ -324,7 +388,13 @@ pub fn Rust(Graph:&Graph) -> String {
 		let _ = writeln!(
 			Grammars,
 			"\tGrammarRow {{ ID:{}, Language:{}, ScopeName:{}, Path:{}, Owner:{}, LiveProfiles:{}, Orphan:{} }},",
-			Rust_Str(&Row.ID), Rust_Str(&Row.Language), Rust_Str(&Row.ScopeName), Rust_Str(&Row.Path), Rust_Str(&Row.Owner), Row.LiveProfiles, Row.Orphan
+			Rust_Str(&Row.ID),
+			Rust_Str(&Row.Language),
+			Rust_Str(&Row.ScopeName),
+			Rust_Str(&Row.Path),
+			Rust_Str(&Row.Owner),
+			Row.LiveProfiles,
+			Row.Orphan
 		);
 	}
 
@@ -334,7 +404,14 @@ pub fn Rust(Graph:&Graph) -> String {
 		let _ = writeln!(
 			Themes,
 			"\tThemeRow {{ ID:{}, Kind:{}, Label:{}, UITheme:{}, Path:{}, Owner:{}, LiveProfiles:{}, Orphan:{} }},",
-			Rust_Str(&Row.ID), Rust_Str(&Row.Kind), Rust_Str(&Row.Label), Rust_Str(&Row.UITheme), Rust_Str(&Row.Path), Rust_Str(&Row.Owner), Row.LiveProfiles, Row.Orphan
+			Rust_Str(&Row.ID),
+			Rust_Str(&Row.Kind),
+			Rust_Str(&Row.Label),
+			Rust_Str(&Row.UITheme),
+			Rust_Str(&Row.Path),
+			Rust_Str(&Row.Owner),
+			Row.LiveProfiles,
+			Row.Orphan
 		);
 	}
 
@@ -344,7 +421,12 @@ pub fn Rust(Graph:&Graph) -> String {
 		let _ = writeln!(
 			Extensions,
 			"\tExtensionRow {{ ID:{}, Directory:{}, Version:{}, Main:{}, Browser:{}, LiveProfiles:{} }},",
-			Rust_Str(&Row.ID), Rust_Str(&Row.Directory), Rust_Str(&Row.Version), Rust_Str(&Row.Main), Rust_Str(&Row.Browser), Row.LiveProfiles
+			Rust_Str(&Row.ID),
+			Rust_Str(&Row.Directory),
+			Rust_Str(&Row.Version),
+			Rust_Str(&Row.Main),
+			Rust_Str(&Row.Browser),
+			Row.LiveProfiles
 		);
 	}
 
@@ -354,7 +436,11 @@ pub fn Rust(Graph:&Graph) -> String {
 		let _ = writeln!(
 			Modules,
 			"\tModuleRow {{ Module:{}, ReachableIn:{}, FactRefs:{}, LiveProfiles:{}, Orphan:{} }},",
-			Rust_Str(&Row.Module), Rust_Str(&Row.ReachableIn.join(",")), Row.FactRefs, Row.LiveProfiles, Row.Orphan
+			Rust_Str(&Row.Module),
+			Rust_Str(&Row.ReachableIn.join(",")),
+			Row.FactRefs,
+			Row.LiveProfiles,
+			Row.Orphan
 		);
 	}
 
@@ -389,9 +475,15 @@ pub fn Rust(Graph:&Graph) -> String {
 		let _ = writeln!(
 			Profiles,
 			"\tProfileRow {{ Name:{}, Shell:{}, Workbench:{}, ExtensionHost:{}, Product:{}, Variant:{}, Features:{}, ReachableSides:{}, LiveEntries:{} }},",
-			Rust_Str(&Row.Profile), Rust_Str(&Row.Shell), Rust_Str(&Row.Workbench), Rust_Str(&Row.ExtensionHost),
-			Rust_Str(&Row.Product), Rust_Str(&Row.Variant), Rust_Str(&Row.Features.join(",")),
-			Rust_Str(&Row.ReachableSides.join(",")), Rust_Str(&Row.LiveEntries.join(","))
+			Rust_Str(&Row.Profile),
+			Rust_Str(&Row.Shell),
+			Rust_Str(&Row.Workbench),
+			Rust_Str(&Row.ExtensionHost),
+			Rust_Str(&Row.Product),
+			Rust_Str(&Row.Variant),
+			Rust_Str(&Row.Features.join(",")),
+			Rust_Str(&Row.ReachableSides.join(",")),
+			Rust_Str(&Row.LiveEntries.join(","))
 		);
 	}
 
@@ -578,15 +670,15 @@ pub fn Liveness_TypeScript(Graph:&Graph) -> String {
 /// Render the structured report.
 pub fn Report(Graph:&Graph) -> String {
 	let Value = serde_json::json!({
-		"Schema": "Land.ContributionGraph.Report/1",
-		"Digest": Graph.Digest,
 		"Counts": Graph.Counts,
+		"Digest": Graph.Digest,
+		"Findings": Graph.Findings,
+		"Gates": Graph.Gates,
+		"Inputs": Graph.Inputs,
+		"Liveness": Graph.Liveness,
 		"Orphans": Graph.Orphans,
 		"PruneCandidates": Graph.PruneCandidates,
-		"Liveness": Graph.Liveness,
-		"Gates": Graph.Gates,
-		"Findings": Graph.Findings,
-		"Inputs": Graph.Inputs,
+		"Schema": "Land.ContributionGraph.Report/1",
 	});
 
 	serde_json::to_string_pretty(&Value).unwrap_or_else(|_| String::from("{}"))
@@ -650,17 +742,23 @@ pub fn Stamp(
 	Certificate.Invariants = vec![
 		Invariant {
 			ID:String::from("Digest"),
+
 			Ok:Digest_Ok,
+
 			Detail:Graph.Digest.clone(),
 		},
 		Invariant {
 			ID:String::from("Schema"),
+
 			Ok:Schema_Ok,
+
 			Detail:Graph.Schema.clone(),
 		},
 		Invariant {
 			ID:String::from("Counts"),
+
 			Ok:Counts_Ok,
+
 			Detail:format!(
 				"commands={} profiles={} orphans={} prune={}",
 				Graph.Counts.Commands,
@@ -732,20 +830,35 @@ pub fn Certificate(
 
 	let mut Certificate = Hosted::Derivation::Certificate {
 		Schema:Hosted::Certificate::Schema.to_string(),
+
 		Machine:Hosted::Derivation::MachineVersion.to_string(),
+
 		Domain:Domain_ID.to_string(),
+
 		Generator:String::new(),
+
 		Version:Domain_Version.to_string(),
+
 		Input:Key.clone(),
+
 		Key,
+
 		Dependencies:Vec::new(),
+
 		Stages:Vec::new(),
+
 		Inputs:Vec::new(),
+
 		Outputs:Vec::new(),
+
 		Findings:Vec::new(),
+
 		Invariants:Vec::new(),
+
 		Regen:String::new(),
+
 		Policy:String::new(),
+
 		Metadata:std::collections::BTreeMap::new(),
 	};
 
@@ -791,6 +904,7 @@ pub fn Stamp_Provenance(
 /// Build the six write-if-changed artifacts rooted at the input root.
 pub fn Artifacts(
 	Input:&Input,
+
 	Graph:&Graph,
 ) -> Vec<Hosted::Derivation::Artifact> {
 	let Rust_Text = Rust(Graph);

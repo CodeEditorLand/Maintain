@@ -248,6 +248,7 @@ pub fn Fn(Operation:Option<Verb::Enum>) -> Type<()> {
 #[cfg(feature = "Reactor")]
 fn Emit_Proactor(
 	LandRoot:&std::path::Path,
+
 	Selected:&[&'static str],
 ) -> Type<()> {
 	crate::Facts::Ensure::Auto_Gated(LandRoot)
@@ -319,6 +320,7 @@ fn Emit_Proactor(
 #[cfg(feature = "Reactor")]
 fn Check_Proactor(
 	LandRoot:&std::path::Path,
+
 	Selected:&[&'static str],
 ) -> Type<()> {
 	crate::Facts::Ensure::Check(LandRoot)

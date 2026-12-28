@@ -187,16 +187,16 @@ pub fn IDs() -> Vec<&'static str> { All().iter().map(|Each| Each.ID).collect() }
 /// kept their own hand-maintained generator tables.
 pub fn JSON() -> serde_json::Value {
 	serde_json::json!({
-		"Schema":Schema,
 		"Generators":All()
 			.iter()
 			.map(|Each| serde_json::json!({
-				"ID":Each.ID,
-				"Version":Each.Version,
 				"Description":Each.Description,
+				"ID":Each.ID,
 				"Ledger":Ledger_Value(&Each.Ledger),
+				"Version":Each.Version,
 			}))
 			.collect::<Vec<_>>(),
+		"Schema":Schema,
 	})
 }
 
@@ -210,18 +210,18 @@ fn Strings(Values:&[&'static str]) -> Vec<serde_json::Value> {
 /// Render one ledger row with the `Artifacts[]` column names.
 pub fn Ledger_Value(Row:&Ledger_Row) -> serde_json::Value {
 	serde_json::json!({
-		"ID":Row.ID,
-		"Domain":Row.Domain,
-		"Producer":Row.Producer,
-		"Source":Row.Source,
-		"Version":Row.Version,
-		"Schema":Row.Schema,
 		"Certificate":Row.Certificate,
+		"Domain":Row.Domain,
+		"Gate":Row.Gate,
+		"ID":Row.ID,
 		"Inputs":Strings(Row.Inputs),
 		"Outputs":Strings(Row.Outputs),
-		"Regen":Row.Regen,
-		"Gate":Row.Gate,
 		"Policy":Row.Policy,
+		"Producer":Row.Producer,
+		"Regen":Row.Regen,
+		"Schema":Row.Schema,
+		"Source":Row.Source,
+		"Version":Row.Version,
 	})
 }
 
@@ -231,11 +231,11 @@ pub fn Ledger_Value(Row:&Ledger_Row) -> serde_json::Value {
 /// `Ledger_Findings` enforces the correspondence.
 pub fn Ledger_JSON() -> serde_json::Value {
 	serde_json::json!({
-		"Schema":Schema,
 		"Artifacts":All()
 			.iter()
 			.map(|Each| Ledger_Value(&Each.Ledger))
 			.collect::<Vec<_>>(),
+		"Schema":Schema,
 	})
 }
 
@@ -451,6 +451,7 @@ fn Run_FactKeys(Machine:&Machine, Root:&Path) -> Result<Certificate, Error> {
 
 fn Run_KnowledgeDCE(
 	Machine:&Machine,
+
 	Root:&Path,
 ) -> Result<Certificate, Error> {
 	let Outcome = Machine.Derive::<crate::Derivation::KnowledgeDCE::Domain>(
@@ -462,6 +463,7 @@ fn Run_KnowledgeDCE(
 
 fn Run_ServiceGraph(
 	Machine:&Machine,
+
 	Root:&Path,
 ) -> Result<Certificate, Error> {
 	let Outcome = Machine.Derive::<crate::Derivation::ServiceGraph::Domain>(
@@ -476,6 +478,7 @@ fn Run_ServiceGraph(
 
 fn Run_FeatureMatrix(
 	Machine:&Machine,
+
 	Root:&Path,
 ) -> Result<Certificate, Error> {
 	let Outcome = Machine.Derive::<crate::FeatureMatrix::Derive::Domain>(
@@ -485,10 +488,7 @@ fn Run_FeatureMatrix(
 	Ok(Outcome.Certificate)
 }
 
-fn Run_FeatureCore(
-	Machine:&Machine,
-	Root:&Path,
-) -> Result<Certificate, Error> {
+fn Run_FeatureCore(Machine:&Machine, Root:&Path) -> Result<Certificate, Error> {
 	let Outcome = Machine.Derive::<crate::FeatureCore::Derive::Domain>(
 		&crate::FeatureCore::Derive::Input::New(Root),
 	)?;
@@ -498,18 +498,19 @@ fn Run_FeatureCore(
 
 fn Run_FeatureConformance(
 	Machine:&Machine,
+
 	Root:&Path,
 ) -> Result<Certificate, Error> {
-	let Outcome =
-		Machine.Derive::<crate::FeatureConformance::Derive::Domain>(
-			&crate::FeatureConformance::Derive::Input::New(Root),
-		)?;
+	let Outcome = Machine.Derive::<crate::FeatureConformance::Derive::Domain>(
+		&crate::FeatureConformance::Derive::Input::New(Root),
+	)?;
 
 	Ok(Outcome.Certificate)
 }
 
 fn Run_PlatformFreeze(
 	Machine:&Machine,
+
 	Root:&Path,
 ) -> Result<Certificate, Error> {
 	let Outcome = Machine
@@ -526,6 +527,7 @@ fn Run_PlatformFreeze(
 
 fn Run_TauriSurface(
 	Machine:&Machine,
+
 	Root:&Path,
 ) -> Result<Certificate, Error> {
 	let Outcome = Machine.Derive::<crate::Tools::Derive::TauriSurfaceDomain>(
@@ -573,6 +575,7 @@ fn Run_RestFacts(Machine:&Machine, Root:&Path) -> Result<Certificate, Error> {
 
 fn Run_ContributionGraph(
 	Machine:&Machine,
+
 	Root:&Path,
 ) -> Result<Certificate, Error> {
 	let Outcome = Machine.Derive::<crate::ContributionGraph::Derive::Domain>(
@@ -584,6 +587,7 @@ fn Run_ContributionGraph(
 
 fn Run_LanguageAssociations(
 	Machine:&Machine,
+
 	Root:&Path,
 ) -> Result<Certificate, Error> {
 	let Outcome = Machine
@@ -620,6 +624,7 @@ fn Run_Conformance(Machine:&Machine, Root:&Path) -> Result<Certificate, Error> {
 
 fn Run_TestBuildContract(
 	Machine:&Machine,
+
 	Root:&Path,
 ) -> Result<Certificate, Error> {
 	let Outcome = Machine.Derive::<crate::Derivation::TestBuild::Domain>(
@@ -633,6 +638,7 @@ fn Run_TestBuildContract(
 /// per-artifact report.
 fn Emit_Domain<D:Hosted::Derivation::Domain>(
 	Machine:&Machine,
+
 	Input:&D::Input,
 ) -> Result<Vec<Emitted>, Error> {
 	Ok(Machine.Emit::<D>(Input)?.Emitted)
@@ -642,6 +648,7 @@ fn Emit_Domain<D:Hosted::Derivation::Domain>(
 /// writing and name every stale or missing path.
 fn Check_Domain<D:Hosted::Derivation::Domain>(
 	Machine:&Machine,
+
 	Input:&D::Input,
 ) -> Result<Vec<String>, Error> {
 	Ok(Machine
@@ -657,126 +664,201 @@ pub fn All() -> Vec<Entry> {
 	vec![
 		Entry {
 			ID:crate::Derivation::FactKeys::Domain::ID,
+
 			Version:crate::Derivation::FactKeys::Domain::VERSION,
+
 			Description:"Derived SCM and language-feature key tables plus certificate",
+
 			Ledger:Ledger_Row {
 				ID:"Maintain.Derive.FactKeys",
+
 				Domain:"Maintain",
+
 				Producer:"Maintain FactKeys",
+
 				Source:"Element/Maintain/Configuration/Source/Derive/FactKeys/Compute.rs",
+
 				Version:"1.0.0",
+
 				Schema:"Land.Certificate/1",
+
 				Certificate:"Element/Mountain/Configuration/Generated/Fact/Keys.certificate.json",
+
 				Inputs:&[
 					"Element/Rest/Generated/Fact/vscode-protocol.json",
+
 					"Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/ExtensionManagement/LanguageFeatures/Routing/Route.rs",
 				],
+
 				Outputs:&[
 					"Element/Mountain/Configuration/Generated/Fact/Keys.rs",
+
 					"Element/Mountain/Configuration/Generated/Fact/Keys.certificate.json",
 				],
+
 				Regen:"cargo run -q -p Maintain -- FactKeys",
+
 				Policy:"CheckedIn",
+
 				Gate:"FactKeysCheck",
 			},
+
 			Run:Run_FactKeys,
+
 			Emit:|Machine, Root| {
 				Emit_Domain::<crate::Derivation::FactKeys::Domain>(
 					Machine,
+
 					&crate::Derivation::FactKeys::Input {
 						Root:Root.to_path_buf(),
 					},
 				)
 			},
+
 			Check:|Machine, Root| {
 				Check_Domain::<crate::Derivation::FactKeys::Domain>(
 					Machine,
+
 					&crate::Derivation::FactKeys::Input {
 						Root:Root.to_path_buf(),
 					},
 				)
 			},
 		},
+
 		Entry {
 			ID:crate::Derivation::KnowledgeDCE::Domain::ID,
+
 			Version:crate::Derivation::KnowledgeDCE::Domain::VERSION,
+
 			Description:"Knowledge-driven per-profile/overlay DCE plan, certificate and dispatch helper",
+
 			Ledger:Ledger_Row {
 				ID:"Maintain.KnowledgeDCE",
+
 				Domain:"Maintain",
+
 				Producer:"Maintain KnowledgeDCE",
+
 				Source:"Element/Maintain/Configuration/Source/KnowledgeDCE/Run.rs",
+
 				Version:"5.0.0",
+
 				Schema:"Land.Certificate/1",
+
 				Certificate:".config/land/generated/knowledge-dce/Certificate.json",
+
 				Inputs:&[
 					".config/land/generated/Profile_Descriptors.rs",
+
 					".config/land/generated/profiles",
+
 					"Element/Common/Configuration/Source/Runtime/Build/Define/Table.rs",
+
 					"Element/Rest/Generated/Fact",
+
 					"Element/Wind/Source/Configuration/Route/Value/Overlays.ts",
+
 					"Element/Wind/Source/IPC/Channel.ts",
+
 					"Element/Wind/Source/IPC/ChannelRouteMap.ts",
+
 					"Element/Wind/Source/Service/TauriMainProcessService/Tier/_IsMountainOwnedRoute.ts",
+
 					"Element/Wind/Source/Shim/Type/ShimLevel.ts",
+
 					"Element/Wind/Source/Utility/Tier.ts",
 				],
+
 				Outputs:&[
 					".config/land/generated/knowledge-dce/Plan.json",
+
 					".config/land/generated/knowledge-dce/Certificate.json",
+
 					".config/land/generated/knowledge-dce/State.json",
+
 					"Element/Wind/Source/Service/TauriMainProcessService/Tier/Generated/RouteDispatch.ts",
 				],
+
 				Regen:"cargo run -q -p Maintain -- KnowledgeDCE",
+
 				Policy:"CheckedIn",
+
 				Gate:"knowledge-dce",
 			},
+
 			Run:Run_KnowledgeDCE,
+
 			Emit:|Machine, Root| {
 				Emit_Domain::<crate::Derivation::KnowledgeDCE::Domain>(
 					Machine,
+
 					&crate::Derivation::KnowledgeDCE::Input::New(
 						Root.to_path_buf(),
 					),
 				)
 			},
+
 			Check:|Machine, Root| {
 				Check_Domain::<crate::Derivation::KnowledgeDCE::Domain>(
 					Machine,
+
 					&crate::Derivation::KnowledgeDCE::Input::New(
 						Root.to_path_buf(),
 					),
 				)
 			},
 		},
+
 		Entry {
 			ID:crate::Derivation::ServiceGraph::Domain::ID,
+
 			Version:crate::Derivation::ServiceGraph::Domain::VERSION,
+
 			Description:"Static workbench DI, service bag and Tauri state graph",
+
 			Ledger:Ledger_Row {
 				ID:"Maintain.ServiceGraph",
+
 				Domain:"Maintain",
+
 				Producer:"Maintain ServiceGraph",
+
 				Source:"Element/Maintain/Configuration/Source/Derivation/ServiceGraph.rs",
+
 				Version:"1",
+
 				Schema:"Land.Certificate/1",
+
 				Certificate:"",
+
 				Inputs:&[
 					"Dependency/Microsoft/Dependency/Editor/src",
+
 					"Element/Sky/Source",
+
 					"Element/Wind/Source",
+
 					"Element/Mountain/Configuration/Source",
+
 					"Element/Rest/Generated/Fact",
 				],
+
 				Outputs:&[],
+
 				Regen:"cargo run -q -p Maintain -- ServiceGraph",
+
 				Policy:"DirectiveOnly",
+
 				Gate:"ServiceGraphGate",
 			},
+
 			Run:Run_ServiceGraph,
+
 			Emit:|Machine, Root| {
 				Emit_Domain::<crate::Derivation::ServiceGraph::Domain>(
 					Machine,
+
 					&crate::Derivation::ServiceGraph::Input {
 						Root:Root.to_path_buf(),
 
@@ -784,9 +866,11 @@ pub fn All() -> Vec<Entry> {
 					},
 				)
 			},
+
 			Check:|Machine, Root| {
 				Check_Domain::<crate::Derivation::ServiceGraph::Domain>(
 					Machine,
+
 					&crate::Derivation::ServiceGraph::Input {
 						Root:Root.to_path_buf(),
 
@@ -795,168 +879,278 @@ pub fn All() -> Vec<Entry> {
 				)
 			},
 		},
+
 		Entry {
 			ID:crate::FeatureMatrix::Derive::Domain::ID,
+
 			Version:crate::FeatureMatrix::Derive::Domain::VERSION,
+
 			Description:"Feature/build-flag x VS Code knowledge matrix and certificate",
+
 			Ledger:Ledger_Row {
 				ID:"Maintain.FeatureMatrix",
+
 				Domain:"Maintain",
+
 				Producer:"Maintain FeatureMatrix",
+
 				Source:"Element/Maintain/Configuration/Source/FeatureMatrix/Derive.rs",
+
 				Version:"1.0.0",
+
 				Schema:"Land.Certificate/1",
+
 				Certificate:".config/land/generated/feature-matrix/Certificate.json",
+
 				Inputs:&[
 					".config/land/profiles.toml",
+
 					".config/land/generated/pairings.toml",
+
 					".config/land/generated/Profile_Descriptors.rs",
+
 					"Element/Mountain/Cargo.toml",
+
 					"Element/Maintain/Configuration/Source/Codegen/Output/Tier/Table/Capabilities.rs",
+
 					"Element/Maintain/Configuration/Source/Codegen/Output/Tier/CargoFeatures.rs",
+
 					".config/land/generated/profiles",
+
 					"Element/Rest/Generated/Fact",
 				],
+
 				Outputs:&[
 					".config/land/generated/feature-matrix/FeatureMatrix.json",
+
 					".config/land/generated/feature-matrix/Certificate.json",
 				],
+
 				Regen:"cargo run -q -p Maintain -- FeatureMatrix",
+
 				Policy:"CheckedIn",
+
 				Gate:"FeatureMatrixCheck",
 			},
+
 			Run:Run_FeatureMatrix,
+
 			Emit:|Machine, Root| {
 				Emit_Domain::<crate::FeatureMatrix::Derive::Domain>(
 					Machine,
+
 					&crate::FeatureMatrix::Derive::Input::New(Root),
 				)
 			},
+
 			Check:|Machine, Root| {
 				Check_Domain::<crate::FeatureMatrix::Derive::Domain>(
 					Machine,
+
 					&crate::FeatureMatrix::Derive::Input::New(Root),
 				)
 			},
 		},
+
 		Entry {
 			ID:crate::FeatureCore::Derive::Domain::ID,
+
 			Version:crate::FeatureCore::Derive::Domain::VERSION,
+
 			Description:"Unified feature core: canonical feature/capability registry, per-profile feature snapshots and generated runtime table/defines",
+
 			Ledger:Ledger_Row {
 				ID:"Maintain.FeatureCore",
+
 				Domain:"Maintain",
+
 				Producer:"Maintain FeatureCore",
+
 				Source:"Element/Maintain/Configuration/Source/FeatureCore/Derive.rs",
+
 				Version:"feature-core/1",
+
 				Schema:"Land.Certificate/1",
+
 				Certificate:".config/land/generated/feature-core/Certificate.json",
+
 				Inputs:&[
 					".config/land/profiles.toml",
+
 					".config/land/generated/pairings.toml",
+
 					".config/land/generated/Profile_Descriptors.rs",
+
 					"Element/Mountain/Cargo.toml",
+
 					"Element/Rest/Cargo.toml",
+
 					"Element/Maintain/Cargo.toml",
+
 					"Element/Air/Cargo.toml",
+
 					".config/land/generated/profiles",
+
 					"Element/Maintain/Configuration/Source/FeatureCore",
 				],
+
 				Outputs:&[
 					".config/land/generated/feature-core/FeatureCore.json",
+
 					".config/land/generated/feature-core/Certificate.json",
+
 					".config/land/generated/feature-core/profiles",
+
 					"Element/Mountain/Configuration/Generated/FeatureCore/Manifest.rs",
+
 					"Element/Sky/Source/Generated/FeatureCore/Defines.ts",
 				],
+
 				Regen:"cargo run -q -p Maintain -- FeatureCore",
+
 				Policy:"CheckedIn",
+
 				Gate:"FeatureCoreCheck",
 			},
+
 			Run:Run_FeatureCore,
+
 			Emit:|Machine, Root| {
 				Emit_Domain::<crate::FeatureCore::Derive::Domain>(
 					Machine,
+
 					&crate::FeatureCore::Derive::Input::New(Root),
 				)
 			},
+
 			Check:|Machine, Root| {
 				Check_Domain::<crate::FeatureCore::Derive::Domain>(
 					Machine,
+
 					&crate::FeatureCore::Derive::Input::New(Root),
 				)
 			},
 		},
+
 		Entry {
 			ID:crate::FeatureConformance::Derive::Domain::ID,
+
 			Version:crate::FeatureConformance::Derive::Domain::VERSION,
+
 			Description:"Feature x strategy x flavor conformance matrix: 96 profiles across Legacy/Reactor x 8 flavors, omission policy, parity, behavior-loss baseline and fork gate",
+
 			Ledger:Ledger_Row {
 				ID:"Maintain.FeatureConformance",
+
 				Domain:"Maintain",
+
 				Producer:"Maintain FeatureConformance",
+
 				Source:"Element/Maintain/Configuration/Source/FeatureConformance/Derive.rs",
+
 				Version:"feature-conformance/1",
+
 				Schema:"Land.Certificate/1",
+
 				Certificate:".config/land/generated/feature-conformance/Certificate.json",
+
 				Inputs:&[
 					".config/land/profiles.toml",
+
 					".config/land/generated/pairings.toml",
+
 					".config/land/generated/Profile_Descriptors.rs",
+
 					"Element/Mountain/Cargo.toml",
+
 					"Element/Rest/Cargo.toml",
+
 					"Element/Maintain/Cargo.toml",
+
 					"Element/Air/Cargo.toml",
+
 					".config/land/generated/profiles",
+
 					"Element/Maintain/Configuration/Source/FeatureCore",
+
 					"Element/Maintain/Configuration/Source/FeatureConformance",
+
 					"Element/Maintain/Configuration/FeatureConformance/Baseline.json",
 				],
+
 				Outputs:&[
 					".config/land/generated/feature-conformance/ConformanceMatrix.json",
+
 					".config/land/generated/feature-conformance/Report.md",
+
 					".config/land/generated/feature-conformance/Certificate.json",
 				],
+
 				Regen:"cargo run -q -p Maintain -- FeatureConformance",
+
 				Policy:"CheckedIn",
+
 				Gate:"FeatureConformanceGate",
 			},
+
 			Run:Run_FeatureConformance,
+
 			Emit:|Machine, Root| {
 				Emit_Domain::<crate::FeatureConformance::Derive::Domain>(
 					Machine,
+
 					&crate::FeatureConformance::Derive::Input::New(Root),
 				)
 			},
+
 			Check:|Machine, Root| {
 				Check_Domain::<crate::FeatureConformance::Derive::Domain>(
 					Machine,
+
 					&crate::FeatureConformance::Derive::Input::New(Root),
 				)
 			},
 		},
+
 		Entry {
 			ID:Store::Build::Freeze::Platform::Derivation::ID,
+
 			Version:Store::Build::Freeze::Platform::Derivation::VERSION,
+
 			Description:"Platform flag freeze for the build target and resolved environment",
+
 			Ledger:Ledger_Row {
 				ID:"Store.Freeze.Platform",
+
 				Domain:"Store",
+
 				Producer:"Store.Build.Freeze.Platform",
+
 				Source:"Substrate/Store/Source/Build/Freeze/Platform/Derivation.rs",
+
 				Version:"1",
+
 				Schema:"Land.Certificate/1",
+
 				Certificate:".config/land/generated/platform-freeze/Certificate.json",
+
 				Inputs:&["Dependency/Microsoft/Dependency/Editor/src/vs/base/common/platform.ts"],
+
 				Outputs:&[".config/land/generated/platform-freeze/Certificate.json"],
+
 				Regen:"cargo run -q -p Maintain -- Derivations Emit --Only Store.Freeze.Platform",
+
 				Policy:"BuildOnly",
+
 				Gate:"DerivationCatalogCheck",
 			},
+
 			Run:Run_PlatformFreeze,
+
 			Emit:|Machine, Root| {
 				Emit_Domain::<Store::Build::Freeze::Platform::Derivation::PlatformFreeze>(
 					Machine,
+
 					&Store::Build::Freeze::Platform::Derivation::Input {
 						Root:Root.to_path_buf(),
 
@@ -966,140 +1160,227 @@ pub fn All() -> Vec<Entry> {
 					},
 				)
 			},
+
 			// Build-only artifact: the certificate is emitted per build
 			// target/variant, so the generic repository freshness check has
 			// nothing committed to compare against. `Machine::Check` still
 			// works when a caller holds a concrete input.
 			Check:|_Machine, _Root| Ok(Vec::new()),
 		},
+
 		Entry {
 			ID:crate::Tools::Derive::TauriSurfaceDomain::ID,
+
 			Version:crate::Tools::Derive::TauriSurfaceDomain::VERSION,
+
 			Description:"Tauri command/ACL/CSP/MIME surface, aggregate default artifacts and per-profile least-privilege capability/permission/CSP projection",
+
 			Ledger:Ledger_Row {
 				ID:"Maintain.Tools.TauriSurface",
+
 				Domain:"Maintain",
+
 				Producer:"Maintain Tools TauriSurface",
+
 				Source:"Element/Maintain/Configuration/Source/Tools/TauriSurface.rs",
+
 				Version:"1.0.0",
+
 				Schema:"Land.Certificate/1",
+
 				Certificate:"Element/Mountain/Configuration/Generated/Tauri/Certificate.json",
+
 				Inputs:&[
 					"Element/Mountain/Configuration/TauriSecurity.json",
+
 					"Element/Mountain/Configuration/Source/Binary/Main/Entry/Window/Build.rs",
+
 					"Element/Mountain/tauri.conf.json",
+
 					"Element/Mountain/Configuration/Source",
+
 					"Element/Sky/Source",
+
 					"Element/Wind/Source",
+
 					"Element/Rest/Configuration/Source",
+
 					"Element/Common/Configuration/Source",
+
 					"Element/Cocoon/Source",
+
 					"Substrate/Hosted/Source/MIME/FromExtension.rs",
+
 					".config/land/profiles.toml",
+
 					".config/land/generated/pairings.toml",
+
 					".config/land/generated/Profile_Descriptors.rs",
+
 					".config/land/generated/profiles",
+
 					"Element/Mountain/Cargo.toml",
+
 					"Element/Maintain/Configuration/Source/Codegen/Output/Tier/CargoFeatures.rs",
+
 					"Element/Maintain/Configuration/Source/Codegen/Output/Tier/Table/Capabilities.rs",
 				],
+
 				Outputs:&[
 					"Element/Mountain/Configuration/Generated/Tauri/Security.rs",
+
 					"Element/Mountain/Configuration/Generated/Tauri/SecurityProfiles.rs",
+
 					"Element/Mountain/Configuration/Generated/Tauri/Manifest.json",
+
 					"Element/Mountain/Configuration/Generated/Tauri/Certificate.json",
+
 					"Element/Mountain/Configuration/Generated/Tauri/Profiles",
+
 					"Element/Mountain/permissions/default.toml",
+
 					"Element/Mountain/permissions/profiles",
+
 					"Element/Mountain/capabilities",
 				],
+
 				Regen:"cargo run -q -p Maintain -- Tools TauriSurface Generate",
+
 				Policy:"CheckedIn",
+
 				Gate:"tauri-surface",
 			},
+
 			Run:Run_TauriSurface,
+
 			Emit:|Machine, Root| {
 				Emit_Domain::<crate::Tools::Derive::TauriSurfaceDomain>(
 					Machine,
+
 					&crate::Tools::Derive::TauriSurfaceInput {
 						Root:Root.to_path_buf(),
 					},
 				)
 			},
+
 			Check:|Machine, Root| {
 				Check_Domain::<crate::Tools::Derive::TauriSurfaceDomain>(
 					Machine,
+
 					&crate::Tools::Derive::TauriSurfaceInput {
 						Root:Root.to_path_buf(),
 					},
 				)
 			},
 		},
+
 		Entry {
 			ID:crate::Tools::Derive::BuildConfigDomain::ID,
+
 			Version:crate::Tools::Derive::BuildConfigDomain::VERSION,
+
 			Description:"Build configuration validator rows",
+
 			Ledger:Ledger_Row {
 				ID:"tools.build-config",
+
 				Domain:"Maintain",
+
 				Producer:"Maintain Tools BuildConfig",
+
 				Source:"Element/Maintain/Configuration/Source/Tools/Derive.rs",
+
 				Version:"1",
+
 				Schema:"Land.Certificate/1",
+
 				Certificate:"",
+
 				Inputs:&[
 					".cargo/config.toml",
+
 					"Cargo.toml",
+
 					"Element/Mountain/tauri.conf.json",
+
 					"Element/Maintain/Configuration/Source/Build/Driver/CLI/Stage/TauriConfigOverride.rs",
+
 					"Element/Maintain/Configuration/Source/Build/Driver/CLI/Stage/Execute.rs",
+
 					"Element/Maintain/Configuration/Source/Build/Transaction/Mountain/Tauri/Configure_Tauri.rs",
 				],
+
 				Outputs:&[],
+
 				Regen:"cargo run -q -p Maintain -- Tools BuildConfig",
+
 				Policy:"DirectiveOnly",
+
 				Gate:"build-config",
 			},
+
 			Run:Run_BuildConfig,
+
 			Emit:|Machine, Root| {
 				Emit_Domain::<crate::Tools::Derive::BuildConfigDomain>(
 					Machine,
+
 					&crate::Tools::Derive::BuildConfigInput {
 						Root:Root.to_path_buf(),
 					},
 				)
 			},
+
 			Check:|Machine, Root| {
 				Check_Domain::<crate::Tools::Derive::BuildConfigDomain>(
 					Machine,
+
 					&crate::Tools::Derive::BuildConfigInput {
 						Root:Root.to_path_buf(),
 					},
 				)
 			},
 		},
+
 		Entry {
 			ID:crate::Tools::Derive::NLSDomain::ID,
+
 			Version:crate::Tools::Derive::NLSDomain::VERSION,
+
 			Description:"NLS artifact validation rows",
+
 			Ledger:Ledger_Row {
 				ID:"tools.nls",
+
 				Domain:"Maintain",
+
 				Producer:"Maintain Tools NLS",
+
 				Source:"Element/Maintain/Configuration/Source/Tools/Derive.rs",
+
 				Version:"1",
+
 				Schema:"Land.Certificate/1",
+
 				Certificate:"",
+
 				Inputs:&["Element/Rest/Target/Bundle"],
+
 				Outputs:&[],
+
 				Regen:"cargo run -q -p Maintain -- Tools NLS",
+
 				Policy:"DirectiveOnly",
+
 				Gate:"nls",
 			},
+
 			Run:Run_NLS,
+
 			Emit:|Machine, Root| {
 				Emit_Domain::<crate::Tools::Derive::NLSDomain>(
 					Machine,
+
 					&crate::Tools::Derive::NLSInput {
 						Root:Root.to_path_buf(),
 
@@ -1109,9 +1390,11 @@ pub fn All() -> Vec<Entry> {
 					},
 				)
 			},
+
 			Check:|Machine, Root| {
 				Check_Domain::<crate::Tools::Derive::NLSDomain>(
 					Machine,
+
 					&crate::Tools::Derive::NLSInput {
 						Root:Root.to_path_buf(),
 
@@ -1122,286 +1405,458 @@ pub fn All() -> Vec<Entry> {
 				)
 			},
 		},
+
 		Entry {
 			ID:<crate::Provenance::Domain::Domain as Hosted::Derivation::Domain>::ID,
+
 			Version:<crate::Provenance::Domain::Domain as Hosted::Derivation::Domain>::VERSION,
+
 			Description:"Generated-artifact provenance manifest: versions, schemas, regeneration commands and content digests",
+
 			Ledger:Ledger_Row {
 				ID:"Maintain.Provenance",
+
 				Domain:"Maintain",
+
 				Producer:"Maintain Provenance",
+
 				Source:"Element/Maintain/Configuration/Source/Provenance/Domain.rs",
+
 				Version:"1",
+
 				Schema:"Land.Provenance/1",
+
 				Certificate:"",
+
 				Inputs:&[
 					"Element/Maintain/Model/Generation.json",
+
 					"Element/Maintain/Configuration/Source/Provenance",
 				],
+
 				Outputs:&["Element/Maintain/Model/Provenance.json"],
+
 				Regen:"cargo run -q -p Maintain -- Provenance",
+
 				Policy:"CheckedIn",
+
 				Gate:"provenance",
 			},
+
 			Run:Run_Provenance,
+
 			Emit:|Machine, Root| {
 				Emit_Domain::<crate::Provenance::Domain::Domain>(
 					Machine,
+
 					&crate::Provenance::Domain::Input {
 						Root:Root.to_path_buf(),
 					},
 				)
 			},
+
 			Check:|Machine, Root| {
 				Check_Domain::<crate::Provenance::Domain::Domain>(
 					Machine,
+
 					&crate::Provenance::Domain::Input {
 						Root:Root.to_path_buf(),
 					},
 				)
 			},
 		},
+
 		Entry {
 			ID:crate::Derivation::RestFacts::Domain::ID,
+
 			Version:crate::Derivation::RestFacts::Domain::VERSION,
+
 			Description:"Rest fact snapshot derivation with freshness and auto-regeneration prelude",
+
 			Ledger:Ledger_Row {
 				ID:"Maintain.RestFacts",
+
 				Domain:"Maintain",
+
 				Producer:"Maintain.RestFacts",
+
 				Source:"Element/Maintain/Configuration/Source/Derivation/RestFacts.rs",
+
 				Version:"1",
+
 				Schema:"Land.Certificate/1",
+
 				Certificate:"",
+
 				Inputs:&["Element/Rest/Generated/Fact/manifest.json"],
+
 				Outputs:&[],
+
 				Regen:"cargo build -p Rest --bin Rest; then run `Maintain Facts` (or `Rest.exe Fact` with working directory Element/Rest)",
+
 				Policy:"DirectiveOnly",
+
 				Gate:"facts",
 			},
+
 			Run:Run_RestFacts,
+
 			Emit:|Machine, Root| {
 				Emit_Domain::<crate::Derivation::RestFacts::Domain>(
 					Machine,
+
 					&crate::Derivation::RestFacts::Input {
 						Root:Root.to_path_buf(),
 					},
 				)
 			},
+
 			Check:|Machine, Root| {
 				Check_Domain::<crate::Derivation::RestFacts::Domain>(
 					Machine,
+
 					&crate::Derivation::RestFacts::Input {
 						Root:Root.to_path_buf(),
 					},
 				)
 			},
 		},
+
 		Entry {
 			ID:crate::ContributionGraph::Derive::Domain::ID,
+
 			Version:crate::ContributionGraph::Derive::Domain::VERSION,
+
 			Description:"VS Code contribution graph with profile/feature liveness and generated tables",
+
 			Ledger:Ledger_Row {
 				ID:"Maintain.ContributionGraph",
+
 				Domain:"Maintain",
+
 				Producer:"Maintain ContributionGraph",
+
 				Source:"Element/Maintain/Configuration/Source/ContributionGraph/Derive.rs",
+
 				Version:"contribution-graph/1",
+
 				Schema:"Land.Certificate/1",
+
 				Certificate:".config/land/generated/contribution-graph/Certificate.json",
+
 				Inputs:&[
 					"Element/Rest/Generated/Fact/commands.json",
+
 					"Element/Rest/Generated/Fact/contributions.json",
+
 					"Element/Rest/Generated/Fact/extensionpoints.json",
+
 					"Element/Rest/Generated/Fact/keybindings.json",
+
 					"Element/Rest/Generated/Fact/menus.json",
 				],
+
 				Outputs:&[
 					"Element/Maintain/Configuration/Generated/ContributionGraph.rs",
+
 					"Element/Maintain/Configuration/Generated/ContributionGraph.ts",
+
 					"Element/Maintain/Configuration/Generated/ContributionGraphLiveness.ts",
+
 					"Element/Rest/Configuration/Generated/ContributionLiveness.rs",
+
 					".config/land/generated/contribution-graph/Report.json",
+
 					".config/land/generated/contribution-graph/Certificate.json",
 				],
+
 				Regen:"cargo run -q -p Maintain -- ContributionGraph Emit",
+
 				Policy:"CheckedIn",
+
 				Gate:"ContributionGraphCheck",
 			},
+
 			Run:Run_ContributionGraph,
+
 			Emit:|Machine, Root| {
 				Emit_Domain::<crate::ContributionGraph::Derive::Domain>(
 					Machine,
+
 					&crate::ContributionGraph::Derive::Input::New(Root),
 				)
 			},
+
 			Check:|Machine, Root| {
 				Check_Domain::<crate::ContributionGraph::Derive::Domain>(
 					Machine,
+
 					&crate::ContributionGraph::Derive::Input::New(Root),
 				)
 			},
 		},
+
 		Entry {
 			ID:crate::Derivation::Conformance::Domain_ID,
+
 			Version:crate::Derivation::Conformance::Domain_Version,
+
 			Description:"Canonical provenance certificate for the deterministic Reactor conformance manifest",
+
 			Ledger:Ledger_Row {
 				ID:"Maintain.Conformance",
+
 				Domain:"Maintain",
+
 				Producer:"Maintain Conformance",
+
 				Source:"Element/Maintain/Configuration/Source/Derivation/Conformance.rs",
+
 				Version:"conformance/1",
+
 				Schema:"Land.Certificate/1",
+
 				Certificate:"Element/Mountain/Configuration/Source/IPC/ReactorConformance/Generated/Certificates.certificate.json",
+
 				Inputs:&[
 					"Element/Mountain/Configuration/Source/IPC/ReactorConformance/Generated/Certificates.json",
+
 					"Element/Mountain/Configuration/Source/IPC/ReactorConformance/*.rs",
+
 					"Element/Mountain/Configuration/Source/IPC/ReactorConformance/*/*.rs",
+
 					"Substrate/Reactor/Source/Conformance.rs",
+
 					"Substrate/Reactor/Source/Conformance/*.rs",
 				],
+
 				Outputs:&[
 					"Element/Mountain/Configuration/Source/IPC/ReactorConformance/Generated/Certificates.certificate.json",
 				],
+
 				Regen:"cargo run -q -p Maintain -- Derivations Emit --Only Maintain.Conformance",
+
 				Policy:"CheckedIn",
+
 				Gate:"ConformanceCheck",
 			},
+
 			Run:Run_Conformance,
+
 			Emit:|Machine, Root| {
 				Emit_Domain::<crate::Derivation::Conformance::Domain>(
 					Machine,
+
 					&crate::Derivation::Conformance::Input {
 						Root:Root.to_path_buf(),
 					},
 				)
 			},
+
 			Check:|Machine, Root| {
 				Check_Domain::<crate::Derivation::Conformance::Domain>(
 					Machine,
+
 					&crate::Derivation::Conformance::Input {
 						Root:Root.to_path_buf(),
 					},
 				)
 			},
 		},
+
 		Entry {
 			ID:crate::LanguageAssociations::Derive::Domain::ID,
+
 			Version:crate::LanguageAssociations::Derive::Domain::VERSION,
+
 			Description:"Derived VS Code language-association tables, aliases and built-in language ids",
+
 			Ledger:Ledger_Row {
 				ID:"Maintain.LanguageAssociations",
+
 				Domain:"Maintain",
+
 				Producer:"Maintain LanguageAssociations",
+
 				Source:"Element/Maintain/Configuration/Source/LanguageAssociations/Derive.rs",
+
 				Version:"language-associations/1",
+
 				Schema:"Land.Certificate/1",
+
 				Certificate:"Element/Mountain/Configuration/Generated/Fact/LanguageAssociations.certificate.json",
+
 				Inputs:&[
 					"Element/Rest/Generated/Fact/contributions.json",
+
 					"Element/Mountain/Configuration/LanguageAssociations.json",
 				],
+
 				Outputs:&[
 					"Element/Mountain/Configuration/Generated/Fact/LanguageAssociations.rs",
+
 					"Element/Mountain/Configuration/Generated/Fact/LanguageAssociations.certificate.json",
 				],
+
 				Regen:"cargo run -q -p Maintain -- LanguageAssociations",
+
 				Policy:"CheckedIn",
+
 				Gate:"LanguageAssociationsGate",
 			},
+
 			Run:Run_LanguageAssociations,
+
 			Emit:|Machine, Root| {
 				Emit_Domain::<crate::LanguageAssociations::Derive::Domain>(
 					Machine,
+
 					&crate::LanguageAssociations::Derive::Input::New(Root),
 				)
 			},
+
 			Check:|Machine, Root| {
 				Check_Domain::<crate::LanguageAssociations::Derive::Domain>(
 					Machine,
+
 					&crate::LanguageAssociations::Derive::Input::New(Root),
 				)
 			},
 		},
+
 		Entry {
 			ID:crate::AssetTables::Derive::Domain::ID,
+
 			Version:crate::AssetTables::Derive::Domain::VERSION,
+
 			Description:"Derived static asset MIME rows with cache/request policy flags and localized built-in theme tables",
+
 			Ledger:Ledger_Row {
 				ID:"Maintain.AssetTables",
+
 				Domain:"Maintain",
+
 				Producer:"Maintain AssetTables",
+
 				Source:"Element/Maintain/Configuration/Source/AssetTables/Derive.rs",
+
 				Version:"asset-tables/2",
+
 				Schema:"Land.Certificate/1",
+
 				Certificate:"Element/Mountain/Configuration/Generated/Asset/Tables.certificate.json",
+
 				Inputs:&[
 					"Substrate/Hosted/Source/MIME/FromExtension.rs",
+
 					"Element/Rest/Generated/Fact/contributions.json",
+
 					"Dependency/Microsoft/Dependency/Editor/extensions/theme-abyss/package.nls.json",
+
 					"Dependency/Microsoft/Dependency/Editor/extensions/theme-defaults/package.nls.json",
+
 					"Dependency/Microsoft/Dependency/Editor/extensions/theme-kimbie-dark/package.nls.json",
+
 					"Dependency/Microsoft/Dependency/Editor/extensions/theme-modern-icons/package.nls.json",
+
 					"Dependency/Microsoft/Dependency/Editor/extensions/theme-monokai-dimmed/package.nls.json",
+
 					"Dependency/Microsoft/Dependency/Editor/extensions/theme-monokai/package.nls.json",
+
 					"Dependency/Microsoft/Dependency/Editor/extensions/theme-quietlight/package.nls.json",
+
 					"Dependency/Microsoft/Dependency/Editor/extensions/theme-red/package.nls.json",
+
 					"Dependency/Microsoft/Dependency/Editor/extensions/theme-seti/package.nls.json",
+
 					"Dependency/Microsoft/Dependency/Editor/extensions/theme-solarized-dark/package.nls.json",
+
 					"Dependency/Microsoft/Dependency/Editor/extensions/theme-solarized-light/package.nls.json",
+
 					"Dependency/Microsoft/Dependency/Editor/extensions/theme-tomorrow-night-blue/package.nls.json",
 				],
+
 				Outputs:&[
 					"Element/Mountain/Configuration/Generated/Asset/Tables.rs",
+
 					"Element/Sky/Source/Generated/Asset/Themes.ts",
+
 					"Element/Mountain/Configuration/Generated/Asset/Tables.certificate.json",
 				],
+
 				Regen:"cargo run -q -p Maintain -- AssetTables",
+
 				Policy:"CheckedIn",
+
 				Gate:"AssetTablesGate",
 			},
+
 			Run:Run_AssetTables,
+
 			Emit:|Machine, Root| {
 				Emit_Domain::<crate::AssetTables::Derive::Domain>(
 					Machine,
+
 					&crate::AssetTables::Derive::Input::New(Root),
 				)
 			},
+
 			Check:|Machine, Root| {
 				Check_Domain::<crate::AssetTables::Derive::Domain>(
 					Machine,
+
 					&crate::AssetTables::Derive::Input::New(Root),
 				)
 			},
 		},
+
 		Entry {
 			ID:crate::Derivation::DTO::Domain_ID,
+
 			Version:crate::Derivation::DTO::Domain_Version,
+
 			Description:"Common DTO Sky declarations and Mountain aliases derived from Rust DTO sources",
+
 			Ledger:Ledger_Row {
 				ID:"Maintain.Codegen.DTO",
+
 				Domain:"Maintain",
+
 				Producer:"Maintain Codegen DTO",
+
 				Source:"Element/Maintain/Configuration/Source/Codegen/Generator/DTO/Fn.rs",
+
 				Version:"1.0.0",
+
 				Schema:"Land.Codegen.DTO/1",
+
 				Certificate:"Element/Sky/Source/Generated/DTO/Certificate.json",
+
 				Inputs:&[
 					"Element/Common/Configuration/DTO.json",
+
 					"Element/Common/Configuration/Source",
+
 					"Element/Mountain/Configuration/DTO.json",
+
 					"Element/Mountain/Configuration/Source",
 				],
+
 				Outputs:&[
 					"Element/Sky/Source/Generated/DTO",
+
 					"Element/Mountain/Configuration/Generated/DTO",
+
 					"Element/Sky/Source/Generated/DTO/Certificate.json",
 				],
+
 				Regen:"cargo run -q -p Maintain -- Codegen DTO",
+
 				Policy:"CheckedIn",
+
 				Gate:"DTOParity",
 			},
+
 			Run:|Machine, Root| {
 				let Outcome = Machine.Derive::<crate::Derivation::DTO::Domain>(
 					&crate::Derivation::DTO::Input::New(Root),
@@ -1409,43 +1864,67 @@ pub fn All() -> Vec<Entry> {
 
 				Ok(Outcome.Certificate)
 			},
+
 			Emit:|Machine, Root| {
 				Emit_Domain::<crate::Derivation::DTO::Domain>(
 					Machine,
+
 					&crate::Derivation::DTO::Input::New(Root),
 				)
 			},
+
 			Check:|Machine, Root| {
 				Check_Domain::<crate::Derivation::DTO::Domain>(
 					Machine,
+
 					&crate::Derivation::DTO::Input::New(Root),
 				)
 			},
 		},
+
 		Entry {
 			ID:crate::Derivation::ReactorDescriptors::Domain_ID,
+
 			Version:crate::Derivation::ReactorDescriptors::Domain_Version,
+
 			Description:"Derive and validate ReactorCommands/ReactorDomainCommands descriptor metadata from Common channel, Store vocabulary and authored row policy",
+
 			Ledger:Ledger_Row {
 				ID:"Maintain.ReactorDescriptors",
+
 				Domain:"Maintain",
+
 				Producer:"Maintain ReactorDescriptors",
+
 				Source:"Element/Maintain/Configuration/Source/Derivation/ReactorDescriptors.rs",
+
 				Version:"1",
+
 				Schema:"Land.Certificate/1",
+
 				Certificate:"",
+
 				Inputs:&[
 					"Element/Common/Configuration/Source/Workbench/IPC/Channel.rs",
+
 					"Element/Common/Configuration/Source/Workbench/IPC/Channel/Priority/Priority.rs",
+
 					"Substrate/Store/Source/Foundation/Vocabulary.rs",
+
 					"Element/Mountain/Configuration/Source/IPC/ReactorCommands/Descriptor/Rows.rs",
+
 					"Element/Mountain/Configuration/Source/IPC/ReactorDomainCommands/Descriptor/Rows.rs",
 				],
+
 				Outputs:&[],
+
 				Regen:"cargo run -q -p Maintain -- Gate",
+
 				Policy:"DirectiveOnly",
+
 				Gate:"ReactorDescriptorsCheck",
 			},
+
 			Run:|Machine, Root| {
 				let Outcome = Machine
 					.Derive::<crate::Derivation::ReactorDescriptors::Domain>(
@@ -1456,109 +1935,173 @@ pub fn All() -> Vec<Entry> {
 
 				Ok(Outcome.Certificate)
 			},
+
 			Emit:|Machine, Root| {
 				Emit_Domain::<crate::Derivation::ReactorDescriptors::Domain>(
 					Machine,
+
 					&crate::Derivation::ReactorDescriptors::Input::New(
 						Root.to_path_buf(),
 					),
 				)
 			},
+
 			Check:|Machine, Root| {
 				Check_Domain::<crate::Derivation::ReactorDescriptors::Domain>(
 					Machine,
+
 					&crate::Derivation::ReactorDescriptors::Input::New(
 						Root.to_path_buf(),
 					),
 				)
 			},
 		},
+
 		Entry {
 			ID:<crate::CommandWire::Derive::Domain as Hosted::Derivation::Domain>::ID,
+
 			Version:<crate::CommandWire::Derive::Domain as Hosted::Derivation::Domain>::VERSION,
+
 			Description:"Typed Rust command-wire enums, row tables and wire() dispatch derived from Reactor descriptor rows and typed command enum declarations",
+
 			Ledger:Ledger_Row {
 				ID:"Maintain.CommandWire",
+
 				Domain:"Maintain",
+
 				Producer:"Maintain CommandWire",
+
 				Source:"Element/Maintain/Configuration/Source/CommandWire/Derive.rs",
+
 				Version:"command-wire/1",
+
 				Schema:"Land.Certificate/1",
+
 				Certificate:"Element/Mountain/Configuration/Generated/IPC/CommandWire.certificate.json",
+
 				Inputs:&[
 					"Element/Common/Configuration/Source/Workbench/IPC/Channel.rs",
+
 					"Element/Common/Configuration/Source/Workbench/IPC/Channel/Priority/Priority.rs",
+
 					"Element/Mountain/Configuration/Source/IPC/ReactorCommands/Command.rs",
+
 					"Element/Mountain/Configuration/Source/IPC/ReactorCommands/Descriptor/Rows.rs",
+
 					"Element/Mountain/Configuration/Source/IPC/ReactorDomainCommands/Command.rs",
+
 					"Element/Mountain/Configuration/Source/IPC/ReactorDomainCommands/Descriptor/Rows.rs",
+
 					"Substrate/Store/Source/Foundation/Vocabulary.rs",
 				],
+
 				Outputs:&[
 					"Element/Mountain/Configuration/Generated/IPC/CommandWire.rs",
+
 					"Element/Mountain/Configuration/Generated/IPC/CommandWire.certificate.json",
 				],
+
 				Regen:"cargo run -q -p Maintain -- CommandWire",
+
 				Policy:"CheckedIn",
+
 				Gate:"CommandWireCheck",
 			},
+
 			Run:Run_CommandWire,
+
 			Emit:|Machine, Root| {
 				Emit_Domain::<crate::CommandWire::Derive::Domain>(
 					Machine,
+
 					&crate::CommandWire::Derive::Input::New(Root),
 				)
 			},
+
 			Check:|Machine, Root| {
 				Check_Domain::<crate::CommandWire::Derive::Domain>(
 					Machine,
+
 					&crate::CommandWire::Derive::Input::New(Root),
 				)
 			},
 		},
+
 		Entry {
 			ID:crate::Derivation::TestBuild::Domain_ID,
+
 			Version:crate::Derivation::TestBuild::Domain_Version,
+
 			Description:"Static upstream test-build contract (harness assets, test pins, applicability overlay, defaults) and its build-only provenance certificate",
+
 			Ledger:Ledger_Row {
 				ID:"Maintain.TestBuildContract",
+
 				Domain:"Maintain",
+
 				Producer:"Maintain TestBuildContract",
+
 				Source:"Element/Maintain/Configuration/Source/Derivation/TestBuild.rs",
+
 				Version:"test-build-contract/1",
+
 				Schema:"Land.Certificate/1",
+
 				Certificate:"",
+
 				Inputs:&[
 					"Element/Rest/Configuration/Source/Test/Stage/Harness.rs",
+
 					"Element/Rest/Configuration/Source/Test/Gate/Roots.rs",
+
 					"Element/Maintain/Configuration/Source/Build/Driver/CLI/Environment/Test_Build.rs",
+
 					"package.json",
+
 					"Element/Rest/Test/Upstream/Applicability/land.json",
+
 					"Element/Sky/Source/Workbench/TestHarness",
+
 					"Element/Rest/Test/Upstream/Run.mjs",
+
 					"Element/Rest/Test/Upstream/Build.ps1",
+
 					"Element/Rest/Test/Upstream/ElectronOracle.mjs",
+
 					"Element/Mountain/Test/Run.ps1",
+
 					"Element/Mountain/Test/App/TauriIPCTransport.test.mjs",
+
 					"Element/Rest/Configuration/Test/Program.json",
+
 					"Element/Rest/Configuration/Source/Test/Build/Program.rs",
+
 					"Element/Mountain/Configuration/Test/Program.json",
+
 					"Element/Cocoon/Configuration/Test/Program.json",
 				],
+
 				Outputs:&["Target/land-test/TestBuildContract.certificate.json"],
+
 				Regen:"cargo run -q -p Maintain -- Derivations Emit --Only Maintain.TestBuildContract",
+
 				Policy:"BuildOnly",
+
 				Gate:"TestBuildContractCheck",
 			},
+
 			Run:Run_TestBuildContract,
+
 			Emit:|Machine, Root| {
 				Emit_Domain::<crate::Derivation::TestBuild::Domain>(
 					Machine,
+
 					&crate::Derivation::TestBuild::Input {
 						Root:Root.to_path_buf(),
 					},
 				)
 			},
+
 			// Build-only artifact: the certificate is emitted per test build
 			// under Target/land-test and never checked in, so the generic
 			// repository freshness check has nothing committed to compare
@@ -1753,6 +2296,7 @@ pub fn Validate() -> Vec<Finding> {
 /// Derive every registered domain with one shared machine at `Root`.
 pub fn Run_All(
 	Machine:&Machine,
+
 	Root:&Path,
 ) -> Vec<(&'static str, Result<Certificate, Error>)> {
 	All()
@@ -1770,6 +2314,7 @@ pub fn Find(ID:&str) -> Option<Entry> {
 /// write-if-changed through `Machine::Emit`.
 pub fn Emit_All(
 	Machine:&Machine,
+
 	Root:&Path,
 ) -> Vec<(&'static str, Result<Vec<Emitted>, Error>)> {
 	All()
@@ -1782,6 +2327,7 @@ pub fn Emit_All(
 /// without writing anything.
 pub fn Check_All(
 	Machine:&Machine,
+
 	Root:&Path,
 ) -> Vec<(&'static str, Result<Vec<String>, Error>)> {
 	// A Check is read-only: the shared machine's `Facts::Prelude` must verify
@@ -1797,7 +2343,9 @@ pub fn Check_All(
 /// Emit one registered domain by id; `None` when the id is not registered.
 pub fn Emit_One(
 	ID:&str,
+
 	Machine:&Machine,
+
 	Root:&Path,
 ) -> Option<Result<Vec<Emitted>, Error>> {
 	Find(ID).map(|Entry| (Entry.Emit)(Machine, Root))
@@ -1806,7 +2354,9 @@ pub fn Emit_One(
 /// Check one registered domain by id; `None` when the id is not registered.
 pub fn Check_One(
 	ID:&str,
+
 	Machine:&Machine,
+
 	Root:&Path,
 ) -> Option<Result<Vec<String>, Error>> {
 	// A Check is read-only: see `Check_All`.

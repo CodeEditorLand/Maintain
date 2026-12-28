@@ -695,8 +695,11 @@ pub enum Event {
 	/// One file copy settled.
 	File_Settled {
 		Job:u64,
+
 		Destination:String,
+
 		Outcome:File_Outcome_Kind,
+
 		Bytes:u64,
 	},
 
@@ -707,13 +710,21 @@ pub enum Event {
 	/// invalidated).
 	Settled {
 		Job:u64,
+
 		Base:PathBuf,
+
 		Mode:Mode,
+
 		Outcome:Record_Kind,
+
 		Copied:usize,
+
 		Skipped_Unchanged:usize,
+
 		Failed:usize,
+
 		Bytes_Copied:u64,
+
 		Message:Option<String>,
 	},
 
@@ -739,14 +750,18 @@ pub enum Command {
 	/// Admit a job and register the caller as a waiter for its settlement.
 	Start {
 		Base:PathBuf,
+
 		Mode:Mode,
+
 		Reply:oneshot::Sender<Result<Report, Failure>>,
 	},
 
 	/// Admit a detached job and reply with its job id immediately.
 	Submit {
 		Base:PathBuf,
+
 		Mode:Mode,
+
 		Reply:oneshot::Sender<Result<u64, Failure>>,
 	},
 
@@ -785,9 +800,13 @@ enum Flight_Kind {
 
 	Job_File {
 		Job:u64,
+
 		Index:usize,
+
 		Destination:String,
+
 		Source:PathBuf,
+
 		Bytes:u64,
 	},
 
@@ -906,7 +925,9 @@ impl ProactorTrait for Forward {
 
 	fn completed(
 		&mut self,
+
 		Completion:Self::Completion,
+
 		out:&mut Outbox<Self::Event>,
 	) {
 		out.push(Completion);
@@ -951,10 +972,15 @@ fn Report_Of(Job:&Job) -> Report {
 /// Fold one settled file operation into a per-file record.
 fn File_Record_From(
 	Index:usize,
+
 	Destination:String,
+
 	Source:PathBuf,
+
 	Bytes:u64,
+
 	Outcome:Operation_Outcome<Task_Result, String>,
+
 	Timeout:Duration,
 ) -> File_Record {
 	let (Kind, Actual_Bytes, Message) = match Outcome {
@@ -1271,9 +1297,13 @@ impl Owner {
 	/// still in flight. The first failure recorded wins.
 	fn Abort_Job(
 		&mut self,
+
 		Job_ID:u64,
+
 		Kind:Record_Kind,
+
 		Message:String,
+
 		out:&mut Outbox<Event>,
 	) {
 		let (Pending, Remaining) = match self.Jobs.get_mut(&Job_ID) {
@@ -1648,8 +1678,11 @@ impl Owner {
 	/// plan.
 	fn Plan_Command(
 		&mut self,
+
 		Base:PathBuf,
+
 		Reply:oneshot::Sender<Result<Plan, Failure>>,
+
 		out:&mut Outbox<Event>,
 	) {
 		if self.Closed {
@@ -1757,9 +1790,13 @@ impl Owner {
 	/// explicitly when a bound is reached.
 	fn Admit(
 		&mut self,
+
 		Base:PathBuf,
+
 		Mode:Mode,
+
 		Reply:Start_Reply,
+
 		out:&mut Outbox<Event>,
 	) {
 		if self.Closed {
@@ -1982,8 +2019,11 @@ impl Owner {
 	/// `Operations` to cancel every in-flight entry of the job.
 	fn Cancel_Job(
 		&mut self,
+
 		Job_ID:u64,
+
 		Reply:oneshot::Sender<bool>,
+
 		out:&mut Outbox<Event>,
 	) {
 		let Some(Job) = self.Jobs.get_mut(&Job_ID) else {
@@ -2056,8 +2096,11 @@ impl Owner {
 	/// record job rows and ask `Operations` to cancel the drained entries.
 	fn Supersede(
 		&mut self,
+
 		Reason:&str,
+
 		Kind:Record_Kind,
+
 		out:&mut Outbox<Event>,
 	) -> usize {
 		let Jobs:Vec<Job> = self.Jobs.drain().map(|(_, Job)| Job).collect();
@@ -2170,8 +2213,11 @@ impl Owner {
 	/// React to one settled `Operations` entry.
 	fn On_Completed(
 		&mut self,
+
 		Op:RequestKey,
+
 		Outcome:Operation_Outcome<Task_Result, String>,
+
 		out:&mut Outbox<Event>,
 	) {
 		let Some(Flight) = self.Flights.remove(&Op) else {
@@ -2249,9 +2295,13 @@ impl Owner {
 
 			Flight_Kind::Job_File {
 				Job,
+
 				Index,
+
 				Destination,
+
 				Source,
+
 				Bytes,
 			} => {
 				self.On_File_Settled(
@@ -2277,9 +2327,13 @@ impl Owner {
 	/// Fold one settled plan operation into its job.
 	fn On_Plan_Settled(
 		&mut self,
+
 		Job_ID:u64,
+
 		Op:RequestKey,
+
 		Outcome:Operation_Outcome<Task_Result, String>,
+
 		out:&mut Outbox<Event>,
 	) {
 		if !self.Jobs.contains_key(&Job_ID) {
@@ -2439,13 +2493,21 @@ impl Owner {
 	/// Fold one settled file copy into its job and the ledgers.
 	fn On_File_Settled(
 		&mut self,
+
 		Job_ID:u64,
+
 		Op:RequestKey,
+
 		Index:usize,
+
 		Destination:String,
+
 		Source:PathBuf,
+
 		Bytes:u64,
+
 		Outcome:Operation_Outcome<Task_Result, String>,
+
 		out:&mut Outbox<Event>,
 	) {
 		let Record = File_Record_From(
@@ -2597,8 +2659,11 @@ impl Owner {
 	/// Fold one settled embed stage into its job.
 	fn On_Embed_Settled(
 		&mut self,
+
 		Job_ID:u64,
+
 		Outcome:Operation_Outcome<Task_Result, String>,
+
 		out:&mut Outbox<Event>,
 	) {
 		if !self.Jobs.contains_key(&Job_ID) {
@@ -2835,7 +2900,9 @@ impl Handle {
 	/// timeout, stale invalidation or a capacity/shutdown refusal.
 	pub async fn Run(
 		&self,
+
 		Base:impl Into<PathBuf>,
+
 		Mode:Mode,
 	) -> Result<Report, Failure> {
 		let Base = Base.into();
@@ -2870,6 +2937,7 @@ impl Handle {
 	/// timeout, stale invalidation or a capacity/shutdown refusal.
 	pub async fn Materialize(
 		&self,
+
 		Base:impl Into<PathBuf>,
 	) -> Result<Report, Failure> {
 		self.Run(Base, Mode::Materialize).await
@@ -2883,7 +2951,9 @@ impl Handle {
 	/// Returns a typed `Failure` for a capacity/lane/shutdown refusal.
 	pub async fn Submit(
 		&self,
+
 		Base:impl Into<PathBuf>,
+
 		Mode:Mode,
 	) -> Result<u64, Failure> {
 		let Base = Base.into();
@@ -2955,6 +3025,7 @@ impl Handle {
 /// `Sink` receives typed transition events in outbox order.
 pub fn Start(
 	Options:Options,
+
 	Sink:impl FnMut(Event) + Send + 'static,
 ) -> Handle {
 	let Options = Options.Normalized();
@@ -3503,13 +3574,21 @@ mod Tests {
 	fn options_normalize_clamps_every_bound() {
 		let Options = Options {
 			Capacity:0,
+
 			Completion_Capacity:0,
+
 			Copy_Workers:0,
+
 			Stage_Workers:0,
+
 			Max_Jobs:0,
+
 			Max_Files:0,
+
 			Timeout:Duration::ZERO,
+
 			Ledger:99_999,
+
 			Job_Ledger:99_999,
 		}
 		.Normalized();

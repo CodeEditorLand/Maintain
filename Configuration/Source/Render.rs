@@ -11,7 +11,7 @@
 //!
 //! ## Limits
 //!
-//! - Build-time text projection only: no evaluation, no escaping and no
-//!   runtime use. Row values are already rendered by the owning Render family.
+//! - Build-time text projection only: no evaluation, no escaping and no runtime
+//!   use. Row values are already rendered by the owning Render family.
 
 pub mod Template;

@@ -91,10 +91,12 @@ pub fn Check(Root:&Path) -> crate::Validate::Report::Report {
 	// ---- 1. Cargo config owns no release profile ----
 	Report.Check(
 		".cargo/config.toml defines no [profile.release] table",
+
 		CargoConfig
 			.get("profile")
 			.and_then(|Each| Each.get("release"))
 			.is_none(),
+
 		"config profile keys override Cargo.toml; keep [profile.release] in the manifest only",
 	);
 
@@ -108,7 +110,9 @@ pub fn Check(Root:&Path) -> crate::Validate::Report::Report {
 
 	Report.Check(
 		".cargo/config.toml leaves [build] jobs unset (Cargo auto-detects logical CPUs)",
+
 		Build.and_then(|Each| Each.get("jobs")).is_none(),
+
 		"hardcoding jobs under-uses hosts with more cores",
 	);
 
@@ -131,7 +135,9 @@ pub fn Check(Root:&Path) -> crate::Validate::Report::Report {
 
 	Report.Check(
 		".cargo/config.toml keeps dev dependencies non-incremental",
+
 		DevIncremental == Some(false),
+
 		"per-crate incremental state for third-party dependencies is the disk blow-up",
 	);
 
@@ -154,7 +160,9 @@ pub fn Check(Root:&Path) -> crate::Validate::Report::Report {
 
 	Report.Check(
 		"Cargo.toml [profile.release] keeps lto = false (rustc thin_lto ICE workaround)",
+
 		ReleaseBool("lto") == Some(false),
+
 		"re-enable only with a toolchain that passes the release link and update this check",
 	);
 
@@ -215,8 +223,10 @@ pub fn Check(Root:&Path) -> crate::Validate::Report::Report {
 
 	Report.Check(
 		"Maintain's Tauri override blanks build.beforeBuildCommand",
+
 		BlankCall.is_match(&OverrideText)
 			&& BlankAssignment.is_match(&OverrideText),
+
 		"tauri-cli skips an empty HookCommand; without it the Sky turbo build runs twice per Tauri profile",
 	);
 
@@ -227,8 +237,10 @@ pub fn Check(Root:&Path) -> crate::Validate::Report::Report {
 
 	Report.Check(
 		"Maintain's Execute stage still builds Sky pages before the Tauri CLI",
+
 		SkyBuild.is_match(&ExecuteText)
 			&& ExecuteText.contains("Frontend::Run::Fn"),
+
 		"blanking beforeBuildCommand is only safe while Maintain owns the one Sky build",
 	);
 
@@ -239,7 +251,9 @@ pub fn Check(Root:&Path) -> crate::Validate::Report::Report {
 
 	Report.Check(
 		"tauri.conf.json still declares the tracked beforeBuildCommand Maintain overrides",
+
 		BeforeBuild,
+
 		"if the tracked hook is removed, delete the override and this check together",
 	);
 

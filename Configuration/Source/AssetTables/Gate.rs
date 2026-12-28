@@ -64,6 +64,7 @@ pub fn Check(Root:&Path) -> Result<(), String> {
 		let Existing = std::fs::read(&Artifact.Path).map_err(|Why| {
 			format!(
 				"asset-table artifact {} is missing ({Why}); run `Maintain AssetTables` or `Hosted::Derivation::Machine::Emit::<AssetTables::Derive::Domain>`",
+
 				Artifact.Path.display()
 			)
 		})?;

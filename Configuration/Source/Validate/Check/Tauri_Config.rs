@@ -65,7 +65,9 @@ const Forbidden_In_Product:&[&str] = &[
 
 fn Read_TOML(
 	Report:&mut Report::Report,
+
 	Label:&str,
+
 	Path:&std::path::Path,
 ) -> Option<toml::Value> {
 	if !Is_File(Path) {
@@ -171,7 +173,9 @@ pub fn Run(Options:&Options::Struct) -> Report::Report {
 
 		Report.Check(
 			"every tauri feature enabled in Element/Mountain/Cargo.toml exists in vendored tauri",
+
 			Unknown.is_empty(),
+
 			&Unknown_Detail,
 		);
 
@@ -185,7 +189,9 @@ pub fn Run(Options:&Options::Struct) -> Report::Report {
 
 		Report.Check(
 			"required Tauri features stay enabled (custom-protocol, wry, tray-icon, image-png, common-controls-v6)",
+
 			Missing_Required.is_empty(),
+
 			match Missing_Required.is_empty() {
 				true => String::new(),
 
@@ -208,6 +214,7 @@ pub fn Run(Options:&Options::Struct) -> Report::Report {
 			for Feature in Forbidden {
 				Report.Warn(
 					"tauri feature DCE",
+
 					&format!(
 						"'{Feature}' is enabled on Mountain's tauri dependency; product builds should not carry it (tauri-dce-integration owns removal)"
 					),
@@ -246,9 +253,12 @@ pub fn Run(Options:&Options::Struct) -> Report::Report {
 
 	Report.Check(
 		"Mountain's tauri dependency disables default features (keeps dynamic-acl out)",
+
 		Default_Features == Some(false),
+
 		&format!(
 			"default-features={}",
+
 			match Default_Features {
 				Some(Value) => Value.to_string(),
 
@@ -272,8 +282,11 @@ pub fn Run(Options:&Options::Struct) -> Report::Report {
 
 	let Walk_Options = Walk_Options {
 		Extensions:Some(&[".rs"]),
+
 		Ignore_Dirs:&["Target", "node_modules", "Generated", "Test"],
+
 		Ignore_File:None,
+
 		Max_Bytes:None,
 	};
 
@@ -291,6 +304,7 @@ pub fn Run(Options:&Options::Struct) -> Report::Report {
 		if !Declared_Plugins.contains(Plugin) {
 			Report.Error(
 				"plugin used in Mountain source is not declared",
+
 				&format!(
 					"{Plugin} is referenced via tauri_plugin_*:: but absent from [dependencies]"
 				),

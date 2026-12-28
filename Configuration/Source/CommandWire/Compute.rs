@@ -245,9 +245,13 @@ pub fn Fn(Root:&Path) -> Result<Output, String> {
 /// Record one pass/error check row for a table invariant.
 fn Push_Check(
 	Checks:&mut Vec<crate::Tools::Derive::CheckRow>,
+
 	Table:&str,
+
 	Invariant:&str,
+
 	Violations:&[String],
+
 	Pass_Detail:String,
 ) {
 	let Check = format!("{Table}.{Invariant}");

@@ -20,8 +20,8 @@
 //! ## Limits
 //!
 //! - `Machine::Emit::<Domain>` is the only write path for the generated
-//!   artifacts; the baseline is written only by the explicit
-//!   `Baseline::Write` (`--AcceptBaseline`).
+//!   artifacts; the baseline is written only by the explicit `Baseline::Write`
+//!   (`--AcceptBaseline`).
 //! - `Derive` never writes and never parses generated outputs back.
 
 use std::path::{Path, PathBuf};
@@ -34,13 +34,7 @@ use Hosted::Derivation::{
 	Fingerprint,
 };
 
-use super::{
-	Compute,
-	Contract,
-	Facts,
-	Model::Matrix,
-	Render,
-};
+use super::{Compute, Contract, Facts, Model::Matrix, Render};
 
 /// Input of the conformance domain: the Land root.
 #[derive(Clone, Debug, Default)]
@@ -112,6 +106,7 @@ impl DerivationDomain for Domain {
 
 	fn Derive(
 		Input:&Self::Input,
+
 		Context:&Context<'_>,
 	) -> Result<Self::Output, Error> {
 		let Facts =
@@ -142,7 +137,9 @@ impl DerivationDomain for Domain {
 
 	fn Provenance(
 		Input:&Self::Input,
+
 		Output:&Self::Output,
+
 		Certificate:&mut Hosted::Derivation::Certificate,
 	) {
 		Render::Stamp_Provenance(Input, Output, Certificate);
@@ -180,9 +177,7 @@ pub fn Derive(
 /// # Errors
 ///
 /// Returns the engine error when the derivation or emission fails.
-pub fn Emit(
-	Root:&Path,
-) -> Result<Hosted::Derivation::Emission<Matrix>, Error> {
+pub fn Emit(Root:&Path) -> Result<Hosted::Derivation::Emission<Matrix>, Error> {
 	crate::Derivation::Catalog::Shared_Machine()
 		.Emit::<Domain>(&Input::New(Root))
 }

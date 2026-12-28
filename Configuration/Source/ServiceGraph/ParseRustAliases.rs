@@ -40,7 +40,9 @@ impl<'ast> syn::visit::Visit<'ast> for Collector {
 
 fn CollectTree(
 	Prefix:&str,
+
 	Tree:&syn::UseTree,
+
 	Aliases:&mut std::collections::BTreeMap<String, String>,
 ) {
 	match Tree {

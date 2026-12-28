@@ -183,8 +183,7 @@ fn Invalid_Combinations_Are_Refused() {
 
 	let mut Missing_Rest = Server_Node_Reactor;
 
-	Missing_Rest.Features =
-		&["FeatureCore", "ReactorBackend", "RouteServer"];
+	Missing_Rest.Features = &["FeatureCore", "ReactorBackend", "RouteServer"];
 
 	let Reasons = Invariants::Check(&Missing_Rest);
 
@@ -205,11 +204,8 @@ fn Invalid_Combinations_Are_Refused() {
 
 	let mut Extra_Rest = Production_Reactor;
 
-	Extra_Rest.Features = &[
-		"FeatureCore",
-		"ReactorBackend",
-		"RestReactorBuild",
-	];
+	Extra_Rest.Features =
+		&["FeatureCore", "ReactorBackend", "RestReactorBuild"];
 
 	let Reasons = Invariants::Check(&Extra_Rest);
 

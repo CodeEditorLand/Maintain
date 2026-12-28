@@ -120,10 +120,13 @@ pub fn List_Directory(Directory:&Path) -> Vec<(String, bool, bool)> {
 pub struct Walk_Options<'a> {
 	/// Keep files whose name ends with any of these suffixes (e.g. `.rs`).
 	pub Extensions:Option<&'a [&'a str]>,
+
 	/// Directory names never descended into.
 	pub Ignore_Dirs:&'a [&'a str],
+
 	/// Optional predicate on the file name.
 	pub Ignore_File:Option<&'a dyn Fn(&str) -> bool>,
+
 	/// Optional maximum file size in bytes.
 	pub Max_Bytes:Option<u64>,
 }
@@ -133,8 +136,11 @@ impl<'a> Walk_Options<'a> {
 	pub fn Default() -> Self {
 		Self {
 			Extensions:None,
+
 			Ignore_Dirs:Default_Ignore_Dirs(),
+
 			Ignore_File:None,
+
 			Max_Bytes:None,
 		}
 	}
@@ -147,8 +153,11 @@ pub fn Default_Ignore_Dirs() -> &'static [&'static str] {
 
 fn Visit(
 	Directory:&Path,
+
 	Relative_Directory:&str,
+
 	Options:&Walk_Options<'_>,
+
 	Found:&mut Vec<PathBuf>,
 ) {
 	let Reader = match std::fs::read_dir(Directory) {
@@ -277,6 +286,7 @@ pub fn Write_JSON(Path:&Path, Value:&serde_json::Value) -> Result<(), String> {
 pub struct Diff {
 	/// Expected but absent.
 	pub Missing:Vec<String>,
+
 	/// Present but not expected.
 	pub Extra:Vec<String>,
 }
@@ -289,6 +299,7 @@ pub fn Diff_Sets(Expected:&[String], Actual:&[String]) -> Diff {
 
 	Diff {
 		Missing:Expected_Set.difference(&Actual_Set).cloned().collect(),
+
 		Extra:Actual_Set.difference(&Expected_Set).cloned().collect(),
 	}
 }

@@ -70,7 +70,9 @@ impl DerivationDomain for Domain {
 		let mut Fp = Fingerprint::New();
 
 		Fp.Text(Self::ID);
+
 		Fp.Text(Self::VERSION);
+
 		Fp.Path(
 			&Input
 				.Root
@@ -93,6 +95,7 @@ impl DerivationDomain for Domain {
 
 	fn Derive(
 		Input:&Self::Input,
+
 		_Context:&Context<'_>,
 	) -> Result<Self::Output, Error> {
 		let Report = crate::Facts::Check::Fn(&Input.Root, false);
@@ -112,7 +115,9 @@ impl DerivationDomain for Domain {
 
 	fn Provenance(
 		_Input:&Self::Input,
+
 		Output:&Self::Output,
+
 		Certificate:&mut Certificate,
 	) {
 		Certificate.Generator = String::from("Maintain.RestFacts");

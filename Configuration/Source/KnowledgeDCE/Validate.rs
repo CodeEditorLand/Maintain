@@ -35,7 +35,9 @@ use super::{
 #[derive(Clone, Debug)]
 pub struct Invariant {
 	pub ID:String,
+
 	pub Ok:bool,
+
 	pub Detail:String,
 }
 
@@ -67,9 +69,13 @@ fn Dispatch_Of<'a>(Decision:&'a Decision) -> &'a BTreeMap<String, String> {
 /// Validate every structural invariant the plan claims.
 pub fn Fn(
 	Graph:&Graph,
+
 	Decisions:&Decisions,
+
 	Plan:&Value,
+
 	Values:&Values,
+
 	Services:Option<&ServicesOutcome>,
 ) -> Vec<Invariant> {
 	let mut Invariants:Vec<Invariant> = Vec::new();
@@ -505,7 +511,9 @@ pub fn Fn(
 
 	Add(
 		"route-projection",
+
 		Bad_Projection.is_empty(),
+
 		match Bad_Projection.is_empty() {
 			true => "__LAND_ROUTE_TIER__ and __LAND_ROUTE_DISPATCH__ equal the capability projection (pins override dispatch only)".to_string(),
 

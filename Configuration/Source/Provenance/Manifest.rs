@@ -22,14 +22,23 @@ use super::Model::Manifest::Struct as Manifest;
 
 fn Entry(
 	Root:&Path,
+
 	ID:&str,
+
 	Producer:&str,
+
 	Version:&str,
+
 	Schema:&str,
+
 	Certificate:&str,
+
 	Regen:&str,
+
 	Policy:&str,
+
 	Inputs:&[String],
+
 	Outputs:&[String],
 ) -> super::Model::Entry::Struct {
 	let mut Seen:BTreeSet<&str> = BTreeSet::new();
@@ -88,8 +97,11 @@ fn Entry(
 			if Canonical {
 				if let Ok(Cert) = Hosted::Certificate::Parse(&Text) {
 					Machine = Cert.Machine;
+
 					Domain = Cert.Domain;
+
 					Input = Cert.Input.0;
+
 					Key = Cert.Key.0;
 				}
 			}
@@ -98,17 +110,29 @@ fn Entry(
 
 	super::Model::Entry::Struct {
 		ID:ID.to_string(),
+
 		Producer:Producer.to_string(),
+
 		Version:Version.to_string(),
+
 		Schema:Schema.to_string(),
+
 		Machine,
+
 		Domain,
+
 		Input,
+
 		Key,
+
 		Certificate:Certificate.to_string(),
+
 		Regen:Regen.to_string(),
+
 		Policy:Policy.to_string(),
+
 		Inputs:Recorded_Inputs,
+
 		Outputs:Recorded_Outputs,
 	}
 }

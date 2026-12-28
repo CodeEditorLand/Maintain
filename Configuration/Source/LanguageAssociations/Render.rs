@@ -68,10 +68,15 @@ pub fn Rust(Output:&Output) -> String {
 
 	let Counts {
 		Extensions,
+
 		Filenames,
+
 		FilenamePatterns,
+
 		Aliases,
+
 		Languages,
+
 		Supplemental,
 	} = Output.Counts;
 
@@ -210,17 +215,23 @@ pub fn Invariants(Output:&Output) -> Vec<Hosted::Certificate::Invariant> {
 	vec![
 		Invariant {
 			ID:String::from("Schema"),
+
 			Ok:Schema_Ok,
+
 			Detail:Output.Schema.clone(),
 		},
 		Invariant {
 			ID:String::from("Digest"),
+
 			Ok:Digest_Ok,
+
 			Detail:Output.Digest.clone(),
 		},
 		Invariant {
 			ID:String::from("Counts"),
+
 			Ok:Counts_Ok,
+
 			Detail:format!(
 				"extensions={} filenames={} patterns={} aliases={} languages={} supplemental={}",
 				Output.Counts.Extensions,
@@ -233,7 +244,9 @@ pub fn Invariants(Output:&Output) -> Vec<Hosted::Certificate::Invariant> {
 		},
 		Invariant {
 			ID:String::from("Tables"),
+
 			Ok:Tables_Ok && Sorted_Ok,
+
 			Detail:format!(
 				"extensions={} filenames={} patterns={} aliases={} languages={} sorted={Sorted_Ok}",
 				Output.Extensions.len(),
@@ -249,8 +262,11 @@ pub fn Invariants(Output:&Output) -> Vec<Hosted::Certificate::Invariant> {
 /// Fill the canonical provenance fields from the typed output.
 pub fn Stamp(
 	_Input:&super::Derive::Input,
+
 	Output:&Output,
+
 	Outputs:&[(&str, &str)],
+
 	Certificate:&mut Hosted::Derivation::Certificate,
 ) {
 	Certificate.Generator = String::from(Language_Associations_Generator);
@@ -333,7 +349,9 @@ pub fn Stamp(
 /// Render the canonical `Land.Certificate/1` provenance document.
 pub fn Certificate_Text(
 	Input:&super::Derive::Input,
+
 	Output:&Output,
+
 	Outputs:&[(&str, &str)],
 ) -> String {
 	let Key = Hosted::Derivation::Machine::New()
@@ -342,20 +360,35 @@ pub fn Certificate_Text(
 
 	let mut Certificate = Hosted::Derivation::Certificate {
 		Schema:Hosted::Certificate::Schema.to_string(),
+
 		Machine:Hosted::Derivation::MachineVersion.to_string(),
+
 		Domain:Language_Associations_Domain_ID.to_string(),
+
 		Generator:String::new(),
+
 		Version:Language_Associations_Version.to_string(),
+
 		Input:Key.clone(),
+
 		Key,
+
 		Dependencies:Vec::new(),
+
 		Stages:Vec::new(),
+
 		Inputs:Vec::new(),
+
 		Outputs:Vec::new(),
+
 		Findings:Vec::new(),
+
 		Invariants:Vec::new(),
+
 		Regen:String::new(),
+
 		Policy:String::new(),
+
 		Metadata:std::collections::BTreeMap::new(),
 	};
 
@@ -368,7 +401,9 @@ pub fn Certificate_Text(
 /// Fill the engine certificate with the same fields as the committed one.
 pub fn Stamp_Provenance(
 	Input:&super::Derive::Input,
+
 	Output:&Output,
+
 	Certificate:&mut Hosted::Derivation::Certificate,
 ) {
 	let Rust_Text = Rust(Output);
@@ -384,6 +419,7 @@ pub fn Stamp_Provenance(
 /// Build the generated Rust table and certificate artifacts under `Input.Root`.
 pub fn Artifacts(
 	Input:&super::Derive::Input,
+
 	Output:&Output,
 ) -> Vec<Hosted::Derivation::Artifact> {
 	let Rust_Text = Rust(Output);

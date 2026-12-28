@@ -41,7 +41,9 @@ pub fn Fn(
 		|ID:&str, Problems:Vec<String>, Ok_Detail:String| -> InvariantRow {
 			InvariantRow {
 				ID:ID.to_string(),
+
 				Ok:Problems.is_empty(),
+
 				Detail:match Problems.is_empty() {
 					true => Ok_Detail,
 
@@ -98,7 +100,9 @@ pub fn Fn(
 
 	Invariants.push(Check(
 		"features-declared",
+
 		Problems,
+
 		"every profile feature is declared by its owning crate (RestReactorBuild \
 		 only on Rest-kind reactor profiles, all others in Mountain's [features])"
 			.to_string(),
@@ -151,7 +155,9 @@ pub fn Fn(
 
 	Invariants.push(Check(
 		"declared-features-gate-code",
+
 		Problems,
+
 		"every declared feature except the FeatureCore/ReactorBackend composition gates and build-only gates gates at least one cfg(feature) site"
 			.to_string(),
 	));
@@ -174,7 +180,9 @@ pub fn Fn(
 
 	Invariants.push(Check(
 		"selected-features-gate-code",
+
 		Problems,
+
 		"every profile-selected feature gates code (FeatureCore/ReactorBackend are the composition umbrellas and ReactorBuild is the build-script gate)"
 			.to_string(),
 	));
@@ -189,7 +197,9 @@ pub fn Fn(
 
 	Invariants.push(Check(
 		"mountain-feature-table",
+
 		Problems,
+
 		"FeatureCore implies all five route gates, ReactorBackend implies every other Reactor* gate, and all five route gates are declared"
 			.to_string(),
 	));
@@ -292,7 +302,9 @@ pub fn Fn(
 
 	Invariants.push(Check(
 		"tier-features-declared",
+
 		Problems,
+
 		"every tier/flag-derived Cargo feature is declared and keyed by a capability"
 			.to_string(),
 	));

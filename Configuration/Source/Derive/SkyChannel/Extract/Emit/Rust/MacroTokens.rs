@@ -43,8 +43,9 @@ pub(crate) fn Fn(
 	// directly in its token stream rather than inside a brace group; try the
 	// whole stream first so an emit call nested in that list is read as the
 	// expression it is.
-	if Visit_Group(Tokens, File, Events, Consts, Tuples, Suffixes, Scopes, Found)
-	{
+	if Visit_Group(
+		Tokens, File, Events, Consts, Tuples, Suffixes, Scopes, Found,
+	) {
 		return;
 	}
 

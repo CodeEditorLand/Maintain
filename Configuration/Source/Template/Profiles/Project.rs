@@ -171,11 +171,9 @@ mod Tests {
 				);
 
 				assert!(
-					Profile
-						.Environment
-						.get("CargoFeatures")
-						.is_some_and(|Each| Each
-							.starts_with("FeatureCore,ReactorBackend")),
+					Profile.Environment.get("CargoFeatures").is_some_and(
+						|Each| Each.starts_with("FeatureCore,ReactorBackend")
+					),
 					"{} env publishes Reactor CargoFeatures",
 					Profile.Name
 				);
@@ -332,8 +330,7 @@ mod Tests {
 		}
 
 		assert!(
-			!Route_Features("production-server")
-				.contains(&"RouteCocoon"),
+			!Route_Features("production-server").contains(&"RouteCocoon"),
 			"production-server keeps the Cocoon runtime branch inactive"
 		);
 
@@ -480,8 +477,9 @@ mod Tests {
 		.expect("reactor profile renders");
 
 		assert!(
-			Reactor_Text
-				.contains("CargoFeatures = \"FeatureCore,ReactorBackend,DevLog\""),
+			Reactor_Text.contains(
+				"CargoFeatures = \"FeatureCore,ReactorBackend,DevLog\""
+			),
 			"Reactor variation exports its Cargo features"
 		);
 
@@ -572,7 +570,8 @@ mod Tests {
 			Render::Pairings::Fn(&Profiles).expect("pairings render");
 
 		assert!(
-			Pairings.contains("features = \"FeatureCore,ReactorBackend,DevLog\""),
+			Pairings
+				.contains("features = \"FeatureCore,ReactorBackend,DevLog\""),
 			"pairings manifest publishes the Reactor variation features"
 		);
 
@@ -629,6 +628,7 @@ mod Tests {
 			Grove_Text.contains(
 				"# Extension host: GroveWASM (experimental/unavailable: no runnable Grove host is launched; extensions disabled)"
 			),
+
 			"generated Grove profile marks the host experimental/unavailable"
 		);
 

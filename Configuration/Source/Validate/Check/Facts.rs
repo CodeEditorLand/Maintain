@@ -41,8 +41,10 @@ pub fn Run(Options:&Options::Struct) -> Report::Report {
 	if Report.Fresh {
 		Out.Pass(
 			"freshness",
+
 			&format!(
 				"manifest/table/input/upstream digests current; {} tables, {} source rows, {} files",
+
 				Report.Tables, Report.Rows, Report.Files
 			),
 		);

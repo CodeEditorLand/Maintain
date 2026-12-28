@@ -13,6 +13,7 @@
 /// Recursively list files under `Directory` whose name ends with an extension.
 pub fn Fn(
 	Directory:&std::path::Path,
+
 	Extensions:&[&str],
 ) -> Vec<std::path::PathBuf> {
 	let mut Output = Vec::new();
@@ -24,7 +25,9 @@ pub fn Fn(
 
 fn Walk(
 	Directory:&std::path::Path,
+
 	Extensions:&[&str],
+
 	Output:&mut Vec<std::path::PathBuf>,
 ) {
 	let Ok(Entries) = std::fs::read_dir(Directory) else {

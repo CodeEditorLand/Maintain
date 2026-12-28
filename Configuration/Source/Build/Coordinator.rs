@@ -400,9 +400,13 @@ impl Default for Options {
 	fn default() -> Self {
 		Options {
 			Capacity:64,
+
 			Completion_Capacity:64,
+
 			Max_In_Flight:1,
+
 			Timeout:Duration::from_secs(6 * 3600),
+
 			Ledger:64,
 		}
 	}
@@ -535,47 +539,69 @@ pub struct Record {
 pub enum Event {
 	Run_Started {
 		Run:u64,
+
 		Generation:u64,
+
 		Plan_Key:String,
+
 		Stages:Vec<Stage_Kind>,
 	},
 
 	Stage_Started {
 		Run:u64,
+
 		Generation:u64,
+
 		Index:usize,
+
 		Kind:Stage_Kind,
+
 		Name:String,
+
 		Op:RequestKey,
 	},
 
 	Stage_Settled {
 		Run:u64,
+
 		Generation:u64,
+
 		Index:usize,
+
 		Kind:Stage_Kind,
+
 		Name:String,
+
 		Op:Option<RequestKey>,
+
 		Outcome:Record_Kind,
+
 		Duration_Ms:u64,
+
 		Detail:Option<String>,
 	},
 
 	Run_Settled {
 		Run:u64,
+
 		Generation:u64,
+
 		Outcome:Run_Outcome,
+
 		Duration_Ms:u64,
+
 		Message:Option<String>,
 	},
 
 	Coalesced {
 		Run:u64,
+
 		Plan_Key:String,
 	},
 
 	Rejected {
 		Plan_Key:String,
+
 		Reason:Reject_Reason,
 	},
 
@@ -585,6 +611,7 @@ pub enum Event {
 
 	Invalidated {
 		Generation:u64,
+
 		Superseded:bool,
 	},
 
@@ -696,7 +723,9 @@ impl Run_Error {
 	fn Closed() -> Self {
 		Run_Error {
 			Kind:Error_Kind::Closed,
+
 			Stage:None,
+
 			Message:String::from("build coordinator is shut down"),
 		}
 	}
@@ -704,7 +733,9 @@ impl Run_Error {
 	fn Dropped() -> Self {
 		Run_Error {
 			Kind:Error_Kind::Closed,
+
 			Stage:None,
+
 			Message:String::from("build coordinator dropped the request"),
 		}
 	}
@@ -806,13 +837,17 @@ pub struct Report {
 pub enum Command {
 	Run {
 		Plan:Arc<Plan>,
+
 		Key:String,
+
 		Mode:Run_Mode,
+
 		Reply:oneshot::Sender<Result<Report, Run_Error>>,
 	},
 
 	Cancel {
 		Op:RequestKey,
+
 		Reply:oneshot::Sender<bool>,
 	},
 
@@ -891,17 +926,25 @@ impl Run_State {
 
 		Run_View {
 			Run:self.Run,
+
 			Generation:self.Generation,
+
 			Plan_Key:self.Plan_Key.clone(),
+
 			Outcome:self.Outcome,
+
 			Current:match self.Outcome {
 				Run_Outcome::Running => Some(self.Current),
 
 				_ => None,
 			},
+
 			Stages,
+
 			Waiters:self.Waiters.len(),
+
 			Duration_Ms:self.Started.elapsed().as_millis() as u64,
+
 			Message:self.Message.clone(),
 		}
 	}
@@ -941,7 +984,9 @@ impl ProactorTrait for Forward {
 
 	fn completed(
 		&mut self,
+
 		Completion:Self::Completion,
+
 		out:&mut Outbox<Self::Event>,
 	) {
 		out.push(Completion);
@@ -982,12 +1027,19 @@ impl Owner {
 	fn Publish(&self) {
 		let Snapshot = Snapshot {
 			Generation:self.Generation,
+
 			Active:self.Active.as_ref().map(|Each| Each.View()),
+
 			Last:self.Last.clone(),
+
 			Closed:self.Closed,
+
 			Counters:self.Counters,
+
 			Ledger:self.Ledger.iter().cloned().collect(),
+
 			Ledger_Dropped:self.Ledger.dropped(),
+
 			Runtime:self.Operations.as_ref().map(|Each| Each.metrics()),
 		};
 
@@ -1026,9 +1078,13 @@ impl Owner {
 	/// later pending stage and return the skipped count.
 	fn Fail_Stage(
 		&mut self,
+
 		Index:usize,
+
 		State:Stage_State,
+
 		Detail:String,
+
 		Duration_Ms:u64,
 	) -> u64 {
 		match self.Active.as_mut() {
@@ -1054,10 +1110,15 @@ impl Owner {
 	/// refuse it explicitly (busy, closed, writing stage in check mode).
 	fn Run(
 		&mut self,
+
 		Plan:Arc<Plan>,
+
 		Key:String,
+
 		Mode:Run_Mode,
+
 		Reply:oneshot::Sender<Result<Report, Run_Error>>,
+
 		out:&mut Outbox<Event>,
 	) {
 		if self.Closed {
@@ -1320,11 +1381,17 @@ impl Owner {
 
 		let Invocation = Invocation {
 			Run,
+
 			Generation,
+
 			Plan,
+
 			Index,
+
 			Stage:Spec.clone(),
+
 			Mode,
+
 			Token,
 		};
 
@@ -1486,10 +1553,15 @@ impl Owner {
 
 		let Report = Report {
 			Run:Active.Run,
+
 			Generation:Active.Generation,
+
 			Plan_Key:Active.Plan_Key.clone(),
+
 			Outcome:Run_Outcome::Completed,
+
 			Stages:View.Stages.clone(),
+
 			Duration_Ms,
 		};
 
@@ -1506,11 +1578,17 @@ impl Owner {
 	/// and event, reply to every waiter and keep the final view in `Last`.
 	fn Fail_Run(
 		&mut self,
+
 		Outcome:Run_Outcome,
+
 		Failed_Stage:Option<usize>,
+
 		Kind:Record_Kind,
+
 		Error_Kind_Value:Error_Kind,
+
 		Message:String,
+
 		out:&mut Outbox<Event>,
 	) {
 		let Some(mut Active) = self.Active.take() else {
@@ -1582,8 +1660,11 @@ impl Owner {
 	/// (wrong key or wrong generation) are recorded and never applied.
 	fn On_Completed(
 		&mut self,
+
 		Op:RequestKey,
+
 		Outcome:Operation_Outcome<String, String>,
+
 		out:&mut Outbox<Event>,
 	) {
 		let Matches = match self.Active.as_ref() {
@@ -1843,10 +1924,15 @@ impl Owner {
 	/// live operation. Returns whether a run was superseded.
 	fn Supersede(
 		&mut self,
+
 		Reason:&str,
+
 		Kind:Record_Kind,
+
 		Outcome:Run_Outcome,
+
 		Error_Kind_Value:Error_Kind,
+
 		out:&mut Outbox<Event>,
 	) -> bool {
 		let Some(mut Active) = self.Active.take() else {
@@ -1949,7 +2035,9 @@ impl Owner {
 
 		let Error = Run_Error {
 			Kind:Error_Kind_Value,
+
 			Stage:Spec.as_ref().map(|Each| Each.Kind.clone()),
+
 			Message:Reason.to_string(),
 		};
 
@@ -2191,7 +2279,9 @@ impl Handle {
 	/// admission refusal.
 	pub async fn Run_In_Mode(
 		&self,
+
 		Mode:Run_Mode,
+
 		Plan:&Plan,
 	) -> Result<Report, Run_Error> {
 		let Key = Plan.Key();
@@ -2284,7 +2374,9 @@ pub fn Requested() -> bool {
 /// `Sink` receives typed transition events in outbox order.
 pub fn Start(
 	Options:Options,
+
 	Runner:Runner,
+
 	Sink:impl FnMut(Event) + Send + 'static,
 ) -> Handle {
 	Launch(Options, Runner, Sink)
@@ -2292,7 +2384,9 @@ pub fn Start(
 
 fn Launch(
 	Options:Options,
+
 	Runner:Runner,
+
 	Sink:impl FnMut(Event) + Send + 'static,
 ) -> Handle {
 	let Options = Options.Normalized();
@@ -2383,6 +2477,7 @@ fn Launch(
 /// synchronous fold.
 pub fn Run_Export(
 	Plan:&[Store::Workflow::Step::Type],
+
 	Context:&crate::Build::Driver::Export::Contract::Context::Struct,
 ) -> Option<(Vec<Store::Workflow::Step::Type>, Result<(), String>)> {
 	if tokio::runtime::Handle::try_current().is_ok() {
@@ -2623,8 +2718,11 @@ pub fn Run_Export(
 /// surface as `Enum::Refused`.
 pub fn Run_Legacy(
 	Profile:&str,
+
 	Config:&crate::Configuration::Struct,
+
 	Environment:&std::collections::HashMap<String, String>,
+
 	BuildArgs:&[String],
 ) -> Option<crate::Runtime::Error::Result::Type<()>> {
 	if tokio::runtime::Handle::try_current().is_ok() {

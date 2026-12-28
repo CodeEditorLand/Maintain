@@ -28,26 +28,37 @@ use std::path::PathBuf;
 pub struct Struct {
 	/// Repository root; `None` resolves through `Runtime::Root`.
 	pub Root:Option<PathBuf>,
+
 	/// Fail on warnings as well as errors.
 	pub Strict:bool,
+
 	/// Print one JSON report.
 	pub JSON:bool,
+
 	/// Suppress `Pass` and `Info` rows.
 	pub Quiet:bool,
+
 	/// Refresh the golden generated-artifact snapshot.
 	pub Update:bool,
+
 	/// Refresh the shared-framework ratchet baseline.
 	pub Update_Baseline:bool,
+
 	/// Run only these validator names; every validator when `None`.
 	pub Only:Option<Vec<String>>,
+
 	/// Explicit built-output directory for the bundle DCE scan.
 	pub Dir:Option<String>,
+
 	/// Total JS budget in bytes, raw flag text.
 	pub Max_Total_Bytes:Option<String>,
+
 	/// Per-file budget in bytes, raw flag text.
 	pub Max_File_Bytes:Option<String>,
+
 	/// Fail when no build output exists for the bundle DCE scan.
 	pub Require:bool,
+
 	/// Treat bundle DCE markers as failures.
 	pub Production:bool,
 }

@@ -71,8 +71,7 @@ pub fn Render_With(
 	// back on the root so the file is a real SVG document.
 	Ok(match Rendered.strip_prefix("<svg") {
 		Some(Rest)
-			if !Rest
-				.starts_with(" xmlns=\"http://www.w3.org/2000/svg\"") =>
+			if !Rest.starts_with(" xmlns=\"http://www.w3.org/2000/svg\"") =>
 		{
 			format!("<svg xmlns=\"http://www.w3.org/2000/svg\"{Rest}")
 		},
@@ -150,16 +149,13 @@ fn Render_Node(
 			}
 
 			if Accent && !Has_Fill {
-				Attributes
-					.push(Hosted::HTML::Attr::Fn("fill", &Recipe.Accent));
+				Attributes.push(Hosted::HTML::Attr::Fn("fill", &Recipe.Accent));
 			}
 
 			if Accent && !Has_Opacity {
 				if let Some(Opacity) = &Recipe.Accent_Opacity {
-					Attributes.push(Hosted::HTML::Attr::Fn(
-						"fill-opacity",
-						Opacity,
-					));
+					Attributes
+						.push(Hosted::HTML::Attr::Fn("fill-opacity", Opacity));
 				}
 			}
 

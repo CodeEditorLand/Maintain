@@ -78,9 +78,13 @@ pub fn Fn(LandRoot:&Path, Preset_Name:Option<&str>) -> Type<Vec<&'static str>> {
 	] {
 		if crate::Build::Resolution::Profile_Descriptor::Invariants::Route_Gate_Selected(
 			&Preset.Shell,
+
 			&Preset.Workbench,
+
 			&Preset.ExtensionHost,
+
 			&Preset.Transport,
+
 			Gate,
 		) {
 			Out.push(Gate);

@@ -43,12 +43,7 @@ pub fn Fn(
 		None => false,
 	};
 
-	Ok(Compose(
-		Reactor,
-		Rest_Kind,
-		Supplied,
-		super::Features::DevLog(Profile),
-	))
+	Ok(Compose(Reactor, Rest_Kind, Supplied, super::Features::DevLog(Profile)))
 }
 
 /// Compose the features for a generated descriptor without re-reading the

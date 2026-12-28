@@ -40,7 +40,9 @@ use super::Values::Overlay;
 /// Parse one source through the shared OXC boundary; `None` when it has errors.
 fn Parsed<'a>(
 	Allocator:&'a Allocator,
+
 	Text:&'a str,
+
 	Name:&str,
 ) -> Option<ParserReturn<'a>> {
 	let Parsed = Syntactic::TypeScript::Parse::File::Fn(Allocator, Text, Name);
