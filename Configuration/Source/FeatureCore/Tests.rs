@@ -329,3 +329,28 @@ fn Feature_Row_Builder_Keeps_Defaults_And_Overrides_Only_Named_Fields() {
 
 	assert_eq!(Capability.Default, "A");
 }
+
+#[test]
+fn Grove_Row_Reports_Experimental_Unavailable_Host() {
+	let Row = Registry::Find_Feature("grove").expect("grove row registered");
+
+	assert_eq!(Row.Owner, "Mountain");
+
+	assert!(
+		Row.Summary.contains("experimental/unavailable"),
+		"grove summary must not claim a working Grove WASM host: {}",
+		Row.Summary
+	);
+
+	assert!(
+		Row.NonReactor.contains("no runnable Grove host is launched"),
+		"grove non-reactor implementation must state the host is not launched: {}",
+		Row.NonReactor
+	);
+
+	assert!(
+		Row.Reactor.contains("Unavailable"),
+		"grove reactor implementation must stay unavailable: {}",
+		Row.Reactor
+	);
+}

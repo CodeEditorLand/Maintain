@@ -1,5 +1,32 @@
 //! # Icon::SVG: render one SVG variant from the Land-local source
 
+/// The role fills and opacities one render writes into the template.
+#[derive(Debug, Clone)]
+pub struct Recipe {
+	pub Accent:String,
+
+	pub Accent_Opacity:Option<String>,
+
+	pub Mark_Fill:String,
+
+	pub Mark_Opacity:String,
+}
+
+impl Recipe {
+	/// The default recipe: the variant's accent, mark fill and mark opacity.
+	pub fn Of_Variant(Variant:crate::Icon::Variant::Enum) -> Self {
+		Self {
+			Accent:Variant.Accent().to_string(),
+
+			Accent_Opacity:None,
+
+			Mark_Fill:Variant.Mark_Fill().to_string(),
+
+			Mark_Opacity:Variant.Mark_Opacity().to_string(),
+		}
+	}
+}
+
 /// Render the selected variant from its Land-local SVG source.
 ///
 /// `data-icon-role="accent"` elements receive the variant's accent. An
@@ -13,6 +40,18 @@ pub fn Render(
 
 	Variant:crate::Icon::Variant::Enum,
 ) -> Result<String, String> {
+	Render_With(Source, Variant, &Recipe::Of_Variant(Variant))
+}
+
+/// Render the source with an explicit role recipe and restore the SVG
+/// namespace the XML parser strips from the attribute list.
+pub fn Render_With(
+	Source:&str,
+
+	Variant:crate::Icon::Variant::Enum,
+
+	Recipe:&Recipe,
+) -> Result<String, String> {
 	let Document =
 		M!((roxmltree::Document::parse(Source)) |> Context("icon SVG"))?;
 
@@ -22,13 +61,32 @@ pub fn Render(
 		return Err(String::from("icon SVG: root element must be <svg>"));
 	}
 
-	Render_Node(Root, Variant)
+	let Rendered = Render_Node(Root, Variant, Recipe)?;
+
+	// roxmltree reports `xmlns` as a namespace declaration rather than an
+	// attribute, so the rendered root would otherwise be in no namespace. A
+	// standalone `.svg` served as `image/svg+xml` (and loaded through CSS
+	// `background-image` or `<img>`) is then rejected by the browser as an
+	// image; the titlebar icon silently disappears. Put the default namespace
+	// back on the root so the file is a real SVG document.
+	Ok(match Rendered.strip_prefix("<svg") {
+		Some(Rest)
+			if !Rest
+				.starts_with(" xmlns=\"http://www.w3.org/2000/svg\"") =>
+		{
+			format!("<svg xmlns=\"http://www.w3.org/2000/svg\"{Rest}")
+		},
+
+		_ => Rendered,
+	})
 }
 
 fn Render_Node(
 	Node:roxmltree::Node<'_, '_>,
 
 	Variant:crate::Icon::Variant::Enum,
+
+	Recipe:&Recipe,
 ) -> Result<String, String> {
 	if let Some(When) = Node.attribute("data-icon-when") {
 		if !When_Matches(When, Variant) {
@@ -65,19 +123,25 @@ fn Render_Node(
 				let mut Value = Attribute.value().to_string();
 
 				if Accent && Name == "fill" {
-					Value = Variant.Accent().to_string();
+					Value = Recipe.Accent.clone();
 
 					Has_Fill = true;
+				} else if Accent && Name == "fill-opacity" {
+					if let Some(Opacity) = &Recipe.Accent_Opacity {
+						Value = Opacity.clone();
+
+						Has_Opacity = true;
+					}
 				} else if Accent_Stroke && Name == "stroke" {
-					Value = Variant.Accent().to_string();
+					Value = Recipe.Accent.clone();
 
 					Has_Stroke = true;
 				} else if Mark && Name == "fill" {
-					Value = Variant.Mark_Fill().to_string();
+					Value = Recipe.Mark_Fill.clone();
 
 					Has_Fill = true;
 				} else if Mark && Name == "fill-opacity" {
-					Value = Variant.Mark_Opacity().to_string();
+					Value = Recipe.Mark_Opacity.clone();
 
 					Has_Opacity = true;
 				}
@@ -87,30 +151,39 @@ fn Render_Node(
 
 			if Accent && !Has_Fill {
 				Attributes
-					.push(Hosted::HTML::Attr::Fn("fill", Variant.Accent()));
+					.push(Hosted::HTML::Attr::Fn("fill", &Recipe.Accent));
+			}
+
+			if Accent && !Has_Opacity {
+				if let Some(Opacity) = &Recipe.Accent_Opacity {
+					Attributes.push(Hosted::HTML::Attr::Fn(
+						"fill-opacity",
+						Opacity,
+					));
+				}
 			}
 
 			if Accent_Stroke && !Has_Stroke {
 				Attributes
-					.push(Hosted::HTML::Attr::Fn("stroke", Variant.Accent()));
+					.push(Hosted::HTML::Attr::Fn("stroke", &Recipe.Accent));
 			}
 
 			if Mark && !Has_Fill {
 				Attributes
-					.push(Hosted::HTML::Attr::Fn("fill", Variant.Mark_Fill()));
+					.push(Hosted::HTML::Attr::Fn("fill", &Recipe.Mark_Fill));
 			}
 
 			if Mark && !Has_Opacity {
 				Attributes.push(Hosted::HTML::Attr::Fn(
 					"fill-opacity",
-					Variant.Mark_Opacity(),
+					&Recipe.Mark_Opacity,
 				));
 			}
 
 			let mut Children:Vec<String> = Vec::new();
 
 			for Child in Node.children() {
-				Children.push(Render_Node(Child, Variant)?);
+				Children.push(Render_Node(Child, Variant, Recipe)?);
 			}
 
 			Ok(Hosted::HTML::Tag::Fn(

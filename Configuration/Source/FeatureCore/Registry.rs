@@ -582,11 +582,11 @@ pub const FEATURES:&[FeatureRow] = &[
 		"Workbench",
 		Strategy::UpstreamTypeScriptShim,
 		Policy::OptIn,
-		"Grove WASM tier-gating feature",
+		"Grove WASM extension-host tier gate (experimental/unavailable: declared only; no runnable Grove host is launched)",
 	)
 	.Impl(
-		"Upstream workbench TypeScript running in the Grove WASM worker",
-		"Same upstream shim under ReactorBackend",
+		"Unavailable: no runnable Grove host is launched; the Grove crate exposes no gRPC server or extension-host protocol client and Mountain has no Grove spawn path",
+		"Unavailable: the same Grove WASM host gap under ReactorBackend",
 	)
 	.Hooks(&["feature-gate-honesty", "grove-worker"]),
 	FeatureRow::New(

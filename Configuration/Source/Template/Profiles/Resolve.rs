@@ -242,6 +242,16 @@ fn One(
 		)
 	})?;
 
+	// The profile's own extension host is part of its resolved environment so
+	// a host that refuses or gates the route receives the preset's declared
+	// host instead of falling back to the `CocoonNode` default. `GroveWASM`
+	// profiles are experimental/unavailable: no runnable Grove host is
+	// launched (Cocoon refuses the row with `Cocoon:Hosting:WASM:Unsupported`).
+	Environment.insert(
+		String::from("LandExtensionHost"),
+		Preset_Row.ExtensionHost.clone(),
+	);
+
 	let Route_Feature_List =
 		Route_Features::Fn(LandRoot, Some(Row.Preset.as_str()))
 			.map_err(|Cause| format!("profile {}: {Cause}", Row.Profile))?;

@@ -568,6 +568,52 @@ mod Tests {
 
 			"debug-mountain alias carries its route features"
 		);
+
+		let Grove = Profiles
+			.iter()
+			.find(|Each| Each.Name == "debug-grove")
+			.expect("debug-grove resolves");
+
+		assert_eq!(Grove.ExtensionHost, "GroveWASM");
+
+		assert_eq!(
+			Grove.Environment.get("LandExtensionHost").map(String::as_str),
+			Some("GroveWASM"),
+			"GroveWASM profile env names its declared extension host"
+		);
+
+		let Grove_Text =
+			Render::Profile::Fn(Grove).expect("grove profile renders");
+
+		assert!(
+			Grove_Text.contains("LandExtensionHost = \"GroveWASM\""),
+			"generated Grove profile exports its declared extension host"
+		);
+
+		assert!(
+			Grove_Text.contains(
+				"# Extension host: GroveWASM (experimental/unavailable: no runnable Grove host is launched; extensions disabled)"
+			),
+			"generated Grove profile marks the host experimental/unavailable"
+		);
+
+		let Sidecar_Text = Render::Profile::Fn(
+			Profiles
+				.iter()
+				.find(|Each| Each.Name == "debug-sidecar")
+				.expect("debug-sidecar resolves"),
+		)
+		.expect("sidecar profile renders");
+
+		assert!(
+			Sidecar_Text.contains("LandExtensionHost = \"CocoonNode\""),
+			"non-Grove profiles export their own declared extension host"
+		);
+
+		assert!(
+			!Sidecar_Text.contains("experimental/unavailable"),
+			"non-Grove profiles carry no Grove unavailability note"
+		);
 	}
 
 	#[test]

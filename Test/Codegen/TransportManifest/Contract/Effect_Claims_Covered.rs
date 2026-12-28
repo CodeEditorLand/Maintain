@@ -50,11 +50,11 @@ fn Fn() {
 		}
 	}
 
-	assert_eq!(Matched + Unmatched, 659, "659 claims covered or classified");
+	assert_eq!(Matched + Unmatched, 801, "801 claims covered or classified");
 
-	assert_eq!(Unmatched, 49, "49 unmatched claims classified");
+	assert_eq!(Unmatched, 61, "61 unmatched claims classified");
 
-	assert_eq!(Classified.len(), 49, "49 classified claim rows");
+	assert_eq!(Classified.len(), 61, "61 classified claim rows");
 }
 
 use std::{

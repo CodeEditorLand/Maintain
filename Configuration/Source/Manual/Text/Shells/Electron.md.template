@@ -10,7 +10,7 @@
 
 ## When to use this shell
 
-Use the Electron shell when the desktop workbench should run inside Electron rather than Tauri.
+Use the `Electron` shell label for the legacy Electron-compat shim on Tauri: the Tauri-built Mountain package loads the desktop workbench with Electron-shaped globals and polyfills. No Electron runtime is used.
 
 This shell uses the workbench entry `{{WorkbenchEntry}}` and the shell page `{{ShellPage}}`. With no `--Flavor`, it selects the default flavor list {{DefaultFlavor}}, resolves the **{{IconLabel}}** icon, and lands on {{LandRouteCode}}. Its default pack and boot values are {{PackCode}} and {{BootCode}}.
 

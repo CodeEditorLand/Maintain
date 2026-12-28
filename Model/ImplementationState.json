@@ -159,7 +159,7 @@
 			"ID": "Rest.Surfaces",
 			"Kind": "RestFact",
 			"Path": "Element/Rest/Generated/Fact/surfaces.json",
-			"Rows": 136,
+			"Rows": 133,
 			"Role": "Derived surface rows; recursed into Fact rows."
 		},
 		{
@@ -173,7 +173,7 @@
 			"ID": "Rest.Services",
 			"Kind": "RestFact",
 			"Path": "Element/Rest/Generated/Fact/services.json",
-			"Rows": 815,
+			"Rows": 817,
 			"Role": "Service fact count; not row-enumerated."
 		},
 		{
@@ -187,7 +187,7 @@
 			"ID": "Rest.Events",
 			"Kind": "RestFact",
 			"Path": "Element/Rest/Generated/Fact/events.json",
-			"Rows": 5587,
+			"Rows": 5599,
 			"Role": "Event fact count; not row-enumerated."
 		},
 		{
@@ -202,7 +202,7 @@
 			"Kind": "WaterGenerated",
 			"Path": "Element/Mountain/Configuration/Generated/Water/Surfaces.rs",
 			"Rows": 402,
-			"Role": "Generated product surface rows plus NATIVE handler rows (28)."
+			"Role": "Generated product surface rows plus NATIVE handler rows (0)."
 		},
 		{
 			"ID": "Water.Surfaces.Override",
@@ -229,8 +229,8 @@
 			"ID": "Water.MainContext",
 			"Kind": "WaterGenerated",
 			"Path": "Element/Cocoon/Configuration/Generated/MainContext.ts",
-			"Rows": 89,
-			"Role": "89 shapes, 565 relay methods, 0 upstream."
+			"Rows": 0,
+			"Role": "0 shapes, 0 relay methods, 0 upstream."
 		},
 		{
 			"ID": "Mountain.HandlerRegistry",
@@ -250,7 +250,7 @@
 			"ID": "Cocoon.ReverseRoutes",
 			"Kind": "GeneratedTable",
 			"Path": "Element/Cocoon/Source/Protocol/Generated/ReverseRoutes.ts",
-			"Rows": 688,
+			"Rows": 678,
 			"Role": "Generated reverse route rows."
 		},
 		{
@@ -264,14 +264,14 @@
 			"ID": "Sky.SkyChannels",
 			"Kind": "GeneratedTable",
 			"Path": "Element/Sky/Source/Function/Generated/SkyChannels.ts",
-			"Rows": 184,
+			"Rows": 186,
 			"Role": "Generated emitter/listener mirror."
 		},
 		{
 			"ID": "Common.Channel",
 			"Kind": "AuthoredTable",
 			"Path": "Element/Common/Configuration/Source/Workbench/IPC/Channel.rs",
-			"Rows": 584,
+			"Rows": 586,
 			"Role": "Authored Wind/Mountain wire registry."
 		},
 		{
@@ -299,7 +299,7 @@
 			"ID": "Wind.Channel",
 			"Kind": "GeneratedMirror",
 			"Path": "Element/Wind/Source/IPC/Channel.ts",
-			"Rows": 584,
+			"Rows": 586,
 			"Role": "Generated mirror of Common.Channel; not duplicated as rows."
 		},
 		{
@@ -313,7 +313,7 @@
 			"ID": "Store.Vocabulary",
 			"Kind": "AuthoredTable",
 			"Path": "Substrate/Store/Source/Foundation/Vocabulary.rs",
-			"Rows": 506,
+			"Rows": 509,
 			"Role": "Store IPC wire constants resolved from DispatchMatch arms."
 		},
 		{
@@ -334,7 +334,7 @@
 			"ID": "Cocoon.ReversePolicy",
 			"Kind": "AuthoredTable",
 			"Path": "Element/Cocoon/Source/Protocol/Generated/ReversePolicy.ts",
-			"Rows": 806,
+			"Rows": 811,
 			"Role": "Authored reverse policy rows; audit-only exports UnmappedProtocolMethods and ProtocolShapeAliases."
 		},
 		{
@@ -342,14 +342,14 @@
 			"Kind": "AuthoredRegistry",
 			"Path": "Element/Maintain/Model/Generation.json",
 			"Rows": 31,
-			"Role": "Authored generation registry; 31 generators, 87 outputs, 4 owners, 11 tsrs renderers, 4 Registered / 1 Migrated / 26 Legacy."
+			"Role": "Authored generation registry; 31 generators, 91 outputs, 4 owners, 10 tsrs renderers, 4 Registered / 1 Migrated / 26 Legacy."
 		},
 		{
 			"ID": "Exchange.Generation",
 			"Kind": "GeneratedCatalog",
 			"Path": "Element/Exchange/Configuration/Generated/Generation.json",
 			"Rows": 31,
-			"Role": "Derived Exchange generation catalog; 31 generators, 87 outputs, 4 owners, 4 Registered / 1 Migrated / 26 Legacy."
+			"Role": "Derived Exchange generation catalog; 31 generators, 91 outputs, 4 owners, 4 Registered / 1 Migrated / 26 Legacy."
 		},
 		{
 			"ID": "Common.DTO",
@@ -369,8 +369,8 @@
 			"ID": "Mountain.Transport.Manifest",
 			"Kind": "GeneratedTable",
 			"Path": "Element/Mountain/Configuration/Generated/Transport/Manifest.rs",
-			"Rows": 2133,
-			"Role": "Generated transport manifest; 2133 entries, 266 channels, 3425 classified."
+			"Rows": 2125,
+			"Role": "Generated transport manifest; 2125 entries, 266 channels, 3421 classified."
 		},
 		{
 			"ID": "Water.VineRoute",
@@ -431,32 +431,32 @@
 		}
 	],
 	"Counts": {
-		"Total": 3913,
+		"Total": 3902,
 		"ByState": {
-			"Authored": 411,
-			"Derived": 1109,
+			"Authored": 413,
+			"Derived": 1106,
 			"Discard": 108,
 			"Implemented": 1236,
 			"Missing": 3,
-			"Native": 77,
-			"Passthrough": 176,
-			"Relay": 793
+			"Native": 50,
+			"Passthrough": 203,
+			"Relay": 783
 		},
 		"ByStage": {
-			"Authored": 1028,
-			"Derived": 994,
+			"Authored": 1030,
+			"Derived": 981,
 			"Generated": 1891
 		},
 		"ByKind": {
-			"Channel": 584,
+			"Channel": 586,
 			"Claim": 803,
 			"Event": 182,
-			"Fact": 136,
+			"Fact": 133,
 			"Handler": 287,
 			"Method": 565,
 			"Proxy": 170,
 			"RelayMethod": 67,
-			"Route": 688,
+			"Route": 678,
 			"Surface": 402,
 			"TrackDomain": 29
 		},
@@ -464,26 +464,26 @@
 			"Claim": 803,
 			"Discard": 108,
 			"Dispatch": 565,
-			"Fact": 136,
-			"IPC": 871,
-			"Native": 77,
+			"Fact": 133,
+			"IPC": 873,
+			"Native": 50,
 			"None": 3,
-			"Passthrough": 176,
+			"Passthrough": 203,
 			"Proxy": 170,
 			"Relay": 105,
-			"Reverse": 688,
+			"Reverse": 678,
 			"Sky": 182,
 			"Track": 29
 		},
 		"InFlight": 0,
 		"Pins": {
-			"Channel.Authored": 411,
+			"Channel.Authored": 413,
 			"Channel.DispatchConstant": 32,
 			"Channel.DispatchEntry": 1,
 			"Channel.DispatchExact": 12,
-			"Channel.DispatchPrefix": 366,
+			"Channel.DispatchPrefix": 368,
 			"Channel.Unmatched": 0,
-			"Channel.Wires": 584,
+			"Channel.Wires": 586,
 			"Channel.WithHandler": 173,
 			"DTO.Allow": 26,
 			"DTO.Families": 26,
@@ -501,15 +501,15 @@
 			"Exchange.Generation.Generators": 31,
 			"Exchange.Generation.Legacy": 26,
 			"Exchange.Generation.Migrated": 1,
-			"Exchange.Generation.Outputs": 87,
+			"Exchange.Generation.Outputs": 91,
 			"Exchange.Generation.Owners": 4,
 			"Exchange.Generation.Registered": 4,
 			"Generation.Legacy": 26,
 			"Generation.Migrated": 1,
-			"Generation.Outputs": 87,
+			"Generation.Outputs": 91,
 			"Generation.Owners": 4,
 			"Generation.Registered": 4,
-			"Generation.Renderer.Tsrs": 11,
+			"Generation.Renderer.Tsrs": 10,
 			"Generation.Rows": 31,
 			"HandlerRegistry.Handlers": 287,
 			"ModuleTree.ExtHostRPC.Implemented": 1,
@@ -520,32 +520,36 @@
 			"ModuleTree.VSCodeAPI.Missing": 173,
 			"Relay.MethodTable": 67,
 			"Rest.Channels": 99,
-			"Rest.Events": 5587,
+			"Rest.Events": 5599,
 			"Rest.Proxies": 170,
-			"Rest.Services": 815,
-			"Rest.Surfaces": 136,
-			"Reverse.DistinctKeys": 684,
-			"Reverse.Notification": 347,
-			"Reverse.Request": 341,
-			"Reverse.Rows": 688,
-			"ReversePolicy.LegacyAlias": 92,
+			"Rest.Services": 817,
+			"Rest.Surfaces": 133,
+			"Reverse.DistinctKeys": 674,
+			"Reverse.Notification": 345,
+			"Reverse.Request": 333,
+			"Reverse.Rows": 678,
+			"ReversePolicy.LegacyAlias": 91,
 			"ReversePolicy.ProtocolShapeAliases": 1,
 			"ReversePolicy.RouteBindings": 207,
-			"ReversePolicy.RouteKeyGroups": 454,
+			"ReversePolicy.RouteKeyGroups": 460,
 			"ReversePolicy.RouteKindOverrides": 53,
 			"ReversePolicy.UnmappedProtocolMethods": 3,
-			"SkyChannels.Rows": 184,
+			"SkyChannels.Rows": 186,
 			"SkyEvent.Wires": 182,
-			"Store.Vocabulary.Constants": 506,
+			"Store.Vocabulary.Constants": 509,
 			"Tile.ExtHostRPC.Files": 1,
 			"Tile.TILES": 51,
 			"Tile.VSCodeAPI.Files": 50,
 			"Track.Domains": 29,
 			"Transport.Manifest.Channels": 266,
-			"Transport.Manifest.Classified": 3425,
-			"Transport.Manifest.Entries": 2133,
-			"Water.MainContext.Methods": 565,
-			"Water.MainContext.Shapes": 89,
+			"Transport.Manifest.Classified": 3421,
+			"Transport.Manifest.Entries": 2125,
+			"Water.MainContext.Methods": 0,
+			"Water.MainContext.Shapes": 0,
+			"Water.RPC.Dispatch": 565,
+			"Water.RPC.Gaps": 3,
+			"Water.RPC.Handlers": 172,
+			"Water.RPC.Methods": 1037,
 			"Water.Route.Cocoon": 80,
 			"Water.Route.Combinations": 1080,
 			"Water.Route.CombinationsInvalid": 960,
@@ -562,28 +566,24 @@
 			"Water.Route.Transports": 9,
 			"Water.Route.VineCocoon": 80,
 			"Water.Route.Wind": 25,
-			"Water.RPC.Dispatch": 565,
-			"Water.RPC.Gaps": 3,
-			"Water.RPC.Handlers": 172,
-			"Water.RPC.Methods": 1037,
 			"Water.Surfaces.Discard": 108,
 			"Water.Surfaces.Generated": 402,
-			"Water.Surfaces.Generated.Native": 28,
-			"Water.Surfaces.Generated.Passthrough": 374,
-			"Water.Surfaces.Native": 74,
+			"Water.Surfaces.Generated.Native": 0,
+			"Water.Surfaces.Generated.Passthrough": 402,
+			"Water.Surfaces.Native": 46,
 			"Water.Surfaces.Override": 195,
 			"Water.Surfaces.Override.Discard": 108,
 			"Water.Surfaces.Override.Native": 46,
 			"Water.Surfaces.Override.Passthrough": 0,
 			"Water.Surfaces.Override.Relay": 41,
-			"Water.Surfaces.Passthrough": 179,
+			"Water.Surfaces.Passthrough": 207,
 			"Water.Surfaces.Relay": 41,
 			"Water.Surfaces.ShadowedOverrideRelay": 3,
 			"Water.Surfaces.VSCodeAPI.Discard": 108,
-			"Water.Surfaces.VSCodeAPI.DispatchedNative": 77,
+			"Water.Surfaces.VSCodeAPI.DispatchedNative": 50,
 			"Water.Surfaces.VSCodeAPI.DispatchedRelay": 38,
-			"Water.Surfaces.VSCodeAPI.Native": 74,
-			"Water.Surfaces.VSCodeAPI.Passthrough": 0,
+			"Water.Surfaces.VSCodeAPI.Native": 46,
+			"Water.Surfaces.VSCodeAPI.Passthrough": 28,
 			"Water.Surfaces.VSCodeAPI.Relay": 41,
 			"Water.Surfaces.VSCodeAPI.Rows": 223
 		}
@@ -3287,14 +3287,13 @@
 		{
 			"ID": "VSCodeAPI/debug/addBreakpoints",
 			"Kind": "Surface",
-			"State": "Native",
+			"State": "Passthrough",
 			"Stage": "Generated",
-			"Provider": "Native",
+			"Provider": "Passthrough",
 			"Owner": "Mountain",
 			"Path": "Element/Mountain/Configuration/Generated/Water/Surfaces.rs",
 			"Evidence": [
-				"Element/Mountain/Configuration/Generated/Water/Surfaces.rs",
-				"Generated::Surfaces::NATIVE VSCodeAPI/debug/addBreakpoints"
+				"Element/Mountain/Configuration/Generated/Water/Surfaces.rs"
 			],
 			"InFlight": false,
 			"Task": ""
@@ -3415,14 +3414,13 @@
 		{
 			"ID": "VSCodeAPI/debug/registerDebugAdapterDescriptorFactory",
 			"Kind": "Surface",
-			"State": "Native",
+			"State": "Passthrough",
 			"Stage": "Generated",
-			"Provider": "Native",
+			"Provider": "Passthrough",
 			"Owner": "Mountain",
 			"Path": "Element/Mountain/Configuration/Generated/Water/Surfaces.rs",
 			"Evidence": [
-				"Element/Mountain/Configuration/Generated/Water/Surfaces.rs",
-				"Generated::Surfaces::NATIVE VSCodeAPI/debug/registerDebugAdapterDescriptorFactory"
+				"Element/Mountain/Configuration/Generated/Water/Surfaces.rs"
 			],
 			"InFlight": false,
 			"Task": ""
@@ -3430,14 +3428,13 @@
 		{
 			"ID": "VSCodeAPI/debug/registerDebugAdapterTrackerFactory",
 			"Kind": "Surface",
-			"State": "Native",
+			"State": "Passthrough",
 			"Stage": "Generated",
-			"Provider": "Native",
+			"Provider": "Passthrough",
 			"Owner": "Mountain",
 			"Path": "Element/Mountain/Configuration/Generated/Water/Surfaces.rs",
 			"Evidence": [
-				"Element/Mountain/Configuration/Generated/Water/Surfaces.rs",
-				"Generated::Surfaces::NATIVE VSCodeAPI/debug/registerDebugAdapterTrackerFactory"
+				"Element/Mountain/Configuration/Generated/Water/Surfaces.rs"
 			],
 			"InFlight": false,
 			"Task": ""
@@ -3445,14 +3442,13 @@
 		{
 			"ID": "VSCodeAPI/debug/registerDebugConfigurationProvider",
 			"Kind": "Surface",
-			"State": "Native",
+			"State": "Passthrough",
 			"Stage": "Generated",
-			"Provider": "Native",
+			"Provider": "Passthrough",
 			"Owner": "Mountain",
 			"Path": "Element/Mountain/Configuration/Generated/Water/Surfaces.rs",
 			"Evidence": [
-				"Element/Mountain/Configuration/Generated/Water/Surfaces.rs",
-				"Generated::Surfaces::NATIVE VSCodeAPI/debug/registerDebugConfigurationProvider"
+				"Element/Mountain/Configuration/Generated/Water/Surfaces.rs"
 			],
 			"InFlight": false,
 			"Task": ""
@@ -3460,14 +3456,13 @@
 		{
 			"ID": "VSCodeAPI/debug/removeBreakpoints",
 			"Kind": "Surface",
-			"State": "Native",
+			"State": "Passthrough",
 			"Stage": "Generated",
-			"Provider": "Native",
+			"Provider": "Passthrough",
 			"Owner": "Mountain",
 			"Path": "Element/Mountain/Configuration/Generated/Water/Surfaces.rs",
 			"Evidence": [
-				"Element/Mountain/Configuration/Generated/Water/Surfaces.rs",
-				"Generated::Surfaces::NATIVE VSCodeAPI/debug/removeBreakpoints"
+				"Element/Mountain/Configuration/Generated/Water/Surfaces.rs"
 			],
 			"InFlight": false,
 			"Task": ""
@@ -3475,14 +3470,13 @@
 		{
 			"ID": "VSCodeAPI/debug/startDebugging",
 			"Kind": "Surface",
-			"State": "Native",
+			"State": "Passthrough",
 			"Stage": "Generated",
-			"Provider": "Native",
+			"Provider": "Passthrough",
 			"Owner": "Mountain",
 			"Path": "Element/Mountain/Configuration/Generated/Water/Surfaces.rs",
 			"Evidence": [
-				"Element/Mountain/Configuration/Generated/Water/Surfaces.rs",
-				"Generated::Surfaces::NATIVE VSCodeAPI/debug/startDebugging"
+				"Element/Mountain/Configuration/Generated/Water/Surfaces.rs"
 			],
 			"InFlight": false,
 			"Task": ""
@@ -3490,14 +3484,13 @@
 		{
 			"ID": "VSCodeAPI/debug/stopDebugging",
 			"Kind": "Surface",
-			"State": "Native",
+			"State": "Passthrough",
 			"Stage": "Generated",
-			"Provider": "Native",
+			"Provider": "Passthrough",
 			"Owner": "Mountain",
 			"Path": "Element/Mountain/Configuration/Generated/Water/Surfaces.rs",
 			"Evidence": [
-				"Element/Mountain/Configuration/Generated/Water/Surfaces.rs",
-				"Generated::Surfaces::NATIVE VSCodeAPI/debug/stopDebugging"
+				"Element/Mountain/Configuration/Generated/Water/Surfaces.rs"
 			],
 			"InFlight": false,
 			"Task": ""
@@ -3814,14 +3807,13 @@
 		{
 			"ID": "VSCodeAPI/extensions/getExtension",
 			"Kind": "Surface",
-			"State": "Native",
+			"State": "Passthrough",
 			"Stage": "Generated",
-			"Provider": "Native",
+			"Provider": "Passthrough",
 			"Owner": "Mountain",
 			"Path": "Element/Mountain/Configuration/Generated/Water/Surfaces.rs",
 			"Evidence": [
-				"Element/Mountain/Configuration/Generated/Water/Surfaces.rs",
-				"Generated::Surfaces::NATIVE VSCodeAPI/extensions/getExtension"
+				"Element/Mountain/Configuration/Generated/Water/Surfaces.rs"
 			],
 			"InFlight": false,
 			"Task": ""
@@ -3857,14 +3849,13 @@
 		{
 			"ID": "VSCodeAPI/l10n/t",
 			"Kind": "Surface",
-			"State": "Native",
+			"State": "Passthrough",
 			"Stage": "Generated",
-			"Provider": "Native",
+			"Provider": "Passthrough",
 			"Owner": "Mountain",
 			"Path": "Element/Mountain/Configuration/Generated/Water/Surfaces.rs",
 			"Evidence": [
-				"Element/Mountain/Configuration/Generated/Water/Surfaces.rs",
-				"Generated::Surfaces::NATIVE VSCodeAPI/l10n/t"
+				"Element/Mountain/Configuration/Generated/Water/Surfaces.rs"
 			],
 			"InFlight": false,
 			"Task": ""
@@ -3886,14 +3877,13 @@
 		{
 			"ID": "VSCodeAPI/languages/createDiagnosticCollection",
 			"Kind": "Surface",
-			"State": "Native",
+			"State": "Passthrough",
 			"Stage": "Generated",
-			"Provider": "Native",
+			"Provider": "Passthrough",
 			"Owner": "Mountain",
 			"Path": "Element/Mountain/Configuration/Generated/Water/Surfaces.rs",
 			"Evidence": [
-				"Element/Mountain/Configuration/Generated/Water/Surfaces.rs",
-				"Generated::Surfaces::NATIVE VSCodeAPI/languages/createDiagnosticCollection"
+				"Element/Mountain/Configuration/Generated/Water/Surfaces.rs"
 			],
 			"InFlight": false,
 			"Task": ""
@@ -3915,14 +3905,13 @@
 		{
 			"ID": "VSCodeAPI/languages/getDiagnostics",
 			"Kind": "Surface",
-			"State": "Native",
+			"State": "Passthrough",
 			"Stage": "Generated",
-			"Provider": "Native",
+			"Provider": "Passthrough",
 			"Owner": "Mountain",
 			"Path": "Element/Mountain/Configuration/Generated/Water/Surfaces.rs",
 			"Evidence": [
-				"Element/Mountain/Configuration/Generated/Water/Surfaces.rs",
-				"Generated::Surfaces::NATIVE VSCodeAPI/languages/getDiagnostics"
+				"Element/Mountain/Configuration/Generated/Water/Surfaces.rs"
 			],
 			"InFlight": false,
 			"Task": ""
@@ -3930,14 +3919,13 @@
 		{
 			"ID": "VSCodeAPI/languages/getLanguages",
 			"Kind": "Surface",
-			"State": "Native",
+			"State": "Passthrough",
 			"Stage": "Generated",
-			"Provider": "Native",
+			"Provider": "Passthrough",
 			"Owner": "Mountain",
 			"Path": "Element/Mountain/Configuration/Generated/Water/Surfaces.rs",
 			"Evidence": [
-				"Element/Mountain/Configuration/Generated/Water/Surfaces.rs",
-				"Generated::Surfaces::NATIVE VSCodeAPI/languages/getLanguages"
+				"Element/Mountain/Configuration/Generated/Water/Surfaces.rs"
 			],
 			"InFlight": false,
 			"Task": ""
@@ -4662,14 +4650,13 @@
 		{
 			"ID": "VSCodeAPI/tasks/executeTask",
 			"Kind": "Surface",
-			"State": "Native",
+			"State": "Passthrough",
 			"Stage": "Generated",
-			"Provider": "Native",
+			"Provider": "Passthrough",
 			"Owner": "Mountain",
 			"Path": "Element/Mountain/Configuration/Generated/Water/Surfaces.rs",
 			"Evidence": [
-				"Element/Mountain/Configuration/Generated/Water/Surfaces.rs",
-				"Generated::Surfaces::NATIVE VSCodeAPI/tasks/executeTask"
+				"Element/Mountain/Configuration/Generated/Water/Surfaces.rs"
 			],
 			"InFlight": false,
 			"Task": ""
@@ -4677,14 +4664,13 @@
 		{
 			"ID": "VSCodeAPI/tasks/fetchTasks",
 			"Kind": "Surface",
-			"State": "Native",
+			"State": "Passthrough",
 			"Stage": "Generated",
-			"Provider": "Native",
+			"Provider": "Passthrough",
 			"Owner": "Mountain",
 			"Path": "Element/Mountain/Configuration/Generated/Water/Surfaces.rs",
 			"Evidence": [
-				"Element/Mountain/Configuration/Generated/Water/Surfaces.rs",
-				"Generated::Surfaces::NATIVE VSCodeAPI/tasks/fetchTasks"
+				"Element/Mountain/Configuration/Generated/Water/Surfaces.rs"
 			],
 			"InFlight": false,
 			"Task": ""
@@ -4748,14 +4734,13 @@
 		{
 			"ID": "VSCodeAPI/tasks/registerTaskProvider",
 			"Kind": "Surface",
-			"State": "Native",
+			"State": "Passthrough",
 			"Stage": "Generated",
-			"Provider": "Native",
+			"Provider": "Passthrough",
 			"Owner": "Mountain",
 			"Path": "Element/Mountain/Configuration/Generated/Water/Surfaces.rs",
 			"Evidence": [
-				"Element/Mountain/Configuration/Generated/Water/Surfaces.rs",
-				"Generated::Surfaces::NATIVE VSCodeAPI/tasks/registerTaskProvider"
+				"Element/Mountain/Configuration/Generated/Water/Surfaces.rs"
 			],
 			"InFlight": false,
 			"Task": ""
@@ -4778,14 +4763,13 @@
 		{
 			"ID": "VSCodeAPI/tests/createTestController",
 			"Kind": "Surface",
-			"State": "Native",
+			"State": "Passthrough",
 			"Stage": "Generated",
-			"Provider": "Native",
+			"Provider": "Passthrough",
 			"Owner": "Mountain",
 			"Path": "Element/Mountain/Configuration/Generated/Water/Surfaces.rs",
 			"Evidence": [
-				"Element/Mountain/Configuration/Generated/Water/Surfaces.rs",
-				"Generated::Surfaces::NATIVE VSCodeAPI/tests/createTestController"
+				"Element/Mountain/Configuration/Generated/Water/Surfaces.rs"
 			],
 			"InFlight": false,
 			"Task": ""
@@ -4849,14 +4833,13 @@
 		{
 			"ID": "VSCodeAPI/window/createInputBox",
 			"Kind": "Surface",
-			"State": "Native",
+			"State": "Passthrough",
 			"Stage": "Generated",
-			"Provider": "Native",
+			"Provider": "Passthrough",
 			"Owner": "Mountain",
 			"Path": "Element/Mountain/Configuration/Generated/Water/Surfaces.rs",
 			"Evidence": [
-				"Element/Mountain/Configuration/Generated/Water/Surfaces.rs",
-				"Generated::Surfaces::NATIVE VSCodeAPI/window/createInputBox"
+				"Element/Mountain/Configuration/Generated/Water/Surfaces.rs"
 			],
 			"InFlight": false,
 			"Task": ""
@@ -4879,14 +4862,13 @@
 		{
 			"ID": "VSCodeAPI/window/createQuickPick",
 			"Kind": "Surface",
-			"State": "Native",
+			"State": "Passthrough",
 			"Stage": "Generated",
-			"Provider": "Native",
+			"Provider": "Passthrough",
 			"Owner": "Mountain",
 			"Path": "Element/Mountain/Configuration/Generated/Water/Surfaces.rs",
 			"Evidence": [
-				"Element/Mountain/Configuration/Generated/Water/Surfaces.rs",
-				"Generated::Surfaces::NATIVE VSCodeAPI/window/createQuickPick"
+				"Element/Mountain/Configuration/Generated/Water/Surfaces.rs"
 			],
 			"InFlight": false,
 			"Task": ""
@@ -4894,14 +4876,13 @@
 		{
 			"ID": "VSCodeAPI/window/createStatusBarItem",
 			"Kind": "Surface",
-			"State": "Native",
+			"State": "Passthrough",
 			"Stage": "Generated",
-			"Provider": "Native",
+			"Provider": "Passthrough",
 			"Owner": "Mountain",
 			"Path": "Element/Mountain/Configuration/Generated/Water/Surfaces.rs",
 			"Evidence": [
-				"Element/Mountain/Configuration/Generated/Water/Surfaces.rs",
-				"Generated::Surfaces::NATIVE VSCodeAPI/window/createStatusBarItem"
+				"Element/Mountain/Configuration/Generated/Water/Surfaces.rs"
 			],
 			"InFlight": false,
 			"Task": ""
@@ -4909,14 +4890,13 @@
 		{
 			"ID": "VSCodeAPI/window/createTerminal",
 			"Kind": "Surface",
-			"State": "Native",
+			"State": "Passthrough",
 			"Stage": "Generated",
-			"Provider": "Native",
+			"Provider": "Passthrough",
 			"Owner": "Mountain",
 			"Path": "Element/Mountain/Configuration/Generated/Water/Surfaces.rs",
 			"Evidence": [
-				"Element/Mountain/Configuration/Generated/Water/Surfaces.rs",
-				"Generated::Surfaces::NATIVE VSCodeAPI/window/createTerminal"
+				"Element/Mountain/Configuration/Generated/Water/Surfaces.rs"
 			],
 			"InFlight": false,
 			"Task": ""
@@ -4924,14 +4904,13 @@
 		{
 			"ID": "VSCodeAPI/window/createTextEditorDecorationType",
 			"Kind": "Surface",
-			"State": "Native",
+			"State": "Passthrough",
 			"Stage": "Generated",
-			"Provider": "Native",
+			"Provider": "Passthrough",
 			"Owner": "Mountain",
 			"Path": "Element/Mountain/Configuration/Generated/Water/Surfaces.rs",
 			"Evidence": [
-				"Element/Mountain/Configuration/Generated/Water/Surfaces.rs",
-				"Generated::Surfaces::NATIVE VSCodeAPI/window/createTextEditorDecorationType"
+				"Element/Mountain/Configuration/Generated/Water/Surfaces.rs"
 			],
 			"InFlight": false,
 			"Task": ""
@@ -5263,14 +5242,13 @@
 		{
 			"ID": "VSCodeAPI/window/registerTerminalLinkProvider",
 			"Kind": "Surface",
-			"State": "Native",
+			"State": "Passthrough",
 			"Stage": "Generated",
-			"Provider": "Native",
+			"Provider": "Passthrough",
 			"Owner": "Mountain",
 			"Path": "Element/Mountain/Configuration/Generated/Water/Surfaces.rs",
 			"Evidence": [
-				"Element/Mountain/Configuration/Generated/Water/Surfaces.rs",
-				"Generated::Surfaces::NATIVE VSCodeAPI/window/registerTerminalLinkProvider"
+				"Element/Mountain/Configuration/Generated/Water/Surfaces.rs"
 			],
 			"InFlight": false,
 			"Task": ""
@@ -5278,14 +5256,13 @@
 		{
 			"ID": "VSCodeAPI/window/registerTerminalProfileProvider",
 			"Kind": "Surface",
-			"State": "Native",
+			"State": "Passthrough",
 			"Stage": "Generated",
-			"Provider": "Native",
+			"Provider": "Passthrough",
 			"Owner": "Mountain",
 			"Path": "Element/Mountain/Configuration/Generated/Water/Surfaces.rs",
 			"Evidence": [
-				"Element/Mountain/Configuration/Generated/Water/Surfaces.rs",
-				"Generated::Surfaces::NATIVE VSCodeAPI/window/registerTerminalProfileProvider"
+				"Element/Mountain/Configuration/Generated/Water/Surfaces.rs"
 			],
 			"InFlight": false,
 			"Task": ""
@@ -5349,14 +5326,13 @@
 		{
 			"ID": "VSCodeAPI/window/setStatusBarMessage",
 			"Kind": "Surface",
-			"State": "Native",
+			"State": "Passthrough",
 			"Stage": "Generated",
-			"Provider": "Native",
+			"Provider": "Passthrough",
 			"Owner": "Mountain",
 			"Path": "Element/Mountain/Configuration/Generated/Water/Surfaces.rs",
 			"Evidence": [
-				"Element/Mountain/Configuration/Generated/Water/Surfaces.rs",
-				"Generated::Surfaces::NATIVE VSCodeAPI/window/setStatusBarMessage"
+				"Element/Mountain/Configuration/Generated/Water/Surfaces.rs"
 			],
 			"InFlight": false,
 			"Task": ""
@@ -5629,14 +5605,13 @@
 		{
 			"ID": "VSCodeAPI/workspace/asRelativePath",
 			"Kind": "Surface",
-			"State": "Native",
+			"State": "Passthrough",
 			"Stage": "Generated",
-			"Provider": "Native",
+			"Provider": "Passthrough",
 			"Owner": "Mountain",
 			"Path": "Element/Mountain/Configuration/Generated/Water/Surfaces.rs",
 			"Evidence": [
-				"Element/Mountain/Configuration/Generated/Water/Surfaces.rs",
-				"Generated::Surfaces::NATIVE VSCodeAPI/workspace/asRelativePath"
+				"Element/Mountain/Configuration/Generated/Water/Surfaces.rs"
 			],
 			"InFlight": false,
 			"Task": ""
@@ -5722,8 +5697,8 @@
 			"Path": "Element/Mountain/Configuration/Generated/Water/Surfaces.rs",
 			"Evidence": [
 				"Element/Mountain/Configuration/Generated/Water/Surfaces.rs",
-				"Generated::Surfaces::NATIVE VSCodeAPI/workspace/getConfiguration",
-				"ManualTile:Element/Mountain/Configuration/Source/VSCodeAPI/workspace/getConfiguration.rs"
+				"ManualTile:Element/Mountain/Configuration/Source/VSCodeAPI/workspace/getConfiguration.rs",
+				"Dispatch:manual tile wins"
 			],
 			"InFlight": false,
 			"Task": ""
@@ -5731,14 +5706,13 @@
 		{
 			"ID": "VSCodeAPI/workspace/getWorkspaceFolder",
 			"Kind": "Surface",
-			"State": "Native",
+			"State": "Passthrough",
 			"Stage": "Generated",
-			"Provider": "Native",
+			"Provider": "Passthrough",
 			"Owner": "Mountain",
 			"Path": "Element/Mountain/Configuration/Generated/Water/Surfaces.rs",
 			"Evidence": [
-				"Element/Mountain/Configuration/Generated/Water/Surfaces.rs",
-				"Generated::Surfaces::NATIVE VSCodeAPI/workspace/getWorkspaceFolder"
+				"Element/Mountain/Configuration/Generated/Water/Surfaces.rs"
 			],
 			"InFlight": false,
 			"Task": ""
@@ -6128,14 +6102,13 @@
 		{
 			"ID": "VSCodeAPI/workspace/registerTaskProvider",
 			"Kind": "Surface",
-			"State": "Native",
+			"State": "Passthrough",
 			"Stage": "Generated",
-			"Provider": "Native",
+			"Provider": "Passthrough",
 			"Owner": "Mountain",
 			"Path": "Element/Mountain/Configuration/Generated/Water/Surfaces.rs",
 			"Evidence": [
-				"Element/Mountain/Configuration/Generated/Water/Surfaces.rs",
-				"Generated::Surfaces::NATIVE VSCodeAPI/workspace/registerTaskProvider"
+				"Element/Mountain/Configuration/Generated/Water/Surfaces.rs"
 			],
 			"InFlight": false,
 			"Task": ""
@@ -7749,7 +7722,10 @@
 			"Provider": "Dispatch",
 			"Owner": "Mountain",
 			"Path": "Element/Mountain/Configuration/Generated/Water/RPC.rs",
-			"Evidence": ["Shape:MainThreadChatStatusShape", "Method:$setEntry"],
+			"Evidence": [
+				"Shape:MainThreadChatStatusShape",
+				"Method:$setEntry"
+			],
 			"InFlight": false,
 			"Task": ""
 		},
@@ -7761,7 +7737,10 @@
 			"Provider": "Dispatch",
 			"Owner": "Mountain",
 			"Path": "Element/Mountain/Configuration/Generated/Water/RPC.rs",
-			"Evidence": ["Shape:MainThreadClipboardShape", "Method:$readText"],
+			"Evidence": [
+				"Shape:MainThreadClipboardShape",
+				"Method:$readText"
+			],
 			"InFlight": false,
 			"Task": ""
 		},
@@ -7773,7 +7752,10 @@
 			"Provider": "Dispatch",
 			"Owner": "Mountain",
 			"Path": "Element/Mountain/Configuration/Generated/Water/RPC.rs",
-			"Evidence": ["Shape:MainThreadClipboardShape", "Method:$writeText"],
+			"Evidence": [
+				"Shape:MainThreadClipboardShape",
+				"Method:$writeText"
+			],
 			"InFlight": false,
 			"Task": ""
 		},
@@ -8730,7 +8712,10 @@
 			"Provider": "Dispatch",
 			"Owner": "Mountain",
 			"Path": "Element/Mountain/Configuration/Generated/Water/RPC.rs",
-			"Evidence": ["Shape:MainThreadDiagnosticsShape", "Method:$clear"],
+			"Evidence": [
+				"Shape:MainThreadDiagnosticsShape",
+				"Method:$clear"
+			],
 			"InFlight": false,
 			"Task": ""
 		},
@@ -8952,7 +8937,10 @@
 			"Provider": "Dispatch",
 			"Owner": "Mountain",
 			"Path": "Element/Mountain/Configuration/Generated/Water/RPC.rs",
-			"Evidence": ["Shape:MainThreadEditorTabsShape", "Method:$closeTab"],
+			"Evidence": [
+				"Shape:MainThreadEditorTabsShape",
+				"Method:$closeTab"
+			],
 			"InFlight": false,
 			"Task": ""
 		},
@@ -8964,7 +8952,10 @@
 			"Provider": "Dispatch",
 			"Owner": "Mountain",
 			"Path": "Element/Mountain/Configuration/Generated/Water/RPC.rs",
-			"Evidence": ["Shape:MainThreadEditorTabsShape", "Method:$moveTab"],
+			"Evidence": [
+				"Shape:MainThreadEditorTabsShape",
+				"Method:$moveTab"
+			],
 			"InFlight": false,
 			"Task": ""
 		},
@@ -9216,7 +9207,10 @@
 			"Provider": "Dispatch",
 			"Owner": "Mountain",
 			"Path": "Element/Mountain/Configuration/Generated/Water/RPC.rs",
-			"Evidence": ["Shape:MainThreadFileSystemShape", "Method:$copy"],
+			"Evidence": [
+				"Shape:MainThreadFileSystemShape",
+				"Method:$copy"
+			],
 			"InFlight": false,
 			"Task": ""
 		},
@@ -9228,7 +9222,10 @@
 			"Provider": "Dispatch",
 			"Owner": "Mountain",
 			"Path": "Element/Mountain/Configuration/Generated/Water/RPC.rs",
-			"Evidence": ["Shape:MainThreadFileSystemShape", "Method:$delete"],
+			"Evidence": [
+				"Shape:MainThreadFileSystemShape",
+				"Method:$delete"
+			],
 			"InFlight": false,
 			"Task": ""
 		},
@@ -9255,7 +9252,10 @@
 			"Provider": "Dispatch",
 			"Owner": "Mountain",
 			"Path": "Element/Mountain/Configuration/Generated/Water/RPC.rs",
-			"Evidence": ["Shape:MainThreadFileSystemShape", "Method:$mkdir"],
+			"Evidence": [
+				"Shape:MainThreadFileSystemShape",
+				"Method:$mkdir"
+			],
 			"InFlight": false,
 			"Task": ""
 		},
@@ -9282,7 +9282,10 @@
 			"Provider": "Dispatch",
 			"Owner": "Mountain",
 			"Path": "Element/Mountain/Configuration/Generated/Water/RPC.rs",
-			"Evidence": ["Shape:MainThreadFileSystemShape", "Method:$readFile"],
+			"Evidence": [
+				"Shape:MainThreadFileSystemShape",
+				"Method:$readFile"
+			],
 			"InFlight": false,
 			"Task": ""
 		},
@@ -9294,7 +9297,10 @@
 			"Provider": "Dispatch",
 			"Owner": "Mountain",
 			"Path": "Element/Mountain/Configuration/Generated/Water/RPC.rs",
-			"Evidence": ["Shape:MainThreadFileSystemShape", "Method:$readdir"],
+			"Evidence": [
+				"Shape:MainThreadFileSystemShape",
+				"Method:$readdir"
+			],
 			"InFlight": false,
 			"Task": ""
 		},
@@ -9321,7 +9327,10 @@
 			"Provider": "Dispatch",
 			"Owner": "Mountain",
 			"Path": "Element/Mountain/Configuration/Generated/Water/RPC.rs",
-			"Evidence": ["Shape:MainThreadFileSystemShape", "Method:$rename"],
+			"Evidence": [
+				"Shape:MainThreadFileSystemShape",
+				"Method:$rename"
+			],
 			"InFlight": false,
 			"Task": ""
 		},
@@ -9333,7 +9342,10 @@
 			"Provider": "Dispatch",
 			"Owner": "Mountain",
 			"Path": "Element/Mountain/Configuration/Generated/Water/RPC.rs",
-			"Evidence": ["Shape:MainThreadFileSystemShape", "Method:$stat"],
+			"Evidence": [
+				"Shape:MainThreadFileSystemShape",
+				"Method:$stat"
+			],
 			"InFlight": false,
 			"Task": ""
 		},
@@ -9375,7 +9387,10 @@
 			"Provider": "Dispatch",
 			"Owner": "Mountain",
 			"Path": "Element/Mountain/Configuration/Generated/Water/RPC.rs",
-			"Evidence": ["Shape:MainThreadGitHubShape", "Method:$createGist"],
+			"Evidence": [
+				"Shape:MainThreadGitHubShape",
+				"Method:$createGist"
+			],
 			"InFlight": false,
 			"Task": ""
 		},
@@ -9447,7 +9462,10 @@
 			"Provider": "Dispatch",
 			"Owner": "Mountain",
 			"Path": "Element/Mountain/Configuration/Generated/Water/RPC.rs",
-			"Evidence": ["Shape:MainThreadGitHubShape", "Method:$getClient"],
+			"Evidence": [
+				"Shape:MainThreadGitHubShape",
+				"Method:$getClient"
+			],
 			"InFlight": false,
 			"Task": ""
 		},
@@ -9459,7 +9477,10 @@
 			"Provider": "Dispatch",
 			"Owner": "Mountain",
 			"Path": "Element/Mountain/Configuration/Generated/Water/RPC.rs",
-			"Evidence": ["Shape:MainThreadGitHubShape", "Method:$getGist"],
+			"Evidence": [
+				"Shape:MainThreadGitHubShape",
+				"Method:$getGist"
+			],
 			"InFlight": false,
 			"Task": ""
 		},
@@ -10776,7 +10797,10 @@
 			"Provider": "Dispatch",
 			"Owner": "Mountain",
 			"Path": "Element/Mountain/Configuration/Generated/Water/RPC.rs",
-			"Evidence": ["Shape:MainThreadLoggerShape", "Method:$createLogger"],
+			"Evidence": [
+				"Shape:MainThreadLoggerShape",
+				"Method:$createLogger"
+			],
 			"InFlight": false,
 			"Task": ""
 		},
@@ -10803,7 +10827,10 @@
 			"Provider": "Dispatch",
 			"Owner": "Mountain",
 			"Path": "Element/Mountain/Configuration/Generated/Water/RPC.rs",
-			"Evidence": ["Shape:MainThreadLoggerShape", "Method:$flush"],
+			"Evidence": [
+				"Shape:MainThreadLoggerShape",
+				"Method:$flush"
+			],
 			"InFlight": false,
 			"Task": ""
 		},
@@ -10815,7 +10842,10 @@
 			"Provider": "Dispatch",
 			"Owner": "Mountain",
 			"Path": "Element/Mountain/Configuration/Generated/Water/RPC.rs",
-			"Evidence": ["Shape:MainThreadLoggerShape", "Method:$log"],
+			"Evidence": [
+				"Shape:MainThreadLoggerShape",
+				"Method:$log"
+			],
 			"InFlight": false,
 			"Task": ""
 		},
@@ -10992,7 +11022,10 @@
 			"Provider": "Dispatch",
 			"Owner": "Mountain",
 			"Path": "Element/Mountain/Configuration/Generated/Water/RPC.rs",
-			"Evidence": ["Shape:MainThreadMcpShape", "Method:$logMcpAuthSetup"],
+			"Evidence": [
+				"Shape:MainThreadMcpShape",
+				"Method:$logMcpAuthSetup"
+			],
 			"InFlight": false,
 			"Task": ""
 		},
@@ -11019,7 +11052,10 @@
 			"Provider": "Dispatch",
 			"Owner": "Mountain",
 			"Path": "Element/Mountain/Configuration/Generated/Water/RPC.rs",
-			"Evidence": ["Shape:MainThreadMcpShape", "Method:$onDidPublishLog"],
+			"Evidence": [
+				"Shape:MainThreadMcpShape",
+				"Method:$onDidPublishLog"
+			],
 			"InFlight": false,
 			"Task": ""
 		},
@@ -11526,7 +11562,10 @@
 			"Provider": "Dispatch",
 			"Owner": "Mountain",
 			"Path": "Element/Mountain/Configuration/Generated/Water/RPC.rs",
-			"Evidence": ["Shape:MainThreadOutputServiceShape", "Method:$close"],
+			"Evidence": [
+				"Shape:MainThreadOutputServiceShape",
+				"Method:$close"
+			],
 			"InFlight": false,
 			"Task": ""
 		},
@@ -11853,7 +11892,10 @@
 			"Provider": "Dispatch",
 			"Owner": "Mountain",
 			"Path": "Element/Mountain/Configuration/Generated/Water/RPC.rs",
-			"Evidence": ["Shape:MainThreadQuickOpenShape", "Method:$dispose"],
+			"Evidence": [
+				"Shape:MainThreadQuickOpenShape",
+				"Method:$dispose"
+			],
 			"InFlight": false,
 			"Task": ""
 		},
@@ -11865,7 +11907,10 @@
 			"Provider": "Dispatch",
 			"Owner": "Mountain",
 			"Path": "Element/Mountain/Configuration/Generated/Water/RPC.rs",
-			"Evidence": ["Shape:MainThreadQuickOpenShape", "Method:$input"],
+			"Evidence": [
+				"Shape:MainThreadQuickOpenShape",
+				"Method:$input"
+			],
 			"InFlight": false,
 			"Task": ""
 		},
@@ -11877,7 +11922,10 @@
 			"Provider": "Dispatch",
 			"Owner": "Mountain",
 			"Path": "Element/Mountain/Configuration/Generated/Water/RPC.rs",
-			"Evidence": ["Shape:MainThreadQuickOpenShape", "Method:$setError"],
+			"Evidence": [
+				"Shape:MainThreadQuickOpenShape",
+				"Method:$setError"
+			],
 			"InFlight": false,
 			"Task": ""
 		},
@@ -11889,7 +11937,10 @@
 			"Provider": "Dispatch",
 			"Owner": "Mountain",
 			"Path": "Element/Mountain/Configuration/Generated/Water/RPC.rs",
-			"Evidence": ["Shape:MainThreadQuickOpenShape", "Method:$setItems"],
+			"Evidence": [
+				"Shape:MainThreadQuickOpenShape",
+				"Method:$setItems"
+			],
 			"InFlight": false,
 			"Task": ""
 		},
@@ -11901,7 +11952,10 @@
 			"Provider": "Dispatch",
 			"Owner": "Mountain",
 			"Path": "Element/Mountain/Configuration/Generated/Water/RPC.rs",
-			"Evidence": ["Shape:MainThreadQuickOpenShape", "Method:$show"],
+			"Evidence": [
+				"Shape:MainThreadQuickOpenShape",
+				"Method:$show"
+			],
 			"InFlight": false,
 			"Task": ""
 		},
@@ -11988,7 +12042,10 @@
 			"Provider": "Dispatch",
 			"Owner": "Mountain",
 			"Path": "Element/Mountain/Configuration/Generated/Water/RPC.rs",
-			"Evidence": ["Shape:MainThreadSCMShape", "Method:$registerGroups"],
+			"Evidence": [
+				"Shape:MainThreadSCMShape",
+				"Method:$registerGroups"
+			],
 			"InFlight": false,
 			"Task": ""
 		},
@@ -12120,7 +12177,10 @@
 			"Provider": "Dispatch",
 			"Owner": "Mountain",
 			"Path": "Element/Mountain/Configuration/Generated/Water/RPC.rs",
-			"Evidence": ["Shape:MainThreadSCMShape", "Method:$unregisterGroup"],
+			"Evidence": [
+				"Shape:MainThreadSCMShape",
+				"Method:$unregisterGroup"
+			],
 			"InFlight": false,
 			"Task": ""
 		},
@@ -12147,7 +12207,10 @@
 			"Provider": "Dispatch",
 			"Owner": "Mountain",
 			"Path": "Element/Mountain/Configuration/Generated/Water/RPC.rs",
-			"Evidence": ["Shape:MainThreadSCMShape", "Method:$updateGroup"],
+			"Evidence": [
+				"Shape:MainThreadSCMShape",
+				"Method:$updateGroup"
+			],
 			"InFlight": false,
 			"Task": ""
 		},
@@ -12324,7 +12387,10 @@
 			"Provider": "Dispatch",
 			"Owner": "Mountain",
 			"Path": "Element/Mountain/Configuration/Generated/Water/RPC.rs",
-			"Evidence": ["Shape:MainThreadSecretStateShape", "Method:$getKeys"],
+			"Evidence": [
+				"Shape:MainThreadSecretStateShape",
+				"Method:$getKeys"
+			],
 			"InFlight": false,
 			"Task": ""
 		},
@@ -12501,7 +12567,10 @@
 			"Provider": "Dispatch",
 			"Owner": "Mountain",
 			"Path": "Element/Mountain/Configuration/Generated/Water/RPC.rs",
-			"Evidence": ["Shape:MainThreadStatusBarShape", "Method:$setEntry"],
+			"Evidence": [
+				"Shape:MainThreadStatusBarShape",
+				"Method:$setEntry"
+			],
 			"InFlight": false,
 			"Task": ""
 		},
@@ -12543,7 +12612,10 @@
 			"Provider": "Dispatch",
 			"Owner": "Mountain",
 			"Path": "Element/Mountain/Configuration/Generated/Water/RPC.rs",
-			"Evidence": ["Shape:MainThreadStorageShape", "Method:$setValue"],
+			"Evidence": [
+				"Shape:MainThreadStorageShape",
+				"Method:$setValue"
+			],
 			"InFlight": false,
 			"Task": ""
 		},
@@ -12555,7 +12627,10 @@
 			"Provider": "Dispatch",
 			"Owner": "Mountain",
 			"Path": "Element/Mountain/Configuration/Generated/Water/RPC.rs",
-			"Evidence": ["Shape:MainThreadTaskShape", "Method:$createTaskId"],
+			"Evidence": [
+				"Shape:MainThreadTaskShape",
+				"Method:$createTaskId"
+			],
 			"InFlight": false,
 			"Task": ""
 		},
@@ -12582,7 +12657,10 @@
 			"Provider": "Dispatch",
 			"Owner": "Mountain",
 			"Path": "Element/Mountain/Configuration/Generated/Water/RPC.rs",
-			"Evidence": ["Shape:MainThreadTaskShape", "Method:$executeTask"],
+			"Evidence": [
+				"Shape:MainThreadTaskShape",
+				"Method:$executeTask"
+			],
 			"InFlight": false,
 			"Task": ""
 		},
@@ -12594,7 +12672,10 @@
 			"Provider": "Dispatch",
 			"Owner": "Mountain",
 			"Path": "Element/Mountain/Configuration/Generated/Water/RPC.rs",
-			"Evidence": ["Shape:MainThreadTaskShape", "Method:$fetchTasks"],
+			"Evidence": [
+				"Shape:MainThreadTaskShape",
+				"Method:$fetchTasks"
+			],
 			"InFlight": false,
 			"Task": ""
 		},
@@ -12666,7 +12747,10 @@
 			"Provider": "Dispatch",
 			"Owner": "Mountain",
 			"Path": "Element/Mountain/Configuration/Generated/Water/RPC.rs",
-			"Evidence": ["Shape:MainThreadTaskShape", "Method:$terminateTask"],
+			"Evidence": [
+				"Shape:MainThreadTaskShape",
+				"Method:$terminateTask"
+			],
 			"InFlight": false,
 			"Task": ""
 		},
@@ -12693,7 +12777,10 @@
 			"Provider": "Dispatch",
 			"Owner": "Mountain",
 			"Path": "Element/Mountain/Configuration/Generated/Water/RPC.rs",
-			"Evidence": ["Shape:MainThreadTelemetryShape", "Method:$publicLog"],
+			"Evidence": [
+				"Shape:MainThreadTelemetryShape",
+				"Method:$publicLog"
+			],
 			"InFlight": false,
 			"Task": ""
 		},
@@ -13215,7 +13302,10 @@
 			"Provider": "Dispatch",
 			"Owner": "Mountain",
 			"Path": "Element/Mountain/Configuration/Generated/Water/RPC.rs",
-			"Evidence": ["Shape:MainThreadTestingShape", "Method:$publishDiff"],
+			"Evidence": [
+				"Shape:MainThreadTestingShape",
+				"Method:$publishDiff"
+			],
 			"InFlight": false,
 			"Task": ""
 		},
@@ -13272,7 +13362,10 @@
 			"Provider": "Dispatch",
 			"Owner": "Mountain",
 			"Path": "Element/Mountain/Configuration/Generated/Water/RPC.rs",
-			"Evidence": ["Shape:MainThreadTestingShape", "Method:$runTests"],
+			"Evidence": [
+				"Shape:MainThreadTestingShape",
+				"Method:$runTests"
+			],
 			"InFlight": false,
 			"Task": ""
 		},
@@ -13719,7 +13812,10 @@
 			"Provider": "Dispatch",
 			"Owner": "Mountain",
 			"Path": "Element/Mountain/Configuration/Generated/Water/RPC.rs",
-			"Evidence": ["Shape:MainThreadTreeViewsShape", "Method:$refresh"],
+			"Evidence": [
+				"Shape:MainThreadTreeViewsShape",
+				"Method:$refresh"
+			],
 			"InFlight": false,
 			"Task": ""
 		},
@@ -13761,7 +13857,10 @@
 			"Provider": "Dispatch",
 			"Owner": "Mountain",
 			"Path": "Element/Mountain/Configuration/Generated/Water/RPC.rs",
-			"Evidence": ["Shape:MainThreadTreeViewsShape", "Method:$reveal"],
+			"Evidence": [
+				"Shape:MainThreadTreeViewsShape",
+				"Method:$reveal"
+			],
 			"InFlight": false,
 			"Task": ""
 		},
@@ -13773,7 +13872,10 @@
 			"Provider": "Dispatch",
 			"Owner": "Mountain",
 			"Path": "Element/Mountain/Configuration/Generated/Water/RPC.rs",
-			"Evidence": ["Shape:MainThreadTreeViewsShape", "Method:$setBadge"],
+			"Evidence": [
+				"Shape:MainThreadTreeViewsShape",
+				"Method:$setBadge"
+			],
 			"InFlight": false,
 			"Task": ""
 		},
@@ -13800,7 +13902,10 @@
 			"Provider": "Dispatch",
 			"Owner": "Mountain",
 			"Path": "Element/Mountain/Configuration/Generated/Water/RPC.rs",
-			"Evidence": ["Shape:MainThreadTreeViewsShape", "Method:$setTitle"],
+			"Evidence": [
+				"Shape:MainThreadTreeViewsShape",
+				"Method:$setTitle"
+			],
 			"InFlight": false,
 			"Task": ""
 		},
@@ -14007,7 +14112,10 @@
 			"Provider": "Dispatch",
 			"Owner": "Mountain",
 			"Path": "Element/Mountain/Configuration/Generated/Water/RPC.rs",
-			"Evidence": ["Shape:MainThreadUrlsShape", "Method:$createAppUri"],
+			"Evidence": [
+				"Shape:MainThreadUrlsShape",
+				"Method:$createAppUri"
+			],
 			"InFlight": false,
 			"Task": ""
 		},
@@ -14214,7 +14322,10 @@
 			"Provider": "Dispatch",
 			"Owner": "Mountain",
 			"Path": "Element/Mountain/Configuration/Generated/Water/RPC.rs",
-			"Evidence": ["Shape:MainThreadWebviewViewsShape", "Method:$show"],
+			"Evidence": [
+				"Shape:MainThreadWebviewViewsShape",
+				"Method:$show"
+			],
 			"InFlight": false,
 			"Task": ""
 		},
@@ -14256,7 +14367,10 @@
 			"Provider": "Dispatch",
 			"Owner": "Mountain",
 			"Path": "Element/Mountain/Configuration/Generated/Water/RPC.rs",
-			"Evidence": ["Shape:MainThreadWebviewsShape", "Method:$setHtml"],
+			"Evidence": [
+				"Shape:MainThreadWebviewsShape",
+				"Method:$setHtml"
+			],
 			"InFlight": false,
 			"Task": ""
 		},
@@ -14268,7 +14382,10 @@
 			"Provider": "Dispatch",
 			"Owner": "Mountain",
 			"Path": "Element/Mountain/Configuration/Generated/Water/RPC.rs",
-			"Evidence": ["Shape:MainThreadWebviewsShape", "Method:$setOptions"],
+			"Evidence": [
+				"Shape:MainThreadWebviewsShape",
+				"Method:$setOptions"
+			],
 			"InFlight": false,
 			"Task": ""
 		},
@@ -14310,7 +14427,10 @@
 			"Provider": "Dispatch",
 			"Owner": "Mountain",
 			"Path": "Element/Mountain/Configuration/Generated/Water/RPC.rs",
-			"Evidence": ["Shape:MainThreadWindowShape", "Method:$openUri"],
+			"Evidence": [
+				"Shape:MainThreadWindowShape",
+				"Method:$openUri"
+			],
 			"InFlight": false,
 			"Task": ""
 		},
@@ -14517,7 +14637,10 @@
 			"Provider": "Dispatch",
 			"Owner": "Mountain",
 			"Path": "Element/Mountain/Configuration/Generated/Water/RPC.rs",
-			"Evidence": ["Shape:MainThreadWorkspaceShape", "Method:$save"],
+			"Evidence": [
+				"Shape:MainThreadWorkspaceShape",
+				"Method:$save"
+			],
 			"InFlight": false,
 			"Task": ""
 		},
@@ -14529,7 +14652,10 @@
 			"Provider": "Dispatch",
 			"Owner": "Mountain",
 			"Path": "Element/Mountain/Configuration/Generated/Water/RPC.rs",
-			"Evidence": ["Shape:MainThreadWorkspaceShape", "Method:$saveAll"],
+			"Evidence": [
+				"Shape:MainThreadWorkspaceShape",
+				"Method:$saveAll"
+			],
 			"InFlight": false,
 			"Task": ""
 		},
@@ -19543,7 +19669,11 @@
 			"Provider": "Claim",
 			"Owner": "Mountain",
 			"Path": "Element/Mountain/Configuration/Generated/Rest/EffectClaims.rs",
-			"Evidence": ["Domain:Clipboard", "Pattern:readText", "Kind:Exact"],
+			"Evidence": [
+				"Domain:Clipboard",
+				"Pattern:readText",
+				"Kind:Exact"
+			],
 			"InFlight": false,
 			"Task": ""
 		},
@@ -19571,7 +19701,11 @@
 			"Provider": "Claim",
 			"Owner": "Mountain",
 			"Path": "Element/Mountain/Configuration/Generated/Rest/EffectClaims.rs",
-			"Evidence": ["Domain:Clipboard", "Pattern:writeText", "Kind:Exact"],
+			"Evidence": [
+				"Domain:Clipboard",
+				"Pattern:writeText",
+				"Kind:Exact"
+			],
 			"InFlight": false,
 			"Task": ""
 		},
@@ -19839,7 +19973,11 @@
 			"Provider": "Claim",
 			"Owner": "Mountain",
 			"Path": "Element/Mountain/Configuration/Generated/Rest/EffectClaims.rs",
-			"Evidence": ["Domain:Debug", "Pattern:Debug.Start", "Kind:Exact"],
+			"Evidence": [
+				"Domain:Debug",
+				"Pattern:Debug.Start",
+				"Kind:Exact"
+			],
 			"InFlight": false,
 			"Task": ""
 		},
@@ -19867,7 +20005,11 @@
 			"Provider": "Claim",
 			"Owner": "Mountain",
 			"Path": "Element/Mountain/Configuration/Generated/Rest/EffectClaims.rs",
-			"Evidence": ["Domain:Debug", "Pattern:Debug.Stop", "Kind:Exact"],
+			"Evidence": [
+				"Domain:Debug",
+				"Pattern:Debug.Stop",
+				"Kind:Exact"
+			],
 			"InFlight": false,
 			"Task": ""
 		},
@@ -19927,7 +20069,11 @@
 			"Provider": "Claim",
 			"Owner": "Mountain",
 			"Path": "Element/Mountain/Configuration/Generated/Rest/EffectClaims.rs",
-			"Evidence": ["Domain:Debug", "Pattern:stopDebugging", "Kind:Exact"],
+			"Evidence": [
+				"Domain:Debug",
+				"Pattern:stopDebugging",
+				"Kind:Exact"
+			],
 			"InFlight": false,
 			"Task": ""
 		},
@@ -20035,7 +20181,11 @@
 			"Provider": "Claim",
 			"Owner": "Mountain",
 			"Path": "Element/Mountain/Configuration/Generated/Rest/EffectClaims.rs",
-			"Evidence": ["Domain:Debug", "Pattern:acceptDAError", "Kind:Exact"],
+			"Evidence": [
+				"Domain:Debug",
+				"Pattern:acceptDAError",
+				"Kind:Exact"
+			],
 			"InFlight": false,
 			"Task": ""
 		},
@@ -20047,7 +20197,11 @@
 			"Provider": "Claim",
 			"Owner": "Mountain",
 			"Path": "Element/Mountain/Configuration/Generated/Rest/EffectClaims.rs",
-			"Evidence": ["Domain:Debug", "Pattern:acceptDAExit", "Kind:Exact"],
+			"Evidence": [
+				"Domain:Debug",
+				"Pattern:acceptDAExit",
+				"Kind:Exact"
+			],
 			"InFlight": false,
 			"Task": ""
 		},
@@ -20075,7 +20229,11 @@
 			"Provider": "Claim",
 			"Owner": "Mountain",
 			"Path": "Element/Mountain/Configuration/Generated/Rest/EffectClaims.rs",
-			"Evidence": ["Domain:Debug", "Pattern:sessionCached", "Kind:Exact"],
+			"Evidence": [
+				"Domain:Debug",
+				"Pattern:sessionCached",
+				"Kind:Exact"
+			],
 			"InFlight": false,
 			"Task": ""
 		},
@@ -20199,7 +20357,11 @@
 			"Provider": "Claim",
 			"Owner": "Mountain",
 			"Path": "Element/Mountain/Configuration/Generated/Rest/EffectClaims.rs",
-			"Evidence": ["Domain:Diagnostics", "Pattern:*", "Kind:Gate"],
+			"Evidence": [
+				"Domain:Diagnostics",
+				"Pattern:*",
+				"Kind:Gate"
+			],
 			"InFlight": false,
 			"Task": ""
 		},
@@ -20307,7 +20469,11 @@
 			"Provider": "Claim",
 			"Owner": "Mountain",
 			"Path": "Element/Mountain/Configuration/Generated/Rest/EffectClaims.rs",
-			"Evidence": ["Domain:FileSystem", "Pattern:readFile", "Kind:Exact"],
+			"Evidence": [
+				"Domain:FileSystem",
+				"Pattern:readFile",
+				"Kind:Exact"
+			],
 			"InFlight": false,
 			"Task": ""
 		},
@@ -20367,7 +20533,11 @@
 			"Provider": "Claim",
 			"Owner": "Mountain",
 			"Path": "Element/Mountain/Configuration/Generated/Rest/EffectClaims.rs",
-			"Evidence": ["Domain:FileSystem", "Pattern:stat", "Kind:Exact"],
+			"Evidence": [
+				"Domain:FileSystem",
+				"Pattern:stat",
+				"Kind:Exact"
+			],
 			"InFlight": false,
 			"Task": ""
 		},
@@ -20571,7 +20741,11 @@
 			"Provider": "Claim",
 			"Owner": "Mountain",
 			"Path": "Element/Mountain/Configuration/Generated/Rest/EffectClaims.rs",
-			"Evidence": ["Domain:FileWatcher", "Pattern:watch", "Kind:Exact"],
+			"Evidence": [
+				"Domain:FileWatcher",
+				"Pattern:watch",
+				"Kind:Exact"
+			],
 			"InFlight": false,
 			"Task": ""
 		},
@@ -20583,7 +20757,11 @@
 			"Provider": "Claim",
 			"Owner": "Mountain",
 			"Path": "Element/Mountain/Configuration/Generated/Rest/EffectClaims.rs",
-			"Evidence": ["Domain:FileWatcher", "Pattern:unwatch", "Kind:Exact"],
+			"Evidence": [
+				"Domain:FileWatcher",
+				"Pattern:unwatch",
+				"Kind:Exact"
+			],
 			"InFlight": false,
 			"Task": ""
 		},
@@ -20595,7 +20773,11 @@
 			"Provider": "Claim",
 			"Owner": "Mountain",
 			"Path": "Element/Mountain/Configuration/Generated/Rest/EffectClaims.rs",
-			"Evidence": ["Domain:Git", "Pattern:$gitExec", "Kind:Exact"],
+			"Evidence": [
+				"Domain:Git",
+				"Pattern:$gitExec",
+				"Kind:Exact"
+			],
 			"InFlight": false,
 			"Task": ""
 		},
@@ -20607,7 +20789,11 @@
 			"Provider": "Claim",
 			"Owner": "Mountain",
 			"Path": "Element/Mountain/Configuration/Generated/Rest/EffectClaims.rs",
-			"Evidence": ["Domain:Grove", "Pattern:grove:", "Kind:Prefix"],
+			"Evidence": [
+				"Domain:Grove",
+				"Pattern:grove:",
+				"Kind:Prefix"
+			],
 			"InFlight": false,
 			"Task": ""
 		},
@@ -21227,7 +21413,11 @@
 			"Provider": "Claim",
 			"Owner": "Mountain",
 			"Path": "Element/Mountain/Configuration/Generated/Rest/EffectClaims.rs",
-			"Evidence": ["Domain:MainThread", "Pattern:closeTab", "Kind:Exact"],
+			"Evidence": [
+				"Domain:MainThread",
+				"Pattern:closeTab",
+				"Kind:Exact"
+			],
 			"InFlight": false,
 			"Task": ""
 		},
@@ -21671,7 +21861,11 @@
 			"Provider": "Claim",
 			"Owner": "Mountain",
 			"Path": "Element/Mountain/Configuration/Generated/Rest/EffectClaims.rs",
-			"Evidence": ["Domain:MainThread", "Pattern:download", "Kind:Exact"],
+			"Evidence": [
+				"Domain:MainThread",
+				"Pattern:download",
+				"Kind:Exact"
+			],
 			"InFlight": false,
 			"Task": ""
 		},
@@ -22051,7 +22245,11 @@
 			"Provider": "Claim",
 			"Owner": "Mountain",
 			"Path": "Element/Mountain/Configuration/Generated/Rest/EffectClaims.rs",
-			"Evidence": ["Domain:MainThread", "Pattern:flush", "Kind:Exact"],
+			"Evidence": [
+				"Domain:MainThread",
+				"Pattern:flush",
+				"Kind:Exact"
+			],
 			"InFlight": false,
 			"Task": ""
 		},
@@ -22191,7 +22389,11 @@
 			"Provider": "Claim",
 			"Owner": "Mountain",
 			"Path": "Element/Mountain/Configuration/Generated/Rest/EffectClaims.rs",
-			"Evidence": ["Domain:MainThread", "Pattern:getGist", "Kind:Exact"],
+			"Evidence": [
+				"Domain:MainThread",
+				"Pattern:getGist",
+				"Kind:Exact"
+			],
 			"InFlight": false,
 			"Task": ""
 		},
@@ -22331,7 +22533,11 @@
 			"Provider": "Claim",
 			"Owner": "Mountain",
 			"Path": "Element/Mountain/Configuration/Generated/Rest/EffectClaims.rs",
-			"Evidence": ["Domain:MainThread", "Pattern:getTools", "Kind:Exact"],
+			"Evidence": [
+				"Domain:MainThread",
+				"Pattern:getTools",
+				"Kind:Exact"
+			],
 			"InFlight": false,
 			"Task": ""
 		},
@@ -22599,7 +22805,11 @@
 			"Provider": "Claim",
 			"Owner": "Mountain",
 			"Path": "Element/Mountain/Configuration/Generated/Rest/EffectClaims.rs",
-			"Evidence": ["Domain:MainThread", "Pattern:log", "Kind:Exact"],
+			"Evidence": [
+				"Domain:MainThread",
+				"Pattern:log",
+				"Kind:Exact"
+			],
 			"InFlight": false,
 			"Task": ""
 		},
@@ -22659,7 +22869,11 @@
 			"Provider": "Claim",
 			"Owner": "Mountain",
 			"Path": "Element/Mountain/Configuration/Generated/Rest/EffectClaims.rs",
-			"Evidence": ["Domain:MainThread", "Pattern:moveTab", "Kind:Exact"],
+			"Evidence": [
+				"Domain:MainThread",
+				"Pattern:moveTab",
+				"Kind:Exact"
+			],
 			"InFlight": false,
 			"Task": ""
 		},
@@ -25503,7 +25717,11 @@
 			"Provider": "Claim",
 			"Owner": "Mountain",
 			"Path": "Element/Mountain/Configuration/Generated/Rest/EffectClaims.rs",
-			"Evidence": ["Domain:MainThread", "Pattern:runTests", "Kind:Exact"],
+			"Evidence": [
+				"Domain:MainThread",
+				"Pattern:runTests",
+				"Kind:Exact"
+			],
 			"InFlight": false,
 			"Task": ""
 		},
@@ -25595,7 +25813,11 @@
 			"Provider": "Claim",
 			"Owner": "Mountain",
 			"Path": "Element/Mountain/Configuration/Generated/Rest/EffectClaims.rs",
-			"Evidence": ["Domain:MainThread", "Pattern:setEntry", "Kind:Exact"],
+			"Evidence": [
+				"Domain:MainThread",
+				"Pattern:setEntry",
+				"Kind:Exact"
+			],
 			"InFlight": false,
 			"Task": ""
 		},
@@ -27383,7 +27605,11 @@
 			"Provider": "Claim",
 			"Owner": "Mountain",
 			"Path": "Element/Mountain/Configuration/Generated/Rest/EffectClaims.rs",
-			"Evidence": ["Domain:SCM", "Pattern:vscode.diff", "Kind:Exact"],
+			"Evidence": [
+				"Domain:SCM",
+				"Pattern:vscode.diff",
+				"Kind:Exact"
+			],
 			"InFlight": false,
 			"Task": ""
 		},
@@ -27395,7 +27621,11 @@
 			"Provider": "Claim",
 			"Owner": "Mountain",
 			"Path": "Element/Mountain/Configuration/Generated/Rest/EffectClaims.rs",
-			"Evidence": ["Domain:SCM", "Pattern:$scm:openDiff", "Kind:Exact"],
+			"Evidence": [
+				"Domain:SCM",
+				"Pattern:$scm:openDiff",
+				"Kind:Exact"
+			],
 			"InFlight": false,
 			"Task": ""
 		},
@@ -27407,7 +27637,11 @@
 			"Provider": "Claim",
 			"Owner": "Mountain",
 			"Path": "Element/Mountain/Configuration/Generated/Rest/EffectClaims.rs",
-			"Evidence": ["Domain:SCM", "Pattern:git.openChange", "Kind:Exact"],
+			"Evidence": [
+				"Domain:SCM",
+				"Pattern:git.openChange",
+				"Kind:Exact"
+			],
 			"InFlight": false,
 			"Task": ""
 		},
@@ -27419,7 +27653,11 @@
 			"Provider": "Claim",
 			"Owner": "Mountain",
 			"Path": "Element/Mountain/Configuration/Generated/Rest/EffectClaims.rs",
-			"Evidence": ["Domain:SCM", "Pattern:git.openFile", "Kind:Exact"],
+			"Evidence": [
+				"Domain:SCM",
+				"Pattern:git.openFile",
+				"Kind:Exact"
+			],
 			"InFlight": false,
 			"Task": ""
 		},
@@ -27431,7 +27669,11 @@
 			"Provider": "Claim",
 			"Owner": "Mountain",
 			"Path": "Element/Mountain/Configuration/Generated/Rest/EffectClaims.rs",
-			"Evidence": ["Domain:Search", "Pattern:findFiles", "Kind:Exact"],
+			"Evidence": [
+				"Domain:Search",
+				"Pattern:findFiles",
+				"Kind:Exact"
+			],
 			"InFlight": false,
 			"Task": ""
 		},
@@ -27587,7 +27829,11 @@
 			"Provider": "Claim",
 			"Owner": "Mountain",
 			"Path": "Element/Mountain/Configuration/Generated/Rest/EffectClaims.rs",
-			"Evidence": ["Domain:Secrets", "Pattern:secrets.get", "Kind:Exact"],
+			"Evidence": [
+				"Domain:Secrets",
+				"Pattern:secrets.get",
+				"Kind:Exact"
+			],
 			"InFlight": false,
 			"Task": ""
 		},
@@ -27631,7 +27877,11 @@
 			"Provider": "Claim",
 			"Owner": "Mountain",
 			"Path": "Element/Mountain/Configuration/Generated/Rest/EffectClaims.rs",
-			"Evidence": ["Domain:Secrets", "Pattern:getPassword", "Kind:Exact"],
+			"Evidence": [
+				"Domain:Secrets",
+				"Pattern:getPassword",
+				"Kind:Exact"
+			],
 			"InFlight": false,
 			"Task": ""
 		},
@@ -27643,7 +27893,11 @@
 			"Provider": "Claim",
 			"Owner": "Mountain",
 			"Path": "Element/Mountain/Configuration/Generated/Rest/EffectClaims.rs",
-			"Evidence": ["Domain:Secrets", "Pattern:setPassword", "Kind:Exact"],
+			"Evidence": [
+				"Domain:Secrets",
+				"Pattern:setPassword",
+				"Kind:Exact"
+			],
 			"InFlight": false,
 			"Task": ""
 		},
@@ -27671,7 +27925,11 @@
 			"Provider": "Claim",
 			"Owner": "Mountain",
 			"Path": "Element/Mountain/Configuration/Generated/Rest/EffectClaims.rs",
-			"Evidence": ["Domain:Secrets", "Pattern:getKeys", "Kind:Exact"],
+			"Evidence": [
+				"Domain:Secrets",
+				"Pattern:getKeys",
+				"Kind:Exact"
+			],
 			"InFlight": false,
 			"Task": ""
 		},
@@ -27683,7 +27941,11 @@
 			"Provider": "Claim",
 			"Owner": "Mountain",
 			"Path": "Element/Mountain/Configuration/Generated/Rest/EffectClaims.rs",
-			"Evidence": ["Domain:Shim", "Pattern:*", "Kind:Gate"],
+			"Evidence": [
+				"Domain:Shim",
+				"Pattern:*",
+				"Kind:Gate"
+			],
 			"InFlight": false,
 			"Task": ""
 		},
@@ -27871,7 +28133,11 @@
 			"Provider": "Claim",
 			"Owner": "Mountain",
 			"Path": "Element/Mountain/Configuration/Generated/Rest/EffectClaims.rs",
-			"Evidence": ["Domain:Storage", "Pattern:Storage.Get", "Kind:Exact"],
+			"Evidence": [
+				"Domain:Storage",
+				"Pattern:Storage.Get",
+				"Kind:Exact"
+			],
 			"InFlight": false,
 			"Task": ""
 		},
@@ -27883,7 +28149,11 @@
 			"Provider": "Claim",
 			"Owner": "Mountain",
 			"Path": "Element/Mountain/Configuration/Generated/Rest/EffectClaims.rs",
-			"Evidence": ["Domain:Storage", "Pattern:Storage.Set", "Kind:Exact"],
+			"Evidence": [
+				"Domain:Storage",
+				"Pattern:Storage.Set",
+				"Kind:Exact"
+			],
 			"InFlight": false,
 			"Task": ""
 		},
@@ -27927,7 +28197,11 @@
 			"Provider": "Claim",
 			"Owner": "Mountain",
 			"Path": "Element/Mountain/Configuration/Generated/Rest/EffectClaims.rs",
-			"Evidence": ["Domain:Storage", "Pattern:setValue", "Kind:Exact"],
+			"Evidence": [
+				"Domain:Storage",
+				"Pattern:setValue",
+				"Kind:Exact"
+			],
 			"InFlight": false,
 			"Task": ""
 		},
@@ -27955,7 +28229,11 @@
 			"Provider": "Claim",
 			"Owner": "Mountain",
 			"Path": "Element/Mountain/Configuration/Generated/Rest/EffectClaims.rs",
-			"Evidence": ["Domain:Task", "Pattern:Task.Fetch", "Kind:Exact"],
+			"Evidence": [
+				"Domain:Task",
+				"Pattern:Task.Fetch",
+				"Kind:Exact"
+			],
 			"InFlight": false,
 			"Task": ""
 		},
@@ -27967,7 +28245,11 @@
 			"Provider": "Claim",
 			"Owner": "Mountain",
 			"Path": "Element/Mountain/Configuration/Generated/Rest/EffectClaims.rs",
-			"Evidence": ["Domain:Task", "Pattern:fetchTasks", "Kind:Exact"],
+			"Evidence": [
+				"Domain:Task",
+				"Pattern:fetchTasks",
+				"Kind:Exact"
+			],
 			"InFlight": false,
 			"Task": ""
 		},
@@ -27979,7 +28261,11 @@
 			"Provider": "Claim",
 			"Owner": "Mountain",
 			"Path": "Element/Mountain/Configuration/Generated/Rest/EffectClaims.rs",
-			"Evidence": ["Domain:Task", "Pattern:Task.Execute", "Kind:Exact"],
+			"Evidence": [
+				"Domain:Task",
+				"Pattern:Task.Execute",
+				"Kind:Exact"
+			],
 			"InFlight": false,
 			"Task": ""
 		},
@@ -27991,7 +28277,11 @@
 			"Provider": "Claim",
 			"Owner": "Mountain",
 			"Path": "Element/Mountain/Configuration/Generated/Rest/EffectClaims.rs",
-			"Evidence": ["Domain:Task", "Pattern:executeTask", "Kind:Exact"],
+			"Evidence": [
+				"Domain:Task",
+				"Pattern:executeTask",
+				"Kind:Exact"
+			],
 			"InFlight": false,
 			"Task": ""
 		},
@@ -28003,7 +28293,11 @@
 			"Provider": "Claim",
 			"Owner": "Mountain",
 			"Path": "Element/Mountain/Configuration/Generated/Rest/EffectClaims.rs",
-			"Evidence": ["Domain:Task", "Pattern:terminate_task", "Kind:Exact"],
+			"Evidence": [
+				"Domain:Task",
+				"Pattern:terminate_task",
+				"Kind:Exact"
+			],
 			"InFlight": false,
 			"Task": ""
 		},
@@ -28015,7 +28309,11 @@
 			"Provider": "Claim",
 			"Owner": "Mountain",
 			"Path": "Element/Mountain/Configuration/Generated/Rest/EffectClaims.rs",
-			"Evidence": ["Domain:Task", "Pattern:Task.Terminate", "Kind:Exact"],
+			"Evidence": [
+				"Domain:Task",
+				"Pattern:Task.Terminate",
+				"Kind:Exact"
+			],
 			"InFlight": false,
 			"Task": ""
 		},
@@ -28027,7 +28325,11 @@
 			"Provider": "Claim",
 			"Owner": "Mountain",
 			"Path": "Element/Mountain/Configuration/Generated/Rest/EffectClaims.rs",
-			"Evidence": ["Domain:Task", "Pattern:terminateTask", "Kind:Exact"],
+			"Evidence": [
+				"Domain:Task",
+				"Pattern:terminateTask",
+				"Kind:Exact"
+			],
 			"InFlight": false,
 			"Task": ""
 		},
@@ -28039,7 +28341,11 @@
 			"Provider": "Claim",
 			"Owner": "Mountain",
 			"Path": "Element/Mountain/Configuration/Generated/Rest/EffectClaims.rs",
-			"Evidence": ["Domain:Task", "Pattern:createTaskId", "Kind:Exact"],
+			"Evidence": [
+				"Domain:Task",
+				"Pattern:createTaskId",
+				"Kind:Exact"
+			],
 			"InFlight": false,
 			"Task": ""
 		},
@@ -30403,7 +30709,11 @@
 			"Provider": "Claim",
 			"Owner": "Mountain",
 			"Path": "Element/Mountain/Configuration/Generated/Rest/EffectClaims.rs",
-			"Evidence": ["Domain:Webview", "Pattern:$reveal", "Kind:Exact"],
+			"Evidence": [
+				"Domain:Webview",
+				"Pattern:$reveal",
+				"Kind:Exact"
+			],
 			"InFlight": false,
 			"Task": ""
 		},
@@ -30415,7 +30725,11 @@
 			"Provider": "Claim",
 			"Owner": "Mountain",
 			"Path": "Element/Mountain/Configuration/Generated/Rest/EffectClaims.rs",
-			"Evidence": ["Domain:Webview", "Pattern:reveal", "Kind:Exact"],
+			"Evidence": [
+				"Domain:Webview",
+				"Pattern:reveal",
+				"Kind:Exact"
+			],
 			"InFlight": false,
 			"Task": ""
 		},
@@ -30427,7 +30741,11 @@
 			"Provider": "Claim",
 			"Owner": "Mountain",
 			"Path": "Element/Mountain/Configuration/Generated/Rest/EffectClaims.rs",
-			"Evidence": ["Domain:Webview", "Pattern:$setTitle", "Kind:Exact"],
+			"Evidence": [
+				"Domain:Webview",
+				"Pattern:$setTitle",
+				"Kind:Exact"
+			],
 			"InFlight": false,
 			"Task": ""
 		},
@@ -30439,7 +30757,11 @@
 			"Provider": "Claim",
 			"Owner": "Mountain",
 			"Path": "Element/Mountain/Configuration/Generated/Rest/EffectClaims.rs",
-			"Evidence": ["Domain:Webview", "Pattern:setTitle", "Kind:Exact"],
+			"Evidence": [
+				"Domain:Webview",
+				"Pattern:setTitle",
+				"Kind:Exact"
+			],
 			"InFlight": false,
 			"Task": ""
 		},
@@ -30467,7 +30789,11 @@
 			"Provider": "Claim",
 			"Owner": "Mountain",
 			"Path": "Element/Mountain/Configuration/Generated/Rest/EffectClaims.rs",
-			"Evidence": ["Domain:Webview", "Pattern:setIconPath", "Kind:Exact"],
+			"Evidence": [
+				"Domain:Webview",
+				"Pattern:setIconPath",
+				"Kind:Exact"
+			],
 			"InFlight": false,
 			"Task": ""
 		},
@@ -30479,7 +30805,11 @@
 			"Provider": "Claim",
 			"Owner": "Mountain",
 			"Path": "Element/Mountain/Configuration/Generated/Rest/EffectClaims.rs",
-			"Evidence": ["Domain:Webview", "Pattern:$setHtml", "Kind:Exact"],
+			"Evidence": [
+				"Domain:Webview",
+				"Pattern:$setHtml",
+				"Kind:Exact"
+			],
 			"InFlight": false,
 			"Task": ""
 		},
@@ -30491,7 +30821,11 @@
 			"Provider": "Claim",
 			"Owner": "Mountain",
 			"Path": "Element/Mountain/Configuration/Generated/Rest/EffectClaims.rs",
-			"Evidence": ["Domain:Webview", "Pattern:setHtml", "Kind:Exact"],
+			"Evidence": [
+				"Domain:Webview",
+				"Pattern:setHtml",
+				"Kind:Exact"
+			],
 			"InFlight": false,
 			"Task": ""
 		},
@@ -30503,7 +30837,11 @@
 			"Provider": "Claim",
 			"Owner": "Mountain",
 			"Path": "Element/Mountain/Configuration/Generated/Rest/EffectClaims.rs",
-			"Evidence": ["Domain:Webview", "Pattern:$setOptions", "Kind:Exact"],
+			"Evidence": [
+				"Domain:Webview",
+				"Pattern:$setOptions",
+				"Kind:Exact"
+			],
 			"InFlight": false,
 			"Task": ""
 		},
@@ -30515,7 +30853,11 @@
 			"Provider": "Claim",
 			"Owner": "Mountain",
 			"Path": "Element/Mountain/Configuration/Generated/Rest/EffectClaims.rs",
-			"Evidence": ["Domain:Webview", "Pattern:setOptions", "Kind:Exact"],
+			"Evidence": [
+				"Domain:Webview",
+				"Pattern:setOptions",
+				"Kind:Exact"
+			],
 			"InFlight": false,
 			"Task": ""
 		},
@@ -30543,7 +30885,11 @@
 			"Provider": "Claim",
 			"Owner": "Mountain",
 			"Path": "Element/Mountain/Configuration/Generated/Rest/EffectClaims.rs",
-			"Evidence": ["Domain:Webview", "Pattern:postMessage", "Kind:Exact"],
+			"Evidence": [
+				"Domain:Webview",
+				"Pattern:postMessage",
+				"Kind:Exact"
+			],
 			"InFlight": false,
 			"Task": ""
 		},
@@ -30715,7 +31061,11 @@
 			"Provider": "Claim",
 			"Owner": "Mountain",
 			"Path": "Element/Mountain/Configuration/Generated/Rest/EffectClaims.rs",
-			"Evidence": ["Domain:Webview", "Pattern:$show", "Kind:Exact"],
+			"Evidence": [
+				"Domain:Webview",
+				"Pattern:$show",
+				"Kind:Exact"
+			],
 			"InFlight": false,
 			"Task": ""
 		},
@@ -30727,7 +31077,11 @@
 			"Provider": "Claim",
 			"Owner": "Mountain",
 			"Path": "Element/Mountain/Configuration/Generated/Rest/EffectClaims.rs",
-			"Evidence": ["Domain:Webview", "Pattern:show", "Kind:Exact"],
+			"Evidence": [
+				"Domain:Webview",
+				"Pattern:show",
+				"Kind:Exact"
+			],
 			"InFlight": false,
 			"Task": ""
 		},
@@ -30947,7 +31301,11 @@
 			"Provider": "Claim",
 			"Owner": "Mountain",
 			"Path": "Element/Mountain/Configuration/Generated/Rest/EffectClaims.rs",
-			"Evidence": ["Domain:WindowUI", "Pattern:openUri", "Kind:Exact"],
+			"Evidence": [
+				"Domain:WindowUI",
+				"Pattern:openUri",
+				"Kind:Exact"
+			],
 			"InFlight": false,
 			"Task": ""
 		},
@@ -31215,7 +31573,11 @@
 			"Provider": "Claim",
 			"Owner": "Mountain",
 			"Path": "Element/Mountain/Configuration/Generated/Rest/EffectClaims.rs",
-			"Evidence": ["Domain:WindowUI", "Pattern:setItems", "Kind:Exact"],
+			"Evidence": [
+				"Domain:WindowUI",
+				"Pattern:setItems",
+				"Kind:Exact"
+			],
 			"InFlight": false,
 			"Task": ""
 		},
@@ -31227,7 +31589,11 @@
 			"Provider": "Claim",
 			"Owner": "Mountain",
 			"Path": "Element/Mountain/Configuration/Generated/Rest/EffectClaims.rs",
-			"Evidence": ["Domain:WindowUI", "Pattern:setError", "Kind:Exact"],
+			"Evidence": [
+				"Domain:WindowUI",
+				"Pattern:setError",
+				"Kind:Exact"
+			],
 			"InFlight": false,
 			"Task": ""
 		},
@@ -31255,7 +31621,11 @@
 			"Provider": "Claim",
 			"Owner": "Mountain",
 			"Path": "Element/Mountain/Configuration/Generated/Rest/EffectClaims.rs",
-			"Evidence": ["Domain:WindowUI", "Pattern:dispose", "Kind:Exact"],
+			"Evidence": [
+				"Domain:WindowUI",
+				"Pattern:dispose",
+				"Kind:Exact"
+			],
 			"InFlight": false,
 			"Task": ""
 		},
@@ -31283,7 +31653,11 @@
 			"Provider": "Claim",
 			"Owner": "Mountain",
 			"Path": "Element/Mountain/Configuration/Generated/Rest/EffectClaims.rs",
-			"Evidence": ["Domain:WindowUI", "Pattern:show", "Kind:Exact"],
+			"Evidence": [
+				"Domain:WindowUI",
+				"Pattern:show",
+				"Kind:Exact"
+			],
 			"InFlight": false,
 			"Task": ""
 		},
@@ -31295,7 +31669,11 @@
 			"Provider": "Claim",
 			"Owner": "Mountain",
 			"Path": "Element/Mountain/Configuration/Generated/Rest/EffectClaims.rs",
-			"Evidence": ["Domain:WindowUI", "Pattern:input", "Kind:Exact"],
+			"Evidence": [
+				"Domain:WindowUI",
+				"Pattern:input",
+				"Kind:Exact"
+			],
 			"InFlight": false,
 			"Task": ""
 		},
@@ -31307,7 +31685,11 @@
 			"Provider": "Claim",
 			"Owner": "Mountain",
 			"Path": "Element/Mountain/Configuration/Generated/Rest/EffectClaims.rs",
-			"Evidence": ["Domain:Workspace", "Pattern:applyEdit", "Kind:Exact"],
+			"Evidence": [
+				"Domain:Workspace",
+				"Pattern:applyEdit",
+				"Kind:Exact"
+			],
 			"InFlight": false,
 			"Task": ""
 		},
@@ -31559,7 +31941,11 @@
 			"Provider": "Claim",
 			"Owner": "Mountain",
 			"Path": "Element/Mountain/Configuration/Generated/Rest/EffectClaims.rs",
-			"Evidence": ["Domain:Workspace", "Pattern:save", "Kind:Exact"],
+			"Evidence": [
+				"Domain:Workspace",
+				"Pattern:save",
+				"Kind:Exact"
+			],
 			"InFlight": false,
 			"Task": ""
 		},
@@ -31587,7 +31973,11 @@
 			"Provider": "Claim",
 			"Owner": "Mountain",
 			"Path": "Element/Mountain/Configuration/Generated/Rest/EffectClaims.rs",
-			"Evidence": ["Domain:Workspace", "Pattern:saveAll", "Kind:Exact"],
+			"Evidence": [
+				"Domain:Workspace",
+				"Pattern:saveAll",
+				"Kind:Exact"
+			],
 			"InFlight": false,
 			"Task": ""
 		},
@@ -31818,24 +32208,6 @@
 			"Task": ""
 		},
 		{
-			"ID": "Reverse/$acceptActiveTerminalChanged/Notification",
-			"Kind": "Route",
-			"State": "Relay",
-			"Stage": "Derived",
-			"Provider": "Reverse",
-			"Owner": "Cocoon",
-			"Path": "Element/Cocoon/Source/Protocol/Generated/ReverseRoutes.ts",
-			"Evidence": [
-				"Shape:ExtHostTerminalService",
-				"Proxy:$acceptActiveTerminalChanged",
-				"Family:TerminalService",
-				"Handler:Reverse.ts#$acceptActiveTerminalChanged",
-				"Source:Mountain:IPC/WindServiceHandlers/Native/Terminal/TerminalRouter.rs"
-			],
-			"InFlight": false,
-			"Task": ""
-		},
-		{
 			"ID": "Reverse/$acceptConfigurationChanged/Notification",
 			"Kind": "Route",
 			"State": "Relay",
@@ -31884,7 +32256,7 @@
 				"Proxy:$acceptDefaultProfile",
 				"Family:TerminalService",
 				"Handler:Reverse.ts#$acceptDefaultProfile",
-				"Source:Mountain:Environment/Runtime/TerminalProvider/Profiles/Default/SendDefaultProfile.rs"
+				"Source:Mountain:Environment/Language/ReactorProviders/Protocols.rs"
 			],
 			"InFlight": false,
 			"Task": ""
@@ -32604,7 +32976,7 @@
 				"Proxy:$acceptTerminalClosed",
 				"Family:TerminalService",
 				"Handler:Reverse.ts#$acceptTerminalClosed",
-				"Source:Mountain:Environment/Runtime/TerminalProvider/Contract/ImplTerminalProvider.rs"
+				"Source:Mountain:Environment/Language/ReactorProviders/Protocols.rs"
 			],
 			"InFlight": false,
 			"Task": ""
@@ -32712,7 +33084,7 @@
 				"Proxy:$acceptTerminalProcessData",
 				"Family:TerminalService",
 				"Handler:Reverse.ts#$acceptTerminalProcessData",
-				"Source:Mountain:Environment/Runtime/TerminalProvider/Contract/ImplTerminalProvider.rs"
+				"Source:Mountain:Environment/Language/ReactorProviders/Protocols.rs"
 			],
 			"InFlight": false,
 			"Task": ""
@@ -32730,7 +33102,7 @@
 				"Proxy:$acceptTerminalClosed",
 				"Family:TerminalService",
 				"Handler:Reverse.ts#$acceptTerminalProcessExit",
-				"Source:Mountain:Environment/Runtime/TerminalProvider/Contract/ImplTerminalProvider.rs"
+				"Source:Mountain:Environment/Language/ReactorProviders/Protocols.rs"
 			],
 			"InFlight": false,
 			"Task": ""
@@ -32826,24 +33198,6 @@
 			"Task": ""
 		},
 		{
-			"ID": "Reverse/$acceptTerminalShellType/Notification",
-			"Kind": "Route",
-			"State": "Relay",
-			"Stage": "Derived",
-			"Provider": "Reverse",
-			"Owner": "Cocoon",
-			"Path": "Element/Cocoon/Source/Protocol/Generated/ReverseRoutes.ts",
-			"Evidence": [
-				"Shape:ExtHostTerminalService",
-				"Proxy:$acceptTerminalShellType",
-				"Family:TerminalService",
-				"Handler:Reverse.ts#$acceptTerminalShellType",
-				"Source:Mountain:IPC/WindServiceHandlers/Native/Terminal/TerminalRouter.rs"
-			],
-			"InFlight": false,
-			"Task": ""
-		},
-		{
 			"ID": "Reverse/$acceptTerminalStateChanged/Notification",
 			"Kind": "Route",
 			"State": "Relay",
@@ -32856,24 +33210,6 @@
 				"Proxy:$acceptTerminalInteraction",
 				"Family:TerminalService",
 				"Handler:Reverse.ts#$acceptTerminalStateChanged",
-				"Source:Mountain:IPC/WindServiceHandlers/Native/Terminal/TerminalRouter.rs"
-			],
-			"InFlight": false,
-			"Task": ""
-		},
-		{
-			"ID": "Reverse/$acceptTerminalTitleChange/Notification",
-			"Kind": "Route",
-			"State": "Relay",
-			"Stage": "Derived",
-			"Provider": "Reverse",
-			"Owner": "Cocoon",
-			"Path": "Element/Cocoon/Source/Protocol/Generated/ReverseRoutes.ts",
-			"Evidence": [
-				"Shape:ExtHostTerminalService",
-				"Proxy:$acceptTerminalTitleChange",
-				"Family:TerminalService",
-				"Handler:Reverse.ts#$acceptTerminalTitleChange",
 				"Source:Mountain:IPC/WindServiceHandlers/Native/Terminal/TerminalRouter.rs"
 			],
 			"InFlight": false,
@@ -33072,7 +33408,7 @@
 				"Proxy:$activateLink",
 				"Family:TerminalService",
 				"Handler:Reverse.ts#$activateLink",
-				"Source:Mountain:Environment/Runtime/TerminalProvider/Providers/Requests/ActivateTerminalLink.rs"
+				"Source:Mountain:Environment/Language/ReactorProviders/Protocols.rs"
 			],
 			"InFlight": false,
 			"Task": ""
@@ -33234,7 +33570,7 @@
 				"Proxy:$createContributedProfileTerminal",
 				"Family:TerminalService",
 				"Handler:Reverse.ts#$createContributedProfileTerminal",
-				"Source:Mountain:Environment/Runtime/TerminalProvider/Providers/Requests/CreateContributedProfileTerminal.rs"
+				"Source:Mountain:Environment/Language/ReactorProviders/Protocols.rs"
 			],
 			"InFlight": false,
 			"Task": ""
@@ -33882,7 +34218,7 @@
 				"Proxy:$acceptBreakpointsDelta",
 				"Family:DebugService",
 				"Handler:Reverse.ts#$onDidChangeBreakpoints",
-				"Source:Mountain:Environment/Runtime/DebugProvider/Helpers/FanOutBreakpointsChanged.rs"
+				"Source:Mountain:Environment/Language/ReactorProviders/Protocols.rs"
 			],
 			"InFlight": false,
 			"Task": ""
@@ -35106,7 +35442,7 @@
 				"Proxy:$provideLinks",
 				"Family:TerminalService",
 				"Handler:Reverse.ts#$provideLinks",
-				"Source:Mountain:Environment/Runtime/TerminalProvider/Providers/Requests/ProvideTerminalLinks.rs"
+				"Source:Mountain:Environment/Language/ReactorProviders/Protocols.rs"
 			],
 			"InFlight": false,
 			"Task": ""
@@ -35304,7 +35640,7 @@
 				"Proxy:$provideTerminalCompletions",
 				"Family:TerminalService",
 				"Handler:Reverse.ts#$provideTerminalCompletions",
-				"Source:Mountain:Environment/Runtime/TerminalProvider/Providers/Requests/ProvideTerminalCompletions.rs"
+				"Source:Mountain:Environment/Language/ReactorProviders/Protocols.rs"
 			],
 			"InFlight": false,
 			"Task": ""
@@ -35322,7 +35658,7 @@
 				"Proxy:$provideTerminalQuickFixes",
 				"Family:TerminalService",
 				"Handler:Reverse.ts#$provideTerminalQuickFixes",
-				"Source:Mountain:Environment/Runtime/TerminalProvider/Providers/Requests/ProvideTerminalQuickFixes.rs"
+				"Source:Mountain:Environment/Language/ReactorProviders/Protocols.rs"
 			],
 			"InFlight": false,
 			"Task": ""
@@ -36402,7 +36738,7 @@
 				"Proxy:$startExtensionTerminal",
 				"Family:TerminalService",
 				"Handler:Reverse.ts#$startExtensionTerminal",
-				"Source:Mountain:Environment/Runtime/TerminalProvider/Profiles/Launch/StartExtensionTerminal.rs"
+				"Source:Mountain:Environment/Language/ReactorProviders/Protocols.rs"
 			],
 			"InFlight": false,
 			"Task": ""
@@ -36474,7 +36810,7 @@
 				"Proxy:$substituteVariables",
 				"Family:Mcp",
 				"Handler:Reverse.ts#$substituteVariables",
-				"Source:HandTable"
+				"Source:Mountain:Environment/Language/ReactorProviders/Protocols.rs"
 			],
 			"InFlight": false,
 			"Task": ""
@@ -36744,7 +37080,7 @@
 				"Proxy:$provideAiRelatedInformation",
 				"Family:AiRelatedInformation",
 				"Handler:Reverse.ts#ExtHostAiRelatedInformation$provideAiRelatedInformation",
-				"Source:Mountain:Track/Effect/CreateEffectForRequest/MainThread/MainThreadLanguageModels/CreateEffect.rs"
+				"Source:Mountain:Environment/Language/ReactorProviders/Protocols.rs"
 			],
 			"InFlight": false,
 			"Task": ""
@@ -37212,7 +37548,7 @@
 				"Proxy:$acceptResponseDone",
 				"Family:ChatProvider",
 				"Handler:Reverse.ts#ExtHostChatProvider$acceptResponseDone",
-				"Source:Mountain:Track/Effect/CreateEffectForRequest/MainThread/MainThreadLanguageModels/CreateEffect.rs"
+				"Source:Mountain:Environment/Language/ReactorProviders/Protocols.rs"
 			],
 			"InFlight": false,
 			"Task": ""
@@ -37230,7 +37566,7 @@
 				"Proxy:$acceptResponsePart",
 				"Family:ChatProvider",
 				"Handler:Reverse.ts#ExtHostChatProvider$acceptResponsePart",
-				"Source:Mountain:Track/Effect/CreateEffectForRequest/MainThread/MainThreadLanguageModels/CreateEffect.rs"
+				"Source:Mountain:Environment/Language/ReactorProviders/Protocols.rs"
 			],
 			"InFlight": false,
 			"Task": ""
@@ -37338,7 +37674,7 @@
 				"Proxy:$provideTokenLength",
 				"Family:ChatProvider",
 				"Handler:Reverse.ts#ExtHostChatProvider$provideTokenLength",
-				"Source:Mountain:Track/Effect/CreateEffectForRequest/MainThread/MainThreadLanguageModels/CreateEffect.rs"
+				"Source:Mountain:Environment/Language/ReactorProviders/Protocols.rs"
 			],
 			"InFlight": false,
 			"Task": ""
@@ -37356,7 +37692,7 @@
 				"Proxy:$startChatRequest",
 				"Family:ChatProvider",
 				"Handler:Reverse.ts#ExtHostChatProvider$startChatRequest",
-				"Source:Mountain:Track/Effect/CreateEffectForRequest/MainThread/MainThreadLanguageModels/CreateEffect.rs"
+				"Source:Mountain:Environment/Language/ReactorProviders/Protocols.rs"
 			],
 			"InFlight": false,
 			"Task": ""
@@ -38190,7 +38526,7 @@
 			"Task": ""
 		},
 		{
-			"ID": "Reverse/ExtHostDebug$sendDAPRequest/Request",
+			"ID": "Reverse/ExtHostDebug$sendDAPRequest/Notification",
 			"Kind": "Route",
 			"State": "Relay",
 			"Stage": "Derived",
@@ -38202,7 +38538,7 @@
 				"Proxy:$sendDAMessage",
 				"Family:DebugService",
 				"Handler:Reverse.ts#ExtHostDebug$sendDAPRequest",
-				"Source:Policy:LegacyAlias"
+				"Source:Mountain:Environment/Language/ReactorProviders/Protocols.rs"
 			],
 			"InFlight": false,
 			"Task": ""
@@ -38292,7 +38628,7 @@
 				"Proxy:$acceptDebugSessionActiveChanged",
 				"Family:DebugService",
 				"Handler:Reverse.ts#ExtHostDebugService$acceptDebugSessionActiveChanged",
-				"Source:HandTable"
+				"Source:Mountain:Environment/Language/ReactorProviders/Protocols.rs"
 			],
 			"InFlight": false,
 			"Task": ""
@@ -38310,7 +38646,7 @@
 				"Proxy:$acceptDebugSessionCustomEvent",
 				"Family:DebugService",
 				"Handler:Reverse.ts#ExtHostDebugService$acceptDebugSessionCustomEvent",
-				"Source:HandTable"
+				"Source:Mountain:Environment/Language/ReactorProviders/Protocols.rs"
 			],
 			"InFlight": false,
 			"Task": ""
@@ -38382,7 +38718,7 @@
 				"Proxy:$acceptDebugSessionTerminated",
 				"Family:DebugService",
 				"Handler:Reverse.ts#ExtHostDebugService$acceptDebugSessionTerminated",
-				"Source:HandTable"
+				"Source:Mountain:Environment/Language/ReactorProviders/Protocols.rs"
 			],
 			"InFlight": false,
 			"Task": ""
@@ -38400,7 +38736,7 @@
 				"Proxy:$acceptDebugSessionTerminated",
 				"Family:DebugService",
 				"Handler:Reverse.ts#ExtHostDebugService$acceptDebugSessionTerminated",
-				"Source:HandTable"
+				"Source:Mountain:Environment/Language/ReactorProviders/Protocols.rs"
 			],
 			"InFlight": false,
 			"Task": ""
@@ -38550,42 +38886,6 @@
 			"Task": ""
 		},
 		{
-			"ID": "Reverse/ExtHostDebugService$provideDebugAdapter/Request",
-			"Kind": "Route",
-			"State": "Relay",
-			"Stage": "Derived",
-			"Provider": "Reverse",
-			"Owner": "Cocoon",
-			"Path": "Element/Cocoon/Source/Protocol/Generated/ReverseRoutes.ts",
-			"Evidence": [
-				"Shape:ExtHostDebugService",
-				"Proxy:$provideDebugAdapter",
-				"Family:DebugService",
-				"Handler:Reverse.ts#ExtHostDebugService$provideDebugAdapter",
-				"Source:HandTable"
-			],
-			"InFlight": false,
-			"Task": ""
-		},
-		{
-			"ID": "Reverse/ExtHostDebugService$provideDebugConfigurations/Request",
-			"Kind": "Route",
-			"State": "Relay",
-			"Stage": "Derived",
-			"Provider": "Reverse",
-			"Owner": "Cocoon",
-			"Path": "Element/Cocoon/Source/Protocol/Generated/ReverseRoutes.ts",
-			"Evidence": [
-				"Shape:ExtHostDebugService",
-				"Proxy:$provideDebugConfigurations",
-				"Family:DebugService",
-				"Handler:Reverse.ts#ExtHostDebugService$provideDebugConfigurations",
-				"Source:HandTable"
-			],
-			"InFlight": false,
-			"Task": ""
-		},
-		{
 			"ID": "Reverse/ExtHostDebugService$provideDebugVisualizers/Request",
 			"Kind": "Route",
 			"State": "Relay",
@@ -38598,42 +38898,6 @@
 				"Proxy:$provideDebugVisualizers",
 				"Family:DebugService",
 				"Handler:Reverse.ts#ExtHostDebugService$provideDebugVisualizers",
-				"Source:HandTable"
-			],
-			"InFlight": false,
-			"Task": ""
-		},
-		{
-			"ID": "Reverse/ExtHostDebugService$resolveDebugConfiguration/Request",
-			"Kind": "Route",
-			"State": "Relay",
-			"Stage": "Derived",
-			"Provider": "Reverse",
-			"Owner": "Cocoon",
-			"Path": "Element/Cocoon/Source/Protocol/Generated/ReverseRoutes.ts",
-			"Evidence": [
-				"Shape:ExtHostDebugService",
-				"Proxy:$resolveDebugConfiguration",
-				"Family:DebugService",
-				"Handler:Reverse.ts#ExtHostDebugService$resolveDebugConfiguration",
-				"Source:HandTable"
-			],
-			"InFlight": false,
-			"Task": ""
-		},
-		{
-			"ID": "Reverse/ExtHostDebugService$resolveDebugConfigurationWithSubstitutedVariables/Request",
-			"Kind": "Route",
-			"State": "Relay",
-			"Stage": "Derived",
-			"Provider": "Reverse",
-			"Owner": "Cocoon",
-			"Path": "Element/Cocoon/Source/Protocol/Generated/ReverseRoutes.ts",
-			"Evidence": [
-				"Shape:ExtHostDebugService",
-				"Proxy:$resolveDebugConfigurationWithSubstitutedVariables",
-				"Family:DebugService",
-				"Handler:Reverse.ts#ExtHostDebugService$resolveDebugConfigurationWithSubstitutedVariables",
 				"Source:HandTable"
 			],
 			"InFlight": false,
@@ -38688,60 +38952,6 @@
 				"Proxy:$sendDAMessage",
 				"Family:DebugService",
 				"Handler:Reverse.ts#ExtHostDebugService$sendDAMessage",
-				"Source:HandTable"
-			],
-			"InFlight": false,
-			"Task": ""
-		},
-		{
-			"ID": "Reverse/ExtHostDebugService$startDASession/Request",
-			"Kind": "Route",
-			"State": "Relay",
-			"Stage": "Derived",
-			"Provider": "Reverse",
-			"Owner": "Cocoon",
-			"Path": "Element/Cocoon/Source/Protocol/Generated/ReverseRoutes.ts",
-			"Evidence": [
-				"Shape:ExtHostDebugService",
-				"Proxy:$startDASession",
-				"Family:DebugService",
-				"Handler:Reverse.ts#ExtHostDebugService$startDASession",
-				"Source:HandTable"
-			],
-			"InFlight": false,
-			"Task": ""
-		},
-		{
-			"ID": "Reverse/ExtHostDebugService$stopDASession/Request",
-			"Kind": "Route",
-			"State": "Relay",
-			"Stage": "Derived",
-			"Provider": "Reverse",
-			"Owner": "Cocoon",
-			"Path": "Element/Cocoon/Source/Protocol/Generated/ReverseRoutes.ts",
-			"Evidence": [
-				"Shape:ExtHostDebugService",
-				"Proxy:$stopDASession",
-				"Family:DebugService",
-				"Handler:Reverse.ts#ExtHostDebugService$stopDASession",
-				"Source:HandTable"
-			],
-			"InFlight": false,
-			"Task": ""
-		},
-		{
-			"ID": "Reverse/ExtHostDebugService$substituteVariables/Request",
-			"Kind": "Route",
-			"State": "Relay",
-			"Stage": "Derived",
-			"Provider": "Reverse",
-			"Owner": "Cocoon",
-			"Path": "Element/Cocoon/Source/Protocol/Generated/ReverseRoutes.ts",
-			"Evidence": [
-				"Shape:ExtHostDebugService",
-				"Proxy:$substituteVariables",
-				"Family:DebugService",
-				"Handler:Reverse.ts#ExtHostDebugService$substituteVariables",
 				"Source:HandTable"
 			],
 			"InFlight": false,
@@ -39138,7 +39348,7 @@
 				"Proxy:$countTokensForInvocation",
 				"Family:LanguageModelTools",
 				"Handler:Reverse.ts#ExtHostLanguageModelTools$countTokensForInvocation",
-				"Source:Mountain:Track/Effect/CreateEffectForRequest/MainThread/MainThreadLanguageModels/CreateEffect.rs"
+				"Source:Mountain:Environment/Language/ReactorProviders/Protocols.rs"
 			],
 			"InFlight": false,
 			"Task": ""
@@ -39498,7 +39708,7 @@
 				"Proxy:$notebookToData",
 				"Family:Notebook",
 				"Handler:Reverse.ts#ExtHostNotebook$notebookToData",
-				"Source:HandTable"
+				"Source:Mountain:Track/Effect/CreateEffectForRequest/MainThread/MainThreadNotebooks/Document/SaveNotebook.rs"
 			],
 			"InFlight": false,
 			"Task": ""
@@ -39588,7 +39798,7 @@
 				"Proxy:$acceptDirtyStateChanged",
 				"Family:NotebookDocuments",
 				"Handler:Reverse.ts#ExtHostNotebookDocuments$acceptDirtyStateChanged",
-				"Source:HandTable"
+				"Source:Mountain:Track/Effect/CreateEffectForRequest/MainThread/MainThreadNotebooks/Document/SaveNotebook.rs"
 			],
 			"InFlight": false,
 			"Task": ""
@@ -39624,7 +39834,7 @@
 				"Proxy:$acceptModelSaved",
 				"Family:NotebookDocuments",
 				"Handler:Reverse.ts#ExtHostNotebookDocuments$acceptModelSaved",
-				"Source:HandTable"
+				"Source:Mountain:Track/Effect/CreateEffectForRequest/MainThread/MainThreadNotebooks/Document/SaveNotebook.rs"
 			],
 			"InFlight": false,
 			"Task": ""
@@ -43530,7 +43740,7 @@
 				"Proxy:$clearCache",
 				"Family:Search",
 				"Handler:Reverse.ts#search.clearCache",
-				"Source:HandTable"
+				"Source:Mountain:IPC/ReactorDomainCommands/Descriptor/Rows.rs"
 			],
 			"InFlight": false,
 			"Task": ""
@@ -44191,7 +44401,9 @@
 			"Provider": "Track",
 			"Owner": "Mountain",
 			"Path": "Element/Mountain/Configuration/Generated/Rest/TrackModel.rs",
-			"Evidence": ["Domain:Shim"],
+			"Evidence": [
+				"Domain:Shim"
+			],
 			"InFlight": false,
 			"Task": ""
 		},
@@ -44203,7 +44415,9 @@
 			"Provider": "Track",
 			"Owner": "Mountain",
 			"Path": "Element/Mountain/Configuration/Generated/Rest/TrackModel.rs",
-			"Evidence": ["Domain:FileSystem"],
+			"Evidence": [
+				"Domain:FileSystem"
+			],
 			"InFlight": false,
 			"Task": ""
 		},
@@ -44215,7 +44429,9 @@
 			"Provider": "Track",
 			"Owner": "Mountain",
 			"Path": "Element/Mountain/Configuration/Generated/Rest/TrackModel.rs",
-			"Evidence": ["Domain:Configuration"],
+			"Evidence": [
+				"Domain:Configuration"
+			],
 			"InFlight": false,
 			"Task": ""
 		},
@@ -44227,7 +44443,9 @@
 			"Provider": "Track",
 			"Owner": "Mountain",
 			"Path": "Element/Mountain/Configuration/Generated/Rest/TrackModel.rs",
-			"Evidence": ["Domain:TreeView"],
+			"Evidence": [
+				"Domain:TreeView"
+			],
 			"InFlight": false,
 			"Task": ""
 		},
@@ -44239,7 +44457,9 @@
 			"Provider": "Track",
 			"Owner": "Mountain",
 			"Path": "Element/Mountain/Configuration/Generated/Rest/TrackModel.rs",
-			"Evidence": ["Domain:Commands"],
+			"Evidence": [
+				"Domain:Commands"
+			],
 			"InFlight": false,
 			"Task": ""
 		},
@@ -44251,7 +44471,9 @@
 			"Provider": "Track",
 			"Owner": "Mountain",
 			"Path": "Element/Mountain/Configuration/Generated/Rest/TrackModel.rs",
-			"Evidence": ["Domain:Terminal"],
+			"Evidence": [
+				"Domain:Terminal"
+			],
 			"InFlight": false,
 			"Task": ""
 		},
@@ -44263,7 +44485,9 @@
 			"Provider": "Track",
 			"Owner": "Mountain",
 			"Path": "Element/Mountain/Configuration/Generated/Rest/TrackModel.rs",
-			"Evidence": ["Domain:Diagnostics"],
+			"Evidence": [
+				"Domain:Diagnostics"
+			],
 			"InFlight": false,
 			"Task": ""
 		},
@@ -44275,7 +44499,9 @@
 			"Provider": "Track",
 			"Owner": "Mountain",
 			"Path": "Element/Mountain/Configuration/Generated/Rest/TrackModel.rs",
-			"Evidence": ["Domain:Documents"],
+			"Evidence": [
+				"Domain:Documents"
+			],
 			"InFlight": false,
 			"Task": ""
 		},
@@ -44287,7 +44513,9 @@
 			"Provider": "Track",
 			"Owner": "Mountain",
 			"Path": "Element/Mountain/Configuration/Generated/Rest/TrackModel.rs",
-			"Evidence": ["Domain:FileWatcher"],
+			"Evidence": [
+				"Domain:FileWatcher"
+			],
 			"InFlight": false,
 			"Task": ""
 		},
@@ -44299,7 +44527,9 @@
 			"Provider": "Track",
 			"Owner": "Mountain",
 			"Path": "Element/Mountain/Configuration/Generated/Rest/TrackModel.rs",
-			"Evidence": ["Domain:Keybinding"],
+			"Evidence": [
+				"Domain:Keybinding"
+			],
 			"InFlight": false,
 			"Task": ""
 		},
@@ -44311,7 +44541,9 @@
 			"Provider": "Track",
 			"Owner": "Mountain",
 			"Path": "Element/Mountain/Configuration/Generated/Rest/TrackModel.rs",
-			"Evidence": ["Domain:LanguageFeatures"],
+			"Evidence": [
+				"Domain:LanguageFeatures"
+			],
 			"InFlight": false,
 			"Task": ""
 		},
@@ -44323,7 +44555,9 @@
 			"Provider": "Track",
 			"Owner": "Mountain",
 			"Path": "Element/Mountain/Configuration/Generated/Rest/TrackModel.rs",
-			"Evidence": ["Domain:Languages"],
+			"Evidence": [
+				"Domain:Languages"
+			],
 			"InFlight": false,
 			"Task": ""
 		},
@@ -44335,7 +44569,9 @@
 			"Provider": "Track",
 			"Owner": "Mountain",
 			"Path": "Element/Mountain/Configuration/Generated/Rest/TrackModel.rs",
-			"Evidence": ["Domain:Search"],
+			"Evidence": [
+				"Domain:Search"
+			],
 			"InFlight": false,
 			"Task": ""
 		},
@@ -44347,7 +44583,9 @@
 			"Provider": "Track",
 			"Owner": "Mountain",
 			"Path": "Element/Mountain/Configuration/Generated/Rest/TrackModel.rs",
-			"Evidence": ["Domain:Storage"],
+			"Evidence": [
+				"Domain:Storage"
+			],
 			"InFlight": false,
 			"Task": ""
 		},
@@ -44359,7 +44597,9 @@
 			"Provider": "Track",
 			"Owner": "Mountain",
 			"Path": "Element/Mountain/Configuration/Generated/Rest/TrackModel.rs",
-			"Evidence": ["Domain:StatusBar"],
+			"Evidence": [
+				"Domain:StatusBar"
+			],
 			"InFlight": false,
 			"Task": ""
 		},
@@ -44371,7 +44611,9 @@
 			"Provider": "Track",
 			"Owner": "Mountain",
 			"Path": "Element/Mountain/Configuration/Generated/Rest/TrackModel.rs",
-			"Evidence": ["Domain:UserInterface"],
+			"Evidence": [
+				"Domain:UserInterface"
+			],
 			"InFlight": false,
 			"Task": ""
 		},
@@ -44383,7 +44625,9 @@
 			"Provider": "Track",
 			"Owner": "Mountain",
 			"Path": "Element/Mountain/Configuration/Generated/Rest/TrackModel.rs",
-			"Evidence": ["Domain:WindowUI"],
+			"Evidence": [
+				"Domain:WindowUI"
+			],
 			"InFlight": false,
 			"Task": ""
 		},
@@ -44395,7 +44639,9 @@
 			"Provider": "Track",
 			"Owner": "Mountain",
 			"Path": "Element/Mountain/Configuration/Generated/Rest/TrackModel.rs",
-			"Evidence": ["Domain:Webview"],
+			"Evidence": [
+				"Domain:Webview"
+			],
 			"InFlight": false,
 			"Task": ""
 		},
@@ -44407,7 +44653,9 @@
 			"Provider": "Track",
 			"Owner": "Mountain",
 			"Path": "Element/Mountain/Configuration/Generated/Rest/TrackModel.rs",
-			"Evidence": ["Domain:Debug"],
+			"Evidence": [
+				"Domain:Debug"
+			],
 			"InFlight": false,
 			"Task": ""
 		},
@@ -44419,7 +44667,9 @@
 			"Provider": "Track",
 			"Owner": "Mountain",
 			"Path": "Element/Mountain/Configuration/Generated/Rest/TrackModel.rs",
-			"Evidence": ["Domain:SCM"],
+			"Evidence": [
+				"Domain:SCM"
+			],
 			"InFlight": false,
 			"Task": ""
 		},
@@ -44431,7 +44681,9 @@
 			"Provider": "Track",
 			"Owner": "Mountain",
 			"Path": "Element/Mountain/Configuration/Generated/Rest/TrackModel.rs",
-			"Evidence": ["Domain:Workspace"],
+			"Evidence": [
+				"Domain:Workspace"
+			],
 			"InFlight": false,
 			"Task": ""
 		},
@@ -44443,7 +44695,9 @@
 			"Provider": "Track",
 			"Owner": "Mountain",
 			"Path": "Element/Mountain/Configuration/Generated/Rest/TrackModel.rs",
-			"Evidence": ["Domain:Secrets"],
+			"Evidence": [
+				"Domain:Secrets"
+			],
 			"InFlight": false,
 			"Task": ""
 		},
@@ -44455,7 +44709,9 @@
 			"Provider": "Track",
 			"Owner": "Mountain",
 			"Path": "Element/Mountain/Configuration/Generated/Rest/TrackModel.rs",
-			"Evidence": ["Domain:Clipboard"],
+			"Evidence": [
+				"Domain:Clipboard"
+			],
 			"InFlight": false,
 			"Task": ""
 		},
@@ -44467,7 +44723,9 @@
 			"Provider": "Track",
 			"Owner": "Mountain",
 			"Path": "Element/Mountain/Configuration/Generated/Rest/TrackModel.rs",
-			"Evidence": ["Domain:NativeHost"],
+			"Evidence": [
+				"Domain:NativeHost"
+			],
 			"InFlight": false,
 			"Task": ""
 		},
@@ -44479,7 +44737,9 @@
 			"Provider": "Track",
 			"Owner": "Mountain",
 			"Path": "Element/Mountain/Configuration/Generated/Rest/TrackModel.rs",
-			"Evidence": ["Domain:Grove"],
+			"Evidence": [
+				"Domain:Grove"
+			],
 			"InFlight": false,
 			"Task": ""
 		},
@@ -44491,7 +44751,9 @@
 			"Provider": "Track",
 			"Owner": "Mountain",
 			"Path": "Element/Mountain/Configuration/Generated/Rest/TrackModel.rs",
-			"Evidence": ["Domain:Git"],
+			"Evidence": [
+				"Domain:Git"
+			],
 			"InFlight": false,
 			"Task": ""
 		},
@@ -44503,7 +44765,9 @@
 			"Provider": "Track",
 			"Owner": "Mountain",
 			"Path": "Element/Mountain/Configuration/Generated/Rest/TrackModel.rs",
-			"Evidence": ["Domain:Task"],
+			"Evidence": [
+				"Domain:Task"
+			],
 			"InFlight": false,
 			"Task": ""
 		},
@@ -44515,7 +44779,9 @@
 			"Provider": "Track",
 			"Owner": "Mountain",
 			"Path": "Element/Mountain/Configuration/Generated/Rest/TrackModel.rs",
-			"Evidence": ["Domain:Authentication"],
+			"Evidence": [
+				"Domain:Authentication"
+			],
 			"InFlight": false,
 			"Task": ""
 		},
@@ -44527,7 +44793,9 @@
 			"Provider": "Track",
 			"Owner": "Mountain",
 			"Path": "Element/Mountain/Configuration/Generated/Rest/TrackModel.rs",
-			"Evidence": ["Domain:MainThread"],
+			"Evidence": [
+				"Domain:MainThread"
+			],
 			"InFlight": false,
 			"Task": ""
 		},
@@ -44659,7 +44927,10 @@
 			"Provider": "Relay",
 			"Owner": "Cocoon",
 			"Path": "Element/Cocoon/Source/Protocol/Relay/Value/MethodTable.ts",
-			"Evidence": ["Key:MainThreadFileSystemShape/$copy", "Wire:fs.copy"],
+			"Evidence": [
+				"Key:MainThreadFileSystemShape/$copy",
+				"Wire:fs.copy"
+			],
 			"InFlight": false,
 			"Task": ""
 		},
@@ -44746,7 +45017,10 @@
 			"Provider": "Relay",
 			"Owner": "Cocoon",
 			"Path": "Element/Cocoon/Source/Protocol/Relay/Value/MethodTable.ts",
-			"Evidence": ["Key:MainThreadFileSystemShape/$stat", "Wire:fs.stat"],
+			"Evidence": [
+				"Key:MainThreadFileSystemShape/$stat",
+				"Wire:fs.stat"
+			],
 			"InFlight": false,
 			"Task": ""
 		},
@@ -46499,7 +46773,7 @@
 			"Owner": "Common",
 			"Path": "Element/Common/Configuration/Source/Workbench/IPC/SkyEvent.rs",
 			"Evidence": [
-				"ListenedFromSky:true",
+				"ListenedFromSky:false",
 				"Element/Sky/Source/Function/Generated/SkyChannels.ts"
 			],
 			"InFlight": false,
@@ -48283,7 +48557,10 @@
 			"Provider": "IPC",
 			"Owner": "Common",
 			"Path": "Element/Common/Configuration/Source/Workbench/IPC/Channel.rs",
-			"Evidence": ["Wire:cocoon:notify", "HandlerRegistry:cocoon:notify"],
+			"Evidence": [
+				"Wire:cocoon:notify",
+				"HandlerRegistry:cocoon:notify"
+			],
 			"InFlight": false,
 			"Task": ""
 		},
@@ -48955,7 +49232,10 @@
 			"Provider": "IPC",
 			"Owner": "Common",
 			"Path": "Element/Common/Configuration/Source/Workbench/IPC/Channel.rs",
-			"Evidence": ["Wire:extension:zIP", "HandlerRegistry:extension:zIP"],
+			"Evidence": [
+				"Wire:extension:zIP",
+				"HandlerRegistry:extension:zIP"
+			],
 			"InFlight": false,
 			"Task": ""
 		},
@@ -48967,7 +49247,10 @@
 			"Provider": "IPC",
 			"Owner": "Common",
 			"Path": "Element/Common/Configuration/Source/Workbench/IPC/Channel.rs",
-			"Evidence": ["Wire:file:cloneFile", "DispatchMatch:prefix:file:"],
+			"Evidence": [
+				"Wire:file:cloneFile",
+				"DispatchMatch:prefix:file:"
+			],
 			"InFlight": false,
 			"Task": ""
 		},
@@ -48979,7 +49262,10 @@
 			"Provider": "IPC",
 			"Owner": "Common",
 			"Path": "Element/Common/Configuration/Source/Workbench/IPC/Channel.rs",
-			"Evidence": ["Wire:file:close", "DispatchMatch:prefix:file:"],
+			"Evidence": [
+				"Wire:file:close",
+				"DispatchMatch:prefix:file:"
+			],
 			"InFlight": false,
 			"Task": ""
 		},
@@ -48991,7 +49277,10 @@
 			"Provider": "IPC",
 			"Owner": "Common",
 			"Path": "Element/Common/Configuration/Source/Workbench/IPC/Channel.rs",
-			"Evidence": ["Wire:file:copy", "HandlerRegistry:file:copy"],
+			"Evidence": [
+				"Wire:file:copy",
+				"HandlerRegistry:file:copy"
+			],
 			"InFlight": false,
 			"Task": ""
 		},
@@ -49003,7 +49292,10 @@
 			"Provider": "IPC",
 			"Owner": "Common",
 			"Path": "Element/Common/Configuration/Source/Workbench/IPC/Channel.rs",
-			"Evidence": ["Wire:file:delete", "HandlerRegistry:file:delete"],
+			"Evidence": [
+				"Wire:file:delete",
+				"HandlerRegistry:file:delete"
+			],
 			"InFlight": false,
 			"Task": ""
 		},
@@ -49015,7 +49307,10 @@
 			"Provider": "IPC",
 			"Owner": "Common",
 			"Path": "Element/Common/Configuration/Source/Workbench/IPC/Channel.rs",
-			"Evidence": ["Wire:file:exists", "HandlerRegistry:file:exists"],
+			"Evidence": [
+				"Wire:file:exists",
+				"HandlerRegistry:file:exists"
+			],
 			"InFlight": false,
 			"Task": ""
 		},
@@ -49027,7 +49322,10 @@
 			"Provider": "IPC",
 			"Owner": "Common",
 			"Path": "Element/Common/Configuration/Source/Workbench/IPC/Channel.rs",
-			"Evidence": ["Wire:file:mkdir", "HandlerRegistry:file:mkdir"],
+			"Evidence": [
+				"Wire:file:mkdir",
+				"HandlerRegistry:file:mkdir"
+			],
 			"InFlight": false,
 			"Task": ""
 		},
@@ -49039,7 +49337,10 @@
 			"Provider": "IPC",
 			"Owner": "Common",
 			"Path": "Element/Common/Configuration/Source/Workbench/IPC/Channel.rs",
-			"Evidence": ["Wire:file:move", "HandlerRegistry:file:move"],
+			"Evidence": [
+				"Wire:file:move",
+				"HandlerRegistry:file:move"
+			],
 			"InFlight": false,
 			"Task": ""
 		},
@@ -49051,7 +49352,10 @@
 			"Provider": "IPC",
 			"Owner": "Common",
 			"Path": "Element/Common/Configuration/Source/Workbench/IPC/Channel.rs",
-			"Evidence": ["Wire:file:open", "DispatchMatch:prefix:file:"],
+			"Evidence": [
+				"Wire:file:open",
+				"DispatchMatch:prefix:file:"
+			],
 			"InFlight": false,
 			"Task": ""
 		},
@@ -49063,7 +49367,10 @@
 			"Provider": "IPC",
 			"Owner": "Common",
 			"Path": "Element/Common/Configuration/Source/Workbench/IPC/Channel.rs",
-			"Evidence": ["Wire:file:read", "HandlerRegistry:file:read"],
+			"Evidence": [
+				"Wire:file:read",
+				"HandlerRegistry:file:read"
+			],
 			"InFlight": false,
 			"Task": ""
 		},
@@ -49090,7 +49397,10 @@
 			"Provider": "IPC",
 			"Owner": "Common",
 			"Path": "Element/Common/Configuration/Source/Workbench/IPC/Channel.rs",
-			"Evidence": ["Wire:file:readdir", "HandlerRegistry:file:readdir"],
+			"Evidence": [
+				"Wire:file:readdir",
+				"HandlerRegistry:file:readdir"
+			],
 			"InFlight": false,
 			"Task": ""
 		},
@@ -49102,7 +49412,10 @@
 			"Provider": "IPC",
 			"Owner": "Common",
 			"Path": "Element/Common/Configuration/Source/Workbench/IPC/Channel.rs",
-			"Evidence": ["Wire:file:readFile", "DispatchMatch:prefix:file:"],
+			"Evidence": [
+				"Wire:file:readFile",
+				"DispatchMatch:prefix:file:"
+			],
 			"InFlight": false,
 			"Task": ""
 		},
@@ -49114,7 +49427,10 @@
 			"Provider": "IPC",
 			"Owner": "Common",
 			"Path": "Element/Common/Configuration/Source/Workbench/IPC/Channel.rs",
-			"Evidence": ["Wire:file:realpath", "HandlerRegistry:file:realpath"],
+			"Evidence": [
+				"Wire:file:realpath",
+				"HandlerRegistry:file:realpath"
+			],
 			"InFlight": false,
 			"Task": ""
 		},
@@ -49126,7 +49442,10 @@
 			"Provider": "IPC",
 			"Owner": "Common",
 			"Path": "Element/Common/Configuration/Source/Workbench/IPC/Channel.rs",
-			"Evidence": ["Wire:file:rename", "DispatchMatch:prefix:file:"],
+			"Evidence": [
+				"Wire:file:rename",
+				"DispatchMatch:prefix:file:"
+			],
 			"InFlight": false,
 			"Task": ""
 		},
@@ -49138,7 +49457,10 @@
 			"Provider": "IPC",
 			"Owner": "Common",
 			"Path": "Element/Common/Configuration/Source/Workbench/IPC/Channel.rs",
-			"Evidence": ["Wire:file:stat", "HandlerRegistry:file:stat"],
+			"Evidence": [
+				"Wire:file:stat",
+				"HandlerRegistry:file:stat"
+			],
 			"InFlight": false,
 			"Task": ""
 		},
@@ -49150,7 +49472,10 @@
 			"Provider": "IPC",
 			"Owner": "Common",
 			"Path": "Element/Common/Configuration/Source/Workbench/IPC/Channel.rs",
-			"Evidence": ["Wire:file:unwatch", "HandlerRegistry:file:unwatch"],
+			"Evidence": [
+				"Wire:file:unwatch",
+				"HandlerRegistry:file:unwatch"
+			],
 			"InFlight": false,
 			"Task": ""
 		},
@@ -49162,7 +49487,10 @@
 			"Provider": "IPC",
 			"Owner": "Common",
 			"Path": "Element/Common/Configuration/Source/Workbench/IPC/Channel.rs",
-			"Evidence": ["Wire:file:watch", "HandlerRegistry:file:watch"],
+			"Evidence": [
+				"Wire:file:watch",
+				"HandlerRegistry:file:watch"
+			],
 			"InFlight": false,
 			"Task": ""
 		},
@@ -49174,7 +49502,10 @@
 			"Provider": "IPC",
 			"Owner": "Common",
 			"Path": "Element/Common/Configuration/Source/Workbench/IPC/Channel.rs",
-			"Evidence": ["Wire:file:write", "HandlerRegistry:file:write"],
+			"Evidence": [
+				"Wire:file:write",
+				"HandlerRegistry:file:write"
+			],
 			"InFlight": false,
 			"Task": ""
 		},
@@ -49201,7 +49532,10 @@
 			"Provider": "IPC",
 			"Owner": "Common",
 			"Path": "Element/Common/Configuration/Source/Workbench/IPC/Channel.rs",
-			"Evidence": ["Wire:file:writeFile", "DispatchMatch:prefix:file:"],
+			"Evidence": [
+				"Wire:file:writeFile",
+				"DispatchMatch:prefix:file:"
+			],
 			"InFlight": false,
 			"Task": ""
 		},
@@ -49243,7 +49577,10 @@
 			"Provider": "IPC",
 			"Owner": "Common",
 			"Path": "Element/Common/Configuration/Source/Workbench/IPC/Channel.rs",
-			"Evidence": ["Wire:git:cancel", "DispatchMatch:prefix:git:"],
+			"Evidence": [
+				"Wire:git:cancel",
+				"DispatchMatch:prefix:git:"
+			],
 			"InFlight": false,
 			"Task": ""
 		},
@@ -49255,7 +49592,10 @@
 			"Provider": "IPC",
 			"Owner": "Common",
 			"Path": "Element/Common/Configuration/Source/Workbench/IPC/Channel.rs",
-			"Evidence": ["Wire:git:checkout", "DispatchMatch:prefix:git:"],
+			"Evidence": [
+				"Wire:git:checkout",
+				"DispatchMatch:prefix:git:"
+			],
 			"InFlight": false,
 			"Task": ""
 		},
@@ -49267,7 +49607,10 @@
 			"Provider": "IPC",
 			"Owner": "Common",
 			"Path": "Element/Common/Configuration/Source/Workbench/IPC/Channel.rs",
-			"Evidence": ["Wire:git:clone", "DispatchMatch:prefix:git:"],
+			"Evidence": [
+				"Wire:git:clone",
+				"DispatchMatch:prefix:git:"
+			],
 			"InFlight": false,
 			"Task": ""
 		},
@@ -49279,7 +49622,10 @@
 			"Provider": "IPC",
 			"Owner": "Common",
 			"Path": "Element/Common/Configuration/Source/Workbench/IPC/Channel.rs",
-			"Evidence": ["Wire:git:exec", "DispatchMatch:prefix:git:"],
+			"Evidence": [
+				"Wire:git:exec",
+				"DispatchMatch:prefix:git:"
+			],
 			"InFlight": false,
 			"Task": ""
 		},
@@ -49291,7 +49637,10 @@
 			"Provider": "IPC",
 			"Owner": "Common",
 			"Path": "Element/Common/Configuration/Source/Workbench/IPC/Channel.rs",
-			"Evidence": ["Wire:git:fetch", "DispatchMatch:prefix:git:"],
+			"Evidence": [
+				"Wire:git:fetch",
+				"DispatchMatch:prefix:git:"
+			],
 			"InFlight": false,
 			"Task": ""
 		},
@@ -49303,7 +49652,10 @@
 			"Provider": "IPC",
 			"Owner": "Common",
 			"Path": "Element/Common/Configuration/Source/Workbench/IPC/Channel.rs",
-			"Evidence": ["Wire:git:isAvailable", "DispatchMatch:prefix:git:"],
+			"Evidence": [
+				"Wire:git:isAvailable",
+				"DispatchMatch:prefix:git:"
+			],
 			"InFlight": false,
 			"Task": ""
 		},
@@ -49315,7 +49667,10 @@
 			"Provider": "IPC",
 			"Owner": "Common",
 			"Path": "Element/Common/Configuration/Source/Workbench/IPC/Channel.rs",
-			"Evidence": ["Wire:git:pull", "DispatchMatch:prefix:git:"],
+			"Evidence": [
+				"Wire:git:pull",
+				"DispatchMatch:prefix:git:"
+			],
 			"InFlight": false,
 			"Task": ""
 		},
@@ -49327,7 +49682,10 @@
 			"Provider": "IPC",
 			"Owner": "Common",
 			"Path": "Element/Common/Configuration/Source/Workbench/IPC/Channel.rs",
-			"Evidence": ["Wire:git:push", "DispatchMatch:prefix:git:"],
+			"Evidence": [
+				"Wire:git:push",
+				"DispatchMatch:prefix:git:"
+			],
 			"InFlight": false,
 			"Task": ""
 		},
@@ -49339,7 +49697,10 @@
 			"Provider": "IPC",
 			"Owner": "Common",
 			"Path": "Element/Common/Configuration/Source/Workbench/IPC/Channel.rs",
-			"Evidence": ["Wire:git:revListCount", "DispatchMatch:prefix:git:"],
+			"Evidence": [
+				"Wire:git:revListCount",
+				"DispatchMatch:prefix:git:"
+			],
 			"InFlight": false,
 			"Task": ""
 		},
@@ -49351,7 +49712,10 @@
 			"Provider": "IPC",
 			"Owner": "Common",
 			"Path": "Element/Common/Configuration/Source/Workbench/IPC/Channel.rs",
-			"Evidence": ["Wire:git:revParse", "DispatchMatch:prefix:git:"],
+			"Evidence": [
+				"Wire:git:revParse",
+				"DispatchMatch:prefix:git:"
+			],
 			"InFlight": false,
 			"Task": ""
 		},
@@ -49393,7 +49757,10 @@
 			"Provider": "IPC",
 			"Owner": "Common",
 			"Path": "Element/Common/Configuration/Source/Workbench/IPC/Channel.rs",
-			"Evidence": ["Wire:history:clear", "HandlerRegistry:history:clear"],
+			"Evidence": [
+				"Wire:history:clear",
+				"HandlerRegistry:history:clear"
+			],
 			"InFlight": false,
 			"Task": ""
 		},
@@ -49450,7 +49817,10 @@
 			"Provider": "IPC",
 			"Owner": "Common",
 			"Path": "Element/Common/Configuration/Source/Workbench/IPC/Channel.rs",
-			"Evidence": ["Wire:history:push", "HandlerRegistry:history:push"],
+			"Evidence": [
+				"Wire:history:push",
+				"HandlerRegistry:history:push"
+			],
 			"InFlight": false,
 			"Task": ""
 		},
@@ -49552,7 +49922,10 @@
 			"Provider": "IPC",
 			"Owner": "Common",
 			"Path": "Element/Common/Configuration/Source/Workbench/IPC/Channel.rs",
-			"Evidence": ["Wire:label:getBase", "HandlerRegistry:label:getBase"],
+			"Evidence": [
+				"Wire:label:getBase",
+				"HandlerRegistry:label:getBase"
+			],
 			"InFlight": false,
 			"Task": ""
 		},
@@ -49564,7 +49937,10 @@
 			"Provider": "IPC",
 			"Owner": "Common",
 			"Path": "Element/Common/Configuration/Source/Workbench/IPC/Channel.rs",
-			"Evidence": ["Wire:label:getUri", "HandlerRegistry:label:getUri"],
+			"Evidence": [
+				"Wire:label:getUri",
+				"HandlerRegistry:label:getUri"
+			],
 			"InFlight": false,
 			"Task": ""
 		},
@@ -49936,7 +50312,10 @@
 			"Provider": "IPC",
 			"Owner": "Common",
 			"Path": "Element/Common/Configuration/Source/Workbench/IPC/Channel.rs",
-			"Evidence": ["Wire:model:close", "HandlerRegistry:model:close"],
+			"Evidence": [
+				"Wire:model:close",
+				"HandlerRegistry:model:close"
+			],
 			"InFlight": false,
 			"Task": ""
 		},
@@ -49948,7 +50327,10 @@
 			"Provider": "IPC",
 			"Owner": "Common",
 			"Path": "Element/Common/Configuration/Source/Workbench/IPC/Channel.rs",
-			"Evidence": ["Wire:model:get", "HandlerRegistry:model:get"],
+			"Evidence": [
+				"Wire:model:get",
+				"HandlerRegistry:model:get"
+			],
 			"InFlight": false,
 			"Task": ""
 		},
@@ -49960,7 +50342,10 @@
 			"Provider": "IPC",
 			"Owner": "Common",
 			"Path": "Element/Common/Configuration/Source/Workbench/IPC/Channel.rs",
-			"Evidence": ["Wire:model:getAll", "HandlerRegistry:model:getAll"],
+			"Evidence": [
+				"Wire:model:getAll",
+				"HandlerRegistry:model:getAll"
+			],
 			"InFlight": false,
 			"Task": ""
 		},
@@ -49972,7 +50357,10 @@
 			"Provider": "IPC",
 			"Owner": "Common",
 			"Path": "Element/Common/Configuration/Source/Workbench/IPC/Channel.rs",
-			"Evidence": ["Wire:model:open", "HandlerRegistry:model:open"],
+			"Evidence": [
+				"Wire:model:open",
+				"HandlerRegistry:model:open"
+			],
 			"InFlight": false,
 			"Task": ""
 		},
@@ -49984,7 +50372,10 @@
 			"Provider": "IPC",
 			"Owner": "Common",
 			"Path": "Element/Common/Configuration/Source/Workbench/IPC/Channel.rs",
-			"Evidence": ["Wire:model:revert", "HandlerRegistry:model:revert"],
+			"Evidence": [
+				"Wire:model:revert",
+				"HandlerRegistry:model:revert"
+			],
 			"InFlight": false,
 			"Task": ""
 		},
@@ -50206,7 +50597,10 @@
 			"Provider": "IPC",
 			"Owner": "Common",
 			"Path": "Element/Common/Configuration/Source/Workbench/IPC/Channel.rs",
-			"Evidence": ["Wire:output:append", "HandlerRegistry:output:append"],
+			"Evidence": [
+				"Wire:output:append",
+				"HandlerRegistry:output:append"
+			],
 			"InFlight": false,
 			"Task": ""
 		},
@@ -50233,7 +50627,10 @@
 			"Provider": "IPC",
 			"Owner": "Common",
 			"Path": "Element/Common/Configuration/Source/Workbench/IPC/Channel.rs",
-			"Evidence": ["Wire:output:clear", "HandlerRegistry:output:clear"],
+			"Evidence": [
+				"Wire:output:clear",
+				"HandlerRegistry:output:clear"
+			],
 			"InFlight": false,
 			"Task": ""
 		},
@@ -50245,7 +50642,10 @@
 			"Provider": "IPC",
 			"Owner": "Common",
 			"Path": "Element/Common/Configuration/Source/Workbench/IPC/Channel.rs",
-			"Evidence": ["Wire:output:create", "HandlerRegistry:output:create"],
+			"Evidence": [
+				"Wire:output:create",
+				"HandlerRegistry:output:create"
+			],
 			"InFlight": false,
 			"Task": ""
 		},
@@ -50287,7 +50687,10 @@
 			"Provider": "IPC",
 			"Owner": "Common",
 			"Path": "Element/Common/Configuration/Source/Workbench/IPC/Channel.rs",
-			"Evidence": ["Wire:output:show", "HandlerRegistry:output:show"],
+			"Evidence": [
+				"Wire:output:show",
+				"HandlerRegistry:output:show"
+			],
 			"InFlight": false,
 			"Task": ""
 		},
@@ -50374,7 +50777,10 @@
 			"Provider": "IPC",
 			"Owner": "Common",
 			"Path": "Element/Common/Configuration/Source/Workbench/IPC/Channel.rs",
-			"Evidence": ["Wire:progress:end", "HandlerRegistry:progress:end"],
+			"Evidence": [
+				"Wire:progress:end",
+				"HandlerRegistry:progress:end"
+			],
 			"InFlight": false,
 			"Task": ""
 		},
@@ -50431,7 +50837,10 @@
 			"Provider": "IPC",
 			"Owner": "Common",
 			"Path": "Element/Common/Configuration/Source/Workbench/IPC/Channel.rs",
-			"Evidence": ["Wire:search:cancel", "DispatchMatch:prefix:search:"],
+			"Evidence": [
+				"Wire:search:cancel",
+				"DispatchMatch:prefix:search:"
+			],
 			"InFlight": false,
 			"Task": ""
 		},
@@ -50458,7 +50867,10 @@
 			"Provider": "IPC",
 			"Owner": "Common",
 			"Path": "Element/Common/Configuration/Source/Workbench/IPC/Channel.rs",
-			"Evidence": ["Wire:storage:close", "DispatchMatch:prefix:storage:"],
+			"Evidence": [
+				"Wire:storage:close",
+				"DispatchMatch:prefix:storage:"
+			],
 			"InFlight": false,
 			"Task": ""
 		},
@@ -50485,7 +50897,10 @@
 			"Provider": "IPC",
 			"Owner": "Common",
 			"Path": "Element/Common/Configuration/Source/Workbench/IPC/Channel.rs",
-			"Evidence": ["Wire:storage:get", "HandlerRegistry:storage:get"],
+			"Evidence": [
+				"Wire:storage:get",
+				"HandlerRegistry:storage:get"
+			],
 			"InFlight": false,
 			"Task": ""
 		},
@@ -50527,7 +50942,10 @@
 			"Provider": "IPC",
 			"Owner": "Common",
 			"Path": "Element/Common/Configuration/Source/Workbench/IPC/Channel.rs",
-			"Evidence": ["Wire:storage:keys", "HandlerRegistry:storage:keys"],
+			"Evidence": [
+				"Wire:storage:keys",
+				"HandlerRegistry:storage:keys"
+			],
 			"InFlight": false,
 			"Task": ""
 		},
@@ -50554,7 +50972,10 @@
 			"Provider": "IPC",
 			"Owner": "Common",
 			"Path": "Element/Common/Configuration/Source/Workbench/IPC/Channel.rs",
-			"Evidence": ["Wire:storage:set", "HandlerRegistry:storage:set"],
+			"Evidence": [
+				"Wire:storage:set",
+				"HandlerRegistry:storage:set"
+			],
 			"InFlight": false,
 			"Task": ""
 		},
@@ -50656,7 +51077,10 @@
 			"Provider": "IPC",
 			"Owner": "Common",
 			"Path": "Element/Common/Configuration/Source/Workbench/IPC/Channel.rs",
-			"Evidence": ["Wire:textFile:read", "HandlerRegistry:textFile:read"],
+			"Evidence": [
+				"Wire:textFile:read",
+				"HandlerRegistry:textFile:read"
+			],
 			"InFlight": false,
 			"Task": ""
 		},
@@ -50683,7 +51107,10 @@
 			"Provider": "IPC",
 			"Owner": "Common",
 			"Path": "Element/Common/Configuration/Source/Workbench/IPC/Channel.rs",
-			"Evidence": ["Wire:textFile:save", "HandlerRegistry:textFile:save"],
+			"Evidence": [
+				"Wire:textFile:save",
+				"HandlerRegistry:textFile:save"
+			],
 			"InFlight": false,
 			"Task": ""
 		},
@@ -50785,7 +51212,10 @@
 			"Provider": "IPC",
 			"Owner": "Common",
 			"Path": "Element/Common/Configuration/Source/Workbench/IPC/Channel.rs",
-			"Evidence": ["Wire:terminal:hide", "HandlerRegistry:terminal:hide"],
+			"Evidence": [
+				"Wire:terminal:hide",
+				"HandlerRegistry:terminal:hide"
+			],
 			"InFlight": false,
 			"Task": ""
 		},
@@ -50812,7 +51242,10 @@
 			"Provider": "IPC",
 			"Owner": "Common",
 			"Path": "Element/Common/Configuration/Source/Workbench/IPC/Channel.rs",
-			"Evidence": ["Wire:terminal:show", "HandlerRegistry:terminal:show"],
+			"Evidence": [
+				"Wire:terminal:show",
+				"HandlerRegistry:terminal:show"
+			],
 			"InFlight": false,
 			"Task": ""
 		},
@@ -50944,7 +51377,10 @@
 			"Provider": "IPC",
 			"Owner": "Common",
 			"Path": "Element/Common/Configuration/Source/Workbench/IPC/Channel.rs",
-			"Evidence": ["Wire:themes:list", "HandlerRegistry:themes:list"],
+			"Evidence": [
+				"Wire:themes:list",
+				"HandlerRegistry:themes:list"
+			],
 			"InFlight": false,
 			"Task": ""
 		},
@@ -50956,7 +51392,10 @@
 			"Provider": "IPC",
 			"Owner": "Common",
 			"Path": "Element/Common/Configuration/Source/Workbench/IPC/Channel.rs",
-			"Evidence": ["Wire:themes:set", "HandlerRegistry:themes:set"],
+			"Evidence": [
+				"Wire:themes:set",
+				"HandlerRegistry:themes:set"
+			],
 			"InFlight": false,
 			"Task": ""
 		},
@@ -51373,7 +51812,10 @@
 			"Provider": "IPC",
 			"Owner": "Common",
 			"Path": "Element/Common/Configuration/Source/Workbench/IPC/Channel.rs",
-			"Evidence": ["Wire:workspace:find", "DispatchMatch:exact"],
+			"Evidence": [
+				"Wire:workspace:find",
+				"DispatchMatch:exact"
+			],
 			"InFlight": false,
 			"Task": ""
 		},
@@ -51385,7 +51827,10 @@
 			"Provider": "IPC",
 			"Owner": "Common",
 			"Path": "Element/Common/Configuration/Source/Workbench/IPC/Channel.rs",
-			"Evidence": ["Wire:workspace:findFiles", "DispatchMatch:exact"],
+			"Evidence": [
+				"Wire:workspace:findFiles",
+				"DispatchMatch:exact"
+			],
 			"InFlight": false,
 			"Task": ""
 		},
@@ -51457,7 +51902,10 @@
 			"Provider": "IPC",
 			"Owner": "Common",
 			"Path": "Element/Common/Configuration/Source/Workbench/IPC/Channel.rs",
-			"Evidence": ["Wire:tree:getChildren", "DispatchMatch:prefix:tree:"],
+			"Evidence": [
+				"Wire:tree:getChildren",
+				"DispatchMatch:prefix:tree:"
+			],
 			"InFlight": false,
 			"Task": ""
 		},
@@ -51469,7 +51917,10 @@
 			"Provider": "IPC",
 			"Owner": "Common",
 			"Path": "Element/Common/Configuration/Source/Workbench/IPC/Channel.rs",
-			"Evidence": ["Wire:tree:reveal", "DispatchMatch:prefix:tree:"],
+			"Evidence": [
+				"Wire:tree:reveal",
+				"DispatchMatch:prefix:tree:"
+			],
 			"InFlight": false,
 			"Task": ""
 		},
@@ -51528,6 +51979,36 @@
 			"Path": "Element/Common/Configuration/Source/Workbench/IPC/Channel.rs",
 			"Evidence": [
 				"Wire:tree:visibilityChanged",
+				"DispatchMatch:prefix:tree:"
+			],
+			"InFlight": false,
+			"Task": ""
+		},
+		{
+			"ID": "Channel/tree:checkboxChanged",
+			"Kind": "Channel",
+			"State": "Authored",
+			"Stage": "Authored",
+			"Provider": "IPC",
+			"Owner": "Common",
+			"Path": "Element/Common/Configuration/Source/Workbench/IPC/Channel.rs",
+			"Evidence": [
+				"Wire:tree:checkboxChanged",
+				"DispatchMatch:prefix:tree:"
+			],
+			"InFlight": false,
+			"Task": ""
+		},
+		{
+			"ID": "Channel/tree:hasResolve",
+			"Kind": "Channel",
+			"State": "Authored",
+			"Stage": "Authored",
+			"Provider": "IPC",
+			"Owner": "Common",
+			"Path": "Element/Common/Configuration/Source/Workbench/IPC/Channel.rs",
+			"Evidence": [
+				"Wire:tree:hasResolve",
 				"DispatchMatch:prefix:tree:"
 			],
 			"InFlight": false,
@@ -51706,7 +52187,10 @@
 			"Provider": "IPC",
 			"Owner": "Common",
 			"Path": "Element/Common/Configuration/Source/Workbench/IPC/Channel.rs",
-			"Evidence": ["Wire:tasks:getTasks", "DispatchMatch:prefix:tasks:"],
+			"Evidence": [
+				"Wire:tasks:getTasks",
+				"DispatchMatch:prefix:tasks:"
+			],
 			"InFlight": false,
 			"Task": ""
 		},
@@ -51733,7 +52217,10 @@
 			"Provider": "IPC",
 			"Owner": "Common",
 			"Path": "Element/Common/Configuration/Source/Workbench/IPC/Channel.rs",
-			"Evidence": ["Wire:auth:getSessions", "DispatchMatch:prefix:auth:"],
+			"Evidence": [
+				"Wire:auth:getSessions",
+				"DispatchMatch:prefix:auth:"
+			],
 			"InFlight": false,
 			"Task": ""
 		},
@@ -51790,7 +52277,10 @@
 			"Provider": "IPC",
 			"Owner": "Common",
 			"Path": "Element/Common/Configuration/Source/Workbench/IPC/Channel.rs",
-			"Evidence": ["Wire:mountain_get_status", "DispatchMatch:exact"],
+			"Evidence": [
+				"Wire:mountain_get_status",
+				"DispatchMatch:exact"
+			],
 			"InFlight": false,
 			"Task": ""
 		},
@@ -51832,7 +52322,10 @@
 			"Provider": "IPC",
 			"Owner": "Common",
 			"Path": "Element/Common/Configuration/Source/Workbench/IPC/Channel.rs",
-			"Evidence": ["Wire:dialog:showOpenDialog", "DispatchMatch:exact"],
+			"Evidence": [
+				"Wire:dialog:showOpenDialog",
+				"DispatchMatch:exact"
+			],
 			"InFlight": false,
 			"Task": ""
 		},
@@ -51844,7 +52337,10 @@
 			"Provider": "IPC",
 			"Owner": "Common",
 			"Path": "Element/Common/Configuration/Source/Workbench/IPC/Channel.rs",
-			"Evidence": ["Wire:dialog:showSaveDialog", "DispatchMatch:exact"],
+			"Evidence": [
+				"Wire:dialog:showSaveDialog",
+				"DispatchMatch:exact"
+			],
 			"InFlight": false,
 			"Task": ""
 		},
@@ -53311,7 +53807,10 @@
 			"Provider": "IPC",
 			"Owner": "Common",
 			"Path": "Element/Common/Configuration/Source/Workbench/IPC/Channel.rs",
-			"Evidence": ["Wire:logger:setLogLevel", "DispatchMatch:exact"],
+			"Evidence": [
+				"Wire:logger:setLogLevel",
+				"DispatchMatch:exact"
+			],
 			"InFlight": false,
 			"Task": ""
 		},
@@ -53428,7 +53927,10 @@
 			"Provider": "IPC",
 			"Owner": "Common",
 			"Path": "Element/Common/Configuration/Source/Workbench/IPC/Channel.rs",
-			"Evidence": ["Wire:update:setInternalOrg", "DispatchMatch:exact"],
+			"Evidence": [
+				"Wire:update:setInternalOrg",
+				"DispatchMatch:exact"
+			],
 			"InFlight": false,
 			"Task": ""
 		},
@@ -53455,7 +53957,10 @@
 			"Provider": "IPC",
 			"Owner": "Common",
 			"Path": "Element/Common/Configuration/Source/Workbench/IPC/Channel.rs",
-			"Evidence": ["Wire:window:getZoom", "DispatchMatch:prefix:window:"],
+			"Evidence": [
+				"Wire:window:getZoom",
+				"DispatchMatch:prefix:window:"
+			],
 			"InFlight": false,
 			"Task": ""
 		},
@@ -53497,7 +54002,10 @@
 			"Provider": "IPC",
 			"Owner": "Common",
 			"Path": "Element/Common/Configuration/Source/Workbench/IPC/Channel.rs",
-			"Evidence": ["Wire:window:setZoom", "DispatchMatch:prefix:window:"],
+			"Evidence": [
+				"Wire:window:setZoom",
+				"DispatchMatch:prefix:window:"
+			],
 			"InFlight": false,
 			"Task": ""
 		},
@@ -53554,7 +54062,10 @@
 			"Provider": "IPC",
 			"Owner": "Common",
 			"Path": "Element/Common/Configuration/Source/Workbench/IPC/Channel.rs",
-			"Evidence": ["Wire:sign:sign", "DispatchMatch:prefix:sign:"],
+			"Evidence": [
+				"Wire:sign:sign",
+				"DispatchMatch:prefix:sign:"
+			],
 			"InFlight": false,
 			"Task": ""
 		},
@@ -53581,7 +54092,10 @@
 			"Provider": "IPC",
 			"Owner": "Common",
 			"Path": "Element/Common/Configuration/Source/Workbench/IPC/Channel.rs",
-			"Evidence": ["Wire:sign:validate", "DispatchMatch:prefix:sign:"],
+			"Evidence": [
+				"Wire:sign:validate",
+				"DispatchMatch:prefix:sign:"
+			],
 			"InFlight": false,
 			"Task": ""
 		},
@@ -53998,7 +54512,10 @@
 			"Provider": "IPC",
 			"Owner": "Common",
 			"Path": "Element/Common/Configuration/Source/Workbench/IPC/Channel.rs",
-			"Evidence": ["Wire:test:getResults", "DispatchMatch:prefix:test:"],
+			"Evidence": [
+				"Wire:test:getResults",
+				"DispatchMatch:prefix:test:"
+			],
 			"InFlight": false,
 			"Task": ""
 		},
@@ -54010,7 +54527,10 @@
 			"Provider": "IPC",
 			"Owner": "Common",
 			"Path": "Element/Common/Configuration/Source/Workbench/IPC/Channel.rs",
-			"Evidence": ["Wire:test:addResult", "DispatchMatch:prefix:test:"],
+			"Evidence": [
+				"Wire:test:addResult",
+				"DispatchMatch:prefix:test:"
+			],
 			"InFlight": false,
 			"Task": ""
 		},
@@ -56782,7 +57302,10 @@
 			"Provider": "IPC",
 			"Owner": "Common",
 			"Path": "Element/Common/Configuration/Source/Workbench/IPC/Channel.rs",
-			"Evidence": ["Wire:text:open", "DispatchMatch:prefix:text:"],
+			"Evidence": [
+				"Wire:text:open",
+				"DispatchMatch:prefix:text:"
+			],
 			"InFlight": false,
 			"Task": ""
 		},
@@ -56794,7 +57317,10 @@
 			"Provider": "IPC",
 			"Owner": "Common",
 			"Path": "Element/Common/Configuration/Source/Workbench/IPC/Channel.rs",
-			"Evidence": ["Wire:url:openExternal", "DispatchMatch:prefix:url:"],
+			"Evidence": [
+				"Wire:url:openExternal",
+				"DispatchMatch:prefix:url:"
+			],
 			"InFlight": false,
 			"Task": ""
 		},
@@ -58244,40 +58770,6 @@
 			"Task": ""
 		},
 		{
-			"ID": "RestSurface/RendererMain/ipcRenderer/vscode:agentHostOTelPolicy/send",
-			"Kind": "Fact",
-			"State": "Derived",
-			"Stage": "Derived",
-			"Provider": "Fact",
-			"Owner": "Rest",
-			"Path": "Element/Rest/Generated/Fact/surfaces.json",
-			"Evidence": [
-				"Plane:RendererMain",
-				"Mechanism:ipcRenderer",
-				"Status:Derived",
-				"Derivation:oxc:ipcRenderer"
-			],
-			"InFlight": false,
-			"Task": ""
-		},
-		{
-			"ID": "RestSurface/RendererMain/ipcRenderer/vscode:agentHostWillRestart/on",
-			"Kind": "Fact",
-			"State": "Derived",
-			"Stage": "Derived",
-			"Provider": "Fact",
-			"Owner": "Rest",
-			"Path": "Element/Rest/Generated/Fact/surfaces.json",
-			"Evidence": [
-				"Plane:RendererMain",
-				"Mechanism:ipcRenderer",
-				"Status:Derived",
-				"Derivation:oxc:ipcRenderer"
-			],
-			"InFlight": false,
-			"Task": ""
-		},
-		{
 			"ID": "RestSurface/RendererMain/ipcRenderer/vscode:browserView:areaPickStopped/send",
 			"Kind": "Fact",
 			"State": "Derived",
@@ -58908,23 +59400,6 @@
 		},
 		{
 			"ID": "RestSurface/RendererMain/ipcRenderer/vscode:reportSharedProcessCrash/on",
-			"Kind": "Fact",
-			"State": "Derived",
-			"Stage": "Derived",
-			"Provider": "Fact",
-			"Owner": "Rest",
-			"Path": "Element/Rest/Generated/Fact/surfaces.json",
-			"Evidence": [
-				"Plane:RendererMain",
-				"Mechanism:ipcRenderer",
-				"Status:Derived",
-				"Derivation:oxc:ipcRenderer"
-			],
-			"InFlight": false,
-			"Task": ""
-		},
-		{
-			"ID": "RestSurface/RendererMain/ipcRenderer/vscode:restartAgentHost/send",
 			"Kind": "Fact",
 			"State": "Derived",
 			"Stage": "Derived",
@@ -62039,7 +62514,9 @@
 			"Declaration": "VSCode module tree",
 			"Path": "Element/Mountain/Configuration/Source/VSCode.rs",
 			"Rows": 13,
-			"DerivedFrom": ["Element/Mountain/Configuration/Source/VSCode"],
+			"DerivedFrom": [
+				"Element/Mountain/Configuration/Source/VSCode"
+			],
 			"Candidate": "Grammar::ModuleTree!",
 			"Owner": "Maintain",
 			"Status": "Applied (procedural ModuleTree derivation, SurfaceRows dedup); 13 implemented, 0 missing"
@@ -62061,9 +62538,9 @@
 		},
 		{
 			"ID": "ReversePolicy",
-			"Declaration": "RouteKeyGroups 454 / RouteBindings 207 / RouteKindOverrides 53 / LegacyAlias 92",
+			"Declaration": "RouteKeyGroups 460 / RouteBindings 207 / RouteKindOverrides 53 / LegacyAlias 91",
 			"Path": "Element/Cocoon/Source/Protocol/Generated/ReversePolicy.ts",
-			"Rows": 684,
+			"Rows": 674,
 			"DerivedFrom": [
 				"Element/Rest/Generated/Fact/proxies.json",
 				"Element/Rest/Generated/Fact/schemas.json",
@@ -62088,9 +62565,9 @@
 		},
 		{
 			"ID": "Common.Channel",
-			"Declaration": "DefineChannels! 584 wires",
+			"Declaration": "DefineChannels! 586 wires",
 			"Path": "Element/Common/Configuration/Source/Workbench/IPC/Channel.rs",
-			"Rows": 584,
+			"Rows": 586,
 			"DerivedFrom": [
 				"Element/Rest/Generated/Fact/channels.json",
 				"Element/Mountain/Configuration/Source/IPC/Generated/HandlerRegistry.json",
@@ -62099,7 +62576,7 @@
 			],
 			"Candidate": "Authored wire source; Wind/Sky mirrors generated by Codegen Sync; handler scan plus DispatchMatch coverage classifies wires",
 			"Owner": "Common",
-			"Status": "Authored source; 173 handler-backed Implemented + 411 dispatch-covered Authored (366 prefix / 12 exact / 32 constant / 1 entry); 0 unmatched"
+			"Status": "Authored source; 173 handler-backed Implemented + 413 dispatch-covered Authored (368 prefix / 12 exact / 32 constant / 1 entry); 0 unmatched"
 		},
 		{
 			"ID": "Common.SkyEvent",
@@ -62112,7 +62589,7 @@
 			],
 			"Candidate": "Derive from emitter scan (Derive::SkyChannel)",
 			"Owner": "Common",
-			"Status": "Authored source; 182 wires join 184 SkyChannels rows; SkyChannels generated"
+			"Status": "Authored source; 182 wires join 186 SkyChannels rows; SkyChannels generated"
 		},
 		{
 			"ID": "Mountain.DispatchMatch",
@@ -62127,7 +62604,7 @@
 			],
 			"Candidate": "Derive arms from claims/handlers/channels",
 			"Owner": "Mountain",
-			"Status": "Candidate; still hand-authored; 96 prefix guards + 68 exact literals parsed; covers 411 non-handler Channel wires (0 unmatched)"
+			"Status": "Candidate; still hand-authored; 96 prefix guards + 68 exact literals parsed; covers 413 non-handler Channel wires (0 unmatched)"
 		},
 		{
 			"ID": "Water.Overrides",
@@ -62146,8 +62623,10 @@
 			"ID": "Maintain.Codegen.Reverse",
 			"Declaration": "RenderPolicy RouteFacts splice",
 			"Path": "Element/Maintain/Configuration/Source/Codegen/Generator/Reverse.rs",
-			"Rows": 688,
-			"DerivedFrom": ["Derive::Reverse rows"],
+			"Rows": 678,
+			"DerivedFrom": [
+				"Derive::Reverse rows"
+			],
 			"Candidate": "tsrs render path",
 			"Owner": "Cocoon",
 			"Status": "Completed; splice replaced by tsrs pipeline; ReverseRoutes 688 rows preserved"
@@ -62162,22 +62641,22 @@
 			"Re-read Mountain DispatchMatch.rs, Binary/IPC/Message/InvokeCommand.rs and Substrate/Store/Source/Foundation/Vocabulary.rs; parsed prefix guards, exact arm literals and Store::Foundation::Vocabulary::IPC constants for Channel coverage.",
 			"Cross-checked completed areas; no active changes; override 195 = 108 Discard / 46 Native / 41 Relay / 0 Passthrough; TILES 51; VSCodeAPI files 50; ModuleTree 50/173, 1/171, 11/0.",
 			"Cross-checked Route counts: 176 valid rows of 1175 total, 961 invalid; 1080 combinations (120 valid / 960 invalid), 39 profiles, 13 overlays, 43 routes, 38 gate; 7 reverse artifacts.",
-			"Cross-checked Channel coverage: 584 wires = 173 handler-backed + 411 dispatch-covered (366 prefix / 12 exact / 32 constant / 1 entry); 0 unmatched.",
+			"Cross-checked Channel coverage: 586 wires = 173 handler-backed + 413 dispatch-covered (368 prefix / 12 exact / 32 constant / 1 entry); 0 unmatched.",
 			"Re-read Maintain/Model/Generation.json, Exchange/Configuration/Generated/Generation.json, Common and Mountain DTO manifests, Mountain/Configuration/Generated/Transport/Manifest.rs and the Vine/Cocoon/Wind route tables.",
 			"Confirmed zero legacy compiler-name occurrences remain in Element, Substrate and Documentation; tsrs naming is used for the renderer/gate pipeline."
 		],
 		"Findings": [
 			"ModuleTree! SurfaceRows deduplicates by Surface: the 28 NATIVE handler rows repeat SURFACES rows, so VSCodeAPI counts 223 unique Water rows, 50 implemented and 173 missing; ExtHostRPC 1 / 171; VSCode 11 / 0.",
-			"Finding 2 fixed: the three override Relay rows with manual tiles (VSCodeAPI/workspace/applyEdit, openTextDocument, saveAll) dispatch through the manual tile layer, which precedes Override; the override Relay rows are unreachable. Rows are classified Native; table providers remain 74 Native / 41 Relay / 108 Discard / 0 Passthrough, of which 3 Relay rows are shadowed, so dispatched VSCodeAPI is 77 Native / 38 Relay / 108 Discard / 0 Passthrough.",
-			"Finding 3 fixed: 584 Channel wires = 173 HandlerRegistry-backed Implemented + 411 Authored covered by DispatchMatch (366 prefix, 12 exact, 32 Store::Foundation::Vocabulary::IPC constant, 1 invoke entry) + 0 unmatched. No Channel wire is Missing; MountainIPCInvoke is the Tauri invoke entry (Binary/IPC/Message/InvokeCommand.rs), not an unmatched wire.",
-			"Water surfaces: generated 402 = 28 Native / 374 Passthrough; override 195 = 108 Discard / 46 Native / 41 Relay / 0 Passthrough; effective VSCodeAPI 223 = 74 Native / 41 Relay / 108 Discard / 0 Passthrough; ExtHostRPC 172 Passthrough; Node 7 Passthrough; 3 RPC gaps Missing.",
-			"28 generated NATIVE surfaces equal the 28 Native rows in SURFACES (set equality verified).",
-			"VSCodeAPI tiles: 50 files = 47 override Native + 3 override Relay (shadowed) + 1 generated Native (workspace/getConfiguration); TILES 51 = 50 VSCodeAPI + 1 ExtHostRPC method tile; unique tile-missing 173.",
+			"Finding 2 fixed: the three override Relay rows with manual tiles (VSCodeAPI/workspace/applyEdit, openTextDocument, saveAll) dispatch through the manual tile layer, which precedes Override; the override Relay rows are unreachable. Rows are classified Native; table providers remain 46 Native / 41 Relay / 108 Discard / 28 Passthrough, of which 3 Relay rows are shadowed, so dispatched VSCodeAPI is 49 Native / 38 Relay / 108 Discard / 28 Passthrough.",
+			"Finding 3 fixed: 586 Channel wires = 173 HandlerRegistry-backed Implemented + 413 Authored covered by DispatchMatch (368 prefix, 12 exact, 32 Store::Foundation::Vocabulary::IPC constant, 1 invoke entry) + 0 unmatched. No Channel wire is Missing; MountainIPCInvoke is the Tauri invoke entry (Binary/IPC/Message/InvokeCommand.rs), not an unmatched wire.",
+			"Water surfaces: generated 402 = 0 Native / 402 Passthrough; override 195 = 108 Discard / 46 Native / 41 Relay / 0 Passthrough; effective VSCodeAPI 223 = 46 Native / 41 Relay / 108 Discard / 28 Passthrough; ExtHostRPC 172 Passthrough; Node 7 Passthrough; 3 RPC gaps Missing.",
+			"0 generated NATIVE surfaces equal the 0 Native rows in SURFACES (set equality verified).",
+			"VSCodeAPI tiles: 50 files = 46 override Native + 3 override Relay (shadowed) + 1 generated Native (workspace/getConfiguration); TILES 51 = 50 VSCodeAPI + 1 ExtHostRPC method tile; unique tile-missing 173.",
 			"Route counts: 176 valid rows of 1175 total, 961 invalid; 1080 combinations (120 valid / 960 invalid), 23 presets, 39 profiles, 13 overlays, 43 routes, 38 gate; 80 Vine / 80 Cocoon routes, 25 Wind presets, 9 transports; 7 reverse artifacts.",
-			"Generation registry: 31 generators, 87 outputs, 4 owners, 4 Registered / 1 Migrated / 26 Legacy; 11 rows use the tsrs renderer. Maintain.Codegen.DTO is Migrated and Maintain.Codegen.Transport is registered.",
-			"Exchange generation catalog: 31 generators, 87 outputs, 4 owners, 4 Registered / 1 Migrated / 26 Legacy.",
+			"Generation registry: 31 generators, 91 outputs, 4 owners, 4 Registered / 1 Migrated / 26 Legacy; 10 rows use the tsrs renderer. Maintain.Codegen.DTO is Migrated and Maintain.Codegen.Transport is registered.",
+			"Exchange generation catalog: 31 generators, 91 outputs, 4 owners, 4 Registered / 1 Migrated / 26 Legacy.",
 			"DTO: 26 families / 207 names / 52 outputs; 22 Mapped / 61 Pending / 26 Allow = 109 sites.",
-			"Transport manifest: 2133 entries, 266 channels, 3425 classified source rows.",
+			"Transport manifest: 2125 entries, 266 channels, 3421 classified source rows.",
 			"tsrs naming: zero legacy compiler-name occurrences remain in Element, Substrate and Documentation; the renderer/gate label is tsrs.",
 			"Committed-output regeneration follow-ups: Services.d.ts and MainContext.ts still carry the pre-OXC layout; rerun Maintain Codegen Services and Water Emit before comparing committed bytes (Maintain and Water READMEs; Codegen/Generator/Services.rs and Water/Emit/Source/Protocol/Cocoon.rs Limits).",
 			"Relay MethodTable 67 entries; DispatchMatch parsed 96 prefix guards and 68 exact arm literals; 141 Store::Foundation::Vocabulary::IPC references resolve to 141 wire constants.",

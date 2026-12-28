@@ -12,12 +12,13 @@
 
 /// Render every Element's exported template into its Markdown index.
 pub fn Fn(DryRun:bool, Check:bool, Out:Option<std::path::PathBuf>) -> Type<()> {
-	if Check
-		&& crate::Template::Run::Fn::Fn(
-			&Root::Fn::Fn()?,
-			DryRun || Check,
-			Out.as_deref(),
-		)? {
+	let Changed = crate::Template::Run::Fn::Fn(
+		&Root::Fn::Fn()?,
+		DryRun || Check,
+		Out.as_deref(),
+	)?;
+
+	if Check && Changed {
 		eprintln!(
 			"template: an Element index is not what its templates \
 			 render"

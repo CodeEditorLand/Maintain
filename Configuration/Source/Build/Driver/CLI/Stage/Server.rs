@@ -89,7 +89,7 @@ pub(crate) fn Fn(Name:&str, Environment:&HashMap<String, String>) -> Type<()> {
 			.map(|(Key, Value)| (Key.to_string(), Value.to_string()))
 			.collect(),
 
-		Program,
+		Program:Program.clone(),
 	};
 
 	crate::Build::Driver::CLI::Producer::Close_Tree::Fn(
@@ -105,10 +105,160 @@ pub(crate) fn Fn(Name:&str, Environment:&HashMap<String, String>) -> Type<()> {
 		let _ = std::fs::remove_file(&Marker);
 	}
 
+	// Browser-shell profiles (`Shell=Browser`, `Product=Static`) are packaged
+	// from the Rest tree and have no Tauri shell to embed the Sky pages. Stage
+	// the Sky output and the Worker runtime under `<Rest tree>/Host/` and write
+	// the static host entry `<Rest tree>/serve.js`, so the packaged tree serves
+	// `/`, `/RestBundle/<variant>/`, `/Static/Bundled/...` and the compiled
+	// `/Static/Application/` aliases. Server-product profiles keep their own
+	// `serve.js` (`out/server-main.js`) and are left untouched.
+	let Browser_Shell = Environment
+		.get("LandBundleVariant")
+		.map(String::as_str)
+		== Some("browser")
+		&& Environment.get("Product").map(String::as_str) == Some("Static");
+
+	if Browser_Shell {
+		let mut Browser_Environment = Environment.clone();
+
+		// Bundled browser profiles need the Rest workbench bundle before Sky
+		// reads `LAND_REST_BUNDLE_MANIFEST`; modules-mode profiles let Sky build
+		// its Pack-selected workbench instead and read the compiled Rest tree.
+		if Browser_Environment
+			.get("LandBundleMode")
+			.map(String::as_str)
+			== Some("bundled")
+		{
+			let Route =
+				crate::Build::Resolution::Route::Profile::For_Profile::Fn(
+					&Root, Name,
+				)?;
+
+			let Decision =
+				crate::Build::Contract::Decision::Resolve::Fn(
+					Name,
+					Route.as_ref(),
+					&Browser_Environment,
+				)?;
+
+			let Handoff =
+				crate::Build::Transaction::Bundle::Handoff::Ensure::Fn(
+					&Root,
+					&Decision,
+					&mut Browser_Environment,
+					&Program,
+					Release,
+				)?;
+
+			println!(
+				"Bundle: {} mode={} variant={} manifest={}",
+				Handoff.Build_ID,
+				Handoff.Mode,
+				Handoff.Variant,
+				Handoff.Manifest.display()
+			);
+		}
+
+		let MaintainBinary =
+			Constructive::Requirement::Binary::Fn("Maintain", &Root, Release);
+
+		Browser_Environment
+			.insert(String::from("MaintainBinary"), MaintainBinary);
+
+		Browser_Environment.insert(String::from("RestBinary"), Program.clone());
+
+		let SkyPairs:Vec<(&str, &str)> = Browser_Environment
+			.iter()
+			.map(|(Key, Value)| (Key.as_str(), Value.as_str()))
+			.collect();
+
+		let SkyArgs = [
+			"run",
+			"prepublishOnly",
+			"--filter=@codeeditorland/sky",
+			"--force",
+		];
+
+		let SkyCode = Stream::Fn("pnpm", &SkyArgs, &Root, &SkyPairs)
+			.map_err(|Cause| {
+				Enum::Command(format!(
+					"Failed to build Sky pages for {Name}: {Cause}"
+				))
+			})?;
+
+		if SkyCode != 0 {
+			return Err(Enum::Command(format!(
+				"Sky pages build for {Name} failed with exit code: {SkyCode}"
+			)));
+		}
+
+		let RestTree = Root.join("Element/Rest/Target/Microsoft/VSCode");
+
+		let Host = RestTree.join("Host");
+
+		Copy_Tree(&Root.join("Element/Sky/Target"), &Host)?;
+
+		for Entry in ["Worker.js", "Worker", "Telemetry"] {
+			let Source = Root.join("Element/Worker/Target").join(Entry);
+
+			if !Source.exists() {
+				continue;
+			}
+
+			let Destination = Host.join(Entry);
+
+			match Source.is_dir() {
+				true => Copy_Tree(&Source, &Destination)?,
+				false => std::fs::copy(&Source, &Destination).map(|_| ())?,
+			}
+		}
+
+		let Serve = RestTree.join("serve.js");
+
+		std::fs::write(&Serve, include_str!("Browser/Serve.mjs"))?;
+
+		println!("Browser host: {}", Serve.display());
+	}
+
 	println!(
 		"\n{}\nThe server tree is at Element/Rest/Target/Microsoft/VSCode.",
 		"Build completed successfully!".green()
 	);
+
+	Ok(())
+}
+
+/// Replace `To` with a copy of every file under `From`.
+fn Copy_Tree(From:&Path, To:&Path) -> std::io::Result<()> {
+	if To.exists() {
+		std::fs::remove_dir_all(To)?;
+	}
+
+	for Each in walkdir::WalkDir::new(From) {
+		let Entry = Each?;
+
+		let Relative = match Entry.path().strip_prefix(From) {
+			Ok(Each) => Each,
+			Err(Cause) => {
+				return Err(std::io::Error::new(
+					std::io::ErrorKind::Other,
+					Cause,
+				));
+			},
+		};
+
+		let Target = To.join(Relative);
+
+		if Entry.file_type().is_dir() {
+			std::fs::create_dir_all(&Target)?;
+		} else if Entry.file_type().is_file() {
+			if let Some(Parent) = Target.parent() {
+				std::fs::create_dir_all(Parent)?;
+			}
+
+			std::fs::copy(Entry.path(), &Target)?;
+		}
+	}
 
 	Ok(())
 }
@@ -168,7 +318,7 @@ fn Ensure_Rest(
 	Ok(())
 }
 
-use std::{collections::HashMap, path::PathBuf};
+use std::{collections::HashMap, path::{Path, PathBuf}};
 
 use colored::Colorize;
 

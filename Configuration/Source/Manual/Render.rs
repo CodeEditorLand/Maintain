@@ -1776,7 +1776,7 @@ fn Shell_Behavior(Shell:&str) -> String {
 
 		"Electron" => {
 			String::from(
-				"The app runs inside an Electron shell. The desktop workbench is loaded by Electron rather than Tauri.",
+				"The app runs inside a Tauri-built Mountain package. The `Electron` shell label is a legacy Electron-compat shim: Wind installs Electron globals over Tauri, Rest polyfills `ipcRenderer`/`process`, and Sky's Electron layout uses Tauri events. No Electron runtime is used.",
 			)
 		},
 
@@ -1842,7 +1842,9 @@ fn ExtensionHost_Behavior(ExtensionHost:&str) -> String {
 
 		"WebWorker" => String::from("Extensions run in a Web Worker host."),
 
-		"GroveWASM" => String::from("Extensions run in the Grove WASM host."),
+		"GroveWASM" => String::from(
+			"No runnable Grove host is launched: GroveWASM profiles are experimental/unavailable and extensions are disabled.",
+		),
 
 		"None" => String::from("No extension host is started."),
 
@@ -1861,7 +1863,9 @@ fn Transport_Behavior(Transport:&str) -> String {
 		},
 
 		"ElectronIPC" => {
-			String::from("Renderer-to-backend traffic uses Electron IPC.")
+			String::from(
+				"The `ElectronIPC` label is a legacy Electron-compat mapping: renderer-to-backend traffic uses Tauri events through the Electron-shaped shim, not Electron IPC.",
+			)
 		},
 
 		"VinegRPC" => {
@@ -1969,6 +1973,10 @@ fn Launch_Profile(Profile:&Profile) -> Vec<String> {
 				"The build runs the Tauri pipeline and emits the native binary `Element/Mountain/Target/{Level}/Mountain` (`.exe` on Windows) with the Tauri resource set; package it as Tauri. The shell variant is `{}` and the workbench entry is `{}`.",
 
 				Profile.Variant, Profile.Dimensions.Workbench
+			));
+
+			Parts.push(String::from(
+				"The `Electron` shell label is a legacy Electron-compat shim on Tauri; no Electron runtime is used.",
 			));
 		},
 

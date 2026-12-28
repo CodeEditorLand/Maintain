@@ -500,6 +500,95 @@ fn workbench_icon_uses_the_variant_recipe() {
 }
 
 #[test]
+fn workbench_icons_keep_the_svg_namespace_and_theme_titlebar_plates() {
+	let root = root();
+
+	let logo = LibraryMaintain::Icon::Workbench::Render(
+		&root,
+		Variant::Enum::RustOnly,
+	)
+	.expect("rust workbench SVG");
+
+	assert!(
+		logo.starts_with("<svg xmlns=\"http://www.w3.org/2000/svg\""),
+		"the standalone product logo is a namespaced SVG document"
+	);
+
+	let dark = LibraryMaintain::Icon::Workbench::Render_Titlebar(
+		&root,
+		Variant::Enum::RustOnly,
+		LibraryMaintain::Icon::Workbench::Theme::Dark,
+	)
+	.expect("dark titlebar SVG");
+
+	assert!(dark.starts_with("<svg xmlns=\"http://www.w3.org/2000/svg\""));
+
+	assert!(dark.contains("viewBox=\"0 0 64 64\""));
+
+	assert!(dark.contains("rx=\"15\" fill=\"#FFFFFF\""));
+
+	assert!(dark.contains("fill=\"#CE422B\""));
+
+	assert!(dark.contains("fill=\"#151515\""));
+
+	assert!(dark.contains("fill-opacity=\"1\""));
+
+	assert!(dark.contains("translate(12 12) scale("));
+
+	assert!(!dark.contains("data-icon-role"));
+
+	let light = LibraryMaintain::Icon::Workbench::Render_Titlebar(
+		&root,
+		Variant::Enum::RustOnly,
+		LibraryMaintain::Icon::Workbench::Theme::Light,
+	)
+	.expect("light titlebar SVG");
+
+	assert!(light.starts_with("<svg xmlns=\"http://www.w3.org/2000/svg\""));
+
+	assert!(light.contains("rx=\"15\" fill=\"#000000\""));
+
+	assert!(light.contains("fill=\"#CE422B\""));
+
+	assert!(light.contains("fill=\"#FFFFFF\""));
+
+	assert!(light.contains("fill-opacity=\"1\""));
+
+	assert!(!light.contains("data-icon-role"));
+
+	let default_light = LibraryMaintain::Icon::Workbench::Render_Titlebar(
+		&root,
+		Variant::Enum::Default,
+		LibraryMaintain::Icon::Workbench::Theme::Light,
+	)
+	.expect("default light titlebar SVG");
+
+	assert!(
+		!default_light.contains("#151515"),
+		"the Default variant's dark accent falls back to white on the black plate"
+	);
+
+	assert!(default_light.contains("fill=\"#FFFFFF\""));
+
+	let reactor = LibraryMaintain::Icon::Workbench::Render_Titlebar(
+		&root,
+		Variant::Enum::Reactor,
+		LibraryMaintain::Icon::Workbench::Theme::Dark,
+	)
+	.expect("reactor titlebar SVG");
+
+	assert!(reactor.contains("A720 720"));
+
+	assert!(reactor.contains("#06B6D4"));
+
+	assert!(!reactor.contains("data-icon-role"));
+
+	assert!(LibraryMaintain::Icon::Raster::Tree(&dark).is_ok());
+
+	assert!(LibraryMaintain::Icon::Raster::Tree(&light).is_ok());
+}
+
+#[test]
 fn workbench_icon_overlays_the_build_owned_copies() {
 	let sandbox = std::env::temp_dir()
 		.join(format!("land-workbench-icon-{}", std::process::id()));
@@ -563,8 +652,8 @@ fn workbench_icon_overlays_the_build_owned_copies() {
 
 	assert_eq!(
 		written.len(),
-		4,
-		"prepared, Rest tree, frontend and sessions bundle copies"
+		12,
+		"three assets across the prepared, Rest tree, frontend and sessions bundle copies"
 	);
 
 	assert_eq!(
@@ -592,6 +681,42 @@ fn workbench_icon_overlays_the_build_owned_copies() {
 		.expect("prepared icon readable"),
 		expected
 	);
+
+	for (Name, Theme) in [
+		(
+			"titlebar-application-icon-dark.svg",
+			LibraryMaintain::Icon::Workbench::Theme::Dark,
+		),
+		(
+			"titlebar-application-icon-light.svg",
+			LibraryMaintain::Icon::Workbench::Theme::Light,
+		),
+	] {
+		let Expected = LibraryMaintain::Icon::Workbench::Render_Titlebar(
+			&sandbox,
+			Variant::Enum::RustOnly,
+			Theme,
+		)
+		.expect("titlebar SVG");
+
+		for Media in [&rest_media, &frontend_media, &sessions_media] {
+			assert_eq!(
+				std::fs::read_to_string(Media.join(Name))
+					.expect("titlebar icon readable"),
+				Expected,
+				"{Name} refreshed under {}",
+				Media.display()
+			);
+		}
+
+		assert_eq!(
+			std::fs::read_to_string(
+				sandbox.join("Element/Rest/Target/Icon").join(Name)
+			)
+			.expect("prepared titlebar icon readable"),
+			Expected
+		);
+	}
 
 	assert!(
 		LibraryMaintain::Icon::Workbench::Publish(

@@ -29,7 +29,7 @@
 //!     parity inputs for the Water RPC handler table;
 //!   - `HandlerRegistry.json` through `Extract::Entry::Handlers::Fn` (287 rows)
 //!     and `Generated/Rest/EffectClaims.rs` through
-//!     `Derive::Relay::Source::Claims` (659 rows);
+//!     `Derive::Relay::Source::Claims` (801 rows);
 //!   - `ChannelServer::Registry::CHANNELS` through
 //!     `Extract::Entry::ChannelServer::Fn` (76 pairs).
 //! - `Entries`: one row per IPC channel (584), one per handler-only wire (114),

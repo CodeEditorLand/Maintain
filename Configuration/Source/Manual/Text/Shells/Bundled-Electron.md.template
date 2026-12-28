@@ -10,7 +10,7 @@
 
 ## When to use this shell
 
-Use Bundled/Electron when an Electron shell should boot the bundled workbench directly.
+Use `Bundled/Electron` for the legacy Electron-compat shell variant on Tauri that boots the bundled desktop workbench directly. No Electron runtime is used.
 
 This shell uses the workbench entry `{{WorkbenchEntry}}` and the shell page `{{ShellPage}}`. With no `--Flavor`, it selects the default flavor list {{DefaultFlavor}}, resolves the **{{IconLabel}}** icon, and lands on {{LandRouteCode}}. Its default pack and boot values are {{PackCode}} and {{BootCode}}.
 

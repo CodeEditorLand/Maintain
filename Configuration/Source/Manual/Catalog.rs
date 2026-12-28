@@ -73,8 +73,8 @@ pub fn Fn(LandRoot:&Path) -> Result<Catalog, String> {
 	for Each in &Resolved {
 		let Row = Rows
 			.iter()
-			.find(|Row| Row.Profile == Each.Name)
-			.ok_or_else(|| format!("profile {} has no Route row", Each.Name))?;
+			.find(|Row| Row.Profile == Each.Base)
+			.ok_or_else(|| format!("profile {} has no Route row", Each.Base))?;
 
 		let Preset = Tables
 			.Presets
@@ -413,7 +413,7 @@ fn Shell_Summary(Name:&str) -> String {
 
 		"Electron" => {
 			String::from(
-				"Electron shell that loads the desktop workbench rather than Tauri.",
+				"Legacy Electron-compat shim label on Tauri: the Tauri-built Mountain package loads the desktop workbench with Electron-shaped globals and polyfills; no Electron runtime is used.",
 			)
 		},
 
@@ -437,7 +437,7 @@ fn Shell_Summary(Name:&str) -> String {
 
 		"Bundled/Electron" => {
 			String::from(
-				"Bundled Electron workbench booted directly from the bundle.",
+				"Legacy Electron-compat shell variant on Tauri that boots the bundled desktop workbench directly; no Electron runtime is used.",
 			)
 		},
 
