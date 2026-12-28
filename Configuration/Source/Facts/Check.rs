@@ -353,7 +353,7 @@ fn Verify_Store_Digests(Store:&Path) -> Vec<Problem> {
 pub fn Fn(Root:&Path, Deep:bool) -> Report {
 	let Directory = Root.join(crate::Facts::Directory);
 
-	let Store = Root.join("Target").join("Knowledge.redb");
+	let Store = Root.join(Common::Profile::Layout::Build::StoreFile::Const);
 
 	let Store_Key = match std::fs::metadata(&Store) {
 		Ok(Metadata) => {

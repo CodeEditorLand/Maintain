@@ -28,7 +28,9 @@ pub(crate) fn Fn(Profile:&str, Environment:&HashMap<String, String>) {
 	};
 
 	for Tier in ["debug", "release"] {
-		let Base = Root.join("Target").join(Tier);
+		let Base = Root
+			.join(Common::Profile::Layout::Build::TargetDirectory::Const)
+			.join(Tier);
 
 		let Some(Bundle) = Bundles
 			.iter()

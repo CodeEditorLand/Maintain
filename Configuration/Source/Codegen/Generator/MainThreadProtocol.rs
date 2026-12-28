@@ -79,7 +79,8 @@ mod Constants {
 /// Returns `Enum::Manifest` when facts or policy cannot be read, parsed or
 /// derived, or when the rendered table or write is refused.
 pub fn Fn(LandRoot:&Path, DryRun:bool) -> Type<bool> {
-	let Store_Path = LandRoot.join("Target").join("Knowledge.redb");
+	let Store_Path =
+		LandRoot.join(Common::Profile::Layout::Build::StoreFile::Const);
 
 	let Facts =
 		Store::Upstream::VSCodeProtocol::Read(&Store_Path).map_err(|Why| {
@@ -129,12 +130,13 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> Type<bool> {
 	)?;
 
 	if !DryRun {
-		Publish(&LandRoot.join("Target").join("Knowledge.redb"), &Derived_Rows)
-			.map_err(|Why| {
-				Enum::Manifest(format!(
-					"main-thread protocol derived store: {Why}"
-				))
-			})?;
+		Publish(
+			&LandRoot.join(Common::Profile::Layout::Build::StoreFile::Const),
+			&Derived_Rows,
+		)
+		.map_err(|Why| {
+			Enum::Manifest(format!("main-thread protocol derived store: {Why}"))
+		})?;
 	}
 
 	Ok(Emitted.Changed)
@@ -2947,6 +2949,69 @@ mod Tests {
 				"Split requires RawRelay, MountainForward and SideEffect NonOverlapping",
 			)
 		}));
+	}
+
+	#[test]
+	fn Contract_Accepts_Explicit_Non_Overlapping_Split() {
+		let mut Errors = Vec::new();
+
+		let Row = json!({
+			"Event": false,
+			"EventForwarding": "None",
+			"Guard": null,
+			"Method": "$sample",
+			"MountainForward": true,
+			"MountainReply": "RelayResult",
+			"ObjectKey": "sample",
+			"Origin": "ExtHost",
+			"Owner": "Split",
+			"ProviderIdOwner": null,
+			"RawRelay": true,
+			"Refresh": null,
+			"Register": false,
+			"RequiresReplyRouting": true,
+			"ReturnType": "Promise<number>",
+			"ReturnVoid": false,
+			"SideEffect": "NonOverlapping",
+			"StockReply": "None",
+		});
+
+		Validate_Contract("MainThreadSampleShape/$sample", &Row, &mut Errors);
+
+		assert!(
+			Errors.is_empty(),
+			"explicit non-overlapping Split must be accepted: {Errors:?}"
+		);
+	}
+
+	#[test]
+	fn Contract_Rejects_Missing_Explicit_Contract_Fields() {
+		let mut Errors = Vec::new();
+
+		let Row = json!({
+			"Event": false,
+			"Method": "$sample",
+			"Owner": "StockRenderer",
+			"ReturnType": "void",
+		});
+
+		Validate_Contract("MainThreadSampleShape/$sample", &Row, &mut Errors);
+
+		assert!(Errors.iter().any(|Each| {
+			Each.contains("RawRelay must be true iff Owner is not Mountain")
+		}));
+
+		assert!(Errors.iter().any(|Each| {
+			Each.contains("Owner StockRenderer requires a generated Guard")
+		}));
+
+		assert!(Errors.iter().any(|Each| Each.contains("invalid StockReply")));
+
+		assert!(
+			Errors
+				.iter()
+				.any(|Each| Each.contains("ObjectKey must be non-empty"))
+		);
 	}
 
 	#[test]

@@ -149,7 +149,7 @@ pub fn Run(Options:&Options::Struct) -> Report::Report {
 
 	let mut Report = Report::Report::New("profiles");
 
-	let Generated = Root.join(".config/land/generated");
+	let Generated = Root.join(Common::Profile::Layout::Build::GeneratedDirectory::Const);
 
 	let Source = Read_TOML(
 		&mut Report,

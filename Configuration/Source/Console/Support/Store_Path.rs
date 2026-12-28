@@ -19,7 +19,7 @@ pub fn Fn(Store:Option<String>) -> Result<PathBuf, String> {
 			let LandRoot = crate::Runtime::Root::Fn::Fn()
 				.map_err(|_| String::from("resolve the Land root"))?;
 
-			Ok(LandRoot.join("Target").join("Knowledge.redb"))
+			Ok(LandRoot.join(Common::Profile::Layout::Build::StoreFile::Const))
 		},
 	}
 }

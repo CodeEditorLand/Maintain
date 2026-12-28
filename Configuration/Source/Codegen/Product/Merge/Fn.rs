@@ -34,7 +34,7 @@
 pub fn Fn(LandRoot:&Path, DryRun:bool) -> Type<Emit::Struct::Struct> {
 	let Values = super::super::Environment::Fn::Fn(LandRoot)?;
 
-	let At = LandRoot.join("Element/Sky/Public/product.json");
+	let At = LandRoot.join(Common::Profile::Layout::Manifest::ProductManifest::Const);
 
 	let Current = M!(fs::read_to_string(&At) |> Default);
 

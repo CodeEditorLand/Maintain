@@ -30,7 +30,7 @@
 //!   `reactor`, `features`, `airFeatures`, `route`, `landRoute`, `variant`,
 //!   `bundleVariant`, `flavor`, `icon`, `outDir`, `staging`,
 //!   `requiresDebugRepl`, `bundleMode`, `commands`, `cargoProfile`, `release`,
-//!   `shell`, `preset`, `packagePath` and `buildId`.
+//!   `shell`, `preset`, `packagePath`, `buildId` and `toolchain`.
 //! - `MUST` refuse when the generated TOML, the descriptor and the FeatureCore
 //!   snapshot disagree, when a required gate is missing from the FeatureCore
 //!   closure, or when an explicit `--Env` override or ambient process
@@ -150,6 +150,10 @@ pub struct Struct {
 	/// The resolved `LandBundleBuildID` for the base route plan row.
 	#[serde(rename = "buildId")]
 	pub Build_ID:String,
+
+	/// The pinned toolchain requirements for the profile's build tools.
+	#[serde(rename = "toolchain")]
+	pub Toolchain:Vec<crate::Dependency::Toolchain::Row>,
 }
 
 /// The resolved build context: the canonical plan plus the pieces the build
@@ -350,7 +354,7 @@ fn Resolve_Generated(
 	Config:&Configuration::Struct,
 ) -> Type<Context> {
 	let Toml_Path = LandRoot
-		.join(".config/land/generated/profiles")
+		.join(Common::Profile::Layout::Build::GeneratedProfilesDirectory::Const)
 		.join(format!("{Name}.toml"));
 
 	let Toml_Text = std::fs::read_to_string(&Toml_Path).map_err(|Cause| {
@@ -810,16 +814,13 @@ fn Resolve_Generated(
 	let Out_Dir = match Rest_Kind {
 		true => String::from("Element/Rest/Target/Microsoft/VSCode"),
 
-		false => {
-			format!(
-				"Target/{}",
-				match Descriptor.Cargo_Profile == "dev" {
-					true => "debug",
+		false => Common::Profile::Layout::Build::ProfileOutputDirectory(
+			match Descriptor.Cargo_Profile == "dev" {
+				true => "debug",
 
-					false => "release",
-				}
-			)
-		},
+				false => "release",
+			},
+		),
 	};
 
 	let Staging = format!("{}/{}/{}", Descriptor.Preset, Icon.Label(), Name);
@@ -881,6 +882,8 @@ fn Resolve_Generated(
 		Package_Path:Staging,
 
 		Build_ID:Decision.BuildID.clone(),
+
+		Toolchain:crate::Dependency::Toolchain::Rows(),
 	};
 
 	let Entry = Entry_For(LandRoot, Config, Descriptor.Base, &Route_Row)?;
@@ -1076,16 +1079,13 @@ fn Resolve_Custom(
 	let Out_Dir = match Server_Shell {
 		true => String::from("Element/Rest/Target/Microsoft/VSCode"),
 
-		false => {
-			format!(
-				"Target/{}",
-				match Cargo_Profile.as_str() {
-					"dev" => "debug",
+		false => Common::Profile::Layout::Build::ProfileOutputDirectory(
+			match Cargo_Profile.as_str() {
+				"dev" => "debug",
 
-					_ => "release",
-				}
-			)
-		},
+				_ => "release",
+			},
+		),
 	};
 
 	let Shell = match Preset_Shell.is_empty() {
@@ -1166,6 +1166,8 @@ fn Resolve_Custom(
 		Package_Path:Staging,
 
 		Build_ID:Decision.BuildID.clone(),
+
+		Toolchain:crate::Dependency::Toolchain::Rows(),
 	};
 
 	Ok(Context {
@@ -1630,6 +1632,7 @@ mod Tests {
 			"requiresDebugRepl",
 			"bundleMode",
 			"commands",
+			"toolchain",
 		] {
 			assert!(Value.get(Key).is_some(), "missing JSON key {Key}");
 		}

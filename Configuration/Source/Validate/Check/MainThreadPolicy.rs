@@ -10,6 +10,13 @@
 //!   forwarding without an explicit non-overlapping side-effect contract) as an
 //!   `Error`, every non-fatal finding as a `Warning`, and one `Pass` row with
 //!   the inferred/authored counts.
+//! - `Run` also runs the generated-contract structural conformance dry run
+//!   (`Codegen::Generator::MainThreadProtocol::Fn(Root, true)`): every upstream
+//!   `MainThread*Shape` method must derive one row with an explicit ownership
+//!   contract, no row may be an implicit Split, and raw relay plus Mountain
+//!   forwarding is refused unless the row is an explicit Split with `SideEffect
+//!   = NonOverlapping`. A dry run writes neither the generated TypeScript
+//!   projection nor the derived redb rows.
 //! - `MUST NOT` write policy or generated output (mechanism: read-only calls).
 //!
 //! ## Limits
@@ -24,7 +31,7 @@ pub fn Run(Options:&Options::Struct) -> Report::Report {
 
 	let mut Output = Report::Report::New("main-thread-policy");
 
-	let Store = Root.join("Target").join("Knowledge.redb");
+	let Store = Root.join(Common::Profile::Layout::Build::StoreFile::Const);
 
 	let Facts = match Store::Upstream::VSCodeProtocol::Read(&Store) {
 		Ok(Facts) => Facts,
@@ -100,6 +107,23 @@ pub fn Run(Options:&Options::Struct) -> Report::Report {
 					Result.AuthoredOwnershipCount
 				),
 			);
+
+			match crate::Codegen::Generator::MainThreadProtocol::Fn(
+				&Root, true,
+			) {
+				Ok(_) => Output.Pass(
+					"contract rows",
+
+					"every upstream MainThread method has an explicit ownership contract; raw relay and Mountain forwarding are mutually exclusive unless the row is an explicit Split with NonOverlapping side effects",
+				),
+
+				Err(Why) => Output.Error(
+					"contract rows",
+					&format!(
+						"generated MainThread ownership contract is not conformant: {Why}"
+					),
+				),
+			}
 		},
 	}
 

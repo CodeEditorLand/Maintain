@@ -113,7 +113,7 @@ fn Store_Rows(
 pub fn Read(Root:&Path) -> Result<Knowledge, String> {
 	let Dir = Root.join(super::Contract::FactsDirectory);
 
-	let Store = Root.join("Target").join("Knowledge.redb");
+	let Store = Root.join(Common::Profile::Layout::Build::StoreFile::Const);
 
 	let mut Knowledge = Knowledge::default();
 

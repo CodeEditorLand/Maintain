@@ -33,7 +33,7 @@
 /// Returns `Enum::Manifest` when the store cannot be read, a provider fails
 /// validation, or the target cannot be written.
 pub fn Fn(LandRoot:&Path, DryRun:bool) -> Type<bool> {
-	let StorePath = LandRoot.join("Target").join("Knowledge.redb");
+	let StorePath = LandRoot.join(Common::Profile::Layout::Build::StoreFile::Const);
 
 	// R17: the store is legacy-only; without it the provider rows are derived
 	// from `Common::Workbench::IPC::Channel::Route::Swallow`, the single

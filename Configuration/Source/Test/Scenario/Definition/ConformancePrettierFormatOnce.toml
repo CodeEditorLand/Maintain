@@ -33,7 +33,7 @@ ID = "statusbar"
 Area = "statusbar"
 Title = "Prettier status item is still exactly one after formatting"
 Action = "observe"
-Arguments = { observer = "statusbar", name = "statusbar", ready_path = "entries", assertions = '[{"id":"statusbar.prettier.exactly-once","kind":"count","path":"entries[id=prettier.status]","expected":1},{"id":"statusbar.prettier.text","kind":"equal","path":"entries[id=prettier.status][0].text","expected":"Prettier"}]' }
+Arguments = { observer = "statusbar", name = "statusbar", ready_path = "entries", assertions = '[{"id":"statusbar.prettier.exactly-once","kind":"count","path":"entries[id=prettier.status]","expected":1},{"id":"statusbar.prettier.text","kind":"equal","path":"entries[id=prettier.status][0].text","expected":"Prettier"},{"id":"statusbar.prettier.aria","kind":"equal","path":"entries[id=prettier.status][0].ariaLabelNormalized","expected":"check Prettier"}]' }
 
 [[Steps]]
 ID = "dom-ids"

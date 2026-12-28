@@ -32,7 +32,8 @@
 /// names the owner pid and the lock path) or when the lock file cannot be
 /// opened or locked.
 pub fn Fn(LandRoot:&Path) -> Result<Guard::Struct, Enum> {
-	let Target = LandRoot.join("Target");
+	let Target =
+		LandRoot.join(Common::Profile::Layout::Build::TargetDirectory::Const);
 
 	let Lock = Target.join("Build.lock");
 

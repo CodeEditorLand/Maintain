@@ -61,14 +61,16 @@ pub fn Fingerprint_Of(
 }
 
 /// Generated output directory, relative to the Land root.
-pub const ArtifactDirectory:&str = ".config/land/generated/knowledge-dce";
+pub const ArtifactDirectory:&str =
+	Common::Profile::Layout::Build::GeneratedKnowledgeDCEDirectory::Const;
 
 /// Generated Rust-side profile descriptors (96 profiles).
 pub const ProfileDescriptorsSource:&str =
-	".config/land/generated/Profile_Descriptors.rs";
+	Common::Profile::Layout::Build::GeneratedProfileDescriptorsFile::Const;
 
 /// Generated resolved profile environments, one `<name>.toml` per profile.
-pub const ProfileEnvDirectory:&str = ".config/land/generated/profiles";
+pub const ProfileEnvDirectory:&str =
+	Common::Profile::Layout::Build::GeneratedProfilesDirectory::Const;
 
 /// Generated capability tier table (allowed values + defaults).
 pub const TierTableSource:&str = "Element/Wind/Source/Utility/Tier.ts";

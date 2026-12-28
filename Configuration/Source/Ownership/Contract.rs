@@ -39,7 +39,7 @@ pub const TypeScript_Projection_Relative:&str =
 
 /// Human-readable TOML map artifact; never parsed for build decisions.
 pub const Map_Artifact_Relative:&str =
-	".config/land/generated/ownership/Ownership.toml";
+	Common::Profile::Layout::Build::GeneratedOwnershipFile::Const;
 
 /// Storage: checked-in artifact.
 pub const Storage_CheckedIn:&str = "CheckedIn";

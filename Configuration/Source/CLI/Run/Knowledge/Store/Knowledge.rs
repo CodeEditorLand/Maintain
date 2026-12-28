@@ -17,7 +17,7 @@ pub fn Fn(Ingest:Option<String>, Store:Option<String>, Show:bool) -> Type<()> {
 	// A stable address, not scratch: the store is derived, so it may be
 	// rebuilt, but every verb must find it without being told where.
 	let Store = Store.unwrap_or_else(|| {
-		LandRoot.join("Target").join("Knowledge.redb").display().to_string()
+		LandRoot.join(Common::Profile::Layout::Build::StoreFile::Const).display().to_string()
 	});
 
 	if Show {

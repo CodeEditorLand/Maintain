@@ -10,4 +10,5 @@
 //!   contract.
 
 /// The store path used to locate the generated fact tree.
-pub(crate) const Const:&str = "Target/Knowledge.redb";
+pub(crate) const Const:&str =
+	Common::Profile::Layout::Build::StoreFile::Const;

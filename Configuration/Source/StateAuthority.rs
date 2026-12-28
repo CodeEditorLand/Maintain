@@ -1443,7 +1443,7 @@ pub fn Publish_To(
 pub fn Publish(Root:&std::path::Path) -> Result<usize, String> {
 	let Output = Fn(Root)?;
 
-	Publish_To(&Root.join("Target").join("Knowledge.redb"), &Output)
+	Publish_To(&Root.join(Common::Profile::Layout::Build::StoreFile::Const), &Output)
 }
 
 /// The state-authority derivation domain.

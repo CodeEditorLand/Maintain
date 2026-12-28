@@ -268,7 +268,7 @@ pub const Rules:&[Rule] = &[
 
 /// Roots walked for `.json` artifacts outside `Element/**/Generated/**`.
 const Config_Roots:&[&str] = &[
-	".config/land/generated",
+	Common::Profile::Layout::Build::GeneratedDirectory::Const,
 	".config/land/state-authority",
 	"Element/Maintain/Model",
 	"Element/Maintain/Configuration/Validate",

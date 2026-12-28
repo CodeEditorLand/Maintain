@@ -403,7 +403,7 @@ pub(crate) fn With_Supplied_Environment(
 				Enum::Command(format!("current directory: {Cause}"))
 			})?;
 
-			let Knowledge = Root.join("Target/Knowledge.redb");
+			let Knowledge = Root.join(Common::Profile::Layout::Build::StoreFile::Const);
 
 			if !crate::Build::Driver::Export::Store::Absent::Fn(&Knowledge) {
 				Store::Contract::Constraint::Write(&Knowledge, &[Row.clone()])
@@ -457,7 +457,7 @@ pub(crate) fn With_Supplied_Environment(
 				Enum::Command(format!("current directory: {Cause}"))
 			})?;
 
-			let Knowledge = Root.join("Target/Knowledge.redb");
+			let Knowledge = Root.join(Common::Profile::Layout::Build::StoreFile::Const);
 
 			let Selection = Store::Contract::Selection::Derive::Fn(
 				Row,

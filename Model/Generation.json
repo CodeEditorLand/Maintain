@@ -1016,6 +1016,38 @@
 			"Renderer": "Raw",
 			"Effect": "Emit the Rust and TypeScript URI-scheme registry projections from the Common scheme table when their bytes differ",
 			"Gate": "CodegenCheck"
+		},
+		{
+			"ID": "Maintain.Codegen.TerminalRegistry",
+			"Owner": "Maintain",
+			"Producer": "Maintain Codegen TerminalRegistry",
+			"Source": "Element/Maintain/Configuration/Source/Codegen/Generator/TerminalRegistry.rs",
+			"Version": "1.0.0",
+			"Schema": "Land.Codegen.TerminalRegistry/1",
+			"Certificate": "",
+			"CertificatePolicy": "GateOnly",
+			"Regen": "cargo run -q -p Maintain -- Codegen TerminalRegistry",
+			"Policy": "CheckedIn",
+			"Status": "Registered",
+			"Model": "Common::Terminal::Table rows validated by Common::Terminal::Validate::Table",
+			"Inputs": [
+				"Element/Common/Configuration/Source/Terminal/Table.rs",
+				"Element/Common/Configuration/Source/Terminal/Shell.rs",
+				"Element/Common/Configuration/Source/Terminal/Profile.rs",
+				"Element/Common/Configuration/Source/Terminal/DefaultStep.rs",
+				"Element/Common/Configuration/Source/Terminal/Environment.rs",
+				"Element/Common/Configuration/Source/Terminal/Osc.rs",
+				"Element/Common/Configuration/Source/Terminal/Pty.rs",
+				"Element/Common/Configuration/Source/Terminal/Persistence.rs",
+				"Element/Common/Configuration/Source/Terminal/Validate.rs"
+			],
+			"Outputs": [
+				"Element/Common/Configuration/Source/Generated/TerminalRegistry.rs",
+				"Element/Common/TypeScript/Generated/TerminalRegistry.ts"
+			],
+			"Renderer": "Raw",
+			"Effect": "Emit the Rust and TypeScript terminal registry projections from the Common terminal table when their bytes differ",
+			"Gate": "CodegenCheck"
 		}
 	],
 	"Artifacts": [

@@ -2,18 +2,18 @@
 //!
 //! ## Contract
 //!
-//! - `Path::Fn(Program:&str) -> Option<PathBuf>`: for a bare name (no path
-//!   separator), search the live `PATH` in order for the literal name when it
-//!   already carries an extension, else for the host's executable suffixes
-//!   (`PATHEXT` on Windows, defaulting to `.COM;.EXE;.BAT;.CMD`; the literal
-//!   name elsewhere); the first file found wins.
+//! - `Path::Fn(Program:&str) -> Option<PathBuf>`: delegates to the one shared
+//!   `Hosted::Environment::Toolchain::Search::Path` over the live `PATH` and
+//!   the host's executable suffixes (`PATHEXT` on Windows, defaulting to
+//!   `.COM;.EXE;.BAT;.CMD`; the literal name elsewhere); the first file found
+//!   wins.
 //! - `Fn::Fn(Program:&str) -> String`: the path `Path::Fn` found, else
 //!   `Program` unchanged, so a caller can hand the answer straight to
 //!   `std::process::Command::new`.
 //! - `MUST` leave a name carrying a path separator (relative or absolute path)
 //!   unchanged (mechanism: `Path::Fn` returns `None` for such a name).
 //! - `MUST` check the live `PATH` on every call, not a cached list (mechanism:
-//!   `std::env::var_os` is read per call).
+//!   `Hosted::Environment::Read::Os` is read per call).
 //!
 //! ## Limits
 //!
@@ -26,10 +26,8 @@
 //! `sh.exe`; one resolver makes the process seam find the same executable a
 //! user's shell would.
 //!
-//! Schema index: `Resolve` declares its three leaves.
+//! Schema index: `Resolve` declares its two leaves.
 
 pub mod Fn;
 
 pub mod Path;
-
-pub mod Suffixes;

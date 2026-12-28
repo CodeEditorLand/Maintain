@@ -40,7 +40,7 @@ pub fn Fn() -> Result<(), String> {
 		format!("mountain generated gate temp dir: {Cause}")
 	})?;
 
-	let LiveStore = LandRoot.join("Target").join("Knowledge.redb");
+	let LiveStore = LandRoot.join(Common::Profile::Layout::Build::StoreFile::Const);
 
 	macro_rules! Facts_Seed {
 		($Family:ident, $Name:expr) => {{

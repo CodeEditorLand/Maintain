@@ -19,7 +19,7 @@ pub(crate) fn Fn<T:serde::de::DeserializeOwned>(
 
 	Relative:&str,
 ) -> Result<Vec<T>, String> {
-	let Store = LandRoot.join("Target").join("Knowledge.redb");
+	let Store = LandRoot.join(Common::Profile::Layout::Build::StoreFile::Const);
 
 	let Table:Option<Result<Vec<serde_json::Value>, String>> = match Relative {
 		"Element/Rest/Generated/Fact/schemas.json" => {

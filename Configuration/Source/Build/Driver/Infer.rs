@@ -47,7 +47,7 @@
 pub fn Fn(DryRun:bool) -> crate::Runtime::Error::Result::Type<()> {
 	let Root = crate::Runtime::Root::Fn::Fn()?;
 
-	let Knowledge = Root.join("Target/Knowledge.redb");
+	let Knowledge = Root.join(Common::Profile::Layout::Build::StoreFile::Const);
 
 	let Profile = String::from("Infer");
 

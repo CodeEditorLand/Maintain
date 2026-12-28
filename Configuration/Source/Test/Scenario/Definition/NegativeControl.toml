@@ -1,9 +1,15 @@
-# Typed assertion negative control (no launch).
+# Typed assertion and conformance-invariant negative control (no launch).
 #
-# Every step uses the typed `assert` action over an inline JSON observation.
-# Wrong assertions are declared with Expect = "fail": the runner inverts the
-# failed verdict into PASS, so a broken evaluator that accepted a wrong
-# assertion would fail this scenario instead of passing silently.
+# Every step uses an inline JSON observation: the first block exercises the
+# typed `assert` action, the second block exercises `conformance-assert` over
+# positive fixtures and deliberately broken observations (duplicate Prettier
+# status item, wrong accessible name, duplicate DOM id, duplicate SCM row, two
+# SCM providers, wrong Git index round trip, edit applied twice, second format
+# version bump, duplicate toast/dialog/command, duplicate language providers,
+# failed extension activation, wrong-SHA package binding and duplicate/unknown
+# effects). Wrong fixtures are declared with Expect = "fail": the runner
+# inverts the failed verdict into PASS, so a broken evaluator that accepted a
+# wrong fixture would fail this scenario instead of passing silently.
 
 Schema = "land.scenario-runner.scenario/1"
 ID = "runner-negative-control"
@@ -134,4 +140,209 @@ Area = "assertion"
 Title = "A missing observation path never passes equality"
 Action = "assert"
 Arguments = { actual = '{"value":1}', assertions = '[{"kind":"equal","path":"missing","expected":null}]' }
+Expect = "fail"
+
+# ---------------------------------------------------------------------------
+# Packaged conformance invariants: positive fixtures pass, deliberately
+# broken observations (duplicates, wrong aria, wrong Git rows, wrong package
+# binding, duplicate effects) fail. These are pure inline observations, so the
+# scenario runs without launching a packaged app.
+# ---------------------------------------------------------------------------
+
+[[Steps]]
+ID = "conformance-statusbar-pass"
+Area = "conformance"
+Title = "Positive status bar, duplicate and DOM identity fixture passes"
+Action = "conformance-assert"
+Arguments = { actual = '{"dom":{"ids":["workbench.parts.statusbar","workbench.parts.editor"],"rootPresent":true},"statusbar":{"entries":[{"ariaLabel":"check  Prettier","ariaLabelNormalized":"check Prettier","codiconClasses":["codicon","codicon-check"],"id":"esbenp.prettier-vscode.prettier.status","text":"Prettier","title":null,"visible":true}]}}', invariants = '[{"id":"statusbar.prettier.once","kind":"status-item-once","observation":"statusbar","itemId":"prettier.status","text":"Prettier","ariaContains":"check","ariaEquals":"check Prettier","codiconContains":"codicon-check","requireVisible":true},{"id":"statusbar.duplicates.absent","kind":"statusbar-duplicates-absent","observation":"statusbar"},{"id":"dom.ids.unique","kind":"dom-ids-unique","observation":"dom"}]' }
+
+[[Steps]]
+ID = "conformance-statusbar-duplicate-fails"
+Area = "conformance"
+Title = "Duplicate Prettier status item fails the once and duplicate invariants"
+Action = "conformance-assert"
+Arguments = { actual = '{"dom":{"ids":["workbench.parts.statusbar"],"rootPresent":true},"statusbar":{"entries":[{"ariaLabel":"check  Prettier","ariaLabelNormalized":"check Prettier","codiconClasses":["codicon-check"],"id":"prettier.status","text":"Prettier","title":"Prettier","visible":true},{"ariaLabel":"check  Prettier","ariaLabelNormalized":"check Prettier","codiconClasses":["codicon-check"],"id":"prettier.status","text":"Prettier","title":"Prettier","visible":true}]}}', invariants = '[{"id":"statusbar.prettier.once","kind":"status-item-once","observation":"statusbar","itemId":"prettier.status","text":"Prettier","ariaContains":"check","ariaEquals":"check Prettier","codiconContains":"codicon-check","requireVisible":true},{"id":"statusbar.duplicates.absent","kind":"statusbar-duplicates-absent","observation":"statusbar"},{"id":"dom.ids.unique","kind":"dom-ids-unique","observation":"dom"}]' }
+Expect = "fail"
+
+[[Steps]]
+ID = "conformance-statusbar-aria-exact-fails"
+Area = "conformance"
+Title = "A Prettier status item with the wrong accessible name fails the exact aria check"
+Action = "conformance-assert"
+Arguments = { actual = '{"dom":{"ids":["workbench.parts.statusbar"],"rootPresent":true},"statusbar":{"entries":[{"ariaLabel":"Prettier","ariaLabelNormalized":"Prettier","codiconClasses":["codicon-check"],"id":"prettier.status","text":"Prettier","title":null,"visible":true}]}}', invariants = '[{"id":"statusbar.prettier.once","kind":"status-item-once","observation":"statusbar","itemId":"prettier.status","text":"Prettier","ariaContains":"check","ariaEquals":"check Prettier","codiconContains":"codicon-check","requireVisible":true},{"id":"statusbar.duplicates.absent","kind":"statusbar-duplicates-absent","observation":"statusbar"},{"id":"dom.ids.unique","kind":"dom-ids-unique","observation":"dom"}]' }
+Expect = "fail"
+
+[[Steps]]
+ID = "conformance-dom-duplicate-fails"
+Area = "conformance"
+Title = "Duplicate workbench DOM ids fail the DOM identity invariant"
+Action = "conformance-assert"
+Arguments = { actual = '{"dom":{"ids":["workbench.parts.statusbar","workbench.parts.statusbar"],"rootPresent":true}}', invariants = '[{"id":"dom.ids.unique","kind":"dom-ids-unique","observation":"dom"}]' }
+Expect = "fail"
+
+[[Steps]]
+ID = "conformance-scm-pass"
+Area = "conformance"
+Title = "Positive one-provider and exact Git row fixture passes"
+Action = "conformance-assert"
+Arguments = { actual = '{"git":{"porcelain":[{"indexStatus":" ","path":"src/app.js","worktreeStatus":"M"},{"indexStatus":"?","path":"notes/untracked-note.txt","worktreeStatus":"?"}]},"scm":{"document":{"providerRows":1,"rows":[{"groupLike":false,"hasResource":true,"name":"app.js","text":"app.js M src","tooltip":"Modified"},{"groupLike":false,"hasResource":true,"name":"untracked-note.txt","text":"untracked-note.txt U notes","tooltip":"Untracked"}]},"domHandleIds":["scm0"],"handleKeys":["scm0"],"providerCount":1,"providerCountContextKey":1,"repositories":[{"handle":"scm0","id":"scm0","rootURI":"file:///D:/repo"}],"repositoryCount":1,"servicePresent":true}}', invariants = '[{"id":"scm.provider.once","kind":"scm-provider-once","observation":"scm"},{"id":"scm.rows.match-git","kind":"scm-rows-match-git","observation":"scm","gitObservation":"git"}]' }
+
+[[Steps]]
+ID = "conformance-scm-duplicate-row-fails"
+Area = "conformance"
+Title = "A duplicated SCM row fails the exact Git row multiset invariant"
+Action = "conformance-assert"
+Arguments = { actual = '{"git":{"porcelain":[{"indexStatus":" ","path":"src/app.js","worktreeStatus":"M"},{"indexStatus":"?","path":"notes/untracked-note.txt","worktreeStatus":"?"}]},"scm":{"document":{"providerRows":1,"rows":[{"groupLike":false,"hasResource":true,"name":"app.js","text":"app.js M src","tooltip":"Modified"},{"groupLike":false,"hasResource":true,"name":"app.js","text":"app.js M src","tooltip":"Modified"},{"groupLike":false,"hasResource":true,"name":"untracked-note.txt","text":"untracked-note.txt U notes","tooltip":"Untracked"}]},"domHandleIds":["scm0"],"handleKeys":["scm0"],"providerCount":1,"providerCountContextKey":1,"repositories":[{"handle":"scm0","id":"scm0","rootURI":"file:///D:/repo"}],"repositoryCount":1,"servicePresent":true}}', invariants = '[{"id":"scm.provider.once","kind":"scm-provider-once","observation":"scm"},{"id":"scm.rows.match-git","kind":"scm-rows-match-git","observation":"scm","gitObservation":"git"}]' }
+Expect = "fail"
+
+[[Steps]]
+ID = "conformance-scm-two-providers-fails"
+Area = "conformance"
+Title = "Two SCM providers fail the one-provider invariant"
+Action = "conformance-assert"
+Arguments = { actual = '{"git":{"porcelain":[{"indexStatus":" ","path":"src/app.js","worktreeStatus":"M"}]},"scm":{"document":{"providerRows":2,"rows":[{"groupLike":false,"hasResource":true,"name":"app.js","text":"app.js M src","tooltip":"Modified"}]},"domHandleIds":["scm0","scm1"],"handleKeys":["scm0","scm1"],"providerCount":2,"providerCountContextKey":2,"repositories":[{"handle":"scm0","id":"scm0","rootURI":"file:///D:/repo"},{"handle":"scm1","id":"scm1","rootURI":"file:///D:/repo2"}],"repositoryCount":2,"servicePresent":true}}', invariants = '[{"id":"scm.provider.once","kind":"scm-provider-once","observation":"scm"},{"id":"scm.rows.match-git","kind":"scm-rows-match-git","observation":"scm","gitObservation":"git"}]' }
+Expect = "fail"
+
+[[Steps]]
+ID = "conformance-git-roundtrip-pass"
+Area = "conformance"
+Title = "Positive real Git stage and unstage fixture passes"
+Action = "conformance-assert"
+Arguments = { actual = '{"git-staged":{"cachedPaths":["src/app.js"],"porcelain":[{"indexStatus":"M","path":"src/app.js","worktreeStatus":" "}]},"git-unstaged":{"cachedPaths":[],"porcelain":[{"indexStatus":" ","path":"src/app.js","worktreeStatus":"M"}]}}', invariants = '[{"id":"git.stage-unstage.roundtrip","kind":"git-action-round-trip","stageObservation":"git-staged","unstageObservation":"git-unstaged","path":"src/app.js","worktreeStatus":"M"}]' }
+
+[[Steps]]
+ID = "conformance-git-roundtrip-fails"
+Area = "conformance"
+Title = "An unstage that leaves the path cached fails the Git round-trip invariant"
+Action = "conformance-assert"
+Arguments = { actual = '{"git-staged":{"cachedPaths":["src/app.js"],"porcelain":[{"indexStatus":"M","path":"src/app.js","worktreeStatus":" "}]},"git-unstaged":{"cachedPaths":["src/app.js"],"porcelain":[{"indexStatus":"M","path":"src/app.js","worktreeStatus":" "}]}}', invariants = '[{"id":"git.stage-unstage.roundtrip","kind":"git-action-round-trip","stageObservation":"git-staged","unstageObservation":"git-unstaged","path":"src/app.js","worktreeStatus":"M"}]' }
+Expect = "fail"
+
+[[Steps]]
+ID = "conformance-edit-once-pass"
+Area = "conformance"
+Title = "Positive one-edit fixture passes"
+Action = "conformance-assert"
+Arguments = { actual = '{"afterText":"MARKbase\n","afterVersionId":2,"beforeText":"base\n","beforeVersionId":1,"marker":"MARK","settledText":"MARKbase\n","settledVersionId":2}', invariants = '[{"id":"edit.once","kind":"edit-once","observation":"actual","marker":"MARK","expectedText":"MARKbase\n"}]' }
+
+[[Steps]]
+ID = "conformance-edit-once-twice-fails"
+Area = "conformance"
+Title = "A marker applied twice fails the edit-once invariant"
+Action = "conformance-assert"
+Arguments = { actual = '{"afterText":"MARKMARKbase\n","afterVersionId":3,"beforeText":"base\n","beforeVersionId":1,"marker":"MARK","settledText":"MARKMARKbase\n","settledVersionId":3}', invariants = '[{"id":"edit.once","kind":"edit-once","observation":"actual","marker":"MARK","expectedText":"MARKbase\n"}]' }
+Expect = "fail"
+
+[[Steps]]
+ID = "conformance-format-once-pass"
+Area = "conformance"
+Title = "Positive one-format fixture passes"
+Action = "conformance-assert"
+Arguments = { actual = '{"afterVersionId":5,"beforeText":"const  value=1\n","beforeVersionId":4,"formattedText":"const value = 1;\n","prettierStatusItemCount":1,"secondAfterVersionId":5,"secondFormattedText":"const value = 1;\n"}', invariants = '[{"id":"format.once","kind":"format-once","observation":"actual","expectedText":"const value = 1;\n"}]' }
+
+[[Steps]]
+ID = "conformance-format-once-twice-fails"
+Area = "conformance"
+Title = "A second format that advances the version fails the format-once invariant"
+Action = "conformance-assert"
+Arguments = { actual = '{"afterVersionId":5,"beforeText":"const  value=1\n","beforeVersionId":4,"formattedText":"const value = 1;\n","prettierStatusItemCount":2,"secondAfterVersionId":6,"secondFormattedText":"const value = 1;\n"}', invariants = '[{"id":"format.once","kind":"format-once","observation":"actual","expectedText":"const value = 1;\n"}]' }
+Expect = "fail"
+
+[[Steps]]
+ID = "conformance-once-pass"
+Area = "conformance"
+Title = "Positive one toast, one dialog and one command fixture passes"
+Action = "conformance-assert"
+Arguments = { actual = '{"commands":{"ledger":[{"command":"land.conformance.record"}],"registeredCommands":["land.conformance.record"]},"dialogs":{"dialogCount":1,"dialogs":[{"text":"LAND_CONFORMANCE_DIALOG","title":"LAND_CONFORMANCE_DIALOG"}],"ledger":{"count":1}},"notifications":{"ledger":[{"message":"LAND_CONFORMANCE_TOAST","requestId":"r1"}],"toasts":[{"text":"LAND_CONFORMANCE_TOAST done"}]}}', invariants = '[{"id":"toast.once","kind":"toast-once-per-request","observation":"notifications","messageContains":"LAND_CONFORMANCE_TOAST"},{"id":"dialog.once","kind":"dialog-once-per-request","observation":"dialogs","titleContains":"LAND_CONFORMANCE_DIALOG"},{"id":"command.once","kind":"command-executed-once","observation":"commands","commandId":"land.conformance.record"}]' }
+
+[[Steps]]
+ID = "conformance-once-duplicates-fails"
+Area = "conformance"
+Title = "Two toasts, two dialogs and two command executions fail the once invariants"
+Action = "conformance-assert"
+Arguments = { actual = '{"commands":{"ledger":[{"command":"land.conformance.record"},{"command":"land.conformance.record"}],"registeredCommands":["land.conformance.record"]},"dialogs":{"dialogCount":2,"dialogs":[{"title":"LAND_CONFORMANCE_DIALOG"},{"title":"LAND_CONFORMANCE_DIALOG"}],"ledger":{"count":2}},"notifications":{"ledger":[{"requestId":"r1"},{"requestId":"r2"}],"toasts":[{"text":"LAND_CONFORMANCE_TOAST one"},{"text":"LAND_CONFORMANCE_TOAST two"}]}}', invariants = '[{"id":"toast.once","kind":"toast-once-per-request","observation":"notifications","messageContains":"LAND_CONFORMANCE_TOAST"},{"id":"dialog.once","kind":"dialog-once-per-request","observation":"dialogs","titleContains":"LAND_CONFORMANCE_DIALOG"},{"id":"command.once","kind":"command-executed-once","observation":"commands","commandId":"land.conformance.record"}]' }
+Expect = "fail"
+
+[[Steps]]
+ID = "conformance-language-providers-pass"
+Area = "conformance"
+Title = "Positive eight-registry language provider fixture passes"
+Action = "conformance-assert"
+Arguments = { actual = '{"language-providers":{"languageFeaturesPresent":true,"registries":{"hoverProvider":{"entries":[{"methods":["provide"],"providerKey":"h1","selector":"*","selectorMethodKey":"s|provide"}],"present":true,"providerKeys":["h1"],"selectorMethodKeys":["s|provide"]},"completionProvider":{"entries":[{"methods":["provide"],"providerKey":"h1","selector":"*","selectorMethodKey":"s|provide"}],"present":true,"providerKeys":["h1"],"selectorMethodKeys":["s|provide"]},"definitionProvider":{"entries":[{"methods":["provide"],"providerKey":"h1","selector":"*","selectorMethodKey":"s|provide"}],"present":true,"providerKeys":["h1"],"selectorMethodKeys":["s|provide"]},"documentSymbolProvider":{"entries":[{"methods":["provide"],"providerKey":"h1","selector":"*","selectorMethodKey":"s|provide"}],"present":true,"providerKeys":["h1"],"selectorMethodKeys":["s|provide"]},"inlineCompletionsProvider":{"entries":[{"methods":["provide"],"providerKey":"h1","selector":"*","selectorMethodKey":"s|provide"}],"present":true,"providerKeys":["h1"],"selectorMethodKeys":["s|provide"]},"renameProvider":{"entries":[{"methods":["provide"],"providerKey":"h1","selector":"*","selectorMethodKey":"s|provide"}],"present":true,"providerKeys":["h1"],"selectorMethodKeys":["s|provide"]},"codeActionProvider":{"entries":[{"methods":["provide"],"providerKey":"h1","selector":"*","selectorMethodKey":"s|provide"}],"present":true,"providerKeys":["h1"],"selectorMethodKeys":["s|provide"]},"workspaceSymbolProvider":{"entries":[{"methods":["provide"],"providerKey":"h1","selector":"*","selectorMethodKey":"s|provide"}],"present":true,"providerKeys":["h1"],"selectorMethodKeys":["s|provide"]}}}}', invariants = '[{"id":"language.providers.unique","kind":"language-providers-unique","observation":"language-providers"}]' }
+
+[[Steps]]
+ID = "conformance-language-providers-duplicate-fails"
+Area = "conformance"
+Title = "Duplicate provider keys fail the language provider uniqueness invariant"
+Action = "conformance-assert"
+Arguments = { actual = '{"language-providers":{"languageFeaturesPresent":true,"registries":{"hoverProvider":{"entries":[{"methods":["provide"],"providerKey":"h1","selector":"*","selectorMethodKey":"s|provide"},{"methods":["provide"],"providerKey":"h1","selector":"*","selectorMethodKey":"s|provide"}],"present":true,"providerKeys":["h1","h1"],"selectorMethodKeys":["s|provide","s|provide"]},"completionProvider":{"entries":[{"methods":["provide"],"providerKey":"h1","selector":"*","selectorMethodKey":"s|provide"}],"present":true,"providerKeys":["h1"],"selectorMethodKeys":["s|provide"]},"definitionProvider":{"entries":[{"methods":["provide"],"providerKey":"h1","selector":"*","selectorMethodKey":"s|provide"}],"present":true,"providerKeys":["h1"],"selectorMethodKeys":["s|provide"]},"documentSymbolProvider":{"entries":[{"methods":["provide"],"providerKey":"h1","selector":"*","selectorMethodKey":"s|provide"}],"present":true,"providerKeys":["h1"],"selectorMethodKeys":["s|provide"]},"inlineCompletionsProvider":{"entries":[{"methods":["provide"],"providerKey":"h1","selector":"*","selectorMethodKey":"s|provide"}],"present":true,"providerKeys":["h1"],"selectorMethodKeys":["s|provide"]},"renameProvider":{"entries":[{"methods":["provide"],"providerKey":"h1","selector":"*","selectorMethodKey":"s|provide"}],"present":true,"providerKeys":["h1"],"selectorMethodKeys":["s|provide"]},"codeActionProvider":{"entries":[{"methods":["provide"],"providerKey":"h1","selector":"*","selectorMethodKey":"s|provide"}],"present":true,"providerKeys":["h1"],"selectorMethodKeys":["s|provide"]},"workspaceSymbolProvider":{"entries":[{"methods":["provide"],"providerKey":"h1","selector":"*","selectorMethodKey":"s|provide"}],"present":true,"providerKeys":["h1"],"selectorMethodKeys":["s|provide"]}}}}', invariants = '[{"id":"language.providers.unique","kind":"language-providers-unique","observation":"language-providers"}]' }
+Expect = "fail"
+
+[[Steps]]
+ID = "conformance-log-clean-pass"
+Area = "conformance"
+Title = "Positive clean extension-host log fixture passes"
+Action = "conformance-assert"
+Arguments = { actual = '{"log":{"analyzerErrorLineCount":0,"documentRetrievalFailureCount":0,"duplicateRegistrationCount":0,"failedActivationCount":0,"gitErrorLineCount":0,"present":true,"prettierActivated":true,"prettierErrorLineCount":0,"proposalViolationCount":0,"providerFailedCount":0,"relayTimeoutCount":0,"segmentFound":true}}', invariants = '[{"id":"log.clean","kind":"extension-host-clean","observation":"log","requirePrettierActivated":true}]' }
+
+[[Steps]]
+ID = "conformance-log-failed-activation-fails"
+Area = "conformance"
+Title = "A failed activation and missing Prettier activation fail the extension-host-clean invariant"
+Action = "conformance-assert"
+Arguments = { actual = '{"log":{"analyzerErrorLineCount":0,"documentRetrievalFailureCount":0,"duplicateRegistrationCount":0,"failedActivationCount":1,"gitErrorLineCount":0,"present":true,"prettierActivated":false,"prettierErrorLineCount":0,"proposalViolationCount":0,"providerFailedCount":0,"relayTimeoutCount":0,"segmentFound":true}}', invariants = '[{"id":"log.clean","kind":"extension-host-clean","observation":"log","requirePrettierActivated":true}]' }
+Expect = "fail"
+
+[[Steps]]
+ID = "conformance-package-binding-pass"
+Area = "conformance"
+Title = "Positive package, process and Prettier extension binding fixture passes"
+Action = "conformance-assert"
+Arguments = { actual = '{"extension":{"directory":"C:\\run\\profile-snapshot\\extensions","exists":true,"prettierExtensionPresent":true,"prettierExtensionValid":true,"prettierExtensionVersion":"12.4.0"},"package":{"build":{"declaredExecutableSHA256":"abcdef0123456789abcdef0123456789abcdef0123456789abcdef0123456789"},"executableExists":true,"executableSHA256":"ABCDEF0123456789ABCDEF0123456789ABCDEF0123456789ABCDEF0123456789","launchExecuted":true,"processID":4242},"planned-run":{"effectiveExtensionRoot":"C:\\run\\profile-snapshot\\extensions"}}', invariants = '[{"id":"package.binding","kind":"package-binding","expectedSHA256":"ABCDEF0123456789ABCDEF0123456789ABCDEF0123456789ABCDEF0123456789","expectedPID":4242,"expectedExtensionRoot":"c:/run/profile-snapshot/extensions","requirePrettier":true,"requireLaunch":true}]' }
+
+[[Steps]]
+ID = "conformance-package-binding-negative-package-fails"
+Area = "conformance"
+Title = "A wrong-SHA package, wrong process, missing Prettier extension and wrong extension root fail package-binding"
+Action = "conformance-assert"
+Arguments = { actual = '{"extension":{"directory":"C:\\wrong\\extensions","exists":true,"prettierExtensionPresent":false,"prettierExtensionValid":false},"package":{"build":{"declaredExecutableSHA256":"ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff"},"executableExists":true,"executableSHA256":"ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff","launchExecuted":false,"processID":7},"planned-run":{"effectiveExtensionRoot":"C:\\wrong\\extensions"}}', invariants = '[{"id":"package.binding","kind":"package-binding","expectedSHA256":"ABCDEF0123456789ABCDEF0123456789ABCDEF0123456789ABCDEF0123456789","expectedPID":4242,"expectedExtensionRoot":"c:/run/profile-snapshot/extensions","requirePrettier":true,"requireLaunch":true}]' }
+Expect = "fail"
+
+[[Steps]]
+ID = "conformance-effects-pass"
+Area = "conformance"
+Title = "Positive one-effect-per-kind ledger fixture passes"
+Action = "conformance-assert"
+Arguments = { actual = '{"effects":{"entries":[{"id":"edit1","kind":"EditApplied","requestId":"r1"},{"id":"toast1","kind":"Toast","requestId":"r1"},{"id":"dialog1","kind":"Dialog","requestId":"r1"},{"id":"command1","kind":"CommandExecuted","requestId":"r1"}]}}', invariants = '[{"id":"effects.edit.once","kind":"effect-once-per-request","observation":"effects","effectKind":"EditApplied","requestId":"r1"},{"id":"effects.toast.once","kind":"effect-once-per-request","observation":"effects","effectKind":"Toast","requestId":"r1"},{"id":"effects.dialog.once","kind":"effect-once-per-request","observation":"effects","effectKind":"Dialog","requestId":"r1"},{"id":"effects.command.once","kind":"effect-once-per-request","observation":"effects","effectKind":"CommandExecuted","requestId":"r1"},{"id":"effects.counters.unique","kind":"effect-counters-unique","observation":"effects"}]' }
+
+[[Steps]]
+ID = "conformance-effects-duplicate-fails"
+Area = "conformance"
+Title = "A duplicated EditApplied effect fails the effect-once and unique-counter invariants"
+Action = "conformance-assert"
+Arguments = { actual = '{"effects":{"entries":[{"id":"edit1","kind":"EditApplied","requestId":"r1"},{"id":"edit1","kind":"EditApplied","requestId":"r1"}]}}', invariants = '[{"id":"effects.edit.once","kind":"effect-once-per-request","observation":"effects","effectKind":"EditApplied","requestId":"r1"},{"id":"effects.counters.unique","kind":"effect-counters-unique","observation":"effects"}]' }
+Expect = "fail"
+
+[[Steps]]
+ID = "conformance-effects-counter-fails"
+Area = "conformance"
+Title = "A non-unit effect counter fails the effect-once and unique-counter invariants"
+Action = "conformance-assert"
+Arguments = { actual = '{"effects":{"entries":[{"count":2,"id":"toast1","kind":"Toast","requestId":"r1"}]}}', invariants = '[{"id":"effects.toast.once","kind":"effect-once-per-request","observation":"effects","effectKind":"Toast","requestId":"r1"},{"id":"effects.counters.unique","kind":"effect-counters-unique","observation":"effects"}]' }
+Expect = "fail"
+
+[[Steps]]
+ID = "conformance-effects-unknown-kind-fails"
+Area = "conformance"
+Title = "An unknown effect kind fails the closed-kind unique-counter invariant"
+Action = "conformance-assert"
+Arguments = { actual = '{"effects":{"entries":[{"id":"x","kind":"Unknown","requestId":"r1"}]}}', invariants = '[{"id":"effects.counters.unique","kind":"effect-counters-unique","observation":"effects"}]' }
+Expect = "fail"
+
+[[Steps]]
+ID = "conformance-effects-missing-fails"
+Area = "conformance"
+Title = "A missing effect ledger fails the unique-counter invariant instead of passing silently"
+Action = "conformance-assert"
+Arguments = { actual = '{"effects":{"entries":[],"present":false}}', invariants = '[{"id":"effects.counters.unique","kind":"effect-counters-unique","observation":"effects"}]' }
 Expect = "fail"

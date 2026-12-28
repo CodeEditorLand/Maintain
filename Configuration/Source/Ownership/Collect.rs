@@ -251,7 +251,7 @@ fn Collect_Declared(
 		}
 
 		if Relative.starts_with("Target/Knowledge.redb#") {
-			let Exists = Root.join("Target").join("Knowledge.redb").is_file();
+			let Exists = Root.join(Common::Profile::Layout::Build::StoreFile::Const).is_file();
 
 			Insert_Declared(
 				Artifacts,
@@ -385,7 +385,7 @@ fn Collect_Runtime(
 
 	Artifacts:&mut BTreeMap<String, super::Model::Artifact>,
 ) {
-	let Store_Exists = Root.join("Target").join("Knowledge.redb").is_file();
+	let Store_Exists = Root.join(Common::Profile::Layout::Build::StoreFile::Const).is_file();
 
 	for Kind in Store::Derived::Kind::All() {
 		let Name = Kind.Name();

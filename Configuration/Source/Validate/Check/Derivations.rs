@@ -282,7 +282,7 @@ fn Check_Facts(
 		return;
 	};
 
-	let Store = Root.join("Target").join("Knowledge.redb");
+	let Store = Root.join(Common::Profile::Layout::Build::StoreFile::Const);
 
 	let Snapshot = match Store::Upstream::FactSnapshot::Read(&Store) {
 		Ok(Rows) => Rows.into_iter().next(),

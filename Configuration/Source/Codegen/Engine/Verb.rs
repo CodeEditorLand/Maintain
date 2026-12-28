@@ -109,6 +109,11 @@ pub enum Enum {
 	/// Common URI-scheme table.
 	#[value(name = "URISchemeRegistry")]
 	URISchemeRegistry,
+
+	/// Emit the Rust and TypeScript terminal registry projections from the
+	/// Common terminal table.
+	#[value(name = "TerminalRegistry")]
+	TerminalRegistry,
 }
 
 use clap::ValueEnum;

@@ -34,7 +34,8 @@ use crate::Validate::{
 	Repository::{Is_File, Read_Text, SHA256_File},
 };
 
-const Base_Relative:&str = ".config/land/generated/knowledge-dce";
+const Base_Relative:&str =
+	Common::Profile::Layout::Build::GeneratedKnowledgeDCEDirectory::Const;
 
 const Route_Dispatch_Relative:&str = "Element/Wind/Source/Service/TauriMainProcessService/Tier/Generated/RouteDispatch.ts";
 

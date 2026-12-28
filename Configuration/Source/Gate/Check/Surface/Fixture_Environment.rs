@@ -17,7 +17,7 @@ pub fn Fn() -> Result<(), String> {
 		crate::Runtime::Root::Fn::Fn().map_err(|Each| Each.to_string())?;
 
 	crate::Fixture::Environment::Check(
-		&LandRoot.join("Target/Knowledge.redb"),
+		&LandRoot.join(Common::Profile::Layout::Build::StoreFile::Const),
 		&LandRoot.join("Dependency/Microsoft/Dependency/Editor/src"),
 	)
 }

@@ -35,8 +35,10 @@ mod Check;
 
 /// Report, per tree, whether it was built by the active rustdoc.
 pub fn Fn(LandRoot:&Path, Targets:&[Scope::Struct]) -> Type<()> {
-	let Active =
-		crate::Runtime::Command::Version::Fn("rustdoc", &["--version"]);
+	let Active = Hosted::Environment::Toolchain::Resolve::Version_Line(
+		Hosted::Environment::Toolchain::Tool::Rustdoc,
+	)
+	.unwrap_or_default();
 
 	let Active = Active.trim_start_matches("rustdoc ").trim().to_string();
 

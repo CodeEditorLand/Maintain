@@ -74,7 +74,7 @@ impl DerivationDomain for Domain {
 
 		Fp.Text(Self::VERSION);
 
-		let Store = Input.Root.join("Target").join("Knowledge.redb");
+		let Store = Input.Root.join(Common::Profile::Layout::Build::StoreFile::Const);
 
 		let Snapshot = Store::Upstream::FactSnapshot::Read_Manifest(&Store)
 			.map_err(|Why| {

@@ -43,7 +43,8 @@ pub const Golden_Relative:&str =
 	"Element/Maintain/Configuration/Validate/Golden/GeneratedArtifacts.json";
 
 /// Relative directory whose every file is snapshotted.
-pub const Artifact_Relative:&str = ".config/land/generated";
+pub const Artifact_Relative:&str =
+	Common::Profile::Layout::Build::GeneratedDirectory::Const;
 
 /// Subtrees owned by another freshness mechanism.
 const Excluded_Prefixes:&[&str] = &[".config/land/generated/knowledge-dce/"];

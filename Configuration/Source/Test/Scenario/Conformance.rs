@@ -3,12 +3,14 @@
 //! ## Contract
 //!
 //! - `Invariant`: the closed set of outcome invariants shared with the packaged
-//!   verification harness: `status-item-once`, `statusbar-duplicates-absent`,
+//!   verification harness: `status-item-once` (including optional exact
+//!   normalized accessible name), `statusbar-duplicates-absent`,
 //!   `dom-ids-unique`, `scm-provider-once`, `scm-rows-match-git`,
 //!   `git-action-round-trip`, `edit-once`, `format-once`,
 //!   `toast-once-per-request`, `dialog-once-per-request`,
 //!   `command-executed-once`, `language-providers-unique`,
-//!   `extension-host-clean` and `package-binding`.
+//!   `extension-host-clean`, `package-binding`, `effect-once-per-request` and
+//!   `effect-counters-unique`.
 //! - `Parse_List(Text) -> Result<Vec<Invariant>, String>`: parses and validates
 //!   the `invariants` JSON argument of a `conformance-assert` step.
 //! - `Evaluate_Outcome(Observations, Invariants, Scenario_ID, Step_ID) ->
@@ -19,6 +21,11 @@
 //!   `Assertion`; this module only supplies the invariant rules.
 //! - Exactly one means `len == 1`; unique means no duplicate keys; a missing
 //!   observation, ledger or version is a failure, never a silent pass.
+//!   `scm-rows-match-git` compares the exact multiset (duplicate rows in the
+//!   SCM tree fail even when every expected row is present); `package-binding`
+//!   and other named-observation invariants also accept a nested `actual`
+//!   observation (`{"package":{...},"extension":{...}}`) so negative-control
+//!   fixtures stay inline without a launch.
 //! - `MUST` stay pure: it reads only the observation map and never touches a
 //!   file, socket or process.
 //!
@@ -43,6 +50,10 @@ fn Default_Extension_Observation() -> String { String::from("extension") }
 fn Default_Planned_Observation() -> String { String::from("planned-run") }
 
 fn Default_Worktree_Status() -> String { String::from("M") }
+
+fn Default_Effects_Observation() -> String { String::from("effects") }
+
+fn Default_Expected_Count() -> usize { 1 }
 
 /// One typed outcome invariant over named observations.
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
@@ -73,6 +84,10 @@ pub enum Invariant {
 		/// Required substring of the normalized accessible name.
 		#[serde(rename = "ariaContains", default)]
 		Aria_Contains:Option<String>,
+
+		/// Exact normalized accessible name.
+		#[serde(rename = "ariaEquals", default)]
+		Aria_Equals:Option<String>,
 
 		/// Required codicon class substring.
 		#[serde(rename = "codiconContains", default)]
@@ -264,6 +279,63 @@ pub enum Invariant {
 		Command_ID:String,
 	},
 
+	/// The effect ledger records exactly one applied effect of one kind for the
+	/// request/correlation/object identity, with total multiplicity one.
+	#[serde(rename = "effect-once-per-request")]
+	EffectOncePerRequest {
+		/// Optional stable invariant identifier.
+		#[serde(rename = "id", default)]
+		ID:Option<String>,
+
+		/// Effect-ledger observation name (default `effects`).
+		#[serde(
+			rename = "observation",
+			default = "Default_Effects_Observation"
+		)]
+		Observation:String,
+
+		/// Closed effect kind (`EditApplied`, `WorkspaceEdit`, `Dialog`,
+		/// `Toast`, `CommandExecuted`, `FileStaged`, `ProviderRegistered`).
+		#[serde(rename = "effectKind")]
+		Effect_Kind:String,
+
+		/// Optional request identity filter.
+		#[serde(rename = "requestId", default)]
+		Request_ID:Option<String>,
+
+		/// Optional correlation identity filter.
+		#[serde(rename = "correlationId", default)]
+		Correlation_ID:Option<String>,
+
+		/// Optional object id filter.
+		#[serde(rename = "objectId", default)]
+		Object_ID:Option<String>,
+
+		/// Optional object handle filter.
+		#[serde(rename = "handle", default)]
+		Handle:Option<String>,
+
+		/// Expected total multiplicity (default 1).
+		#[serde(rename = "expectedCount", default = "Default_Expected_Count")]
+		Expected_Count:usize,
+	},
+
+	/// Effect counters and object identities are unique: no duplicate
+	/// `(kind, identity)` entries, no counter above one, no unknown kind.
+	#[serde(rename = "effect-counters-unique")]
+	EffectCountersUnique {
+		/// Optional stable invariant identifier.
+		#[serde(rename = "id", default)]
+		ID:Option<String>,
+
+		/// Effect-ledger observation name (default `effects`).
+		#[serde(
+			rename = "observation",
+			default = "Default_Effects_Observation"
+		)]
+		Observation:String,
+	},
+
 	/// Every gated language provider registry is present with entries, unique
 	/// provider keys, unique selector+method tuples, no anonymous provider key
 	/// and exactly one wildcard provider (codeAction/workspaceSymbol excepted).
@@ -379,6 +451,10 @@ impl Invariant {
 
 			Self::CommandExecutedOnce { .. } => "command-executed-once",
 
+			Self::EffectOncePerRequest { .. } => "effect-once-per-request",
+
+			Self::EffectCountersUnique { .. } => "effect-counters-unique",
+
 			Self::LanguageProvidersUnique { .. } => "language-providers-unique",
 
 			Self::ExtensionHostClean { .. } => "extension-host-clean",
@@ -401,6 +477,8 @@ impl Invariant {
 			| Self::ToastOncePerRequest { ID, .. }
 			| Self::DialogOncePerRequest { ID, .. }
 			| Self::CommandExecutedOnce { ID, .. }
+			| Self::EffectOncePerRequest { ID, .. }
+			| Self::EffectCountersUnique { ID, .. }
 			| Self::LanguageProvidersUnique { ID, .. }
 			| Self::ExtensionHostClean { ID, .. }
 			| Self::PackageBinding { ID, .. } => ID.as_deref(),
@@ -506,6 +584,41 @@ impl Invariant {
 				)?;
 
 				Require_Text("command-executed-once", "commandId", Command_ID)
+			},
+
+			Self::EffectOncePerRequest {
+				Observation,
+				Effect_Kind,
+				Expected_Count,
+				..
+			} => {
+				Require_Text(
+					"effect-once-per-request",
+					"observation",
+					Observation,
+				)?;
+
+				Require_Text(
+					"effect-once-per-request",
+					"effectKind",
+					Effect_Kind,
+				)?;
+
+				if *Expected_Count == 0 {
+					return Err(String::from(
+						"invariant effect-once-per-request needs a positive expectedCount",
+					));
+				}
+
+				Ok(())
+			},
+
+			Self::EffectCountersUnique { Observation, .. } => {
+				Require_Text(
+					"effect-counters-unique",
+					"observation",
+					Observation,
+				)
 			},
 
 			Self::ExtensionHostClean { Observation, .. } => {
@@ -688,6 +801,7 @@ fn Evaluate_Rule(
 			Item_ID,
 			Text,
 			Aria_Contains,
+			Aria_Equals,
 			Codicon_Contains,
 			Require_Visible,
 			..
@@ -698,6 +812,7 @@ fn Evaluate_Rule(
 				Item_ID,
 				Text.as_deref(),
 				Aria_Contains.as_deref(),
+				Aria_Equals.as_deref(),
 				Codicon_Contains.as_deref(),
 				*Require_Visible,
 			)
@@ -773,6 +888,32 @@ fn Evaluate_Rule(
 			Evaluate_Command_Once(Observations, Observation, Command_ID)
 		},
 
+		Invariant::EffectOncePerRequest {
+			Observation,
+			Effect_Kind,
+			Request_ID,
+			Correlation_ID,
+			Object_ID,
+			Handle,
+			Expected_Count,
+			..
+		} => {
+			Evaluate_Effect_Once(
+				Observations,
+				Observation,
+				Effect_Kind,
+				Request_ID.as_deref(),
+				Correlation_ID.as_deref(),
+				Object_ID.as_deref(),
+				Handle.as_deref(),
+				*Expected_Count,
+			)
+		},
+
+		Invariant::EffectCountersUnique { Observation, .. } => {
+			Evaluate_Effect_Counters(Observations, Observation)
+		},
+
 		Invariant::LanguageProvidersUnique { Observation, .. } => {
 			Evaluate_Language_Providers(Observations, Observation)
 		},
@@ -826,12 +967,15 @@ fn Evaluate_Status_Item_Once(
 
 	Aria_Contains:Option<&str>,
 
+	Aria_Equals:Option<&str>,
+
 	Codicon_Contains:Option<&str>,
 
 	Require_Visible:bool,
 ) -> (Value, Value, bool, String) {
 	let Expected = json!({
 		"ariaContains": Aria_Contains,
+		"ariaEquals": Aria_Equals,
 		"codiconContains": Codicon_Contains,
 		"count": 1,
 		"itemId": Item_ID,
@@ -909,6 +1053,24 @@ fn Evaluate_Status_Item_Once(
 			if !Effective.contains(Contains) {
 				Problems.push(format!(
 					"aria `{Effective}` does not contain `{Contains}`"
+				));
+			}
+		}
+
+		if let Some(Expected_Aria) = Aria_Equals {
+			let Normalized =
+				Normalize_Whitespace(&Text_At(First, "ariaLabelNormalized"));
+
+			let Raw = Normalize_Whitespace(&Text_At(First, "ariaLabel"));
+
+			let Effective =
+				if Normalized.is_empty() { Raw } else { Normalized };
+
+			let Expected_Normalized = Normalize_Whitespace(Expected_Aria);
+
+			if Effective != Expected_Normalized {
+				Problems.push(format!(
+					"aria `{Effective}` != `{Expected_Normalized}`"
 				));
 			}
 		}
@@ -1294,16 +1456,42 @@ fn Evaluate_Scm_Rows_Match_Git(
 
 	Actual_Rows.sort();
 
-	let Missing:Vec<String> = Expected_Rows
-		.iter()
-		.filter(|Value| !Actual_Rows.contains(Value))
-		.cloned()
-		.collect();
+	let mut Expected_Counts:BTreeMap<String, usize> = BTreeMap::new();
 
-	let Extra:Vec<String> = Actual_Rows
+	for Row in &Expected_Rows {
+		*Expected_Counts.entry(Row.clone()).or_default() += 1;
+	}
+
+	let mut Actual_Counts:BTreeMap<String, usize> = BTreeMap::new();
+
+	for Row in &Actual_Rows {
+		*Actual_Counts.entry(Row.clone()).or_default() += 1;
+	}
+
+	let mut Missing:Vec<String> = Vec::new();
+
+	for (Row, Count) in &Expected_Counts {
+		let Observed = Actual_Counts.get(Row).copied().unwrap_or(0);
+
+		for _ in Observed..*Count {
+			Missing.push(Row.clone());
+		}
+	}
+
+	let mut Extra:Vec<String> = Vec::new();
+
+	for (Row, Count) in &Actual_Counts {
+		let Expected_Count = Expected_Counts.get(Row).copied().unwrap_or(0);
+
+		for _ in Expected_Count..*Count {
+			Extra.push(Row.clone());
+		}
+	}
+
+	let Duplicates:Vec<String> = Actual_Counts
 		.iter()
-		.filter(|Value| !Expected_Rows.contains(Value))
-		.cloned()
+		.filter(|(_, Count)| **Count > 1)
+		.map(|(Row, _)| Row.clone())
 		.collect();
 
 	let mut Problems:Vec<String> = Vec::new();
@@ -1320,8 +1508,16 @@ fn Evaluate_Scm_Rows_Match_Git(
 		Problems.push(format!("extra rows: {}", Extra.join(", ")));
 	}
 
-	let Actual =
-		json!({"extra": Extra, "missing": Missing, "rows": Actual_Rows});
+	if !Duplicates.is_empty() {
+		Problems.push(format!("duplicate rows: {}", Duplicates.join(", ")));
+	}
+
+	let Actual = json!({
+		"duplicates": Duplicates,
+		"extra": Extra,
+		"missing": Missing,
+		"rows": Actual_Rows,
+	});
 
 	Finalize(Expected, Actual, Problems)
 }
@@ -1754,6 +1950,330 @@ fn Evaluate_Command_Once(
 	Finalize(Expected, Actual, Problems)
 }
 
+fn Effect_Kind_Valid(Kind:&str) -> bool {
+	matches!(
+		Kind,
+		"CommandExecuted"
+			| "Dialog"
+			| "EditApplied"
+			| "FileStaged"
+			| "ProviderRegistered"
+			| "Toast"
+			| "WorkspaceEdit"
+	)
+}
+
+fn Effect_Count(Entry:&Value) -> Option<usize> {
+	match Entry.get("count") {
+		None | Some(Value::Null) => Some(1),
+
+		Some(Value::Number(Number)) => {
+			Number.as_u64().and_then(|Value| usize::try_from(Value).ok())
+		},
+
+		Some(_) => None,
+	}
+}
+
+fn Effect_Entries(Value:&Value) -> Option<Vec<&Value>> {
+	if let Some(Items) = Value.as_array() {
+		return Some(Items.iter().collect());
+	}
+
+	if let Some(Items) = Value.get("entries").and_then(Value::as_array) {
+		return Some(Items.iter().collect());
+	}
+
+	if let Some(Inner) = Value.get("value") {
+		if let Some(Items) = Inner.as_array() {
+			return Some(Items.iter().collect());
+		}
+
+		if let Some(Items) = Inner.get("entries").and_then(Value::as_array) {
+			return Some(Items.iter().collect());
+		}
+	}
+
+	None
+}
+
+fn Evaluate_Effect_Once(
+	Observations:&BTreeMap<String, Value>,
+
+	Observation:&str,
+
+	Effect_Kind:&str,
+
+	Request_ID:Option<&str>,
+
+	Correlation_ID:Option<&str>,
+
+	Object_ID:Option<&str>,
+
+	Handle:Option<&str>,
+
+	Expected_Count:usize,
+) -> (Value, Value, bool, String) {
+	let Expected = json!({
+		"correlationId": Correlation_ID,
+		"effectKind": Effect_Kind,
+		"expectedCount": Expected_Count,
+		"handle": Handle,
+		"matchingEntries": 1,
+		"objectId": Object_ID,
+		"requestId": Request_ID,
+		"totalCount": Expected_Count,
+	});
+
+	let Observed = match Named_Observation(Observations, Observation) {
+		Ok(Value) => Value,
+
+		Err(Message) => return (Expected, Value::Null, false, Message),
+	};
+
+	if Bool_At(Observed, "present") == Some(false)
+		|| Bool_At(Observed, "ok") == Some(false)
+	{
+		return (
+			Expected,
+			Value::Null,
+			false,
+			String::from("effects ledger is missing or unreadable"),
+		);
+	}
+
+	let Some(Entries) = Effect_Entries(Observed) else {
+		return (
+			Expected,
+			Value::Null,
+			false,
+			String::from("effects observation has no entries array"),
+		);
+	};
+
+	let Matches_Text = |Entry:&Value, Key:&str, Filter:&str| {
+		let Text = Text_At(Entry, Key);
+
+		!Text.is_empty() && Text == Filter
+	};
+
+	let mut Matching:Vec<&Value> = Vec::new();
+
+	let mut Total_Count:usize = 0;
+
+	let mut Invalid_Counts:usize = 0;
+
+	for Entry in Entries {
+		if Text_At(Entry, "kind") != Effect_Kind {
+			continue;
+		}
+
+		if let Some(Filter) = Request_ID {
+			if !Matches_Text(Entry, "requestId", Filter)
+				&& !Matches_Text(Entry, "correlationId", Filter)
+			{
+				continue;
+			}
+		}
+
+		if let Some(Filter) = Correlation_ID {
+			if !Matches_Text(Entry, "correlationId", Filter)
+				&& !Matches_Text(Entry, "requestId", Filter)
+			{
+				continue;
+			}
+		}
+
+		if let Some(Filter) = Object_ID {
+			if !Matches_Text(Entry, "id", Filter)
+				&& !Matches_Text(Entry, "objectId", Filter)
+			{
+				continue;
+			}
+		}
+
+		if let Some(Filter) = Handle {
+			if !Matches_Text(Entry, "handle", Filter) {
+				continue;
+			}
+		}
+
+		Matching.push(Entry);
+
+		match Effect_Count(Entry) {
+			Some(Count) => Total_Count += Count,
+
+			None => Invalid_Counts += 1,
+		}
+	}
+
+	let mut Problems:Vec<String> = Vec::new();
+
+	if Matching.len() != 1 {
+		Problems.push(format!(
+			"effect `{Effect_Kind}` matching entries={} (expected 1)",
+			Matching.len()
+		));
+	}
+
+	if Invalid_Counts > 0 {
+		Problems.push(format!(
+			"effect `{Effect_Kind}` has {Invalid_Counts} invalid counter(s)"
+		));
+	}
+
+	if Total_Count != Expected_Count {
+		Problems.push(format!(
+			"effect `{Effect_Kind}` total count={Total_Count} (expected {Expected_Count})"
+		));
+	}
+
+	let Actual = json!({
+		"entries": Matching,
+		"invalidCounts": Invalid_Counts,
+		"matchingEntries": Matching.len(),
+		"totalCount": Total_Count,
+	});
+
+	Finalize(Expected, Actual, Problems)
+}
+
+fn Evaluate_Effect_Counters(
+	Observations:&BTreeMap<String, Value>,
+
+	Observation:&str,
+) -> (Value, Value, bool, String) {
+	let Expected = json!({
+		"closedKinds": "CommandExecuted, Dialog, EditApplied, FileStaged, ProviderRegistered, Toast, WorkspaceEdit",
+		"countPerTarget": 1,
+		"duplicateTargets": [],
+		"nonUnitCounters": [],
+		"unknownKinds": [],
+	});
+
+	let Observed = match Named_Observation(Observations, Observation) {
+		Ok(Value) => Value,
+
+		Err(Message) => return (Expected, Value::Null, false, Message),
+	};
+
+	if Bool_At(Observed, "present") == Some(false)
+		|| Bool_At(Observed, "ok") == Some(false)
+	{
+		return (
+			Expected,
+			Value::Null,
+			false,
+			String::from("effects ledger is missing or unreadable"),
+		);
+	}
+
+	let Some(Entries) = Effect_Entries(Observed) else {
+		return (
+			Expected,
+			Value::Null,
+			false,
+			String::from("effects observation has no entries array"),
+		);
+	};
+
+	let mut Totals:BTreeMap<String, usize> = BTreeMap::new();
+
+	let mut Unknown_Kinds:Vec<String> = Vec::new();
+
+	let mut Non_Unit_Counters:Vec<String> = Vec::new();
+
+	let mut Invalid_Counters:usize = 0;
+
+	let mut Missing_Ids:usize = 0;
+
+	for Entry in Entries {
+		let Kind = Text_At(Entry, "kind");
+
+		if !Effect_Kind_Valid(&Kind) {
+			Unknown_Kinds.push(Kind.clone());
+		}
+
+		let Id = Text_At(Entry, "id");
+
+		if Id.is_empty() {
+			Missing_Ids += 1;
+		}
+
+		let Key = format!("{Kind}|{Id}");
+
+		match Effect_Count(Entry) {
+			Some(0) | None => {
+				Invalid_Counters += 1;
+
+				Totals.entry(Key).or_default();
+			},
+
+			Some(Count) => {
+				if Count > 1 {
+					Non_Unit_Counters.push(format!("{Key}={Count}"));
+				}
+
+				*Totals.entry(Key).or_default() += Count;
+			},
+		}
+	}
+
+	let Duplicates:Vec<String> = Totals
+		.iter()
+		.filter(|(_, Total)| **Total != 1)
+		.map(|(Key, Total)| format!("{Key}={Total}"))
+		.collect();
+
+	let mut Problems:Vec<String> = Vec::new();
+
+	if Entries.is_empty() {
+		Problems.push(String::from("no effect entries observed"));
+	}
+
+	if !Unknown_Kinds.is_empty() {
+		Problems.push(format!(
+			"unknown effect kinds: {}",
+			Unknown_Kinds.join(", ")
+		));
+	}
+
+	if Invalid_Counters > 0 {
+		Problems.push(format!(
+			"{Invalid_Counters} effect counter(s) are not positive integers"
+		));
+	}
+
+	if Missing_Ids > 0 {
+		Problems.push(format!("{Missing_Ids} effect entry(s) have no id"));
+	}
+
+	if !Non_Unit_Counters.is_empty() {
+		Problems.push(format!(
+			"non-unit effect counters: {}",
+			Non_Unit_Counters.join(", ")
+		));
+	}
+
+	if !Duplicates.is_empty() {
+		Problems.push(format!(
+			"duplicate effect targets: {}",
+			Duplicates.join(", ")
+		));
+	}
+
+	let Actual = json!({
+		"duplicateTargets": Duplicates,
+		"entryCount": Entries.len(),
+		"invalidCounters": Invalid_Counters,
+		"missingIds": Missing_Ids,
+		"nonUnitCounters": Non_Unit_Counters,
+		"unknownKinds": Unknown_Kinds,
+	});
+
+	Finalize(Expected, Actual, Problems)
+}
+
 fn Evaluate_Language_Providers(
 	Observations:&BTreeMap<String, Value>,
 
@@ -2124,9 +2644,19 @@ fn Named_Observation<'A>(
 
 	Name:&str,
 ) -> Result<&'A Value, String> {
-	Observations
-		.get(Name)
-		.ok_or_else(|| format!("observation `{Name}` was not captured"))
+	if let Some(Value) = Observations.get(Name) {
+		return Ok(Value);
+	}
+
+	if Name != "actual" {
+		if let Some(Value) =
+			Observations.get("actual").and_then(|Actual| Actual.get(Name))
+		{
+			return Ok(Value);
+		}
+	}
+
+	Err(format!("observation `{Name}` was not captured"))
 }
 
 fn Text_At(Value:&Value, Key:&str) -> String {

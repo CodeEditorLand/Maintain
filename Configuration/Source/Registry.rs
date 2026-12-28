@@ -1909,6 +1909,56 @@ pub fn Generators() -> &'static [Generator] {
 
 			Verb:"URISchemeRegistry",
 		},
+		Generator {
+			ID:"Maintain.Codegen.TerminalRegistry",
+
+			Owner:"Maintain",
+
+			Producer:"Maintain Codegen TerminalRegistry",
+
+			Source:"Element/Maintain/Configuration/Source/Codegen/Generator/TerminalRegistry.rs",
+
+			Version:"1.0.0",
+
+			Schema:"Land.Codegen.TerminalRegistry/1",
+
+			Certificate:"",
+
+			Regen:"cargo run -q -p Maintain -- Codegen TerminalRegistry",
+
+			Policy:"CheckedIn",
+
+			Certificate_Policy:"GateOnly",
+
+			Status:"Registered",
+
+			Model:"Common::Terminal::Table rows validated by Common::Terminal::Validate::Table",
+
+			Inputs:&[
+				"Element/Common/Configuration/Source/Terminal/Table.rs",
+				"Element/Common/Configuration/Source/Terminal/Shell.rs",
+				"Element/Common/Configuration/Source/Terminal/Profile.rs",
+				"Element/Common/Configuration/Source/Terminal/DefaultStep.rs",
+				"Element/Common/Configuration/Source/Terminal/Environment.rs",
+				"Element/Common/Configuration/Source/Terminal/Osc.rs",
+				"Element/Common/Configuration/Source/Terminal/Pty.rs",
+				"Element/Common/Configuration/Source/Terminal/Persistence.rs",
+				"Element/Common/Configuration/Source/Terminal/Validate.rs",
+			],
+
+			Outputs:&[
+				"Element/Common/Configuration/Source/Generated/TerminalRegistry.rs",
+				"Element/Common/TypeScript/Generated/TerminalRegistry.ts",
+			],
+
+			Renderer:"Raw",
+
+			Effect:"Emit the Rust and TypeScript terminal registry projections from the Common terminal table when their bytes differ",
+
+			Gate:"CodegenCheck",
+
+			Verb:"TerminalRegistry",
+		},
 	];
 
 	ROWS
@@ -4208,6 +4258,23 @@ pub fn Codegen_Verbs() -> &'static [Codegen_Verb] {
 
 			Run:Run_URISchemeRegistry,
 		},
+		Codegen_Verb {
+			Enum:crate::Codegen::Engine::Verb::Enum::TerminalRegistry,
+
+			Name:"TerminalRegistry",
+
+			Description:"Emit the Rust and TypeScript terminal registry projections from the Common terminal table.",
+
+			Operation_Order:Some(18),
+
+			Non_Operation:"",
+
+			Ledger_ID:"Maintain.Codegen.TerminalRegistry",
+
+			Enum_Order:20,
+
+			Run:Run_TerminalRegistry,
+		},
 	];
 
 	ROWS
@@ -6095,6 +6162,10 @@ fn Run_EnvironmentRegistry(Root:&Path, DryRun:bool) -> Type<bool> {
 
 fn Run_URISchemeRegistry(Root:&Path, DryRun:bool) -> Type<bool> {
 	crate::Codegen::Generator::URISchemeRegistry::Fn(Root, DryRun)
+}
+
+fn Run_TerminalRegistry(Root:&Path, DryRun:bool) -> Type<bool> {
+	crate::Codegen::Generator::TerminalRegistry::Fn(Root, DryRun)
 }
 
 use std::{collections::BTreeSet, path::Path};

@@ -31,6 +31,8 @@ pub mod MainThreadProtocol;
 
 pub mod MainThreadProtocolInference;
 
+pub mod ObjectOwnership;
+
 pub mod Reverse;
 
 pub mod Services;
@@ -38,5 +40,7 @@ pub mod Services;
 pub mod SkyBridgeAdapters;
 
 pub mod SwallowRules;
+
+pub mod TerminalRegistry;
 
 pub mod URISchemeRegistry;

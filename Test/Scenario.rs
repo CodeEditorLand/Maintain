@@ -12,9 +12,11 @@
 //!   passes three steps, skips one and finalizes a `PASS` report with the
 //!   external `land.scenario-runner.report/1` schema.
 //! - `Runs_The_Typed_Assertion_Negative_Control`: `Runner::Run(
-//!   "runner-negative-control")` passes every step (wrong assertions invert
-//!   through `Expect = "fail"`) and records one `land.verification.outcome/1`
-//!   document per typed `assert` step.
+//!   "runner-negative-control")` passes every step (wrong assertions and broken
+//!   conformance fixtures invert through `Expect = "fail"`) and records one
+//!   `land.verification.outcome/1` document per typed `assert` and
+//!   `conformance-assert` step; the raw outcome verdicts match the declared
+//!   positive/negative step counts.
 //! - `Evaluates_Typed_Assertion_Rules`: the pure `Assertion` owner accepts
 //!   exact, ordered, multiset, count, uniqueness, existence, numeric-bounds and
 //!   predicate rules and fails duplicates, wrong bounds and missing paths.
@@ -213,6 +215,21 @@ fn Runs_The_Typed_Assertion_Negative_Control() {
 
 	let Overrides:BTreeMap<String, String> = BTreeMap::new();
 
+	let Definition = LibraryMaintain::Test::Scenario::Builtin::Find(
+		"runner-negative-control",
+	)
+	.expect("runner-negative-control definition");
+
+	let Total = Definition.Steps.len();
+
+	let Expected_Fail = Definition
+		.Steps
+		.iter()
+		.filter(|Step| Step.Expect.as_deref() == Some("fail"))
+		.count();
+
+	let Expected_Pass = Total - Expected_Fail;
+
 	let Result = LibraryMaintain::Test::Scenario::Runner::Run(
 		&Root,
 		"runner-negative-control",
@@ -226,9 +243,9 @@ fn Runs_The_Typed_Assertion_Negative_Control() {
 		LibraryMaintain::Test::Scenario::Report::Verdict::Pass
 	);
 
-	assert_eq!(Result.Report.Summary.Total, 16);
+	assert_eq!(Result.Report.Summary.Total, Total);
 
-	assert_eq!(Result.Report.Summary.Passed, 16);
+	assert_eq!(Result.Report.Summary.Passed, Total);
 
 	assert_eq!(Result.Report.Summary.Failed, 0);
 
@@ -240,13 +257,30 @@ fn Runs_The_Typed_Assertion_Negative_Control() {
 		.and_then(serde_json::Value::as_array)
 		.expect("outcome documents recorded");
 
-	assert_eq!(Outcomes.len(), 16);
+	assert_eq!(Outcomes.len(), Total);
 
 	assert!(Outcomes.iter().all(|Outcome| {
 		Outcome["schema"] == "land.verification.outcome/1"
-			&& Outcome["verdict"] == "PASS"
 			&& Outcome["results"].is_array()
 	}));
+
+	let Raw_Pass =
+		Outcomes.iter().filter(|Outcome| Outcome["verdict"] == "PASS").count();
+
+	let Raw_Fail =
+		Outcomes.iter().filter(|Outcome| Outcome["verdict"] == "FAIL").count();
+
+	assert_eq!(
+		Raw_Pass, Expected_Pass,
+		"positive steps record raw PASS outcomes"
+	);
+
+	assert_eq!(
+		Raw_Fail, Expected_Fail,
+		"Expect=fail steps record raw FAIL outcomes while the step passes"
+	);
+
+	assert_eq!(Raw_Pass + Raw_Fail, Total);
 }
 
 #[test]
@@ -318,7 +352,7 @@ fn Exposes_The_Observer_Catalog() {
 
 	let Identifiers = Observer::Identifiers();
 
-	assert_eq!(Identifiers.len(), 9);
+	assert_eq!(Identifiers.len(), 10);
 
 	for Name in Identifiers {
 		let Expression = Observer::Expression(Name)
@@ -332,6 +366,8 @@ fn Exposes_The_Observer_Catalog() {
 	assert!(Observer::Expression("scm").is_some());
 
 	assert!(Observer::Expression("language-providers").is_some());
+
+	assert!(Observer::Expression("effects").is_some());
 
 	assert!(Observer::Expression("unknown-observer").is_none());
 }
@@ -1016,6 +1052,229 @@ fn Evaluates_Conformance_Invariants() {
 	assert!(Bad_Binding.Results[0].Message.contains("process id"));
 
 	assert!(Bad_Binding.Results[0].Message.contains("extension root"));
+}
+
+#[test]
+fn Evaluates_Conformance_Effect_And_Exact_Identity_Invariants() {
+	use LibraryMaintain::Test::Scenario::Conformance;
+	use serde_json::json;
+
+	let mut Observations:BTreeMap<String, serde_json::Value> = BTreeMap::new();
+
+	// Exact normalized accessible name: the canonical fixture passes and a
+	// wrong aria label fails even though the visible text is unchanged.
+	Observations.insert(
+		String::from("statusbar"),
+		json!({
+			"entries": [{
+				"ariaLabel": "check  Prettier",
+				"ariaLabelNormalized": "check Prettier",
+				"codiconClasses": ["codicon", "codicon-check"],
+				"id": "esbenp.prettier-vscode.prettier.status",
+				"text": "Prettier",
+				"visible": true
+			}]
+		}),
+	);
+
+	let Statusbar_Rules = Conformance::Parse_List(
+		r#"[{"id":"prettier.once","kind":"status-item-once","observation":"statusbar","itemId":"prettier.status","text":"Prettier","ariaContains":"check","ariaEquals":"check Prettier","codiconContains":"codicon-check","requireVisible":true}]"#,
+	)
+	.expect("exact aria invariant parses");
+
+	assert_eq!(
+		Conformance::Evaluate_Outcome(
+			&Observations,
+			&Statusbar_Rules,
+			"test",
+			"statusbar"
+		)
+		.Verdict,
+		"PASS"
+	);
+
+	Observations.insert(
+		String::from("statusbar"),
+		json!({
+			"entries": [{
+				"ariaLabel": "Prettier",
+				"ariaLabelNormalized": "Prettier",
+				"codiconClasses": ["codicon", "codicon-check"],
+				"id": "prettier.status",
+				"text": "Prettier",
+				"visible": true
+			}]
+		}),
+	);
+
+	assert_eq!(
+		Conformance::Evaluate_Outcome(
+			&Observations,
+			&Statusbar_Rules,
+			"test",
+			"statusbar"
+		)
+		.Verdict,
+		"FAIL"
+	);
+
+	// Exact Git row multiset: duplicate SCM rows fail even when every expected
+	// row exists and the provider identity is valid.
+	Observations.insert(
+		String::from("git"),
+
+		json!({
+			"porcelain": [
+				{"indexStatus": " ", "path": "src/app.js", "worktreeStatus": "M"},
+				{"indexStatus": "?", "path": "notes/untracked-note.txt", "worktreeStatus": "?"}
+			]
+		}),
+	);
+
+	Observations.insert(
+		String::from("scm"),
+
+		json!({
+			"document": {
+				"providerRows": 1,
+				"rows": [
+					{"groupLike": false, "hasResource": true, "name": "app.js", "text": "app.js M src", "tooltip": "Modified"},
+					{"groupLike": false, "hasResource": true, "name": "app.js", "text": "app.js M src", "tooltip": "Modified"},
+					{"groupLike": false, "hasResource": true, "name": "untracked-note.txt", "text": "untracked-note.txt U notes", "tooltip": "Untracked"}
+				]
+			},
+			"domHandleIds": ["scm0"],
+			"handleKeys": ["scm0"],
+			"providerCount": 1,
+			"providerCountContextKey": 1,
+			"repositories": [{"handle": "scm0", "id": "scm0", "rootURI": "file:///D:/repo"}],
+			"repositoryCount": 1,
+			"servicePresent": true
+		}),
+	);
+
+	let Rows_Rules = Conformance::Parse_List(
+		r#"[{"id":"rows.match-git","kind":"scm-rows-match-git","observation":"scm","gitObservation":"git"}]"#,
+	)
+	.expect("row multiset invariant parses");
+
+	let Duplicate_Rows = Conformance::Evaluate_Outcome(
+		&Observations,
+		&Rows_Rules,
+		"test",
+		"scm",
+	);
+
+	assert_eq!(Duplicate_Rows.Verdict, "FAIL");
+
+	assert!(
+		Duplicate_Rows.Results[0].Message.contains("duplicate rows"),
+		"{}",
+		Duplicate_Rows.Results[0].Message
+	);
+
+	// Effect ledger: one applied effect per kind passes, duplicates and
+	// non-unit counters fail both invariants.
+	Observations.insert(
+		String::from("effects"),
+		json!({
+			"entries": [
+				{"id": "edit1", "kind": "EditApplied", "requestId": "r1"},
+				{"id": "toast1", "kind": "Toast", "requestId": "r1"}
+			],
+			"present": true
+		}),
+	);
+
+	let Effect_Rules = Conformance::Parse_List(
+		r#"[
+			{"id":"edit.once","kind":"effect-once-per-request","observation":"effects","effectKind":"EditApplied","requestId":"r1"},
+			{"id":"toast.once","kind":"effect-once-per-request","observation":"effects","effectKind":"Toast","requestId":"r1"},
+			{"id":"counters.unique","kind":"effect-counters-unique","observation":"effects"}
+		]"#,
+	)
+	.expect("effect invariants parse");
+
+	assert_eq!(
+		Conformance::Evaluate_Outcome(
+			&Observations,
+			&Effect_Rules,
+			"test",
+			"effects"
+		)
+		.Verdict,
+		"PASS"
+	);
+
+	Observations.insert(
+		String::from("effects"),
+		json!({
+			"entries": [
+				{"id": "edit1", "kind": "EditApplied", "requestId": "r1"},
+				{"id": "edit1", "kind": "EditApplied", "requestId": "r1"},
+				{"count": 2, "id": "toast1", "kind": "Toast", "requestId": "r1"},
+				{"id": "x", "kind": "Unknown", "requestId": "r1"}
+			],
+			"present": true
+		}),
+	);
+
+	let Bad_Effects = Conformance::Evaluate_Outcome(
+		&Observations,
+		&Effect_Rules,
+		"test",
+		"effects",
+	);
+
+	assert_eq!(Bad_Effects.Verdict, "FAIL");
+
+	assert!(Bad_Effects.Results.iter().all(|Item| !Item.Pass));
+
+	assert!(
+		Bad_Effects.Results[2].Message.contains("duplicate effect targets")
+	);
+
+	assert!(
+		Bad_Effects.Results[2].Message.contains("non-unit effect counters")
+	);
+
+	assert!(Bad_Effects.Results[2].Message.contains("unknown effect kinds"));
+
+	// Nested `actual` observations let package-binding negative fixtures stay
+	// inline without a launch.
+	let mut Nested:BTreeMap<String, serde_json::Value> = BTreeMap::new();
+
+	Nested.insert(
+		String::from("actual"),
+
+		json!({
+			"extension": {"directory": "C:\\run\\extensions", "exists": true, "prettierExtensionPresent": true, "prettierExtensionValid": true},
+			"package": {
+				"build": {"declaredExecutableSHA256": "abcdef0123456789abcdef0123456789abcdef0123456789abcdef0123456789"},
+				"executableExists": true,
+				"executableSHA256": "ABCDEF0123456789ABCDEF0123456789ABCDEF0123456789ABCDEF0123456789",
+				"launchExecuted": true,
+				"processID": 4242
+			},
+			"planned-run": {"effectiveExtensionRoot": "C:\\run\\extensions"}
+		}),
+	);
+
+	let Binding_Rules = Conformance::Parse_List(
+		r#"[{"id":"package.binding","kind":"package-binding","expectedSHA256":"ABCDEF0123456789ABCDEF0123456789ABCDEF0123456789ABCDEF0123456789","expectedPID":4242,"expectedExtensionRoot":"c:/run/extensions","requirePrettier":true,"requireLaunch":true}]"#,
+	)
+	.expect("nested binding invariant parses");
+
+	assert_eq!(
+		Conformance::Evaluate_Outcome(
+			&Nested,
+			&Binding_Rules,
+			"test",
+			"binding"
+		)
+		.Verdict,
+		"PASS"
+	);
 }
 
 #[test]

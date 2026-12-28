@@ -79,7 +79,7 @@ pub const DCE_Rust_Path:&str =
 
 /// Generated certificate path, relative to the Land root.
 pub const Certificate_Path:&str =
-	".config/land/generated/contribution-graph/Certificate.json";
+	Common::Profile::Layout::Build::GeneratedContributionGraphCertificate::Const;
 
 fn Ts_Value<T:serde::Serialize>(Value:&T) -> String {
 	serde_json::to_string(Value).unwrap_or_else(|_| String::from("null"))
@@ -643,7 +643,7 @@ pub fn Publish_To(Store_Path:&Path, Graph:&Graph) -> Result<usize, String> {
 pub fn Publish(Root:&Path) -> Result<usize, String> {
 	let Outcome = super::Derive::Derive(Root).map_err(|Why| Why.to_string())?;
 
-	Publish_To(&Root.join("Target").join("Knowledge.redb"), &Outcome.Value)
+	Publish_To(&Root.join(Common::Profile::Layout::Build::StoreFile::Const), &Outcome.Value)
 }
 
 /// Fill the canonical certificate provenance fields from the typed graph.

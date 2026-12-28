@@ -805,7 +805,7 @@ fn Behaviors() -> Vec<Behavior> {
 				)?;
 
 				crate::StateAuthority::Publish_To(
-					&Root.join("Target").join("Knowledge.redb"),
+					&Root.join(Common::Profile::Layout::Build::StoreFile::Const),
 					&Outcome.Value,
 				)
 				.map_err(|Why| Error::Fn("Maintain.StateAuthority", Why))?;

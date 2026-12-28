@@ -57,7 +57,7 @@ pub fn Run(Options:&Options::Struct) -> Report::Report {
 
 	let mut Out = Report::Report::New("inventory-drift");
 
-	let Store = Root.join("Target").join("Knowledge.redb");
+	let Store = Root.join(Common::Profile::Layout::Build::StoreFile::Const);
 
 	let Canonical = match Store::Upstream::VSCodeProtocol::Read(&Store) {
 		Ok(Facts) => Read_Canonical(&Facts),
@@ -802,7 +802,7 @@ fn Check_Swallow(Root:&std::path::Path, Out:&mut Report::Report) {
 /// Validate generated Mountain effect claims and the pinned count against
 /// the typed `Store::Upstream::EffectClaim` rows.
 fn Check_Effect_Claims(Root:&std::path::Path, Out:&mut Report::Report) {
-	let Fact_Path = Root.join("Target/Knowledge.redb");
+	let Fact_Path = Root.join(Common::Profile::Layout::Build::StoreFile::Const);
 
 	let Generated_Path = Root
 		.join("Element/Mountain/Configuration/Generated/Rest/EffectClaims.rs");
@@ -920,7 +920,7 @@ fn Check_Effect_Claims(Root:&std::path::Path, Out:&mut Report::Report) {
 
 /// Validate generated asset tables against their facts.
 fn Check_Asset_Tables(Root:&std::path::Path, Out:&mut Report::Report) {
-	let Store_Path = Root.join("Target/Knowledge.redb");
+	let Store_Path = Root.join(Common::Profile::Layout::Build::StoreFile::Const);
 
 	let Themes_Path = Root.join("Element/Sky/Source/Generated/Asset/Themes.ts");
 

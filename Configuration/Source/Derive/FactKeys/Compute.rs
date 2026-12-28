@@ -35,7 +35,7 @@ pub struct Artifacts {
 ///
 /// Returns an error when an input fact is missing, malformed or unparseable.
 pub fn Fn(RepoRoot:&std::path::Path) -> Result<Artifacts, String> {
-	let Store = RepoRoot.join("Target").join("Knowledge.redb");
+	let Store = RepoRoot.join(Common::Profile::Layout::Build::StoreFile::Const);
 
 	let ProtocolText = Store::Upstream::VSCodeProtocol::Canonical_Text(&Store)
 		.map_err(|Why| format!("{}: {Why}", super::Constants::ProtocolFact))?;

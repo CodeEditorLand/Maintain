@@ -165,7 +165,7 @@ impl DerivationDomain for Domain {
 			Fingerprint_Path(&mut Parts, Root, &Root.join(Relative));
 		}
 
-		let Store = Root.join("Target").join("Knowledge.redb");
+		let Store = Root.join(Common::Profile::Layout::Build::StoreFile::Const);
 
 		for (Table, Family) in
 			[("services", "Service"), ("consumers", "Consumer")]

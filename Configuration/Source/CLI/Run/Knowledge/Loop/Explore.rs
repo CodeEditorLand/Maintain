@@ -16,7 +16,7 @@ pub fn Fn(Store:Option<String>) -> Type<()> {
 	let LandRoot = Root::Fn::Fn()?;
 
 	let Store = Store.unwrap_or_else(|| {
-		LandRoot.join("Target").join("Knowledge.redb").display().to_string()
+		LandRoot.join(Common::Profile::Layout::Build::StoreFile::Const).display().to_string()
 	});
 
 	let Row = Store::Flow::Round::Advance::Fn(std::path::Path::new(&Store))

@@ -20,7 +20,8 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> Result<bool, String> {
 		Hosted::BestEffort_Stderr!("profile matrix warning: {Warning}\n");
 	}
 
-	let Profiles_Dir = LandRoot.join(".config/land/generated/profiles");
+	let Profiles_Dir = LandRoot
+		.join(Common::Profile::Layout::Build::GeneratedProfilesDirectory::Const);
 
 	let mut Outputs:Vec<(PathBuf, String)> = Vec::new();
 
@@ -32,17 +33,19 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> Result<bool, String> {
 	}
 
 	Outputs.push((
-		LandRoot.join(".config/land/generated/pairings.toml"),
+		LandRoot.join(Common::Profile::Layout::Build::GeneratedPairingsFile::Const),
 		Render::Pairings::Fn(&Resolved)?,
 	));
 
 	Outputs.push((
-		LandRoot.join(".config/land/generated/aliases.toml"),
+		LandRoot.join(Common::Profile::Layout::Build::GeneratedAliasesFile::Const),
 		Render::Aliases::Fn(&Resolved)?,
 	));
 
 	Outputs.push((
-		LandRoot.join(".config/land/generated/Profile_Descriptors.rs"),
+		LandRoot.join(
+			Common::Profile::Layout::Build::GeneratedProfileDescriptorsFile::Const,
+		),
 		Render::Descriptors::Fn(&Resolved),
 	));
 

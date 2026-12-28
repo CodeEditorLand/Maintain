@@ -428,7 +428,7 @@ pub fn From_Rows(Rows:&[Store::Derived::Row::Type]) -> Option<Manifest> {
 
 /// Read the typed manifest rows from `Target/Knowledge.redb`.
 pub fn Read(Root:&Path) -> Result<Manifest, String> {
-	let Store_Path = Root.join("Target").join("Knowledge.redb");
+	let Store_Path = Root.join(Common::Profile::Layout::Build::StoreFile::Const);
 
 	let Rows = match Store_Path.is_file() {
 		true => {
@@ -468,7 +468,7 @@ pub fn Read(Root:&Path) -> Result<Manifest, String> {
 /// Publish the typed manifest rows to `Target/Knowledge.redb`; answer whether
 /// they changed.
 pub fn Write(Root:&Path, Manifest:&Manifest) -> Result<bool, String> {
-	let Store_Path = Root.join("Target").join("Knowledge.redb");
+	let Store_Path = Root.join(Common::Profile::Layout::Build::StoreFile::Const);
 
 	let New = Rows(Manifest);
 
@@ -504,7 +504,7 @@ pub fn Write(Root:&Path, Manifest:&Manifest) -> Result<bool, String> {
 pub fn Publish(Root:&Path) -> Result<usize, String> {
 	let Manifest = Build(Root)?;
 
-	let Store_Path = Root.join("Target").join("Knowledge.redb");
+	let Store_Path = Root.join(Common::Profile::Layout::Build::StoreFile::Const);
 
 	if let Some(Parent) = Store_Path.parent() {
 		std::fs::create_dir_all(Parent).map_err(|Why| {

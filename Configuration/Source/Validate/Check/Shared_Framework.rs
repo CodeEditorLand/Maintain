@@ -592,7 +592,8 @@ pub fn Run(Options:&Options::Struct) -> Report::Report {
 
 	let mut Placeholder_Hits:Vec<String> = Vec::new();
 
-	let Generated_Directory = Root.join(".config/land/generated");
+	let Generated_Directory =
+		Root.join(Common::Profile::Layout::Build::GeneratedDirectory::Const);
 
 	let Generated_Walk_Options = Walk_Options {
 		Extensions:None,

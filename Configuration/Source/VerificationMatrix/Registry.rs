@@ -102,6 +102,9 @@ const CONFORMANCE_NEGATIVE:&[Negative_Control] = &[
 	Unit_Control(
 		"Element/Maintain/Test/Scenario.rs#Evaluates_Conformance_Invariants",
 	),
+	Unit_Control(
+		"Element/Maintain/Test/Scenario.rs#Evaluates_Conformance_Effect_And_Exact_Identity_Invariants",
+	),
 ];
 
 const ASSERTION_NEGATIVE:&[Negative_Control] = &[
@@ -975,7 +978,16 @@ pub fn Rows() -> &'static [Row] {
 
 			Structural_Gates:&[Validator("main-thread-policy")],
 
-			Unit_Tests:&[],
+			Unit_Tests:&[
+				Test(
+					"Element/Maintain/Configuration/Source/Codegen/Generator/MainThreadProtocol.rs",
+					"Contract_Rejects_Missing_Explicit_Contract_Fields",
+				),
+				Test(
+					"Element/Maintain/Configuration/Source/Codegen/Generator/MainThreadProtocol.rs",
+					"Contract_Accepts_Explicit_Non_Overlapping_Split",
+				),
+			],
 
 			Vitest_Tests:&[
 				Test(
@@ -990,15 +1002,27 @@ pub fn Rows() -> &'static [Row] {
 					"Element/Cocoon/Test/MainThreadOwnership.test.ts",
 					"resolves reply routes only from the explicit generated contract",
 				),
+				Test(
+					"Element/Cocoon/Test/Protocol/MainThreadProtocolGeneration.test.ts",
+					"emits no implicit Split and no both-path row without an explicit side-effect contract",
+				),
 			],
 
 			Packaged_Probes:&[],
 
 			Evidence:&[],
 
-			Negative_Controls:&[Vitest_Control(
-				"Element/Cocoon/Test/MainThreadOwnership.test.ts#keeps raw relay and Mountain forwarding mutually exclusive for every row and raw contract",
-			)],
+			Negative_Controls:&[
+				Unit_Control(
+					"Element/Maintain/Configuration/Source/Codegen/Generator/MainThreadProtocol.rs#Contract_Rejects_Missing_Explicit_Contract_Fields",
+				),
+				Unit_Control(
+					"Element/Maintain/Configuration/Source/Codegen/Generator/MainThreadProtocol.rs#Contract_Rejects_Implicit_Both_Paths_And_Implicit_Split",
+				),
+				Vitest_Control(
+					"Element/Cocoon/Test/MainThreadOwnership.test.ts#keeps raw relay and Mountain forwarding mutually exclusive for every row and raw contract",
+				),
+			],
 		},
 		Row {
 			ID:"contract.environment-registry",
@@ -1185,10 +1209,13 @@ pub fn Rows() -> &'static [Row] {
 
 			Structural_Gates:&[],
 
-			Unit_Tests:&[Test(
-				SCENARIO_TESTS_FILE,
-				"Evaluates_Conformance_Invariants",
-			)],
+			Unit_Tests:&[
+				Test(SCENARIO_TESTS_FILE, "Evaluates_Conformance_Invariants"),
+				Test(
+					SCENARIO_TESTS_FILE,
+					"Evaluates_Conformance_Effect_And_Exact_Identity_Invariants",
+				),
+			],
 
 			Vitest_Tests:&[
 				Test(
@@ -1228,6 +1255,18 @@ pub fn Rows() -> &'static [Row] {
 					PROBE_EVIDENCE,
 					CONFORMANCE_NEGATIVE,
 				),
+				Probe(
+					"conformance-extension-roundtrip",
+					"effect-once-per-request",
+					PROBE_EVIDENCE,
+					CONFORMANCE_NEGATIVE,
+				),
+				Probe(
+					"conformance-extension-roundtrip",
+					"effect-counters-unique",
+					PROBE_EVIDENCE,
+					CONFORMANCE_NEGATIVE,
+				),
 			],
 
 			Evidence:&[],
@@ -1235,6 +1274,9 @@ pub fn Rows() -> &'static [Row] {
 			Negative_Controls:&[
 				Unit_Control(
 					"Element/Maintain/Test/Scenario.rs#Evaluates_Conformance_Invariants",
+				),
+				Unit_Control(
+					"Element/Maintain/Test/Scenario.rs#Evaluates_Conformance_Effect_And_Exact_Identity_Invariants",
 				),
 				Scenario_Control("runner-negative-control"),
 			],

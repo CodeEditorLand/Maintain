@@ -73,7 +73,7 @@ fn Commands_Table(Root:&std::path::Path, Out:&mut Report::Report) {
 	const Relative:&str =
 		"Element/Mountain/Configuration/Generated/Rest/Commands.rs";
 
-	let Facts = Root.join("Target").join("Knowledge.redb");
+	let Facts = Root.join(Common::Profile::Layout::Build::StoreFile::Const);
 
 	if !Facts.is_file() {
 		// The freshness rows above already name the missing store.

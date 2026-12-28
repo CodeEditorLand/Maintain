@@ -22,6 +22,13 @@ require_test_extension = "true"
 post_hold_command = "Maintain Test --Scenario conformance-extension-roundtrip --Output <report.json>"
 
 [[Steps]]
+ID = "enable-effects-ledger"
+Area = "effects"
+Title = "Ensure the run-scoped conformance effect ledger exists before it is read"
+Action = "cdp-evaluate"
+Arguments = { name = "enable-effects-ledger", timeout_ms = "15000", expression = '(() => { const root = globalThis.__LAND_CONFORMANCE__ = globalThis.__LAND_CONFORMANCE__ || {}; root.notifications = Array.isArray(root.notifications) ? root.notifications : []; root.dialogs = Array.isArray(root.dialogs) ? root.dialogs : []; root.commands = Array.isArray(root.commands) ? root.commands : []; root.effects = root.effects && typeof root.effects === "object" ? root.effects : { entries: [] }; if (!Array.isArray(root.effects.entries)) root.effects.entries = []; globalThis.__LAND_CONFORMANCE_ENABLED__ = true; return { enabled: true, present: true }; })()', assertions = '[{"id":"effects.ledger.enabled","kind":"equal","path":"value.enabled","expected":true}]' }
+
+[[Steps]]
 ID = "editors"
 Area = "editors"
 Title = "The edit marker is applied exactly once"
@@ -69,6 +76,34 @@ Area = "commands"
 Title = "Shared command-executed-once invariant: registered command and exactly one ledger execution"
 Action = "conformance-assert"
 Arguments = { invariants = '[{"id":"command.executed-once","kind":"command-executed-once","observation":"commands","commandId":"land.conformance.record"}]' }
+
+[[Steps]]
+ID = "effects"
+Area = "effects"
+Title = "Applied-effect ledger is populated for the round trip"
+Action = "observe"
+Arguments = { observer = "effects", name = "effects", ready_path = "present", assertions = '[{"id":"effects.present","kind":"equal","path":"present","expected":true},{"id":"effects.entries.nonempty","kind":"numeric-bounds","path":"entryCount","minimum":1}]' }
+
+[[Steps]]
+ID = "effects-invariants"
+Area = "effects"
+Title = "Shared effect-once and unique-counter invariants gate edit, toast, dialog and command effects"
+Action = "conformance-assert"
+Arguments = { invariants = '[{"id":"effects.edit.once","kind":"effect-once-per-request","observation":"effects","effectKind":"EditApplied"},{"id":"effects.toast.once","kind":"effect-once-per-request","observation":"effects","effectKind":"Toast"},{"id":"effects.dialog.once","kind":"effect-once-per-request","observation":"effects","effectKind":"Dialog"},{"id":"effects.command.once","kind":"effect-once-per-request","observation":"effects","effectKind":"CommandExecuted"},{"id":"effects.counters.unique","kind":"effect-counters-unique","observation":"effects"}]' }
+
+[[Steps]]
+ID = "mountain-effects"
+Area = "effects"
+Title = "Mountain runtime effect ledger snapshot is readable through DebugREPL"
+Action = "repl-request"
+Arguments = { payload = "effects", name = "mountain-effects", timeout_ms = "5000", assertions = '[{"id":"mountain.effects.ok","kind":"equal","path":"ok","expected":true},{"id":"mountain.effects.schema","kind":"predicate","path":"value.schema","operator":"contains","operand":"land.effect-ledger/1"},{"id":"mountain.effects.duplicates","kind":"count","path":"value.duplicates","expected":0}]' }
+
+[[Steps]]
+ID = "mountain-effects-invariant"
+Area = "effects"
+Title = "Shared unique-counter invariant gates the Mountain effect ledger snapshot"
+Action = "conformance-assert"
+Arguments = { invariants = '[{"id":"mountain.effects.counters.unique","kind":"effect-counters-unique","observation":"mountain-effects"}]' }
 
 [[Steps]]
 ID = "dom-ids"

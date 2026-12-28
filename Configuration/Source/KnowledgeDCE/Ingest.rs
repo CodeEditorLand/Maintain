@@ -158,7 +158,7 @@ fn Parse_Facts(Raw:&BTreeMap<String, String>) -> Result<Facts, String> {
 /// Canonical JSON text of one ingested Rest fact: every row table and the scan
 /// coverage metadata come from the shared `Knowledge.redb` store.
 fn Fact_Text(Root:&Path, Name:&str) -> Result<String, String> {
-	let Store = Root.join("Target").join("Knowledge.redb");
+	let Store = Root.join(Common::Profile::Layout::Build::StoreFile::Const);
 
 	if Name == "meta" {
 		let Row = Store::Upstream::FactScan::Read(&Store)

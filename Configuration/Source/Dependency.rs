@@ -48,4 +48,6 @@ pub mod Project;
 
 pub mod Provenance;
 
+pub mod Toolchain;
+
 pub mod Upstream;

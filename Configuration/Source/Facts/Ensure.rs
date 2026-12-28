@@ -82,7 +82,7 @@ fn Take_Lock(
 
 	Cancel:Option<&AtomicBool>,
 ) -> Result<Hosted::FactScan::Lock::Exclusive::Guard, String> {
-	let Target = Root.join("Target");
+	let Target = Root.join(Common::Profile::Layout::Build::TargetDirectory::Const);
 
 	std::fs::create_dir_all(&Target)
 		.map_err(|Why| format!("facts lock dir {}: {Why}", Target.display()))?;

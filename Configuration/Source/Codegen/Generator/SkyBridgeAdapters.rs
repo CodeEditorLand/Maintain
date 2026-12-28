@@ -119,7 +119,7 @@ impl Method_Row {
 /// Returns `Enum::Manifest` when facts, protocol rows or policy cannot be
 /// read, parsed or derived, or when the rendered module or write is refused.
 pub fn Fn(LandRoot:&Path, DryRun:bool) -> Type<bool> {
-	let Store_Path = LandRoot.join("Target").join("Knowledge.redb");
+	let Store_Path = LandRoot.join(Common::Profile::Layout::Build::StoreFile::Const);
 
 	let Facts =
 		Store::Upstream::VSCodeProtocol::Read(&Store_Path).map_err(|Why| {

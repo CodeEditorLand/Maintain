@@ -75,7 +75,7 @@ pub(crate) fn Fn(Name:&str, Environment:&HashMap<String, String>) -> Type<()> {
 
 	println!("\nExecuting: {} server (profile {})", Program, Name);
 
-	let Knowledge = Root.join("Target/Knowledge.redb");
+	let Knowledge = Root.join(Common::Profile::Layout::Build::StoreFile::Const);
 
 	let Variant = M!(Environment.get("Product").cloned() |> Default);
 

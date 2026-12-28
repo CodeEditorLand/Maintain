@@ -11,21 +11,17 @@ use super::*;
 
 /// A unique scratch directory removed on drop.
 struct Temp {
-
 	Root:PathBuf,
 }
 
 impl Temp {
-
 	/// Create an empty scratch directory for one test.
 	fn New(Name:&str) -> Self {
 		static NEXT:AtomicUsize = AtomicUsize::new(0);
 
 		let Root = std::env::temp_dir().join(format!(
 			"land-run-watcher-test-{}-{}-{Name}",
-
 			std::process::id(),
-
 			NEXT.fetch_add(1, Ordering::Relaxed)
 		));
 
@@ -38,14 +34,12 @@ impl Temp {
 }
 
 impl Drop for Temp {
-
 	fn drop(&mut self) { let _ = std::fs::remove_dir_all(&self.Root); }
 }
 
 /// A snapshot difference names added, modified and removed files.
 #[test]
 fn DetectsAddedModifiedAndRemovedFiles() {
-
 	let Scratch = Temp::New("diff");
 
 	let Watched = Scratch.Root.display().to_string();
@@ -67,13 +61,11 @@ fn DetectsAddedModifiedAndRemovedFiles() {
 
 	assert!(
 		Changes.iter().any(|Each| Each.ends_with("a.txt")),
-
 		"a modified file is reported: {Changes:?}"
 	);
 
 	assert!(
 		Changes.iter().any(|Each| Each.ends_with("b.txt")),
-
 		"an added file is reported: {Changes:?}"
 	);
 
@@ -85,7 +77,6 @@ fn DetectsAddedModifiedAndRemovedFiles() {
 
 	assert!(
 		Changes.iter().any(|Each| Each.ends_with("b.txt")),
-
 		"a removed file is reported: {Changes:?}"
 	);
 }
@@ -93,7 +84,6 @@ fn DetectsAddedModifiedAndRemovedFiles() {
 /// Build output and dependency directories are not observed.
 #[test]
 fn SkipsBuildAndDependencyDirectories() {
-
 	let Scratch = Temp::New("skip");
 
 	for Relative in
@@ -118,12 +108,10 @@ fn SkipsBuildAndDependencyDirectories() {
 /// Only the configuration inputs that exist under the root are candidates.
 #[test]
 fn CandidatesListsExistingConfigurationInputs() {
-
 	let Scratch = Temp::New("candidates");
 
 	assert!(
 		Candidates(&Scratch.Root).is_empty(),
-
 		"nothing exists in a fresh scratch root"
 	);
 
@@ -149,7 +137,6 @@ fn CandidatesListsExistingConfigurationInputs() {
 /// A single watched file is observed like a directory.
 #[test]
 fn ObservesASingleWatchedFile() {
-
 	let Scratch = Temp::New("file");
 
 	let File = Scratch.Root.join("config.json");
@@ -166,7 +153,6 @@ fn ObservesASingleWatchedFile() {
 /// The running watcher invokes its callback on a change and stops cleanly.
 #[test]
 fn RunningWatcherInvokesCallbackAndStops() {
-
 	let Scratch = Temp::New("loop");
 
 	let File = Scratch.Root.join("watched.txt");
@@ -179,11 +165,9 @@ fn RunningWatcherInvokesCallbackAndStops() {
 
 	let mut Handle = Start(
 		&[Scratch.Root.display().to_string()],
-
 		move || {
 			Seen.fetch_add(1, Ordering::SeqCst);
 		},
-
 		Duration::from_millis(25),
 	)
 	.expect("watcher starts");
@@ -203,7 +187,6 @@ fn RunningWatcherInvokesCallbackAndStops() {
 
 	assert!(
 		Calls.load(Ordering::SeqCst) >= 1,
-
 		"the watcher invokes its callback when a watched file changes"
 	);
 }
@@ -211,7 +194,6 @@ fn RunningWatcherInvokesCallbackAndStops() {
 /// Attaching publishes a change generation and refreshes the reload signal.
 #[test]
 fn AttachPublishesChangeGeneration() {
-
 	let Scratch = Temp::New("generation");
 
 	std::fs::create_dir_all(Scratch.Root.join(".config/land")).expect("mkdir");
@@ -239,13 +221,11 @@ fn AttachPublishesChangeGeneration() {
 
 	assert!(
 		Generation.load(Ordering::SeqCst) >= 1,
-
 		"a watched change increments the generation"
 	);
 
 	assert!(
 		Scratch.Root.join("Target/Run/reload.signal").exists(),
-
 		"the reload signal is refreshed"
 	);
 }

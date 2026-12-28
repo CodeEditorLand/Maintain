@@ -139,9 +139,9 @@ pub const PROFILE_ACL_ENV:&str = "LAND_TAURI_PROFILE_ACL";
 /// rows (the knowledge counts do not affect the Tauri surface).
 const PROFILE_INPUT_ROOTS:&[&str] = &[
 	".config/land/profiles.toml",
-	".config/land/generated/pairings.toml",
-	".config/land/generated/Profile_Descriptors.rs",
-	".config/land/generated/profiles",
+	Common::Profile::Layout::Build::GeneratedPairingsFile::Const,
+	Common::Profile::Layout::Build::GeneratedProfileDescriptorsFile::Const,
+	Common::Profile::Layout::Build::GeneratedProfilesDirectory::Const,
 	"Element/Mountain/Cargo.toml",
 	"Element/Maintain/Configuration/Source/Codegen/Output/Tier/CargoFeatures.rs",
 	"Element/Maintain/Configuration/Source/Codegen/Output/Tier/Table/Capabilities.rs",

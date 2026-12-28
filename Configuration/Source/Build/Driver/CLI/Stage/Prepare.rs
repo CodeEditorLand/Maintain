@@ -13,7 +13,7 @@ pub(crate) fn Fn(Environment:&HashMap<String, String>) -> Type<()> {
 		Enum::Command(format!("current directory: {Cause}"))
 	})?;
 
-	let Knowledge = Root.join("Target/Knowledge.redb");
+	let Knowledge = Root.join(Common::Profile::Layout::Build::StoreFile::Const);
 
 	let Release =
 		crate::Build::Resolution::Profile_Descriptor::Environment_Is_Release(

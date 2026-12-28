@@ -23,7 +23,7 @@ pub fn Fn(
 	let LandRoot = Root::Fn::Fn()?;
 
 	let Store = Store.unwrap_or_else(|| {
-		LandRoot.join("Target").join("Knowledge.redb").display().to_string()
+		LandRoot.join(Common::Profile::Layout::Build::StoreFile::Const).display().to_string()
 	});
 
 	// `--Digest` is the build's helper: one artefact's digest, alone on

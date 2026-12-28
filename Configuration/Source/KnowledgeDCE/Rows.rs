@@ -37,7 +37,7 @@ use serde_json::{Map, Number, Value};
 
 /// The store path below `Root`.
 pub fn Store_Path(Root:&Path) -> PathBuf {
-	Root.join("Target").join("Knowledge.redb")
+	Root.join(Common::Profile::Layout::Build::StoreFile::Const)
 }
 
 fn Column(

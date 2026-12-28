@@ -138,7 +138,7 @@ pub fn Provenance_Generator() -> Hosted::Provenance::Emit::Generator {
 /// Build-only canonical certificate emitted by this domain, relative to the
 /// Land root. Never checked in.
 pub const Certificate_Relative:&str =
-	"Target/land-test/TestBuildContract.certificate.json";
+	Common::Profile::Layout::TestOutput::TestBuildCertificateFile::Const;
 
 /// Rest's staged harness file list (the single harness asset list).
 pub const Harness_Manifest_Relative:&str =

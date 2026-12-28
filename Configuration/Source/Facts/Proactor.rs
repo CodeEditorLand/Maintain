@@ -420,7 +420,7 @@ impl ProactorTrait for Forward {
 /// in the caller's task (never in the actor loop); the key stays advisory
 /// because the facts lock still serializes regeneration.
 fn Snapshot_Digest(Root:&Path) -> String {
-	let Store = Root.join("Target").join("Knowledge.redb");
+	let Store = Root.join(Common::Profile::Layout::Build::StoreFile::Const);
 
 	match std::fs::metadata(&Store) {
 		Ok(Metadata) => {

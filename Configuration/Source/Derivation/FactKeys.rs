@@ -68,7 +68,7 @@ impl DerivationDomain for Domain {
 	fn Fingerprint(Input:&Self::Input) -> Result<Fingerprint, Error> {
 		use Hosted::Derivation::Incremental::Part;
 
-		let Store = Input.Root.join("Target").join("Knowledge.redb");
+		let Store = Input.Root.join(Common::Profile::Layout::Build::StoreFile::Const);
 
 		let Protocol = Store::Upstream::VSCodeProtocol::Canonical_Text(&Store)
 			.map_err(|Why| {

@@ -21,6 +21,10 @@
 //! - `notifications`, `dialogs`, `commands`: DOM and optional
 //!   `globalThis.__LAND_CONFORMANCE__` ledger observations for the run-scoped
 //!   conformance extension fixture.
+//! - `effects`: `{ present, entries: [{ kind, requestId, correlationId?, id,
+//!   count }], entryCount, evicted, ledger }` — the optional
+//!   `globalThis.__LAND_CONFORMANCE__.effects` applied-effect ledger; missing
+//!   ledger yields `present: false` and fails the effect invariants.
 //! - `terminal`: `{ count, terminals, activeText, activeLines }`.
 //! - `Identifiers()` lists every observer name in catalog order.
 //! - `MUST` stay read-only: observers read the DOM and the workbench services
@@ -335,6 +339,19 @@ pub const COMMANDS:&str = r#"(() => {
   };
 })()"#;
 
+/// The applied-effect ledger observer expression.
+pub const EFFECTS:&str = r#"(() => {
+  const ledger = globalThis.__LAND_CONFORMANCE__?.effects ?? null;
+  const entries = Array.isArray(ledger) ? ledger : (Array.isArray(ledger?.entries) ? ledger.entries : []);
+  return {
+    present: ledger !== null,
+    entries,
+    entryCount: entries.length,
+    evicted: typeof ledger?.evicted === "number" ? ledger.evicted : 0,
+    ledger,
+  };
+})()"#;
+
 /// The terminal observer expression.
 pub const TERMINAL:&str = r#"(() => {
   const readLines = (node) => Array.from(node.querySelectorAll(".xterm-rows > div, .xterm-rows"))
@@ -365,6 +382,7 @@ pub fn Identifiers() -> Vec<&'static str> {
 		"notifications",
 		"dialogs",
 		"commands",
+		"effects",
 		"terminal",
 	]
 }
@@ -387,6 +405,8 @@ pub fn Expression(Name:&str) -> Option<&'static str> {
 		"dialogs" => Some(DIALOGS),
 
 		"commands" => Some(COMMANDS),
+
+		"effects" => Some(EFFECTS),
 
 		"terminal" => Some(TERMINAL),
 

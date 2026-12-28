@@ -10,7 +10,7 @@ pub(crate) fn Fn() -> String {
 		return Fallback;
 	};
 
-	let At = Root.join("Target").join("Knowledge.redb");
+	let At = Root.join(Common::Profile::Layout::Build::StoreFile::Const);
 
 	let Ok(Rows) = Store::Upstream::TauriConfig::Read(&At) else {
 		return Fallback;

@@ -37,14 +37,16 @@ pub const Codicon_Library_Path:&str = "Dependency/Microsoft/Dependency/Editor/sr
 pub const Codicon_Metadata_Path:&str = "Dependency/Microsoft/Dependency/Editor/src/vs/base/common/codiconsMetadata.ts";
 
 /// Authored product document carrying the extension gallery configuration.
-pub const Gallery_Product_Path:&str = "Element/Sky/Public/product.json";
+pub const Gallery_Product_Path:&str =
+	Common::Profile::Layout::Manifest::ProductManifest::Const;
 
 /// Gallery keys projected into typed rows.
 pub const Gallery_Keys:&[&str] =
 	&["serviceUrl", "itemUrl", "resourceUrlTemplate"];
 
 /// Relative path of the knowledge store holding the typed contribution rows.
-pub const Contribution_Path:&str = "Target/Knowledge.redb";
+pub const Contribution_Path:&str =
+	Common::Profile::Layout::Build::StoreFile::Const;
 
 /// Relative path of the single authored MIME extension table.
 pub const MIME_Path:&str = "Substrate/Hosted/Source/MIME/FromExtension.rs";

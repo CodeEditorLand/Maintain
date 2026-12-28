@@ -26,7 +26,10 @@ pub(crate) fn Fn(
 	let mut Removed = Vec::new();
 
 	for Candidate in [
-		LandRoot.join("Target").join(Tier).join("Static"),
+		LandRoot
+			.join(Common::Profile::Layout::Build::TargetDirectory::Const)
+			.join(Tier)
+			.join("Static"),
 		LandRoot.join("Element/Mountain/Target").join(Tier).join("Static"),
 	] {
 		if !Candidate.is_dir() {

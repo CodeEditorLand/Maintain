@@ -24,7 +24,7 @@
 /// Returns `Enum::Manifest` naming the path when the file cannot be read or
 /// parsed.
 pub fn Fn(LandRoot:&Path) -> Type<Struct> {
-	let At = LandRoot.join("Element/Sky/Public/product.json");
+	let At = LandRoot.join(Common::Profile::Layout::Manifest::ProductManifest::Const);
 
 	let Text = fs::read_to_string(&At).map_err(|Cause| {
 		Enum::Manifest(format!("{}: {}", At.display(), Cause))

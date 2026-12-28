@@ -187,7 +187,7 @@ fn Fact_Inventory_Of(Root:&Path) -> Result<Fact_Inventory, String> {
 
 	let Expected = Parse::Extract_Fact_Table_Names(&Generator_Text)?;
 
-	let Store = Root.join("Target").join("Knowledge.redb");
+	let Store = Root.join(Common::Profile::Layout::Build::StoreFile::Const);
 
 	let Scan = Store::Upstream::FactScan::Read(&Store).map_err(|Why| {
 		format!("Rest fact scan coverage in {}: {Why}", Store.display())

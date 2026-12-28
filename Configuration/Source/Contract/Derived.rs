@@ -151,5 +151,5 @@ pub fn Publish_To(StorePath:&Path, Output:&Output) -> Result<usize, String> {
 pub fn Publish(Root:&Path) -> Result<usize, String> {
 	let Output = super::Derive::Fn(Root)?;
 
-	Publish_To(&Root.join("Target").join("Knowledge.redb"), &Output)
+	Publish_To(&Root.join(Common::Profile::Layout::Build::StoreFile::Const), &Output)
 }

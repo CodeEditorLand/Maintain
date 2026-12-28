@@ -317,7 +317,7 @@ pub fn Digest_File(Path:&Path) -> Result<String, String> {
 /// fingerprinting. The rows are read from `Target/Knowledge.redb`; the store
 /// is the only home of these tables.
 pub fn Store_Rows(Root:&Path) -> Result<Vec<(&'static str, Vec<u8>)>, String> {
-	let Store = Root.join("Target").join("Knowledge.redb");
+	let Store = Root.join(Common::Profile::Layout::Build::StoreFile::Const);
 
 	let Commands = Store::Contract::Command::Read(&Store)
 		.map_err(|Why| format!("contribution commands fact: {Why}"))?;
@@ -372,7 +372,7 @@ pub fn Fn(Root:&Path) -> Result<InputFacts, String> {
 		}
 	}
 
-	let Store = Root.join("Target").join("Knowledge.redb");
+	let Store = Root.join(Common::Profile::Layout::Build::StoreFile::Const);
 
 	if !Store.is_file() {
 		return Err(format!(

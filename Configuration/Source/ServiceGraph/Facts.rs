@@ -27,7 +27,7 @@ pub fn Fn(
 	),
 	String,
 > {
-	let StorePath = Root.join("Target").join("Knowledge.redb");
+	let StorePath = Root.join(Common::Profile::Layout::Build::StoreFile::Const);
 
 	if !StorePath.is_file() {
 		return Err(format!(

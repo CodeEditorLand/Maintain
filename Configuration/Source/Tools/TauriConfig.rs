@@ -29,7 +29,8 @@ use std::path::Path;
 use serde_json::Value;
 
 /// The tracked base Tauri config.
-pub const BASE:&str = "Element/Mountain/tauri.conf.json";
+pub const BASE:&str =
+	Common::Profile::Layout::Manifest::TauriConfiguration::Const;
 
 /// The release profile config, when present.
 pub const PROD:&str = "Element/Mountain/tauri.conf.prod.json";

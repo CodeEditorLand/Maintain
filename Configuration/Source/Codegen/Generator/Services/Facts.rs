@@ -22,7 +22,7 @@ pub fn Fn(
 	Vec<Store::Contract::Service::Type>,
 	Vec<Store::Contract::Schema::Type>,
 )> {
-	let StorePath = LandRoot.join("Target").join("Knowledge.redb");
+	let StorePath = LandRoot.join(Common::Profile::Layout::Build::StoreFile::Const);
 
 	Ok((
 		crate::Build::Contract::Fact::Read::Fn(

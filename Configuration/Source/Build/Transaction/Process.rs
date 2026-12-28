@@ -484,7 +484,11 @@ pub fn Fn(Argument:&Struct) -> Result<(), Enum> {
 
 		Command
 	} else {
-		let mut Command = ProcessCommand::new(&CommandArguments[0]);
+		let mut Command = ProcessCommand::new(
+			Hosted::Environment::Toolchain::Search::Program(
+				&CommandArguments[0],
+			),
+		);
 
 		Command.args(&CommandArguments[1..]);
 
