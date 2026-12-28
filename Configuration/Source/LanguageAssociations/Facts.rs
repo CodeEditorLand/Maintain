@@ -3,7 +3,7 @@
 //! ## Contract
 //!
 //! - `Contribution_Path`: the Rest contribution fact
-//!   (`Element/Rest/Generated/Fact/contributions.json`), the one upstream
+//!   (`Target/Knowledge.redb`), the one upstream
 //!   source of built-in `contributes.languages` rows.
 //! - `Supplemental_Path`: the authored supplemental manifest
 //!   (`Element/Mountain/Configuration/LanguageAssociations.json`) carrying

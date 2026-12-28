@@ -2,8 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - `Enum`: the closed set of codegen operations, including `SwallowRules` and
-//!   `DirectoryFence`; each variant is a selectable CLI operation.
+//! - `Enum`: the closed set of codegen operations, including `DirectoryFence`;
+//!   each variant is a selectable CLI operation.
 //! - `MUST` each variant state its `#[value(name = "...")]` spelling
 //!   (mechanism: explicit attribute per variant).
 //! - Refuses a free-form operation name when clap parses the argument
@@ -52,10 +52,6 @@ pub enum Enum {
 	/// Emit the Wind tier mirror from the capability table.
 	#[value(name = "Tier")]
 	Tier,
-
-	/// Emit the Wind SwallowMap rule table from the Provider rows.
-	#[value(name = "SwallowRules")]
-	SwallowRules,
 
 	/// Emit the four per-owner directory fences from `Runtime::Walk::Skip`.
 	#[value(name = "DirectoryFence")]

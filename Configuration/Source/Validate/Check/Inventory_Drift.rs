@@ -20,8 +20,7 @@
 //!   - `swallow-map`: the generated DispatchGraph `Swallow/<pattern>` policy
 //!     rows must equal the projection of Common's single `Route::Swallow`
 //!     declaration; Common rows absent from the policy rows are reported as
-//!     warnings unless a typed `MountainException.rs` `Omit` exception declares
-//!     the omission.
+//!     warnings.
 //!   - `effect-claims`: generated Mountain `EffectClaims.rs` rows and the
 //!     `EffectClaimCount` pin must equal `effectClaims.json`.
 //!   - `asset-tables`: generated `Asset/Tables.rs` MIME rows must equal
@@ -556,20 +555,14 @@ fn Check_Swallow(Root:&std::path::Path, Out:&mut Report::Report) {
 	let Graph_Path =
 		Root.join("Element/Wind/Source/Transport/Generated/DispatchGraph.ts");
 
-	let Exception_Path = Root.join(
-		"Element/Maintain/Configuration/Source/Codegen/Generator/SwallowRules/MountainException.rs",
-	);
-
-	let (Common_Text, Graph_Text, Exception_Text) = match (
+	let (Common_Text, Graph_Text) = match (
 		Read_Text(&Common_Path),
 
 		Read_Text(&Graph_Path),
-
-		Read_Text(&Exception_Path),
 	) {
-		(Ok(Common), Ok(Graph), Ok(Exception)) => (Common, Graph, Exception),
+		(Ok(Common), Ok(Graph)) => (Common, Graph),
 
-		(Err(Why), ..) | (_, Err(Why), ..) | (_, _, Err(Why)) => {
+		(Err(Why), _) | (_, Err(Why)) => {
 			Out.Error("swallow-map", &Why);
 
 			return;
@@ -621,18 +614,6 @@ fn Check_Swallow(Root:&std::path::Path, Out:&mut Report::Report) {
 		};
 
 		Graph_Rows.push((Pattern, Action, Redirect));
-	}
-
-	// Typed Mountain `Omit` exceptions justify absent Common rows.
-	let Exception_Tail =
-		Exception_Text.split("const Const").nth(1).unwrap_or(&Exception_Text);
-
-	let mut Omitted:BTreeSet<String> = BTreeSet::new();
-
-	for Block in Exception_Tail.split("Enum::Omit").skip(1) {
-		if let Some(Pattern) = Read_Between(Block, "Pattern:\"", "\"") {
-			Omitted.insert(Pattern);
-		}
 	}
 
 	let mut Problems:Vec<String> = Vec::new();
@@ -693,11 +674,9 @@ fn Check_Swallow(Root:&std::path::Path, Out:&mut Report::Report) {
 	let mut Uncovered:Vec<String> = Common_Rows
 		.iter()
 		.filter(|(Channel, ..)| {
-			!Omitted.contains(Channel.as_str())
-
-				&& !Graph_Rows
-					.iter()
-					.any(|(Pattern, ..)| Channel.starts_with(Pattern.as_str()))
+			!Graph_Rows
+				.iter()
+				.any(|(Pattern, ..)| Channel.starts_with(Pattern.as_str()))
 		})
 		.map(|(Channel, Kind, Owner)| format!("{Channel} ({Kind}/{Owner})"))
 		.collect();
@@ -709,7 +688,7 @@ fn Check_Swallow(Root:&std::path::Path, Out:&mut Report::Report) {
 			"swallow-map-divergence",
 
 			&format!(
-				"Common Route::Swallow rows not covered by the generated DispatchGraph policy or a typed MountainException::Enum::Omit: {}; declare each intentional omission as a typed exception with a reason",
+				"Common Route::Swallow rows not covered by the generated DispatchGraph policy: {}",
 
 				Uncovered.join(", ")
 			),

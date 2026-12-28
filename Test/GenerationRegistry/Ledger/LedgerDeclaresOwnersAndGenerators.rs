@@ -270,8 +270,6 @@ fn Fn() {
 
 		"Maintain.Codegen.Tier",
 
-		"Maintain.Codegen.SwallowRules",
-
 		"Maintain.Codegen.DirectoryFence",
 
 		"Maintain.Codegen.Transport",

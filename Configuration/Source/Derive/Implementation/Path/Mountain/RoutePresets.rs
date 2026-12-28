@@ -3,7 +3,7 @@
 //! ## Contract
 //!
 //! - `Const`: The authored named route presets in Common's `Domain::Route`,
-//!   re-exported by Mountain's `Route::Table::Presets`.
+//!   imported directly by Mountain's route lookups.
 //!
 //! ## Limits
 //!

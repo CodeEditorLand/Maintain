@@ -2,8 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - `Contribution_Path`: the Rest contribution fact
-//!   (`Element/Rest/Generated/Fact/contributions.json`), the one upstream
+//! - `Contribution_Path`: the Rest contribution fact rows in
+//!   `Target/Knowledge.redb`, the one upstream
 //!   source of built-in extension theme rows.
 //! - `MIME_Path`: the authored `Hosted::MIME::FromExtension` source file,
 //!   digested as the provenance input of the MIME projection.

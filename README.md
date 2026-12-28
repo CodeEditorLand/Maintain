@@ -189,7 +189,7 @@ cannot be added to the parser and forgotten.
 - **Codegen.**
 
     `Codegen` runs one generator over the tree: `Product`, `Identity`, `Sync`,
-    `Contract`, `Reconcile`, `Tier`, `SwallowRules`, `Reverse`, `Services`,
+    `Contract`, `Reconcile`, `Tier`, `Reverse`, `Services`,
     `Transport` or `DTO`. Every TypeScript output is rendered by the OXC
     TypeScript machine (parse, OXC codegen, round-trip, tsrs gate) from typed
     `Syntactic::TypeScript::Model` values or OXC-parsed authored text, never by
@@ -477,7 +477,7 @@ graph LR
 | Repository    | `Configuration/Source/Repository.rs`, `Configuration/Source/Repository/`       | The git operations: status, hooks, init, modules, license, reset, identity, setting, merge, rebase, pin, default, rename, sync, configure, transport, origin, advance, branch, absorb, garbage, commit-graph, prune, save. |
 | Update        | `Configuration/Source/Update.rs`, `Configuration/Source/Update/`               | The plan/apply/refuse decision and the tooling inventory (`Plan`, `Apply`, `Install`, `Pin`, `Verify`, `Tools`, `Scopes`).                                                                                                 |
 | Format        | `Configuration/Source/Format.rs`, `Configuration/Source/Format/`               | The six format passes (`Shell`, `Rust`, `Prettier`, `Python`, `Markdown`, `Dos2Unix`), line endings, Markdown tables and the report.                                                                                       |
-| Codegen       | `Configuration/Source/Codegen.rs`, `Configuration/Source/Codegen/`             | The generators (`Product`, `Identity`, `Sync`, `Contract`, `Reconcile`, `Tier`, `SwallowRules`, `Reverse`, `Services`, `Transport`, `DTO`) and the emitted table.                                                          |
+| Codegen       | `Configuration/Source/Codegen.rs`, `Configuration/Source/Codegen/`             | The generators (`Product`, `Identity`, `Sync`, `Contract`, `Reconcile`, `Tier`, `Reverse`, `Services`, `Transport`, `DTO`) and the emitted table.                                                          |
 | Documentation | `Configuration/Source/Documentation.rs`, `Configuration/Source/Documentation/` | The rustdoc trees: per-Element and aggregate render, the currency check and the policy.                                                                                                                                    |
 | Template      | `Configuration/Source/Template.rs`, `Configuration/Source/Template/`           | An Element's exported template rendered by Topcoat through `Grammar::Template!` into its Markdown index.                                                                                                                   |
 | Manual        | `Configuration/Source/Manual.rs`, `Configuration/Source/Manual/`               | The generated build manual: catalog, Topcoat-rendered pages, JSON index and icon publication for every profile, flavor, shell and preset.                                                                                  |
@@ -543,7 +543,7 @@ Maintain/
 │       ├── Main.rs             # Binary entry
 │       ├── CLI/                # Verb.rs, Root.rs, Version.rs, Build.rs, Run/, Eliminate.rs + Eliminate/
 │       ├── Build/              # Contract, Driver, Resolution, Transaction: profiles, variants, flavors, lock, Tauri, editing
-│       ├── Codegen/            # Engine, Generator, Output, Product, Sync: Product, Identity, Sync, Contract, Reconcile, Tier, SwallowRules, Reverse, Services, Transport, DTO
+│       ├── Codegen/            # Engine, Generator, Output, Product, Sync: Product, Identity, Sync, Contract, Reconcile, Tier, Reverse, Services, Transport, DTO
 │       ├── Configuration/      # .vscode/land-config.json model
 │       ├── Derive/             # Channel, Command, Diff, Editor, Handler, IPC, Registration, Relay, Reverse, Runtime, SkyChannel, Track
 │       ├── Documentation/      # rustdoc render, verify, policy, scope, tree

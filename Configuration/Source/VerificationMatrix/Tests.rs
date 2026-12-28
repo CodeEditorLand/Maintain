@@ -287,8 +287,6 @@ fn Gaps_Are_Typed_And_Not_Claimed_As_Rows() {
 	let Rows:BTreeSet<&str> =
 		Registry::Rows().iter().map(|Row| Row.ID).collect();
 
-	assert!(!Registry::Gaps().is_empty());
-
 	for Gap in Registry::Gaps() {
 		assert!(Gap.ID.starts_with("bugclass."), "gap id: {}", Gap.ID);
 

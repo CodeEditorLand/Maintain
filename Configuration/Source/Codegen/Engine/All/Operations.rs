@@ -32,8 +32,6 @@ pub const Const:&[(&str, Verb::Enum)] = &[
 
 	("Tier", Verb::Enum::Tier),
 
-	("SwallowRules", Verb::Enum::SwallowRules),
-
 	("DirectoryFence", Verb::Enum::DirectoryFence),
 
 	("Reverse", Verb::Enum::Reverse),

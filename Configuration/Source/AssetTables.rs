@@ -3,7 +3,7 @@
 //! ## Contract
 //!
 //! - `Facts`: reads the canonical Rest contribution fact
-//!   (`Element/Rest/Generated/Fact/contributions.json`), the pinned editor's
+//!   (`Target/Knowledge.redb`), the pinned editor's
 //!   `package.nls.json` label tables for every theme-contributing built-in
 //!   extension and the `Hosted::MIME::FromExtension::ROWS` source file; never
 //!   re-scans upstream `package.json` manifests.

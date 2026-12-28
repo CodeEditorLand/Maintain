@@ -513,52 +513,6 @@ pub fn Generators() -> &'static [Generator] {
 		},
 
 		Generator {
-			ID:"Maintain.Codegen.SwallowRules",
-
-			Owner:"Maintain",
-
-			Producer:"Maintain Codegen SwallowRules",
-
-			Source:"Element/Maintain/Configuration/Source/Codegen/Generator/SwallowRules/Fn.rs",
-
-			Version:"1.1.0",
-
-			Schema:"Land.Codegen.SwallowRules/1",
-
-			Certificate:"",
-
-			Regen:"cargo run -q -p Maintain -- Codegen SwallowRules",
-
-			Policy:"CheckedIn",
-
-			Certificate_Policy:"GateOnly",
-
-			Status:"Legacy",
-
-			Model:"Store::Provider::Type rows or Derive::Provider rows over Common::Route::Swallow",
-
-			Inputs:&[
-				"Target/Knowledge.redb (when the legacy store is present)",
-
-				"Common::Route::Swallow",
-			],
-
-			Outputs:&[
-				"Element/Wind/Source/Generated/SwallowRules.ts",
-
-				"Element/Mountain/Configuration/Source/Shim/SwallowMap/Rules.rs",
-			],
-
-			Renderer:"tsrs",
-
-			Effect:"Emit the Wind SwallowMap rule table and the Mountain SwallowMap Rules table from Common Route::Swallow, applying only the typed Mountain exceptions",
-
-			Gate:"CodegenCheck",
-
-			Verb:"SwallowRules",
-		},
-
-		Generator {
 			ID:"Maintain.Codegen.DirectoryFence",
 
 			Owner:"Maintain",
@@ -4671,37 +4625,19 @@ pub fn Codegen_Verbs() -> &'static [Codegen_Verb] {
 		},
 
 		Codegen_Verb {
-			Enum:crate::Codegen::Engine::Verb::Enum::SwallowRules,
-
-			Name:"SwallowRules",
-
-			Description:"Emit the Wind SwallowMap rule table from the Provider rows.",
-
-			Operation_Order:Some(7),
-
-			Non_Operation:"",
-
-			Ledger_ID:"Maintain.Codegen.SwallowRules",
-
-			Enum_Order:8,
-
-			Run:Run_SwallowRules,
-		},
-
-		Codegen_Verb {
 			Enum:crate::Codegen::Engine::Verb::Enum::DirectoryFence,
 
 			Name:"DirectoryFence",
 
 			Description:"Emit the four per-owner directory fences from `Runtime::Walk::Skip`.",
 
-			Operation_Order:Some(8),
+			Operation_Order:Some(7),
 
 			Non_Operation:"",
 
 			Ledger_ID:"Maintain.Codegen.DirectoryFence",
 
-			Enum_Order:9,
+			Enum_Order:8,
 
 			Run:Run_DirectoryFence,
 		},
@@ -4713,13 +4649,13 @@ pub fn Codegen_Verbs() -> &'static [Codegen_Verb] {
 
 			Description:"Emit the Cocoon reverse route manifest from the committed policy/facts.",
 
-			Operation_Order:Some(9),
+			Operation_Order:Some(8),
 
 			Non_Operation:"",
 
 			Ledger_ID:"Maintain.Codegen.Reverse",
 
-			Enum_Order:10,
+			Enum_Order:9,
 
 			Run:Run_Reverse,
 		},
@@ -4731,13 +4667,13 @@ pub fn Codegen_Verbs() -> &'static [Codegen_Verb] {
 
 			Description:"Emit the Sky bridge service-bag declarations from the authored manifest and the Rest fact rows.",
 
-			Operation_Order:Some(12),
+			Operation_Order:Some(11),
 
 			Non_Operation:"",
 
 			Ledger_ID:"Maintain.Codegen.Services",
 
-			Enum_Order:11,
+			Enum_Order:10,
 
 			Run:Run_Services,
 		},
@@ -4749,13 +4685,13 @@ pub fn Codegen_Verbs() -> &'static [Codegen_Verb] {
 
 			Description:"Emit the Rust and TypeScript transport manifest tables from the Rest facts, Common IPC/SkyEvent registries, Water/Vine tables and Maintain reverse, handler and effect-claim tables.",
 
-			Operation_Order:Some(13),
+			Operation_Order:Some(12),
 
 			Non_Operation:"",
 
 			Ledger_ID:"Maintain.Codegen.Transport",
 
-			Enum_Order:12,
+			Enum_Order:11,
 
 			Run:Run_Transport,
 		},
@@ -4767,13 +4703,13 @@ pub fn Codegen_Verbs() -> &'static [Codegen_Verb] {
 
 			Description:"Emit the Sky DTO declarations and Mountain DTO aliases from the Common DTO family manifest and the Mountain DTO classification.",
 
-			Operation_Order:Some(14),
+			Operation_Order:Some(13),
 
 			Non_Operation:"",
 
 			Ledger_ID:"Maintain.Codegen.DTO",
 
-			Enum_Order:13,
+			Enum_Order:12,
 
 			Run:Run_DTO,
 		},
@@ -4791,7 +4727,7 @@ pub fn Codegen_Verbs() -> &'static [Codegen_Verb] {
 
 			Ledger_ID:"",
 
-			Enum_Order:14,
+			Enum_Order:13,
 
 			Run:Run_Profiles,
 		},
@@ -4803,13 +4739,13 @@ pub fn Codegen_Verbs() -> &'static [Codegen_Verb] {
 
 			Description:"Emit the Cocoon MainThread wire, ownership and parameter-shape table from Rest protocol facts and the authored policy.",
 
-			Operation_Order:Some(10),
+			Operation_Order:Some(9),
 
 			Non_Operation:"",
 
 			Ledger_ID:"Maintain.Codegen.MainThreadProtocol",
 
-			Enum_Order:15,
+			Enum_Order:14,
 
 			Run:Run_MainThreadProtocol,
 		},
@@ -4821,13 +4757,13 @@ pub fn Codegen_Verbs() -> &'static [Codegen_Verb] {
 
 			Description:"Emit the typed Sky bridge adapter module (registration tables, DTO decoders, handle map and owner guards) from Rest protocol facts, the generated MainThreadProtocol rows and the authored bridge policy.",
 
-			Operation_Order:Some(11),
+			Operation_Order:Some(10),
 
 			Non_Operation:"",
 
 			Ledger_ID:"Maintain.Codegen.SkyBridgeAdapters",
 
-			Enum_Order:16,
+			Enum_Order:15,
 
 			Run:Run_SkyBridgeAdapters,
 		},
@@ -4839,13 +4775,13 @@ pub fn Codegen_Verbs() -> &'static [Codegen_Verb] {
 
 			Description:"Emit the generated TypeScript diagnostic code registry from the Hosted authored rows.",
 
-			Operation_Order:Some(15),
+			Operation_Order:Some(14),
 
 			Non_Operation:"",
 
 			Ledger_ID:"Maintain.Codegen.DiagnosticRegistry",
 
-			Enum_Order:17,
+			Enum_Order:16,
 
 			Run:Run_DiagnosticRegistry,
 		},
@@ -4857,13 +4793,13 @@ pub fn Codegen_Verbs() -> &'static [Codegen_Verb] {
 
 			Description:"Emit the typed Rust and TypeScript environment accessors from the Hosted environment-variable registry.",
 
-			Operation_Order:Some(16),
+			Operation_Order:Some(15),
 
 			Non_Operation:"",
 
 			Ledger_ID:"Maintain.Codegen.EnvironmentRegistry",
 
-			Enum_Order:18,
+			Enum_Order:17,
 
 			Run:Run_EnvironmentRegistry,
 		},
@@ -4875,13 +4811,13 @@ pub fn Codegen_Verbs() -> &'static [Codegen_Verb] {
 
 			Description:"Emit the Rust and TypeScript URI-scheme registry projections from the Common URI-scheme table.",
 
-			Operation_Order:Some(17),
+			Operation_Order:Some(16),
 
 			Non_Operation:"",
 
 			Ledger_ID:"Maintain.Codegen.URISchemeRegistry",
 
-			Enum_Order:19,
+			Enum_Order:18,
 
 			Run:Run_URISchemeRegistry,
 		},
@@ -4893,13 +4829,13 @@ pub fn Codegen_Verbs() -> &'static [Codegen_Verb] {
 
 			Description:"Emit the Rust and TypeScript terminal registry projections from the Common terminal table.",
 
-			Operation_Order:Some(18),
+			Operation_Order:Some(17),
 
 			Non_Operation:"",
 
 			Ledger_ID:"Maintain.Codegen.TerminalRegistry",
 
-			Enum_Order:20,
+			Enum_Order:19,
 
 			Run:Run_TerminalRegistry,
 		},
@@ -4911,13 +4847,13 @@ pub fn Codegen_Verbs() -> &'static [Codegen_Verb] {
 
 			Description:"Emit the Rust wire converters and TypeScript upstream converters from the Common value-type conversion table.",
 
-			Operation_Order:Some(19),
+			Operation_Order:Some(18),
 
 			Non_Operation:"",
 
 			Ledger_ID:"Maintain.Codegen.ValueConverters",
 
-			Enum_Order:21,
+			Enum_Order:20,
 
 			Run:Run_ValueConverters,
 		},
@@ -5489,6 +5425,22 @@ pub fn Validators() -> &'static [Validator] {
 
 			Run:crate::Validate::Check::Session_Scope::Run,
 		},
+
+		Validator {
+			Name:"execution-spawn",
+
+			Description:"Raw spawn, runtime, pool and process construction live in Hosted::Execution, not per-Element sites",
+
+			Run:crate::Validate::Check::Execution_Spawn::Run,
+		},
+
+		Validator {
+			Name:"reload-lifecycle",
+
+			Description:"Reload and restart flows use the ordered lifecycle owner phases",
+
+			Run:crate::Validate::Check::Reload_Lifecycle::Run,
+		},
 	];
 
 	ROWS
@@ -5661,7 +5613,7 @@ pub fn Generation_JSON() -> serde_json::Value {
 			{"Name":"Common","Provides":["DTO"],"Root":"Element/Common"},
 		],
 		"Schema":"Land.Generation/1",
-		"SpliceAllow":["Element/Exchange/Configuration/Source/Catalog.rs", "Element/Exchange/Configuration/Source/Generation.rs", "Element/Maintain/Configuration/Source/Codegen/Generator/Reverse/Fn.rs", "Element/Maintain/Configuration/Source/Codegen/Generator/SwallowRules/Fn.rs", "Element/Water/Emit/Source/Stage/Emit.rs"],
+		"SpliceAllow":["Element/Exchange/Configuration/Source/Catalog.rs", "Element/Exchange/Configuration/Source/Generation.rs", "Element/Maintain/Configuration/Source/Codegen/Generator/Reverse/Fn.rs", "Element/Water/Emit/Source/Stage/Emit.rs"],
 	})
 }
 
@@ -7185,11 +7137,6 @@ fn Run_Reconcile(Root:&Path, _DryRun:bool) -> Type<bool> {
 fn Run_Tier(Root:&Path, DryRun:bool) -> Type<bool> {
 
 	crate::Codegen::Output::Tier::Fn::Fn(Root, DryRun)
-}
-
-fn Run_SwallowRules(Root:&Path, DryRun:bool) -> Type<bool> {
-
-	crate::Codegen::Generator::SwallowRules::Fn::Fn(Root, DryRun)
 }
 
 fn Run_DirectoryFence(Root:&Path, DryRun:bool) -> Type<bool> {

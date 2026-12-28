@@ -2057,6 +2057,50 @@ pub fn Rows() -> &'static [Row] {
 
 			Negative_Controls:&[],
 		},
+
+		Row {
+			ID:"bugclass.execution-spawn",
+
+			Kind:Invariant_Kind::Bug_Class_Rule,
+
+			Statement:"Raw spawn, runtime, pool and process construction live in Hosted::Execution, not per-Element sites.",
+
+			Source:"Element/Maintain/Configuration/Source/Validate/Check/Execution_Spawn.rs",
+
+			Structural_Gates:&[Validator("execution-spawn")],
+
+			Unit_Tests:&[],
+
+			Vitest_Tests:&[],
+
+			Packaged_Probes:&[],
+
+			Evidence:&[],
+
+			Negative_Controls:&[],
+		},
+
+		Row {
+			ID:"bugclass.reload-lifecycle",
+
+			Kind:Invariant_Kind::Bug_Class_Rule,
+
+			Statement:"Reload and restart flows use the ordered lifecycle owner phases.",
+
+			Source:"Element/Maintain/Configuration/Source/Validate/Check/Reload_Lifecycle.rs",
+
+			Structural_Gates:&[Validator("reload-lifecycle")],
+
+			Unit_Tests:&[],
+
+			Vitest_Tests:&[],
+
+			Packaged_Probes:&[],
+
+			Evidence:&[],
+
+			Negative_Controls:&[],
+		},
 	];
 
 	ROWS
@@ -2066,25 +2110,6 @@ pub fn Rows() -> &'static [Row] {
 pub fn Gaps() -> &'static [Gap] {
 
 	static GAPS:&[Gap] = &[
-		Gap {
-			ID:"bugclass.execution-spawn",
-
-			Statement:"Raw spawn, runtime, pool and process construction live in Hosted::Execution, not per-Element sites.",
-
-			Module:"Element/Maintain/Configuration/Source/Validate/Check/Execution_Spawn.rs",
-
-			Reason:"Validator module exists but is not declared in Validate/Check.rs and not registered in Registry::Validators.",
-		},
-
-		Gap {
-			ID:"bugclass.reload-lifecycle",
-
-			Statement:"Reload and restart flows use the ordered lifecycle owner phases.",
-
-			Module:"Element/Maintain/Configuration/Source/Validate/Check/Reload_Lifecycle.rs",
-
-			Reason:"Validator module exists but is not registered; the Mountain Lifecycle tests cover the owner, not the flow ratchet.",
-		},
 	];
 
 	GAPS

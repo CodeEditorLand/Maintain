@@ -62,7 +62,7 @@ scripts.
 | `Repository`                                               | Closed git operations over the whole tree                                                                      | `Configuration/Source/Repository.rs`                                                                                                                                           |
 | `Format`                                                   | Shell, Rust, Prettier, Python, Markdown and Dos2Unix passes; line endings and Markdown tables                  | `Configuration/Source/Format.rs`                                                                                                                                               |
 | `Transfer` / `Test`                                        | Copy trees or move repositories; cargo test/check wrapper and built-output telemetry scan                      | `Configuration/Source/Transfer.rs`, `Configuration/Source/Test.rs`                                                                                                             |
-| `Codegen`                                                  | Product, Identity, Sync, Contract, Reconcile, Tier, SwallowRules, Reverse, Services, Transport, DTO generators | `Configuration/Source/Codegen.rs`                                                                                                                                              |
+| `Codegen`                                                  | Product, Identity, Sync, Contract, Reconcile, Tier, Reverse, Services, Transport, DTO generators | `Configuration/Source/Codegen.rs`                                                                                                                                              |
 | `Template` / `Documentation` / `Derive`                    | Render templates, build/verify rustdoc, project behavioural IR                                                 | `Configuration/Source/Template.rs`, `Configuration/Source/Documentation.rs`, `Configuration/Source/Derive.rs`                                                                  |
 | `Build` / `Run`                                            | Configuration-driven builds (`--Profile`, `--Variant`) and development runs                                    | `Configuration/Source/Build.rs`, `Configuration/Source/Run.rs`                                                                                                                 |
 | `Container` / `Icon`                                       | Development container stacks and app icon sets                                                                 | `Configuration/Source/Container.rs`, `Configuration/Source/Icon.rs`                                                                                                            |
@@ -202,7 +202,7 @@ enum exhaustively and hands each arm to its handler.
 ### Codegen and the Generator Registry 🧩
 
 `Codegen` runs one generator (`Product`, `Identity`, `Sync`, `Contract`,
-`Reconcile`, `Tier`, `SwallowRules`, `Reverse`, `Services`, `Transport`, `DTO`)
+`Reconcile`, `Tier`, `Reverse`, `Services`, `Transport`, `DTO`)
 with `--DryRun` and `--Check`. TypeScript outputs are rendered by the OXC
 TypeScript machine (parse, OXC codegen, round-trip, tsrs gate). `Reverse`
 renders the [Cocoon][Cocoon] 🦋 reverse route manifest (688 rows: 347

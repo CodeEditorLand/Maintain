@@ -42,8 +42,8 @@ Refer to [Architecture.md](./Architecture.md) for the layer map and
   `Repository` dispatches 24 closed git operations; `Format` runs `Shell`,
   `Rust`, `Prettier`, `Python`, `Markdown` and `Dos2Unix` passes plus
   line-ending and Markdown-table rules.
-- **Codegen.** `Codegen` runs eleven generators (`Product`, `Identity`, `Sync`,
-  `Contract`, `Reconcile`, `Tier`, `SwallowRules`, `Reverse`, `Services`,
+- **Codegen.** `Codegen` runs ten generators (`Product`, `Identity`, `Sync`,
+  `Contract`, `Reconcile`, `Tier`, `Reverse`, `Services`,
   `Transport`, `DTO`) with `--DryRun` and `--Check`. `Model/Generation.json` is
   the generator registry: 31 generators and 87 outputs owned by
   [Maintain][Maintain] 💪🏻, [Water][Water] 💧, [Exchange][Exchange] 🔁 and

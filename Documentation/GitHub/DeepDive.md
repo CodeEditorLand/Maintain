@@ -191,7 +191,6 @@ named arm; a new verb cannot be parsed and then forgotten.
 | `Contract`     | Extracts one upstream operation and writes its plan                                                                                                                 |
 | `Reconcile`    | Compares the plan against the export that claims it                                                                                                                 |
 | `Tier`         | Emits the [Wind][Wind] 🍃 tier mirror from the capability table                                                                                                      |
-| `SwallowRules` | Emits the [Wind][Wind] 🍃 `SwallowMap` rule table from the provider rows                                                                                             |
 | `Reverse`      | Renders the [Cocoon][Cocoon] 🦋 reverse route manifest (688 rows: 347 notifications, 341 requests, 684 distinct keys) and splices the generated `RouteFacts` section |
 | `Services`     | Renders the [Sky][Sky] 🌌 bridge `Services.d.ts` from the [Sky][Sky] services manifest and [Rest][Rest] ⛱️ facts                                                     |
 | `Transport`    | Renders the Rust and TypeScript transport manifest tables (2121 entries, 266 channels, 717 classified rows)                                                         |

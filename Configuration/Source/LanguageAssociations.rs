@@ -3,7 +3,7 @@
 //! ## Contract
 //!
 //! - `Facts`: reads the canonical Rest contribution fact
-//!   (`Element/Rest/Generated/Fact/contributions.json`) and the authored
+//!   (`Target/Knowledge.redb`) and the authored
 //!   supplemental manifest
 //!   (`Element/Mountain/Configuration/LanguageAssociations.json`); never
 //!   re-scans upstream `package.json` manifests.

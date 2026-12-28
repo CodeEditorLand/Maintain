@@ -4,8 +4,7 @@
 //!
 //! - `Operations`: the ordered list of `(name, operation)` pairs every
 //!   generator pass runs: `Product`, `Identity`, `Sync`, `Contract`, `Tier`,
-//!   `SwallowRules`, `DirectoryFence`, `Reverse`, `Services`, `Transport` and
-//!   `DTO`.
+//!   `DirectoryFence`, `Reverse`, `Services`, `Transport` and `DTO`.
 //! - `Fn(LandRoot:&Path, DryRun:bool) -> Type<Vec<&'static str>>`: run each
 //!   operation in order, return the names that changed, and propagate the first
 //!   failure naming its operation.

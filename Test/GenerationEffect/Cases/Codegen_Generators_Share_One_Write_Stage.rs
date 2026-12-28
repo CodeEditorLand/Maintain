@@ -22,8 +22,6 @@ fn Fn() {
 
 		"Generator/Services.rs",
 
-		"Generator/SwallowRules.rs",
-
 		"Sync/Run.rs",
 
 		"Output/Tier.rs",

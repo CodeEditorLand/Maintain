@@ -1700,6 +1700,10 @@ fn every_core_validator_reports_no_hard_error_on_the_current_tree() {
 		"doc-links",
 
 		"session-scope",
+
+		"execution-spawn",
+
+		"reload-lifecycle",
 	] {
 		let Checker = Registry::Find(Name).expect("registered validator");
 
