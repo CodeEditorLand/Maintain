@@ -105,6 +105,7 @@ fn Snapshot(Name:&str, Base:&str, Reactor:bool) -> FeatureSnapshot {
 		Workbench:String::from("Bundled"),
 		ExtensionHost:String::from("CocoonNode"),
 		Transport:String::from("TauriIPC"),
+		Classification:String::new(),
 		Reactor,
 		CargoProfile:String::from("dev"),
 		CargoFeatures:match Reactor {

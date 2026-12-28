@@ -3,7 +3,8 @@
 //! ## Contract
 //!
 //! - `Schema index`: declares `Sky_Const_And_Match_Emits`, `Sky_Emit_To`,
-//!   `Sky_Enum_Emits`, `Sky_Join_Dedupes_Emitter_Files`, `Sky_Macro_Emits`.
+//!   `Sky_Enum_Emits`, `Sky_Expression_Macro_Emits`,
+//!   `Sky_Join_Dedupes_Emitter_Files`, `Sky_Macro_Emits`.
 //!
 //! ## Limits
 //!
@@ -17,6 +18,9 @@ pub mod Sky_Emit_To;
 
 #[path = "Sky/Sky_Enum_Emits.rs"]
 pub mod Sky_Enum_Emits;
+
+#[path = "Sky/Sky_Expression_Macro_Emits.rs"]
+pub mod Sky_Expression_Macro_Emits;
 
 #[path = "Sky/Sky_Join_Dedupes_Emitter_Files.rs"]
 pub mod Sky_Join_Dedupes_Emitter_Files;

@@ -51,10 +51,13 @@ impl Plan {
 }
 
 /// Build flavor axis: the eight flavors every feature and capability is
-/// classified across.
+/// classified across. `Electron` is the legacy Electron-compat shim flavor on
+/// Tauri: the packages are Tauri-built Mountain binaries with Electron-shaped
+/// globals, polyfills and Tauri-event transport; no profile runs Electron.
 #[derive(Clone, Copy, Debug, Serialize, Deserialize, PartialEq, Eq, PartialOrd, Ord, Hash)]
 pub enum Flavor {
 	Tauri,
+	/// Legacy Electron-compat shim on Tauri (Tauri-built Mountain package).
 	Electron,
 	RestNode,
 	RestBrowser,

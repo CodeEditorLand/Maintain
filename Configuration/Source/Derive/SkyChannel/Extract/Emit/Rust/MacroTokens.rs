@@ -1,17 +1,20 @@
-//! # Derive::SkyChannel::Extract::Emit::Rust::MacroTokens: Descend into the groups of a macro token stream.
+//! # Derive::SkyChannel::Extract::Emit::Rust::MacroTokens: Descend into the tokens of a macro invocation.
 //!
 //! ## Contract
 //!
-//! - `Fn`: descend into the groups of a macro token stream, visiting any group
-//!   whose tokens parse as Rust statements or as a match-arm list.
+//! - `Fn`: descend into the tokens of a macro invocation, first visiting the
+//!   whole stream as Rust statements, match arms or an expression list, then
+//!   the groups whose tokens parse as one of those; the enclosing local
+//!   `Scopes` stay visible to the visited expressions.
 //!
 //! ## Limits
 //!
 //! - One leaf of `Derive::SkyChannel::Extract::Emit::Rust`; the parent module
 //!   owns the shared contract.
 
-/// Descend into the groups of a macro token stream, visiting any group whose
-/// tokens parse as Rust statements or as a match-arm list.
+/// Descend into the tokens of a macro invocation, visiting the whole stream
+/// and then any group whose tokens parse as Rust statements, a match-arm list
+/// or an expression list.
 ///
 /// Macro DSLs carry real Rust expressions inside their tokens
 /// (`Compositional::Trigger! { Rows: { "wire" => ... } }`,
@@ -32,8 +35,19 @@ pub(crate) fn Fn(
 
 	Suffixes:&[String],
 
+	Scopes:&[BBTreeMap<String, Target>],
+
 	Found:&mut Vec<Emit::Struct>,
 ) {
+	// An expression macro (`assert_eq!`, `assert!`, ...) carries its arguments
+	// directly in its token stream rather than inside a brace group; try the
+	// whole stream first so an emit call nested in that list is read as the
+	// expression it is.
+	if Visit_Group(Tokens, File, Events, Consts, Tuples, Suffixes, Scopes, Found)
+	{
+		return;
+	}
+
 	for Tree in Tokens.clone() {
 		let Group = match Tree {
 			proc_macro2::TokenTree::Group(Value) => Value,
@@ -43,11 +57,13 @@ pub(crate) fn Fn(
 
 		let Stream = Group.stream();
 
-		if Visit_Group(&Stream, File, Events, Consts, Tuples, Suffixes, Found) {
+		if Visit_Group(
+			&Stream, File, Events, Consts, Tuples, Suffixes, Scopes, Found,
+		) {
 			continue;
 		}
 
-		Fn(&Stream, File, Events, Consts, Tuples, Suffixes, Found);
+		Fn(&Stream, File, Events, Consts, Tuples, Suffixes, Scopes, Found);
 	}
 }
 

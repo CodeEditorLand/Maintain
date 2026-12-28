@@ -17,6 +17,13 @@
 //! - `Read_Manifests(Root)`: the owning Cargo `[features]` tables, used only to
 //!   prove the authored manifests agree with this registry (the registry is
 //!   the canonical owner; manifests stay authored until parity is verified).
+//! - Runtime classification: the four `debug-electron*` profiles are
+//!   Tauri-built Mountain packages using legacy Electron-compat shims
+//!   (`Shell="Electron"`, `Workbench="Desktop"`, `Transport="ElectronIPC"`).
+//!   Wind installs Electron globals over Tauri, Rest polyfills
+//!   `ipcRenderer`/`process`, and Sky's Electron layout uses Tauri events; no
+//!   profile runs Electron. Implementation descriptions below name the
+//!   Tauri/Wind host boundary rather than an Electron runtime.
 //!
 //! ## Limits
 //!
@@ -1516,7 +1523,7 @@ pub const CAPABILITIES:&[CapabilityRow] = &[
 	)
 	.Strategy(Strategy::RustNativeHostBoundary)
 	.Impl(
-		"Upstream VS Code IPC TypeScript shim over the Tauri/Electron/Wind channel host boundary",
+		"Upstream VS Code IPC TypeScript shim over the Tauri/Wind channel host boundary; legacy ElectronIPC profiles are Electron-shaped shims over Tauri events, not Electron IPC",
 		"ReactorIPC slice at the host boundary; upstream TypeScript shim unchanged",
 	),
 	CapabilityRow::New(

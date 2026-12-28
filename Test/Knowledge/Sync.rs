@@ -16,7 +16,10 @@
 //!   row per channel with each emitting file listed once; it finds the
 //!   `sky://storage/changed` call site in the pinned `DispatchMatch.rs` and
 //!   `sky://documents/open` in `OpenDocument.rs`; a `//! ## Legacy` module
-//!   contributes no rows, a module-level `EVENT` wire contributes one row, and
+//!   contributes no rows, a module-level `EVENT` wire contributes one row, an
+//!   emit call nested in an expression macro's argument list (`assert_eq!`,
+//!   `assert!`) is read with the enclosing local `let` bindings still in
+//!   scope, and
 //!   a `...::<Module>::Fn` helper reference attributes the helper's wire to the
 //!   caller file through `Helpers`/`Resolve`.
 //!

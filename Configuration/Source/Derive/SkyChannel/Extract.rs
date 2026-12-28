@@ -39,8 +39,7 @@
 //!   parses one Rust module and returns every `...::<Module>::Fn` path
 //!   reference with at least two module segments (a call callee or a
 //!   function-pointer table entry), in source order; it descends into macro
-//!   token groups whose tokens parse as a block or match arms the same way
-//!   `Rust` does.
+//!   token groups whose tokens parse as a block or match arms.
 //! - `Resolve(Emits:&[Emit::Struct], Helpers:&[Helper]) -> Vec<Emit::Struct>`:
 //!   adds one emit row per helper reference whose module path suffix (at least
 //!   two segments, longest suffix first) matches the module path of a scanned
@@ -100,11 +99,15 @@
 //!   every arm's body resolves to a `sky://` target; an arm with a guard, a
 //!   block or a non-`sky://` body is skipped, so a match mixing sky and non-sky
 //!   arms records only the sky arms.
-//! - `Rust` descends into macro token groups whose tokens parse as a block or
-//!   as match arms (`Compositional::Trigger!`, `Compositional::Lookup!`,
-//!   `effect!`); a group whose DSL tokens parse as neither is descended token
-//!   by token and its non-Rust tokens are skipped, so a call written in a
-//!   wholly non-Rust macro grammar can still be missed.
+//! - `Rust` descends into macro tokens: the whole invocation token stream and
+//!   each token group are tried as a block, a match-arm list or a
+//!   parenthesized expression list (`Compositional::Trigger!`,
+//!   `Compositional::Lookup!`, `effect!`, `assert_eq!`, `assert!`), so an emit
+//!   call nested in an expression macro's argument list is read with the
+//!   enclosing local `let` bindings still in scope. A group whose DSL tokens
+//!   parse as none of those is descended token by token and its non-Rust
+//!   tokens are skipped, so a call written in a wholly non-Rust macro grammar
+//!   can still be missed.
 //! - `TypeScript` resolves `SkyEvent.<Variant>` only when `Events` carries the
 //!   variant; an unknown variant yields no listener row rather than a guess.
 //! - `TypeScript` does not follow aliases (`const E = SkyEvent`) or computed

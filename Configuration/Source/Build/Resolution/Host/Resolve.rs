@@ -32,7 +32,8 @@ pub fn Fn(
 	// The preset's dimensions decide which host entries the variant needs:
 	// `Cocoon`/`Vine.proto` only for a Cocoon extension host, `Worker.js` only
 	// for a Tauri page, `Static/Application/*` only for a non-Server workbench,
-	// and `node_modules.asar` only for the Electron shell. Without a preset
+	// and `node_modules.asar` only for the legacy Electron-compat shell label
+	// (still a Tauri-built package; no Electron runtime). Without a preset
 	// (`LandPreset` unset, e.g. a plain cargo build) every disk entry is kept.
 	let Preset_Name =
 		Environment.get("LandPreset").cloned().unwrap_or_default();

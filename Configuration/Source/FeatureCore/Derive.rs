@@ -110,6 +110,7 @@ pub fn Fn(Root:&Path) -> Result<Core, String> {
 		Schema:Contract::Schema.to_string(),
 		Version:Contract::Version.to_string(),
 		Domain:Contract::DomainID.to_string(),
+		Classification:super::Model::Runtime_Classification.to_string(),
 		Features:Features.iter().map(Feature_Def).collect(),
 		Capabilities:Capabilities.iter().map(Capability_Def).collect(),
 		Profiles,

@@ -15,6 +15,14 @@
 //! - `Availability` is the one runtime/diagnostic vocabulary:
 //!   `Native`, `Reactor`, `Legacy`, `Echo`, `UpstreamShim`, `Extension`,
 //!   `Cocoon`, `Unavailable`, `Degraded`.
+//! - `Shell`, `Workbench`, `Transport` and `Variant` are profile descriptor
+//!   labels copied from the route tables. `Shell="Electron"`,
+//!   `Workbench="Desktop"`, `Transport="ElectronIPC"` and `Variant="Electron"`
+//!   are legacy Electron-compat shim labels on Tauri: the package is a
+//!   Tauri-built Mountain binary, Wind installs Electron globals over Tauri,
+//!   Rest polyfills `ipcRenderer`/`process`, and Sky's Electron layout uses
+//!   Tauri events. No profile runs Electron. `Electron_Compatibility` and
+//!   `Runtime_Classification` carry this note into every emitted artifact.
 //! - The owned `FeatureDef`/`CapabilityDef`/`Core` shapes are the serializable
 //!   projection of the `&'static` registry rows; `Core` is the typed output of
 //!   the `Maintain.FeatureCore` derivation domain.
@@ -48,6 +56,19 @@ pub const Host_Non_Reactor:&str =
 /// unchanged.
 pub const Host_Reactor:&str =
 	"Rust-native reactor slice at the host boundary; upstream TypeScript shim unchanged";
+
+/// Classification of the legacy Electron-compat profiles: `Electron` shell,
+/// `Desktop` workbench, `ElectronIPC` transport and `Electron` variant are
+/// compatibility labels for a Tauri-built Mountain package, not a live
+/// Electron runtime.
+pub const Electron_Compatibility:&str =
+	"legacy Electron-compat shim on Tauri: Tauri-built Mountain package with Electron-shaped shims (Wind installs Electron globals over Tauri, Rest polyfills ipcRenderer/process, Sky Electron layout uses Tauri events); no Electron runtime is used";
+
+/// Runtime classification of the whole feature core: every generated profile
+/// is a Tauri, Rest or headless build; the Electron-named descriptor labels
+/// are legacy compatibility labels on Tauri and never a live Electron runtime.
+pub const Runtime_Classification:&str =
+	"All 96 profiles are Tauri, Rest or headless builds; Shell=Electron, Workbench=Desktop, Transport=ElectronIPC and Variant=Electron are legacy Electron-compat shim labels on Tauri (Tauri-built Mountain package with Electron-shaped shims); no profile runs Electron";
 
 /// The implementation strategy of one feature or capability.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
@@ -555,10 +576,20 @@ pub struct FeatureSnapshot {
 	pub Profile:String,
 	pub Base:String,
 	pub Flavor:String,
+	/// Shell label from the profile preset. `Electron` is the legacy
+	/// Electron-compat label on Tauri, not a live Electron runtime.
 	pub Shell:String,
+	/// Workbench label from the profile preset. `Desktop` pairs with the
+	/// legacy Electron-compat shell.
 	pub Workbench:String,
 	pub ExtensionHost:String,
+	/// Transport label from the profile preset. `ElectronIPC` is an
+	/// Electron-shaped shim over Tauri events, not Electron IPC.
 	pub Transport:String,
+	/// Runtime classification note. Populated with `Electron_Compatibility`
+	/// for the legacy Electron-compat profiles; empty when the descriptor
+	/// labels are already literal.
+	pub Classification:String,
 	pub Reactor:bool,
 	pub CargoProfile:String,
 	pub CargoFeatures:Vec<String>,
@@ -604,6 +635,8 @@ pub struct Core {
 	pub Schema:String,
 	pub Version:String,
 	pub Domain:String,
+	/// Runtime classification note for the whole core (`Runtime_Classification`).
+	pub Classification:String,
 	pub Features:Vec<FeatureDef>,
 	pub Capabilities:Vec<CapabilityDef>,
 	pub Profiles:Vec<FeatureSnapshot>,

@@ -120,7 +120,7 @@ pub fn Fn(Profiles:&[Resolved]) -> String {
 			),
 			(
 				"Electron_Consistent",
-				"Electron-shell profile must map to Desktop/ElectronIPC/ServerNode/Product Desktop/Variant Electron",
+				"Electron-compat shell profile (legacy label on Tauri) must map to Desktop/ElectronIPC/ServerNode/Product Desktop/Variant Electron",
 			),
 			(
 				"Rest_Reactor_Consistent",

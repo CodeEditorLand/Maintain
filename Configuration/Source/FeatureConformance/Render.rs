@@ -81,6 +81,13 @@ pub fn Report(Matrix:&Matrix) -> String {
 
 	let _ = writeln!(Out);
 
+	let _ = writeln!(
+		Out,
+		"> Classification note: `Electron` is the legacy Electron-compat shim flavor on Tauri. The four Electron-labeled profiles are Tauri-built Mountain packages; Wind installs Electron globals over Tauri, Rest polyfills `ipcRenderer`/`process`, and Sky's Electron layout uses Tauri events. No profile runs Electron."
+	);
+
+	let _ = writeln!(Out);
+
 	let _ = writeln!(Out, "## Summary");
 
 	let _ = writeln!(Out);

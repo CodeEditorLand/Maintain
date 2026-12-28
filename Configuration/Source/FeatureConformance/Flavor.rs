@@ -7,7 +7,9 @@
 //!   and extension host to the eight conformance flavors.
 //!   - `Workbench == "None"` -> `Headless` (no workbench renderer; the Node
 //!     headless server profiles included).
-//!   - `Electron` shell -> `Electron`.
+//!   - `Electron` shell -> `Electron` (the legacy Electron-compat shim flavor
+//!     on Tauri: a Tauri-built Mountain package whose Electron-shaped shims
+//!     run on Tauri events; no Electron runtime is used).
 //!   - `Node` shell -> `RestNode` (Rest server tree, no Tauri binary).
 //!   - `Browser` shell -> `RestBrowser` (Rest browser tree, any extension
 //!     host: server, worker or Grove WASM).
@@ -43,6 +45,7 @@ pub fn Classify(
 	}
 
 	match Shell {
+		// Legacy Electron-compat shim label on Tauri, not a live Electron runtime.
 		"Electron" => Ok(Flavor::Electron),
 
 		"Node" => Ok(Flavor::RestNode),

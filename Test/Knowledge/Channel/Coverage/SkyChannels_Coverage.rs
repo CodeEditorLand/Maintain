@@ -27,10 +27,10 @@ fn Fn() {
 
 	let Rows = crate::Support::SkyChannelRows::Fn(&Text);
 
-	assert_eq!(Rows.len(), 182, "the SkyChannels row pin changed");
+	assert_eq!(Rows.len(), 184, "the SkyChannels row pin changed");
 
 	assert!(
-		Text.contains("export const SkyChannelCount = 182;"),
+		Text.contains("export const SkyChannelCount = 184;"),
 		"the SkyChannels count pin changed"
 	);
 

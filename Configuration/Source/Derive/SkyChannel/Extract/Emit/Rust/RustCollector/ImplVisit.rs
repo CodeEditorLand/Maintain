@@ -109,6 +109,7 @@ impl<'ast, 'a> syn::visit::Visit<'ast> for Struct<'a> {
 			self.Consts,
 			self.Tuples,
 			self.Suffixes,
+			&self.Scopes,
 			&mut self.Found,
 		);
 
@@ -124,6 +125,7 @@ impl<'ast, 'a> syn::visit::Visit<'ast> for Struct<'a> {
 			self.Consts,
 			self.Tuples,
 			self.Suffixes,
+			&self.Scopes,
 			&mut self.Found,
 		);
 
@@ -139,6 +141,7 @@ impl<'ast, 'a> syn::visit::Visit<'ast> for Struct<'a> {
 			self.Consts,
 			self.Tuples,
 			self.Suffixes,
+			&self.Scopes,
 			&mut self.Found,
 		);
 

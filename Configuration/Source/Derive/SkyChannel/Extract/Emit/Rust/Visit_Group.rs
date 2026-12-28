@@ -1,16 +1,18 @@
-//! # Derive::SkyChannel::Extract::Emit::Rust::Visit_Group: Visit one group's tokens as a block or a match-arm list.
+//! # Derive::SkyChannel::Extract::Emit::Rust::Visit_Group: Visit one group's tokens as a block, a match-arm list or an expression list.
 //!
 //! ## Contract
 //!
-//! - `Fn`: visit one group's tokens as a block or a match-arm list; whether it
-//!   parsed.
+//! - `Fn`: visit one group's tokens as a block, a match-arm list or an
+//!   expression list; whether it parsed. The enclosing local `Scopes` stay
+//!   visible to the visited expressions.
 //!
 //! ## Limits
 //!
 //! - One leaf of `Derive::SkyChannel::Extract::Emit::Rust`; the parent module
 //!   owns the shared contract.
 
-/// Visit one group's tokens as a block or a match-arm list; whether it parsed.
+/// Visit one group's tokens as a block, a match-arm list or an expression
+/// list; whether it parsed.
 pub(crate) fn Fn(
 	Stream:&proc_macro2::TokenStream,
 
@@ -23,6 +25,8 @@ pub(crate) fn Fn(
 	Tuples:&BBTreeMap<String, Target>,
 
 	Suffixes:&[String],
+
+	Scopes:&[BBTreeMap<String, Target>],
 
 	Found:&mut Vec<Emit::Struct>,
 ) -> bool {
@@ -41,7 +45,7 @@ pub(crate) fn Fn(
 
 			Suffixes,
 
-			Scopes:Vec::new(),
+			Scopes:Scopes.to_vec(),
 		};
 
 		syn::visit::Visit::visit_block(&mut Collector, &Block);
@@ -67,7 +71,38 @@ pub(crate) fn Fn(
 
 			Suffixes,
 
-			Scopes:Vec::new(),
+			Scopes:Scopes.to_vec(),
+		};
+
+		syn::visit::Visit::visit_expr(&mut Collector, &Expression);
+
+		*Found = Collector.Found;
+
+		return true;
+	}
+
+	// `assert_eq!(EmitMeasured(Channel, ...), Err(...))` and the other
+	// expression macros carry a comma-separated argument list directly in
+	// their token stream. A parenthesized tuple expression parses any such
+	// list (including a single expression) without guessing the macro grammar,
+	// so a nested emit call is visited as the expression it is.
+	if let Ok(Expression) =
+		syn::parse2::<syn::Expr>(quote::quote! { ( #Stream ) })
+	{
+		let mut Collector = RustCollector {
+			File:File.to_string(),
+
+			Found:std::mem::take(Found),
+
+			Events,
+
+			Consts,
+
+			Tuples,
+
+			Suffixes,
+
+			Scopes:Scopes.to_vec(),
 		};
 
 		syn::visit::Visit::visit_expr(&mut Collector, &Expression);

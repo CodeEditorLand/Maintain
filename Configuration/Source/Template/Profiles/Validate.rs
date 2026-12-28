@@ -255,7 +255,7 @@ pub fn Fn(
 
 			if !Command.contains("tauri") {
 				return Err(format!(
-					"profile matrix: Electron-shell profile `{Name}` resolves `{Command}`, not the Tauri build command its Tauri packaging expects"
+					"profile matrix: Electron-compat shell profile `{Name}` (legacy label; Tauri-built) resolves `{Command}`, not the Tauri build command its packaging expects"
 				));
 			}
 		}

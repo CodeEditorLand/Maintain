@@ -44,8 +44,9 @@ pub struct Resolved {
 
 	pub Features:Vec<String>,
 
-	/// The Cargo package the generated alias builds: `Mountain` for the
-	/// Tauri/Electron shells and `Rest` for the Rest-kind Browser/Node shells.
+	/// The Cargo package the generated alias builds: `Mountain` for the Tauri
+	/// shell and the legacy Electron-compat shell labels (both Tauri-built),
+	/// and `Rest` for the Rest-kind Browser/Node shells.
 	pub Alias_Package:String,
 
 	/// The features the generated alias passes to `Alias_Package`. Rest-kind

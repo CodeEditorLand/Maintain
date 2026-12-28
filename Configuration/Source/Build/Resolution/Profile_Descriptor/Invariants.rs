@@ -525,7 +525,9 @@ pub const fn Tauri_Consistent(Descriptor:&Descriptor) -> bool {
 	}
 }
 
-/// Electron-shell profiles map to Desktop/ElectronIPC/ServerNode/Product
+/// Legacy Electron-compat shell profiles (Tauri-built Mountain packages; the
+/// `Electron` shell and `ElectronIPC` transport are compatibility labels, not
+/// a live Electron runtime) map to Desktop/ElectronIPC/ServerNode/Product
 /// Desktop/Variant Electron; no other profile uses an Electron-only marker.
 pub const fn Electron_Consistent(Descriptor:&Descriptor) -> bool {
 	let Is_Electron = Text_Equal(Descriptor.Shell, "Electron");

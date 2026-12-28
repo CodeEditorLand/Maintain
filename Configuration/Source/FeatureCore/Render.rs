@@ -120,6 +120,11 @@ pub fn Render_Rust(Core:&Core) -> String {
 		"// Source: Element/Maintain/Configuration/Source/FeatureCore/Registry.rs\n",
 	);
 
+	Out.push_str(&format!(
+		"// Classification: {}\n",
+		super::Model::Runtime_Classification
+	));
+
 	Out.push_str(&format!("// Schema: {}\n", Core.Schema));
 
 	Out.push_str(&format!("pub const SCHEMA:&str = {};\n", R(&Core.Schema)));
@@ -357,6 +362,11 @@ pub fn Render_TS(Core:&Core) -> String {
 		"// Source: Element/Maintain/Configuration/Source/FeatureCore/Registry.rs\n",
 	);
 
+	Out.push_str(&format!(
+		"// Classification: {}\n",
+		super::Model::Runtime_Classification
+	));
+
 	Out.push_str(&format!("// Schema: {}\n\n", Core.Schema));
 
 	Out.push_str(&format!(
@@ -535,6 +545,11 @@ pub fn Stamp(
 	Metadata.insert(
 		String::from("Digest"),
 		serde_json::Value::String(Core.Digest.clone()),
+	);
+
+	Metadata.insert(
+		String::from("Classification"),
+		serde_json::Value::String(Core.Classification.clone()),
 	);
 
 	Metadata.insert(String::from("Ok"), serde_json::Value::Bool(Core.Ok()));

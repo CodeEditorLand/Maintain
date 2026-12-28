@@ -9,6 +9,11 @@
 //!   one `SnapshotFeature` row per registry feature (enabled, availability,
 //!   strategy, implementation, reason) and one `ConformanceHook` per enabled
 //!   feature.
+//! - Descriptor labels (`Shell`, `Workbench`, `Transport`, `Variant`) are
+//!   copied from the profile preset unchanged for compatibility. The four
+//!   Electron-labeled profiles are Tauri-built legacy Electron-compat shims;
+//!   their snapshots carry `Model::Electron_Compatibility` in
+//!   `Classification`, and no profile runs Electron.
 //! - `All(Root) -> Result<Vec<FeatureSnapshot>, String>`: loads the same
 //!   authored profile sources `Template::Profiles::Resolve::All` uses and maps
 //!   every resolved profile through `Snapshot`, so all 96 profiles (base and
@@ -284,6 +289,11 @@ pub fn Snapshot(
 		Workbench:Profile.Workbench.clone(),
 		ExtensionHost:Profile.ExtensionHost.clone(),
 		Transport:Profile.Transport.clone(),
+		Classification:match Profile.Shell.as_str() {
+			"Electron" => Model::Electron_Compatibility.to_string(),
+
+			_ => String::new(),
+		},
 		Reactor:Profile.Reactor,
 		CargoProfile:Profile.Cargo_Profile.clone(),
 		CargoFeatures,
