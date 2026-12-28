@@ -40,6 +40,13 @@ pub struct Struct {
 	/// unavailable or the route binds a dynamic shape/proxy union.
 	#[serde(default)]
 	pub Parameters:Vec<String>,
+
+	/// The DTO codec name per parameter, aligned with `Parameters`. `Value`
+	/// binds the positional/named payload value, `Token` supplies the shared
+	/// cancellation-token stub, and the remaining names select an existing
+	/// payload codec (SCM handle, history id/parent/refs, required path).
+	#[serde(default)]
+	pub Codecs:Vec<String>,
 }
 
 use serde::{Deserialize, Serialize};
