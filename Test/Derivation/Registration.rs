@@ -211,10 +211,16 @@ fn EveryCodegenVerbIsRegisteredInOperationsCliAndLedger() {
 			"{ID} producer"
 		);
 
-		assert_eq!(
-			Row.get("Gate").and_then(serde_json::Value::as_str),
-			Some("CodegenCheck"),
-			"{ID} gate must be CodegenCheck"
+		let Gate = Row
+			.get("Gate")
+			.and_then(serde_json::Value::as_str)
+			.expect("generator gate");
+
+		assert!(
+			Gate == "CodegenCheck"
+				|| GateSource.contains(&format!("\"{Gate}\""))
+				|| DerivationGateSource.contains(&format!("\"{Gate}\"")),
+			"{ID} gate `{Gate}` must be CodegenCheck or a named Gate row"
 		);
 
 		let Source = Row

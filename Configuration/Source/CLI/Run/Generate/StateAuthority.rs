@@ -9,8 +9,9 @@
 //!     the generated typed TypeScript matrix); writes nothing and refuses a
 //!     stale or missing projection with the regeneration command.
 //!   - Otherwise refreshes stale facts through `Facts::Ensure::Auto`, runs
-//!     `Catalog::Emit_One` (write-if-changed through `Machine::Emit`), and
-//!     prints the changed-artifact count.
+//!     `Catalog::Emit_One` (write-if-changed through `Machine::Emit`, then
+//!     publishes the derived rows into `Target/Knowledge.redb` through the
+//!     catalog row's `Emit` closure), and prints the changed-artifact count.
 //! - `MUST` keep all source reading, derivation and rendering in
 //!   `crate::StateAuthority`; this handler only maps the verb to the catalog
 //!   row / gate.
@@ -57,6 +58,9 @@ pub fn Fn(Check:bool) -> Type<()> {
 
 	let Changed = Emitted.iter().filter(|Each| Each.Changed).count();
 
+	// `Catalog::Emit_One` runs the row's `Emit` closure, which writes the typed
+	// TypeScript projection and publishes the derived rows into
+	// `Target/Knowledge.redb`; `--Check` above stays read-only.
 	println!("state authority: {Changed} artifact(s) changed");
 
 	Ok(())

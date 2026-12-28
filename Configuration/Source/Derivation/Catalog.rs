@@ -724,7 +724,7 @@ pub fn All() -> Vec<Entry> {
 
 				Policy:"CheckedIn",
 
-				Gate:"FactKeysCheck",
+				Gate:"fact-keys",
 			},
 
 			Run:Run_FactKeys,
@@ -1662,7 +1662,7 @@ pub fn All() -> Vec<Entry> {
 
 				Policy:"CheckedIn",
 
-				Gate:"ConformanceCheck",
+				Gate:"ConformanceGate",
 			},
 
 			Run:Run_Conformance,
@@ -2240,12 +2240,30 @@ pub fn All() -> Vec<Entry> {
 
 			Run:Run_StateAuthority,
 
+			// Emit writes the typed TypeScript projection and publishes the
+			// same derived rows into `Target/Knowledge.redb`, so the build's
+			// catalog emit loop populates the derived-knowledge store too.
+			// `Publish_To` takes the memoized typed output instead of deriving
+			// a second time.
 			Emit:|Machine, Root| {
-				Emit_Domain::<crate::StateAuthority::Domain>(
+				let Emitted = Emit_Domain::<crate::StateAuthority::Domain>(
 					Machine,
 
 					&crate::StateAuthority::Input::New(Root),
+				)?;
+
+				let Outcome = Machine
+					.Derive::<crate::StateAuthority::Domain>(
+						&crate::StateAuthority::Input::New(Root),
+					)?;
+
+				crate::StateAuthority::Publish_To(
+					&Root.join("Target").join("Knowledge.redb"),
+					&Outcome.Value,
 				)
+				.map_err(|Why| Error::Fn("Maintain.StateAuthority", Why))?;
+
+				Ok(Emitted)
 			},
 
 			Check:|Machine, Root| {

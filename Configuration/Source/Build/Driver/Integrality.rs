@@ -64,6 +64,10 @@ pub fn Fn(_LandRoot:&Path) -> Result<(), String> {
 		),
 		("(Entry.Emit)(", "catalog domains are not emitted by the build"),
 		(
+			"StateAuthority::Publish(",
+			"derived StateAuthority rows are not published to the redb store (`Target/Knowledge.redb`)",
+		),
+		(
 			"Integrality::Fn(",
 			"the build-integrality check itself is not reached from the build",
 		),

@@ -843,7 +843,7 @@
 				"Element/Mountain/Configuration/Generated/Fact/Keys.certificate.json"
 			],
 			"Regen": "cargo run -q -p Maintain -- FactKeys",
-			"Gate": "FactKeysCheck",
+			"Gate": "fact-keys",
 			"Policy": "CheckedIn"
 		},
 		{
@@ -1192,7 +1192,7 @@
 				"Element/Mountain/Configuration/Source/IPC/ReactorConformance/Generated/Certificates.certificate.json"
 			],
 			"Regen": "cargo run -q -p Maintain -- Derivations Emit --Only Maintain.Conformance",
-			"Gate": "ConformanceCheck",
+			"Gate": "ConformanceGate",
 			"Policy": "CheckedIn"
 		},
 		{

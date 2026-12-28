@@ -19,6 +19,9 @@
 //!      stays reached by `Gate::Derivation::Fn`. `Maintain.Provenance` digests
 //!      every other ledger row's outputs, so it is emitted after every other
 //!      domain;
+//!   3b. `StateAuthority::Publish(LandRoot)` — publishes the derived
+//!      StateAuthority rows into the redb derived-knowledge store
+//!      (`Target/Knowledge.redb`) after the TS projection is emitted;
 //!   4. `Build::Driver::Integrality::Fn(LandRoot)` — the static reachability
 //!      check that the normal build graph still reaches every registered
 //!      generator, catalog domain, gate row and validator;
@@ -98,6 +101,15 @@ pub fn Fn(LandRoot:&Path) -> Type<()> {
 	if let Some(Entry) = Provenance {
 		Emit_Entry(Entry, Machine, LandRoot)?;
 	}
+
+	// Derived-knowledge rows: publish the StateAuthority rows into the redb
+	// derived store (`Target/Knowledge.redb`) after the artifacts are emitted,
+	// so consumers read the typed rows the same build just derived.
+	crate::StateAuthority::Publish(LandRoot).map_err(|Why| {
+		crate::Runtime::Error::Enum::Refused(format!(
+			"Maintain.StateAuthority: {Why}"
+		))
+	})?;
 
 	// Static reachability: fail before the gate when this hook stops reaching
 	// a registered generator, catalog domain, gate row or validator.
