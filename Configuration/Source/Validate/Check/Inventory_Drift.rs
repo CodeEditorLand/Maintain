@@ -19,12 +19,11 @@
 //!   - `scm-history`: every `SCMHistoryMethodTable.ts` payload decoder's
 //!     derived `scm.<bare>` wire/proxy pair must match a generated reverse
 //!     route fact with shape `ExtHostSCM`, kind `Request` and proxy `$<bare>`.
-//!   - `swallow-map`: every Mountain `SwallowMap/Rules.rs` rule must name a row
-//!     of Common's single `Route::Swallow` declaration with a compatible
-//!     action; the generated Wind `SwallowRules.ts` must equal the projection
-//!     of that declaration; Common rows absent from Mountain's Rust shim are
-//!     reported as warnings unless a typed `MountainException.rs` `Omit`
-//!     exception declares the omission.
+//!   - `swallow-map`: the generated DispatchGraph `Swallow/<pattern>` policy
+//!     rows must equal the projection of Common's single `Route::Swallow`
+//!     declaration; Common rows absent from the policy rows are reported as
+//!     warnings unless a typed `MountainException.rs` `Omit` exception
+//!     declares the omission.
 //!   - `effect-claims`: generated Mountain `EffectClaims.rs` rows and the
 //!     `EffectClaimCount` pin must equal `effectClaims.json`.
 //!   - `asset-tables`: generated `Asset/Tables.rs` MIME rows must equal
@@ -594,36 +593,30 @@ fn Check_SCM_History(Root:&std::path::Path, Out:&mut Report::Report) {
 	}
 }
 
-/// Validate Mountain's swallow rules and generated Wind rules against Common's
+/// Validate the generated DispatchGraph swallow policy rows against Common's
 /// declaration.
 fn Check_Swallow(Root:&std::path::Path, Out:&mut Report::Report) {
 	let Common_Path = Root.join(
 		"Element/Common/Configuration/Source/Workbench/IPC/Channel/Route/Swallow.rs",
 	);
 
-	let Mountain_Path = Root
-		.join("Element/Mountain/Configuration/Source/Shim/SwallowMap/Rules.rs");
-
-	let Wind_Path = Root.join("Element/Wind/Source/Generated/SwallowRules.ts");
+	let Graph_Path =
+		Root.join("Element/Wind/Source/Transport/Generated/DispatchGraph.ts");
 
 	let Exception_Path = Root.join(
 		"Element/Maintain/Configuration/Source/Codegen/Generator/SwallowRules/MountainException.rs",
 	);
 
-	let (Common_Text, Mountain_Text, Wind_Text, Exception_Text) = match (
+	let (Common_Text, Graph_Text, Exception_Text) = match (
 		Read_Text(&Common_Path),
-		Read_Text(&Mountain_Path),
-		Read_Text(&Wind_Path),
+		Read_Text(&Graph_Path),
 		Read_Text(&Exception_Path),
 	) {
-		(Ok(Common), Ok(Mountain), Ok(Wind), Ok(Exception)) => {
-			(Common, Mountain, Wind, Exception)
+		(Ok(Common), Ok(Graph), Ok(Exception)) => {
+			(Common, Graph, Exception)
 		},
 
-		(Err(Why), ..)
-		| (_, Err(Why), ..)
-		| (_, _, Err(Why), _)
-		| (_, _, _, Err(Why)) => {
+		(Err(Why), ..) | (_, Err(Why), ..) | (_, _, Err(Why)) => {
 			Out.Error("swallow-map", &Why);
 
 			return;
@@ -644,38 +637,36 @@ fn Check_Swallow(Root:&std::path::Path, Out:&mut Report::Report) {
 		}
 	}
 
-	// Mountain rules: (Pattern, Action, Target).
-	let Mountain_Tail =
-		Mountain_Text.split("static Const").nth(1).unwrap_or(&Mountain_Text);
+	// Generated DispatchGraph policy rows: (pattern, action, redirectTo).
+	let mut Graph_Rows:Vec<(String, String, String)> = Vec::new();
 
-	let mut Mountain_Rules:Vec<(String, String, String)> = Vec::new();
+	for Line in Graph_Text.lines() {
+		let Trimmed = Line.trim();
 
-	for Block in Mountain_Tail.split("Rule::Struct").skip(1) {
-		let Action = Read_Between(Block, "action:SwallowAction::Enum::", ",");
-
-		let Pattern = Read_Between(Block, "pattern:\"", "\"");
-
-		let Target = Read_Between(Block, "Target:RedirectTarget::Enum::", ",");
-
-		if let (Some(Action), Some(Pattern), Some(Target)) =
-			(Action, Pattern, Target)
-		{
-			Mountain_Rules.push((Pattern, Action, Target));
+		if !Trimmed.starts_with("{\"Key\":\"Swallow/") {
+			continue;
 		}
-	}
 
-	// Wind generated rows: (pattern, action, redirectTo).
-	let Wind_Tail =
-		Wind_Text.split("export const Rules").nth(1).unwrap_or(&Wind_Text);
+		let (Some(Pattern), Some(Label)) = (
+			Read_Between(Trimmed, "\"Method\":\"", "\""),
+			Read_Between(Trimmed, "\"Swallow\":\"", "\""),
+		) else {
+			continue;
+		};
 
-	let Wind_Values = Read_Quoted(Wind_Tail);
+		let (Action, Redirect) = match Label.split_once(':') {
+			Some(("SWALLOW", Owner)) => {
+				(String::from("SWALLOW"), Owner.to_string())
+			},
 
-	let mut Wind_Rows:Vec<(String, String, String)> = Vec::new();
+			Some(("DISCARD", _)) => {
+				(String::from("DISCARD"), String::from("None"))
+			},
 
-	for Chunk in Wind_Values.chunks(3) {
-		if let [Pattern, Action, Redirect] = Chunk {
-			Wind_Rows.push((Pattern.clone(), Action.clone(), Redirect.clone()));
-		}
+			_ => continue,
+		};
+
+		Graph_Rows.push((Pattern, Action, Redirect));
 	}
 
 	// Typed Mountain `Omit` exceptions justify absent Common rows.
@@ -692,35 +683,8 @@ fn Check_Swallow(Root:&std::path::Path, Out:&mut Report::Report) {
 
 	let mut Problems:Vec<String> = Vec::new();
 
-	// Mountain rules must be justified by a Common declaration row.
-	for (Pattern, Action, Target) in &Mountain_Rules {
-		match Common_Rows.iter().find(|(Channel, _, _)| Channel == Pattern) {
-			None => Problems.push(format!(
-				"swallowed effect {Pattern} ({Action}/{Target}) has no row in Common Route::Swallow"
-			)),
-
-			Some((_, Kind, Owner)) => {
-				let Expected_Action = if Kind == "Discard" { "Discard" } else { "Swallow" };
-
-				let Expected_Target = if Expected_Action == "Discard" {
-					"None"
-				} else if Pattern == "output:" && Owner == "Mountain" {
-					// Mountain routes output through its dedicated Output sink.
-					"Output"
-				} else {
-					Owner.as_str()
-				};
-
-				if Action != Expected_Action || Target != Expected_Target {
-					Problems.push(format!(
-						"swallowed effect {Pattern}: Mountain {Action}/{Target}, Common {Kind}/{Owner}"
-					));
-				}
-			},
-		}
-	}
-
-	// Generated Wind rows must equal the projection of Common rows.
+	// Generated DispatchGraph policy rows must equal the projection of Common
+	// rows; both the Wind and Mountain SwallowMap consumers read them.
 	let Expected_Wind:Vec<(String, String, String)> = Common_Rows
 		.iter()
 		.map(|(Channel, Kind, Owner)| {
@@ -734,21 +698,21 @@ fn Check_Swallow(Root:&std::path::Path, Out:&mut Report::Report) {
 		.collect();
 
 	let Wind_Set:BTreeSet<(String, String, String)> =
-		Wind_Rows.iter().cloned().collect();
+		Graph_Rows.iter().cloned().collect();
 
 	let Expected_Set:BTreeSet<(String, String, String)> =
 		Expected_Wind.iter().cloned().collect();
 
 	for Missing in Expected_Set.difference(&Wind_Set) {
 		Problems.push(format!(
-			"stale Wind SwallowRules.ts: missing {} -> {}/{}",
+			"stale DispatchGraph swallow policy: missing {} -> {}/{}",
 			Missing.0, Missing.1, Missing.2
 		));
 	}
 
 	for Extra in Wind_Set.difference(&Expected_Set) {
 		Problems.push(format!(
-			"stale Wind SwallowRules.ts: extra {} -> {}/{}",
+			"stale DispatchGraph swallow policy: extra {} -> {}/{}",
 			Extra.0, Extra.1, Extra.2
 		));
 	}
@@ -758,9 +722,7 @@ fn Check_Swallow(Root:&std::path::Path, Out:&mut Report::Report) {
 			"swallow-map",
 
 			&format!(
-				"{} Mountain rules are justified by Common Route::Swallow; Wind SwallowRules.ts matches all {} declared rows",
-
-				Mountain_Rules.len(),
+				"DispatchGraph swallow policy matches all {} declared Common Route::Swallow rows",
 
 				Common_Rows.len()
 			),
@@ -771,13 +733,12 @@ fn Check_Swallow(Root:&std::path::Path, Out:&mut Report::Report) {
 		}
 	}
 
-	// Common rows Mountain's Rust shim does not cover (prefix rules cover their
-	// family).
+	// Common rows Mountain's Rust shim omits (prefix rules cover their family).
 	let mut Uncovered:Vec<String> = Common_Rows
 		.iter()
 		.filter(|(Channel, ..)| {
 			!Omitted.contains(Channel.as_str())
-				&& !Mountain_Rules
+				&& !Graph_Rows
 					.iter()
 					.any(|(Pattern, ..)| Channel.starts_with(Pattern.as_str()))
 		})
@@ -791,7 +752,7 @@ fn Check_Swallow(Root:&std::path::Path, Out:&mut Report::Report) {
 			"swallow-map-divergence",
 
 			&format!(
-				"Common Route::Swallow rows not covered by Mountain Shim::SwallowMap::Rules or a typed MountainException::Enum::Omit: {}; declare each intentional omission as a typed exception with a reason or generate the Rust table from the single declaration",
+				"Common Route::Swallow rows not covered by the generated DispatchGraph policy or a typed MountainException::Enum::Omit: {}; declare each intentional omission as a typed exception with a reason",
 
 				Uncovered.join(", ")
 			),

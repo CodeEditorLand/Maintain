@@ -21,8 +21,8 @@
 //!
 //! - Does not create runtime registries or migrate consumers; it verifies the
 //!   registries named by the contract exist and contain their declared symbol.
-//! - The runtime ownership ledger lives in `Hosted::Object::Registry`; the
-//!   TypeScript runtime mirror is
+//! - The runtime ownership ledger lives in
+//!   `Hosted::Object::Registry::Registry`; the TypeScript runtime mirror is
 //!   `Element/Common/TypeScript/Function/ObjectOwnershipRegistry.ts`.
 
 /// Emit the Rust and TypeScript per-object ownership projections.

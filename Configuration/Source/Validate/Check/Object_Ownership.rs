@@ -28,8 +28,8 @@
 //!
 //! - Static file reads only; it does not start Mountain, run the generator or
 //!   inspect a live DOM. DOM handle orphan/duplicate detection at runtime is
-//!   `Hosted::Object::Registry::Audit_Dom` and the generated TypeScript
-//!   `AuditObjectOwnershipDomHandles`.
+//!   `Hosted::Object::Registry::Registry::Audit_Dom` and the generated
+//!   TypeScript `AuditObjectOwnershipDomHandles`.
 //! - The command catalogue gate reads the generated files as text; it does not
 //!   read `Target/Knowledge.redb`.
 
