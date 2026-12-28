@@ -96,7 +96,5 @@ impl Struct {
 	}
 }
 
-use std::env;
-
 use crate::Contract::Result::Type as Result;
 use super::Struct;
