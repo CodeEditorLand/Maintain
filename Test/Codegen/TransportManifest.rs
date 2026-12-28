@@ -17,9 +17,9 @@
 //!   and is a method/event of the `Reverse` duplex channel.
 //! - `Handlers_Covered`: every one of the 287 HandlerRegistry rows is the
 //!   `Handler.Wire` of some manifest entry.
-//! - `Effect_Claims_Covered`: every one of the 801 EffectClaims rows either
+//! - `Effect_Claims_Covered`: every one of the 805 EffectClaims rows either
 //!   resolves against the manifest name index or is a classified `EffectClaim`
-//!   row (61 classified); no claim is both.
+//!   row (60 classified); no claim is both.
 //! - `ChannelServer_Covered`: every one of the 76 ChannelServer `CHANNELS`
 //!   pairs either aliases an `IPC/<prefix>` channel (71) or is a classified
 //!   `ChannelServer` row (5).

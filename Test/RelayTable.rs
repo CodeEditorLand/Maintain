@@ -14,9 +14,9 @@
 //!   keys resolve against `MainThreadMethodRows`, every unresolved key is one
 //!   of the generated legacy rows the inventory does not declare yet
 //!   (`$showInputBox`, `$show`, `$resize`, `$showTextDocument`, `$saveAs`), and
-//!   every value resolves against the strict vocabulary except the two
-//!   Diagnostics Gate-domain wires listed in `Config::KnownDangling`; the
-//!   unresolved and dangling lists are printed, never hidden.
+//!   every value resolves against the strict vocabulary; the two Diagnostics
+//!   wires are exact `EffectClaims` rows and `Config::KnownDangling` is empty;
+//!   the unresolved and dangling lists are printed, never hidden.
 //! - The five unresolved keys are verified legacy/upstream-only spellings:
 //!   Rest's `proxies.json`/`schemas.json` (`extHost.protocol.ts`) do not
 //!   declare `MainThreadOutputServiceShape.$show`,
@@ -52,10 +52,9 @@
 //!   still reported rather than proven absent here; they were checked
 //!   statically against Rest's `proxies.json`/`schemas.json` and the compiled
 //!   ext-host protocol when the table was audited.
-//! - `Vocabulary::Resolve` handles only `Exact`, `Prefix` and `Suffix` claims;
-//!   the two Diagnostics wires claimed by the `("Diagnostics", "*", "Gate")`
-//!   domain row are asserted as the exact `KnownDangling` set instead of being
-//!   treated as resolved by a wildcard Gate.
+//! - `Vocabulary::Resolve` handles `Exact`, `Prefix` and `Suffix` claims; the
+//!   Diagnostics wires are exact rows in the generated claims table and are
+//!   proven like every other exact claim.
 
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 #![allow(

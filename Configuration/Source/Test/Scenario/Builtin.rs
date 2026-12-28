@@ -13,8 +13,9 @@
 //! - The packaged conformance scenarios (`conformance-*`): attach-only CDP
 //!   definitions over `Observer` expressions and typed `Assertion` rules for
 //!   status bar Prettier uniqueness, SCM Git provider/rows/stage-unstage,
-//!   Prettier format-once, extension round trip (edit/toast/dialog/command
-//!   once), language provider uniqueness, DOM identity and terminal output.
+//!   Prettier format-once, extension round trip (edit/toast/dialog/command once
+//!   plus the run-scoped effect ledger and the Mountain DebugREPL `effects`
+//!   snapshot), language provider uniqueness, DOM identity and terminal output.
 //! - `Text(ID)` returns the embedded TOML source for one identifier; `Find(ID)`
 //!   parses it through `Schema::Parse`; `Identifiers()` lists the built-in
 //!   identifiers.

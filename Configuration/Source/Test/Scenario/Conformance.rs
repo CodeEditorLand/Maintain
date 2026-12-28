@@ -35,6 +35,9 @@
 //!   declared by the scenario's `cdp-evaluate` steps and packaged probe; these
 //!   invariants verify the captured observations and the real Git index round
 //!   trip recorded by `git-stage`/`git-unstage`.
+//! - Effect invariants read the run-scoped `globalThis.__LAND_CONFORMANCE__`
+//!   ledger or the Mountain DebugREPL `effects` snapshot; a missing ledger,
+//!   entry without an `id` or counter above one fails instead of passing.
 
 /// Schema identifier of the invariant vocabulary.
 pub const INVARIANT_SCHEMA:&str = "land.verification.invariant/1";

@@ -80,11 +80,7 @@ fn Render_Rust() -> String {
 	for Each in Common::Terminal::Table::OscRows {
 		Out.push_str(&format!(
 			"/// `{}` ({:?} {}).\npub const Osc_{}:&str = {:?};\n\n",
-			Each.Format,
-			Each.Protocol,
-			Each.Ps,
-			Each.Symbol,
-			Each.Code
+			Each.Format, Each.Protocol, Each.Ps, Each.Symbol, Each.Code
 		));
 
 		if Each.LandCode != Each.Code {
@@ -512,11 +508,7 @@ export const FindTerminalPersistenceRow = (
 fn Quote(Value:&str) -> String { format!("{:?}", Value) }
 
 fn List(Values:&[&str]) -> String {
-	Values
-		.iter()
-		.map(|Each| Quote(Each))
-		.collect::<Vec<String>>()
-		.join(", ")
+	Values.iter().map(|Each| Quote(Each)).collect::<Vec<String>>().join(", ")
 }
 
 fn Render_TypeScript() -> String {
@@ -524,11 +516,13 @@ fn Render_TypeScript() -> String {
 
 	for Each in Common::Terminal::Table::ShellRows {
 		let Integration = match Each.Integration {
-			Some(Value) => format!(
-				"{{ Script: {}, Kind: {} }}",
-				Quote(Value.Script),
-				Quote(&format!("{:?}", Value.Kind))
-			),
+			Some(Value) => {
+				format!(
+					"{{ Script: {}, Kind: {} }}",
+					Quote(Value.Script),
+					Quote(&format!("{:?}", Value.Kind))
+				)
+			},
 
 			None => String::from("null"),
 		};
@@ -672,9 +666,7 @@ fn Render_TypeScript() -> String {
 
 	let VSCodePs = Common::Terminal::Table::OscRows
 		.iter()
-		.find(|Each| {
-			Each.Protocol == Common::Terminal::Osc::Protocol::VSCode
-		})
+		.find(|Each| Each.Protocol == Common::Terminal::Osc::Protocol::VSCode)
 		.map(|Each| Each.Ps)
 		.unwrap_or(633);
 

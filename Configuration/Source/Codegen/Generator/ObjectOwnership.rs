@@ -44,7 +44,8 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> Type<bool> {
 	let RustPath =
 		"Element/Common/Configuration/Source/Generated/ObjectOwnership.rs";
 
-	let TypeScriptPath = "Element/Common/TypeScript/Generated/ObjectOwnership.ts";
+	let TypeScriptPath =
+		"Element/Common/TypeScript/Generated/ObjectOwnership.ts";
 
 	let mut Changed = Emit::Write::Fn(
 		&LandRoot.join(RustPath),

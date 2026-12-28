@@ -10,4 +10,4 @@
 //!   shared contract.
 
 /// The EffectClaims row count the manifest classifies or resolves.
-pub const Const:usize = 801;
+pub const Const:usize = 805;

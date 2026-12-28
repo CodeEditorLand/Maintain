@@ -14,6 +14,12 @@
 //!   -> `SWALLOW:<Owner>`, `Discard` -> `DISCARD:<Owner>`, no match ->
 //!   `PASSTHROUGH`. This is the single provider-policy declaration, never a
 //!   second table.
+//! - The graph also carries one `Swallow/<pattern>` policy row per
+//!   `Common::IPC::Channel::Route::Swallow::Const` row, with `Method` = the
+//!   pattern, `Origins` = `["SwallowPolicy"]`, `Owner` = the policy owner and
+//!   `Swallow` = the same label the manifest rows derive. The Wind and
+//!   Mountain `SwallowMap` consumers read these rows instead of a second
+//!   generated rule table.
 //! - `Timeout` is a derived class, not a duration: `Cancellable` when the
 //!   entry's cancellation policy is supported, `NoReply` for
 //!   `Notification`/`Event`/`ChannelEvent`, `BoundedRequest` for
@@ -128,6 +134,32 @@ pub fn Fn(Model:&super::Model::Struct) -> Result<Vec<Row>, String> {
 		});
 	}
 
+	for &(Pattern, Kind, Owner) in Common::IPC::Channel::Route::Swallow {
+		Rows.push(Row {
+			Key:format!("Swallow/{}", Pattern),
+
+			Channel:String::new(),
+
+			Method:Pattern.to_string(),
+
+			Origins:vec![String::from("SwallowPolicy")],
+
+			Owner:Owner.to_string(),
+
+			Request:String::from("None"),
+
+			Response:String::from("None"),
+
+			Handler:String::from(
+				"Common::IPC::Channel::Route::Swallow::Const",
+			),
+
+			Swallow:SwallowLabel(Kind, Owner),
+
+			Timeout:String::from("NoReply"),
+		});
+	}
+
 	Rows.sort_by(|Left, Right| Left.Key.cmp(&Right.Key));
 
 	Ok(Rows)
@@ -187,16 +219,21 @@ fn Swallow(Method:&str) -> String {
 			continue;
 		}
 
-		return match Kind {
-			"Native" => format!("SWALLOW:{Owner}"),
-
-			"Discard" => format!("DISCARD:{Owner}"),
-
-			Other => format!("{Other}:{Owner}"),
-		};
+		return SwallowLabel(Kind, Owner);
 	}
 
 	String::from("PASSTHROUGH")
+}
+
+/// The dispatch-graph label of one provider-policy row.
+fn SwallowLabel(Kind:&str, Owner:&str) -> String {
+	match Kind {
+		"Native" => format!("SWALLOW:{Owner}"),
+
+		"Discard" => format!("DISCARD:{Owner}"),
+
+		Other => format!("{Other}:{Owner}"),
+	}
 }
 
 /// The derived timeout class of one entry.
@@ -393,6 +430,34 @@ mod Tests {
 		assert_eq!(Swallow("file:read"), "SWALLOW:Mountain");
 
 		assert_eq!(Swallow("cocoon:request"), "PASSTHROUGH");
+	}
+
+	#[test]
+	fn Swallow_Policy_Rows_Carry_The_Single_Declaration() {
+		let Model = crate::Derive::Transport::Project::Model::Struct {
+			Entries:Vec::new(),
+
+			Channels:Vec::new(),
+
+			Classified:Vec::new(),
+		};
+
+		let Rows = Fn(&Model).expect("policy rows derive");
+
+		assert_eq!(
+			Rows.len(),
+			Common::IPC::Channel::Route::Swallow.len(),
+			"one policy row per declaration row"
+		);
+
+		let Row = Rows
+			.iter()
+			.find(|Each| Each.Key == "Swallow/statusbar:set")
+			.expect("statusbar policy row");
+
+		assert_eq!(Row.Origins, vec![String::from("SwallowPolicy")]);
+
+		assert_eq!(Row.Swallow, "SWALLOW:Wind");
 	}
 
 	#[test]

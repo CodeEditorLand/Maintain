@@ -162,8 +162,8 @@ fn Fn() {
 		"MainThreadTreeViewsShape/$resolveDropFileData did not resolve"
 	);
 
-	// Every wire resolves against the strict Mountain wire vocabulary except
-	// the two Diagnostics Gate-domain wires; both are routed by Mountain's
+	// Every wire resolves against the strict Mountain wire vocabulary: the two
+	// Diagnostics wires are exact `EffectClaims` rows routed by Mountain's
 	// `Track::Effect::CreateEffectForRequest::Diagnostics::CreateEffect`.
 	let Dangling_Keys:Vec<&str> =
 		Report.Dangling.iter().map(|(Key, _)| Key.as_str()).collect();
@@ -184,8 +184,8 @@ fn Fn() {
 
 	assert_eq!(
 		Report.Evidence.len(),
-		568,
-		"expected 568 strict vocabulary proofs (570 rows minus 2 Gate-domain diagnostics wires), read {}",
+		570,
+		"expected 570 strict vocabulary proofs, read {}",
 		Report.Evidence.len()
 	);
 

@@ -1,11 +1,14 @@
 # Packaged conformance: extension-host round trip (edit-once, one toast, one dialog, one command).
 #
-# Attach-only CDP scenario over the read-only `notifications`, `dialogs`,
-# `commands`, `editors` and `dom-ids` observers. The run-scoped conformance
-# test extension (staged only into the Lodge snapshot, never product source)
-# records one request per action into `globalThis.__LAND_CONFORMANCE__` with
-# stable request IDs; every observer returns raw JSON only and the typed
-# `Assertion` owner decides PASS/FAIL. No step launches a process.
+# Attach-only CDP/DebugREPL scenario over the read-only `notifications`,
+# `dialogs`, `commands`, `effects`, `editors` and `dom-ids` observers. The
+# run-scoped conformance test extension (staged only into the Lodge snapshot,
+# never product source) and the shared Common effect ledger record one request
+# per action into `globalThis.__LAND_CONFORMANCE__` with stable request IDs;
+# the Mountain runtime effect ledger snapshot is read through the DebugREPL
+# `effects` form. Every observer returns raw JSON only and the typed
+# `Assertion`/`Conformance` owners decide PASS/FAIL. No step launches a
+# process.
 #   Maintain Test --Scenario conformance-extension-roundtrip --Output <report.json>
 
 Schema = "land.scenario-runner.scenario/1"
