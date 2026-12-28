@@ -20,20 +20,20 @@ pub fn Fn(
 
 	Store:Option<String>,
 ) -> Type<()> {
-
 	let LandRoot = Root::Fn::Fn()?;
 
 	let Store = Store.unwrap_or_else(|| {
-		LandRoot.join(Common::Profile::Layout::Build::StoreFile::Const).display().to_string()
+		LandRoot
+			.join(Common::Profile::Layout::Build::StoreFile::Const)
+			.display()
+			.to_string()
 	});
 
 	let At = Ledger.map(std::path::PathBuf::from);
 
 	match crate::Mine::Round::Fn(
 		std::path::Path::new(&Store),
-
 		At.as_deref(),
-
 		DryRun,
 	) {
 		Ok(Text) => {

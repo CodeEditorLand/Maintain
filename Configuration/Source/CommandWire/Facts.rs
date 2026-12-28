@@ -25,24 +25,17 @@ use std::path::Path;
 /// Canonical repository-relative inputs, in fingerprint order.
 pub const Inputs:&[&str] = &[
 	"Element/Common/Configuration/Source/Workbench/IPC/Channel.rs",
-
 	"Element/Common/Configuration/Source/Workbench/IPC/Channel/Priority/Priority.rs",
-
 	"Element/Mountain/Configuration/Source/IPC/ReactorCommands/Command.rs",
-
 	"Element/Mountain/Configuration/Source/IPC/ReactorCommands/Descriptor/Rows.rs",
-
 	"Element/Mountain/Configuration/Source/IPC/ReactorDomainCommands/Command.rs",
-
 	"Element/Mountain/Configuration/Source/IPC/ReactorDomainCommands/Descriptor/Rows.rs",
-
 	"Substrate/Store/Source/Foundation/Vocabulary.rs",
 ];
 
 /// One typed command-enum variant parsed from `Command.rs`.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Variant {
-
 	/// Rust variant name.
 	pub Name:String,
 
@@ -59,7 +52,6 @@ pub struct Variant {
 ///
 /// Returns a refusal naming the path when the file cannot be read.
 pub fn Read_Input(Root:&Path, Relative:&str) -> Result<String, String> {
-
 	let At = Root.join(Relative);
 
 	std::fs::read_to_string(&At)
@@ -73,7 +65,6 @@ pub fn Read_Input(Root:&Path, Relative:&str) -> Result<String, String> {
 /// Returns a refusal when the source does not parse, declares no `Enum`, has
 /// no variants, or has a variant without a documented backticked wire.
 pub fn Parse_Variants(Source:&str, Label:&str) -> Result<Vec<Variant>, String> {
-
 	let File =
 		syn::parse_file(Source).map_err(|Why| format!("{Label}: {Why}"))?;
 
@@ -115,7 +106,6 @@ pub fn Parse_Variants(Source:&str, Label:&str) -> Result<Vec<Variant>, String> {
 
 /// First backticked token of the variant's first doc comment line.
 fn Doc_Wire(Attrs:&[syn::Attribute]) -> Option<String> {
-
 	for Attr in Attrs {
 		if !Attr.path().is_ident("doc") {
 			continue;

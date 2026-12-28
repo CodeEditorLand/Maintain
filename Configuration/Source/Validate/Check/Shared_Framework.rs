@@ -59,7 +59,6 @@
 //!   intended replacements; these ratchets only keep the debt moving down.
 
 use quote::ToTokens as _;
-
 use syn::spanned::Spanned as _;
 
 use crate::Validate::{
@@ -88,73 +87,47 @@ pub const Baseline_Relative:&str =
 pub const Ratchet_Rules:&[(&str, &str, &str)] = &[
 	(
 		"lock_unwrap",
-
 		r"\.(lock|read|write)\(\)\s*\.(unwrap|expect)\(",
-
 		"use Hosted::Poison::Recover::Fn with unwrap_or_else",
 	),
-
 	(
 		"ignored_io_write",
-
 		r"let _ = (std::)?fs::(write|rename|create_dir_all|copy)",
-
 		"propagate or log required IO; use Hosted::File::WriteAtomic::Fn",
 	),
-
 	(
 		"empty_object_fallback",
-
 		r#"unwrap_or_else\(\|_\| "\{\}"\)"#,
-
 		"do not replace a serialization failure with {} before persistence",
 	),
-
 	(
 		"reqwest_client_new",
-
 		r"reqwest::Client::new\(\)",
-
 		"build the client with an explicit timeout",
 	),
-
 	(
 		"chars_next_unwrap",
-
 		r"\.chars\(\)\.next\(\)\.unwrap\(\)",
-
 		"use Hosted::Text::Next_Char::Fn for a checked UTF-8 advance",
 	),
-
 	(
 		"to_string_pretty_fallback",
-
 		r#"to_string_pretty.*unwrap_or_else\(\|_\| "\{\}"\)"#,
-
 		"do not write {} when pretty serialization fails",
 	),
-
 	(
 		"hex_outside_hosted",
-
 		r"hex::(encode|decode)\(",
-
 		"use Hosted::Hex::Fn or Hosted::Hex::Decode::{Fn,Strict}; only Hosted::Hex owns the hex crate call",
 	),
-
 	(
 		"local_record_escape_codec",
-
 		r"fn (Escape|Unescape)\(\s*Value\s*:\s*&str\s*\)\s*->\s*(String|Option<String>)",
-
 		"use Hosted::Escape::Record::{Fn,Unescape}; only the Hosted record codec owns backslash record escaping",
 	),
-
 	(
 		"local_wildcard_backtracking",
-
 		r"let \(mut Star, mut Mark\)",
-
 		"use Hosted::Glob::{Match,Match_Escaped,Match_Segments}; only Hosted::Glob owns wildcard backtracking",
 	),
 ];
@@ -165,48 +138,30 @@ const Rust_Roots:&[&str] = &["Element", "Substrate", "Container"];
 /// Directories never scanned as production Rust.
 const Rust_Ignore_Dirs:&[&str] = &[
 	"Target",
-
 	"node_modules",
-
 	".git",
-
 	"Test",
-
 	"Tests",
-
 	"tests",
-
 	"Generated",
-
 	"dist",
-
 	"Documentation",
-
 	"fixtures",
-
 	".turbo",
-
 	".astro",
-
 	"coverage",
 ];
 
 fn Is_Test_File(Name:&str) -> bool {
-
 	let Lower = Name.to_ascii_lowercase();
 
 	Lower == "test.rs"
 		|| Lower == "tests.rs"
 		|| Lower.ends_with("_test.rs")
-
 		|| Lower.ends_with("_tests.rs")
-
 		|| Lower.ends_with(".test.rs")
-
 		|| Lower.ends_with(".tests.rs")
-
 		|| Lower.ends_with("-test.rs")
-
 		|| Lower.ends_with("-tests.rs")
 }
 
@@ -218,7 +173,6 @@ const Ratchet_Allowed_Paths:&[&str] = &[
 
 /// Attributes of one syn item variant.
 fn Item_Attrs(Item:&syn::Item) -> &[syn::Attribute] {
-
 	match Item {
 		syn::Item::Const(Each) => &Each.attrs,
 
@@ -256,7 +210,6 @@ fn Item_Attrs(Item:&syn::Item) -> &[syn::Attribute] {
 
 /// Whether an attribute is `#[cfg(test)]` (or an `all(...)` that requires it).
 fn Is_Cfg_Test(Attr:&syn::Attribute) -> bool {
-
 	let Tokens = Attr.meta.to_token_stream().to_string().replace(' ', "");
 
 	Tokens == "cfg(test)"
@@ -265,7 +218,6 @@ fn Is_Cfg_Test(Attr:&syn::Attribute) -> bool {
 
 /// 1-based inclusive line ranges of items carrying `#[cfg(test)]` in `Text`.
 fn Test_Item_Ranges(Text:&str) -> Vec<(usize, usize)> {
-
 	let Ok(File) = syn::parse_file(Text) else {
 		return Vec::new();
 	};
@@ -308,7 +260,6 @@ fn Test_Item_Ranges(Text:&str) -> Vec<(usize, usize)> {
 }
 
 fn Find_Fcd(Text:&str) -> Option<usize> {
-
 	for (Index, _) in Text.match_indices(".fcd") {
 		let Next = Text.as_bytes().get(Index + 4).copied();
 
@@ -329,48 +280,29 @@ fn Find_Fcd(Text:&str) -> Option<usize> {
 /// Authored roots scanned for the forbidden legacy data-folder literal.
 const Fcd_Roots:&[&str] = &[
 	"Element",
-
 	"Substrate",
-
 	"Container",
-
 	"Script",
-
 	"Documentation",
-
 	"Model",
-
 	"Require",
-
 	".config",
-
 	".github",
-
 	".vscode",
-
 	".cargo",
 ];
 
 /// Directories never descended into by the `.fcd` scan.
 const Fcd_Ignore_Dirs:&[&str] = &[
 	"Target",
-
 	"node_modules",
-
 	".git",
-
 	".turbo",
-
 	".astro",
-
 	"dist",
-
 	"coverage",
-
 	".ruff_cache",
-
 	".vitest-cache",
-
 	"doc",
 ];
 
@@ -379,9 +311,7 @@ const Fcd_Ignore_Dirs:&[&str] = &[
 /// guard.
 const Fcd_Allowed_Prefixes:&[&str] = &[
 	"Element/Maintain/Configuration/Source/Validate/",
-
 	"Element/Maintain/Test/Validate",
-
 	"Element/Maintain/Documentation/Rust/Validate.md",
 ];
 
@@ -392,7 +322,6 @@ fn Scan_Fcd_File(
 
 	Hits:&mut Vec<String>,
 ) {
-
 	let Relative = Relative_To(Root, File);
 
 	if Fcd_Allowed_Prefixes.iter().any(|Prefix| Relative.starts_with(Prefix)) {
@@ -410,7 +339,6 @@ fn Scan_Fcd_File(
 	if let Some(Index) = Find_Fcd(&Text) {
 		Hits.push(format!(
 			"{Relative}:{}",
-
 			crate::Validate::Repository::Line_At(&Text, Index)
 		));
 	}
@@ -423,7 +351,6 @@ fn Scan_Fcd_File(
 /// dependencies and generated rustdoc. The validator's own sources/tests and
 /// its reference doc are the only allowed mentions.
 pub fn Fcd_Hits(Root:&std::path::Path) -> Vec<String> {
-
 	let mut Hits:Vec<String> = Vec::new();
 
 	let Walk_Options = Walk_Options {
@@ -471,7 +398,6 @@ pub fn Fcd_Hits(Root:&std::path::Path) -> Vec<String> {
 
 /// Collect the authored JSON manifests that must parse as strict JSON.
 fn Collect_JSON_Manifests(Root:&std::path::Path) -> Vec<std::path::PathBuf> {
-
 	let mut Paths:std::collections::BTreeSet<std::path::PathBuf> =
 		std::collections::BTreeSet::new();
 
@@ -496,11 +422,8 @@ fn Collect_JSON_Manifests(Root:&std::path::Path) -> Vec<std::path::PathBuf> {
 
 			for File in [
 				"package.json",
-
 				"tsconfig.json",
-
 				"tsconfig.check.json",
-
 				"jsconfig.json",
 			] {
 				Add(Element_Directory.join(&Name).join(File));
@@ -512,9 +435,7 @@ fn Collect_JSON_Manifests(Root:&std::path::Path) -> Vec<std::path::PathBuf> {
 
 	for Name in [
 		"tauri.conf.json",
-
 		"tauri.conf.prod.json",
-
 		"tauri.microsoftstore.conf.json",
 	] {
 		Add(Mountain.join(Name));
@@ -542,7 +463,6 @@ fn Collect_JSON_Manifests(Root:&std::path::Path) -> Vec<std::path::PathBuf> {
 }
 
 fn Show_Count(Value:&serde_json::Value) -> String {
-
 	match Value {
 		serde_json::Value::Number(Number) => {
 			match Number.as_i64() {
@@ -558,7 +478,6 @@ fn Show_Count(Value:&serde_json::Value) -> String {
 
 /// Run the shared-framework checks; returns a report.
 pub fn Run(Options:&Options::Struct) -> Report::Report {
-
 	let Root = Options.Root_Path();
 
 	let mut Report = Report::Report::New("shared-framework");
@@ -586,7 +505,6 @@ pub fn Run(Options:&Options::Struct) -> Report::Report {
 	if !Is_File(&Payload_Table) {
 		Report.Error(
 			"read Payload_Table.rs",
-
 			&format!("{} is missing", Relative_To(&Root, &Payload_Table)),
 		);
 	} else {
@@ -598,7 +516,6 @@ pub fn Run(Options:&Options::Struct) -> Report::Report {
 			Ok(Some(List)) => {
 				(
 					List.iter().any(|Each| Each == "PartZIndex"),
-
 					format!("Disabled = [{}]", List.join(", ")),
 				)
 			},
@@ -610,16 +527,13 @@ pub fn Run(Options:&Options::Struct) -> Report::Report {
 
 		Report.Check(
 			"PartZIndex remains in the disabled payload rewrite list",
-
 			Present,
-
 			&Detail,
 		);
 	}
 
 	let Built_Roots = [
 		Root.join("Element/Sky/Target/Static"),
-
 		Root.join("Element/Rest/Target/Static"),
 	];
 
@@ -658,7 +572,6 @@ pub fn Run(Options:&Options::Struct) -> Report::Report {
 	if Built_Scanned == 0 {
 		Report.Info(
 			"built asset marker scan",
-
 			"no Sky/Rest Static build output present; skipped",
 		);
 	} else if Built_Hits.is_empty() {
@@ -666,7 +579,6 @@ pub fn Run(Options:&Options::Struct) -> Report::Report {
 			&format!(
 				"no data-land-part-zindex marker in {Built_Scanned} built asset(s)"
 			),
-
 			"",
 		);
 	} else {
@@ -707,9 +619,7 @@ pub fn Run(Options:&Options::Struct) -> Report::Report {
 			if let Some(Found) = Regex.find(&Text) {
 				Placeholder_Hits.push(format!(
 					"{}: {}",
-
 					Relative_To(&Root, &File),
-
 					Found.as_str()
 				));
 			}
@@ -741,10 +651,8 @@ pub fn Run(Options:&Options::Struct) -> Report::Report {
 		Report.Pass(
 			&format!(
 				"all {} authored JSON manifest(s) parse",
-
 				Manifest_Paths.len()
 			),
-
 			"",
 		);
 	} else {
@@ -763,28 +671,24 @@ pub fn Run(Options:&Options::Struct) -> Report::Report {
 	if Is_File(&Root_Cargo_Path) {
 		match Read_Text(&Root_Cargo_Path)
 			.and_then(|Text| Parse::TOML(&Text, "Cargo.toml"))
-
 		{
 			Ok(Root_Cargo) => {
 				if let Some(Dependencies) = Root_Cargo
 					.get("workspace")
 					.and_then(|Workspace| Workspace.get("dependencies"))
 					.and_then(toml::Value::as_table)
-
 				{
 					for (Key, Spec) in Dependencies {
 						if Spec
 							.get("path")
 							.and_then(toml::Value::as_str)
 							.is_some_and(|Path| Path.starts_with("Element/"))
-
 						{
 							Element_Names.insert(Key.clone());
 
 							if let Some(Package) = Spec
 								.get("package")
 								.and_then(toml::Value::as_str)
-
 							{
 								Element_Names.insert(Package.to_string());
 							}
@@ -813,13 +717,9 @@ pub fn Run(Options:&Options::Struct) -> Report::Report {
 
 			Ignore_Dirs:&[
 				"Target",
-
 				"node_modules",
-
 				"Test",
-
 				"Tests",
-
 				"Generated",
 			],
 
@@ -863,7 +763,6 @@ pub fn Run(Options:&Options::Struct) -> Report::Report {
 
 			if let Some(Targets) =
 				Manifest.get("target").and_then(toml::Value::as_table)
-
 			{
 				for Target in Targets.values() {
 					if !Target.is_table() {
@@ -872,9 +771,7 @@ pub fn Run(Options:&Options::Struct) -> Report::Report {
 
 					for Key in [
 						"dependencies",
-
 						"build-dependencies",
-
 						"dev-dependencies",
 					] {
 						if let Some(Table) = Target.get(Key) {
@@ -896,7 +793,6 @@ pub fn Run(Options:&Options::Struct) -> Report::Report {
 					let Path_Is_Element = Path_Spec
 						.map(|Path| {
 							Path.starts_with("Element/")
-
 								|| Path.contains("/Element/")
 						})
 						.unwrap_or(false);
@@ -904,9 +800,7 @@ pub fn Run(Options:&Options::Struct) -> Report::Report {
 					if Path_Is_Element || Element_Names.contains(Key) {
 						Layering_Violations.push(format!(
 							"{} depends on Element crate '{Key}'{}",
-
 							Relative_To(&Root, &Manifest_Path),
-
 							Path_Spec
 								.map(|Path| format!(" ({Path})"))
 								.unwrap_or_default()
@@ -988,7 +882,6 @@ pub fn Run(Options:&Options::Struct) -> Report::Report {
 				if Test_Ranges
 					.iter()
 					.any(|(Start, End)| Number >= *Start && Number <= *End)
-
 				{
 					continue;
 				}
@@ -1016,7 +909,6 @@ pub fn Run(Options:&Options::Struct) -> Report::Report {
 
 	Report.Info(
 		"rust scan",
-
 		&format!("{Rust_Files_Scanned} production Rust file(s) scanned"),
 	);
 
@@ -1026,7 +918,6 @@ pub fn Run(Options:&Options::Struct) -> Report::Report {
 		for (ID, ..) in Ratchet_Rules {
 			Rule_Counts.insert(
 				(*ID).to_string(),
-
 				serde_json::json!(Counts.get(ID).copied().unwrap_or(0)),
 			);
 		}
@@ -1066,7 +957,6 @@ pub fn Run(Options:&Options::Struct) -> Report::Report {
 	} else {
 		Report.Warn(
 			"ratchet baseline",
-
 			&format!(
 				"{Baseline_Relative} is missing; run --UpdateBaseline to create it"
 			),
@@ -1104,7 +994,6 @@ pub fn Run(Options:&Options::Struct) -> Report::Report {
 		let Some(Allowed) = Allowed else {
 			Report.Warn(
 				&format!("ratchet {ID}"),
-
 				&format!("{Count} occurrence(s); no baseline ({Why})"),
 			);
 
@@ -1116,12 +1005,9 @@ pub fn Run(Options:&Options::Struct) -> Report::Report {
 
 			Report.Error(
 				&format!("ratchet {ID} regressed"),
-
 				&format!(
 					"{Count} occurrence(s) > baseline {Allowed} (+{}); {Why}; samples: {}",
-
 					Count as f64 - Allowed,
-
 					Sample(&Samples, 8)
 				),
 			);

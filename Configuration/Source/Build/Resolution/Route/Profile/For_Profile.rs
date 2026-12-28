@@ -7,7 +7,6 @@
 ///
 /// Returns `Enum::Refused` when the Route record cannot be parsed.
 pub fn Fn(LandRoot:&Path, Profile:&str) -> Type<Option<Route_Row>> {
-
 	let Tables = Tables(LandRoot)?;
 
 	let Entry = match Tables.Profiles.iter().find(|Each| Each.Name == Profile) {
@@ -107,5 +106,4 @@ use crate::{
 	},
 	Runtime::Error::{Enum, Result::Type},
 };
-
 use self::Fn as For_Profile;

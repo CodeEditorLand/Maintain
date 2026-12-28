@@ -12,7 +12,6 @@
 /// One `LegacyAliasGroups` entry.
 #[derive(serde::Deserialize)]
 pub(crate) struct Struct {
-
 	pub(crate) Methods:Vec<String>,
 
 	pub(crate) Reason:String,

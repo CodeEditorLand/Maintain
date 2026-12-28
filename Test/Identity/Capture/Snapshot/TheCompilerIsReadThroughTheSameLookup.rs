@@ -4,14 +4,10 @@
 /// the compiler path.
 #[test]
 fn Fn() {
-
 	match Configuration::Read::Fn(
 		Schema::Type::Current,
-
 		Profile::Enum::Declared,
-
 		&crate::Support::InventoryOf::Fn(),
-
 		|Name| {
 			match Name {
 				"RUSTC" => Some("/nonexistent/rustc-maintain".to_string()),

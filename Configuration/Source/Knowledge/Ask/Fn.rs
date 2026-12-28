@@ -25,18 +25,14 @@ pub fn Fn(
 
 	Element:Option<&str>,
 ) -> Result<Vec<Record::Artefact::Type>, String> {
-
 	let Database = Store::Inventory::Query::Database::Store::Struct::default();
 
 	let Rows = Store::Runtime::Ask::Fn(Store)?;
 
 	let Input = Store::Inventory::Query::Table::Struct::new(
 		&Database,
-
 		Vec::new(),
-
 		Vec::new(),
-
 		Rows,
 	);
 
@@ -60,5 +56,4 @@ pub fn Fn(
 use std::path::Path;
 
 use crate::Knowledge::Record;
-
 use super::Row;

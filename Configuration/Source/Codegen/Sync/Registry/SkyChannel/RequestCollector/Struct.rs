@@ -8,7 +8,6 @@
 /// The one selection pass over a parsed Rust module for
 /// `SendUserInterfaceRequest` call sites.
 pub(in crate::Codegen::Sync::Registry::SkyChannel) struct Struct<'a> {
-
 	/// The repository-relative file the call sites were read from.
 	pub(in crate::Codegen::Sync::Registry::SkyChannel) File:String,
 

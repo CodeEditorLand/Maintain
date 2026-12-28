@@ -16,7 +16,6 @@
 /// Returns `Enum::IO` when a `.rs` file cannot be read and `Enum::Manifest`
 /// when a scan pattern does not compile.
 pub fn Fn(LandRoot:&Path) -> Type<Found> {
-
 	let Root = LandRoot.join(Mountain);
 
 	let Patterns = Patterns::Fn()?;
@@ -55,24 +54,17 @@ pub fn Fn(LandRoot:&Path) -> Type<Found> {
 
 				if let (Some(Prefix), (true, Suffix)) = (
 					Prefix,
-
 					Resolve_Method_Expr(
 						&Call.Args[2],
-
 						&Text,
-
 						Call.Index,
-
 						&Patterns,
 					),
 				) {
 					Add(
 						&mut Out,
-
 						&format!("{Prefix}${Suffix}"),
-
 						&Relative,
-
 						None,
 					);
 				}
@@ -82,15 +74,11 @@ pub fn Fn(LandRoot:&Path) -> Type<Found> {
 
 			if let (true, Method) =
 				Resolve_Method_Expr(&Call.Args[1], &Text, Call.Index, &Patterns)
-
 			{
 				Add(
 					&mut Out,
-
 					&Method,
-
 					&Relative,
-
 					match Call.Name.contains("Notification") {
 						true => Some("Notification"),
 
@@ -113,15 +101,11 @@ pub fn Fn(LandRoot:&Path) -> Type<Found> {
 
 			if let (true, Method) =
 				Resolve_Method_Expr(&Call.Args[1], &Text, Call.Index, &Patterns)
-
 			{
 				Add(
 					&mut Out,
-
 					&Method,
-
 					&Relative,
-
 					match Call.Name == "SendCocoonNotification"
 						|| Call.Name == "SendDocumentMetadata"
 					{
@@ -140,7 +124,6 @@ pub fn Fn(LandRoot:&Path) -> Type<Found> {
 
 			if let (true, Method) =
 				Resolve_Method_Expr(&Call.Args[3], &Text, Call.Index, &Patterns)
-
 			{
 				Add(&mut Out, &Method, &Relative, Some("Request"));
 			}
@@ -153,7 +136,6 @@ pub fn Fn(LandRoot:&Path) -> Type<Found> {
 
 			if let (true, Method) =
 				Resolve_Method_Expr(&Call.Args[2], &Text, Call.Index, &Patterns)
-
 			{
 				Add(&mut Out, &Method, &Relative, Some("Request"));
 			}

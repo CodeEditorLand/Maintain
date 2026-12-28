@@ -19,7 +19,6 @@
 
 /// Build the parsed `exports` value of one package from its projected rules.
 pub fn Exports_Value(Rules:&[&super::Model::Export_Rule]) -> serde_json::Value {
-
 	let mut Object = serde_json::Map::new();
 
 	for Rule in Rules {
@@ -30,13 +29,11 @@ pub fn Exports_Value(Rules:&[&super::Model::Export_Rule]) -> serde_json::Value {
 
 			Conditions.insert(
 				String::from("types"),
-
 				serde_json::Value::String(Rule.Types.clone()),
 			);
 
 			Conditions.insert(
 				String::from("default"),
-
 				serde_json::Value::String(Rule.Default.clone()),
 			);
 
@@ -51,13 +48,11 @@ pub fn Exports_Value(Rules:&[&super::Model::Export_Rule]) -> serde_json::Value {
 
 /// Build the parsed `compilerOptions.paths` value from projected pairs.
 pub fn Paths_Value(Pairs:&[(&str, &str)]) -> serde_json::Value {
-
 	let mut Object = serde_json::Map::new();
 
 	for (Specifier, Target) in Pairs {
 		Object.insert(
 			(*Specifier).to_string(),
-
 			serde_json::Value::Array(vec![serde_json::Value::String(
 				(*Target).to_string(),
 			)]),
@@ -73,7 +68,6 @@ pub fn Paths_Value(Pairs:&[(&str, &str)]) -> serde_json::Value {
 pub fn Exports_JSON(
 	Rules:&[&super::Model::Export_Rule],
 ) -> Result<String, String> {
-
 	let mut Out = String::from("{");
 
 	for (Index, Rule) in Rules.iter().enumerate() {
@@ -109,7 +103,6 @@ pub fn Exports_JSON(
 /// the typed TypeScript projection so output never depends on serde_json's
 /// map-ordering feature unification.
 pub fn Paths_JSON(Pairs:&[(&str, &str)]) -> Result<String, String> {
-
 	let mut Out = String::from("{");
 
 	for (Index, (Specifier, Target)) in Pairs.iter().enumerate() {
@@ -137,7 +130,6 @@ pub fn Exports_Text(
 
 	Base_Indent:usize,
 ) -> Result<String, String> {
-
 	let Outer = "\t".repeat(Base_Indent);
 
 	let Inner = "\t".repeat(Base_Indent + 1);
@@ -152,9 +144,7 @@ pub fn Exports_Text(
 		if Rule.Types.is_empty() {
 			Out.push_str(&format!(
 				"{Inner}{}: {}{Comma}\n",
-
 				JSON_Quote(&Rule.Subpath)?,
-
 				JSON_Quote(&Rule.Default)?
 			));
 		} else {
@@ -184,7 +174,6 @@ pub fn Paths_Text(
 
 	Base_Indent:usize,
 ) -> Result<String, String> {
-
 	let Outer = "\t".repeat(Base_Indent);
 
 	let Inner = "\t".repeat(Base_Indent + 1);
@@ -196,9 +185,7 @@ pub fn Paths_Text(
 
 		Out.push_str(&format!(
 			"{Inner}{}: [{}]{Comma}\n",
-
 			JSON_Quote(Specifier)?,
-
 			JSON_Quote(Target)?
 		));
 	}
@@ -214,7 +201,6 @@ pub fn Paths_Text(
 pub fn Alias_Block(
 	Rows:&[&super::Model::Source_Alias],
 ) -> Result<String, String> {
-
 	let mut Out = String::new();
 
 	for Row in Rows {
@@ -234,14 +220,10 @@ pub fn Alias_Block(
 
 /// Render the typed Rust projection.
 pub fn Rust(Map:&super::Model::Map) -> Result<String, String> {
-
 	let Generator = Hosted::Provenance::Emit::Generator::New(
 		super::Contract::Generator,
-
 		super::Contract::Domain_Version,
-
 		super::Contract::Domain_ID,
-
 		super::Contract::Regen_Command,
 	);
 
@@ -373,7 +355,6 @@ pub fn Rust(Map:&super::Model::Map) -> Result<String, String> {
 
 	Out.push_str(&format!(
 		"/// Workspace topology schema tag.\npub const Schema:&str = {};\n\n",
-
 		Rust_Quote(&Map.Schema)?
 	));
 
@@ -387,13 +368,9 @@ pub fn Rust(Map:&super::Model::Map) -> Result<String, String> {
 
 		for (Name, Value) in [
 			("Key", Row.Key.as_str()),
-
 			("Name", Row.Name.as_str()),
-
 			("Version", Row.Version.as_str()),
-
 			("Directory", Row.Directory.as_str()),
-
 			("Manifest", Row.Manifest.as_str()),
 		] {
 			Out.push_str(&format!("\t\t{Name}:{},\n", Rust_Quote(Value)?));
@@ -416,11 +393,8 @@ pub fn Rust(Map:&super::Model::Map) -> Result<String, String> {
 
 		for (Name, Value) in [
 			("Package", Row.Package.as_str()),
-
 			("Subpath", Row.Subpath.as_str()),
-
 			("Types", Row.Types.as_str()),
-
 			("Default", Row.Default.as_str()),
 		] {
 			Out.push_str(&format!("\t\t{Name}:{},\n", Rust_Quote(Value)?));
@@ -441,11 +415,8 @@ pub fn Rust(Map:&super::Model::Map) -> Result<String, String> {
 
 		for (Name, Value) in [
 			("Package", Row.Package.as_str()),
-
 			("Group", Row.Group.as_str()),
-
 			("Name", Row.Name.as_str()),
-
 			("Specifier", Row.Specifier.as_str()),
 		] {
 			Out.push_str(&format!("\t\t{Name}:{},\n", Rust_Quote(Value)?));
@@ -466,11 +437,8 @@ pub fn Rust(Map:&super::Model::Map) -> Result<String, String> {
 
 		for (Name, Value) in [
 			("Package", Row.Package.as_str()),
-
 			("Group", Row.Group.as_str()),
-
 			("Name", Row.Name.as_str()),
-
 			("Specifier", Row.Specifier.as_str()),
 		] {
 			Out.push_str(&format!("\t\t{Name}:{},\n", Rust_Quote(Value)?));
@@ -491,9 +459,7 @@ pub fn Rust(Map:&super::Model::Map) -> Result<String, String> {
 
 		for (Name, Value) in [
 			("File", Row.File.as_str()),
-
 			("Specifier", Row.Specifier.as_str()),
-
 			("Target", Row.Target.as_str()),
 		] {
 			Out.push_str(&format!("\t\t{Name}:{},\n", Rust_Quote(Value)?));
@@ -514,15 +480,10 @@ pub fn Rust(Map:&super::Model::Map) -> Result<String, String> {
 
 		for (Name, Value) in [
 			("File", Row.File.as_str()),
-
 			("Directory", Row.Directory.as_str()),
-
 			("Indent", Row.Indent.as_str()),
-
 			("Specifier", Row.Specifier.as_str()),
-
 			("Target", Row.Target.as_str()),
-
 			("Relative", Row.Relative.as_str()),
 		] {
 			Out.push_str(&format!("\t\t{Name}:{},\n", Rust_Quote(Value)?));
@@ -543,11 +504,8 @@ pub fn Rust(Map:&super::Model::Map) -> Result<String, String> {
 
 		for (Name, Value) in [
 			("Name", Row.Name.as_str()),
-
 			("Directory", Row.Directory.as_str()),
-
 			("Manifest", Row.Manifest.as_str()),
-
 			("Group", Row.Group.as_str()),
 		] {
 			Out.push_str(&format!("\t\t{Name}:{},\n", Rust_Quote(Value)?));
@@ -568,9 +526,7 @@ pub fn Rust(Map:&super::Model::Map) -> Result<String, String> {
 
 		for (Name, Value) in [
 			("Key", Row.Key.as_str()),
-
 			("Package", Row.Package.as_str()),
-
 			("Path", Row.Path.as_str()),
 		] {
 			Out.push_str(&format!("\t\t{Name}:{},\n", Rust_Quote(Value)?));
@@ -591,15 +547,10 @@ pub fn Rust(Map:&super::Model::Map) -> Result<String, String> {
 
 		for (Name, Value) in [
 			("From", Row.From.as_str()),
-
 			("FromCrate", Row.From_Crate.as_str()),
-
 			("To", Row.To.as_str()),
-
 			("ToCrate", Row.To_Crate.as_str()),
-
 			("Section", Row.Section.as_str()),
-
 			("Via", Row.Via.as_str()),
 		] {
 			Out.push_str(&format!("\t\t{Name}:{},\n", Rust_Quote(Value)?));
@@ -620,19 +571,12 @@ pub fn Rust(Map:&super::Model::Map) -> Result<String, String> {
 
 		for (Name, Value) in [
 			("Path", Row.Path.as_str()),
-
 			("Owner", Row.Owner.as_str()),
-
 			("Crate", Row.Crate.as_str()),
-
 			("Package", Row.Package.as_str()),
-
 			("ExportSubpath", Row.Export_Subpath.as_str()),
-
 			("Alias", Row.Alias.as_str()),
-
 			("Runtime", Row.Runtime.as_str()),
-
 			("Kind", Row.Kind.as_str()),
 		] {
 			Out.push_str(&format!("\t\t{Name}:{},\n", Rust_Quote(Value)?));
@@ -642,7 +586,6 @@ pub fn Rust(Map:&super::Model::Map) -> Result<String, String> {
 
 		Out.push_str(&format!(
 			"\t\tConsumers:&{},\n",
-
 			Rust_Array(&Row.Consumers)?
 		));
 
@@ -656,14 +599,10 @@ pub fn Rust(Map:&super::Model::Map) -> Result<String, String> {
 
 /// Render the typed TypeScript projection.
 pub fn TypeScript(Map:&super::Model::Map) -> Result<String, String> {
-
 	let Generator = Hosted::Provenance::Emit::Generator::New(
 		super::Contract::Generator,
-
 		super::Contract::Domain_Version,
-
 		super::Contract::Domain_ID,
-
 		super::Contract::Regen_Command,
 	);
 
@@ -682,7 +621,6 @@ pub fn TypeScript(Map:&super::Model::Map) -> Result<String, String> {
 
 	Out.push_str(&format!(
 		"export const WorkspaceTopologySchema = {} as const;\n\n",
-
 		JSON_Quote(&Map.Schema)?
 	));
 
@@ -762,13 +700,9 @@ pub fn TypeScript(Map:&super::Model::Map) -> Result<String, String> {
 
 		for (Name, Value) in [
 			("Key", Row.Key.as_str()),
-
 			("Name", Row.Name.as_str()),
-
 			("Version", Row.Version.as_str()),
-
 			("Directory", Row.Directory.as_str()),
-
 			("Manifest", Row.Manifest.as_str()),
 		] {
 			Out.push_str(&format!("\t\t{Name}: {},\n", JSON_Quote(Value)?));
@@ -798,13 +732,11 @@ pub fn TypeScript(Map:&super::Model::Map) -> Result<String, String> {
 
 		Out.push_str(&format!(
 			"\t\tPackage: {},\n",
-
 			JSON_Quote(&Package.Name)?
 		));
 
 		Out.push_str(&format!(
 			"\t\tManifest: {},\n",
-
 			JSON_Quote(&Package.Manifest)?
 		));
 
@@ -829,13 +761,9 @@ pub fn TypeScript(Map:&super::Model::Map) -> Result<String, String> {
 
 		for (Name, Value) in [
 			("Package", Row.Package.as_str()),
-
 			("Manifest", Manifest),
-
 			("Group", Row.Group.as_str()),
-
 			("Name", Row.Name.as_str()),
-
 			("Specifier", Row.Specifier.as_str()),
 		] {
 			Out.push_str(&format!("\t\t{Name}: {},\n", JSON_Quote(Value)?));
@@ -860,13 +788,9 @@ pub fn TypeScript(Map:&super::Model::Map) -> Result<String, String> {
 
 		for (Name, Value) in [
 			("Package", Row.Package.as_str()),
-
 			("Manifest", Manifest),
-
 			("Group", Row.Group.as_str()),
-
 			("Name", Row.Name.as_str()),
-
 			("Specifier", Row.Specifier.as_str()),
 		] {
 			Out.push_str(&format!("\t\t{Name}: {},\n", JSON_Quote(Value)?));
@@ -944,15 +868,10 @@ pub fn TypeScript(Map:&super::Model::Map) -> Result<String, String> {
 
 		for (Name, Value) in [
 			("File", File.as_str()),
-
 			("Directory", Directory),
-
 			("Indent", Indent),
-
 			("BeginMarker", super::Contract::Alias_Begin),
-
 			("EndMarker", super::Contract::Alias_End),
-
 			("Block", Block.as_str()),
 		] {
 			Out.push_str(&format!("\t\t{Name}: {},\n", JSON_Quote(Value)?));
@@ -980,9 +899,7 @@ pub fn TypeScript(Map:&super::Model::Map) -> Result<String, String> {
 
 		for (Name, Value) in [
 			("Key", Row.Key.as_str()),
-
 			("Package", Row.Package.as_str()),
-
 			("Path", Row.Path.as_str()),
 		] {
 			Out.push_str(&format!("\t\t{Name}: {},\n", JSON_Quote(Value)?));
@@ -1000,15 +917,10 @@ pub fn TypeScript(Map:&super::Model::Map) -> Result<String, String> {
 
 		for (Name, Value) in [
 			("From", Row.From.as_str()),
-
 			("FromCrate", Row.From_Crate.as_str()),
-
 			("To", Row.To.as_str()),
-
 			("ToCrate", Row.To_Crate.as_str()),
-
 			("Section", Row.Section.as_str()),
-
 			("Via", Row.Via.as_str()),
 		] {
 			Out.push_str(&format!("\t\t{Name}: {},\n", JSON_Quote(Value)?));
@@ -1028,19 +940,12 @@ pub fn TypeScript(Map:&super::Model::Map) -> Result<String, String> {
 
 		for (Name, Value) in [
 			("Path", Row.Path.as_str()),
-
 			("Owner", Row.Owner.as_str()),
-
 			("Crate", Row.Crate.as_str()),
-
 			("Package", Row.Package.as_str()),
-
 			("ExportSubpath", Row.Export_Subpath.as_str()),
-
 			("Alias", Row.Alias.as_str()),
-
 			("Runtime", Row.Runtime.as_str()),
-
 			("Kind", Row.Kind.as_str()),
 		] {
 			Out.push_str(&format!("\t\t{Name}: {},\n", JSON_Quote(Value)?));
@@ -1050,7 +955,6 @@ pub fn TypeScript(Map:&super::Model::Map) -> Result<String, String> {
 
 		Out.push_str(&format!(
 			"\t\tConsumers: {},\n",
-
 			JSON_Array(&Row.Consumers)?
 		));
 
@@ -1065,7 +969,6 @@ pub fn TypeScript(Map:&super::Model::Map) -> Result<String, String> {
 fn Rust_Quote(Text:&str) -> Result<String, String> { Ok(format!("{Text:?}")) }
 
 fn Rust_Array(Items:&[String]) -> Result<String, String> {
-
 	let mut Parts:Vec<String> = Vec::new();
 
 	for Each in Items {
@@ -1077,13 +980,11 @@ fn Rust_Array(Items:&[String]) -> Result<String, String> {
 
 /// Quote one string as a JSON/TypeScript string literal.
 pub fn JSON_Quote(Text:&str) -> Result<String, String> {
-
 	serde_json::to_string(Text)
 		.map_err(|Why| format!("workspace topology render: {Why}"))
 }
 
 fn JSON_Array(Items:&[String]) -> Result<String, String> {
-
 	let mut Parts:Vec<String> = Vec::new();
 
 	for Each in Items {

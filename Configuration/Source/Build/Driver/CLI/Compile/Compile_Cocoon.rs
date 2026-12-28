@@ -12,7 +12,6 @@ pub(crate) fn Fn(
 
 	Release:bool,
 ) -> Type<()> {
-
 	let Preset_Name = Environment
 		.get("LandPreset")
 		.cloned()
@@ -22,7 +21,6 @@ pub(crate) fn Fn(
 	if !matches!(
 		crate::Build::Resolution::Route::Preset::Preset_Row::Fn(
 			Root,
-
 			&Preset_Name
 		)?
 		.ok_or_else(|| {
@@ -32,7 +30,6 @@ pub(crate) fn Fn(
 		})?
 		.ExtensionHost
 		.as_str(),
-
 		"CocoonNode" | "CocoonInProcess"
 	) {
 		return Ok(());
@@ -45,7 +42,6 @@ pub(crate) fn Fn(
 	if !Script.is_file() {
 		return Err(Enum::Refused(format!(
 			"cocoon: missing {}",
-
 			Script.display()
 		)));
 	}
@@ -56,7 +52,6 @@ pub(crate) fn Fn(
 	// script and the package scripts it starts.
 	let CocoonPath = crate::Runtime::Shell::Environment::Path::Fn(&[
 		CocoonDirectory.join("node_modules").join(".bin"),
-
 		Root.join("node_modules").join(".bin"),
 	]);
 
@@ -139,5 +134,4 @@ use crate::{
 		Error::{Enum, Result::Type},
 	},
 };
-
 use self::Fn as Compile_Cocoon;

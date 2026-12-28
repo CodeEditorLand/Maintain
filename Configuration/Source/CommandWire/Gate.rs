@@ -24,12 +24,10 @@ use super::{
 };
 
 fn Invariants(Output:&Output) -> Result<(), String> {
-
 	for Each in Render::Invariants(Output) {
 		if !Each.Ok {
 			return Err(format!(
 				"command-wire invariant {} failed: {}",
-
 				Each.ID, Each.Detail
 			));
 		}
@@ -44,7 +42,6 @@ fn Invariants(Output:&Output) -> Result<(), String> {
 ///
 /// Returns a message naming the invariant, finding or stale artifact.
 pub fn Check(Root:&Path) -> Result<(), String> {
-
 	let Outcome = Hosted::Derivation::Machine::New()
 		.Derive::<Domain>(&Input::New(Root))
 		.map_err(|Why| Why.to_string())?;
@@ -55,11 +52,8 @@ pub fn Check(Root:&Path) -> Result<(), String> {
 
 	let Generator = Hosted::Provenance::Emit::Generator::New(
 		Render::Generator,
-
 		Render::Domain_Version,
-
 		Render::Domain_ID,
-
 		Render::Regen,
 	);
 
@@ -83,7 +77,6 @@ pub fn Check(Root:&Path) -> Result<(), String> {
 ///
 /// Returns a message when the derivation refuses or an invariant fails.
 pub fn Validate(Root:&Path) -> Result<Output, String> {
-
 	let Outcome = Hosted::Derivation::Machine::New()
 		.Derive::<Domain>(&Input::New(Root))
 		.map_err(|Why| Why.to_string())?;

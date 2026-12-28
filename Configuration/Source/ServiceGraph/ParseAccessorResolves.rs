@@ -13,14 +13,11 @@
 /// Distinct service decorator symbols passed to `Resolve(InstantiationService,
 /// IX)`.
 pub fn Fn(Text:&str) -> Vec<String> {
-
 	let Allocator = Syntactic::TypeScript::Oxc::Allocator::default();
 
 	let Parsed = Syntactic::TypeScript::Parse::File::Fn(
 		&Allocator,
-
 		Text,
-
 		"CELExposeAccessor.ts",
 	);
 
@@ -38,7 +35,6 @@ pub fn Fn(Text:&str) -> Vec<String> {
 }
 
 struct Collector<'a> {
-
 	Symbols:Vec<String>,
 
 	Seen:std::collections::BTreeSet<String>,
@@ -47,7 +43,6 @@ struct Collector<'a> {
 }
 
 impl<'a> Syntactic::TypeScript::Traverse::Visit<'a> for Collector<'a> {
-
 	fn visit_call_expression(
 		&mut self,
 

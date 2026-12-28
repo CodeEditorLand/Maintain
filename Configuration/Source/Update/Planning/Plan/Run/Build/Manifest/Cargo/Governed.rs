@@ -14,12 +14,9 @@ pub(crate) fn Fn(
 
 	Out:&mut Struct,
 ) {
-
 	let Latest = M!(Take_Some_Or(
 		Resolved.Registry.EffectiveLatest.get(&Entry.Name),
-
 		Found,
-
 		{
 			Out.Notes.push(Note::Struct {
 				Text:format!(
@@ -41,13 +38,11 @@ pub(crate) fn Fn(
 
 	let To = format!(
 		"{}{}",
-
 		(match Exact {
 			true => "=",
 
 			false => "",
 		}),
-
 		Latest
 	);
 
@@ -69,7 +64,6 @@ pub(crate) fn Fn(
 	Out.Notes.push(Note::Struct {
 		Text:format!(
 			"{} {} -> {} pending (update pin)",
-
 			Entry.Name, Version, To
 		),
 	});

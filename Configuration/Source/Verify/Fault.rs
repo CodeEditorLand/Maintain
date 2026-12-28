@@ -17,7 +17,6 @@ pub mod ImplDisplay;
 /// What stopped a comparison from being a measurement.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum Enum {
-
 	/// A root that does not exist, so there is nothing to compare.
 	Missing(String),
 

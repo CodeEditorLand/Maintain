@@ -33,20 +33,17 @@
 
 /// Uppercase SHA-256 hex of raw bytes.
 pub fn Digest(Bytes:&[u8]) -> String {
-
 	Hosted::Digest::Bytes::Fn(Bytes).to_ascii_uppercase()
 }
 
 /// Uppercase SHA-256 hex of one file's raw bytes.
 pub fn Hash_File(Path:&Path) -> Result<String, String> {
-
 	Hosted::Digest::File::Fn(Path).map(|Hex| Hex.to_ascii_uppercase())
 }
 
 /// One checksum row.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Checksum_Row {
-
 	/// The forward-slashed path relative to the package root.
 	pub Path:String,
 
@@ -60,7 +57,6 @@ pub struct Checksum_Row {
 /// One parsed checksum line.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Checksum_Entry {
-
 	/// The forward-slashed relative path.
 	pub Path:String,
 
@@ -71,7 +67,6 @@ pub struct Checksum_Entry {
 /// The result of parsing one checksum file.
 #[derive(Debug, Clone, PartialEq, Eq, Default)]
 pub struct Parse_Result {
-
 	/// Valid rows in file order.
 	pub Rows:Vec<Checksum_Entry>,
 
@@ -96,7 +91,6 @@ pub struct Parse_Result {
 
 /// Count every file, directory and byte below `Root`.
 pub fn Count(Root:&Path) -> Result<Counts, String> {
-
 	let mut Totals = Counts::default();
 
 	Count_Visit(Root, &mut Totals)?;
@@ -105,7 +99,6 @@ pub fn Count(Root:&Path) -> Result<Counts, String> {
 }
 
 fn Count_Visit(At:&Path, Totals:&mut Counts) -> Result<(), String> {
-
 	let Entries = std::fs::read_dir(At)
 		.map_err(|Why| format!("read directory {}: {Why}", At.display()))?;
 
@@ -137,7 +130,6 @@ fn Count_Visit(At:&Path, Totals:&mut Counts) -> Result<(), String> {
 
 /// The canonical sorted relative paths covered by `SHA256SUMS.txt`.
 pub fn Collect_Coverage(Package_Root:&Path) -> Result<Vec<String>, String> {
-
 	let Manifest_Path = Package_Root.join(Manifest_File);
 
 	if !Manifest_Path.is_file() {
@@ -174,7 +166,6 @@ fn Visit_Files(
 
 	Out:&mut Vec<(String, PathBuf)>,
 ) -> Result<(), String> {
-
 	let Entries = std::fs::read_dir(At)
 		.map_err(|Why| format!("read directory {}: {Why}", At.display()))?;
 
@@ -214,7 +205,6 @@ fn Visit_Files(
 
 /// Hash every covered path of one package.
 pub fn Collect_Rows(Package_Root:&Path) -> Result<Vec<Checksum_Row>, String> {
-
 	let Paths = Collect_Coverage(Package_Root)?;
 
 	let mut Out:Vec<Checksum_Row> = Vec::with_capacity(Paths.len());
@@ -235,7 +225,6 @@ pub fn Collect_Rows(Package_Root:&Path) -> Result<Vec<Checksum_Row>, String> {
 
 /// Render the canonical checksum file text.
 pub fn Render_Lines(Rows:&[Checksum_Row]) -> String {
-
 	let mut Text = String::new();
 
 	for Row in Rows {
@@ -253,7 +242,6 @@ pub fn Render_Lines(Rows:&[Checksum_Row]) -> String {
 
 /// Parse one checksum file text.
 pub fn Parse(Text:&str) -> Parse_Result {
-
 	let mut Out = Parse_Result { Sorted:true, ..Parse_Result::default() };
 
 	let mut Raw_Lines:Vec<&str> = Text.split('\n').collect();
@@ -320,7 +308,6 @@ pub fn Parse(Text:&str) -> Parse_Result {
 }
 
 fn Parse_Line(Line:&str) -> Option<(String, String)> {
-
 	let Bytes = Line.as_bytes();
 
 	if Bytes.len() < 64 + 2 + 1 {
@@ -351,7 +338,6 @@ fn Parse_Line(Line:&str) -> Option<(String, String)> {
 }
 
 fn Safe_Relative(Path:&str) -> bool {
-
 	if Path.is_empty() || Path.contains('\\') || Path.contains(':') {
 		return false;
 	}
@@ -365,7 +351,6 @@ fn Safe_Relative(Path:&str) -> bool {
 	if Segments
 		.iter()
 		.any(|Each| Each.is_empty() || *Each == "." || *Each == "..")
-
 	{
 		return false;
 	}

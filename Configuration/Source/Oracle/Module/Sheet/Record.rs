@@ -11,7 +11,6 @@
 //!   contract.
 
 impl Struct<'_> {
-
 	/// The evidence for one span of this sheet.
 	pub(crate) fn Record(&self, Span:Span) -> Evidence {
 		Evidence {
@@ -40,5 +39,4 @@ use crate::Oracle::{
 	Record::Evidence::Struct as Evidence,
 	Support::{Hash::Fn as Hash, LineOf::Fn as LineOf, Slice::Fn as Slice},
 };
-
 use super::Struct;

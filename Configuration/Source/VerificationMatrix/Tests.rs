@@ -21,7 +21,6 @@ const NO_EVIDENCE:&[Evidence_Reference] = &[];
 const NO_CONTROLS:&[Negative_Control] = &[];
 
 fn Empty_Row(ID:&'static str) -> Row {
-
 	Row {
 		ID,
 
@@ -47,22 +46,17 @@ fn Empty_Row(ID:&'static str) -> Row {
 
 #[test]
 fn Every_Declared_Row_Has_A_Check() {
-
 	let Matrix = Evaluate::Derive(Registry::Rows(), Registry::Gaps());
 
 	assert!(
 		Matrix.Findings.is_empty(),
-
 		"declared matrix findings: {:?}",
-
 		Matrix.Findings
 	);
 
 	assert!(
 		Matrix.Coverage.Total_Rows >= 40,
-
 		"matrix rows: {}",
-
 		Matrix.Coverage.Total_Rows
 	);
 
@@ -71,16 +65,13 @@ fn Every_Declared_Row_Has_A_Check() {
 			&& Matrix.Coverage.Rows_With_Unit_Test > 0
 			&& Matrix.Coverage.Rows_With_Vitest_Test > 0
 			&& Matrix.Coverage.Rows_With_Probe > 0,
-
 		"matrix must cover every verification column: {}",
-
 		Matrix.Coverage.Summary()
 	);
 }
 
 #[test]
 fn Uncovered_Row_Is_Rejected() {
-
 	let Row = Empty_Row("test.uncovered");
 
 	let Matrix = Evaluate::Derive(&[Row], &[]);
@@ -94,7 +85,6 @@ fn Uncovered_Row_Is_Rejected() {
 
 #[test]
 fn Probe_Without_Negative_Control_Fails() {
-
 	const EVIDENCE:&[Evidence_Reference] = &[Evidence_Reference {
 		Schema:"land.verification.outcome/1",
 
@@ -139,7 +129,6 @@ fn Probe_Without_Negative_Control_Fails() {
 
 	assert_eq!(
 		Matrix.Findings[0].Kind,
-
 		Finding_Kind::Probe_Without_Negative_Control
 	);
 
@@ -150,7 +139,6 @@ fn Probe_Without_Negative_Control_Fails() {
 
 #[test]
 fn Probe_With_Negative_Control_Passes() {
-
 	const CONTROLS:&[Negative_Control] = &[Negative_Control {
 		Kind:super::Model::Control_Kind::Scenario,
 
@@ -208,7 +196,6 @@ fn Probe_With_Negative_Control_Passes() {
 
 #[test]
 fn Registry_Maps_Every_Registered_Validator() {
-
 	let Mapped:BTreeSet<&str> = Registry::Rows()
 		.iter()
 		.flat_map(|Row| Row.Structural_Gates.iter())
@@ -219,23 +206,19 @@ fn Registry_Maps_Every_Registered_Validator() {
 	for Validator in crate::Registry::Validators() {
 		assert!(
 			Mapped.contains(Validator.Name),
-
 			"registered validator `{}` is not mapped by the verification matrix",
-
 			Validator.Name
 		);
 	}
 
 	assert!(
 		Mapped.contains("verification-matrix"),
-
 		"the matrix validator must map itself"
 	);
 }
 
 #[test]
 fn Registry_Maps_Every_Packaged_Scenario() {
-
 	let Probed:BTreeSet<&str> = Registry::Rows()
 		.iter()
 		.flat_map(|Row| Row.Packaged_Probes.iter())
@@ -249,7 +232,6 @@ fn Registry_Maps_Every_Packaged_Scenario() {
 
 		assert!(
 			Probed.contains(ID),
-
 			"built-in scenario `{ID}` is not mapped as a packaged probe"
 		);
 	}
@@ -265,16 +247,12 @@ fn Registry_Maps_Every_Packaged_Scenario() {
 
 #[test]
 fn Every_Probe_Names_A_Negative_Control() {
-
 	let Matrix = Evaluate::Derive(Registry::Rows(), Registry::Gaps());
 
 	assert_eq!(
 		Matrix.Coverage.Total_Probes,
-
 		Matrix.Coverage.Probes_With_Negative_Control,
-
 		"every packaged probe must name a negative control: {}",
-
 		Matrix.Coverage.Summary()
 	);
 
@@ -283,7 +261,6 @@ fn Every_Probe_Names_A_Negative_Control() {
 
 #[test]
 fn Gaps_Are_Typed_And_Not_Claimed_As_Rows() {
-
 	let Rows:BTreeSet<&str> =
 		Registry::Rows().iter().map(|Row| Row.ID).collect();
 
@@ -294,9 +271,7 @@ fn Gaps_Are_Typed_And_Not_Claimed_As_Rows() {
 
 		assert!(
 			!Rows.contains(Gap.ID),
-
 			"gap `{}` must not be claimed as a covered matrix row",
-
 			Gap.ID
 		);
 	}
@@ -304,7 +279,6 @@ fn Gaps_Are_Typed_And_Not_Claimed_As_Rows() {
 
 #[test]
 fn Render_Markdown_Is_Deterministic() {
-
 	let Matrix = Evaluate::Derive(Registry::Rows(), Registry::Gaps());
 
 	let First = Render::Markdown(&Matrix);
@@ -324,7 +298,6 @@ fn Render_Markdown_Is_Deterministic() {
 
 #[test]
 fn Render_JSON_Carries_The_Schema_And_Coverage() {
-
 	let Matrix = Evaluate::Derive(Registry::Rows(), Registry::Gaps());
 
 	let Text = Render::JSON(&Matrix).expect("matrix JSON");

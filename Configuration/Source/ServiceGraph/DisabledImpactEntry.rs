@@ -12,7 +12,6 @@
 /// One disabled-module impact row.
 #[derive(Debug, Clone, PartialEq, Eq, serde::Serialize)]
 pub struct Struct {
-
 	pub service:String,
 
 	pub registrants:Vec<String>,

@@ -23,6 +23,5 @@ pub(crate) fn Fn(
 
 	Watched:&mut usize,
 ) -> Result<(), String> {
-
 	crate::Console::Dispatch::Fn(Path, Words, Watched)
 }

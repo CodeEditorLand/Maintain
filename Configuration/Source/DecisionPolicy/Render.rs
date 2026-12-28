@@ -23,7 +23,6 @@
 //!   `Machine::Emit::<Derive::Domain>`, never by hand.
 
 fn Quote(Text:&str) -> String {
-
 	let mut Out = String::with_capacity(Text.len() + 2);
 
 	Out.push('"');
@@ -50,12 +49,10 @@ fn Quote(Text:&str) -> String {
 }
 
 fn Rows<'A>(Output:&'A Output, Kind:&str) -> Vec<&'A Decision> {
-
 	Output.Decisions.values().filter(|Each| Each.Kind == Kind).collect()
 }
 
 fn Parse_Operation_Class(Value:&str) -> (u64, u64) {
-
 	let mut Timeout:u64 = 0;
 
 	let mut Retry:u64 = 0;
@@ -74,14 +71,10 @@ fn Parse_Operation_Class(Value:&str) -> (u64, u64) {
 }
 
 fn Header(Output:&Output) -> String {
-
 	Hosted::Provenance::Emit::Generator::New(
 		"Maintain DecisionPolicy",
-
 		super::Model::Version,
-
 		super::Model::Domain,
-
 		super::Gate::Regen,
 	)
 	.Code_Preamble(Some(Output.Digest.as_str()), &[])
@@ -89,7 +82,6 @@ fn Header(Output:&Output) -> String {
 
 /// Render the TypeScript projection consumed by Sky/Wind.
 pub fn TypeScript(Output:&Output) -> String {
-
 	let mut Out = String::new();
 
 	Out.push_str(&Header(Output));
@@ -103,13 +95,9 @@ pub fn TypeScript(Output:&Output) -> String {
 
 		Out.push_str(&format!(
 			"\t{}: {{ TimeoutMilliseconds: {}, RetryMilliseconds: {}, Reason: {} }},\n",
-
 			Quote(&Row.Key),
-
 			Timeout,
-
 			Retry,
-
 			Quote(&Row.Reason)
 		));
 	}
@@ -125,20 +113,17 @@ pub fn TypeScript(Output:&Output) -> String {
 
 /// Render the Rust projection consumed by Mountain.
 pub fn Rust(Output:&Output) -> String {
-
 	let mut Out = String::new();
 
 	Out.push_str(&Header(Output));
 
 	Out.push_str(&format!(
 		"pub const SCHEMA:&str = {};\n\n",
-
 		Quote(super::Model::Schema)
 	));
 
 	Out.push_str(&format!(
 		"pub const DIGEST:&str = {};\n\n",
-
 		Quote(&Output.Digest)
 	));
 
@@ -149,13 +134,9 @@ pub fn Rust(Output:&Output) -> String {
 
 		Out.push_str(&format!(
 			"\t({}, {}, {}, {}),\n",
-
 			Quote(&Row.Key),
-
 			Timeout,
-
 			Retry,
-
 			Quote(&Row.Reason)
 		));
 	}
@@ -175,17 +156,13 @@ pub fn Artifacts(
 
 	Output:&Output,
 ) -> Vec<Hosted::Derivation::Artifact> {
-
 	vec![
 		Hosted::Derivation::Artifact::New(
 			Input.Root.join(super::Model::TypeScript_Artifact),
-
 			TypeScript(Output),
 		),
-
 		Hosted::Derivation::Artifact::New(
 			Input.Root.join(super::Model::Rust_Artifact),
-
 			Rust(Output),
 		),
 	]

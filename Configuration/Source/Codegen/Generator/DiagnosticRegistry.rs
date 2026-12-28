@@ -25,7 +25,6 @@
 
 /// Emit the generated TypeScript diagnostic registry.
 pub fn Fn(LandRoot:&Path, DryRun:bool) -> Type<bool> {
-
 	let TypeScriptText = Hosted::Diagnostic::CodeRegistry::Render_TypeScript();
 
 	let Producer = "Maintain Codegen DiagnosticRegistry";
@@ -35,13 +34,9 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> Type<bool> {
 
 	let Changed = Emit::Write::Fn(
 		&LandRoot.join(TypeScriptPath),
-
 		&TypeScriptText,
-
 		Producer,
-
 		DryRun,
-
 		None,
 	)?
 	.Changed;

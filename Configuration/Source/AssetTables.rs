@@ -3,10 +3,10 @@
 //! ## Contract
 //!
 //! - `Facts`: reads the canonical Rest contribution fact
-//!   (`Target/Knowledge.redb`), the pinned editor's
-//!   `package.nls.json` label tables for every theme-contributing built-in
-//!   extension and the `Hosted::MIME::FromExtension::ROWS` source file; never
-//!   re-scans upstream `package.json` manifests.
+//!   (`Target/Knowledge.redb`), the pinned editor's `package.nls.json` label
+//!   tables for every theme-contributing built-in extension and the
+//!   `Hosted::MIME::FromExtension::ROWS` source file; never re-scans upstream
+//!   `package.json` manifests.
 //! - `Model`: typed MIME rows (extension, full media type, bare type and the
 //!   `Cacheable`/`AssetRequest` policy flags) plus typed built-in theme
 //!   contribution rows with resolved labels.

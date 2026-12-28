@@ -14,7 +14,6 @@
 
 /// Parse `.manage(expr)` calls with balanced AST spans.
 pub fn Fn(Text:&str) -> Vec<String> {
-
 	let Ok(File) = syn::parse_file(Text) else {
 		return Vec::new();
 	};
@@ -31,14 +30,12 @@ pub fn Fn(Text:&str) -> Vec<String> {
 }
 
 struct Collector<'a> {
-
 	Source:crate::ServiceGraph::RustSource::Struct<'a>,
 
 	Out:Vec<String>,
 }
 
 impl<'ast, 'a> syn::visit::Visit<'ast> for Collector<'a> {
-
 	fn visit_expr_method_call(&mut self, Node:&'ast syn::ExprMethodCall) {
 		if Node.method == "manage" {
 			if let Some(First) = Node.args.first() {

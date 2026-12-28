@@ -189,9 +189,9 @@ cannot be added to the parser and forgotten.
 - **Codegen.**
 
     `Codegen` runs one generator over the tree: `Product`, `Identity`, `Sync`,
-    `Contract`, `Reconcile`, `Tier`, `Reverse`, `Services`,
-    `Transport` or `DTO`. Every TypeScript output is rendered by the OXC
-    TypeScript machine (parse, OXC codegen, round-trip, tsrs gate) from typed
+    `Contract`, `Reconcile`, `Tier`, `Reverse`, `Services`, `Transport` or
+    `DTO`. Every TypeScript output is rendered by the OXC TypeScript machine
+    (parse, OXC codegen, round-trip, tsrs gate) from typed
     `Syntactic::TypeScript::Model` values or OXC-parsed authored text, never by
     a hand-written printer. `Reverse` renders
     `Element/Cocoon/Source/Protocol/Generated/ReverseRoutes.ts` and splices the
@@ -373,15 +373,15 @@ cannot be added to the parser and forgotten.
 
 ## Core Architecture Principles 🏗️
 
-| Principle                                     | Description                                                                                                                                                                                        | Key Components                 |
-| --------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------ |
-| **Path Is The Address**                       | One independent definition per file at `Configuration/Source/<Context>/<Operation>/<Relation...>/Subject.rs`; the export names the kind, the `//!` doc names the contract.                         | `Library`, every context       |
-| **PascalCase Surface**                        | Every verb, long flag and value-enum spelling is written out PascalCase; a lowercase flag or a derived `rename_all` is refused. `--By-Crate` is the one hyphenated long flag.                      | `CLI::Verb`, `CLI::Root`       |
-| **One Enum, One Dispatcher**                  | `CLI::Verb::Enum` is the only verb list and `CLI::Run::Contract::Dispatch::Fn` matches it exhaustively, so a verb cannot be parsed and then forgotten.                                             | `CLI`, `Runtime`               |
-| **Library Is A Schema Index**                 | `Library.rs` declares its children and re-exports nothing, so the module graph stays readable as the address grammar the tree implements.                                                          | `Library`                      |
+| Principle                                      | Description                                                                                                                                                                                        | Key Components                 |
+| ---------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------ |
+| **Path Is The Address**                        | One independent definition per file at `Configuration/Source/<Context>/<Operation>/<Relation...>/Subject.rs`; the export names the kind, the `//!` doc names the contract.                         | `Library`, every context       |
+| **PascalCase Surface**                         | Every verb, long flag and value-enum spelling is written out PascalCase; a lowercase flag or a derived `rename_all` is refused. `--By-Crate` is the one hyphenated long flag.                      | `CLI::Verb`, `CLI::Root`       |
+| **One Enum, One Dispatcher**                   | `CLI::Verb::Enum` is the only verb list and `CLI::Run::Contract::Dispatch::Fn` matches it exhaustively, so a verb cannot be parsed and then forgotten.                                             | `CLI`, `Runtime`               |
+| **Library Is A Schema Index**                  | `Library.rs` declares its children and re-exports nothing, so the module graph stays readable as the address grammar the tree implements.                                                          | `Library`                      |
 | **Typed Construction [Exchange][Exchange] 🔁** | `Intake` is the typed request/reply/record exchange between an Element build and [Maintain][Maintain] 💪🏻; the table names live below every Element in `Store` so an Element polls the same tables. | `Intake`, `Knowledge`, `Store` |
-| **External Contracts Pinned**                 | Environment variables, external tool arguments and file paths keep their shipped spelling; only the internal surface is PascalCase.                                                                | `Configuration`, `Build`       |
-| **Explicit Refusal**                          | Every module documents what it refuses and returns a named error instead of guessing or silently dropping a row.                                                                                   | All contexts                   |
+| **External Contracts Pinned**                  | Environment variables, external tool arguments and file paths keep their shipped spelling; only the internal surface is PascalCase.                                                                | `Configuration`, `Build`       |
+| **Explicit Refusal**                           | Every module documents what it refuses and returns a named error instead of guessing or silently dropping a row.                                                                                   | All contexts                   |
 
 ---
 
@@ -457,7 +457,7 @@ graph LR
 | Element build → [Maintain][Maintain] 💪🏻 (`Intake`)  | Typed request/reply/record exchange | Construction queries from an Element build                                                   |
 | [Maintain][Maintain] 💪🏻 → [`Mountain`][Mountain] ⛰️ | Profile-driven build and run        | Configuration-driven build, run and Tauri invocation                                         |
 | [Maintain][Maintain] 💪🏻 → rustdoc tree              | `Documentation` render and verify   | Per-Element and aggregate documentation currency                                             |
-| `Grammar` 🧬 → [Maintain][Maintain] 💪🏻               | Proc macros at compile time         | Closed Console command grammar, the Element template registry and the module-tree derivation |
+| `Grammar` 🧬 → [Maintain][Maintain] 💪🏻              | Proc macros at compile time         | Closed Console command grammar, the Element template registry and the module-tree derivation |
 
 ---
 
@@ -477,7 +477,7 @@ graph LR
 | Repository    | `Configuration/Source/Repository.rs`, `Configuration/Source/Repository/`       | The git operations: status, hooks, init, modules, license, reset, identity, setting, merge, rebase, pin, default, rename, sync, configure, transport, origin, advance, branch, absorb, garbage, commit-graph, prune, save. |
 | Update        | `Configuration/Source/Update.rs`, `Configuration/Source/Update/`               | The plan/apply/refuse decision and the tooling inventory (`Plan`, `Apply`, `Install`, `Pin`, `Verify`, `Tools`, `Scopes`).                                                                                                 |
 | Format        | `Configuration/Source/Format.rs`, `Configuration/Source/Format/`               | The six format passes (`Shell`, `Rust`, `Prettier`, `Python`, `Markdown`, `Dos2Unix`), line endings, Markdown tables and the report.                                                                                       |
-| Codegen       | `Configuration/Source/Codegen.rs`, `Configuration/Source/Codegen/`             | The generators (`Product`, `Identity`, `Sync`, `Contract`, `Reconcile`, `Tier`, `Reverse`, `Services`, `Transport`, `DTO`) and the emitted table.                                                          |
+| Codegen       | `Configuration/Source/Codegen.rs`, `Configuration/Source/Codegen/`             | The generators (`Product`, `Identity`, `Sync`, `Contract`, `Reconcile`, `Tier`, `Reverse`, `Services`, `Transport`, `DTO`) and the emitted table.                                                                          |
 | Documentation | `Configuration/Source/Documentation.rs`, `Configuration/Source/Documentation/` | The rustdoc trees: per-Element and aggregate render, the currency check and the policy.                                                                                                                                    |
 | Template      | `Configuration/Source/Template.rs`, `Configuration/Source/Template/`           | An Element's exported template rendered by Topcoat through `Grammar::Template!` into its Markdown index.                                                                                                                   |
 | Manual        | `Configuration/Source/Manual.rs`, `Configuration/Source/Manual/`               | The generated build manual: catalog, Topcoat-rendered pages, JSON index and icon publication for every profile, flavor, shell and preset.                                                                                  |
@@ -623,13 +623,13 @@ each Element through `Documentation`, `Template`, `Policy`, `Format` and
 | Consumer                    | How [Maintain][Maintain] 💪🏻 is Used                                                                                                                                               |
 | --------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | [**Land**][Land] 🏞️         | The Land root `package.json` scripts `Format` and `Update` call `Maintain Format` and `Maintain Update`. `pnpm run Format` and `pnpm run Update` use the same PascalCase surface. |
-| **Elements** 🧩              | Each Element's `Documentation`, `Template`, `Policy` and `Format` passes are driven from here; `Census` counts them.                                                              |
+| **Elements** 🧩             | Each Element's `Documentation`, `Template`, `Policy` and `Format` passes are driven from here; `Census` counts them.                                                              |
 | [**Mountain**][Mountain] ⛰️ | `Build` and `Run` read the profile, resolve it, invoke the configuration-driven build and start the development server.                                                           |
-| **Factory** 🏭               | `Manifest` reads and validates a Factory expansion manifest, its record count and digest.                                                                                         |
+| **Factory** 🏭              | `Manifest` reads and validates a Factory expansion manifest, its record count and digest.                                                                                         |
 | **Store** 🗄️                | [Maintain][Maintain] 💪🏻 keeps the verbs; the table names live below every Element so an Element polls the same tables.                                                            |
 | **Console** 🖥️              | `Console` and `Code` query and advance the Knowledge store live as you develop.                                                                                                   |
-| **Composite** 🧱             | `Catalogue` and `Assembly` validate the catalogue addresses and the Element assembly declarations.                                                                                |
-| **Intake** 📥                | The typed construction exchange an Element build uses to ask [Maintain][Maintain] 💪🏻 for construction records.                                                                    |
+| **Composite** 🧱            | `Catalogue` and `Assembly` validate the catalogue addresses and the Element assembly declarations.                                                                                |
+| **Intake** 📥               | The typed construction exchange an Element build uses to ask [Maintain][Maintain] 💪🏻 for construction records.                                                                    |
 
 ### Naming Authority 🧭
 
@@ -863,13 +863,13 @@ for Outcome in Gate::Fn() {
 | Target                      | Integration                                                                                                               |
 | --------------------------- | ------------------------------------------------------------------------------------------------------------------------- |
 | [**Land**][Land] 🏞️         | The Land root `package.json` scripts `Format` and `Update` call the same PascalCase surface.                              |
-| **Elements** 🧩              | `Documentation`, `Template`, `Policy`, `Format` and `Census` enter each Element through the same address grammar.         |
+| **Elements** 🧩             | `Documentation`, `Template`, `Policy`, `Format` and `Census` enter each Element through the same address grammar.         |
 | [**Mountain**][Mountain] ⛰️ | `Build` and `Run` resolve the profile, invoke the configuration-driven build and start the development server.            |
-| **Factory** 🏭               | `Manifest` reads and validates a Factory expansion manifest, its record count and digest.                                 |
+| **Factory** 🏭              | `Manifest` reads and validates a Factory expansion manifest, its record count and digest.                                 |
 | **Store** 🗄️                | The table names live below every Element so an Element polls the same tables [Maintain][Maintain] 💪🏻 keeps the verbs for. |
 | **Console** 🖥️              | `Console` and `Code` query and advance the Knowledge store live.                                                          |
-| **Composite** 🧱             | `Catalogue` and `Assembly` validate the catalogue addresses and the Element assembly declarations.                        |
-| **Intake** 📥                | The typed construction exchange between an Element build and [Maintain][Maintain] 💪🏻.                                     |
+| **Composite** 🧱            | `Catalogue` and `Assembly` validate the catalogue addresses and the Element assembly declarations.                        |
+| **Intake** 📥               | The typed construction exchange between an Element build and [Maintain][Maintain] 💪🏻.                                     |
 
 ---
 

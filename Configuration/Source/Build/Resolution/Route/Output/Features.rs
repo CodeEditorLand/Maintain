@@ -52,17 +52,12 @@ pub fn Is_Rest_Shell(Shell:&str) -> bool { matches!(Shell, "Browser" | "Node") }
 ///
 /// Returns `Enum::Refused` when the preset cannot be read or does not exist.
 pub fn Fn(LandRoot:&Path, Preset_Name:Option<&str>) -> Type<Vec<&'static str>> {
-
 	let Some(Name) = Preset_Name.filter(|Each| !Each.trim().is_empty()) else {
 		return Ok(vec![
 			"RouteServer",
-
 			"RouteWindow",
-
 			"RouteEmbedded",
-
 			"RouteIPC",
-
 			"RouteCocoon",
 		]);
 	};
@@ -78,13 +73,9 @@ pub fn Fn(LandRoot:&Path, Preset_Name:Option<&str>) -> Type<Vec<&'static str>> {
 	// cannot drift apart.
 	for Gate in [
 		"RouteServer",
-
 		"RouteWindow",
-
 		"RouteEmbedded",
-
 		"RouteIPC",
-
 		"RouteCocoon",
 	] {
 		if crate::Build::Resolution::Profile_Descriptor::Invariants::Route_Gate_Selected(
@@ -107,7 +98,6 @@ pub fn Fn(LandRoot:&Path, Preset_Name:Option<&str>) -> Type<Vec<&'static str>> {
 
 /// Whether a route profile name selects the `DevLog` Cargo feature.
 pub fn DevLog(Profile:&str) -> bool {
-
 	crate::Configuration::Profile::Kind::Is_Debug(Profile)
 }
 
@@ -119,13 +109,11 @@ pub fn DevLog(Profile:&str) -> bool {
 /// REPL probes. Production, release and bundler-preparation profiles never
 /// select it. `DebugREPL` implies `ResearchPreview` in Mountain's manifest.
 pub fn Debug_REPL(Profile:&str) -> bool {
-
 	crate::Configuration::Profile::Kind::Is_Debug(Profile)
 }
 
 /// Whether a real route Cargo feature is active for the running build script.
 pub fn Active() -> bool {
-
 	if std::env::var("CARGO_FEATURE_FEATURECORE").is_ok() {
 		return true;
 	}

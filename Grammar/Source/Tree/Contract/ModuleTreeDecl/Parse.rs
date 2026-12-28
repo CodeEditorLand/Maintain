@@ -10,7 +10,6 @@
 //!   owns the shared contract.
 
 impl Parse for Struct {
-
 	fn parse(Input:ParseStream) -> syn::Result<Self> {
 		let mut Module:Option<Ident> = None;
 
@@ -37,7 +36,6 @@ impl Parse for Struct {
 				Other => {
 					return Err(syn::Error::new(
 						Key.span(),
-
 						format!("unknown ModuleTree key `{Other}`"),
 					));
 				},
@@ -54,7 +52,6 @@ impl Parse for Struct {
 			None => {
 				return Err(syn::Error::new(
 					proc_macro2::Span::call_site(),
-
 					"ModuleTree requires a `Directory`",
 				));
 			},

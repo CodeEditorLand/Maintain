@@ -29,7 +29,6 @@ pub fn Fn(
 
 	Options:&crate::ServiceGraph::Options::Struct,
 ) -> Result<crate::ServiceGraph::Graph::Struct, String> {
-
 	let VsRoot = Root.join(
 		Options
 			.EditorSource
@@ -41,16 +40,12 @@ pub fn Fn(
 
 	let mut ByModule:std::collections::BTreeMap<
 		String,
-
 		Vec<crate::ServiceGraph::Model::Service>,
-
 	> = std::collections::BTreeMap::new();
 
 	let mut BySymbol:std::collections::BTreeMap<
 		String,
-
 		Vec<crate::ServiceGraph::Model::Service>,
-
 	> = std::collections::BTreeMap::new();
 
 	for Service in &Services {
@@ -73,21 +68,15 @@ pub fn Fn(
 
 	let mut ImportsByModule:std::collections::BTreeMap<
 		String,
-
 		std::collections::BTreeMap<
 			String,
-
 			crate::ServiceGraph::Model::ImportBinding,
-
 		>,
-
 	> = std::collections::BTreeMap::new();
 
 	let mut RefinedByModule:std::collections::BTreeMap<
 		String,
-
 		std::collections::BTreeMap<String, String>,
-
 	> = std::collections::BTreeMap::new();
 
 	for File in &Files {
@@ -113,13 +102,9 @@ pub fn Fn(
 
 	let Resolver = crate::ServiceGraph::CreateDecoratorResolver::Fn(
 		&ByModule,
-
 		&BySymbol,
-
 		&ImportsByModule,
-
 		&RefinedByModule,
-
 		&VsRootText,
 	);
 
@@ -164,7 +149,6 @@ pub fn Fn(
 					let LooksLikeDecorator = (Bytes.len() >= 2
 						&& Bytes[0] == b'I'
 						&& Bytes[1].is_ascii_uppercase())
-
 						|| BySymbol.contains_key(&Call.symbol);
 
 					if LooksLikeDecorator {
@@ -229,9 +213,7 @@ pub fn Fn(
 
 	let mut RegistrantsByID:std::collections::BTreeMap<
 		String,
-
 		Vec<crate::ServiceGraph::Model::Registration>,
-
 	> = std::collections::BTreeMap::new();
 
 	for Registration in &Registrations {

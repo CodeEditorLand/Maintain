@@ -5,7 +5,6 @@
 /// `v`, invalid keys are skipped, and entries sort by architecture then major.
 #[test]
 fn Fn() {
-
 	let Entries = RuntimeExtract::Fn(
 		r#"{"Entries":{
 		"x86_64-pc-windows-msvc/NODE/16":"v16.20.2",
@@ -21,9 +20,7 @@ fn Fn() {
 
 	assert_eq!(
 		Entries.len(),
-
 		3,
-
 		"only the three valid string entries are read"
 	);
 
@@ -34,15 +31,11 @@ fn Fn() {
 				(Each.Arch.as_str(), Each.Major, Each.Version.as_str())
 			})
 			.collect::<Vec<_>>(),
-
 		vec![
 			("aarch64-apple-darwin", 16, "16.20.2"),
-
 			("aarch64-apple-darwin", 24, "24.24.0"),
-
 			("x86_64-pc-windows-msvc", 16, "16.20.2"),
 		],
-
 		"entries sort by architecture then major and the leading v is stripped"
 	);
 

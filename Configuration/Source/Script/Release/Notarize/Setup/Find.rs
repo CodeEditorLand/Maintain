@@ -3,7 +3,6 @@
 /// Find the first entry with an `app` extension directly inside one bundle
 /// directory.
 pub(crate) fn Fn(Bundle:&Path) -> Type<Option<PathBuf>> {
-
 	let Entries = match fs::read_dir(Bundle) {
 		Ok(Entries) => Entries,
 

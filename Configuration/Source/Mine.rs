@@ -41,7 +41,5 @@ pub mod Filter;
 pub mod Outcome;
 
 pub use Cycle::*;
-
 pub use Filter::*;
-
 pub use Outcome::*;

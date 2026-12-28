@@ -36,7 +36,6 @@ pub fn Fn(
 
 	Verdict:&str,
 ) -> Result<Type::Struct, Fault::Enum> {
-
 	let Files = Replay::Collect::Fn(Tree)
 		.map_err(|Each| Fault::Enum::Tree(format!("{Each}")))?;
 
@@ -86,9 +85,7 @@ pub fn Fn(
 use std::path::Path;
 
 use rayon::prelude::*;
-
 use Identity::Digest;
 
 use crate::Verify::Replay;
-
 use super::{Fault, Observed, Schema, Type};

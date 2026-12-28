@@ -15,7 +15,6 @@
 /// The timing and restart bounds of one supervised child.
 #[derive(Clone, Debug)]
 pub struct Struct {
-
 	/// How long the generation must stay quiet before a restart.
 	pub Debounce:Duration,
 
@@ -35,7 +34,6 @@ pub struct Struct {
 
 /// The default supervision policy.
 pub fn Fn() -> Struct {
-
 	Struct {
 		Debounce:Duration::from_millis(300),
 

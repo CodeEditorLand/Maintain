@@ -3,7 +3,6 @@
 // sky:// emit sites. Payload reshapers (Map) stay authored in ChannelEvent.ts.
 
 export type ChannelEventBridgeRow = {
-
 	readonly Channel: string;
 };
 

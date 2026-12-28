@@ -429,11 +429,11 @@ mod Test {
 			..Facts::Categories::default()
 		};
 
-		let Folded = Folded_Categories(&Input);
+		let Folded_Rows = Folded_Categories(&Input);
 
-		assert_eq!(Folded.len(), 1);
+		assert_eq!(Folded_Rows.len(), 1);
 
-		assert_eq!(Folded[0].Type_Name, "LanguageID");
+		assert_eq!(Folded_Rows[0].Type_Name, "LanguageID");
 
 		let Stored = Stored(&Input);
 

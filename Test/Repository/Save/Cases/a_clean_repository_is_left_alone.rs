@@ -3,7 +3,6 @@
 /// Assert a repository with nothing staged gets no new commit.
 #[test]
 fn Fn() {
-
 	let At = crate::Support::Scratch::Fn("save-clean");
 
 	let Handle = crate::Support::Opened::Fn(&At);
@@ -37,9 +36,7 @@ fn Fn() {
 			.peel_to_commit()
 			.expect("commit")
 			.parent_count(),
-
 		0,
-
 		"nothing staged means no commit"
 	);
 

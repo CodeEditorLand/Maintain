@@ -57,7 +57,6 @@
 /// Returns one joined message listing every unbuildable profile combination,
 /// or the read/resolve error when the authored sources cannot be resolved.
 pub fn Fn() -> Result<(), String> {
-
 	let LandRoot =
 		crate::Runtime::Root::Fn::Fn().map_err(|Each| Each.to_string())?;
 
@@ -143,7 +142,6 @@ pub fn Fn() -> Result<(), String> {
 		let Server_Shell =
 			crate::Build::Resolution::Route::Preset::Is_Server_Shell::Fn(
 				&LandRoot,
-
 				&Descriptor.Preset,
 			)
 			.map_err(|Each| Each.to_string())?;
@@ -171,9 +169,7 @@ pub fn Fn() -> Result<(), String> {
 		.iter()
 		.filter(|Error| {
 			Error.starts_with(crate::Tools::TauriSurface::CAPABILITIES_DIR)
-
 				|| Error.starts_with(crate::Tools::TauriSurface::PERMISSIONS)
-
 				|| Error.starts_with(
 					crate::Tools::TauriSurface::PROFILE_PERMISSIONS_DIR,
 				)
@@ -224,9 +220,7 @@ pub fn Fn() -> Result<(), String> {
 		false => {
 			Err(format!(
 				"{} unbuildable route-profile combination(s): {}",
-
 				Findings.len(),
-
 				Findings.join(" | ")
 			))
 		},
@@ -236,7 +230,6 @@ pub fn Fn() -> Result<(), String> {
 /// Refuse duplicate overlay declarations, overlays naming a missing preset,
 /// and overlay rows whose implied preset/row disagree.
 fn Check_Overlays(LandRoot:&Path) -> Result<Vec<String>, String> {
-
 	let Tables = crate::Build::Resolution::Route::Parse::Tables::Fn(LandRoot)
 		.map_err(|Each| Each.to_string())?;
 
@@ -248,7 +241,6 @@ fn Check_Overlays(LandRoot:&Path) -> Result<Vec<String>, String> {
 		if !Seen.insert(Overlay.Name.clone()) {
 			Findings.push(format!(
 				"overlay {}: duplicate overlay declaration in the Route record",
-
 				Overlay.Name
 			));
 		}
@@ -297,7 +289,6 @@ fn Check_Overlays(LandRoot:&Path) -> Result<Vec<String>, String> {
 
 /// Read the `[features]` table of a Cargo manifest as feature -> implied items.
 fn Features_Of(At:&Path) -> Result<BTreeMap<String, Vec<String>>, String> {
-
 	let Text = std::fs::read_to_string(At)
 		.map_err(|Cause| format!("{}: {Cause}", At.display()))?;
 

@@ -23,32 +23,26 @@
 //!   makes `VerificationMatrix::Gate::Check` fail.
 
 const fn Validator(Name:&'static str) -> Gate_Reference {
-
 	Gate_Reference { Kind:Gate_Kind::Validator, Name }
 }
 
 const fn Gate(Name:&'static str) -> Gate_Reference {
-
 	Gate_Reference { Kind:Gate_Kind::Gate, Name }
 }
 
 const fn Test(Path:&'static str, Name:&'static str) -> Test_Reference {
-
 	Test_Reference { Path, Name }
 }
 
 const fn Scenario_Control(Reference:&'static str) -> Negative_Control {
-
 	Negative_Control { Kind:Control_Kind::Scenario, Reference }
 }
 
 const fn Unit_Control(Reference:&'static str) -> Negative_Control {
-
 	Negative_Control { Kind:Control_Kind::Unit_Test, Reference }
 }
 
 const fn Vitest_Control(Reference:&'static str) -> Negative_Control {
-
 	Negative_Control { Kind:Control_Kind::Vitest_Test, Reference }
 }
 
@@ -57,7 +51,6 @@ const fn Evidence(
 
 	Path:&'static str,
 ) -> Evidence_Reference {
-
 	Evidence_Reference { Schema, Path }
 }
 
@@ -70,33 +63,26 @@ const fn Probe(
 
 	Negative_Controls:&'static [Negative_Control],
 ) -> Probe_Reference {
-
 	Probe_Reference { Scenario, Token, Evidence, Negative_Controls }
 }
 
 const OWNERSHIP_EVIDENCE:&[Evidence_Reference] = &[
 	Evidence(
 		"Land.Ownership/1",
-
 		"Element/Maintain/Configuration/Generated/Ownership/Ownership.rs",
 	),
-
 	Evidence(
 		"Land.Ownership/1",
-
 		"Element/Common/TypeScript/Generated/Ownership/Ownership.ts",
 	),
-
 	Evidence(
 		"Land.Ownership/1",
-
 		".config/land/generated/ownership/Ownership.toml",
 	),
 ];
 
 const PROBE_EVIDENCE:&[Evidence_Reference] = &[
 	Evidence("land.verification.outcome/1", "<Output stem>.outcomes.json"),
-
 	Evidence("land.scenario-runner.report/1", "<Output>"),
 ];
 
@@ -105,7 +91,6 @@ const REPORT_EVIDENCE:&[Evidence_Reference] =
 
 const PLAN_EVIDENCE:&[Evidence_Reference] = &[
 	Evidence("land.scenario-runner.report/1", "<Output>"),
-
 	Evidence("land.production-parity.report/1", "<Output stem>.parity.json"),
 ];
 
@@ -114,11 +99,9 @@ const RUNNER_NEGATIVE:&[Negative_Control] =
 
 const CONFORMANCE_NEGATIVE:&[Negative_Control] = &[
 	Scenario_Control("runner-negative-control"),
-
 	Unit_Control(
 		"Element/Maintain/Test/Scenario.rs#Evaluates_Conformance_Invariants",
 	),
-
 	Unit_Control(
 		"Element/Maintain/Test/Scenario.rs#Evaluates_Conformance_Effect_And_Exact_Identity_Invariants",
 	),
@@ -126,7 +109,6 @@ const CONFORMANCE_NEGATIVE:&[Negative_Control] = &[
 
 const ASSERTION_NEGATIVE:&[Negative_Control] = &[
 	Scenario_Control("runner-negative-control"),
-
 	Unit_Control(
 		"Element/Maintain/Test/Scenario.rs#Evaluates_Typed_Assertion_Rules",
 	),
@@ -134,194 +116,138 @@ const ASSERTION_NEGATIVE:&[Negative_Control] = &[
 
 const PROBE_STATUS_ITEM:&[Probe_Reference] = &[Probe(
 	"conformance-statusbar-prettier",
-
 	"status-item-once",
-
 	PROBE_EVIDENCE,
-
 	CONFORMANCE_NEGATIVE,
 )];
 
 const PROBE_STATUSBAR_DUPLICATES:&[Probe_Reference] = &[Probe(
 	"conformance-statusbar-prettier",
-
 	"statusbar-duplicates-absent",
-
 	PROBE_EVIDENCE,
-
 	CONFORMANCE_NEGATIVE,
 )];
 
 const PROBE_DOM_IDS:&[Probe_Reference] = &[Probe(
 	"conformance-dom-identity",
-
 	"dom.ids.unique",
-
 	PROBE_EVIDENCE,
-
 	ASSERTION_NEGATIVE,
 )];
 
 const PROBE_SCM_PROVIDER:&[Probe_Reference] = &[Probe(
 	"conformance-scm-git-changes",
-
 	"scm-provider-once",
-
 	PROBE_EVIDENCE,
-
 	CONFORMANCE_NEGATIVE,
 )];
 
 const PROBE_SCM_ROWS:&[Probe_Reference] = &[Probe(
 	"conformance-scm-git-changes",
-
 	"scm-rows-match-git",
-
 	PROBE_EVIDENCE,
-
 	CONFORMANCE_NEGATIVE,
 )];
 
 const PROBE_GIT_ROUND_TRIP:&[Probe_Reference] = &[Probe(
 	"conformance-scm-git-changes",
-
 	"git-action-round-trip",
-
 	PROBE_EVIDENCE,
-
 	CONFORMANCE_NEGATIVE,
 )];
 
 const PROBE_EDIT_ONCE:&[Probe_Reference] = &[Probe(
 	"conformance-extension-roundtrip",
-
 	"edit.marker.once",
-
 	PROBE_EVIDENCE,
-
 	CONFORMANCE_NEGATIVE,
 )];
 
 const PROBE_FORMAT_ONCE:&[Probe_Reference] = &[Probe(
 	"conformance-prettier-format-once",
-
 	"editors.format.exact-text",
-
 	PROBE_EVIDENCE,
-
 	CONFORMANCE_NEGATIVE,
 )];
 
 const PROBE_TOAST_ONCE:&[Probe_Reference] = &[Probe(
 	"conformance-extension-roundtrip",
-
 	"toast-once-per-request",
-
 	PROBE_EVIDENCE,
-
 	CONFORMANCE_NEGATIVE,
 )];
 
 const PROBE_DIALOG_ONCE:&[Probe_Reference] = &[Probe(
 	"conformance-extension-roundtrip",
-
 	"dialog-once-per-request",
-
 	PROBE_EVIDENCE,
-
 	CONFORMANCE_NEGATIVE,
 )];
 
 const PROBE_COMMAND_ONCE:&[Probe_Reference] = &[Probe(
 	"conformance-extension-roundtrip",
-
 	"command-executed-once",
-
 	PROBE_EVIDENCE,
-
 	CONFORMANCE_NEGATIVE,
 )];
 
 const PROBE_LANGUAGE_PROVIDERS:&[Probe_Reference] = &[Probe(
 	"conformance-language-providers",
-
 	"language-providers-unique",
-
 	PROBE_EVIDENCE,
-
 	CONFORMANCE_NEGATIVE,
 )];
 
 const PROBE_EXTENSION_HOST_CLEAN:&[Probe_Reference] = &[Probe(
 	"conformance-extension-host-log",
-
 	"extension-host-clean",
-
 	PROBE_EVIDENCE,
-
 	CONFORMANCE_NEGATIVE,
 )];
 
 const PROBE_SESSION_SCOPE_RESTART:&[Probe_Reference] = &[Probe(
 	"conformance-session-scope-restart",
-
 	"restart-two-session-scope",
-
 	PROBE_EVIDENCE,
-
 	ASSERTION_NEGATIVE,
 )];
 
 const PROBE_TERMINAL:&[Probe_Reference] = &[Probe(
 	"conformance-terminal",
-
 	"terminal.marker.once",
-
 	PROBE_EVIDENCE,
-
 	ASSERTION_NEGATIVE,
 )];
 
 const PROBE_RUNTIME_ATTACH:&[Probe_Reference] = &[Probe(
 	"runtime-probe-attach",
-
 	"repl-ready",
-
 	REPORT_EVIDENCE,
-
 	RUNNER_NEGATIVE,
 )];
 
 const PROBE_PRODUCTION_PARITY:&[Probe_Reference] = &[Probe(
 	"production-parity-plan",
-
 	"parity-package",
-
 	PLAN_EVIDENCE,
-
 	RUNNER_NEGATIVE,
 )];
 
 const SCENARIO_TESTS:&[Test_Reference] = &[
 	Test(
 		"Element/Maintain/Test/Scenario.rs",
-
 		"Evaluates_Conformance_Invariants",
 	),
-
 	Test(
 		"Element/Maintain/Test/Scenario.rs",
-
 		"Runs_The_Typed_Assertion_Negative_Control",
 	),
 ];
 
 const SCENARIO_PARSE_TESTS:&[Test_Reference] = &[
 	Test("Element/Maintain/Test/Scenario.rs", "Parses_Every_Builtin_Scenario"),
-
 	Test(
 		"Element/Maintain/Test/Scenario.rs",
-
 		"Parses_The_Conformance_Scenarios",
 	),
 ];
@@ -340,7 +266,6 @@ const MATRIX_TESTS:&str =
 
 /// The authored verification matrix rows.
 pub fn Rows() -> &'static [Row] {
-
 	static ROWS:&[Row] = &[
 		Row {
 			ID:"ownership.artifact-producer",
@@ -355,7 +280,6 @@ pub fn Rows() -> &'static [Row] {
 
 			Unit_Tests:&[Test(
 				OWNERSHIP_TESTS,
-
 				"Check_Refuses_Artifact_Without_Producer",
 			)],
 
@@ -369,7 +293,6 @@ pub fn Rows() -> &'static [Row] {
 				"Element/Maintain/Configuration/Source/Ownership/Tests.rs#Check_Refuses_Artifact_Without_Producer",
 			)],
 		},
-
 		Row {
 			ID:"ownership.missing-artifact",
 
@@ -391,7 +314,6 @@ pub fn Rows() -> &'static [Row] {
 
 			Negative_Controls:&[],
 		},
-
 		Row {
 			ID:"ownership.write-outside-owned-path",
 
@@ -405,10 +327,8 @@ pub fn Rows() -> &'static [Row] {
 
 			Unit_Tests:&[
 				Test(OWNERSHIP_TESTS, "Check_Refuses_Write_Outside_Owned_Path"),
-
 				Test(
 					OWNERSHIP_TESTS,
-
 					"Write_Reference_Refuses_Source_Relative_Literal_Outside_Owned_Paths",
 				),
 			],
@@ -423,7 +343,6 @@ pub fn Rows() -> &'static [Row] {
 				"Element/Maintain/Configuration/Source/Ownership/Tests.rs#Check_Refuses_Write_Outside_Owned_Path",
 			)],
 		},
-
 		Row {
 			ID:"ownership.consumer-read-undeclared",
 
@@ -437,7 +356,6 @@ pub fn Rows() -> &'static [Row] {
 
 			Unit_Tests:&[Test(
 				OWNERSHIP_TESTS,
-
 				"Check_Refuses_Consumer_Read_Undeclared",
 			)],
 
@@ -451,7 +369,6 @@ pub fn Rows() -> &'static [Row] {
 				"Element/Maintain/Configuration/Source/Ownership/Tests.rs#Check_Refuses_Consumer_Read_Undeclared",
 			)],
 		},
-
 		Row {
 			ID:"ownership.internal-json",
 
@@ -463,7 +380,6 @@ pub fn Rows() -> &'static [Row] {
 
 			Structural_Gates:&[
 				Validator("ownership"),
-
 				Validator("json-boundary"),
 			],
 
@@ -479,7 +395,6 @@ pub fn Rows() -> &'static [Row] {
 				"Element/Maintain/Configuration/Source/Ownership/Tests.rs#Check_Refuses_Internal_JSON",
 			)],
 		},
-
 		Row {
 			ID:"ownership.ratchet-shrink-only",
 
@@ -494,13 +409,10 @@ pub fn Rows() -> &'static [Row] {
 			Unit_Tests:&[
 				Test(
 					OWNERSHIP_TESTS,
-
 					"Check_Ratchets_Known_Legacy_Findings_And_Blocks_Only_New_Ones",
 				),
-
 				Test(
 					OWNERSHIP_TESTS,
-
 					"Ratchet_Is_Sorted_Unique_And_Shrink_Only",
 				),
 			],
@@ -515,7 +427,6 @@ pub fn Rows() -> &'static [Row] {
 				"Element/Maintain/Configuration/Source/Ownership/Tests.rs#Check_Ratchets_Known_Legacy_Findings_And_Blocks_Only_New_Ones",
 			)],
 		},
-
 		Row {
 			ID:"ownership.map-projection",
 
@@ -529,7 +440,6 @@ pub fn Rows() -> &'static [Row] {
 
 			Unit_Tests:&[
 				Test(OWNERSHIP_TESTS, "Render_Is_Deterministic_And_Typed"),
-
 				Test(OWNERSHIP_TESTS, "Emit_Writes_Only_Changed_Projections"),
 			],
 
@@ -543,7 +453,6 @@ pub fn Rows() -> &'static [Row] {
 				"Element/Maintain/Configuration/Source/Ownership/Tests.rs#Check_Refuses_Artifact_Without_Producer",
 			)],
 		},
-
 		Row {
 			ID:"ownership.build-order",
 
@@ -565,7 +474,6 @@ pub fn Rows() -> &'static [Row] {
 
 			Negative_Controls:&[],
 		},
-
 		Row {
 			ID:"ownership.workspace-topology",
 
@@ -587,7 +495,6 @@ pub fn Rows() -> &'static [Row] {
 
 			Negative_Controls:&[],
 		},
-
 		Row {
 			ID:"ownership.service-graph",
 
@@ -609,7 +516,6 @@ pub fn Rows() -> &'static [Row] {
 
 			Negative_Controls:&[],
 		},
-
 		Row {
 			ID:"ownership.dependency-graph",
 
@@ -623,7 +529,6 @@ pub fn Rows() -> &'static [Row] {
 
 			Unit_Tests:&[Test(
 				VALIDATE_TESTS,
-
 				"dependency_graph_reports_unused_test_only_feature_workspace_and_legacy_debt",
 			)],
 
@@ -637,7 +542,6 @@ pub fn Rows() -> &'static [Row] {
 				"Element/Maintain/Test/Validate.rs#dependency_graph_reports_unused_test_only_feature_workspace_and_legacy_debt",
 			)],
 		},
-
 		Row {
 			ID:"ownership.generator-scripts",
 
@@ -659,7 +563,6 @@ pub fn Rows() -> &'static [Row] {
 
 			Negative_Controls:&[],
 		},
-
 		Row {
 			ID:"contract.golden",
 
@@ -681,7 +584,6 @@ pub fn Rows() -> &'static [Row] {
 
 			Negative_Controls:&[],
 		},
-
 		Row {
 			ID:"contract.feature-matrix",
 
@@ -693,9 +595,7 @@ pub fn Rows() -> &'static [Row] {
 
 			Structural_Gates:&[
 				Validator("profiles"),
-
 				Validator("defines"),
-
 				Validator("bundle-dce"),
 			],
 
@@ -709,7 +609,6 @@ pub fn Rows() -> &'static [Row] {
 
 			Negative_Controls:&[],
 		},
-
 		Row {
 			ID:"contract.tauri-surface",
 
@@ -721,13 +620,9 @@ pub fn Rows() -> &'static [Row] {
 
 			Structural_Gates:&[
 				Validator("tauri-config"),
-
 				Validator("tauri-surface"),
-
 				Validator("tauri-scripts"),
-
 				Validator("tauri-global-api"),
-
 				Validator("tauri-patch-boundary"),
 			],
 
@@ -741,7 +636,6 @@ pub fn Rows() -> &'static [Row] {
 
 			Negative_Controls:&[],
 		},
-
 		Row {
 			ID:"contract.build-config",
 
@@ -763,7 +657,6 @@ pub fn Rows() -> &'static [Row] {
 
 			Negative_Controls:&[],
 		},
-
 		Row {
 			ID:"contract.facts",
 
@@ -785,7 +678,6 @@ pub fn Rows() -> &'static [Row] {
 
 			Negative_Controls:&[],
 		},
-
 		Row {
 			ID:"contract.knowledge-dce",
 
@@ -807,7 +699,6 @@ pub fn Rows() -> &'static [Row] {
 
 			Negative_Controls:&[],
 		},
-
 		Row {
 			ID:"contract.shared-framework",
 
@@ -829,7 +720,6 @@ pub fn Rows() -> &'static [Row] {
 
 			Negative_Controls:&[],
 		},
-
 		Row {
 			ID:"contract.derivations",
 
@@ -843,7 +733,6 @@ pub fn Rows() -> &'static [Row] {
 
 			Unit_Tests:&[Test(
 				"Element/Maintain/Test/Derivation/Registration.rs",
-
 				"RegistryDrivesValidatorsGatesAndCliVerbs",
 			)],
 
@@ -855,7 +744,6 @@ pub fn Rows() -> &'static [Row] {
 
 			Negative_Controls:&[],
 		},
-
 		Row {
 			ID:"contract.provenance",
 
@@ -869,16 +757,12 @@ pub fn Rows() -> &'static [Row] {
 
 			Unit_Tests:&[
 				Test(PROVENANCE_TESTS, "LedgerRowsAreCertificateOrGateCovered"),
-
 				Test(
 					PROVENANCE_TESTS,
-
 					"CertificateCoveredRowCountsAsCertificateCovered",
 				),
-
 				Test(
 					PROVENANCE_TESTS,
-
 					"CheckReportsTypedCoverageAndCertificateKinds",
 				),
 			],
@@ -893,7 +777,6 @@ pub fn Rows() -> &'static [Row] {
 				"Element/Maintain/Test/Provenance.rs#CoverageRequiresExplicitCertificatePolicy",
 			)],
 		},
-
 		Row {
 			ID:"contract.dto-contracts",
 
@@ -915,7 +798,6 @@ pub fn Rows() -> &'static [Row] {
 
 			Negative_Controls:&[],
 		},
-
 		Row {
 			ID:"contract.runtime-typescript",
 
@@ -937,7 +819,6 @@ pub fn Rows() -> &'static [Row] {
 
 			Negative_Controls:&[],
 		},
-
 		Row {
 			ID:"contract.nls",
 
@@ -959,7 +840,6 @@ pub fn Rows() -> &'static [Row] {
 
 			Negative_Controls:&[],
 		},
-
 		Row {
 			ID:"contract.coverage-matrix",
 
@@ -973,7 +853,6 @@ pub fn Rows() -> &'static [Row] {
 
 			Unit_Tests:&[Test(
 				"Element/Maintain/Configuration/Source/Tools/CoverageMatrix/Tests.rs",
-
 				"RepositoryCoverageMatrixIsConsistent",
 			)],
 
@@ -985,7 +864,6 @@ pub fn Rows() -> &'static [Row] {
 
 			Negative_Controls:&[],
 		},
-
 		Row {
 			ID:"contract.oxc-facade",
 
@@ -1007,7 +885,6 @@ pub fn Rows() -> &'static [Row] {
 
 			Negative_Controls:&[],
 		},
-
 		Row {
 			ID:"contract.acronym-naming",
 
@@ -1022,19 +899,14 @@ pub fn Rows() -> &'static [Row] {
 			Unit_Tests:&[
 				Test(
 					VALIDATE_TESTS,
-
 					"acronym_naming_normalizes_boundary_words_and_preserves_canonical_ones",
 				),
-
 				Test(
 					VALIDATE_TESTS,
-
 					"acronym_naming_scan_skips_comments_strings_and_environment_names",
 				),
-
 				Test(
 					VALIDATE_TESTS,
-
 					"acronym_naming_ratchet_reports_only_words_absent_from_the_baseline",
 				),
 			],
@@ -1049,7 +921,6 @@ pub fn Rows() -> &'static [Row] {
 				"Element/Maintain/Test/Validate.rs#acronym_naming_ratchet_reports_only_words_absent_from_the_baseline",
 			)],
 		},
-
 		Row {
 			ID:"contract.test-applicability",
 
@@ -1064,13 +935,10 @@ pub fn Rows() -> &'static [Row] {
 			Unit_Tests:&[
 				Test(
 					VALIDATE_TESTS,
-
 					"test_applicability_accepts_the_authored_profile",
 				),
-
 				Test(
 					VALIDATE_TESTS,
-
 					"test_applicability_rejects_structural_violations",
 				),
 			],
@@ -1085,7 +953,6 @@ pub fn Rows() -> &'static [Row] {
 				"Element/Maintain/Test/Validate.rs#test_applicability_rejects_structural_violations",
 			)],
 		},
-
 		Row {
 			ID:"contract.inventory-drift",
 
@@ -1107,7 +974,6 @@ pub fn Rows() -> &'static [Row] {
 
 			Negative_Controls:&[],
 		},
-
 		Row {
 			ID:"contract.main-thread-policy",
 
@@ -1122,13 +988,10 @@ pub fn Rows() -> &'static [Row] {
 			Unit_Tests:&[
 				Test(
 					"Element/Maintain/Configuration/Source/Codegen/Generator/MainThreadProtocol.rs",
-
 					"Contract_Rejects_Missing_Explicit_Contract_Fields",
 				),
-
 				Test(
 					"Element/Maintain/Configuration/Source/Codegen/Generator/MainThreadProtocol.rs",
-
 					"Contract_Accepts_Explicit_Non_Overlapping_Split",
 				),
 			],
@@ -1136,25 +999,18 @@ pub fn Rows() -> &'static [Row] {
 			Vitest_Tests:&[
 				Test(
 					"Element/Cocoon/Test/MainThreadOwnership.test.ts",
-
 					"counts the explicit contract and classifies all 35 language registrations as StockRenderer",
 				),
-
 				Test(
 					"Element/Cocoon/Test/MainThreadOwnership.test.ts",
-
 					"keeps raw relay and Mountain forwarding mutually exclusive for every row and raw contract",
 				),
-
 				Test(
 					"Element/Cocoon/Test/MainThreadOwnership.test.ts",
-
 					"resolves reply routes only from the explicit generated contract",
 				),
-
 				Test(
 					"Element/Cocoon/Test/Protocol/MainThreadProtocolGeneration.test.ts",
-
 					"emits no implicit Split and no both-path row without an explicit side-effect contract",
 				),
 			],
@@ -1167,17 +1023,14 @@ pub fn Rows() -> &'static [Row] {
 				Unit_Control(
 					"Element/Maintain/Configuration/Source/Codegen/Generator/MainThreadProtocol.rs#Contract_Rejects_Missing_Explicit_Contract_Fields",
 				),
-
 				Unit_Control(
 					"Element/Maintain/Configuration/Source/Codegen/Generator/MainThreadProtocol.rs#Contract_Rejects_Implicit_Both_Paths_And_Implicit_Split",
 				),
-
 				Vitest_Control(
 					"Element/Cocoon/Test/MainThreadOwnership.test.ts#keeps raw relay and Mountain forwarding mutually exclusive for every row and raw contract",
 				),
 			],
 		},
-
 		Row {
 			ID:"contract.environment-registry",
 
@@ -1199,7 +1052,6 @@ pub fn Rows() -> &'static [Row] {
 
 			Negative_Controls:&[],
 		},
-
 		Row {
 			ID:"contract.dependency-pins",
 
@@ -1214,25 +1066,18 @@ pub fn Rows() -> &'static [Row] {
 			Unit_Tests:&[
 				Test(
 					"Element/Maintain/Configuration/Source/Dependency/Drift.rs",
-
 					"a_cargo_version_mismatch_and_an_extra_pin_are_reported",
 				),
-
 				Test(
 					"Element/Maintain/Configuration/Source/Dependency/Project.rs",
-
 					"an_exact_pin_is_stripped",
 				),
-
 				Test(
 					"Element/Maintain/Configuration/Source/Dependency/Project.rs",
-
 					"a_package_manager_is_split",
 				),
-
 				Test(
 					"Element/Maintain/Configuration/Source/Dependency/Project.rs",
-
 					"the_pnpm_workspace_pins_are_read",
 				),
 			],
@@ -1247,7 +1092,6 @@ pub fn Rows() -> &'static [Row] {
 				"Element/Maintain/Configuration/Source/Dependency/Drift.rs#a_cargo_version_mismatch_and_an_extra_pin_are_reported",
 			)],
 		},
-
 		Row {
 			ID:"bugclass.json-boundary",
 
@@ -1269,7 +1113,6 @@ pub fn Rows() -> &'static [Row] {
 
 			Negative_Controls:&[],
 		},
-
 		Row {
 			ID:"bugclass.boundary-tokens",
 
@@ -1283,13 +1126,11 @@ pub fn Rows() -> &'static [Row] {
 
 			Unit_Tests:&[Test(
 				VALIDATE_TESTS,
-
 				"boundary_tokens_flags_new_raw_parses_and_ratchets_only_justified_legacy_files",
 			)],
 
 			Vitest_Tests:&[Test(
 				"Element/Wind/Test/BoundaryCodec.test.ts",
-
 				"DecodeJSON rejects malformed, forbidden and over-depth payloads",
 			)],
 
@@ -1301,13 +1142,11 @@ pub fn Rows() -> &'static [Row] {
 				Unit_Control(
 					"Element/Maintain/Test/Validate.rs#boundary_tokens_flags_new_raw_parses_and_ratchets_only_justified_legacy_files",
 				),
-
 				Vitest_Control(
 					"Element/Wind/Test/BoundaryCodec.test.ts#DecodeJSON rejects malformed, forbidden and over-depth payloads",
 				),
 			],
 		},
-
 		Row {
 			ID:"bugclass.certificate-literals",
 
@@ -1322,13 +1161,10 @@ pub fn Rows() -> &'static [Row] {
 			Unit_Tests:&[
 				Test(
 					PROVENANCE_TESTS,
-
 					"CoverageClassifiesCertificateGateAndDirectiveRows",
 				),
-
 				Test(
 					PROVENANCE_TESTS,
-
 					"CoverageRequiresExplicitCertificatePolicy",
 				),
 			],
@@ -1343,7 +1179,6 @@ pub fn Rows() -> &'static [Row] {
 				"Element/Maintain/Test/Provenance.rs#CoverageRequiresExplicitCertificatePolicy",
 			)],
 		},
-
 		Row {
 			ID:"bugclass.silent-failure",
 
@@ -1357,7 +1192,6 @@ pub fn Rows() -> &'static [Row] {
 
 			Unit_Tests:&[Test(
 				VALIDATE_TESTS,
-
 				"silent_failure_ratchet_flags_regressions_and_requires_an_explicit_justified_baseline",
 			)],
 
@@ -1371,7 +1205,6 @@ pub fn Rows() -> &'static [Row] {
 				"Element/Maintain/Test/Validate.rs#silent_failure_ratchet_flags_regressions_and_requires_an_explicit_justified_baseline",
 			)],
 		},
-
 		Row {
 			ID:"bugclass.duplicate-dom-provider-identities",
 
@@ -1385,10 +1218,8 @@ pub fn Rows() -> &'static [Row] {
 
 			Unit_Tests:&[
 				Test(SCENARIO_TESTS_FILE, "Evaluates_Conformance_Invariants"),
-
 				Test(
 					SCENARIO_TESTS_FILE,
-
 					"Evaluates_Conformance_Effect_And_Exact_Identity_Invariants",
 				),
 			],
@@ -1396,25 +1227,18 @@ pub fn Rows() -> &'static [Row] {
 			Vitest_Tests:&[
 				Test(
 					"Element/Sky/Test/BridgeOwnership.test.ts",
-
 					"Bridge registers one listener per channel",
 				),
-
 				Test(
 					"Element/Sky/Test/LanguageFeatures.test.ts",
-
 					"makes stock MainThreadLanguageFeatures the single owner of every provider and refresh event",
 				),
-
 				Test(
 					"Element/Sky/Test/NativeExtensionHostRPC.test.ts",
-
 					"splits sky://command/execute ownership so round-trip replies are answered once",
 				),
-
 				Test(
 					"Element/Sky/Test/StatusbarBridge.test.ts",
-
 					"leaves extension entries to stock MainThreadStatusBar",
 				),
 			],
@@ -1422,51 +1246,32 @@ pub fn Rows() -> &'static [Row] {
 			Packaged_Probes:&[
 				Probe(
 					"conformance-dom-identity",
-
 					"dom.ids.unique",
-
 					PROBE_EVIDENCE,
-
 					ASSERTION_NEGATIVE,
 				),
-
 				Probe(
 					"conformance-scm-git-changes",
-
 					"scm-provider-once",
-
 					PROBE_EVIDENCE,
-
 					CONFORMANCE_NEGATIVE,
 				),
-
 				Probe(
 					"conformance-language-providers",
-
 					"language-providers-unique",
-
 					PROBE_EVIDENCE,
-
 					CONFORMANCE_NEGATIVE,
 				),
-
 				Probe(
 					"conformance-extension-roundtrip",
-
 					"effect-once-per-request",
-
 					PROBE_EVIDENCE,
-
 					CONFORMANCE_NEGATIVE,
 				),
-
 				Probe(
 					"conformance-extension-roundtrip",
-
 					"effect-counters-unique",
-
 					PROBE_EVIDENCE,
-
 					CONFORMANCE_NEGATIVE,
 				),
 			],
@@ -1477,15 +1282,12 @@ pub fn Rows() -> &'static [Row] {
 				Unit_Control(
 					"Element/Maintain/Test/Scenario.rs#Evaluates_Conformance_Invariants",
 				),
-
 				Unit_Control(
 					"Element/Maintain/Test/Scenario.rs#Evaluates_Conformance_Effect_And_Exact_Identity_Invariants",
 				),
-
 				Scenario_Control("runner-negative-control"),
 			],
 		},
-
 		Row {
 			ID:"probe.runtime-attach",
 
@@ -1507,7 +1309,6 @@ pub fn Rows() -> &'static [Row] {
 
 			Negative_Controls:RUNNER_NEGATIVE,
 		},
-
 		Row {
 			ID:"probe.production-parity-plan",
 
@@ -1521,7 +1322,6 @@ pub fn Rows() -> &'static [Row] {
 
 			Unit_Tests:&[Test(
 				SCENARIO_TESTS_FILE,
-
 				"Builds_And_Validates_The_Parity_Environment",
 			)],
 
@@ -1533,7 +1333,6 @@ pub fn Rows() -> &'static [Row] {
 
 			Negative_Controls:RUNNER_NEGATIVE,
 		},
-
 		Row {
 			ID:"ui.status-item-once",
 
@@ -1555,7 +1354,6 @@ pub fn Rows() -> &'static [Row] {
 
 			Negative_Controls:CONFORMANCE_NEGATIVE,
 		},
-
 		Row {
 			ID:"ui.statusbar-duplicates-absent",
 
@@ -1577,7 +1375,6 @@ pub fn Rows() -> &'static [Row] {
 
 			Negative_Controls:CONFORMANCE_NEGATIVE,
 		},
-
 		Row {
 			ID:"ui.dom-ids-unique",
 
@@ -1599,7 +1396,6 @@ pub fn Rows() -> &'static [Row] {
 
 			Negative_Controls:CONFORMANCE_NEGATIVE,
 		},
-
 		Row {
 			ID:"ui.scm-provider-once",
 
@@ -1621,7 +1417,6 @@ pub fn Rows() -> &'static [Row] {
 
 			Negative_Controls:CONFORMANCE_NEGATIVE,
 		},
-
 		Row {
 			ID:"ui.scm-rows-match-git",
 
@@ -1643,7 +1438,6 @@ pub fn Rows() -> &'static [Row] {
 
 			Negative_Controls:CONFORMANCE_NEGATIVE,
 		},
-
 		Row {
 			ID:"ui.git-action-round-trip",
 
@@ -1665,7 +1459,6 @@ pub fn Rows() -> &'static [Row] {
 
 			Negative_Controls:CONFORMANCE_NEGATIVE,
 		},
-
 		Row {
 			ID:"ui.edit-once",
 
@@ -1681,7 +1474,6 @@ pub fn Rows() -> &'static [Row] {
 
 			Vitest_Tests:&[Test(
 				"Element/Sky/Test/EditorStateSingleWriter.test.ts",
-
 				"skips legacy active/visible/tab forwarders but still applies text edits",
 			)],
 
@@ -1691,7 +1483,6 @@ pub fn Rows() -> &'static [Row] {
 
 			Negative_Controls:CONFORMANCE_NEGATIVE,
 		},
-
 		Row {
 			ID:"ui.format-once",
 
@@ -1713,7 +1504,6 @@ pub fn Rows() -> &'static [Row] {
 
 			Negative_Controls:CONFORMANCE_NEGATIVE,
 		},
-
 		Row {
 			ID:"ui.toast-once-per-request",
 
@@ -1735,7 +1525,6 @@ pub fn Rows() -> &'static [Row] {
 
 			Negative_Controls:CONFORMANCE_NEGATIVE,
 		},
-
 		Row {
 			ID:"ui.dialog-once-per-request",
 
@@ -1757,7 +1546,6 @@ pub fn Rows() -> &'static [Row] {
 
 			Negative_Controls:CONFORMANCE_NEGATIVE,
 		},
-
 		Row {
 			ID:"ui.command-executed-once",
 
@@ -1773,7 +1561,6 @@ pub fn Rows() -> &'static [Row] {
 
 			Vitest_Tests:&[Test(
 				"Element/Sky/Test/CommandsBridge.test.ts",
-
 				"executes round-trip payloads and resolves the command result",
 			)],
 
@@ -1783,7 +1570,6 @@ pub fn Rows() -> &'static [Row] {
 
 			Negative_Controls:CONFORMANCE_NEGATIVE,
 		},
-
 		Row {
 			ID:"ui.language-providers-unique",
 
@@ -1799,7 +1585,6 @@ pub fn Rows() -> &'static [Row] {
 
 			Vitest_Tests:&[Test(
 				"Element/Sky/Test/LanguageFeatures.test.ts",
-
 				"makes stock MainThreadLanguageFeatures the single owner of every provider and refresh event",
 			)],
 
@@ -1809,7 +1594,6 @@ pub fn Rows() -> &'static [Row] {
 
 			Negative_Controls:CONFORMANCE_NEGATIVE,
 		},
-
 		Row {
 			ID:"ui.extension-host-clean",
 
@@ -1831,7 +1615,6 @@ pub fn Rows() -> &'static [Row] {
 
 			Negative_Controls:CONFORMANCE_NEGATIVE,
 		},
-
 		Row {
 			ID:"ui.package-binding",
 
@@ -1845,7 +1628,6 @@ pub fn Rows() -> &'static [Row] {
 
 			Unit_Tests:&[
 				Test(SCENARIO_TESTS_FILE, "Evaluates_Conformance_Invariants"),
-
 				Test(SCENARIO_TESTS_FILE, "Evaluates_ProductionParity_Binding"),
 			],
 
@@ -1859,7 +1641,6 @@ pub fn Rows() -> &'static [Row] {
 				"Element/Maintain/Test/Scenario.rs#Evaluates_ProductionParity_Binding",
 			)],
 		},
-
 		Row {
 			ID:"ui.terminal-output",
 
@@ -1881,7 +1662,6 @@ pub fn Rows() -> &'static [Row] {
 
 			Negative_Controls:ASSERTION_NEGATIVE,
 		},
-
 		Row {
 			ID:"bugclass.session-scope",
 
@@ -1897,7 +1677,6 @@ pub fn Rows() -> &'static [Row] {
 
 			Vitest_Tests:&[Test(
 				"Element/Common/tests/SessionScope.test.ts",
-
 				"two restarts leave no stale handles, providers or terminal owners",
 			)],
 
@@ -1909,7 +1688,6 @@ pub fn Rows() -> &'static [Row] {
 				"Element/Common/tests/SessionScope.test.ts#two restarts leave no stale handles, providers or terminal owners",
 			)],
 		},
-
 		Row {
 			ID:"meta.verification-matrix",
 
@@ -1921,15 +1699,12 @@ pub fn Rows() -> &'static [Row] {
 
 			Structural_Gates:&[
 				Validator("verification-matrix"),
-
 				Gate("VerificationMatrixCheck"),
 			],
 
 			Unit_Tests:&[
 				Test(MATRIX_TESTS, "Every_Declared_Row_Has_A_Check"),
-
 				Test(MATRIX_TESTS, "Registry_Maps_Every_Registered_Validator"),
-
 				Test(MATRIX_TESTS, "Probe_Without_Negative_Control_Fails"),
 			],
 
@@ -1943,7 +1718,6 @@ pub fn Rows() -> &'static [Row] {
 				"Element/Maintain/Configuration/Source/VerificationMatrix/Tests.rs#Probe_Without_Negative_Control_Fails",
 			)],
 		},
-
 		Row {
 			ID:"bugclass.object-ownership",
 
@@ -1958,13 +1732,10 @@ pub fn Rows() -> &'static [Row] {
 			Unit_Tests:&[
 				Test(
 					"Element/Common/Configuration/Source/ObjectOwnership/Test.rs",
-
 					"Authored_Table_Validates_And_Covers_Every_Family",
 				),
-
 				Test(
 					"Element/Common/Configuration/Source/ObjectOwnership/Test.rs",
-
 					"Duplicate_Prefix_And_Missing_Family_Are_Refused",
 				),
 			],
@@ -1979,7 +1750,6 @@ pub fn Rows() -> &'static [Row] {
 				"Element/Common/Configuration/Source/ObjectOwnership/Test.rs#Duplicate_Prefix_And_Missing_Family_Are_Refused",
 			)],
 		},
-
 		Row {
 			ID:"bugclass.readiness-literals",
 
@@ -2001,7 +1771,6 @@ pub fn Rows() -> &'static [Row] {
 
 			Negative_Controls:&[],
 		},
-
 		Row {
 			ID:"bugclass.port-channel-literals",
 
@@ -2023,7 +1792,6 @@ pub fn Rows() -> &'static [Row] {
 
 			Negative_Controls:&[],
 		},
-
 		Row {
 			ID:"bugclass.generated-doc-links",
 
@@ -2038,13 +1806,10 @@ pub fn Rows() -> &'static [Row] {
 			Unit_Tests:&[
 				Test(
 					"Element/Maintain/Configuration/Source/Validate/Check/Doc_Links.rs",
-
 					"GeneratedReferencesExcludeTemplatesAndUpstreamPaths",
 				),
-
 				Test(
 					"Element/Maintain/Configuration/Source/Validate/Check/Doc_Links.rs",
-
 					"NormalizeResolvesParentSegments",
 				),
 			],
@@ -2057,7 +1822,6 @@ pub fn Rows() -> &'static [Row] {
 
 			Negative_Controls:&[],
 		},
-
 		Row {
 			ID:"bugclass.execution-spawn",
 
@@ -2079,7 +1843,6 @@ pub fn Rows() -> &'static [Row] {
 
 			Negative_Controls:&[],
 		},
-
 		Row {
 			ID:"bugclass.reload-lifecycle",
 
@@ -2108,9 +1871,7 @@ pub fn Rows() -> &'static [Row] {
 
 /// Known bug-class rules with no effective registered check yet.
 pub fn Gaps() -> &'static [Gap] {
-
-	static GAPS:&[Gap] = &[
-	];
+	static GAPS:&[Gap] = &[];
 
 	GAPS
 }

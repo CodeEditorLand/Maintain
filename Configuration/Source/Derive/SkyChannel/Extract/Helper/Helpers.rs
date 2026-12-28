@@ -15,7 +15,6 @@
 ///
 /// Returns `Err` when `Text` does not parse.
 pub fn Fn(Text:&str, Path:&str) -> Result<Vec<Helper>, Vec<String>> {
-
 	if Legacy(Text) {
 		return Ok(Vec::new());
 	}
@@ -50,7 +49,6 @@ pub fn Fn(Text:&str, Path:&str) -> Result<Vec<Helper>, Vec<String>> {
 					.Found
 					.iter()
 					.any(|Each| Each.File == self.File && Each.Path == Path)
-
 				{
 					self.Found.push(Helper {
 						File:self.File.to_string(),
@@ -123,7 +121,6 @@ pub fn Fn(Text:&str, Path:&str) -> Result<Vec<Helper>, Vec<String>> {
 	) -> bool {
 		if let Ok(Block) =
 			syn::parse2::<syn::Block>(quote::quote! { { #Stream } })
-
 		{
 			let mut Collector =
 				HelperCollector { File, Found:std::mem::take(Found) };
@@ -137,7 +134,6 @@ pub fn Fn(Text:&str, Path:&str) -> Result<Vec<Helper>, Vec<String>> {
 
 		if let Ok(Expression) =
 			syn::parse2::<syn::Expr>(quote::quote! { match __Land { #Stream } })
-
 		{
 			let mut Collector =
 				HelperCollector { File, Found:std::mem::take(Found) };

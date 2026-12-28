@@ -35,7 +35,6 @@ use std::{
 
 /// Derive the ownership map for one Land root.
 pub fn Build(Root:&Path) -> Result<super::Model::Map, String> {
-
 	let Ledger = crate::Gate::Generation::Discover::Generation_Read::Fn(Root)?;
 
 	let mut Producers = Collect_Producers(&Ledger);
@@ -101,7 +100,6 @@ pub fn Build(Root:&Path) -> Result<super::Model::Map, String> {
 
 		Artifacts.insert(
 			Relative.clone(),
-
 			super::Model::Artifact {
 				Path:Relative.clone(),
 				Kind:String::from("Unowned"),
@@ -147,7 +145,6 @@ pub fn Build(Root:&Path) -> Result<super::Model::Map, String> {
 				.Inputs
 				.iter()
 				.any(|Input| Input_Matches(Input, &Row.Path))
-
 			{
 				Consumers.insert(Producer.ID.clone());
 
@@ -181,7 +178,6 @@ pub fn Build(Root:&Path) -> Result<super::Model::Map, String> {
 fn Collect_Producers(
 	Ledger:&crate::Gate::Generation::Model::Generation_Ledger::Struct,
 ) -> Vec<super::Model::Producer> {
-
 	let mut Producers:Vec<super::Model::Producer> = Vec::new();
 
 	for Row in &Ledger.Generators {
@@ -239,7 +235,6 @@ fn Collect_Declared(
 
 	Artifacts:&mut BTreeMap<String, super::Model::Artifact>,
 ) {
-
 	let mut Seen:BTreeSet<String> = BTreeSet::new();
 
 	for Raw in &Producer.Outputs {
@@ -256,17 +251,15 @@ fn Collect_Declared(
 		}
 
 		if Relative.starts_with("Target/Knowledge.redb#") {
-			let Exists = Root.join(Common::Profile::Layout::Build::StoreFile::Const).is_file();
+			let Exists = Root
+				.join(Common::Profile::Layout::Build::StoreFile::Const)
+				.is_file();
 
 			Insert_Declared(
 				Artifacts,
-
 				&Relative,
-
 				Producer,
-
 				"RuntimeStore",
-
 				Exists,
 			);
 
@@ -293,13 +286,9 @@ fn Collect_Declared(
 			if Files.is_empty() {
 				Insert_Declared(
 					Artifacts,
-
 					&Relative,
-
 					Producer,
-
 					"Directory",
-
 					true,
 				);
 
@@ -328,13 +317,9 @@ fn Collect_Declared(
 		} else {
 			Insert_Declared(
 				Artifacts,
-
 				&Relative,
-
 				Producer,
-
 				"BuildOutput",
-
 				false,
 			);
 		}
@@ -353,7 +338,6 @@ fn Insert_Declared(
 
 	Exists:bool,
 ) {
-
 	if Artifacts.contains_key(Relative) {
 		return;
 	}
@@ -368,7 +352,6 @@ fn Insert_Declared(
 
 	let Certificate = if Relative == Producer.Certificate
 		|| super::Contract::Is_Certificate(Relative)
-
 	{
 		Producer.Certificate.clone()
 	} else {
@@ -379,7 +362,6 @@ fn Insert_Declared(
 
 	Artifacts.insert(
 		Relative.to_string(),
-
 		super::Model::Artifact {
 			Path:Relative.to_string(),
 			Kind:Kind.to_string(),
@@ -405,8 +387,8 @@ fn Collect_Runtime(
 
 	Artifacts:&mut BTreeMap<String, super::Model::Artifact>,
 ) {
-
-	let Store_Exists = Root.join(Common::Profile::Layout::Build::StoreFile::Const).is_file();
+	let Store_Exists =
+		Root.join(Common::Profile::Layout::Build::StoreFile::Const).is_file();
 
 	for Kind in Store::Derived::Kind::All() {
 		let Name = Kind.Name();
@@ -440,7 +422,6 @@ fn Collect_Runtime(
 
 /// Classify an artifact's format from its path and kind.
 pub fn Classify_Format(Path:&str, Kind:&str) -> &'static str {
-
 	if Kind == "RuntimeStore" {
 		return "Binary";
 	}
@@ -464,9 +445,7 @@ pub fn Classify_Format(Path:&str, Kind:&str) -> &'static str {
 			|| Name == "product.json"
 			|| Name == "tauri.conf.json"
 			|| Name.starts_with("tauri.conf.")
-
 			|| Path.starts_with("Element/Mountain/capabilities/")
-
 		{
 			return "JSONAllowed";
 		}
@@ -474,7 +453,6 @@ pub fn Classify_Format(Path:&str, Kind:&str) -> &'static str {
 		for Rule in crate::Validate::Check::JSON_Boundary::Rules {
 			if crate::Validate::Check::JSON_Boundary::Pattern_Matches(
 				Rule.Pattern,
-
 				Path,
 			) {
 				return match Rule.Class {
@@ -496,13 +474,9 @@ pub fn Classify_Format(Path:&str, Kind:&str) -> &'static str {
 	}
 
 	if Lower.ends_with(".ts")
-
 		|| Lower.ends_with(".tsx")
-
 		|| Lower.ends_with(".mts")
-
 		|| Lower.ends_with(".cts")
-
 	{
 		return "TypedTypeScript";
 	}
@@ -520,11 +494,8 @@ pub fn Classify_Format(Path:&str, Kind:&str) -> &'static str {
 	}
 
 	if Lower.ends_with(".bin")
-
 		|| Lower.ends_with(".wasm")
-
 		|| Lower.ends_with(".redb")
-
 	{
 		return "Binary";
 	}
@@ -534,7 +505,6 @@ pub fn Classify_Format(Path:&str, Kind:&str) -> &'static str {
 
 /// Whether a producer input declares the given artifact path.
 pub fn Input_Matches(Input:&str, Path:&str) -> bool {
-
 	let Input = Input.trim();
 
 	if Input.is_empty() {
@@ -562,7 +532,6 @@ pub fn Input_Matches(Input:&str, Path:&str) -> bool {
 
 /// Render one path relative to the root with forward slashes.
 pub fn Relative_Path(Root:&Path, At:&Path) -> String {
-
 	At.strip_prefix(Root).unwrap_or(At).to_string_lossy().replace('\\', "/")
 }
 
@@ -575,7 +544,6 @@ fn Walk_Generated(
 
 	Skip_Test:bool,
 ) {
-
 	let Ok(Entries) = std::fs::read_dir(Directory) else {
 		return;
 	};
@@ -594,12 +562,9 @@ fn Walk_Generated(
 
 			if matches!(
 				Name.as_ref(),
-
 				"Documentation" | "Target" | "node_modules" | ".git"
 			) || Is_Transient_Directory(Name.as_ref())
-
 				|| (Skip_Test && Name == "Test")
-
 			{
 				continue;
 			}
@@ -618,7 +583,6 @@ fn Walk_Generated(
 }
 
 fn Walk_Element_Generated(Directory:&Path, Root:&Path, Out:&mut Vec<String>) {
-
 	let Ok(Entries) = std::fs::read_dir(Directory) else {
 		return;
 	};
@@ -640,10 +604,8 @@ fn Walk_Element_Generated(Directory:&Path, Root:&Path, Out:&mut Vec<String>) {
 
 		if matches!(
 			Name.as_ref(),
-
 			"Documentation" | "Target" | "node_modules" | ".git" | "Test"
 		) || Is_Transient_Directory(Name.as_ref())
-
 		{
 			continue;
 		}
@@ -665,7 +627,6 @@ fn Walk_Element_Generated(Directory:&Path, Root:&Path, Out:&mut Vec<String>) {
 }
 
 fn Walk_Files(Directory:&Path, Out:&mut Vec<PathBuf>) {
-
 	let Ok(Entries) = std::fs::read_dir(Directory) else {
 		return;
 	};
@@ -684,10 +645,8 @@ fn Walk_Files(Directory:&Path, Out:&mut Vec<PathBuf>) {
 
 			if matches!(
 				Name.as_ref(),
-
 				"Documentation" | "Target" | "node_modules" | ".git"
 			) || Is_Transient_Directory(Name.as_ref())
-
 			{
 				continue;
 			}

@@ -6,22 +6,15 @@
 /// unsupported.
 #[test]
 fn Fn() {
-
 	let Text = concat!(
 		"services.set(IFileService, fileService);\n",
-
 		"export function Setup() {\n",
-
 		"	registerSingleton(ILoggerService, LoggerService, \
 		 InstantiationType.Delayed);\n",
 		"	if (supportsTelemetry()) {\n",
-
 		"		services.set(IServerTelemetryService, telemetryService);\n",
-
 		"	}\n",
-
 		"}\n",
-
 		"services.set(IUnreadable, makeService());\n",
 	);
 
@@ -30,9 +23,7 @@ fn Fn() {
 
 	assert_eq!(
 		Bindings.len(),
-
 		2,
-
 		"the top-level and function-body bindings are read"
 	);
 
@@ -42,7 +33,6 @@ fn Fn() {
 				&& Each.Kind == "Collection"
 				&& Each.Lifecycle == "Instance"
 		}),
-
 		"a top-level services.set binding is a collection edge"
 	);
 
@@ -52,13 +42,11 @@ fn Fn() {
 				&& Each.Kind == "Singleton"
 				&& Each.Lifecycle == "Delayed"
 		}),
-
 		"a function-body registerSingleton keeps its lifecycle"
 	);
 
 	assert!(
 		!Bindings.iter().any(|Each| Each.Service == "IServerTelemetryService"),
-
 		"the if-block binding is omitted"
 	);
 
@@ -67,7 +55,6 @@ fn Fn() {
 
 	assert_eq!(
 		Receipt.Candidate, 3,
-
 		"every registration-shaped call is a candidate"
 	);
 
@@ -75,7 +62,6 @@ fn Fn() {
 
 	assert_eq!(
 		Receipt.Unsupported, 1,
-
 		"the unreadable implementation is unsupported"
 	);
 }

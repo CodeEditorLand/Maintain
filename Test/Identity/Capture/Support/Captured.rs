@@ -2,7 +2,6 @@
 
 /// The record this checkout produces.
 pub(crate) fn Fn() -> Struct {
-
 	Capture::Fn(&crate::Support::InventoryOf::Fn(), Environment)
 		.expect("the capture reads this package")
 		.0

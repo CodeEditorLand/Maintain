@@ -35,12 +35,10 @@ use LibraryMaintain::Build::Resolution::Profile_Descriptor::{
 };
 
 fn Root() -> std::path::PathBuf {
-
 	LibraryMaintain::Runtime::Root::Fn::Fn().expect("Land root")
 }
 
 fn Features_Of(Relative:&str) -> BTreeMap<String, Vec<String>> {
-
 	let Text = std::fs::read_to_string(Root().join(Relative))
 		.expect("read Cargo manifest");
 
@@ -69,14 +67,12 @@ fn Features_Of(Relative:&str) -> BTreeMap<String, Vec<String>> {
 }
 
 fn Descriptor_Named(Name:&str) -> Descriptor {
-
 	*LibraryMaintain::Build::Resolution::Profile_Descriptor::Find(Name)
 		.unwrap_or_else(|| panic!("descriptor {Name} exists"))
 }
 
 #[test]
 fn All_Descriptors_Pass_Invariants() {
-
 	let Descriptors =
 		LibraryMaintain::Build::Resolution::Profile_Descriptor::All();
 
@@ -86,20 +82,15 @@ fn All_Descriptors_Pass_Invariants() {
 
 	assert!(
 		Findings.is_empty(),
-
 		"profile invariant failures:\n{}",
-
 		Findings.join("\n")
 	);
 
 	for Descriptor in Descriptors {
 		assert!(
 			Invariants::Check(Descriptor).is_empty(),
-
 			"{}: {:?}",
-
 			Descriptor.Name,
-
 			Invariants::Check(Descriptor)
 		);
 	}
@@ -107,7 +98,6 @@ fn All_Descriptors_Pass_Invariants() {
 
 #[test]
 fn Rest_Kind_Reactor_Profiles_Select_RestReactorBuild() {
-
 	let Descriptors =
 		LibraryMaintain::Build::Resolution::Profile_Descriptor::All();
 
@@ -134,23 +124,18 @@ fn Rest_Kind_Reactor_Profiles_Select_RestReactorBuild() {
 
 		assert_eq!(
 			Count,
-
 			match Is_Rest_Reactor {
 				true => 1,
 
 				false => 0,
 			},
-
 			"{}: RestReactorBuild count",
-
 			Descriptor.Name
 		);
 
 		assert!(
 			!Descriptor.Route_Features.contains(&"RestReactorBuild"),
-
 			"{}: RestReactorBuild must not be a Route_Feature",
-
 			Descriptor.Name
 		);
 
@@ -163,24 +148,19 @@ fn Rest_Kind_Reactor_Profiles_Select_RestReactorBuild() {
 
 	let Findings = Invariants::Check_All_Declared(
 		Descriptors,
-
 		&Mountain_Names,
-
 		&Rest_Names,
 	);
 
 	assert!(
 		Findings.is_empty(),
-
 		"declared feature failures:\n{}",
-
 		Findings.join("\n")
 	);
 }
 
 #[test]
 fn Invalid_Combinations_Are_Refused() {
-
 	let Production = Descriptor_Named("production");
 
 	assert!(Invariants::Check(&Production).is_empty());
@@ -194,7 +174,6 @@ fn Invalid_Combinations_Are_Refused() {
 
 	assert!(
 		Reasons.iter().any(|Each| Each.contains("name/base/reactor/icon")),
-
 		"{Reasons:?}"
 	);
 
@@ -210,7 +189,6 @@ fn Invalid_Combinations_Are_Refused() {
 
 	assert!(
 		Reasons.iter().any(|Each| Each.contains("Rest-kind Reactor")),
-
 		"{Reasons:?}"
 	);
 
@@ -218,7 +196,6 @@ fn Invalid_Combinations_Are_Refused() {
 		Reasons
 			.iter()
 			.any(|Each| Each.contains("canonical feature composition")),
-
 		"{Reasons:?}"
 	);
 
@@ -234,7 +211,6 @@ fn Invalid_Combinations_Are_Refused() {
 
 	assert!(
 		Reasons.iter().any(|Each| Each.contains("Rest-kind Reactor")),
-
 		"{Reasons:?}"
 	);
 
@@ -254,7 +230,6 @@ fn Invalid_Combinations_Are_Refused() {
 		Reasons.iter().any(|Each| {
 			Each.contains("Route_Features") && Each.contains("RouteEmbedded")
 		}),
-
 		"{Reasons:?}"
 	);
 
@@ -267,7 +242,6 @@ fn Invalid_Combinations_Are_Refused() {
 
 	assert!(
 		Reasons.iter().any(|Each| Each.contains("Tauri-shell mapping failed")),
-
 		"{Reasons:?}"
 	);
 
@@ -286,7 +260,6 @@ fn Invalid_Combinations_Are_Refused() {
 		Reasons
 			.iter()
 			.any(|Each| Each.contains("Electron-shell mapping failed")),
-
 		"{Reasons:?}"
 	);
 
@@ -308,7 +281,6 @@ fn Invalid_Combinations_Are_Refused() {
 		Reasons.iter().any(|Each| {
 			Each.contains("NotADeclaredFeature") && Each.contains("Mountain")
 		}),
-
 		"{Reasons:?}"
 	);
 
@@ -321,7 +293,6 @@ fn Invalid_Combinations_Are_Refused() {
 		Missing_Last
 			.iter()
 			.any(|Each| Each.contains("no generated -reactor variation")),
-
 		"{Missing_Last:?}"
 	);
 
@@ -332,21 +303,17 @@ fn Invalid_Combinations_Are_Refused() {
 
 	assert!(
 		Duplicate.iter().any(|Each| Each.contains("duplicate descriptor name")),
-
 		"{Duplicate:?}"
 	);
 }
 
 #[test]
 fn Mountain_Umbrella_And_Route_Gates_Are_Enforced() {
-
 	let Mountain = Features_Of("Element/Mountain/Cargo.toml");
 
 	assert!(
 		Invariants::Check_Mountain_Features(&Mountain).is_empty(),
-
 		"{:?}",
-
 		Invariants::Check_Mountain_Features(&Mountain)
 	);
 
@@ -359,10 +326,8 @@ fn Mountain_Umbrella_And_Route_Gates_Are_Enforced() {
 	assert!(
 		Reasons.iter().any(|Each| {
 			Each.contains("RouteEmbedded")
-
 				&& Each.contains("not a declared feature")
 		}),
-
 		"{Reasons:?}"
 	);
 
@@ -378,7 +343,6 @@ fn Mountain_Umbrella_And_Route_Gates_Are_Enforced() {
 		Reasons.iter().any(|Each| {
 			Each.contains("ReactorBackend") && Each.contains("ReactorIPC")
 		}),
-
 		"{Reasons:?}"
 	);
 
@@ -396,14 +360,12 @@ fn Mountain_Umbrella_And_Route_Gates_Are_Enforced() {
 		Reasons.iter().any(|Each| {
 			Each.contains("FeatureCore") && Each.contains("RouteEmbedded")
 		}),
-
 		"{Reasons:?}"
 	);
 }
 
 #[test]
 fn Host_Facts_Apply_Only_To_Tauri_Shells() {
-
 	let Descriptors =
 		LibraryMaintain::Build::Resolution::Profile_Descriptor::All();
 
@@ -424,26 +386,21 @@ fn Host_Facts_Apply_Only_To_Tauri_Shells() {
 	assert!(
 		Findings.iter().any(|Each| {
 			Each.contains("production-sidecar")
-
 				&& Each.contains("capability requirement")
 		}),
-
 		"{Findings:?}"
 	);
 
 	assert!(
 		Findings.iter().any(|Each| {
 			Each.contains("production-sidecar")
-
 				&& Each.contains("plugin requirement")
 		}),
-
 		"{Findings:?}"
 	);
 
 	assert!(
 		!Findings.iter().any(|Each| Each.contains("debug-electron")),
-
 		"Electron/Browser/Node profiles do not require the Tauri capability surface"
 	);
 
@@ -458,7 +415,6 @@ fn Host_Facts_Apply_Only_To_Tauri_Shells() {
 
 #[test]
 fn Generated_Descriptors_Carry_Compile_Time_Assertions() {
-
 	let Text = std::fs::read_to_string(
 		Root().join(".config/land/generated/Profile_Descriptors.rs"),
 	)
@@ -469,30 +425,21 @@ fn Generated_Descriptors_Carry_Compile_Time_Assertions() {
 
 	assert_eq!(
 		Count,
-
 		96 * 7,
-
 		"each of the 96 descriptors emits one const assertion per invariant predicate"
 	);
 
 	for Predicate in [
 		"Name_Reactor_Consistent",
-
 		"Feature_Composition_Consistent",
-
 		"Route_Gates_Consistent",
-
 		"Host_Consistent",
-
 		"Tauri_Consistent",
-
 		"Electron_Consistent",
-
 		"Rest_Reactor_Consistent",
 	] {
 		assert!(
 			Text.contains(&format!("super::Invariants::{Predicate}(&Const[")),
-
 			"generated descriptors emit {Predicate} assertions"
 		);
 	}

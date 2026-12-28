@@ -4,7 +4,6 @@
 pub(crate) fn Fn(
 	Root:&Path,
 ) -> Gate::Generation::Model::Generation_Ledger::Struct {
-
 	let At = Root.join("Element/Maintain/Model/Generation.json");
 
 	serde_json::from_str(

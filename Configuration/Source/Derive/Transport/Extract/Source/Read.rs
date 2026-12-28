@@ -11,7 +11,6 @@
 
 /// Read one file relative to the Land root.
 pub(crate) fn Fn(LandRoot:&Path, Relative:&str) -> Type<String> {
-
 	std::fs::read_to_string(&LandRoot.join(Relative)).map_err(|Why| {
 		Enum::Manifest(format!("transport: cannot read `{Relative}`: {Why}"))
 	})

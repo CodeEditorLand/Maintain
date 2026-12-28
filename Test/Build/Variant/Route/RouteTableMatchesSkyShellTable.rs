@@ -2,26 +2,16 @@
 
 #[test]
 fn Fn() {
-
 	let Expected = [
 		("Browser", "R1"),
-
 		("BrowserProxy", "R8"),
-
 		("Electron", "R7"),
-
 		("Mountain", "R3"),
-
 		("Node", "R33"),
-
 		("Bundled/Browser", "R40"),
-
 		("Bundled/Electron", "R7"),
-
 		("Bundled/Sessions", "R40"),
-
 		("Bundled/Workbench", "R30"),
-
 		("Mountain/WebviewHost", "R35"),
 	];
 
@@ -30,7 +20,6 @@ fn Fn() {
 	for (Shell, Route) in Expected {
 		assert!(
 			Shells().iter().any(|Each| Each == Shell),
-
 			"shell {Shell} is declared in Shells"
 		);
 
@@ -39,7 +28,6 @@ fn Fn() {
 }
 
 use bbtree::unsync::BBTreeMap;
-
 use LibraryMaintain::{
 	Build::Resolution::Variant::{
 		Route::{

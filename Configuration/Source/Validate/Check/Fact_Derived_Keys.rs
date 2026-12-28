@@ -15,14 +15,12 @@
 //!   `crate::Derive::FactKeys::Check::At::Fn(&Root)` — which recomputes both
 //!   artifacts through `Compute::Fn` and compares the committed `Keys.rs` and
 //!   certificate text (including their input/output digests, sorted/unique
-//!   first-appearance `LanguageFeatureChannels` and counts) —
-//!   and maps a refusal into one error finding. This keeps one derivation
-//!   machine for generator, `Maintain FactKeys --Check` and `Maintain
-//!   Validate`.
+//!   first-appearance `LanguageFeatureChannels` and counts) — and maps a
+//!   refusal into one error finding. This keeps one derivation machine for
+//!   generator, `Maintain FactKeys --Check` and `Maintain Validate`.
 //! - It keeps only the consumer checks: the migrated consumers
-//!   (`Routing/Channels.rs`) no longer carry a
-//!   string-literal key array and reference `Generated_Fact_Keys` (warning
-//!   until the migration lands).
+//!   (`Routing/Channels.rs`) no longer carry a string-literal key array and
+//!   reference `Generated_Fact_Keys` (warning until the migration lands).
 //! - `MUST` skip cleanly (info) while neither the generator output nor the
 //!   certificate exists.
 //! - `MUST NOT` write; regeneration belongs to `Maintain FactKeys`.
@@ -54,7 +52,6 @@ const Consumers:&[&str] = &[
 
 /// Run the fact-derived key freshness and consumer checks; returns a report.
 pub fn Run(Options:&Options::Struct) -> Report::Report {
-
 	let Root = Options.Root_Path();
 
 	let mut Report = Report::Report::New("fact-keys");
@@ -66,7 +63,6 @@ pub fn Run(Options:&Options::Struct) -> Report::Report {
 	if !Is_File(&Certificate_Path) && !Is_File(&Output_Path) {
 		Report.Info(
 			"fact-derived keys",
-
 			&format!(
 				"{Certificate_Relative} not generated yet (derive-keys-from-facts); skipped"
 			),
@@ -105,7 +101,6 @@ pub fn Run(Options:&Options::Struct) -> Report::Report {
 			Err(Error) => {
 				Report.Warn(
 					"fact-key consumer read failed",
-
 					&format!("{Relative}: {Error}"),
 				);
 
@@ -117,7 +112,6 @@ pub fn Run(Options:&Options::Struct) -> Report::Report {
 			Err(Error) => {
 				Report.Warn(
 					"fact-key consumer parse failed",
-
 					&format!("{Relative}: {Error}"),
 				)
 			},
@@ -134,7 +128,6 @@ pub fn Run(Options:&Options::Struct) -> Report::Report {
 				} else if !Text.contains("Generated_Fact_Keys") {
 					Report.Warn(
 						"consumer does not reference Generated_Fact_Keys",
-
 						Relative,
 					);
 				} else {
@@ -142,7 +135,6 @@ pub fn Run(Options:&Options::Struct) -> Report::Report {
 						&format!(
 							"{Relative} is a thin re-export of the generated key table"
 						),
-
 						"",
 					);
 				}

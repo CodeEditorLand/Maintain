@@ -7,37 +7,21 @@
 /// derives the live set from that source table when it is available.
 pub const Const:&[&str] = &[
 	"Server",
-
 	"Static",
-
 	"Sidecar",
-
 	"Bundled",
-
 	"IPC",
-
 	"Remote",
-
 	"Legacy",
-
 	"Embedded",
-
 	"Minimal",
-
 	"Headless",
-
 	"Worker",
-
 	"Offline",
-
 	"VinegRPC",
-
 	"VinegRPCWeb",
-
 	"SkyVinegRPCWeb",
-
 	"BundledVinegRPCWeb",
-
 	"WorkerVinegRPCWeb",
 ];
 
@@ -50,7 +34,6 @@ const WIND_ROUTE_PRESETS:&str =
 /// Derived from Wind's `RoutePresets.ts` (`const Value` keys) when the source
 /// is readable; otherwise falls back to the authored [`Const`] list.
 pub fn List() -> &'static [String] {
-
 	static LIST:OnceLock<Vec<String>> = OnceLock::new();
 
 	LIST.get_or_init(|| {
@@ -60,7 +43,6 @@ pub fn List() -> &'static [String] {
 				std::fs::read_to_string(LandRoot.join(WIND_ROUTE_PRESETS)).ok()
 			})
 			.and_then(|Text| Names(&Text))
-
 		{
 			Some(Names) => Names,
 
@@ -76,7 +58,6 @@ pub fn List() -> &'static [String] {
 /// object; nested row fields are indented further and ignored. Returns `None`
 /// when the table cannot be located or carries no keys.
 fn Names(Text:&str) -> Option<Vec<String>> {
-
 	let mut Started = false;
 
 	let mut Out:Vec<String> = Vec::new();
@@ -84,9 +65,7 @@ fn Names(Text:&str) -> Option<Vec<String>> {
 	for Line in Text.lines() {
 		if !Started {
 			if Line.trim_start().starts_with("const Value")
-
 				&& Line.contains('=')
-
 			{
 				Started = true;
 			}
@@ -117,11 +96,9 @@ fn Names(Text:&str) -> Option<Vec<String>> {
 		let Key = Key.trim().trim_matches('"').trim_matches('\'');
 
 		if Key.is_empty()
-
 			|| !Key
 				.chars()
 				.all(|Each| Each.is_ascii_alphanumeric() || Each == '_')
-
 		{
 			continue;
 		}
@@ -152,37 +129,22 @@ mod Tests {
 		assert_eq!(
 			Names(concat!(
 				"const Value: Readonly<Record<string, MappingRow>> = {\n",
-
 				"\tBundled: {\n",
-
 				"\t\tCompile: [\"Static\", \"ExtensionHost\"],\n",
-
 				"\t\tShell: \"Tauri\",\n",
-
 				"\t},\n",
-
 				"\n",
-
 				"\tWorkerVinegRPCWeb: {\n",
-
 				"\t\tNested: {\n",
-
 				"\t\t\tInner: \"ignored\",\n",
-
 				"\t\t},\n",
-
 				"\t},\n",
-
 				"};\n",
-
 				"\n",
-
 				"export default Value;\n",
 			)),
-
 			Some(vec![
 				String::from("Bundled"),
-
 				String::from("WorkerVinegRPCWeb")
 			])
 		);
@@ -248,5 +210,4 @@ use crate::{
 	},
 	Runtime::Error::{Enum, Result::Type},
 };
-
 use self::Const as Presets;

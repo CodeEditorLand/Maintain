@@ -30,7 +30,6 @@ use super::{
 };
 
 fn Fact_Text() -> String {
-
 	let Fact = serde_json::json!({
 		"Extensions":[
 			{
@@ -88,7 +87,6 @@ fn Fact_Text() -> String {
 }
 
 fn NLS_Text() -> String {
-
 	serde_json::json!({
 		"darkLabel":"Acme Dark (Localized)",
 		"iconsLabel":"Acme Icons",
@@ -97,7 +95,6 @@ fn NLS_Text() -> String {
 }
 
 fn Fixture() -> InputFacts {
-
 	let Contributions:ContributionFact =
 		serde_json::from_str(&Fact_Text()).expect("fixture fact");
 
@@ -110,59 +107,40 @@ fn Fixture() -> InputFacts {
 	let mut Assets = vec![
 		Asset(
 			"Element/Mountain/app-icon.svg",
-
 			"icon-source",
-
 			&["Icon::Variant::Source_File", "Icon::Workbench::Render"],
 		),
-
 		Asset(
 			"Element/Mountain/app-icon-reactor.svg",
-
 			"icon-source",
-
 			&["Icon::Variant::Source_File", "Icon::Workbench::Render"],
 		),
-
 		Asset(
 			Facts::Codicon_Library_Path,
-
 			"codicon-definition",
-
 			&["Sky::Bridge::InstallUIRequests"],
 		),
-
 		Asset(
 			Facts::Codicon_Metadata_Path,
-
 			"codicon-definition",
-
 			&["Mountain::DebugREPL::Snapshot::Icons"],
 		),
-
 		Asset(
 			Facts::Gallery_Product_Path,
-
 			"gallery-product",
-
 			&["Rest::Extension::Builtin::Gallery::Configured"],
 		),
 	];
 
 	for Relative in [
 		"theme-acme/themes/dark.json",
-
 		"theme-acme/icons/acme.json",
-
 		"theme-acme/producticons/acme.json",
-
 		"theme-none/icons/plain.json",
 	] {
 		Assets.push(Asset(
 			&format!("{}/{Relative}", Facts::Editor_Extensions_Path),
-
 			"theme-file",
-
 			&["Sky::Bridge::InstallIconThemes"],
 		));
 	}
@@ -198,7 +176,6 @@ fn Fixture() -> InputFacts {
 }
 
 fn Asset(Path:&str, Kind:&str, Consumers:&[&str]) -> super::Model::AssetRow {
-
 	super::Model::AssetRow {
 		Path:Path.to_string(),
 
@@ -215,13 +192,11 @@ fn Asset(Path:&str, Kind:&str, Consumers:&[&str]) -> super::Model::AssetRow {
 }
 
 fn Output() -> super::Model::Output {
-
 	Compute::Fn(&Fixture()).expect("fixture compute")
 }
 
 #[test]
 fn Projects_MIME_Rows_And_Policy_Flags() {
-
 	let Computed = Output();
 
 	assert_eq!(Computed.Schema, Output_Schema);
@@ -232,13 +207,11 @@ fn Projects_MIME_Rows_And_Policy_Flags() {
 
 	assert_eq!(
 		Computed.Counts.AssetRequest,
-
 		Compute::Asset_Request_Extensions.len()
 	);
 
 	for (Row, Pair) in
 		Computed.MIME.iter().zip(Hosted::MIME::FromExtension::ROWS.iter())
-
 	{
 		let (Extension, MediaType) = *Pair;
 
@@ -282,7 +255,6 @@ fn Projects_MIME_Rows_And_Policy_Flags() {
 
 #[test]
 fn Resolves_Theme_Labels_In_Extension_And_Manifest_Order() {
-
 	let Computed = Output();
 
 	assert_eq!(Computed.Counts.Themes, 4);
@@ -295,11 +267,8 @@ fn Resolves_Theme_Labels_In_Extension_And_Manifest_Order() {
 		.map(|Row| {
 			(
 				Row.Directory.as_str(),
-
 				Row.Kind.as_str(),
-
 				Row.ID.as_str(),
-
 				Row.Label.as_str(),
 			)
 		})
@@ -307,14 +276,10 @@ fn Resolves_Theme_Labels_In_Extension_And_Manifest_Order() {
 
 	assert_eq!(
 		Rows,
-
 		vec![
 			("theme-acme", "theme", "Acme Dark", "Acme Dark (Localized)"),
-
 			("theme-acme", "iconTheme", "acme-icons", "Acme Icons"),
-
 			("theme-acme", "productIconTheme", "acme-product", "acme-product"),
-
 			("theme-none", "iconTheme", "Plain Icons", "Plain Icons"),
 		]
 	);
@@ -340,7 +305,6 @@ fn Resolves_Theme_Labels_In_Extension_And_Manifest_Order() {
 
 #[test]
 fn Renders_Deterministic_Rust_And_TypeScript_Tables() {
-
 	let Computed = Output();
 
 	let Rust_First = Render::Rust(&Computed);
@@ -349,7 +313,6 @@ fn Renders_Deterministic_Rust_And_TypeScript_Tables() {
 
 	assert!(Rust_First.contains(&format!(
 		"pub const DIGEST:&str = \"{}\";",
-
 		Computed.Digest
 	)));
 
@@ -367,7 +330,6 @@ fn Renders_Deterministic_Rust_And_TypeScript_Tables() {
 
 	assert!(TypeScript_First.contains(&format!(
 		"export const THEME_DIGEST: string = \"{}\";",
-
 		Computed.Digest
 	)));
 
@@ -381,14 +343,12 @@ fn Renders_Deterministic_Rust_And_TypeScript_Tables() {
 
 	assert!(
 		Invariants.iter().all(|Each| Each.Ok),
-
 		"invariants: {Invariants:?}"
 	);
 }
 
 #[test]
 fn Projects_Icon_Variants_And_Asset_Graph() {
-
 	let Computed = Output();
 
 	assert_eq!(Computed.Icons.len(), crate::Icon::Variant::Enum::All.len());
@@ -412,7 +372,6 @@ fn Projects_Icon_Variants_And_Asset_Graph() {
 
 		assert_eq!(
 			Row.Source,
-
 			format!("Element/Mountain/{}", Variant.Source_File())
 		);
 
@@ -449,7 +408,6 @@ fn Projects_Icon_Variants_And_Asset_Graph() {
 
 #[test]
 fn Detects_Missing_And_Unconsumed_Assets() {
-
 	let Mutated = Fixture();
 
 	let mut Changed = InputFacts {
@@ -499,7 +457,6 @@ fn Detects_Missing_And_Unconsumed_Assets() {
 
 #[test]
 fn Domain_Derives_From_Fixture_Caches_And_Verifies_Certificate() {
-
 	let Root = std::env::temp_dir()
 		.join(format!("land-asset-tables-test-{}", std::process::id()));
 
@@ -523,21 +480,13 @@ fn Domain_Derives_From_Fixture_Caches_And_Verifies_Certificate() {
 
 	for Relative in [
 		"Element/Mountain/app-icon.svg",
-
 		"Element/Mountain/app-icon-reactor.svg",
-
 		"Element/Sky/Public/product.json",
-
 		Facts::Codicon_Library_Path,
-
 		Facts::Codicon_Metadata_Path,
-
 		"theme-acme/themes/dark.json",
-
 		"theme-acme/icons/acme.json",
-
 		"theme-acme/producticons/acme.json",
-
 		"theme-none/icons/plain.json",
 	] {
 		let Target = if Relative.starts_with("theme-") {
@@ -576,7 +525,6 @@ fn Domain_Derives_From_Fixture_Caches_And_Verifies_Certificate() {
 
 	Rest::Fact::Upstream::Contribution::Write::Fn(
 		&Root.join(Facts::Contribution_Path),
-
 		&Contribution_Value,
 	)
 	.expect("publish fact");
@@ -584,7 +532,6 @@ fn Domain_Derives_From_Fixture_Caches_And_Verifies_Certificate() {
 	std::fs::write(
 		Root.join(Facts::Editor_Extensions_Path)
 			.join("theme-acme/package.nls.json"),
-
 		NLS_Text(),
 	)
 	.expect("write nls");
@@ -611,7 +558,6 @@ fn Domain_Derives_From_Fixture_Caches_And_Verifies_Certificate() {
 	assert_eq!(
 		<Domain as Hosted::Derivation::Domain>::Decode(&Encoded)
 			.expect("decode"),
-
 		First.Value
 	);
 
@@ -621,12 +567,9 @@ fn Domain_Derives_From_Fixture_Caches_And_Verifies_Certificate() {
 
 	let Certificate_Text = Render::Certificate_Text(
 		&Input,
-
 		&First.Value,
-
 		&[
 			(Render::Asset_Tables_Rust_Path, Rust_Text.as_str()),
-
 			(Render::Asset_Tables_TypeScript_Path, TypeScript_Text.as_str()),
 		],
 	);
@@ -638,9 +581,7 @@ fn Domain_Derives_From_Fixture_Caches_And_Verifies_Certificate() {
 
 	assert!(
 		Hosted::Certificate::Verify(&First.Certificate).is_empty(),
-
 		"{:?}",
-
 		Hosted::Certificate::Verify(&First.Certificate)
 	);
 
@@ -681,7 +622,6 @@ fn Domain_Derives_From_Fixture_Caches_And_Verifies_Certificate() {
 			Root.join(Render::Asset_Tables_Certificate_Path)
 		)
 		.expect("committed certificate"),
-
 		Certificate_Text
 	);
 
@@ -691,9 +631,7 @@ fn Domain_Derives_From_Fixture_Caches_And_Verifies_Certificate() {
 
 	assert!(
 		Hosted::Certificate::Fresh(&First.Certificate, &Root).is_empty(),
-
 		"{:?}",
-
 		Hosted::Certificate::Fresh(&First.Certificate, &Root)
 	);
 
@@ -701,7 +639,6 @@ fn Domain_Derives_From_Fixture_Caches_And_Verifies_Certificate() {
 
 	let Absent = format!(
 		"{}/theme-none/package.nls.json",
-
 		Facts::Editor_Extensions_Path
 	);
 
@@ -709,23 +646,18 @@ fn Domain_Derives_From_Fixture_Caches_And_Verifies_Certificate() {
 
 	assert!(
 		First.Value.Inputs.iter().all(|Row| Row.Kind == "File"),
-
 		"{:?}",
-
 		First.Value.Inputs
 	);
 
 	assert!(
 		First.Certificate.Inputs.iter().all(|Row| Row.Kind == "File"),
-
 		"{:?}",
-
 		First.Certificate.Inputs
 	);
 
 	assert_eq!(
 		First.Certificate.Metadata.get("AbsentOptionalInputs"),
-
 		Some(&serde_json::json!([Absent.clone()]))
 	);
 
@@ -735,7 +667,6 @@ fn Domain_Derives_From_Fixture_Caches_And_Verifies_Certificate() {
 	std::fs::write(
 		Root.join(Facts::Editor_Extensions_Path)
 			.join("theme-none/package.nls.json"),
-
 		"{\"unusedLabel\":\"Unused\"}",
 	)
 	.expect("write optional nls");
@@ -754,9 +685,7 @@ fn Domain_Derives_From_Fixture_Caches_And_Verifies_Certificate() {
 
 	assert!(
 		Hosted::Certificate::Fresh(&Appeared.Certificate, &Root).is_empty(),
-
 		"{:?}",
-
 		Hosted::Certificate::Fresh(&Appeared.Certificate, &Root)
 	);
 

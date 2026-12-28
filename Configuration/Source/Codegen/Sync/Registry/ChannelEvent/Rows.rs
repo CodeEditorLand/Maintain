@@ -21,16 +21,12 @@
 /// is missing from the Sky event table, a channel is missing from the channel
 /// registry or its route aliases/predicates, or a wire has no Mountain emitter.
 pub fn Fn(LandRoot:&Path, Emitted:&[ChannelRow::Struct]) -> Type<Vec<Row>> {
-
 	let Events = super::super::SkyEvent::Spelled::Fn(LandRoot)?;
 
 	let Channels = super::super::super::Mirror::Rows::Fn(
 		LandRoot,
-
 		ChannelSource::Const,
-
 		ChannelMacro::Const,
-
 		"channel",
 	)?;
 
@@ -41,18 +37,14 @@ pub fn Fn(LandRoot:&Path, Emitted:&[ChannelRow::Struct]) -> Type<Vec<Row>> {
 	let (Aliases, Predicates, ..) =
 		crate::Derive::Channel::Extract::RouteTable::Fn::Fn(
 			LandRoot,
-
 			&Text,
-
 			ChannelSource::Const,
 		)
 		.map_err(|Each| Enum::Manifest(Each.join("; ")))?;
 
 	let KnownChannel = |Name:&str| -> bool {
 		Channels.iter().any(|Each| Each.Wire.split(':').next() == Some(Name))
-
 			|| Aliases.iter().any(|Each| Each.Channel == Name)
-
 			|| Predicates.iter().any(|Each| Each.Prefix == Name)
 	};
 
@@ -65,13 +57,9 @@ pub fn Fn(LandRoot:&Path, Emitted:&[ChannelRow::Struct]) -> Type<Vec<Row>> {
 		if !KnownChannel(Each.Channel) {
 			return Err(Enum::Manifest(format!(
 				"{}: unknown channel `{}` for `{}::{}`",
-
 				ChannelSource::Const,
-
 				Each.Channel,
-
 				Each.Channel,
-
 				Each.Event
 			)));
 		}
@@ -83,13 +71,9 @@ pub fn Fn(LandRoot:&Path, Emitted:&[ChannelRow::Struct]) -> Type<Vec<Row>> {
 			.ok_or_else(|| {
 				Enum::Manifest(format!(
 					"{}: unknown SkyEvent variant `{}` for `{}::{}`",
-
 					SkyEventSource::Const,
-
 					Each.Variant,
-
 					Each.Channel,
-
 					Each.Event
 				))
 			})?;
@@ -97,7 +81,6 @@ pub fn Fn(LandRoot:&Path, Emitted:&[ChannelRow::Struct]) -> Type<Vec<Row>> {
 		if !EmittedWire(&Wire) {
 			return Err(Enum::Manifest(format!(
 				"{}: no Mountain emitter for `{}` (`{}::{}`)",
-
 				Wire, Wire, Each.Channel, Each.Event
 			)));
 		}
@@ -122,7 +105,6 @@ use crate::{
 	Derive::SkyChannel::Project::Channel as ChannelRow,
 	Runtime::Error::{Enum, Result::Type},
 };
-
 use super::{
 	Bindings,
 	Constants::{ChannelMacro, ChannelSource, SkyEventSource},

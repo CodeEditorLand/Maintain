@@ -17,7 +17,6 @@ pub(crate) fn Fn(
 
 	Watched:&mut usize,
 ) -> Result<(), String> {
-
 	let Rows = M!(Store::Knowledge::Session::Read(&Path) |> Default);
 
 	println!("{} session(s)", Rows.len());
@@ -25,7 +24,6 @@ pub(crate) fn Fn(
 	for Each in Rows {
 		println!(
 			"{} started={} ended={} revision={} selection={}",
-
 			Each.ID, Each.Started, Each.Ended, Each.Revision, Each.Selection
 		);
 	}

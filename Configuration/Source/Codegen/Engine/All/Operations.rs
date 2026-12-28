@@ -21,39 +21,22 @@
 /// Every generator pass, in the order the build runs them.
 pub const Const:&[(&str, Verb::Enum)] = &[
 	("Product", Verb::Enum::Product),
-
 	("Identity", Verb::Enum::Identity),
-
 	("Endpoint", Verb::Enum::Endpoint),
-
 	("Sync", Verb::Enum::Sync),
-
 	("Contract", Verb::Enum::Contract),
-
 	("Tier", Verb::Enum::Tier),
-
 	("DirectoryFence", Verb::Enum::DirectoryFence),
-
 	("Reverse", Verb::Enum::Reverse),
-
 	("MainThreadProtocol", Verb::Enum::MainThreadProtocol),
-
 	("SkyBridgeAdapters", Verb::Enum::SkyBridgeAdapters),
-
 	("Services", Verb::Enum::Services),
-
 	("Transport", Verb::Enum::Transport),
-
 	("DTO", Verb::Enum::DTO),
-
 	("DiagnosticRegistry", Verb::Enum::DiagnosticRegistry),
-
 	("EnvironmentRegistry", Verb::Enum::EnvironmentRegistry),
-
 	("URISchemeRegistry", Verb::Enum::URISchemeRegistry),
-
 	("TerminalRegistry", Verb::Enum::TerminalRegistry),
-
 	("ValueConverters", Verb::Enum::ValueConverters),
 ];
 

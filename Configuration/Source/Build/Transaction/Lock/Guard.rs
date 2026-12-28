@@ -2,7 +2,6 @@
 
 /// Holds the lock file open (and therefore locked) until the build finishes.
 pub struct Struct {
-
 	/// The lock file path that this guard owns.
 	pub(super) Path:PathBuf,
 

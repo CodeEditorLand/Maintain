@@ -50,7 +50,6 @@ use super::{
 /// Returns a message naming the source when configuration, pairings or a
 /// profile environment cannot be resolved.
 pub fn All(Root:&Path) -> Result<Vec<FeatureSnapshot>, String> {
-
 	let Config =
 		crate::Configuration::Load::Workspace::Fn(&Root.to_string_lossy())
 			.map_err(|Each| format!("Land configuration: {Each}"))?;
@@ -73,58 +72,44 @@ pub fn Available(
 
 	Capabilities:&BTreeMap<String, String>,
 ) -> bool {
-
 	if matches!(Row.Policy, Policy::Reactor | Policy::ReactorUmbrella)
-
 		&& !Profile.Reactor
 	{
 		return false;
 	}
 
 	if !Row.Hosts.is_empty()
-
 		&& !Row.Hosts.iter().any(|Each| *Each == Profile.Shell)
-
 	{
 		return false;
 	}
 
 	if !Row.Workbenches.is_empty()
-
 		&& !Row.Workbenches.iter().any(|Each| *Each == Profile.Workbench)
-
 	{
 		return false;
 	}
 
 	if !Row.ExtensionHosts.is_empty()
-
 		&& !Row.ExtensionHosts.iter().any(|Each| *Each == Profile.ExtensionHost)
-
 	{
 		return false;
 	}
 
 	if !Row.Transports.is_empty()
-
 		&& !Row.Transports.iter().any(|Each| *Each == Profile.Transport)
-
 	{
 		return false;
 	}
 
 	if !Row.Profiles.is_empty()
-
 		&& !Row.Profiles.iter().any(|Each| *Each == Profile.Base)
-
 	{
 		return false;
 	}
 
 	if !Row.Flavors.is_empty()
-
 		&& !Row.Flavors.iter().any(|Each| *Each == Profile.Flavor)
-
 	{
 		return false;
 	}
@@ -133,9 +118,7 @@ pub fn Available(
 		match Requirement.split_once('=') {
 			Some((Capability, Value)) => {
 				if Capabilities.get(Capability).map(String::as_str)
-
 					!= Some(Value)
-
 				{
 					return false;
 				}
@@ -153,7 +136,6 @@ pub fn Available(
 pub fn Capabilities_Of(
 	Profile:&crate::Template::Profiles::Resolve::Resolved,
 ) -> BTreeMap<String, String> {
-
 	let mut Out:BTreeMap<String, String> = BTreeMap::new();
 
 	for Row in Registry::Capabilities() {
@@ -175,7 +157,6 @@ pub fn Capabilities_Of(
 pub fn Snapshot(
 	Profile:&crate::Template::Profiles::Resolve::Resolved,
 ) -> FeatureSnapshot {
-
 	let Capabilities = Capabilities_Of(Profile);
 
 	let Derived:Vec<String> = Registry::Tier_Feature_Of(|Key| {
@@ -200,7 +181,6 @@ pub fn Snapshot(
 
 	Defines.insert(
 		String::from("__LandReactorBackend__"),
-
 		Profile.Reactor.to_string(),
 	);
 
@@ -242,7 +222,6 @@ pub fn Snapshot(
 			(true, false) => {
 				(
 					Availability::Unavailable,
-
 					String::from(
 						"enabled under FeatureCore; route branch inactive for this profile flavor",
 					),
@@ -270,7 +249,6 @@ pub fn Snapshot(
 			(false, false) => {
 				(
 					Availability::Unavailable,
-
 					String::from("not available for this profile/flavor"),
 				)
 			},
@@ -363,7 +341,6 @@ pub fn Snapshot(
 pub fn Effective_Features(
 	Profile:&crate::Template::Profiles::Resolve::Resolved,
 ) -> Vec<String> {
-
 	let Derived = Registry::Tier_Feature_Of(|Key| {
 		Profile.Environment.get(Key).map(String::as_str)
 	});
@@ -412,7 +389,6 @@ pub fn Effective_Features(
 pub fn Expand_Features<'a>(
 	Features:impl Iterator<Item = &'a str>,
 ) -> Vec<String> {
-
 	let mut Out:Vec<String> = Vec::new();
 
 	for Feature in Features {
@@ -425,7 +401,6 @@ pub fn Expand_Features<'a>(
 /// Append `ID` and every registered feature it requires (recursively) to
 /// `Out` unless already present.
 fn Expand(ID:&str, Out:&mut Vec<String>) {
-
 	if Out.iter().any(|Each| Each == ID) {
 		return;
 	}
@@ -444,7 +419,6 @@ fn Expand(ID:&str, Out:&mut Vec<String>) {
 /// The availability state of an enabled non-reactor feature selected by its
 /// strategy.
 fn Strategy_Availability(Strategy:Strategy) -> Availability {
-
 	match Strategy {
 		Strategy::UpstreamTypeScriptShim => Availability::UpstreamShim,
 
@@ -463,10 +437,8 @@ fn Strategy_Availability(Strategy:Strategy) -> Availability {
 /// implementation is a compiled Cargo feature rather than the non-reactor
 /// path).
 pub fn Is_Reactor_Feature(Row:&FeatureRow) -> bool {
-
 	matches!(
 		Row.Policy,
-
 		Policy::Reactor | Policy::ReactorUmbrella | Policy::BuildOnly
 	) || Row.Domain == "Reactor"
 }
@@ -474,12 +446,10 @@ pub fn Is_Reactor_Feature(Row:&FeatureRow) -> bool {
 /// Whether one capability row is declared (helper for callers holding only a
 /// name).
 pub fn Has_Capability(Name:&str) -> bool {
-
 	Registry::Find_Capability(Name).is_some()
 }
 
 /// The allowed values of one capability, or an empty list when unknown.
 pub fn Capability_Values(Row:&CapabilityRow) -> Vec<String> {
-
 	Row.Values.iter().map(|Each| (*Each).to_string()).collect()
 }

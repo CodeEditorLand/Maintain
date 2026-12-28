@@ -30,51 +30,33 @@
 /// First-party Rust source roots scanned for literal certificate builders.
 const Roots:&[&str] = &[
 	"Element/Maintain/Configuration/Source",
-
 	"Element/Rest/Configuration/Source",
-
 	"Element/Common/Configuration/Source",
-
 	"Element/Exchange/Configuration/Source",
-
 	"Element/Mountain/Configuration/Source",
-
 	"Substrate/Store/Source",
-
 	"Substrate/Hosted/Source",
-
 	"Substrate/Eliminate/Source",
 ];
 
 /// Directory names never descended into while scanning source roots.
 const Ignore_Dirs:&[&str] = &[
 	"node_modules",
-
 	"Target",
-
 	"target",
-
 	"Generated",
-
 	"generated",
-
 	"Documentation",
-
 	"Test",
-
 	"tests",
-
 	"dist",
-
 	".git",
-
 	"Dependency",
 ];
 
 /// Report every literal certificate construction and direct certificate JSON
 /// rendering outside the shared provenance owner.
 pub fn Run(Options:&Options::Struct) -> Report::Report {
-
 	let Root = Options.Root_Path();
 
 	let mut Out = Report::Report::New("certificate-literals");
@@ -128,7 +110,6 @@ pub fn Run(Options:&Options::Struct) -> Report::Report {
 
 /// Scan one source text and return one message per literal certificate site.
 fn Scan(Relative:&str, Text:&str) -> Vec<String> {
-
 	let mut Hits:Vec<String> = Vec::new();
 
 	for (Index, Line) in Text.lines().enumerate() {
@@ -139,7 +120,6 @@ fn Scan(Relative:&str, Text:&str) -> Vec<String> {
 		}
 
 		let Literal = Line.contains("Hosted::Derivation::Certificate {")
-
 			&& !Line.contains("-> Hosted::Derivation::Certificate {");
 
 		let Direct_JSON = Line.contains("Hosted::Certificate::JSON(");

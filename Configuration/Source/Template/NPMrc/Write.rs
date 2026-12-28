@@ -7,7 +7,6 @@
 /// Returns an error when the template cannot be rendered, an existing file
 /// cannot be read, or a write fails.
 pub fn Fn(LandRoot:&Path, DryRun:bool) -> Result<bool, String> {
-
 	let Text = super::Text::Fn()?;
 
 	let mut Targets:Vec<std::path::PathBuf> = vec![LandRoot.join(".npmrc")];
@@ -36,7 +35,6 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> Result<bool, String> {
 		})
 		.as_deref()
 			!= Some(Text.as_str()))
-
 		{
 			continue;
 		}

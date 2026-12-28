@@ -24,12 +24,10 @@
 /// Returns `Enum::Git` when the repository cannot be opened or the rename
 /// fails.
 pub fn Fn(Target:&crate::Repository::Struct, DryRun:bool) -> Type<String> {
-
 	let Handle = crate::Repository::Read::Locate::Handle::Fn(Target)?;
 
 	match (
 		Handle.find_remote("origin").is_ok(),
-
 		Handle.find_remote("Source").is_ok(),
 	) {
 		(false, _) => Ok("no origin, left alone".to_string()),
@@ -48,7 +46,6 @@ pub fn Fn(Target:&crate::Repository::Struct, DryRun:bool) -> Type<String> {
 						.map_err(|Cause| {
 							Enum::Git(format!(
 								"rename origin {}: {}",
-
 								Target.Name, Cause
 							))
 						})?;
@@ -67,7 +64,6 @@ pub fn Fn(Target:&crate::Repository::Struct, DryRun:bool) -> Type<String> {
 								"renamed origin to Source, {} refspec(s) \
 								 left: {}",
 								Count,
-
 								Named.join(", ")
 							))
 						},

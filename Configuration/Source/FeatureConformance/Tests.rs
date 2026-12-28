@@ -45,7 +45,6 @@ fn Feature(
 
 	TestHooks:&[&str],
 ) -> Facts::Feature {
-
 	Facts::Feature {
 		ID:ID.to_string(),
 
@@ -64,96 +63,59 @@ fn Feature(
 }
 
 fn Features() -> Vec<Facts::Feature> {
-
 	vec![
 		Feature(
 			"RouteWindow",
-
 			"Mountain",
-
 			"Route",
-
 			"rust-native-host-boundary",
-
 			"Route",
-
 			&["feature-gate-honesty", "route-profile-parity"],
 		),
-
 		Feature(
 			"ReactorIPC",
-
 			"Mountain",
-
 			"Reactor",
-
 			"rust-native-host-boundary",
-
 			"Reactor",
-
 			&["reactor-ipc"],
 		),
-
 		Feature(
 			"ExtensionHostCocoon",
-
 			"Mountain",
-
 			"ExtensionHost",
-
 			"rust-native-host-boundary",
-
 			"Default",
-
 			&["extension-host-cocoon"],
 		),
-
 		Feature(
 			"DevLog",
-
 			"Mountain",
-
 			"DevLog",
-
 			"upstream-typescript-shim",
-
 			"DevLog",
-
 			&["dev-log"],
 		),
-
 		Feature(
 			"Telemetry",
-
 			"Mountain",
-
 			"Telemetry",
-
 			"upstream-typescript-shim",
-
 			"OptIn",
-
 			&["telemetry"],
 		),
-
 		Feature(
 			"BuildGate",
-
 			"Mountain",
-
 			"Reactor",
-
 			"rust-native-performance",
-
 			"BuildOnly",
-
 			&["build-gate"],
 		),
 	]
 }
 
 fn Capabilities() -> Vec<Facts::Capability> {
-
 	vec![
 		Facts::Capability {
 			ID:String::from("Tier.IPC"),
@@ -168,7 +130,6 @@ fn Capabilities() -> Vec<Facts::Capability> {
 
 			TestHooks:vec![String::from("ipc-tier")],
 		},
-
 		Facts::Capability {
 			ID:String::from("Tier.SchemeAssets"),
 
@@ -188,22 +149,14 @@ fn Capabilities() -> Vec<Facts::Capability> {
 /// (Base prefix, Shell, Workbench, ExtensionHost) for each of the eight
 /// conformance flavors.
 fn Shapes() -> [(&'static str, &'static str, &'static str, &'static str); 8] {
-
 	[
 		("tauri", "Tauri", "Static", "CocoonNode"),
-
 		("electron", "Electron", "Desktop", "ServerNode"),
-
 		("rest-node", "Node", "Server", "ServerNode"),
-
 		("rest-browser", "Browser", "Bundled", "GroveWASM"),
-
 		("headless", "Node", "None", "CocoonNode"),
-
 		("embedded", "Tauri", "Embedded", "CocoonNode"),
-
 		("minimal", "Tauri", "Static", "None"),
-
 		("grove", "Tauri", "Static", "GroveWASM"),
 	]
 }
@@ -219,7 +172,6 @@ fn Feature_State(
 
 	Reactor:bool,
 ) -> (bool, bool, String, String) {
-
 	let Enabled = match Row.ID.as_str() {
 		"RouteWindow" => Shell == "Tauri",
 
@@ -228,7 +180,6 @@ fn Feature_State(
 		"ExtensionHostCocoon" => {
 			Shell == "Tauri"
 				&& matches!(Workbench, "Static" | "Bundled" | "Embedded")
-
 				&& ExtensionHost == "CocoonNode"
 		},
 
@@ -267,7 +218,6 @@ fn Snapshots(
 
 	Capabilities:&[Facts::Capability],
 ) -> Vec<Facts::Snapshot> {
-
 	let mut Out:Vec<Facts::Snapshot> = Vec::new();
 
 	for (Prefix, Shell, Workbench, ExtensionHost) in Shapes() {
@@ -291,13 +241,9 @@ fn Snapshots(
 					let (Enabled, Reachable, Availability, Reason) =
 						Feature_State(
 							Row,
-
 							Shell,
-
 							Workbench,
-
 							ExtensionHost,
-
 							Reactor,
 						);
 
@@ -327,7 +273,6 @@ fn Snapshots(
 				for Capability in Capabilities {
 					Tiers.insert(
 						Capability.Name.clone(),
-
 						Capability.Default.clone(),
 					);
 				}
@@ -354,7 +299,6 @@ fn Snapshots(
 }
 
 fn Fixture() -> Facts::Struct {
-
 	let Features = Features();
 
 	let Capabilities = Capabilities();
@@ -373,7 +317,6 @@ fn Fixture() -> Facts::Struct {
 }
 
 fn Accepted(Facts:&mut Facts::Struct) -> Matrix {
-
 	let First = Compute::Fn(Facts).expect("first derive");
 
 	let Ratchet = Baseline::Build(&First).expect("baseline build");
@@ -391,7 +334,6 @@ fn Accepted(Facts:&mut Facts::Struct) -> Matrix {
 }
 
 fn Failed_Invariants(Matrix:&Matrix) -> Vec<String> {
-
 	Matrix
 		.Invariants
 		.iter()
@@ -401,7 +343,6 @@ fn Failed_Invariants(Matrix:&Matrix) -> Vec<String> {
 }
 
 fn Codes(Matrix:&Matrix) -> Vec<String> {
-
 	Matrix
 		.Findings
 		.iter()
@@ -412,35 +353,22 @@ fn Codes(Matrix:&Matrix) -> Vec<String> {
 
 #[test]
 fn Flavor_Classifies_All_Eight_Shapes_And_Rejects_Unknown() {
-
 	for (Expected, Shell, Workbench, ExtensionHost) in [
 		(FlavorEnum::Tauri, "Tauri", "Static", "CocoonNode"),
-
 		(FlavorEnum::Electron, "Electron", "Desktop", "ServerNode"),
-
 		(FlavorEnum::RestNode, "Node", "Server", "ServerNode"),
-
 		(FlavorEnum::RestBrowser, "Browser", "Bundled", "GroveWASM"),
-
 		(FlavorEnum::Headless, "Node", "None", "CocoonNode"),
-
 		(FlavorEnum::Embedded, "Tauri", "Embedded", "CocoonNode"),
-
 		(FlavorEnum::Minimal, "Tauri", "Static", "None"),
-
 		(FlavorEnum::GroveWASMWorker, "Tauri", "Static", "GroveWASM"),
-
 		(FlavorEnum::GroveWASMWorker, "Tauri", "Static", "WebWorker"),
-
 		(FlavorEnum::Tauri, "Tauri", "Server", "ServerNode"),
-
 		(FlavorEnum::Tauri, "Tauri", "RemoteWeb", "ServerNode"),
 	] {
 		assert_eq!(
 			Flavor::Classify(Shell, Workbench, ExtensionHost),
-
 			Ok(Expected),
-
 			"{Shell}/{Workbench}/{ExtensionHost}"
 		);
 	}
@@ -451,7 +379,6 @@ fn Flavor_Classifies_All_Eight_Shapes_And_Rejects_Unknown() {
 
 	assert_eq!(
 		Flavor::Parse("GroveWASMWorker"),
-
 		Ok(FlavorEnum::GroveWASMWorker)
 	);
 
@@ -460,7 +387,6 @@ fn Flavor_Classifies_All_Eight_Shapes_And_Rejects_Unknown() {
 
 #[test]
 fn Fixture_Derives_Green_Matrix_With_Explicit_Omissions() {
-
 	let Facts = Fixture();
 
 	let Matrix = Compute::Fn(&Facts).expect("derive");
@@ -469,11 +395,8 @@ fn Fixture_Derives_Green_Matrix_With_Explicit_Omissions() {
 
 	assert_eq!(
 		Failed,
-
 		vec![String::from("Baseline")],
-
 		"only the missing baseline fails: {:?}",
-
 		Matrix.Invariants
 	);
 
@@ -535,15 +458,10 @@ fn Fixture_Derives_Green_Matrix_With_Explicit_Omissions() {
 
 				assert_eq!(
 					Found,
-
 					1,
-
 					"{} {}/{}",
-
 					Row.Key,
-
 					Cell.Plan.Label(),
-
 					Cell.Flavor.Label()
 				);
 
@@ -581,7 +499,6 @@ fn Fixture_Derives_Green_Matrix_With_Explicit_Omissions() {
 	// RouteWindow: only Tauri profiles carry the window route.
 	assert_eq!(
 		Omission("RouteWindow", Plan::Legacy, FlavorEnum::Electron),
-
 		Contract::Omission_NotApplicable
 	);
 
@@ -591,20 +508,17 @@ fn Fixture_Derives_Green_Matrix_With_Explicit_Omissions() {
 				&& Each.Plan == Plan::Reactor
 				&& Each.Flavor == FlavorEnum::Tauri
 		}),
-
 		"available cell has no omission row"
 	);
 
 	// ReactorIPC: Reactor-only in the Legacy plan.
 	assert_eq!(
 		Omission("ReactorIPC", Plan::Legacy, FlavorEnum::Tauri),
-
 		Contract::Omission_ReactorOnly
 	);
 
 	assert_eq!(
 		Omission("ReactorIPC", Plan::Legacy, FlavorEnum::Minimal),
-
 		Contract::Omission_ReactorOnly
 	);
 
@@ -617,7 +531,6 @@ fn Fixture_Derives_Green_Matrix_With_Explicit_Omissions() {
 
 	assert_eq!(
 		Omission("ExtensionHostCocoon", Plan::Legacy, FlavorEnum::Minimal),
-
 		Contract::Omission_NotApplicable
 	);
 
@@ -630,12 +543,9 @@ fn Fixture_Derives_Green_Matrix_With_Explicit_Omissions() {
 	assert_eq!(
 		Omission(
 			"ExtensionHostCocoon",
-
 			Plan::Reactor,
-
 			FlavorEnum::GroveWASMWorker
 		),
-
 		Contract::Omission_NotApplicable
 	);
 
@@ -644,7 +554,6 @@ fn Fixture_Derives_Green_Matrix_With_Explicit_Omissions() {
 		for Flavor in FlavorEnum::All() {
 			assert_eq!(
 				Omission("Telemetry", Plan, Flavor),
-
 				Contract::Omission_OptInRequired
 			);
 		}
@@ -653,7 +562,6 @@ fn Fixture_Derives_Green_Matrix_With_Explicit_Omissions() {
 	// BuildGate: build-only gate compiled only by Reactor profiles.
 	assert_eq!(
 		Omission("BuildGate", Plan::Legacy, FlavorEnum::Tauri),
-
 		Contract::Omission_ReactorOnly
 	);
 
@@ -674,13 +582,11 @@ fn Fixture_Derives_Green_Matrix_With_Explicit_Omissions() {
 
 	assert_eq!(
 		Parity("RouteWindow", FlavorEnum::Electron),
-
 		Contract::Parity_NotApplicable
 	);
 
 	assert_eq!(
 		Parity("ReactorIPC", FlavorEnum::Tauri),
-
 		Contract::Parity_ReactorOnly
 	);
 
@@ -688,13 +594,11 @@ fn Fixture_Derives_Green_Matrix_With_Explicit_Omissions() {
 
 	assert_eq!(
 		Parity("BuildGate", FlavorEnum::Tauri),
-
 		Contract::Parity_ReactorOnly
 	);
 
 	assert_eq!(
 		Parity("ExtensionHostCocoon", FlavorEnum::Embedded),
-
 		Contract::Parity_Both
 	);
 
@@ -702,52 +606,44 @@ fn Fixture_Derives_Green_Matrix_With_Explicit_Omissions() {
 	// features never report Default.
 	assert_eq!(
 		Cell(&Matrix, "RouteWindow", Plan::Legacy, FlavorEnum::Tauri).Selection,
-
 		Contract::Selection_Default
 	);
 
 	assert_eq!(
 		Cell(&Matrix, "RouteWindow", Plan::Legacy, FlavorEnum::Tauri)
 			.Availability,
-
 		"Native"
 	);
 
 	assert_eq!(
 		Cell(&Matrix, "RouteWindow", Plan::Legacy, FlavorEnum::Tauri).Strategy,
-
 		"rust-native-host-boundary"
 	);
 
 	assert_eq!(
 		Cell(&Matrix, "ReactorIPC", Plan::Reactor, FlavorEnum::Tauri)
 			.Availability,
-
 		"Reactor"
 	);
 
 	assert_eq!(
 		Cell(&Matrix, "ReactorIPC", Plan::Reactor, FlavorEnum::Tauri).Selection,
-
 		Contract::Selection_Default
 	);
 
 	assert_eq!(
 		Cell(&Matrix, "DevLog", Plan::Reactor, FlavorEnum::Electron)
 			.Availability,
-
 		"UpstreamShim"
 	);
 
 	assert_eq!(
 		Cell(&Matrix, "BuildGate", Plan::Reactor, FlavorEnum::Tauri).Selection,
-
 		Contract::Selection_OptIn
 	);
 
 	assert_eq!(
 		Cell(&Matrix, "Telemetry", Plan::Reactor, FlavorEnum::Tauri).Selection,
-
 		Contract::Selection_Unavailable
 	);
 }
@@ -761,7 +657,6 @@ fn Cell<'Matrix>(
 
 	Flavor:FlavorEnum,
 ) -> &'Matrix super::Model::CellRow {
-
 	Matrix
 		.Features
 		.iter()
@@ -775,7 +670,6 @@ fn Cell<'Matrix>(
 
 #[test]
 fn Accepted_Baseline_Makes_The_Matrix_Green_And_Roundtrips() {
-
 	let mut Facts = Fixture();
 
 	let Matrix = Accepted(&mut Facts);
@@ -817,7 +711,6 @@ fn Accepted_Baseline_Makes_The_Matrix_Green_And_Roundtrips() {
 
 #[test]
 fn Baseline_Detects_Dropped_Feature_And_Availability_Loss() {
-
 	let mut Facts = Fixture();
 
 	let Green = Accepted(&mut Facts);
@@ -902,7 +795,6 @@ fn Baseline_Detects_Dropped_Feature_And_Availability_Loss() {
 
 #[test]
 fn Unclassified_Omission_Fails_And_Is_Reported() {
-
 	let mut Facts = Fixture();
 
 	let mut Row = Features().into_iter().next().expect("feature");
@@ -949,7 +841,6 @@ fn Unclassified_Omission_Fails_And_Is_Reported() {
 
 #[test]
 fn Reactor_Parity_Drop_Fails() {
-
 	let mut Facts = Fixture();
 
 	let _ = Accepted(&mut Facts);
@@ -1008,7 +899,6 @@ fn Reactor_Parity_Drop_Fails() {
 
 #[test]
 fn Declared_Unavailable_Default_Feature_Fails() {
-
 	let Facts = Fixture();
 
 	// ExtensionHostCocoon is a Default-policy feature: reachable in the Legacy
@@ -1064,7 +954,6 @@ fn Declared_Unavailable_Default_Feature_Fails() {
 
 #[test]
 fn Orphan_Cargo_Feature_Missing_Hook_And_Bad_Capability_Fail() {
-
 	let mut Facts = Fixture();
 
 	Facts.Snapshots[0].CargoFeatures.push(String::from("MysteryCargo"));
@@ -1081,19 +970,16 @@ fn Orphan_Cargo_Feature_Missing_Hook_And_Bad_Capability_Fail() {
 
 	assert!(
 		Codes.iter().any(|Each| Each == "orphan-cargo-feature"),
-
 		"{Codes:?}"
 	);
 
 	assert!(
 		Codes.iter().any(|Each| Each == "conformance-hook-missing"),
-
 		"{Codes:?}"
 	);
 
 	assert!(
 		Codes.iter().any(|Each| Each == "invalid-capability-value"),
-
 		"{Codes:?}"
 	);
 
@@ -1110,7 +996,6 @@ fn Orphan_Cargo_Feature_Missing_Hook_And_Bad_Capability_Fail() {
 
 #[test]
 fn Fork_Scan_Reports_Parallel_Registry_And_Skips_Canonical_And_Scanner() {
-
 	let Temp = std::env::temp_dir()
 		.join(format!("land-feature-conformance-fork-{}", std::process::id()));
 
@@ -1137,7 +1022,6 @@ fn Fork_Scan_Reports_Parallel_Registry_And_Skips_Canonical_And_Scanner() {
 			Each.Code == "fork-feature-registry"
 				&& Each.Subject.contains("Forked/Table.rs")
 		}),
-
 		"{Findings:?}"
 	);
 
@@ -1152,7 +1036,6 @@ fn Fork_Scan_Reports_Parallel_Registry_And_Skips_Canonical_And_Scanner() {
 		Temp.join(
 			"Element/Maintain/Configuration/Source/FeatureCore/Registry.rs",
 		),
-
 		"pub const FEATURES:&[FeatureRow] = &[FeatureRow::New(\"X\")];\n",
 	)
 	.expect("canonical file");
@@ -1166,7 +1049,6 @@ fn Fork_Scan_Reports_Parallel_Registry_And_Skips_Canonical_And_Scanner() {
 		Temp.join(
 			"Element/Maintain/Configuration/Source/FeatureConformance/Fork.rs",
 		),
-
 		"let Signature = \"FeatureRow::New(\";\n",
 	)
 	.expect("scanner file");

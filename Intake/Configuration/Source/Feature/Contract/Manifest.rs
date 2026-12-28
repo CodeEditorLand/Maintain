@@ -20,12 +20,10 @@
 ///
 /// Returns `Err` for the same reasons as `Resolve`.
 pub fn Fn(Required:&[&str], Path:&str) -> Result<String, String> {
-
 	Ok(format!(
 		"Maintain = {{ path = \"{}\", default-features = false, features = \
 		 [{}] }}",
 		Path,
-
 		crate::Feature::Mechanism::Resolve::Fn(Required)?
 			.iter()
 			.map(|Each| format!("\"{}\"", Each))

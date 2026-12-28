@@ -12,7 +12,6 @@
 /// One parsed item before type resolution.
 #[derive(Debug, Clone)]
 pub(crate) struct Struct {
-
 	pub(crate) Family:String,
 
 	pub(crate) Key:String,

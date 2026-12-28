@@ -11,7 +11,6 @@
 //!   owns the shared contract.
 
 impl crate::Derive::Editor::Parse::Visit::Trait<Found> for Struct {
-
 	fn Fn(&self, Program:&ast::Program<'_>) -> Result<Found, Vec<String>> {
 		let mut Out = Found { Candidate:0, Records:Vec::new() };
 

@@ -1,7 +1,6 @@
 //! # Query::Demand::Session::Evaluate: answer one named demand
 
 impl super::Struct {
-
 	/// Answer one named demand.
 	///
 	/// # Errors
@@ -29,9 +28,7 @@ impl super::Struct {
 			&& Demand.Representation
 				== crate::Derive::Editor::Project::Contract::Schema::Const
 			&& !Demand.Required.is_empty()
-
 			&& !Demand.Type.is_empty()
-
 		{
 			true => {},
 
@@ -62,15 +59,10 @@ impl super::Struct {
 
 			let Interned = SourceInput::new(
 				&self.Store,
-
 				Demand.Scope.clone(),
-
 				Revision.clone(),
-
 				Demand.Type.clone(),
-
 				Text,
-
 				Encoded,
 			);
 
@@ -81,11 +73,8 @@ impl super::Struct {
 
 		let Decoded:Lowered = M!(Take_Ok(
 			serde_json::from_str(&Lower(&self.Store, Input)),
-
 			It,
-
 			Cause,
-
 			{
 				return Err(Cause.to_string());
 			}
@@ -113,7 +102,6 @@ impl super::Struct {
 			false => {
 				return Err(format!(
 					"required type `{}` is missing, ambiguous or inherited",
-
 					Demand.Type
 				));
 			},
@@ -122,7 +110,6 @@ impl super::Struct {
 		for Each in &Demand.Required {
 			let Members:Vec<
 				&crate::Derive::Editor::Project::Model::Operation::Struct,
-
 			> = Types[0]
 				.Operation
 				.iter()
@@ -130,14 +117,12 @@ impl super::Struct {
 				.collect();
 
 			match Members.is_empty()
-
 				|| Members.iter().any(|Member| {
 					Member.Unsupported.is_some() || Member.Body.is_none()
 				}) {
 				true => {
 					return Err(format!(
 						"required member `{}` is not lowered",
-
 						Each
 					));
 				},
@@ -163,7 +148,6 @@ impl super::Struct {
 }
 
 use crate::Derive::Editor::Project::Contract::Projection::Struct as Projection;
-
 use super::super::{
 	Contract::{
 		Reply::Struct as Reply,

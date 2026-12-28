@@ -4,7 +4,6 @@
 /// `.ts` and `.cts` programs, `.css` sheets, `.html`/`.md` webview anchors and
 /// replacements, so every one of them is an input to the compiled tree.
 pub(crate) fn Fn(Dir:&std::path::Path, Out:&mut Vec<std::path::PathBuf>) {
-
 	let Ok(Entries) = std::fs::read_dir(Dir) else {
 		return;
 	};
@@ -64,5 +63,4 @@ use crate::{
 		Error::{Enum, Result::Type},
 	},
 };
-
 use self::Fn as Collect_Rewrite_Sources;

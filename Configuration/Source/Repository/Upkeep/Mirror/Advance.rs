@@ -28,7 +28,6 @@
 ///
 /// Returns an error from `Scope::Fn`, `Pin::Fn`, `Save::Pinned` or `Sync::Fn`.
 pub fn Fn(Root:&Path, Whole:bool, DryRun:bool) -> Type<()> {
-
 	let mut Tree = crate::Repository::Read::Locate::Scope::Fn(Root, Whole)?;
 
 	Tree.sort_by(|Left, Right| {

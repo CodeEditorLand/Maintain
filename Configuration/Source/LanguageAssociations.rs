@@ -3,8 +3,7 @@
 //! ## Contract
 //!
 //! - `Facts`: reads the canonical Rest contribution fact
-//!   (`Target/Knowledge.redb`) and the authored
-//!   supplemental manifest
+//!   (`Target/Knowledge.redb`) and the authored supplemental manifest
 //!   (`Element/Mountain/Configuration/LanguageAssociations.json`); never
 //!   re-scans upstream `package.json` manifests.
 //! - `Model`: typed association tables — lowercased extension suffixes, exact

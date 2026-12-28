@@ -2,7 +2,6 @@
 
 /// The word a plan prints for one ecosystem.
 pub(crate) fn Fn(Kind:&Kind::Enum) -> &'static str {
-
 	match Kind {
 		Kind::Enum::Cargo => "cargo",
 

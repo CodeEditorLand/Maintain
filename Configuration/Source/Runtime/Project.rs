@@ -23,7 +23,6 @@
 /// Returns `Err(String)` with the path and cause when a parent directory
 /// cannot be created or the file cannot be written.
 pub fn Fn(At:&Path, Text:&str) -> Result<bool, String> {
-
 	Hosted::File::WriteChanged::Fn(At, Text)
 }
 

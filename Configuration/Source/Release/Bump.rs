@@ -45,7 +45,6 @@ pub mod Source;
 ///
 /// Returns `Enum::Manifest` when a manifest cannot be read, parsed, or edited.
 pub fn Fn(LandRoot:&Path, Target:&str, Apply:bool) -> Type<Vec<Struct>> {
-
 	let Root = LandRoot.join(crate::Release::Bump::Config::Manifest::Const);
 
 	let Before = crate::Release::Bump::Source::Read::Fn(&Root)?;

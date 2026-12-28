@@ -7,7 +7,6 @@
 
 /// Render one classified row as a Rust const element.
 pub fn Fn(Row:&Project::Classified::Struct) -> TokenStream {
-
 	let Source = &Row.Source;
 
 	let ID = &Row.ID;
@@ -18,7 +17,6 @@ pub fn Fn(Row:&Project::Classified::Struct) -> TokenStream {
 }
 
 use proc_macro2::TokenStream;
-
 use quote::quote;
 
 use crate::Derive::Transport::Project;

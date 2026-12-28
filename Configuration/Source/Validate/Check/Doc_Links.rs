@@ -40,31 +40,18 @@
 /// Directory names never descended into while scanning authored Markdown.
 const Ignore_Dirs:&[&str] = &[
 	"Target",
-
 	"target",
-
 	"node_modules",
-
 	".git",
-
 	".notes",
-
 	"Dependency",
-
 	"dist",
-
 	".pnpm-store",
-
 	".turbo",
-
 	".astro",
-
 	"coverage",
-
 	"vendor",
-
 	"vendored",
-
 	"third_party",
 ];
 
@@ -74,7 +61,6 @@ const Ignored_Files:&[&str] =
 
 /// Runs the generated documentation link validation check.
 pub fn Run(Options:&Options::Struct) -> Report::Report {
-
 	let Root = Options.Root_Path();
 
 	let mut Out = Report::Report::New("doc-links");
@@ -135,9 +121,7 @@ pub fn Run(Options:&Options::Struct) -> Report::Report {
 				let Clean = Clean_Token(&Target);
 
 				if !Is_Generated_Reference(&Clean)
-
 					|| Clean.starts_with("Target/")
-
 				{
 					continue;
 				}
@@ -183,7 +167,6 @@ pub fn Run(Options:&Options::Struct) -> Report::Report {
 
 /// Whether one Markdown file is an authored current document.
 fn Is_Authored_Document(Relative:&str) -> bool {
-
 	let Name = Relative.rsplit('/').next().unwrap_or(Relative);
 
 	if Ignored_Files.iter().any(|Each| *Each == Name) {
@@ -203,7 +186,6 @@ fn Is_Authored_Document(Relative:&str) -> bool {
 
 /// Clean one candidate token: strip fragments and trailing prose punctuation.
 fn Clean_Token(Token:&str) -> String {
-
 	let Without_Fragment = Token.split('#').next().unwrap_or(Token);
 
 	Without_Fragment
@@ -216,35 +198,20 @@ fn Clean_Token(Token:&str) -> String {
 
 /// Whether one token names a generated path worth validating.
 fn Is_Generated_Reference(Token:&str) -> bool {
-
 	if Token.is_empty()
-
 		|| Token.contains(' ')
-
 		|| Token.contains('<')
-
 		|| Token.contains('>')
-
 		|| Token.contains('*')
-
 		|| Token.contains('{')
-
 		|| Token.contains('}')
-
 		|| Token.contains('|')
-
 		|| Token.contains('(')
-
 		|| Token.contains("...")
-
 		|| Token.contains("://")
-
 		|| Token.starts_with('@')
-
 		|| Token.starts_with("vs/")
-
 		|| !Token.contains('/')
-
 	{
 		return false;
 	}
@@ -255,7 +222,6 @@ fn Is_Generated_Reference(Token:&str) -> bool {
 /// Whether a generated path reference resolves to an existing or declared
 /// artifact.
 fn Resolves(Root:&std::path::Path, Token:&str, Document:&str) -> bool {
-
 	for Candidate in Candidates(Token, Document, Root) {
 		if Exists(Root, &Candidate) || Is_Declared(&Candidate) {
 			return true;
@@ -267,17 +233,12 @@ fn Resolves(Root:&std::path::Path, Token:&str, Document:&str) -> bool {
 
 /// Root-relative candidate paths for one reference token.
 fn Candidates(Token:&str, Document:&str, Root:&std::path::Path) -> Vec<String> {
-
 	let Token = Token.replace('\\', "/");
 
 	if Token.starts_with("Element/")
-
 		|| Token.starts_with("Substrate/")
-
 		|| Token.starts_with("Documentation/")
-
 		|| Token.starts_with(".config/")
-
 	{
 		return vec![Normalize(&Token)];
 	}
@@ -309,7 +270,6 @@ fn Candidates(Token:&str, Document:&str, Root:&std::path::Path) -> Vec<String> {
 /// Owning Element directory name when the document lives under
 /// `Element/<Owner>/`.
 fn Element_Owner(Document:&str) -> Option<&str> {
-
 	let Rest = Document.strip_prefix("Element/")?;
 
 	Rest.split('/').next().filter(|Each| !Each.is_empty())
@@ -317,7 +277,6 @@ fn Element_Owner(Document:&str) -> Option<&str> {
 
 /// Sorted Element directory names under the repository root.
 fn Element_Names(Root:&std::path::Path) -> Vec<String> {
-
 	let mut Names:Vec<String> = Vec::new();
 
 	let Ok(Entries) = std::fs::read_dir(Root.join("Element")) else {
@@ -337,14 +296,12 @@ fn Element_Names(Root:&std::path::Path) -> Vec<String> {
 
 /// Whether a root-relative path exists on disk (file or directory).
 fn Exists(Root:&std::path::Path, Candidate:&str) -> bool {
-
 	!Candidate.is_empty() && Root.join(Candidate).exists()
 }
 
 /// Whether a path is declared as a ledger input/output or a directory prefix of
 /// one.
 fn Is_Declared(Candidate:&str) -> bool {
-
 	let Candidate = Candidate.trim_end_matches('/');
 
 	if Candidate.is_empty() {
@@ -361,13 +318,11 @@ fn Is_Declared(Candidate:&str) -> bool {
 
 		Candidate == Declared
 			|| Candidate.starts_with(&format!("{Declared}/"))
-
 			|| Declared.starts_with(&format!("{Candidate}/"))
 	};
 
 	for Each in crate::Registry::Generators() {
 		if Each.Outputs.iter().chain(Each.Inputs.iter()).any(|Raw| Covered(Raw))
-
 		{
 			return true;
 		}
@@ -380,7 +335,6 @@ fn Is_Declared(Candidate:&str) -> bool {
 			.iter()
 			.chain(Each.Ledger.Inputs.iter())
 			.any(|Raw| Covered(Raw))
-
 		{
 			return true;
 		}
@@ -393,7 +347,6 @@ fn Is_Declared(Candidate:&str) -> bool {
 			.iter()
 			.chain(Each.Ledger.Inputs.iter())
 			.any(|Raw| Covered(Raw))
-
 		{
 			return true;
 		}
@@ -404,7 +357,6 @@ fn Is_Declared(Candidate:&str) -> bool {
 
 /// Normalize `.` and `..` path segments and drop empty segments.
 fn Normalize(Path:&str) -> String {
-
 	let mut Stack:Vec<&str> = Vec::new();
 
 	for Segment in Path.split('/') {
@@ -424,7 +376,6 @@ fn Normalize(Path:&str) -> String {
 
 /// Inline code spans on one Markdown line.
 fn Backticked_Tokens(Line:&str) -> Vec<String> {
-
 	let mut Out:Vec<String> = Vec::new();
 
 	let mut Chars = Line.chars();
@@ -458,7 +409,6 @@ fn Backticked_Tokens(Line:&str) -> Vec<String> {
 
 /// Markdown link targets on one line (`](target)`).
 fn Link_Targets(Line:&str) -> Vec<String> {
-
 	let mut Out:Vec<String> = Vec::new();
 
 	let mut Rest = Line;
@@ -477,13 +427,9 @@ fn Link_Targets(Line:&str) -> Vec<String> {
 			.trim_matches(|Character| Character == '<' || Character == '>');
 
 		if !Target.is_empty()
-
 			&& !Target.starts_with("http")
-
 			&& !Target.starts_with("mailto:")
-
 			&& !Target.starts_with('#')
-
 		{
 			Out.push(Target.to_string());
 		}
@@ -514,7 +460,6 @@ mod Tests {
 
 		assert_eq!(
 			Tokens[0],
-
 			"Element/Mountain/Configuration/Generated/Water/"
 		);
 	}
@@ -544,13 +489,11 @@ mod Tests {
 			Clean_Token(
 				"Element/Common/TypeScript/Generated/ProductIdentity.ts#L1"
 			),
-
 			"Element/Common/TypeScript/Generated/ProductIdentity.ts"
 		);
 
 		assert_eq!(
 			Clean_Token("<Element/Common/Generated/Foo.rs>"),
-
 			"<Element/Common/Generated/Foo.rs>"
 		);
 
@@ -563,7 +506,6 @@ mod Tests {
 			Normalize(
 				"Element/Mountain/Configuration/../Configuration/Generated/Water"
 			),
-
 			"Element/Mountain/Configuration/Generated/Water"
 		);
 	}

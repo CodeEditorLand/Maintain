@@ -2,7 +2,6 @@
 
 /// List every workbench.
 pub(crate) fn Fn() {
-
 	crate::Script::Command::Profile::Tables::Header::Fn(
 		"Available Workbenches",
 	);
@@ -19,13 +18,11 @@ pub(crate) fn Fn() {
 
 	println!(concat!(
 		"  Features: Direct Mountain IPC, Wind services, ",
-
 		"Effect-TS bootstrap",
 	));
 
 	println!(concat!(
 		"  Use for: Tauri desktop, Production use, Maximum ",
-
 		"compatibility",
 	));
 
@@ -43,7 +40,6 @@ pub(crate) fn Fn() {
 
 	println!(concat!(
 		"  Use for: Web deployment, Quick testing, Minimal ",
-
 		"setup",
 	));
 
@@ -59,7 +55,6 @@ pub(crate) fn Fn() {
 
 	println!(concat!(
 		"  Features: Native components, Custom workbench, ",
-
 		"Wind services",
 	));
 
@@ -77,13 +72,11 @@ pub(crate) fn Fn() {
 
 	println!(concat!(
 		"  Features: Full Electron APIs, Comprehensive ",
-
 		"polyfills",
 	));
 
 	println!(concat!(
 		"  Use for: Maximum VSCode compatibility, Extension ",
-
 		"support",
 	));
 

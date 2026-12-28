@@ -12,7 +12,6 @@
 
 /// Run the Rest live provider for Tauri dev.
 pub fn Fn(Port:Option<u16>, Variant:Option<String>) -> Type<()> {
-
 	crate::Watch::Run::Fn(Port, Variant)
 }
 

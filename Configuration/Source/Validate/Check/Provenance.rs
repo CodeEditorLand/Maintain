@@ -21,7 +21,6 @@ use crate::Validate::{Options, Report};
 
 /// Run the provenance validator.
 pub fn Run(Options:&Options::Struct) -> Report::Report {
-
 	let Root = Options.Root_Path();
 
 	let mut Report = Report::Report::New("provenance");
@@ -33,17 +32,14 @@ pub fn Run(Options:&Options::Struct) -> Report::Report {
 			if Findings.is_empty() {
 				Report.Pass(
 					"generated artifact provenance and digests are fresh",
-
 					"",
 				);
 			} else {
 				for Each in &Findings {
 					Report.Error(
 						&format!("provenance {} [{}]", Each.ID, Each.Kind),
-
 						&format!(
 							"{}: {} (regen: {})",
-
 							Each.Path, Each.Detail, Each.Regen
 						),
 					);
@@ -51,7 +47,6 @@ pub fn Run(Options:&Options::Struct) -> Report::Report {
 
 				Report.Info(
 					"regenerate the manifest after intentional changes",
-
 					crate::Provenance::Contract::Regen_Command,
 				);
 			}
@@ -62,16 +57,12 @@ pub fn Run(Options:&Options::Struct) -> Report::Report {
 		Ok(Coverage) => {
 			Report.Info(
 				"generated artifact coverage",
-
 				&format!(
 					"{} certificate-covered, {} gate-covered, {} \
 					 directive-only, {} uncovered",
 					Coverage.Certificate,
-
 					Coverage.Gate,
-
 					Coverage.Directive,
-
 					Coverage.Uncovered.len()
 				),
 			);

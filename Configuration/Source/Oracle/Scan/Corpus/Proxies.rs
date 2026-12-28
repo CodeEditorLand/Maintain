@@ -11,7 +11,6 @@
 //!   contract.
 
 impl Struct {
-
 	/// The number of proxy bindings the scan observed.
 	pub fn Proxies(&self) -> usize {
 		self.Modules.iter().map(|Each| Each.Proxies.len()).sum()

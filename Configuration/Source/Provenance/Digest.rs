@@ -32,19 +32,16 @@ use std::path::Path;
 
 /// SHA-256 and byte length of one file.
 pub fn File(Path:&Path) -> Result<(String, u64), String> {
-
 	Hosted::Digest::Tree::File(Path)
 }
 
 /// Digest one directory tree.
 pub fn Directory(Dir:&Path) -> Result<(String, u64), String> {
-
 	Hosted::Digest::Tree::Directory(Dir)
 }
 
 /// Digest the files matched by one root-relative glob pattern.
 pub fn Glob(Root:&Path, Pattern:&str) -> Result<(String, u64), String> {
-
 	Hosted::Digest::Tree::Glob(Root, Pattern)
 }
 
@@ -61,12 +58,9 @@ pub fn Fresh_Certificate(
 
 	Root:&Path,
 ) -> Vec<Hosted::Certificate::Problem> {
-
 	Hosted::Certificate::Fresh_With(
 		Certificate,
-
 		Root,
-
 		Resolve_Certificate_Row(Certificate, Root),
 	)
 }
@@ -90,7 +84,6 @@ pub fn Resolve_Certificate_Row(
 ) -> Option<Result<(String, u64), String>>
 + Sync
 + 'static {
-
 	let Uses_Composite_Glob = Certificate.Domain
 		== crate::KnowledgeDCE::Contract::Domain_ID
 		&& Certificate.Inputs.iter().any(|Row| Row.Kind == "Glob");
@@ -113,7 +106,6 @@ pub fn Resolve_Certificate_Row(
 }
 
 fn Symbolic(Path:&str) -> super::Model::Digest_Row::Struct {
-
 	super::Model::Digest_Row::Struct {
 		Path:Path.to_string(),
 
@@ -128,7 +120,6 @@ fn Symbolic(Path:&str) -> super::Model::Digest_Row::Struct {
 }
 
 fn Missing(Path:&str) -> super::Model::Digest_Row::Struct {
-
 	super::Model::Digest_Row::Struct {
 		Path:Path.to_string(),
 
@@ -145,7 +136,6 @@ fn Missing(Path:&str) -> super::Model::Digest_Row::Struct {
 fn Pathish(Text:&str) -> bool { Text.contains('/') || Text.contains('.') }
 
 pub(super) fn Clean(Declared:&str) -> &str {
-
 	let Trimmed = Declared.trim();
 
 	match Trimmed.find(" (") {
@@ -157,17 +147,13 @@ pub(super) fn Clean(Declared:&str) -> &str {
 
 /// Classify and digest one declared input.
 pub fn Input(Root:&Path, Declared:&str) -> super::Model::Digest_Row::Struct {
-
 	let Path = Clean(Declared);
 
 	let Has_Glob = Path.contains('*') || Path.contains('?');
 
 	if Path.is_empty()
-
 		|| (!Pathish(Path) && !Has_Glob)
-
 		|| (Path.contains(' ') && !Path.contains('/'))
-
 	{
 		return Symbolic(Path);
 	}
@@ -231,7 +217,6 @@ pub fn Input(Root:&Path, Declared:&str) -> super::Model::Digest_Row::Struct {
 
 /// Classify and digest one declared output.
 pub fn Output(Root:&Path, Declared:&str) -> super::Model::Digest_Row::Struct {
-
 	let (Path, Section) = match Declared.split_once('#') {
 		Some((Path, _)) => (Path, true),
 

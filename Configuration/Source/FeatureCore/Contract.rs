@@ -56,61 +56,37 @@ pub const ProfileDescriptorsModule:&str =
 pub const Projections:&[(&str, &str, &str, &str, &str)] = &[
 	(
 		"Mountain.FeatureCore.Manifest",
-
 		RuntimeModule,
-
 		"Mountain",
-
 		"Rust",
-
 		"Maintain.FeatureCore",
 	),
-
 	(
 		"Sky.FeatureCore.Defines",
-
 		DefinesModule,
-
 		"Sky",
-
 		"TypeScript",
-
 		"Maintain.FeatureCore",
 	),
-
 	(
 		"Common.FeatureCore.Runtime",
-
 		RuntimeTypeScriptModule,
-
 		"Common",
-
 		"TypeScript",
-
 		"Maintain.FeatureCore",
 	),
-
 	(
 		"Maintain.ProfileDescriptors",
-
 		ProfileDescriptorsModule,
-
 		"Maintain",
-
 		"Rust",
-
 		"Maintain.Template.Profiles",
 	),
-
 	(
 		"Store.FeatureGraph",
-
 		"Target/Knowledge.redb",
-
 		"LibraryStore::Derived::FeatureGraph",
-
 		"DerivedRows",
-
 		"Maintain.FeatureCore",
 	),
 ];
@@ -118,30 +94,22 @@ pub const Projections:&[(&str, &str, &str, &str, &str)] = &[
 /// Inputs hashed into the engine fingerprint, in a fixed order.
 pub const FingerprintFiles:&[&str] = &[
 	".config/land/profiles.toml",
-
 	".config/land/generated/pairings.toml",
-
 	".config/land/generated/Profile_Descriptors.rs",
-
 	"Element/Mountain/Cargo.toml",
-
 	"Element/Rest/Cargo.toml",
-
 	"Element/Maintain/Cargo.toml",
-
 	"Element/Air/Cargo.toml",
 ];
 
 /// Inputs hashed into the engine fingerprint as directories, in a fixed order.
 pub const FingerprintDirectories:&[&str] = &[
 	".config/land/generated/profiles",
-
 	"Element/Maintain/Configuration/Source/FeatureCore",
 ];
 
 /// Join a repository-relative, forward-slashed path onto the Land root.
 pub fn Join(Root:&Path, Relative:&str) -> PathBuf {
-
 	let mut Out = Root.to_path_buf();
 
 	for Part in Relative.split('/') {
@@ -164,7 +132,6 @@ pub fn Directory_Files(
 
 	Relative:&str,
 ) -> Result<Vec<String>, String> {
-
 	fn Walk(At:&Path, Out:&mut Vec<PathBuf>) -> Result<(), String> {
 		let Entries = std::fs::read_dir(At)
 			.map_err(|Cause| format!("{}: {Cause}", At.display()))?;

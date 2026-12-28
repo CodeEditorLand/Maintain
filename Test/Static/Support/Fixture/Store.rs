@@ -1,7 +1,6 @@
 //! # Test::Static::Support::Fixture::Store: The path of the test's `Knowledge.redb` store inside the scratch directory.
 
 impl super::Struct {
-
 	/// The path of the test's `Knowledge.redb` store inside the scratch
 	/// directory.
 	pub(crate) fn Store(&self) -> std::path::PathBuf {

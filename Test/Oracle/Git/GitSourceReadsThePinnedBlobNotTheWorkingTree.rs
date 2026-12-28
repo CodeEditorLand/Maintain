@@ -5,7 +5,6 @@
 #[test]
 #[ignore = "reads the pinned upstream repository"]
 fn Fn() {
-
 	const Pin:&str = "ae1b7c7c0623bca7060a32be5702ef7a99716391";
 
 	let Root = Path::new(env!("CARGO_MANIFEST_DIR"))
@@ -39,7 +38,6 @@ fn Fn() {
 	assert!(
 		Oracle::Origin::Source::Trait::Read(
 			&Holder,
-
 			"src/vs/workbench/api/common/extHost.protocol.ts",
 		)
 		.expect("the protocol module")

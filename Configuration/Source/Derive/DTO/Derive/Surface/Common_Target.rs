@@ -19,7 +19,6 @@ pub fn Fn<'Each>(
 
 	Common:&str,
 ) -> Result<&'Each Item_Model, String> {
-
 	let Parts:Vec<&str> = Common.split("::").collect();
 
 	if Parts.len() < 3 || Parts[1] != "DTO" {

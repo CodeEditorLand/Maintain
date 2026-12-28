@@ -8,7 +8,6 @@
 /// One rendered artefact before the write decision.
 #[derive(Debug, Clone)]
 pub struct Struct {
-
 	/// The destination the generator would write.
 	pub Path:PathBuf,
 

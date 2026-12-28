@@ -26,7 +26,6 @@ pub(crate) fn Fn(
 
 	Consts:&BBTreeMap<String, Target>,
 ) -> BBTreeMap<String, Target> {
-
 	struct RawCollector {
 		/// Every function name and its last expression, in source order.
 		Raw:Vec<(String, syn::Expr)>,
@@ -37,7 +36,6 @@ pub(crate) fn Fn(
 		fn visit_item_fn(&mut self, Node:&'ast syn::ItemFn) {
 			if let Some(syn::Stmt::Expr(Expression, _)) =
 				Node.block.stmts.last()
-
 			{
 				self.Raw.push((Node.sig.ident.to_string(), Expression.clone()));
 			}
@@ -59,7 +57,6 @@ pub(crate) fn Fn(
 	for (Name, Expression) in &Raw.Raw {
 		if let Some(Target) =
 			Resolve_Expression(Expression, &NoScopes, Consts, &NoTuples, Events)
-
 		{
 			if Target.Sky() {
 				Tuples.insert(Name.clone(), Target);

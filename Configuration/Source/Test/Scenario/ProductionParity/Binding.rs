@@ -24,7 +24,6 @@
 /// One binding expectation.
 #[derive(Clone, Debug, Default)]
 pub struct Request {
-
 	/// Expected executable SHA-256 (hex, case-insensitive).
 	pub Expected_SHA256:Option<String>,
 
@@ -47,7 +46,6 @@ pub struct Request {
 /// One binding gate outcome.
 #[derive(Clone, Debug, PartialEq)]
 pub struct Gate {
-
 	/// Whether every check passed.
 	pub Pass:bool,
 
@@ -63,13 +61,11 @@ pub struct Gate {
 
 /// Normalizes one path for binding comparison.
 fn Normalize_Path(Text:&str) -> String {
-
 	Text.trim().replace('\\', "/").trim_end_matches('/').to_ascii_lowercase()
 }
 
 /// Whether two hashes are non-empty and equal ignoring case.
 fn Same_Hash(Left:&str, Right:&str) -> bool {
-
 	!Left.is_empty() && !Right.is_empty() && Left.eq_ignore_ascii_case(Right)
 }
 
@@ -82,7 +78,6 @@ fn Record(
 
 	Failed:&mut Vec<String>,
 ) {
-
 	Checks.push((Name.to_string(), Pass));
 
 	if !Pass {
@@ -92,7 +87,6 @@ fn Record(
 
 /// Evaluates the package/process/extension binding gate.
 pub fn Evaluate(Package:&Value, Extensions:&Value, Request:&Request) -> Gate {
-
 	let mut Checks:Vec<(String, bool)> = Vec::new();
 
 	let mut Failed:Vec<String> = Vec::new();
@@ -112,11 +106,8 @@ pub fn Evaluate(Package:&Value, Extensions:&Value, Request:&Request) -> Gate {
 
 	Record(
 		"executableSHA256Recorded",
-
 		!Executable_SHA.is_empty(),
-
 		&mut Checks,
-
 		&mut Failed,
 	);
 
@@ -130,11 +121,8 @@ pub fn Evaluate(Package:&Value, Extensions:&Value, Request:&Request) -> Gate {
 	if !Declared.is_empty() {
 		Record(
 			"declaredSHA256Matches",
-
 			Same_Hash(&Declared, &Executable_SHA),
-
 			&mut Checks,
-
 			&mut Failed,
 		);
 	}
@@ -142,11 +130,8 @@ pub fn Evaluate(Package:&Value, Extensions:&Value, Request:&Request) -> Gate {
 	if let Some(Expected) = &Request.Expected_SHA256 {
 		Record(
 			"expectedSHA256Matches",
-
 			Same_Hash(Expected, &Executable_SHA),
-
 			&mut Checks,
-
 			&mut Failed,
 		);
 	}
@@ -171,21 +156,15 @@ pub fn Evaluate(Package:&Value, Extensions:&Value, Request:&Request) -> Gate {
 	if let Some(Expected) = Request.Expected_PID {
 		Record(
 			"processIDRecorded",
-
 			Observed_Process_ID.is_some(),
-
 			&mut Checks,
-
 			&mut Failed,
 		);
 
 		Record(
 			"processIDMatchesExpected",
-
 			Observed_Process_ID == Some(Expected),
-
 			&mut Checks,
-
 			&mut Failed,
 		);
 	} else if let Some(Observed) = Observed_Process_ID {
@@ -197,11 +176,8 @@ pub fn Evaluate(Package:&Value, Extensions:&Value, Request:&Request) -> Gate {
 
 	Record(
 		"extensionDirectoryExists",
-
 		Extension_Exists,
-
 		&mut Checks,
-
 		&mut Failed,
 	);
 
@@ -213,11 +189,8 @@ pub fn Evaluate(Package:&Value, Extensions:&Value, Request:&Request) -> Gate {
 	if Request.Require_Prettier {
 		Record(
 			"prettierExtensionValid",
-
 			Prettier_Valid,
-
 			&mut Checks,
-
 			&mut Failed,
 		);
 	}
@@ -228,11 +201,8 @@ pub fn Evaluate(Package:&Value, Extensions:&Value, Request:&Request) -> Gate {
 
 		Record(
 			"effectiveExtensionRootMatches",
-
 			Normalize_Path(Expected_Root) == Normalize_Path(Directory),
-
 			&mut Checks,
-
 			&mut Failed,
 		);
 	}

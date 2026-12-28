@@ -11,7 +11,6 @@
 
 /// The extracted table and fallback sets.
 pub struct Struct {
-
 	/// Every `MainThreadMethodTable` row in declaration order.
 	pub Entry:Vec<Entry::Struct>,
 

@@ -399,13 +399,9 @@ fn Validate_Metadata(
 		if Value.is_empty() {
 			Findings.push(Finding(
 				&Row.ID,
-
 				Kind::MetadataMissing,
-
 				"",
-
 				format!("{Field} is empty"),
-
 				Regen,
 			));
 		}
@@ -414,17 +410,13 @@ fn Validate_Metadata(
 	if !Row.Policy.is_empty() && !super::Contract::Policy_Allowed(&Row.Policy) {
 		Findings.push(Finding(
 			&Row.ID,
-
 			Kind::MetadataInvalid,
-
 			"",
-
 			format!(
 				"Policy `{}` is not CheckedIn, BuildOnly, Mixed or \
 				 DirectiveOnly",
 				Row.Policy
 			),
-
 			Regen,
 		));
 	} else if !Row.Policy.is_empty() {
@@ -433,17 +425,13 @@ fn Validate_Metadata(
 		if Expected != Row.Policy {
 			Findings.push(Finding(
 				&Row.ID,
-
 				Kind::MetadataInvalid,
-
 				"",
-
 				format!(
 					"Policy `{}` does not match the declared outputs \
 					 (expected `{Expected}`)",
 					Row.Policy
 				),
-
 				Regen,
 			));
 		}
@@ -451,9 +439,7 @@ fn Validate_Metadata(
 
 	let Expected_Coverage = super::Contract::Expected_Certificate_Policy(
 		&Row.Outputs,
-
 		&Row.Certificate,
-
 		&Row.Gate,
 	);
 
@@ -465,33 +451,25 @@ fn Validate_Metadata(
 	) {
 		Findings.push(Finding(
 			&Row.ID,
-
 			Kind::InvalidPolicy,
-
 			"",
-
 			format!(
 				"CertificatePolicy `{}` is not Canonical, GateOnly or \
 				 DirectiveOnly",
 				Row.Certificate_Policy
 			),
-
 			Regen,
 		));
 	} else if Row.Certificate_Policy != Expected_Coverage {
 		Findings.push(Finding(
 			&Row.ID,
-
 			Kind::InvalidPolicy,
-
 			"",
-
 			format!(
 				"CertificatePolicy `{}` does not match the declared outputs, \
 				 certificate and gate (expected `{Expected_Coverage}`)",
 				Row.Certificate_Policy
 			),
-
 			Regen,
 		));
 	}
@@ -499,13 +477,9 @@ fn Validate_Metadata(
 	if !Source.is_empty() && !Root.join(Source).is_file() {
 		Findings.push(Finding(
 			&Row.ID,
-
 			Kind::MetadataInvalid,
-
 			Source,
-
 			format!("generator source `{Source}` is missing"),
-
 			Regen,
 		));
 	}
@@ -513,13 +487,9 @@ fn Validate_Metadata(
 	if Row.Inputs.is_empty() {
 		Findings.push(Finding(
 			&Row.ID,
-
 			Kind::MetadataMissing,
-
 			"",
-
 			String::from("no Inputs declared"),
-
 			Regen,
 		));
 	}
@@ -528,46 +498,32 @@ fn Validate_Metadata(
 	// canonical certificate or by the named gate/validator that owns its
 	// semantic freshness. A row with outputs and neither is uncovered.
 	if !Row.Outputs.is_empty()
-
 		&& Row.Certificate.is_empty()
-
 		&& Row.Gate.is_empty()
-
 	{
 		Findings.push(Finding(
 			&Row.ID,
-
 			Kind::MissingCoverage,
-
 			"",
-
 			String::from(
 				"row emits outputs with neither a canonical certificate nor a \
 				 named gate",
 			),
-
 			Regen,
 		));
 	}
 
 	if !Row.Certificate.is_empty()
-
 		&& !Row.Outputs.iter().any(|Each| Each == &Row.Certificate)
-
 	{
 		Findings.push(Finding(
 			&Row.ID,
-
 			Kind::CertificateNotDeclared,
-
 			&Row.Certificate,
-
 			format!(
 				"certificate `{}` is not one of the row's declared outputs",
-
 				Row.Certificate
 			),
-
 			Regen,
 		));
 	}
@@ -579,13 +535,9 @@ fn Validate_Metadata(
 			Err(Why) => {
 				Findings.push(Finding(
 					&Row.ID,
-
 					Kind::CertificateMissing,
-
 					&Row.Certificate,
-
 					format!("certificate `{}`: {Why}", Row.Certificate),
-
 					Regen,
 				))
 			},
@@ -598,18 +550,13 @@ fn Validate_Metadata(
 								if let Some(Problem) =
 									Hosted::Certificate::Check_Generator(
 										&Cert,
-
 										&Row.Producer,
 									) {
 									Findings.push(Finding(
 										&Row.ID,
-
 										Kind::CertificateGenerator,
-
 										&Row.Certificate,
-
 										Problem.Detail,
-
 										Regen,
 									));
 								}
@@ -634,7 +581,6 @@ fn Validate_Metadata(
 									Kind::DomainFinding => {
 										format!(
 											"[{}] {}",
-
 											Problem.Code, Problem.Detail
 										)
 									},
@@ -660,17 +606,13 @@ fn Validate_Metadata(
 							if !Declared.is_empty() && Declared != Row.Schema {
 								Findings.push(Finding(
 									&Row.ID,
-
 									Kind::CertificateSchema,
-
 									&Row.Certificate,
-
 									format!(
 										"certificate schema `{Declared}` \
 										 differs from row Schema `{}`",
 										Row.Schema
 									),
-
 									Regen,
 								));
 							}
@@ -687,38 +629,28 @@ fn Validate_Metadata(
 								};
 
 								if !Declared.is_empty()
-
 									&& Declared != Row.Schema
 								{
 									Findings.push(Finding(
 										&Row.ID,
-
 										Kind::CertificateSchema,
-
 										&Row.Certificate,
-
 										format!(
 											"certificate schema `{Declared}` \
 											 differs from row Schema `{}`",
 											Row.Schema
 										),
-
 										Regen,
 									));
 								} else {
 									Findings.push(Finding(
 										&Row.ID,
-
 										Kind::CertificateInvalid,
-
 										&Row.Certificate,
-
 										format!(
 											"certificate `{}`: {Why}",
-
 											Row.Certificate
 										),
-
 										Regen,
 									));
 								}
@@ -727,17 +659,12 @@ fn Validate_Metadata(
 							Err(_) => {
 								Findings.push(Finding(
 									&Row.ID,
-
 									Kind::CertificateInvalid,
-
 									&Row.Certificate,
-
 									format!(
 										"certificate `{}`: {Why}",
-
 										Row.Certificate
 									),
-
 									Regen,
 								));
 							},
@@ -751,7 +678,6 @@ fn Validate_Metadata(
 
 /// Verify every provenance row and digest; return all findings.
 pub fn Fn(Root:&Path) -> Result<Vec<Finding>, String> {
-
 	let Ledger = crate::Gate::Generation::Discover::Generation_Read::Fn(Root)?;
 
 	let mut Findings:Vec<Finding> = Vec::new();
@@ -768,13 +694,9 @@ pub fn Fn(Root:&Path) -> Result<Vec<Finding>, String> {
 		if Seen_IDs.insert(Row.ID.clone(), ()).is_some() {
 			Findings.push(Finding(
 				&Row.ID,
-
 				Kind::DuplicateID,
-
 				"",
-
 				String::from("generator id is declared twice"),
-
 				&Row.Regen,
 			));
 		}
@@ -812,13 +734,9 @@ pub fn Fn(Root:&Path) -> Result<Vec<Finding>, String> {
 		if Seen_IDs.insert(Row.ID.clone(), ()).is_some() {
 			Findings.push(Finding(
 				&Row.ID,
-
 				Kind::DuplicateID,
-
 				"",
-
 				String::from("artifact id is declared twice"),
-
 				&Row.Regen,
 			));
 		}
@@ -858,13 +776,9 @@ pub fn Fn(Root:&Path) -> Result<Vec<Finding>, String> {
 		Err(Why) => {
 			Findings.push(Finding(
 				"Manifest",
-
 				Kind::MissingManifest,
-
 				super::Contract::Manifest_Relative,
-
 				Why,
-
 				super::Contract::Regen_Command,
 			));
 
@@ -879,19 +793,13 @@ pub fn Fn(Root:&Path) -> Result<Vec<Finding>, String> {
 	if Manifest.Schema != super::Contract::Manifest_Schema {
 		Findings.push(Finding(
 			"Manifest",
-
 			Kind::ManifestSchema,
-
 			super::Contract::Manifest_Relative,
-
 			format!(
 				"schema `{}` is not `{}`",
-
 				Manifest.Schema,
-
 				super::Contract::Manifest_Schema
 			),
-
 			super::Contract::Regen_Command,
 		));
 	}
@@ -903,13 +811,9 @@ pub fn Fn(Root:&Path) -> Result<Vec<Finding>, String> {
 		if Recorded.insert(Entry.ID.clone(), Entry).is_some() {
 			Findings.push(Finding(
 				&Entry.ID,
-
 				Kind::DuplicateEntry,
-
 				"",
-
 				String::from("manifest records this id twice"),
-
 				&Entry.Regen,
 			));
 		}
@@ -922,13 +826,9 @@ pub fn Fn(Root:&Path) -> Result<Vec<Finding>, String> {
 		if !Declared_IDs.contains_key(ID) {
 			Findings.push(Finding(
 				ID,
-
 				Kind::UnknownEntry,
-
 				"",
-
 				String::from("manifest entry has no ledger row"),
-
 				&Entry.Regen,
 			));
 		}
@@ -944,13 +844,9 @@ pub fn Fn(Root:&Path) -> Result<Vec<Finding>, String> {
 		let Some(Entry) = Recorded.get(&Spec.ID) else {
 			Findings.push(Finding(
 				&Spec.ID,
-
 				Kind::MissingEntry,
-
 				"",
-
 				String::from("no provenance record; regenerate the manifest"),
-
 				Regen,
 			));
 
@@ -959,30 +855,21 @@ pub fn Fn(Root:&Path) -> Result<Vec<Finding>, String> {
 
 		for (Field, Ledger_Value, Recorded_Value) in [
 			("Producer", &Spec.Producer, &Entry.Producer),
-
 			("Version", &Spec.Version, &Entry.Version),
-
 			("Schema", &Spec.Schema, &Entry.Schema),
-
 			("Regen", &Spec.Regen, &Entry.Regen),
-
 			("Policy", &Spec.Policy, &Entry.Policy),
-
 			("Certificate", &Spec.Certificate, &Entry.Certificate),
 		] {
 			if Ledger_Value != Recorded_Value {
 				Findings.push(Finding(
 					&Spec.ID,
-
 					Kind::MetadataDrift,
-
 					"",
-
 					format!(
 						"{Field}: ledger `{Ledger_Value}` differs from \
 						 manifest `{Recorded_Value}`"
 					),
-
 					Regen,
 				));
 			}
@@ -992,30 +879,22 @@ pub fn Fn(Root:&Path) -> Result<Vec<Finding>, String> {
 		// it must still equal the certificate currently on disk.
 		if !Spec.Certificate.is_empty() {
 			if let Ok(Cert) = Hosted::Certificate::Read(Root, &Spec.Certificate)
-
 			{
 				for (Field, Certificate_Value, Recorded_Value) in [
 					("Machine", &Cert.Machine, &Entry.Machine),
-
 					("Domain", &Cert.Domain, &Entry.Domain),
-
 					("Input", &Cert.Input.0, &Entry.Input),
-
 					("Key", &Cert.Key.0, &Entry.Key),
 				] {
 					if Certificate_Value != Recorded_Value {
 						Findings.push(Finding(
 							&Spec.ID,
-
 							Kind::MetadataDrift,
-
 							&Spec.Certificate,
-
 							format!(
 								"{Field}: certificate `{Certificate_Value}` \
 								 differs from manifest `{Recorded_Value}`"
 							),
-
 							Regen,
 						));
 					}
@@ -1038,13 +917,9 @@ pub fn Fn(Root:&Path) -> Result<Vec<Finding>, String> {
 			if !Recorded_Inputs.contains_key(Path) {
 				Findings.push(Finding(
 					&Spec.ID,
-
 					Kind::ManifestInputMissing,
-
 					Path,
-
 					String::from("declared input has no recorded digest"),
-
 					Regen,
 				));
 
@@ -1061,17 +936,12 @@ pub fn Fn(Root:&Path) -> Result<Vec<Finding>, String> {
 				if Recorded.Kind != Current.Kind {
 					Findings.push(Finding(
 						&Spec.ID,
-
 						Kind::StaleInput,
-
 						Path,
-
 						format!(
 							"input `{Path}`: recorded {} now {}",
-
 							Recorded.Kind, Current.Kind
 						),
-
 						Regen,
 					));
 				}
@@ -1090,23 +960,15 @@ pub fn Fn(Root:&Path) -> Result<Vec<Finding>, String> {
 
 				Findings.push(Finding(
 					&Spec.ID,
-
 					Finding_Kind,
-
 					Path,
-
 					format!(
 						"input `{Path}`: recorded {} {} now {} {}",
-
 						Recorded.Kind,
-
 						Show(&Recorded.SHA256),
-
 						Current.Kind,
-
 						Show(&Current.SHA256)
 					),
-
 					Regen,
 				));
 			}
@@ -1116,16 +978,12 @@ pub fn Fn(Root:&Path) -> Result<Vec<Finding>, String> {
 			if !Declared_Inputs.contains_key(Recorded.Path.as_str()) {
 				Findings.push(Finding(
 					&Spec.ID,
-
 					Kind::ManifestInputExtra,
-
 					&Recorded.Path,
-
 					String::from(
 						"manifest records an input the ledger no longer \
 						 declares",
 					),
-
 					Regen,
 				));
 			}
@@ -1155,13 +1013,9 @@ pub fn Fn(Root:&Path) -> Result<Vec<Finding>, String> {
 
 				Findings.push(Finding(
 					&Spec.ID,
-
 					Kind::ManifestOutputMissing,
-
 					Path,
-
 					String::from("declared output has no recorded digest"),
-
 					Regen,
 				));
 
@@ -1174,17 +1028,12 @@ pub fn Fn(Root:&Path) -> Result<Vec<Finding>, String> {
 
 			if let Err(Why) =
 				super::Header::Fn(Root, Path, &Spec.Producer, &Spec.Version)
-
 			{
 				Findings.push(Finding(
 					&Spec.ID,
-
 					Kind::HeaderMismatch,
-
 					Path,
-
 					Why,
-
 					Regen,
 				));
 			}
@@ -1198,19 +1047,13 @@ pub fn Fn(Root:&Path) -> Result<Vec<Finding>, String> {
 			if Current.Kind == "Missing" {
 				Findings.push(Finding(
 					&Spec.ID,
-
 					Kind::MissingOutput,
-
 					Path,
-
 					format!(
 						"output `{Path}` is missing (recorded {} {})",
-
 						Recorded.Kind,
-
 						Show(&Recorded.SHA256)
 					),
-
 					Regen,
 				));
 
@@ -1223,23 +1066,15 @@ pub fn Fn(Root:&Path) -> Result<Vec<Finding>, String> {
 			{
 				Findings.push(Finding(
 					&Spec.ID,
-
 					Kind::DriftedOutput,
-
 					Path,
-
 					format!(
 						"output `{Path}`: recorded {} {} now {} {}",
-
 						Recorded.Kind,
-
 						Show(&Recorded.SHA256),
-
 						Current.Kind,
-
 						Show(&Current.SHA256)
 					),
-
 					Regen,
 				));
 			}
@@ -1249,16 +1084,12 @@ pub fn Fn(Root:&Path) -> Result<Vec<Finding>, String> {
 			if !Declared_Outputs.contains_key(Recorded.Path.as_str()) {
 				Findings.push(Finding(
 					&Spec.ID,
-
 					Kind::ManifestOutputExtra,
-
 					&Recorded.Path,
-
 					String::from(
 						"manifest records an output the ledger no longer \
 						 declares",
 					),
-
 					Regen,
 				));
 			}
@@ -1277,7 +1108,6 @@ pub fn Fn(Root:&Path) -> Result<Vec<Finding>, String> {
 /// Per-row artifact coverage over the generation ledger.
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
 pub struct Coverage {
-
 	/// Rows covered by a declared canonical certificate.
 	pub Certificate:usize,
 
@@ -1298,7 +1128,6 @@ pub struct Coverage {
 ///
 /// Returns a message when the generation ledger cannot be read.
 pub fn Coverage(Root:&Path) -> Result<Coverage, String> {
-
 	let Ledger = crate::Gate::Generation::Discover::Generation_Read::Fn(Root)?;
 
 	let mut Report = Coverage::default();
@@ -1324,9 +1153,7 @@ pub fn Coverage(Root:&Path) -> Result<Coverage, String> {
 
 		let Expected = super::Contract::Expected_Certificate_Policy(
 			Outputs,
-
 			Certificate,
-
 			Gate,
 		);
 
@@ -1336,32 +1163,24 @@ pub fn Coverage(Root:&Path) -> Result<Coverage, String> {
 			} else {
 				Report.Uncovered.push(Finding(
 					ID,
-
 					Kind::InvalidPolicy,
-
 					"",
-
 					format!(
 						"row emits no outputs but CertificatePolicy \
 						 `{Certificate_Policy}` is not DirectiveOnly"
 					),
-
 					Regen,
 				));
 			}
 		} else if Expected.is_empty() {
 			Report.Uncovered.push(Finding(
 				ID,
-
 				Kind::MissingCoverage,
-
 				"",
-
 				String::from(
 					"row emits outputs with neither a canonical certificate \
 					 nor a named gate",
 				),
-
 				Regen,
 			));
 		} else if !super::Contract::Certificate_Policy_Allowed(
@@ -1370,17 +1189,13 @@ pub fn Coverage(Root:&Path) -> Result<Coverage, String> {
 		{
 			Report.Uncovered.push(Finding(
 				ID,
-
 				Kind::InvalidPolicy,
-
 				"",
-
 				format!(
 					"CertificatePolicy `{Certificate_Policy}` does not match \
 					 the declared outputs, certificate and gate (expected \
 					 `{Expected}`)"
 				),
-
 				Regen,
 			));
 		} else if Certificate_Policy == "Canonical" {
@@ -1397,17 +1212,11 @@ pub fn Coverage(Root:&Path) -> Result<Coverage, String> {
 
 		Classify(
 			&Row.ID,
-
 			&Row.Certificate,
-
 			&Row.CertificatePolicy,
-
 			&Row.Gate,
-
 			&Row.Outputs,
-
 			&Row.Regen,
-
 			&mut Report,
 		);
 	}
@@ -1415,17 +1224,11 @@ pub fn Coverage(Root:&Path) -> Result<Coverage, String> {
 	for Row in &Ledger.Artifacts {
 		Classify(
 			&Row.ID,
-
 			&Row.Certificate,
-
 			&Row.CertificatePolicy,
-
 			&Row.Gate,
-
 			&Row.Outputs,
-
 			&Row.Regen,
-
 			&mut Report,
 		);
 	}
@@ -1442,7 +1245,6 @@ pub fn Coverage(Root:&Path) -> Result<Coverage, String> {
 /// Gate form: succeed when there are no findings, otherwise name the first
 /// finding with its regeneration step and the total count.
 pub fn Gate(Root:&Path) -> Result<(), String> {
-
 	let Findings = Fn(Root)?;
 
 	match Findings.first() {
@@ -1451,17 +1253,11 @@ pub fn Gate(Root:&Path) -> Result<(), String> {
 		Some(First) => {
 			Err(format!(
 				"{} [{}] {}: {} (regen: {}); {} provenance finding(s) total",
-
 				First.ID,
-
 				First.Kind,
-
 				First.Path,
-
 				First.Detail,
-
 				First.Regen,
-
 				Findings.len()
 			))
 		},

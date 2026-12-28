@@ -15,7 +15,6 @@ pub(crate) fn Fn(
 
 	Path:&str,
 ) -> Result<Vec<Predicate::Struct>, Vec<String>> {
-
 	let Array = crate::Derive::Table::Array::Fn(Expression, Path)?;
 
 	let mut Out:Vec<Predicate::Struct> = Vec::new();

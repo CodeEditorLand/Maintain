@@ -4,7 +4,6 @@
 /// and missing generated manifests.
 #[test]
 fn Fn() {
-
 	let Root = crate::Support::Temp_Root::Fn("violations");
 
 	let Air = crate::Support::Write_Element::Fn(&Root, "Air");
@@ -21,7 +20,6 @@ fn Fn() {
 
 	std::fs::write(
 		Air.join("package.json"),
-
 		r#"{
 			"dependencies": { "@codeeditorland/water": "0.0.1" },
 			"devDependencies": { "@codeeditorland/researchkeys": "0.0.1" }
@@ -31,7 +29,6 @@ fn Fn() {
 
 	std::fs::write(
 		Air.join("Configuration/Source/Library.rs"),
-
 		"pub use Hosted::File;\n",
 	)
 	.expect("write Library.rs");
@@ -47,9 +44,7 @@ fn Fn() {
 
 	assert!(
 		Summary.Forbidden_Files.iter().any(|Each| Each.ends_with("Keys.json")),
-
 		"{:?}",
-
 		Summary.Forbidden_Files
 	);
 
@@ -58,9 +53,7 @@ fn Fn() {
 			.Forbidden_Deps
 			.iter()
 			.any(|Each| Each == "[dependencies]:Water"),
-
 		"{:?}",
-
 		Summary.Forbidden_Deps
 	);
 
@@ -69,9 +62,7 @@ fn Fn() {
 			.Forbidden_Packages
 			.iter()
 			.any(|Each| Each == "dependencies:@codeeditorland/water"),
-
 		"{:?}",
-
 		Summary.Forbidden_Packages
 	);
 
@@ -80,9 +71,7 @@ fn Fn() {
 			.Forbidden_Packages
 			.iter()
 			.any(|Each| Each == "devDependencies:@codeeditorland/researchkeys"),
-
 		"{:?}",
-
 		Summary.Forbidden_Packages
 	);
 
@@ -91,9 +80,7 @@ fn Fn() {
 			.Facades
 			.iter()
 			.any(|Each| Each.contains("Library.rs:1: pub use Hosted::File;")),
-
 		"{:?}",
-
 		Summary.Facades
 	);
 
@@ -102,9 +89,7 @@ fn Fn() {
 			.Manifests
 			.iter()
 			.any(|Each| Each.contains("missing .Water_Emit.json")),
-
 		"{:?}",
-
 		Summary.Manifests
 	);
 

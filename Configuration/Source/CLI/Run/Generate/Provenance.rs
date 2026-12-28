@@ -18,7 +18,6 @@
 
 /// Write or verify the generated-artifact provenance manifest.
 pub fn Fn(Root:Option<std::path::PathBuf>, Check:bool, JSON:bool) -> Type<()> {
-
 	let Root = match Root {
 		Some(Each) => {
 			if Each.is_absolute() {
@@ -39,9 +38,7 @@ pub fn Fn(Root:Option<std::path::PathBuf>, Check:bool, JSON:bool) -> Type<()> {
 	if JSON {
 		let Value = crate::Provenance::Report::JSON(
 			&Outcome.Findings,
-
 			Groups,
-
 			Outcome.Changed,
 		);
 
@@ -53,14 +50,10 @@ pub fn Fn(Root:Option<std::path::PathBuf>, Check:bool, JSON:bool) -> Type<()> {
 	} else {
 		print!(
 			"{}",
-
 			crate::Provenance::Report::Text(
 				&Outcome.Findings,
-
 				Groups,
-
 				Outcome.Changed,
-
 				Check,
 			)
 		);

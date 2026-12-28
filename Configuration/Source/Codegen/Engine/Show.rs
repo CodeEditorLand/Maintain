@@ -25,7 +25,6 @@
 /// another must not be able to reset the other's observation, and the caller
 /// must not depend on the order in which classes were rendered.
 pub fn Fn(Class:&str, Emits:&[Emit::Struct::Struct]) -> bool {
-
 	let mut Changed = false;
 
 	for Each in Emits {
@@ -35,11 +34,8 @@ pub fn Fn(Class:&str, Emits:&[Emit::Struct::Struct]) -> bool {
 
 		println!(
 			"{}\t{}\t{}",
-
 			Class,
-
 			Each.Path.display(),
-
 			match Each.Changed {
 				true => "changed",
 				false => "unchanged",

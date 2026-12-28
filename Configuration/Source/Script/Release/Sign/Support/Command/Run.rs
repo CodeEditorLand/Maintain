@@ -10,16 +10,11 @@ pub(crate) fn Fn(
 
 	DryRun:bool,
 ) -> Type<()> {
-
 	crate::Script::Release::Sign::Support::Command::Run_Redacted::Fn(
 		LandRoot,
-
 		Program,
-
 		Args,
-
 		&[],
-
 		DryRun,
 	)
 }

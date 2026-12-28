@@ -64,7 +64,6 @@ pub mod Render;
 /// refused, or when a migrated consumer still contains a raw vocabulary
 /// literal.
 pub fn Emit(LandRoot:&Path, DryRun:bool) -> Type<bool> {
-
 	let Categories = Facts::Fn(LandRoot).map_err(Enum::Manifest)?;
 
 	Banned(LandRoot, &Categories).map_err(Enum::Manifest)?;
@@ -75,37 +74,25 @@ pub fn Emit(LandRoot:&Path, DryRun:bool) -> Type<bool> {
 
 	Emits.push(Emit::Write::Fn(
 		&LandRoot.join(Constants::Rust),
-
 		&Rust,
-
 		Constants::Producer,
-
 		DryRun,
-
 		None,
 	)?);
 
 	Emits.push(Emit::Write::Fn(
 		&LandRoot.join(Constants::ContextKey_Rust),
-
 		&Render::ContextKey_Rust(&Categories),
-
 		Constants::Producer,
-
 		DryRun,
-
 		None,
 	)?);
 
 	Emits.push(Emit::Write::Fn(
 		&LandRoot.join(Constants::ContextKey_TypeScript),
-
 		&Render::ContextKey_TypeScript(&Categories),
-
 		Constants::Producer,
-
 		DryRun,
-
 		None,
 	)?);
 
@@ -117,10 +104,8 @@ pub fn Emit(LandRoot:&Path, DryRun:bool) -> Type<bool> {
 
 /// Refuse a migrated consumer that still spells a generated identifier raw.
 fn Banned(LandRoot:&Path, Categories:&Facts::Categories) -> Result<(), String> {
-
 	let Consumers:[(&str, &[String]); 1] = [(
 		"Element/Mountain/Configuration/Source/Environment/Language/LanguageFeatureProvider/SyntaxHighlighting/Languages.rs",
-
 		&Categories.LanguageID[..],
 	)];
 
@@ -145,7 +130,6 @@ fn Banned(LandRoot:&Path, Categories:&Facts::Categories) -> Result<(), String> {
 	} else {
 		Err(format!(
 			"raw identifier literal(s) remain; consume the generated IdentifierVocabulary constants instead: {}",
-
 			Found.join(", ")
 		))
 	}

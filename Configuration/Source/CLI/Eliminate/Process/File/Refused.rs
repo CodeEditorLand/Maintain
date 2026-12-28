@@ -9,6 +9,5 @@
 pub(super) fn Fn(
 	Cause:Eliminate::Contract::Error::Enum,
 ) -> crate::Runtime::Error::Enum {
-
 	crate::Runtime::Error::Enum::Refused(Cause.to_string())
 }

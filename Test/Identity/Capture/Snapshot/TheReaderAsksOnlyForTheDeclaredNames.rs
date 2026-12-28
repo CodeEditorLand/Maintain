@@ -4,18 +4,14 @@
 /// declares.
 #[test]
 fn Fn() {
-
 	let Inventory = crate::Support::InventoryOf::Fn();
 
 	let Asked:RefCell<Vec<String>> = RefCell::new(Vec::new());
 
 	let _ = Configuration::Read::Fn(
 		Schema::Type::Current,
-
 		Profile::Enum::Declared,
-
 		&Inventory,
-
 		|Name| {
 			Asked.borrow_mut().push(Name.to_string());
 
@@ -34,7 +30,6 @@ fn Fn() {
 
 	assert_eq!(
 		Asked, Declared,
-
 		"the reader asks for exactly the declared names"
 	);
 }

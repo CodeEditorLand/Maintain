@@ -24,7 +24,6 @@
 
 /// Derive or check the generated static asset tables.
 pub fn Fn(Check:bool) -> Type<()> {
-
 	let LandRoot = Root::Fn::Fn()?;
 
 	let Machine = crate::Derivation::Catalog::Shared_Machine();

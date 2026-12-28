@@ -17,7 +17,6 @@ pub mod ImplDisplay;
 /// Why a resolution could not be performed.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum Enum {
-
 	/// The fact file does not exist; carries the path.
 	Missing(String),
 

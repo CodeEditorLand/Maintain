@@ -13,8 +13,6 @@
 
 /// Whether the walk may enter one directory name.
 pub fn Fn(Name:&str) -> bool {
-
 	!crate::Runtime::Walk::Skip::Build::Fn(Name)
-
 		&& !crate::Runtime::Walk::Skip::Generated::Fn(Name)
 }

@@ -12,7 +12,6 @@
 
 /// One `...::<Module>::Fn` path reference that may name an emitting helper.
 pub struct Struct {
-
 	/// The repository-relative file the reference was read from.
 	pub File:String,
 

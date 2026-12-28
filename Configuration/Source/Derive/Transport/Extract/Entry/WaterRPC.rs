@@ -16,7 +16,6 @@
 /// Returns `Enum::Manifest` when the file is unreadable, does not parse or a
 /// table is missing.
 pub fn Fn(LandRoot:&Path) -> Type<WaterRPC> {
-
 	let Text = Read(LandRoot, WaterRPCPath)?;
 
 	let Read_Rows = |Name:&str| -> Type<Vec<RPCRow>> {

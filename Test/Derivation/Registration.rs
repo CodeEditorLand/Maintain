@@ -56,7 +56,6 @@ use std::{
 };
 
 use clap::{CommandFactory, ValueEnum};
-
 use LibraryMaintain::{
 	CLI::Root::Struct as CliRoot,
 	Codegen::Engine::{All::Operations, Verb::Enum as CodegenVerb},
@@ -74,7 +73,6 @@ fn root() -> PathBuf { Path::new(env!("CARGO_MANIFEST_DIR")).join("../..") }
 
 #[test]
 fn EveryCatalogDomainIsRegisteredInCliLedgerAndGate() {
-
 	let Root = root();
 
 	let Findings = Catalog::Validate();
@@ -94,12 +92,10 @@ fn EveryCatalogDomainIsRegisteredInCliLedgerAndGate() {
 		assert!(!Gate.is_empty(), "{} has an empty gate", Each.ID);
 
 		let Named = GateSource.contains(&format!("\"{Gate}\""))
-
 			|| DerivationGateSource.contains(&format!("\"{Gate}\""));
 
 		assert!(
 			Named || Validators.contains(Gate),
-
 			"{} gate `{Gate}` is neither a named Gate::Fn/Gate::Derivation \
 			 row nor a Validate::Registry validator",
 			Each.ID
@@ -107,9 +103,7 @@ fn EveryCatalogDomainIsRegisteredInCliLedgerAndGate() {
 
 		assert!(
 			Catalog::Find(Each.ID).is_some(),
-
 			"{} is not reachable through Catalog::Find",
-
 			Each.ID
 		);
 	}
@@ -131,9 +125,7 @@ fn EveryCatalogDomainIsRegisteredInCliLedgerAndGate() {
 
 	assert_eq!(
 		Count as usize,
-
 		Catalog::All().len(),
-
 		"Validate/Derivations.json Catalog.DomainCount is stale; update it \
 		 with the catalog row"
 	);
@@ -148,7 +140,6 @@ fn EveryCatalogDomainIsRegisteredInCliLedgerAndGate() {
 
 #[test]
 fn EveryCodegenVerbIsRegisteredInOperationsCliAndLedger() {
-
 	let Root = root();
 
 	let Operation_Names:BTreeSet<&str> =
@@ -170,7 +161,6 @@ fn EveryCodegenVerbIsRegisteredInOperationsCliAndLedger() {
 
 	assert!(
 		!Variants.is_empty(),
-
 		"Codegen::Engine::Verb::Enum exposes no CLI spellings"
 	);
 
@@ -183,7 +173,6 @@ fn EveryCodegenVerbIsRegisteredInOperationsCliAndLedger() {
 
 		assert!(
 			In_Operations ^ Is_Non_Operation,
-
 			"Codegen verb `{Name}` must be either in \
 			 Codegen::Engine::All::Operations::Const (build + CodegenCheck \
 			 gate) or in the explicit non-operation list"
@@ -211,16 +200,13 @@ fn EveryCodegenVerbIsRegisteredInOperationsCliAndLedger() {
 			.iter()
 			.filter(|Each| {
 				Each.get("ID").and_then(serde_json::Value::as_str)
-
 					== Some(ID.as_str())
 			})
 			.collect();
 
 		assert_eq!(
 			Matches.len(),
-
 			1,
-
 			"generator `{ID}` must have exactly one Generators row in \
 			 Model/Generation.json"
 		);
@@ -235,9 +221,7 @@ fn EveryCodegenVerbIsRegisteredInOperationsCliAndLedger() {
 
 		assert_eq!(
 			Row.get("Producer").and_then(serde_json::Value::as_str),
-
 			Some(Producer.as_str()),
-
 			"{ID} producer"
 		);
 
@@ -250,7 +234,6 @@ fn EveryCodegenVerbIsRegisteredInOperationsCliAndLedger() {
 			Gate == "CodegenCheck"
 				|| GateSource.contains(&format!("\"{Gate}\""))
 				|| DerivationGateSource.contains(&format!("\"{Gate}\"")),
-
 			"{ID} gate `{Gate}` must be CodegenCheck or a named Gate row"
 		);
 
@@ -261,7 +244,6 @@ fn EveryCodegenVerbIsRegisteredInOperationsCliAndLedger() {
 
 		assert!(
 			Root.join(Source).is_file(),
-
 			"{ID} source `{Source}` does not exist"
 		);
 	}
@@ -271,7 +253,6 @@ fn EveryCodegenVerbIsRegisteredInOperationsCliAndLedger() {
 			if let Some(Name) = ID.strip_prefix("Maintain.Codegen.") {
 				assert!(
 					Operation_Names.contains(Name),
-
 					"ledger row `{ID}` names a Codegen generator that is not \
 					 in All::Operations::Const"
 				);
@@ -282,7 +263,6 @@ fn EveryCodegenVerbIsRegisteredInOperationsCliAndLedger() {
 
 #[test]
 fn DedicatedDomainVerbsAreRegisteredInCli() {
-
 	let Command = CliRoot::command();
 
 	let Names:BTreeSet<String> = Command
@@ -292,20 +272,14 @@ fn DedicatedDomainVerbsAreRegisteredInCli() {
 
 	for Expected in [
 		"Codegen",
-
 		"Derivations",
-
 		"DecisionPolicy",
-
 		"StateAuthority",
-
 		"Ownership",
-
 		"WorkspaceTopology",
 	] {
 		assert!(
 			Names.contains(Expected),
-
 			"Maintain CLI has no `{Expected}` verb; registered verbs: {Names:?}"
 		);
 	}
@@ -314,7 +288,6 @@ fn DedicatedDomainVerbsAreRegisteredInCli() {
 /// Parse the hand-declared `Verb::Enum` from source: `(variant, clap name,
 /// help)`.
 fn Verb_Source_Variants() -> Vec<(String, String, String)> {
-
 	let Text =
 		include_str!("../../Configuration/Source/Codegen/Engine/Verb.rs");
 
@@ -380,30 +353,23 @@ fn Verb_Source_Variants() -> Vec<(String, String, String)> {
 
 #[test]
 fn CodegenRegistryMatchesEnumOperationsAndHelp() {
-
 	let Variants = Verb_Source_Variants();
 
 	let Rows = GeneratorRegistry::Codegen_Verbs();
 
 	assert_eq!(
 		Variants.len(),
-
 		Rows.len(),
-
 		"Verb::Enum variants and Registry::Codegen_Verbs rows differ"
 	);
 
 	for (Index, ((Ident, Name, Description), Row)) in
 		Variants.iter().zip(Rows.iter()).enumerate()
-
 	{
 		assert_eq!(
 			Row.Enum_Order as usize,
-
 			Index + 1,
-
 			"{} enum order",
-
 			Row.Name
 		);
 
@@ -411,11 +377,8 @@ fn CodegenRegistryMatchesEnumOperationsAndHelp() {
 
 		assert_eq!(
 			Row.Description,
-
 			Description.as_str(),
-
 			"{} help description",
-
 			Ident
 		);
 	}
@@ -427,18 +390,14 @@ fn CodegenRegistryMatchesEnumOperationsAndHelp() {
 
 	assert_eq!(
 		Recorded.len(),
-
 		Expected.len(),
-
 		"Operations::Const and Registry::Codegen_Operations differ in length"
 	);
 
 	for (
 		Index,
-
 		((Recorded_Name, Recorded_Enum), (Expected_Name, Expected_Enum)),
 	) in Recorded.iter().zip(Expected.iter()).enumerate()
-
 	{
 		assert_eq!(Recorded_Name, Expected_Name, "operation order at {Index}");
 
@@ -452,7 +411,6 @@ fn CodegenRegistryMatchesEnumOperationsAndHelp() {
 
 #[test]
 fn RegistryDrivesValidatorsGatesAndCliVerbs() {
-
 	let Validators:Vec<&str> =
 		GeneratorRegistry::Validators().iter().map(|Each| Each.Name).collect();
 
@@ -461,15 +419,12 @@ fn RegistryDrivesValidatorsGatesAndCliVerbs() {
 
 	assert_eq!(
 		Validators, Recorded,
-
 		"Validate::Registry::All vs Registry::Validators"
 	);
 
 	assert_eq!(
 		Validators.len(),
-
 		46,
-
 		"registered validators: 38 prior rows + object-ownership + readiness-literals + port-channel-literals + duplicate-identity + doc-links + session-scope + execution-spawn + reload-lifecycle"
 	);
 
@@ -480,25 +435,19 @@ fn RegistryDrivesValidatorsGatesAndCliVerbs() {
 
 	assert_eq!(
 		Validators.get(Boundary_Index + 1).copied(),
-
 		Some("boundary-tokens"),
-
 		"boundary-tokens validator must follow json-boundary"
 	);
 
 	assert_eq!(
 		Validators.get(Boundary_Index + 2).copied(),
-
 		Some("certificate-literals"),
-
 		"certificate-literals validator must follow boundary-tokens"
 	);
 
 	assert_eq!(
 		Validators.get(Boundary_Index + 3).copied(),
-
 		Some("silent-failure"),
-
 		"silent-failure validator must follow certificate-literals"
 	);
 
@@ -509,9 +458,7 @@ fn RegistryDrivesValidatorsGatesAndCliVerbs() {
 
 	assert_eq!(
 		Validators.get(Ownership_Index + 1).copied(),
-
 		Some("build-order"),
-
 		"build-order validator must follow ownership"
 	);
 
@@ -522,9 +469,7 @@ fn RegistryDrivesValidatorsGatesAndCliVerbs() {
 
 	assert_eq!(
 		Validators.get(Build_Order_Index + 1).copied(),
-
 		Some("workspace-topology"),
-
 		"workspace-topology validator must follow build-order"
 	);
 
@@ -534,9 +479,7 @@ fn RegistryDrivesValidatorsGatesAndCliVerbs() {
 
 	assert_eq!(
 		Gates.len(),
-
 		20,
-
 		"registered derivation gates: 18 baseline + BuildOrderCheck + WorkspaceTopologyCheck"
 	);
 
@@ -544,7 +487,6 @@ fn RegistryDrivesValidatorsGatesAndCliVerbs() {
 		Gates
 			.iter()
 			.any(|Each| Each.Name == "BuildOrderCheck" && Each.Needs_Root),
-
 		"BuildOrderCheck gate row with Needs_Root"
 	);
 
@@ -552,7 +494,6 @@ fn RegistryDrivesValidatorsGatesAndCliVerbs() {
 		Gates.iter().any(|Each| {
 			Each.Name == "WorkspaceTopologyCheck" && Each.Needs_Root
 		}),
-
 		"WorkspaceTopologyCheck gate row with Needs_Root"
 	);
 
@@ -572,9 +513,7 @@ fn RegistryDrivesValidatorsGatesAndCliVerbs() {
 	for Verb in GeneratorRegistry::Cli_Verbs() {
 		assert!(
 			Names.contains(Verb.Name),
-
 			"registry CLI verb `{}` is not a Maintain subcommand; registered: {Names:?}",
-
 			Verb.Name
 		);
 	}

@@ -13,7 +13,6 @@
 
 /// The target id of `refs/remotes/Parent/HEAD`.
 pub fn Fn(Handle:&git2::Repository) -> Option<git2::Oid> {
-
 	Handle
 		.find_reference("refs/remotes/Parent/HEAD")
 		.ok()

@@ -37,7 +37,6 @@
 /// write its artefact, or `Enum::Refused` when the operation has no
 /// `Registry::Codegen_Verbs` row.
 pub fn Fn(LandRoot:&Path, Operation:Verb::Enum, DryRun:bool) -> Type<bool> {
-
 	match crate::Registry::Find_Codegen(Operation) {
 		Some(Row) => (Row.Run)(LandRoot, DryRun),
 
@@ -53,5 +52,4 @@ pub fn Fn(LandRoot:&Path, Operation:Verb::Enum, DryRun:bool) -> Type<bool> {
 use std::path::Path;
 
 use crate::Runtime::Error::{Enum, Result::Type};
-
 use super::Verb;

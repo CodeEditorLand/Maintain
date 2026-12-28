@@ -16,7 +16,6 @@
 /// Which pass a plan serves.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Enum {
-
 	/// Move the versions: the commands first, then the writes.
 	Update,
 

@@ -28,12 +28,10 @@
 /// Returns the knowledge reconcile failure when either database cannot be
 /// read or compared.
 pub fn Fn(LandRoot:&Path) -> Type<bool> {
-
 	let Report = crate::Knowledge::Reconcile::Fn::Fn(LandRoot)?;
 
 	println!(
 		"reconcile	{}	{} operations	{} receipts",
-
 		Report.Plan, Report.Operation, Report.Receipt
 	);
 

@@ -4,7 +4,6 @@
 /// `ShellTable` into `routeShell.json` (the mapping onto Wind's single Route
 /// manifest); authored fallback when the fact is absent/unreadable.
 pub fn Fn() -> &'static [String] {
-
 	SHELLS.get_or_init(|| {
 		let Fact = Route_Shell_Fact();
 
@@ -72,5 +71,4 @@ use crate::{
 	},
 	Runtime::Error::{Enum, Result::Type},
 };
-
 use self::Fn as Shells;

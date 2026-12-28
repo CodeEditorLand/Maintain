@@ -16,13 +16,10 @@
 /// one owned struct. The rule holds for a dependency's interface too: `Range`
 /// declares `IPosition` parameters without owning the type.
 pub(crate) fn Fn(Name:&str, Selected:&str, Known:&[Type]) -> String {
-
 	let Bare = Name.strip_prefix('I').unwrap_or(Name);
 
 	match (Bare == Selected || Known.iter().any(|Each| Each.Name == Bare))
-
 		&& Bare.len() < Name.len()
-
 	{
 		true => Bare.to_string(),
 

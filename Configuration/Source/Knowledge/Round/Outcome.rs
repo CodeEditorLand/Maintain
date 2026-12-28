@@ -20,7 +20,6 @@ pub mod ImplDisplay;
 /// How one run ended.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Struct {
-
 	/// Rounds that actually ran.
 	pub Rounds:u64,
 

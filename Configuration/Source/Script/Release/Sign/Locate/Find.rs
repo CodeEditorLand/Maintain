@@ -3,7 +3,6 @@
 /// Find the first entry with an `app` extension directly inside one bundle
 /// directory.
 pub(crate) fn Fn(Bundle:&Path) -> Type<Option<PathBuf>> {
-
 	let Entries = Compositional::Recover! {
 		Result: fs::read_dir(Bundle),
 

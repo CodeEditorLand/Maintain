@@ -17,7 +17,6 @@ pub(crate) fn Fn(
 
 	Watched:&mut usize,
 ) -> Result<(), String> {
-
 	let Rows = Store::Flow::Reduction::Read(&Path)?;
 
 	println!("{} reduction(s)", Rows.len());
@@ -25,13 +24,9 @@ pub(crate) fn Fn(
 	for Each in Rows.iter().rev().take(12) {
 		println!(
 			"  {:<20} #{} {} touch(es) {}",
-
 			Each.Reducer,
-
 			Each.Seq,
-
 			Each.Touches.len(),
-
 			Each.Output_Digest.chars().take(12).collect::<String>()
 		);
 	}

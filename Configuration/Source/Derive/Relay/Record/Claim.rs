@@ -11,7 +11,6 @@
 
 /// One `(Domain, Pattern, Kind)` row.
 pub struct Struct {
-
 	/// The owning effect domain.
 	pub Domain:String,
 

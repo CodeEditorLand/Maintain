@@ -11,7 +11,6 @@
 
 /// Parse the serde attributes of one attribute list.
 pub(crate) fn Fn(Attrs:&[Attribute]) -> Serde_Info {
-
 	let mut Info = Serde_Info::default();
 
 	for Attr in Attrs {

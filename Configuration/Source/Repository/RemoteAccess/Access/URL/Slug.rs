@@ -21,7 +21,6 @@
 
 /// The `owner/repository` pair of the `Source` remote.
 pub fn Fn(Handle:&git2::Repository) -> Option<String> {
-
 	crate::Repository::RemoteAccess::Access::URL::Normalise::Fn(
 		&crate::Repository::RemoteAccess::Access::Remote::URL::Fn(
 			Handle, "Source",

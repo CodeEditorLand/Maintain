@@ -38,14 +38,12 @@ use Hosted::Derivation::{
 /// Typed input of the FactKeys derivation.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Input {
-
 	pub Root:PathBuf,
 }
 
 /// Typed in-memory output of the FactKeys derivation.
 #[derive(Debug, Clone, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
 pub struct Output {
-
 	pub Keys:String,
 
 	pub Certificate:String,
@@ -59,7 +57,6 @@ pub struct Output {
 pub struct Domain;
 
 impl DerivationDomain for Domain {
-
 	type Input = Input;
 
 	type Output = Output;
@@ -71,18 +68,16 @@ impl DerivationDomain for Domain {
 	fn Fingerprint(Input:&Self::Input) -> Result<Fingerprint, Error> {
 		use Hosted::Derivation::Incremental::Part;
 
-		let Store = Input.Root.join(Common::Profile::Layout::Build::StoreFile::Const);
+		let Store =
+			Input.Root.join(Common::Profile::Layout::Build::StoreFile::Const);
 
 		let Protocol = Store::Upstream::VSCodeProtocol::Canonical_Text(&Store)
 			.map_err(|Why| {
 				Error::Input(
 					Self::ID,
-
 					format!(
 						"{}: {Why} (regenerate: {})",
-
 						crate::Derive::FactKeys::Constants::ProtocolFact,
-
 						crate::Facts::Regen_Instruction()
 					),
 				)
@@ -91,11 +86,8 @@ impl DerivationDomain for Domain {
 		let Parts =
 			[
 				Part::Text(Self::ID),
-
 				Part::Text(Self::VERSION),
-
 				Part::Raw(Protocol.as_bytes()),
-
 				Part::Bare(Input.Root.join(
 					crate::Derive::FactKeys::Constants::LanguageRouteSource,
 				)),
@@ -103,11 +95,8 @@ impl DerivationDomain for Domain {
 
 		Hosted::Derivation::Incremental::Fingerprint_Of(
 			Self::ID,
-
 			Self::VERSION,
-
 			&Input.Root.to_string_lossy(),
-
 			&Parts,
 		)
 	}
@@ -140,15 +129,12 @@ impl DerivationDomain for Domain {
 		vec![
 			Artifact::New(
 				Input.Root.join(crate::Derive::FactKeys::Constants::KeysRust),
-
 				Output.Keys.clone(),
 			),
-
 			Artifact::New(
 				Input
 					.Root
 					.join(crate::Derive::FactKeys::Constants::Certificate),
-
 				Output.Certificate.clone(),
 			),
 		]
@@ -177,7 +163,6 @@ impl DerivationDomain for Domain {
 ///
 /// Returns the engine's input error when an input file cannot be read.
 pub fn Key_Of(Root:&std::path::Path) -> Result<Hosted::Derivation::Key, Error> {
-
 	crate::Derivation::Catalog::Shared_Machine()
 		.Key_Of::<Domain>(&Input { Root:Root.to_path_buf() })
 }

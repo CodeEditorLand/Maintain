@@ -18,7 +18,6 @@
 /// Typed input of the service-graph derivation domain.
 #[derive(Debug, Clone)]
 pub struct Input {
-
 	pub Root:std::path::PathBuf,
 
 	pub Options:crate::ServiceGraph::Options::Struct,
@@ -30,6 +29,5 @@ pub struct Input {
 ///
 /// Returns an error when the facts or sources cannot be read or parsed.
 pub fn Fn(Input:&Input) -> Result<crate::ServiceGraph::Result::Struct, String> {
-
 	crate::ServiceGraph::Validate::Fn(&Input.Root, &Input.Options)
 }

@@ -6,7 +6,6 @@
 /// arguments.
 #[derive(Clone)]
 pub struct Struct {
-
 	/// The resolved profile name the plan runs for.
 	pub Profile:String,
 
@@ -73,5 +72,4 @@ use crate::Build::Driver::{
 	},
 	Procedure::{Handler::Type as Handler, Outcome::Struct as Outcome},
 };
-
 use self::Struct as Context;

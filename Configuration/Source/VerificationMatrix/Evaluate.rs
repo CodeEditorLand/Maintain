@@ -18,7 +18,6 @@
 
 /// Derive the typed matrix, coverage counts and coverage findings.
 pub fn Derive(Rows:&[Row], Gaps:&'static [Gap]) -> Matrix {
-
 	let mut Findings:Vec<Finding> = Vec::new();
 
 	let mut Coverage = Coverage::default();
@@ -85,7 +84,6 @@ pub fn Derive(Rows:&[Row], Gaps:&'static [Gap]) -> Matrix {
 		Coverage.Total_Negative_Controls += Row.Negative_Controls.len();
 
 		let Has_Evidence = !Row.Evidence.is_empty()
-
 			|| Row
 				.Packaged_Probes
 				.iter()
@@ -110,7 +108,6 @@ pub fn Derive(Rows:&[Row], Gaps:&'static [Gap]) -> Matrix {
 					Row:Row.ID.to_string(),
 					Detail:format!(
 						"probe `{}` on row `{}` has no negative control",
-
 						Probe.Scenario, Row.ID
 					),
 				});

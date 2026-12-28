@@ -20,11 +20,13 @@ pub fn Fn(
 
 	Store:Option<String>,
 ) -> Type<()> {
-
 	let LandRoot = Root::Fn::Fn()?;
 
 	let Store = Store.unwrap_or_else(|| {
-		LandRoot.join(Common::Profile::Layout::Build::StoreFile::Const).display().to_string()
+		LandRoot
+			.join(Common::Profile::Layout::Build::StoreFile::Const)
+			.display()
+			.to_string()
 	});
 
 	let Path = std::path::Path::new(&Store);
@@ -46,7 +48,12 @@ pub fn Fn(
 		None => LandRoot.join("Target").join("Sessions"),
 	};
 
-	let _ = std::fs::create_dir_all(&Dir);
+	if let Err(Why) = std::fs::create_dir_all(&Dir) {
+		Hosted::BestEffort_Stderr!(
+			"session directory {}: {Why}\n",
+			Dir.display()
+		);
+	}
 
 	match Split {
 		Some(Units) => {

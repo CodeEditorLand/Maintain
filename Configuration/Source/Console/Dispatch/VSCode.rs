@@ -18,5 +18,4 @@ pub mod Declarations;
 pub mod ChannelRows;
 
 pub use Declarations::*;
-
 pub use ChannelRows::*;

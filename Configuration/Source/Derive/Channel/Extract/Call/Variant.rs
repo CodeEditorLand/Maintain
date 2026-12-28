@@ -11,7 +11,6 @@
 
 /// The variant a `SkyEvent::Enum::<Variant>` path names.
 pub(crate) fn Fn(Expression:&syn::Expr) -> Option<String> {
-
 	match Expression {
 		syn::Expr::Path(Value) => {
 			let Segments:Vec<String> = Value

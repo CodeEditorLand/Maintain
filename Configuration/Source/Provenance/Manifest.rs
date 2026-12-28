@@ -45,7 +45,6 @@ fn Entry(
 
 	Outputs:&[String],
 ) -> super::Model::Entry::Struct {
-
 	let mut Seen:BTreeSet<&str> = BTreeSet::new();
 
 	let mut Recorded_Inputs:Vec<super::Model::Digest_Row::Struct> = Vec::new();
@@ -132,7 +131,6 @@ fn Entry(
 
 /// Compute the manifest from the ledger and the current bytes on disk.
 pub fn Build(Root:&Path) -> Result<Manifest, String> {
-
 	let Ledger = crate::Gate::Generation::Discover::Generation_Read::Fn(Root)?;
 
 	let mut Generators:Vec<super::Model::Entry::Struct> = Vec::new();
@@ -144,23 +142,14 @@ pub fn Build(Root:&Path) -> Result<Manifest, String> {
 
 		Generators.push(Entry(
 			Root,
-
 			&Row.ID,
-
 			&Row.Producer,
-
 			&Row.Version,
-
 			&Row.Schema,
-
 			&Row.Certificate,
-
 			&Row.Regen,
-
 			&Row.Policy,
-
 			&Row.Inputs,
-
 			&Row.Outputs,
 		));
 	}
@@ -170,23 +159,14 @@ pub fn Build(Root:&Path) -> Result<Manifest, String> {
 	for Row in &Ledger.Artifacts {
 		Artifacts.push(Entry(
 			Root,
-
 			&Row.ID,
-
 			&Row.Producer,
-
 			&Row.Version,
-
 			&Row.Schema,
-
 			&Row.Certificate,
-
 			&Row.Regen,
-
 			&Row.Policy,
-
 			&Row.Inputs,
-
 			&Row.Outputs,
 		));
 	}
@@ -204,7 +184,6 @@ pub fn Build(Root:&Path) -> Result<Manifest, String> {
 
 /// Render the manifest as deterministic pretty text for in-memory digests.
 pub fn JSON(Manifest:&Manifest) -> Result<String, String> {
-
 	let mut Text = serde_json::to_string_pretty(Manifest)
 		.map_err(|Why| format!("provenance manifest: {Why}"))?;
 
@@ -218,31 +197,25 @@ fn Column(
 
 	Value:Store::Derived::Value::Enum,
 ) -> Store::Derived::Column::Type {
-
 	Store::Derived::Column::Type { Name:Name.to_string(), Value }
 }
 
 fn Text_Column(Name:&str, Value:&str) -> Store::Derived::Column::Type {
-
 	Column(Name, Store::Derived::Value::Enum::Text(Value.to_string()))
 }
 
 fn Unsigned_Column(Name:&str, Value:usize) -> Store::Derived::Column::Type {
-
 	Column(Name, Store::Derived::Value::Enum::Unsigned(Value as u64))
 }
 
 fn Encode_Digest_Row(Row:&super::Model::Digest_Row::Struct) -> String {
-
 	format!(
 		"{}\t{}\t{}\t{}\t{}",
-
 		Row.Path, Row.Kind, Row.SHA256, Row.Bytes, Row.Policy
 	)
 }
 
 fn Decode_Digest_Row(Text:&str) -> Option<super::Model::Digest_Row::Struct> {
-
 	let Parts:Vec<&str> = Text.split('\t').collect();
 
 	if Parts.len() != 5 {
@@ -265,7 +238,6 @@ fn Entry_Row(
 
 	Entry:&super::Model::Entry::Struct,
 ) -> Store::Derived::Row::Type {
-
 	Store::Derived::Row::Type {
 		Kind:Store::Derived::Kind::Enum::ProvenanceLedger,
 
@@ -273,42 +245,26 @@ fn Entry_Row(
 
 		Values:vec![
 			Text_Column("Kind", Section),
-
 			Unsigned_Column("Order", Order),
-
 			Text_Column("ID", &Entry.ID),
-
 			Text_Column("Producer", &Entry.Producer),
-
 			Text_Column("Version", &Entry.Version),
-
 			Text_Column("Schema", &Entry.Schema),
-
 			Text_Column("Machine", &Entry.Machine),
-
 			Text_Column("Domain", &Entry.Domain),
-
 			Text_Column("Input", &Entry.Input),
-
 			Text_Column("Key", &Entry.Key),
-
 			Text_Column("Certificate", &Entry.Certificate),
-
 			Text_Column("Regen", &Entry.Regen),
-
 			Text_Column("Policy", &Entry.Policy),
-
 			Column(
 				"Inputs",
-
 				Store::Derived::Value::Enum::TextList(
 					Entry.Inputs.iter().map(Encode_Digest_Row).collect(),
 				),
 			),
-
 			Column(
 				"Outputs",
-
 				Store::Derived::Value::Enum::TextList(
 					Entry.Outputs.iter().map(Encode_Digest_Row).collect(),
 				),
@@ -323,7 +279,6 @@ fn Entry_Row(
 
 /// Build the typed `Derived::ProvenanceLedger` rows for one manifest.
 pub fn Rows(Manifest:&Manifest) -> Vec<Store::Derived::Row::Type> {
-
 	let mut Out:Vec<Store::Derived::Row::Type> =
 		vec![Store::Derived::Row::Type {
 			Kind:Store::Derived::Kind::Enum::ProvenanceLedger,
@@ -332,15 +287,10 @@ pub fn Rows(Manifest:&Manifest) -> Vec<Store::Derived::Row::Type> {
 
 			Values:vec![
 				Text_Column("Kind", "Manifest"),
-
 				Text_Column("Schema", &Manifest.Schema),
-
 				Text_Column("Digest", &Manifest.Digest),
-
 				Text_Column("Generator", &Manifest.Generator),
-
 				Text_Column("Machine", &Manifest.Machine),
-
 				Text_Column("Ledger", &Manifest.Ledger),
 			],
 
@@ -361,7 +311,6 @@ pub fn Rows(Manifest:&Manifest) -> Vec<Store::Derived::Row::Type> {
 }
 
 fn Column_Text(Row:&Store::Derived::Row::Type, Name:&str) -> String {
-
 	Row.Values
 		.iter()
 		.find(|Each| Each.Name == Name)
@@ -376,7 +325,6 @@ fn Column_Text(Row:&Store::Derived::Row::Type, Name:&str) -> String {
 }
 
 fn Column_Unsigned(Row:&Store::Derived::Row::Type, Name:&str) -> usize {
-
 	Row.Values
 		.iter()
 		.find(|Each| Each.Name == Name)
@@ -393,7 +341,6 @@ fn Column_Unsigned(Row:&Store::Derived::Row::Type, Name:&str) -> usize {
 }
 
 fn Column_List(Row:&Store::Derived::Row::Type, Name:&str) -> Vec<String> {
-
 	Row.Values
 		.iter()
 		.find(|Each| Each.Name == Name)
@@ -412,7 +359,6 @@ fn Column_List(Row:&Store::Derived::Row::Type, Name:&str) -> Vec<String> {
 fn Entry_From_Row(
 	Row:&Store::Derived::Row::Type,
 ) -> Option<super::Model::Entry::Struct> {
-
 	let Decode = |Name:&str| -> Option<Vec<super::Model::Digest_Row::Struct>> {
 		Column_List(Row, Name)
 			.iter()
@@ -439,7 +385,6 @@ fn Entry_From_Row(
 
 /// Rebuild a manifest from its typed rows.
 pub fn From_Rows(Rows:&[Store::Derived::Row::Type]) -> Option<Manifest> {
-
 	let mut Header:Option<Store::Derived::Row::Type> = None;
 
 	let mut Generators:Vec<(usize, super::Model::Entry::Struct)> = Vec::new();
@@ -483,22 +428,19 @@ pub fn From_Rows(Rows:&[Store::Derived::Row::Type]) -> Option<Manifest> {
 
 /// Read the typed manifest rows from `Target/Knowledge.redb`.
 pub fn Read(Root:&Path) -> Result<Manifest, String> {
-
-	let Store_Path = Root.join(Common::Profile::Layout::Build::StoreFile::Const);
+	let Store_Path =
+		Root.join(Common::Profile::Layout::Build::StoreFile::Const);
 
 	let Rows = match Store_Path.is_file() {
 		true => {
 			Store::Derived::Read::Fn(
 				&Store_Path,
-
 				Store::Derived::Kind::Enum::ProvenanceLedger,
 			)
 			.map_err(|Why| {
 				format!(
 					"provenance manifest {}: {Why}; regenerate with: {}",
-
 					super::Contract::Manifest_Relative,
-
 					super::Contract::Regen_Command
 				)
 			})?
@@ -510,9 +452,7 @@ pub fn Read(Root:&Path) -> Result<Manifest, String> {
 	if Rows.is_empty() {
 		return Err(format!(
 			"provenance manifest {} is missing; regenerate with: {}",
-
 			super::Contract::Manifest_Relative,
-
 			super::Contract::Regen_Command
 		));
 	}
@@ -520,9 +460,7 @@ pub fn Read(Root:&Path) -> Result<Manifest, String> {
 	From_Rows(&Rows).ok_or_else(|| {
 		format!(
 			"provenance manifest {}: malformed derived rows; regenerate with: {}",
-
 			super::Contract::Manifest_Relative,
-
 			super::Contract::Regen_Command
 		)
 	})
@@ -531,8 +469,8 @@ pub fn Read(Root:&Path) -> Result<Manifest, String> {
 /// Publish the typed manifest rows to `Target/Knowledge.redb`; answer whether
 /// they changed.
 pub fn Write(Root:&Path, Manifest:&Manifest) -> Result<bool, String> {
-
-	let Store_Path = Root.join(Common::Profile::Layout::Build::StoreFile::Const);
+	let Store_Path =
+		Root.join(Common::Profile::Layout::Build::StoreFile::Const);
 
 	let New = Rows(Manifest);
 
@@ -540,7 +478,6 @@ pub fn Write(Root:&Path, Manifest:&Manifest) -> Result<bool, String> {
 		true => {
 			Store::Derived::Read::Fn(
 				&Store_Path,
-
 				Store::Derived::Kind::Enum::ProvenanceLedger,
 			)
 			.ok()
@@ -555,7 +492,6 @@ pub fn Write(Root:&Path, Manifest:&Manifest) -> Result<bool, String> {
 		std::fs::create_dir_all(Parent).map_err(|Why| {
 			format!(
 				"create derived store directory {}: {Why}",
-
 				Parent.display()
 			)
 		})?;
@@ -568,16 +504,15 @@ pub fn Write(Root:&Path, Manifest:&Manifest) -> Result<bool, String> {
 
 /// Build the fresh manifest and publish its typed rows.
 pub fn Publish(Root:&Path) -> Result<usize, String> {
-
 	let Manifest = Build(Root)?;
 
-	let Store_Path = Root.join(Common::Profile::Layout::Build::StoreFile::Const);
+	let Store_Path =
+		Root.join(Common::Profile::Layout::Build::StoreFile::Const);
 
 	if let Some(Parent) = Store_Path.parent() {
 		std::fs::create_dir_all(Parent).map_err(|Why| {
 			format!(
 				"create derived store directory {}: {Why}",
-
 				Parent.display()
 			)
 		})?;

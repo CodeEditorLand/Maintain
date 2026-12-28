@@ -15,7 +15,6 @@
 use std::path::{Path, PathBuf};
 
 use Hosted::Derivation::{Domain as _, Machine};
-
 use LibraryMaintain::FeatureConformance::{
 	Contract,
 	Derive::{Domain, Input},
@@ -27,7 +26,6 @@ fn root() -> PathBuf { Path::new(env!("CARGO_MANIFEST_DIR")).join("../..") }
 
 #[test]
 fn conformance_matrix_is_green_for_all_profiles_plans_and_flavors() {
-
 	let Root = root();
 
 	let Machine = Machine::New();
@@ -56,37 +54,29 @@ fn conformance_matrix_is_green_for_all_profiles_plans_and_flavors() {
 
 	assert_eq!(
 		Matrix.Counts.Cells,
-
 		16 * (Registry_Features + Registry_Capabilities)
 	);
 
 	assert_eq!(
 		Matrix.Counts.Assignments,
-
 		96 * (Registry_Features + Registry_Capabilities)
 	);
 
 	assert_eq!(
 		Matrix.Counts.Unclassified, 0,
-
 		"every omission must be classified"
 	);
 
 	assert_eq!(
 		Matrix.Counts.Errors,
-
 		0,
-
 		"error findings: {:?}",
-
 		Matrix.Errors()
 	);
 
 	assert!(
 		Matrix.Ok(),
-
 		"conformance invariants failed: {:?}",
-
 		Matrix.Invariants.iter().filter(|Each| !Each.Ok).collect::<Vec<_>>()
 	);
 
@@ -100,11 +90,8 @@ fn conformance_matrix_is_green_for_all_profiles_plans_and_flavors() {
 
 			assert!(
 				Count > 0,
-
 				"no profiles for {} / {}",
-
 				Plan.Label(),
-
 				Flavor.Label()
 			);
 		}
@@ -126,11 +113,8 @@ fn conformance_matrix_is_green_for_all_profiles_plans_and_flavors() {
 					let Omission = Omission.unwrap_or_else(|| {
 						panic!(
 							"unavailable feature `{}` {} / {} has no omission policy",
-
 							Row.Key,
-
 							Cell.Plan.Label(),
-
 							Cell.Flavor.Label()
 						)
 					});
@@ -138,15 +122,10 @@ fn conformance_matrix_is_green_for_all_profiles_plans_and_flavors() {
 					assert!(
 						Contract::Accepted_Omissions
 							.contains(&Omission.Policy.as_str()),
-
 						"feature `{}` {} / {} omission policy `{}` is not accepted",
-
 						Row.Key,
-
 						Cell.Plan.Label(),
-
 						Cell.Flavor.Label(),
-
 						Omission.Policy
 					);
 				},
@@ -154,13 +133,9 @@ fn conformance_matrix_is_green_for_all_profiles_plans_and_flavors() {
 				_ => {
 					assert!(
 						Omission.is_none(),
-
 						"available feature `{}` {} / {} carries an omission row",
-
 						Row.Key,
-
 						Cell.Plan.Label(),
-
 						Cell.Flavor.Label()
 					)
 				},
@@ -172,15 +147,10 @@ fn conformance_matrix_is_green_for_all_profiles_plans_and_flavors() {
 		for Cell in &Row.Cells {
 			assert_eq!(
 				Cell.Available,
-
 				Cell.Profiles,
-
 				"capability `{}` {} / {} is not configured in every profile",
-
 				Row.Key,
-
 				Cell.Plan.Label(),
-
 				Cell.Flavor.Label()
 			);
 		}
@@ -192,25 +162,17 @@ fn conformance_matrix_is_green_for_all_profiles_plans_and_flavors() {
 		assert!(
 			!matches!(
 				Row.Status.as_str(),
-
 				Contract::Parity_ReactorDropped
 					| Contract::Parity_LegacyDropped
 					| Contract::Parity_DeclaredUnavailable
 					| Contract::Parity_Unclassified
 			),
-
 			"{} `{}` {} parity is {} (Legacy={}, Reactor={})",
-
 			Row.Kind,
-
 			Row.ID,
-
 			Row.Flavor.Label(),
-
 			Row.Status,
-
 			Row.Legacy,
-
 			Row.Reactor
 		);
 	}
@@ -221,9 +183,7 @@ fn conformance_matrix_is_green_for_all_profiles_plans_and_flavors() {
 			.Regressions
 			.iter()
 			.all(|Each| Each.Status == Contract::Regression_StrategyChanged),
-
 		"behavior-loss regressions: {:?}",
-
 		Matrix
 			.Regressions
 			.iter()
@@ -243,7 +203,6 @@ fn conformance_matrix_is_green_for_all_profiles_plans_and_flavors() {
 
 	assert!(
 		Stale.is_empty(),
-
 		"stale or missing conformance artifacts (run `Maintain FeatureConformance`): {Stale:?}"
 	);
 
@@ -253,23 +212,18 @@ fn conformance_matrix_is_green_for_all_profiles_plans_and_flavors() {
 
 	assert_eq!(
 		Certificate, Outcome.Certificate,
-
 		"committed certificate equals the engine certificate"
 	);
 
 	assert!(
 		Hosted::Certificate::Verify(&Certificate).is_empty(),
-
 		"certificate verify problems: {:?}",
-
 		Hosted::Certificate::Verify(&Certificate)
 	);
 
 	assert!(
 		Hosted::Certificate::Fresh(&Certificate, &Root).is_empty(),
-
 		"certificate freshness problems: {:?}",
-
 		Hosted::Certificate::Fresh(&Certificate, &Root)
 	);
 
@@ -279,7 +233,6 @@ fn conformance_matrix_is_green_for_all_profiles_plans_and_flavors() {
 
 #[test]
 fn conformance_gate_passes_on_the_repository() {
-
 	let Root = root();
 
 	LibraryMaintain::FeatureConformance::Gate::Check(&Root)

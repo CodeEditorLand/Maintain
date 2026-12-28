@@ -13,7 +13,6 @@
 /// Where a projected type sits, which is what decides its numeric domain.
 #[derive(Clone, Copy)]
 pub(crate) enum Enum {
-
 	/// A stored field.
 	Field,
 

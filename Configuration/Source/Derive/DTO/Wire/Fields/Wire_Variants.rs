@@ -11,7 +11,6 @@
 
 /// The serialized wire variant names of one item.
 pub fn Fn(Item:&Item_Model) -> Vec<String> {
-
 	Item.Variants.iter().map(|Each| Each.Wire_Name.clone()).collect()
 }
 

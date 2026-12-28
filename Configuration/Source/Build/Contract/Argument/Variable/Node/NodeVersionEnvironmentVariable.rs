@@ -38,5 +38,4 @@ use crate::Build::Contract::{
 		Prefix::Const as PrefixDefault,
 	},
 };
-
 use self::Const as NodeVersionEnvironmentVariable;

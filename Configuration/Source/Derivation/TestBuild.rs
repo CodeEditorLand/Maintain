@@ -126,14 +126,10 @@ pub const Regen_Command:&str = "cargo run -q -p Maintain -- Derivations Emit --O
 
 /// The shared provenance identity of this generator.
 pub fn Provenance_Generator() -> Hosted::Provenance::Emit::Generator {
-
 	Hosted::Provenance::Emit::Generator::New(
 		Generator,
-
 		Domain_Version,
-
 		Domain_ID,
-
 		Regen_Command,
 	)
 	.With_Policy("BuildOnly")
@@ -221,58 +217,34 @@ pub const Applicability_Schema:&str = "land.test.applicability.v1";
 /// Declared inputs of the derivation.
 pub const Inputs:&[&str] = &[
 	Harness_Manifest_Relative,
-
 	Roots_Source_Relative,
-
 	Test_Axis_Relative,
-
 	Package_Relative,
-
 	Applicability_Relative,
-
 	Harness_Dir_Relative,
-
 	Upstream_Run_Relative,
-
 	Upstream_Build_Relative,
-
 	Upstream_Oracle_Relative,
-
 	Mountain_Run_Relative,
-
 	Mountain_IPC_Test_Relative,
-
 	Rest_Program_Relative,
-
 	Rest_Program_Source_Relative,
-
 	Mountain_Program_Relative,
-
 	Cocoon_Program_Relative,
 ];
 
 /// Assets the real-Mocha harness requires in `<out>/vs/land-test/`.
 pub const REQUIRED_HARNESS:&[&str] = &[
 	"harness.html",
-
 	"runner.js",
-
 	"bridge.js",
-
 	"assert.js",
-
 	"vendor/mocha.js",
-
 	"vendor/mocha.css",
-
 	"vendor/sinon-esm.js",
-
 	"vendor/sinon-test-es.js",
-
 	"vendor/xterm.mjs",
-
 	"vendor/iconv-lite-umd.js",
-
 	"vendor/jschardet.min.js",
 ];
 
@@ -282,21 +254,13 @@ pub const NOT_STAGED:&[&str] = &["README.md", "selftest.mjs"];
 /// Test-only root `devDependencies` pins (exact versions).
 pub const TEST_DEV_DEPENDENCIES:&[(&str, &str)] = &[
 	("mocha", "10.8.2"),
-
 	("sinon", "12.0.1"),
-
 	("sinon-test", "4.0.0"),
-
 	("@xterm/xterm", "6.1.0-beta.340"),
-
 	("@vscode/iconv-lite-umd", "0.7.1"),
-
 	("jschardet", "3.1.4"),
-
 	("asar", "3.0.3"),
-
 	("@vscode/diff", "0.0.2-184"),
-
 	("@anthropic-ai/claude-agent-sdk", "0.3.341"),
 ];
 
@@ -304,61 +268,40 @@ pub const TEST_DEV_DEPENDENCIES:&[(&str, &str)] = &[
 pub const TEST_SCRIPTS:&[(&str, &str)] = &[
 	(
 		"Test:Build:Upstream",
-
 		"pwsh -NoProfile -File Element/Rest/Test/Upstream/Build.ps1",
 	),
-
 	("Test:Cocoon", "pnpm --filter @codeeditorland/cocoon test"),
-
 	("Test:Mountain", "pwsh -NoProfile -File Element/Mountain/Test/Run.ps1"),
-
 	("Test:Mountain:App", "node Element/Mountain/Test/App/FunctionalSmoke.mjs"),
-
 	(
 		"Test:Mountain:IPC",
-
 		"node --test Element/Mountain/Test/App/TauriIPCTransport.test.mjs",
 	),
-
 	(
 		"Test:Oracle:Electron",
-
 		"node Element/Rest/Test/Upstream/ElectronOracle.mjs",
 	),
-
 	("Test:Upstream", "node Element/Rest/Test/Upstream/Run.mjs"),
-
 	(
 		"Test:Upstream:Browser",
-
 		"node Element/Rest/Test/Upstream/Run.mjs --lane browser",
 	),
-
 	(
 		"Test:Upstream:Node",
-
 		"node Element/Rest/Test/Upstream/Run.mjs --lane node",
 	),
-
 	("Test:Upstream:Self", "node --test Script/Test/test"),
 ];
 
 /// Package lifecycle hooks that must never run upstream tests automatically.
 pub const LIFECYCLE_SCRIPTS:&[&str] = &[
 	"preinstall",
-
 	"install",
-
 	"postinstall",
-
 	"prepare",
-
 	"prepack",
-
 	"postpack",
-
 	"prepublish",
-
 	"prepublishOnly",
 ];
 
@@ -366,13 +309,9 @@ pub const LIFECYCLE_SCRIPTS:&[&str] = &[
 /// would run test entry points or enable test staging automatically.
 pub const LIFECYCLE_FORBIDDEN_TOKENS:&[&str] = &[
 	"Script/Test",
-
 	"Element/Rest/Test/Upstream",
-
 	"Element/Mountain/Test",
-
 	"LandTestMode",
-
 	"TestStage",
 ];
 
@@ -380,11 +319,8 @@ pub const LIFECYCLE_FORBIDDEN_TOKENS:&[&str] = &[
 /// `APPLICABILITY_CLASSES` in `Script/Test/lib/applicability.mjs`.
 pub const APPLICABILITY_CLASSES:&[&str] = &[
 	"intentional-variant",
-
 	"intentional-branding",
-
 	"environment-prerequisite",
-
 	"known-upstream-defect",
 ];
 
@@ -396,7 +332,6 @@ pub const REQUIRES_KEYS:&[&str] =
 /// Typed input of the test-build contract derivation.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Input {
-
 	/// Land repository root.
 	pub Root:PathBuf,
 }
@@ -404,7 +339,6 @@ pub struct Input {
 /// Typed in-memory output: the contract counts this domain validated.
 #[derive(Debug, Clone, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
 pub struct Output {
-
 	/// Harness files Rest stages into `<out>/vs/land-test/`.
 	pub Harness_Files:usize,
 
@@ -431,13 +365,11 @@ pub struct Output {
 }
 
 impl Output {
-
 	/// Whether the authored test-build contract is consistent.
 	pub fn Ok(&self) -> bool { self.Problems.is_empty() }
 }
 
 fn Digest_Rows(Root:&Path) -> Vec<DigestRow> {
-
 	Inputs
 		.iter()
 		.map(|Declared| crate::Provenance::Digest::Input(Root, Declared))
@@ -445,13 +377,11 @@ fn Digest_Rows(Root:&Path) -> Vec<DigestRow> {
 }
 
 fn Read_Text(Root:&Path, Relative:&str) -> Result<String, Error> {
-
 	let At = Root.join(Relative);
 
 	std::fs::read_to_string(&At).map_err(|Why| {
 		Error::Input(
 			Domain_ID,
-
 			format!("test-build contract input `{Relative}`: {Why}"),
 		)
 	})
@@ -459,7 +389,6 @@ fn Read_Text(Root:&Path, Relative:&str) -> Result<String, Error> {
 
 /// Collect every double-quoted string in `Text`, honouring backslash escapes.
 fn Quoted_Strings(Text:&str) -> Vec<String> {
-
 	let mut Out:Vec<String> = Vec::new();
 
 	let mut Chars = Text.chars();
@@ -491,7 +420,6 @@ fn Quoted_Strings(Text:&str) -> Vec<String> {
 
 /// Read the string literals of a `const ... Files ... = &[ ... ];` declaration.
 fn Extract_String_Array(Source:&str, Anchor:&str) -> Option<Vec<String>> {
-
 	let At = Source.find(Anchor)?;
 
 	let Rest = &Source[At..];
@@ -507,7 +435,6 @@ fn Extract_String_Array(Source:&str, Anchor:&str) -> Option<Vec<String>> {
 
 /// Read the first string literal after a `const NAME:&str =` anchor.
 fn Extract_Const_String(Source:&str, Anchor:&str) -> Option<String> {
-
 	let At = Source.find(Anchor)?;
 
 	let Rest = &Source[At + Anchor.len()..];
@@ -523,7 +450,6 @@ fn Collect_Files(
 
 	Out:&mut Vec<String>,
 ) -> std::io::Result<()> {
-
 	let mut Entries =
 		std::fs::read_dir(Dir)?.collect::<Result<Vec<_>, std::io::Error>>()?;
 
@@ -558,7 +484,6 @@ fn Check_Harness(
 
 	Problems:&mut Vec<String>,
 ) -> (usize, usize) {
-
 	let Staged = match Extract_String_Array(Source, "const Files") {
 		Some(Files) if !Files.is_empty() => Files,
 
@@ -653,7 +578,6 @@ fn Check_Harness(
 
 /// Validate root `package.json` test pins, scripts and lifecycle isolation.
 fn Check_Package(Source:&str, Problems:&mut Vec<String>) -> (usize, usize) {
-
 	let JSON:serde_json::Value = match serde_json::from_str(Source) {
 		Ok(Value) => Value,
 
@@ -680,7 +604,6 @@ fn Check_Package(Source:&str, Problems:&mut Vec<String>) -> (usize, usize) {
 		match Dev
 			.and_then(|Map| Map.get(*Name))
 			.and_then(serde_json::Value::as_str)
-
 		{
 			Some(Actual) if Actual == *Version => Pinned += 1,
 
@@ -713,7 +636,6 @@ fn Check_Package(Source:&str, Problems:&mut Vec<String>) -> (usize, usize) {
 		match Scripts
 			.and_then(|Map| Map.get(*Name))
 			.and_then(serde_json::Value::as_str)
-
 		{
 			Some(Actual) if Actual == *Command => Present += 1,
 
@@ -736,12 +658,10 @@ fn Check_Package(Source:&str, Problems:&mut Vec<String>) -> (usize, usize) {
 		for Name in LIFECYCLE_SCRIPTS {
 			if let Some(Command) =
 				Map.get(*Name).and_then(serde_json::Value::as_str)
-
 			{
 				if LIFECYCLE_FORBIDDEN_TOKENS
 					.iter()
 					.any(|Token| Command.contains(Token))
-
 				{
 					Problems.push(format!(
 						"test-lifecycle-hook: scripts[{Name}] must not run \
@@ -761,7 +681,6 @@ fn Check_Applicability(
 
 	Problems:&mut Vec<String>,
 ) -> (usize, usize) {
-
 	let JSON:serde_json::Value = match serde_json::from_str(Source) {
 		Ok(Value) => Value,
 
@@ -798,7 +717,6 @@ fn Check_Applicability(
 			.map(str::trim)
 			.unwrap_or("")
 			.is_empty()
-
 		{
 			Problems.push(format!(
 				"applicability-field: `{Field}` must be a non-empty string"
@@ -808,9 +726,7 @@ fn Check_Applicability(
 
 	match JSON.get("generatedFrom").and_then(serde_json::Value::as_array) {
 		Some(Items)
-
 			if !Items.is_empty()
-
 				&& Items.iter().all(|Each| {
 					Each.as_str().is_some_and(|Text| !Text.trim().is_empty())
 				}) => {},
@@ -871,7 +787,6 @@ fn Check_Applicability(
 			&& Module.ends_with(".test")
 			&& !Module.contains('\\')
 			&& !Module.contains(".."))
-
 		{
 			Problems.push(format!(
 				"applicability-rule: {Label}: `module` `{Module}` must be a \
@@ -885,7 +800,6 @@ fn Check_Applicability(
 			Some(Class) => {
 				Problems.push(format!(
 					"applicability-rule: {Label}: class `{Class}` is not one of {}",
-
 					APPLICABILITY_CLASSES.join(", ")
 				))
 			},
@@ -904,7 +818,6 @@ fn Check_Applicability(
 				.map(str::trim)
 				.unwrap_or("")
 				.is_empty()
-
 			{
 				Problems.push(format!(
 					"applicability-rule: {Label}: `{Field}` must be a \
@@ -937,7 +850,6 @@ fn Check_Applicability(
 						match Item.as_str() {
 							Some(Title) if !Title.is_empty() => {
 								if Rule_Titles.iter().any(|Seen| Seen == Title)
-
 								{
 									Problems.push(format!(
 										"applicability-rule: {Label}: \
@@ -973,7 +885,6 @@ fn Check_Applicability(
 			if let Some(Value) = Rule.get(Field) {
 				match Value {
 					serde_json::Value::String(Pattern)
-
 						if !Pattern.is_empty() =>
 					{
 						Patterns += 1;
@@ -1038,7 +949,6 @@ fn Check_Applicability(
 
 									serde_json::Value::Array(Items) => {
 										!Items.is_empty()
-
 											&& Items.iter().all(|Item| {
 												Item.as_str().is_some_and(
 													|Text| {
@@ -1064,7 +974,6 @@ fn Check_Applicability(
 								let Valid = Value.as_object().is_some_and(
 									|Capabilities| {
 										!Capabilities.is_empty()
-
 											&& Capabilities.values().all(
 												serde_json::Value::is_boolean,
 											)
@@ -1097,7 +1006,6 @@ fn Check_Applicability(
 												SHA.len() == 64
 													&& SHA.chars().all(|Each| {
 														Each.is_ascii_hexdigit()
-
 															&& !Each
 																.is_ascii_uppercase(
 																)
@@ -1141,19 +1049,15 @@ fn Check_Applicability(
 }
 
 fn Program_String<'a>(Value:&'a serde_json::Value, Key:&str) -> &'a str {
-
 	Value.get(Key).and_then(serde_json::Value::as_str).unwrap_or("")
 }
 
 /// Validate the element-local test program declarations (Rest build program,
 /// Mountain/Cocoon consumers) and their default-off gating.
 fn Check_Test_Programs(Root:&Path, Problems:&mut Vec<String>) -> usize {
-
 	let Declarations:[(&str, &str); 3] = [
 		("Rest", Rest_Program_Relative),
-
 		("Mountain", Mountain_Program_Relative),
-
 		("Cocoon", Cocoon_Program_Relative),
 	];
 
@@ -1199,7 +1103,6 @@ fn Check_Test_Programs(Root:&Path, Problems:&mut Vec<String>) -> usize {
 		if Program_String(&JSON, "element") != Element {
 			Problems.push(format!(
 				"test-program-element: {Element} declares element `{}`",
-
 				Program_String(&JSON, "element")
 			));
 		}
@@ -1251,7 +1154,6 @@ fn Check_Test_Programs(Root:&Path, Problems:&mut Vec<String>) -> usize {
 			if Program_String(Program, "owner") != Element {
 				Problems.push(format!(
 					"test-program-owner: {Label}: owner `{}` is not `{Element}`",
-
 					Program_String(Program, "owner")
 				));
 			}
@@ -1310,17 +1212,12 @@ fn Check_Test_Programs(Root:&Path, Problems:&mut Vec<String>) -> usize {
 
 				let Gate_Ok = Gate.is_some_and(|Gate| {
 					Gate.get("cargo").and_then(serde_json::Value::as_str)
-
 						== Some("TestStage")
-
 						&& Gate
 							.get("default")
 							.and_then(serde_json::Value::as_bool)
-
 							== Some(false)
-
 						&& Gate.get("env").and_then(serde_json::Value::as_str)
-
 							== Some("LandTestMode")
 				});
 
@@ -1333,7 +1230,6 @@ fn Check_Test_Programs(Root:&Path, Problems:&mut Vec<String>) -> usize {
 				}
 
 				if Program_String(Program, "artifact")
-
 					!= Build_Artifact_Relative
 				{
 					Problems.push(format!(
@@ -1343,7 +1239,6 @@ fn Check_Test_Programs(Root:&Path, Problems:&mut Vec<String>) -> usize {
 				}
 
 				if Program_String(Program, "certificate")
-
 					!= Build_Certificate_Relative
 				{
 					Problems.push(format!(
@@ -1365,25 +1260,18 @@ fn Check_Test_Programs(Root:&Path, Problems:&mut Vec<String>) -> usize {
 
 				let Schemas_Ok = Schemas.is_some_and(|Schemas| {
 					Schemas.get("artifact").and_then(serde_json::Value::as_u64)
-
 						== Some(1)
-
 						&& Schemas
 							.get("manifest")
 							.and_then(serde_json::Value::as_u64)
-
 							== Some(2)
-
 						&& Schemas
 							.get("runtime")
 							.and_then(serde_json::Value::as_u64)
-
 							== Some(1)
-
 						&& Schemas
 							.get("certificate")
 							.and_then(serde_json::Value::as_str)
-
 							== Some("Land.Certificate/1")
 				});
 
@@ -1401,7 +1289,6 @@ fn Check_Test_Programs(Root:&Path, Problems:&mut Vec<String>) -> usize {
 
 				let Consumers_Ok = Consumers.is_some_and(|Items| {
 					Items.iter().any(|Item| Item.as_str() == Some("Mountain"))
-
 						&& Items
 							.iter()
 							.any(|Item| Item.as_str() == Some("Cocoon"))
@@ -1422,21 +1309,15 @@ fn Check_Test_Programs(Root:&Path, Problems:&mut Vec<String>) -> usize {
 
 				let Consumes_Ok = Consumes.is_some_and(|Consumes| {
 					Consumes.get("manifest").and_then(serde_json::Value::as_str)
-
 						== Some("out/vs/land-test/manifest.json")
-
 						&& Consumes
 							.get("artifact")
 							.and_then(serde_json::Value::as_str)
-
 							== Some(Build_Artifact_Relative)
-
 						&& Consumes
 							.get("runtime")
 							.and_then(serde_json::Value::as_str)
-
 							== Some("test-runtime.json")
-
 						&& Consumes
 							.get("schema")
 							.and_then(serde_json::Value::as_object)
@@ -1444,19 +1325,14 @@ fn Check_Test_Programs(Root:&Path, Problems:&mut Vec<String>) -> usize {
 								Schema
 									.get("manifest")
 									.and_then(serde_json::Value::as_u64)
-
 									== Some(2)
-
 									&& Schema
 										.get("artifact")
 										.and_then(serde_json::Value::as_u64)
-
 										== Some(1)
-
 									&& Schema
 										.get("runtime")
 										.and_then(serde_json::Value::as_u64)
-
 										== Some(1)
 							})
 				});
@@ -1496,14 +1372,12 @@ fn Check_Defaults(
 
 	Problems:&mut Vec<String>,
 ) {
-
 	let Maintain_Roots = Extract_Const_String(Test_Axis, "const DEFAULT_ROOTS");
 
 	let Rest_Roots = Extract_Const_String(Roots, "pub const Const:&str");
 
 	match (Maintain_Roots, Rest_Roots) {
 		(Some(Maintain), Some(Rest))
-
 			if Maintain == Rest && !Maintain.is_empty() => {},
 
 		(Some(Maintain), Some(Rest)) => {
@@ -1518,7 +1392,6 @@ fn Check_Defaults(
 				"default-roots-unreadable: could not read Maintain DEFAULT_ROOTS \
 			 (found: {}) or Rest Roots::Const (found: {})",
 				Maintain.is_some(),
-
 				Rest.is_some()
 			))
 		},
@@ -1550,7 +1423,6 @@ fn Check_Defaults(
 pub struct Domain;
 
 impl DerivationDomain for Domain {
-
 	type Input = Input;
 
 	type Output = Output;
@@ -1570,7 +1442,6 @@ impl DerivationDomain for Domain {
 			if Row.Kind == "Missing" || Row.SHA256.is_empty() {
 				return Err(Error::Input(
 					Self::ID,
-
 					format!(
 						"test-build contract input `{}` is missing or empty; \
 						 restore it or update `Derivation::TestBuild::Inputs`",
@@ -1630,11 +1501,8 @@ impl DerivationDomain for Domain {
 		for Problem in &Problems {
 			Context.Finding(
 				Severity::Error,
-
 				"test-build-contract",
-
 				Problem.clone(),
-
 				None,
 			);
 		}
@@ -1681,7 +1549,6 @@ impl DerivationDomain for Domain {
 }
 
 fn Problems_Without(Output:&Output, Prefixes:&[&str]) -> bool {
-
 	Output.Problems.iter().all(|Problem| {
 		!Prefixes.iter().any(|Prefix| Problem.starts_with(Prefix))
 	})
@@ -1689,7 +1556,6 @@ fn Problems_Without(Output:&Output, Prefixes:&[&str]) -> bool {
 
 /// Fill the canonical provenance fields of one test-build contract certificate.
 pub fn Stamp(Root:&Path, Output:&Output, Certificate:&mut Certificate) {
-
 	Hosted::Provenance::Emit::Attach(&Provenance_Generator(), Certificate);
 
 	Certificate.Inputs = Digest_Rows(Root);
@@ -1702,13 +1568,9 @@ pub fn Stamp(Root:&Path, Output:&Output, Certificate:&mut Certificate) {
 		.map(|Problem| {
 			Finding::New(
 				Domain_ID,
-
 				Severity::Error,
-
 				"test-build-contract",
-
 				Problem.clone(),
-
 				None,
 			)
 		})
@@ -1719,14 +1581,10 @@ pub fn Stamp(Root:&Path, Output:&Output, Certificate:&mut Certificate) {
 
 	let Dependencies_Ok = Problems_Without(
 		Output,
-
 		&[
 			"package-json-",
-
 			"test-dependency-",
-
 			"test-script-",
-
 			"test-lifecycle-",
 		],
 	);
@@ -1748,17 +1606,12 @@ pub fn Stamp(Root:&Path, Output:&Output, Certificate:&mut Certificate) {
 				"problems={} harnessFiles={} testDevDependencies={} \
 				 testScripts={} applicabilityRules={}",
 				Output.Problems.len(),
-
 				Output.Harness_Files,
-
 				Output.Test_Dev_Dependencies,
-
 				Output.Test_Scripts,
-
 				Output.Applicability_Rules
 			),
 		},
-
 		Invariant {
 			ID:String::from("HarnessAssetsComplete"),
 
@@ -1766,15 +1619,11 @@ pub fn Stamp(Root:&Path, Output:&Output, Certificate:&mut Certificate) {
 
 			Detail:format!(
 				"staged={} vendor={} required={}",
-
 				Output.Harness_Files,
-
 				Output.Harness_Vendor_Files,
-
 				REQUIRED_HARNESS.len()
 			),
 		},
-
 		Invariant {
 			ID:String::from("TestDependenciesPinned"),
 
@@ -1782,17 +1631,12 @@ pub fn Stamp(Root:&Path, Output:&Output, Certificate:&mut Certificate) {
 
 			Detail:format!(
 				"pinned={} required={} scripts={} requiredScripts={}",
-
 				Output.Test_Dev_Dependencies,
-
 				TEST_DEV_DEPENDENCIES.len(),
-
 				Output.Test_Scripts,
-
 				TEST_SCRIPTS.len()
 			),
 		},
-
 		Invariant {
 			ID:String::from("ApplicabilityOverlayValid"),
 
@@ -1800,15 +1644,11 @@ pub fn Stamp(Root:&Path, Output:&Output, Certificate:&mut Certificate) {
 
 			Detail:format!(
 				"rules={} titles={} classes={}",
-
 				Output.Applicability_Rules,
-
 				Output.Applicability_Titles,
-
 				APPLICABILITY_CLASSES.len()
 			),
 		},
-
 		Invariant {
 			ID:String::from("DefaultsAligned"),
 
@@ -1819,7 +1659,6 @@ pub fn Stamp(Root:&Path, Output:&Output, Certificate:&mut Certificate) {
 				 Roots::Const/Harness default",
 			),
 		},
-
 		Invariant {
 			ID:String::from("TestProgramsDefaultOff"),
 
@@ -1827,11 +1666,8 @@ pub fn Stamp(Root:&Path, Output:&Output, Certificate:&mut Certificate) {
 
 			Detail:format!(
 				"programs={} schema={} restBuild={}",
-
 				Output.Test_Programs,
-
 				Test_Program_Schema,
-
 				Rest_Build_Program_ID
 			),
 		},
@@ -1841,67 +1677,56 @@ pub fn Stamp(Root:&Path, Output:&Output, Certificate:&mut Certificate) {
 
 	Metadata.insert(
 		String::from("Evidence"),
-
 		serde_json::json!("AuthoredContractSourcesOnly"),
 	);
 
 	Metadata.insert(
 		String::from("BehaviouralSuitesExecuted"),
-
 		serde_json::json!(false),
 	);
 
 	Metadata.insert(
 		String::from("ApplicabilitySchema"),
-
 		serde_json::json!(Applicability_Schema),
 	);
 
 	Metadata.insert(
 		String::from("HarnessFiles"),
-
 		serde_json::json!(Output.Harness_Files),
 	);
 
 	Metadata.insert(
 		String::from("HarnessVendorFiles"),
-
 		serde_json::json!(Output.Harness_Vendor_Files),
 	);
 
 	Metadata.insert(
 		String::from("TestDevDependencies"),
-
 		serde_json::json!(Output.Test_Dev_Dependencies),
 	);
 
 	Metadata.insert(
 		String::from("TestScripts"),
-
 		serde_json::json!(Output.Test_Scripts),
 	);
 
 	Metadata.insert(
 		String::from("ApplicabilityRules"),
-
 		serde_json::json!(Output.Applicability_Rules),
 	);
 
 	Metadata.insert(
 		String::from("ApplicabilityTitles"),
-
 		serde_json::json!(Output.Applicability_Titles),
 	);
 
 	Metadata.insert(
 		String::from("TestPrograms"),
-
 		serde_json::json!(Output.Test_Programs),
 	);
 
 	Metadata.insert(
 		String::from("TestProgramSchema"),
-
 		serde_json::json!(Test_Program_Schema),
 	);
 
@@ -1918,7 +1743,6 @@ pub fn Stamp(Root:&Path, Output:&Output, Certificate:&mut Certificate) {
 ///
 /// Returns a message when the input fingerprint or serialization fails.
 pub fn Certificate_Text(Root:&Path, Output:&Output) -> Result<String, String> {
-
 	let Input = Input { Root:Root.to_path_buf() };
 
 	let Key = Machine::New()

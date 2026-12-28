@@ -32,7 +32,6 @@ pub mod Markdown;
 /// Step counts for one report.
 #[derive(Clone, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
 pub struct Summary {
-
 	/// Total step results.
 	#[serde(rename = "total")]
 	pub Total:usize,
@@ -59,7 +58,6 @@ pub struct Summary {
 }
 
 impl Summary {
-
 	/// Counts every result status once.
 	pub fn Summarize(Results:&[Step_Result]) -> Self {
 		let mut Counts = Self::default();
@@ -96,7 +94,6 @@ impl Summary {
 /// Report verdict.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
 pub enum Verdict {
-
 	/// No step failed or errored.
 	#[serde(rename = "PASS")]
 	Pass,
@@ -107,7 +104,6 @@ pub enum Verdict {
 }
 
 impl Verdict {
-
 	/// The report spelling of this verdict.
 	pub fn Label(&self) -> &'static str {
 		match self {
@@ -121,7 +117,6 @@ impl Verdict {
 /// One recorded step result.
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 pub struct Step_Result {
-
 	/// Step identifier.
 	#[serde(rename = "id")]
 	pub ID:String,

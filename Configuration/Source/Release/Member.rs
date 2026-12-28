@@ -15,7 +15,6 @@
 /// One workspace member a release would rewrite.
 #[derive(Debug, Clone)]
 pub struct Struct {
-
 	/// The manifest the member declares itself in.
 	pub Path:PathBuf,
 

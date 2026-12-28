@@ -7,31 +7,29 @@
 //!   `Common::Value::Converter::Validate::Fn`, check every row against the
 //!   derived Common DTO project (`Derive::DTO::Derive::Surface::Fn`) and the
 //!   pinned upstream TypeScript declaration, render the Rust wire converters
-//!   `Element/Common/Configuration/Source/Generated/ValueConverters.rs` and
-//!   the TypeScript upstream converters
+//!   `Element/Common/Configuration/Source/Generated/ValueConverters.rs` and the
+//!   TypeScript upstream converters
 //!   `Element/Common/TypeScript/Generated/ValueConverters.ts`, write each only
 //!   when its bytes differ and `DryRun` is false, and return whether any file
 //!   changed.
-//! - `MUST` derive every output from `Common::Value::Converter::Table` rows
-//!   and the DTO contracts (mechanism: the table read and the DTO project
-//!   check).
-//! - `MUST` refuse a mapped DTO field the DTO contract does not declare, a
-//!   DTO field neither mapped nor defaulted, and an upstream member the pinned
+//! - `MUST` derive every output from `Common::Value::Converter::Table` rows and
+//!   the DTO contracts (mechanism: the table read and the DTO project check).
+//! - `MUST` refuse a mapped DTO field the DTO contract does not declare, a DTO
+//!   field neither mapped nor defaulted, and an upstream member the pinned
 //!   upstream declaration does not declare (mechanism: `Validate_DTO` and
 //!   `Validate_Upstream`).
 //! - Refuses an invalid table or a write failure as `Enum::Manifest`.
 //!
 //! ## Limits
 //!
-//! - Converts field shapes and numeric bases only; semantic validation
-//!   (range ordering, URL authority, markdown trust) stays with the DTO and
-//!   consumer owners.
-//! - Upstream parsing reads the pinned declaration's member names only; it
-//!   does not infer transforms, which stay in the authored table.
+//! - Converts field shapes and numeric bases only; semantic validation (range
+//!   ordering, URL authority, markdown trust) stays with the DTO and consumer
+//!   owners.
+//! - Upstream parsing reads the pinned declaration's member names only; it does
+//!   not infer transforms, which stay in the authored table.
 
 /// Emit the Rust wire converters and TypeScript upstream converters.
 pub fn Fn(LandRoot:&Path, DryRun:bool) -> Type<bool> {
-
 	Common::Value::Converter::Validate::Fn().map_err(|Cause| {
 		Enum::Manifest(format!("value converters: {Cause}"))
 	})?;
@@ -56,26 +54,18 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> Type<bool> {
 
 	let mut Changed = Emit::Write::Fn(
 		&LandRoot.join(RustPath),
-
 		&RustText,
-
 		Producer,
-
 		DryRun,
-
 		None,
 	)?
 	.Changed;
 
 	Changed |= Emit::Write::Fn(
 		&LandRoot.join(TypeScriptPath),
-
 		&TypeScriptText,
-
 		Producer,
-
 		DryRun,
-
 		None,
 	)?
 	.Changed;
@@ -85,16 +75,13 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> Type<bool> {
 
 /// Check every mapped/defaulted DTO field against the derived DTO contract.
 fn Validate_DTO(LandRoot:&Path) -> Type<()> {
-
 	let Project = crate::Derive::DTO::Derive::Surface::Fn::Fn(LandRoot)
 		.map_err(|Cause| {
 			Enum::Manifest(format!("value converters DTO project: {Cause}"))
 		})?;
 
-	for Row in Common::Value::Converter::Table::Rows
-		.iter()
-		.filter(|Each| Each.Rust)
-
+	for Row in
+		Common::Value::Converter::Table::Rows.iter().filter(|Each| Each.Rust)
 	{
 		let Family = Project
 			.Families
@@ -103,7 +90,6 @@ fn Validate_DTO(LandRoot:&Path) -> Type<()> {
 			.ok_or_else(|| {
 				Enum::Manifest(format!(
 					"value converter family `{}`: DTO family `{}` is not derived",
-
 					Row.Family, Row.DTO_Family
 				))
 			})?;
@@ -115,7 +101,6 @@ fn Validate_DTO(LandRoot:&Path) -> Type<()> {
 			.ok_or_else(|| {
 				Enum::Manifest(format!(
 					"value converter family `{}`: DTO item `{}::{}` is not derived",
-
 					Row.Family, Row.DTO_Family, Row.DTO_Key
 				))
 			})?;
@@ -129,7 +114,6 @@ fn Validate_DTO(LandRoot:&Path) -> Type<()> {
 			if !Declared.contains(&Field.DTO) {
 				return Err(Enum::Manifest(format!(
 					"value converter family `{}`: DTO field `{}` is not declared by `{}::{}`",
-
 					Row.Family, Field.DTO, Row.DTO_Family, Row.DTO_Key
 				)));
 			}
@@ -137,11 +121,10 @@ fn Validate_DTO(LandRoot:&Path) -> Type<()> {
 			Covered.push(Field.DTO);
 		}
 
-		for &(Name, _, _) in Row.Defaults {
+		for &(Name, ..) in Row.Defaults {
 			if !Declared.contains(&Name) {
 				return Err(Enum::Manifest(format!(
 					"value converter family `{}`: default `{Name}` is not a DTO field of `{}::{}`",
-
 					Row.Family, Row.DTO_Family, Row.DTO_Key
 				)));
 			}
@@ -153,7 +136,6 @@ fn Validate_DTO(LandRoot:&Path) -> Type<()> {
 			if !Covered.contains(&Name) {
 				return Err(Enum::Manifest(format!(
 					"value converter family `{}`: DTO field `{Name}` is neither mapped nor defaulted",
-
 					Row.Family
 				)));
 			}
@@ -166,13 +148,11 @@ fn Validate_DTO(LandRoot:&Path) -> Type<()> {
 /// Check every upstream family and first path segment against the pinned
 /// upstream declaration's member names.
 fn Validate_Upstream(LandRoot:&Path) -> Type<()> {
-
 	for Row in Common::Value::Converter::Table::Rows {
 		let Members = Collect_Members(LandRoot, Row.Source, Row.Upstream)?
 			.ok_or_else(|| {
 				Enum::Manifest(format!(
 					"value converter family `{}`: upstream declaration `{}` not found in {}",
-
 					Row.Family, Row.Upstream, Row.Source
 				))
 			})?;
@@ -183,7 +163,6 @@ fn Validate_Upstream(LandRoot:&Path) -> Type<()> {
 			if !Members.iter().any(|Each| Each.as_str() == First) {
 				return Err(Enum::Manifest(format!(
 					"value converter family `{}`: upstream member `{First}` not declared on `{}` in {}",
-
 					Row.Family, Row.Upstream, Row.Source
 				)));
 			}
@@ -202,27 +181,26 @@ fn Collect_Members(
 
 	Name:&str,
 ) -> Type<Option<Vec<String>>> {
-
 	let Path = LandRoot.join(Relative);
 
 	let Text = std::fs::read_to_string(&Path).map_err(|Cause| {
-		Enum::Manifest(format!("value converters upstream {}: {Cause}", Path.display()))
+		Enum::Manifest(format!(
+			"value converters upstream {}: {Cause}",
+			Path.display()
+		))
 	})?;
 
 	let Allocator = Syntactic::TypeScript::Oxc::Allocator::default();
 
 	let Parsed = Syntactic::TypeScript::Parse::File::Fn(
 		&Allocator,
-
 		&Text,
-
 		&Path.to_string_lossy(),
 	);
 
 	if !Parsed.diagnostics.is_empty() {
 		return Err(Enum::Manifest(format!(
 			"value converters upstream {}: parse diagnostics",
-
 			Path.display()
 		)));
 	}
@@ -232,11 +210,7 @@ fn Collect_Members(
 	for Each in &Parsed.program.body {
 		match Each {
 			Statement::ClassDeclaration(Class) => {
-				if Class
-					.id
-					.as_ref()
-					.is_some_and(|ID| ID.name.as_str() == Name)
-
+				if Class.id.as_ref().is_some_and(|ID| ID.name.as_str() == Name)
 				{
 					Found = Some(Class_Members(Class));
 				}
@@ -255,7 +229,6 @@ fn Collect_Members(
 							.id
 							.as_ref()
 							.is_some_and(|ID| ID.name.as_str() == Name)
-
 						{
 							Found = Some(Class_Members(Class));
 						}
@@ -270,7 +243,6 @@ fn Collect_Members(
 					Declaration::TSNamespaceDeclaration(Namespace) => {
 						if let Some(Inner) =
 							Namespace_Members(&Namespace.body, Name)
-
 						{
 							Found = Some(Inner);
 						}
@@ -294,8 +266,9 @@ fn Collect_Members(
 }
 
 /// Collect a class's property and method (getter) names.
-fn Class_Members(Class:&Syntactic::TypeScript::Oxc::Ast::ast::Class<'_>) -> Vec<String> {
-
+fn Class_Members(
+	Class:&Syntactic::TypeScript::Oxc::Ast::ast::Class<'_>,
+) -> Vec<String> {
 	let mut Out:Vec<String> = Vec::new();
 
 	for Each in &Class.body.body {
@@ -319,7 +292,6 @@ fn Class_Members(Class:&Syntactic::TypeScript::Oxc::Ast::ast::Class<'_>) -> Vec<
 fn Interface_Members(
 	Interface:&Syntactic::TypeScript::Oxc::Ast::ast::TSInterfaceDeclaration<'_>,
 ) -> Vec<String> {
-
 	let mut Out:Vec<String> = Vec::new();
 
 	for Each in &Interface.body.body {
@@ -345,7 +317,6 @@ fn Namespace_Members(
 
 	Name:&str,
 ) -> Option<Vec<String>> {
-
 	let Syntactic::TypeScript::Oxc::Ast::ast::TSNamespaceDeclarationBody::TSModuleBlock(Block) =
 		Body
 	else {
@@ -378,8 +349,9 @@ fn Namespace_Members(
 }
 
 /// The static name of a property key, when it has one.
-fn Key_Name(Key:&Syntactic::TypeScript::Oxc::Ast::ast::PropertyKey<'_>) -> Option<String> {
-
+fn Key_Name(
+	Key:&Syntactic::TypeScript::Oxc::Ast::ast::PropertyKey<'_>,
+) -> Option<String> {
 	match Key {
 		PropertyKey::StaticIdentifier(ID) => Some(ID.name.to_string()),
 
@@ -397,13 +369,11 @@ fn Key_Name(Key:&Syntactic::TypeScript::Oxc::Ast::ast::PropertyKey<'_>) -> Optio
 
 /// The crate-relative DTO type path for one row.
 fn DTO_Path(Row:&Common::Value::Converter::Row::Struct) -> String {
-
 	Row.DTO_Type.replacen("Common::", "crate::", 1)
 }
 
 /// Render the Rust wire converters.
 fn Render_Rust(Rows:&[Common::Value::Converter::Row::Struct]) -> String {
-
 	let mut Out = String::from(
 		"//! # ValueConverters: generated upstream wire converters\n//!\n//! Projected from `Common::Value::Converter::Table` by `Maintain Codegen ValueConverters`;\n//! consume through `Common::Generated::ValueConverters`. Do not edit by hand.\n//!\n//! ## Contract\n//!\n//! - `{Family}_FromWire(Value:&Value) -> Option<{DTO}>`: reads the extHost\n//!   wire shape through the table's wire paths and transforms.\n//! - `{Family}_ToWire(From:&{DTO}) -> Value`: writes the extHost wire shape\n//!   back through the inverse transforms.\n//!\n//! ## Limits\n//!\n//! - Converts field shapes and numeric bases only; semantic validation stays\n//!   with the DTO and consumer owners.\n\n",
 	);
@@ -436,9 +406,7 @@ fn Render_Rust(Rows:&[Common::Value::Converter::Row::Struct]) -> String {
 		for Field in Row.Fields {
 			Out.push_str(&format!(
 				"\t\t{}:{},\n",
-
 				Field.DTO,
-
 				Rust_From_Expr(Field)
 			));
 		}
@@ -479,7 +447,6 @@ fn Render_Rust(Rows:&[Common::Value::Converter::Row::Struct]) -> String {
 
 /// The Rust expression reading one field from the wire value.
 fn Rust_From_Expr(Field:&Common::Value::Converter::Field::Struct) -> String {
-
 	let Path = Field.Wire;
 
 	let Delta = Field.Wire_Transform.Delta();
@@ -487,9 +454,13 @@ fn Rust_From_Expr(Field:&Common::Value::Converter::Field::Struct) -> String {
 	match Field.Kind {
 		Kind::Number => {
 			if Field.Wire_Transform == Transform::Severity {
-				format!("Severity_ToMarker(u32::try_from(Read_Number(Value, \"{Path}\")?).ok()?)?")
+				format!(
+					"Severity_ToMarker(u32::try_from(Read_Number(Value, \"{Path}\")?).ok()?)?"
+				)
 			} else {
-				format!("u32::try_from(Read_Number(Value, \"{Path}\")?.saturating_add_signed({Delta}i64)).ok()?")
+				format!(
+					"u32::try_from(Read_Number(Value, \"{Path}\")?.saturating_add_signed({Delta}i64)).ok()?"
+				)
 			}
 		},
 
@@ -505,17 +476,21 @@ fn Rust_From_Expr(Field:&Common::Value::Converter::Field::Struct) -> String {
 			format!("Read_Optional_Boolean(Value, \"{Path}\")")
 		},
 
-		Kind::OptionalNumber => format!(
-			"Read_Optional_Number(Value, \"{Path}\").and_then(|Each| u32::try_from(Each.saturating_add_signed({Delta}i64)).ok())"
-		),
+		Kind::OptionalNumber => {
+			format!(
+				"Read_Optional_Number(Value, \"{Path}\").and_then(|Each| u32::try_from(Each.saturating_add_signed({Delta}i64)).ok())"
+			)
+		},
 
 		Kind::OptionalOpaque => {
 			format!("Read_Optional_Value(Value, \"{Path}\")")
 		},
 
-		Kind::OptionalRecord | Kind::OptionalNumberList => format!(
-			"Read_Optional_Value(Value, \"{Path}\").and_then(|Each| serde_json::from_value(Each).ok())"
-		),
+		Kind::OptionalRecord | Kind::OptionalNumberList => {
+			format!(
+				"Read_Optional_Value(Value, \"{Path}\").and_then(|Each| serde_json::from_value(Each).ok())"
+			)
+		},
 
 		Kind::Range => {
 			format!("Range_FromWire(Read_Value(Value, \"{Path}\")?)?")
@@ -527,7 +502,6 @@ fn Rust_From_Expr(Field:&Common::Value::Converter::Field::Struct) -> String {
 
 /// The Rust statements writing one field into the wire map.
 fn Rust_To_Statement(Field:&Common::Value::Converter::Field::Struct) -> String {
-
 	let Path = Field.Wire;
 
 	let Delta = Field.Wire_Transform.Delta();
@@ -537,77 +511,92 @@ fn Rust_To_Statement(Field:&Common::Value::Converter::Field::Struct) -> String {
 	match Field.Kind {
 		Kind::Number => {
 			if Field.Wire_Transform == Transform::Severity {
-				format!("Out.insert(\"{Path}\".to_string(), Value::from(Severity_FromMarker(From.{})));", Field.DTO)
+				format!(
+					"Out.insert(\"{Path}\".to_string(), Value::from(Severity_FromMarker(From.{})));",
+					Field.DTO
+				)
 			} else {
-				format!("Out.insert(\"{Path}\".to_string(), Value::from(From.{}.saturating_add_signed({Reverse}i32)));", Field.DTO)
+				format!(
+					"Out.insert(\"{Path}\".to_string(), Value::from(From.{}.saturating_add_signed({Reverse}i32)));",
+					Field.DTO
+				)
 			}
 		},
 
-		Kind::Text => format!(
-			"Out.insert(\"{Path}\".to_string(), Value::String(From.{}.clone()));",
+		Kind::Text => {
+			format!(
+				"Out.insert(\"{Path}\".to_string(), Value::String(From.{}.clone()));",
+				Field.DTO
+			)
+		},
 
-			Field.DTO
-		),
+		Kind::Boolean => {
+			format!(
+				"Out.insert(\"{Path}\".to_string(), Value::Bool(From.{}));",
+				Field.DTO
+			)
+		},
 
-		Kind::Boolean => format!(
-			"Out.insert(\"{Path}\".to_string(), Value::Bool(From.{}));",
+		Kind::Opaque => {
+			format!(
+				"Out.insert(\"{Path}\".to_string(), From.{}.clone());",
+				Field.DTO
+			)
+		},
 
-			Field.DTO
-		),
+		Kind::OptionalText => {
+			format!(
+				"if let Some(Each) = &From.{} {{ Out.insert(\"{Path}\".to_string(), Value::String(Each.clone())); }}",
+				Field.DTO
+			)
+		},
 
-		Kind::Opaque => format!(
-			"Out.insert(\"{Path}\".to_string(), From.{}.clone());",
+		Kind::OptionalBoolean => {
+			format!(
+				"if let Some(Each) = &From.{} {{ Out.insert(\"{Path}\".to_string(), Value::Bool(*Each)); }}",
+				Field.DTO
+			)
+		},
 
-			Field.DTO
-		),
+		Kind::OptionalNumber => {
+			format!(
+				"if let Some(Each) = From.{} {{ Out.insert(\"{Path}\".to_string(), Value::from(Each.saturating_add_signed({Reverse}i32))); }}",
+				Field.DTO
+			)
+		},
 
-		Kind::OptionalText => format!(
-			"if let Some(Each) = &From.{} {{ Out.insert(\"{Path}\".to_string(), Value::String(Each.clone())); }}",
+		Kind::OptionalOpaque => {
+			format!(
+				"if let Some(Each) = &From.{} {{ Out.insert(\"{Path}\".to_string(), Each.clone()); }}",
+				Field.DTO
+			)
+		},
 
-			Field.DTO
-		),
+		Kind::OptionalRecord | Kind::OptionalNumberList => {
+			format!(
+				"if let Some(Each) = &From.{} {{ Out.insert(\"{Path}\".to_string(), serde_json::to_value(Each).unwrap_or(Value::Null)); }}",
+				Field.DTO
+			)
+		},
 
-		Kind::OptionalBoolean => format!(
-			"if let Some(Each) = &From.{} {{ Out.insert(\"{Path}\".to_string(), Value::Bool(*Each)); }}",
+		Kind::Range => {
+			format!(
+				"Out.insert(\"{Path}\".to_string(), Range_ToWire(&From.{}));",
+				Field.DTO
+			)
+		},
 
-			Field.DTO
-		),
-
-		Kind::OptionalNumber => format!(
-			"if let Some(Each) = From.{} {{ Out.insert(\"{Path}\".to_string(), Value::from(Each.saturating_add_signed({Reverse}i32))); }}",
-
-			Field.DTO
-		),
-
-		Kind::OptionalOpaque => format!(
-			"if let Some(Each) = &From.{} {{ Out.insert(\"{Path}\".to_string(), Each.clone()); }}",
-
-			Field.DTO
-		),
-
-		Kind::OptionalRecord | Kind::OptionalNumberList => format!(
-			"if let Some(Each) = &From.{} {{ Out.insert(\"{Path}\".to_string(), serde_json::to_value(Each).unwrap_or(Value::Null)); }}",
-
-			Field.DTO
-		),
-
-		Kind::Range => format!(
-			"Out.insert(\"{Path}\".to_string(), Range_ToWire(&From.{}));",
-
-			Field.DTO
-		),
-
-		Kind::Url => format!(
-			"Out.insert(\"{Path}\".to_string(), Value::String(From.{}.to_string()));",
-
-			Field.DTO
-		),
+		Kind::Url => {
+			format!(
+				"Out.insert(\"{Path}\".to_string(), Value::String(From.{}.to_string()));",
+				Field.DTO
+			)
+		},
 	}
 }
 
 /// Render the TypeScript upstream converters.
 fn Render_TypeScript(Rows:&[Common::Value::Converter::Row::Struct]) -> String {
-
 	let mut Out = String::from(
 		"/**\n * # ValueConverters: generated upstream VS Code value converters\n *\n * Projected from `Common::Value::Converter::Table` by `Maintain Codegen ValueConverters`.\n * Consume through `@codeeditorland/common/Generated/ValueConverters.js`. Do not edit by hand.\n *\n * ## Contract\n *\n * - `{Family}FromUpstream(Value)` reads a VS Code value (a class instance or\n *   plain object) into the Land DTO wire shape.\n * - `{Family}ToUpstream(Value)` writes the Land DTO wire shape back into the\n *   upstream VS Code value shape.\n *\n * ## Limits\n *\n * - Converts field shapes and numeric bases only; semantic validation stays\n *   with the DTO and consumer owners.\n */\n\n",
 	);
@@ -655,7 +644,6 @@ fn Render_TypeScript(Rows:&[Common::Value::Converter::Row::Struct]) -> String {
 
 /// The TypeScript statements converting one field from upstream to DTO.
 fn TypeScript_From(Field:&Common::Value::Converter::Field::Struct) -> String {
-
 	let Upstream = Field.Upstream;
 
 	let Wire = Field.Wire;
@@ -687,10 +675,14 @@ fn TypeScript_From(Field:&Common::Value::Converter::Field::Struct) -> String {
 	if Field.Kind.Is_Optional() {
 		let Assign = match Field.Kind {
 			Kind::OptionalNumber => {
-			if Field.Transform == Transform::Severity {
-					format!("if ({DTO} !== undefined) {{ const Mapped = SeverityToMarker({DTO}); if (Mapped !== undefined) Out[\"{Wire}\"] = Mapped; }}")
+				if Field.Transform == Transform::Severity {
+					format!(
+						"if ({DTO} !== undefined) {{ const Mapped = SeverityToMarker({DTO}); if (Mapped !== undefined) Out[\"{Wire}\"] = Mapped; }}"
+					)
 				} else {
-					format!("if ({DTO} !== undefined) Out[\"{Wire}\"] = {DTO} + {Delta};")
+					format!(
+						"if ({DTO} !== undefined) Out[\"{Wire}\"] = {DTO} + {Delta};"
+					)
 				}
 			},
 
@@ -699,19 +691,25 @@ fn TypeScript_From(Field:&Common::Value::Converter::Field::Struct) -> String {
 
 		format!("\tconst {DTO} = {Read};\n\n\t{Assign}\n\n")
 	} else if Field.Kind == Kind::Url {
-		format!("\tconst URI = ReadURI(Value, \"{Upstream}\");\n\n\tif (URI === undefined) return undefined;\n\n\tOut[\"{Wire}\"] = URI;\n\n")
+		format!(
+			"\tconst URI = ReadURI(Value, \"{Upstream}\");\n\n\tif (URI === undefined) return undefined;\n\n\tOut[\"{Wire}\"] = URI;\n\n"
+		)
 	} else {
 		let Assign = match Field.Kind {
 			Kind::Number => {
 				if Field.Transform == Transform::Severity {
-					format!("const Mapped = SeverityToMarker({DTO});\n\n\tif (Mapped === undefined) return undefined;\n\n\tOut[\"{Wire}\"] = Mapped;")
+					format!(
+						"const Mapped = SeverityToMarker({DTO});\n\n\tif (Mapped === undefined) return undefined;\n\n\tOut[\"{Wire}\"] = Mapped;"
+					)
 				} else {
 					format!("Out[\"{Wire}\"] = {DTO} + {Delta};")
 				}
 			},
 
 			Kind::Url => {
-				format!("const URI = ReadURI(Value, \"{Upstream}\");\n\n\tif (URI === undefined) return undefined;\n\n\tOut[\"{Wire}\"] = URI;")
+				format!(
+					"const URI = ReadURI(Value, \"{Upstream}\");\n\n\tif (URI === undefined) return undefined;\n\n\tOut[\"{Wire}\"] = URI;"
+				)
 			},
 
 			_ => format!("Out[\"{Wire}\"] = {DTO};"),
@@ -726,7 +724,6 @@ fn TypeScript_From(Field:&Common::Value::Converter::Field::Struct) -> String {
 /// The generated TypeScript local name for a DTO field: `Value` is reserved
 /// for the converter parameter.
 fn TS_Var(Name:&str) -> String {
-
 	match Name {
 		"Value" => String::from("Value_"),
 
@@ -736,7 +733,6 @@ fn TS_Var(Name:&str) -> String {
 
 /// The TypeScript statements converting one field from DTO to upstream.
 fn TypeScript_To(Field:&Common::Value::Converter::Field::Struct) -> String {
-
 	let Upstream = Field.Upstream;
 
 	let Wire = Field.Wire;
@@ -771,13 +767,21 @@ fn TypeScript_To(Field:&Common::Value::Converter::Field::Struct) -> String {
 		let Assign = match Field.Kind {
 			Kind::OptionalNumber => {
 				if Field.Transform == Transform::Severity {
-					format!("if ({Name} !== undefined) SetPath(Out, \"{Upstream}\", SeverityFromMarker({Name}));")
+					format!(
+						"if ({Name} !== undefined) SetPath(Out, \"{Upstream}\", SeverityFromMarker({Name}));"
+					)
 				} else {
-					format!("if ({Name} !== undefined) SetPath(Out, \"{Upstream}\", {Name} + {Reverse});")
+					format!(
+						"if ({Name} !== undefined) SetPath(Out, \"{Upstream}\", {Name} + {Reverse});"
+					)
 				}
 			},
 
-			_ => format!("if ({Name} !== undefined) SetPath(Out, \"{Upstream}\", {Name});"),
+			_ => {
+				format!(
+					"if ({Name} !== undefined) SetPath(Out, \"{Upstream}\", {Name});"
+				)
+			},
 		};
 
 		format!("\tconst {Name} = {Read};\n\n\t{Assign}\n\n")
@@ -785,7 +789,9 @@ fn TypeScript_To(Field:&Common::Value::Converter::Field::Struct) -> String {
 		let Assign = match Field.Kind {
 			Kind::Number => {
 				if Field.Transform == Transform::Severity {
-					format!("SetPath(Out, \"{Upstream}\", SeverityFromMarker({Name}));")
+					format!(
+						"SetPath(Out, \"{Upstream}\", SeverityFromMarker({Name}));"
+					)
 				} else {
 					format!("SetPath(Out, \"{Upstream}\", {Name} + {Reverse});")
 				}
@@ -809,10 +815,12 @@ use Syntactic::TypeScript::Oxc::Ast::ast::{
 	Statement,
 	TSSignature,
 };
+use Common::Value::Converter::{
+	Kind::Enum as Kind,
+	Transform::Enum as Transform,
+};
 
 use crate::{
 	Codegen::Engine::Emit,
 	Runtime::Error::{Enum, Result::Type},
 };
-
-use Common::Value::Converter::{Kind::Enum as Kind, Transform::Enum as Transform};

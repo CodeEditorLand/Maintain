@@ -2,12 +2,10 @@
 
 /// Print the header of one run.
 pub(crate) fn Fn(Config:&RunConfig) {
-
 	Report::Line(Word::Section, &["========================================"]);
 
 	Report::Line(
 		Word::Section,
-
 		&[&format!("Land Run: {}", Config.ProfileName)],
 	);
 

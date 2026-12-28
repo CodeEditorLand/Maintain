@@ -21,7 +21,6 @@ pub fn Fn(
 
 	Events:&[Event::Struct],
 ) -> Result<Vec<Listen::Struct>, Vec<String>> {
-
 	Parse::Fn::Fn(Text, Path, TypeScriptExtractor { Events, File:Path })
 }
 

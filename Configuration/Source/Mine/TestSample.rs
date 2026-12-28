@@ -15,6 +15,5 @@
 /// Whether a motif's sample comes from a test path: test fixtures call the
 /// same names but rank after production declaration surfaces.
 pub fn Fn(Sample:&str) -> bool {
-
 	Sample.contains("/test/") || Sample.starts_with("test/")
 }

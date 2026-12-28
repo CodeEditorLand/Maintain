@@ -115,7 +115,6 @@ use ::Reactor::{
 	SubmitError,
 	spawn_operations,
 };
-
 use tokio::sync::oneshot;
 
 use crate::Validate::Report as Report_Model;
@@ -126,7 +125,6 @@ pub type Report = Report_Model::Report;
 /// The concurrency class of one validation job.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
 pub enum Lane {
-
 	/// A single validator requested directly by a caller (for example
 	/// `--Only <name>`), kept responsive ahead of bulk suites.
 	Interactive,
@@ -140,7 +138,6 @@ pub enum Lane {
 }
 
 impl Lane {
-
 	/// The spelling used in capacity messages and ledger rows.
 	pub fn As_Str(self) -> &'static str {
 		match self {
@@ -159,7 +156,6 @@ pub type Runner = Arc<
 		+ Send
 		+ Sync
 		+ 'static,
-
 >;
 
 /// The production runner: resolve one registry row and run it, converting a
@@ -175,7 +171,6 @@ pub fn Run_Registry(
 
 	Options:&crate::Validate::Options::Struct,
 ) -> Result<Report, String> {
-
 	let Checker = crate::Validate::Registry::Find(Name)
 		.ok_or_else(|| format!("unknown validator `{Name}`"))?;
 
@@ -192,7 +187,6 @@ pub fn Run_Registry(
 
 /// Extract the message from a caught panic payload.
 fn Panic_Text(Cause:&(dyn std::any::Any + Send)) -> String {
-
 	match Cause.downcast_ref::<&str>() {
 		Some(Message) => (*Message).to_string(),
 
@@ -209,7 +203,6 @@ fn Panic_Text(Cause:&(dyn std::any::Any + Send)) -> String {
 /// Bounds, lanes and deadline of one validation session.
 #[derive(Clone, Debug)]
 pub struct Options {
-
 	/// Bounded command mailbox of the session actor (clamped `1..=4096`).
 	pub Capacity:usize,
 
@@ -239,7 +232,6 @@ pub struct Options {
 }
 
 impl Default for Options {
-
 	fn default() -> Self {
 		Options {
 			Capacity:64,
@@ -262,7 +254,6 @@ impl Default for Options {
 }
 
 impl Options {
-
 	/// Clamp every bound into its documented range.
 	fn Normalized(mut self) -> Self {
 		self.Capacity = self.Capacity.clamp(1, 4096);
@@ -297,7 +288,6 @@ impl Options {
 /// Lifecycle counters of one session, read into an immutable `Snapshot`.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub struct Counters {
-
 	/// Operations admitted to `Operations` (one per distinct flight key).
 	pub Submitted:u64,
 
@@ -332,7 +322,6 @@ pub struct Counters {
 /// Closed outcome vocabulary of one ledger record.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Record_Kind {
-
 	/// The operation returned `Ok(Report)`.
 	Completed,
 
@@ -356,7 +345,6 @@ pub enum Record_Kind {
 /// One bounded outcome-ledger row.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Record {
-
 	pub Op:RequestKey,
 
 	pub Name:String,
@@ -386,7 +374,6 @@ pub struct Record {
 /// Typed transition event emitted through the actor outbox.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub enum Event {
-
 	Started {
 		Op:RequestKey,
 
@@ -445,7 +432,6 @@ pub enum Event {
 /// Per-lane in-flight counts published in a snapshot.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub struct Lane_Counts {
-
 	pub Interactive:usize,
 
 	pub Normal:usize,
@@ -456,7 +442,6 @@ pub struct Lane_Counts {
 /// One live job as seen through `Handle::Snapshot()` / `Handle::Subscribe()`.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct In_Flight_View {
-
 	pub Op:RequestKey,
 
 	pub Name:String,
@@ -476,7 +461,6 @@ pub struct In_Flight_View {
 /// Immutable point-in-time view published through `Latest`.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Snapshot {
-
 	pub Generation:u64,
 
 	pub In_Flight:usize,
@@ -505,7 +489,6 @@ pub struct Snapshot {
 
 /// Typed commands accepted by the session actor.
 pub enum Command {
-
 	Job {
 		Name:String,
 
@@ -543,7 +526,6 @@ pub enum Command {
 
 /// One in-flight operation plus every caller coalesced onto it.
 struct Flight {
-
 	Op:RequestKey,
 
 	Generation:u64,
@@ -566,7 +548,6 @@ type Actor_Slot = Arc<Mutex<Option<ReactorHandle<Command>>>>;
 fn Slot_Lock(
 	Slot:&Mutex<Option<ReactorHandle<Command>>>,
 ) -> std::sync::MutexGuard<'_, Option<ReactorHandle<Command>>> {
-
 	Slot.lock().unwrap_or_else(|Each| Each.into_inner())
 }
 
@@ -575,24 +556,15 @@ fn Slot_Lock(
 /// `JSON`, `Quiet` and `Only` change only printing or selection, not what a
 /// validator computes; `Root` is a separate part of the flight key.
 pub fn Fingerprint(Options:&crate::Validate::Options::Struct) -> String {
-
 	format!(
 		"strict={};update={};update-baseline={};dir={:?};max-total={:?};max-file={:?};require={};production={}",
-
 		Options.Strict,
-
 		Options.Update,
-
 		Options.Update_Baseline,
-
 		Options.Dir,
-
 		Options.Max_Total_Bytes,
-
 		Options.Max_File_Bytes,
-
 		Options.Require,
-
 		Options.Production,
 	)
 }
@@ -601,7 +573,6 @@ pub fn Fingerprint(Options:&crate::Validate::Options::Struct) -> String {
 struct Forward;
 
 impl ProactorTrait for Forward {
-
 	type Completion = Completion<Report, String>;
 
 	type Event = Completion<Report, String>;
@@ -619,7 +590,6 @@ impl ProactorTrait for Forward {
 
 /// The single owner of validation session state.
 struct Owner {
-
 	Options:Options,
 
 	Runner:Runner,
@@ -644,7 +614,6 @@ struct Owner {
 }
 
 impl Owner {
-
 	/// Publish a fresh immutable view after every state transition.
 	fn Publish(&self) {
 		let mut Progress:Vec<In_Flight_View> = self
@@ -667,9 +636,7 @@ impl Owner {
 			(Left.Name.as_str(), Left.Root.as_path(), Left.Options_Key.as_str())
 				.cmp(&(
 					Right.Name.as_str(),
-
 					Right.Root.as_path(),
-
 					Right.Options_Key.as_str(),
 				))
 		});
@@ -769,13 +736,11 @@ impl Owner {
 			},
 
 			Operation_Outcome::Failed(Why)
-
 			| Operation_Outcome::Degraded(Why) => (Record_Kind::Failed, Err(Why)),
 
 			Operation_Outcome::Cancelled => {
 				(
 					Record_Kind::Cancelled,
-
 					Err(String::from("validation request was cancelled")),
 				)
 			},
@@ -783,10 +748,8 @@ impl Owner {
 			Operation_Outcome::TimedOut => {
 				(
 					Record_Kind::Timed_Out,
-
 					Err(format!(
 						"validation request exceeded the {:?} deadline",
-
 						self.Options.Timeout
 					)),
 				)
@@ -987,7 +950,6 @@ impl Owner {
 
 		self.In_Flight.insert(
 			Key,
-
 			Flight {
 				Op,
 				Generation:self.Generation,
@@ -1055,7 +1017,6 @@ impl Owner {
 }
 
 impl ReactorTrait for Owner {
-
 	type Command = Command;
 
 	type Event = Event;
@@ -1087,9 +1048,7 @@ impl ReactorTrait for Owner {
 
 				let Superseded = self.Supersede(
 					"validation request superseded by invalidation",
-
 					Record_Kind::Invalidated,
-
 					out,
 				);
 
@@ -1158,9 +1117,7 @@ impl ReactorTrait for Owner {
 
 				let Cancelled = self.Supersede(
 					"validation proactor is shutting down",
-
 					Record_Kind::Invalidated,
-
 					out,
 				);
 
@@ -1189,19 +1146,16 @@ impl ReactorTrait for Owner {
 /// Cheap cloneable handle to one running validation session.
 #[derive(Clone)]
 pub struct Handle {
-
 	Inner:Arc<Handle_Inner>,
 }
 
 struct Handle_Inner {
-
 	Actor:ReactorHandle<Command>,
 
 	View:Latest<Arc<Snapshot>>,
 }
 
 impl Drop for Handle_Inner {
-
 	fn drop(&mut self) {
 		if self.Actor.is_closed() {
 			return;
@@ -1224,7 +1178,6 @@ impl Drop for Handle_Inner {
 }
 
 impl Handle {
-
 	/// The newest published session snapshot (lock-free, never awaits).
 	pub fn Snapshot(&self) -> Snapshot {
 		let View = self.Inner.View.borrow();
@@ -1365,12 +1318,10 @@ impl Handle {
 				Err(Why) => {
 					let (Check, Detail) = match Why
 						.strip_prefix("validator panicked: ")
-
 					{
 						Some(Detail) => {
 							(
 								format!("[{}] validator crashed", Checker.Name),
-
 								Detail.to_string(),
 							)
 						},
@@ -1378,7 +1329,6 @@ impl Handle {
 						None => {
 							(
 								format!("[{}] validator failed", Checker.Name),
-
 								Why,
 							)
 						},
@@ -1465,7 +1415,6 @@ pub const Gate_Env:&str = "LAND_REACTOR_VALIDATE";
 /// truthy: `1`, `true`, `on`, `yes` or `enabled`). Off by default, so the
 /// synchronous `Validate::Run` stays the default path.
 pub fn Requested() -> bool {
-
 	std::env::var(Gate_Env)
 		.ok()
 		.is_some_and(|Value| Hosted::Text::Truthy::Fn(&Value))
@@ -1478,7 +1427,6 @@ pub fn Requested() -> bool {
 /// blocking runtime cannot be started from inside one) or when the runtime
 /// cannot be built.
 pub fn Run(Bag:&crate::Validate::Options::Struct) -> Report {
-
 	if tokio::runtime::Handle::try_current().is_ok() {
 		return crate::Validate::Run(Bag);
 	}
@@ -1486,7 +1434,6 @@ pub fn Run(Bag:&crate::Validate::Options::Struct) -> Report {
 	let Runtime = match tokio::runtime::Builder::new_current_thread()
 		.enable_all()
 		.build()
-
 	{
 		Ok(Runtime) => Runtime,
 
@@ -1508,7 +1455,6 @@ pub fn Start(
 
 	Sink:impl FnMut(Event) + Send + 'static,
 ) -> Handle {
-
 	Launch(Options, Registry_Runner(), Sink)
 }
 
@@ -1522,7 +1468,6 @@ pub fn Start_With(
 
 	Sink:impl FnMut(Event) + Send + 'static,
 ) -> Handle {
-
 	Launch(Options, Runner, Sink)
 }
 
@@ -1533,7 +1478,6 @@ fn Launch(
 
 	Sink:impl FnMut(Event) + Send + 'static,
 ) -> Handle {
-
 	let Options = Options.Normalized();
 
 	let View:Latest<Arc<Snapshot>> = Latest::new(Arc::new(Snapshot {
@@ -1555,20 +1499,13 @@ fn Launch(
 
 	let (Operations, Forward_Task) = spawn_operations::<
 		Report,
-
 		String,
-
 		Forward,
-
 		_,
-
 	>(
 		Forward,
-
 		Options.Completion_Capacity,
-
 		Options.Max_In_Flight,
-
 		move |Completion| {
 			let Target = Slot_Lock(&Slot_For_Sink).clone();
 
@@ -1611,9 +1548,7 @@ fn Launch(
 			Counters:Counters::default(),
 			Closed:false,
 		},
-
 		Options.Capacity,
-
 		Sink,
 	);
 
@@ -1627,7 +1562,6 @@ mod Tests {
 	use std::sync::{Condvar, Mutex as Std_Mutex};
 
 	use super::*;
-
 	use crate::Validate::Options as Validator_Options;
 
 	fn Bag() -> Validator_Options::Struct {
@@ -1869,9 +1803,7 @@ mod Tests {
 				Max_In_Flight:4,
 				..Options::default()
 			},
-
 			Runner,
-
 			|_| {},
 		);
 
@@ -1969,9 +1901,7 @@ mod Tests {
 				Background_Capacity:4,
 				..Options::default()
 			},
-
 			Runner,
-
 			|_| {},
 		);
 
@@ -2030,9 +1960,7 @@ mod Tests {
 	async fn Zero_Timeout_Settles_TimedOut() {
 		let Handle = Start_With(
 			Options { Timeout:Duration::ZERO, ..Options::default() },
-
 			Pass_Runner(),
-
 			|_| {},
 		);
 
@@ -2057,7 +1985,6 @@ mod Tests {
 
 		assert_eq!(
 			View.Counters,
-
 			Counters { Timed_Out:1, ..Counters::default() }
 		);
 	}
@@ -2138,7 +2065,6 @@ mod Tests {
 
 		assert!(
 			Error.contains("unknown validator `no-such-validator`"),
-
 			"{Error}"
 		);
 
@@ -2256,7 +2182,6 @@ mod Tests {
 
 			Only:Some(vec![
 				String::from("profiles"),
-
 				String::from("does-not-exist"),
 			]),
 			..Validator_Options::Struct::default()
@@ -2268,7 +2193,6 @@ mod Tests {
 
 		assert_eq!(
 			Report.Results[0].Check,
-
 			"[validate] unknown validator 'does-not-exist'"
 		);
 

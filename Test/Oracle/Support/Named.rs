@@ -6,7 +6,6 @@ pub(crate) fn Fn<'a>(
 
 	Name:&str,
 ) -> &'a Oracle::Record::Declaration::Struct {
-
 	match Report.Declarations.iter().find(|Each| Each.Name == Name) {
 		Some(It) => It,
 

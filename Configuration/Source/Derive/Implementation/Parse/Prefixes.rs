@@ -11,7 +11,6 @@
 
 /// Every `starts_with("...")` prefix literal in a source text.
 pub(crate) fn Fn(Text:&str) -> BBTreeSet<String> {
-
 	let mut Out:BBTreeSet<String> = BBTreeSet::new();
 
 	for Part in Text.split("starts_with(\"").skip(1) {

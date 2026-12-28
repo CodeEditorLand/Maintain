@@ -5,7 +5,6 @@ use std::path::{Path, PathBuf};
 use super::Check;
 
 fn RepoRoot() -> PathBuf {
-
 	Path::new(env!("CARGO_MANIFEST_DIR"))
 		.ancestors()
 		.find(|Each| Each.join("pnpm-workspace.yaml").is_file())
@@ -15,7 +14,6 @@ fn RepoRoot() -> PathBuf {
 
 #[test]
 fn RepositoryGlobalAPIPolicyPasses() {
-
 	let Report = Check(&RepoRoot());
 
 	let Failures = Report
@@ -27,7 +25,6 @@ fn RepositoryGlobalAPIPolicyPasses() {
 
 	assert!(
 		Failures.is_empty(),
-
 		"Tauri global API checks failed: {Failures:?}"
 	);
 

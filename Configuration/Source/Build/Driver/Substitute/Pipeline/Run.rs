@@ -9,14 +9,10 @@ pub fn Fn(
 
 	Context:&Context,
 ) -> (Vec<Store::Workflow::Step::Type>, Result<(), String>) {
-
 	crate::Build::Driver::Procedure::Run::Fn(
 		Plan,
-
 		Context,
-
 		Handler_For,
-
 		"substitute",
 	)
 }
@@ -51,5 +47,4 @@ use crate::Build::Driver::{
 		},
 	},
 };
-
 use self::Fn as Run;

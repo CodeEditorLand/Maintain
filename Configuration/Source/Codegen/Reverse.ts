@@ -4,7 +4,6 @@
 // Do not edit by hand; edit ReversePolicy.ts and run `Maintain Codegen Reverse`.
 
 export interface ReverseRouteRow {
-
 	readonly Key: string;
 
 	readonly Kind: "Notification" | "Request";

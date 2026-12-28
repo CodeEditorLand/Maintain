@@ -9,7 +9,6 @@
 /// The typed identity constants a product document yields.
 #[derive(Debug, Clone)]
 pub struct Struct {
-
 	/// The short display name.
 	pub NameShort:String,
 

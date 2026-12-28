@@ -10,7 +10,6 @@
 //!   parent module owns the shared contract.
 
 impl Struct {
-
 	/// The identity of the running producer.
 	pub fn Current() -> Self {
 		Self {

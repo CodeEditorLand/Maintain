@@ -13,7 +13,6 @@
 /// Every quoted string literal directly followed by `=>` or `|`, ignoring
 /// comments.
 pub(crate) fn Fn(Text:&str) -> BBTreeSet<String> {
-
 	let Bytes = Text.as_bytes();
 
 	let mut Out:BBTreeSet<String> = BBTreeSet::new();
@@ -41,7 +40,6 @@ pub(crate) fn Fn(Text:&str) -> BBTreeSet<String> {
 					while At < Bytes.len() && Depth > 0 {
 						if Bytes[At] == b'/'
 							&& At + 1 < Bytes.len()
-
 							&& Bytes[At + 1] == b'*'
 						{
 							Depth += 1;
@@ -49,7 +47,6 @@ pub(crate) fn Fn(Text:&str) -> BBTreeSet<String> {
 							At += 2;
 						} else if Bytes[At] == b'*'
 							&& At + 1 < Bytes.len()
-
 							&& Bytes[At + 1] == b'/'
 						{
 							Depth -= 1;
@@ -106,9 +103,7 @@ pub(crate) fn Fn(Text:&str) -> BBTreeSet<String> {
 		let mut Next = End + 1;
 
 		while Next < Bytes.len()
-
 			&& matches!(Bytes[Next], b' ' | b'\t' | b'\r' | b'\n')
-
 		{
 			Next += 1;
 		}

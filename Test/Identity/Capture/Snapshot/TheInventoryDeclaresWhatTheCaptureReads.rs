@@ -4,7 +4,6 @@
 /// references, directives and a revision digest the capture reads.
 #[test]
 fn Fn() {
-
 	let Inventory = crate::Support::InventoryOf::Fn();
 
 	let (Record, _) = Capture::Fn(&Inventory, Environment)
@@ -24,7 +23,6 @@ fn Fn() {
 
 	assert!(Lines.iter().any(|Each| {
 		Each.contains("Cargo.lock")
-
 			&& Each.starts_with("cargo:rerun-if-changed=")
 	}));
 

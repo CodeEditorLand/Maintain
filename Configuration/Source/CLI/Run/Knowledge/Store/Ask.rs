@@ -20,11 +20,13 @@ pub fn Fn(
 
 	Store:Option<String>,
 ) -> Type<()> {
-
 	let LandRoot = Root::Fn::Fn()?;
 
 	let Store = Store.unwrap_or_else(|| {
-		LandRoot.join(Common::Profile::Layout::Build::StoreFile::Const).display().to_string()
+		LandRoot
+			.join(Common::Profile::Layout::Build::StoreFile::Const)
+			.display()
+			.to_string()
 	});
 
 	// `--Digest` is the build's helper: one artefact's digest, alone on
@@ -46,12 +48,9 @@ pub fn Fn(
 
 		println!(
 			"{}",
-
 			crate::Knowledge::Ask::One::One(
 				std::path::Path::new(&Store),
-
 				Element,
-
 				Kind,
 			)
 			.map_err(crate::Runtime::Error::Enum::Knowledge)?
@@ -63,7 +62,6 @@ pub fn Fn(
 
 	let Artefacts = crate::Knowledge::Ask::Fn::Fn(
 		std::path::Path::new(&Store),
-
 		Element.as_deref(),
 	)
 	.map_err(crate::Runtime::Error::Enum::Knowledge)?;
@@ -84,7 +82,6 @@ pub fn Fn(
 	for Each in &Artefacts {
 		println!(
 			"  {:<18} {:<8} {:<44} {}",
-
 			Each.Element, Each.Kind, Each.At, Each.Digest
 		);
 	}

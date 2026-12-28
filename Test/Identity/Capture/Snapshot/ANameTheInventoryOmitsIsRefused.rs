@@ -4,18 +4,14 @@
 /// naming it.
 #[test]
 fn Fn() {
-
 	let mut Inventory = crate::Support::InventoryOf::Fn();
 
 	Inventory.Environment.retain(|Each| Each.Name != "TARGET");
 
 	match Configuration::Read::Fn(
 		Schema::Type::Current,
-
 		Profile::Enum::Declared,
-
 		&Inventory,
-
 		Environment,
 	) {
 		Err(Error::Enum::Refused(Reason)) => {

@@ -11,7 +11,6 @@
 
 /// The invocation's grammar: `Variant => "wire",` repeated.
 pub(crate) struct Struct {
-
 	/// The pairs, in source order.
 	pub(crate) Pair:Vec<(String, String)>,
 }

@@ -11,7 +11,6 @@
 
 /// What one extraction run is asked for.
 pub struct Struct<'a> {
-
 	/// The exact source text that was read.
 	pub Text:&'a str,
 

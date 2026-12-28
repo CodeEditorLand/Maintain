@@ -8,7 +8,6 @@
 /// cannot be read, a profile cannot be resolved or rendered, or a generated
 /// file cannot be written or removed.
 pub fn Fn(LandRoot:&Path, DryRun:bool) -> Result<bool, String> {
-
 	let Pairings = Source::Fn(LandRoot)?;
 
 	let Config = M!((Configuration::Load::Workspace::Fn(&LandRoot.to_string_lossy())) |> Context("Land configuration"))?;
@@ -21,28 +20,28 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> Result<bool, String> {
 		Hosted::BestEffort_Stderr!("profile matrix warning: {Warning}\n");
 	}
 
-	let Profiles_Dir = LandRoot
-		.join(Common::Profile::Layout::Build::GeneratedProfilesDirectory::Const);
+	let Profiles_Dir = LandRoot.join(
+		Common::Profile::Layout::Build::GeneratedProfilesDirectory::Const,
+	);
 
 	let mut Outputs:Vec<(PathBuf, String)> = Vec::new();
 
 	for Profile in &Resolved {
 		Outputs.push((
 			Profiles_Dir.join(format!("{}.toml", Profile.Name)),
-
 			Render::Profile::Fn(Profile)?,
 		));
 	}
 
 	Outputs.push((
-		LandRoot.join(Common::Profile::Layout::Build::GeneratedPairingsFile::Const),
-
+		LandRoot
+			.join(Common::Profile::Layout::Build::GeneratedPairingsFile::Const),
 		Render::Pairings::Fn(&Resolved)?,
 	));
 
 	Outputs.push((
-		LandRoot.join(Common::Profile::Layout::Build::GeneratedAliasesFile::Const),
-
+		LandRoot
+			.join(Common::Profile::Layout::Build::GeneratedAliasesFile::Const),
 		Render::Aliases::Fn(&Resolved)?,
 	));
 
@@ -73,7 +72,6 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> Result<bool, String> {
 
 	for (Path, Text) in &Outputs {
 		if std::fs::read_to_string(Path).ok().as_deref() != Some(Text.as_str())
-
 		{
 			Changed = true;
 		}
@@ -91,7 +89,6 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> Result<bool, String> {
 
 	for (Path, Text) in &Outputs {
 		if std::fs::read_to_string(Path).ok().as_deref() == Some(Text.as_str())
-
 		{
 			continue;
 		}
@@ -134,9 +131,7 @@ mod Tests {
 
 		assert_eq!(
 			Profiles.len(),
-
 			96,
-
 			"48 base route profiles plus 48 -reactor variations"
 		);
 
@@ -145,57 +140,40 @@ mod Tests {
 				.iter()
 				.filter(|Each| Each.Name.ends_with("-reactor"))
 				.count(),
-
 			48,
-
 			"every base profile has a Reactor variation"
 		);
 
 		for Profile in &Profiles {
 			for Key in [
 				"LandPreset",
-
 				"LandRoute",
-
 				"Variant",
-
 				"Pack",
-
 				"Boot",
-
 				"Product",
-
 				"ProductFlavor",
-
 				"TierIPC",
 			] {
 				assert!(
 					Profile.Environment.contains_key(Key),
-
 					"{} env carries {Key}",
-
 					Profile.Name
 				);
 			}
 
 			assert_eq!(
 				Profile.Features.first().map(String::as_str),
-
 				Some("FeatureCore"),
-
 				"{} composes the unified feature core",
-
 				Profile.Name
 			);
 
 			if Profile.Name.ends_with("-reactor") {
 				assert_eq!(
 					Profile.Features.get(1).map(String::as_str),
-
 					Some("ReactorBackend"),
-
 					"{} adds ReactorBackend after FeatureCore",
-
 					Profile.Name
 				);
 
@@ -203,19 +181,14 @@ mod Tests {
 					Profile.Environment.get("CargoFeatures").is_some_and(
 						|Each| Each.starts_with("FeatureCore,ReactorBackend")
 					),
-
 					"{} env publishes Reactor CargoFeatures",
-
 					Profile.Name
 				);
 
 				assert_eq!(
 					Profile.Environment.get("IconVariant").map(String::as_str),
-
 					Some("reactor"),
-
 					"{} env selects the Reactor icon",
-
 					Profile.Name
 				);
 
@@ -223,9 +196,7 @@ mod Tests {
 
 				assert!(
 					Profiles.iter().any(|Each| Each.Name == Base),
-
 					"{Base} base profile exists beside {}",
-
 					Profile.Name
 				);
 			} else {
@@ -234,19 +205,14 @@ mod Tests {
 						.Features
 						.iter()
 						.any(|Each| Each == "ReactorBackend"),
-
 					"{} base profile stays non-Reactor",
-
 					Profile.Name
 				);
 
 				assert_ne!(
 					Profile.Environment.get("IconVariant").map(String::as_str),
-
 					Some("reactor"),
-
 					"{} base profile keeps its base icon",
-
 					Profile.Name
 				);
 			}
@@ -272,13 +238,9 @@ mod Tests {
 
 		let Route_Gates = [
 			"RouteServer",
-
 			"RouteWindow",
-
 			"RouteEmbedded",
-
 			"RouteIPC",
-
 			"RouteCocoon",
 		];
 
@@ -312,9 +274,7 @@ mod Tests {
 
 			assert_eq!(
 				Profile.Features, Expected,
-
 				"{} composes the same unified core plus its plan, Rest gate and debug gates (Mountain DebugREPL only)",
-
 				Profile.Name
 			);
 
@@ -323,124 +283,96 @@ mod Tests {
 					.Route_Features
 					.iter()
 					.all(|Feature| Route_Gates.contains(Feature)),
-
 				"{} Route_Features is the runtime route-branch adapter",
-
 				Profile.Name
 			);
 		}
 
 		assert_eq!(
 			Features("debug-electron"),
-
 			vec![
 				"FeatureCore".to_string(),
-
 				"DebugREPL".to_string(),
-
 				"DevLog".to_string(),
 			],
-
 			"debug-electron compiles the unified core, DebugREPL and DevLog, with no Reactor plan"
 		);
 
 		assert_eq!(
 			Features("debug-electron-reactor"),
-
 			vec![
 				"FeatureCore".to_string(),
-
 				"ReactorBackend".to_string(),
-
 				"DebugREPL".to_string(),
-
 				"DevLog".to_string(),
 			],
-
 			"debug-electron-reactor adds ReactorBackend to the same unified core"
 		);
 
 		assert_eq!(
 			Features("debug-mountain"),
-
 			vec![
 				"FeatureCore".to_string(),
-
 				"DebugREPL".to_string(),
-
 				"DevLog".to_string(),
 			],
-
 			"debug-mountain compiles the same unified core, DebugREPL and DevLog"
 		);
 
 		for Feature in ["RouteWindow", "RouteIPC", "RouteCocoon"] {
 			assert!(
 				Route_Features("debug-mountain").contains(&Feature),
-
 				"debug-mountain activates the {Feature} runtime branch"
 			);
 		}
 
 		assert_eq!(
 			Features("debug-server"),
-
 			vec![
 				"FeatureCore".to_string(),
-
 				"DebugREPL".to_string(),
-
 				"DevLog".to_string(),
 			],
-
 			"debug-server compiles the same unified core, DebugREPL and DevLog"
 		);
 
 		for Feature in ["RouteServer", "RouteWindow"] {
 			assert!(
 				Route_Features("debug-server").contains(&Feature),
-
 				"debug-server activates the {Feature} runtime branch"
 			);
 		}
 
 		assert_eq!(
 			Features("production-server"),
-
 			vec!["FeatureCore".to_string()],
-
 			"production-server compiles the unified core without DevLog or Reactor"
 		);
 
 		for Feature in ["RouteServer", "RouteWindow"] {
 			assert!(
 				Route_Features("production-server").contains(&Feature),
-
 				"production-server activates the {Feature} runtime branch"
 			);
 		}
 
 		assert!(
 			!Route_Features("production-server").contains(&"RouteCocoon"),
-
 			"production-server keeps the Cocoon runtime branch inactive"
 		);
 
 		assert!(
 			!Features("production-server").contains(&"DevLog".to_string()),
-
 			"production-server has no DevLog"
 		);
 
 		assert!(
 			!Features("production-server").contains(&"DebugREPL".to_string()),
-
 			"production-server has no DebugREPL research-preview gate"
 		);
 
 		assert!(
 			Route_Features("web-browser").contains(&"RouteServer"),
-
 			"web-browser activates the RouteServer runtime branch"
 		);
 
@@ -455,98 +387,68 @@ mod Tests {
 
 		assert_eq!(
 			Features("debug-headless-reactor"),
-
 			vec![
 				"FeatureCore".to_string(),
-
 				"ReactorBackend".to_string(),
-
 				"RestReactorBuild".to_string(),
-
 				"DevLog".to_string(),
 			],
-
 			"Rest-kind Reactor variations select RestReactorBuild before DevLog and never claim Mountain-only DebugREPL"
 		);
 
 		assert_eq!(
 			Features("production-headless-reactor"),
-
 			vec![
 				"FeatureCore".to_string(),
-
 				"ReactorBackend".to_string(),
-
 				"RestReactorBuild".to_string(),
 			],
-
 			"release Rest-kind Reactor variations select RestReactorBuild"
 		);
 
 		assert_eq!(
 			Features("debug-browser-bundled-reactor"),
-
 			vec![
 				"FeatureCore".to_string(),
-
 				"ReactorBackend".to_string(),
-
 				"RestReactorBuild".to_string(),
-
 				"DevLog".to_string(),
 			],
-
 			"a Rest-kind Reactor variation still selects the unified core, RestReactorBuild and DevLog, without DebugREPL"
 		);
 
 		for Name in [
 			"debug-browser-bundled",
-
 			"debug-browser-bundled-reactor",
-
 			"debug-grove-web",
-
 			"debug-grove-web-reactor",
-
 			"debug-headless",
-
 			"debug-headless-reactor",
-
 			"debug-server-node",
-
 			"debug-server-node-reactor",
 		] {
 			assert!(
 				!Features(Name).contains(&"DebugREPL".to_string()),
-
 				"{Name} is Rest-kind and must not claim Mountain-only DebugREPL"
 			);
 
 			assert!(
 				Features(Name).contains(&"DevLog".to_string()),
-
 				"{Name} keeps DevLog"
 			);
 		}
 
 		for Name in [
 			"debug-electron",
-
 			"debug-electron-reactor",
-
 			"debug-electron-bundled",
-
 			"debug-electron-bundled-reactor",
-
 			"debug-mountain-reactor",
-
 			"web-browser",
-
 			"debug-headless",
 		] {
 			assert!(
 				!Features(Name).contains(&"RestReactorBuild".to_string()),
-
 				"{Name} must not select the Rest-only Reactor gate"
 			);
 		}
@@ -556,10 +458,8 @@ mod Tests {
 				Each.Name == "debug-electron"
 					&& Each.Cargo_Profile == "dev"
 					&& Each.Environment.get("LandPreset").map(String::as_str)
-
 						== Some("Electron")
 			}),
-
 			"debug-electron resolves Electron and dev"
 		);
 
@@ -568,10 +468,8 @@ mod Tests {
 				Each.Name == "production-server"
 					&& Each.Cargo_Profile == "release"
 					&& Each.Environment.get("LandPreset").map(String::as_str)
-
 						== Some("Server")
 			}),
-
 			"production-server resolves Server and release"
 		);
 	}
@@ -601,25 +499,21 @@ mod Tests {
 
 		assert!(
 			Text.contains("profile = \"dev\""),
-
 			"compiler profile selected"
 		);
 
 		assert!(
 			Text.contains("LandPreset = \"Electron\""),
-
 			"route preset exported"
 		);
 
 		assert!(
 			!Text.contains("ReactorBackend"),
-
 			"base profile stays non-Reactor"
 		);
 
 		assert!(
 			!Text.contains("AirFeatures"),
-
 			"base profile leaves the Air sidecar on its legacy path"
 		);
 
@@ -639,25 +533,21 @@ mod Tests {
 			Reactor_Text.contains(
 				"CargoFeatures = \"FeatureCore,ReactorBackend,DebugREPL,DevLog\""
 			),
-
 			"Reactor variation exports its Cargo features"
 		);
 
 		assert!(
 			Reactor_Text.contains("IconVariant = \"reactor\""),
-
 			"Reactor variation exports the Reactor icon identity"
 		);
 
 		assert!(
 			Reactor_Text.contains("AirFeatures = \"ReactorIndexing\""),
-
 			"desktop Reactor variation selects the Air ReactorIndexer feature"
 		);
 
 		assert!(
 			Reactor_Text.contains("LAND_REACTOR_INDEXING = \"1\""),
-
 			"desktop Reactor variation publishes the Air runtime gate"
 		);
 
@@ -671,19 +561,16 @@ mod Tests {
 
 		assert!(
 			!Rest_Reactor_Text.contains("AirFeatures"),
-
 			"Rest-kind Reactor variation builds no Air sidecar"
 		);
 
 		assert!(
 			!Rest_Reactor_Text.contains("LAND_REACTOR_INDEXING"),
-
 			"Rest-kind Reactor variation publishes no Air runtime gate"
 		);
 
 		assert!(
 			!Rest_Reactor_Text.contains("DebugREPL"),
-
 			"Rest-kind debug Reactor profile never claims Mountain-only DebugREPL"
 		);
 
@@ -744,7 +631,6 @@ mod Tests {
 			Pairings.contains(
 				"features = \"FeatureCore,ReactorBackend,DebugREPL,DevLog\""
 			),
-
 			"pairings manifest publishes the Reactor variation features"
 		);
 
@@ -754,14 +640,12 @@ mod Tests {
 			Pairings.contains(
 				"features = \"FeatureCore,ReactorBackend,RestReactorBuild,DevLog\""
 			),
-
 			"pairings manifest publishes the Rest Reactor gate before DevLog without Mountain-only DebugREPL"
 		);
 
 		assert!(
 			Pairings.contains("package = \"Rest\"")
 				&& Pairings.contains("alias_features = \"RestReactorBuild\""),
-
 			"pairings manifest names the Rest alias package and its Rest-only features"
 		);
 
@@ -787,9 +671,7 @@ mod Tests {
 
 		assert_eq!(
 			Grove.Environment.get("LandExtensionHost").map(String::as_str),
-
 			Some("GroveWASM"),
-
 			"GroveWASM profile env names its declared extension host"
 		);
 
@@ -798,7 +680,6 @@ mod Tests {
 
 		assert!(
 			Grove_Text.contains("LandExtensionHost = \"GroveWASM\""),
-
 			"generated Grove profile exports its declared extension host"
 		);
 
@@ -820,13 +701,11 @@ mod Tests {
 
 		assert!(
 			Sidecar_Text.contains("LandExtensionHost = \"CocoonNode\""),
-
 			"non-Grove profiles export their own declared extension host"
 		);
 
 		assert!(
 			!Sidecar_Text.contains("experimental/unavailable"),
-
 			"non-Grove profiles carry no Grove unavailability note"
 		);
 	}
@@ -835,7 +714,6 @@ mod Tests {
 	fn Generated_Profile_Files_Are_Current() {
 		assert!(
 			!Fn(&Land_Root(), true).expect("generated profiles are readable"),
-
 			"run `Maintain Codegen Profiles` to refresh .config/land/generated"
 		);
 	}

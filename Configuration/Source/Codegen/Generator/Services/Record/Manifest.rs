@@ -9,7 +9,6 @@
 /// The authored Services manifest.
 #[derive(Debug, Clone, serde::Deserialize, serde::Serialize)]
 pub struct Struct {
-
 	/// The manifest schema tag.
 	pub Schema:String,
 

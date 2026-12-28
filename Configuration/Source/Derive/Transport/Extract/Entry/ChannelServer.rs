@@ -16,7 +16,6 @@
 /// Returns `Enum::Manifest` when the file is unreadable, does not parse or the
 /// `Const` table is missing.
 pub fn Fn(LandRoot:&Path) -> Type<Vec<(String, String)>> {
-
 	let Text = Read(LandRoot, ChannelServerPath)?;
 
 	Pairs(&Text, ChannelServerPath, "Const").map_err(Enum::Manifest)

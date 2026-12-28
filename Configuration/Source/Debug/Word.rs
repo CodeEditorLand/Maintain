@@ -10,7 +10,6 @@
 
 /// The word the dump prints for one ecosystem.
 pub(in crate::Debug) fn Fn(Kind:&Kind::Enum) -> &'static str {
-
 	match Kind {
 		Kind::Enum::Cargo => "cargo",
 

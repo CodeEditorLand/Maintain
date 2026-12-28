@@ -21,7 +21,6 @@ pub fn Fn(
 
 	Schemas:&[Store::Contract::Schema::Type],
 ) -> Result<(), String> {
-
 	match Fact.Table.as_str() {
 		"services" => {
 			let Row = Services
@@ -32,7 +31,6 @@ pub fn Fn(
 						Some(Other) => {
 							format!(
 								"service {} symbol `{}` differs from manifest `{}`",
-
 								Fact.ID, Other.Symbol, Fact.Symbol
 							)
 						},
@@ -40,7 +38,6 @@ pub fn Fn(
 						None => {
 							format!(
 								"service {} is absent from the fact tree",
-
 								Fact.ID
 							)
 						},
@@ -49,17 +46,11 @@ pub fn Fn(
 
 			super::Evidence::Fn(
 				&Fact.ID,
-
 				&Fact.Module,
-
 				Fact.Line,
-
 				&Fact.SourceSHA256,
-
 				&Row.Module,
-
 				Row.Line,
-
 				Row.SourceSHA256.as_deref(),
 			)
 		},
@@ -75,24 +66,17 @@ pub fn Fn(
 			if !Fact.Symbol.is_empty() && Row.Name != Fact.Symbol {
 				return Err(format!(
 					"schema {} name `{}` differs from manifest `{}`",
-
 					Fact.ID, Row.Name, Fact.Symbol
 				));
 			}
 
 			super::Evidence::Fn(
 				&Fact.ID,
-
 				&Fact.Module,
-
 				Fact.Line,
-
 				&Fact.SourceSHA256,
-
 				&Row.Module,
-
 				Row.Line,
-
 				Row.SourceSHA256.as_deref(),
 			)
 		},

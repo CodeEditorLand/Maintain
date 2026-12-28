@@ -16,7 +16,6 @@
 pub fn Fn(
 	Graph:&crate::ServiceGraph::Graph::Struct,
 ) -> crate::ServiceGraph::Analysis::Struct {
-
 	let Unused = Graph
 		.Services
 		.iter()
@@ -91,7 +90,6 @@ pub fn Fn(
 		}
 
 		let Some(Rows) = Graph.RegistrantsByID.get(&Registration.service)
-
 		else {
 			continue;
 		};
@@ -126,7 +124,6 @@ fn GroupBy<Pick:Fn(&crate::ServiceGraph::Model::Service) -> String>(
 
 	Key:Pick,
 ) -> Vec<crate::ServiceGraph::Model::Duplicate> {
-
 	let mut Groups:Vec<(String, Vec<&crate::ServiceGraph::Model::Service>)> =
 		Vec::new();
 

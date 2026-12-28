@@ -20,18 +20,14 @@ pub fn Fn(
 
 	Directories:&[String],
 ) -> std::collections::BTreeMap<String, std::collections::BTreeSet<String>> {
-
 	let mut Readers:std::collections::BTreeMap<
 		String,
-
 		std::collections::BTreeSet<String>,
-
 	> = std::collections::BTreeMap::new();
 
 	for Directory in Directories {
 		let Files = crate::ServiceGraph::WalkFiles::Fn(
 			&Root.join(Directory),
-
 			&crate::ServiceGraph::Constants::BagReaderExtensions,
 		);
 
@@ -57,7 +53,6 @@ pub fn Fn(
 }
 
 fn Keys(Text:&str, Path:&str) -> Vec<String> {
-
 	let Allocator = Syntactic::TypeScript::Oxc::Allocator::default();
 
 	let Parsed = Syntactic::TypeScript::Parse::File::Fn(&Allocator, Text, Path);
@@ -71,14 +66,12 @@ fn Keys(Text:&str, Path:&str) -> Vec<String> {
 }
 
 struct Collector<'a> {
-
 	Keys:Vec<String>,
 
 	Marker:std::marker::PhantomData<&'a ()>,
 }
 
 impl<'a> Syntactic::TypeScript::Traverse::Visit<'a> for Collector<'a> {
-
 	fn visit_static_member_expression(
 		&mut self,
 
@@ -102,7 +95,6 @@ impl<'a> Syntactic::TypeScript::Traverse::Visit<'a> for Collector<'a> {
 
 		Node:&Syntactic::TypeScript::Oxc::Ast::ast::ComputedMemberExpression<
 			'a,
-
 		>,
 	) {
 		if IsServicesObject(&Node.object) {
@@ -128,7 +120,6 @@ impl<'a> Syntactic::TypeScript::Traverse::Visit<'a> for Collector<'a> {
 fn IsServicesObject(
 	Object:&Syntactic::TypeScript::Oxc::Ast::ast::Expression<'_>,
 ) -> bool {
-
 	match Object {
 		Syntactic::TypeScript::Oxc::Ast::ast::Expression::Identifier(Ident) => {
 			Ident.name.as_str() == "__CEL_SERVICES__"

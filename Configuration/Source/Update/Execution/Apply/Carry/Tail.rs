@@ -2,7 +2,6 @@
 
 /// Print the last lines a failing program wrote.
 pub(crate) fn Fn(Done:&Output::Struct) {
-
 	let Lines:Vec<&str> =
 		Done.Stdout.lines().chain(Done.Stderr.lines()).collect();
 

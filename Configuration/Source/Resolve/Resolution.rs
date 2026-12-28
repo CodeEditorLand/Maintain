@@ -12,7 +12,6 @@
 /// The mechanism a service is resolved by, as the fact declares it.
 #[derive(Debug, Deserialize)]
 pub struct Struct {
-
 	/// How the container resolves the service.
 	pub Mechanism:String,
 

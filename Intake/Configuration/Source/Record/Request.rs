@@ -12,7 +12,6 @@
 #[derive(Debug, Serialize, Deserialize)]
 #[serde(tag = "Kind", deny_unknown_fields)]
 pub enum Enum {
-
 	/// Ask Maintain for a construction declared in a `Require` document.
 	Query {
 		/// The build identity the request is scoped to.

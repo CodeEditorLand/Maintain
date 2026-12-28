@@ -3,7 +3,6 @@
 /// Assert the capture refuses when the caller states no configuration.
 #[test]
 fn Fn() {
-
 	assert!(Capture::Fn(&crate::Support::InventoryOf::Fn(), |_| None).is_err());
 }
 

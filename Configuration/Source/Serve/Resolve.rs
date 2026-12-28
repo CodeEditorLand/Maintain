@@ -20,7 +20,6 @@ use super::MapPath::{Base, Candidate};
 
 /// Resolve one candidate inside its base, refusing traversal outside the base.
 pub fn Fn(Root:&Path, Each:&Candidate) -> Option<PathBuf> {
-
 	if Each.Relative.starts_with('/') || Each.Relative.starts_with('\\') {
 		return None;
 	}
@@ -46,7 +45,6 @@ pub fn Fn(Root:&Path, Each:&Candidate) -> Option<PathBuf> {
 
 /// Make a path absolute against the current directory and normalize it.
 pub fn Make_Absolute(Path:&Path) -> PathBuf {
-
 	let Joined = match Path.is_absolute() {
 		true => Path.to_path_buf(),
 
@@ -61,7 +59,6 @@ pub fn Make_Absolute(Path:&Path) -> PathBuf {
 }
 
 fn Normalize(Path:&Path) -> PathBuf {
-
 	let mut Out = PathBuf::new();
 
 	for Each in Path.components() {

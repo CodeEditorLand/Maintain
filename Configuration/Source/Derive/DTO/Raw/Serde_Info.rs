@@ -12,7 +12,6 @@
 /// The serde attributes of one item, field or variant.
 #[derive(Debug, Clone, Default)]
 pub(crate) struct Struct {
-
 	pub(crate) Rename:Option<String>,
 
 	pub(crate) Rename_All:Option<String>,

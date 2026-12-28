@@ -7,7 +7,6 @@
 
 /// The `vec![...]` literal of one wire list.
 pub fn Fn(Wires:&[Wire]) -> TokenStream {
-
 	if Wires.is_empty() {
 		return quote! { Vec::new() };
 	}
@@ -19,7 +18,5 @@ pub fn Fn(Wires:&[Wire]) -> TokenStream {
 }
 
 use Common::Transport::Manifest::Entry::Wire;
-
 use proc_macro2::{Ident, TokenStream};
-
 use quote::{format_ident, quote};

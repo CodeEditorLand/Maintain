@@ -11,7 +11,6 @@
 
 /// Walk one statement.
 pub(crate) fn Fn(Value:&ast::Statement<'_>, Out:&mut Found) {
-
 	match Value {
 		ast::Statement::ExpressionStatement(Each) => {
 			Expression(&Each.expression, Out)

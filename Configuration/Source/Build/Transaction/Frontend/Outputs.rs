@@ -11,7 +11,6 @@ const TAG:&str = "land-frontend-outputs/1";
 /// This is a validity check, not a content digest: walking the ~39k-entry
 /// `Target/frontend` tree is cheap, while re-hashing its 1.6 GB is not.
 pub(crate) fn Fn(Output:&std::path::Path) -> Option<String> {
-
 	if !std::fs::symlink_metadata(Output).ok()?.is_dir() {
 		return None;
 	}
@@ -45,7 +44,6 @@ fn Walk(
 
 	Out:&mut Vec<(String, String)>,
 ) {
-
 	let Ok(Entries) = std::fs::read_dir(Dir) else {
 		return;
 	};

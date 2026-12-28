@@ -10,7 +10,6 @@
 
 /// The digest of one side, or `absent` when the path is missing.
 pub(in crate::Verify) fn Fn(Side:&Option<std::io::Result<Vec<u8>>>) -> String {
-
 	match Side {
 		Some(Ok(Bytes)) => Digest::Type::Fn(Bytes).Text().to_string(),
 

@@ -51,7 +51,6 @@ pub fn Fn(
 
 	Name:Option<&str>,
 ) -> Type<()> {
-
 	match Operation {
 		Verb::Enum::Save => {
 			return crate::Repository::Upkeep::Commit::Save::Fn(
@@ -116,11 +115,8 @@ pub fn Fn(
 		Verb::Enum::Branch => {
 			return crate::Repository::Upkeep::Mirror::Branch::Fn(
 				Root,
-
 				Whole,
-
 				Name.unwrap_or("Current"),
-
 				DryRun,
 			);
 		},
@@ -136,11 +132,8 @@ pub fn Fn(
 		Verb::Enum::Reset => {
 			return crate::Repository::Upkeep::Commit::Reset::Fn(
 				Root,
-
 				Whole,
-
 				Name.unwrap_or("Current"),
-
 				DryRun,
 			);
 		},
@@ -184,11 +177,8 @@ pub fn Fn(
 		Verb::Enum::Default => {
 			return crate::Repository::Upkeep::Settings::Default::Fn(
 				Root,
-
 				Whole,
-
 				Name.unwrap_or("Current"),
-
 				DryRun,
 			);
 		},

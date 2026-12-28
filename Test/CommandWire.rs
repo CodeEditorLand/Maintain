@@ -309,16 +309,13 @@ fn Render_Is_Deterministic_And_Validates_Wires() {
 	] {
 		assert!(
 			First.contains(Needle),
-
 			"generated command-wire module lacks `{Needle}`"
 		);
 	}
 
 	assert!(
 		CommandWire::Render::Invariants(&Output).iter().all(|Each| Each.Ok),
-
 		"command-wire invariants hold: {:?}",
-
 		CommandWire::Render::Invariants(&Output)
 	);
 
@@ -329,16 +326,13 @@ fn Render_Is_Deterministic_And_Validates_Wires() {
 /// A typed enum variant without a documented backticked wire is refused.
 #[test]
 fn Facts_Parse_Variants_Refuses_Undocumented_Variant() {
-
 	let Refused = CommandWire::Facts::Parse_Variants(
 		"pub enum Enum { Undocumented }",
-
 		"fixture",
 	);
 
 	assert!(
 		Refused.is_err(),
-
 		"a variant without a documented wire must be refused"
 	);
 

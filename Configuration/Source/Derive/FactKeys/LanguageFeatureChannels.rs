@@ -22,7 +22,6 @@
 ///
 /// Returns an error when `RouteSource` is not parseable Rust.
 pub fn Fn(RouteSource:&str) -> Result<Vec<String>, String> {
-
 	let File = syn::parse_file(RouteSource)
 		.map_err(|Why| format!("Route.rs does not parse: {Why}"))?;
 
@@ -35,7 +34,6 @@ pub fn Fn(RouteSource:&str) -> Result<Vec<String>, String> {
 }
 
 struct Collector {
-
 	/// Names already emitted, so duplicates keep first-appearance order.
 	Seen:std::collections::BTreeSet<String>,
 
@@ -44,7 +42,6 @@ struct Collector {
 }
 
 impl<'ast> syn::visit::Visit<'ast> for Collector {
-
 	/// Skip attributes so doc comments never contribute a literal.
 	fn visit_attribute(&mut self, _Node:&'ast syn::Attribute) {}
 
@@ -54,7 +51,6 @@ impl<'ast> syn::visit::Visit<'ast> for Collector {
 			let Value = Text.value();
 
 			if Value.starts_with("language:") && Value.len() > "language:".len()
-
 			{
 				if self.Seen.insert(Value.clone()) {
 					self.Out.push(Value);

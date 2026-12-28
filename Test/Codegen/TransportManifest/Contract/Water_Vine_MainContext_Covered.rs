@@ -3,7 +3,6 @@
 /// Water RPC, route, Vine parity and MainContext rows are covered.
 #[test]
 fn Fn() {
-
 	let Model = crate::Support::Model::Fn();
 
 	let Water = crate::Support::Water::Fn();
@@ -33,24 +32,19 @@ fn Fn() {
 			.iter()
 			.filter(|Each| Each.Shape == Handler.Shape)
 			.count()
-
 			== 0
 		{
 			assert!(
 				Model.Classified.iter().any(|Each| {
 					Each.Source == "WaterRPC" && Each.ID == Handler.Surface
 				}),
-
 				"empty shape {} is not classified",
-
 				Handler.Surface
 			);
 		} else {
 			assert!(
 				Channels.contains(ID.as_str()),
-
 				"shape {} has no channel row",
-
 				Handler.Shape
 			);
 		}
@@ -90,9 +84,7 @@ fn Fn() {
 				.Classified
 				.iter()
 				.any(|Each| Each.Source == "WaterRoute" && Each.ID == Row.ID),
-
 			"route {} is not classified",
-
 			Row.ID
 		);
 	}
@@ -110,7 +102,6 @@ fn Fn() {
 
 	let Main = Relay::Source::MainContext::Fn::Fn(
 		&crate::Support::Read::Fn(&crate::Support::Root::Fn().join(Main_Path)),
-
 		Main_Path,
 	)
 	.expect("main thread protocol inventory");
@@ -134,7 +125,6 @@ fn Fn() {
 					.Classified
 					.iter()
 					.any(|Each| Each.Source == "MainContext" && Each.ID == ID),
-
 				"MainThreadProtocol shape {Shape} is neither a channel nor classified"
 			);
 		}
@@ -142,7 +132,6 @@ fn Fn() {
 		for Method in Methods {
 			assert!(
 				Dispatch.contains(&(Shape.clone(), Method.clone())),
-
 				"MainThreadProtocol method {Shape}/{Method} has no dispatch row"
 			);
 		}
@@ -153,9 +142,7 @@ fn Fn() {
 			Model.Entries.iter().any(|Each| {
 				Each.ID == format!("Water/Dispatch/{}", Row.Surface)
 			}),
-
 			"dispatch {} has no entry",
-
 			Row.Surface
 		);
 	}
@@ -175,7 +162,6 @@ use Common::{
 		Validate,
 	},
 };
-
 use LibraryMaintain::{
 	Build::Contract::Fact,
 	Codegen::{

@@ -19,7 +19,6 @@ pub(crate) fn Fn(
 
 	Patterns:&Patterns,
 ) -> Option<String> {
-
 	if let Some(Each) = Patterns.Prefix.captures(Expr) {
 		return Each.get(1).map(|Match| Match.as_str().to_string());
 	}

@@ -71,12 +71,10 @@ const SkyEventPath:&str = "Element/Wind/Source/IPC/SkyEvent.ts";
 /// Input of the state-authority derivation: the Land root.
 #[derive(Clone, Debug, Default)]
 pub struct Input {
-
 	pub Root:std::path::PathBuf,
 }
 
 impl Input {
-
 	pub fn New(Root:impl Into<std::path::PathBuf>) -> Self {
 		Input { Root:Root.into() }
 	}
@@ -790,17 +788,11 @@ pub fn Fn(Root:&std::path::Path) -> Result<Output, String> {
 
 	let RemovedSymbols = [
 		"StatusbarAccessors",
-
 		"StatusbarGate",
-
 		"ApplyEntry",
-
 		"BuildEntry",
-
 		"NormalizeColor",
-
 		"AlignmentToNumber",
-
 		"SetOrUpdateEntry =",
 	]
 	.iter()
@@ -823,11 +815,8 @@ pub fn Fn(Root:&std::path::Path) -> Result<Output, String> {
 		StockMethods(&PolicyText, "MainThreadDecorationsShape");
 
 	if LanguageMethods.is_empty()
-
 		|| DiagnosticsMethods.is_empty()
-
 		|| DecorationMethods.is_empty()
-
 	{
 		return Err(format!(
 			"state-authority: {CocoonPolicyPath} has no StockRenderer rows for a required shape"
@@ -852,13 +841,11 @@ pub fn Fn(Root:&std::path::Path) -> Result<Output, String> {
 
 	let LanguageGate = GateFactOf(
 		&LanguageFeatures,
-
 		"NativeExtensionHostOwnsLanguageFeatures",
 	);
 
 	let InlineGate = GateFactOf(
 		&InlineCompletions,
-
 		"NativeExtensionHostOwnsInlineCompletions",
 	);
 
@@ -1138,25 +1125,15 @@ pub fn Fn(Root:&std::path::Path) -> Result<Output, String> {
 
 	let mut Paths:Vec<String> = vec![
 		ServicesPath.to_string(),
-
 		CocoonPolicyPath.to_string(),
-
 		SkyBridgePath.to_string(),
-
 		SkyEventPath.to_string(),
-
 		format!("{BridgeDirectory}/InstallStatusbar.ts"),
-
 		format!("{BridgeDirectory}/InstallDiagnostics.ts"),
-
 		format!("{BridgeDirectory}/InstallTasksAndDecorations.ts"),
-
 		format!("{BridgeDirectory}/InstallProgressTerminalWorkSpace.ts"),
-
 		format!("{BridgeDirectory}/InstallLanguageFeatures.ts"),
-
 		format!("{BridgeDirectory}/InstallInlineCompletions.ts"),
-
 		format!("{BridgeDirectory}/InstallDeadChannelListeners.ts"),
 	];
 
@@ -1185,9 +1162,7 @@ pub fn Fn(Root:&std::path::Path) -> Result<Output, String> {
 			.iter()
 			.filter(|Row| {
 				Row.Status.starts_with("gated")
-
 					|| Row.Status.starts_with("disabled")
-
 					|| Row.Status.starts_with("unreachable")
 			})
 			.count(),
@@ -1247,7 +1222,6 @@ pub fn Fn(Root:&std::path::Path) -> Result<Output, String> {
 
 /// Render the typed TypeScript projection consumed by Sky's static test.
 pub fn TypeScript(Output:&Output) -> String {
-
 	let mut Text = Hosted::Provenance::Emit::Generator::New(
 		Generator, Version, Domain_ID, Regen,
 	)
@@ -1275,10 +1249,8 @@ pub fn Artifacts(
 
 	Output:&Output,
 ) -> Vec<Hosted::Derivation::Artifact> {
-
 	vec![Hosted::Derivation::Artifact::New(
 		Input.Root.join(TS_Artifact),
-
 		TypeScript(Output),
 	)]
 }
@@ -1289,13 +1261,11 @@ fn Column(
 
 	Value:Store::Derived::Value::Enum,
 ) -> Store::Derived::Column::Type {
-
 	Store::Derived::Column::Type { Name:Name.to_string(), Value }
 }
 
 /// Build the typed `Derived::StateAuthority` rows for the redb store.
 pub fn Rows(Output:&Output) -> Vec<Store::Derived::Row::Type> {
-
 	let SourceDigests:Vec<String> = Output
 		.SourceDigests
 		.iter()
@@ -1319,9 +1289,7 @@ pub fn Rows(Output:&Output) -> Vec<Store::Derived::Row::Type> {
 				.iter()
 				.filter(|Row| {
 					Row.Status.starts_with("gated")
-
 						|| Row.Status.starts_with("disabled")
-
 						|| Row.Status.starts_with("unreachable")
 				})
 				.count() as u64;
@@ -1329,12 +1297,10 @@ pub fn Rows(Output:&Output) -> Vec<Store::Derived::Row::Type> {
 			let Values = vec![
 				Column(
 					"Authority",
-
 					Store::Derived::Value::Enum::Text(Each.Authority.clone()),
 				),
 				Column(
 					"UpstreamServices",
-
 					Store::Derived::Value::Enum::TextList(
 						Each.Services
 							.iter()
@@ -1342,7 +1308,6 @@ pub fn Rows(Output:&Output) -> Vec<Store::Derived::Row::Type> {
 								Service.Upstream.as_ref().map(|Upstream| {
 									format!(
 										"{}={}",
-
 										Service.BagKey, Upstream.Symbol
 									)
 								})
@@ -1352,26 +1317,20 @@ pub fn Rows(Output:&Output) -> Vec<Store::Derived::Row::Type> {
 				),
 				Column(
 					"Projections",
-
 					Store::Derived::Value::Enum::TextList(
 						Each.Projections
 							.iter()
 							.map(|Projection| {
 								format!(
 									"{}:{}:{}={}:{}",
-
 									Projection.Component,
-
 									Projection.Path,
-
 									Projection.Gate.Symbol,
-
 									Projection
 										.Gate
 										.Expression
 										.clone()
 										.unwrap_or_default(),
-
 									Projection.Gate.Present
 								)
 							})
@@ -1380,14 +1339,12 @@ pub fn Rows(Output:&Output) -> Vec<Store::Derived::Row::Type> {
 				),
 				Column(
 					"Channels",
-
 					Store::Derived::Value::Enum::TextList(
 						Each.Channels.clone(),
 					),
 				),
 				Column(
 					"DomMirrors",
-
 					Store::Derived::Value::Enum::TextList(
 						Each.DomMirrors
 							.iter()
@@ -1401,7 +1358,6 @@ pub fn Rows(Output:&Output) -> Vec<Store::Derived::Row::Type> {
 				),
 				Column(
 					"RemovedSymbols",
-
 					Store::Derived::Value::Enum::TextList(
 						Each.RemovedSymbols
 							.iter()
@@ -1411,7 +1367,6 @@ pub fn Rows(Output:&Output) -> Vec<Store::Derived::Row::Type> {
 				),
 				Column(
 					"Mirrors",
-
 					Store::Derived::Value::Enum::TextList(
 						Each.Mirrors
 							.iter()
@@ -1423,18 +1378,14 @@ pub fn Rows(Output:&Output) -> Vec<Store::Derived::Row::Type> {
 				),
 				Column(
 					"InstallSites",
-
 					Store::Derived::Value::Enum::TextList(
 						Each.InstallSites
 							.iter()
 							.map(|Site| {
 								format!(
 									"{}:{}:{}",
-
 									Site.Symbol,
-
 									Site.Path,
-
 									Site.NativeGatePresent
 								)
 							})
@@ -1443,23 +1394,19 @@ pub fn Rows(Output:&Output) -> Vec<Store::Derived::Row::Type> {
 				),
 				Column(
 					"Deleted",
-
 					Store::Derived::Value::Enum::Unsigned(Count("deleted")),
 				),
 				Column("Gated", Store::Derived::Value::Enum::Unsigned(Gated)),
 				Column(
 					"Pending",
-
 					Store::Derived::Value::Enum::Unsigned(Count("pending")),
 				),
 				Column(
 					"ReportOnly",
-
 					Store::Derived::Value::Enum::Unsigned(Count("report-only")),
 				),
 				Column(
 					"SourceDigests",
-
 					Store::Derived::Value::Enum::TextList(
 						SourceDigests.clone(),
 					),
@@ -1487,7 +1434,6 @@ pub fn Publish_To(
 
 	Output:&Output,
 ) -> Result<usize, String> {
-
 	let Rows = Rows(Output);
 
 	Store::Derived::Publish::Fn(StorePath, &Rows)
@@ -1495,17 +1441,18 @@ pub fn Publish_To(
 
 /// Derive and publish the typed StateAuthority rows to `Target/Knowledge.redb`.
 pub fn Publish(Root:&std::path::Path) -> Result<usize, String> {
-
 	let Output = Fn(Root)?;
 
-	Publish_To(&Root.join(Common::Profile::Layout::Build::StoreFile::Const), &Output)
+	Publish_To(
+		&Root.join(Common::Profile::Layout::Build::StoreFile::Const),
+		&Output,
+	)
 }
 
 /// The state-authority derivation domain.
 pub struct Domain;
 
 impl Domain {
-
 	/// Stable domain id (inherent mirror of the trait constant).
 	pub const ID:&'static str = Domain_ID;
 
@@ -1514,7 +1461,6 @@ impl Domain {
 }
 
 impl Hosted::Derivation::Domain for Domain {
-
 	type Input = Input;
 
 	type Output = Output;
@@ -1537,25 +1483,15 @@ impl Hosted::Derivation::Domain for Domain {
 
 		for Relative in [
 			ServicesPath,
-
 			CocoonPolicyPath,
-
 			SkyBridgePath,
-
 			SkyEventPath,
-
 			"Element/Sky/Source/Function/Sky/Bridge/InstallStatusbar.ts",
-
 			"Element/Sky/Source/Function/Sky/Bridge/InstallDiagnostics.ts",
-
 			"Element/Sky/Source/Function/Sky/Bridge/InstallTasksAndDecorations.ts",
-
 			"Element/Sky/Source/Function/Sky/Bridge/InstallProgressTerminalWorkSpace.ts",
-
 			"Element/Sky/Source/Function/Sky/Bridge/InstallLanguageFeatures.ts",
-
 			"Element/Sky/Source/Function/Sky/Bridge/InstallInlineCompletions.ts",
-
 			"Element/Sky/Source/Function/Sky/Bridge/InstallDeadChannelListeners.ts",
 		] {
 			Fingerprint.Text(Relative);
@@ -1599,7 +1535,6 @@ impl Hosted::Derivation::Domain for Domain {
 /// Returns the drift findings naming the derivation error or stale/missing
 /// artifact with the exact regeneration command.
 pub fn Check(Root:&std::path::Path) -> Result<(), String> {
-
 	let Outcome = Hosted::Derivation::Machine::New()
 		.Derive::<Domain>(&Input::New(Root))
 		.map_err(|Why| Why.to_string())?;

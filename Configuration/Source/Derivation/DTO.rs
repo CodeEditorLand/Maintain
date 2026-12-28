@@ -77,14 +77,10 @@ pub const Regen:&str = "cargo run -q -p Maintain -- Codegen DTO";
 
 /// The shared provenance identity of this generator.
 pub fn Provenance_Generator() -> Hosted::Provenance::Emit::Generator {
-
 	Hosted::Provenance::Emit::Generator::New(
 		Producer,
-
 		Domain_Version,
-
 		Domain_ID,
-
 		Regen,
 	)
 }
@@ -111,12 +107,10 @@ pub const Certificate_Path:&str =
 /// Typed input of the DTO projection.
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
 pub struct Input {
-
 	pub Root:PathBuf,
 }
 
 impl Input {
-
 	pub fn New(Root:impl Into<PathBuf>) -> Self { Input { Root:Root.into() } }
 }
 
@@ -124,7 +118,6 @@ impl Input {
 /// path.
 #[derive(Debug, Clone, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
 pub struct Rendered {
-
 	pub Relative:String,
 
 	pub Text:String,
@@ -133,7 +126,6 @@ pub struct Rendered {
 /// Typed in-memory output of the DTO derivation.
 #[derive(Debug, Clone, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
 pub struct Output {
-
 	/// Number of Common DTO families rendered.
 	pub Families:usize,
 
@@ -165,7 +157,6 @@ pub struct Domain;
 
 /// Every direct input file, repository-relative and sorted.
 fn Input_Files(Root:&Path) -> Result<Vec<String>, String> {
-
 	let Manifest = crate::Derive::DTO::Derive::Read::Read_Families::Fn(Root)?;
 
 	let mut Files:BTreeSet<String> = BTreeSet::new();
@@ -206,7 +197,6 @@ fn Collect_Dir(
 
 	Files:&mut BTreeSet<String>,
 ) -> Result<(), String> {
-
 	let Dir = Root.join(Relative);
 
 	if !Dir.is_dir() {
@@ -256,7 +246,6 @@ fn Stamp(
 
 	Certificate:&mut Hosted::Derivation::Certificate,
 ) -> Result<(), String> {
-
 	use Hosted::Certificate::{DigestRow, Invariant};
 
 	Hosted::Provenance::Emit::Attach(&Provenance_Generator(), Certificate);
@@ -282,7 +271,6 @@ fn Stamp(
 
 			Detail:format!("{Families} Common DTO families"),
 		},
-
 		Invariant {
 			ID:String::from("Items"),
 
@@ -290,7 +278,6 @@ fn Stamp(
 
 			Detail:format!("{Items} derived DTO items"),
 		},
-
 		Invariant {
 			ID:String::from("Artifacts"),
 
@@ -326,25 +313,21 @@ fn Stamp(
 
 	Certificate.Metadata.insert(
 		"ContractTypes".to_string(),
-
 		serde_json::json!(Contract.Types.len()),
 	);
 
 	Certificate.Metadata.insert(
 		"ContractContracts".to_string(),
-
 		serde_json::json!(Contract_Names.len()),
 	);
 
 	Certificate.Metadata.insert(
 		"ContractChecks".to_string(),
-
 		serde_json::json!(Contract_Checks),
 	);
 
 	Certificate.Metadata.insert(
 		"ContractErrors".to_string(),
-
 		serde_json::json!(Contract.Problems.len()),
 	);
 
@@ -352,7 +335,6 @@ fn Stamp(
 }
 
 impl DerivationDomain for Domain {
-
 	type Input = Input;
 
 	type Output = Output;
@@ -378,18 +360,14 @@ impl DerivationDomain for Domain {
 		for Relative in &Files {
 			Parts.push(Part::Labeled(
 				Relative.clone(),
-
 				Input.Root.join(Relative),
 			));
 		}
 
 		Hosted::Derivation::Incremental::Fingerprint_Of(
 			Self::ID,
-
 			Self::VERSION,
-
 			&Input.Root.to_string_lossy(),
-
 			&Parts,
 		)
 	}
@@ -458,7 +436,6 @@ impl DerivationDomain for Domain {
 		if !Contract.Problems.is_empty() {
 			return Err(Error::Fn(
 				Self::ID,
-
 				format!("contract: {}", Contract.Problems.join("; ")),
 			));
 		}
@@ -492,15 +469,10 @@ impl DerivationDomain for Domain {
 
 		Stamp(
 			Root,
-
 			Project.Families.len(),
-
 			Items,
-
 			&Contract,
-
 			&Artifacts,
-
 			&mut Certificate,
 		)
 		.map_err(|Why| Error::Fn(Self::ID, Why))?;
@@ -546,7 +518,6 @@ impl DerivationDomain for Domain {
 			.map(|Each| {
 				Artifact::New(
 					Input.Root.join(&Each.Relative),
-
 					Each.Text.clone(),
 				)
 			})
@@ -554,7 +525,6 @@ impl DerivationDomain for Domain {
 
 		Rows.push(Artifact::New(
 			Input.Root.join(Certificate_Path),
-
 			Output.Certificate.clone(),
 		));
 

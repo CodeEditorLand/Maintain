@@ -2,7 +2,6 @@
 
 #[test]
 fn Fn() {
-
 	let Tables = Tables(&crate::Support::LandRoot::Fn())
 		.expect("the Route record parses");
 
@@ -15,18 +14,14 @@ fn Fn() {
 	for Preset in &Tables.Presets {
 		assert!(
 			Preset_Wind_Route(&Preset.Name).starts_with('R'),
-
 			"preset {} maps to a Wind route id",
-
 			Preset.Name
 		);
 	}
 
 	assert_eq!(
 		Preset_Wind_Route("HeadlessWorker"),
-
 		"R34",
-
 		"HeadlessWorker maps to the R34 headless worker route"
 	);
 }

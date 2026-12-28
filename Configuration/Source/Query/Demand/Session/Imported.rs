@@ -40,7 +40,6 @@
 //!   with the source; the tracked lowering itself performs no Git I/O.
 
 impl super::Struct {
-
 	/// Resolve the class imports of one pinned module, dependencies first.
 	///
 	/// # Errors
@@ -101,7 +100,6 @@ impl super::Struct {
 					.map_err(|Errors| {
 						format!(
 							"{Locator} did not parse: {}",
-
 							Errors.join("; ")
 						)
 					})?
@@ -134,11 +132,8 @@ impl super::Struct {
 						false => {
 							self.Resolve(
 								&Candidate,
-
 								&Declared,
-
 								&Name,
-
 								&mut Visiting,
 							)?
 						},
@@ -151,7 +146,6 @@ impl super::Struct {
 					match Out
 						.iter()
 						.position(|Each| Each.0.as_str() == Path.as_str())
-
 					{
 						Some(Index) => {
 							if !Out[Index].2.contains(&ResolvedName) {
@@ -220,9 +214,7 @@ impl super::Struct {
 		if Exports.Class.iter().any(|Each| Each.as_str() == Name) {
 			return Ok(Some((
 				Locator.to_string(),
-
 				Text.to_string(),
-
 				Name.to_string(),
 			)));
 		}
@@ -305,9 +297,7 @@ impl super::Struct {
 		if let Some(Name) = &Exports.Default {
 			return Ok(Some((
 				Locator.to_string(),
-
 				Text.to_string(),
-
 				Name.clone(),
 			)));
 		}
@@ -355,7 +345,6 @@ impl super::Struct {
 	) -> Result<Option<(String, String, String)>, String> {
 		for Candidate in
 			crate::Query::Demand::Evaluation::Locate::Specifier(Locator, From)
-
 		{
 			let Declared = match self.Read(&Candidate) {
 				Ok(It) => It,
@@ -398,7 +387,6 @@ impl super::Struct {
 			match Wanted
 				.iter_mut()
 				.find(|Each| Each.0.as_str() == Path.as_str())
-
 			{
 				Some(Existing) => {
 					for Name in &Names {
@@ -434,7 +422,6 @@ impl super::Struct {
 			match Ordered
 				.iter_mut()
 				.find(|Each| Each.Path.as_str() == Path.as_str())
-
 			{
 				Some(Existing) => {
 					for Name in Accumulated {
@@ -488,7 +475,6 @@ mod Tests {
 		fn New(Name:&str) -> Self {
 			let Root = std::env::temp_dir().join(format!(
 				"land-query-imported-test-{}-{Name}",
-
 				std::process::id()
 			));
 
@@ -545,15 +531,10 @@ mod Tests {
 		Handle
 			.commit(
 				Some("HEAD"),
-
 				&Signature,
-
 				&Signature,
-
 				"fixture",
-
 				&Object,
-
 				&[],
 			)
 			.expect("commit")
@@ -569,11 +550,9 @@ mod Tests {
 
 		let Revision = Commit(
 			&Scratch.Root,
-
 			&[
 				(
 					"src/a.ts",
-
 					"import { B } from './b.js';\n\
 					 import Default from './default.js';\n\
 					 import * as ns from './ns.js';\n\
@@ -582,37 +561,28 @@ mod Tests {
 					 export class A { b: B; d: Default; n: ns.Thing; r: Re; }\n\
 					 export class Helper { h: number = 0; }\n",
 				),
-
 				(
 					"src/b.ts",
-
 					"import { A, Helper } from './a.js';\n\
 					 export class B { a: A; h: Helper; }\n",
 				),
-
 				(
 					"src/default.ts",
-
 					"class Default { value: number = 1; }\n\
 					 export default Default;\n",
 				),
-
 				(
 					"src/ns.ts",
-
 					"export class Thing { x: number = 0; }\n\
 					 export class Unused { y: number = 0; }\n",
 				),
-
 				("src/leaf.ts", "export class Re { z: number = 0; }\n"),
-
 				("src/barrel.ts", "export { Re } from './leaf.js';\n"),
 			],
 		);
 
 		let Session = crate::Query::Demand::Session::Struct::Open(
 			&Scratch.Root,
-
 			&Revision,
 		)
 		.expect("open");
@@ -627,25 +597,18 @@ mod Tests {
 
 		assert_eq!(
 			Paths,
-
 			vec![
 				"src/default.ts",
-
 				"src/ns.ts",
-
 				"src/leaf.ts",
-
 				"src/a.ts",
-
 				"src/b.ts",
 			],
-
 			"dependencies precede importers and the barrel resolves to its leaf"
 		);
 
 		assert!(
 			!Paths.iter().any(|Each| Each.contains("external")),
-
 			"an external package with no pinned blob is skipped"
 		);
 
@@ -655,7 +618,6 @@ mod Tests {
 				.find(|Each| Each.Path == "src/leaf.ts")
 				.expect("leaf dependency")
 				.Names,
-
 			vec!["Re".to_string()]
 		);
 
@@ -665,9 +627,7 @@ mod Tests {
 				.find(|Each| Each.Path == "src/ns.ts")
 				.expect("namespace dependency")
 				.Names,
-
 			vec!["Thing".to_string()],
-
 			"only the member read through the namespace is resolved"
 		);
 
@@ -677,7 +637,6 @@ mod Tests {
 				.find(|Each| Each.Path == "src/default.ts")
 				.expect("default dependency")
 				.Names,
-
 			vec!["Default".to_string()]
 		);
 
@@ -690,9 +649,7 @@ mod Tests {
 
 		assert!(
 			Cycle.Names.contains(&"Helper".to_string()),
-
 			"back-edge names are merged into the active module: {:?}",
-
 			Cycle.Names
 		);
 	}

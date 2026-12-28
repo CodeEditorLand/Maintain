@@ -59,38 +59,24 @@ mod Constants {
 
 	pub const Family_Order:[&str; 14] = [
 		"Diagnostics",
-
 		"SCM",
-
 		"LanguageFeatures",
-
 		"Commands",
-
 		"Dialogs",
-
 		"Messages",
-
 		"Decorations",
-
 		"EditorAndOutput",
-
 		"EditorOperations",
-
 		"Debug",
-
 		"Testing",
-
 		"Task",
-
 		"Terminal",
-
 		"WebView",
 	];
 }
 
 #[derive(Clone)]
 struct Parameter_Row {
-
 	Name:String,
 
 	Type:String,
@@ -102,7 +88,6 @@ struct Parameter_Row {
 
 #[derive(Clone)]
 struct Method_Row {
-
 	Shape:String,
 
 	Method:String,
@@ -132,7 +117,6 @@ struct Method_Row {
 
 #[derive(Clone, Default)]
 struct Protocol_Row {
-
 	Owner:Option<String>,
 
 	Wire:Option<String>,
@@ -151,13 +135,11 @@ struct Protocol_Row {
 }
 
 impl Method_Row {
-
 	fn Registration(&self) -> bool {
 		let Bare = self.Method.trim_start_matches('$').to_lowercase();
 
 		self.Register
 			|| Bare.starts_with("register")
-
 			|| Bare.starts_with("unregister")
 	}
 }
@@ -169,7 +151,6 @@ impl Method_Row {
 /// Returns `Enum::Manifest` when facts, protocol rows or policy cannot be
 /// read, parsed or derived, or when the rendered module or write is refused.
 pub fn Fn(LandRoot:&Path, DryRun:bool) -> Type<bool> {
-
 	let Store_Path =
 		LandRoot.join(Common::Profile::Layout::Build::StoreFile::Const);
 
@@ -209,19 +190,14 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> Type<bool> {
 
 	let Text = crate::Codegen::Engine::Table::Validate::Fn(
 		"SkyBridgeAdapters",
-
 		&Rendered,
 	)?;
 
 	let Emitted = crate::Codegen::Engine::Emit::Write::Fn(
 		&LandRoot.join(Constants::Target),
-
 		&Text,
-
 		Constants::Producer,
-
 		DryRun,
-
 		None,
 	)?;
 
@@ -229,17 +205,14 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> Type<bool> {
 }
 
 fn Str(Value:&Value, Key:&str) -> String {
-
 	Value.get(Key).and_then(Value::as_str).unwrap_or_default().to_string()
 }
 
 fn Quote(Value:&str) -> String {
-
 	serde_json::to_string(Value).unwrap_or_else(|_| "\"\"".to_string())
 }
 
 fn Bool(Value:&Value, Key:&str) -> bool {
-
 	Value.get(Key).and_then(Value::as_bool).unwrap_or(false)
 }
 
@@ -247,7 +220,6 @@ fn Bool(Value:&Value, Key:&str) -> bool {
 /// `Origin` and provider-minted metadata from each generated
 /// MainThreadProtocol method row.
 fn Parse_Protocol_Rows(Text:&str) -> BTreeMap<String, Protocol_Row> {
-
 	let mut Rows:BTreeMap<String, Protocol_Row> = BTreeMap::new();
 
 	let mut Current:Option<String> = None;
@@ -268,7 +240,6 @@ fn Parse_Protocol_Rows(Text:&str) -> BTreeMap<String, Protocol_Row> {
 		if let Some(Rest) = Line.strip_suffix(": {") {
 			if let Some(Key) =
 				Rest.strip_prefix('"').and_then(|Each| Each.strip_suffix('"'))
-
 			{
 				if Key.contains('/') {
 					Current = Some(Key.to_string());
@@ -300,7 +271,6 @@ fn Parse_Protocol_Rows(Text:&str) -> BTreeMap<String, Protocol_Row> {
 			} else if Line == "}," {
 				Row.Guard = Some(Some((
 					Guard_Condition.clone(),
-
 					Guard_Yield_To.clone(),
 				)));
 
@@ -398,14 +368,11 @@ fn Parse_Protocol_Rows(Text:&str) -> BTreeMap<String, Protocol_Row> {
 }
 
 fn Render_Guard(Guard:&Option<(String, String)>, Field_Indent:&str) -> String {
-
 	match Guard {
 		Some((Condition, YieldTo)) => {
 			format!(
 				"{{\n{Field_Indent}\t\"Condition\": {},\n{Field_Indent}\t\"YieldTo\": {}\n{Field_Indent}}}",
-
 				Quote(Condition),
-
 				Quote(YieldTo),
 			)
 		},
@@ -415,25 +382,19 @@ fn Render_Guard(Guard:&Option<(String, String)>, Field_Indent:&str) -> String {
 }
 
 fn Provider_Minted(Row:&Protocol_Row) -> bool {
-
 	Row.Provider_Minted_By.as_deref() == Some("Stock")
-
 		&& Row.Origin.as_deref() == Some("ExtHost")
 }
 
 fn Render_Protocol_Fields(Row:&Method_Row, Indent:&str) -> String {
-
 	format!(
 		"{Indent}\t\"RawRelay\": {},\n\
 {Indent}\t\"MountainForward\": {},\n\
 {Indent}\t\"Guard\": {},\n\
 {Indent}\t\"Origin\": {},\n",
 		Row.RawRelay,
-
 		Row.MountainForward,
-
 		Render_Guard(&Row.Guard, &format!("{Indent}\t")),
-
 		Quote(&Row.Origin),
 	)
 }
@@ -441,7 +402,6 @@ fn Render_Protocol_Fields(Row:&Method_Row, Indent:&str) -> String {
 fn Parameters(
 	Fact:&Store::Upstream::VSCodeProtocolMethod::Type,
 ) -> Vec<Parameter_Row> {
-
 	Fact.Params
 		.iter()
 		.map(|Parameter| {
@@ -467,7 +427,6 @@ fn Methods_For_Shape(
 
 	Errors:&mut Vec<String>,
 ) -> Vec<Method_Row> {
-
 	if !Facts.Shapes.iter().any(|Each| Each.Name == Shape) {
 		Errors.push(format!(
 			"policy shape {Shape} is not declared in Rest protocol facts"
@@ -491,30 +450,19 @@ fn Methods_For_Shape(
 
 		let (
 			Some(Owner),
-
 			Some(Wire),
-
 			Some(RawRelay),
-
 			Some(MountainForward),
-
 			Some(Guard),
-
 			Some(Origin),
 		) = (
 			Protocol_Row.Owner.clone(),
-
 			Protocol_Row.Wire.clone(),
-
 			Protocol_Row.RawRelay,
-
 			Protocol_Row.MountainForward,
-
 			Protocol_Row.Guard.clone(),
-
 			Protocol_Row.Origin.clone(),
 		)
-
 		else {
 			Errors.push(format!(
 				"MainThreadProtocol row {Key} lacks explicit RawRelay/MountainForward/Guard/Origin; regenerate MainThreadProtocol.ts"
@@ -564,7 +512,6 @@ fn Methods_For_Shape(
 }
 
 fn Render_Parameters(Parameters:&[Parameter_Row], Indent:&str) -> String {
-
 	if Parameters.is_empty() {
 		return "[]".to_string();
 	}
@@ -590,7 +537,6 @@ fn Render_Parameters(Parameters:&[Parameter_Row], Indent:&str) -> String {
 }
 
 fn Render_Method_Row(Row:&Method_Row, Indent:&str) -> String {
-
 	format!(
 		"{Indent}{}: {{\n\
 {Indent}\t\"Shape\": {},\n\
@@ -604,29 +550,19 @@ fn Render_Method_Row(Row:&Method_Row, Indent:&str) -> String {
 {Indent}\t\"ReturnType\": {}\n\
 {Indent}}}",
 		Quote(&format!("{}/{}", Row.Shape, Row.Method)),
-
 		Quote(&Row.Shape),
-
 		Quote(&Row.Method),
-
 		Quote(&Row.Wire),
-
 		Quote(&Row.Owner),
-
 		Render_Protocol_Fields(Row, Indent),
-
 		Row.Register,
-
 		Row.Event,
-
 		Render_Parameters(&Row.Parameters, &format!("{Indent}\t")),
-
 		Quote(&Row.Return_Type),
 	)
 }
 
 fn Render_Method_Item(Row:&Method_Row, Indent:&str) -> String {
-
 	format!(
 		"{Indent}{{\n\
 {Indent}\t\"Shape\": {},\n\
@@ -640,37 +576,26 @@ fn Render_Method_Item(Row:&Method_Row, Indent:&str) -> String {
 {Indent}\t\"ReturnType\": {}\n\
 {Indent}}}",
 		Quote(&Row.Shape),
-
 		Quote(&Row.Method),
-
 		Quote(&Row.Wire),
-
 		Quote(&Row.Owner),
-
 		Render_Protocol_Fields(Row, Indent),
-
 		Row.Register,
-
 		Row.Event,
-
 		Render_Parameters(&Row.Parameters, &format!("{Indent}\t")),
-
 		Quote(&Row.Return_Type),
 	)
 }
 
 fn Uniform_Owner(Rows:&[Method_Row]) -> Option<String> {
-
 	let First = Rows.first()?.Owner.clone();
 
 	Rows.iter().all(|Row| Row.Owner == First).then_some(First)
 }
 
 fn Render_Channel(Row:&Value, Indent:&str) -> String {
-
 	let mut Fields = vec![
 		format!("{Indent}\tKey: {}", Quote(&Str(Row, "Key"))),
-
 		format!("{Indent}\tChannel: {}", Quote(&Str(Row, "Channel"))),
 	];
 
@@ -688,7 +613,6 @@ fn Render_Channel(Row:&Value, Indent:&str) -> String {
 }
 
 fn Access(Path:&Value) -> Option<String> {
-
 	let Steps = Path.as_array()?;
 
 	if Steps.is_empty() {
@@ -701,11 +625,9 @@ fn Access(Path:&Value) -> Option<String> {
 		let Name = Step.as_str()?;
 
 		if Name.is_empty()
-
 			|| !Name
 				.chars()
 				.all(|Each| Each.is_ascii_alphanumeric() || Each == '_')
-
 		{
 			return None;
 		}
@@ -717,7 +639,6 @@ fn Access(Path:&Value) -> Option<String> {
 }
 
 fn Predicate(Type_Kind:&str, Expression:&str) -> String {
-
 	match Type_Kind {
 		"string" => format!("typeof {Expression} === \"string\""),
 
@@ -748,7 +669,6 @@ fn Predicate(Type_Kind:&str, Expression:&str) -> String {
 }
 
 fn Annotation(Type_Kind:&str) -> &'static str {
-
 	match Type_Kind {
 		"string" => "string | undefined",
 
@@ -773,7 +693,6 @@ fn Render_Decoder(
 
 	Errors:&mut Vec<String>,
 ) -> String {
-
 	let Name = Str(Payload, "Name");
 
 	let Decoder = Str(Payload, "Decoder");
@@ -803,7 +722,6 @@ fn Render_Decoder(
 
 		if !matches!(
 			Type_Kind.as_str(),
-
 			"string"
 				| "number"
 				| "boolean"
@@ -841,20 +759,17 @@ fn Render_Decoder(
 
 			Expression = format!(
 				"{} ? {Read} : {Expression}",
-
 				Predicate(&Type_Kind, &Read)
 			);
 		}
 
 		Interface_Lines.push(format!(
 			"\treadonly {Field_Name}: {};",
-
 			Annotation(&Type_Kind)
 		));
 
 		Body_Lines.push(format!(
 			"\tconst {Field_Name}: {} = {Expression};",
-
 			Annotation(&Type_Kind)
 		));
 
@@ -870,9 +785,7 @@ export const {Function} = (Payload: unknown): {Interface} => {{\n\
 }};\n\n\
 export const {Decoder} = {Function};",
 		Interface_Lines.join("\n"),
-
 		Body_Lines.join("\n"),
-
 		Return_Fields.join(", "),
 	)
 }
@@ -886,7 +799,6 @@ fn Render_Family(
 
 	Errors:&mut Vec<String>,
 ) -> String {
-
 	let Shape = Str(Family_Policy, "Shape");
 
 	let Shapes:Vec<String> = Family_Policy
@@ -909,7 +821,6 @@ fn Render_Family(
 		Rows.iter().all(|Row| Row.RawRelay && !Row.MountainForward);
 
 	let Native_Yield_To_Stock = !Rows.is_empty()
-
 		&& Rows.iter().all(|Row| {
 			matches!(
 				&Row.Guard,
@@ -995,7 +906,6 @@ export const Sky{Family}NativeExtensionHostOwns = (): boolean => Sky{Family}Stoc
 			let Upstream = Str(Provider, "UpstreamRegister");
 
 			let Some(Row) = Rows.iter().find(|Row| Row.Method == Upstream)
-
 			else {
 				Errors.push(format!(
 					"Providers.{Registry_Key}: upstream register method {Upstream} is not in MainThreadLanguageFeaturesShape facts"
@@ -1028,23 +938,14 @@ export const Sky{Family}NativeExtensionHostOwns = (): boolean => Sky{Family}Stoc
 \t\t\"Parameters\": {}\n\
 \t}}",
 				Quote(&Registry_Key),
-
 				Quote(&Provide),
-
 				Quote(&Upstream),
-
 				Quote(&Row.Wire),
-
 				Quote(&Row.Owner),
-
 				Row.RawRelay,
-
 				Row.MountainForward,
-
 				Render_Guard(&Row.Guard, "\t\t"),
-
 				Quote(&Row.Origin),
-
 				Render_Parameters(&Row.Parameters, "\t\t"),
 			));
 		}
@@ -1079,7 +980,6 @@ export const SkyLanguageFeatureProviderRows: readonly SkyLanguageFeatureProvider
 
 	Properties.push(format!(
 		"\tShapes: [{}]",
-
 		Shapes.iter().map(|Each| Quote(Each)).collect::<Vec<_>>().join(", ")
 	));
 
@@ -1102,11 +1002,9 @@ export const SkyLanguageFeatureProviderRows: readonly SkyLanguageFeatureProvider
 		let Key = Str(Row, "Key");
 
 		if Key.is_empty()
-
 			|| !Key
 				.chars()
 				.all(|Each| Each.is_ascii_alphanumeric() || Each == '_')
-
 		{
 			Errors
 				.push(format!("Channels.{Family}: invalid channel Key {Key}"));
@@ -1156,7 +1054,6 @@ export const SkyLanguageFeatureProviderRows: readonly SkyLanguageFeatureProvider
 
 	Out.push_str(&format!(
 		"export const Sky{Family}Adapter = {{\n{}\n}} as const;\n\n",
-
 		Properties.join(",\n"),
 	));
 
@@ -1170,15 +1067,11 @@ fn Render(
 
 	ProtocolRows:&BTreeMap<String, Protocol_Row>,
 ) -> Result<String, String> {
-
 	if Policy.get("Schema").and_then(Value::as_str)
-
 		!= Some(Constants::Policy_Schema)
-
 	{
 		return Err(format!(
 			"policy: expected Schema {}",
-
 			Constants::Policy_Schema
 		));
 	}
@@ -1235,11 +1128,8 @@ fn Render(
 		for Shape in &Shapes_For_Family {
 			Rows.extend(Methods_For_Shape(
 				Shape,
-
 				Facts,
-
 				ProtocolRows,
-
 				&mut Errors,
 			));
 
@@ -1371,17 +1261,11 @@ export interface SkyBridgeAdaptersProvenance {\n\
 \t\"RegistrationCount\": {}\n\
 }};\n\n",
 		Quote(Constants::Schema),
-
 		Quote(Constants::Producer),
-
 		Quote(Constants::Facts),
-
 		Quote(Constants::Protocol),
-
 		Quote(Constants::Policy),
-
 		Methods.len(),
-
 		Methods.iter().filter(|Row| Row.Registration()).count(),
 	));
 

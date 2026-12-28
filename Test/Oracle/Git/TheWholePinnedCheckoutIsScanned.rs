@@ -6,7 +6,6 @@
 #[test]
 #[ignore = "reads the whole upstream checkout"]
 fn Fn() {
-
 	let Root = Path::new(env!("CARGO_MANIFEST_DIR"))
 		.join("../../Dependency/Microsoft/Dependency/Editor");
 
@@ -35,15 +34,10 @@ fn Fn() {
 
 	println!(
 		"modules={} declarations={} proxies={} skipped={} ignored={}",
-
 		Parsed,
-
 		Corpus.Declarations(),
-
 		Corpus.Proxies(),
-
 		Skipped,
-
 		Corpus.Ignored.values().sum::<usize>()
 	);
 

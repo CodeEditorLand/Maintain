@@ -12,7 +12,6 @@
 /// Print declarations whose name contains the given prefix, with their
 /// address.
 pub(crate) fn Fn(Store:&Path, Rest:&str) -> Result<(), String> {
-
 	let Prefix = Rest.trim().to_lowercase();
 
 	let Rows = super::Rows::Fn(Store)?;
@@ -27,13 +26,9 @@ pub(crate) fn Fn(Store:&Path, Rest:&str) -> Result<(), String> {
 	for Each in Hits.iter().take(20) {
 		println!(
 			"  {:<10} {:<36} {}:{}",
-
 			Each.Kind,
-
 			Each.Name,
-
 			Each.Module,
-
 			Each.Line.unwrap_or(0)
 		);
 	}

@@ -4,10 +4,8 @@
 /// reflected `routeShell.json` fact (`Row.RouteID` looked up by `Variant`);
 /// authored fallback when the fact is absent/unreadable.
 pub fn Fn(Shell:&str) -> &'static str {
-
 	if let Some((_, Route)) =
 		Shell_Routes().iter().find(|(Variant, _)| Variant == Shell)
-
 	{
 		return *Route;
 	}
@@ -90,5 +88,4 @@ use crate::{
 	},
 	Runtime::Error::{Enum, Result::Type},
 };
-
 use self::Fn as Route_Of;

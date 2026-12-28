@@ -21,7 +21,6 @@ pub(crate) fn Fn(
 
 	Dest:&std::path::Path,
 ) -> std::io::Result<()> {
-
 	let Metadata = std::fs::symlink_metadata(Source)?;
 
 	if Metadata.is_dir() {
@@ -47,7 +46,6 @@ fn Copy_Directory(
 
 	Root:&std::path::Path,
 ) -> std::io::Result<()> {
-
 	// A stale symlink at the destination is removed first: `create_dir_all`
 	// and `copy` would otherwise follow it and write through to its target.
 	if let Ok(Existing) = std::fs::symlink_metadata(Dest) {
@@ -111,7 +109,6 @@ mod tests {
 
 		assert_eq!(
 			std::fs::read_to_string(Dest.join("dir/a.txt")).expect("a copied"),
-
 			"one"
 		);
 
@@ -161,7 +158,6 @@ mod tests {
 
 		assert_eq!(
 			std::fs::read_to_string(&DirDest).expect("file copied"),
-
 			"file"
 		);
 
@@ -175,13 +171,10 @@ use std::{
 };
 
 use serde::Serialize;
-
 use serde_json::Value;
-
 use Compositional::Build::Build::Struct as Build;
 
 use self::Fn as Copy_Or_Replace;
-
 use crate::Build::Transaction::Mountain::{
 	Pipeline::{
 		Emit_Route_Features::Fn as Emit_Route_Features,

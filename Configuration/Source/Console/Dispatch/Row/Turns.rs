@@ -18,7 +18,6 @@ pub(crate) fn Fn(
 
 	Watched:&mut usize,
 ) -> Result<(), String> {
-
 	let Filter = Words.get(1).cloned();
 
 	let Rows = M!(Store::Knowledge::Turn::Read(&Path) |> Default);
@@ -34,19 +33,12 @@ pub(crate) fn Fn(
 			"{}#{} side={} form={} args={} input={} output={} \
 			 verdict={}",
 			Each.Session,
-
 			Each.Seq,
-
 			Each.Side,
-
 			Each.Form,
-
 			Each.Args.join(" "),
-
 			Each.Input_Digest,
-
 			Each.Output_Digest,
-
 			Each.Verdict
 		);
 	}

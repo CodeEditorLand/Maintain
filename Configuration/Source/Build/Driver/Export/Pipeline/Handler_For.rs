@@ -3,7 +3,6 @@
 /// Resolve one export hook to its handler, or `None` when the hook is not one
 /// of the eight non-retire hooks the runner wires.
 pub fn Fn(Hook:&str) -> Option<Handler<Context>> {
-
 	match Hook {
 		"resolve" => Some(Resolve as Handler<Context>),
 
@@ -64,5 +63,4 @@ use crate::Build::Driver::{
 	},
 	Procedure::{Handler::Type as Handler, Outcome::Struct as Outcome},
 };
-
 use self::Fn as Handler_For;

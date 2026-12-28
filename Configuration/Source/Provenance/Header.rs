@@ -20,11 +20,8 @@ use std::path::Path;
 /// Whether `Path` is a checked-in code or Markdown output that carries a
 /// banner.
 pub fn Applies(Path:&str) -> bool {
-
 	!Path.contains('#')
-
 		&& !super::Contract::Is_Build_Only(Path)
-
 		&& (Path.ends_with(".rs")
 			|| Path.ends_with(".ts")
 			|| Path.ends_with(".md"))
@@ -40,7 +37,6 @@ pub fn Fn(
 
 	Version:&str,
 ) -> Result<(), String> {
-
 	if !Applies(Path) {
 		return Ok(());
 	}
@@ -63,7 +59,6 @@ pub fn Fn(
 	// producer-only match both satisfy the header check.
 	let Found = Text.lines().take(64).any(|Line| {
 		Hosted::Provenance::Match::Fn(Line, Producer, Version)
-
 			|| Hosted::Provenance::Match::Fn(Line, Producer, None)
 	});
 

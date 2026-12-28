@@ -32,7 +32,6 @@ pub mod Repository;
 /// One tree copied into another, and what would change.
 #[derive(Debug, Clone)]
 pub struct Struct {
-
 	/// The tree the files are read from.
 	pub Source:PathBuf,
 

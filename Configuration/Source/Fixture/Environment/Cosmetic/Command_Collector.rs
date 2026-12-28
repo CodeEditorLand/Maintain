@@ -20,7 +20,6 @@ pub mod Visit;
 
 /// Collects command ids and their lines from one parsed module.
 pub struct Struct<'a> {
-
 	pub Text:&'a str,
 
 	pub Rows:Vec<(String, Option<u32>)>,

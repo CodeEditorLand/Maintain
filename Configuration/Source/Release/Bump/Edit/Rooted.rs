@@ -2,7 +2,6 @@
 
 /// Stamp the workspace version, creating the table when the root has none.
 pub(crate) fn Fn(Document:&mut DocumentMut, Target:&str) -> Type<()> {
-
 	let Root = Document.as_table_mut();
 
 	if !Root.contains_key("workspace") {

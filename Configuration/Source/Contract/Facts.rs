@@ -26,7 +26,6 @@
 use std::path::Path;
 
 use super::Model::{Field, Pin, Type_Def, Type_Expr};
-
 use crate::Tools::Derive::CheckRow;
 
 /// Authored schema module named by generated provenance headers.
@@ -37,13 +36,9 @@ pub const Schema_Source:&str =
 /// Rust (`Types()`), so its canonical digest enters the fingerprint separately.
 pub const Inputs:&[&str] = &[
 	"Dependency/Microsoft/Dependency/Editor/src/vs/workbench/api/common/extHost.protocol.ts",
-
 	"Dependency/Microsoft/Dependency/Editor/src/vs/platform/accessibility/common/accessibility.ts",
-
 	"Element/Common/Configuration/Source/Services/Project/Storage/DTO/StorageEntry.rs",
-
 	"Element/Common/Configuration/Source/Services/Project/Storage/DTO/StorageChangeEvent.rs",
-
 	"Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/Dispatch/Sky/Fn.rs",
 ];
 
@@ -52,12 +47,10 @@ fn Primitive(Name:&str) -> Type_Expr { Type_Expr::Primitive(Name.to_string()) }
 fn Reference(Name:&str) -> Type_Expr { Type_Expr::Ref { Ref:Name.to_string() } }
 
 fn Array_Of(Inner:Type_Expr) -> Type_Expr {
-
 	Type_Expr::Array { Array:Box::new(Inner) }
 }
 
 fn Field_(Name:&str, Type:Type_Expr) -> Field {
-
 	Field {
 		Name:Name.to_string(),
 
@@ -74,31 +67,26 @@ fn Field_(Name:&str, Type:Type_Expr) -> Field {
 }
 
 fn Optional_(Name:&str, Type:Type_Expr) -> Field {
-
 	Field { Optional:true, ..Field_(Name, Type) }
 }
 
 fn Nullable_(Name:&str, Type:Type_Expr) -> Field {
-
 	Field { Optional:true, Nullable:true, ..Field_(Name, Type) }
 }
 
 fn Documented(mut Field:Field, Doc:&str) -> Field {
-
 	Field.Doc = Doc.to_string();
 
 	Field
 }
 
 fn Alias_(mut Field:Field, Aliases:&[&str]) -> Field {
-
 	Field.Alias = Aliases.iter().map(|Each| (*Each).to_string()).collect();
 
 	Field
 }
 
 fn Pin_Of(Kind:&str, File:&str, Name:&str, Anchor:&str) -> Pin {
-
 	Pin {
 		Kind:Kind.to_string(),
 
@@ -111,34 +99,25 @@ fn Pin_Of(Kind:&str, File:&str, Name:&str, Anchor:&str) -> Pin {
 }
 
 fn Upstream_Pin(Name:&str) -> Pin {
-
 	Pin_Of(
 		"upstream-type",
-
 		"Dependency/Microsoft/Dependency/Editor/src/vs/workbench/api/common/extHost.protocol.ts",
-
 		Name,
-
 		"",
 	)
 }
 
 fn Upstream_Tuple_Pin(Name:&str) -> Pin {
-
 	Pin_Of(
 		"upstream-tuple",
-
 		"Dependency/Microsoft/Dependency/Editor/src/vs/workbench/api/common/extHost.protocol.ts",
-
 		Name,
-
 		"",
 	)
 }
 
 /// The authored cross-language schema, in render order.
 pub fn Types() -> Vec<Type_Def> {
-
 	let mut Types = vec![
 		Type_Def {
 			Name:String::from("AccessibilityInformation"),
@@ -153,23 +132,18 @@ pub fn Types() -> Vec<Type_Def> {
 
 			Pins:vec![Pin_Of(
 				"upstream-type",
-
 				"Dependency/Microsoft/Dependency/Editor/src/vs/platform/accessibility/common/accessibility.ts",
-
 				"IAccessibilityInformation",
-
 				"",
 			)],
 
 			Fields:vec![
 				Field_("label", Primitive("string")),
-
 				Optional_("role", Primitive("string")),
 			],
 
 			Items:Vec::new(),
 		},
-
 		Type_Def {
 			Name:String::from("StatusBarItemDTO"),
 
@@ -185,29 +159,20 @@ pub fn Types() -> Vec<Type_Def> {
 
 			Fields:vec![
 				Field_("entryId", Primitive("string")),
-
 				Field_("alignLeft", Primitive("boolean")),
-
 				Optional_("priority", Primitive("number")),
-
 				Field_("name", Primitive("string")),
-
 				Field_("text", Primitive("string")),
-
 				Optional_("tooltip", Primitive("string")),
-
 				Optional_("command", Primitive("string")),
-
 				Optional_(
 					"accessibilityInformation",
-
 					Reference("AccessibilityInformation"),
 				),
 			],
 
 			Items:Vec::new(),
 		},
-
 		Type_Def {
 			Name:String::from("StatusBarEntryPayload"),
 
@@ -221,11 +186,8 @@ pub fn Types() -> Vec<Type_Def> {
 
 			Pins:vec![Pin_Of(
 				"emit-keys",
-
 				"Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/Dispatch/Sky/Fn.rs",
-
 				"",
-
 				"\"sky://statusbar/set-entry\",",
 			)],
 
@@ -233,49 +195,32 @@ pub fn Types() -> Vec<Type_Def> {
 				Alias_(
 					Documented(
 						Field_("id", Primitive("string")),
-
 						"Canonical entry id. Decode also accepts handle and entryID.",
 					),
-
 					&["handle", "entryID"],
 				),
-
 				Field_("text", Primitive("string")),
-
 				Optional_("tooltip", Primitive("json")),
-
 				Optional_("command", Primitive("json")),
-
 				Nullable_("name", Primitive("string")),
-
 				Nullable_("extensionId", Primitive("string")),
-
 				Optional_("itemId", Primitive("string")),
-
 				Documented(
 					Optional_("alignment", Primitive("json")),
-
 					"0 or 1, or \"right\"/\"RIGHT\" from older producers.",
 				),
-
 				Nullable_("priority", Primitive("number")),
-
 				Documented(
 					Optional_("visible", Primitive("boolean")),
-
 					"false disposes the entry.",
 				),
-
 				Optional_("color", Primitive("json")),
-
 				Optional_("backgroundColor", Primitive("json")),
-
 				Optional_("accessibilityInformation", Primitive("json")),
 			],
 
 			Items:Vec::new(),
 		},
-
 		Type_Def {
 			Name:String::from("SCMGroupFeatures"),
 
@@ -291,13 +236,11 @@ pub fn Types() -> Vec<Type_Def> {
 
 			Fields:vec![
 				Optional_("hideWhenEmpty", Primitive("boolean")),
-
 				Optional_("contextValue", Primitive("string")),
 			],
 
 			Items:Vec::new(),
 		},
-
 		Type_Def {
 			Name:String::from("SCMRawResource"),
 
@@ -315,31 +258,20 @@ pub fn Types() -> Vec<Type_Def> {
 
 			Items:vec![
 				Field_("handle", Primitive("number")),
-
 				Field_("resourceUri", Primitive("json")),
-
 				Documented(
 					Field_("icons", Primitive("json")),
-
 					"[light, dark] icon pair.",
 				),
-
 				Field_("tooltip", Primitive("string")),
-
 				Field_("strikeThrough", Primitive("boolean")),
-
 				Field_("faded", Primitive("boolean")),
-
 				Field_("contextValue", Primitive("string")),
-
 				Field_("command", Primitive("json")),
-
 				Field_("multiFileDiffEditorOriginalUri", Primitive("json")),
-
 				Field_("multiFileDiffEditorModifiedUri", Primitive("json")),
 			],
 		},
-
 		Type_Def {
 			Name:String::from("SCMRawResourceSplice"),
 
@@ -357,13 +289,10 @@ pub fn Types() -> Vec<Type_Def> {
 
 			Items:vec![
 				Field_("start", Primitive("number")),
-
 				Field_("deleteCount", Primitive("number")),
-
 				Field_("resources", Array_Of(Reference("SCMRawResource"))),
 			],
 		},
-
 		Type_Def {
 			Name:String::from("SCMRawResourceSplices"),
 
@@ -381,11 +310,9 @@ pub fn Types() -> Vec<Type_Def> {
 
 			Items:vec![
 				Field_("handle", Primitive("number")),
-
 				Field_("splices", Array_Of(Reference("SCMRawResourceSplice"))),
 			],
 		},
-
 		Type_Def {
 			Name:String::from("SCMGroupRegistration"),
 
@@ -403,21 +330,15 @@ pub fn Types() -> Vec<Type_Def> {
 
 			Items:vec![
 				Field_("handle", Primitive("number")),
-
 				Field_("id", Primitive("string")),
-
 				Field_("label", Primitive("string")),
-
 				Field_("features", Reference("SCMGroupFeatures")),
-
 				Field_(
 					"multiDiffEditorEnableViewChanges",
-
 					Primitive("boolean"),
 				),
 			],
 		},
-
 		Type_Def {
 			Name:String::from("StorageEntryDTO"),
 
@@ -431,23 +352,18 @@ pub fn Types() -> Vec<Type_Def> {
 
 			Pins:vec![Pin_Of(
 				"rust-dto",
-
 				"Element/Common/Configuration/Source/Services/Project/Storage/DTO/StorageEntry.rs",
-
 				"",
-
 				"",
 			)],
 
 			Fields:vec![
 				Field_("key", Primitive("string")),
-
 				Field_("value", Primitive("json")),
 			],
 
 			Items:Vec::new(),
 		},
-
 		Type_Def {
 			Name:String::from("StorageChangeEventDTO"),
 
@@ -461,17 +377,13 @@ pub fn Types() -> Vec<Type_Def> {
 
 			Pins:vec![Pin_Of(
 				"rust-dto",
-
 				"Element/Common/Configuration/Source/Services/Project/Storage/DTO/StorageChangeEvent.rs",
-
 				"",
-
 				"",
 			)],
 
 			Fields:vec![
 				Field_("isGlobalScope", Primitive("boolean")),
-
 				Field_("keys", Array_Of(Primitive("string"))),
 			],
 
@@ -490,7 +402,6 @@ pub fn Types() -> Vec<Type_Def> {
 ///
 /// Returns a refusal naming the path when the file cannot be read.
 pub fn Read_Input(Root:&Path, Relative:&str) -> Result<String, String> {
-
 	let At = Root.join(Relative);
 
 	std::fs::read_to_string(&At)
@@ -500,7 +411,6 @@ pub fn Read_Input(Root:&Path, Relative:&str) -> Result<String, String> {
 
 /// Canonical text of one type expression.
 pub fn Type_Canonical(Type:&Type_Expr) -> String {
-
 	match Type {
 		Type_Expr::Primitive(Name) => Name.clone(),
 
@@ -514,13 +424,11 @@ pub fn Type_Canonical(Type:&Type_Expr) -> String {
 
 /// Canonical schema text whose SHA-256 is the provenance digest.
 pub fn Schema_Canonical(Types:&[Type_Def]) -> String {
-
 	let mut Out = String::new();
 
 	for Type in Types {
 		Out.push_str(&format!(
 			"type\t{}\t{}\t{}\n",
-
 			Type.Name, Type.Kind, Type.Contract
 		));
 
@@ -528,17 +436,11 @@ pub fn Schema_Canonical(Types:&[Type_Def]) -> String {
 			for Field in Fields {
 				Out.push_str(&format!(
 					"{Kind}\t{}\t{}\t{}\t{}\t{}\t{}\n",
-
 					Field.Name,
-
 					Type_Canonical(&Field.Type),
-
 					Field.Optional,
-
 					Field.Nullable,
-
 					Field.Alias.join(","),
-
 					Field.Doc.replace('\n', " "),
 				));
 			}
@@ -550,7 +452,6 @@ pub fn Schema_Canonical(Types:&[Type_Def]) -> String {
 
 /// SHA-256 of the canonical authored schema text.
 pub fn Schema_Digest(Types:&[Type_Def]) -> String {
-
 	Hosted::Digest::Bytes::Fn(Schema_Canonical(Types).as_bytes())
 }
 
@@ -563,12 +464,10 @@ fn Check_Type_Expr(
 
 	Problems:&mut Vec<String>,
 ) {
-
 	match Type {
 		Type_Expr::Primitive(Name) => {
 			if !matches!(
 				Name.as_str(),
-
 				"string" | "number" | "boolean" | "json"
 			) {
 				Problems.push(format!("{Owner}: unknown primitive {Name}"));
@@ -589,7 +488,6 @@ fn Check_Type_Expr(
 
 /// Validate the authored schema structure.
 pub fn Validate_Schema(Types:&[Type_Def]) -> Vec<String> {
-
 	let mut Problems:Vec<String> = Vec::new();
 
 	let Names:Vec<&str> = Types.iter().map(|Each| Each.Name.as_str()).collect();
@@ -607,7 +505,6 @@ pub fn Validate_Schema(Types:&[Type_Def]) -> Vec<String> {
 			.chars()
 			.next()
 			.is_some_and(|First| First.is_ascii_uppercase())
-
 			&& Type.Name.chars().all(|Each| Each.is_ascii_alphanumeric());
 
 		if !Valid_Name {
@@ -623,7 +520,6 @@ pub fn Validate_Schema(Types:&[Type_Def]) -> Vec<String> {
 					if !Seen.insert(Field.Name.clone()) {
 						Problems.push(format!(
 							"{}.{}: duplicate field",
-
 							Type.Name, Field.Name
 						));
 					}
@@ -633,7 +529,6 @@ pub fn Validate_Schema(Types:&[Type_Def]) -> Vec<String> {
 						.chars()
 						.next()
 						.is_some_and(|First| First.is_ascii_lowercase())
-
 						&& Field
 							.Name
 							.chars()
@@ -642,7 +537,6 @@ pub fn Validate_Schema(Types:&[Type_Def]) -> Vec<String> {
 					if !Valid_Field {
 						Problems.push(format!(
 							"{}.{}: wire name is not camelCase",
-
 							Type.Name, Field.Name
 						));
 					}
@@ -653,7 +547,6 @@ pub fn Validate_Schema(Types:&[Type_Def]) -> Vec<String> {
 						if !Seen.insert(Alias.clone()) {
 							Problems.push(format!(
 								"{}.{}: alias {Alias} collides with a canonical field",
-
 								Type.Name, Field.Name
 							));
 						}
@@ -669,7 +562,6 @@ pub fn Validate_Schema(Types:&[Type_Def]) -> Vec<String> {
 					if !Seen.insert(Item.Name.as_str()) {
 						Problems.push(format!(
 							"{}: duplicate slot {}",
-
 							Type.Name, Item.Name
 						));
 					}
@@ -685,11 +577,8 @@ pub fn Validate_Schema(Types:&[Type_Def]) -> Vec<String> {
 			for Field in &Type.Fields {
 				Check_Type_Expr(
 					&format!("{}.{}", Type.Name, Field.Name),
-
 					&Field.Type,
-
 					&Names,
-
 					&mut Problems,
 				);
 			}
@@ -699,11 +588,8 @@ pub fn Validate_Schema(Types:&[Type_Def]) -> Vec<String> {
 			for Item in &Type.Items {
 				Check_Type_Expr(
 					&format!("{}.{}", Type.Name, Item.Name),
-
 					&Item.Type,
-
 					&Names,
-
 					&mut Problems,
 				);
 			}
@@ -714,12 +600,10 @@ pub fn Validate_Schema(Types:&[Type_Def]) -> Vec<String> {
 }
 
 fn Collapse_Spaces(Text:&str) -> String {
-
 	Text.split_whitespace().collect::<Vec<_>>().join(" ")
 }
 
 fn Strip_Block_Comments(Text:&str) -> String {
-
 	let mut Out = String::new();
 
 	let mut Rest = Text;
@@ -754,7 +638,6 @@ fn Balanced(
 
 	Close:u8,
 ) -> Result<String, String> {
-
 	let Bytes = Text.as_bytes();
 
 	let mut Depth:i32 = 0;
@@ -775,12 +658,10 @@ fn Balanced(
 }
 
 fn Find_From(Text:&str, From:usize, Needle:&str) -> Option<usize> {
-
 	Text[From..].find(Needle).map(|At| From + At)
 }
 
 struct Upstream_Field {
-
 	Name:String,
 
 	Optional:bool,
@@ -789,7 +670,6 @@ struct Upstream_Field {
 }
 
 fn Upstream_Type(Text:&str, Name:&str) -> Result<Vec<Upstream_Field>, String> {
-
 	let Interface = format!("export interface {Name}");
 
 	let Alias = format!("export type {Name}");
@@ -835,11 +715,9 @@ fn Upstream_Type(Text:&str, Name:&str) -> Result<Vec<Upstream_Field>, String> {
 		};
 
 		if Field_Name.is_empty()
-
 			|| !Field_Name
 				.chars()
 				.all(|Each| Each.is_ascii_alphanumeric() || Each == '_')
-
 		{
 			continue;
 		}
@@ -857,7 +735,6 @@ fn Upstream_Type(Text:&str, Name:&str) -> Result<Vec<Upstream_Field>, String> {
 }
 
 fn Split_Top_Level(Text:&str) -> Vec<String> {
-
 	let mut Parts:Vec<String> = Vec::new();
 
 	let mut Current = String::new();
@@ -890,7 +767,6 @@ fn Split_Top_Level(Text:&str) -> Vec<String> {
 }
 
 fn Upstream_Tuple(Text:&str, Name:&str) -> Result<Vec<String>, String> {
-
 	let Pattern = format!("export type {Name}");
 
 	let Start = Find_From(Text, 0, &Pattern)
@@ -913,19 +789,15 @@ fn Upstream_Tuple(Text:&str, Name:&str) -> Result<Vec<String>, String> {
 }
 
 fn Is_Identifier(Text:&str) -> bool {
-
 	!Text.is_empty()
-
 		&& Text
 			.chars()
 			.next()
 			.is_some_and(|First| First.is_ascii_alphabetic() || First == '_')
-
 		&& Text.chars().all(|Each| Each.is_ascii_alphanumeric() || Each == '_')
 }
 
 fn Normalize_Upstream_Type(Raw:&str) -> Option<Type_Expr> {
-
 	let Clean = Collapse_Spaces(Raw);
 
 	match Clean.as_str() {
@@ -948,7 +820,6 @@ fn Normalize_Upstream_Type(Raw:&str) -> Option<Type_Expr> {
 }
 
 fn Check_Upstream_Type(Text:&str, Pin:&Pin, Type:&Type_Def) -> Vec<String> {
-
 	let mut Problems:Vec<String> = Vec::new();
 
 	let Upstream = match Upstream_Type(Text, &Pin.Name) {
@@ -960,22 +831,17 @@ fn Check_Upstream_Type(Text:&str, Pin:&Pin, Type:&Type_Def) -> Vec<String> {
 	if Upstream.len() != Type.Fields.len() {
 		Problems.push(format!(
 			"{}: upstream has {} fields, schema has {}",
-
 			Type.Name,
-
 			Upstream.len(),
-
 			Type.Fields.len()
 		));
 	}
 
 	for Field in &Type.Fields {
 		let Some(Found) = Upstream.iter().find(|Each| Each.Name == Field.Name)
-
 		else {
 			Problems.push(format!(
 				"{}.{}: missing from upstream {}",
-
 				Type.Name, Field.Name, Pin.Name
 			));
 
@@ -985,7 +851,6 @@ fn Check_Upstream_Type(Text:&str, Pin:&Pin, Type:&Type_Def) -> Vec<String> {
 		if Found.Optional != Field.Optional {
 			Problems.push(format!(
 				"{}.{}: optional upstream={} schema={}",
-
 				Type.Name, Field.Name, Found.Optional, Field.Optional
 			));
 		}
@@ -998,7 +863,6 @@ fn Check_Upstream_Type(Text:&str, Pin:&Pin, Type:&Type_Def) -> Vec<String> {
 			if !Found.Type.contains(Ref.as_str()) {
 				Problems.push(format!(
 					"{}.{}: upstream type {} does not name {Ref}",
-
 					Type.Name, Field.Name, Found.Type
 				));
 			}
@@ -1009,13 +873,9 @@ fn Check_Upstream_Type(Text:&str, Pin:&Pin, Type:&Type_Def) -> Vec<String> {
 		if Normalize_Upstream_Type(&Found.Type).as_ref() != Some(&Field.Type) {
 			Problems.push(format!(
 				"{}.{}: upstream type {} != schema {}",
-
 				Type.Name,
-
 				Field.Name,
-
 				Found.Type,
-
 				Type_Canonical(&Field.Type)
 			));
 		}
@@ -1025,7 +885,6 @@ fn Check_Upstream_Type(Text:&str, Pin:&Pin, Type:&Type_Def) -> Vec<String> {
 		if !Type.Fields.iter().any(|Field| Field.Name == Found.Name) {
 			Problems.push(format!(
 				"{}.{}: upstream field not in schema",
-
 				Type.Name, Found.Name
 			));
 		}
@@ -1035,7 +894,6 @@ fn Check_Upstream_Type(Text:&str, Pin:&Pin, Type:&Type_Def) -> Vec<String> {
 }
 
 fn Check_Upstream_Tuple(Text:&str, Pin:&Pin, Type:&Type_Def) -> Vec<String> {
-
 	let mut Problems:Vec<String> = Vec::new();
 
 	let Upstream = match Upstream_Tuple(Text, &Pin.Name) {
@@ -1047,11 +905,8 @@ fn Check_Upstream_Tuple(Text:&str, Pin:&Pin, Type:&Type_Def) -> Vec<String> {
 	if Upstream.len() != Type.Items.len() {
 		Problems.push(format!(
 			"{}: upstream has {} slots, schema has {}",
-
 			Type.Name,
-
 			Upstream.len(),
-
 			Type.Items.len()
 		));
 	}
@@ -1068,13 +923,9 @@ fn Check_Upstream_Tuple(Text:&str, Pin:&Pin, Type:&Type_Def) -> Vec<String> {
 		if Normalize_Upstream_Type(Raw).as_ref() != Some(&Item.Type) {
 			Problems.push(format!(
 				"{}[{Index}] {}: upstream {} != schema {}",
-
 				Type.Name,
-
 				Item.Name,
-
 				Raw,
-
 				Type_Canonical(&Item.Type)
 			));
 		}
@@ -1084,11 +935,9 @@ fn Check_Upstream_Tuple(Text:&str, Pin:&Pin, Type:&Type_Def) -> Vec<String> {
 }
 
 fn Check_Emit_Keys(Text:&str, Pin:&Pin, Type:&Type_Def) -> Vec<String> {
-
 	let Some(Anchor) = Text.find(&Pin.Anchor) else {
 		return vec![format!(
 			"{}: anchor not found in {}: {}",
-
 			Type.Name, Pin.File, Pin.Anchor
 		)];
 	};
@@ -1096,7 +945,6 @@ fn Check_Emit_Keys(Text:&str, Pin:&Pin, Type:&Type_Def) -> Vec<String> {
 	let Some(Start) = Find_From(Text, Anchor, "json!({") else {
 		return vec![format!(
 			"{}: json! payload not found after anchor in {}",
-
 			Type.Name, Pin.File
 		)];
 	};
@@ -1137,7 +985,6 @@ fn Check_Emit_Keys(Text:&str, Pin:&Pin, Type:&Type_Def) -> Vec<String> {
 		if !Type.Fields.iter().any(|Field| Field.Name == *Key) {
 			Problems.push(format!(
 				"{}: emitted key {Key} is not a schema field",
-
 				Type.Name
 			));
 		}
@@ -1147,7 +994,6 @@ fn Check_Emit_Keys(Text:&str, Pin:&Pin, Type:&Type_Def) -> Vec<String> {
 		if !Field.Optional && !Emitted.iter().any(|Key| Key == &Field.Name) {
 			Problems.push(format!(
 				"{}: required field {} is not emitted",
-
 				Type.Name, Field.Name
 			));
 		}
@@ -1157,7 +1003,6 @@ fn Check_Emit_Keys(Text:&str, Pin:&Pin, Type:&Type_Def) -> Vec<String> {
 }
 
 fn Extract_Attr_String(Attr:&str, Key:&str) -> Option<String> {
-
 	let Pattern = format!("{Key} = \"");
 
 	let Start = Attr.find(&Pattern)? + Pattern.len();
@@ -1174,19 +1019,16 @@ fn Rust_Wire_Name(
 
 	Rename:Option<&str>,
 ) -> String {
-
 	if let Some(Explicit) = Rename {
 		return Explicit.to_string();
 	}
 
 	if Rename_All == Some("camelCase") {
 		if !Name.contains('_')
-
 			&& Name
 				.chars()
 				.next()
 				.is_some_and(|First| First.is_ascii_uppercase())
-
 		{
 			let mut Chars = Name.chars();
 
@@ -1218,7 +1060,6 @@ fn Rust_Wire_Name(
 }
 
 fn Rust_Schema_Type(Raw:&str) -> Option<Type_Expr> {
-
 	let Clean:String = Raw.split_whitespace().collect();
 
 	match Clean.as_str() {
@@ -1239,11 +1080,9 @@ fn Rust_Schema_Type(Raw:&str) -> Option<Type_Expr> {
 }
 
 fn Check_Rust_DTO(Text:&str, Type:&Type_Def, Pin:&Pin) -> Vec<String> {
-
 	let Some(Struct_At) = Text.find("pub struct Struct") else {
 		return vec![format!(
 			"{}: pub struct Struct not found in {}",
-
 			Type.Name, Pin.File
 		)];
 	};
@@ -1251,7 +1090,6 @@ fn Check_Rust_DTO(Text:&str, Type:&Type_Def, Pin:&Pin) -> Vec<String> {
 	let Some(Open) = Find_From(Text, Struct_At, "{") else {
 		return vec![format!(
 			"{}: pub struct Struct has no body in {}",
-
 			Type.Name, Pin.File
 		)];
 	};
@@ -1301,7 +1139,6 @@ fn Check_Rust_DTO(Text:&str, Type:&Type_Def, Pin:&Pin) -> Vec<String> {
 
 		Fields.push((
 			Rust_Wire_Name(Field_Name, Rename_All, Rename.as_deref()),
-
 			Raw_Type.to_string(),
 		));
 	}
@@ -1311,11 +1148,8 @@ fn Check_Rust_DTO(Text:&str, Type:&Type_Def, Pin:&Pin) -> Vec<String> {
 	if Fields.len() != Type.Fields.len() {
 		Problems.push(format!(
 			"{}: Rust source has {} fields, schema has {}",
-
 			Type.Name,
-
 			Fields.len(),
-
 			Type.Fields.len()
 		));
 	}
@@ -1323,11 +1157,9 @@ fn Check_Rust_DTO(Text:&str, Type:&Type_Def, Pin:&Pin) -> Vec<String> {
 	for Field in &Type.Fields {
 		let Some((_, Raw_Type)) =
 			Fields.iter().find(|(Name, _)| *Name == Field.Name)
-
 		else {
 			Problems.push(format!(
 				"{}.{}: missing from Rust source {}",
-
 				Type.Name, Field.Name, Pin.File
 			));
 
@@ -1337,7 +1169,6 @@ fn Check_Rust_DTO(Text:&str, Type:&Type_Def, Pin:&Pin) -> Vec<String> {
 		let (Optional, Inner) = match Raw_Type
 			.strip_prefix("Option<")
 			.and_then(|Each| Each.strip_suffix('>'))
-
 		{
 			Some(Inner) => (true, Inner),
 
@@ -1347,7 +1178,6 @@ fn Check_Rust_DTO(Text:&str, Type:&Type_Def, Pin:&Pin) -> Vec<String> {
 		if Optional != Field.Optional {
 			Problems.push(format!(
 				"{}.{}: optional Rust={} schema={}",
-
 				Type.Name, Field.Name, Optional, Field.Optional
 			));
 		}
@@ -1355,13 +1185,9 @@ fn Check_Rust_DTO(Text:&str, Type:&Type_Def, Pin:&Pin) -> Vec<String> {
 		if Rust_Schema_Type(Inner).as_ref() != Some(&Field.Type) {
 			Problems.push(format!(
 				"{}.{}: Rust type {} != schema {}",
-
 				Type.Name,
-
 				Field.Name,
-
 				Raw_Type,
-
 				Type_Canonical(&Field.Type)
 			));
 		}
@@ -1371,7 +1197,6 @@ fn Check_Rust_DTO(Text:&str, Type:&Type_Def, Pin:&Pin) -> Vec<String> {
 		if !Type.Fields.iter().any(|Field| Field.Name == *Name) {
 			Problems.push(format!(
 				"{}.{}: Rust field not in schema",
-
 				Type.Name, Name
 			));
 		}
@@ -1381,7 +1206,6 @@ fn Check_Rust_DTO(Text:&str, Type:&Type_Def, Pin:&Pin) -> Vec<String> {
 }
 
 fn Pin_Label(Pin:&Pin) -> String {
-
 	let Specific = if !Pin.Name.is_empty() {
 		Pin.Name.as_str()
 	} else if !Pin.Anchor.is_empty() {
@@ -1394,7 +1218,6 @@ fn Pin_Label(Pin:&Pin) -> String {
 }
 
 fn Check_Pin(Root:&Path, Pin:&Pin, Type:&Type_Def) -> Vec<String> {
-
 	let Text = match Read_Input(Root, &Pin.File) {
 		Ok(Text) => Text,
 
@@ -1416,7 +1239,6 @@ fn Check_Pin(Root:&Path, Pin:&Pin, Type:&Type_Def) -> Vec<String> {
 
 /// Run every pin check and return one pass/error row per pin.
 pub fn Check_Pins(Root:&Path, Types:&[Type_Def]) -> Vec<CheckRow> {
-
 	let mut Rows:Vec<CheckRow> = Vec::new();
 
 	for Type in Types {

@@ -15,7 +15,6 @@
 ///
 /// Returns `Enum::Manifest` when the registry is unreadable or malformed.
 pub fn Fn(LandRoot:&Path) -> Type<Vec<Handler>> {
-
 	let Text = Read(LandRoot, HandlerRegistryPath)?;
 
 	let Document:Registry = serde_json::from_str(&Text).map_err(|Why| {

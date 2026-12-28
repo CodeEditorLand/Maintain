@@ -17,7 +17,6 @@ pub(crate) fn Fn(
 
 	Statement:&VariableDeclaration,
 ) {
-
 	for Each in &Statement.declarations {
 		let Name = match &Each.id {
 			BindingPattern::BindingIdentifier(It) => It.name.to_string(),

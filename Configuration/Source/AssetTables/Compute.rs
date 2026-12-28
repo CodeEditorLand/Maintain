@@ -53,7 +53,6 @@ use super::{
 /// historical scope (images, fonts, CSS and JavaScript only).
 pub const Cacheable_Extensions:&[&str] = &[
 	"css", "js", "png", "jpg", "jpeg", "gif", "svg", "woff", "woff2", "ttf",
-
 	"eot", "ico",
 ];
 
@@ -64,19 +63,16 @@ pub const Cacheable_Extensions:&[&str] = &[
 /// `Hosted::MIME::FromExtension::ROWS`.
 pub const Asset_Request_Extensions:&[&str] = &[
 	"js", "mjs", "cjs", "json", "map", "css", "wasm", "svg", "png", "woff",
-
 	"woff2", "ttf", "otf",
 ];
 
 fn Push_Part(Buffer:&mut Vec<u8>, Text:&str) {
-
 	Buffer.extend_from_slice(&(Text.len() as u64).to_le_bytes());
 
 	Buffer.extend_from_slice(Text.as_bytes());
 }
 
 fn Bool_Text(Value:bool) -> &'static str {
-
 	match Value {
 		true => "true",
 
@@ -86,7 +82,6 @@ fn Bool_Text(Value:bool) -> &'static str {
 
 /// Length-prefixed SHA-256 of the canonical typed tables.
 pub fn Digest_Of(Output:&Output) -> String {
-
 	let mut Buffer:Vec<u8> = Vec::new();
 
 	Push_Part(&mut Buffer, Output.Schema.as_str());
@@ -94,18 +89,12 @@ pub fn Digest_Of(Output:&Output) -> String {
 	for Row in &Output.MIME {
 		Push_Part(
 			&mut Buffer,
-
 			&format!(
 				"M\t{}\t{}\t{}\t{}\t{}",
-
 				Row.Extension,
-
 				Row.MediaType,
-
 				Row.Bare,
-
 				Bool_Text(Row.Cacheable),
-
 				Bool_Text(Row.AssetRequest)
 			),
 		);
@@ -114,28 +103,17 @@ pub fn Digest_Of(Output:&Output) -> String {
 	for Row in &Output.Themes {
 		Push_Part(
 			&mut Buffer,
-
 			&format!(
 				"T\t{}\t{}\t{}\t{}\t{}\t{}\t{}\t{}\t{}\t{}",
-
 				Row.ExtensionID,
-
 				Row.Publisher,
-
 				Row.Name,
-
 				Row.Directory,
-
 				Row.Kind,
-
 				Row.ID,
-
 				Row.Label,
-
 				Row.RawLabel,
-
 				Row.Path,
-
 				Row.UITheme
 			),
 		);
@@ -144,26 +122,16 @@ pub fn Digest_Of(Output:&Output) -> String {
 	for Row in &Output.Icons {
 		Push_Part(
 			&mut Buffer,
-
 			&format!(
 				"I\t{}\t{}\t{}\t{}\t{}\t{}\t{}\t{}\t{}",
-
 				Row.Key,
-
 				Row.Label,
-
 				Row.Source,
-
 				Row.Accent,
-
 				Row.MarkFill,
-
 				Row.MarkOpacity,
-
 				Row.CodeIcon,
-
 				Row.TitlebarDark,
-
 				Row.TitlebarLight
 			),
 		);
@@ -172,20 +140,13 @@ pub fn Digest_Of(Output:&Output) -> String {
 	for Row in &Output.Assets {
 		Push_Part(
 			&mut Buffer,
-
 			&format!(
 				"A\t{}\t{}\t{}\t{}\t{}\t{}",
-
 				Row.Path,
-
 				Row.Kind,
-
 				Row.Bytes,
-
 				Row.SHA256,
-
 				Bool_Text(Row.Present),
-
 				Row.Consumers.join(",")
 			),
 		);
@@ -194,7 +155,6 @@ pub fn Digest_Of(Output:&Output) -> String {
 	for Row in &Output.Gallery {
 		Push_Part(
 			&mut Buffer,
-
 			&format!("G\t{}\t{}\t{}", Row.Key, Row.Value, Row.Consumer),
 		);
 	}
@@ -204,16 +164,13 @@ pub fn Digest_Of(Output:&Output) -> String {
 
 /// Whether `Extension` is one of the explicit policy rows.
 fn Listed(Policy:&[&str], Extension:&str) -> bool {
-
 	Policy.iter().any(|Each| Each.eq_ignore_ascii_case(Extension))
 }
 
 /// Publisher and extension name derived from a contribution fact row.
 fn Extension_Parts(ID:&str, Directory:&str) -> (String, String) {
-
 	match ID.split_once('.') {
 		Some((Publisher, Name))
-
 			if !Publisher.is_empty() && !Name.is_empty() =>
 		{
 			(Publisher.to_string(), Name.to_string())
@@ -231,12 +188,9 @@ pub fn Localize_Label(
 
 	NLS:Option<&serde_json::Value>,
 ) -> String {
-
 	let Placeholder = Raw.len() > 2
 		&& Raw.starts_with('%')
-
 		&& Raw.ends_with('%')
-
 		&& Raw[1..Raw.len() - 1]
 			.chars()
 			.all(|Each| Each != '\n' && Each != '\r');
@@ -246,7 +200,6 @@ pub fn Localize_Label(
 
 		if let Some(Value) =
 			NLS.and_then(|Each| Each.get(Key)).and_then(|Each| Each.as_str())
-
 		{
 			return Value.to_string();
 		}
@@ -259,13 +212,11 @@ pub fn Localize_Label(
 
 /// Whether a label is a `%key%` placeholder.
 fn Is_Placeholder(Raw:&str) -> bool {
-
 	Raw.len() > 2 && Raw.starts_with('%') && Raw.ends_with('%')
 }
 
 /// Project the facts into the typed MIME and theme tables.
 pub fn Fn(Facts:&InputFacts) -> Result<Output, String> {
-
 	let mut Findings:Vec<Finding> = Vec::new();
 
 	let mut MIME:Vec<MIMERow> = Vec::new();
@@ -304,7 +255,6 @@ pub fn Fn(Facts:&InputFacts) -> Result<Output, String> {
 
 	for Policy in
 		Cacheable_Extensions.iter().chain(Asset_Request_Extensions.iter())
-
 	{
 		if !MIME.iter().any(|Row| Row.Extension.eq_ignore_ascii_case(Policy)) {
 			return Err(format!(
@@ -341,9 +291,7 @@ pub fn Fn(Facts:&InputFacts) -> Result<Output, String> {
 			});
 
 		if NLS.is_none()
-
 			&& Extension.Themes.iter().any(|Theme| Is_Placeholder(&Theme.Label))
-
 		{
 			Findings.push(Finding {
 				Severity:String::from("Note"),
@@ -392,9 +340,7 @@ pub fn Fn(Facts:&InputFacts) -> Result<Output, String> {
 
 			Source:format!(
 				"{}/{}",
-
 				super::Facts::Icon_Source_Directory,
-
 				Variant.Source_File()
 			),
 
@@ -427,7 +373,6 @@ pub fn Fn(Facts:&InputFacts) -> Result<Output, String> {
 				Code:String::from("MissingAsset"),
 				Message:format!(
 					"declared asset `{}` ({}) does not exist",
-
 					Asset.Path, Asset.Kind
 				),
 				Subject:Some(Asset.Path.clone()),
@@ -440,7 +385,6 @@ pub fn Fn(Facts:&InputFacts) -> Result<Output, String> {
 				Code:String::from("UnconsumedAsset"),
 				Message:format!(
 					"declared asset `{}` ({}) has no consumer",
-
 					Asset.Path, Asset.Kind
 				),
 				Subject:Some(Asset.Path.clone()),
@@ -455,7 +399,6 @@ pub fn Fn(Facts:&InputFacts) -> Result<Output, String> {
 				Code:String::from("UnknownVariant"),
 				Message:format!(
 					"icon variant `{}` is not resolvable",
-
 					Icon.Key
 				),
 				Subject:Some(Icon.Key.clone()),
@@ -474,7 +417,6 @@ pub fn Fn(Facts:&InputFacts) -> Result<Output, String> {
 				Code:String::from("MissingVariantSource"),
 				Message:format!(
 					"icon variant `{}` references missing art source `{}`",
-
 					Icon.Key, Icon.Source
 				),
 				Subject:Some(Icon.Source.clone()),
@@ -485,11 +427,8 @@ pub fn Fn(Facts:&InputFacts) -> Result<Output, String> {
 	for Theme in &Themes {
 		let Expected = format!(
 			"{}/{}/{}",
-
 			Editor_Extensions_Path,
-
 			Theme.Directory,
-
 			Theme.Path.trim_start_matches("./")
 		);
 
@@ -505,7 +444,6 @@ pub fn Fn(Facts:&InputFacts) -> Result<Output, String> {
 				Code:String::from("MissingThemeAsset"),
 				Message:format!(
 					"theme `{}` references missing file `{}`",
-
 					Theme.ID, Expected
 				),
 				Subject:Some(Expected),
@@ -514,9 +452,7 @@ pub fn Fn(Facts:&InputFacts) -> Result<Output, String> {
 	}
 
 	if Gallery.len() < super::Facts::Gallery_Keys.len()
-
 		|| Gallery.iter().any(|Row| Row.Value.trim().is_empty())
-
 	{
 		Findings.push(Finding {
 			Severity:String::from("Error"),

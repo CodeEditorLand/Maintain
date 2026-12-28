@@ -2,7 +2,6 @@
 
 /// Write the document back, and report whether the text changed.
 pub(crate) fn Fn(At:&Path, Before:&str, Document:&DocumentMut) -> Type<bool> {
-
 	let Next = Document.to_string();
 
 	if Next == Before {

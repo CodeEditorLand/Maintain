@@ -11,7 +11,6 @@
 
 /// The version a Cargo package declares, resolving the workspace form.
 pub fn Fn(Document:&DocumentMut, Inherited:Option<&str>) -> Option<String> {
-
 	let Package = crate::Inventory::Manifest::Support::Read::Found::Fn(
 		Document, "package",
 	)?;

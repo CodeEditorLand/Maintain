@@ -3,12 +3,10 @@
 /// Assert external heritage names are recorded and reported as unresolved.
 #[test]
 fn Fn() {
-
 	let Report = crate::Support::Read::Fn(crate::Config::Fixture::Const);
 
 	assert_eq!(
 		crate::Support::Named::Fn(&Report, "Client").Heritage,
-
 		vec!["BaseClient".to_string(), "IDisposable".to_string()]
 	);
 

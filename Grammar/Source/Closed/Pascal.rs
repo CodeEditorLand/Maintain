@@ -12,7 +12,6 @@
 /// Uppercase the first ASCII character of `Name`; an acronym command name
 /// keeps its fully cased spelling (`ipc` -> `IPC`).
 pub(crate) fn Fn(Name:&str) -> String {
-
 	match Name {
 		"ipc" => return String::from("IPC"),
 

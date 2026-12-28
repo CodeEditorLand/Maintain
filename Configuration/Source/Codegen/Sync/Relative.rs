@@ -15,7 +15,6 @@
 
 /// One path relative to the Land root.
 pub fn Fn(LandRoot:&Path, At:&Path) -> String {
-
 	Spatial::Path::Relative_Or::Fn(LandRoot, At)
 }
 

@@ -13,7 +13,6 @@
 /// One named re-export of a module.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Struct {
-
 	/// The name this module exports.
 	pub Exported:String,
 

@@ -35,7 +35,6 @@ pub fn Fn(
 
 	Out:Option<std::path::PathBuf>,
 ) -> Type<()> {
-
 	let Root = match Root {
 		Some(Each) => {
 			if Each.is_absolute() {
@@ -157,13 +156,11 @@ pub fn Fn(
 	} else {
 		println!(
 			"knowledge-dce {} ({})",
-
 			match Passed {
 				true => "PASS",
 
 				false => "FAIL",
 			},
-
 			match Check {
 				true => "freshness check",
 
@@ -174,11 +171,8 @@ pub fn Fn(
 		for Stage in &Result.Stages {
 			println!(
 				"  stage {:<10} key={} digest={}",
-
 				Stage.Name,
-
 				Stage.Key.chars().take(12).collect::<String>(),
-
 				Stage.Digest.chars().take(12).collect::<String>()
 			);
 		}
@@ -195,19 +189,12 @@ pub fn Fn(
 
 		println!(
 			"  profiles={} variants={} capabilities={} sharedDefines={} definesPerProfile={} routePrefixes={} pinned={}",
-
 			Field("Profiles"),
-
 			Field("Variants"),
-
 			Field("Capabilities"),
-
 			Field("SharedDefines"),
-
 			Field("DefinesPerProfile"),
-
 			Field("RoutePrefixes"),
-
 			Field("PinnedPrefixes")
 		);
 
@@ -228,22 +215,17 @@ pub fn Fn(
 
 				println!(
 					"  services: {} warnings={} zeroDependent={} witnessModules={} disabledImpact={}",
-
 					match Ok_Flag {
 						true => "ok",
 
 						false => "FAIL",
 					},
-
 					Services
 						.get("WarningCount")
 						.and_then(serde_json::Value::as_u64)
 						.unwrap_or(0),
-
 					Len("Unused"),
-
 					Len("DisabledModules"),
-
 					Len("DisabledImpact")
 				);
 			},
@@ -254,15 +236,12 @@ pub fn Fn(
 		for Invariant in &Result.Invariants {
 			println!(
 				"  [{}] {}: {}",
-
 				match Invariant.Ok {
 					true => "ok",
 
 					false => "FAIL",
 				},
-
 				Invariant.ID,
-
 				Invariant.Detail
 			);
 		}
@@ -274,7 +253,6 @@ pub fn Fn(
 		} else {
 			let Changed:Vec<&str> = [
 				("Certificate", Result.Written.Certificate),
-
 				("RouteDispatch", Result.Written.RouteDispatch),
 			]
 			.into_iter()

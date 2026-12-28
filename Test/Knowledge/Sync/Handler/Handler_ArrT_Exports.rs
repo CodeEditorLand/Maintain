@@ -3,7 +3,6 @@
 /// An ARRT handler export yields one row with its module path and derived wire.
 #[test]
 fn Fn() {
-
 	let Found = Handler::Extract::Read::Fn::Fn(
 		concat!(
 			"pub async fn Fn() {}\n",
@@ -33,7 +32,6 @@ fn Fn() {
 		Handler::Extract::Read::Fn::Fn("pub async fn Fn() {}\n", "Fixture.rs")
 			.expect("the fixture parses")
 			.is_empty(),
-
 		"an ARRT export outside the tree is ignored"
 	);
 
@@ -59,7 +57,6 @@ fn Fn() {
 				&& Row.WireName == "dispatch:commands:execute"
 			})
 		},
-
 		"the pinned Commands::Execute export is extracted"
 	);
 }

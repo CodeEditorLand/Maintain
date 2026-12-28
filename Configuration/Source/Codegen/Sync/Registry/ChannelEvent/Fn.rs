@@ -19,7 +19,6 @@ pub fn Fn(
 
 	Emitted:&[ChannelRow::Struct],
 ) -> Type<super::super::super::Artefact::Struct> {
-
 	let Rows = super::Rows::Fn(LandRoot, Emitted)?;
 
 	Ok(super::super::super::Artefact::Struct {

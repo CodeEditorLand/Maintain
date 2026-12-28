@@ -45,10 +45,8 @@ pub(in crate::CLI::Eliminate::Process) fn Fn(
 	Options:&crate::CLI::Eliminate::Struct,
 ) -> crate::Runtime::Error::Result::Type<(
 	crate::CLI::Eliminate::Stats::Struct,
-
 	Option<String>,
 )> {
-
 	let Rules = Eliminate::Contract::Options::Struct {
 		InlineComments:Options.InlineComments,
 
@@ -59,7 +57,6 @@ pub(in crate::CLI::Eliminate::Process) fn Fn(
 
 	let (Transformed, Inlined) = match matches!(
 		Eliminate::Contract::Language::Of::Fn(FilePath),
-
 		Some(
 			Eliminate::Contract::Language::Enum::TS
 				| Eliminate::Contract::Language::Enum::TSX
@@ -70,11 +67,8 @@ pub(in crate::CLI::Eliminate::Process) fn Fn(
 		true => {
 			Eliminate::Stage::TypeScript::Checked::Fn(
 				&Source,
-
 				&FilePath.display().to_string(),
-
 				&Rules,
-
 				crate::TypeCheck::Counts,
 			)
 			.map_err(super::Refused::Fn)?
@@ -110,9 +104,7 @@ pub(in crate::CLI::Eliminate::Process) fn Fn(
 		true => {
 			M!(Take_Some_Or(
 				crate::CLI::Eliminate::Format::Fn(&Rewritten),
-
 				Formatted,
-
 				Rewritten
 			))
 		},

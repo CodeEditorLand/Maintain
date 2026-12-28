@@ -42,12 +42,10 @@ use super::{Compute, Contract, Facts, Model::Matrix, Render};
 /// Input of the conformance domain: the Land root.
 #[derive(Clone, Debug, Default)]
 pub struct Input {
-
 	pub Root:PathBuf,
 }
 
 impl Input {
-
 	pub fn New(Root:impl Into<PathBuf>) -> Self { Input { Root:Root.into() } }
 }
 
@@ -55,7 +53,6 @@ impl Input {
 pub struct Domain;
 
 impl DerivationDomain for Domain {
-
 	type Input = Input;
 
 	type Output = Matrix;
@@ -102,7 +99,6 @@ impl DerivationDomain for Domain {
 			Err(Why) => {
 				return Err(Error::Input(
 					Self::ID,
-
 					format!("{}: {Why}", Baseline.display()),
 				));
 			},
@@ -139,11 +135,8 @@ impl DerivationDomain for Domain {
 
 			Context.Finding(
 				Severity,
-
 				Each.Code.as_str(),
-
 				Each.Message.as_str(),
-
 				Some(Each.Subject.as_str()),
 			);
 		}
@@ -183,7 +176,6 @@ impl DerivationDomain for Domain {
 pub fn Derive(
 	Root:&Path,
 ) -> Result<Hosted::Derivation::Outcome<Matrix>, Error> {
-
 	crate::Derivation::Catalog::Shared_Machine()
 		.Derive::<Domain>(&Input::New(Root))
 }
@@ -195,7 +187,6 @@ pub fn Derive(
 ///
 /// Returns the engine error when the derivation or emission fails.
 pub fn Emit(Root:&Path) -> Result<Hosted::Derivation::Emission<Matrix>, Error> {
-
 	crate::Derivation::Catalog::Shared_Machine()
 		.Emit::<Domain>(&Input::New(Root))
 }

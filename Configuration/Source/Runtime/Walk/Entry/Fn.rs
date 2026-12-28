@@ -1,7 +1,6 @@
 //! # Walk::Entry::Fn: build one entry from the facts a directory read already returned
 
 impl super::Struct {
-
 	/// Build one entry from the facts a directory read already returned.
 	pub fn Fn(
 		Path:&Path,

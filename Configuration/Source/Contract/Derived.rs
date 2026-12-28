@@ -26,7 +26,6 @@ use super::Model::{Field, Output, Pin, Type_Def, Type_Expr};
 
 /// One field as a flat text entry `name:type[?][|null][=alias,...]`.
 fn Field_Text(Field:&Field) -> String {
-
 	let mut Text = format!("{}:{}", Field.Name, Type_Text(&Field.Type));
 
 	if Field.Optional {
@@ -48,13 +47,11 @@ fn Field_Text(Field:&Field) -> String {
 
 /// One pin as `kind|file|name|anchor`.
 fn Pin_Text(Pin:&Pin) -> String {
-
 	format!("{}|{}|{}|{}", Pin.Kind, Pin.File, Pin.Name, Pin.Anchor)
 }
 
 /// One wire type expression as text.
 fn Type_Text(Type:&Type_Expr) -> String {
-
 	match Type {
 		Type_Expr::Primitive(Name) => Name.clone(),
 
@@ -66,10 +63,8 @@ fn Type_Text(Type:&Type_Expr) -> String {
 
 /// Project every authored contract type into a typed `CrossLanguage` row.
 pub fn Rows(Output:&Output) -> Vec<Store::Derived::Row::Type> {
-
 	let Provenance = format!(
 		"Maintain Codegen DTO@{}",
-
 		crate::Derivation::DTO::Domain_Version
 	);
 
@@ -146,7 +141,6 @@ pub fn Rows(Output:&Output) -> Vec<Store::Derived::Row::Type> {
 
 /// Publish the typed CrossLanguage rows to an explicit store path.
 pub fn Publish_To(StorePath:&Path, Output:&Output) -> Result<usize, String> {
-
 	let Rows = Rows(Output);
 
 	Store::Derived::Publish::Fn(StorePath, &Rows)
@@ -155,8 +149,10 @@ pub fn Publish_To(StorePath:&Path, Output:&Output) -> Result<usize, String> {
 /// Derive the contract schema and publish its typed rows to
 /// `<Root>/Target/Knowledge.redb`.
 pub fn Publish(Root:&Path) -> Result<usize, String> {
-
 	let Output = super::Derive::Fn(Root)?;
 
-	Publish_To(&Root.join(Common::Profile::Layout::Build::StoreFile::Const), &Output)
+	Publish_To(
+		&Root.join(Common::Profile::Layout::Build::StoreFile::Const),
+		&Output,
+	)
 }

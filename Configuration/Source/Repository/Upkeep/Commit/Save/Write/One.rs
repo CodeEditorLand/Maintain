@@ -2,15 +2,12 @@
 
 /// Save one repository: one commit per directory, then push, then pull.
 pub(crate) fn Fn(Target:&crate::Repository::Struct, DryRun:bool) -> Type<()> {
-
 	let Handle = crate::Repository::Read::Locate::Handle::Fn(Target)?;
 
 	if Handle.index().map(|Index| Index.has_conflicts()).unwrap_or(false) {
 		Report::Warn(
 			&Target.Path.display().to_string(),
-
 			Word::Skip,
-
 			"unresolved conflict - left alone",
 		);
 
@@ -31,17 +28,14 @@ pub(crate) fn Fn(Target:&crate::Repository::Struct, DryRun:bool) -> Type<()> {
 		crate::Repository::Upkeep::Commit::Save::Group::Groups::Fn(&Staged)
 			.iter()
 			.enumerate()
-
 	{
 		if DryRun {
 			Report::Detail(
 				Word::Plan,
-
 				&[
 					crate::Repository::Upkeep::Commit::Save::Group::Label::Fn(
 						Directory,
 					),
-
 					&Files.len().to_string(),
 				],
 			);
@@ -55,9 +49,7 @@ pub(crate) fn Fn(Target:&crate::Repository::Struct, DryRun:bool) -> Type<()> {
 
 		let Oid = crate::Repository::Upkeep::Commit::Save::Record::Commit::Fn(
 			&Handle,
-
 			Tree,
-
 			&crate::Repository::Upkeep::Commit::Save::Record::Message::Fn(
 				Directory, Files,
 			),
@@ -65,14 +57,11 @@ pub(crate) fn Fn(Target:&crate::Repository::Struct, DryRun:bool) -> Type<()> {
 
 		Report::Detail(
 			Word::Commit,
-
 			&[
 				crate::Repository::Upkeep::Commit::Save::Group::Label::Fn(
 					Directory,
 				),
-
 				&crate::Repository::Read::Walk::Short::Fn(Oid),
-
 				&Files.len().to_string(),
 			],
 		);
@@ -104,7 +93,6 @@ pub(crate) fn Fn(Target:&crate::Repository::Struct, DryRun:bool) -> Type<()> {
 use std::{env, fs, path::Path};
 
 use bbtree::unsync::BBTreeMap;
-
 use Evidential::Record::Word::Enum::Enum as Word;
 
 use crate::Runtime::{

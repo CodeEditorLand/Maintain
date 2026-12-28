@@ -15,7 +15,6 @@ pub(crate) fn Fn(
 
 	Manifest:&Family_Manifest,
 ) -> Result<Vec<Raw_Family>, String> {
-
 	let mut Out:Vec<Raw_Family> = Vec::new();
 
 	for Family in &Manifest.Families {
@@ -38,24 +37,17 @@ pub(crate) fn Fn(
 
 		Parse_File(
 			&Family.Name,
-
 			&File,
-
 			&Dir,
-
 			&[],
-
 			&mut Items,
-
 			&mut Imports,
-
 			0,
 		)?;
 
 		if Items.is_empty() {
 			return Err(format!(
 				"family `{}` declares no DTO items",
-
 				Family.Name
 			));
 		}

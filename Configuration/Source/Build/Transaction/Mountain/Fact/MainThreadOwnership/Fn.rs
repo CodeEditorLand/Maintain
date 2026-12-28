@@ -27,10 +27,8 @@
 /// Returns a message naming the store or row when the derived rows cannot be
 /// read or lack explicit ownership fields.
 pub fn Fn(At:&Path) -> Result<String, String> {
-
 	let Derived = Store::Derived::Read::Fn(
 		At,
-
 		Store::Derived::Kind::Enum::MainThreadProtocol,
 	)
 	.map_err(|Each| format!("{}: {Each}", At.display()))?;
@@ -38,7 +36,6 @@ pub fn Fn(At:&Path) -> Result<String, String> {
 	if Derived.is_empty() {
 		return Err(format!(
 			"{}: no derived MainThreadProtocol rows; run Maintain Codegen MainThreadProtocol first",
-
 			At.display()
 		));
 	}
@@ -68,7 +65,6 @@ pub fn Fn(At:&Path) -> Result<String, String> {
 		let SideEffect = Text(Each, "SideEffect").ok_or_else(|| {
 			format!(
 				"derived MainThreadProtocol row {} lacks SideEffect",
-
 				Each.Key
 			)
 		})?;
@@ -76,7 +72,6 @@ pub fn Fn(At:&Path) -> Result<String, String> {
 		let Origin = Text(Each, "Origin").ok_or_else(|| {
 			format!(
 				"derived MainThreadProtocol row {} lacks explicit Origin",
-
 				Each.Key
 			)
 		})?;
@@ -84,7 +79,6 @@ pub fn Fn(At:&Path) -> Result<String, String> {
 		let _Guard = Text(Each, "Guard").ok_or_else(|| {
 			format!(
 				"derived MainThreadProtocol row {} lacks explicit Guard",
-
 				Each.Key
 			)
 		})?;
@@ -92,7 +86,6 @@ pub fn Fn(At:&Path) -> Result<String, String> {
 		let RawRelay = Flag(Each, "RawRelay").ok_or_else(|| {
 			format!(
 				"derived MainThreadProtocol row {} lacks explicit RawRelay",
-
 				Each.Key
 			)
 		})?;
@@ -101,27 +94,19 @@ pub fn Fn(At:&Path) -> Result<String, String> {
 			Flag(Each, "MountainForward").ok_or_else(|| {
 				format!(
 					"derived MainThreadProtocol row {} lacks explicit MountainForward",
-
 					Each.Key
 				)
 			})?;
 
 		if Shape.is_empty()
-
 			|| Method.is_empty()
-
 			|| Wire.is_empty()
-
 			|| Owner.is_empty()
-
 			|| SideEffect.is_empty()
-
 			|| Origin.is_empty()
-
 		{
 			return Err(format!(
 				"derived MainThreadProtocol row {} has an empty Shape, Method, Wire, Owner, SideEffect or Origin",
-
 				Each.Key
 			));
 		}
@@ -130,11 +115,8 @@ pub fn Fn(At:&Path) -> Result<String, String> {
 
 		Insert_Alias(
 			&mut Aliases,
-
 			&mut Ambiguous,
-
 			format!("{Shape}.{Method}"),
-
 			&Value,
 		);
 
@@ -142,11 +124,8 @@ pub fn Fn(At:&Path) -> Result<String, String> {
 
 		Insert_Alias(
 			&mut Aliases,
-
 			&mut Ambiguous,
-
 			Method.strip_prefix('$').unwrap_or(&Method).to_string(),
-
 			&Value,
 		);
 
@@ -162,9 +141,7 @@ pub fn Fn(At:&Path) -> Result<String, String> {
 		.map(|(Key, (Owner, RawRelay, MountainForward, SideEffect))| {
 			(
 				Key.as_str(),
-
 				Owner.as_str(),
-
 				*RawRelay,
 				*MountainForward,
 				SideEffect.as_str(),
@@ -196,7 +173,6 @@ pub fn Fn(At:&Path) -> Result<String, String> {
 					.map(|Index| (Rows[Index].1, Rows[Index].2, Rows[Index].3, Rows[Index].4))
 			}
 		},
-
 		"// MainThread ownership rows derived by Maintain Build Mountain from the\n\
 		 // typed Store::Derived::MainThreadProtocol rows.\n// Do not edit by hand.\n",
 	))
@@ -211,7 +187,6 @@ fn Insert_Alias(
 
 	Value:&(String, bool, bool, String),
 ) {
-
 	if Key.is_empty() {
 		return;
 	}
@@ -230,7 +205,6 @@ fn Insert_Alias(
 }
 
 fn Text(Row:&Store::Derived::Row::Type, Name:&str) -> Option<String> {
-
 	Row.Values.iter().find(|Each| Each.Name == Name).and_then(|Each| {
 		match &Each.Value {
 			Store::Derived::Value::Enum::Text(Value) => Some(Value.clone()),
@@ -241,7 +215,6 @@ fn Text(Row:&Store::Derived::Row::Type, Name:&str) -> Option<String> {
 }
 
 fn Flag(Row:&Store::Derived::Row::Type, Name:&str) -> Option<bool> {
-
 	Row.Values.iter().find(|Each| Each.Name == Name).and_then(|Each| {
 		match &Each.Value {
 			Store::Derived::Value::Enum::Flag(Value) => Some(*Value),
@@ -257,5 +230,4 @@ use std::{
 };
 
 use proc_macro2::TokenStream;
-
 use quote::quote;

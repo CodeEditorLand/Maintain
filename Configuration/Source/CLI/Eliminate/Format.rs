@@ -29,7 +29,6 @@
 /// not UTF-8, `rustfmt` cannot run, or its exit code is non-zero or its
 /// output is empty.
 pub fn Fn(Source:&str) -> Option<String> {
-
 	let Root = crate::Runtime::Root::Fn::Fn().ok()?;
 
 	let Config = Root.join("rustfmt.toml");
@@ -40,11 +39,8 @@ pub fn Fn(Source:&str) -> Option<String> {
 
 	let Done = Pipe::Fn(
 		"rustfmt",
-
 		&["--edition", "2024", "--config-path", ConfigText, "--emit", "stdout"],
-
 		&Root,
-
 		&Prepared,
 	)
 	.ok()?;

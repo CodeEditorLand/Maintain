@@ -13,7 +13,6 @@
 pub(crate) fn Fn(
 	Arguments:&[Syntactic::TypeScript::Oxc::Ast::ast::Argument<'_>],
 ) -> Option<String> {
-
 	match Arguments.first() {
 		Some(
 			Syntactic::TypeScript::Oxc::Ast::ast::Argument::StringLiteral(

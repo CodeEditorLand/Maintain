@@ -19,7 +19,6 @@ pub(crate) fn Fn(
 
 	Out:&mut BBTreeMap<String, Vec<String>>,
 ) {
-
 	match Tree {
 		syn::UseTree::Path(Path) => {
 			let mut Next = Prefix.to_vec();
@@ -58,7 +57,6 @@ pub(crate) fn Fn(
 use std::path::{Path, PathBuf};
 
 use bbtree::unsync::BBTreeMap;
-
 use syn::{
 	Attribute,
 	Fields,

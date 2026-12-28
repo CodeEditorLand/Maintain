@@ -45,9 +45,7 @@ pub mod Transform;
 ///
 /// Returns `Err` when the file cannot be read or written.
 pub fn Fn(Target:&Target::Struct) -> Type<Outcome::Struct> {
-
 	if !crate::Format::Rule::Blank::Rust::Support::Rule::Keep::Fn(&Target.Path)
-
 	{
 		return Ok(Outcome::Struct::Skipped(Target));
 	}
@@ -56,11 +54,8 @@ pub fn Fn(Target:&Target::Struct) -> Type<Outcome::Struct> {
 
 	let Text = M!(Take_Ok_Or(
 		std::str::from_utf8(&Bytes),
-
 		Text,
-
 		_,
-
 		return Ok(Outcome::Struct::Skipped(Target))
 	));
 

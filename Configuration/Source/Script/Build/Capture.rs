@@ -48,7 +48,6 @@ pub fn Fn(
 
 	DryRun:bool,
 ) -> Type<()> {
-
 	let Event = match Event {
 		Some(Event) if !Event.is_empty() => Event,
 
@@ -81,30 +80,18 @@ pub fn Fn(
 	let Payload = format!(
 		concat!(
 			"{{\"resourceSpans\":[{{\"resource\":{{\"attributes\":[",
-
 			"{{\"key\":\"service.name\",\"value\":{{\"stringValue\":",
-
 			"\"land-maintain\"}}}}]}},\"scopeSpans\":[{{\"scope\":",
-
 			"{{\"name\":\"Maintain::Script::Build::Capture\"}},\"spans\":[",
-
 			"{{\"traceId\":\"{}\",\"spanId\":\"{}\",\"name\":{},\"kind\":1,",
-
 			"\"startTimeUnixNano\":\"{}\",\"endTimeUnixNano\":\"{}\",",
-
 			"\"attributes\":[{}]}}]}}]}}]}}"
 		),
-
 		Trace,
-
 		Span,
-
 		crate::Script::Build::Capture::Encode::Quote::Fn(Event),
-
 		Now,
-
 		Now,
-
 		crate::Script::Build::Capture::Encode::JSONAttributes::Fn(Properties)?
 	);
 

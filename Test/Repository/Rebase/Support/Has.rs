@@ -8,7 +8,6 @@ pub(crate) fn Fn(
 
 	File:&str,
 ) -> bool {
-
 	Handle
 		.find_commit(Commit)
 		.expect("commit")

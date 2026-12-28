@@ -3,7 +3,6 @@
 /// A context whose handlers fail safely without touching the tree: the root
 /// has no upstream checkout, the store is absent and the Rest binary is absent.
 pub(crate) fn Fn() -> (Infer::Contract::Context::Struct, PathBuf) {
-
 	let Root = std::env::temp_dir()
 		.join(format!("maintain-infer-dispatch-{}", std::process::id()));
 

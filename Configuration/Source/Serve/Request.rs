@@ -18,7 +18,6 @@ use std::{io::Read, net::TcpStream};
 /// The method and request target of one HTTP request.
 #[derive(Clone, Debug, Eq, PartialEq)]
 pub struct Request {
-
 	pub Method:String,
 
 	pub Target:String,
@@ -26,7 +25,6 @@ pub struct Request {
 
 /// Read the request line; `None` when no request line can be parsed.
 pub fn Read(Stream:&mut TcpStream) -> Option<Request> {
-
 	let mut Buffer:Vec<u8> = Vec::new();
 
 	let mut Chunk = [0_u8; 2048];

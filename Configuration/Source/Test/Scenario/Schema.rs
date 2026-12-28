@@ -26,57 +26,33 @@
 /// vocabulary both read this one list so adding an action cannot drift.
 pub const ALL_ACTIONS:&[Action] = &[
 	Action::Note,
-
 	Action::AssertEqual,
-
 	Action::Assert,
-
 	Action::ConformanceAssert,
-
 	Action::Observe,
-
 	Action::ReplRequest,
-
 	Action::ReplEvaluate,
-
 	Action::CDPEvaluate,
-
 	Action::HTTPGet,
-
 	Action::LogLocate,
-
 	Action::LogAnalyze,
-
 	Action::ProcessRun,
-
 	Action::ProcessLaunch,
-
 	Action::FixtureWorkspace,
-
 	Action::GitFixture,
-
 	Action::GitObserve,
-
 	Action::GitStage,
-
 	Action::GitUnstage,
-
 	Action::Diagnostics,
-
 	Action::ParityEnvironment,
-
 	Action::ParityPackage,
-
 	Action::ParityExtension,
-
 	Action::ParityPlan,
-
 	Action::ParityReport,
 ];
 
 /// The arguments one action consumes.
 pub fn Action_Arguments(Action:&Action) -> &'static [&'static str] {
-
 	match Action {
 		Action::Note => &["text"],
 
@@ -89,21 +65,13 @@ pub fn Action_Arguments(Action:&Action) -> &'static [&'static str] {
 		Action::Observe => {
 			&[
 				"observer",
-
 				"name",
-
 				"host",
-
 				"port",
-
 				"timeout_ms",
-
 				"assertions",
-
 				"output",
-
 				"ready_path",
-
 				"ready_timeout_ms",
 			]
 		},
@@ -111,19 +79,12 @@ pub fn Action_Arguments(Action:&Action) -> &'static [&'static str] {
 		Action::ReplRequest => {
 			&[
 				"payload",
-
 				"expect",
-
 				"host",
-
 				"port",
-
 				"timeout_ms",
-
 				"assertions",
-
 				"output",
-
 				"name",
 			]
 		},
@@ -131,19 +92,12 @@ pub fn Action_Arguments(Action:&Action) -> &'static [&'static str] {
 		Action::ReplEvaluate => {
 			&[
 				"javascript",
-
 				"expect",
-
 				"host",
-
 				"port",
-
 				"timeout_ms",
-
 				"assertions",
-
 				"output",
-
 				"name",
 			]
 		},
@@ -151,19 +105,12 @@ pub fn Action_Arguments(Action:&Action) -> &'static [&'static str] {
 		Action::CDPEvaluate => {
 			&[
 				"expression",
-
 				"expect",
-
 				"host",
-
 				"port",
-
 				"timeout_ms",
-
 				"assertions",
-
 				"output",
-
 				"name",
 			]
 		},
@@ -171,17 +118,11 @@ pub fn Action_Arguments(Action:&Action) -> &'static [&'static str] {
 		Action::HTTPGet => {
 			&[
 				"url",
-
 				"expect_status",
-
 				"sample_bytes",
-
 				"timeout_ms",
-
 				"assertions",
-
 				"output",
-
 				"name",
 			]
 		},
@@ -191,21 +132,13 @@ pub fn Action_Arguments(Action:&Action) -> &'static [&'static str] {
 		Action::LogAnalyze => {
 			&[
 				"explicit_path",
-
 				"logs_directory",
-
 				"expect_present",
-
 				"expect_error_lines",
-
 				"expect_failed_activations",
-
 				"expect_git_errors",
-
 				"assertions",
-
 				"output",
-
 				"name",
 			]
 		},
@@ -213,19 +146,12 @@ pub fn Action_Arguments(Action:&Action) -> &'static [&'static str] {
 		Action::ProcessRun => {
 			&[
 				"program",
-
 				"arguments",
-
 				"working_directory",
-
 				"timeout_ms",
-
 				"expect_code",
-
 				"environment",
-
 				"stdout_log",
-
 				"stderr_log",
 			]
 		},
@@ -233,19 +159,12 @@ pub fn Action_Arguments(Action:&Action) -> &'static [&'static str] {
 		Action::ProcessLaunch => {
 			&[
 				"name",
-
 				"program",
-
 				"arguments",
-
 				"working_directory",
-
 				"timeout_ms",
-
 				"environment",
-
 				"stdout_log",
-
 				"stderr_log",
 			]
 		},
@@ -257,27 +176,16 @@ pub fn Action_Arguments(Action:&Action) -> &'static [&'static str] {
 		Action::GitFixture => {
 			&[
 				"name",
-
 				"root",
-
 				"modified_file",
-
 				"untracked_file",
-
 				"staged_file",
-
 				"baseline_commit",
-
 				"git_program",
-
 				"baseline_content",
-
 				"modified_content",
-
 				"untracked_content",
-
 				"staged_content",
-
 				"observation",
 			]
 		},
@@ -301,13 +209,9 @@ pub fn Action_Arguments(Action:&Action) -> &'static [&'static str] {
 		Action::ParityEnvironment => {
 			&[
 				"workspace",
-
 				"extension_root",
-
 				"extension_mode",
-
 				"expect_pass",
-
 				"observation",
 			]
 		},
@@ -319,17 +223,11 @@ pub fn Action_Arguments(Action:&Action) -> &'static [&'static str] {
 		Action::ParityPlan => {
 			&[
 				"run_directory",
-
 				"extension_source",
-
 				"extension_mode",
-
 				"active_file",
-
 				"modified_file",
-
 				"untracked_file",
-
 				"observation",
 			]
 		},
@@ -337,21 +235,13 @@ pub fn Action_Arguments(Action:&Action) -> &'static [&'static str] {
 		Action::ParityReport => {
 			&[
 				"output",
-
 				"extension_mode",
-
 				"expect_sha256",
-
 				"expect_pid",
-
 				"process_id",
-
 				"extension_root",
-
 				"require_binding",
-
 				"require_launch",
-
 				"require_prettier",
 			]
 		},
@@ -360,7 +250,6 @@ pub fn Action_Arguments(Action:&Action) -> &'static [&'static str] {
 
 /// Parses, validates and normalizes one TOML scenario document.
 pub fn Parse(Text:&str) -> Result<Definition, String> {
-
 	let Parsed = toml::from_str::<Definition>(Text)
 		.map_err(|Cause| format!("scenario TOML: {Cause}"))?;
 
@@ -371,11 +260,9 @@ pub fn Parse(Text:&str) -> Result<Definition, String> {
 
 /// Validates one typed scenario definition.
 pub fn Validate(Value:&Definition) -> Result<(), String> {
-
 	if Value.Schema != SCENARIO_SCHEMA {
 		return Err(format!(
 			"scenario Schema must be `{SCENARIO_SCHEMA}`, found `{}`",
-
 			Value.Schema
 		));
 	}
@@ -398,9 +285,7 @@ pub fn Validate(Value:&Definition) -> Result<(), String> {
 		if Step.ID.trim().is_empty() {
 			return Err(format!(
 				"scenario {} step {} needs an ID",
-
 				Value.ID,
-
 				Index + 1
 			));
 		}
@@ -408,7 +293,6 @@ pub fn Validate(Value:&Definition) -> Result<(), String> {
 		if !Seen.insert(Step.ID.clone()) {
 			return Err(format!(
 				"scenario {} has duplicate step ID {}",
-
 				Value.ID, Step.ID
 			));
 		}
@@ -417,7 +301,6 @@ pub fn Validate(Value:&Definition) -> Result<(), String> {
 			if !matches!(Expect, "pass" | "fail" | "skip") {
 				return Err(format!(
 					"scenario {} step {} has unknown Expect `{Expect}`",
-
 					Value.ID, Step.ID
 				));
 			}
@@ -429,11 +312,8 @@ pub fn Validate(Value:&Definition) -> Result<(), String> {
 			if !Allowed.contains(&Key.as_str()) {
 				return Err(format!(
 					"scenario {} step {} action {} does not consume argument `{Key}`",
-
 					Value.ID,
-
 					Step.ID,
-
 					Step.Action.Label()
 				));
 			}
@@ -444,7 +324,6 @@ pub fn Validate(Value:&Definition) -> Result<(), String> {
 				super::Assertion::Parse_List(Text).map_err(|Error| {
 					format!(
 						"scenario {} step {} assertions: {Error}",
-
 						Value.ID, Step.ID
 					)
 				})?;
@@ -461,7 +340,6 @@ pub fn Validate(Value:&Definition) -> Result<(), String> {
 			if !Present {
 				return Err(format!(
 					"scenario {} step {} action assert needs an assertions argument",
-
 					Value.ID, Step.ID
 				));
 			}
@@ -472,7 +350,6 @@ pub fn Validate(Value:&Definition) -> Result<(), String> {
 				super::Conformance::Parse_List(Text).map_err(|Error| {
 					format!(
 						"scenario {} step {} invariants: {Error}",
-
 						Value.ID, Step.ID
 					)
 				})?;
@@ -489,7 +366,6 @@ pub fn Validate(Value:&Definition) -> Result<(), String> {
 			if !Present {
 				return Err(format!(
 					"scenario {} step {} action conformance-assert needs an invariants argument",
-
 					Value.ID, Step.ID
 				));
 			}
@@ -505,11 +381,8 @@ pub fn Validate(Value:&Definition) -> Result<(), String> {
 			if super::Observer::Expression(Observer_Name).is_none() {
 				return Err(format!(
 					"scenario {} step {} observe needs a known observer: {}",
-
 					Value.ID,
-
 					Step.ID,
-
 					super::Observer::Identifiers().join(", ")
 				));
 			}
@@ -521,7 +394,6 @@ pub fn Validate(Value:&Definition) -> Result<(), String> {
 
 /// Emits the scenario JSON Schema artifact.
 pub fn JSON() -> String {
-
 	let Actions:Vec<&str> = ALL_ACTIONS.iter().map(Action::Label).collect();
 
 	let Schema = serde_json::json!({
@@ -605,7 +477,6 @@ pub fn JSON() -> String {
 
 /// The argument vocabulary of every action, for callers that render docs.
 pub fn Vocabulary() -> Vec<(&'static str, &'static [&'static str])> {
-
 	let mut Rows = Vec::new();
 
 	for Action in ALL_ACTIONS {

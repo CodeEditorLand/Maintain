@@ -11,7 +11,6 @@
 
 /// The one selection pass over the parsed file.
 pub(crate) struct Struct {
-
 	/// The repository-relative file the call sites were read from.
 	pub(crate) File:String,
 

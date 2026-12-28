@@ -41,7 +41,6 @@ const Route_Dispatch_Relative:&str = "Element/Wind/Source/Service/TauriMainProce
 
 /// Read a JSON string field.
 fn Text_At<'a>(Value:Option<&'a serde_json::Value>, Key:&str) -> &'a str {
-
 	Value
 		.and_then(|Each| Each.get(Key))
 		.and_then(serde_json::Value::as_str)
@@ -53,7 +52,6 @@ fn Digest(Text:&str) -> String { crate::KnowledgeDCE::JSON::SHA256(Text) }
 
 /// Run the knowledge-DCE parity checks; returns a report.
 pub fn Run(Options:&Options::Struct) -> Report::Report {
-
 	let Root = Options.Root_Path();
 
 	let mut Report = Report::Report::New("knowledge-dce");
@@ -114,7 +112,6 @@ pub fn Run(Options:&Options::Struct) -> Report::Report {
 		Err(Error) => {
 			Report.Error(
 				"parse knowledge-dce/Certificate.json",
-
 				&Error.to_string(),
 			);
 
@@ -128,7 +125,6 @@ pub fn Run(Options:&Options::Struct) -> Report::Report {
 		Ok(None) => {
 			Report.Info(
 				"Derived::KnowledgeDCEState rows",
-
 				"not present; cache metadata check skipped",
 			);
 
@@ -152,7 +148,6 @@ pub fn Run(Options:&Options::Struct) -> Report::Report {
 
 	let Recomputed = match crate::KnowledgeDCE::Run::Fn(
 		&Root,
-
 		&crate::KnowledgeDCE::Run::Options { Write:false, Services:true },
 	) {
 		Ok(Outcome) => Outcome,
@@ -173,9 +168,7 @@ pub fn Run(Options:&Options::Struct) -> Report::Report {
 
 	Report.Check(
 		"every recomputed KnowledgeDCE invariant is Ok",
-
 		Failed.is_empty(),
-
 		&match Failed.is_empty() {
 			true => format!("invariants={}", Recomputed.Invariants.len()),
 
@@ -192,12 +185,9 @@ pub fn Run(Options:&Options::Struct) -> Report::Report {
 
 	Report.Check(
 		"Certificate.Invariants equal the recomputed invariants",
-
 		Cert_Invariants == Recomputed_Invariants,
-
 		&format!(
 			"certificate={} recomputed={}",
-
 			Cert_Invariants, Recomputed_Invariants
 		),
 	);
@@ -213,9 +203,7 @@ pub fn Run(Options:&Options::Struct) -> Report::Report {
 
 	Report.Check(
 		"Plan.Version and Certificate.Version equal the machine version",
-
 		Plan_Version == Version.as_str() && Cert_Version == Version.as_str(),
-
 		&format!(
 			"plan='{Plan_Version}' certificate='{Cert_Version}' machine='{Version}'"
 		),
@@ -243,9 +231,7 @@ pub fn Run(Options:&Options::Struct) -> Report::Report {
 
 	Report.Check(
 		"Certificate.PlanDigest equals sha256 of the recomputed plan text",
-
 		Plan_Digest == Recomputed_Plan_Digest,
-
 		&format!(
 			"certificate={Plan_Digest} recomputed={Recomputed_Plan_Digest}"
 		),
@@ -253,9 +239,7 @@ pub fn Run(Options:&Options::Struct) -> Report::Report {
 
 	Report.Check(
 		"Certificate.PlanDigest equals the plan stage digest",
-
 		!Plan_Stage_Digest.is_empty() && Plan_Stage_Digest == Plan_Digest,
-
 		&format!("planDigest={Plan_Digest} stage={Plan_Stage_Digest}"),
 	);
 
@@ -263,20 +247,15 @@ pub fn Run(Options:&Options::Struct) -> Report::Report {
 
 	let Expected_Plan_Rows = crate::KnowledgeDCE::Rows::Plan_Rows(
 		&Recomputed.Plan,
-
 		&Recomputed_Plan_Digest,
 	);
 
 	Report.Check(
 		"Derived::KnowledgeDCEPlan rows equal the recomputed plan",
-
 		Plan_Rows == Expected_Plan_Rows,
-
 		&format!(
 			"stored={} rows recomputed={} rows",
-
 			Plan_Rows.len(),
-
 			Expected_Plan_Rows.len()
 		),
 	);
@@ -285,9 +264,7 @@ pub fn Run(Options:&Options::Struct) -> Report::Report {
 
 	Report.Check(
 		"Certificate.json equals the recomputed certificate",
-
 		Cert_Text == Recomputed.Texts.Certificate,
-
 		&format!(
 			"on-disk={Cert_Bytes_Digest} recomputed={Recomputed_Cert_Digest}"
 		),
@@ -296,7 +273,6 @@ pub fn Run(Options:&Options::Struct) -> Report::Report {
 	if let Some(State_Rows) = &State_Rows {
 		let Expected_State_Rows = crate::KnowledgeDCE::Rows::State_Rows(
 			&Recomputed.State,
-
 			&Recomputed_Plan_Digest,
 		);
 
@@ -305,43 +281,31 @@ pub fn Run(Options:&Options::Struct) -> Report::Report {
 		let State_Problems = [
 			(
 				Text_At(Some(&State), "PlanDigest") != Plan_Digest.as_str(),
-
 				format!(
 					"PlanDigest state={} certificate={Plan_Digest}",
-
 					Text_At(Some(&State), "PlanDigest")
 				),
 			),
-
 			(
 				Text_At(Some(&State), "CertificateDigest")
 					!= Cert_Bytes_Digest.as_str(),
-
 				format!(
 					"CertificateDigest state={} actual={Cert_Bytes_Digest}",
-
 					Text_At(Some(&State), "CertificateDigest")
 				),
 			),
-
 			(
 				Text_At(Some(&State), "Version") != Cert_Version,
-
 				format!(
 					"Version state={} certificate={Cert_Version}",
-
 					Text_At(Some(&State), "Version")
 				),
 			),
-
 			(
 				State_Rows != &Expected_State_Rows,
-
 				format!(
 					"DerivedKnowledgeDCEState rows differ from the recomputed state (stored={} recomputed={})",
-
 					State_Rows.len(),
-
 					Expected_State_Rows.len()
 				),
 			),
@@ -368,16 +332,12 @@ pub fn Run(Options:&Options::Struct) -> Report::Report {
 
 	Report.Check(
 		"RouteDispatch.ts equals the recomputed helper",
-
 		Route_Text.as_deref() == Some(Recomputed.Texts.RouteDispatch.as_str()),
-
 		&match &Route_Text {
 			Some(Text) => {
 				format!(
 					"on-disk={} recomputed={}",
-
 					Digest(Text),
-
 					Digest(&Recomputed.Texts.RouteDispatch)
 				)
 			},
@@ -430,12 +390,9 @@ pub fn Run(Options:&Options::Struct) -> Report::Report {
 
 	Report.Check(
 		"Certificate.Inputs direct SHA-256 values match the files on disk",
-
 		Stale_Inputs.is_empty(),
-
 		&format!(
 			"direct={Direct_Inputs} globs={Glob_Inputs} stale=[{}]",
-
 			Stale_Inputs.join("; ")
 		),
 	);
@@ -457,9 +414,7 @@ pub fn Run(Options:&Options::Struct) -> Report::Report {
 
 	Report.Check(
 		"Certificate.Counts equal the recomputed counts",
-
 		Cert_Counts == Recomputed_Counts,
-
 		&format!("certificate={} recomputed={Recomputed_Counts}", Cert_Counts),
 	);
 

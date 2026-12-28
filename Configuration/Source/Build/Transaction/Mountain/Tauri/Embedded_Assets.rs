@@ -60,7 +60,6 @@
 /// the opt-in `Asset_Proactor` job report; `Fn` discards it.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub struct Summary {
-
 	/// Expected destination count produced by the current sources.
 	pub Expected:usize,
 
@@ -82,7 +81,6 @@ pub struct Summary {
 pub(crate) fn Fn(
 	Base:&std::path::Path,
 ) -> Result<(), Box<dyn std::error::Error>> {
-
 	Run(Base).map(|_Summary| ())
 }
 
@@ -92,7 +90,6 @@ pub(crate) fn Fn(
 pub(crate) fn Run(
 	Base:&std::path::Path,
 ) -> Result<Summary, Box<dyn std::error::Error>> {
-
 	// The host adapter is the typed `KnowledgeDCE` machine's decision, not a
 	// hand test here: `Tauri-Server` (Product=Server) embeds nothing.
 	let (Host, _EmbeddedAssets) =
@@ -157,7 +154,6 @@ pub(crate) fn Run(
 			"embedded frontend: pruned {} stale asset(s) from Target/frontend \
 			 (e.g. {})",
 			Stale.len(),
-
 			Stale.iter().take(5).cloned().collect::<Vec<_>>().join(", ")
 		));
 	}
@@ -173,7 +169,6 @@ pub(crate) fn Run(
 			"embedded frontend: {} expected asset(s) missing from \
 			 Target/frontend (e.g. {})",
 			Missing.len(),
-
 			Missing
 				.iter()
 				.take(5)
@@ -196,16 +191,13 @@ pub(crate) fn Run(
 	if !Missing_Required.is_empty() {
 		Note(&format!(
 			"embedded frontend is missing runtime entr{}: {}",
-
 			if Missing_Required.len() == 1 { "y" } else { "ies" },
-
 			Missing_Required.join(", ")
 		));
 	}
 
 	Rest::Bundle::AssetGraph::Write::Fn(
 		&Base.join("Target/asset-manifest.json"),
-
 		&Graph,
 	)
 	.map_err(|Each| -> Box<dyn std::error::Error> { Each.into() })?;
@@ -223,7 +215,6 @@ pub(crate) fn Run(
 
 	Rest::Bundle::ResourceTable::Write::Fn(
 		&Base.join("Target/resource-table.json"),
-
 		&Resource_Table,
 	)
 	.map_err(|Each| -> Box<dyn std::error::Error> { Each.into() })?;
@@ -231,15 +222,12 @@ pub(crate) fn Run(
 	let Resource_Constants =
 		Rest::Bundle::ResourceTable::Collect::Include_From_Graph(
 			&Graph,
-
 			"Tauri-Embed",
-
 			"Target/frontend",
 		);
 
 	Rest::Bundle::ResourceTable::Materialize::Rust(
 		&Resource_Constants,
-
 		&Base.join("Target/resource-constants.rs"),
 	)
 	.map_err(|Each| -> Box<dyn std::error::Error> { Each.into() })?;
@@ -263,7 +251,6 @@ pub(crate) fn Run(
 /// so a new embedded source cannot be materialized without also being pruned
 /// and validated here.
 fn Expected_Set(Base:&std::path::Path) -> std::collections::BTreeSet<String> {
-
 	let mut Expected = std::collections::BTreeSet::new();
 
 	for (Source, Prefix) in
@@ -286,7 +273,6 @@ fn Add(
 
 	Prefix:&str,
 ) {
-
 	let Ok(Meta) = std::fs::symlink_metadata(Source) else {
 		return;
 	};
@@ -308,7 +294,6 @@ fn Walk_Source(
 
 	Prefix:&str,
 ) {
-
 	let Ok(Entries) = std::fs::read_dir(Dir) else {
 		return;
 	};
@@ -340,7 +325,6 @@ fn Walk_Target(
 
 	Dirs:&mut Vec<std::path::PathBuf>,
 ) {
-
 	let Ok(Entries) = std::fs::read_dir(Dir) else {
 		return;
 	};
@@ -370,7 +354,6 @@ fn Walk_Target(
 /// `HostEntries` facts through the one `Rest::Bundle::ResourceTable` owner
 /// (the same table `Build::Resolution::Host::Resolve` reads), not a hand list.
 fn Required() -> Vec<String> {
-
 	let mut Required:Vec<String> =
 		Rest::Bundle::ResourceTable::Collect::From_Host("Tauri-Embed")
 			.Rows
@@ -398,7 +381,6 @@ fn Required() -> Vec<String> {
 fn Missing_Required(
 	Graph:&Rest::Bundle::AssetGraph::Model::Graph,
 ) -> Vec<String> {
-
 	Required()
 		.into_iter()
 		.filter(|To| {
@@ -424,14 +406,12 @@ fn Missing_Required(
 /// entry (classification-driven), plus the three workbench boot entries Rest
 /// declares in `Bundle::Workbench::Entries`.
 fn Hot(Relative:&str) -> bool {
-
 	Rest::Bundle::ResourceTable::Classify::Hot(Relative)
 }
 
 /// Report one build-time note as a Cargo warning inside a build script and on
 /// stderr otherwise.
 fn Note(Message:&str) {
-
 	if std::env::var_os("CARGO").is_some() {
 		println!("cargo:warning={Message}");
 	} else {

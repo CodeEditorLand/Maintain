@@ -20,7 +20,6 @@ pub fn Fn(
 
 	Path:&str,
 ) -> Result<Vec<Realization::Struct>, Vec<String>> {
-
 	crate::Derive::Editor::Parse::Fn::Fn(Text, Path, Extractor)
 		.map(|Each| Each.Records)
 }

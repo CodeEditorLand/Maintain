@@ -3,7 +3,6 @@
 /// The command a run executes: the caller's when non-empty, else `pnpm tauri
 /// dev` for a debug environment and `pnpm dev` otherwise.
 pub(crate) fn Fn(Config:&RunConfig) -> Vec<String> {
-
 	match Config.Command.is_empty() {
 		false => Config.Command.clone(),
 
@@ -12,9 +11,7 @@ pub(crate) fn Fn(Config:&RunConfig) -> Vec<String> {
 				true => {
 					vec![
 						"pnpm".to_string(),
-
 						"tauri".to_string(),
-
 						"dev".to_string(),
 					]
 				},

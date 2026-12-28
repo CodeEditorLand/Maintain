@@ -19,13 +19,11 @@
 /// one `impl` per contract struct with a `todo!()` method per operation - and
 /// digest it.
 pub(crate) fn Fn(Context:&Context) -> Result<Outcome, String> {
-
 	let Contract = Context.Root.join("Target/Substitute/Contract.rs");
 
 	let Text = std::fs::read_to_string(&Contract).map_err(|Cause| {
 		format!(
 			"lower refused: contract file is absent: {}: {Cause}",
-
 			Contract.display()
 		)
 	})?;
@@ -80,9 +78,7 @@ pub(crate) fn Fn(Context:&Context) -> Result<Outcome, String> {
 						match Traits.last_mut() {
 							Some(Last) => {
 								if !Method.is_empty()
-
 									&& !Last.1.iter().any(|Each| Each == Method)
-
 								{
 									Last.1.push(Method.to_string());
 								}
@@ -102,7 +98,6 @@ pub(crate) fn Fn(Context:&Context) -> Result<Outcome, String> {
 		match Trimmed
 			.strip_prefix("/// operation ")
 			.or_else(|| Trimmed.strip_prefix("// operation "))
-
 		{
 			Some(Rest) => {
 				match Rest.split_once("::") {
@@ -202,7 +197,6 @@ pub(crate) fn Fn(Context:&Context) -> Result<Outcome, String> {
 			std::fs::create_dir_all(Parent).map_err(|Cause| {
 				format!(
 					"lower refused: cannot create `{}`: {Cause}",
-
 					Parent.display()
 				)
 			})?;
@@ -231,9 +225,7 @@ pub(crate) fn Fn(Context:&Context) -> Result<Outcome, String> {
 use std::path::PathBuf;
 
 use bbtree::unsync::BBTreeMap;
-
 use proc_macro2::TokenStream;
-
 use quote::{format_ident, quote};
 
 use crate::Build::Driver::{
@@ -265,5 +257,4 @@ use crate::Build::Driver::{
 		},
 	},
 };
-
 use self::Fn as Lower;

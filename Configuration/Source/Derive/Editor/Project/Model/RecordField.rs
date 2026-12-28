@@ -12,7 +12,6 @@
 /// One named value in a record literal.
 #[derive(Serialize, Deserialize, Clone, Debug, PartialEq)]
 pub struct Struct {
-
 	/// The key, in upstream spelling.
 	pub Name:String,
 

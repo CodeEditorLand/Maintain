@@ -18,7 +18,6 @@
 ///
 /// Returns a message naming the first missing, duplicate or invalid bag key.
 pub fn Fn(Manifest:&Manifest) -> Result<Vec<Row>, String> {
-
 	let Bag = Manifest
 		.Interfaces
 		.iter()
@@ -35,7 +34,6 @@ pub fn Fn(Manifest:&Manifest) -> Result<Vec<Row>, String> {
 		if !Keys.insert(Key.Name.as_str()) {
 			return Err(format!(
 				"bag key {} appears more than once in {}",
-
 				Key.Name, Bag.Name
 			));
 		}
@@ -84,7 +82,6 @@ pub fn Fn(Manifest:&Manifest) -> Result<Vec<Row>, String> {
 
 /// Turn one bag key into a Rust enum variant name.
 fn IdentifierFor(Key:&str) -> Result<String, String> {
-
 	let mut Chars = Key.chars();
 
 	let First = Chars.next().ok_or_else(|| "bag key is empty".to_string())?;
@@ -108,5 +105,4 @@ fn IdentifierFor(Key:&str) -> Result<String, String> {
 use std::collections::BTreeSet;
 
 use super::Row::Struct as Row;
-
 use crate::Codegen::Generator::Services::Record::Manifest::Struct as Manifest;

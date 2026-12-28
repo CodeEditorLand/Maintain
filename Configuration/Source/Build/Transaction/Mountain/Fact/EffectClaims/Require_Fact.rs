@@ -7,12 +7,9 @@
 ///
 /// Returns a message naming the absent fact when `At` is not a file.
 pub fn Fn(At:&Path) -> Result<(), String> {
-
 	crate::Build::Transaction::Mountain::Pipeline::Require_Fact::Fn(
 		At,
-
 		"effect claim",
-
 		File,
 	)
 }
@@ -25,7 +22,6 @@ use std::{
 use Compositional::Build::Build::Struct as Build;
 
 use self::Fn as Require_Fact;
-
 use crate::Build::Transaction::Mountain::{
 	Fact::EffectClaims::{
 		EmitEffectClaims::Fn as EmitEffectClaims,

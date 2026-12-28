@@ -322,7 +322,6 @@ fn Collection_Sets_And_Register_Instance() {
 
 #[test]
 fn Refined_Decorators_Resolve_Across_Modules() {
-
 	let ThemeModule = "vs/platform/theme/common/themeService.ts";
 
 	let CommonModule =
@@ -346,9 +345,7 @@ fn Refined_Decorators_Resolve_Across_Modules() {
 
 	let mut ImportsByModule:BTreeMap<
 		String,
-
 		BTreeMap<String, ServiceGraph::Model::ImportBinding>,
-
 	> = BTreeMap::new();
 
 	ImportsByModule.insert(
@@ -376,7 +373,6 @@ fn Refined_Decorators_Resolve_Across_Modules() {
 
 	RefinedByModule.insert(
 		CommonModule.to_string(),
-
 		ServiceGraph::ParseRefinedDecorators::Fn(CommonText),
 	);
 
@@ -386,19 +382,14 @@ fn Refined_Decorators_Resolve_Across_Modules() {
 			.expect("common module is indexed")
 			.get("IWorkbenchThemeService")
 			.expect("refined alias exists"),
-
 		"IThemeService"
 	);
 
 	let Resolver = ServiceGraph::CreateDecoratorResolver::Fn(
 		&ByModule,
-
 		&BySymbol,
-
 		&ImportsByModule,
-
 		&RefinedByModule,
-
 		"/repo/vs",
 	);
 
@@ -411,63 +402,40 @@ fn Refined_Decorators_Resolve_Across_Modules() {
 
 #[test]
 fn Bag_Declaration_Reads_Top_Level_Keys() {
-
 	let Text = [
 		"interface CelServicesProbe {",
-
 		"\tNotification?: {",
-
 		"\t\tnotify?: (Options: unknown) => void;",
-
 		"\t\tinner?: string;",
-
 		"\t};",
-
 		"\tQuickInputService?: CelServicesProbe[\"QuickInput\"];",
-
 		"\treadonly File?: Record<string, unknown>;",
-
 		"}",
-
 		"",
-
 		"interface Other {",
-
 		"\tOtherKey?: string;",
-
 		"}",
 	]
 	.join("\n");
 
 	assert_eq!(
 		ServiceGraph::ParseBagDeclaration::Fn(&Text),
-
 		vec!["Notification", "QuickInputService"]
 	);
 }
 
 #[test]
 fn Accessor_Bag_Keys_Skips_Nested_Literals_Strings_And_Comments() {
-
 	let Text = [
 		"globalThis.__CEL_SERVICES__ = {",
-
 		"\tActivity: Resolve(InstantiationService, IActivityService),",
-
 		"\t// Commented: NotAKey,",
-
 		"\tApplyTestCoverage: (Run, TaskID) => {",
-
 		"\t\tconst Nested = { Inner: 1 };",
-
 		"\t\treturn `${Nested.Inner}`;",
-
 		"\t},",
-
 		"\tFile: (() => { return null; })(),",
-
 		"\tQuickInput,",
-
 		"};",
 	]
 	.join("\n");
@@ -478,39 +446,25 @@ fn Accessor_Bag_Keys_Skips_Nested_Literals_Strings_And_Comments() {
 
 	assert_eq!(
 		Keys,
-
 		vec!["Activity", "ApplyTestCoverage", "File", "QuickInput"]
 	);
 }
 
 #[test]
 fn Accessor_Bag_Keys_Recognizes_Object_Literal_Getters() {
-
 	let Text = [
 		"globalThis.__CEL_SERVICES__ = {",
-
 		"\tActivity: Resolve(InstantiationService, IActivityService),",
-
 		"\tget MainThreadLanguages() {",
-
 		"\t\treturn CreateMainThreadLanguagesDelegate(InstantiationService);",
-
 		"\t},",
-
 		"\tMethod() {",
-
 		"\t\treturn 1;",
-
 		"\t},",
-
 		"\tset Writable(Value) {",
-
 		"\t\tthis._value = Value;",
-
 		"\t},",
-
 		"\t...Spread,",
-
 		"};",
 	]
 	.join("\n");
@@ -524,7 +478,6 @@ fn Accessor_Bag_Keys_Recognizes_Object_Literal_Getters() {
 
 #[test]
 fn Accessor_Bag_Keys_Sees_The_Lazy_MainThreadLanguages_Getter() {
-
 	let Accessor = include_str!(
 		"../../Rest/Configuration/Source/Rewrite/Program/Payload/CELExposeAccessor.ts"
 	);
@@ -533,26 +486,22 @@ fn Accessor_Bag_Keys_Sees_The_Lazy_MainThreadLanguages_Getter() {
 
 	assert!(
 		Keys.iter().any(|Key| Key == "MainThreadLanguages"),
-
 		"CELExposeAccessor's `get MainThreadLanguages()` getter must count as a populated __CEL_SERVICES__ key"
 	);
 }
 
 #[test]
 fn Accessor_Resolves_List_Distinct_Decorators() {
-
 	let Text = "Resolve(InstantiationService, IFileService); Resolve( InstantiationService, IFileService ); Resolve(InstantiationService, IProductService,);";
 
 	assert_eq!(
 		ServiceGraph::ParseAccessorResolves::Fn(Text),
-
 		vec!["IFileService", "IProductService"]
 	);
 }
 
 #[test]
 fn Disabled_Impact_Reports_Service_Left_Without_Registrant() {
-
 	let mut Graph = Empty_Graph();
 
 	Graph.Registrations = vec![
@@ -575,7 +524,6 @@ fn Disabled_Impact_Reports_Service_Left_Without_Registrant() {
 
 			mode:String::from("Delayed"),
 		},
-
 		ServiceGraph::Model::Registration {
 			kind:String::from("registerSingleton"),
 
@@ -595,7 +543,6 @@ fn Disabled_Impact_Reports_Service_Left_Without_Registrant() {
 
 			mode:String::from("Delayed"),
 		},
-
 		ServiceGraph::Model::Registration {
 			kind:String::from("registerSingleton"),
 
@@ -613,7 +560,6 @@ fn Disabled_Impact_Reports_Service_Left_Without_Registrant() {
 
 			mode:String::from("Delayed"),
 		},
-
 		ServiceGraph::Model::Registration {
 			kind:String::from("registerSingleton"),
 
@@ -637,19 +583,16 @@ fn Disabled_Impact_Reports_Service_Left_Without_Registrant() {
 
 	Graph.RegistrantsByID.insert(
 		String::from("workbenchIssueService"),
-
 		vec![Graph.Registrations[0].clone()],
 	);
 
 	Graph.RegistrantsByID.insert(
 		String::from("sharedService"),
-
 		vec![Graph.Registrations[1].clone(), Graph.Registrations[2].clone()],
 	);
 
 	Graph.RegistrantsByID.insert(
 		String::from("localOnlyService"),
-
 		vec![Graph.Registrations[3].clone()],
 	);
 
@@ -667,7 +610,6 @@ fn Disabled_Impact_Reports_Service_Left_Without_Registrant() {
 
 			Context:String::from("browser/common"),
 		},
-
 		ServiceGraph::Model::Consumer {
 			Service:String::from(
 				"workbenchIssueService@vs/workbench/contrib/issue/common/issue.ts",
@@ -681,7 +623,6 @@ fn Disabled_Impact_Reports_Service_Left_Without_Registrant() {
 
 			Context:String::from("browser/common"),
 		},
-
 		ServiceGraph::Model::Consumer {
 			Service:String::from(
 				"localOnlyService@vs/workbench/contrib/update/browser/update.ts",
@@ -699,12 +640,10 @@ fn Disabled_Impact_Reports_Service_Left_Without_Registrant() {
 
 	let Impact = ServiceGraph::DisabledImpact::Fn(
 		&Graph,
-
 		&[
 			String::from(
 				"workbench/contrib/issue/browser/issue.contribution.js",
 			),
-
 			String::from(
 				"workbench/contrib/update/browser/update.contribution.js",
 			),
@@ -713,7 +652,6 @@ fn Disabled_Impact_Reports_Service_Left_Without_Registrant() {
 
 	assert_eq!(
 		Impact,
-
 		vec![ServiceGraph::DisabledImpactEntry::Struct {
 			service:String::from("workbenchIssueService"),
 
@@ -730,35 +668,26 @@ fn Disabled_Impact_Reports_Service_Left_Without_Registrant() {
 
 #[test]
 fn State_Consumers_Keep_Nested_Generic_Types_Whole() {
-
 	let Text = [
 		"fn a(state: State<'_, Arc<ApplicationState>>) {}",
-
 		"fn b(port: State<'_, DNSPort>) {}",
-
 		"fn c(state: State<Foo>) {}",
-
 		"fn d() { let value = app.state::<Bar>(); }",
 	]
 	.join("\n");
 
 	assert_eq!(
 		ServiceGraph::ParseStateConsumers::Fn(&Text),
-
 		vec!["Arc<ApplicationState>", "DNSPort", "Foo", "Bar"]
 	);
 }
 
 #[test]
 fn State_Consumers_Skip_Nested_State_Call_And_Comments() {
-
 	let Text = [
 		"//! - `State<'_, GhostState>` is documented only.",
-
 		"/* State<'_, OtherGhost> */",
-
 		"fn real(state: State<'_, RealState>) {}",
-
 		"fn nested() { let value = app.state::<Arc<Runtime>>(); }",
 	]
 	.join("\n");
@@ -768,32 +697,22 @@ fn State_Consumers_Skip_Nested_State_Call_And_Comments() {
 
 #[test]
 fn Manage_Calls_Keep_Nested_Arguments_Whole() {
-
 	let Text = [
 		"fn Boot() {",
-
 		"    app.manage(service_registry);",
-
 		"    app_handle.manage(Reporter::Clone::Fn(&ReporterState::Fn(runtime)));",
-
 		"    Builder.manage(Prepared.AppStateArc.clone());",
-
 		"    app.manage(DNSPort::Struct(0));",
-
 		"}",
 	]
 	.join("\n");
 
 	assert_eq!(
 		ServiceGraph::ParseManageCalls::Fn(&Text),
-
 		vec![
 			"service_registry",
-
 			"Reporter::Clone::Fn(&ReporterState::Fn(runtime))",
-
 			"Prepared.AppStateArc.clone()",
-
 			"DNSPort::Struct(0)",
 		]
 	);
@@ -801,16 +720,11 @@ fn Manage_Calls_Keep_Nested_Arguments_Whole() {
 
 #[test]
 fn Rust_Aliases_And_Type_Names() {
-
 	let Text = [
 		"use crate::state::SharedApplicationState::Type as SharedApplicationState;",
-
 		"use crate::Binary::ServiceRegistry::Struct as ServiceRegistryFn;",
-
 		"pub struct Prepared { pub AppStateArc: SharedApplicationState }",
-
 		"pub enum Mode { A }",
-
 		"pub type Shared = Arc<Mutex<State>>;",
 	]
 	.join("\n");
@@ -822,13 +736,11 @@ fn Rust_Aliases_And_Type_Names() {
 			.get("SharedApplicationState")
 			.expect("plain alias is read")
 			.as_str(),
-
 		"crate::state::SharedApplicationState::Type"
 	);
 
 	assert_eq!(
 		Aliases.get("ServiceRegistryFn").expect("plain alias is read").as_str(),
-
 		"crate::Binary::ServiceRegistry::Struct"
 	);
 
@@ -843,7 +755,6 @@ fn Rust_Aliases_And_Type_Names() {
 
 #[test]
 fn Tauri_Managed_State_Types_Derived_From_Rust_Source() {
-
 	let Root = std::env::temp_dir()
 		.join(format!("land-service-graph-{}", std::process::id()));
 
@@ -853,17 +764,14 @@ fn Tauri_Managed_State_Types_Derived_From_Rust_Source() {
 
 	std::fs::write(
 		Root.join("state").join("SharedApplicationState.rs"),
-
 		"pub type Type = Arc<ApplicationState>;\n",
 	)
 	.expect("writes shared state");
 
 	std::fs::write(
 		Root.join("state").join("Prepared.rs"),
-
 		[
 			"use crate::state::SharedApplicationState::Type as SharedApplicationState;",
-
 			"pub struct Struct { pub AppStateArc:SharedApplicationState }",
 		]
 		.join("\n"),
@@ -872,24 +780,15 @@ fn Tauri_Managed_State_Types_Derived_From_Rust_Source() {
 
 	std::fs::write(
 		Root.join("main.rs"),
-
 		[
 			"use crate::state::Prepared::Struct as Prepared;",
-
 			"pub struct ApplicationRunTime {}",
-
 			"pub struct DNSPort(pub u16);",
-
 			"fn boot(prepared: Prepared) {",
-
 			"  let Runtime = Arc::new(ApplicationRunTime::Create(1));",
-
 			"  app.manage(Runtime.clone());",
-
 			"  app.manage(prepared.AppStateArc.clone());",
-
 			"  app.manage(DNSPort::Struct(0));",
-
 			"}",
 		]
 		.join("\n"),
@@ -928,7 +827,6 @@ fn Tauri_Managed_State_Types_Derived_From_Rust_Source() {
 
 	assert_eq!(
 		ProviderTypes,
-
 		vec!["Arc<ApplicationRunTime>", "Arc<ApplicationState>", "DNSPort"]
 	);
 
@@ -938,7 +836,6 @@ fn Tauri_Managed_State_Types_Derived_From_Rust_Source() {
 			.iter()
 			.map(|Each| Each.Type.clone())
 			.collect::<Vec<_>>(),
-
 		vec!["GhostState"]
 	);
 
@@ -949,7 +846,6 @@ fn Tauri_Managed_State_Types_Derived_From_Rust_Source() {
 
 #[test]
 fn Profile_Reachability_Filters_Unused_Services_By_Side() {
-
 	let Unused = vec![
 		ServiceGraph::Model::UnusedService {
 			id:String::from("browserOnly"),
@@ -968,7 +864,6 @@ fn Profile_Reachability_Filters_Unused_Services_By_Side() {
 				kind:String::from("registerSingleton"),
 			}],
 		},
-
 		ServiceGraph::Model::UnusedService {
 			id:String::from("nodeOnly"),
 
@@ -980,7 +875,6 @@ fn Profile_Reachability_Filters_Unused_Services_By_Side() {
 
 			registrations:Vec::new(),
 		},
-
 		ServiceGraph::Model::UnusedService {
 			id:String::from("bothSides"),
 
@@ -992,7 +886,6 @@ fn Profile_Reachability_Filters_Unused_Services_By_Side() {
 
 			registrations:Vec::new(),
 		},
-
 		ServiceGraph::Model::UnusedService {
 			id:String::from("unknownSide"),
 
@@ -1022,7 +915,6 @@ fn Profile_Reachability_Filters_Unused_Services_By_Side() {
 
 	let Browser = ServiceGraph::ProfileReachability::Fn(
 		&Result,
-
 		&ServiceGraph::Profile::Struct {
 			ReachableSides:vec![String::from("browser")],
 			..ServiceGraph::Profile::Struct::default()
@@ -1037,7 +929,6 @@ fn Profile_Reachability_Filters_Unused_Services_By_Side() {
 			.iter()
 			.map(|Candidate| Candidate.id.clone())
 			.collect::<Vec<_>>(),
-
 		vec!["browserOnly", "bothSides"]
 	);
 
@@ -1045,7 +936,6 @@ fn Profile_Reachability_Filters_Unused_Services_By_Side() {
 
 	let Node = ServiceGraph::ProfileReachability::Fn(
 		&Result,
-
 		&ServiceGraph::Profile::Struct {
 			ReachableSides:vec![String::from("node")],
 			DisabledModules:Vec::new(),
@@ -1058,14 +948,12 @@ fn Profile_Reachability_Filters_Unused_Services_By_Side() {
 			.iter()
 			.map(|Candidate| Candidate.id.clone())
 			.collect::<Vec<_>>(),
-
 		vec!["nodeOnly", "bothSides", "unknownSide"]
 	);
 }
 
 #[test]
 fn Validate_Land_Root_Reports_Summary() {
-
 	let Root = LibraryMaintain::Runtime::Root::Fn::Fn()
 		.expect("Land root is above the test working directory");
 
@@ -1091,11 +979,8 @@ fn Validate_Land_Root_Reports_Summary() {
 	for Finding in &Result.Findings {
 		assert!(
 			Finding.severity == "error" || Finding.severity == "warning",
-
 			"unexpected severity {} for {}",
-
 			Finding.severity,
-
 			Finding.id
 		);
 
@@ -1106,37 +991,24 @@ fn Validate_Land_Root_Reports_Summary() {
 
 	let Report = ServiceGraph::Report::JSON::Fn(
 		&Result,
-
 		&[String::from(
 			"workbench/contrib/issue/browser/issue.contribution.js",
 		)],
-
 		&[String::from("browser")],
 	);
 
 	for Key in [
 		"ok",
-
 		"summary",
-
 		"findings",
-
 		"unused",
-
 		"dynamicOnly",
-
 		"duplicateIDs",
-
 		"duplicateSymbols",
-
 		"multiRegistrant",
-
 		"bag",
-
 		"tauri",
-
 		"disabledImpact",
-
 		"profile",
 	] {
 		assert!(Report.get(Key).is_some(), "report key {Key} is missing");

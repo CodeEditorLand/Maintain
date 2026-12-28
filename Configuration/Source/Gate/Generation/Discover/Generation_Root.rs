@@ -11,7 +11,6 @@
 
 /// Resolve the Land root for one generation check.
 pub fn Fn() -> Result<PathBuf, String> {
-
 	crate::Runtime::Root::Fn::Fn().map_err(|Each| Each.to_string())
 }
 

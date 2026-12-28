@@ -11,23 +11,19 @@
 
 /// The generation registry check at an explicit root.
 pub fn Fn(LandRoot:&Path) -> Result<(), String> {
-
 	let Ledger =
 		crate::Gate::Generation::Discover::Generation_Read::Fn(LandRoot)?;
 
 	if Ledger.Schema != "Land.Generation/1" {
 		return Err(format!(
 			"generation ledger schema `{}` is not `Land.Generation/1`",
-
 			Ledger.Schema
 		));
 	}
 
 	let mut Owners:BBTreeMap<
 		&str,
-
 		&crate::Gate::Generation::Model::Generation_Owner::Struct,
-
 	> = BBTreeMap::new();
 
 	for Owner in &Ledger.Owners {
@@ -38,7 +34,6 @@ pub fn Fn(LandRoot:&Path) -> Result<(), String> {
 		if Owners.insert(Owner.Name.as_str(), Owner).is_some() {
 			return Err(format!(
 				"generation owner `{}` is declared twice",
-
 				Owner.Name
 			));
 		}
@@ -46,7 +41,6 @@ pub fn Fn(LandRoot:&Path) -> Result<(), String> {
 		if Owner.Provides.is_empty() {
 			return Err(format!(
 				"generation owner `{}` provides nothing",
-
 				Owner.Name
 			));
 		}
@@ -56,7 +50,6 @@ pub fn Fn(LandRoot:&Path) -> Result<(), String> {
 		if Owner.Root != Expected {
 			return Err(format!(
 				"generation owner `{}` root `{}` does not match `{Expected}`",
-
 				Owner.Name, Owner.Root
 			));
 		}
@@ -64,7 +57,6 @@ pub fn Fn(LandRoot:&Path) -> Result<(), String> {
 		if !LandRoot.join(&Owner.Root).is_dir() {
 			return Err(format!(
 				"generation owner `{}` root `{}` is missing",
-
 				Owner.Name, Owner.Root
 			));
 		}
@@ -73,15 +65,11 @@ pub fn Fn(LandRoot:&Path) -> Result<(), String> {
 			.join(&Owner.Root)
 			.join(Common::Surface::Path::Roots::SourceRoot::Const)
 			.is_dir()
-
 		{
 			return Err(format!(
 				"generation owner `{}` root `{}` has no `{}` source tree",
-
 				Owner.Name,
-
 				Owner.Root,
-
 				Common::Surface::Path::Roots::SourceRoot::Const
 			));
 		}
@@ -92,27 +80,18 @@ pub fn Fn(LandRoot:&Path) -> Result<(), String> {
 	for Row in &Ledger.Generators {
 		for (Field, Value) in [
 			("ID", &Row.ID),
-
 			("Owner", &Row.Owner),
-
 			("Producer", &Row.Producer),
-
 			("Source", &Row.Source),
-
 			("Status", &Row.Status),
-
 			("Model", &Row.Model),
-
 			("Renderer", &Row.Renderer),
-
 			("Effect", &Row.Effect),
-
 			("Gate", &Row.Gate),
 		] {
 			if Value.is_empty() {
 				return Err(format!(
 					"generation row `{}` has an empty {Field}",
-
 					Row.ID
 				));
 			}
@@ -121,31 +100,26 @@ pub fn Fn(LandRoot:&Path) -> Result<(), String> {
 		if !IDs.insert(Row.ID.as_str()) {
 			return Err(format!(
 				"generation row `{}` is declared twice",
-
 				Row.ID
 			));
 		}
 
 		if !matches!(
 			Row.Status.as_str(),
-
 			"Registered" | "Migrated" | "Legacy" | "Retired"
 		) {
 			return Err(format!(
 				"generation row `{}` has unknown Status `{}`",
-
 				Row.ID, Row.Status
 			));
 		}
 
 		if !matches!(
 			Row.Renderer.as_str(),
-
 			"tsrs" | "Template" | "Quote" | "Serde" | "JSON" | "Raw"
 		) {
 			return Err(format!(
 				"generation row `{}` has unknown Renderer `{}`",
-
 				Row.ID, Row.Renderer
 			));
 		}
@@ -153,7 +127,6 @@ pub fn Fn(LandRoot:&Path) -> Result<(), String> {
 		let Some(Owner) = Owners.get(Row.Owner.as_str()) else {
 			return Err(format!(
 				"generation row `{}` names unknown owner `{}`",
-
 				Row.ID, Row.Owner
 			));
 		};
@@ -165,7 +138,6 @@ pub fn Fn(LandRoot:&Path) -> Result<(), String> {
 		if !LandRoot.join(&Row.Source).is_file() {
 			return Err(format!(
 				"generation row `{}` source `{}` is missing",
-
 				Row.ID, Row.Source
 			));
 		}
@@ -173,7 +145,6 @@ pub fn Fn(LandRoot:&Path) -> Result<(), String> {
 		if !Row.Source.starts_with(&format!("{}/", Owner.Root)) {
 			return Err(format!(
 				"generation row `{}` source `{}` is outside owner root `{}`",
-
 				Row.ID, Row.Source, Owner.Root
 			));
 		}
@@ -207,9 +178,7 @@ pub fn Fn(LandRoot:&Path) -> Result<(), String> {
 		if Rows.len() != 1 {
 			return Err(format!(
 				"discovered generator `{}` has {} registry rows, expected 1",
-
 				Each.ID,
-
 				Rows.len()
 			));
 		}
@@ -219,7 +188,6 @@ pub fn Fn(LandRoot:&Path) -> Result<(), String> {
 		if Row.Status == "Retired" {
 			return Err(format!(
 				"discovered generator `{}` is marked Retired",
-
 				Each.ID
 			));
 		}
@@ -227,7 +195,6 @@ pub fn Fn(LandRoot:&Path) -> Result<(), String> {
 		if Row.Source != Each.Source {
 			return Err(format!(
 				"generator `{}` source `{}` differs from discovery `{}`",
-
 				Each.ID, Row.Source, Each.Source
 			));
 		}
@@ -235,7 +202,6 @@ pub fn Fn(LandRoot:&Path) -> Result<(), String> {
 		if Row.Producer != Each.Producer {
 			return Err(format!(
 				"generator `{}` producer `{}` differs from discovery `{}`",
-
 				Each.ID, Row.Producer, Each.Producer
 			));
 		}
@@ -254,7 +220,6 @@ pub fn Fn(LandRoot:&Path) -> Result<(), String> {
 
 		return Err(format!(
 			"generation row `{}` is stale: no discovered generator",
-
 			Row.ID
 		));
 	}
@@ -268,17 +233,13 @@ pub fn Fn(LandRoot:&Path) -> Result<(), String> {
 
 		for (Field, Value) in [
 			("Version", &Row.Version),
-
 			("Schema", &Row.Schema),
-
 			("Regen", &Row.Regen),
-
 			("Policy", &Row.Policy),
 		] {
 			if Value.is_empty() {
 				return Err(format!(
 					"generation row `{}` has an empty {Field}",
-
 					Row.ID
 				));
 			}
@@ -287,7 +248,6 @@ pub fn Fn(LandRoot:&Path) -> Result<(), String> {
 		if !crate::Provenance::Contract::Policy_Allowed(&Row.Policy) {
 			return Err(format!(
 				"generation row `{}` has unknown Policy `{}`",
-
 				Row.ID, Row.Policy
 			));
 		}
@@ -304,13 +264,10 @@ pub fn Fn(LandRoot:&Path) -> Result<(), String> {
 		}
 
 		if !Row.Certificate.is_empty()
-
 			&& !LandRoot.join(&Row.Certificate).is_file()
-
 		{
 			return Err(format!(
 				"generation row `{}` certificate `{}` is missing",
-
 				Row.ID, Row.Certificate
 			));
 		}
@@ -321,25 +278,17 @@ pub fn Fn(LandRoot:&Path) -> Result<(), String> {
 	for Row in &Ledger.Artifacts {
 		for (Field, Value) in [
 			("ID", &Row.ID),
-
 			("Domain", &Row.Domain),
-
 			("Producer", &Row.Producer),
-
 			("Source", &Row.Source),
-
 			("Version", &Row.Version),
-
 			("Schema", &Row.Schema),
-
 			("Regen", &Row.Regen),
-
 			("Policy", &Row.Policy),
 		] {
 			if Value.is_empty() {
 				return Err(format!(
 					"artifact row `{}` has an empty {Field}",
-
 					Row.ID
 				));
 			}
@@ -348,7 +297,6 @@ pub fn Fn(LandRoot:&Path) -> Result<(), String> {
 		if !IDs.insert(Row.ID.as_str()) {
 			return Err(format!(
 				"artifact row `{}` id is already declared",
-
 				Row.ID
 			));
 		}
@@ -356,7 +304,6 @@ pub fn Fn(LandRoot:&Path) -> Result<(), String> {
 		if !LandRoot.join(&Row.Source).is_file() {
 			return Err(format!(
 				"artifact row `{}` source `{}` is missing",
-
 				Row.ID, Row.Source
 			));
 		}
@@ -364,7 +311,6 @@ pub fn Fn(LandRoot:&Path) -> Result<(), String> {
 		if !crate::Provenance::Contract::Policy_Allowed(&Row.Policy) {
 			return Err(format!(
 				"artifact row `{}` has unknown Policy `{}`",
-
 				Row.ID, Row.Policy
 			));
 		}
@@ -381,13 +327,10 @@ pub fn Fn(LandRoot:&Path) -> Result<(), String> {
 		}
 
 		if !Row.Certificate.is_empty()
-
 			&& !LandRoot.join(&Row.Certificate).is_file()
-
 		{
 			return Err(format!(
 				"artifact row `{}` certificate `{}` is missing",
-
 				Row.ID, Row.Certificate
 			));
 		}

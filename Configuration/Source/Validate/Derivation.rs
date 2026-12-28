@@ -58,7 +58,6 @@ use crate::Validate::{
 /// Typed fact-derivation inventory.
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
 pub struct Fact_Inventory {
-
 	/// Table names derived from the generator source.
 	pub Expected:Vec<String>,
 
@@ -87,7 +86,6 @@ pub struct Fact_Inventory {
 /// Typed certificate freshness report.
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
 pub struct Certificate_Report {
-
 	/// Typed drift findings from `Hosted::Derivation::Drift`: certificate
 	/// drift/problem, stale/missing artifact outputs; empty when fresh.
 	pub Findings:Vec<Hosted::Derivation::Drift::Finding>,
@@ -108,7 +106,6 @@ pub struct Certificate_Report {
 /// Typed profile/feature matrix report.
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
 pub struct Matrix_Report {
-
 	/// Plan profiles observed.
 	pub Plan_Profiles:usize,
 
@@ -139,7 +136,6 @@ pub struct Matrix_Report {
 
 /// The typed-derivation seam consumed by the validation harness.
 pub trait Provider {
-
 	/// Fact-table inventory from the shared Deriver or the file artifacts.
 	fn Facts(&self) -> Result<Fact_Inventory, String>;
 
@@ -160,21 +156,18 @@ pub trait Provider {
 /// KnowledgeDCE derivation is computed once and served from the machine's
 /// memory cache when both the certificate and matrix checks ask for it.
 struct Shared_Provider {
-
 	Root:PathBuf,
 
 	Machine:Hosted::Derivation::Machine,
 }
 
 fn String_Field(Value:&serde_json::Value, Key:&str) -> Option<String> {
-
 	Value.get(Key).and_then(serde_json::Value::as_str).map(str::to_string)
 }
 
 fn Show<'a>(Value:Option<&'a str>) -> &'a str { Value.unwrap_or("undefined") }
 
 fn Fact_Inventory_Of(Root:&Path) -> Result<Fact_Inventory, String> {
-
 	let Registry = Read_JSON(
 		&Root.join("Element/Maintain/Configuration/Validate/Derivations.json"),
 	)?;
@@ -209,14 +202,10 @@ fn Fact_Inventory_Of(Root:&Path) -> Result<Fact_Inventory, String> {
 		Some(Row) => {
 			(
 				true,
-
 				format!(
 					"matched={} scanned={} skipped={}",
-
 					Row.Matched.len(),
-
 					Row.Scanned,
-
 					Row.Skipped
 				),
 			)
@@ -260,7 +249,6 @@ fn Check_Certificate_Catalog(
 
 	ID:&str,
 ) -> Result<Option<Certificate_Report>, String> {
-
 	let Some(Entry) = crate::Derivation::Catalog::Find(ID) else {
 		return Err(format!(
 			"certificate '{ID}': not a registered derivation catalog domain"
@@ -308,13 +296,9 @@ fn Check_Certificate_Catalog(
 
 	let mut Findings = Hosted::Derivation::Drift::Verify_Certificate_With(
 		Root,
-
 		Relative,
-
 		&Certificate,
-
 		&Generator,
-
 		crate::Provenance::Digest::Resolve_Certificate_Row(&Certificate, Root),
 	);
 
@@ -334,11 +318,8 @@ fn Check_Certificate_Catalog(
 
 				Findings.push(Hosted::Derivation::Drift::Finding::New(
 					Kind,
-
 					Subject,
-
 					format!("{Each}; run `{Regen}`"),
-
 					&Regen,
 				));
 			}
@@ -347,11 +328,8 @@ fn Check_Certificate_Catalog(
 		Err(Error) => {
 			Findings.push(Hosted::Derivation::Drift::Finding::New(
 				Hosted::Derivation::Drift::Kind::CertificateProblem,
-
 				Relative,
-
 				format!("artifact check: {Error}; run `{Regen}`"),
-
 				&Regen,
 			))
 		},
@@ -392,7 +370,6 @@ fn Build_Matrix(
 
 	Plan:&serde_json::Value,
 ) -> Result<Matrix_Report, String> {
-
 	let Empty = serde_json::Map::new();
 
 	let Profiles = Plan
@@ -436,9 +413,7 @@ fn Build_Matrix(
 				if Plan_Value.as_deref() != Generated_Value {
 					Descriptor_Findings.push(format!(
 						"{Name}: {Field} plan='{}' descriptor='{}'",
-
 						Show(Plan_Value.as_deref()),
-
 						Show(Generated_Value)
 					));
 				}
@@ -448,9 +423,7 @@ fn Build_Matrix(
 
 		Compare_String(
 			"CargoProfile",
-
 			"CargoProfile",
-
 			Generated.Cargo_Profile.as_deref(),
 		);
 
@@ -460,41 +433,31 @@ fn Build_Matrix(
 
 		Compare_String(
 			"Workbench",
-
 			"Workbench",
-
 			Generated.Workbench.as_deref(),
 		);
 
 		Compare_String(
 			"ExtensionHost",
-
 			"ExtensionHost",
-
 			Generated.Extension_Host.as_deref(),
 		);
 
 		Compare_String(
 			"Transport",
-
 			"Transport",
-
 			Generated.Transport.as_deref(),
 		);
 
 		Compare_String(
 			"PresetCompile",
-
 			"PresetCompile",
-
 			Generated.Preset_Compile.as_deref(),
 		);
 
 		Compare_String(
 			"LandRoute",
-
 			"LandRoute",
-
 			Generated.LandRoute.as_deref(),
 		);
 
@@ -510,9 +473,7 @@ fn Build_Matrix(
 
 		for (Field, Plan_Key, Generated_Value) in [
 			("Reactor", "Reactor", Generated.Reactor),
-
 			("Boot", "Boot", Generated.Boot),
-
 			("DevLog", "DevLog", Generated.DevLog),
 		] {
 			let Plan_Value = Plan_Descriptor
@@ -522,7 +483,6 @@ fn Build_Matrix(
 			if Plan_Value != Generated_Value {
 				Descriptor_Findings.push(format!(
 					"{Name}: {Field} plan={:?} descriptor={:?}",
-
 					Plan_Value, Generated_Value
 				));
 			}
@@ -543,9 +503,7 @@ fn Build_Matrix(
 		if Plan_Features != Generated.Features {
 			Descriptor_Findings.push(format!(
 				"{Name}: Features plan=[{}] descriptor=[{}]",
-
 				Plan_Features.join(","),
-
 				Generated.Features.join(",")
 			));
 		}
@@ -565,9 +523,7 @@ fn Build_Matrix(
 		if Plan_Route_Features != Generated.Route_Features {
 			Descriptor_Findings.push(format!(
 				"{Name}: RouteFeatures plan=[{}] descriptor=[{}]",
-
 				Plan_Route_Features.join(","),
-
 				Generated.Route_Features.join(",")
 			));
 		}
@@ -610,7 +566,6 @@ fn Build_Matrix(
 
 		let Rest_Reactor = Descriptors.get(Name).is_some_and(|Each| {
 			Each.Reactor == Some(true)
-
 				&& matches!(Each.Shell.as_deref(), Some("Browser" | "Node"))
 		});
 
@@ -638,9 +593,7 @@ fn Build_Matrix(
 			if Generated.Features != Features {
 				Feature_Mismatches.push(format!(
 					"{Name}: pairings=[{}] descriptor=[{}]",
-
 					Features.join(","),
-
 					Generated.Features.join(",")
 				));
 			}
@@ -661,7 +614,6 @@ fn Build_Matrix(
 }
 
 impl Provider for Shared_Provider {
-
 	fn Facts(&self) -> Result<Fact_Inventory, String> {
 		Fact_Inventory_Of(&self.Root)
 	}
@@ -690,7 +642,6 @@ impl Provider for Shared_Provider {
 /// Resolves the Land root through `Runtime::Root::Fn::Fn`; returns `None` when
 /// the root cannot be resolved so callers keep their file-artifact readers.
 pub fn Shared() -> Option<Box<dyn Provider>> {
-
 	let Root = crate::Runtime::Root::Fn::Fn().ok()?;
 
 	Some(Box::new(Shared_Provider {

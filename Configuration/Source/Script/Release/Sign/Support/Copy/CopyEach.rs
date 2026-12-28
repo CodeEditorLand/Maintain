@@ -2,7 +2,6 @@
 
 /// Copy one path, recursing when it is a directory.
 pub(crate) fn Fn(From:&Path, To:&Path) -> Type<()> {
-
 	if fs::metadata(From).map_err(Enum::IO)?.is_dir() {
 		fs::create_dir_all(To)?;
 
@@ -11,7 +10,6 @@ pub(crate) fn Fn(From:&Path, To:&Path) -> Type<()> {
 
 			crate::Script::Release::Sign::Support::Copy::CopyEach::Fn(
 				&Entry.path(),
-
 				&To.join(Entry.file_name()),
 			)?;
 		}

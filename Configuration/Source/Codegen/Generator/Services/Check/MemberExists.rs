@@ -18,14 +18,12 @@ pub fn Fn(
 
 	Owner:&str,
 ) -> Result<(), String> {
-
 	match Schema.Members.iter().any(|Each| Each.Name == Name) {
 		true => Ok(()),
 
 		false => {
 			Err(format!(
 				"{Owner}: fact member `{Name}` is absent from schema {}",
-
 				Schema.ID
 			))
 		},

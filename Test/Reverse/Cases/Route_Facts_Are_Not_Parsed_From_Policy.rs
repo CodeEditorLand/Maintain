@@ -2,7 +2,6 @@
 
 #[test]
 fn Fn() {
-
 	// The policy parser must ignore the generated RouteFacts section: replace
 	// it with an empty array and prove the authored policy still parses.
 	let Current = crate::Support::Read::Fn(
@@ -20,9 +19,7 @@ fn Fn() {
 
 	let Mutated = format!(
 		"{}export const RouteFacts: ReadonlyArray<{{ readonly Key: string; readonly Kind: \"Notification\" | \"Request\"; readonly Shape: string; readonly Proxy: string }}> = [];\n{}",
-
 		&Current[..Start],
-
 		&Current[End..]
 	);
 
@@ -31,19 +28,16 @@ fn Fn() {
 
 	assert!(
 		!Parsed.RouteKeys.is_empty(),
-
 		"the RouteKeyGroups allowlist was not read"
 	);
 
 	assert!(
 		!Parsed.RouteBindings.is_empty(),
-
 		"the RouteBindings targets were not read"
 	);
 
 	assert!(
 		!Parsed.RouteKinds.is_empty(),
-
 		"the RouteKindOverrides kinds were not read"
 	);
 
@@ -53,10 +47,8 @@ fn Fn() {
 
 	assert_eq!(
 		Rows,
-
 		Reverse::Fn::Fn(&crate::Support::Root::Fn())
 			.expect("reverse rows derive again"),
-
 		"derivation is not deterministic"
 	);
 }

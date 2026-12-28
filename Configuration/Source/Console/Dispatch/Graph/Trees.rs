@@ -18,7 +18,6 @@ pub(crate) fn Fn(
 
 	Watched:&mut usize,
 ) -> Result<(), String> {
-
 	let Filter = Words.get(1).cloned();
 
 	let Rows = M!(Store::Knowledge::Tree::Read(&Path) |> Default);
@@ -36,15 +35,10 @@ pub(crate) fn Fn(
 			"{:<24} element={:<8} services={} schemas={} commands={} \
 			 prefixes={}",
 			Each.ID,
-
 			Each.Element,
-
 			Each.Services,
-
 			Each.Schemas,
-
 			Each.Commands,
-
 			Each.Prefixes.join(",")
 		);
 	}

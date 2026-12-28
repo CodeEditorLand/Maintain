@@ -2,20 +2,14 @@
 
 /// The host's updater artefacts below one bundle root, sorted.
 pub(crate) fn Fn(Bundle:&Path) -> Type<Vec<PathBuf>> {
-
 	let mut Files:Vec<PathBuf> = Vec::new();
 
 	for (Subdirectory, Extensions) in [
 		("macos", &["gz"][..]),
-
 		("nsis", &["exe"][..]),
-
 		("msi", &["msi"][..]),
-
 		("appimage", &["appimage"][..]),
-
 		("deb", &["deb"][..]),
-
 		("rpm", &["rpm"][..]),
 	] {
 		let Directory = Bundle.join(Subdirectory);

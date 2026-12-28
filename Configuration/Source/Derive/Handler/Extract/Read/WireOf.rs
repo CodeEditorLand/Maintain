@@ -13,7 +13,6 @@
 /// Derive the wire name from one ARRT module path (`Commands::Execute` ->
 /// `commands:execute`, `Terminal::TerminalCreate` -> `terminal:create`).
 pub(crate) fn Fn(Module:&str) -> String {
-
 	let Segments:Vec<&str> = Module.split("::").collect();
 
 	let mut Out = String::new();

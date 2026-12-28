@@ -16,7 +16,6 @@
 /// path that continues past the second is inside it. A file sitting at the
 /// second segment itself is still the repository's own, so it is kept.
 pub fn Fn(Parts:&[String]) -> bool {
-
 	let mut Seen = 0usize;
 
 	for (Index, Name) in Parts.iter().enumerate() {

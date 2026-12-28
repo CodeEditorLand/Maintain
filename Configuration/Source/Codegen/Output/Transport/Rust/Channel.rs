@@ -12,7 +12,6 @@
 
 /// Render one channel as a Rust struct literal.
 pub fn Fn(Row:&Channel) -> TokenStream {
-
 	let Proxy = match &Row.Proxy {
 		Some(Value) => {
 			let ID = &Value.ID;
@@ -93,7 +92,5 @@ pub fn Fn(Row:&Channel) -> TokenStream {
 }
 
 use Common::Transport::Manifest::Entry::Channel;
-
 use proc_macro2::TokenStream;
-
 use quote::{format_ident, quote};

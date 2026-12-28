@@ -12,7 +12,6 @@
 /// One owner row in `Element/Maintain/Model/Generation.json`.
 #[derive(Debug, Clone, Deserialize)]
 pub struct Struct {
-
 	/// Owner name (`Maintain`, `Water`, `Exchange`, `Common`).
 	pub Name:String,
 

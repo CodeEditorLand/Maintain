@@ -30,7 +30,6 @@ pub mod Git;
 
 /// One isolated workspace fixture.
 pub struct Workspace {
-
 	Path:PathBuf,
 
 	Name:String,
@@ -39,7 +38,6 @@ pub struct Workspace {
 }
 
 impl Workspace {
-
 	/// Creates one isolated workspace under `Root`.
 	pub fn Create(Root:&Path, Name:&str) -> Result<Self, String> {
 		let Clean:Vec<char> = Name
@@ -80,7 +78,6 @@ impl Workspace {
 
 		std::fs::write(
 			&Modified,
-
 			"// production-parity fixture\nexport const value = 1;\n",
 		)
 		.map_err(|Error| format!("fixture {}: {Error}", Modified.display()))?;
@@ -111,20 +108,17 @@ impl Workspace {
 }
 
 impl Drop for Workspace {
-
 	fn drop(&mut self) { self.Dispose(); }
 }
 
 /// One named in-process port lease.
 pub struct Lease {
-
 	Name:String,
 
 	Ports:Vec<u16>,
 }
 
 impl Lease {
-
 	/// Checks that every port is free of listeners and returns the lease.
 	pub fn Acquire(Name:&str, Ports:&[u16]) -> Result<Self, String> {
 		for Port in Ports {
@@ -136,7 +130,6 @@ impl Lease {
 
 				return Err(format!(
 					"port {Port} is already held by PID(s) {}",
-
 					Holders.join(", ")
 				));
 			}
@@ -155,9 +148,7 @@ impl Lease {
 	pub fn Record(&self, PID:u32, Grace:Duration) -> Result<(), String> {
 		let Lease = Hosted::Platform::Process::Lease::Attach(
 			PID,
-
 			Hosted::Platform::Process::Policy::Owned,
-
 			Grace,
 		)?;
 
@@ -184,7 +175,6 @@ impl Lease {
 }
 
 impl Drop for Lease {
-
 	fn drop(&mut self) { let _ = self.Release(); }
 }
 

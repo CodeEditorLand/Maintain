@@ -824,7 +824,9 @@ fn Resolve_Target(Root:&Path, TargetDir:&Option<PathBuf>) -> PathBuf {
 			}
 		},
 
-		None => Root.join(Common::Profile::Layout::Build::TargetDirectory::Const),
+		None => {
+			Root.join(Common::Profile::Layout::Build::TargetDirectory::Const)
+		},
 	}
 }
 

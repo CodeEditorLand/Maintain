@@ -12,7 +12,6 @@
 /// The derived transport manifest.
 #[derive(Debug, Clone)]
 pub struct Struct {
-
 	/// Every manifest entry row, in declaration order.
 	pub Entries:Vec<Entry>,
 

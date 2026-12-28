@@ -2,7 +2,6 @@
 
 #[test]
 fn Fn() {
-
 	let Scratch = Scratch::New("watch");
 
 	let At = Scratch.At("Watched.ts");
@@ -31,7 +30,6 @@ fn Fn() {
 }
 
 use LibraryMaintain::Codegen::Engine::Emit;
-
 use Store::Build::Generation::Effect;
 
 use crate::Support::Scratch::Struct as Scratch;

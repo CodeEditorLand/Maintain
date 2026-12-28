@@ -31,7 +31,6 @@
 pub fn Fn(
 	Options:&crate::CLI::Eliminate::Struct,
 ) -> crate::Runtime::Error::Result::Type<()> {
-
 	let Stats = super::Process::Run::Fn(&Options.Path, &Options.Glob, Options)?;
 
 	match Options.Verbose || Options.DryRun {
@@ -39,16 +38,11 @@ pub fn Fn(
 			println!(
 				concat!(
 					"Eliminate: {} file(s) scanned, {} modified, ",
-
 					"{} binding(s) inlined{}"
 				),
-
 				Stats.FilesProcessed,
-
 				Stats.FilesModified,
-
 				Stats.BindingsInlined,
-
 				match Options.DryRun {
 					true => " [dry-run]",
 					false => "",

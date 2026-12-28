@@ -13,7 +13,6 @@
 /// One reachable zero-dependent service candidate.
 #[derive(Debug, Clone, serde::Serialize)]
 pub struct PruneCandidate {
-
 	pub id:String,
 
 	pub module:String,
@@ -26,7 +25,6 @@ pub struct PruneCandidate {
 /// Profile reachability result.
 #[derive(Debug, Clone, serde::Serialize)]
 pub struct Struct {
-
 	pub reachableSides:Vec<String>,
 
 	pub pruneCandidates:Vec<PruneCandidate>,

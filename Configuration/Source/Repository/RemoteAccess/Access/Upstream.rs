@@ -21,7 +21,6 @@
 
 /// The remote and branch this repository's HEAD tracks.
 pub fn Fn(Handle:&git2::Repository) -> Option<(String, String)> {
-
 	let Branch = git2::Branch::wrap(Handle.head().ok()?);
 
 	let Upstream = Branch.upstream().ok()?;

@@ -17,7 +17,6 @@ pub(crate) fn Fn(
 
 	Watched:&mut usize,
 ) -> Result<(), String> {
-
 	if Words.len() < 2 {
 		println!("usage: tool <id>");
 
@@ -35,15 +34,10 @@ pub(crate) fn Fn(
 
 	println!(
 		"{} digest={} reads={} writes={} gate={}",
-
 		One.ID,
-
 		One.Digest,
-
 		One.Reads.join(","),
-
 		One.Writes.join(","),
-
 		One.Gate
 	);
 

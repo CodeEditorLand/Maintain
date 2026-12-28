@@ -34,7 +34,6 @@ use super::{
 /// One plan invariant result.
 #[derive(Clone, Debug)]
 pub struct Invariant {
-
 	pub ID:String,
 
 	pub Ok:bool,
@@ -43,13 +42,10 @@ pub struct Invariant {
 }
 
 impl Invariant {
-
 	pub fn JSON(&self) -> Value {
 		Object(vec![
 			("ID", Value::String(self.ID.clone())),
-
 			("Ok", Value::Bool(self.Ok)),
-
 			("Detail", Value::String(self.Detail.clone())),
 		])
 	}
@@ -57,19 +53,16 @@ impl Invariant {
 
 /// First five offending entries, joined like the JavaScript detail messages.
 fn Sample(Items:&[String]) -> String {
-
 	Items.iter().take(5).cloned().collect::<Vec<String>>().join(", ")
 }
 
 /// The JSON text of a plan value, `None` when absent or not a string.
 fn Text_Of(Value:Option<&Value>) -> Option<&str> {
-
 	Value.and_then(Value::as_str)
 }
 
 /// The string map of a decision's `RouteDispatch`.
 fn Dispatch_Of<'a>(Decision:&'a Decision) -> &'a BTreeMap<String, String> {
-
 	&Decision.RouteDispatch
 }
 
@@ -85,7 +78,6 @@ pub fn Fn(
 
 	Services:Option<&ServicesOutcome>,
 ) -> Vec<Invariant> {
-
 	let mut Invariants:Vec<Invariant> = Vec::new();
 
 	let mut Add = |ID:&str, Passed:bool, Detail:String| {
@@ -111,14 +103,10 @@ pub fn Fn(
 
 	Add(
 		"profile-coverage",
-
 		Coverage,
-
 		format!(
 			"{}/{} profile descriptors have a plan",
-
 			Profile_Count,
-
 			Graph.ProfileNames.len()
 		),
 	);
@@ -128,7 +116,6 @@ pub fn Fn(
 		.ProfileNames
 		.iter()
 		.all(|Name| Values.ProfileEnvs.contains_key(Name))
-
 		&& Values
 			.ProfileEnvs
 			.keys()
@@ -136,14 +123,10 @@ pub fn Fn(
 
 	Add(
 		"profile-env-coverage",
-
 		Env_Coverage,
-
 		format!(
 			"{} generated profile envs match {} descriptors",
-
 			Values.ProfileEnvs.len(),
-
 			Graph.ProfileNames.len()
 		),
 	);
@@ -155,9 +138,7 @@ pub fn Fn(
 		for Each in &Decision.InvalidTiers {
 			Invalid.push((
 				Name.clone(),
-
 				Each.Capability.clone(),
-
 				Each.Value.clone(),
 			));
 		}
@@ -167,9 +148,7 @@ pub fn Fn(
 		for Each in &Variant.Decision.InvalidTiers {
 			Invalid.push((
 				Name.clone(),
-
 				Each.Capability.clone(),
-
 				Each.Value.clone(),
 			));
 		}
@@ -177,9 +156,7 @@ pub fn Fn(
 
 	Add(
 		"tier-values-allowed",
-
 		Invalid.is_empty(),
-
 		match Invalid.is_empty() {
 			true => {
 				format!("{All_Count} decisions use only allowed tier values")
@@ -188,7 +165,6 @@ pub fn Fn(
 			false => {
 				format!(
 					"invalid: {}",
-
 					Invalid
 						.iter()
 						.take(5)
@@ -207,18 +183,14 @@ pub fn Fn(
 		Row.Key == *Capability
 			&& Row.TypeCapability == *Capability
 			&& !Row.Allowed.is_empty()
-
 			&& Row.Allowed.contains(&Row.Default)
 	});
 
 	Add(
 		"tier-table-identity",
-
 		Table_Identity,
-
 		format!(
 			"{} Tier.ts rows have Key=Capability=Type and a default inside the allowed union",
-
 			Values.TierRows.len()
 		),
 	);
@@ -230,7 +202,6 @@ pub fn Fn(
 		for Capability in Decision.Tiers.keys() {
 			for Define in [
 				format!("__LandTier_{Capability}__"),
-
 				format!("import.meta.env.Tier{Capability}"),
 			] {
 				if !matches!(Decision.Defines.get(&Define), Some(Some(_))) {
@@ -249,9 +220,7 @@ pub fn Fn(
 
 	Add(
 		"capability-defines",
-
 		Missing_Capability_Defines.is_empty(),
-
 		match Missing_Capability_Defines.is_empty() {
 			true => {
 				format!(
@@ -284,9 +253,7 @@ pub fn Fn(
 		}
 
 		if Canonical(&StrMap(&Expected_Tiers))
-
 			!= Canonical(&StrMap(&Decision.Tiers))
-
 		{
 			Bad_Variant_Defines.push(format!("{Name}:tiers"));
 		}
@@ -303,7 +270,6 @@ pub fn Fn(
 
 			for Define in [
 				format!("__LandTier_{Capability}__"),
-
 				format!("import.meta.env.Tier{Capability}"),
 			] {
 				let Actual = Planned
@@ -339,14 +305,11 @@ pub fn Fn(
 
 	Add(
 		"variant-defines",
-
 		Bad_Variant_Defines.is_empty(),
-
 		match Bad_Variant_Defines.is_empty() {
 			true => {
 				format!(
 					"{} variants equal profile tiers + overlay delta and carry the changed tier defines",
-
 					Decisions.Variants.len()
 				)
 			},
@@ -368,14 +331,11 @@ pub fn Fn(
 
 	Add(
 		"shared-define-vocabulary",
-
 		Missing_Shared.is_empty() && Values.DefineTable.len() == 11,
-
 		match Missing_Shared.is_empty() {
 			true => {
 				format!(
 					"every decision carries all {} Build::Define::Table rows",
-
 					Values.DefineTable.len()
 				)
 			},
@@ -407,9 +367,7 @@ pub fn Fn(
 
 	Add(
 		"define-literals-json",
-
 		Bad_Literals.is_empty(),
-
 		match Bad_Literals.is_empty() {
 			true => "every non-dynamic define is a JSON/JS literal".to_string(),
 
@@ -444,7 +402,6 @@ pub fn Fn(
 			if Actual != Some("Mountain") {
 				Bad_Pins.push(format!(
 					"{Name}:{Prefix}={}",
-
 					Actual.unwrap_or("undefined")
 				));
 			}
@@ -461,14 +418,11 @@ pub fn Fn(
 
 	Add(
 		"dispatch-coverage",
-
 		Missing_Dispatch.is_empty(),
-
 		match Missing_Dispatch.is_empty() {
 			true => {
 				format!(
 					"{All_Count} decisions cover all {} mapped + pinned prefixes",
-
 					Required_Dispatch.len()
 				)
 			},
@@ -479,14 +433,11 @@ pub fn Fn(
 
 	Add(
 		"dispatch-pinned-mountain",
-
 		Bad_Pins.is_empty() && !Values.MountainOwnedRoutes.is_empty(),
-
 		match Bad_Pins.is_empty() {
 			true => {
 				format!(
 					"{} pinned to Mountain in every decision",
-
 					Values.MountainOwnedRoutes.join(", ")
 				)
 			},
@@ -499,11 +450,8 @@ pub fn Fn(
 	let mut Bad_Projection:Vec<String> = Vec::new();
 
 	let Check_Projection = |Name:&str,
-
 	                        Decision:&Decision,
-
 	                        Full:bool,
-
 	                        Bad:&mut Vec<String>| {
 		let Projected:Value = match Full {
 			true => {
@@ -530,11 +478,8 @@ pub fn Fn(
 			}
 
 			if !Values.MountainOwnedRoutes.contains(Prefix)
-
 				&& Decision.RouteDispatch.get(Prefix).map(String::as_str)
-
 					!= Some(Expected)
-
 			{
 				Bad.push(format!("{Name}:{Prefix}:dispatch"));
 			}
@@ -549,9 +494,7 @@ pub fn Fn(
 				.unwrap_or_else(|| Value::Array(Vec::new()));
 
 			if Canonical(&Prefixes)
-
 				!= Canonical(&Strings(&Values.ChannelPrefixes))
-
 			{
 				Bad.push(format!("{Name}:prefixes"));
 			}
@@ -636,9 +579,7 @@ pub fn Fn(
 
 	Add(
 		"host-embedded-derivation",
-
 		Host_Issues.is_empty() && Embedded_True > 0 && Embedded_False > 0,
-
 		match Host_Issues.is_empty() {
 			true => {
 				format!(
@@ -680,10 +621,8 @@ pub fn Fn(
 	for (Name, Decision) in &Decisions.Profiles {
 		let Expected_Assets = Object(vec![
 			("EmbeddedAssets", Value::Bool(Decision.EmbeddedAssets)),
-
 			(
 				"SchemeAssets",
-
 				Value::String(
 					Decision
 						.Tiers
@@ -717,14 +656,11 @@ pub fn Fn(
 
 	Add(
 		"summary-profile-tables",
-
 		Summary_Issues.is_empty(),
-
 		match Summary_Issues.is_empty() {
 			true => {
 				format!(
 					"Summary.ProfileAssets and Summary.ProfileIPCTiers cover all {} profiles and equal the profile decisions",
-
 					Graph.ProfileNames.len()
 				)
 			},
@@ -753,16 +689,12 @@ pub fn Fn(
 
 	Add(
 		"variant-overlay-coverage",
-
 		Missing_Variants.is_empty() && !Graph.TierChangingOverlays.is_empty(),
-
 		match Missing_Variants.is_empty() {
 			true => {
 				format!(
 					"{} profile x overlay variants ({})",
-
 					Expected_Variants.len(),
-
 					Graph.TierChangingOverlays.join(", ")
 				)
 			},
@@ -780,7 +712,6 @@ pub fn Fn(
 	if let Some(Services_Value) = Plan_Services {
 		if let Some(Unused) =
 			Services_Value.get("Unused").and_then(Value::as_array)
-
 		{
 			for Candidate in Unused {
 				if let Some(ID) = Candidate.get("id").and_then(Value::as_str) {
@@ -800,9 +731,7 @@ pub fn Fn(
 
 	Add(
 		"prune-candidates-are-facts",
-
 		Bad_Candidates.is_empty(),
-
 		match Bad_Candidates.is_empty() {
 			true => {
 				format!("{Unused_Count} prune candidates are service facts")
@@ -838,9 +767,7 @@ pub fn Fn(
 
 	Add(
 		"witness-modules-audited",
-
 		true,
-
 		match Missing_Witness.is_empty() {
 			true => {
 				format!(
@@ -851,7 +778,6 @@ pub fn Fn(
 			false => {
 				format!(
 					"stale Disable::Witness entries (differential evidence only, outside this plan): {}",
-
 					Missing_Witness.join(", ")
 				)
 			},
@@ -865,10 +791,8 @@ pub fn Fn(
 				Some(Error) => {
 					(
 						false,
-
 						format!(
 							"ServiceGraph unavailable: {}",
-
 							Error.split('\n').next().unwrap_or("")
 						),
 					)
@@ -901,10 +825,8 @@ pub fn Fn(
 
 							(
 								Ok_Flag,
-
 								format!(
 									"{} ({Errors} errors, {Warnings} warnings, {Unused} zero-dependent services)",
-
 									match Ok_Flag {
 										true => "PASS",
 
@@ -917,7 +839,6 @@ pub fn Fn(
 						None => {
 							(
 								true,
-
 								"service graph skipped (--NoServices)"
 									.to_string(),
 							)

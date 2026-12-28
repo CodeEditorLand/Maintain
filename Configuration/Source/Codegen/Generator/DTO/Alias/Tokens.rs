@@ -7,7 +7,6 @@
 
 /// Render one alias node and its children as Rust tokens.
 pub fn Fn(Node:&Struct) -> TokenStream {
-
 	let mut Out = TokenStream::new();
 
 	for (Name, Target) in &Node.Aliases {
@@ -34,7 +33,6 @@ pub fn Fn(Node:&Struct) -> TokenStream {
 }
 
 use proc_macro2::{Ident, Span, TokenStream};
-
 use quote::quote;
 
 use super::Node::Struct;

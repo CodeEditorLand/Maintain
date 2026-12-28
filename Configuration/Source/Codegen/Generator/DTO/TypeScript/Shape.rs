@@ -7,7 +7,6 @@
 
 /// Map one resolved DTO shape to the typed TypeScript model.
 pub fn Fn(Shape:&Ts_Shape) -> Type_Model {
-
 	match Shape {
 		Ts_Shape::String => Type_Model::Named(String::from("string")),
 
@@ -28,7 +27,6 @@ pub fn Fn(Shape:&Ts_Shape) -> Type_Model {
 		Ts_Shape::Record(Inner) => {
 			Type_Model::Generic(
 				String::from("Record"),
-
 				vec![Type_Model::Named(String::from("string")), Fn(Inner)],
 			)
 		},
@@ -42,7 +40,6 @@ pub fn Fn(Shape:&Ts_Shape) -> Type_Model {
 		Ts_Shape::Nullable(Inner) => {
 			Type_Model::Union(vec![
 				Fn(Inner),
-
 				Type_Model::Named(String::from("null")),
 			])
 		},

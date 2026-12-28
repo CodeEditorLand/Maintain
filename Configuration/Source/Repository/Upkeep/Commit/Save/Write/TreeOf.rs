@@ -16,7 +16,6 @@ pub(crate) fn Fn(
 
 	Handle:&git2::Repository,
 ) -> Type<git2::Oid> {
-
 	let mut Temp = git2::Index::open(Copy).map_err(|Cause| {
 		Enum::Git(format!("open {}: {}", Copy.display(), Cause))
 	})?;
@@ -56,7 +55,6 @@ pub(crate) fn Fn(
 use std::{env, fs, path::Path};
 
 use bbtree::unsync::BBTreeMap;
-
 use Evidential::Record::Word::Enum::Enum as Word;
 
 use crate::Runtime::{

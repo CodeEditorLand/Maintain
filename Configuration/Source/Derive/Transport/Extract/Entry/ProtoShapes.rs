@@ -15,7 +15,6 @@
 ///
 /// Returns `Enum::Manifest` when the proto is unreadable.
 pub fn Fn(LandRoot:&Path) -> Type<Vec<String>> {
-
 	let Text = Read(LandRoot, VineProtoPath)?;
 
 	let mut Out:Vec<String> = Vec::new();

@@ -35,7 +35,6 @@ const FOLDED_INTO_LIMITS:&str = "Working (always undefined)";
 
 /// One Markdown table row.
 struct TableRow {
-
 	Cells:Vec<String>,
 
 	Line:usize,
@@ -43,7 +42,6 @@ struct TableRow {
 
 /// One Markdown table with its header line and exclusive end line.
 struct Table {
-
 	Header:Vec<String>,
 
 	HeaderLine:usize,
@@ -55,7 +53,6 @@ struct Table {
 
 /// One operation row in section 1.
 struct GroupRow {
-
 	Line:usize,
 
 	Operation:String,
@@ -67,7 +64,6 @@ struct GroupRow {
 
 /// One `###` namespace group in section 1.
 struct Group {
-
 	Display:String,
 
 	Key:String,
@@ -77,7 +73,6 @@ struct Group {
 
 /// The per-group derived counts.
 struct GroupCounts {
-
 	Limits:usize,
 
 	Operations:usize,
@@ -91,7 +86,6 @@ struct GroupCounts {
 
 /// The full evaluation of one matrix file.
 struct Evaluation {
-
 	Path:PathBuf,
 
 	Eol:String,
@@ -121,7 +115,6 @@ struct Evaluation {
 ///
 /// Registered as `coverage-matrix` by `Validate::Registry`.
 pub fn Check(Root:&Path) -> crate::Validate::Report::Report {
-
 	use crate::Validate::Report::Report;
 
 	let mut Report = Report::New("coverage-matrix");
@@ -140,12 +133,9 @@ pub fn Check(Root:&Path) -> crate::Validate::Report::Report {
 		Report.Pass(
 			&format!(
 				"Coverage matrix is consistent: {} operations across {} namespace groups.",
-
 				Evaluation.Total,
-
 				Evaluation.Groups.len()
 			),
-
 			"",
 		);
 	}
@@ -155,7 +145,6 @@ pub fn Check(Root:&Path) -> crate::Validate::Report::Report {
 
 /// Run the `CoverageMatrix` operation; returns the process exit code.
 pub fn Run(Root:&Path, Matrix:Option<PathBuf>, Fix:bool) -> i32 {
-
 	let Path = match Matrix {
 		Some(Path) => {
 			if Path.is_absolute() {
@@ -179,7 +168,6 @@ pub fn Run(Root:&Path, Matrix:Option<PathBuf>, Fix:bool) -> i32 {
 
 		eprintln!(
 			"\nCoverage matrix has {} structural error(s); nothing was written.",
-
 			Evaluation.Errors.len()
 		);
 
@@ -189,9 +177,7 @@ pub fn Run(Root:&Path, Matrix:Option<PathBuf>, Fix:bool) -> i32 {
 	if Evaluation.Drifts.is_empty() {
 		println!(
 			"Coverage matrix is consistent: {} operations across {} namespace groups.",
-
 			Evaluation.Total,
-
 			Evaluation.Groups.len()
 		);
 
@@ -205,7 +191,6 @@ pub fn Run(Root:&Path, Matrix:Option<PathBuf>, Fix:bool) -> i32 {
 	if !Fix {
 		eprintln!(
 			"\nCoverage matrix has {} drift(s). Run with --Fix to regenerate the derived summary tables.",
-
 			Evaluation.Drifts.len()
 		);
 
@@ -238,9 +223,7 @@ pub fn Run(Root:&Path, Matrix:Option<PathBuf>, Fix:bool) -> i32 {
 
 		Replacements.push((
 			Table.HeaderLine,
-
 			Table.EndLine,
-
 			Render(&Table.Header, &Rows),
 		));
 	}
@@ -264,9 +247,7 @@ pub fn Run(Root:&Path, Matrix:Option<PathBuf>, Fix:bool) -> i32 {
 
 		Replacements.push((
 			Table.HeaderLine,
-
 			Table.EndLine,
-
 			Render(&Table.Header, &Rows),
 		));
 	}
@@ -278,7 +259,6 @@ pub fn Run(Root:&Path, Matrix:Option<PathBuf>, Fix:bool) -> i32 {
 		let Replaced = TotalPattern
 			.replace(
 				&Lines[Line],
-
 				format!("({} operations)", Evaluation.Total).as_str(),
 			)
 			.to_string();
@@ -300,13 +280,9 @@ pub fn Run(Root:&Path, Matrix:Option<PathBuf>, Fix:bool) -> i32 {
 
 	println!(
 		"Updated {}: fixed {} drift(s) ({} operations across {} namespace groups).",
-
 		Path.display(),
-
 		Evaluation.Drifts.len(),
-
 		Evaluation.Total,
-
 		Evaluation.Groups.len()
 	);
 
@@ -316,7 +292,6 @@ pub fn Run(Root:&Path, Matrix:Option<PathBuf>, Fix:bool) -> i32 {
 /// Evaluate one matrix file: structural errors, drift messages and derived
 /// counts.
 fn Evaluate(Path:&Path) -> Evaluation {
-
 	let mut Evaluation = Evaluation {
 		Path:Path.to_path_buf(),
 
@@ -452,7 +427,6 @@ fn Evaluate(Path:&Path) -> Evaluation {
 			if !Evaluation.Vocabulary.contains(&Status) {
 				Evaluation.Errors.push(format!(
 					"summary line {}: unknown status `{Status}`",
-
 					Row.Line + 1
 				));
 
@@ -462,9 +436,7 @@ fn Evaluate(Path:&Path) -> Evaluation {
 			let Some(Value) = Value else {
 				Evaluation.Errors.push(format!(
 					"summary line {}: `{}` is not an operation count",
-
 					Row.Line + 1,
-
 					RawValue
 				));
 
@@ -474,7 +446,6 @@ fn Evaluate(Path:&Path) -> Evaluation {
 			if Listed.contains_key(&Status) {
 				Evaluation.Errors.push(format!(
 					"summary line {}: duplicate status `{Status}`",
-
 					Row.Line + 1
 				));
 
@@ -514,7 +485,6 @@ fn Evaluate(Path:&Path) -> Evaluation {
 			if Listed.contains_key(&Key) {
 				Evaluation.Errors.push(format!(
 					"summary line {}: duplicate namespace group `{Key}`",
-
 					Row.Line + 1
 				));
 
@@ -531,7 +501,6 @@ fn Evaluate(Path:&Path) -> Evaluation {
 			if Values.iter().any(|Each| Each.is_none()) {
 				Evaluation.Errors.push(format!(
 					"summary line {}: namespace counts must be integers",
-
 					Row.Line + 1
 				));
 
@@ -540,10 +509,8 @@ fn Evaluate(Path:&Path) -> Evaluation {
 
 			Listed.insert(
 				Key,
-
 				(
 					TableRow { Cells:Row.Cells.clone(), Line:Row.Line },
-
 					Values.into_iter().flatten().collect(),
 				),
 			);
@@ -563,7 +530,6 @@ fn Evaluate(Path:&Path) -> Evaluation {
 			let Some((_, Values)) = Listed.get(&Group.Key) else {
 				Evaluation.Drifts.push(format!(
 					"namespace table: missing group `{}`",
-
 					Group.Key
 				));
 
@@ -572,11 +538,8 @@ fn Evaluate(Path:&Path) -> Evaluation {
 
 			let Want = [
 				Expected.Operations,
-
 				Expected.Working,
-
 				Expected.Limits,
-
 				Expected.Partial,
 			];
 
@@ -589,7 +552,6 @@ fn Evaluate(Path:&Path) -> Evaluation {
 				if ListedValue != Want[Column] {
 					Evaluation.Drifts.push(format!(
 						"namespace table: `{}` {} lists {ListedValue}, section 1 has {}",
-
 						Group.Key, Names[Column], Want[Column]
 					));
 				}
@@ -621,7 +583,6 @@ fn Evaluate(Path:&Path) -> Evaluation {
 				if Listed != Evaluation.Total {
 					Evaluation.Drifts.push(format!(
 						"summary prose: lists {} operations, section 1 has {}",
-
 						&Capture[1], Evaluation.Total
 					));
 				}
@@ -636,7 +597,6 @@ fn Evaluate(Path:&Path) -> Evaluation {
 
 /// Clone a table for the evaluation result.
 fn CloneTable(Table:&Table) -> Table {
-
 	Table {
 		Header:Table.Header.clone(),
 
@@ -654,7 +614,6 @@ fn CloneTable(Table:&Table) -> Table {
 
 /// Split one Markdown table row into trimmed cells.
 fn Cells(Line:&str) -> Vec<String> {
-
 	let mut Trimmed = Line.trim();
 
 	if let Some(Rest) = Trimmed.strip_prefix('|') {
@@ -670,9 +629,7 @@ fn Cells(Line:&str) -> Vec<String> {
 
 /// Whether every cell is a Markdown table separator (`:?-+:?`).
 fn IsSeparator(Cells:&[String]) -> bool {
-
 	!Cells.is_empty()
-
 		&& Cells.iter().all(|Cell| {
 			let Compact = Cell
 				.chars()
@@ -700,7 +657,6 @@ fn FindSection<F:Fn(&str) -> bool>(
 
 	Pattern:F,
 ) -> Option<(usize, usize)> {
-
 	let Start = Lines.iter().position(|Line| Pattern(Line))?;
 
 	let mut End = Lines.len();
@@ -718,7 +674,6 @@ fn FindSection<F:Fn(&str) -> bool>(
 
 /// Collect every Markdown table in `Lines[From..To)`.
 fn Tables(Lines:&[String], From:usize, To:usize) -> Vec<Table> {
-
 	let mut Found = Vec::new();
 
 	let mut Index = From;
@@ -756,7 +711,6 @@ fn Tables(Lines:&[String], From:usize, To:usize) -> Vec<Table> {
 
 /// The status vocabulary from the `## Legend` table.
 fn Legend(Lines:&[String]) -> Option<Vec<String>> {
-
 	let (Start, End) =
 		FindSection(Lines, |Line| Line.starts_with("## Legend"))?;
 
@@ -776,14 +730,12 @@ fn Operations(
 
 	Vocabulary:&[String],
 ) -> (Vec<Group>, Vec<String>) {
-
 	let mut Errors = Vec::new();
 
 	let mut Groups:Vec<Group> = Vec::new();
 
 	let Some((Start, End)) =
 		FindSection(Lines, |Line| Line.starts_with("## 1. "))
-
 	else {
 		Errors
 			.push("could not find the `## 1.` operations section".to_string());
@@ -846,9 +798,7 @@ fn Operations(
 						if RowCells.len() != Header.len() {
 							Errors.push(format!(
 								"{Where}: expected {} cells, found {}",
-
 								Header.len(),
-
 								RowCells.len()
 							));
 						} else {
@@ -877,11 +827,9 @@ fn Operations(
 								.Rows
 								.iter()
 								.any(|Existing| Existing.Operation == Operation)
-
 							{
 								Errors.push(format!(
 									"{Where}: duplicate operation `{Operation}` in {}",
-
 									Group.Key
 								));
 							}
@@ -914,7 +862,6 @@ fn Operations(
 
 			Errors.push(format!(
 				"line {}: expected an `Operation` table under {GroupLabel}",
-
 				TableLine + 1
 			));
 		}
@@ -925,7 +872,6 @@ fn Operations(
 
 /// Counts initialised to zero for every status in the vocabulary.
 fn ZeroCounts(Vocabulary:&[String]) -> BTreeMap<String, usize> {
-
 	Vocabulary.iter().map(|Status| (Status.clone(), 0)).collect()
 }
 
@@ -935,7 +881,6 @@ fn StatusCounts(
 
 	Vocabulary:&[String],
 ) -> BTreeMap<String, usize> {
-
 	let mut Counts = ZeroCounts(Vocabulary);
 
 	for Group in Groups {
@@ -949,7 +894,6 @@ fn StatusCounts(
 
 /// Derived counts for one namespace group.
 fn GroupCounts(Group:&Group, Vocabulary:&[String]) -> GroupCounts {
-
 	let mut Counts = ZeroCounts(Vocabulary);
 
 	for Row in &Group.Rows {
@@ -969,7 +913,6 @@ fn GroupCounts(Group:&Group, Vocabulary:&[String]) -> GroupCounts {
 
 	GroupCounts {
 		Limits:Counts.get("Working (limits)").copied().unwrap_or(0)
-
 			+ Counts.get(FOLDED_INTO_LIMITS).copied().unwrap_or(0),
 
 		Operations:Group.Rows.len(),
@@ -984,7 +927,6 @@ fn GroupCounts(Group:&Group, Vocabulary:&[String]) -> GroupCounts {
 
 /// Parse a non-negative integer cell.
 fn Integer(Cell:&str) -> Option<usize> {
-
 	if Cell.is_empty() || !Cell.chars().all(|Each| Each.is_ascii_digit()) {
 		return None;
 	}
@@ -997,7 +939,6 @@ fn DisplayWidth(Value:&str) -> usize { Value.chars().count() }
 
 /// Render one aligned Markdown table (header, separator, rows).
 fn Render(Header:&[String], Rows:&[Vec<String>]) -> Vec<String> {
-
 	let Widths = Header
 		.iter()
 		.enumerate()
@@ -1024,7 +965,6 @@ fn Render(Header:&[String], Rows:&[Vec<String>]) -> Vec<String> {
 
 				format!(
 					"{Cell}{}",
-
 					" ".repeat(
 						Widths[Column].saturating_sub(DisplayWidth(Cell))
 					)
@@ -1038,10 +978,8 @@ fn Render(Header:&[String], Rows:&[Vec<String>]) -> Vec<String> {
 
 	let mut Lines = vec![
 		Format(Header),
-
 		format!(
 			"| {} |",
-
 			Widths
 				.iter()
 				.map(|Width| "-".repeat(*Width))

@@ -2,7 +2,6 @@
 
 /// A scratch directory that holds one test's `Knowledge.redb` store.
 pub(crate) struct Struct {
-
 	/// The scratch directory path.
 	pub(crate) Root:PathBuf,
 }

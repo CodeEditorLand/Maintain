@@ -28,38 +28,24 @@ use std::path::{Path, PathBuf};
 /// Source roots walked for `__TAURI__` references.
 pub const SOURCE_ROOTS:&[&str] = &[
 	"Element/Sky/Source",
-
 	"Element/Wind/Source",
-
 	"Element/Rest/Configuration/Source",
-
 	"Element/Cocoon/Source",
-
 	"Element/Common/Source",
-
 	"Element/Worker/Source",
-
 	"Element/Mountain/Configuration/Source",
-
 	"Element/Maintain/Configuration/Source",
 ];
 
 /// Directories skipped by the authored-source walk.
 const SKIPPED_DIRS:&[&str] = &[
 	"node_modules",
-
 	"Target",
-
 	"target",
-
 	".git",
-
 	"Documentation",
-
 	"Generated",
-
 	"dist",
-
 	"out",
 ];
 
@@ -76,25 +62,15 @@ pub const TAURI_CONFIG_OVERRIDE:&str = "Element/Maintain/Configuration/Source/Bu
 /// The Tauri port names the Store host template must bind.
 const PORTS:&[&str] = &[
 	"Invoke",
-
 	"OpenWindow",
-
 	"ReadFile",
-
 	"WriteFile",
-
 	"ShowDialog",
-
 	"Clipboard",
-
 	"Emit",
-
 	"Listen",
-
 	"Path",
-
 	"Env",
-
 	"Exit",
 ];
 
@@ -105,7 +81,6 @@ const DIAGNOSTIC_ONLY:&str = "Element/Mountain/Configuration/Source/Binary/Build
 ///
 /// Registered as `tauri-global-api` by `Validate::Registry`.
 pub fn Check(Root:&Path) -> crate::Validate::Report::Report {
-
 	use crate::Validate::Report::Report;
 
 	let mut Report = Report::New("tauri-global-api");
@@ -122,7 +97,6 @@ pub fn Check(Root:&Path) -> crate::Validate::Report::Report {
 
 	for (Name, Config) in [
 		("tauri.conf.json", Configs.Base.as_ref()),
-
 		("tauri.conf.prod.json", Configs.Prod.as_ref()),
 	] {
 		let Some(Config) = Config else {
@@ -138,12 +112,9 @@ pub fn Check(Root:&Path) -> crate::Validate::Report::Report {
 
 		Report.Check(
 			&format!("{Name}: app.withGlobalTauri is false"),
-
 			IsFalse,
-
 			&format!(
 				"got {}",
-
 				Value
 					.map(|Each| Each.to_string())
 					.unwrap_or_else(|| "undefined".to_string())
@@ -155,10 +126,8 @@ pub fn Check(Root:&Path) -> crate::Validate::Report::Report {
 
 	Report.Check(
 		"TauriConfigOverride does not emit withGlobalTauri",
-
 		!OverrideSource.contains("withGlobalTauri")
 			&& !OverrideSource.contains("with_global_tauri"),
-
 		"",
 	);
 
@@ -168,28 +137,22 @@ pub fn Check(Root:&Path) -> crate::Validate::Report::Report {
 
 	Report.Check(
 		"Store host template names no __TAURI__ global",
-
 		!TemplateSource.contains("__TAURI__"),
-
 		"",
 	);
 
 	Report.Check(
 		"Store host template names no globalThis.__TAURI",
-
 		!TemplateSource.contains("globalThis.__TAURI"),
-
 		"",
 	);
 
 	for Port in PORTS {
 		Report.Check(
 			&format!("Store host template binds {Port} to __LAND_HOST__"),
-
 			TemplateSource.contains(&format!(
 				"String::from(\"{Port}=globalThis.__LAND_HOST__?.{Port}\")"
 			)),
-
 			"",
 		);
 	}
@@ -230,14 +193,11 @@ pub fn Check(Root:&Path) -> crate::Validate::Report::Report {
 			}
 
 			let HasFallback = Text.contains("__TAURI_INTERNALS__")
-
 				|| Text.contains("@tauri-apps/api");
 
 			Report.Check(
 				&format!("fallback present: {Relative}"),
-
 				HasFallback,
-
 				"references __TAURI__ without __TAURI_INTERNALS__ or @tauri-apps/api",
 			);
 		}
@@ -245,9 +205,7 @@ pub fn Check(Root:&Path) -> crate::Validate::Report::Report {
 
 	Report.Check(
 		"authored sources still inspected",
-
 		!Mentions.is_empty(),
-
 		"no __TAURI__ references found; walker may be misconfigured",
 	);
 
@@ -294,7 +252,6 @@ pub fn Check(Root:&Path) -> crate::Validate::Report::Report {
 		&format!(
 			"EAGER {Total:>6} B  total no longer injected per main-frame document"
 		),
-
 		"",
 	);
 
@@ -303,7 +260,6 @@ pub fn Check(Root:&Path) -> crate::Validate::Report::Report {
 
 /// Read and parse one JSON file, returning a rendered error on failure.
 fn ReadJSON(Path:&Path) -> Result<serde_json::Value, String> {
-
 	let Text = std::fs::read_to_string(Path)
 		.map_err(|Cause| format!("{}: {Cause}", Path.display()))?;
 
@@ -313,7 +269,6 @@ fn ReadJSON(Path:&Path) -> Result<serde_json::Value, String> {
 
 /// Recursively collect authored runtime script files below `Directory`.
 fn Walk(Directory:&Path, Found:&mut Vec<PathBuf>) {
-
 	let Ok(Entries) = std::fs::read_dir(Directory) else {
 		return;
 	};
@@ -338,9 +293,7 @@ fn Walk(Directory:&Path, Found:&mut Vec<PathBuf>) {
 
 			Walk(&Full, Found);
 		} else if !Name.ends_with(".d.ts")
-
 			&& EXTENSIONS.iter().any(|Each| Name.ends_with(Each))
-
 		{
 			Found.push(Full);
 		}
@@ -349,7 +302,6 @@ fn Walk(Directory:&Path, Found:&mut Vec<PathBuf>) {
 
 /// Print the standalone `Tools TauriGlobalAPI` report and return its exit code.
 pub fn Run(Root:&Path) -> i32 {
-
 	let Report = Check(Root);
 
 	for Result in &Report.Results {

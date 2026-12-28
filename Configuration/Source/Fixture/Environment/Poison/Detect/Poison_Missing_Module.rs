@@ -8,7 +8,6 @@
 
 /// A module missing under the pinned source fails provenance.
 pub fn Fn(StorePath:&Path, SourceRoot:&Path) -> Result<(), String> {
-
 	With_Scratch::Fn(StorePath, "missing-module", |Scratch| {
 		let mut Rows = Channel_Rows::Fn(Scratch)?;
 

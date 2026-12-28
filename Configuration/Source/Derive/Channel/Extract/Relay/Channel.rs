@@ -13,7 +13,6 @@
 pub(crate) fn Fn<'a>(
 	Argument:&'a Syntactic::TypeScript::Oxc::Ast::ast::Argument<'a>,
 ) -> Option<&'a str> {
-
 	match Argument {
 		Syntactic::TypeScript::Oxc::Ast::ast::Argument::StringLiteral(
 			Value,

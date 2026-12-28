@@ -2,7 +2,6 @@
 
 /// Find a shell name case-insensitively.
 pub(crate) fn Fn(Name:&str) -> Option<&'static str> {
-
 	Shells()
 		.iter()
 		.map(String::as_str)
@@ -46,5 +45,4 @@ use crate::{
 	},
 	Runtime::Error::{Enum, Result::Type},
 };
-
 use self::Fn as Find_Shell;

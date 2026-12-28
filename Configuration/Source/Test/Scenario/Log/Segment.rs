@@ -26,7 +26,6 @@
 /// One parsed extension-host start line.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Start {
-
 	/// Start timestamp text.
 	pub Timestamp:String,
 
@@ -37,7 +36,6 @@ pub struct Start {
 /// One extension activation line.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Activation_Event {
-
 	/// Line timestamp.
 	pub Timestamp:String,
 
@@ -57,7 +55,6 @@ pub struct Activation_Event {
 /// One failed activation.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Failed_Activation {
-
 	/// Line timestamp.
 	pub Timestamp:String,
 
@@ -77,7 +74,6 @@ pub struct Failed_Activation {
 /// One provider failure line.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Provider_Failure {
-
 	/// Line timestamp.
 	pub Timestamp:String,
 
@@ -91,7 +87,6 @@ pub struct Provider_Failure {
 /// One duplicate registration line.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Duplicate_Registration {
-
 	/// Optional line timestamp.
 	pub Timestamp:Option<String>,
 
@@ -105,7 +100,6 @@ pub struct Duplicate_Registration {
 /// One distinct proposal violation.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Proposal_Violation {
-
 	/// Extension identifier.
 	pub Extension:String,
 
@@ -119,7 +113,6 @@ pub struct Proposal_Violation {
 /// One distinct error line and its occurrence count.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Error_Line {
-
 	/// Error message after the `[error] ` prefix.
 	pub Text:String,
 
@@ -130,7 +123,6 @@ pub struct Error_Line {
 /// Parsed facts of the last extension-host run segment.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Segment {
-
 	/// Whether a start line was found.
 	pub Found:bool,
 
@@ -184,7 +176,6 @@ pub struct Segment {
 }
 
 impl Segment {
-
 	/// An empty segment for a log without a start line.
 	pub fn Empty() -> Self {
 		Self {
@@ -227,7 +218,6 @@ impl Segment {
 
 /// The 23-character `YYYY-MM-DD HH:MM:SS.mmm` timestamp prefix, when present.
 pub fn Timestamp_Prefix(Line:&str) -> Option<&str> {
-
 	let Bytes = Line.as_bytes();
 
 	if Bytes.len() < 23 {
@@ -241,31 +231,18 @@ pub fn Timestamp_Prefix(Line:&str) -> Option<&str> {
 	};
 
 	if !Digits(0, 4)
-
 		|| !Shape(4, b'-')
-
 		|| !Digits(5, 7)
-
 		|| !Shape(7, b'-')
-
 		|| !Digits(8, 10)
-
 		|| !Shape(10, b' ')
-
 		|| !Digits(11, 13)
-
 		|| !Shape(13, b':')
-
 		|| !Digits(14, 16)
-
 		|| !Shape(16, b':')
-
 		|| !Digits(17, 19)
-
 		|| !Shape(19, b'.')
-
 		|| !Digits(20, 23)
-
 	{
 		return None;
 	}
@@ -275,7 +252,6 @@ pub fn Timestamp_Prefix(Line:&str) -> Option<&str> {
 
 /// Removes the timestamp and `[level] ` prefix from one log line.
 pub fn Strip_Prefix(Line:&str) -> String {
-
 	let Some(Timestamp) = Timestamp_Prefix(Line) else {
 		return Line.to_string();
 	};
@@ -293,9 +269,7 @@ pub fn Strip_Prefix(Line:&str) -> String {
 	let Level = &After_Bracket[..Close];
 
 	if Level.is_empty()
-
 		|| !Level.bytes().all(|Value| Value.is_ascii_lowercase())
-
 	{
 		return Line.to_string();
 	}
@@ -307,7 +281,6 @@ pub fn Strip_Prefix(Line:&str) -> String {
 
 /// Whether one line reports that an extension host started.
 pub fn Is_Host_Started(Line:&str) -> bool {
-
 	let Some(Position) = Line.find("Extension host with pid ") else {
 		return false;
 	};
@@ -321,7 +294,6 @@ pub fn Is_Host_Started(Line:&str) -> bool {
 
 /// Bounds text to `Limit` characters.
 pub fn Truncate(Text:&str, Limit:usize) -> String {
-
 	Text.chars().take(Limit).collect()
 }
 
@@ -330,7 +302,6 @@ fn Head(Line:&str, Limit:usize) -> String { Truncate(Line, Limit) }
 
 /// Parses one start line.
 fn Parse_Start(Line:&str) -> Option<Start> {
-
 	let Timestamp = Timestamp_Prefix(Line)?;
 
 	let Rest = Line[Timestamp.len()..]
@@ -351,7 +322,6 @@ fn Parse_Start(Line:&str) -> Option<Start> {
 
 /// Parses one activation line.
 fn Parse_Activation(Line:&str) -> Option<Activation_Event> {
-
 	let Timestamp = Timestamp_Prefix(Line)?;
 
 	let Rest = Line[Timestamp.len()..]
@@ -395,7 +365,6 @@ fn Parse_Activation(Line:&str) -> Option<Activation_Event> {
 
 /// Parses one failed-activation header line.
 fn Parse_Failure(Line:&str) -> Option<(String, String)> {
-
 	let Timestamp = Timestamp_Prefix(Line)?;
 
 	let Rest = Line[Timestamp.len()..]
@@ -416,7 +385,6 @@ fn Parse_Failure(Line:&str) -> Option<(String, String)> {
 
 /// Extracts the first `CANNOT use API proposal: <name>` name from detail text.
 fn Extract_Proposal(Text:&str) -> Option<String> {
-
 	let Marker = "CANNOT use API proposal: ";
 
 	let Position = Text.find(Marker)?;
@@ -433,7 +401,6 @@ fn Extract_Proposal(Text:&str) -> Option<String> {
 
 /// Extracts the first `declares: [...]` content from detail text.
 fn Extract_Declares(Text:&str) -> Option<String> {
-
 	let Marker = "declares: [";
 
 	let Position = Text.find(Marker)?;
@@ -447,7 +414,6 @@ fn Extract_Declares(Text:&str) -> Option<String> {
 
 /// Parses one duplicate-registration line.
 fn Parse_Duplicate(Line:&str) -> Option<(Option<String>, String)> {
-
 	let Marker = "Extension '";
 
 	let Position = Line.find(Marker)?;
@@ -461,7 +427,6 @@ fn Parse_Duplicate(Line:&str) -> Option<(Option<String>, String)> {
 
 /// Parses one proposal-violation line.
 fn Parse_Proposal_Violation(Line:&str) -> Option<(String, String)> {
-
 	let Marker = "Extension '";
 
 	let Position = Line.find(Marker)?;
@@ -484,7 +449,6 @@ fn Parse_Proposal_Violation(Line:&str) -> Option<(String, String)> {
 
 /// Whether one line starts a new timestamped log record.
 fn Starts_Log_Line(Line:&str) -> bool {
-
 	Timestamp_Prefix(Line)
 		.map(|Timestamp| Line[Timestamp.len()..].starts_with(" ["))
 		.unwrap_or(false)
@@ -492,19 +456,16 @@ fn Starts_Log_Line(Line:&str) -> bool {
 
 /// Whether text names the git extension, folding ASCII case.
 fn Mentions_Git(Text:&str) -> bool {
-
 	Text.to_ascii_lowercase().contains("vscode.git")
 }
 
 /// Whether text names Prettier, folding ASCII case.
 fn Mentions_Prettier(Text:&str) -> bool {
-
 	Text.to_ascii_lowercase().contains("prettier")
 }
 
 /// Parses the last extension-host run segment of `Text`.
 pub fn Parse(Text:&str, Maximum_Samples:usize) -> Segment {
-
 	let Text = Text.strip_prefix('\u{FEFF}').unwrap_or(Text);
 
 	let All_Lines:Vec<&str> = Text
@@ -653,7 +614,6 @@ pub fn Parse(Text:&str, Maximum_Samples:usize) -> Segment {
 							&Strip_Prefix(
 								Lines.get(Index + 1).copied().unwrap_or(""),
 							),
-
 							400,
 						),
 					};
@@ -716,7 +676,6 @@ pub fn Parse(Text:&str, Maximum_Samples:usize) -> Segment {
 
 					if let Some(Entry) =
 						Error_Counts.iter_mut().find(|Entry| Entry.0 == Message)
-
 					{
 						Entry.1 += 1;
 					} else {
@@ -742,7 +701,6 @@ pub fn Parse(Text:&str, Maximum_Samples:usize) -> Segment {
 		.iter()
 		.filter(|Entry| Mentions_Git(&Entry.Text))
 		.count()
-
 		+ Error_Lines
 			.iter()
 			.filter(|Entry| Mentions_Git(&Entry.Text))

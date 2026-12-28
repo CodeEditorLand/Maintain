@@ -21,7 +21,6 @@
 /// One dependency declaration of a `Cargo.toml`.
 #[derive(Debug, Clone)]
 pub struct Struct {
-
 	/// The dependency name, as the key of the declaration.
 	pub Name:String,
 

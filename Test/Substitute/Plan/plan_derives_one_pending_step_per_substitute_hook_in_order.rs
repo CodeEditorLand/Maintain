@@ -4,26 +4,18 @@
 /// in port order.
 #[test]
 fn Fn() {
-
 	let Steps = crate::Support::Planned::Fn();
 
 	assert_eq!(
 		Steps.iter().map(|Each| Each.ID.as_str()).collect::<Vec<_>>(),
-
 		vec![
 			"Procedure/Substitute/resolve",
-
 			"Procedure/Substitute/contract",
-
 			"Procedure/Substitute/lower",
-
 			"Procedure/Substitute/wire",
-
 			"Procedure/Substitute/verify",
-
 			"Procedure/Substitute/settle",
 		],
-
 		"the plan has one step per non-retire substitute hook, in port order"
 	);
 
@@ -37,5 +29,4 @@ fn Fn() {
 use std::path::PathBuf;
 
 use bbtree::unsync::BBTreeMap;
-
 use LibraryMaintain::Build::Driver::Substitute;

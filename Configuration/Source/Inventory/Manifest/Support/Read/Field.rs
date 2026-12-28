@@ -11,7 +11,6 @@
 
 /// One string field of a parsed JSON document.
 pub fn Fn(Data:&serde_json::Value, Name:&str) -> Option<String> {
-
 	match Data.get(Name) {
 		Some(serde_json::Value::String(Each)) => Some(Each.clone()),
 

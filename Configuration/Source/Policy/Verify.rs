@@ -20,7 +20,6 @@
 #[schemars(rename = "Verify")]
 #[serde(rename_all = "camelCase")]
 pub struct Struct {
-
 	/// The command a writing verb runs, or empty to disable verification.
 	#[serde(default)]
 	pub Command:String,

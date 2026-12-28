@@ -59,7 +59,6 @@ pub mod Kind {
 /// One path a repository reports as different.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Struct {
-
 	/// The path, relative to the work tree.
 	pub Path:PathBuf,
 

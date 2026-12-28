@@ -89,7 +89,6 @@ use ::Reactor::{
 	SubmitError,
 	spawn_operations,
 };
-
 use tokio::sync::oneshot;
 
 /// The reply type of one facts operation (the existing `Ensure::Outcome`).
@@ -98,7 +97,6 @@ pub type Report = crate::Facts::Ensure::Outcome;
 /// Effective facts policy captured on the caller's thread.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
 pub enum Policy {
-
 	/// Verify; regenerate stale facts through `Rest Fact` under the facts lock.
 	Auto,
 
@@ -110,7 +108,6 @@ pub enum Policy {
 }
 
 impl Policy {
-
 	/// The caller's effective policy: `Facts::Read_Only` forces `Check`,
 	/// otherwise `LAND_FACTS_MODE` (`auto` default, `check`, `off`).
 	pub fn Current() -> Self {
@@ -127,7 +124,6 @@ impl Policy {
 /// Bounds and deadline of one facts proactor.
 #[derive(Clone, Debug)]
 pub struct Options {
-
 	/// Bounded command mailbox of the session actor (clamped `1..=4096`).
 	pub Capacity:usize,
 
@@ -147,7 +143,6 @@ pub struct Options {
 }
 
 impl Default for Options {
-
 	fn default() -> Self {
 		Options {
 			Capacity:64,
@@ -164,7 +159,6 @@ impl Default for Options {
 }
 
 impl Options {
-
 	/// Clamp every bound into its documented range.
 	fn Normalized(mut self) -> Self {
 		self.Capacity = self.Capacity.clamp(1, 4096);
@@ -182,7 +176,6 @@ impl Options {
 /// Lifecycle counters of one session, read into an immutable `Snapshot`.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub struct Counters {
-
 	/// Operations admitted to `Operations` (one per distinct flight key).
 	pub Submitted:u64,
 
@@ -217,7 +210,6 @@ pub struct Counters {
 /// Closed outcome vocabulary of one ledger record.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Record_Kind {
-
 	/// The operation returned `Ok(Ensure::Outcome)`.
 	Completed,
 
@@ -240,7 +232,6 @@ pub enum Record_Kind {
 /// One bounded outcome-ledger row.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Record {
-
 	pub Op:RequestKey,
 
 	pub Root:PathBuf,
@@ -264,7 +255,6 @@ pub struct Record {
 /// Typed transition event emitted through the actor outbox.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub enum Event {
-
 	Started {
 		Op:RequestKey,
 
@@ -319,7 +309,6 @@ pub enum Event {
 /// Immutable point-in-time view published through `Latest`.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Snapshot {
-
 	pub Generation:u64,
 
 	pub In_Flight:usize,
@@ -343,7 +332,6 @@ pub struct Snapshot {
 
 /// Typed commands accepted by the session actor.
 pub enum Command {
-
 	Ensure {
 		Root:PathBuf,
 
@@ -377,7 +365,6 @@ pub enum Command {
 
 /// One in-flight operation plus every caller coalesced onto it.
 struct Flight {
-
 	Op:RequestKey,
 
 	Generation:u64,
@@ -398,7 +385,6 @@ type Actor_Slot = Arc<Mutex<Option<ReactorHandle<Command>>>>;
 fn Slot_Lock(
 	Slot:&Mutex<Option<ReactorHandle<Command>>>,
 ) -> std::sync::MutexGuard<'_, Option<ReactorHandle<Command>>> {
-
 	Slot.lock().unwrap_or_else(|Each| Each.into_inner())
 }
 
@@ -407,7 +393,6 @@ fn Slot_Lock(
 struct Cancel_Guard(Arc<AtomicBool>);
 
 impl Drop for Cancel_Guard {
-
 	fn drop(&mut self) { self.0.store(true, Ordering::Relaxed); }
 }
 
@@ -415,7 +400,6 @@ impl Drop for Cancel_Guard {
 struct Forward;
 
 impl ProactorTrait for Forward {
-
 	type Completion = Completion<Report, String>;
 
 	type Event = Completion<Report, String>;
@@ -436,16 +420,13 @@ impl ProactorTrait for Forward {
 /// in the caller's task (never in the actor loop); the key stays advisory
 /// because the facts lock still serializes regeneration.
 fn Snapshot_Digest(Root:&Path) -> String {
-
 	let Store = Root.join(Common::Profile::Layout::Build::StoreFile::Const);
 
 	match std::fs::metadata(&Store) {
 		Ok(Metadata) => {
 			format!(
 				"{}:{}",
-
 				Metadata.len(),
-
 				Metadata
 					.modified()
 					.ok()
@@ -470,7 +451,6 @@ fn Run_Work(
 
 	Cancel:&AtomicBool,
 ) -> Result<Report, String> {
-
 	match Policy {
 		Policy::Auto => {
 			crate::Facts::Ensure::Auto_Cancellable(Root, "auto", Cancel)
@@ -486,7 +466,6 @@ fn Run_Work(
 
 /// The single owner of facts session state.
 struct Session {
-
 	Options:Options,
 
 	Operations:Option<Operations<Report, String>>,
@@ -509,7 +488,6 @@ struct Session {
 }
 
 impl Session {
-
 	/// Publish a fresh immutable view after every state transition.
 	fn Publish(&self) {
 		let Snapshot = Snapshot {
@@ -592,7 +570,6 @@ impl Session {
 			},
 
 			Operation_Outcome::Failed(Message)
-
 			| Operation_Outcome::Degraded(Message) => {
 				(Record_Kind::Failed, false, Err(Message))
 			},
@@ -600,9 +577,7 @@ impl Session {
 			Operation_Outcome::Cancelled => {
 				(
 					Record_Kind::Cancelled,
-
 					false,
-
 					Err(String::from("facts request was cancelled")),
 				)
 			},
@@ -610,12 +585,9 @@ impl Session {
 			Operation_Outcome::TimedOut => {
 				(
 					Record_Kind::Timed_Out,
-
 					false,
-
 					Err(format!(
 						"facts request exceeded the {:?} deadline",
-
 						self.Options.Timeout
 					)),
 				)
@@ -768,7 +740,6 @@ impl Session {
 
 		self.In_Flight.insert(
 			Key,
-
 			Flight {
 				Op,
 				Generation:self.Generation,
@@ -833,7 +804,6 @@ impl Session {
 }
 
 impl ReactorTrait for Session {
-
 	type Command = Command;
 
 	type Event = Event;
@@ -865,9 +835,7 @@ impl ReactorTrait for Session {
 
 				let Superseded = self.Supersede(
 					"superseded by invalidation",
-
 					Record_Kind::Invalidated,
-
 					out,
 				);
 
@@ -938,9 +906,7 @@ impl ReactorTrait for Session {
 
 				let Cancelled = self.Supersede(
 					"facts proactor is shutting down",
-
 					Record_Kind::Invalidated,
-
 					out,
 				);
 
@@ -969,19 +935,16 @@ impl ReactorTrait for Session {
 /// Cheap cloneable handle to one running facts session.
 #[derive(Clone)]
 pub struct Handle {
-
 	Inner:Arc<Handle_Inner>,
 }
 
 struct Handle_Inner {
-
 	Actor:ReactorHandle<Command>,
 
 	View:Latest<Arc<Snapshot>>,
 }
 
 impl Drop for Handle_Inner {
-
 	fn drop(&mut self) {
 		if self.Actor.is_closed() {
 			return;
@@ -1004,7 +967,6 @@ impl Drop for Handle_Inner {
 }
 
 impl Handle {
-
 	/// The newest published session snapshot (lock-free, never awaits).
 	pub fn Snapshot(&self) -> Snapshot {
 		let View = self.Inner.View.borrow();
@@ -1140,7 +1102,6 @@ pub fn Start(
 
 	Sink:impl FnMut(Event) + Send + 'static,
 ) -> Handle {
-
 	let Options = Options.Normalized();
 
 	let View:Latest<Arc<Snapshot>> = Latest::new(Arc::new(Snapshot {
@@ -1160,20 +1121,13 @@ pub fn Start(
 
 	let (Operations, Forward_Task) = spawn_operations::<
 		Report,
-
 		String,
-
 		Forward,
-
 		_,
-
 	>(
 		Forward,
-
 		Options.Completion_Capacity,
-
 		Options.Max_In_Flight,
-
 		move |Completion| {
 			let Target = Slot_Lock(&Slot_For_Sink).clone();
 
@@ -1215,9 +1169,7 @@ pub fn Start(
 			Counters:Counters::default(),
 			Closed:false,
 		},
-
 		Options.Capacity,
-
 		Sink,
 	);
 
@@ -1233,7 +1185,6 @@ pub const Gate_Env:&str = "LAND_REACTOR_FACTS";
 /// truthy: `1`, `true`, `on`, `yes` or `enabled`). Off by default, so
 /// `Facts::Ensure::Auto` stays the default path.
 pub fn Requested() -> bool {
-
 	std::env::var(Gate_Env)
 		.ok()
 		.is_some_and(|Value| Hosted::Text::Truthy::Fn(&Value))
@@ -1247,7 +1198,6 @@ pub fn Requested() -> bool {
 /// blocking runtime cannot be started from inside one) or when the runtime
 /// cannot be built.
 pub fn Ensure_Sync(Root:&Path) -> Result<Report, String> {
-
 	if tokio::runtime::Handle::try_current().is_ok() {
 		return crate::Facts::Ensure::Auto(Root);
 	}
@@ -1255,7 +1205,6 @@ pub fn Ensure_Sync(Root:&Path) -> Result<Report, String> {
 	let Runtime = match tokio::runtime::Builder::new_current_thread()
 		.enable_all()
 		.build()
-
 	{
 		Ok(Runtime) => Runtime,
 
@@ -1286,7 +1235,6 @@ mod Tests {
 				Timeout:Duration::from_secs(30),
 				Ledger:8,
 			},
-
 			|_| {},
 		);
 

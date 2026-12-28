@@ -11,7 +11,6 @@
 //!   contract.
 
 impl Struct {
-
 	/// The path a content-addressed record lives at.
 	///
 	/// # Errors
@@ -31,7 +30,6 @@ impl Struct {
 			&& Identity
 				.bytes()
 				.all(|Byte| matches!(Byte, b'0'..=b'9' | b'a'..=b'f'))
-
 		{
 			true => {},
 
@@ -53,5 +51,4 @@ impl Struct {
 use std::path::PathBuf;
 
 use crate::Contract::Result::Type as Result;
-
 use super::Struct;

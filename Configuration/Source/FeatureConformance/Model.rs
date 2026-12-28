@@ -139,7 +139,6 @@ impl Flavor {
 /// One resolved profile row of the conformance matrix.
 #[derive(Clone, Debug, Serialize, Deserialize, PartialEq, Eq)]
 pub struct ProfileRow {
-
 	pub Name:String,
 
 	pub Base:String,
@@ -174,7 +173,6 @@ pub struct ProfileRow {
 /// One feature/capability assignment for one profile.
 #[derive(Clone, Debug, Serialize, Deserialize, PartialEq, Eq)]
 pub struct AssignmentRow {
-
 	pub Availability:String,
 
 	pub Strategy:String,
@@ -185,7 +183,6 @@ pub struct AssignmentRow {
 /// The explicit feature and capability classification of one profile.
 #[derive(Clone, Debug, Serialize, Deserialize, PartialEq, Eq)]
 pub struct ProfileAssignment {
-
 	pub Profile:String,
 
 	pub Plan:Plan,
@@ -200,7 +197,6 @@ pub struct ProfileAssignment {
 /// One feature/capability x plan x flavor conformance cell.
 #[derive(Clone, Debug, Serialize, Deserialize, PartialEq, Eq)]
 pub struct CellRow {
-
 	pub Plan:Plan,
 
 	pub Flavor:Flavor,
@@ -237,7 +233,6 @@ pub struct CellRow {
 /// inputs (`Strategy`, `Policy`, `Requires`).
 #[derive(Clone, Debug, Serialize, Deserialize, PartialEq, Eq)]
 pub struct FeatureRow {
-
 	/// Unique conformance key: the FeatureCore ID when it is globally unique,
 	/// otherwise `Owner::ID` (two owners may declare the same Cargo feature
 	/// name, for example `TestStage` in Rest and Maintain).
@@ -260,7 +255,6 @@ pub struct FeatureRow {
 /// full declaration stays in `FeatureCore::Model::CapabilityDef`.
 #[derive(Clone, Debug, Serialize, Deserialize, PartialEq, Eq)]
 pub struct CapabilityRow {
-
 	/// Unique conformance key (`Tier.<Name>`).
 	pub Key:String,
 
@@ -281,7 +275,6 @@ pub struct CapabilityRow {
 /// policy.
 #[derive(Clone, Debug, Serialize, Deserialize, PartialEq, Eq)]
 pub struct OmissionRow {
-
 	pub Kind:String,
 
 	pub ID:String,
@@ -300,7 +293,6 @@ pub struct OmissionRow {
 /// One Legacy/Reactor parity row for a feature/capability x flavor.
 #[derive(Clone, Debug, Serialize, Deserialize, PartialEq, Eq)]
 pub struct ParityRow {
-
 	pub Kind:String,
 
 	pub ID:String,
@@ -319,7 +311,6 @@ pub struct ParityRow {
 /// One behavior-loss regression against the committed baseline.
 #[derive(Clone, Debug, Serialize, Deserialize, PartialEq, Eq)]
 pub struct RegressionRow {
-
 	pub Kind:String,
 
 	pub ID:String,
@@ -340,7 +331,6 @@ pub struct RegressionRow {
 /// One structural invariant.
 #[derive(Clone, Debug, Serialize, Deserialize, PartialEq, Eq)]
 pub struct InvariantRow {
-
 	pub ID:String,
 
 	pub Ok:bool,
@@ -351,7 +341,6 @@ pub struct InvariantRow {
 /// One finding raised by the conformance derivation.
 #[derive(Clone, Debug, Serialize, Deserialize, PartialEq, Eq)]
 pub struct FindingRow {
-
 	pub Severity:String,
 
 	pub Code:String,
@@ -364,7 +353,6 @@ pub struct FindingRow {
 /// Summary counts of the matrix.
 #[derive(Clone, Debug, Serialize, Deserialize, PartialEq, Eq)]
 pub struct CountsRow {
-
 	pub Profiles:usize,
 
 	pub Features:usize,
@@ -397,7 +385,6 @@ pub struct CountsRow {
 /// The complete feature x strategy x flavor conformance matrix.
 #[derive(Clone, Debug, Serialize, Deserialize, PartialEq, Eq)]
 pub struct Matrix {
-
 	pub Schema:String,
 
 	pub Domain:String,
@@ -428,7 +415,6 @@ pub struct Matrix {
 }
 
 impl Matrix {
-
 	/// Whether every structural invariant holds.
 	pub fn Ok(&self) -> bool { self.Invariants.iter().all(|Each| Each.Ok) }
 

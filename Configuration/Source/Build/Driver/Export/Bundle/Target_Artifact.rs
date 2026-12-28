@@ -15,7 +15,6 @@ pub(crate) fn Fn(
 
 	Matches:impl Fn(&std::path::Path) -> bool,
 ) -> std::path::PathBuf {
-
 	let Workspace = Root
 		.join(Common::Profile::Layout::Build::TargetDirectory::Const)
 		.join(Level);

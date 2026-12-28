@@ -12,7 +12,6 @@
 
 /// Run the shared-model validation gates.
 pub fn Fn(Out:Option<std::path::PathBuf>) -> Type<()> {
-
 	let LandRoot = Root::Fn::Fn()?;
 
 	let mut Outcomes = crate::Gate::Fn();
@@ -70,7 +69,6 @@ pub fn Fn(Out:Option<std::path::PathBuf>) -> Type<()> {
 
 		Lines.push_str(&Evidential::Record::Text::Fn(
 			Word,
-
 			&[&Each.Name, &Each.Detail],
 		));
 
@@ -96,7 +94,6 @@ pub fn Fn(Out:Option<std::path::PathBuf>) -> Type<()> {
 		false => {
 			Err(crate::Runtime::Error::Enum::Refused(format!(
 				"gates failed: {}",
-
 				Failed.join(", ")
 			)))
 		},

@@ -10,7 +10,6 @@
 
 /// Print every registered Console form with its class and help text.
 pub(crate) fn Fn() {
-
 	println!("code mode: any command/form below; `;` chains them on one line:");
 
 	for (Name, Class, Help) in crate::Console::Commands::FORMS {

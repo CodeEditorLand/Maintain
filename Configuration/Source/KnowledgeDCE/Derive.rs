@@ -40,7 +40,6 @@ use super::{
 /// Everything the pure derivation produces.
 #[derive(Clone, Debug)]
 pub struct Derived {
-
 	pub Plan:Value,
 
 	pub Certificate:Value,
@@ -67,7 +66,6 @@ pub fn Fn(
 
 	Services:Option<&ServicesOutcome>,
 ) -> Result<Derived, String> {
-
 	let Digest_Value = Value::Object(
 		Ingested
 			.Digests
@@ -80,9 +78,7 @@ pub fn Fn(
 
 	let IngestKey = SHA256(&Canonical(&Value::Array(vec![
 		Text(MachineVersion),
-
 		Text("ingest"),
-
 		Text(&IngestDigest),
 	])));
 
@@ -92,11 +88,8 @@ pub fn Fn(
 
 	let GraphKey = SHA256(&Canonical(&Value::Array(vec![
 		Text(MachineVersion),
-
 		Text("knowledge"),
-
 		Text(&IngestKey),
-
 		Text(&GraphDigest),
 	])));
 
@@ -106,11 +99,8 @@ pub fn Fn(
 
 	let DecisionsKey = SHA256(&Canonical(&Value::Array(vec![
 		Text(MachineVersion),
-
 		Text("decide"),
-
 		Text(&GraphKey),
-
 		Text(&DecisionsDigest),
 	])));
 
@@ -126,7 +116,6 @@ pub fn Fn(
 
 			SHA256(&Canonical(&Object(vec![
 				("Result", Result),
-
 				("Error", Error),
 			])))
 		},
@@ -140,9 +129,7 @@ pub fn Fn(
 		None => {
 			SHA256(&Canonical(&Value::Array(vec![
 				Text(MachineVersion),
-
 				Text("services"),
-
 				Text("skipped"),
 			])))
 		},
@@ -159,13 +146,9 @@ pub fn Fn(
 
 	let PlanKey = SHA256(&Canonical(&Value::Array(vec![
 		Text(MachineVersion),
-
 		Text("plan"),
-
 		Text(&DecisionsKey),
-
 		Text(&ServicesKey),
-
 		Text(&PlanDigest),
 	])));
 
@@ -174,7 +157,6 @@ pub fn Fn(
 
 	let Stages:Vec<Stage> = vec![
 		Stage { Name:"ingest".to_string(), Key:IngestKey, Digest:IngestDigest },
-
 		Stage {
 			Name:"knowledge".to_string(),
 
@@ -182,7 +164,6 @@ pub fn Fn(
 
 			Digest:GraphDigest,
 		},
-
 		Stage {
 			Name:"decide".to_string(),
 
@@ -190,7 +171,6 @@ pub fn Fn(
 
 			Digest:DecisionsDigest,
 		},
-
 		Stage {
 			Name:"services".to_string(),
 
@@ -198,7 +178,6 @@ pub fn Fn(
 
 			Digest:ServicesDigest,
 		},
-
 		Stage {
 			Name:"plan".to_string(),
 
@@ -214,48 +193,33 @@ pub fn Fn(
 
 	let Counts = Object(vec![
 		("Profiles", Summary.get("Profiles").cloned().unwrap_or(Value::Null)),
-
 		("Variants", Summary.get("Variants").cloned().unwrap_or(Value::Null)),
-
 		(
 			"Capabilities",
-
 			Summary.get("Capabilities").cloned().unwrap_or(Value::Null),
 		),
-
 		(
 			"TierExtras",
-
 			Summary.get("TierExtras").cloned().unwrap_or(Value::Null),
 		),
-
 		(
 			"SharedDefines",
-
 			Summary.get("SharedDefines").cloned().unwrap_or(Value::Null),
 		),
-
 		(
 			"DefinesPerProfile",
-
 			Summary.get("DefinesPerProfile").cloned().unwrap_or(Value::Null),
 		),
-
 		(
 			"RoutePrefixes",
-
 			Summary.get("RoutePrefixes").cloned().unwrap_or(Value::Null),
 		),
-
 		(
 			"PinnedPrefixes",
-
 			Summary.get("PinnedPrefixes").cloned().unwrap_or(Value::Null),
 		),
-
 		(
 			"PruneCandidates",
-
 			Value::from(
 				Plan_Services
 					.and_then(|Each| Each.get("Unused"))
@@ -264,10 +228,8 @@ pub fn Fn(
 					.unwrap_or(0) as u64,
 			),
 		),
-
 		(
 			"DisabledModules",
-
 			Value::from(
 				Plan_Services
 					.and_then(|Each| Each.get("DisabledModules"))
@@ -276,16 +238,12 @@ pub fn Fn(
 					.unwrap_or(0) as u64,
 			),
 		),
-
 		(
 			"DeadBranchProfiles",
-
 			Summary.get("DeadBranchProfiles").cloned().unwrap_or(Value::Null),
 		),
-
 		(
 			"DeadBranchVariants",
-
 			Summary.get("DeadBranchVariants").cloned().unwrap_or(Value::Null),
 		),
 	]);
@@ -294,11 +252,8 @@ pub fn Fn(
 
 	let DeriverKey = Hosted::Derivation::Key::Of(&[
 		Hosted::Derivation::MachineVersion.as_bytes(),
-
 		super::Contract::Domain_ID.as_bytes(),
-
 		super::Contract::Domain_Version.as_bytes(),
-
 		Fp.As_Bytes(),
 	]);
 
@@ -341,17 +296,13 @@ pub fn Fn(
 
 	Metadata.insert(
 		String::from("OutputSchema"),
-
 		Value::String(super::Contract::Output_Schema.to_string()),
 	);
 
 	let Generator = Hosted::Provenance::Emit::Generator::New(
 		super::Contract::Generator,
-
 		super::Contract::Domain_Version,
-
 		super::Contract::Domain_ID,
-
 		super::Contract::Regen,
 	)
 	.With_Policy(super::Contract::Policy);
@@ -377,9 +328,7 @@ pub fn Fn(
 	Canonical.Outputs = vec![
 		Hosted::Certificate::DigestRow::From_Bytes(
 			super::Contract::RouteDispatchGenerated,
-
 			"File",
-
 			RouteDispatchText.as_bytes(),
 		)
 		.With_Policy(super::Contract::Policy),
@@ -409,7 +358,6 @@ pub fn Fn(
 		Some(Outcome) => {
 			Object(vec![
 				("Key", Value::String(Outcome.Key.clone())),
-
 				("Result", Outcome.Result.clone().unwrap_or(Value::Null)),
 			])
 		},
@@ -419,13 +367,9 @@ pub fn Fn(
 
 	let State = Object(vec![
 		("Version", Value::String(MachineVersion.to_string())),
-
 		("Stages", Value::Array(Stages.iter().map(Stage::JSON).collect())),
-
 		("PlanDigest", Value::String(PlanDigest.clone())),
-
 		("CertificateDigest", Value::String(CertificateDigest.clone())),
-
 		("Services", State_Services),
 	]);
 

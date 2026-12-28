@@ -30,7 +30,6 @@
 /// One discovered CDP page target.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Target {
-
 	/// Target identifier.
 	pub ID:String,
 
@@ -50,7 +49,6 @@ pub struct Target {
 /// One captured console entry.
 #[derive(Clone, Debug, PartialEq)]
 pub struct Console_Entry {
-
 	/// Console call type.
 	pub Type:String,
 
@@ -64,7 +62,6 @@ pub struct Console_Entry {
 /// One captured exception.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Exception_Entry {
-
 	/// Exception description, bounded to 1000 characters.
 	pub Text:String,
 
@@ -75,7 +72,6 @@ pub struct Exception_Entry {
 /// One captured browser log entry.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Log_Entry {
-
 	/// Log level.
 	pub Level:String,
 
@@ -92,7 +88,6 @@ pub struct Log_Entry {
 /// Events captured while waiting for replies.
 #[derive(Clone, Debug, Default, PartialEq)]
 pub struct Events {
-
 	/// Console API entries.
 	pub Console:Vec<Console_Entry>,
 
@@ -106,7 +101,6 @@ pub struct Events {
 /// Outcome of one `Runtime.evaluate`.
 #[derive(Clone, Debug, PartialEq)]
 pub struct Evaluation {
-
 	/// Whether evaluation succeeded.
 	pub OK:bool,
 
@@ -133,7 +127,6 @@ pub fn Wait_For_Target(
 
 	Poll:Duration,
 ) -> Result<Target, String> {
-
 	let Deadline = Instant::now() + Timeout;
 
 	let mut Last_Error = String::from("unknown");
@@ -155,7 +148,6 @@ pub fn Wait_For_Target(
 					let Lower = URL.to_ascii_lowercase();
 
 					let Is_Web = Lower.starts_with("http://")
-
 						|| Lower.starts_with("https://");
 
 					if Kind == "page" && Is_Web {
@@ -208,14 +200,12 @@ pub fn Wait_For_Target(
 
 	Err(format!(
 		"no CDP http(s) page target on {Host}:{Port} within {}ms ({Last_Error})",
-
 		Timeout.as_millis()
 	))
 }
 
 /// Converts one console argument to the text JavaScript would join.
 fn Argument_Text(Argument:&Value) -> String {
-
 	if let Some(Value) = Argument.get("value") {
 		if !Value.is_null() {
 			return match Value {
@@ -235,7 +225,6 @@ fn Argument_Text(Argument:&Value) -> String {
 
 /// Records one CDP event frame into `Events`.
 fn Record_Event(Message:&Value, Events:&mut Events, Capture_Timestamps:bool) {
-
 	let Method = Message.get("method").and_then(Value::as_str).unwrap_or("");
 
 	let Parameters = Message
@@ -353,7 +342,6 @@ async fn Send_Async(
 
 	Timeout:Duration,
 ) -> Result<Value, String> {
-
 	*Next_ID += 1;
 
 	let Identifier = *Next_ID;
@@ -379,7 +367,6 @@ async fn Send_Async(
 		if Remaining.is_zero() {
 			return Err(format!(
 				"CDP {Method} timeout after {}ms",
-
 				Timeout.as_millis()
 			));
 		}
@@ -400,7 +387,6 @@ async fn Send_Async(
 			Err(_) => {
 				return Err(format!(
 					"CDP {Method} timeout after {}ms",
-
 					Timeout.as_millis()
 				));
 			},
@@ -445,7 +431,6 @@ async fn Send_Async(
 
 /// One connected CDP client.
 pub struct Client {
-
 	Stream:Stream_Type,
 
 	Runtime:tokio::runtime::Runtime,
@@ -462,7 +447,6 @@ pub struct Client {
 }
 
 impl Client {
-
 	/// Connects to the first http(s) page target on `Host:Port`.
 	pub fn Connect(
 		Port:u16,
@@ -492,7 +476,6 @@ impl Client {
 		let Stream = Runtime.block_on(async move {
 			tokio::time::timeout(
 				Duration::from_secs(15),
-
 				connect_async(URL.as_str()),
 			)
 			.await
@@ -521,25 +504,19 @@ impl Client {
 
 		let _ = Client.Send(
 			"Runtime.enable",
-
 			serde_json::json!({}),
-
 			Duration::from_secs(30),
 		);
 
 		let _ = Client.Send(
 			"Log.enable",
-
 			serde_json::json!({}),
-
 			Duration::from_secs(30),
 		);
 
 		let _ = Client.Send(
 			"Page.enable",
-
 			serde_json::json!({}),
-
 			Duration::from_secs(30),
 		);
 
@@ -574,17 +551,11 @@ impl Client {
 
 		Runtime.block_on(Send_Async(
 			Stream,
-
 			Events,
-
 			Next_ID,
-
 			Capture_Timestamps,
-
 			Method,
-
 			Parameters,
-
 			Timeout,
 		))
 	}
@@ -599,14 +570,12 @@ impl Client {
 	) -> Result<Evaluation, String> {
 		let Response = self.Send(
 			"Runtime.evaluate",
-
 			serde_json::json!({
 				"awaitPromise": true,
 				"expression": Expression,
 				"returnByValue": true,
 				"timeout": Timeout.as_millis() as u64,
 			}),
-
 			Timeout + Duration::from_millis(5000),
 		)?;
 
@@ -652,9 +621,7 @@ impl Client {
 	pub fn Reload(&mut self) -> Result<Value, String> {
 		self.Send(
 			"Page.reload",
-
 			serde_json::json!({ "ignoreCache": false }),
-
 			Duration::from_secs(30),
 		)
 	}
@@ -672,14 +639,11 @@ impl Client {
 use std::time::{Duration, Instant};
 
 use futures_util::{SinkExt, StreamExt};
-
 use tokio::net::TcpStream;
-
 use tokio_tungstenite::{
 	MaybeTlsStream,
 	WebSocketStream,
 	connect_async,
 	tungstenite::Message,
 };
-
 use serde_json::Value;

@@ -4,12 +4,10 @@
 /// type text.
 #[test]
 fn Fn() {
-
 	let Report = crate::Support::Read::Fn(crate::Config::Fixture::Const);
 
 	let Hover = crate::Support::Member::Fn(
 		crate::Support::Named::Fn(&Report, "HoverShape"),
-
 		"$provideHover",
 	);
 
@@ -28,7 +26,6 @@ fn Fn() {
 
 	assert_eq!(
 		Hover.Parameters[3].Type.as_deref(),
-
 		Some("languages.HoverContext<{ id: number }> | undefined")
 	);
 

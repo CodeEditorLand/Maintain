@@ -12,7 +12,6 @@
 
 /// A tampered store row changes the fixture, and an empty id is refused.
 pub fn Fn(StorePath:&Path) -> Result<(), String> {
-
 	if !StorePath.exists() {
 		return Ok(());
 	}

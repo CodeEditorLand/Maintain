@@ -18,7 +18,6 @@
 /// One menu contribution.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct Struct {
-
 	/// The menu the entry belongs to.
 	pub Menu:String,
 

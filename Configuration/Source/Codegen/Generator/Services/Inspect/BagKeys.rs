@@ -28,14 +28,11 @@ fn Collect(
 
 	IncludeMethods:bool,
 ) -> Vec<String> {
-
 	let Allocator = Syntactic::TypeScript::Oxc::Allocator::default();
 
 	let Parsed = Syntactic::TypeScript::Parse::File::Fn(
 		&Allocator,
-
 		Text,
-
 		"Services.d.ts",
 	);
 

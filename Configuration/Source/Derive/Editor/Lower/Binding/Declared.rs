@@ -17,7 +17,6 @@
 pub(crate) fn Fn(
 	Annotated:Option<&ast::TSTypeAnnotation<'_>>,
 ) -> Option<String> {
-
 	match &Annotated?.type_annotation {
 		ast::TSType::TSNumberKeyword(_) => Some("U32".to_string()),
 

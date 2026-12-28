@@ -53,7 +53,6 @@ pub const CONFIGURE_SOURCE:&str = "Element/Maintain/Configuration/Source/Build/T
 /// The typed read result of Mountain's Tauri config surface.
 #[derive(Debug, Clone, Default)]
 pub struct Configs {
-
 	/// The base config, when it exists and parses.
 	pub Base:Option<Value>,
 
@@ -74,7 +73,6 @@ pub struct Configs {
 }
 
 impl Configs {
-
 	/// Read every config file and source once.
 	pub fn Read(Root:&Path) -> Self {
 		let mut Configs = Configs::default();
@@ -127,7 +125,6 @@ impl Configs {
 /// Returns a message when the base config is missing, unreadable or invalid
 /// JSON.
 pub fn ReadBase(Root:&Path) -> Result<Value, String> {
-
 	let Path = Root.join(BASE);
 
 	let Text = std::fs::read_to_string(&Path)
@@ -146,7 +143,6 @@ fn ReadOptional(
 
 	Errors:&mut Vec<String>,
 ) -> Option<Value> {
-
 	let Path = Root.join(Relative);
 
 	if !Path.exists() {

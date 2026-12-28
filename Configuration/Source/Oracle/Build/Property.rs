@@ -11,7 +11,6 @@
 
 /// One interface property signature as a member.
 pub(crate) fn Fn(Sheet:&Sheet, Signature:&TSPropertySignature) -> Member {
-
 	let Name = match &Signature.key {
 		PropertyKey::StaticIdentifier(It) => It.name.to_string(),
 

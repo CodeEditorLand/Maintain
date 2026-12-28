@@ -10,7 +10,6 @@ pub(crate) fn Fn(
 
 	Intent:Intent::Enum,
 ) -> Type<()> {
-
 	Show::Fn(&crate::Update::Execution::Run::Plan::Build::Fn(
 		LandRoot, Resolved, Ecosystem, Intent,
 	)?);

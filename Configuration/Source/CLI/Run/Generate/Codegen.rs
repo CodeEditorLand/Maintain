@@ -18,7 +18,6 @@ pub fn Fn(
 
 	Check:bool,
 ) -> Type<()> {
-
 	let LandRoot = Root::Fn::Fn()?;
 
 	// `--Check` is read-only: it verifies facts and refuses stale ones with the

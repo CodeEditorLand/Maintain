@@ -12,7 +12,6 @@
 
 /// Start the development server, or run its configuration CLI.
 pub fn Fn(Argument:crate::CLI::Run::Contract::Argument::Struct) -> Type<()> {
-
 	crate::Run::Setup::CLI::Fn(&Argument, Argument.Command.clone())
 }
 

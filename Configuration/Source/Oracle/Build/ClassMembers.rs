@@ -23,7 +23,6 @@ pub(crate) fn Fn(
 
 	Depth:u32,
 ) {
-
 	for Each in &Class.body.body {
 		match Each {
 			ClassElement::MethodDefinition(It) => {
@@ -154,15 +153,10 @@ pub(crate) fn Fn(
 
 			super::ClassMembers::Fn(
 				Sheet,
-
 				It,
-
 				Declared,
-
 				Members,
-
 				Unresolved,
-
 				Depth + 1,
 			);
 

@@ -5,7 +5,6 @@
 /// Leading inner doc comments are dropped from each part so the concatenation
 /// parses as one Rust module; the emit calls themselves are unchanged.
 fn Read_Tree(Root:&Path, Relative:&str) -> String {
-
 	let Base = Root.join(Relative);
 
 	let mut Files = Vec::new();
@@ -52,11 +51,8 @@ fn Read_Tree(Root:&Path, Relative:&str) -> String {
 
 			if Skipping {
 				if Trim.is_empty()
-
 					|| Trim.starts_with("//!")
-
 					|| Trim.starts_with("#![")
-
 				{
 					continue;
 				}
@@ -76,22 +72,15 @@ fn Read_Tree(Root:&Path, Relative:&str) -> String {
 /// The Rust emit reader descends into macro DSL token groups.
 #[test]
 fn Fn() {
-
 	let Emits = SkyChannel::Extract::Emit::Rust::Fn(
 		concat!(
 			"fn f() {\n",
-
 			"	effect!(run_time, {\n",
-
 			"		let _ = handle.emit(\"sky://fixture/macro\", &payload);\n",
-
 			"	});\n",
-
 			"}\n",
 		),
-
 		"Fixture.rs",
-
 		&[],
 	)
 	.expect("the fixture parses");
@@ -104,7 +93,6 @@ fn Fn() {
 
 	let Track = Read_Tree(
 		&Root,
-
 		"../Mountain/Configuration/Source/Track/Effect/CreateEffectForRequest/Debug",
 	);
 
@@ -113,9 +101,7 @@ fn Fn() {
 
 	assert!(
 		TrackEmits.iter().any(|Each| Each.Name == "sky://debug/dap-message"),
-
 		"the effect! body emit is read (got {} emits)",
-
 		TrackEmits.len()
 	);
 }

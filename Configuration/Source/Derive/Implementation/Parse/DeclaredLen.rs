@@ -11,7 +11,6 @@
 
 /// Read the declared length of `pub const <Name>:[...; N]`.
 pub(crate) fn Fn(Text:&str, Name:&str) -> usize {
-
 	let Marker = format!("pub const {Name}:");
 
 	let Some(At) = Text.find(&Marker) else {

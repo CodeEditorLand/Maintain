@@ -13,7 +13,6 @@
 
 /// Verify provenance metadata and recorded digests at an explicit root.
 pub fn Fn(LandRoot:&Path) -> Result<(), String> {
-
 	crate::Provenance::Check::Gate(LandRoot)
 }
 

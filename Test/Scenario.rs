@@ -42,7 +42,6 @@
 
 #[test]
 fn Parses_Every_Builtin_Scenario() {
-
 	let All = LibraryMaintain::Test::Scenario::Builtin::All()
 		.expect("every built-in scenario parses");
 
@@ -80,7 +79,6 @@ fn Parses_Every_Builtin_Scenario() {
 	for Value in &All {
 		assert_eq!(
 			Value.Schema,
-
 			LibraryMaintain::Test::Scenario::Model::SCENARIO_SCHEMA
 		);
 
@@ -92,7 +90,6 @@ fn Parses_Every_Builtin_Scenario() {
 
 #[test]
 fn Emits_The_Scenario_Schema_Artifact() {
-
 	let Text = LibraryMaintain::Test::Scenario::Schema::JSON();
 
 	let Value:serde_json::Value =
@@ -130,25 +127,20 @@ fn Emits_The_Scenario_Schema_Artifact() {
 
 #[test]
 fn Runs_The_No_Launch_Selftest_Scenario() {
-
 	let Root = std::env::temp_dir().join("land-scenario-runner-selftest");
 
 	let Overrides:BTreeMap<String, String> = BTreeMap::new();
 
 	let Result = LibraryMaintain::Test::Scenario::Runner::Run(
 		&Root,
-
 		"runner-selftest",
-
 		false,
-
 		&Overrides,
 	)
 	.expect("runner-selftest runs");
 
 	assert_eq!(
 		Result.Report.Verdict,
-
 		LibraryMaintain::Test::Scenario::Report::Verdict::Pass
 	);
 
@@ -172,28 +164,17 @@ fn Runs_The_No_Launch_Selftest_Scenario() {
 
 #[test]
 fn Parses_The_Last_Run_Segment() {
-
 	let Text = concat!(
 		"2026-12-28 09:00:00.000 [info] Extension host with pid 1000 started\n",
-
 		"2026-12-28 09:00:01.000 [error] stale old run error\n",
-
 		"2026-12-28 10:00:00.000 [info] Extension host with pid 4321 started\n",
-
 		"2026-12-28 10:00:01.000 [info] ExtensionService#_doActivateExtension vscode.git, startup: true, activationEvent: 'onStartupFinished'\n",
-
 		"2026-12-28 10:00:02.000 [error] Activating extension esbenp.prettier-vscode failed due to an error:\n",
-
 		"Error: Extension 'esbenp.prettier-vscode' CANNOT use API proposal: notebookContentProvider\n",
-
 		"2026-12-28 10:00:03.000 [error] [vscode.git] provider FAILED with error: spawn git ENOENT\n",
-
 		"2026-12-28 10:00:04.000 [info] Extension 'vscode.git' is already registered\n",
-
 		"2026-12-28 10:00:05.000 [warn] Extension 'ms-vscode.js-debug' CANNOT use API proposal: debugVisualization\n",
-
 		"2026-12-28 10:00:06.000 [error] Prettier server crashed\n",
-
 		"2026-12-28 10:00:07.000 [error] Prettier server crashed\n",
 	);
 
@@ -204,7 +185,6 @@ fn Parses_The_Last_Run_Segment() {
 
 	assert_eq!(
 		Segment.Start.as_ref().map(|Value| Value.Process_ID),
-
 		Some(4321)
 	);
 
@@ -214,7 +194,6 @@ fn Parses_The_Last_Run_Segment() {
 
 	assert_eq!(
 		Segment.Failed_Activations[0].Proposal.as_deref(),
-
 		Some("notebookContentProvider")
 	);
 
@@ -233,7 +212,6 @@ fn Parses_The_Last_Run_Segment() {
 
 #[test]
 fn Runs_The_Typed_Assertion_Negative_Control() {
-
 	let Root =
 		std::env::temp_dir().join("land-scenario-runner-negative-control");
 
@@ -256,18 +234,14 @@ fn Runs_The_Typed_Assertion_Negative_Control() {
 
 	let Result = LibraryMaintain::Test::Scenario::Runner::Run(
 		&Root,
-
 		"runner-negative-control",
-
 		false,
-
 		&Overrides,
 	)
 	.expect("runner-negative-control runs");
 
 	assert_eq!(
 		Result.Report.Verdict,
-
 		LibraryMaintain::Test::Scenario::Report::Verdict::Pass
 	);
 
@@ -300,13 +274,11 @@ fn Runs_The_Typed_Assertion_Negative_Control() {
 
 	assert_eq!(
 		Raw_Pass, Expected_Pass,
-
 		"positive steps record raw PASS outcomes"
 	);
 
 	assert_eq!(
 		Raw_Fail, Expected_Fail,
-
 		"Expect=fail steps record raw FAIL outcomes while the step passes"
 	);
 
@@ -315,7 +287,6 @@ fn Runs_The_Typed_Assertion_Negative_Control() {
 
 #[test]
 fn Evaluates_Typed_Assertion_Rules() {
-
 	use LibraryMaintain::Test::Scenario::Assertion;
 
 	let Actual = serde_json::json!({
@@ -373,14 +344,12 @@ fn Evaluates_Typed_Assertion_Rules() {
 
 	assert!(
 		Failing.iter().all(|Item| !Item.Pass),
-
 		"every wrong assertion must fail"
 	);
 }
 
 #[test]
 fn Exposes_The_Observer_Catalog() {
-
 	use LibraryMaintain::Test::Scenario::Observer;
 
 	let Identifiers = Observer::Identifiers();
@@ -409,7 +378,6 @@ fn Exposes_The_Observer_Catalog() {
 
 #[test]
 fn Emits_The_Outcome_Schema_Artifact() {
-
 	let Text = LibraryMaintain::Test::Scenario::Assertion::JSON_Schema();
 
 	let Value:serde_json::Value =
@@ -423,61 +391,42 @@ fn Emits_The_Outcome_Schema_Artifact() {
 
 	for Kind in [
 		"equal",
-
 		"array-equal",
-
 		"multiset-equal",
-
 		"count",
-
 		"unique",
-
 		"unique-by-key",
-
 		"exists",
-
 		"absent",
-
 		"numeric-bounds",
-
 		"predicate",
 	] {
 		assert!(
 			Assertions
 				.iter()
 				.any(|Item| { Item["properties"]["kind"]["const"] == Kind }),
-
 			"schema must declare assertion kind {Kind}"
 		);
 	}
 
 	assert_eq!(
 		Value["$defs"]["Outcome"]["properties"]["schema"]["const"],
-
 		"land.verification.outcome/1"
 	);
 }
 
 #[test]
 fn Parses_The_Conformance_Scenarios() {
-
 	use LibraryMaintain::Test::Scenario::Builtin;
 
 	for ID in [
 		"conformance-statusbar-prettier",
-
 		"conformance-scm-git-changes",
-
 		"conformance-prettier-format-once",
-
 		"conformance-extension-roundtrip",
-
 		"conformance-language-providers",
-
 		"conformance-dom-identity",
-
 		"conformance-terminal",
-
 		"conformance-session-scope-restart",
 	] {
 		let Definition =
@@ -491,7 +440,6 @@ fn Parses_The_Conformance_Scenarios() {
 
 		assert_eq!(
 			Definition.Metadata.get("mode").map(String::as_str),
-
 			Some("packaged")
 		);
 
@@ -529,27 +477,22 @@ fn Parses_The_Conformance_Scenarios() {
 
 #[test]
 fn Builds_And_Validates_The_Parity_Environment() {
-
 	use LibraryMaintain::Test::Scenario::ProductionParity::Environment;
 
 	let Snapshot = Environment::Build(
 		"C:\\runs\\plan\\workspace",
-
 		Some("C:\\runs\\plan\\profile-snapshot\\extensions"),
-
 		"snapshot",
 	)
 	.expect("snapshot environment builds");
 
 	assert_eq!(
 		Snapshot.get("Open").map(String::as_str),
-
 		Some("C:\\runs\\plan\\workspace")
 	);
 
 	assert_eq!(
 		Snapshot.get("Lodge").map(String::as_str),
-
 		Some("C:\\runs\\plan\\profile-snapshot\\extensions")
 	);
 
@@ -557,9 +500,7 @@ fn Builds_And_Validates_The_Parity_Environment() {
 
 	let Live = Environment::Build(
 		"C:\\runs\\plan\\workspace",
-
 		Some("C:\\extensions"),
-
 		"live",
 	)
 	.expect("live environment builds");
@@ -590,9 +531,7 @@ fn Builds_And_Validates_The_Parity_Environment() {
 
 #[test]
 fn Evaluates_Conformance_Invariants() {
-
 	use LibraryMaintain::Test::Scenario::Conformance;
-
 	use serde_json::json;
 
 	let mut Observations:BTreeMap<String, serde_json::Value> = BTreeMap::new();
@@ -618,21 +557,15 @@ fn Evaluates_Conformance_Invariants() {
 
 	let Statusbar = Conformance::Evaluate_Outcome(
 		&Observations,
-
 		&Statusbar_Rules,
-
 		"test",
-
 		"statusbar",
 	);
 
 	assert_eq!(
 		Statusbar.Verdict,
-
 		"PASS",
-
 		"{}",
-
 		Conformance::Summary_Text(&Statusbar)
 	);
 
@@ -649,11 +582,8 @@ fn Evaluates_Conformance_Invariants() {
 
 	let Duplicate = Conformance::Evaluate_Outcome(
 		&Observations,
-
 		&Statusbar_Rules,
-
 		"test",
-
 		"statusbar",
 	);
 
@@ -741,7 +671,6 @@ fn Evaluates_Conformance_Invariants() {
 	// Edit-once and format-once over inline observations.
 	Observations.insert(
 		String::from("actual"),
-
 		json!({
 			"afterText": "MARKbase\n",
 			"afterVersionId": 2,
@@ -761,21 +690,16 @@ fn Evaluates_Conformance_Invariants() {
 	assert_eq!(
 		Conformance::Evaluate_Outcome(
 			&Observations,
-
 			&Edit_Rules,
-
 			"test",
-
 			"edit"
 		)
 		.Verdict,
-
 		"PASS"
 	);
 
 	Observations.insert(
 		String::from("actual"),
-
 		json!({
 			"afterText": "MARKMARKbase\n",
 			"afterVersionId": 3,
@@ -790,21 +714,16 @@ fn Evaluates_Conformance_Invariants() {
 	assert_eq!(
 		Conformance::Evaluate_Outcome(
 			&Observations,
-
 			&Edit_Rules,
-
 			"test",
-
 			"edit"
 		)
 		.Verdict,
-
 		"FAIL"
 	);
 
 	Observations.insert(
 		String::from("actual"),
-
 		json!({
 			"afterVersionId": 5,
 			"beforeText": "const  value=1\n",
@@ -824,21 +743,16 @@ fn Evaluates_Conformance_Invariants() {
 	assert_eq!(
 		Conformance::Evaluate_Outcome(
 			&Observations,
-
 			&Format_Rules,
-
 			"test",
-
 			"format"
 		)
 		.Verdict,
-
 		"PASS"
 	);
 
 	Observations.insert(
 		String::from("actual"),
-
 		json!({
 			"afterVersionId": 5,
 			"beforeText": "const  value=1\n",
@@ -853,15 +767,11 @@ fn Evaluates_Conformance_Invariants() {
 	assert_eq!(
 		Conformance::Evaluate_Outcome(
 			&Observations,
-
 			&Format_Rules,
-
 			"test",
-
 			"format"
 		)
 		.Verdict,
-
 		"FAIL"
 	);
 
@@ -896,15 +806,11 @@ fn Evaluates_Conformance_Invariants() {
 	assert_eq!(
 		Conformance::Evaluate_Outcome(
 			&Observations,
-
 			&Once_Rules,
-
 			"test",
-
 			"once"
 		)
 		.Verdict,
-
 		"PASS"
 	);
 
@@ -928,11 +834,8 @@ fn Evaluates_Conformance_Invariants() {
 
 	let Bad_Once = Conformance::Evaluate_Outcome(
 		&Observations,
-
 		&Once_Rules,
-
 		"test",
-
 		"once",
 	);
 
@@ -946,19 +849,12 @@ fn Evaluates_Conformance_Invariants() {
 
 	for Name in [
 		"hoverProvider",
-
 		"completionProvider",
-
 		"definitionProvider",
-
 		"documentSymbolProvider",
-
 		"inlineCompletionsProvider",
-
 		"renameProvider",
-
 		"codeActionProvider",
-
 		"workspaceSymbolProvider",
 	] {
 		Registries.insert(
@@ -975,7 +871,6 @@ fn Evaluates_Conformance_Invariants() {
 
 	Observations.insert(
 		String::from("language-providers"),
-
 		json!({"languageFeaturesPresent": true, "registries": Registries}),
 	);
 
@@ -987,15 +882,11 @@ fn Evaluates_Conformance_Invariants() {
 	assert_eq!(
 		Conformance::Evaluate_Outcome(
 			&Observations,
-
 			&Language_Rules,
-
 			"test",
-
 			"language"
 		)
 		.Verdict,
-
 		"PASS"
 	);
 
@@ -1012,22 +903,17 @@ fn Evaluates_Conformance_Invariants() {
 
 	Observations.insert(
 		String::from("language-providers"),
-
 		json!({"languageFeaturesPresent": true, "registries": Registries}),
 	);
 
 	assert_eq!(
 		Conformance::Evaluate_Outcome(
 			&Observations,
-
 			&Language_Rules,
-
 			"test",
-
 			"language"
 		)
 		.Verdict,
-
 		"FAIL"
 	);
 
@@ -1035,7 +921,6 @@ fn Evaluates_Conformance_Invariants() {
 	// activated.
 	Observations.insert(
 		String::from("log"),
-
 		json!({
 			"analyzerErrorLineCount": 0,
 			"documentRetrievalFailureCount": 0,
@@ -1060,13 +945,11 @@ fn Evaluates_Conformance_Invariants() {
 	assert_eq!(
 		Conformance::Evaluate_Outcome(&Observations, &Log_Rules, "test", "log")
 			.Verdict,
-
 		"PASS"
 	);
 
 	Observations.insert(
 		String::from("log"),
-
 		json!({
 			"analyzerErrorLineCount": 0,
 			"documentRetrievalFailureCount": 0,
@@ -1086,7 +969,6 @@ fn Evaluates_Conformance_Invariants() {
 	assert_eq!(
 		Conformance::Evaluate_Outcome(&Observations, &Log_Rules, "test", "log")
 			.Verdict,
-
 		"FAIL"
 	);
 
@@ -1111,15 +993,11 @@ fn Evaluates_Conformance_Invariants() {
 	assert_eq!(
 		Conformance::Evaluate_Outcome(
 			&Observations,
-
 			&Round_Trip,
-
 			"test",
-
 			"git"
 		)
 		.Verdict,
-
 		"PASS"
 	);
 
@@ -1132,15 +1010,11 @@ fn Evaluates_Conformance_Invariants() {
 	assert_eq!(
 		Conformance::Evaluate_Outcome(
 			&Observations,
-
 			&Round_Trip,
-
 			"test",
-
 			"git"
 		)
 		.Verdict,
-
 		"FAIL"
 	);
 
@@ -1164,7 +1038,6 @@ fn Evaluates_Conformance_Invariants() {
 
 	Observations.insert(
 		String::from("planned-run"),
-
 		json!({"effectiveExtensionRoot": "C:\\run\\profile-snapshot\\extensions"}),
 	);
 
@@ -1176,15 +1049,11 @@ fn Evaluates_Conformance_Invariants() {
 	assert_eq!(
 		Conformance::Evaluate_Outcome(
 			&Observations,
-
 			&Binding_Rules,
-
 			"test",
-
 			"binding"
 		)
 		.Verdict,
-
 		"PASS"
 	);
 
@@ -1195,11 +1064,8 @@ fn Evaluates_Conformance_Invariants() {
 
 	let Bad_Binding = Conformance::Evaluate_Outcome(
 		&Observations,
-
 		&Bad_Binding_Rules,
-
 		"test",
-
 		"binding",
 	);
 
@@ -1216,9 +1082,7 @@ fn Evaluates_Conformance_Invariants() {
 
 #[test]
 fn Evaluates_Conformance_Effect_And_Exact_Identity_Invariants() {
-
 	use LibraryMaintain::Test::Scenario::Conformance;
-
 	use serde_json::json;
 
 	let mut Observations:BTreeMap<String, serde_json::Value> = BTreeMap::new();
@@ -1227,7 +1091,6 @@ fn Evaluates_Conformance_Effect_And_Exact_Identity_Invariants() {
 	// wrong aria label fails even though the visible text is unchanged.
 	Observations.insert(
 		String::from("statusbar"),
-
 		json!({
 			"entries": [{
 				"ariaLabel": "check  Prettier",
@@ -1248,21 +1111,16 @@ fn Evaluates_Conformance_Effect_And_Exact_Identity_Invariants() {
 	assert_eq!(
 		Conformance::Evaluate_Outcome(
 			&Observations,
-
 			&Statusbar_Rules,
-
 			"test",
-
 			"statusbar"
 		)
 		.Verdict,
-
 		"PASS"
 	);
 
 	Observations.insert(
 		String::from("statusbar"),
-
 		json!({
 			"entries": [{
 				"ariaLabel": "Prettier",
@@ -1278,15 +1136,11 @@ fn Evaluates_Conformance_Effect_And_Exact_Identity_Invariants() {
 	assert_eq!(
 		Conformance::Evaluate_Outcome(
 			&Observations,
-
 			&Statusbar_Rules,
-
 			"test",
-
 			"statusbar"
 		)
 		.Verdict,
-
 		"FAIL"
 	);
 
@@ -1332,11 +1186,8 @@ fn Evaluates_Conformance_Effect_And_Exact_Identity_Invariants() {
 
 	let Duplicate_Rows = Conformance::Evaluate_Outcome(
 		&Observations,
-
 		&Rows_Rules,
-
 		"test",
-
 		"scm",
 	);
 
@@ -1344,9 +1195,7 @@ fn Evaluates_Conformance_Effect_And_Exact_Identity_Invariants() {
 
 	assert!(
 		Duplicate_Rows.Results[0].Message.contains("duplicate rows"),
-
 		"{}",
-
 		Duplicate_Rows.Results[0].Message
 	);
 
@@ -1354,7 +1203,6 @@ fn Evaluates_Conformance_Effect_And_Exact_Identity_Invariants() {
 	// non-unit counters fail both invariants.
 	Observations.insert(
 		String::from("effects"),
-
 		json!({
 			"entries": [
 				{"id": "edit1", "kind": "EditApplied", "requestId": "r1"},
@@ -1376,21 +1224,16 @@ fn Evaluates_Conformance_Effect_And_Exact_Identity_Invariants() {
 	assert_eq!(
 		Conformance::Evaluate_Outcome(
 			&Observations,
-
 			&Effect_Rules,
-
 			"test",
-
 			"effects"
 		)
 		.Verdict,
-
 		"PASS"
 	);
 
 	Observations.insert(
 		String::from("effects"),
-
 		json!({
 			"entries": [
 				{"id": "edit1", "kind": "EditApplied", "requestId": "r1"},
@@ -1404,11 +1247,8 @@ fn Evaluates_Conformance_Effect_And_Exact_Identity_Invariants() {
 
 	let Bad_Effects = Conformance::Evaluate_Outcome(
 		&Observations,
-
 		&Effect_Rules,
-
 		"test",
-
 		"effects",
 	);
 
@@ -1454,24 +1294,18 @@ fn Evaluates_Conformance_Effect_And_Exact_Identity_Invariants() {
 	assert_eq!(
 		Conformance::Evaluate_Outcome(
 			&Nested,
-
 			&Binding_Rules,
-
 			"test",
-
 			"binding"
 		)
 		.Verdict,
-
 		"PASS"
 	);
 }
 
 #[test]
 fn Evaluates_ProductionParity_Binding() {
-
 	use LibraryMaintain::Test::Scenario::ProductionParity::Binding;
-
 	use serde_json::json;
 
 	let Package = json!({
@@ -1490,9 +1324,7 @@ fn Evaluates_ProductionParity_Binding() {
 
 	let Good = Binding::Evaluate(
 		&Package,
-
 		&Extensions,
-
 		&Binding::Request {
 			Expected_SHA256:Some(String::from(
 				"ABCDEF0123456789ABCDEF0123456789ABCDEF0123456789ABCDEF0123456789",
@@ -1511,9 +1343,7 @@ fn Evaluates_ProductionParity_Binding() {
 
 	let Bad = Binding::Evaluate(
 		&Package,
-
 		&Extensions,
-
 		&Binding::Request {
 			Expected_SHA256:Some(String::from("FFFF")),
 			Expected_PID:Some(43),
@@ -1539,7 +1369,6 @@ fn Evaluates_ProductionParity_Binding() {
 
 #[test]
 fn Resolves_Versioned_Prettier_Manifest() {
-
 	use LibraryMaintain::Test::Scenario::ProductionParity::Read_Extension_Directory;
 
 	let Root = std::env::temp_dir()
@@ -1554,7 +1383,6 @@ fn Resolves_Versioned_Prettier_Manifest() {
 
 	std::fs::write(
 		Versioned.join("package.json"),
-
 		r#"{"name":"prettier-vscode","publisher":"esbenp","version":"12.4.0"}"#,
 	)
 	.expect("write versioned manifest");
@@ -1565,7 +1393,6 @@ fn Resolves_Versioned_Prettier_Manifest() {
 
 	std::fs::write(
 		Invalid.join("package.json"),
-
 		r#"{"name":"other","publisher":"x","version":"9.0.0"}"#,
 	)
 	.expect("write invalid manifest");

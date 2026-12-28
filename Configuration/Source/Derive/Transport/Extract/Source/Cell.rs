@@ -11,7 +11,6 @@
 
 /// The value of one named string cell, or an empty string.
 pub(crate) fn Fn(Row:&BBTreeMap<String, String>, Name:&str) -> String {
-
 	Row.get(Name).cloned().unwrap_or_default()
 }
 

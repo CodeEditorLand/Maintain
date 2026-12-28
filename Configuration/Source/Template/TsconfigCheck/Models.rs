@@ -2,11 +2,9 @@
 
 /// The decision table keyed by Element directory name.
 pub(in crate::Template::TsconfigCheck) fn Fn() -> Vec<(&'static str, Model)> {
-
 	vec![
 		(
 			"Cocoon",
-
 			Model {
 				RootDir:".",
 
@@ -21,10 +19,8 @@ pub(in crate::Template::TsconfigCheck) fn Fn() -> Vec<(&'static str, Model)> {
 				TypeRoots:None,
 			},
 		),
-
 		(
 			"Common",
-
 			Model {
 				RootDir:".",
 
@@ -39,10 +35,8 @@ pub(in crate::Template::TsconfigCheck) fn Fn() -> Vec<(&'static str, Model)> {
 				TypeRoots:None,
 			},
 		),
-
 		(
 			"Sky",
-
 			Model {
 				RootDir:".",
 
@@ -56,19 +50,14 @@ pub(in crate::Template::TsconfigCheck) fn Fn() -> Vec<(&'static str, Model)> {
 
 				TypeRoots:Some(&[
 					"./node_modules/@types",
-
 					"./node_modules",
-
 					"../../node_modules/@types",
-
 					"../../node_modules",
 				]),
 			},
 		),
-
 		(
 			"Wind",
-
 			Model {
 				RootDir:"..",
 
@@ -87,10 +76,8 @@ pub(in crate::Template::TsconfigCheck) fn Fn() -> Vec<(&'static str, Model)> {
 				TypeRoots:None,
 			},
 		),
-
 		(
 			"Worker",
-
 			Model {
 				RootDir:".",
 

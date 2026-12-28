@@ -5,9 +5,7 @@
 /// Maintain binary runs at the Land root or `Element/Maintain`).
 pub(crate) const Const:[&str; 3] = [
 	"../Target/Knowledge.redb",
-
 	"Target/Knowledge.redb",
-
 	"../../Target/Knowledge.redb",
 ];
 
@@ -64,5 +62,4 @@ use crate::{
 	},
 	Runtime::Error::{Enum, Result::Type},
 };
-
 use self::Const as ROUTE_SHELL_FACT_PATHS;

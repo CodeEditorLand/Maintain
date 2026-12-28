@@ -8,7 +8,6 @@
 /// `Runtime::Project::Fn` fails, and `Enum::IO` when the existing index cannot
 /// be read for a reason other than absence.
 pub fn Fn(LandRoot:&Path, DryRun:bool, Out:Option<&Path>) -> Type<bool> {
-
 	let Target = match Out {
 		Some(Each) => Each.to_path_buf(),
 
@@ -30,16 +29,13 @@ pub fn Fn(LandRoot:&Path, DryRun:bool, Out:Option<&Path>) -> Type<bool> {
 
 		Cards.push((
 			(*Name).to_string(),
-
 			Registry::Render(Name, &Model).map_err(Enum::Refused)?,
 		));
 	}
 
 	let Text = Eliminate::Stage::Emit::Form::Fn(
 		&Target,
-
 		&Index::Fn::Fn(&Cards).map_err(Enum::Refused)?,
-
 		"Maintain Template",
 	)
 	.map_err(|Each| Enum::Refused(Each.to_string()))?;
@@ -58,7 +54,6 @@ pub fn Fn(LandRoot:&Path, DryRun:bool, Out:Option<&Path>) -> Type<bool> {
 
 	Report::Line::Fn(
 		Word::Note,
-
 		&["template", &format!("{} element template(s)", Cards.len())],
 	);
 
@@ -95,7 +90,6 @@ pub fn Fn(LandRoot:&Path, DryRun:bool, Out:Option<&Path>) -> Type<bool> {
 
 				Report::Detail::Fn(
 					Word::Note,
-
 					&["npmrc", if Each { "projected" } else { "unchanged" }],
 				);
 
@@ -112,7 +106,6 @@ pub fn Fn(LandRoot:&Path, DryRun:bool, Out:Option<&Path>) -> Type<bool> {
 
 				Report::Detail::Fn(
 					Word::Note,
-
 					&["profiles", if Each { "projected" } else { "unchanged" }],
 				);
 
@@ -130,10 +123,8 @@ pub fn Fn(LandRoot:&Path, DryRun:bool, Out:Option<&Path>) -> Type<bool> {
 
 				Report::Detail::Fn(
 					Word::Note,
-
 					&[
 						"cargo-config",
-
 						if Each { "projected" } else { "unchanged" },
 					],
 				);
@@ -151,10 +142,8 @@ pub fn Fn(LandRoot:&Path, DryRun:bool, Out:Option<&Path>) -> Type<bool> {
 
 				Report::Detail::Fn(
 					Word::Note,
-
 					&[
 						"tsconfig-check",
-
 						if Each { "projected" } else { "unchanged" },
 					],
 				);

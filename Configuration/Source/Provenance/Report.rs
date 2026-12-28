@@ -22,19 +22,16 @@ pub fn Text(
 
 	Check:bool,
 ) -> String {
-
 	let mut Out = String::new();
 
 	Out.push_str(&format!(
 		"provenance: {Groups} generator/artifact group(s), {} finding(s)\n",
-
 		Findings.len()
 	));
 
 	for Each in Findings {
 		Out.push_str(&format!(
 			"[{}] {} {}: {}\n  regen: {}\n",
-
 			Each.Kind, Each.ID, Each.Path, Each.Detail, Each.Regen
 		));
 	}
@@ -60,7 +57,6 @@ pub fn JSON(
 
 	Changed:bool,
 ) -> serde_json::Value {
-
 	serde_json::json!({
 		"changed": Changed,
 		"findings": Findings,

@@ -13,7 +13,6 @@
 /// Inputs to the static service-graph analysis.
 #[derive(Debug, Clone)]
 pub struct Struct {
-
 	/// Emit the `Disable::Witness` impact warnings.
 	pub Witness:bool,
 
@@ -37,7 +36,6 @@ pub struct Struct {
 }
 
 impl Default for Struct {
-
 	fn default() -> Self {
 		Self {
 			Witness:true,

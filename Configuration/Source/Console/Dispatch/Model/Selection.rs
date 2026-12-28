@@ -17,13 +17,11 @@ pub(crate) fn Fn(
 
 	Watched:&mut usize,
 ) -> Result<(), String> {
-
 	let Rows = M!(Store::Contract::Selection::Read(&Path) |> Default);
 
 	for Each in Rows {
 		println!(
 			"{} composition={} host={}",
-
 			Each.ID, Each.Composition, Each.Host
 		);
 	}

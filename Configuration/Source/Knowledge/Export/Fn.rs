@@ -27,7 +27,6 @@
 /// Returns `Enum::Refused` when the receipt or metadata cannot be serialised,
 /// and propagates database open, read and write errors.
 pub fn Fn(LandRoot:&Path, Value:&Record::Receipt::Type) -> Type<bool> {
-
 	let Directory = LandRoot.join("Target/Knowledge/Export");
 
 	let Export = Directory.join("IPC.redb");
@@ -90,9 +89,7 @@ pub fn Fn(LandRoot:&Path, Value:&Record::Receipt::Type) -> Type<bool> {
 use std::path::Path;
 
 use Tabular::Storage::Table;
-
 use Identity::Profile;
 
 use super::super::{Database, ReadOnly, Record, Scope};
-
 use crate::Runtime::Error::{Enum, Result::Type};

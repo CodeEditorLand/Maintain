@@ -26,7 +26,6 @@ pub fn From_Plan(
 
 	Build_Command:bool,
 ) -> Type<()> {
-
 	let Resolved = Context.Plan.Profile.as_str();
 
 	let Entry = &Context.Entry;
@@ -118,10 +117,8 @@ pub fn From_Plan(
 	if Build_Command {
 		println!(
 			"\nBuild Command: {}",
-
 			crate::Configuration::Profile::CLI::Inspect::Command::Fn(
 				&Context.Plan.Base,
-
 				Config
 			)
 		);

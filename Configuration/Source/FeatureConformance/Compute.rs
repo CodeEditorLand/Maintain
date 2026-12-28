@@ -51,7 +51,6 @@ use super::{
 ///
 /// Returns a message when the matrix cannot be serialised.
 pub fn Digest_Of(Matrix:&Matrix) -> Result<String, String> {
-
 	let mut Copy = Matrix.clone();
 
 	Copy.Digest.clear();
@@ -64,7 +63,6 @@ pub fn Digest_Of(Matrix:&Matrix) -> Result<String, String> {
 
 /// Whether one availability label counts as available.
 pub fn Is_Available(Availability:&str) -> bool {
-
 	!matches!(Availability, "Unavailable" | "Unclassified" | "")
 }
 
@@ -72,7 +70,6 @@ pub fn Is_Available(Availability:&str) -> bool {
 /// FeatureCore snapshot vocabulary for capability rows, which have no
 /// per-profile availability field of their own).
 pub fn Strategy_Availability(Strategy:&str) -> String {
-
 	match Strategy {
 		"upstream-typescript-shim" => String::from("UpstreamShim"),
 
@@ -100,7 +97,6 @@ fn Finding(
 
 	Subject:String,
 ) {
-
 	Out.push(FindingRow {
 		Severity:Severity.to_string(),
 		Code:Code.to_string(),
@@ -110,13 +106,11 @@ fn Finding(
 }
 
 fn Join(Distinct:&BTreeSet<String>) -> String {
-
 	Distinct.iter().cloned().collect::<Vec<_>>().join("+")
 }
 
 /// Per-profile feature availability inputs for one profile.
 struct FeatureState {
-
 	Assignment:AssignmentRow,
 
 	Reachable:bool,
@@ -131,19 +125,14 @@ struct FeatureState {
 /// Returns a message when a profile flavor cannot be classified or the digest
 /// cannot be computed.
 pub fn Fn(Source:&Facts::Struct) -> Result<Matrix, String> {
-
 	let mut Findings:Vec<FindingRow> = Vec::new();
 
 	for Each in &Source.ForkFindings {
 		Finding(
 			&mut Findings,
-
 			&Each.Severity,
-
 			&Each.Code,
-
 			Each.Message.clone(),
-
 			Each.Subject.clone(),
 		);
 	}
@@ -172,13 +161,9 @@ pub fn Fn(Source:&Facts::Struct) -> Result<Matrix, String> {
 		if !Seen_Keys.insert(Key.as_str()) {
 			Finding(
 				&mut Findings,
-
 				"Error",
-
 				"duplicate-feature-row",
-
 				format!("FeatureCore declares `{Key}` more than once"),
-
 				Key.clone(),
 			);
 		}
@@ -193,17 +178,12 @@ pub fn Fn(Source:&Facts::Struct) -> Result<Matrix, String> {
 		if Row.ID != format!("Tier.{}", Row.Name) {
 			Finding(
 				&mut Findings,
-
 				"Error",
-
 				"capability-id-mismatch",
-
 				format!(
 					"capability `{}` has ID `{}`; expected `Tier.{}`",
-
 					Row.Name, Row.ID, Row.Name
 				),
-
 				Row.ID.clone(),
 			);
 		}
@@ -211,13 +191,9 @@ pub fn Fn(Source:&Facts::Struct) -> Result<Matrix, String> {
 		if !Seen_Capabilities.insert(Row.ID.as_str()) {
 			Finding(
 				&mut Findings,
-
 				"Error",
-
 				"duplicate-capability",
-
 				format!("capability `{}` is declared more than once", Row.ID),
-
 				Row.ID.clone(),
 			);
 		}
@@ -225,17 +201,12 @@ pub fn Fn(Source:&Facts::Struct) -> Result<Matrix, String> {
 		if !Row.Values.iter().any(|Each| Each == &Row.Default) {
 			Finding(
 				&mut Findings,
-
 				"Error",
-
 				"capability-default-invalid",
-
 				format!(
 					"capability `{}` default `{}` is not one of its allowed values",
-
 					Row.Name, Row.Default
 				),
-
 				Row.ID.clone(),
 			);
 		}
@@ -243,17 +214,12 @@ pub fn Fn(Source:&Facts::Struct) -> Result<Matrix, String> {
 		if Row.TestHooks.is_empty() {
 			Finding(
 				&mut Findings,
-
 				"Error",
-
 				"test-hook-missing",
-
 				format!(
 					"capability `{}` declares no conformance test hook",
-
 					Row.Name
 				),
-
 				Row.ID.clone(),
 			);
 		}
@@ -261,13 +227,9 @@ pub fn Fn(Source:&Facts::Struct) -> Result<Matrix, String> {
 		if Row.Strategy.is_empty() {
 			Finding(
 				&mut Findings,
-
 				"Error",
-
 				"strategy-missing",
-
 				format!("capability `{}` declares no strategy", Row.Name),
-
 				Row.ID.clone(),
 			);
 		}
@@ -277,17 +239,12 @@ pub fn Fn(Source:&Facts::Struct) -> Result<Matrix, String> {
 		if Row.TestHooks.is_empty() {
 			Finding(
 				&mut Findings,
-
 				"Error",
-
 				"test-hook-missing",
-
 				format!(
 					"feature `{}` declares no conformance test hook",
-
 					Row.ID
 				),
-
 				FeatureKeys[Index].clone(),
 			);
 		}
@@ -295,13 +252,9 @@ pub fn Fn(Source:&Facts::Struct) -> Result<Matrix, String> {
 		if Row.Strategy.is_empty() {
 			Finding(
 				&mut Findings,
-
 				"Error",
-
 				"strategy-missing",
-
 				format!("feature `{}` declares no strategy", Row.ID),
-
 				FeatureKeys[Index].clone(),
 			);
 		}
@@ -318,17 +271,12 @@ pub fn Fn(Source:&Facts::Struct) -> Result<Matrix, String> {
 		if !Seen_Profiles.insert(Snapshot.Profile.as_str()) {
 			Finding(
 				&mut Findings,
-
 				"Error",
-
 				"duplicate-profile",
-
 				format!(
 					"profile `{}` is resolved more than once",
-
 					Snapshot.Profile
 				),
-
 				Snapshot.Profile.clone(),
 			);
 		}
@@ -352,9 +300,7 @@ pub fn Fn(Source:&Facts::Struct) -> Result<Matrix, String> {
 
 		let Flavor = super::Flavor::Classify(
 			&Snapshot.Shell,
-
 			&Snapshot.Workbench,
-
 			&Snapshot.ExtensionHost,
 		)
 		.map_err(|Cause| format!("profile `{}`: {Cause}", Snapshot.Profile))?;
@@ -395,17 +341,12 @@ pub fn Fn(Source:&Facts::Struct) -> Result<Matrix, String> {
 			if Selection == Contract::Selection_Unclassified {
 				Finding(
 					&mut Findings,
-
 					"Error",
-
 					"unclassified-selection",
-
 					format!(
 						"profile `{}` feature `{Key}` has no selection classification",
-
 						Snapshot.Profile
 					),
-
 					format!("{}:{Key}", Snapshot.Profile),
 				);
 			}
@@ -413,17 +354,12 @@ pub fn Fn(Source:&Facts::Struct) -> Result<Matrix, String> {
 			if Is_Available(&Availability) && Assignment.Strategy.is_empty() {
 				Finding(
 					&mut Findings,
-
 					"Error",
-
 					"strategy-missing",
-
 					format!(
 						"profile `{}` feature `{Key}` is available without a strategy",
-
 						Snapshot.Profile
 					),
-
 					format!("{}:{Key}", Snapshot.Profile),
 				);
 			}
@@ -432,7 +368,6 @@ pub fn Fn(Source:&Facts::Struct) -> Result<Matrix, String> {
 
 			FeatureStates.insert(
 				(Snapshot.Profile.clone(), Key),
-
 				FeatureState {
 					Assignment,
 					Reachable:Row.Reachable,
@@ -453,27 +388,19 @@ pub fn Fn(Source:&Facts::Struct) -> Result<Matrix, String> {
 				.unwrap_or_default();
 
 			let Valid = !Value.is_empty()
-
 				&& Capability.Values.iter().any(|Each| Each == &Value);
 
 			if !Value.is_empty() && !Valid {
 				Finding(
 					&mut Findings,
-
 					"Error",
-
 					"invalid-capability-value",
-
 					format!(
 						"profile `{}` capability `{}` value `{Value}` is not one of [{}]",
-
 						Snapshot.Profile,
-
 						Capability.Name,
-
 						Capability.Values.join(",")
 					),
-
 					format!("{}:{}", Snapshot.Profile, Capability.ID),
 				);
 			}
@@ -510,17 +437,12 @@ pub fn Fn(Source:&Facts::Struct) -> Result<Matrix, String> {
 			if !Known {
 				Finding(
 					&mut Findings,
-
 					"Error",
-
 					"orphan-cargo-feature",
-
 					format!(
 						"profile `{}` composes Cargo feature `{Cargo}` which FeatureCore::Registry does not classify",
-
 						Snapshot.Profile
 					),
-
 					format!("{}:{Cargo}", Snapshot.Profile),
 				);
 			}
@@ -542,17 +464,12 @@ pub fn Fn(Source:&Facts::Struct) -> Result<Matrix, String> {
 				None => {
 					Finding(
 						&mut Findings,
-
 						"Error",
-
 						"conformance-hook-missing",
-
 						format!(
 							"profile `{}` enables `{}` without a conformance hook",
-
 							Snapshot.Profile, Registry.ID
 						),
-
 						format!("{}:{}", Snapshot.Profile, Registry.ID),
 					)
 				},
@@ -561,17 +478,12 @@ pub fn Fn(Source:&Facts::Struct) -> Result<Matrix, String> {
 					if Hook.Family.is_empty() {
 						Finding(
 							&mut Findings,
-
 							"Error",
-
 							"conformance-hook-empty",
-
 							format!(
 								"profile `{}` feature `{}` hook family is empty",
-
 								Snapshot.Profile, Registry.ID
 							),
-
 							format!("{}:{}", Snapshot.Profile, Registry.ID),
 						);
 					}
@@ -579,23 +491,15 @@ pub fn Fn(Source:&Facts::Struct) -> Result<Matrix, String> {
 					if Hook.Availability != Row.Availability {
 						Finding(
 							&mut Findings,
-
 							"Error",
-
 							"hook-availability-drift",
-
 							format!(
 								"profile `{}` feature `{}` hook availability `{}` differs from snapshot `{}`",
-
 								Snapshot.Profile,
-
 								Registry.ID,
-
 								Hook.Availability,
-
 								Row.Availability
 							),
-
 							format!("{}:{}", Snapshot.Profile, Registry.ID),
 						);
 					}
@@ -672,7 +576,6 @@ pub fn Fn(Source:&Facts::Struct) -> Result<Matrix, String> {
 
 	let Known_Requirement = |Requirement:&str| -> bool {
 		Requirement_Features.contains_key(Requirement)
-
 			|| Requirement_Capabilities.contains_key(Requirement)
 	};
 
@@ -681,17 +584,12 @@ pub fn Fn(Source:&Facts::Struct) -> Result<Matrix, String> {
 			if !Known_Requirement(Requirement) {
 				Finding(
 					&mut Findings,
-
 					"Error",
-
 					"unknown-requirement",
-
 					format!(
 						"feature `{}` requires `{Requirement}`, which is neither a feature nor a capability",
-
 						Row.ID
 					),
-
 					FeatureKeys[Index].clone(),
 				);
 			}
@@ -727,7 +625,6 @@ pub fn Fn(Source:&Facts::Struct) -> Result<Matrix, String> {
 					}));
 				} else if let Some(Keys) =
 					Requirement_Capabilities.get(Requirement)
-
 				{
 					Satisfied = Some(Keys.iter().any(|Key| {
 						CapabilityStates
@@ -740,20 +637,14 @@ pub fn Fn(Source:&Facts::Struct) -> Result<Matrix, String> {
 				if Satisfied == Some(false) {
 					Finding(
 						&mut Findings,
-
 						"Error",
-
 						"requirement-unavailable",
-
 						format!(
 							"profile `{}` enables `{}` but required `{Requirement}` is unavailable",
-
 							Snapshot.Profile, Registry.ID
 						),
-
 						format!(
 							"{}:{}->{Requirement}",
-
 							Snapshot.Profile, FeatureKeys[Index]
 						),
 					);
@@ -792,7 +683,6 @@ pub fn Fn(Source:&Facts::Struct) -> Result<Matrix, String> {
 
 				for Name in &Members {
 					match FeatureStates.get(&((*Name).to_string(), Key.clone()))
-
 					{
 						Some(State) => {
 							if Is_Available(&State.Assignment.Availability) {
@@ -823,9 +713,7 @@ pub fn Fn(Source:&Facts::Struct) -> Result<Matrix, String> {
 					if Available_Count == 0 {
 						(
 							Contract::Availability_Unavailable.to_string(),
-
 							Registry.Strategy.clone(),
-
 							Contract::Selection_Unavailable.to_string(),
 						)
 					} else {
@@ -846,12 +734,10 @@ pub fn Fn(Source:&Facts::Struct) -> Result<Matrix, String> {
 
 						let Selection = if Selections.len() == 1
 							&& Selections.contains(Contract::Selection_Default)
-
 						{
 							Contract::Selection_Default.to_string()
 						} else if Selections.len() == 1
 							&& Selections.contains(Contract::Selection_OptIn)
-
 						{
 							Contract::Selection_OptIn.to_string()
 						} else {
@@ -864,19 +750,14 @@ pub fn Fn(Source:&Facts::Struct) -> Result<Matrix, String> {
 				let (Policy, Reason) = if Available_Count > 0 {
 					(
 						Registry.Policy.clone(),
-
 						format!("{Available_Count}/{Total} profiles available"),
 					)
 				} else {
 					Omission_Policy(
 						Registry,
-
 						Plan,
-
 						Total,
-
 						Any_Reachable,
-
 						Key.as_str(),
 					)
 				};
@@ -922,24 +803,16 @@ pub fn Fn(Source:&Facts::Struct) -> Result<Matrix, String> {
 						Contract::Omission_DeclaredUnavailable => {
 							Finding(
 								&mut Findings,
-
 								"Error",
-
 								"declared-unavailable",
-
 								format!(
 									"feature `{Key}` is {Policy} in {} / {}: {Reason}",
-
 									Plan.Label(),
-
 									Flavor.Label()
 								),
-
 								format!(
 									"Feature:{Key}:{}:{}",
-
 									Plan.Label(),
-
 									Flavor.Label()
 								),
 							)
@@ -948,24 +821,16 @@ pub fn Fn(Source:&Facts::Struct) -> Result<Matrix, String> {
 						Contract::Omission_Unclassified => {
 							Finding(
 								&mut Findings,
-
 								"Error",
-
 								"unclassified-omission",
-
 								format!(
 									"feature `{Key}` has no omission classification in {} / {}: {Reason}",
-
 									Plan.Label(),
-
 									Flavor.Label()
 								),
-
 								format!(
 									"Feature:{Key}:{}:{}",
-
 									Plan.Label(),
-
 									Flavor.Label()
 								),
 							)
@@ -975,24 +840,16 @@ pub fn Fn(Source:&Facts::Struct) -> Result<Matrix, String> {
 							if !Contract::Accepted_Omissions.contains(&Other) {
 								Finding(
 									&mut Findings,
-
 									"Error",
-
 									"unknown-omission-policy",
-
 									format!(
 										"feature `{Key}` uses unknown omission policy `{Other}` in {} / {}",
-
 										Plan.Label(),
-
 										Flavor.Label()
 									),
-
 									format!(
 										"Feature:{Key}:{}:{}",
-
 										Plan.Label(),
-
 										Flavor.Label()
 									),
 								);
@@ -1024,15 +881,10 @@ pub fn Fn(Source:&Facts::Struct) -> Result<Matrix, String> {
 		for Flavor in Flavor::All() {
 			let Parity_Row = Parity_Of(
 				"Feature",
-
 				&Key,
-
 				Flavor,
-
 				Legacy(Flavor),
-
 				Reactor(Flavor),
-
 				&Registry.Policy,
 			);
 
@@ -1075,7 +927,6 @@ pub fn Fn(Source:&Facts::Struct) -> Result<Matrix, String> {
 				for Name in &Members {
 					match CapabilityStates
 						.get(&((*Name).to_string(), Key.clone()))
-
 					{
 						Some(Assignment) => {
 							if Is_Available(&Assignment.Availability) {
@@ -1095,9 +946,7 @@ pub fn Fn(Source:&Facts::Struct) -> Result<Matrix, String> {
 					if Available_Count == 0 {
 						(
 							Contract::Availability_Unavailable.to_string(),
-
 							Registry.Strategy.clone(),
-
 							Contract::Selection_Unavailable.to_string(),
 						)
 					} else {
@@ -1113,9 +962,7 @@ pub fn Fn(Source:&Facts::Struct) -> Result<Matrix, String> {
 
 						(
 							Join(&Availabilities),
-
 							Join(&Strategies),
-
 							Contract::Selection_Default.to_string(),
 						)
 					};
@@ -1123,7 +970,6 @@ pub fn Fn(Source:&Facts::Struct) -> Result<Matrix, String> {
 				let (Policy, Reason) = if Available_Count > 0 {
 					(
 						String::from("Default"),
-
 						format!(
 							"{Available_Count}/{Total} profiles configured"
 						),
@@ -1131,13 +977,11 @@ pub fn Fn(Source:&Facts::Struct) -> Result<Matrix, String> {
 				} else if Total == 0 {
 					(
 						Contract::Omission_NotApplicable.to_string(),
-
 						String::from("no profiles in this plan/flavor"),
 					)
 				} else {
 					(
 						Contract::Omission_DeclaredUnavailable.to_string(),
-
 						format!(
 							"capability tier value missing or invalid in all {Total} profiles of this plan/flavor"
 						),
@@ -1158,24 +1002,16 @@ pub fn Fn(Source:&Facts::Struct) -> Result<Matrix, String> {
 					if Policy == Contract::Omission_DeclaredUnavailable {
 						Finding(
 							&mut Findings,
-
 							"Error",
-
 							"declared-unavailable",
-
 							format!(
 								"capability `{Key}` is DeclaredUnavailable in {} / {}: {Reason}",
-
 								Plan.Label(),
-
 								Flavor.Label()
 							),
-
 							format!(
 								"Capability:{Key}:{}:{}",
-
 								Plan.Label(),
-
 								Flavor.Label()
 							),
 						);
@@ -1216,15 +1052,10 @@ pub fn Fn(Source:&Facts::Struct) -> Result<Matrix, String> {
 
 			Parity.push(Parity_Of(
 				"Capability",
-
 				&Key,
-
 				Flavor,
-
 				Legacy,
-
 				Reactor,
-
 				"Default",
 			));
 		}
@@ -1259,29 +1090,18 @@ pub fn Fn(Source:&Facts::Struct) -> Result<Matrix, String> {
 		if let Some(Code) = Code {
 			Finding(
 				&mut Findings,
-
 				"Error",
-
 				Code,
-
 				format!(
 					"{} `{}` {} parity is {} (Legacy={}, Reactor={}, policy={})",
-
 					Row.Kind,
-
 					Row.ID,
-
 					Row.Flavor.Label(),
-
 					Row.Status,
-
 					Row.Legacy,
-
 					Row.Reactor,
-
 					Row.Policy
 				),
-
 				format!("{}:{}:{}", Row.Kind, Row.ID, Row.Flavor.Label()),
 			);
 		}
@@ -1358,7 +1178,6 @@ pub fn Fn(Source:&Facts::Struct) -> Result<Matrix, String> {
 
 			let Code = format!(
 				"regression-{}",
-
 				Regression
 					.Status
 					.chars()
@@ -1375,22 +1194,14 @@ pub fn Fn(Source:&Facts::Struct) -> Result<Matrix, String> {
 
 			Finding(
 				&mut Findings,
-
 				Severity,
-
 				&Code,
-
 				Regression.Reason.clone(),
-
 				format!(
 					"{}:{}:{}:{}",
-
 					Regression.Kind,
-
 					Regression.ID,
-
 					Regression.Plan.Label(),
-
 					Regression.Flavor.Label()
 				),
 			);
@@ -1411,20 +1222,14 @@ pub fn Fn(Source:&Facts::Struct) -> Result<Matrix, String> {
 
 		(
 			Rank(&Left.Severity),
-
 			Left.Code.as_str(),
-
 			Left.Subject.as_str(),
-
 			Left.Message.as_str(),
 		)
 			.cmp(&(
 				Rank(&Right.Severity),
-
 				Right.Code.as_str(),
-
 				Right.Subject.as_str(),
-
 				Right.Message.as_str(),
 			))
 	});
@@ -1446,7 +1251,6 @@ pub fn Fn(Source:&Facts::Struct) -> Result<Matrix, String> {
 	for Assignment in &Matrix.Assignments {
 		for Row in
 			Assignment.Features.values().chain(Assignment.Capabilities.values())
-
 		{
 			if Is_Available(&Row.Availability) {
 				Available_Assignments += 1;
@@ -1464,7 +1268,6 @@ pub fn Fn(Source:&Facts::Struct) -> Result<Matrix, String> {
 
 	let Cells =
 		Matrix.Features.iter().map(|Each| Each.Cells.len()).sum::<usize>()
-
 			+ Matrix
 				.Capabilities
 				.iter()
@@ -1539,11 +1342,9 @@ fn Omission_Policy(
 
 	_Key:&str,
 ) -> (String, String) {
-
 	if Total == 0 {
 		return (
 			Contract::Omission_NotApplicable.to_string(),
-
 			String::from("no profiles in this plan/flavor"),
 		);
 	}
@@ -1558,7 +1359,6 @@ fn Omission_Policy(
 			"OptIn" | "BuildOnly" | "DevLog" | "Reactor" => {
 				(
 					Contract::Omission_OptInRequired.to_string(),
-
 					format!(
 						"reachable opt-in; 0 of {Total} profiles in this plan/flavor select it"
 					),
@@ -1568,7 +1368,6 @@ fn Omission_Policy(
 			"Default" | "Route" | "ReactorUmbrella" => {
 				(
 					Contract::Omission_DeclaredUnavailable.to_string(),
-
 					format!(
 						"policy {Policy} but reachable and selected by 0 of {Total} profiles in this plan/flavor"
 					),
@@ -1578,7 +1377,6 @@ fn Omission_Policy(
 			_ => {
 				(
 					Contract::Omission_Unclassified.to_string(),
-
 					format!("unknown feature policy `{Policy}`"),
 				)
 			},
@@ -1591,7 +1389,6 @@ fn Omission_Policy(
 		"Route" => {
 			(
 				Contract::Omission_NotApplicable.to_string(),
-
 				String::from(
 					"route gate compiled under FeatureCore; route branch inactive for this profile/flavor",
 				),
@@ -1601,7 +1398,6 @@ fn Omission_Policy(
 		"Reactor" | "ReactorUmbrella" if Plan == Plan::Legacy => {
 			(
 				Contract::Omission_ReactorOnly.to_string(),
-
 				String::from(
 					"reactor slice compiled only under ReactorBackend / -reactor profiles",
 				),
@@ -1611,7 +1407,6 @@ fn Omission_Policy(
 		"BuildOnly" if Plan == Plan::Legacy => {
 			(
 				Contract::Omission_ReactorOnly.to_string(),
-
 				String::from(
 					"build-only gate selected only by Reactor profiles",
 				),
@@ -1621,7 +1416,6 @@ fn Omission_Policy(
 		"OptIn" | "BuildOnly" => {
 			(
 				Contract::Omission_NotApplicable.to_string(),
-
 				String::from(
 					"not available for any profile in this plan/flavor",
 				),
@@ -1631,7 +1425,6 @@ fn Omission_Policy(
 		"Default" | "Reactor" | "ReactorUmbrella" | "DevLog" => {
 			(
 				Contract::Omission_NotApplicable.to_string(),
-
 				String::from(
 					"declared constraints exclude every profile in this plan/flavor",
 				),
@@ -1641,7 +1434,6 @@ fn Omission_Policy(
 		_ => {
 			(
 				Contract::Omission_Unclassified.to_string(),
-
 				format!("unknown feature policy `{Policy}`"),
 			)
 		},
@@ -1662,7 +1454,6 @@ fn Parity_Of(
 
 	Policy:&str,
 ) -> ParityRow {
-
 	let Legacy_Available = Is_Available(&Legacy.Availability);
 
 	let Reactor_Available = Is_Available(&Reactor.Availability);

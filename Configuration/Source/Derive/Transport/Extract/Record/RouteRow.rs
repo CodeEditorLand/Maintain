@@ -12,7 +12,6 @@
 /// One generated Water route row.
 #[derive(Debug, Clone)]
 pub struct Struct {
-
 	/// The stable row id.
 	pub ID:String,
 

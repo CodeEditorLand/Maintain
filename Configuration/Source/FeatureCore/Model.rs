@@ -69,7 +69,6 @@ pub const Runtime_Classification:&str = "All 96 profiles are Tauri, Rest or head
 /// The implementation strategy of one feature or capability.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
 pub enum Strategy {
-
 	/// Default: upstream VS Code TypeScript compiled through Rest/Sky/Wind
 	/// behind a thin shim.
 	UpstreamTypeScriptShim,
@@ -95,7 +94,6 @@ pub enum Strategy {
 }
 
 impl Strategy {
-
 	/// The canonical default strategy: upstream TypeScript shim.
 	pub const DEFAULT:Strategy = Strategy::UpstreamTypeScriptShim;
 
@@ -122,7 +120,6 @@ impl Strategy {
 	pub fn Is_Native(&self) -> bool {
 		matches!(
 			self,
-
 			Strategy::RustNativeHostBoundary
 				| Strategy::RustNativePerformance
 				| Strategy::TauriCommand
@@ -134,7 +131,6 @@ impl Strategy {
 /// The selection policy of one feature.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
 pub enum Policy {
-
 	/// A member of the owning crate's `default` feature set.
 	Default,
 
@@ -159,7 +155,6 @@ pub enum Policy {
 }
 
 impl Policy {
-
 	/// Stable key used in the matrix and generated tables.
 	pub fn Key(&self) -> &'static str {
 		match self {
@@ -236,7 +231,6 @@ mod Availability_Serde {
 /// One declared feature: the canonical registry row.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct FeatureRow {
-
 	/// Stable feature ID (the Cargo feature name, or a core-only ID).
 	pub ID:&'static str,
 
@@ -295,7 +289,6 @@ pub struct FeatureRow {
 }
 
 impl FeatureRow {
-
 	/// An empty opt-in feature row with the default upstream TS shim
 	/// strategy; the `New` constructor fills the identity fields.
 	pub const DEFAULT:Self = FeatureRow {
@@ -465,7 +458,6 @@ impl FeatureRow {
 /// One declared tier capability: the canonical registry row.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct CapabilityRow {
-
 	/// Tier capability name (the `Tier<Name>` environment key without the
 	/// `Tier` prefix).
 	pub Name:&'static str,
@@ -496,7 +488,6 @@ pub struct CapabilityRow {
 }
 
 impl CapabilityRow {
-
 	/// An empty capability row with the default upstream TS shim strategy.
 	pub const DEFAULT:Self = CapabilityRow {
 		Name:"",
@@ -583,14 +574,12 @@ pub fn Capability_ID(Name:&str) -> String { format!("Tier.{Name}") }
 
 /// The build-time defines of one capability row, in canonical order.
 pub fn Capability_Defines(Name:&str) -> Vec<String> {
-
 	vec![format!("__LandTier_{Name}__"), format!("import.meta.env.Tier{Name}")]
 }
 
 /// The serializable owned projection of one `FeatureRow`.
 #[derive(Clone, Debug, Serialize, Deserialize, PartialEq, Eq)]
 pub struct FeatureDef {
-
 	pub ID:String,
 
 	pub Owner:String,
@@ -631,7 +620,6 @@ pub struct FeatureDef {
 /// The serializable owned projection of one `CapabilityRow`.
 #[derive(Clone, Debug, Serialize, Deserialize, PartialEq, Eq)]
 pub struct CapabilityDef {
-
 	pub ID:String,
 
 	pub Name:String,
@@ -658,7 +646,6 @@ pub struct CapabilityDef {
 /// One feature's resolved state inside one profile snapshot.
 #[derive(Clone, Debug, Serialize, Deserialize, PartialEq, Eq)]
 pub struct SnapshotFeature {
-
 	pub ID:String,
 
 	pub Owner:String,
@@ -684,7 +671,6 @@ pub struct SnapshotFeature {
 /// One conformance hook for an enabled feature in a snapshot.
 #[derive(Clone, Debug, Serialize, Deserialize, PartialEq, Eq)]
 pub struct ConformanceHook {
-
 	pub Feature:String,
 
 	pub Family:String,
@@ -700,7 +686,6 @@ pub struct ConformanceHook {
 /// One profile/flavor's resolved feature and capability manifest.
 #[derive(Clone, Debug, Serialize, Deserialize, PartialEq, Eq)]
 pub struct FeatureSnapshot {
-
 	pub Schema:String,
 
 	pub Profile:String,
@@ -750,7 +735,6 @@ pub struct FeatureSnapshot {
 /// One structural invariant that must hold.
 #[derive(Clone, Debug, Serialize, Deserialize, PartialEq, Eq)]
 pub struct InvariantRow {
-
 	pub ID:String,
 
 	pub Ok:bool,
@@ -761,7 +745,6 @@ pub struct InvariantRow {
 /// One non-fatal gap or follow-up.
 #[derive(Clone, Debug, Serialize, Deserialize, PartialEq, Eq)]
 pub struct GapRow {
-
 	pub ID:String,
 
 	pub Detail:String,
@@ -770,7 +753,6 @@ pub struct GapRow {
 /// Summary counts of the core.
 #[derive(Clone, Debug, Serialize, Deserialize, PartialEq, Eq)]
 pub struct CountsRow {
-
 	pub Profiles:usize,
 
 	pub Features:usize,
@@ -790,7 +772,6 @@ pub struct CountsRow {
 /// invariants + conformance hooks + digest.
 #[derive(Clone, Debug, Serialize, Deserialize, PartialEq, Eq)]
 pub struct Core {
-
 	pub Schema:String,
 
 	pub Version:String,
@@ -817,14 +798,12 @@ pub struct Core {
 }
 
 impl Core {
-
 	/// Whether every structural invariant holds.
 	pub fn Ok(&self) -> bool { self.Invariants.iter().all(|Each| Each.Ok) }
 }
 
 /// Owned projection of one `FeatureRow`.
 pub fn Feature_Def(Row:&FeatureRow) -> FeatureDef {
-
 	let Strings = |Values:&[&str]| -> Vec<String> {
 		Values.iter().map(|Each| (*Each).to_string()).collect()
 	};
@@ -870,7 +849,6 @@ pub fn Feature_Def(Row:&FeatureRow) -> FeatureDef {
 
 /// Owned projection of one `CapabilityRow`.
 pub fn Capability_Def(Row:&CapabilityRow) -> CapabilityDef {
-
 	CapabilityDef {
 		ID:Capability_ID(Row.Name),
 

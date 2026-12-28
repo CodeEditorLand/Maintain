@@ -16,7 +16,6 @@ pub fn Fn(
 
 	Extensions:&[&str],
 ) -> Vec<std::path::PathBuf> {
-
 	let mut Output = Vec::new();
 
 	Walk(Directory, Extensions, &mut Output);
@@ -31,7 +30,6 @@ fn Walk(
 
 	Output:&mut Vec<std::path::PathBuf>,
 ) {
-
 	let Ok(Entries) = std::fs::read_dir(Directory) else {
 		return;
 	};
@@ -51,7 +49,6 @@ fn Walk(
 			Walk(&Full, Extensions, Output);
 		} else if let Some(Name) =
 			Full.file_name().and_then(|Each| Each.to_str())
-
 		{
 			if Extensions.iter().any(|Extension| Name.ends_with(Extension)) {
 				Output.push(Full);

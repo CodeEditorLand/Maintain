@@ -11,7 +11,6 @@
 
 /// Whether one predicate form accepts a method name.
 pub(crate) fn Fn(Form:&Predicate::Enum, Method:&str) -> bool {
-
 	match Form {
 		Predicate::Enum::Exact(Text) => Text == Method,
 

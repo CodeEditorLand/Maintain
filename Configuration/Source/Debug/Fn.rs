@@ -18,7 +18,6 @@
 
 /// Print the policy, the root, the repositories and the manifest counts.
 pub fn Fn(LandRoot:&Path) -> Type<()> {
-
 	let Resolved = crate::Policy::Defaults::Fn();
 
 	println!("root\t{}", LandRoot.display());

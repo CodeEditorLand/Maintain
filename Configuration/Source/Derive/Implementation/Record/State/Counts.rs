@@ -12,7 +12,6 @@
 /// The derived counts.
 #[derive(Clone, Serialize)]
 pub struct Struct {
-
 	/// Total rows.
 	pub Total:usize,
 
@@ -38,5 +37,4 @@ pub struct Struct {
 use std::path::{Path, PathBuf};
 
 use bbtree::unsync::BBTreeMap;
-
 use serde::{Deserialize, Serialize};

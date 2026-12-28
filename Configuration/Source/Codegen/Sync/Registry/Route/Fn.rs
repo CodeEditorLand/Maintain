@@ -25,7 +25,6 @@
 /// Returns `Enum::Manifest` when the source cannot be read or parsed, either
 /// metadata constant is empty, or the rendered TypeScript does not parse.
 pub fn Fn(LandRoot:&Path) -> Type<super::super::super::Artefact::Struct> {
-
 	let At = LandRoot.join(super::Constants::Source::Const);
 
 	let Text = super::super::super::Read::Fn(&At)?;
@@ -33,25 +32,18 @@ pub fn Fn(LandRoot:&Path) -> Type<super::super::super::Artefact::Struct> {
 	let (Aliases, Predicates, Tiers, Swallows) =
 		crate::Derive::Channel::Extract::RouteTable::Fn::Fn(
 			LandRoot,
-
 			&Text,
-
 			super::Constants::Source::Const,
 		)
 		.map_err(|Each| Enum::Manifest(Each.join("; ")))?;
 
 	if Aliases.is_empty()
-
 		|| Predicates.is_empty()
-
 		|| Tiers.is_empty()
-
 		|| Swallows.is_empty()
-
 	{
 		return Err(Enum::Manifest(format!(
 			"{}: no route metadata rows found",
-
 			At.display()
 		)));
 	}

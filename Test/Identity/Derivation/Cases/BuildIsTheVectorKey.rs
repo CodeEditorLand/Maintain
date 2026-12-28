@@ -4,7 +4,6 @@
 /// lower-case hexadecimal characters.
 #[test]
 fn Fn() {
-
 	for Each in Cases() {
 		let Key = Fingerprint::Fn(&Each.Identity);
 
@@ -16,9 +15,7 @@ fn Fn() {
 			Key.Text().chars().all(|Each| {
 				Each.is_ascii_hexdigit() && !Each.is_ascii_uppercase()
 			}),
-
 			"build key of {} is lowercase hexadecimal",
-
 			Each.Name
 		);
 	}

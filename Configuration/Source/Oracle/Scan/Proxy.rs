@@ -11,7 +11,6 @@
 /// One `createProxyIdentifier<Shape>('Name')` binding.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize)]
 pub struct Struct {
-
 	/// The object binding the proxy, when it sits in an object literal.
 	pub Context:String,
 

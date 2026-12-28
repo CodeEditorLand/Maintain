@@ -4,7 +4,6 @@
 /// implied by any `git.exe` on `PATH`, in probe order.
 #[cfg(windows)]
 pub(super) fn Fn() -> Vec<PathBuf> {
-
 	let mut Roots:Vec<PathBuf> = Vec::new();
 
 	for Variable in

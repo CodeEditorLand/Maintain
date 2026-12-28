@@ -4,7 +4,6 @@
 /// is refused; an override row resolves the module explicitly.
 #[test]
 fn Fn() {
-
 	let Base = "Element/Mountain/Configuration/Source/IPC/WindServiceHandlers";
 
 	let Empty = HandlerExtract::Record::WireTable::Fn("", "");
@@ -12,22 +11,17 @@ fn Fn() {
 	assert!(
 		HandlerExtract::Read::Join::Fn(
 			"pub async fn Fn() {}\n",
-
 			&format!("{Base}/NoSuchModule.rs"),
-
 			&Empty,
 		)
 		.is_err(),
-
 		"an ARRT module with neither a vocabulary/channel match nor an override \
 		 row must fail generation"
 	);
 
 	let Pinned = HandlerExtract::Read::Join::Fn(
 		"pub async fn Fn() {}\n",
-
 		&format!("{Base}/Utilities/LocalhostURL/Get.rs"),
-
 		&Empty,
 	)
 	.expect("an explicit override row resolves the module");

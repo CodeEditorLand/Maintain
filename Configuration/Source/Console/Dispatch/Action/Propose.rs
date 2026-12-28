@@ -18,7 +18,6 @@ pub(crate) fn Fn(
 
 	Watched:&mut usize,
 ) -> Result<(), String> {
-
 	if Words.len() < 5 {
 		println!("usage: propose <id> <subject> <kind> <gate>");
 
@@ -29,17 +28,11 @@ pub(crate) fn Fn(
 
 	match Store::Knowledge::Candidate::Propose::Fn(
 		&Path,
-
 		Words[1],
-
 		Words[2],
-
 		Words[3],
-
 		"proposed during review",
-
 		&Evidence,
-
 		Words[4],
 	) {
 		Ok(One) => {

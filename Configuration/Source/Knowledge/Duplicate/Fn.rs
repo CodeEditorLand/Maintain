@@ -22,7 +22,6 @@
 /// Returns the store error from `Ask::Fn` when the store is absent or a
 /// record is malformed.
 pub fn Fn(Store:&Path) -> Result<Vec<Group::Struct>, String> {
-
 	let Artefacts = Ask::Fn::Fn(Store, None)?;
 
 	let mut ByDigest:BBTreeMap<String, Vec<String>> = BBTreeMap::new();
@@ -53,9 +52,7 @@ pub fn Fn(Store:&Path) -> Result<Vec<Group::Struct>, String> {
 use std::path::Path;
 
 use bbtree::unsync::BBTreeMap;
-
 use Tabular::Storage::Table;
 
 use crate::Knowledge::Ask;
-
 use super::Group;

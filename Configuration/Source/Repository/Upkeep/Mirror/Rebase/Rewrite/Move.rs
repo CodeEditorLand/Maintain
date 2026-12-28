@@ -8,12 +8,9 @@ pub(crate) fn Fn(
 
 	Tip:git2::Oid,
 ) -> Result<(), String> {
-
 	if crate::Repository::Upkeep::Mirror::Rebase::Resolve::Here::Fn(Handle)
 		.as_deref()
-
 		== Some(crate::Repository::Upkeep::Mirror::Rebase::Branch::Patch::Const)
-
 	{
 		// The files have to follow the branch, so the tree is checked out
 		// before the reference moves: `HEAD` is still the old tip here, which
@@ -43,9 +40,7 @@ pub(crate) fn Fn(
 		|Cause| {
 			format!(
 				"move {}: {}",
-
 				crate::Repository::Upkeep::Mirror::Rebase::Branch::Patch::Const,
-
 				Cause
 			)
 		},

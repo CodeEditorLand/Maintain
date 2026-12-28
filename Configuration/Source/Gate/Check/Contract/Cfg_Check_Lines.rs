@@ -11,7 +11,6 @@
 
 /// Round-trip two cfg flags through `Check_Text` and `Parse_Check`.
 pub fn Fn() -> Result<(), String> {
-
 	let mut Set = Compositional::Cfg::Cfg::Struct::New();
 
 	Set.Flag("alpha").Flag("beta");

@@ -17,11 +17,9 @@ pub(crate) fn Fn(
 
 	Watched:&mut usize,
 ) -> Result<(), String> {
-
 	for Each in Store::Projection::Subscription::Read(&Path)? {
 		println!(
 			"{:<24} {:<32} {:<12} {}",
-
 			Each.ID, Each.Rail, Each.Consumer, Each.Detail
 		);
 	}

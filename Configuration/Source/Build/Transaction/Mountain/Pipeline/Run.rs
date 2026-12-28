@@ -11,13 +11,11 @@
 
 /// The pipeline body, run from the Mountain root.
 pub(crate) fn Fn(IsDev:bool) -> Result<(), Box<dyn std::error::Error>> {
-
 	let mut Trace = Trace::Start();
 
 	if std::env::var("CARGO_FEATURE_WATER_GENERATED").is_ok() {
 		println!(
 			"cargo:rerun-if-changed={}",
-
 			std::env::current_dir()?
 				.join("Configuration")
 				.join("Generated")
@@ -118,9 +116,7 @@ pub(crate) fn Fn(IsDev:bool) -> Result<(), Box<dyn std::error::Error>> {
 	Timed(&mut Trace, "Environment::EmitTiers", || {
 		Compositional::Environment::Emit::Emit_Tiers::Fn(
 			&mut Directives,
-
 			&Environment,
-
 			&Compositional::Environment::Manifest::Declared_Features::Fn(
 				std::path::Path::new("Cargo.toml"),
 			),
@@ -137,9 +133,7 @@ pub(crate) fn Fn(IsDev:bool) -> Result<(), Box<dyn std::error::Error>> {
 		Directives.Watch_Env("PROFILE");
 
 		if !crate::Build::Resolution::Route::Output::Features::DevLog_Active()
-
 			&& std::env::var("PROFILE").as_deref() == Ok("debug")
-
 		{
 			Directives.Cfg_Value("feature", "DevLog");
 		}
@@ -148,7 +142,6 @@ pub(crate) fn Fn(IsDev:bool) -> Result<(), Box<dyn std::error::Error>> {
 	Timed(&mut Trace, "Environment::EmitProfile", || {
 		Compositional::Environment::Emit::Emit_Profile::Fn(
 			&mut Directives,
-
 			&Environment,
 		);
 	});
@@ -156,7 +149,6 @@ pub(crate) fn Fn(IsDev:bool) -> Result<(), Box<dyn std::error::Error>> {
 	Timed(&mut Trace, "Environment::EmitTelemetry", || {
 		Compositional::Environment::Emit::Emit_Telemetry::Fn(
 			&mut Directives,
-
 			&Environment,
 		);
 	});
@@ -175,7 +167,6 @@ pub(crate) fn Fn(IsDev:bool) -> Result<(), Box<dyn std::error::Error>> {
 /// Per-stage timer for the Mountain pipeline; silent unless
 /// `LAND_REACTOR_BUILD=1`.
 struct Trace {
-
 	/// Whether recording and printing are enabled.
 	Enabled:bool,
 
@@ -190,7 +181,6 @@ struct Trace {
 }
 
 impl Trace {
-
 	/// Start a trace; enabled by default, `LAND_REACTOR_BUILD=0` disables it.
 	fn Start() -> Self {
 		Self {
@@ -198,7 +188,6 @@ impl Trace {
 				|Value| {
 					matches!(
 						Value.trim().to_ascii_lowercase().as_str(),
-
 						"0" | "false" | "off" | "no" | "disabled"
 					)
 				},
@@ -247,16 +236,13 @@ impl Trace {
 
 			let _ = writeln!(
 				Text,
-
 				"[land-reactor-build]   {Name:<Width$} {Millis:>9.2} {Share:>6.1}%"
 			);
 		}
 
 		let _ = writeln!(
 			Text,
-
 			"[land-reactor-build]   {:<Width$} {Total:>9.2} 100.0%",
-
 			"total"
 		);
 
@@ -265,13 +251,11 @@ impl Trace {
 }
 
 impl Drop for Trace {
-
 	fn drop(&mut self) { self.Print(); }
 }
 
 /// Time one stage when tracing is enabled; otherwise run it directly.
 fn Timed<T>(Trace:&mut Trace, Name:&'static str, Run:impl FnOnce() -> T) -> T {
-
 	if !Trace.Enabled {
 		return Run();
 	}

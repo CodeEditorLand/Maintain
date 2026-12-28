@@ -11,13 +11,11 @@
 
 /// Render the fixture text from the store ingestion rows.
 pub fn Fn(StorePath:&Path) -> String {
-
 	let mut Lines:Vec<String> = Vec::new();
 
 	for Each in Store::Contract::Channel::Read(StorePath).unwrap_or_default() {
 		Lines.push(format!(
 			"channel|{}|{}|{:?}|{:?}|{}",
-
 			Each.ID, Each.Module, Each.Line, Each.SourceSHA256, Each.Side
 		));
 	}
@@ -25,17 +23,11 @@ pub fn Fn(StorePath:&Path) -> String {
 	for Each in Store::Contract::Service::Read(StorePath).unwrap_or_default() {
 		Lines.push(format!(
 			"service|{}|{}|{}|{:?}|{:?}|{}",
-
 			Each.ID,
-
 			Each.Symbol,
-
 			Each.Module,
-
 			Each.Line,
-
 			Each.SourceSHA256,
-
 			Each.Side
 		));
 	}

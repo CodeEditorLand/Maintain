@@ -10,7 +10,6 @@
 //!   parent module owns the shared contract.
 
 impl<'a> Struct<'a> {
-
 	/// Whether an id looks like a dotted command id with no spaces.
 	pub(super) fn Looks(&self, ID:&str) -> bool {
 		ID.contains('.') && !ID.contains(' ')

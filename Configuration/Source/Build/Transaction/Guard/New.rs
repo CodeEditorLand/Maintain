@@ -1,7 +1,6 @@
 //! # Build::Transaction::Guard::New: Back up `OriginalPath` and prepare to restore it.
 
 impl Struct {
-
 	/// Back up `OriginalPath` and prepare to restore it.
 	///
 	/// # Errors
@@ -11,9 +10,7 @@ impl Struct {
 	pub fn New(OriginalPath:PathBuf, Description:String) -> Result<Self, Enum> {
 		let BackupPath = OriginalPath.with_extension(format!(
 			"{}{}",
-
 			M!(OriginalPath.extension() |> Default).to_str().unwrap_or(""),
-
 			BackupSuffix
 		));
 
@@ -21,9 +18,7 @@ impl Struct {
 			true => {
 				Report::Warn(
 					&BackupPath.display().to_string(),
-
 					Word::Fail,
-
 					"Backup file already exists.",
 				);
 
@@ -41,12 +36,9 @@ impl Struct {
 
 				Report::Detail(
 					Word::Note,
-
 					&[&format!(
 						"Backed {} to {}",
-
 						OriginalPath.display(),
-
 						BackupPath.display()
 					)],
 				);
@@ -81,5 +73,4 @@ use crate::{
 	},
 	Runtime::Report,
 };
-
 use super::Struct;

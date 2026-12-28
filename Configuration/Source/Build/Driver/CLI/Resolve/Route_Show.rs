@@ -10,18 +10,13 @@ pub(crate) fn Fn(
 
 	Overrides:&[(String, String)],
 ) -> Type<()> {
-
 	let LandRoot = crate::Runtime::Root::Fn::Fn()?;
 
 	let Context = crate::Build::Resolution::Plan::Resolve(
 		&LandRoot,
-
 		Name,
-
 		Overrides,
-
 		&[],
-
 		Config,
 	)?;
 
@@ -38,7 +33,6 @@ pub(crate) fn Fn(
 	if Config.Profiles.contains_key(&Plan.Base) {
 		println!(
 			"\nBuild Command: {}",
-
 			crate::Configuration::Profile::CLI::Inspect::Command::Fn(
 				&Plan.Base, Config
 			)
@@ -63,18 +57,13 @@ pub(crate) fn Resolve(
 
 	Format:&crate::Configuration::Output::Format::Enum,
 ) -> Type<()> {
-
 	let LandRoot = crate::Runtime::Root::Fn::Fn()?;
 
 	let Context = crate::Build::Resolution::Plan::Resolve(
 		&LandRoot,
-
 		Name,
-
 		Overrides,
-
 		&[],
-
 		Config,
 	)?;
 
@@ -112,7 +101,6 @@ fn Print_Declared(
 
 	Workbench_Details:bool,
 ) {
-
 	if let Some(Description) = &Entry.Description {
 		println!("Description: {}", Description);
 	}
@@ -165,7 +153,6 @@ fn Print_Declared(
 
 /// Print every canonical plan field and the resolved Route summary.
 pub(crate) fn Print_Plan(Context:&Plan_Context, Indent:&str) {
-
 	let Plan = &Context.Plan;
 
 	if let Some(Row) = &Context.Route {
@@ -173,7 +160,6 @@ pub(crate) fn Print_Plan(Context:&Plan_Context, Indent:&str) {
 
 		println!(
 			"{Indent}{}",
-
 			crate::Build::Resolution::Route::Output::Summary::Fn(Row)
 		);
 	}
@@ -234,7 +220,6 @@ pub(crate) fn Print_Plan(Context:&Plan_Context, Indent:&str) {
 /// Print the table format: the profile header, declared environment/features
 /// and the canonical plan fields.
 fn Print_Table(Context:&Plan_Context, Indent:&str) {
-
 	let Plan = &Context.Plan;
 
 	let Entry = &Context.Entry;
@@ -246,7 +231,6 @@ fn Print_Table(Context:&Plan_Context, Indent:&str) {
 	if let Some(Row) = &Context.Route {
 		println!(
 			"Route: {}\n",
-
 			crate::Build::Resolution::Route::Output::Summary::Fn(Row)
 		);
 	}
@@ -281,7 +265,6 @@ fn Print_Table(Context:&Plan_Context, Indent:&str) {
 		for (Feature, Enabled) in SortedFeatures {
 			println!(
 				"{Indent}{} {Feature}",
-
 				(match *Enabled {
 					true => "[X]",
 
@@ -300,7 +283,6 @@ fn Print_Table(Context:&Plan_Context, Indent:&str) {
 /// `Workbench`/`Environment`/`Features` keys plus every canonical plan field
 /// at the top level.
 fn Render_JSON(Context:&Plan_Context) -> Result<String, String> {
-
 	let Plan = &Context.Plan;
 
 	let Entry = &Context.Entry;
@@ -330,13 +312,11 @@ fn Render_JSON(Context:&Plan_Context) -> Result<String, String> {
 
 	Document.insert(
 		String::from("Profile"),
-
 		serde_json::Value::String(Plan.Profile.clone()),
 	);
 
 	Document.insert(
 		String::from("Route"),
-
 		match &Route_Summary {
 			Some(Text) => serde_json::Value::String(Text.clone()),
 
@@ -346,7 +326,6 @@ fn Render_JSON(Context:&Plan_Context) -> Result<String, String> {
 
 	Document.insert(
 		String::from("Description"),
-
 		match &Entry.Description {
 			Some(Text) => serde_json::Value::String(Text.clone()),
 
@@ -356,7 +335,6 @@ fn Render_JSON(Context:&Plan_Context) -> Result<String, String> {
 
 	Document.insert(
 		String::from("Workbench"),
-
 		match &Entry.Workbench {
 			Some(Text) => serde_json::Value::String(Text.clone()),
 
@@ -366,14 +344,12 @@ fn Render_JSON(Context:&Plan_Context) -> Result<String, String> {
 
 	Document.insert(
 		String::from("Environment"),
-
 		serde_json::to_value(&Declared_Environment)
 			.map_err(|Cause| format!("resolve JSON: {Cause}"))?,
 	);
 
 	Document.insert(
 		String::from("Features"),
-
 		serde_json::to_value(&Declared_Features)
 			.map_err(|Cause| format!("resolve JSON: {Cause}"))?,
 	);
@@ -397,7 +373,6 @@ fn Render_JSON(Context:&Plan_Context) -> Result<String, String> {
 /// Render the canonical resolved environment as sorted shell assignments using
 /// the existing `Resolve::Environment` renderer.
 fn Render_Environment(Context:&Plan_Context) -> String {
-
 	let mut Environment:BBTreeMap<String, String> = BBTreeMap::new();
 
 	for (Key, Value) in &Context.Environment {
@@ -451,13 +426,9 @@ mod Tests {
 
 		let Context = crate::Build::Resolution::Plan::Resolve(
 			&Root,
-
 			"debug-bundled-reactor",
-
 			&[],
-
 			&[],
-
 			&Config,
 		)
 		.expect("debug-bundled-reactor context");
@@ -499,7 +470,6 @@ mod Tests {
 
 		assert_eq!(
 			Value["commands"][0],
-
 			"Maintain Build --Profile debug-bundled-reactor -- --no-bundle"
 		);
 
@@ -520,13 +490,9 @@ mod Tests {
 
 		let Context = crate::Build::Resolution::Plan::Resolve(
 			&Root,
-
 			"debug-bundled-reactor",
-
 			&[],
-
 			&[],
-
 			&Config,
 		)
 		.expect("debug-bundled-reactor context");
@@ -537,7 +503,6 @@ mod Tests {
 			Text.contains(
 				"CargoFeatures='FeatureCore,ReactorBackend,DebugREPL,DevLog'"
 			),
-
 			"{Text}"
 		);
 
@@ -548,7 +513,6 @@ mod Tests {
 }
 
 use bbtree::unsync::BBTreeMap;
-
 use colored::Colorize;
 
 use crate::{

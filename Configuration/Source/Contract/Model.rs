@@ -26,7 +26,6 @@ pub const Output_Schema:&str = "Land.CrossLanguage/1";
 #[derive(Debug, Clone, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
 #[serde(untagged)]
 pub enum Type_Expr {
-
 	/// Primitive spelling (`string`, `number`, `boolean` or `json`).
 	Primitive(String),
 
@@ -46,7 +45,6 @@ pub enum Type_Expr {
 /// One named struct field or one positional tuple slot.
 #[derive(Debug, Clone, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
 pub struct Field {
-
 	/// Wire name (camelCase for struct fields, slot label for tuple items).
 	pub Name:String,
 
@@ -73,7 +71,6 @@ pub struct Field {
 /// One authoritative location a type is checked against.
 #[derive(Debug, Clone, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
 pub struct Pin {
-
 	/// Pin kind: `upstream-type`, `upstream-tuple`, `emit-keys` or `rust-dto`.
 	pub Kind:String,
 
@@ -93,7 +90,6 @@ pub struct Pin {
 /// One authored cross-language type.
 #[derive(Debug, Clone, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
 pub struct Type_Def {
-
 	/// Generated TS/Rust type name.
 	pub Name:String,
 
@@ -123,7 +119,6 @@ pub struct Type_Def {
 /// Repository-relative artifact paths declared by the schema.
 #[derive(Debug, Clone, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
 pub struct Outputs {
-
 	/// Generated TypeScript codec module path.
 	#[serde(rename = "TypeScript")]
 	pub TypeScript:String,
@@ -136,7 +131,6 @@ pub struct Outputs {
 /// Typed output of the cross-language contract derivation.
 #[derive(Debug, Clone, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
 pub struct Output {
-
 	/// Schema tag (`Land.CrossLanguage/1`).
 	pub Schema:String,
 

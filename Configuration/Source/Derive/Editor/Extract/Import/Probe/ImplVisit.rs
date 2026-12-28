@@ -11,7 +11,6 @@
 //!   owns the shared contract.
 
 impl crate::Derive::Editor::Parse::Visit::Trait<bool> for Struct<'_> {
-
 	fn Fn(&self, Program:&ast::Program<'_>) -> Result<bool, Vec<String>> {
 		for Each in &Program.body {
 			match &(match &(match Each {

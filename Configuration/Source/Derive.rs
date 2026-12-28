@@ -36,9 +36,6 @@ pub mod Lifecycle;
 pub mod FactKeys;
 
 pub use Wire::*;
-
 pub use Analysis::*;
-
 pub use Projection::*;
-
 pub use Lifecycle::*;

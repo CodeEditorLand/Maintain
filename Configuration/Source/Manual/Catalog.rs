@@ -56,7 +56,6 @@ use crate::{
 /// Returns an error when any authority cannot be read or when a profile, shell
 /// or flavor cannot be resolved.
 pub fn Fn(LandRoot:&Path) -> Result<Catalog, String> {
-
 	let Tables = M!((Tables(LandRoot)) |> Context("route tables"))?;
 
 	let Rows = M!((All_Profiles(LandRoot)) |> Context("route profiles"))?;
@@ -84,7 +83,6 @@ pub fn Fn(LandRoot:&Path) -> Result<Catalog, String> {
 			.ok_or_else(|| {
 				format!(
 					"profile {} names unknown preset {}",
-
 					Each.Name, Row.Preset
 				)
 			})?;
@@ -96,7 +94,6 @@ pub fn Fn(LandRoot:&Path) -> Result<Catalog, String> {
 
 		Remember_Icon(
 			&mut Icons,
-
 			IconVariant::Of_Environment(&Each.Environment),
 		);
 
@@ -335,7 +332,6 @@ pub fn Fn(LandRoot:&Path) -> Result<Catalog, String> {
 }
 
 fn Dimensions_Of(Preset:&Preset_Row) -> Dimensions {
-
 	Dimensions {
 		Shell:Preset.Shell.clone(),
 
@@ -354,12 +350,10 @@ fn Remember_Icon(
 
 	Variant:IconVariant,
 ) {
-
 	Icons.entry(Variant.Key().to_string()).or_insert(Variant);
 }
 
 fn Flavor_Summary(Name:&str) -> String {
-
 	match Name {
 		"Default" => {
 			String::from(
@@ -406,7 +400,6 @@ fn Flavor_Summary(Name:&str) -> String {
 }
 
 fn Shell_Summary(Name:&str) -> String {
-
 	match Name {
 		"Browser" => {
 			String::from(

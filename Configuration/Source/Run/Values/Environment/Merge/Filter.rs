@@ -16,14 +16,12 @@
 
 /// Keep only the variables a run owns.
 pub fn Fn(Environment:&HashMap<String, String>) -> HashMap<String, String> {
-
 	Environment
 		.iter()
 		.filter(|(Key, _)| {
 			super::Workbench::Names::Const
 				.iter()
 				.any(|Name| Key.starts_with(Name))
-
 				|| [
 					"NODE_",
 					"HOT_",

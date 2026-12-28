@@ -3,7 +3,6 @@
 /// Assert two fresh databases return the same key for the same record.
 #[test]
 fn Fn() {
-
 	let Each = crate::Support::Record::Fn();
 
 	let mut First = Database::Store::Struct::default();
@@ -18,10 +17,8 @@ fn Fn() {
 }
 
 use salsa::Setter;
-
 use LibraryMaintain::{
 	Identity::{Capture, Fingerprint},
 	Query::{Build, Input},
 };
-
 use Store::Inventory::Query::Database;

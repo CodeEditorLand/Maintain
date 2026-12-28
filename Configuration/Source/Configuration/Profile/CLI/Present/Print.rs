@@ -11,7 +11,6 @@
 
 /// Print a resolved environment map.
 pub fn Fn(EnvironmentVariables:&HashMap<String, String>, Indent:&str) {
-
 	println!("\nResolved Environment:");
 
 	let mut SortedEnvironment:Vec<_> = EnvironmentVariables.iter().collect();
@@ -21,9 +20,7 @@ pub fn Fn(EnvironmentVariables:&HashMap<String, String>, Indent:&str) {
 	for (Key, Value) in SortedEnvironment {
 		println!(
 			"{Indent}{:<25} = {}",
-
 			Key,
-
 			(match Value.is_empty() {
 				true => "(empty)",
 

@@ -23,7 +23,6 @@ pub fn Fn(
 
 	Bundlers:bool,
 ) -> Type<()> {
-
 	println!("\n{Title}");
 
 	println!("{}\n", "=".repeat(50));
@@ -40,7 +39,6 @@ pub fn Fn(
 		.iter()
 		.filter(|(Key, _)| {
 			crate::Configuration::Profile::Kind::Is_Production(Key)
-
 				|| Key.starts_with("web")
 		})
 		.collect();
@@ -52,9 +50,7 @@ pub fn Fn(
 				.iter()
 				.filter(|(Key, _)| {
 					Key.contains("bundler")
-
 						|| Key.contains("swc")
-
 						|| Key.contains("oxc")
 				})
 				.collect()
@@ -81,9 +77,7 @@ pub fn Fn(
 			.and_then(|Settings| Settings.DefaultProfile.as_ref())
 			.map(|Text| Text.as_str())
 			.unwrap_or("")
-
 			== Name.as_str()
-
 		{
 			true => " [RECOMMENDED]",
 
@@ -92,11 +86,8 @@ pub fn Fn(
 
 		println!(
 			"{Indent}{:<20} - {}{}",
-
 			Name.green(),
-
 			Entry.Description.as_deref().unwrap_or("No description"),
-
 			Marker.bright_magenta()
 		);
 
@@ -114,15 +105,12 @@ pub fn Fn(
 					for (Feature, Enabled) in Features {
 						println!(
 							"{Verbose_Indent}{:>20} {} = {}",
-
 							Feature.cyan(),
-
 							(match *Enabled {
 								true => "[X]",
 
 								false => "[ ]",
 							}),
-
 							Enabled
 						);
 					}
@@ -139,9 +127,7 @@ pub fn Fn(
 	for (Name, Entry) in &ReleaseProfiles {
 		println!(
 			"{Indent}{:<20} - {}",
-
 			Name.green(),
-
 			Entry.Description.as_deref().unwrap_or("No description")
 		);
 
@@ -166,9 +152,7 @@ pub fn Fn(
 			for (Name, Entry) in &BundlerProfiles {
 				println!(
 					"{Indent}{:<20} - {}",
-
 					Name.green(),
-
 					Entry.Description.as_deref().unwrap_or("No description")
 				);
 			}
@@ -187,9 +171,7 @@ pub fn Fn(
 					for (AliasName, Target) in &CLIConfig.ProfileAliases {
 						println!(
 							"{Indent}{:<10} -> {}",
-
 							AliasName.cyan(),
-
 							Target
 						);
 					}

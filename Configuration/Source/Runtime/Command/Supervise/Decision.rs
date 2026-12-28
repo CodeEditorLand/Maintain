@@ -20,7 +20,6 @@
 /// What the supervisor should do at one poll boundary.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Action {
-
 	/// Nothing to restart yet.
 	Wait,
 
@@ -33,7 +32,6 @@ pub enum Action {
 
 /// The debounced restart state of one supervised child.
 pub struct Struct {
-
 	/// The bounds and timing this state enforces.
 	Policy:super::Policy::Struct,
 
@@ -52,7 +50,6 @@ pub struct Struct {
 }
 
 impl Struct {
-
 	/// Start from an already-observed generation with no pending change.
 	pub fn New(Policy:&super::Policy::Struct, Seen:u64) -> Self {
 		Self {

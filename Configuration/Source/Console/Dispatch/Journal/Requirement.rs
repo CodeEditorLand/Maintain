@@ -17,18 +17,14 @@ pub(crate) fn Fn(
 
 	Watched:&mut usize,
 ) -> Result<(), String> {
-
 	let Filter = Words.get(1).copied().unwrap_or("").to_lowercase();
 
 	let Rows:Vec<_> = Store::Projection::Requirement::Read(&Path)?
 		.into_iter()
 		.filter(|Each| {
 			Filter.is_empty()
-
 				|| Each.Element.to_lowercase().contains(&Filter)
-
 				|| Each.ID.to_lowercase().contains(&Filter)
-
 				|| Each.Status.to_lowercase().contains(&Filter)
 		})
 		.collect();
@@ -38,7 +34,6 @@ pub(crate) fn Fn(
 	for Each in &Rows {
 		println!(
 			"{:<32} {:<8} {:<24} {:<48} {}",
-
 			Each.ID, Each.Status, Each.Predicate, Each.Subject, Each.Gate
 		);
 	}

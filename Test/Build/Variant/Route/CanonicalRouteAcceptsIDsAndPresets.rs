@@ -2,7 +2,6 @@
 
 #[test]
 fn Fn() {
-
 	assert_eq!(Canonical_Route("R30").as_deref(), Some("R30"));
 
 	assert_eq!(Canonical_Route("r5").as_deref(), Some("R5"));
@@ -25,7 +24,6 @@ fn Fn() {
 }
 
 use bbtree::unsync::BBTreeMap;
-
 use LibraryMaintain::{
 	Build::Resolution::Variant::{
 		Route::{

@@ -17,9 +17,9 @@
 //! - The graph also carries one `Swallow/<pattern>` policy row per
 //!   `Common::IPC::Channel::Route::Swallow::Const` row, with `Method` = the
 //!   pattern, `Origins` = `["SwallowPolicy"]`, `Owner` = the policy owner and
-//!   `Swallow` = the same label the manifest rows derive. The Wind and
-//!   Mountain `SwallowMap` consumers read these rows instead of a second
-//!   generated rule table.
+//!   `Swallow` = the same label the manifest rows derive. The Wind and Mountain
+//!   `SwallowMap` consumers read these rows instead of a second generated rule
+//!   table.
 //! - `Timeout` is a derived class, not a duration: `Cancellable` when the
 //!   entry's cancellation policy is supported, `NoReply` for
 //!   `Notification`/`Event`/`ChannelEvent`, `BoundedRequest` for
@@ -150,9 +150,7 @@ pub fn Fn(Model:&super::Model::Struct) -> Result<Vec<Row>, String> {
 
 			Response:String::from("None"),
 
-			Handler:String::from(
-				"Common::IPC::Channel::Route::Swallow::Const",
-			),
+			Handler:String::from("Common::IPC::Channel::Route::Swallow::Const"),
 
 			Swallow:SwallowLabel(Kind, Owner),
 
@@ -363,7 +361,7 @@ fn RustString(Text:&str) -> String {
 mod Tests {
 	use super::*;
 
-	fn EntryRow(ID:&str, Wire:&str, Kind:Kind::Enum) -> Entry {
+	fn EntryRow(ID:&str, Wire:&str, Kind:Kind) -> Entry {
 		Entry {
 			ID:ID.to_string(),
 

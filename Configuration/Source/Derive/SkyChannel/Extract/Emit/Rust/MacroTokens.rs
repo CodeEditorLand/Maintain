@@ -39,7 +39,6 @@ pub(crate) fn Fn(
 
 	Found:&mut Vec<Emit::Struct>,
 ) {
-
 	// An expression macro (`assert_eq!`, `assert!`, ...) carries its arguments
 	// directly in its token stream rather than inside a brace group; try the
 	// whole stream first so an emit call nested in that list is read as the

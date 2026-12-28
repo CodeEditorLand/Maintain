@@ -11,7 +11,6 @@
 
 /// Whether one reached entry is a manifest the policy's roots admit.
 pub fn Fn(Each:&Entry, Roots:&[String]) -> bool {
-
 	match Each.File {
 		false => return false,
 
@@ -23,7 +22,6 @@ pub fn Fn(Each:&Entry, Roots:&[String]) -> bool {
 	match crate::Policy::Scope::Discover::Support::Walk::Names::Const
 		.iter()
 		.any(|(Candidate, _)| *Candidate == Name.as_ref())
-
 	{
 		false => return false,
 
@@ -34,7 +32,6 @@ pub fn Fn(Each:&Entry, Roots:&[String]) -> bool {
 		&crate::Policy::Scope::Discover::Support::Path::Below::Fn(
 			Each.Relative,
 		),
-
 		Roots,
 	)
 }

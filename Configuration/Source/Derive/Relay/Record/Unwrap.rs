@@ -14,7 +14,6 @@
 /// `satisfies`, `as` and parentheses are transparent for finding the object
 /// or array literal an initializer holds.
 pub(crate) fn Fn<'a>(Value:&'a ast::Expression<'a>) -> &'a ast::Expression<'a> {
-
 	match Value {
 		ast::Expression::TSSatisfiesExpression(Each) => Fn(&Each.expression),
 

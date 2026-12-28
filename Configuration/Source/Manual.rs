@@ -37,7 +37,6 @@ pub const Regen:&str = "cargo run -q -p Maintain -- Manual";
 
 /// Typed provenance identity shared by every generated manual page.
 pub fn Provenance() -> Hosted::Provenance::Emit::Generator {
-
 	Hosted::Provenance::Emit::Generator::New(Generator_ID, "", Domain_ID, Regen)
 }
 

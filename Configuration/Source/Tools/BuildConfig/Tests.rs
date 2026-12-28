@@ -5,7 +5,6 @@ use std::path::{Path, PathBuf};
 use super::{Check, ContainsKey};
 
 fn RepoRoot() -> PathBuf {
-
 	Path::new(env!("CARGO_MANIFEST_DIR"))
 		.ancestors()
 		.find(|Each| Each.join("pnpm-workspace.yaml").is_file())
@@ -15,7 +14,6 @@ fn RepoRoot() -> PathBuf {
 
 #[test]
 fn ContainsKeyFindsNestedLtoSettings() {
-
 	let Value:toml::Value = toml::from_str("[profile.release]\nlto = true\n")
 		.expect("parse fixture");
 
@@ -29,7 +27,6 @@ fn ContainsKeyFindsNestedLtoSettings() {
 
 #[test]
 fn RepositoryBuildConfigPasses() {
-
 	let Report = Check(&RepoRoot());
 
 	let Failures = Report
@@ -52,7 +49,6 @@ fn RepositoryBuildConfigPasses() {
 
 #[test]
 fn ConfigProfileJobsAndLtoAreReported() {
-
 	let Root = std::env::temp_dir()
 		.join(format!("land-build-config-test-{}", std::process::id()));
 
@@ -63,7 +59,6 @@ fn ConfigProfileJobsAndLtoAreReported() {
 
 	std::fs::write(
 		Root.join(".cargo/config.toml"),
-
 		"[build]\ntarget-dir = \"Target\"\njobs = 8\n\n\
 		 [profile.dev.package.\"*\"]\nincremental = false\n\n\
 		 [profile.release]\nlto = true\n",
@@ -72,7 +67,6 @@ fn ConfigProfileJobsAndLtoAreReported() {
 
 	std::fs::write(
 		Root.join("Cargo.toml"),
-
 		"[profile.release]\nlto = false\ncodegen-units = 1\npanic = \
 		 \"abort\"\nstrip = true\n",
 	)
@@ -89,14 +83,11 @@ fn ConfigProfileJobsAndLtoAreReported() {
 
 	for Expected in [
 		".cargo/config.toml defines no [profile.release] table",
-
 		".cargo/config.toml defines no lto setting",
-
 		".cargo/config.toml leaves [build] jobs unset (Cargo auto-detects logical CPUs)",
 	] {
 		assert!(
 			Failed.contains(&Expected),
-
 			"missing `{Expected}` in {Failed:?}"
 		);
 	}

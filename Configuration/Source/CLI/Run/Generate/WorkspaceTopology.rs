@@ -28,7 +28,6 @@
 /// Returns a refused error when the derivation refuses or the workspace
 /// topology gate reports drift.
 pub fn Fn(Check:bool) -> Type<()> {
-
 	let LandRoot = Root::Fn::Fn()?;
 
 	let Machine = crate::Derivation::Catalog::Shared_Machine();

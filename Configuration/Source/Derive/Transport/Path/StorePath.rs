@@ -10,5 +10,4 @@
 //!   contract.
 
 /// The store path used to locate the generated fact tree.
-pub(crate) const Const:&str =
-	Common::Profile::Layout::Build::StoreFile::Const;
+pub(crate) const Const:&str = Common::Profile::Layout::Build::StoreFile::Const;

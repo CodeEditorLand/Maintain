@@ -26,7 +26,6 @@
 
 /// Verify one package directory and return the typed report.
 pub fn Verify_Package(Package_Root:&Path) -> Verify_Report {
-
 	let Root_Text = Package_Root.display().to_string();
 
 	let mut Errors:Vec<String> = Vec::new();
@@ -52,7 +51,6 @@ pub fn Verify_Package(Package_Root:&Path) -> Verify_Report {
 					if Parsed.Schema != Schema_ID {
 						Errors.push(format!(
 							"BUILD.json schema '{}' != '{Schema_ID}'",
-
 							Parsed.Schema
 						));
 					}
@@ -69,7 +67,6 @@ pub fn Verify_Package(Package_Root:&Path) -> Verify_Report {
 		Err(Why) => {
 			Errors.push(format!(
 				"BUILD.json unreadable at {}: {Why}",
-
 				Manifest_Path.display()
 			));
 		},
@@ -128,15 +125,10 @@ pub fn Verify_Package(Package_Root:&Path) -> Verify_Report {
 						"counts mismatch: declared files={} directories={} \
 						 bytes={}, actual files={} directories={} bytes={}",
 						Manifest.Counts.Files,
-
 						Manifest.Counts.Directories,
-
 						Manifest.Counts.Bytes,
-
 						Actual.Files,
-
 						Actual.Directories,
-
 						Actual.Bytes
 					));
 				}
@@ -173,7 +165,6 @@ pub fn Verify_Package(Package_Root:&Path) -> Verify_Report {
 							.as_deref()
 							.map(|Each| Each.eq_ignore_ascii_case(Actual_Hash))
 							.unwrap_or(false)
-
 							&& Executable
 								.SHA256
 								.eq_ignore_ascii_case(Actual_Hash)
@@ -186,7 +177,6 @@ pub fn Verify_Package(Package_Root:&Path) -> Verify_Report {
 					None => {
 						Errors.push(format!(
 							"executable unreadable: {}",
-
 							Exe_Path.display()
 						));
 					},
@@ -237,7 +227,6 @@ pub fn Verify_Package(Package_Root:&Path) -> Verify_Report {
 			None => {
 				Errors.push(format!(
 					"node executable unreadable: {}",
-
 					Node_Path.display()
 				));
 			},
@@ -245,7 +234,6 @@ pub fn Verify_Package(Package_Root:&Path) -> Verify_Report {
 			Some(Actual) if !Node_Matched => {
 				Errors.push(format!(
 					"node hash mismatch: declared {}, actual {Actual}",
-
 					Manifest.Node.SHA256
 				));
 			},
@@ -319,9 +307,7 @@ pub fn Verify_Package(Package_Root:&Path) -> Verify_Report {
 					if Parsed.Malformed_Count > 0 {
 						Errors.push(format!(
 							"SHA256SUMS.txt: {} malformed line(s): {}",
-
 							Parsed.Malformed_Count,
-
 							Parsed.Malformed.join(" | ")
 						));
 					}
@@ -329,9 +315,7 @@ pub fn Verify_Package(Package_Root:&Path) -> Verify_Report {
 					if Parsed.Duplicate_Count > 0 {
 						Errors.push(format!(
 							"SHA256SUMS.txt: {} duplicate path(s): {}",
-
 							Parsed.Duplicate_Count,
-
 							Parsed.Duplicates.join(", ")
 						));
 					}
@@ -371,7 +355,6 @@ pub fn Verify_Package(Package_Root:&Path) -> Verify_Report {
 									if Sums.Bad_Samples.len() < 10 {
 										Sums.Bad_Samples.push(format!(
 											"{}: expected {}, actual {Actual}",
-
 											Row.Path, Row.SHA256
 										));
 									}
@@ -384,7 +367,6 @@ pub fn Verify_Package(Package_Root:&Path) -> Verify_Report {
 								if Sums.Missing_Samples.len() < 10 {
 									Sums.Missing_Samples.push(format!(
 										"{} (unreadable)",
-
 										Row.Path
 									));
 								}
@@ -395,9 +377,7 @@ pub fn Verify_Package(Package_Root:&Path) -> Verify_Report {
 					if Sums.Missing > 0 {
 						Errors.push(format!(
 							"SHA256SUMS.txt: {} missing file(s): {}",
-
 							Sums.Missing,
-
 							Sums.Missing_Samples.join(", ")
 						));
 					}
@@ -405,7 +385,6 @@ pub fn Verify_Package(Package_Root:&Path) -> Verify_Report {
 					if Sums.Unreadable > 0 {
 						Errors.push(format!(
 							"SHA256SUMS.txt: {} unreadable file(s)",
-
 							Sums.Unreadable
 						));
 					}
@@ -413,9 +392,7 @@ pub fn Verify_Package(Package_Root:&Path) -> Verify_Report {
 					if Sums.Bad > 0 {
 						Errors.push(format!(
 							"SHA256SUMS.txt: {} hash mismatch(es): {}",
-
 							Sums.Bad,
-
 							Sums.Bad_Samples.join("; ")
 						));
 					}
@@ -453,7 +430,6 @@ pub fn Verify_Package(Package_Root:&Path) -> Verify_Report {
 									"SHA256SUMS.txt: {} file(s) under app/ not \
 									 listed: {}",
 									Sums.Unlisted,
-
 									Sums.Unlisted_Samples.join(", ")
 								));
 							}
@@ -482,7 +458,6 @@ pub fn Verify_Package(Package_Root:&Path) -> Verify_Report {
 		Err(Why) => {
 			Errors.push(format!(
 				"SHA256SUMS.txt unreadable at {}: {Why}",
-
 				Sums_Path.display()
 			));
 		},

@@ -117,13 +117,9 @@ fn Sample_Certificate() -> Certificate {
 
 		Findings:vec![Hosted::Derivation::Finding::New(
 			"Sample.Domain",
-
 			Severity::Note,
-
 			"SampleNote",
-
 			"sample finding",
-
 			Some("out/result.txt"),
 		)],
 
@@ -145,7 +141,6 @@ fn Sample_Certificate() -> Certificate {
 
 #[test]
 fn Canonical_Certificate_Serialization_Is_Stable() {
-
 	let Cert = Sample_Certificate();
 
 	let Text =
@@ -159,43 +154,26 @@ fn Canonical_Certificate_Serialization_Is_Stable() {
 			 \"land-derivation/1\",\n  \"Domain\": \"Sample.Domain\",\n  \
 			 \"Generator\": \"Sample Generator\",\n"
 		),
-
 		"canonical header: {}",
-
 		&Text[..Text.len().min(240)]
 	);
 
 	let Fields = [
 		"\"Schema\"",
-
 		"\"Machine\"",
-
 		"\"Domain\"",
-
 		"\"Generator\"",
-
 		"\"Version\"",
-
 		"\"Input\"",
-
 		"\"Key\"",
-
 		"\"Dependencies\"",
-
 		"\"Stages\"",
-
 		"\"Inputs\"",
-
 		"\"Outputs\"",
-
 		"\"Findings\"",
-
 		"\"Invariants\"",
-
 		"\"Regen\"",
-
 		"\"Policy\"",
-
 		"\"Metadata\"",
 	];
 
@@ -212,7 +190,6 @@ fn Canonical_Certificate_Serialization_Is_Stable() {
 	for Forbidden in ["Time", "Timestamp", "GeneratedAt", "DateTime"] {
 		assert!(
 			!Text.contains(Forbidden),
-
 			"certificate must be timestamp-free ({Forbidden})"
 		);
 	}
@@ -223,9 +200,7 @@ fn Canonical_Certificate_Serialization_Is_Stable() {
 
 	assert_eq!(
 		Hosted::Certificate::JSON(&Parsed).expect("re-serialises"),
-
 		Text,
-
 		"serialisation is byte-stable"
 	);
 
@@ -234,14 +209,11 @@ fn Canonical_Certificate_Serialization_Is_Stable() {
 
 #[test]
 fn Verify_Accepts_Folded_Key_And_Rejects_Tampering() {
-
 	let Cert = Sample_Certificate();
 
 	assert!(
 		Hosted::Certificate::Verify(&Cert).is_empty(),
-
 		"fresh sample verifies: {:?}",
-
 		Hosted::Certificate::Verify(&Cert)
 	);
 
@@ -271,7 +243,6 @@ fn Verify_Accepts_Folded_Key_And_Rejects_Tampering() {
 
 	Unsorted.Dependencies.insert(
 		0,
-
 		Dependency {
 			Domain:String::from("Z.Later"),
 			Version:String::from("1"),
@@ -301,7 +272,6 @@ fn Verify_Accepts_Folded_Key_And_Rejects_Tampering() {
 
 #[test]
 fn Fresh_Detects_Stale_Inputs_And_Drifted_Outputs() {
-
 	let Dir = std::env::temp_dir()
 		.join(format!("land-certificate-schema-{}", std::process::id()));
 
@@ -363,9 +333,7 @@ fn Fresh_Detects_Stale_Inputs_And_Drifted_Outputs() {
 
 	assert!(
 		Hosted::Certificate::Fresh(&Cert, &Dir).is_empty(),
-
 		"fresh rows match disk: {:?}",
-
 		Hosted::Certificate::Fresh(&Cert, &Dir)
 	);
 
@@ -405,31 +373,22 @@ fn Fresh_Detects_Stale_Inputs_And_Drifted_Outputs() {
 
 #[test]
 fn Committed_Domain_Certificates_Share_One_Schema() {
-
 	let Root = Repo_Root();
 
 	let Cases = [
 		(
 			"Element/Mountain/Configuration/Generated/Fact/Keys.certificate.json",
-
 			"Maintain.FactKeys",
-
 			"Maintain FactKeys",
 		),
-
 		(
 			".config/land/generated/knowledge-dce/Certificate.json",
-
 			"Maintain.KnowledgeDCE",
-
 			"Maintain KnowledgeDCE",
 		),
-
 		(
 			"Element/Mountain/Configuration/Generated/Tauri/Certificate.json",
-
 			"tools.tauri-surface",
-
 			"Maintain Tools TauriSurface",
 		),
 	];
@@ -452,15 +411,12 @@ fn Committed_Domain_Certificates_Share_One_Schema() {
 
 		assert!(
 			Cert.Input.Is_Canonical(),
-
 			"{Relative}: input key is canonical"
 		);
 
 		assert!(
 			Hosted::Certificate::Verify(&Cert).is_empty(),
-
 			"{Relative}: {:?}",
-
 			Hosted::Certificate::Verify(&Cert)
 		);
 
@@ -475,16 +431,13 @@ fn Committed_Domain_Certificates_Share_One_Schema() {
 
 	let FactKeys = Hosted::Certificate::Read(
 		&Root,
-
 		"Element/Mountain/Configuration/Generated/Fact/Keys.certificate.json",
 	)
 	.expect("FactKeys certificate");
 
 	assert!(
 		Hosted::Certificate::Fresh(&FactKeys, &Root).is_empty(),
-
 		"FactKeys certificate digests match disk: {:?}",
-
 		Hosted::Certificate::Fresh(&FactKeys, &Root)
 	);
 }
@@ -492,7 +445,6 @@ fn Committed_Domain_Certificates_Share_One_Schema() {
 struct Leaf;
 
 impl Domain for Leaf {
-
 	type Input = ();
 
 	type Output = String;
@@ -529,7 +481,6 @@ impl Domain for Leaf {
 struct Upper;
 
 impl Domain for Upper {
-
 	type Input = ();
 
 	type Output = String;
@@ -567,7 +518,6 @@ impl Domain for Upper {
 
 #[test]
 fn Engine_Stamps_Canonical_Provenance_Across_Domains() {
-
 	let Machine = Machine::New();
 
 	let Upper_Outcome = Machine.Derive::<Upper>(&()).expect("upper derives");
@@ -585,9 +535,7 @@ fn Engine_Stamps_Canonical_Provenance_Across_Domains() {
 
 		assert!(
 			Hosted::Certificate::Verify(Outcome).is_empty(),
-
 			"engine certificate verifies: {:?}",
-
 			Hosted::Certificate::Verify(Outcome)
 		);
 	}
@@ -600,17 +548,14 @@ fn Engine_Stamps_Canonical_Provenance_Across_Domains() {
 
 	assert_eq!(
 		Upper_Outcome.Certificate.Key,
-
 		Machine::Fold_Key(
 			&Upper_Outcome.Certificate.Input,
-
 			&Upper_Outcome.Certificate.Dependencies
 		)
 	);
 
 	assert_ne!(
 		Upper_Outcome.Certificate.Key, Upper_Outcome.Certificate.Input,
-
 		"predecessor key is folded into the caller key"
 	);
 
@@ -632,14 +577,12 @@ fn Engine_Stamps_Canonical_Provenance_Across_Domains() {
 
 	let Committed = Hosted::Certificate::Read(
 		&Root,
-
 		"Element/Mountain/Configuration/Generated/Fact/Keys.certificate.json",
 	)
 	.expect("FactKeys certificate");
 
 	assert_eq!(
 		FactKeys.Certificate, Committed,
-
 		"engine certificate equals the checked-in certificate"
 	);
 }

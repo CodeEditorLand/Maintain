@@ -2,7 +2,6 @@
 
 /// The member directories the root declares, in the order it declares them.
 pub(crate) fn Fn(Document:&DocumentMut) -> Vec<String> {
-
 	let Workspace = match Document.as_table().get("workspace") {
 		Some(Item::Table(Each)) => Each,
 

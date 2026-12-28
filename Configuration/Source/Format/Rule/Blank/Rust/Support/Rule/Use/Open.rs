@@ -11,12 +11,9 @@
 
 /// Whether `Line` opens a `use` block.
 pub fn Fn(Line:&str) -> bool {
-
 	let Rest = M!(Take_Some_Or(
 		Line.trim_start().strip_prefix("use"),
-
 		Rest,
-
 		return false
 	));
 

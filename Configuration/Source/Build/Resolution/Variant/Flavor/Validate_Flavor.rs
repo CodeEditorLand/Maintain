@@ -2,7 +2,6 @@
 
 /// Reject mutually exclusive flavor overlays.
 pub(crate) fn Fn(Selected:&[String]) -> Type<()> {
-
 	let Chosen:Vec<&str> = Exclusive
 		.iter()
 		.copied()
@@ -12,7 +11,6 @@ pub(crate) fn Fn(Selected:&[String]) -> Type<()> {
 	if Chosen.len() > 1 {
 		return Err(Enum::Refused(format!(
 			"Conflicting flavor overlays: {} are mutually exclusive",
-
 			Chosen.join(" + ")
 		)));
 	}
@@ -57,5 +55,4 @@ use crate::{
 	},
 	Runtime::Error::{Enum, Result::Type},
 };
-
 use self::Fn as Validate_Flavor;

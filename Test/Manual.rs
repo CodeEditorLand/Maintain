@@ -5,21 +5,17 @@
 use std::path::{Path, PathBuf};
 
 use bbtree::unsync::BBTreeMap;
-
 use LibraryMaintain::Manual::{Catalog, Generator_ID, Render, Text};
 
 fn root() -> PathBuf { Path::new(env!("CARGO_MANIFEST_DIR")).join("../..") }
 
 #[test]
 fn catalog_covers_every_build_dimension() {
-
 	let Catalog = Catalog::Fn(&root()).expect("manual catalog");
 
 	assert_eq!(
 		Catalog.Profiles.len(),
-
 		96,
-
 		"48 base route profiles plus 48 -reactor variations"
 	);
 
@@ -29,9 +25,7 @@ fn catalog_covers_every_build_dimension() {
 			.iter()
 			.filter(|Each| Each.Name.ends_with("-reactor"))
 			.count(),
-
 		48,
-
 		"every base profile has a Reactor variation"
 	);
 
@@ -41,9 +35,7 @@ fn catalog_covers_every_build_dimension() {
 
 	assert_eq!(
 		Catalog.Flavors.len(),
-
 		6,
-
 		"five flavor overlays plus the no-overlay Default"
 	);
 
@@ -52,40 +44,29 @@ fn catalog_covers_every_build_dimension() {
 	for Profile in &Catalog.Profiles {
 		assert!(
 			Catalog.Icons.iter().any(|Each| Each.Key == Profile.IconKey),
-
 			"{} icon {} has a generated entry",
-
 			Profile.Name,
-
 			Profile.IconKey
 		);
 
 		if Profile.Name.ends_with("-reactor") {
 			assert_eq!(
 				Profile.IconKey, "reactor",
-
 				"{} uses the Reactor icon",
-
 				Profile.Name
 			);
 
 			assert_eq!(
 				Profile.Features.first().map(String::as_str),
-
 				Some("FeatureCore"),
-
 				"{} composes the unified feature core",
-
 				Profile.Name
 			);
 
 			assert_eq!(
 				Profile.Features.get(1).map(String::as_str),
-
 				Some("ReactorBackend"),
-
 				"{} adds ReactorBackend after FeatureCore",
-
 				Profile.Name
 			);
 
@@ -93,19 +74,14 @@ fn catalog_covers_every_build_dimension() {
 				Profile.Environment.get("CargoFeatures").is_some_and(|Each| {
 					Each.starts_with("FeatureCore,ReactorBackend")
 				}),
-
 				"{} publishes Reactor CargoFeatures",
-
 				Profile.Name
 			);
 
 			assert_eq!(
 				Profile.Environment.get("IconVariant").map(String::as_str),
-
 				Some("reactor"),
-
 				"{} publishes IconVariant=reactor",
-
 				Profile.Name
 			);
 
@@ -113,25 +89,19 @@ fn catalog_covers_every_build_dimension() {
 				Catalog.Profiles.iter().any(|Each| {
 					Each.Name == Profile.Name.trim_end_matches("-reactor")
 				}),
-
 				"{} has its base profile",
-
 				Profile.Name
 			);
 		} else {
 			assert_ne!(
 				Profile.IconKey, "reactor",
-
 				"{} keeps its base icon",
-
 				Profile.Name
 			);
 
 			assert!(
 				!Profile.Features.iter().any(|Each| Each == "ReactorBackend"),
-
 				"{} stays non-Reactor",
-
 				Profile.Name
 			);
 		}
@@ -142,7 +112,6 @@ fn catalog_covers_every_build_dimension() {
 	{
 		assert!(
 			Catalog.Flavors.iter().any(|Each| Each.Name == Name),
-
 			"flavor {Name} is catalogued"
 		);
 	}
@@ -150,7 +119,6 @@ fn catalog_covers_every_build_dimension() {
 
 #[test]
 fn profile_pages_include_icon_route_and_commands() {
-
 	let Catalog = Catalog::Fn(&root()).expect("manual catalog");
 
 	let Profile = Catalog
@@ -207,7 +175,6 @@ fn profile_pages_include_icon_route_and_commands() {
 
 #[test]
 fn every_build_has_authored_text() {
-
 	let Catalog = Catalog::Fn(&root()).expect("manual catalog");
 
 	for Profile in &Catalog.Profiles {
@@ -215,7 +182,6 @@ fn every_build_has_authored_text() {
 
 		assert!(
 			Catalog.Templates.contains_key(&Key),
-
 			"{Key} has an authored template"
 		);
 	}
@@ -225,7 +191,6 @@ fn every_build_has_authored_text() {
 
 		assert!(
 			Catalog.Templates.contains_key(&Key),
-
 			"{Key} has an authored template"
 		);
 	}
@@ -235,7 +200,6 @@ fn every_build_has_authored_text() {
 
 		assert!(
 			Catalog.Templates.contains_key(&Key),
-
 			"{Key} has an authored template"
 		);
 	}
@@ -244,7 +208,6 @@ fn every_build_has_authored_text() {
 	{
 		assert!(
 			Catalog.Templates.contains_key(Key),
-
 			"{Key} has an authored template"
 		);
 	}
@@ -272,7 +235,6 @@ fn every_build_has_authored_text() {
 
 #[test]
 fn unknown_template_variable_is_refused() {
-
 	let Values:BBTreeMap<String, String> = BBTreeMap::new();
 
 	assert!(
@@ -284,7 +246,6 @@ fn unknown_template_variable_is_refused() {
 
 #[test]
 fn fallback_template_still_renders() {
-
 	let mut Catalog = Catalog::Fn(&root()).expect("manual catalog");
 
 	Catalog.Templates.remove("Profiles/debug-bundled");
@@ -305,26 +266,17 @@ fn fallback_template_still_renders() {
 
 #[test]
 fn fallback_templates_render_every_page_kind() {
-
 	let mut Catalog = Catalog::Fn(&root()).expect("manual catalog");
 
 	for Key in [
 		"Index",
-
 		"Profiles",
-
 		"Flavors",
-
 		"Shells",
-
 		"Presets",
-
 		"Flavors/RustOnly",
-
 		"Shells/Mountain",
-
 		"Reactor",
-
 		"Flavors/Reactor",
 	] {
 		Catalog.Templates.remove(Key);
@@ -361,7 +313,6 @@ fn fallback_templates_render_every_page_kind() {
 
 #[test]
 fn reactor_manual_documents_both_cores_and_its_icon() {
-
 	let Catalog = Catalog::Fn(&root()).expect("manual catalog");
 
 	let Icon = Catalog
@@ -477,14 +428,12 @@ fn reactor_manual_documents_both_cores_and_its_icon() {
 		assert!(
 			Base_Page.contains("Reactor")
 				&& Base_Page.contains("../Reactor.md"),
-
 			"{Name} documents Reactor composition"
 		);
 
 		assert!(
 			Base_Page.contains(&format!("{Name}+Reactor"))
 				|| Base_Page.contains("--Flavor Reactor"),
-
 			"{Name} gives a Reactor-enabled selection"
 		);
 	}

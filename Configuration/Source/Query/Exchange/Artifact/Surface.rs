@@ -2,7 +2,6 @@
 
 /// The public surface of generated Rust. Syntactic only, never a qualification.
 pub(in crate::Query::Exchange) fn Fn(Text:&str) -> Type<Vec<String>> {
-
 	let File = syn::parse_file(Text).map_err(Error)?;
 
 	let mut Out:Vec<String> = Vec::new();
@@ -17,20 +16,16 @@ pub(in crate::Query::Exchange) fn Fn(Text:&str) -> Type<Vec<String>> {
 						for Field in It.fields {
 							match matches!(
 								Field.vis,
-
 								syn::Visibility::Public(_)
 							) {
 								true => {
 									Out.push(format!(
 										"{}::{}: {}",
-
 										It.ident,
-
 										M!(Field
 											.ident
 											.map(|Each| Each.to_string())
 											|> Default),
-
 										Field.ty.to_token_stream()
 									));
 								},
@@ -52,9 +47,7 @@ pub(in crate::Query::Exchange) fn Fn(Text:&str) -> Type<Vec<String>> {
 						for Variant in It.variants {
 							Out.push(format!(
 								"{}::{}",
-
 								It.ident,
-
 								Variant.to_token_stream()
 							));
 						}
@@ -84,15 +77,12 @@ pub(in crate::Query::Exchange) fn Fn(Text:&str) -> Type<Vec<String>> {
 								syn::ImplItem::Fn(Inner) => {
 									match matches!(
 										Inner.vis,
-
 										syn::Visibility::Public(_)
 									) {
 										true => {
 											Out.push(format!(
 												"{}::{}",
-
 												Owner,
-
 												Inner.sig.to_token_stream()
 											));
 										},
@@ -104,17 +94,13 @@ pub(in crate::Query::Exchange) fn Fn(Text:&str) -> Type<Vec<String>> {
 								syn::ImplItem::Const(Inner) => {
 									match matches!(
 										Inner.vis,
-
 										syn::Visibility::Public(_)
 									) {
 										true => {
 											Out.push(format!(
 												"{}::const {}: {}",
-
 												Owner,
-
 												Inner.ident,
-
 												Inner.ty.to_token_stream()
 											));
 										},
@@ -148,5 +134,4 @@ pub(in crate::Query::Exchange) fn Fn(Text:&str) -> Type<Vec<String>> {
 use quote::ToTokens;
 
 use crate::Runtime::Error::Result::Type;
-
 use super::super::Contract::Error::Fn as Error;

@@ -23,7 +23,6 @@
 ///
 /// Returns a message naming the store when the rows cannot be read.
 pub fn Fn(At:&Path) -> Result<String, String> {
-
 	let Parsed = Store::Upstream::EffectClaim::Read(At).map_err(|Each| {
 		let mut Message = String::new();
 
@@ -154,7 +153,6 @@ pub fn Fn(At:&Path) -> Result<String, String> {
 				})
 			}
 		},
-
 		"// Effect claims derived by Maintain Build Mountain from Rest's \
 		 effectClaims fact.\n// Do not edit by hand.\n",
 	))
@@ -167,9 +165,7 @@ use std::{
 };
 
 use Compositional::Build::Build::Struct as Build;
-
 use proc_macro2::TokenStream;
-
 use quote::quote;
 
 use crate::Build::Transaction::Mountain::{

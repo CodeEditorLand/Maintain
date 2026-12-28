@@ -66,7 +66,6 @@ pub const NLS_DOMAIN_ID:&str = "tools.nls";
 /// One serialisable validator row in an adapter output.
 #[derive(Debug, Clone, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
 pub struct CheckRow {
-
 	/// Short check name.
 	pub Check:String,
 
@@ -78,7 +77,6 @@ pub struct CheckRow {
 }
 
 impl CheckRow {
-
 	/// Map one shared `Validate::Report` into serialisable rows.
 	pub fn FromReport(
 		Report:&crate::Validate::Report::Report,
@@ -102,7 +100,6 @@ impl CheckRow {
 /// Input of the Tauri surface domain.
 #[derive(Debug, Clone)]
 pub struct TauriSurfaceInput {
-
 	/// The Land root.
 	pub Root:PathBuf,
 }
@@ -110,7 +107,6 @@ pub struct TauriSurfaceInput {
 /// One rendered artefact in the Tauri surface output.
 #[derive(Debug, Clone, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
 pub struct RenderedFile {
-
 	/// Repo-relative artefact path.
 	pub Path:String,
 
@@ -122,7 +118,6 @@ pub struct RenderedFile {
 /// rendered artefact texts `Machine::Emit` writes.
 #[derive(Debug, Clone, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
 pub struct TauriSurfaceOutput {
-
 	/// Typed facts and SHA-256 digests of every artefact.
 	pub Manifest:crate::Tools::TauriSurface::SurfaceManifest,
 
@@ -134,7 +129,6 @@ pub struct TauriSurfaceOutput {
 pub struct TauriSurfaceDomain;
 
 impl Domain for TauriSurfaceDomain {
-
 	type Input = TauriSurfaceInput;
 
 	type Output = TauriSurfaceOutput;
@@ -222,7 +216,6 @@ impl Domain for TauriSurfaceDomain {
 ///
 /// Returns an input error when a source file cannot be read.
 pub fn TauriSurface_Fingerprint(Root:&Path) -> Result<Fingerprint, Error> {
-
 	use Hosted::Derivation::Incremental::Part;
 
 	let Files = crate::Tools::TauriSurface::Fingerprint_Files(Root)
@@ -246,11 +239,8 @@ pub fn TauriSurface_Fingerprint(Root:&Path) -> Result<Fingerprint, Error> {
 	// bounded parallel reads; the key and certificate rows are unchanged.
 	Hosted::Derivation::Incremental::Fingerprint_Of(
 		TAURI_SURFACE_DOMAIN_ID,
-
 		Version,
-
 		&Root.to_string_lossy(),
-
 		&Parts,
 	)
 }
@@ -262,7 +252,6 @@ pub fn TauriSurface_Fingerprint(Root:&Path) -> Result<Fingerprint, Error> {
 ///
 /// Returns the engine's input error when a source file cannot be read.
 pub fn TauriSurface_Key(Root:&Path) -> Result<Hosted::Derivation::Key, Error> {
-
 	crate::Derivation::Catalog::Shared_Machine().Key_Of::<TauriSurfaceDomain>(
 		&TauriSurfaceInput { Root:Root.to_path_buf() },
 	)
@@ -271,7 +260,6 @@ pub fn TauriSurface_Key(Root:&Path) -> Result<Hosted::Derivation::Key, Error> {
 /// Input of the build configuration domain.
 #[derive(Debug, Clone)]
 pub struct BuildConfigInput {
-
 	/// The Land root.
 	pub Root:PathBuf,
 }
@@ -279,7 +267,6 @@ pub struct BuildConfigInput {
 /// Output of the build configuration domain.
 #[derive(Debug, Clone, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
 pub struct BuildConfigOutput {
-
 	/// Validator rows in report order.
 	pub Checks:Vec<CheckRow>,
 }
@@ -288,7 +275,6 @@ pub struct BuildConfigOutput {
 pub struct BuildConfigDomain;
 
 impl Domain for BuildConfigDomain {
-
 	type Input = BuildConfigInput;
 
 	type Output = BuildConfigOutput;
@@ -308,15 +294,10 @@ impl Domain for BuildConfigDomain {
 
 		for Relative in [
 			".cargo/config.toml",
-
 			"Cargo.toml",
-
 			"Element/Mountain/tauri.conf.json",
-
 			"Element/Maintain/Configuration/Source/Build/Driver/CLI/Stage/TauriConfigOverride.rs",
-
 			"Element/Maintain/Configuration/Source/Build/Driver/CLI/Stage/Execute.rs",
-
 			"Element/Maintain/Configuration/Source/Build/Transaction/Mountain/Tauri/Configure_Tauri.rs",
 		] {
 			AddIfExists(&mut Fp, &Input.Root.join(Relative))?;
@@ -356,11 +337,8 @@ impl Domain for BuildConfigDomain {
 	) {
 		Stamp_Checks(
 			&Output.Checks,
-
 			"Maintain Tools BuildConfig",
-
 			"cargo run -q -p Maintain -- Tools BuildConfig",
-
 			Certificate,
 		);
 	}
@@ -369,7 +347,6 @@ impl Domain for BuildConfigDomain {
 /// Input of the NLS validation domain.
 #[derive(Debug, Clone)]
 pub struct NLSInput {
-
 	/// The Land root.
 	pub Root:PathBuf,
 
@@ -384,7 +361,6 @@ pub struct NLSInput {
 /// Output of the NLS validation domain.
 #[derive(Debug, Clone, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
 pub struct NLSOutput {
-
 	/// Validator rows in report order.
 	pub Checks:Vec<CheckRow>,
 
@@ -399,7 +375,6 @@ pub struct NLSOutput {
 pub struct NLSDomain;
 
 impl Domain for NLSDomain {
-
 	type Input = NLSInput;
 
 	type Output = NLSOutput;
@@ -447,9 +422,7 @@ impl Domain for NLSDomain {
 
 		for Relative in [
 			"Element/Maintain/Configuration/Source/Tools/NLS.rs",
-
 			"Element/Maintain/Configuration/Source/Tools/NLS/Projection.rs",
-
 			"Element/Common/Configuration/Source/Workbench/Localization/LocaleLabels.rs",
 		] {
 			AddIfExists(&mut Fp, &Input.Root.join(Relative))?;
@@ -465,9 +438,7 @@ impl Domain for NLSDomain {
 	) -> Result<Self::Output, Error> {
 		let Report = crate::Tools::NLS::ValidateDirectories(
 			&Input.Root,
-
 			Input.Locale.as_deref(),
-
 			&Input.Directories,
 		);
 
@@ -543,11 +514,8 @@ impl Domain for NLSDomain {
 	) {
 		Stamp_Checks(
 			&Output.Checks,
-
 			"Maintain Tools NLS",
-
 			"cargo run -q -p Maintain -- Tools NLS",
-
 			Certificate,
 		);
 
@@ -559,13 +527,11 @@ impl Domain for NLSDomain {
 
 		Certificate.Metadata.insert(
 			String::from("ProjectionDigest"),
-
 			serde_json::json!(Output.Digest),
 		);
 
 		Certificate.Metadata.insert(
 			String::from("ProjectionFiles"),
-
 			serde_json::json!(Output.Files.len()),
 		);
 	}
@@ -573,7 +539,6 @@ impl Domain for NLSDomain {
 
 /// Record every non-pass validator row as a derivation finding.
 fn Record_Checks(Context:&Context<'_>, Checks:&[CheckRow]) {
-
 	for Each in Checks {
 		let Severity = match Each.Level.as_str() {
 			"error" => Hosted::Derivation::Severity::Error,
@@ -601,7 +566,6 @@ fn Stamp_Checks(
 
 	Certificate:&mut Hosted::Derivation::Certificate,
 ) {
-
 	let Count =
 		|Level:&str| Checks.iter().filter(|Each| Each.Level == Level).count();
 
@@ -622,11 +586,8 @@ fn Stamp_Checks(
 
 		Detail:format!(
 			"rows={} errors={Errors} warnings={Warnings} pass={} info={}",
-
 			Checks.len(),
-
 			Count("pass"),
-
 			Count("info")
 		),
 	}];
@@ -641,7 +602,6 @@ fn Stamp_Checks(
 
 	Metadata.insert(
 		String::from("Rows"),
-
 		serde_json::to_value(Checks).unwrap_or(serde_json::Value::Null),
 	);
 
@@ -652,7 +612,6 @@ fn Stamp_Checks(
 /// recorded by name instead of failing the derivation. Directories are walked
 /// in deterministic order because `Fingerprint::Path` reads one file.
 fn AddIfExists(Fp:&mut Fingerprint, Path:&Path) -> Result<(), Error> {
-
 	if !Path.exists() {
 		Fp.Text(&format!("missing:{}", Path.display()));
 
@@ -677,12 +636,10 @@ fn AddDirectory(
 
 	Directory:&Path,
 ) -> Result<(), Error> {
-
 	let mut Entries = std::fs::read_dir(Directory)
 		.map_err(|Cause| {
 			Error::Fn(
 				"tools.fingerprint",
-
 				format!("{}: {Cause}", Directory.display()),
 			)
 		})?
@@ -720,7 +677,6 @@ fn AddDirectory(
 pub fn DeriveTauriSurface(
 	Root:&Path,
 ) -> Result<Hosted::Derivation::Outcome<TauriSurfaceOutput>, Error> {
-
 	crate::Derivation::Catalog::Shared_Machine().Derive::<TauriSurfaceDomain>(
 		&TauriSurfaceInput { Root:Root.to_path_buf() },
 	)
@@ -735,7 +691,6 @@ pub fn DeriveTauriSurface(
 pub fn EmitTauriSurface(
 	Root:&Path,
 ) -> Result<Hosted::Derivation::Emission<TauriSurfaceOutput>, Error> {
-
 	crate::Derivation::Catalog::Shared_Machine().Emit::<TauriSurfaceDomain>(
 		&TauriSurfaceInput { Root:Root.to_path_buf() },
 	)
@@ -749,7 +704,6 @@ pub fn EmitTauriSurface(
 pub fn DeriveBuildConfig(
 	Root:&Path,
 ) -> Result<Hosted::Derivation::Outcome<BuildConfigOutput>, Error> {
-
 	crate::Derivation::Catalog::Shared_Machine().Derive::<BuildConfigDomain>(
 		&BuildConfigInput { Root:Root.to_path_buf() },
 	)
@@ -767,7 +721,6 @@ pub fn DeriveNLS(
 
 	Directories:Vec<PathBuf>,
 ) -> Result<Hosted::Derivation::Outcome<NLSOutput>, Error> {
-
 	crate::Derivation::Catalog::Shared_Machine().Derive::<NLSDomain>(
 		&NLSInput { Root:Root.to_path_buf(), Locale, Directories },
 	)

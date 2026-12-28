@@ -15,7 +15,6 @@ pub mod Enter;
 
 /// The policy's two fences, prepared once for the whole walk.
 pub struct Struct {
-
 	/// The directory names the policy keeps out of the pass, at any depth.
 	Excluded:Vec<String>,
 

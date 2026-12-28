@@ -12,18 +12,18 @@
 
 /// Build Sky and publish its Pages artefact: ask, poll, build, publish.
 pub fn Fn(Variant:String, Store:Option<String>) -> Type<()> {
-
 	let LandRoot = Root::Fn::Fn()?;
 
 	let Store = Store.unwrap_or_else(|| {
-		LandRoot.join(Common::Profile::Layout::Build::StoreFile::Const).display().to_string()
+		LandRoot
+			.join(Common::Profile::Layout::Build::StoreFile::Const)
+			.display()
+			.to_string()
 	});
 
 	let Summary = crate::Knowledge::Pages::Fn::Fn(
 		&LandRoot,
-
 		std::path::Path::new(&Store),
-
 		&Variant,
 	)
 	.map_err(crate::Runtime::Error::Enum::Knowledge)?;

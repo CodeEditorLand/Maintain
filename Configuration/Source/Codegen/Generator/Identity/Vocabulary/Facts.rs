@@ -58,7 +58,6 @@ pub const Supplemental_Schema:&str = "Land.LanguageAssociationsSupplemental/1";
 #[derive(Clone, Debug, Default, Deserialize)]
 #[serde(default)]
 pub struct KeyRow {
-
 	pub Key:String,
 }
 
@@ -66,7 +65,6 @@ pub struct KeyRow {
 #[derive(Clone, Debug, Default, Deserialize)]
 #[serde(default)]
 pub struct IDRow {
-
 	pub ID:String,
 }
 
@@ -74,7 +72,6 @@ pub struct IDRow {
 #[derive(Clone, Debug, Default, Deserialize)]
 #[serde(default)]
 pub struct ExtensionRow {
-
 	pub Configurations:Vec<KeyRow>,
 
 	pub Views:Vec<IDRow>,
@@ -88,7 +85,6 @@ pub struct ExtensionRow {
 #[derive(Clone, Debug, Default, Deserialize)]
 #[serde(default)]
 pub struct ContributionFact {
-
 	pub Schema:String,
 
 	pub ConfigurationKeys:Vec<KeyRow>,
@@ -106,7 +102,6 @@ pub struct ContributionFact {
 #[derive(Clone, Debug, Default, Deserialize)]
 #[serde(default)]
 pub struct SupplementalFact {
-
 	pub Schema:String,
 
 	pub Languages:Vec<IDRow>,
@@ -115,7 +110,6 @@ pub struct SupplementalFact {
 /// Sorted, de-duplicated identifier strings per generated vocabulary.
 #[derive(Clone, Debug, Default)]
 pub struct Categories {
-
 	pub CommandID:Vec<String>,
 
 	pub MenuCommandID:Vec<String>,
@@ -139,22 +133,16 @@ pub struct Categories {
 
 /// True when `ID` is a status-bar command identifier.
 pub fn Is_StatusBar(ID:&str) -> bool {
-
 	ID.starts_with("statusBar.")
-
 		|| ID.starts_with("statusbar.")
-
 		|| ID.starts_with("workbench.statusBar.")
-
 		|| (ID.starts_with("workbench.action.")
 			&& ID.to_ascii_lowercase().contains("statusbar"))
 }
 
 /// True when `Group` is a static menu group token rather than an expression.
 pub fn Is_Menu_Group(Group:&str) -> bool {
-
 	!Group.is_empty()
-
 		&& Group.chars().all(|Ch| {
 			Ch.is_ascii_alphanumeric() || matches!(Ch, '_' | '.' | '/' | '-')
 		})
@@ -162,12 +150,9 @@ pub fn Is_Menu_Group(Group:&str) -> bool {
 
 /// True when `Command` is a plain menu command token rather than an expression.
 pub fn Is_Menu_Command(Command:&str) -> bool {
-
 	!Command.is_empty()
-
 		&& Command.chars().all(|Ch| {
 			Ch.is_ascii_alphanumeric()
-
 				|| matches!(Ch, '_' | '.' | ':' | '/' | '-')
 		})
 }
@@ -178,7 +163,6 @@ fn Read<T:serde::de::DeserializeOwned>(
 
 	Relative:&str,
 ) -> Result<T, String> {
-
 	let File = Root.join(Relative);
 
 	let Text = std::fs::read_to_string(&File).map_err(|Why| {
@@ -196,32 +180,25 @@ fn Read<T:serde::de::DeserializeOwned>(
 /// Read every identifier input under `Root` and project the sorted
 /// vocabularies.
 pub fn Fn(Root:&Path) -> Result<Categories, String> {
-
 	let Store = Root.join(Store_Path);
 
 	let Commands = crate::Build::Contract::Fact::Read::Fn(
 		&Store,
-
 		"commands",
-
 		Store::Contract::Command::Read,
 	)
 	.map_err(|Why| format!("identifier-vocabulary commands fact: {Why}"))?;
 
 	let Menus = crate::Build::Contract::Fact::Read::Fn(
 		&Store,
-
 		"menus",
-
 		Store::Inventory::Menu::Read,
 	)
 	.map_err(|Why| format!("identifier-vocabulary menus fact: {Why}"))?;
 
 	let Keybindings = crate::Build::Contract::Fact::Read::Fn(
 		&Store,
-
 		"keybindings",
-
 		Store::Inventory::Keybinding::Read,
 	)
 	.map_err(|Why| format!("identifier-vocabulary keybindings fact: {Why}"))?;
@@ -297,7 +274,6 @@ pub fn Fn(Root:&Path) -> Result<Categories, String> {
 	if Contributions.Schema != Contribution_Schema {
 		return Err(format!(
 			"identifier-vocabulary input {Contributions_Path} has schema `{}`, expected `{Contribution_Schema}`; run `Rest Fact`",
-
 			Contributions.Schema
 		));
 	}
@@ -307,7 +283,6 @@ pub fn Fn(Root:&Path) -> Result<Categories, String> {
 	if Supplemental.Schema != Supplemental_Schema {
 		return Err(format!(
 			"identifier-vocabulary input {Supplemental_Path} has schema `{}`, expected `{Supplemental_Schema}`",
-
 			Supplemental.Schema
 		));
 	}

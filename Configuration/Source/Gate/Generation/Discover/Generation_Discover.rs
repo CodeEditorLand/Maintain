@@ -17,14 +17,10 @@ pub fn Fn(
 	LandRoot:&Path,
 ) -> Result<
 	Vec<crate::Gate::Generation::Discover::Generation_Discovered::Struct>,
-
 	String,
-
 > {
-
 	let mut Out:Vec<
 		crate::Gate::Generation::Discover::Generation_Discovered::Struct,
-
 	> = Vec::new();
 
 	// Maintain Codegen: the one `All::Operations` list the build and gate run.
@@ -87,7 +83,6 @@ pub fn Fn(
 			|| Name.starts_with("Settle")
 			|| Name.starts_with("Prewarm")
 			|| Name == "Configure_Tauri")
-
 		{
 			continue;
 		}
@@ -99,7 +94,6 @@ pub fn Fn(
 		}
 
 		if !Name.chars().all(|Each| Each.is_ascii_alphanumeric() || Each == '_')
-
 		{
 			continue;
 		}
@@ -108,9 +102,7 @@ pub fn Fn(
 			"PrewarmEnvironment" => {
 				(
 					"Maintain.Build.Mountain.Environment",
-
 					"Element/Maintain/Configuration/Source/Build/Transaction/Mountain/Config/Environment.rs",
-
 					"Mountain Build",
 				)
 			},
@@ -118,9 +110,7 @@ pub fn Fn(
 			"EmitEditorModel" => {
 				(
 					"Maintain.Build.Mountain.EditorModel",
-
 					"Element/Maintain/Configuration/Source/Build/Transaction/Mountain/Model.rs",
-
 					"Mountain Build",
 				)
 			},
@@ -128,9 +118,7 @@ pub fn Fn(
 			"EmitTrackModel" => {
 				(
 					"Maintain.Build.Mountain.TrackModel",
-
 					"Element/Maintain/Configuration/Source/Build/Transaction/Mountain/Model.rs",
-
 					"Mountain Build",
 				)
 			},
@@ -138,9 +126,7 @@ pub fn Fn(
 			"EmitCfgFlags" => {
 				(
 					"Maintain.Build.Mountain.Cfg",
-
 					"Element/Maintain/Configuration/Source/Build/Transaction/Mountain/Config/Cfg.rs",
-
 					"Mountain Build",
 				)
 			},
@@ -148,9 +134,7 @@ pub fn Fn(
 			"EmitAgentDirectories" => {
 				(
 					"Maintain.Build.Mountain.Agent",
-
 					"Element/Maintain/Configuration/Source/Build/Transaction/Mountain/Fact/Agent/Fn.rs",
-
 					"Mountain Build",
 				)
 			},
@@ -158,9 +142,7 @@ pub fn Fn(
 			"EmitConstants" => {
 				(
 					"Maintain.Build.Mountain.Constants",
-
 					"Element/Maintain/Configuration/Source/Build/Transaction/Mountain/Fact/Constants/Fn.rs",
-
 					"Mountain Build",
 				)
 			},
@@ -168,9 +150,7 @@ pub fn Fn(
 			"EmitTauriConfig" => {
 				(
 					"Maintain.Build.Mountain.TauriConfig",
-
 					"Element/Maintain/Configuration/Source/Build/Transaction/Mountain/Fact/TauriConfig/Fn.rs",
-
 					"Mountain Build",
 				)
 			},
@@ -178,9 +158,7 @@ pub fn Fn(
 			"EmitLifecycle" => {
 				(
 					"Maintain.Build.Mountain.Lifecycle",
-
 					"Element/Maintain/Configuration/Source/Build/Transaction/Mountain/Fact/Lifecycle/Fn.rs",
-
 					"Mountain Build",
 				)
 			},
@@ -188,9 +166,7 @@ pub fn Fn(
 			"EmitEffectClaims" => {
 				(
 					"Maintain.Build.Mountain.EffectClaims",
-
 					"Element/Maintain/Configuration/Source/Build/Transaction/Mountain/Fact/EffectClaims/Fn.rs",
-
 					"Mountain Build",
 				)
 			},
@@ -198,9 +174,7 @@ pub fn Fn(
 			"EmitMainThreadOwnership" => {
 				(
 					"Maintain.Build.Mountain.MainThreadOwnership",
-
 					"Element/Maintain/Configuration/Source/Build/Transaction/Mountain/Fact/MainThreadOwnership/Fn.rs",
-
 					"Mountain Build",
 				)
 			},
@@ -208,9 +182,7 @@ pub fn Fn(
 			"SettleExpandedRegistries" => {
 				(
 					"Maintain.Build.Mountain.ExpandedRegistries",
-
 					"Element/Maintain/Configuration/Source/Build/Transaction/Mountain/Registry.rs",
-
 					"Model from Knowledge.redb",
 				)
 			},
@@ -218,9 +190,7 @@ pub fn Fn(
 			"SettleRegistries" => {
 				(
 					"Maintain.Build.Mountain.Registries",
-
 					"Element/Maintain/Configuration/Source/Build/Transaction/Mountain/Registry.rs",
-
 					"Model from Knowledge.redb",
 				)
 			},
@@ -228,9 +198,7 @@ pub fn Fn(
 			"Configure_Tauri" => {
 				(
 					"Maintain.Build.Mountain.Tauri",
-
 					"Element/Maintain/Configuration/Source/Build/Transaction/Mountain/Tauri/Configure_Tauri.rs",
-
 					"Mountain Build",
 				)
 			},
@@ -311,7 +279,6 @@ pub fn Fn(
 	for Name in Names {
 		if matches!(
 			Name.as_str(),
-
 			"Document" | "Protocol" | "Stage" | "Surface"
 		) {
 			continue;
@@ -319,7 +286,6 @@ pub fn Fn(
 
 		let Helper = matches!(
 			Name.as_str(),
-
 			"Escape"
 				| "Gate"
 				| "Readme"
@@ -333,7 +299,6 @@ pub fn Fn(
 
 		if matches!(
 			Name.as_str(),
-
 			"Emit" | "Cocoon" | "Vine" | "SurfaceTree" | "Summary"
 		) {
 			let Producer = match Name.as_str() {
@@ -384,16 +349,12 @@ pub fn Fn(
 
 		for Relative in [
 			"Configuration/Source/Export.rs",
-
 			"Configuration/Source/Runtime/Export.rs",
-
 			"Source/Export.ts",
-
 			"Source/Runtime/Export.ts",
 		] {
 			if let Ok(Source) =
 				std::fs::read_to_string(Entry.path().join(Relative))
-
 			{
 				if Source.contains("DIALECT") {
 					Dialects += 1;
@@ -419,7 +380,6 @@ pub fn Fn(
 	if LandRoot
 		.join("Element/Exchange/Configuration/Source/Generation.rs")
 		.is_file()
-
 	{
 		Out.push(
 			crate::Gate::Generation::Discover::Generation_Discovered::Struct {
@@ -441,22 +401,15 @@ pub fn Fn(
 /// `Engine/<Name>.rs` or `Codegen/<Name>.rs`); discovery must name that same
 /// file, never a path that does not exist.
 fn Codegen_Source(LandRoot:&Path, Name:&str) -> Result<String, String> {
-
 	let Base = "Element/Maintain/Configuration/Source/Codegen";
 
 	for Relative in [
 		format!("Generator/{Name}/Fn.rs"),
-
 		format!("Generator/{Name}/Run.rs"),
-
 		format!("Generator/{Name}.rs"),
-
 		format!("Output/{Name}.rs"),
-
 		format!("Output/{Name}/Fn.rs"),
-
 		format!("Engine/{Name}.rs"),
-
 		format!("{Name}.rs"),
 	] {
 		let Candidate = format!("{Base}/{Relative}");

@@ -7,14 +7,12 @@
 ///
 /// Returns an error when rendering, reading or writing fails.
 pub fn Fn(LandRoot:&Path, DryRun:bool) -> Result<bool, String> {
-
 	let Models = super::Models::Fn();
 
 	let mut Changed = false;
 
 	for Entry in Hosted::Walk::Entries::Fn(&LandRoot.join("Element")) {
 		let Some(Name) = Entry.file_name().and_then(|Each| Each.to_str())
-
 		else {
 			continue;
 		};
@@ -26,7 +24,6 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> Result<bool, String> {
 		}
 
 		let Some((_, Model)) = Models.iter().find(|(Key, _)| *Key == Name)
-
 		else {
 			continue;
 		};

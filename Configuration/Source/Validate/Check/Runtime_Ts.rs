@@ -52,50 +52,36 @@ use crate::Validate::{
 /// Client trees scanned for runtime TS compile/parse APIs.
 const Client_Roots:&[&str] = &[
 	"Element/Sky/Source",
-
 	"Element/Sky/Public",
-
 	"Element/Wind/Source",
-
 	"Element/Worker/Source",
-
 	"Element/Cocoon/Source",
 ];
 
 /// Package manifests whose runtime dependencies must not ship TypeScript.
 const Runtime_Packages:&[&str] = &[
 	"Element/Sky/package.json",
-
 	"Element/Wind/package.json",
-
 	"Element/Worker/package.json",
-
 	"Element/Cocoon/package.json",
-
 	"Element/Rest/package.json",
 ];
 
 /// Crates whose job is parsing/transpiling/type-checking TypeScript.
 fn Is_Parser_Family(Name:&str) -> bool {
-
 	Name.starts_with("oxc_")
-
 		|| Name.starts_with("tsrs_")
-
 		|| matches!(
 			Name,
-
 			"Compile" | "Eliminate" | "Style" | "Syntactic" | "Typecheck"
 		)
 }
 
 fn Is_Astro(Path:&std::path::Path) -> bool {
-
 	Path.extension().and_then(|Each| Each.to_str()) == Some("astro")
 }
 
 fn Is_Test_File(Name:&str) -> bool {
-
 	let Lower = Name.to_ascii_lowercase();
 
 	for Marker in [".test.", ".spec."] {
@@ -109,7 +95,6 @@ fn Is_Test_File(Name:&str) -> bool {
 
 			let Rest =
 				match Rest.strip_prefix('j').or_else(|| Rest.strip_prefix('t'))
-
 				{
 					Some(Rest) => Rest,
 
@@ -132,7 +117,6 @@ fn Is_Test_File(Name:&str) -> bool {
 }
 
 fn Is_Runtime_Test_Rs(Name:&str) -> bool {
-
 	let Lower = Name.to_ascii_lowercase();
 
 	if !Lower.ends_with(".rs") {
@@ -144,21 +128,15 @@ fn Is_Runtime_Test_Rs(Name:&str) -> bool {
 	Stem == "test"
 		|| Stem == "tests"
 		|| Stem.ends_with("_test")
-
 		|| Stem.ends_with("_tests")
-
 		|| Stem.ends_with("-test")
-
 		|| Stem.ends_with("-tests")
-
 		|| Stem.ends_with(".test")
-
 		|| Stem.ends_with(".tests")
 }
 
 /// Run the runtime TypeScript checks; returns a report.
 pub fn Run(Options:&Options::Struct) -> Report::Report {
-
 	let Root = Options.Root_Path();
 
 	let mut Report = Report::Report::New("runtime-ts");
@@ -220,9 +198,7 @@ pub fn Run(Options:&Options::Struct) -> Report::Report {
 
 	let mut Crates:std::collections::BTreeMap<
 		String,
-
 		(std::collections::BTreeSet<String>, String),
-
 	> = std::collections::BTreeMap::new();
 
 	for Member in &Members {
@@ -237,7 +213,6 @@ pub fn Run(Options:&Options::Struct) -> Report::Report {
 		};
 
 		let Manifest = match Parse::TOML(&Text, &format!("{Member}/Cargo.toml"))
-
 		{
 			Ok(Value) => Value,
 
@@ -253,7 +228,6 @@ pub fn Run(Options:&Options::Struct) -> Report::Report {
 			.and_then(|Package| Package.get("name"))
 			.and_then(toml::Value::as_str)
 			.map(str::to_string)
-
 		else {
 			continue;
 		};
@@ -269,7 +243,6 @@ pub fn Run(Options:&Options::Struct) -> Report::Report {
 
 		if let Some(Targets) =
 			Manifest.get("target").and_then(toml::Value::as_table)
-
 		{
 			for Target in Targets.values() {
 				if let Some(Table) = Target.get("dependencies") {
@@ -301,7 +274,6 @@ pub fn Run(Options:&Options::Struct) -> Report::Report {
 	if !Crates.contains_key(Start) {
 		Report.Error(
 			"Element/Mountain is a workspace member",
-
 			"'Mountain' not found in Cargo.toml [workspace].members",
 		);
 	} else {
@@ -384,10 +356,8 @@ pub fn Run(Options:&Options::Struct) -> Report::Report {
 
 		Report.Info(
 			"dependency closure",
-
 			&format!(
 				"{} crate(s) reachable from Mountain through normal [dependencies]",
-
 				Seen.len()
 			),
 		);
@@ -407,17 +377,11 @@ pub fn Run(Options:&Options::Struct) -> Report::Report {
 
 		Ignore_Dirs:&[
 			"Target",
-
 			"node_modules",
-
 			"Generated",
-
 			"Test",
-
 			"Tests",
-
 			"tests",
-
 			"Documentation",
 		],
 
@@ -438,22 +402,16 @@ pub fn Run(Options:&Options::Struct) -> Report::Report {
 				for Hit in Hits {
 					let Is_Debug_Host = Relative
 						.contains("/Binary/Host/Debug/")
-
 						|| Relative.contains("/Binary/Host/DebugREPL/");
 
 					let Is_Wrapper = Relative.ends_with("/Library/Script.rs");
 
 					Runtime_Findings.push((
 						Hit.ID,
-
 						Relative.clone(),
-
 						Is_Debug_Host,
-
 						Is_Wrapper,
-
 						Relative.clone(),
-
 						Hit.Line,
 					));
 				}
@@ -462,7 +420,6 @@ pub fn Run(Options:&Options::Struct) -> Report::Report {
 			Err(Error) => {
 				Report.Warn(
 					"runtime source parse skipped",
-
 					&format!("{Relative}: {Error}"),
 				)
 			},
@@ -472,7 +429,6 @@ pub fn Run(Options:&Options::Struct) -> Report::Report {
 	if Runtime_Findings.is_empty() {
 		Report.Pass(
 			"Mountain runtime source has no TypeScript parse/bind/transpile call sites",
-
 			"",
 		);
 	} else {
@@ -484,7 +440,6 @@ pub fn Run(Options:&Options::Struct) -> Report::Report {
 			if *Is_Debug_Host {
 				Report.Warn(
 					"debug-host runtime TypeScript bind",
-
 					&format!(
 						"{Where}: confirm this module is cfg-gated out of product builds"
 					),
@@ -500,7 +455,6 @@ pub fn Run(Options:&Options::Struct) -> Report::Report {
 			} else {
 				Report.Error(
 					"runtime TypeScript parse/bind/transpile in product runtime source",
-
 					&Where,
 				);
 			}
@@ -522,19 +476,12 @@ pub fn Run(Options:&Options::Struct) -> Report::Report {
 
 		Ignore_Dirs:&[
 			"Target",
-
 			"node_modules",
-
 			"Generated",
-
 			"Test",
-
 			"TestHarness",
-
 			"tests",
-
 			"dist",
-
 			"Documentation",
 		],
 
@@ -572,9 +519,7 @@ pub fn Run(Options:&Options::Struct) -> Report::Report {
 					for Hit in Hits {
 						Client_Violations.push(format!(
 							"{Relative}:{} {}",
-
 							Line_At(&Parse_Text, Hit.Index),
-
 							Hit.ID
 						));
 					}
@@ -583,7 +528,6 @@ pub fn Run(Options:&Options::Struct) -> Report::Report {
 				Err(Error) => {
 					Report.Warn(
 						"client file parse skipped",
-
 						&format!("{Relative}: {Error}"),
 					)
 				},
@@ -593,9 +537,7 @@ pub fn Run(Options:&Options::Struct) -> Report::Report {
 
 	Report.Check(
 		"client runtime modules were scanned for TypeScript parsing APIs",
-
 		Client_Files > 0,
-
 		&format!("{Client_Files} file(s) scanned"),
 	);
 
@@ -609,7 +551,6 @@ pub fn Run(Options:&Options::Struct) -> Report::Report {
 		for Violation in &Client_Violations {
 			Report.Error(
 				"runtime TypeScript compile/parse in client module",
-
 				Violation,
 			);
 		}

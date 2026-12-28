@@ -19,7 +19,6 @@ use serde::{Deserialize, Serialize};
 #[derive(Clone, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(default)]
 pub struct ProfileLiveness {
-
 	pub Profile:String,
 
 	pub Shell:String,
@@ -75,7 +74,6 @@ pub struct ProfileLiveness {
 #[derive(Clone, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(default)]
 pub struct GraphFinding {
-
 	pub Severity:String,
 
 	pub Code:String,
@@ -89,7 +87,6 @@ pub struct GraphFinding {
 #[derive(Clone, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(default)]
 pub struct GateDefinition {
-
 	pub Kind:String,
 
 	pub Expression:String,
@@ -99,7 +96,6 @@ pub struct GateDefinition {
 #[derive(Clone, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(default)]
 pub struct InputDigest {
-
 	pub Path:String,
 
 	pub SHA256:String,
@@ -109,7 +105,6 @@ pub struct InputDigest {
 #[derive(Clone, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(default)]
 pub struct Orphan {
-
 	pub Kind:String,
 
 	pub ID:String,
@@ -121,7 +116,6 @@ pub struct Orphan {
 #[derive(Clone, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(default)]
 pub struct PruneCandidate {
-
 	pub Kind:String,
 
 	pub ID:String,

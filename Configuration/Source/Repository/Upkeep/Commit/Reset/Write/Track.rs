@@ -19,14 +19,10 @@
 
 /// Point `Name` at the fork branch it is now published as.
 pub fn Fn(Handle:&git2::Repository, Name:&str) {
-
 	let mut Found = M!(Take_Ok_Or(
 		Handle.find_branch(Name, git2::BranchType::Local),
-
 		Found,
-
 		_,
-
 		return
 	));
 
@@ -38,9 +34,7 @@ pub fn Fn(Handle:&git2::Repository, Name:&str) {
 		Err(Cause) => {
 			Report::Warn(
 				&Handle.path().display().to_string(),
-
 				Word::Upstream,
-
 				&format!("track {}: {}", Upstream, Cause),
 			)
 		},

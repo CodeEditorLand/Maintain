@@ -25,7 +25,6 @@
 /// Input paths for one locate call.
 #[derive(Clone, Debug, Default)]
 pub struct Options {
-
 	/// Explicit `--Exthost-Log` override.
 	pub Explicit_Path:Option<PathBuf>,
 
@@ -36,7 +35,6 @@ pub struct Options {
 /// Process environment values the locator reads.
 #[derive(Clone, Debug, Default)]
 pub struct Environment {
-
 	/// `APPDATA` value.
 	pub App_Data:Option<String>,
 
@@ -54,7 +52,6 @@ pub struct Environment {
 }
 
 impl Environment {
-
 	/// Reads the locator environment from the current process.
 	pub fn Current() -> Self {
 		let Read = |Name:&str| std::env::var(Name).ok();
@@ -76,7 +73,6 @@ impl Environment {
 /// One existing `CocoonInitData.json` candidate.
 #[derive(Clone, Debug, PartialEq, Eq, Serialize)]
 pub struct Cocoon_Candidate {
-
 	/// Candidate path.
 	#[serde(rename = "path")]
 	pub Path:String,
@@ -97,7 +93,6 @@ pub struct Cocoon_Candidate {
 /// Result of the Cocoon init-data search.
 #[derive(Clone, Debug, PartialEq, Eq, Serialize)]
 pub struct Cocoon_Init {
-
 	/// Every candidate path examined, in order.
 	#[serde(rename = "candidates")]
 	pub Candidates:Vec<String>,
@@ -114,7 +109,6 @@ pub struct Cocoon_Init {
 /// Parsed run pointer.
 #[derive(Clone, Debug, PartialEq, Serialize)]
 pub struct Pointer {
-
 	/// Base logs directory recorded by the pointer.
 	#[serde(rename = "baseLogsDirectory")]
 	pub Base_Logs_Directory:Option<Value>,
@@ -167,7 +161,6 @@ pub struct Pointer {
 /// Serialized `[land-run]` header.
 #[derive(Clone, Debug, PartialEq, Eq, Serialize)]
 pub struct Header_Value {
-
 	/// First log line.
 	#[serde(rename = "firstLine")]
 	pub First_Line:String,
@@ -190,7 +183,6 @@ pub struct Header_Value {
 }
 
 impl From<super::Header::Header> for Header_Value {
-
 	fn from(Value:super::Header::Header) -> Self {
 		Self {
 			First_Line:Value.First_Line,
@@ -209,7 +201,6 @@ impl From<super::Header::Header> for Header_Value {
 /// One existing log candidate.
 #[derive(Clone, Debug, PartialEq, Serialize)]
 pub struct Log_Entry {
-
 	/// Modification time as UTC RFC 3339 milliseconds.
 	#[serde(rename = "modifiedAt")]
 	pub Modified_At:String,
@@ -246,7 +237,6 @@ pub struct Log_Entry {
 /// Result of one locate call.
 #[derive(Clone, Debug, PartialEq, Serialize)]
 pub struct Located {
-
 	/// Every candidate path examined, in order.
 	#[serde(rename = "candidates")]
 	pub Candidates:Vec<String>,
@@ -282,7 +272,6 @@ pub const DATA_FOLDERS:[&str; 6] =
 
 /// Adds a non-empty value once, preserving order.
 fn Add_Unique(List:&mut Vec<String>, Value:Option<String>) {
-
 	if let Some(Value) = Value {
 		if !Value.is_empty() && !List.contains(&Value) {
 			List.push(Value);
@@ -292,7 +281,6 @@ fn Add_Unique(List:&mut Vec<String>, Value:Option<String>) {
 
 /// Normalizes a directory to an absolute path spelling.
 fn Resolve(Directory:&str) -> String {
-
 	std::path::absolute(Path::new(Directory))
 		.map(|Path| Path.display().to_string())
 		.unwrap_or_else(|_| Directory.to_string())
@@ -300,7 +288,6 @@ fn Resolve(Directory:&str) -> String {
 
 /// Formats epoch milliseconds as UTC RFC 3339 milliseconds.
 fn Iso_Millis(Milliseconds:u128) -> String {
-
 	chrono::DateTime::<chrono::Utc>::from_timestamp_millis(
 		Milliseconds.min(i64::MAX as u128) as i64,
 	)
@@ -310,7 +297,6 @@ fn Iso_Millis(Milliseconds:u128) -> String {
 
 /// Reads modification time and size of one file.
 fn File_Stamp(Path:&Path) -> Option<(u64, u128, String)> {
-
 	let Metadata = std::fs::metadata(Path).ok()?;
 
 	if !Metadata.is_file() {
@@ -333,12 +319,10 @@ pub fn Cocoon_Locate(
 
 	Environment:&Environment,
 ) -> Cocoon_Init {
-
 	let mut Candidates:Vec<String> = Vec::new();
 
 	Add_Unique(
 		&mut Candidates,
-
 		Explicit_Path.map(|Path| Path.display().to_string()),
 	);
 
@@ -346,12 +330,10 @@ pub fn Cocoon_Locate(
 		[Environment.App_Data.as_deref(), Environment.Local_App_Data.as_deref()]
 			.into_iter()
 			.flatten()
-
 	{
 		for Folder in DATA_FOLDERS {
 			Add_Unique(
 				&mut Candidates,
-
 				Some(
 					Path::new(Base)
 						.join(Folder)
@@ -368,7 +350,6 @@ pub fn Cocoon_Locate(
 	for Candidate in &Candidates {
 		if let Some((Size, Milliseconds, Modified_At)) =
 			File_Stamp(Path::new(Candidate))
-
 		{
 			Existing.push(Cocoon_Candidate {
 				Path:Candidate.clone(),
@@ -393,7 +374,6 @@ pub fn Cocoon_Locate(
 
 /// Whether a path has the `runs/<id>/exthost.log` run-scoped shape.
 pub fn Is_Run_Scoped_Path(Path:&str) -> bool {
-
 	let Lower = Path.to_ascii_lowercase();
 
 	let Parts:Vec<&str> =
@@ -409,7 +389,6 @@ pub fn Is_Run_Scoped_Path(Path:&str) -> bool {
 
 /// Finds the first `logsLocation` string value in a JSON document.
 fn Find_Logs_Location(Value:&Value, Depth:usize) -> Option<String> {
-
 	if Depth > 4 {
 		return None;
 	}
@@ -443,7 +422,6 @@ fn Pointer_From_JSON(
 
 	Fallback_Directory:Option<&Path>,
 ) -> Option<Pointer> {
-
 	let Pick = |Keys:&[&str]| -> Option<Value> {
 		for Key in Keys {
 			if let Some(Value) = JSON.get(*Key) {
@@ -505,7 +483,6 @@ fn Pointer_From_JSON(
 
 /// Whether the pointer schema is absent or the supported `land.exthost-run/1`.
 fn Schema_Accepted(JSON:&Value) -> bool {
-
 	let Value = JSON.get("Schema").or_else(|| JSON.get("schema"));
 
 	match Value {
@@ -527,7 +504,6 @@ fn Make_Entry(
 
 	Pointer:Option<Pointer>,
 ) -> Option<Log_Entry> {
-
 	let (Size, Milliseconds, Modified_At) = File_Stamp(Path::new(FilePath))?;
 
 	let Header = super::Header::Parse_File(Path::new(FilePath));
@@ -556,7 +532,6 @@ fn Make_Entry(
 
 /// Locates the current extension-host log.
 pub fn Fn(Options:&Options, Environment:&Environment) -> Located {
-
 	let mut Candidates:Vec<String> = Vec::new();
 
 	let mut Existing:Vec<Log_Entry> = Vec::new();
@@ -577,13 +552,11 @@ pub fn Fn(Options:&Options, Environment:&Environment) -> Located {
 
 	Add_Logs_Dir(
 		&mut Logs_Directories,
-
 		Options.Logs_Directory.as_ref().map(|Path| Path.display().to_string()),
 	);
 
 	Add_Logs_Dir(
 		&mut Logs_Directories,
-
 		Environment.Land_Logs_Directory.clone(),
 	);
 
@@ -603,12 +576,10 @@ pub fn Fn(Options:&Options, Environment:&Environment) -> Located {
 		[Environment.Local_App_Data.as_deref(), Environment.App_Data.as_deref()]
 			.into_iter()
 			.flatten()
-
 	{
 		for Folder in DATA_FOLDERS {
 			Add_Logs_Dir(
 				&mut Logs_Directories,
-
 				Some(
 					Path::new(Base)
 						.join(Folder)
@@ -627,7 +598,6 @@ pub fn Fn(Options:&Options, Environment:&Environment) -> Located {
 
 	Add_Logs_Dir(
 		&mut Logs_Directories,
-
 		Some(
 			Path::new(&Temporary)
 				.join("land-exthost-logs")
@@ -639,7 +609,6 @@ pub fn Fn(Options:&Options, Environment:&Environment) -> Located {
 	if let Some(Local) = &Environment.Local_App_Data {
 		Add_Logs_Dir(
 			&mut Logs_Directories,
-
 			Some(
 				Path::new(Local)
 					.join("Temp")
@@ -653,7 +622,6 @@ pub fn Fn(Options:&Options, Environment:&Environment) -> Located {
 	if let Some(Home) = &Environment.User_Profile {
 		Add_Logs_Dir(
 			&mut Logs_Directories,
-
 			Some(
 				Path::new(Home)
 					.join(".fiddee")
@@ -688,7 +656,6 @@ pub fn Fn(Options:&Options, Environment:&Environment) -> Located {
 
 			Add_Logs_Dir(
 				&mut Logs_Directories,
-
 				Some(Explicit.display().to_string()),
 			);
 		}
@@ -697,9 +664,7 @@ pub fn Fn(Options:&Options, Environment:&Environment) -> Located {
 
 		Push_Entry(
 			&mut Existing,
-
 			&mut Seen_Paths,
-
 			Make_Entry(&Explicit_File, "explicit", false, None),
 		);
 	}
@@ -715,7 +680,6 @@ pub fn Fn(Options:&Options, Environment:&Environment) -> Located {
 					if Schema_Accepted(&JSON) {
 						if let Some(Pointer) =
 							Pointer_From_JSON(&JSON, &Pointer_Path, None)
-
 						{
 							let Log_Path = Pointer.Log_Path.clone();
 
@@ -723,16 +687,11 @@ pub fn Fn(Options:&Options, Environment:&Environment) -> Located {
 
 							Push_Entry(
 								&mut Existing,
-
 								&mut Seen_Paths,
-
 								Make_Entry(
 									&Log_Path,
-
 									"pointer",
-
 									true,
-
 									Some(Pointer),
 								),
 							);
@@ -768,31 +727,23 @@ pub fn Fn(Options:&Options, Environment:&Environment) -> Located {
 						if let Ok(JSON) = serde_json::from_str::<Value>(&Text) {
 							if let Some(Pointer) = Pointer_From_JSON(
 								&JSON,
-
 								&Metadata_Path,
-
 								Some(&Directory),
 							) {
 								let Log_Path = Pointer.Log_Path.clone();
 
 								Add_Unique(
 									&mut Candidates,
-
 									Some(Log_Path.clone()),
 								);
 
 								Push_Entry(
 									&mut Existing,
-
 									&mut Seen_Paths,
-
 									Make_Entry(
 										&Log_Path,
-
 										"run-directory",
-
 										true,
-
 										Some(Pointer),
 									),
 								);
@@ -810,9 +761,7 @@ pub fn Fn(Options:&Options, Environment:&Environment) -> Located {
 
 		Push_Entry(
 			&mut Existing,
-
 			&mut Seen_Paths,
-
 			Make_Entry(&Legacy, "legacy", false, None),
 		);
 	}
@@ -871,5 +820,4 @@ use std::{
 };
 
 use serde::Serialize;
-
 use serde_json::Value;

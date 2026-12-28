@@ -4,7 +4,6 @@
 /// refuses zero units and `Eval` reports `chain=ok`.
 #[test]
 fn Fn() {
-
 	let Fixture = Fixture::New("split");
 
 	let Store = Fixture.Store();
@@ -20,21 +19,13 @@ fn Fn() {
 
 		Store::Knowledge::Turn::Record::Fn(
 			&Store,
-
 			&ID,
-
 			"Model",
-
 			"state",
-
 			&[],
-
 			"in",
-
 			"out",
-
 			&[],
-
 			"ok",
 		)
 		.expect("turn");
@@ -49,12 +40,10 @@ fn Fn() {
 
 	assert_eq!(
 		First.split(" out=").next(),
-
 		LibraryMaintain::Mine::Split::Fn(&Store, 2, &B)
 			.expect("split B")
 			.split(" out=")
 			.next(),
-
 		"the same store splits the same way (same counts and digest)"
 	);
 
@@ -67,25 +56,19 @@ fn Fn() {
 
 	assert_eq!(
 		Train_A,
-
 		std::fs::read_to_string(B.join("Train.jsonl")).expect("train"),
-
 		"train is identical across runs"
 	);
 
 	assert_eq!(
 		Eval_A,
-
 		std::fs::read_to_string(B.join("Eval.jsonl")).expect("eval"),
-
 		"eval is identical across runs"
 	);
 
 	assert_eq!(
 		(Train_A.lines().count() + Eval_A.lines().count()),
-
 		6,
-
 		"every session lands on one side"
 	);
 
@@ -96,14 +79,12 @@ fn Fn() {
 
 		assert!(
 			Train_A.contains(&ID) ^ In_Eval,
-
 			"session `{ID}` is on exactly one side"
 		);
 	}
 
 	assert!(
 		LibraryMaintain::Mine::Split::Fn(&Store, 0, &A).is_err(),
-
 		"a zero split is refused"
 	);
 

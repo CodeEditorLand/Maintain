@@ -11,7 +11,6 @@
 //!   owns the shared contract.
 
 impl Struct {
-
 	/// Resolve one `::`-joined ARRT module path to its vocabulary or channel
 	/// wire, trying the whole path then each shorter suffix, so a category
 	/// prefix added by decomposition does not hide the authored module name.

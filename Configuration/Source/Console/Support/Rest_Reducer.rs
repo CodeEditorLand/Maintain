@@ -12,7 +12,6 @@
 /// handlers. Maintain does not depend on Rest, so the Console reaches a
 /// Rest-owned reducer by running the verb that owns the work.
 pub fn Fn(ID:&str) -> Result<String, String> {
-
 	let Verb = match ID {
 		"Rest/Scan" => "facts",
 
@@ -28,7 +27,6 @@ pub fn Fn(ID:&str) -> Result<String, String> {
 
 	let Candidates = [
 		format!("Target/debug/Rest{}", std::env::consts::EXE_SUFFIX),
-
 		format!("Target/release/Rest{}", std::env::consts::EXE_SUFFIX),
 	];
 
@@ -49,7 +47,6 @@ pub fn Fn(ID:&str) -> Result<String, String> {
 		true => {
 			Ok(format!(
 				"derive {ID} -> Rest {Verb} ran ({} byte(s) of output)",
-
 				Output.stdout.len()
 			))
 		},
@@ -57,9 +54,7 @@ pub fn Fn(ID:&str) -> Result<String, String> {
 		false => {
 			Err(format!(
 				"Rest {Verb} exited {}: {}",
-
 				Output.status,
-
 				String::from_utf8_lossy(&Output.stderr).trim()
 			))
 		},

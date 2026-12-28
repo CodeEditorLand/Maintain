@@ -20,12 +20,9 @@
 
 /// The logical identity of one operation record.
 pub fn Fn(Profile:Profile::Enum, Value:&Operation) -> Digest::Type {
-
 	let Name = Domain::Name::Fn(
 		Domain::Question::Enum::Knowledge,
-
 		&Schema::Type::Current,
-
 		Profile,
 	);
 

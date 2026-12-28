@@ -6,7 +6,6 @@
 /// yields an empty slice so the callers fall back to the authored lists; a
 /// single warning is printed. No JSON fact file is read.
 pub(crate) fn Fn() -> &'static [Common::RouteShell::Row::Row] {
-
 	ROUTE_SHELL_FACT.get_or_init(|| {
 		let Ok(CWD) = std::env::current_dir() else {
 			Hosted::BestEffort_Stderr!(
@@ -132,5 +131,4 @@ use crate::{
 	},
 	Runtime::Error::{Enum, Result::Type},
 };
-
 use self::Fn as Route_Shell_Fact;

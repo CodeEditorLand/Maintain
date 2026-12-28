@@ -12,7 +12,6 @@ pub(crate) fn Fn(
 
 	Message:&str,
 ) -> git2::Oid {
-
 	fs::write(At.join(File), Body).expect("write");
 
 	{
@@ -36,15 +35,10 @@ pub(crate) fn Fn(
 	Handle
 		.commit(
 			Some("HEAD"),
-
 			&Signature,
-
 			&Signature,
-
 			Message,
-
 			&Object,
-
 			&Parents,
 		)
 		.expect("commit")

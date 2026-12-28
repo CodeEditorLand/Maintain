@@ -3,25 +3,15 @@
 /// Modifier words that the member extractor may record as a member's name.
 pub(crate) const Const:&[&str] = &[
 	"async",
-
 	"static",
-
 	"get",
-
 	"set",
-
 	"public",
-
 	"private",
-
 	"protected",
-
 	"readonly",
-
 	"declare",
-
 	"abstract",
-
 	"override",
 ];
 
@@ -55,5 +45,4 @@ use crate::Build::Driver::{
 		},
 	},
 };
-
 use self::Const as Modifiers;

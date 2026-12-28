@@ -19,7 +19,6 @@ pub(crate) fn Fn(
 
 	Scope:&Scope,
 ) -> Result<Vec<Instruction>, Refusal> {
-
 	let mut Working = Scope.clone();
 
 	let mut Out:Vec<Instruction> = Vec::new();

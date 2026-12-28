@@ -2,7 +2,6 @@
 
 /// The port the document exposes, read from its own `EXPOSE` line.
 pub(in crate::Viewer::Publish) fn Fn() -> Result<String, String> {
-
 	for Line in Dockerfile.lines() {
 		match Line.trim().strip_prefix("EXPOSE ") {
 			Some(Value) => {

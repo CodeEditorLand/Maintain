@@ -13,7 +13,6 @@
 /// `.rs`/`.ts`/`.md` output outside `Target/` carries the producer banner;
 /// section-spliced authored files are skipped.
 pub fn Fn(LandRoot:&Path) -> Result<(), String> {
-
 	let Ledger =
 		crate::Gate::Generation::Discover::Generation_Read::Fn(LandRoot)?;
 
@@ -39,11 +38,8 @@ pub fn Fn(LandRoot:&Path) -> Result<(), String> {
 
 			crate::Provenance::Header::Fn(
 				LandRoot,
-
 				Path,
-
 				&Row.Producer,
-
 				&Row.Version,
 			)
 			.map_err(|Why| format!("{Why} ({})", Row.ID))?;

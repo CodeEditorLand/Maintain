@@ -17,7 +17,6 @@ pub(crate) fn Fn(
 
 	Debug:bool,
 ) -> Result<Vec<std::path::PathBuf>, String> {
-
 	let Tier = match Debug {
 		true => "debug",
 
@@ -31,7 +30,6 @@ pub(crate) fn Fn(
 			.join(Common::Profile::Layout::Build::TargetDirectory::Const)
 			.join(Tier)
 			.join("Static"),
-
 		LandRoot.join("Element/Mountain/Target").join(Tier).join("Static"),
 	] {
 		if !Candidate.is_dir() {
@@ -41,7 +39,6 @@ pub(crate) fn Fn(
 		std::fs::remove_dir_all(&Candidate).map_err(|Cause| {
 			format!(
 				"cannot clear stale Tauri resource destination {}: {Cause}",
-
 				Candidate.display()
 			)
 		})?;
@@ -58,11 +55,9 @@ pub(crate) fn Report(
 
 	Debug:bool,
 ) -> Result<(), String> {
-
 	for Each in Fn(LandRoot, Debug)? {
 		println!(
 			"Cleared stale Tauri resource destination: {}",
-
 			Each.display()
 		);
 	}

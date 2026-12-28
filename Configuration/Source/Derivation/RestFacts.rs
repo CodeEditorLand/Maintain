@@ -38,14 +38,12 @@ use Hosted::Derivation::{
 /// Typed input of the RestFacts derivation.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Input {
-
 	pub Root:PathBuf,
 }
 
 /// Typed in-memory output of the RestFacts derivation.
 #[derive(Debug, Clone, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
 pub struct Output {
-
 	pub Fresh:bool,
 
 	pub Tables:usize,
@@ -61,7 +59,6 @@ pub struct Output {
 pub struct Domain;
 
 impl DerivationDomain for Domain {
-
 	type Input = Input;
 
 	type Output = Output;
@@ -77,16 +74,15 @@ impl DerivationDomain for Domain {
 
 		Fp.Text(Self::VERSION);
 
-		let Store = Input.Root.join(Common::Profile::Layout::Build::StoreFile::Const);
+		let Store =
+			Input.Root.join(Common::Profile::Layout::Build::StoreFile::Const);
 
 		let Snapshot = Store::Upstream::FactSnapshot::Read_Manifest(&Store)
 			.map_err(|Why| {
 				Error::Input(
 					Self::ID,
-
 					format!(
 						"{Why} (regenerate: {})",
-
 						crate::Facts::Regen_Instruction()
 					),
 				)
@@ -103,31 +99,18 @@ impl DerivationDomain for Domain {
 
 		for Name in [
 			"Service",
-
 			"Consumer",
-
 			"Channel",
-
 			"Schema",
-
 			"Proxy",
-
 			"Condition",
-
 			"Command",
-
 			"Keybinding",
-
 			"ExtensionPoint",
-
 			"Menu",
-
 			"StateFamily",
-
 			"Event",
-
 			"Surface",
-
 			"Mined",
 		] {
 			let Digest =
@@ -135,10 +118,8 @@ impl DerivationDomain for Domain {
 					.map_err(|Why| {
 						Error::Input(
 							Self::ID,
-
 							format!(
 								"store table {Name}: {Why} (regenerate: {})",
-
 								crate::Facts::Regen_Instruction()
 							),
 						)
@@ -190,7 +171,6 @@ impl DerivationDomain for Domain {
 
 		Certificate.Metadata.insert(
 			String::from("Fresh"),
-
 			serde_json::Value::Bool(Output.Fresh),
 		);
 
@@ -209,13 +189,9 @@ impl DerivationDomain for Domain {
 		for Problem in &Output.Problems {
 			Certificate.Findings.push(Hosted::Derivation::Finding::New(
 				Self::ID,
-
 				Severity::Error,
-
 				"facts-stale",
-
 				Problem.clone(),
-
 				None,
 			));
 		}

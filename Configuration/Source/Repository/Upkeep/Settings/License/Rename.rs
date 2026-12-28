@@ -6,7 +6,6 @@ pub(crate) fn Fn(
 
 	DryRun:bool,
 ) -> Type<(String, Vec<String>, usize, usize)> {
-
 	let mut Block = String::new();
 
 	let mut Warnings:Vec<String> = Vec::new();
@@ -31,9 +30,7 @@ pub(crate) fn Fn(
 
 	let Found = crate::Runtime::Walk::Fn::Fn(
 		&Here,
-
 		|Entry:&Entry| !super::Prune::Fn(&Entry.Path, &Here),
-
 		|Entry:&Entry| Entry.File && super::Wanted::Fn(&Entry.Path),
 	);
 
@@ -47,9 +44,7 @@ pub(crate) fn Fn(
 
 			Warnings.push(Evidential::Record::Refused::Fn(
 				&At.display().to_string(),
-
 				Word::Skip,
-
 				&format!("{} already exists", super::Canonical::Const),
 			));
 
@@ -60,17 +55,12 @@ pub(crate) fn Fn(
 
 		Block.push_str(&Evidential::Record::Nested::Fn(
 			Word::Moved,
-
 			&[
 				&At.display().to_string(),
-
 				&Destination.display().to_string(),
-
 				crate::Runtime::Report::Phase::Fn(
 					DryRun,
-
 					"would rename",
-
 					"renamed",
 				),
 			],

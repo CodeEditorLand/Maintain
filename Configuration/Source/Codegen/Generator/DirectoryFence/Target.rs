@@ -13,7 +13,6 @@
 
 /// One per-owner directory fence projection.
 pub(super) struct Struct {
-
 	/// Repository-relative path of the generated fence file.
 	pub(super) Path:&'static str,
 

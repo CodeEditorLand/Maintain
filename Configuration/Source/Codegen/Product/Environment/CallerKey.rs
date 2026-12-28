@@ -15,12 +15,8 @@
 
 /// Whether the caller's own exported variable wins over the files.
 pub fn Fn(Key:&str) -> bool {
-
 	Key.starts_with("Tier")
-
 		|| Key.starts_with("Product")
-
 		|| Key.starts_with("Network")
-
 		|| Common::Environment::Keys::Caller::Const.contains(&Key)
 }

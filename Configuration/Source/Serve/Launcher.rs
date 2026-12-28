@@ -25,7 +25,6 @@ pub const Internal_Directory:&str = "Serve";
 
 /// Render the generated `serve.js` launcher for one binary file name.
 pub fn Render(Binary_File_Name:&str) -> String {
-
 	let Binary = serde_json::to_string(Binary_File_Name)
 		.unwrap_or_else(|_| String::from("\"Maintain\""));
 
@@ -54,7 +53,6 @@ Child.on("exit", (Code, Signal) => {{
 }});
 "#,
 		Internal_Directory = Internal_Directory,
-
 		Binary = Binary
 	)
 }
@@ -65,7 +63,6 @@ pub fn Stage(
 
 	Maintain_Binary:&Path,
 ) -> std::io::Result<PathBuf> {
-
 	let Name = Maintain_Binary
 		.file_name()
 		.and_then(|Each| Each.to_str())

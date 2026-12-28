@@ -29,17 +29,12 @@ pub(crate) fn Fn(
 
 	Facts:&Protocol,
 ) -> Type<(String, String, bool)> {
-
 	if let (Some(Shapes), Some(Proxies)) =
 		(Policy.DynamicShape.get(Key), Policy.DynamicProxy.get(Key))
-
 	{
 		if Shapes.is_empty()
-
 			|| Proxies.is_empty()
-
 			|| Shapes.len() != Proxies.len()
-
 		{
 			return Err(Enum::Manifest(format!(
 				"reverse: `{Key}` dynamic shape/proxy targets are inconsistent"
@@ -50,9 +45,7 @@ pub(crate) fn Fn(
 	}
 
 	if Policy.DynamicShape.contains_key(Key)
-
 		|| Policy.DynamicProxy.contains_key(Key)
-
 	{
 		return Err(Enum::Manifest(format!(
 			"reverse: `{Key}` names only one of DynamicShapeTargets/DynamicProxyTargets"
@@ -70,14 +63,12 @@ pub(crate) fn Fn(
 
 		return Err(Enum::Manifest(format!(
 			"reverse: `{Key}` matches methods on multiple ExtHost shapes ({}); add it to RouteBindings",
-
 			Owners.join(", ")
 		)));
 	}
 
 	if let Some((Prefix, Method)) =
 		crate::Derive::Reverse::Validate::Split_Alias::Fn(Key)
-
 	{
 		if let Some(Members) = Facts.Members.get(&Prefix) {
 			if Members.contains_key(&Method) {

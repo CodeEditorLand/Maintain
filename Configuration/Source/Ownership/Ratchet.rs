@@ -22,7 +22,6 @@
 /// One accepted legacy ownership finding identity.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord)]
 pub struct Entry {
-
 	/// Ownership finding kind (`ArtifactWithoutProducer`,
 	/// `InternalJSONArtifact`, ...).
 	pub Kind:&'static str,
@@ -40,7 +39,6 @@ pub struct Entry {
 /// Accepted legacy findings, sorted by kind, path, producer and consumer.
 pub static Accepted:&[Entry] = &[
 	Entry {
-
 		Kind:"InternalJSONArtifact",
 
 		Path:"Element/Cocoon/Configuration/Generated/.Water_Emit.json",
@@ -49,9 +47,7 @@ pub static Accepted:&[Entry] = &[
 
 		Consumer:"",
 	},
-
 	Entry {
-
 		Kind:"InternalJSONArtifact",
 
 		Path:"Element/Exchange/Configuration/Generated/Catalog.json",
@@ -60,9 +56,7 @@ pub static Accepted:&[Entry] = &[
 
 		Consumer:"",
 	},
-
 	Entry {
-
 		Kind:"InternalJSONArtifact",
 
 		Path:"Element/Exchange/Configuration/Generated/Generation.json",
@@ -71,9 +65,7 @@ pub static Accepted:&[Entry] = &[
 
 		Consumer:"",
 	},
-
 	Entry {
-
 		Kind:"InternalJSONArtifact",
 
 		Path:"Element/Mountain/Configuration/Generated/Water/.Water_Emit.json",
@@ -82,9 +74,7 @@ pub static Accepted:&[Entry] = &[
 
 		Consumer:"",
 	},
-
 	Entry {
-
 		Kind:"InternalJSONArtifact",
 
 		Path:"Element/Mountain/Configuration/Generated/Water/ILanguageFeaturesService.json",
@@ -93,9 +83,7 @@ pub static Accepted:&[Entry] = &[
 
 		Consumer:"",
 	},
-
 	Entry {
-
 		Kind:"InternalJSONArtifact",
 
 		Path:"Element/Mountain/Configuration/Source/IPC/Generated/DiscardVocabulary.json",
@@ -104,9 +92,7 @@ pub static Accepted:&[Entry] = &[
 
 		Consumer:"",
 	},
-
 	Entry {
-
 		Kind:"InternalJSONArtifact",
 
 		Path:"Element/Mountain/Configuration/Source/IPC/Generated/HandlerRegistry.json",
@@ -115,9 +101,7 @@ pub static Accepted:&[Entry] = &[
 
 		Consumer:"",
 	},
-
 	Entry {
-
 		Kind:"InternalJSONArtifact",
 
 		Path:"Element/Mountain/Configuration/Source/IPC/ReactorConformance/Generated/Certificates.json",
@@ -126,9 +110,7 @@ pub static Accepted:&[Entry] = &[
 
 		Consumer:"",
 	},
-
 	Entry {
-
 		Kind:"InternalJSONArtifact",
 
 		Path:"Element/Vine/Configuration/Generated/.Water_Emit.json",
@@ -137,9 +119,7 @@ pub static Accepted:&[Entry] = &[
 
 		Consumer:"",
 	},
-
 	Entry {
-
 		Kind:"InternalJSONArtifact",
 
 		Path:"Element/Water/Generated/Water/ILanguageFeaturesService.json",
@@ -148,9 +128,7 @@ pub static Accepted:&[Entry] = &[
 
 		Consumer:"",
 	},
-
 	Entry {
-
 		Kind:"InternalJSONArtifact",
 
 		Path:"Element/Water/Summary.json",
@@ -163,7 +141,6 @@ pub static Accepted:&[Entry] = &[
 
 /// Whether the given finding identity is accepted by the legacy ratchet.
 pub fn Accepts(Kind:&str, Path:&str, Producer:&str, Consumer:&str) -> bool {
-
 	Accepted.iter().any(|Each| {
 		Each.Kind == Kind
 			&& Each.Path == Path
@@ -174,6 +151,5 @@ pub fn Accepts(Kind:&str, Path:&str, Producer:&str, Consumer:&str) -> bool {
 
 /// Whether one derived ownership finding is accepted by the legacy ratchet.
 pub fn Accepts_Finding(Finding:&super::Model::Finding) -> bool {
-
 	Accepts(&Finding.Kind, &Finding.Path, &Finding.Producer, &Finding.Consumer)
 }

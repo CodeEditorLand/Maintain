@@ -3,7 +3,6 @@
 /// The `verify` hook every procedure shares: refresh the derived tables and
 /// run the store checks, reporting the zero-diagnostic outcome.
 pub fn Fn(Knowledge:&Path) -> Result<Outcome, String> {
-
 	crate::Build::Driver::Export::Store::Refresh_Store::Fn(Knowledge)?;
 
 	Ok(Outcome {
@@ -30,5 +29,4 @@ use crate::{
 	},
 	Runtime::Error::Enum,
 };
-
 use self::Fn as Verify;

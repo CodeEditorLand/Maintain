@@ -10,26 +10,16 @@ const TAG:&str = "maintain-frontend/3";
 /// excluded: the manifest digest and request key already identify their
 /// content.
 fn Env_Names() -> Vec<&'static str> {
-
 	let mut Names:Vec<&'static str> = vec![
 		"Variant",
-
 		"LandRoute",
-
 		"Pack",
-
 		"ProductFlavor",
-
 		"__LAND_DEFINES__",
-
 		"LAND_REST_BUNDLE_VARIANT",
-
 		"LAND_REST_BUNDLE_BASE",
-
 		"LAND_REST_BUNDLE_MODE",
-
 		"LandBundleCacheKey",
-
 		"LandBundleManifestDigest",
 	];
 
@@ -52,7 +42,6 @@ pub(crate) fn Fn(
 
 	Generator:Option<&std::path::Path>,
 ) -> Option<String> {
-
 	let Effective = Effective_Env(Env);
 
 	if Volatile(&Effective) {
@@ -102,11 +91,8 @@ pub(crate) fn Fn(
 	// Wind's configuration module is imported by Sky's astro.config.ts.
 	Hash_Tree(
 		&mut Material,
-
 		"wind",
-
 		&Root.join("Element/Wind/Source"),
-
 		&Test_Excluded,
 	)?;
 
@@ -114,11 +100,8 @@ pub(crate) fn Fn(
 	// materialization step.
 	Hash_Tree(
 		&mut Material,
-
 		"worker",
-
 		&Root.join("Element/Worker/Target"),
-
 		&Never_Excluded,
 	)?;
 
@@ -188,7 +171,6 @@ pub(crate) fn Fn(
 fn Effective_Env(
 	Env:&std::collections::HashMap<String, String>,
 ) -> std::collections::BTreeMap<String, String> {
-
 	let mut Out:std::collections::BTreeMap<String, String> =
 		std::env::vars().collect();
 
@@ -202,7 +184,6 @@ fn Effective_Env(
 /// Whether the pages embed a value that changes on every run: the time-based
 /// development `Increment` (`Common::Build::Increment::Resolve`).
 fn Volatile(Env:&std::collections::BTreeMap<String, String>) -> bool {
-
 	let Set = |Name:&str| {
 		Env.get(Name).map(|Value| !Value.trim().is_empty()).unwrap_or(false)
 	};
@@ -221,20 +202,17 @@ fn Volatile(Env:&std::collections::BTreeMap<String, String>) -> bool {
 fn Env_Factors(
 	Env:&std::collections::BTreeMap<String, String>,
 ) -> Vec<(String, String)> {
-
 	let mut Out:Vec<(String, String)> = Vec::new();
 
 	for Name in Env_Names() {
 		Out.push((
 			Name.to_string(),
-
 			Env.get(Name).cloned().unwrap_or_else(|| String::from("<unset>")),
 		));
 	}
 
 	Out.push((
 		String::from("LAND_REST_BUNDLE_MANIFEST"),
-
 		match Env
 			.get("LAND_REST_BUNDLE_MANIFEST")
 			.map(|Value| !Value.trim().is_empty())
@@ -258,10 +236,8 @@ fn Env_Factors(
 /// Directories under `Element/Sky` that are generated, installed, tool or
 /// test trees rather than frontend source inputs.
 fn Sky_Excluded(Name:&str) -> bool {
-
 	matches!(
 		Name,
-
 		"Target"
 			| "node_modules"
 			| ".astro"
@@ -292,7 +268,6 @@ fn Hash_Tree<F:Fn(&str) -> bool>(
 
 	Excluded:&F,
 ) -> Option<()> {
-
 	Material.extend_from_slice(b"tree\0");
 
 	Material.extend_from_slice(Label.as_bytes());
@@ -337,7 +312,6 @@ fn Collect<F:Fn(&str) -> bool>(
 
 	Out:&mut Vec<String>,
 ) {
-
 	let Ok(Entries) = std::fs::read_dir(Dir) else {
 		return;
 	};

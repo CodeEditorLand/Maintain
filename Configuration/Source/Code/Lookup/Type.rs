@@ -12,7 +12,6 @@
 /// Print one declaration with its members and holes, or search for a hole
 /// when it is absent.
 pub(crate) fn Fn(Store:&Path, Rest:&str) -> Result<(), String> {
-
 	let Name = Rest.trim();
 
 	if Name.is_empty() {
@@ -25,32 +24,23 @@ pub(crate) fn Fn(Store:&Path, Rest:&str) -> Result<(), String> {
 		Some(Each) => {
 			println!(
 				"{} {} @ {}:{} side={} extends={} members={} holes={}",
-
 				Each.Kind,
-
 				Each.Name,
-
 				Each.Module,
-
 				Each.Line.unwrap_or(0),
-
 				Each.Side,
-
 				if Each.Extends.is_empty() {
 					String::from("-")
 				} else {
 					Each.Extends.join(",")
 				},
-
 				Each.Members.len(),
-
 				Each.Holes.len()
 			);
 
 			for Member in Each.Members.iter().take(24) {
 				println!(
 					"  {:<10} {:<24} {}",
-
 					Member.Kind, Member.Name, Member.Signature
 				);
 			}
@@ -62,7 +52,6 @@ pub(crate) fn Fn(Store:&Path, Rest:&str) -> Result<(), String> {
 			for Hole in Each.Holes.iter().take(12) {
 				println!(
 					"  hole       expected={} text={}",
-
 					Hole.Expected, Hole.Text
 				);
 			}

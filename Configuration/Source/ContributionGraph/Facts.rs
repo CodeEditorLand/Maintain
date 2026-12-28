@@ -21,7 +21,6 @@
 use std::path::Path;
 
 use serde::Deserialize;
-
 use serde_json::Value;
 
 use super::Model::InputDigest;
@@ -38,7 +37,6 @@ pub const Store_Tables:&[&str] =
 #[derive(Clone, Debug, Default, Deserialize)]
 #[serde(default)]
 pub struct ManifestMenu {
-
 	pub Menu:String,
 
 	pub Command:String,
@@ -52,7 +50,6 @@ pub struct ManifestMenu {
 #[derive(Clone, Debug, Default, Deserialize)]
 #[serde(default)]
 pub struct ManifestKeybinding {
-
 	pub Command:String,
 
 	pub Key:String,
@@ -66,7 +63,6 @@ pub struct ManifestKeybinding {
 #[derive(Clone, Debug, Default, Deserialize)]
 #[serde(default)]
 pub struct ManifestConfiguration {
-
 	pub Key:String,
 
 	pub Type:String,
@@ -76,7 +72,6 @@ pub struct ManifestConfiguration {
 #[derive(Clone, Debug, Default, Deserialize)]
 #[serde(default)]
 pub struct ManifestView {
-
 	pub ID:String,
 
 	pub Container:String,
@@ -90,7 +85,6 @@ pub struct ManifestView {
 #[derive(Clone, Debug, Default, Deserialize)]
 #[serde(default)]
 pub struct ManifestViewContainer {
-
 	pub ID:String,
 
 	pub Location:String,
@@ -102,7 +96,6 @@ pub struct ManifestViewContainer {
 #[derive(Clone, Debug, Default, Deserialize)]
 #[serde(default)]
 pub struct ManifestLanguage {
-
 	pub ID:String,
 
 	pub Aliases:Vec<String>,
@@ -118,7 +111,6 @@ pub struct ManifestLanguage {
 #[derive(Clone, Debug, Default, Deserialize)]
 #[serde(default)]
 pub struct ManifestGrammar {
-
 	pub Language:String,
 
 	pub ScopeName:String,
@@ -130,7 +122,6 @@ pub struct ManifestGrammar {
 #[derive(Clone, Debug, Default, Deserialize)]
 #[serde(default)]
 pub struct ManifestTheme {
-
 	pub ID:String,
 
 	pub Kind:String,
@@ -146,7 +137,6 @@ pub struct ManifestTheme {
 #[derive(Clone, Debug, Default, Deserialize)]
 #[serde(default)]
 pub struct ManifestSection {
-
 	pub Name:String,
 
 	pub Count:usize,
@@ -156,7 +146,6 @@ pub struct ManifestSection {
 #[derive(Clone, Debug, Default, Deserialize)]
 #[serde(default)]
 pub struct ManifestExtension {
-
 	pub ID:String,
 
 	pub Directory:String,
@@ -209,7 +198,6 @@ pub struct ManifestExtension {
 #[derive(Clone, Debug, Default, Deserialize)]
 #[serde(default)]
 pub struct SourceConfigurationKey {
-
 	pub Key:String,
 
 	pub Type:String,
@@ -223,7 +211,6 @@ pub struct SourceConfigurationKey {
 #[derive(Clone, Debug, Default, Deserialize)]
 #[serde(default)]
 pub struct SourceView {
-
 	pub ID:String,
 
 	pub Module:String,
@@ -235,7 +222,6 @@ pub struct SourceView {
 #[derive(Clone, Debug, Default, Deserialize)]
 #[serde(default)]
 pub struct SourceViewContainer {
-
 	pub ID:String,
 
 	pub Module:String,
@@ -247,7 +233,6 @@ pub struct SourceViewContainer {
 #[derive(Clone, Debug, Default, Deserialize)]
 #[serde(default)]
 pub struct SourceContextKey {
-
 	pub ID:String,
 
 	pub Module:String,
@@ -261,7 +246,6 @@ pub struct SourceContextKey {
 #[derive(Clone, Debug, Default, Deserialize)]
 #[serde(default)]
 pub struct SourceAPIProposal {
-
 	pub ID:String,
 
 	pub Proposal:String,
@@ -271,7 +255,6 @@ pub struct SourceAPIProposal {
 #[derive(Clone, Debug, Default, Deserialize)]
 #[serde(default)]
 pub struct SourceWorkbenchModule {
-
 	pub Module:String,
 
 	pub ReachableIn:Vec<String>,
@@ -283,7 +266,6 @@ pub struct SourceWorkbenchModule {
 #[derive(Clone, Debug, Default, Deserialize)]
 #[serde(default)]
 pub struct ContributionFact {
-
 	pub Schema:String,
 
 	pub Scanned:usize,
@@ -309,7 +291,6 @@ pub struct ContributionFact {
 
 /// Every canonical input row plus its digest.
 pub struct InputFacts {
-
 	pub Commands:Vec<Store::Contract::Command::Type>,
 
 	pub Menus:Vec<Store::Inventory::Menu::Type>,
@@ -325,7 +306,6 @@ pub struct InputFacts {
 
 /// SHA-256 hex of one file.
 pub fn Digest_File(Path:&Path) -> Result<String, String> {
-
 	let Bytes = std::fs::read(Path).map_err(|Why| {
 		format!("contribution input {}: {Why}", Path.display())
 	})?;
@@ -337,7 +317,6 @@ pub fn Digest_File(Path:&Path) -> Result<String, String> {
 /// fingerprinting. The rows are read from `Target/Knowledge.redb`; the store
 /// is the only home of these tables.
 pub fn Store_Rows(Root:&Path) -> Result<Vec<(&'static str, Vec<u8>)>, String> {
-
 	let Store = Root.join(Common::Profile::Layout::Build::StoreFile::Const);
 
 	let Commands = Store::Contract::Command::Read(&Store)
@@ -356,16 +335,12 @@ pub fn Store_Rows(Root:&Path) -> Result<Vec<(&'static str, Vec<u8>)>, String> {
 
 	for (Name, Bytes) in [
 		("commands", serde_json::to_vec(&Commands)),
-
 		("menus", serde_json::to_vec(&Menus)),
-
 		("keybindings", serde_json::to_vec(&Keybindings)),
-
 		("extensionpoints", serde_json::to_vec(&ExtensionPoints)),
 	] {
 		Out.push((
 			Name,
-
 			Bytes.map_err(|Why| {
 				format!("contribution {Name} fingerprint: {Why}")
 			})?,
@@ -377,7 +352,6 @@ pub fn Store_Rows(Root:&Path) -> Result<Vec<(&'static str, Vec<u8>)>, String> {
 
 	Out.push((
 		"contributions",
-
 		serde_json::to_vec(&Contribution)
 			.map_err(|Why| format!("contribution fact fingerprint: {Why}"))?,
 	));
@@ -387,14 +361,12 @@ pub fn Store_Rows(Root:&Path) -> Result<Vec<(&'static str, Vec<u8>)>, String> {
 
 /// Read all canonical contribution inputs under `Root`.
 pub fn Fn(Root:&Path) -> Result<InputFacts, String> {
-
 	for (_, Relative) in FactPaths {
 		let Path = Root.join(Relative);
 
 		if !Path.is_file() {
 			return Err(format!(
 				"contribution input {} is missing; run the Rest facts pass",
-
 				Path.display()
 			));
 		}
@@ -405,43 +377,34 @@ pub fn Fn(Root:&Path) -> Result<InputFacts, String> {
 	if !Store.is_file() {
 		return Err(format!(
 			"contribution fact store {} is missing; run the Rest facts pass",
-
 			Store.display()
 		));
 	}
 
 	let Commands = crate::Build::Contract::Fact::Read::Fn(
 		&Store,
-
 		"commands",
-
 		Store::Contract::Command::Read,
 	)
 	.map_err(|Why| format!("contribution commands fact: {Why}"))?;
 
 	let Menus = crate::Build::Contract::Fact::Read::Fn(
 		&Store,
-
 		"menus",
-
 		Store::Inventory::Menu::Read,
 	)
 	.map_err(|Why| format!("contribution menus fact: {Why}"))?;
 
 	let Keybindings = crate::Build::Contract::Fact::Read::Fn(
 		&Store,
-
 		"keybindings",
-
 		Store::Inventory::Keybinding::Read,
 	)
 	.map_err(|Why| format!("contribution keybindings fact: {Why}"))?;
 
 	let ExtensionPoints = crate::Build::Contract::Fact::Read::Fn(
 		&Store,
-
 		"extensionpoints",
-
 		Store::Interface::ExtensionPoint::Read,
 	)
 	.map_err(|Why| format!("contribution extensionpoints fact: {Why}"))?;

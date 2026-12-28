@@ -11,7 +11,6 @@ pub(crate) fn Fn(
 
 	IsDebug:bool,
 ) -> Type<()> {
-
 	let MaintainBinary =
 		Constructive::Requirement::Binary::Fn("Maintain", LandRoot, !IsDebug);
 
@@ -40,11 +39,8 @@ pub(crate) fn Fn(
 	// intact. With the env unset this runs the unchanged stage directly.
 	crate::Build::Transaction::Frontend::Run::Fn(
 		LandRoot,
-
 		Environment,
-
 		Some(std::path::Path::new(&MaintainBinary)),
-
 		|| {
 			println!("\nPreparing Sky pages and embedded frontend...");
 
@@ -73,7 +69,6 @@ pub(crate) fn Fn(
 				Enum::Refused(format!("frontend preparation: {Cause}"))
 			})
 		},
-
 		|| {
 			crate::Build::Transaction::Mountain::Pipeline::Prepare_Frontend::Fn(
 				LandRoot,
@@ -129,5 +124,4 @@ use crate::{
 		Error::{Enum, Result::Type},
 	},
 };
-
 use self::Fn as Prepare_Embedded_Frontend;

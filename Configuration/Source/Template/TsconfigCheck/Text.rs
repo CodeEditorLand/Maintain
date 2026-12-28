@@ -16,7 +16,6 @@
 ///
 /// Returns an error when the substituted JSON does not parse.
 pub fn Fn(Name:&str, Model:&Model) -> Result<String, String> {
-
 	let Quote = |Value:&str| {
 		serde_json::to_string(Value)
 			.map_err(|Cause| format!("TsconfigCheck/{Name}: {Cause}"))
@@ -70,7 +69,6 @@ pub fn Fn(Name:&str, Model:&Model) -> Result<String, String> {
 
 	let RootDir = Hosted::Template::Escape::Fn(
 		&Hosted::Template::Mode::Enum::JSON,
-
 		Model.RootDir,
 	);
 
@@ -78,16 +76,11 @@ pub fn Fn(Name:&str, Model:&Model) -> Result<String, String> {
 
 	let Rendered = Hosted::Template::Placeholder::Fn(
 		Source,
-
 		&[
 			("DeclarationBlock", Declaration.as_str()),
-
 			("EmitDeclarationOnlyBlock", EmitDeclarationOnly.as_str()),
-
 			("RootDir", RootDir.as_str()),
-
 			("TypeBlock", TypeBlock.as_str()),
-
 			("Include", IncludeText.as_str()),
 		],
 	)

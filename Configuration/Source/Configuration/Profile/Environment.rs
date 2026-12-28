@@ -19,7 +19,6 @@
 
 /// Resolve the environment variables one profile contributes.
 pub fn Fn(Config:&Struct, Name:&str) -> HashMap<String, String> {
-
 	let mut Vars:HashMap<String, String> = HashMap::new();
 
 	match &Config.Templates {
@@ -50,7 +49,6 @@ pub fn Fn(Config:&Struct, Name:&str) -> HashMap<String, String> {
 
 	Vars.insert(
 		crate::Configuration::Workbench::Default::Fn(Config, Name),
-
 		"true".to_string(),
 	);
 

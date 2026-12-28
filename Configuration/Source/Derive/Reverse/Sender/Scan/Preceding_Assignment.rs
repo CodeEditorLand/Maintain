@@ -17,10 +17,8 @@ pub(crate) fn Fn(
 
 	Before:usize,
 ) -> Option<(usize, String)> {
-
 	let Source = format!(
 		r"let\s+{}\s*(?::[^=]+)?=\s*([\s\S]*?);",
-
 		regex::escape(Variable)
 	);
 

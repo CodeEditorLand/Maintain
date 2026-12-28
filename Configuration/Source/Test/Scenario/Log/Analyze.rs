@@ -22,7 +22,6 @@
 /// One activation event found by the analyzer.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Activation {
-
 	/// Extension identifier.
 	pub Extension:String,
 
@@ -39,7 +38,6 @@ pub struct Activation {
 /// Counts over one line range.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Counts {
-
 	/// Duplicate registration count.
 	pub Already_Registered_Count:usize,
 
@@ -77,7 +75,6 @@ pub struct Counts {
 /// Counts over the whole file.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Whole_Counts {
-
 	/// Duplicate registration count.
 	pub Already_Registered_Count:usize,
 
@@ -109,7 +106,6 @@ pub struct Whole_Counts {
 /// Analysis of one extension-host log.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Analysis {
-
 	/// Whether the log text was present.
 	pub Present:bool,
 
@@ -144,35 +140,26 @@ pub struct Analysis {
 /// The seven pinned extension identifiers tracked by the analyzer.
 pub const TARGET_EXTENSIONS:[&str; 7] = [
 	"ms-vscode.js-debug",
-
 	"ms-vscode.js-debug-companion",
-
 	"ms-vscode.vscode-js-profile-table",
-
 	"vscode.mermaid-markdown-features",
-
 	"vscode.pdf-preview",
-
 	"vscode.git",
-
 	"vscode.npm",
 ];
 
 /// Bounds text to `Limit` characters.
 fn Truncate(Text:&str, Limit:usize) -> String {
-
 	Text.chars().take(Limit).collect()
 }
 
 /// Adds one value to a sorted count map.
 fn Count(Map:&mut BTreeMap<String, usize>, Value:String) {
-
 	*Map.entry(Value).or_insert(0) += 1;
 }
 
 /// Extracts the first quoted value between `Start` and `End` markers.
 fn Between<'A>(Text:&'A str, Start:&str, End:&str) -> Option<&'A str> {
-
 	let Position = Text.find(Start)?;
 
 	let Rest = &Text[Position + Start.len()..];
@@ -184,7 +171,6 @@ fn Between<'A>(Text:&'A str, Start:&str, End:&str) -> Option<&'A str> {
 
 /// Extracts the extension name from `[<name>] provider FAILED`.
 fn Provider_Extension(Line:&str) -> Option<&str> {
-
 	let Close = Line.find("] provider FAILED")?;
 
 	let Open = Line[..Close].rfind('[')?;
@@ -194,7 +180,6 @@ fn Provider_Extension(Line:&str) -> Option<&str> {
 
 /// Extracts the first token of ASCII word characters after a marker.
 fn Word_After<'A>(Text:&'A str, Marker:&str) -> Option<&'A str> {
-
 	let Position = Text.find(Marker)?;
 
 	let Rest = &Text[Position + Marker.len()..];
@@ -209,7 +194,6 @@ fn Word_After<'A>(Text:&'A str, Marker:&str) -> Option<&'A str> {
 
 /// Extracts the first token after a marker until whitespace, `"` or `'`.
 fn Token_After<'A>(Text:&'A str, Marker:&str) -> Option<&'A str> {
-
 	let Position = Text.find(Marker)?;
 
 	let Rest = &Text[Position + Marker.len()..];
@@ -226,7 +210,6 @@ fn Token_After<'A>(Text:&'A str, Marker:&str) -> Option<&'A str> {
 
 /// Parses one activation line in the analyzer's looser shape.
 fn Parse_Activation(Line:&str) -> Option<Activation> {
-
 	let Marker = "ExtensionService#_doActivateExtension";
 
 	let Position = Line.find(Marker)?;
@@ -286,7 +269,6 @@ fn Parse_Activation(Line:&str) -> Option<Activation> {
 
 /// Whether a line carries the `vscode.lock` EEXIST noise.
 fn Is_Lock_Exists_Noise(Line:&str) -> bool {
-
 	let Marker = "EEXIST: file already exists, open '";
 
 	let Some(Position) = Line.find(Marker) else {
@@ -298,7 +280,6 @@ fn Is_Lock_Exists_Noise(Line:&str) -> bool {
 
 /// Collects the counts for one line range.
 fn Collect(Source_Lines:&[&str]) -> Counts {
-
 	let mut Already_Registered:BTreeMap<String, usize> = BTreeMap::new();
 
 	let mut Relay_Timeouts:BTreeMap<String, usize> = BTreeMap::new();
@@ -398,7 +379,6 @@ pub fn Analyze(
 
 	Run_ID:Option<&str>,
 ) -> Analysis {
-
 	let Lines:Vec<&str> = Text
 		.split('\n')
 		.map(|Line| Line.strip_suffix('\r').unwrap_or(Line))
@@ -489,7 +469,6 @@ pub fn Analyze(
 
 /// Reads and analyzes the log at `Path`; a missing file is `Present: false`.
 pub fn File(Path:&Path, Run_Scoped:bool, Run_ID:Option<&str>) -> Analysis {
-
 	let Display = Path.display().to_string();
 
 	match std::fs::read_to_string(Path) {

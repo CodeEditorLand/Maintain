@@ -3,7 +3,6 @@
 /// Every Mapped row appears as a Rust alias in its family's Mountain output.
 #[test]
 fn Fn() {
-
 	let Root = crate::Support::RepoRoot::Fn();
 
 	let Project = Derive::DTO::Derive::Surface::Fn::Fn(&Root)
@@ -18,9 +17,7 @@ fn Fn() {
 
 		assert!(
 			Parts.len() >= 3 && Parts[1] == "DTO",
-
 			"mapped Common target shape: {}",
-
 			Row.Common
 		);
 
@@ -34,11 +31,8 @@ fn Fn() {
 
 		let Alias = format!(
 			"pub type {} = Common::{}::DTO::{};",
-
 			Row.Struct,
-
 			Parts[0],
-
 			Parts[2..].join("::")
 		);
 
@@ -48,9 +42,7 @@ fn Fn() {
 					panic!("{}: {Cause}", Family.Outputs.Mountain)
 				})
 				.contains(&Alias),
-
 			"{} is missing alias `{Alias}`",
-
 			Family.Outputs.Mountain
 		);
 	}

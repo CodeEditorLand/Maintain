@@ -20,10 +20,8 @@
 /// Returns `Err` when `Root` does not exist or a directory below it cannot
 /// be read.
 pub fn Fn(Root:&Path) -> Result<Struct, String> {
-
 	M!(Guard(
 		Root.exists(),
-
 		format!("census root `{}` does not exist", Root.display())
 	));
 

@@ -11,7 +11,6 @@
 
 /// One parameter, collected before its default is lowered.
 pub(crate) struct Struct<'a> {
-
 	/// The parameter name, in upstream spelling.
 	pub(crate) Name:String,
 

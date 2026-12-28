@@ -19,7 +19,6 @@ fn Producer_Row(
 
 	Outputs:&[&str],
 ) -> Producer {
-
 	Producer {
 		ID:ID.to_string(),
 
@@ -52,7 +51,6 @@ fn Producer_Row(
 }
 
 fn Artifact_Row(Path:&str, Declared:bool) -> Artifact {
-
 	Artifact {
 		Path:Path.to_string(),
 
@@ -85,7 +83,6 @@ fn Artifact_Row(Path:&str, Declared:bool) -> Artifact {
 }
 
 fn Map_Of(Producers:Vec<Producer>, Artifacts:Vec<Artifact>) -> Map {
-
 	Map {
 		Schema:String::from("Land.Ownership/1"),
 
@@ -101,7 +98,6 @@ fn Map_Of(Producers:Vec<Producer>, Artifacts:Vec<Artifact>) -> Map {
 
 #[test]
 fn Stages_Derive_Export_And_Legacy_Order_From_Declarations() {
-
 	let Legacy = Stages(Pipeline::Legacy, None).unwrap();
 
 	let Legacy_IDs:Vec<&str> =
@@ -120,10 +116,8 @@ fn Stages_Derive_Export_And_Legacy_Order_From_Declarations() {
 
 	assert_eq!(
 		Export_IDs,
-
 		vec![
 			"resolve", "facts", "derive", "compile", "stage", "build",
-
 			"package", "verify", "settle",
 		]
 	);
@@ -137,44 +131,30 @@ fn Stages_Derive_Export_And_Legacy_Order_From_Declarations() {
 
 #[test]
 fn Build_Orders_Producers_By_Declared_Inputs_And_Aggregates() {
-
 	let Map = Map_Of(
 		vec![
 			Producer_Row(
 				"B",
-
 				"Maintain",
-
 				&["Element/Sky/Source/Generated/X.ts"],
-
 				&["Element/Sky/Source/Generated/Y.ts"],
 			),
-
 			Producer_Row(
 				"A",
-
 				"Maintain",
-
 				&["Element/Maintain/Model/Generation.json"],
-
 				&["Element/Sky/Source/Generated/X.ts"],
 			),
-
 			Producer_Row(
 				"Maintain.Provenance",
-
 				"Maintain",
-
 				&[
 					"Element/Maintain/Model/Generation.json",
-
 					"Element/Maintain/Configuration/Source/Provenance",
 				],
-
 				&[],
 			),
 		],
-
 		Vec::new(),
 	);
 
@@ -199,12 +179,9 @@ fn Build_Orders_Producers_By_Declared_Inputs_And_Aggregates() {
 
 	assert_eq!(
 		Sort_Producers(&Graph, &Preferred),
-
 		vec![
 			String::from("A"),
-
 			String::from("B"),
-
 			String::from("Maintain.Provenance"),
 		]
 	);
@@ -212,30 +189,21 @@ fn Build_Orders_Producers_By_Declared_Inputs_And_Aggregates() {
 
 #[test]
 fn Build_Maps_Facts_And_Derive_Producers_To_Stages() {
-
 	let Map = Map_Of(
 		vec![
 			Producer_Row(
 				"Rest.Fact.TauriConfig",
-
 				"Rest",
-
 				&["Element/Mountain/tauri.conf.json"],
-
 				&["Target/Knowledge.redb"],
 			),
-
 			Producer_Row(
 				"Maintain.Codegen.Product",
-
 				"Maintain",
-
 				&["Element/Sky/Public/product.json"],
-
 				&["Element/Sky/Public/product.json"],
 			),
 		],
-
 		Vec::new(),
 	);
 
@@ -256,30 +224,21 @@ fn Build_Maps_Facts_And_Derive_Producers_To_Stages() {
 
 #[test]
 fn Check_Refuses_Producer_Cycle() {
-
 	let Map = Map_Of(
 		vec![
 			Producer_Row(
 				"Maintain.Test.A",
-
 				"Maintain",
-
 				&["Element/Sky/Source/Generated/B.ts"],
-
 				&["Element/Sky/Source/Generated/A.ts"],
 			),
-
 			Producer_Row(
 				"Maintain.Test.B",
-
 				"Maintain",
-
 				&["Element/Sky/Source/Generated/A.ts"],
-
 				&["Element/Sky/Source/Generated/B.ts"],
 			),
 		],
-
 		Vec::new(),
 	);
 
@@ -296,18 +255,13 @@ fn Check_Refuses_Producer_Cycle() {
 
 #[test]
 fn Check_Refuses_Unowned_Generated_Input() {
-
 	let Map = Map_Of(
 		vec![Producer_Row(
 			"Maintain.Test.Writer",
-
 			"Maintain",
-
 			&["Element/Sky/Source/Generated/Unowned.ts"],
-
 			&["Element/Sky/Source/Generated/Owned.ts"],
 		)],
-
 		Vec::new(),
 	);
 
@@ -325,19 +279,16 @@ fn Check_Refuses_Unowned_Generated_Input() {
 
 	assert!(
 		Error.contains("Element/Sky/Source/Generated/Unowned.ts"),
-
 		"{Error}"
 	);
 }
 
 #[test]
 fn Check_Ratchets_Known_Legacy_Unowned_Input() {
-
 	let Path = "Element/Rest/Generated/Fact/manifest.json";
 
 	let Map = Map_Of(
 		vec![Producer_Row("Maintain.RestFacts", "Maintain", &[Path], &[])],
-
 		vec![Artifact_Row(Path, false)],
 	);
 
@@ -355,5 +306,4 @@ fn Check_Ratchets_Known_Legacy_Unowned_Input() {
 }
 
 use super::*;
-
 use crate::Ownership::Model::{Artifact, Map, Producer};

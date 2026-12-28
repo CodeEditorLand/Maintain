@@ -2,7 +2,6 @@
 
 /// The worker limit read from `MAINTAIN_WORKERS`, else the machine.
 pub(in crate::Runtime::Pool) fn Fn() -> usize {
-
 	match Hosted::Environment::Read::String("MAINTAIN_WORKERS") {
 		Some(Value) => {
 			match Value.trim().parse::<usize>() {

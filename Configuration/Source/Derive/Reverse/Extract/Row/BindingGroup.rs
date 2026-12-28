@@ -13,7 +13,6 @@
 /// One `RouteBindings` group: a reason and the authored targets it covers.
 #[derive(serde::Deserialize)]
 pub(crate) struct Struct {
-
 	pub(crate) Reason:String,
 
 	pub(crate) Routes:Vec<BindingRow>,

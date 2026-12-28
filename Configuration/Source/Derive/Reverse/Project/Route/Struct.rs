@@ -12,7 +12,6 @@
 /// One emitted reverse route row.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct Struct {
-
 	/// The Mountain/Sky wire key.
 	pub Key:String,
 

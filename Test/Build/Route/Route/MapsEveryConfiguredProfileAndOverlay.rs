@@ -2,7 +2,6 @@
 
 #[test]
 fn Fn() {
-
 	let Root = crate::Support::LandRoot::Fn();
 
 	let Config = std::fs::read_to_string(Root.join(".vscode/land-config.json"))
@@ -15,26 +14,17 @@ fn Fn() {
 
 	for Expected in [
 		"bundler-preparation",
-
 		"debug",
-
 		"debug-electron",
-
 		"debug-mountain",
-
 		"oxc-bundle",
-
 		"production",
-
 		"release",
-
 		"swc-bundle",
-
 		"web-browser",
 	] {
 		assert!(
 			Names.contains(&Expected),
-
 			"configured profile {Expected} is mapped onto a Route row"
 		);
 	}
@@ -62,7 +52,6 @@ fn Fn() {
 
 				assert!(
 					Names.contains(&Name),
-
 					"config profile {Name} is in the Route record PROFILES"
 				);
 			}
@@ -71,7 +60,6 @@ fn Fn() {
 
 	assert_eq!(
 		ConfigProfiles, 9,
-
 		"every configured profile appears in the Route record PROFILES"
 	);
 }

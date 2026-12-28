@@ -20,7 +20,6 @@
 /// One domain's claimed and implemented sets.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct Struct {
-
 	/// The domain's module name.
 	pub Domain:String,
 

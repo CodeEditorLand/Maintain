@@ -5,10 +5,8 @@
 /// `Derive::Run::Entry::Fn::Fn` into a plan file, ingest it as the `Editor` row
 /// (`Store::Build::Plan::Ingest`) and digest it.
 pub(crate) fn Fn(Context:&Context) -> Result<Outcome, String> {
-
 	M!(Guard(
 		Context.Knowledge.is_file(),
-
 		format!("store absent: {}", Context.Knowledge.display())
 	));
 
@@ -86,5 +84,4 @@ use crate::Build::Driver::{
 	},
 	Procedure::{Handler::Type as Handler, Outcome::Struct as Outcome},
 };
-
 use self::Fn as Lower;

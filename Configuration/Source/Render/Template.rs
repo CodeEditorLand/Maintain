@@ -26,7 +26,6 @@ const Close:&str = "__";
 
 /// Fill every known named slot in `Text` from `Values`.
 pub fn Fill(Text:&str, Values:&[(&str, &str)]) -> String {
-
 	let mut Out = String::with_capacity(Text.len());
 
 	let mut Rest = Text;

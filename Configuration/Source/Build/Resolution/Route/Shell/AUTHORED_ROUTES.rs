@@ -4,23 +4,14 @@
 /// only when the reflected fact is absent/unreadable.
 pub(crate) const Const:&[(&str, &str)] = &[
 	("Browser", "R1"),
-
 	("BrowserProxy", "R8"),
-
 	("Electron", "R7"),
-
 	("Mountain", "R3"),
-
 	("Node", "R33"),
-
 	("Bundled/Browser", "R40"),
-
 	("Bundled/Electron", "R7"),
-
 	("Bundled/Sessions", "R40"),
-
 	("Bundled/Workbench", "R30"),
-
 	("Mountain/WebviewHost", "R35"),
 ];
 
@@ -77,5 +68,4 @@ use crate::{
 	},
 	Runtime::Error::{Enum, Result::Type},
 };
-
 use self::Const as AUTHORED_ROUTES;

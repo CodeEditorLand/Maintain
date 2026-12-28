@@ -29,7 +29,6 @@
 /// Severity of one validator result.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Level {
-
 	/// Fails the run.
 	Error,
 
@@ -44,7 +43,6 @@ pub enum Level {
 }
 
 impl Level {
-
 	/// The lower-case spelling used in JSON output.
 	pub fn As_Str(self) -> &'static str {
 		match self {
@@ -62,7 +60,6 @@ impl Level {
 /// One validator result row.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Result {
-
 	/// Short check name.
 	pub Check:String,
 
@@ -76,7 +73,6 @@ pub struct Result {
 /// Per-severity counts for one report.
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
 pub struct Counts {
-
 	/// Number of `Error` rows.
 	pub Error:usize,
 
@@ -93,7 +89,6 @@ pub struct Counts {
 /// One named validator report.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Report {
-
 	/// Short validator name used in the summary line.
 	pub Name:String,
 
@@ -102,7 +97,6 @@ pub struct Report {
 }
 
 impl Report {
-
 	/// Create an empty report for one validator name.
 	pub fn New(Name:&str) -> Self {
 		Self { Name:Name.to_string(), Results:Vec::new() }
@@ -265,7 +259,6 @@ impl Report {
 
 		println!(
 			"\n{}: {} passed, {} failed{}{}",
-
 			self.Name, Counts.Pass, Counts.Error, Warnings, Strict_Mark
 		);
 

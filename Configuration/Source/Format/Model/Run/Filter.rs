@@ -12,7 +12,6 @@
 
 /// Keep only the passes `--Only` names, or every pass when it names none.
 pub fn Fn(Targets:&mut Vec<Target::Struct>, Only:Option<&[Kind::Enum]>) {
-
 	let Only = M!(Let_Some(Only, Only, {
 		return;
 	}));

@@ -17,5 +17,4 @@ pub mod SessionRows;
 pub mod FactRows;
 
 pub use SessionRows::*;
-
 pub use FactRows::*;

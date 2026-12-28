@@ -43,13 +43,11 @@ const EXECUTE:&str = crate::Tools::TauriConfig::EXECUTE_SOURCE;
 ///
 /// Registered as `build-config` by `Validate::Registry`.
 pub fn Check(Root:&Path) -> crate::Validate::Report::Report {
-
 	use crate::Validate::Report::Report;
 
 	let mut Report = Report::New("build-config");
 
 	let CargoConfigText = match std::fs::read_to_string(Root.join(CARGO_CONFIG))
-
 	{
 		Ok(Text) => Text,
 
@@ -104,9 +102,7 @@ pub fn Check(Root:&Path) -> crate::Validate::Report::Report {
 
 	Report.Check(
 		".cargo/config.toml defines no lto setting",
-
 		!ContainsKey(&CargoConfig, "lto"),
-
 		"lto must be decided in the manifest's [profile.release]",
 	);
 
@@ -122,12 +118,10 @@ pub fn Check(Root:&Path) -> crate::Validate::Report::Report {
 
 	Report.Check(
 		".cargo/config.toml keeps target-dir = \"Target\"",
-
 		Build
 			.and_then(|Each| Each.get("target-dir"))
 			.and_then(|Each| Each.as_str())
 			== Some("Target"),
-
 		"",
 	);
 
@@ -174,25 +168,19 @@ pub fn Check(Root:&Path) -> crate::Validate::Report::Report {
 
 	Report.Check(
 		"Cargo.toml [profile.release] keeps codegen-units = 1",
-
 		ReleaseInteger("codegen-units") == Some(1),
-
 		"",
 	);
 
 	Report.Check(
 		"Cargo.toml [profile.release] keeps panic = \"abort\"",
-
 		ReleasePanic == Some("abort"),
-
 		"",
 	);
 
 	Report.Check(
 		"Cargo.toml [profile.release] keeps strip = true",
-
 		ReleaseBool("strip") == Some(true),
-
 		"",
 	);
 
@@ -205,9 +193,7 @@ pub fn Check(Root:&Path) -> crate::Validate::Report::Report {
 
 	Report.Check(
 		"Maintain TauriConfigOverride.rs exists",
-
 		OverridePath.exists(),
-
 		"",
 	);
 
@@ -215,9 +201,7 @@ pub fn Check(Root:&Path) -> crate::Validate::Report::Report {
 
 	Report.Check(
 		"Mountain tauri.conf.json exists",
-
 		TauriConfigPath.exists(),
-
 		"",
 	);
 
@@ -278,7 +262,6 @@ pub fn Check(Root:&Path) -> crate::Validate::Report::Report {
 
 /// Whether `Value` has a table key `Key` anywhere below it.
 fn ContainsKey(Value:&toml::Value, Key:&str) -> bool {
-
 	match Value {
 		toml::Value::Table(Table) => {
 			Table.iter().any(|(Name, Child)| {
@@ -296,7 +279,6 @@ fn ContainsKey(Value:&toml::Value, Key:&str) -> bool {
 
 /// Print the standalone `Tools BuildConfig` report and return its exit code.
 pub fn Run(Root:&Path) -> i32 {
-
 	let Report = Check(Root);
 
 	let mut Passed = 0usize;

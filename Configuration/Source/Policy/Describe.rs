@@ -20,14 +20,10 @@
 /// Render the resolved mode, the scope roots and the chain length as
 /// `mode <mode> | roots <roots> | chain <count>`.
 pub fn Fn(Resolved:&Struct) -> String {
-
 	format!(
 		"mode {} | roots {} | chain {}",
-
 		Resolved.Mode,
-
 		Resolved.Scope.Roots.join(", "),
-
 		Resolved.Registry.Chain.len()
 	)
 }

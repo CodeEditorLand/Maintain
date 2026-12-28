@@ -11,7 +11,6 @@
 //!   contract.
 
 impl Struct {
-
 	/// The number of declarations the scan observed.
 	pub fn Declarations(&self) -> usize {
 		self.Modules.iter().map(|Each| Each.Declarations.len()).sum()

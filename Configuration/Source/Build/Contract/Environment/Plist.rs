@@ -29,7 +29,6 @@
 
 /// Collect the environment entries suitable for `LSEnvironment`.
 pub fn Fn() -> BBTreeMap<String, String> {
-
 	let mut EnvironmentVariables = BBTreeMap::new();
 
 	// Build-time keys that must not leak into the bundle.
@@ -45,10 +44,8 @@ pub fn Fn() -> BBTreeMap<String, String> {
 					Ok(Content) => {
 						Report::Detail(
 							Word::Note,
-
 							&[&format!(
 								"Loading LSEnvironment vars from {}",
-
 								Source
 							)],
 						);
@@ -57,7 +54,6 @@ pub fn Fn() -> BBTreeMap<String, String> {
 							let Trimmed = Line.trim();
 
 							match Trimmed.is_empty() || Trimmed.starts_with('#')
-
 							{
 								true => {
 									continue;
@@ -85,7 +81,6 @@ pub fn Fn() -> BBTreeMap<String, String> {
 
 									EnvironmentVariables.insert(
 										CleanKey.to_string(),
-
 										CleanValue.to_string(),
 									);
 								},
@@ -109,11 +104,8 @@ pub fn Fn() -> BBTreeMap<String, String> {
 	// before invoking Maintain. Only add a key `.env.Land` did not carry.
 	for Key in [
 		LandTraceEnvironmentVariable,
-
 		LandRecordEnvironmentVariable,
-
 		LandInspectEnvironmentVariable,
-
 		LandDisableEnvironmentVariable,
 	] {
 		match EnvironmentVariables.contains_key(Key) {
@@ -145,7 +137,6 @@ pub mod LandDisableEnvironmentVariable;
 use std::{env, fs, path::PathBuf};
 
 use bbtree::unsync::BBTreeMap;
-
 use Evidential::Record::Word::Enum::Enum as Word;
 
 use crate::{

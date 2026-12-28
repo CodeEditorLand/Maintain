@@ -20,7 +20,6 @@
 /// with the committed file. An absent or underivable fact fails the check
 /// instead of falling back to the committed generated module.
 pub fn Fn() -> Result<(), String> {
-
 	static Sequence:std::sync::atomic::AtomicU64 =
 		std::sync::atomic::AtomicU64::new(0);
 
@@ -43,7 +42,6 @@ pub fn Fn() -> Result<(), String> {
 
 		Rest::Fact::Upstream::EffectClaims::Contract::Write::Fn(
 			&Store,
-
 			&M!((Rest::Fact::Upstream::EffectClaims::Fn::Fn(
 				&LandRoot.join(
 					"Element/Mountain/Configuration/Source/Track/Effect/\
@@ -75,11 +73,8 @@ pub fn Fn() -> Result<(), String> {
 
 		let Generator = Hosted::Provenance::Emit::Generator::New(
 			"Maintain Build Mountain",
-
 			"",
-
 			"Maintain.Build.Mountain",
-
 			"Maintain Build Mountain",
 		);
 

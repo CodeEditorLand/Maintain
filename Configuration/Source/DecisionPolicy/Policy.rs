@@ -24,7 +24,6 @@
 
 /// Build the authored operation-class decision rows.
 pub fn Operation_Class_Decisions() -> Vec<Decision> {
-
 	let mut Out:Vec<Decision> = Vec::new();
 
 	for Each in Operation_Classes {
@@ -35,7 +34,6 @@ pub fn Operation_Class_Decisions() -> Vec<Decision> {
 
 			Value:format!(
 				"TimeoutMs={};RetryMs={}",
-
 				Each.Timeout_Milliseconds, Each.Retry_Milliseconds
 			),
 

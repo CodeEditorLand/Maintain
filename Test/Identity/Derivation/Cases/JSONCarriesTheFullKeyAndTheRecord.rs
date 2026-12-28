@@ -3,7 +3,6 @@
 /// Assert the JSON projection carries the full key and the record.
 #[test]
 fn Fn() {
-
 	let Each = Cases()
 		.into_iter()
 		.find(|Each| Each.Name == "Minimal")
@@ -17,13 +16,11 @@ fn Fn() {
 
 	assert_eq!(
 		Parsed["Build"],
-
 		serde_json::Value::String(Each.Build.Text().to_string())
 	);
 
 	assert_eq!(
 		Parsed["Identity"],
-
 		serde_json::from_str::<serde_json::Value>(&Each.Canonical)
 			.expect("the canonical parses")
 	);

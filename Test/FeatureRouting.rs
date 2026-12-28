@@ -44,7 +44,6 @@ use LibraryMaintain::{
 fn root() -> PathBuf { Path::new(env!("CARGO_MANIFEST_DIR")).join("../..") }
 
 fn resolved() -> Vec<Resolve::Resolved> {
-
 	let Root = root();
 
 	let Config = Configuration::Load::Workspace::Fn(&Root.to_string_lossy())
@@ -58,7 +57,6 @@ fn resolved() -> Vec<Resolve::Resolved> {
 
 #[test]
 fn composes_unified_core_for_every_profile() {
-
 	let Profiles = resolved();
 
 	assert_eq!(Profiles.len(), 96, "48 base + 48 -reactor profiles");
@@ -82,9 +80,7 @@ fn composes_unified_core_for_every_profile() {
 
 		assert_eq!(
 			Profile.Features, Expected,
-
 			"{} must compose the unified core plus its plan, Rest gate and DevLog",
-
 			Profile.Name
 		);
 	}
@@ -92,7 +88,6 @@ fn composes_unified_core_for_every_profile() {
 
 #[test]
 fn keeps_descriptors_and_composer_in_agreement() {
-
 	let Descriptors = Profile_Descriptor::All();
 
 	assert_eq!(Descriptors.len(), 96);
@@ -101,9 +96,7 @@ fn keeps_descriptors_and_composer_in_agreement() {
 
 	assert!(
 		Findings.is_empty(),
-
 		"profile descriptor invariants failed:\n{}",
-
 		Findings.join("\n")
 	);
 
@@ -116,11 +109,8 @@ fn keeps_descriptors_and_composer_in_agreement() {
 
 		assert_eq!(
 			Cargo_Features::From_Descriptor(Descriptor, None),
-
 			Expected,
-
 			"{}: composer without supplied features",
-
 			Descriptor.Name
 		);
 
@@ -129,14 +119,10 @@ fn keeps_descriptors_and_composer_in_agreement() {
 		assert_eq!(
 			Cargo_Features::From_Descriptor(
 				Descriptor,
-
 				Some(Supplied.as_str())
 			),
-
 			Expected,
-
 			"{}: composer with the generated CargoFeatures list stays deduplicated",
-
 			Descriptor.Name
 		);
 	}
@@ -144,34 +130,25 @@ fn keeps_descriptors_and_composer_in_agreement() {
 
 #[test]
 fn uses_unified_layout_in_committed_descriptors() {
-
 	for Descriptor in Profile_Descriptor::All() {
 		assert_eq!(
 			Descriptor.Features.first().copied(),
-
 			Some(Route_Features::Core_Feature),
-
 			"{}: every committed descriptor composes FeatureCore first (regenerate with Maintain Template)",
-
 			Descriptor.Name
 		);
 
 		if Descriptor.Reactor {
 			assert_eq!(
 				Descriptor.Features.get(1).copied(),
-
 				Some("ReactorBackend"),
-
 				"{}: Reactor plan umbrella follows FeatureCore",
-
 				Descriptor.Name
 			);
 		} else {
 			assert!(
 				!Descriptor.Features.contains(&"ReactorBackend"),
-
 				"{}: base profile stays on the non-Reactor plan",
-
 				Descriptor.Name
 			);
 		}
@@ -180,7 +157,6 @@ fn uses_unified_layout_in_committed_descriptors() {
 
 #[test]
 fn declares_unified_core_in_mountain_default() {
-
 	let Text =
 		std::fs::read_to_string(root().join("Element/Mountain/Cargo.toml"))
 			.expect("Mountain manifest");
@@ -200,7 +176,6 @@ fn declares_unified_core_in_mountain_default() {
 
 	assert!(
 		Default.iter().any(|Each| Each.as_str() == Some("FeatureCore")),
-
 		"Mountain default must include the unified FeatureCore"
 	);
 
@@ -215,7 +190,6 @@ fn declares_unified_core_in_mountain_default() {
 	for Gate in Route_Features::Core_Route_Gates {
 		assert!(
 			Core_Members.contains(Gate),
-
 			"FeatureCore must imply the route capability {Gate}"
 		);
 	}
@@ -223,7 +197,6 @@ fn declares_unified_core_in_mountain_default() {
 
 #[test]
 fn shares_core_across_both_plans() {
-
 	fn Core_Of(Features:&[&str]) -> Vec<String> {
 		Features
 			.iter()
@@ -248,29 +221,21 @@ fn shares_core_across_both_plans() {
 
 		assert_eq!(
 			Core_Of(Base.Features),
-
 			vec![Route_Features::Core_Feature.to_string()],
-
 			"{}: base plan compiles only the unified core",
-
 			Base.Name
 		);
 
 		assert_eq!(
 			Core_Of(Reactor.Features),
-
 			vec![Route_Features::Core_Feature.to_string()],
-
 			"{}: Reactor plan compiles the same unified core",
-
 			Reactor.Name
 		);
 
 		assert_eq!(
 			Base.Route_Features, Reactor.Route_Features,
-
 			"{}: both plans activate the same flavor route branches at runtime",
-
 			Base.Name
 		);
 
@@ -286,7 +251,6 @@ fn shares_core_across_both_plans() {
 
 #[test]
 fn routes_rest_kind_aliases_to_rest_features() {
-
 	let Profiles = resolved();
 
 	let Aliases = Render::Aliases::Fn(&Profiles).expect("aliases render");
@@ -303,23 +267,18 @@ fn routes_rest_kind_aliases_to_rest_features() {
 
 			assert_eq!(
 				Profile.Alias_Features, Expected,
-
 				"{}: Rest aliases carry only Rest-declared features",
-
 				Profile.Name
 			);
 
 			let Build = format!(
 				"land-{} = \"--config .config/land/generated/profiles/{}.toml build -p Rest",
-
 				Profile.Name, Profile.Name
 			);
 
 			assert!(
 				Aliases.contains(&Build),
-
 				"{}: Rest alias must build the Rest package",
-
 				Profile.Name
 			);
 		} else {
@@ -327,9 +286,7 @@ fn routes_rest_kind_aliases_to_rest_features() {
 
 			assert_eq!(
 				Profile.Alias_Features, Profile.Features,
-
 				"{}: Mountain aliases carry the full unified feature list",
-
 				Profile.Name
 			);
 		}

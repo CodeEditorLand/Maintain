@@ -27,7 +27,6 @@
 
 /// Resolve one relative TypeScript import specifier to candidate locators.
 pub(in crate::Query::Demand) fn Fn(Locator:&str, From:&str) -> Vec<String> {
-
 	match From.starts_with('.') {
 		true => {},
 
@@ -84,9 +83,7 @@ pub(in crate::Query::Demand) fn Fn(Locator:&str, From:&str) -> Vec<String> {
 
 	Out.retain(|Each| {
 		Each.starts_with("src/")
-
 			&& Each.ends_with(".ts")
-
 			&& !Each.split('/').any(|Segment| {
 				Segment.is_empty() || Segment == "." || Segment == ".."
 			})
@@ -103,7 +100,6 @@ pub(in crate::Query::Demand) fn Specifier(
 
 	From:&str,
 ) -> Vec<String> {
-
 	match From.starts_with('.') {
 		true => Fn(Locator, From),
 
@@ -118,17 +114,11 @@ pub(in crate::Query::Demand) fn Specifier(
 /// caller reads each candidate at the pinned revision and skips the ones that
 /// do not exist, so an external package never resolves by assumption.
 pub(in crate::Query::Demand) fn Package(From:&str) -> Vec<String> {
-
 	if From.is_empty()
-
 		|| From.starts_with('/')
-
 		|| From.starts_with('@')
-
 		|| From.contains(':')
-
 		|| From.contains('\\')
-
 	{
 		return Vec::new();
 	}
@@ -138,7 +128,6 @@ pub(in crate::Query::Demand) fn Package(From:&str) -> Vec<String> {
 	if Segments
 		.iter()
 		.any(|Each| Each.is_empty() || *Each == "." || *Each == "..")
-
 	{
 		return Vec::new();
 	}
@@ -180,7 +169,6 @@ pub(in crate::Query::Demand) fn Package(From:&str) -> Vec<String> {
 
 /// Join path segments below `src/` with `/`.
 fn Join(Segments:&[&str], Last:&str) -> String {
-
 	let mut Out = Segments.join("/");
 
 	if !Out.is_empty() {
@@ -201,10 +189,8 @@ mod Tests {
 	fn ResolvesDotJsToSiblingTs() {
 		assert_eq!(
 			Fn("src/vs/editor/common/core/range.ts", "./position.js"),
-
 			vec![
 				"src/vs/editor/common/core/position.ts".to_string(),
-
 				"src/vs/editor/common/core/position/index.ts".to_string(),
 			]
 		);
@@ -215,10 +201,8 @@ mod Tests {
 	fn ResolvesParentRelativeSpecifier() {
 		assert_eq!(
 			Fn("src/vs/editor/common/core/range.ts", "../model/thing"),
-
 			vec![
 				"src/vs/editor/common/model/thing.ts".to_string(),
-
 				"src/vs/editor/common/model/thing/index.ts".to_string(),
 			]
 		);
@@ -235,7 +219,6 @@ mod Tests {
 		assert!(
 			Fn(
 				"src/vs/editor/common/core/range.ts",
-
 				"../../../../../outside.js"
 			)
 			.is_empty()
@@ -247,20 +230,16 @@ mod Tests {
 	fn ResolvesBareSpecifierBelowSrc() {
 		assert_eq!(
 			Package("vs/base/common/uri"),
-
 			vec![
 				"src/vs/base/common/uri.ts".to_string(),
-
 				"src/vs/base/common/uri/index.ts".to_string(),
 			]
 		);
 
 		assert_eq!(
 			Package("vs/base/common/uri.js"),
-
 			vec![
 				"src/vs/base/common/uri.ts".to_string(),
-
 				"src/vs/base/common/uri/index.ts".to_string(),
 			]
 		);
@@ -286,17 +265,14 @@ mod Tests {
 	fn DispatchesRelativeAndBareSpecifiers() {
 		assert_eq!(
 			Specifier("src/vs/editor/common/core/range.ts", "./position.js"),
-
 			Fn("src/vs/editor/common/core/range.ts", "./position.js")
 		);
 
 		assert_eq!(
 			Specifier(
 				"src/vs/editor/common/core/range.ts",
-
 				"vs/base/common/uri"
 			),
-
 			Package("vs/base/common/uri")
 		);
 	}

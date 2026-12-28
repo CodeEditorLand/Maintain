@@ -3,7 +3,6 @@
 /// Assert configuration coverage is `Partial` with a 64-character digest.
 #[test]
 fn Fn() {
-
 	let Each = crate::Support::Captured::Fn();
 
 	assert!(matches!(Each.Configuration, Coverage::Enum::Partial(_)));
@@ -14,7 +13,6 @@ fn Fn() {
 			.expect("a partial configuration still has a digest")
 			.Text()
 			.len(),
-
 		64
 	);
 }

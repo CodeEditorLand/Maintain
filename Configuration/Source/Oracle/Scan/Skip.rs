@@ -11,7 +11,6 @@
 /// A file a corpus scan did not report.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize)]
 pub struct Struct {
-
 	/// The path the source named.
 	pub Path:String,
 

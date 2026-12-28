@@ -39,12 +39,10 @@ use super::{Compute, Facts, Model::Output, Render};
 /// Input of the command-wire domain.
 #[derive(Clone, Debug, Default)]
 pub struct Input {
-
 	pub Root:PathBuf,
 }
 
 impl Input {
-
 	pub fn New(Root:impl Into<PathBuf>) -> Self { Input { Root:Root.into() } }
 }
 
@@ -52,7 +50,6 @@ impl Input {
 pub struct Domain;
 
 impl DerivationDomain for Domain {
-
 	type Input = Input;
 
 	type Output = Output;
@@ -90,11 +87,8 @@ impl DerivationDomain for Domain {
 		for Problem in &Output.Problems {
 			Context.Finding(
 				Severity::Error,
-
 				"command-wire",
-
 				Problem.clone(),
-
 				None,
 			);
 		}
@@ -134,7 +128,6 @@ impl DerivationDomain for Domain {
 pub fn Derive(
 	Root:&Path,
 ) -> Result<Hosted::Derivation::Outcome<Output>, Error> {
-
 	crate::Derivation::Catalog::Shared_Machine()
 		.Derive::<Domain>(&Input::New(Root))
 }
@@ -146,7 +139,6 @@ pub fn Derive(
 ///
 /// Returns the machine error for a refused input, derivation or write.
 pub fn Emit(Root:&Path) -> Result<Hosted::Derivation::Emission<Output>, Error> {
-
 	crate::Derivation::Catalog::Shared_Machine()
 		.Emit::<Domain>(&Input::New(Root))
 }

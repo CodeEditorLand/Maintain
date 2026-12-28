@@ -2,7 +2,6 @@
 
 /// Read one manifest as text.
 pub(crate) fn Fn(At:&Path) -> Type<String> {
-
 	fs::read_to_string(At)
 		.map_err(|Cause| Enum::Manifest(format!("{}: {}", At.display(), Cause)))
 }

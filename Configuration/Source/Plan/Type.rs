@@ -12,7 +12,6 @@
 /// A frozen resolution.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct Struct {
-
 	/// The schema this plan declares.
 	pub Schema:String,
 

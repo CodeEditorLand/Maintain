@@ -11,7 +11,6 @@
 
 /// Whether two targets name the same wire, prefix or arm set.
 pub(crate) fn Fn(Left:&Enum, Right:&Enum) -> bool {
-
 	match (Left, Right) {
 		(Enum::Wire(Left), Enum::Wire(Right)) => Left == Right,
 
@@ -19,7 +18,6 @@ pub(crate) fn Fn(Left:&Enum, Right:&Enum) -> bool {
 
 		(Enum::Many(Left), Enum::Many(Right)) => {
 			Left.len() == Right.len()
-
 				&& Left.iter().zip(Right).all(|(Left, Right)| Fn(Left, Right))
 		},
 

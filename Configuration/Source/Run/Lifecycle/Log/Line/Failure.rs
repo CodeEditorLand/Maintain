@@ -12,12 +12,10 @@
 
 /// Print one error message.
 pub fn Fn(Message:&str) {
-
 	Report::Warn("run", Word::Fail, &format!("{}", Message.red()));
 }
 
 use colored::Colorize;
-
 use Evidential::Record::Word::Enum::Enum as Word;
 
 use crate::Runtime::Report;

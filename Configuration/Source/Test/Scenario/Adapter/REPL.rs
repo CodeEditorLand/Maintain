@@ -30,7 +30,6 @@
 /// One parsed DebugREPL reply.
 #[derive(Clone, Debug, PartialEq)]
 pub struct Reply {
-
 	/// Whether the reply was `ok` or a bare line.
 	pub OK:bool,
 
@@ -58,7 +57,6 @@ pub struct Reply {
 
 /// One buffered line client over the DebugREPL TCP port.
 pub struct Client {
-
 	Host:String,
 
 	Port:u16,
@@ -69,7 +67,6 @@ pub struct Client {
 }
 
 impl Client {
-
 	/// Creates a client for `Host:Port`.
 	pub fn New(Host:&str, Port:u16) -> Self {
 		Self { Host:Host.to_string(), Port, Stream:None, Buffer:Vec::new() }
@@ -157,7 +154,6 @@ impl Client {
 		loop {
 			if let Some(Position) =
 				self.Buffer.iter().position(|Value| *Value == b'\n')
-
 			{
 				let Raw:Vec<u8> = self.Buffer.drain(..=Position).collect();
 
@@ -180,17 +176,14 @@ impl Client {
 				Ok(Count) => self.Buffer.extend_from_slice(&Chunk[..Count]),
 
 				Err(Error)
-
 					if matches!(
 						Error.kind(),
-
 						std::io::ErrorKind::WouldBlock
 							| std::io::ErrorKind::TimedOut
 					) =>
 				{
 					return Err(format!(
 						"DebugREPL reply timeout after {}ms",
-
 						Timeout.as_millis()
 					));
 				},
@@ -420,9 +413,7 @@ impl Client {
 
 		Err(format!(
 			"DebugREPL did not become ready on port {}: {}",
-
 			self.Port,
-
 			Last.unwrap_or_else(|| String::from("unknown"))
 		))
 	}

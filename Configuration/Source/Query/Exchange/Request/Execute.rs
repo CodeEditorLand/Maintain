@@ -8,7 +8,6 @@
 /// repository cannot be opened, the Require exceeds its budget, the request or
 /// record is invalid, or a record cannot be published.
 pub fn Fn(Editor:&Path, Pin:&str, Store:&Path, Request:Request) -> Type<Reply> {
-
 	match Store.is_absolute() {
 		true => {},
 
@@ -46,7 +45,6 @@ pub fn Fn(Editor:&Path, Pin:&str, Store:&Path, Request:Request) -> Type<Reply> {
 				false => {
 					return Err(Error(format!(
 						"the Require names `{}` but the build is `{}`",
-
 						Stored.Element, Context.Element
 					)));
 				},
@@ -85,7 +83,6 @@ pub fn Fn(Editor:&Path, Pin:&str, Store:&Path, Request:Request) -> Type<Reply> {
 				&& Input.Context == Context
 				&& Input.Revision == Pin
 				&& Digest::Type::Parse(&GeneratorSource).is_some()
-
 				&& Artifact.len() <= ArtifactLimit
 			{
 				true => {},
@@ -125,9 +122,7 @@ pub fn Fn(Editor:&Path, Pin:&str, Store:&Path, Request:Request) -> Type<Reply> {
 
 			let Map = Commit(
 				Store,
-
 				Scope::Enum::Map,
-
 				&Reconcile(&Identity, &Observation, &Input),
 			)?;
 
@@ -167,10 +162,8 @@ pub fn Fn(Editor:&Path, Pin:&str, Store:&Path, Request:Request) -> Type<Reply> {
 				&& Offer.Context == Observation.Context
 				&& Offer.Revision == Pin
 				&& Compatible(&Observation.Context, &Context)
-
 				&& Observation.Context.Element != Context.Element
 				&& Digest::Type::Fn(Observation.Artifact.as_bytes()).Text()
-
 					== Observation.ArtifactHash
 				&& Surface(&Observation.Artifact)? == Observation.Surface
 			{
@@ -239,11 +232,9 @@ use Intake::{
 		Request::Enum as Request,
 	},
 };
-
 use Identity::Digest;
 
 use crate::{Knowledge::Scope, Runtime::Error::Result::Type};
-
 use super::super::{
 	super::Demand::Session::Struct as Session,
 	Artifact::{

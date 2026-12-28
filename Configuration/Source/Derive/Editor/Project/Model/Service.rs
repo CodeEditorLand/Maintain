@@ -12,7 +12,6 @@
 /// One service identity.
 #[derive(Serialize, Deserialize, Clone, Debug, PartialEq)]
 pub struct Struct {
-
 	/// The exported name, e.g. `ICommandService`.
 	pub Name:String,
 

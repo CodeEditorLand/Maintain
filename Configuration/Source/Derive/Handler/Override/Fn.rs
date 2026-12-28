@@ -11,7 +11,6 @@
 
 /// The explicit wire for one ARRT module path, when the table names it.
 pub fn Fn(Module:&str) -> Option<&'static str> {
-
 	for (Each, Wire) in Table {
 		if *Each == Module {
 			return Some(*Wire);

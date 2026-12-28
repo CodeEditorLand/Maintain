@@ -12,7 +12,6 @@
 /// The generation ledger document.
 #[derive(Debug, Clone, Deserialize)]
 pub struct Struct {
-
 	/// Ledger schema (`Land.Generation/1`).
 	pub Schema:String,
 

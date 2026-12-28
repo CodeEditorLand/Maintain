@@ -4,7 +4,6 @@
 /// environment.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Resolved {
-
 	pub Name:String,
 
 	pub Base:String,
@@ -72,7 +71,6 @@ pub fn All(
 
 	Pairings:&BBTreeMap<String, Pairing>,
 ) -> Result<Vec<Resolved>, String> {
-
 	let Rows = M!((All_Profiles(LandRoot)) |> Context("route profiles"))?;
 
 	let mut Out:Vec<Resolved> = Vec::new();
@@ -81,7 +79,6 @@ pub fn All(
 		let Pairing = Pairings.get(&Row.Profile).ok_or_else(|| {
 			format!(
 				"{}: route profile {} has no [pair.{}] entry",
-
 				SourcePath, Row.Profile, Row.Profile
 			)
 		})?;
@@ -98,7 +95,6 @@ pub fn All(
 		if !Rows.iter().any(|Row| Row.Profile == *Name) {
 			return Err(format!(
 				"{}: [pair.{Name}] names no route profile",
-
 				SourcePath
 			));
 		}
@@ -121,7 +117,6 @@ fn One(
 
 	Reactor:bool,
 ) -> Result<Resolved, String> {
-
 	let Route_Environment:HashMap<String, String> = Route_Env_Pairs(Row)
 		.into_iter()
 		.map(|(Key, Value)| (Key.to_string(), Value))
@@ -132,7 +127,6 @@ fn One(
 			Profile_Entry {
 				Description:Some(format!(
 					"Route profile for preset {} (single Route record)",
-
 					Row.Preset
 				)),
 
@@ -148,13 +142,10 @@ fn One(
 
 	let Base = Resolve_Map(
 		LandRoot,
-
 		crate::Configuration::Profile::Kind::Is_Release(
 			&Row.Profile,
-
 			Profile_Environment.get("NODE_ENV").map(String::as_str),
 		),
-
 		|_| false,
 	)
 	.map_err(|Cause| format!("profile {}: {Cause}", Row.Profile))?;
@@ -173,9 +164,7 @@ fn One(
 
 	Featureless_Defaults(
 		&Row.Profile,
-
 		Entry.Features.is_some(),
-
 		&mut Environment,
 	);
 
@@ -193,13 +182,9 @@ fn One(
 	// cannot drift from the build's resolved feature list.
 	let Features = crate::Build::Resolution::Route::Output::Cargo_Features::Fn(
 		LandRoot,
-
 		&Row.Profile,
-
 		Some(Row.Preset.as_str()),
-
 		Reactor,
-
 		None,
 	)
 	.map_err(|Cause| format!("profile {}: {Cause}", Row.Profile))?;
@@ -207,7 +192,6 @@ fn One(
 	let Rest_Kind =
 		crate::Build::Resolution::Route::Preset::Is_Server_Shell::Fn(
 			LandRoot,
-
 			&Row.Preset,
 		)
 		.map_err(|Cause| format!("profile {}: {Cause}", Row.Profile))?;
@@ -251,7 +235,6 @@ fn One(
 		if IconVariant != crate::Icon::Variant::Enum::Default {
 			Environment.insert(
 				String::from("IconVariant"),
-
 				IconVariant.Key().to_string(),
 			);
 		}
@@ -269,14 +252,12 @@ fn One(
 
 	let Preset_Row = crate::Build::Resolution::Route::Preset::Preset_Row::Fn(
 		LandRoot,
-
 		&Row.Preset,
 	)
 	.map_err(|Cause| format!("profile {}: {Cause}", Row.Profile))?
 	.ok_or_else(|| {
 		format!(
 			"profile {}: preset `{}` is missing from the Route record",
-
 			Row.Profile, Row.Preset
 		)
 	})?;
@@ -288,7 +269,6 @@ fn One(
 	// launched (Cocoon refuses the row with `Cocoon:Hosting:WASM:Unsupported`).
 	Environment.insert(
 		String::from("LandExtensionHost"),
-
 		Preset_Row.ExtensionHost.clone(),
 	);
 
@@ -379,7 +359,6 @@ fn One(
 use std::{collections::HashMap, path::Path};
 
 use bbtree::unsync::BBTreeMap;
-
 use Compositional::Environment::Resolve::Resolve_Map::Fn as Resolve_Map;
 
 use crate::{
@@ -407,5 +386,4 @@ use crate::{
 		Struct as Profile_Entry,
 	},
 };
-
 use super::Source::{Pairing, SourcePath};

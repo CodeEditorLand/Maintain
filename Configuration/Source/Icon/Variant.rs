@@ -3,7 +3,6 @@
 /// The icon variants the product exposes.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Enum {
-
 	Default,
 
 	RustOnly,
@@ -20,21 +19,14 @@ pub enum Enum {
 }
 
 impl Enum {
-
 	/// Every exposed icon variant, in report order.
 	pub const All:&[Self] = &[
 		Self::Default,
-
 		Self::RustOnly,
-
 		Self::NodeFirst,
-
 		Self::Full,
-
 		Self::Bundled,
-
 		Self::Embedded,
-
 		Self::Reactor,
 	];
 
@@ -72,9 +64,7 @@ impl Enum {
 		Environment:&std::collections::HashMap<String, String>,
 	) -> Self {
 		if Environment.get("IconVariant").and_then(|Key| Self::From_Key(Key))
-
 			== Some(Self::Reactor)
-
 		{
 			return Self::Reactor;
 		}
@@ -95,9 +85,7 @@ impl Enum {
 		// overlay, so the route preset is the one place that names them.
 		if let Some(Preset) = Environment.get("LandPreset") {
 			if Preset.eq_ignore_ascii_case("Minimal")
-
 				|| Preset.eq_ignore_ascii_case("Embedded")
-
 			{
 				return Self::Embedded;
 			}
@@ -111,9 +99,7 @@ impl Enum {
 			.map(String::as_str)
 			.unwrap_or("")
 			.eq_ignore_ascii_case("workbench")
-
 			|| Shell.starts_with("Bundled/")
-
 		{
 			return Self::Bundled;
 		}
@@ -152,7 +138,6 @@ impl Enum {
 			.any(|Each| {
 				Each == "RestReactorBuild"
 					|| Each.starts_with("Reactor")
-
 					|| Each.starts_with("Proactor")
 			});
 

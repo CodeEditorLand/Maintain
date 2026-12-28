@@ -43,7 +43,6 @@ pub mod Verb {
 
 /// Derive, emit or check the VS Code contribution graph projections.
 pub fn Fn(Operation:Option<Verb::Enum>) -> Type<()> {
-
 	let LandRoot = Root::Fn::Fn()?;
 
 	let Check = matches!(Operation, Some(Verb::Enum::Check));
@@ -61,9 +60,7 @@ pub fn Fn(Operation:Option<Verb::Enum>) -> Type<()> {
 
 			let Emitted = crate::Derivation::Catalog::Emit_One(
 				ID,
-
 				crate::Derivation::Catalog::Shared_Machine(),
-
 				&LandRoot,
 			)
 			.ok_or_else(|| {

@@ -4,7 +4,6 @@
 /// traversal order.
 #[test]
 fn Fn() {
-
 	let Root = Path::new(env!("CARGO_TARGET_TMPDIR")).join("Oracle-Sorted");
 
 	match std::fs::remove_dir_all(&Root) {
@@ -18,7 +17,6 @@ fn Fn() {
 	for Each in ["c.ts", "a.ts", "b.ts"] {
 		std::fs::write(
 			Root.join(Each),
-
 			"export interface X { run(): void; }\n",
 		)
 		.expect(Each);
@@ -36,7 +34,6 @@ fn Fn() {
 
 	assert_eq!(
 		Paths,
-
 		vec!["a.ts".to_string(), "b.ts".to_string(), "c.ts".to_string()]
 	);
 }

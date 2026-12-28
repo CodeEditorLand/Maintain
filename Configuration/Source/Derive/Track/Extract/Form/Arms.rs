@@ -11,7 +11,6 @@
 
 /// The operation literals one `CreateEffect` body implements.
 pub(crate) fn Fn(Statements:&[Stmt]) -> Vec<String> {
-
 	match Find(Statements) {
 		Some(Value) => {
 			let mut Operations:Vec<String> = Vec::new();

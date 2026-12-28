@@ -11,7 +11,6 @@
 //!   parent module owns the shared contract.
 
 impl<'ast, 'a> syn::visit::Visit<'ast> for Struct<'a> {
-
 	/// Record a free or path call whose callee is an emitter.
 	fn visit_expr_call(&mut self, Node:&'ast syn::ExprCall) {
 		if let Some(Name) = match &*Node.func {
@@ -105,19 +104,12 @@ impl<'ast, 'a> syn::visit::Visit<'ast> for Struct<'a> {
 	fn visit_expr_macro(&mut self, Node:&'ast syn::ExprMacro) {
 		MacroTokens(
 			&Node.mac.tokens,
-
 			&self.File,
-
 			self.Events,
-
 			self.Consts,
-
 			self.Tuples,
-
 			self.Suffixes,
-
 			&self.Scopes,
-
 			&mut self.Found,
 		);
 
@@ -128,19 +120,12 @@ impl<'ast, 'a> syn::visit::Visit<'ast> for Struct<'a> {
 	fn visit_stmt_macro(&mut self, Node:&'ast syn::StmtMacro) {
 		MacroTokens(
 			&Node.mac.tokens,
-
 			&self.File,
-
 			self.Events,
-
 			self.Consts,
-
 			self.Tuples,
-
 			self.Suffixes,
-
 			&self.Scopes,
-
 			&mut self.Found,
 		);
 
@@ -151,19 +136,12 @@ impl<'ast, 'a> syn::visit::Visit<'ast> for Struct<'a> {
 	fn visit_item_macro(&mut self, Node:&'ast syn::ItemMacro) {
 		MacroTokens(
 			&Node.mac.tokens,
-
 			&self.File,
-
 			self.Events,
-
 			self.Consts,
-
 			self.Tuples,
-
 			self.Suffixes,
-
 			&self.Scopes,
-
 			&mut self.Found,
 		);
 

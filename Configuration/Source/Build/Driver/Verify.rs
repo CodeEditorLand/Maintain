@@ -49,7 +49,6 @@ pub fn Fn(
 
 	Environment:&HashMap<String, String>,
 ) -> Type<()> {
-
 	let Preset = Row.Preset.as_str();
 
 	let Variant = Row.Variant.as_str();
@@ -59,7 +58,6 @@ pub fn Fn(
 	let Build_Info =
 		crate::Codegen::Generator::Identity::BuildInfo::Collect::From_Product(
 			LandRoot,
-
 			&Document.Data,
 		)?;
 
@@ -83,7 +81,6 @@ pub fn Fn(
 
 	let _ = Merged.insert(
 		String::from("TierSchemeAssets"),
-
 		Environment
 			.get("TierSchemeAssets")
 			.cloned()
@@ -92,7 +89,6 @@ pub fn Fn(
 
 	let _ = Merged.insert(
 		String::from("Variant"),
-
 		Environment
 			.get("Variant")
 			.cloned()
@@ -101,13 +97,11 @@ pub fn Fn(
 
 	let _ = Merged.insert(
 		String::from("Product"),
-
 		Environment.get("Product").cloned().unwrap_or_else(|| Row.Rest.clone()),
 	);
 
 	let _ = Merged.insert(
 		String::from("LandPreset"),
-
 		Environment
 			.get("LandPreset")
 			.cloned()

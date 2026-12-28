@@ -19,15 +19,11 @@ pub(crate) fn Fn(
 
 	Patterns:&Patterns,
 ) -> (bool, String) {
-
 	let Value = Normalize(Expr, Patterns);
 
 	if Value.starts_with('"')
-
 		|| Value.starts_with("format!")
-
 		|| Value.contains("Store::Foundation::Vocabulary")
-
 	{
 		return Resolve_Direct(&Value, Text, Before, Patterns);
 	}
@@ -35,11 +31,8 @@ pub(crate) fn Fn(
 	if Is_Identifier(&Value) {
 		if let Some((Index, RHS)) = Preceding_Assignment(Text, &Value, Before) {
 			if RHS.starts_with('"')
-
 				|| RHS.starts_with("format!")
-
 				|| RHS.contains("Store::Foundation::Vocabulary")
-
 			{
 				return Resolve_Direct(&RHS, Text, Index, Patterns);
 			}

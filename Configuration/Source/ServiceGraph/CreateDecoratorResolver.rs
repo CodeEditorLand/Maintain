@@ -13,40 +13,29 @@
 pub fn Fn<'a>(
 	ByModule:&'a std::collections::BTreeMap<
 		String,
-
 		Vec<crate::ServiceGraph::Model::Service>,
-
 	>,
 
 	BySymbol:&'a std::collections::BTreeMap<
 		String,
-
 		Vec<crate::ServiceGraph::Model::Service>,
-
 	>,
 
 	ImportsByModule:&'a std::collections::BTreeMap<
 		String,
-
 		std::collections::BTreeMap<
 			String,
-
 			crate::ServiceGraph::Model::ImportBinding,
-
 		>,
-
 	>,
 
 	RefinedByModule:&'a std::collections::BTreeMap<
 		String,
-
 		std::collections::BTreeMap<String, String>,
-
 	>,
 
 	VsRoot:&'a str,
 ) -> crate::ServiceGraph::Resolver::Struct<'a> {
-
 	crate::ServiceGraph::Resolver::Struct {
 		ByModule,
 

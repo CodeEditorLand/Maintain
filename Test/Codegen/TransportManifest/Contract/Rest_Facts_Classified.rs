@@ -3,16 +3,13 @@
 /// Rest fact rows are each covered or classified exactly once.
 #[test]
 fn Fn() {
-
 	let Model = crate::Support::Model::Fn();
 
 	let Knowledge = crate::Support::Root::Fn().join("Target/Knowledge.redb");
 
 	let Channels = Fact::Read::Fn::<Store::Contract::Channel::Type>(
 		&Knowledge,
-
 		"channels",
-
 		Store::Contract::Channel::Read,
 	)
 	.expect("channel facts");
@@ -53,9 +50,7 @@ fn Fn() {
 
 	let Proxies = Fact::Read::Fn::<Store::Contract::Proxy::Type>(
 		&Knowledge,
-
 		"proxies",
-
 		Store::Contract::Proxy::Read,
 	)
 	.expect("proxy facts");
@@ -96,9 +91,7 @@ fn Fn() {
 
 	let Surfaces = Fact::Read::Fn::<Store::Inventory::Surface::Type>(
 		&Knowledge,
-
 		"surfaces",
-
 		Store::Inventory::Surface::Read,
 	)
 	.expect("surface facts");
@@ -111,18 +104,14 @@ fn Fn() {
 				.Classified
 				.iter()
 				.any(|Each| Each.Source == "Surface" && Each.ID == Row.ID),
-
 			"surface {} is not classified",
-
 			Row.ID
 		);
 	}
 
 	let Commands = Fact::Read::Fn::<Store::Contract::Command::Type>(
 		&Knowledge,
-
 		"commands",
-
 		Store::Contract::Command::Read,
 	)
 	.expect("command facts");
@@ -137,7 +126,6 @@ fn Fn() {
 				.Classified
 				.iter()
 				.any(|Each| Each.Source == "Command" && Each.ID == ID),
-
 			"command {ID} is not classified"
 		);
 	}
@@ -157,7 +145,6 @@ use Common::{
 		Validate,
 	},
 };
-
 use LibraryMaintain::{
 	Build::Contract::Fact,
 	Codegen::{

@@ -22,7 +22,6 @@
 /// Returns the first uncovered site, stale row, unresolved target, parity
 /// mismatch, missing field or stale generated output.
 pub fn Fn() -> Result<(), String> {
-
 	const EXPECTED_SITES:usize = 109;
 
 	const EXPECTED_MAPPED:usize = 22;
@@ -46,9 +45,7 @@ pub fn Fn() -> Result<(), String> {
 			"DTO classification has Mapped {}/Pending {}/Allow {} rows, expected \
 			 {EXPECTED_MAPPED}/{EXPECTED_PENDING}/{EXPECTED_ALLOW}",
 			Manifest.Mapped.len(),
-
 			Manifest.Pending.len(),
-
 			Manifest.Allow.len()
 		));
 	}
@@ -61,17 +58,12 @@ pub fn Fn() -> Result<(), String> {
 
 	for Each in &Manifest.Mapped {
 		if Each.Path.is_empty()
-
 			|| Each.Struct.is_empty()
-
 			|| Each.Common.is_empty()
-
 			|| Each.Mode.is_empty()
-
 		{
 			return Err(format!(
 				"DTO mapped row `{}::{}` has an empty field",
-
 				Each.Path, Each.Struct
 			));
 		}
@@ -79,7 +71,6 @@ pub fn Fn() -> Result<(), String> {
 		if !LandRoot.join(&Each.Path).is_file() {
 			return Err(format!(
 				"DTO mapped source `{}` is missing",
-
 				Each.Path
 			));
 		}
@@ -87,33 +78,27 @@ pub fn Fn() -> Result<(), String> {
 		if Seen
 			.insert((Each.Path.clone(), Each.Struct.clone()).clone(), "Mapped")
 			.is_some()
-
 		{
 			return Err(format!(
 				"duplicate DTO site: {}::{}",
-
 				Each.Path, Each.Struct
 			));
 		}
 
 		let Target = crate::Derive::DTO::Derive::Surface::Common_Target::Fn(
 			&Project,
-
 			&Each.Common,
 		)?;
 
 		let Mountain = crate::Derive::DTO::Derive::Surface::Mountain_Item::Fn(
 			&LandRoot,
-
 			&Each.Path,
-
 			&Each.Struct,
 		)?;
 
 		if Target.Kind != Mountain.Kind {
 			return Err(format!(
 				"DTO mapped `{}::{}` is a {:?} but `{}` is a {:?}",
-
 				Each.Path, Each.Struct, Mountain.Kind, Each.Common, Target.Kind
 			));
 		}
@@ -127,9 +112,7 @@ pub fn Fn() -> Result<(), String> {
 								Target,
 							),
 						),
-
 						Set(&Mountain.Wire_Fields),
-
 						"wire field",
 					)
 				},
@@ -138,9 +121,7 @@ pub fn Fn() -> Result<(), String> {
 					Set(&crate::Derive::DTO::Wire::Fields::Wire_Variants::Fn(
 						Target,
 					)),
-
 					Set(&Mountain.Wire_Variants),
-
 					"wire variant",
 				),
 			},
@@ -153,9 +134,7 @@ pub fn Fn() -> Result<(), String> {
 								Target,
 							),
 						),
-
 						Set(&Mountain.Rust_Fields),
-
 						"Rust field",
 					)
 				},
@@ -164,9 +143,7 @@ pub fn Fn() -> Result<(), String> {
 					Set(&crate::Derive::DTO::Wire::Fields::Rust_Variants::Fn(
 						Target,
 					)),
-
 					Set(&Mountain.Rust_Variants),
-
 					"Rust variant",
 				),
 			},
@@ -174,7 +151,6 @@ pub fn Fn() -> Result<(), String> {
 			Other => {
 				return Err(format!(
 					"DTO mapped `{}::{}` has unknown Mode `{Other}`",
-
 					Each.Path, Each.Struct
 				));
 			},
@@ -191,19 +167,13 @@ pub fn Fn() -> Result<(), String> {
 
 	for Each in &Manifest.Pending {
 		if Each.Path.is_empty()
-
 			|| Each.Struct.is_empty()
-
 			|| Each.Family.is_empty()
-
 			|| Each.Missing.is_empty()
-
 			|| Each.Owner.is_empty()
-
 		{
 			return Err(format!(
 				"DTO pending row `{}::{}` has an empty field",
-
 				Each.Path, Each.Struct
 			));
 		}
@@ -211,7 +181,6 @@ pub fn Fn() -> Result<(), String> {
 		if !LandRoot.join(&Each.Path).is_file() {
 			return Err(format!(
 				"DTO pending source `{}` is missing",
-
 				Each.Path
 			));
 		}
@@ -219,11 +188,9 @@ pub fn Fn() -> Result<(), String> {
 		if Seen
 			.insert((Each.Path.clone(), Each.Struct.clone()).clone(), "Pending")
 			.is_some()
-
 		{
 			return Err(format!(
 				"duplicate DTO site: {}::{}",
-
 				Each.Path, Each.Struct
 			));
 		}
@@ -231,15 +198,11 @@ pub fn Fn() -> Result<(), String> {
 
 	for Each in &Manifest.Allow {
 		if Each.Path.is_empty()
-
 			|| Each.Struct.is_empty()
-
 			|| Each.Reason.is_empty()
-
 		{
 			return Err(format!(
 				"DTO allow row `{}::{}` has an empty field",
-
 				Each.Path, Each.Struct
 			));
 		}
@@ -251,11 +214,9 @@ pub fn Fn() -> Result<(), String> {
 		if Seen
 			.insert((Each.Path.clone(), Each.Struct.clone()).clone(), "Allow")
 			.is_some()
-
 		{
 			return Err(format!(
 				"duplicate DTO site: {}::{}",
-
 				Each.Path, Each.Struct
 			));
 		}
@@ -278,7 +239,6 @@ pub fn Fn() -> Result<(), String> {
 		if !Site_Set.insert(Site.clone()) {
 			return Err(format!(
 				"duplicate serde derive site: {}::{}",
-
 				Site.0, Site.1
 			));
 		}
@@ -288,7 +248,6 @@ pub fn Fn() -> Result<(), String> {
 		if !Seen.contains_key(Site) {
 			return Err(format!(
 				"serde derive site missing from DTO.json: {}::{}",
-
 				Site.0, Site.1
 			));
 		}
@@ -298,7 +257,6 @@ pub fn Fn() -> Result<(), String> {
 		if !Site_Set.contains(Site) {
 			return Err(format!(
 				"stale DTO.json entry ({Bucket}): {}::{}",
-
 				Site.0, Site.1
 			));
 		}

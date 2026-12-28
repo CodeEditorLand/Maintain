@@ -11,7 +11,6 @@
 
 /// The version the workspace root declares for its members.
 pub fn Fn(LandRoot:&Path) -> Option<String> {
-
 	let Document = crate::Inventory::Manifest::Support::Read::Document::Fn(
 		&LandRoot.join("Cargo.toml"),
 	)
@@ -19,7 +18,6 @@ pub fn Fn(LandRoot:&Path) -> Option<String> {
 
 	let Workspace = crate::Inventory::Manifest::Support::Read::Found::Fn(
 		&Document,
-
 		"workspace",
 	)?;
 

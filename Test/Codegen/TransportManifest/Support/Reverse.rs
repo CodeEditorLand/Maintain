@@ -2,7 +2,6 @@
 
 /// The 688 reverse rows.
 pub(crate) fn Fn() -> Vec<Extract::Record::Reverse::Struct> {
-
 	Extract::Entry::Reverse::Fn(&crate::Support::Root::Fn())
 		.expect("reverse rows")
 }
@@ -21,7 +20,6 @@ use Common::{
 		Validate,
 	},
 };
-
 use LibraryMaintain::{
 	Build::Contract::Fact,
 	Codegen::{

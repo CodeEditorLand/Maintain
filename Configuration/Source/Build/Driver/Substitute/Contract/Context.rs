@@ -2,7 +2,6 @@
 
 /// What one substitution hook is handed.
 pub struct Struct {
-
 	/// The service row key (`ID@Module`).
 	pub Service:String,
 
@@ -70,5 +69,4 @@ use crate::Build::Driver::{
 		},
 	},
 };
-
 use self::Struct as Context;

@@ -9,7 +9,6 @@
 /// One generated route profile's build-known values.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct Descriptor {
-
 	/// The generated profile name, including the `-reactor` suffix.
 	pub Name:&'static str,
 
@@ -78,14 +77,12 @@ pub fn All() -> &'static [Descriptor] { &Generated::Const }
 
 /// Find one generated route profile descriptor by its generated name.
 pub fn Find(Name:&str) -> Option<&'static Descriptor> {
-
 	Generated::Const.iter().find(|Each| Each.Name == Name)
 }
 
 /// Find the descriptor for a profile, accepting a `-reactor` suffix directly
 /// and falling back to the base profile when only the base is generated.
 pub fn For_Profile(Name:&str) -> Option<&'static Descriptor> {
-
 	Find(Name)
 		.or_else(|| Name.strip_suffix("-reactor").and_then(|Base| Find(Base)))
 }
@@ -106,7 +103,6 @@ pub fn Is_Release(
 
 	Environment:&std::collections::HashMap<String, String>,
 ) -> bool {
-
 	if let Some(Descriptor) = For_Profile(Profile) {
 		return Descriptor.Cargo_Profile == "release";
 	}
@@ -115,10 +111,8 @@ pub fn Is_Release(
 
 	crate::Configuration::Profile::Kind::Is_Release(
 		Profile,
-
 		Environment.get("NODE_ENV").map(String::as_str),
 	) || Lower.contains("release")
-
 		|| Lower.contains("production")
 }
 
@@ -130,7 +124,6 @@ pub fn Is_Release(
 pub fn Environment_Is_Release(
 	Environment:&std::collections::HashMap<String, String>,
 ) -> bool {
-
 	let Profile = Environment
 		.get("Profile")
 		.or_else(|| Environment.get("LandBundleProfile"))
@@ -148,7 +141,6 @@ pub fn Apply(
 
 	Environment:&mut std::collections::HashMap<String, String>,
 ) {
-
 	let Supplied = Environment.get("CargoFeatures").map(String::as_str);
 
 	let Features =

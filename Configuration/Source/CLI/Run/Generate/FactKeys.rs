@@ -19,7 +19,6 @@
 
 /// Derive or check the fact-derived key tables.
 pub fn Fn(Check:bool) -> Type<()> {
-
 	let LandRoot = Root::Fn::Fn()?;
 
 	let Machine = crate::Derivation::Catalog::Shared_Machine();
@@ -63,9 +62,7 @@ pub fn Fn(Check:bool) -> Type<()> {
 
 			return Err(crate::Runtime::Error::Enum::Refused(format!(
 				"stale: {} generated key artifact(s) differ: {}; run `Maintain FactKeys`",
-
 				Names.len(),
-
 				Names.join(", ")
 			)));
 		}

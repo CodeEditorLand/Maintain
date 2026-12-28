@@ -30,7 +30,6 @@
 /// Shape of one isolated Git repository fixture.
 #[derive(Clone, Debug)]
 pub struct Options {
-
 	/// Fixture name recorded in observations and used as the directory prefix.
 	pub Name:String,
 
@@ -64,7 +63,6 @@ pub struct Options {
 }
 
 impl Options {
-
 	/// The default fixture shape for `Name`.
 	pub fn New(Name:&str) -> Self {
 		Self {
@@ -97,7 +95,6 @@ impl Options {
 
 /// One isolated Git repository fixture.
 pub struct Repository {
-
 	Path:PathBuf,
 
 	Name:String,
@@ -110,7 +107,6 @@ pub struct Repository {
 }
 
 impl Repository {
-
 	/// Creates one unique repository fixture under `Root`.
 	pub fn Create(Root:&Path, Options:&Options) -> Result<Self, String> {
 		let Directory = Unique_Directory(Root, &Options.Name);
@@ -152,18 +148,14 @@ impl Repository {
 
 		Write_File(
 			&self.Path,
-
 			&Options.Modified_File,
-
 			&Options.Baseline_Content,
 		)?;
 
 		if let Some(Staged) = &Options.Staged_File {
 			Write_File(
 				&self.Path,
-
 				Staged,
-
 				Options
 					.Staged_Content
 					.as_deref()
@@ -198,26 +190,20 @@ impl Repository {
 
 		Write_File(
 			&self.Path,
-
 			&Options.Modified_File,
-
 			&Options.Modified_Content,
 		)?;
 
 		Write_File(
 			&self.Path,
-
 			&Options.Untracked_File,
-
 			&Options.Untracked_Content,
 		)?;
 
 		if let Some(Staged) = &Options.Staged_File {
 			Write_File(
 				&self.Path,
-
 				Staged,
-
 				Options
 					.Staged_Content
 					.as_deref()
@@ -271,11 +257,8 @@ impl Repository {
 	pub fn Observe(&self) -> Result<Value, String> {
 		let Status = self.Git(&[
 			"status",
-
 			"--porcelain=v1",
-
 			"-z",
-
 			"--untracked-files=all",
 		])?;
 
@@ -328,20 +311,17 @@ impl Repository {
 
 			Entry_Map.insert(
 				String::from("indexStatus"),
-
 				Value::String(Index_Status),
 			);
 
 			Entry_Map.insert(
 				String::from("worktreeStatus"),
-
 				Value::String(Worktree_Status),
 			);
 
 			if let Some(Original) = Original_Path {
 				Entry_Map.insert(
 					String::from("originalPath"),
-
 					Value::String(Original),
 				);
 			}
@@ -374,7 +354,6 @@ impl Repository {
 			if let Some(Path_Text) = Entry.get("path").and_then(Value::as_str) {
 				Worktree_Exists.insert(
 					Path_Text.to_string(),
-
 					Value::Bool(self.Path.join(Path_Text).exists()),
 				);
 			}
@@ -408,23 +387,14 @@ impl Repository {
 	fn Git(&self, Arguments:&[&str]) -> Result<Completed, String> {
 		let mut Full:Vec<String> = vec![
 			String::from("-c"),
-
 			String::from("user.name=Land Scenario Fixture"),
-
 			String::from("-c"),
-
 			String::from("user.email=land-scenario@example.invalid"),
-
 			String::from("-c"),
-
 			String::from("commit.gpgsign=false"),
-
 			String::from("-c"),
-
 			String::from("core.autocrlf=false"),
-
 			String::from("-c"),
-
 			String::from("core.safecrlf=false"),
 		];
 
@@ -436,45 +406,31 @@ impl Repository {
 
 		let Environment = vec![
 			(String::from("GIT_CONFIG_NOSYSTEM"), String::from("1")),
-
 			(String::from("GIT_CONFIG_GLOBAL"), String::from(Null_Device)),
-
 			(String::from("GIT_TERMINAL_PROMPT"), String::from("0")),
-
 			(
 				String::from("GIT_AUTHOR_NAME"),
-
 				String::from("Land Scenario Fixture"),
 			),
-
 			(
 				String::from("GIT_AUTHOR_EMAIL"),
-
 				String::from("land-scenario@example.invalid"),
 			),
-
 			(
 				String::from("GIT_COMMITTER_NAME"),
-
 				String::from("Land Scenario Fixture"),
 			),
-
 			(
 				String::from("GIT_COMMITTER_EMAIL"),
-
 				String::from("land-scenario@example.invalid"),
 			),
 		];
 
 		let Completed = Adapter::Process::Run(
 			Path::new(&self.Program),
-
 			&Full,
-
 			Some(&self.Path),
-
 			&Environment,
-
 			Some(Duration::from_secs(30)),
 		)
 		.map_err(|Error| format!("git {}: {Error}", Arguments.join(" ")))?;
@@ -482,11 +438,8 @@ impl Repository {
 		if !Completed.Success {
 			return Err(format!(
 				"git {} failed (exit {:?}): {}",
-
 				Arguments.join(" "),
-
 				Completed.Exit_Code,
-
 				Completed.Stderr.trim()
 			));
 		}
@@ -496,13 +449,11 @@ impl Repository {
 }
 
 impl Drop for Repository {
-
 	fn drop(&mut self) { self.Dispose(); }
 }
 
 /// Sanitizes and uniquely names one fixture directory.
 fn Unique_Directory(Root:&Path, Name:&str) -> PathBuf {
-
 	let Clean:String = Name
 		.chars()
 		.map(|Value| {
@@ -526,7 +477,6 @@ fn Unique_Directory(Root:&Path, Name:&str) -> PathBuf {
 
 /// Refuses an absolute or parent-escaping fixture path.
 fn Safe_Relative(Text:&str) -> Result<PathBuf, String> {
-
 	let Candidate = Path::new(Text);
 
 	if Candidate.is_absolute() {
@@ -558,7 +508,6 @@ fn Safe_Relative(Text:&str) -> Result<PathBuf, String> {
 
 /// Writes one file relative to the fixture root, creating parents.
 fn Write_File(Root:&Path, Relative:&str, Content:&str) -> Result<(), String> {
-
 	let Target = Root.join(Safe_Relative(Relative)?);
 
 	if let Some(Parent) = Target.parent() {
@@ -573,7 +522,6 @@ fn Write_File(Root:&Path, Relative:&str, Content:&str) -> Result<(), String> {
 
 /// Splits NUL-terminated Git output into non-empty entries.
 fn Split_Nul(Text:&str) -> Vec<String> {
-
 	Text.split('\0')
 		.filter(|Item| !Item.is_empty())
 		.map(str::to_string)

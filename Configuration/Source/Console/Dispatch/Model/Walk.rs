@@ -17,7 +17,6 @@ pub(crate) fn Fn(
 
 	Watched:&mut usize,
 ) -> Result<(), String> {
-
 	if Words.len() < 2 {
 		println!("usage: walk <Name>");
 
@@ -26,9 +25,7 @@ pub(crate) fn Fn(
 
 	crate::Code::Entry::Eval::Fn(
 		&Path,
-
 		&format!("walk {}", Words[1..].join(" ")),
-
 		Watched,
 	)?;
 

@@ -9,7 +9,6 @@
 /// by another process), a source is missing, or a parent directory or copy
 /// cannot be created or written.
 pub fn Fn(Store:&Path) -> Result<usize, String> {
-
 	// R17: with `Knowledge.redb` absent the declared placements are applied
 	// from the compiled-in defaults without opening or creating the store.
 	if crate::Build::Driver::Export::Store::Absent::Fn(Store) {
@@ -21,7 +20,6 @@ pub fn Fn(Store:&Path) -> Result<usize, String> {
 			"note: placement store absent ({}); {} placement(s) applied from \
 			 defaults",
 			Store.display(),
-
 			Placed
 		);
 
@@ -41,11 +39,8 @@ pub fn Fn(Store:&Path) -> Result<usize, String> {
 
 		Store::Flow::Reduction::Append::Fn(
 			Store,
-
 			"Placement::Apply",
-
 			&Projective::File::Digest_Of::Fn(&Touched.join(";")),
-
 			&Touched,
 		)?;
 

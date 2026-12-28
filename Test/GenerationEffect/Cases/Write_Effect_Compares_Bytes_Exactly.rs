@@ -2,7 +2,6 @@
 
 #[test]
 fn Fn() {
-
 	let Scratch = Scratch::New("bytes");
 
 	let At = Scratch.At("Out.json");
@@ -19,7 +18,6 @@ fn Fn() {
 		!Emit::Apply::Fn(&Write_At(&At, b"{\"A\":1}"), false, None)
 			.expect("same")
 			.Changed,
-
 		"identical bytes report unchanged"
 	);
 

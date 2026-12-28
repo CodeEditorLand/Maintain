@@ -3,7 +3,6 @@
 /// Every HandlerRegistry row is referenced by a manifest entry.
 #[test]
 fn Fn() {
-
 	let Model = crate::Support::Model::Fn();
 
 	let Rows = crate::Support::Handlers::Fn();
@@ -16,9 +15,7 @@ fn Fn() {
 	for Row in &Rows {
 		assert!(
 			Referenced.contains(Row.WireName.as_str()),
-
 			"handler {} is not referenced by any manifest entry",
-
 			Row.WireName
 		);
 	}
@@ -40,7 +37,6 @@ use Common::{
 		Validate,
 	},
 };
-
 use LibraryMaintain::{
 	Build::Contract::Fact,
 	Codegen::{

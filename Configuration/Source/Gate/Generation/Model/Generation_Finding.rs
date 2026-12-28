@@ -12,7 +12,6 @@
 /// One report-mode overlap finding in the generation ledger.
 #[derive(Debug, Clone, Deserialize)]
 pub struct Struct {
-
 	/// Stable finding id.
 	pub ID:String,
 

@@ -2,7 +2,6 @@
 
 /// Whether a receipt's artifact still matches its recorded attempt.
 pub(in crate::Knowledge::Store::Reconcile) enum Enum {
-
 	/// The bytes hash to the recorded attempt.
 	Match,
 

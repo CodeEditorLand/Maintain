@@ -1,7 +1,6 @@
 //! # Build::Transaction::Guard::Store: The path of the backup this guard created.
 
 impl Struct {
-
 	/// The path of the backup this guard created.
 	pub fn Store(&self) -> &Path { &self.Store }
 }
@@ -20,5 +19,4 @@ use crate::{
 	},
 	Runtime::Report,
 };
-
 use super::Struct;

@@ -25,7 +25,6 @@
 /// One named static validator.
 #[derive(Debug, Clone, Copy)]
 pub struct Checker {
-
 	/// Validator name as spelled in `--Only`.
 	pub Name:&'static str,
 
@@ -35,7 +34,6 @@ pub struct Checker {
 
 /// Every registered validator in execution order, projected from the registry.
 pub fn All() -> Vec<Checker> {
-
 	crate::Registry::Validators()
 		.iter()
 		.map(|Each| Checker { Name:Each.Name, Run:Each.Run })
@@ -46,52 +44,43 @@ pub fn All() -> Vec<Checker> {
 /// warning → Warning, a pass row when there are no errors) and never
 /// suppresses the real stale-fact `di-unresolved-registration` error.
 pub(crate) fn Service_Graph(Options:&Options::Struct) -> Report::Report {
-
 	crate::ServiceGraph::Check::Run(&Options.Root_Path())
 }
 
 pub(crate) fn Tool_Tauri_Surface(Options:&Options::Struct) -> Report::Report {
-
 	crate::Tools::TauriSurface::Check(&Options.Root_Path())
 }
 
 pub(crate) fn Tool_Tauri_Scripts(Options:&Options::Struct) -> Report::Report {
-
 	crate::Tools::TauriScripts::Check(&Options.Root_Path())
 }
 
 pub(crate) fn Tool_Tauri_Global_API(
 	Options:&Options::Struct,
 ) -> Report::Report {
-
 	crate::Tools::TauriGlobalAPI::Check(&Options.Root_Path())
 }
 
 pub(crate) fn Tool_Tauri_Patch_Boundary(
 	Options:&Options::Struct,
 ) -> Report::Report {
-
 	crate::Tools::TauriPatchBoundary::Check(&Options.Root_Path())
 }
 
 pub(crate) fn Tool_Build_Config(Options:&Options::Struct) -> Report::Report {
-
 	crate::Tools::BuildConfig::Check(&Options.Root_Path())
 }
 
 pub(crate) fn Tool_NLS(Options:&Options::Struct) -> Report::Report {
-
 	crate::Tools::NLS::Check(&Options.Root_Path())
 }
 
 pub(crate) fn Tool_Coverage_Matrix(Options:&Options::Struct) -> Report::Report {
-
 	crate::Tools::CoverageMatrix::Check(&Options.Root_Path())
 }
 
 /// Look one validator up by its `--Only` name.
 pub fn Find(Name:&str) -> Option<Checker> {
-
 	All().into_iter().find(|Each| Each.Name == Name)
 }
 

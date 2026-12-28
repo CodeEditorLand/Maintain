@@ -30,7 +30,6 @@ pub mod Slice;
 /// Flattened facts of one selected extension-host log.
 #[derive(Clone, Debug, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
 pub struct Summary {
-
 	/// Whether a log was found.
 	#[serde(rename = "present")]
 	pub Present:bool,
@@ -98,7 +97,6 @@ pub struct Summary {
 
 /// Reads the selected log and flattens its segment and analyzer facts.
 pub fn Summarize(Located:&Locate::Located) -> Summary {
-
 	let Some(Selected) = &Located.Selected else {
 		return Summary {
 			Present:false,

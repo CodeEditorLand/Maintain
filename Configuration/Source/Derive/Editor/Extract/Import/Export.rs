@@ -14,7 +14,6 @@
 /// The exported types of one module.
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
 pub struct Struct {
-
 	/// The class and enum names this module exports by name.
 	pub Class:Vec<String>,
 

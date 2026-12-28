@@ -12,7 +12,6 @@ pub(crate) fn Fn(
 
 	Out:&mut Struct,
 ) -> bool {
-
 	match Refuse::Fn(Resolved, Target, Name, Parsed) {
 		Some(Refusal) => {
 			Out.Refusals.push(Refusal);

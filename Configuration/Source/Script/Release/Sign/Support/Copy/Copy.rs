@@ -2,7 +2,6 @@
 
 /// Copy one file, creating its parent directory.
 pub(crate) fn Fn(From:&Path, To:&Path, DryRun:bool) -> Type<()> {
-
 	println!("sign\tcopy\t{} -> {}", From.display(), To.display());
 
 	match DryRun {

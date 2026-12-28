@@ -27,7 +27,6 @@
 
 /// Emit the Rust and TypeScript per-object ownership projections.
 pub fn Fn(LandRoot:&Path, DryRun:bool) -> Type<bool> {
-
 	let Rows = Common::ObjectOwnership::Table::Rows;
 
 	Common::ObjectOwnership::Validate::Table(Rows).map_err(|Cause| {
@@ -50,26 +49,18 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> Type<bool> {
 
 	let mut Changed = Emit::Write::Fn(
 		&LandRoot.join(RustPath),
-
 		&RustText,
-
 		Producer,
-
 		DryRun,
-
 		None,
 	)?
 	.Changed;
 
 	Changed |= Emit::Write::Fn(
 		&LandRoot.join(TypeScriptPath),
-
 		&TypeScriptText,
-
 		Producer,
-
 		DryRun,
-
 		None,
 	)?
 	.Changed;
@@ -84,7 +75,6 @@ pub fn Verify_Runtime_Registries(
 
 	Rows:&[Common::ObjectOwnership::Row::Row],
 ) -> Type<()> {
-
 	for Row in Rows {
 		for Registry in Row.Runtime_Registries {
 			let At = LandRoot.join(Registry.Path);
@@ -92,7 +82,6 @@ pub fn Verify_Runtime_Registries(
 			let Text = std::fs::read_to_string(&At).map_err(|Error| {
 				Enum::Manifest(format!(
 					"object-ownership runtime registry {}: {Error}",
-
 					Registry.Path
 				))
 			})?;
@@ -100,7 +89,6 @@ pub fn Verify_Runtime_Registries(
 			if !Text.contains(Registry.Symbol) {
 				return Err(Enum::Manifest(format!(
 					"object-ownership runtime registry {} does not contain symbol `{}`",
-
 					Registry.Path, Registry.Symbol
 				)));
 			}

@@ -12,11 +12,13 @@
 
 /// Record an `Ignore` decision for a mined motif and claim it.
 pub fn Fn(Motif:String, Why:String, Store:Option<String>) -> Type<()> {
-
 	let LandRoot = Root::Fn::Fn()?;
 
 	let Store = Store.unwrap_or_else(|| {
-		LandRoot.join(Common::Profile::Layout::Build::StoreFile::Const).display().to_string()
+		LandRoot
+			.join(Common::Profile::Layout::Build::StoreFile::Const)
+			.display()
+			.to_string()
 	});
 
 	match crate::Mine::Ignore::Fn(std::path::Path::new(&Store), &Motif, &Why) {

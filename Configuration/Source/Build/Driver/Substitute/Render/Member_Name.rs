@@ -4,7 +4,6 @@
 /// (`async`, `get`, ...) as the name, the name is the next identifier in the
 /// signature.
 pub(crate) fn Fn(Member:&Store::Contract::Schema::Member) -> String {
-
 	let Name = Member.Name.trim();
 
 	if !Modifiers.contains(&Name) {
@@ -83,5 +82,4 @@ use crate::Build::Driver::{
 		},
 	},
 };
-
 use self::Fn as Member_Name;

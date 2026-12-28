@@ -18,7 +18,6 @@
 /// `SourceSHA256`, every `FactMember` exists in its upstream schema, and no
 /// interface or bag key repeats.
 pub fn Fn() -> Result<(), String> {
-
 	let LandRoot =
 		crate::Runtime::Root::Fn::Fn().map_err(|Each| Each.to_string())?;
 
@@ -143,7 +142,6 @@ pub fn Fn() -> Result<(), String> {
 
 	if let Ok(Accessor_Text) = std::fs::read_to_string(&Accessor) {
 		for Key in crate::ServiceGraph::ParseAccessorBagKeys::Fn(&Accessor_Text)
-
 		{
 			if Bag_Manifest.get(Key.as_str()).copied() != Some(1) {
 				return Err(format!(

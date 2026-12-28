@@ -3,7 +3,6 @@
 /// The parsed Route record tables.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Struct {
-
 	pub Presets:Vec<Preset>,
 
 	pub Profiles:Vec<Profile>,
@@ -64,5 +63,4 @@ use crate::{
 	},
 	Runtime::Error::{Enum, Result::Type},
 };
-
 use self::Struct as Tables;

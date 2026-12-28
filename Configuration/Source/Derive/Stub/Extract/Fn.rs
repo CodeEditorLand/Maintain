@@ -16,7 +16,6 @@
 /// Returns `Err` when `Text` does not parse, the `Const` constant is absent or
 /// its initialiser is not a string tuple array.
 pub fn Fn(Text:&str, Path:&str) -> Result<Vec<Row::Struct>, Vec<String>> {
-
 	let Source = M!(Take_Ok(syn::parse_file(Text), Each, Each, {
 		return Err(vec![format!("{Path}: {Each}")]);
 	}));
@@ -28,7 +27,6 @@ pub fn Fn(Text:&str, Path:&str) -> Result<Vec<Row::Struct>, Vec<String>> {
 					true => {
 						return crate::Derive::Stub::Extract::Rows::Fn(
 							&Value.expr,
-
 							Path,
 						);
 					},

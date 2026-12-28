@@ -12,7 +12,6 @@
 /// A Rust type reduced to the shapes the generator maps.
 #[derive(Debug, Clone)]
 pub(crate) enum Enum {
-
 	/// A path with its generic type arguments.
 	Path(Vec<String>, Vec<Enum>),
 

@@ -37,13 +37,10 @@ mod Array;
 /// Returns `Enum::Command` when `gh api` exits non-zero, and the command error
 /// when `gh` cannot be started.
 pub fn Fn(LandRoot:&Path, Org:&str, DryRun:bool) -> Type<()> {
-
 	if DryRun {
 		println!(
 			"  fork\t{}\tper_page\t{}",
-
 			Org,
-
 			crate::Inventory::Fork::PerPage::Const
 		);
 
@@ -57,29 +54,20 @@ pub fn Fn(LandRoot:&Path, Org:&str, DryRun:bool) -> Type<()> {
 	loop {
 		let Path = format!(
 			"orgs/{}/repos?type=forks&per_page={}&page={}",
-
 			Org,
-
 			crate::Inventory::Fork::PerPage::Const,
-
 			Page
 		);
 
 		let Done = Command::Run::Fn(
 			"gh",
-
 			&[
 				"api",
-
 				"--paginate=false",
-
 				&Path,
-
 				"--jq",
-
 				crate::Inventory::Fork::Query::Const,
 			],
-
 			LandRoot,
 		)?;
 
@@ -89,9 +77,7 @@ pub fn Fn(LandRoot:&Path, Org:&str, DryRun:bool) -> Type<()> {
 			Code => {
 				return Err(Enum::Command(format!(
 					"gh api exited {}: {}",
-
 					Code,
-
 					Done.Stderr.trim()
 				)));
 			},

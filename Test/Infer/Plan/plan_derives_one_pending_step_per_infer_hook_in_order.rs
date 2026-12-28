@@ -4,28 +4,19 @@
 /// in port order.
 #[test]
 fn Fn() {
-
 	let Steps = crate::Support::Planned::Fn();
 
 	assert_eq!(
 		Steps.iter().map(|Each| Each.ID.as_str()).collect::<Vec<_>>(),
-
 		vec![
 			"Procedure/Infer/scan",
-
 			"Procedure/Infer/parse",
-
 			"Procedure/Infer/extract",
-
 			"Procedure/Infer/lower",
-
 			"Procedure/Infer/project",
-
 			"Procedure/Infer/verify",
-
 			"Procedure/Infer/settle",
 		],
-
 		"the plan has one step per non-retire infer hook, in port order"
 	);
 

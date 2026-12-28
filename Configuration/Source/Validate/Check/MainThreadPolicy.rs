@@ -27,7 +27,6 @@
 
 /// Run the MainThread policy inference/validation check.
 pub fn Run(Options:&Options::Struct) -> Report::Report {
-
 	let Root = Options.Root_Path();
 
 	let mut Output = Report::Report::New("main-thread-policy");
@@ -40,7 +39,6 @@ pub fn Run(Options:&Options::Struct) -> Report::Report {
 		Err(Why) => {
 			Output.Error(
 				"read facts",
-
 				&format!("vscode protocol rows not read: {Why}"),
 			);
 
@@ -56,7 +54,6 @@ pub fn Run(Options:&Options::Struct) -> Report::Report {
 		Err(Why) => {
 			Output.Error(
 				"read policy",
-
 				&format!("MainThreadProtocolPolicy.json not read: {Why}"),
 			);
 
@@ -70,7 +67,6 @@ pub fn Run(Options:&Options::Struct) -> Report::Report {
 		Err(Why) => {
 			Output.Error(
 				"parse policy",
-
 				&format!("MainThreadProtocolPolicy.json invalid JSON: {Why}"),
 			);
 

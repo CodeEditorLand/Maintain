@@ -17,20 +17,15 @@
 pub fn Fn(
 	Mined:&[Store::Knowledge::Mined::Type],
 ) -> Vec<&Store::Knowledge::Mined::Type> {
-
 	let mut Open:Vec<&Store::Knowledge::Mined::Type> =
 		Mined.iter().filter(|Each| !Each.Claimed).collect();
 
 	Open.sort_by_cached_key(|Each| {
 		(
 			super::Rank::Fn(&Each.Motif),
-
 			super::TestSample::Fn(&Each.Sample),
-
 			std::cmp::Reverse(Each.Count),
-
 			std::cmp::Reverse(Each.Modules),
-
 			Each.Motif.clone(),
 		)
 	});

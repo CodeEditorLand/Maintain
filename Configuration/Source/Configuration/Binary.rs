@@ -30,7 +30,6 @@ pub mod Updater;
 /// The naming and shipping settings of the product.
 #[derive(Debug, Deserialize, Clone)]
 pub struct Struct {
-
 	/// The template the product name is generated from.
 	#[serde(rename = "name_template")]
 	pub NameTemplate:Option<String>,

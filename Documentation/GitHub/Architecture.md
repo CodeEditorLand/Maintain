@@ -55,20 +55,20 @@ scripts.
 
 ## Overview 📋
 
-| Component                                                  | Description                                                                                                    | Implementation                                                                                                                                                                 |
-| ---------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `CLI`                                                      | Verb dispatcher                                                                                                | `Configuration/Source/CLI/Verb.rs`, `Configuration/Source/CLI/Root.rs`, `Configuration/Source/CLI/Run.rs`                                                                      |
-| `Policy` / `Update`                                        | Resolved policy and dependency updates                                                                         | `Configuration/Source/Policy.rs`, `Configuration/Source/Update.rs`                                                                                                             |
-| `Repository`                                               | Closed git operations over the whole tree                                                                      | `Configuration/Source/Repository.rs`                                                                                                                                           |
-| `Format`                                                   | Shell, Rust, Prettier, Python, Markdown and Dos2Unix passes; line endings and Markdown tables                  | `Configuration/Source/Format.rs`                                                                                                                                               |
-| `Transfer` / `Test`                                        | Copy trees or move repositories; cargo test/check wrapper and built-output telemetry scan                      | `Configuration/Source/Transfer.rs`, `Configuration/Source/Test.rs`                                                                                                             |
+| Component                                                  | Description                                                                                      | Implementation                                                                                                                                                                 |
+| ---------------------------------------------------------- | ------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `CLI`                                                      | Verb dispatcher                                                                                  | `Configuration/Source/CLI/Verb.rs`, `Configuration/Source/CLI/Root.rs`, `Configuration/Source/CLI/Run.rs`                                                                      |
+| `Policy` / `Update`                                        | Resolved policy and dependency updates                                                           | `Configuration/Source/Policy.rs`, `Configuration/Source/Update.rs`                                                                                                             |
+| `Repository`                                               | Closed git operations over the whole tree                                                        | `Configuration/Source/Repository.rs`                                                                                                                                           |
+| `Format`                                                   | Shell, Rust, Prettier, Python, Markdown and Dos2Unix passes; line endings and Markdown tables    | `Configuration/Source/Format.rs`                                                                                                                                               |
+| `Transfer` / `Test`                                        | Copy trees or move repositories; cargo test/check wrapper and built-output telemetry scan        | `Configuration/Source/Transfer.rs`, `Configuration/Source/Test.rs`                                                                                                             |
 | `Codegen`                                                  | Product, Identity, Sync, Contract, Reconcile, Tier, Reverse, Services, Transport, DTO generators | `Configuration/Source/Codegen.rs`                                                                                                                                              |
-| `Template` / `Documentation` / `Derive`                    | Render templates, build/verify rustdoc, project behavioural IR                                                 | `Configuration/Source/Template.rs`, `Configuration/Source/Documentation.rs`, `Configuration/Source/Derive.rs`                                                                  |
-| `Build` / `Run`                                            | Configuration-driven builds (`--Profile`, `--Variant`) and development runs                                    | `Configuration/Source/Build.rs`, `Configuration/Source/Run.rs`                                                                                                                 |
-| `Container` / `Icon`                                       | Development container stacks and app icon sets                                                                 | `Configuration/Source/Container.rs`, `Configuration/Source/Icon.rs`                                                                                                            |
-| `Knowledge` / `Plan` / `Receipt` / `Reconcile` / `Console` | Knowledge store, plans, receipts, reconciliation, live Console                                                 | `Configuration/Source/Knowledge.rs`, `Configuration/Source/Plan.rs`, `Configuration/Source/Receipt.rs`, `Configuration/Source/Reconcile.rs`, `Configuration/Source/Console.rs` |
-| `Gate` / `Assembly` / `Census` / `Catalogue`               | Shared-model gates, assembly checks, tree counts and catalogue addresses                                       | `Configuration/Source/Gate.rs`, `Configuration/Source/Assembly.rs`, `Configuration/Source/Census.rs`                                                                           |
-| `Boundary`                                                 | Maintenance-plane boundary gate (`MaintainBoundary`)                                                           | `Configuration/Source/Boundary.rs`                                                                                                                                             |
+| `Template` / `Documentation` / `Derive`                    | Render templates, build/verify rustdoc, project behavioural IR                                   | `Configuration/Source/Template.rs`, `Configuration/Source/Documentation.rs`, `Configuration/Source/Derive.rs`                                                                  |
+| `Build` / `Run`                                            | Configuration-driven builds (`--Profile`, `--Variant`) and development runs                      | `Configuration/Source/Build.rs`, `Configuration/Source/Run.rs`                                                                                                                 |
+| `Container` / `Icon`                                       | Development container stacks and app icon sets                                                   | `Configuration/Source/Container.rs`, `Configuration/Source/Icon.rs`                                                                                                            |
+| `Knowledge` / `Plan` / `Receipt` / `Reconcile` / `Console` | Knowledge store, plans, receipts, reconciliation, live Console                                   | `Configuration/Source/Knowledge.rs`, `Configuration/Source/Plan.rs`, `Configuration/Source/Receipt.rs`, `Configuration/Source/Reconcile.rs`, `Configuration/Source/Console.rs` |
+| `Gate` / `Assembly` / `Census` / `Catalogue`               | Shared-model gates, assembly checks, tree counts and catalogue addresses                         | `Configuration/Source/Gate.rs`, `Configuration/Source/Assembly.rs`, `Configuration/Source/Census.rs`                                                                           |
+| `Boundary`                                                 | Maintenance-plane boundary gate (`MaintainBoundary`)                                             | `Configuration/Source/Boundary.rs`                                                                                                                                             |
 
 ---
 
@@ -202,18 +202,18 @@ enum exhaustively and hands each arm to its handler.
 ### Codegen and the Generator Registry 🧩
 
 `Codegen` runs one generator (`Product`, `Identity`, `Sync`, `Contract`,
-`Reconcile`, `Tier`, `Reverse`, `Services`, `Transport`, `DTO`)
-with `--DryRun` and `--Check`. TypeScript outputs are rendered by the OXC
-TypeScript machine (parse, OXC codegen, round-trip, tsrs gate). `Reverse`
-renders the [Cocoon][Cocoon] 🦋 reverse route manifest (688 rows: 347
-notifications, 341 requests, 684 distinct keys) from the policy's authored
-tables, [Rest][Rest] ⛱️ proxies/schemas and the sender scan; the generated
-`RouteFacts` section is an output, not an input. `Services` renders the
-[Sky][Sky] 🌌 bridge `Services.d.ts` from the [Sky][Sky] 🌌 services manifest
-and [Rest][Rest] ⛱️ facts. `Transport` renders the Rust and TypeScript transport
-manifest tables (2121 entries, 266 channels, 717 classified rows). `DTO` renders
-the 26 [Common][Common] 🧑🏻‍🏭 DTO families (207 names, 52 outputs; classification
-Mapped 22 / Pending 61 / Allow 26 = 109 serde sites).
+`Reconcile`, `Tier`, `Reverse`, `Services`, `Transport`, `DTO`) with `--DryRun`
+and `--Check`. TypeScript outputs are rendered by the OXC TypeScript machine
+(parse, OXC codegen, round-trip, tsrs gate). `Reverse` renders the
+[Cocoon][Cocoon] 🦋 reverse route manifest (688 rows: 347 notifications, 341
+requests, 684 distinct keys) from the policy's authored tables, [Rest][Rest] ⛱️
+proxies/schemas and the sender scan; the generated `RouteFacts` section is an
+output, not an input. `Services` renders the [Sky][Sky] 🌌 bridge
+`Services.d.ts` from the [Sky][Sky] 🌌 services manifest and [Rest][Rest] ⛱️
+facts. `Transport` renders the Rust and TypeScript transport manifest tables
+(2121 entries, 266 channels, 717 classified rows). `DTO` renders the 26
+[Common][Common] 🧑🏻‍🏭 DTO families (207 names, 52 outputs; classification Mapped
+22 / Pending 61 / Allow 26 = 109 serde sites).
 
 `Model/Generation.json` is the generator registry: 31 generators and 87 outputs,
 owned by [Maintain][Maintain] 💪🏻, [Water][Water] 💧, [Exchange][Exchange] 🔁 and
@@ -238,14 +238,14 @@ owned by [Maintain][Maintain] 💪🏻, [Water][Water] 💧, [Exchange][Exch
 
 ## Integration Points 🔌
 
-| Connecting Element                                                          | Direction     | Mechanism                              | Description                                                            |
-| --------------------------------------------------------------------------- | ------------- | -------------------------------------- | ---------------------------------------------------------------------- |
-| [**Mountain**][Mountain] ⛰️                                                 | Build target  | `cargo build`                          | Compiles [Mountain][Mountain] in build groups                          |
-| [**Air**][Air] 🪁                                                            | Build target  | `cargo build`                          | Compiles the daemon                                                    |
-| [**Echo**][Echo] 📣                                                          | Build target  | `cargo build`                          | Compiles the scheduler                                                 |
-| [**Rest**][Rest] ⛱️                                                         | Build target  | `cargo build`                          | Builds the [Rest][Rest] compiler binary                                |
-| [**Exchange**][Exchange] 🔁                                                  | Build target  | `cargo build`                          | Builds the Element-agnostic export registry                            |
-| [**SideCar**][SideCar] 🚃                                                    | Build target  | `cargo build`                          | Builds the Node sidecar helper                                         |
+| Connecting Element                                                              | Direction     | Mechanism                              | Description                                                            |
+| ------------------------------------------------------------------------------- | ------------- | -------------------------------------- | ---------------------------------------------------------------------- |
+| [**Mountain**][Mountain] ⛰️                                                     | Build target  | `cargo build`                          | Compiles [Mountain][Mountain] in build groups                          |
+| [**Air**][Air] 🪁                                                               | Build target  | `cargo build`                          | Compiles the daemon                                                    |
+| [**Echo**][Echo] 📣                                                             | Build target  | `cargo build`                          | Compiles the scheduler                                                 |
+| [**Rest**][Rest] ⛱️                                                             | Build target  | `cargo build`                          | Builds the [Rest][Rest] compiler binary                                |
+| [**Exchange**][Exchange] 🔁                                                     | Build target  | `cargo build`                          | Builds the Element-agnostic export registry                            |
+| [**SideCar**][SideCar] 🚃                                                       | Build target  | `cargo build`                          | Builds the Node sidecar helper                                         |
 | **[Wind][Wind] 🍃 / [Sky][Sky] 🌌 / [Cocoon][Cocoon] 🦋 / [Worker][Worker] 🍩** | Build trigger | `pnpm` / [Maintain][Maintain] 💪🏻 verbs | Frontend and host packages built through [Maintain][Maintain] profiles |
 
 > [!NOTE]

@@ -43,7 +43,6 @@ pub fn Fn(
 
 	Parsed:bool,
 ) -> Option<Refusal::Struct> {
-
 	if Target.Dependent && !Resolved.Dangerous.Dependents {
 		return Some(Refusal::Struct {
 			File:Target.Path.clone(),
@@ -66,9 +65,7 @@ pub fn Fn(
 
 	if !crate::Update::Planning::Refuse::Rule::Permits::Fn(
 		Resolved,
-
 		&Target.Kind,
-
 		Name,
 	) {
 		return Some(Refusal::Struct {
@@ -76,7 +73,6 @@ pub fn Fn(
 			Name:Name.to_string(),
 			Reason:format!(
 				"rejected by {}",
-
 				crate::Update::Planning::Refuse::Rule::Rejected::Fn(
 					&Target.Kind
 				)

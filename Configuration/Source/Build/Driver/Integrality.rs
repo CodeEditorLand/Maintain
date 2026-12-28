@@ -44,7 +44,6 @@
 ///
 /// Returns one line per missing reachability link.
 pub fn Fn(_LandRoot:&Path) -> Result<(), String> {
-
 	let mut Problems:Vec<String> = Vec::new();
 
 	// 1. The one build hook (`Build::Driver::Derive::Fn`) reaches each stage.
@@ -53,45 +52,31 @@ pub fn Fn(_LandRoot:&Path) -> Result<(), String> {
 	for (Needle, Missing) in [
 		(
 			"Facts::Ensure::Auto_Gated(",
-
 			"the Rest fact snapshot is not ensured before derivation",
 		),
-
 		(
 			"Build::Order::Check(",
-
 			"build-stage ordering/dependency validation is not reached before emit",
 		),
-
 		(
 			"Codegen::Engine::All::Fn::Fn(",
-
 			"`Codegen::Engine::All` generators are not reached from the build",
 		),
-
 		(
 			"Catalog::All()",
-
 			"`Derivation::Catalog::All` domains are not reached from the build",
 		),
-
 		("(Entry.Emit)(", "catalog domains are not emitted by the build"),
-
 		(
 			"StateAuthority::Publish(",
-
 			"derived StateAuthority rows are not published to the redb store (`Target/Knowledge.redb`)",
 		),
-
 		(
 			"Integrality::Fn(",
-
 			"the build-integrality check itself is not reached from the build",
 		),
-
 		(
 			"crate::Gate::Fn()",
-
 			"the gate harness and `Validate` registry are not reached from the build",
 		),
 	] {
@@ -142,10 +127,8 @@ pub fn Fn(_LandRoot:&Path) -> Result<(), String> {
 	// Deliberate non-`All` verbs, each with its owner.
 	const Classified:&[(&str, &str)] = &[
 		("Reconcile", "compares a Plan with an Export and emits nothing"),
-
 		(
 			"Profiles",
-
 			"emitted by Template::Profiles::Project and gated by TemplateCheck",
 		),
 	];
@@ -187,19 +170,14 @@ pub fn Fn(_LandRoot:&Path) -> Result<(), String> {
 	for (Needle, Missing) in [
 		(
 			"Codegen_Check::Fn()",
-
 			"codegen freshness (`Maintain Codegen --Check`) is not gated",
 		),
-
 		(
 			"Template_Check::Fn()",
-
 			"template/profile freshness (including the `Profiles` codegen verb) is not gated",
 		),
-
 		(
 			"Gate::Derivation::Fn()",
-
 			"the derivation catalog, generation ledger and `Validate` harness are not gated",
 		),
 	] {
@@ -216,18 +194,13 @@ pub fn Fn(_LandRoot:&Path) -> Result<(), String> {
 
 	for (Needle, Missing) in [
 		("Catalog::Validate()", "catalog structural validation is not gated"),
-
 		(
 			"Catalog::Ledger_Findings(",
-
 			"generation-ledger correspondence is not gated",
 		),
-
 		("Validation_Harness_Check", "the `Validate` registry is not gated"),
-
 		(
 			"crate::Validate::Run_Gated(",
-
 			"the `Validate` registry is not run through its gated entry",
 		),
 	] {
@@ -261,9 +234,7 @@ pub fn Fn(_LandRoot:&Path) -> Result<(), String> {
 
 	Err(format!(
 		"build integrality: {} problem(s): {}",
-
 		Problems.len(),
-
 		Problems.join("; ")
 	))
 }

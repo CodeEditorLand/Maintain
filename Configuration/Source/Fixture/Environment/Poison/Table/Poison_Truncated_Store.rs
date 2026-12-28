@@ -13,7 +13,6 @@
 
 /// A truncated store is detected when the environment cannot read it.
 pub fn Fn(StorePath:&Path, SourceRoot:&Path) -> Result<(), String> {
-
 	With_Scratch::Fn(StorePath, "truncated-store", |Scratch| {
 		let Before = Fixture::Fn(StorePath);
 

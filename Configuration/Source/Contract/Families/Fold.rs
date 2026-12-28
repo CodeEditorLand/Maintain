@@ -23,13 +23,11 @@ use super::{
 	super::{Facts, Model::Type_Def},
 	Definition,
 };
-
 use crate::Tools::Derive::CheckRow;
 
 /// Typed result of validating the remaining-family slice.
 #[derive(Debug, Clone)]
 pub struct Report {
-
 	pub Types:usize,
 
 	pub Pins:usize,
@@ -54,7 +52,6 @@ pub fn Fold(Types:&mut Vec<Type_Def>) { Types.extend(Definition::Types()); }
 
 /// Validate the slice structure and every drift pin at `Root`.
 pub fn Validate(Root:&Path) -> Report {
-
 	let Types = Definition::Types();
 
 	let mut Problems = Facts::Validate_Schema(&Types);

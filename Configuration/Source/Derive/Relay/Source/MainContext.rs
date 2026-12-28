@@ -11,7 +11,6 @@
 
 /// The generated MainThreadProtocol method index.
 pub struct Struct {
-
 	/// Each generated shape that declares `$` methods and its declared `$`
 	/// methods.
 	pub Shapes:BBTreeMap<String, BBTreeSet<String>>,

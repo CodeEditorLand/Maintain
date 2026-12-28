@@ -2,12 +2,10 @@
 
 /// Build one shell variant through the single-name resolution path.
 pub(crate) fn Fn(Argument:&Struct, Config:&Configuration::Struct) -> Type<()> {
-
 	let LandRoot = crate::Runtime::Root::Fn::Fn()?;
 
 	let Shell = match crate::Build::Resolution::Variant::Resolution::Resolve::Fn(
 		&LandRoot,
-
 		Some(
 			Argument
 				.Variant
@@ -15,9 +13,7 @@ pub(crate) fn Fn(Argument:&Struct, Config:&Configuration::Struct) -> Type<()> {
 				.or(Argument.Flavor.as_deref())
 				.unwrap_or("Mountain"),
 		),
-
 		Argument.Flavor.as_deref(),
-
 		Argument.Profile.as_deref(),
 	) {
 		Ok(Resolution) => Resolution,
@@ -58,13 +54,9 @@ pub(crate) fn Fn(Argument:&Struct, Config:&Configuration::Struct) -> Type<()> {
 
 	crate::Build::Driver::CLI::Resolve::Build::With_Supplied_Environment(
 		&Effective,
-
 		&ProfileName,
-
 		Config,
-
 		false,
-
 		&Supplied,
 	)
 }
@@ -113,5 +105,4 @@ use crate::{
 		Error::{Enum, Result::Type},
 	},
 };
-
 use self::Fn as VariantBuild;

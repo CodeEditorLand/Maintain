@@ -11,7 +11,6 @@
 
 /// Whether a path is outside every excluded directory.
 pub fn Fn(At:&Path) -> bool {
-
 	At.components().all(|Each| {
 		match Each {
 			std::path::Component::Normal(Name) => {

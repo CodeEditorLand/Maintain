@@ -25,7 +25,6 @@ pub(in crate::CLI::Eliminate::Process) fn Fn(
 
 	Matcher:&GlobSet,
 ) -> Vec<PathBuf> {
-
 	match Root.is_file() {
 		true => return vec![Root.to_path_buf()],
 
@@ -34,7 +33,6 @@ pub(in crate::CLI::Eliminate::Process) fn Fn(
 
 	crate::Runtime::Walk::Fn::Fn(
 		Root,
-
 		|Entry:&Entry| {
 			match Entry.Name.to_str() {
 				Some(Name) => super::Keep::Fn(Name),
@@ -42,7 +40,6 @@ pub(in crate::CLI::Eliminate::Process) fn Fn(
 				None => true,
 			}
 		},
-
 		|Entry:&Entry| Entry.File && Matcher.is_match(&Entry.Relative),
 	)
 	.Paths

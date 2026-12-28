@@ -17,7 +17,6 @@
 
 /// The word a report uses for a submodule's presence on disk.
 pub fn Fn(Initialised:bool) -> &'static str {
-
 	match Initialised {
 		true => "initialised",
 

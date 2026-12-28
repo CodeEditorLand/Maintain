@@ -13,7 +13,6 @@
 /// One imported binding from another module.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Struct {
-
 	/// The specifier as written, e.g. `./position`.
 	pub From:String,
 

@@ -49,9 +49,7 @@
 /// every row against the staged manifest when one is present.
 const PINNED_PROPOSALS:&[(&str, &str, &[&str])] = &[(
 	"ms-vscode.js-debug",
-
 	"1.151.0",
-
 	&["browser", "portsAttributes", "tunnels", "workspaceTrust"],
 )];
 
@@ -62,7 +60,6 @@ const PINNED_PROPOSALS:&[(&str, &str, &[&str])] = &[(
 /// Returns `Enum::Manifest` when the upstream extensions directory cannot be
 /// read.
 pub(super) fn Collect(LandRoot:&Path) -> Type<Value> {
-
 	let Root = LandRoot.join(crate::Facts::Upstream_Root).join("extensions");
 
 	let Excluded:Vec<String> = Rest::Exclude::Family::Fn()
@@ -92,7 +89,6 @@ pub(super) fn Collect(LandRoot:&Path) -> Type<Value> {
 			.file_name()
 			.and_then(|Each| Each.to_str())
 			.map(str::to_string)
-
 		else {
 			continue;
 		};
@@ -128,7 +124,6 @@ pub(super) fn Collect(LandRoot:&Path) -> Type<Value> {
 		};
 
 		let Some(Publisher) = Manifest.get("publisher").and_then(Value::as_str)
-
 		else {
 			continue;
 		};
@@ -141,9 +136,11 @@ pub(super) fn Collect(LandRoot:&Path) -> Type<Value> {
 			continue;
 		}
 
-		let Parsed = Hosted::ExtensionManifest::Parse(&Directory_Name, &Manifest);
+		let Parsed =
+			Hosted::ExtensionManifest::Parse(&Directory_Name, &Manifest);
 
-		let Enabled = Hosted::ExtensionCompatibility::Declared_Proposals(&Parsed);
+		let Enabled =
+			Hosted::ExtensionCompatibility::Declared_Proposals(&Parsed);
 
 		if Enabled.is_empty() {
 			continue;
@@ -177,7 +174,6 @@ pub(super) fn Collect(LandRoot:&Path) -> Type<Value> {
 	for (_, Identifier, Enabled) in Collected {
 		Grants.insert(
 			Identifier,
-
 			Value::Array(Enabled.into_iter().map(Value::String).collect()),
 		);
 	}
@@ -188,14 +184,12 @@ pub(super) fn Collect(LandRoot:&Path) -> Type<Value> {
 /// The `enabledApiProposals` a manifest declares, sorted and deduplicated.
 /// Accepts the array form and the object-keys form Rest accepts elsewhere.
 fn Proposals_Of(Manifest:&Value) -> Vec<String> {
-
 	Hosted::ExtensionCompatibility::Proposals_Of(Manifest)
 }
 
 /// The `name@version` pins declared by upstream `product.json`
 /// `builtInExtensions`, sorted by name and version.
 fn Pinned_Builtins(LandRoot:&Path) -> Vec<(String, String)> {
-
 	let ProductPath =
 		LandRoot.join(crate::Facts::Upstream_Root).join("product.json");
 
@@ -209,7 +203,6 @@ fn Pinned_Builtins(LandRoot:&Path) -> Vec<(String, String)> {
 
 	let Some(Items) =
 		Product.get("builtInExtensions").and_then(Value::as_array)
-
 	else {
 		return Vec::new();
 	};
@@ -245,7 +238,6 @@ fn Staged_Pinned_Proposals(
 
 	Version:&str,
 ) -> Vec<String> {
-
 	let ManifestPath = LandRoot
 		.join("Element/Rest/Target/Microsoft/VSCode/extensions")
 		.join(Name)
@@ -271,7 +263,6 @@ fn Staged_Pinned_Proposals(
 /// The authored proposals for one pinned `name@version`, sorted; empty when
 /// the pin declares none or is not in the table.
 fn Pinned_Proposals(Name:&str, Version:&str) -> Vec<String> {
-
 	for (Each_Name, Each_Version, Each_Proposals) in PINNED_PROPOSALS {
 		if *Each_Name == Name && *Each_Version == Version {
 			let mut Enabled:Vec<String> =
@@ -328,19 +319,16 @@ mod Tests {
 		assert!(
 			Git.iter()
 				.any(|Each| Each.as_str() == Some("workspaceFolderLocations")),
-
 			"vscode.git must grant workspaceFolderLocations"
 		);
 
 		assert_eq!(
 			Map.get("vscode.npm"),
-
 			Some(&json!(["terminalQuickFixProvider"]))
 		);
 
 		assert_eq!(
 			Map.get("vscode.ipynb"),
-
 			Some(&json!(["diffContentOptions"]))
 		);
 
@@ -352,29 +340,20 @@ mod Tests {
 						Proposal.as_str() == Some("authIssuers")
 					})
 				}),
-
 			"vscode.github-authentication must grant authIssuers"
 		);
 
 		assert_eq!(
 			Map.get("vscode.github"),
-
 			Some(&json!([
 				"canonicalUriProvider",
-
 				"chatSessionsProvider",
-
 				"contribEditSessions",
-
 				"contribShareMenu",
-
 				"contribSourceControlHistoryItemMenu",
-
 				"scmHistoryProvider",
-
 				"shareProvider"
 			])),
-
 			"the restored github built-in must keep every proposal it declares"
 		);
 	}
@@ -393,14 +372,10 @@ mod Tests {
 
 		assert_eq!(
 			Map.get("ms-vscode.js-debug"),
-
 			Some(&json!([
 				"browser",
-
 				"portsAttributes",
-
 				"tunnels",
-
 				"workspaceTrust"
 			]))
 		);
@@ -448,7 +423,6 @@ mod Tests {
 				serde_json::from_str(&Text).expect("staged pin manifest");
 
 			if Manifest.get("version").and_then(Value::as_str) != Some(Version)
-
 			{
 				continue;
 			}
@@ -461,7 +435,6 @@ mod Tests {
 				true => {
 					assert!(
 						!Map.contains_key(&Key),
-
 						"{Name}@{Version} declares no proposals and must not be \
 					 granted"
 					)
@@ -470,11 +443,9 @@ mod Tests {
 				false => {
 					assert_eq!(
 						Map.get(&Key),
-
 						Some(&Value::Array(
 							Expected.into_iter().map(Value::String).collect()
 						)),
-
 						"{Name}@{Version} must grant exactly the proposals its \
 					 staged manifest declares"
 					)
@@ -497,14 +468,11 @@ mod Tests {
 
 		for Excluded in [
 			"github.copilot-chat",
-
 			"vscode.microsoft-authentication",
-
 			"vscode.vscode-api-tests",
 		] {
 			assert!(
 				!Map.contains_key(Excluded),
-
 				"{Excluded} must not be granted"
 			);
 		}

@@ -39,7 +39,6 @@
 /// The one resolved plan row a build runs.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Struct {
-
 	/// The resolved profile name.
 	pub Profile:String,
 

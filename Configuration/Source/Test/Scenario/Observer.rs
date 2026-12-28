@@ -456,35 +456,23 @@ pub const TERMINAL:&str = r#"(() => {
 
 /// The observer names in catalog order.
 pub fn Identifiers() -> Vec<&'static str> {
-
 	vec![
 		"dom-ids",
-
 		"statusbar",
-
 		"scm",
-
 		"editors",
-
 		"language-providers",
-
 		"session-scope",
-
 		"notifications",
-
 		"dialogs",
-
 		"commands",
-
 		"effects",
-
 		"terminal",
 	]
 }
 
 /// The JavaScript expression of one named observer.
 pub fn Expression(Name:&str) -> Option<&'static str> {
-
 	match Name {
 		"dom-ids" => Some(DOM_IDS),
 

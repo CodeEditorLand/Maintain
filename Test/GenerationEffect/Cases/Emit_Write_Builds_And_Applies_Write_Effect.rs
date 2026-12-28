@@ -2,7 +2,6 @@
 
 #[test]
 fn Fn() {
-
 	let Scratch = Scratch::New("emit-write");
 
 	let At = Scratch.At("Out.json");
@@ -18,7 +17,6 @@ fn Fn() {
 		!Emit::Write::Fn(&At, "{\"A\":1}", "Test", false, None)
 			.expect("again")
 			.Changed,
-
 		"the same bytes report unchanged"
 	);
 
@@ -26,15 +24,12 @@ fn Fn() {
 		Emit::Write::Fn(&At, "{\"A\":2}", "Test", true, None)
 			.expect("dry")
 			.Changed,
-
 		"the dry run sees different bytes"
 	);
 
 	assert_eq!(
 		std::fs::read_to_string(&At).expect("read"),
-
 		"{\"A\":1}",
-
 		"a dry run leaves the file unchanged"
 	);
 }

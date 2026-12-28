@@ -39,7 +39,6 @@ use super::{
 ///
 /// Returns a message when the core cannot be serialised.
 pub fn Digest_Of(Core:&Core) -> Result<String, String> {
-
 	let mut Copy = Core.clone();
 
 	Copy.Digest.clear();
@@ -52,13 +51,11 @@ pub fn Digest_Of(Core:&Core) -> Result<String, String> {
 
 /// A Rust string literal for deterministic generated text.
 fn R(Text:&str) -> String {
-
 	serde_json::to_string(Text).unwrap_or_else(|_| String::from("\"\""))
 }
 
 /// A `&'static [&'static str]` literal.
 fn Array(Values:&[String]) -> String {
-
 	let Items:Vec<String> = Values.iter().map(|Each| R(Each)).collect();
 
 	format!("&[{}]", Items.join(", "))
@@ -66,7 +63,6 @@ fn Array(Values:&[String]) -> String {
 
 /// A `&'static [(&'static str, &'static str)]` literal.
 fn Pairs(Values:&BTreeMap<String, String>) -> String {
-
 	let Items:Vec<String> = Values
 		.iter()
 		.map(|(Key, Value)| format!("({}, {})", R(Key), R(Value)))
@@ -78,18 +74,15 @@ fn Pairs(Values:&BTreeMap<String, String>) -> String {
 /// The `ReactorFeature` / `NonReactorFeature` Cargo-feature selectors of one
 /// registry row.
 fn Selectors(Row:&FeatureRow) -> (&'static str, &'static str) {
-
 	if Resolve::Is_Reactor_Feature(Row) { (Row.ID, "") } else { ("", Row.ID) }
 }
 
 /// Render the generated runtime Rust table.
 pub fn Render_Rust(Core:&Core) -> String {
-
 	let mut Features = String::new();
 
 	for Def in &Core.Features {
 		let (Reactor_Feature, Non_Reactor_Feature) = match Registry_Row(&Def.ID)
-
 		{
 			Some(Row) => Selectors(Row),
 
@@ -112,7 +105,6 @@ pub fn Render_Rust(Core:&Core) -> String {
 
 		Features.push_str(&format!(
 			"\t\tNonReactorFeature:{},\n",
-
 			R(Non_Reactor_Feature)
 		));
 
@@ -164,7 +156,6 @@ pub fn Render_Rust(Core:&Core) -> String {
 
 		Profiles.push_str(&format!(
 			"\t\tExtensionHost:{},\n",
-
 			R(&Snapshot.ExtensionHost)
 		));
 
@@ -175,7 +166,6 @@ pub fn Render_Rust(Core:&Core) -> String {
 
 		Profiles.push_str(&format!(
 			"\t\tCargoProfile:{},\n",
-
 			R(&Snapshot.CargoProfile)
 		));
 
@@ -202,19 +192,16 @@ pub fn Render_Rust(Core:&Core) -> String {
 
 			Profiles.push_str(&format!(
 				"\t\t\t\tStrategy:{},\n",
-
 				R(Feature.Strategy.Key())
 			));
 
 			Profiles.push_str(&format!(
 				"\t\t\t\tAvailability:{},\n",
-
 				R(Feature.Availability.Key())
 			));
 
 			Profiles.push_str(&format!(
 				"\t\t\t\tImplementation:{},\n",
-
 				R(&Feature.Implementation)
 			));
 
@@ -223,13 +210,11 @@ pub fn Render_Rust(Core:&Core) -> String {
 
 			Profiles.push_str(&format!(
 				"\t\t\t\tReactorFeature:{},\n",
-
 				R(Reactor_Feature)
 			));
 
 			Profiles.push_str(&format!(
 				"\t\t\t\tNonReactorFeature:{},\n",
-
 				R(Non_Reactor_Feature)
 			));
 
@@ -240,7 +225,6 @@ pub fn Render_Rust(Core:&Core) -> String {
 
 		Profiles.push_str(&format!(
 			"\t\tCapabilities:{},\n",
-
 			Pairs(&Snapshot.Capabilities)
 		));
 
@@ -249,7 +233,6 @@ pub fn Render_Rust(Core:&Core) -> String {
 
 		Profiles.push_str(&format!(
 			"\t\tCargoFeatures:{},\n",
-
 			Array(&Snapshot.CargoFeatures)
 		));
 
@@ -278,28 +261,17 @@ pub fn Render_Rust(Core:&Core) -> String {
 
 	crate::Render::Template::Fill(
 		include_str!("Render/Rust.template"),
-
 		&[
 			("CLASSIFICATION", Classification),
-
 			("SCHEMA_TEXT", Schema_Text),
-
 			("SCHEMA", Schema.as_str()),
-
 			("PROFILE_COUNT", Profile_Count.as_str()),
-
 			("FEATURE_COUNT", Feature_Count.as_str()),
-
 			("CAPABILITY_COUNT", Capability_Count.as_str()),
-
 			("FEATURES", Features.as_str()),
-
 			("CAPABILITIES", Capabilities.as_str()),
-
 			("PROFILES", Profiles.as_str()),
-
 			("RUNTIME", Runtime.as_str()),
-
 			("REPORT_ORDER", Report_Order.as_str()),
 		],
 	)
@@ -307,13 +279,11 @@ pub fn Render_Rust(Core:&Core) -> String {
 
 /// Look up the registry row of one feature ID for selector projection.
 fn Registry_Row(ID:&str) -> Option<&'static FeatureRow> {
-
 	super::Registry::Find_Feature(ID)
 }
 
 /// A deterministic Rust identifier for a registry feature ID.
 fn Ident(Text:&str) -> String {
-
 	let mut Out = String::with_capacity(Text.len() + 1);
 
 	for (Index, Character) in Text.chars().enumerate() {
@@ -334,13 +304,9 @@ fn Ident(Text:&str) -> String {
 
 	const KEYWORDS:&[&str] = &[
 		"as", "async", "await", "break", "const", "continue", "crate", "dyn",
-
 		"else", "enum", "extern", "false", "fn", "for", "if", "impl", "in",
-
 		"let", "loop", "match", "mod", "move", "mut", "pub", "ref", "return",
-
 		"self", "Self", "static", "struct", "super", "trait", "true", "type",
-
 		"unsafe", "use", "where", "while",
 	];
 
@@ -353,7 +319,6 @@ fn Ident(Text:&str) -> String {
 
 /// Distinct strings in sorted order.
 fn Unique_Sorted(Values:impl Iterator<Item = String>) -> Vec<String> {
-
 	let mut Out:Vec<String> = Values.collect();
 
 	Out.sort();
@@ -365,7 +330,6 @@ fn Unique_Sorted(Values:impl Iterator<Item = String>) -> Vec<String> {
 
 /// A comma-separated list of Rust string literals.
 fn Quoted(Values:&[String]) -> String {
-
 	Values.iter().map(|Each| R(Each)).collect::<Vec<String>>().join(", ")
 }
 
@@ -373,7 +337,6 @@ fn Quoted(Values:&[String]) -> String {
 /// projection: compile-time feature constants plus profile/kind/flavor/build
 /// and capability queries.
 fn Runtime_Rust(Core:&Core) -> String {
-
 	let Mountain:Vec<&super::Model::FeatureDef> =
 		Core.Features.iter().filter(|Each| Each.Owner == "Mountain").collect();
 
@@ -604,7 +567,6 @@ fn Runtime_Rust(Core:&Core) -> String {
 
 /// Render the Common TypeScript runtime capability API.
 pub fn Render_Runtime_TS(Core:&Core) -> String {
-
 	let mut Feature_IDs:Vec<String> = Vec::new();
 
 	for Each in &Core.Features {
@@ -697,47 +659,34 @@ pub fn Render_Runtime_TS(Core:&Core) -> String {
 
 		Profile_Defines.push_str(&format!(
 			"\t{}: {{ {} }},\n",
-
 			R(&Snapshot.Profile),
-
 			Defines.join(", ")
 		));
 
 		Profile_Flavor.push_str(&format!(
 			"\t{}: {},\n",
-
 			R(&Snapshot.Profile),
-
 			R(&Snapshot.Flavor)
 		));
 
 		Profile_Reactor.push_str(&format!(
 			"\t{}: {},\n",
-
 			R(&Snapshot.Profile),
-
 			Snapshot.Reactor
 		));
 
 		Profile_Base.push_str(&format!(
 			"\t{}: {},\n",
-
 			R(&Snapshot.Profile),
-
 			R(&Snapshot.Base)
 		));
 
 		Profile_Kind.push_str(&format!(
 			"\t{}: {{ Shell: {}, Workbench: {}, ExtensionHost: {}, Transport: {} }},\n",
-
 			R(&Snapshot.Profile),
-
 			R(&Snapshot.Shell),
-
 			R(&Snapshot.Workbench),
-
 			R(&Snapshot.ExtensionHost),
-
 			R(&Snapshot.Transport)
 		));
 
@@ -746,13 +695,9 @@ pub fn Render_Runtime_TS(Core:&Core) -> String {
 
 		Profile_Build.push_str(&format!(
 			"\t{}: {{ CargoProfile: {}, Reactor: {}, CargoFeatures: [{}] }},\n",
-
 			R(&Snapshot.Profile),
-
 			R(&Snapshot.CargoProfile),
-
 			Snapshot.Reactor,
-
 			Features.join(", ")
 		));
 
@@ -764,9 +709,7 @@ pub fn Render_Runtime_TS(Core:&Core) -> String {
 
 		Profile_Capabilities.push_str(&format!(
 			"\t{}: {{ {} }},\n",
-
 			R(&Snapshot.Profile),
-
 			Capabilities.join(", ")
 		));
 
@@ -779,9 +722,7 @@ pub fn Render_Runtime_TS(Core:&Core) -> String {
 
 		Profile_Features.push_str(&format!(
 			"\t{}: [{}],\n",
-
 			R(&Snapshot.Profile),
-
 			Enabled.join(", ")
 		));
 	}
@@ -802,52 +743,29 @@ pub fn Render_Runtime_TS(Core:&Core) -> String {
 
 	crate::Render::Template::Fill(
 		include_str!("Render/TypeScriptRuntime.template"),
-
 		&[
 			("CLASSIFICATION", Classification),
-
 			("SCHEMA_TEXT", Schema_Text),
-
 			("SCHEMA", Schema.as_str()),
-
 			("VERSION", Version.as_str()),
-
 			("PROFILE_COUNT", Profile_Count.as_str()),
-
 			("FEATURE_COUNT", Feature_Count.as_str()),
-
 			("CAPABILITY_COUNT", Capability_Count.as_str()),
-
 			("FEATURE_NAME_OBJECT", Feature_Object.as_str()),
-
 			("FEATURE_NAMES", Feature_List.as_str()),
-
 			("CAPABILITY_NAME_OBJECT", Capability_Object.as_str()),
-
 			("CAPABILITY_NAMES", Capability_List.as_str()),
-
 			("CAPABILITY_DOMAIN", Capability_Domain.as_str()),
-
 			("CAPABILITY_DEFAULT", Capability_Default.as_str()),
-
 			("CAPABILITY_VALUES", Capability_Values.as_str()),
-
 			("PROFILE_NAMES", Profile_Names.as_str()),
-
 			("PROFILE_DEFINES", Profile_Defines.as_str()),
-
 			("PROFILE_FLAVOR", Profile_Flavor.as_str()),
-
 			("PROFILE_REACTOR", Profile_Reactor.as_str()),
-
 			("PROFILE_BASE", Profile_Base.as_str()),
-
 			("PROFILE_KIND", Profile_Kind.as_str()),
-
 			("PROFILE_BUILD", Profile_Build.as_str()),
-
 			("PROFILE_CAPABILITIES", Profile_Capabilities.as_str()),
-
 			("PROFILE_FEATURES", Profile_Features.as_str()),
 		],
 	)
@@ -857,14 +775,12 @@ pub fn Render_Runtime_TS(Core:&Core) -> String {
 /// re-export of the Common runtime capability API (one generated projection,
 /// no second per-profile table).
 pub fn Render_TS(Core:&Core) -> String {
-
 	let Classification = super::Model::Runtime_Classification;
 
 	let Schema_Text = Core.Schema.as_str();
 
 	crate::Render::Template::Fill(
 		include_str!("Render/TypeScript.template"),
-
 		&[("CLASSIFICATION", Classification), ("SCHEMA_TEXT", Schema_Text)],
 	)
 }
@@ -877,16 +793,12 @@ pub fn Stamp(
 
 	Certificate:&mut Hosted::Derivation::Certificate,
 ) {
-
 	use Hosted::Certificate::{DigestRow, Invariant};
 
 	let Generator = Hosted::Provenance::Emit::Generator::New(
 		"Maintain FeatureCore",
-
 		Contract::Version,
-
 		Contract::DomainID,
-
 		"cargo run -q -p Maintain -- FeatureCore",
 	);
 
@@ -944,7 +856,6 @@ pub fn Stamp(
 	Outputs.push(
 		DigestRow::From_Text(
 			Contract::RuntimeTypeScriptModule,
-
 			&Render_Runtime_TS(Core),
 		)
 		.With_Policy("CheckedIn"),
@@ -971,13 +882,9 @@ pub fn Stamp(
 	for Each in &Core.Gaps {
 		let Finding = Hosted::Derivation::Finding::New(
 			Contract::DomainID,
-
 			Hosted::Derivation::Severity::Note,
-
 			"feature-core-gap",
-
 			Each.Detail.clone(),
-
 			Some(Each.ID.as_str()),
 		);
 
@@ -992,19 +899,16 @@ pub fn Stamp(
 
 	Metadata.insert(
 		String::from("OutputSchema"),
-
 		serde_json::Value::String(Contract::Version.to_string()),
 	);
 
 	Metadata.insert(
 		String::from("Digest"),
-
 		serde_json::Value::String(Core.Digest.clone()),
 	);
 
 	Metadata.insert(
 		String::from("Classification"),
-
 		serde_json::Value::String(Core.Classification.clone()),
 	);
 
@@ -1012,13 +916,11 @@ pub fn Stamp(
 
 	Metadata.insert(
 		String::from("Counts"),
-
 		serde_json::to_value(&Core.Counts).unwrap_or(serde_json::Value::Null),
 	);
 
 	Metadata.insert(
 		String::from("Gaps"),
-
 		serde_json::to_value(&Core.Gaps).unwrap_or(serde_json::Value::Null),
 	);
 
@@ -1035,7 +937,6 @@ pub fn Stamp(
 /// Returns a message when the input key cannot be computed or the certificate
 /// cannot be serialised.
 pub fn Certificate_JSON(Root:&Path, Core:&Core) -> Result<String, String> {
-
 	let Input = super::Derive::Input::New(Root);
 
 	let Key = Hosted::Derivation::Machine::New()
@@ -1044,11 +945,8 @@ pub fn Certificate_JSON(Root:&Path, Core:&Core) -> Result<String, String> {
 
 	let Generator = Hosted::Provenance::Emit::Generator::New(
 		"Maintain FeatureCore",
-
 		Contract::Version,
-
 		Contract::DomainID,
-
 		"cargo run -q -p Maintain -- FeatureCore",
 	);
 
@@ -1063,6 +961,5 @@ pub fn Certificate_JSON(Root:&Path, Core:&Core) -> Result<String, String> {
 
 /// Whether one feature row uses a reactor policy (helper for renderers).
 pub fn Is_Reactor_Policy(Policy:Policy) -> bool {
-
 	matches!(Policy, Policy::Reactor | Policy::ReactorUmbrella)
 }

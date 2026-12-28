@@ -4,7 +4,6 @@
 pub(in crate::Knowledge::Cycle::Placement) fn Fn(
 	Rows:&[Store::Workflow::Placement::Type],
 ) -> Result<(usize, Vec<String>), String> {
-
 	let mut Placed = 0usize;
 
 	let mut Touched:Vec<String> = Vec::new();
@@ -21,9 +20,7 @@ pub(in crate::Knowledge::Cycle::Placement) fn Fn(
 		if !From.is_file() {
 			return Err(format!(
 				"placement `{}`: source {} does not exist",
-
 				Each.ID,
-
 				From.display()
 			));
 		}
@@ -32,9 +29,7 @@ pub(in crate::Knowledge::Cycle::Placement) fn Fn(
 			std::fs::create_dir_all(Parent).map_err(|Cause| {
 				format!(
 					"placement `{}`: cannot create {}: {Cause}",
-
 					Each.ID,
-
 					Parent.display()
 				)
 			})?;
@@ -43,11 +38,8 @@ pub(in crate::Knowledge::Cycle::Placement) fn Fn(
 		std::fs::copy(From, To).map_err(|Cause| {
 			format!(
 				"placement `{}`: cannot copy {} -> {}: {Cause}",
-
 				Each.ID,
-
 				From.display(),
-
 				To.display()
 			)
 		})?;

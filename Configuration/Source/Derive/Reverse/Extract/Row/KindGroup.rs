@@ -13,7 +13,6 @@
 /// One `RouteKindOverrides` group: a reason and the authored kinds it covers.
 #[derive(serde::Deserialize)]
 pub(crate) struct Struct {
-
 	pub(crate) Reason:String,
 
 	pub(crate) Routes:Vec<KindRow>,

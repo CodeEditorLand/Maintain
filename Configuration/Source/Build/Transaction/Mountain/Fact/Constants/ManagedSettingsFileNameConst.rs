@@ -8,7 +8,6 @@ use std::path::{Path, PathBuf};
 use Compositional::Build::Build::Struct as Build;
 
 use self::Const as ManagedSettingsFileNameConst;
-
 use crate::Build::Transaction::Mountain::{
 	Fact::Constants::{
 		EmitConstants::Fn as EmitConstants,

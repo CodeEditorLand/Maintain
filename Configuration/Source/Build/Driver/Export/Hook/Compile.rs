@@ -3,7 +3,6 @@
 /// The `compile` hook: run `Rest server` with the profile environment, then
 /// resolve the `Rest/Tree` junction against the store.
 pub(crate) fn Fn(Context:&Context) -> Result<Outcome, String> {
-
 	let Pairs:Vec<(&str, &str)> = Context
 		.Environment
 		.iter()
@@ -50,9 +49,7 @@ pub(crate) fn Fn(Context:&Context) -> Result<Outcome, String> {
 
 	let Digest = crate::Build::Driver::CLI::Producer::Require_Closed::Fn(
 		&Context.Knowledge,
-
 		Variant,
-
 		"compile",
 	)?;
 
@@ -105,5 +102,4 @@ use crate::Build::Driver::{
 	},
 	Procedure::{Handler::Type as Handler, Outcome::Struct as Outcome},
 };
-
 use self::Fn as Compile;

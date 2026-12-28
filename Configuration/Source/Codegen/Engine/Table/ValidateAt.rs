@@ -18,7 +18,6 @@
 /// Returns `Enum::Manifest` naming `Label` and the parser or tsrs diagnostics
 /// when the emitted TypeScript does not parse or type-check.
 pub fn Fn(Label:&str, At:&Path, Text:&str) -> Type<String> {
-
 	Syntactic::TypeScript::Machine::Entry::Read::Fn(Text).map_err(|Each| {
 		Enum::Manifest(format!(
 			"{Label}: generated TypeScript does not parse: {Each}"

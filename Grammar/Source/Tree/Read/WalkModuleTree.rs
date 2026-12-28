@@ -31,14 +31,12 @@ pub(crate) fn Fn(
 
 	Watches:&mut Vec<String>,
 ) -> syn::Result<()> {
-
 	let Entries = match std::fs::read_dir(Directory) {
 		Ok(Each) => Each,
 
 		Err(Why) => {
 			return Err(syn::Error::new(
 				proc_macro2::Span::call_site(),
-
 				format!("cannot read {}: {Why}", Directory.display()),
 			));
 		},
@@ -71,10 +69,8 @@ pub(crate) fn Fn(
 			if !crate::Tree::Read::IsIdentifier::Fn(Segment) {
 				return Err(syn::Error::new(
 					proc_macro2::Span::call_site(),
-
 					format!(
 						"ModuleTree: directory `{}` is not a Rust identifier",
-
 						Path.display()
 					),
 				));
@@ -90,15 +86,10 @@ pub(crate) fn Fn(
 
 			crate::Tree::Read::WalkModuleTree::Fn(
 				&Path,
-
 				&Child_Relative,
-
 				Family,
-
 				&mut Child,
-
 				Implemented,
-
 				Watches,
 			)?;
 
@@ -124,10 +115,8 @@ pub(crate) fn Fn(
 		if !crate::Tree::Read::IsIdentifier::Fn(Module) {
 			return Err(syn::Error::new(
 				proc_macro2::Span::call_site(),
-
 				format!(
 					"ModuleTree: file `{}` has no valid Rust module name",
-
 					Path.display()
 				),
 			));

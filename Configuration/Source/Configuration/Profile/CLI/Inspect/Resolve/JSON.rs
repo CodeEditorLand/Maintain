@@ -18,7 +18,6 @@
 ///
 /// Returns a message when the document cannot be serialized.
 pub fn Fn(Model:&super::Model::Struct) -> Result<String, String> {
-
 	M!((serde_json::to_string_pretty(&Document {
 		Profile:&Model.Name,
 
@@ -37,7 +36,6 @@ pub fn Fn(Model:&super::Model::Struct) -> Result<String, String> {
 /// The serialized shape of one resolution.
 #[derive(Serialize)]
 struct Document<'a> {
-
 	Profile:&'a str,
 
 	Route:Option<&'a str>,
@@ -52,7 +50,6 @@ struct Document<'a> {
 }
 
 use serde::Serialize;
-
 use bbtree::unsync::BBTreeMap;
 
 #[cfg(test)]
@@ -120,7 +117,6 @@ mod Tests {
 		assert!(
 			Text.find("\"Alpha\"").expect("Alpha")
 				< Text.find("\"Zeta\"").expect("Zeta"),
-
 			"environment keys must be sorted: {Text}"
 		);
 	}

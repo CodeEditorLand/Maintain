@@ -31,7 +31,6 @@ pub fn Declare(
 
 	Variant:&str,
 ) -> Result<Store::Workflow::Claim::Type, String> {
-
 	if Element == From {
 		return Err(format!(
 			"`{Element}` claims its own `{Kind}`: a consumer of its own \
@@ -55,11 +54,8 @@ pub fn Declare(
 
 	let Database = M!(Take_Ok_Or(
 		Database::Type::Open(Store),
-
 		Each,
-
 		_,
-
 		M!(Database::Type::Fn(Store) |> Text)?
 	));
 

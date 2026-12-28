@@ -14,14 +14,12 @@ pub(crate) fn Fn(
 
 	Tiers:&BBTreeMap<String, String>,
 ) -> String {
-
 	let mut Canonical = String::new();
 
 	Canonical.push_str(&format!("Variant={Shell}\n"));
 
 	Canonical.push_str(&format!(
 		"LandRoute={}\n",
-
 		Environment.get("LandRoute").map(String::as_str).unwrap_or("")
 	));
 
@@ -34,7 +32,6 @@ pub(crate) fn Fn(
 	for Key in ["Pack", "Boot", "ProductFlavor"] {
 		Canonical.push_str(&format!(
 			"{Key}={}\n",
-
 			Environment.get(Key).map(String::as_str).unwrap_or("")
 		));
 	}
@@ -83,5 +80,4 @@ use crate::{
 	},
 	Runtime::Error::{Enum, Result::Type},
 };
-
 use self::Fn as Digest_Of;

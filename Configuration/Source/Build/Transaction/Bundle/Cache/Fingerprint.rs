@@ -8,22 +8,14 @@ const TAG:&str = "maintain-bundle/3";
 /// define key `Common::Build::Define::Environment::Keys` derives from the
 /// shared define table and its `Dev` / `Increment` resolvers.
 fn Env_Names() -> Vec<&'static str> {
-
 	let mut Names:Vec<&'static str> = vec![
 		"Minify",
-
 		"Product",
-
 		"ProductFlavor",
-
 		"Variant",
-
 		"LandPreset",
-
 		"LandRoute",
-
 		"Clean",
-
 		"SourceMaps",
 	];
 
@@ -47,7 +39,6 @@ pub(crate) fn Fn(
 
 	Env:&HashMap<String, String>,
 ) -> Option<String> {
-
 	let Meta = std::fs::metadata(Generator?).ok()?;
 
 	if !Meta.is_file() {
@@ -140,7 +131,6 @@ pub(crate) fn Fn(
 
 /// Append one labelled, NUL-terminated factor to `Material`.
 fn Push(Material:&mut Vec<u8>, Label:&str, Value:&str) {
-
 	Material.extend_from_slice(Label.as_bytes());
 
 	Material.push(0);

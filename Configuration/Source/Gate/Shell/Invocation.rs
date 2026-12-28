@@ -10,7 +10,6 @@
 
 /// Every package.json script naming a `.sh` must invoke it with `sh`.
 pub fn Fn(LandRoot:&Path) -> Result<(), String> {
-
 	let mut Offending = Vec::new();
 
 	for Entry in Hosted::Walk::Entries::Fn(&LandRoot.join("Element")) {
@@ -45,7 +44,6 @@ pub fn Fn(LandRoot:&Path) -> Result<(), String> {
 			if !Command.trim_start().starts_with("sh ") {
 				Offending.push(format!(
 					"{} scripts.{Key}: `{Command}`",
-
 					Entry.display()
 				));
 			}
@@ -58,7 +56,6 @@ pub fn Fn(LandRoot:&Path) -> Result<(), String> {
 		false => {
 			Err(format!(
 				"package.json .sh invocations must use sh: {}",
-
 				Offending.join(", ")
 			))
 		},

@@ -2,7 +2,6 @@
 
 /// How far one repository's two branches sit apart, and the commits they name.
 pub(crate) struct Struct {
-
 	/// Commits `Patch` carries that `Mirror` does not.
 	pub(crate) Ahead:usize,
 

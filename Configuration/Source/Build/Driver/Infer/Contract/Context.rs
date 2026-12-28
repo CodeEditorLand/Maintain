@@ -2,7 +2,6 @@
 
 /// What one inference hook is handed.
 pub struct Struct {
-
 	/// The profile name the plan was derived for.
 	pub Profile:String,
 
@@ -41,5 +40,4 @@ use crate::Build::Driver::{
 	},
 	Procedure::{Handler::Type as Handler, Outcome::Struct as Outcome},
 };
-
 use self::Struct as Context;

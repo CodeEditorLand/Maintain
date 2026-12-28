@@ -2,26 +2,16 @@
 
 /// Digest the request fields plus `sourceDigest`.
 pub(crate) fn Fn(Request:&Request) -> String {
-
 	let mut Parts:Vec<String> = vec![
 		Request.Schema.clone(),
-
 		Request.Build_ID.clone(),
-
 		Request.Profile.clone(),
-
 		Request.Route.clone(),
-
 		Request.Variant.clone(),
-
 		Request.Mode.clone(),
-
 		Request.Entry.clone(),
-
 		Request.Out_Dir.clone(),
-
 		Request.Base_URL.clone(),
-
 		Request.Source_Digest.clone(),
 	];
 
@@ -66,5 +56,4 @@ use crate::{
 	},
 	Runtime::Error::{Enum, Result::Type},
 };
-
 use self::Fn as Cache_Key;

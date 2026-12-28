@@ -4,7 +4,6 @@
 /// on a second run.
 #[test]
 fn Fn() {
-
 	let Fixture = Fixture::New("triage");
 
 	let Store = Fixture.Store();
@@ -21,7 +20,6 @@ fn Fn() {
 		M!(Store::Knowledge::Mined::Read(&Store) |> Default)
 			.iter()
 			.all(|Each| Each.Claimed),
-
 		"every motif is claimed"
 	);
 

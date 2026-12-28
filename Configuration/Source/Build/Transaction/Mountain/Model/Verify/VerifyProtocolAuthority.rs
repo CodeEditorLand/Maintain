@@ -22,12 +22,9 @@
 pub(crate) fn Fn(
 	Directives:&mut Build,
 ) -> Result<(), Box<dyn std::error::Error>> {
-
 	Constructive::Emit::Verify::Verify_Protocol_Authority::Fn(
 		Directives,
-
 		std::path::Path::new("Proto/Vine.proto"),
-
 		std::path::Path::new("../Vine/Proto/Vine.proto"),
 	)
 	.map_err(|Each| -> Box<dyn std::error::Error> { Each.into() })
@@ -38,7 +35,6 @@ use std::path::{Path, PathBuf};
 use Compositional::Build::Build::Struct as Build;
 
 use self::Fn as VerifyProtocolAuthority;
-
 use crate::Build::Transaction::Mountain::{
 	Model::{
 		Emit::{

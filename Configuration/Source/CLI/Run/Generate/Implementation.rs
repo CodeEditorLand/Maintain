@@ -15,7 +15,6 @@
 
 /// Refresh the implementation-state rows from the committed tables and facts.
 pub fn Fn(DryRun:bool, Check:bool) -> Type<()> {
-
 	let LandRoot = Root::Fn::Fn()?;
 
 	let Store_Path =
@@ -28,7 +27,6 @@ pub fn Fn(DryRun:bool, Check:bool) -> Type<()> {
 
 	let Stored = Store::Derived::Read::Fn(
 		&Store_Path,
-
 		Store::Derived::Kind::Enum::ImplementationState,
 	)
 	.unwrap_or_default();
@@ -47,13 +45,11 @@ pub fn Fn(DryRun:bool, Check:bool) -> Type<()> {
 	if DryRun || Check {
 		println!(
 			"implementation: {} ({})",
-
 			match Changed {
 				true => "would change",
 
 				false => "current",
 			},
-
 			Store_Path.display()
 		);
 

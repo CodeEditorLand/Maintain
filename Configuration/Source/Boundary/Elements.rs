@@ -36,12 +36,10 @@ pub mod Generated_Root;
 /// Returns an error when an Element README or Cargo manifest cannot be read or
 /// parsed.
 pub fn Fn(LandRoot:&Path) -> Result<Vec<ElementSummary::Struct>, String> {
-
 	let mut Out = Vec::new();
 
 	for Entry in Hosted::Walk::Entries::Fn(&LandRoot.join("Element")) {
 		let Some(Name) = Entry.file_name().and_then(|Each| Each.to_str())
-
 		else {
 			continue;
 		};
@@ -55,7 +53,6 @@ pub fn Fn(LandRoot:&Path) -> Result<Vec<ElementSummary::Struct>, String> {
 		let Readme = M!((std::fs::read_to_string(&ReadmePath)) |> Context(ReadmePath.display()))?;
 
 		let Declared = Readme.contains("Plane")
-
 			&& (Readme.contains("Owner") || Readme.contains("Plane:"));
 
 		let ManifestPath = Entry.join("Cargo.toml");
@@ -102,26 +99,18 @@ pub fn Fn(LandRoot:&Path) -> Result<Vec<ElementSummary::Struct>, String> {
 		if Name != "Water" {
 			for File in Hosted::Walk::FilesAnySkipping::Fn(
 				&Entry,
-
 				&[],
-
 				&[
 					"Target",
-
 					"node_modules",
-
 					".git",
-
 					"Documentation",
-
 					"Research",
-
 					"Test",
 				],
 			) {
 				let Some(FileName) =
 					File.file_name().and_then(|Each| Each.to_str())
-
 				else {
 					continue;
 				};
@@ -129,7 +118,6 @@ pub fn Fn(LandRoot:&Path) -> Result<Vec<ElementSummary::Struct>, String> {
 				if ElementForbiddenFiles::Const.contains(&FileName) {
 					if !Allowed_File::Fn(
 						Name,
-
 						&Relative_Text::Fn(&Entry, &File),
 					) {
 						Forbidden_Files.push(File.display().to_string());
@@ -140,27 +128,18 @@ pub fn Fn(LandRoot:&Path) -> Result<Vec<ElementSummary::Struct>, String> {
 
 		for File in Hosted::Walk::FilesAnySkipping::Fn(
 			&Entry,
-
 			&["rs", "ts"],
-
 			&[
 				"Target",
-
 				"node_modules",
-
 				".git",
-
 				"Documentation",
-
 				"Research",
-
 				"Test",
 			],
 		) {
 			if File.file_name().and_then(|Each| Each.to_str())
-
 				== Some("Boundary.rs")
-
 			{
 				continue;
 			}
@@ -170,7 +149,6 @@ pub fn Fn(LandRoot:&Path) -> Result<Vec<ElementSummary::Struct>, String> {
 			if Name != "Water" {
 				for (Line, Token) in
 					Scan_Tokens::Fn(&Text, &ElementForbiddenTokens::Const)
-
 				{
 					Forbidden_Refs
 						.push(format!("{}:{Line}: {Token}", File.display()));
@@ -181,11 +159,8 @@ pub fn Fn(LandRoot:&Path) -> Result<Vec<ElementSummary::Struct>, String> {
 				if Line.trim_start().starts_with("pub use ") {
 					Facades.push(format!(
 						"{}:{}: {}",
-
 						File.display(),
-
 						Index + 1,
-
 						Line.trim()
 					));
 				}

@@ -25,7 +25,6 @@
 /// naming a selected key that the fact does not carry or that is not a
 /// string.
 pub(crate) fn Fn(At:&Path) -> Result<String, String> {
-
 	let Typed = Store::Upstream::TauriConfig::Read(At).map_err(|Each| {
 		let mut Message = String::new();
 
@@ -63,11 +62,8 @@ pub(crate) fn Fn(At:&Path) -> Result<String, String> {
 
 			let _ = write!(
 				Message,
-
 				"{}: {Key} is {} not string",
-
 				At.display(),
-
 				Row.Kind
 			);
 
@@ -90,7 +86,6 @@ pub(crate) fn Fn(At:&Path) -> Result<String, String> {
 
 	Ok(Hosted::Code::Pretty::Fn(
 		quote! { #(#Items)* },
-
 		"// Tauri configuration values derived by Maintain Build Mountain from \
 		 Rest's\n// tauriConfig fact.\n",
 	))
@@ -102,9 +97,7 @@ use std::{
 };
 
 use Compositional::Build::Build::Struct as Build;
-
 use proc_macro2::TokenStream;
-
 use quote::{format_ident, quote};
 
 use crate::Build::Transaction::Mountain::{

@@ -34,7 +34,6 @@ pub fn Fn(
 
 	Store:Option<&Path>,
 ) -> Type<super::Struct::Struct> {
-
 	let Effect = Effect::Enum::Write {
 		Path:At.display().to_string(),
 
@@ -54,7 +53,6 @@ pub fn Header(
 
 	Generator:&Hosted::Provenance::Emit::Generator,
 ) -> String {
-
 	Generator.Banner_At(At)
 }
 
@@ -67,7 +65,6 @@ pub fn Certificate(
 
 	Dependencies:&[Hosted::Derivation::Dependency],
 ) -> Hosted::Derivation::Certificate {
-
 	Hosted::Provenance::Emit::Draft(Generator, Input, Dependencies)
 }
 
@@ -79,7 +76,6 @@ pub fn Certificate(
 pub fn Certificate_JSON(
 	Certificate:&Hosted::Derivation::Certificate,
 ) -> Result<String, String> {
-
 	Hosted::Provenance::Emit::JSON(Certificate)
 }
 

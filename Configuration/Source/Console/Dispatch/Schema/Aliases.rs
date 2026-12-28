@@ -18,7 +18,6 @@ pub(crate) fn Fn(
 
 	Watched:&mut usize,
 ) -> Result<(), String> {
-
 	for (Capability, Types) in Store::Contract::Feature::Type_Aliases::Const {
 		println!("{:<16} → {}", Capability, Types.join(", "));
 	}

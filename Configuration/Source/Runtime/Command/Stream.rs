@@ -44,14 +44,12 @@ fn Prepare(
 
 	Environment:&[(&str, &str)],
 ) -> (String, std::process::Command) {
-
 	let Resolved = crate::Runtime::Command::Resolve::Fn::Fn(Program);
 
 	let Path = match Environment
 		.iter()
 		.find(|Pair| Pair.0.eq_ignore_ascii_case("PATH"))
 		.map(|Pair| Pair.1)
-
 	{
 		Some(Base) => {
 			Some(crate::Runtime::Shell::Environment::Path_Value::Fn(Base, &[]))
@@ -97,7 +95,6 @@ pub fn Fn(
 
 	Environment:&[(&str, &str)],
 ) -> Type<i32> {
-
 	let (Resolved, mut Command) = Prepare(Program, Args, CWD, Environment);
 
 	let Status = Command
@@ -126,7 +123,6 @@ pub fn Supervised(
 
 	Policy:&crate::Runtime::Command::Supervise::Policy::Struct,
 ) -> Type<i32> {
-
 	let ProgramOwned = Program.to_string();
 
 	let ArgsOwned:Vec<String> = M!(Texted_List(Args));

@@ -9,6 +9,5 @@
 ///
 /// Returns an error when the hot tables cannot be parsed.
 pub fn Fn(Hot:&str) -> Result<String, String> {
-
 	super::super::Compose::Hot_Text::Fn(Hot)
 }

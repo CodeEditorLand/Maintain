@@ -11,7 +11,6 @@
 
 /// Whether the pass may rewrite `At`.
 pub fn Fn(At:&Path) -> bool {
-
 	for Each in At.components() {
 		match Each {
 			Component::Normal(Name) => {
@@ -28,9 +27,7 @@ pub fn Fn(At:&Path) -> bool {
 
 	if crate::Runtime::Walk::Skip::GeneratedStem::Fn(&M!(Take_Some_Or(
 		At.file_stem().and_then(|Each| Each.to_str()),
-
 		Stem,
-
 		return false
 	))) {
 		return false;

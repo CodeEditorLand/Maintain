@@ -38,7 +38,6 @@ pub mod Read;
 
 /// One pinned upstream repository and its memoized lowerings.
 pub struct Struct {
-
 	/// The opened upstream repository.
 	Repository:Repository,
 
@@ -55,7 +54,6 @@ pub struct Struct {
 use std::cell::RefCell;
 
 use bbtree::unsync::BBTreeMap;
-
 use git2::{Oid, Repository};
 
 use super::Evaluation::SourceInput;

@@ -14,18 +14,14 @@
 
 /// The Exchange executable candidates in priority order.
 fn Candidates(Root:&Path) -> Vec<PathBuf> {
-
 	let Suffix = std::env::consts::EXE_SUFFIX;
 
 	[
 		Root.join("Element/Exchange/Target/debug")
 			.join(format!("Exchange{Suffix}")),
-
 		Root.join("Element/Exchange/Target/release")
 			.join(format!("Exchange{Suffix}")),
-
 		Root.join("Target/debug").join(format!("Exchange{Suffix}")),
-
 		Root.join("Target/release").join(format!("Exchange{Suffix}")),
 	]
 	.to_vec()
@@ -33,7 +29,6 @@ fn Candidates(Root:&Path) -> Vec<PathBuf> {
 
 /// The Exchange executable to run, when one exists.
 pub fn Binary(Root:&Path) -> Option<PathBuf> {
-
 	if let Some(Override) = std::env::var_os("LAND_EXCHANGE_BIN") {
 		let Path = PathBuf::from(Override);
 
@@ -52,7 +47,6 @@ pub fn Binary(Root:&Path) -> Option<PathBuf> {
 /// Returns the missing-binary instruction, or the spawn, wait or non-zero
 /// exit detail with the binary path.
 pub fn Run(Root:&Path) -> Result<(), String> {
-
 	let Binary = Binary(Root).ok_or_else(|| {
 		String::from(
 			"Exchange binary not found (looked in Element/Exchange/Target and \
@@ -65,9 +59,7 @@ pub fn Run(Root:&Path) -> Result<(), String> {
 	let mut Specification = Specification::New(Binary.clone())
 		.With_Arguments([
 			String::from("Generation"),
-
 			String::from("--Root"),
-
 			Root_Text.clone(),
 		])
 		.With_WorkingDirectory(Root.to_path_buf())
@@ -78,9 +70,7 @@ pub fn Run(Root:&Path) -> Result<(), String> {
 
 	println!(
 		"regenerate: Exchange Generation via {} Generation --Root {}",
-
 		Binary.display(),
-
 		Root_Text
 	);
 
@@ -111,9 +101,7 @@ pub fn Run(Root:&Path) -> Result<(), String> {
 		Status::TimedOut => {
 			Err(format!(
 				"{} Generation timed out after {:?}",
-
 				Binary.display(),
-
 				Outcome.Elapsed
 			))
 		},

@@ -4,12 +4,10 @@
 /// source and span digests.
 #[test]
 fn Fn() {
-
 	let Report = crate::Support::Read::Fn(crate::Config::Fixture::Const);
 
 	let Evidence = &crate::Support::Member::Fn(
 		crate::Support::Named::Fn(&Report, "HoverShape"),
-
 		"$provideHover",
 	)
 	.Evidence;
@@ -26,7 +24,6 @@ fn Fn() {
 	// The span begins where the declaration begins, by byte.
 	assert_eq!(
 		Evidence.StartByte as usize,
-
 		crate::Config::Fixture::Const
 			.find("$provideHover")
 			.expect("the fixture declares it")

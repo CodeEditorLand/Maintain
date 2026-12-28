@@ -40,8 +40,6 @@ mod Exclude;
 mod Keep;
 
 pub use Style::Keys::{
-
 	Collect::Transform_TypeScript::Fn as Transform_TypeScript,
-
 	Rule::{Is_Script::Fn as Is_Script, Own_Line::Fn as Own_Line},
 };

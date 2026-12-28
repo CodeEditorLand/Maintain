@@ -2,7 +2,6 @@
 
 #[test]
 fn Fn() {
-
 	let mut Each =
 		Struct::Read(
 			"interface Row { Name: string }\n\nexport const Rows = [] as const satisfies readonly Row[];\n",
@@ -11,12 +10,10 @@ fn Fn() {
 
 	Each.Compose(
 		"Rows",
-
 		Value::Satisfies(
 			Box::new(Value::AsConst(Box::new(Value::Array(vec![Row(
 				"Name", "sky://a",
 			)])))),
-
 			Type::ReadonlyArray(Box::new(Type::Named("Row".to_string()))),
 		),
 	)

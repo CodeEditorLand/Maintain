@@ -12,7 +12,6 @@
 
 /// Run the substitution procedure (`Procedure/Substitute`) for one service.
 pub fn Fn(Service:String, DryRun:bool) -> Type<()> {
-
 	crate::Build::Driver::Substitute::Pipeline::CLI::Fn(&Service, DryRun)
 }
 

@@ -36,12 +36,10 @@ use super::{Compute, Facts, Model::Output, Render};
 /// Input of the language-association domain.
 #[derive(Clone, Debug, Default)]
 pub struct Input {
-
 	pub Root:PathBuf,
 }
 
 impl Input {
-
 	pub fn New(Root:impl Into<PathBuf>) -> Self { Input { Root:Root.into() } }
 }
 
@@ -49,7 +47,6 @@ impl Input {
 pub struct Domain;
 
 impl DerivationDomain for Domain {
-
 	type Input = Input;
 
 	type Output = super::Model::Output;
@@ -71,21 +68,15 @@ impl DerivationDomain for Domain {
 
 		let Parts = [
 			Part::Text(Self::ID),
-
 			Part::Text(Self::VERSION),
-
 			Part::Text(&Contribution_Text),
-
 			Part::Bare(Input.Root.join(Facts::Supplemental_Path)),
 		];
 
 		Hosted::Derivation::Incremental::Fingerprint_Of(
 			Self::ID,
-
 			Self::VERSION,
-
 			&Input.Root.to_string_lossy(),
-
 			&Parts,
 		)
 	}
@@ -112,11 +103,8 @@ impl DerivationDomain for Domain {
 
 			Context.Finding(
 				Severity,
-
 				Each.Code.as_str(),
-
 				Each.Message.as_str(),
-
 				Each.Subject.as_deref(),
 			);
 		}
@@ -152,7 +140,6 @@ impl DerivationDomain for Domain {
 pub fn Derive(
 	Root:&Path,
 ) -> Result<Hosted::Derivation::Outcome<Output>, Error> {
-
 	crate::Derivation::Catalog::Shared_Machine()
 		.Derive::<Domain>(&Input::New(Root))
 }
@@ -160,7 +147,6 @@ pub fn Derive(
 /// Derive and write changed artifacts write-if-changed through the shared
 /// catalog machine.
 pub fn Emit(Root:&Path) -> Result<Hosted::Derivation::Emission<Output>, Error> {
-
 	crate::Derivation::Catalog::Shared_Machine()
 		.Emit::<Domain>(&Input::New(Root))
 }

@@ -19,7 +19,6 @@ pub const Output_Schema:&str = "Land.CommandWire/1";
 /// and the canonical wire string.
 #[derive(Debug, Clone, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
 pub struct WireRow {
-
 	/// Typed command-enum variant name (for example `ReadFile`).
 	pub Variant:String,
 
@@ -37,7 +36,6 @@ pub struct WireRow {
 /// One derived command table.
 #[derive(Debug, Clone, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
 pub struct Table {
-
 	/// Table name (`ReactorCommands` or `ReactorDomainCommands`).
 	pub Name:String,
 
@@ -51,7 +49,6 @@ pub struct Table {
 /// Typed output of the command-wire derivation.
 #[derive(Debug, Clone, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
 pub struct Output {
-
 	/// Schema tag (`Land.CommandWire/1`).
 	pub Schema:String,
 

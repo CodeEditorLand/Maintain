@@ -13,7 +13,6 @@ pub(crate) fn Fn(
 
 	DryRun:bool,
 ) -> Type<()> {
-
 	let Borrowed:Vec<&str> = Args.iter().map(|Each| Each.as_str()).collect();
 
 	let Printed:Vec<String> = Args
@@ -22,7 +21,6 @@ pub(crate) fn Fn(
 			match Secrets
 				.iter()
 				.any(|Secret| !Secret.is_empty() && Secret == Each)
-
 			{
 				true => String::from("***"),
 
@@ -45,9 +43,7 @@ pub(crate) fn Fn(
 				_ => {
 					Err(Enum::Command(format!(
 						"{}: {}",
-
 						Program,
-
 						Done.Stderr.trim()
 					)))
 				},

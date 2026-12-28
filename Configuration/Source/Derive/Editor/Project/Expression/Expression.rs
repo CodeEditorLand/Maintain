@@ -17,7 +17,6 @@
 #[derive(Serialize, Deserialize, Clone, Debug, PartialEq)]
 #[serde(tag = "Kind")]
 pub enum Enum {
-
 	/// Read a field from a value: `target.name`.
 	Member {
 		/// The value the field is read from.

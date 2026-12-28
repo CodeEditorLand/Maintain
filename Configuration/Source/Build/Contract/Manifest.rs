@@ -18,7 +18,6 @@
 /// The `[package]` section of a `Cargo.toml`.
 #[derive(Deserialize, Debug)]
 pub struct Struct {
-
 	/// The metadata within the `package` section.
 	#[serde(rename = "package")]
 	Package:Meta::Struct,

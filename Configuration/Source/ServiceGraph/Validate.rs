@@ -35,7 +35,6 @@ pub fn Fn(
 
 	Options:&crate::ServiceGraph::Options::Struct,
 ) -> Result<crate::ServiceGraph::Result::Struct, String> {
-
 	let Graph = crate::ServiceGraph::BuildWorkbenchGraph::Fn(Root, Options)?;
 
 	let Analysis = crate::ServiceGraph::AnalyzeWorkbenchGraph::Fn(&Graph);
@@ -49,12 +48,9 @@ pub fn Fn(
 	for Key in &Bag.UnpopulatedReads {
 		Error(
 			&mut Findings,
-
 			"bag-unpopulated-read",
-
 			format!(
 				"__CEL_SERVICES__.{Key} is read by {} but CELExposeAccessor never populates it",
-
 				Readers(&Bag, Key)
 			),
 		);
@@ -63,12 +59,9 @@ pub fn Fn(
 	for Key in &Bag.UndeclaredReads {
 		Warn(
 			&mut Findings,
-
 			"bag-undeclared-read",
-
 			format!(
 				"__CEL_SERVICES__.{Key} is read by {} but is not declared in CelServicesProbe; add it to the authored Services manifest and regenerate",
-
 				Readers(&Bag, Key)
 			),
 		);
@@ -77,9 +70,7 @@ pub fn Fn(
 	for Key in &Bag.DeclaredNotPopulated {
 		Warn(
 			&mut Findings,
-
 			"bag-declared-not-populated",
-
 			format!(
 				"CelServicesProbe declares {Key} but CELExposeAccessor never populates it"
 			),
@@ -95,7 +86,6 @@ pub fn Fn(
 			None => {
 				format!(
 					"CELExposeAccessor resolves {} which matches no service fact",
-
 					Exposed.symbol
 				)
 			},
@@ -103,7 +93,6 @@ pub fn Fn(
 			Some(Service) => {
 				format!(
 					"CELExposeAccessor exposes {} ({Service}) but no registerSingleton / collection.set registrant provides it",
-
 					Exposed.symbol
 				)
 			},
@@ -115,12 +104,9 @@ pub fn Fn(
 	for Call in &Graph.Unresolved {
 		Error(
 			&mut Findings,
-
 			"di-unresolved-registration",
-
 			format!(
 				"{}({}, {}) in {} resolves to no service fact",
-
 				Call.kind, Call.symbol, Call.implementation, Call.module
 			),
 		);
@@ -129,16 +115,11 @@ pub fn Fn(
 	for Missing in &Tauri.MissingProviders {
 		Error(
 			&mut Findings,
-
 			"tauri-unmanaged-state",
-
 			format!(
 				"State<'_, {}> is consumed by {} but no derived .manage() provider registers {}",
-
 				Missing.Type,
-
 				Missing.files.join(", "),
-
 				Missing.Type
 			),
 		);
@@ -147,12 +128,9 @@ pub fn Fn(
 	for Unresolved in &Tauri.UnresolvedProviders {
 		Warn(
 			&mut Findings,
-
 			"tauri-unresolved-provider",
-
 			format!(
 				".manage({}) in {} has no type derivable from the Rust source; a State<T> consumer of that type would fail the gate",
-
 				Unresolved.expression, Unresolved.file
 			),
 		);
@@ -169,7 +147,6 @@ pub fn Fn(
 					.map(|Registration| {
 						format!(
 							"{} by {}",
-
 							Registration.mode, Registration.registrant
 						)
 					})
@@ -180,12 +157,9 @@ pub fn Fn(
 
 		Warn(
 			&mut Findings,
-
 			"di-unused-service",
-
 			format!(
 				"{} ({}, side={}) has 0 dependents; {Registrations}",
-
 				Service.id, Service.module, Service.side
 			),
 		);
@@ -194,14 +168,10 @@ pub fn Fn(
 	for Duplicate in &Analysis.DuplicateIDs {
 		Warn(
 			&mut Findings,
-
 			"di-duplicate-service-id",
-
 			format!(
 				"service id {} is declared in {}",
-
 				Duplicate.value,
-
 				Duplicate
 					.modules
 					.iter()
@@ -217,14 +187,10 @@ pub fn Fn(
 	for Duplicate in &Analysis.DuplicateSymbols {
 		Warn(
 			&mut Findings,
-
 			"di-duplicate-symbol",
-
 			format!(
 				"decorator symbol {} is declared in {}",
-
 				Duplicate.value,
-
 				Duplicate
 					.modules
 					.iter()
@@ -240,14 +206,10 @@ pub fn Fn(
 	if !Analysis.DynamicOnly.is_empty() {
 		Warn(
 			&mut Findings,
-
 			"di-dynamic-only-registration",
-
 			format!(
 				"{} consumed services have no statically resolved registrant: {}",
-
 				Analysis.DynamicOnly.len(),
-
 				Analysis
 					.DynamicOnly
 					.iter()
@@ -261,12 +223,9 @@ pub fn Fn(
 	if !Analysis.MultiRegistrant.is_empty() {
 		Warn(
 			&mut Findings,
-
 			"di-multi-registrant",
-
 			format!(
 				"{} services are registered by more than one module (entry/standalone overrides included)",
-
 				Analysis.MultiRegistrant.len()
 			),
 		);
@@ -275,14 +234,10 @@ pub fn Fn(
 	if !Bag.UnreadAccessorKeys.is_empty() {
 		Warn(
 			&mut Findings,
-
 			"bag-unread-accessor-key",
-
 			format!(
 				"{} of {} accessor keys are not read from __CEL_SERVICES__ by Sky/Wind source (classes, aliases and external consumers included)",
-
 				Bag.UnreadAccessorKeys.len(),
-
 				Bag.AccessorKeys.len()
 			),
 		);
@@ -297,7 +252,6 @@ pub fn Fn(
 
 		for Entry in
 			crate::ServiceGraph::DisabledImpact::Fn(&Graph, &WitnessModules)
-
 		{
 			let Preview = Entry
 				.consumersOutside
@@ -315,14 +269,10 @@ pub fn Fn(
 
 			Warn(
 				&mut Findings,
-
 				"di-witness-disable-impact",
-
 				format!(
 					"disabling the Disable::Witness modules would leave {} without registrant while {} outside modules still consume it: {Preview}{Suffix}",
-
 					Entry.service,
-
 					Entry.consumersOutside.len()
 				),
 			);
@@ -448,7 +398,6 @@ pub fn Fn(
 }
 
 fn Readers(Bag:&crate::ServiceGraph::Bag::Struct, Key:&str) -> String {
-
 	Bag.Readers
 		.get(Key)
 		.map(|Files| Files.iter().cloned().collect::<Vec<_>>().join(", "))
@@ -462,7 +411,6 @@ fn Error(
 
 	Message:String,
 ) {
-
 	Findings.push(crate::ServiceGraph::Model::Finding {
 		id:ID.to_string(),
 
@@ -479,7 +427,6 @@ fn Warn(
 
 	Message:String,
 ) {
-
 	Findings.push(crate::ServiceGraph::Model::Finding {
 		id:ID.to_string(),
 

@@ -13,7 +13,6 @@
 /// How an imported binding is taken from its target module.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Enum {
-
 	/// A named import: `import { Name } from '...'`.
 	Named,
 

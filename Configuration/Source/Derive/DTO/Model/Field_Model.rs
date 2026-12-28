@@ -12,7 +12,6 @@
 /// One serialized struct field.
 #[derive(Debug, Clone)]
 pub struct Struct {
-
 	/// The Rust field name.
 	pub Rust_Name:String,
 

@@ -14,7 +14,6 @@ pub(crate) mod New;
 
 /// One derived directory in a `ModuleTree!` expansion.
 pub(crate) struct Struct {
-
 	/// Child directories, sorted by module name.
 	pub(crate) Directories:std::collections::BTreeMap<String, Struct>,
 

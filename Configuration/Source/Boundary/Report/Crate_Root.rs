@@ -11,7 +11,6 @@
 
 /// Resolve the Maintain crate root from either LandRoot or MaintainRoot.
 pub(in crate::Boundary) fn Fn(LandRoot:&Path) -> PathBuf {
-
 	let Candidate = LandRoot.join("Element/Maintain");
 
 	match Candidate.is_dir() {

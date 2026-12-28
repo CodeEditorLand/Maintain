@@ -4,7 +4,6 @@
 /// `Refused` step.
 #[test]
 fn Fn() {
-
 	let mut PlannedSteps = crate::Support::Planned::Fn();
 
 	let mut Step = PlannedSteps.remove(0);
@@ -23,7 +22,6 @@ fn Fn() {
 			.find(|Each| Each.ID == "Procedure/Export/widget")
 			.expect("the fabricated step survives")
 			.Outcome,
-
 		"Refused"
 	);
 
@@ -31,7 +29,6 @@ fn Fn() {
 
 	assert_eq!(
 		Cause, "unknown export hook: widget",
-
 		"the refusal names the unknown hook, got: {Cause}"
 	);
 }

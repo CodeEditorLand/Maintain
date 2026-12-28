@@ -3,16 +3,13 @@
 /// Every Common IPC channel wire is an entry and a channel method.
 #[test]
 fn Fn() {
-
 	let Model = crate::Support::Model::Fn();
 
 	let Wires = IPCChannel::Enum::All();
 
 	assert_eq!(
 		Wires.len(),
-
 		Policy::Pin::ChannelCount::Const,
-
 		"IPC channel wires"
 	);
 
@@ -37,9 +34,7 @@ fn Fn() {
 
 		assert_eq!(
 			Entry.ChannelID.as_ref().map(|Each| Each.AsStr().to_string()),
-
 			Some(format!("IPC/{Prefix}")),
-
 			"{Wire} channel id"
 		);
 
@@ -52,7 +47,6 @@ fn Fn() {
 				.Methods
 				.iter()
 				.any(|Each| Each == Method),
-
 			"{Wire} method {Method} missing from IPC/{Prefix}"
 		);
 	}
@@ -74,7 +68,6 @@ use Common::{
 		Validate,
 	},
 };
-
 use LibraryMaintain::{
 	Build::Contract::Fact,
 	Codegen::{

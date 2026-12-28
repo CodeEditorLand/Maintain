@@ -5,7 +5,6 @@
 /// missing candidates rather than silently presented as full coverage.
 #[test]
 fn Fn() {
-
 	let Text = crate::Support::Pinned::Fn(
 		"vs/workbench/api/common/extHost.common.services.ts",
 	);
@@ -20,7 +19,6 @@ fn Fn() {
 				&& Each.Implementation == "ExtHostCommands"
 				&& Each.Lifecycle == "Eager"
 		}),
-
 		"an eager registration is read with its contract and implementation"
 	);
 
@@ -28,7 +26,6 @@ fn Fn() {
 		Records.iter().any(|Each| {
 			Each.Service == "ILoggerService" && Each.Lifecycle == "Delayed"
 		}),
-
 		"a delayed registration keeps its lifecycle"
 	);
 
@@ -58,7 +55,6 @@ fn Fn() {
 				&& Each.Kind == "Collection"
 				&& Each.Lifecycle == "Instance"
 		}),
-
 		"a services.set binding is a collection edge with an instance lifecycle"
 	);
 
@@ -68,7 +64,6 @@ fn Fn() {
 				&& Each.Implementation == "productService"
 				&& Each.Kind == "Collection"
 		}),
-
 		"the first services.set binding is read"
 	);
 
@@ -80,9 +75,7 @@ fn Fn() {
 
 	assert_eq!(
 		ServerReceipt.Unsupported,
-
 		ServerReceipt.Candidate - ServerReceipt.Recognized,
-
 		"the receipt's unsupported count is the difference"
 	);
 
@@ -92,7 +85,6 @@ fn Fn() {
 	// sites rather than hiding them.
 	assert!(
 		ServerReceipt.Unsupported > 0,
-
 		"serverServices.ts carries registrations the extractor cannot read"
 	);
 
@@ -102,21 +94,17 @@ fn Fn() {
 	// and Candidate, so the receipt undercounts the source's call sites.
 	assert_eq!(
 		ServerReceipt.Recognized as usize,
-
 		Bindings.len(),
-
 		"the receipt's recognized count agrees with the records it produced"
 	);
 
 	assert!(
 		(ServerReceipt.Candidate as usize) >= Bindings.len(),
-
 		"every recognized binding is counted as a candidate"
 	);
 
 	assert!(
 		!Bindings.iter().any(|Each| Each.Service == "IServerTelemetryService"),
-
 		"the telemetry bindings inside the if/else block are omitted"
 	);
 }

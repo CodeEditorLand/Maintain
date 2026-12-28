@@ -8,7 +8,6 @@ pub(in crate::Query::Exchange) fn Fn(
 
 	Identity:&str,
 ) -> Type<PathBuf> {
-
 	match Digest::Type::Parse(Identity).is_some() {
 		true => {},
 
@@ -28,5 +27,4 @@ use std::path::{Path, PathBuf};
 use Identity::Digest;
 
 use crate::Runtime::Error::Result::Type;
-
 use super::super::Contract::Error::Fn as Error;

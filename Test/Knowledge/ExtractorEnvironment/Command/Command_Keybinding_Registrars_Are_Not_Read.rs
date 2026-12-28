@@ -9,13 +9,11 @@
 #[test]
 #[ignore = "Derive::Command::Extract Limits: registerCommandAndKeybindingRule is not classified"]
 fn Fn() {
-
 	assert!(
 		CommandExtract::Fn::Fn(
 			&crate::Support::Pinned::Fn(
 				"vs/workbench/browser/actions/windowActions.ts"
 			),
-
 			"windowActions.ts"
 		)
 		.expect("the module is extracted")
@@ -25,7 +23,6 @@ fn Fn() {
 			Each.Command
 				== "workbench.action.quickOpenNavigateNextInRecentFilesPicker"
 		}),
-
 		"the keybinding rule's id would be read when the registrar is classified and the const resolved"
 	);
 }

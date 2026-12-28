@@ -8,7 +8,6 @@
 /// Returns an error string when writing the obligations or the workaround
 /// rows fails.
 pub fn Fn(Store:&Path) -> Result<(usize, usize), String> {
-
 	let Rows = super::Rows::Fn();
 
 	let Causes = super::Obligations::Fn();
@@ -18,18 +17,12 @@ pub fn Fn(Store:&Path) -> Result<(usize, usize), String> {
 	Ok((
 		Store::Workflow::Workaround::Write_With::Fn(
 			Store,
-
 			&Rows,
-
 			Rows.len(),
-
 			0,
-
 			"maintain:workaround",
-
 			"workarounds",
 		)?,
-
 		Obligation_Count,
 	))
 }

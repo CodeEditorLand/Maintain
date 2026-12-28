@@ -2,7 +2,6 @@
 
 /// Write the profile marker.
 pub(crate) fn Fn(At:&Path, Text:&str, DryRun:bool) -> Type<()> {
-
 	println!("marker\twrite\t{}", At.display());
 
 	match DryRun {

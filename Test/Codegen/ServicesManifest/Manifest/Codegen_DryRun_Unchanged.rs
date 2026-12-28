@@ -3,12 +3,10 @@
 /// The committed Services declarations equal the generator output.
 #[test]
 fn Fn() {
-
 	let (Root, _) = crate::Support::Load::Fn();
 
 	assert!(
 		!Services::Run::Fn(&Root, true).expect("services dry run"),
-
 		"Services.d.ts is out of date; run Maintain Codegen Services"
 	);
 }

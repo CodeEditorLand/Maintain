@@ -3,7 +3,6 @@
 /// A context whose handlers fail safely without touching the tree: the store
 /// is absent, the contract file is absent and the Rest binary is absent.
 pub(crate) fn Fn() -> (Substitute::Contract::Context::Struct, PathBuf) {
-
 	let Root = std::env::temp_dir()
 		.join(format!("maintain-substitute-dispatch-{}", std::process::id()));
 
@@ -25,5 +24,4 @@ pub(crate) fn Fn() -> (Substitute::Contract::Context::Struct, PathBuf) {
 use std::path::PathBuf;
 
 use bbtree::unsync::BBTreeMap;
-
 use LibraryMaintain::Build::Driver::Substitute;

@@ -84,7 +84,7 @@ not expanded recursively.
 | `DefaultFlavor`, `DefaultFlavorLinks`  | Shell default flavor list, plain and linked               |
 | `CargoProfile`, `CargoProfileCode`     | Cargo profile name, plain and code-formatted              |
 | `CargoFeatures`                        | Cargo feature list                                        |
-| `LandRoute`, `LandRouteCode`           | [Wind][Wind] 🍃 route id                                   |
+| `LandRoute`, `LandRouteCode`           | [Wind][Wind] 🍃 route id                                  |
 | `Product`, `ProductCode`               | [Rest][Rest] ⛱️ product name                              |
 | `Pack`, `PackCode`, `Boot`, `BootCode` | Route pack and boot flags                                 |
 | `AtAGlanceTable`                       | Route property table                                      |
@@ -132,7 +132,7 @@ not expanded recursively.
 | `ShellPage`, `ShellPageCode`             | Shell page source path                   |
 | `WorkbenchEntry`, `WorkbenchEntryCode`   | Workbench entry source path              |
 | `Pack`, `PackCode`, `Boot`, `BootCode`   | Default pack and boot values             |
-| `LandRoute`, `LandRouteCode`             | Default [Wind][Wind] 🍃 route id          |
+| `LandRoute`, `LandRouteCode`             | Default [Wind][Wind] 🍃 route id         |
 | `ProfilesCount`                          | Profiles that select this shell variant  |
 | `AtAGlanceTable`                         | Shell property table                     |
 | `RoutingTiersTable`                      | Resolved `Tier*` table                   |

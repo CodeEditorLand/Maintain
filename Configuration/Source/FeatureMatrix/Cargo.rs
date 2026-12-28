@@ -21,7 +21,6 @@ use std::{collections::BTreeMap, path::Path};
 /// Mountain's feature table plus cfg-reference counts.
 #[derive(Clone, Debug)]
 pub struct Manifest {
-
 	pub Features:BTreeMap<String, Vec<String>>,
 
 	pub Default:Vec<String>,
@@ -30,7 +29,6 @@ pub struct Manifest {
 }
 
 impl Manifest {
-
 	/// Whether `Name` is a member of the `default` feature set.
 	pub fn Default_Member(&self, Name:&str) -> bool {
 		self.Default.iter().any(|Each| Each == Name)
@@ -57,7 +55,6 @@ impl Manifest {
 /// Returns a message naming the manifest or tree when it cannot be read or
 /// parsed.
 pub fn Read(Root:&Path) -> Result<Manifest, String> {
-
 	let At = Root.join(super::Contract::MountainManifest);
 
 	let Text = std::fs::read_to_string(&At)
@@ -97,7 +94,6 @@ pub fn Read(Root:&Path) -> Result<Manifest, String> {
 
 /// Count `feature = "<Name>"` occurrences in every Rust source under `At`.
 fn Cfg_Refs(At:&Path) -> Result<BTreeMap<String, usize>, String> {
-
 	let mut Out:BTreeMap<String, usize> = BTreeMap::new();
 
 	let mut Pending = vec![At.to_path_buf()];
@@ -139,7 +135,6 @@ fn Cfg_Refs(At:&Path) -> Result<BTreeMap<String, usize>, String> {
 						|| Bytes[Start - 1] == b'_');
 
 				let Following_Ok = Mut >= Bytes.len()
-
 					|| !(Bytes[Mut].is_ascii_alphanumeric()
 						|| Bytes[Mut] == b'_');
 
@@ -152,7 +147,6 @@ fn Cfg_Refs(At:&Path) -> Result<BTreeMap<String, usize>, String> {
 				let mut Index = Mut;
 
 				while Index < Bytes.len() && Bytes[Index].is_ascii_whitespace()
-
 				{
 					Index += 1;
 				}
@@ -166,7 +160,6 @@ fn Cfg_Refs(At:&Path) -> Result<BTreeMap<String, usize>, String> {
 				Index += 1;
 
 				while Index < Bytes.len() && Bytes[Index].is_ascii_whitespace()
-
 				{
 					Index += 1;
 				}
@@ -188,7 +181,6 @@ fn Cfg_Refs(At:&Path) -> Result<BTreeMap<String, usize>, String> {
 				if End > Name_Start {
 					if let Ok(Name) =
 						std::str::from_utf8(&Bytes[Name_Start..End])
-
 					{
 						*Out.entry(Name.to_string()).or_insert(0) += 1;
 					}
@@ -204,6 +196,5 @@ fn Cfg_Refs(At:&Path) -> Result<BTreeMap<String, usize>, String> {
 
 /// First occurrence of `Needle` in `Haystack`.
 fn Find(Haystack:&[u8], Needle:&[u8]) -> Option<usize> {
-
 	Haystack.windows(Needle.len()).position(|Each| Each == Needle)
 }

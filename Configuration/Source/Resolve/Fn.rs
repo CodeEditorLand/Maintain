@@ -19,7 +19,6 @@
 ///
 /// Returns any `Fault::Enum` from `Load::Fn`.
 pub fn Fn(Path:&Path) -> Result<Vec<Candidate::Struct>, Fault::Enum> {
-
 	let Fact = super::Load::Fn(Path)?;
 
 	let mut Out:Vec<Candidate::Struct> = Fact

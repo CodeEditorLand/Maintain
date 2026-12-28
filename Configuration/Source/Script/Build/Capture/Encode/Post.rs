@@ -2,30 +2,19 @@
 
 /// Post one payload with `curl`, through the one command seam.
 pub(crate) fn Fn(LandRoot:&Path, URL:&str, Payload:&str) -> Type<()> {
-
 	let Done = Command::Run::Fn(
 		"curl",
-
 		&[
 			"--silent",
-
 			"--show-error",
-
 			"--max-time",
-
 			"3",
-
 			"-H",
-
 			"Content-Type: application/json",
-
 			"-d",
-
 			Payload,
-
 			URL,
 		],
-
 		LandRoot,
 	)?;
 

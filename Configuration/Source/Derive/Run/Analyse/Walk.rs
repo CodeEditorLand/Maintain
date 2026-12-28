@@ -11,7 +11,6 @@
 
 /// Collect every type one instruction constructs or names.
 pub(crate) fn Fn(Instruction:&Instruction, Into:&mut Vec<String>) {
-
 	match Instruction {
 		crate::Derive::Editor::Project::Expression::Instruction::Enum::Return { Value }
 

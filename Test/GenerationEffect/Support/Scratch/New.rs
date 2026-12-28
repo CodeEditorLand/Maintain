@@ -1,12 +1,10 @@
 //! # Test::GenerationEffect::Support::Scratch::New: Create an empty scratch root.
 
 impl super::Struct {
-
 	/// Create an empty scratch root.
 	pub(crate) fn New(Name:&str) -> Self {
 		let Root = std::env::temp_dir().join(format!(
 			"land-generation-effect-{Name}-{}",
-
 			std::process::id()
 		));
 

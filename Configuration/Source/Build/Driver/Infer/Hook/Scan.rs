@@ -3,12 +3,10 @@
 /// The `scan` hook: the pinned upstream root must exist; digest the scan
 /// input over the profile and the upstream address.
 pub(crate) fn Fn(Context:&Context) -> Result<Outcome, String> {
-
 	let Upstream = Context.Root.join("Dependency/Microsoft/Dependency/Editor");
 
 	M!(Guard(
 		Upstream.is_dir(),
-
 		format!("upstream absent: {}", Upstream.display())
 	));
 
@@ -17,7 +15,6 @@ pub(crate) fn Fn(Context:&Context) -> Result<Outcome, String> {
 
 		Digest:Projective::File::Digest_Of::Fn(&format!(
 			"scan|{}|Dependency/Microsoft/Dependency/Editor",
-
 			Context.Profile
 		)),
 
@@ -49,5 +46,4 @@ use crate::Build::Driver::{
 	},
 	Procedure::{Handler::Type as Handler, Outcome::Struct as Outcome},
 };
-
 use self::Fn as Scan;

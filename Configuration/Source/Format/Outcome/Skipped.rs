@@ -9,7 +9,6 @@
 //! - One leaf of `Format::Outcome`; the parent module owns the shared contract.
 
 impl Struct {
-
 	/// The record of a pass that left a file alone.
 	pub fn Skipped(Target:&crate::Format::Target::Struct) -> Self {
 		Self {

@@ -42,7 +42,6 @@ pub fn Classify(
 
 	ExtensionHost:&str,
 ) -> Result<Flavor, String> {
-
 	if Workbench == "None" {
 		return Ok(Flavor::Headless);
 	}
@@ -88,7 +87,6 @@ pub fn Classify(
 ///
 /// Returns a message naming the unknown label.
 pub fn Parse(Label:&str) -> Result<Flavor, String> {
-
 	Flavor::Parse(Label)
 		.ok_or_else(|| format!("unknown conformance flavor `{Label}`"))
 }

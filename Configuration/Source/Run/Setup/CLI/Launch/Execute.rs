@@ -23,7 +23,6 @@ pub(crate) fn Fn(
 
 	RunArgs:&[String],
 ) -> Type<()> {
-
 	// Whether the profile kind is a debug run.
 	let IsDebug = crate::Configuration::Profile::Kind::Is_Debug(Name);
 
@@ -40,7 +39,6 @@ pub(crate) fn Fn(
 
 	crate::Build::Driver::CLI::Environment::Publish_Environment::Fn(
 		&LandRoot,
-
 		&mut EnvironmentVariables,
 	);
 
@@ -48,7 +46,6 @@ pub(crate) fn Fn(
 	// Tauri uses, including routes that do not start a Tauri child.
 	crate::Icon::Workbench::Publish_Environment(
 		&LandRoot,
-
 		&EnvironmentVariables,
 	)
 	.map_err(|Cause| Enum::Refused(format!("workbench icon: {Cause}")))?;
@@ -72,7 +69,6 @@ pub(crate) fn Fn(
 	if IsDebug {
 		let Extra = crate::Build::Driver::CLI::Stage::Prepare_Tauri_Dev::Fn(
 			&LandRoot,
-
 			&EnvironmentVariables,
 		)?;
 
@@ -85,9 +81,7 @@ pub(crate) fn Fn(
 	// leaving a caller-supplied `--features`/`-f` untouched.
 	crate::Build::Driver::CLI::Stage::Tauri_Command::Forward_Cargo_Features(
 		&mut CommandArgs,
-
 		"dev",
-
 		EnvironmentVariables.get("CargoFeatures").map(String::as_str),
 	);
 
@@ -152,15 +146,10 @@ pub(crate) fn Fn(
 
 			Stream::Supervised(
 				ShellCommand.as_str(),
-
 				&SeamArgs,
-
 				&SeamCWD,
-
 				&SeamEnvironment,
-
 				&**Generation,
-
 				&Policy,
 			)
 		},
@@ -168,11 +157,8 @@ pub(crate) fn Fn(
 		None => {
 			Stream::Fn(
 				ShellCommand.as_str(),
-
 				&SeamArgs,
-
 				&SeamCWD,
-
 				&SeamEnvironment,
 			)
 		},
@@ -180,7 +166,6 @@ pub(crate) fn Fn(
 	.map_err(|Cause| {
 		Enum::Command(format!(
 			"Failed to execute run command ({}): {}",
-
 			ShellCommand, Cause
 		))
 	})?;

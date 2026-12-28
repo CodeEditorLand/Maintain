@@ -12,7 +12,6 @@
 /// One derived reverse route fact.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct Struct {
-
 	/// The Mountain/Sky wire key.
 	pub Key:String,
 

@@ -19,7 +19,6 @@ pub(crate) fn Fn(
 
 	Watched:&mut usize,
 ) -> Result<(), String> {
-
 	let Filter = Words.get(1).cloned();
 
 	for Each in Store::Inventory::Keybinding::Read(&Path)? {
@@ -35,17 +34,11 @@ pub(crate) fn Fn(
 
 		println!(
 			"{} key={} when={} platform={} module={}:{}",
-
 			Each.Command,
-
 			Each.Key,
-
 			Each.When,
-
 			Each.Platform,
-
 			Each.Module,
-
 			Each.Line.unwrap_or(0)
 		);
 	}

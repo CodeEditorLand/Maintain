@@ -38,7 +38,6 @@ pub const SCHEMA_ARTIFACT:&str = "land.scenario-runner.schema/1";
 /// Report status vocabulary.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
 pub enum Status {
-
 	/// The step met its expectation.
 	#[serde(rename = "PASS")]
 	Pass,
@@ -61,7 +60,6 @@ pub enum Status {
 }
 
 impl Status {
-
 	/// The report spelling of this status.
 	pub fn Label(&self) -> &'static str {
 		match self {

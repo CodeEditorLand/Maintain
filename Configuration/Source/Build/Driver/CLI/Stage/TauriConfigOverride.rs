@@ -33,7 +33,6 @@ pub(crate) fn Fn(
 
 	Icons:Option<&crate::Icon::Set::Struct>,
 ) -> Result<String, String> {
-
 	let CWD = std::env::current_dir().map_err(|Cause| {
 		format!("TauriConfigOverride: no working directory: {Cause}")
 	})?;
@@ -144,14 +143,12 @@ fn Apply_Profile_Capability(
 
 	Config:&mut serde_json::Value,
 ) -> Result<(), String> {
-
 	let Flag = |Value:&str| matches!(Value, "1" | "true" | "TRUE" | "True");
 
 	let Opt_In = Environment
 		.get(crate::Tools::TauriSurface::PROFILE_ACL_ENV)
 		.map(|Value| Flag(Value.as_str()))
 		.unwrap_or(false)
-
 		|| std::env::var(crate::Tools::TauriSurface::PROFILE_ACL_ENV)
 			.map(|Value| Flag(Value.as_str()))
 			.unwrap_or(false);
@@ -202,7 +199,6 @@ fn Apply_Profile_Capability(
 /// empty string disables it without a config schema change. `tauri dev`
 /// never runs `beforeBuildCommand`, so the shared Run override is unaffected.
 fn Blank_Before_Build(Config:&mut serde_json::Value) {
-
 	Config["build"]["beforeBuildCommand"] = serde_json::json!("");
 }
 
@@ -211,7 +207,6 @@ fn Apply_Icons(
 
 	Icons:Option<&crate::Icon::Set::Struct>,
 ) {
-
 	if let Some(Icons) = Icons {
 		Config["bundle"]["icon"] = serde_json::json!(Icons.Bundle);
 
@@ -226,7 +221,6 @@ mod tests {
 	use std::path::PathBuf;
 
 	use super::{Apply_Icons, Blank_Before_Build};
-
 	use crate::Icon::{Set::Struct as IconSet, Variant::Enum as IconVariant};
 
 	#[test]
@@ -252,7 +246,6 @@ mod tests {
 
 		Apply_Icons(
 			&mut Config,
-
 			Some(&IconSet {
 				Variant:IconVariant::RustOnly,
 
@@ -268,13 +261,11 @@ mod tests {
 
 		assert_eq!(
 			Config["bundle"]["icon"][0],
-
 			"Target/Icon/rustonly/32x32.png"
 		);
 
 		assert_eq!(
 			Config["app"]["trayIcon"]["iconPath"],
-
 			"Target/Icon/rustonly/icon.png"
 		);
 
@@ -326,5 +317,4 @@ use crate::{
 		Error::{Enum, Result::Type},
 	},
 };
-
 use self::Fn as TauriConfigOverride;

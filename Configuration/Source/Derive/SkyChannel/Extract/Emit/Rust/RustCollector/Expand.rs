@@ -11,7 +11,6 @@
 //!   parent module owns the shared contract.
 
 impl Struct<'_> {
-
 	/// The concrete `sky://` wires a target names; a `format!` prefix expands
 	/// to every `Events` wire that starts with it.
 	pub(crate) fn Expand(&self, Target:&Target) -> Vec<String> {
@@ -31,17 +30,14 @@ impl Struct<'_> {
 					.Events
 					.iter()
 					.filter(|Each| Each.Wire.starts_with(Prefix))
-
 				{
 					let Suffix = &Each.Wire[Prefix.len()..];
 
 					if !self.Suffixes.is_empty()
-
 						&& !self
 							.Suffixes
 							.iter()
 							.any(|Candidate| Candidate.as_str() == Suffix)
-
 					{
 						continue;
 					}

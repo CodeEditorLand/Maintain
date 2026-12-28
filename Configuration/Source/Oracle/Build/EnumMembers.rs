@@ -11,7 +11,6 @@
 
 /// Collect an enum's members.
 pub(crate) fn Fn(Sheet:&Sheet, Enum:&TSEnumDeclaration) -> Vec<Member> {
-
 	let mut Members:Vec<Member> = Vec::new();
 
 	for Each in &Enum.body.members {

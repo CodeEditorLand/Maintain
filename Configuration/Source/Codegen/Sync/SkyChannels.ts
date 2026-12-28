@@ -5,7 +5,6 @@ export type SkyChannelName = (typeof SkyChannels)[number]["Name"];
 
 export const SkyChannels = [
 	{
-
 		"EmittedFrom": [""],
 
 		"ListenedFromSky": false,

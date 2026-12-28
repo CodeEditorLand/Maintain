@@ -12,14 +12,12 @@
 
 /// Render the channel stub mirror (rows + sentinel-hydrating loader).
 pub fn Fn(Rows:&[Row::Struct]) -> Type<String> {
-
 	let mut Sorted:Vec<&Row::Struct> = Rows.iter().collect();
 
 	Sorted.sort_by(|Left, Right| Left.Channel.cmp(&Right.Channel));
 
 	let Patches:[(String, Value); 1] = [(
 		"StubRows".to_string(),
-
 		Value::Array_Inline({
 			let Eliminated:Vec<Value> = Sorted
 				.iter()
@@ -27,13 +25,10 @@ pub fn Fn(Rows:&[Row::Struct]) -> Type<String> {
 					Value::InlineObject(vec![
 						(
 							"Channel".to_string(),
-
 							Value::String(Each.Channel.clone()),
 						),
-
 						(
 							"Methods".to_string(),
-
 							Value::Raw(Each.Methods.clone()),
 						),
 					])

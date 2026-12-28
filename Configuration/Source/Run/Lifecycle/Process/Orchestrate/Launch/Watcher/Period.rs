@@ -13,7 +13,6 @@
 
 /// The snapshot period of a watcher, from `MAINTAIN_WATCH_INTERVAL_MS`.
 pub fn Fn() -> Duration {
-
 	Duration::from_millis(
 		Hosted::Environment::Read::String("MAINTAIN_WATCH_INTERVAL_MS")
 			.and_then(|Each| Each.trim().parse::<u64>().ok())

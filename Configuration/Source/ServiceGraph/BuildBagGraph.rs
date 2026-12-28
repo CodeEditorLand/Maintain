@@ -25,7 +25,6 @@ pub fn Fn(
 
 	Options:&crate::ServiceGraph::Options::Struct,
 ) -> Result<crate::ServiceGraph::Bag::Struct, String> {
-
 	let DeclarationPath = Root.join(
 		Options
 			.BagDeclaration
@@ -76,7 +75,6 @@ pub fn Fn(
 
 	ImportsByModule.insert(
 		String::from(crate::ServiceGraph::Constants::DefaultAccessorModule),
-
 		AccessorImports,
 	);
 
@@ -88,13 +86,9 @@ pub fn Fn(
 
 	let Resolver = crate::ServiceGraph::CreateDecoratorResolver::Fn(
 		&Graph.ByModule,
-
 		&Graph.BySymbol,
-
 		&ImportsByModule,
-
 		&Graph.RefinedByModule,
-
 		&VsRootText,
 	);
 
@@ -103,7 +97,6 @@ pub fn Fn(
 		.map(|Symbol| {
 			let Service = Resolver.ResolveIn(
 				crate::ServiceGraph::Constants::DefaultAccessorModule,
-
 				&Symbol,
 			);
 

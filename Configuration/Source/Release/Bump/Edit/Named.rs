@@ -2,7 +2,6 @@
 
 /// The name a member declares, or none when it declares none.
 pub(crate) fn Fn(Document:&DocumentMut) -> Option<String> {
-
 	let Package = match Document.as_table().get("package") {
 		Some(Item::Table(Each)) => Each,
 

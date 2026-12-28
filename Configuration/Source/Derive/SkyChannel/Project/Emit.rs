@@ -16,7 +16,6 @@
 /// One emitter call site for a `sky://` channel.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct Struct {
-
 	/// The `sky://` wire literal the call passes.
 	pub Name:String,
 

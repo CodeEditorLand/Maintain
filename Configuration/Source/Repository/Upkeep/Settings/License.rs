@@ -42,7 +42,6 @@ pub mod Wanted;
 /// Returns an error when the repository scope or worker pool cannot run, or
 /// when a rename fails with an I/O error.
 pub fn Fn(Root:&Path, Whole:bool, DryRun:bool) -> Type<()> {
-
 	let Tree = crate::Repository::Read::Locate::Scope::Fn(Root, Whole)?;
 
 	Report::Line(Word::Repository, &["license", "rename"]);
@@ -68,14 +67,10 @@ pub fn Fn(Root:&Path, Whole:bool, DryRun:bool) -> Type<()> {
 
 	Report::Detail(
 		Word::Done,
-
 		&[
 			&Moved.to_string(),
-
 			crate::Runtime::Report::Phase::Fn(DryRun, "to rename", "renamed"),
-
 			&Refused.to_string(),
-
 			"kept (LICENSE present)",
 		],
 	);
@@ -91,9 +86,7 @@ mod Tests {
 	fn Repository(Label:&str) -> (PathBuf, crate::Repository::Struct) {
 		let Root = std::env::temp_dir().join(format!(
 			"maintain_license_test_{}_{}",
-
 			Label,
-
 			std::process::id()
 		));
 
@@ -108,7 +101,6 @@ mod Tests {
 
 		(
 			Root.clone(),
-
 			crate::Repository::Struct { Name:"Test".to_string(), Path:Root },
 		)
 	}

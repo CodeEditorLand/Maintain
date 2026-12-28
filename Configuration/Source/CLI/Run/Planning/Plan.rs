@@ -20,7 +20,6 @@ pub fn Fn(
 
 	Check:bool,
 ) -> Type<()> {
-
 	let Out = Out.ok_or_else(|| {
 		crate::Runtime::Error::Enum::Refused(String::from(
 			"Plan needs --Out <plan.json>",
@@ -34,13 +33,9 @@ pub fn Fn(
 
 		println!(
 			"plan {} variant={} inputs={} selection={}",
-
 			Plan.Schema,
-
 			Plan.Variant,
-
 			Plan.Inputs.len(),
-
 			Plan.Selection.len()
 		);
 
@@ -81,11 +76,8 @@ pub fn Fn(
 
 	let Plan = crate::Plan::Write::Fn(
 		std::path::Path::new(&Out),
-
 		&Variant,
-
 		Inputs,
-
 		Selection,
 	)
 	.map_err(|Each| {
@@ -94,11 +86,8 @@ pub fn Fn(
 
 	println!(
 		"plan written: {} (variant {}, {} selected)",
-
 		Out,
-
 		Plan.Variant,
-
 		Plan.Selection.len()
 	);
 

@@ -16,7 +16,6 @@ pub(crate) fn Fn(
 
 	Name:&str,
 ) -> Result<Option<String>, Vec<String>> {
-
 	for Each in &Declaration.declarations {
 		match (match &Each.id {
 			ast::BindingPattern::BindingIdentifier(Identifier) => {

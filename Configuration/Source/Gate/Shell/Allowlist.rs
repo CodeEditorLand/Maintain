@@ -10,7 +10,6 @@
 
 /// Every `.sh` filename must be in the allowlist.
 pub fn Fn(LandRoot:&Path) -> Result<(), String> {
-
 	let mut Offending = Vec::new();
 
 	for Script in crate::Gate::Shell::Scripts::Fn(LandRoot) {
@@ -27,7 +26,6 @@ pub fn Fn(LandRoot:&Path) -> Result<(), String> {
 		false => {
 			Err(format!(
 				"only Run.sh and prepublishOnly.sh are allowed: {}",
-
 				Offending.join(", ")
 			))
 		},

@@ -19,7 +19,6 @@ pub(in crate::CLI::Run) fn Fn<Item>(
 
 	Digest:impl Fn(&Item) -> String,
 ) -> crate::Runtime::Error::Result::Type<()> {
-
 	let Text = super::ReadFile::Fn(Path)?;
 
 	let Parsed = Parse(&Text).ok_or_else(|| {
@@ -32,7 +31,6 @@ pub(in crate::CLI::Run) fn Fn<Item>(
 
 	crate::Runtime::Report::Line::Fn(
 		Evidential::Record::Word::Enum::Enum::Done,
-
 		&[&Path.display().to_string(), &Digest(&Parsed)],
 	);
 

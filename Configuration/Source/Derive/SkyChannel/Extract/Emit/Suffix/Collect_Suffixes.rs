@@ -18,7 +18,6 @@
 /// a doc contract or an explicit wire literal), expanding the prefix only to
 /// those suffixes keeps an unreachable wire out of the emitter's provenance.
 pub(crate) fn Fn(Source:&syn::File, Events:&[Event::Struct]) -> Vec<String> {
-
 	struct LiteralCollector {
 		/// Every string literal in the module, in source order.
 		Raw:Vec<String>,

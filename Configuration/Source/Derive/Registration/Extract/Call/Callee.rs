@@ -11,7 +11,6 @@
 
 /// The name a callee expression denotes.
 pub(crate) fn Fn<'a>(Value:&'a ast::Expression<'a>) -> Option<&'a str> {
-
 	match Value {
 		ast::Expression::Identifier(Each) => Some(Each.name.as_str()),
 

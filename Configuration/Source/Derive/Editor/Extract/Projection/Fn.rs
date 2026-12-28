@@ -17,12 +17,9 @@
 /// service is absent, and when an enum has a computed member name or a
 /// non-literal initialiser.
 pub fn Fn(Request:&Request<'_>) -> Result<Projection, Vec<String>> {
-
 	let Found = crate::Derive::Editor::Parse::Fn::Fn(
 		Request.Text,
-
 		Request.Path,
-
 		Extractor { Known:Request.Known, Type:Request.Type },
 	)?;
 

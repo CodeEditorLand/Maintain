@@ -11,7 +11,6 @@
 
 /// The word the table prints for one ecosystem.
 pub fn Fn(Kind:&Kind::Enum) -> &'static str {
-
 	match Kind {
 		Kind::Enum::Cargo => "cargo",
 

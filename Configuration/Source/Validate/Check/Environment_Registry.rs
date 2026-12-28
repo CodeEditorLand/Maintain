@@ -43,7 +43,6 @@
 /// The only files allowed to read the process environment directly.
 const Owner_Files:&[&str] = &[
 	"Substrate/Hosted/Source/Environment/Read.rs",
-
 	"Element/Common/TypeScript/Generated/EnvironmentRegistry.ts",
 ];
 
@@ -53,69 +52,44 @@ const Owner_Files:&[&str] = &[
 const Baseline:&[(&str, usize, &str)] = &[
 	(
 		"Element/Cocoon",
-
 		45,
-
 		"build-configuration JS cannot import the generated TypeScript accessor; NODE_ENV define/fold reads, Smoke.mjs and the Configuration mirrors await follow-up",
 	),
-
 	(
 		"Element/Grove",
-
 		5,
-
 		"Grove build scripts have no Hosted build-dependency; the Configuration build reads await that edge",
 	),
-
 	(
 		"Element/Maintain",
-
 		73,
-
 		"validator token literals, generated-code templates, active-lane CLI/Validate/Resolution files and remaining script reads await follow-up",
 	),
-
 	(
 		"Element/Mountain",
-
 		113,
-
 		"remaining host/runtime reads including active-lane DebugREPL, MountainIPCInvoke and Setup files await follow-up",
 	),
-
 	(
 		"Element/Rest",
-
 		14,
-
 		"CLI/Bin reads owned by the active CLI lane, the Flag! macro and the server Serve.ts entry await follow-up",
 	),
-
 	(
 		"Element/Water",
-
 		15,
-
 		"Water subcrates without a Hosted dependency (Addon, Compile, Events, Node, Shock) and build/TS probe reads await follow-up",
 	),
-
 	(
 		"Element/Wind",
-
 		2,
-
 		"preload process-environment object read and assignment await a generated all-environment/write helper",
 	),
-
 	("Substrate/Fact", 1, "proc-macro crate without a Hosted dependency"),
-
 	("Substrate/Factory", 1, "Lexeme crate without a Hosted dependency"),
-
 	(
 		"Substrate/Hosted",
-
 		1,
-
 		"Code/EnvKeys marker literal list names the raw tokens it scans for",
 	),
 ];
@@ -130,37 +104,23 @@ const TS_Tokens:&[&str] = &["process.env"];
 /// Directory names never descended into while scanning source roots.
 const Ignore_Dirs:&[&str] = &[
 	"node_modules",
-
 	"Target",
-
 	"target",
-
 	"Generated",
-
 	"generated",
-
 	"Documentation",
-
 	"Test",
-
 	"tests",
-
 	"dist",
-
 	"Fixtures",
-
 	"vendor",
-
 	"Harness",
-
 	"TestHarness",
-
 	".git",
 ];
 
 /// Report generated-accessor freshness and new raw environment reads.
 pub fn Run(Options:&Options::Struct) -> Report::Report {
-
 	let Root = Options.Root_Path();
 
 	let mut Out = Report::Report::New("environment-registry");
@@ -176,12 +136,10 @@ pub fn Run(Options:&Options::Struct) -> Report::Report {
 
 	match std::fs::read_to_string(Root.join(Rust_Path)) {
 		Ok(Actual)
-
 			if Normalize_Rust(&Actual) == Normalize_Rust(&Expected_Rust) =>
 		{
 			Out.Pass(
 				"generated-rust-fresh",
-
 				&format!(
 					"{Rust_Path} matches Hosted::Environment::Render::Rust()"
 				),
@@ -191,7 +149,6 @@ pub fn Run(Options:&Options::Struct) -> Report::Report {
 		Ok(_) => {
 			Out.Error(
 				"generated-rust-fresh",
-
 				&format!("{Rust_Path} is stale; regenerate with `{Regen}`"),
 			);
 		},
@@ -199,7 +156,6 @@ pub fn Run(Options:&Options::Struct) -> Report::Report {
 		Err(Why) => {
 			Out.Error(
 				"generated-rust-fresh",
-
 				&format!(
 					"{Rust_Path}: cannot read ({Why}); regenerate with `{Regen}`"
 				),
@@ -213,7 +169,6 @@ pub fn Run(Options:&Options::Struct) -> Report::Report {
 		Ok(Actual) if Actual == Expected_TypeScript => {
 			Out.Pass(
 				"generated-typescript-fresh",
-
 				&format!(
 					"{TypeScript_Path} matches Hosted::Environment::Render::TypeScript()"
 				),
@@ -223,7 +178,6 @@ pub fn Run(Options:&Options::Struct) -> Report::Report {
 		Ok(_) => {
 			Out.Error(
 				"generated-typescript-fresh",
-
 				&format!(
 					"{TypeScript_Path} is stale; regenerate with `{Regen}`"
 				),
@@ -233,7 +187,6 @@ pub fn Run(Options:&Options::Struct) -> Report::Report {
 		Err(Why) => {
 			Out.Error(
 				"generated-typescript-fresh",
-
 				&format!(
 					"{TypeScript_Path}: cannot read ({Why}); regenerate with `{Regen}`"
 				),
@@ -256,20 +209,16 @@ pub fn Run(Options:&Options::Struct) -> Report::Report {
 		if !Symbols.insert(Row.Symbol) {
 			Registry_Errors.push(format!(
 				"duplicate generated accessor symbol `{}`",
-
 				Row.Symbol
 			));
 		}
 
 		if Row.Kind == Hosted::Environment::Registry::Kind::Enum
 			&& !Row.Default.is_empty()
-
 			&& !Row.Allowed.contains(&Row.Default)
-
 		{
 			Registry_Errors.push(format!(
 				"row `{}` default `{}` is not one of its allowed values",
-
 				Row.Name, Row.Default
 			));
 		}
@@ -278,10 +227,8 @@ pub fn Run(Options:&Options::Struct) -> Report::Report {
 	if Registry_Errors.is_empty() {
 		Out.Pass(
 			"registry-rows",
-
 			&format!(
 				"{} environment-variable rows with unique names and symbols",
-
 				Hosted::Environment::Registry::Rows().len()
 			),
 		);
@@ -347,7 +294,6 @@ pub fn Run(Options:&Options::Struct) -> Report::Report {
 			for Hit in Hits {
 				Bucket.push(format!(
 					"{Relative}:{}: raw `{}`",
-
 					Hit.Line, Hit.Token
 				));
 			}
@@ -377,7 +323,6 @@ pub fn Run(Options:&Options::Struct) -> Report::Report {
 	if New_Hits.is_empty() {
 		Out.Pass(
 			"no-raw-environment-reads",
-
 			&format!(
 				"{Scanned} source files scanned; 0 new raw environment reads"
 			),
@@ -429,7 +374,6 @@ pub fn Run(Options:&Options::Struct) -> Report::Report {
 /// `///` doc markers and rustfmt doc wrapping are ignored, while every
 /// identifier, string literal, constant and function body is compared exactly.
 fn Normalize_Rust(Text:&str) -> String {
-
 	Text.chars()
 		.filter(|Each| !Each.is_whitespace())
 		.collect::<String>()

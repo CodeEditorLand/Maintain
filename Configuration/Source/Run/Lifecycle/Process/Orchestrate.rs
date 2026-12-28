@@ -70,7 +70,6 @@ pub mod Setup;
 /// resolved, `Enum::ProcessStart` when the command is empty or cannot be
 /// spawned, and `Enum::ProcessExit` when the child exits non-zero.
 pub fn Fn(Argument:&Argument) -> Type<()> {
-
 	let mut EnvironmentVariables = Resolve::Fn(
 		&Profile {
 			Description:None,
@@ -79,9 +78,7 @@ pub fn Fn(Argument:&Argument) -> Type<()> {
 			RunConfig:None,
 			Workbench:Argument.Workbench.clone(),
 		},
-
 		true,
-
 		&Argument.Environment,
 	)?;
 
@@ -89,11 +86,8 @@ pub fn Fn(Argument:&Argument) -> Type<()> {
 	// write them into the child environment instead of only printing them.
 	crate::Run::Values::Environment::Switch::Apply::Fn(
 		&mut EnvironmentVariables,
-
 		Argument.HotReload,
-
 		Argument.Watch,
-
 		Argument.LiveReloadPort,
 	);
 
@@ -112,7 +106,6 @@ pub fn Fn(Argument:&Argument) -> Type<()> {
 
 	let Route = crate::Build::Resolution::Route::Profile::For_Profile::Fn(
 		&LandRoot,
-
 		&Argument.Profile,
 	)
 	.map_err(|Cause| Enum::InvalidConfig(format!("route: {Cause}")))?;
@@ -120,7 +113,6 @@ pub fn Fn(Argument:&Argument) -> Type<()> {
 	if let Some(Row) = &Route {
 		for (Key, Value) in
 			crate::Build::Resolution::Route::Output::Env_Pairs::Fn(Row)
-
 		{
 			EnvironmentVariables.insert(Key.to_string(), Value);
 		}
@@ -131,9 +123,7 @@ pub fn Fn(Argument:&Argument) -> Type<()> {
 	// or `--Env` override.
 	crate::Build::Driver::CLI::Environment::Featureless_Defaults::Fn(
 		&Argument.Profile,
-
 		false,
-
 		&mut EnvironmentVariables,
 	);
 
@@ -146,7 +136,6 @@ pub fn Fn(Argument:&Argument) -> Type<()> {
 		) {
 		crate::Build::Resolution::Profile_Descriptor::Apply(
 			Descriptor,
-
 			&mut EnvironmentVariables,
 		);
 	}
@@ -171,9 +160,7 @@ pub fn Fn(Argument:&Argument) -> Type<()> {
 	// the dev child and Sky, as `Build` does.
 	let Decision = crate::Build::Contract::Decision::Resolve::Fn(
 		&Argument.Profile,
-
 		Route.as_ref(),
-
 		&EnvironmentVariables,
 	)
 	.map_err(|Cause| {
@@ -182,7 +169,6 @@ pub fn Fn(Argument:&Argument) -> Type<()> {
 
 	for (Key, Value) in
 		crate::Build::Contract::Decision::Env_Pairs::Fn(&Decision)
-
 	{
 		EnvironmentVariables.insert(Key.to_string(), Value);
 	}
@@ -192,9 +178,7 @@ pub fn Fn(Argument:&Argument) -> Type<()> {
 	// allowed.
 	crate::Build::Driver::CLI::Environment::Test_Build::Publish(
 		&Argument.Profile,
-
 		Decision.Release,
-
 		&mut EnvironmentVariables,
 	)
 	.map_err(|Cause| Enum::InvalidConfig(format!("test build: {Cause}")))?;
@@ -211,7 +195,6 @@ pub fn Fn(Argument:&Argument) -> Type<()> {
 		true => {
 			Report::Line(
 				Word::Note,
-
 				&["Dry run mode - showing configuration without executing"],
 			);
 
@@ -231,7 +214,6 @@ pub fn Fn(Argument:&Argument) -> Type<()> {
 	// resolve the same cache keys and defines.
 	crate::Build::Driver::CLI::Environment::Publish_Environment::Fn(
 		&LandRoot,
-
 		&mut EnvironmentVariables,
 	);
 
@@ -239,7 +221,6 @@ pub fn Fn(Argument:&Argument) -> Type<()> {
 	// Tauri uses, including routes that do not start a Tauri child.
 	crate::Icon::Workbench::Publish_Environment(
 		&LandRoot,
-
 		&EnvironmentVariables,
 	)
 	.map_err(|Cause| Enum::InvalidConfig(format!("workbench icon: {Cause}")))?;
@@ -253,7 +234,6 @@ pub fn Fn(Argument:&Argument) -> Type<()> {
 	) {
 		let Extra = crate::Build::Driver::CLI::Stage::Prepare_Tauri_Dev::Fn(
 			&LandRoot,
-
 			&EnvironmentVariables,
 		)
 		.map_err(|Cause| Enum::InvalidConfig(format!("{Cause}")))?;
@@ -266,9 +246,7 @@ pub fn Fn(Argument:&Argument) -> Type<()> {
 		// paths, leaving a caller-supplied `--features`/`-f` untouched.
 		crate::Build::Driver::CLI::Stage::Tauri_Command::Forward_Cargo_Features(
 			&mut Command,
-
 			"dev",
-
 			EnvironmentVariables.get("CargoFeatures").map(String::as_str),
 		);
 	}
@@ -291,9 +269,7 @@ pub fn Fn(Argument:&Argument) -> Type<()> {
 
 	crate::Run::Lifecycle::Process::Orchestrate::Launch::Execute::Fn(
 		&Command,
-
 		&EnvironmentVariables,
-
 		Reload.as_ref().map(|Each| &Each.Generation),
 	)
 }

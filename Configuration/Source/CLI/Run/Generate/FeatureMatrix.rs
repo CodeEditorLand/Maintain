@@ -25,7 +25,6 @@
 
 /// Derive, emit or check the feature matrix artifacts.
 pub fn Fn(Check:bool) -> Type<()> {
-
 	let LandRoot = Root::Fn::Fn()?;
 
 	match Check {
@@ -61,7 +60,6 @@ pub fn Fn(Check:bool) -> Type<()> {
 		if !Stale.is_empty() {
 			return Err(crate::Runtime::Error::Enum::Refused(format!(
 				"feature matrix artifacts are stale: {}",
-
 				Stale.join("; ")
 			)));
 		}

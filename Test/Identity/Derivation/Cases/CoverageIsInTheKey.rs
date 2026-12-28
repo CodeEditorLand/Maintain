@@ -4,7 +4,6 @@
 /// fingerprint.
 #[test]
 fn Fn() {
-
 	let Base = Record();
 
 	assert_ne!(
@@ -17,7 +16,6 @@ fn Fn() {
 			),
 			..Base.clone()
 		}),
-
 		Fingerprint::Fn(&Base)
 	);
 }

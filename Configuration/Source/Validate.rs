@@ -69,7 +69,6 @@ pub mod Proactor;
 
 /// Run every selected validator and return one aggregated report.
 pub fn Run(Options:&Options::Struct) -> Report::Report {
-
 	let Only = Options.Only_Names();
 
 	let Checkers = Registry::All();
@@ -147,7 +146,6 @@ pub fn Run(Options:&Options::Struct) -> Report::Report {
 /// this build has the `Reactor` feature and `LAND_REACTOR_VALIDATE` is truthy;
 /// otherwise run the synchronous `Run` unchanged.
 pub fn Run_Gated(Options:&Options::Struct) -> Report::Report {
-
 	#[cfg(feature = "Reactor")]
 	{
 		if Proactor::Requested() {
@@ -160,6 +158,5 @@ pub fn Run_Gated(Options:&Options::Struct) -> Report::Report {
 
 /// The names of every registered validator, in execution order.
 pub fn Known_Names() -> Vec<&'static str> {
-
 	Registry::All().into_iter().map(|Each| Each.Name).collect()
 }

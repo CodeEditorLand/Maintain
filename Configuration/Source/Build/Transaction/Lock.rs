@@ -32,7 +32,6 @@
 /// names the owner pid and the lock path) or when the lock file cannot be
 /// opened or locked.
 pub fn Fn(LandRoot:&Path) -> Result<Guard::Struct, Enum> {
-
 	let Target =
 		LandRoot.join(Common::Profile::Layout::Build::TargetDirectory::Const);
 
@@ -47,9 +46,7 @@ pub fn Fn(LandRoot:&Path) -> Result<Guard::Struct, Enum> {
 		.map_err(|Cause| {
 			Enum::Refused(format!(
 				"cannot open the build lock {}: {}",
-
 				Lock.display(),
-
 				Cause
 			))
 		})?;
@@ -82,7 +79,6 @@ pub fn Fn(LandRoot:&Path) -> Result<Guard::Struct, Enum> {
 
 					false => Owner,
 				}),
-
 				Lock.display()
 			)))
 		},
@@ -90,9 +86,7 @@ pub fn Fn(LandRoot:&Path) -> Result<Guard::Struct, Enum> {
 		Err(TryLockError::Error(Cause)) => {
 			Err(Enum::Refused(format!(
 				"cannot lock the build lock {}: {}",
-
 				Lock.display(),
-
 				Cause
 			)))
 		},

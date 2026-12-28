@@ -12,7 +12,6 @@
 /// One Common DTO family in `DTO.json`.
 #[derive(Debug, Clone, Deserialize)]
 pub struct Struct {
-
 	/// Struct module name (`Workspace`, `LanguageFeature`, ...).
 	pub Name:String,
 

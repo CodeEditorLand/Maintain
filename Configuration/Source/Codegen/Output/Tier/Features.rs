@@ -14,7 +14,6 @@
 
 /// The comma-joined Cargo features the resolved environment selects.
 pub fn Fn(Environment:&bbtree::unsync::BBTreeMap<String, String>) -> String {
-
 	super::CargoFeatures::Of(|Key| Environment.get(Key).map(String::as_str))
 		.join(",")
 }

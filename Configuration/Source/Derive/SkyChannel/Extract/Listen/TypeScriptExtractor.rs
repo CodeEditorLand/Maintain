@@ -11,7 +11,6 @@
 
 /// The one selection pass over a parsed TypeScript module.
 pub(crate) struct Struct<'a> {
-
 	/// The event table that resolves a `SkyEvent.<Variant>` reference.
 	pub(crate) Events:&'a [Event::Struct],
 
